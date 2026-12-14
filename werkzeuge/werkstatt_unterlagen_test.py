@@ -11,12 +11,14 @@ verfügbar haben», «Drucken: als «Nachrüsten (provisorisch)»», «MoveEye u
 A) ohne Browser: 639ve passt zur Quelle (werkzeuge/werkstatt_unterlagen.py --pruefen, auch die Dateien des Simulators); Selbsttest
    639we; Texte de / fr / it / rm; /build/unterlagen/pinout.jpg und strom.jpg = genau die Bytes der Quelle (JPG), unbekannt = 404;
    die Seite hat die Knöpfe in Verkabeln (vor dem Kasten «Offen» und dem Plan), Software und Wartung; Offline-Datei ohne Fehler.
-B) Browser (Playwright, Handy 390 × 844 DPR 2 und PC 1280 × 800): Verkabeln – zwei Knöpfe oben, Kasten «Offen» mit den zwei
+B) Browser (Playwright, Handy 390 × 844 DPR 2, iPad 820 × 1180 und PC 1280 × 800): Verkabeln – zwei Knöpfe oben, Kasten «Offen» mit den zwei
    Punkten; Knopf = Bild in der Hülle (Titel, rundes ×), Bild geladen (795 × 1560 bzw. 823 × 1177), zoomen (Knöpfe, Rad am PC),
    verschieben (ziehen), × schliesst; Stromlaufplan ebenso; Software → «Einrichtung Raspberry Pi», Wartung → «SSD statt
    Speicherkarte» (Text da, × schliesst); Handy: auch aus Mehr im Fenster (eine Ebene, × = zurück zu «Bauen»); PC: fr / it / rm / en
-   (Knöpfe, «Offen», Hinweis «nur auf Deutsch»); keine JS-Fehler. Bilder (JPG) nach --bilder.
-C) Drucken «🔧 Nachrüsten (provisorisch)» (Gehäuse 6.3.5): /build/nachruesten/Taster_Fuehrung.stl / Taster_Stopfen.stl = Bytes der
+   (Knöpfe, «Offen», Anleitungen übersetzt); keine JS-Fehler. Bilder (JPG) nach --bilder.
+D) «🧩 Platte zusammenstellen» (639wf): Liste (v6 + Spezialteile), «Alle Zusatzteile» → 3MF mit 9 Teilen, «Alle Gehäuseteile» → ZIP mit
+   mehreren Platten, nichts angehakt = Meldung, «An DruckStudio senden» mit einem Ersatz-DruckStudio auf 5180 (CORS, X-DruckStudio).
+C) Drucken «🔧 Spezialteile (provisorisch)» (Gehäuse 6.3.6; bis 6.3.5 «Nachrüsten»): /build/nachruesten/Taster_Fuehrung.stl / Taster_Stopfen.stl = Bytes der
    Quelle (Download), Abschnitt sichtbar (Titel, Hinweis «später fest ins Gehäuse», 2 × «⬇ STL laden», Einbau 7 Schritte), Vorschau /
    Skizze in der Ansicht, Französisch.
 Simulator: werkzeuge/werkstatt_unterlagen_test.gd (Job «Simulator · …»).
@@ -37,7 +39,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 VERK = os.path.join(REPO, "hardware", "gehaeuse", "Dokumente", "Verkabelung")
 PW = "Unterlagen-" + base64.b16encode(os.urandom(4)).decode().lower()
-BILDER = {"pinout": ("MoveEye_Pinout_Pi5.jpg", 795, 1560), "strom": ("MoveEye_Stromlaufplan.jpg", 823, 1177)}
+BILDER = {"pinout": ("MoveEye_Pinout_Pi5.jpg", 795, 1560), "strom": ("MoveEye_Stromlaufplan.jpg", 795, 1177)}
 TITEL = {"pinout": {"de": "Pin-Belegung (Pi 5)", "fr": "Brochage (Pi 5)", "it": "Piedinatura (Pi 5)", "rm": "Occupaziun dals pins (Pi 5)",
                     "en": "Pin assignment (Pi 5)"},
          "strom": {"de": "Stromlaufplan", "fr": "Schéma électrique", "it": "Schema elettrico", "rm": "Schema electric", "en": "Circuit diagram"},
@@ -46,6 +48,10 @@ TITEL = {"pinout": {"de": "Pin-Belegung (Pi 5)", "fr": "Brochage (Pi 5)", "it": 
          "ssd": {"de": "SSD statt Speicherkarte", "fr": "SSD au lieu de la carte mémoire", "it": "SSD invece della scheda di memoria",
                  "rm": "SSD empè da la carta da memoria", "en": "SSD instead of memory card"}}
 NR = os.path.join(REPO, "hardware", "gehaeuse", "Dokumente", "Nachruesten")
+DOK_H = {"einrichtung": {"de": "Einrichtung auf dem Raspberry Pi 5", "en": "Setting up the Raspberry Pi 5", "fr": "Installation sur le Raspberry Pi 5",
+                         "it": "Configurazione sul Raspberry Pi 5", "rm": "Installaziun sin il Raspberry Pi 5"},
+         "ssd": {"de": "MoveEye – SSD statt Speicherkarte", "en": "MoveEye – SSD instead of memory card", "fr": "MoveEye – SSD au lieu de la carte mémoire",
+                 "it": "MoveEye – SSD invece della scheda di memoria", "rm": "MoveEye – SSD empè da la carta da memoria"}}
 OFFEN = {"de": "Offen", "fr": "En suspens", "it": "In sospeso", "rm": "Anc avert", "en": "Still open"}
 
 
@@ -99,6 +105,10 @@ def main():
         CFG = ns["CFG"]
         CFG.update(https_extra=False, lang="de", tausch_free_gb=0.05, setup_done=True)
         assert ns["web_pw_set"](PW)[0]
+        zp = os.path.join(REPO, "hardware", "gehaeuse_v6_beta", "MoveEye_Gehaeuse_v6_Beta.zip")
+        if os.path.isfile(zp):                           # the checked v6 ZIP where MoveEye keeps it (for v6 parts on the plate)
+            os.makedirs(os.path.dirname(ns["geh6_path"]()), exist_ok=True)
+            shutil.copy(zp, ns["geh6_path"]())
         ws = ns["WebStream"](None)
         ws._serve = lambda app, ctx: None
         ws.start()
@@ -113,8 +123,8 @@ def main():
             ok(rr.status_code == 200 and rr.data == open(os.path.join(NR, fn), "rb").read() and "attachment" in rr.headers.get("Content-Disposition", ""),
                "/build/nachruesten/%s = Bytes der Quelle (Download)" % fn)
         ok(c.get("/build/nachruesten/nix.stl", headers=hd).status_code == 404 and c.get("/build/nachruesten/..%2Fbau.json", headers=hd).status_code == 404,
-           "Nachrüsten: unbekannte Datei / Pfad-Trick = 404")
-        ok(html.index('id="p-drucken"') < html.index('id="wu-nr"') < html.index('id="p-montage"'), "Drucken: Abschnitt «Nachrüsten» (#wu-nr)")
+           "Spezialteile: unbekannte Datei / Pfad-Trick = 404")
+        ok(html.index('id="p-drucken"') < html.index('id="wu-nr"') < html.index('id="p-montage"'), "Drucken: Abschnitt «Spezialteile» (#wu-nr)")
         ok(c.get("/build/unterlagen/nix.jpg", headers=hd).status_code == 404 and c.get("/build/unterlagen/..%2Fx.jpg", headers=hd).status_code == 404,
            "unbekanntes Bild / Pfad-Trick = 404")
         if not a.ohne_browser:
@@ -130,6 +140,7 @@ WEG = "() => { const g = document.getElementById('gd-card'); if (g) g.style.disp
 
 def shot(pg, a, n, sel=None):
     if a.bilder:
+        pg.wait_for_timeout(400)                           # the window fades in (0.15–0.26 s)
         p = os.path.join(a.bilder, n + ".jpg")
         if sel:
             pg.locator(sel).first.screenshot(path=p, type="jpeg", quality=85)
@@ -194,7 +205,8 @@ def dok_pruefen(pg, ok, name, did, reiter, a, lang="de"):
     pg.wait_for_function("() => WU_API.state().doc > 500", timeout=10000)
     ok(bar_title(pg) == TITEL[did][lang] and pg.locator("#wu-doc").is_visible() and pg.locator("#wu-doc h2").count() == 1,
        name + ": Dokument lesbar in der Hülle (%d Zeichen)" % pg.evaluate("() => WU_API.state().doc"))
-    ok(pg.locator("#wu-note").is_visible() == (lang != "de"), name + ": Hinweis «nur auf Deutsch» %s" % ("da" if lang != "de" else "nicht nötig"))
+    ok(not pg.locator("#wu-note").is_visible(), name + ": %s – Dokument in der Sprache (kein Hinweis «nur auf Deutsch»)" % lang)
+    ok(pg.locator("#wu-doc h2").inner_text().strip().startswith(DOK_H[did][lang]), name + ": Überschrift %s «%s»" % (lang, pg.locator("#wu-doc h2").inner_text().strip()[:40]))
     shot(pg, a, "%s_%s_%s" % (name, did, lang))
     pg.click(".fx-win .fx-x")
     pg.wait_for_function("() => !document.querySelector('.fx-win') && document.getElementById('wu-view').hidden", timeout=5000)
@@ -204,11 +216,21 @@ def dok_pruefen(pg, ok, name, did, reiter, a, lang="de"):
 def nr_pruefen(pg, ok, name, a, base):
     tab(pg, "drucken")
     box = pg.locator("#wu-nr")
-    ok(box.is_visible() and box.locator("h2").inner_text().strip() == "🔧 Nachrüsten (provisorisch)", name + ": Drucken – Abschnitt «🔧 Nachrüsten (provisorisch)» sichtbar")
-    ok("später fest ins Gehäuse" in box.locator(".nrh").inner_text(), name + ": Hinweis «wird später fest ins Gehäuse übernommen»")
-    li = box.locator("a.big")
-    ok(li.count() == 2 and all(li.nth(i).inner_text().strip() == "⬇ STL laden" for i in range(2)), name + ": zwei Knöpfe «⬇ STL laden»")
-    ok(box.locator("ol li").count() == 7 and "Zahnstocher" in box.locator("ol").inner_text(), name + ": Einbau in 7 Schritten")
+    ok(box.is_visible() and box.locator("h2").inner_text().strip() == "🔧 Spezialteile (provisorisch)", name + ": Drucken – Abschnitt «🔧 Spezialteile (provisorisch)» sichtbar")
+    ok("später fest ins Gehäuse" in box.locator(".nrh").inner_text() and "Gehäuse-Beta" in box.locator(".nrh").inner_text(), name + ": Hinweis «später fest ins Gehäuse … Gehäuse-Beta»")
+    li = box.locator("a.big[data-datei]")
+    ok(li.count() == 9 and all(li.nth(i).inner_text().strip() == "⬇ STL laden" for i in range(9)), name + ": 9 Knöpfe «⬇ STL laden» (Taster 2, SG90 2, Adapter, K1–K4)")
+    ok(box.locator(".nre").count() == 9 and "entfällt mit der Gehäuse-Beta" in box.locator(".nre").first.inner_text(), name + ": jedes Teil mit «entfällt mit der Gehäuse-Beta»")
+    ok(box.locator("ol li").count() == 7 and "Zahnstocher" in box.locator("ol").inner_text(), name + ": Einbau Taster in 7 Schritten")
+    ok(pg.locator("#wu-nr-platte").is_visible(), name + ": Knopf «3MF laden» der Platte «Zusatzteile»")
+    with pg.expect_download(timeout=30000) as dl:
+        pg.click("#wu-nr-platte")
+    d = dl.value
+    ok(open(d.path(), "rb").read() == open(os.path.join(NR, "MoveEye_Platte_Zusatzteile_X2D.3mf"), "rb").read(), name + ": Platte «Zusatzteile» = 3MF der Quelle")
+    with pg.expect_download(timeout=30000) as dl:
+        box.locator('a.big[data-datei="MoveEye_06_Kopf_SG90_provisorisch.stl"]').click()
+    d = dl.value
+    ok(open(d.path(), "rb").read() == open(os.path.join(NR, "MoveEye_06_Kopf_SG90_provisorisch.stl"), "rb").read(), name + ": Kopf SG90 (gross, sonst von GitHub) = STL der Quelle")
     with pg.expect_download(timeout=15000) as dl:
         li.first.click()
     d = dl.value
@@ -216,7 +238,9 @@ def nr_pruefen(pg, ok, name, a, base):
        name + ": Download Führung = STL der Quelle (%s)" % d.suggested_filename)
     pg.evaluate("() => window.scrollTo(0, document.getElementById('wu-nr').getBoundingClientRect().top + scrollY - 70)")
     shot(pg, a, name + "_drucken_nachruesten")
-    pg.click("#wu-nr-img")
+    if name == "handy":
+        shot(pg, a, name + "_spezialteile_ganz", "#wu-nr")
+    pg.click("#wu-nr-img-taster_vorschau")
     pg.wait_for_function("() => WU_API.state().loaded && WU_API.state().cur === 'taster_vorschau'", timeout=15000)
     ok(bar_title(pg) == "Vorschau der Teile", name + ": Vorschau in der Ansicht")
     pg.click(".fx-win .fx-x")
@@ -229,6 +253,97 @@ def nr_pruefen(pg, ok, name, a, base):
     pg.wait_for_function("() => !document.querySelector('.fx-win') && document.getElementById('p-drucken').classList.contains('on')", timeout=5000)
 
 
+DS_GOT = []
+
+
+def fake_druckstudio():
+    """a stand-in for DruckStudio 0.2.2 on 127.0.0.1:5180 (CORS for the MoveEye address, X-DruckStudio required) – None if the port is busy"""
+    import http.server
+    import json as _j
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *x):
+            pass
+
+        def _cors(self):
+            self.send_header("Access-Control-Allow-Origin", self.headers.get("Origin") or "*")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, X-DruckStudio")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+
+        def do_OPTIONS(self):
+            self.send_response(204); self._cors(); self.end_headers()
+
+        def _ans(self, code, o):
+            b = _j.dumps(o).encode()
+            self.send_response(code); self._cors(); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b)))
+            self.end_headers(); self.wfile.write(b)
+
+        def do_GET(self):
+            self._ans(200, {"ok": True, "version": "0.2.2-test"}) if self.path == "/api/info" else self._ans(404, {"ok": False})
+
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(n)
+            if self.headers.get("X-DruckStudio") != "1":
+                return self._ans(403, {"ok": False, "fehler": "Kopfzeile"})
+            DS_GOT.append(_j.loads(body))
+            self._ans(200, {"ok": True, "id": "test"})
+    try:
+        s = http.server.ThreadingHTTPServer(("127.0.0.1", 5180), H)
+    except OSError:
+        return None
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    return s
+
+
+def wp_pruefen(pg, ok, name, a):
+    """«🧩 Platte zusammenstellen» (639wf): Liste, «Alle Zusatzteile», «Auf Platte verteilen» = 3MF, DruckStudio-Knopf"""
+    import io
+    import zipfile
+    box = pg.locator("#wp-box")
+    box.scroll_into_view_if_needed()
+    n6 = pg.evaluate("() => WP_API.teile().filter(i => i.startsWith('v6:')).length")
+    nsp = pg.evaluate("() => WP_API.teile().filter(i => i.startsWith('sp:')).length")
+    ok(box.is_visible() and n6 >= 28 and nsp == 5, name + ": Platte – Liste mit %d Gehäuse-Druckteilen + %d Spezialteilen" % (n6, nsp))
+    pg.click("#wp-zusatz")
+    sel = pg.evaluate("() => WP_API.sel()")
+    ok(len(sel) == 9, name + ": «Alle Zusatzteile» hakt 9 Teile an (5 Spezialteile + K1–K4)")
+    with pg.expect_download(timeout=90000) as dl:
+        pg.click("#wp-bauen")
+    d = dl.value
+    m = zipfile.ZipFile(io.BytesIO(open(d.path(), "rb").read())).read("3D/3dmodel.model").decode()
+    ok(d.suggested_filename.endswith("_X2D.3mf") and m.count("<item ") == 9, name + ": «Auf Platte verteilen» = eine 3MF mit 9 Teilen (%s)" % d.suggested_filename)
+    ok("Bereit" in pg.locator("#wp-msg").inner_text(), name + ": Meldung «Bereit: …»")
+    shot(pg, a, name + "_platte")
+    pg.click("#wp-keine")
+    pg.click("#wp-bauen")
+    pg.wait_for_function("() => /Nichts ausgewählt/.test(document.getElementById('wp-msg').textContent)", timeout=5000)
+    ok(True, name + ": nichts angehakt – Meldung «Nichts ausgewählt.»")
+    if name == "pc":                                       # all case parts: several plates as ZIP
+        pg.click("#wp-alle")
+        with pg.expect_download(timeout=120000) as dl:
+            pg.click("#wp-bauen")
+        d = dl.value
+        z = zipfile.ZipFile(d.path())
+        ok(d.suggested_filename.endswith(".zip") and len(z.namelist()) >= 2, name + ": «Alle Gehäuseteile» = %d Platten im ZIP" % len(z.namelist()))
+        pg.click("#wp-keine")
+    pg.wait_for_timeout(1700)                              # the DruckStudio question runs after the first tick (1.5 s at most)
+    vis = pg.locator("#wp-ds").is_visible()
+    if DS_GOT is not None and pg.evaluate("() => window.__ds") is None and vis:
+        pg.evaluate("() => { const c = document.querySelector('#wp-liste input[data-id=\"sp:taster_stopfen\"]'); c.checked = true; }")
+        pg.click("#wp-ds")
+        pg.wait_for_function("() => /DruckStudio/.test(document.getElementById('wp-msg').textContent)", timeout=30000)
+        got = DS_GOT[-1] if DS_GOT else {}
+        ok(len(got.get("teile", [])) == 1 and got.get("herkunft") == "werkstatt" and len(got["teile"][0].get("stl", "")) > 1000,
+           name + ": «An DruckStudio senden» – Auftrag mit Teileliste (STL base64) angekommen, %s" % pg.locator("#wp-msg").inner_text())
+    else:
+        ok(vis == bool(FAKE_DS), name + ": DruckStudio-Knopf nur sichtbar, wenn DruckStudio antwortet (%s)" % vis)
+
+
+FAKE_DS = None
+
+
 def browser(ws, a, ok):
     from werkzeug.serving import make_server
     httpd = make_server("127.0.0.1", 0, ws.app, threaded=True)
@@ -236,11 +351,14 @@ def browser(ws, a, ok):
     base = "http://127.0.0.1:%d" % httpd.server_port
     if a.bilder:
         os.makedirs(a.bilder, exist_ok=True)
+    global FAKE_DS
+    FAKE_DS = fake_druckstudio()
     from playwright.sync_api import sync_playwright
     try:
         with sync_playwright() as pw:
             br = pw.chromium.launch(args=["--no-proxy-server", "--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
             for name, kw in (("handy", dict(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2)),
+                             ("ipad", dict(viewport={"width": 820, "height": 1180}, is_mobile=True, has_touch=True, device_scale_factor=2)),
                              ("pc", dict(viewport={"width": 1280, "height": 800}))):
                 ctx = br.new_context(http_credentials={"username": "admin", "password": PW}, accept_downloads=True, **kw)
                 ctx.add_init_script("try { localStorage.setItem('mw-lang', 'de'); localStorage.setItem('mw-sheet', 'full'); } catch (e) {}")
@@ -261,8 +379,8 @@ def browser(ws, a, ok):
                 ok(yb < yo < yp, name + ": Knöpfe oben, darunter «Offen», dann der Plan")
                 li = pg.locator("#wu-offen-l li")
                 tx = " | ".join(li.all_inner_texts())
-                ok(li.count() == 2 and "Vorwiderstände" in tx and "10-poligen" in tx and pg.locator("#wu-offen > b").inner_text().strip() == "⚠ Offen",
-                   name + ": Kasten «Offen» mit den zwei Punkten (Vorwiderstände, 10-pol. Wärmebild-Kabel)")
+                ok(li.count() == 1 and "Vorwiderstände" in tx and "10-poligen" not in tx and pg.locator("#wu-offen > b").inner_text().strip() == "⚠ Offen",
+                   name + ": Kasten «Offen» mit einem Punkt (Vorwiderstände; Wärmebild-Kabel geklärt)")
                 pg.evaluate("() => window.scrollTo(0, 0)")
                 shot(pg, a, name + "_verkabeln")
                 for bid in ("pinout", "strom"):
@@ -270,7 +388,8 @@ def browser(ws, a, ok):
                 dok_pruefen(pg, ok, name, "einrichtung", "software", a)
                 dok_pruefen(pg, ok, name, "ssd", "wartung", a)
                 nr_pruefen(pg, ok, name, a, base)
-                if name == "handy":                       # aus Mehr: «Bauen» im Fenster, das Bild = eine Ebene
+                wp_pruefen(pg, ok, name, a)
+                if name in ("handy", "ipad"):            # aus Mehr: «Bauen» im Fenster, das Bild = eine Ebene
                     pg.goto(base + "/more", wait_until="domcontentloaded")
                     pg.wait_for_function("() => window.MWFX && document.getElementById('m-build')", timeout=30000)
                     pg.wait_for_timeout(800)
@@ -309,8 +428,9 @@ def browser(ws, a, ok):
                         dok_pruefen(pg, ok, name, "ssd", "wartung", a, L)
                         if L == "fr":
                             tab(pg, "drucken")
-                            ok(pg.locator("#wu-nr > h2").inner_text().strip() == "🔧 Équipement ultérieur (provisoire)"
-                               and "Télécharger le STL" in pg.locator("#wu-nr a.big").first.inner_text(), name + ": fr – «Nachrüsten» französisch")
+                            ok(pg.locator("#wu-nr > h2").inner_text().strip() == "🔧 Pièces spéciales (provisoires)"
+                               and "Télécharger le STL" in pg.locator("#wu-nr a.big[data-datei]").first.inner_text()
+                               and pg.locator("#wp-bauen").inner_text().strip().endswith("Répartir sur le plateau"), name + ": fr – «Spezialteile» und «Platte» französisch")
                     with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
                         pg.evaluate("k => { langSet(k); }", "de")
                 ok(not fe, name + ": keine JS-Fehler" + ("" if not fe else " – " + " | ".join(fe[:3])))

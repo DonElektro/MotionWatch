@@ -83,7 +83,7 @@ body.mwb-chips-off header>.chips{flex:0 0 auto!important;overflow:visible!import
   body.mwb-tabs-off header:has(.chips)>.subnav{display:none!important}
 }
 /* narrow tablet (tabs in line 2, chips in line 3): the sub tabs in their own line 4 (before they lay over the chips) */
-@media(min-width:761px) and (max-width:1099px){header:has(.chips)>.subnav{grid-column:1/4!important;grid-row:4!important}}
+@media(min-width:761px) and (max-width:1299px){header:has(.chips)>.subnav{grid-column:1/4!important;grid-row:4!important}}
 /* narrow screens: the status chips wrap instead of a sideways scroll row */
 @media(max-width:760px){
   header>.chips{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;row-gap:.3rem}

@@ -25,7 +25,10 @@ Daraus (NICHT VON HAND ÄNDERN):
 Ändert sich ein Bild, ein Dokument oder der Text eines offenen Punktes, bettet der nächste Bau (bauen.py) alles neu ein – dann
 braucht es ein MoveEye-Release und (für die Dateien in simulator3d/) ein Sim-Release. Die Prüfsumme WU_QUELLE_SHA geht nur über
 das, was hier wirklich benutzt wird (nicht über ganz bau.json): andere Änderungen an bau.json lösen nichts aus.
-Der Text «Motion Watch» in den Dokumenten erscheint am Bildschirm als «MoveEye» (CLAUDE.md «Name»); die Datei bleibt, wie sie ist.
+Dokumente: Deutsch (docs/NAME.md) und die Übersetzungen daneben (NAME.en.md / .fr.md / .it.md / .rm.md, ab 4.86.0) – MoveEye und der
+Simulator zeigen die Sprache der Oberfläche. «Motion Watch» erscheint am Bildschirm als «MoveEye» (CLAUDE.md «Name»).
+Spezialteile (bau.json «nachruesten», ab 4.86.0): kleine Dateien eingebettet, grosse (über EINBETTEN_MAX) holt MoveEye mit Grösse +
+SHA-256 von GitHub; die Druckplatte «Zusatzteile» (3MF) baut dieses Werkzeug mit werkzeuge/platte_packen.py selbst (auch in den Ordner).
 """
 import argparse
 import base64
@@ -44,6 +47,8 @@ MW_OUT = os.path.join(REPO, "quelle", "639ve_daten_unterlagen.py")
 SIMDIR = os.path.join(REPO, "simulator3d", "inhalte", "gehaeuse")
 SIM_JSON = os.path.join(SIMDIR, "unterlagen.json")
 NR_DIR = os.path.join(REPO, "hardware", "gehaeuse", "Dokumente", "Nachruesten")
+PACKEN = os.path.join(HIER, "platte_packen.py")              # Druckplatte verteilen + 3MF (eine Quelle, in MoveEye als WP_PACKEN_PY)
+EINBETTEN_MAX = 300 * 1024                                   # bigger files: MoveEye fetches them from GitHub (size + SHA-256 pinned)
 LANGS = ("de", "en", "fr", "it", "rm")
 
 # id -> (Quelle, Datei im Simulator, Reiter, Symbol, Titel en/de/fr/it/rm)
@@ -241,9 +246,14 @@ def daten():
                        "bytes": b, "sha256": hashlib.sha256(b).hexdigest(), "groesse": len(b), "w": w, "h": h}
     doks = {}
     for did, (src, tab, ic, titel) in DOKS.items():
-        md = _lies(os.path.join(REPO, src))
-        doks[did] = {"quelle": src, "reiter": tab, "ic": ic, "titel": titel, "md": md, "html": md_html(md), "bb": md_bb(md),
-                     "sha256": hashlib.sha256(md.encode()).hexdigest()}
+        mds = {}                                         # de = src; translations next to it: name.en.md / .fr.md / .it.md / .rm.md
+        for L in LANGS:
+            pp = os.path.join(REPO, src if L == "de" else src[:-3] + "." + L + ".md")
+            if os.path.isfile(pp):
+                mds[L] = _lies(pp)
+        doks[did] = {"quelle": src, "reiter": tab, "ic": ic, "titel": titel, "sprachen": sorted(mds),
+                     "html": {L: md_html(m) for L, m in mds.items()}, "bb": {L: md_bb(m) for L, m in mds.items()},
+                     "sha256": hashlib.sha256(json.dumps(mds, sort_keys=True, ensure_ascii=False).encode()).hexdigest()}
     offen = offen_punkte()
     nr = (json.loads(_lies(BAU)).get("nachruesten") or {})
     dateien = {}
@@ -253,15 +263,27 @@ def daten():
             if raw[:3] != b"\xff\xd8\xff":
                 sys.exit(b["datei"] + ": kein JPG")
             w, hh = _jpg_groesse(raw)
-            bilder[b["id"]] = {"quelle": "hardware/gehaeuse/Dokumente/Nachruesten/" + b["datei"], "sim": "nachruesten_" + b["datei"],
+            bilder[b["id"]] = {"quelle": os.path.relpath(os.path.join(NR_DIR, b["datei"]), REPO).replace(os.sep, "/"),
+                               "sim": "nachruesten_" + os.path.basename(b["datei"]),
                                "reiter": "drucken", "ic": b.get("ic", "🖼"), "titel": b["titel"], "bytes": raw,
                                "sha256": hashlib.sha256(raw).hexdigest(), "groesse": len(raw), "w": w, "h": hh}
-        for tl in g.get("teile", []):                    # the STL to download
+        for tl in g.get("teile", []):                    # the STL to download (K1–K4: from the v6 ZIP, not here)
+            if tl.get("quelle", "repo") != "repo":
+                continue
             raw = _lies(os.path.join(NR_DIR, tl["datei"]), True)
             if not re.fullmatch(r"[A-Za-z0-9_]+\.stl", tl["datei"]) or len(raw) < 84:
                 sys.exit(tl["datei"] + ": keine STL / Name")
             dateien[tl["datei"]] = {"quelle": "hardware/gehaeuse/Dokumente/Nachruesten/" + tl["datei"], "sim": "nachruesten_" + tl["datei"],
-                                    "bytes": raw, "sha256": hashlib.sha256(raw).hexdigest(), "groesse": len(raw)}
+                                    "bytes": raw, "sha256": hashlib.sha256(raw).hexdigest(), "groesse": len(raw), "abruf": len(raw) > EINBETTEN_MAX}
+    packen = _lies(PACKEN).split('\nif __name__ == "__main__":')[0]
+    pl = (nr.get("platte") or {}).get("datei")
+    if pl:                                               # the plate «Zusatzteile» (3MF): built here from exactly these parts
+        raw = platte_zusatzteile(nr, packen)
+        pp = os.path.join(NR_DIR, pl)                    # the same model as the file in the repository = that file stays (zlib of
+        if os.path.isfile(pp) and _modell(_lies(pp, True)) == _modell(raw):   # another Python packs other bytes – CI 4.86.0)
+            raw = _lies(pp, True)
+        dateien[pl] = {"quelle": "hardware/gehaeuse/Dokumente/Nachruesten/" + pl, "sim": "nachruesten_" + pl, "bytes": raw,
+                       "sha256": hashlib.sha256(raw).hexdigest(), "groesse": len(raw), "abruf": len(raw) > EINBETTEN_MAX}
     h = hashlib.sha256()
     for bid in sorted(bilder):
         h.update(("bild:%s:%s\0" % (bid, bilder[bid]["sha256"])).encode())
@@ -271,9 +293,46 @@ def daten():
     for k in sorted(dateien):
         h.update(("datei:%s:%s\0" % (k, dateien[k]["sha256"])).encode())
     h.update(json.dumps(nr, ensure_ascii=False, sort_keys=True).encode())
+    h.update(packen.encode())
     h.update(json.dumps([BILDER, DOKS], ensure_ascii=False, sort_keys=True).encode())
     h.update(_lies(os.path.abspath(__file__), True))      # this tool (converter) too: a new converter = new output
-    return {"sha": h.hexdigest(), "bilder": bilder, "doks": doks, "offen": offen, "dateien": dateien}
+    return {"sha": h.hexdigest(), "bilder": bilder, "doks": doks, "offen": offen, "dateien": dateien, "packen": packen}
+
+
+KLEB_DIR = os.path.join(REPO, "hardware", "gehaeuse_v6_beta", "klebehalter")
+
+
+def _modell(b):
+    """the model text of a 3MF (what counts; the zip bytes depend on the zlib of the Python that packed it)"""
+    import io
+    import zipfile
+    try:
+        return zipfile.ZipFile(io.BytesIO(b)).read("3D/3dmodel.model")
+    except Exception:
+        return None
+
+
+def platte_zusatzteile(nr, packen):
+    """the plate «Zusatzteile» (Besitzer 13.12.2026): all special parts once (repo STL + K1–K4 of the v6 data), X2D bed"""
+    ns = {"__name__": "platte_packen"}
+    exec(compile(packen, PACKEN, "exec"), ns)
+    teile = []
+    for g in nr.get("gruppen", []):
+        for tl in g.get("teile", []):
+            if tl.get("quelle", "repo") == "repo":
+                p = os.path.join(NR_DIR, tl["datei"])
+            else:                                        # K1–K4: the STL next to the v6 data (same file as in the v6 ZIP)
+                k = re.search(r"_(3[89]|4[01])_", tl["datei"])
+                kk = {"38": "K1", "39": "K2", "40": "K3", "41": "K4"}[k.group(1)] if k else ""
+                c = [f for f in sorted(os.listdir(KLEB_DIR)) if f.startswith("MoveEye_v6_%s_" % kk) and f.endswith(".stl")] if kk else []
+                if not c:
+                    sys.exit("Zusatzteile: STL zu %s fehlt in %s" % (tl["id"], KLEB_DIR))
+                p = os.path.join(KLEB_DIR, c[0])
+            teile.append({"name": tl["id"], "tri": ns["wp_stl_lesen"](_lies(p, True)), "menge": int(tl.get("stueck", 1))})
+    b, _fn, info = ns["wp_paket"](teile, "MoveEye_Zusatzteile")
+    if info["platten"] != 1 or info["zu_gross"]:
+        sys.exit("Zusatzteile: passen nicht auf eine Platte (%s)" % info)
+    return b
 
 
 def _jpg_groesse(b):
@@ -301,8 +360,8 @@ def _sortiert(o):
 def mw_text(D):
     """quelle/639ve_daten_unterlagen.py"""
     meta = {"bilder": {k: {x: v[x] for x in ("quelle", "reiter", "ic", "titel", "sha256", "groesse", "w", "h")} for k, v in D["bilder"].items()},
-            "doks": {k: {x: v[x] for x in ("quelle", "reiter", "ic", "titel", "sha256")} for k, v in D["doks"].items()},
-            "offen": D["offen"], "dateien": {k: {x: v[x] for x in ("quelle", "sha256", "groesse")} for k, v in D["dateien"].items()}}
+            "doks": {k: {x: v[x] for x in ("quelle", "reiter", "ic", "titel", "sha256", "sprachen")} for k, v in D["doks"].items()},
+            "offen": D["offen"], "dateien": {k: {x: v[x] for x in ("quelle", "sha256", "groesse", "abruf")} for k, v in D["dateien"].items()}}
     out = ['#@ MoveEye – Teil 639ve: Daten «Unterlagen» der Werkstatt «Bauen» (639we): Pin-Belegung und Stromlaufplan (JPG, base64), '
            'die Dokumente «Einrichtung Raspberry Pi» und «SSD statt Speicherkarte» (HTML) und die offenen Punkte der Verkabelung '
            '(5 Sprachen) und die Teile von «Nachrüsten (provisorisch)» (STL, Vorschau, Skizze). Erzeugt von werkzeuge/werkstatt_unterlagen.py (auch bei jedem Bau von werkzeuge/bauen.py) – NICHT VON HAND '
@@ -333,8 +392,11 @@ def mw_text(D):
     out += ["}", "WU_DATEIEN = {"]
     for k in sorted(D["dateien"]):
         v = D["dateien"][k]
+        if v["abruf"]:
+            continue
         out.append("    %r: [%r, %d, %r]," % (k, v["sha256"], v["groesse"], base64.b64encode(v["bytes"]).decode()))
-    out += ["}", ""]
+    out += ["}", "# Druckplatte verteilen + 3MF: der Text von werkzeuge/platte_packen.py (ohne den Teil für die Kommandozeile), 639we führt ihn aus",
+            "WP_PACKEN_PY = %r" % D["packen"], ""]
     return "\n".join(out)
 
 
@@ -344,7 +406,7 @@ def sim_json_text(D):
          "quelle_sha256": D["sha"],
          "bilder": {k: {"datei": v["sim"], "sha256": v["sha256"], "w": v["w"], "h": v["h"], "reiter": v["reiter"], "ic": v["ic"],
                         "titel": v["titel"], "quelle": v["quelle"]} for k, v in D["bilder"].items()},
-         "doks": {k: {"bb": v["bb"], "reiter": v["reiter"], "ic": v["ic"], "titel": v["titel"], "quelle": v["quelle"]} for k, v in D["doks"].items()},
+         "doks": {k: {"bb": v["bb"], "sprachen": v["sprachen"], "reiter": v["reiter"], "ic": v["ic"], "titel": v["titel"], "quelle": v["quelle"]} for k, v in D["doks"].items()},
          "offen": D["offen"],
          "dateien": {k: {"datei": v["sim"], "sha256": v["sha256"], "groesse": v["groesse"], "quelle": v["quelle"]} for k, v in D["dateien"].items()}}
     return json.dumps(o, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
@@ -359,6 +421,8 @@ def ziele(D):
         z[p + ".import"] = b'[remap]\n\nimporter="keep"\n'
     for v in D["dateien"].values():
         z[os.path.join(SIMDIR, v["sim"])] = v["bytes"]
+        if v["quelle"].endswith(".3mf"):                 # the plate «Zusatzteile» is written into the repository too
+            z[os.path.join(REPO, v["quelle"])] = v["bytes"]
     return z
 
 

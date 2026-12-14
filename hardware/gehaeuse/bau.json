@@ -1,6 +1,6 @@
 {
  "_hinweis": "Eine Quelle für die Texte zum Gehäuse (ab 6.0.0: v6 ist der Standard, siehe «gehaeuse_standard»; die v6-Daten stehen in simulator3d/inhalte/gehaeuse/v6_beta.json): hier Teile, Materialliste (Menge, Bezeichnung) und Montageschritte des älteren Gehäuses 5.x (v5.1 / v5.2 / v5.3, Stand «version_v5») und alles, was v6 und 5.x teilen, in de / en / fr / it / rm (ein einzelner Text = in allen Sprachen gleich). werkzeuge/gehaeuse_bauen.py macht daraus simulator3d/scripts/werkstatt_daten.gd, die Übersetzungen in simulator3d/i18n/texte.json und quelle/639v_daten_gehaeuse.py. Ausführlich (mit Hinweisen und Bestellliste): Dokumente/Materialliste.md und Dokumente/LIESMICH_Montage_v5-1.md.",
- "version": "6.3.5",
+ "version": "6.3.6",
  "version_v5": "5.4.1",
  "stand": "13.12.2026",
  "gehaeuse_standard": {
@@ -264,7 +264,14 @@
    "nr": "TowerPro MG90S",
    "preis": 15.8,
    "haendler": "bastelgarage",
-   "suche": "MG90S"
+   "suche": "MG90S",
+   "alt": {
+    "de": "provisorisch: Tilt SG90 (Kopf + Seitendeckel SG90 aus «Spezialteile»), Pan FT90M 280° (Dreh-Servo-Adapter 2,5 mm)",
+    "en": "provisional: tilt SG90 (head + side cover SG90 from «Special parts»), pan FT90M 280° (rotary servo adapter 2.5 mm)",
+    "fr": "provisoire : inclinaison SG90 (tête + couvercle latéral SG90 des «Pièces spéciales»), rotation FT90M 280° (adaptateur servo 2,5 mm)",
+    "it": "provvisorio: inclinazione SG90 (testa + coperchio laterale SG90 dai «Pezzi speciali»), rotazione FT90M 280° (adattatore servo 2,5 mm)",
+    "rm": "provisoric: inclinaziun SG90 (chau + cuvercle lateral SG90 da las «Parts spezialas»), rotaziun FT90M 280° (adapter servo 2,5 mm)"
+   }
   },
   {
    "id": "pca",
@@ -5324,19 +5331,13 @@
     "nach": "therm",
     "art": "spi",
     "pins": {
-     "de": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (Kabel MX1.25 10-polig)",
-     "en": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (cable MX1.25 10-pin)",
-     "fr": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (câble MX1.25 10 broches)",
-     "it": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (cavo MX1.25 10 pin)",
-     "rm": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 (cabel MX1.25 10 pols)"
+     "de": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 · Kabel MX1.25 10-polig, Belegung laut Aufdruck von der RESET-Taste her: RESET, READY, SDA, SCL, SS, CLK, MISO, MOSI, GND, VCC · I2C 0x40 per Lötbrücke – nie 0x41 (das ist die PCA9685)",
+     "en": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 · cable MX1.25 10-pin, pinout as printed, starting at the RESET button: RESET, READY, SDA, SCL, SS, CLK, MISO, MOSI, GND, VCC · I2C 0x40 by solder bridge – never 0x41 (that is the PCA9685)",
+     "fr": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 · câble MX1.25 10 broches, brochage selon l'inscription, depuis le bouton RESET : RESET, READY, SDA, SCL, SS, CLK, MISO, MOSI, GND, VCC · I2C 0x40 par pont de soudure – jamais 0x41 (c'est le PCA9685)",
+     "it": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 · cavo MX1.25 10 pin, piedinatura secondo la stampa, dal tasto RESET: RESET, READY, SDA, SCL, SS, CLK, MISO, MOSI, GND, VCC · I2C 0x40 con ponticello a saldare – mai 0x41 (è il PCA9685)",
+     "rm": "SPI0 + I2C 0x40, GPIO 7 / 23 / 24 · cabel MX1.25 10 pols, occupaziun tenor l'inscripziun, dal buttun RESET: RESET, READY, SDA, SCL, SS, CLK, MISO, MOSI, GND, VCC · I2C 0x40 cun punt da lotar – mai 0x41 (quai è il PCA9685)"
     },
-    "unklar": {
-     "de": "genaue Belegung des 10-poligen Kabels: Waveshare-Wiki, nicht mit dem echten Modul geprüft",
-     "en": "exact pinout of the 10-pin cable: Waveshare wiki, not checked with the real module",
-     "fr": "brochage exact du câble 10 broches : wiki Waveshare, non vérifié avec le vrai module",
-     "it": "piedinatura esatta del cavo a 10 pin: wiki Waveshare, non verificata col modulo vero",
-     "rm": "occupaziun exacta dal cabel cun 10 pols: wiki Waveshare, betg verifitgà cun il modul vair"
-    }
+    "geprueft": "13.12.2026 (Besitzer, Aufdruck am Modul)"
    },
    {
     "id": "cam0",
@@ -7734,20 +7735,20 @@
   ]
  },
  "nachruesten": {
-  "_hinweis": "Nachrüsten (provisorisch), Besitzer 13.12.2026: «Ich will dieses Teil auch in der Werkstatt verfügbar haben» – Ort «Drucken: als «Nachrüsten (provisorisch)»», MoveEye und Simulator. Teile in Dokumente/Nachruesten/ (STL, Vorschau, Skizze, Erzeuger teile.py / skizze.py), keine Geometrie des Gehäuses: kommt später fest ins Gehäuse (Dokumente/Gehaeuse_Nachtraege.md, Punkt 6). MoveEye bettet STL und Bilder über werkzeuge/werkstatt_unterlagen.py ein (639ve), der Simulator liest sie aus inhalte/gehaeuse/.",
+  "_hinweis": "Spezialteile (provisorisch), Besitzer 13.12.2026 14:46: Name ««Spezialteile (provisorisch)»», Inhalt «Taster-Führung + Stopfen, Kopf + Seitendeckel SG90, Dreh-Servo-Adapter 2,5 mm, Klebehalter K1–K4». Diese Halterungen kommen später fest ins Gehäuse (Dokumente/Gehaeuse_Nachtraege.md) – jedes Teil «entfällt mit der Gehäuse-Beta». Eigene Druckplatte «Zusatzteile» (Dokumente/Nachruesten/MoveEye_Platte_Zusatzteile_X2D.3mf). Innenhalter, Lüfterhalter und Luftkanal bleiben separate Teile (nicht hier). Dateien in Dokumente/Nachruesten/ (K1–K4 aus dem v6-ZIP); MoveEye: werkzeuge/werkstatt_unterlagen.py (639ve).",
   "titel": {
-   "de": "🔧 Nachrüsten (provisorisch)",
-   "en": "🔧 Retrofit (provisional)",
-   "fr": "🔧 Équipement ultérieur (provisoire)",
-   "it": "🔧 Aggiunte successive (provvisorie)",
-   "rm": "🔧 Equipar suenter (provisoric)"
+   "de": "🔧 Spezialteile (provisorisch)",
+   "en": "🔧 Special parts (provisional)",
+   "fr": "🔧 Pièces spéciales (provisoires)",
+   "it": "🔧 Pezzi speciali (provvisori)",
+   "rm": "🔧 Parts spezialas (provisoricas)"
   },
   "hinweis": {
-   "de": "Provisorische Lösung für das gedruckte Gehäuse v6 – wird später fest ins Gehäuse übernommen (eigene Gehäuse-Version). Masse aus einem Foto geschätzt: vor dem Bohren nachmessen.",
-   "en": "Provisional solution for the printed case v6 – will later be built firmly into the case (own case version). Dimensions estimated from a photo: measure before drilling.",
-   "fr": "Solution provisoire pour le boîtier v6 imprimé – sera intégrée plus tard dans le boîtier (version propre du boîtier). Mesures estimées d'après une photo : mesurer avant de percer.",
-   "it": "Soluzione provvisoria per la custodia v6 stampata – sarà integrata più tardi nella custodia (versione propria della custodia). Misure stimate da una foto: misurare prima di forare.",
-   "rm": "Soluziun provisorica per la chascha v6 stampada – vegn pli tard integrada fix en la chascha (atgna versiun da la chascha). Mesiras stimadas tenor ina fotografia: mesirar avant che forar."
+   "de": "Provisorische Teile für das gedruckte Gehäuse v6 – sie kommen später fest ins Gehäuse und entfallen mit der Gehäuse-Beta. Alle zusammen auf der Druckplatte «Zusatzteile». Masse zum Teil aus Fotos geschätzt: vor dem Einbau nachmessen.",
+   "en": "Provisional parts for the printed case v6 – they will later be built firmly into the case and are dropped with the case beta. All together on the print plate «Extra parts». Some dimensions estimated from photos: measure before fitting.",
+   "fr": "Pièces provisoires pour le boîtier v6 imprimé – elles seront intégrées plus tard au boîtier et disparaissent avec la bêta du boîtier. Toutes ensemble sur le plateau «Pièces supplémentaires». Certaines mesures estimées d'après des photos : mesurer avant le montage.",
+   "it": "Pezzi provvisori per la custodia v6 stampata – saranno integrati più tardi nella custodia e spariscono con la beta della custodia. Tutti insieme sul piatto «Pezzi aggiuntivi». Alcune misure stimate da foto: misurare prima del montaggio.",
+   "rm": "Parts provisoricas per la chascha v6 stampada – ellas vegnan pli tard integradas fix en la chascha e crodan davent cun la beta da la chascha. Tuttas ensemen sin la platta «Parts supplementaras». Mesiras per part stimadas tenor fotografias: mesirar avant il muntadi."
   },
   "gruppen": [
    {
@@ -7792,7 +7793,8 @@
        "fr": "Bride en bas sur le plateau, sans supports, remplissage 100 %, couche 0,12–0,16 mm, env. 10 min",
        "it": "Flangia in basso sul piatto, senza supporti, riempimento 100 %, strato 0,12–0,16 mm, ca. 10 min",
        "rm": "Flantscha sut sin la platta da stampa, senza sustegns, emplenida 100 %, strat 0,12–0,16 mm, ca. 10 min"
-      }
+      },
+      "quelle": "repo"
      },
      {
       "id": "taster_stopfen",
@@ -7825,7 +7827,8 @@
        "fr": "Tête en bas, sans supports, TPU recommandé (étanche mieux), env. 5 min",
        "it": "Testa in basso, senza supporti, TPU consigliato (sigilla meglio), ca. 5 min",
        "rm": "Chau sut, senza sustegns, TPU recumandà (stagna meglier), ca. 5 min"
-      }
+      },
+      "quelle": "repo"
      }
     ],
     "material": [
@@ -7935,6 +7938,428 @@
       }
      }
     ]
+   },
+   {
+    "id": "kopf_sg90",
+    "titel": {
+     "de": "Kopf + Seitendeckel für den Tilt-Servo SG90",
+     "en": "Head + side cover for the tilt servo SG90",
+     "fr": "Tête + couvercle latéral pour le servo d'inclinaison SG90",
+     "it": "Testa + coperchio laterale per il servo di inclinazione SG90",
+     "rm": "Chau + cuvercle lateral per il servo d'inclinaziun SG90"
+    },
+    "text": {
+     "de": "Statt 06 Kopf und 07 Seitendeckel, wenn als Tilt-Servo ein SG90 eingebaut wird (Masse des Besitzers: A 32,4 · B 23,4 · C 20,0 · D 6 · E 31,3 · G 12 · H 27,5 mm). Sonst gleich wie der v6-Kopf.",
+     "en": "Instead of 06 head and 07 side cover when an SG90 is used as tilt servo (owner's dimensions: A 32.4 · B 23.4 · C 20.0 · D 6 · E 31.3 · G 12 · H 27.5 mm). Otherwise the same as the v6 head.",
+     "fr": "À la place de 06 tête et 07 couvercle latéral si un SG90 sert de servo d'inclinaison (mesures du propriétaire : A 32,4 · B 23,4 · C 20,0 · D 6 · E 31,3 · G 12 · H 27,5 mm). Sinon identique à la tête v6.",
+     "it": "Al posto di 06 testa e 07 coperchio laterale se come servo di inclinazione si usa un SG90 (misure del proprietario: A 32,4 · B 23,4 · C 20,0 · D 6 · E 31,3 · G 12 · H 27,5 mm). Per il resto uguale alla testa v6.",
+     "rm": "Empè da 06 chau e 07 cuvercle lateral, sch'in SG90 vegn duvrà sco servo d'inclinaziun (mesiras dal possessur: A 32,4 · B 23,4 · C 20,0 · D 6 · E 31,3 · G 12 · H 27,5 mm). Uschiglio sco il chau v6."
+    },
+    "teile": [
+     {
+      "id": "kopf_sg90",
+      "datei": "MoveEye_06_Kopf_SG90_provisorisch.stl",
+      "quelle": "repo",
+      "name": {
+       "de": "Kopf SG90 (statt 06)",
+       "en": "Head SG90 (instead of 06)",
+       "fr": "Tête SG90 (au lieu de 06)",
+       "it": "Testa SG90 (al posto di 06)",
+       "rm": "Chau SG90 (empè da 06)"
+      },
+      "masse": {
+       "de": "ca. 48 × 64 × 64 mm",
+       "en": "approx. 48 × 64 × 64 mm",
+       "fr": "env. 48 × 64 × 64 mm",
+       "it": "ca. 48 × 64 × 64 mm",
+       "rm": "ca. 48 × 64 × 64 mm"
+      },
+      "material": {
+       "de": "PETG oder ASA",
+       "en": "PETG or ASA",
+       "fr": "PETG ou ASA",
+       "it": "PETG o ASA",
+       "rm": "PETG u ASA"
+      },
+      "stueck": 1,
+      "druck": {
+       "de": "offene Seite unten, ohne Stützen, 20 % Füllung",
+       "en": "open side down, no supports, 20 % infill",
+       "fr": "côté ouvert en bas, sans supports, remplissage 20 %",
+       "it": "lato aperto in basso, senza supporti, riempimento 20 %",
+       "rm": "vart averta sut, senza sustegns, emplenida 20 %"
+      }
+     },
+     {
+      "id": "seitendeckel_sg90",
+      "datei": "MoveEye_07_Seitendeckel_SG90_provisorisch.stl",
+      "quelle": "repo",
+      "name": {
+       "de": "Seitendeckel SG90 (statt 07)",
+       "en": "Side cover SG90 (instead of 07)",
+       "fr": "Couvercle latéral SG90 (au lieu de 07)",
+       "it": "Coperchio laterale SG90 (al posto di 07)",
+       "rm": "Cuvercle lateral SG90 (empè da 07)"
+      },
+      "masse": {
+       "de": "ca. 47 × 61 × 37 mm",
+       "en": "approx. 47 × 61 × 37 mm",
+       "fr": "env. 47 × 61 × 37 mm",
+       "it": "ca. 47 × 61 × 37 mm",
+       "rm": "ca. 47 × 61 × 37 mm"
+      },
+      "material": {
+       "de": "PETG oder ASA",
+       "en": "PETG or ASA",
+       "fr": "PETG ou ASA",
+       "it": "PETG o ASA",
+       "rm": "PETG u ASA"
+      },
+      "stueck": 1,
+      "druck": {
+       "de": "flach, ohne Stützen, 40 % Füllung",
+       "en": "flat, no supports, 40 % infill",
+       "fr": "à plat, sans supports, remplissage 40 %",
+       "it": "piatto, senza supporti, riempimento 40 %",
+       "rm": "plat, senza sustegns, emplenida 40 %"
+      }
+     }
+    ],
+    "bilder": [
+     {
+      "id": "kopf_sg90_vorschau",
+      "datei": "Kopf_SG90_Vorschau.jpg",
+      "ic": "🧩",
+      "titel": {
+       "de": "Vorschau Kopf SG90",
+       "en": "Preview head SG90",
+       "fr": "Aperçu tête SG90",
+       "it": "Anteprima testa SG90",
+       "rm": "Prevista chau SG90"
+      }
+     },
+     {
+      "id": "sg90_skizze",
+      "datei": "../Servos/SG90_Messskizze.jpg",
+      "ic": "📐",
+      "titel": {
+       "de": "Messskizze Servo (A–H)",
+       "en": "Measuring sketch servo (A–H)",
+       "fr": "Croquis de mesure servo (A–H)",
+       "it": "Schizzo di misura servo (A–H)",
+       "rm": "Skizza da mesirar servo (A–H)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "dreh_adapter",
+    "titel": {
+     "de": "Dreh-Servo-Adapter 2,5 mm (FT90M)",
+     "en": "Rotary servo adapter 2.5 mm (FT90M)",
+     "fr": "Adaptateur servo de rotation 2,5 mm (FT90M)",
+     "it": "Adattatore servo di rotazione 2,5 mm (FT90M)",
+     "rm": "Adapter servo da rotaziun 2,5 mm (FT90M)"
+    },
+    "text": {
+     "de": "Zwischen dem Horn des Dreh-Servos (FT90M, 280°) und dem Drehteller: gleicht 2,5 mm Höhe aus; das Horn liegt in der Tasche unten, der Zapfen oben greift in die Mulde des Drehtellers. Hornschraube länger nehmen.",
+     "en": "Between the horn of the rotary servo (FT90M, 280°) and the turntable: makes up 2.5 mm of height; the horn sits in the pocket underneath, the key on top fits into the recess of the turntable. Use a longer horn screw.",
+     "fr": "Entre le palonnier du servo de rotation (FT90M, 280°) et le plateau tournant : compense 2,5 mm de hauteur ; le palonnier se loge dans la poche dessous, le tenon du dessus entre dans la cuvette du plateau. Prendre une vis de palonnier plus longue.",
+     "it": "Tra la squadretta del servo di rotazione (FT90M, 280°) e il piatto girevole: compensa 2,5 mm di altezza; la squadretta sta nella tasca sotto, il perno sopra entra nella conca del piatto. Usare una vite della squadretta più lunga.",
+     "rm": "Tranter il bratsch dal servo da rotaziun (FT90M, 280°) ed il plat rotant: cumpensescha 2,5 mm autezza; il bratsch è en la tastga sut, il tschep sura va en la fossa dal plat rotant. Prender ina strubla pli lunga."
+    },
+    "teile": [
+     {
+      "id": "dreh_adapter",
+      "datei": "Drehservo_Adapter_2_5mm.stl",
+      "quelle": "repo",
+      "name": {
+       "de": "Dreh-Servo-Adapter 2,5 mm",
+       "en": "Rotary servo adapter 2.5 mm",
+       "fr": "Adaptateur servo 2,5 mm",
+       "it": "Adattatore servo 2,5 mm",
+       "rm": "Adapter servo 2,5 mm"
+      },
+      "masse": {
+       "de": "ca. 41 × 14 × 6,3 mm",
+       "en": "approx. 41 × 14 × 6.3 mm",
+       "fr": "env. 41 × 14 × 6,3 mm",
+       "it": "ca. 41 × 14 × 6,3 mm",
+       "rm": "ca. 41 × 14 × 6,3 mm"
+      },
+      "material": {
+       "de": "PETG oder ASA",
+       "en": "PETG or ASA",
+       "fr": "PETG ou ASA",
+       "it": "PETG o ASA",
+       "rm": "PETG u ASA"
+      },
+      "stueck": 1,
+      "druck": {
+       "de": "Platte unten, Zapfen oben, ohne Stützen, 100 % Füllung",
+       "en": "plate down, key up, no supports, 100 % infill",
+       "fr": "plaque en bas, tenon en haut, sans supports, remplissage 100 %",
+       "it": "piastra in basso, perno in alto, senza supporti, riempimento 100 %",
+       "rm": "platta sut, tschep sura, senza sustegns, emplenida 100 %"
+      }
+     }
+    ]
+   },
+   {
+    "id": "klebehalter",
+    "titel": {
+     "de": "Klebehalter K1–K4",
+     "en": "Glue-in holders K1–K4",
+     "fr": "Supports à coller K1–K4",
+     "it": "Supporti da incollare K1–K4",
+     "rm": "Tegnider da tschollar K1–K4"
+    },
+    "text": {
+     "de": "Die vier Halter im Unterteil (Teile 38–41, Platte K): werden innen angeklebt und kommen später fest ins Unterteil.",
+     "en": "The four holders in the lower part (parts 38–41, plate K): glued in on the inside and later built firmly into the lower part.",
+     "fr": "Les quatre supports dans la partie inférieure (pièces 38–41, plateau K) : collés à l'intérieur et intégrés plus tard dans la partie inférieure.",
+     "it": "I quattro supporti nella parte inferiore (pezzi 38–41, piatto K): incollati all'interno e più tardi integrati nella parte inferiore.",
+     "rm": "Ils quatter tegniders en la part sutvart (parts 38–41, platta K): vegnan tschollads endadens e pli tard integrads fix en la part sutvart."
+    },
+    "teile": [
+     {
+      "id": "kleb_k1",
+      "datei": "STL/MoveEye_v6-Test_38_Klebehalter_Mikrofon.stl",
+      "quelle": "v6",
+      "name": {
+       "de": "Klebehalter K1: Mikrofon-Rahmen (Stirnwand innen, Mikrofon von oben einschieben)",
+       "en": "Glue-in holder K1: microphone frame (inside the front wall, slide the microphone in from above)",
+       "fr": "Support à coller K1 : cadre du microphone (paroi avant à l'intérieur, glisser le microphone par le haut)",
+       "it": "Supporto da incollare K1: telaio del microfono (parete anteriore all'interno, inserire il microfono dall'alto)",
+       "rm": "Tegnider da tschollar K1: rom dal microfon (paraid davant endadens, stuschar il microfon en da sura)"
+      },
+      "masse": {
+       "de": "Teil 38",
+       "en": "part 38",
+       "fr": "pièce 38",
+       "it": "pezzo 38",
+       "rm": "part 38"
+      },
+      "material": "PETG",
+      "stueck": 1,
+      "druck": {
+       "de": "Klebefläche (Wandseite) auf dem Bett, ohne Stützen",
+       "en": "glue face (wall side) on the bed, no supports",
+       "fr": "face à coller (côté paroi) sur le plateau, sans supports",
+       "it": "superficie da incollare (lato parete) sul piano, senza supporti",
+       "rm": "surfatscha da tschollar (vart da la paraid) sin il letg, senza sustegns"
+      }
+     },
+     {
+      "id": "kleb_k2",
+      "datei": "STL/MoveEye_v6-Test_39_Klebehalter_Konsole_USB.stl",
+      "quelle": "v6",
+      "name": {
+       "de": "Klebehalter K2: Konsole USB-Soundkarte (Stirnwand über dem Lautsprecher, 2 Kabelbinder)",
+       "en": "Glue-in holder K2: bracket for the USB sound card (front wall above the speaker, 2 cable ties)",
+       "fr": "Support à coller K2 : console de la carte son USB (paroi avant au-dessus du haut-parleur, 2 colliers)",
+       "it": "Supporto da incollare K2: mensola della scheda audio USB (parete anteriore sopra l'altoparlante, 2 fascette)",
+       "rm": "Tegnider da tschollar K2: consola da la carta da tun USB (paraid davant sur l'autpledader, 2 ligiaders)"
+      },
+      "masse": {
+       "de": "Teil 39",
+       "en": "part 39",
+       "fr": "pièce 39",
+       "it": "pezzo 39",
+       "rm": "part 39"
+      },
+      "material": "PETG",
+      "stueck": 1,
+      "druck": {
+       "de": "Klebefläche (Wandseite) auf dem Bett, ohne Stützen",
+       "en": "glue face (wall side) on the bed, no supports",
+       "fr": "face à coller (côté paroi) sur le plateau, sans supports",
+       "it": "superficie da incollare (lato parete) sul piano, senza supporti",
+       "rm": "surfatscha da tschollar (vart da la paraid) sin il letg, senza sustegns"
+      }
+     },
+     {
+      "id": "kleb_k3",
+      "datei": "STL/MoveEye_v6-Test_40_Klebehalter_Tablar_PCA9685.stl",
+      "quelle": "v6",
+      "name": {
+       "de": "Klebehalter K3: Tablar PCA9685 (linke Wand, 4 × M2.5 × 6 selbstschneidend)",
+       "en": "Glue-in holder K3: shelf for the PCA9685 (left wall, 4 × M2.5 × 6 self-tapping)",
+       "fr": "Support à coller K3 : tablette du PCA9685 (paroi gauche, 4 × M2,5 × 6 autotaraudeuses)",
+       "it": "Supporto da incollare K3: ripiano del PCA9685 (parete sinistra, 4 × M2,5 × 6 autofilettanti)",
+       "rm": "Tegnider da tschollar K3: tablar dal PCA9685 (paraid sanestra, 4 × M2.5 × 6 autofilettantas)"
+      },
+      "masse": {
+       "de": "Teil 40",
+       "en": "part 40",
+       "fr": "pièce 40",
+       "it": "pezzo 40",
+       "rm": "part 40"
+      },
+      "material": "PETG",
+      "stueck": 1,
+      "druck": {
+       "de": "Klebefläche (Wandseite) auf dem Bett, ohne Stützen",
+       "en": "glue face (wall side) on the bed, no supports",
+       "fr": "face à coller (côté paroi) sur le plateau, sans supports",
+       "it": "superficie da incollare (lato parete) sul piano, senza supporti",
+       "rm": "surfatscha da tschollar (vart da la paraid) sin il letg, senza sustegns"
+      }
+     },
+     {
+      "id": "kleb_k4",
+      "datei": "STL/MoveEye_v6-Test_41_Klebehalter_Bock_PAM8403.stl",
+      "quelle": "v6",
+      "name": {
+       "de": "Klebehalter K4: Bock PAM8403 (Boden, Platine in die Nut schieben)",
+       "en": "Glue-in holder K4: stand for the PAM8403 (floor, slide the board into the groove)",
+       "fr": "Support à coller K4 : support du PAM8403 (fond, glisser la carte dans la rainure)",
+       "it": "Supporto da incollare K4: supporto del PAM8403 (fondo, inserire la scheda nella scanalatura)",
+       "rm": "Tegnider da tschollar K4: bock dal PAM8403 (fund, stuschar la platina en la foppa)"
+      },
+      "masse": {
+       "de": "Teil 41",
+       "en": "part 41",
+       "fr": "pièce 41",
+       "it": "pezzo 41",
+       "rm": "part 41"
+      },
+      "material": "PETG",
+      "stueck": 1,
+      "druck": {
+       "de": "stehend, Klebefläche unten, ohne Stützen",
+       "en": "standing, glue face down, no supports",
+       "fr": "debout, face à coller en bas, sans supports",
+       "it": "in piedi, superficie da incollare in basso, senza supporti",
+       "rm": "en pe, surfatscha da tschollar sut, senza sustegns"
+      }
+     }
+    ]
+   }
+  ],
+  "entfaellt": {
+   "de": "entfällt mit der Gehäuse-Beta",
+   "en": "dropped with the case beta",
+   "fr": "disparaît avec la bêta du boîtier",
+   "it": "sparisce con la beta della custodia",
+   "rm": "croda davent cun la beta da la chascha"
+  },
+  "platte": {
+   "datei": "MoveEye_Platte_Zusatzteile_X2D.3mf",
+   "titel": {
+    "de": "Druckplatte «Zusatzteile» (X2D)",
+    "en": "Print plate «Extra parts» (X2D)",
+    "fr": "Plateau «Pièces supplémentaires» (X2D)",
+    "it": "Piatto «Pezzi aggiuntivi» (X2D)",
+    "rm": "Platta «Parts supplementaras» (X2D)"
+   },
+   "text": {
+    "de": "Alle Spezialteile auf einer Platte für den Bambu X2D (256 × 256 mm, für beide Düsen 235,5 mm breit genutzt, 5 mm Rand).",
+    "en": "All special parts on one plate for the Bambu X2D (256 × 256 mm, 235.5 mm wide used for both nozzles, 5 mm margin).",
+    "fr": "Toutes les pièces spéciales sur un plateau pour la Bambu X2D (256 × 256 mm, 235,5 mm de large utilisés pour les deux buses, marge de 5 mm).",
+    "it": "Tutti i pezzi speciali su un piatto per la Bambu X2D (256 × 256 mm, 235,5 mm di larghezza usati per entrambi gli ugelli, margine 5 mm).",
+    "rm": "Tuttas parts spezialas sin ina platta per la Bambu X2D (256 × 256 mm, 235,5 mm ladezza utilisada per omaduas duscha, ur da 5 mm)."
+   }
+  }
+ },
+ "servos": {
+  "_hinweis": "Masse der Servos (Besitzer 13.12.2026 15:10, mit der Messskizze Dokumente/Servos/). A Laschen-Spannweite (ganz aussen), B Länge Gehäuse ohne Laschen, C Boden → Oberkante Lasche, D Gehäuse-Ende → Wellenmitte, E Höhe gesamt (Boden → Wellenspitze), G Breite Gehäuse, H Lochabstand Laschen (Mitte–Mitte), alles mm. Die Software für 280° macht ein anderer Helfer.",
+  "masse_namen": {
+   "A": {
+    "de": "Laschen-Spannweite (ganz aussen)",
+    "en": "Tab span (outside)",
+    "fr": "Envergure des pattes (extérieur)",
+    "it": "Apertura alette (esterno)",
+    "rm": "Ladezza da las laschs (dadora)"
+   },
+   "B": {
+    "de": "Länge Gehäuse (ohne Laschen)",
+    "en": "Body length (without tabs)",
+    "fr": "Longueur du boîtier (sans pattes)",
+    "it": "Lunghezza corpo (senza alette)",
+    "rm": "Lunghezza da la chascha (senza laschs)"
+   },
+   "C": {
+    "de": "Boden → Oberkante Lasche",
+    "en": "Bottom → top of tab",
+    "fr": "Fond → haut de la patte",
+    "it": "Fondo → bordo superiore aletta",
+    "rm": "Fund → ur sura dal lasch"
+   },
+   "D": {
+    "de": "Gehäuse-Ende → Wellenmitte",
+    "en": "Body end → shaft centre",
+    "fr": "Bout du boîtier → centre de l'axe",
+    "it": "Estremità corpo → centro albero",
+    "rm": "Fin da la chascha → center da l'aissa"
+   },
+   "E": {
+    "de": "Höhe gesamt (Boden → Wellenspitze)",
+    "en": "Total height (bottom → shaft tip)",
+    "fr": "Hauteur totale (fond → pointe de l'axe)",
+    "it": "Altezza totale (fondo → punta albero)",
+    "rm": "Autezza totala (fund → piz da l'aissa)"
+   },
+   "G": {
+    "de": "Breite Gehäuse",
+    "en": "Body width",
+    "fr": "Largeur du boîtier",
+    "it": "Larghezza corpo",
+    "rm": "Ladezza da la chascha"
+   },
+   "H": {
+    "de": "Lochabstand Laschen (Mitte–Mitte)",
+    "en": "Tab hole spacing (centre to centre)",
+    "fr": "Entraxe des trous des pattes",
+    "it": "Interasse fori alette",
+    "rm": "Distanza da las fouras dals laschs (center–center)"
+   }
+  },
+  "liste": [
+   {
+    "id": "sg90",
+    "name": "SG90",
+    "rolle": {
+     "de": "Tilt (Neigen) – provisorisch",
+     "en": "Tilt – provisional",
+     "fr": "Inclinaison – provisoire",
+     "it": "Inclinazione – provvisorio",
+     "rm": "Inclinaziun – provisoric"
+    },
+    "masse": {
+     "A": 32.4,
+     "B": 23.4,
+     "C": 20.0,
+     "D": 6.0,
+     "E": 31.3,
+     "G": 12.0,
+     "H": 27.5
+    },
+    "bild": "Dokumente/Servos/SG90_Messskizze.jpg"
+   },
+   {
+    "id": "ft90m",
+    "name": "FT90M",
+    "rolle": {
+     "de": "Pan (Drehen) 280° – provisorisch",
+     "en": "Pan 280° – provisional",
+     "fr": "Rotation 280° – provisoire",
+     "it": "Rotazione 280° – provvisorio",
+     "rm": "Rotaziun 280° – provisoric"
+    },
+    "masse": {
+     "A": 32.5,
+     "B": 23.4,
+     "C": 19.0,
+     "D": 6.0,
+     "E": 28.5,
+     "G": 12.3,
+     "H": 28.4
+    },
+    "ungefaehr": [
+     "D"
+    ],
+    "bild": "Dokumente/Servos/FT90M_Mass_A.jpg"
    }
   ]
  }

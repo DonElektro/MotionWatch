@@ -13,7 +13,7 @@ Beim Packen kommt dazu, was MoveEye an der Seite braucht (alles idempotent, eine
     deutsche Einträge - sonst Abbruch),
   * kleine Haken im Skript der Seite: Texte, die das Skript selbst schreibt, laufen über T2() (Wörterbuch INFO2_TX, Teil
     639zzzzea, wird erst auf dem Gerät eingesetzt); beim Sprachwechsel (Ereignis «mw-lang») schreibt die Seite sie neu,
-  * der Link «Pakete, Preise und Anfrage» zeigt auf die bisherige Seite (/info/?v=1#pakete), dort sind die Pakete.
+  * Pakete: ab 4.86.1 in v2 selbst (#pakete, Besitzer 13.12.2026); das Anfrage-Formular bleibt in der bisherigen Seite (/info/?v=1#kontakt).
 gzip ohne Zeitstempel (mtime 0): dieselbe Seite gibt Byte für Byte dasselbe Literal.
 """
 import base64, gzip, json, os, re, sys
@@ -58,10 +58,15 @@ PATCHES = [
     ("egg('🌌 Nordlicht entdeckt!',true)", "egg(T2('🌌 Nordlicht entdeckt!'),true)"),
     ("egg(`🌙 ${S.moon.length} von 5`)", "egg(T2('🌙 {n} von 5',{n:S.moon.length}))"),
     ('<a href="/info/">Pakete, Preise und Anfrage →</a>', '<a href="/info/?v=1#pakete">Pakete, Preise und Anfrage →</a>'),
+    ("ks.querySelector('.ks-val').textContent='Schwenken '+Math.round(px*90)+'° · Neigen '+Math.round(-py*60)+'°'",
+     "ks.querySelector('.ks-val').textContent=T2('Schwenken {p}° · Neigen {n}°',{p:Math.round(px*90),n:Math.round(-py*60)})"),
     # owner 13.12.2026: the vote stores what guests give freely
     ("<br>Diese Seite sammelt nichts über dich.</footer>",
      "<br>Diese Seite sammelt nichts über dich – ausser dem, was du freiwillig bei der Abstimmung angibst (ohne Name, ohne IP).</footer>"),
 ]
+# 4.86.1 (Besitzer 13.12.2026, neue Seite abgenommen): keine Easter-Egg-Hinweise mehr, Pakete in v2 selbst - diese Haken dürfen fehlen
+OPTIONAL = {"egg('📷 Psst … lang drücken')", "egg(`🦉 Huhu? … (noch ${3-S.owlTaps.length}×)`)", "egg(`🌙 ${S.moon.length} von 5`)",
+            '<a href="/info/">Pakete, Preise und Anfrage →</a>'}
 # T2 for a page without MoveEye (opened as a file): German
 T2_FALLBACK = ("<script>/* MoveEye guest page v2: T2 = the dictionary of MoveEye (639zzzzea); without it German */"
                "window.T2=window.T2||function(s,o){return String(s).replace(/\\{(\\w+)\\}/g,(m,k)=>o&&k in o?o[k]:m)};</script>")
@@ -128,6 +133,8 @@ def prepare(h):
     for old, new in PATCHES:
         if new in h:
             continue
+        if old in OPTIONAL and old not in h:                    # 4.86.1: the owner took these out of the page (no hints, packages in v2)
+            continue
         if h.count(old) != 1:
             sys.exit("Skript-Haken nicht eindeutig: %s (%d ×)" % (old[:60], h.count(old)))
         h = h.replace(old, new, 1)
@@ -157,7 +164,7 @@ def check(h):
     if pb != sorted(SLOTS):
         bad.append("Bildplätze %s" % pb)
     for need, what in (("window.PB || {}", "Bildplatz-Skript"), ('id="lng2"', "Sprachwahl"), ("data-mw-exit", "✕"),
-                       ("MoveEye: new language", "Sprach-Haken"), ('href="/info/?v=1#pakete"', "Link zu den Paketen (v1)"),
+                       ("MoveEye: new language", "Sprach-Haken"), ('#pakete"', "Pakete (in v2 oder Link zu v1)"),
                        ('"x":{"g":', "«Alle Funktionen» fünfsprachig")):
         if need not in h:
             bad.append(what + " fehlt")

@@ -156,7 +156,8 @@ header .badge{min-height:30px}
   .chips{grid-column:2/4;grid-row:2;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}.chips>.badge{flex:none}
 }
-@media(min-width:761px) and (max-width:1099px){
+  /* 4.86.1: up to 1299 px (iPad quer 1180 px: Reiter waren abgeschnitten, «Mehr» fehlte – Prüf-Skript) */
+@media(min-width:761px) and (max-width:1299px){
   /* narrow tablet: tabs in their own line over the full width, badges below */
   header:has(.chips)>.nav{grid-column:1/4;grid-row:2;justify-self:stretch}
   header:has(.chips)>.nav a{flex:1 1 auto;text-align:center}

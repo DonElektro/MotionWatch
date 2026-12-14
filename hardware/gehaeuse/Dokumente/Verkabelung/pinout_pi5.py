@@ -18,7 +18,7 @@ B = {1:"A B",3:"A B C",5:"A B C",7:"G",8:"G",10:"G",11:"G",13:"G",15:"G",16:"B",
 CC = {"A":"#1f77b4","B":"#e76f51","C":"#7b2cbf","D":"#2d6a4f","E":"#2d6a4f","F":"#2a9d8f","G":"#6c757d","H":"#495057"}
 fig, ax = plt.subplots(figsize=(10, 20), dpi=100); ax.set_xlim(0,100); ax.set_ylim(-3,200); ax.axis("off")
 ax.text(50,197,"MoveEye · Raspberry Pi 5 · Anschlüsse",ha="center",fontsize=17,weight="bold")
-ax.text(50,193.8,"Standardbelegung MoveEye 4.83.0 · Gehäuse 6.3.4 (BCM-Nummern) · Stecker von oben, Pin 1 oben links · Buchstabe = Bauteil unten",ha="center",fontsize=8.5,color="#555")
+ax.text(50,193.8,"Standardbelegung MoveEye 4.86.0 · Gehäuse 6.3.6 (BCM-Nummern) · Stecker von oben, Pin 1 oben links · Buchstabe = Bauteil unten",ha="center",fontsize=8.5,color="#555")
 ax.add_patch(FancyBboxPatch((44,84),12,106,boxstyle="round,pad=0.5",fc="#1b4332",ec="#081c15"))
 def badge(x,y,s,right):
     for k,ch in enumerate(s.split()):
@@ -42,7 +42,7 @@ for i in range(20):
             if pin in B: badge(57.7,y,B[pin],True)
 cards = [
  ("A","Servo-Platine PCA9685 · I2C 0x41",["Pin 1 (3,3 V) · Pin 3 SDA · Pin 5 SCL · GND","V+ 5,1 V vom X1206 über Sicherung 5 A (Elko 470 µF)","K0 Servo Pan · K1 Servo Tilt (2 × MG90S)","K2 / K3 Licht weiss / IR (MOSFET, R 2 W: Wert OFFEN)","K4 IR breit · K5–7 Status-LED · K8–10 Lade-LED RGB"]),
- ("B","Wärmebild Waveshare Thermal-90",["I2C 0x40 an Pin 3 / 5 · 3,3 V + GND","SPI: Pin 19 MOSI · 21 MISO · 23 SCLK","Pin 26 Chip-Select (GPIO 7)","Pin 16 Reset (GPIO 23) · Pin 18 Daten bereit (GPIO 24)","OFFEN: Belegung 10-pol. Kabel nicht am Modul geprüft"]),
+ ("B","Wärmebild Waveshare Thermal-90",["I2C 0x40 (Lötbrücke, nie 0x41) an Pin 3 / 5 · 3,3 V + GND","SPI: Pin 19 MOSI · 21 MISO · 23 SCLK","Pin 26 Chip-Select (GPIO 7)","Pin 16 Reset (GPIO 23) · Pin 18 Daten bereit (GPIO 24)","10-pol. ab RESET: RESET READY SDA SCL SS CLK MISO MOSI GND VCC"]),
  ("C","Akku Geekworm X1206 (unter dem Pi)",["Strom 5 V + GND · I2C 0x36 Füllstand","GPIO 6 Stromausfall · GPIO 16 Laden","beide gehören der Platine – MoveEye liest nur","nichts anderes an Pin 31 / 36 anschliessen"]),
  ("D","Tasten",["Pin 32 (GPIO 12) Taste «Schutz»","Pin 37 (GPIO 26) Taste «Alarm quittieren»","andere Seite der Taste an GND"]),
  ("E","Lade-LED",["Pin 33 (GPIO 13) → 330 Ω → LED grün → GND (Pin 34)","oder RGB-LED an Servo-Platine K8–10 (Karte A)"]),

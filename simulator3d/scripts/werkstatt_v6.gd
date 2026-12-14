@@ -17,6 +17,7 @@ const EINZEL = preload("res://scripts/werkstatt_einzel.gd")   # fit_fov: the sin
 const DIR := "res://inhalte/gehaeuse/"
 const DRUCK_ALPHA := 0.16
 const DATEN := preload("res://scripts/werkstatt_daten.gd")
+const KOPF := preload("res://scripts/werkstatt_kopf.gd")   # real-sim-werkstatt-kopf: Kopf bewegen (Schwenken / Neigen), Rot bei Anstossen
 
 var w                              # werkstatt.gd
 var on := false
@@ -35,6 +36,9 @@ var pak := "komplett"              # 08.12.2026: the package of the complete v6 
 # real-haube-v6 (Besitzer 09.12.2026): «Haube» und «Halterung» separat ein- und ausblenden, beide aus beim Öffnen (wie MoveEye 639wd
 # TG6, werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
 const TG := {"haube": ["haube", "stopfen"], "halterung": ["halter_hinten"], "seitlich": ["halter"]}   # seitlich: ohne Knopf (nur gewählt / im Schritt)
+# real-sim-werkstatt-kopf (Besitzer 13.12.2026, «Mit Haube anzeigen»): die Hauben – je ein Knopf, höchstens eine aufs Mal. Die
+# Regenhaube (Beta-Gehäuse) kommt später: Eintrag in TG + HAUBEN + Text in knopf(), mehr braucht es nicht.
+const HAUBEN := ["haube"]
 var tg := {"haube": false, "halterung": false}
 # real-werkstatt-mehrfach (Besitzer 10.12.2026): «mehrere Teile anwählen können um mir nur die Teile anzeigen lassen» – Antippen =
 # dazu / weg (im 3D, Häkchen in der Teileliste, Gruppen-Knöpfe), ausgewählte Teile blau, «Nur Auswahl», «Auswahl leeren»; wie MoveEye
@@ -44,6 +48,7 @@ const GRUPPEN := [["kleb", "Klebehalter"], ["base", "Sockel"], ["pan", "Drehteil
 var msel: Array = []
 var nur_sel := false
 var ml_open := false
+var kopf = null                    # werkstatt_kopf.gd
 
 
 func _init(werk) -> void:
@@ -52,6 +57,7 @@ func _init(werk) -> void:
 	M = _json("gehaeuse_v6_beta_modell.json")
 	for e in M.get("teile", []):
 		E[str(e.get("id", ""))] = e
+	kopf = KOPF.new(self)
 
 
 static func _json(n: String) -> Dictionary:
@@ -271,6 +277,16 @@ func build_ui(v: VBoxContainer) -> void:
 	apply_ui()
 
 
+static func knopf(k: String) -> Array:
+	"""text and tooltip of a toggle button (a new hood: one line here)"""
+	match k:
+		"haube":
+			return [T.t("Haube"), T.t("Transport-Haube (34, 35) ein- oder ausblenden")]
+		"halterung":
+			return [T.t("Halterung"), T.t("Halter (hinten, 37) ein- oder ausblenden")]
+	return [k, ""]
+
+
 func build_toggles(v: VBoxContainer) -> void:
 	"""real-haube-v6: two toggle buttons «Haube» / «Halterung» under «Ansicht» (like MoveEye #v6-tg; pressed = blue), only for v6"""
 	if not ok():
@@ -279,10 +295,10 @@ func build_toggles(v: VBoxContainer) -> void:
 	r.add_theme_constant_override("separation", 4)
 	v.add_child(r)
 	_ui["tg_row"] = r
-	for k in ["haube", "halterung"]:
+	for k in HAUBEN + ["halterung"]:
 		var b := Button.new()
-		b.text = T.t("Haube") if k == "haube" else T.t("Halterung")
-		b.tooltip_text = T.t("Transport-Haube (34, 35) ein- oder ausblenden") if k == "haube" else T.t("Halter (hinten, 37) ein- oder ausblenden")
+		b.text = knopf(k)[0]
+		b.tooltip_text = knopf(k)[1]
 		b.toggle_mode = true
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
@@ -291,6 +307,7 @@ func build_toggles(v: VBoxContainer) -> void:
 		r.add_child(b)
 		_ui["tg_" + k] = b
 	r.visible = on
+	kopf.build_ui(v)                                      # real-sim-werkstatt-kopf: «Kopf bewegen» right under the toggles
 	build_sel(v)
 
 
@@ -569,6 +586,10 @@ func set_toggle(k: String, v: bool) -> void:
 	if not tg.has(k):
 		return
 	tg[k] = v
+	if v and k in HAUBEN:                                 # only one hood at a time (the rain hood comes later)
+		for h in HAUBEN:
+			if h != k:
+				tg[h] = false
 	if on:
 		w._paint()
 
@@ -588,6 +609,8 @@ func apply_ui() -> void:
 		(_ui["tg_row"] as Control).visible = on
 	if _ui.has("sel_box") and is_instance_valid(_ui["sel_box"]):
 		(_ui["sel_box"] as Control).visible = on
+	if kopf != null:
+		kopf.visible(on)
 	if not _ui.has("case_v5"):
 		return
 	(_ui["case_v5"] as Button).set_pressed_no_signal(not on)
@@ -644,13 +667,16 @@ func ensure_world() -> void:
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mi.material_override = m
 		root.add_child(mi)
-		P[id] = {"mi": mi, "mat": m, "base": m.albedo_color}
+		P[id] = {"mi": mi, "mat": m, "base": m.albedo_color, "t0": mi.transform}
 	for k in ms:
 		if (ms[k] as MeshInstance3D).get_parent() == null:
 			(ms[k] as MeshInstance3D).free()
+	kopf.model_ready()
 
 
 func closed() -> void:
+	if kopf != null:
+		kopf.closed()
 	root = null
 	P = {}
 	sel = ""
@@ -724,7 +750,8 @@ func paint() -> void:
 		var hit: bool = id in cur
 		if solo != "":                               # only this part, where it is built in, without explosion
 			mi.visible = id == solo
-			mi.position = Vector3.ZERO
+			mi.transform = p.get("t0", Transform3D.IDENTITY)
+			kopf.overlay("", mi)
 			var ms: StandardMaterial3D = p["mat"]
 			ms.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 			ms.albedo_color = Color(p["base"], 1.0)
@@ -736,7 +763,9 @@ func paint() -> void:
 		else:
 			mi.visible = ins or ((bool(e.get("druck", false)) or w.inner or hit) and (not _hidden_by_toggle(id) or hit))
 		var ev: Array = e.get("explosion", [0, 0, 0])
-		mi.position = Vector3(float(ev[0]), float(ev[1]), float(ev[2])) * w.explode
+		var t0: Transform3D = p.get("t0", Transform3D.IDENTITY)   # real-sim-werkstatt-kopf: pan / tilt like the servos
+		mi.transform = kopf.xf(id) * Transform3D(t0.basis, t0.origin + Vector3(float(ev[0]), float(ev[1]), float(ev[2])) * w.explode)
+		kopf.overlay(id, mi)
 		var m: StandardMaterial3D = p["mat"]
 		var see: bool = w.xray and bool(e.get("druck", false)) and not hit and not ins
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if see else BaseMaterial3D.TRANSPARENCY_DISABLED
@@ -758,6 +787,8 @@ func paint() -> void:
 			(_ui["tg_" + k] as Button).set_pressed_no_signal(bool(tg[k]))
 			(_ui["tg_" + k] as Button).disabled = solo != ""
 	_sel_ui()
+	kopf.after_paint()
+	kopf._show()
 	(W["solo_btn"] as Control).visible = sel != "" and solo == ""
 	(W["solo_hint"] as Control).visible = sel != "" and solo == ""
 	(W["all_btn"] as Control).visible = solo != ""
@@ -1064,6 +1095,8 @@ func _done(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -
 
 
 func poll() -> void:
+	if kopf != null and on:
+		kopf.poll(w.get_process_delta_time())
 	if dl["state"] == "load" and _http != null and is_instance_valid(_http):
 		dl["got"] = _http.get_downloaded_bytes()
 		_dl_ui()
@@ -1097,7 +1130,7 @@ func info() -> Dictionary:
 		var mt: StandardMaterial3D = P[id]["mat"]
 		if id in vis and mt.emission_enabled and mt.emission_energy_multiplier > 0.5:
 			blue.append(id)
-	return {"on": on, "ok": ok(), "loaded": P.size(), "visible": vis, "tg": tg.duplicate(), "sel": sel, "step": step, "steps": steps().size(), "solo": solo,
+	return {"on": on, "ok": ok(), "loaded": P.size(), "kopf": kopf.info() if kopf != null else {}, "visible": vis, "tg": tg.duplicate(), "sel": sel, "step": step, "steps": steps().size(), "solo": solo,
 			"msel": msel.duplicate(), "nur": nur_sel, "blue": blue, "framed": bool(_ui.get("framed", false)), "gruppen": gruppen(),
 			"dist": w.dist if w != null else 0.0,
 			"teile": (D.get("teile", []) as Array).size(), "download": dl.duplicate(), "pin": pin().duplicate(),

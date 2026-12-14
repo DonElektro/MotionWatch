@@ -1,0 +1,35 @@
+{
+ "_info": "Grenzwerte für werkzeuge/durchklicken.py (Besitzer 13.12.2026: «am Anfang die Grenzwerte eher etwas grosszügig wählen und nach den ersten Messungen nachjustieren»). Warnungen blockieren nie, Fehler schon. Nachjustieren: hier, mit Datum und Grund in _verlauf.",
+ "_verlauf": ["13.12.2026: erste, grosszügige Werte (noch ohne Messung)", "13.12.2026 nach dem ersten Rundgang über 46 Seiten: (e) Tipp-Kasten-× zählt nicht, 0 × mit sichtbarem MoveEye-Kopf erlaubt; (f) /api/time, /api/gps im Testmodus gesperrt"],
+
+ "_a": "(a) Fenster wiederholt nur den Kartentext: Anteil der Wörter des Fensters, die schon auf der Karte stehen (0..1). Ab diesem Wert und bei höchstens so vielen neuen Wörtern: Warnung.",
+ "fenster_gleich_anteil": 0.85,
+ "fenster_neue_woerter_max": 6,
+ "karten_selektor": ".tile, .tz-card, [data-card], .card[data-t], .g-card",
+ "karten_pro_seite_max": 10,
+ "nie_anklicken": "lösch|entfern|neustart|neu starten|zurücksetz|werkseinst|ausschalt|herunterfahr|update|aktualis|abmelden|alarm|sirene|schutz (an|aus)|reset|delete|restart",
+
+ "_b": "(b) unsichtbare Teile: ein Bild / eine Überschrift, die ohne Hülle sichtbar ist, in der Hülle aber im DOM steckt und versteckt ist (display:none, Höhe 0). Gewollt versteckt: diese Selektoren (Kopf und Reiter von MoveEye, «‹ Mehr», der doppelte Titel).",
+ "bild_min_px": 24,
+ "gewollt_versteckt": "header:has(nav.nav), header:has(nav.nav) *, #mwbar, #mwbar *, .fx-hide, .fx-hide *, .fx-lvh, .fx-lvh *, .mwb-grip, #g2-ov, #g2-spot, #g2-bub",
+
+ "_c": "(c) seitliches Scrollen: die Seite breiter als der Bildschirm (Fehler, überall) oder eine Reihe, die auf dem iPad seitlich scrollt (Fehler). Toleranz in Pixeln.",
+ "seite_breiter_px": 2,
+ "reihe_breiter_px": 30,
+
+ "_d": "(d) grosse leere Flächen (nur iPad): Inhalt nutzt weniger als diesen Anteil der Breite (Warnung); ein leeres Band zwischen Inhalten höher als dieser Anteil der Bildschirmhöhe (Warnung).",
+ "breite_genutzt_min": 0.55,
+ "leeres_band_max": 0.6,
+
+ "_e": "(e) genau ein sichtbares × je Ansicht (in der Hülle zählt das × der Hülle). Auf den Reiter-Seiten von MoveEye (Live, Schutz, Verlauf, Einstellungen, Mehr …) ist 0 erlaubt, 2+ nie. Ein × = Text ×/✕/✖/X oder aria-label/title «Schliessen/Close», mind. so gross, im oberen Teil des Bildschirms.",
+ "x_min_px": 16,
+ "_e2": "zählt nicht als ×: schliesst nur einen Tipp-Kasten (.g2-ttx «Tipps & Tricks»). 0 × ist auch erlaubt, wenn der Kopf von MoveEye mit den Reitern sichtbar ist (13.12.2026 nach dem ersten Rundgang).",
+ "x_nicht_zaehlen": ".g2-ttx",
+ "x_oben_anteil": 0.35,
+
+ "_f": "(f) JavaScript-Fehler (pageerror, console.error) = Fehler; Meldungen mit diesen Wörtern zählen nicht.",
+ "_f2": "/api/time, /api/gps: im Testmodus (--demo) gesperrt (Teil 210) – kein Fehler der Seite",
+ "konsole_ignorieren": "/api/time|/api/gps|favicon|ERR_INTERNET_DISCONNECTED|net::ERR_PROXY|net::ERR_NAME_NOT_RESOLVED|net::ERR_CONNECTION_REFUSED|tile.openstreetmap",
+ "_http": "fehlgeschlagene Anfragen (Status ab 400) zählen als (f) – ausser diesen Status (401: eine öffentliche Seite fragt, ob jemand angemeldet ist)",
+ "http_ignorieren": [401]
+}
