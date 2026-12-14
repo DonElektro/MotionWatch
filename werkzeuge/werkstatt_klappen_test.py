@@ -173,7 +173,7 @@ def browser(ws, a, ok, ns):
             pg.wait_for_timeout(150)
             ok(pg.evaluate(JS_ZU, "wk-wu-nr-" + gruppen[1][0]) is False and pg.evaluate(JS_ZU, "wk-wu-nr-" + gruppen[0][0]) is True
                and pg.evaluate(JS_SICHT, "#wk-wu-nr-%s table" % gruppen[1][0]), name + ": eine Gruppe aufklappen – nur diese offen")
-            nwp = len(ns["wp_teile"]())
+            nwp = len([p for p in ns["wp_teile"]() if p["quelle"] in ("v6", "sp")])   # v6 is chosen (a v7 line has its own parts)
             ok(pg.evaluate(JS_ZU, "wp-fold") is True and pg.evaluate(JS_SUM, "wp-fold") == "🧩 Platte zusammenstellen (%d)" % nwp
                and not pg.evaluate(JS_SICHT, "#wp-liste") and not pg.evaluate(JS_SICHT, "#wp-bauen"),
                name + ": «🧩 Platte zusammenstellen (%d)» ganz zu" % nwp)
