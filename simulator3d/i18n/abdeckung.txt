@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9641 (Stellen: 13411)
+Texte gesamt: 9651 (Stellen: 13423)
 Übersetzt: en 9641, fr 9641, it 9641, rm 9641
 Unsicher markiert: 957
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 572 Stellen
 Nicht mehr im Code (noch in texte.json): 521
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 35953, schlüssel 28613, keine Wörter 18607, index 12661, technisch 4619, doc 3279, einheit 399, log 239, html 214, englisch 152, stringname 137, pfad 129, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36000, schlüssel 28643, keine Wörter 18635, index 12707, technisch 4624, doc 3295, einheit 401, log 239, html 214, englisch 152, stringname 137, pfad 129, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -190,6 +190,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gameturm.gd               13     0
   devtool_kontakt.gd        12     0
   maggie_modell.gd          12     3
+  werkstatt_kopf.gd         12     0
   geschichten_faden.gd      12     0
   roboter_klassisch_modell.gd    12     0
   replay.gd                 11     1
@@ -1541,14 +1542,14 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   diagnose.gd:146  ' · Version '
   diagnose.gd:158  'MoveEye: '
   diagnose.gd:217  ' · QR'
-  werkstatt.gd:1292  'keine'
+  werkstatt.gd:1295  'keine'
   werkstatt_einzel.gd:481  ': PETG'
   werkstatt_einzel.gd:485  '  ·  Brim: '
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:679  '&lang='
-  werkstatt_v6.gd:775  'keine'
-  werkstatt_v6.gd:986  'keine'
+  werkstatt_v6.gd:806  'keine'
+  werkstatt_v6.gd:1017  'keine'
   bergtal_aussicht.gd:485  'von'
   bergtal_aussicht.gd:664  'von'
   bergtal_aussicht.gd:1287  'Abzeichen: '

@@ -16,7 +16,10 @@ extends Node
 ## /control {"action": "werkstatt", "do": open | close | info | explode (value) | xray (on) | inner (on) | v52 (on) | v53 (on) |
 ##           pick (id) | step (n, 0 = frei) | next | prev | view (yaw, pitch, dist) | real_case (on) | tab (name) |
 ##           variant (gehaeuse | akku | mover, value) | done (id, on) | fertig (pkg) | order (pkg) |
-##           unterlagen (id: pinout | strom | einrichtung | ssd, "" = schliessen)}
+##           unterlagen (id: pinout | strom | einrichtung | ssd, "" = schliessen) | kopf (pan, tilt) | kopf_grund |
+##           haube (id, on)}
+## Kopf bewegen (real-sim-werkstatt-kopf, 13.12.2026): werkstatt_kopf.gd – Schieber «Schwenken» / «Neigen» unter «Ansicht» (v6),
+## die Teile der Gruppen pan / tilt drehen um die echten Servo-Achsen, Rot bei Anstossen, «Grundstellung».
 ## Unterlagen (real-werkstatt-unterlagen, 13.12.2026): werkstatt_unterlagen.gd – Knöpfe oben in Verkabeln / Software / Wartung,
 ## «Nachrüsten (provisorisch)» am Ende von Drucken (Taster-Führung + Stopfen, Gehäuse 6.3.5).
 ## «Fertig kaufen» (Besitzer 01.11.2026): ein schmaler Hinweis oben im Fenster (wie MoveEye /build, Teil 639zj; Texte und
@@ -1523,6 +1526,17 @@ func control(d: Dictionary) -> Dictionary:
 			v6.set_nur(bool(d.get("on", true)))
 		"sel_group":
 			v6.set_group(str(d.get("id", "")))
+		"kopf":                                      # real-sim-werkstatt-kopf: pan / tilt in degrees (+ = right / up), checks at once
+			if v6.on:
+				v6.kopf.set_pose(float(d.get("pan", v6.kopf.pan)), float(d.get("tilt", v6.kopf.tilt)))
+		"kopf_grund":                                # «Grundstellung» = transport position 0° / 0°
+			if v6.on:
+				v6.kopf.grund()
+		"haube":                                     # tests: a hood / the holder on or off (like the buttons)
+			v6.set_toggle(str(d.get("id", "haube")), bool(d.get("on", true)))
+			if v6.on:
+				v6.kopf.check()
+				v6.kopf._show()
 		"step":
 			set_step(int(d.get("n", 1)))
 			if bool(d.get("done", false)):
