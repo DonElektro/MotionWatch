@@ -2,8 +2,8 @@
 «Beta – ungetestet» und den Punkten zum Nachmessen»). NICHT gedruckt, NICHT erprobt.
 
 Beta-1 = alle v7-Beta-Teile aus beta7_teile.py OHNE Teil 42 Regenhaube (kommt als Beta-2 nach dem OK des Besitzers):
-  neu / geändert  01 Unterteil (Lüftung Z-Labyrinth + Gaze, Tropfleisten, Taster-Rohr Rückwand, K1–K4 + Dome fest, Abtropflöcher;
-                  die 4 Dome / Löcher für die spätere Regenhaube 42 bleiben so, wie sie in beta7_teile.py stehen), 02 Deckel FT90M,
+  neu / geändert  01 Unterteil (Lüftung Z-Labyrinth + Gaze, Tropfleisten, Taster-Rohr Rückwand, K1–K4 + Dome der Deckel-Einsätze fest,
+                  Abtropflöcher; OHNE Dome / Schrauben für die Regenhaube 42 – Besitzer 14.12.2026 22:21: nie freigegeben), 02 Deckel FT90M,
                   06 Kopf SG90, 07 Seitendeckel SG90, 15 Käfig DS18B20 (kürzer), 16 Innenhalter (RJ45 / USB-A frei),
                   34 Transporthaube Beta (ohne Laschen, vorne 1,5 mm kürzer), 43 Regenhaube klein (Platzhalter)
   wie v6          03, 04, 05, 08, 10–14, 17–21, 35, 36, 37 (Bytes aus dem v6-Beta-ZIP, nur umbenannt)
@@ -172,7 +172,7 @@ def pruefung_filtern(txt):
         if weg or z.startswith("42 ") or "Regenhaube ∩" in z:
             continue
         out.append(z.replace("MoveEye Gehäuse v7 BETA – Prüfung", "MoveEye Gehäuse v7 Beta-1 – Prüfung"))
-    out += ["", "Nicht in Beta-1: Teil 42 Regenhaube (Beta-2). Die 4 Dome im Unterteil für ihre Laschen sind schon da (beta7_teile.py)."]
+    out += ["", "Nicht in Beta-1: Teil 42 Regenhaube (Beta-2) und keine Dome / Schrauben im Unterteil für ihre Befestigung (Besitzer 14.12.2026 22:21)."]
     return "\n".join(out) + "\n"
 
 
@@ -193,8 +193,8 @@ def bilder(ziel):
     bv.bilder_reihe(ziel, "v7_Beta1_1_Gesamtansicht.png", "Gehäuse v7 Beta-1 – Gesamtansicht",
                     [(ges, -150, 22, "vorne links", bb), (ges, -30, 22, "vorne rechts", bb), (ges, 60, 25, "hinten rechts", bb)],
                     "Neu: Z-Labyrinth links (Auslass) und rechts (Einlass, gleiche Stelle wie v6), Tropfleiste über der Stirnwand, "
-                    "Tropfnase über dem Taster (Rückwand), Kopf SG90 / Deckel FT90M. Die 4 Dome seitlich oben sind für die spätere "
-                    "Regenhaube 42 (Beta-2).")
+                    "Tropfnase über dem Taster (Rückwand), Kopf SG90 / Deckel FT90M. Ohne Regenhaube 42 und ohne "
+                    "Befestigung dafür.")
     bv.bilder_reihe(ziel, "v7_Beta1_2_Transporthaube_34.png", "Teil 34 Beta Transporthaube (ohne Laschen) aufgesetzt",
                     [(ges + [(H34[0], H34[1], bv.HAUBE)], -150, 22, "vorne links", bb), (ges + [(H34[0], H34[1], bv.HAUBE)], 30, 22, "hinten rechts", bb)],
                     "Wie v6 34 ohne Laschen; Rand nur vorne 1,5 mm kürzer (steht nicht auf der Tropfleiste). Vorderer TPU-Streifen beim "
@@ -202,7 +202,7 @@ def bilder(ziel):
     bv.bilder_reihe(ziel, "v7_Beta1_3_Unterteil_01.png", "Teil 01 Unterteil (Beta-1)",
                     [([(T[0], T[1], GRAU)], -140, 25, "vorne links: Tropfleiste, Auslass links"),
                      ([(T[0], T[1], GRAU)], 40, 25, "hinten rechts: Einlass, Taster"),
-                     ([(T[0], T[1], GRAU)], -60, 62, "innen: K1–K4, Rippen, Dome")],
+                     ([(T[0], T[1], GRAU)], -60, 62, "innen: K1–K4, Rippen, Deckel-Dome")],
                     "K1 Mikrofon-Rahmen, K2 Konsole USB-Soundkarte (Tablar 21 mm, 2 Kabelbinder), K3 Tablar PCA9685, K4 Bock PAM8403 fest; "
                     "Dome der Deckel-Einsätze mit 45°-Keil; DS18B20-Tasche kürzer (x 8–35); Taster-Rohr an der Rückwand (24 mm, Höhe 33 = Annahme); "
                     "Abtropflöcher Ø 4 mit Gaze-Falz.")
