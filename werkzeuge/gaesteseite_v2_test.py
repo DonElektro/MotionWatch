@@ -235,7 +235,8 @@ def browser(base, out, req):
                 shot(pg, "v2_%s_huelle_titelbild" % dev)
                 hero_pruefen(pg, f, "%s Hülle" % dev)
                 shot(pg, "v2_%s_huelle_ir" % dev)
-                f.locator("#gv").scroll_into_view_if_needed(); f.locator("#gv-ta").click(); pg.wait_for_timeout(2000)
+                ok(not f.locator("#gv-top").is_visible() if f.locator("#gv-top").count() else True, "%s Hülle: Leiste «Version 1 / 2» ausgeblendet" % dev)
+                f.locator("#gv").scroll_into_view_if_needed(); f.locator("#gv-sw").click(); pg.wait_for_timeout(2000)   # 4.86.1: in der Hülle ist die Leiste «Version 1 / 2» aus (Besitzer 13.12.2026) – Wechsel über die Abstimmung
                 f1 = [x for x in pg.frames if "/info" in x.url]
                 f1 = f1[0] if f1 else None
                 bar = f1.evaluate("(() => { const h = document.querySelector('header.bar'); return h ? h.getBoundingClientRect().height : 0; })()") if f1 else 0
