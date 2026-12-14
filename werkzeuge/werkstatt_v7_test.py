@@ -120,7 +120,7 @@ def main():
         c = ws.app.test_client(use_cookies=False)
         H = {"Authorization": "Basic " + base64.b64encode(("admin:" + PW).encode()).decode()}
         t = c.get("/build", headers=H).get_data(as_text=True)
-        ok('"k":"v7"' in t and '"/build/v7beta"' in t and "/*GEH6" not in t, "/build enthält die Linie v7 (Daten, Adressen)")
+        ok('"k":"v7"' in t and '"zip":"/build/v7beta.zip"' in t and "/*GEH6" not in t, "/build enthält die Linie v7 (Daten, Adressen)")
         GP = ns["GEH7_GLB"]
         r = c.get("/build/gehaeuse_v7_beta.glb?v=" + GP["sha256"][:16], headers=H)
         g = r.get_data()

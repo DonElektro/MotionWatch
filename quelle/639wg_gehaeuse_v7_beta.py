@@ -207,7 +207,7 @@ def _geh7_linie():
             "pin": {k_: GEH7_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "glb": str(GEH7_GLB["sha256"])[:16],
             "grp_sel": geh6_gruppen(GEH7_M3), "pak": geh6_pakete(GEH7_BETA),
             "grp6": {"de": "Gehäuse v7 Beta", "en": "Case v7 beta", "fr": "Boîtier v7 bêta", "it": "Custodia v7 beta", "rm": "Chascha v7 beta"},
-            "dl": "/build/v7beta", "api": "/api/v7beta", "glbu": "/build/gehaeuse_v7_beta.glb",
+            "zip": "/build/v7beta.zip", "api": "/api/v7beta", "glbu": "/build/gehaeuse_v7_beta.glb",
             "de": {k_: DE.get(k_, k_) for k_ in GEH7_KEYS}}
 
 
@@ -323,7 +323,7 @@ def geh7_selftest():
         for x in [B["titel"], B["hinweis"], B["masse"]] + list(B["nachmessen"]) + [t_["name"] for t_ in B["teile"]] + [s_["titel"] for s_ in B["schritte"]]:
             assert str(x.get(L_, "")).strip(), ("language", L_)
     html = geh_page()
-    for x in ('"v7beta"', '"/build/v7beta"', "/build/gehaeuse_v7_beta.glb", "g6Line", "line6()"):
+    for x in ('"v7beta"', '"/build/v7beta.zip"', "/build/gehaeuse_v7_beta.glb", "g6Line", "line6()"):
         assert x in html, x
     assert 'id="case-v7"' in HELP_PAGE and all('id="case-v7"' in HELP_X.get(L_, 'id="case-v7"') for L_ in ("fr", "it", "rm")), "manual"
     assert any(t_["quelle"] == "v7" for t_ in wp_teile()), "plate builder: v7 parts"

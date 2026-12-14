@@ -354,7 +354,7 @@ let D = S.beta, PIN = S.pin; const E6 = {}; (S.m3.teile || []).forEach(e => E6[e
 // real-v7-beta1 (Besitzer 14.12.2026 19:16 «… landet als Beta Version», Fragebogen 21:44 «Dritte Wahl dazu», «Alle wie v6»): further
 // lines of the case next to v6 (v7 Beta: 639wg + 639vg, GEH6_LINIEN) - the same page and buttons, only the data, the model and the
 // download addresses change (g6Line). LN = line -> data; B.ln = the chosen line (B.v6 = «a line of the new case is shown»).
-const LN = {v6: {k: "v6", beta: S.beta, m3: S.m3, pin: S.pin, glb: S.glb, grp_sel: S.grp_sel, pak: S.pak, grp6: S.grp6, dl: "/build/v6beta",
+const LN = {v6: {k: "v6", beta: S.beta, m3: S.m3, pin: S.pin, glb: S.glb, grp_sel: S.grp_sel, pak: S.pak, grp6: S.grp6, zip: "/build/v6beta.zip",
                  api: "/api/v6beta", glbu: "/build/gehaeuse_v6_beta.glb"}};
 (S.linien || []).forEach(l => { LN[l.k] = l; Object.assign(I18N.de, l.de || {}); });
 B.ln = "v6";
@@ -373,7 +373,7 @@ if (S.nur && !B.v6) { B.v6 = true; B.ln = "v6"; try { localStorage.setItem("mwba
 const V6T = (std, beta, b7) => t(B.ln !== "v6" ? b7 || beta : S.std ? std : beta);   // b7: the title of another line (v7 beta)
 const mb = n => (Math.round(n / 1e5) / 10).toFixed(1).replace(".", gL() === "en" ? "." : ",");
 const pname = id => { const p = (D.teile || []).find(x => x.modell === id); return p ? p.nr + " " + gx(p.name) : gx((D.modell_namen || {})[id]) || id; };
-const durl = f => LN[B.ln].dl + "/datei/" + f.split("/").map(encodeURIComponent).join("/");
+const durl = f => LN[B.ln].zip.slice(0, -4) + "/datei/" + f.split("/").map(encodeURIComponent).join("/");
 const dlink = (f, label) => { const a = el("a", "fl", "⬇ " + (label || f.split("/").pop())); a.href = durl(f); return a; };
 let st6 = null;
 async function g6State() { try { st6 = await (await fetch(LN[B.ln].api)).json(); } catch (e) { st6 = null; } const s = document.getElementById("g6-st"); if (s) s.textContent = g6StText(); }
@@ -482,7 +482,7 @@ function g6BuyAll() {
 }
 function g6Print() {
   const c = card("p-drucken", "g6-druck"); c.classList.add("lk"); c.appendChild(el("h2", "", V6T("Print files v6", "Print files v6 beta", "Print files v7 beta")));
-  const big = el("a", "big", "⬇ " + fmt(V6T("All print data v6 (ZIP, %s MB)", "All print data v6 beta (ZIP, %s MB)", "All print data v7 beta (ZIP, %s MB)"), mb(PIN.groesse))); big.href = LN[B.ln].dl + ".zip"; big.id = "g6-zip"; c.appendChild(big);
+  const big = el("a", "big", "⬇ " + fmt(V6T("All print data v6 (ZIP, %s MB)", "All print data v6 beta (ZIP, %s MB)", "All print data v7 beta (ZIP, %s MB)"), mb(PIN.groesse))); big.href = LN[B.ln].zip; big.id = "g6-zip"; c.appendChild(big);
   const s = el("div", "mut", g6StText()); s.id = "g6-st"; c.appendChild(s);
   c.appendChild(el("code", "", PIN.datei + " · SHA-256 " + PIN.sha256));
   c.appendChild(el("div", "mut", gx(D.druck_hinweis)));
@@ -1004,7 +1004,7 @@ def geh6_kopf():
 
 
 # real-v7-beta1 (Besitzer 14.12.2026): further lines of the case next to v6 - each entry is a function -> the data of one line for the
-# page (k, wahl, beta, m3, pin, glb, grp_sel, pak, grp6, dl, api, glbu, ver, de); 639wg appends v7 beta. Listen statt Hüllen.
+# page (k, wahl, beta, m3, pin, glb, grp_sel, pak, grp6, zip, api, glbu, ver, de); 639wg appends v7 beta. Listen statt Hüllen.
 GEH6_LINIEN = []
 
 
@@ -1274,7 +1274,7 @@ def geh6_selftest():
         for x in [B["titel"], B["hinweis"], B["masse"]] + list(B["nachmessen"]) + [t_["name"] for t_ in B["teile"]] + [s_["titel"] for s_ in B["schritte"]]:
             assert str(x.get(L_, "")).strip(), ("language", L_)
     html = geh_page()
-    for x in ('"v6beta"', "g6Set", "/build/gehaeuse_v6_beta.glb", "paint6", 'dl: "/build/v6beta"', 'LN[B.ln].dl + ".zip"', "#g6-warn"):   # real-v7-beta1: ZIP address per line
+    for x in ('"v6beta"', "g6Set", "/build/gehaeuse_v6_beta.glb", "paint6", 'zip: "/build/v6beta.zip"', "big.href = LN[B.ln].zip", "#g6-warn"):   # real-v7-beta1: ZIP address per line
         assert x in html, x
     assert "/*GEH6" not in html, "placeholders"
     assert 'id="case-v6"' in HELP_PAGE and all('id="case-v6"' in HELP_X.get(L_, 'id="case-v6"') for L_ in ("fr", "it", "rm")), "manual"
