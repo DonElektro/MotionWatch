@@ -68,7 +68,7 @@ if "/*WKFOLD*/" not in GEH_PAGE:
     GEH_PAGE = GEH_PAGE.replace('<script type="importmap">', "<script>/*WKFOLD*/" + WK_JS + "</script>\n" + '<script type="importmap">', 1)
 
 # the manual (HELP_PAGE 540 + HELP_X): one sentence in the chapter «Bauen» (639w), all 5 languages
-_HELP_WK = {
+_HELP_WKL = {
     "de": "<b>Einklappen:</b> lange Bereiche (z. B. in Drucken die Einzeldateien, die Spezialteile und «Platte zusammenstellen», in Verkabeln "
           "die Verbindungen, oben der Hinweis «Vor dem Druck nachmessen») sind zugeklappt – Titel mit ▸ antippen klappt auf, die Zahl in "
           "Klammern sagt, wie viel drin ist. In Montage zeigt jeder Schritt nur den Titel; Antippen klappt ihn auf und zeigt seine Teile im 3D. "
@@ -92,17 +92,17 @@ _HELP_WK = {
 }
 
 
-def _help_wk(doc, lang):
+def _help_wkl(doc, lang):
     i = doc.find('<section id="case"')
     if i < 0 or 'id="case-wk"' in doc:
         return doc
     j = doc.find("</section>", i)
-    return doc[:j] + '<p id="case-wk">' + _HELP_WK[lang] + "</p>" + doc[j:] if j > 0 else doc
+    return doc[:j] + '<p id="case-wk">' + _HELP_WKL[lang] + "</p>" + doc[j:] if j > 0 else doc
 
 
-_hp_en_wk = HELP_PAGE.find('<div lang="en">')
-if _hp_en_wk > 0:
-    HELP_PAGE = _help_wk(HELP_PAGE[:_hp_en_wk], "de") + _help_wk(HELP_PAGE[_hp_en_wk:], "en")
+_hp_en_wkl = HELP_PAGE.find('<div lang="en">')
+if _hp_en_wkl > 0:
+    HELP_PAGE = _help_wkl(HELP_PAGE[:_hp_en_wkl], "de") + _help_wkl(HELP_PAGE[_hp_en_wkl:], "en")
 for _L in ("fr", "it", "rm"):
     if HELP_X.get(_L):
-        HELP_X[_L] = _help_wk(HELP_X[_L], _L)
+        HELP_X[_L] = _help_wkl(HELP_X[_L], _L)
