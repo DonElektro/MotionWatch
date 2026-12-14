@@ -801,7 +801,7 @@ class App:
         self.watch = watch
         self.web = web or WebStream(watch)
         self.root = tk.Tk()
-        self.root.title("MoveEye 4.90.0")
+        self.root.title("MoveEye 4.90.1")
         try:                                             # window / taskbar icon = the app icon
             import base64
             self._icon = tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -1188,7 +1188,7 @@ class App:
             if not small:
                 vl = tk.Label(tl, text=APP_VERSION, bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8), cursor="hand2"); vl.pack(side="left", padx=(8, 0), pady=(5, 0))
                 vl.bind("<Button-1>", self._ver_tap, add="+"); Tip(vl, tr("About MoveEye"))       # 2.98.33: one tap = «About MoveEye» (584)
-            Tip(nm, f"{tr('Build')} 4.90.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+            Tip(nm, f"{tr('Build')} 4.90.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
             self._egg_taps = []
             for w_ in tl.winfo_children():                # little extra
                 w_.bind("<Button-1>", self._egg_tap, add="+")
@@ -2084,6 +2084,9 @@ class App:
             self.vars[key] = tg; self._g2_q(tg, key)          # «?»: explanation + recommendation (584)
         for s, key, label, lo, hi, step in SLIDERS:
             if s != sec or simple_hidden(key) or key in TK_SPECIES_KEYS or tk_hidden_by(key): continue
+            if key in SETTING_MOVED:                      # 4.90.1: moved elsewhere - label + hint instead of the slider (540)
+                ttk.Label(sp, text=tr(label) + " " + tr(SETTING_MOVED[key]), style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(6, 0))
+                continue
             row = ttk.Frame(sp); row.pack(fill="x", pady=(6, 0))
             lb_ = ttk.Label(row, text=tr(label)); lb_.pack(side="left")
             self.__dict__.setdefault("slider_labels", {})[key] = lb_      # 4.78.3: «ups_mah» names the cell of the board

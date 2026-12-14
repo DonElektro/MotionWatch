@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 540: Web: Anleitung, Aufnahmen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: medien, programm, web
-#@ Einstieg: HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg()
+#@ Einstieg: HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg(), SETTING_MOVED (verschobene Einstellung: nur Hinweis, 4.90.1)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/sicherheit_karte_test.py, werkzeuge/menue_faustregel_test.py
@@ -1238,6 +1238,9 @@ def web_specs():
     return specs
 
 
+# 4.90.1 (Besitzer 14.12.2026 13:47): a setting that moved elsewhere - web page and window show, in place of its row, its label
+# + this short hint (English key, hx_register); the value stays in the settings file and keeps working, only the row is gone
+SETTING_MOVED = {}                           # key -> English hint, e.g. "→ now under Servo type" (639zzzzzzzzzzv)
 SECTIONS_ON_SIM_PAGE = ("Simulator",)       # 2.98.14 (Konzept): these settings are on the page Simulator, not under Einstellungen
 SECTIONS_OWN_CONTENT = {"Security"}          # 3.72: sections whose card is built by the page itself (password, users, app keys, security
 #                                              check) - delivered to the administrator even when no switch is left (the last one,
@@ -1269,6 +1272,9 @@ def web_schema(lang=None, only=None):
             continue
         toggles = [{"key": k, "label": tr(l, lang), "value": bool(CFG.get(k))} for s, k, l in TOGGLES if s == sec and k != "web_stream" and not hid(k)]
         sliders = [{"key": k, "label": tr(l, lang), "min": lo, "max": hi, "step": st, "value": CFG.get(k)} for s, k, l, lo, hi, st in SLIDERS if s == sec and not hid(k)]
+        for x in sliders:                    # 4.90.1: moved setting -> the page shows only label + hint (SETTING_MOVED)
+            if x["key"] in SETTING_MOVED:
+                x["moved"] = tr(SETTING_MOVED[x["key"]], lang)
         texts = [x for x in web_texts(lang) if x["section"] == sec and not hid(x["key"])]
         if toggles or sliders or texts or (sec in SECTIONS_OWN_CONTENT and schema_for_admin()):
             out.append({"id": sec, "name": tr(sec, lang), "toggles": toggles, "sliders": sliders, "texts": texts})

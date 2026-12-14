@@ -79,8 +79,8 @@ Bilder). Neu erzeugen: `python3 halter_hinten.py --bilder`, prüfen: `python3 ha
 
 ## Schwenkbereich einstellen
 
-Nichts Neues nötig – die Grenzen stehen schon in den Einstellungen: **Einstellungen › Kamera / Servos**
-- «Schwenk-Servo: Drehbereich (Grad: 180, 270 oder 360)» = **270**
+Ab MoveEye 4.89.0 über den Servo-Typ (das alte Feld «Schwenk-Servo: Drehbereich» ist ab 4.90.1 ausgeblendet):
+- Servo-Typ «FeeTech FT90M 280°» wählen (**Einstellungen › Kopf › Servo-Typ**)
 - «Schwenk-Grenze: max. Grad aus der Mitte» = **135** (oder etwas weniger, wenn der Stamm am Rand noch ins Bild ragt)
 - Die Mitte (Pan 50 %) muss **nach vorne** zeigen (weg vom Baum). Der tote Bereich liegt dann hinten beim Stamm.
 
@@ -92,7 +92,7 @@ Nichts Neues nötig – die Grenzen stehen schon in den Einstellungen: **Einstel
 2. Gerät ohne Schraube in die Wanne stellen: Füsse in den Mulden, rundum ca. 1 mm Luft, nichts klemmt; Haube aufsetzen und
    das Gummiband durch Leisten und Rinne legen – hält alles zusammen, rutscht das Band nicht weg?
 3. Mit dem Spannset an einen Baum (oder Pfosten) ziehen: liegt er nur auf den Auflagen? Am Gerät rütteln – wackelt es?
-4. In MoveEye Drehbereich 270 / Grenze 135 einstellen und ganz nach links / rechts schwenken: sieht die Kamera den Stamm?
+4. In MoveEye Servo-Typ «FeeTech FT90M 280°» wählen, Grenze 135 einstellen und ganz nach links / rechts schwenken: sieht die Kamera den Stamm?
    Bei Regen schräg montiert: läuft das Wasser aus den Ecken ab?
 
 ## Nicht getestet

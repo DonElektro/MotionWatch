@@ -23,6 +23,10 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.90.1: Einstellungen › Kopf › Grenzen & Richtung: altes Feld «Schwenk-Servo: Drehbereich» ausgeblendet, dort steht «→ jetzt
+    unter Servo-Typ» (Webseite und Fenster, 5 Sprachen; gespeicherter Wert bleibt und wird beim Laden in den Servo-Typ
+    übernommen). Bauen › Gehäuse v6: Hinweis und Montage-Schritt 20 «Servo-Typ «FeeTech FT90M 280°» wählen» statt
+    «Schwenkbereich 270°» (Gehäuse 6.3.7)
   * 4.90.0: Bauen → Platte zusammenstellen: «💾 DruckStudio herunterladen» (Link auf die neueste DruckStudio.exe auf GitHub, nur
     Windows, Hinweis zur Windows-Warnung); drei Kamera-Ansichten: nach langem Drücken zählt das Loslassen nie als Klick, egal
     wie lange (Maus und Touch)
@@ -81,8 +85,6 @@ Features
   * 4.71.0: Selbsttest mit eigenem Datenordner (Phase 2, P5)
   * 4.70.1: Werkstatt: Gruppe «Kopfteile» / «Head parts» in MoveEye und Simulator gleich
   * 4.70.0: Push: Karte «Themen abonnieren» frischt sich nach Änderungen selbst auf, Warnung wenn in der ntfy-Adresse das Thema
-  * 4.69.0: Werkstatt v6: mehrere Teile auswählen und nur die Auswahl zeigen; Montage-Schritt «Klebehalter einkleben» jetzt
-    Schritt 3 (vor X1206 + Pi, Gehäuse 6.3.1)
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -91,10 +93,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_90_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_90_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_90_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_90_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_90_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_90_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -141,7 +143,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.90.0"
+APP_VERSION = "4.90.1"
 
 
 def default_data_dir():
@@ -293,8 +295,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_90_0.zip"
-ZD_SHA256 = "0373f350e44f6bb56293aeb726ed4a32f20e802f0c0ae0624559c2f62d533fe9"
+ZD_FILE = "moveeye_daten_4_90_1.zip"
+ZD_SHA256 = "a5c26e9d72a9a99fbee6d5cd3d8d3e8618a3aab20de014ed539c6bcbaaede731"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -42600,6 +42602,9 @@ def web_specs():
 	return specs
 
 
+
+
+SETTING_MOVED = {}
 SECTIONS_ON_SIM_PAGE = ("Simulator",)
 SECTIONS_OWN_CONTENT = {"Security"}
 
@@ -42631,6 +42636,9 @@ def web_schema(lang=None, only=None):
 			continue
 		toggles=[{"key":k,"label":tr(l,lang),"value":bool(CFG.get(k))}for s,k,l in TOGGLES if s==sec and k!="web_stream"and not hid(k)]
 		sliders=[{"key":k,"label":tr(l,lang),"min":lo,"max":hi,"step":st,"value":CFG.get(k)}for s,k,l,lo,hi,st in SLIDERS if s==sec and not hid(k)]
+		for x in sliders:
+			if x["key"]in SETTING_MOVED:
+				x["moved"]=tr(SETTING_MOVED[x["key"]],lang)
 		texts=[x for x in web_texts(lang)if x["section"]==sec and not hid(x["key"])]
 		if toggles or sliders or texts or(sec in SECTIONS_OWN_CONTENT and schema_for_admin()):
 			out.append({"id":sec,"name":tr(sec,lang),"toggles":toggles,"sliders":sliders,"texts":texts})
@@ -52051,7 +52059,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.90.0")
+		self.root.title("MoveEye 4.90.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52438,7 +52446,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.90.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.90.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -53334,6 +53342,9 @@ class App:
 			self.vars[key]=tg;self._g2_q(tg,key)
 		for s,key,label,lo,hi,step in SLIDERS:
 			if s!=sec or simple_hidden(key)or key in TK_SPECIES_KEYS or tk_hidden_by(key):continue
+			if key in SETTING_MOVED:
+				ttk.Label(sp,text=tr(label)+" "+tr(SETTING_MOVED[key]),style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w",pady=(6,0))
+				continue
 			row=ttk.Frame(sp);row.pack(fill="x",pady=(6,0))
 			lb_=ttk.Label(row,text=tr(label));lb_.pack(side="left")
 			self.__dict__.setdefault("slider_labels",{})[key]=lb_
@@ -70298,7 +70309,9 @@ if GUI_OK:
 				tg=Toggle(fb,tr(label),CFG[key],lambda val,k=key:self._set(k,val));tg.pack(fill="x",pady=3)
 				self.vars[key]=tg;self._g2_q(tg,key)
 		for s,key,label,lo,hi,step in SLIDERS:
-			if s==sec and key in keys:
+			if s==sec and key in keys and key in SETTING_MOVED:
+				ttk.Label(fb,text=tr(label)+" "+tr(SETTING_MOVED[key]),style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w",pady=(6,0))
+			elif s==sec and key in keys:
 				row=ttk.Frame(fb);row.pack(fill="x",pady=(6,0))
 				ttk.Label(row,text=tr(label)).pack(side="left")
 				vl=ttk.Label(row,text=str(CFG[key]),style="Mut.TLabel");vl.pack(side="right");self.value_labels[key]=vl
@@ -118918,6 +118931,11 @@ zd_exec(SVT_PY and "\n" * 76 + SVT_PY, "639zzzzzzzzzzv_servo_typ.py")
 
 
 servo_typ_selftest = _zd_fn('639zzzzzzzzzzv_servo_typ/servo_typ_selftest()')
+
+
+
+
+
 
 
 
