@@ -1,0 +1,19 @@
+{
+ "_hinweis": "Erwartete Assets der Vorabversion «geh7-beta-N» (Workflow «Gehäuse v7 Beta», .github/workflows/geh7_beta.yml). Gleiche Werte wie der Pin in simulator3d/inhalte/gehaeuse/v7_beta.json «download» und GEH7_GLB in quelle/639vg_daten_v7_beta.py (signierte MoveEye). Nie latest, keine Nummer der Gehäuse-Spur; v6 (geh6-beta-N) bleibt daneben. Eine Änderung dieser Datei auf main startet den Workflow von selbst (Release schon da = nichts zu tun).",
+ "tag": "geh7-beta-1",
+ "release_hinweis": "**Gehäuse v7 Beta-1 (neu, BETA – ungetestet, noch nicht gedruckt).** Gehäuse v6 bleibt der Standard. Neu: Lüftung als Z-Labyrinth mit Edelstahl-Gaze, Tropfleisten, Taster PSW fest an der Rückwand (Höhe 33 mm = Annahme), K1–K4 fest im Unterteil, Innenhalter mit RJ45 / USB-A frei, Kopf + Seitendeckel SG90, Deckel für FT90M, Transporthaube 34 Beta ohne Laschen, Regenhaube klein 43 (Platzhalter). **Ohne Regenhaube 42** (Beta-2). Vor dem Druck: `Nachmessen_v7_Beta.md` im ZIP.",
+ "dateien": [
+  {
+   "name": "MoveEye_Gehaeuse_v7_Beta.zip",
+   "pfad": "hardware/gehaeuse_v7_beta/MoveEye_Gehaeuse_v7_Beta.zip",
+   "groesse": 15438422,
+   "sha256": "93632436b0413a951703e15a28cea0f7c534a447030f6607fdc6c28406a407f2"
+  },
+  {
+   "name": "gehaeuse_v7_beta.glb",
+   "pfad": "simulator3d/inhalte/gehaeuse/gehaeuse_v7_beta.glb",
+   "groesse": 3394028,
+   "sha256": "f29d9269e492e5a0111b24399e763f884fbe683f2c87d0f9480ad8272a40755f"
+  }
+ ]
+}
