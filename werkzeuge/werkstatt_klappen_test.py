@@ -135,9 +135,11 @@ def browser(ws, a, ok, ns):
             ok(pg.evaluate(JS_ZU, "wk-g6-warn") is True and pg.evaluate(JS_SUM, "wk-g6-warn") == "Vor dem Druck nachmessen (%d)" % n_mess
                and not pg.evaluate(JS_SICHT, "#wk-g6-warn ul"), name + ": «Vor dem Druck nachmessen (%d)» zu, Liste unsichtbar" % n_mess)
             pg.click("#wk-g6-warn > summary")
+            pg.wait_for_timeout(150)
             ok(pg.evaluate(JS_SICHT, "#wk-g6-warn ul") and pg.locator("#wk-g6-warn li").count() == n_mess
                and "Noch kein Teil" in pg.locator("#wk-g6-warn").inner_text(), name + ": Antippen = Rest des Hinweises + Liste sichtbar")
             pg.click("#wk-g6-warn > summary")
+            pg.wait_for_timeout(150)
             # Übersicht: kein leerer Rahmen (5.4-Zusammenfassung)
             tab(pg, "uebersicht")
             leer = pg.evaluate("() => { const s = document.getElementById('g-sum'); return s ? s.parentNode.getBoundingClientRect().height : 0; }")
@@ -159,23 +161,26 @@ def browser(ws, a, ok, ns):
                        for gid, n in gruppen)
             ok(len(gruppen) == 4 and g_ok and not pg.evaluate(JS_SICHT, "#wu-nr table"),
                name + ": die %d Gruppen der Spezialteile je einzeln zu, Titel mit Anzahl" % len(gruppen))
-            pg.click("#wk-wu-nr-%s > summary" % gruppen[1][0])
+            h_dr = pg.evaluate("() => document.getElementById('p-drucken').getBoundingClientRect().height")
+            ok(h_dr < 2600, name + ": Drucken kurz (%d px statt ~8300)" % h_dr)
+            klick(pg, "wk-wu-nr-" + gruppen[1][0])
+            pg.wait_for_timeout(150)
             ok(pg.evaluate(JS_ZU, "wk-wu-nr-" + gruppen[1][0]) is False and pg.evaluate(JS_ZU, "wk-wu-nr-" + gruppen[0][0]) is True
                and pg.evaluate(JS_SICHT, "#wk-wu-nr-%s table" % gruppen[1][0]), name + ": eine Gruppe aufklappen – nur diese offen")
             nwp = len(ns["wp_teile"]())
             ok(pg.evaluate(JS_ZU, "wp-fold") is True and pg.evaluate(JS_SUM, "wp-fold") == "🧩 Platte zusammenstellen (%d)" % nwp
                and not pg.evaluate(JS_SICHT, "#wp-liste") and not pg.evaluate(JS_SICHT, "#wp-bauen"),
                name + ": «🧩 Platte zusammenstellen (%d)» ganz zu" % nwp)
-            h_dr = pg.evaluate("() => document.getElementById('p-drucken').getBoundingClientRect().height")
-            ok(h_dr < 2600, name + ": Drucken kurz (%d px statt ~8300)" % h_dr)
             shot(pg, a, name + "_drucken")
             # gemerkt: gRender zeichnet neu, Neuladen
-            pg.click("#wk-g6-einzel > summary")
-            pg.click("#wk-g6-platten > summary")
+            klick(pg, "wk-g6-einzel")
+            pg.wait_for_timeout(150)
+            klick(pg, "wk-g6-platten")
+            pg.wait_for_timeout(150)
             pg.evaluate("() => gRender()")
             pg.wait_for_timeout(200)
             ok(pg.evaluate(JS_ZU, "wk-g6-einzel") is False and pg.evaluate(JS_ZU, "wk-g6-platten") is True,
-               name + ": Zustand übersteht das Neuzeichnen (gRender)")
+               name + ": Zustand übersteht das Neuzeichnen (gRender) – %s" % pg.evaluate("() => localStorage.getItem('mwbau-zu')"))
             laden(pg, base)
             tab(pg, "drucken")
             ok(pg.evaluate(JS_ZU, "wk-g6-einzel") is False and pg.evaluate(JS_ZU, "wk-g6-platten") is True
@@ -198,8 +203,9 @@ def browser(ws, a, ok, ns):
             nv = pg.evaluate("() => document.querySelectorAll('#g-wire tr').length")
             ok(pg.evaluate(JS_ZU, "g-wire-f") is True and pg.evaluate(JS_SUM, "g-wire-f") == "Verbindungen (%d)" % nv and nv > 20
                and not pg.evaluate(JS_SICHT, "#g-wire") and pg.evaluate(JS_SICHT, "#wu-b-pinout") and pg.evaluate(JS_SICHT, "#wu-offen")
-               and pg.evaluate(JS_SICHT, "#plan"), name + ": Verkabeln – Knöpfe, «Offen», Plan sichtbar, «Verbindungen (%d)» zu" % nv)
+               and pg.evaluate(JS_SICHT, "#plan"), name + ": Verkabeln – Knöpfe, «Offen», Plan sichtbar, «Verbindungen (%d)» zu (%s)" % (nv, pg.evaluate(JS_SUM, "g-wire-f")))
             pg.click("#g-wire-f > summary")
+            pg.wait_for_timeout(150)
             ok(pg.evaluate(JS_SICHT, "#g-wire tr"), name + ": Verbindungen aufklappen = Tabelle sichtbar")
             # Einkauf (Besitzer 22:40 «Ja»): Umschalter bleibt, die Gruppen + «Optional» je einzeln zu, Titel mit Anzahl, Gesamt sichtbar
             tab(pg, "einkauf")
@@ -213,7 +219,8 @@ def browser(ws, a, ok, ns):
             ok(pg.evaluate(JS_SICHT, "#g6-buy-sum") and "CHF" in pg.locator("#g6-buy-sum").inner_text() and pg.evaluate(JS_SICHT, "#g6-pak")
                and not pg.evaluate(JS_SICHT, "#g6-einkauf details.wk table"), name + ": Einkauf – Umschalter und Gesamt sichtbar, Tabellen zu")
             g_id = pg.evaluate("() => document.querySelector('#g6-einkauf details.wk').dataset.wk")
-            pg.click("#wk-%s > summary" % g_id)
+            klick(pg, "wk-" + g_id)
+            pg.wait_for_timeout(150)
             pg.click("#g6-pak-basis")
             pg.wait_for_timeout(200)
             ok(pg.evaluate(JS_ZU, "wk-" + g_id) is False and pg.evaluate("() => [...document.querySelectorAll('#g6-einkauf details.wk[open]')].length") == 1,
@@ -244,6 +251,12 @@ def browser(ws, a, ok, ns):
             ctx.close()
         br.close()
     httpd.shutdown()
+
+
+def klick(pg, did):
+    """tap the title of a fold (DOM click on <summary>, no coordinates: the page may still move while 3D loads)"""
+    pg.evaluate("id => document.querySelector('#' + id + ' > summary').click()", did)
+    pg.wait_for_timeout(150)
 
 
 def laden(pg, base, lang="de"):

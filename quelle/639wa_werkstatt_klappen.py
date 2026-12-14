@@ -12,7 +12,8 @@
 #   * wkFold(id, titel, offen) -> <details class="wk"> mit <summary> (Titel, Anzahl in Klammern, ▸ / ▾ rechts wie die Karten im Simulator); der Inhalt kommt vom Aufrufer.
 #     wkBind(details, id, offen) bindet ein schon vorhandenes <details> (z. B. aus statischem HTML). wkTitle(details, titel) ändert den
 #     Titel. Ab Werk gilt «offen» des Aufrufers; einmal angetippt merkt sich der Browser den Zustand pro id (localStorage «mwbau-zu»,
-#     {id: true|false}, try/catch). Weil jede Liste beim Neuzeichnen (gRender) wieder wkFold ruft, bleibt der Zustand erhalten.
+#     {id: true|false}, try/catch) – sofort beim Antippen des Titels (click auf <summary>), nicht erst beim späteren «toggle».
+#     Weil jede Liste beim Neuzeichnen (gRender) wieder wkFold ruft, bleibt der Zustand erhalten.
 #   * Drucken / PDF: vor dem Drucken öffnet «beforeprint» alle zugeklappten Bereiche, «afterprint» schliesst sie wieder (der gemerkte
 #     Zustand bleibt); dazu öffnet @media print den Inhalt auch ohne die Ereignisse (::details-content).
 #   * Gleich im Simulator: simulator3d/scripts/werkstatt_klappen.gd (UI.sub_fold, gemerkt in user://werkstatt_klappen.json).
@@ -41,10 +42,11 @@ try { M = JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) { M = {
 const save = () => { try { localStorage.setItem(K, JSON.stringify(M)); } catch (e) {} };
 function wkBind(d, id, offen) {
   d.classList.add("wk"); d.dataset.wk = id;
-  const want = Object.prototype.hasOwnProperty.call(M, id) ? !!M[id] : !!offen;
-  if (d.open !== want) { d._wkSet = true; d.open = want; }   // the «toggle» event of this change comes later: not a choice of the user
-  if (!d.dataset.wkon) { d.dataset.wkon = "1";
-    d.addEventListener("toggle", () => { if (d._wkSet) { d._wkSet = false; return; } if (d.dataset.wkpr) return; M[d.dataset.wk] = d.open; save(); }); }
+  d.open = Object.prototype.hasOwnProperty.call(M, id) ? !!M[id] : !!offen;
+  // remembered at once on the tap of the title (click on <summary>, also Enter / Space): the «toggle» event comes later, and the
+  // list may be drawn anew (gRender) before it - so it would read the old state
+  const s = d.querySelector(":scope>summary");
+  if (s && !s.dataset.wkon) { s.dataset.wkon = "1"; s.addEventListener("click", () => { M[d.dataset.wk] = !d.open; save(); }); }
   return d;
 }
 function wkTitle(d, titel) {
@@ -60,7 +62,7 @@ window.wkFold = wkFold; window.wkBind = wkBind; window.wkTitle = wkTitle;
 window.wkState = () => Object.assign({}, M);
 // Drucken / PDF: everything open, afterwards back as before (the remembered state stays)
 window.addEventListener("beforeprint", () => document.querySelectorAll("details.wk:not([open])").forEach(d => { d.dataset.wkpr = "1"; d.open = true; }));
-window.addEventListener("afterprint", () => document.querySelectorAll("details.wk[data-wkpr]").forEach(d => { d.open = false; setTimeout(() => { delete d.dataset.wkpr; }, 0); }));
+window.addEventListener("afterprint", () => document.querySelectorAll("details.wk[data-wkpr]").forEach(d => { d.open = false; delete d.dataset.wkpr; }));
 })();
 """
 
