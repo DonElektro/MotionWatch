@@ -126,7 +126,8 @@ def main():
             weg = ("version", "quelle_sha256")
             return {k: v for k, v in a.items() if k not in weg} == {k: v for k, v in b.items() if k not in weg}
         geo = [f for f in gd.stdout.split() if f not in text_ok and not f.startswith("hardware/gehaeuse/Dokumente/") and not nur_stempel(f)
-               and not f.startswith("hardware/gehaeuse/Quellcode/v6/")]          # mw-v6standard: die v6-Quelle liegt daneben (nicht 5.4)
+               and not f.startswith("hardware/gehaeuse/Quellcode/v6/")          # mw-v6standard: die v6-Quelle liegt daneben (nicht 5.4)
+               and not f.startswith("hardware/gehaeuse/Quellcode/beta7/")]      # real-v7-beta1: die v7-Beta-Quelle liegt daneben (nicht 5.4)
         def nur_kommentar(f):
             """08.12.2026 (Lautsprecher-Text): eine Quelle, die sich nur in Kommentaren ändert, ist keine Geometrie-Änderung"""
             if not (f.startswith("hardware/gehaeuse/Quellcode/") and f.endswith(".py")):
