@@ -54,7 +54,7 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (13 Einträge aus 13 Teilen, Liste unten)), `ROLE_NEXT` (040)
 3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (88 Einträge aus 87 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+83 Teile ändern es)), `HELP_PAGE` (540 (+130 Teile ändern es))
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+83 Teile ändern es)), `HELP_PAGE` (540 (+131 Teile ändern es))
 5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (42 Einträge aus 42 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1921 Zeilen
+### `000_kopf_aenderungen.py` · 1924 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -2762,11 +2762,11 @@ Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpf
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_unterlagen_test.gd`, `werkzeuge/werkstatt_unterlagen_test.py` · Selbsttest `wu_selftest`
 
-### `639wf_platte_bauen.py` · 240 Zeilen
-«Platte zusammenstellen» in der Werkstatt «Bauen» → Drucken (/build, 639w): Teile anhaken (alle Druckteile des Gehäuses v6 + Spezialteile), Menge, «Auf Platte verteilen» = 3MF für den Bambu X2D (mehrere Platten als ZIP), «An DruckStudio senden» nur wenn DruckStudio auf diesem Rechner antwortet.
-- Einstieg (Kopf): wp_teile(), wp_bauen() (/build/platte), _639wf_routes() (in ROUTE_HOOKS), WPB_JS (#wp-box, window.WP_API); Verteilen + 3MF: WP_PACKEN_PY (639ve, aus werkzeuge/platte_packen.py) mit zd_exec; Programmtext in der ZIP (WPB_PY, zd_exec)
-- Entscheide (Kopf): «Ich möchte ausserdem noch eine Funktion haben, bei der ich verschiedene Teile auswählen kann und mir dann diese auf eine Druckplatte zu verteilen» – Wo «Werkstatt in MoveEye + Simulator», «DruckStudio (Laptop)»; Umfang «Alle Druckteile des Gehäuses + Spezialteile»; Drucker «x2D» (256 × 256 × 260, beide Düsen 235,5 × 256 × 256) (Besitzer 13.12.2026 14:46–17:55)
-- Funktionen: `wp_teile`, `wp_bauen`, `_wpb_data`, `_639wf_routes`, `wpb_selftest`
+### `639wf_platte_bauen.py` · 310 Zeilen
+«Platte zusammenstellen» in der Werkstatt «Bauen» → Drucken (/build, 639w): Teile anhaken (alle Druckteile des Gehäuses v6 + Spezialteile), Menge, «Auf Platte verteilen» = 3MF für den Bambu X2D (mehrere Platten als ZIP), «An DruckStudio senden» nur wenn DruckStudio auf diesem Rechner antwortet, «💾 DruckStudio herunterladen» (Link auf die neueste .exe auf GitHub, immer sichtbar).
+- Einstieg (Kopf): wp_teile(), wp_bauen() (/build/platte), _639wf_routes() (in ROUTE_HOOKS), WPB_JS (#wp-box, #wp-dl, window.WP_API); Verteilen + 3MF: WP_PACKEN_PY (639ve, aus werkzeuge/platte_packen.py) mit zd_exec; Programmtext in der ZIP (WPB_PY, zd_exec)
+- Entscheide (Kopf): «Ich möchte ausserdem noch eine Funktion haben, bei der ich verschiedene Teile auswählen kann und mir dann diese auf eine Druckplatte zu verteilen» – Wo «Werkstatt in MoveEye + Simulator», «DruckStudio (Laptop)»; Umfang «Alle Druckteile des Gehäuses + Spezialteile»; Drucker «x2D» (256 × 256 × 260, beide Düsen 235,5 × 256 × 256) (Besitzer 13.12.2026 14:46–17:55); «💾 DruckStudio herunterladen» = Link auf die neueste .exe auf GitHub, MoveEye speichert sie nicht, Hinweis Windows-Warnung, nur Windows, braucht Internet (Besitzer 14.12.2026 12:07 «Ja», 4.90.0)
+- Funktionen: `wp_teile`, `wp_bauen`, `_wpb_data`, `_help_wpb`, `_639wf_routes`, `wpb_selftest`
 - Routen: `/build/platte`
 - trägt ein: `ROUTE_HOOKS` ← `_639wf_routes`
 - nutzt: 639ve_daten_unterlagen (wp_paket, wp_stl_lesen, wp_verteilen); 639w_gehaeuse (geh_page); 639wd_gehaeuse_v6_beta (geh6_datei); 639we_werkstatt_unterlagen (wu_datei)
@@ -2906,10 +2906,10 @@ Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagno
 - nutzt: 290_simulator_verbindung (sim_base)
 - Themen (CI): homepage, programm, simulator
 
-### `639zv_drei_ansichten.py` · 669 Zeilen
+### `639zv_drei_ansichten.py` · 674 Zeilen
 «Drei Kamera-Ansichten» – Knopf «Ansicht» schaltet das Hauptbild 🎯 Kopf → 🌡 Wärmebild → 🔭 Weitwinkel (lang drücken = Auswahl), kleines Übersichtsbild in der Ecke (antippen = gross / klein tauschen), Rahmen «wohin der Kopf schaut» im Weitwinkelbild; Live-Seite, Controller-Ansicht, Sim-Ansicht und Pi-Fenster.
 - Einstieg (Kopf): view3_info(), view3_frame() (Rahmen im Weitwinkelbild), view3_wide_cam(), VIEW3_JS, VIEW3_ORDER, _v3_tk_update_video() (Fenster)
-- Entscheide (Kopf): Drei Kamera-Ansichten Kopf → Wärmebild → Weitwinkel mit Bild im Bild (Besitzer 07.11.2026)
+- Entscheide (Kopf): Drei Kamera-Ansichten Kopf → Wärmebild → Weitwinkel mit Bild im Bild (Besitzer 07.11.2026); langes Drücken: das Loslassen zählt nie als Klick, egal wie lange (Frist erst beim Loslassen, 4.90.0; Besitzer 14.12.2026 «Ja»)
 - Funktionen: `view3_wide_cam`, `view3_frame_calc`, `view3_frame`, `view3_info`, `cams_status`, `tkv`, `v3_avail`, `v3_cur`, `_v3_tk_set`, `_v3_tk_next`, `_v3_tk_swap`, `_v3_tk_menu`, `_v3_qs_list`, `_v3_qs_paint`, `_v3_wide_img`, `_v3_lease`, `_v3_tk_update_video`, `_v3_tk_tap`, `_help_v3`, `view3_selftest`
 - überschreibt: `App._qs_list` (581); `App._qs_paint` (570); `App._update_video` (578); `cams_status` (440); `tkv` (581)
 - wird überschrieben von: `App._update_video` → 639zzzl; `cams_status` → 639zzi
