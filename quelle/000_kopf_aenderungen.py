@@ -658,6 +658,8 @@ Features
     infrared night picture - persons near the camera are now seen at night).
   * 4.88.0: Bauen (Gehäuse v6): Kopf bewegen wie im Sim – Schieber «Schwenken» / «Neigen», Teile drehen um die echten
     Servo-Achsen, Rot bei Anstossen, «⟲ Grundstellung», mit Haube
+  * 4.87.0: ⛅ Wetter (ab Werk aus, mit Hinweis beim Einschalten): Regenradar, Satellit, Wind animiert, Vorhersage-Grafik, 7 Tage
+    Verlauf, Warnungen Gewitter / Regen naht / Frost / Hitze (Sturm wie bisher); Kachel unter Mehr › Unterwegs
   * 4.86.1: Gästeseite v2 neu (vom Besitzer abgenommen): 14 «Mehr erfahren»-Fenster mit Bild und Animation, «Ausprobieren» (3
     Schritte, Tag und Nacht, So denkt die KI, Kopf steuern), «Mehr als ein Wächter», Pakete aufklappbar, Datenschutz am Schluss,
     Eckdaten; 5 Sprachen; in der Hülle kein zweites ✕; eine Stimme pro Gerät (ändern möglich); FR/IT-Texte korrigiert
