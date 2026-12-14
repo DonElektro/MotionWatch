@@ -15,6 +15,7 @@ extends RefCounted
 ## zuerst die Ansicht (werkstatt.gd). Tests: werkzeuge/werkstatt_unterlagen_test.gd.
 
 const UI = preload("res://scripts/ui_style.gd")
+const WK = preload("res://scripts/werkstatt_klappen.gd")   # real-werkstatt-klappen: einklappbare Bereiche
 const T = preload("res://scripts/i18n.gd")
 const PFAD := "res://inhalte/gehaeuse/unterlagen.json"
 const ORDNER := "res://inhalte/gehaeuse/"
@@ -149,12 +150,16 @@ func nachruesten(pv: VBoxContainer) -> void:
 		c0.add_child(pb)
 		_ui["nr_platte"] = pb
 	var n_btn := 0
+	var gi := 0
 	for g in N.get("gruppen", []):
-		w._lbl(v, T.t(str(g.get("titel", ""))), UI.TXT, true)
-		w._lbl(v, T.t(str(g.get("text", ""))), UI.MUT)
+		# real-werkstatt-klappen (Besitzer 14.12.2026 22:00, like MoveEye #wu-nr): each group folded on its own, the title with the number
+		var gv := WK.fold(v, "wu-nr-" + str(g.get("id", gi)), T.t(str(g.get("titel", ""))) + " (%d)" % (g.get("teile", []) as Array).size(), false)
+		_ui["nr_fold_" + str(g.get("id", gi))] = gv
+		gi += 1
+		w._lbl(gv, T.t(str(g.get("text", ""))), UI.MUT)
 		var br := HFlowContainer.new()
 		br.add_theme_constant_override("h_separation", 8)
-		v.add_child(br)
+		gv.add_child(br)
 		for b in g.get("bilder", []):
 			var bid := str(b.get("id", ""))
 			if not (D.get("bilder", {}) as Dictionary).has(bid):
@@ -165,7 +170,7 @@ func nachruesten(pv: VBoxContainer) -> void:
 			br.add_child(bb)
 			_ui["btn_" + bid] = bb
 		for p in g.get("teile", []):
-			var c: VBoxContainer = w._card(v)
+			var c: VBoxContainer = w._card(gv)
 			w._lbl(c, "%s  × %d" % [T.t(str(p.get("name", ""))), int(p.get("stueck", 1))], UI.TXT, true)
 			w._lbl(c, T.t(str(p.get("masse", ""))), UI.MUT)
 			w._lbl(c, T.t("Material") + ": " + T.t(str(p.get("material", ""))) + "  ·  " + T.t(str(p.get("druck", ""))), UI.MUT)
@@ -183,15 +188,15 @@ func nachruesten(pv: VBoxContainer) -> void:
 				_ui["stl_" + fn] = sv
 				n_btn += 1
 		if not (g.get("material", []) as Array).is_empty():
-			w._lbl(v, T.t("Dazu braucht es"), UI.TXT, true)
+			w._lbl(gv, T.t("Dazu braucht es"), UI.TXT, true)
 			for m in g["material"]:
-				w._lbl(v, "•  " + T.t(str(m)))
+				w._lbl(gv, "•  " + T.t(str(m)))
 		if not (g.get("schritte", []) as Array).is_empty():
-			w._lbl(v, T.t("Einbau"), UI.TXT, true)
+			w._lbl(gv, T.t("Einbau"), UI.TXT, true)
 			var i := 0
 			for s in g["schritte"]:
 				i += 1
-				w._lbl(v, "%d.  %s" % [i, T.t(str(s))])
+				w._lbl(gv, "%d.  %s" % [i, T.t(str(s))])
 	_ui["nr_stl"] = n_btn
 	platte(pv)
 
@@ -224,9 +229,11 @@ func teile() -> Array:
 
 
 func platte(pv: VBoxContainer) -> void:
-	var v: VBoxContainer = w._card(pv)
+	var c: VBoxContainer = w._card(pv)
+	_ui["wp_card"] = c
+	# real-werkstatt-klappen (Besitzer 14.12.2026 22:00, like MoveEye #wp-box): the whole section folded, the title with the number of parts
+	var v := WK.fold(c, "wp-box", "🧩 " + T.t("Platte zusammenstellen") + " (%d)" % teile().size(), false)
 	_ui["wp"] = v
-	w._lbl(v, "🧩 " + T.t("Platte zusammenstellen"), UI.TXT, true)
 	w._lbl(v, T.t("Teile anhaken und die Menge wählen – DruckStudio (oder MoveEye) verteilt sie auf das Bett des Bambu X2D (235,5 × 256 mm, 5 mm Rand). Passt nicht alles auf eine Platte, gibt es mehrere."), UI.MUT)
 	var sr := HFlowContainer.new()
 	sr.add_theme_constant_override("h_separation", 8)

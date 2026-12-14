@@ -4,6 +4,14 @@ Stand: 13.12.2026 · Version **3.99.0** · MoveEye **4.86.0** · Gehäuse **6.3.
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU 3.103.0 (real-werkstatt-klappen, 15.12.2026): Werkstatt «Bauen» – Bereiche einklappbar wie MoveEye 4.92.0 (639wa)
+
+- `werkstatt_klappen.gd`: `fold(parent, id, titel, offen)` = `UI.sub_fold` mit gemerktem Zustand (`user://werkstatt_klappen.json`, gleiche ids wie
+  MoveEye: g6-warn, g6-einzel, g6-platten, g6-buy-<gruppe>, g6-buy-optional, wu-nr-<gruppe>, wp-box, g-wire), `erster_satz()`.
+- Benutzt in `werkstatt_v6.gd` (`_warn` Hinweis: erster Satz + «Vor dem Druck nachmessen (N)», Einkauf-Gruppen, Drucken), `werkstatt_unterlagen.gd`
+  (Spezialteile-Gruppen, «Platte zusammenstellen» ganz), `werkstatt.gd` (Verkabeln: Verbindungen). Montage bleibt (der Sim zeigt ohnehin einen
+  Schritt aufs Mal). Test: `werkzeuge/werkstatt_klappen_test.gd`.
+
 ## NEU 3.99.0 (real-spezialteile, 13.12.2026): Spezialteile + «Platte zusammenstellen» wie MoveEye 4.86.0 (639we / 639wf)
 
 - `werkstatt_unterlagen.gd`: `nachruesten(pv)` zeigt «🔧 Spezialteile (provisorisch)» (bau.json «nachruesten», Gehäuse 6.3.6: Taster, Kopf +

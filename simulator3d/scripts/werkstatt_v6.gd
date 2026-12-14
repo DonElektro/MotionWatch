@@ -12,6 +12,7 @@ extends RefCounted
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const WK = preload("res://scripts/werkstatt_klappen.gd")   # real-werkstatt-klappen: einklappbare Bereiche
 const GH = preload("res://scripts/gehaeuse.gd")
 const EINZEL = preload("res://scripts/werkstatt_einzel.gd")   # fit_fov: the single part fits into the picture
 const DIR := "res://inhalte/gehaeuse/"
@@ -309,20 +310,7 @@ func build_ui(v: VBoxContainer) -> void:
 	var wv := VBoxContainer.new()
 	wv.add_theme_constant_override("separation", 3)
 	wp.add_child(wv)
-	var h := Label.new()
-	h.text = "⚠ " + tx(D.get("hinweis"))
-	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	h.add_theme_color_override("font_color", UI.ORG)
-	wv.add_child(h)
-	var mt := T.t("Vor dem Druck nachmessen") + ":"
-	for n in D.get("nachmessen", []):
-		mt += "\n•  " + tx(n)
-	var ml := UI.small(mt, UI.TXT)
-	ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	wv.add_child(ml)
-	var en := UI.small(T.t("Elektronik, Verkabeln und Software: wie Gehäuse 5.4."))
-	en.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	wv.add_child(en)
+	_warn(wv, true)
 	_ui["warn"] = wp
 	var ms := UI.small(tx(D.get("masse")))
 	ms.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -939,15 +927,43 @@ func pick_at(o: Vector3, d: Vector3) -> String:
 
 
 # ---- the pages (Teile, Einkauf, Drucken): v6 instead of 5.x; the other tabs keep 5.4 with the hint on top ---------------
+func _warn(wv: VBoxContainer, liste: bool) -> VBoxContainer:
+	"""the orange hint: only the first sentence stays, the rest + «Vor dem Druck nachmessen (N)» folded (real-werkstatt-klappen,
+	Besitzer 14.12.2026 22:03; like MoveEye g6Warn, the same state «g6-warn»)"""
+	var hs: Array = WK.erster_satz(tx(D.get("hinweis")))
+	var h := Label.new()
+	h.text = "⚠ " + str(hs[0])
+	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	h.add_theme_color_override("font_color", UI.ORG)
+	wv.add_child(h)
+	var N: Array = D.get("nachmessen", [])
+	var f := WK.fold(wv, "g6-warn", T.t("Vor dem Druck nachmessen") + " (%d)" % N.size(), false)
+	_ui["warn_fold"] = f
+	if str(hs[1]) != "":
+		var r := UI.small(str(hs[1]), UI.ORG)
+		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		f.add_child(r)
+	if liste:
+		var mt := T.t("Vor dem Druck nachmessen") + ":"
+		for n in N:
+			mt += "\n•  " + tx(n)
+		var ml := UI.small(mt, UI.TXT)
+		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		f.add_child(ml)
+	var en := UI.small(T.t("Elektronik, Verkabeln und Software: wie Gehäuse 5.4."))
+	en.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	f.add_child(en)
+	return f
+
+
 func banner(pv: VBoxContainer) -> void:
 	var wp := PanelContainer.new()
 	wp.add_theme_stylebox_override("panel", UI.box(Color(UI.ORG, 0.13), UI.ORG, 10, 8, 1))
 	pv.add_child(wp)
-	var l := Label.new()
-	l.text = "⚠ " + tx(D.get("hinweis")) + "\n" + T.t("Elektronik, Verkabeln und Software: wie Gehäuse 5.4.")
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_color_override("font_color", UI.ORG)
-	wp.add_child(l)
+	var wv := VBoxContainer.new()
+	wv.add_theme_constant_override("separation", 3)
+	wp.add_child(wv)
+	_warn(wv, true)
 
 
 func _einkauf_alle(pv: VBoxContainer) -> void:
@@ -980,24 +996,41 @@ func _einkauf_alle(pv: VBoxContainer) -> void:
 	if P.is_empty():
 		return
 	w._lbl(pv, tx(P["text"]), UI.MUT)
-	for part in [["zeilen", ""], ["extras", T.t("Optional (nicht in der Summe)")]]:
-		if (P[part[0]] as Array).is_empty():
-			continue
-		if part[1] != "":
-			pv.add_child(UI.heading(part[1]))
-		var grp := "-"
-		for b in P[part[0]]:
-			var gn: String = _gruppe_name(b)
-			if gn != grp:
-				grp = gn
-				w._lbl(pv, gn, UI.TXT, true)
-			var v: VBoxContainer = w._card(pv)
-			var nm: String = T.t(str(b["name"])) if bool(b.get("de", false)) else tx(b["name"])
-			w._lbl(v, "%s  %s  –  %s%.2f" % [T.t(str(b["menge"])) if bool(b.get("de", false)) else str(b["menge"]), nm,
-				"≈ " if bool(b.get("schaetzung", false)) else "", float(b.get("preis", 0.0))])
-			if str(b.get("nr", "")) != "":
-				w._lbl(v, T.t(str(b["nr"])) if bool(b.get("de", false)) else str(b["nr"]), UI.MUT)
-	w._lbl(pv, T.t("Gesamt (Schätzung)") + " · %s: ≈ %.2f" % [T.t(str(P["name"])), float(P["summe"])], UI.TXT, true)
+	# real-werkstatt-klappen (Besitzer 14.12.2026 22:40 «Ja», like MoveEye g6BuyAll): the package switch stays; each group of the list and
+	# «Optional» folded on its own (closed by default), the title with the number of lines; the total always visible
+	var grp := []                                         # [[gruppe, name, [lines]]] in the order of the list
+	for b in P["zeilen"]:
+		var gid := str(b.get("gruppe", ""))
+		var hit: Array = []
+		for gg in grp:
+			if gg[0] == gid:
+				hit = gg
+		if hit.is_empty():
+			hit = [gid, _gruppe_name(b), []]
+			grp.append(hit)
+		(hit[2] as Array).append(b)
+	_ui["buy_folds"] = []
+	for gg in grp:
+		var f := WK.fold(pv, "g6-buy-" + str(gg[0]), "%s (%d)" % [str(gg[1]), (gg[2] as Array).size()], false)
+		_ui["buy_folds"].append(f)
+		for b in gg[2]:
+			_buy_line(f, b)
+	var tl: Label = w._lbl(pv, T.t("Gesamt (Schätzung)") + " · %s: ≈ %.2f" % [T.t(str(P["name"])), float(P["summe"])], UI.TXT, true)
+	_ui["buy_sum"] = tl
+	if not (P["extras"] as Array).is_empty():
+		var fo := WK.fold(pv, "g6-buy-optional", T.t("Optional (nicht in der Summe)") + " (%d)" % (P["extras"] as Array).size(), false)
+		_ui["buy_folds"].append(fo)
+		for b in P["extras"]:
+			_buy_line(fo, b)
+
+
+func _buy_line(parent: Control, b: Dictionary) -> void:
+	var v: VBoxContainer = w._card(parent)
+	var nm: String = T.t(str(b["name"])) if bool(b.get("de", false)) else tx(b["name"])
+	w._lbl(v, "%s  %s  –  %s%.2f" % [T.t(str(b["menge"])) if bool(b.get("de", false)) else str(b["menge"]), nm,
+		"≈ " if bool(b.get("schaetzung", false)) else "", float(b.get("preis", 0.0))])
+	if str(b.get("nr", "")) != "":
+		w._lbl(v, T.t(str(b["nr"])) if bool(b.get("de", false)) else str(b["nr"]), UI.MUT)
 
 
 func page(pv: VBoxContainer, tab: String) -> bool:
@@ -1064,18 +1097,23 @@ func page(pv: VBoxContainer, tab: String) -> bool:
 			_ui["dl_open"] = ob
 			var sl: Label = w._lbl(pv, "", UI.MUT)
 			_ui["dl_state"] = sl
-			var shl := "%s  ·  SHA-256 %s" % [str(pin().get("datei", "")), str(pin().get("sha256", ""))]
-			w._lbl(pv, shl, UI.MUT)
-			w._lbl(pv, T.t("Einzelne STL und Platten: im ZIP oder in MoveEye (Bauen → Drucken)."), UI.MUT)
 			w._lbl(pv, tx(D.get("druck_hinweis")), UI.MUT)
+			# real-werkstatt-klappen (Besitzer 14.12.2026 22:00 «Drucker passt», like MoveEye g6Print): single files (+ SHA-256) folded,
+			# plates open
+			var fe := WK.fold(pv, "g6-einzel", T.t("Einzelne Dateien aus dem ZIP") + " (%d)" % (D.get("teile", []) as Array).size(), false)
+			_ui["fold_einzel"] = fe
+			var shl := "%s  ·  SHA-256 %s" % [str(pin().get("datei", "")), str(pin().get("sha256", ""))]
+			w._lbl(fe, shl, UI.MUT)
+			w._lbl(fe, T.t("Einzelne STL und Platten: im ZIP oder in MoveEye (Bauen → Drucken)."), UI.MUT)
 			for t in D.get("teile", []):
-				var v: VBoxContainer = w._card(pv)
+				var v: VBoxContainer = w._card(fe)
 				w._lbl(v, "%s  %s  × %d" % [str(t["nr"]), tx(t["name"]), int(t["stueck"])])
 				w._lbl(v, "%s  ·  %s %s  ·  %s %s  ·  %s %s  ·  %s" % [str(t["material"]), T.t("Füllung"), str(t["fuellung"]), T.t("Stützen"),
 						"✓" if bool(t["stuetzen"]) else T.t("keine"), T.t("liegt auf"), tx(t["liegt"]), T.t("ca. %s h") % str(t["h"])], UI.MUT)
-			pv.add_child(UI.heading(T.t("Druckplatten (3MF)")))
+			var fp := WK.fold(pv, "g6-platten", T.t("Druckplatten (3MF)") + " (%d)" % (D.get("platten", []) as Array).size(), true)
+			_ui["fold_platten"] = fp
 			for p in D.get("platten", []):
-				w._lbl(pv, "%s  ·  %s  ·  %s" % [str(p["datei"]).get_file(), str(p["material"]), ", ".join(p["teile"])])
+				w._lbl(fp, "%s  ·  %s  ·  %s" % [str(p["datei"]).get_file(), str(p["material"]), ", ".join(p["teile"])])
 			_dl_ui()
 			return true
 	return false
