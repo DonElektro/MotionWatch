@@ -592,6 +592,8 @@ TEILE = {
     "07": ("Seitendeckel_SG90", teil_seitendeckel, [90, 0, 0], 1, "PETG / ASA", "nein", "Rohr 10 × 1 einkleben"),
     "15": ("DS18B20_Kaefig", teil_kaefig, [0, 0, 0], 1, "PETG", "nein", "kürzer, passend zur Tasche"),
     "16": ("Innenhalter_X1206", teil_innenhalter, [0, 0, 0], 1, "PETG", "nein", "Aussparung RJ45"),
+    "34": ("Transporthaube_ohne_Laschen", lambda: __import__("beta7_transport").teil_transporthaube(), [180, 0, 0], 1, "PETG",
+           "nein", "wie v6 34 ohne Laschen (Besitzer 14.12. 20:48); Dach unten; Stopfen 35 / TPU 36 aus v6"),
     "42": ("Regenhaube", None, [180, 0, 0], 1, "PETG / ASA", "nein", "Dach unten (umgedreht)"),
     "43": ("Regenhaube_klein_Platzhalter", teil_regenhaube_klein, [0, -90, 0], 1, "PETG / ASA", "nein", "Flansch unten"),
 }
