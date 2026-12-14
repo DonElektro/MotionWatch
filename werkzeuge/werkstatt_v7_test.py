@@ -224,7 +224,7 @@ def browser(ns, ws, a, ok, beta):
                 pg = ctx.new_page()
                 fe = []
                 pg.on("pageerror", lambda e: fe.append(str(e)[:300]))
-                pg.on("console", lambda m: fe.append("console: " + m.text[:200]) if m.type == "error" and "favicon" not in m.text and "5180" not in m.text else None)
+                pg.on("console", lambda m: fe.append("console: " + m.text[:200]) if m.type == "error" and "favicon" not in m.text and "ERR_CONNECTION_REFUSED" not in m.text else None)   # the DruckStudio probe (localhost:5180, 639wf) after «Alle Gehäuseteile»
                 pg.goto(base + "/build#uebersicht", wait_until="domcontentloaded")
                 pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info", timeout=90000)
                 if pg.evaluate("() => LANG") != "de":

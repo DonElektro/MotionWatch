@@ -16,6 +16,31 @@
 > Alles darunter (ab «Gehäuse v5.1») beschreibt das **ältere Gehäuse 5.x** (v5.1 / v5.2 / v5.3, Stand 5.4.1): die Dateien bleiben
 > im Repository (Quelle, Druckdateien, `bau.json` als Grundliste der Elektronik), werden aber nicht mehr angeboten.
 
+## Gehäuse v7 Beta-1 (14.12.2026) – BETA, ungetestet, noch nicht gedruckt
+
+> **v6 bleibt der Standard und Byte für Byte gleich.** v7 Beta ist eine eigene Linie daneben (Besitzer 14.12.2026 19:16: «… landet als
+> Beta Version d.h. das jetzige Modell bleibt nach wie vor auf der Homepage»). Beta-1 = **ohne Regenhaube 42** (kommt als Beta-2 nach
+> dem OK des Besitzers; die 4 Dome für ihre Laschen sind im Unterteil schon da).
+
+| Was | Wo |
+|---|---|
+| Quelle der Teile | [Quellcode/beta7/](Quellcode/beta7/) (`beta7_teile.py`, `beta7_transport.py`; Paket `beta7_paket.py`, Prüfung `beta7_pruefen.py`) |
+| Teile, Platten, Einkauf, Montage, Nachmessen (5 Sprachen) | [simulator3d/inhalte/gehaeuse/v7_beta.json](../../simulator3d/inhalte/gehaeuse/v7_beta.json) |
+| Druckdaten (STL, 10 Platten 3MF für den X2D, Anleitungen, Bilder, Prüfung) | ein ZIP: [../gehaeuse_v7_beta/MoveEye_Gehaeuse_v7_Beta.zip](../gehaeuse_v7_beta/MoveEye_Gehaeuse_v7_Beta.zip), Release `geh7-beta-N` (Workflow «Gehäuse v7 Beta», `geh7_beta.yml`) |
+| Werkstatt | MoveEye (ab 4.91.0) und Simulator (ab 3.102.0): Bauen → oben «v7 Beta (ungetestet)» – alle Knöpfe wie v6, «Platte zusammenstellen» mit den v7-Teilen |
+| Werkzeug | `python3 werkzeuge/gehaeuse_v7_beta.py --modell / --paket / --pin / --daten / --pruefen` |
+
+- **Neu gegenüber v6:** Lüftung seitlich als Z-Labyrinth mit Edelstahl-Gaze und 2 Abtropflöchern (Einlass an derselben Stelle, 20 / 21
+  bleiben), Tropfleiste Stirnwand, Tropfnase über dem Taster, Taster PSW fest an der Rückwand (Rohr, 24 mm, Höhe 33 mm = 30 gemessen +
+  3 Moosgummi, Annahme), K1–K4 + Dome fest im Unterteil (38–41 entfallen), Innenhalter 16 mit RJ45 / USB-A frei, Käfig 15 kürzer, Kopf 06
+  + Seitendeckel 07 für SG90, Deckel 02 für FT90M (Dreh-Adapter entfällt), Transporthaube 34 Beta ohne Laschen (vorne 1,5 mm kürzer;
+  vorderen TPU-Streifen 1,5 mm schmaler zuschneiden), Regenhaube klein 43 (Platzhalter), Taster-Stopfen 44.
+- **Spezialteile (provisorisch)** bleiben, bis v7 der Standard ist (Fragebogen 21:44).
+- **Nachmessen:** `Nachmessen_v7_Beta.md` im ZIP (Taster-Höhe, Moosgummi, Rastmasse, PETG-Brücken, Halt der Gaze, X1206, Gummiband rechts,
+  Seitendeckel 07 Stützen?, Servos FT90M / SG90 …).
+- **Prüfung (gerechnet):** alle Teile passen aufs X2D-Bett; ohne Regenhaube Kopf FT90M ±140° / ±70° ohne neue Überschneidung gegenüber v6;
+  Innenhalter frei von RJ45 / USB-A. Offen: K4 (PAM8403) überschneidet das Platinenmodell um 19 mm³ (Klemmung der Nut?) – beim Probedruck ansehen.
+
 ## Pinout und Stromlaufplan Pi 5 (Gehäuse 6.3.2, 12.12.2026)
 
 - **Pinout** des 40-Pin-Steckers mit allen Bauteilen: [Dokumente/Verkabelung/MoveEye_Pinout_Pi5.jpg](Dokumente/Verkabelung/MoveEye_Pinout_Pi5.jpg)
