@@ -4301,6 +4301,12 @@
   "it": "Scarica tutti i dati di stampa v6 (ZIP, %s MB)",
   "rm": "Telechargiar tut las datas da stampa v6 (ZIP, %s MB)"
  },
+ "Alle Druckdaten v7 Beta herunterladen (ZIP, %s MB)": {
+  "en": "Download all print data v7 beta (ZIP, %s MB)",
+  "fr": "Télécharger toutes les données d'impression v7 bêta (ZIP, %s Mo)",
+  "it": "Scarica tutti i dati di stampa v7 beta (ZIP, %s MB)",
+  "rm": "Telechargiar tut las datas da stampa v7 beta (ZIP, %s MB)"
+ },
  "Alle eingebauten Szenen. Klick = Szene laden (Besucher kommen von selbst). Grün = neu.": {
   "en": "All built-in scenes. Click = load scene (visitors come by themselves). Green = new.",
   "fr": "Toutes les scènes intégrées. Clic = charger la scène (les visiteurs viennent d’eux-mêmes). Vert = nouveau.",
@@ -7488,6 +7494,12 @@
   "fr": "Construire – boîtier v6 bêta (non testé)",
   "it": "Costruire – custodia v6 beta (non testata)",
   "rm": "Construir – chascha v6 beta (betg testada)"
+ },
+ "Bauen – Gehäuse v7 Beta (ungetestet)": {
+  "en": "Build – case v7 beta (untested)",
+  "fr": "Construire – boîtier v7 bêta (non testé)",
+  "it": "Costruire – custodia v7 beta (non testata)",
+  "rm": "Construir – chascha v7 beta (betg testada)"
  },
  "Bauer mäht mit dem Traktor": {
   "en": "Farmer mows with the tractor",
@@ -13411,6 +13423,12 @@
   "it": "Mancano i dati di stampa v6 – caricarli prima (Stampa, ZIP v6).",
   "rm": "Las datas da stampa v6 mancan – l'emprim chargiar (Stampar, ZIP v6)."
  },
+ "Die Druckdaten v7 Beta fehlen – zuerst laden (Drucken, v7-Beta-ZIP).": {
+  "en": "The v7 beta print data are missing – load them first (Printing, v7 beta ZIP).",
+  "fr": "Les données d'impression v7 bêta manquent – les charger d'abord (Impression, ZIP v7 bêta).",
+  "it": "Mancano i dati di stampa v7 beta – caricarli prima (Stampa, ZIP v7 beta).",
+  "rm": "Las datas da stampa v7 beta mancan – l'emprim chargiar (Stampar, ZIP v7 beta)."
+ },
  "Die Druckteile v5.2 in PETG ohne Stützen drucken: Platte A (Unterteil v5.2 mit Weitwinkel-Fenster, Zwischenboden, Stopfen, Füsse) und Platte B (Deckel, Drehteller, Gabel, Arm 2, Kopf 06 v5.2 mit Status-LED, Seitendeckel, Lampenhalter, Diffusor 14, Pupillenring 15). Kopf, Gabel und Seitendeckel mit 5 mm Brim. Stopfen 10 (Service-Fenster) und 16 (SD-Schlitz) braucht jedes Gerät, 17 auch; 12 und 18–24 nur für Teile, die dein Paket nicht hat. Sockel 13 nur für die Entwicklungs-Variante.": {
   "en": "Print the v5.2 parts in PETG without supports: plate A (lower part v5.2 with wide-angle window, shelf, plugs, feet) and plate B (lid, turntable, yoke, arm 2, head 06 v5.2 with status LED, side cover, lamp holders, diffuser 14, pupil ring 15). Head, yoke and side cover with a 5 mm brim. Every device needs plugs 10 (service window) and 16 (SD slot), and 17 too; 12 and 18–24 only for parts your package does not have. Socket 13 only for the development variant.",
   "fr": "Imprimer les pièces v5.2 en PETG sans supports : plateau A (partie inférieure v5.2 avec fenêtre grand-angle, plancher, bouchons, pieds) et plateau B (couvercle, plateau tournant, fourche, bras 2, tête 06 v5.2 avec LED d'état, couvercle latéral, supports de lampe, diffuseur 14, anneau de pupille 15). Tête, fourche et couvercle latéral avec une bordure de 5 mm. Chaque appareil a besoin des bouchons 10 (fenêtre de service), 16 (fente SD) et 17 ; 12 et 18–24 seulement pour les pièces absentes de ton kit. Socle 13 seulement pour la variante de développement.",
@@ -15765,6 +15783,12 @@
   "it": "File di stampa v6 beta",
   "rm": "Datotecas da stampa v6 beta"
  },
+ "Druckdateien v7 Beta": {
+  "en": "Print files v7 beta",
+  "fr": "Fichiers d'impression v7 bêta",
+  "it": "File di stampa v7 beta",
+  "rm": "Datotecas da stampa v7 beta"
+ },
  "Drucken": {
   "en": "Printing",
   "fr": "Impression",
@@ -15830,6 +15854,12 @@
   "fr": "Pièces imprimées v6 bêta",
   "it": "Pezzi stampati v6 beta",
   "rm": "Parts stampadas v6 beta"
+ },
+ "Druckteile v7 Beta": {
+  "en": "Print parts v7 beta",
+  "fr": "Pièces imprimées v7 bêta",
+  "it": "Pezzi stampati v7 beta",
+  "rm": "Parts stampadas v7 beta"
  },
  "Druckzeit": {
   "en": "Print time",
@@ -18264,6 +18294,12 @@
   "fr": "Achats v6 – tout pour un appareil",
   "it": "Acquisti v6 – tutto per un apparecchio",
   "rm": "Cumpras v6 – tut per in apparat"
+ },
+ "Einkauf v7 Beta – alles für ein Gerät": {
+  "en": "Shopping v7 beta – everything for one device",
+  "fr": "Achats v7 bêta – tout pour un appareil",
+  "it": "Acquisti v7 beta – tutto per un apparecchio",
+  "rm": "Cumpras v7 beta – tut per in apparat"
  },
  "Einklappen / aufklappen": {
   "en": "Collapse / expand",
@@ -22676,6 +22712,12 @@
   "fr": "Boîtier v6",
   "it": "Custodia v6",
   "rm": "Chascha v6"
+ },
+ "Gehäuse v7 Beta": {
+  "en": "Case v7 beta",
+  "fr": "Boîtier v7 bêta",
+  "it": "Custodia v7 beta",
+  "rm": "Chascha v7 beta"
  },
  "Gehäuse: Lager, Schrauben, Einsätze, Dichtung": {
   "en": "Case: bearings, screws, inserts, seal",
@@ -36227,6 +36269,12 @@
   "fr": "Montage v6 – court",
   "it": "Montaggio v6 – breve",
   "rm": "Muntascha v6 – curt"
+ },
+ "Montage v7 Beta – kurz": {
+  "en": "Assembly v7 beta – short",
+  "fr": "Montage v7 bêta – court",
+  "it": "Montaggio v7 beta – breve",
+  "rm": "Muntascha v7 beta – curt"
  },
  "Montage: Schritt %d – %s": {
   "en": "Assembly: step %d – %s",
@@ -52196,6 +52244,12 @@
   "fr": "v6 bêta (non testé)",
   "it": "v6 beta (non testata)",
   "rm": "v6 beta (betg testada)"
+ },
+ "v7 Beta (ungetestet)": {
+  "en": "v7 beta (untested)",
+  "fr": "v7 bêta (non testé)",
+  "it": "v7 beta (non testata)",
+  "rm": "v7 beta (betg testada)"
  },
  "Variante ohne Akku ist im Gehäuse v5.1 nicht beschrieben (Vorschlag)": {
   "en": "the variant without battery is not described for case v5.1 (proposal)",

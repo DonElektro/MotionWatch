@@ -1,0 +1,1137 @@
+{
+ "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta (hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 15, 16, 34) – nicht von Hand ändern. BETA-1, ungetestet, ohne Regenhaube 42. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
+ "glb_sha256": "863910e12ab994760da92ca4ec63e2c3a65efb599a53cd5f8fc4e407e0ac433b",
+ "dreiecke": 133985,
+ "kippachse_ueber_boden_m": 0.1593,
+ "fuesse_m": 0.0,
+ "teile": [
+  {
+   "id": "tub",
+   "nr": "01",
+   "gruppe": "base",
+   "farbe": "#9a9ea3",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 15314,
+   "mitte": [
+    0.0,
+    -0.1073,
+    0.04
+   ],
+   "groesse": [
+    0.153,
+    0.0881,
+    0.172
+   ],
+   "explosion": [
+    -0.0001,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "lid",
+   "nr": "02",
+   "gruppe": "base",
+   "farbe": "#9a9ea3",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 11437,
+   "mitte": [
+    -0.0,
+    -0.0579,
+    0.0403
+   ],
+   "groesse": [
+    0.137,
+    0.0148,
+    0.1655
+   ],
+   "explosion": [
+    -0.0,
+    0.045,
+    0.0
+   ]
+  },
+  {
+   "id": "turntable",
+   "nr": "03",
+   "gruppe": "pan",
+   "farbe": "#9a9ea3",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 4268,
+   "mitte": [
+    0.0,
+    -0.0417,
+    0.0071
+   ],
+   "groesse": [
+    0.068,
+    0.015,
+    0.0822
+   ],
+   "explosion": [
+    0.0,
+    0.075,
+    0.0043
+   ]
+  },
+  {
+   "id": "yoke",
+   "nr": "04",
+   "gruppe": "pan",
+   "farbe": "#9a9ea3",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 2958,
+   "mitte": [
+    -0.0305,
+    -0.0125,
+    0.0
+   ],
+   "groesse": [
+    0.0609,
+    0.063,
+    0.028
+   ],
+   "explosion": [
+    -0.0183,
+    0.095,
+    0.0
+   ]
+  },
+  {
+   "id": "arm2",
+   "nr": "05",
+   "gruppe": "pan",
+   "farbe": "#9a9ea3",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 4077,
+   "mitte": [
+    0.0305,
+    -0.0125,
+    -0.0
+   ],
+   "groesse": [
+    0.0609,
+    0.063,
+    0.028
+   ],
+   "explosion": [
+    0.0183,
+    0.105,
+    -0.0
+   ]
+  },
+  {
+   "id": "head",
+   "nr": "06",
+   "gruppe": "tilt",
+   "farbe": "#e8892a",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 11092,
+   "mitte": [
+    -0.0225,
+    0.005,
+    -0.0138
+   ],
+   "groesse": [
+    0.0639,
+    0.064,
+    0.0477
+   ],
+   "explosion": [
+    -0.0135,
+    0.135,
+    -0.0083
+   ]
+  },
+  {
+   "id": "side",
+   "nr": "07",
+   "gruppe": "tilt",
+   "farbe": "#e8892a",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 2656,
+   "mitte": [
+    -0.0058,
+    0.005,
+    -0.0138
+   ],
+   "groesse": [
+    0.0369,
+    0.0606,
+    0.0475
+   ],
+   "explosion": [
+    -0.0037,
+    0.135,
+    -0.008
+   ]
+  },
+  {
+   "id": "holder",
+   "nr": "08",
+   "gruppe": "tilt",
+   "farbe": "#5d6670",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 6270,
+   "mitte": [
+    0.0366,
+    0.0041,
+    0.0024
+   ],
+   "groesse": [
+    0.0367,
+    0.0666,
+    0.0355
+   ],
+   "explosion": [
+    0.022,
+    0.14,
+    0.0014
+   ]
+  },
+  {
+   "id": "half_a",
+   "nr": "10",
+   "gruppe": "base",
+   "farbe": "#9a9ea3",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 1802,
+   "mitte": [
+    0.0,
+    -0.0519,
+    0.085
+   ],
+   "groesse": [
+    0.062,
+    0.0082,
+    0.022
+   ],
+   "explosion": [
+    0.0,
+    0.07,
+    0.0157
+   ]
+  },
+  {
+   "id": "half_b",
+   "nr": "11",
+   "gruppe": "base",
+   "farbe": "#9a9ea3",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 1828,
+   "mitte": [
+    0.0,
+    -0.0519,
+    0.107
+   ],
+   "groesse": [
+    0.062,
+    0.0082,
+    0.022
+   ],
+   "explosion": [
+    0.0,
+    0.07,
+    0.0234
+   ]
+  },
+  {
+   "id": "tpu",
+   "nr": "12",
+   "gruppe": "base",
+   "farbe": "#3a3f45",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 460,
+   "mitte": [
+    0.0,
+    -0.0496,
+    0.096
+   ],
+   "groesse": [
+    0.05,
+    0.0047,
+    0.003
+   ],
+   "explosion": [
+    0.0,
+    0.062,
+    0.0195
+   ]
+  },
+  {
+   "id": "gasket",
+   "nr": "13",
+   "gruppe": "base",
+   "farbe": "#3a3f45",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 666,
+   "mitte": [
+    -0.0,
+    -0.0515,
+    0.096
+   ],
+   "groesse": [
+    0.0582,
+    0.0005,
+    0.0403
+   ],
+   "explosion": [
+    -0.0,
+    0.055,
+    0.0195
+   ]
+  },
+  {
+   "id": "diff",
+   "nr": "14",
+   "gruppe": "tilt",
+   "farbe": "#f2f2ea",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 760,
+   "mitte": [
+    0.0358,
+    0.0461,
+    0.0109
+   ],
+   "groesse": [
+    0.014,
+    0.0087,
+    0.0143
+   ],
+   "explosion": [
+    0.0215,
+    0.15,
+    0.0065
+   ]
+  },
+  {
+   "id": "cage",
+   "nr": "15",
+   "gruppe": "base",
+   "farbe": "#9a9ea3",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 132,
+   "mitte": [
+    -0.044,
+    -0.1493,
+    -0.0185
+   ],
+   "groesse": [
+    0.0114,
+    0.004,
+    0.0264
+   ],
+   "explosion": [
+    -0.0154,
+    -0.025,
+    -0.0155
+   ]
+  },
+  {
+   "id": "innen",
+   "nr": "16",
+   "gruppe": "base",
+   "farbe": "#9a9ea3",
+   "aussen": false,
+   "druck": true,
+   "dreiecke": 3522,
+   "mitte": [
+    0.002,
+    -0.1266,
+    0.0465
+   ],
+   "groesse": [
+    0.125,
+    0.0325,
+    0.102
+   ],
+   "explosion": [
+    0.0007,
+    0.025,
+    0.0022
+   ]
+  },
+  {
+   "id": "feet",
+   "nr": "17",
+   "gruppe": "base",
+   "farbe": "#3a3f45",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 1014,
+   "mitte": [
+    0.0,
+    -0.1535,
+    0.04
+   ],
+   "groesse": [
+    0.134,
+    0.0077,
+    0.162
+   ],
+   "explosion": [
+    0.0,
+    -0.015,
+    -0.0001
+   ]
+  },
+  {
+   "id": "halter",
+   "nr": "18",
+   "gruppe": "base",
+   "farbe": "#7d8288",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 10052,
+   "mitte": [
+    0.0035,
+    -0.1304,
+    0.0403
+   ],
+   "groesse": [
+    0.152,
+    0.0578,
+    0.1737
+   ],
+   "explosion": [
+    0.0012,
+    -0.045,
+    0.0
+   ]
+  },
+  {
+   "id": "x1206",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#2f6b3a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 6121,
+   "mitte": [
+    0.002,
+    -0.1341,
+    0.0465
+   ],
+   "groesse": [
+    0.1083,
+    0.0276,
+    0.0853
+   ],
+   "explosion": [
+    0.0007,
+    0.01,
+    0.0022
+   ]
+  },
+  {
+   "id": "cells",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#4a74b8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 3628,
+   "mitte": [
+    0.002,
+    -0.1365,
+    0.0465
+   ],
+   "groesse": [
+    0.0875,
+    0.0215,
+    0.0705
+   ],
+   "explosion": [
+    0.0007,
+    0.005,
+    0.0022
+   ]
+  },
+  {
+   "id": "pi",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#2f8a4a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 1008,
+   "mitte": [
+    0.028,
+    -0.1017,
+    0.0445
+   ],
+   "groesse": [
+    0.0563,
+    0.0003,
+    0.0853
+   ],
+   "explosion": [
+    0.0098,
+    0.02,
+    0.0015
+   ]
+  },
+  {
+   "id": "cooler",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#30343a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 767,
+   "mitte": [
+    0.032,
+    -0.092,
+    0.0561
+   ],
+   "groesse": [
+    0.03,
+    0.0078,
+    0.0298
+   ],
+   "explosion": [
+    0.0112,
+    0.022,
+    0.0056
+   ]
+  },
+  {
+   "id": "speaker",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#30343a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 1204,
+   "mitte": [
+    0.034,
+    -0.1353,
+    -0.018
+   ],
+   "groesse": [
+    0.0414,
+    0.027,
+    0.0414
+   ],
+   "explosion": [
+    0.0119,
+    0.008,
+    -0.0204
+   ]
+  },
+  {
+   "id": "pca",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#3b5bb8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 336,
+   "mitte": [
+    -0.0374,
+    -0.0867,
+    0.0291
+   ],
+   "groesse": [
+    0.0256,
+    0.0004,
+    0.0629
+   ],
+   "explosion": [
+    -0.0131,
+    0.03,
+    -0.0039
+   ]
+  },
+  {
+   "id": "wcam",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#c8c8c8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 554,
+   "mitte": [
+    -0.0001,
+    -0.0899,
+    -0.0406
+   ],
+   "groesse": [
+    0.0251,
+    0.0234,
+    0.0081
+   ],
+   "explosion": [
+    -0.0,
+    0.0,
+    -0.0283
+   ]
+  },
+  {
+   "id": "cam3",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#2f8a4a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 902,
+   "mitte": [
+    -0.005,
+    0.017,
+    -0.016
+   ],
+   "groesse": [
+    0.0249,
+    0.024,
+    0.004
+   ],
+   "explosion": [
+    -0.003,
+    0.14,
+    -0.0096
+   ]
+  },
+  {
+   "id": "therm",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#2f6b3a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 1792,
+   "mitte": [
+    -0.02,
+    -0.011,
+    -0.0147
+   ],
+   "groesse": [
+    0.045,
+    0.022,
+    0.0086
+   ],
+   "explosion": [
+    -0.012,
+    0.14,
+    -0.0088
+   ]
+  },
+  {
+   "id": "servo2",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#2b5fb3",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 906,
+   "mitte": [
+    -0.0405,
+    -0.0004,
+    0.0
+   ],
+   "groesse": [
+    0.0299,
+    0.0324,
+    0.0124
+   ],
+   "explosion": [
+    -0.0243,
+    0.13,
+    0.0
+   ]
+  },
+  {
+   "id": "servo1",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#2b5fb3",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 1728,
+   "mitte": [
+    0.0,
+    -0.0634,
+    -0.0054
+   ],
+   "groesse": [
+    0.0124,
+    0.0307,
+    0.0325
+   ],
+   "explosion": [
+    0.0,
+    0.058,
+    -0.016
+   ]
+  },
+  {
+   "id": "horn1",
+   "nr": "",
+   "gruppe": "pan",
+   "farbe": "#e6e6e6",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 636,
+   "mitte": [
+    -0.0,
+    -0.048,
+    -0.0
+   ],
+   "groesse": [
+    0.032,
+    0.002,
+    0.0057
+   ],
+   "explosion": [
+    -0.0,
+    0.068,
+    -0.0
+   ]
+  },
+  {
+   "id": "horn2",
+   "nr": "",
+   "gruppe": "pan",
+   "farbe": "#e6e6e6",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 754,
+   "mitte": [
+    -0.035,
+    0.0,
+    -0.0
+   ],
+   "groesse": [
+    0.002,
+    0.0058,
+    0.032
+   ],
+   "explosion": [
+    -0.021,
+    0.095,
+    -0.0
+   ]
+  },
+  {
+   "id": "balls",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#ccccd1",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 2856,
+   "mitte": [
+    -0.0,
+    -0.0498,
+    -0.0
+   ],
+   "groesse": [
+    0.0621,
+    0.0062,
+    0.0621
+   ],
+   "explosion": [
+    -0.0,
+    0.062,
+    -0.0141
+   ]
+  },
+  {
+   "id": "bearing",
+   "nr": "",
+   "gruppe": "pan",
+   "farbe": "#b0b4b8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 878,
+   "mitte": [
+    0.0155,
+    0.005,
+    0.0
+   ],
+   "groesse": [
+    0.005,
+    0.0188,
+    0.0188
+   ],
+   "explosion": [
+    0.0093,
+    0.105,
+    0.0
+   ]
+  },
+  {
+   "id": "pin",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#c0c4c8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 186,
+   "mitte": [
+    0.0559,
+    0.005,
+    0.0
+   ],
+   "groesse": [
+    0.01,
+    0.005,
+    0.005
+   ],
+   "explosion": [
+    0.0335,
+    0.14,
+    0.0
+   ]
+  },
+  {
+   "id": "lens_w",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#e8e8e8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 856,
+   "mitte": [
+    0.0387,
+    0.022,
+    -0.0088
+   ],
+   "groesse": [
+    0.0202,
+    0.0202,
+    0.01
+   ],
+   "explosion": [
+    0.0232,
+    0.145,
+    -0.0053
+   ]
+  },
+  {
+   "id": "lens_ir",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#5a2a2a",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 822,
+   "mitte": [
+    0.0387,
+    -0.012,
+    -0.0088
+   ],
+   "groesse": [
+    0.0202,
+    0.0202,
+    0.01
+   ],
+   "explosion": [
+    0.0232,
+    0.145,
+    -0.0053
+   ]
+  },
+  {
+   "id": "klotz",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#b0b4b8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 4994,
+   "mitte": [
+    0.0387,
+    0.005,
+    0.0064
+   ],
+   "groesse": [
+    0.024,
+    0.064,
+    0.019
+   ],
+   "explosion": [
+    0.0232,
+    0.145,
+    0.0038
+   ]
+  },
+  {
+   "id": "star_w",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#f0f0f0",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 702,
+   "mitte": [
+    0.0388,
+    0.022,
+    -0.0011
+   ],
+   "groesse": [
+    0.02,
+    0.02,
+    0.0041
+   ],
+   "explosion": [
+    0.0233,
+    0.147,
+    -0.0007
+   ]
+  },
+  {
+   "id": "star_ir",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#f0f0f0",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 696,
+   "mitte": [
+    0.0388,
+    -0.012,
+    -0.0013
+   ],
+   "groesse": [
+    0.0202,
+    0.0202,
+    0.0044
+   ],
+   "explosion": [
+    0.0233,
+    0.147,
+    -0.0008
+   ]
+  },
+  {
+   "id": "lhdeckel",
+   "nr": "19",
+   "gruppe": "tilt",
+   "farbe": "#5d6670",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 2380,
+   "mitte": [
+    0.0387,
+    0.0399,
+    0.0023
+   ],
+   "groesse": [
+    0.0305,
+    0.0061,
+    0.0352
+   ],
+   "explosion": [
+    0.0232,
+    0.152,
+    0.0014
+   ]
+  },
+  {
+   "id": "tube",
+   "nr": "",
+   "gruppe": "tilt",
+   "farbe": "#c0c4c8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 1159,
+   "mitte": [
+    0.0162,
+    0.005,
+    -0.0
+   ],
+   "groesse": [
+    0.0195,
+    0.01,
+    0.01
+   ],
+   "explosion": [
+    0.0097,
+    0.135,
+    -0.0
+   ]
+  },
+  {
+   "id": "bearing2",
+   "nr": "",
+   "gruppe": "pan",
+   "farbe": "#b0b4b8",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 360,
+   "mitte": [
+    0.0584,
+    0.005,
+    0.0
+   ],
+   "groesse": [
+    0.005,
+    0.0108,
+    0.0108
+   ],
+   "explosion": [
+    0.035,
+    0.105,
+    0.0
+   ]
+  },
+  {
+   "id": "fanholder",
+   "nr": "20",
+   "gruppe": "base",
+   "farbe": "#5d6670",
+   "aussen": false,
+   "druck": true,
+   "dreiecke": 4709,
+   "mitte": [
+    0.028,
+    -0.0953,
+    0.0545
+   ],
+   "groesse": [
+    0.0425,
+    0.0182,
+    0.0635
+   ],
+   "explosion": [
+    0.0098,
+    0.026,
+    0.005
+   ]
+  },
+  {
+   "id": "duct",
+   "nr": "21",
+   "gruppe": "base",
+   "farbe": "#5d6670",
+   "aussen": false,
+   "druck": true,
+   "dreiecke": 5130,
+   "mitte": [
+    0.0394,
+    -0.0823,
+    0.0574
+   ],
+   "groesse": [
+    0.0523,
+    0.0152,
+    0.0406
+   ],
+   "explosion": [
+    0.0138,
+    0.034,
+    0.006
+   ]
+  },
+  {
+   "id": "fanplug",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#e6e6e6",
+   "aussen": false,
+   "druck": false,
+   "dreiecke": 176,
+   "mitte": [
+    0.012,
+    -0.0977,
+    0.0195
+   ],
+   "groesse": [
+    0.0074,
+    0.006,
+    0.0044
+   ],
+   "explosion": [
+    0.0042,
+    0.022,
+    -0.0072
+   ]
+  },
+  {
+   "id": "haube",
+   "nr": "34",
+   "gruppe": "base",
+   "farbe": "#5b7fa6",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 6090,
+   "mitte": [
+    -0.0,
+    -0.0075,
+    0.0402
+   ],
+   "groesse": [
+    0.1488,
+    0.125,
+    0.1731
+   ],
+   "explosion": [
+    0.0,
+    0.19,
+    0.0
+   ]
+  },
+  {
+   "id": "stopfen",
+   "nr": "35",
+   "gruppe": "base",
+   "farbe": "#5b7fa6",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 576,
+   "mitte": [
+    -0.0175,
+    0.0035,
+    -0.0469
+   ],
+   "groesse": [
+    0.063,
+    0.065,
+    0.0048
+   ],
+   "explosion": [
+    -0.0061,
+    0.2,
+    -0.0305
+   ]
+  },
+  {
+   "id": "halter_hinten",
+   "nr": "37",
+   "gruppe": "base",
+   "farbe": "#7d8288",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 2771,
+   "mitte": [
+    0.0,
+    -0.1077,
+    0.075
+   ],
+   "groesse": [
+    0.164,
+    0.1031,
+    0.2429
+   ],
+   "explosion": [
+    0.0,
+    -0.045,
+    0.0122
+   ]
+  }
+ ]
+}

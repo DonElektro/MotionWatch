@@ -50,15 +50,60 @@ var msel: Array = []
 var nur_sel := false
 var ml_open := false
 var kopf = null                    # werkstatt_kopf.gd
+# real-v7-beta1 (Besitzer 14.12.2026 19:16 «… landet als Beta Version», Fragebogen 21:44 «Dritte Wahl dazu», «Alle wie v6»; wie MoveEye
+# 639wd g6Line / 639wg): weitere Linien des Gehäuses neben v6 – dieselbe Seitenleiste, dieselben Knöpfe, nur Daten, Modell und Download
+# wechseln. linie = die gewählte Linie; v6 bleibt der Standard (Dateien Byte für Byte).
+const LINIEN := {"v6": ["v6_beta.json", "gehaeuse_v6_beta_modell.json", "gehaeuse_v6_beta.glb"],
+	"v7": ["v7_beta.json", "gehaeuse_v7_beta_modell.json", "gehaeuse_v7_beta.glb"]}
+var linie := ""
 
 
 func _init(werk) -> void:
 	w = werk
-	D = _json("v6_beta.json")
-	M = _json("gehaeuse_v6_beta_modell.json")
+	kopf = KOPF.new(self)
+	lade_linie("v6")
+
+
+func lade_linie(k: String) -> void:
+	"""real-v7-beta1: the data and the model of the line k (v6 | v7); the loaded 3D model is dropped (ensure_world loads the other)"""
+	if not LINIEN.has(k) or (k == linie and not D.is_empty()):
+		return
+	if k != "v6" and not FileAccess.file_exists(DIR + LINIEN[k][0]):
+		return
+	linie = k
+	D = _json(LINIEN[k][0])
+	M = _json(LINIEN[k][1])
+	E = {}
 	for e in M.get("teile", []):
 		E[str(e.get("id", ""))] = e
-	kopf = KOPF.new(self)
+	if kopf != null:                                      # the head: the old geometry and red parts go, sliders and window stay
+		kopf._finish()
+		kopf._cache = {}
+		kopf._geo = {}
+		kopf.hits = {}
+		kopf.pairs = []
+		kopf._sig = ""
+	if root != null and is_instance_valid(root):
+		root.queue_free()
+	root = null
+	P = {}
+	sel = ""
+	step = 0
+	solo = ""
+	msel = []
+	nur_sel = false
+	dl = {"state": "", "got": 0, "msg": "", "path": ""}
+
+
+func daten_linie(k: String) -> Dictionary:
+	"""the data of the line k (the chosen one from memory, another one read once more) – the plate builder needs the v6 ZIP for K1–K4"""
+	if k == linie or not LINIEN.has(k):
+		return D
+	return _json(str(LINIEN[k][0]))
+
+
+static func hat_linie(k: String) -> bool:
+	return LINIEN.has(k) and FileAccess.file_exists(DIR + str(LINIEN[k][0]))
 
 
 static func _json(n: String) -> Dictionary:
@@ -168,7 +213,9 @@ func _gruppe_name(b: Dictionary) -> String:
 	var g := str(b.get("gruppe", ""))
 	if G.has(g):
 		return T.t(str(G[g])) if typeof(G[g]) == TYPE_STRING else tx(G[g])
-	return T.t("Gehäuse v6") if g == "v6" else T.t(str(b.get("grp", "")))
+	if g == "v6":
+		return T.t("Gehäuse v7 Beta") if linie == "v7" else T.t("Gehäuse v6")
+	return T.t(str(b.get("grp", "")))
 
 
 func _bom(i: String) -> Dictionary:
@@ -233,15 +280,22 @@ func build_ui(v: VBoxContainer) -> void:
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 4)
 	v.add_child(r)
-	r.visible = not nur()                                # 08.12.2026: only v6 - no choice 5.4 / v6
+	# 08.12.2026: only v6 - no choice 5.4 (nur); real-v7-beta1: v7 Beta stands behind v6, so the row is there when v7 is
+	r.visible = not nur() or hat_linie("v7")
 	_ui["case_row"] = r
 	var g := ButtonGroup.new()
-	for k in (["v6", "v5"] if std() else ["v5", "v6"]):
+	var keys := ["v6", "v5"] if std() else ["v5", "v6"]
+	if hat_linie("v7"):
+		keys.insert(keys.find("v6") + 1, "v7")
+	for k in keys:
 		var b := Button.new()
-		if std():
+		if k == "v7":
+			b.text = T.t("v7 Beta (ungetestet)")
+		elif std():
 			b.text = T.t("5.4 (ältere Version)") if k == "v5" else T.t("v6 (Standard)")
 		else:
 			b.text = T.t("5.4 (Standard)") if k == "v5" else T.t("v6 Beta (ungetestet)")
+		b.visible = not (k == "v5" and nur())
 		b.toggle_mode = true
 		b.button_group = g
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -602,7 +656,9 @@ func apply_ui() -> void:
 	if not _ui.has("case_v5"):
 		return
 	(_ui["case_v5"] as Button).set_pressed_no_signal(not on)
-	(_ui["case_v6"] as Button).set_pressed_no_signal(on)
+	(_ui["case_v6"] as Button).set_pressed_no_signal(on and linie == "v6")
+	if _ui.has("case_v7"):
+		(_ui["case_v7"] as Button).set_pressed_no_signal(on and linie == "v7")
 	(_ui["warn"] as Control).visible = on
 	(_ui["masse"] as Control).visible = on
 	for k in w._w:
@@ -642,9 +698,9 @@ func ensure_world() -> void:
 	if root != null or w.world == null:
 		return
 	root = Node3D.new()
-	root.name = "gehaeuse_v6_beta"
+	root.name = "gehaeuse_%s_beta" % linie
 	w.world.add_child(root)
-	var ms := GH.load_parts("gehaeuse_v6_beta.glb")
+	var ms := GH.load_parts(str(LINIEN[linie][2]))
 	for id in E:
 		if not ms.has(id):
 			continue
@@ -820,7 +876,7 @@ func paint() -> void:
 	var n := steps().size()
 	if step == 0:
 		(W["snr"] as Label).text = T.t("%d Schritte") % n
-		(W["stitle"] as Label).text = T.t("Montage v6 – kurz") if std() else T.t("Montage v6 Beta – kurz")
+		(W["stitle"] as Label).text = T.t("Montage v7 Beta – kurz") if linie == "v7" else (T.t("Montage v6 – kurz") if std() else T.t("Montage v6 Beta – kurz"))
 		(W["stext"] as Label).text = T.t("Schritt antippen: seine Teile leuchten im 3D.")
 		(W["next"] as Button).text = T.t("Montage starten") + " ▶"
 	else:
@@ -912,7 +968,7 @@ func banner(pv: VBoxContainer) -> void:
 
 func _einkauf_alle(pv: VBoxContainer) -> void:
 	"""08.12.2026 (Besitzer): ONE complete list for a v6 device, per package with the total (like MoveEye 639wd g6BuyAll)"""
-	pv.add_child(UI.heading(T.t("Einkauf v6 – alles für ein Gerät")))
+	pv.add_child(UI.heading(T.t("Einkauf v7 Beta – alles für ein Gerät") if linie == "v7" else T.t("Einkauf v6 – alles für ein Gerät")))
 	w._lbl(pv, tx(D.get("einkauf_hinweis")), UI.MUT)
 	var all := pakete()
 	var P: Dictionary = all[0] if all.size() > 0 else {}
@@ -980,13 +1036,14 @@ func _buy_line(parent: Control, b: Dictionary) -> void:
 func page(pv: VBoxContainer, tab: String) -> bool:
 	match tab:
 		"teile":
-			pv.add_child(UI.heading(T.t("Druckteile v6") if std() else T.t("Druckteile v6 Beta")))
+			pv.add_child(UI.heading(T.t("Druckteile v7 Beta") if linie == "v7" else (T.t("Druckteile v6") if std() else T.t("Druckteile v6 Beta"))))
 			for t in D.get("teile", []):
 				var r := HBoxContainer.new()
 				pv.add_child(r)
 				var ck := CheckBox.new()                  # real-werkstatt-mehrfach: tick = in the selection
-				var mid := str(t["modell"])
+				var mid := str(t.get("modell", ""))
 				ck.button_pressed = in_sel(mid)
+				ck.disabled = mid == ""                    # real-v7-beta1: 43 / 44 without a place in the model
 				ck.tooltip_text = T.t("Auswahl")
 				ck.toggled.connect(func(p_on: bool):
 					if p_on != in_sel(mid):
@@ -998,7 +1055,8 @@ func page(pv: VBoxContainer, tab: String) -> bool:
 				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				var b := Button.new()
 				b.text = T.t("Teil im 3D zeigen")
-				var id := str(t["modell"])
+				var id := str(t.get("modell", ""))
+				b.disabled = id == ""                     # real-v7-beta1: 43 / 44 without a place in the model
 				b.pressed.connect(func():
 					w.set_tab("uebersicht")
 					w.select(id))
@@ -1020,12 +1078,12 @@ func page(pv: VBoxContainer, tab: String) -> bool:
 			w._lbl(pv, T.t("Gesamt (Schätzung)") + ": ≈ %.2f" % sum, UI.TXT, true)
 			return true
 		"drucken":
-			pv.add_child(UI.heading(T.t("Druckdateien v6") if std() else T.t("Druckdateien v6 Beta")))
+			pv.add_child(UI.heading(T.t("Druckdateien v7 Beta") if linie == "v7" else (T.t("Druckdateien v6") if std() else T.t("Druckdateien v6 Beta"))))
 			var br := HBoxContainer.new()
 			br.add_theme_constant_override("separation", 8)
 			pv.add_child(br)
 			var db := Button.new()
-			db.text = "⬇ " + (T.t("Alle Druckdaten v6 herunterladen (ZIP, %s MB)") if std() else T.t("Alle Druckdaten v6 Beta herunterladen (ZIP, %s MB)")) % mb(pin().get("groesse", 0))
+			db.text = "⬇ " + (T.t("Alle Druckdaten v7 Beta herunterladen (ZIP, %s MB)") if linie == "v7" else (T.t("Alle Druckdaten v6 herunterladen (ZIP, %s MB)") if std() else T.t("Alle Druckdaten v6 Beta herunterladen (ZIP, %s MB)"))) % mb(pin().get("groesse", 0))
 			UI.primary(db)
 			db.pressed.connect(download)
 			br.add_child(db)
@@ -1168,7 +1226,7 @@ func info() -> Dictionary:
 		var mt: StandardMaterial3D = P[id]["mat"]
 		if id in vis and mt.emission_enabled and mt.emission_energy_multiplier > 0.5:
 			blue.append(id)
-	return {"on": on, "ok": ok(), "loaded": P.size(), "kopf": kopf.info() if kopf != null else {}, "visible": vis, "tg": tg.duplicate(), "sel": sel, "step": step, "steps": steps().size(), "solo": solo,
+	return {"on": on, "ok": ok(), "linie": linie, "loaded": P.size(), "kopf": kopf.info() if kopf != null else {}, "visible": vis, "tg": tg.duplicate(), "sel": sel, "step": step, "steps": steps().size(), "solo": solo,
 			"msel": msel.duplicate(), "nur": nur_sel, "blue": blue, "framed": bool(_ui.get("framed", false)), "gruppen": gruppen(),
 			"dist": w.dist if w != null else 0.0,
 			"teile": (D.get("teile", []) as Array).size(), "download": dl.duplicate(), "pin": pin().duplicate(),

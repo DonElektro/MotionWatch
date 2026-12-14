@@ -210,13 +210,16 @@ var last_mw := ""                   # tests: the MoveEye address opened
 
 
 func teile() -> Array:
-	"""[{id, nr, name (German, T.t), datei, quelle (v6 | sp), stueck, zusatz}] – the same order and ids as MoveEye wp_teile()"""
+	"""[{id, nr, name (German, T.t), datei, quelle (v6 | v7 | sp), stueck, zusatz}] – the same order and ids as MoveEye wp_teile();
+	real-v7-beta1 (Fragebogen 21:44 «Platte: Ja, wenn v7 gewählt»): the parts of the chosen line (v6 or v7 beta)"""
 	var out := []
 	var v6d: Dictionary = w.v6.D if w.v6 != null else {}
+	var ln := str(w.v6.linie) if w.v6 != null else "v6"
 	for t in v6d.get("teile", []):
 		var nr := str(t["nr"])
-		out.append({"id": "v6:" + nr, "nr": nr, "name": tx(t.get("name", {})), "datei": str(t["datei"]), "quelle": "v6",
-				"stueck": int(t.get("stueck", 1)), "zusatz": nr in ["38", "39", "40", "41"]})
+		out.append({"id": ln + ":" + nr, "nr": nr, "name": tx(t.get("name", {})), "datei": str(t["datei"]), "quelle": ln,
+				"stueck": int(t.get("stueck_platte", t.get("stueck", 1))) if ln == "v7" else int(t.get("stueck", 1)),
+				"zusatz": ln == "v6" and nr in ["38", "39", "40", "41"]})
 	for g in DATA.BAU.get("nachruesten", {}).get("gruppen", []):
 		for t in g.get("teile", []):
 			if str(t.get("quelle", "repo")) == "repo":
@@ -235,7 +238,7 @@ func platte(pv: VBoxContainer) -> void:
 	var sr := HFlowContainer.new()
 	sr.add_theme_constant_override("h_separation", 8)
 	v.add_child(sr)
-	for d in [["Alle Zusatzteile", "zusatz"], ["Alle Gehäuseteile", "v6"], ["Keine", ""]]:
+	for d in [["Alle Zusatzteile", "zusatz"], ["Alle Gehäuseteile", "geh"], ["Keine", ""]]:
 		var b := Button.new()
 		b.text = T.t(str(d[0]))
 		var k: String = d[1]
@@ -243,8 +246,10 @@ func platte(pv: VBoxContainer) -> void:
 		sr.add_child(b)
 	wahl = {}
 	var T6 := teile()
-	for q in ["v6", "sp"]:
-		w._lbl(v, T.t("Gehäuse v6") if q == "v6" else T.t(str(DATA.BAU.get("nachruesten", {}).get("titel", ""))), UI.TXT, true)
+	var ln := str(w.v6.linie) if w.v6 != null else "v6"
+	for q in [ln, "sp"]:
+		var gt := T.t("Gehäuse v7 Beta") if q == "v7" else T.t("Gehäuse v6")
+		w._lbl(v, gt if q != "sp" else T.t(str(DATA.BAU.get("nachruesten", {}).get("titel", ""))), UI.TXT, true)
 		for p in T6:
 			if str(p["quelle"]) != q:
 				continue
@@ -354,7 +359,7 @@ func say(s: String) -> void:
 func pick(k: String) -> void:
 	for p in teile():
 		if wahl.has(p["id"]):
-			(wahl[p["id"]][0] as CheckBox).button_pressed = (k == "zusatz" and bool(p["zusatz"])) or (k == "v6" and str(p["quelle"]) == "v6")
+			(wahl[p["id"]][0] as CheckBox).button_pressed = (k == "zusatz" and bool(p["zusatz"])) or (k == "geh" and str(p["quelle"]) in ["v6", "v7"])
 
 
 func auswahl() -> Array:
@@ -391,13 +396,14 @@ func datei_bytes(p: Dictionary) -> PackedByteArray:
 		return FileAccess.get_file_as_bytes(ORDNER + str(e.get("datei", ""))) if not e.is_empty() else PackedByteArray()
 	if w.v6 == null:
 		return PackedByteArray()
-	var z: String = w.v6.target_dir().path_join(str(w.v6.pin().get("datei", "")))
+	var Dq: Dictionary = w.v6.daten_linie(str(p["quelle"]))   # real-v7-beta1: the ZIP of the part's line (K1–K4 stay from v6)
+	var z: String = w.v6.target_dir().path_join(str((Dq.get("download", {}) as Dictionary).get("datei", "")))
 	if not FileAccess.file_exists(z):
 		return PackedByteArray()
 	var zr := ZIPReader.new()
 	if zr.open(z) != OK:
 		return PackedByteArray()
-	var b := zr.read_file(str(w.v6.D.get("zip_ordner", "")) + "/" + str(p["datei"]))
+	var b := zr.read_file(str(Dq.get("zip_ordner", "")) + "/" + str(p["datei"]))
 	zr.close()
 	return b
 
@@ -415,7 +421,7 @@ func an_druckstudio() -> bool:
 		var p: Dictionary = P[s[0]]
 		var b := datei_bytes(p)
 		if b.is_empty():
-			say(T.t("Die Druckdaten v6 fehlen – zuerst laden (Drucken, v6-ZIP).") if str(p["quelle"]) == "v6" else T.t("Datei fehlt."))
+			say(T.t("Die Druckdaten v6 fehlen – zuerst laden (Drucken, v6-ZIP).") if str(p["quelle"]) == "v6" else T.t("Die Druckdaten v7 Beta fehlen – zuerst laden (Drucken, v7-Beta-ZIP).") if str(p["quelle"]) == "v7" else T.t("Datei fehlt."))
 			return false
 		tl.append({"name": (str(p["nr"]) + " " if str(p["nr"]) != "" else "") + str(p["name"]), "stl": Marshalls.raw_to_base64(b), "menge": int(s[1])})
 	last_ds = {"name": "MoveEye " + T.t("Platte zusammenstellen"), "teile": tl, "herkunft": "werkstatt", "oeffnen": true}
