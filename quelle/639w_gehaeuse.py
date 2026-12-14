@@ -183,7 +183,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
     <div class="mut" data-i18n="Tap a module: its connections light up.">Tap a module: its connections light up.</div>
     <svg id="plan" viewBox="-2 -3 115 102" role="img"></svg><div class="leg" id="g-leg"></div>
     <div class="noprint"><button type="button" class="sec" onclick="gNode('')" data-i18n="All connections">All connections</button></div>
-    <table class="gb" id="g-wire"></table></div></section>
+    <details id="g-wire-f"><summary></summary><table class="gb" id="g-wire"></table></details></div></section>
   <section class="pane" id="p-software"><div class="gc"><h2 data-i18n="Software">Software</h2><ol class="gs" id="g-sw"></ol></div>
     <div class="gc gtop" id="g-qrbox"><img class="qr" src="/build/qr.svg" alt="QR"><div class="gt"><b data-i18n="QR code to this MoveEye page">QR code to this MoveEye page</b><div class="mut" id="g-url"></div></div></div></section>
   <section class="pane" id="p-inbetrieb"><div class="gc"><h2 data-i18n="Commissioning">Commissioning</h2><ol class="gs" id="g-ib"></ol></div></section>
@@ -475,7 +475,11 @@ function gWire() {
   const lg = document.getElementById("g-leg"); lg.textContent = "";
   Object.entries(ART_COL).forEach(([a, c]) => { const s = el("span"); const i = el("i"); i.style.background = c; s.append(i, a.toUpperCase().replace("STROM", "⚡")); lg.appendChild(s); });
   const tb = document.getElementById("g-wire"); tb.textContent = "";
-  (V.verbindungen || []).filter(v => ok(v.wenn) && (!G.node || v.von === G.node || v.nach === G.node)).forEach(v => {
+  const VS = (V.verbindungen || []).filter(v => ok(v.wenn) && (!G.node || v.von === G.node || v.nach === G.node));
+  // real-werkstatt-klappen (Besitzer 14.12.2026 22:01): the table of the connections folded (639wa), the title with the number
+  const wf = document.getElementById("g-wire-f"); if (wf && window.wkBind) { wkTitle(wf, t("Connections") + " (" + VS.length + ")"); if (!wf.dataset.wk) wkBind(wf, "g-wire", false); }
+  else if (wf) wf.open = true;
+  VS.forEach(v => {
     const tr = el("tr"), c0 = el("td"); c0.appendChild(chk("k:" + v.id));
     const a = el("td"); const sw = el("i"); sw.style.cssText = "display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:" + (ART_COL[v.art] || "#888");
     a.append(sw, el("b", "", gx((K[v.von] || {}).name) + " → " + gx((K[v.nach] || {}).name)));

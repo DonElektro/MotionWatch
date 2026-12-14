@@ -151,15 +151,19 @@ if (window.MW_OFFLINE) document.documentElement.classList.add("wu-off");      //
     const pb = E("div", "nrp"); pb.append(E("b", "", "🖨 " + X(PL.titel)), E("div", "mut", X(PL.text)));
     const a = E("a", "big", "⬇ " + tt("Download 3MF")); a.href = "/build/nachruesten/" + PL.datei; a.setAttribute("download", PL.datei); a.id = "wu-nr-platte"; pb.appendChild(a);
     box.appendChild(pb); }
-  (N.gruppen || []).forEach(g => {
-    box.appendChild(E("div", "nrg", X(g.titel))); box.appendChild(E("div", "mut", X(g.text)));
+  // real-werkstatt-klappen (Besitzer 14.12.2026 22:00): heading, ⚠ hint and plate stay open; each group folded on its own (wkFold, 639wa)
+  (N.gruppen || []).forEach((g, gi) => {
+    const fo = window.wkFold ? wkFold("wu-nr-" + (g.id || gi), X(g.titel) + " (" + (g.teile || []).length + ")", false) : null;
+    if (fo) { fo.classList.add("nrf"); box.appendChild(fo); } else box.appendChild(E("div", "nrg", X(g.titel)));
+    const bx = fo || box;
+    bx.appendChild(E("div", "mut", X(g.text)));
     const bb = E("div", "nrb noprint");
     (g.bilder || []).forEach((b, i) => { if (!(WU.bilder || {})[b.id]) return;
       if (i === 0) { const im = E("img"); im.src = "/build/unterlagen/" + b.id + ".jpg?v=" + String(WU.bilder[b.id].sha256).slice(0, 12); im.alt = X(b.titel);
         im.loading = "lazy"; im.id = "wu-nr-img-" + b.id; im.onclick = () => open(b.id); if (!window.MW_OFFLINE) bb.appendChild(im); }
       const k = E("button", "sec", (b.ic || "") + " " + X(b.titel)); k.type = "button"; k.id = "wu-b-" + b.id; k.dataset.wu = b.id; k.onclick = () => open(b.id);
       if (!window.MW_OFFLINE) bb.appendChild(k); });
-    if (bb.childNodes.length) box.appendChild(bb);
+    if (bb.childNodes.length) bx.appendChild(bb);
     const tb = E("table", "gb"), hr = E("tr"); [tt("Part"), tt("Material"), tt("Printing"), ""].forEach((h, i) => hr.appendChild(E("th", i === 2 ? "nrd" : "", h))); tb.appendChild(hr);
     (g.teile || []).forEach(p => { const tr = E("tr"), c1 = E("td"); c1.append(E("b", "", X(p.name)), E("div", "mut", X(p.masse) + " · " + (p.stueck || 1) + " ×"), E("div", "mut nrd2", X(p.druck)));
       if (N.entfaellt) c1.appendChild(E("div", "nre", "⏳ " + X(N.entfaellt)));
@@ -167,9 +171,9 @@ if (window.MW_OFFLINE) document.documentElement.classList.add("wu-off");      //
       if (f && !window.MW_OFFLINE) { const a = E("a", "big", "⬇ " + tt("Download STL")); a.href = v6 ? "/build/v6beta/datei/" + p.datei : "/build/nachruesten/" + p.datei;
         a.setAttribute("download", p.datei.split("/").pop()); a.dataset.datei = p.datei; c4.appendChild(a); }
       tr.append(c1, E("td", "q", X(p.material)), E("td", "n nrd", X(p.druck)), c4); tb.appendChild(tr); });
-    box.appendChild(tb);
-    if ((g.material || []).length) { box.appendChild(E("div", "nrg", tt("Also needed"))); const ul = E("ul"); g.material.forEach(m => ul.appendChild(E("li", "", X(m)))); box.appendChild(ul); }
-    if ((g.schritte || []).length) { box.appendChild(E("div", "nrg", tt("Fitting"))); const ol = E("ol"); g.schritte.forEach(s => ol.appendChild(E("li", "", X(s)))); box.appendChild(ol); }
+    bx.appendChild(tb);
+    if ((g.material || []).length) { bx.appendChild(E("div", "nrg", tt("Also needed"))); const ul = E("ul"); g.material.forEach(m => ul.appendChild(E("li", "", X(m)))); bx.appendChild(ul); }
+    if ((g.schritte || []).length) { bx.appendChild(E("div", "nrg", tt("Fitting"))); const ol = E("ol"); g.schritte.forEach(s => ol.appendChild(E("li", "", X(s)))); bx.appendChild(ol); }
   }); })();
 let lvl = null, cur = "", Z = {s: 1, x: 0, y: 0, min: 1}, P = new Map(), pin = null, tap = {t: 0, x: 0, y: 0}, moved = 0;
 const meta = id => (WU.bilder || {})[id] || (WU.doks || {})[id] || null;

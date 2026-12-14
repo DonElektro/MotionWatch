@@ -114,7 +114,8 @@ def wp_bauen(auswahl):
     return (b, fn, info) if b else (None, "leer", info)
 
 
-WPB_HTML = ('<div class="gc g6 nr6" id="wp-box" hidden><h2>🧩 <span data-i18n="Put together a print plate">Put together a print plate</span></h2>'
+WPB_HTML = ('<div class="gc g6 nr6" id="wp-box" hidden><details class="wk wkh" id="wp-fold"><summary><h2>🧩 <span data-i18n="Put together a print plate">'
+            'Put together a print plate</span> <span id="wp-n"></span></h2></summary>'
             '<div class="mut" data-i18n="Tick parts and choose the quantity – MoveEye spreads them on the bed of the Bambu X2D (235.5 × 256 mm, 5 mm margin). If not everything fits on one plate, there are several (ZIP).">'
             'Tick parts and choose the quantity – MoveEye spreads them on the bed of the Bambu X2D (235.5 × 256 mm, 5 mm margin). If not everything fits on one plate, there are several (ZIP).</div>'
             '<div class="wp-sel noprint"><button type="button" class="sec" id="wp-zusatz" data-i18n="All extra parts">All extra parts</button>'
@@ -125,7 +126,7 @@ WPB_HTML = ('<div class="gc g6 nr6" id="wp-box" hidden><h2>🧩 <span data-i18n=
             '<div class="mut" id="wp-msg" role="status"></div>'
             '<div class="wp-dl noprint"><a id="wp-dl" class="wp-dlb" href="' + WPB_DS_SEITE + '" target="_blank" rel="noopener">💾 '
             '<span data-i18n="Download DruckStudio">Download DruckStudio</span></a>'
-            '<div class="mut" data-i18n="' + WPB_DS_HINT + '">' + WPB_DS_HINT + '</div></div></div>')
+            '<div class="mut" data-i18n="' + WPB_DS_HINT + '">' + WPB_DS_HINT + '</div></div></details></div>')
 WPB_CSS = ("#wp-box .wp-sel,#wp-box .wp-go{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#wp-box .wp-go button{min-height:42px}"
            "#wp-liste .wpg{margin:10px 0 4px;font-weight:700;font-size:14px}#wp-liste label{display:flex;align-items:center;gap:8px;padding:5px 2px;"
            "border-top:1px solid var(--line);font-size:13px;min-width:0}#wp-liste label span{flex:1;min-width:0;overflow-wrap:anywhere}"
@@ -150,6 +151,8 @@ const L = $("wp-liste"), msg = $("wp-msg"), say = s => { msg.textContent = s || 
     ck.type = "checkbox"; ck.dataset.id = p.id; n.type = "number"; n.min = "1"; n.max = "50"; n.value = String(p.stueck || 1); n.dataset.id = p.id;
     n.setAttribute("aria-label", tt("pcs")); lb.append(ck, E("span", "", (p.nr ? p.nr + " · " : "") + X(p.name)), n, E("small", "mut", tt("pcs"))); L.appendChild(lb); }); });
 const boxes = () => [...L.querySelectorAll("input[type=checkbox]")];
+// real-werkstatt-klappen (Besitzer 14.12.2026 22:00): the whole section folded (639wa wkBind), the title with the number of parts
+$("wp-n").textContent = "(" + W.teile.length + ")"; if (window.wkBind) wkBind($("wp-fold"), "wp-box", false); else $("wp-fold").open = true;
 const pick = f => boxes().forEach(c => { const p = W.teile.find(x => x.id === c.dataset.id); c.checked = !!(p && f(p)); });
 $("wp-zusatz").onclick = () => pick(p => p.zusatz);
 $("wp-alle").onclick = () => pick(p => p.quelle === "v6");

@@ -393,10 +393,14 @@ function g6Set(on) {
 function g6Warn() {
   let w = document.getElementById("g6-warn");
   if (!w) { w = el("div", "gc g6"); w.id = "g6-warn"; const tb = document.getElementById("g-tabs"); tb.parentNode.insertBefore(w, tb); }
-  w.textContent = ""; w.appendChild(el("b", "", "⚠ " + gx(D.hinweis)));
-  w.appendChild(el("div", "", t("Measure before printing") + ":"));
-  const ul = el("ul"); (D.nachmessen || []).forEach(n => ul.appendChild(el("li", "", gx(n)))); w.appendChild(ul);
-  w.appendChild(el("div", "mut", gx(D.ersetzt_nicht)));
+  // real-werkstatt-klappen (Besitzer 14.12.2026 22:03): only the first sentence stays, the rest + «Measure before printing (N)» folded
+  const hw = gx(D.hinweis), m = /^(.+?[.!?])\s+([\s\S]+)$/.exec(hw), N = (D.nachmessen || []).length;
+  w.textContent = ""; w.appendChild(el("b", "", "⚠ " + (m ? m[1] : hw)));
+  const f = wkFold("g6-warn", t("Measure before printing") + " (" + N + ")", false);
+  if (m) f.appendChild(el("div", "", m[2]));
+  f.appendChild(el("div", "", t("Measure before printing") + ":"));
+  const ul = el("ul"); (D.nachmessen || []).forEach(n => ul.appendChild(el("li", "", gx(n)))); f.appendChild(ul);
+  f.appendChild(el("div", "mut", gx(D.ersetzt_nicht))); w.appendChild(f);
 }
 function g6Sum() {
   const c = card("p-uebersicht", "g6-sum"), s = el("div", "sum");
@@ -461,20 +465,25 @@ function g6Print() {
   const c = card("p-drucken", "g6-druck"); c.classList.add("lk"); c.appendChild(el("h2", "", V6T("Print files v6", "Print files v6 beta")));
   const big = el("a", "big", "⬇ " + fmt(V6T("All print data v6 (ZIP, %s MB)", "All print data v6 beta (ZIP, %s MB)"), mb(PIN.groesse))); big.href = "/build/v6beta.zip"; big.id = "g6-zip"; c.appendChild(big);
   const s = el("div", "mut", g6StText()); s.id = "g6-st"; c.appendChild(s);
-  c.appendChild(el("code", "", PIN.datei + " · SHA-256 " + PIN.sha256));
   c.appendChild(el("div", "mut", gx(D.druck_hinweis)));
+  // real-werkstatt-klappen (Besitzer 14.12.2026 22:00 «Drucker passt»): single files (+ SHA-256) and documents folded, plates open
+  const fe = wkFold("g6-einzel", t("Single files from the ZIP") + " (" + (D.teile || []).length + ")", false);
+  fe.appendChild(el("code", "", PIN.datei + " · SHA-256 " + PIN.sha256));
   const tb = el("table", "gb"), hd = el("tr"), hc = ["", "", "", "", "hide-s", "", "hide-s", "hide-s", ""];
   [t("No."), t("Part"), t("pcs"), t("Material"), t("Infill"), t("Supports"), t("lies on"), t("Print time"), ""].forEach((x, i) => hd.appendChild(el("th", hc[i], x))); tb.appendChild(hd);
   (D.teile || []).forEach(p => { const tr = el("tr"), dl = el("td", "lk"); dl.appendChild(dlink(p.datei, "STL"));
     tr.append(el("td", "q", p.nr), el("td", "", gx(p.name)), el("td", "q", "× " + p.stueck), el("td", "q", p.material), el("td", "q hide-s", p.fuellung),
       el("td", "q", p.stuetzen ? "✓" : t("none")), el("td", "n hide-s", gx(p.liegt)), el("td", "q hide-s", fmt(t("about %s h"), p.h)), dl); tb.appendChild(tr); });
-  c.appendChild(el("h3", "", t("Single files from the ZIP"))); c.appendChild(tb);
-  c.appendChild(el("h3", "", t("Plates (3MF)")));
-  (D.platten || []).forEach(p => { const a = dlink(p.datei, fmt(t("Plate %s"), p.id) + " · " + p.material + " · " + p.teile.join(", ")); c.appendChild(a); });
-  c.appendChild(el("h3", "", t("Documents"))); (D.dokumente || []).forEach(f => c.appendChild(dlink(f)));
+  fe.appendChild(tb); c.appendChild(fe);
+  const fp = wkFold("g6-platten", t("Plates (3MF)") + " (" + (D.platten || []).length + ")", true);
+  (D.platten || []).forEach(p => { const a = dlink(p.datei, fmt(t("Plate %s"), p.id) + " · " + p.material + " · " + p.teile.join(", ")); fp.appendChild(a); });
+  c.appendChild(fp);
+  const fd = wkFold("g6-doku", t("Documents") + " (" + (D.dokumente || []).length + ")", false);
+  (D.dokumente || []).forEach(f => fd.appendChild(dlink(f))); c.appendChild(fd);
   g6State();
 }
 function g6Steps() {
+  // real-werkstatt-klappen (Besitzer 14.12.2026 22:01): only the titles; the chosen step (B.step6) is open, its parts light up (WK_CSS, 639wa)
   const c = card("p-montage", "g6-montage"); c.appendChild(el("h2", "", V6T("Assembly v6 – short", "Assembly v6 beta – short"))); c.appendChild(el("div", "mut", t("Tap a step: its parts light up in 3D.")));
   const ol = el("ol", "gs");
   (D.schritte || []).forEach(s => { const li = el("li", "c6" + (B.step6 === s.nr ? " cur" : "")), tx = el("span", "tx"); li.id = "g6-s" + s.nr;
@@ -650,6 +659,7 @@ function g6Info() {
 }
 function g6Render() {
   document.body.classList.toggle("v6", B.v6); g6Choice(); g6Warn();
+  const gs = document.getElementById("g-sum"); if (gs && gs.parentNode.id !== "p-uebersicht") gs.parentNode.classList.add("g5");   // real-werkstatt-klappen: v6 hides the empty frame of the 5.4 summary too
   const mein = document.getElementById("g-prog").parentNode.parentNode; mein.classList.add("g5");   // «Mein Bau» counts the 5.x checklist
   if (B.v6) {
     document.getElementById("g-ver").textContent = S.std ? (GB.version || "6") : "6 Beta";
