@@ -86,8 +86,9 @@ def hero_pruefen(pg, f, wo):
     f.locator("header.hero").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
     bx = f.locator("#sky").bounding_box()
     W, H = bx["width"], bx["height"]
-    for _ in range(5):                                        # the moon (W * .8, H * .15) 5×: northern lights (4.86.1: no hints in between)
-        pg.mouse.click(bx["x"] + W * .8, bx["y"] + H * .15); pg.wait_for_timeout(200)
+    for _ in range(5):                                        # the moon (W * .8, H * .15; phone .9 / .07) 5×: northern lights (4.86.1: no hints in between)
+        mx, my = (.9, .07) if W < 600 else (.8, .15)          # 4.86.1: on the phone the moon sits top right
+        pg.mouse.click(bx["x"] + W * mx, bx["y"] + H * my); pg.wait_for_timeout(200)
     e1 = f.locator("#egg").inner_text()
     ok("🌌" in e1 and "gone" in (f.locator("#tipH").get_attribute("class") or ""), "%s: Antippen – Mond 5× «%s», Tipp-Hinweis weg" % (wo, e1))
     pg.mouse.move(bx["x"] + W * .55, bx["y"] + H * .86 - 30); pg.mouse.down(); pg.wait_for_timeout(900); pg.mouse.up(); pg.wait_for_timeout(300)
