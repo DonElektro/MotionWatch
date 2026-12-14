@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-14 22:57",
+ "generated": "2026-12-15 00:19",
  "versions": [
+  {
+   "version": "4.91.0",
+   "file": "webcam_bewegung_4_91_0.py",
+   "url": "",
+   "sha256": "ea383d0e59a0b278716372bc04d3055796f78668d5f5ea9b3fe04aa3c27b6f20",
+   "date": "2026-12-15 00:19",
+   "notes": "Bauen: Gehäuse v7 Beta-1 (ungetestet) als dritte Wahl neben v6 (Standard) – 3D-Modell mit allen v6-Knöpfen, Teile, Einkauf, Drucken (eigenes Beta-ZIP geh7-beta-1, auch «Platte zusammenstellen»), Montage, Nachmessen in 5 Sprachen; ohne Regenhaube 42",
+   "size": 4014507,
+   "sig": "2fa29ebf71f94c5ebc81739086edd2630d3bfb87f2e56e5631698c8b49d6fd5083441009a92472fb7f521289a72864421c657869c5f16451f468d26d21f04404",
+   "data": {
+    "file": "moveeye_daten_4_91_0.zip",
+    "url": "",
+    "sha256": "b0ed2d03c1e0fff1465e28a2300839c420ff3709cb181ad4a28fe4a35c6518ad",
+    "size": 25853461,
+    "sig": "6fafd652b89ccbdc93944d9c215ac6a513d3272bbec3dbdc814b0e6f7b6a0fc01773d5b086d20654a8cd8441b3be273356adeb36b01c4e32b909b2945052d20f"
+   }
+  },
   {
    "version": "4.90.1",
    "file": "webcam_bewegung_4_90_1.py",
