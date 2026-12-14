@@ -162,7 +162,7 @@ def main(schnell=False):
     txt += ["", "Regenhaube 42 – Kurzfassung",
             f"  1 Druckbett 256 × 256 × 260: {'OK' if e42['bett_256'] else 'FEHLER'} ({' × '.join(f'{x:.1f}' for x in e42['druck_mm'])})",
             f"  2 Kopf ±45° / −20 … +5° frei: {'OK' if worst[0] >= 2.0 else 'FEHLER'} (kleinster Abstand {worst[0]:.1f} mm)",
-            f"  3 Überhang > 45° (ohne Bettfläche): {e42['ueberhang_mm2']:.0f} mm² (Rundung R 3 an der Dachfläche, Löcher Ø 3,4)",
+            f"  3 Überhang > 45° (ohne Bettfläche): {e42['ueberhang_mm2']:.0f} mm² (davon Rille fürs Gummiband = 12-mm-Brücke am Bett, Rest Rundung R 3)",
             "  Sicht: " + ", ".join(f"{nm} " + ("OK" if e["ueberschneidung_mm3"] < 1e-3 else f"angeschnitten {-e['reserve_grad']:.1f}°")
                                     for nm, e in sk.items())]
     # --- A ohne Haube ---

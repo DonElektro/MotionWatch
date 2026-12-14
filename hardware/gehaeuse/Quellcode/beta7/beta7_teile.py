@@ -516,10 +516,7 @@ def teil_unterteil(mit_klebe=True):
     if mit_klebe:
         k2, _ = k2_konsole_usb()
         add += [k1_mikrofon(), k2, k3_tablar_pca(), k4_bock_pam()]
-    import beta7_haube as bh                                   # 7 Dome für die Laschen der Regenhaube
-    d_add, d_cut = bh.dome_unterteil()
-    add += d_add
-    cut += d_cut
+    # 7 Regenhaube: Befestigung mit Gummiband, keine Dome / Schrauben im Unterteil (Besitzer 14.12.2026 22:21 / 22:23)
     tub = D(tub, *cut_ds)
     tub = U(tub, *add)
     tub = D(tub, *cut, *t_cut)

@@ -15,7 +15,8 @@ Form (je Richtung θ um die Pan-Achse ein Profil in der Ebene (ρ, z); θ = 0 hi
   Dachfläche eben, DACH_NEIGUNG nach hinten geneigt (Wasser läuft nach hinten ab; beim Druck liegt sie auf dem Bett).
   Seiten: vor X_AUSSCHNITT ist alles unter dem Dachrand weg (Sichtkegel), der Ring läuft dort unter 45° aus (druckbar).
 Die nötige Höhe des Dachrands vorne kommt aus den Sichtkegeln (sicht_*), nicht aus der Skizze – siehe Bericht / beta7_pruefen.py.
-Befestigung: 4 Laschen unten (x 72 / 145, beide Seiten) mit M3 in Einpressmuttern seitlich im Unterteil (Dome: dome_unterteil()).
+Befestigung: Gummiband quer übers Dach und unter dem Boden durch (Besitzer 14.12. 22:22 / 22:23), keine Schrauben, keine Laschen;
+Rille in der Dachfläche und Kerbe in der Tropflippe bei x 75 … 85 (wie Transporthaube 34).
 
     python3 beta7_haube.py           # STL-Kennzahlen (in Einbau-Koordinaten des Unterteils)
 """
@@ -44,10 +45,10 @@ Z_DACH_VORNE = 242.0                                        # Dachfläche aussen
 # für Kamera und Wärmebild (Unterkante Tropflippe = Rand − 3,3 über der Hüllfläche); Lampe weiss oben leicht angeschnitten.
 RAND_Z = [(0.0, 105.0), (20.0, 122.0), (40.0, 160.0), (60.0, 200.0), (75.0, 221.0), (90.0, 227.0), (180.0, 227.0)]
 X_AUSSCHNITT = 68.0                                         # Seiten offen vor x 68 (Sichtkegel bis x 64,9 + 3)
-AUSSCHNITT_BOGEN = (14.0, 250.0)                            # Kante nach oben als Bogen nach hinten: +14 mm bis z 250
+AUSSCHNITT_BOGEN = (0.0, 250.0)                             # Kante senkrecht (Band hinter dem Kopf auf geschlossener Wange)
 TROPF_LIPPE = 3.0                                           # Tropfkante am Dachrand (nach unten)
-LASCHEN_X = (72.0, 145.0)                                   # vorne 72 statt 20 (x 20 liegt jetzt im offenen Sichtbereich)
-LASCHE_B, LASCHE_Z = 14.0, 80.0                             # Breite, Mitte der Schraube (Dom im Unterteil)
+BAND_X = (75.0, 85.0)                                       # Gummiband 10 mm, gleiche Ebene wie Transporthaube 34 (BAND_XB)
+RILLE_T = 1.5                                               # Rille fürs Band in der Dachfläche
 N_THETA = 360
 M_PROFIL = 420
 R_BOGEN_HINTEN = 45.0                                       # hinten: Bogen unten, darüber gerade unter der Druckgrenze
@@ -274,9 +275,11 @@ def haube_roh():
         return _ROH["m"]
     rand = _rand_umriss()
     thetas = np.linspace(0, 2 * math.pi, N_THETA, endpoint=False)
-    secs, lippen, nasen, schneid, mitte = [], [], [], [], []
+    secs, lippen, nasen, schneid, mitte, flach = [], [], [], [], [], []
     for th in thetas:
         pl, rt, zr = profil(th, rand)
+        rk = float(pl[np.argmax(pl[:, 1] >= z_dach(AX + pl[:, 0] * math.cos(th)) - 0.05), 0])   # Beginn der ebenen Dachfläche
+        flach.append((AX + rk * math.cos(th), AY + rk * math.sin(th)))
         pl = _resample(pl, M_PROFIL)
         inn = _versatz(pl, T_WAND)
         inn[0] = (pl[0, 0] - T_WAND, pl[0, 1])              # unten waagrecht abschliessen
@@ -297,6 +300,7 @@ def haube_roh():
     lippe = _loft(lippen, thetas)
     nase = _loft(nasen, thetas)
     _ROH["m"] = (bt.U(schale, scheibe, lippe, nase), _loft(schneid, thetas))
+    _ROH["flach"] = flach
     return _ROH["m"]
 
 
@@ -317,45 +321,56 @@ def seiten_schneider():
     return bt._prisma(poly, -150.0, 300.0, "y")
 
 
-def laschen():
-    """4 Laschen an der Schürze nach unten (z bis LASCHE_Z - 6), Loch Ø 3,4 auf der Dom-Achse des Unterteils."""
-    out, cut = [], []
-    for x in LASCHEN_X:
-        for side in (-1, 1):
-            if side < 0:
-                yi = -bt.WALL - LUFT
-                lasche = bt.B(x - LASCHE_B / 2, x + LASCHE_B / 2, yi - T_WAND, yi, LASCHE_Z - 6.0, Z_UNTEN + 2.0)
-            else:
-                yi = bt.LY + bt.WALL + LUFT
-                lasche = bt.B(x - LASCHE_B / 2, x + LASCHE_B / 2, yi, yi + T_WAND, LASCHE_Z - 6.0, Z_UNTEN + 2.0)
-            out.append(lasche)
-            cut.append(bt.CY(x, LASCHE_Z, -20.0 if side < 0 else bt.LY - 5, 5.0 if side < 0 else bt.LY + 20.0, 3.4, 32))
-    return out, cut
+def band_rille():
+    """Gummiband quer übers Dach (Besitzer 14.12. 22:22 / 22:23, wie Transporthaube 34, gleiche Ebene x 75 … 85): Rille in der
+    Dachfläche (BAND_B + 2 × 1 Luft breit, RILLE_T tief, beim Druck eine 12-mm-Brücke am Bett) und Kerbe in der Tropflippe, wo das
+    Band über den Dachrand läuft; innen unter der Rille ein Streifen 2 mm dicker (Dach bleibt 2,9 mm)."""
+    x0, x1 = BAND_X[0] - 1.0, BAND_X[1] + 1.0
+    cut = [bt._prisma([(x0, z_dach(x0) - RILLE_T), (x1, z_dach(x1) - RILLE_T), (x1, 400.0), (x0, 400.0)], -200.0, 300.0, "y")]
+    # Kerbe in der Tropflippe: ausserhalb der Randnase (Radius > Nase) in der Bandebene weg
+    zr = rand_z(math.acos(((x0 + x1) / 2 - AX) / R_RAND))
+    ring = mf.Manifold.cylinder(60.0, R_RAND + 5.0, R_RAND + 5.0, 180).translate([AX, AY, zr - 30.0]) \
+        - mf.Manifold.cylinder(62.0, R_RAND - 0.2, R_RAND - 0.2, 180).translate([AX, AY, zr - 31.0])
+    cut.append(ring ^ bt.B(x0, x1, -200.0, 300.0, zr - 30.0, zr + 30.0))
+    plus = bt._prisma([(x0 - 2.0, z_dach(x0 - 2.0) - T_WAND + 0.3), (x1 + 2.0, z_dach(x1 + 2.0) - T_WAND + 0.3),
+                       (x1 + 2.0 - 2.0, z_dach(x1) - T_WAND - 2.0), (x0 - 2.0 + 2.0, z_dach(x0) - T_WAND - 2.0)], -200.0, 300.0, "y")
+    return cut, plus
 
 
 def teil_regenhaube():
     h, schneid = haube_roh()
-    l, c = laschen()
-    h = bt.U(h, *l)
-    return bt.D(h, schneid ^ seiten_schneider(), *c)
+    cut, plus = band_rille()
+    h = bt.U(h, plus ^ _dach_innen())
+    h = bt.D(h, schneid ^ seiten_schneider(), *cut)
+    teile = h.decompose()                                   # Splitter ohne Volumen (Schnittkanten) weglassen
+    return max(teile, key=lambda t: t.volume()) if len(teile) > 1 else h
 
 
-def dome_unterteil():
-    """Dome M3 (Einpressmutter, Loch Ø 4 × 6,7) innen an der linken / rechten Wand für die Laschen, 45°-Keil darunter."""
-    add, cut = [], []
-    for x in LASCHEN_X:
-        for side in (-1, 1):
-            if side < 0:
-                y0, y1 = -0.3, 7.0
-                add.append(bt.CY(x, LASCHE_Z, y0, y1, 8.0, 40))
-                add.append(bt.hull(bt.CY(x, LASCHE_Z - 0.5, y0, y1, 7.0, 24), bt.B(x - 3.5, x + 3.5, -0.3, 0.0, LASCHE_Z - 4 - 7.5, LASCHE_Z - 4 - 7.4)))
-                cut.append(bt.CY(x, LASCHE_Z, -bt.WALL - 1, 6.7 - bt.WALL + 0.01, 4.0, 32))
-            else:
-                y0, y1 = bt.LY - 7.0, bt.LY + 0.3
-                add.append(bt.CY(x, LASCHE_Z, y0, y1, 8.0, 40))
-                add.append(bt.hull(bt.CY(x, LASCHE_Z - 0.5, y0, y1, 7.0, 24), bt.B(x - 3.5, x + 3.5, bt.LY, bt.LY + 0.3, LASCHE_Z - 4 - 7.5, LASCHE_Z - 4 - 7.4)))
-                cut.append(bt.CY(x, LASCHE_Z, bt.LY - 6.7 + bt.WALL - 0.01, bt.LY + bt.WALL + 1, 4.0, 32))
-    return add, cut
+def _dach_innen():
+    """Raum unter der ebenen Dachfläche (nur wo das Dach eben ist, 3 mm vom Übergang weg) für den Verstärkungsstreifen."""
+    haube_roh()
+    cs = mf.CrossSection([[(float(x), float(y)) for x, y in _ROH["flach"]]]).offset(-3.0, mf.JoinType.Round)
+    return mf.Manifold.extrude(cs, 400.0)
+
+
+def band_modell(dicke=1.0):
+    """Gummiband (straff): Umriss der konvexen Hülle von Haube + Unterteil in der Bandebene, BAND_B breit, 'dicke' stark."""
+    h = teil_regenhaube()
+    tub = bt.v6_manifold("01_tub")
+    pts = []
+    for x in np.linspace(BAND_X[0], BAND_X[1], 5):
+        for m in (h, tub):
+            sl = bt._perm(m, (1, 2, 0)).slice(float(x)).to_polygons()          # (y, z) bei x
+            for pg in sl:
+                pts += [tuple(map(float, q)) for q in pg]
+    from scipy.spatial import ConvexHull
+    P = np.array(pts)
+    hp = P[ConvexHull(P).vertices]
+    cs = mf.CrossSection([hp.tolist()])
+    ring = cs.offset(dicke, mf.JoinType.Round) - cs
+    band = mf.Manifold.extrude(ring, BAND_X[1] - BAND_X[0])               # (y, z, x) -> (x, y, z)
+    band = bt._perm(band, (2, 0, 1)).translate([BAND_X[0], 0, 0])
+    return band, hp
 
 
 # ---------------- Sichtkegel ----------------
