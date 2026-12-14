@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-14 10:53",
+ "generated": "2026-12-14 11:38",
  "versions": [
+  {
+   "version": "4.88.0",
+   "file": "webcam_bewegung_4_88_0.py",
+   "url": "",
+   "sha256": "e410b75ed4d5d123a6ceb384d18c8f3f95dd1205d6429238d0e569846d287627",
+   "date": "2026-12-14 11:38",
+   "notes": "Bauen (Gehäuse v6): Kopf bewegen wie im Sim – Schieber «Schwenken» / «Neigen», Teile drehen um die echten Servo-Achsen, Rot bei Anstossen, «⟲ Grundstellung», mit Haube",
+   "size": 4038078,
+   "sig": "fde525f3582e7dc2e3cb5fff3721b283a649a7eb22d933c09236503a6bf205490bf19954c148a5372000b2fc7da725140f2bb85727c79771a2bb3fa5bb35df02",
+   "data": {
+    "file": "moveeye_daten_4_88_0.zip",
+    "url": "",
+    "sha256": "6f8c36144775254f5fc6efc76c8533f701a510508e90ad8d084bd4f757c370c0",
+    "size": 25635326,
+    "sig": "43f0348703047a24d1b012f1a90a21f01ca5404f0b0d018a4161333669b2a5bc2537cc13646c03bb83472bbc40b136091c4998ae2b1f7ab31492d052f9ab3f05"
+   }
+  },
   {
    "version": "4.87.0",
    "file": "webcam_bewegung_4_87_0.py",
