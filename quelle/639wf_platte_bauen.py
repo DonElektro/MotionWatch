@@ -4,12 +4,12 @@
 #@   WP_PACKEN_PY (639ve, aus werkzeuge/platte_packen.py) mit zd_exec; Programmtext in der ZIP (WPB_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/werkstatt_unterlagen_test.py, werkzeuge/werkstatt_unterlagen_test.gd, wpb_selftest
+#@ Tests: werkzeuge/werkstatt_unterlagen_test.py, werkzeuge/werkstatt_unterlagen_test.gd, werkzeuge/werkstatt_v7_test.py, wpb_selftest
 #@ Entscheide: «Ich möchte ausserdem noch eine Funktion haben, bei der ich verschiedene Teile auswählen kann und mir dann diese auf eine
 #@   Druckplatte zu verteilen» – Wo «Werkstatt in MoveEye + Simulator», «DruckStudio (Laptop)»; Umfang «Alle Druckteile des Gehäuses +
 #@   Spezialteile»; Drucker «x2D» (256 × 256 × 260, beide Düsen 235,5 × 256 × 256) (Besitzer 13.12.2026 14:46–17:55);
 #@   «💾 DruckStudio herunterladen» = Link auf die neueste .exe auf GitHub, MoveEye speichert sie nicht, Hinweis Windows-Warnung,
-#@   nur Windows, braucht Internet (Besitzer 14.12.2026 12:07 «Ja», 4.90.0)
+#@   nur Windows, braucht Internet (Besitzer 14.12.2026 12:07 «Ja», 4.90.0); v7-Beta-Teile wählbar, wenn v7 gewählt ist (Fragebogen 14.12.2026 21:44)
 # ----------------------------------------------------------------------------
 # Auftrag «real-spezialteile» (MoveEye 4.86.0, Gehäuse 6.3.6).
 #   * Liste: die Druckteile des Gehäuses v6 (GEH6_BETA «teile», 639vd; STL aus dem geprüften v6-ZIP) und die Spezialteile aus
@@ -78,6 +78,10 @@ def wp_teile():
     for t in GEH6_BETA.get("teile", []):
         out.append({"id": "v6:" + str(t["nr"]), "nr": str(t["nr"]), "name": t["name"], "datei": t["datei"], "quelle": "v6",
                     "stueck": int(t.get("stueck", 1) or 1), "zusatz": str(t["nr"]) in kl})
+    # real-v7-beta1 (Fragebogen 21:44 «Platte: Ja, wenn v7 gewählt»): the print parts of the v7 beta (639vg), shown when v7 is chosen
+    for t in (globals().get("GEH7_BETA") or {}).get("teile", []):
+        out.append({"id": "v7:" + str(t["nr"]), "nr": str(t["nr"]), "name": t["name"], "datei": t["datei"], "quelle": "v7",
+                    "stueck": int(t.get("stueck_platte", t.get("stueck", 1)) or 1), "zusatz": False})
     for g in (GEH_BAU.get("nachruesten") or {}).get("gruppen", []):
         for t in g.get("teile", []):
             if t.get("quelle", "repo") == "repo":
@@ -97,10 +101,10 @@ def wp_bauen(auswahl):
     teile = []
     for i, m in sel:
         t = T[i]
-        if t["quelle"] == "v6":
-            b, _fn = geh6_datei(t["datei"])
+        if t["quelle"] in ("v6", "v7"):
+            b, _fn = (geh7_datei if t["quelle"] == "v7" else geh6_datei)(t["datei"])
             if b is None:
-                return None, "v6 fehlt", {}
+                return None, t["quelle"] + " fehlt", {}
         else:
             b = wu_datei(t["datei"])
             if b is None:
@@ -134,6 +138,7 @@ WPB_CSS = ("#wp-box .wp-sel,#wp-box .wp-go{display:flex;flex-wrap:wrap;gap:8px;m
            "#wp-box .wp-dl{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}#wp-box .wp-dl .mut{margin-top:6px}"
            "#wp-dl{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;"
            "font-weight:600;text-decoration:none;color:inherit}"
+           "#wp-liste .wpq[hidden]{display:none}"
            "#p-drucken.on{display:flex;flex-direction:column}#p-drucken>#wu-nr,#p-drucken>#wp-box{order:9}\n")   # always at the end of Drucken (v6 cards come later)
 WPB_JS = r"""
 (function () {
@@ -143,16 +148,26 @@ const X = v => (typeof gx === "function" ? gx(v) : (v && (v.de || v.en)) || "");
 const E = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 box.hidden = false;
 const L = $("wp-liste"), msg = $("wp-msg"), say = s => { msg.textContent = s || ""; };
-[["v6", tt("Case v6")], ["sp", X(W.titel)]].forEach(([q, h]) => {
+// real-v7-beta1: one group per line of the case (v6, v7 beta) – only the group of the chosen line is shown (event «g6line», 639wd)
+const GR = {};
+[["v6", tt("Case v6")], ["v7", tt("Case v7 beta")], ["sp", X(W.titel)]].forEach(([q, h]) => {
+  if (!W.teile.some(p => p.quelle === q)) return;
+  const L = GR[q] = E("div", "wpq"); L.dataset.q = q; $("wp-liste").appendChild(L);
   L.appendChild(E("div", "wpg", h));
   W.teile.filter(p => p.quelle === q).forEach(p => {
     const lb = E("label"), ck = E("input"), n = E("input");
     ck.type = "checkbox"; ck.dataset.id = p.id; n.type = "number"; n.min = "1"; n.max = "50"; n.value = String(p.stueck || 1); n.dataset.id = p.id;
     n.setAttribute("aria-label", tt("pcs")); lb.append(ck, E("span", "", (p.nr ? p.nr + " · " : "") + X(p.name)), n, E("small", "mut", tt("pcs"))); L.appendChild(lb); }); });
+const linie = () => (window.G6L && window.G6L.k) || "v6";
+function zeigen() {                                       // the group of the chosen line (5.4: v6 as before); a hidden group is unticked
+  const k = linie() === "v7" ? "v7" : "v6";
+  ["v6", "v7"].forEach(q => { if (!GR[q]) return; GR[q].hidden = q !== k; if (q !== k) GR[q].querySelectorAll("input[type=checkbox]").forEach(c => { c.checked = false; }); });
+}
+zeigen(); document.addEventListener("g6line", zeigen);
 const boxes = () => [...L.querySelectorAll("input[type=checkbox]")];
 const pick = f => boxes().forEach(c => { const p = W.teile.find(x => x.id === c.dataset.id); c.checked = !!(p && f(p)); });
 $("wp-zusatz").onclick = () => pick(p => p.zusatz);
-$("wp-alle").onclick = () => pick(p => p.quelle === "v6");
+$("wp-alle").onclick = () => pick(p => p.quelle === (linie() === "v7" ? "v7" : "v6"));
 $("wp-keine").onclick = () => pick(() => false);
 const sel = () => boxes().filter(c => c.checked).map(c => [c.dataset.id, Math.max(1, Math.min(50, parseInt(L.querySelector('input[type=number][data-id="' + c.dataset.id + '"]').value, 10) || 1))]);
 async function bauen() {
@@ -187,7 +202,7 @@ $("wp-ds").onclick = async () => {
   try {
     const teile = [];
     for (const [id, m] of s) { const p = W.teile.find(x => x.id === id);
-      const r = await fetch(p.quelle === "v6" ? "/build/v6beta/datei/" + p.datei : "/build/nachruesten/" + p.datei);
+      const r = await fetch(p.quelle === "v6" ? "/build/v6beta/datei/" + p.datei : p.quelle === "v7" ? "/build/v7beta/datei/" + p.datei : "/build/nachruesten/" + p.datei);
       if (!r.ok) { say(await r.text()); return; }
       teile.push({name: (p.nr ? p.nr + " " : "") + X(p.name), stl: b64(await r.arrayBuffer()), menge: m}); }
     const r = await fetch(DS + "/api/auftrag", {method: "POST", mode: "cors", headers: {"Content-Type": "application/json", "X-DruckStudio": "1"},
@@ -206,7 +221,7 @@ const dlFragen = () => { if (dlGefragt || !DL) return; dlGefragt = true;
   }).catch(() => {}); };
 if (DL) ["pointerenter", "focus", "touchstart"].forEach(n => DL.addEventListener(n, dlFragen, {passive: true}));
 box.addEventListener("change", dlFragen);
-window.WP_API = {sel, pick, bauen, dlFragen, teile: () => W.teile.map(p => p.id)};
+window.WP_API = {sel, pick, bauen, dlFragen, zeigen, teile: () => W.teile.map(p => p.id)};
 })();
 """
 
@@ -265,12 +280,13 @@ def _639wf_routes(app, reply, body):                      # + 639wf: /build/plat
         aus = []
         for x in (request.args.get("t") or "").split(",")[:WPB_MAX]:
             p = x.rsplit(":", 1)
-            if len(p) == 2 and p[1].isdigit() and re.fullmatch(r"(v6|sp):[A-Za-z0-9_]{1,40}", p[0]):
+            if len(p) == 2 and p[1].isdigit() and re.fullmatch(r"(v6|v7|sp):[A-Za-z0-9_]{1,40}", p[0]):
                 aus.append((p[0], int(p[1])))
         b, fn, info = wp_bauen(aus)
         if b is None:
             txt = {"leer": tr("Nothing selected."), "zu viele": tr("At most 60 pieces."),
-                   "v6 fehlt": tr("The v6 print data are missing – load them first (Printing, v6 ZIP).")}.get(fn) or tr(
+                   "v6 fehlt": tr("The v6 print data are missing – load them first (Printing, v6 ZIP)."),
+                   "v7 fehlt": tr("The v7 beta print data are missing – load them first (Printing, v7 beta ZIP).")}.get(fn) or tr(
                    "This file comes from GitHub the first time – no connection?")
             return Response(txt, 400 if fn in ("leer", "zu viele") else 503, mimetype="text/plain")
         return Response(b, mimetype="model/3mf" if fn.endswith(".3mf") else "application/zip",

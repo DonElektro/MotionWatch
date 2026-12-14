@@ -53,8 +53,8 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (13 Einträge aus 13 Teilen, Liste unten)), `ROLE_NEXT` (040)
-3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (88 Einträge aus 87 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+83 Teile ändern es)), `HELP_PAGE` (540 (+131 Teile ändern es))
+3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (89 Einträge aus 88 Teilen, Liste unten)), `smalltv_routes` (552)
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+83 Teile ändern es)), `HELP_PAGE` (540 (+132 Teile ändern es))
 5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (42 Einträge aus 42 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
@@ -402,17 +402,17 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `CFG_MIGRATIONS` (040, 10 Einträge): 579a `_um_579a` → 599c `_um_599c` → 639q `_um_639q` → 639r `_um_639r` → 639zh `_um_639zh` → 639zzb `_um_639zzb` → 639zzzz `_um_639zzzz` → 639zzzzu `_um_639zzzzu` → 639zzzzzzzzl `_um_639zzzzzzzzl` → 639zzzzzzzzzzv `_um_639zzzzzzzzzzv`
 - `PAGE_FILTERS` (510, 42 Einträge): 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639t `_pf_kopf` → 639tb `_pf_kopf_scroll` → 639u `_pf_fx` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzh_homepage `_pf_hp` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzea `_pf_639zzzzea` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest` → 639zzzzzzzzzzw `_pf_wx`
 - `ROLE_HOOKS` (040, 13 Einträge): 639zzzzk_blinki_web `_ra_639zzzzk_blinki_web` → 639zzzzk_blinki_y_mehr `_ra_639zzzzk_blinki_y_mehr` → 639zzzzk_claude_chat `_ra_639zzzzk_claude_chat` → 639zzzzzzzp `_ra_639zzzzzzzp_pdf_einrichten` → 639zzzzzzzt_entwickler_kopie `_ra_639zzzzzzzt_entwickler_kopie` → 639zzzzzzzt_pi_claude `_ra_639zzzzzzzt_pi_claude` → 639zzzzzzzt_tailscale_zert `_ra_639zzzzzzzt_tailscale_zert` → 639zzzzzzzu `_ra_639zzzzzzzu_testversion` → 639zzzzzzzzv `_ra_639zzzzzzzzv_videos_holen` → 639zzzzzzzzx `_ra_639zzzzzzzzx_controller_pi` → 639zzzzzzzzzzr `_ra_639zzzzzzzzzzr_ruhemodus` → 639zzzzzzzzzzs_flipper `_ra_639zzzzzzzzzzs_flipper` → 639zzzzzzzzzzu `_ra_639zzzzzzzzzzu_pi_system_updates`
-- `ROUTE_HOOKS` (550, 88 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639we `_639we_routes` → 639wf `_639wf_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzea `_639zzzzea_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzk_claude_zzzzzzzz_boxmikro `_639zzzzk_claude_zzzzzzzz_boxmikro_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzu `_639zzzzu_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes` → 639zzzzzzzzzzu `_639zzzzzzzzzzu_routes` → 639zzzzzzzzzzw `_639zzzzzzzzzzw_routes`
+- `ROUTE_HOOKS` (550, 89 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639we `_639we_routes` → 639wf `_639wf_routes` → 639wg `_639wg_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzea `_639zzzzea_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzk_claude_zzzzzzzz_boxmikro `_639zzzzk_claude_zzzzzzzz_boxmikro_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzu `_639zzzzu_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes` → 639zzzzzzzzzzu `_639zzzzzzzzzzu_routes` → 639zzzzzzzzzzw `_639zzzzzzzzzzw_routes`
 - `TEXT_CHOICE_FILTERS` (030, 2 Einträge): 639zzzzu `_tcf_639zzzzu` → 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 18 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt` → 639zzzzzzzzzzv `_tcp_639zzzzzzzzzzv`
 
-## quelle/ – 412 Teile
+## quelle/ – 414 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1928 Zeilen
+### `000_kopf_aenderungen.py` · 1931 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -435,7 +435,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 82 Teilen
+- genutzt von: 83 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -447,7 +447,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+427)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 229 Teilen
+- genutzt von: 230 Teilen
 - Themen (CI): alle (Kern)
 
 ### `030_zonen_anwesenheit_zeitplaene.py` · 1130 Zeilen
@@ -490,7 +490,7 @@ Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - Funktionen: `norm_lang`, `cur_lang`, `msg_defaults`, `msg_template`, `render_msg`, `_hdr`, `_b64u`, `_b64u_dec`, `webpush_supported`, `_wp_file`, `webpush_key`, `webpush_public`, `webpush_subs`, `_webpush_save`, `webpush_add`, `webpush_remove`, `_webpush_encrypt`, `_vapid_header`, `webpush_send`, `webpush_all`, `tailscale_https`, `tailscale_https_url`
 - wird überschrieben von: `cur_lang` → 639c (Ersatz); `tailscale_https` → 556; `tailscale_https_url` → 556
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
-- genutzt von: 145 Teilen
+- genutzt von: 146 Teilen
 - Themen (CI): alle (Kern)
 
 ### `060_sicherung_schutz_klima.py` · 1359 Zeilen
@@ -564,7 +564,7 @@ Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstu
 - Einstieg (Kopf): servo_diag_clear_faults(), servo_diag_service_done(), servo_diag_state()
 - Funktionen: `_svd_file`, `_svd_axis`, `_svd_bucket`, `_svd_blank`, `servo_diag_data`, `servo_diag_save`, `_svd_cur`, `servo_diag_count`, `servo_diag_move_start`, `servo_diag_count_uv`, `servo_diag_fault`, `servo_diag_clear_faults`, `servo_diag_service_done`, `_h`, `servo_diag_hints`, `servo_diag_state`, `servo_diag_export`, `servo_diag_selftest`
 - nutzt: 072_servo_planer (_srv_k, servo_outputs_off, servo_state); 076_teach_punkte (teach_list)
-- genutzt von: 17 Teilen
+- genutzt von: 18 Teilen
 - Themen (CI): hardware, programm
 
 ### `076_teach_punkte.py` · 211 Zeilen
@@ -1778,7 +1778,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 304 Teilen
+- genutzt von: 305 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -2694,7 +2694,7 @@ Daten Gehäuse v5.1 (Teile, Materialliste, Montage in 5 Sprachen) für die Seite
 ### `639vd_daten_v6_beta.py` · 11 Zeilen
 Daten Gehäuse v6 (Standard ab Gehäuse 6.0.0) für «Bauen» (639wd): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Download-Pins des Beta-ZIP und des 3D-Modells (Release-Assets, Grösse + SHA-256). Erzeugt von werkzeuge/gehaeuse_v6_beta.py --daten aus simulator3d/inhalte/gehaeuse/v6_beta.json und gehaeuse_v6_beta.glb – NICHT VON HAND ÄNDERN.
 - Themen (CI): gehaeuse, programm
-- Tests: `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py`
+- Tests: `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py`, `werkzeuge/werkstatt_v7_test.py`
 
 ### `639ve_daten_unterlagen.py` · 37 Zeilen
 Daten «Unterlagen» der Werkstatt «Bauen» (639we): Pin-Belegung und Stromlaufplan (JPG, base64), die Dokumente «Einrichtung Raspberry Pi» und «SSD statt Speicherkarte» (HTML) und die offenen Punkte der Verkabelung (5 Sprachen) und die Teile von «Nachrüsten (provisorisch)» (STL, Vorschau, Skizze). Erzeugt von werkzeuge/werkstatt_unterlagen.py (auch bei jedem Bau von werkzeuge/bauen.py) – NICHT VON…
@@ -2704,6 +2704,13 @@ Daten «Unterlagen» der Werkstatt «Bauen» (639we): Pin-Belegung und Stromlauf
 - genutzt von: 1 Teilen
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_unterlagen_test.py`
+
+### `639vg_daten_v7_beta.py` · 15 Zeilen
+Daten Gehäuse v7 BETA-1 (ungetestet) für «Bauen» (639wd, Linie «v7» neben v6): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Nachmessen, Download-Pins des Beta-ZIP und des 3D-Modells (Release «geh7-beta-N», Grösse + SHA-256). Erzeugt von werkzeuge/gehaeuse_v7_beta.py --daten aus simulator3d/inhalte/gehaeuse/v7_beta.json und gehaeuse_v7_beta.glb – NICHT VON HAND ÄNDERN.
+- Einstieg (Kopf): GEH7_PIN, GEH7_GLB, GEH7_BETA, GEH7_M3 (gelesen von 639wd: Linie «v7»)
+- Entscheide (Kopf): v7 Beta in die Werkstatt, v6 bleibt Standard (Besitzer 14.12.2026 19:16); dritte Wahl, alle Knöpfe wie v6, Platte zusammenstellen mit v7 (Fragebogen 21:44); Beta-1 ohne Regenhaube 42 (21:48)
+- Themen (CI): gehaeuse, programm
+- Tests: `werkzeuge/werkstatt_v7_test.py`
 
 ### `639w_gehaeuse.py` · 1619 Zeilen
 Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leitet weiter): MoveEye komplett selbst bauen – 10 Reiter Übersicht · Teile · Einkauf · Drucken · Montage · Verkabeln · Software · Inbetriebnahme · Fehlersuche · Wartung, 3D-Werkstatt im Browser (three.js lokal, ohne Simulator), Varianten, «Mein Bau» pro Benutzer (/api/bau), Druckdateien (/build/datei, alle als ZIP), Knopf «Im Sim…
@@ -2716,7 +2723,7 @@ Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leite
 - ergänzt: `App._tk_more_bar`
 - trägt ein: `ROUTE_HOOKS` ← `_639w_routes`
 - nutzt: 074_servo_diagnose (_h); 110_netz_wlan (qr_svg); 390_protokoll_bedienermodus (_upd_request); 500_web_seitenbau (app_icon_png); 639p_ui_gemeinsam (ui_gem_tr); 639r_meine_ansicht (ansicht_user); 639zj_fertig_kaufen (fertig_js)
-- genutzt von: 5 Teilen
+- genutzt von: 6 Teilen
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/nur_v6_test.py` · Selbsttest `geh_dl_selftest`, `geh_selftest`
 
@@ -2737,18 +2744,18 @@ Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/bauen_test.gd`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh_einzel_selftest`
 
-### `639wd_gehaeuse_v6_beta.py` · 1259 Zeilen
+### `639wd_gehaeuse_v6_beta.py` · 1304 Zeilen
 Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP.
-- Einstieg (Kopf): _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), geh6_kopf(), _639wd_routes() (/api/v6beta, /build/v6beta…; in ROUTE_HOOKS); Programmtext in der ZIP (GEH6_PY, zd_exec)
-- Entscheide (Kopf): v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket, nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»)
+- Einstieg (Kopf): _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), geh6_kopf(), _639wd_routes() (/api/v6beta, /build/v6beta…; in ROUTE_HOOKS); weitere Linien (v7 Beta, 639wg) über GEH6_LINIEN, im Browser g6Line / line6; Programmtext in der ZIP (GEH6_PY, zd_exec)
+- Entscheide (Kopf): v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket, nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»); v7 Beta als weitere Linie daneben, v6 bleibt Standard (14.12.2026 19:16, Fragebogen 21:44)
 - Funktionen: `geh6_pin`, `geh6_path`, `geh6_have`, `geh6_download`, `geh6_namen`, `geh6_datei`, `geh6_state`, `geh6_glb`, `geh6_wait_page`, `geh6_mb`, `geh6_pending`, `geh6_nur`, `geh6_pakete`, `geh6_gruppen`, `geh6_std`, `geh6_kopf`, `_geh_page_v6`, `_639wd_routes`, `_help6`, `geh6_selftest`
 - Routen: `/build/gehaeuse_v6_beta.glb`, `/api/v6beta`, `/build/v6beta.zip`, `/build/v6beta/datei/<path:name>`
 - überschreibt: `geh_page` (639wc)
 - trägt ein: `ROUTE_HOOKS` ← `_639wd_routes`
 - nutzt: 639w_gehaeuse (_gx_py, geh_cache_dir, geh_page); 639zzd_bestimmen (bio_fetch, bio_free_need); 074_servo_diagnose (_h); 290_simulator_verbindung (servo_half); 639zzb_piper_stimme (piper_check_file)
-- genutzt von: 2 Teilen
+- genutzt von: 3 Teilen
 - Themen (CI): gehaeuse, programm
-- Tests: `werkzeuge/werkstatt_haube_test.gd`, `werkzeuge/werkstatt_haube_test.py`, `werkzeuge/werkstatt_klebehalter_test.gd`, `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_kopf_test.py`, `werkzeuge/werkstatt_mehrfach_test.gd`, `werkzeuge/werkstatt_mehrfach_test.py`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.gd`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh6_selftest`
+- Tests: `werkzeuge/werkstatt_haube_test.gd`, `werkzeuge/werkstatt_haube_test.py`, `werkzeuge/werkstatt_klebehalter_test.gd`, `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_kopf_test.py`, `werkzeuge/werkstatt_mehrfach_test.gd`, `werkzeuge/werkstatt_mehrfach_test.py`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.gd`, `werkzeuge/werkstatt_v6_test.py`, `werkzeuge/werkstatt_v7_test.gd` … (+1) · Selbsttest `geh6_selftest`
 
 ### `639we_werkstatt_unterlagen.py` · 438 Zeilen
 Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpfe «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen / verschieben, × in der gemeinsamen Hülle MWFX), darunter der Hinweis «Offen» (offene Punkte der Verkabelung, 5 Sprachen); Software «📘 Einrichtung Raspberry Pi», Wartung «💾 SSD statt Speicherkarte» (Dokument lesbar, ×); Drucken «🔧 Spezialteile (provisori…
@@ -2762,16 +2769,29 @@ Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpf
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_unterlagen_test.gd`, `werkzeuge/werkstatt_unterlagen_test.py` · Selbsttest `wu_selftest`
 
-### `639wf_platte_bauen.py` · 310 Zeilen
+### `639wf_platte_bauen.py` · 326 Zeilen
 «Platte zusammenstellen» in der Werkstatt «Bauen» → Drucken (/build, 639w): Teile anhaken (alle Druckteile des Gehäuses v6 + Spezialteile), Menge, «Auf Platte verteilen» = 3MF für den Bambu X2D (mehrere Platten als ZIP), «An DruckStudio senden» nur wenn DruckStudio auf diesem Rechner antwortet, «💾 DruckStudio herunterladen» (Link auf die neueste .exe auf GitHub, immer sichtbar).
 - Einstieg (Kopf): wp_teile(), wp_bauen() (/build/platte), _639wf_routes() (in ROUTE_HOOKS), WPB_JS (#wp-box, #wp-dl, window.WP_API); Verteilen + 3MF: WP_PACKEN_PY (639ve, aus werkzeuge/platte_packen.py) mit zd_exec; Programmtext in der ZIP (WPB_PY, zd_exec)
-- Entscheide (Kopf): «Ich möchte ausserdem noch eine Funktion haben, bei der ich verschiedene Teile auswählen kann und mir dann diese auf eine Druckplatte zu verteilen» – Wo «Werkstatt in MoveEye + Simulator», «DruckStudio (Laptop)»; Umfang «Alle Druckteile des Gehäuses + Spezialteile»; Drucker «x2D» (256 × 256 × 260, beide Düsen 235,5 × 256 × 256) (Besitzer 13.12.2026 14:46–17:55); «💾 DruckStudio herunterladen» = Link auf die neueste .exe auf GitHub, MoveEye speichert sie nicht, Hinweis Windows-Warnung, nur Windows, braucht Internet (Besitzer 14.12.2026 12:07 «Ja», 4.90.0)
+- Entscheide (Kopf): «Ich möchte ausserdem noch eine Funktion haben, bei der ich verschiedene Teile auswählen kann und mir dann diese auf eine Druckplatte zu verteilen» – Wo «Werkstatt in MoveEye + Simulator», «DruckStudio (Laptop)»; Umfang «Alle Druckteile des Gehäuses + Spezialteile»; Drucker «x2D» (256 × 256 × 260, beide Düsen 235,5 × 256 × 256) (Besitzer 13.12.2026 14:46–17:55); «💾 DruckStudio herunterladen» = Link auf die neueste .exe auf GitHub, MoveEye speichert sie nicht, Hinweis Windows-Warnung, nur Windows, braucht Internet (Besitzer 14.12.2026 12:07 «Ja», 4.90.0); v7-Beta-Teile wählbar, wenn v7 gewählt ist (Fragebogen 14.12.2026 21:44)
 - Funktionen: `wp_teile`, `wp_bauen`, `_wpb_data`, `_help_wpb`, `_639wf_routes`, `wpb_selftest`
 - Routen: `/build/platte`
 - trägt ein: `ROUTE_HOOKS` ← `_639wf_routes`
-- nutzt: 639ve_daten_unterlagen (wp_paket, wp_stl_lesen, wp_verteilen); 639w_gehaeuse (geh_page); 639wd_gehaeuse_v6_beta (geh6_datei); 639we_werkstatt_unterlagen (wu_datei)
+- nutzt: 639ve_daten_unterlagen (wp_paket, wp_stl_lesen, wp_verteilen); 639w_gehaeuse (geh_page); 639wd_gehaeuse_v6_beta (geh6_datei); 639we_werkstatt_unterlagen (wu_datei); 639wg_gehaeuse_v7_beta (geh7_datei)
+- genutzt von: 1 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: `werkzeuge/werkstatt_unterlagen_test.py` · Selbsttest `wpb_selftest`
+- Tests: `werkzeuge/werkstatt_unterlagen_test.py`, `werkzeuge/werkstatt_v7_test.py` · Selbsttest `wpb_selftest`
+
+### `639wg_gehaeuse_v7_beta.py` · 344 Zeilen
+Gehäuse v7 BETA-1 (ungetestet) in «Bauen» (/build, 639w / 639wd): dritte Wahl «v7 Beta (ungetestet)» neben «v6 (Standard)», gleiche Seite und Knöpfe wie v6 (639wd, Linie «v7» in GEH6_LINIEN), eigenes 3D-Modell, Teile, Einkauf, Drucken, Montage, Nachmessen aus 639vg; Druckdaten als EIN Beta-ZIP (Release «geh7-beta-N», Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüf…
+- Einstieg (Kopf): _geh7_linie() (in GEH6_LINIEN, 639wd), geh7_state(), geh7_download(), geh7_datei(), geh7_glb(), _639wg_routes() (/api/v7beta, /build/v7beta…, /build/gehaeuse_v7_beta.glb; in ROUTE_HOOKS); Programmtext in der ZIP (GEH7_PY, zd_exec)
+- Entscheide (Kopf): «… dass alles in der Werkstatt von MoveEye landet als Beta Version d.h. das jetzige Modell bleibt nach wie vor auf der Homepage» (Besitzer 14.12.2026 19:16); Fragebogen 21:44: «Dritte Wahl dazu», Spezialteile bleiben bis v7 Standard ist, 3D-Modell «Alle wie v6», Platte zusammenstellen mit v7 «Ja, wenn v7 gewählt»; 21:48: Beta-1 ohne Regenhaube 42, Bau-Infos 5 Sprachen mit «Beta – ungetestet»
+- Funktionen: `geh7_pin`, `geh7_path`, `geh7_have`, `geh7_download`, `geh7_namen`, `geh7_datei`, `geh7_state`, `geh7_glb`, `geh7_wait_page`, `geh7_pending`, `_geh7_linie`, `_639wg_routes`, `_help7`, `geh7_selftest`
+- Routen: `/build/gehaeuse_v7_beta.glb`, `/api/v7beta`, `/build/v7beta.zip`, `/build/v7beta/datei/<path:name>`
+- trägt ein: `ROUTE_HOOKS` ← `_639wg_routes`
+- nutzt: 639w_gehaeuse (_gx_py, geh_cache_dir, geh_page); 639wd_gehaeuse_v6_beta (geh6_gruppen, geh6_mb, geh6_pakete); 639zzd_bestimmen (bio_fetch, bio_free_need); 074_servo_diagnose (_h); 639wf_platte_bauen (wp_teile); 639zzb_piper_stimme (piper_check_file)
+- genutzt von: 1 Teilen
+- Themen (CI): gehaeuse, programm
+- Tests: `werkzeuge/werkstatt_v7_test.gd`, `werkzeuge/werkstatt_v7_test.py` · Selbsttest `geh7_selftest`
 
 ### `639x_uebersetzungen_kriechende.py` · 41 Zeilen
 Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z).
@@ -2987,7 +3007,7 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - überschreibt: `sound_play` (250); `tts_engine` (250); `tts_make` (250)
 - trägt ein: `CFG_MIGRATIONS` ← `_um_639zzb`, `TEXT_CHOICE_HOOKS` ← `_tcp_639zzb`, `ROUTE_HOOKS` ← `_639zzb_routes`
 - nutzt: 250_klatschen_bluetooth_ton (sound_play, tts_engine, tts_make, tts_say); 390_protokoll_bedienermodus (_upd_error, _upd_request); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 240_audio (sounds_dir); 290_simulator_verbindung (sim_base); 554_sim_lautsprecher (sim_speaker)
-- genutzt von: 12 Teilen
+- genutzt von: 13 Teilen
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/claude_stimme_test.py`, `werkzeuge/piper_test.py` · Selbsttest `piper_selftest`
 
@@ -3016,7 +3036,7 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - wird überschrieben von: `bio_free_need` → 639zzzzw_host_demo; `tausch_guest_html` → 639zzw, 639zzx; `tausch_list` → 639zzzn, 639zzzzk_claude_werkzeuge, 639zzzzzzzt_dateimanager; `tausch_page_html` → 639zzzzo, 639zzzzv_vorlesen, 639zzzzzzzt_dateimanager
 - trägt ein: `ROUTE_HOOKS` ← `_639zzd_routes`
 - nutzt: 639zzc_datentausch (_tz_load, tausch_can_see, tausch_guest_html, tausch_guest_list …); 578_sicher (sx_req_lang); 639zzb_piper_stimme (piper_check_file)
-- genutzt von: 12 Teilen
+- genutzt von: 13 Teilen
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/bioclip_test.py` · Selbsttest `bio_selftest`
 
@@ -4722,6 +4742,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gebaeude_bilder.gd` – Vorher/Nachher-Bilder und Messwerte für «Ort von der Karte» mit den 3D-Gebäuden von swisstopo (3.65.0),
 - `gehaeuse_bauen.py` – Gehäuse v5.1 – eine Quelle (hardware/gehaeuse/) für Druckdateien, Simulator-Modelle, Vorschaubilder und Texte.
 - `gehaeuse_v6_beta.py` – Gehäuse v6 BETA in der Werkstatt «Bauen» (MoveEye /build und Simulator Mehr → Bauen), Auftrag des Besitzers 01.12.2026:
+- `gehaeuse_v7_beta.py` – Gehäuse v7 BETA in der Werkstatt «Bauen» (MoveEye /build und Simulator Mehr → Bauen), Besitzer 14.12.2026 19:16: «… dass alles in
 - `geheimnis_scan.py` – Geheimnis-Scan (Übergaben Nr 15, docs/Uebergaben_Pruefung.md): kein Schlüssel im Repository.
 - `gelenke_test.gd` – Test «Gelenke» (actor.gd): Figuren aus Grundformen (Grafik «einfach», wie auf dem Pi und in den Erkennungstests) gehen
 - `geraet_test.gd` – Test «Echtes Gerät» (sim-echte-kamera, Idee 4): das Gerät in der Szene ist das echte Gehäuse v5.x (gehaeuse.gd) und folgt den
@@ -4967,6 +4988,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkstatt_v6_bilder.gd` – Bilder «Bauen» mit Gehäuse v6 Beta im Simulator (mw-werkstatt-v6-beta), ohne Fenster unter Xvfb:
 - `werkstatt_v6_test.gd` – Test «Gehäuse v6 Beta» in «Bauen» im Simulator (ohne Bild, mw-werkstatt-v6-beta 01.12.2026, wie MoveEye 639wd):
 - `werkstatt_v6_test.py` – Test «Gehäuse v6 Beta» in der Werkstatt «Bauen» (Teil 639wd / 639vd, Simulator werkstatt_v6.gd).
+- `werkstatt_v7_test.gd` – Test Gehäuse v7 Beta-1 in der Werkstatt des Simulators (ohne Bild; real-v7-beta1, Besitzer 14.12.2026 19:16 / Fragebogen 21:44 / 21:48,
+- `werkstatt_v7_test.py` – Test Gehäuse v7 Beta-1 in der Werkstatt «Bauen» (MoveEye, Teile 639vg / 639wg und die Linien in 639wd / 639wf; real-v7-beta1).
 - `wetter_test.py` – Test «🌦 Wetter» (Teil 639zzzzzzzzzzw, Besitzer 13.12.2026) – ohne echtes Internet.
 - `werkzeuge/wildcamp/` (Ordner)
 - `wildcamp_test.py` – MoveEye: Test «🏕 Wildcamp» (Teil 639zzzzzw, werkzeuge/wildcamp/paket.py).
