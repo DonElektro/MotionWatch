@@ -99,7 +99,8 @@ def fertig(fehler):
 
 JS_ZU = "id => { const d = document.getElementById(id); return d ? !d.open : null; }"
 JS_SUM = "id => { const d = document.getElementById(id); const s = d && d.querySelector(':scope>summary'); return s ? s.textContent.replace(/\\s+/g, ' ').trim() : ''; }"
-JS_SICHT = "sel => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect(); return r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }"
+JS_SICHT = ("sel => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect();"
+            " return r.height > 0 && (e.checkVisibility ? e.checkVisibility({contentVisibilityAuto: true, visibilityProperty: true}) : getComputedStyle(e).visibility !== 'hidden'); }")
 
 
 def browser(ws, a, ok, ns):
@@ -219,18 +220,18 @@ def browser(ws, a, ok, ns):
                name + ": Einkauf – eine Gruppe offen, bleibt nach dem Paketwechsel offen")
             # Montage: nur Titel, ein Schritt offen
             tab(pg, "montage")
-            zu = pg.evaluate("() => [...document.querySelectorAll('#g6-montage li.c6 .tx>small')].filter(s => s.getBoundingClientRect().height > 0).length")
+            zu = pg.evaluate("() => [...document.querySelectorAll('#g6-montage li.c6 .tx>small')].filter(s => s.getBoundingClientRect().height > 0 && s.checkVisibility()).length")
             n_s = pg.locator("#g6-montage li.c6").count()
             ok(n_s >= 20 and zu == 0 and pg.evaluate(JS_SICHT, "#g6-s1 .tx>b"), name + ": Montage – %d Schritte, nur Titel" % n_s)
             pg.click("#g6-s3 .tx>b")
             pg.wait_for_timeout(300)
             pg.click("#g6-s5 .tx>b")
             pg.wait_for_timeout(300)
-            offen = pg.evaluate("() => [...document.querySelectorAll('#g6-montage li.c6')].filter(li => li.querySelector('.tx>small').getBoundingClientRect().height > 0).map(li => li.id)")
+            offen = pg.evaluate("() => [...document.querySelectorAll('#g6-montage li.c6')].filter(li => { const s = li.querySelector('.tx>small'); return s.getBoundingClientRect().height > 0 && s.checkVisibility(); }).map(li => li.id)")
             ok(offen == ["g6-s5"] and pg.evaluate("() => BV.step6") == 5, name + ": Schritt antippen = nur dieser offen (zuletzt gewählter), 3D zeigt Schritt 5 (%s)" % offen)
             shot(pg, a, name + "_montage")
             pg.emulate_media(media="print")
-            vis = pg.evaluate("() => [...document.querySelectorAll('#g6-montage li.c6 .tx>small')].filter(s => s.getBoundingClientRect().height > 0).length")
+            vis = pg.evaluate("() => [...document.querySelectorAll('#g6-montage li.c6 .tx>small')].filter(s => s.getBoundingClientRect().height > 0 && s.checkVisibility()).length")
             pg.emulate_media(media="screen")
             ok(vis == n_s, name + ": Druck-Ansicht – alle %d Schritte mit Text (%d)" % (n_s, vis))
             if name == "pc":                                # Französisch

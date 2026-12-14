@@ -41,9 +41,10 @@ try { M = JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) { M = {
 const save = () => { try { localStorage.setItem(K, JSON.stringify(M)); } catch (e) {} };
 function wkBind(d, id, offen) {
   d.classList.add("wk"); d.dataset.wk = id;
-  d.open = Object.prototype.hasOwnProperty.call(M, id) ? !!M[id] : !!offen;
+  const want = Object.prototype.hasOwnProperty.call(M, id) ? !!M[id] : !!offen;
+  if (d.open !== want) { d._wkSet = true; d.open = want; }   // the «toggle» event of this change comes later: not a choice of the user
   if (!d.dataset.wkon) { d.dataset.wkon = "1";
-    d.addEventListener("toggle", () => { if (d.dataset.wkpr) return; M[d.dataset.wk] = d.open; save(); }); }
+    d.addEventListener("toggle", () => { if (d._wkSet) { d._wkSet = false; return; } if (d.dataset.wkpr) return; M[d.dataset.wk] = d.open; save(); }); }
   return d;
 }
 function wkTitle(d, titel) {
