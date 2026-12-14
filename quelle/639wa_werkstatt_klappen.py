@@ -13,7 +13,9 @@
 #     wkBind(details, id, offen) bindet ein schon vorhandenes <details> (z. B. aus statischem HTML). wkTitle(details, titel) ändert den
 #     Titel. Ab Werk gilt «offen» des Aufrufers; einmal angetippt merkt sich der Browser den Zustand pro id (localStorage «mwbau-zu»,
 #     {id: true|false}, try/catch) – sofort beim Antippen des Titels (click auf <summary>), nicht erst beim späteren «toggle».
-#     Weil jede Liste beim Neuzeichnen (gRender) wieder wkFold ruft, bleibt der Zustand erhalten.
+#     Weil jede Liste beim Neuzeichnen (gRender) wieder wkFold ruft, bleibt der Zustand erhalten. «Meine Ansicht» der Bedienleiste
+#     (639o / 639r, auf dem Pi pro Benutzer) merkt sich dieselben Klappen (ids wk-…); was sie beim Laden öffnet / schliesst, übernimmt
+#     «mwbau-zu» über das toggle-Ereignis (nur solange das Element auf der Seite ist) – so widersprechen sich die beiden nie.
 #   * Drucken / PDF: vor dem Drucken öffnet «beforeprint» alle zugeklappten Bereiche, «afterprint» schliesst sie wieder (der gemerkte
 #     Zustand bleibt); dazu öffnet @media print den Inhalt auch ohne die Ereignisse (::details-content).
 #   * Gleich im Simulator: simulator3d/scripts/werkstatt_klappen.gd (UI.sub_fold, gemerkt in user://werkstatt_klappen.json).
@@ -47,6 +49,9 @@ function wkBind(d, id, offen) {
   // list may be drawn anew (gRender) before it - so it would read the old state
   const s = d.querySelector(":scope>summary");
   if (s && !s.dataset.wkon) { s.dataset.wkon = "1"; s.addEventListener("click", () => { M[d.dataset.wk] = !d.open; save(); }); }
+  // «Meine Ansicht» (639o / 639r, on the Pi per user) may open / close it too: keep in step (only while it is on the page, not for printing)
+  if (!d.dataset.wkon) { d.dataset.wkon = "1";
+    d.addEventListener("toggle", () => { if (!d.isConnected || d.dataset.wkpr) return; if (M[d.dataset.wk] !== d.open) { M[d.dataset.wk] = d.open; save(); } }); }
   return d;
 }
 function wkTitle(d, titel) {

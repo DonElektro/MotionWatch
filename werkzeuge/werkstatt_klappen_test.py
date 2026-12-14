@@ -123,6 +123,8 @@ def browser(ws, a, ok, ns):
             ctx = br.new_context(http_credentials={"username": "admin", "password": PW}, **kw)
             ctx.add_init_script("try { if (!sessionStorage.getItem('kl')) { localStorage.clear(); sessionStorage.setItem('kl', '1');"
                                 " localStorage.setItem('mw-lang', 'de'); localStorage.setItem('mw-sheet', 'full'); } } catch (e) {}")
+            # «Meine Ansicht» (639r) keeps the folds per user ON THE PI: every device starts from the same clean view
+            ctx.request.post(base + "/api/ansicht", data={"seite": "build", "offen": [], "zu": []})
             pg = ctx.new_page()
             fe = []
             pg.on("pageerror", lambda e: fe.append(str(e)[:300]))
