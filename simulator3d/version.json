@@ -15,51 +15,51 @@
  },
  "pi": {
   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-  "ver": "3.101.0",
-  "size": 52252641,
-  "sha256": "4b8ea4ae8ef161a015ab81550b444ae554e86c41dd44ae19bb93aeb146be9365",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.101.0/MoveEyeSim3D_Pi.zip"
+  "ver": "3.102.0",
+  "size": 54091294,
+  "sha256": "a58d613b410a701c0a5ad0453f23c0f47589675a2509ed85e350704dc8b3a263",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.102.0/MoveEyeSim3D_Pi.zip"
  },
  "anhang": {
-  "ver": "3.101.0",
-  "version": "3D-5.101.0",
-  "name": "MoveEye Sim 3.101.0",
-  "notes": "Sim 3.101.0: Servo-Typ pro Achse (Kamerabild → Kopf (Servos) → Servo-Typ: MG90S/SG90 180°, FeeTech FT90M 280°, eigener – Felder nur bei «eigener»; FT90M = Schwenken ±140° im Kopf und in Bauen; mit MoveEye gilt dessen Servo) und «💾 DruckStudio herunterladen» in Bauen → Drucken → Platte zusammenstellen (neueste DruckStudio.exe auf GitHub, nur Windows) – wie MoveEye 4.89.0 / 4.90.0",
+  "ver": "3.102.0",
+  "version": "3D-5.102.0",
+  "name": "MoveEye Sim 3.102.0",
+  "notes": "Bauen: Gehäuse v7 Beta-1 (ungetestet) als dritte Wahl neben v6 (Standard), alle Knöpfe wie v6, Platte zusammenstellen mit v7",
   "mw_min": "3.55.0",
   "win": {
    "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-   "ver": "3.101.0",
-   "size": 73745477,
-   "sha256": "8699428970a547bb985651c52fbc6e1136ba751aa9bb7b97159688d3ac0c8a2d",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.101.0/MotionWatch3D_Simulator.zip"
+   "ver": "3.102.0",
+   "size": 75586228,
+   "sha256": "3738cdb8e1206733a4194a16cd2beda8355befae44a8073e5600d0b5cd4ab909",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.102.0/MotionWatch3D_Simulator.zip"
   },
   "linux": {
    "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-   "ver": "3.101.0",
-   "size": 67796330,
-   "sha256": "4ef734c5d55afce6aaffc0d441430b8f86d6ed37395ace232cf2d0e736dd3fa9",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.101.0/MoveEyeSim3D_Linux.zip"
+   "ver": "3.102.0",
+   "size": 69641791,
+   "sha256": "088cecd09913463e9061fbf47e7c4dc63d65fd94a262c92d51cbac28ee372bdc",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.102.0/MoveEyeSim3D_Linux.zip"
   },
   "web": {
    "file": "simulator3d/anhang/sim-web.zip",
-   "ver": "3.101.0",
-   "size": 96538707,
-   "sha256": "c5b6c37180c30082f7a66600f7e5c464faeaac01afe8e8919127e551242ce069",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.101.0/sim-web.zip"
+   "ver": "3.102.0",
+   "size": 100205244,
+   "sha256": "5a98d10b5acd0e2cb95779b8b6c826a3ac3d31cfcfc662a14ff820fea557544e",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.102.0/sim-web.zip"
   },
   "roboter": {
    "file": "simulator3d/anhang/roboter-web.zip",
-   "ver": "3.101.0",
-   "size": 11190980,
-   "sha256": "ebc1588c689d10d2045082f5c8ce1e5bb0664ba1e01150b3f6fe364a0f43badf",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.101.0/roboter-web.zip"
+   "ver": "3.102.0",
+   "size": 11191794,
+   "sha256": "9a5ad257cb1308cc2f575b40d5ffb39281c4fc4e4f8d0911d8c0b69c410a9bce",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.102.0/roboter-web.zip"
   },
   "grossvater": {
    "file": "simulator3d/anhang/grossvater-web.zip",
-   "ver": "3.101.0",
-   "size": 87492137,
-   "sha256": "6479507e556451d8cea641b85c15920e89a0571370e4df33cf95b7a9bdd98132",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.101.0/grossvater-web.zip"
+   "ver": "3.102.0",
+   "size": 91161582,
+   "sha256": "dd77c89700ab145002b2bec1a8ba0a7eedb69fac05f3d79ffa45342388269775",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.102.0/grossvater-web.zip"
   }
  }
 }
