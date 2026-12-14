@@ -12,6 +12,8 @@ Koordinaten: gebaut wie v6 im Modell (x quer, y vorne, z oben, Pan-Achse x = y =
 (x ab Stirnwand innen nach hinten, y ab linker Wand innen, z ab Boden aussen): x_b = AX - y, y_b = AY + x, z_b = z + 151,3
 (geprüft: Unterteil v6 im Modell z -151,28 … -63,31 / Netz 0 … 88,1; Deckel oben -57,3 / 94).
 
+Änderung 14.12.2026 21:13 (Besitzer): Rand nur vorne 1,5 mm kürzer (Tropfleiste), vorderer TPU-Streifen 1,5 mm schmaler.
+
     python3 beta7_transport.py              # STL (Einbau-Koordinaten) nach $BETA7_OUT
     python3 beta7_transport.py pruefen      # Aufsetzen, Luft, Band, Druckbett, Stopfen / TPU (Text)
     python3 beta7_transport.py bilder ZIEL  # Ansichten mit aufgesetzter Haube + Detail Band / Lüftungshaube
@@ -31,6 +33,9 @@ sys.path.insert(1, bt.V6)
 import haube6 as h6                                         # noqa: E402  (v6-Quelle, nur lesen)
 
 Z_OFF = 151.3                                               # Modell (v6-glb) -> Unterteil-Koordinaten
+# Besitzer 14.12.2026 21:13: «Bei der Haube kannst du auf die Kante etwas kürzen» -> Rand NUR VORNE 1,5 mm kürzer (stand auf der
+# Tropfleiste der Stirnwand auf: Leiste bis Unterteil-z 82,1, Rand ab 81,3). Vorderer TPU-Streifen 36 entsprechend 1,5 mm schmaler.
+VORNE_KUERZER = 1.5
 BAND_XB = (bt.AX - h6.BAND_Y - h6.BAND_W / 2, bt.AX - h6.BAND_Y + h6.BAND_W / 2)   # Band in Unterteil-x: 75 … 85
 
 
@@ -61,6 +66,7 @@ def haube_modell(mit_laschen=False):
     h = shell + plus + rb + pd
     h = h - h6.window_cut()
     h = h ^ h6.box3(-200, 200, -200, 200, h6.Z_BOT, 200)
+    h = h - h6.box3(-200, 200, h6.YFI - 0.5, 200, h6.Z_BOT - 1, h6.Z_BOT + VORNE_KUERZER)   # nur vorne kürzer
     return h + lst
 
 
@@ -84,11 +90,13 @@ def teil_stopfen():
 
 
 def tpu_streifen():
-    """TPU-Streifen 36 wie v6: 4 Stück innen am Rand (Prüfkörper: Rahmen 1,2 mm innen an der Wand, Höhe wie v6)."""
+    """TPU-Streifen 36 wie v6: 4 Stück innen am Rand (Prüfkörper: Rahmen 1,2 mm innen an der Wand, Höhe wie v6); der vordere
+    Streifen VORNE_KUERZER schmaler (bündig mit dem gekürzten Rand)."""
     hgt = -63.3 + 0.5 - h6.Z_BOT
     aussen = h6.box3(-h6.XI, h6.XI, h6.YBI, h6.YFI, h6.Z_BOT, h6.Z_BOT + hgt)
     innen = h6.box3(-h6.XI + h6.TPU_T, h6.XI - h6.TPU_T, h6.YBI + h6.TPU_T, h6.YFI - h6.TPU_T, h6.Z_BOT - 1, h6.Z_BOT + hgt + 1)
-    return nach_unterteil(aussen - innen)
+    r = (aussen - innen) - h6.box3(-200, 200, h6.YFI - h6.TPU_T - 0.01, 200, h6.Z_BOT - 1, h6.Z_BOT + VORNE_KUERZER)
+    return nach_unterteil(r)
 
 
 # ======================= PRÜFUNG ===================================================================
@@ -278,7 +286,7 @@ def pruefen():
     txt += ["", f"3 Druckbett X2D 256 × 256 × 260: {g[0]} × {g[1]} × {g[2]} mm -> {'passt' if ok else 'PASST NICHT'}; "
                 f"Überhang > 45° {ua:.0f} mm² (v6 mit Laschen {ua6:.0f} mm²), Dach unten, ohne Stützen wie v6"]
     # 4 Stopfen + TPU
-    txt += ["", "4 Stopfen 35 und TPU-Streifen 36 (aus v6, unverändert)"]
+    txt += ["", "4 Stopfen 35 (aus v6, unverändert) und TPU-Streifen 36 (vorderer Streifen 1,5 mm schmaler)"]
     txt.append(f"  Stopfen ∩ Haube {(st ^ h).volume():.2f} mm³ (Rastnasen 0,45 im Fenster wie v6), Stopfen ↔ Kopf SG90 "
                f"{st.min_gap(teile['Kopf SG90'], 15.0):.2f} mm, ↔ Kippgruppe {st.min_gap(teile['Lampen / Halter / Kamera (Kippgruppe v6)'], 15.0):.2f} mm")
     for k in ("Unterteil (v7 Beta, mit Lüftungshauben)", "Deckel FT90M"):
