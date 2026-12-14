@@ -64,12 +64,12 @@ def main(ziel):
                   (gesamt_ohne, 60, 25, "hinten rechts", bb)],
                  "Neu: Z-Labyrinth links (Auslass) und rechts (Einlass, gleiche Stelle wie v6), Tropfleiste über der Stirnwand, "
                  "Tropfnase über dem Taster (Rückwand), 4 Dome für die Regenhaube. Kopf SG90 / FT90M, Bügel, Lampen wie v6.")
-    bbh = ([-80, -55, -3], [172, 187, 295])                  # mit Haube (Dach bis z 290)
+    bbh = ([-80, -55, -3], [172, 187, 248])                  # mit Haube (Dach bis z 242)
     bilder_reihe(ziel, "01_Gesamt_mit_Regenhaube.png", "Gesamtansicht mit Regenhaube (Teil 42, nach Skizze A)",
                  [(gesamt_mit, -150, 22, "vorne links", bbh), (gesamt_mit, -30, 22, "vorne rechts", bbh),
                   (gesamt_mit, 40, 30, "hinten rechts", bbh)],
                  "Nach Skizze A: Dachrand rundum 115 mm um die Drehachse, hinten 5 mm über das Unterteil; vorne / seitlich offen "
-                 "(vor x 68), hinten grosser Bogen. Dachrand so hoch, dass die Sichtkegel bei ±45° / ±20° frei bleiben. "
+                 "(vor x 68), hinten grosser Bogen. Dachkante ca. 20 mm über dem Kopf (Skizze 14.12. 21:29). "
                  "Befestigung: 4 Laschen (x 72 / 145), M3 in Einpressmuttern seitlich.")
     # Schnitt: Haube in der Mitte (y = Achse) aufgeschnitten, Kopf in Grenzstellungen
     halb = haube - bt.B(-200, 300, bt.AY, 400, -10, 400)
@@ -80,8 +80,8 @@ def main(ziel):
         Mv = vf(mv)
         sz.append(([(T[0], T[1], GRAU), (L[0], L[1], HELL), (Mv[0], Mv[1], ORANGE), (Hh[0], Hh[1], HAUBE)], 90, 8, txt, bbh))
     bilder_reihe(ziel, "02_Regenhaube_Schnitt_Bewegung.png", "Regenhaube aufgeschnitten (von links): Kopf frei bis ±45° / ±20°",
-                 sz, "Gerechnet (beta7_pruefen.py, Teil B / D): Kopf, Bügel, Lampen berühren die Haube nie; Sichtkegel von Kamera, "
-                     "Wärmebild und Lampen bei ±45° / ±20° frei. Ohne Haube: FT90M ±140°, Neigen ±70° wie v6.")
+                 sz, "Gerechnet (beta7_pruefen.py, Teil B / D): Kopf, Bügel, Lampen berühren die Haube nie; Sichtkegel von Kamera und "
+                     "Wärmebild bei ±45° / −20 … +5° frei (Lampe weiss oben leicht angeschnitten). Ohne Haube: FT90M ±140°, Neigen ±70° wie v6.")
     # Regenhaube allein + Druckrichtung
     hd = bp.druck_lage(haube, bh.DRUCK_DREHUNG); Hd = vf(hd)
     bilder_reihe(ziel, "03_Regenhaube_Teil_42.png", "Teil 42 Regenhaube – Ansichten und Druckrichtung",
@@ -180,7 +180,7 @@ def _kegel_linien(ax, proj, name, schwenk, neigen, laenge=260.0):
     ax.plot(list(px[1:]) + [px[1]], list(py[1:]) + [py[1]], color=col, lw=0.8, ls="--")
 
 
-def haube_bilder(ziel, skizze=None):
+def haube_bilder(ziel, skizze=None, vergleich=None):
     """Einzelbilder der neuen Haube (Vorne, Seite, Oben, Schräg, Druckrichtung, Sichtkegel) und Vergleich mit Skizze A."""
     os.makedirs(ziel, exist_ok=True)
     haube = bh.teil_regenhaube()
@@ -188,7 +188,7 @@ def haube_bilder(ziel, skizze=None):
     H_, T, L = vf(haube), vf(tub), vf(lid)
     grund = vf(bp.bewegt(0, 0))
     szene = [(T[0], T[1], GRAU), (L[0], L[1], HELL), (grund[0], grund[1], ORANGE), (H_[0], H_[1], HAUBE)]
-    bb = ([-80, -55, 0], [172, 187, 292])
+    bb = ([-80, -55, 0], [172, 187, 248])
     W, Hh = 900, 900
     pfade = {}
     for name, az, el, titel in (("Haube_vorne.png", 180, 0, "Vorne"), ("Haube_seite.png", 90, 0, "Seite (vorne rechts, wie Skizze A)"),
@@ -209,11 +209,12 @@ def haube_bilder(ziel, skizze=None):
     speichern(fig, ziel, "Haube_druckrichtung.png"); pfade["Haube_druckrichtung.png"] = os.path.join(ziel, "Haube_druckrichtung.png")
     # Sichtkegel: Schwenken +45° / Neigen +20°
     for name, s, k, az, el, titel in (("Haube_sicht_schwenk45.png", 45, 0, 0, 89.5, "Schwenken +45°, Neigen 0 (von oben)"),
-                                     ("Haube_sicht_neigen20.png", 0, 20, 90, 0, "Schwenken 0, Neigen +20° (Seite)"),
-                                     ("Haube_sicht_45_20.png", 45, 20, 150, 18, "Schwenken +45°, Neigen +20° (schräg)")):
+                                     ("Haube_sicht_neigen5.png", 0, 5, 90, 0, "Schwenken 0, Neigen +5° (Seite)"),
+                                     ("Haube_sicht_neigen-20.png", 0, -20, 90, 0, "Schwenken 0, Neigen −20° (Seite)"),
+                                     ("Haube_sicht_45_5.png", 45, 5, 150, 18, "Schwenken +45°, Neigen +5° (schräg)")):
         mv = vf(bp.bewegt(k, s))
         sz = [(T[0], T[1], GRAU), (L[0], L[1], HELL), (mv[0], mv[1], ORANGE), (H_[0], H_[1], HAUBE)]
-        bbk = ([-140, -120, 0], [190, 250, 330])
+        bbk = ([-140, -120, 0], [190, 250, 280])
         img = rb.render(sz, az, el, W=W, H=Hh, bbox=bbk)
         fig = plt.figure(figsize=(W / 100, Hh / 100 + 0.6))
         ax = fig.add_axes([0, 0.02, 1, 0.9]); ax.imshow(img); ax.set_axis_off()
@@ -230,13 +231,13 @@ def haube_bilder(ziel, skizze=None):
         sk = mpimg.imread(skizze)
         vo = mpimg.imread(pfade["Haube_vorne.png"]); se = mpimg.imread(pfade["Haube_seite.png"])
         fig = plt.figure(figsize=(24, 9.5))
-        ax = fig.add_axes([0.0, 0.08, 0.5, 0.82]); ax.imshow(sk); ax.set_axis_off(); ax.set_title("Skizze A (abgemacht)", fontsize=13)
+        ax = fig.add_axes([0.0, 0.08, 0.5, 0.82]); ax.imshow(sk); ax.set_axis_off(); ax.set_title("Skizze (freigegeben)", fontsize=13)
         ax = fig.add_axes([0.5, 0.04, 0.25, 0.88]); ax.imshow(vo); ax.set_axis_off(); ax.set_title("neu: Vorne", fontsize=13)
         ax = fig.add_axes([0.75, 0.04, 0.25, 0.88]); ax.imshow(se); ax.set_axis_off(); ax.set_title("neu: Seite (vorne rechts)", fontsize=13)
-        fig.text(0.01, 0.03, "Gleich wie Skizze A: symmetrisch, Dachrand rundum R 115, vorne weit vorstehend, Seiten unter dem Dach offen, "
-                 "Wangen nach unten schmaler, hinten grosser Bogen bis zur hinteren Gehäusekante, Tropfkanten am Dachrand und unten. "
-                 "Anders: Dach liegt höher (Sichtkegel ±45° / ±20° frei), Dachfläche eben (Druck ohne Stützen).", fontsize=10)
-        p = os.path.join(os.path.dirname(skizze), "vergleich_skizzeA.png")
+        fig.text(0.01, 0.03, "Wie Skizze: symmetrisch, Dachrand rundum R 115, Dachkante ca. 20 mm über dem Kopf, vorne weit vorstehend, "
+                 "Seiten unter dem Dach offen, Wangen nach unten schmaler, hinten grosser Bogen, Tropfkanten am Dachrand und unten; "
+                 "Dachfläche eben (Druck ohne Stützen).", fontsize=10)
+        p = vergleich or os.path.join(os.path.dirname(skizze), "vergleich_skizzeA.png")
         fig.savefig(p, dpi=90); plt.close(fig); print(" ", p)
         pfade["vergleich"] = p
     return pfade
@@ -244,6 +245,7 @@ def haube_bilder(ziel, skizze=None):
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--haube":
-        haube_bilder(sys.argv[2] if len(sys.argv) > 2 else "/tmp/beta7_haube", sys.argv[3] if len(sys.argv) > 3 else None)
+        haube_bilder(sys.argv[2] if len(sys.argv) > 2 else "/tmp/beta7_haube", sys.argv[3] if len(sys.argv) > 3 else None,
+                     sys.argv[4] if len(sys.argv) > 4 else None)
     else:
         main(sys.argv[1] if len(sys.argv) > 1 else "/tmp/beta7_vorschau")

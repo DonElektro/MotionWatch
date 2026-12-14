@@ -1,10 +1,12 @@
 """MoveEye Gehäuse v7 BETA – Regenhaube (Teil 42), NEU nach der abgemachten Skizze A (Besitzer 14.12.2026 20:13 / 20:14 / 20:39 / 20:42).
 
+Neu 14.12. 21:29 (Skizze Haube42_Skizze_neu.png, freigegeben): Dachkante ca. 20 mm über dem Kopf, Haube ca. 155 mm hoch; Sicht frei
+nur noch Schwenken ±45°, Neigen −20° … +5° (nach oben gekürzt, Besitzer 21:21); unteres Dach nicht.
 Entscheide (wörtlich im Auftrag): symmetrisch links/rechts; Grundkonzept / Silhouette wie Skizze A, nicht haargenau; Dachrand rundum
 gleich weit (R 115 um die Drehachse, hinten bis 5 mm über das Unterteil); vorne Dach weit vorstehend wie ein Mützenschild, darunter
 seitlich OFFEN; hinten grosser Bogen vom Dach hinunter zur hinteren Gehäusekante; Seitenwangen nach unten schmaler (Trompete);
 alles gross gerundet (R 20–30), keine fixen Winkel; Tropfkanten am Dachrand und unten am Gehäuse; ohne Stützen druckbar;
-Ausschnitt so, dass bei Schwenken ±45° / Neigen ±20° die Sichtkegel von Kamera, Wärmebild und Lampen frei sind.
+Ausschnitt so, dass bei Schwenken ±45° / Neigen −20 … +5° die Sichtkegel von Kamera und Wärmebild frei sind.
 
 Form (je Richtung θ um die Pan-Achse ein Profil in der Ebene (ρ, z); θ = 0 hinten (+x), θ = 180° vorne (−x)):
   Schürze senkrecht über dem Deckelrand (z 84 … 96, 0,8 Luft, unten Tropfnase) -> schräg auf r ≥ R_MITTE (frei für Kopf / Bügel)
@@ -36,11 +38,11 @@ R_MITTE_INNEN = 74.0                                        # ab der Schräge in
 R_RAND = 115.0                                              # Dachrand um die Drehachse (Variante A)
 RAND_HINTEN = 5.0                                           # hinten: so weit über das Unterteil
 DACH_NEIGUNG = 2.0                                          # Grad, Dachfläche nach hinten fallend (Ablauf; Druck: Fläche aufs Bett)
-Z_DACH_VORNE = 290.0                                        # Dachfläche aussen über dem vorderen Rand (x = AX − R_RAND)
-# Höhe des Dachrands (Nase) je Richtung θ (Grad, 0 hinten, 180 vorne). Vorne / seitlich aus den Sichtkegeln: Unterkante der
-# Tropflippe (Rand − 3,5) mind. 4 mm über der Hüllfläche aller Kegel (Kamera, Wärmebild, Lampen) bei ±45° / ±20°.
-RAND_Z = [(0.0, 105.0), (20.0, 122.0), (40.0, 165.0), (60.0, 222.0), (80.0, 256.0), (90.0, 264.0), (100.0, 272.0),
-          (110.0, 279.0), (120.0, 283.0), (135.0, 284.0), (180.0, 284.0)]
+Z_DACH_VORNE = 242.0                                        # Dachfläche aussen über dem vorderen Rand (x = AX − R_RAND)
+# Höhe des Dachrands (Nase) je Richtung θ (Grad, 0 hinten, 180 vorne). Skizze (Besitzer 14.12. 21:29): Dachkante ca. 20 mm über
+# dem Kopf (Kopf oben z ~203), vorne und seitlich gleich hoch; Haube ca. 155 mm hoch. Sicht frei bei Schwenken ±45°, Neigen −20 … +5°
+# für Kamera und Wärmebild (Unterkante Tropflippe = Rand − 3,3 über der Hüllfläche); Lampe weiss oben leicht angeschnitten.
+RAND_Z = [(0.0, 105.0), (20.0, 122.0), (40.0, 160.0), (60.0, 200.0), (75.0, 221.0), (90.0, 227.0), (180.0, 227.0)]
 X_AUSSCHNITT = 68.0                                         # Seiten offen vor x 68 (Sichtkegel bis x 64,9 + 3)
 AUSSCHNITT_BOGEN = (14.0, 250.0)                            # Kante nach oben als Bogen nach hinten: +14 mm bis z 250
 TROPF_LIPPE = 3.0                                           # Tropfkante am Dachrand (nach unten)
@@ -48,6 +50,7 @@ LASCHEN_X = (72.0, 145.0)                                   # vorne 72 statt 20 
 LASCHE_B, LASCHE_Z = 14.0, 80.0                             # Breite, Mitte der Schraube (Dom im Unterteil)
 N_THETA = 360
 M_PROFIL = 420
+R_BOGEN_HINTEN = 45.0                                       # hinten: Bogen unten, darüber gerade unter der Druckgrenze
 RHO_ENDE = 25.0                                             # Profile enden hier auf der Dachfläche; die Mitte schliesst eine Scheibe
 UEBERHANG_REGEL = 47.0                                      # Grad gegen die Dachflächen-Normale (Druckrichtung) + 2° Reserve
 DRUCK_DREHUNG = [0.0, 180.0 - DACH_NEIGUNG, 0.0]            # Dachfläche nach unten aufs Bett
@@ -216,7 +219,15 @@ def profil(theta, rand):
     g = math.radians(max(bevel_min(theta) + 1.0, 30.0))
     fe = math.pi / 2 - g                                   # Bogenwinkel bis zur Steigung g
     R = drop / (math.sin(fe) - TA * c * (1.0 - math.cos(fe)))
-    bogen = [(rt - R * (1 - math.cos(a)), zr + R * math.sin(a)) for a in np.linspace(0, fe, 40)[1:]]
+    if R > R_BOGEN_HINTEN:
+        # hinten: Bogen R_BOGEN_HINTEN, dann gerade mit Steigung g bis zur Dachfläche (weiter Bogen wie Skizze, druckbar)
+        bogen = [(rt - R_BOGEN_HINTEN * (1 - math.cos(a)), zr + R_BOGEN_HINTEN * math.sin(a)) for a in np.linspace(0, fe, 30)[1:]]
+        ra_, za_ = bogen[-1]
+        rk = (za_ + math.tan(g) * ra_ - zp(0.0)) / (math.tan(g) - TA * c)
+        gerade = [(ra_ + (rk - ra_) * t, za_ + math.tan(g) * (ra_ - (ra_ + (rk - ra_) * t))) for t in np.linspace(0, 1, 30)[1:]]
+        bogen = bogen + gerade
+    else:
+        bogen = [(rt - R * (1 - math.cos(a)), zr + R * math.sin(a)) for a in np.linspace(0, fe, 40)[1:]]
     pk = bogen[-1]
     pe = (RHO_ENDE, zp(RHO_ENDE))
     oben = _verrunden([bogen[-2], pk, pe], [3.0])
@@ -357,7 +368,7 @@ SENSOREN = {
     "Lampe IR": ((13.8, -60.2, -17.0), (66.0, 41.0), 20.0),
 }
 SICHT_SCHWENK = (-45.0, -30.0, -15.0, 0.0, 15.0, 30.0, 45.0)
-SICHT_NEIGEN = (-20.0, -10.0, 0.0, 10.0, 20.0)
+SICHT_NEIGEN = (-20.0, -10.0, 0.0, 5.0)          # Besitzer 14.12. 21:21: Sicht nach oben gekürzt
 SICHT_L = 330.0
 
 
@@ -390,8 +401,8 @@ def sicht(name, schwenk, neigen, extra=0.0):
 
 
 def sicht_pruefen(haube, extra_max=12.0):
-    """je Sensor: Überschneidung (mm³) bei ±45° / ±20°, kleinster Abstand (mm) und Winkelreserve (Grad, um so viel könnte der
-    Kegel ringsum grösser sein, bevor er die Haube berührt)."""
+    """je Sensor: Überschneidung (mm³) bei Schwenken ±45° / Neigen −20 … +5°, kleinster Abstand (mm) und Winkelreserve (Grad, um so
+    viel könnte der Kegel ringsum grösser sein, bevor er die Haube berührt; negativ = angeschnitten, so viel kleiner wäre frei)."""
     erg = {}
     for name in SENSOREN:
         vol, gap, reserve, wo = 0.0, 99.0, 99.0, None
@@ -403,7 +414,13 @@ def sicht_pruefen(haube, extra_max=12.0):
                 if g < gap:
                     gap, wo = g, (s, k)
         # Winkelreserve in der engsten Stellung und den Grenzstellungen
-        for s, k in {wo, (45.0, 20.0), (-45.0, 20.0), (45.0, -20.0), (-45.0, -20.0), (0.0, 20.0)}:
+        for s, k in {wo, (45.0, 5.0), (-45.0, 5.0), (45.0, -20.0), (-45.0, -20.0), (0.0, 5.0)}:
+            if (sicht(name, s, k) ^ haube).volume() >= 1e-3:          # angeschnitten: um wie viel müsste der Kegel kleiner sein?
+                lo, hi = -extra_max, 0.0
+                for _ in range(8):
+                    m = 0.5 * (lo + hi)
+                    lo, hi = (lo, m) if (sicht(name, s, k, m) ^ haube).volume() >= 1e-3 else (m, hi)
+                reserve = min(reserve, lo); continue
             lo, hi = 0.0, extra_max
             if (sicht(name, s, k, hi) ^ haube).volume() < 1e-3:
                 reserve = min(reserve, hi); continue
