@@ -102,6 +102,9 @@ func _ready() -> void:
 func _v6_ab_werk() -> bool:
 	"""«Mein Bau»: the choice 5.4 / v6 of this computer («» = none: the standard; mw-v6standard: v6 when bau.json says so)"""
 	var gw := str(mein.get("geh", ""))
+	if gw == "v7" and v6 != null and V6.hat_linie("v7"):   # real-v7-beta1: the remembered line v7 beta (next to v6)
+		v6.lade_linie("v7")
+		return v6.ok()
 	if V6.nur():                                       # 08.12.2026 (Besitzer): only v6 is offered
 		return v6 != null and v6.ok()
 	return (gw == "v6" or (gw == "" and V6.std())) and v6 != null and v6.ok()
@@ -792,6 +795,8 @@ func _title_text() -> String:
 	var t := T.t("Bauen – Gehäuse v%s") % ("5.3" if v53 else "5.2" if v52 else DATA.VERSION)
 	if v6 != null and v6.on:
 		t = T.t("Bauen – Gehäuse v6") if V6.std() else T.t("Bauen – Gehäuse v6 Beta (ungetestet)")
+		if v6.linie == "v7":
+			t = T.t("Bauen – Gehäuse v7 Beta (ungetestet)")
 	var ver := str(main.get("VERSION")) if main != null and main.get("VERSION") != null else ""
 	return t + ("  ·  " + T.t("Stand MoveEye %s") % ver if ver != "" else "")
 
@@ -844,16 +849,20 @@ func prev_step() -> void:
 
 
 func set_case(k: String) -> void:
-	"""mw-werkstatt-v6-beta: «v5» = Gehäuse 5.4 (Standard) | «v6» = Gehäuse v6 Beta (ungetestet); remembered in «Mein Bau»"""
+	"""mw-werkstatt-v6-beta: «v5» = Gehäuse 5.4 (Standard) | «v6» = Gehäuse v6 Beta (ungetestet); remembered in «Mein Bau»;
+	real-v7-beta1: «v7» = Gehäuse v7 Beta (ungetestet), the same window and buttons as v6 (werkstatt_v6.gd lade_linie)"""
 	if einzel != null and einzel.mode != "" and is_open():
 		einzel.set_mode("")
-	if V6.nur():                                       # 08.12.2026 (Besitzer): 5.4 is not offered any more - always v6
+	if k == "v7" and not V6.hat_linie("v7"):
 		k = "v6"
-	mein["geh"] = "v6" if k == "v6" else "v5"
+	if V6.nur() and k == "v5":                         # 08.12.2026 (Besitzer): 5.4 is not offered any more - always v6
+		k = "v6"
+	mein["geh"] = k if k in ["v6", "v7"] else "v5"
 	if V6.std():
 		mein["geh_v6std"] = true                         # mw-v6standard: the one-time switch to v6 is done (an own choice stays)
 	_mein_save()
-	v6.set_on(k == "v6")
+	v6.lade_linie("v7" if k == "v7" else "v6")
+	v6.set_on(k == "v6" or k == "v7")
 	sel = ""
 	step = 0
 	if is_open():
@@ -1021,7 +1030,7 @@ func _mein_load() -> void:
 		if d is Dictionary:
 			mein["var"] = d.get("var", {}) if d.get("var", {}) is Dictionary else {}
 			mein["done"] = d.get("done", []) if d.get("done", []) is Array else []
-			mein["geh"] = "v6" if str(d.get("geh", "")) == "v6" else "v5"   # mw-werkstatt-v6-beta: 5.4 (standard) or v6 beta
+			mein["geh"] = str(d.get("geh", "")) if str(d.get("geh", "")) in ["v6", "v7"] else "v5"   # mw-werkstatt-v6-beta: 5.4 or v6; real-v7-beta1: v7
 			# mw-v6standard (Besitzer 08.12.2026, F7): when v6 becomes the standard, every computer switches ONCE to v6 (also a
 			# remembered 5.4); afterwards 5.4 can be chosen again and stays (geh_v6std marks that the switch is done)
 			mein["geh_v6std"] = bool(d.get("geh_v6std", false))

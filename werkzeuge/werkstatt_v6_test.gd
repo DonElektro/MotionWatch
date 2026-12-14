@@ -94,7 +94,8 @@ func _teil1() -> void:
 		i = W.control({"do": "case", "value": "v5"})
 		eq("5.4 (ältere Version) wählbar" if not nur else "nur v6: 5.4 lässt sich nicht wählen", i["v6"]["on"], nur)
 	if nur:                                           # 08.12.2026 (Besitzer): 5.4 wird nicht mehr angeboten
-		eq("nur v6: keine Auswahl 5.4 / v6", (W.v6._ui["case_row"] as Control).visible, false)
+		# real-v7-beta1 (14.12.2026): the row shows «v6 · v7 Beta» – 5.4 is still not offered
+		eq("nur v6: keine Auswahl 5.4", (W.v6._ui["case_v5"] as Control).visible, false)
 		var pk: Array = W.v6.pakete()
 		eq("nur v6: 3 Pakete", pk.size(), 3)
 		for p in pk:

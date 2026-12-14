@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9674 (Stellen: 13456)
-Übersetzt: en 9674, fr 9674, it 9674, rm 9674
+Texte gesamt: 9683 (Stellen: 13466)
+Übersetzt: en 9683, fr 9683, it 9683, rm 9683
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 572 Stellen
 Nicht mehr im Code (noch in texte.json): 521
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36059, schlüssel 28692, keine Wörter 18651, index 12718, technisch 4646, doc 3310, einheit 401, log 239, html 214, englisch 152, stringname 137, pfad 129, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36071, schlüssel 28697, keine Wörter 18695, index 12719, technisch 4649, doc 3312, einheit 401, log 239, html 214, englisch 152, stringname 137, pfad 129, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -45,19 +45,19 @@ Pro Datei (Texte / davon dynamische Stellen):
   abenteuer_action.gd       83     1
   gameplus.gd               83     5
   erkunden_camp.gd          83     4
+  werkstatt.gd              82     1
   kit_k1_daten.gd           82     0
-  werkstatt.gd              81     1
   objects.gd                81     0
   objekte_neu.gd            80     0
   maggie_gefahr.gd          79     0
   maggie_zwei.gd            78     0
   diagnose.gd               76    10
   kids.gd                   74     1
+  werkstatt_v6.gd           73     2
   explore.gd                73     4
   pruefstand.gd             72     8
   feedback.gd               69    18
   geschichten.gd            68     0
-  werkstatt_v6.gd           66     2
   abenteuer_zweit.gd        66     0
   bib_berg.gd               64     0
   spielbereich.gd           63     0
@@ -109,10 +109,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   fotomodus.gd              38     0
   mikrofon.gd               37     0
   simreal.gd                37     0
+  werkstatt_unterlagen.gd    37     2
   gamemore.gd               36     1
   maggie_vorfuehrung.gd     35     7
   erkunden_hund.gd          35     2
-  werkstatt_unterlagen.gd    35     2
   fenster.gd                34     0
   gameziele.gd              34     0
   devtool_notizen.gd        34     1
@@ -1553,14 +1553,14 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   diagnose.gd:146  ' · Version '
   diagnose.gd:158  'MoveEye: '
   diagnose.gd:217  ' · QR'
-  werkstatt.gd:1295  'keine'
+  werkstatt.gd:1304  'keine'
   werkstatt_einzel.gd:481  ': PETG'
   werkstatt_einzel.gd:485  '  ·  Brim: '
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:679  '&lang='
-  werkstatt_v6.gd:806  'keine'
-  werkstatt_v6.gd:1017  'keine'
+  werkstatt_v6.gd:862  'keine'
+  werkstatt_v6.gd:1075  'keine'
   bergtal_aussicht.gd:485  'von'
   bergtal_aussicht.gd:664  'von'
   bergtal_aussicht.gd:1287  'Abzeichen: '
@@ -1812,4 +1812,4 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   update.gd:139  '\n\nWird in %d s automatisch installiert, danach startet der Simulator neu.'
   update.gd:324  'Update hat nicht geklappt: '
   werkstatt_unterlagen.gd:108  'Offen'
-  werkstatt_unterlagen.gd:231  'Keine'
+  werkstatt_unterlagen.gd:234  'Keine'
