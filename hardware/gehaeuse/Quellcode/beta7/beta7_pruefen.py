@@ -165,6 +165,27 @@ def main(schnell=False):
             f"  3 Überhang > 45° (ohne Bettfläche): {e42['ueberhang_mm2']:.0f} mm² (davon Rille fürs Gummiband = 12-mm-Brücke am Bett, Rest Rundung R 3)",
             "  Sicht: " + ", ".join(f"{nm} " + ("OK" if e["ueberschneidung_mm3"] < 1e-3 else f"angeschnitten {-e['reserve_grad']:.1f}°")
                                     for nm, e in sk.items())]
+    # --- E U-Teil vorne (45) ---
+    u = teile["45"]
+    schr = bh.schrauben_modell()
+    txt += ["", "E – U-Teil vorne 45 (an Haube 42 verschraubt): Kollision, Sicht, Stirnwand"]
+    for nm, o in (("Unterteil", tub), ("Deckel", lid), ("Regenhaube 42", haube)):
+        txt.append(f"  U-Teil ∩ {nm}: {schnitt(u, o):.1f} mm³, kleinster Abstand {u.min_gap(o, 10.0):.2f} mm")
+    gu = min(u.min_gap(bewegt(k, s), 40.0) for s in range(-45, 46, 15) for k in (-20, -10, 0, 5, 10, 20))
+    erg["kollision"]["u_teil_kopf_min_abstand"] = round(gu, 2)
+    txt.append(f"  U-Teil ↔ Kopf/Bügel/Lampen (Schwenken ±45°, Neigen −20 … +20°): kleinster Abstand {gu:.1f} mm  "
+               + ("OK" if gu >= 2.0 else "FEHLER"))
+    for nm in bh.SENSOREN:
+        v = max(schnitt(bh.sicht(nm, s, k), bt.U(u, schr)) for s in bh.SICHT_SCHWENK for k in bh.SICHT_NEIGEN)
+        txt.append(f"  {nm:12s}: U-Teil + Schrauben im Sichtkegel {v:.1f} mm³  " + ("OK" if v < 1e-3 else "FEHLER"))
+    ww = bh.sicht_weitwinkel()
+    v = schnitt(ww, bt.U(u, haube, schr))
+    txt.append(f"  Weitwinkel (102° × 67°, 12° nach oben): Haube + U-Teil im Bild {v:.1f} mm³, Abstand {u.min_gap(ww, 30.0):.1f} mm  "
+               + ("OK" if v < 1e-3 else "FEHLER"))
+    for k in ("pir", "mic", "irled", "wcam"):
+        o = bt.v6_manifold("i_" + k)
+        txt.append(f"  Stirnwand {k}: U-Teil {schnitt(u, o):.1f} mm³, Abstand {u.min_gap(o, 30.0):.1f} mm")
+    txt += ["", "Einkauf Beta v7 (zusätzlich zu v6):"] + [f"  {n} × {t} – {z}" for n, t, z in bt.EINKAUF_BETA7]
     # --- A ohne Haube ---
     txt += ["", "A – ohne Regenhaube: Schwenken ±140° (FT90M 280°), Neigen ±70°"]
     stat = {"Unterteil": tub, "Deckel": lid}

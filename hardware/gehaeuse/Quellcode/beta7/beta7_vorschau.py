@@ -189,7 +189,10 @@ def haube_bilder(ziel, skizze=None, vergleich=None):
     grund = vf(bp.bewegt(0, 0))
     Bd = vf(bh.band_modell()[0])                              # Gummiband (straff, schwarz)
     BAND = (0.12, 0.12, 0.12)
-    szene = [(T[0], T[1], GRAU), (L[0], L[1], HELL), (grund[0], grund[1], ORANGE), (H_[0], H_[1], HAUBE), (Bd[0], Bd[1], BAND)]
+    Ut, Sc = vf(bh.teil_u_vorne()), vf(bh.schrauben_modell())  # U-Teil vorne 45 (grün), Schrauben
+    UF, SF = (0.2, 0.65, 0.35), (0.25, 0.25, 0.25)
+    szene = [(T[0], T[1], GRAU), (L[0], L[1], HELL), (grund[0], grund[1], ORANGE), (H_[0], H_[1], HAUBE), (Bd[0], Bd[1], BAND),
+             (Ut[0], Ut[1], UF), (Sc[0], Sc[1], SF)]
     bb = ([-80, -55, -3], [172, 187, 248])
     W, Hh = 900, 900
     pfade = {}
@@ -209,13 +212,26 @@ def haube_bilder(ziel, skizze=None, vergleich=None):
     fig.text(0.02, 0.97, "Druckrichtung: Dachfläche unten auf dem Bett (umgedreht), ohne Stützen", fontsize=13, weight="bold", va="top")
     fig.text(0.02, 0.93, "Druckraum %.1f × %.1f × %.1f mm (Bambu X2D 256 × 256 × 260)" % (lo[3] - lo[0], lo[4] - lo[1], lo[5] - lo[2]), fontsize=10, va="top")
     speichern(fig, ziel, "Haube_druckrichtung.png"); pfade["Haube_druckrichtung.png"] = os.path.join(ziel, "Haube_druckrichtung.png")
+    # U-Teil 45: Druckrichtung und Stossstelle
+    ud = bp.druck_lage(bh.teil_u_vorne(), [0, -90, 0]); Ud = vf(ud); lo = ud.bounding_box()
+    img1 = rb.render([(Ud[0], Ud[1], UF)], -120, 25, W=W, H=Hh)
+    img2 = rb.render([(T[0], T[1], GRAU), (L[0], L[1], HELL), (H_[0], H_[1], HAUBE), (Ut[0], Ut[1], UF), (Sc[0], Sc[1], SF)],
+                     -90, 0, W=W, H=Hh, bbox=([30, -20, 70], [110, 10, 130]))
+    fig = plt.figure(figsize=(2 * W / 100, Hh / 100 + 0.6))
+    for i, (im, t) in enumerate(((img1, "Druck: auf der Stirnfläche liegend, ohne Stützen (%.0f × %.0f × %.0f mm)"
+                                  % (lo[3] - lo[0], lo[4] - lo[1], lo[5] - lo[2])),
+                                 (img2, "Stoss links: geschäftet 1:1,3, 2 Schrauben 3 × 10 (x 72 / 82, z 105)"))):
+        ax = fig.add_axes([i / 2, 0.02, 0.5, 0.9]); ax.imshow(im); ax.set_axis_off(); ax.set_title(t, fontsize=11)
+    fig.text(0.01, 0.97, "U-Teil vorne 45 (grün) an Regenhaube 42", fontsize=13, weight="bold", va="top")
+    speichern(fig, ziel, "U_Teil_druck_stoss.png"); pfade["U_Teil_druck_stoss.png"] = os.path.join(ziel, "U_Teil_druck_stoss.png")
     # Sichtkegel: Schwenken +45° / Neigen +20°
     for name, s, k, az, el, titel in (("Haube_sicht_schwenk45.png", 45, 0, 0, 89.5, "Schwenken +45°, Neigen 0 (von oben)"),
                                      ("Haube_sicht_neigen5.png", 0, 5, 90, 0, "Schwenken 0, Neigen +5° (Seite)"),
                                      ("Haube_sicht_neigen-20.png", 0, -20, 90, 0, "Schwenken 0, Neigen −20° (Seite)"),
                                      ("Haube_sicht_45_5.png", 45, 5, 150, 18, "Schwenken +45°, Neigen +5° (schräg)")):
         mv = vf(bp.bewegt(k, s))
-        sz = [(T[0], T[1], GRAU), (L[0], L[1], HELL), (mv[0], mv[1], ORANGE), (H_[0], H_[1], HAUBE), (Bd[0], Bd[1], BAND)]
+        sz = [(T[0], T[1], GRAU), (L[0], L[1], HELL), (mv[0], mv[1], ORANGE), (H_[0], H_[1], HAUBE), (Bd[0], Bd[1], BAND),
+              (Ut[0], Ut[1], UF), (Sc[0], Sc[1], SF)]
         bbk = ([-140, -120, 0], [190, 250, 280])
         img = rb.render(sz, az, el, W=W, H=Hh, bbox=bbk)
         fig = plt.figure(figsize=(W / 100, Hh / 100 + 0.6))

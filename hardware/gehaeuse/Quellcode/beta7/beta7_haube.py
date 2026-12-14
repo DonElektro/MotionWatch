@@ -15,8 +15,11 @@ Form (je Richtung θ um die Pan-Achse ein Profil in der Ebene (ρ, z); θ = 0 hi
   Dachfläche eben, DACH_NEIGUNG nach hinten geneigt (Wasser läuft nach hinten ab; beim Druck liegt sie auf dem Bett).
   Seiten: vor X_AUSSCHNITT ist alles unter dem Dachrand weg (Sichtkegel), der Ring läuft dort unter 45° aus (druckbar).
 Die nötige Höhe des Dachrands vorne kommt aus den Sichtkegeln (sicht_*), nicht aus der Skizze – siehe Bericht / beta7_pruefen.py.
-Befestigung: Gummiband quer übers Dach und unter dem Boden durch (Besitzer 14.12. 22:22 / 22:23), keine Schrauben, keine Laschen;
+Befestigung: Gummiband quer übers Dach und unter dem Boden durch (Besitzer 14.12. 22:22 / 22:23), keine Laschen;
 Rille in der Dachfläche und Kerbe in der Tropflippe bei x 75 … 85 (wie Transporthaube 34).
+U-Teil vorne (Teil 45, Besitzer 14.12. 23:26): Schürze vor x 68 als eigenes Teil, Stoss schräg geschäftet 1:1,3, je Seite innen ein
+Steg auf dem Deckel; 4 Kunststoffschrauben 3 × 10 (2 je Seite, x 72 / 82, z 105, waagrecht von aussen durch die Haubenwand Ø 3,4
+in den Steg, Kernloch Ø 2,5) – die einzigen Schrauben; unten 45°-Abrisskante statt Tropfnase (Druck auf der Stirnfläche liegend).
 
     python3 beta7_haube.py           # STL-Kennzahlen (in Einbau-Koordinaten des Unterteils)
 """
@@ -337,13 +340,74 @@ def band_rille():
     return cut, plus
 
 
+def _ohne_bohrungen():
+    if "ohne" not in _ROH:
+        h, schneid = haube_roh()
+        cut, plus = band_rille()
+        h = bt.U(h, plus ^ _dach_innen())
+        h = bt.D(h, schneid ^ seiten_schneider(), *cut)
+        teile = h.decompose()                               # Splitter ohne Volumen (Schnittkanten) weglassen
+        _ROH["ohne"] = max(teile, key=lambda t: t.volume()) if len(teile) > 1 else h
+    return _ROH["ohne"]
+
+
 def teil_regenhaube():
-    h, schneid = haube_roh()
-    cut, plus = band_rille()
-    h = bt.U(h, plus ^ _dach_innen())
-    h = bt.D(h, schneid ^ seiten_schneider(), *cut)
-    teile = h.decompose()                                   # Splitter ohne Volumen (Schnittkanten) weglassen
-    return max(teile, key=lambda t: t.volume()) if len(teile) > 1 else h
+    return bt.D(_ohne_bohrungen(), *u_schrauben_loecher(U_LOCH_HAUBE, -14.0, -3.0))
+
+
+# ---------------- U-Teil vorne (Teil 45) ----------------
+U_STOSS = X_AUSSCHNITT                                      # Stoss an der Wangen-Vorderkante (Ring geschäftet 1:1,3)
+U_OBEN = 95.0                                               # Schürze vorne oben (unter der Hüllfläche der Sichtkegel)
+U_SCHRAUBEN_X, U_SCHRAUBEN_Z = (72.0, 82.0), 105.0          # Kunststoffschraube 3 × 10, waagrecht von aussen
+U_LOCH_HAUBE, U_KERNLOCH = 3.4, 2.5
+U_STEG_Y = (0.0, 6.0)                                       # Steg innen (linke Seite), steht auf dem Deckel (z 94,2)
+U_STEG_X, U_STEG_Z = (64.0, 86.0), (94.2, 109.0)
+U_SCHAEFT_LUFT = 0.6
+
+
+def _spiegel(m):
+    return m.mirror([0, 1, 0]).translate([0, bt.LY, 0])
+
+
+def u_schrauben_loecher(d, y0, y1):
+    c = [bt.CY(x, U_SCHRAUBEN_Z, y0, y1, d, 24) for x in U_SCHRAUBEN_X]
+    return c + [_spiegel(m) for m in c]
+
+
+def teil_u_vorne():
+    """Schürze vorne (vor dem Stoss) mit 45°-Abrisskante unten, je Seite Kappe + Steg (wachsen unter 45°, Druck auf der
+    Stirnfläche liegend ohne Stützen), Anlage am Steg folgt genau der Haubenwand; Kernlöcher für die Schrauben."""
+    if "u" in _ROH:
+        return _ROH["u"]
+    thetas = np.linspace(0, 2 * math.pi, N_THETA, endpoint=False)
+    secs = []
+    for th in thetas:
+        ri, ra = _koerper_r(th, LUFT), _koerper_r(th, LUFT + T_WAND)
+        secs.append(np.array([(ri, Z_UNTEN + T_WAND), (ri, U_OBEN), (ra, U_OBEN), (ra, Z_UNTEN)]))   # unten 45° innen hoch
+    ring = _loft(secs, thetas) ^ bt.B(-60.0, U_STOSS, -60.0, 200.0, 0.0, 200.0)
+    y0, y1 = U_STEG_Y
+    z0, z1 = U_STEG_Z
+    kappe = bt.hull(bt.B(U_STOSS - 12.0, U_STOSS - 11.9, -bt.WALL - LUFT - T_WAND, -bt.WALL - LUFT, z0, U_OBEN),
+                    bt.B(U_STEG_X[0], U_STOSS, -bt.WALL - LUFT - T_WAND, y1, z0, z0 + 2.8))
+    steg = bt.hull(bt.B(U_STEG_X[0], U_STEG_X[0] + 0.1, y0, y1, z0, z0 + 2.8), bt.B(U_STEG_X[0] + 10.0, U_STEG_X[1], y0, y1, z0, z1))
+    anlage = bt.hull(bt.B(U_STOSS + 0.6, U_STEG_X[1], -10.0, y0 + 0.1, U_SCHRAUBEN_Z - 2.5, U_SCHRAUBEN_Z + 3.0),
+                     bt.B(U_STOSS + 0.6, U_STEG_X[1], y0 - 0.1, y0 + 0.1, U_SCHRAUBEN_Z - 7.0, U_SCHRAUBEN_Z + 3.0))
+    seite = bt.U(kappe, steg, anlage)
+    zt = Z_RING + 0.4
+    schaeft = bt._prisma([(U_STOSS - (zt - (Z_UNTEN - 1.0)) / 1.3 - U_SCHAEFT_LUFT, Z_UNTEN - 1.0), (U_STOSS + 60.0, Z_UNTEN - 1.0),
+                          (U_STOSS + 60.0, zt), (U_STOSS - U_SCHAEFT_LUFT, zt)], -50.0, -bt.WALL - LUFT + 0.3, "y")
+    u = bt.D(bt.U(ring, seite, _spiegel(seite)), schaeft, _spiegel(schaeft), _ohne_bohrungen(),
+             *u_schrauben_loecher(U_KERNLOCH, -8.0, 8.0))
+    _ROH["u"] = max(u.decompose(), key=lambda t: t.volume())
+    return _ROH["u"]
+
+
+def schrauben_modell():
+    """4 Kunststoffschrauben 3 × 10 (Kopf Ø 5,6 × 2,5 aussen an der Haubenwand) – nur für Bilder / Prüfung."""
+    s = []
+    for x in U_SCHRAUBEN_X:
+        s += [bt.CY(x, U_SCHRAUBEN_Z, -11.6, -9.1, 5.6, 24), bt.CY(x, U_SCHRAUBEN_Z, -9.2, 0.8, 3.0, 16)]
+    return bt.U(*s, *[_spiegel(m) for m in s])
 
 
 def _dach_innen():
@@ -396,6 +460,18 @@ def sicht_pyramide(name, schwenk, neigen, extra=0.0):
     w = bt.kipp_nach_welt(np.array(pts), -neigen, schwenk)          # gleiche Drehrichtung wie beta7_pruefen.bewegt()
     spitze = bt.kipp_nach_welt(np.array([[x, y, z]]), -neigen, schwenk)[0]
     return mf.Manifold.hull_points(w.tolist()), spitze
+
+
+def sicht_weitwinkel(L=200.0):
+    """Weitwinkel (Camera Module 3 Wide, Stirnwand): Linse x −3,9 / y 66 / z 65, laut v6-Modell 12° nach OBEN geneigt (Kommentar
+    in v6_entwurf sagt «nach unten» – offen), Bildfeld 102° × 67°."""
+    a = math.radians(12.0)
+    o = np.array([-3.9, 66.0, 65.0])
+    ax = np.array([-math.cos(a), 0, math.sin(a)]); up = np.array([math.sin(a), 0, math.cos(a)]); ri = np.array([0.0, 1.0, 0.0])
+    th, tv = math.tan(math.radians(51.0)), math.tan(math.radians(33.5))
+    pts = [o + np.array([0, dy, dz]) for dy, dz in ((-4, 0), (4, 0), (0, -4), (0, 4))]
+    pts += [o + L * (ax + sy * th * ri + sz * tv * up) for sy in (-1, 1) for sz in (-1, 1)]
+    return mf.Manifold.hull_points([list(map(float, p)) for p in pts])
 
 
 def _koerper_huelle():
