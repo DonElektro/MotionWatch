@@ -8,11 +8,28 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   - **Veröffentlichen NUR über `werkzeuge/release.py`** (Besitzer 09.12.2026 17:30, alle drei Spuren; die `rel_*.sh` /
     `pub.sh` nicht mehr direkt): `python3 werkzeuge/release.py --zweig real-x --commit <gemeldeter Commit> --schluessel <Datei>`
     (Sim dazu `--notiz "…"`, Gehäuse ohne Schlüssel), vorher `--probe` (schreibt nichts, zeigt jeden Schritt und was rot wäre).
-    Hält beim ersten Rot hart an: Geheimnis-Scan des Commits → Spur + «nur eine Version unterwegs» → **volles** CI genau dieses
-    Commits (Lauf mit «Themen: alle»; fehlt er, startet es `--start --voll`) → main nur per fast-forward → Signieren (danach nur
+    Hält beim ersten Rot hart an: Geheimnis-Scan des Commits → Spur + «nur eine Version unterwegs» → **grünes CI genau dieses
+    Commits, je nach Spur** (Besitzer 13.12.2026, siehe unten) → main nur per fast-forward → Signieren (danach nur
     `versions.json`, Sim auch `simulator3d/version.json` geändert) → `release_pruefen.py --ohne-ci` → Push → CI des
-    Signier-Commits auf main beobachten (Rot = laut, Exit 4; blockiert nicht, weil der Inhalt voll grün war) → «Zuletzt
+    Signier-Commits auf main beobachten (Rot = laut, Exit 4; blockiert nicht, weil der Inhalt grün war) → «Zuletzt
     veröffentlicht: MoveEye … · Sim … · Gehäuse …». Nie Befehle mit «;» an einen Push hängen. Test: `release_skript_test.py`.
+  - **Welches CI vor dem Release** (Besitzer 13.12.2026, Fragebogen: «Vor einer MoveEye-Veröffentlichung: Voller Test bleibt
+    Pflicht», «Sim-/Gehäuse-/Werkzeug-/Text-Releases nur nach Thema»): `release.py` liest die Art des Laufs aus dem Job
+    «Auswahl» (Zeile «Art: …», `ci_auswahl.py ARTEN`).
+    - 📷 **MoveEye dabei** (allein, Stufe 1 oder zusammen mit dem Gehäuse): **volles** CI (Art «voll»; fehlt es, startet es
+      `ci_status.sh <zweig> --start --voll`). Ein Lauf nach Thema zählt nicht.
+    - 🎮 / 🧩 / 🔧 / 📝 **nur Sim, nur Gehäuse, nur Werkzeuge (`--spur keine`), reine Texte**: grünes CI **nach Thema** genügt
+      (Art «thema»: betroffene Gruppen + Grundprüfungen, verglichen mit main; ein voller Lauf zählt auch). Fehlt es, startet es
+      einen Lauf nach den Regeln (`--start` ohne `--voll`). Nie zählen «doppelt» (gleicher Commit wie main) und «probe».
+    - Der neueste fertige Lauf, der zählt, entscheidet (rot bleibt rot, auch wenn ein älterer grün war).
+  - **CI auf main nach dem Release** (Besitzer 13.12.2026: «Nach Veröffentlichung auf main nur Grundprüfungen + Signatur»):
+    `ci_auswahl.py` erkennt den **Signier-Commit** an seiner **Dateiliste** (genau ein Elternteil, nur `versions.json` /
+    `simulator3d/version.json`, nur geändert – dieselbe Liste `SIGNIER_DATEIEN` wie `release.py` / `release_pruefen.py`) und
+    verlangt ein grünes CI seines Inhalts-Commits: dann laufen nur die Grundprüfungen (basis, basis-2, Simulator-Texte) und der
+    Job «Signatur» (Selbsttest MIT Signaturen, `versionen.py --pruefen`), ohne Export. Ein Push eines schon grün geprüften Commits
+    (z. B. der Inhalt von Sim / Gehäuse / Werkzeugen, den `release.py` vor dem Signieren nach main schiebt) = nur Grundprüfungen.
+    Alles andere auf main, von Hand und **jede Nacht: ALLES** (Nachtlauf 01:37 UTC). Ist der Nachtlauf rot: sofort melden,
+    Fehler beheben, neue Version.
   - **Veröffentlichtes nie neu bauen** (Besitzer 07.12.2026): `bauen.py --neue-version` bricht ab, wenn eine Datei aus
     versions.json (Programmdatei oder Zusatz-ZIP) nicht mehr zu ihrer signierten Prüfsumme passt – meist hat ein gemergter
     Helfer-Zweig die damals aktuelle Version neu gebaut; dann `git checkout origin/main -- <dateien>` und neu starten.

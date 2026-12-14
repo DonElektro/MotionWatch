@@ -1,4 +1,4 @@
-#@ MoveEye – Teil 639we: Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpfe «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen / verschieben, × in der gemeinsamen Hülle MWFX), darunter der Hinweis «Offen» (offene Punkte der Verkabelung, 5 Sprachen); Software «📘 Einrichtung Raspberry Pi», Wartung «💾 SSD statt Speicherkarte» (Dokument lesbar, ×); Drucken «🔧 Nachrüsten (provisorisch)» (Taster-Führung + Stopfen: STL laden, Material, Druck, Einbau, Vorschau / Skizze). Daten aus 639ve und GEH_BAU «nachruesten». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639we: Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpfe «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen / verschieben, × in der gemeinsamen Hülle MWFX), darunter der Hinweis «Offen» (offene Punkte der Verkabelung, 5 Sprachen); Software «📘 Einrichtung Raspberry Pi», Wartung «💾 SSD statt Speicherkarte» (Dokument lesbar, ×); Drucken «🔧 Spezialteile (provisorisch)» (Taster-Führung + Stopfen, Kopf + Seitendeckel SG90, Dreh-Servo-Adapter, K1–K4: STL laden, Platte «Zusatzteile», «entfällt mit der Gehäuse-Beta»). Daten aus 639ve und GEH_BAU «nachruesten». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: gehaeuse, programm
 #@ Einstieg: wu_bild() (/build/unterlagen/<id>.jpg), wu_datei() (/build/nachruesten/<name>.stl), _639we_routes() (in ROUTE_HOOKS),
 #@   WU_JS (window.wuOpen / WU_API, #wu-nr), wu_selftest;
@@ -9,7 +9,8 @@
 #@ Entscheide: «Zwei Knöpfe oben im Reiter «Verkabeln»»; «MoveEye und Simulator» (gleiches Aussehen); dazu verknüpft «Pin-Belegung +
 #@   Stromlaufplan (Verkabeln)», «Offene Punkte Verkabelung (Hinweis)», «Einrichtung Raspberry Pi (Software)», «SSD statt Speicherkarte
 #@   (Wartung)» (Besitzer, Fragebogen 13.12.2026 12:07–12:12); Taster-Teile: «Ich will dieses Teil auch in der Werkstatt verfügbar
-#@   haben», «Drucken: als «Nachrüsten (provisorisch)»», «MoveEye und Simulator» (Besitzer 13.12.2026 12:59–13:04)
+#@   haben», «Drucken: als «Nachrüsten (provisorisch)»», «MoveEye und Simulator» (Besitzer 13.12.2026 12:59–13:04); Name ««Spezialteile
+#@   (provisorisch)»», Anleitungen «Ja, in fr / it / rm / en» (Besitzer 13.12.2026 14:46–15:12)
 # ----------------------------------------------------------------------------
 # Auftrag «real-werkstatt-unterlagen» (Besitzer 13.12.2026). Schon vorhandene Unterlagen, die noch nicht in der Werkstatt verknüpft
 # waren, kommen in die passenden Reiter von «Bauen» – dasselbe im Simulator (simulator3d/scripts/werkstatt_unterlagen.gd).
@@ -28,7 +29,8 @@
 #     nur auf Deutsch – in den anderen Sprachen steht ein Hinweis darüber.
 #   * «Einrichtung Raspberry Pi» steht im Reiter Software (Wahl des Besitzers «(Software)»; dort stehen schon die Schritte zum
 #     Aufsetzen des Pi), «SSD statt Speicherkarte» in Wartung.
-#   * «Nachrüsten (provisorisch)» (Besitzer 13.12.2026, Gehäuse 6.3.5): eigener Abschnitt #wu-nr am Ende von Drucken (sichtbar mit v6
+#   * «Spezialteile (provisorisch)» (bis 4.85 «Nachrüsten», Besitzer 13.12.2026; ab 4.86.0 / Gehäuse 6.3.6 mit Kopf + Seitendeckel SG90,
+#     Dreh-Servo-Adapter 2,5 mm, K1–K4 aus dem v6-ZIP, Platte «Zusatzteile»; grosse STL von GitHub mit Grösse + SHA-256, wu_datei): eigener Abschnitt #wu-nr am Ende von Drucken (sichtbar mit v6
 #     und 5.4: Klasse g6 + nr6), Daten aus bau.json «nachruesten» (GEH_BAU, 5 Sprachen): Hinweis «wird später fest ins Gehäuse
 #     übernommen», je Teil Name, Masse, Material, Druck und «⬇ STL laden» (/build/nachruesten/<name>.stl aus WU_DATEIEN, 639ve –
 #     der Pi braucht kein Repository), «Dazu braucht es», «Einbau» Schritt für Schritt, Vorschau und Skizze (gleiche Ansicht wie
@@ -65,6 +67,10 @@ _HX_WU = {
     "Dimensions": ("Masse", "Dimensions", "Dimensioni", "Dimensiuns"),
     "Also needed": ("Dazu braucht es", "Il faut aussi", "Serve anche", "Ultra da quai dovri"),
     "Fitting": ("Einbau", "Montage", "Montaggio", "Muntadi"),
+    "Download 3MF": ("3MF laden", "Télécharger le 3MF", "Scarica 3MF", "Chargiar 3MF"),
+    "This file comes from GitHub the first time – no connection?": ("Diese Datei kommt beim ersten Mal von GitHub – keine Verbindung?",
+        "Ce fichier vient de GitHub la première fois – pas de connexion ?", "Questo file arriva da GitHub la prima volta – nessuna connessione?",
+        "Questa datoteca vegn l'emprima giada da GitHub – nagina colliaziun?"),
 }
 hx_register(_HX_WU)
 GEH_KEYS = sorted(set(GEH_KEYS) | set(_HX_WU))           # German texts of the page (I18N.de, 639w geh_page)
@@ -91,7 +97,9 @@ WU_CSS = (".wu-bar{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}.wu-bar
           "#wu-nr .nrb img{width:min(260px,100%);border-radius:10px;border:1px solid var(--line);background:#fff;cursor:zoom-in}"
           "#wu-nr ol,#wu-nr ul{padding-left:20px;margin:4px 0}#wu-nr li{margin:3px 0;font-size:13px}#wu-nr a.big{display:inline-block;padding:7px 12px;"
           "border-radius:10px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}"
-          "#wu-nr .nrd2{display:none;margin-top:4px}@media (max-width:640px){#wu-nr .nrd{display:none}#wu-nr .nrd2{display:block}}\n")
+          "#wu-nr .nrd2{display:none;margin-top:4px}@media (max-width:640px){#wu-nr .nrd{display:none}#wu-nr .nrd2{display:block}}"
+          "#wu-nr .nre{font-size:12px;color:#b8860b;margin-top:3px}#wu-nr .nrp{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;"
+          "display:flex;flex-direction:column;gap:6px;align-items:flex-start}\n")
 
 
 def _wu_knopf(i):
@@ -133,24 +141,31 @@ if (window.MW_OFFLINE) document.documentElement.classList.add("wu-off");      //
 (function () { const ul = $("wu-offen-l"); if (!ul) return; ul.textContent = "";
   (WU.offen || []).forEach(o => { const li = document.createElement("li"); li.dataset.id = o.id; li.append(X(o.text));
     const s = document.createElement("small"); s.textContent = X(o.pins); li.appendChild(s); ul.appendChild(li); }); })();
-// «Nachrüsten (provisorisch)» in Drucken (bau.json «nachruesten», GB of 639w)
+// «Spezialteile (provisorisch)» in Drucken (bau.json «nachruesten», GB of 639w; bis 4.85 «Nachrüsten»)
 (function () { const box = $("wu-nr"), N = (typeof GB !== "undefined" && GB && GB.nachruesten) || null; if (!box || !N) return;
   const E = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   box.textContent = ""; box.hidden = false;
   box.appendChild(E("h2", "", X(N.titel))); box.appendChild(E("div", "nrh", "⚠ " + X(N.hinweis)));
+  const PL = N.platte || null, PF = PL && (WU.dateien || {})[PL.datei];
+  if (PL && PF && !window.MW_OFFLINE) {                                  // the plate «Zusatzteile» (X2D) with all special parts
+    const pb = E("div", "nrp"); pb.append(E("b", "", "🖨 " + X(PL.titel)), E("div", "mut", X(PL.text)));
+    const a = E("a", "big", "⬇ " + tt("Download 3MF")); a.href = "/build/nachruesten/" + PL.datei; a.setAttribute("download", PL.datei); a.id = "wu-nr-platte"; pb.appendChild(a);
+    box.appendChild(pb); }
   (N.gruppen || []).forEach(g => {
     box.appendChild(E("div", "nrg", X(g.titel))); box.appendChild(E("div", "mut", X(g.text)));
     const bb = E("div", "nrb noprint");
     (g.bilder || []).forEach((b, i) => { if (!(WU.bilder || {})[b.id]) return;
       if (i === 0) { const im = E("img"); im.src = "/build/unterlagen/" + b.id + ".jpg?v=" + String(WU.bilder[b.id].sha256).slice(0, 12); im.alt = X(b.titel);
-        im.loading = "lazy"; im.id = "wu-nr-img"; im.onclick = () => open(b.id); if (!window.MW_OFFLINE) bb.appendChild(im); }
+        im.loading = "lazy"; im.id = "wu-nr-img-" + b.id; im.onclick = () => open(b.id); if (!window.MW_OFFLINE) bb.appendChild(im); }
       const k = E("button", "sec", (b.ic || "") + " " + X(b.titel)); k.type = "button"; k.id = "wu-b-" + b.id; k.dataset.wu = b.id; k.onclick = () => open(b.id);
       if (!window.MW_OFFLINE) bb.appendChild(k); });
     if (bb.childNodes.length) box.appendChild(bb);
     const tb = E("table", "gb"), hr = E("tr"); [tt("Part"), tt("Material"), tt("Printing"), ""].forEach((h, i) => hr.appendChild(E("th", i === 2 ? "nrd" : "", h))); tb.appendChild(hr);
     (g.teile || []).forEach(p => { const tr = E("tr"), c1 = E("td"); c1.append(E("b", "", X(p.name)), E("div", "mut", X(p.masse) + " · " + (p.stueck || 1) + " ×"), E("div", "mut nrd2", X(p.druck)));
-      const c4 = E("td", "r"); const f = (WU.dateien || {})[p.datei];
-      if (f && !window.MW_OFFLINE) { const a = E("a", "big", "⬇ " + tt("Download STL")); a.href = "/build/nachruesten/" + p.datei; a.setAttribute("download", p.datei); a.dataset.datei = p.datei; c4.appendChild(a); }
+      if (N.entfaellt) c1.appendChild(E("div", "nre", "⏳ " + X(N.entfaellt)));
+      const c4 = E("td", "r"), v6 = p.quelle === "v6", f = v6 || (WU.dateien || {})[p.datei];
+      if (f && !window.MW_OFFLINE) { const a = E("a", "big", "⬇ " + tt("Download STL")); a.href = v6 ? "/build/v6beta/datei/" + p.datei : "/build/nachruesten/" + p.datei;
+        a.setAttribute("download", p.datei.split("/").pop()); a.dataset.datei = p.datei; c4.appendChild(a); }
       tr.append(c1, E("td", "q", X(p.material)), E("td", "n nrd", X(p.druck)), c4); tb.appendChild(tr); });
     box.appendChild(tb);
     if ((g.material || []).length) { box.appendChild(E("div", "nrg", tt("Also needed"))); const ul = E("ul"); g.material.forEach(m => ul.appendChild(E("li", "", X(m)))); box.appendChild(ul); }
@@ -198,10 +213,11 @@ function open(id) {
   if (cur) close();
   const bild = !!(WU.bilder || {})[id];
   cur = id; view.hidden = false; view.dataset.wu = id;
-  zb.hidden = !bild; ctl.hidden = !bild; doc.hidden = bild; note.hidden = bild || lang() === "de";
+  const H = (WU.html || {})[id] || {};                                    // documents: de + translations (fr / it / rm / en, 4.86.0)
+  zb.hidden = !bild; ctl.hidden = !bild; doc.hidden = bild; note.hidden = bild || lang() === "de" || !!H[lang()];
   if (bild) { img.alt = X(m.titel); const u = "/build/unterlagen/" + id + ".jpg?v=" + String(m.sha256 || "").slice(0, 12);
     if (img.getAttribute("src") !== u) img.src = u; else start(); }
-  else doc.innerHTML = (WU.html || {})[id] || "";                        // HTML from werkstatt_unterlagen.py (escaped Markdown)
+  else doc.innerHTML = H[lang()] || H.de || "";                          // HTML from werkstatt_unterlagen.py (escaped Markdown)
   const hide = [...document.querySelectorAll("main > *")].filter(e => e !== view);
   lvl = MWFX.level(view, {ic: m.ic, title: X(m.titel), back: () => close(), hide});
   if (!lvl) { view.hidden = true; cur = ""; return false; }
@@ -250,14 +266,53 @@ def wu_bild(i):
     return b if len(b) == e[1] else None
 
 
-def wu_datei(name):
-    """the bytes of an STL of «Nachrüsten» (639ve WU_DATEIEN; None = unknown name or no data zip)"""
+WU_RAW = {"url": "https://raw.githubusercontent.com/DonElektro/MotionWatch/main/"}   # tests: a local server (the pins stay)
+_WU_DL_LOCK = threading.Lock()
+
+
+def wu_datei(name, timeout=60):
+    """the bytes of a file of «Spezialteile» (STL, plate 3MF) or None: small ones are in 639ve (WU_DATEIEN), big ones (Kopf SG90 …)
+    come like the print files: the repository, else the cache, else once from GitHub – only with exactly the size + SHA-256 of 639ve
+    (inside the signed data); another file is thrown away (4.86.0, Besitzer: «STL im Repository, Abruf wie Druckdateien»)"""
     import base64
+    import hashlib
     e = WU_DATEIEN.get(name) if isinstance(WU_DATEIEN, dict) else None
-    if not e or len(e) < 3 or not e[2]:
+    if e and len(e) >= 3 and e[2]:
+        b = base64.b64decode(e[2])
+        return b if len(b) == e[1] else None
+    m = ((WU_DATEN.get("meta") or {}).get("dateien") or {}).get(name) if isinstance(WU_DATEN, dict) else None
+    if not m or not m.get("abruf"):
         return None
-    b = base64.b64decode(e[2])
-    return b if len(b) == e[1] else None
+    ok = lambda b_: b_ is not None and len(b_) == m["groesse"] and hashlib.sha256(b_).hexdigest() == m["sha256"]
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), *m["quelle"].split("/"))
+    for p_ in (here, os.path.join(geh_cache_dir(), "spezialteile", name)):
+        try:
+            with open(p_, "rb") as f_:
+                b_ = f_.read()
+            if ok(b_):
+                return b_
+        except OSError:
+            pass
+    from urllib.parse import quote
+    with _WU_DL_LOCK:
+        try:
+            with urllib.request.urlopen(_upd_request(WU_RAW["url"] + quote(m["quelle"])), timeout=timeout) as r:
+                b_ = r.read(m["groesse"] + 1)
+        except Exception as ex:
+            log_event("sys", "Spezialteile: %s not fetched (%s)" % (name, ex))
+            return None
+        if not ok(b_):
+            log_event("sys", "Spezialteile: %s from GitHub does not fit the pin – thrown away" % name)
+            return None
+        cp = os.path.join(geh_cache_dir(), "spezialteile", name)
+        try:
+            os.makedirs(os.path.dirname(cp), exist_ok=True)
+            with open(cp + ".part", "wb") as f_:
+                f_.write(b_)
+            os.replace(cp + ".part", cp)
+        except OSError:
+            pass
+        return b_
 
 
 def _639we_routes(app, reply, body):                      # + 639we: the pictures of «Bauen» → Verkabeln, the STL of «Nachrüsten»
@@ -265,9 +320,15 @@ def _639we_routes(app, reply, body):                      # + 639we: the picture
 
     @app.route("/build/nachruesten/<name>")
     def wu_datei_(name):
-        b_ = wu_datei(name) if re.fullmatch(r"[A-Za-z0-9_]{1,40}\.stl", name or "") else None
-        return Response(b_, mimetype="model/stl", headers={"Content-Disposition": 'attachment; filename="MoveEye_Nachruesten_%s"' % name,
-                                                           "Cache-Control": "private, max-age=86400"}) if b_ else Response("no", 404)
+        if not re.fullmatch(r"[A-Za-z0-9_]{1,60}\.(stl|3mf)", name or ""):
+            return Response("no", 404)
+        b_ = wu_datei(name)
+        if b_ is None:
+            known = name in (((WU_DATEN.get("meta") or {}).get("dateien")) or {})
+            return Response(tr("This file comes from GitHub the first time – no connection?") if known else "no", 503 if known else 404, mimetype="text/plain")
+        fn = name if name.startswith("MoveEye_") else "MoveEye_Spezialteile_" + name
+        return Response(b_, mimetype="model/stl" if name.endswith(".stl") else "model/3mf",
+                        headers={"Content-Disposition": 'attachment; filename="%s"' % fn, "Cache-Control": "private, max-age=86400"})
 
     @app.route("/build/unterlagen/<name>.jpg")
     def wu_bild_(name):
@@ -282,24 +343,34 @@ ROUTE_HOOKS.append(_639we_routes)                         # Phase 2 (P8a): the w
 _HELP_WU = {
     "de": "<b>Unterlagen:</b> in Verkabeln oben «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, mit zwei Fingern zoomen, "
           "ziehen = verschieben, × schliesst), darunter «Offen» mit den noch ungeklärten Punkten; in Software «📘 Einrichtung Raspberry Pi», "
-          "in Wartung «💾 SSD statt Speicherkarte». In Drucken «🔧 Nachrüsten (provisorisch)»: Führung und Stopfen für den Taster PSW des "
-          "X1206 (STL laden, Einbau Schritt für Schritt) – wird später fest ins Gehäuse übernommen.",
+          "in Wartung «💾 SSD statt Speicherkarte». In Drucken «🔧 Spezialteile (provisorisch)»: Taster-Führung + Stopfen, Kopf + "
+          "Seitendeckel SG90, Dreh-Servo-Adapter 2,5 mm, Klebehalter K1–K4 (STL laden, Druckplatte «Zusatzteile»; entfallen mit der Gehäuse-Beta), "
+          "darunter «🧩 Platte zusammenstellen»: Teile anhaken, Menge, «Auf Platte verteilen» = 3MF für den Bambu X2D, «An DruckStudio senden», "
+          "wenn DruckStudio auf diesem Rechner läuft. Die Anleitungen «Einrichtung Raspberry Pi» und «SSD» gibt es in allen 5 Sprachen.",
     "en": "<b>Documents:</b> in Wiring at the top «📌 Pin assignment (Pi 5)» and «⚡ Circuit diagram» (large picture, zoom with two fingers, "
           "drag = move, × closes), below «Still open» with the points not yet clarified; in Software «📘 Setting up the Raspberry Pi», "
-          "in Maintenance «💾 SSD instead of memory card» (documents in German). In Printing «🔧 Retrofit (provisional)»: guide and plug for "
-          "the PSW button of the X1206 (download STL, fitting step by step) – will later be built firmly into the case.",
+          "in Maintenance «💾 SSD instead of memory card» In Printing «🔧 Special parts (provisional)»: button guide + plug, head + side cover "
+          "SG90, rotary servo adapter 2.5 mm, glue-in holders K1–K4 (download STL, print plate «Extra parts»; dropped with the case beta), below "
+          "«🧩 Put together a print plate»: tick parts, quantity, «Spread on plate» = 3MF for the Bambu X2D, «Send to DruckStudio» when DruckStudio "
+          "runs on this computer.",
     "fr": "<b>Documents :</b> dans Câblage en haut «📌 Brochage (Pi 5)» et «⚡ Schéma électrique» (grande image, zoom à deux doigts, "
           "glisser = déplacer, × ferme), dessous «En suspens» avec les points pas encore clarifiés ; dans Logiciel «📘 Installation du "
-          "Raspberry Pi», dans Entretien «💾 SSD au lieu de la carte mémoire» (documents en allemand). Dans Impression «🔧 Équipement ultérieur "
-          "(provisoire)» : guide et bouchon pour le bouton PSW du X1206 (télécharger le STL, montage étape par étape) – sera intégré plus tard au boîtier.",
+          "Raspberry Pi», dans Entretien «💾 SSD au lieu de la carte mémoire» Dans Impression «🔧 Pièces spéciales (provisoires)» : guide de bouton + bouchon, "
+          "tête + couvercle latéral SG90, adaptateur servo 2,5 mm, supports à coller K1–K4 (télécharger le STL, plateau «Pièces supplémentaires» ; "
+          "disparaissent avec la bêta du boîtier), dessous «🧩 Composer un plateau» : cocher les pièces, quantité, «Répartir sur le plateau» = 3MF "
+          "pour la Bambu X2D, «Envoyer à DruckStudio» si DruckStudio tourne sur cet ordinateur.",
     "it": "<b>Documenti:</b> in Cablaggio in alto «📌 Piedinatura (Pi 5)» e «⚡ Schema elettrico» (immagine grande, zoom con due dita, "
           "trascina = sposta, × chiude), sotto «In sospeso» con i punti non ancora chiariti; in Software «📘 Configurazione del Raspberry Pi», "
-          "in Manutenzione «💾 SSD invece della scheda di memoria» (documenti in tedesco). In Stampa «🔧 Aggiunte successive (provvisorie)»: guida e "
-          "tappo per il pulsante PSW dell'X1206 (scarica STL, montaggio passo per passo) – sarà integrato più tardi nella custodia.",
+          "in Manutenzione «💾 SSD invece della scheda di memoria» In Stampa «🔧 Pezzi speciali (provvisori)»: guida del pulsante + tappo, testa + "
+          "coperchio laterale SG90, adattatore servo 2,5 mm, supporti da incollare K1–K4 (scarica STL, piatto «Pezzi aggiuntivi»; spariscono con la "
+          "beta della custodia), sotto «🧩 Comporre un piatto»: spuntare i pezzi, quantità, «Distribuire sul piatto» = 3MF per la Bambu X2D, "
+          "«Invia a DruckStudio» se DruckStudio gira su questo computer.",
     "rm": "<b>Documents:</b> en Cablar survart «📌 Occupaziun dals pins (Pi 5)» e «⚡ Schema electric» (maletg grond, zoom cun dus dets, "
           "trair = spustar, × serra), sutvart «Anc avert» cun ils puncts anc betg sclerids; en Software «📘 Installaziun dal Raspberry Pi», "
-          "en Mantegniment «💾 SSD empè da la carta da memoria» (documents per tudestg). En Stampar «🔧 Equipar suenter (provisoric)»: guida e "
-          "zaffer per il buttun PSW dal X1206 (chargiar STL, muntadi pass per pass) – vegn pli tard integrà fix en la chascha.",
+          "en Mantegniment «💾 SSD empè da la carta da memoria» En Stampar «🔧 Parts spezialas (provisoricas)»: guida dal buttun + zaffer, chau + "
+          "cuvercle lateral SG90, adapter servo 2,5 mm, tegniders da tschollar K1–K4 (chargiar STL, platta «Parts supplementaras»; crodan davent cun "
+          "la beta da la chascha), sutvart «🧩 Cumponer ina platta»: marcar las parts, quantitad, «Distribuir sin la platta» = 3MF per la Bambu X2D, "
+          "«Trametter a DruckStudio», sche DruckStudio gira sin quest computer.",
 }
 
 
@@ -325,7 +396,8 @@ def wu_selftest():
         b = wu_bild(i)
         assert b and b[:3] == b"\xff\xd8\xff" and hashlib.sha256(b).hexdigest() == e[0] == WU_DATEN["meta"]["bilder"][i]["sha256"], ("picture", i)
     assert {"pinout", "strom"} <= set(WU_BILDER) and {"einrichtung", "ssd"} <= set(WU_DATEN["doks"]), "documents of 639ve"
-    assert all(WU_DATEN["doks"][k] and "<script" not in WU_DATEN["doks"][k].lower() for k in WU_DATEN["doks"]), "documents: HTML without scripts"
+    assert all(set(d_) >= {"de", "en", "fr", "it", "rm"} and all(h_ and "<script" not in h_.lower() for h_ in d_.values())
+               for d_ in WU_DATEN["doks"].values()), "documents: 5 languages, HTML without scripts"
     assert WU_DATEN["meta"]["offen"] and all(all(o["text"].get(L_) for L_ in ("de", "en", "fr", "it", "rm")) for o in WU_DATEN["meta"]["offen"]), "open points: 5 languages"
     for k_ in _HX_WU:
         assert DE.get(k_) and all(TRX[L_].get(k_) for L_ in ("fr", "it", "rm")), k_
@@ -340,6 +412,12 @@ def wu_selftest():
     assert N and 'id="wu-nr"' in html and html.index('id="p-drucken"') < html.index('id="wu-nr"') < html.index('id="p-montage"'), "Drucken: «Nachrüsten»"
     for g_ in N.get("gruppen", []):
         for p_ in g_.get("teile", []):
+            if p_.get("quelle") == "v6":                    # K1–K4: the files of the v6 ZIP
+                assert p_["datei"] in geh6_namen(), ("v6 file", p_["datei"])
+                continue
+            if (WU_DATEN["meta"]["dateien"].get(p_["datei"]) or {}).get("abruf"):   # big ones: fetched; only the pin here
+                assert re.fullmatch(r"[0-9a-f]{64}", WU_DATEN["meta"]["dateien"][p_["datei"]]["sha256"]), ("pin", p_["datei"])
+                continue
             b_ = wu_datei(p_["datei"])
             assert b_ and hashlib.sha256(b_).hexdigest() == WU_DATEN["meta"]["dateien"][p_["datei"]]["sha256"], ("STL", p_["datei"])
             assert all(str(p_.get(k_) if isinstance(p_.get(k_), str) else (p_.get(k_) or {}).get(L_, "")).strip()

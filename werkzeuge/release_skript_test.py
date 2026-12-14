@@ -6,7 +6,9 @@
 Baut je Fall ein Wegwerf-Repository mit einem lokalen «origin» (bare), ersetzt die Werkzeuge (bauen.py, geheimnis_scan.py,
 release_pruefen.py …) durch kleine Stellvertreter und GitHub durch ein Ersatz-CI. Prüft:
   · jeder rote Schritt hält HART an (Exit ≠ 0, danach läuft kein Werkzeug mehr, origin/main bleibt wie er war)
-  · ohne grünes VOLLES CI des Inhalts-Commits wird nie gepusht (Lauf nach Thema zählt nicht; Voll-Lauf wird gestartet)
+  · MoveEye: ohne grünes VOLLES CI des Inhalts-Commits wird nie gepusht (Lauf nach Thema zählt nicht; Voll-Lauf wird gestartet)
+  · nur Sim / Gehäuse / Werkzeuge / Texte (Besitzer 13.12.2026): ein grüner Lauf NACH THEMA genügt (ein voller auch); «doppelt» /
+    «probe» zählen nie; fehlt er, wird ein Lauf nach den Regeln gestartet (nicht --voll); MoveEye + Gehäuse braucht weiter VOLL
   · kein fast-forward (main weiter) -> Stopp statt ungeprüftem Merge-Stand
   · Signieren ändert mehr als versions.json -> Stopp
   · nur eine Version unterwegs, Spur-Erkennung (MoveEye / Sim / Gehäuse), «Zuletzt veröffentlicht: …»
@@ -102,6 +104,12 @@ class ErsatzCI:
             self.runs.append(self.nach_start)
         return 0 if self.nach_start else 2
 
+    def thema_starten(self, zweig, sha):
+        self.aufrufe.append(("thema_starten", zweig, sha))
+        if self.nach_start:
+            self.runs.append(self.nach_start)
+        return 0 if self.nach_start else 2
+
     def sim_pakete(self, ver):
         self.aufrufe.append(("sim_pakete", ver))
         return 0
@@ -110,6 +118,10 @@ class ErsatzCI:
 VOLL_GRUEN = {"id": 11, "status": "completed", "conclusion": "success", "voll": True, "createdAt": "2026-12-09T10:00:00Z", "zweig": "real-x"}
 TEIL_GRUEN = {"id": 10, "status": "completed", "conclusion": "success", "voll": False, "createdAt": "2026-12-09T09:00:00Z", "zweig": "real-x"}
 VOLL_ROT = dict(VOLL_GRUEN, id=12, conclusion="failure", createdAt="2026-12-09T11:00:00Z")
+THEMA_GRUEN = dict(TEIL_GRUEN, id=13, art="thema")                  # with the line «Art: thema» (from 13.12.2026)
+THEMA_ROT = dict(THEMA_GRUEN, id=14, conclusion="failure", createdAt="2026-12-09T12:00:00Z")
+DOPPELT_GRUEN = dict(TEIL_GRUEN, id=15, art="doppelt")              # same commit as main: only the basic checks - never counts
+PROBE_GRUEN = dict(TEIL_GRUEN, id=16, art="probe")
 
 
 class Fall:
@@ -144,6 +156,11 @@ class Fall:
             self.stand("1.0.0", "1.1.0", "1.0")
         elif inhalt == "geh":
             self.stand("1.0.0", "1.0.0", "1.1")
+        elif inhalt == "mwgeh":
+            self.stand("1.1.0", "1.0.0", "1.1")
+            schreiben(os.path.join(self.rep, "webcam_bewegung_1_1_0.py"), "# 1.1.0\n")
+        elif inhalt == "text":
+            schreiben(os.path.join(self.rep, "docs", "Anleitung.md"), "Nur Text\n")
         for pfad, text in (extra or {}).items():
             schreiben(os.path.join(self.rep, pfad), text)
         git(self.rep, "add", "-A")
@@ -364,6 +381,60 @@ def t_sim(f):
     kein_schluessel(f)
 
 
+@fall("Gehäuse: nur Lauf nach Thema grün -> genügt (Besitzer 13.12.2026), kein Voll-Lauf")
+def t_geh_thema(f):
+    ci = ErsatzCI([THEMA_GRUEN])
+    rc = f.lauf(ci, schluessel=None)
+    assert rc == 0, f.text[-1500:]
+    assert f.origin_main() == f.sha and not any(x[0] in ("voll_starten", "thema_starten") for x in ci.aufrufe), ci.aufrufe
+    assert "nötig: CI nach Thema" in f.text
+
+
+@fall("Gehäuse: alter Lauf nach Thema (ohne «Art») grün -> genügt")
+def t_geh_teil_alt(f):
+    assert f.lauf(ErsatzCI([TEIL_GRUEN]), schluessel=None) == 0, f.text[-1500:]
+
+
+@fall("Gehäuse: Lauf nach Thema ROT (neuester) -> Stopp, auch wenn ein älterer grün war")
+def t_geh_thema_rot(f):
+    gestoppt(f, f.lauf(ErsatzCI([THEMA_GRUEN, THEMA_ROT]), schluessel=None), ("bau_pruefen.py",))
+
+
+@fall("Gehäuse: nur «doppelt» / «probe» grün -> zählt nie, Lauf nach Regeln gestartet, grün -> veröffentlicht")
+def t_geh_doppelt(f):
+    ci = ErsatzCI([DOPPELT_GRUEN, PROBE_GRUEN], nach_start=dict(THEMA_GRUEN, createdAt="2026-12-09T13:00:00Z"))
+    assert f.lauf(ci, schluessel=None) == 0, f.text[-1500:]
+    assert [x[0] for x in ci.aufrufe if x[0].endswith("_starten")] == ["thema_starten"], ci.aufrufe
+
+
+@fall("Gehäuse: nur «doppelt» grün, Lauf nach Regeln bringt nichts -> NIE pushen")
+def t_geh_doppelt_nichts(f):
+    ci = ErsatzCI([DOPPELT_GRUEN])
+    gestoppt(f, f.lauf(ci, schluessel=None), ("bau_pruefen.py",))
+    assert ("thema_starten", "real-x", f.sha) in ci.aufrufe and not any(x[0] == "voll_starten" for x in ci.aufrufe)
+
+
+@fall("Sim: nur Lauf nach Thema grün -> genügt, Inhalt + Signier-Commit")
+def t_sim_thema(f):
+    ci = ErsatzCI([THEMA_GRUEN])
+    assert f.lauf(ci) == 0, f.text[-2000:]
+    assert git(f.origin, "rev-parse", "main^") == f.sha and not any(x[0].endswith("_starten") for x in ci.aufrufe)
+
+
+@fall("Text: --spur keine, nur Lauf nach Thema grün -> Inhalt nach main")
+def t_text_thema(f):
+    rc = f.lauf(ErsatzCI([THEMA_GRUEN]), spur="keine", schluessel=None)
+    assert rc == 0, f.text[-1500:]
+    assert f.origin_main() == f.sha and "bauen.py" not in f.protokoll()
+
+
+@fall("MoveEye + Gehäuse: Lauf nach Thema genügt NICHT (MoveEye: voller Test ist Pflicht)")
+def t_mwgeh_thema(f):
+    ci = ErsatzCI([THEMA_GRUEN])
+    gestoppt(f, f.lauf(ci, mehrere_spuren=True))
+    assert ("voll_starten", "real-x", f.sha) in ci.aufrufe and "nötig: volles CI" in f.text
+
+
 def t_reine_teile():
     """pure parts: spuren_pruefen, ci_bewerten, the push guard"""
     leer = {"app": "1.0.0", "signiert": ["1.0.0"], "sim": "1.0.0", "sim_signiert": "1.0.0", "geh": "1.0", "mw_dateien": ["1.0.0"], "vorstufe": ""}
@@ -394,6 +465,18 @@ def t_reine_teile():
     assert b([dict(VOLL_GRUEN, status="in_progress", conclusion=None, voll=None)])[0] == "laeuft"
     assert b([dict(VOLL_GRUEN, conclusion="cancelled")])[0] == "fehlt"
     assert b([dict(TEIL_GRUEN, status="in_progress", voll=False)])[0] == "fehlt", "ein Teil-Lauf ist nie das volle CI"
+    assert b([THEMA_GRUEN])[0] == "fehlt" and b([THEMA_GRUEN], "thema")[0] == "gruen" and b([VOLL_GRUEN], "thema")[0] == "gruen"
+    assert b([TEIL_GRUEN], "thema")[0] == "gruen", "alter Lauf ohne «Art» (voll False) = nach Thema"
+    assert b([DOPPELT_GRUEN, PROBE_GRUEN], "thema")[0] == "fehlt", "«doppelt» / «probe» zählen nie"
+    assert b([dict(VOLL_GRUEN, art="signier")], "thema")[0] == "fehlt" and b([dict(VOLL_GRUEN, art="geprueft")], "voll")[0] == "fehlt"
+    assert b([THEMA_GRUEN, THEMA_ROT], "thema")[0] == "rot" and b([THEMA_ROT, VOLL_GRUEN], "thema")[0] == "rot"
+    assert b([dict(THEMA_GRUEN, status="in_progress", art=None, voll=None)], "thema")[0] == "laeuft"
+    assert b([dict(DOPPELT_GRUEN, status="in_progress")], "thema")[0] == "fehlt"
+    a = release.art_aus_log
+    assert a("## CI-Auswahl: x\n\nThemen: **web**\n\nArt: **thema**") == "thema" and a("Themen: **alle**") == "voll"
+    assert a("Themen: **keine**\n\nArt: **signier**") == "signier" and a("## CI-Auswahl: gleicher Commit wie main\nThemen: **keine**") == "zaehlt-nicht"
+    assert a("## CI-Auswahl: PROBE (von Hand, als wären …)\nThemen: **web**") == "zaehlt-nicht" and a("Themen: **web**") == "thema"
+    assert a("") is None and a("nichts") is None
     st = release.stand_aus({"quelle/010_grundlagen.py": 'APP_VERSION = "4.1.0"\n', "_namen": ["webcam_bewegung_4_1_0.py", "x.py"],
                             "versions.json": json.dumps({"versions": [{"version": "4.0.0"}], "sim": {"ver": "3.67.2", "anhang": {"ver": "3.9.0"}}}),
                             "simulator3d/scripts/main.gd": 'const VERSION := "3.9.1"\n', "hardware/gehaeuse/bau.json": '{"version": "6.1.1"}',
@@ -414,7 +497,7 @@ def t_push_waechter(f):
         raise AssertionError("Push ohne grünes CI ging durch")
     except release.Stopp:
         pass
-    r.inhalt_voll_gruen = f.sha
+    r.inhalt_ci_gruen = f.sha
     schreiben(os.path.join(f.rep, "quelle", "010_grundlagen.py"), 'APP_VERSION = "9.9.9"\n')
     git(f.rep, "commit", "-q", "-am", "anderer Inhalt")
     try:
@@ -448,8 +531,8 @@ def main():
     t_reine_teile()
     print("ok  reine Teile (Spuren, nur eine Version unterwegs, volles CI, Stand lesen)")
     extra_faelle = {"zweite unsignierte MoveEye-Datei -> Stopp (nur eine Version unterwegs)": {"webcam_bewegung_1_0_5.py": "# 1.0.5\n"}}
-    welche = {"Gehäuse": "geh", "Sim:": "sim"}
-    for name, fn in FAELLE + [("Push-Wächter: ohne grünes volles CI / mit anderem Inhalt nie", t_push_waechter),
+    welche = {"Gehäuse": "geh", "Sim:": "sim", "Text:": "text", "MoveEye + Gehäuse": "mwgeh"}
+    for name, fn in FAELLE + [("Push-Wächter: ohne grünes nötiges CI / mit anderem Inhalt nie", t_push_waechter),
                               ("release_pruefen: Signier-Commit zählt mit dem CI des Inhalts-Commits", t_signier_eltern)]:
         inhalt = next((v for k, v in welche.items() if name.startswith(k)), "mw")
         f = Fall(inhalt, extra_faelle.get(name))
