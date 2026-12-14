@@ -5,12 +5,13 @@
 #@   Programmtext in der ZIP (WU_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/werkstatt_unterlagen_test.py, werkzeuge/werkstatt_unterlagen_test.gd, wu_selftest
+#@ Tests: werkzeuge/werkstatt_unterlagen_test.py, werkzeuge/werkstatt_unterlagen_test.gd, werkzeuge/werkstatt_klappen_test.py, wu_selftest
 #@ Entscheide: «Zwei Knöpfe oben im Reiter «Verkabeln»»; «MoveEye und Simulator» (gleiches Aussehen); dazu verknüpft «Pin-Belegung +
 #@   Stromlaufplan (Verkabeln)», «Offene Punkte Verkabelung (Hinweis)», «Einrichtung Raspberry Pi (Software)», «SSD statt Speicherkarte
 #@   (Wartung)» (Besitzer, Fragebogen 13.12.2026 12:07–12:12); Taster-Teile: «Ich will dieses Teil auch in der Werkstatt verfügbar
 #@   haben», «Drucken: als «Nachrüsten (provisorisch)»», «MoveEye und Simulator» (Besitzer 13.12.2026 12:59–13:04); Name ««Spezialteile
 #@   (provisorisch)»», Anleitungen «Ja, in fr / it / rm / en» (Besitzer 13.12.2026 14:46–15:12)
+#@   Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:07; Baustein wkFold in 639wa)
 # ----------------------------------------------------------------------------
 # Auftrag «real-werkstatt-unterlagen» (Besitzer 13.12.2026). Schon vorhandene Unterlagen, die noch nicht in der Werkstatt verknüpft
 # waren, kommen in die passenden Reiter von «Bauen» – dasselbe im Simulator (simulator3d/scripts/werkstatt_unterlagen.gd).

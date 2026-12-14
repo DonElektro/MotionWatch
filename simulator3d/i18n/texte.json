@@ -18416,6 +18416,12 @@
   "it": "Inserire gli inserti a caldo, preparare la parte inferiore",
   "rm": "Fonder en ils inserts, preparar la part sut"
  },
+ "Einzelne Dateien aus dem ZIP": {
+  "en": "Single files from the ZIP",
+  "fr": "Fichiers seuls du ZIP",
+  "it": "Singoli file dallo ZIP",
+  "rm": "Singulas datotecas dal ZIP"
+ },
  "Einzelne STL und Platten: im ZIP oder in MoveEye (Bauen → Drucken).": {
   "en": "Single STL and plates: in the ZIP or in MoveEye (Build → Printing).",
   "fr": "STL et plateaux seuls : dans le ZIP ou dans MoveEye (Construire → Impression).",
@@ -52431,6 +52437,12 @@
   "fr": "Connexion · ",
   "it": "Connessione · ",
   "rm": "Connexiun · "
+ },
+ "Verbindungen": {
+  "en": "Connections",
+  "fr": "Connexions",
+  "it": "Connessioni",
+  "rm": "Colliaziuns"
  },
  "verbunden mit %s": {
   "en": "connected to %s",

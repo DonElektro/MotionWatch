@@ -4,9 +4,10 @@
 #@   _639w_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (GEH_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/nur_v6_test.py, geh_dl_selftest, geh_selftest
+#@ Tests: werkzeuge/nur_v6_test.py, werkzeuge/werkstatt_klappen_test.py, geh_dl_selftest, geh_selftest
 #@ Entscheide: ein Bediener kann MoveEye komplett selbst bauen; 3D-Werkstatt geht ohne Simulator (Besitzer 01.11.2026);
 #@   Transportsicherung /build/transport.zip (15.11.2026); Gehäuse eigene Spur (03.11.2026)
+#@   Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:07; Baustein wkFold in 639wa)
 # ----------------------------------------------------------------------------
 # Paket «real-gehaeuse» (01.11.2026), ausgebaut im Paket «real-bauen» (01.11.2026, Besitzer: «ein Bediener kann MoveEye komplett
 # selbst bauen»). Eine Quelle: hardware/gehaeuse/bau.json (Teile, Materialliste mit Preis-Schätzung und Händler-Suche, Montage,

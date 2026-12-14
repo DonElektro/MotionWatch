@@ -4,12 +4,13 @@
 #@   WP_PACKEN_PY (639ve, aus werkzeuge/platte_packen.py) mit zd_exec; Programmtext in der ZIP (WPB_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/werkstatt_unterlagen_test.py, werkzeuge/werkstatt_unterlagen_test.gd, wpb_selftest
+#@ Tests: werkzeuge/werkstatt_unterlagen_test.py, werkzeuge/werkstatt_unterlagen_test.gd, werkzeuge/werkstatt_klappen_test.py, wpb_selftest
 #@ Entscheide: «Ich möchte ausserdem noch eine Funktion haben, bei der ich verschiedene Teile auswählen kann und mir dann diese auf eine
 #@   Druckplatte zu verteilen» – Wo «Werkstatt in MoveEye + Simulator», «DruckStudio (Laptop)»; Umfang «Alle Druckteile des Gehäuses +
 #@   Spezialteile»; Drucker «x2D» (256 × 256 × 260, beide Düsen 235,5 × 256 × 256) (Besitzer 13.12.2026 14:46–17:55);
 #@   «💾 DruckStudio herunterladen» = Link auf die neueste .exe auf GitHub, MoveEye speichert sie nicht, Hinweis Windows-Warnung,
 #@   nur Windows, braucht Internet (Besitzer 14.12.2026 12:07 «Ja», 4.90.0)
+#@   Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:07; Baustein wkFold in 639wa)
 # ----------------------------------------------------------------------------
 # Auftrag «real-spezialteile» (MoveEye 4.86.0, Gehäuse 6.3.6).
 #   * Liste: die Druckteile des Gehäuses v6 (GEH6_BETA «teile», 639vd; STL aus dem geprüften v6-ZIP) und die Spezialteile aus

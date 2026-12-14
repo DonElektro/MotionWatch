@@ -152,6 +152,7 @@ def shot(pg, a, n, sel=None):
 def tab(pg, name):
     pg.evaluate("n => gTab(n)", name)
     pg.wait_for_function("n => { const p = document.getElementById('p-' + n); return p && p.classList.contains('on'); }", arg=name, timeout=15000)
+    pg.evaluate("() => document.querySelectorAll('details.wk').forEach(d => { d.open = true; })")   # real-werkstatt-klappen: Bereiche einklappbar (639wa) – hier alles offen
 
 
 def bar_title(pg):

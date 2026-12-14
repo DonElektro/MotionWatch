@@ -27,6 +27,7 @@ extends Node
 ## «Bauen» und öffnet die Rückmeldung (feedback.gd open_order) mit Art «Bestellung fertiges Gerät» und dem Paket.
 
 const UI = preload("res://scripts/ui_style.gd")
+const WK = preload("res://scripts/werkstatt_klappen.gd")   # real-werkstatt-klappen: einklappbare Bereiche
 const T = preload("res://scripts/i18n.gd")
 const DATA = preload("res://scripts/werkstatt_daten.gd")
 const GH = preload("res://scripts/gehaeuse.gd")
@@ -1312,10 +1313,16 @@ func _page() -> void:
 				_page())
 			pv.add_child(ab)
 			var K: Dictionary = DATA.BAU["verkabelung"]["knoten"]
+			var VS := []
 			for c in DATA.BAU["verkabelung"]["verbindungen"]:
 				if not _ok(c.get("wenn")) or (node_sel != "" and str(c["von"]) != node_sel and str(c["nach"]) != node_sel):
 					continue
-				var v := _card(pv)
+				VS.append(c)
+			# real-werkstatt-klappen (Besitzer 14.12.2026 22:01, like MoveEye #g-wire): the table of the connections folded, with the number
+			var wf := WK.fold(pv, "g-wire", T.t("Verbindungen") + " (%d)" % VS.size(), false)
+			_w["wire_fold"] = wf
+			for c in VS:
+				var v := _card(wf)
 				var cc := _chk(v, "k:" + str(c["id"]), T.t(str(K[c["von"]]["name"])) + "  →  " + T.t(str(K[c["nach"]]["name"])))
 				cc.add_theme_color_override("font_color", ART_COL.get(str(c["art"]), UI.TXT))
 				_lbl(v, T.t(str(c["pins"])), UI.MUT)

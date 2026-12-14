@@ -360,6 +360,7 @@ def browser(ns, ws, a, ok, beta, std=False, nur=False):
                 i6 = pg.evaluate("() => BV.api.v6info()")
                 ok(i6["v5visible"] == 0 and len(i6["visible"]) >= 17, name + ": v6 Beta – eigenes Modell (%d Teile), 5.x-Teile ausgeblendet" % len(i6["visible"]))
                 w = pg.locator("#g6-warn")
+                pg.evaluate("() => { const d = document.getElementById('wk-g6-warn'); if (d) d.open = true; }")   # real-werkstatt-klappen: Rest des Hinweises aufklappen
                 ok(w.is_visible() and ("Standard" if std else "ungetestet") in w.inner_text() and "nachmessen" in w.inner_text() and "X1206" in w.inner_text(),
                    name + ": Hinweis mit Nachmessen sichtbar")
                 if std:

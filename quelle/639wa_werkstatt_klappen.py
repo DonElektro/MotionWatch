@@ -9,7 +9,7 @@
 #@   (MoveEye und Sim gleich, beim Drucken / PDF alles offen, der Browser merkt sich auf / zu)
 # ----------------------------------------------------------------------------
 # Auftrag «real-werkstatt-klappen» (Besitzer 14.12.2026): lange Reiter der Werkstatt kürzer – Bereiche einklappen, nichts entfernen.
-#   * wkFold(id, titel, offen) -> <details class="wk"> mit <summary> (Titel, Anzahl in Klammern); der Inhalt kommt vom Aufrufer.
+#   * wkFold(id, titel, offen) -> <details class="wk"> mit <summary> (Titel, Anzahl in Klammern, ▸ / ▾ rechts wie die Karten im Simulator); der Inhalt kommt vom Aufrufer.
 #     wkBind(details, id, offen) bindet ein schon vorhandenes <details> (z. B. aus statischem HTML). wkTitle(details, titel) ändert den
 #     Titel. Ab Werk gilt «offen» des Aufrufers; einmal angetippt merkt sich der Browser den Zustand pro id (localStorage «mwbau-zu»,
 #     {id: true|false}, try/catch). Weil jede Liste beim Neuzeichnen (gRender) wieder wkFold ruft, bleibt der Zustand erhalten.
@@ -26,11 +26,11 @@ GEH_KEYS = sorted(set(GEH_KEYS) | set(_HX_WK))
 
 WK_CSS = ("details.wk{margin:6px 0;border-top:1px solid var(--line)}details.wk>summary{cursor:pointer;font-weight:600;padding:9px 0;min-height:24px;"
           "list-style:none;display:flex;gap:8px;align-items:baseline}details.wk>summary::-webkit-details-marker{display:none}"
-          "details.wk>summary::before{content:'▸';color:var(--mut);flex:0 0 auto;width:12px}details.wk[open]>summary::before{content:'▾'}"
+          "details.wk>summary::after{content:'▸';color:var(--mut);flex:0 0 auto;margin-left:auto;padding:0 4px}details.wk[open]>summary::after{content:'▾'}"
           "details.wk>summary>h2,details.wk>summary>h3{margin:0;display:inline}details.wk.wkh{border-top:0;margin:0}"
           "ol.gs li.c6 .tx>b::after{content:' ▸';color:var(--mut);font-weight:400}ol.gs li.c6.cur .tx>b::after{content:' ▾'}"
           "@media screen{ol.gs li.c6:not(.cur) .tx>small{display:none}}"
-          "@media print{details.wk>summary::before,ol.gs li.c6 .tx>b::after{content:''}}\n")
+          "@media print{details.wk>summary::after,ol.gs li.c6 .tx>b::after{content:''}}\n")
 WK_CSS_PRINT = "@media print{details.wk::details-content{content-visibility:visible;display:contents}}\n"   # own rule: older browsers drop only this one
 
 WK_JS = r"""
@@ -66,3 +66,43 @@ window.addEventListener("afterprint", () => document.querySelectorAll("details.w
 if "/*WKFOLD*/" not in GEH_PAGE:
     GEH_PAGE = GEH_PAGE.replace("</style></head>", WK_CSS + WK_CSS_PRINT + "</style></head>", 1)
     GEH_PAGE = GEH_PAGE.replace('<script type="importmap">', "<script>/*WKFOLD*/" + WK_JS + "</script>\n" + '<script type="importmap">', 1)
+
+# the manual (HELP_PAGE 540 + HELP_X): one sentence in the chapter «Bauen» (639w), all 5 languages
+_HELP_WK = {
+    "de": "<b>Einklappen:</b> lange Bereiche (z. B. in Drucken die Einzeldateien, die Spezialteile und «Platte zusammenstellen», in Verkabeln "
+          "die Verbindungen, oben der Hinweis «Vor dem Druck nachmessen») sind zugeklappt – Titel mit ▸ antippen klappt auf, die Zahl in "
+          "Klammern sagt, wie viel drin ist. In Montage zeigt jeder Schritt nur den Titel; Antippen klappt ihn auf und zeigt seine Teile im 3D. "
+          "Der Browser merkt sich, was offen ist; beim Drucken / PDF ist alles offen.",
+    "en": "<b>Folding:</b> long sections (e.g. in Printing the single files, the special parts and «Put together a print plate», in Wiring "
+          "the connections, at the top the hint «Measure before printing») are folded – tap the title with ▸ to open it, the number in brackets "
+          "tells how much is inside. In Assembly each step shows only its title; tapping opens it and shows its parts in 3D. The browser "
+          "remembers what is open; when printing / PDF everything is open.",
+    "fr": "<b>Replier :</b> les longues sections (p. ex. dans Impression les fichiers seuls, les pièces spéciales et «Composer un plateau», dans "
+          "Câblage les connexions, en haut l'indication «Mesurer avant d'imprimer») sont repliées – toucher le titre avec ▸ pour l'ouvrir, le "
+          "nombre entre parenthèses indique le contenu. Dans Montage, chaque étape ne montre que son titre ; la toucher l'ouvre et montre ses "
+          "pièces en 3D. Le navigateur se souvient de ce qui est ouvert ; à l'impression / en PDF, tout est ouvert.",
+    "it": "<b>Comprimere:</b> le sezioni lunghe (p. es. in Stampa i singoli file, i pezzi speciali e «Comporre un piatto», in Cablaggio le "
+          "connessioni, in alto l'avviso «Misurare prima di stampare») sono chiuse – toccare il titolo con ▸ per aprirle, il numero tra parentesi "
+          "dice quanto contengono. In Montaggio ogni passo mostra solo il titolo; toccandolo si apre e mostra i suoi pezzi in 3D. Il browser "
+          "ricorda cosa è aperto; in stampa / PDF è tutto aperto.",
+    "rm": "<b>Plegar:</b> secziuns lungas (p. ex. en Stampar las singulas datotecas, las parts spezialas e «Cumponer ina platta», en Cablar las "
+          "colliaziuns, survart l'indicaziun «Mesirar avant che stampar») èn plegadas – tutgar il titel cun ▸ l'avra, il dumber en parantesas "
+          "di quant ch'è en. En Muntascha mussa mintga pass mo il titel; tutgar l'avra e mussa sias parts en 3D. Il navigatur sa regorda tge "
+          "ch'è avert; cun stampar / PDF è tut avert.",
+}
+
+
+def _help_wk(doc, lang):
+    i = doc.find('<section id="case"')
+    if i < 0 or 'id="case-wk"' in doc:
+        return doc
+    j = doc.find("</section>", i)
+    return doc[:j] + '<p id="case-wk">' + _HELP_WK[lang] + "</p>" + doc[j:] if j > 0 else doc
+
+
+_hp_en_wk = HELP_PAGE.find('<div lang="en">')
+if _hp_en_wk > 0:
+    HELP_PAGE = _help_wk(HELP_PAGE[:_hp_en_wk], "de") + _help_wk(HELP_PAGE[_hp_en_wk:], "en")
+for _L in ("fr", "it", "rm"):
+    if HELP_X.get(_L):
+        HELP_X[_L] = _help_wk(HELP_X[_L], _L)
