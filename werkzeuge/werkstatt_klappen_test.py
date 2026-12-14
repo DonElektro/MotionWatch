@@ -7,7 +7,8 @@ Entscheide des Besitzers (wörtlich / bestätigt): «Kannst du gewisse Bereiche 
 «Ja» (22:01): ZU = Tabelle der Verbindungen (Titel mit Anzahl); MONTAGE «Ja» (22:01): nur Titel, Antippen klappt EINEN Schritt auf
 (der zuletzt gewählte), das 3D zeigt die Teile; oberer Hinweis-Kasten (22:03): nur der erste Satz, Rest + «Vor dem Druck nachmessen
 (N)» ZU; leeres Feld in Übersicht (22:06) weg bei v6. Plan (22:07): beim Drucken / PDF alles offen, der Browser merkt sich auf / zu
-(übersteht gRender). Einkauf: wartet auf den Entscheid des Besitzers (nicht Teil dieses Tests).
+(übersteht gRender). EINKAUF (22:40 «Ja»): Umschalter Basis / Komplett / Autark bleibt, die Gruppen der Liste + «Optional»
+je einzeln zu, Titel mit Anzahl, Gesamt-Zeile immer sichtbar.
 
   python3 werkzeuge/werkstatt_klappen_test.py [--datei X.py] [--bilder ORDNER] [--ohne-browser]
 
@@ -199,6 +200,23 @@ def browser(ws, a, ok, ns):
                and pg.evaluate(JS_SICHT, "#plan"), name + ": Verkabeln – Knöpfe, «Offen», Plan sichtbar, «Verbindungen (%d)» zu" % nv)
             pg.click("#g-wire-f > summary")
             ok(pg.evaluate(JS_SICHT, "#g-wire tr"), name + ": Verbindungen aufklappen = Tabelle sichtbar")
+            # Einkauf (Besitzer 22:40 «Ja»): Umschalter bleibt, die Gruppen + «Optional» je einzeln zu, Titel mit Anzahl, Gesamt sichtbar
+            tab(pg, "einkauf")
+            ek = pg.evaluate("""() => { const P = G6.pak.find(p => document.getElementById('g6-pak-' + p.id).classList.contains('on'));
+                const f = [...document.querySelectorAll('#g6-einkauf details.wk')];
+                return {n: f.length, zu: f.every(d => !d.open), t: f.map(d => d.querySelector('summary').textContent),
+                        sum: f.reduce((a, d) => a + d.querySelectorAll('tr').length - 1, 0), want: P.zeilen.length + P.extras.length,
+                        nopt: f.filter(d => d.dataset.wk === 'g6-buy-optional').length, ext: P.extras.length}; }""")
+            ok(ek["n"] >= 10 and ek["zu"] and ek["sum"] == ek["want"] and all(re.search(r"\(\d+\)$", x) for x in ek["t"]) and ek["nopt"] == (1 if ek["ext"] else 0),
+               name + ": Einkauf – %d Gruppen je einzeln zu, Titel mit Anzahl (%s), alle %d Zeilen drin" % (ek["n"], ", ".join(ek["t"][:3]) + " …", ek["sum"]))
+            ok(pg.evaluate(JS_SICHT, "#g6-buy-sum") and "CHF" in pg.locator("#g6-buy-sum").inner_text() and pg.evaluate(JS_SICHT, "#g6-pak")
+               and not pg.evaluate(JS_SICHT, "#g6-einkauf details.wk table"), name + ": Einkauf – Umschalter und Gesamt sichtbar, Tabellen zu")
+            g_id = pg.evaluate("() => document.querySelector('#g6-einkauf details.wk').dataset.wk")
+            pg.click("#wk-%s > summary" % g_id)
+            pg.click("#g6-pak-basis")
+            pg.wait_for_timeout(200)
+            ok(pg.evaluate(JS_ZU, "wk-" + g_id) is False and pg.evaluate("() => [...document.querySelectorAll('#g6-einkauf details.wk[open]')].length") == 1,
+               name + ": Einkauf – eine Gruppe offen, bleibt nach dem Paketwechsel offen")
             # Montage: nur Titel, ein Schritt offen
             tab(pg, "montage")
             zu = pg.evaluate("() => [...document.querySelectorAll('#g6-montage li.c6 .tx>small')].filter(s => s.getBoundingClientRect().height > 0).length")

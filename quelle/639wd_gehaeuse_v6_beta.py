@@ -447,21 +447,27 @@ function g6BuyAll() {
     b.onclick = () => { try { localStorage.setItem("mwbau-pak6", p.id); } catch (e) {} g6BuyAll(); }; sg.appendChild(b); });
   r.appendChild(sg); c.appendChild(r); c.appendChild(el("div", "mut", gx(P.text)));
   const G6 = Object.assign({}, GB.bom_gruppen || {}, {v6: S.grp6});
-  const tb = el("table", "gb"), hd = el("tr"); [t("Qty"), t("Name"), t("Price"), t("Search at")].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
-  tb.style.cssText = "width:100%;max-width:100%";
-  const row = (b, grp) => {
-    if (grp.g !== b.gruppe) { grp.g = b.gruppe; const tr = el("tr", "gh"), td = el("td", "", gx(G6[b.gruppe] || b.gruppe)); td.colSpan = 4; tr.appendChild(td); tb.appendChild(tr); }
+  // real-werkstatt-klappen (Besitzer 14.12.2026 22:40 «Ja»): the package switch stays; each group of the list (and «Optional») folded on its
+  // own (639wa wkFold, closed by default), the title with the number of lines; the total line always visible
+  const table = () => { const tb = el("table", "gb"), hd = el("tr"); [t("Qty"), t("Name"), t("Price"), t("Search at")].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
+    tb.style.cssText = "width:100%;max-width:100%"; return tb; };
+  const row = (tb, b) => {
     const tr = el("tr"), nm = el("td"); nm.appendChild(el("span", "", gx(b.name))); if (b.nr) nm.appendChild(el("div", "mut", b.nr));
     if (b.alt) nm.appendChild(el("div", "mut", t("Alternative") + ": " + gx(b.alt)));
     const sl = el("td"); if (b.haendler) sl.appendChild(shopLinks(b));
     nm.style.overflowWrap = sl.style.overflowWrap = "anywhere";     // Handy: lange Namen / Nummern umbrechen
     tr.append(el("td", "q", b.menge), nm, el("td", "r", b.preis != null ? (b.schaetzung ? "≈ " : "") + chf(b.preis) : ""), sl); tb.appendChild(tr);
   };
-  const g1 = {g: ""}; P.zeilen.forEach(b => row(b, g1));
-  const tr = el("tr", "gh"), a = el("td", "", t("Total (estimate)") + " · " + gx(P.name)); a.colSpan = 2; tr.append(a, el("td", "r", "≈ CHF " + chf(P.summe)), el("td")); tb.appendChild(tr);
-  if (P.extras.length) { const h = el("tr", "gh"), td = el("td", "", t("Optional (not in the total)")); td.colSpan = 4; h.appendChild(td); tb.appendChild(h);
-    const g2 = {g: "-"}; P.extras.forEach(b => { g2.g = b.gruppe; row(b, g2); }); }
-  c.appendChild(tb); c.appendChild(el("div", "mut", t("≈ estimate")));
+  const grp = [];                                          // [[gruppe, [lines]]] in the order of the list
+  P.zeilen.forEach(b => { const g = grp.find(x => x[0] === b.gruppe); if (g) g[1].push(b); else grp.push([b.gruppe, [b]]); });
+  grp.forEach(([g, L]) => { const f = wkFold("g6-buy-" + g, gx(G6[g] || g) + " (" + L.length + ")", false), tb = table(); f.classList.add("g6b");
+    L.forEach(b => row(tb, b)); f.appendChild(tb); c.appendChild(f); });
+  const tb = el("table", "gb"), tr = el("tr", "gh"), a = el("td", "", t("Total (estimate)") + " · " + gx(P.name)); tb.id = "g6-buy-sum";
+  tb.style.cssText = "width:100%;max-width:100%"; tr.append(a, el("td", "r", "≈ CHF " + chf(P.summe))); tb.appendChild(tr);
+  c.appendChild(tb);
+  if (P.extras.length) { const f = wkFold("g6-buy-optional", t("Optional (not in the total)") + " (" + P.extras.length + ")", false), tb = table(); f.classList.add("g6b");
+    P.extras.forEach(b => row(tb, b)); f.appendChild(tb); c.appendChild(f); }
+  c.appendChild(el("div", "mut", t("≈ estimate")));
 }
 function g6Print() {
   const c = card("p-drucken", "g6-druck"); c.classList.add("lk"); c.appendChild(el("h2", "", V6T("Print files v6", "Print files v6 beta")));

@@ -417,6 +417,7 @@ def browser(ns, ws, a, ok, beta, std=False, nur=False):
                     for p_ in pak:
                         pg.click("#g6-pak-" + p_["id"])
                         pg.wait_for_timeout(200)
+                        pg.evaluate("() => document.querySelectorAll('#g6-einkauf details.wk').forEach(d => { d.open = true; })")   # real-werkstatt-klappen: Gruppen aufklappen
                         txt = pg.inner_text("#g6-einkauf")
                         want = ("%.2f" % (round(p_["summe"] * 20) / 20))   # chf() rundet auf 5 Rappen
                         ok(want in txt and "Raspberry Pi 5" in txt and "Hohlstecker" in txt and "BME280" not in txt and "GX16 4-polig" not in txt

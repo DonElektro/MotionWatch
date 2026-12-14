@@ -940,24 +940,41 @@ func _einkauf_alle(pv: VBoxContainer) -> void:
 	if P.is_empty():
 		return
 	w._lbl(pv, tx(P["text"]), UI.MUT)
-	for part in [["zeilen", ""], ["extras", T.t("Optional (nicht in der Summe)")]]:
-		if (P[part[0]] as Array).is_empty():
-			continue
-		if part[1] != "":
-			pv.add_child(UI.heading(part[1]))
-		var grp := "-"
-		for b in P[part[0]]:
-			var gn: String = _gruppe_name(b)
-			if gn != grp:
-				grp = gn
-				w._lbl(pv, gn, UI.TXT, true)
-			var v: VBoxContainer = w._card(pv)
-			var nm: String = T.t(str(b["name"])) if bool(b.get("de", false)) else tx(b["name"])
-			w._lbl(v, "%s  %s  –  %s%.2f" % [T.t(str(b["menge"])) if bool(b.get("de", false)) else str(b["menge"]), nm,
-				"≈ " if bool(b.get("schaetzung", false)) else "", float(b.get("preis", 0.0))])
-			if str(b.get("nr", "")) != "":
-				w._lbl(v, T.t(str(b["nr"])) if bool(b.get("de", false)) else str(b["nr"]), UI.MUT)
-	w._lbl(pv, T.t("Gesamt (Schätzung)") + " · %s: ≈ %.2f" % [T.t(str(P["name"])), float(P["summe"])], UI.TXT, true)
+	# real-werkstatt-klappen (Besitzer 14.12.2026 22:40 «Ja», like MoveEye g6BuyAll): the package switch stays; each group of the list and
+	# «Optional» folded on its own (closed by default), the title with the number of lines; the total always visible
+	var grp := []                                         # [[gruppe, name, [lines]]] in the order of the list
+	for b in P["zeilen"]:
+		var gid := str(b.get("gruppe", ""))
+		var hit: Array = []
+		for g in grp:
+			if g[0] == gid:
+				hit = g
+		if hit.is_empty():
+			hit = [gid, _gruppe_name(b), []]
+			grp.append(hit)
+		(hit[2] as Array).append(b)
+	_ui["buy_folds"] = []
+	for g in grp:
+		var f := WK.fold(pv, "g6-buy-" + str(g[0]), "%s (%d)" % [str(g[1]), (g[2] as Array).size()], false)
+		_ui["buy_folds"].append(f)
+		for b in g[2]:
+			_buy_line(f, b)
+	var tl: Label = w._lbl(pv, T.t("Gesamt (Schätzung)") + " · %s: ≈ %.2f" % [T.t(str(P["name"])), float(P["summe"])], UI.TXT, true)
+	_ui["buy_sum"] = tl
+	if not (P["extras"] as Array).is_empty():
+		var fo := WK.fold(pv, "g6-buy-optional", T.t("Optional (nicht in der Summe)") + " (%d)" % (P["extras"] as Array).size(), false)
+		_ui["buy_folds"].append(fo)
+		for b in P["extras"]:
+			_buy_line(fo, b)
+
+
+func _buy_line(parent: Control, b: Dictionary) -> void:
+	var v: VBoxContainer = w._card(parent)
+	var nm: String = T.t(str(b["name"])) if bool(b.get("de", false)) else tx(b["name"])
+	w._lbl(v, "%s  %s  –  %s%.2f" % [T.t(str(b["menge"])) if bool(b.get("de", false)) else str(b["menge"]), nm,
+		"≈ " if bool(b.get("schaetzung", false)) else "", float(b.get("preis", 0.0))])
+	if str(b.get("nr", "")) != "":
+		w._lbl(v, T.t(str(b["nr"])) if bool(b.get("de", false)) else str(b["nr"]), UI.MUT)
 
 
 func page(pv: VBoxContainer, tab: String) -> bool:

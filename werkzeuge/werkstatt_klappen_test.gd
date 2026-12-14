@@ -146,6 +146,23 @@ func _test() -> void:
 	yes("Verkabeln: Verbindungen zu, «Verbindungen (%d)»" % nv, vf != null and not _offen(vf) and _titel(vf) == "Verbindungen (%d)" % nv)
 	if vf != null:
 		eq("Verkabeln: eine Karte je Verbindung", (vf as Node).get_child_count(), nv)
+	# Einkauf (Besitzer 22:40 «Ja»): Umschalter bleibt, Gruppen + «Optional» je einzeln zu, Titel mit Anzahl, Gesamt sichtbar
+	W.set_tab("einkauf")
+	var bf: Array = V._ui.get("buy_folds", [])
+	var P: Dictionary = {}
+	for p in V.pakete():
+		if p["id"] == V.pak:
+			P = p
+	var nz := 0
+	var alle_zu := true
+	for f in bf:
+		alle_zu = alle_zu and not _offen(f)
+		nz += (f as Node).get_child_count()
+		yes("Einkauf: Titel mit Anzahl (%s)" % _titel(f), _titel(f).ends_with("(%d)" % (f as Node).get_child_count()))
+	yes("Einkauf: %d Klappen, alle zu" % bf.size(), bf.size() >= 10 and alle_zu)
+	eq("Einkauf: alle Zeilen in den Klappen", nz, (P.get("zeilen", []) as Array).size() + (P.get("extras", []) as Array).size())
+	yes("Einkauf: Gesamt sichtbar", V._ui.has("buy_sum") and (V._ui["buy_sum"] as Label).is_visible_in_tree())
+	yes("Einkauf: Umschalter da", V._ui.has("pak_basis"))
 	# Französisch
 	T.set_lang("fr")
 	W.set_tab("verkabeln")

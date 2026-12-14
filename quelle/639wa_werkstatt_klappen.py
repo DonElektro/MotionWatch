@@ -1,11 +1,11 @@
-#@ MoveEye – Teil 639wa: Werkstatt «Bauen» (/build, 639w) mit einklappbaren Bereichen – gemeinsamer Baustein wkFold / wkBind (Titel mit Anzahl, ▸ / ▾, der Browser merkt sich auf / zu in localStorage «mwbau-zu», übersteht das Neuzeichnen durch gRender; beim Drucken / PDF alles offen). Benutzt von 639w (Verkabeln: Tabelle der Verbindungen), 639wd (Hinweis-Kasten oben, Drucken, Montage), 639we (Spezialteile) und 639wf (Platte zusammenstellen).
+#@ MoveEye – Teil 639wa: Werkstatt «Bauen» (/build, 639w) mit einklappbaren Bereichen – gemeinsamer Baustein wkFold / wkBind (Titel mit Anzahl, ▸ / ▾, der Browser merkt sich auf / zu in localStorage «mwbau-zu», übersteht das Neuzeichnen durch gRender; beim Drucken / PDF alles offen). Benutzt von 639w (Verkabeln: Tabelle der Verbindungen), 639wd (Hinweis-Kasten oben, Einkauf, Drucken, Montage), 639we (Spezialteile) und 639wf (Platte zusammenstellen).
 #@ Thema: gehaeuse, programm
 #@ Einstieg: WK_JS (window.wkFold, window.wkBind, window.wkTitle; im Kopf der Seite, vor allen anderen Skripten), WK_CSS
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/werkstatt_klappen_test.py, werkzeuge/werkstatt_klappen_test.gd
 #@ Entscheide: «Kannst du gewisse Bereiche ein klappbar machen» (Besitzer 14.12.2026 21:47); Drucken «Drucker passt» (22:00), Verkabeln,
-#@   Montage, Einkauf «Ja» (22:01–22:02), oberer Hinweis-Kasten (22:03), leeres Feld in Übersicht (22:06); Plan mit Codewort 22:07
+#@   Montage «Ja» (22:01–22:02), Einkauf: Gruppen der Liste je einzeln, Gesamt sichtbar (22:40 «Ja»), oberer Hinweis-Kasten (22:03), leeres Feld in Übersicht (22:06); Plan mit Codewort 22:07
 #@   (MoveEye und Sim gleich, beim Drucken / PDF alles offen, der Browser merkt sich auf / zu)
 # ----------------------------------------------------------------------------
 # Auftrag «real-werkstatt-klappen» (Besitzer 14.12.2026): lange Reiter der Werkstatt kürzer – Bereiche einklappen, nichts entfernen.
@@ -69,23 +69,23 @@ if "/*WKFOLD*/" not in GEH_PAGE:
 
 # the manual (HELP_PAGE 540 + HELP_X): one sentence in the chapter «Bauen» (639w), all 5 languages
 _HELP_WKL = {
-    "de": "<b>Einklappen:</b> lange Bereiche (z. B. in Drucken die Einzeldateien, die Spezialteile und «Platte zusammenstellen», in Verkabeln "
+    "de": "<b>Einklappen:</b> lange Bereiche (z. B. in Einkauf die Gruppen der Liste, in Drucken die Einzeldateien, die Spezialteile und «Platte zusammenstellen», in Verkabeln "
           "die Verbindungen, oben der Hinweis «Vor dem Druck nachmessen») sind zugeklappt – Titel mit ▸ antippen klappt auf, die Zahl in "
           "Klammern sagt, wie viel drin ist. In Montage zeigt jeder Schritt nur den Titel; Antippen klappt ihn auf und zeigt seine Teile im 3D. "
           "Der Browser merkt sich, was offen ist; beim Drucken / PDF ist alles offen.",
-    "en": "<b>Folding:</b> long sections (e.g. in Printing the single files, the special parts and «Put together a print plate», in Wiring "
+    "en": "<b>Folding:</b> long sections (e.g. in Shopping the groups of the list, in Printing the single files, the special parts and «Put together a print plate», in Wiring "
           "the connections, at the top the hint «Measure before printing») are folded – tap the title with ▸ to open it, the number in brackets "
           "tells how much is inside. In Assembly each step shows only its title; tapping opens it and shows its parts in 3D. The browser "
           "remembers what is open; when printing / PDF everything is open.",
-    "fr": "<b>Replier :</b> les longues sections (p. ex. dans Impression les fichiers seuls, les pièces spéciales et «Composer un plateau», dans "
+    "fr": "<b>Replier :</b> les longues sections (p. ex. dans Achats les groupes de la liste, dans Impression les fichiers seuls, les pièces spéciales et «Composer un plateau», dans "
           "Câblage les connexions, en haut l'indication «Mesurer avant d'imprimer») sont repliées – toucher le titre avec ▸ pour l'ouvrir, le "
           "nombre entre parenthèses indique le contenu. Dans Montage, chaque étape ne montre que son titre ; la toucher l'ouvre et montre ses "
           "pièces en 3D. Le navigateur se souvient de ce qui est ouvert ; à l'impression / en PDF, tout est ouvert.",
-    "it": "<b>Comprimere:</b> le sezioni lunghe (p. es. in Stampa i singoli file, i pezzi speciali e «Comporre un piatto», in Cablaggio le "
+    "it": "<b>Comprimere:</b> le sezioni lunghe (p. es. in Acquisti i gruppi della lista, in Stampa i singoli file, i pezzi speciali e «Comporre un piatto», in Cablaggio le "
           "connessioni, in alto l'avviso «Misurare prima di stampare») sono chiuse – toccare il titolo con ▸ per aprirle, il numero tra parentesi "
           "dice quanto contengono. In Montaggio ogni passo mostra solo il titolo; toccandolo si apre e mostra i suoi pezzi in 3D. Il browser "
           "ricorda cosa è aperto; in stampa / PDF è tutto aperto.",
-    "rm": "<b>Plegar:</b> secziuns lungas (p. ex. en Stampar las singulas datotecas, las parts spezialas e «Cumponer ina platta», en Cablar las "
+    "rm": "<b>Plegar:</b> secziuns lungas (p. ex. en Cumpras las gruppas da la glista, en Stampar las singulas datotecas, las parts spezialas e «Cumponer ina platta», en Cablar las "
           "colliaziuns, survart l'indicaziun «Mesirar avant che stampar») èn plegadas – tutgar il titel cun ▸ l'avra, il dumber en parantesas "
           "di quant ch'è en. En Muntascha mussa mintga pass mo il titel; tutgar l'avra e mussa sias parts en 3D. Il navigatur sa regorda tge "
           "ch'è avert; cun stampar / PDF è tut avert.",
