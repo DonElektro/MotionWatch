@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-14 07:46",
+ "generated": "2026-12-14 09:54",
  "versions": [
   {
-   "version": "4.86.0",
-   "file": "webcam_bewegung_4_86_0.py",
+   "version": "4.86.1",
+   "file": "webcam_bewegung_4_86_1.py",
    "url": "",
-   "sha256": "29d6154d56cb06a1c70843be1488facf2dd1a9ba098d8013c67b322aca814e4d",
-   "date": "2026-12-13 23:32",
-   "notes": "Bauen: «Spezialteile (provisorisch)» (Taster-Führung + Stopfen, Kopf + Seitendeckel SG90, Dreh-Servo-Adapter 2,5 mm, K1–K4, Platte «Zusatzteile» X2D) und «Platte zusammenstellen» (Teile anhaken → 3MF für den Bambu X2D, An DruckStudio senden); Wärmebild-Kabel geklärt, Servos SG90 / FT90M in den Bau-Infos; Anleitungen Einrichtung + SSD in 5 Sprachen",
-   "size": 4037061,
-   "sig": "5eb3b28848df3c8988c53ace697cbadbe351442337b137e70da2d3ff0946711ba65c615e63eb68897701fc0821112ce1b0e2d9d03e2c57e6a87699d1729f9001",
+   "sha256": "44d6d7f212da1ea12cd835b93bcc4e665d256ad9a654f840c6606db4768d0788",
+   "date": "2026-12-14 09:53",
+   "notes": "Gästeseite v2 neu (vom Besitzer abgenommen): 14 «Mehr erfahren»-Fenster mit Bild und Animation, «Ausprobieren» (3 Schritte, Tag und Nacht, So denkt die KI, Kopf steuern), «Mehr als ein Wächter», Pakete aufklappbar, Datenschutz am Schluss, Eckdaten; 5 Sprachen; in der Hülle kein zweites ✕; eine Stimme pro Gerät (ändern möglich); FR/IT-Texte korrigiert",
+   "size": 4037419,
+   "sig": "2e12c9226a083731e108a5d8b97d1be2ad764f0b4d9154a90d78f986c352dde41e009455441334b82d04c624e8b76e245fae77085cc9d0a0c6c23d1b9d6a5c03",
    "data": {
-    "file": "moveeye_daten_4_86_0.zip",
+    "file": "moveeye_daten_4_86_1.zip",
     "url": "",
-    "sha256": "ddb981068c8082c86d2e9dca89697bf66eb02212a11127f8a27bff14d3c396d5",
-    "size": 25452931,
-    "sig": "93ea2c798a3c6cda3acdb2bf01fa4fbb1b973c7c4fdcd19ed495cd3ef5fbc850fc1caa527764e346c0aab59e239846cf59f2ed7fcf48d2aaaa00a5503570310a"
+    "sha256": "1f9af8e157a4d3963f5a5d6a5508f8b9c975d900dc5469651060807609762919",
+    "size": 25520661,
+    "sig": "4dda851d2b3534ab246ea5475232e132bf527406e3d4bc4bf3b40ea2b624e24fe25a25a82490f9cd711b902ca610939746a1b5d7bf5bd5ae45f3dffff4c66403"
    }
   },
   {
