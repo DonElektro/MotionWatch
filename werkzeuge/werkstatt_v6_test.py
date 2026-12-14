@@ -194,7 +194,9 @@ def main():
         GP = ns["GEH6_GLB"]
         ok(r.status_code == 200 and g[:4] == b"glTF" and hashlib.sha256(g).hexdigest() == GP["sha256"], "/build/gehaeuse_v6_beta.glb = Modell aus dem Repository (%d KB)" % (len(g) // 1024))
         sv = '"glb":"%s"' % GP["sha256"][:16]
-        ok(sv in t and '"/build/gehaeuse_v6_beta.glb?v=" + encodeURIComponent(S6.glb' in t, "Modell-Adresse mit SHA-256 (?v=…): kein altes Modell aus dem Browser-Speicher (4.66.1)")
+        # real-v7-beta1 (14.12.2026): the address comes from the chosen line (v6: glbu "/build/gehaeuse_v6_beta.glb" + ?v=SHA-256)
+        ok(sv in t and 'L.glbu + "?v=" + encodeURIComponent(L.glb' in t and 'glbu: "/build/gehaeuse_v6_beta.glb"' in t,
+           "Modell-Adresse mit SHA-256 (?v=…): kein altes Modell aus dem Browser-Speicher (4.66.1)")
         r2 = c.get("/build/gehaeuse_v6_beta.glb?v=" + GP["sha256"][:16], headers=H)
         ok(r2.status_code == 200 and r2.get_data() == g, "…?v=… liefert dasselbe Modell")
         ok("GEH6_GLB = {" in open(datei, encoding="utf-8").read() and len(json.dumps(ns["GEH6_M3"])) < 20000, "Modell nicht in der Zusatz-ZIP (nur Pin + Teile-Daten)")
@@ -310,8 +312,9 @@ def browser(ns, ws, a, ok, beta, std=False, nur=False):
                 if nur:                                            # 08.12.2026: nur v6 – keine Auswahl, eine alte Wahl 5.4 wird v6
                     pg.wait_for_function("() => window.BV_V6 > 10 && BV.api.v6info().visible.length > 5", timeout=90000)
                     i6n = pg.evaluate("() => BV.api.v6info()")
-                    ok(pg.evaluate("document.body.classList.contains('v6')") and pg.locator("#g-case").count() == 0 and i6n["v5visible"] == 0,
-                       name + ": nur v6, keine Auswahl 5.4 / v6 (%d Teile)" % len(i6n["visible"]))
+                    # real-v7-beta1 (14.12.2026): the row «Gehäuse» shows v6 · v7 Beta – 5.4 is still not offered
+                    ok(pg.evaluate("document.body.classList.contains('v6')") and pg.locator("#g-case-v5").count() == 0 and i6n["v5visible"] == 0,
+                       name + ": nur v6, keine Auswahl 5.4 (%d Teile)" % len(i6n["visible"]))
                     pg.evaluate("() => { localStorage.setItem('mwbau-geh', 'v5'); localStorage.setItem('mwbau-geh-v6std', '1'); }")
                     pg.reload(wait_until="domcontentloaded")
                     pg.wait_for_function("() => window.BV_V6 > 10 && BV.api.v6info().visible.length > 5", timeout=90000)

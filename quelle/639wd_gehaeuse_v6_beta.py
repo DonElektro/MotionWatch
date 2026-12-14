@@ -1,17 +1,18 @@
 #@ MoveEye – Teil 639wd: Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: gehaeuse, programm
 #@ Einstieg: _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), geh6_kopf(), _639wd_routes() (/api/v6beta, /build/v6beta…;
-#@   in ROUTE_HOOKS); Programmtext in der ZIP (GEH6_PY, zd_exec)
+#@   in ROUTE_HOOKS); weitere Linien (v7 Beta, 639wg) über GEH6_LINIEN, im Browser g6Line / line6; Programmtext in der ZIP (GEH6_PY, zd_exec)
 #@ Überschreibt: geh_page (639wc)
 #@ Startet: –
 #@ Tests: werkzeuge/werkstatt_haube_test.gd, werkzeuge/werkstatt_haube_test.py, werkzeuge/werkstatt_kopf_test.py, werkzeuge/werkstatt_klebehalter_test.gd,
 #@   werkzeuge/werkstatt_klebehalter_test.py, werkzeuge/werkstatt_mehrfach_test.gd, werkzeuge/werkstatt_mehrfach_test.py,
 #@   werkzeuge/werkstatt_solo_test.gd, werkzeuge/werkstatt_solo_test.py, werkzeuge/werkstatt_v6_test.gd, werkzeuge/werkstatt_v6_test.py,
-#@   werkzeuge/werkstatt_klappen_test.py, werkzeuge/werkstatt_klappen_test.gd, geh6_selftest
+#@   werkzeuge/werkstatt_v7_test.py, werkzeuge/werkstatt_klappen_test.py, werkzeuge/werkstatt_klappen_test.gd, geh6_selftest
 #@ Entscheide: v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket,
 #@   nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim
-#@   (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»)
-#@   Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:07; Baustein wkFold in 639wa)
+#@   (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»); v7 Beta als weitere Linie
+#@   daneben, v6 bleibt Standard (14.12.2026 19:16, Fragebogen 21:44)
+#@   Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:40; Baustein wkFold in 639wa)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (01.12.2026, «mw-werkstatt-v6-beta»): das neue Gehäuse v6 vor dem Druck in der Werkstatt ansehen und die
 # Druckdaten laden; Gehäuse 5.4 bleibt der Standard und unverändert (bau.json, 639v, 639vb, Gehäuse-Spur 5.4.0), v6 erscheint
@@ -350,7 +351,14 @@ GEH6_JS = r"""
 const S = window.G6 = /*GEH6DATA*/null, B = BV;
 if (!S || GEH_OFF) return;                               // the offline file has no v6 model: no choice there
 Object.assign(I18N.de, S.de);
-const D = S.beta, PIN = S.pin, E6 = {}; (S.m3.teile || []).forEach(e => E6[e.id] = e);
+let D = S.beta, PIN = S.pin; const E6 = {}; (S.m3.teile || []).forEach(e => E6[e.id] = e);
+// real-v7-beta1 (Besitzer 14.12.2026 19:16 «… landet als Beta Version», Fragebogen 21:44 «Dritte Wahl dazu», «Alle wie v6»): further
+// lines of the case next to v6 (v7 Beta: 639wg + 639vg, GEH6_LINIEN) - the same page and buttons, only the data, the model and the
+// download addresses change (g6Line). LN = line -> data; B.ln = the chosen line (B.v6 = «a line of the new case is shown»).
+const LN = {v6: {k: "v6", beta: S.beta, m3: S.m3, pin: S.pin, glb: S.glb, grp_sel: S.grp_sel, pak: S.pak, grp6: S.grp6, zip: "/build/v6beta.zip",
+                 api: "/api/v6beta", glbu: "/build/gehaeuse_v6_beta.glb"}};
+(S.linien || []).forEach(l => { LN[l.k] = l; Object.assign(I18N.de, l.de || {}); });
+B.ln = "v6";
 B.v6 = false; B.sel6 = ""; B.step6 = 0; B.solo6 = "";
 B.ms6 = []; B.only6 = false; B.ml6 = false;               // real-werkstatt-mehrfach: the selection (ids, in order) and «Only the selection»
 B.k6 = {pan: 0, tilt: 0, half: (S.kopf || {}).pan || 90, tmax: (S.kopf || {}).tilt || 70, pairs: []};   // real-build-kopf: the head (degrees, + = right / up)
@@ -360,15 +368,16 @@ try {                                                     // F7 (Besitzer 08.12.
   const g = localStorage.getItem("mwbau-geh");            // afterwards an own choice 5.4 stays («mwbau-geh-v6std» = done)
   if (S.std && localStorage.getItem("mwbau-geh-v6std") !== "1") { localStorage.setItem("mwbau-geh-v6std", "1"); if (g) localStorage.setItem("mwbau-geh", "v6"); }
   else if (g === "v5" || g === "v6") B.v6 = g === "v6";
+  else if (g && LN[g]) { B.v6 = true; B.ln = g; }       // real-v7-beta1: a remembered line (v7)
 } catch (e) {}
-if (S.nur) { B.v6 = true; try { localStorage.setItem("mwbau-geh", "v6"); } catch (e) {} }   // 08.12.2026: 5.4 is not offered any more
-const V6T = (std, beta) => t(S.std ? std : beta);
+if (S.nur && !B.v6) { B.v6 = true; B.ln = "v6"; try { localStorage.setItem("mwbau-geh", "v6"); } catch (e) {} }   // 08.12.2026: 5.4 is not offered any more
+const V6T = (std, beta, b7) => t(B.ln !== "v6" ? b7 || beta : S.std ? std : beta);   // b7: the title of another line (v7 beta)
 const mb = n => (Math.round(n / 1e5) / 10).toFixed(1).replace(".", gL() === "en" ? "." : ",");
 const pname = id => { const p = (D.teile || []).find(x => x.modell === id); return p ? p.nr + " " + gx(p.name) : gx((D.modell_namen || {})[id]) || id; };
-const durl = f => "/build/v6beta/datei/" + f.split("/").map(encodeURIComponent).join("/");
+const durl = f => LN[B.ln].zip.slice(0, -4) + "/datei/" + f.split("/").map(encodeURIComponent).join("/");
 const dlink = (f, label) => { const a = el("a", "fl", "⬇ " + (label || f.split("/").pop())); a.href = durl(f); return a; };
 let st6 = null;
-async function g6State() { try { st6 = await (await fetch("/api/v6beta")).json(); } catch (e) { st6 = null; } const s = document.getElementById("g6-st"); if (s) s.textContent = g6StText(); }
+async function g6State() { try { st6 = await (await fetch(LN[B.ln].api)).json(); } catch (e) { st6 = null; } const s = document.getElementById("g6-st"); if (s) s.textContent = g6StText(); }
 const g6StText = () => st6 && st6.have ? "✓ " + t("On this MoveEye – checksum checked (SHA-256).") : fmt(t("The first time MoveEye fetches the ZIP from GitHub (%s MB) and checks it (SHA-256) – only exactly this file is accepted."), mb(PIN.groesse));
 function card(pane, id) {
   let c = document.getElementById(id);
@@ -377,19 +386,31 @@ function card(pane, id) {
 }
 function g6Choice() {
   let r = document.getElementById("g-case");
-  if (S.nur) { if (r) r.remove(); return; }                // 08.12.2026: only v6 - no choice
+  // 08.12.2026: only v6 - no choice 5.4 (S.nur); real-v7-beta1: the further lines (v7 beta) stand behind v6, 5.4 stays as before
+  const ch = (S.std ? [["v6", t("v6 (standard)")]] : [["v5", t("5.4 (standard)")], ["v6", t("v6 beta (untested)")]])
+    .concat((S.linien || []).map(l => [l.k, t(l.wahl)])).concat(S.std && !S.nur ? [["v5", t("5.4 (older version)")]] : []);
+  if (ch.length < 2) { if (r) r.remove(); return; }
   if (!r) { r = el("div", "vrow noprint"); r.id = "g-case"; const vd = document.getElementById("g-vd"); vd.parentNode.insertBefore(r, vd); }
   r.textContent = ""; r.appendChild(el("b", "", t("Case")));
-  const sg = el("span", "seg");
-  (S.std ? [["v6", t("v6 (standard)")], ["v5", t("5.4 (older version)")]] : [["v5", t("5.4 (standard)")], ["v6", t("v6 beta (untested)")]]).forEach(([k, n]) => { const b = el("button", (k === "v6") === B.v6 ? "on" : "", n); b.type = "button"; b.id = "g-case-" + k;
-    b.onclick = () => g6Set(k === "v6"); sg.appendChild(b); });
+  const sg = el("span", "seg"), cur = B.v6 ? B.ln : "v5";
+  ch.forEach(([k, n]) => { const b = el("button", k === cur ? "on" : "", n); b.type = "button"; b.id = "g-case-" + k;
+    b.onclick = () => g6Set(k); sg.appendChild(b); });
   r.appendChild(sg);
 }
-function g6Set(on) {
-  if (S.nur && !on) return;                                // 08.12.2026: 5.4 is not offered any more
-  B.v6 = !!on; B.sel6 = ""; B.step6 = 0; B.solo6 = ""; B.ms6 = []; B.only6 = false;
-  try { localStorage.setItem("mwbau-geh", on ? "v6" : "v5"); } catch (e) {}
-  if (on && B.mode) bv("mode", [""]);                    // 639wc: back to the whole model
+function g6Line(k) {                                      // real-v7-beta1: the data of the line k (v6 | v7) for lists, cards and the 3D
+  const L = LN[k] || LN.v6; B.ln = L.k; D = L.beta; PIN = L.pin; GR6 = L.grp_sel || [];
+  for (const x in E6) delete E6[x]; (L.m3.teile || []).forEach(e => E6[e.id] = e);
+  window.G6L = L; st6 = null;
+  try { document.dispatchEvent(new CustomEvent("g6line", {detail: L.k})); } catch (e) {}
+}
+function g6Set(on) {                                      // true / «v6» = v6, false / «v5» = 5.4, «v7» = v7 beta (real-v7-beta1)
+  const k = on === true ? "v6" : on === false ? "v5" : String(on || "v5");
+  if (S.nur && k === "v5") return;                         // 08.12.2026: 5.4 is not offered any more
+  if (k !== "v5" && !LN[k]) return;
+  B.v6 = k !== "v5"; B.sel6 = ""; B.step6 = 0; B.solo6 = ""; B.ms6 = []; B.only6 = false;
+  g6Line(B.v6 ? k : "v6");
+  try { localStorage.setItem("mwbau-geh", k); } catch (e) {}
+  if (B.v6 && B.mode) bv("mode", [""]);                  // 639wc: back to the whole model
   gRender(); bv("v6");
 }
 function g6Warn() {
@@ -407,25 +428,25 @@ function g6Warn() {
 function g6Sum() {
   const c = card("p-uebersicht", "g6-sum"), s = el("div", "sum");
   const g = (D.teile || []).reduce((a, p) => a + p.g * p.stueck, 0), h = (D.teile || []).reduce((a, p) => a + p.h, 0), chf = (D.einkauf || []).reduce((a, b) => a + (b.preis || 0), 0);
-  [["teile", (D.teile || []).length, V6T("Print parts v6", "Print parts v6 beta")], ["einkauf", "≈ CHF " + Math.round(chf), t("Shopping")], ["drucken", fmt(t("about %s h"), Math.round(h)) + " · " + Math.round(g) + " g", t("Print time")],
+  [["teile", (D.teile || []).length, V6T("Print parts v6", "Print parts v6 beta", "Print parts v7 beta")], ["einkauf", "≈ CHF " + Math.round(chf), t("Shopping")], ["drucken", fmt(t("about %s h"), Math.round(h)) + " · " + Math.round(g) + " g", t("Print time")],
    ["montage", (D.schritte || []).length, t("Steps")]].forEach(([tab, v, k]) => { const b = el("button"); b.type = "button"; b.append(el("b", "", String(v)), el("small", "", k)); b.onclick = () => gTab(tab); s.appendChild(b); });
   c.appendChild(s);
 }
 function partRow(p, withDl) {
   const tr = el("tr"), nm = el("td"); nm.append(el("span", "", gx(p.name)));
   const b3 = el("button", "sec", "🧊"); b3.type = "button"; b3.title = t("Show the part in 3D"); b3.onclick = () => { gTab("uebersicht"); g6Select(p.modell); };
-  const c3 = el("td", "r"); c3.appendChild(b3);
+  const c3 = el("td", "r"); if (p.modell) c3.appendChild(b3);   // real-v7-beta1: 43 / 44 have no place in the model
   if (withDl) { const dl = el("td", "lk"); dl.appendChild(dlink(p.datei, "STL")); return [tr, nm, c3, dl]; }
   return [tr, nm, c3, null];
 }
 function g6Parts() {
-  const c = card("p-teile", "g6-teile"); c.appendChild(el("h2", "", V6T("Print parts v6", "Print parts v6 beta")));
+  const c = card("p-teile", "g6-teile"); c.appendChild(el("h2", "", V6T("Print parts v6", "Print parts v6 beta", "Print parts v7 beta")));
   const tb = el("table", "gb"), hd = el("tr"); ["✓", t("No."), t("Part"), t("pcs"), t("Material"), ""].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
-  (D.teile || []).forEach(p => { const [tr, nm, c3] = partRow(p, false), ck = el("td", "q"); ck.appendChild(g6Tick(p.modell)); tr.append(ck, el("td", "q", p.nr), nm, el("td", "q", "× " + p.stueck), el("td", "q", p.material), c3); tb.appendChild(tr); });
+  (D.teile || []).forEach(p => { const [tr, nm, c3] = partRow(p, false), ck = el("td", "q"); if (p.modell) ck.appendChild(g6Tick(p.modell)); tr.append(ck, el("td", "q", p.nr), nm, el("td", "q", "× " + p.stueck), el("td", "q", p.material), c3); tb.appendChild(tr); });
   c.appendChild(tb); c.appendChild(el("div", "mut", gx(D.ersetzt_nicht)));
 }
 function g6Buy() {
-  if (S.pak && S.pak.length) return g6BuyAll();
+  if (LN[B.ln].pak && LN[B.ln].pak.length) return g6BuyAll();
   const c = card("p-einkauf", "g6-einkauf"); c.appendChild(el("h2", "", V6T("Shopping v6 (case parts; electronics as 5.4)", "Shopping v6 beta (only what is new)")));
   c.appendChild(el("div", "mut", gx(D.einkauf_hinweis)));
   const tb = el("table", "gb"), hd = el("tr"); [t("Qty"), t("Name"), t("Price")].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
@@ -438,15 +459,16 @@ function g6Buy() {
 // 08.12.2026 (Besitzer): ONE complete list for a v6 device per package (basic list without «einkauf_ohne» + the v6 lines),
 // the same as the build kit (bausatz.py paket_zeilen) - computed by geh6_pakete() on the server
 function g6BuyAll() {
-  const c = card("p-einkauf", "g6-einkauf"); c.appendChild(el("h2", "", t("Shopping v6 – everything for one device")));
+  const c = card("p-einkauf", "g6-einkauf"); c.appendChild(el("h2", "", V6T("Shopping v6 – everything for one device", "Shopping v6 – everything for one device", "Shopping v7 beta – everything for one device")));
+  const PK = LN[B.ln].pak;
   c.appendChild(el("div", "mut", gx(D.einkauf_hinweis)));
   let k = ""; try { k = localStorage.getItem("mwbau-pak6") || ""; } catch (e) {}
-  const P = S.pak.find(p => p.id === k) || S.pak.find(p => p.id === "komplett") || S.pak[0];
+  const P = PK.find(p => p.id === k) || PK.find(p => p.id === "komplett") || PK[0];
   const r = el("div", "vrow"), sg = el("span", "seg"); r.id = "g6-pak"; sg.style.cssText = "display:flex;max-width:100%";
-  S.pak.forEach(p => { const b = el("button", p.id === P.id ? "on" : "", gx(p.name) + " · CHF " + chf(p.summe)); b.type = "button"; b.id = "g6-pak-" + p.id; b.style.cssText = "flex:1 1 30%;white-space:normal;min-width:0";
+  PK.forEach(p => { const b = el("button", p.id === P.id ? "on" : "", gx(p.name) + " · CHF " + chf(p.summe)); b.type = "button"; b.id = "g6-pak-" + p.id; b.style.cssText = "flex:1 1 30%;white-space:normal;min-width:0";
     b.onclick = () => { try { localStorage.setItem("mwbau-pak6", p.id); } catch (e) {} g6BuyAll(); }; sg.appendChild(b); });
   r.appendChild(sg); c.appendChild(r); c.appendChild(el("div", "mut", gx(P.text)));
-  const G6 = Object.assign({}, GB.bom_gruppen || {}, {v6: S.grp6});
+  const G6 = Object.assign({}, GB.bom_gruppen || {}, {v6: LN[B.ln].grp6 || S.grp6});
   // real-werkstatt-klappen (Besitzer 14.12.2026 22:40 «Ja»): the package switch stays; each group of the list (and «Optional») folded on its
   // own (639wa wkFold, closed by default), the title with the number of lines; the total line always visible
   const table = () => { const tb = el("table", "gb"), hd = el("tr"); [t("Qty"), t("Name"), t("Price"), t("Search at")].forEach(x => hd.appendChild(el("th", "", x))); tb.appendChild(hd);
@@ -470,8 +492,8 @@ function g6BuyAll() {
   c.appendChild(el("div", "mut", t("≈ estimate")));
 }
 function g6Print() {
-  const c = card("p-drucken", "g6-druck"); c.classList.add("lk"); c.appendChild(el("h2", "", V6T("Print files v6", "Print files v6 beta")));
-  const big = el("a", "big", "⬇ " + fmt(V6T("All print data v6 (ZIP, %s MB)", "All print data v6 beta (ZIP, %s MB)"), mb(PIN.groesse))); big.href = "/build/v6beta.zip"; big.id = "g6-zip"; c.appendChild(big);
+  const c = card("p-drucken", "g6-druck"); c.classList.add("lk"); c.appendChild(el("h2", "", V6T("Print files v6", "Print files v6 beta", "Print files v7 beta")));
+  const big = el("a", "big", "⬇ " + fmt(V6T("All print data v6 (ZIP, %s MB)", "All print data v6 beta (ZIP, %s MB)", "All print data v7 beta (ZIP, %s MB)"), mb(PIN.groesse))); big.href = LN[B.ln].zip; big.id = "g6-zip"; c.appendChild(big);
   const s = el("div", "mut", g6StText()); s.id = "g6-st"; c.appendChild(s);
   c.appendChild(el("div", "mut", gx(D.druck_hinweis)));
   // real-werkstatt-klappen (Besitzer 14.12.2026 22:00 «Drucker passt»): single files (+ SHA-256) and documents folded, plates open
@@ -492,7 +514,7 @@ function g6Print() {
 }
 function g6Steps() {
   // real-werkstatt-klappen (Besitzer 14.12.2026 22:01): only the titles; the chosen step (B.step6) is open, its parts light up (WK_CSS, 639wa)
-  const c = card("p-montage", "g6-montage"); c.appendChild(el("h2", "", V6T("Assembly v6 – short", "Assembly v6 beta – short"))); c.appendChild(el("div", "mut", t("Tap a step: its parts light up in 3D.")));
+  const c = card("p-montage", "g6-montage"); c.appendChild(el("h2", "", V6T("Assembly v6 – short", "Assembly v6 beta – short", "Assembly v7 beta – short"))); c.appendChild(el("div", "mut", t("Tap a step: its parts light up in 3D.")));
   const ol = el("ol", "gs");
   (D.schritte || []).forEach(s => { const li = el("li", "c6" + (B.step6 === s.nr ? " cur" : "")), tx = el("span", "tx"); li.id = "g6-s" + s.nr;
     tx.append(el("b", "", gx(s.titel)), el("small", "", gx(s.text))); li.append(el("span", "nr", String(s.nr)), tx);
@@ -503,7 +525,8 @@ function g6Steps() {
 // real-werkstatt-mehrfach (Besitzer 10.12.2026): «mehrere Teile anwählen können um mir nur die Teile anzeigen lassen» - tap in 3D,
 // tick in the parts list or a group button = add / remove; the selected parts light up blue; «Only the selection» shows only them,
 // «Clear the selection» empties it. B.sel6 = the part of the card (the last one added), always in B.ms6. The same as werkstatt_v6.gd.
-const GR6 = (S.grp_sel || []);                             // [{id, name (English key), teile}] from the model data (geh6_gruppen)
+let GR6 = (S.grp_sel || []);
+g6Line(B.ln);                                             // real-v7-beta1: the remembered line (after GR6, before the first render)                             // [{id, name (English key), teile}] from the model data (geh6_gruppen)
 const inSel = id => B.ms6.includes(id);
 function g6Changed() { if (!B.ms6.length) B.only6 = false; if (B.sel6 && !inSel(B.sel6)) B.sel6 = B.ms6.length ? B.ms6[B.ms6.length - 1] : ""; g6Ui(); g6Ticks(); gInfo(); bv("paint"); }
 function g6Select(id) {                                   // from a list («Show the part in 3D») or BV.api.select6: add it (empty = clear)
@@ -670,9 +693,10 @@ function g6Render() {
   const gs = document.getElementById("g-sum"); if (gs && gs.parentNode.id !== "p-uebersicht") gs.parentNode.classList.add("g5");   // real-werkstatt-klappen: v6 hides the empty frame of the 5.4 summary too
   const mein = document.getElementById("g-prog").parentNode.parentNode; mein.classList.add("g5");   // «Mein Bau» counts the 5.x checklist
   if (B.v6) {
-    document.getElementById("g-ver").textContent = S.std ? (GB.version || "6") : "6 Beta";
+    const b7 = B.ln !== "v6";                              // real-v7-beta1: «7 Beta-1» with the tag BETA, v6 as before
+    document.getElementById("g-ver").textContent = b7 ? (LN[B.ln].ver || "7 Beta") : S.std ? (GB.version || "6") : "6 Beta";
     document.getElementById("g-masse").textContent = gx(D.masse);
-    document.getElementById("g-ver").appendChild(el("span", "tag b6", S.std ? t("not printed yet") : "BETA"));
+    document.getElementById("g-ver").appendChild(el("span", "tag b6", S.std && !b7 ? t("not printed yet") : "BETA"));
   }
   g6Sum(); g6Parts(); g6Buy(); g6Print(); g6Steps(); g6Ui();
 }
@@ -681,7 +705,7 @@ gRender = function () { _gR(); try { g6Render(); } catch (e) { console.error(e);
 const _gI = gInfo;
 gInfo = function () { if (B.v6) g6Info(); else _gI(); };
 B.onSelect = id => { G.sel = id || ""; B.sel = G.sel; gInfo(); };
-window.g6Set = g6Set; window.g6Select = g6Select; window.g6Solo = g6Solo;
+window.g6Set = g6Set; window.g6Select = g6Select; window.g6Solo = g6Solo; window.g6Line = g6Line;
 window.g6Toggle = g6Toggle; window.g6Clear = g6Clear; window.g6Only = g6Only; window.g6Group = g6Group;
 try { gRender(); } catch (e) { console.error(e); }
 if (B.v6) setTimeout(() => bv("v6"), 0);
@@ -692,7 +716,8 @@ if (B.v6) setTimeout(() => bv("v6"), 0);
 GEH6_3D = r"""
 // ---- 639wd: case v6 beta – own model (gehaeuse_v6_beta.glb), loaded only when v6 is chosen; the 5.x parts are hidden then
 {
-const S6 = window.G6, M6 = S6 ? S6.m3 : {teile: []}, E6 = {}, P6 = {}, g6 = new THREE.Group(); g6.visible = false; scene.add(g6);
+const S6 = window.G6, E6 = {}, P6 = {}, g6 = new THREE.Group(); g6.visible = false; scene.add(g6);
+let M6 = S6 ? S6.m3 : {teile: []}, ln6 = "v6";            // real-v7-beta1: the model of the chosen line (window.G6L, 639wd g6Line)
 const TG6 = {haube: ["haube", "stopfen"], halterung: ["halter_hinten"], seitlich: ["halter"]}, TGP = {};   // real-haube-v6: part -> its toggle (werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
 for (const k in TG6) TG6[k].forEach(i => TGP[i] = k);
 (M6.teile || []).forEach(e => E6[e.id] = e);
@@ -796,13 +821,23 @@ function k6check() {                                      // check now; repaint 
   if (B.onKopf6) B.onKopf6();
 }
 let l6 = 0, solo6 = "", only6 = 0;                        // solo6: the part the camera frames (mw-werkstatt-solo); only6: «Only the selection» framed
+const L6 = () => window.G6L || {k: "v6", m3: S6.m3, glb: S6.glb, glbu: "/build/gehaeuse_v6_beta.glb", beta: S6.beta};
+function line6() {                                        // real-v7-beta1: another line chosen - drop the model, the next paint loads the other one
+  const L = S6 && L6(); if (!L || L.k === ln6) return;
+  ln6 = L.k; M6 = L.m3; for (const x in E6) delete E6[x]; (M6.teile || []).forEach(e => E6[e.id] = e);
+  while (g6.children.length) g6.remove(g6.children[0]);
+  for (const x in P6) delete P6[x];
+  clearTimeout(K6.timer); Object.assign(K6, {geo: {}, hit: {}, pairs: [], sig: "", timer: 0, pc: null, tc: null}); l6 = 0; solo6 = ""; only6 = 0;
+}
 function load6() {
   if ((l6 && l6 !== 3) || !S6) return; l6 = 1; msg.textContent = t("Loading 3D …");
-  new GLTFLoader().load("/build/gehaeuse_v6_beta.glb?v=" + encodeURIComponent(S6.glb || ""), g => {   // 4.66.1: ?v=SHA-256 – a new model is never shown from the browser cache
+  const L = L6(), k6 = L.k;
+  new GLTFLoader().load(L.glbu + "?v=" + encodeURIComponent(L.glb || ""), g => {   // 4.66.1: ?v=SHA-256 – a new model is never shown from the browser cache
+    if (k6 !== ln6) return;                               // real-v7-beta1: meanwhile another line was chosen
     g.scene.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.side = THREE.DoubleSide; o.material.roughness = 0.6; o.material.metalness = 0;
       const e = E6[o.name]; if (e && e.farbe) o.material.color.set(e.farbe); P6[o.name] = o; } });
     g6.add(g.scene); l6 = 2; msg.textContent = ""; window.BV_V6 = Object.keys(P6).length; view(145, 22, 0.56); paint();
-  }, undefined, e => { l6 = 3; msg.textContent = t("The v6 model comes from GitHub the first time – no connection? The lists work without it."); });
+  }, undefined, e => { if (k6 !== ln6) return; l6 = 3; msg.textContent = t("The v6 model comes from GitHub the first time – no connection? The lists work without it."); });
 }
 function frame6() {                                      // the camera frames the single part (like X.frame of 639wc)
   const m = P6[B.solo6]; if (!m) return;
@@ -824,7 +859,7 @@ function frameSel() {                                    // real-werkstatt-mehrf
 function paint6() {
   g6.visible = true; for (const id in parts) parts[id].mesh.visible = false;
   bench.position.y = -(M6.kippachse_ueber_boden_m || 0.14) - 0.0005;
-  const cur = ((S6.beta.schritte || [])[B.step6 - 1] || {}).teile || [], solo = B.solo6 && P6[B.solo6] ? B.solo6 : "";
+  const cur = ((L6().beta.schritte || [])[B.step6 - 1] || {}).teile || [], solo = B.solo6 && P6[B.solo6] ? B.solo6 : "";
   const ms = B.ms6 || [], only = !!B.only6 && ms.some(i => P6[i]);   // real-werkstatt-mehrfach: the selection (blue), «Only the selection»
   bench.visible = !solo && !only;
   for (const id in P6) {
@@ -860,6 +895,7 @@ function paint6() {
 const paint5 = paint;
 paint = function () {
   if (B.v6) {
+    line6();
     if (B.mode) B.mode = "";                              // 639wc views are not for v6
     if (X.reset) X.reset();
     if (l6 === 2) { paint6(); return; }
@@ -908,12 +944,14 @@ def geh6_nur():
     return geh6_std() and ((GEH_BAU.get("gehaeuse_standard") or {}).get("aeltere") or {}).get("angeboten") is False
 
 
-def geh6_pakete():
-    """08.12.2026 (Besitzer): the complete v6 list per package = the basic list of the package (bau.json «bom», «pakete») without
+def geh6_pakete(beta=None):
+    """beta: the data of another line (real-v7-beta1: GEH7_BETA, 639wg); default v6.
+    08.12.2026 (Besitzer): the complete v6 list per package = the basic list of the package (bau.json «bom», «pakete») without
     v6_beta.json «einkauf_ohne» + the v6 lines «einkauf» («ersetzt»: only where the replaced line is, «noch_offen»: not in the
     total). The same as werkzeuge/bausatz.py paket_zeilen(B, p, D6) and werkstatt_v6.gd pakete()."""
     BOM = {b_["id"]: b_ for b_ in GEH_BAU.get("bom") or []}
-    ohne = set(GEH6_BETA.get("einkauf_ohne") or [])
+    B6 = beta or GEH6_BETA
+    ohne = set(B6.get("einkauf_ohne") or [])
     keys = ("id", "menge", "name", "nr", "preis", "schaetzung", "gruppe", "haendler", "suche", "alt", "optional")
     out = []
     for p_ in (GEH_BAU.get("pakete") or {}).get("liste") or []:
@@ -921,7 +959,7 @@ def geh6_pakete():
         x_ = [BOM[i] for i in p_.get("extras") or [] if i in BOM]
         zi, xi = {b_["id"] for b_ in z_}, {b_["id"] for b_ in x_}
         nz, nx = [], []
-        for e_ in GEH6_BETA.get("einkauf") or []:
+        for e_ in B6.get("einkauf") or []:
             r_ = e_.get("ersetzt")
             if r_ and r_ not in zi | xi:
                 continue
@@ -935,7 +973,7 @@ def geh6_pakete():
         z_ = so([b_ for b_ in z_ if b_["id"] not in ohne] + nz)
         x_ = so([b_ for b_ in x_ if b_["id"] not in ohne] + nx)
         cut = lambda L_: [{k_: b_[k_] for k_ in keys if k_ in b_} for b_ in L_]
-        out.append({"id": p_["id"], "name": p_.get("name"), "text": (GEH6_BETA.get("pakete_text") or {}).get(p_["id"]) or p_.get("text"),
+        out.append({"id": p_["id"], "name": p_.get("name"), "text": (B6.get("pakete_text") or {}).get(p_["id"]) or p_.get("text"),
                     "zeilen": cut(z_), "extras": cut(x_),
                     "summe": round(sum(b_.get("preis") or 0 for b_ in z_), 2)})
     return out
@@ -982,11 +1020,17 @@ def geh6_kopf():
     return {"pan": round(hp, 1), "tilt": 70}
 
 
+# real-v7-beta1 (Besitzer 14.12.2026): further lines of the case next to v6 - each entry is a function -> the data of one line for the
+# page (k, wahl, beta, m3, pin, glb, grp_sel, pak, grp6, zip, api, glbu, ver, de); 639wg appends v7 beta. Listen statt Hüllen.
+GEH6_LINIEN = []
+
+
 def _geh_page_v6(*a, **k):                               # geh_page(off=…) (offline file) passes through; v6 stays out there
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     data = {"beta": GEH6_BETA, "m3": GEH6_M3, "pin": {k_: GEH6_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "glb": str(GEH6_GLB["sha256"])[:16], "std": geh6_std(), "nur": geh6_nur(), "grp_sel": geh6_gruppen(), "pak": geh6_pakete() if geh6_std() else [], "kopf": geh6_kopf(),
             "grp6": (GEH_BAU.get("bom_gruppen") or {}).get("v6") or {"de": "Gehäuse v6", "en": "Case v6", "fr": "Boîtier v6", "it": "Custodia v6", "rm": "Chascha v6"},
             "de": {k_: DE.get(k_, k_) for k_ in GEH6_KEYS}}
+    data["linien"] = [f_() for f_ in GEH6_LINIEN]
     off = (a[0] if a else None) or k.get("off")
     js = GEH6_JS.replace("/*GEH6DATA*/null", "null" if off else J(data), 1)
     return _geh_page_v6_base(*a, **k).replace("/*GEH6*/", js, 1).replace("/*GEH6_3D*/", GEH6_3D, 1)
@@ -1239,7 +1283,7 @@ def geh6_selftest():
     assert _g.get("kleb") == ["kleb_mic", "kleb_usb", "kleb_pca", "kleb_pam"] and {"base", "pan", "tilt", "druck", "kauf"} <= set(_g), "selection groups"
     assert not set(GEH6_UMSCHALT) & set(_g["druck"] + _g["base"]) and all(g_[1] in GEH6_TX for g_ in GEH6_GRUPPEN), "selection groups: toggles apart, texts"
     assert "B.ms6 = []; B.only6 = false;" in GEH6_JS and "B.onTap6(id, true)" in GEH6_3D and "frameSel()" in GEH6_3D, "selection: several parts"
-    assert '"/build/gehaeuse_v6_beta.glb?v=" + encodeURIComponent(S6.glb || "")' in GEH6_3D, "model URL carries the SHA-256 (browser cache)"
+    assert 'L.glbu + "?v=" + encodeURIComponent(L.glb || "")' in GEH6_3D and 'glbu: "/build/gehaeuse_v6_beta.glb"' in GEH6_3D, "model URL carries the SHA-256 (browser cache)"
     assert {t_["modell"] for t_ in B["teile"]} <= ids and all(set(s_["teile"]) <= ids for s_ in B["schritte"]), "model parts"
     for k_ in GEH6_TX:
         assert DE.get(k_) and all(TRX[L_].get(k_) for L_ in ("fr", "it", "rm")), k_
@@ -1247,7 +1291,7 @@ def geh6_selftest():
         for x in [B["titel"], B["hinweis"], B["masse"]] + list(B["nachmessen"]) + [t_["name"] for t_ in B["teile"]] + [s_["titel"] for s_ in B["schritte"]]:
             assert str(x.get(L_, "")).strip(), ("language", L_)
     html = geh_page()
-    for x in ('"v6beta"', "g6Set", "/build/gehaeuse_v6_beta.glb", "paint6", "/build/v6beta.zip", "#g6-warn"):
+    for x in ('"v6beta"', "g6Set", "/build/gehaeuse_v6_beta.glb", "paint6", 'zip: "/build/v6beta.zip"', "big.href = LN[B.ln].zip", "#g6-warn"):   # real-v7-beta1: ZIP address per line
         assert x in html, x
     assert "/*GEH6" not in html, "placeholders"
     assert 'id="case-v6"' in HELP_PAGE and all('id="case-v6"' in HELP_X.get(L_, 'id="case-v6"') for L_ in ("fr", "it", "rm")), "manual"
