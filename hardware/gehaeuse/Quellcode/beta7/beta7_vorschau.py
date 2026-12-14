@@ -1,0 +1,155 @@
+"""Vorschaubilder Gehäuse v7 BETA (Gesamtansicht mit / ohne Regenhaube, neue / geänderte Teile, Schnitte).
+
+    python3 beta7_vorschau.py ZIELORDNER
+"""
+import math
+import os
+import sys
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt                              # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import beta7_teile as bt                                    # noqa: E402
+import beta7_haube as bh                                    # noqa: E402
+import beta7_bild as rb                                     # noqa: E402
+import beta7_pruefen as bp                                  # noqa: E402
+
+TITEL = "MoveEye Gehäuse v7 BETA – Entwurf, nicht gedruckt"
+GRAU, HELL, WEISS, ORANGE, BLAU, ROT, GRUEN = (0.62, 0.64, 0.67), (0.75, 0.77, 0.8), (0.93, 0.93, 0.9), (0.91, 0.54, 0.16), \
+    (0.35, 0.55, 0.85), (0.85, 0.2, 0.2), (0.3, 0.65, 0.35)
+HAUBE = (0.55, 0.7, 0.85)
+
+
+def vf(m):
+    return bt.netz(m)
+
+
+def speichern(fig, ziel, name):
+    fig.text(0.99, 0.01, TITEL, ha="right", va="bottom", fontsize=8, color="#b00")
+    p = os.path.join(ziel, name)
+    fig.savefig(p, dpi=110)
+    plt.close(fig)
+    print(" ", p, flush=True)
+
+
+def bilder_reihe(ziel, name, titel, szenen, unter=None, W=760, H=600):
+    n = len(szenen)
+    fig = plt.figure(figsize=(W * n / 100 / 1.1, H / 100 + 0.9))
+    for i, (teile, az, el, txt, *bb) in enumerate(szenen):
+        img = rb.render(teile, az, el, W=W, H=H, bbox=bb[0] if bb else None)
+        ax = fig.add_axes([i / n, 0.07, 1 / n, 0.83]); ax.imshow(img); ax.set_axis_off()
+        ax.set_title(txt, fontsize=10)
+    fig.text(0.01, 0.985, titel, fontsize=13, weight="bold", va="top")
+    if unter:
+        fig.text(0.01, 0.035, unter, fontsize=8.5, va="bottom", wrap=True)
+    speichern(fig, ziel, name)
+
+
+def main(ziel):
+    os.makedirs(ziel, exist_ok=True)
+    tub, lid, inn = bt.teil_unterteil(), bt.teil_deckel(), bt.teil_innenhalter()
+    haube = bh.teil_regenhaube()
+    pan, tilt = bt.v6_manifold("g_pan"), bt.v6_manifold("g_tilt")
+    base = bt.v6_manifold("g_base")
+    T, L, I_, H_, P_, K_, B_ = vf(tub), vf(lid), vf(inn), vf(haube), vf(pan), vf(tilt), vf(base)
+    gesamt_ohne = [(T[0], T[1], GRAU), (L[0], L[1], HELL), (P_[0], P_[1], HELL), (K_[0], K_[1], ORANGE), (B_[0], B_[1], GRAU)]
+    gesamt_mit = gesamt_ohne + [(H_[0], H_[1], HAUBE)]
+    bb = ([-80, -52, -3], [172, 184, 215])
+    bilder_reihe(ziel, "00_Gesamt_ohne_Regenhaube.png", "Gesamtansicht ohne Regenhaube",
+                 [(gesamt_ohne, -150, 22, "vorne links", bb), (gesamt_ohne, -30, 22, "vorne rechts", bb),
+                  (gesamt_ohne, 60, 25, "hinten rechts", bb)],
+                 "Neu: Z-Labyrinth links (Auslass) und rechts (Einlass, gleiche Stelle wie v6), Tropfleiste über der Stirnwand, "
+                 "Tropfnase über dem Taster (Rückwand), 4 Dome für die Regenhaube. Kopf SG90 / FT90M, Bügel, Lampen wie v6.")
+    bilder_reihe(ziel, "01_Gesamt_mit_Regenhaube.png", "Gesamtansicht mit Regenhaube (Teil 42, Variante A)",
+                 [(gesamt_mit, -150, 22, "vorne links", bb), (gesamt_mit, -30, 22, "vorne rechts", bb),
+                  (gesamt_mit, 40, 30, "hinten rechts", bb)],
+                 "Dachrand rundum 115 mm um die Drehachse, hinten 5 mm über das Unterteil; 245 × 232 × 137 mm. Öffnung vorne "
+                 "125 × 62 mm, Ecken R 16, Unterkante 45° nach aussen. Befestigung: 4 Laschen, M3 in Einpressmuttern seitlich.")
+    # Schnitt: Haube in der Mitte (y = Achse) aufgeschnitten, Kopf in Grenzstellungen
+    halb = haube - bt.B(-200, 300, bt.AY, 400, -10, 400)
+    Hh = vf(halb)
+    sz = []
+    for s, k, txt in ((0, 0, "Grundstellung"), (45, 20, "Schwenken 45°, Neigen +20°"), (-45, -20, "Schwenken −45°, Neigen −20°")):
+        mv = bp.bewegt(k, s)
+        Mv = vf(mv)
+        sz.append(([(T[0], T[1], GRAU), (L[0], L[1], HELL), (Mv[0], Mv[1], ORANGE), (Hh[0], Hh[1], HAUBE)], 90, 8, txt, bb))
+    bilder_reihe(ziel, "02_Regenhaube_Schnitt_Bewegung.png", "Regenhaube aufgeschnitten (von links): Kopf frei bis ±45° / ±20°",
+                 sz, "Gerechnet (beta7_pruefen.py): kleinster Abstand Haube ↔ Kopf, Bügel, Lampen 4,5 mm bei ±45° / ±20°; bei "
+                     "Neigen 0 frei bis ±90° (Sicht dann auf die Haube). Ohne Haube: FT90M ±140°, Neigen ±70° wie v6.")
+    # Regenhaube allein + Druckrichtung
+    hd = bp.druck_lage(haube, [180, 0, 0]); Hd = vf(hd)
+    bilder_reihe(ziel, "03_Regenhaube_Teil_42.png", "Teil 42 Regenhaube – Ansichten und Druckrichtung",
+                 [([(H_[0], H_[1], HAUBE)], -160, 15, "vorne"), ([(H_[0], H_[1], HAUBE)], 90, 0, "Seite (von links)"),
+                  ([(H_[0], H_[1], HAUBE)], -90, 75, "von oben"), ([(Hd[0], Hd[1], HAUBE)], -120, 30, "Druck: Dach unten, ohne Stützen")],
+                 "PETG / ASA, Wand 2,4 mm, ca. 275 cm³ (≈ 350 g PETG). Druckbett X2D 256 × 256: passt (245 × 232 × 137; "
+                 "auch mit beiden Düsen 235,5). Überhang > 45° nur an der Dachfläche am Bett (Rundung R 3) – rund 1100 mm².")
+    # Unterteil
+    bilder_reihe(ziel, "04_Unterteil_01.png", "Teil 01 Unterteil (Beta)",
+                 [([(T[0], T[1], GRAU)], -140, 25, "vorne links: Tropfleiste, Auslass links"),
+                  ([(T[0], T[1], GRAU)], 40, 25, "hinten rechts: Einlass, Taster"),
+                  ([(T[0], T[1], GRAU)], -60, 62, "innen: K1–K4, Rippen, Dome")],
+                 "K1 Mikrofon-Rahmen, K2 Konsole USB-Soundkarte, K3 Tablar PCA9685, K4 Bock PAM8403 fest; Dome der Deckel-Einsätze mit "
+                 "45°-Keil; DS18B20-Tasche kürzer (x 8–35); Taster-Rohr an der Rückwand; Abtropflöcher Ø 4 mit Gaze-Falz.")
+    # Detail Lüftung: Schnitte quer durch die Wände
+    fig, axs = plt.subplots(1, 3, figsize=(15, 5.6))
+    for ax, (x, titel_, ylim) in zip(axs, ((60.0, "Auslass links (Schnitt x 60)", (-14, 16)), (95.0, "Einlass rechts (Schnitt x 95)", (118, 148)),
+                                            (40.0, "Stirnwand: Tropfleiste (Schnitt y 40)", None))):
+        if ylim is None:
+            poly = bt._perm(tub, (0, 2, 1)).slice(40.0).to_polygons()
+            for pg in poly:
+                pg = np.array(pg); ax.fill(pg[:, 0], pg[:, 1], color="#9aa0a6", ec="k", lw=0.6)
+            ax.set_xlim(-12, 25); ax.set_ylim(55, 92)
+        else:
+            m2 = bt._perm(tub, (1, 2, 0))                # (x, y, z) -> (y, z, x): Schnitt bei x
+            poly = m2.slice(x).to_polygons()
+            for pg in poly:
+                pg = np.array(pg); ax.fill(pg[:, 0], pg[:, 1], color="#9aa0a6", ec="k", lw=0.6)
+            ax.set_xlim(*ylim); ax.set_ylim(30, 90)
+        ax.set_aspect("equal"); ax.set_title(titel_); ax.grid(alpha=0.3)
+    axs[0].annotate("Gaze (innen eingeklebt)", (0.3, 50), (5, 70), arrowprops=dict(arrowstyle="->"), fontsize=9)
+    axs[0].annotate("Rippe innen + Wanne", (3.5, 46), (6, 36), arrowprops=dict(arrowstyle="->"), fontsize=9)
+    axs[0].annotate("Haube: unten offen\n(Unterkante = Tropfkante)", (-9.5, 40), (-13.5, 32.5), arrowprops=dict(arrowstyle="->"), fontsize=9)
+    axs[1].annotate("Luftkanal 21 (v6)\nschliesst innen an", (131, 72), (119, 82), arrowprops=dict(arrowstyle="->"), fontsize=9)
+    axs[0].set_xlabel("y (mm, aussen links)"); axs[1].set_xlabel("y (mm, aussen rechts)"); axs[2].set_xlabel("x (mm, aussen links)")
+    fig.suptitle("Z-Labyrinth (Skizze 1): Luft aussen nach unten offen, innen hoch – Schnitte durch das Unterteil", fontsize=12)
+    speichern(fig, ziel, "05_Lueftung_Schnitte.png")
+    # Deckel FT90M
+    lid6 = bt.v6_manifold("02_lid")
+    L6 = vf(lid6)
+    cut_bb = ([0, 30, 85], [80, 102, 102])
+    bilder_reihe(ziel, "06_Deckel_02_FT90M.png", "Teil 02 Deckel: Sitz FT90M (Laschen 2,5 mm höher – Dreh-Adapter entfällt)",
+                 [([(L6[0], L6[1], HELL)], -120, 35, "v6 (MG90S)", cut_bb), ([(L[0], L[1], HELL)], -120, 35, "Beta: Sockel oben", cut_bb),
+                  ([(L[0], L[1], HELL)], -120, -40, "Beta von unten: Tasche für die Laschen", cut_bb)],
+                 "FT90M: A 32,5 · B 23,4 · C 19 · D ~6 · E 28,5 · G 12,3 · H 28,4 (Besitzer 13.12.). Welle über Lasche 9,5 statt "
+                 "~12,6 (MG90S) -> Laschen 2,5 höher: Tasche 2,5 tief unten, Sockel 2,5 hoch oben (innerhalb Laufring r 23).")
+    # Kopf + Seitendeckel SG90, Innenhalter, Käfig, kleine Haube
+    K, S = vf(bt.teil_kopf()), vf(bt.teil_seitendeckel())
+    bilder_reihe(ziel, "07_Kopf_06_Seitendeckel_07_SG90.png", "Teile 06 Kopf + 07 Seitendeckel für SG90 (aus den provisorischen Teilen)",
+                 [([(K[0], K[1], ORANGE)], -40, 20, "Kopf 06 SG90"), ([(K[0], K[1], ORANGE)], 60, 10, "Kopf: Servo-Sitz (Seite)"),
+                  ([(S[0], S[1], ORANGE)], 60, 20, "Seitendeckel 07 SG90")],
+                 "SG90: A 32,4 · B 23,4 · C 20 · D 6 · E 31,3 · G 12 · H 27,5. Luft 0,5, Schlüsselloch, Kernlöcher Ø 1,6 auf H, "
+                 "Stempel −0,7 (wie Spezialteile 6.3.6). Bügel 04 / 05 bleiben wie v6.")
+    I6 = vf(bt.v6_manifold("16_innen"))
+    pp = vf(bt.v6_manifold("i_pi_ports")); ub = vf(bt.v6_manifold("i_usba")); x12 = vf(bt.v6_manifold("i_x1206"))
+    ibb = ([30, 0, 0], [140, 135, 70])
+    bilder_reihe(ziel, "08_Innenhalter_16.png", "Teil 16 Innenhalter X1206: Aussparungen RJ45 (Pi) und USB-A (X1206)",
+                 [([(I6[0], I6[1], WEISS), (pp[0], pp[1], BLAU), (ub[0], ub[1], GRUEN), (x12[0], x12[1], (0.2, 0.45, 0.25))], -130, 35, "v6", ibb),
+                  ([(I_[0], I_[1], WEISS), (pp[0], pp[1], BLAU), (ub[0], ub[1], GRUEN), (x12[0], x12[1], (0.2, 0.45, 0.25))], -130, 35, "Beta", ibb)],
+                 "Vorne rechts (RJ45 des Pi) und vorne links (USB-A der X1206): Ecke oberhalb X1206 + 2 mm frei (Foto 2 / 3). "
+                 "Halt: die zwei hinteren Ecken + Lippe vorne links aussen + Moosgummi.")
+    C, RK = vf(bt.teil_kaefig()), vf(bt.teil_regenhaube_klein())
+    tbb = ([0, 5, -1], [45, 40, 16])
+    bilder_reihe(ziel, "09_Kleinteile_15_43.png", "Teil 15 Käfig DS18B20 (kürzer) · Teil 43 Regenhaube klein (Platzhalter)",
+                 [([(T[0], T[1], GRAU), (C[0], C[1], ORANGE)], -120, -35, "Tasche + Käfig von unten", tbb),
+                  ([(RK[0], RK[1], HAUBE)], -150, 20, "Regenhaube klein: vorne"), ([(RK[0], RK[1], HAUBE)], -110, -30, "von unten (offen)")],
+                 "DS18B20-Tasche x 8–35 statt 8–40: der Block stiess an die Rahmen-Ecke (Foto 3, «schwarzes Teil»). Käfig v6 war 56 lang "
+                 "für eine 32er-Tasche (Fund) – jetzt 26,4. Regenhaube klein: nur Platzhalter (34 × 30 × 22, Details später).")
+    print("fertig")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "/tmp/beta7_vorschau")
