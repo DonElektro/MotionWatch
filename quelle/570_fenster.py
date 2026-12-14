@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 570: Fenster auf dem Pi / PC (Tkinter). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme()
+#@ Einstieg: App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme(), TK_HIDE_IF / TK_REBUILD_KEYS / tk_hidden_by() (Zeilen nur bei Bedarf, 4.89.0)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: –
