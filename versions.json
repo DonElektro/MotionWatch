@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-14 09:54",
+ "generated": "2026-12-14 10:53",
  "versions": [
+  {
+   "version": "4.87.0",
+   "file": "webcam_bewegung_4_87_0.py",
+   "url": "",
+   "sha256": "de8ed6e8cbbb98a977107685d745e86ae1c80a77575d5f6d74b36ee11da68a4f",
+   "date": "2026-12-14 10:53",
+   "notes": "⛅ Wetter (ab Werk aus, mit Hinweis beim Einschalten): Regenradar, Satellit, Wind animiert, Vorhersage-Grafik, 7 Tage Verlauf, Warnungen Gewitter / Regen naht / Frost / Hitze (Sturm wie bisher); Kachel unter Mehr › Unterwegs",
+   "size": 4037965,
+   "sig": "81ea718a4e6d62c041bb22e3be10fd58119e6052b17ce86ae57c7b2748b4efb2a9aa430eb039984a6f214ed7f84679338f1ef09791e49cc3c3d6b74e13831c0f",
+   "data": {
+    "file": "moveeye_daten_4_87_0.zip",
+    "url": "",
+    "sha256": "a607619703de8e44bd95d7d7699cfa826d7cc7fa9660c8dfe2b5e38512a7ff3a",
+    "size": 25616221,
+    "sig": "edaefc91ea912f69a1c5dd01e348e02eabeb64ac5ba24841a8815bf400c257d44ef0803a8777e80f336c1e360c5e232b72f28c06b0d38e0d2b12e820b0b76e03"
+   }
+  },
   {
    "version": "4.86.1",
    "file": "webcam_bewegung_4_86_1.py",
