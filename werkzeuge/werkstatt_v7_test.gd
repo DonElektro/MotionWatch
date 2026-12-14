@@ -144,7 +144,7 @@ func _test() -> void:
 	for tb in ["teile", "einkauf", "drucken"]:
 		W.control({"do": "tab", "name": tb})
 		var txt := _texte(W._w["pv"])
-		yes("v7 %s: Hinweis oben" % tb, txt.find(W.v6.tx(D["hinweis"]).left(20)) >= 0)
+		yes("v7 %s: Hinweis oben" % tb, txt.find(str(W.v6.WK.erster_satz(W.v6.tx(D["hinweis"]))[0])) >= 0)   # real-werkstatt-klappen: der erste Satz bleibt sichtbar, der Rest eingeklappt
 		var want: String = {"teile": W.v6.tx(D["teile"][0]["name"]), "einkauf": "CHF", "drucken": str(D["download"]["sha256"]).left(16)}[tb]
 		yes("v7 %s: v7-Liste (%s)" % [tb, want], txt.find(want) >= 0)
 	yes("v7 drucken: Download-Knopf v7", W.v6._ui.has("dl_btn") and str((W.v6._ui["dl_btn"] as Button).text).find("v7") >= 0)
