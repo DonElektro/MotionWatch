@@ -24251,6 +24251,13 @@
   "it": "Rumore di fondo",
   "rm": "Ramur da fund"
  },
+ "Grundstellung": {
+  "en": "Home position",
+  "fr": "Position de base",
+  "it": "Posizione di base",
+  "rm": "Posiziun da basa",
+  "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
+ },
  "Gruppe": {
   "en": "Group",
   "fr": "Groupe",
@@ -30924,6 +30931,13 @@
   "it": "riserva di ribaltamento piccola",
   "rm": "reserva da sa stgarpitschar pitschna"
  },
+ "Kipp-Servo (Tilt): + = nach oben": {
+  "en": "Tilt servo: + = up",
+  "fr": "Servo d'inclinaison (tilt) : + = vers le haut",
+  "it": "Servo d'inclinazione (tilt): + = verso l'alto",
+  "rm": "Servo da pender (tilt): + = ensi",
+  "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
+ },
  "KIPPGEFAHR": {
   "en": "DANGER OF TIPPING",
   "fr": "RISQUE DE BASCULEMENT",
@@ -31509,6 +31523,13 @@
   "it": "Testa + termocamera: Pi 5, telecamera NoIR della testa, Thermal-90, testa pan/tilt, luce bianca + IR, PIR, sensore di posizione, pulsanti, LED di stato; parte inferiore v5.3 con tappi, alimentatore 12 V",
   "rm": "Chau + camera termica: Pi 5, camera NoIR dal chau, Thermal-90, chau pan/tilt, glisch alva + IR, PIR, sensur da posiziun, buttuns, LED da status; part sut v5.3 cun tappuns, alimentaziun 12 V"
  },
+ "Kopf bewegen": {
+  "en": "Move the head",
+  "fr": "Bouger la tête",
+  "it": "Muovere la testa",
+  "rm": "Mover il chau",
+  "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
+ },
  "Kopf dreht zu Verdächtigem, der Mover fährt dann langsamer": {
   "en": "Head turns to suspicious things, the mover then drives slower",
   "fr": "La tête se tourne vers ce qui est suspect, le mover roule alors plus lentement",
@@ -31574,6 +31595,13 @@
   "fr": "Tête au centre",
   "it": "Testa al centro",
   "rm": "Chau al center"
+ },
+ "Kopf zurück in die Transportstellung (0° / 0°)": {
+  "en": "Head back to the transport position (0° / 0°)",
+  "fr": "Remettre la tête en position de transport (0° / 0°)",
+  "it": "Riportare la testa nella posizione di trasporto (0° / 0°)",
+  "rm": "Chau enavos en la posiziun da transport (0° / 0°)",
+  "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
  },
  "Kopf Ø 6 · Zapfen Ø 2,9 × 3 mm · Lasche": {
   "en": "Head Ø 6 · pin Ø 2.9 × 3 mm · tab",
@@ -39147,6 +39175,13 @@
   "it": "Nient'altro da montare nello zaino.",
   "rm": "Nagut pli en il satgados per installar."
  },
+ "Nichts stösst an": {
+  "en": "Nothing collides",
+  "fr": "Aucune collision",
+  "it": "Nessuna collisione",
+  "rm": "Nagut na tutga",
+  "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
+ },
  "nie": {
   "en": "never",
   "fr": "jamais",
@@ -45014,6 +45049,13 @@
   "it": "Testa pan/tilt",
   "rm": "Chau pan/tilt"
  },
+ "Schwenk-Servo (Pan): + = nach rechts": {
+  "en": "Pan servo: + = to the right",
+  "fr": "Servo de pivotement (pan) : + = vers la droite",
+  "it": "Servo di rotazione (pan): + = verso destra",
+  "rm": "Servo da sguazzar (pan): + = a dretga",
+  "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
+ },
  "Schwenken": {
   "en": "Sweep",
   "fr": "Balayer",
@@ -45032,6 +45074,13 @@
   "fr": "Panoramique coincé",
   "it": "Brandeggio bloccato",
   "rm": "Volver stgatschà"
+ },
+ "Schwenken ±%d° (%s) · Neigen ±%d° (wie eingebaut)": {
+  "en": "Pan ±%d° (%s) · Tilt ±%d° (as built)",
+  "fr": "Pivoter ±%d° (%s) · Incliner ±%d° (comme monté)",
+  "it": "Rotazione ±%d° (%s) · Inclinazione ±%d° (come montato)",
+  "rm": "Sguazzar ±%d° (%s) · Pender ±%d° (sco montà)",
+  "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
  },
  "Schwer": {
   "en": "Hard",
@@ -45769,6 +45818,13 @@
   "fr": "Servo tilt",
   "it": "Servo tilt",
   "rm": "Servo tilt"
+ },
+ "Servo von MoveEye": {
+  "en": "servo from MoveEye",
+  "fr": "servo de MoveEye",
+  "it": "servo di MoveEye",
+  "rm": "servo da MoveEye",
+  "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
  },
  "Servo wieder frei": {
   "en": "Servo free again",
@@ -47472,6 +47528,13 @@
   "it": "Standard (giorno, vento, notte, pioggia · circa 5 min)",
   "rm": "Standard (di, vent, notg, plievgia · circa 5 min.)"
  },
+ "Standard MG90S – mit MoveEye verbunden gilt dessen Servo": {
+  "en": "standard MG90S – when connected, MoveEye's servo applies",
+  "fr": "MG90S standard – connecté, le servo de MoveEye s'applique",
+  "it": "MG90S standard – se collegato, vale il servo di MoveEye",
+  "rm": "MG90S standard – cun MoveEye collià vala ses servo",
+  "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
+ },
  "Standard wiederherstellen": {
   "en": "Restore standard",
   "fr": "Rétablir le standard",
@@ -48689,6 +48752,13 @@
   "fr": "Tester les perturbations",
   "it": "Testare i disturbi",
   "rm": "Testar disturbis"
+ },
+ "Stösst an (rot)": {
+  "en": "Collides (red)",
+  "fr": "Collision (rouge)",
+  "it": "Collisione (rosso)",
+  "rm": "Tutga (cotschen)",
+  "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
  },
  "Stützen": {
   "en": "Supports",
