@@ -44,7 +44,8 @@ AUSNAHMEN = {"4.20.0": (3.5, "neue Produktseite /info/ (Bildsatz B, Sim-Clip), e
              # Koordinator 08.12.2026: neues 3D-Modell Gehäuse v6 (glb als base64 in der Zusatzdatei), je einmalig
              "4.48.0": (3.5, "Gehäuse v6 Beta 5: 3D-Modell mit Lüfterhalter neu, einmalig"),
              "4.51.0": (3.5, "Gehäuse v6 als Standard: 3D-Modell v6 neu, einmalig"),
-             "4.81.0": (2.0, "Gästeseite v2 mit den neuen Bildern des Besitzers, einmalig (Integrator 13.12.2026, wie 4.20.0/4.22.0)")}
+             "4.81.0": (2.0, "Gästeseite v2 mit den neuen Bildern des Besitzers, einmalig (Integrator 13.12.2026, wie 4.20.0/4.22.0)"),
+             "4.86.1": (2.1, "Besitzer hat neue Gästeseite abgenommen (13.12.2026: 14 Fenster, Ausprobieren, Pakete) – neu gepackt, einmalig; Ausnahme erlaubt 13.12.2026 23:06")}
 GERAETE_MAX = 64 * 1024 * 1024      # ZD_MAX_BYTES in part 397 since the first data zip (926d265)
 
 

@@ -12,7 +12,7 @@ Workflow .github/workflows/hp_helfer.yml (Push auf hp-test/** -> Lauf vom Stand 
 hp_test.txt (im Wurzelordner des gepushten Zweigs, eine Zeile pro Befehl, «#» = Kommentar, höchstens 40 Zeilen). Erlaubt
 ist NUR (keine Shell - die Zeile wird in Wörter zerlegt und ohne Shell gestartet):
   python3 werkzeuge/ci_lauf.py --gruppe <Gruppe> [--themen a,b]   (auch --pruefen, --liste; Gruppen: GRUPPEN_HP =
-          basis, basis-2, kern … kern-5, rechte, rechte-2, live, live-2, daten … daten-3, spiele-1, spiele-2)
+          basis, basis-2, kern … kern-7, rechte … rechte-4, live … live-3, daten … daten-4, spiele-1 … spiele-3)
   python3 [-W ignore] [-u] werkzeuge/<pfad>.py [Argumente]       (nicht werkzeuge/test_runner/)
   godot werkzeuge/<name>_test.gd                                  (Godot 4.3 headless wie im CI, Import vorher)
   davor erlaubt: Variablen MW_…=…, CI_…=…, SIM_…=…, TEST_…=…
@@ -32,8 +32,8 @@ import time
 
 # groups of werkzeuge/ci_tests.txt (ci_lauf.py GRUPPEN) - not simlive (needs a running sim), pidienst (sudo/systemd)
 BASIS = ["basis", "basis-2"]
-WEB = ["kern", "kern-2", "kern-3", "kern-4", "kern-5", "rechte", "rechte-2", "live", "live-2", "daten", "daten-2", "daten-3",
-       "spiele-1", "spiele-2"]
+WEB = ["kern", "kern-2", "kern-3", "kern-4", "kern-5", "kern-6", "kern-7", "rechte", "rechte-2", "rechte-3", "rechte-4", "live",
+       "live-2", "live-3", "daten", "daten-2", "daten-3", "daten-4", "spiele-1", "spiele-2", "spiele-3"]
 GRUPPEN_HP = BASIS + WEB
 THEMEN_WERT = re.compile(r"[a-z][a-z,-]{0,300}")              # «--themen web,sim-bewegung» (ci_lauf.py THEMEN, «alle»)
 SICHER = re.compile(r"[A-Za-z0-9_.,=:/+@%-]+")

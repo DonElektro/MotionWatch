@@ -32,9 +32,12 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   muss dort stehen (in einer Gruppe oder in «hand» mit Grund), sonst ist `python3 werkzeuge/ci_lauf.py --pruefen` rot.
   **Themen** (Spalte 4, durch Komma, Liste im Kopf von ci_tests.txt / `ci_lauf.py THEMEN`): wofür der Test da ist (z. B.
   `erkennung,hardware`); «programm» = läuft bei jeder Änderung in quelle/ (Rauchtest, deutsche Lücken).
-  Gruppen = parallele Jobs (je ~10–15 Min.): `basis`, `basis-2` (ohne Browser, laufen IMMER ganz), `kern` … `kern-5`, `rechte`,
-  `rechte-2`, `live`, `live-2`, `daten` … `daten-3`, `spiele-1`, `spiele-2`, `simlive` (gegen einen laufenden Simulator),
-  `pidienst`. Tests dürfen frei zwischen den Web-Gruppen wandern (ffmpeg gibt es in jeder ausser den Spielen); neue Gruppe =
+  Gruppen = parallele Jobs (Ziel höchstens ~10 Min. je Job, neu verteilt 13.12.2026 nach den gemessenen Zeiten in
+  `werkzeuge/ci_dauer.json`): `basis`, `basis-2` (ohne Browser, laufen IMMER ganz), `kern` … `kern-7`, `rechte` … `rechte-4`,
+  `live` … `live-3`, `daten` … `daten-4` (nur dort das Web-Paket der Offline-Karte: Karten-Tests bleiben in `daten*`),
+  `spiele-1` … `spiele-3`, `simlive` (gegen einen laufenden Simulator), `pidienst`. Ein Test über ~9 Min. wird geteilt statt
+  allein gelassen (z. B. `spiele_test.py --ohne wasnun --teil 1/2` und `--teil 2/2`); Themen bleiben möglichst in einer Gruppe
+  (sonst starten bei einer Änderung mehr Jobs). Länger bleibt nur `roboter_test.gd` (~12 Min., Schritte bauen aufeinander auf). Tests dürfen frei zwischen den Web-Gruppen wandern (ffmpeg gibt es in jeder ausser den Spielen); neue Gruppe =
   Name in `ci_lauf.py GRUPPEN` und in der Ersatzliste der Matrix «web» in ci.yml (der Selbsttest prüft das), dazu
   `hp_helfer.py GRUPPEN_HP`. Lokal eine Gruppe wie im CI: `python3 werkzeuge/ci_lauf.py --gruppe live [--themen erkennung]`.
   **Was läuft**, entscheidet `werkzeuge/ci_auswahl.py` (Vergleich des ganzen Zweigs mit main; `--dateien …` zeigt es lokal):
@@ -44,16 +47,29 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   Test dieser Themen, darin nur diese Tests (CI_THEMEN), die Godot-Tests der Themen (`THEMA_GD`: `roboter*`, `kit_*`,
   `frei_erkunden`, `person_tempo` = sim-bewegung, `werkstatt_*` = gehaeuse, sonst simulator) in **Paketen von ~10 Min.**
   (die langen zuerst, GitHub lässt nur ~20 Jobs gleichzeitig laufen), «Simulator · läuft» nur bei simulator. **Immer ALLES:**
-  main (auch Nachtlauf), `integration`, `real-integrator-mw`, Änderungen an den CI-Dateien (`ci.yml`, `werkzeuge/ci_*`),
+  main (Nachtlauf, von Hand, jeder Push ausser nach einer Veröffentlichung – siehe unten), `integration`, `real-integrator-mw`,
+  Änderungen an den CI-Dateien (`ci.yml`, `werkzeuge/ci_*`),
   «[voll]» in der Commit-Nachricht und **jede Datei ohne sichere Zuordnung**. Gebaute Datei, `moveeye_daten_*.zip`,
   `LANDKARTE.md`, Prüfstand-Ergebnisse, `feedback/` lösen allein nichts aus (nur die Grundprüfungen). Wanduhr vorher /
   nachher schätzen: `ci_auswahl.py --simulieren 20`, `--integration 10` (mit `werkzeuge/ci_dauer.json`). Übersprungenes steht
   mit «übersprungen, weil …» in der Zusammenfassung des Laufs; der Job «Ergebnis» ist der eine Haken (auf main rot, sobald
-  irgendetwas übersprungen wurde). «1x» in der Liste = genau ein zweiter Versuch für Tests, die unter Last wackeln (wird als
-  Warnung gemeldet).
+  irgendetwas übersprungen wurde – ausser Art «signier» / «geprueft», siehe unten). «1x» in der Liste = genau ein zweiter
+  Versuch für Tests, die unter Last wackeln (wird als Warnung gemeldet).
+  Die **Art** jedes Laufs steht in der Zusammenfassung der Auswahl («Art: voll · thema · signier · geprueft · doppelt · probe»,
+  Ausgabe `art`); `release.py` entscheidet damit, ob ein Lauf für ein Release zählt (`docs/regeln/Release.md`).
 - **Schnellere Releases ohne Qualitätsverlust** (Besitzer 22.11.2026, `ci_auswahl.py`):
-  - **main:** jeder Push ALLES wie bisher, dazu **jede Nacht ein voller Lauf** (`schedule` 01:37 UTC, eigene concurrency-Gruppe,
-    ersetzt nie einen wartenden Push-Lauf).
+  - **main:** jeder Push ALLES, dazu **jede Nacht ein voller Lauf** (`schedule` 01:37 UTC, eigene concurrency-Gruppe,
+    ersetzt nie einen wartenden Push-Lauf). **Ausnahme ab 13.12.2026** (Besitzer: «Nach Veröffentlichung auf main nur
+    Grundprüfungen + Signatur»): der Signier-Commit von `release.py` (erkannt an der Dateiliste, Inhalt grün) = Grundprüfungen +
+    Job «Signatur» (Art «signier»); ein schon grün geprüfter Commit (Art «geprueft») = nur Grundprüfungen; beide ohne Export.
+    Vorher lief nach jedem Release ein voller Lauf auf main (~47 Jobs, ~6,7 h Jobzeit; bei Sim zwei).
+  - **Releases nur Sim / Gehäuse / Werkzeuge / Texte** (Besitzer 13.12.2026): CI nach Thema genügt (`release.py`), kein «[voll]»;
+    vor MoveEye bleibt das volle CI Pflicht.
+  - **Zwischenspeicher** (13.12.2026, Besitzer: «Zwischenspeicher (Pakete, Browser, Godot)»): fertige Python-Umgebung der
+    Web-Jobs (`~/venv-ci`, Schlüssel: Runner-Abbild + Python + `ci_pakete.txt`; fehlt ein Paket, wird sie neu gebaut), Chromium
+    und seine Systempakete (Schlüssel mit der Playwright-Version aus `ci_pakete.txt`), ffmpeg, Godot + Export-Vorlagen und
+    `simulator3d/.godot` (Schlüssel über den ganzen Ordner `simulator3d`: genauer Treffer = kein Import, sonst Import wie bisher).
+    Gemessen vorher: Einrichten je Job ~1,1 Min. (Checkout ~35 s ist der grösste Teil und lässt sich nicht zwischenspeichern).
   - **integration** (und der Release-Zweig `real-integrator-mw`): ab 06.12.2026 wieder **immer ALLES** (Besitzer), dazu auf
     integration der Export; ist derselbe Commit schon auf main, nur die Grundprüfungen. Die Auswahl nach Thema gilt für die
     Arbeitszweige (siehe «CI in Gruppen»); «[voll]» in der Commit-Nachricht oder von Hand mit Haken «alles» = alles.

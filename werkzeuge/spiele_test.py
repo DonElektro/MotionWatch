@@ -3555,6 +3555,8 @@ def main():
     ap.add_argument("--gross", action="store_true", help="«Was nun?»: Zufalls-Lauf mit 300 statt 60 Tipps je Bild ab 6")
     ap.add_argument("--nur", default="", help="nur diese Ordner (Komma-Liste)")
     ap.add_argument("--ohne", default="", help="diese Ordner auslassen (Komma-Liste) - das CI teilt den Lauf so auf zwei Jobs auf")
+    ap.add_argument("--teil", default="", help="N/M: nur jedes M-te Spiel ab dem N-ten (nach --nur / --ohne; 13.12.2026: das CI teilt "
+                                                "den langen Lauf ohne «Was nun?» so auf zwei Jobs auf, keiner > ~10 Min.; «A Dark Room» nur im Teil M)")
     ap.add_argument("--ohne-browser", action="store_true")
     ap.add_argument("--bilder", default="", help="Ordner für Bildschirmfotos")
     ap.add_argument("--fotaq", default="", help="Ordner des FOTAQ-Pakets (sonst MW_FOTAQ oder ~/.config/motionwatch/fotaq; fehlt es: übersprungen)")
@@ -3564,6 +3566,12 @@ def main():
     ap.add_argument("--fotaq-release", default="", help="mit --fotaq-moveeye: echte Assets dieses Releases (…/releases/download/<tag>) statt Test-ZIP")
     ap.add_argument("--fotaq-pins", default="", help="mit --fotaq-release: pins.txt (sonst aus dem Release)")
     a = ap.parse_args()
+    teil = None
+    if a.teil:
+        m = re.fullmatch(r"(\d+)/(\d+)", a.teil.strip())
+        if not m or not 1 <= int(m.group(1)) <= int(m.group(2)):
+            sys.exit("--teil erwartet N/M mit 1 <= N <= M, z. B. 1/2")
+        teil = (int(m.group(1)), int(m.group(2)))
     WN_GROSS["an"] = a.gross
     fehler, warn = [], []
     if a.kacheln_https:
@@ -3615,6 +3623,10 @@ def main():
             spiele = [g for g in gj["games"] if (g["dir"] in nur) if nur] or [g for g in gj["games"] if a.alle or "names" in g]
             ohne = {x.strip() for x in a.ohne.split(",") if x.strip()}
             spiele = [g for g in spiele if g["dir"] not in ohne]
+            if teil:                                         # every game in exactly one part (index modulo M)
+                alle_n = len(spiele)
+                spiele = [g for i, g in enumerate(spiele) if i % teil[1] == teil[0] - 1]
+                print(f"Teil {teil[0]}/{teil[1]}: {len(spiele)} von {alle_n} Spielen ({', '.join(g['dir'] for g in spiele[:4])} …)", flush=True)
             with sync_playwright() as pw:
                 br = pw.chromium.launch()
                 kacheln_layout(br, gj, fehler, a.bilder)
@@ -3636,7 +3648,8 @@ def main():
                     schach_pruefen(br, pw, base, fehler, a.bilder)
                 if any(g["dir"] == "gipfeltreffen" for g in spiele):
                     gipfeltreffen_pruefen(br, base, fehler, a.bilder)      # GS-1.23: Koop-Spiel, vorerst ein Level
-                if any(g["dir"] == "adarkroom" for g in gj["games"]) and (not nur or "adarkroom" in nur) and "adarkroom" not in ohne:
+                if any(g["dir"] == "adarkroom" for g in gj["games"]) and (not nur or "adarkroom" in nur) and "adarkroom" not in ohne \
+                        and (not teil or teil[0] == teil[1]):
                     adarkroom_pruefen(pw, base, fehler, a.bilder)      # GS-1.17: am iPhone mit Pfeiltasten (eigener Browser: WebKit, wenn da)
                 br.close()
             s.shutdown()

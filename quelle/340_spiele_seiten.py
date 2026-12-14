@@ -213,6 +213,8 @@ def page_exit_inject(path, txt, error=False):
     guest = path.startswith(PAGE_EXIT_GUEST + WB_GUEST)          # guests may not open the main page
     home = way_home(path) if guest else "/"                 # 341: a guest goes to the start of its group (/p/<key>/, /spiele …)
     btn = PAGE_EXIT.replace("__HOME__", json.dumps(home))
+    if error and "viewport" not in txt:                     # 4.86.1: a short error page (e.g. /spiele outside the WLAN) readable on the phone
+        btn = '<meta name="viewport" content="width=device-width,initial-scale=1">' + btn
     i = txt.lower().rfind("</body>")
     return txt[:i] + btn + txt[i:] if i >= 0 else txt + btn
 

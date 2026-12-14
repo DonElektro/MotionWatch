@@ -952,6 +952,8 @@ def liesmich(ver, sprachen, signiert, B=None):
         "1_Anleitung      Bauanleitung (PDF): MoveEye_Bauanleitung_%s_de.pdf" % ver + ("; dazu " + ", ".join(s for s in sprachen if s != "de") if len(sprachen) > 1 else ""),
         ] + (["%s   3D-Druck Gehäuse v6 (Standard): STL, Platten 3MF, LIESMICH.md, Montage_v6.md – vor dem Druck nachmessen" % druck_ordner_v6(ver)] if v6 else []) + [
         ] + ([] if nur else ["%s   3D-Druck Gehäuse v5.3 (3MF), Kurzanleitung LIESMICH_Druck.txt" % druck_ordner(ver, B) + (" – ältere Version 5.4" if v6 else "")]) + [
+        ] + (["Spezialteile_provisorisch   provisorische Zusatzteile (Taster-Führung + Stopfen, Kopf + Seitendeckel SG90, Dreh-Servo-Adapter 2,5 mm), "
+              "Druckplatte «Zusatzteile» für den X2D (mit K1–K4), LIESMICH.md – entfallen mit der Gehäuse-Beta"] if B is not None and B.get("nachruesten") else []) + [
         "3_Bestellliste   Teile je Paket (Basis / Komplett / Autark) als CSV, Preise geschätzt" + (" – alles für ein Gerät mit Gehäuse v6" if nur else " – für v6; *_5-4_*.csv für die ältere Version 5.4" if v6 else ""),
         ] + ([] if nur else ["MoveEye_Werkstatt_%s.html   die Werkstatt «Bauen» mit 3D (Doppelklick, offline im Browser)" % ver]) + [
         "4_Software       MoveEye für den Raspberry Pi 5 (%s), Anleitung INSTALLATION.txt" % ("signiert" if signiert else "NICHT signiert, Testpaket"),
@@ -1012,6 +1014,28 @@ def main():
                 z.write(os.path.join(GEH, "Druckdateien", f), name + "/" + dd + "/" + f[5:], compress_type=zipfile.ZIP_STORED)
         if not v6_nur(B):
             w(dd + "/LIESMICH_Druck.txt", druck_liesmich(B, ver))
+        NR_B = B.get("nachruesten") or {}                 # 4.86.0 (Besitzer 13.12.2026): «Ja, als Ordner «Spezialteile_provisorisch»»
+        if NR_B:
+            nrd = os.path.join(GEH, "Dokumente", "Nachruesten")
+            sp = name + "/Spezialteile_provisorisch/"
+            for g in NR_B.get("gruppen") or []:
+                for tl in g.get("teile") or []:
+                    if tl.get("quelle", "repo") == "repo" and os.path.isfile(os.path.join(nrd, tl["datei"])):
+                        z.write(os.path.join(nrd, tl["datei"]), sp + tl["datei"])
+                    elif tl.get("quelle") == "v6":          # K1–K4: die STL neben den v6-Daten (gleich wie im v6-ZIP)
+                        kd = os.path.join(R, "hardware", "gehaeuse_v6_beta", "klebehalter")
+                        nr_ = {"38": "K1", "39": "K2", "40": "K3", "41": "K4"}.get((tl["datei"].split("_") + ["", "", ""])[2], "")
+                        for f_ in sorted(os.listdir(kd)) if nr_ and os.path.isdir(kd) else []:
+                            if f_.startswith("MoveEye_v6_%s_" % nr_) and f_.endswith(".stl"):
+                                z.write(os.path.join(kd, f_), sp + f_)
+                for bi in g.get("bilder") or []:
+                    if os.path.isfile(os.path.join(nrd, bi["datei"])):
+                        z.write(os.path.join(nrd, bi["datei"]), sp + os.path.basename(bi["datei"]), compress_type=zipfile.ZIP_STORED)
+            pl = (NR_B.get("platte") or {}).get("datei")
+            if pl and os.path.isfile(os.path.join(nrd, pl)):
+                z.write(os.path.join(nrd, pl), sp + pl, compress_type=zipfile.ZIP_STORED)
+            if os.path.isfile(os.path.join(nrd, "LIESMICH.md")):
+                z.write(os.path.join(nrd, "LIESMICH.md"), sp + "LIESMICH.md")
         for p in (B.get("pakete") or {}).get("liste") or []:
             if v6_std(B):                               # F8: die Pakete für v6 unter dem gewohnten Namen, 5.4 mit «_5-4»
                 c, _s = csv_paket(B, p, ver=ver, D6=D6)
@@ -1028,6 +1052,10 @@ def main():
         z.write(vj, sw + "versions.json")
         z.write(os.path.join(R, "werkzeuge", "einrichten.sh"), sw + "werkzeuge/einrichten.sh")
         z.write(os.path.join(R, "docs", "Einrichtung_Raspberry_Pi.md"), sw + "Einrichtung_Raspberry_Pi.md")
+        for L_ in ("en", "fr", "it", "rm"):              # 4.86.0: die Anleitung auch übersetzt (Besitzer: «Ja, in fr / it / rm / en»)
+            pp = os.path.join(R, "docs", "Einrichtung_Raspberry_Pi.%s.md" % L_)
+            if os.path.isfile(pp):
+                z.write(pp, sw + "Einrichtung_Raspberry_Pi.%s.md" % L_)
         w("4_Software/INSTALLATION.txt", installation_txt(B, ver, os.path.basename(py), os.path.basename(zd), signiert))
         try:                                            # real-werkstatt-standalone: die Werkstatt «Bauen» als eine HTML-Datei
             if v6_nur(B):                               # 08.12.2026: die Offline-Datei kennt nur 5.4 – bis sie v6 hat, nicht beilegen

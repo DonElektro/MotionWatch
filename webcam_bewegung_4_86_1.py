@@ -23,9 +23,12 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.88.0 (vorläufige Nummer): Bauen (Gehäuse v6): Kopf bewegen wie im Simulator 3.100.0 – Schieber «Schwenken» und «Neigen»
-    (Bereich nach dem Servo in den Einstellungen bzw. ±70° wie eingebaut), die Teile drehen um die echten Achsen mit, Teile, die
-    anstossen, leuchten rot (mit Transport-Haube sperrt sie den Kopf), «⟲ Grundstellung» = Transportstellung 0° / 0°.
+  * 4.86.1: Gästeseite v2 neu (vom Besitzer abgenommen): 14 «Mehr erfahren»-Fenster mit Bild und Animation, «Ausprobieren» (3
+    Schritte, Tag und Nacht, So denkt die KI, Kopf steuern), «Mehr als ein Wächter», Pakete aufklappbar, Datenschutz am Schluss,
+    Eckdaten; 5 Sprachen; in der Hülle kein zweites ✕; eine Stimme pro Gerät (ändern möglich); FR/IT-Texte korrigiert
+  * 4.86.0: Bauen: «Spezialteile (provisorisch)» (Taster-Führung + Stopfen, Kopf + Seitendeckel SG90, Dreh-Servo-Adapter 2,5 mm,
+    K1–K4, Platte «Zusatzteile» X2D) und «Platte zusammenstellen» (Teile anhaken → 3MF für den Bambu X2D, An DruckStudio
+    senden); Wärmebild-Kabel geklärt, Servos SG90 / FT90M in den Bau-Infos; Anleitungen Einrichtung + SSD in 5 Sprachen
   * 4.85.1: Gästeseite v2: Titelbild wieder sichtbar (auch in der Hülle von «Mehr»; v1 behält dort ihre Leiste mit den
     Sprachen); auf breiten Bildschirmen (iPad, PC) nutzt die Seite die Breite, Kartenreihen als Raster statt seitlich scrollen.
     Almanach in der Hülle von «Mehr»: die eigene Leiste (Suche, ☰, A+, ◐, 🔊) ist wieder da, ohne doppeltes ✕
@@ -74,14 +77,6 @@ Features
   * 4.67.0: Werkstatt v6: Klebehalter K1–K4 (Gehäuse 6.3.0)
   * 4.66.3: Chat-Gesicht: Gesicht an / aus und Untertitel gelten jetzt pro Gerät
   * 4.66.2: Pi-Aufträge: erledigte Aufträge blenden sich von selbst aus (Einsendung des Pi-Claude)
-  * 4.66.1: Werkstatt v6: neues 3D-Modell (Haube, Halter hinten) wird sofort geladen statt aus dem Browser-Speicher (Adresse mit
-    Prüfsumme)
-  * 4.66.0: Roboter-Chat (Besitzer 09.12.2026): keine eigene 🎙 mehr neben dem Gesicht (die der Leiste unten), «📝 Untertitel»
-    unter dem Kopf, die Sprechblase beginnt neben dem Kopf und läuft darunter über die ganze Breite bis zum Eingabefeld (Text
-    fliesst um den Kopf); unter 💰 die Prozentzahl, was vom Monatsbudget übrig ist (gelb / rot bei wenig, auch im Gesicht-Modus
-    im Fenster); Chat aus dem Vollbild zurück wieder im Fenster von «Mehr» mit Titel und rundem × (statt ohne ×); Unterseiten ab
-    Werk «Ganze Seite» (eigene Wahl bleibt); Selbstheilung / Simulator-Sperre starten auch bei langsamem Start (kein NameError);
-    Claude-Führer: Ring bleibt nach dem Umschalten auf «Experte»
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -90,10 +85,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_88_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_86_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_88_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_88_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_86_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_86_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -140,7 +135,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.88.0"
+APP_VERSION = "4.86.1"
 
 
 def default_data_dir():
@@ -292,8 +287,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_88_0.zip"
-ZD_SHA256 = "7c83746c8a225a20010f62c5359cef6deaaa87da993518f66f47b845f868ada0"
+ZD_FILE = "moveeye_daten_4_86_1.zip"
+ZD_SHA256 = "1f9af8e157a4d3963f5a5d6a5508f8b9c975d900dc5469651060807609762919"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -30928,6 +30923,8 @@ def page_exit_inject(path, txt, error=False):
 	guest=path.startswith(PAGE_EXIT_GUEST+WB_GUEST)
 	home=way_home(path)if guest else "/"
 	btn=PAGE_EXIT.replace("__HOME__",json.dumps(home))
+	if error and "viewport"not in txt:
+		btn='<meta name="viewport" content="width=device-width,initial-scale=1">'+btn
 	i=txt.lower().rfind("</body>")
 	return txt[:i]+btn+txt[i:]if i>=0 else txt+btn
 
@@ -51979,7 +51976,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.88.0")
+		self.root.title("MoveEye 4.86.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52366,7 +52363,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.88.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.86.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -59528,7 +59525,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 409
+INFO_PARTS = 410
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -76732,7 +76729,7 @@ SELFTEST_EXTRA.append(("Error help with QR code (simulator3d/fehler_katalog.json
 
 
 
-GEH_QUELLE_SHA = '64f740623f425ca33a25ebb90bf6d29819de0029f7bef421dbe220b6a7109602'
+GEH_QUELLE_SHA = '23306174c83673bef35789346ecb6c490b84640ec7d825af147f0cb44bb56bd0'
 GEH_BAU = json.loads(_zd('639v_daten_gehaeuse/GEH_BAU', '{}'))
 GEH_UI_DE = {"Case & build": "Gehäuse & Bau", "Guide, parts list, print files – in 3D in the workshop of the simulator": "Anleitung, Materialliste, Druckdateien – in 3D in der Werkstatt des Simulators", "Case": "Gehäuse", "View in the simulator": "Im Simulator ansehen", "Opens the workshop in the 3D simulator: turn, explode, see through, click parts, assembly step by step.": "Öffnet die Werkstatt im 3D-Simulator: drehen, zerlegen, durchsichtig, Teile anklicken, Montage Schritt für Schritt.", "Simulator not connected – start it and connect it on the page Simulator.": "Simulator nicht verbunden – starte ihn und verbinde ihn auf der Seite «Simulator».", "Opened in the simulator.": "Im Simulator geöffnet.", "Print files": "Druckdateien", "3MF plates for the Bambu Lab X2D (PETG, no supports)": "3MF-Platten für den Bambu Lab X2D (PETG, ohne Stützen)", "Single STL files: in the hand-over package (ZIP, about 60 MB), not in the repository.": "Einzelne STL-Dateien: im Übergabe-Paket (ZIP, ca. 60 MB), nicht im Repository.", "Assembly step by step": "Montage Schritt für Schritt", "Show this step in the simulator": "Diesen Schritt im Simulator zeigen", "Parts list": "Materialliste", "Qty": "Menge", "Part number": "Teilenummer", "Guides and source (GitHub)": "Anleitungen und Quellcode (GitHub)", "Detailed guide v5.1": "Ausführliche Anleitung v5.1", "Full parts list with order list": "Ganze Materialliste mit Bestellliste", "Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.": "Zuerst nachmessen: Geekworm X1206 mit Akkus (Modell noch 90 × 80 × 26 mm), bevor das Unterteil gedruckt wird.", "Own work of Elektro – parametric Python model.": "Eigenes Werk von Elektro – parametrisches Python-Modell.", "Step": "Schritt"}
 GEH_UI_TRX = _zd('639v_daten_gehaeuse/GEH_UI_TRX', _ZDDict())
@@ -76743,7 +76740,7 @@ GEH_UI2_TRX = _zd('639v_daten_gehaeuse/GEH_UI2_TRX', _ZDDict())
 
 
 
-BAU3D_QUELLE_SHA = '64f740623f425ca33a25ebb90bf6d29819de0029f7bef421dbe220b6a7109602'
+BAU3D_QUELLE_SHA = '23306174c83673bef35789346ecb6c490b84640ec7d825af147f0cb44bb56bd0'
 BAU3D = _zd('639vb_daten_bau3d/BAU3D', _ZDDict())
 BAU3D_GLB = _zd('639vb_daten_bau3d/BAU3D_GLB', [])
 
@@ -76768,10 +76765,12 @@ GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
 
 
 
-WU_QUELLE_SHA = '310c9eeaf0b788f4678504b7813bb13d04de9753fb3706706f9c753bd342d94b'
+WU_QUELLE_SHA = '9294bfd3ffe8957d7eaaacf2af64854f92a890a622db62a59a3380501b62e55e'
 WU_DATEN = _zd('639ve_daten_unterlagen/WU_DATEN', _ZDDict())
 WU_BILDER = _zd('639ve_daten_unterlagen/WU_BILDER', _ZDDict())
 WU_DATEIEN = _zd('639ve_daten_unterlagen/WU_DATEIEN', _ZDDict())
+
+WP_PACKEN_PY = _zd('639ve_daten_unterlagen/WP_PACKEN_PY', "")
 
 
 
@@ -76883,7 +76882,8 @@ VIEW_GET = VIEW_GET + ("/api/v6beta",)
 
 
 GEH6_PY = _zd('639wd_gehaeuse_v6_beta/GEH6_PY', "")
-zd_exec(GEH6_PY and "\n" * 41 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")
+zd_exec(GEH6_PY and "\n" * 30 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")
+
 
 
 
@@ -76917,6 +76917,23 @@ zd_exec(GEH6_PY and "\n" * 41 + GEH6_PY, "639wd_gehaeuse_v6_beta.py")
 
 WU_PY = _zd('639we_werkstatt_unterlagen/WU_PY', "")
 zd_exec(WU_PY and "\n" * 43 + WU_PY, "639we_werkstatt_unterlagen.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+WPB_PY = _zd('639wf_platte_bauen/WPB_PY', "")
+zd_exec(WPB_PY and "\n" * 24 + WPB_PY, "639wf_platte_bauen.py")
 
 
 

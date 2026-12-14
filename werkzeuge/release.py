@@ -16,9 +16,14 @@ nichts wird danach noch versucht, kein Befehl hängt an einem anderen (keine She
    4. Geheimnis-Scan GENAU dieses Commits (geheimnis_scan.py --commit)
    5. Spuren erkennen (MoveEye / Sim / Gehäuse) und «nur eine Version unterwegs» (Besitzer 09.12.2026 17:30)
    6. Schlüsseldatei (nur MoveEye / Sim): ausserhalb des Repositorys, Format; Pfad und Inhalt erscheinen NIE in Ausgabe / Log
-   7. VOLLES CI genau dieses Commits grün (Lauf mit «Themen: alle»; ein Lauf nach Thema zählt nicht). Fehlt ein voller Lauf und
-      steht der Zweig auf origin genau auf dem Commit: Voll-Lauf starten (ci_status.sh --start --voll) und warten. Ein
-      zusammengeführter Stand braucht sein EIGENES volles CI – die Läufe seiner Teile zählen nie (Besitzer 09.12.2026 12:27).
+   7. CI genau dieses Commits grün – welches, hängt von der Spur ab (Besitzer 13.12.2026: «Vor einer MoveEye-Veröffentlichung:
+      Voller Test bleibt Pflicht», «Sim-/Gehäuse-/Werkzeug-/Text-Releases nur nach Thema»):
+        · MoveEye dabei (auch Stufe 1): VOLLES CI (Auswahl «Art: voll» / «Themen: alle»; ein Lauf nach Thema zählt nicht)
+        · nur Sim / Gehäuse / Werkzeuge (--spur keine) / reine Texte: CI NACH THEMA genügt (Art «thema»: die betroffenen
+          Gruppen + Grundprüfungen, verglichen mit main; ein voller Lauf zählt auch). Nie zählen: «doppelt» (gleicher Commit
+          wie main, nur Grundprüfungen) und «probe» (von Hand, als wären nur bestimmte Dateien geändert).
+      Fehlt der nötige Lauf und steht der Zweig auf origin genau auf dem Commit: starten (ci_status.sh --start [--voll]) und
+      warten. Ein zusammengeführter Stand braucht sein EIGENES CI – die Läufe seiner Teile zählen nie (Besitzer 09.12.2026 12:27).
    8. Nach main: nur fast-forward auf genau diesen Commit (ein Merge-Commit wäre ein neuer, ungeprüfter Stand → Stopp:
       zuerst origin/main in den Zweig mergen, pushen, volles CI, dann nochmals)
    9. Spur-Schritte: Sim = Inhalt auf main pushen, Workflow «Sim-Pakete», sim_anhang.py / pi_asset.py holen,
@@ -26,9 +31,10 @@ nichts wird danach noch versucht, kein Befehl hängt an einem anderen (keine She
   10. Signieren lokal (bauen.py --signieren bzw. --nur-signieren, mit Selbsttest MIT Signaturen) – danach dürfen sich nur
       versions.json (Sim: auch simulator3d/version.json) geändert haben, sonst Stopp; Signier-Commit
   11. release_pruefen.py --ohne-ci (nichts halb, --streng mit Signaturen, versionen.py --pruefen, Geheimnis-Scan)
-  12. Push auf main – nur wenn das volle CI des Inhalts-Commits grün war (sonst verweigert, egal wie man hierher kam)
+  12. Push auf main – nur wenn das nötige CI (Schritt 7) des Inhalts-Commits grün war (sonst verweigert, egal wie man hierher kam)
   13. CI des Signier-Commits auf main beobachten: blockiert das Release nicht mehr (schon gepusht), aber Rot wird LAUT
-      gemeldet (Exit 4)
+      gemeldet (Exit 4). Auf main laufen dafür nur die Grundprüfungen + Job «Signatur» (ci_auswahl.py, Art «signier»;
+      ein schon grün geprüfter Inhalt: Art «geprueft»); ALLES prüft jede Nacht der Nachtlauf.
   14. «Zuletzt veröffentlicht: MoveEye … · Sim … · Gehäuse …»
 MoveEye «Stufe 1» (vorstufe.json nennt APP_VERSION, docs/regeln/Testen_CI.md «Release in zwei Stufen»): ohne Signieren, nur nach main.
 
@@ -154,17 +160,46 @@ def spuren_pruefen(inhalt, main, geh_pub, wunsch="auto", mehrere=False):
     return spuren, vorstufe, probleme
 
 
-def ci_bewerten(laeufe):
-    """runs of ONE commit (each {id, status, conclusion, voll, createdAt}) -> ("gruen" | "rot" | "laeuft" | "fehlt", run)
-    Only a FULL run counts. The newest finished full run decides (a red re-run is red, even if an older one was green)."""
+ZAEHLT = {"voll": ("voll",), "thema": ("voll", "thema")}    # which kinds of run count for which need (ci_auswahl.py ARTEN)
+
+
+def lauf_art(r):
+    """kind of a run: «voll» / «thema» / «signier» / «geprueft» / «doppelt» / «probe» / None (not known yet). Older runs (before the
+    line «Art: …» in the selection) only have «voll» True / False: True = voll, False = thema."""
+    a = r.get("art")
+    if a:
+        return a
+    v = r.get("voll")
+    return None if v is None else ("voll" if v else "thema")
+
+
+def ci_bewerten(laeufe, noetig="voll"):
+    """runs of ONE commit (each {id, status, conclusion, voll, art, createdAt}) -> ("gruen" | "rot" | "laeuft" | "fehlt", run)
+    noetig «voll» (MoveEye): only a FULL run counts. noetig «thema» (only Sim / Gehäuse / tools / texts): a run by theme counts too
+    (never «doppelt» / «probe»). The newest finished counting run decides (a red re-run is red, even if an older one was green)."""
+    zaehlt = ZAEHLT[noetig]
     laeufe = sorted(laeufe, key=lambda r: str(r.get("createdAt", "")), reverse=True)
-    fertig_voll = [r for r in laeufe if r.get("status") == "completed" and r.get("voll") and r.get("conclusion") != "cancelled"]
-    if fertig_voll:
-        return ("gruen" if fertig_voll[0].get("conclusion") == "success" else "rot"), fertig_voll[0]
-    offen = [r for r in laeufe if r.get("status") != "completed" and r.get("voll") is not False]
+    fertig = [r for r in laeufe if r.get("status") == "completed" and lauf_art(r) in zaehlt and r.get("conclusion") != "cancelled"]
+    if fertig:
+        return ("gruen" if fertig[0].get("conclusion") == "success" else "rot"), fertig[0]
+    offen = [r for r in laeufe if r.get("status") != "completed" and (lauf_art(r) is None or lauf_art(r) in zaehlt)]
     if offen:
         return "laeuft", offen[0]
     return "fehlt", None
+
+
+def art_aus_log(log):
+    """log of the job «Auswahl» -> kind of the run (None = no selection in it)"""
+    m = re.search(r"Art: \*\*([a-z]+)\*\*", log or "")
+    if m:
+        return m.group(1)
+    if "Themen: **alle**" in (log or ""):
+        return "voll"
+    if "PROBE (von Hand" in (log or "") or "gleicher Commit wie main" in (log or ""):
+        return "zaehlt-nicht"
+    if "Themen: **" in (log or ""):
+        return "thema"
+    return None
 
 
 # ---- GitHub (real); the test replaces it --------------------------------------------------------------------------------
@@ -187,13 +222,15 @@ class GitHubCI:
         for r in runs:
             if not str(r.get("headSha", "")).startswith(sha):
                 continue
+            art = self.art(r.get("databaseId"))
             aus.append({"id": r.get("databaseId"), "status": r.get("status"), "conclusion": r.get("conclusion"),
                         "createdAt": r.get("createdAt"), "zweig": r.get("headBranch"), "event": r.get("event"),
-                        "voll": self.ist_voll(r.get("databaseId"))})
+                        "art": art, "voll": None if art is None else art == "voll"})
         return aus
 
-    def ist_voll(self, run_id):
-        """True = the job «Auswahl» chose everything («Themen: **alle**»), False = by theme, None = not known yet"""
+    def art(self, run_id):
+        """kind of a run from the log of its job «Auswahl» (line «Art: **…**», ci_auswahl.py ARTEN); runs from before that line:
+        «Themen: **alle**» = voll, «PROBE» / «gleicher Commit wie main» = never counts, else thema. None = not known yet"""
         if run_id in self._voll:
             return self._voll[run_id]
         rc, out = self.rel.befehl(["gh", "run", "view", str(run_id), "-R", REPO_GH, "--json", "jobs"], zeigen=False, pruefen=False)
@@ -208,8 +245,9 @@ class GitHubCI:
                                   zeigen=False, pruefen=False)
         if rc != 0:
             return None
-        v = "Themen: **alle**" in log
-        self._voll[run_id] = v
+        v = art_aus_log(log)
+        if v:
+            self._voll[run_id] = v
         return v
 
     def warten(self, sha):
@@ -219,6 +257,11 @@ class GitHubCI:
     def voll_starten(self, zweig, sha):
         return self.rel.befehl(["bash", os.path.join(self.rel.wz, "ci_status.sh"), zweig, "--start", "--voll", "--fehler",
                                 "--sha", sha], pruefen=False)[0]
+
+    def thema_starten(self, zweig, sha):
+        """a run «nach den Regeln» (by theme) by hand - for Sim / Gehäuse / tools / texts"""
+        return self.rel.befehl(["bash", os.path.join(self.rel.wz, "ci_status.sh"), zweig, "--start", "--fehler", "--sha", sha],
+                               pruefen=False)[0]
 
     def sim_pakete(self, ver):
         """workflow «Sim-Pakete» (sim_pi.yml) on main, ver=X.Y.Z, probe off -> exit code of the run"""
@@ -252,7 +295,8 @@ class Release:
         self.sha = None
         self.spuren, self.vorstufe = [], False
         self.inhalt, self.main_stand, self.geh_pub = None, None, ""
-        self.inhalt_voll_gruen = None          # the content commit whose FULL CI was seen green - the only key to a push
+        self.inhalt_ci_gruen = None            # the content commit whose needed CI (step 7) was seen green - the only key to a push
+        self.ci_noetig = "voll"                # «voll» (MoveEye) or «thema» (only Sim / Gehäuse / tools / texts) - set by step 7
         self.signier_sha = None
         self.gepusht = False
         self.rot, self.offen = [], []
@@ -442,18 +486,35 @@ class Release:
         self.schluessel = echt
         self.zeile("  ✓ Schlüsseldatei vorhanden, ausserhalb des Repositorys, Format ok (Pfad und Inhalt werden nie gezeigt)")
 
-    def s_ci_voll(self):
+    def noetig(self):
+        """«thema» only when it is sure that MoveEye is not part of it (Besitzer 13.12.2026: before a MoveEye release the full test
+        stays a must): Spuren known, without «mw»; or --spur keine and no new number. Anything unclear = «voll»."""
+        if self.inhalt is None:
+            return "voll"
+        if self.spuren and "mw" not in self.spuren:
+            return "thema"
+        if not self.spuren and self.a.spur == "keine":
+            return "thema"
+        return "voll"
+
+    def s_ci(self):
         self.vorher(self.sha, "Commit unbekannt")
+        noetig = self.ci_noetig = self.noetig()
+        name = "volles CI" if noetig == "voll" else "CI nach Thema"
+        self.zeile("  nötig: %s (%s)" % (name, "MoveEye: voller Test ist Pflicht" if noetig == "voll" else
+                                          "nur %s: die betroffenen Gruppen + Grundprüfungen genügen, ein voller Lauf zählt auch"
+                                          % (" + ".join(SPUR_NAME[x] for x in self.spuren) or "Dateien ohne neue Nummer (Werkzeuge / Texte)")))
         gestartet, gewartet = False, 0
         for _ in range(6):
-            zustand, run = ci_bewerten(self.ci.laeufe(self.sha))
+            zustand, run = ci_bewerten(self.ci.laeufe(self.sha), noetig)
             if zustand == "gruen":
-                self.inhalt_voll_gruen = self.sha
-                self.zeile("  ✓ volles CI grün: Lauf #%s (%s) zu %s" % (run.get("id"), run.get("zweig") or "?", self.sha[:10]))
+                self.inhalt_ci_gruen = self.sha
+                self.zeile("  ✓ %s grün: Lauf #%s (%s, Art %s) zu %s" % (name, run.get("id"), run.get("zweig") or "?",
+                                                                      lauf_art(run) or "?", self.sha[:10]))
                 return
             if zustand == "rot":
-                raise Stopp("volles CI von %s ist ROT (Lauf #%s, %s) – nicht veröffentlichen"
-                            % (self.sha[:10], run.get("id"), run.get("conclusion")))
+                raise Stopp("%s von %s ist ROT (Lauf #%s, %s) – nicht veröffentlichen"
+                            % (name, self.sha[:10], run.get("id"), run.get("conclusion")))
             if zustand == "laeuft":
                 if self.probe:
                     raise Offen("Lauf #%s läuft noch – im echten Lauf: warten" % run.get("id"))
@@ -463,18 +524,22 @@ class Release:
                 self.zeile("  … Lauf #%s läuft – warten" % run.get("id"))
                 self.ci.warten(self.sha)
                 continue
-            # fehlt: no full run of exactly this commit
+            # fehlt: no counting run of exactly this commit
             if gestartet:
                 break
             if self.kopf != self.sha:
-                raise Stopp("kein voller CI-Lauf zu %s, und der Zweig steht auf origin weiter (%s): ein Voll-Lauf prüft den "
+                raise Stopp("kein %s-Lauf zu %s, und der Zweig steht auf origin weiter (%s): ein neuer Lauf prüft den "
                             "Zweigkopf, nicht diesen Commit. Den gemeldeten Commit als Kopf pushen oder den Kopf melden."
-                            % (self.sha[:10], self.kopf[:10]))
-            if not self.schreibend("Voll-Lauf starten: werkzeuge/ci_status.sh %s --start --voll (und warten)" % self.a.zweig):
-                raise Offen("kein voller CI-Lauf zu %s – im echten Lauf: Voll-Lauf starten und warten" % self.sha[:10])
+                            % ("voller" if noetig == "voll" else "passender", self.sha[:10], self.kopf[:10]))
+            befehl = "werkzeuge/ci_status.sh %s --start%s" % (self.a.zweig, " --voll" if noetig == "voll" else "")
+            if not self.schreibend("%s starten: %s (und warten)" % ("Voll-Lauf" if noetig == "voll" else "Lauf nach Thema", befehl)):
+                raise Offen("kein %s zu %s – im echten Lauf: starten und warten" % (name, self.sha[:10]))
             gestartet = True
-            self.ci.voll_starten(self.a.zweig, self.sha)
-        raise Stopp("kein grüner VOLLER CI-Lauf zu %s – nicht veröffentlichen" % self.sha[:10])
+            if noetig == "voll":
+                self.ci.voll_starten(self.a.zweig, self.sha)
+            else:
+                self.ci.thema_starten(self.a.zweig, self.sha)
+        raise Stopp("kein grünes %s zu %s – nicht veröffentlichen" % (name, self.sha[:10]))
 
     def s_nach_main(self):
         self.vorher(self.sha, "Commit unbekannt")
@@ -484,7 +549,7 @@ class Release:
             return
         if subprocess.run(["git", "-C", self.root, "merge-base", "--is-ancestor", om, self.sha]).returncode != 0:
             raise Stopp("kein fast-forward: origin/main (%s) ist nicht im Commit %s enthalten. Ein Merge wäre ein neuer, ungeprüfter "
-                        "Stand. Zuerst im Zweig: git merge origin/main, pushen, volles CI – dann mit dem neuen Commit nochmals"
+                        "Stand. Zuerst im Zweig: git merge origin/main, pushen, CI (MoveEye: voll) – dann mit dem neuen Commit nochmals"
                         % (om[:10], self.sha[:10]))
         if self.schreibend("git merge --ff-only %s (main → genau dieser Commit)" % self.sha[:10]):
             self.befehl(["git", "merge", "--ff-only", self.sha])
@@ -549,12 +614,14 @@ class Release:
         self.release_pruefen()
 
     def push(self, was):
-        """the only push. Refuses unless the FULL CI of the content commit was seen green, and unless HEAD is the content commit
-        itself or a signing commit right on top of it (changes only the signing files)"""
-        if not self.sha or self.inhalt_voll_gruen != self.sha:
+        """the only push. Refuses unless the needed CI of the content commit was seen green (MoveEye: FULL), and unless HEAD is the
+        content commit itself or a signing commit right on top of it (changes only the signing files)"""
+        if not self.sha or self.inhalt_ci_gruen != self.sha:
             if self.probe:
-                raise Offen("Push erst, wenn das volle CI des Inhalts-Commits grün gesehen ist (%s)" % was)
-            raise Stopp("Push verweigert: das volle CI des Inhalts-Commits wurde nicht grün gesehen")
+                raise Offen("Push erst, wenn das nötige CI des Inhalts-Commits grün gesehen ist (%s)" % was)
+            raise Stopp("Push verweigert: das nötige CI des Inhalts-Commits (MoveEye: voll) wurde nicht grün gesehen")
+        if self.ci_noetig != "voll" and "mw" in self.spuren:
+            raise Stopp("Push verweigert: MoveEye braucht das VOLLE CI, gesehen wurde nur ein Lauf nach Thema")
         kopf = self.git_lesen("rev-parse", "HEAD").strip()
         if self.probe:
             kopf = self.sha                                 # (--probe merged nothing: HEAD is still the old main)
@@ -618,7 +685,7 @@ class Release:
                 ("LANDKARTE.md / quelle/THEMEN.md im Commit aktuell", self.s_landkarte),
                 ("Spuren + nur eine Version unterwegs", self.s_spuren),
                 ("Schlüsseldatei", self.s_schluessel),
-                ("VOLLES CI genau dieses Commits grün", self.s_ci_voll),
+                ("CI genau dieses Commits grün (MoveEye: VOLL; nur Sim / Gehäuse / Werkzeuge / Texte: nach Thema)", self.s_ci),
                 ("Nach main: nur fast-forward auf diesen Commit", self.s_nach_main)]
 
     def schritte_spur(self):
@@ -630,7 +697,7 @@ class Release:
         if self.braucht_schluessel():
             s.append(("Signieren + Selbsttest mit Signaturen, nur Signier-Dateien geändert, Signier-Commit", self.s_signieren))
         s += [("release_pruefen.py --ohne-ci", self.s_release_pruefen),
-              ("Push auf main (nur mit grünem vollem CI des Inhalts)", self.s_push),
+              ("Push auf main (nur mit grünem nötigem CI des Inhalts)", self.s_push),
               ("CI des Commits auf main beobachten (Rot = laut)", self.s_beobachten)]
         return s
 
@@ -657,7 +724,7 @@ class Release:
                 if not self.probe:
                     self.zeile("")
                     self.zeile("HALT – beim ersten Rot hört release.py auf (Schritt %d). %s" % (
-                        i + 1, "Nichts gepusht." if not self.gepusht else "Gepusht war nur der Inhalt mit grünem vollem CI."))
+                        i + 1, "Nichts gepusht." if not self.gepusht else "Gepusht war nur der Inhalt mit grünem nötigem CI."))
                     self.ende()
                     return 1
             if fn == self.s_nach_main:
