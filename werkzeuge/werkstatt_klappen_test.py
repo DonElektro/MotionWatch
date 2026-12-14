@@ -27,6 +27,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
@@ -124,7 +125,10 @@ def browser(ws, a, ok, ns):
             ctx.add_init_script("try { if (!sessionStorage.getItem('kl')) { localStorage.clear(); sessionStorage.setItem('kl', '1');"
                                 " localStorage.setItem('mw-lang', 'de'); localStorage.setItem('mw-sheet', 'full'); } } catch (e) {}")
             # «Meine Ansicht» (639r) keeps the folds per user ON THE PI: every device starts from the same clean view
-            ctx.request.post(base + "/api/ansicht", data={"seite": "build", "offen": [], "zu": []})
+            # (the page key is the active menu of the bar – «more» for /build – so both)
+            rr = [ctx.request.post(base + "/api/ansicht", data={"seite": k, "offen": [], "zu": []}, headers={"Origin": base, "Referer": base + "/build"})
+                  for k in ("build", "more")]
+            ok(all(r.ok for r in rr), name + ": «Meine Ansicht» der Seite geleert (%s)" % [r.status for r in rr])
             pg = ctx.new_page()
             fe = []
             pg.on("pageerror", lambda e: fe.append(str(e)[:300]))
@@ -250,6 +254,8 @@ def browser(ws, a, ok, ns):
                 ok(pg.evaluate(JS_SUM, "g-wire-f").startswith("Connexions (") and pg.evaluate(JS_SUM, "wk-g6-warn").startswith("Mesurer avant d'imprimer ("),
                    name + ": Französisch – %s · %s" % (pg.evaluate(JS_SUM, "g-wire-f"), pg.evaluate(JS_SUM, "wk-g6-warn")))
             ok(not fe, name + ": keine JS-Fehler" + ("" if not fe else " – " + " | ".join(fe[:3])))
+            pg.close()                                      # «Meine Ansicht» sends its last state when the page goes (pagehide)
+            time.sleep(0.8)
             ctx.close()
         br.close()
     httpd.shutdown()
