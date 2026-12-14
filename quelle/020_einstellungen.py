@@ -159,7 +159,7 @@ CFG = {
     "servo_driver": "auto", "pca_address": "0x41", "pca_pan_ch": 0, "pca_tilt_ch": 1,
     "pan_limit": 90, "tilt_limit": 60, "servo_range": 180,
     "pan_servo_range": 180,      # turning range of the pan servo in degrees (180 / 270 / 360): the pan limit can go up to half of it
-    # 4.87.0 servo type per axis (639zzzzzzzzzzv): std = MG90S / SG90 as before (range from pan_servo_range / servo_range, pulses
+    # 4.89.0 servo type per axis (639zzzzzzzzzzv): std = MG90S / SG90 as before (range from pan_servo_range / servo_range, pulses
     # servo_min_us … servo_max_us) | ft90m = FeeTech FT90M 280° at 1000-2000 µs | custom = the three own values below
     "pan_servo_type": "std", "tilt_servo_type": "std",
     "pan_servo_deg": 180, "pan_servo_min_us": 500, "pan_servo_max_us": 2500,

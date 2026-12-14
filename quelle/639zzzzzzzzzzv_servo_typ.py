@@ -1,12 +1,14 @@
 #@ MoveEye – Teil 639zzzzzzzzzzv: Servo-Typ pro Achse (Besitzer 13.12.2026) – Vorlagen «MG90S / SG90 180°» (Standard, wie bisher), «FeeTech FT90M 280°» (1000–2000 µs) und «eigener» (Drehbereich + Puls min / max); Einstellungen im Unterabschnitt «Servo-Typ ▸» von Kamera / Servos (Web und Fenster), Hilfe, Anleitung, Prüfung beim Laden. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: hardware, programm
 #@ Einstieg: servo_spec() / servo_half() (290, die Umrechnung), Hardware._us() (080), _tcp_639zzzzzzzzzzv() (TEXT_CHOICE_HOOKS),
-#@   _um_639zzzzzzzzzzv() (CFG_MIGRATIONS), servo_typ_clean(), SVT_PY (Einstellungen, Texte, Anleitung – in der Zusatz-ZIP)
+#@   _um_639zzzzzzzzzzv() (CFG_MIGRATIONS), servo_typ_clean(), _svt_tk_hide() (TK_HIDE_IF, 570), SVT_WEB_JS (Felder nur bei «eigener»),
+#@   SVT_PY (Einstellungen, Texte, Anleitung – in der Zusatz-ZIP)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/servo_typ_test.py, servo_typ_selftest
 #@ Entscheide: «Software: Drehwinkel 280° einstellbar» (Einstellung Servo-Typ / Winkelbereich), «MoveEye und Simulator»
-#@   (Besitzer, Fragebogen 13.12.2026 14:46–14:48); Standard = wie bisher, bestehende Geräte unverändert
+#@   (Besitzer, Fragebogen 13.12.2026 14:46–14:48); Standard = wie bisher, bestehende Geräte unverändert; «Bei 270° und 360° wird
+#@   «eigener» angezeigt, und die Felder dafür erscheinen nur, wenn «eigener» gewählt ist» (Besitzer 13.12.2026 23:06)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (Fragebogen 13.12.2026 14:46–14:48, wörtlich): «Software: Drehwinkel 280° einstellbar» (Einstellung
 # Servo-Typ / Winkelbereich) · Wo: «MoveEye und Simulator». Echte Hardware: Drehen (Pan) FeeTech FT90M, 280° bei 1000–2000 µs;
@@ -27,12 +29,25 @@ SERVO_TYP_KEYS = ("pan_servo_type", "tilt_servo_type", "pan_servo_deg", "pan_ser
 USER_SETTINGS_DENY.update(SERVO_TYP_KEYS); APPKEY_DENY_KEYS.update(SERVO_TYP_KEYS); LOCK_DENY_KEYS.update(SERVO_TYP_KEYS)
 
 def servo_typ_clean():
-    """unknown type -> «std»; «own» with a pulse range under 100 µs -> 1000–2000 µs. Returns the list of changes (for the log)."""
+    """unknown type -> «std»; «std» with another turning range than 180° (270 / 360° set before under «Pan servo: turning
+    range») -> «own» with that range and the pulses of before (Besitzer 13.12.2026 23:06: «Bei 270° und 360° wird «eigener»
+    angezeigt»); «own» with a pulse range under 100 µs -> 1000–2000 µs. Returns the list of changes (for the log)."""
     did = []
     for ax in ("pan", "tilt"):
         k = ax + "_servo_type"
         if CFG.get(k) not in SERVO_TYPES:
             did.append(f"{k}: «{CFG.get(k)}» -> std"); CFG[k] = "std"
+        if CFG[k] == "std":
+            try:
+                r = float(CFG.get("pan_servo_range") or CFG["servo_range"]) if ax == "pan" else float(CFG["servo_range"])
+                r = r if math.isfinite(r) else 180.0
+            except (TypeError, ValueError, KeyError):
+                r = 180.0
+            if abs(r - 180.0) > 0.5:
+                CFG[k] = "custom"; CFG[ax + "_servo_deg"] = int(round(max(10.0, min(360.0, r))))
+                CFG[ax + "_servo_min_us"] = int(_servo_num("servo_min_us", 500.0, 300.0, 2700.0))
+                CFG[ax + "_servo_max_us"] = int(_servo_num("servo_max_us", 2500.0, 300.0, 2700.0))
+                did.append(f"{k}: {r:g}° -> own ({CFG[ax + '_servo_deg']}°, {CFG[ax + '_servo_min_us']}-{CFG[ax + '_servo_max_us']} µs)")
         try:
             mn, mx = float(CFG.get(ax + "_servo_min_us")), float(CFG.get(ax + "_servo_max_us"))
             bad = not (math.isfinite(mn) and math.isfinite(mx)) or mx - mn < 100.0
@@ -44,7 +59,8 @@ def servo_typ_clean():
     return did
 
 
-# CFG_MIGRATIONS (P8c): old files need nothing (no key = «std» = as before) - only the values are checked
+# CFG_MIGRATIONS (P8c): old files with 180° need nothing (no key = «std» = as before); 270 / 360° become «own» (same range and
+# pulses - the servo moves exactly as before), then the values are checked
 def _um_639zzzzzzzzzzv(cfg_in):                           # + 639zzzzzzzzzzv: servo type per axis
     try:
         did = servo_typ_clean()
@@ -82,10 +98,37 @@ def _tcp_639zzzzzzzzzzv(key):                            # + 639zzzzzzzzzzv: the
 
 TEXT_CHOICE_HOOKS.append(_tcp_639zzzzzzzzzzv)
 
-_SVT_H_TYPE = ("Which servo turns this axis. «MG90S / SG90 180°» = as before (turning range from «Pan servo: turning range», pulses "
-               "500–2500 µs). «FeeTech FT90M 280°» = 280° at 1000–2000 µs: the head can turn up to ±140° - raise «Pan limit» to use it "
-               "(factory 90°). «own»: turning range and the two pulses from the data sheet. The middle (1500 µs) stays the middle; "
-               "patrol, taught points, zones and the simulator follow.")
+
+# Besitzer 13.12.2026 23:06: «die Felder dafür erscheinen nur, wenn «eigener» gewählt ist» - window (TK_HIDE_IF, 570) and web page
+def _svt_tk_hide(key):                                    # TK_HIDE_IF: the own values only with the type «own»
+    if key in SERVO_TYP_KEYS[2:]:
+        return CFG.get(key.split("_", 1)[0] + "_servo_type") != "custom"
+    return False
+
+
+TK_HIDE_IF.append(_svt_tk_hide)
+TK_REBUILD_KEYS.update(("pan_servo_type", "tilt_servo_type"))
+
+SVT_WEB_JS = r"""<script>
+(function () {                                            // 639zzzzzzzzzzv: own servo values only while the type is «own»
+  function paint() {
+    ["pan", "tilt"].forEach(ax => {
+      const sel = document.querySelector('select[data-key="' + ax + '_servo_type"]'); if (!sel) return;
+      const own = sel.value === "custom";
+      ["deg", "min_us", "max_us"].forEach(k => document.querySelectorAll('[data-key="' + ax + '_servo_' + k + '"]:not(select)').forEach(w => {
+        if (w.tagName === "INPUT") return; const want = own ? "" : "none"; if (w.style.display !== want) w.style.display = want; }));
+    });
+  }
+  document.addEventListener("change", e => { if (e.target && /^(pan|tilt)_servo_type$/.test((e.target.dataset || {}).key || "")) paint(); }, true);
+  setInterval(paint, 600); paint();
+})();
+</script>"""
+WEB_PAGE = WEB_PAGE.replace("</body>", SVT_WEB_JS + "</body>", 1)
+
+_SVT_H_TYPE = ("Which servo turns this axis. «MG90S / SG90 180°» = as before (180°, pulses 500–2500 µs). «FeeTech FT90M 280°» = "
+               "280° at 1000–2000 µs: the head can turn up to ±140° - raise «Pan limit» to use it (factory 90°). Other servos (e.g. 270° "
+               "or 360°): «own» - only then the fields for turning range and the two pulses from the data sheet appear. The middle "
+               "(1500 µs) stays the middle; patrol, taught points, zones and the simulator follow.")
 _SVT_H_OWN = ("Only for the type «own»: the values from the data sheet of the servo (turning range, pulse at both ends). A range "
               "smaller than 100 µs is not accepted - then 1000–2000 µs is used.")
 for _k in ("pan_servo_type", "tilt_servo_type"):
@@ -122,22 +165,22 @@ _HX_SVT = {
     "Tilt servo, own: pulse at the other end (µs)": ("Neige-Servo, eigener: Puls am anderen Ende (µs)", "Servo d’inclinaison, personnalisé : impulsion à l’autre extrémité (µs)",
                                                      "Servo d’inclinazione, personalizzato: impulso all’altra estremità (µs)", "Servo da pender, agen: pulsaziun a la fin da l’autra vart (µs)"),
     _SVT_H_TYPE: (
-        "Welcher Servo diese Achse dreht. «MG90S / SG90 180°» = wie bisher (Drehbereich aus «Schwenk-Servo: Drehbereich», Pulse 500–2500 µs). "
-        "«FeeTech FT90M 280°» = 280° bei 1000–2000 µs: der Kopf kann bis ±140° drehen – dazu «Schwenk-Grenze» hochstellen (ab Werk 90°). "
-        "«eigener»: Drehbereich und die beiden Pulse aus dem Datenblatt. Die Mitte (1500 µs) bleibt die Mitte; Patrouille, gespeicherte "
-        "Punkte, Zonen und Simulator gehen mit.",
-        "Quel servo tourne cet axe. « MG90S / SG90 180° » = comme avant (plage selon « Servo panoramique : plage de rotation », impulsions "
-        "500–2500 µs). « FeeTech FT90M 280° » = 280° à 1000–2000 µs : la tête peut tourner jusqu’à ±140° – pour cela augmenter la « limite "
-        "panoramique » (90° d’usine). « personnalisé » : plage et les deux impulsions de la fiche technique. Le milieu (1500 µs) reste le "
-        "milieu ; patrouille, points enregistrés, zones et simulateur suivent.",
-        "Quale servo gira questo asse. «MG90S / SG90 180°» = come prima (campo da «Servo panoramica: campo di rotazione», impulsi 500–2500 µs). "
-        "«FeeTech FT90M 280°» = 280° a 1000–2000 µs: la testa può girare fino a ±140° – per questo alzare il «limite di rotazione» (90° di "
-        "fabbrica). «personalizzato»: campo e i due impulsi dalla scheda tecnica. Il centro (1500 µs) resta il centro; pattuglia, punti "
-        "salvati, zone e simulatore seguono.",
-        "Tge servo che volva quest’axa. «MG90S / SG90 180°» = sco fin ussa (champ da «Servo da sviar: champ da rotaziun», pulsaziuns "
-        "500–2500 µs). «FeeTech FT90M 280°» = 280° tar 1000–2000 µs: il chau po sa volver fin ±140° – per quai auzar il «cunfin da girar» "
-        "(da fabrica 90°). «agen»: champ e las duas pulsaziuns dal fegl da datas. Il center (1500 µs) resta il center; patrulgia, puncts "
-        "memorisads, zonas e simulatur van cun."),
+        "Welcher Servo diese Achse dreht. «MG90S / SG90 180°» = wie bisher (180°, Pulse 500–2500 µs). «FeeTech FT90M 280°» = 280° bei "
+        "1000–2000 µs: der Kopf kann bis ±140° drehen – dazu «Schwenk-Grenze» hochstellen (ab Werk 90°). Andere Servos (z. B. 270° oder "
+        "360°): «eigener» – nur dann erscheinen die Felder für Drehbereich und die beiden Pulse aus dem Datenblatt. Die Mitte (1500 µs) "
+        "bleibt die Mitte; Patrouille, gespeicherte Punkte, Zonen und Simulator gehen mit.",
+        "Quel servo tourne cet axe. « MG90S / SG90 180° » = comme avant (180°, impulsions 500–2500 µs). « FeeTech FT90M 280° » = 280° à "
+        "1000–2000 µs : la tête peut tourner jusqu’à ±140° – pour cela augmenter la « limite panoramique » (90° d’usine). Autres servos "
+        "(p. ex. 270° ou 360°) : « personnalisé » – seulement alors apparaissent les champs pour la plage et les deux impulsions de la "
+        "fiche technique. Le milieu (1500 µs) reste le milieu ; patrouille, points enregistrés, zones et simulateur suivent.",
+        "Quale servo gira questo asse. «MG90S / SG90 180°» = come prima (180°, impulsi 500–2500 µs). «FeeTech FT90M 280°» = 280° a "
+        "1000–2000 µs: la testa può girare fino a ±140° – per questo alzare il «limite di rotazione» (90° di fabbrica). Altri servo (p. es. "
+        "270° o 360°): «personalizzato» – solo allora compaiono i campi per il campo di rotazione e i due impulsi dalla scheda tecnica. Il "
+        "centro (1500 µs) resta il centro; pattuglia, punti salvati, zone e simulatore seguono.",
+        "Tge servo che volva quest’axa. «MG90S / SG90 180°» = sco fin ussa (180°, pulsaziuns 500–2500 µs). «FeeTech FT90M 280°» = 280° tar "
+        "1000–2000 µs: il chau po sa volver fin ±140° – per quai auzar il «cunfin da girar» (da fabrica 90°). Auters servos (p. ex. 270° u "
+        "360°): «agen» – mo lura cumparan ils champs per il champ da rotaziun e las duas pulsaziuns dal fegl da datas. Il center (1500 µs) "
+        "resta il center; patrulgia, puncts memorisads, zonas e simulatur van cun."),
     _SVT_H_OWN: (
         "Nur für den Typ «eigener»: die Werte aus dem Datenblatt des Servos (Drehbereich, Puls an beiden Enden). Ein Bereich unter 100 µs "
         "gilt nicht – dann gelten 1000–2000 µs.",
@@ -156,26 +199,26 @@ hx_register(_HX_SVT)
 
 # ---- the manual: one paragraph at the end of «Kamera / Servos» (section «camera», 5 languages) ----------------------------------------
 HELP_SVT = {
-    "de": '<p id="servotyp-help"><b>⚙️ Servo-Typ (ab 4.87.0):</b> Einstellungen → Kameras &amp; Kopf → Kopf (Servos) → «Servo-Typ», je für Schwenken '
-          'und Neigen: «MG90S / SG90 180°» (Standard, wie bisher), «FeeTech FT90M 280°» (1000–2000 µs) oder «eigener» (Drehbereich und '
-          'Pulse aus dem Datenblatt). Die Mitte bleibt die Mitte. Mit dem FT90M kann der Kopf bis ±140° schwenken – dazu «Schwenk-Grenze» '
+    "de": '<p id="servotyp-help"><b>⚙️ Servo-Typ (ab 4.89.0):</b> Einstellungen → Kameras &amp; Kopf → Kopf (Servos) → «Servo-Typ», je für Schwenken '
+          'und Neigen: «MG90S / SG90 180°» (Standard, wie bisher), «FeeTech FT90M 280°» (1000–2000 µs) oder «eigener» (z. B. 270° oder 360°: '
+          'Drehbereich und Pulse aus dem Datenblatt – die Felder erscheinen nur bei «eigener»). Die Mitte bleibt die Mitte. Mit dem FT90M kann der Kopf bis ±140° schwenken – dazu «Schwenk-Grenze» '
           'hochstellen (ab Werk 90°, schont die Kabel). Nur der Administrator ändert den Typ.</p>',
-    "en": '<p id="servotyp-help"><b>⚙️ Servo type (from 4.87.0):</b> Settings → Cameras &amp; head → Head (servos) → «Servo type», for pan and tilt '
-          'each: «MG90S / SG90 180°» (standard, as before), «FeeTech FT90M 280°» (1000–2000 µs) or «own» (turning range and pulses from the '
-          'data sheet). The middle stays the middle. With the FT90M the head can pan up to ±140° – raise «Pan limit» for it (factory 90°, '
+    "en": '<p id="servotyp-help"><b>⚙️ Servo type (from 4.89.0):</b> Settings → Cameras &amp; head → Head (servos) → «Servo type», for pan and tilt '
+          'each: «MG90S / SG90 180°» (standard, as before), «FeeTech FT90M 280°» (1000–2000 µs) or «own» (e.g. 270° or 360°: turning range and pulses from the '
+          'data sheet – the fields only appear with «own»). The middle stays the middle. With the FT90M the head can pan up to ±140° – raise «Pan limit» for it (factory 90°, '
           'protects the cables). Only the administrator changes the type.</p>',
-    "fr": '<p id="servotyp-help"><b>⚙️ Type de servo (dès 4.87.0) :</b> Réglages → Caméras et tête → Tête (servos) → « Type de servo », pour le '
+    "fr": '<p id="servotyp-help"><b>⚙️ Type de servo (dès 4.89.0) :</b> Réglages → Caméras et tête → Tête (servos) → « Type de servo », pour le '
           'panoramique et l’inclinaison : « MG90S / SG90 180° » (standard, comme avant), « FeeTech FT90M 280° » (1000–2000 µs) ou '
-          '« personnalisé » (plage et impulsions de la fiche technique). Le milieu reste le milieu. Avec le FT90M la tête peut tourner '
+          '« personnalisé » (p. ex. 270° ou 360° : plage et impulsions de la fiche technique – les champs n’apparaissent qu’avec « personnalisé »). Le milieu reste le milieu. Avec le FT90M la tête peut tourner '
           'jusqu’à ±140° – augmenter pour cela la « limite panoramique » (90° d’usine, ménage les câbles). Seul l’administrateur change le '
           'type.</p>',
-    "it": '<p id="servotyp-help"><b>⚙️ Tipo di servo (da 4.87.0):</b> Impostazioni → Telecamere e testa → Testa (servo) → «Tipo di servo», per '
+    "it": '<p id="servotyp-help"><b>⚙️ Tipo di servo (da 4.89.0):</b> Impostazioni → Telecamere e testa → Testa (servo) → «Tipo di servo», per '
           'rotazione e inclinazione: «MG90S / SG90 180°» (standard, come prima), «FeeTech FT90M 280°» (1000–2000 µs) o «personalizzato» '
-          '(campo e impulsi dalla scheda tecnica). Il centro resta il centro. Con l’FT90M la testa può girare fino a ±140° – per questo '
+          '(p. es. 270° o 360°: campo e impulsi dalla scheda tecnica – i campi compaiono solo con «personalizzato»). Il centro resta il centro. Con l’FT90M la testa può girare fino a ±140° – per questo '
           'alzare il «limite di rotazione» (90° di fabbrica, protegge i cavi). Solo l’amministratore cambia il tipo.</p>',
-    "rm": '<p id="servotyp-help"><b>⚙️ Tip da servo (a partir da 4.87.0):</b> Parameters → Cameras e chau → Chau (servos) → «Tip da servo», per '
-          'sviar e pender: «MG90S / SG90 180°» (standard, sco fin ussa), «FeeTech FT90M 280°» (1000–2000 µs) u «agen» (champ da rotaziun '
-          'e pulsaziuns dal fegl da datas). Il center resta il center. Cun il FT90M po il chau sa volver fin ±140° – per quai auzar il '
+    "rm": '<p id="servotyp-help"><b>⚙️ Tip da servo (a partir da 4.89.0):</b> Parameters → Cameras e chau → Chau (servos) → «Tip da servo», per '
+          'sviar e pender: «MG90S / SG90 180°» (standard, sco fin ussa), «FeeTech FT90M 280°» (1000–2000 µs) u «agen» (p. ex. 270° u 360°: champ da rotaziun '
+          'e pulsaziuns dal fegl da datas – ils champs cumparan mo cun «agen»). Il center resta il center. Cun il FT90M po il chau sa volver fin ±140° – per quai auzar il '
           '«cunfin da girar» (da fabrica 90°, schanegia ils cabels). Mo l’administratur mida il tip.</p>',
 }
 
@@ -195,7 +238,7 @@ for _L in ("fr", "it", "rm"):
     if HELP_X.get(_L):
         HELP_X[_L] = _help_svt(HELP_X[_L], _L)
 '''
-zd_exec(SVT_PY and "\n" * 60 + SVT_PY, "639zzzzzzzzzzv_servo_typ.py")   # line 1 of SVT_PY = the line of «SVT_PY = r'''»
+zd_exec(SVT_PY and "\n" * 76 + SVT_PY, "639zzzzzzzzzzv_servo_typ.py")   # line 1 of SVT_PY = the line of «SVT_PY = r'''»
 
 
 # ---- self-test ------------------------------------------------------------------------------------------------------------------------
@@ -227,6 +270,13 @@ def servo_typ_selftest():
         CFG["pan_servo_type"] = "xyz"
         assert "pan_servo_type: «xyz» -> std" in servo_typ_clean() and CFG["pan_servo_type"] == "std"
         assert CFG["tilt_servo_min_us"] == 1000 and CFG["tilt_servo_max_us"] == 2000
+        CFG.update(pan_servo_type="std", pan_servo_range=270, servo_min_us=500, servo_max_us=2500)
+        servo_typ_clean()
+        assert CFG["pan_servo_type"] == "custom" and servo_spec("pan") == (270.0, 500.0, 2500.0), "270° -> «own» (Besitzer 23:06)"
+        if "tk_hidden_by" in globals() and "_svt_tk_hide" in globals():
+            assert not tk_hidden_by("pan_servo_deg") and not tk_hidden_by("pan_servo_type"), "own fields shown with «own»"
+            CFG["pan_servo_type"] = "ft90m"
+            assert tk_hidden_by("pan_servo_deg") and tk_hidden_by("pan_servo_max_us"), "own fields only with «own»"
         assert [p[0] for p in text_choice_pairs("pan_servo_type")] == list(SERVO_TYPES)
         for k in SERVO_TYP_KEYS:
             assert k in USER_SETTINGS_DENY and k in APPKEY_DENY_KEYS and k in LOCK_DENY_KEYS, k
@@ -234,7 +284,7 @@ def servo_typ_selftest():
         assert 'id="servotyp-help"' in HELP_PAGE
     finally:
         CFG.update(keep)
-    return "180° as before, FT90M 280° 1000-2000 µs ±140°, limits, own values, nonsense -> safe, rights, texts"
+    return "180° as before, FT90M 280° 1000-2000 µs ±140°, limits, own values, 270° -> own, fields only with own, nonsense -> safe, rights, texts"
 
 
 SELFTEST_EXTRA.append(("Servo type per axis: MG90S / SG90 180°, FT90M 280°, own (639zzzzzzzzzzv)", servo_typ_selftest))

@@ -357,7 +357,7 @@ class Hardware:
             self.io = "gpiozero"
             if self.pca is None and drv != "pca9685":
                 iv = None if CFG.get("kopf_transport") else 0.0     # 639zzzt: no pulse at the start in the transport mode
-                (_r, pmn, pmx), (_r, tmn, tmx) = servo_spec("pan"), servo_spec("tilt")    # 4.87.0: pulses per servo type
+                (_r, pmn, pmx), (_r, tmn, tmx) = servo_spec("pan"), servo_spec("tilt")    # 4.89.0: pulses per servo type
                 self.pan = Servo(GPIO_PAN, initial_value=iv, min_pulse_width=pmn / 1e6, max_pulse_width=pmx / 1e6)
                 self.tilt = Servo(GPIO_TILT, initial_value=iv, min_pulse_width=tmn / 1e6, max_pulse_width=tmx / 1e6)
                 self.backend = "gpiozero"
@@ -385,7 +385,7 @@ class Hardware:
                            + (f" - {msg}" if msg else ""))
 
     def _us(self, pct, axis="pan"):
-        """percent (0 … 100) -> pulse in µs; 4.87.0: the pulse range of the servo type of this axis (servo_spec, 290)"""
+        """percent (0 … 100) -> pulse in µs; 4.89.0: the pulse range of the servo type of this axis (servo_spec, 290)"""
         _r, mn, mx = servo_spec(axis)
         return mn + (mx - mn) * pct / 100.0
 
@@ -545,7 +545,7 @@ class Hardware:
         """50 Hz: push pan/tilt, all relay states and the lights to the hardware when they change."""
         servo_watchdog_start()                             # 2.98.35: the watchdog of this loop (072)
         while True:
-            try:                                           # 4.87.0: another servo type -> new pulses at once (gpiozero: new devices)
+            try:                                           # 4.89.0: another servo type -> new pulses at once (gpiozero: new devices)
                 spec = (servo_spec("pan"), servo_spec("tilt"))
                 if spec != getattr(self, "_spec", spec):
                     self._last_servo = None

@@ -332,7 +332,17 @@ if GUI_OK:
             _menu_tk_keys(self, fb, sec, keys)
 
     def _menu_tk_keys(self, fb, sec, keys):
-        """the switches, sliders and text fields of these settings of a part (also the ones «Simple» hides)"""
+        """the switches, sliders and text fields of these settings of a part (also the ones «Simple» hides); 4.89.0: rows hidden
+        by TK_HIDE_IF stay away, the selects of TK_REBUILD_KEYS come first (570)"""
+        keys = {k for k in keys if not tk_hidden_by(k)}
+        first = [x[1] for x in TEXTS if x[0] == sec and x[1] in keys and x[1] in TK_REBUILD_KEYS]
+        if first:
+            _MENU_TL.all = True
+            try:
+                self._build_texts(fb, sec, only=first)
+            finally:
+                _MENU_TL.all = False
+            keys = keys - set(first)
         for s, key, label in TOGGLES:
             if s == sec and key in keys:
                 tg = Toggle(fb, tr(label), CFG[key], lambda val, k=key: self._set(k, val)); tg.pack(fill="x", pady=3)

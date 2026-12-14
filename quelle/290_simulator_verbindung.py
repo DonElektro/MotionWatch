@@ -79,7 +79,7 @@ def cam_fov():
         return float(CFG.get("cam_hfov") or 66.0), float(CFG.get("cam_vfov") or 41.0)
 
 
-# 4.87.0 (Besitzer 13.12.2026, «Drehwinkel 280° einstellbar»): servo type per axis - turning range AND pulse widths. The logical
+# 4.89.0 (Besitzer 13.12.2026, «Drehwinkel 280° einstellbar»): servo type per axis - turning range AND pulse widths. The logical
 # positions stay the same (0 … 100 % = -half … +half, 50 % = middle); only the conversion to µs changes. «std» = exactly as before.
 SERVO_TYPE_SPECS = {"ft90m": (280.0, 1000.0, 2000.0)}     # FeeTech FT90M: 280° at 1000-2000 µs (data sheet)
 SERVO_US_SAFE = (1000.0, 2000.0)                          # nonsense in «own» -> the narrow range every hobby servo accepts
@@ -117,7 +117,7 @@ def servo_spec(axis):
 
 def servo_half(axis):
     """half the turning range of a servo in degrees: 0 … 100 % = -half … +half (the pan servo may turn 270° or 360°;
-    4.87.0: from the servo type, servo_spec)"""
+    4.89.0: from the servo type, servo_spec)"""
     return max(10.0, min(360.0, servo_spec(axis)[0])) / 2.0
 
 
