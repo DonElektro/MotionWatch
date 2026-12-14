@@ -276,7 +276,7 @@ def main():
         own = [x for x in (F.get("custom") or []) if "eigener" in x or "own" in x]
         ok(F.get("std") and not any(", own:" in x or "eigener:" in x for x in F["std"]), "Standard: keine Felder für «eigener» (%s)" % F.get("std"))
         ok(len(own) == 3, "eigener am Schwenken: 3 Felder (Drehbereich, 2 Pulse) (%s)" % own)
-        lab = F.get("custom") or []
+        lab = [x for x in (F.get("custom") or []) if x.strip()]          # the empty error line of _build_texts comes first
         ok(lab and lab[0].startswith(("Pan servo: type", "Schwenk-Servo: Typ")), "zuerst die Auswahl, dann die Felder (%s)" % lab[:2])
         ok(F.get("select") == ["custom", 1], "Auswahl «eigener» speichert und baut neu (%s)" % F.get("select"))
     print("\n" + ("Servo-Typ-Test OK" if not FEHLER else "%d FEHLER" % len(FEHLER)))
