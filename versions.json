@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-14 11:38",
+ "generated": "2026-12-14 13:35",
  "versions": [
+  {
+   "version": "4.89.0",
+   "file": "webcam_bewegung_4_89_0.py",
+   "url": "",
+   "sha256": "fa8becc1e319fadb364026685210dabbe30adcbc655d1f7283d621ddbd9a7410",
+   "date": "2026-12-14 13:35",
+   "notes": "Servo-Typ pro Achse (Einstellungen › Kopf › Servo-Typ, Web und Fenster): MG90S / SG90 180° (Standard, wie bisher), FeeTech FT90M 280° (1000–2000 µs, Schwenken bis ±140° – auch die Kopf-Schieber in «Bauen») oder eigener (Drehbereich + Pulse; die Felder erscheinen nur bei «eigener»); Geräte mit 270° / 360° zeigen «eigener» und drehen genau wie vorher; «Videos von GitHub» in die Zusatz-ZIP (Platz in der Hauptdatei)",
+   "size": 4012673,
+   "sig": "dc9eef22a40169a0690e544a6fb8ebaeebe9f11c6068c6bc7880448116e3f4442d4c07de03377a138f1bd865f0d44d54454cbeab04c6cd182143a1db978df70d",
+   "data": {
+    "file": "moveeye_daten_4_89_0.zip",
+    "url": "",
+    "sha256": "c0d740f3680744d810995233104178a179dce7aeb35ad0fbe98199e7dbd0c8e8",
+    "size": 25683010,
+    "sig": "055154e37b96cad2bedbecbe152617f4a4f5803b246a576970caaf4e810188b9eaab8f6b34dce96847776447e08b0bb76e10fa95dc70dba561b65123e57d4d01"
+   }
+  },
   {
    "version": "4.88.0",
    "file": "webcam_bewegung_4_88_0.py",
