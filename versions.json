@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-15 20:23",
+ "generated": "2026-12-15 23:22",
  "versions": [
+  {
+   "version": "4.98.0",
+   "file": "webcam_bewegung_4_98_0.py",
+   "url": "",
+   "sha256": "e8f3cf06f0ca63a5772ad4a5f03c2f4889f8b46ef905ca643ff0f08d31e9b133",
+   "date": "2026-12-15 23:22",
+   "notes": "Texte nachgeführt (X1206, I2C, Einrichtung, Solar-Messer); Mehr: «Bauen» als Kachel; Sim-Seite einspaltig; Verlauf: Klappen; iPad-Kopfzeile am Ende; Kurzanleitung mit ×; Entwickler: ohne 🛠 im Kopf, «🔌 Netzwerk-Blick»; Änderungsliste: 20 statt 30 Versionen in der Programmdatei",
+   "size": 4038669,
+   "sig": "7bc72a8d2870666a09e523e70ce03b04fbdf69ad9dd6f76e49414d7eb2ffbfd121161d3bcea3fe864cc1b34efacdef033a88582d23ac0f1375e030c855282b0d",
+   "data": {
+    "file": "moveeye_daten_4_98_0.zip",
+    "url": "",
+    "sha256": "f265c72de2c93953c6966a4c6d931c785d8a369381150b4e419ba6743e868e29",
+    "size": 25984006,
+    "sig": "ddfb900f4afde0f2cad85efe9b239e9dce4d8de96ae39980e1e90313058528b438a779a839d943d94db162a009072ab64288a854865e7d93f4b474e69102610c"
+   }
+  },
   {
    "version": "4.97.1",
    "file": "webcam_bewegung_4_97_1.py",
