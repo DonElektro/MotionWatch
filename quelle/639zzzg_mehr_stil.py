@@ -4,7 +4,7 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/glut_test.py, werkzeuge/karten_test.py, werkzeuge/live_sauber_test.py, werkzeuge/mehrstil_test.py,
-#@    werkzeuge/menue_faustregel_test.py, werkzeuge/menue_gruppen_test.py, ms_selftest
+#@    werkzeuge/menue_faustregel_test.py, werkzeuge/menue_gruppen_test.py, ms_selftest, werkzeuge/lange_seiten_klappen_test.py
 #@ Entscheide: Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung,
 #@    nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026)
 # ----------------------------------------------------------------------------
@@ -2367,6 +2367,7 @@ MS_JS = r"""<script>
       const g = viewEls(v).find(e => e.classList.contains("grp")); if (!g) return false;
       const fr = rows.find(x => { const t_ = x.href ? null : target(x.id); return t_ && g.contains(t_) && !x.r.hidden; }); if (!fr) return false;
       if (cur) close(); fr.r.classList.remove("mw-hl"); void fr.r.offsetWidth; fr.r.classList.add("mw-hl");
+      for (let p = fr.r.parentElement; p && p !== list; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) p.open = true;   // 639wl: its group folded
       setTimeout(() => fr.r.scrollIntoView({behavior: "smooth", block: "center"}), 80); return true;
     }
     if (cur !== r) open(r, push);

@@ -36,6 +36,10 @@ import time
 import urllib.error
 import urllib.request
 
+# 639wl (4.96.0): the groups of rows in Einstellungen are folds (closed at first) - this test needs the rows visible
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 FEHLER = []
@@ -268,6 +272,7 @@ def bild(w, port, bilder, name):
             ctx = br.new_context(viewport=vp, is_mobile=mob, has_touch=mob, color_scheme="dark", locale="de-CH",
                                  http_credentials={"username": "admin", "password": PW})
             ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
+            ctx.add_init_script(LK_AUF)
             pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.add_init_script("try{localStorage.setItem('mw-tours-seen','[\"live\",\"settings\",\"protect\",\"more\"]')}catch(e){}")
@@ -295,6 +300,7 @@ def bild_karte(w, bilder):
             ctx = br.new_context(viewport=vp, is_mobile=mob, has_touch=mob, color_scheme="dark", locale="de-CH",
                                  http_credentials={"username": "admin", "password": PW})
             ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
+            ctx.add_init_script(LK_AUF)
             pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.add_init_script("try{localStorage.setItem('mw-tours-seen','[\"live\",\"settings\",\"protect\",\"more\"]')}catch(e){}")

@@ -3,7 +3,7 @@
 #@ Einstieg: HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg(), SETTING_MOVED (verschobene Einstellung: nur Hinweis, 4.90.1)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/sicherheit_karte_test.py, werkzeuge/menue_faustregel_test.py
+#@ Tests: werkzeuge/sicherheit_karte_test.py, werkzeuge/menue_faustregel_test.py, werkzeuge/lange_seiten_klappen_test.py
 #@ Entscheide: –
 HELP_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -19,6 +19,14 @@ main{padding:16px;max-width:900px;margin:0 auto}
 details.hsec{margin-bottom:10px}
 details.hsec>summary{font-size:15px;letter-spacing:.02em;text-transform:none}
 details.hsec>summary .ic{margin-right:8px}
+/* 639wl (owner 15.12.2026: long pages foldable): folded chapters as short rows one below the other, an open chapter as a card */
+#hbody details.hsec:not([open]){margin:0;padding:4px 14px;border-radius:0;box-shadow:none}
+#hbody details.hsec:not([open])+details.hsec:not([open]){border-top-width:0}
+#hbody details.hsec:not([open])>summary{min-height:25px;align-items:center}
+#hbody details.hsec>summary>span:last-of-type{flex:1;min-width:0}
+#hbody details.hsec:not([open])>summary>span:last-of-type{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hbody details.hsec[open]{margin:10px 0}
+details.lk-toc:not([open]){padding-top:8px;padding-bottom:8px}details.lk-toc>.toc{margin:10px 0 0}
 .hsec h2{display:none}
 .hsec h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:14px 0 4px}
 .hsec li{margin:5px 0;line-height:1.45}.hsec p{line-height:1.5}
@@ -47,7 +55,7 @@ mark{background:#d2992299;color:inherit;border-radius:3px}
 </header>
 <main>
   <div class="hsearch"><input type="search" id="q" placeholder="Search …" autocomplete="off"><a class="btn sec" href="/quick" target="_blank" id="h-quick">📄</a></div>
-  <div class="toc" id="toc"></div>
+  <details class="card lk-toc" id="toc-f" data-lk="help-toc"><summary id="toc-s">📑 Contents</summary><div class="toc" id="toc"></div></details>
   <div id="hbody">
     <div lang="de"><section id="start" data-icon="🚀"><h2>Schnellstart: die ersten 10 Minuten</h2>
 <ol>
@@ -502,7 +510,7 @@ pip install &quot;opencv-python&lt;5&quot; numpy pillow flask psutil</pre>
 </main>
 <script>
 /*COMMON*/
-Object.assign(I18N.de, {"Search …": "Suchen …", "Manual": "Anleitung", "Diary": "Tagebuch", "Expand all": "Alle öffnen", "No match": "Nichts gefunden",
+Object.assign(I18N.de, {"Search …": "Suchen …", "Contents": "Inhalt", "Manual": "Anleitung", "Diary": "Tagebuch", "Expand all": "Alle öffnen", "No match": "Nichts gefunden",
   "MoveEye manual · version": "Anleitung zu MoveEye · Version"});
 let SECS = [];
 function buildHelp() {
@@ -511,7 +519,7 @@ function buildHelp() {
   }
   const hl = document.querySelector('#hbody > div[lang="' + LANG + '"]') ? LANG : (LANG === "rm" ? "de" : (LANG === "de" ? "de" : "en"));
   document.body.classList.add("lang-" + hl);
-  const box = document.querySelector('#hbody > div[lang="' + hl + '"]');
+  const box = document.querySelector('#hbody > div[lang="' + hl + '"]'); window.HELP_BOX = box;
   const toc = $("#toc"); toc.textContent = "";
   SECS = [];
   [...box.querySelectorAll(":scope > section")].forEach((s, i) => {
@@ -520,27 +528,42 @@ function buildHelp() {
     const sm = el("summary"); sm.append(el("span", "ic", icon), el("span", "", title)); d.appendChild(sm);
     [...s.childNodes].forEach(n => d.appendChild(n));
     s.replaceWith(d);
-    if (i === 0 || location.hash === "#" + s.id) d.open = true;
+    // 639wl (owner 15.12.2026): every chapter folded at the first visit, the browser remembers open / closed (wkBind, «mwbau-zu»);
+    // only the tap on the title counts (data-wkq) - the search and a jump (#…) open a chapter without remembering it
+    if (window.wkBind) { d.dataset.wkq = "1"; wkBind(d, "help-" + s.id, false); } else if (i === 0) d.open = true;
+    if (location.hash === "#" + s.id) d.open = true;
     const a = el("a", "", icon + " " + title); a.href = "#" + s.id;
     a.onclick = e => { e.preventDefault(); d.open = true; d.scrollIntoView({behavior: "smooth", block: "start"}); history.replaceState(null, "", "#" + s.id); };
     toc.appendChild(a);
-    SECS.push({d: d, html: d.innerHTML});
+    const sm2 = d.querySelector(":scope > summary"); if (sm2) { delete sm2.dataset.wkon; }      // (the copy for the search: without the bound mark)
+    SECS.push({d: d, html: d.innerHTML, id: "help-" + s.id}); if (sm2 && window.wkBind) sm2.dataset.wkon = "1";
   });
-  const h = location.hash.slice(1); if (h) { const d = $("#h-" + h); if (d) { d.open = true; [100, 700, 1600].forEach(ms => setTimeout(() => d.scrollIntoView(), ms)); }   // again: the page grows while loading
-    else { let x = null; try { x = box.querySelector("#" + CSS.escape(decodeURIComponent(h))); } catch (e) {}   // 4.x (tote Links): a paragraph inside a section (/help#ruhebild)
-      if (x) { for (let p = x.parentElement; p && p !== box; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
-        [150, 700, 1600].forEach(ms => setTimeout(() => x.scrollIntoView({block: "start"}), ms)); } } }
+  const ts = $("#toc-s"); if (ts) ts.textContent = "📑 " + t("Contents") + " (" + SECS.length + ")";
+  helpHash(true);
   $("#q").placeholder = t("Search …");
 }
+// a jump (#chapter or #paragraph, also a link inside the manual): open the chapter (and the folds on the way), then scroll there
+function helpHash(again) {
+  const h = location.hash.slice(1); if (!h) return;
+  const box = window.HELP_BOX || $("#hbody");                               // the manual in the language shown
+  const d = $("#h-" + h); if (d) { d.open = true; (again ? [100, 700, 1600] : [60]).forEach(ms => setTimeout(() => d.scrollIntoView(), ms)); return; }   // again: the page grows while loading
+  let x = null; try { x = box.querySelector("#" + CSS.escape(decodeURIComponent(h))); } catch (e) {}   // 4.x (tote Links): a paragraph inside a section (/help#ruhebild)
+  if (x) { for (let p = x.parentElement; p && p !== box; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+    (again ? [150, 700, 1600] : [60]).forEach(ms => setTimeout(() => x.scrollIntoView({block: "start"}), ms)); }
+}
+window.addEventListener("hashchange", () => helpHash(false));
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('#hbody a[href^="#"]');     // the same hash again: no hashchange
+  if (a && a.getAttribute("href") === location.hash) setTimeout(() => helpHash(false), 0); });
 function search() {
   const q = $("#q").value.trim().toLowerCase();
   SECS.forEach(x => {
     x.d.innerHTML = x.html;
+    if (window.wkBind && x.d.dataset.wk) wkBind(x.d, x.id, false);         // 639wl: the new title gets its tap again, open / closed as remembered
     if (!q) { x.d.classList.remove("nohit"); return; }
     const hit = x.d.textContent.toLowerCase().includes(q);
     x.d.classList.toggle("nohit", !hit);
     if (hit) {
-      x.d.open = true;
+      x.d.open = true;                                                       // (data-wkq: not remembered)
       const walk = n => { if (n.nodeType === 3) { const i = n.data.toLowerCase().indexOf(q); if (i >= 0) { const m = document.createElement("mark"); const r = n.splitText(i); r.splitText(q.length); m.textContent = r.data; r.replaceWith(m); } }
         else if (n.nodeName !== "SUMMARY" && n.nodeName !== "MARK") [...n.childNodes].forEach(walk); };
       [...x.d.childNodes].forEach(walk);

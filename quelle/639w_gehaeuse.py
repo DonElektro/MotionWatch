@@ -4,7 +4,7 @@
 #@   _639w_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (GEH_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/nur_v6_test.py, werkzeuge/werkstatt_klappen_test.py, geh_dl_selftest, geh_selftest
+#@ Tests: werkzeuge/nur_v6_test.py, werkzeuge/werkstatt_klappen_test.py, geh_dl_selftest, geh_selftest, werkzeuge/lange_seiten_klappen_test.py
 #@ Entscheide: ein Bediener kann MoveEye komplett selbst bauen; 3D-Werkstatt geht ohne Simulator (Besitzer 01.11.2026);
 #@   Transportsicherung /build/transport.zip (15.11.2026); Gehäuse eigene Spur (03.11.2026)
 #@   Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:07; Baustein wkFold in 639wa)
@@ -91,6 +91,7 @@ main{padding:12px 16px 40px;max-width:1000px;margin:0 auto}
 .seg button.on{background:var(--acc);color:#fff}
 .prog{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;background:var(--acc);width:0}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 0 10px;background:var(--bg);scrollbar-width:thin}
+@media(min-width:521px){.tabs{flex-wrap:wrap;overflow-x:visible}}
 .tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:13px;min-height:36px;white-space:nowrap}
 .tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .pane{display:none}.pane.on{display:block}

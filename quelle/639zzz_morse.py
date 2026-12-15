@@ -7,7 +7,7 @@
 #@    fog_twi_frame (411), is_armed (130), kopf_claims (162), led_frame (163a), lights_tick (639zzt), protect_label (135), protect_status (135),
 #@    walktest_draw (639zzp), web_disarms (135)
 #@ Startet: –
-#@ Tests: werkzeuge/funk_test.py, werkzeuge/morse_fenster_test.py, werkzeuge/morse_test.py, werkzeuge/nachtsicht_test.py, morse_selftest
+#@ Tests: werkzeuge/funk_test.py, werkzeuge/morse_fenster_test.py, werkzeuge/morse_test.py, werkzeuge/nachtsicht_test.py, morse_selftest, werkzeuge/lange_seiten_klappen_test.py
 #@ Entscheide: Morse-Modus ab Werk aus, pausiert den Schutz für eine gewählte Zeit, nichts in den Einstellungen (Besitzer 12.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (12.11.2026, Schritt 1 von 2). Ab Werk aus; nichts ändert sich, bis der Administrator den Modus öffnet.
@@ -1656,7 +1656,7 @@ background:var(--field);color:var(--txt);border:1px solid var(--line);border-rad
 overflow-wrap:anywhere;white-space:pre-wrap;background:var(--field)}
 .mo-msgs{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}.mo-msgs li{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .mo-msgs b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap;display:block}.mo-msgs small{color:var(--mut)}
-section.card h3{margin:0 0 10px}details.card>summary{cursor:pointer;font-weight:600;min-height:32px}
+section.card h3{margin:0 0 10px}section.card>details.wk>summary>h3{font-size:inherit}section.card>details.wk[open]>summary{margin-bottom:8px}details.card>summary{cursor:pointer;font-weight:600;min-height:32px}
 .mo-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mo-seg button{min-height:44px;font:inherit;font-size:15px;overflow-wrap:anywhere}
 .mo-seg button.sel{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}
 .mo-tones{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.mo-tones label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
@@ -1678,7 +1678,7 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
   <div class="mo-top"><h2 id="mo-title">📡 Morse mode</h2></div>
   <div class="mut" id="mo-intro" style="margin:0 0 12px"></div>
   <div class="mo-st" id="mo-st">…</div>
-  <section class="card" id="mo-fmt"><h3 id="mo-fmt-t">Format</h3>
+  <section class="card" id="mo-fmt"><details class="wk wkh" data-lk="mo-fmt"><summary><h3 id="mo-fmt-t">Format</h3></summary>
     <div class="mo-f">
       <div class="mo-seg" role="group" id="mo-fmt-seg"><button type="button" class="sec" data-f="morse" id="mo-f-morse">Morse</button><button type="button" class="sec" data-f="prot" id="mo-f-prot">Own protocol (2 tones)</button><button type="button" class="sec" data-f="mfsk" id="mo-f-mfsk">Multi-tone</button></div>
       <div id="mo-mf" class="mo-f" hidden>
@@ -1711,9 +1711,9 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
       <div class="mo-row"><a class="mo-lnk" id="mo-funk" href="/morse/funk">📡 Phone radio</a><a class="mo-lnk" id="mo-funk-dl" href="/morse/funk.html" download="Handy-Funkgeraet.html">⬇ File</a></div>
       <div class="mo-hint" id="mo-funk-h"></div>
       <div class="mo-hint bad" id="mo-fmt-err"></div>
-    </div>
+    </div></details>
   </section>
-  <section class="card" id="mo-send"><h3 id="mo-send-t">Send</h3>
+  <section class="card" id="mo-send"><details class="wk wkh" data-lk="mo-send"><summary><h3 id="mo-send-t">Send</h3></summary>
     <div class="mo-f">
       <textarea id="mo-text" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea>
       <div class="mo-hint" id="mo-l-outs"></div>
@@ -1730,9 +1730,9 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
       <input type="file" id="mo-file" accept="audio/*,.wav,.m4a,.mp3,.ogg,.opus,.aac" hidden>
       <div class="mo-hint" id="mo-file-h"></div>
       <div class="mo-hint" id="mo-file-r" role="status"></div>
-    </div>
+    </div></details>
   </section>
-  <section class="card" id="mo-recv"><h3 id="mo-recv-t">Receive</h3>
+  <section class="card" id="mo-recv"><details class="wk wkh" data-lk="mo-recv"><summary><h3 id="mo-recv-t">Receive</h3></summary>
     <div class="mo-f">
       <div class="mo-chk" id="mo-chk"></div>
       <div class="mo-hint" id="mo-fps"></div>
@@ -1740,14 +1740,14 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
       <div class="mo-hint warn" id="mo-fast" hidden></div>
       <div class="mo-hint" id="mo-snd"></div>
       <ul class="mo-msgs" id="mo-msgs"></ul>
-    </div>
+    </div></details>
   </section>
-  <details class="card" id="mo-peer"><summary id="mo-peer-s">Test the other MoveEye (infrared)</summary>
+  <details class="card" id="mo-peer" data-lk="mo-peer"><summary id="mo-peer-s">Test the other MoveEye (infrared)</summary>
     <ol id="mo-peer-how" class="mut"></ol>
     <div class="mo-row"><button type="button" id="mo-peer-go">Send the test signal by infrared</button></div>
     <div class="mo-hint" id="mo-peer-r"></div>
   </details>
-  <details class="card"><summary id="mo-how-s">How it works</summary><ul id="mo-how" class="mut"></ul></details>
+  <details class="card" data-lk="mo-how"><summary id="mo-how-s">How it works</summary><ul id="mo-how" class="mut"></ul></details>
 </main>
 <script>
 /*COMMON*/

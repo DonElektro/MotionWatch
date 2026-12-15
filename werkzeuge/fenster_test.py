@@ -32,6 +32,10 @@ import tempfile
 import time
 import urllib.request
 
+# 639wl (4.96.0): the groups of rows in Einstellungen are folds (closed at first) - this test needs the rows visible
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 PASSWORT = "Fenster-" + base64.b16encode(os.urandom(5)).decode().lower()
@@ -113,6 +117,7 @@ def main():
                                 "localStorage.setItem('mw-tours-seen','[\"live\",\"protect\",\"history\",\"settings\",\"sim\",\"more\",\"cams\"]')}catch(e){}"
                                 "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');"
                                 "s.textContent='#g2-ov,#g2-spot,#g2-bub,#gd-card{display:none!important}';document.head.appendChild(s);});")
+            ctx.add_init_script(LK_AUF)
             pg = ctx.new_page(); jsf = []
             pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
             W = lambda: pg.evaluate(WIN)
@@ -342,6 +347,7 @@ def main():
             # PC and «reduce motion»
             ctx = br.new_context(http_credentials={"username": "admin", "password": PASSWORT}, viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
             ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-tours-seen','[\"settings\",\"more\"]')}catch(e){}")
+            ctx.add_init_script(LK_AUF)
             pg = ctx.new_page(); jsf = []
             pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
             laden("/settings")

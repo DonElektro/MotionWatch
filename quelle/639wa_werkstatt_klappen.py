@@ -4,7 +4,7 @@
 #@   Programmtext in der ZIP (WK_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/werkstatt_klappen_test.py, werkzeuge/werkstatt_klappen_test.gd
+#@ Tests: werkzeuge/werkstatt_klappen_test.py, werkzeuge/werkstatt_klappen_test.gd, werkzeuge/lange_seiten_klappen_test.py
 #@ Entscheide: «Kannst du gewisse Bereiche ein klappbar machen» (Besitzer 14.12.2026 21:47); Drucken «Drucker passt» (22:00), Verkabeln,
 #@   Montage «Ja» (22:01–22:02), Einkauf: Gruppen der Liste je einzeln, Gesamt sichtbar (22:40 «Ja»), oberer Hinweis-Kasten (22:03), leeres Feld in Übersicht (22:06); Plan mit Codewort 22:07
 #@   (MoveEye und Sim gleich, beim Drucken / PDF alles offen, der Browser merkt sich auf / zu)
@@ -54,8 +54,9 @@ function wkBind(d, id, offen) {
   const s = d.querySelector(":scope>summary");
   if (s && !s.dataset.wkon) { s.dataset.wkon = "1"; s.addEventListener("click", () => { M[d.dataset.wk] = !d.open; save(); }); }
   // «Meine Ansicht» (639o / 639r, on the Pi per user) may open / close it too: keep in step (only while it is on the page, not for printing)
+  // data-wkq (639wl, 4.96.0): only the tap on the title counts - a search or a jump that opens it (help, settings) is not remembered
   if (!d.dataset.wkon) { d.dataset.wkon = "1";
-    d.addEventListener("toggle", () => { if (!d.isConnected || d.dataset.wkpr) return; if (M[d.dataset.wk] !== d.open) { M[d.dataset.wk] = d.open; save(); } }); }
+    d.addEventListener("toggle", () => { if (!d.isConnected || d.dataset.wkpr || d.dataset.wkq) return; if (M[d.dataset.wk] !== d.open) { M[d.dataset.wk] = d.open; save(); } }); }
   return d;
 }
 function wkTitle(d, titel) {

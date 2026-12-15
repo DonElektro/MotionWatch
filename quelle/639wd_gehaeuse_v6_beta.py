@@ -7,7 +7,7 @@
 #@ Tests: werkzeuge/werkstatt_haube_test.gd, werkzeuge/werkstatt_haube_test.py, werkzeuge/werkstatt_kopf_test.py, werkzeuge/werkstatt_klebehalter_test.gd,
 #@   werkzeuge/werkstatt_klebehalter_test.py, werkzeuge/werkstatt_mehrfach_test.gd, werkzeuge/werkstatt_mehrfach_test.py,
 #@   werkzeuge/werkstatt_solo_test.gd, werkzeuge/werkstatt_solo_test.py, werkzeuge/werkstatt_v6_test.gd, werkzeuge/werkstatt_v6_test.py,
-#@   werkzeuge/werkstatt_v7_test.py, werkzeuge/werkstatt_klappen_test.py, werkzeuge/werkstatt_klappen_test.gd, geh6_selftest
+#@   werkzeuge/werkstatt_v7_test.py, werkzeuge/werkstatt_klappen_test.py, werkzeuge/werkstatt_klappen_test.gd, geh6_selftest, werkzeuge/lange_seiten_klappen_test.py
 #@ Entscheide: v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket,
 #@   nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim
 #@   (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»); v7 Beta als weitere Linie
@@ -571,6 +571,9 @@ function g6MSel() {                                       // the bar «Selection
     b.title = t("Select all parts of this group (again = remove them)"); b.setAttribute("aria-pressed", on ? "true" : "false"); b.disabled = dis; b.onclick = () => g6Group(g.id); gg.appendChild(b); });
   bx.appendChild(gg);
   const ml = el("details"); ml.id = "v6-ml"; ml.open = !!B.ml6; ml.appendChild(el("summary", "", "☑ " + t("Tick parts")));
+  // 639wl (owner 15.12.2026 «beim ersten Aufruf alle Bereiche zu»): a fold with memory like the others of the workshop (639wa), closed at
+  // first - «Meine Ansicht» (start view «Nur Gruppen») opened it on every first visit and made the page long
+  if (window.wkBind) wkBind(ml, "v6-ml", !!B.ml6);
   ml.addEventListener("toggle", () => { B.ml6 = ml.open; });
   const ls = el("div", "ml6");
   const ids = (D.teile || []).map(p => p.modell).filter((x, i, a) => E6[x] && a.indexOf(x) === i).concat(Object.keys(E6).filter(x => !(D.teile || []).some(p => p.modell === x)));
