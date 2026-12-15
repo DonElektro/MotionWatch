@@ -509,20 +509,17 @@ func build_sel(v: VBoxContainer) -> void:
 	box.add_theme_constant_override("separation", 4)
 	v.add_child(box)
 	_ui["sel_box"] = box
-	var hr := HBoxContainer.new()
-	box.add_child(hr)
-	var hl := Label.new()
-	hl.text = T.t("Auswahl")
-	hl.add_theme_font_override("font", UI.heading_font())
-	hr.add_child(hl)
+	# Sim 3.105.0 / MoveEye 4.96.0 (Besitzer 15.12.2026 «/build einklappbar, beim ersten Aufruf alles zu»): «Auswahl» ist eine Klappe
+	# (gemerkt wie die anderen der Werkstatt, id «v6-ms» wie MoveEye); Zähler, Knöpfe, Gruppen und Liste darin
+	var fb := WK.fold(box, "v6-ms", T.t("Auswahl"), false)
 	var nl := UI.small("")
 	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hr.add_child(nl)
+	fb.add_child(nl)
 	_ui["sel_n"] = nl
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 4)
-	box.add_child(r)
+	fb.add_child(r)
 	var bo := Button.new()
 	bo.text = T.t("Nur Auswahl")
 	bo.toggle_mode = true
@@ -541,7 +538,7 @@ func build_sel(v: VBoxContainer) -> void:
 	var gf := HFlowContainer.new()
 	gf.add_theme_constant_override("h_separation", 4)
 	gf.add_theme_constant_override("v_separation", 4)
-	box.add_child(gf)
+	fb.add_child(gf)
 	_ui["sel_groups"] = gf
 	var lb := Button.new()
 	lb.text = "☑ " + T.t("Teile ankreuzen")
@@ -551,16 +548,16 @@ func build_sel(v: VBoxContainer) -> void:
 		ml_open = p_on
 		if _ui.has("sel_list") and is_instance_valid(_ui["sel_list"]):
 			(_ui["sel_list"] as Control).visible = p_on)
-	box.add_child(lb)
+	fb.add_child(lb)
 	_ui["sel_list_btn"] = lb
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override("separation", 0)
 	lv.visible = ml_open
-	box.add_child(lv)
+	fb.add_child(lv)
 	_ui["sel_list"] = lv
 	var hint := UI.small(T.t("Antippen = dazu / weg · Doppeltipp = nur dieses Teil"))
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(hint)
+	fb.add_child(hint)
 	box.visible = on
 	_sel_fill()
 

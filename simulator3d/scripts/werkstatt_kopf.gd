@@ -18,6 +18,7 @@ extends RefCounted
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
+const WK = preload("res://scripts/werkstatt_klappen.gd")   # Sim 3.105.0: «Kopf bewegen» einklappbar wie MoveEye 4.96.0
 
 const TILT_MAX := 70.0             # ± degrees, as built (v6_entwurf.py TILT_RANGE, check6.py)
 const PAN_STD := 180.0             # MG90S: the whole range when no MoveEye tells another one
@@ -94,13 +95,12 @@ func build_ui(v: VBoxContainer) -> void:
 	box.add_theme_constant_override("separation", 4)
 	v.add_child(box)
 	_ui["box"] = box
-	var hl := Label.new()
-	hl.text = T.t("Kopf bewegen")
-	hl.add_theme_font_override("font", UI.heading_font())
-	box.add_child(hl)
+	# Sim 3.105.0 / MoveEye 4.96.0 (Besitzer 15.12.2026 «/build einklappbar, beim ersten Aufruf alles zu»): «Kopf bewegen» ist eine Klappe
+	# (id «v6-kopf» wie MoveEye, gemerkt wie die anderen der Werkstatt); Schieber, Grundstellung und Hinweise darin
+	var fb := WK.fold(box, "v6-kopf", T.t("Kopf bewegen"), false)
 	for k in ["pan", "tilt"]:
 		var r := HBoxContainer.new()
-		box.add_child(r)
+		fb.add_child(r)
 		var l := Label.new()
 		l.text = T.t("Schwenken") if k == "pan" else T.t("Neigen")
 		l.custom_minimum_size = Vector2(92, 0)
@@ -126,15 +126,15 @@ func build_ui(v: VBoxContainer) -> void:
 	gb.text = "⟲ " + T.t("Grundstellung")
 	gb.tooltip_text = T.t("Kopf zurück in die Transportstellung (0° / 0°)")
 	gb.pressed.connect(grund)
-	box.add_child(gb)
+	fb.add_child(gb)
 	_ui["grund"] = gb
 	var rl := UI.small("")
 	rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(rl)
+	fb.add_child(rl)
 	_ui["range"] = rl
 	var st := UI.small("")
 	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(st)
+	fb.add_child(st)
 	_ui["status"] = st
 	box.visible = v6.on
 	_ranges()

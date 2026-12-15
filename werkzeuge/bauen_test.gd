@@ -230,7 +230,7 @@ func _process(_dt: float) -> bool:
 	eq("Fertig: Knopf", fi.get("button", ""), UGf.fertig_text("button", lg))
 	eq("Fertig: Text", fi.get("text", ""), UGf.fertig_text("hint", lg))
 	eq("Fertig: Standard-Paket", fi.get("pkg", ""), "komplett")
-	if (W._w["fertig"] as Control).get_index() > (W._w["tab_uebersicht"] as Control).get_parent().get_parent().get_index():
+	if (W._w["fertig"] as Control).get_index() > (W._w["tab_uebersicht"] as Control).get_parent().get_index():   # 3.105.0: the row of tabs (HFlowContainer) sits in root itself
 		errs.append("Fertig: Hinweis nicht über den Reitern")
 	var ro: Dictionary = W.control({"do": "order", "pkg": "autark"})
 	eq("Fertig: Bestellung", ro.get("ok", false), true)

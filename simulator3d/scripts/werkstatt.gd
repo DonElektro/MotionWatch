@@ -177,13 +177,11 @@ func _build_ui() -> void:
 	x.pressed.connect(close)
 	hd.add_child(x)
 	_fertig_bar(root)
-	var tsc := ScrollContainer.new()
-	tsc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	tsc.custom_minimum_size = Vector2(0, 42)
-	root.add_child(tsc)
-	var tb := HBoxContainer.new()
-	tb.add_theme_constant_override("separation", 6)
-	tsc.add_child(tb)
+	# MoveEye 4.96.0 (Besitzer 15.12.2026): die Reiter brechen in eine zweite Zeile um statt seitlich zu scrollen (wie /build)
+	var tb := HFlowContainer.new()
+	tb.add_theme_constant_override("h_separation", 6)
+	tb.add_theme_constant_override("v_separation", 6)
+	root.add_child(tb)
 	for td in TABS:
 		var b := Button.new()
 		b.text = T.t(str(td[1]))
