@@ -3,7 +3,7 @@
 #@ Einstieg: appkey_routes() (/api/appkeys, /api/seccheck), appkey_from_request(), appkey_guard(), appkey_denied(), APPKEY_DENY_PATHS / APPKEY_DENY_KEYS, appkey_create()
 #@ Überschreibt: App._build_section (571a)
 #@ Startet: –
-#@ Tests: werkzeuge/schliessen_alle_test.py, appkey_selftest
+#@ Tests: werkzeuge/schliessen_alle_test.py, appkey_selftest, werkzeuge/sicherheit_klappen_test.py
 #@ Entscheide: App-Schlüssel und Sicherheit an einem Ort (Wunsch Besitzer 29.10.2026)
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (29.10.2026):
@@ -314,7 +314,7 @@ SECPANEL_JS = r"""
     try { navigator.clipboard.writeText(txt).then(ok, () => { prompt(T("Copy"), txt); }); } catch (e) { prompt(T("Copy"), txt); } };
   // -- web password (the dialog of 530) --
   function pwBlock(box) {
-    head(box, "🔒 " + T("Web password"));
+    if (!box.closest("details.wk")) head(box, "🔒 " + T("Web password"));   // 639wh: folded - the title is the fold's summary
     const info = E("div", "mut"); info.id = "pw-info"; box.appendChild(info);
     const b = E("button", "sec", "🔒 " + T("Set / change the web password")); b.type = "button"; b.style.marginTop = "6px";
     b.onclick = () => { if (typeof pwDialog === "function") pwDialog(false); }; box.appendChild(b);
@@ -323,7 +323,8 @@ SECPANEL_JS = r"""
   async function akLoad(box) {
     let j = null; try { j = await (await fetch("/api/appkeys", {cache: "no-store"})).json(); } catch (e) { return; }
     box.textContent = "";
-    head(box, "🔑 " + T("App keys"));
+    const fk = box.closest("details.wk");                 // 639wh: folded - title with the number of keys in the summary
+    if (fk && window.wkTitle) wkTitle(fk, "🔑 " + T("App keys") + " (" + ((j && j.keys) || []).length + ")"); else head(box, "🔑 " + T("App keys"));
     box.appendChild(E("div", "mut", T("ak-note")));
     if (!j || !j.ok) { box.appendChild(E("div", "err", "⚠ " + ((j && j.error) || "error"))); return; }
     if (!j.pw) box.appendChild(E("div", "mut", "ℹ " + T("Without a web password every program can use MoveEye anyway - keys are needed only with a password.")));
@@ -376,7 +377,7 @@ SECPANEL_JS = r"""
     if (j.running) setTimeout(async () => { try { scPaint(box, await (await fetch("/api/seccheck?lang=" + L(), {cache: "no-store"})).json()); } catch (e) {} }, 1500);
   }
   function scBlock(box) {
-    head(box, "🛡 " + T("Security check"));
+    if (!box.closest("details.wk")) head(box, "🛡 " + T("Security check"));
     box.appendChild(E("div", "mut", T("What can be reached from the network or the internet, and what is risky.")));
     const b = E("button", "sec sc-btn", "🛡 " + T("Check now")); b.type = "button"; b.style.marginTop = "6px";
     b.onclick = async () => { b.disabled = true; try { scPaint(box, await (await fetch("/api/seccheck", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({lang: L()})})).json()); } catch (e) { b.disabled = false; } };
@@ -387,9 +388,19 @@ SECPANEL_JS = r"""
     if (d.querySelector("#secpanel")) return;
     const p = E("div", "auxbox"); p.id = "secpanel";
     const pw = E("div", "l-hide"), us = E("div", "l-hide"), ak = E("div", "l-hide"), sc = E("div", "");
+    // 639wh (owner 15.12.2026 «Benutzermenü viel zu lang»): every part a fold like the workshop (wkFold, closed by default, the browser
+    // remembers open / closed, open when printing); the titles with a number are set when the list is loaded (usersLoad, trustLoad, akLoad).
+    // data-mwb-skip: «My view» (639o) leaves them alone - its start view «groups only» would close them on every load (own memory instead)
+    const F = (id, title, x, cls) => { if (!window.wkFold) return x; const f = wkFold(id, title, false); if (cls) f.classList.add(cls); f.classList.add("secf"); f.dataset.mwbSkip = "1"; f.appendChild(x); return f; };
+    const tr_ = E("div", "sens-card"); tr_.id = "trust-box";             // the trusted devices (trustLoad, 530): an own fold next to the users
+    const fpw = F("sec-pw", "🔒 " + T("Web password"), pw, "l-hide"), fus = F("sec-users", "👥 " + T("Users"), us, "l-hide"),
+      ftr = F("sec-trust", "🔐 " + T("Trusted devices"), tr_, "l-hide"), fak = F("sec-keys", "🔑 " + T("App keys"), ak, "l-hide"),
+      fsc = F("sec-check", "🛡 " + T("Security check"), sc);
+    ftr.hidden = true;                                                     // shown when trustLoad has something (password set)
     pwBlock(pw);
-    head(us, "👥 " + T("Users")); const ub = E("div", ""); ub.id = "users-box"; us.appendChild(ub);
-    p.append(pw, us, ak, sc); d.appendChild(p);
+    if (fus === us) head(us, "👥 " + T("Users"));
+    const ub = E("div", ""); ub.id = "users-box"; us.appendChild(ub);
+    p.append(fpw, fus, ftr, fak, fsc); d.appendChild(p);
     scBlock(sc); akLoad(ak);
     try { if (typeof MAINSW === "object") MAINSW["grp:security"] = MAINSW["sec:Security"] = (c, s) => !!s.pw_set; } catch (e) {}
   };

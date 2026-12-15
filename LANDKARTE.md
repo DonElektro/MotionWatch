@@ -54,7 +54,7 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (13 Einträge aus 13 Teilen, Liste unten)), `ROLE_NEXT` (040)
 3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (89 Einträge aus 88 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+84 Teile ändern es)), `HELP_PAGE` (540 (+133 Teile ändern es))
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+85 Teile ändern es)), `HELP_PAGE` (540 (+134 Teile ändern es))
 5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (42 Einträge aus 42 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
@@ -406,13 +406,13 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TEXT_CHOICE_FILTERS` (030, 2 Einträge): 639zzzzu `_tcf_639zzzzu` → 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 18 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt` → 639zzzzzzzzzzv `_tcp_639zzzzzzzzzzv`
 
-## quelle/ – 417 Teile
+## quelle/ – 418 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1938 Zeilen
+### `000_kopf_aenderungen.py` · 1941 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -435,7 +435,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 84 Teilen
+- genutzt von: 85 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -1506,7 +1506,7 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 2 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 4938 Zeilen
+### `530_web_hauptseite.py` · 4947 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
@@ -1633,7 +1633,7 @@ Simulator-Updates: ein Besitzer (die Einstellung «Neue Versionen» des Simulato
 - Themen (CI): erkennung, programm, web
 - Tests: Selbsttest `kihilfe_selftest`
 
-### `547_web_benutzer.py` · 104 Zeilen
+### `547_web_benutzer.py` · 106 Zeilen
 Web-Karte «Benutzer» (Einstellungen → Sicherheit): Rollen Kind / Freund / Familie / Nur ansehen / Eigene Rechte, Zeitfenster, Ablaufdatum, Push pro Benutzer, «Handy verknüpfen» (QR) und Geräte pro Benutzer.
 - Einstieg (Kopf): USERS_JS (in WEB_PAGE eingesetzt)
 - Themen (CI): programm, rechte, web
@@ -1789,7 +1789,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 308 Teilen
+- genutzt von: 309 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -1874,7 +1874,7 @@ Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung
 - genutzt von: 3 Teilen
 - Themen (CI): fenster, programm
 
-### `573_app_schluessel.py` · 605 Zeilen
+### `573_app_schluessel.py` · 616 Zeilen
 «App-Schlüssel» für andere Programme und «Sicherheit an einem Ort» (Passwort, Benutzer, App-Schlüssel, Sicherheits-Check unter Einstellungen → Sicherheit; Web und Fenster).
 - Einstieg (Kopf): appkey_routes() (/api/appkeys, /api/seccheck), appkey_from_request(), appkey_guard(), appkey_denied(), APPKEY_DENY_PATHS / APPKEY_DENY_KEYS, appkey_create()
 - Entscheide (Kopf): App-Schlüssel und Sicherheit an einem Ort (Wunsch Besitzer 29.10.2026)
@@ -2817,6 +2817,14 @@ Gehäuse v7 BETA-1 (ungetestet) in «Bauen» (/build, 639w / 639wd): dritte Wahl
 - genutzt von: 1 Teilen
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_v7_test.gd`, `werkzeuge/werkstatt_v7_test.py` · Selbsttest `geh7_selftest`
+
+### `639wh_sicherheit_klappen.py` · 75 Zeilen
+Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit einklappbaren Teilen – gleicher Baustein wie die Werkstatt (639wa: wkFold / wkBind / wkTitle, Titel mit Anzahl, ▸ / ▾, der Browser merkt sich auf / zu in localStorage «mwbau-zu», beim Drucken / PDF alles offen) jetzt auch auf der Hauptseite (WEB_PAGE).
+- Einstieg (Kopf): WEB_PAGE (WK_JS + WK_CSS aus 639wa, /*WKFOLD*/), _HX_SECF (hx_register); die Klappen selbst: secExtras (530, «sec-conn»), secPanel (573: «sec-pw», «sec-users», «sec-trust», «sec-keys», «sec-check»), Titel mit Anzahl in usersLoad (547), trustLoad (530), akLoad (573); Programmtext in der ZIP (WH_PY, zd_exec)
+- Entscheide (Kopf): «Das neue Benutzermenü ist viel zu lange, bitte die einzelnen Unterteile einklappbar machen» (Besitzer 15.12.2026 09:49); Plan mit Codewort 09:51: jeder Unterteil einklappbar wie in der Werkstatt, Titel mit Anzahl, ab Werk alles zu, der Browser merkt sich auf / zu (Neuzeichnen, Neuladen, «Meine Ansicht»), beim Drucken / PDF alles offen; Simulator hat keine solche Seite
+- Funktionen: `_help_secf`
+- Themen (CI): alle (keine sichere Zuordnung)
+- Tests: `werkzeuge/sicherheit_klappen_test.py`
 
 ### `639x_uebersetzungen_kriechende.py` · 41 Zeilen
 Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z).
@@ -4725,6 +4733,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `deutsch_luecken_test.py` – Test «deutsche Lücken» (Teil 639zzl): keine englischen Texte im deutschen Web, wo es den deutschen Text gibt.
 - `druck_lage.py` – Druck-Lage: wie jedes Druckteil auf der Druckplatte liegt (Einzelteil-Vorschau «Bauen», Paket real-einzelteil-vorschau, 01.11.2026).
 - `durchklicken.py` – Rundgang: das gemeinsame Prüf-Skript vor «fertig» (Besitzer 13.12.2026, CLAUDE.md Regel 12).
+- `durchklicken_laenge_test.py` – Test der Längen-Grenze im Rundgang (werkzeuge/durchklicken.py, Prüfung (g); Besitzer 15.12.2026 09:49 / 09:51).
 - `ei_test.gd` – Test des Bergtal-Geheimnisses (simulator3d/scripts/bergtal_ei.gd) ohne Bild – der ganze Ablauf über die Steuer-API.
 - `einrichten.sh` – MoveEye auf einem frischen Raspberry Pi einrichten (Raspberry Pi OS Bookworm, Pi 5) - 2.98.18.
 - `einsendung_holen.py` – Ergebnis einer früheren Einsendung in die Arbeitskopie holen (für Ketten von Pi-Aufträgen).
@@ -4916,6 +4925,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `servo270_test.py` – Test Schwenk-Servo 270° (MoveEye, Einstellung pan_servo_range = 270): alles rechnet mit ±135° statt ±90°.
 - `servo_typ_test.py` – Test Servo-Typ pro Achse (MoveEye 4.89.0, Teil 639zzzzzzzzzzv): MG90S / SG90 180° (Standard, wie bisher), FeeTech FT90M 280°
 - `sicherheit_karte_test.py` – Test «Karte Sicherheit» (Einstellungen → Sicherheit): Passwort, Benutzer, App-Schlüssel, Sicherheits-Check.
+- `sicherheit_klappen_test.py` – Test «Passwort & Benutzer» einklappbar (Teil 639wh + 573 / 547 / 530; real-benutzer-klappen 15.12.2026).
 - `sicherung_test.gd` – Test «Sicherung im Simulator» (System → Sicherung, scripts/sicherung.gd) - ohne Bild, ohne Welt:
 - `sigterm_test.py` – Test «systemctl stop = Exit-Code 0» (4.20.1, Teil 010 / 640): MoveEye endet auf SIGTERM sauber mit 0 – auch während es
 - `sim_anhang.py` – Simulator-Anhang: Windows- und Linux-Paket des Simulators als Release-Asset (ab der Version NACH Sim 3.67.2) holen und

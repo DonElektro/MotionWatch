@@ -1,6 +1,6 @@
 {
  "_info": "Grenzwerte für werkzeuge/durchklicken.py (Besitzer 13.12.2026: «am Anfang die Grenzwerte eher etwas grosszügig wählen und nach den ersten Messungen nachjustieren»). Warnungen blockieren nie, Fehler schon. Nachjustieren: hier, mit Datum und Grund in _verlauf.",
- "_verlauf": ["13.12.2026: erste, grosszügige Werte (noch ohne Messung)", "13.12.2026 nach dem ersten Rundgang über 46 Seiten: (e) Tipp-Kasten-× zählt nicht, 0 × mit sichtbarem MoveEye-Kopf erlaubt; (f) /api/time, /api/gps im Testmodus gesperrt"],
+ "_verlauf": ["13.12.2026: erste, grosszügige Werte (noch ohne Messung)", "13.12.2026 nach dem ersten Rundgang über 46 Seiten: (e) Tipp-Kasten-× zählt nicht, 0 × mit sichtbarem MoveEye-Kopf erlaubt; (f) /api/time, /api/gps im Testmodus gesperrt", "15.12.2026: (g) Längen-Grenze 3,0 Bildschirme (Besitzer 09:49/09:51)"],
 
  "_a": "(a) Fenster wiederholt nur den Kartentext: Anteil der Wörter des Fensters, die schon auf der Karte stehen (0..1). Ab diesem Wert und bei höchstens so vielen neuen Wörtern: Warnung.",
  "fenster_gleich_anteil": 0.85,
@@ -31,5 +31,8 @@
  "_f2": "/api/time, /api/gps: im Testmodus (--demo) gesperrt (Teil 210) – kein Fehler der Seite",
  "konsole_ignorieren": "/api/time|/api/gps|favicon|ERR_INTERNET_DISCONNECTED|net::ERR_PROXY|net::ERR_NAME_NOT_RESOLVED|net::ERR_CONNECTION_REFUSED|tile.openstreetmap",
  "_http": "fehlgeschlagene Anfragen (Status ab 400) zählen als (f) – ausser diesen Status (401: eine öffentliche Seite fragt, ob jemand angemeldet ist)",
- "http_ignorieren": [401]
+ "http_ignorieren": [401],
+
+ "_g": "(g) zu lang (Besitzer 15.12.2026 09:49/09:51): Seite oder offenes Menü-Fenster auf dem Handy (390 px) länger als so viele Bildschirmhöhen -> «ZU LANG: /pfad … x,y Bildschirme». Blockiert nicht (nichts wird von selbst eingeklappt); Claude meldet es dem Besitzer vor dem Release, mit Vorschlag zum Einklappen.",
+ "laenge_max_bildschirme": 3.0
 }

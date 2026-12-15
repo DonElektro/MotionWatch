@@ -10,14 +10,14 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
 | [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 363 | 6 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 129 | 30 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 129 | 32 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 17 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 45 | 19 |
 | [push](#thema-push) – Meldungen / Push | 16 | 8 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 15 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
-| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 15 |
+| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 16 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 10 | 9 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 10 | 20 |
@@ -29,7 +29,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 9 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 8 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
-| Ohne sichere Zuordnung (= alle Tests) | 20 | alle |
+| Ohne sichere Zuordnung (= alle Tests) | 21 | alle |
 
 ## Kern
 
@@ -232,6 +232,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/kopf_scroll_test.py` (Gruppe kern) – Kopf fährt beim Scrollen als Ganzes weg und beim kleinsten Hochscrollen zurück (Handy, PC, Bewegung reduzieren)
 - `werkzeuge/werkskopie_test.py` (Gruppe kern) – Werkseinstellungen - Liste der Kopien mit Datum
 - `werkzeuge/deutsch_luecken_test.py` (Gruppe kern) – Deutsche Lücken (keine englischen Texte im deutschen Web, /messages übersetzt)
+- `werkzeuge/durchklicken_laenge_test.py` (Gruppe kern) – Rundgang (durchklicken.py) Prüfung (g) «ZU LANG» (Besitzer 15.12.2026): Seite / offenes Fenster auf dem Handy länger als 3 Bildschirme (Gre…
 - `werkzeuge/erststart_test.py` (Gruppe kern-4) – Erster Start ruhiger (Teil 639zzs - nie mehr als ein Hinweis gleichzeitig, Reihenfolge, neues Gerät ohne «Neu in dieser Version»)
 - `werkzeuge/mehrstil_test.py` (Gruppe kern-2) – «Mehr-Stil» (Teil 639zzzg - Zeilen statt Karten auf Einstellungen / Schutz / Kameras / Sim / Verlauf, eine Unterseite pro Thema mit «‹ Zurü…
 - `werkzeuge/live_tipps_test.py` (Gruppe kern-2) – «Gehtest & Tipps» weg von Live (Besitzer 30.11.2026): Live ohne den Block, «?» auf Live = «Hilfe zu dieser Seite» mit den Tipps zuerst + Ru…
@@ -255,6 +256,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/tote_links_test.py` (Gruppe rechte-3) – Tote Links (Besitzer 29.11.2026): jede Adresse im Quelltext hat eine Seite, ?setting= / neu_ziele / Favoriten / Mehr-Stil-Zeilen zeigen auf…
 - `werkzeuge/untermenues_wie_radio_test.py` (Gruppe rechte-4) – Alle Untermenüs wie Radio (Besitzer 09.12.2026, Teil 639zzzzx MWFX), Teil 1: «Ganze Seite» – das Inventar aus der App gesammelt (Reiter + U…
 - `werkzeuge/untermenues_wie_radio_test.py` (Gruppe daten-4) – Alle Untermenüs wie Radio, Teil 2: «Von unten» für jedes Untermenü (Stil-Klasse, Symbol + Titel, rundes ×, Ebenen), Stichproben «Mitte» (Ha…
+- `werkzeuge/sicherheit_klappen_test.py` (Gruppe rechte) – Einstellungen › «Passwort & Benutzer» einklappbar (Teil 639wh + 573 / 547 / 530, real-benutzer-klappen 15.12.2026): 6 Klappen (Verbindung,…
 
 ## Thema fenster
 
@@ -628,6 +630,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema rechte):
 - `werkzeuge/qr_karten_test.py` (Gruppe rechte) – QR-Befehls-Karten (Teil 639zzp - Prüfnummer, fremd / verändert / gesperrt, Sperrzeit, aus = kein Lesen, Rechte, Werkstatt im Browser)
 - `werkzeuge/markier_karte_test.py` (Gruppe rechte) – Markier-Karte (Teil 639zzzzm - Selbsttest, ohne cv2.aruco sauber aus (CI-OpenCV), mit ArUco: Demo-Kamera mit Marker, Folgen, Punkt 1 nach U…
 - `werkzeuge/dateimanager_test.py` (Gruppe rechte) – Dateimanager im Digitalen Rucksack (Teil 639zzzzzzzt: Auswählen + Leiste, Verschieben / Kopieren / Umbenennen / Ordner mit Inhalt, Für alle…
+- `werkzeuge/sicherheit_klappen_test.py` (Gruppe rechte) – Einstellungen › «Passwort & Benutzer» einklappbar (Teil 639wh + 573 / 547 / 530, real-benutzer-klappen 15.12.2026): 6 Klappen (Verbindung,…
 
 ## Thema funk
 
@@ -1031,6 +1034,7 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `639t_kopf.py` – der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihen… · Einstieg: _pf_kopf() (in PAGE_FILTERS), KOPF_JS / KOPF_CSS (window.MWK), kopf_web_data(), _kopf_tk() (Fenster), _kopf_view_menu()
 - `639tb_kopf_scroll.py` – der Kopf fährt beim Scrollen als Ganzes weg und wieder herein (Logo/Version, Reiterleiste, Statusleiste, Unterreiter-Zeile mit Suche). · Einstieg: _pf_kopf_scroll() (in PAGE_FILTERS), KOPF_SCROLL_CSS / KOPF_SCROLL_JS (window.MWKS: show / hide / away)
 - `639wf_platte_bauen.py` – «Platte zusammenstellen» in der Werkstatt «Bauen» → Drucken (/build, 639w): Teile anhaken (alle Druckteile des Gehäuses v6 + Spezialteile), Menge, «A… · Einstieg: wp_teile(), wp_bauen() (/build/platte), _639wf_routes() (in ROUTE_HOOKS), WPB_JS (#wp-box, #wp-dl, window.WP_API); Vert…
+- `639wh_sicherheit_klappen.py` – Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit einklappbaren Teilen – gleicher Baustein wie die Werkstatt (639wa: wkFold / w… · Einstieg: WEB_PAGE (WK_JS + WK_CSS aus 639wa, /*WKFOLD*/), _HX_SECF (hx_register); die Klappen selbst: secExtras (530, «sec-conn»…
 - `639zzzzzzzt_tailscale_zert.py` – echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für die sichere Seite (https), in DATA_DIR (0600), selbst erneuert, Rückfall… · Einstieg: _ra_639zzzzzzzt_tailscale_zert() (ROLE_HOOKS), _639zzzzzzzt_tailscale_zert_routes() (ROUTE_HOOKS: /api/ts_cert (POST)),…
 - `639zzzzzzzzw_video_starten.py` – «🎬 Neues Video» – auf der Seite «🎬 Videos von GitHub» ein Video beim Workflow video.yml starten (Reihe Gus / Robi, Thema, Details, Budget), Liste «Be… · Einstieg: vs_reihe_name(), vs_check_input(), vs_can_read()
 - `639zzzzzzzzz_menue_zentral.py` – Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten»,… · Einstieg: _639zzzzzzzzz_routes() (ROUTE_HOOKS: /api/zentral (POST)), _pf_mz() (PAGE_FILTERS), mz_items_here(), mz_set()

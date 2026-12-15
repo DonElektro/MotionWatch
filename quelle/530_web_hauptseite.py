@@ -1221,9 +1221,13 @@ window.TRUSTF = window.TRUSTF || {u: "", d: ""};
 async function trustLoad(parent) {
   let j = null; try { j = await (await fetch("/api/trusted", {cache: "no-store"})).json(); } catch (e) { return; }
   if (!j || !j.ok || !j.pw) return;
-  let box = $("#trust-box"); if (!box) { box = el("div", "sens-card"); box.id = "trust-box"; parent.appendChild(box); }
+  // 639wh: in «Password & users» (#secpanel) the card is its own fold next to the users; anywhere else it goes into the parent
+  let box = parent.querySelector("#trust-box") || (parent.closest("#secpanel") && $("#secpanel #trust-box")); if (!box) { box = el("div", "sens-card"); box.id = "trust-box"; parent.appendChild(box); }
   box.textContent = "";
-  box.appendChild(el("b", "", "🔐 " + t("Trusted devices")));
+  const fold = box.closest("details.wk");                 // 639wh: own fold «Trusted devices (n)» (573 secPanel), shown once there is a list
+  box.hidden = false; if (fold) fold.hidden = false;
+  if (fold && window.wkTitle) wkTitle(fold, "🔐 " + t("Trusted devices") + " (" + (j.groups || []).length + ")");
+  else box.appendChild(el("b", "", "🔐 " + t("Trusted devices")));
   box.appendChild(el("div", "mut", t("A device that has logged in once is remembered (also after updates). Remove a device here if it is lost or should log in again.")));
   const d2 = n => { if (!n) return "–"; const d = new Date(n * 1000); return d.toLocaleDateString() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); };
   const err = el("div", "err"); box.appendChild(err);
@@ -2346,9 +2350,14 @@ Object.assign(I18N.de, {"Security": "Sicherheit", "secure page": "sichere Seite"
   "The browser warns once about the certificate (MoveEye made it itself): «Advanced» → «Continue».": "Der Browser warnt einmal wegen des Zertifikats (MoveEye hat es selbst gemacht): «Erweitert» → «Weiter».",
   "port": "Port"});
 function secExtras(d) {
-  const bx = el("div", "auxbox"), st = el("div", ""), nt = el("div", "mut"); nt.style.marginTop = "6px"; bx.append(st, nt); d.appendChild(bx);
+  const bx = el("div", "auxbox"), st = el("div", ""), nt = el("div", "mut"); nt.style.marginTop = "6px"; bx.append(st, nt);
+  // 639wh (owner 15.12.2026): a fold like the others of «Password & users» (closed by default, the browser remembers it)
+  const fc = window.wkFold ? wkFold("sec-conn", "🔒 " + t("Encrypted connection"), false) : null;
+  // own memory: «My view» (639o, start view «groups only») leaves it alone (data-mwb-skip, like #lv-hc in 536)
+  if (fc) { fc.classList.add("secf"); fc.dataset.mwbSkip = "1"; fc.appendChild(bx); d.appendChild(fc); } else d.appendChild(bx);
   const load = async () => { let j = null; try { j = await (await fetch("/api/seclogin?lang=" + LANG)).json(); } catch (e) { return; }
     if (!j || !j.ok) return; st.textContent = ""; nt.textContent = j.note || "";
+    if (fc && window.wkTitle) wkTitle(fc, (j.secure ? "🔒 " : "🔓 ") + t("Encrypted connection") + (j.warn ? " ⚠" : ""));
     st.appendChild(el("div", "", (j.secure ? "🔒 " : "🔓 ") + t("this connection") + ": " + t(j.secure ? "encrypted" : "not encrypted")
       + (j.port ? " · https " + t("port") + " " + j.port : "")));
     if (j.warn) st.appendChild(el("div", "err", "⚠ " + j.warn));

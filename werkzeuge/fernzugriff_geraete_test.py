@@ -262,32 +262,32 @@ def teil_browser(ns, app, CFG):
             pg.wait_for_function("typeof trustLoad === 'function'", timeout=30000)
             pg.evaluate("""() => { const st = document.createElement('style'); st.textContent = '#g2w,.g2m{display:none!important}'; document.head.appendChild(st);
                 const tb = document.createElement('div'); tb.id = 'tb'; tb.style.cssText = 'position:fixed;inset:0;z-index:99999;overflow:auto;padding:10px;background:var(--bg,#fff)';
-                document.body.appendChild(tb); window.TRUSTF = {u: '', d: ''}; trustLoad(document.getElementById('tb')); }""")
-            pg.wait_for_selector("#trust-box .trust-dev", timeout=15000)
+                document.body.appendChild(tb); window.TRUSTF = {u: '', d: ''}; trustLoad(document.getElementById('tb')); }""")   # 4.94.0: the settings have their own card (fold 639wh) - only the one in #tb counts
+            pg.wait_for_selector("#tb #trust-box .trust-dev", timeout=15000)
             errs.clear()                                    # only errors of the card (the page behind it has no camera here)
-            n_all = pg.locator("#trust-box .trust-dev").count()
+            n_all = pg.locator("#tb #trust-box .trust-dev").count()
             ok(n_all >= 3, f"{name}: {n_all} Geräte gezeigt")
             ok(pg.evaluate("document.getElementById('tb').scrollWidth <= document.getElementById('tb').clientWidth + 1"), f"{name}: kein seitliches Scrollen")
-            ok(pg.locator("#trust-box b", has_text="<b>fett</b>").count() == 1 and pg.locator("#trust-box b b").count() == 0,
+            ok(pg.locator("#tb #trust-box b", has_text="<b>fett</b>").count() == 1 and pg.locator("#tb #trust-box b b").count() == 0,
                f"{name}: Gerätename mit HTML als Text")
-            ok(pg.locator("#trust-box .trust-old").count() >= 1, f"{name}: alte Geräte grau markiert")
-            sels = pg.locator("#trust-box .trust-filter select")
+            ok(pg.locator("#tb #trust-box .trust-old").count() >= 1, f"{name}: alte Geräte grau markiert")
+            sels = pg.locator("#tb #trust-box .trust-filter select")
             sels.nth(0).select_option("Kevin")
             pg.wait_for_timeout(600)
-            n_k = pg.locator("#trust-box .trust-dev").count()
+            n_k = pg.locator("#tb #trust-box .trust-dev").count()
             ok(0 < n_k < n_all, f"{name}: Filter Benutzer Kevin {n_k} von {n_all}")
-            pg.locator("#trust-box .trust-filter select").nth(0).select_option("")
+            pg.locator("#tb #trust-box .trust-filter select").nth(0).select_option("")
             pg.wait_for_timeout(600)
             pg.screenshot(path=os.path.join(bild, f"geraete_{name}.png"), full_page=True)
             if name == "handy":
-                pg.locator("#trust-box .trust-dev[data-dev='" + "d" * 12 + "'] button[title]").first.click()
-                pg.locator("#trust-box input").fill("Handy Test")
-                pg.locator("#trust-box button", has_text="✓").click()
-                pg.wait_for_function("document.querySelector('#trust-box') && document.querySelector('#trust-box').textContent.includes('Handy Test')", timeout=10000)
+                pg.locator("#tb #trust-box .trust-dev[data-dev='" + "d" * 12 + "'] button[title]").first.click()
+                pg.locator("#tb #trust-box input").fill("Handy Test")
+                pg.locator("#tb #trust-box button", has_text="✓").click()
+                pg.wait_for_function("document.querySelector('#tb #trust-box') && document.querySelector('#tb #trust-box').textContent.includes('Handy Test')", timeout=10000)
                 ok(True, "handy: Umbenennen in der Karte")
-                if pg.locator("#trust-box .trust-sug").count():
+                if pg.locator("#tb #trust-box .trust-sug").count():
                     before = len({e['dev'] for e in CFG['trusted']})
-                    pg.locator("#trust-box .trust-sug button").first.click()
+                    pg.locator("#tb #trust-box .trust-sug button").first.click()
                     pg.wait_for_timeout(1200)
                     ok(len({e['dev'] for e in CFG['trusted']}) == before - 1, "handy: Zusammenfassen nach Rückfrage")
             ok(not errs, f"{name}: keine JS-Fehler {errs[:2]}")

@@ -9,6 +9,8 @@ der Hülle von MoveEye (MWFX.openFrame, wie aus «Mehr» geöffnet), liest den I
   (d) grosse leere Flächen auf dem iPad (schmale Spalte, leere Bänder)                        -> Warnung
   (e) kein oder mehr als ein sichtbares × in einer Ansicht (in der Hülle zählt ihr ×)         -> Fehler
   (f) JavaScript-Fehler                                                                       -> Fehler
+  (g) Seite / Menü (offenes Fenster) auf dem Handy länger als 3 Bildschirmhöhen               -> «ZU LANG» (blockiert nicht,
+      steht am Schluss als eigener Block; Claude meldet es dem Besitzer vor dem Release – Besitzer 15.12.2026)
 Grenzwerte (grosszügig, mit Kommentar): werkzeuge/durchklicken_grenzen.json. Warnungen blockieren nicht (Exit 0), Fehler schon
 (Exit 1). Bilder nur bei Funden: /tmp/durchklicken/ (für Helfer und Integrator – der Besitzer sieht sie nicht).
 
@@ -93,6 +95,14 @@ PRUEF_JS = r"""(G) => {
     leaves.sort((a, b) => a[1] - b[1]); let bottom = leaves[0][3];
     for (const b of leaves) { if (b[1] - bottom > H * G.leeres_band_max) out.baender.push(Math.round(b[1] - bottom)); bottom = Math.max(bottom, b[3]); }
   }
+  // (g) length on the phone (owner 15.12.2026): an open window (fixed scroller over half the screen, e.g. a submenu #ms-page) counts
+  //     instead of the page behind it; otherwise the page itself. In screen heights.
+  let win = null;
+  document.querySelectorAll("body *").forEach(e => { if (!vis(e)) return; const c = getComputedStyle(e);
+    if (!/(auto|scroll)/.test(c.overflowY) || e.clientHeight < H * 0.5) return;
+    let fx = false; for (let n = e; n; n = n.parentElement) if (getComputedStyle(n).position === "fixed") { fx = true; break; }
+    if (fx && (!win || e.scrollHeight > win.scrollHeight)) win = e; });
+  out.laenge = win ? {n: win.scrollHeight / H, wo: "Fenster " + name(win)} : {n: Math.max(D.scrollHeight, document.body ? document.body.scrollHeight : 0) / H, wo: "Seite"};
   out.text = (document.body ? document.body.innerText : "").replace(/\s+/g, " ").slice(0, 4000);
   return out;
   function name(e) { return (e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (e.classList.length ? "." + [...e.classList].slice(0, 2).join(".") : "")).slice(0, 60); }
@@ -133,6 +143,7 @@ class Rundgang:
         self.G = grenzen
         self.bilder = bilder
         self.funde = []                                        # (art, gerät, modus, seite, text)
+        self.zu_lang = []                                      # (g): (seite, bildschirme, wo)
         self.n_bild = 0
         self.ansichten = 0
 
@@ -167,6 +178,11 @@ class Rundgang:
                 self.fund("WARNUNG", pg, geraet, modus, seite, "(d) Inhalt nutzt nur %d %% der Breite" % round(r["breite"] * 100))
             if r["baender"]:
                 self.fund("WARNUNG", pg, geraet, modus, seite, "(d) leeres Band %s px hoch" % ", ".join(map(str, r["baender"][:3])))
+        if geraet == "handy" and modus == "direkt" and r.get("laenge") and r["laenge"]["n"] > G.get("laenge_max_bildschirme", 3.0):
+            # (g) too long: no error (nothing is folded by itself) - Claude tells the owner before the release (owner 15.12.2026)
+            self.fund("ZU LANG", pg, geraet, modus, seite, "ZU LANG: %s %s Bildschirme (%s, Grenze %s)" % (
+                seite, ("%.1f" % r["laenge"]["n"]).replace(".", ","), r["laenge"]["wo"], ("%.1f" % G.get("laenge_max_bildschirme", 3.0)).replace(".", ",")))
+            self.zu_lang.append((seite, r["laenge"]["n"], r["laenge"]["wo"]))
         xs = r["xs"] + (xs_huelle or [])
         if len(xs) > 1 or (not xs and not reiter and not r.get("zurueck") and not r.get("appkopf")):
             self.fund("FEHLER", pg, geraet, modus, seite, "(e) %d sichtbare × %s" % (len(xs), ", ".join(xs[:4])))
@@ -304,6 +320,12 @@ def main():
                 except Exception:
                     pass
                 pg.wait_for_timeout(900)
+                if "open=" in pfad:                           # a submenu opened by the address (/settings?open=grp:…): wait for its window
+                    try:
+                        pg.wait_for_function("() => document.body && document.body.classList.contains('fx-open')", timeout=6000)
+                        pg.wait_for_timeout(1200)
+                    except Exception:
+                        pass
 
             if not a.html:
                 ctx, pg, _f = kontext("handy")
@@ -377,8 +399,13 @@ def main():
             srv.shutdown()
         shutil.rmtree(tmp, ignore_errors=True)
     nf = sum(1 for f in rg.funde if f[0] == "FEHLER")
-    nw = len(rg.funde) - nf
-    print("\nRundgang: %d Ansichten, %d Fehler, %d Warnungen, %.0f s%s" % (rg.ansichten, nf, nw, time.time() - t0,
+    nw = sum(1 for f in rg.funde if f[0] == "WARNUNG")
+    if rg.zu_lang:                                            # (g) a block of its own at the end: Claude reports it to the owner before the release
+        print("\nZU LANG (Handy 390 px, über %s Bildschirme) – vor dem Release dem Besitzer melden, mit Vorschlag zum Einklappen:" % (
+            ("%.1f" % G.get("laenge_max_bildschirme", 3.0)).replace(".", ",")))
+        for s_, n_, wo in sorted(rg.zu_lang, key=lambda x: -x[1]):
+            print("  ZU LANG: %s %s Bildschirme (%s)" % (s_, ("%.1f" % n_).replace(".", ","), wo))
+    print("\nRundgang: %d Ansichten, %d Fehler, %d Warnungen, %d zu lang, %.0f s%s" % (rg.ansichten, nf, nw, len(rg.zu_lang), time.time() - t0,
           (" – Bilder: %s" % a.bilder) if rg.funde and a.bilder else ""))
     return 1 if nf else 0
 

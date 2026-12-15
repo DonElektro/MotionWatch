@@ -3,7 +3,7 @@
 #@ Einstieg: USERS_JS (in WEB_PAGE eingesetzt)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: –
+#@ Tests: werkzeuge/sicherheit_klappen_test.py
 #@ Entscheide: –
 # Server: 040 (Rechte), 041 (Zeitfenster, Einmal-Link, Push, Geräte). Deutsch der Seite: Teil 623 (/*USRDE*/), fr / it / rm über /i18n/<lang>.js.
 USERS_JS = r"""
@@ -20,6 +20,8 @@ async function usersLoad() {
   let j = {users: [], pw: false}; try { j = await (await fetch("/api/users", {cache: "no-store"})).json(); } catch (e) { return; }
   const open = new Set([...box.querySelectorAll("details.us-more[open]")].map(d => d.dataset.u));
   box.textContent = "";
+  const fu = box.closest("details.wk");                   // 639wh: the fold «Users (n)» (573 secPanel)
+  if (fu && window.wkTitle) wkTitle(fu, "👥 " + t("Users") + " (" + (j.users || []).length + ")");
   box.appendChild(el("div", "mut", t("Each person gets an own access: a role decides what they may do, a phone is linked with a QR code (no password needed). The web password stays the administrator. The log shows who switched what.")));
   box.appendChild(el("div", "mut", "🎟 " + t("For short visits the guest link is enough (Live → Guest access). For people who come again and again, better create a user here.")));
   if (!j.pw) { box.appendChild(el("div", "err", "⚠ " + t("set the web password first (it is the administrator)"))); return; }
@@ -97,7 +99,7 @@ async function usersLoad() {
   ab.onclick = () => go({action: "add", name: nm.value, password: pw.value, role: rs.value});
   add.append(el("b", "", "+ " + t("New user")), nm, pw, rs, el("div", "mut", t("Without a password the person logs in only with a linked phone (QR code).")), ab);
   box.append(add, err);
-  if (typeof trustLoad === "function") trustLoad(box);
+  if (typeof trustLoad === "function") trustLoad(box);   // 639wh: into #trust-box (own fold «Trusted devices (n)») if it is there
 }
 </script>
 """
