@@ -1694,8 +1694,8 @@ WH_MORE_OK = 'id="m-tourvideo"' not in MORE_PAGE and MORE_PAGE.count(_wh_anchor)
 if WH_MORE_OK:
     MORE_PAGE = MORE_PAGE.replace(_wh_anchor, WH_MORE_ROW + _wh_anchor, 1)
 MORE_DE.update({k: DE[k] for k in ("Tour video", "Tour video: hiking highlights, cut to a short or medium video")})
-MORE_GROUPS = tuple((g_, t_, m_ + ('href="/wandern/video"',)) if g_ == "travel" and 'href="/wandern/video"' not in m_ else (g_, t_, m_)
-                    for g_, t_, m_ in MORE_GROUPS)
+# 15.12.2026 (owner): «Tour-Video» is a row in «Werkzeuge & Gerät» after «Begehungstest» - its mark is in MORE_GROUPS of 639zzzb
+# (before: added here to «Unterwegs»)
 
 
 # the page of W1 (/wandern): «🎬 Tour-Video» at every finished tour

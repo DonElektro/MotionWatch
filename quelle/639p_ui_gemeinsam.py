@@ -789,7 +789,7 @@ UI_GEMEINSAM = json.loads(r"""{
    "alias": [
     "case"
    ],
-   "order": 20,
+   "order": 5,
    "emoji": "🛠",
    "draw": "wrench",
    "mw": {
@@ -1067,8 +1067,8 @@ UI_GEMEINSAM = json.loads(r"""{
   ]
  },
  "more_order": [
-  "help",
   "build",
+  "help",
   "feedback",
   "about",
   "werk"

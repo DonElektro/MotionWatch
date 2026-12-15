@@ -25,6 +25,9 @@ _HX_DEVZ = {
          'Astuce : maintiens le logo MoveEye (environ 1 s) pour venir ici depuis chaque page.',
          'Suggerimento: tieni premuto il logo MoveEye (circa 1 s) per arrivare qui da ogni pagina.',
          'Tip: tegna smatgà il logo da MoveEye (var 1 s) per vegnir qua da mintga pagina.'),
+    # 15.12.2026 (owner, code word 20:28): the page /dev («Entwickler-Bereich») is called «🔌 Netzwerk-Blick» on the screen (route /dev,
+    # the switch «Entwickler-Bereich» and the inner names stay)
+    'Network view': ('Netzwerk-Blick', 'Vue réseau', 'Vista rete', 'Vista da la rait'),
 }
 hx_register(_HX_DEVZ)
 

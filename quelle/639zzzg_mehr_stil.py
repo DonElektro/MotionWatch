@@ -2047,18 +2047,6 @@ MS_TEXT_JS = r"""{
 "Overview",
 [
 [
-"#statcard",
-"d:stats",
-"",
-"📊"
-],
-[
-"#flt-d",
-"d:filter",
-"",
-"🔎"
-],
-[
 "#loopcard",
 "d:loop",
 "",
@@ -2105,6 +2093,7 @@ MS_CSS = r"""<style id="ms-css">
 .ms-list .mi .ms-st{flex:none;max-width:40%;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-list .mi .ms-st.on{color:var(--grn)}.ms-list .mi .ms-st.warn{color:var(--yel)}.ms-list .mi .ms-st.bad{color:var(--red)}
 .ms-list .mi .ar{color:var(--mut);font-size:20px;flex:none}.ms-list .mi:hover{background:rgba(127,140,160,.08)}
+main.simp.ms-one{grid-template-columns:minmax(0,1fr)}main.simp.ms-one>*{grid-column:1/-1}
 .ms-hidebox{position:absolute!important;left:-10000px!important;top:0!important;width:360px!important;visibility:hidden!important;pointer-events:none!important}
 #ms-page{display:none}.ms-pg>#ms-page{display:block}.ms-pg>*:not(#ms-page){display:none!important}
 #ms-bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:6px 0}
@@ -2240,6 +2229,9 @@ MS_JS = r"""<script>
                    : (PAGE === "live" ? ($("#wt-card") && $("main>section")) : $("#statcard"))));
     if (!anchor || !anchor.parentNode) return false;
     host = PAGE === "live" ? anchor : anchor.parentNode;
+    // 15.12.2026 (owner, iPad: «Simulator-Seite komisch dargestellt»): the page Simulator is a 2-column grid (main.simp) for its old
+    // cards - with the rows everything (tips, 🔍, groups, «Programme und Downloads») goes in ONE column like the other tabs
+    if (PAGE === "sim") host.classList.add("ms-one");
     list = E("div", "ms-list"); list.id = "ms-list";
     page = E("div"); page.id = "ms-page"; const bar = E("div"); bar.id = "ms-bar"; const back = E("button", "sec", tr("‹ Back")); back.type = "button"; back.id = "ms-back";
     back.onclick = () => (history.state && history.state.ms ? history.back() : close()); bar.append(back, E("b")); page.append(bar, E("div", "ms-body"));

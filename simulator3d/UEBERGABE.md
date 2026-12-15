@@ -4,6 +4,11 @@ Stand: 13.12.2026 · Version **3.99.0** · MoveEye **4.86.0** · Gehäuse **6.3.
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU 3.105.1 (real-sim-31051, 15.12.2026): «Bauen» zuoberst in «Mehr»
+
+- Nur Nummer, «NEU IN» und diese Übergabe: die neue Reihenfolge (`ui_gemeinsam.json` «more_order»: build, help, …; `build` order 5) und die
+  Zeile `werkstatt` zuoberst in `scripts/mehr.gd` kamen schon mit MoveEye 4.98.0 (Commit de79a17f; Selbsttest 639zb prüft mehr.gd).
+
 ## NEU 3.105.0 (real-lange-seiten-klappen, 15.12.2026): Werkstatt – Reiter umbrechen statt seitlich scrollen
 
 - `werkstatt.gd`: die Reiterzeile ist ein `HFlowContainer` (vorher `ScrollContainer` + `HBoxContainer`) – wie MoveEye 4.96.0 (639w `.tabs` ab

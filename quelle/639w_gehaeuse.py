@@ -64,7 +64,9 @@ GEH_PY = r'''
 
 GEH_MORE_ROW = ('  <a class="mi" href="/build" id="m-build"><i>🛠</i><span><b data-i18n="Build yourself">Build yourself</b><small data-i18n="Everything to build it yourself: 3D, parts, shopping, printing, assembly, wiring, software">'
                 'Everything to build it yourself: 3D, parts, shopping, printing, assembly, wiring, software</small></span><span class="ar">›</span></a>\n')
-_geh_anchor = '  <a class="mi" href="/info" id="m-info">'
+# 15.12.2026 (owner): «Bauen» first of the shared entries (ui_gemeinsam.json more_order: build, help …) - before «Anleitung»
+# (before: before «Info page for guests»); on the screen it is a tile in «Unterwegs» (639zzzb)
+_geh_anchor = '  <a class="mi" href="/help">'
 if 'href="/build"' not in MORE_PAGE and _geh_anchor in MORE_PAGE:
     MORE_PAGE = MORE_PAGE.replace(_geh_anchor, GEH_MORE_ROW + _geh_anchor, 1)
 

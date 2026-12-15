@@ -2,7 +2,7 @@
 #@ Thema: alle (keine sichere Zuordnung)
 #@ Einstieg: vf_page() (/sim/vorfuehrung), vf_do() (/api/vorfuehrung, nur der Besitzer), _639m_routes() (in ROUTE_HOOKS);
 #@   Programmtext in der ZIP (VF_PY, zd_exec)
-#@ Überschreibt: App._build_section (639d)
+#@ Überschreibt: –
 #@ Startet: –
 #@ Tests: vf_selftest
 #@ Entscheide: Vorführung «Maggie und der Bergkristall» live im Browser (Besitzer 31.10.2026)
@@ -212,7 +212,7 @@ _VF_KEYS = list(_HX_VF) + ["Pause", "Continue", "Back", "The 3D simulator is not
 
 # the way in: Settings → Developer (web 530 devExtras, window 639c has the same row there) and the card «Entwickler» of
 # the Simulator page (only shown with the developer area)
-WEB_PAGE = WEB_PAGE.replace('["🛠", "Developer area", "/dev"]]', '["🛠", "Developer area", "/dev"], ["🎬", "Watch «Maggie» as a film (demo)", "/sim/vorfuehrung"]]', 1)
+# 15.12.2026 (owner): no row on the developer page any more (530 devExtras / 639c) - the card «Entwickler» of the Simulator page keeps it
 WEB_PAGE = WEB_PAGE.replace("</body>", "<script>Object.assign(I18N.de, " + json.dumps({"Watch «Maggie» as a film (demo)": DE["Watch «Maggie» as a film (demo)"]},
                                                                                       ensure_ascii=False) + ");</script></body>", 1)
 VF_SIMJS = r"""<script>
@@ -257,17 +257,7 @@ def _639m_routes(app, reply, body):                       # + 639m: /sim/vorfueh
 ROUTE_HOOKS.append(_639m_routes)                          # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
-if GUI_OK:                                                # the window: the same row in the developer part (639c)
-    _vf_tk_build_section_base = App._build_section
-
-    def _vf_tk_build_section(self, sec, sbody, settings_parent=None):
-        r = _vf_tk_build_section_base(self, sec, sbody, settings_parent)
-        if sec == "Developer":
-            ttk.Button(sbody, text="🎬 " + tr("Watch «Maggie» as a film (demo)") + " ›", command=lambda: self._open_page("/sim/vorfuehrung")).pack(fill="x", pady=(4, 0))
-        return r
-
-    # wraps: App._build_section (after 639d)
-    App._build_section = _vf_tk_build_section
+# the window: no row in the developer part any more (owner 15.12.2026, before: a wrapper of App._build_section)
 
 
 def vf_selftest():
@@ -292,7 +282,7 @@ def vf_selftest():
         CFG["sim_on"] = keep
     html = vf_page()
     assert "/sim/view.jpg?" in html and "bare=1&" in html and "/api/vorfuehrung" in html and "Kurzfassung" in html and "<!--NAV-->" not in html
-    assert "/sim/vorfuehrung" in SIM_PAGE and "/sim/vorfuehrung" in WEB_PAGE
+    assert "/sim/vorfuehrung" in SIM_PAGE and "/sim/vorfuehrung" not in WEB_PAGE   # 15.12.2026: not on the developer page any more
     for L in ("fr", "it", "rm"):
         assert TRX[L].get("Watch «Maggie» as a film (demo)"), L
     return "Vorführung: page, owner only, commands to the simulator, translations, entries"

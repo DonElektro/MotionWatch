@@ -500,9 +500,9 @@ HPR_LIVE_JS = r"""<script>
 WEB_PAGE = WEB_PAGE.replace("</body>", HPR_LIVE_JS + "</body>", 1)
 
 # Einstellungen → Entwickler (530 devExtras): Eintrag «HP rechnet» vor «Entwickler-Bereich»
-_HPR_DEV = '["⚗", "Settings of the simulation", "/sim"], ["🛠", "Developer area", "/dev"]]'
+_HPR_DEV = '["🔌", "Network view", "/dev"]]'                # 15.12.2026: «Entwickler-Bereich» is called «🔌 Netzwerk-Blick» now
 if _HPR_DEV in WEB_PAGE:
-    WEB_PAGE = WEB_PAGE.replace(_HPR_DEV, '["⚗", "Settings of the simulation", "/sim"], ["🖥", "HP computes", "/hp"], ["🛠", "Developer area", "/dev"]]', 1)
+    WEB_PAGE = WEB_PAGE.replace(_HPR_DEV, '["🖥", "HP computes", "/hp"], ["🔌", "Network view", "/dev"]]', 1)
     WEB_PAGE = WEB_PAGE.replace("</body>", "<script>Object.assign(I18N.de, " + json.dumps({"HP computes": _HX_HPR["HP computes"][0]}, ensure_ascii=False)
                                 + ");</script></body>", 1)
 
