@@ -12,7 +12,8 @@
 #@   passende Kapitel und markiert Treffer (Ctrl+F findet zugeklappte Kapitel nicht), Anker-Links (#…) öffnen das Ziel-Kapitel;
 #@   4.97.1 (Besitzer 15.12.2026, Codewort 17:39–17:40): /info wieder wie in 4.95.1 (bewusst über 3 Bildschirme); Einstellungen: Gruppen-Köpfe als Karten wie
 #@   in der bestätigten Skizze (Symbol links nach «Symbole: farbig / einfach», Titel fett, graue Zeile mit den ersten Einträgen, ▸ / ▾ rechts, offen = Karte
-#@   umrahmt Kopf + Zeilen, «Selbstdiagnose» gleich, weniger Abstand)
+#@   umrahmt Kopf + Zeilen, «Selbstdiagnose» gleich, weniger Abstand);
+#@   4.99.0 (Besitzer 15.12.2026 20:59, Codewort): Reiter «Schutz» ebenso – «Schutz» und «Modus» oben bleiben offen wie bisher, Karten ab «Bei Alarm»
 # ----------------------------------------------------------------------------
 # Auftrag «real-lange-seiten-klappen» (Besitzer 15.12.2026, Rundgang durchklicken.py: «ZU LANG» über 3 Bildschirme auf dem Handy).
 # Nichts wird entfernt – nur eingeklappt; ids, Texte und Abläufe der Seiten bleiben.
@@ -69,15 +70,20 @@ const Q = (s, r) => [...(r || document).querySelectorAll(s)];
 // 1. the folds of a page template: <details data-lk="id"> - closed at first, the browser remembers the tap on the title
 function bindStatic() { if (!window.wkBind) return;
   Q("details[data-lk]:not([data-wk])").forEach(d => { d.dataset.wkq = "1"; wkBind(d, d.dataset.lk, false); }); }
-// 2. Einstellungen: the groups of rows (639zzzg #ms-list) - only the tab «Einstellungen» (owner: «/protect bleibt wie es ist»)
+// 2. Einstellungen: the groups of rows (639zzzg #ms-list) - the tab «Einstellungen» and from 4.99.0 the tab «Schutz» (owner 15.12.2026 20:59:
+// «die ersten zwei Bereiche, den Schutz und den Modus belassen und erst ab bei Alarm klappbar machen»; until then «/protect bleibt wie es ist»)
 // 4.97.1 (owner's sketch 15.12.2026): every group is a card - symbol (follows «Symbole: farbig / einfach»: icSpan of 530), title, a grey
 // line with its first topics (the titles of the rows, so in every language), ▸ / ▾; «Selbstdiagnose» gets the same look
 const GIC = {"Camera & head": "📷", "Detection": "🎯", "Light & sound": "💡", "Displays & buttons": "🖥", "Extra devices": "🔌",
   "Device & battery": "🔋", "Network & access": "📶", "Questions & assistants": "💬", "Display & language": "🎨", "System & updates": "⚙",
-  "More topics": "📂"};
+  "More topics": "📂",
+  // 4.99.0 (owner 15.12.2026 20:59): the groups of the tab «Schutz» from «Bei Alarm» on («Schutz» and «Modus» on top stay as they are)
+  "At an alarm": "🚨", "Theft protection": "🔒", "Time & presence": "🗓", "Protection tools": "🧰"};
 const MWIC_ADD = {                                         // plain symbols the list of 530 (MWIC) does not have yet
   "🎨": '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.9 0-1.2-1-1.6-1-2.6 0-.9.8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',
   "📂": '<path d="M3 6h6l2 2h10v11H3z"/>',
+  "🚨": '<path d="M6 18v-6a6 6 0 0 1 12 0v6M4 18h16v3H4zM12 2v2M3.5 5.5l1.5 1.5M20.5 5.5L19 7"/>',
+  "🧰": '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>',
   "🩺": '<path d="M6 3v6a4 4 0 0 0 8 0V3M10 13v2a5 5 0 0 0 10 0v-1"/><circle cx="20" cy="12" r="2"/>'};
 // LK_JS runs in <head>, before the page script of 530 defines MWIC / icSpan: add them at the first use
 function ic(e) { try { if (typeof MWIC !== "undefined") Object.entries(MWIC_ADD).forEach(([k, v]) => { if (!MWIC[k]) MWIC[k] = v; }); } catch (x) {}
@@ -90,7 +96,9 @@ function gIcon(sec) {
   return s;
 }
 function msFold() {
-  if (!window.wkBind || (document.body.dataset.tab || "") !== "settings") return;
+  // 4.99.0 (owner 15.12.2026 20:59): also the tab «Schutz» - its list #ms-list starts with «Bei Alarm»; «Schutz» and «Modus» (#sk-top)
+  // stand above the list and stay open as they are
+  if (!window.wkBind || !["settings", "protect"].includes(document.body.dataset.tab || "")) return;
   const L = document.getElementById("ms-list"); if (!L) return;
   let neu = false;
   Q(":scope > section.mg", L).forEach(sec => { if (sec.querySelector(":scope > details")) return;
@@ -147,19 +155,19 @@ window.addEventListener("hashchange", jump);
 
 # the manual (HELP_PAGE 540 + HELP_X): one paragraph in the chapter «Schnellstart» (start), all 5 languages
 _HELP_LK = {
-    "de": "<b>Einklappen:</b> lange Seiten (Anleitung, Einstellungen, Morse, Blinki, Bauen) sind in Bereiche eingeklappt – den Titel mit ▸ "
+    "de": "<b>Einklappen:</b> lange Seiten (Anleitung, Einstellungen, Schutz ab «Bei Alarm», Morse, Blinki, Bauen) sind in Bereiche eingeklappt – den Titel mit ▸ "
           "antippen öffnet ihn. Der Browser merkt sich, was offen ist; beim Drucken / PDF ist alles offen. In der Anleitung sucht das Feld oben in "
           "allen Kapiteln und öffnet die Treffer (Ctrl+F findet zugeklappte Kapitel nicht).",
-    "en": "<b>Folding:</b> long pages (manual, settings, Morse, Blinki, Build) are folded into parts – tap the title with ▸ to open it. "
+    "en": "<b>Folding:</b> long pages (manual, settings, protection from «At an alarm» on, Morse, Blinki, Build) are folded into parts – tap the title with ▸ to open it. "
           "The browser remembers what is open; when printing / PDF everything is open. In the manual the field on top searches all chapters and "
           "opens the hits (Ctrl+F does not find folded chapters).",
-    "fr": "<b>Replier :</b> les longues pages (manuel, réglages, morse, Blinki, Construire) sont repliées en parties – toucher le "
+    "fr": "<b>Replier :</b> les longues pages (manuel, réglages, protection à partir de « En cas d’alarme », morse, Blinki, Construire) sont repliées en parties – toucher le "
           "titre avec ▸ pour l'ouvrir. Le navigateur se souvient de ce qui est ouvert ; à l'impression / en PDF, tout est ouvert. Dans le manuel, "
           "le champ en haut cherche dans tous les chapitres et ouvre les résultats (Ctrl+F ne trouve pas les chapitres repliés).",
-    "it": "<b>Comprimere:</b> le pagine lunghe (manuale, impostazioni, Morse, Blinki, Costruire) sono chiuse in parti – toccare il "
+    "it": "<b>Comprimere:</b> le pagine lunghe (manuale, impostazioni, protezione da «In caso di allarme», Morse, Blinki, Costruire) sono chiuse in parti – toccare il "
           "titolo con ▸ per aprirla. Il browser ricorda cosa è aperto; in stampa / PDF è tutto aperto. Nel manuale il campo in alto cerca in tutti "
           "i capitoli e apre i risultati (Ctrl+F non trova i capitoli chiusi).",
-    "rm": "<b>Plegar:</b> paginas lungas (instrucziun, parameters, morse, Blinki, Construir) èn plegadas en parts – tutgar il "
+    "rm": "<b>Plegar:</b> paginas lungas (instrucziun, parameters, protecziun a partir da «En cas d’alarm», morse, Blinki, Construir) èn plegadas en parts – tutgar il "
           "titel cun ▸ l'avra. Il navigatur sa regorda tge ch'è avert; cun stampar / PDF è tut avert. En l'instrucziun tschertga il champ "
           "survart en tut ils chapitels ed avra ils resultats (Ctrl+F na chatta betg chapitels plegads).",
 }
@@ -200,7 +208,7 @@ def _pf_lk(out, active, page):
     fn = globals().get("_lk_inject")
     if fn is None:
         return out
-    if 'data-lk="' in out or active == "settings":
+    if 'data-lk="' in out or active in ("settings", "protect"):      # 4.99.0: «Schutz» too (cards from «Bei Alarm» on)
         return fn(out)
     return out
 
