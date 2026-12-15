@@ -1,4 +1,4 @@
-# Motion Watch – Zusatz-Sensoren anschliessen
+# MoveEye – Zusatz-Sensoren anschliessen
 
 Die Sensoren findest du in den Einstellungen unter **📡 Sensoren**. Dort schaltest du sie ein und fügst sie mit «+» hinzu.
 Bei jedem Sensor wählst du, wann er Alarm gibt: **nur wenn scharf**, **immer** (empfohlen für Gas/Rauch) oder **kein Alarm**.
@@ -22,7 +22,7 @@ Der HC-SR501 braucht zwar 5 V, gibt am Ausgang aber nur 3,3 V aus. Das ist für 
 
 ## 2. Tür- oder Deckelkontakt (Reed-Kontakt mit Magnet) – ca. 2 Fr.
 
-Die beiden Drähte des Kontakts kommen an **einen freien GPIO** und an **GND**. Motion Watch schaltet den internen Pull-up selbst ein.
+Die beiden Drähte des Kontakts kommen an **einen freien GPIO** und an **GND**. MoveEye schaltet den internen Pull-up selbst ein.
 Ist der Kontakt geschlossen (Magnet daneben), gilt die Tür als zu. Wird sie geöffnet, gibt es einen Alarm.
 Meldet der Kontakt verkehrt herum, setzt du beim Sensor das Häkchen «Umgekehrt».
 
@@ -40,7 +40,7 @@ Meldet der Kontakt verkehrt herum, setzt du beim Sensor das Häkchen «Umgekehrt
 
 1. Einen **RTL-SDR-USB-Stick** einstecken (z. B. «RTL-SDR Blog V4», ca. 40 Fr.).
 2. Auf dem Pi einmal ausführen: `sudo apt install rtl-433`
-3. In Motion Watch «433-MHz-Funksensoren» einschalten.
+3. In MoveEye «433-MHz-Funksensoren» einschalten.
 4. Den Sensor auslösen (Tür auf und zu). Er erscheint unter «Gefundene Funkgeräte». Antippen, und er ist eingetragen.
 
 Nicht jeder billige Sensor wird erkannt. Die Liste der unterstützten Geräte steht bei rtl_433.
@@ -50,7 +50,7 @@ Nicht jeder billige Sensor wird erkannt. Die Liste der unterstützten Geräte st
 Das ist aufwendiger. Es braucht einen Zigbee-USB-Stick (z. B. Sonoff ZBDongle), **Mosquitto** (MQTT) und **Zigbee2MQTT** auf dem Pi.
 Die Anleitung steht auf zigbee2mqtt.io. Danach:
 
-1. In Motion Watch unter *System & Netz → MQTT* den Broker eintragen (meist `localhost`) und MQTT einschalten.
+1. In MoveEye unter *System & Netz → MQTT* den Broker eintragen (meist `localhost`) und MQTT einschalten.
 2. Unter *Sensoren* «Zigbee-Sensoren» einschalten.
 3. Den Sensor auslösen. Er erscheint unter «Gefundene Funkgeräte», antippen.
 
@@ -77,17 +77,19 @@ Unter *Sensoren → ⛈ Sturmwarnung*. Du bekommst eine Push-Nachricht, höchste
 - Läuft auf dem Pi schon **gpsd**, wird es automatisch genutzt.
 - Die Position kommt in Fotos und Videos und stellt den Ort für Sonnenauf- und -untergang ein. Ein Handy ist dann nicht mehr nötig.
 
-**Diebstahl-Ortung:** Ist Motion Watch scharf, merkt es sich die Position. Wird das Gerät weiter als die eingestellte Distanz weggetragen (Standard 150 m), gibt es einen Diebstahl-Alarm. Danach kommt **alle 5 Minuten die Position mit Kartenlink**, bis du unscharf schaltest.
+**Diebstahl-Ortung:** Ist MoveEye scharf, merkt es sich die Position. Wird das Gerät weiter als die eingestellte Distanz weggetragen (Standard 150 m), gibt es einen Diebstahl-Alarm. Danach kommt **alle 5 Minuten die Position mit Kartenlink**, bis du unscharf schaltest.
 Damit das unterwegs funktioniert, braucht der Pi eine Internetverbindung, also den **LTE-Stick**, und Strom, also Powerbank oder UPS. Mit eingerichtetem SMS-Versand kommt der Alarm auch als SMS.
 
 ## 9. Solarpanel und Nacht-Prognose (ab Version 2.62.0)
 
 - Ein **INA219-Strommesser** (das kleine blaue Modul, ca. 5 Fr.) kommt in die Plus-Leitung zwischen Panel und Laderegler: Panel-Plus an **VIN+**, **VIN−** zum Laderegler. Dazu VCC an 3,3 V, GND, SDA und SCL an den I2C-Pins des Pi.
-- Die Adresse stellst du mit den Lötbrücken A0/A1 auf **0x41** oder **0x44** ein. 0x40 ist oft schon vom Servo-Board belegt, 0x42 vom UPS-HAT.
+- Die Adresse stellst du mit der Lötbrücke A1 (bzw. dem DIP-Schalter) auf **0x44** ein – das ist auch die Einstellung ab Werk.
+  Die anderen Adressen sind in MoveEye schon belegt: **0x40** Wärmebildkamera (Thermal-90), **0x41** Servo-Board (PCA9685),
+  **0x36** Akku-Platine Geekworm X1206 (MAX17043); bei älteren Geräten **0x2D** UPS HAT (E) bzw. **0x42** älterer UPS HAT (INA219).
 - Das Modul misst bis etwa 26 V und 3,2 A. Für grössere Panels braucht es einen anderen Shunt-Widerstand; den Wert kannst du einstellen.
 - Angezeigt werden Watt, Volt, Ampere, der Ertrag von heute und die Spitze des Tages.
 
-**Nacht-Prognose:** Mit einem Akku-Wert (UPS-HAT oder Powerbank-Kapazität unter *Akku*) rechnet Motion Watch aus, ob der Akku beim aktuellen Verbrauch bis Sonnenaufgang reicht. Am Abend kommt eine Push-Nachricht, wenn es knapp wird.
+**Nacht-Prognose:** Mit einem Akku-Wert (UPS-HAT oder Powerbank-Kapazität unter *Akku*) rechnet MoveEye aus, ob der Akku beim aktuellen Verbrauch bis Sonnenaufgang reicht. Am Abend kommt eine Push-Nachricht, wenn es knapp wird.
 
 ## Was beim Alarm passiert
 

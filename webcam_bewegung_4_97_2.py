@@ -23,6 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.97.2: Anleitung, Kurzanleitung und Sensoren-Datei nachgeführt (X1206, I2C-Adressen, Zusatztasten, alte Vermerke)
   * 4.97.0: Protokoll: wer wann welche Einstellung geändert hat (eine Zeile pro Einstellung, nach 10 s zusammengefasst, Geheimes
     nur «geändert», Sammelzeile bei Sicherung / Werkseinstellungen / Umzug) und wer sich angemeldet hat (höchstens 1 pro Stunde
     und Gerät)
@@ -98,7 +99,6 @@ Features
   * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
   * 4.78.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
   * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel
-  * 4.76.1: GoPro über Bluetooth: eine frische Kopplung geht nicht mehr verloren, wenn die Kamera gleichzeitig startet
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -107,10 +107,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_97_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_97_2.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_97_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_97_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_97_2.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_97_2.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -157,7 +157,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.97.0"
+APP_VERSION = "4.97.2"
 
 
 def default_data_dir():
@@ -309,8 +309,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_97_0.zip"
-ZD_SHA256 = "6c3e66752fff2febe50d4239db45b8d3e2fdc8b3c56f242d4dbd4b442396016e"
+ZD_FILE = "moveeye_daten_4_97_2.zip"
+ZD_SHA256 = "b789165de5fc0ab74d4bbe91800e946e80c9070168b2028a86bc232b736be658"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -11004,44 +11004,44 @@ HEALTH_ORDER = ("bad", "warn", "ok", "off")
 
 QUICK_GUIDE = {
 "de": ("Kurzanleitung", [
-  ("⚡", "Aufstellen", ["Kamera auf den Platz richten, Temperaturfühler ausserhalb des Gehäuses.", "Powerbank anschliessen (Pi 5: 5 V / 5 A). Nach etwa 1 Minute ist alles bereit."]),
-  ("📱", "Verbinden", ["Handy-Hotspot einschalten – der Pi verbindet sich selbst. Oder mit dem WLAN «MoveEye» des Pi verbinden (bei älteren Geräten «MotionWatch»).", "Seite öffnen: im WLAN des Pi <b>http://10.42.0.1:5000</b>. Für Standort und Mikrofon die https-Seite nehmen.", "«🖨 QR-Codes zum Verbinden» (unter System) druckt die Codes zum Verbinden."]),
+  ("⚡", "Aufstellen", ["Kamera auf den Platz richten, Temperaturfühler ausserhalb des Gehäuses.", "Strom kommt vom eingebauten Akku (Geekworm X1206). Laden mit 9–18 V (12 V empfohlen) an der Ladebuchse. Nach dem Einschalten ist nach etwa 1 Minute alles bereit."]),
+  ("📱", "Verbinden", ["Handy-Hotspot einschalten – der Pi verbindet sich selbst. Oder mit dem WLAN «MoveEye» des Pi verbinden (bei älteren Geräten «MotionWatch»).", "Seite öffnen: im WLAN des Pi <b>http://10.42.0.1:5000</b>. Für Standort und Mikrofon die https-Seite nehmen.", "«Mehr › QR-Codes» zeigt die Codes zum Verbinden – auch zum Drucken."]),
   ("🌙", "Am Abend", ["<b>«🌙 Heute Nacht bewachen»</b> antippen.", "Was unter «Fehlt noch» steht, erledigen.", "Während des Countdowns den Bereich verlassen."]),
   ("🚨", "Bei Alarm", ["Push-Nachricht antippen → Live-Bild ansehen.", "Sirene oder Licht über die Schnellschalter.", "War es nichts? In den Aufnahmen <b>👎 «War nichts»</b> antippen – das Programm schlägt dann bessere Einstellungen vor."]),
-  ("☀", "Am Morgen", ["Nachtbericht lesen (Push-Nachricht, Standard 7 Uhr).", "Schutz ausschalten, Powerbank laden.", "Im Tagebuch die Tiere der Nacht ansehen."]),
-  ("🩺", "Wenn etwas nicht geht", ["Rote <b>🩺</b>-Anzeige oben antippen: jede Ampel sagt, was zu tun ist.", "Kein Bild → Kabel und Videoquelle prüfen. Keine Push-Nachricht → Internet / Hotspot prüfen.", "Alles Weitere: Reiter «Anleitung»."]),
+  ("☀", "Am Morgen", ["Nachtbericht lesen (Push-Nachricht, Standard 7 Uhr).", "Schutz ausschalten, Akku laden.", "Im Tagebuch die Tiere der Nacht ansehen."]),
+  ("🩺", "Wenn etwas nicht geht", ["Rote <b>🩺</b>-Anzeige oben antippen: jede Ampel sagt, was zu tun ist.", "Kein Bild → Kabel und Videoquelle prüfen. Keine Push-Nachricht → Internet / Hotspot prüfen.", "Alles Weitere: «Mehr › Anleitung»."]),
 ]),
 "en": ("Quick guide", [
-  ("⚡", "Set up", ["Point the camera at the pitch; temperature sensor outside the housing.", "Connect the powerbank (Pi 5: 5 V / 5 A). After about 1 minute everything is ready."]),
-  ("📱", "Connect", ["Switch on the phone hotspot – the Pi joins it by itself. Or join the Pi's Wi-Fi «MoveEye» (older devices: «MotionWatch»).", "Open the page: in the Pi's Wi-Fi <b>http://10.42.0.1:5000</b>. For location and microphone use the https page.", "«🖨 QR codes for connecting» (under System) prints the codes."]),
+  ("⚡", "Set up", ["Point the camera at the pitch; temperature sensor outside the housing.", "Power comes from the built-in battery (Geekworm X1206). Charge with 9–18 V (12 V recommended) at the charging socket. After switching on, everything is ready in about 1 minute."]),
+  ("📱", "Connect", ["Switch on the phone hotspot – the Pi joins it by itself. Or join the Pi's Wi-Fi «MoveEye» (older devices: «MotionWatch»).", "Open the page: in the Pi's Wi-Fi <b>http://10.42.0.1:5000</b>. For location and microphone use the https page.", "«More › QR codes» shows the codes for connecting – also for printing."]),
   ("🌙", "In the evening", ["Tap <b>«🌙 Guard tonight»</b>.", "Fix what is listed under «Still missing».", "Leave the area during the countdown."]),
   ("🚨", "On an alarm", ["Tap the push message → watch the live picture.", "Siren or light with the quick switches.", "Was it nothing? In the recordings tap <b>👎 «Was nothing»</b> – the program then suggests better settings."]),
-  ("☀", "In the morning", ["Read the night report (push message, 7 o'clock by default).", "Disarm, charge the powerbank.", "Look at the animals of the night in the diary."]),
-  ("🩺", "If something does not work", ["Tap the red <b>🩺</b> badge at the top: every traffic light says what to do.", "No picture → check cable and video source. No push message → check internet / hotspot.", "Everything else: tab «Manual»."]),
+  ("☀", "In the morning", ["Read the night report (push message, 7 o'clock by default).", "Disarm, charge the battery.", "Look at the animals of the night in the diary."]),
+  ("🩺", "If something does not work", ["Tap the red <b>🩺</b> badge at the top: every traffic light says what to do.", "No picture → check cable and video source. No push message → check internet / hotspot.", "Everything else: «More › Manual»."]),
 ]),
 "fr": ("Guide rapide", [
-  ("⚡", "Installer", ["Orienter la caméra vers l'emplacement ; sonde de température hors du boîtier.", "Brancher la batterie (Pi 5 : 5 V / 5 A). Après environ 1 minute, tout est prêt."]),
-  ("📱", "Se connecter", ["Activer le point d'accès du portable – le Pi s'y connecte seul. Ou rejoindre le Wi-Fi «MoveEye» du Pi (appareils plus anciens : «MotionWatch»).", "Ouvrir la page : dans le Wi-Fi du Pi <b>http://10.42.0.1:5000</b>. Pour la position et le micro, utiliser la page https.", "«🖨 Codes QR pour se connecter» (sous Système) imprime les codes."]),
+  ("⚡", "Installer", ["Orienter la caméra vers l'emplacement ; sonde de température hors du boîtier.", "Le courant vient de la batterie intégrée (Geekworm X1206). La recharger avec 9–18 V (12 V recommandés) à la prise de charge. Après la mise en marche, tout est prêt en environ 1 minute."]),
+  ("📱", "Se connecter", ["Activer le point d'accès du portable – le Pi s'y connecte seul. Ou rejoindre le Wi-Fi «MoveEye» du Pi (appareils plus anciens : «MotionWatch»).", "Ouvrir la page : dans le Wi-Fi du Pi <b>http://10.42.0.1:5000</b>. Pour la position et le micro, utiliser la page https.", "«Plus › Codes QR» montre les codes pour se connecter – aussi pour imprimer."]),
   ("🌙", "Le soir", ["Toucher <b>«🌙 Surveiller cette nuit»</b>.", "Régler ce qui figure sous «Il manque encore».", "Quitter la zone pendant le compte à rebours."]),
   ("🚨", "En cas d'alarme", ["Toucher la notification → regarder l'image en direct.", "Sirène ou lumière avec les interrupteurs rapides.", "Ce n'était rien ? Dans les enregistrements, toucher <b>👎 «Ce n'était rien»</b> – le programme propose alors de meilleurs réglages."]),
   ("☀", "Le matin", ["Lire le rapport de nuit (notification, 7 h par défaut).", "Désarmer, recharger la batterie.", "Voir les animaux de la nuit dans le journal."]),
-  ("🩺", "Si quelque chose ne marche pas", ["Toucher le badge rouge <b>🩺</b> en haut : chaque feu dit quoi faire.", "Pas d'image → vérifier câble et source vidéo. Pas de notification → vérifier Internet / point d'accès.", "Tout le reste : onglet «Mode d'emploi»."]),
+  ("🩺", "Si quelque chose ne marche pas", ["Toucher le badge rouge <b>🩺</b> en haut : chaque feu dit quoi faire.", "Pas d'image → vérifier câble et source vidéo. Pas de notification → vérifier Internet / point d'accès.", "Tout le reste : «Plus › Mode d'emploi»."]),
 ]),
 "it": ("Guida rapida", [
-  ("⚡", "Installare", ["Puntare la telecamera sulla piazzola; sensore di temperatura fuori dalla custodia.", "Collegare il powerbank (Pi 5: 5 V / 5 A). Dopo circa 1 minuto è tutto pronto."]),
-  ("📱", "Collegarsi", ["Accendere l'hotspot del cellulare – il Pi si collega da solo. Oppure collegarsi al Wi-Fi «MoveEye» del Pi (apparecchi più vecchi: «MotionWatch»).", "Aprire la pagina: nel Wi-Fi del Pi <b>http://10.42.0.1:5000</b>. Per posizione e microfono usare la pagina https.", "«🖨 Codici QR per collegarsi» (in Sistema) stampa i codici."]),
+  ("⚡", "Installare", ["Puntare la telecamera sulla piazzola; sensore di temperatura fuori dalla custodia.", "La corrente arriva dalla batteria integrata (Geekworm X1206). Ricaricarla con 9–18 V (consigliati 12 V) alla presa di ricarica. Dopo l'accensione, tutto è pronto in circa 1 minuto."]),
+  ("📱", "Collegarsi", ["Accendere l'hotspot del cellulare – il Pi si collega da solo. Oppure collegarsi al Wi-Fi «MoveEye» del Pi (apparecchi più vecchi: «MotionWatch»).", "Aprire la pagina: nel Wi-Fi del Pi <b>http://10.42.0.1:5000</b>. Per posizione e microfono usare la pagina https.", "«Altro › Codici QR» mostra i codici per collegarsi – anche da stampare."]),
   ("🌙", "La sera", ["Toccare <b>«🌙 Sorvegliare stanotte»</b>.", "Sistemare ciò che appare sotto «Manca ancora».", "Lasciare la zona durante il conto alla rovescia."]),
   ("🚨", "In caso di allarme", ["Toccare la notifica → guardare l'immagine dal vivo.", "Sirena o luce con gli interruttori rapidi.", "Non era niente? Nelle registrazioni toccare <b>👎 «Non era niente»</b> – il programma propone poi impostazioni migliori."]),
-  ("☀", "Al mattino", ["Leggere il rapporto notturno (notifica, di default alle 7).", "Disinserire, ricaricare il powerbank.", "Guardare gli animali della notte nel diario."]),
-  ("🩺", "Se qualcosa non funziona", ["Toccare il badge rosso <b>🩺</b> in alto: ogni semaforo dice cosa fare.", "Nessuna immagine → controllare cavo e sorgente video. Nessuna notifica → controllare Internet / hotspot.", "Tutto il resto: scheda «Istruzioni»."]),
+  ("☀", "Al mattino", ["Leggere il rapporto notturno (notifica, di default alle 7).", "Disinserire, ricaricare la batteria.", "Guardare gli animali della notte nel diario."]),
+  ("🩺", "Se qualcosa non funziona", ["Toccare il badge rosso <b>🩺</b> in alto: ogni semaforo dice cosa fare.", "Nessuna immagine → controllare cavo e sorgente video. Nessuna notifica → controllare Internet / hotspot.", "Tutto il resto: «Altro › Istruzioni»."]),
 ]),
 "rm": ("Introducziun curta", [
-  ("⚡", "Installar", ["Drizzar la camera sin la plazza; sensur da temperatura ordaifer la chascha.", "Colliar il powerbank (Pi 5: 5 V / 5 A). Suenter var 1 minuta è tut pront."]),
-  ("📱", "Colliar", ["Activar il hotspot dal telefonin – il Pi sa collia sez. U sa colliar cun il WLAN «MoveEye» dal Pi (apparats pli vegls: «MotionWatch»).", "Avrir la pagina: en il WLAN dal Pi <b>http://10.42.0.1:5000</b>. Per la posiziun ed il microfon duvrar la pagina https.", "«🖨 Codes QR per colliar» (sut Sistem) stampa ils codes."]),
+  ("⚡", "Installar", ["Drizzar la camera sin la plazza; sensur da temperatura ordaifer la chascha.", "Il current vegn da la battaria integrada (Geekworm X1206). Chargiar cun 9–18 V (recumandà 12 V) a la colliaziun da chargiar. Suenter l'enviar è tut pront en var 1 minuta."]),
+  ("📱", "Colliar", ["Activar il hotspot dal telefonin – il Pi sa collia sez. U sa colliar cun il WLAN «MoveEye» dal Pi (apparats pli vegls: «MotionWatch»).", "Avrir la pagina: en il WLAN dal Pi <b>http://10.42.0.1:5000</b>. Per la posiziun ed il microfon duvrar la pagina https.", "«Dapli › Codes QR» mussa ils codes per colliar – era per stampar."]),
   ("🌙", "La saira", ["Smatgar <b>«🌙 Survegliar questa notg»</b>.", "Reglar quai che stat sut «Manca anc».", "Bandunar la zona durant il countdown."]),
   ("🚨", "Tar in alarm", ["Smatgar l'avis push → guardar il maletg live.", "Sirena u glisch cun ils cumutaturs svelts.", "Na era nagut? En las registraziuns smatgar <b>👎 «Na era nagut»</b> – il program propona lura meglras configuraziuns."]),
-  ("☀", "La damaun", ["Leger il rapport da notg (avis push, standard a las 7).", "Disarmar, chargiar il powerbank.", "Guardar en il diari ils animals da la notg."]),
-  ("🩺", "Sch'insatge na funcziuna betg", ["Smatgar l'indicaziun cotschna <b>🩺</b> survart: mintga semafor di tge far.", "Nagin maletg → controllar cabel e funtauna da video. Nagin avis → controllar internet / hotspot.", "Tut il rest: register «Instrucziuns»."]),
+  ("☀", "La damaun", ["Leger il rapport da notg (avis push, standard a las 7).", "Disarmar, chargiar la battaria.", "Guardar en il diari ils animals da la notg."]),
+  ("🩺", "Sch'insatge na funcziuna betg", ["Smatgar l'indicaziun cotschna <b>🩺</b> survart: mintga semafor di tge far.", "Nagin maletg → controllar cabel e funtauna da video. Nagin avis → controllar internet / hotspot.", "Tut il rest: «Dapli › Instrucziuns»."]),
 ]),
 }
 
@@ -52426,7 +52426,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.97.0")
+		self.root.title("MoveEye 4.97.2")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52813,7 +52813,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.97.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.97.2 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -77340,7 +77340,7 @@ GEH6_M3 = json.loads(_zd('639vd_daten_v6_beta/GEH6_M3', '{}'))
 
 
 
-WU_QUELLE_SHA = '205c66a84b44c9e7c42092994b4ee70ee21a9ff6f9523938d62398471997baa4'
+WU_QUELLE_SHA = 'de981c684539a13b7d6bf46325f8671a0e95920d64803e31c0224b2275d61681'
 WU_DATEN = _zd('639ve_daten_unterlagen/WU_DATEN', _ZDDict())
 WU_BILDER = _zd('639ve_daten_unterlagen/WU_BILDER', _ZDDict())
 WU_DATEIEN = _zd('639ve_daten_unterlagen/WU_DATEIEN', _ZDDict())
