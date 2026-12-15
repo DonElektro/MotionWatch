@@ -2929,6 +2929,7 @@ function devExtras(d) {
    ["🩺", "Diagnosis package", "/tools#diag"], ["⚗", "Settings of the simulation", "/sim"], ["🛠", "Developer area", "/dev"]].forEach(([ic, nm, u]) => {
     const a = el("a", "btn sec", ic + " " + t(nm) + " ›"); a.href = u; a.style.cssText = "display:block;margin-top:6px;text-align:left"; bx.appendChild(a); });
   d.insertBefore(bx, d.children[1] || null);
+  if (typeof paKarte === "function") paKarte(bx);               // 4.99.0: card «📨 Pi tasks» (only shows; 639zzzzzzzzzzy)
 }
 function dtPaint(s) { const st = $("#dt-st"); if (st) st.textContent = s.deter_last ? "↻ " + t("Last") + ": " + s.deter_last : ""; }
 // ---- theft protection: what is watched ----

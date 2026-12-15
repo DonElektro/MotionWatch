@@ -290,6 +290,10 @@ if GUI_OK:
                                   ("📈", "Statistics & versions", "/sim#c-hub"), ("🩺", "Diagnosis package", "/tools#diag"),
                                   ("⚗", "Settings of the simulation", "/sim"), ("🛠", "Developer area", "/dev")):
                 ttk.Button(sbody, text=ic + " " + tr(lab) + " ›", command=lambda p=path: self._open_page(p)).pack(fill="x", pady=(4, 0))
+            if "pa_karte_text" in globals():          # 4.99.0: card «📨 Pi tasks» (only shows; 639zzzzzzzzzzy)
+                ttk.Label(sbody, text=pa_karte_text(), style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(10, 0))
+                ttk.Button(sbody, text="🤖 " + tr("Start, decline, more time: Developer copy") + " ›",
+                           command=lambda: self._open_page("/settings#sec:Developer%20copy")).pack(fill="x", pady=(4, 0))
         subk = tk_sub_keys(sec)                     # 07.12.2026: the settings of the sub-sections «Name ▸» come after the part (below)
         hide = set(subk)
         if sec == "Deterrence":                     # 4 classes × reaction + sound as a small table (like the web page)
