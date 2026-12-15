@@ -678,7 +678,7 @@ Schutz (Schutz-Stufe, Assistent, Diebstahlschutz, Ampel, Abwesenheit, Eskalation
 - genutzt von: 27 Teilen
 - Themen (CI): alle (Kern)
 
-### `137_neuigkeiten.py` · 155 Zeilen
+### `137_neuigkeiten.py` · 141 Zeilen
 «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster).
 - Einstieg (Kopf): news_state(), news_seen(), news_href(), changes_doc() (die Änderungsliste, auch für 584)
 - Entscheide (Kopf): 4.97.1 (Besitzer 15.12.2026 19:04): «Neu in …» nach Updates wieder da – eine gemeinsame Funktion für die Änderungsliste
@@ -2014,7 +2014,7 @@ Einstellungen «Automatische Kopfbewegung» (Teil 162) für Web und Fenster, Ser
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: Selbsttest `kopf_selftest`
 
-### `584_info_rueckmeldung.py` · 596 Zeilen
+### `584_info_rueckmeldung.py` · 597 Zeilen
 Rückmeldung von überall (💬 auf jeder Seite, Fenster, Simulator; Art, Sterne, Bildschirmfoto) und «Über MoveEye» (Geschichte, Entwickler, Zeitleiste, Zahlen).
 - Einstieg (Kopf): fbx_routes() (/fbx/ui.js, /api/about, /api/fbx/…), about_info(), feedback_shot(), FBX_JS, App._feedback / App._about_win
 - Entscheide (Kopf): Rückmeldung von überall und «Über MoveEye» (Wunsch Besitzer, 2.98.33); Dialog in der Hülle von 639zzzzx (Besitzer 09.12.2026); 4.97.1 (Besitzer 15.12.2026 18:36): Zahl «Versionen in der Änderungsliste» repariert (info_versions), 18 Meilensteine 3.40–4.87 dazu, keine Klappe (darf lang sein)
@@ -2829,7 +2829,7 @@ Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit eink
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/fenster_test.py`, `werkzeuge/fernzugriff_geraete_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/sicherheit_klappen_test.py`
 
-### `639wl_lange_seiten_klappen.py` · 210 Zeilen
+### `639wl_lange_seiten_klappen.py` · 212 Zeilen
 lange Seiten einklappbar (Besitzer 15.12.2026) – Anleitung (/help: Kapitel + Inhalt, Suchfeld öffnet Treffer, Sprünge #… öffnen das Ziel), Blinki (/blinki/steuern: Karten + Gruppen der Rechte-Liste), Einstellungen (/settings: die Gruppen der Zeilen, nicht «Schutz»; ab 4.97.1 jede Gruppe eine Karte mit Symbol, Titel, grauer Zeile und ▸ / ▾, «Selbstdiagnose» gleich), Morse (/morse: Karten) und Baue…
 - Einstieg (Kopf): _pf_lk() (PAGE_FILTERS: Seiten mit <details data-lk> = Anleitung 540, Morse 639zzz, Blinki 639zzzzk_blinki_zzz_steuern; Einstellungen = active «settings», Karten 4.97.1: gIcon() / GIC, icSpan + MWIC aus 530), LK_JS (window.LKFOLD), LK_CSS; Programmtext in der ZIP (WL_PY, zd_exec)
 - Entscheide (Kopf): «zu lange Seiten einklappbar machen: /help, /info (auch /info/), /blinki/steuern, /settings, /morse, /build; /karten und /protect bleiben wie sie sind» (Besitzer 15.12.2026, Codewort 12:18); Vorbild «Passwort & Benutzer» 4.94.0 (▸ / ▾, Zustand im Browser gemerkt, Druck / PDF alles offen, Zähler nur bei Listen); beim ersten Aufruf alle Bereiche zu; Anleitung: Suchfeld oben öffnet passende Kapitel und markiert Treffer (Ctrl+F findet zugeklappte Kapitel nicht), Anker-Links (#…) öffnen das Ziel-Kapitel; 4.97.1 (Besitzer 15.12.2026, Codewort 17:39–17:40): /info wieder wie in 4.95.1 (bewusst über 3 Bildschirme); Einstellungen: Gruppen-Köpfe als Karten wie in der bestätigten Skizze (Symbol links nach «Symbole: farbig / einfach», Titel fett, graue Zeile mit den ersten Einträgen, ▸ / ▾ rechts, offen = Karte umrahmt Kopf + Zeilen, «Selbstdiagnose» gleich, weniger Abstand)

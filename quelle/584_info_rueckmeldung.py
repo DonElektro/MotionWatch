@@ -23,8 +23,10 @@ INFO_PARTS = 420                       # number of parts in quelle/ (written by 
 INFO_START = "2026-10-16"              # the first lines (a small webcam program for the Pi 5)
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
+# the texts of «About MoveEye» in ONE table (4.97.1: so bauen.py moves it into the ZIP - ZD_KLEIN_NAMEN; the main file was 4 KiB too big).
+# Read only below (INFO_TIMELINE / INFO_STORY / INFO_TECH); without the ZIP the window simply shows no timeline / story.
 # the milestones: (date or "", version, text) - dates from the chats and the git history, versions from the change list
-INFO_TIMELINE = [
+INFO_TEXT = {"timeline": [
     ("16.10.2026", "", "The first lines: a small program reads the USB webcam of the Raspberry Pi 5 and marks movement in red - Motion Watch begins"),
     ("18.10.2026", "1.2", "AI marks persons and objects; web page with camera control; desktop window"),
     ("", "1.5", "Thermal camera over the picture"),
@@ -60,18 +62,17 @@ INFO_TIMELINE = [
     ("05.12.2026", "4.39", "Chat with Claude, with web search"),
     ("08.12.2026", "4.51", "Case v6 standard"),
     ("14.12.2026", "4.87", "Weather: rain radar, satellite, wind, forecast"),
-]
-INFO_STORY = [
+], "story": [
     "MoveEye was born while camping, from a simple question: who keeps an eye on the tent while we sleep or are away? Instead of an expensive alarm system Elektro wanted something of his own - a small camera on a pan / tilt head that recognises wild animals and persons and quietly reports to the phone.",
     "The developer is Elektro from Switzerland. Elektro is a robotics developer by profession - but MoveEye was honestly built together with Claude, an AI by Anthropic. Elektro brings the ideas, the wishes and the tests on the real device, Claude writes and explains the code. Out of the joy of tinkering a small webcam script quickly became a whole system - with web page, window, 3D simulator and games for the campfire.",
     "Do you like MoveEye, or does something not work? With 💬 your message reaches Elektro directly - anonymously.",
-]
-INFO_TECH = [
+], "tech": [
     "One Python program (OpenCV, Flask, Tkinter) for the Raspberry Pi 5 - edited in {parts} parts, put together into one file with {lines} lines.",
     "Detection: movement (background model), walking pattern, AI model (SSD MobileNet, optionally an own YOLO model trained in the simulator), thermal camera (Waveshare Thermal-90).",
     "The 3D simulator (Godot 4, version {sim}) rebuilds the place - persons, animals, weather, night - so MoveEye can practise without real nights. The test bench measures every version with it.",
     "Updates come signed over GitHub; push messages over ntfy; remote access over Tailscale.",
-]
+]}
+INFO_TIMELINE, INFO_STORY, INFO_TECH = (INFO_TEXT.get(_k) or [] for _k in ("timeline", "story", "tech"))
 
 
 def info_versions():

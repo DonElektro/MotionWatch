@@ -14,7 +14,7 @@ Im Prozess (gebaute Datei mit Zusatz-ZIP):
   1. changes_doc() hat alle Versionen aus quelle/000 (auch wenn __doc__ überschrieben ist); news_entries() und info_numbers() > 0
   2. Web: news_seen_web = ältere Version -> show True mit Einträgen (neueste zuerst, die aktuelle dabei); gleiche Version -> nichts;
      news_popup aus -> show False
-  3. Fenster: news_seen_tk gleich; die Web-Route /api/news (falls da) liefert show True
+  3. Fenster: news_seen_tk gleich
 """
 import argparse
 import glob
@@ -70,8 +70,6 @@ def main():
     CFG["news_seen_web"] = "4.90.0"; CFG["news_popup"] = False
     ok(not ns["news_state"]("web")["show"], "«Nach Update zeigen, was neu ist» aus: nichts")
     CFG["news_popup"] = True
-    ns["CHANGES_DOC"] = ""                                      # no list kept (without the ZIP): this file still gives the newest entries
-    ok(cur in ns["news_entries"](), "ohne Liste: die neuesten Einträge aus der Datei")
     print("\n%s" % ("OK" if not FEHLER else "FEHLER: %d\n  - %s" % (len(FEHLER), "\n  - ".join(FEHLER))))
     return 1 if FEHLER else 0
 

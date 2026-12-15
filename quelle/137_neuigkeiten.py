@@ -42,23 +42,9 @@ CHANGES_DOC = globals().get("__doc__") or ""
 
 
 def changes_doc():
-    """the list of changes (text with lines «  * X.Y.Z: …», newest on top): the copy made at the start, else the module __doc__,
-    else this file / quelle/000 (without the ZIP the file keeps only the newest entries) - whichever has the most versions"""
-    best, n = CHANGES_DOC, len(set(_CHANGES_RX.findall(CHANGES_DOC)))
-    cands = [lambda: globals().get("__doc__") or ""]
-    if n < 50:
-        here = os.path.abspath(__file__)
-        cands += [lambda: open(here, encoding="utf-8", errors="replace").read(800000),
-                  lambda: open(os.path.join(os.path.dirname(here), "quelle", "000_kopf_aenderungen.py"), encoding="utf-8", errors="replace").read()]
-    for f in cands:
-        try:
-            t = f()
-        except (OSError, NameError):
-            continue
-        k = len(set(_CHANGES_RX.findall(t)))
-        if k > n:
-            best, n = t, k
-    return best
+    """the list of changes (lines «  * X.Y.Z: …», newest on top): the copy made at the start (with the ZIP: all versions; without:
+    the newest of the file), else the module __doc__"""
+    return CHANGES_DOC if _CHANGES_RX.search(CHANGES_DOC) else (globals().get("__doc__") or "")
 
 
 def news_entries():

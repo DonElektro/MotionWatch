@@ -8,7 +8,7 @@ erscheint. 2. INFO_TIMELINE um diese 18 Meilensteine ergänzen (nach 2.98.32, ch
   python3 werkzeuge/ueber_moveeye_test.py [--datei X.py] [--bilder ORDNER]
 
   1. im Prozess (gebaute Datei mit Zusatz-ZIP): info_numbers()["versions"] = Anzahl verschiedener Versionen in quelle/000 (nicht 0),
-     auch wenn ein späterer Teil __doc__ überschreibt (639we); ohne ZIP-Liste (nur der Kopf) mindestens die Zahl aus der Datei
+     auch wenn ein späterer Teil __doc__ überschreibt (639we)
   2. about_info(): Zeitleiste mit den 18 neuen Meilensteinen nach 2.98.32, Daten chronologisch, Texte in de / fr / it / rm übersetzt
      (nicht Englisch), die Kachel «Versionen» zeigt die Zahl; das Fenster liest dieselbe about_info()
   3. Browser (Handy 390 × 844): Mehr → «Über MoveEye» (mwAbout): keine neue Klappe (nur «Für Technik-Interessierte» wie bisher), darin
@@ -58,8 +58,6 @@ def innen(datei):
     ok(n == soll and n > 500, "«Versionen in der Änderungsliste»: %d (quelle/000: %d verschiedene)" % (n, soll))
     ns["__doc__"] = "irgendein anderer Text"                   # a later zd_exec may replace the module __doc__ (639we)
     ok(ns["info_numbers"]()["versions"] == soll, "auch wenn __doc__ überschrieben ist")
-    ns["CHANGES_DOC"] = ""                                      # no list kept (e.g. without the ZIP): the file still counts (137 changes_doc)
-    ok(ns["info_numbers"]()["versions"] >= 20, "ohne Liste: Zahl aus der Datei (%d)" % ns["info_numbers"]()["versions"])
     tl = ns["INFO_TIMELINE"]
     vs = [v for _d, v, _t in tl]
     i = vs.index("2.98.32") if "2.98.32" in vs else -1

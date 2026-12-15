@@ -109,10 +109,12 @@ function msFold() {
   if (hs && hs.querySelector("#h-sum")) {
     if (!hc.classList.contains("lkc")) { const t1 = hs.querySelector(":scope > span[data-i18n]"), tt = document.createElement("span"); tt.className = "lkt";
       const hsum = hs.querySelector("#h-sum");
-      if (t1) { hs.textContent = ""; tt.append(t1, hsum); hs.append(ic("🩺") || "", tt); hc.classList.add("lkc"); } }
-    const t1 = hs.querySelector(".lkt > span[data-i18n]"), su = hs.querySelector("#h-sum");     // the symbol stands left: not twice, no «· » in front
-    if (t1 && /^\s*🩺/u.test(t1.textContent)) t1.textContent = t1.textContent.replace(/^\s*🩺\uFE0F?\s*/u, "");
-    if (su && /^\s*·\s*/.test(su.textContent)) su.textContent = su.textContent.replace(/^\s*·\s*/, "");
+      if (t1) { hs.textContent = ""; tt.append(t1, hsum); hs.append(ic("🩺") || "", tt); hc.classList.add("lkc");
+        // the symbol stands left: not twice, no «· » in front - at once on every change (a MutationObserver runs before the next paint)
+        const fix = () => { if (/^\s*🩺/u.test(t1.textContent)) t1.textContent = t1.textContent.replace(/^\s*🩺\uFE0F?\s*/u, "");
+          if (hsum && /^\s*·\s*/.test(hsum.textContent)) hsum.textContent = hsum.textContent.replace(/^\s*·\s*/, ""); };
+        fix(); const mo = new MutationObserver(fix);
+        [t1, hsum].forEach(x => x && mo.observe(x, {childList: true, characterData: true, subtree: true})); } }
   }
   if (neu) msq();
 }

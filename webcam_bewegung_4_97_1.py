@@ -314,7 +314,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_97_1.zip"
-ZD_SHA256 = "80a58a5b86218959556b6aab8c54bd320dc126169d168da78912b0dfea2819ae"
+ZD_SHA256 = "12f11364f6647bb28435ac0f2fa716b0dc530e53e471650d026eeace23e1c481"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -12623,21 +12623,7 @@ CHANGES_DOC = globals().get("__doc__") or ""
 def changes_doc():
 	"""
 """
-	best,n=CHANGES_DOC,len(set(_CHANGES_RX.findall(CHANGES_DOC)))
-	cands=[lambda:globals().get("__doc__")or ""]
-	if n<50:
-		here=os.path.abspath(__file__)
-		cands+=[lambda:open(here,encoding="utf-8",errors="replace").read(800000),
-				  lambda:open(os.path.join(os.path.dirname(here),"quelle","000_kopf_aenderungen.py"),encoding="utf-8",errors="replace").read()]
-	for f in cands:
-		try:
-			t=f()
-		except(OSError,NameError):
-			continue
-		k=len(set(_CHANGES_RX.findall(t)))
-		if k>n:
-			best,n=t,k
-	return best
+	return CHANGES_DOC if _CHANGES_RX.search(CHANGES_DOC)else(globals().get("__doc__")or "")
 
 
 def news_entries():
@@ -60138,54 +60124,10 @@ INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
 
-INFO_TIMELINE = [
-	("16.10.2026", "", "The first lines: a small program reads the USB webcam of the Raspberry Pi 5 and marks movement in red - Motion Watch begins"),
-	("18.10.2026", "1.2", "AI marks persons and objects; web page with camera control; desktop window"),
-	("", "1.5", "Thermal camera over the picture"),
-	("", "1.7", "Camping: own Wi-Fi, armed / disarmed with countdown"),
-	("23.10.2026", "2.0", "Animal diary, night report, remote access"),
-	("", "2.28", "Five languages (with Romansh)"),
-	("", "2.70", "Simulator inside the program"),
-	("26.10.2026", "2.90", "3D simulator with six scenes"),
-	("27.10.2026", "2.95.29", "Game corner for the campfire"),
-	("28.10.2026", "2.95.63", "Program in parts, test bench"),
-	("28.10.2026", "2.95.99", "Training package for an own AI model"),
-	("28.10.2026", "2.96.0", "New name: MoveEye"),
-	("28.10.2026", "2.98.0", "Six tabs"),
-	("29.10.2026", "2.98.20", "AI training and realism"),
-	("29.10.2026", "2.98.30", "Set up the place"),
-	("29.10.2026", "2.98.32", "Controller view for phone and tablet"),
 
-	("01.11.2026", "3.40", "Workshop «Build»: build MoveEye yourself"),
-	("02.11.2026", "3.49", "Detection much better (persons 42 % → 69 %)"),
-	("07.11.2026", "3.56", "Three tracks: MoveEye, simulator, case"),
-	("08.11.2026", "3.64", "Digital backpack: identify plants and animals"),
-	("12.11.2026", "3.80", "QR command cards"),
-	("12.11.2026", "3.86", "Morse radio over the walkie-talkie, also without a network"),
-	("14.11.2026", "3.92", "Design «Clear»"),
-	("15.11.2026", "3.96", "Time-lapse: a video every day by itself"),
-	("16.11.2026", "4.12", "Topographic map of Switzerland offline"),
-	("16.11.2026", "4.13", "Battery X1206: cold protection, emergency charging, learned running time (4.13 / 4.18)"),
-	("22.11.2026", "4.20", "New visitor page"),
-	("22.11.2026", "4.21", "Wild camping: protected areas and wildlife rest zones on the map"),
-	("29.11.2026", "4.26", "GoPro over Bluetooth"),
-	("29.11.2026", "4.29", "Mode «Hiking / tour» with a tour video"),
-	("03.12.2026", "4.35", "Blinki controls MoveEye"),
-	("05.12.2026", "4.39", "Chat with Claude, with web search"),
-	("08.12.2026", "4.51", "Case v6 standard"),
-	("14.12.2026", "4.87", "Weather: rain radar, satellite, wind, forecast"),
-]
-INFO_STORY = [
-	"MoveEye was born while camping, from a simple question: who keeps an eye on the tent while we sleep or are away? Instead of an expensive alarm system Elektro wanted something of his own - a small camera on a pan / tilt head that recognises wild animals and persons and quietly reports to the phone.",
-	"The developer is Elektro from Switzerland. Elektro is a robotics developer by profession - but MoveEye was honestly built together with Claude, an AI by Anthropic. Elektro brings the ideas, the wishes and the tests on the real device, Claude writes and explains the code. Out of the joy of tinkering a small webcam script quickly became a whole system - with web page, window, 3D simulator and games for the campfire.",
-	"Do you like MoveEye, or does something not work? With 💬 your message reaches Elektro directly - anonymously.",
-]
-INFO_TECH = [
-	"One Python program (OpenCV, Flask, Tkinter) for the Raspberry Pi 5 - edited in {parts} parts, put together into one file with {lines} lines.",
-	"Detection: movement (background model), walking pattern, AI model (SSD MobileNet, optionally an own YOLO model trained in the simulator), thermal camera (Waveshare Thermal-90).",
-	"The 3D simulator (Godot 4, version {sim}) rebuilds the place - persons, animals, weather, night - so MoveEye can practise without real nights. The test bench measures every version with it.",
-	"Updates come signed over GitHub; push messages over ntfy; remote access over Tailscale.",
-]
+
+INFO_TEXT = _zd('584_info_rueckmeldung/INFO_TEXT', _ZDDict())
+INFO_TIMELINE, INFO_STORY, INFO_TECH = (INFO_TEXT.get(_k) or [] for _k in ("timeline", "story", "tech"))
 
 
 def info_versions():
