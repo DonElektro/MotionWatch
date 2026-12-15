@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.106.0
+3.106.0: Bedienfeld – die Gruppen (Verbindung, Kameras, Testen, Szene, Wetter …) sehen aus wie die Einstellungs-Karten von MoveEye 4.97.1: Karte mit Rahmen, Symbol links (folgt «Symbole farbig / schlicht»), Titel fett, darunter eine graue Zeile mit den ersten Einträgen (höchstens drei, sonst «…»), ▸ zu / ▾ offen, offen eine Linie unter dem Kopf, weniger Abstand zwischen den Karten. Beim Start ist alles zu, «Meine Ansicht» bringt den eigenen Zustand zurück (wie bisher). Nur das Aussehen: gleiche Gruppen, gleiche Reihenfolge, nichts entfernt.
+So testest du: Simulator starten → Bedienfeld rechts nach unten scrollen: jede Gruppe ist eine Karte mit Rahmen, Symbol, fettem Titel und grauer Zeile, alle zu (▸). «Szene» antippen → ▾, Linie unter dem Kopf, die Einstellungen wie bisher. «Experte» wählen → die graue Zeile zeigt, was jetzt drin ist. Darstellung → «Symbole schlicht» → die Symbole der Karten werden grau.
+
 NEU IN 3.105.1
 3.105.1: Mehr – «Bauen» steht jetzt zuoberst (vor «Anleitung»), in derselben Reihenfolge wie in MoveEye 4.98.0 (dort eine Kachel in «Unterwegs», links von «Almanach»). Sonst nichts geändert, nichts entfernt.
 So testest du: Simulator starten → Mehr → «🛠 Bauen» ist der erste Eintrag, danach «Anleitung»; antippen öffnet die Werkstatt wie bisher.
