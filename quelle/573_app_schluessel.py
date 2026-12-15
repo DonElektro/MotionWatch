@@ -3,8 +3,10 @@
 #@ Einstieg: appkey_routes() (/api/appkeys, /api/seccheck), appkey_from_request(), appkey_guard(), appkey_denied(), APPKEY_DENY_PATHS / APPKEY_DENY_KEYS, appkey_create()
 #@ Überschreibt: App._build_section (571a)
 #@ Startet: –
-#@ Tests: werkzeuge/schliessen_alle_test.py, appkey_selftest, werkzeuge/sicherheit_klappen_test.py
-#@ Entscheide: App-Schlüssel und Sicherheit an einem Ort (Wunsch Besitzer 29.10.2026)
+#@ Tests: werkzeuge/schliessen_alle_test.py, appkey_selftest, werkzeuge/sicherheit_klappen_test.py, werkzeuge/sicherheit_klappen_fenster_test.py
+#@ Entscheide: App-Schlüssel und Sicherheit an einem Ort (Wunsch Besitzer 29.10.2026); Pi-Fenster «Passwort & Benutzer» einklappbar genau wie die
+#@   Webseite 4.94.0 (sechs Klappen ▸ / ▾, Titel mit Anzahl nur bei Listen, beim Start alle zu, das Fenster merkt sich den Zustand NICHT –
+#@   Besitzer 15.12.2026, Codewort 12:08; _ak_tk_fold, _ak_tk_trusted)
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (29.10.2026):
 #  1  «App-Schlüssel» for other programs (Home Assistant, iPhone shortcuts, an older MoveEye in the device overview): since
@@ -426,6 +428,42 @@ def _ak_tk_line(sbody, text):
     tk.Label(sbody, text=text.upper(), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 7, "bold"), anchor="w").pack(fill="x")
 
 
+# 4.95.1 (owner 15.12.2026): the window like the web page 4.94.0 (639wh) - every part of «Password & users» a fold «▸ title»,
+# closed at the start; the window does NOT remember open / closed (after a restart everything is closed again - owner)
+_HX_AKF = {
+    "Rename, merge or remove devices: on the web page (Settings → Security → Trusted devices).":
+        ("Geräte umbenennen, zusammenfassen oder entfernen: auf der Webseite (Einstellungen → Sicherheit → Vertrauenswürdige Geräte).",
+         "Renommer, regrouper ou supprimer des appareils : sur la page web (Réglages → Sécurité → Appareils de confiance).",
+         "Rinominare, raggruppare o rimuovere dispositivi: sulla pagina web (Impostazioni → Sicurezza → Dispositivi fidati).",
+         "Renumnar, unir u allontanar apparats: sin la pagina web (Parameters → Segirezza → Apparats da confidenza)."),
+    "Trusted devices": ("Vertrauenswürdige Geräte", "Appareils de confiance", "Dispositivi fidati", "Apparats da confidenza"),   # as on the web (530 / 639zzm)
+    "No trusted devices yet.": ("Noch keine vertrauenswürdigen Geräte.", "Pas encore d'appareils de confiance.",
+                                "Ancora nessun dispositivo fidato.", "Anc nagins apparats da confidenza."),
+}
+hx_register(_HX_AKF)
+
+
+def _ak_tk_fold(parent, title):
+    """a fold «▸ title» (closed); returns its body - body.mw_title(text) sets the title (number of entries, like wkTitle on the web)"""
+    tk.Frame(parent, bg=C["line"], height=1).pack(fill="x", pady=(8, 0))
+    h = tk.Frame(parent, bg=C["panel"], cursor="hand2"); h.pack(fill="x", pady=(4, 0))
+    al = tk.Label(h, text="▸", bg=C["panel"], fg=C["acc"], font=("DejaVu Sans", 9), width=2, anchor="w", cursor="hand2"); al.pack(side="left")
+    tl = tk.Label(h, text=title, bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 10, "bold"), anchor="w", justify="left", cursor="hand2")
+    tl.pack(side="left", fill="x", expand=True)
+    body = tk.Frame(parent, bg=C["panel"])
+
+    def flip(_e=None):
+        if body.winfo_manager():
+            body.pack_forget(); al.config(text="▸")
+        else:
+            body.pack(fill="x", pady=(2, 6), after=h); al.config(text="▾")
+    for w_ in (h, al, tl):
+        w_.bind("<Button-1>", flip)
+    body.mw_title = lambda text: tl.config(text=text)
+    body.mw_flip = flip
+    return body
+
+
 def _ak_tk_security(app, sbody):
     ent_kw = dict(bg=C["field"], fg=C["txt"], insertbackground=C["txt"], relief="flat",
                   highlightthickness=1, highlightbackground=C["line"], highlightcolor=C["acc"])
@@ -433,31 +471,32 @@ def _ak_tk_security(app, sbody):
         ttk.Label(sbody, text="🔐 " + tr("Operator mode is on"), style="Mut.TLabel").pack(anchor="w", pady=(8, 0))
     else:
         # web password (moved here from «Setup»)
-        _ak_tk_line(sbody, tr("Web password"))
+        pf = _ak_tk_fold(sbody, "🔒 " + tr("Web password"))
         app.pw_var = tk.StringVar()
-        tk.Entry(sbody, textvariable=app.pw_var, show="•", **ent_kw).pack(fill="x", pady=(4, 0))
-        bf = ttk.Frame(sbody); bf.pack(fill="x", pady=(4, 0))
+        tk.Entry(pf, textvariable=app.pw_var, show="•", **ent_kw).pack(fill="x", pady=(4, 0))
+        bf = ttk.Frame(pf); bf.pack(fill="x", pady=(4, 0))
         ttk.Button(bf, text=tr("Set password"), command=lambda: app._pw(True)).pack(side="left", expand=True, fill="x", padx=(0, 4))
         ttk.Button(bf, text=tr("Remove password"), command=lambda: app._pw(False)).pack(side="left", expand=True, fill="x")
-        app.status_labels["Web password"] = ttk.Label(sbody, text=tr("Web password") + ": " + (tr("set") if web_pw_active() else "–"),
+        app.status_labels["Web password"] = ttk.Label(pf, text=tr("Web password") + ": " + (tr("set") if web_pw_active() else "–"),
                                                      style="Mut.TLabel", wraplength=330, justify="left")
         app.status_labels["Web password"].pack(anchor="w", pady=(4, 0))
-        # users
-        _ak_tk_line(sbody, tr("Users"))
-        uf = tk.Frame(sbody, bg=C["panel"]); uf.pack(fill="x")
+        # users - title «Users (n)»
+        uf = _ak_tk_fold(sbody, "👥 " + tr("Users"))
         _ak_tk_users(app, uf)
-        # app keys
-        _ak_tk_line(sbody, tr("App keys"))
-        ttk.Label(sbody, text=tr("ak-note"), style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(2, 0))
-        kf = tk.Frame(sbody, bg=C["panel"]); kf.pack(fill="x")
+        # trusted devices (like the web page: an own fold next to the users, only with a web password)
+        if web_pw_active():
+            _ak_tk_trusted(_ak_tk_fold(sbody, "🔐 " + tr("Trusted devices")))
+        # app keys - title «App keys (n)»
+        af = _ak_tk_fold(sbody, "🔑 " + tr("App keys"))
+        ttk.Label(af, text=tr("ak-note"), style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(2, 0))
+        kf = tk.Frame(af, bg=C["panel"]); kf.pack(fill="x")
+        kf.mw_title = af.mw_title
         _ak_tk_keys(app, kf)
-    app.status_labels["App keys"] = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=330, justify="left")
-    app.status_labels["App keys"].pack(anchor="w", pady=(4, 0))
     # security check (before: only on the web page Tools)
-    _ak_tk_line(sbody, tr("Security check"))
-    ttk.Label(sbody, text=tr("What can be reached from the network or the internet, and what is risky."), style="Mut.TLabel",
+    cf = _ak_tk_fold(sbody, "🛡 " + tr("Security check"))
+    ttk.Label(cf, text=tr("What can be reached from the network or the internet, and what is risky."), style="Mut.TLabel",
               wraplength=330, justify="left").pack(anchor="w", pady=(2, 0))
-    res = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=330, justify="left")
+    res = ttk.Label(cf, text="", style="Mut.TLabel", wraplength=330, justify="left")
 
     def paint():
         try:
@@ -472,9 +511,26 @@ def _ak_tk_security(app, sbody):
                    + (("\n" + datetime.fromtimestamp(s["t"]).strftime("%d.%m. %H:%M")) if s["t"] and not s["running"] else ""))
         if s["running"]:
             app.root.after(1500, paint)
-    ttk.Button(sbody, text="🛡 " + tr("Check now"), command=lambda: (seccheck_start(), app.root.after(300, paint))).pack(fill="x", pady=(6, 0))
+    ttk.Button(cf, text="🛡 " + tr("Check now"), command=lambda: (seccheck_start(), app.root.after(300, paint))).pack(fill="x", pady=(6, 0))
     res.pack(anchor="w", pady=(4, 0))
     paint()
+    # the status line of users / app keys: under the folds (4.95.1 - an empty line between two folds would look like a gap)
+    app.status_labels["App keys"] = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=330, justify="left")
+    app.status_labels["App keys"].pack(anchor="w", pady=(4, 0))
+
+
+def _ak_tk_trusted(box):
+    """the trusted devices (042) to read - renaming, merging and removing stay on the web page"""
+    groups = trust_groups()
+    box.mw_title("🔐 " + tr("Trusted devices") + f" ({len(groups)})")
+    for g_ in groups:
+        seen = datetime.fromtimestamp(g_["seen"]).strftime("%d.%m. %H:%M") if g_.get("seen") else tr("never")
+        tk.Label(box, text="📱 " + str(g_["name"]) + " · " + ", ".join(g_["users"]) + "\n   " + tr("last used") + " " + seen,
+                 bg=C["panel"], fg=C["mut"] if g_.get("old") else C["txt"], anchor="w", justify="left").pack(fill="x", pady=(4, 0))
+    if not groups:
+        ttk.Label(box, text=tr("No trusted devices yet."), style="Mut.TLabel").pack(anchor="w", pady=(4, 0))
+    ttk.Label(box, text=tr("Rename, merge or remove devices: on the web page (Settings → Security → Trusted devices)."),
+              style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(6, 0))
 
 
 def _ak_tk_users(app, box):
@@ -482,6 +538,8 @@ def _ak_tk_users(app, box):
     Own rights, time window and push per user are set on the web page (Settings → Security → Users)."""
     for w in box.winfo_children():
         w.destroy()
+    if getattr(box, "mw_title", None):                   # 4.95.1: the fold «Users (n)» (like usersLoad on the web, 639wh)
+        box.mw_title("👥 " + tr("Users") + f" ({len(CFG['users'])})")
     if not web_pw_active():
         ttk.Label(box, text="⚠ " + tr("set the web password first (it is the administrator)"), style="Mut.TLabel", wraplength=330).pack(anchor="w", pady=(4, 0))
         return
@@ -530,6 +588,8 @@ def _ak_tk_users(app, box):
 def _ak_tk_keys(app, box):
     for w in box.winfo_children():
         w.destroy()
+    if getattr(box, "mw_title", None):                   # 4.95.1: the fold «App keys (n)» (like akLoad on the web, 639wh)
+        box.mw_title("🔑 " + tr("App keys") + f" ({len(appkey_list())})")
     for k in appkey_list():
         r = tk.Frame(box, bg=C["panel"]); r.pack(fill="x", pady=(4, 0))
         seen = datetime.fromtimestamp(k["seen"]).strftime("%d.%m. %H:%M") if k["seen"] else tr("never")

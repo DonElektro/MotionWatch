@@ -5,7 +5,7 @@
 #@   Programmtext in der ZIP (WH_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/sicherheit_klappen_test.py
+#@ Tests: werkzeuge/sicherheit_klappen_test.py, werkzeuge/sicherheit_klappen_fenster_test.py
 #@ Entscheide: «Das neue Benutzermenü ist viel zu lange, bitte die einzelnen Unterteile einklappbar machen» (Besitzer 15.12.2026 09:49);
 #@   Plan mit Codewort 09:51: jeder Unterteil einklappbar wie in der Werkstatt, Titel mit Anzahl, ab Werk alles zu, der Browser merkt
 #@   sich auf / zu (Neuzeichnen, Neuladen, «Meine Ansicht»), beim Drucken / PDF alles offen; Simulator hat keine solche Seite
@@ -41,19 +41,24 @@ if "/*WKFOLD*/" not in WEB_PAGE and "WK_JS" in globals():
 _HELP_SECF = {
     "de": "<b>Einklappen:</b> in Einstellungen → Passwort &amp; Benutzer sind die Teile (Verschlüsselte Verbindung, Web-Passwort, Benutzer, "
           "Vertrauenswürdige Geräte, App-Schlüssel, Sicherheits-Check) zugeklappt – Titel mit ▸ antippen klappt auf, die Zahl in Klammern sagt, "
-          "wie viele Einträge drin sind. Der Browser merkt sich, was offen ist; beim Drucken / PDF ist alles offen.",
+          "wie viele Einträge drin sind. Der Browser merkt sich, was offen ist; beim Drucken / PDF ist alles offen. Im Pi-Fenster (ab 4.95.1) "
+          "genauso – dort ist nach einem Neustart wieder alles zu.",
     "en": "<b>Folding:</b> in Settings → Password &amp; users the parts (Encrypted connection, Web password, Users, Trusted devices, App keys, "
           "Security check) are folded – tap the title with ▸ to open it, the number in brackets tells how many entries are inside. The browser "
-          "remembers what is open; when printing / PDF everything is open.",
+          "remembers what is open; when printing / PDF everything is open. In the window on the Pi (from 4.95.1) the same - "
+          "there everything is folded again after a restart.",
     "fr": "<b>Replier :</b> dans Réglages → Mot de passe et utilisateurs, les parties (Connexion chiffrée, Mot de passe web, Utilisateurs, "
           "Appareils de confiance, Clés d'app, Contrôle de sécurité) sont repliées – toucher le titre avec ▸ pour l'ouvrir, le nombre entre "
-          "parenthèses indique le nombre d'entrées. Le navigateur se souvient de ce qui est ouvert ; à l'impression / en PDF, tout est ouvert.",
+          "parenthèses indique le nombre d'entrées. Le navigateur se souvient de ce qui est ouvert ; à l'impression / en PDF, tout est ouvert. "
+          "Dans la fenêtre du Pi (dès 4.95.1) pareil – là, tout est de nouveau replié après un redémarrage.",
     "it": "<b>Comprimere:</b> in Impostazioni → Password e utenti le parti (Connessione cifrata, Password web, Utenti, Dispositivi fidati, "
           "Chiavi app, Controllo di sicurezza) sono chiuse – toccare il titolo con ▸ per aprirle, il numero tra parentesi dice quante voci "
-          "contengono. Il browser ricorda cosa è aperto; in stampa / PDF è tutto aperto.",
+          "contengono. Il browser ricorda cosa è aperto; in stampa / PDF è tutto aperto. Nella finestra del Pi (da 4.95.1) lo stesso – "
+          "lì dopo un riavvio è tutto di nuovo chiuso.",
     "rm": "<b>Plegar:</b> en Parameters → Pled-clav ed utilisaders èn las parts (Colliaziun criptada, Pled-clav web, Utilisaders, Apparats "
           "fidads, Clavs d'app, Controlla da segirezza) plegadas – tutgar il titel cun ▸ l'avra, il dumber en parantesas di quantas "
-          "endataziuns ch'èn en. Il navigatur sa regorda tge ch'è avert; cun stampar / PDF è tut avert.",
+          "endataziuns ch'èn en. Il navigatur sa regorda tge ch'è avert; cun stampar / PDF è tut avert. En la fanestra dal Pi (a partir da "
+          "4.95.1) medem – là è tut puspè plegà suenter in reaviar.",
 }
 
 
