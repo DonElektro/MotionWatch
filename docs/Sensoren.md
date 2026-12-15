@@ -78,18 +78,22 @@ Unter *Sensoren → ⛈ Sturmwarnung*. Du bekommst eine Push-Nachricht, höchste
 - Die Position kommt in Fotos und Videos und stellt den Ort für Sonnenauf- und -untergang ein. Ein Handy ist dann nicht mehr nötig.
 
 **Diebstahl-Ortung:** Ist MoveEye scharf, merkt es sich die Position. Wird das Gerät weiter als die eingestellte Distanz weggetragen (Standard 150 m), gibt es einen Diebstahl-Alarm. Danach kommt **alle 5 Minuten die Position mit Kartenlink**, bis du unscharf schaltest.
-Damit das unterwegs funktioniert, braucht der Pi eine Internetverbindung, also den **LTE-Stick**, und Strom, also Powerbank oder UPS. Mit eingerichtetem SMS-Versand kommt der Alarm auch als SMS.
+Damit das unterwegs funktioniert, braucht der Pi eine Internetverbindung, also den **LTE-Stick**, und Strom – den liefert der eingebaute Akku (Geekworm X1206). Mit eingerichtetem SMS-Versand kommt der Alarm auch als SMS.
 
 ## 9. Solarpanel und Nacht-Prognose (ab Version 2.62.0)
 
-- Ein **INA219-Strommesser** (das kleine blaue Modul, ca. 5 Fr.) kommt in die Plus-Leitung zwischen Panel und Laderegler: Panel-Plus an **VIN+**, **VIN−** zum Laderegler. Dazu VCC an 3,3 V, GND, SDA und SCL an den I2C-Pins des Pi.
+- Ein **INA219-Strommesser** – ab Werk eingestellt ist das **Gravity INA219** (DFRobot SEN0291, Bastelgarage 421023, ca. 13 Fr.) mit
+  **0,01-Ohm-Shunt** – kommt in die Plus-Leitung zwischen Panel und Ladebuchse (dahinter der DC-Eingang des X1206): Panel-Plus an
+  **VIN+**, **VIN−** weiter zur Ladebuchse. Dazu VCC an 3,3 V, GND, SDA und SCL an den I2C-Pins des Pi.
+- Nur ein **12-V-Panel**: der X1206 nimmt an der Ladebuchse 9–18 V; Panels mit mehr Leerlaufspannung passen nicht.
 - Die Adresse stellst du mit der Lötbrücke A1 (bzw. dem DIP-Schalter) auf **0x44** ein – das ist auch die Einstellung ab Werk.
   Die anderen Adressen sind in MoveEye schon belegt: **0x40** Wärmebildkamera (Thermal-90), **0x41** Servo-Board (PCA9685),
   **0x36** Akku-Platine Geekworm X1206 (MAX17043); bei älteren Geräten **0x2D** UPS HAT (E) bzw. **0x42** älterer UPS HAT (INA219).
-- Das Modul misst bis etwa 26 V und 3,2 A. Für grössere Panels braucht es einen anderen Shunt-Widerstand; den Wert kannst du einstellen.
+- Das Modul misst Spannungen bis 26 V. Den Shunt-Wert (ab Werk 0,01 Ohm) kannst du einstellen – z. B. 0,1 Ohm für das ältere blaue
+  Billig-Modul (misst damit bis 3,2 A).
 - Angezeigt werden Watt, Volt, Ampere, der Ertrag von heute und die Spitze des Tages.
 
-**Nacht-Prognose:** Mit einem Akku-Wert (UPS-HAT oder Powerbank-Kapazität unter *Akku*) rechnet MoveEye aus, ob der Akku beim aktuellen Verbrauch bis Sonnenaufgang reicht. Am Abend kommt eine Push-Nachricht, wenn es knapp wird.
+**Nacht-Prognose:** Mit dem Akku-Wert (Geekworm X1206: Kapazität einer Zelle unter *Akku*; ältere Geräte: UPS HAT) rechnet MoveEye aus, ob der Akku beim aktuellen Verbrauch bis Sonnenaufgang reicht. Am Abend kommt eine Push-Nachricht, wenn es knapp wird.
 
 ## Was beim Alarm passiert
 

@@ -315,7 +315,7 @@ def zusammensetzen():
 # ---------------------------------------------------------------------------- Zusatzdaten (moveeye_daten_X_Y_Z.zip)
 ZD_MIN = 4096                       # literals from this size (bytes of source) are moved out
 ZD_MIN_KLEIN = 1024                 # 3.59.0: pure static content (translations, manual, web pages / JS / CSS) from this size
-ZD_NEU = 30                         # the list of changes in the file keeps the entries of the newest 30 versions
+ZD_NEU = 20                         # the list of changes in the file keeps the entries of the newest 20 versions (owner 15.12.2026: was 30, the main file needs room)
 ZD_KEEP_PARTS = ("000_", "010_", "012_", "020_")   # head, basics, loader, settings: always in the file
 # tables the core needs (settings schema, German texts, menu structure, guides with index access) stay in the file
 ZD_KEEP_NAMES = {"CFG", "TOGGLES", "SLIDERS", "TEXTS", "SECTIONS", "DE", "QUICK_GUIDE", "MENU_SHORT", "GUIDE_TIPS", "_DETAIL",

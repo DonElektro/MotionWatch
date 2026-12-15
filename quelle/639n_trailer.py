@@ -2,7 +2,7 @@
 #@ Thema: programm, simulator, web
 #@ Einstieg: trl_page() (/sim/trailer), trl_do() (/api/trailer), trl_plan(), _639n_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (TRL_PY,
 #@   zd_exec)
-#@ Überschreibt: App._build_section (639m)
+#@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/trailer_test.gd, trl_selftest
 #@ Entscheide: Trailer der Geschichten (Besitzer 31.10.2026); Sprachausgabe im Browser, beste Stimme der Sprache (31.10.2026);
@@ -507,10 +507,7 @@ VF_PAGE = VF_PAGE.replace("function vfPaint(j) {\n  S = j || {};", "function vfP
 _VF_KEYS.extend(["Sound on", "Sound off"] + _SPK_KEYS)
 _TRL_DE_JS = json.dumps({k: DE.get(k, k) for k in ("Trailer Grossvater", "Trailer Maggie", "Developer")}, ensure_ascii=False)
 
-# Settings → Developer (web 530 devExtras): the two trailers on top of the list (the window 639c: see below)
-WEB_PAGE = WEB_PAGE.replace('[["🧪", "Test bench and test run", "/sim#c-test"]',
-                            '[["🎬", "Trailer Grossvater", "/sim/trailer?id=grossvater"], ["🎬", "Trailer Maggie", "/sim/trailer?id=maggie"], '
-                            '["🧪", "Test bench and test run", "/sim#c-test"]', 1)
+# Settings → Developer: the two trailers are no rows there any more (owner 15.12.2026; web 530 devExtras, window 639c) - /sim/trailer stays
 WEB_PAGE = WEB_PAGE.replace("</body>", "<script>Object.assign(I18N.de, " + _TRL_DE_JS + ");</script></body>", 1)
 
 def trl_page():
@@ -556,18 +553,7 @@ def _639n_routes(app, reply, body):                       # + 639n: /sim/trailer
 ROUTE_HOOKS.append(_639n_routes)                          # Phase 2 (P8a): the web routes of this part, in part order (550)
 
 
-if GUI_OK:                                                # the window: the two trailers in the developer part (639c)
-    _trl_tk_build_section_base = App._build_section
-
-    def _trl_tk_build_section(self, sec, sbody, settings_parent=None):
-        r = _trl_tk_build_section_base(self, sec, sbody, settings_parent)
-        if sec == "Developer":
-            for tid, nm in (("grossvater", "Trailer Grossvater"), ("maggie", "Trailer Maggie")):
-                ttk.Button(sbody, text="🎬 " + tr(nm) + " ›", command=lambda u="/sim/trailer?id=" + tid: self._open_page(u)).pack(fill="x", pady=(4, 0))
-        return r
-
-    # wraps: App._build_section (after 639m)
-    App._build_section = _trl_tk_build_section
+# the window: no trailer rows in the developer part any more (owner 15.12.2026, before: a wrapper of App._build_section)
 
 
 def trl_selftest():
@@ -591,7 +577,7 @@ def trl_selftest():
     html = trl_page()
     assert "/sim/view.jpg?" in html and "bare=1&" in html and "/api/trailer" in html and "<!--NAV-->" not in html
     assert 'id="c-devquick"' not in SIM_PAGE and "/sim/trailer?id=" not in SIM_PAGE   # Besitzer 01.11.2026: no quick card on «Sim»
-    assert "/sim/trailer?id=grossvater" in WEB_PAGE
+    assert "/sim/trailer?id=grossvater" not in WEB_PAGE   # 15.12.2026 (owner): no row on the developer page any more
     assert "speechSynthesis" in html and "spkTick(S" in html and "wakeLock" in html
     assert "spk-tap" in html and "spkUnlock" in html and "taSync(S)" in html and "/sim/trailer_ton/" in html and "/api/trailer?plan=1" in html
     assert "bare ? \"bare=1&\"" in html                    # the browser picture without the PC's buttons only while the film runs

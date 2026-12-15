@@ -74,7 +74,7 @@ MORE_GROUPS = (
     ("play", "Play area", ('href="/play"', 'href="/party"')),
     ("ask", "Questions & assistants", ('href="/blinki"', 'href="/help"', 'id="m-tips"')),
     ("help", "Help & print", ('href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
-    ("device", "Tools & device", ('href="/tools"', 'id="m-walk"', 'href="/homepage"', 'href="/hp-selbst"', 'id="m-fb"', 'id="m-about"')),
+    ("device", "Tools & device", ('href="/tools"', 'id="m-walk"', 'href="/wandern/video"', 'href="/homepage"', 'href="/hp-selbst"', 'id="m-fb"', 'id="m-about"')),
 )
 MORE_REST = ("other", "More topics")                       # the place of entries without a mark (before 06.12.2026: the end of «Gerät»)
 
