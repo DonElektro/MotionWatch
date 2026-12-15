@@ -6,7 +6,9 @@
 Lädt das gebaute Programm (mit Zusatzdatei) als Modul, setzt einen Wegwerf-Ordner und einen falschen Kartendienst auf 127.0.0.1
 (RainViewer-Liste + Radar-Kacheln, NASA-GIBS-Kacheln, EUMETView-WMS, Open-Meteo) und prüft:
   1. eine Runde holt Grundkarte, 3 Radarbilder (zusammengesetzt aus Kacheln, Ausschnitt 512 px um den Ort), Satellit, Wind (5 × 5),
-     Vorhersage; Vorschaubilder; die zweite Runde holt nichts doppelt (Intervalle);
+     Temperatur (5 × 5, gleiche Abfrage wie der Wind, 4.98.0), Vorhersage; Vorschaubilder; die zweite Runde holt nichts doppelt;
+  1b. Satellit (4.98.0): neuestes Bild laut GetCapabilities mit TIME holen, unter seiner Bildzeit speichern, gleiche Zeit nicht
+     doppelt, neue Zeit = neues Bild; alter Dienst ohne Zeiten: gleiches Bild auch nach Neustart nicht nochmals;
   2. Warnungen: Regen kommt näher (aus den Radarbildern, 60 -> 30 -> 12 km), Gewitter (Wettercode der Vorhersage) -> Push mit
      «WETTERWARNUNG»; Sperrzeit: kein zweites Mal; Test-Warnung;
   3. offline: Fehler gemerkt, die gespeicherten Bilder bleiben, die Seite zeigt sie weiter;
@@ -60,6 +62,8 @@ class Dienst:
         kmpx = 40075.016 * __import__("math").cos(__import__("math").radians(LAT)) / (256 * 128)
         self.dist = {"a1": 60 / kmpx, "a2": 30 / kmpx, "a3": 12 / kmpx}
         self.hits = []
+        self.sat_times = None                          # None = no GetCapabilities (old server); else the list of picture times
+        self.sat_asked = []
         dienst = self
 
         class H(http.server.BaseHTTPRequestHandler):
@@ -107,14 +111,25 @@ class Dienst:
         if p.startswith("/gibs/lines/"):
             im = np.zeros((256, 256, 4), np.uint8); cv2.line(im, (0, 128), (255, 128), (255, 255, 255, 255), 2)
             return 200, "image/png", self.png(im)
+        if p == "/mtg_fd/rgb_geocolour/ows":
+            if self.sat_times is None or q.get("request") != "GetCapabilities":
+                return 404, "text/plain", b"no"
+            dim = ",".join(self.sat_times)
+            return 200, "text/xml", ('<?xml version="1.0"?><WMS_Capabilities><Capability><Layer><Name>rgb_geocolour</Name>'
+                                     '<Dimension name="time" default="%s" units="ISO8601">%s</Dimension></Layer></Capability>'
+                                     '</WMS_Capabilities>' % (self.sat_times[-1], dim)).encode()
         if p == "/wms":
             if q.get("crs") != "EPSG:3857" or q.get("width") != "512" or len(q.get("bbox", "").split(",")) != 4:
                 return 200, "application/vnd.ogc.se_xml", b"<ServiceException>bad request</ServiceException>"
-            return 200, "image/jpeg", self.jpg(np.full((512, 512, 3), (200, 200, 200), np.uint8))
+            self.sat_asked.append(q.get("time"))
+            # like EUMETView: without TIME always the same (default) picture; with TIME the picture of that time
+            g = 200 if not q.get("time") else 40 + (sum(map(ord, q["time"])) * 37) % 200
+            return 200, "image/jpeg", self.jpg(np.full((512, 512, 3), (g, g, g), np.uint8))
         if p == "/om":
             if "current" in q:
                 n = len(q["latitude"].split(","))
-                return 200, "application/json", json.dumps([{"current": {"wind_speed_10m": 10 + i, "wind_direction_10m": 270}} for i in range(n)]).encode()
+                return 200, "application/json", json.dumps([{"current": {"wind_speed_10m": 10 + i, "wind_direction_10m": 270, "temperature_2m": -2.0 + i}}
+                                                            for i in range(n)]).encode()
             import datetime as dt
             now = dt.datetime.now().replace(minute=0, second=0, microsecond=0)
             off = int(round((dt.datetime.now() - dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)).total_seconds() / 60.0)) * 60
@@ -193,6 +208,11 @@ def main():
         ok(os.path.isfile(os.path.join(root, "basis.jpg")) and os.path.isfile(os.path.join(root, "linien.png")), "Grundkarte + Grenzen")
         ok(m.wx_frames(win["key"], "radar") == [t for t, _k in d.frames], "3 Radarbilder mit ihren Zeiten")
         ok(len(m.wx_frames(win["key"], "sat")) == 1 and len(m.wx_frames(win["key"], "wind")) == 1, "Satellit und Wind gespeichert")
+        tf = m.wx_frames(win["key"], "temp")
+        ok(tf == m.wx_frames(win["key"], "wind"), "Temperatur-Karte stündlich mit dem Wind (keine eigene Abfrage): %s" % tf)
+        tj = json.load(open(os.path.join(root, "temp", "%d.json" % tf[0])))
+        ok(tj["n"] == 5 and len(tj["c"]) == 25 and tj["c"][0] == -2.0 and tj["c"][24] == 22.0, "Temperatur 5 × 5 in °C")
+        ok(sum(1 for h in d.hits if h == "/om") == 2, "Open-Meteo: weiter nur 2 Abfragen pro Stunde (Vorhersage + Punkte)")
         ok(len(os.listdir(os.path.join(root, "mini-radar"))) == 3 and len(os.listdir(os.path.join(root, "mini-sat"))) == 1, "Vorschaubilder")
         im = d.cv2.imread(os.path.join(root, "radar", "%d.png" % d.frames[-1][0]), d.cv2.IMREAD_UNCHANGED)
         ok(im is not None and im.shape == (512, 512, 4), "Radarbild 512 × 512 mit Alpha")
@@ -215,6 +235,31 @@ def main():
         ok(len(d.hits) == n, "zweite Runde: nichts geholt (Intervalle)")
         code, ans = m.wx_do({"action": "test"})
         ok(code == 200 and ans["sent"] and "[Test]" in nt.sent[-1][0], "Test-Warnung")
+
+        print("2b. Satellit (Besitzer 15.12.2026: «immer das gleiche Satellitenbild»)")
+        sat0 = m.wx_frames(win["key"], "sat")
+        m.WX["due"] = {}; m.WX["sat_md5"] = ""                  # like after a restart of MoveEye
+        m.wx_sat(win, m.wx_cfg())
+        ok(m.wx_frames(win["key"], "sat") == sat0, "alter Dienst ohne Zeiten: dasselbe Bild auch nach Neustart nicht nochmals gespeichert")
+        iso = lambda e: time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(e))
+        t1 = int(time.time()) // 600 * 600 - 1200
+        d.sat_times = [iso(t1 - 1200), iso(t1 - 600), iso(t1)]
+        d.sat_asked.clear()
+        ok(m.wx_sat(win, m.wx_cfg()) == 1 and d.sat_asked == [iso(t1)], "neuestes Bild mit TIME geholt: %s" % d.sat_asked)
+        ok(t1 in m.wx_frames(win["key"], "sat") and os.path.isfile(os.path.join(root, "mini-sat", "%d.jpg" % t1)), "unter seiner Bildzeit gespeichert (+ Vorschau)")
+        ok(m.wx_sat(win, m.wx_cfg()) == 0 and d.sat_asked == [iso(t1)], "gleiche Bildzeit: nichts nochmals geholt")
+        d.sat_times.append(iso(t1 + 600))
+        ok(m.wx_sat(win, m.wx_cfg()) == 1 and d.sat_asked[-1] == iso(t1 + 600), "neue Bildzeit: neues Bild")
+        F = m.wx_frames(win["key"], "sat")
+        a_ = open(os.path.join(root, "sat", "%d.jpg" % t1), "rb").read(); b_ = open(os.path.join(root, "sat", "%d.jpg" % (t1 + 600)), "rb").read()
+        ok(len(F) == len(sat0) + 2 and a_ != b_, "verschiedene Zeiten = verschiedene Bilder")
+        d.sat_times = ["%s/%s/PT10M" % (iso(t1 - 86400), iso(t1 + 1200))]
+        ok(m.wx_sat_newest(m.wx_cfg()) == (t1 + 1200, iso(t1 + 1200)), "Zeitraum «Start/Ende/PT10M»: Ende = neuestes")
+        d.sat_times = [iso(t1 + 1200), iso(int(time.time()) + 86400)]
+        ok(m.wx_sat_newest(m.wx_cfg())[0] == t1 + 1200, "Zeit in der Zukunft wird nicht genommen")
+        st = m.wx_state("view")
+        ok(st["frames"]["sat"] == F and F[-1] == t1 + 600, "Liste der Seite aktualisiert (neuestes zuletzt)")
+        d.sat_times = None
 
         print("3. offline")
         m.WX_URL.update(rv="http://127.0.0.1:9/x", sat="http://127.0.0.1:9/x", om="http://127.0.0.1:9/x")
@@ -257,7 +302,13 @@ def main():
         ok(cl.get("/wetter/bild/%s/basis/basis.jpg" % win["key"]).status_code == 200, "Grundkarte ausliefern")
         ok(all(cl.get(u).status_code == 404 for u in ("/wetter/bild/../x/sat/1.jpg", "/wetter/bild/%s/sat/..%%2Fvorhersage.json" % win["key"],
                                                         "/wetter/bild/%s/wind/%d.json" % (win["key"], f), "/wetter/bild/7_1_1/sat/1765650000.jpg")), "falsche Namen: 404")
+        tf = m.wx_frames(win["key"], "temp")[0]
+        j = cl.get("/api/wetter?temp=%d" % tf, headers={"X-Rolle": "view"}).get_json()
+        ok(j.get("temp") and len(j["temp"]["c"]) == 25 and "temp" in j["frames"], "/api/wetter?temp= liefert die Temperatur-Karte")
         html = cl.get("/wetter").get_data(as_text=True)
+        tabs = re.findall(r'data-k="(\w+)" role="tab"', html)
+        ok(tabs == ["radar", "temp", "sat", "wind", "fc"], "Reiter: Regenradar · Temperatur · Satellit · Wind · Vorhersage: %s" % tabs)
+        ok('id="wx-fc7"' in html and 'id="wx-hours"' in html and "Temperatur am Standort" in html, "Tagesansicht + Temperatur-Texte auf der Seite")
         ok("Regenradar" in html and "/*WXDE*/" not in html and "/*COMMON*/" not in html, "Seite mit deutschen Texten")
         ok("rainviewer.com" in html and "EUMETSAT" in html and "open-meteo.com" in html and "NASA GIBS" in html, "Quellen sichtbar")
         if shutil.which("node"):
@@ -269,7 +320,8 @@ def main():
         ok(mg.find('href="/claude"') < mg.find('href="/wetter"') < mg.find('class="mg mg-play"'), "Mehr › Unterwegs: Wetter nach Claude")
         ok(("⛅", "Weather", m.wx_tk_open) in m.TK_MORE_PAGES, "Fenster: Knopf unter Mehr")
         for L in ("fr", "it", "rm"):
-            ok(m.TRX[L].get("Rain radar") and 'id="wetter"' in m.HELP_X.get(L, ""), "Texte + Anleitung " + L)
+            ok(m.TRX[L].get("Rain radar") and m.TRX[L].get("Temperature at the place") and 'id="wetter"' in m.HELP_X.get(L, "")
+               and "🌡" in m.HELP_X[L], "Texte + Anleitung " + L)
         c = dict(m.wx_cfg(), mb=0)
         m.wx_tidy(c)
         ok(not m.wx_frames(win["key"], "radar") and os.path.isfile(os.path.join(root, "basis.jpg")), "über der MB-Grenze: Bilder weg, Grundkarte bleibt")
