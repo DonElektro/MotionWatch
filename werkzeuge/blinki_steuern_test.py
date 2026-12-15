@@ -366,7 +366,7 @@ def teil_b(datei, tmp, bilder):
             for name, vp, mob in (("handy", {"width": 390, "height": 844}, True), ("pc", {"width": 1280, "height": 900}, False)):
                 ctx = br.new_context(viewport=vp, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob, color_scheme="dark",
                                      http_credentials={"username": "admin", "password": K.PW}, locale="de-CH")
-                pg = ctx.new_page(); errs = []
+                ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
                 pg.on("pageerror", lambda e: errs.append(str(e)))
                 pg.goto(base + "/blinki", wait_until="domcontentloaded")
                 pg.wait_for_function("() => document.querySelectorAll('#bk-modes button').length >= 2", timeout=30000)
@@ -453,6 +453,12 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
     print("Blinki steuert: " + ("OK" if not FEHLER else "%d FEHLER" % len(FEHLER)))
     return 1 if FEHLER else 0
+
+
+# 639wl (4.96.0): long pages are folded at the first visit (Einstellungen, Morse, Blinki, Gästeseite) - this test needs their content visible
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open]), details[data-lk]:not([open]),"
+          " details.lki:not([open]), details.bks-g:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
 
 
 if __name__ == "__main__":

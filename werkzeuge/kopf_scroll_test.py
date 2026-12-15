@@ -104,14 +104,14 @@ def main():
                 ctx = br.new_context(viewport={"width": vp[0], "height": vp[1]}, is_mobile=mobil, has_touch=mobil,
                                      device_scale_factor=2 if mobil else 1,
                                      http_credentials={"username": "admin", "password": PASSWORT})
-                pg = ctx.new_page()
+                ctx.add_init_script(LK_AUF); pg = ctx.new_page()
                 pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
                 lauf(pg, a, pruef, base, name, pfad, sel)
                 ctx.close()
             # «Bewegung reduzieren»: keine Animation
             ctx = br.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce",
                                  http_credentials={"username": "admin", "password": PASSWORT})
-            pg = ctx.new_page()
+            ctx.add_init_script(LK_AUF); pg = ctx.new_page()
             pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
             pg.goto(base + "/settings", wait_until="domcontentloaded")
             warte(pg, "() => !!window.MWKS")
@@ -234,6 +234,12 @@ def lauf(pg, a, pruef, base, name, pfad, sel):
         pg.evaluate("() => scrollTo(0, 0)")
     e = ruhig()
     pruef(e["top"] == 0 and not e["away"], "%s: am Seitenanfang ist der Kopf da (%s)" % (name, e))
+
+
+# 639wl (4.96.0): long pages are folded at the first visit (Einstellungen, Morse, Blinki, Gästeseite) - this test needs their content visible
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open]), details[data-lk]:not([open]),"
+          " details.lki:not([open]), details.bks-g:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 
 - `werkstatt.gd`: die Reiterzeile ist ein `HFlowContainer` (vorher `ScrollContainer` + `HBoxContainer`) – wie MoveEye 4.96.0 (639w `.tabs` ab
   Tablet-Breite `flex-wrap`, Besitzer 15.12.2026 12:46). Die Knöpfe heissen weiter `_w["tab_<id>"]`.
+- `werkstatt_v6.gd build_sel`: «Auswahl» ist eine Klappe (`WK.fold(box, "v6-ms", …, false)`, wie MoveEye 639wd `wk-v6-ms`); `_ui["sel_box"]` bleibt sichtbar. `werkstatt_kopf.gd build_ui`: «Kopf bewegen» ebenso (`WK.fold(box, "v6-kopf", …)`, MoveEye `wk-v6-kopf`).
 
 ## NEU 3.104.0 (real-v7-beta2, 15.12.2026): Gehäuse v7 Beta-2 – Regenhaube 42 + U-Teil 45, Knopf «Regenhaube»
 

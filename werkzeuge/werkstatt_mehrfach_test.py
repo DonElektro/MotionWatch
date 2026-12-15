@@ -173,6 +173,7 @@ def browser(ws, a, ok):
                 if not pg.evaluate("() => document.body.classList.contains('v6')"):
                     pg.click("#g-case-v6")
                 warte_v6(pg)
+                pg.evaluate("() => { const d = document.getElementById('wk-v6-ms'); if (d) d.open = true; }")   # 639wl (4.96.0): «Auswahl» is a fold, closed at first
                 acc = acc_farbe(pg)
                 i0 = pg.evaluate(INFO)
                 n0 = len(i0["visible"])
@@ -297,6 +298,7 @@ def browser(ws, a, ok):
                         pg.evaluate("k => { langSet(k); }", "fr")
                     pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info && LANG === 'fr'", timeout=90000)
                     warte_v6(pg)
+                    pg.evaluate("() => { const d = document.getElementById('wk-v6-ms'); if (d) d.open = true; }")   # 639wl (4.96.0): «Auswahl» is a fold, closed at first
                     ok(pg.locator("#v6-only").inner_text().strip() == "Seulement la sélection" and pg.locator("#v6-clear").inner_text().strip() == "Vider la sélection"
                        and pg.locator("#v6-gr-kleb").inner_text().strip().startswith("Supports collés"), name + ": Französisch")
                     with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
