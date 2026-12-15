@@ -326,7 +326,8 @@ ZD_KEEP_NAMES = {"CFG", "TOGGLES", "SLIDERS", "TEXTS", "SECTIONS", "DE", "QUICK_
 # eintragen, die nachgeprüft sind: ein Dict {Sprache: Text}, gelesen nur als NAME[lang] in einer Funktion, die die Anleitung
 # zusammensetzt (ohne ZIP gibt _ZDDict "" zurück, die Anleitung selbst steckt auch in der ZIP). Nie Tabellen, die beim
 # Laden des Programms ausgepackt oder indiziert werden (dann stürzt der Start ohne ZIP ab).
-ZD_KLEIN_NAMEN = {"_HELP_FOTAQ", "_HELP_VERLAUF", "_HELP_FUNNEL", "_HELP_LVK", "_HELP_SIMPI", "_HELP_KW", "_HELP_BLINKI"}
+ZD_KLEIN_NAMEN = {"_HELP_FOTAQ", "_HELP_VERLAUF", "_HELP_FUNNEL", "_HELP_LVK", "_HELP_SIMPI", "_HELP_KW", "_HELP_BLINKI",
+                  "INFO_TEXT"}     # 4.97.1: texts of «Über MoveEye» (584) - read only with .get(…) or [] (ohne ZIP: nichts gezeigt)
 ZD_KEEP_PREFIX = ("_HX",)          # the translation tables _HX… also carry the German texts (DE) that the start needs
 # Hauptdatei kleiner, zweite Runde (13.11.2026): Übersetzungen fr / it / rm schon ab ZD_MIN_TR in die ZIP - Tabellen _HX…
 # {Englisch: (de, fr, it, rm)} (das Deutsch bleibt wie bisher in der Datei, _zd_hx) und TRX[…].update({…}) (nur fr / it / rm).

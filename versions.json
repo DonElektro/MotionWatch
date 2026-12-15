@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-15 18:22",
+ "generated": "2026-12-15 20:23",
  "versions": [
   {
-   "version": "4.97.0",
-   "file": "webcam_bewegung_4_97_0.py",
+   "version": "4.97.1",
+   "file": "webcam_bewegung_4_97_1.py",
    "url": "",
-   "sha256": "7bf64dad685da995e6051b6f0e8358b15b118b0415d28d5fb7a344ee6d534494",
-   "date": "2026-12-15 18:22",
-   "notes": "Protokoll: wer wann welche Einstellung geändert hat (eine Zeile pro Einstellung, nach 10 s zusammengefasst, Geheimes nur «geändert», Sammelzeile bei Sicherung / Werkseinstellungen / Umzug) und wer sich angemeldet hat (höchstens 1 pro Stunde und Gerät)",
-   "size": 4039340,
-   "sig": "ede7b3471e377c41e76d35aeec50ce27d72586ee0e1359dd4bfcef7f4e7f94df1f721d4ab3cd68836c87ab94c612bfcbc0c0ac74e138c9d0ab5500f05889c203",
+   "sha256": "7aae9f19a4a0c31bce86459b56d0fe503bb61532f9f160ff85fc9aa346b60548",
+   "date": "2026-12-15 20:22",
+   "notes": "Gästeseite (/info) wieder offen wie in 4.95.1; Einstellungen: jede Gruppe eine Karte mit Symbol, grauer Zeile der ersten Einträge und ▸ / ▾, weniger Abstand, «Selbstdiagnose» gleich (Fenster: Karten mit Rahmen und Symbol); Passwort & Benutzer › Vertrauenswürdige Geräte: «Dasselbe Gerät?» als EINE Karte pro Benutzer + Geräteart mit Häkchen («5 × Mac · Safari (Don) – alle zusammenfassen?»); Über MoveEye: Zahl «Versionen in der Änderungsliste» wieder richtig, 18 neue Meilensteine in der Zeitleiste; «Neu in …» erscheint nach einem Update wieder (seit 4.86.0 leer)",
+   "size": 4040649,
+   "sig": "0402d7cde04de9a95c247bf7eb1348e2fa4d992813222b8a029e68d56c2b3cadf5f21780530e5a972293254799c888d2010fd6d7a4ee1d183841b6b702c3130f",
    "data": {
-    "file": "moveeye_daten_4_97_0.zip",
+    "file": "moveeye_daten_4_97_1.zip",
     "url": "",
-    "sha256": "6c3e66752fff2febe50d4239db45b8d3e2fdc8b3c56f242d4dbd4b442396016e",
-    "size": 25962658,
-    "sig": "8f52b877330b2b7ac82d62128a9071c47de4bb94bde5d7bece4fbf4aa6f608d7cdaaed0c6106cd00a9f61614a23dd3580b2c88c4d092ef39cec9facb72fc770e"
+    "sha256": "12f11364f6647bb28435ac0f2fa716b0dc530e53e471650d026eeace23e1c481",
+    "size": 25983061,
+    "sig": "b239a80cb7a6d59288486cd774544c91696bdd7d4a8d871d8ff3017578be0f4525c76093a0fbefbcb246e15024be1a5db82c95839b97840a75af1602f420170d"
    }
   },
   {

@@ -412,11 +412,12 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1951 Zeilen
+### `000_kopf_aenderungen.py` · 1955 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
 - Themen (CI): programm
+- Tests: `werkzeuge/neu_in_test.py`, `werkzeuge/ueber_moveeye_test.py`
 
 ### `010_grundlagen.py` · 175 Zeilen
 Importe, Version (APP_VERSION), Ordner für Einstellungen.
@@ -484,11 +485,11 @@ Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einm
 - genutzt von: 12 Teilen
 - Themen (CI): programm, rechte
 
-### `042_geraete_fernzugriff.py` · 317 Zeilen
-Vertrauenswürdige Geräte aufräumen (umbenennen, Doppelte zusammenfassen nach Bestätigung, alte grau, mehrere Benutzer pro Gerät, Filter) und «Wer schaut zu?» (Benutzer + Gerät in der Fernzugriff-Meldung, am Pi selbst Programm oder Mensch).
-- Einstieg (Kopf): trust_api() (Route /api/trusted in 550), remote_seen_req() (before_request in 550), remote_who_label() (RemoteMonitor in 090), _um_042 (CFG_MIGRATIONS)
-- Entscheide (Kopf): Besitzer 15.12.2026 08:07 (Codewort): Meldung «👁 Don · Dons iPhone schaut zu»; am Pi: Programme keine Meldung (nur Eintrag in der Liste), ein Mensch höchstens 1 pro Stunde; Doppelte nur als Vorschlag, jedes Zusammenfassen bestätigt der Besitzer, nichts automatisch löschen; alt = über 30 Tage nicht benutzt (grau); mehrere Benutzer pro Gerät sichtbar; Filter nach Benutzer oder Gerät
-- Funktionen: `trust_dev`, `trust_dev_name`, `trust_label_clean`, `_trust_by_id`, `trust_entry_by_h`, `trust_is_old`, `trust_groups`, `trust_suggestions`, `trust_rename`, `trust_merge`, `trust_split`, `trust_nomerge`, `trust_remove_id`, `trust_api`, `remote_who_label`, `_remote_local_file`, `_remote_local_push_t`, `_remote_local_push_save`, `remote_local_seen`, `remote_seen_req`, `_um_042`
+### `042_geraete_fernzugriff.py` · 377 Zeilen
+Vertrauenswürdige Geräte aufräumen (umbenennen, Doppelte zusammenfassen nach Bestätigung – ab 4.97.1 eine Vorschlags-Karte pro Benutzer + Geräteart, alte grau, mehrere Benutzer pro Gerät, Filter) und «Wer schaut zu?» (Benutzer + Gerät in der Fernzugriff-Meldung, am Pi selbst Programm oder Mensch).
+- Einstieg (Kopf): trust_api() (Route /api/trusted in 550; merge / nomerge mit «ids» ab 4.97.1), trust_suggestions(), remote_seen_req() (before_request in 550), remote_who_label() (RemoteMonitor in 090), _um_042 (CFG_MIGRATIONS)
+- Entscheide (Kopf): Besitzer 15.12.2026 08:07 (Codewort): Meldung «👁 Don · Dons iPhone schaut zu»; am Pi: Programme keine Meldung (nur Eintrag in der Liste), ein Mensch höchstens 1 pro Stunde; Doppelte nur als Vorschlag, jedes Zusammenfassen bestätigt der Besitzer, nichts automatisch löschen; alt = über 30 Tage nicht benutzt (grau); mehrere Benutzer pro Gerät sichtbar; Filter nach Benutzer oder Gerät; 4.97.1 (Besitzer 15.12.2026, Codewort 17:39–17:40): Vorschläge «Dasselbe Gerät?» pro Benutzer + Geräteart EINE Karte («5 × Mac · Safari (Don) – alle zusammenfassen?»), Geräte mit Häkchen (alle vorgewählt, abwählbar, «zuletzt gebraucht»), «Nein, verschiedene Geräte» merkt sich jedes Paar der Karte; Fenster nur Anzeige
+- Funktionen: `trust_dev`, `trust_dev_name`, `trust_label_clean`, `_trust_by_id`, `trust_entry_by_h`, `trust_is_old`, `trust_groups`, `_trust_nomerge_map`, `trust_suggestions`, `trust_merge_many`, `trust_rename`, `trust_merge`, `trust_split`, `trust_nomerge`, `trust_nomerge_many`, `trust_remove_id`, `trust_api`, `remote_who_label`, `_remote_local_file`, `_remote_local_push_t`, `_remote_local_push_save`, `remote_local_seen`, `remote_seen_req`, `_um_042`
 - trägt ein: `CFG_MIGRATIONS` ← `_um_042`
 - nutzt: 040_speichern_passwort (save_settings_now, web_pw_active); 090_system_fern_sichtungen (remote_touch)
 - genutzt von: 4 Teilen
@@ -644,7 +645,6 @@ Netz, WLAN suchen und verbinden, QR-Codes.
 ### `120_eigenes_wlan_uhr_ort.py` · 749 Zeilen
 eigenes WLAN, Uhr vom Handy, Ort (GPS) vom Handy.
 - Einstieg (Kopf): health_check(), gps_now(), gps_tag_jpg()
-- Entscheide (Kopf): Kurzanleitung /quick (Besitzer 15.12.2026): eingebauter Akku X1206 statt Powerbank (laden 9–18 V an der Ladebuchse), «Mehr › QR-Codes», «Mehr › Anleitung»
 - Funktionen: `hotspot_password`, `_nm_active_names`, `_hotspot_clients`, `hotspot_refresh`, `hotspot_set`, `hotspot_switch_later`, `_ntp_synced`, `_set_timezone`, `_set_clock`, `gps_set`, `gps_now`, `gps_state`, `exif_gps`, `gps_tag_jpg`, `gps_iso6709`, `gps_tag_video`, `quick_guide_html`, `health_check`, `exif_read_gps`, `rec_gps`, `geo_km`, `places_file`, `places_names`, `places_save`, `place_rename`, `place_lookup`, `place_name`, `places_assign`, `sync_time_from_client`
 - wird überschrieben von: `health_check` → 639u, 639zb … (6 Teile, zuletzt 639zzzzzzzzzzt); `hotspot_switch_later` → 639zzzzzzzu
 - nutzt: 110_netz_wlan (_nm_split, _perm_hint, _run, page_address …); 060_sicherung_schutz_klima (Notifier, outbox_count); 072_servo_planer (servo_blocked, servo_blocked_text); 030_zonen_anwesenheit_zeitplaene (i2c_conflicts); 040_speichern_passwort (web_pw_active); 067_speicherkarte (sdcard_health_item); 080_waermebild_modul (servo_gpio_fallback); 145_selbstheilung (selfheal_health_item) · +7 Teile
@@ -678,13 +678,15 @@ Schutz (Schutz-Stufe, Assistent, Diebstahlschutz, Ampel, Abwesenheit, Eskalation
 - genutzt von: 27 Teilen
 - Themen (CI): alle (Kern)
 
-### `137_neuigkeiten.py` · 127 Zeilen
+### `137_neuigkeiten.py` · 141 Zeilen
 «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster).
-- Einstieg (Kopf): news_state(), news_seen(), news_href()
-- Funktionen: `_news_vt`, `news_entries`, `news_next`, `news_links_on`, `news_target`, `news_href`, `news_hint`, `news_link_item`, `news_state`, `news_seen`
+- Einstieg (Kopf): news_state(), news_seen(), news_href(), changes_doc() (die Änderungsliste, auch für 584)
+- Entscheide (Kopf): 4.97.1 (Besitzer 15.12.2026 19:04): «Neu in …» nach Updates wieder da – eine gemeinsame Funktion für die Änderungsliste
+- Funktionen: `_news_vt`, `changes_doc`, `news_entries`, `news_next`, `news_links_on`, `news_target`, `news_href`, `news_hint`, `news_link_item`, `news_state`, `news_seen`
 - wird überschrieben von: `news_seen` → 639zw, 639zzzv, 639zzzzs; `news_state` → 639zw, 639zzzv, 639zzzzs
-- genutzt von: 7 Teilen
+- genutzt von: 8 Teilen
 - Themen (CI): programm, web
+- Tests: `werkzeuge/neu_in_test.py`
 
 ### `138_makeover_design.py` · 55 Zeilen
 Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole.
@@ -1507,7 +1509,7 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 2 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 4947 Zeilen
+### `530_web_hauptseite.py` · 4960 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
@@ -1571,10 +1573,9 @@ Bergtal · Horror-Modus des 3D-Simulators – seine «Aufnahmen» kommen in den 
 - genutzt von: 1 Teilen
 - Themen (CI): programm, simulator
 
-### `540_web_anleitung_aufnahmen.py` · 1348 Zeilen
+### `540_web_anleitung_aufnahmen.py` · 1341 Zeilen
 Web: Anleitung, Aufnahmen.
 - Einstieg (Kopf): HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg(), SETTING_MOVED (verschobene Einstellung: nur Hinweis, 4.90.1)
-- Entscheide (Kopf): Anleitung nachgeführt (Besitzer 15.12.2026): Akku = Geekworm X1206 V2.0, UPS HAT nur ältere Geräte; Einrichtung über werkzeuge/einrichten.sh + docs/Einrichtung_Raspberry_Pi.md statt pip; «Mehr» nur Beispiele + «und weitere»; keine «(ab X.Y.Z)»-Vermerke
 - Funktionen: `web_specs`, `schema_for_admin`, `web_schema`, `set_cfg`, `_set_cfg_sim`
 - wird überschrieben von: `set_cfg` → 639zzp; `web_schema` → 639c, 639zzzzzzzzz
 - nutzt: 030_zonen_anwesenheit_zeitplaene (sched_user_changed, web_texts); 130_scharf_profile_modi (simple_hidden); 141_makeover_uebungen (sim_ready); 545_simulator_updates (simupd_push)
@@ -2013,18 +2014,18 @@ Einstellungen «Automatische Kopfbewegung» (Teil 162) für Web und Fenster, Ser
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: Selbsttest `kopf_selftest`
 
-### `584_info_rueckmeldung.py` · 570 Zeilen
+### `584_info_rueckmeldung.py` · 597 Zeilen
 Rückmeldung von überall (💬 auf jeder Seite, Fenster, Simulator; Art, Sterne, Bildschirmfoto) und «Über MoveEye» (Geschichte, Entwickler, Zeitleiste, Zahlen).
 - Einstieg (Kopf): fbx_routes() (/fbx/ui.js, /api/about, /api/fbx/…), about_info(), feedback_shot(), FBX_JS, App._feedback / App._about_win
-- Entscheide (Kopf): Rückmeldung von überall und «Über MoveEye» (Wunsch Besitzer, 2.98.33); Dialog in der Hülle von 639zzzzx (Besitzer 09.12.2026)
-- Funktionen: `info_numbers`, `_fbx_n`, `about_info`, `_fbx_jpg`, `feedback_shot`, `fbx_web_shot`, `_pf_fbx`, `_fbx_esc`, `fbx_tx`, `fbx_ui_js`, `fbx_routes`, `_fbx_tk_feedback`, `_fbx_tk_about`, `_fbx_tk_ver_tap`, `fbx_selftest`
+- Entscheide (Kopf): Rückmeldung von überall und «Über MoveEye» (Wunsch Besitzer, 2.98.33); Dialog in der Hülle von 639zzzzx (Besitzer 09.12.2026); 4.97.1 (Besitzer 15.12.2026 18:36): Zahl «Versionen in der Änderungsliste» repariert (info_versions), 18 Meilensteine 3.40–4.87 dazu, keine Klappe (darf lang sein)
+- Funktionen: `info_versions`, `info_numbers`, `_fbx_n`, `about_info`, `_fbx_jpg`, `feedback_shot`, `fbx_web_shot`, `_pf_fbx`, `_fbx_esc`, `fbx_tx`, `fbx_ui_js`, `fbx_routes`, `_fbx_tk_feedback`, `_fbx_tk_about`, `_fbx_tk_ver_tap`, `fbx_selftest`
 - Routen: `/fbx/ui.js`, `/api/about`, `/api/fbx/status`, `/api/fbx/flush (POST)`, `/api/fbx/test (POST)`, `/api/fbx/shot.jpg`
 - ergänzt: `App._feedback`, `App._about_win`, `App._ver_tap`
 - trägt ein: `PAGE_FILTERS` ← `_pf_fbx`
-- nutzt: 370_rueckmeldung_teilen_abschreckung (feedback_flush, feedback_send, feedback_status, feedback_test); 639zj_fertig_kaufen (fertig_paket, fertig_text); 290_simulator_verbindung (_sim_get); 375_gesichter_verpixeln (faces_blur_image); 500_web_seitenbau (app_icon_png)
+- nutzt: 370_rueckmeldung_teilen_abschreckung (feedback_flush, feedback_send, feedback_status, feedback_test); 639zj_fertig_kaufen (fertig_paket, fertig_text); 137_neuigkeiten (changes_doc); 290_simulator_verbindung (_sim_get); 375_gesichter_verpixeln (faces_blur_image); 500_web_seitenbau (app_icon_png)
 - genutzt von: 3 Teilen
 - Themen (CI): programm, web
-- Tests: `werkzeuge/schliessen_alle_test.py` · Selbsttest `fbx_selftest`
+- Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/ueber_moveeye_test.py` · Selbsttest `fbx_selftest`
 
 ### `585_fenster_guide2.py` · 508 Zeilen
 Fenster: Guide 2 – Einrichtung schnell / ausgiebig, Rundgang pro Reiter (Rahmen + Textfeld), «?» bei Einstellungen, Tipp des Tages, «Auf Werkseinstellungen zurücksetzen».
@@ -2223,7 +2224,6 @@ Fenster: Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?�
 ### `600_uebersetzungen_rm.py` · 2040 Zeilen
 Übersetzungen Rätoromanisch, Anleitungen.
 - Einstieg (Kopf): TRX["fr" | "it" | "rm"].update, HELP_X, _HX… (hx_register)
-- Entscheide (Kopf): Anleitung fr / it / rm gleich nachgeführt wie 540 (Besitzer 15.12.2026): X1206 als Standard, einrichten.sh statt pip, keine «(dès / da / a partir da X.Y.Z)»-Vermerke
 - Themen (CI): programm, web
 
 ### `601_uebersetzungen_guide.py` · 100 Zeilen
@@ -2288,10 +2288,10 @@ Anleitung: Ergänzungen in allen Sprachen.
 - Themen (CI): programm, rechte, web
 - Tests: Selbsttest `users_selftest` (041)
 
-### `611a_uebersetzungen_geraete.py` · 39 Zeilen
+### `611a_uebersetzungen_geraete.py` · 40 Zeilen
 Texte der Geräteliste (Vertrauenswürdige Geräte: umbenennen, zusammenfassen, Filter, alte Geräte) und der Fernzugriff-Meldung am Pi – Deutsch, Französisch, Italienisch, Romanisch.
 - Einstieg (Kopf): _HX_GERAETE (hx_register), WEB_PAGE (/*TRUSTDE*/ = deutsche Texte der Karte, Teil 530 trustLoad)
-- Entscheide (Kopf): Besitzer 15.12.2026 08:07 (Teil 042)
+- Entscheide (Kopf): Besitzer 15.12.2026 08:07 (Teil 042); 4.97.1: «pro Benutzer + Geräteart EINE Karte … – alle zusammenfassen?» (Besitzer 15.12.2026, Codewort 17:39–17:40)
 - Themen (CI): hardware, programm, web
 
 ### `612_uebersetzungen_spielA.py` · 19 Zeilen
@@ -2359,7 +2359,7 @@ Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer
 - Funktionen: `_help_sicher3`
 - Themen (CI): programm, rechte, web
 
-### `622_uebersetzungen_info.py` · 137 Zeilen
+### `622_uebersetzungen_info.py` · 156 Zeilen
 Übersetzungen zu 584 (Rückmeldung von überall, «Über MoveEye»).
 - Einstieg (Kopf): _HX_INFO (über hx_register (560): Deutsch + TRX fr / it / rm), _HELP_INFO (Zeilen in HELP_X)
 - Themen (CI): programm, web
@@ -2678,10 +2678,10 @@ der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Si
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/ui_gemeinsam_test.gd` · Selbsttest `_kopf_selftest`
 
-### `639tb_kopf_scroll.py` · 114 Zeilen
+### `639tb_kopf_scroll.py` · 101 Zeilen
 der Kopf fährt beim Scrollen als Ganzes weg und wieder herein (Logo/Version, Reiterleiste, Statusleiste, Unterreiter-Zeile mit Suche).
 - Einstieg (Kopf): _pf_kopf_scroll() (in PAGE_FILTERS), KOPF_SCROLL_CSS / KOPF_SCROLL_JS (window.MWKS: show / hide / away)
-- Entscheide (Kopf): ein Schnitt unter der Unterreiter-Zeile, alles darüber fährt zusammen weg, beim kleinsten Hochscrollen zusammen zurück, am Seitenanfang immer da (Besitzer 12.12.2026, Variante B; ersetzt die Zeile «hdr-small» von Teil 530); am Seitenende (letzte 48 px), beim Gummiband und wenn Safari seine Leisten ein-/ausblendet kommt der Kopf nicht (iPad, Besitzer 15.12.2026)
+- Entscheide (Kopf): ein Schnitt unter der Unterreiter-Zeile, alles darüber fährt zusammen weg, beim kleinsten Hochscrollen zusammen zurück, am Seitenanfang immer da (Besitzer 12.12.2026, Variante B; ersetzt die Zeile «hdr-small» von Teil 530)
 - Funktionen: `_pf_kopf_scroll`
 - trägt ein: `PAGE_FILTERS` ← `_pf_kopf_scroll`
 - Themen (CI): alle (keine sichere Zuordnung)
@@ -2795,7 +2795,7 @@ Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpf
 - nutzt: 639w_gehaeuse (geh_cache_dir, geh_page); 390_protokoll_bedienermodus (_upd_request); 639wd_gehaeuse_v6_beta (geh6_namen)
 - genutzt von: 1 Teilen
 - Themen (CI): gehaeuse, programm
-- Tests: `werkzeuge/werkstatt_klappen_test.py`, `werkzeuge/werkstatt_unterlagen_test.gd`, `werkzeuge/werkstatt_unterlagen_test.py` · Selbsttest `wu_selftest`
+- Tests: `werkzeuge/neu_in_test.py`, `werkzeuge/ueber_moveeye_test.py`, `werkzeuge/werkstatt_klappen_test.py`, `werkzeuge/werkstatt_unterlagen_test.gd`, `werkzeuge/werkstatt_unterlagen_test.py` · Selbsttest `wu_selftest`
 
 ### `639wf_platte_bauen.py` · 331 Zeilen
 «Platte zusammenstellen» in der Werkstatt «Bauen» → Drucken (/build, 639w): Teile anhaken (alle Druckteile des Gehäuses v6 + Spezialteile), Menge, «Auf Platte verteilen» = 3MF für den Bambu X2D (mehrere Platten als ZIP), «An DruckStudio senden» nur wenn DruckStudio auf diesem Rechner antwortet, «💾 DruckStudio herunterladen» (Link auf die neueste .exe auf GitHub, immer sichtbar).
@@ -2829,14 +2829,14 @@ Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit eink
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/fenster_test.py`, `werkzeuge/fernzugriff_geraete_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/sicherheit_klappen_test.py`
 
-### `639wl_lange_seiten_klappen.py` · 177 Zeilen
-lange Seiten einklappbar (Besitzer 15.12.2026) – Anleitung (/help: Kapitel + Inhalt, Suchfeld öffnet Treffer, Sprünge #… öffnen das Ziel), Gästeseite (/info, /info/: Abschnitte der Version 2), Blinki (/blinki/steuern: Karten + Gruppen der Rechte-Liste), Einstellungen (/settings: die Gruppen der Zeilen, nicht «Schutz»), Morse (/morse: Karten) und Bauen (/build: «Teile ankreuzen», «Meine Ansicht» ö…
-- Einstieg (Kopf): _pf_lk() (PAGE_FILTERS: Seiten mit <details data-lk> = Anleitung 540, Morse 639zzz, Blinki 639zzzzk_blinki_zzz_steuern; Einstellungen = active «settings»), _if_lk() (INFO_FILTERS, 620: Gästeseite Version 2), LK_JS (window.LKFOLD), LK_CSS; Programmtext in der ZIP (WL_PY, zd_exec)
-- Entscheide (Kopf): «zu lange Seiten einklappbar machen: /help, /info (auch /info/), /blinki/steuern, /settings, /morse, /build; /karten und /protect bleiben wie sie sind» (Besitzer 15.12.2026, Codewort 12:18); Vorbild «Passwort & Benutzer» 4.94.0 (▸ / ▾, Zustand im Browser gemerkt, Druck / PDF alles offen, Zähler nur bei Listen); beim ersten Aufruf alle Bereiche zu; Anleitung: Suchfeld oben öffnet passende Kapitel und markiert Treffer (Ctrl+F findet zugeklappte Kapitel nicht), Anker-Links (#…) öffnen das Ziel-Kapitel
-- Funktionen: `_pf_lk`, `_if_lk`, `_help_lk`, `_lk_inject`
+### `639wl_lange_seiten_klappen.py` · 212 Zeilen
+lange Seiten einklappbar (Besitzer 15.12.2026) – Anleitung (/help: Kapitel + Inhalt, Suchfeld öffnet Treffer, Sprünge #… öffnen das Ziel), Blinki (/blinki/steuern: Karten + Gruppen der Rechte-Liste), Einstellungen (/settings: die Gruppen der Zeilen, nicht «Schutz»; ab 4.97.1 jede Gruppe eine Karte mit Symbol, Titel, grauer Zeile und ▸ / ▾, «Selbstdiagnose» gleich), Morse (/morse: Karten) und Baue…
+- Einstieg (Kopf): _pf_lk() (PAGE_FILTERS: Seiten mit <details data-lk> = Anleitung 540, Morse 639zzz, Blinki 639zzzzk_blinki_zzz_steuern; Einstellungen = active «settings», Karten 4.97.1: gIcon() / GIC, icSpan + MWIC aus 530), LK_JS (window.LKFOLD), LK_CSS; Programmtext in der ZIP (WL_PY, zd_exec)
+- Entscheide (Kopf): «zu lange Seiten einklappbar machen: /help, /info (auch /info/), /blinki/steuern, /settings, /morse, /build; /karten und /protect bleiben wie sie sind» (Besitzer 15.12.2026, Codewort 12:18); Vorbild «Passwort & Benutzer» 4.94.0 (▸ / ▾, Zustand im Browser gemerkt, Druck / PDF alles offen, Zähler nur bei Listen); beim ersten Aufruf alle Bereiche zu; Anleitung: Suchfeld oben öffnet passende Kapitel und markiert Treffer (Ctrl+F findet zugeklappte Kapitel nicht), Anker-Links (#…) öffnen das Ziel-Kapitel; 4.97.1 (Besitzer 15.12.2026, Codewort 17:39–17:40): /info wieder wie in 4.95.1 (bewusst über 3 Bildschirme); Einstellungen: Gruppen-Köpfe als Karten wie in der bestätigten Skizze (Symbol links nach «Symbole: farbig / einfach», Titel fett, graue Zeile mit den ersten Einträgen, ▸ / ▾ rechts, offen = Karte umrahmt Kopf + Zeilen, «Selbstdiagnose» gleich, weniger Abstand)
+- Funktionen: `_pf_lk`, `_help_lk`, `_lk_inject`
 - trägt ein: `PAGE_FILTERS` ← `_pf_lk`
 - Themen (CI): programm, web
-- Tests: `werkzeuge/blinki_steuern_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/favoriten_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/flipper_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/kamera_drehen_test.py`, `werkzeuge/kopf_scroll_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/mehrstil_test.py` … (+9)
+- Tests: `werkzeuge/blinki_steuern_test.py`, `werkzeuge/einst_karten_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/favoriten_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/flipper_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/kamera_drehen_test.py`, `werkzeuge/kopf_scroll_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py` … (+10)
 
 ### `639x_uebersetzungen_kriechende.py` · 41 Zeilen
 Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z).
@@ -3339,7 +3339,7 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/morse_fenster_test.py`, `werkzeuge/morse_test.py`, `werkzeuge/nachtsicht_test.py` · Selbsttest `morse_selftest`
 
-### `639zzzb_klar.py` · 211 Zeilen
+### `639zzzb_klar.py` · 210 Zeilen
 Design «Klar», Etappe 1 (Besitzer 13.11.2026) – Texte der Etappe in fünf Sprachen, «Mehr» in Gruppen (Unterwegs · Spielen · Fragen & Assistenten · Hilfe & Drucken · Werkzeuge & Gerät), Statuszeile im Live-Bild übersetzt.
 - Einstieg (Kopf): _HX_KLAR, more_grouped(), MORE_GROUPS, hud_tr()
 - Entscheide (Kopf): Design «Klar», Etappe 1 (Besitzer 13.11.2026); Menü-Umbau Web: Gruppe «Fragen & Assistenten» in «Mehr» (Besitzer 06.12.2026)
@@ -3394,16 +3394,16 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py` · Selbsttest `funk_selftest`
 
-### `639zzzg_mehr_stil.py` · 2766 Zeilen
+### `639zzzg_mehr_stil.py` · 2790 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
-- Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx()
-- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026)
+- Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx(); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
+- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
 - Funktionen: `ms_tx`, `_sk_tv_de`, `_pf_639zzzg`, `ms_selftest`, `_mst`, `_ms_tk_servo`, `_ms_tk_batt`, `_ms_tk_updates`, `_ms_tk_push`, `ms_tk_title`, `ms_tk_state`, `_ms_tk_rows`, `_ms_fill`, `_ms_paint`, `_ms_tick`, `_ms_go`, `_ms_tk_search`, `_ms_tk_tab`
 - trägt ein: `PAGE_FILTERS` ← `_pf_639zzzg`
-- nutzt: 130_scharf_profile_modi (simple_hidden)
+- nutzt: 130_scharf_profile_modi (simple_hidden); 570_fenster (tk_icons)
 - genutzt von: 1 Teilen
 - Themen (CI): programm, web
-- Tests: `werkzeuge/glut_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/mehrstil_test.py`, `werkzeuge/menue_faustregel_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/qr_karten_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/transportmodus_test.py` · Selbsttest `ms_selftest`
+- Tests: `werkzeuge/einst_karten_test.py`, `werkzeuge/glut_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/mehrstil_test.py`, `werkzeuge/menue_faustregel_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/qr_karten_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/transportmodus_test.py` · Selbsttest `ms_selftest`
 
 ### `639zzzh_homepage.py` · 1790 Zeilen
 «🌐 Homepage» (Mehr → Homepage, nur der Admin): die öffentlichen Seiten des Besitzers auf seinen Webspace hochladen – Startseite, Handy-Funkgerät (Funk/), Simulator im Browser (Sim/, Release-Asset sim-web.zip, signiert) und die Test-Seite; nur Geändertes, im Hintergrund, nie während eines Alarms; danach jede öffentliche Adresse prüfen (Status, Grösse, Typ, Umleitungen, Content-Security-Policy).
@@ -4378,7 +4378,7 @@ Modus «🥾 Wandern / Tour» – Tour starten / beenden, Kamerawahl, Zeitraffer
 - Themen (CI): medien, programm, wandern
 - Tests: `werkzeuge/wandern_aufnahme_test.py` · Selbsttest `wandern_selftest`
 
-### `639zzzzzzx_wandern_highlights.py` · 2009 Zeilen
+### `639zzzzzzx_wandern_highlights.py` · 2007 Zeilen
 «🥾 Wandern / Tour» – Highlights und Tour-Video (W2): Erkennung (Aussicht / Weitblick, Himmel, Sonnenauf- und -untergang, Gipfel und Pause aus Spur und Höhe, Hand-Marken, Lachen / Jubeln, Wasser, schnelle Bewegung) mit Punkten, automatischer Vorschlag beim Tour-Ende + Push «Video fertig», Auswahl-Seite /wandern/video (Web + Fenster), Schnitt mit ffmpeg (kurz 9:16 mit mitlaufendem Zuschnitt, mittel…
 - Einstieg (Kopf): wh_root(), wh_tour_dir(), wh_out_dir()
 - Entscheide (Kopf): Highlights ohne Tiere und ohne Musik; Zusammenschnitt kurz 9:16 oder mittel 16:9 (Besitzer, Fragebogen 29.11.2026)
@@ -4759,6 +4759,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `ei_test.gd` – Test des Bergtal-Geheimnisses (simulator3d/scripts/bergtal_ei.gd) ohne Bild – der ganze Ablauf über die Steuer-API.
 - `einrichten.sh` – MoveEye auf einem frischen Raspberry Pi einrichten (Raspberry Pi OS Bookworm, Pi 5) - 2.98.18.
 - `einsendung_holen.py` – Ergebnis einer früheren Einsendung in die Arbeitskopie holen (für Ketten von Pi-Aufträgen).
+- `einst_karten_test.py` – Test MoveEye 4.97.1: Einstellungen als Gruppen-Karten, Gästeseite /info wieder offen (Teil 639wl + 639zzzg, Besitzer 15.12.2026).
 - `entwickler_kopie_test.py` – Test «Entwickler-Kopie» (Teil 639zzzzzzzt): git clone des Repositorys für Claude Code, Auffrischen ohne Überschreiben.
 - `werkzeuge/erkennungstest/` (Ordner)
 - `erkunden_camp_bilder.gd` – Bilder «Camp aufstellen» beim Frei erkunden (Besitzer 22.11.2026): ruhiger Bildschirm vorher / nachher, Vorschau grün / rot,
@@ -4889,6 +4890,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkzeuge/musik/` (Ordner)
 - `nachtsicht_test.py` – Test «🌙 Nachtsicht» – die Kachel schaltet die Nachtsicht wirklich aus (Fehler 3.86.1, iPhone, 13.11.2026).
 - `namen_sprache_test.py` – Test Eigennamen in der Spracherkennung (Teil 639zzzzk_blinki_namen) – ohne Netz, mit Ersatz-«whisper-cli».
+- `neu_in_test.py` – Test «Neu in …» nach einem Update (Teil 137 + 584, MoveEye 4.97.1, Besitzer 15.12.2026 19:04, Codewort).
 - `ntfy_themen_test.py` – Test ntfy-Themen (MoveEye Teil 635d, 060, 571a, 531a): Pushes nach Themen Alarm / Info / Gerät / Claude.
 - `nur_v6_test.py` – Schutz «nur noch Gehäuse v6» (Besitzer 08./09.12.2026, ohne Browser): in den SICHTBAREN Texten der Werkstatt für v6 steht kein
 - `orte_test.py` – MoveEye: Test «📌 Eigene Orte» auf der Offline-Karte (Teil 639zzzzo, mit 639zzx kt_parse und dem Digitalen Rucksack 639zzc).
@@ -5008,6 +5010,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `trailer_test.gd` – Test der Trailer (trailer.gd, trailer_buehne.gd, trailer_ton.gd) ohne Bild und ohne Welt:
 - `transportmodus_test.py` – Test «🧳 Transportmodus» (Teil 639zzzt, Planer 072, Hardware 080, Aufnahme 410).
 - `trinkwasser_test.py` – MoveEye: Test der OSM-Pakete «💧 Trinkwasser» und «🏕 Draussen» (Teil 639zzzzzwt, werkzeuge/osm_pakete/paket.py).
+- `ueber_moveeye_test.py` – Test «Über MoveEye» (Teil 584 + 622, MoveEye 4.97.1, Besitzer 15.12.2026 18:36, Codewort).
 - `uebergabe_test.py` – Übergaben («Handshakes») – Tests, die je eine Schwachstelle nachstellen (Auftrag des Besitzers 07.12.2026,
 - `ui_gemeinsam_test.gd` – Test der gemeinsamen Menü-Datei im Simulator (P1, ohne Bild): res://ui_gemeinsam.json gegen main.gd (Gruppen, IDs,
 - `umzuege_gleich_test.py` – Umzüge gleich (Phase 2, P8c, 11.12.2026): die Umzüge alter Einstellungen über die Liste CFG_MIGRATIONS statt über

@@ -2,7 +2,7 @@
 """Test «lange Seiten einklappbar» (Teil 639wl + 540 / 639zzz / 639zzzzk_blinki_zzz_steuern / 639zzzg / 639wd / 639o; Besitzer 15.12.2026).
 
 Entscheide des Besitzers (Auftrag, Codewort 15.12.2026 12:18): «/help, /info (auch /info/), /blinki/steuern, /settings, /morse, /build
-einklappbar machen; /karten und /protect bleiben wie sie sind». Vorbild «Passwort & Benutzer» 4.94.0 (▸ / ▾, Zustand im Browser gemerkt,
+einklappbar machen; /karten und /protect bleiben wie sie sind». 4.97.1 (Codewort 17:39): /info wieder wie 4.95.1 (ohne Klappen). Vorbild «Passwort & Benutzer» 4.94.0 (▸ / ▾, Zustand im Browser gemerkt,
 Druck / PDF alles offen, Zähler nur bei Listen). Beim ersten Aufruf alle Bereiche zu. /help: Suchfeld oben öffnet passende Kapitel und
 markiert Treffer; Anker-Links (#…) öffnen das Ziel-Kapitel. Nichts entfernen.
 
@@ -27,7 +27,8 @@ sys.path.insert(0, HIER)
 import durchklicken as DK  # noqa: E402  (starts MoveEye in the test mode, the same way as the tour)
 
 FEHLER = []
-SEITEN = {"/help": "#hbody details.hsec, details[data-lk]", "/info/": "details.lki", "/blinki/steuern": "details[data-lk]",
+# /info (Gästeseite): 4.97.1 wieder ohne Klappen wie 4.95.1 (Besitzer 15.12.2026) - geprüft in werkzeuge/einst_karten_test.py
+SEITEN = {"/help": "#hbody details.hsec, details[data-lk]", "/blinki/steuern": "details[data-lk]",
           "/settings": "#ms-list details.lkm", "/morse": "details[data-lk]", "/build": "details.wk"}
 
 

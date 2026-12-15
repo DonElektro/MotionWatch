@@ -250,7 +250,8 @@ def teil_fenster(datei):
         inner = tkm.Frame()
         pruef(a._ms_tk_rows(inner, "settings", groups) is True and len(a._ms_rows) >= 15, "Fenster: Einstellungen als Zeilen (%d)" % len(a._ms_rows))
         made = tkm.Button.__mro__[1].made
-        heads = [w.cget("text") for w in made if isinstance(w, tkm.Label) and w.master is a._ms_box]
+        names_ = {ns["tr"](g_[1]) for g_ in a._ms_groups}               # 4.97.1: the title stands in the head of the group card
+        heads = [w.cget("text") for w in made if isinstance(w, tkm.Label) and w.cget("text") in names_]
         pruef(heads and not any(re.search(r"\b(an|aus|on|off)$", h) for h in heads), "Fenster: Gruppen-Titel ohne Zustand (%s)" % heads[:6])
         CFG["patrol"] = True; CFG["update_mode"] = "auto"; CFG["update_url"] = "https://example.invalid/v.json"; CFG["track_person"] = False
         STATE["servo_backend"] = "pca9685"
