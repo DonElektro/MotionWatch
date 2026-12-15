@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-15 00:52",
+ "generated": "2026-12-15 06:36",
  "versions": [
+  {
+   "version": "4.92.0",
+   "file": "webcam_bewegung_4_92_0.py",
+   "url": "",
+   "sha256": "1de5136c784bd4003d78aeb096a5b7313245d0f62db189bc3ec56116dbbee44e",
+   "date": "2026-12-15 06:36",
+   "notes": "Bauen (Werkstatt): lange Bereiche einklappbar – Hinweis oben nur der erste Satz + «Vor dem Druck nachmessen (N)», Einkauf je Gruppe (Gesamt sichtbar), Drucken: Einzeldateien / Anleitungen / Spezialteil-Gruppen / Platte zusammenstellen zu, Platten offen, Verkabeln: Verbindungen zu, Montage: nur Titel, ein Schritt offen; Titel mit Anzahl, der Browser merkt sich auf / zu, beim Drucken / PDF alles offen; Übersicht ohne leeren Rahmen",
+   "size": 4015008,
+   "sig": "92cd395a8364ebdc5221b9e3ed5b482270cc7975c2b02c9165cb6ad80164df920b8bdf5d0d65f5a8baf8006fbbd668d8877774014e08a613f1013dae273d810c",
+   "data": {
+    "file": "moveeye_daten_4_92_0.zip",
+    "url": "",
+    "sha256": "995eac49c3797afdc3a0301a13b1d304eadf308a40b04131341f10aad62f7633",
+    "size": 25867070,
+    "sig": "8bfb5c0feab4c2a05684b1176acaf67817ac3170d5a8e4061d66bafac1e0d49e5dd3ae132f3363d7150854a72e687c106875b89a06d83f90b4be0cf9bf753401"
+   }
+  },
   {
    "version": "4.91.0",
    "file": "webcam_bewegung_4_91_0.py",
