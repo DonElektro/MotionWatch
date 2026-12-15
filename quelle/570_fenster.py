@@ -2520,7 +2520,8 @@ class App:
         err.pack(anchor="w", pady=(4, 0))
 
     def _text_set(self, key, value, err_label):
-        ok, msg = set_text(key, value)
+        with audit_as(AUDIT_PI):                    # 4.97.0 (639zzzzzzzzzzx)
+            ok, msg = set_text(key, value)
         err_label.config(text="" if ok else "⚠ " + tr_err(msg))
 
     # ---- video source ----------------------------------------------------
@@ -3150,8 +3151,9 @@ class App:
     def _set(self, key, value):
         if CFG["lock_on"] and key in LOCK_DENY_KEYS:
             return
-        with LOCK:
-            CFG[key] = type(CFG[key])(value) if not isinstance(CFG[key], bool) else bool(value)
+        with audit_as(AUDIT_PI):                    # 4.97.0: «am Pi: <setting> old → new» in the log (639zzzzzzzzzzx)
+            with LOCK:
+                CFG[key] = type(CFG[key])(value) if not isinstance(CFG[key], bool) else bool(value)
         save_settings()
         if key == "web_stream" and value:
             self.web.start()
@@ -3368,7 +3370,8 @@ class App:
                 data = json.load(f)
         except (OSError, ValueError):
             data = None
-        ok, err = import_settings(data)
+        with audit_as(AUDIT_PI):                    # 4.97.0: «am Pi: N settings changed (backup restored)» (639zzzzzzzzzzx)
+            ok, err = import_settings(data)
         if not ok:
             self._status("Power", "⚠ " + tr_err(err))
 

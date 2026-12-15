@@ -58,7 +58,7 @@ def innen(datei):
     ok(n == soll and n > 500, "«Versionen in der Änderungsliste»: %d (quelle/000: %d verschiedene)" % (n, soll))
     ns["__doc__"] = "irgendein anderer Text"                   # a later zd_exec may replace the module __doc__ (639we)
     ok(ns["info_numbers"]()["versions"] == soll, "auch wenn __doc__ überschrieben ist")
-    ns["INFO_CHANGES_DOC"] = ""                                 # no list kept (e.g. without the ZIP): the file still counts
+    ns["CHANGES_DOC"] = ""                                      # no list kept (e.g. without the ZIP): the file still counts (137 changes_doc)
     ok(ns["info_numbers"]()["versions"] >= 20, "ohne Liste: Zahl aus der Datei (%d)" % ns["info_numbers"]()["versions"])
     tl = ns["INFO_TIMELINE"]
     vs = [v for _d, v, _t in tl]

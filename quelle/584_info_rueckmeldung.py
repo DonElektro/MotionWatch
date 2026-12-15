@@ -19,7 +19,7 @@
 #      bleibt für die kleine Überraschung) und «Über MoveEye» unten in Mehr. Geschichte, Entwickler «Elektro»,
 #      Zeitleiste, Zahlen (zur Laufzeit gezählt), aufklappbar «Für Technik-Interessierte». Texte: 622.
 # ----------------------------------------------------------------------------
-INFO_PARTS = 419                       # number of parts in quelle/ (written by werkzeuge/bauen.py --neue-version)
+INFO_PARTS = 420                       # number of parts in quelle/ (written by werkzeuge/bauen.py --neue-version)
 INFO_START = "2026-10-16"              # the first lines (a small webcam program for the Pi 5)
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -74,30 +74,10 @@ INFO_TECH = [
 ]
 
 
-# 4.97.1 (Besitzer 15.12.2026: «Versionen in der Änderungsliste» zeigte 0): the list of changes is the docstring of part 000 (012 puts
-# the whole list back from the ZIP). A later part runs a program text with zd_exec whose own docstring (639we: WP_PACKEN_PY) replaces
-# the module __doc__ - so keep a copy now (this part is loaded before), and count also in this file and in quelle/000 as a fallback.
-_INFO_RX = re.compile(r"^\s*\*\s*(\d+\.\d+\.\d+):", re.M)
-INFO_CHANGES_DOC = globals().get("__doc__") or ""
-
-
 def info_versions():
-    """the versions in the list of changes (set of «X.Y.Z»): the copy above, the module __doc__, this file, quelle/000"""
-    best = set()
-    for txt in (INFO_CHANGES_DOC, globals().get("__doc__") or ""):
-        v = set(_INFO_RX.findall(txt))
-        if len(v) > len(best):
-            best = v
-    if len(best) < 50:                                     # without the ZIP the file keeps only the newest entries
-        for fn in (os.path.abspath(__file__), os.path.join(os.path.dirname(os.path.abspath(__file__)), "quelle", "000_kopf_aenderungen.py")):
-            try:
-                with open(fn, encoding="utf-8", errors="replace") as f:
-                    v = set(_INFO_RX.findall(f.read(400000)))
-            except (OSError, NameError):
-                continue
-            if len(v) > len(best):
-                best = v
-    return best
+    """the versions in the list of changes (set of «X.Y.Z») - 4.97.1: from changes_doc() (137), the same list as «Neu in …»
+    (before: the module __doc__, which a later part replaces - the tile showed 0)"""
+    return set(re.findall(r"^\s*\*\s*(\d+\.\d+\.\d+):", changes_doc(), re.M))
 
 
 def info_numbers():

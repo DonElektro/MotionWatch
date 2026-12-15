@@ -26,7 +26,11 @@ Features
   * 4.97.1: Gästeseite (/info) wieder offen wie in 4.95.1; Einstellungen: jede Gruppe eine Karte mit Symbol, grauer Zeile der
     ersten Einträge und ▸ / ▾, weniger Abstand, «Selbstdiagnose» gleich (Fenster: Karten mit Rahmen und Symbol); Passwort &
     Benutzer › Vertrauenswürdige Geräte: «Dasselbe Gerät?» als EINE Karte pro Benutzer + Geräteart mit Häkchen («5 × Mac ·
-    Safari (Don) – alle zusammenfassen?»)
+    Safari (Don) – alle zusammenfassen?»); Über MoveEye: Zahl «Versionen in der Änderungsliste» wieder richtig, 18 neue
+    Meilensteine in der Zeitleiste; «Neu in …» erscheint nach einem Update wieder (seit 4.86.0 leer)
+  * 4.97.0: Protokoll: wer wann welche Einstellung geändert hat (eine Zeile pro Einstellung, nach 10 s zusammengefasst, Geheimes
+    nur «geändert», Sammelzeile bei Sicherung / Werkseinstellungen / Umzug) und wer sich angemeldet hat (höchstens 1 pro Stunde
+    und Gerät)
   * 4.96.0: Lange Seiten einklappbar (Hilfe, Info, Blinki, Einstellungen, Morse, Bauen)
   * 4.95.1: Pi-Fenster: Passwort & Benutzer einklappbar
   * 4.95.0: Bauen: Gehäuse v7 Beta-2 (ungetestet) – Regenhaube 42 + U-Teil vorne 45 im 3D (Knopf «Regenhaube», höchstens eine
@@ -99,7 +103,6 @@ Features
   * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
   * 4.78.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
   * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel
-  * 4.76.1: GoPro über Bluetooth: eine frische Kopplung geht nicht mehr verloren, wenn die Kamera gleichzeitig startet
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -311,7 +314,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_97_1.zip"
-ZD_SHA256 = "158f0183322cc8bd4fe567081cc8a92268638ed76ad5835dc9e4f3d9071fd959"
+ZD_SHA256 = "80a58a5b86218959556b6aab8c54bd320dc126169d168da78912b0dfea2819ae"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -2509,6 +2512,18 @@ USER_SETTINGS_DENY = {"login_https_only", "https_extra", "web_port", "web_bind",
 					  "mqtt_password", "mqtt_user", "hotspot_password", "autostart", "sim_url"}
 
 
+
+AUDIT_SECRET_KEYS = {"web_password", "web_pw_hash", "lock_pin", "protect_pin", "update_token", "update_url", "app_keys", "shortcut_token",
+					 "guest_token", "ext_token", "notify_url", "notify_type", "telegram_token", "telegram_chat", "pushover_token",
+					 "pushover_user", "email_password", "email_user", "email_to", "email_server", "sms_numbers", "mqtt_password",
+					 "mqtt_user", "mqtt_host", "hotspot_password", "hotspot_ssid", "push_url_ntfy", "push_url_webhook", "ntfy_topic_info",
+					 "ntfy_topic_geraet", "ntfy_topic_claude", "users", "trusted", "public_url", "sim_url", "latitude", "longitude",
+					 "presence_hosts", "fleet", "lock_snap", "claude_api_key", "api_key"}
+AUDIT_SECRET_RE = re.compile(r"pass|pw|pin|token|secret|key|hash|cookie|cred|auth|ntfy|topic|notify_url|push_url|webhook|url|user|"
+							 r"chat|mail|sms|phone|number|mqtt|ssid|wifi|wlan|hotspot|trust|latitude|longitude|gps|home|addr|host|"
+							 r"_ip\b|^ip_|tunnel_code|serial|account|login|devs\b|sender|repo|_dir\b|mac\b|_ble_|_bt_|_base\b|public|target|bind", re.I)
+
+
 def web_pw_active():
 	return bool(CFG["web_password"]or CFG["web_pw_hash"])
 
@@ -2618,7 +2633,11 @@ def import_settings(data):
 	except OSError:
 		pass
 	data=dict(data);data["cfg"]={k:v for k,v in data["cfg"].items()if k not in("record_dir",)}
-	apply_settings(data)
+	_asnap=audit_bulk_begin()
+	try:
+		apply_settings(data)
+	finally:
+		audit_bulk_end(_asnap,"backup restored")
 	save_settings_now()
 	HW_REINIT["want"]=True;_PW_OK.clear();SETTINGS_GEN["n"]+=1
 	log_event("sys","Settings imported (the previous ones are in motionwatch_settings.before_import.json)")
@@ -2743,6 +2762,15 @@ def _settings_migrations(cfg_in):
 	"""
 
 """
+	_asnap=audit_bulk_begin()
+	try:
+		_settings_migrations_run(cfg_in)
+	finally:
+		audit_bulk_end(_asnap,"settings migration",AUDIT_SYS)
+
+
+def _settings_migrations_run(cfg_in):
+	""
 	try:
 		concept_migrate()
 	except Exception as e:
@@ -12584,10 +12612,38 @@ def _news_vt(v):
 		return(0,)
 
 
+
+
+
+
+_CHANGES_RX = re.compile(r"^  \* (\d+\.\d+\.\d+): ", re.M)
+CHANGES_DOC = globals().get("__doc__") or ""
+
+
+def changes_doc():
+	"""
+"""
+	best,n=CHANGES_DOC,len(set(_CHANGES_RX.findall(CHANGES_DOC)))
+	cands=[lambda:globals().get("__doc__")or ""]
+	if n<50:
+		here=os.path.abspath(__file__)
+		cands+=[lambda:open(here,encoding="utf-8",errors="replace").read(800000),
+				  lambda:open(os.path.join(os.path.dirname(here),"quelle","000_kopf_aenderungen.py"),encoding="utf-8",errors="replace").read()]
+	for f in cands:
+		try:
+			t=f()
+		except(OSError,NameError):
+			continue
+		k=len(set(_CHANGES_RX.findall(t)))
+		if k>n:
+			best,n=t,k
+	return best
+
+
 def news_entries():
 	""
 	out,cur={},None
-	for ln in(globals().get("__doc__")or "").splitlines():
+	for ln in changes_doc().splitlines():
 		m=re.match(r"^  \* (\d+\.\d+\.\d+): (.*)$",ln)
 		if m:
 			cur=m.group(1)
@@ -33894,8 +33950,12 @@ def lock_restore():
 	for part in("waypoints","relays","schedules","zones"):
 		data[part]=snap.get(part,now.get(part))
 	keep={k:CFG[k]for k in LOCK_KEEP if k in CFG}
-	apply_settings(data)
-	CFG.update(keep)
+	_asnap=audit_bulk_begin()
+	try:
+		apply_settings(data)
+		CFG.update(keep)
+	finally:
+		audit_bulk_end(_asnap,"operator mode ended")
 	for k in back:
 		if k in CFG:
 			try:
@@ -45169,6 +45229,7 @@ class WebStream:
 		@app.before_request
 		def remote_seen():
 			remote_seen_req(request,g)
+			audit_login_req(request,g)
 
 		@app.before_request
 		def operator_lock():
@@ -45179,6 +45240,14 @@ class WebStream:
 				return None
 			lang=norm_lang(((d or{}).get("lang")if isinstance(d,dict)else None)or CFG["lang"])
 			return reply({"ok":False,"error":tr_err("locked - settings can only be changed after unlocking (PIN)",lang)},423)
+
+		@app.before_request
+		def audit_begin_req():
+			audit_web_begin(request,g)
+
+		@app.teardown_request
+		def audit_end_req(exc=None):
+			audit_web_end(g)
 
 		timeline_routes(app,reply,body,request,Response)
 		alx_routes(app,watch,reply,body)
@@ -54168,7 +54237,8 @@ class App:
 		err.pack(anchor="w",pady=(4,0))
 
 	def _text_set(self,key,value,err_label):
-		ok,msg=set_text(key,value)
+		with audit_as(AUDIT_PI):
+			ok,msg=set_text(key,value)
 		err_label.config(text=""if ok else "⚠ "+tr_err(msg))
 
 
@@ -54798,8 +54868,9 @@ class App:
 	def _set(self,key,value):
 		if CFG["lock_on"]and key in LOCK_DENY_KEYS:
 			return
-		with LOCK:
-			CFG[key]=type(CFG[key])(value)if not isinstance(CFG[key],bool)else bool(value)
+		with audit_as(AUDIT_PI):
+			with LOCK:
+				CFG[key]=type(CFG[key])(value)if not isinstance(CFG[key],bool)else bool(value)
 		save_settings()
 		if key=="web_stream"and value:
 			self.web.start()
@@ -55016,7 +55087,8 @@ class App:
 				data=json.load(f)
 		except(OSError,ValueError):
 			data=None
-		ok,err=import_settings(data)
+		with audit_as(AUDIT_PI):
+			ok,err=import_settings(data)
 		if not ok:
 			self._status("Power","⚠ "+tr_err(err))
 
@@ -55741,7 +55813,8 @@ def _px_tk_msg_dialog(app, kind, nm, S):
 	bf=tk.Frame(win,bg=C["panel"]);bf.pack(fill="x",padx=14,pady=12)
 	def save(reset=False):
 		for key,v in vs:
-			ok,msg=set_text(key,""if reset else v.get())
+			with audit_as(AUDIT_PI):
+				ok,msg=set_text(key,""if reset else v.get())
 			if not ok:
 				err.config(text="⚠ "+tr_err(msg));return
 		win.destroy();_px_tk_msgpaint(S)
@@ -60060,7 +60133,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 419
+INFO_PARTS = 420
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -60115,30 +60188,10 @@ INFO_TECH = [
 ]
 
 
-
-
-
-_INFO_RX = re.compile(r"^\s*\*\s*(\d+\.\d+\.\d+):", re.M)
-INFO_CHANGES_DOC = globals().get("__doc__") or ""
-
-
 def info_versions():
-	""
-	best=set()
-	for txt in(INFO_CHANGES_DOC,globals().get("__doc__")or ""):
-		v=set(_INFO_RX.findall(txt))
-		if len(v)>len(best):
-			best=v
-	if len(best)<50:
-		for fn in(os.path.abspath(__file__),os.path.join(os.path.dirname(os.path.abspath(__file__)),"quelle","000_kopf_aenderungen.py")):
-			try:
-				with open(fn,encoding="utf-8",errors="replace")as f:
-					v=set(_INFO_RX.findall(f.read(400000)))
-			except(OSError,NameError):
-				continue
-			if len(v)>len(best):
-				best=v
-	return best
+	"""
+"""
+	return set(re.findall(r"^\s*\*\s*(\d+\.\d+\.\d+):",changes_doc(),re.M))
 
 
 def info_numbers():
@@ -60951,8 +61004,9 @@ def _g2_tk_wizard(self, force=False):
 			r=row();self._fbtn(r,tr("↺ Reset all tours"),lambda:g2_action({"action":"tours_reset"},"window")).pack(side="left")
 
 		def go_next():
-			if nxt["fn"]is not None and nxt["fn"]()is False:
-				return
+			with audit_as(AUDIT_PI):
+				if nxt["fn"]is not None and nxt["fn"]()is False:
+					return
 			g2_action({"action":"done","id":c},"window");move(1)
 		self._fbtn(foot,tr("Next")+" ›",go_next,primary=True).pack(side="right")
 		self._fbtn(foot,tr("Skip"),lambda:(g2_action({"action":"skip","id":c},"window"),move(1))).pack(side="right",padx=(0,6))
@@ -61499,6 +61553,7 @@ def factory_reset(who="web"):
 	except Exception:
 		pass
 	base=globals().get("FACTORY_CFG")or DEFAULTS
+	_asnap=audit_bulk_begin()
 	for k in list(CFG.keys()):
 		if k in VOLATILE or k in FACTORY_KEEP or k.startswith("update_")or k not in base:
 			continue
@@ -61546,6 +61601,7 @@ def factory_reset(who="web"):
 	save_settings_now()
 	HW_REINIT["want"]=True;SETTINGS_GEN["n"]+=1
 	log_event("sys",f"Factory reset ({who}): settings back to the defaults, {n_rec} recordings deleted. Kept: Wi-Fi, remote access, push channel, own AI model. Old settings: {name}")
+	audit_bulk_end(_asnap,"factory settings",AUDIT_PI if who=="window"else None)
 	return True,"",name
 
 
@@ -119152,7 +119208,8 @@ def xbtn_event(i, ev, src="GPIO"):
 			ok,what=True,"nothing set"
 		else:
 			try:
-				ok,what=xbtn_do(act,src)
+				with audit_as(AUDIT_PI):
+					ok,what=xbtn_do(act,src)
 			except Exception as e:
 				ok,what=False,f"{type(e).__name__}: {e}"[:80]
 		try:
@@ -119650,6 +119707,387 @@ WX_PY = _zd('639zzzzzzzzzzw_wetter/WX_PY', "")
 zd_exec(WX_PY and "\n" * 32 + WX_PY, "639zzzzzzzzzzw_wetter.py")
 
 WX_PAGE = _zd('639zzzzzzzzzzw_wetter/WX_PAGE', ZD_PAGE)
+
+
+
+
+
+
+
+
+
+
+
+
+
+import contextlib as _audit_ctx
+
+AUDIT_GAP_S = 10.0
+AUDIT_LOGIN_GAP_S = 3600.0
+AUDIT_PI = "\x00pi"
+AUDIT_SYS = "MoveEye"
+AUDIT_SKIP = {"pan", "tilt", "fullscreen", "web_stream", "web_password", "rain_mode"}
+AUDIT_SKIP_PATHS = {"/api/move", "/api/stick", "/api/mover"}
+AUDIT_EXTRA_KEYS = set()
+AUDIT = {"lock": threading.Lock(), "pend": {}, "thread": None, "keys": None, "keys_n": -1, "labels": {}, "login": {}}
+_AUDIT_TL = threading.local()
+_AUDIT_NONE = ("\x00none",)
+
+
+def audit_keys():
+	""
+	n=len(TOGGLES)+len(SLIDERS)+len(TEXTS)+len(AUDIT_EXTRA_KEYS)
+	if AUDIT["keys"]is None or AUDIT["keys_n"]!=n:
+		lab={}
+		for row in list(TEXTS)+list(SLIDERS)+list(TOGGLES):
+			try:
+				lab[row[1]]=str(row[2])
+			except(IndexError,TypeError):
+				pass
+		for k in list(TEXT_SPECS)+list(AUDIT_EXTRA_KEYS):
+			lab.setdefault(k,k)
+		AUDIT["labels"]=lab
+		AUDIT["keys"]=frozenset(k for k in lab if k not in AUDIT_SKIP and k not in VOLATILE)
+		AUDIT["keys_n"]=n
+	return AUDIT["keys"]
+
+
+def audit_label(key, lang=None):
+	""
+	audit_keys()
+	lb=AUDIT["labels"].get(key)
+	return tr(lb,lang or CFG.get("lang"))if lb and lb!=key else str(key)
+
+
+def audit_secret(key):
+	""
+	k=str(key or "")
+	if k in AUDIT_SECRET_KEYS or AUDIT_SECRET_RE.search(k):
+		return True
+	try:
+		return(TEXT_SPECS.get(k)or("",))[0]=="secret"
+	except Exception:
+		return True
+
+
+def _audit_freeze(v):
+	if isinstance(v,(dict,list,tuple,set)):
+		try:
+			return("\x00J",json.dumps(sorted(v)if isinstance(v,set)else v,sort_keys=True,default=str,ensure_ascii=False))
+		except(TypeError,ValueError):
+			return("\x00J",repr(v))
+	return v
+
+
+def audit_snap():
+	return{k:_audit_freeze(CFG.get(k,_AUDIT_NONE))for k in audit_keys()}
+
+
+def audit_diff(snap):
+	""
+	now=audit_snap()
+	return[(k,snap.get(k,_AUDIT_NONE),v)for k,v in now.items()if snap.get(k,_AUDIT_NONE)!=v]
+
+
+
+def audit_begin(who):
+	st=getattr(_AUDIT_TL,"st",None)
+	if st is None:
+		st=_AUDIT_TL.st=[]
+	st.append({"who":who,"snap":None if st else audit_snap()})
+
+
+def audit_end():
+	st=getattr(_AUDIT_TL,"st",None)
+	if not st:
+		return 0
+	sc=st.pop()
+	if sc["snap"]is None:
+		return 0
+	ch=audit_diff(sc["snap"])
+	for k,a,b in ch:
+		audit_note(sc["who"],k,a,b)
+	return len(ch)
+
+
+@_audit_ctx.contextmanager
+def audit_as(who):
+	""
+	audit_begin(who)
+	try:
+		yield
+	finally:
+		try:
+			audit_end()
+		except Exception as e:
+			log_event("sys",f"Log «who changed what»: {type(e).__name__}: {e}"[:150])
+
+
+def audit_who_now():
+	st=getattr(_AUDIT_TL,"st",None)
+	return st[0]["who"]if st else None
+
+
+def audit_who_text(who, lang=None):
+	return tr("at the Pi",lang or CFG.get("lang"))if who==AUDIT_PI else str(who or "admin")
+
+
+def audit_web_who(g_):
+	return str(getattr(g_,"user","")or "admin")
+
+
+def audit_web_begin(request, g_):
+	""
+	if request.method in("GET","HEAD","OPTIONS")or request.path in AUDIT_SKIP_PATHS:
+		return
+	try:
+		audit_begin(audit_web_who(g_))
+		g_.audit_on=True
+	except Exception:
+		pass
+
+
+def audit_web_end(g_):
+	""
+	try:
+		if getattr(g_,"audit_on",False):
+			g_.audit_on=False
+			audit_end()
+	except Exception as e:
+		log_event("sys",f"Log «who changed what»: {type(e).__name__}: {e}"[:150])
+
+
+
+def audit_note(who, key, old, new, now=None):
+	now=time.monotonic()if now is None else now
+	with AUDIT["lock"]:
+		e=AUDIT["pend"].get((who,key))
+		if e is None:
+			AUDIT["pend"][(who,key)]={"old":old,"new":new,"t":now}
+		else:
+			e["new"]=new;e["t"]=now
+	_audit_thread()
+
+
+def _audit_thread():
+	if AUDIT["thread"]is not None:
+		return
+	def run():
+		while True:
+			time.sleep(1.0)
+			try:
+				audit_flush()
+			except Exception as e:
+				log_event("sys",f"Log «who changed what»: {type(e).__name__}: {e}"[:150])
+	with AUDIT["lock"]:
+		if AUDIT["thread"]is None:
+			AUDIT["thread"]=threading.Thread(target=run,daemon=True,name="audit-flush")
+			AUDIT["thread"].start()
+
+
+def audit_value(key, v, lang=None):
+	""
+	lang=lang or CFG.get("lang")
+	if v is _AUDIT_NONE or v==_AUDIT_NONE or v is None:
+		return "–"
+	if isinstance(v,bool):
+		return tr("on",lang)if v else tr("off",lang)
+	if isinstance(v,float):
+		return("%.4f"%v).rstrip("0").rstrip(".")or "0"
+	if isinstance(v,int):
+		return str(v)
+	if isinstance(v,tuple)and len(v)==2 and v[0]=="\x00J":
+		s=v[1]
+		return s if len(s)<=60 else s[:57]+"…"
+	s=str(v)
+	try:
+		lab=dict(text_choice_pairs(key)).get(s)if(TEXT_SPECS.get(key)or("",))[0]=="enum"else None
+	except Exception:
+		lab=None
+	if lab:
+		return tr(str(lab),lang)
+	s=s.replace("\n"," ")
+	return "«"+(s if len(s)<=40 else s[:39]+"…")+"»"
+
+
+def audit_line(who, key, old, new, lang=None):
+	w=audit_who_text(who,lang)
+	if audit_secret(key):
+		return f"{w}: {audit_label(key, lang)} {tr('changed (not shown)', lang or CFG.get('lang'))}"
+	return f"{w}: {audit_label(key, lang)} {audit_value(key, old, lang)} → {audit_value(key, new, lang)}"
+
+
+def audit_kind(who):
+	return "sys"if who in(AUDIT_PI,AUDIT_SYS)else "web"
+
+
+def audit_flush(now=None, all_=False):
+	""
+	now=time.monotonic()if now is None else now
+	with AUDIT["lock"]:
+		due=[(k,e)for k,e in AUDIT["pend"].items()if all_ or now-e["t"]>=AUDIT_GAP_S]
+		for k,_e in due:
+			AUDIT["pend"].pop(k,None)
+	n=0
+	for(who,key),e in sorted(due,key=lambda x:x[1]["t"]):
+		if e["old"]==e["new"]:
+			continue
+		log_event(audit_kind(who),audit_line(who,key,e["old"],e["new"]))
+		n+=1
+	return n
+
+
+try:
+	import atexit as _audit_atexit
+	_audit_atexit.register(lambda:audit_flush(all_=True))
+except Exception:
+	pass
+
+
+
+def audit_bulk_begin():
+	""
+	lst=[t for t in(getattr(_AUDIT_TL,"bulk",None)or[])if time.monotonic()-t<300]
+	_AUDIT_TL.bulk=lst+[time.monotonic()]
+	if lst:
+		return None
+	try:
+		return audit_snap()
+	except Exception:
+		return None
+
+
+def audit_bulk_end(snap, why, who=None):
+	""
+	lst=getattr(_AUDIT_TL,"bulk",None)or[]
+	_AUDIT_TL.bulk=lst[:-1]
+	if snap is None:
+		return 0
+	try:
+		n=len(audit_diff(snap))
+		st=getattr(_AUDIT_TL,"st",None)
+		if st and st[0]["snap"]is not None:
+			st[0]["snap"]=audit_snap()
+		if not n:
+			return 0
+		w=who or audit_who_now()or(AUDIT_PI if threading.current_thread()is threading.main_thread()else "admin")
+		log_event(audit_kind(w),f"{audit_who_text(w)}: "+(trf("1 setting changed ({why})",why=tr(why))if n==1
+														 else trf("{n} settings changed ({why})",n=n,why=tr(why))))
+		return n
+	except Exception as e:
+		log_event("sys",f"Log «who changed what»: {type(e).__name__}: {e}"[:150])
+		return 0
+
+
+
+def audit_device(th, ip):
+	""
+	e=trust_entry_by_h(th)if th else None
+	if e is not None:
+		return trust_dev(e),trust_dev_name(e)
+	try:
+		nm=(REMOTE.get("names")or{}).get(ip)
+	except Exception:
+		nm=None
+	return ip,str(nm or ip or "?")
+
+
+def audit_login_req(request, g_, now=None):
+	"""
+"""
+	try:
+		if not web_pw_active()or getattr(g_,"user",None)is None:
+			return False
+		user=str(getattr(g_,"user","")or "admin")
+		th=str(getattr(g_,"trust_h","")or "")
+		ip=request.remote_addr or ""
+		if ip in _LOOPBACK:
+			xff=request.headers.get("X-Forwarded-For")
+			if xff:
+				ip=xff.split(",")[0].strip()[:45]or ip
+			elif getattr(g_,"appkey",None)or request.headers.get("X-MoveEye-Intern")or not th:
+				return False
+		did,dname=audit_device(th,ip)
+		now=time.time()if now is None else now
+		k=(user.lower(),did)
+		with AUDIT["lock"]:
+			if now-AUDIT["login"].get(k,-1e18)<AUDIT_LOGIN_GAP_S:
+				return False
+			AUDIT["login"][k]=now
+			if len(AUDIT["login"])>500:
+				for x in sorted(AUDIT["login"],key=AUDIT["login"].get)[:250]:
+					AUDIT["login"].pop(x,None)
+		log_event("web",f"Login: {user} ({dname})")
+		return True
+	except Exception as e:
+		log_event("sys",f"Log «who changed what» (login): {type(e).__name__}: {e}"[:150])
+		return False
+
+
+
+_HX_AUDIT = _zd('639zzzzzzzzzzx_protokoll_wer/HX_AUDIT', _zd_hx_en((
+	'at the Pi',
+	'{n} settings changed ({why})',
+	'backup restored',
+	'factory settings',
+	'settings migration',
+	'operator mode ended',
+	'changed (not shown)',
+	'1 setting changed ({why})',
+)))
+hx_register(_HX_AUDIT)
+
+
+
+HELP_AUDIT = _zd('639zzzzzzzzzzx_protokoll_wer/HELP_AUDIT', _ZDDict())
+
+
+def _help_audit(doc, lang):
+	i=doc.find('<section id="privacy"')
+	if i<0 or 'id="protokoll-wer-help"'in doc:
+		return doc
+	j=doc.find("</section>",i)
+	return doc[:j]+HELP_AUDIT[lang]+doc[j:]if j>=0 else doc
+
+
+_hp_en_audit = HELP_PAGE.find('<div lang="en">') if isinstance(HELP_PAGE, str) else -1
+if _hp_en_audit > 0:
+	HELP_PAGE=_help_audit(HELP_PAGE[:_hp_en_audit],"de")+_help_audit(HELP_PAGE[_hp_en_audit:],"en")
+for _L in ("fr", "it", "rm"):
+	if isinstance(HELP_X,dict)and HELP_X.get(_L):
+		HELP_X[_L]=_help_audit(HELP_X[_L],_L)
+
+
+
+audit_selftest = _zd_fn('639zzzzzzzzzzx_protokoll_wer/audit_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Log «who changed what»: lines, coalescing, secrets (639zzzzzzzzzzx)", audit_selftest))
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

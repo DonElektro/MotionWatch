@@ -3,7 +3,7 @@
 #@ Einstieg: g2_routes() (/g2/ui.js, /api/g2, /api/factory), g2_state(), g2_action(), page_simple(), SET_HELP, factory_reset()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/werkskopie_test.py
+#@ Tests: werkzeuge/werkskopie_test.py, werkzeuge/protokoll_wer_test.py (Sammelzeile Werkseinstellungen)
 #@ Entscheide: ein System für Einrichtung, Rundgänge und Tipps (Wunsch Besitzer 29.10.2026, Konzept-Check); Tipps-Karten ausblendbar (Besitzer 07.12.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (29.10.2026, Konzept-Check «one system»): the setup assistant (/api/setup, before: 4 steps), the first-open
@@ -498,6 +498,7 @@ def factory_reset(who="web"):
     except Exception:
         pass
     base = globals().get("FACTORY_CFG") or DEFAULTS
+    _asnap = audit_bulk_begin()                      # 4.97.0: one line «<who>: N settings changed (factory settings)» (639zzzzzzzzzzx)
     for k in list(CFG.keys()):
         if k in VOLATILE or k in FACTORY_KEEP or k.startswith("update_") or k not in base:
             continue
@@ -545,6 +546,7 @@ def factory_reset(who="web"):
     save_settings_now()
     HW_REINIT["want"] = True; SETTINGS_GEN["n"] += 1
     log_event("sys", f"Factory reset ({who}): settings back to the defaults, {n_rec} recordings deleted. Kept: Wi-Fi, remote access, push channel, own AI model. Old settings: {name}")
+    audit_bulk_end(_asnap, "factory settings", AUDIT_PI if who == "window" else None)   # after the log was emptied
     return True, "", name
 
 

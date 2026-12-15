@@ -659,7 +659,11 @@ Features
   * 4.97.1: Gästeseite (/info) wieder offen wie in 4.95.1; Einstellungen: jede Gruppe eine Karte mit Symbol, grauer Zeile der
     ersten Einträge und ▸ / ▾, weniger Abstand, «Selbstdiagnose» gleich (Fenster: Karten mit Rahmen und Symbol); Passwort &
     Benutzer › Vertrauenswürdige Geräte: «Dasselbe Gerät?» als EINE Karte pro Benutzer + Geräteart mit Häkchen («5 × Mac ·
-    Safari (Don) – alle zusammenfassen?»)
+    Safari (Don) – alle zusammenfassen?»); Über MoveEye: Zahl «Versionen in der Änderungsliste» wieder richtig, 18 neue
+    Meilensteine in der Zeitleiste; «Neu in …» erscheint nach einem Update wieder (seit 4.86.0 leer)
+  * 4.97.0: Protokoll: wer wann welche Einstellung geändert hat (eine Zeile pro Einstellung, nach 10 s zusammengefasst, Geheimes
+    nur «geändert», Sammelzeile bei Sicherung / Werkseinstellungen / Umzug) und wer sich angemeldet hat (höchstens 1 pro Stunde
+    und Gerät)
   * 4.96.0: Lange Seiten einklappbar (Hilfe, Info, Blinki, Einstellungen, Morse, Bauen)
   * 4.95.1: Pi-Fenster: Passwort & Benutzer einklappbar
   * 4.95.0: Bauen: Gehäuse v7 Beta-2 (ungetestet) – Regenhaube 42 + U-Teil vorne 45 im 3D (Knopf «Regenhaube», höchstens eine

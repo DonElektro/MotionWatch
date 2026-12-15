@@ -1,9 +1,9 @@
 #@ MoveEye – Teil 040: Einstellungen speichern, Web-Passwort. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: load_settings(), save_settings(), apply_settings(), _settings_migrations(), CFG_MIGRATIONS (spätere Teile hängen fn(cfg_in) an), role_allows(), ROLE_HOOKS (spätere Teile hängen fn(role, path, method, d, perms) -> True / False oder ROLE_NEXT an), USER_SETTINGS_DENY
+#@ Einstieg: load_settings(), save_settings(), apply_settings(), _settings_migrations(), CFG_MIGRATIONS (spätere Teile hängen fn(cfg_in) an), role_allows(), ROLE_HOOKS (spätere Teile hängen fn(role, path, method, d, perms) -> True / False oder ROLE_NEXT an), USER_SETTINGS_DENY, AUDIT_SECRET_KEYS / AUDIT_SECRET_RE (4.97.0, Protokoll 639zzzzzzzzzzx)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/umzuege_gleich_test.py, werkzeuge/rollen_gleich_test.py, werkzeuge/web_rauchtest.py, werkzeuge/rechte_schutz_test.py
+#@ Tests: werkzeuge/umzuege_gleich_test.py, werkzeuge/rollen_gleich_test.py, werkzeuge/web_rauchtest.py, werkzeuge/rechte_schutz_test.py, werkzeuge/protokoll_wer_test.py (AUDIT_SECRET_KEYS, Sammelzeile)
 #@ Entscheide: Phase 2 «Erweitern über Listen statt Hüllen-Ketten»: Umzüge alter Einstellungen über CFG_MIGRATIONS (Besitzer, Phase 2, Paket P8c); Rollenrechte späterer Teile über ROLE_HOOKS (Paket P8e)
 # ----------------------------------------------------------------------------
 # Settings persistence (autosaved 2 s after any change)
@@ -354,6 +354,18 @@ USER_SETTINGS_DENY = {"login_https_only", "https_extra", "web_port", "web_bind",
                       "ext_token", "web_password", "notify_url", "notify_type", "telegram_token", "telegram_chat", "pushover_token",
                       "pushover_user", "email_password", "email_user", "sms_numbers", "public_url", "tunnel_on", "guest_on", "ext_on",
                       "mqtt_password", "mqtt_user", "hotspot_password", "autostart", "sim_url"}
+# 4.97.0 (Besitzer 15.12.2026): what the log «who changed what» (639zzzzzzzzzzx) shows only as «changed», never with a value (old or
+# new) - passwords, PINs, keys, tokens, ntfy topics, addresses and everything like access data. Lieber zu viel: audit_secret() also
+# masks every key whose name looks like it (AUDIT_SECRET_RE) and every text setting of the kind «secret». werkzeuge/protokoll_wer_test.py
+AUDIT_SECRET_KEYS = {"web_password", "web_pw_hash", "lock_pin", "protect_pin", "update_token", "update_url", "app_keys", "shortcut_token",
+                     "guest_token", "ext_token", "notify_url", "notify_type", "telegram_token", "telegram_chat", "pushover_token",
+                     "pushover_user", "email_password", "email_user", "email_to", "email_server", "sms_numbers", "mqtt_password",
+                     "mqtt_user", "mqtt_host", "hotspot_password", "hotspot_ssid", "push_url_ntfy", "push_url_webhook", "ntfy_topic_info",
+                     "ntfy_topic_geraet", "ntfy_topic_claude", "users", "trusted", "public_url", "sim_url", "latitude", "longitude",
+                     "presence_hosts", "fleet", "lock_snap", "claude_api_key", "api_key"}
+AUDIT_SECRET_RE = re.compile(r"pass|pw|pin|token|secret|key|hash|cookie|cred|auth|ntfy|topic|notify_url|push_url|webhook|url|user|"
+                             r"chat|mail|sms|phone|number|mqtt|ssid|wifi|wlan|hotspot|trust|latitude|longitude|gps|home|addr|host|"
+                             r"_ip\b|^ip_|tunnel_code|serial|account|login|devs\b|sender|repo|_dir\b|mac\b|_ble_|_bt_|_base\b|public|target|bind", re.I)
 
 
 def web_pw_active():
@@ -465,7 +477,11 @@ def import_settings(data):
     except OSError:
         pass
     data = dict(data); data["cfg"] = {k: v for k, v in data["cfg"].items() if k not in ("record_dir",)}   # 2.95.34
-    apply_settings(data)
+    _asnap = audit_bulk_begin()                     # 4.97.0: one line «<who>: N settings changed (backup restored)» (639zzzzzzzzzzx)
+    try:
+        apply_settings(data)
+    finally:
+        audit_bulk_end(_asnap, "backup restored")
     save_settings_now()
     HW_REINIT["want"] = True; _PW_OK.clear(); SETTINGS_GEN["n"] += 1
     log_event("sys", "Settings imported (the previous ones are in motionwatch_settings.before_import.json)")
@@ -589,7 +605,16 @@ CFG_MIGRATIONS = []
 def _settings_migrations(cfg_in):
     """settings of older versions: modes / profiles (2.98.14, concept_migrate in 131), weekly report and return of the phone
     (2.98.15, nachlauf_migrate in 577), then the migrations of the later parts (CFG_MIGRATIONS). A failing migration never
-    stops the loading."""
+    stops the loading. 4.97.0: what they change in the settings = one line «MoveEye: N settings changed (settings migration)» (639zzzzzzzzzzx)."""
+    _asnap = audit_bulk_begin()
+    try:
+        _settings_migrations_run(cfg_in)
+    finally:
+        audit_bulk_end(_asnap, "settings migration", AUDIT_SYS)
+
+
+def _settings_migrations_run(cfg_in):
+    """the migrations themselves (until 4.96 the body of _settings_migrations)"""
     try:
         concept_migrate()
     except Exception as e:
