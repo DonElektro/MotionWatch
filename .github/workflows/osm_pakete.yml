@@ -46,7 +46,7 @@ jobs:
       github.repository == 'DonElektro/MotionWatch' &&
       ((github.event_name == 'workflow_dispatch' && inputs.loeschen == '') || github.event_name == 'push')
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -77,10 +77,28 @@ jobs:
             [ "$GITHUB_REF_NAME" = "main" ] && [ "$sha" = "$msha" ] || { echo "::error::echt nur vom aktuellen main ($msha), nicht $GITHUB_REF_NAME ($sha)"; exit 1; }
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      # Netz (15.12.2026): Läufe brachen mit «[Errno 101] Network is unreachable» ab (Python meldet nur den Fehler der ersten
+      # Adresse, auf dem Runner meist IPv6 ohne Route). Darum: IPv4 zuerst (gai.conf), vorher kurz IPv4 / IPv6 einzeln prüfen
+      # (Zeilen «NETZ …» im Protokoll, zeigen ob Geofabrik den Runner sperrt), und bis zu 4 Versuche mit Wartezeit.
       - name: Stufe 1 – Auszüge holen und filtern (Geofabrik, osmium)
         run: |
           set -euo pipefail
-          python3 -I werkzeuge/osm_pakete/paket.py --holen "$RUNNER_TEMP/roh" | tee "$RUNNER_TEMP/holen.txt"
+          echo 'precedence ::ffff:0:0/96  100' | sudo tee -a /etc/gai.conf >/dev/null
+          H=download.geofabrik.de
+          echo "NETZ Adressen: $(getent ahosts "$H" | awk '{print $1}' | sort -u | tr '\n' ' ')"
+          for v in 4 6; do
+            r=$(curl -$v -sS -o /dev/null -I --max-time 20 -w '%{http_code} %{remote_ip}' "https://$H/europe/liechtenstein-latest.osm.pbf.md5" 2>&1 || true)
+            echo "NETZ IPv$v: $r"
+          done
+          for n in 1 2 3 4; do
+            if python3 -I werkzeuge/osm_pakete/paket.py --holen "$RUNNER_TEMP/roh" > "$RUNNER_TEMP/holen.txt" 2>&1; then
+              cat "$RUNNER_TEMP/holen.txt"; exit 0
+            fi
+            tail -5 "$RUNNER_TEMP/holen.txt"
+            [ "$n" -lt 4 ] || break
+            w=$((60 * n * n)); echo "::warning title=OSM-Pakete::Holen Versuch $n rot - nochmal in $w s"; sleep "$w"
+          done
+          echo "::error title=OSM-Pakete::Geofabrik nach 4 Versuchen nicht erreichbar (Zeilen NETZ oben)"; exit 1
       - name: Stufe 2 – Pakete bauen und prüfen (paket.py, streng)
         run: |
           set -euo pipefail
