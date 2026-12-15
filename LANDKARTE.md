@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1950 Zeilen
+### `000_kopf_aenderungen.py` · 1951 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -4649,11 +4649,11 @@ Servo-Typ pro Achse (Besitzer 13.12.2026) – Vorlagen «MG90S / SG90 180°» (S
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/servo_typ_test.py`, `werkzeuge/sim_servo_typ_test.gd` · Selbsttest `servo_typ_selftest`
 
-### `639zzzzzzzzzzw_wetter.py` · 1302 Zeilen
+### `639zzzzzzzzzzw_wetter.py` · 1454 Zeilen
 «⛅ Wetter» (Besitzer 13.12.2026) – Wetterkarten (Regenradar, Satellit / Wolken, Wind animiert, Vorhersage als Grafik) mit Zeitleiste und Vorschaubildern, im Hintergrund alle 10–60 Min. gespeichert (7 Tage, Grössengrenze), Warnungen per Push (Gewitter, Regen kommt näher, Frost / Hitze; Sturm / Böen = bestehende Sturmwarnung 280), Kachel unter Mehr › Unterwegs neben Rucksack und Claude, Fenster: Kn…
-- Einstieg (Kopf): _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST), /wetter/bild/<key>/<kind>/<name>), _pf_wx() (PAGE_FILTERS), wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set()
-- Entscheide (Kopf): Wetter-App mit Karten, Verlauf 7 Tage, Warnung läuft immer, Kachel neben Rucksack und Claude (Besitzer 13.12.2026)
-- Funktionen: `wx_cfg`, `wx_dir`, `wx_world`, `wx_latlon`, `wx_window`, `wx_get`, `wx_write`, `wx_tile`, `wx_stitch`, `wx_blend`, `wx_base`, `wx_base_img`, `wx_thumb`, `wx_rain_dist`, `wx_radar`, `wx_bbox`, `wx_sat`, `wx_hourly`, `wx_fc`, `wx_hours`, `wx_hhmm`, `wx_check`, `wx_warn`, `wx_frames`, `wx_tidy`, `wx_cycle`, `wx_loop`, `_wx_waiter`, `wx_used_mb`, `wx_fc_small`, `wx_state`, `wx_set`, `wx_do`, `_639zzzzzzzzzzw_routes`, `_pf_wx`, `wx_hint_text`, `wx_tk_open`, `_help_wx`, `wx_selftest`
+- Einstieg (Kopf): _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST, ?wind= / ?temp=), /wetter/bild/<key>/<kind>/<name>), _pf_wx() (PAGE_FILTERS), wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set(), wx_sat_newest(), wx_iso_epoch()
+- Entscheide (Kopf): Wetter-App mit Karten, Verlauf 7 Tage, Warnung läuft immer, Kachel neben Rucksack und Claude (Besitzer 13.12.2026); 4.98.0 (Besitzer 15.12.2026): Reiter 🌡 Temperatur (farbige Karte wie Wind, neben dem Regenradar; 5 × 5 Punkte aus derselben Open-Meteo-Abfrage wie der Wind), Tag antippen = Tagesansicht 0–24 Uhr + Stundenliste («‹ 7 Tage» zurück), Satellit holt das neueste Bild mit TIME aus GetCapabilities und speichert es unter seiner Bildzeit (vorher ohne TIME immer dasselbe Bild)
+- Funktionen: `wx_cfg`, `wx_dir`, `wx_world`, `wx_latlon`, `wx_window`, `wx_get`, `wx_write`, `wx_tile`, `wx_stitch`, `wx_blend`, `wx_base`, `wx_base_img`, `wx_thumb`, `wx_rain_dist`, `wx_radar`, `wx_bbox`, `wx_iso_epoch`, `wx_sat_newest`, `wx_sat`, `wx_hourly`, `wx_fc`, `wx_hours`, `wx_hhmm`, `wx_check`, `wx_warn`, `wx_frames`, `wx_tidy`, `wx_cycle`, `wx_loop`, `_wx_waiter`, `wx_used_mb`, `wx_fc_small`, `wx_state`, `wx_set`, `wx_do`, `_639zzzzzzzzzzw_routes`, `_pf_wx`, `wx_hint_text`, `wx_tk_open`, `_help_wx`, `wx_selftest`
 - Routen: `/api/wetter (POST)`, `/wetter/bild/<key>/<kind>/<name>`, `/wetter`
 - Einstellungen: `wx_cfg`, `on`, `thunder`, `rain`, `frost`, `rain_km`, `cape`, `thunder_h`, `frost_c`, `heat_c`, `cool_h`, `days`, `mb`, `sat_layer`
 - startet beim Laden: Thread `_wx_waiter`
