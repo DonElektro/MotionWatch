@@ -47,7 +47,7 @@ Z_DACH_VORNE = 242.0                                        # Dachfläche aussen
 # Höhe des Dachrands (Nase) je Richtung θ (Grad, 0 hinten, 180 vorne). Skizze (Besitzer 14.12. 21:29): Dachkante ca. 20 mm über
 # dem Kopf (Kopf oben z ~203), vorne und seitlich gleich hoch; Haube ca. 155 mm hoch. Sicht frei bei Schwenken ±45°, Neigen −20 … +5°
 # für Kamera und Wärmebild (Unterkante Tropflippe = Rand − 3,3 über der Hüllfläche); Lampe weiss oben leicht angeschnitten.
-RAND_Z = [(0.0, 105.0), (20.0, 122.0), (40.0, 160.0), (60.0, 200.0), (75.0, 221.0), (90.0, 227.0), (180.0, 227.0)]
+RAND_Z = [(0.0, 227.0), (180.0, 227.0)]                     # Dachscheibe rundum geschlossen (Besitzer 15.12. 06:37)
 X_AUSSCHNITT = 68.0                                         # Seiten offen vor x 68 (Sichtkegel bis x 64,9 + 3)
 AUSSCHNITT_BOGEN = (0.0, 250.0)                             # Kante senkrecht (Band hinter dem Kopf auf geschlossener Wange)
 TROPF_LIPPE = 3.0                                           # Tropfkante am Dachrand (nach unten)
@@ -56,7 +56,9 @@ BAND_SCHLITZ_Z = (97.0, 103.0)                              # Schlitz 12 × 6 in
 AUFLAGE_LUFT = 0.2                                          # Auflagen: so viel über dem Deckel (wie der Steg des U-Teils)
 N_THETA = 360
 M_PROFIL = 420
-R_BOGEN_HINTEN = 45.0                                       # hinten: Bogen unten, darüber gerade unter der Druckgrenze
+R_BOGEN_HINTEN = 45.0                                       # (frühere Fassung, nicht mehr benutzt)
+UEBERSTAND_HINTEN = 60.0                                    # hinten: Dach steht so weit über die schräge Rückwand vor
+HINTEN_WINKEL = (35.0, 70.0)                                # θ bis hier voller Überstand, ab da Wange wie vorne (Trompete)
 RHO_ENDE = 25.0                                             # Profile enden hier auf der Dachfläche; die Mitte schliesst eine Scheibe
 UEBERHANG_REGEL = 47.0                                      # Grad gegen die Dachflächen-Normale (Druckrichtung) + 2° Reserve
 DRUCK_DREHUNG = [0.0, 180.0 - DACH_NEIGUNG, 0.0]            # Dachfläche nach unten aufs Bett
@@ -202,42 +204,51 @@ def _resample(pl, n):
     return np.column_stack([np.interp(t, s, pl[:, 0]), np.interp(t, s, pl[:, 1])])
 
 
+def _glatt(t):
+    t = min(max(t, 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
 def profil(theta, rand):
-    """äussere Profillinie (ρ, z) von unten (Schürze) bis zur Dachfläche bei RHO_ENDE; dazu Rand (ρ, z)."""
+    """-> (Wand, Dach, Rand ρ, Rand z): Wand = Profillinie (ρ, z) von der Schürze bis in die Dachscheibe; Dach = Profillinie der
+    Dachscheibe vom Rand (Nase) über die gerundete Kante bis zur Dachfläche bei RHO_ENDE. Die Dachscheibe ist rundum geschlossen
+    (Rand R 115, hinten +5); hinten läuft die Wand schräg nach innen an die Dachunterseite (Besitzer 15.12. 06:37)."""
     c = math.cos(theta)
     ra = _koerper_r(theta, LUFT + T_WAND)                  # Schürze aussen
     rm = _smax(ra, R_MITTE_INNEN + T_WAND)
     rt = _strahl_polygon(theta, rand)
     zp = lambda r: z_dach(AX + r * c)                      # noqa: E731  Dachfläche aussen bei Radius r
     zr = min(rand_z(theta), zp(rt) - 4.5)                  # Rand mind. 4,5 unter der Dachfläche (Lippe bleibt darunter)
-    bk = math.radians(min(43.0, flare_max(theta) - 1.0))   # Schräge über der Schürze
-    bw = math.radians(min(40.0, flare_max(theta) - 2.0))   # Trompete
-    p1 = (ra, Z_RING)
-    p2 = (rm, Z_RING + (rm - ra) / math.tan(bk))
-    z3 = zr - (rt - rm) / math.tan(bw)
-    z3 = max(z3, p2[1] + 1.0)
-    p3 = (rm, z3)
-    p4 = (rt, zr)
-    unten = _verrunden([(ra, Z_UNTEN), p1, p2, p3, p4], [6.0, 15.0, 250.0], n=40)   # Trompete: grosser Bogen
-    # Dach: vom Rand senkrecht hoch, als Kreisbogen nach innen bis zur Steigung g (Druckregel), dann auf die Dachfläche.
-    # Hinten (grosser Höhenunterschied) wird das der grosse Bogen der Skizze, vorne nur die gerundete Dachkante.
+    # Dachscheibe: vom Rand senkrecht hoch, Kreisbogen nach innen bis zur Steigung g (Druckregel), dann Dachfläche
     drop = zp(rt) - zr
     g = math.radians(max(bevel_min(theta) + 1.0, 30.0))
-    fe = math.pi / 2 - g                                   # Bogenwinkel bis zur Steigung g
+    fe = math.pi / 2 - g
     R = drop / (math.sin(fe) - TA * c * (1.0 - math.cos(fe)))
-    if R > R_BOGEN_HINTEN:
-        # hinten: Bogen R_BOGEN_HINTEN, dann gerade mit Steigung g bis zur Dachfläche (weiter Bogen wie Skizze, druckbar)
-        bogen = [(rt - R_BOGEN_HINTEN * (1 - math.cos(a)), zr + R_BOGEN_HINTEN * math.sin(a)) for a in np.linspace(0, fe, 30)[1:]]
-        ra_, za_ = bogen[-1]
-        rk = (za_ + math.tan(g) * ra_ - zp(0.0)) / (math.tan(g) - TA * c)
-        gerade = [(ra_ + (rk - ra_) * t, za_ + math.tan(g) * (ra_ - (ra_ + (rk - ra_) * t))) for t in np.linspace(0, 1, 30)[1:]]
-        bogen = bogen + gerade
-    else:
-        bogen = [(rt - R * (1 - math.cos(a)), zr + R * math.sin(a)) for a in np.linspace(0, fe, 40)[1:]]
-    pk = bogen[-1]
+    bogen = [(rt - R * (1 - math.cos(a)), zr + R * math.sin(a)) for a in np.linspace(0, fe, 40)]
     pe = (RHO_ENDE, zp(RHO_ENDE))
-    oben = _verrunden([bogen[-2], pk, pe], [3.0])
-    return np.array(unten + bogen[:-1] + oben[1:]), rt, zr
+    dach = bogen[:-1] + _verrunden([bogen[-2], bogen[-1], pe], [3.0])[1:]
+    dach = np.array(dach)
+    # Wand: Schürze -> Schräge -> senkrecht -> hinten schräg nach innen an die Dachunterseite, seitlich Trompete bis zum Rand
+    bk = math.radians(min(43.0, flare_max(theta) - 1.0))
+    p1 = (ra, Z_RING)
+    p2 = (rm, Z_RING + (rm - ra) / math.tan(bk))
+    t = abs(math.degrees(math.atan2(math.sin(theta), c)))
+    ov = UEBERSTAND_HINTEN * (1.0 - _glatt((t - HINTEN_WINKEL[0]) / (HINTEN_WINKEL[1] - HINTEN_WINKEL[0])))
+    rw = rt - ov
+    if ov < 0.5:
+        p4 = (rt, zr)
+    else:
+        zo = float(np.interp(rw, dach[::-1, 0], dach[::-1, 1]))   # Dachscheibe aussen bei rw
+        p4 = (rw, zo - T_WAND + 0.8)                              # endet in der Scheibe
+    if p4[0] >= rm:
+        bw = math.radians(min(40.0, flare_max(theta) - 2.0))      # Trompete nach aussen
+        z3 = p4[1] - (p4[0] - rm) / math.tan(bw)
+    else:
+        lw = math.radians(min(40.0, 90.0 - bevel_min(theta) - 1.0))   # schräg nach innen (Aussenfläche ≥ Druckgrenze)
+        z3 = p4[1] - (rm - p4[0]) / math.tan(lw)
+    z3 = max(z3, p2[1] + 1.0)
+    wand = np.array(_verrunden([(ra, Z_UNTEN), p1, p2, (rm, z3), p4], [6.0, 15.0, 250.0], n=40))
+    return wand, dach, rt, zr
 
 
 def _versatz(pl, t):
@@ -281,18 +292,23 @@ def haube_roh():
     rand = _rand_umriss()
     thetas = np.linspace(0, 2 * math.pi, N_THETA, endpoint=False)
     secs, lippen, nasen, schneid, mitte, flach = [], [], [], [], [], []
+    dsecs = []
     for th in thetas:
-        pl, rt, zr = profil(th, rand)
-        rk = float(pl[np.argmax(pl[:, 1] >= z_dach(AX + pl[:, 0] * math.cos(th)) - 0.05), 0])   # Beginn der ebenen Dachfläche
+        wand, dach, rt, zr = profil(th, rand)
+        rk = float(dach[np.argmax(dach[:, 1] >= z_dach(AX + dach[:, 0] * math.cos(th)) - 0.05), 0])   # Beginn der ebenen Dachfläche
         flach.append((AX + rk * math.cos(th), AY + rk * math.sin(th)))
-        pl = _resample(pl, M_PROFIL)
+        pl = _resample(wand, M_PROFIL)
         inn = _versatz(pl, T_WAND)
         inn[0] = (pl[0, 0] - T_WAND, pl[0, 1])              # unten waagrecht abschliessen
-        inn[-1] = (pl[-1, 0], pl[-1, 1] - T_WAND / math.cos(math.radians(DACH_NEIGUNG)))
         secs.append(np.vstack([pl, inn[::-1]]))
+        dl = _resample(dach, 160)
+        di = _versatz(dl, T_WAND)
+        di[-1] = (dl[-1, 0], dl[-1, 1] - T_WAND / math.cos(math.radians(DACH_NEIGUNG)))
+        di[0] = (dl[0, 0] - T_WAND * 0.7, dl[0, 1])
+        dsecs.append(np.vstack([dl, di[::-1]]))
         xm, ym = AX + (RHO_ENDE + 10.0) * math.cos(th), AY + (RHO_ENDE + 10.0) * math.sin(th)
         mitte += [(xm, ym, z_dach(xm)), (xm, ym, z_dach(xm) - T_WAND / math.cos(math.radians(DACH_NEIGUNG)))]
-        # Tropfkante am Dachrand: 1,2 mm über die Nase hinaus, TROPF_LIPPE senkrecht nach unten, innen 45° zurück zur Wand
+        # Tropfkante am Dachrand: 1,2 mm über die Nase hinaus, TROPF_LIPPE senkrecht nach unten, innen 45° zurück
         lippen.append(np.array([(rt - 1.5, zr + 3.0), (rt + 1.2, zr - 0.3), (rt + 1.2, zr - 0.3 - TROPF_LIPPE),
                                 (rt - 1.0, zr - 0.3 - TROPF_LIPPE + 2.2)]))
         # Tropfnase unten an der Schürze (aussen, oben 45°)
@@ -300,7 +316,7 @@ def haube_roh():
         nasen.append(np.array([(ra - 1.0, Z_UNTEN), (ra + 1.8, Z_UNTEN), (ra + 1.8, Z_UNTEN + 1.2), (ra - 1.0, Z_UNTEN + 4.6)]))
         # Schneider für die offenen Seiten: alles unter der Tropflippe (Rand − 6) – wird mit dem Seiten-Prisma geschnitten
         schneid.append(np.array([(1.0, 60.0), (rt + 25.0, 60.0), (rt + 25.0, zr - 6.0), (1.0, zr - 6.0)]))
-    schale = _loft(secs, thetas)
+    schale = bt.U(_loft(secs, thetas), _loft(dsecs, thetas))
     scheibe = mf.Manifold.hull_points(mitte)
     lippe = _loft(lippen, thetas)
     nase = _loft(nasen, thetas)
