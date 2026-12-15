@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1941 Zeilen
+### `000_kopf_aenderungen.py` · 1945 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -2723,9 +2723,9 @@ Daten «Unterlagen» der Werkstatt «Bauen» (639we): Pin-Belegung und Stromlauf
 - Tests: `werkzeuge/werkstatt_unterlagen_test.py`
 
 ### `639vg_daten_v7_beta.py` · 15 Zeilen
-Daten Gehäuse v7 BETA-1 (ungetestet) für «Bauen» (639wd, Linie «v7» neben v6): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Nachmessen, Download-Pins des Beta-ZIP und des 3D-Modells (Release «geh7-beta-N», Grösse + SHA-256). Erzeugt von werkzeuge/gehaeuse_v7_beta.py --daten aus simulator3d/inhalte/gehaeuse/v7_beta.json und gehaeuse_v7_beta.glb – NICHT VON HAND ÄNDERN.
+Daten Gehäuse v7 BETA-2 (ungetestet) für «Bauen» (639wd, Linie «v7» neben v6): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Nachmessen, Download-Pins des Beta-ZIP und des 3D-Modells (Release «geh7-beta-N», Grösse + SHA-256). Erzeugt von werkzeuge/gehaeuse_v7_beta.py --daten aus simulator3d/inhalte/gehaeuse/v7_beta.json und gehaeuse_v7_beta.glb – NICHT VON HAND ÄNDERN.
 - Einstieg (Kopf): GEH7_PIN, GEH7_GLB, GEH7_BETA, GEH7_M3 (gelesen von 639wd: Linie «v7»)
-- Entscheide (Kopf): v7 Beta in die Werkstatt, v6 bleibt Standard (Besitzer 14.12.2026 19:16); dritte Wahl, alle Knöpfe wie v6, Platte zusammenstellen mit v7 (Fragebogen 21:44); Beta-1 ohne Regenhaube 42 (21:48)
+- Entscheide (Kopf): v7 Beta in die Werkstatt, v6 bleibt Standard (Besitzer 14.12.2026 19:16); dritte Wahl, alle Knöpfe wie v6, Platte zusammenstellen mit v7 (Fragebogen 21:44); Beta-1 ohne Regenhaube 42 (21:48); Beta-2 mit Regenhaube 42 + U-Teil 45, Knopf «Regenhaube» (15.12.2026 08:45 / 09:16)
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_v7_test.py`
 
@@ -2769,10 +2769,10 @@ Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/bauen_test.gd`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh_einzel_selftest`
 
-### `639wd_gehaeuse_v6_beta.py` · 1321 Zeilen
+### `639wd_gehaeuse_v6_beta.py` · 1332 Zeilen
 Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP.
 - Einstieg (Kopf): _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), geh6_kopf(), _639wd_routes() (/api/v6beta, /build/v6beta…; in ROUTE_HOOKS); weitere Linien (v7 Beta, 639wg) über GEH6_LINIEN, im Browser g6Line / line6; Programmtext in der ZIP (GEH6_PY, zd_exec)
-- Entscheide (Kopf): v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket, nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»); v7 Beta als weitere Linie daneben, v6 bleibt Standard (14.12.2026 19:16, Fragebogen 21:44) Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:40; Baustein wkFold in 639wa)
+- Entscheide (Kopf): v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket, nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»); v7 Beta als weitere Linie daneben, v6 bleibt Standard (14.12.2026 19:16, Fragebogen 21:44); Knopf «Regenhaube» (42, 45, Gummiband) für v7 Beta-2, höchstens eine Haube aufs Mal (15.12.2026 08:45 / 09:16) Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:40; Baustein wkFold in 639wa)
 - Funktionen: `geh6_pin`, `geh6_path`, `geh6_have`, `geh6_download`, `geh6_namen`, `geh6_datei`, `geh6_state`, `geh6_glb`, `geh6_wait_page`, `geh6_mb`, `geh6_pending`, `geh6_nur`, `geh6_pakete`, `geh6_gruppen`, `geh6_std`, `geh6_kopf`, `_geh_page_v6`, `_639wd_routes`, `_help6`, `geh6_selftest`
 - Routen: `/build/gehaeuse_v6_beta.glb`, `/api/v6beta`, `/build/v6beta.zip`, `/build/v6beta/datei/<path:name>`
 - überschreibt: `geh_page` (639wc)
@@ -2806,11 +2806,11 @@ Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpf
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/werkstatt_klappen_test.py`, `werkzeuge/werkstatt_unterlagen_test.py`, `werkzeuge/werkstatt_v7_test.py` · Selbsttest `wpb_selftest`
 
-### `639wg_gehaeuse_v7_beta.py` · 350 Zeilen
-Gehäuse v7 BETA-1 (ungetestet) in «Bauen» (/build, 639w / 639wd): dritte Wahl «v7 Beta (ungetestet)» neben «v6 (Standard)», gleiche Seite und Knöpfe wie v6 (639wd, Linie «v7» in GEH6_LINIEN), eigenes 3D-Modell, Teile, Einkauf, Drucken, Montage, Nachmessen aus 639vg; Druckdaten als EIN Beta-ZIP (Release «geh7-beta-N», Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüf…
+### `639wg_gehaeuse_v7_beta.py` · 359 Zeilen
+Gehäuse v7 BETA (Beta-2, ungetestet) in «Bauen» (/build, 639w / 639wd): dritte Wahl «v7 Beta (ungetestet)» neben «v6 (Standard)», gleiche Seite und Knöpfe wie v6 (639wd, Linie «v7» in GEH6_LINIEN), eigenes 3D-Modell, Teile, Einkauf, Drucken, Montage, Nachmessen aus 639vg; Druckdaten als EIN Beta-ZIP (Release «geh7-beta-N», Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem…
 - Einstieg (Kopf): _geh7_linie() (in GEH6_LINIEN, 639wd), geh7_state(), geh7_download(), geh7_datei(), geh7_glb(), _639wg_routes() (/api/v7beta, /build/v7beta…, /build/gehaeuse_v7_beta.glb; in ROUTE_HOOKS); Programmtext in der ZIP (GEH7_PY, zd_exec)
-- Entscheide (Kopf): «… dass alles in der Werkstatt von MoveEye landet als Beta Version d.h. das jetzige Modell bleibt nach wie vor auf der Homepage» (Besitzer 14.12.2026 19:16); Fragebogen 21:44: «Dritte Wahl dazu», Spezialteile bleiben bis v7 Standard ist, 3D-Modell «Alle wie v6», Platte zusammenstellen mit v7 «Ja, wenn v7 gewählt»; 21:48: Beta-1 ohne Regenhaube 42, Bau-Infos 5 Sprachen mit «Beta – ungetestet»
-- Funktionen: `geh7_pin`, `geh7_path`, `geh7_have`, `geh7_download`, `geh7_namen`, `geh7_datei`, `geh7_state`, `geh7_glb`, `geh7_wait_page`, `geh7_pending`, `_geh7_linie`, `_639wg_routes`, `_help7`, `geh7_selftest`
+- Entscheide (Kopf): «… dass alles in der Werkstatt von MoveEye landet als Beta Version d.h. das jetzige Modell bleibt nach wie vor auf der Homepage» (Besitzer 14.12.2026 19:16); Fragebogen 21:44: «Dritte Wahl dazu», Spezialteile bleiben bis v7 Standard ist, 3D-Modell «Alle wie v6», Platte zusammenstellen mit v7 «Ja, wenn v7 gewählt»; 21:48: Beta-1 ohne Regenhaube 42, Bau-Infos 5 Sprachen mit «Beta – ungetestet»; 15.12.2026 08:45 / 09:16: Beta-2 mit Regenhaube 42 + U-Teil 45 (Knopf «Regenhaube», Platte zusammenstellen mit 42 / 45)
+- Funktionen: `geh7_pin`, `geh7_path`, `geh7_have`, `geh7_download`, `geh7_namen`, `geh7_datei`, `geh7_state`, `geh7_glb`, `geh7_wait_page`, `geh7_pending`, `_geh7_beta_n`, `_geh7_linie`, `_639wg_routes`, `_help7`, `geh7_selftest`
 - Routen: `/build/gehaeuse_v7_beta.glb`, `/api/v7beta`, `/build/v7beta.zip`, `/build/v7beta/datei/<path:name>`
 - trägt ein: `ROUTE_HOOKS` ← `_639wg_routes`
 - nutzt: 639w_gehaeuse (_gx_py, geh_cache_dir, geh_page); 639wd_gehaeuse_v6_beta (geh6_gruppen, geh6_mb, geh6_pakete); 639zzd_bestimmen (bio_fetch, bio_free_need); 074_servo_diagnose (_h); 639wf_platte_bauen (wp_teile); 639zzb_piper_stimme (piper_check_file)

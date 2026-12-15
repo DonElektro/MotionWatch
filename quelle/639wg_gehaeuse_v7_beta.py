@@ -1,4 +1,4 @@
-#@ MoveEye – Teil 639wg: Gehäuse v7 BETA-1 (ungetestet) in «Bauen» (/build, 639w / 639wd): dritte Wahl «v7 Beta (ungetestet)» neben «v6 (Standard)», gleiche Seite und Knöpfe wie v6 (639wd, Linie «v7» in GEH6_LINIEN), eigenes 3D-Modell, Teile, Einkauf, Drucken, Montage, Nachmessen aus 639vg; Druckdaten als EIN Beta-ZIP (Release «geh7-beta-N», Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639wg: Gehäuse v7 BETA (Beta-2, ungetestet) in «Bauen» (/build, 639w / 639wd): dritte Wahl «v7 Beta (ungetestet)» neben «v6 (Standard)», gleiche Seite und Knöpfe wie v6 (639wd, Linie «v7» in GEH6_LINIEN), eigenes 3D-Modell, Teile, Einkauf, Drucken, Montage, Nachmessen aus 639vg; Druckdaten als EIN Beta-ZIP (Release «geh7-beta-N», Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: gehaeuse, programm
 #@ Einstieg: _geh7_linie() (in GEH6_LINIEN, 639wd), geh7_state(), geh7_download(), geh7_datei(), geh7_glb(), _639wg_routes() (/api/v7beta,
 #@   /build/v7beta…, /build/gehaeuse_v7_beta.glb; in ROUTE_HOOKS); Programmtext in der ZIP (GEH7_PY, zd_exec)
@@ -7,7 +7,8 @@
 #@ Tests: werkzeuge/werkstatt_v7_test.py, werkzeuge/werkstatt_v7_test.gd, werkzeuge/werkstatt_v6_test.py, geh7_selftest
 #@ Entscheide: «… dass alles in der Werkstatt von MoveEye landet als Beta Version d.h. das jetzige Modell bleibt nach wie vor auf der Homepage»
 #@   (Besitzer 14.12.2026 19:16); Fragebogen 21:44: «Dritte Wahl dazu», Spezialteile bleiben bis v7 Standard ist, 3D-Modell «Alle wie v6»,
-#@   Platte zusammenstellen mit v7 «Ja, wenn v7 gewählt»; 21:48: Beta-1 ohne Regenhaube 42, Bau-Infos 5 Sprachen mit «Beta – ungetestet»
+#@   Platte zusammenstellen mit v7 «Ja, wenn v7 gewählt»; 21:48: Beta-1 ohne Regenhaube 42, Bau-Infos 5 Sprachen mit «Beta – ungetestet»;
+#@   15.12.2026 08:45 / 09:16: Beta-2 mit Regenhaube 42 + U-Teil 45 (Knopf «Regenhaube», Platte zusammenstellen mit 42 / 45)
 # ----------------------------------------------------------------------------
 # Muster 639wd (v6), verallgemeinert statt kopiert: die Seite, die Liste, das 3D und die Knöpfe sind die von 639wd – sie bekommen
 # über GEH6_LINIEN die Daten einer weiteren Linie (g6Line in GEH6_JS, line6 in GEH6_3D). Hier nur, was v7 eigen ist:
@@ -201,9 +202,15 @@ def geh7_pending(retry):
         geh6_mb(GEH7_DL["got"]), geh6_mb(GEH7_PIN["groesse"])), retry, refresh=4), 202
 
 
+def _geh7_beta_n():
+    """«Beta-2» from the release tag (geh7-beta-2)"""
+    m_ = re.fullmatch(r"geh7-beta-(\d{1,3})", str(GEH7_PIN.get("tag", "")))
+    return "Beta-" + m_.group(1) if m_ else "Beta"
+
+
 def _geh7_linie():
     """the line «v7» for the page of 639wd (g6Line): data, model, pin, groups, complete shopping list per package, addresses"""
-    return {"k": "v7", "wahl": "v7 beta (untested)", "ver": "7 Beta-1", "beta": GEH7_BETA, "m3": GEH7_M3,
+    return {"k": "v7", "wahl": "v7 beta (untested)", "ver": "7 " + _geh7_beta_n(), "beta": GEH7_BETA, "m3": GEH7_M3,
             "pin": {k_: GEH7_PIN[k_] for k_ in ("tag", "datei", "groesse", "sha256")}, "glb": str(GEH7_GLB["sha256"])[:16],
             "grp_sel": geh6_gruppen(GEH7_M3), "pak": geh6_pakete(GEH7_BETA),
             "grp6": {"de": "Gehäuse v7 Beta", "en": "Case v7 beta", "fr": "Boîtier v7 bêta", "it": "Custodia v7 beta", "rm": "Chascha v7 beta"},
@@ -255,31 +262,31 @@ ROUTE_HOOKS.append(_639wg_routes)                         # the web routes of th
 
 # the manual (HELP_PAGE 540 + HELP_X, chapter «Bauen» 639w): one paragraph after v6 (639wd), all 5 languages
 _HELP7 = {
-    "de": "<b>Gehäuse v7 Beta (ungetestet):</b> oben in Bauen «v7 Beta (ungetestet)» wählen – das neue Gehäuse (Beta-1: Lüftung als "
+    "de": "<b>Gehäuse v7 Beta (ungetestet):</b> oben in Bauen «v7 Beta (ungetestet)» wählen – das neue Gehäuse (Beta-2: Lüftung als "
           "Z-Labyrinth mit Gaze, Tropfleisten, Taster PSW fest an der Rückwand, Halter K1–K4 fest, Kopf SG90, Deckel FT90M, Transporthaube "
-          "ohne Laschen; ohne Regenhaube 42) im 3D mit denselben Knöpfen wie v6, dazu Teile, Einkauf, Drucken (auch «Platte "
+          "ohne Laschen; neu Regenhaube 42 mit U-Teil 45 und Gummiband, Knopf «Regenhaube») im 3D mit denselben Knöpfen wie v6, dazu Teile, Einkauf, Drucken (auch «Platte "
           "zusammenstellen»), Montage und die Liste «Nachmessen». Noch nichts ist gedruckt. Die Druckdaten sind ein eigenes ZIP (Release "
           "«geh7-beta-N»): MoveEye holt es beim ersten Mal von GitHub und nimmt nur genau diese Datei (SHA-256). v6 bleibt der Standard.",
-    "en": "<b>Case v7 beta (untested):</b> choose «v7 beta (untested)» at the top of Build – the new case (beta-1: ventilation as a Z "
+    "en": "<b>Case v7 beta (untested):</b> choose «v7 beta (untested)» at the top of Build – the new case (beta-2: ventilation as a Z "
           "labyrinth with mesh, drip strips, button PSW built into the rear wall, holders K1–K4 built in, head SG90, lid FT90M, transport hood "
-          "without tabs; without rain hood 42) in 3D with the same buttons as v6, with parts, shopping, printing (also «Put together a print "
+          "without tabs; new rain hood 42 with U-part 45 and rubber band, button «Rain hood») in 3D with the same buttons as v6, with parts, shopping, printing (also «Put together a print "
           "plate»), assembly and the list «Measure». Nothing has been printed yet. The print data are a ZIP of its own (release «geh7-beta-N»): "
           "MoveEye fetches it from GitHub the first time and only accepts exactly this file (SHA-256). v6 stays the standard.",
-    "fr": "<b>Boîtier v7 bêta (non testé) :</b> choisir «v7 bêta (non testé)» en haut de Construire – le nouveau boîtier (bêta-1 : aération "
+    "fr": "<b>Boîtier v7 bêta (non testé) :</b> choisir «v7 bêta (non testé)» en haut de Construire – le nouveau boîtier (bêta-2 : aération "
           "en labyrinthe Z avec toile, larmiers, bouton PSW intégré à la paroi arrière, supports K1–K4 intégrés, tête SG90, couvercle FT90M, "
-          "capot de transport sans pattes ; sans capot de pluie 42) en 3D avec les mêmes boutons que la v6, avec pièces, achats, impression "
+          "capot de transport sans pattes ; nouveau capot de pluie 42 avec pièce en U 45 et élastique, bouton «Capot de pluie») en 3D avec les mêmes boutons que la v6, avec pièces, achats, impression "
           "(aussi «Composer un plateau»), montage et la liste «À mesurer». Rien n'est encore imprimé. Les données d'impression sont un ZIP à "
           "part (release «geh7-beta-N») : MoveEye le télécharge depuis GitHub la première fois et n'accepte qu'exactement ce fichier "
           "(SHA-256). La v6 reste le standard.",
-    "it": "<b>Custodia v7 beta (non testata):</b> scegliere «v7 beta (non testata)» in alto in Costruire – la nuova custodia (beta-1: "
+    "it": "<b>Custodia v7 beta (non testata):</b> scegliere «v7 beta (non testata)» in alto in Costruire – la nuova custodia (beta-2: "
           "aerazione a labirinto Z con rete, gocciolatoi, pulsante PSW integrato nella parete posteriore, supporti K1–K4 integrati, testa "
-          "SG90, coperchio FT90M, cappa da trasporto senza linguette; senza cappa antipioggia 42) in 3D con gli stessi pulsanti della v6, con "
+          "SG90, coperchio FT90M, cappa da trasporto senza linguette; nuova cappa antipioggia 42 con pezzo a U 45 ed elastico, pulsante «Cappa antipioggia») in 3D con gli stessi pulsanti della v6, con "
           "pezzi, acquisti, stampa (anche «Comporre un piatto»), montaggio e la lista «Da misurare». Non è ancora stampato nulla. I dati di "
           "stampa sono uno ZIP a parte (release «geh7-beta-N»): MoveEye lo scarica da GitHub la prima volta e accetta solo esattamente "
           "questo file (SHA-256). La v6 resta lo standard.",
-    "rm": "<b>Chascha v7 beta (betg testada):</b> tscherner sura en Construir «v7 beta (betg testada)» – la nova chascha (beta-1: "
+    "rm": "<b>Chascha v7 beta (betg testada):</b> tscherner sura en Construir «v7 beta (betg testada)» – la nova chascha (beta-2: "
           "ventilaziun sco labirint Z cun taila, listas da guttas, buttun PSW fix en la paraid davos, tegniders K1–K4 fix, chau SG90, "
-          "cuvertgel FT90M, chapitscha da transport senza lattas; senza chapitscha da plievgia 42) en 3D cun ils medems buttuns sco v6, cun "
+          "cuvertgel FT90M, chapitscha da transport senza lattas; nova chapitscha da plievgia 42 cun la part en U 45 ed il bindel da gumma, buttun «Chapitscha da plievgia») en 3D cun ils medems buttuns sco v6, cun "
           "parts, cumpras, stampar (er «Cumponer ina platta»), muntascha e la glista «Mesirar». Anc nagut n'è stampà. Las datas da stampa "
           "èn in agen ZIP (release «geh7-beta-N»): MoveEye al chargia l'emprima giada da GitHub e accepta mo exactamain questa datoteca "
           "(SHA-256). v6 resta il standard.",
@@ -310,9 +317,11 @@ def geh7_selftest():
     assert re.fullmatch(r"[0-9a-f]{64}", GEH7_PIN["sha256"]) and 1000 < GEH7_PIN["groesse"] < 64 << 20, "pin"
     assert re.fullmatch(r"[0-9a-f]{64}", GEH7_GLB["sha256"]) and GEH7_GLB["url"] == GEH7_PIN["url"].rsplit("/", 1)[0] + "/" + GEH7_GLB["datei"], "model pin"
     assert GEH7_PIN["tag"] != GEH6_PIN["tag"] and GEH7_PIN["datei"] != GEH6_PIN["datei"], "own line next to v6"
-    assert "ungetestet" in B["hinweis"]["de"].lower() and not any(t_["nr"] == "42" for t_ in B["teile"]), "beta-1: «ungetestet», without rain hood 42"
+    nrs_ = {t_["nr"] for t_ in B["teile"]}
+    assert "ungetestet" in B["hinweis"]["de"].lower() and {"42", "45"} <= nrs_, "beta-2: «ungetestet», with rain hood 42 + U-part 45"
     ids = {e["id"] for e in GEH7_M3["teile"]}
     assert {"haube", "stopfen", "halter_hinten", "tub", "head"} <= ids and not ids & {"kleb_mic", "kleb_usb", "kleb_pca", "kleb_pam"}, "model: like v6, K1–K4 in the lower part"
+    assert {"regenhaube", "u_teil", "gummiband"} <= ids and set(GEH6_UMSCHALT) >= {"regenhaube", "u_teil", "gummiband"}, "model: rain hood with its own button"
     assert {t_["modell"] for t_ in B["teile"] if t_.get("modell")} <= ids and all(set(s_["teile"]) <= ids for s_ in B["schritte"]), "model parts"
     for p_ in geh6_pakete(B):
         ids_ = [b_["id"] for b_ in p_["zeilen"] + p_["extras"]]
@@ -342,7 +351,7 @@ def geh7_selftest():
             alt.append("gehaeuse_v7_beta.glb")
     if alt:
         return "WARNING – case v7 beta: %s differ from 639vg – werkzeuge/gehaeuse_v7_beta.py --daten (comes with the next MoveEye release)" % ", ".join(alt)
-    return "Build: case v7 beta-1 next to v6 (%d print parts, %d steps, ZIP %s pinned with SHA-256)" % (len(B["teile"]), len(B["schritte"]), GEH7_PIN["tag"])
+    return "Build: case v7 beta (%s) next to v6 (%d print parts, %d steps, ZIP %s pinned with SHA-256)" % (_geh7_beta_n(), len(B["teile"]), len(B["schritte"]), GEH7_PIN["tag"])
 
 
 SELFTEST_EXTRA.append(("Build: case v7 beta (data, model, pinned ZIP, page)", geh7_selftest))
