@@ -435,9 +435,10 @@ _HX_AKF = {
         ("Geräte umbenennen, zusammenfassen oder entfernen: auf der Webseite (Einstellungen → Sicherheit → Vertrauenswürdige Geräte).",
          "Renommer, regrouper ou supprimer des appareils : sur la page web (Réglages → Sécurité → Appareils de confiance).",
          "Rinominare, raggruppare o rimuovere dispositivi: sulla pagina web (Impostazioni → Sicurezza → Dispositivi fidati).",
-         "Renumnar, unir u allontanar apparats: sin la pagina web (Parameters → Segirezza → Apparats fidads)."),
+         "Renumnar, unir u allontanar apparats: sin la pagina web (Parameters → Segirezza → Apparats da confidenza)."),
+    "Trusted devices": ("Vertrauenswürdige Geräte", "Appareils de confiance", "Dispositivi fidati", "Apparats da confidenza"),   # as on the web (530 / 639zzm)
     "No trusted devices yet.": ("Noch keine vertrauenswürdigen Geräte.", "Pas encore d'appareils de confiance.",
-                                "Ancora nessun dispositivo fidato.", "Anc nagins apparats fidads."),
+                                "Ancora nessun dispositivo fidato.", "Anc nagins apparats da confidenza."),
 }
 hx_register(_HX_AKF)
 
@@ -491,8 +492,6 @@ def _ak_tk_security(app, sbody):
         kf = tk.Frame(af, bg=C["panel"]); kf.pack(fill="x")
         kf.mw_title = af.mw_title
         _ak_tk_keys(app, kf)
-    app.status_labels["App keys"] = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=330, justify="left")
-    app.status_labels["App keys"].pack(anchor="w", pady=(4, 0))
     # security check (before: only on the web page Tools)
     cf = _ak_tk_fold(sbody, "🛡 " + tr("Security check"))
     ttk.Label(cf, text=tr("What can be reached from the network or the internet, and what is risky."), style="Mut.TLabel",
@@ -515,6 +514,9 @@ def _ak_tk_security(app, sbody):
     ttk.Button(cf, text="🛡 " + tr("Check now"), command=lambda: (seccheck_start(), app.root.after(300, paint))).pack(fill="x", pady=(6, 0))
     res.pack(anchor="w", pady=(4, 0))
     paint()
+    # the status line of users / app keys: under the folds (4.95.1 - an empty line between two folds would look like a gap)
+    app.status_labels["App keys"] = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=330, justify="left")
+    app.status_labels["App keys"].pack(anchor="w", pady=(4, 0))
 
 
 def _ak_tk_trusted(box):
