@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.105.1
+3.105.1: Mehr – «Bauen» steht jetzt zuoberst (vor «Anleitung»), in derselben Reihenfolge wie in MoveEye 4.98.0 (dort eine Kachel in «Unterwegs», links von «Almanach»). Sonst nichts geändert, nichts entfernt.
+So testest du: Simulator starten → Mehr → «🛠 Bauen» ist der erste Eintrag, danach «Anleitung»; antippen öffnet die Werkstatt wie bisher.
+
 NEU IN 3.105.0
 3.105.0: Bauen (Werkstatt) – die Reiter (Übersicht, Teile, Einkauf, Drucken, Montage …) brechen in eine zweite Zeile um, statt seitlich zu scrollen – gleich wie MoveEye 4.96.0 auf dem iPad. Die Blöcke «Kopf bewegen» und «Auswahl» unter den Ansicht-Knöpfen sind eingeklappt (Schieber und Grundstellung bzw. Zähler, «Nur Auswahl» / «Auswahl leeren», Gruppen und «Teile ankreuzen» darin); der Simulator merkt sich, was offen ist. Nichts ist entfernt.
 So testest du: Mehr → Bauen → das Fenster schmal ziehen: die Reiter stehen in zwei Zeilen, alle sichtbar, nichts scrollt seitlich. «Kopf bewegen ▸» / «Auswahl ▸» antippen → Schieber bzw. Knöpfe, Gruppen und Liste.
