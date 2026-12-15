@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1945 Zeilen
+### `000_kopf_aenderungen.py` · 1946 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -491,7 +491,7 @@ Vertrauenswürdige Geräte aufräumen (umbenennen, Doppelte zusammenfassen nach 
 - Funktionen: `trust_dev`, `trust_dev_name`, `trust_label_clean`, `_trust_by_id`, `trust_entry_by_h`, `trust_is_old`, `trust_groups`, `trust_suggestions`, `trust_rename`, `trust_merge`, `trust_split`, `trust_nomerge`, `trust_remove_id`, `trust_api`, `remote_who_label`, `_remote_local_file`, `_remote_local_push_t`, `_remote_local_push_save`, `remote_local_seen`, `remote_seen_req`, `_um_042`
 - trägt ein: `CFG_MIGRATIONS` ← `_um_042`
 - nutzt: 040_speichern_passwort (save_settings_now, web_pw_active); 090_system_fern_sichtungen (remote_touch)
-- genutzt von: 2 Teilen
+- genutzt von: 3 Teilen
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/fernzugriff_geraete_test.py`
 
@@ -1834,7 +1834,7 @@ die Übungen «Akku leer» und «WLAN / Internet weg» (141) spielen mit den Wer
 - Einstieg (Kopf): _HX_parc (hx_register), Anleitung in HELP_PAGE
 - Themen (CI): erkennung, programm, web
 
-### `570_fenster.py` · 3816 Zeilen
+### `570_fenster.py` · 3817 Zeilen
 Fenster auf dem Pi / PC (Tkinter).
 - Einstieg (Kopf): App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme(), TK_HIDE_IF / TK_REBUILD_KEYS / tk_hidden_by() (Zeilen nur bei Bedarf, 4.89.0)
 - Entscheide (Kopf): ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t)
@@ -1842,7 +1842,7 @@ Fenster auf dem Pi / PC (Tkinter).
 - Klassen: `tk` (0 Methoden), `Toggle` (5 Methoden), `Tip` (4 Methoden), `StickPad` (7 Methoden), `MoverPad` (6 Methoden), `Seg` (3 Methoden), `App` (159 Methoden)
 - Einstellungen: `mover_speed`, `mover_turn`, `mover_ramp`, `species_conf`, `solar_shunt`, `gps_theft_m`, `storm_drop`, `storm_wind`, `wind_factor`, `tag_missing`, `sms_pause`, `sms_day_max`, `deter_seconds`, `deter_pause`, `tamper_tilt`, `refscan_pan_steps`, `refscan_pan_from`, `refscan_pan_to`, `refscan_tilt_steps`, `refscan_tilt_mid`, `refscan_tilt_span`, `refscan_photos`, `refscan_settle`, `refscan_sens`, `refscan_min_area`, `refscan_every`, `pan`, `tilt`, `track_gain`, `track_motion_min`, `track_motion_hold`, `track_deadzone`, `manual_hold`, `patrol_dwell`, `patrol_speed`, `ai_conf`, `ai_every`, `object_conf`, `web_quality`, `web_width`, `walk_seconds`, `sensitivity`, `shadow_ratio_max`, `shadow_ratio_min`, `min_area`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `car_aspect`, `car_speed`, `rain_threshold`, `wind_threshold`, `wind_boost_max`, `record_tail`, `pre_roll`, `away_after`, `record_max_gb`, `loop_hours`, `loop_fps` … (+191)
 - wird überschrieben von: `App.__init__` → 639zu; `App._build` → 581; `App._build_header` → 639s; `App._build_left` → 639zzzl; `App._build_section` → 571a, 573 … (34 Teile, zuletzt 639zzzzzzzzzzu); `App._build_sidebar` → 639c, 639d; `App._build_source_box` → 639zzzzzze; `App._fbtn` → 595; `App._qs_list` → 581, 639zv; `App._qs_paint` → 639zv; `App._refresh` → 583, 595, 599f; `App._sb` → 598; `App._status` → 598; `App._sub` → 639c; `App._tabs` → 639zzzi_favoriten; `App._tk_extras` → 639zzzzz_akku_luecken, 639zzzzzzzzl; `App._tk_live_land` → 581; `App._update_cpu` → 598; `App._update_health` → 639u; `App._update_video` → 578, 639zv, 639zzzl; `App._update_wifi` → 598; `App._view_menu` → 639t; `App.toggle_theme` → 578; `apply_theme` → 578
-- nutzt: 110_netz_wlan (_nm_saved, _wpa_saved, local_ip, page_address …); 020_einstellungen (manual_active, move_camera, patrol_status_text, quick_patrol …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 030_zonen_anwesenheit_zeitplaene (days_text, schedule_active, schedule_add, schedule_remove …); 040_speichern_passwort (import_settings, settings_data, settings_status_text, web_pw_active …); 130_scharf_profile_modi (arm, mode_set, mode_state, night_guard …); 210_demo (list_sources, scan_sources, source_add, source_remove …); 390_protokoll_bedienermodus (lock_info, lock_set, pause_program, update_check …) · +52 Teile
+- nutzt: 110_netz_wlan (_nm_saved, _wpa_saved, local_ip, page_address …); 020_einstellungen (manual_active, move_camera, patrol_status_text, quick_patrol …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 030_zonen_anwesenheit_zeitplaene (days_text, schedule_active, schedule_add, schedule_remove …); 040_speichern_passwort (import_settings, settings_data, settings_status_text, web_pw_active …); 130_scharf_profile_modi (arm, mode_set, mode_state, night_guard …); 210_demo (list_sources, scan_sources, source_add, source_remove …); 390_protokoll_bedienermodus (lock_info, lock_set, pause_program, update_check …) · +53 Teile
 - genutzt von: 94 Teilen
 - Themen (CI): alle (Kern)
 
@@ -1874,18 +1874,18 @@ Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung
 - genutzt von: 3 Teilen
 - Themen (CI): fenster, programm
 
-### `573_app_schluessel.py` · 616 Zeilen
+### `573_app_schluessel.py` · 676 Zeilen
 «App-Schlüssel» für andere Programme und «Sicherheit an einem Ort» (Passwort, Benutzer, App-Schlüssel, Sicherheits-Check unter Einstellungen → Sicherheit; Web und Fenster).
 - Einstieg (Kopf): appkey_routes() (/api/appkeys, /api/seccheck), appkey_from_request(), appkey_guard(), appkey_denied(), APPKEY_DENY_PATHS / APPKEY_DENY_KEYS, appkey_create()
-- Entscheide (Kopf): App-Schlüssel und Sicherheit an einem Ort (Wunsch Besitzer 29.10.2026)
-- Funktionen: `_appkey_hash`, `appkey_entries`, `appkey_find`, `appkey_from_request`, `appkey_seen`, `appkey_denied`, `appkey_guard`, `appkey_refused`, `appkey_list`, `appkey_create`, `appkey_revoke`, `shortcut_migrate`, `shortcut_state`, `shortcut_action`, `seccheck_start`, `seccheck_state`, `appkey_routes`, `_ak_tk_build_section`, `_ak_tk_line`, `_ak_tk_security`, `_ak_tk_users`, `_ak_tk_keys`, `_ak_tk_show`, `appkey_selftest`
+- Entscheide (Kopf): App-Schlüssel und Sicherheit an einem Ort (Wunsch Besitzer 29.10.2026); Pi-Fenster «Passwort & Benutzer» einklappbar genau wie die Webseite 4.94.0 (sechs Klappen ▸ / ▾, Titel mit Anzahl nur bei Listen, beim Start alle zu, das Fenster merkt sich den Zustand NICHT – Besitzer 15.12.2026, Codewort 12:08; _ak_tk_fold, _ak_tk_trusted)
+- Funktionen: `_appkey_hash`, `appkey_entries`, `appkey_find`, `appkey_from_request`, `appkey_seen`, `appkey_denied`, `appkey_guard`, `appkey_refused`, `appkey_list`, `appkey_create`, `appkey_revoke`, `shortcut_migrate`, `shortcut_state`, `shortcut_action`, `seccheck_start`, `seccheck_state`, `appkey_routes`, `_ak_tk_build_section`, `_ak_tk_line`, `_ak_tk_fold`, `_ak_tk_security`, `_ak_tk_trusted`, `_ak_tk_users`, `_ak_tk_keys`, `_ak_tk_show`, `appkey_selftest`
 - Routen: `/api/appkeys (POST)`, `/api/seccheck (POST)`
 - überschreibt: `App._build_section` (571a)
 - wird überschrieben von: `App._build_section` → 578, 587 … (32 Teile, zuletzt 639zzzzzzzzzzu)
-- nutzt: 041_benutzer_zugang (user_active, user_devices, user_link_make, user_when_text); 040_speichern_passwort (save_settings_now, users_action, web_pw_active); 574_anmelden_verschluesselt (_seclogin_json, seclogin_plain, seclogin_url); 060_sicherung_schutz_klima (msg_keyword); 300_werkzeuge_simulator3d (security_check); 587_qr_codes (qr_tk_dialog)
-- genutzt von: 4 Teilen
+- nutzt: 041_benutzer_zugang (user_active, user_devices, user_link_make, user_when_text); 040_speichern_passwort (save_settings_now, users_action, web_pw_active); 574_anmelden_verschluesselt (_seclogin_json, seclogin_plain, seclogin_url); 042_geraete_fernzugriff (trust_groups); 060_sicherung_schutz_klima (msg_keyword); 300_werkzeuge_simulator3d (security_check); 587_qr_codes (qr_tk_dialog)
+- genutzt von: 5 Teilen
 - Themen (CI): programm, rechte, web
-- Tests: `werkzeuge/schliessen_alle_test.py` · Selbsttest `appkey_selftest`
+- Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sicherheit_klappen_fenster_test.py` · Selbsttest `appkey_selftest`
 
 ### `574_anmelden_verschluesselt.py` · 234 Zeilen
 «Anmelden nur verschlüsselt» – das Web-Passwort geht nie unverschlüsselt durchs Netz (Web und Fenster).
@@ -2818,7 +2818,7 @@ Gehäuse v7 BETA (Beta-2, ungetestet) in «Bauen» (/build, 639w / 639wd): dritt
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_v7_test.gd`, `werkzeuge/werkstatt_v7_test.py` · Selbsttest `geh7_selftest`
 
-### `639wh_sicherheit_klappen.py` · 75 Zeilen
+### `639wh_sicherheit_klappen.py` · 80 Zeilen
 Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit einklappbaren Teilen – gleicher Baustein wie die Werkstatt (639wa: wkFold / wkBind / wkTitle, Titel mit Anzahl, ▸ / ▾, der Browser merkt sich auf / zu in localStorage «mwbau-zu», beim Drucken / PDF alles offen) jetzt auch auf der Hauptseite (WEB_PAGE).
 - Einstieg (Kopf): WEB_PAGE (WK_JS + WK_CSS aus 639wa, /*WKFOLD*/), _HX_SECF (hx_register); die Klappen selbst: secExtras (530, «sec-conn»), secPanel (573: «sec-pw», «sec-users», «sec-trust», «sec-keys», «sec-check»), Titel mit Anzahl in usersLoad (547), trustLoad (530), akLoad (573); Programmtext in der ZIP (WH_PY, zd_exec)
 - Entscheide (Kopf): «Das neue Benutzermenü ist viel zu lange, bitte die einzelnen Unterteile einklappbar machen» (Besitzer 15.12.2026 09:49); Plan mit Codewort 09:51: jeder Unterteil einklappbar wie in der Werkstatt, Titel mit Anzahl, ab Werk alles zu, der Browser merkt sich auf / zu (Neuzeichnen, Neuladen, «Meine Ansicht»), beim Drucken / PDF alles offen; Simulator hat keine solche Seite
@@ -4925,6 +4925,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `servo270_test.py` – Test Schwenk-Servo 270° (MoveEye, Einstellung pan_servo_range = 270): alles rechnet mit ±135° statt ±90°.
 - `servo_typ_test.py` – Test Servo-Typ pro Achse (MoveEye 4.89.0, Teil 639zzzzzzzzzzv): MG90S / SG90 180° (Standard, wie bisher), FeeTech FT90M 280°
 - `sicherheit_karte_test.py` – Test «Karte Sicherheit» (Einstellungen → Sicherheit): Passwort, Benutzer, App-Schlüssel, Sicherheits-Check.
+- `sicherheit_klappen_fenster_test.py` – Test «Passwort & Benutzer» einklappbar im Pi-Fenster (Tkinter; Teil 573 + 570, MoveEye 4.95.1).
 - `sicherheit_klappen_test.py` – Test «Passwort & Benutzer» einklappbar (Teil 639wh + 573 / 547 / 530; real-benutzer-klappen 15.12.2026).
 - `sicherung_test.gd` – Test «Sicherung im Simulator» (System → Sicherung, scripts/sicherung.gd) - ohne Bild, ohne Welt:
 - `sigterm_test.py` – Test «systemctl stop = Exit-Code 0» (4.20.1, Teil 010 / 640): MoveEye endet auf SIGTERM sauber mit 0 – auch während es

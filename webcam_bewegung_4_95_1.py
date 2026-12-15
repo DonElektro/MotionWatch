@@ -23,6 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.95.1: Pi-Fenster: Passwort & Benutzer einklappbar
   * 4.95.0: Bauen: Gehäuse v7 Beta-2 (ungetestet) – Regenhaube 42 + U-Teil vorne 45 im 3D (Knopf «Regenhaube», höchstens eine
     Haube aufs Mal, Kopf-Prüfung mit der Haube), Teile / Einkauf (4 Kunststoffschrauben 3 × 10, Gummiband) / Montage /
     Nachmessen in 5 Sprachen, Druck-ZIP geh7-beta-2; Platte zusammenstellen: zu grosse Teile (Regenhaube 42) allein aufs ganze
@@ -96,7 +97,6 @@ Features
   * 4.76.1: GoPro über Bluetooth: eine frische Kopplung geht nicht mehr verloren, wenn die Kamera gleichzeitig startet
   * 4.76.0: Rollenrechte über eine Liste statt Hüllen (Phase 2, P8e)
   * 4.75.0: Auswahl-Paare der Text-Einstellungen über eine Liste statt Hüllen (Phase 2, P8d)
-  * 4.74.0: Umzüge alter Einstellungen über eine Liste statt Hüllen (Phase 2, P8c)
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -105,10 +105,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_95_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_95_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_95_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_95_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_95_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_95_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -155,7 +155,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.95.0"
+APP_VERSION = "4.95.1"
 
 
 def default_data_dir():
@@ -307,8 +307,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_95_0.zip"
-ZD_SHA256 = "47b26bea443c6186886acf9835341a4d6d068d1908bed2286f53267b24ec661b"
+ZD_FILE = "moveeye_daten_4_95_1.zip"
+ZD_SHA256 = "51096398ac66e009752f5909984c19edc77340c8049883c70b9935be3a5a91c2"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -52386,7 +52386,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.95.0")
+		self.root.title("MoveEye 4.95.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52773,7 +52773,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.95.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.95.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -53720,9 +53720,10 @@ class App:
 			kidata_tk_build(self,sbody)
 			falearn_tk_build(self,sbody)
 		if sec=="Security":
-			self.status_labels[sec]=ttk.Label(sbody,text="",style="Mut.TLabel",wraplength=330,justify="left")
+			cb=_ak_tk_fold(sbody,"🔒 "+tr("Encrypted connection"))
+			self.status_labels[sec]=ttk.Label(cb,text="",style="Mut.TLabel",wraplength=330,justify="left")
 			self.status_labels[sec].pack(anchor="w",pady=(4,0))
-			ttk.Label(sbody,text=tr(SECLOGIN_NOTE),style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w",pady=(4,0))
+			ttk.Label(cb,text=tr(SECLOGIN_NOTE),style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w",pady=(4,0))
 		if sec=="Mover":
 			self.status_labels["Mover"]=ttk.Label(sbody,text="",style="Mut.TLabel",wraplength=330,justify="left")
 			self.status_labels["Mover"].pack(anchor="w",pady=(4,0))
@@ -56343,6 +56344,37 @@ def _ak_tk_line(sbody, text):
 	tk.Label(sbody,text=text.upper(),bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",7,"bold"),anchor="w").pack(fill="x")
 
 
+
+
+_HX_AKF = _zd('573_app_schluessel/HX_AKF', _zd_hx_en((
+	'Rename, merge or remove devices: on the web page (Settings → Security → Trusted devices).',
+	'Trusted devices',
+	'No trusted devices yet.',
+)))
+hx_register(_HX_AKF)
+
+
+def _ak_tk_fold(parent, title):
+	""
+	tk.Frame(parent,bg=C["line"],height=1).pack(fill="x",pady=(8,0))
+	h=tk.Frame(parent,bg=C["panel"],cursor="hand2");h.pack(fill="x",pady=(4,0))
+	al=tk.Label(h,text="▸",bg=C["panel"],fg=C["acc"],font=("DejaVu Sans",9),width=2,anchor="w",cursor="hand2");al.pack(side="left")
+	tl=tk.Label(h,text=title,bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",10,"bold"),anchor="w",justify="left",cursor="hand2")
+	tl.pack(side="left",fill="x",expand=True)
+	body=tk.Frame(parent,bg=C["panel"])
+
+	def flip(_e=None):
+		if body.winfo_manager():
+			body.pack_forget();al.config(text="▸")
+		else:
+			body.pack(fill="x",pady=(2,6),after=h);al.config(text="▾")
+	for w_ in(h,al,tl):
+		w_.bind("<Button-1>",flip)
+	body.mw_title=lambda text:tl.config(text=text)
+	body.mw_flip=flip
+	return body
+
+
 def _ak_tk_security(app, sbody):
 	ent_kw=dict(bg=C["field"],fg=C["txt"],insertbackground=C["txt"],relief="flat",
 				  highlightthickness=1,highlightbackground=C["line"],highlightcolor=C["acc"])
@@ -56350,31 +56382,32 @@ def _ak_tk_security(app, sbody):
 		ttk.Label(sbody,text="🔐 "+tr("Operator mode is on"),style="Mut.TLabel").pack(anchor="w",pady=(8,0))
 	else:
 
-		_ak_tk_line(sbody,tr("Web password"))
+		pf=_ak_tk_fold(sbody,"🔒 "+tr("Web password"))
 		app.pw_var=tk.StringVar()
-		tk.Entry(sbody,textvariable=app.pw_var,show="•",**ent_kw).pack(fill="x",pady=(4,0))
-		bf=ttk.Frame(sbody);bf.pack(fill="x",pady=(4,0))
+		tk.Entry(pf,textvariable=app.pw_var,show="•",**ent_kw).pack(fill="x",pady=(4,0))
+		bf=ttk.Frame(pf);bf.pack(fill="x",pady=(4,0))
 		ttk.Button(bf,text=tr("Set password"),command=lambda:app._pw(True)).pack(side="left",expand=True,fill="x",padx=(0,4))
 		ttk.Button(bf,text=tr("Remove password"),command=lambda:app._pw(False)).pack(side="left",expand=True,fill="x")
-		app.status_labels["Web password"]=ttk.Label(sbody,text=tr("Web password")+": "+(tr("set")if web_pw_active()else "–"),
+		app.status_labels["Web password"]=ttk.Label(pf,text=tr("Web password")+": "+(tr("set")if web_pw_active()else "–"),
 													 style="Mut.TLabel",wraplength=330,justify="left")
 		app.status_labels["Web password"].pack(anchor="w",pady=(4,0))
 
-		_ak_tk_line(sbody,tr("Users"))
-		uf=tk.Frame(sbody,bg=C["panel"]);uf.pack(fill="x")
+		uf=_ak_tk_fold(sbody,"👥 "+tr("Users"))
 		_ak_tk_users(app,uf)
 
-		_ak_tk_line(sbody,tr("App keys"))
-		ttk.Label(sbody,text=tr("ak-note"),style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w",pady=(2,0))
-		kf=tk.Frame(sbody,bg=C["panel"]);kf.pack(fill="x")
-		_ak_tk_keys(app,kf)
-	app.status_labels["App keys"]=ttk.Label(sbody,text="",style="Mut.TLabel",wraplength=330,justify="left")
-	app.status_labels["App keys"].pack(anchor="w",pady=(4,0))
+		if web_pw_active():
+			_ak_tk_trusted(_ak_tk_fold(sbody,"🔐 "+tr("Trusted devices")))
 
-	_ak_tk_line(sbody,tr("Security check"))
-	ttk.Label(sbody,text=tr("What can be reached from the network or the internet, and what is risky."),style="Mut.TLabel",
+		af=_ak_tk_fold(sbody,"🔑 "+tr("App keys"))
+		ttk.Label(af,text=tr("ak-note"),style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w",pady=(2,0))
+		kf=tk.Frame(af,bg=C["panel"]);kf.pack(fill="x")
+		kf.mw_title=af.mw_title
+		_ak_tk_keys(app,kf)
+
+	cf=_ak_tk_fold(sbody,"🛡 "+tr("Security check"))
+	ttk.Label(cf,text=tr("What can be reached from the network or the internet, and what is risky."),style="Mut.TLabel",
 			  wraplength=330,justify="left").pack(anchor="w",pady=(2,0))
-	res=ttk.Label(sbody,text="",style="Mut.TLabel",wraplength=330,justify="left")
+	res=ttk.Label(cf,text="",style="Mut.TLabel",wraplength=330,justify="left")
 
 	def paint():
 		try:
@@ -56389,9 +56422,26 @@ def _ak_tk_security(app, sbody):
 				   +(("\n"+datetime.fromtimestamp(s["t"]).strftime("%d.%m. %H:%M"))if s["t"]and not s["running"]else ""))
 		if s["running"]:
 			app.root.after(1500,paint)
-	ttk.Button(sbody,text="🛡 "+tr("Check now"),command=lambda:(seccheck_start(),app.root.after(300,paint))).pack(fill="x",pady=(6,0))
+	ttk.Button(cf,text="🛡 "+tr("Check now"),command=lambda:(seccheck_start(),app.root.after(300,paint))).pack(fill="x",pady=(6,0))
 	res.pack(anchor="w",pady=(4,0))
 	paint()
+
+	app.status_labels["App keys"]=ttk.Label(sbody,text="",style="Mut.TLabel",wraplength=330,justify="left")
+	app.status_labels["App keys"].pack(anchor="w",pady=(4,0))
+
+
+def _ak_tk_trusted(box):
+	""
+	groups=trust_groups()
+	box.mw_title("🔐 "+tr("Trusted devices")+f" ({len(groups)})")
+	for g_ in groups:
+		seen=datetime.fromtimestamp(g_["seen"]).strftime("%d.%m. %H:%M")if g_.get("seen")else tr("never")
+		tk.Label(box,text="📱 "+str(g_["name"])+" · "+", ".join(g_["users"])+"\n   "+tr("last used")+" "+seen,
+				 bg=C["panel"],fg=C["mut"]if g_.get("old")else C["txt"],anchor="w",justify="left").pack(fill="x",pady=(4,0))
+	if not groups:
+		ttk.Label(box,text=tr("No trusted devices yet."),style="Mut.TLabel").pack(anchor="w",pady=(4,0))
+	ttk.Label(box,text=tr("Rename, merge or remove devices: on the web page (Settings → Security → Trusted devices)."),
+			  style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w",pady=(6,0))
 
 
 def _ak_tk_users(app, box):
@@ -56399,6 +56449,8 @@ def _ak_tk_users(app, box):
 """
 	for w in box.winfo_children():
 		w.destroy()
+	if getattr(box,"mw_title",None):
+		box.mw_title("👥 "+tr("Users")+f" ({len(CFG['users'])})")
 	if not web_pw_active():
 		ttk.Label(box,text="⚠ "+tr("set the web password first (it is the administrator)"),style="Mut.TLabel",wraplength=330).pack(anchor="w",pady=(4,0))
 		return
@@ -56447,6 +56499,8 @@ def _ak_tk_users(app, box):
 def _ak_tk_keys(app, box):
 	for w in box.winfo_children():
 		w.destroy()
+	if getattr(box,"mw_title",None):
+		box.mw_title("🔑 "+tr("App keys")+f" ({len(appkey_list())})")
 	for k in appkey_list():
 		r=tk.Frame(box,bg=C["panel"]);r.pack(fill="x",pady=(4,0))
 		seen=datetime.fromtimestamp(k["seen"]).strftime("%d.%m. %H:%M")if k["seen"]else tr("never")
@@ -77461,57 +77515,7 @@ zd_exec(GEH7_PY and "\n" * 23 + GEH7_PY, "639wg_gehaeuse_v7_beta.py")
 
 
 
-WH_PY = r'''
-_HX_SECF = {
-    "Encrypted connection": ("Verschlüsselte Verbindung", "Connexion chiffrée", "Connessione cifrata", "Colliaziun criptada"),
-}
-hx_register(_HX_SECF)
-
-# a fold here sits in a card (.blk of the settings group): a bit of air between the folds, the first without a line on top
-WH_CSS = ("details.wk.secf{margin:0}details.wk.secf:first-child{border-top:0}details.wk.secf>summary{font-size:15px}"
-          "details.wk.secf[open]{padding-bottom:8px}details.wk.secf>.sens-card,details.wk.secf>.auxbox{margin-top:0}\n")
-
-if "/*WKFOLD*/" not in WEB_PAGE and "WK_JS" in globals():
-    WEB_PAGE = WEB_PAGE.replace("</style>", WK_CSS + WK_CSS_PRINT + WH_CSS + "</style>", 1)
-    # the German text: I18N (530) comes later in the page - added once the page is read (before the settings are drawn from /api/state)
-    WEB_PAGE = WEB_PAGE.replace("</head>", "<script>/*WKFOLD*/" + WK_JS + "\naddEventListener('DOMContentLoaded',()=>{try{Object.assign(I18N.de,"
-                                + json.dumps({k: v[0] for k, v in _HX_SECF.items()}, ensure_ascii=False) + ")}catch(e){}});</script>\n</head>", 1)
-
-# the manual (HELP_PAGE 540 + HELP_X, chapter «users» from 611): one sentence, all 5 languages
-_HELP_SECF = {
-    "de": "<b>Einklappen:</b> in Einstellungen → Passwort &amp; Benutzer sind die Teile (Verschlüsselte Verbindung, Web-Passwort, Benutzer, "
-          "Vertrauenswürdige Geräte, App-Schlüssel, Sicherheits-Check) zugeklappt – Titel mit ▸ antippen klappt auf, die Zahl in Klammern sagt, "
-          "wie viele Einträge drin sind. Der Browser merkt sich, was offen ist; beim Drucken / PDF ist alles offen.",
-    "en": "<b>Folding:</b> in Settings → Password &amp; users the parts (Encrypted connection, Web password, Users, Trusted devices, App keys, "
-          "Security check) are folded – tap the title with ▸ to open it, the number in brackets tells how many entries are inside. The browser "
-          "remembers what is open; when printing / PDF everything is open.",
-    "fr": "<b>Replier :</b> dans Réglages → Mot de passe et utilisateurs, les parties (Connexion chiffrée, Mot de passe web, Utilisateurs, "
-          "Appareils de confiance, Clés d'app, Contrôle de sécurité) sont repliées – toucher le titre avec ▸ pour l'ouvrir, le nombre entre "
-          "parenthèses indique le nombre d'entrées. Le navigateur se souvient de ce qui est ouvert ; à l'impression / en PDF, tout est ouvert.",
-    "it": "<b>Comprimere:</b> in Impostazioni → Password e utenti le parti (Connessione cifrata, Password web, Utenti, Dispositivi fidati, "
-          "Chiavi app, Controllo di sicurezza) sono chiuse – toccare il titolo con ▸ per aprirle, il numero tra parentesi dice quante voci "
-          "contengono. Il browser ricorda cosa è aperto; in stampa / PDF è tutto aperto.",
-    "rm": "<b>Plegar:</b> en Parameters → Pled-clav ed utilisaders èn las parts (Colliaziun criptada, Pled-clav web, Utilisaders, Apparats "
-          "fidads, Clavs d'app, Controlla da segirezza) plegadas – tutgar il titel cun ▸ l'avra, il dumber en parantesas di quantas "
-          "endataziuns ch'èn en. Il navigatur sa regorda tge ch'è avert; cun stampar / PDF è tut avert.",
-}
-
-
-def _help_secf(doc, lang):
-    i = doc.find('<section id="users"')
-    if i < 0 or 'id="users-wk"' in doc[i:]:
-        return doc
-    j = doc.find("</section>", i)
-    return doc[:j] + '<p id="users-wk">' + _HELP_SECF[lang] + "</p>" + doc[j:] if j > 0 else doc
-
-
-_hp_en_secf = HELP_PAGE.find('<div lang="en">')
-if _hp_en_secf > 0:
-    HELP_PAGE = _help_secf(HELP_PAGE[:_hp_en_secf], "de") + _help_secf(HELP_PAGE[_hp_en_secf:], "en")
-for _L in ("fr", "it", "rm"):
-    if HELP_X.get(_L):
-        HELP_X[_L] = _help_secf(HELP_X[_L], _L)
-'''
+WH_PY = _zd('639wh_sicherheit_klappen/WH_PY', "")
 zd_exec(WH_PY and "\n" * 24 + WH_PY, "639wh_sicherheit_klappen.py")
 
 

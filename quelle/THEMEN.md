@@ -11,13 +11,13 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Kern (jede Änderung = alle Tests) | 34 | alle |
 | [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 363 | 6 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 129 | 32 |
-| [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 17 |
+| [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 18 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 45 | 19 |
 | [push](#thema-push) – Meldungen / Push | 16 | 8 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 15 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
-| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 16 |
+| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 17 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 10 | 9 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 10 | 20 |
@@ -303,6 +303,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema fenster):
 - `werkzeuge/wandern_highlights_test.py` (Gruppe kern-5) – 🎬 Tour-Video (Teil 639zzzzzzx_wandern_highlights, W2): nachgestellte Tour im Format von W1 (Spur mit Gipfel + Pause, Hand-Marke, Testvideos…
 - `werkzeuge/morse_fenster_test.py` (Gruppe rechte-2) – Morse-Modus im Pi-Fenster (Teil 639zzz Schritt 2, nachgebautes tkinter: Schalter Mikrofon, Testsignal per Infrarot, Text mit Ton, Gegenstel…
 - `werkzeuge/kamera_drehen_test.py` (Gruppe live) – Bild drehen für jede Kamera (639zzzzzzd): Zusatzkamera 90° + spiegeln = Bild hochkant, 45° abgelehnt, Wärmebild drehen / spiegeln (Schema),…
+- `werkzeuge/sicherheit_klappen_fenster_test.py` (Gruppe rechte) – Pi-Fenster «Passwort & Benutzer» einklappbar wie die Webseite 4.94.0 (Teil 573 + 570, MoveEye 4.95.1; echtes tkinter unter Xvfb): sechs Kla…
 
 ## Thema erkennung
 
@@ -631,6 +632,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema rechte):
 - `werkzeuge/markier_karte_test.py` (Gruppe rechte) – Markier-Karte (Teil 639zzzzm - Selbsttest, ohne cv2.aruco sauber aus (CI-OpenCV), mit ArUco: Demo-Kamera mit Marker, Folgen, Punkt 1 nach U…
 - `werkzeuge/dateimanager_test.py` (Gruppe rechte) – Dateimanager im Digitalen Rucksack (Teil 639zzzzzzzt: Auswählen + Leiste, Verschieben / Kopieren / Umbenennen / Ordner mit Inhalt, Für alle…
 - `werkzeuge/sicherheit_klappen_test.py` (Gruppe rechte) – Einstellungen › «Passwort & Benutzer» einklappbar (Teil 639wh + 573 / 547 / 530, real-benutzer-klappen 15.12.2026): 6 Klappen (Verbindung,…
+- `werkzeuge/sicherheit_klappen_fenster_test.py` (Gruppe rechte) – Pi-Fenster «Passwort & Benutzer» einklappbar wie die Webseite 4.94.0 (Teil 573 + 570, MoveEye 4.95.1; echtes tkinter unter Xvfb): sechs Kla…
 
 ## Thema funk
 
