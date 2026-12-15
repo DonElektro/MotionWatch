@@ -162,7 +162,7 @@ def main(schnell=False):
     txt += ["", "Regenhaube 42 – Kurzfassung",
             f"  1 Druckbett 256 × 256 × 260: {'OK' if e42['bett_256'] else 'FEHLER'} ({' × '.join(f'{x:.1f}' for x in e42['druck_mm'])})",
             f"  2 Kopf ±45° / −20 … +5° frei: {'OK' if worst[0] >= 2.0 else 'FEHLER'} (kleinster Abstand {worst[0]:.1f} mm)",
-            f"  3 Überhang > 45° (ohne Bettfläche): {e42['ueberhang_mm2']:.0f} mm² (Rundung R 3 an der Dachfläche, Bandschlitze = 12-mm-Brücken, Schraubenlöcher)",
+            f"  3 Überhang > 45° (ohne Bettfläche): {e42['ueberhang_mm2']:.0f} mm² (Rundung R 3 an der Dachfläche, Bandhaken, Schraubenlöcher)",
             "  Sicht: " + ", ".join(f"{nm} " + ("OK" if e["ueberschneidung_mm3"] < 1e-3 else f"angeschnitten {-e['reserve_grad']:.1f}°")
                                     for nm, e in sk.items())]
     # --- E U-Teil vorne (45) ---
@@ -184,7 +184,7 @@ def main(schnell=False):
     band, _ = bh.band_modell()
     gb = min(band.min_gap(bewegt(k, s), 40.0) for s in range(-45, 46, 15) for k in (-20, -10, 0, 5, 10, 20))
     vb = max(schnitt(bh.sicht(nm, s, k), band) for nm in bh.SENSOREN for s in bh.SICHT_SCHWENK for k in bh.SICHT_NEIGEN)
-    txt.append(f"  Gummiband A (x {bh.BAND_X[0]:.0f}–{bh.BAND_X[1]:.0f}): Kopf/Bügel kleinster Abstand {gb:.1f} mm, im Sichtkegel {vb:.1f} mm³, "
+    txt.append(f"  Gummiband in den Bandhaken (x {bh.BAND_X[0]:.0f}–{bh.BAND_X[1]:.0f}, Mulde z {bh.MULDE_Z:.0f}): Kopf/Bügel kleinster Abstand {gb:.1f} mm, im Sichtkegel {vb:.1f} mm³, "
                f"Kammklemme {band.min_gap(gb_ := bt.v6_manifold('g_base'), 30.0):.1f} mm  " + ("OK" if gb >= 2.0 and vb < 1e-3 else "FEHLER"))
     ww = bh.sicht_weitwinkel()
     v = schnitt(ww, bt.U(u, haube, schr, band))

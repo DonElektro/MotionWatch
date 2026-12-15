@@ -218,8 +218,8 @@ def haube_bilder(ziel, skizze=None, vergleich=None):
                      (Sc[0], Sc[1], SF)], -150, -55, W=W, H=Hh, bbox=([-80, -55, -3], [172, 187, 248]))
     fig = plt.figure(figsize=(W / 100, Hh / 100 + 0.6))
     ax = fig.add_axes([0, 0.02, 1, 0.9]); ax.imshow(img); ax.set_axis_off()
-    fig.text(0.02, 0.97, "Von unten / innen (ohne Gehäuse): 6 Auflagen rot, Gummiband A schwarz", fontsize=13, weight="bold", va="top")
-    fig.text(0.02, 0.935, "Auflagen 0,2 mm über dem Deckel: 2 hinten (Ecken), 2 an den Wangen hinter dem Bandschlitz, 2 vorne am U-Teil",
+    fig.text(0.02, 0.97, "Von unten / innen (ohne Gehäuse): 6 Auflagen rot, Gummiband schwarz (in den Bandhaken)", fontsize=13, weight="bold", va="top")
+    fig.text(0.02, 0.935, "Auflagen 0,2 mm über dem Deckel: 2 hinten (Ecken), 2 an den Wangen vor dem Band, 2 vorne am U-Teil",
              fontsize=9, va="top")
     speichern(fig, ziel, "Haube_unten_Auflagen_Band.png"); pfade["Haube_unten_Auflagen_Band.png"] = os.path.join(ziel, "Haube_unten_Auflagen_Band.png")
     # U-Teil 45: Druckrichtung und Stossstelle
@@ -254,6 +254,27 @@ def haube_bilder(ziel, skizze=None, vergleich=None):
         fig.text(0.02, 0.935, "blau Kamera 66° × 41° · violett Wärmebild 90° × 66° · gelb Lampe weiss (ANNAHME 66° × 41°); "
                  "Linien laufen über die Haube hinweg, wo sie frei sind", fontsize=9, va="top")
         speichern(fig, ziel, name); pfade[name] = os.path.join(ziel, name)
+    # Detail Bandhaken (Seite, nah) und Vergleich mit der Handskizze
+    bbh = ([60, -40, 80], [150, 10, 160])
+    img = rb.render([(T[0], T[1], GRAU), (L[0], L[1], HELL), (H_[0], H_[1], HAUBE), (Ut[0], Ut[1], UF), (Sc[0], Sc[1], SF),
+                     (Bd[0], Bd[1], BAND)], -90, 0, W=W, H=Hh, bbox=bbh)
+    img2 = rb.render([(H_[0], H_[1], HAUBE), (Ut[0], Ut[1], UF), (Sc[0], Sc[1], SF)], -90, 0, W=W, H=Hh, bbox=bbh)
+    fig = plt.figure(figsize=(2 * W / 100, Hh / 100 + 0.6))
+    for i, (im, t) in enumerate(((img2, "Haken ohne Band: Schlitz von vorne, hinten Mulde 5 mm tiefer (R 2,5)"),
+                                 (img, "mit Band (schwarz) in der Mulde, U-Teil grün, 2 Schrauben versetzt"))):
+        ax = fig.add_axes([i / 2, 0.02, 0.5, 0.9]); ax.imshow(im); ax.set_axis_off(); ax.set_title(t, fontsize=11)
+    fig.text(0.01, 0.97, "Detail Bandhaken links (von der Seite, vorne = links)", fontsize=13, weight="bold", va="top")
+    speichern(fig, ziel, "Haube_detail_haken.png"); pfade["Haube_detail_haken.png"] = os.path.join(ziel, "Haube_detail_haken.png")
+    hand = "/mnt/user-data/uploads/4146fce8-image.jpg"
+    if os.path.isfile(hand):
+        import matplotlib.image as mpimg
+        img3 = rb.render([(T[0], T[1], GRAU), (H_[0], H_[1], HAUBE), (Ut[0], Ut[1], UF), (Sc[0], Sc[1], SF), (Bd[0], Bd[1], BAND)],
+                         -90, 0, W=W, H=Hh, bbox=([-20, -40, 70], [170, 10, 245]))
+        fig = plt.figure(figsize=(22, 8.5))
+        ax = fig.add_axes([0, 0.05, 0.55, 0.85]); ax.imshow(mpimg.imread(hand)); ax.set_axis_off(); ax.set_title("Handskizze Besitzer 15.12. 07:42", fontsize=13)
+        ax = fig.add_axes([0.56, 0.05, 0.44, 0.85]); ax.imshow(img3[:, ::-1]); ax.set_axis_off()
+        ax.set_title("neu: linke Seite, gespiegelt wie die Handskizze (vorne = links)", fontsize=13)
+        p = os.path.join(ziel, "vergleich_handskizze.png"); fig.savefig(p, dpi=90); plt.close(fig); print(" ", p); pfade["vergleich_hand"] = p
     if skizze:
         import matplotlib.image as mpimg
         sk = mpimg.imread(skizze)
