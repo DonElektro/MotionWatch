@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-15 12:20",
+ "generated": "2026-12-15 13:08",
  "versions": [
   {
-   "version": "4.95.0",
-   "file": "webcam_bewegung_4_95_0.py",
+   "version": "4.95.1",
+   "file": "webcam_bewegung_4_95_1.py",
    "url": "",
-   "sha256": "20c796d02472c5e57d0193f2f8f663e786ef5520a828ab014c5aeaef6943691e",
-   "date": "2026-12-15 12:20",
-   "notes": "Bauen: Gehäuse v7 Beta-2 (ungetestet) – Regenhaube 42 + U-Teil vorne 45 im 3D (Knopf «Regenhaube», höchstens eine Haube aufs Mal, Kopf-Prüfung mit der Haube), Teile / Einkauf (4 Kunststoffschrauben 3 × 10, Gummiband) / Montage / Nachmessen in 5 Sprachen, Druck-ZIP geh7-beta-2; Platte zusammenstellen: zu grosse Teile (Regenhaube 42) allein aufs ganze Bett einer Düse",
-   "size": 4029684,
-   "sig": "60be7c86dbf3d844532ee457d1ace40a74769e6f34e0c1fbd17d2cd8822c6436a42cf16f589d27e93e35171555c785ef3c8d8c6d1b59eed908c9f130cfa78704",
+   "sha256": "8b91b348bda41aea8ef9ff06b46e98fa8325fdde978638b855ba33b1ec8ed952",
+   "date": "2026-12-15 13:08",
+   "notes": "Pi-Fenster: Passwort & Benutzer einklappbar",
+   "size": 4028075,
+   "sig": "ba0a4aaf2566df016d2ae291ed31665a88c93948e5b01195e62eb4d336f71e9f77aa7645b348b301f91ff16560d344bdb2c37a4f48fcb78d788c5051412e1f03",
    "data": {
-    "file": "moveeye_daten_4_95_0.zip",
+    "file": "moveeye_daten_4_95_1.zip",
     "url": "",
-    "sha256": "47b26bea443c6186886acf9835341a4d6d068d1908bed2286f53267b24ec661b",
-    "size": 25916511,
-    "sig": "058e70710b86fc61c7ab5230ef11e94332f035a355502960b7e78cf3bbac86f4658b0e23bbb3308bd9ba9d8bc7171b5dfbf79b0e10059a702c6459f3ad0e4f00"
+    "sha256": "51096398ac66e009752f5909984c19edc77340c8049883c70b9935be3a5a91c2",
+    "size": 25924193,
+    "sig": "0d6aa5d5a44d1545fb9cd43e0efde851452fa44045b20e2785c3fdc3f27a36d445d1c9ba1bbdf6d99871d06351c64fdf3ddb1e7dd25ca6c38516fcc1312f260f"
    }
   },
   {
