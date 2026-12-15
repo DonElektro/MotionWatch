@@ -256,9 +256,9 @@ def main():
         d.sat_times = ["%s/%s/PT10M" % (iso(t1 - 86400), iso(t1 + 1200))]
         ok(m.wx_sat_newest(m.wx_cfg()) == (t1 + 1200, iso(t1 + 1200)), "Zeitraum «Start/Ende/PT10M»: Ende = neuestes")
         d.sat_times = [iso(t1 + 1200), iso(int(time.time()) + 86400)]
-        ok(m.wx_sat_newest(m.wx_cfg())[0] == t1 + 1200, "Zeit in der Zukunft wird nicht genommen")
+        ok(m.wx_sat_newest(m.wx_cfg()) is None, "Zeit in der Zukunft wird nicht genommen (dann wie ein alter Dienst)")
         st = m.wx_state("view")
-        ok(st["frames"]["sat"] == F and F[-1] == t1 + 600, "Liste der Seite aktualisiert (neuestes zuletzt)")
+        ok(st["frames"]["sat"] == F and t1 in F and t1 + 600 in F and F == sorted(F), "Liste der Seite aktualisiert (sortiert, mit den neuen Zeiten)")
         d.sat_times = None
 
         print("3. offline")

@@ -1073,7 +1073,7 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
 #wx-title{margin:0 0 6px;font-size:20px}
 .wx-stat{font-size:13px;color:var(--mut);margin:0 0 10px;overflow-wrap:anywhere}.wx-stat.warn{color:var(--yel)}
 .wx-seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 10px}
-.wx-seg button{min-height:46px;font:inherit;font-size:12px;padding:2px 2px;overflow-wrap:normal;word-break:normal;hyphens:auto;line-height:1.15}
+.wx-seg button{min-height:46px;font:inherit;font-size:12px;padding:2px 1px;overflow-wrap:normal;word-break:normal;hyphens:auto;line-height:1.15}
 .wx-seg button.sel{outline:2px solid var(--txt);outline-offset:-3px}
 .wx-map{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#0d1a26;border:1px solid var(--line)}
 .wx-map img,.wx-map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1104,7 +1104,8 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
 .wx-hours{list-style:none;margin:8px 0 0;padding:0;font-size:13px;font-variant-numeric:tabular-nums}
 .wx-hours li{display:grid;grid-template-columns:4.6em 1.8em 3.2em minmax(0,1fr) minmax(0,1.3fr);gap:6px;align-items:center;padding:5px 2px;border-top:1px solid var(--line)}
 .wx-hours .mx{color:#ff9f43;font-weight:700}.wx-hours .rn{color:#3d9bff}.wx-hours .gu{color:var(--mut)}
-.wx-tbar{display:block;width:100%;height:10px;border-radius:5px}
+.wx-legend i.wx-tbar{display:block;width:100%;height:10px;border-radius:5px;margin:0}
+@media(max-width:520px){.wx-seg{gap:4px}.wx-seg button{font-size:11px;letter-spacing:-.2px;padding:2px 0;overflow-wrap:anywhere}.wx-seg button span{display:block}}
 .wx-tleg{flex:1 1 100%;display:flex;flex-direction:column;gap:2px}.wx-tleg span{display:flex;justify-content:space-between}
 #wx-chart{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .wx-card{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:14px 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);
@@ -1278,8 +1279,10 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
     for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) { const col = tcol(at((x + .5) / R, (y + .5) / R)), o = (y * R + x) * 4; id.data[o] = col[0]; id.data[o + 1] = col[1]; id.data[o + 2] = col[2]; id.data[o + 3] = 150; }
     oc.putImageData(id, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(off, 0, 0, Wd, H);
     c.font = "600 13px system-ui,sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.6)"; c.fillStyle = "#fff";
-    for (let b = 0; b < n; b += 2) for (let a = 0; a < n; a += 2) { const v = T.c[b * n + a]; if (v == null) continue; const x = (a + .5) / n * Wd, y = (b + .5) / n * H, s = Math.round(v) + "°"; c.strokeText(s, x, y); c.fillText(s, x, y); }
-    const w = S.win, here = at(w.px / w.size, w.py / w.size);
+    const w = S.win, here = at(w.px / w.size, w.py / w.size), pxp = w.px / w.size * Wd, pyp = w.py / w.size * H;
+    for (let b = 0; b < n; b += 2) for (let a = 0; a < n; a += 2) { const v = T.c[b * n + a]; if (v == null) continue; const x = (a + .5) / n * Wd, y = (b + .5) / n * H, s = Math.round(v) + "°";
+      if (Math.hypot(x - pxp, y - pyp) < 26) continue;              // not under the dot of the place (its value is in the caption)
+      c.strokeText(s, x, y); c.fillText(s, x, y); }
     $i("wx-cap").textContent = dhm(T.t) + " · " + t("Temperature at the place") + ": " + Math.round(here) + " °C";
   }
   // ---- wind: particles over the map (5 × 5 points of Open-Meteo, bilinear) -------------------------------------------------------
