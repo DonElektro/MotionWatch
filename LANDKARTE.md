@@ -54,7 +54,7 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (13 Einträge aus 13 Teilen, Liste unten)), `ROLE_NEXT` (040)
 3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (89 Einträge aus 88 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+83 Teile ändern es)), `HELP_PAGE` (540 (+132 Teile ändern es))
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+83 Teile ändern es)), `HELP_PAGE` (540 (+133 Teile ändern es))
 5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (42 Einträge aus 42 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
@@ -406,13 +406,13 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TEXT_CHOICE_FILTERS` (030, 2 Einträge): 639zzzzu `_tcf_639zzzzu` → 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 18 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt` → 639zzzzzzzzzzv `_tcp_639zzzzzzzzzzv`
 
-## quelle/ – 414 Teile
+## quelle/ – 415 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1931 Zeilen
+### `000_kopf_aenderungen.py` · 1935 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -1778,7 +1778,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 305 Teilen
+- genutzt von: 306 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -2633,7 +2633,7 @@ Schalter aufräumen (Besitzer 01.11.2026, review_schalter): Test-Postfach in der
 - nutzt: 639o_bedienleiste (mwb_tx)
 - genutzt von: 4 Teilen
 - Themen (CI): erkennung, programm, web
-- Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/live_sauber_test.py` · Selbsttest `_ansicht_selftest`
+- Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/werkstatt_klappen_test.py` · Selbsttest `_ansicht_selftest`
 
 ### `639s_dev_zugang.py` · 239 Zeilen
 schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveEye-Logo.
@@ -2712,10 +2712,10 @@ Daten Gehäuse v7 BETA-1 (ungetestet) für «Bauen» (639wd, Linie «v7» neben 
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_v7_test.py`
 
-### `639w_gehaeuse.py` · 1619 Zeilen
+### `639w_gehaeuse.py` · 1624 Zeilen
 Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leitet weiter): MoveEye komplett selbst bauen – 10 Reiter Übersicht · Teile · Einkauf · Drucken · Montage · Verkabeln · Software · Inbetriebnahme · Fehlersuche · Wartung, 3D-Werkstatt im Browser (three.js lokal, ohne Simulator), Varianten, «Mein Bau» pro Benutzer (/api/bau), Druckdateien (/build/datei, alle als ZIP), Knopf «Im Sim…
 - Einstieg (Kopf): geh_page() (/build, /case leitet weiter), geh_do() (/api/bau), geh_dl_page(), geh_alle_zip(), geh_check(), _639w_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (GEH_PY, zd_exec)
-- Entscheide (Kopf): ein Bediener kann MoveEye komplett selbst bauen; 3D-Werkstatt geht ohne Simulator (Besitzer 01.11.2026); Transportsicherung /build/transport.zip (15.11.2026); Gehäuse eigene Spur (03.11.2026)
+- Entscheide (Kopf): ein Bediener kann MoveEye komplett selbst bauen; 3D-Werkstatt geht ohne Simulator (Besitzer 01.11.2026); Transportsicherung /build/transport.zip (15.11.2026); Gehäuse eigene Spur (03.11.2026) Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:07; Baustein wkFold in 639wa)
 - Funktionen: `geh_fk`, `geh_m3`, `geh_page`, `geh_render_off`, `geh_offline_html`, `geh_do`, `bau_var_clean`, `bau_mein_get`, `bau_mein_set`, `geh_preview`, `geh_druck_dir`, `geh_druck_namen`, `geh_transport_namen`, `geh_cache_dir`, `geh_cache_file`, `_geh_meta`, `geh_base_name`, `geh_druck_holen`, `geh_var_namen`, `geh_var_std`, `geh_zip_name`, `_gx_py`, `geh_liesmich`, `_geh_bg_fetch`, `geh_transport_liesmich`, `geh_alle_zip`, `geh_dl_page`, `bau3d_bytes`, `_639w_routes`, `_help_geh`, `_geh_tk_more_bar`, `geh_quelle_sha`, `geh_check`, `bau_infos_veraltet`, `geh_selftest`, `geh_dl_selftest`
 - Routen: `/build`, `/case`, `/case/preview.png`, `/build/preview.png`, `/bau3d/<path:p>`, `/build/gehaeuse.glb`, `/build/gehaeuse_transport.glb`, `/build/qr.svg`, `/build/datei/<path:name>`, `/build/transport.zip`, `/build/alle.zip`, `/api/bau (POST)`, `/api/case (POST)`
 - Einstellungen: `bau_mein`
@@ -2725,7 +2725,15 @@ Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leite
 - nutzt: 074_servo_diagnose (_h); 110_netz_wlan (qr_svg); 390_protokoll_bedienermodus (_upd_request); 500_web_seitenbau (app_icon_png); 639p_ui_gemeinsam (ui_gem_tr); 639r_meine_ansicht (ansicht_user); 639zj_fertig_kaufen (fertig_js)
 - genutzt von: 6 Teilen
 - Themen (CI): gehaeuse, programm
-- Tests: `werkzeuge/nur_v6_test.py` · Selbsttest `geh_dl_selftest`, `geh_selftest`
+- Tests: `werkzeuge/nur_v6_test.py`, `werkzeuge/werkstatt_klappen_test.py` · Selbsttest `geh_dl_selftest`, `geh_selftest`
+
+### `639wa_werkstatt_klappen.py` · 116 Zeilen
+Werkstatt «Bauen» (/build, 639w) mit einklappbaren Bereichen – gemeinsamer Baustein wkFold / wkBind (Titel mit Anzahl, ▸ / ▾, der Browser merkt sich auf / zu in localStorage «mwbau-zu», übersteht das Neuzeichnen durch gRender; beim Drucken / PDF alles offen). Benutzt von 639w (Verkabeln: Tabelle der Verbindungen), 639wd (Hinweis-Kasten oben, Einkauf, Drucken, Montage), 639we (Spezialteile) und 63…
+- Einstieg (Kopf): WK_JS (window.wkFold, window.wkBind, window.wkTitle; im Kopf der Seite, vor allen anderen Skripten), WK_CSS
+- Entscheide (Kopf): «Kannst du gewisse Bereiche ein klappbar machen» (Besitzer 14.12.2026 21:47); Drucken «Drucker passt» (22:00), Verkabeln, Montage «Ja» (22:01–22:02), Einkauf: Gruppen der Liste je einzeln, Gesamt sichtbar (22:40 «Ja»), oberer Hinweis-Kasten (22:03), leeres Feld in Übersicht (22:06); Plan mit Codewort 22:07 (MoveEye und Sim gleich, beim Drucken / PDF alles offen, der Browser merkt sich auf / zu)
+- Funktionen: `_help_wkl`
+- Themen (CI): gehaeuse, programm
+- Tests: `werkzeuge/werkstatt_klappen_test.gd`, `werkzeuge/werkstatt_klappen_test.py`, `werkzeuge/werkstatt_unterlagen_test.py`
 
 ### `639wb_daten_druck_lage.py` · 5 Zeilen
 Daten Druck-Lage (wie jedes Druckteil auf der Druckplatte liegt, die Platten A / B je Variante) für die Einzelteil-Vorschau und die Ansicht «Druckplatten» der Seite «Bauen» (639wc). Erzeugt von werkzeuge/druck_lage.py – NICHT VON HAND ÄNDERN.
@@ -2744,10 +2752,10 @@ Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/bauen_test.gd`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh_einzel_selftest`
 
-### `639wd_gehaeuse_v6_beta.py` · 1304 Zeilen
+### `639wd_gehaeuse_v6_beta.py` · 1321 Zeilen
 Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP.
 - Einstieg (Kopf): _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), geh6_kopf(), _639wd_routes() (/api/v6beta, /build/v6beta…; in ROUTE_HOOKS); weitere Linien (v7 Beta, 639wg) über GEH6_LINIEN, im Browser g6Line / line6; Programmtext in der ZIP (GEH6_PY, zd_exec)
-- Entscheide (Kopf): v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket, nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»); v7 Beta als weitere Linie daneben, v6 bleibt Standard (14.12.2026 19:16, Fragebogen 21:44)
+- Entscheide (Kopf): v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket, nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»); v7 Beta als weitere Linie daneben, v6 bleibt Standard (14.12.2026 19:16, Fragebogen 21:44) Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:40; Baustein wkFold in 639wa)
 - Funktionen: `geh6_pin`, `geh6_path`, `geh6_have`, `geh6_download`, `geh6_namen`, `geh6_datei`, `geh6_state`, `geh6_glb`, `geh6_wait_page`, `geh6_mb`, `geh6_pending`, `geh6_nur`, `geh6_pakete`, `geh6_gruppen`, `geh6_std`, `geh6_kopf`, `_geh_page_v6`, `_639wd_routes`, `_help6`, `geh6_selftest`
 - Routen: `/build/gehaeuse_v6_beta.glb`, `/api/v6beta`, `/build/v6beta.zip`, `/build/v6beta/datei/<path:name>`
 - überschreibt: `geh_page` (639wc)
@@ -2755,31 +2763,31 @@ Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standa
 - nutzt: 639w_gehaeuse (_gx_py, geh_cache_dir, geh_page); 639zzd_bestimmen (bio_fetch, bio_free_need); 074_servo_diagnose (_h); 290_simulator_verbindung (servo_half); 639zzb_piper_stimme (piper_check_file)
 - genutzt von: 3 Teilen
 - Themen (CI): gehaeuse, programm
-- Tests: `werkzeuge/werkstatt_haube_test.gd`, `werkzeuge/werkstatt_haube_test.py`, `werkzeuge/werkstatt_klebehalter_test.gd`, `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_kopf_test.py`, `werkzeuge/werkstatt_mehrfach_test.gd`, `werkzeuge/werkstatt_mehrfach_test.py`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.gd`, `werkzeuge/werkstatt_v6_test.py`, `werkzeuge/werkstatt_v7_test.gd` … (+1) · Selbsttest `geh6_selftest`
+- Tests: `werkzeuge/werkstatt_haube_test.gd`, `werkzeuge/werkstatt_haube_test.py`, `werkzeuge/werkstatt_klappen_test.py`, `werkzeuge/werkstatt_klebehalter_test.gd`, `werkzeuge/werkstatt_klebehalter_test.py`, `werkzeuge/werkstatt_kopf_test.py`, `werkzeuge/werkstatt_mehrfach_test.gd`, `werkzeuge/werkstatt_mehrfach_test.py`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.gd`, `werkzeuge/werkstatt_v6_test.py` … (+2) · Selbsttest `geh6_selftest`
 
-### `639we_werkstatt_unterlagen.py` · 438 Zeilen
+### `639we_werkstatt_unterlagen.py` · 443 Zeilen
 Unterlagen in der Werkstatt «Bauen» (/build, 639w): Verkabeln oben zwei Knöpfe «📌 Pin-Belegung (Pi 5)» und «⚡ Stromlaufplan» (Bild gross, zoomen / verschieben, × in der gemeinsamen Hülle MWFX), darunter der Hinweis «Offen» (offene Punkte der Verkabelung, 5 Sprachen); Software «📘 Einrichtung Raspberry Pi», Wartung «💾 SSD statt Speicherkarte» (Dokument lesbar, ×); Drucken «🔧 Spezialteile (provisori…
 - Einstieg (Kopf): wu_bild() (/build/unterlagen/<id>.jpg), wu_datei() (/build/nachruesten/<name>.stl), _639we_routes() (in ROUTE_HOOKS), WU_JS (window.wuOpen / WU_API, #wu-nr), wu_selftest; Programmtext in der ZIP (WU_PY, zd_exec)
-- Entscheide (Kopf): «Zwei Knöpfe oben im Reiter «Verkabeln»»; «MoveEye und Simulator» (gleiches Aussehen); dazu verknüpft «Pin-Belegung + Stromlaufplan (Verkabeln)», «Offene Punkte Verkabelung (Hinweis)», «Einrichtung Raspberry Pi (Software)», «SSD statt Speicherkarte (Wartung)» (Besitzer, Fragebogen 13.12.2026 12:07–12:12); Taster-Teile: «Ich will dieses Teil auch in der Werkstatt verfügbar haben», «Drucken: als «Nachrüsten (provisorisch)»», «MoveEye und Simulator» (Besitzer 13.12.2026 12:59–13:04); Name ««Spezialteile (provisorisch)»», Anleitungen «Ja, in fr / it / rm / en» (Besitzer 13.12.2026 14:46–15:12)
+- Entscheide (Kopf): «Zwei Knöpfe oben im Reiter «Verkabeln»»; «MoveEye und Simulator» (gleiches Aussehen); dazu verknüpft «Pin-Belegung + Stromlaufplan (Verkabeln)», «Offene Punkte Verkabelung (Hinweis)», «Einrichtung Raspberry Pi (Software)», «SSD statt Speicherkarte (Wartung)» (Besitzer, Fragebogen 13.12.2026 12:07–12:12); Taster-Teile: «Ich will dieses Teil auch in der Werkstatt verfügbar haben», «Drucken: als «Nachrüsten (provisorisch)»», «MoveEye und Simulator» (Besitzer 13.12.2026 12:59–13:04); Name ««Spezialteile (provisorisch)»», Anleitungen «Ja, in fr / it / rm / en» (Besitzer 13.12.2026 14:46–15:12) Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:07; Baustein wkFold in 639wa)
 - Funktionen: `_wu_knopf`, `_wu_bar`, `_wu_data`, `wu_bild`, `wu_datei`, `_639we_routes`, `_help_wu`, `wu_selftest`
 - Routen: `/build/nachruesten/<name>`, `/build/unterlagen/<name>.jpg`
 - trägt ein: `ROUTE_HOOKS` ← `_639we_routes`
 - nutzt: 639w_gehaeuse (geh_cache_dir, geh_page); 390_protokoll_bedienermodus (_upd_request); 639wd_gehaeuse_v6_beta (geh6_namen)
 - genutzt von: 1 Teilen
 - Themen (CI): gehaeuse, programm
-- Tests: `werkzeuge/werkstatt_unterlagen_test.gd`, `werkzeuge/werkstatt_unterlagen_test.py` · Selbsttest `wu_selftest`
+- Tests: `werkzeuge/werkstatt_klappen_test.py`, `werkzeuge/werkstatt_unterlagen_test.gd`, `werkzeuge/werkstatt_unterlagen_test.py` · Selbsttest `wu_selftest`
 
-### `639wf_platte_bauen.py` · 326 Zeilen
+### `639wf_platte_bauen.py` · 331 Zeilen
 «Platte zusammenstellen» in der Werkstatt «Bauen» → Drucken (/build, 639w): Teile anhaken (alle Druckteile des Gehäuses v6 + Spezialteile), Menge, «Auf Platte verteilen» = 3MF für den Bambu X2D (mehrere Platten als ZIP), «An DruckStudio senden» nur wenn DruckStudio auf diesem Rechner antwortet, «💾 DruckStudio herunterladen» (Link auf die neueste .exe auf GitHub, immer sichtbar).
 - Einstieg (Kopf): wp_teile(), wp_bauen() (/build/platte), _639wf_routes() (in ROUTE_HOOKS), WPB_JS (#wp-box, #wp-dl, window.WP_API); Verteilen + 3MF: WP_PACKEN_PY (639ve, aus werkzeuge/platte_packen.py) mit zd_exec; Programmtext in der ZIP (WPB_PY, zd_exec)
-- Entscheide (Kopf): «Ich möchte ausserdem noch eine Funktion haben, bei der ich verschiedene Teile auswählen kann und mir dann diese auf eine Druckplatte zu verteilen» – Wo «Werkstatt in MoveEye + Simulator», «DruckStudio (Laptop)»; Umfang «Alle Druckteile des Gehäuses + Spezialteile»; Drucker «x2D» (256 × 256 × 260, beide Düsen 235,5 × 256 × 256) (Besitzer 13.12.2026 14:46–17:55); «💾 DruckStudio herunterladen» = Link auf die neueste .exe auf GitHub, MoveEye speichert sie nicht, Hinweis Windows-Warnung, nur Windows, braucht Internet (Besitzer 14.12.2026 12:07 «Ja», 4.90.0); v7-Beta-Teile wählbar, wenn v7 gewählt ist (Fragebogen 14.12.2026 21:44)
+- Entscheide (Kopf): «Ich möchte ausserdem noch eine Funktion haben, bei der ich verschiedene Teile auswählen kann und mir dann diese auf eine Druckplatte zu verteilen» – Wo «Werkstatt in MoveEye + Simulator», «DruckStudio (Laptop)»; Umfang «Alle Druckteile des Gehäuses + Spezialteile»; Drucker «x2D» (256 × 256 × 260, beide Düsen 235,5 × 256 × 256) (Besitzer 13.12.2026 14:46–17:55); «💾 DruckStudio herunterladen» = Link auf die neueste .exe auf GitHub, MoveEye speichert sie nicht, Hinweis Windows-Warnung, nur Windows, braucht Internet (Besitzer 14.12.2026 12:07 «Ja», 4.90.0); v7-Beta-Teile wählbar, wenn v7 gewählt ist (Fragebogen 14.12.2026 21:44) Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:07; Baustein wkFold in 639wa)
 - Funktionen: `wp_teile`, `wp_bauen`, `_wpb_data`, `_help_wpb`, `_639wf_routes`, `wpb_selftest`
 - Routen: `/build/platte`
 - trägt ein: `ROUTE_HOOKS` ← `_639wf_routes`
 - nutzt: 639ve_daten_unterlagen (wp_paket, wp_stl_lesen, wp_verteilen); 639w_gehaeuse (geh_page); 639wd_gehaeuse_v6_beta (geh6_datei); 639we_werkstatt_unterlagen (wu_datei); 639wg_gehaeuse_v7_beta (geh7_datei)
 - genutzt von: 1 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: `werkzeuge/werkstatt_unterlagen_test.py`, `werkzeuge/werkstatt_v7_test.py` · Selbsttest `wpb_selftest`
+- Tests: `werkzeuge/werkstatt_klappen_test.py`, `werkzeuge/werkstatt_unterlagen_test.py`, `werkzeuge/werkstatt_v7_test.py` · Selbsttest `wpb_selftest`
 
 ### `639wg_gehaeuse_v7_beta.py` · 350 Zeilen
 Gehäuse v7 BETA-1 (ungetestet) in «Bauen» (/build, 639w / 639wd): dritte Wahl «v7 Beta (ungetestet)» neben «v6 (Standard)», gleiche Seite und Knöpfe wie v6 (639wd, Linie «v7» in GEH6_LINIEN), eigenes 3D-Modell, Teile, Einkauf, Drucken, Montage, Nachmessen aus 639vg; Druckdaten als EIN Beta-ZIP (Release «geh7-beta-N», Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüf…
@@ -4974,6 +4982,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkstatt_haube_test.py` – Test «Haube» / «Halterung» in der Werkstatt «Bauen» (Gehäuse v6, Teil 639wd; real-haube-v6, Besitzer 09.12.2026).
 - `werkstatt_html.py` – Die Werkstatt «Bauen» als eigenständige HTML-Datei (Wunsch des Besitzers, 02.11.2026, Paket real-werkstatt-standalone).
 - `werkstatt_klappen_test.gd` – Test «Bauen» des Simulators: einklappbare Bereiche (ohne Bild, real-werkstatt-klappen 14.12.2026, wie MoveEye 639wa).
+- `werkstatt_klappen_test.py` – Test «Bauen»: einklappbare Bereiche der Werkstatt (Teil 639wa + 639w / 639wd / 639we / 639wf; real-werkstatt-klappen 14.12.2026).
 - `werkstatt_klebehalter_test.gd` – Test Klebehalter K1–K4 (Teile 38–41) in der Werkstatt Gehäuse v6 im Simulator (ohne Bild, Gehäuse 6.3.0, 10.12.2026, wie
 - `werkstatt_klebehalter_test.py` – Test Klebehalter K1–K4 (Teile 38–41) in der Werkstatt «Bauen» (Gehäuse 6.3.0, Teil 639wd / 639vd; Besitzer 10.12.2026).
 - `werkstatt_kopf_bilder.gd` – Kontrollbilder «Kopf bewegen» in «Bauen» (real-sim-werkstatt-kopf), ohne Fenster unter Xvfb:

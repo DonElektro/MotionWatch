@@ -9,7 +9,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 360 | 6 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 361 | 6 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 128 | 29 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 17 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
@@ -24,7 +24,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 10 | 11 |
 | [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 37 | 29 |
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 7 | 5 |
-| [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 13 | 10 |
+| [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 14 | 11 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 7 | 7 |
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 9 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 8 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 360 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 361 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -845,7 +845,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema pi-claude):
 
 Gehäuse, Werkstatt «Bauen», Bausatz
 
-Teile (13):
+Teile (14):
 
 - `639v_daten_gehaeuse.py` – Daten Gehäuse v5.1 (Teile, Materialliste, Montage in 5 Sprachen) für die Seite «Gehäuse & Bau» (639w). Erzeugt von werkzeuge/gehaeuse_bauen.py aus ha…
 - `639vb_daten_bau3d.py` – 3D-Werkstatt im Browser – three.js r160 (MIT, werkzeuge/three/) und das Gehäuse-Modell gehaeuse.glb (simulator3d/inhalte/gehaeuse/), gzip + base64. E…
@@ -853,6 +853,7 @@ Teile (13):
 - `639ve_daten_unterlagen.py` – Daten «Unterlagen» der Werkstatt «Bauen» (639we): Pin-Belegung und Stromlaufplan (JPG, base64), die Dokumente «Einrichtung Raspberry Pi» und «SSD sta… · Einstieg: WU_DATEN {meta, doks}, WU_BILDER, WU_DATEIEN (gelesen von 639we)
 - `639vg_daten_v7_beta.py` – Daten Gehäuse v7 BETA-1 (ungetestet) für «Bauen» (639wd, Linie «v7» neben v6): Texte in 5 Sprachen, Teile, Platten, Einkauf, Montage, Nachmessen, Dow… · Einstieg: GEH7_PIN, GEH7_GLB, GEH7_BETA, GEH7_M3 (gelesen von 639wd: Linie «v7»)
 - `639w_gehaeuse.py` – Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leitet weiter): MoveEye komplett selbst bauen – 10 Reiter Übersicht · Teile · Eink… · Einstieg: geh_page() (/build, /case leitet weiter), geh_do() (/api/bau), geh_dl_page(), geh_alle_zip(), geh_check(), _639w_routes…
+- `639wa_werkstatt_klappen.py` – Werkstatt «Bauen» (/build, 639w) mit einklappbaren Bereichen – gemeinsamer Baustein wkFold / wkBind (Titel mit Anzahl, ▸ / ▾, der Browser merkt sich… · Einstieg: WK_JS (window.wkFold, window.wkBind, window.wkTitle; im Kopf der Seite, vor allen anderen Skripten), WK_CSS
 - `639wb_daten_druck_lage.py` – Daten Druck-Lage (wie jedes Druckteil auf der Druckplatte liegt, die Platten A / B je Variante) für die Einzelteil-Vorschau und die Ansicht «Druckpla…
 - `639wc_einzelteil.py` – Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (/build, 639w): ein angetipptes Teil allein zeigen (drehen, zoomen, zentri… · Einstieg: _geh_page_einzel() (Einzelteil-Vorschau, Ansicht «Druckplatten»), geh_platten_zip() (/build/platten.zip), _639wc_routes…
 - `639wd_gehaeuse_v6_beta.py` – Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchs… · Einstieg: _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), geh6_kopf(), _639wd_routes() (/api/v6beta…
@@ -873,6 +874,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema gehaeuse):
 - `werkzeuge/werkstatt_mehrfach_test.py` (Gruppe daten-3) – «Bauen»: mehrere Teile auswählen (Gehäuse v6, Teil 639wd, real-werkstatt-mehrfach 10.12.2026) - Gruppen aus den Modell-Daten (Klebehalter K…
 - `python3 werkzeuge/bausatz.py --sprachen de --unsigniert --aus /tmp/bausatz && l…` (Gruppe daten-3) – Selbstbau-Paket (bausatz.py, nur Deutsch, ohne Signaturprüfung)
 - `werkzeuge/werkstatt_unterlagen_test.py` (Gruppe daten-3) – «Bauen»: Unterlagen + Spezialteile + Platte (Teile 639we / 639ve / 639wf; 4.85.0 / 4.86.0) - 639ve und Simulator-Dateien passen zur Quelle,…
+- `werkzeuge/werkstatt_klappen_test.py` (Gruppe daten-3) – «Bauen»: Bereiche einklappbar (Teil 639wa + 639w / 639wd / 639we / 639wf, real-werkstatt-klappen 14.12.2026) - Hinweis oben nur der erste S…
 
 ## Thema update
 
