@@ -435,7 +435,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 83 Teilen
+- genutzt von: 84 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -2727,9 +2727,9 @@ Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leite
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/nur_v6_test.py`, `werkzeuge/werkstatt_klappen_test.py` · Selbsttest `geh_dl_selftest`, `geh_selftest`
 
-### `639wa_werkstatt_klappen.py` · 116 Zeilen
+### `639wa_werkstatt_klappen.py` · 122 Zeilen
 Werkstatt «Bauen» (/build, 639w) mit einklappbaren Bereichen – gemeinsamer Baustein wkFold / wkBind (Titel mit Anzahl, ▸ / ▾, der Browser merkt sich auf / zu in localStorage «mwbau-zu», übersteht das Neuzeichnen durch gRender; beim Drucken / PDF alles offen). Benutzt von 639w (Verkabeln: Tabelle der Verbindungen), 639wd (Hinweis-Kasten oben, Einkauf, Drucken, Montage), 639we (Spezialteile) und 63…
-- Einstieg (Kopf): WK_JS (window.wkFold, window.wkBind, window.wkTitle; im Kopf der Seite, vor allen anderen Skripten), WK_CSS
+- Einstieg (Kopf): WK_JS (window.wkFold, window.wkBind, window.wkTitle; im Kopf der Seite, vor allen anderen Skripten), WK_CSS; Programmtext in der ZIP (WK_PY, zd_exec)
 - Entscheide (Kopf): «Kannst du gewisse Bereiche ein klappbar machen» (Besitzer 14.12.2026 21:47); Drucken «Drucker passt» (22:00), Verkabeln, Montage «Ja» (22:01–22:02), Einkauf: Gruppen der Liste je einzeln, Gesamt sichtbar (22:40 «Ja»), oberer Hinweis-Kasten (22:03), leeres Feld in Übersicht (22:06); Plan mit Codewort 22:07 (MoveEye und Sim gleich, beim Drucken / PDF alles offen, der Browser merkt sich auf / zu)
 - Funktionen: `_help_wkl`
 - Themen (CI): gehaeuse, programm

@@ -1,6 +1,7 @@
 #@ MoveEye – Teil 639wa: Werkstatt «Bauen» (/build, 639w) mit einklappbaren Bereichen – gemeinsamer Baustein wkFold / wkBind (Titel mit Anzahl, ▸ / ▾, der Browser merkt sich auf / zu in localStorage «mwbau-zu», übersteht das Neuzeichnen durch gRender; beim Drucken / PDF alles offen). Benutzt von 639w (Verkabeln: Tabelle der Verbindungen), 639wd (Hinweis-Kasten oben, Einkauf, Drucken, Montage), 639we (Spezialteile) und 639wf (Platte zusammenstellen).
 #@ Thema: gehaeuse, programm
-#@ Einstieg: WK_JS (window.wkFold, window.wkBind, window.wkTitle; im Kopf der Seite, vor allen anderen Skripten), WK_CSS
+#@ Einstieg: WK_JS (window.wkFold, window.wkBind, window.wkTitle; im Kopf der Seite, vor allen anderen Skripten), WK_CSS;
+#@   Programmtext in der ZIP (WK_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/werkstatt_klappen_test.py, werkzeuge/werkstatt_klappen_test.gd
@@ -21,6 +22,9 @@
 #   * Gleich im Simulator: simulator3d/scripts/werkstatt_klappen.gd (UI.sub_fold, gemerkt in user://werkstatt_klappen.json).
 # Hier (nach 639w, vor 639wb–639wf): GEH_PAGE steht schon, die späteren Teile rufen wkFold beim Zeichnen.
 # ----------------------------------------------------------------------------
+# Programmtext in der ZIP (Muster 639we / 639wf): der Teil steht in EINEM Literal WK_PY – bauen.py legt es in die Zusatz-ZIP (über
+# ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei). Ohne ZIP fehlt die Seite «Bauen» ohnehin.
+WK_PY = r'''
 _HX_WK = {
     "Connections": ("Verbindungen", "Connexions", "Connessioni", "Colliaziuns"),
 }
@@ -114,3 +118,5 @@ if _hp_en_wkl > 0:
 for _L in ("fr", "it", "rm"):
     if HELP_X.get(_L):
         HELP_X[_L] = _help_wkl(HELP_X[_L], _L)
+'''
+zd_exec(WK_PY and "\n" * 27 + WK_PY, "639wa_werkstatt_klappen.py")   # the first line of WK_PY = line 28: the line numbers are those of this file
