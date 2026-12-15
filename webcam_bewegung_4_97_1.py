@@ -23,6 +23,11 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 4.97.1: Gästeseite (/info) wieder offen wie in 4.95.1; Einstellungen: jede Gruppe eine Karte mit Symbol, grauer Zeile der
+    ersten Einträge und ▸ / ▾, weniger Abstand, «Selbstdiagnose» gleich (Fenster: Karten mit Rahmen und Symbol); Passwort &
+    Benutzer › Vertrauenswürdige Geräte: «Dasselbe Gerät?» als EINE Karte pro Benutzer + Geräteart mit Häkchen («5 × Mac ·
+    Safari (Don) – alle zusammenfassen?»); Über MoveEye: Zahl «Versionen in der Änderungsliste» wieder richtig, 18 neue
+    Meilensteine in der Zeitleiste; «Neu in …» erscheint nach einem Update wieder (seit 4.86.0 leer)
   * 4.97.0: Protokoll: wer wann welche Einstellung geändert hat (eine Zeile pro Einstellung, nach 10 s zusammengefasst, Geheimes
     nur «geändert», Sammelzeile bei Sicherung / Werkseinstellungen / Umzug) und wer sich angemeldet hat (höchstens 1 pro Stunde
     und Gerät)
@@ -98,7 +103,6 @@ Features
   * 4.78.1: Flipper: App kommt mit MoveEye mit, Koppeln-Anzeige eindeutig
   * 4.78.0: Flipper Zero als Fernbedienung und Alarm-Pager (Paket 1)
   * 4.77.0: Statusleiste: ein Klappknopf, zugeklappt mit Zustand, ohne Doppel
-  * 4.76.1: GoPro über Bluetooth: eine frische Kopplung geht nicht mehr verloren, wenn die Kamera gleichzeitig startet
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -107,10 +111,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_97_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_4_97_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_97_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_97_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_4_97_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_4_97_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -157,7 +161,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.97.0"
+APP_VERSION = "4.97.1"
 
 
 def default_data_dir():
@@ -309,8 +313,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_97_0.zip"
-ZD_SHA256 = "6c3e66752fff2febe50d4239db45b8d3e2fdc8b3c56f242d4dbd4b442396016e"
+ZD_FILE = "moveeye_daten_4_97_1.zip"
+ZD_SHA256 = "12f11364f6647bb28435ac0f2fa716b0dc530e53e471650d026eeace23e1c481"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -3313,6 +3317,7 @@ users_selftest = _zd_fn('041_benutzer_zugang/users_selftest()')
 
 
 TRUST_OLD_DAYS = 30
+TRUST_NOMERGE_MAX = 60
 REMOTE_LOCAL_GAP = 3600.0
 REMOTE_LOCAL = {"prog_t": 0, "prog_n": 0, "prog_log_t": 0.0, "human_t": 0, "human": "", "push_t": None}
 _TRUST_LABEL_BAD = re.compile(r"[\x00-\x1f\x7f<>\"\\]")
@@ -3378,25 +3383,66 @@ def trust_groups(mine_h="", now=None):
 	return out
 
 
-def trust_suggestions(groups=None):
-	""
-	groups=groups if groups is not None else trust_groups()
+def _trust_nomerge_map():
 	no={}
 	for e in CFG.get("trusted")or[]:
 		no.setdefault(trust_dev(e),set()).update(str(x)for x in(e.get("nomerge")or[]))
-	out=[]
-	for i,a in enumerate(groups):
-		for b in groups[i+1:]:
-			if b["id"]in no.get(a["id"],())or a["id"]in no.get(b["id"],()):
-				continue
-			ea={(x["auto"],x["user"].lower())for x in a["entries"]};eb={(x["auto"],x["user"].lower())for x in b["entries"]}
-			ia={(x["auto"],x["ip"])for x in a["entries"]if x["ip"]};ib={(x["auto"],x["ip"])for x in b["entries"]if x["ip"]}
-			why="same user"if ea&eb else("same address"if ia&ib else "")
-			if why:
-				out.append({"a":a["id"],"b":b["id"],"na":a["name"],"nb":b["name"],"ua":a["users"],"ub":b["users"],"why":why})
-			if len(out)>=20:
-				return out
-	return out
+	return no
+
+
+def trust_suggestions(groups=None):
+	"""
+
+
+
+"""
+	groups=groups if groups is not None else trust_groups()
+	no=_trust_nomerge_map()
+	apart=lambda x,y:y["id"]in no.get(x["id"],())or x["id"]in no.get(y["id"],())
+
+	def card(why,key,members):
+		ms=[g_ for g_ in members if any(not apart(g_,o)for o in members if o is not g_)]
+		if len(ms)<2:
+			return None
+		ms.sort(key=lambda g_:(not g_.get("me"),-int(g_.get("seen")or 0)))
+		c={"why":why,"auto":key[0],"devs":[{"id":g_["id"],"name":g_["name"],"users":g_["users"],"seen":g_.get("seen"),
+												   "me":bool(g_.get("me"))}for g_ in ms],"a":ms[0]["id"],"b":ms[1]["id"]}
+		c["user"if why=="same user"else "ip"]=key[1]
+		return c
+
+	by_user,by_ip,out={},{},[]
+	for g_ in groups:
+		for x in g_["entries"]:
+			lst=by_user.setdefault((x["auto"],x["user"].lower()),[])
+			if g_ not in lst:
+				lst.append(g_)
+			if x["ip"]:
+				lst=by_ip.setdefault((x["auto"],x["ip"]),[])
+				if g_ not in lst:
+					lst.append(g_)
+	for k,ms in by_user.items():
+		c=card("same user",(k[0],next((x["user"]for g_ in ms for x in g_["entries"]if x["user"].lower()==k[1]),k[1])),ms)
+		if c:
+			out.append(c)
+	together=[{d["id"]for d in c["devs"]}for c in out]
+	for k,ms in by_ip.items():
+		c=card("same address",k,ms)
+		if c and not any({d["id"]for d in c["devs"]}<=t_ for t_ in together):
+			out.append(c)
+	return out[:20]
+
+
+def trust_merge_many(ids, who="admin"):
+	""
+	ids=[str(i)for i in ids or[]if i]
+	ids=[i for n,i in enumerate(ids)if i not in ids[:n]]
+	if len(ids)<2 or not all(any(trust_dev(e)==i for e in(CFG.get("trusted")or[]))for i in ids):
+		return False,"unknown device"
+	for b in ids[1:]:
+		ok,err=trust_merge(ids[0],b,who)
+		if not ok:
+			return ok,err
+	return True,""
 
 
 def trust_rename(dev, label, who="admin"):
@@ -3455,12 +3501,26 @@ def trust_nomerge(a, b, who="admin"):
 		d=trust_dev(e)
 		if d in(a,b):
 			other=b if d==a else a
-			nm=[x for x in(e.get("nomerge")or[])if x!=other][-19:]
+			nm=[x for x in(e.get("nomerge")or[])if x!=other][-(TRUST_NOMERGE_MAX-1):]
 			e["nomerge"]=nm+[other]
 			hit=True
 	if not hit:
 		return False,"unknown device"
 	save_settings()
+	return True,""
+
+
+def trust_nomerge_many(ids, who="admin"):
+	""
+	ids=[str(i)for i in ids or[]if i]
+	ids=[i for n,i in enumerate(ids)if i not in ids[:n]]
+	if len(ids)<2:
+		return False,"unknown device"
+	for n,a in enumerate(ids):
+		for b in ids[n+1:]:
+			ok,err=trust_nomerge(a,b,who)
+			if not ok:
+				return ok,err
 	return True,""
 
 
@@ -3498,8 +3558,12 @@ def trust_api(d, mine="", who="admin"):
 		elif a_=="merge":
 			if d.get("confirm")is not True:
 				ok,err=False,"please confirm"
+			elif isinstance(d.get("ids"),list):
+				ok,err=trust_merge_many(d["ids"],who)
 			else:
 				ok,err=trust_merge(d.get("a"),d.get("b"),who)
+		elif a_=="nomerge"and isinstance(d.get("ids"),list):
+			ok,err=trust_nomerge_many(d["ids"],who)
 		elif a_=="nomerge":
 			ok,err=trust_nomerge(d.get("a"),d.get("b"),who)
 		elif a_=="split":
@@ -12548,10 +12612,24 @@ def _news_vt(v):
 		return(0,)
 
 
+
+
+
+
+_CHANGES_RX = re.compile(r"^  \* (\d+\.\d+\.\d+): ", re.M)
+CHANGES_DOC = globals().get("__doc__") or ""
+
+
+def changes_doc():
+	"""
+"""
+	return CHANGES_DOC if _CHANGES_RX.search(CHANGES_DOC)else(globals().get("__doc__")or "")
+
+
 def news_entries():
 	""
 	out,cur={},None
-	for ln in(globals().get("__doc__")or "").splitlines():
+	for ln in changes_doc().splitlines():
 		m=re.match(r"^  \* (\d+\.\d+\.\d+): (.*)$",ln)
 		if m:
 			cur=m.group(1)
@@ -52426,7 +52504,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.97.0")
+		self.root.title("MoveEye 4.97.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52813,7 +52891,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.97.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 4.97.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -60046,35 +60124,16 @@ INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
 
-INFO_TIMELINE = [
-	("16.10.2026", "", "The first lines: a small program reads the USB webcam of the Raspberry Pi 5 and marks movement in red - Motion Watch begins"),
-	("18.10.2026", "1.2", "AI marks persons and objects; web page with camera control; desktop window"),
-	("", "1.5", "Thermal camera over the picture"),
-	("", "1.7", "Camping: own Wi-Fi, armed / disarmed with countdown"),
-	("23.10.2026", "2.0", "Animal diary, night report, remote access"),
-	("", "2.28", "Five languages (with Romansh)"),
-	("", "2.70", "Simulator inside the program"),
-	("26.10.2026", "2.90", "3D simulator with six scenes"),
-	("27.10.2026", "2.95.29", "Game corner for the campfire"),
-	("28.10.2026", "2.95.63", "Program in parts, test bench"),
-	("28.10.2026", "2.95.99", "Training package for an own AI model"),
-	("28.10.2026", "2.96.0", "New name: MoveEye"),
-	("28.10.2026", "2.98.0", "Six tabs"),
-	("29.10.2026", "2.98.20", "AI training and realism"),
-	("29.10.2026", "2.98.30", "Set up the place"),
-	("29.10.2026", "2.98.32", "Controller view for phone and tablet"),
-]
-INFO_STORY = [
-	"MoveEye was born while camping, from a simple question: who keeps an eye on the tent while we sleep or are away? Instead of an expensive alarm system Elektro wanted something of his own - a small camera on a pan / tilt head that recognises wild animals and persons and quietly reports to the phone.",
-	"The developer is Elektro from Switzerland. Elektro is a robotics developer by profession - but MoveEye was honestly built together with Claude, an AI by Anthropic. Elektro brings the ideas, the wishes and the tests on the real device, Claude writes and explains the code. Out of the joy of tinkering a small webcam script quickly became a whole system - with web page, window, 3D simulator and games for the campfire.",
-	"Do you like MoveEye, or does something not work? With 💬 your message reaches Elektro directly - anonymously.",
-]
-INFO_TECH = [
-	"One Python program (OpenCV, Flask, Tkinter) for the Raspberry Pi 5 - edited in {parts} parts, put together into one file with {lines} lines.",
-	"Detection: movement (background model), walking pattern, AI model (SSD MobileNet, optionally an own YOLO model trained in the simulator), thermal camera (Waveshare Thermal-90).",
-	"The 3D simulator (Godot 4, version {sim}) rebuilds the place - persons, animals, weather, night - so MoveEye can practise without real nights. The test bench measures every version with it.",
-	"Updates come signed over GitHub; push messages over ntfy; remote access over Tailscale.",
-]
+
+
+INFO_TEXT = _zd('584_info_rueckmeldung/INFO_TEXT', _ZDDict())
+INFO_TIMELINE, INFO_STORY, INFO_TECH = (INFO_TEXT.get(_k) or [] for _k in ("timeline", "story", "tech"))
+
+
+def info_versions():
+	"""
+"""
+	return set(re.findall(r"^\s*\*\s*(\d+\.\d+\.\d+):",changes_doc(),re.M))
 
 
 def info_numbers():
@@ -60085,7 +60144,7 @@ def info_numbers():
 				FBX["lines"]=f.read().count(b"\n")
 		except(OSError,NameError):
 			FBX["lines"]=0
-	vers=set(re.findall(r"^\s*\*\s*(\d+\.\d+\.\d+):",globals().get("__doc__")or "",re.M))
+	vers=info_versions()
 	try:
 		days=(datetime.now().date()-datetime.strptime(INFO_START,"%Y-%m-%d").date()).days
 	except ValueError:
@@ -66637,6 +66696,7 @@ _HX_GERAETE = _zd('611a_uebersetzungen_geraete/HX_GERAETE', _zd_hx_en((
 	'Same device?',
 	'same user and same kind of device',
 	'same address and same kind of device',
+	'merge all?',
 	'Merge',
 	'Merge these entries into one device? Nobody is logged out, nothing is deleted.',
 	'No, different devices',
@@ -67079,6 +67139,24 @@ _HX_INFO = _zd('622_uebersetzungen_info/HX_INFO', _zd_hx_en((
 	'AI training and realism',
 	'Set up the place',
 	'Controller view for phone and tablet',
+	'Workshop «Build»: build MoveEye yourself',
+	'Detection much better (persons 42 % → 69 %)',
+	'Three tracks: MoveEye, simulator, case',
+	'Digital backpack: identify plants and animals',
+	'QR command cards',
+	'Morse radio over the walkie-talkie, also without a network',
+	'Design «Clear»',
+	'Time-lapse: a video every day by itself',
+	'Topographic map of Switzerland offline',
+	'Battery X1206: cold protection, emergency charging, learned running time (4.13 / 4.18)',
+	'New visitor page',
+	'Wild camping: protected areas and wildlife rest zones on the map',
+	'GoPro over Bluetooth',
+	'Mode «Hiking / tour» with a tour video',
+	'Blinki controls MoveEye',
+	'Chat with Claude, with web search',
+	'Case v6 standard',
+	'Weather: rain radar, satellite, wind, forecast',
 )))
 hx_register(_HX_INFO)
 
@@ -77582,9 +77660,8 @@ zd_exec(WH_PY and "\n" * 24 + WH_PY, "639wh_sicherheit_klappen.py")
 
 
 
-
 WL_PY = _zd('639wl_lange_seiten_klappen/WL_PY', "")
-zd_exec(WL_PY and "\n" * 32 + WL_PY, "639wl_lange_seiten_klappen.py")
+zd_exec(WL_PY and "\n" * 34 + WL_PY, "639wl_lange_seiten_klappen.py")
 
 
 
@@ -77601,14 +77678,8 @@ def _pf_lk(out, active, page):
 PAGE_FILTERS.append(_pf_lk)
 
 
-def _if_lk(h, ver):
-	fn=globals().get("_lk_inject")
-	if fn is None or ver!=2:
-		return h
-	return fn(h,"window.LK_INFO=1;")
 
 
-INFO_FILTERS.append(_if_lk)
 
 
 
@@ -97664,6 +97735,12 @@ MS_TK_ST = {
 }
 
 
+
+
+MS_TK_GIC = {"camhead": "▣", "detect": "◎", "lightsound": "☀", "display": "▤", "extras": "◉", "device": "⚡", "net": "📶",
+			 "assist": "?", "look": "◐", "system": "⚙"}
+
+
 TK_ROW_TITLES = {}
 TK_ROW_WORDS = {}
 
@@ -97721,11 +97798,19 @@ def _ms_fill(self, q):
 				hit.append(sec)
 		if not hit:
 			continue
-		tk.Label(box,text=tr(name),bg=C["bg"],fg=C["txt"],font=("DejaVu Sans",11,"bold"),anchor="w").pack(fill="x",pady=(10,4))
-		card=tk.Frame(box,bg=C["panel"],highlightthickness=1,highlightbackground=C["line"]);card.pack(fill="x")
+
+
+		card=tk.Frame(box,bg=C["panel"],highlightthickness=1,highlightbackground=C["line"]);card.pack(fill="x",pady=(6,0))
+		hd=tk.Frame(card,bg=C["panel"],padx=10,pady=6);hd.pack(fill="x")
+		tk.Label(hd,text=MS_TK_GIC.get(gid)or TK_GROUP_ICONS.get(gid,"•"),bg=C["panel"],fg=C["mut"]if tk_icons()=="plain"else C["acc"],font=("DejaVu Sans",13),
+				 width=2).pack(side="left")
+		tx=tk.Frame(hd,bg=C["panel"]);tx.pack(side="left",fill="x",expand=True,padx=(6,0))
+		tk.Label(tx,text=tr(name),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",11,"bold"),anchor="w").pack(fill="x")
+		first=[ms_tk_title(x)for x in secs[:3]]
+		tk.Label(tx,text=", ".join(first)+(" …"if len(secs)>3 else ""),bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",8),
+				 anchor="w").pack(fill="x")
 		for n,sec in enumerate(hit):
-			if n:
-				tk.Frame(card,bg=C["line"],height=1).pack(fill="x")
+			tk.Frame(card,bg=C["line"],height=1).pack(fill="x")
 			r=tk.Frame(card,bg=C["panel"],cursor="hand2",padx=10,pady=8);r.pack(fill="x")
 			ic=tk.Label(r,text=TK_SUB_ICONS.get(sec,"•"),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",12),width=2,cursor="hand2")
 			ar=tk.Label(r,text="›",bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",13),cursor="hand2")

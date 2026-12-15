@@ -4,7 +4,7 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/fernzugriff_geraete_test.py
-#@ Entscheide: Besitzer 15.12.2026 08:07 (Teil 042)
+#@ Entscheide: Besitzer 15.12.2026 08:07 (Teil 042); 4.97.1: «pro Benutzer + Geräteart EINE Karte … – alle zusammenfassen?» (Besitzer 15.12.2026, Codewort 17:39–17:40)
 # Stil wie 611 / 639zzm: fr / it per Du, rm Rumantsch Grischun (apparat, utilisader). Von Muttersprachlern noch zu prüfen.
 _HX_GERAETE = {
     "All users": ("Alle Benutzer", "Tous les utilisateurs", "Tutti gli utenti", "Tut ils utilisaders"),
@@ -16,6 +16,7 @@ _HX_GERAETE = {
                                           "stesso utente e stesso tipo di dispositivo", "medem utilisader e medema sort d’apparat"),
     "same address and same kind of device": ("gleiche Adresse und gleiche Geräteart", "même adresse et même type d’appareil",
                                              "stesso indirizzo e stesso tipo di dispositivo", "medema adressa e medema sort d’apparat"),
+    "merge all?": ("alle zusammenfassen?", "tout regrouper ?", "unire tutti?", "unir tut?"),   # 4.97.1: one card per user + kind of device
     "Merge": ("Zusammenfassen", "Regrouper", "Unire", "Unir"),
     "Merge these entries into one device? Nobody is logged out, nothing is deleted.": (
         "Diese Einträge zu einem Gerät zusammenfassen? Niemand wird abgemeldet, nichts wird gelöscht.",

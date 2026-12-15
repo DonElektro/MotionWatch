@@ -23,6 +23,8 @@ Diese Datei ist die Kurzfassung; die Einzelheiten stehen in `docs/regeln/` (glei
 5. **Volles CI nur für MoveEye und erst, wenn der Vorgänger veröffentlicht ist:** ein Zweig, dessen Nummer von einem anderen Release
    abhängt, testet bis dahin nur nach Thema (ohne «[voll]»); nach dem Merge von `origin/main` dann das volle CI. Sim / Gehäuse /
    Werkzeuge / Texte: kein «[voll]» nötig. **Höchstens 2 volle CI-Läufe gleichzeitig** (GitHub rechnet nur ~20 Jobs parallel).
+   **Bündeln** (Besitzer 15.12.2026): Kleine MoveEye-Änderungen werden gesammelt und gemeinsam mit EINEM vollen CI veröffentlicht,
+   statt jede einzeln. Ausnahme: Der Besitzer sagt ausdrücklich, dass er es schnell braucht («schnell») → eigenes Release sofort.
 
 **Nichts verlieren**
 6. **Nichts entfernen ohne Nachfrage:** Funktionen, Schalter, Menüpunkte, Dateien oder Inhalte nur nach ausdrücklicher Zustimmung

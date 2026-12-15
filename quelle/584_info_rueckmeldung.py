@@ -3,8 +3,9 @@
 #@ Einstieg: fbx_routes() (/fbx/ui.js, /api/about, /api/fbx/…), about_info(), feedback_shot(), FBX_JS, App._feedback / App._about_win
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/schliessen_alle_test.py, fbx_selftest
-#@ Entscheide: Rückmeldung von überall und «Über MoveEye» (Wunsch Besitzer, 2.98.33); Dialog in der Hülle von 639zzzzx (Besitzer 09.12.2026)
+#@ Tests: werkzeuge/schliessen_alle_test.py, fbx_selftest, werkzeuge/ueber_moveeye_test.py
+#@ Entscheide: Rückmeldung von überall und «Über MoveEye» (Wunsch Besitzer, 2.98.33); Dialog in der Hülle von 639zzzzx (Besitzer 09.12.2026);
+#@   4.97.1 (Besitzer 15.12.2026 18:36): Zahl «Versionen in der Änderungsliste» repariert (info_versions), 18 Meilensteine 3.40–4.87 dazu, keine Klappe (darf lang sein)
 # ----------------------------------------------------------------------------
 # 2.98.33 (Wunsch Besitzer):
 #   A) Rückmeldung an den Entwickler von überall: ein dezentes 💬 im Kopf jeder Webseite (ein Dialog für alle Seiten, hier
@@ -22,8 +23,10 @@ INFO_PARTS = 420                       # number of parts in quelle/ (written by 
 INFO_START = "2026-10-16"              # the first lines (a small webcam program for the Pi 5)
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
+# the texts of «About MoveEye» in ONE table (4.97.1: so bauen.py moves it into the ZIP - ZD_KLEIN_NAMEN; the main file was 4 KiB too big).
+# Read only below (INFO_TIMELINE / INFO_STORY / INFO_TECH); without the ZIP the window simply shows no timeline / story.
 # the milestones: (date or "", version, text) - dates from the chats and the git history, versions from the change list
-INFO_TIMELINE = [
+INFO_TEXT = {"timeline": [
     ("16.10.2026", "", "The first lines: a small program reads the USB webcam of the Raspberry Pi 5 and marks movement in red - Motion Watch begins"),
     ("18.10.2026", "1.2", "AI marks persons and objects; web page with camera control; desktop window"),
     ("", "1.5", "Thermal camera over the picture"),
@@ -40,18 +43,42 @@ INFO_TIMELINE = [
     ("29.10.2026", "2.98.20", "AI training and realism"),
     ("29.10.2026", "2.98.30", "Set up the place"),
     ("29.10.2026", "2.98.32", "Controller view for phone and tablet"),
-]
-INFO_STORY = [
+    # 4.97.1 (Besitzer 15.12.2026 18:36): 18 more milestones - date = day of the release (git: signed / built commit)
+    ("01.11.2026", "3.40", "Workshop «Build»: build MoveEye yourself"),
+    ("02.11.2026", "3.49", "Detection much better (persons 42 % → 69 %)"),
+    ("07.11.2026", "3.56", "Three tracks: MoveEye, simulator, case"),
+    ("08.11.2026", "3.64", "Digital backpack: identify plants and animals"),
+    ("12.11.2026", "3.80", "QR command cards"),
+    ("12.11.2026", "3.86", "Morse radio over the walkie-talkie, also without a network"),
+    ("14.11.2026", "3.92", "Design «Clear»"),
+    ("15.11.2026", "3.96", "Time-lapse: a video every day by itself"),
+    ("16.11.2026", "4.12", "Topographic map of Switzerland offline"),
+    ("16.11.2026", "4.13", "Battery X1206: cold protection, emergency charging, learned running time (4.13 / 4.18)"),
+    ("22.11.2026", "4.20", "New visitor page"),
+    ("22.11.2026", "4.21", "Wild camping: protected areas and wildlife rest zones on the map"),
+    ("29.11.2026", "4.26", "GoPro over Bluetooth"),
+    ("29.11.2026", "4.29", "Mode «Hiking / tour» with a tour video"),
+    ("03.12.2026", "4.35", "Blinki controls MoveEye"),
+    ("05.12.2026", "4.39", "Chat with Claude, with web search"),
+    ("08.12.2026", "4.51", "Case v6 standard"),
+    ("14.12.2026", "4.87", "Weather: rain radar, satellite, wind, forecast"),
+], "story": [
     "MoveEye was born while camping, from a simple question: who keeps an eye on the tent while we sleep or are away? Instead of an expensive alarm system Elektro wanted something of his own - a small camera on a pan / tilt head that recognises wild animals and persons and quietly reports to the phone.",
     "The developer is Elektro from Switzerland. Elektro is a robotics developer by profession - but MoveEye was honestly built together with Claude, an AI by Anthropic. Elektro brings the ideas, the wishes and the tests on the real device, Claude writes and explains the code. Out of the joy of tinkering a small webcam script quickly became a whole system - with web page, window, 3D simulator and games for the campfire.",
     "Do you like MoveEye, or does something not work? With 💬 your message reaches Elektro directly - anonymously.",
-]
-INFO_TECH = [
+], "tech": [
     "One Python program (OpenCV, Flask, Tkinter) for the Raspberry Pi 5 - edited in {parts} parts, put together into one file with {lines} lines.",
     "Detection: movement (background model), walking pattern, AI model (SSD MobileNet, optionally an own YOLO model trained in the simulator), thermal camera (Waveshare Thermal-90).",
     "The 3D simulator (Godot 4, version {sim}) rebuilds the place - persons, animals, weather, night - so MoveEye can practise without real nights. The test bench measures every version with it.",
     "Updates come signed over GitHub; push messages over ntfy; remote access over Tailscale.",
-]
+]}
+INFO_TIMELINE, INFO_STORY, INFO_TECH = (INFO_TEXT.get(_k) or [] for _k in ("timeline", "story", "tech"))
+
+
+def info_versions():
+    """the versions in the list of changes (set of «X.Y.Z») - 4.97.1: from changes_doc() (137), the same list as «Neu in …»
+    (before: the module __doc__, which a later part replaces - the tile showed 0)"""
+    return set(re.findall(r"^\s*\*\s*(\d+\.\d+\.\d+):", changes_doc(), re.M))
 
 
 def info_numbers():
@@ -62,7 +89,7 @@ def info_numbers():
                 FBX["lines"] = f.read().count(b"\n")
         except (OSError, NameError):
             FBX["lines"] = 0
-    vers = set(re.findall(r"^\s*\*\s*(\d+\.\d+\.\d+):", globals().get("__doc__") or "", re.M))
+    vers = info_versions()
     try:
         days = (datetime.now().date() - datetime.strptime(INFO_START, "%Y-%m-%d").date()).days
     except ValueError:

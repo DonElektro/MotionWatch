@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 137: «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: news_state(), news_seen(), news_href()
+#@ Einstieg: news_state(), news_seen(), news_href(), changes_doc() (die Änderungsliste, auch für 584)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: –
-#@ Entscheide: –
+#@ Tests: werkzeuge/neu_in_test.py
+#@ Entscheide: 4.97.1 (Besitzer 15.12.2026 19:04): «Neu in …» nach Updates wieder da – eine gemeinsame Funktion für die Änderungsliste
 # ----------------------------------------------------------------------------
 # 2.96.3 (Wunsch Besitzer, während dem grossen Makeover): nach jedem Update erscheint am PC einmal eine kurze Info - was neu ist
 # (aus der Änderungsliste am Dateianfang, alle Versionen seit der zuletzt gesehenen) und was als Nächstes kommt
@@ -33,10 +33,24 @@ def _news_vt(v):
         return (0,)
 
 
+# 4.97.1 (Besitzer 15.12.2026 19:04: «Neu in …» kam nach Updates nicht mehr; «Über MoveEye» zählte 0 Versionen): the list of changes is
+# the docstring of part 000 (012 puts the whole list back from the ZIP). A later part runs a program text with zd_exec that has its own
+# docstring (639we: WP_PACKEN_PY, «Druckplatte zusammenstellen») - exec in these globals replaces the module __doc__ with it.
+# So keep a copy now (this part is loaded right after 012) and use ONE function for the list: changes_doc() (news here, 584 numbers).
+_CHANGES_RX = re.compile(r"^  \* (\d+\.\d+\.\d+): ", re.M)
+CHANGES_DOC = globals().get("__doc__") or ""
+
+
+def changes_doc():
+    """the list of changes (lines «  * X.Y.Z: …», newest on top): the copy made at the start (with the ZIP: all versions; without:
+    the newest of the file), else the module __doc__"""
+    return CHANGES_DOC if _CHANGES_RX.search(CHANGES_DOC) else (globals().get("__doc__") or "")
+
+
 def news_entries():
-    """{version: text} from the list of changes at the top of the file"""
+    """{version: text} from the list of changes at the top of the file (changes_doc)"""
     out, cur = {}, None
-    for ln in (globals().get("__doc__") or "").splitlines():
+    for ln in changes_doc().splitlines():
         m = re.match(r"^  \* (\d+\.\d+\.\d+): (.*)$", ln)
         if m:
             cur = m.group(1)
