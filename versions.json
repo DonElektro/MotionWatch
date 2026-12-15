@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-15 15:14",
+ "generated": "2026-12-15 16:10",
  "versions": [
+  {
+   "version": "4.96.0",
+   "file": "webcam_bewegung_4_96_0.py",
+   "url": "",
+   "sha256": "ecc5020cb7c4dd71303bded5eb9f37bac7fc79902554db9fc9b58c2e0076403d",
+   "date": "2026-12-15 16:09",
+   "notes": "Lange Seiten einklappbar (Hilfe, Info, Blinki, Einstellungen, Morse, Bauen)",
+   "size": 4028564,
+   "sig": "d0bc7221e3ed184b6462e940784f530aba6b67c817e989d7dd862d2e597514148c3ab1ed25030aa6c31324558a7eea5219eaca1c673330cb2eea3de1eaf92809",
+   "data": {
+    "file": "moveeye_daten_4_96_0.zip",
+    "url": "",
+    "sha256": "2477bd96aa908b65f9968cba59f022c9c80f1abc7f2462a76beb6369229a7f0a",
+    "size": 25942556,
+    "sig": "e72aacddd9d5bb505752b12c4bd83d7c65bc4b6193b34aa3ac6e941c3d59aa7d4a6f45ce55240ba50646068daeb6361f3a7eaeae4ace641e4e9ca0941f93690c"
+   }
+  },
   {
    "version": "4.95.1",
    "file": "webcam_bewegung_4_95_1.py",
