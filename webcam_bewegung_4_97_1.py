@@ -311,7 +311,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_97_1.zip"
-ZD_SHA256 = "b03322b4f79770fe5651fe80628c8320fd569d176c4303d46762a350d5037b90"
+ZD_SHA256 = "158f0183322cc8bd4fe567081cc8a92268638ed76ad5835dc9e4f3d9071fd959"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -60082,6 +60082,25 @@ INFO_TIMELINE = [
 	("29.10.2026", "2.98.20", "AI training and realism"),
 	("29.10.2026", "2.98.30", "Set up the place"),
 	("29.10.2026", "2.98.32", "Controller view for phone and tablet"),
+
+	("01.11.2026", "3.40", "Workshop «Build»: build MoveEye yourself"),
+	("02.11.2026", "3.49", "Detection much better (persons 42 % → 69 %)"),
+	("07.11.2026", "3.56", "Three tracks: MoveEye, simulator, case"),
+	("08.11.2026", "3.64", "Digital backpack: identify plants and animals"),
+	("12.11.2026", "3.80", "QR command cards"),
+	("12.11.2026", "3.86", "Morse radio over the walkie-talkie, also without a network"),
+	("14.11.2026", "3.92", "Design «Clear»"),
+	("15.11.2026", "3.96", "Time-lapse: a video every day by itself"),
+	("16.11.2026", "4.12", "Topographic map of Switzerland offline"),
+	("16.11.2026", "4.13", "Battery X1206: cold protection, emergency charging, learned running time (4.13 / 4.18)"),
+	("22.11.2026", "4.20", "New visitor page"),
+	("22.11.2026", "4.21", "Wild camping: protected areas and wildlife rest zones on the map"),
+	("29.11.2026", "4.26", "GoPro over Bluetooth"),
+	("29.11.2026", "4.29", "Mode «Hiking / tour» with a tour video"),
+	("03.12.2026", "4.35", "Blinki controls MoveEye"),
+	("05.12.2026", "4.39", "Chat with Claude, with web search"),
+	("08.12.2026", "4.51", "Case v6 standard"),
+	("14.12.2026", "4.87", "Weather: rain radar, satellite, wind, forecast"),
 ]
 INFO_STORY = [
 	"MoveEye was born while camping, from a simple question: who keeps an eye on the tent while we sleep or are away? Instead of an expensive alarm system Elektro wanted something of his own - a small camera on a pan / tilt head that recognises wild animals and persons and quietly reports to the phone.",
@@ -60096,6 +60115,32 @@ INFO_TECH = [
 ]
 
 
+
+
+
+_INFO_RX = re.compile(r"^\s*\*\s*(\d+\.\d+\.\d+):", re.M)
+INFO_CHANGES_DOC = globals().get("__doc__") or ""
+
+
+def info_versions():
+	""
+	best=set()
+	for txt in(INFO_CHANGES_DOC,globals().get("__doc__")or ""):
+		v=set(_INFO_RX.findall(txt))
+		if len(v)>len(best):
+			best=v
+	if len(best)<50:
+		for fn in(os.path.abspath(__file__),os.path.join(os.path.dirname(os.path.abspath(__file__)),"quelle","000_kopf_aenderungen.py")):
+			try:
+				with open(fn,encoding="utf-8",errors="replace")as f:
+					v=set(_INFO_RX.findall(f.read(400000)))
+			except(OSError,NameError):
+				continue
+			if len(v)>len(best):
+				best=v
+	return best
+
+
 def info_numbers():
 	""
 	if not FBX["lines"]:
@@ -60104,7 +60149,7 @@ def info_numbers():
 				FBX["lines"]=f.read().count(b"\n")
 		except(OSError,NameError):
 			FBX["lines"]=0
-	vers=set(re.findall(r"^\s*\*\s*(\d+\.\d+\.\d+):",globals().get("__doc__")or "",re.M))
+	vers=info_versions()
 	try:
 		days=(datetime.now().date()-datetime.strptime(INFO_START,"%Y-%m-%d").date()).days
 	except ValueError:
@@ -67096,6 +67141,24 @@ _HX_INFO = _zd('622_uebersetzungen_info/HX_INFO', _zd_hx_en((
 	'AI training and realism',
 	'Set up the place',
 	'Controller view for phone and tablet',
+	'Workshop «Build»: build MoveEye yourself',
+	'Detection much better (persons 42 % → 69 %)',
+	'Three tracks: MoveEye, simulator, case',
+	'Digital backpack: identify plants and animals',
+	'QR command cards',
+	'Morse radio over the walkie-talkie, also without a network',
+	'Design «Clear»',
+	'Time-lapse: a video every day by itself',
+	'Topographic map of Switzerland offline',
+	'Battery X1206: cold protection, emergency charging, learned running time (4.13 / 4.18)',
+	'New visitor page',
+	'Wild camping: protected areas and wildlife rest zones on the map',
+	'GoPro over Bluetooth',
+	'Mode «Hiking / tour» with a tour video',
+	'Blinki controls MoveEye',
+	'Chat with Claude, with web search',
+	'Case v6 standard',
+	'Weather: rain radar, satellite, wind, forecast',
 )))
 hx_register(_HX_INFO)
 

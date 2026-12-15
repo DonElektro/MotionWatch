@@ -9,8 +9,8 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 364 | 8 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 130 | 34 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 364 | 9 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 130 | 35 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 18 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 45 | 19 |
@@ -88,6 +88,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 - `werkzeuge/rollen_gleich_test.py` (Gruppe rechte) – Rollenrechte über ROLE_HOOKS (Phase 2, P8e, Teil 040; Sicherheit): role_allows nur in 040, keine neue Hülle (auch nicht in …_PY), Verbote o…
 - `werkzeuge/lange_seiten_klappen_test.py` (Gruppe rechte) – Lange Seiten einklappbar (Teil 639wl + 540 / 639zzz / Blinki / 639zzzg / 639wd / 639o, real-lange-seiten-klappen 15.12.2026): /help, /info/…
 - `werkzeuge/einst_karten_test.py` (Gruppe rechte) – MoveEye 4.97.1 (Teil 639wl / 639zzzg, Besitzer 15.12.2026 17:39): /info und /info/ wieder ohne Klappen wie 4.95.1 (bewusst über 3 Bildschir…
+- `werkzeuge/ueber_moveeye_test.py` (Gruppe rechte) – «Über MoveEye» (Teil 584 / 622, MoveEye 4.97.1, Besitzer 15.12.2026 18:36): Kachel «Versionen in der Änderungsliste» = verschiedene Version…
 
 ## Thema web
 
@@ -262,6 +263,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/sicherheit_klappen_test.py` (Gruppe rechte) – Einstellungen › «Passwort & Benutzer» einklappbar (Teil 639wh + 573 / 547 / 530, real-benutzer-klappen 15.12.2026): 6 Klappen (Verbindung,…
 - `werkzeuge/lange_seiten_klappen_test.py` (Gruppe rechte) – Lange Seiten einklappbar (Teil 639wl + 540 / 639zzz / Blinki / 639zzzg / 639wd / 639o, real-lange-seiten-klappen 15.12.2026): /help, /info/…
 - `werkzeuge/einst_karten_test.py` (Gruppe rechte) – MoveEye 4.97.1 (Teil 639wl / 639zzzg, Besitzer 15.12.2026 17:39): /info und /info/ wieder ohne Klappen wie 4.95.1 (bewusst über 3 Bildschir…
+- `werkzeuge/ueber_moveeye_test.py` (Gruppe rechte) – «Über MoveEye» (Teil 584 / 622, MoveEye 4.97.1, Besitzer 15.12.2026 18:36): Kachel «Versionen in der Änderungsliste» = verschiedene Version…
 
 ## Thema fenster
 

@@ -3,8 +3,9 @@
 #@ Einstieg: fbx_routes() (/fbx/ui.js, /api/about, /api/fbx/…), about_info(), feedback_shot(), FBX_JS, App._feedback / App._about_win
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/schliessen_alle_test.py, fbx_selftest
-#@ Entscheide: Rückmeldung von überall und «Über MoveEye» (Wunsch Besitzer, 2.98.33); Dialog in der Hülle von 639zzzzx (Besitzer 09.12.2026)
+#@ Tests: werkzeuge/schliessen_alle_test.py, fbx_selftest, werkzeuge/ueber_moveeye_test.py
+#@ Entscheide: Rückmeldung von überall und «Über MoveEye» (Wunsch Besitzer, 2.98.33); Dialog in der Hülle von 639zzzzx (Besitzer 09.12.2026);
+#@   4.97.1 (Besitzer 15.12.2026 18:36): Zahl «Versionen in der Änderungsliste» repariert (info_versions), 18 Meilensteine 3.40–4.87 dazu, keine Klappe (darf lang sein)
 # ----------------------------------------------------------------------------
 # 2.98.33 (Wunsch Besitzer):
 #   A) Rückmeldung an den Entwickler von überall: ein dezentes 💬 im Kopf jeder Webseite (ein Dialog für alle Seiten, hier
@@ -40,6 +41,25 @@ INFO_TIMELINE = [
     ("29.10.2026", "2.98.20", "AI training and realism"),
     ("29.10.2026", "2.98.30", "Set up the place"),
     ("29.10.2026", "2.98.32", "Controller view for phone and tablet"),
+    # 4.97.1 (Besitzer 15.12.2026 18:36): 18 more milestones - date = day of the release (git: signed / built commit)
+    ("01.11.2026", "3.40", "Workshop «Build»: build MoveEye yourself"),
+    ("02.11.2026", "3.49", "Detection much better (persons 42 % → 69 %)"),
+    ("07.11.2026", "3.56", "Three tracks: MoveEye, simulator, case"),
+    ("08.11.2026", "3.64", "Digital backpack: identify plants and animals"),
+    ("12.11.2026", "3.80", "QR command cards"),
+    ("12.11.2026", "3.86", "Morse radio over the walkie-talkie, also without a network"),
+    ("14.11.2026", "3.92", "Design «Clear»"),
+    ("15.11.2026", "3.96", "Time-lapse: a video every day by itself"),
+    ("16.11.2026", "4.12", "Topographic map of Switzerland offline"),
+    ("16.11.2026", "4.13", "Battery X1206: cold protection, emergency charging, learned running time (4.13 / 4.18)"),
+    ("22.11.2026", "4.20", "New visitor page"),
+    ("22.11.2026", "4.21", "Wild camping: protected areas and wildlife rest zones on the map"),
+    ("29.11.2026", "4.26", "GoPro over Bluetooth"),
+    ("29.11.2026", "4.29", "Mode «Hiking / tour» with a tour video"),
+    ("03.12.2026", "4.35", "Blinki controls MoveEye"),
+    ("05.12.2026", "4.39", "Chat with Claude, with web search"),
+    ("08.12.2026", "4.51", "Case v6 standard"),
+    ("14.12.2026", "4.87", "Weather: rain radar, satellite, wind, forecast"),
 ]
 INFO_STORY = [
     "MoveEye was born while camping, from a simple question: who keeps an eye on the tent while we sleep or are away? Instead of an expensive alarm system Elektro wanted something of his own - a small camera on a pan / tilt head that recognises wild animals and persons and quietly reports to the phone.",
@@ -54,6 +74,32 @@ INFO_TECH = [
 ]
 
 
+# 4.97.1 (Besitzer 15.12.2026: «Versionen in der Änderungsliste» zeigte 0): the list of changes is the docstring of part 000 (012 puts
+# the whole list back from the ZIP). A later part runs a program text with zd_exec whose own docstring (639we: WP_PACKEN_PY) replaces
+# the module __doc__ - so keep a copy now (this part is loaded before), and count also in this file and in quelle/000 as a fallback.
+_INFO_RX = re.compile(r"^\s*\*\s*(\d+\.\d+\.\d+):", re.M)
+INFO_CHANGES_DOC = globals().get("__doc__") or ""
+
+
+def info_versions():
+    """the versions in the list of changes (set of «X.Y.Z»): the copy above, the module __doc__, this file, quelle/000"""
+    best = set()
+    for txt in (INFO_CHANGES_DOC, globals().get("__doc__") or ""):
+        v = set(_INFO_RX.findall(txt))
+        if len(v) > len(best):
+            best = v
+    if len(best) < 50:                                     # without the ZIP the file keeps only the newest entries
+        for fn in (os.path.abspath(__file__), os.path.join(os.path.dirname(os.path.abspath(__file__)), "quelle", "000_kopf_aenderungen.py")):
+            try:
+                with open(fn, encoding="utf-8", errors="replace") as f:
+                    v = set(_INFO_RX.findall(f.read(400000)))
+            except (OSError, NameError):
+                continue
+            if len(v) > len(best):
+                best = v
+    return best
+
+
 def info_numbers():
     """counted at run time: versions in the change list (head of this file), lines of this file, parts (bauen.py), languages"""
     if not FBX["lines"]:
@@ -62,7 +108,7 @@ def info_numbers():
                 FBX["lines"] = f.read().count(b"\n")
         except (OSError, NameError):
             FBX["lines"] = 0
-    vers = set(re.findall(r"^\s*\*\s*(\d+\.\d+\.\d+):", globals().get("__doc__") or "", re.M))
+    vers = info_versions()
     try:
         days = (datetime.now().date() - datetime.strptime(INFO_START, "%Y-%m-%d").date()).days
     except ValueError:

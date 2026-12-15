@@ -119,6 +119,25 @@ _HX_INFO = {
     'AI training and realism': ('KI-Training und Realismus', 'Entraînement de l’IA et réalisme', 'Addestramento IA e realismo', 'Trenament IA e realissem'),
     'Set up the place': ('Platz einrichten', 'Aménager le lieu', 'Allestire il posto', 'Endrizzar il plaz'),
     'Controller view for phone and tablet': ('Controller-Ansicht für Handy und Tablet', 'Vue manette pour téléphone et tablette', 'Vista controller per telefono e tablet', 'Vista controller per telefonin e tablet'),
+    # 4.97.1: milestones 3.40–4.87 (584 INFO_TIMELINE)
+    'Workshop «Build»: build MoveEye yourself': ('Werkstatt «Bauen»: MoveEye selbst bauen', 'Atelier «Construire» : construire MoveEye soi-même', 'Officina «Costruire»: costruire MoveEye da sé', 'Lavuratori «Construir»: construir MoveEye sez'),
+    'Detection much better (persons 42 % → 69 %)': ('Erkennung deutlich besser (Personen 42 % → 69 %)', 'Détection bien meilleure (personnes 42 % → 69 %)', 'Rilevamento molto migliore (persone 42 % → 69 %)', 'Identificaziun bler meglra (persunas 42 % → 69 %)'),
+    'Three tracks: MoveEye, simulator, case': ('Drei Spuren: MoveEye, Simulator, Gehäuse', 'Trois pistes : MoveEye, simulateur, boîtier', 'Tre binari: MoveEye, simulatore, custodia', 'Trais fastizs: MoveEye, simulatur, chascha'),
+    'Digital backpack: identify plants and animals': ('Digitaler Rucksack: Pflanzen und Tiere bestimmen', 'Sac à dos numérique : identifier plantes et animaux', 'Zaino digitale: riconoscere piante e animali', 'Satgados digital: determinar plantas e animals'),
+    'QR command cards': ('QR-Befehls-Karten', 'Cartes de commande QR', 'Schede di comando QR', 'Cartas da cumond QR'),
+    'Morse radio over the walkie-talkie, also without a network': ('Morse-Funk übers Funkgerät, auch ohne Netz', 'Morse par talkie-walkie, même sans réseau', 'Morse via ricetrasmittente, anche senza rete', 'Morse via apparat da radio, er senza rait'),
+    'Design «Clear»': ('Design «Klar»', 'Design «Clair»', 'Design «Chiaro»', 'Design «Cler»'),
+    'Time-lapse: a video every day by itself': ('Zeitraffer: jeden Tag automatisch ein Video', 'Accéléré : chaque jour une vidéo automatique', 'Timelapse: ogni giorno un video automatico', 'Temp accelerà: mintga di automaticamain in video'),
+    'Topographic map of Switzerland offline': ('Topo-Karte der Schweiz offline', 'Carte topographique de la Suisse hors ligne', 'Carta topografica della Svizzera offline', 'Charta topografica da la Svizra offline'),
+    'Battery X1206: cold protection, emergency charging, learned running time (4.13 / 4.18)': ('Akku X1206: Kälteschutz, Notladen, gelernte Laufzeit (4.13 / 4.18)', 'Batterie X1206 : protection contre le froid, charge de secours, autonomie apprise (4.13 / 4.18)', "Batteria X1206: protezione dal freddo, ricarica d'emergenza, autonomia appresa (4.13 / 4.18)", "Accu X1206: protecziun cunter il fraid, chargiar d'urgenza, durada emprendida (4.13 / 4.18)"),
+    'New visitor page': ('Neue Besucherseite', 'Nouvelle page des visiteurs', 'Nuova pagina per i visitatori', 'Nova pagina per visitaders'),
+    'Wild camping: protected areas and wildlife rest zones on the map': ('Wildcamp: Schutzgebiete und Wildruhezonen auf der Karte', 'Camping sauvage : zones protégées et zones de tranquillité sur la carte', 'Campeggio libero: aree protette e zone di tranquillità sulla carta', 'Camping selvadi: zonas protegidas e zonas da ruaus per la selvaschina sin la charta'),
+    'GoPro over Bluetooth': ('GoPro über Bluetooth', 'GoPro via Bluetooth', 'GoPro via Bluetooth', 'GoPro via Bluetooth'),
+    'Mode «Hiking / tour» with a tour video': ('Modus «Wandern / Tour» mit Tour-Video', 'Mode «Randonnée / tour» avec vidéo du tour', 'Modalità «Escursione / tour» con video del tour', 'Modus «Viandar / tura» cun video da la tura'),
+    'Blinki controls MoveEye': ('Blinki steuert MoveEye', 'Blinki pilote MoveEye', 'Blinki comanda MoveEye', 'Blinki cumonda MoveEye'),
+    'Chat with Claude, with web search': ('Chatten mit Claude mit Websuche', 'Discuter avec Claude, avec recherche web', 'Chattare con Claude, con ricerca web', 'Chattar cun Claude, cun tschertga web'),
+    'Case v6 standard': ('Gehäuse v6 Standard', 'Boîtier v6 standard', 'Custodia v6 standard', 'Chascha v6 standard'),
+    'Weather: rain radar, satellite, wind, forecast': ('Wetter: Regenradar, Satellit, Wind, Vorhersage', 'Météo : radar de pluie, satellite, vent, prévisions', 'Meteo: radar pioggia, satellite, vento, previsioni', 'Aura: radar da plievgia, satellit, vent, prognosa'),
 }
 hx_register(_HX_INFO)
 
