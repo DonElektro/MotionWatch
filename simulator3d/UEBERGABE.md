@@ -4,6 +4,11 @@ Stand: 13.12.2026 · Version **3.99.0** · MoveEye **4.86.0** · Gehäuse **6.3.
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU 3.105.0 (real-lange-seiten-klappen, 15.12.2026): Werkstatt – Reiter umbrechen statt seitlich scrollen
+
+- `werkstatt.gd`: die Reiterzeile ist ein `HFlowContainer` (vorher `ScrollContainer` + `HBoxContainer`) – wie MoveEye 4.96.0 (639w `.tabs` ab
+  Tablet-Breite `flex-wrap`, Besitzer 15.12.2026 12:46). Die Knöpfe heissen weiter `_w["tab_<id>"]`.
+
 ## NEU 3.104.0 (real-v7-beta2, 15.12.2026): Gehäuse v7 Beta-2 – Regenhaube 42 + U-Teil 45, Knopf «Regenhaube»
 
 - Daten / Modell / ZIP: `inhalte/gehaeuse/v7_beta.json` (Teile 42 / 45, Platten K / L, Einkauf Schrauben 3 × 10 + Gummiband, 2 Montage-Schritte,

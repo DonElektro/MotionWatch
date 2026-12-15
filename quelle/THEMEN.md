@@ -9,8 +9,8 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 363 | 6 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 129 | 32 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 364 | 7 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 130 | 33 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 18 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 45 | 19 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 363 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 364 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -86,12 +86,13 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 - `werkzeuge/textpaare_gleich_test.py` (Gruppe kern-4) – Auswahl-Paare der Text-Einstellungen über TEXT_CHOICE_HOOKS / TEXT_CHOICE_FILTERS (Phase 2, P8d, Teil 030): text_choice_pairs nur in 030, k…
 - `werkzeuge/seiten_gleich_test.py` (Gruppe rechte-3) – Seiten über PAGE_FILTERS (Phase 2, P8b, Teil 510): render_page nur in 510, keine neue Hülle (auch nicht in …_PY), jede Vorlage × Varianten…
 - `werkzeuge/rollen_gleich_test.py` (Gruppe rechte) – Rollenrechte über ROLE_HOOKS (Phase 2, P8e, Teil 040; Sicherheit): role_allows nur in 040, keine neue Hülle (auch nicht in …_PY), Verbote o…
+- `werkzeuge/lange_seiten_klappen_test.py` (Gruppe rechte) – Lange Seiten einklappbar (Teil 639wl + 540 / 639zzz / Blinki / 639zzzg / 639wd / 639o, real-lange-seiten-klappen 15.12.2026): /help, /info/…
 
 ## Thema web
 
 Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen
 
-Teile (129):
+Teile (130):
 
 - `137_neuigkeiten.py` – «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster). · Einstieg: news_state(), news_seen(), news_href()
 - `138_makeover_design.py` – Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole. · Einstieg: ev_icon(), makeover_head()
@@ -201,6 +202,7 @@ Teile (129):
 - `639q_schalter.py` – Schalter aufräumen (Besitzer 01.11.2026, review_schalter): Test-Postfach in der Simulation immer an, Simulation immer mit eigenen Einstellungen, Anme… · Einstieg: _tcp_639q() (in TEXT_CHOICE_HOOKS), _um_639q() / update_mode_migrate() (in CFG_MIGRATIONS), _pf_639q() (in PAGE_FILTERS…
 - `639r_meine_ansicht.py` – «Meine Ansicht» – der mittlere Knopf der Bedienleiste (639o, Fenster 570, Simulator bedienleiste.gd): die Menüs / Karten auf- und zugeklappt, wie der… · Einstieg: ansicht_api(), ansicht_get(), ansicht_set() (pro Benutzer und Seite), _um_639r() / ansicht_mig() (in CFG_MIGRATIONS)
 - `639u_fehler_hilfe.py` – Fehler-QR – neben jeder Fehlermeldung ein QR-Code bzw. Knopf «Beheben»: gemeinsamer Fehler-Katalog (simulator3d/fehler_katalog.json), Seite /hilfe/fe… · Einstieg: FEHLER_KATALOG (simulator3d/fehler_katalog.json, eingebettet), fx_page() / fx_list_page() (/hilfe/fehler/…), fx_run() (…
+- `639wl_lange_seiten_klappen.py` – lange Seiten einklappbar (Besitzer 15.12.2026) – Anleitung (/help: Kapitel + Inhalt, Suchfeld öffnet Treffer, Sprünge #… öffnen das Ziel), Gästeseite… · Einstieg: _pf_lk() (PAGE_FILTERS: Seiten mit <details data-lk> = Anleitung 540, Morse 639zzz, Blinki 639zzzzk_blinki_zzz_steuern;…
 - `639x_uebersetzungen_kriechende.py` – Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z). · Einstieg: _HX_E3 (über hx_register (560): Deutsch + TRX fr / it / rm), _HELP_E3 (Abschnitt in HELP_PAGE / HELP_X)
 - `639zb_ui_abgleich.py` – Abgleich der Ansicht MoveEye ↔ Simulator (P2 «totale Integration»: Feld «ui» mit Revision, letzte Änderung gewinnt, MoveEye führt bei Gleichstand und… · Einstieg: ui_tick(), ui_take(), ui_apply(), UIS_KEYS (geteilte Werte), ui_ver_pair() (Versions-Paar), _pf_639zb() (in PAGE_FILTER…
 - `639zc_neu_links.py` – Links zu Neuerungen – im Fenster «Neu in …» bei jeder Neuerung ein kleiner Link zur Funktion (Seite, Reiter, Einstellung), Schalter «Links zu Neuerun… · Einstieg: _tcp_639zc() (in TEXT_CHOICE_HOOKS), NEWS_LINK_MODES (news_links auto | on | off), Ziele in ui_gemeinsam.json «neu_ziel…
@@ -257,6 +259,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/untermenues_wie_radio_test.py` (Gruppe rechte-4) – Alle Untermenüs wie Radio (Besitzer 09.12.2026, Teil 639zzzzx MWFX), Teil 1: «Ganze Seite» – das Inventar aus der App gesammelt (Reiter + U…
 - `werkzeuge/untermenues_wie_radio_test.py` (Gruppe daten-4) – Alle Untermenüs wie Radio, Teil 2: «Von unten» für jedes Untermenü (Stil-Klasse, Symbol + Titel, rundes ×, Ebenen), Stichproben «Mitte» (Ha…
 - `werkzeuge/sicherheit_klappen_test.py` (Gruppe rechte) – Einstellungen › «Passwort & Benutzer» einklappbar (Teil 639wh + 573 / 547 / 530, real-benutzer-klappen 15.12.2026): 6 Klappen (Verbindung,…
+- `werkzeuge/lange_seiten_klappen_test.py` (Gruppe rechte) – Lange Seiten einklappbar (Teil 639wl + 540 / 639zzz / Blinki / 639zzzg / 639wd / 639o, real-lange-seiten-klappen 15.12.2026): /help, /info/…
 
 ## Thema fenster
 
