@@ -3,7 +3,7 @@
 #@ Einstieg: WebStream.start() (alle Adressen), ROUTE_HOOKS (spätere Teile hängen ihre Routen ein), web_serve(), web_make_server()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/routen_gleich_test.py, werkzeuge/web_rauchtest.py
+#@ Tests: werkzeuge/routen_gleich_test.py, werkzeuge/web_rauchtest.py, werkzeuge/protokoll_wer_test.py (wer hat was geändert, Login)
 #@ Entscheide: Web-Wächter (Besitzer 01.12.2026, «zwei- bis dreimal nicht erreichbar»); Routen über die Liste ROUTE_HOOKS statt Hüllen (Phase 2, P8a)
 _GZ_CACHE = {}                         # 2.98.40: gzip of the big pages (blake2b of the page -> gzip)
 # Status-Anzeige / Web-Wächter (Besitzer 01.12.2026, «zwei- bis dreimal nicht erreichbar»): the running servers, so the
@@ -1416,6 +1416,7 @@ class WebStream:
         @app.before_request
         def remote_seen():                          # runs only after a successful login (auth() above did not answer)
             remote_seen_req(request, g)             # 4.93.0: who (user + device), on the Pi itself program or person (042)
+            audit_login_req(request, g)             # 4.97.0: «Login: Don (Dons iPhone)» at most once per hour (639zzzzzzzzzzx)
 
         @app.before_request
         def operator_lock():                        # operator mode: only the allowed actions get through
@@ -1426,6 +1427,14 @@ class WebStream:
                 return None
             lang = norm_lang(((d or {}).get("lang") if isinstance(d, dict) else None) or CFG["lang"])
             return reply({"ok": False, "error": tr_err("locked - settings can only be changed after unlocking (PIN)", lang)}, 423)
+
+        @app.before_request
+        def audit_begin_req():                      # 4.97.0: which setting this request changes, and who (639zzzzzzzzzzx)
+            audit_web_begin(request, g)
+
+        @app.teardown_request
+        def audit_end_req(exc=None):                # also after an error: the lines «<user>: <setting> old → new»
+            audit_web_end(g)
 
         timeline_routes(app, reply, body, request, Response)    # 2.98.14: Verlauf → Zeitleiste + weekly report (523)
         alx_routes(app, watch, reply, body)                # 2.98.13: push buttons /na/, «What was it?» (066)

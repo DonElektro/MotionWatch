@@ -450,8 +450,9 @@ def _g2_tk_wizard(self, force=False):
             r = row(); self._fbtn(r, tr("↺ Reset all tours"), lambda: g2_action({"action": "tours_reset"}, "window")).pack(side="left")
 
         def go_next():
-            if nxt["fn"] is not None and nxt["fn"]() is False:
-                return
+            with audit_as(AUDIT_PI):                # 4.97.0: what the setup in the window changes = «am Pi» in the log (639zzzzzzzzzzx)
+                if nxt["fn"] is not None and nxt["fn"]() is False:
+                    return
             g2_action({"action": "done", "id": c}, "window"); move(1)
         self._fbtn(foot, tr("Next") + " ›", go_next, primary=True).pack(side="right")
         self._fbtn(foot, tr("Skip"), lambda: (g2_action({"action": "skip", "id": c}, "window"), move(1))).pack(side="right", padx=(0, 6))

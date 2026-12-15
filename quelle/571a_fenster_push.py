@@ -269,7 +269,8 @@ def _px_tk_msg_dialog(app, kind, nm, S):
     bf = tk.Frame(win, bg=C["panel"]); bf.pack(fill="x", padx=14, pady=12)
     def save(reset=False):
         for key, v in vs:
-            ok, msg = set_text(key, "" if reset else v.get())
+            with audit_as(AUDIT_PI):                # 4.97.0 (639zzzzzzzzzzx)
+                ok, msg = set_text(key, "" if reset else v.get())
             if not ok:
                 err.config(text="⚠ " + tr_err(msg)); return
         win.destroy(); _px_tk_msgpaint(S)
