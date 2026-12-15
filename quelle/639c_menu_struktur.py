@@ -286,9 +286,8 @@ if GUI_OK:
         if sec == "Developer":
             ttk.Label(sbody, text=tr("Only for the developer (switch: System → Device & help → Developer area)."), style="Mut.TLabel",
                       wraplength=330, justify="left").pack(anchor="w")
-            for ic, lab, path in (("🧪", "Test bench and test run", "/sim#c-test"), ("⚡", "Faults (servos, under-voltage)", "/sim#c-stoer"), ("⚖", "A/B comparison", "/sim#c-hub"),
-                                  ("📈", "Statistics & versions", "/sim#c-hub"), ("🩺", "Diagnosis package", "/tools#diag"),
-                                  ("⚗", "Settings of the simulation", "/sim"), ("🛠", "Developer area", "/dev")):
+            # 15.12.2026 (owner): only «Diagnose-Paket» and «🔌 Netzwerk-Blick» (/dev) - the same as the web page (530 devExtras)
+            for ic, lab, path in (("🩺", "Diagnosis package", "/tools#diag"), ("🔌", "Network view", "/dev")):
                 ttk.Button(sbody, text=ic + " " + tr(lab) + " ›", command=lambda p=path: self._open_page(p)).pack(fill="x", pady=(4, 0))
             if "pa_tk" in globals():                  # 4.99.0: card «📨 Pi tasks» (only shows; 639zzzzzzzzzzy, code in the zip)
                 pa_tk(sbody, self._open_page)

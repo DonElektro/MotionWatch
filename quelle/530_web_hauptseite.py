@@ -2925,8 +2925,9 @@ function prExtras(d) {
 // 639c: the developer part (only with dev_area): links to what only the developer needs
 function devExtras(d) {
   const bx = el("div", "auxbox"); bx.appendChild(el("div", "mut", t("Only for the developer (switch: System → Device & help → Developer area).")));
-  [["🧪", "Test bench and test run", "/sim#c-test"], ["⚡", "Faults (servos, under-voltage)", "/sim#c-stoer"], ["⚖", "A/B comparison", "/sim#c-hub"], ["📈", "Statistics & versions", "/sim#c-hub"],
-   ["🩺", "Diagnosis package", "/tools#diag"], ["⚗", "Settings of the simulation", "/sim"], ["🛠", "Developer area", "/dev"]].forEach(([ic, nm, u]) => {
+  // 15.12.2026 (owner, code word 20:28): only «Diagnose-Paket» and «🔌 Netzwerk-Blick» (/dev, before «Entwickler-Bereich») - the links to
+  // the simulator page, trailers, Maggie, test bench … are gone from here (their pages stay)
+  [["🩺", "Diagnosis package", "/tools#diag"], ["🔌", "Network view", "/dev"]].forEach(([ic, nm, u]) => {
     const a = el("a", "btn sec", ic + " " + t(nm) + " ›"); a.href = u; a.style.cssText = "display:block;margin-top:6px;text-align:left"; bx.appendChild(a); });
   d.insertBefore(bx, d.children[1] || null);
   if (typeof paKarte === "function") paKarte(bx);               // 4.99.0: card «📨 Pi tasks» (only shows; 639zzzzzzzzzzy)

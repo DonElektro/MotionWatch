@@ -69,7 +69,7 @@ Schema-basiert: Standardwerte, Listen der Schalter / Regler / Texte, Abschnitte.
 4. Schema fürs Web (Menü, Gruppen) und gültige Werte – `web_schema` (540 → 639c → **639zzzzzzzzz**), `web_specs` (540)
 5. ändern übers Web (`/api/set`) und Import – `set_cfg` (540 → **639zzp**), `apply_settings` (040)
 6. speichern und laden (Umzüge alter Einstellungen über `CFG_MIGRATIONS`); nur der Administrator / gesperrt – `save_settings` (040 → **639zb**), `save_settings_now` (040), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `CFG_MIGRATIONS` (040 (11 Einträge aus 11 Teilen, Liste unten)), `USER_SETTINGS_DENY` (040), `LOCK_DENY_KEYS` (390)
-7. im Fenster – `App._build_section` (570 → 571a → 573 → 578 → 587 → 588 → 599b → 599c → 639c → 639d → 639m → 639n → 639zw → 639zz → 639zzp → 639zzzn → 639zzzo → 639zzzt → 639zzzw → 639zzzz → 639zzzzy → 639zzzzz_akku_luecken → 639zzzzz_schlaf_wecken → 639zzzzzg → 639zzzzzx → 639zzzzzzzl → 639zzzzzzzt_entwickler_kopie → 639zzzzzzzt_pi_claude → 639zzzzzzzt_tailscale_zert → 639zzzzzzzu → 639zzzzzzzzv → 639zzzzzzzzx → 639zzzzzzzzzz → 639zzzzzzzzzzs_flipper → **639zzzzzzzzzzu**)
+7. im Fenster – `App._build_section` (570 → 571a → 573 → 578 → 587 → 588 → 599b → 599c → 639c → 639d → 639zw → 639zz → 639zzp → 639zzzn → 639zzzo → 639zzzt → 639zzzw → 639zzzz → 639zzzzy → 639zzzzz_akku_luecken → 639zzzzz_schlaf_wecken → 639zzzzzg → 639zzzzzx → 639zzzzzzzl → 639zzzzzzzt_entwickler_kopie → 639zzzzzzzt_pi_claude → 639zzzzzzzt_tailscale_zert → 639zzzzzzzu → 639zzzzzzzzv → 639zzzzzzzzx → 639zzzzzzzzzz → 639zzzzzzzzzzs_flipper → **639zzzzzzzzzzu**)
 
 ### Selbsttest
 
@@ -123,7 +123,7 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 - `App._build`: 570 → **581**
 - `App._build_header`: 570 → **639s**
 - `App._build_left`: 570 → **639zzzl**
-- `App._build_section`: 570 → 571a → 573 → 578 → 587 → 588 → 599b → 599c → 639c → 639d → 639m → 639n → 639zw → 639zz → 639zzp → 639zzzn → 639zzzo → 639zzzt → 639zzzw → 639zzzz → 639zzzzy → 639zzzzz_akku_luecken → 639zzzzz_schlaf_wecken → 639zzzzzg → 639zzzzzx → 639zzzzzzzl → 639zzzzzzzt_entwickler_kopie → 639zzzzzzzt_pi_claude → 639zzzzzzzt_tailscale_zert → 639zzzzzzzu → 639zzzzzzzzv → 639zzzzzzzzx → 639zzzzzzzzzz → 639zzzzzzzzzzs_flipper → **639zzzzzzzzzzu**
+- `App._build_section`: 570 → 571a → 573 → 578 → 587 → 588 → 599b → 599c → 639c → 639d → 639zw → 639zz → 639zzp → 639zzzn → 639zzzo → 639zzzt → 639zzzw → 639zzzz → 639zzzzy → 639zzzzz_akku_luecken → 639zzzzz_schlaf_wecken → 639zzzzzg → 639zzzzzx → 639zzzzzzzl → 639zzzzzzzt_entwickler_kopie → 639zzzzzzzt_pi_claude → 639zzzzzzzt_tailscale_zert → 639zzzzzzzu → 639zzzzzzzzv → 639zzzzzzzzx → 639zzzzzzzzzz → 639zzzzzzzzzzs_flipper → **639zzzzzzzzzzu**
 - `App._build_sidebar`: 570 → 639c → **639d**
 - `App._build_source_box`: 570 → **639zzzzzze**
 - `App._fbtn`: 570 → **595**
@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1955 Zeilen
+### `000_kopf_aenderungen.py` · 1958 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -642,9 +642,10 @@ Netz, WLAN suchen und verbinden, QR-Codes.
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/fehler_qr_test.gd`
 
-### `120_eigenes_wlan_uhr_ort.py` · 749 Zeilen
+### `120_eigenes_wlan_uhr_ort.py` · 753 Zeilen
 eigenes WLAN, Uhr vom Handy, Ort (GPS) vom Handy.
 - Einstieg (Kopf): health_check(), gps_now(), gps_tag_jpg()
+- Entscheide (Kopf): Kurzanleitung /quick (Besitzer 15.12.2026): eingebauter Akku X1206 statt Powerbank (laden 9–18 V an der Ladebuchse), «Mehr › QR-Codes», «Mehr › Anleitung»
 - Funktionen: `hotspot_password`, `_nm_active_names`, `_hotspot_clients`, `hotspot_refresh`, `hotspot_set`, `hotspot_switch_later`, `_ntp_synced`, `_set_timezone`, `_set_clock`, `gps_set`, `gps_now`, `gps_state`, `exif_gps`, `gps_tag_jpg`, `gps_iso6709`, `gps_tag_video`, `quick_guide_html`, `health_check`, `exif_read_gps`, `rec_gps`, `geo_km`, `places_file`, `places_names`, `places_save`, `place_rename`, `place_lookup`, `place_name`, `places_assign`, `sync_time_from_client`
 - wird überschrieben von: `health_check` → 639u, 639zb … (6 Teile, zuletzt 639zzzzzzzzzzt); `hotspot_switch_later` → 639zzzzzzzu
 - nutzt: 110_netz_wlan (_nm_split, _perm_hint, _run, page_address …); 060_sicherung_schutz_klima (Notifier, outbox_count); 072_servo_planer (servo_blocked, servo_blocked_text); 030_zonen_anwesenheit_zeitplaene (i2c_conflicts); 040_speichern_passwort (web_pw_active); 067_speicherkarte (sdcard_health_item); 080_waermebild_modul (servo_gpio_fallback); 145_selbstheilung (selfheal_health_item) · +7 Teile
@@ -1509,7 +1510,7 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 2 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 4960 Zeilen
+### `530_web_hauptseite.py` · 4961 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
@@ -1573,9 +1574,10 @@ Bergtal · Horror-Modus des 3D-Simulators – seine «Aufnahmen» kommen in den 
 - genutzt von: 1 Teilen
 - Themen (CI): programm, simulator
 
-### `540_web_anleitung_aufnahmen.py` · 1341 Zeilen
+### `540_web_anleitung_aufnahmen.py` · 1348 Zeilen
 Web: Anleitung, Aufnahmen.
 - Einstieg (Kopf): HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg(), SETTING_MOVED (verschobene Einstellung: nur Hinweis, 4.90.1)
+- Entscheide (Kopf): Anleitung nachgeführt (Besitzer 15.12.2026): Akku = Geekworm X1206 V2.0, UPS HAT nur ältere Geräte; Einrichtung über werkzeuge/einrichten.sh + docs/Einrichtung_Raspberry_Pi.md statt pip; «Mehr» nur Beispiele + «und weitere»; keine «(ab X.Y.Z)»-Vermerke
 - Funktionen: `web_specs`, `schema_for_admin`, `web_schema`, `set_cfg`, `_set_cfg_sim`
 - wird überschrieben von: `set_cfg` → 639zzp; `web_schema` → 639c, 639zzzzzzzzz
 - nutzt: 030_zonen_anwesenheit_zeitplaene (sched_user_changed, web_texts); 130_scharf_profile_modi (simple_hidden); 141_makeover_uebungen (sim_ready); 545_simulator_updates (simupd_push)
@@ -1844,9 +1846,9 @@ Fenster auf dem Pi / PC (Tkinter).
 - Funktionen: `apply_theme`, `kind_colors`, `tk_hidden_by`, `tk_main_on`, `tk_icons`
 - Klassen: `tk` (0 Methoden), `Toggle` (5 Methoden), `Tip` (4 Methoden), `StickPad` (7 Methoden), `MoverPad` (6 Methoden), `Seg` (3 Methoden), `App` (159 Methoden)
 - Einstellungen: `mover_speed`, `mover_turn`, `mover_ramp`, `species_conf`, `solar_shunt`, `gps_theft_m`, `storm_drop`, `storm_wind`, `wind_factor`, `tag_missing`, `sms_pause`, `sms_day_max`, `deter_seconds`, `deter_pause`, `tamper_tilt`, `refscan_pan_steps`, `refscan_pan_from`, `refscan_pan_to`, `refscan_tilt_steps`, `refscan_tilt_mid`, `refscan_tilt_span`, `refscan_photos`, `refscan_settle`, `refscan_sens`, `refscan_min_area`, `refscan_every`, `pan`, `tilt`, `track_gain`, `track_motion_min`, `track_motion_hold`, `track_deadzone`, `manual_hold`, `patrol_dwell`, `patrol_speed`, `ai_conf`, `ai_every`, `object_conf`, `web_quality`, `web_width`, `walk_seconds`, `sensitivity`, `shadow_ratio_max`, `shadow_ratio_min`, `min_area`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `car_aspect`, `car_speed`, `rain_threshold`, `wind_threshold`, `wind_boost_max`, `record_tail`, `pre_roll`, `away_after`, `record_max_gb`, `loop_hours`, `loop_fps` … (+191)
-- wird überschrieben von: `App.__init__` → 639zu; `App._build` → 581; `App._build_header` → 639s; `App._build_left` → 639zzzl; `App._build_section` → 571a, 573 … (34 Teile, zuletzt 639zzzzzzzzzzu); `App._build_sidebar` → 639c, 639d; `App._build_source_box` → 639zzzzzze; `App._fbtn` → 595; `App._qs_list` → 581, 639zv; `App._qs_paint` → 639zv; `App._refresh` → 583, 595, 599f; `App._sb` → 598; `App._status` → 598; `App._sub` → 639c; `App._tabs` → 639zzzi_favoriten; `App._tk_extras` → 639zzzzz_akku_luecken, 639zzzzzzzzl; `App._tk_live_land` → 581; `App._update_cpu` → 598; `App._update_health` → 639u; `App._update_video` → 578, 639zv, 639zzzl; `App._update_wifi` → 598; `App._view_menu` → 639t; `App.toggle_theme` → 578; `apply_theme` → 578
+- wird überschrieben von: `App.__init__` → 639zu; `App._build` → 581; `App._build_header` → 639s; `App._build_left` → 639zzzl; `App._build_section` → 571a, 573 … (32 Teile, zuletzt 639zzzzzzzzzzu); `App._build_sidebar` → 639c, 639d; `App._build_source_box` → 639zzzzzze; `App._fbtn` → 595; `App._qs_list` → 581, 639zv; `App._qs_paint` → 639zv; `App._refresh` → 583, 595, 599f; `App._sb` → 598; `App._status` → 598; `App._sub` → 639c; `App._tabs` → 639zzzi_favoriten; `App._tk_extras` → 639zzzzz_akku_luecken, 639zzzzzzzzl; `App._tk_live_land` → 581; `App._update_cpu` → 598; `App._update_health` → 639u; `App._update_video` → 578, 639zv, 639zzzl; `App._update_wifi` → 598; `App._view_menu` → 639t; `App.toggle_theme` → 578; `apply_theme` → 578
 - nutzt: 110_netz_wlan (_nm_saved, _wpa_saved, local_ip, page_address …); 020_einstellungen (manual_active, move_camera, patrol_status_text, quick_patrol …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 030_zonen_anwesenheit_zeitplaene (days_text, schedule_active, schedule_add, schedule_remove …); 040_speichern_passwort (import_settings, settings_data, settings_status_text, web_pw_active …); 130_scharf_profile_modi (arm, mode_set, mode_state, night_guard …); 210_demo (list_sources, scan_sources, source_add, source_remove …); 390_protokoll_bedienermodus (lock_info, lock_set, pause_program, update_check …) · +54 Teile
-- genutzt von: 94 Teilen
+- genutzt von: 92 Teilen
 - Themen (CI): alle (Kern)
 
 ### `571_alarm_einstellungen.py` · 21 Zeilen
@@ -1861,7 +1863,7 @@ Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweite
 - Funktionen: `_px_tk_label`, `_px_tk_hide`, `_px_tk_field`, `_px_tk_toggle`, `_px_tk_slider`, `_px_tk_head`, `_px_tk_card`, `_px_tk_test`, `_px_tk_quiet`, `_px_tk_msg_dialog`, `_px_tk_msgpaint`, `_px_tk_paint`, `_px_tk_add`, `_px_tk_panel`, `_px_tk_build_section`
 - Klassen: `_PxSeg` (3 Methoden)
 - überschreibt: `App._build_section` (570)
-- wird überschrieben von: `App._build_section` → 573, 578 … (33 Teile, zuletzt 639zzzzzzzzzzu); `_px_tk_head` → 639zzzzp; `_px_tk_paint` → 639zzzzp; `_px_tk_panel` → 639zzzzp
+- wird überschrieben von: `App._build_section` → 573, 578 … (31 Teile, zuletzt 639zzzzzzzzzzu); `_px_tk_head` → 639zzzzp; `_px_tk_paint` → 639zzzzp; `_px_tk_panel` → 639zzzzp
 - nutzt: 579a_push_logik (push_add_card, push_info, push_keyword, push_keyword_set …); 030_zonen_anwesenheit_zeitplaene (set_text, text_choice_pairs, text_value); 050_meldungen_push (msg_defaults); 130_scharf_profile_modi (simple_hidden); 360_daten_simulator_python (sms_send); 570_fenster (Toggle); 639zzzzzzzzzzx_protokoll_wer (audit_as)
 - genutzt von: 1 Teilen
 - Themen (CI): fenster, programm, push
@@ -1884,7 +1886,7 @@ Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung
 - Funktionen: `_appkey_hash`, `appkey_entries`, `appkey_find`, `appkey_from_request`, `appkey_seen`, `appkey_denied`, `appkey_guard`, `appkey_refused`, `appkey_list`, `appkey_create`, `appkey_revoke`, `shortcut_migrate`, `shortcut_state`, `shortcut_action`, `seccheck_start`, `seccheck_state`, `appkey_routes`, `_ak_tk_build_section`, `_ak_tk_line`, `_ak_tk_fold`, `_ak_tk_security`, `_ak_tk_trusted`, `_ak_tk_users`, `_ak_tk_keys`, `_ak_tk_show`, `appkey_selftest`
 - Routen: `/api/appkeys (POST)`, `/api/seccheck (POST)`
 - überschreibt: `App._build_section` (571a)
-- wird überschrieben von: `App._build_section` → 578, 587 … (32 Teile, zuletzt 639zzzzzzzzzzu)
+- wird überschrieben von: `App._build_section` → 578, 587 … (30 Teile, zuletzt 639zzzzzzzzzzu)
 - nutzt: 041_benutzer_zugang (user_active, user_devices, user_link_make, user_when_text); 040_speichern_passwort (save_settings_now, users_action, web_pw_active); 574_anmelden_verschluesselt (_seclogin_json, seclogin_plain, seclogin_url); 042_geraete_fernzugriff (trust_groups); 060_sicherung_schutz_klima (msg_keyword); 300_werkzeuge_simulator3d (security_check); 587_qr_codes (qr_tk_dialog)
 - genutzt von: 5 Teilen
 - Themen (CI): programm, rechte, web
@@ -1932,7 +1934,7 @@ Nachlauf zum Konzept-Check – ein Wochenbericht, Rückkehr des Handys, Akku-Sch
 - Funktionen: `_sx_put_after`, `_tcp_578`, `sx_push_jpg`, `sx_off_mode`, `sx_off_check`, `sx_off_form`, `sx_req_lang`, `sx_page`, `sx_wants_html`, `sx_err`, `sx_fmt_dur`, `sx_unclean_info`, `sx_unclean_text`, `_sx_unclean_tell`, `run_guard_start`, `_sx_rec_groups`, `_sx_live`, `_sx_fav`, `_sx_remove`, `sx_rec_prune`, `sx_rec_wipe`, `sx_rec_counts`, `sx_housekeeping_start`, `sx_routes`, `sx_ui_tx`, `sx_ui_js_text`, `_pf_sx`, `apply_theme`, `tk_theme_step`, `_sx_tk_toggle_theme`, `_sx_tk_update_video`, `_sx_tk_build_section`, `_sx_tk_wipe`, `sicher_selftest`
 - Routen: `/sx/ui.js`, `/api/sx/recwipe (POST)`
 - überschreibt: `App._build_section` (573); `App._update_video` (570); `App.toggle_theme` (570); `apply_theme` (570); `run_guard_start` (390)
-- wird überschrieben von: `App._build_section` → 587, 588 … (31 Teile, zuletzt 639zzzzzzzzzzu); `App._update_video` → 639zv, 639zzzl; `sx_push_jpg` → 579a, 639zy; `sx_routes` → 579a, 635d … (8 Teile, zuletzt 639zzzzzzx)
+- wird überschrieben von: `App._build_section` → 587, 588 … (29 Teile, zuletzt 639zzzzzzzzzzu); `App._update_video` → 639zv, 639zzzl; `sx_push_jpg` → 579a, 639zy; `sx_routes` → 579a, 635d … (8 Teile, zuletzt 639zzzzzzx)
 - trägt ein: `TEXT_CHOICE_HOOKS` ← `_tcp_578`, `PAGE_FILTERS` ← `_pf_sx`
 - nutzt: 390_protokoll_bedienermodus (_pin_hash, _run_file, run_guard_start); 040_speichern_passwort (user_login, web_pw_active); 135_schutz (protect_label, protect_pin_ok); 430_pdf_bericht (_read_sidecar, rec_purge_extras); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 074_servo_diagnose (_h); 250_klatschen_bluetooth_ton (siren_alarm); 420_webzugang_aufnahmen (rec_dir) · +1 Teile
 - genutzt von: 25 Teilen
@@ -2054,7 +2056,7 @@ QR-Codes überall, wo ein Link fürs Handy steht (Web und Fenster), «QR-Galerie
 - Funktionen: `ntfy_app_url`, `qr_items`, `qr_items_json`, `qr_js_tx`, `qr_js`, `_pf_qr`, `qr_print_page`, `qr_routes`, `qr_tk_dialog`, `qr_tk_gallery`, `_qr_hint`, `_qr_tk_btn`, `_qr_tk_build_section`, `qr_selftest`
 - Routen: `/api/qr (POST)`, `/api/qr/items`, `/qr`, `/qr/print`
 - überschreibt: `App._build_section` (578)
-- wird überschrieben von: `App._build_section` → 588, 599b … (30 Teile, zuletzt 639zzzzzzzzzzu); `qr_routes` → 639u
+- wird überschrieben von: `App._build_section` → 588, 599b … (28 Teile, zuletzt 639zzzzzzzzzzu); `qr_routes` → 639u
 - trägt ein: `PAGE_FILTERS` ← `_pf_qr`
 - nutzt: 110_netz_wlan (page_address, qr_png, qr_svg, setup_addresses …); 050_meldungen_push (tailscale_https_url); 090_system_fern_sichtungen (guest_info); 150_zweites_wlan_tv_netzcheck (tv_url); 180_ki_tierarten_helfer_tunnel (tunnel_code); 320_spielecke (party_on); 341_schliessen_ansicht (way_home); 420_webzugang_aufnahmen (ext_links)
 - genutzt von: 5 Teilen
@@ -2067,7 +2069,7 @@ Einstellungen «Servo-Bewegung & Sicherheit» (Web und Fenster), Fenster «Servo
 - Funktionen: `_tcp_588`, `servo_tk_line`, `_app_srv_estop_btn`, `_app_srv_win`, `_servo_tk_build_section`, `servo_web_selftest`
 - Einstellungen: `servo_vmax_pan`, `servo_acc_pan`, `servo_vmax_tilt`, `servo_acc_tilt`, `servo_wd_s`, `servo_service_h`, `servo_estop_park`, `servo_uv_stop`, `sim_servo_block_check`, `servo_stop_btn`, `kopf_park_point`, `kopf_home_point`
 - überschreibt: `App._build_section` (587)
-- wird überschrieben von: `App._build_section` → 599b, 599c … (29 Teile, zuletzt 639zzzzzzzzzzu)
+- wird überschrieben von: `App._build_section` → 599b, 599c … (27 Teile, zuletzt 639zzzzzzzzzzu)
 - ergänzt: `App._srv_win`, `App._srv_estop_btn`
 - trägt ein: `TEXT_CHOICE_HOOKS` ← `_tcp_588`
 - nutzt: 076_teach_punkte (teach_add, teach_choice_pairs, teach_edit, teach_from_place …); 072_servo_planer (servo_blocked, servo_blocked_text, servo_driver, servo_estop …); 074_servo_diagnose (servo_diag_clear_faults, servo_diag_export, servo_diag_selftest, servo_diag_service_done …); 541_web_servo (servo_api_op, servo_page); 020_einstellungen (move_camera); 300_werkzeuge_simulator3d (servo_test); 536_web_live_ansicht (live_has_head)
@@ -2175,7 +2177,7 @@ Zusatz-Bildschirm SmallTV (Teil 552) – Einstellungen (Web und Fenster lesen di
 - Funktionen: `_stv_tk_build_section`, `_stv_tk_panel`, `_stv_fake_server`, `smalltv_selftest`, `smalltv_rot_selftest`
 - Einstellungen: `stv_on`, `stv_animals`, `stv_person_pic`, `stv_night`, `stv_night_brt`, `stv_alarm_s`, `stv_alarm_keep_min`, `stv_bright_s`, `stv_gap_s`, `stv_clock_min`
 - überschreibt: `App._build_section` (588)
-- wird überschrieben von: `App._build_section` → 599c, 639c … (28 Teile, zuletzt 639zzzzzzzzzzu)
+- wird überschrieben von: `App._build_section` → 599c, 639c … (26 Teile, zuletzt 639zzzzzzzzzzu)
 - nutzt: 552_smalltv (StvDev, stv_edit, stv_files, stv_img …); 553_smalltv_wechsel (stv_hide_persons, stv_live_frame, stv_per_day, stv_render_alarm_gif …); 285_simwerte (simvals_take); 570_fenster (Toggle); 573_app_schluessel (_ak_tk_line); 587_qr_codes (qr_tk_dialog)
 - Themen (CI): fenster, programm, simulator
 - Tests: Selbsttest `smalltv_rot_selftest`, `smalltv_selftest`
@@ -2189,7 +2191,7 @@ Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben 
 - Routen: `/api/led (POST)`
 - Einstellungen: `led_on`, `led_alarm_blink`, `led_fault_pulse`, `led_det_flash`, `led_heartbeat`, `led_sig_seen`, `led_sig_guests`, `led_sig_light`, `led_sig_rec`, `led_sig_follow`, `led_sig_net`, `led_sig_update`, `led_sig_listen`, `btn_on`, `btn_allow_arm`, `btn_allow_disarm`, `btn_allow_siren`, `btn_allow_ack`, `btn_notify_off`, `led_bright`, `led_night_bright`, `led_hb_min`, `led_seen_s`, `led_ch_r`, `led_ch_g`, `led_ch_b`, `btn_long_s`, `btn_debounce_ms`, `led_col_off`, `led_col_watch`, `led_col_full`, `led_col_seen`, `led_col_guests`, `led_col_light`, `led_col_rec`, `led_col_follow`, `led_col_net`, `led_col_update`, `led_col_listen`, `led_night`, `led_common`, `btn_gpio_protect`, `btn_gpio_ack`
 - überschreibt: `App._build_section` (599b); `sens_used_gpios` (280); `sim_state` (591); `simvals_take` (557); `siren_alarm` (396)
-- wird überschrieben von: `App._build_section` → 639c, 639d … (27 Teile, zuletzt 639zzzzzzzzzzu); `led_routes` → 639zzzzzzzl; `sens_used_gpios` → 639zi; `sim_state` → 635a, 639d … (6 Teile, zuletzt 639zzzzzg); `simvals_take` → 639y, 639z … (4 Teile, zuletzt 639zzzzzt); `siren_alarm` → 639zzzzzg
+- wird überschrieben von: `App._build_section` → 639c, 639d … (25 Teile, zuletzt 639zzzzzzzzzzu); `led_routes` → 639zzzzzzzl; `sens_used_gpios` → 639zi; `sim_state` → 635a, 639d … (6 Teile, zuletzt 639zzzzzg); `simvals_take` → 639y, 639z … (4 Teile, zuletzt 639zzzzzt); `siren_alarm` → 639zzzzzg
 - trägt ein: `TEXT_CHOICE_HOOKS` ← `_tcp_599c`, `CFG_MIGRATIONS` ← `_um_599c`, `ROUTE_HOOKS` ← `_599c_routes`
 - nutzt: 163a_status_led (LedButton, led_ack, led_alarm, led_button_event …); 639zzzzzzzzzzt_tasten_frei_hardware (xbtn_gpio_used, xbtn_sim, xbtn_summary); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 070_hardware_servos_licht (light_out_pairs); 100_akku (ups_x12_pins); 250_klatschen_bluetooth_ton (siren_alarm); 280_sms_sensoren_sturm_gps_solar (sens_used_gpios); 285_simwerte (simvals_take) · +3 Teile
 - genutzt von: 2 Teilen
@@ -2224,6 +2226,7 @@ Fenster: Karte «Hier steht etwas, das wie eine Person aussieht – ignorieren?�
 ### `600_uebersetzungen_rm.py` · 2040 Zeilen
 Übersetzungen Rätoromanisch, Anleitungen.
 - Einstieg (Kopf): TRX["fr" | "it" | "rm"].update, HELP_X, _HX… (hx_register)
+- Entscheide (Kopf): Anleitung fr / it / rm gleich nachgeführt wie 540 (Besitzer 15.12.2026): X1206 als Standard, einrichten.sh statt pip, keine «(dès / da / a partir da X.Y.Z)»-Vermerke
 - Themen (CI): programm, web
 
 ### `601_uebersetzungen_guide.py` · 100 Zeilen
@@ -2521,13 +2524,13 @@ Werkseinstellungen – die Standardwerte aller Teile, bevor die gespeicherten Ei
 - Einstieg (Kopf): _HX_MENU, _HX_MENU_SHORT (DE + TRX fr / it / rm), MENU_EN, MENU_SHORT (kurze Beschriftungen für 639c), WEB_PAGE (I18N.de ergänzt)
 - Themen (CI): programm, web
 
-### `639c_menu_struktur.py` · 431 Zeilen
+### `639c_menu_struktur.py` · 430 Zeilen
 Menü-Struktur 2 (Besitzer 30.10.2026): Gruppen neu geteilt, Entwickler-Gruppe, Einfach = Hauptschalter + zugeklappte Feineinstellungen, kurze Beschriftungen mit «?».
 - Einstieg (Kopf): MENU_MAIN, MENU_TITLES, simple_hidden(), menu_fine() (Einfach = Hauptschalter + zugeklappte Feineinstellungen), g2_help(), tk_subs(), TK_GROUPS = Web-Gruppen
 - Entscheide (Kopf): Menü-Struktur 2 (Besitzer 30.10.2026): Gruppen neu geteilt, Entwickler-Gruppe, kurze Beschriftungen mit «?»; gleiche Menüstruktur MoveEye ↔ Simulator (CLAUDE.md)
 - Funktionen: `simple_hidden`, `menu_fine`, `cur_lang`, `web_texts`, `web_schema`, `_menu_short_apply`, `g2_help`, `tr`, `tk_subs`, `tk_sub_of`, `tk_sub_name`, `tk_sub_keys`, `_menu_tk_sidebar`, `_menu_tk_fold`, `_menu_tk_sub`, `_menu_tk_build_section`, `_menu_tk_subs`, `_menu_tk_keys`, `_menu_tk_deter`, `menu_selftest`
 - überschreibt: `App._build_section` (599c); `App._build_sidebar` (570); `App._sub` (570); `cur_lang` (050, Ersatz); `g2_help` (586); `simple_hidden` (130); `tr` (560); `web_schema` (540); `web_texts` (030)
-- wird überschrieben von: `App._build_section` → 639d, 639m … (26 Teile, zuletzt 639zzzzzzzzzzu); `App._build_sidebar` → 639d; `web_schema` → 639zzzzzzzzz
+- wird überschrieben von: `App._build_section` → 639d, 639zw … (24 Teile, zuletzt 639zzzzzzzzzzu); `App._build_sidebar` → 639d; `web_schema` → 639zzzzzzzzz
 - nutzt: 586_guide2 (_g2_default_txt, g2_help, ui_simple_now); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs, web_texts); 570_fenster (Toggle, tk_hidden_by); 130_scharf_profile_modi (simple_hidden); 540_web_anleitung_aufnahmen (web_schema)
 - genutzt von: 3 Teilen
 - Themen (CI): programm, web
@@ -2539,7 +2542,7 @@ Angleichen MoveEye ↔ Simulator (Besitzer 30.10.2026): Entwickler-Schalter gete
 - Entscheide (Kopf): Angleichen MoveEye ↔ Simulator (Besitzer 30.10.2026)
 - Funktionen: `sim_state`, `_angl_build_section`, `_angl_sidebar`, `angl_selftest`
 - überschreibt: `App._build_section` (639c); `App._build_sidebar` (639c); `sim_state` (635a)
-- wird überschrieben von: `App._build_section` → 639m, 639n … (25 Teile, zuletzt 639zzzzzzzzzzu); `sim_state` → 639u, 639zb … (4 Teile, zuletzt 639zzzzzg)
+- wird überschrieben von: `App._build_section` → 639zw, 639zz … (23 Teile, zuletzt 639zzzzzzzzzzu); `sim_state` → 639u, 639zb … (4 Teile, zuletzt 639zzzzzg)
 - nutzt: 290_simulator_verbindung (sim_state)
 - Themen (CI): programm, web
 - Tests: Selbsttest `angl_selftest`
@@ -2584,28 +2587,24 @@ Reiter «Spielen» (Paket «Spielbereich», Besitzer 31.10.2026; Geschichten-Men
 - nutzt: 418_feste_fehlperson (fixp_main_js)
 - Themen (CI): erkennung, programm, web
 
-### `639m_vorfuehrung.py` · 303 Zeilen
+### `639m_vorfuehrung.py` · 293 Zeilen
 Vorführung «Maggie und der Bergkristall» (Besitzer 31.10.2026) – live im Browser: Vollbild-Ansicht /sim/vorfuehrung ohne Bedienelemente (Bild des Simulators, Pause / Weiter / Kapitel / Beenden, am Handy tauglich), Start Kurzfassung / ganz; nur der Besitzer; Einstieg über Entwickler (Web, Fenster) und die Karte «Entwickler» der Simulator-Seite.
 - Einstieg (Kopf): vf_page() (/sim/vorfuehrung), vf_do() (/api/vorfuehrung, nur der Besitzer), _639m_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (VF_PY, zd_exec)
 - Entscheide (Kopf): Vorführung «Maggie und der Bergkristall» live im Browser (Besitzer 31.10.2026)
-- Funktionen: `vf_info`, `vf_do`, `vf_page`, `_639m_routes`, `_vf_tk_build_section`, `vf_selftest`
+- Funktionen: `vf_info`, `vf_do`, `vf_page`, `_639m_routes`, `vf_selftest`
 - Routen: `/sim/vorfuehrung`, `/api/vorfuehrung (POST)`
-- überschreibt: `App._build_section` (639d)
-- wird überschrieben von: `App._build_section` → 639n, 639zw … (24 Teile, zuletzt 639zzzzzzzzzzu)
 - trägt ein: `ROUTE_HOOKS` ← `_639m_routes`
 - nutzt: 579b_nacht_testlauf (_nacht_role, nacht_may)
 - genutzt von: 1 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: Selbsttest `vf_selftest`
 
-### `639n_trailer.py` · 611 Zeilen
+### `639n_trailer.py` · 597 Zeilen
 Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?id=grossvater|maggie (Bild des Simulators wie /sim/vorfuehrung, startet den Trailer im Simulator), /api/trailer; Einstieg nur im Entwickler-Bereich (Einstellungen → Entwickler, Karte «Entwickler» des Reiters «Sim»); nur der Besitzer.
 - Einstieg (Kopf): trl_page() (/sim/trailer), trl_do() (/api/trailer), trl_plan(), _639n_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (TRL_PY, zd_exec)
 - Entscheide (Kopf): Trailer der Geschichten (Besitzer 31.10.2026); Sprachausgabe im Browser, beste Stimme der Sprache (31.10.2026); Einstieg nur im Entwickler-Bereich, keine Schnell-Karte auf «Sim» (01.11.2026)
-- Funktionen: `trl_info`, `trl_plan`, `trl_do`, `trl_page`, `_639n_routes`, `_trl_tk_build_section`, `trl_selftest`
+- Funktionen: `trl_info`, `trl_plan`, `trl_do`, `trl_page`, `_639n_routes`, `trl_selftest`
 - Routen: `/sim/trailer`, `/api/trailer (POST)`, `/sim/trailer_ton/<nm>.wav`
-- überschreibt: `App._build_section` (639m)
-- wird überschrieben von: `App._build_section` → 639zw, 639zz … (23 Teile, zuletzt 639zzzzzzzzzzu)
 - trägt ein: `ROUTE_HOOKS` ← `_639n_routes`
 - nutzt: 579b_nacht_testlauf (_nacht_role, nacht_may); 290_simulator_verbindung (_sim_get); 639m_vorfuehrung (vf_page)
 - Themen (CI): programm, simulator, web
@@ -2655,7 +2654,7 @@ Schalter aufräumen (Besitzer 01.11.2026, review_schalter): Test-Postfach in der
 - Themen (CI): erkennung, programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/werkstatt_klappen_test.py` · Selbsttest `_ansicht_selftest`
 
-### `639s_dev_zugang.py` · 239 Zeilen
+### `639s_dev_zugang.py` · 242 Zeilen
 schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveEye-Logo.
 - Einstieg (Kopf): _pf_devz() (in PAGE_FILTERS), devz_ok() (Entwickler-Bereich an UND Besitzer), DEVZ_JS, DEVZ_HOLD_MS, App._build_header (Fenster)
 - Entscheide (Kopf): schneller Zugriff auf die Entwickler-Werkzeuge von möglichst überall (Besitzer 1.11.2026, Wahl 2)
@@ -2666,7 +2665,7 @@ schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveE
 - Themen (CI): pi-claude, programm, rechte
 - Tests: Selbsttest `_devz_selftest`
 
-### `639t_kopf.py` · 623 Zeilen
+### `639t_kopf.py` · 629 Zeilen
 der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihenfolge, seiteneigene Knöpfe im ☰-Menü («Diese Seite»), und die Ein-/Ausblenden-Listen als Chips mit Symbol in Gruppen.
 - Einstieg (Kopf): _pf_kopf() (in PAGE_FILTERS), KOPF_JS / KOPF_CSS (window.MWK), kopf_web_data(), _kopf_tk() (Fenster), _kopf_view_menu()
 - Entscheide (Kopf): ein gemeinsamer Kopf, überall gleiche Knöpfe in fester Reihenfolge (Besitzer 01.11.2026); Häkchen-Listen zweispaltig breit, einspaltig am Handy (01.11.2026)
@@ -2678,10 +2677,10 @@ der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Si
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/ui_gemeinsam_test.gd` · Selbsttest `_kopf_selftest`
 
-### `639tb_kopf_scroll.py` · 101 Zeilen
+### `639tb_kopf_scroll.py` · 114 Zeilen
 der Kopf fährt beim Scrollen als Ganzes weg und wieder herein (Logo/Version, Reiterleiste, Statusleiste, Unterreiter-Zeile mit Suche).
 - Einstieg (Kopf): _pf_kopf_scroll() (in PAGE_FILTERS), KOPF_SCROLL_CSS / KOPF_SCROLL_JS (window.MWKS: show / hide / away)
-- Entscheide (Kopf): ein Schnitt unter der Unterreiter-Zeile, alles darüber fährt zusammen weg, beim kleinsten Hochscrollen zusammen zurück, am Seitenanfang immer da (Besitzer 12.12.2026, Variante B; ersetzt die Zeile «hdr-small» von Teil 530)
+- Entscheide (Kopf): ein Schnitt unter der Unterreiter-Zeile, alles darüber fährt zusammen weg, beim kleinsten Hochscrollen zusammen zurück, am Seitenanfang immer da (Besitzer 12.12.2026, Variante B; ersetzt die Zeile «hdr-small» von Teil 530); am Seitenende (letzte 48 px), beim Gummiband und wenn Safari seine Leisten ein-/ausblendet kommt der Kopf nicht (iPad, Besitzer 15.12.2026)
 - Funktionen: `_pf_kopf_scroll`
 - trägt ein: `PAGE_FILTERS` ← `_pf_kopf_scroll`
 - Themen (CI): alle (keine sichere Zuordnung)
@@ -2732,7 +2731,7 @@ Daten Gehäuse v7 BETA-2 (ungetestet) für «Bauen» (639wd, Linie «v7» neben 
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_v7_test.py`
 
-### `639w_gehaeuse.py` · 1625 Zeilen
+### `639w_gehaeuse.py` · 1627 Zeilen
 Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leitet weiter): MoveEye komplett selbst bauen – 10 Reiter Übersicht · Teile · Einkauf · Drucken · Montage · Verkabeln · Software · Inbetriebnahme · Fehlersuche · Wartung, 3D-Werkstatt im Browser (three.js lokal, ohne Simulator), Varianten, «Mein Bau» pro Benutzer (/api/bau), Druckdateien (/build/datei, alle als ZIP), Knopf «Im Sim…
 - Einstieg (Kopf): geh_page() (/build, /case leitet weiter), geh_do() (/api/bau), geh_dl_page(), geh_alle_zip(), geh_check(), _639w_routes() (in ROUTE_HOOKS); Programmtext in der ZIP (GEH_PY, zd_exec)
 - Entscheide (Kopf): ein Bediener kann MoveEye komplett selbst bauen; 3D-Werkstatt geht ohne Simulator (Besitzer 01.11.2026); Transportsicherung /build/transport.zip (15.11.2026); Gehäuse eigene Spur (03.11.2026) Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:07; Baustein wkFold in 639wa)
@@ -2991,7 +2990,7 @@ Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagno
 - Klassen: `_WkCam` (1 Methoden)
 - Routen: `/api/wache`, `/api/weit/zones (POST)`, `/api/weit/frame.jpg`
 - Einstellungen: `kopf_ov_ki_fps`
-- überschreibt: `AIDetector.infer` (180); `App._build_section` (639n); `ThermalCam.wanted` (557); `alarm_gate` (317); `news_seen` (137); `news_state` (137); `timeline_build` (559)
+- überschreibt: `AIDetector.infer` (180); `App._build_section` (639d); `ThermalCam.wanted` (557); `alarm_gate` (317); `news_seen` (137); `news_state` (137); `timeline_build` (559)
 - wird überschrieben von: `App._build_section` → 639zz, 639zzp … (22 Teile, zuletzt 639zzzzzzzzzzu); `ThermalCam.wanted` → 639zzi, 639zzzw; `alarm_gate` → 639zy; `news_seen` → 639zzzv, 639zzzzs; `news_state` → 639zzzv, 639zzzzs; `weit_ki_frame` → 639zzp; `wk_ai` → 639zz
 - trägt ein: `ROUTE_HOOKS` ← `_639zw_routes`
 - nutzt: 162_kopf_auto (kopf_ov_cam, kopf_ov_deg, kopf_ov_fov, kopf_ov_target …); 030_zonen_anwesenheit_zeitplaene (_clean_zone, _num, point_in_poly); 020_einstellungen (log_important, push_alert); 072_servo_planer (servo_pos, servo_pos_deg); 137_neuigkeiten (news_seen, news_state); 163_weitwinkel (weit_mount, weit_sim_cam); 290_simulator_verbindung (cam_fov, sim_eco_now); 318_blickwinkel (cam_fov_h, cam_on_head) · +10 Teile
@@ -3339,7 +3338,7 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/morse_fenster_test.py`, `werkzeuge/morse_test.py`, `werkzeuge/nachtsicht_test.py` · Selbsttest `morse_selftest`
 
-### `639zzzb_klar.py` · 210 Zeilen
+### `639zzzb_klar.py` · 211 Zeilen
 Design «Klar», Etappe 1 (Besitzer 13.11.2026) – Texte der Etappe in fünf Sprachen, «Mehr» in Gruppen (Unterwegs · Spielen · Fragen & Assistenten · Hilfe & Drucken · Werkzeuge & Gerät), Statuszeile im Live-Bild übersetzt.
 - Einstieg (Kopf): _HX_KLAR, more_grouped(), MORE_GROUPS, hud_tr()
 - Entscheide (Kopf): Design «Klar», Etappe 1 (Besitzer 13.11.2026); Menü-Umbau Web: Gruppe «Fragen & Assistenten» in «Mehr» (Besitzer 06.12.2026)
@@ -3394,7 +3393,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py` · Selbsttest `funk_selftest`
 
-### `639zzzg_mehr_stil.py` · 2790 Zeilen
+### `639zzzg_mehr_stil.py` · 2782 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
 - Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx(); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
 - Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)

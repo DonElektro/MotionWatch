@@ -246,7 +246,7 @@ def dev_state(lang=None):
 DEV_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MoveEye - Developer</title>
+<title>MoveEye - Network view</title>
 <style>
 /*BASECSS*/
 main{padding:16px;max-width:900px;margin:0 auto}
@@ -274,7 +274,7 @@ table.dt th{color:var(--mut);font-weight:600;font-size:12px}
   </span>
 </header>
 <main>
-  <div class="dhead"><h2 style="margin:0">🛠 <span data-i18n="Developer">Developer</span></h2>
+  <div class="dhead"><h2 style="margin:0">🔌 <span data-i18n="Network view">Network view</span></h2>
     <span class="mut" id="dev-sub"></span>
     <button class="sec" id="dev-lockbtn" style="margin-left:auto" onclick="devLock()" hidden data-i18n="Lock">Lock</button></div>
   <div class="warn-law" data-i18n="dev-law">dev-law</div>
@@ -374,7 +374,7 @@ function render(items) {
 </body></html>
 """
 
-DEV_DE = {"Developer": "Entwickler", "Lock": "Sperren", "Connections": "Verbindungen", "Reached names": "Erreichte Namen",
+DEV_DE = {"Developer": "Entwickler", "Network view": "Netzwerk-Blick", "Lock": "Sperren", "Connections": "Verbindungen", "Reached names": "Erreichte Namen",
           "Data volume": "Datenmenge", "open for": "offen noch", "Set a PIN for the developer area (4 to 10 digits).": "Lege eine PIN für den Entwickler-Bereich fest (4 bis 10 Ziffern).",
           "Enter the developer PIN.": "Entwickler-PIN eingeben.", "Set PIN": "PIN festlegen", "Open": "Öffnen",
           "The two PINs are different.": "Die beiden PINs sind verschieden.", "The developer area is switched off.": "Der Entwickler-Bereich ist ausgeschaltet.",

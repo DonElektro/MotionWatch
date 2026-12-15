@@ -1,4 +1,4 @@
-# Setting up the Raspberry Pi 5 (MoveEye 4.86)
+# Setting up the Raspberry Pi 5
 
 For a fresh Raspberry Pi 5 with **Raspberry Pi OS Bookworm (64 bit)**. The easiest way is the setup script
 (section 1); what it does is described in sections 2–6 – that is also how to do it by hand.

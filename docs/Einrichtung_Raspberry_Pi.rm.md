@@ -1,4 +1,4 @@
-# Installaziun sin il Raspberry Pi 5 (MoveEye 4.86)
+# Installaziun sin il Raspberry Pi 5
 
 Per in Raspberry Pi 5 nov cun **Raspberry Pi OS Bookworm (64 bit)**. Il pli simpel è il script d'installaziun
 (secziun 1); tge ch'el fa, stat en las secziuns 2–6 – uschia va quai er a maun.

@@ -11,6 +11,10 @@ Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright:
   - PC 1280 × 800, /settings (eine Spalte scrollt selbst): weg -> Kopf draussen, «main» füllt das Fenster; hoch -> da.
   - PC 1280 × 800, /help (das Fenster scrollt, eine Seite über render_page).
   - «Bewegung reduzieren»: ohne Animation. Keine JavaScript-Fehler.
+  - iPad (Besitzer 15.12.2026: «am Ende blendet sich die Kopfzeile ein, die letzten zwei Kacheln erreiche ich nicht»): 1180 × 820
+    /settings (Spalte) und /more, 820 × 1180 /help (Fenster): ganz nach unten scrollen -> das Ende ist sichtbar und bleibt es, der Kopf
+    bleibt weg – auch beim Weiterdrücken am Ende, beim Gummiband (Safari: scrollY über das Ende und zurück), wenn Safari seine Leisten
+    ausblendet (Fenster höher) und wenn der Kopf am Ende da war und beim Runterscrollen wegfährt (die Spalte wird länger).
 
   python3 werkzeuge/kopf_scroll_test.py [--datei X.py] [--bilder ORDNER]   # Bildschirmfotos kopfscroll_*.png
 """
@@ -108,6 +112,15 @@ def main():
                 pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
                 lauf(pg, a, pruef, base, name, pfad, sel)
                 ctx.close()
+            # iPad: das Seitenende bleibt erreichbar (Besitzer 15.12.2026)
+            for name, vp, pfad, spalte in (("ipadquer_einst", (1180, 820), "/settings", True), ("ipadquer_mehr", (1180, 820), "/more", False),
+                                           ("ipad_hilfe", (820, 1180), "/help", False)):
+                ctx = br.new_context(viewport={"width": vp[0], "height": vp[1]}, has_touch=True,
+                                     http_credentials={"username": "admin", "password": PASSWORT})
+                ctx.add_init_script(LK_AUF); pg = ctx.new_page()
+                pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
+                ende(pg, a, pruef, base, name, pfad, spalte)
+                ctx.close()
             # «Bewegung reduzieren»: keine Animation
             ctx = br.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce",
                                  http_credentials={"username": "admin", "password": PASSWORT})
@@ -135,6 +148,72 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
     print("Kopf-Scroll-Test " + ("OK" if not fehler else "FEHLGESCHLAGEN (%d)" % len(fehler)))
     return 1 if fehler else 0
+
+
+# the scroller at the end: where it is, how far to the end, is its lower edge in the window, is the header away
+ENDE = """() => { const k = document.querySelector('[data-ks]'); const R = document.documentElement;
+  const y = k ? k.scrollTop : scrollY, max = k ? k.scrollHeight - k.clientHeight : R.scrollHeight - innerHeight;
+  const unten = k ? Math.round(k.getBoundingClientRect().bottom) : innerHeight;
+  return {y: Math.round(y), max: Math.round(max), rest: Math.round(max - y), unten, vh: innerHeight,
+          away: document.body.classList.contains('mwk-away'), kopf: Math.round(document.querySelector('header').getBoundingClientRect().bottom)}; }"""
+# Safari on the iPad: the rubber band (scrollY beyond the end and back) and its bars (the window gets higher, the page moves up)
+GUMMI = """(art) => { const R = document.documentElement, max = R.scrollHeight - innerHeight, d0 = Object.getOwnPropertyDescriptor(window, 'scrollY'),
+  d1 = Object.getOwnPropertyDescriptor(window, 'innerHeight'), ih = innerHeight;
+  const setY = v => { Object.defineProperty(window, 'scrollY', {get: () => v, configurable: true}); document.dispatchEvent(new Event('scroll')); };
+  if (art === 'gummi') [max + 40, max + 26, max + 12, max + 4, max].forEach(setY);
+  else { Object.defineProperty(window, 'innerHeight', {get: () => ih + 50, configurable: true}); dispatchEvent(new Event('resize'));
+         if (window.visualViewport) visualViewport.dispatchEvent(new Event('resize')); setY(max - 50); }
+  if (d0) Object.defineProperty(window, 'scrollY', d0); else delete window.scrollY;
+  if (d1) Object.defineProperty(window, 'innerHeight', d1); else delete window.innerHeight; }"""
+
+
+def ende(pg, a, pruef, base, name, pfad, spalte):
+    """iPad: scroll to the very end - the end stays reachable, the header does not come back by itself"""
+    pg.goto(base + pfad, wait_until="domcontentloaded")
+    pruef(warte(pg, "() => !!window.MWKS && !!document.querySelector('header')"), "%s: Kopf-Scroll geladen" % name)
+    pg.wait_for_timeout(1500)
+    pg.evaluate(WEG)
+    if spalte:
+        pruef(warte(pg, """() => { const k = [...document.querySelectorAll('main>section,main>aside')].filter(e => e.clientHeight > 100)
+            .sort((x, y) => (y.scrollHeight - y.clientHeight) - (x.scrollHeight - x.clientHeight))[0];
+            if (!k || k.scrollHeight - k.clientHeight < 600) return false; k.setAttribute('data-ks', ''); return true; }"""),
+              "%s: die Spalte ist lang genug zum Scrollen" % name)
+        box = pg.evaluate("() => { const r = document.querySelector('[data-ks]').getBoundingClientRect(); return [r.left + 60, Math.min(innerHeight - 40, r.top + 200)]; }")
+    else:
+        box = [pg.viewport_size["width"] / 2, pg.viewport_size["height"] / 2]
+    pg.mouse.move(*box)
+
+    def runter(n, schritt=120):
+        for _i in range(n):
+            pg.mouse.wheel(0, schritt); pg.wait_for_timeout(35)
+        pg.wait_for_timeout(900)
+        return pg.evaluate(ENDE)
+
+    def gut(z):
+        return z["away"] and z["rest"] <= 2 and z["unten"] <= z["vh"] + 1 and z["max"] > 300
+
+    for _r in range(6):                                          # long pages: as many turns as it needs to reach the end
+        z = runter(40)
+        if z["rest"] <= 2:
+            break
+    pruef(gut(z), "%s: ganz unten – Ende sichtbar, Kopf weg (%s)" % (name, z))
+    z = runter(10, 60)
+    pruef(gut(z), "%s: am Ende weiterdrücken – Ende bleibt, Kopf bleibt weg (%s)" % (name, z))
+    pg.evaluate("() => MWKS.show()"); pg.wait_for_timeout(700)
+    z = runter(4, 80)
+    # a column: it is shorter with the header, so it scrolls again -> header away, the column grows - the end must stay in view;
+    # the window: at the end nothing scrolls any more, the header lies over the top and the end stays in view
+    pruef(gut(z) if spalte else (z["rest"] <= 2 and z["unten"] <= z["vh"] + 1),
+          "%s: Kopf am Ende da, runterscrollen – Ende bleibt sichtbar (%s)" % (name, z))
+    pg.evaluate("() => MWKS.hide()"); pg.wait_for_timeout(500)
+    if not spalte:
+        for art, text in (("gummi", "Gummiband am Ende (über das Ende und zurück)"), ("leiste", "Safari blendet seine Leisten aus")):
+            pg.evaluate(GUMMI, art); pg.wait_for_timeout(700)
+            z = pg.evaluate(ENDE)
+            pruef(z["away"], "%s: %s – Kopf bleibt weg (%s)" % (name, text, z))
+            pg.evaluate("() => MWKS.hide()"); pg.wait_for_timeout(400)
+    if a.bilder:
+        pg.screenshot(path=os.path.join(a.bilder, "kopfscroll_%s_ende.png" % name))
 
 
 def warte(pg, js, arg=None, s=20):
