@@ -516,9 +516,7 @@ def teil_unterteil(mit_klebe=True):
     if mit_klebe:
         k2, _ = k2_konsole_usb()
         add += [k1_mikrofon(), k2, k3_tablar_pca(), k4_bock_pam()]
-    # 7 KEINE Dome / Schrauben für die Regenhaube 42 (Besitzer 14.12.2026 22:21: «die Schrauben am Gehäuse zum befestigen der Haube
-    #   die habe ich nie freigegeben. Die möchte ich weg haben und wenn es solche braucht, dann werde ich die zuerst freigeben.»)
-    #   beta7_haube.dome_unterteil() bleibt nur als Vorschlag stehen, bis der Besitzer es freigibt.
+    # 7 Regenhaube: Befestigung mit Gummiband, keine Dome / Schrauben im Unterteil (Besitzer 14.12.2026 22:21 / 22:23)
     tub = D(tub, *cut_ds)
     tub = U(tub, *add)
     tub = D(tub, *cut, *t_cut)
@@ -596,7 +594,14 @@ TEILE = {
     "42": ("Regenhaube", None, [0, 178, 0], 1, "PETG / ASA", "nein",
            "Dachfläche unten aufs Bett (umgedreht, 2° gekippt = beta7_haube.DRUCK_DREHUNG)"),
     "43": ("Regenhaube_klein_Platzhalter", teil_regenhaube_klein, [0, -90, 0], 1, "PETG / ASA", "nein", "Flansch unten"),
+    "45": ("Regenhaube_U_Teil_vorne", lambda: __import__("beta7_haube").teil_u_vorne(), [0, -90, 0], 1, "PETG / ASA", "nein",
+           "auf der Stirnfläche liegend; mit 4 Kunststoffschrauben 3 × 10 an Haube 42 (Besitzer 14.12. 23:26)"),
 }
+# Einkauf (nur Beta v7, zusätzlich zur v6-Liste): (Anzahl, Teil, Zweck)
+EINKAUF_BETA7 = [
+    (4, "Kunststoffschraube 3 × 10 (selbstformend für Kunststoff, z. B. PT / Delta PT, Linsen- oder Flachkopf)",
+     "U-Teil vorne 45 an Regenhaube 42 (Kernloch Ø 2,5, Besitzer 14.12.2026 23:26)"),
+]
 # unverändert aus v6 (Beta nimmt die v6-Datei): 03, 04, 05, 08, 10–14, 17, 18, 19, 20, 21, 35–37; entfallen: 38–41 (fest im
 # Unterteil), Spezialteile (Taster-Führung, Kopf + Seitendeckel SG90, Dreh-Servo-Adapter). Taster-Stopfen bleibt (Teil 44).
 V6_UEBERNOMMEN = ["03", "04", "05", "08", "10", "11", "12", "13", "14", "17", "18", "19", "20", "21"]

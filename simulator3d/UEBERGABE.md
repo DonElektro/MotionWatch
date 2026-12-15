@@ -4,6 +4,15 @@ Stand: 13.12.2026 · Version **3.99.0** · MoveEye **4.86.0** · Gehäuse **6.3.
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU 3.104.0 (real-v7-beta2, 15.12.2026): Gehäuse v7 Beta-2 – Regenhaube 42 + U-Teil 45, Knopf «Regenhaube»
+
+- Daten / Modell / ZIP: `inhalte/gehaeuse/v7_beta.json` (Teile 42 / 45, Platten K / L, Einkauf Schrauben 3 × 10 + Gummiband, 2 Montage-Schritte,
+  5 Punkte Nachmessen), `gehaeuse_v7_beta.glb` mit den Teilen `regenhaube`, `u_teil`, `gummiband` (`werkzeuge/gehaeuse_v7_beta.py --modell`),
+  Release `geh7-beta-2` (Form: `hardware/gehaeuse/Quellcode/beta7/beta7_haube.py`, Besitzer 15.12.2026 08:41, nicht geändert).
+- `werkstatt_v6.gd`: `TG["regen"]`, `HAUBEN = ["haube", "regen"]` (höchstens eine aufs Mal), Knopf `tg_regen` nur sichtbar, wenn das Modell
+  der Linie `regenhaube` hat (also nur v7); `UMSCHALT` + `werkstatt_kopf.gd FEST_TEILE` kennen die drei Teile. Wie MoveEye (639wd TG6 «regen»).
+  Tests: `werkstatt_v7_test.gd`, `werkstatt_haube_test.gd`, `werkstatt_kopf_test.gd`, `werkstatt_klebehalter_test.gd`.
+
 ## NEU 3.103.0 (real-werkstatt-klappen, 15.12.2026): Werkstatt «Bauen» – Bereiche einklappbar wie MoveEye 4.92.0 (639wa)
 
 - `werkstatt_klappen.gd`: `fold(parent, id, titel, offen)` = `UI.sub_fold` mit gemerktem Zustand (`user://werkstatt_klappen.json`, gleiche ids wie

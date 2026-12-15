@@ -5026,8 +5026,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkstatt_v6_bilder.gd` – Bilder «Bauen» mit Gehäuse v6 Beta im Simulator (mw-werkstatt-v6-beta), ohne Fenster unter Xvfb:
 - `werkstatt_v6_test.gd` – Test «Gehäuse v6 Beta» in «Bauen» im Simulator (ohne Bild, mw-werkstatt-v6-beta 01.12.2026, wie MoveEye 639wd):
 - `werkstatt_v6_test.py` – Test «Gehäuse v6 Beta» in der Werkstatt «Bauen» (Teil 639wd / 639vd, Simulator werkstatt_v6.gd).
-- `werkstatt_v7_test.gd` – Test Gehäuse v7 Beta-1 in der Werkstatt des Simulators (ohne Bild; real-v7-beta1, Besitzer 14.12.2026 19:16 / Fragebogen 21:44 / 21:48,
-- `werkstatt_v7_test.py` – Test Gehäuse v7 Beta-1 in der Werkstatt «Bauen» (MoveEye, Teile 639vg / 639wg und die Linien in 639wd / 639wf; real-v7-beta1).
+- `werkstatt_v7_test.gd` – Test Gehäuse v7 Beta (Beta-2) in der Werkstatt des Simulators (ohne Bild; real-v7-beta1, Besitzer 14.12.2026 19:16 / Fragebogen 21:44 / 21:48,
+- `werkstatt_v7_test.py` – Test Gehäuse v7 Beta in der Werkstatt «Bauen» (MoveEye, Teile 639vg / 639wg und die Linien in 639wd / 639wf; real-v7-beta1, Beta-2:
 - `wetter_test.py` – Test «🌦 Wetter» (Teil 639zzzzzzzzzzw, Besitzer 13.12.2026) – ohne echtes Internet.
 - `werkzeuge/wildcamp/` (Ordner)
 - `wildcamp_test.py` – MoveEye: Test «🏕 Wildcamp» (Teil 639zzzzzw, werkzeuge/wildcamp/paket.py).

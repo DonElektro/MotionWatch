@@ -42768,6 +42768,18 @@
   "it": "Pioggia e spruzzi nell'immagine per MoveEye",
   "rm": "Plievgia e sbrinzs en il maletg per MoveEye"
  },
+ "Regenhaube": {
+  "en": "Rain hood",
+  "fr": "Capot de pluie",
+  "it": "Cappa antipioggia",
+  "rm": "Chapitscha da plievgia"
+ },
+ "Regenhaube (42, 45, Gummiband) ein- oder ausblenden": {
+  "en": "Show or hide the rain hood (42, 45, rubber band)",
+  "fr": "Afficher ou masquer le capot de pluie (42, 45, élastique)",
+  "it": "Mostrare o nascondere la cappa antipioggia (42, 45, elastico)",
+  "rm": "Mussar u zuppentar la chapitscha da plievgia (42, 45, bindel da gumma)"
+ },
  "Regenschirm": {
   "en": "Umbrella",
   "fr": "Parapluie",

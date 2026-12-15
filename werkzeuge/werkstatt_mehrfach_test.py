@@ -63,8 +63,12 @@ def daten(ns, ok):
     ok(G.get("kleb") == KLEB, "Gruppe Klebehalter = K1–K4 (Teile 38–41)")
     ok(list(G) == ["kleb", "base", "pan", "tilt", "druck", "kauf"], "Reihenfolge der Gruppen-Knöpfe")
     gd = open(os.path.join(REPO, "simulator3d", "scripts", "werkstatt_v6.gd"), encoding="utf-8").read()
-    ok('const UMSCHALT := ["haube", "stopfen", "halter_hinten", "halter"]' in gd and "func gruppen()" in gd
-       and all('"%s"' % k in gd for k in G), "Simulator: dieselben Gruppen-Regeln (werkstatt_v6.gd gruppen())")
+    m = re.search(r'^const UMSCHALT := \[([^\]]*)\]', gd, re.M)
+    sim_um = re.findall(r'"([a-z_]+)"', m.group(1)) if m else []
+    mw_um = list(ns["GEH6_UMSCHALT"])
+    # real-v7-beta2: die Regenhaube (nur im v7-Modell) darf im Simulator schon stehen, wenn die MoveEye noch die ältere ist (Übergang)
+    ok(set(mw_um) <= set(sim_um) and set(sim_um) - set(mw_um) <= {"regenhaube", "u_teil", "gummiband"} and "func gruppen()" in gd
+       and all('"%s"' % k in gd for k in G), "Simulator: dieselben Gruppen-Regeln (werkstatt_v6.gd gruppen(), UMSCHALT %s)" % ", ".join(sim_um))
     for k, de in TEXTE.items():
         ok(ns["DE"].get(k) == de and all(ns["TRX"][L].get(k) for L in ("fr", "it", "rm")), "Text in de/fr/it/rm: %s = %s" % (k, de))
     sim = json.load(open(os.path.join(REPO, "simulator3d", "i18n", "texte.json"), encoding="utf-8"))

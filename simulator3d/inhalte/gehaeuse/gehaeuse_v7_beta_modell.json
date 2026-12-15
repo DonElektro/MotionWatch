@@ -1,7 +1,7 @@
 {
- "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta (hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 15, 16, 34) – nicht von Hand ändern. BETA-1, ungetestet, ohne Regenhaube 42. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
- "glb_sha256": "863910e12ab994760da92ca4ec63e2c3a65efb599a53cd5f8fc4e407e0ac433b",
- "dreiecke": 133985,
+ "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta (hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 15, 16, 34; Beta-2 dazu Regenhaube 42, U-Teil 45, Gummiband) – nicht von Hand ändern. BETA-2, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
+ "glb_sha256": "8e217d6f9ee2144740f885cdf7536dfc7512d19a94c7e1058eb2d461606ca7e6",
+ "dreiecke": 166431,
  "kippachse_ueber_boden_m": 0.1593,
  "fuesse_m": 0.0,
  "teile": [
@@ -1131,6 +1131,78 @@
     0.0,
     -0.045,
     0.0122
+   ]
+  },
+  {
+   "id": "regenhaube",
+   "nr": "42",
+   "gruppe": "base",
+   "farbe": "#3f8f8a",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 28896,
+   "mitte": [
+    0.0,
+    0.0116,
+    0.0061
+   ],
+   "groesse": [
+    0.2324,
+    0.1578,
+    0.2445
+   ],
+   "explosion": [
+    0.0,
+    0.2,
+    0.0
+   ]
+  },
+  {
+   "id": "u_teil",
+   "nr": "45",
+   "gruppe": "base",
+   "farbe": "#4fa860",
+   "aussen": true,
+   "druck": true,
+   "dreiecke": 3082,
+   "mitte": [
+    -0.0,
+    -0.0563,
+    0.0022
+   ],
+   "groesse": [
+    0.1458,
+    0.022,
+    0.0957
+   ],
+   "explosion": [
+    0.0,
+    0.2,
+    0.0
+   ]
+  },
+  {
+   "id": "gummiband",
+   "nr": "",
+   "gruppe": "base",
+   "farbe": "#2a2a2a",
+   "aussen": true,
+   "druck": false,
+   "dreiecke": 468,
+   "mitte": [
+    0.0013,
+    -0.0873,
+    0.069
+   ],
+   "groesse": [
+    0.1524,
+    0.13,
+    0.01
+   ],
+   "explosion": [
+    0.0,
+    0.0,
+    0.0
    ]
   }
  ]

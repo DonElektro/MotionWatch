@@ -94,12 +94,13 @@ func _test() -> void:
 	if _btn("haube") == null or _btn("halterung") == null:
 		return
 	yes("Knöpfe sichtbar bei v6", (W.v6._ui["tg_row"] as Control).is_visible_in_tree())
+	yes("v6: kein Knopf «Regenhaube» (nur v7 Beta-2)", not W.v6._ui.has("tg_regen") or not (W.v6._ui["tg_regen"] as Control).visible)
 	eq("Knopf Haube heisst «Haube»", _btn("haube").text, "Haube")
 	eq("Knopf Halterung heisst «Halterung»", _btn("halterung").text, "Halterung")
 	yes("Knöpfe sind Umschalter", _btn("haube").toggle_mode and _btn("halterung").toggle_mode)
 	eq("beim Öffnen: Haube aus", _btn("haube").button_pressed, false)
 	eq("beim Öffnen: Halterung aus", _btn("halterung").button_pressed, false)
-	eq("beim Öffnen: Zustand", i["v6"]["tg"], {"haube": false, "halterung": false})
+	eq("beim Öffnen: Zustand", i["v6"]["tg"], {"haube": false, "regen": false, "halterung": false})
 	var v := _vis()
 	yes("beim Öffnen: Haube, Stopfen und Halter ausgeblendet (%s)" % str(v), not ("haube" in v) and not ("stopfen" in v) and not ("halter" in v) and not ("halter_hinten" in v))
 	yes("beim Öffnen: das Gehäuse ist da (%d Teile)" % v.size(), v.size() >= 17 and "tub" in v and "head" in v)
@@ -139,7 +140,7 @@ func _test() -> void:
 	W.close()
 	W.open()
 	W.control({"do": "case", "value": "v6"})
-	eq("wieder geöffnet: beide aus", W.info()["v6"]["tg"], {"haube": false, "halterung": false})
+	eq("wieder geöffnet: beide aus", W.info()["v6"]["tg"], {"haube": false, "regen": false, "halterung": false})
 	eq("wieder geöffnet: Knopf Haube aus", _btn("haube").button_pressed, false)
 	v = _vis()
 	yes("wieder geöffnet: Haube und Halter ausgeblendet", not ("haube" in v) and not ("halter_hinten" in v))
