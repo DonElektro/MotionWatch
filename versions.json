@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-15 06:36",
+ "generated": "2026-12-15 09:09",
  "versions": [
+  {
+   "version": "4.93.0",
+   "file": "webcam_bewegung_4_93_0.py",
+   "url": "",
+   "sha256": "2a512fe8ba394649bc8a2af65809a312731c67b1d06e3c0ec05f488ad43e7758",
+   "date": "2026-12-15 09:09",
+   "notes": "Fernzugriff: Meldung nennt Benutzer + Gerät («👁 Don · Dons iPhone schaut zu», iPhone/iPad nicht mehr «localhost»); am Pi selbst Programme ohne Meldung, ein Mensch höchstens 1 pro Stunde; Vertrauenswürdige Geräte: umbenennen, Doppelte zusammenfassen nach Bestätigung, alte grau, mehrere Benutzer pro Gerät, Filter nach Benutzer / Gerät",
+   "size": 4025252,
+   "sig": "b8b84ba4a6a2b84a277a2b5b816720e1c45aaf0c5de75297dc0c36438f76e389baa3b4acc5941b39a5f5fa3b1e41e95ffd9373c7df5a8d8556228cfc427e770d",
+   "data": {
+    "file": "moveeye_daten_4_93_0.zip",
+    "url": "",
+    "sha256": "1ce976d2b1d28f2572066bcb4db9f8b4c27fd3bbcffa68e19e2e2c97fcc781c2",
+    "size": 25887559,
+    "sig": "f3f95da649f67073a7cc854b12db49d8f99872f79dac96df939e91ea34829537fdd7e5c2cfddab00990fd3def75bc445d35734860a0a61a925c0d1dcee728806"
+   }
+  },
   {
    "version": "4.92.0",
    "file": "webcam_bewegung_4_92_0.py",
