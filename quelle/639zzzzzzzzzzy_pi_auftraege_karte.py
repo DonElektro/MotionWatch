@@ -1,7 +1,7 @@
 #@ MoveEye – Teil 639zzzzzzzzzzy: Karte «📨 Pi-Aufträge» auf der Entwickler-Seite (Besitzer 15.12.2026 20:33) – NUR Anzeige: wie viele Aufträge an den Pi-Claude warten / laufen (mit bisheriger Zeit und Kosten) / auf mehr Zeit warten, die letzten 5 erledigten mit Kosten und «Einsendung geschickt», Link zur bestehenden Ansicht (Einstellungen › System & Updates › Entwickler-Kopie). Daten nur aus pi_auftraege.json (Teil 639zzzzzzzt_pi_claude), keine Abfrage ins Netz. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: pi-claude, web, fenster
-#@ Einstieg: pa_karte(), pa_karte_text(), _639zzzzzzzzzzy_routes() (ROUTE_HOOKS: /api/piauftraege (GET, nur Administrator über PC_PATHS)),
-#@    PA_KARTE_JS (devExtras in 530 ruft paKarte(), Fenster: Abschnitt «Developer» in 639c ruft pa_karte_text())
+#@ Einstieg: PAK_PY (zd_exec, Zusatz-ZIP): pa_karte(), pa_karte_text(), pa_tk() (Fenster), _639zzzzzzzzzzy_routes() (ROUTE_HOOKS: /api/piauftraege (GET, nur Administrator über PC_PATHS)),
+#@    PA_KARTE_JS (devExtras in 530 ruft paKarte(), Fenster: Abschnitt «Developer» in 639c ruft pa_tk())
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/pi_auftraege_karte_test.py, pa_karte_selftest
@@ -12,6 +12,9 @@
 # Kosten während eines Laufs: Claude Code meldet die Kosten erst am Ende des Laufs (claude -p, total_cost_usd). Bekannt sind während
 # des Laufs nur die Kosten früherer Läufe desselben Auftrags (nach «➕ Weiter mit mehr Zeit / Budget»); sonst steht «Kosten am Schluss».
 # ----------------------------------------------------------------------------
+# Programmtext in der Zusatz-ZIP (PAK_PY, zd_exec, 4.99.0: Hauptdatei 150 KiB Luft): ohne ZIP fehlt nur die Karte
+# ----------------------------------------------------------------------------
+PAK_PY = r'''
 PA_KARTE_PATH = "/api/piauftraege"
 PC_PATHS = PC_PATHS + (PA_KARTE_PATH,)                          # only the administrator (role hook of 639zzzzzzzt_pi_claude)
 PA_KARTE_WAIT = ("new", "waiting", "credit", "budget")            # waiting (to start, for a slot, for credit / budget)
@@ -66,6 +69,13 @@ def pa_karte_text(L=None):
     else:
         out.append(tr("Last done", L) + ": –")
     return "\n".join(out)
+
+
+def pa_tk(sbody, open_page):
+    """the card in the window (Tk, section «Developer» of 639c): the lines of pa_karte_text() + the link to the Developer copy"""
+    ttk.Label(sbody, text=pa_karte_text(), style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(10, 0))
+    ttk.Button(sbody, text="🤖 " + tr("Start, decline, more time: Developer copy") + " ›",
+               command=lambda: open_page("/settings#sec:Developer%20copy")).pack(fill="x", pady=(4, 0))
 
 
 def _639zzzzzzzzzzy_routes(app, reply, body):                     # + 639zzzzzzzzzzy: the numbers of the card «📨 Pi tasks»
@@ -155,3 +165,5 @@ def pa_karte_selftest():
 
 
 SELFTEST_EXTRA.append(("Developer: card «📨 Pi tasks» (639zzzzzzzzzzy)", pa_karte_selftest))
+'''
+zd_exec(PAK_PY and "\n" * 16 + PAK_PY, "639zzzzzzzzzzy_pi_auftraege_karte.py")   # line 2 of PAK_PY = line 18 of this file

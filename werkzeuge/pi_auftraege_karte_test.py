@@ -68,6 +68,10 @@ def main():
         ok("Pi-Aufträge" in tx and "Wartend: 3" in tx and "Läuft: 2" in tx and "Kosten am Schluss" in tx and tx.count("Einsendung geschickt") == 5, "Fenster-Text deutsch")
         for L, w in (("fr", "Tâches du Pi"), ("it", "Incarichi del Pi"), ("rm", "Incumbensas dal Pi"), ("en", "Pi tasks")):
             ok(w in m.pa_karte_text(L), "Fenster-Text " + L)
+        # 4.99.0: the window part lives in the zip (pa_tk, Hauptdatei 150 KiB Luft); 639c only calls it
+        src = open(datei, encoding="utf-8").read()
+        ok(callable(getattr(m, "pa_tk", None)) and 'pa_tk(sbody,self._open_page)' in src.replace(" ", "") and "PAK_PY = _zd(" in src,
+           "Fenster: pa_tk aus der Zusatz-ZIP, 639c ruft es auf")
 
         print("2. API und Rechte")
         from flask import Flask, g, request, jsonify
