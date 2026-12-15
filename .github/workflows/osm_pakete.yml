@@ -5,6 +5,7 @@
 # «<paket>-N» (nie «latest»), Probe an «osmprobe-<Lauf>».
 # Nachführen: mit jedem Paket-Update (neues <paket>-N = TAG in paket.py PAKETE und OP_TAGS in quelle/639zzzzzwt, beide Stufen;
 # ein Release wird nie überschrieben). Von selbst bei jedem MoveEye-Release (Push auf main mit versions.json): nur bauen + prüfen.
+# Geofabrik höchstens 1× pro UTC-Tag: die .osm.pbf liegen im Actions-Cache «osm-ch-JJJJ-MM-TT» (Zeilen «CACHE …» im Protokoll).
 #   Nur bauen + prüfen:  gh api -X POST repos/DonElektro/MotionWatch/actions/workflows/osm_pakete.yml/dispatches -f ref=main
 #   Probe-Release:       … -f ref=main -f 'inputs[release]=probe'
 #   Echt:                … -f ref=main -f 'inputs[release]=echt' -f 'inputs[pakete]=trinkwasser draussen'
@@ -31,6 +32,7 @@ on:
     paths: [versions.json]
 permissions:
   contents: write
+  actions: write   # nur für «gh cache delete» (alte osm-ch-…-Auszüge)
 concurrency:
   group: osm-pakete
   cancel-in-progress: false
@@ -77,28 +79,81 @@ jobs:
             [ "$GITHUB_REF_NAME" = "main" ] && [ "$sha" = "$msha" ] || { echo "::error::echt nur vom aktuellen main ($msha), nicht $GITHUB_REF_NAME ($sha)"; exit 1; }
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      # Zwischenspeicher (15.12.2026): Geofabrik sperrt IP-Bereiche bei häufigem Herunterladen, der Lauf kam aber bei jedem
+      # MoveEye-Release. Darum liegen die beiden .osm.pbf (Schweiz ca. 553 MB + Liechtenstein) im Actions-Cache mit dem
+      # Schlüssel «osm-ch-<UTC-Tag>»: höchstens ein Download pro Tag, danach filtert paket.py die gespeicherten Dateien
+      # (file://-Adressen statt GEOFABRIK, sonst gleicher Ablauf). Gespeichert wird nur nach grüner Stufe 1; ältere
+      # «osm-ch-…» werden danach gelöscht (bleibt klein, verdrängt keine CI-Caches). Zeilen «CACHE …» im Protokoll.
+      - name: Tag für den Zwischenspeicher (UTC)
+        id: tag
+        run: echo "tag=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: Geofabrik-Auszüge aus dem Zwischenspeicher (osm-ch-${{ steps.tag.outputs.tag }})
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/pbf
+          key: osm-ch-${{ steps.tag.outputs.tag }}
       # Netz (15.12.2026): Läufe brachen mit «[Errno 101] Network is unreachable» ab (Python meldet nur den Fehler der ersten
       # Adresse, auf dem Runner meist IPv6 ohne Route). Darum: IPv4 zuerst (gai.conf), vorher kurz IPv4 / IPv6 einzeln prüfen
       # (Zeilen «NETZ …» im Protokoll, zeigen ob Geofabrik den Runner sperrt), und bis zu 4 Versuche mit Wartezeit.
-      - name: Stufe 1 – Auszüge holen und filtern (Geofabrik, osmium)
+      - name: Stufe 1 – Auszüge holen (höchstens 1× pro Tag) und filtern (Geofabrik, osmium)
+        env:
+          TREFFER: ${{ steps.cache.outputs.cache-hit }}
+          KEY: osm-ch-${{ steps.tag.outputs.tag }}
         run: |
           set -euo pipefail
-          echo 'precedence ::ffff:0:0/96  100' | sudo tee -a /etc/gai.conf >/dev/null
-          H=download.geofabrik.de
-          echo "NETZ Adressen: $(getent ahosts "$H" | awk '{print $1}' | sort -u | tr '\n' ' ')"
-          for v in 4 6; do
-            r=$(curl -$v -sS -o /dev/null -I --max-time 20 -w '%{http_code} %{remote_ip}' "https://$H/europe/liechtenstein-latest.osm.pbf.md5" 2>&1 || true)
-            echo "NETZ IPv$v: $r"
+          P="$RUNNER_TEMP/pbf"; mkdir -p "$P"
+          URLS=$(python3 -I -c "import sys; sys.path.insert(0, 'werkzeuge/osm_pakete'); import paket; print(' '.join(paket.GEOFABRIK))")
+          fehlt=0
+          for u in $URLS; do [ -s "$P/$(basename "$u")" ] || fehlt=1; done
+          if [ "$TREFFER" = "true" ] && [ "$fehlt" = 0 ]; then
+            echo "CACHE Treffer $KEY: kein Download von Geofabrik ($(du -sh "$P" | cut -f1))" | tee "$RUNNER_TEMP/cache.txt"
+          else
+            echo "CACHE kein Treffer $KEY: Download von Geofabrik (1× heute)" | tee "$RUNNER_TEMP/cache.txt"
+            echo 'precedence ::ffff:0:0/96  100' | sudo tee -a /etc/gai.conf >/dev/null
+            H=download.geofabrik.de
+            echo "NETZ Adressen: $(getent ahosts "$H" | awk '{print $1}' | sort -u | tr '\n' ' ')"
+            for v in 4 6; do
+              r=$(curl -$v -sS -o /dev/null -I --max-time 20 -w '%{http_code} %{remote_ip}' "https://$H/europe/liechtenstein-latest.osm.pbf.md5" 2>&1 || true)
+              echo "NETZ IPv$v: $r"
+            done
+            for u in $URLS; do
+              f="$P/$(basename "$u")"; ok=0
+              for n in 1 2 3 4; do
+                echo "HOLEN $u (Versuch $n)"
+                if curl -fsSL -A MoveEye-osm-pakete --connect-timeout 30 --max-time 3000 -o "$f.teil" "$u"; then
+                  mv "$f.teil" "$f"; echo "HOLEN $(basename "$f") $(stat -c %s "$f") Bytes"; ok=1; break
+                fi
+                rm -f "$f.teil"
+                [ "$n" -lt 4 ] || break
+                w=$((60 * n * n)); echo "::warning title=OSM-Pakete::Holen Versuch $n rot - nochmal in $w s"; sleep "$w"
+              done
+              [ "$ok" = 1 ] || { echo "::error title=OSM-Pakete::Geofabrik nach 4 Versuchen nicht erreichbar (Zeilen NETZ oben)"; exit 1; }
+            done
+          fi
+          # paket.py filtert wie immer, nur aus den gespeicherten Dateien (holen() löscht die Kopie in roh/, nicht den Cache)
+          python3 -I -c "import sys, os; sys.path.insert(0, 'werkzeuge/osm_pakete'); import paket; P = sys.argv[1]; paket.GEOFABRIK = ['file://' + os.path.join(P, u.rsplit('/', 1)[1]) for u in paket.GEOFABRIK]; paket.holen(sys.argv[2])" "$P" "$RUNNER_TEMP/roh" > "$RUNNER_TEMP/holen.txt" 2>&1 || { tail -20 "$RUNNER_TEMP/holen.txt"; exit 1; }
+          cat "$RUNNER_TEMP/cache.txt" "$RUNNER_TEMP/holen.txt" > "$RUNNER_TEMP/holen2.txt" && mv "$RUNNER_TEMP/holen2.txt" "$RUNNER_TEMP/holen.txt"
+          cat "$RUNNER_TEMP/holen.txt"
+      - name: Auszüge in den Zwischenspeicher (nur beim ersten Lauf des Tages)
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/pbf
+          key: osm-ch-${{ steps.tag.outputs.tag }}
+      - name: Ältere Auszüge im Zwischenspeicher löschen (nur osm-ch-…, nie den von heute)
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: osm-ch-${{ steps.tag.outputs.tag }}
+        run: |
+          set -uo pipefail
+          for k in $(gh cache list -R "$GITHUB_REPOSITORY" --key osm-ch- --limit 100 --json key --jq '.[].key' | sort -u); do
+            case "$k" in osm-ch-20[0-9][0-9]-[01][0-9]-[0-3][0-9]) ;; *) continue;; esac
+            [ "$k" != "$KEY" ] || continue
+            gh cache delete "$k" -R "$GITHUB_REPOSITORY" && echo "CACHE gelöscht $k" || echo "::warning title=OSM-Pakete::Cache $k nicht gelöscht"
           done
-          for n in 1 2 3 4; do
-            if python3 -I werkzeuge/osm_pakete/paket.py --holen "$RUNNER_TEMP/roh" > "$RUNNER_TEMP/holen.txt" 2>&1; then
-              cat "$RUNNER_TEMP/holen.txt"; exit 0
-            fi
-            tail -5 "$RUNNER_TEMP/holen.txt"
-            [ "$n" -lt 4 ] || break
-            w=$((60 * n * n)); echo "::warning title=OSM-Pakete::Holen Versuch $n rot - nochmal in $w s"; sleep "$w"
-          done
-          echo "::error title=OSM-Pakete::Geofabrik nach 4 Versuchen nicht erreichbar (Zeilen NETZ oben)"; exit 1
+          true
       - name: Stufe 2 – Pakete bauen und prüfen (paket.py, streng)
         run: |
           set -euo pipefail
@@ -128,7 +183,7 @@ jobs:
         run: |
           set -euo pipefail
           { echo "### OSM-Pakete"; echo '```'; for f in "$RUNNER_TEMP/holen.txt" "$RUNNER_TEMP/bau.txt" "$RUNNER_TEMP/test.txt"; do
-              if [ -f "$f" ]; then grep -aE 'HOLEN|LESEN|PAKET|PIN|PRUEFUNG|✗|Test:' "$f" | head -40 || true; else echo "(fehlt: $(basename "$f"))"; fi; done; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+              if [ -f "$f" ]; then grep -aE 'CACHE|HOLEN|LESEN|PAKET|PIN|PRUEFUNG|✗|Test:' "$f" | head -40 || true; else echo "(fehlt: $(basename "$f"))"; fi; done; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Releases anlegen, Assets hochladen, zurücklesen
         if: env.REL == 'probe' || env.REL == 'echt'
         env:
