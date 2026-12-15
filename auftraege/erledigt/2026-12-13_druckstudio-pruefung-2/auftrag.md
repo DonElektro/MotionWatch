@@ -29,3 +29,7 @@ Bekannt aus dem 1. Versuch: Bambu Studio ist als Flatpak `com.bambulab.BambuStud
 
 Kein Test. Bericht kurz auf Deutsch (Schweiz): je Punkt «geht / geht nicht / unklar», Befehl + gekürzte Ausgabe. Keine Zugangscodes,
 Seriennummern, Passwörter oder Kontodaten.
+
+## Ergebnis (MoveEye)
+
+- auf dem Pi nicht ausgeführt (keine Einsendung), überholt durch 2026-12-13_druckstudio-pruefung-jetzt – abgelegt 15.12.2026
