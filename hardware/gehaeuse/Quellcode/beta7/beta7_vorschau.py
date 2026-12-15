@@ -196,8 +196,10 @@ def haube_bilder(ziel, skizze=None, vergleich=None):
     bb = ([-80, -55, -3], [172, 187, 248])
     W, Hh = 900, 900
     pfade = {}
-    for name, az, el, titel in (("Haube_vorne.png", 180, 0, "Vorne"), ("Haube_seite.png", 90, 0, "Seite (vorne rechts, wie Skizze A)"),
-                                ("Haube_oben.png", 0, 89.5, "Oben"), ("Haube_schraeg.png", 145, 22, "Schräg vorne rechts")):
+    for name, az, el, titel in (("Haube_vorne.png", 180, 0, "Vorne"), ("Haube_seite.png", 90, 0, "Seite links (vorne rechts, wie Skizze A)"),
+                                ("Haube_seite_rechts.png", -90, 0, "Seite rechts (vorne links)"),
+                                ("Haube_hinten.png", 0, 0, "Hinten"), ("Haube_oben.png", 0, 89.5, "Oben"),
+                                ("Haube_schraeg.png", 145, 22, "Schräg vorne"), ("Haube_schraeg_hinten.png", 40, 22, "Schräg hinten")):
         img = rb.render(szene, az, el, W=W, H=Hh, bbox=bb)
         fig = plt.figure(figsize=(W / 100, Hh / 100 + 0.6))
         ax = fig.add_axes([0, 0.02, 1, 0.9]); ax.imshow(img); ax.set_axis_off()
@@ -272,8 +274,8 @@ def haube_bilder(ziel, skizze=None, vergleich=None):
                          -90, 0, W=W, H=Hh, bbox=([-20, -40, 70], [170, 10, 245]))
         fig = plt.figure(figsize=(22, 8.5))
         ax = fig.add_axes([0, 0.05, 0.55, 0.85]); ax.imshow(mpimg.imread(hand)); ax.set_axis_off(); ax.set_title("Handskizze Besitzer 15.12. 07:42", fontsize=13)
-        ax = fig.add_axes([0.56, 0.05, 0.44, 0.85]); ax.imshow(img3[:, ::-1]); ax.set_axis_off()
-        ax.set_title("neu: linke Seite, gespiegelt wie die Handskizze (vorne = links)", fontsize=13)
+        ax = fig.add_axes([0.56, 0.05, 0.44, 0.85]); ax.imshow(img3); ax.set_axis_off()
+        ax.set_title("neu: Seite rechts, vorne = links wie die Handskizze (nicht gespiegelt)", fontsize=13)
         p = os.path.join(ziel, "vergleich_handskizze.png"); fig.savefig(p, dpi=90); plt.close(fig); print(" ", p); pfade["vergleich_hand"] = p
     if skizze:
         import matplotlib.image as mpimg
