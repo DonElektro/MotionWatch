@@ -691,7 +691,8 @@ body.selecting .chk{display:block}
   </span>
 </header>
 <main>
-  <details class="card" id="statcard">
+  <!-- 15.12.2026 (owner): «Statistik» and «Filter» fold on the page (data-lk, 639wl: closed at first, the browser remembers) - no own window (639zzzg) -->
+  <details class="card" id="statcard" data-lk="rec-stats">
     <summary data-i18n="Statistics">Statistics</summary>
     <div class="stats">
       <div><h4 data-i18n="Events per weekday and hour">Events per weekday and hour</h4><div class="heat" id="heat"></div></div>
@@ -699,7 +700,7 @@ body.selecting .chk{display:block}
         <a class="btn sec tl-go" id="tl-go" href="/timeline">🕒 <span id="tl-title" data-i18n="Open the timeline of this day">Open the timeline of this day</span></a></div>
     </div>
   </details>
-  <details class="card fltd" id="flt-d" data-mwb-skip>
+  <details class="card fltd" id="flt-d" data-lk="rec-filter" data-mwb-skip>
   <summary><span><span data-i18n="Filter">Filter</span> <span class="fltn" id="flt-n"></span></span></summary>
   <section class="filters">
     <div>

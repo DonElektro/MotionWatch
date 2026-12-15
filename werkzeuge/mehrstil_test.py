@@ -107,6 +107,11 @@ def teil_web(pg, base, a):
         laden(pg, base + path)
         r = pg.evaluate(ROWS)
         n = sum(len(g["rows"]) for g in r["groups"]) if r else 0
+        if page == "history":                              # 4.98.0 (owner 15.12.2026): «Statistik» / «Filter» fold on the page, no rows
+            f = pg.evaluate("() => ['statcard', 'flt-d'].map(i => { const d = document.getElementById(i); return !!d && d.tagName === 'DETAILS' "
+                            "&& !d.closest('#ms-hide, #ms-page') && d.getClientRects().length > 0 && d.classList.contains('wk'); })")
+            pruef(all(f), "/recordings: «Statistik» und «Filter» als Klappen auf der Seite (%s)" % f)
+            n = max(n, 1)
         pruef(bool(r) and n >= (8 if page in ("settings", "protect") else 1) and all(x["b"] and x["ar"] for g in r["groups"] for x in g["rows"]),
               "%s: Zeilen mit Titel und › (%d Zeilen in %d Gruppen)" % (path, n, len(r["groups"]) if r else 0))
         pruef(bool(r) and not any(g["hst"] for g in r["groups"]) and not any(re.search(r"\b(an|aus)$", g["h"]) for g in r["groups"]) and not r["oldst"],

@@ -310,7 +310,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_4_97_2.zip"
-ZD_SHA256 = "b789165de5fc0ab74d4bbe91800e946e80c9070168b2028a86bc232b736be658"
+ZD_SHA256 = "8d2c2aded9ef72ddaaa53be17091b00dca3e1c99d7fdd8f057272f9a5f9f82fe"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -96052,11 +96052,12 @@ MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & pr
 
 
 MORE_GROUPS = (
-	("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/almanach"', 'href="/morse"', 'href="/radio"')),
+
+	("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/build"', 'href="/almanach"', 'href="/morse"', 'href="/radio"')),
 	("play", "Play area", ('href="/play"', 'href="/party"')),
 	("ask", "Questions & assistants", ('href="/blinki"', 'href="/help"', 'id="m-tips"')),
 	("help", "Help & print", ('href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
-	("device", "Tools & device", ('href="/tools"', 'id="m-walk"', 'href="/build"', 'href="/homepage"', 'href="/hp-selbst"', 'id="m-fb"', 'id="m-about"')),
+	("device", "Tools & device", ('href="/tools"', 'id="m-walk"', 'href="/homepage"', 'href="/hp-selbst"', 'id="m-fb"', 'id="m-about"')),
 )
 MORE_REST = ("other", "More topics")
 

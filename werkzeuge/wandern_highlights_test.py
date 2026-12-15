@@ -442,8 +442,8 @@ def browser(datei, home, bilder):
                 pg.wait_for_timeout(1500)
                 pg.goto(base + "/more", wait_until="domcontentloaded")
                 pg.wait_for_timeout(1500)
-                ok(pg.evaluate("() => !!document.querySelector('a#m-tourvideo') && !!document.querySelector('.mg-travel a#m-tourvideo')"),
-                   "%s: Mehr → Unterwegs → «🎬 Tour-Video»" % gname)
+                ok(pg.evaluate("() => !!document.querySelector('a#m-tourvideo') && !!document.querySelector('.mg-device a#m-tourvideo')"),
+                   "%s: Mehr → Werkzeuge & Gerät → «🎬 Tour-Video»" % gname)
                 if bilder and gname == "handy":
                     pg.screenshot(path=os.path.join(bilder, "tourvideo_mehr_handy.png"))
                 ok(not jsf, "%s: keine JavaScript-Fehler %s" % (gname, jsf[:3]))

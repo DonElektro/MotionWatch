@@ -69,11 +69,12 @@ MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & pr
 # there). The ids stay (travel / play / help / device) - favourites, links and other parts use them; «ask» is new. EVERY entry needs
 # a mark here: an entry without one lands under «Weitere» (MORE_REST) - klar_selftest and werkzeuge/menue_gruppen_test.py are red then.
 MORE_GROUPS = (
-    ("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/almanach"', 'href="/morse"', 'href="/radio"')),
+    # 15.12.2026 (owner): «Bauen» as a tile in «Unterwegs», left of «Almanach» (before: a row in «Werkzeuge & Gerät»)
+    ("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/build"', 'href="/almanach"', 'href="/morse"', 'href="/radio"')),
     ("play", "Play area", ('href="/play"', 'href="/party"')),
     ("ask", "Questions & assistants", ('href="/blinki"', 'href="/help"', 'id="m-tips"')),
     ("help", "Help & print", ('href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
-    ("device", "Tools & device", ('href="/tools"', 'id="m-walk"', 'href="/build"', 'href="/homepage"', 'href="/hp-selbst"', 'id="m-fb"', 'id="m-about"')),
+    ("device", "Tools & device", ('href="/tools"', 'id="m-walk"', 'href="/homepage"', 'href="/hp-selbst"', 'id="m-fb"', 'id="m-about"')),
 )
 MORE_REST = ("other", "More topics")                       # the place of entries without a mark (before 06.12.2026: the end of «Gerät»)
 
