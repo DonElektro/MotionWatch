@@ -1,10 +1,12 @@
 """MoveEye Gehäuse v7 BETA – Regenhaube (Teil 42), NEU nach der abgemachten Skizze A (Besitzer 14.12.2026 20:13 / 20:14 / 20:39 / 20:42).
 
+Neu 14.12. 21:29 (Skizze Haube42_Skizze_neu.png, freigegeben): Dachkante ca. 20 mm über dem Kopf, Haube ca. 155 mm hoch; Sicht frei
+nur noch Schwenken ±45°, Neigen −20° … +5° (nach oben gekürzt, Besitzer 21:21); unteres Dach nicht.
 Entscheide (wörtlich im Auftrag): symmetrisch links/rechts; Grundkonzept / Silhouette wie Skizze A, nicht haargenau; Dachrand rundum
 gleich weit (R 115 um die Drehachse, hinten bis 5 mm über das Unterteil); vorne Dach weit vorstehend wie ein Mützenschild, darunter
 seitlich OFFEN; hinten grosser Bogen vom Dach hinunter zur hinteren Gehäusekante; Seitenwangen nach unten schmaler (Trompete);
 alles gross gerundet (R 20–30), keine fixen Winkel; Tropfkanten am Dachrand und unten am Gehäuse; ohne Stützen druckbar;
-Ausschnitt so, dass bei Schwenken ±45° / Neigen ±20° die Sichtkegel von Kamera, Wärmebild und Lampen frei sind.
+Ausschnitt so, dass bei Schwenken ±45° / Neigen −20 … +5° die Sichtkegel von Kamera und Wärmebild frei sind.
 
 Form (je Richtung θ um die Pan-Achse ein Profil in der Ebene (ρ, z); θ = 0 hinten (+x), θ = 180° vorne (−x)):
   Schürze senkrecht über dem Deckelrand (z 84 … 96, 0,8 Luft, unten Tropfnase) -> schräg auf r ≥ R_MITTE (frei für Kopf / Bügel)
@@ -13,7 +15,12 @@ Form (je Richtung θ um die Pan-Achse ein Profil in der Ebene (ρ, z); θ = 0 hi
   Dachfläche eben, DACH_NEIGUNG nach hinten geneigt (Wasser läuft nach hinten ab; beim Druck liegt sie auf dem Bett).
   Seiten: vor X_AUSSCHNITT ist alles unter dem Dachrand weg (Sichtkegel), der Ring läuft dort unter 45° aus (druckbar).
 Die nötige Höhe des Dachrands vorne kommt aus den Sichtkegeln (sicht_*), nicht aus der Skizze – siehe Bericht / beta7_pruefen.py.
-Befestigung: 4 Laschen unten (x 72 / 145, beide Seiten) mit M3 in Einpressmuttern seitlich im Unterteil (Dome: dome_unterteil()).
+Befestigung: Gummiband «Variante A» (Besitzer 14.12. 23:51): bei x 96 … 106 durch je einen Schlitz 12 × 6 in den Wangen knapp über
+dem Rahmen, innen quer über den Deckel, aussen unter dem Boden durch; Dachkante rundum geschlossen. 6 Auflagen auf dem Deckel ohne
+Schrauben (2 hinten, 2 an den Wangen beim Schlitz, 2 vorne am U-Teil).
+U-Teil vorne (Teil 45, Besitzer 14.12. 23:26): Schürze vor x 68 als eigenes Teil, Stoss schräg geschäftet 1:1,3, je Seite innen ein
+Steg auf dem Deckel; 4 Kunststoffschrauben 3 × 10 (2 je Seite, x 72 / 82, z 105, waagrecht von aussen durch die Haubenwand Ø 3,4
+in den Steg, Kernloch Ø 2,5) – die einzigen Schrauben; unten 45°-Abrisskante statt Tropfnase (Druck auf der Stirnfläche liegend).
 
     python3 beta7_haube.py           # STL-Kennzahlen (in Einbau-Koordinaten des Unterteils)
 """
@@ -34,20 +41,32 @@ LUFT = 0.8                                                  # Schürze innen ↔
 Z_UNTEN, Z_RING = 84.0, 96.0                                # Schürze (deckt die Teilungsfuge z 86)
 R_MITTE_INNEN = 74.0                                        # ab der Schräge innen mind. so weit von der Achse (Hülle Kopf r ≤ 69,3)
 R_RAND = 115.0                                              # Dachrand um die Drehachse (Variante A)
-RAND_HINTEN = 5.0                                           # hinten: so weit über das Unterteil
+RAND_HINTEN = LUFT + T_WAND                                           # hinten: so weit über das Unterteil
 DACH_NEIGUNG = 2.0                                          # Grad, Dachfläche nach hinten fallend (Ablauf; Druck: Fläche aufs Bett)
-Z_DACH_VORNE = 290.0                                        # Dachfläche aussen über dem vorderen Rand (x = AX − R_RAND)
-# Höhe des Dachrands (Nase) je Richtung θ (Grad, 0 hinten, 180 vorne). Vorne / seitlich aus den Sichtkegeln: Unterkante der
-# Tropflippe (Rand − 3,5) mind. 4 mm über der Hüllfläche aller Kegel (Kamera, Wärmebild, Lampen) bei ±45° / ±20°.
-RAND_Z = [(0.0, 105.0), (20.0, 122.0), (40.0, 165.0), (60.0, 222.0), (80.0, 256.0), (90.0, 264.0), (100.0, 272.0),
-          (110.0, 279.0), (120.0, 283.0), (135.0, 284.0), (180.0, 284.0)]
+Z_DACH_VORNE = 242.0                                        # Dachfläche aussen über dem vorderen Rand (x = AX − R_RAND)
+# Höhe des Dachrands (Nase) je Richtung θ (Grad, 0 hinten, 180 vorne). Skizze (Besitzer 14.12. 21:29): Dachkante ca. 20 mm über
+# dem Kopf (Kopf oben z ~203), vorne und seitlich gleich hoch; Haube ca. 155 mm hoch. Sicht frei bei Schwenken ±45°, Neigen −20 … +5°
+# für Kamera und Wärmebild (Unterkante Tropflippe = Rand − 3,3 über der Hüllfläche); Lampe weiss oben leicht angeschnitten.
+RAND_Z = [(0.0, 100.0), (28.0, 108.0), (36.0, 150.0), (48.0, 190.0), (62.0, 215.0), (75.0, 227.0), (180.0, 227.0)]
+# Besitzer 15.12. 07:36 Rücken «A»: hinten kein vorstehendes Dach – der Dachrand läuft hinten in den Rücken (Bogen ab dem Rahmen,
+# oben auf die Druckgrenze begrenzt); vorne / seitlich Dachrand R 115 auf z 227 wie bisher.
 X_AUSSCHNITT = 68.0                                         # Seiten offen vor x 68 (Sichtkegel bis x 64,9 + 3)
-AUSSCHNITT_BOGEN = (14.0, 250.0)                            # Kante nach oben als Bogen nach hinten: +14 mm bis z 250
+AUSSCHNITT_BOGEN = (0.0, 250.0)                             # Kante senkrecht (Band hinter dem Kopf auf geschlossener Wange)
 TROPF_LIPPE = 3.0                                           # Tropfkante am Dachrand (nach unten)
-LASCHEN_X = (72.0, 145.0)                                   # vorne 72 statt 20 (x 20 liegt jetzt im offenen Sichtbereich)
-LASCHE_B, LASCHE_Z = 14.0, 80.0                             # Breite, Mitte der Schraube (Dom im Unterteil)
+BAND_X = (104.0, 114.0)                                     # Gummiband 10 mm in der Mulde der Bandhaken (Besitzer 15.12. 07:42 / 07:44)
+HAKEN_Z = (133.0, 139.0)                                    # Haken: Schlitz von der Wangen-Vorderkante nach hinten (offen nach vorne)
+MULDE_Z = 128.0                                             # Mulde am hinteren Ende, 5 mm tiefer: Band fällt hinein
+HAKEN_R = 2.5
+AUFLAGE_LUFT = 0.2                                          # Auflagen: so viel über dem Deckel (wie der Steg des U-Teils)
 N_THETA = 360
 M_PROFIL = 420
+R_BOGEN_HINTEN = 45.0                                       # (frühere Fassung, nicht mehr benutzt)
+UEBERSTAND_HINTEN = 0.0                                     # (06:37-Fassung: 60) – Rücken A: kein Überstand
+HINTEN_WINKEL = (35.0, 70.0)
+RUECKEN_RAND = (26.0, 36.0)                                 # θ: bis hier Dachrand = Rahmen hinten, ab da R 115 (dazwischen glatt)
+RUECKEN_E = 50.0                                            # Rücken: so weit (waagrecht) reicht der Bogen vom Rand ins Dach (höchstens)
+RUECKEN_X = 122.0                                           # Rücken geht hinten bei x 122 in die Dachfläche über (gerade Linie)
+WANGE_KANTE = (55.0, 120.0)                                 # Wangen-Vorderkante: Viertelellipse ab (x 68, z 104), Breite, Höhe
 RHO_ENDE = 25.0                                             # Profile enden hier auf der Dachfläche; die Mitte schliesst eine Scheibe
 UEBERHANG_REGEL = 47.0                                      # Grad gegen die Dachflächen-Normale (Druckrichtung) + 2° Reserve
 DRUCK_DREHUNG = [0.0, 180.0 - DACH_NEIGUNG, 0.0]            # Dachfläche nach unten aufs Bett
@@ -193,34 +212,67 @@ def _resample(pl, n):
     return np.column_stack([np.interp(t, s, pl[:, 0]), np.interp(t, s, pl[:, 1])])
 
 
+def _glatt(t):
+    t = min(max(t, 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
 def profil(theta, rand):
-    """äussere Profillinie (ρ, z) von unten (Schürze) bis zur Dachfläche bei RHO_ENDE; dazu Rand (ρ, z)."""
+    """-> (Wand, Dach, Rand ρ, Rand z): Wand = Profillinie (ρ, z) von der Schürze bis in die Dachscheibe; Dach = Profillinie der
+    Dachscheibe vom Rand (Nase) über die gerundete Kante bis zur Dachfläche bei RHO_ENDE. Die Dachscheibe ist rundum geschlossen
+    (Rand R 115, hinten +5); hinten läuft die Wand schräg nach innen an die Dachunterseite (Besitzer 15.12. 06:37)."""
     c = math.cos(theta)
     ra = _koerper_r(theta, LUFT + T_WAND)                  # Schürze aussen
     rm = _smax(ra, R_MITTE_INNEN + T_WAND)
-    rt = _strahl_polygon(theta, rand)
+    t_deg = abs(math.degrees(math.atan2(math.sin(theta), c)))
+    rt = max(_strahl_polygon(theta, rand), ra)              # Dachrand: Kreis R 115 + hinten Schürze aussen (stufenlos)
     zp = lambda r: z_dach(AX + r * c)                      # noqa: E731  Dachfläche aussen bei Radius r
     zr = min(rand_z(theta), zp(rt) - 4.5)                  # Rand mind. 4,5 unter der Dachfläche (Lippe bleibt darunter)
-    bk = math.radians(min(43.0, flare_max(theta) - 1.0))   # Schräge über der Schürze
-    bw = math.radians(min(40.0, flare_max(theta) - 2.0))   # Trompete
-    p1 = (ra, Z_RING)
-    p2 = (rm, Z_RING + (rm - ra) / math.tan(bk))
-    z3 = zr - (rt - rm) / math.tan(bw)
-    z3 = max(z3, p2[1] + 1.0)
-    p3 = (rm, z3)
-    p4 = (rt, zr)
-    unten = _verrunden([(ra, Z_UNTEN), p1, p2, p3, p4], [6.0, 15.0, 250.0], n=40)   # Trompete: grosser Bogen
-    # Dach: vom Rand senkrecht hoch, als Kreisbogen nach innen bis zur Steigung g (Druckregel), dann auf die Dachfläche.
-    # Hinten (grosser Höhenunterschied) wird das der grosse Bogen der Skizze, vorne nur die gerundete Dachkante.
+    # Dachscheibe / Rücken: vom Rand senkrecht hoch, Bogen nach innen bis zur Steigung g (Druckregel, oben 45° + Neigung),
+    # dann Dachfläche. Kleiner Höhenunterschied: Kreisbogen; grosser (Rücken): Viertelellipse, waagrecht höchstens RUECKEN_E.
     drop = zp(rt) - zr
     g = math.radians(max(bevel_min(theta) + 1.0, 30.0))
-    fe = math.pi / 2 - g                                   # Bogenwinkel bis zur Steigung g
+    fe = math.pi / 2 - g
     R = drop / (math.sin(fe) - TA * c * (1.0 - math.cos(fe)))
-    bogen = [(rt - R * (1 - math.cos(a)), zr + R * math.sin(a)) for a in np.linspace(0, fe, 40)[1:]]
-    pk = bogen[-1]
+    # Breite E des Bogens (waagrecht): vorne Kreisbogen, hinten so, dass der Übergang auf der Linie x = RUECKEN_X liegt; dazwischen
+    # stetig (weiches Maximum) -> von oben keine Stufe / Kerbe. Höchstens drop/2,5 (sonst über der Druckgrenze).
+    E_kreis = R * (1 - math.cos(fe))
+    E_linie = rt - (RUECKEN_X - AX) / c if c > 0.05 else -99.0
+    E = _smax(E_kreis, min(E_linie, RUECKEN_E), 6.0)
+    E = min(E, (zp(rt - E) - zr) / 2.3)
+    dz = zp(rt - E) - zr
+    tg = math.tan(g)
+    lo, hi = 1e-3, math.pi / 2 - 1e-3                      # E·tg·tanφ·sinφ = dz·(1 − cosφ)
+    for _ in range(60):
+        m = 0.5 * (lo + hi)
+        lo, hi = (lo, m) if E * tg * math.tan(m) * math.sin(m) > dz * (1 - math.cos(m)) else (m, hi)
+    ph = 0.5 * (lo + hi)
+    ea, eb = E / (1 - math.cos(ph)), dz / math.sin(ph)
+    bogen = [(rt - ea * (1 - math.cos(a)), zr + eb * math.sin(a)) for a in np.linspace(0, ph, 60)]
     pe = (RHO_ENDE, zp(RHO_ENDE))
-    oben = _verrunden([bogen[-2], pk, pe], [3.0])
-    return np.array(unten + bogen[:-1] + oben[1:]), rt, zr
+    dach = bogen[:-1] + _verrunden([bogen[-2], bogen[-1], pe], [3.0])[1:]
+    dach = np.array(dach)
+    # Wand: Schürze -> Schräge -> senkrecht -> hinten schräg nach innen an die Dachunterseite, seitlich Trompete bis zum Rand
+    bk = math.radians(min(43.0, flare_max(theta) - 1.0))
+    p1 = (ra, Z_RING)
+    p2 = (rm, Z_RING + (rm - ra) / math.tan(bk))
+    t = abs(math.degrees(math.atan2(math.sin(theta), c)))
+    ov = UEBERSTAND_HINTEN * (1.0 - _glatt((t - HINTEN_WINKEL[0]) / (HINTEN_WINKEL[1] - HINTEN_WINKEL[0])))
+    rw = rt - ov
+    if ov < 0.5:
+        p4 = (rt, zr)
+    else:
+        zo = float(np.interp(rw, dach[::-1, 0], dach[::-1, 1]))   # Dachscheibe aussen bei rw
+        p4 = (rw, zo - T_WAND + 0.8)                              # endet in der Scheibe
+    if p4[0] >= rm:
+        bw = math.radians(min(40.0, flare_max(theta) - 2.0))      # Trompete nach aussen
+        z3 = p4[1] - (p4[0] - rm) / math.tan(bw)
+    else:
+        lw = math.radians(min(40.0, 90.0 - bevel_min(theta) - 1.0))   # schräg nach innen (Aussenfläche ≥ Druckgrenze)
+        z3 = p4[1] - (rm - p4[0]) / math.tan(lw)
+    z3 = max(z3, p2[1] + 1.0)
+    wand = np.array(_verrunden([(ra, Z_UNTEN), p1, p2, (rm, z3), p4], [6.0, 15.0, 250.0], n=40))
+    return wand, dach, rt, zr
 
 
 def _versatz(pl, t):
@@ -263,17 +315,24 @@ def haube_roh():
         return _ROH["m"]
     rand = _rand_umriss()
     thetas = np.linspace(0, 2 * math.pi, N_THETA, endpoint=False)
-    secs, lippen, nasen, schneid, mitte = [], [], [], [], []
+    secs, lippen, nasen, schneid, mitte, flach = [], [], [], [], [], []
+    dsecs = []
     for th in thetas:
-        pl, rt, zr = profil(th, rand)
-        pl = _resample(pl, M_PROFIL)
+        wand, dach, rt, zr = profil(th, rand)
+        rk = float(dach[np.argmax(dach[:, 1] >= z_dach(AX + dach[:, 0] * math.cos(th)) - 0.05), 0])   # Beginn der ebenen Dachfläche
+        flach.append((AX + rk * math.cos(th), AY + rk * math.sin(th)))
+        pl = _resample(wand, M_PROFIL)
         inn = _versatz(pl, T_WAND)
         inn[0] = (pl[0, 0] - T_WAND, pl[0, 1])              # unten waagrecht abschliessen
-        inn[-1] = (pl[-1, 0], pl[-1, 1] - T_WAND / math.cos(math.radians(DACH_NEIGUNG)))
         secs.append(np.vstack([pl, inn[::-1]]))
+        dl = _resample(dach, 160)
+        di = _versatz(dl, T_WAND)
+        di[-1] = (dl[-1, 0], dl[-1, 1] - T_WAND / math.cos(math.radians(DACH_NEIGUNG)))
+        di[0] = (dl[0, 0] - T_WAND * 0.7, dl[0, 1])
+        dsecs.append(np.vstack([dl, di[::-1]]))
         xm, ym = AX + (RHO_ENDE + 10.0) * math.cos(th), AY + (RHO_ENDE + 10.0) * math.sin(th)
         mitte += [(xm, ym, z_dach(xm)), (xm, ym, z_dach(xm) - T_WAND / math.cos(math.radians(DACH_NEIGUNG)))]
-        # Tropfkante am Dachrand: 1,2 mm über die Nase hinaus, TROPF_LIPPE senkrecht nach unten, innen 45° zurück zur Wand
+        # Tropfkante am Dachrand: 1,2 mm über die Nase hinaus, TROPF_LIPPE senkrecht nach unten, innen 45° zurück
         lippen.append(np.array([(rt - 1.5, zr + 3.0), (rt + 1.2, zr - 0.3), (rt + 1.2, zr - 0.3 - TROPF_LIPPE),
                                 (rt - 1.0, zr - 0.3 - TROPF_LIPPE + 2.2)]))
         # Tropfnase unten an der Schürze (aussen, oben 45°)
@@ -281,70 +340,282 @@ def haube_roh():
         nasen.append(np.array([(ra - 1.0, Z_UNTEN), (ra + 1.8, Z_UNTEN), (ra + 1.8, Z_UNTEN + 1.2), (ra - 1.0, Z_UNTEN + 4.6)]))
         # Schneider für die offenen Seiten: alles unter der Tropflippe (Rand − 6) – wird mit dem Seiten-Prisma geschnitten
         schneid.append(np.array([(1.0, 60.0), (rt + 25.0, 60.0), (rt + 25.0, zr - 6.0), (1.0, zr - 6.0)]))
-    schale = _loft(secs, thetas)
+    schale = bt.U(_loft(secs, thetas), _loft(dsecs, thetas))
     scheibe = mf.Manifold.hull_points(mitte)
     lippe = _loft(lippen, thetas)
     nase = _loft(nasen, thetas)
     _ROH["m"] = (bt.U(schale, scheibe, lippe, nase), _loft(schneid, thetas))
+    _ROH["flach"] = flach
     return _ROH["m"]
 
 
+# Wangen-Vorderkante (Besitzer 15.12. 08:41): Seitenöffnung nur so gross wie die Sichtkegel (Kamera, Wärmebild, Lampen bei
+# Schwenken ±45°, Neigen −20 … +5°) + 3 mm. Hüllfläche gerechnet (Sichtkegel ∩ Wand, grösstes x je Höhe) + 3, geglättet; oben läuft
+# die Kante als grosser Bogen nach vorne in den Dachrand (Wange -> Dach).
+KANTE_TAB = [(96.0, 68.0), (104.0, 68.0), (112.0, 67.8), (122.0, 65.9), (132.0, 63.9), (142.0, 61.6), (152.0, 60.2), (162.0, 60.3),
+             (172.0, 60.9), (182.0, 60.8), (190.0, 60.3), (196.0, 58.9), (202.0, 56.0), (207.0, 52.0), (211.0, 45.0),
+             (215.0, 36.0), (218.0, 28.0), (220.5, 20.0), (222.0, 8.0), (224.0, -40.0)]
+SICHT_RAND = 3.0
+
+
 def x_ausschnitt(z):
-    """Hinterkante der Seitenöffnung (x) in der Höhe z: unten X_AUSSCHNITT, nach oben als Bogen nach hinten."""
-    b, zb = AUSSCHNITT_BOGEN
-    t = min(max((z - Z_RING) / (zb - Z_RING), 0.0), 1.2)
-    return X_AUSSCHNITT + b * t * t
+    """Wangen-Vorderkante x(z): unter der U-Teil-Oberkante x 68 (Stoss), darüber Hüllfläche der Sichtkegel + SICHT_RAND."""
+    from scipy.interpolate import PchipInterpolator
+    zt, xt = zip(*KANTE_TAB)
+    return float(PchipInterpolator(zt, xt, extrapolate=True)(min(max(z, zt[0]), zt[-1])))
 
 
 def seiten_schneider():
     """Prisma (x, z) quer über die ganze Breite: vor der Hinterkante x_ausschnitt(z); unten läuft der Ring unter 45° aus
     (beim Druck wächst er so ohne Stütze aus der Wand)."""
-    zs = np.linspace(Z_RING, 330.0, 60)
+    zs = np.concatenate([[Z_RING], np.linspace(U_OBEN, 224.0, 120)])
     kante = [(x_ausschnitt(z), z) for z in zs]
-    poly = [(X_AUSSCHNITT - (Z_RING - Z_UNTEN + 1.0) / 1.3, Z_UNTEN - 1.0)] + kante + [(-200.0, 330.0), (-200.0, Z_UNTEN - 1.0)]
+    poly = [(X_AUSSCHNITT - (Z_RING - Z_UNTEN + 1.0) / 1.3, Z_UNTEN - 1.0)] + kante + [(-200.0, 224.0), (-200.0, Z_UNTEN - 1.0)]
     poly = [(x, z) for x, z in poly]
     return bt._prisma(poly, -150.0, 300.0, "y")
 
 
-def laschen():
-    """4 Laschen an der Schürze nach unten (z bis LASCHE_Z - 6), Loch Ø 3,4 auf der Dom-Achse des Unterteils."""
-    out, cut = [], []
-    for x in LASCHEN_X:
-        for side in (-1, 1):
-            if side < 0:
-                yi = -bt.WALL - LUFT
-                lasche = bt.B(x - LASCHE_B / 2, x + LASCHE_B / 2, yi - T_WAND, yi, LASCHE_Z - 6.0, Z_UNTEN + 2.0)
-            else:
-                yi = bt.LY + bt.WALL + LUFT
-                lasche = bt.B(x - LASCHE_B / 2, x + LASCHE_B / 2, yi, yi + T_WAND, LASCHE_Z - 6.0, Z_UNTEN + 2.0)
-            out.append(lasche)
-            cut.append(bt.CY(x, LASCHE_Z, -20.0 if side < 0 else bt.LY - 5, 5.0 if side < 0 else bt.LY + 20.0, 3.4, 32))
-    return out, cut
+def band_haken():
+    """Bandhaken je Wange (Besitzer 15.12. 07:42 / 07:44): Schlitz von der Wangen-Vorderkante nach hinten (Band von vorne
+    einschieben), am hinteren Ende Mulde 5 mm tiefer, Ecken R 2,5; geht durch die Wand (beide Seiten)."""
+    z0, z1 = HAKEN_Z
+    xf = x_ausschnitt(z1) - 15.0                           # vorne offen (über die Kante hinaus)
+    x1 = BAND_X[1] + 1.0
+    xm = BAND_X[0] - 1.0
+    poly = [(xf, z0), (xm, z0), (xm, MULDE_Z), (x1, MULDE_Z), (x1, z1), (xf, z1)]
+    cs = mf.CrossSection([poly]).offset(-HAKEN_R, mf.JoinType.Round).offset(HAKEN_R, mf.JoinType.Round)
+    cs = cs + mf.CrossSection([[(xf - 20, z0), (xf + 5, z0), (xf + 5, z1), (xf - 20, z1)]])
+    pr = bt._perm(mf.Manifold.extrude(cs, 1.0), (0, 2, 1))   # (x, z, y) -> (x, y, z), y 0 … 1
+    links = bt._perm(mf.Manifold.extrude(cs, 10.0), (0, 2, 1)).translate([0, -10.0 - bt.WALL + 0.5, 0])
+    return [links, _spiegel(links)]
+
+
+def _auflage(x0, x1, ya, yb, hoch):
+    """Auflage auf dem Deckel (AUFLAGE_LUFT darüber) von der Wand bei ya nach innen bis yb, oben 45° zur Wand hoch (ohne Stützen)."""
+    z0 = bt.LIDTOP + AUFLAGE_LUFT
+    t = abs(yb - ya)
+    return bt.hull(bt.B(x0, x1, ya, yb, z0, z0 + 2.5), bt.B(x0, x1, ya, ya + (0.4 if yb > ya else -0.4), z0, z0 + 2.5 + t + hoch))
+
+
+def auflagen_haube():
+    """Besitzer 14.12. 23:45 / 23:51: 2 Nasen hinten innen (Ecken, neben der Kammklemme) und 2 Auflagen innen an den Wangen direkt
+    hinter dem Bandschlitz – liegen auf dem Deckel, keine Schrauben."""
+    yi = -bt.WALL - LUFT                                    # Schürze innen links
+    xr = bt.LX + bt.WALL_REAR + LUFT                         # Schürze innen hinten
+    out = []
+    for y0, y1 in ((12.0, 22.0), (bt.LY - 22.0, bt.LY - 12.0)):     # hinten: x nach innen, Keil zur Rückwand
+        z0 = bt.LIDTOP + AUFLAGE_LUFT
+        out.append(bt.hull(bt.B(xr - 8.0, xr + 0.3, y0, y1, z0, z0 + 2.5), bt.B(xr - 0.1, xr + 2.0, y0, y1, z0, z0 + 2.5 + 8.0)))
+    a = _auflage(BAND_X[1] + 3.0, BAND_X[1] + 11.0, yi - 1.7, yi + 7.5, 1.0)          # Wange links, hinter dem Band
+    out += [a, _spiegel(a)]
+    return out
+
+
+WULST_D = 5.0                                               # Randwulst an freien Kanten: 5 mm dick, Vollrundung R 2,5
+
+
+def _kapselkette(pts, d=WULST_D):
+    """Wulst entlang einer Punktfolge (3D): Kugeln Ø d, je zwei als Hülle verbunden."""
+    r = d / 2
+    kug = [mf.Manifold.sphere(r, 20).translate(list(map(float, p))) for p in pts]
+    return mf.Manifold.batch_boolean([mf.Manifold.batch_hull([a, b]) for a, b in zip(kug[:-1], kug[1:])], mf.OpType.Add)
+
+
+_WAND = {}
+
+
+def _wand_y(x, z, links=True):
+    """Mitte der rohen Haubenwand (y) bei (x, z) auf der linken (bzw. rechten) Seite."""
+    key = round(z, 2)
+    if key not in _WAND:
+        _WAND[key] = [np.array(p) for p in haube_roh()[0].slice(float(z)).to_polygons()]
+    ys = []
+    for pg in _WAND[key]:
+        a, b = pg, np.roll(pg, -1, axis=0)
+        m = (a[:, 0] - x) * (b[:, 0] - x) <= 0
+        for (x0, y0), (x1, y1) in zip(a[m], b[m]):
+            if abs(x1 - x0) > 1e-9:
+                ys.append(y0 + (y1 - y0) * (x - x0) / (x1 - x0))
+    ys = sorted(y for y in ys if (y < AY if links else y > AY))
+    if len(ys) < 2:
+        return None
+    return 0.5 * (ys[0] + ys[1]) if links else 0.5 * (ys[-1] + ys[-2])
+
+
+def _kante_mit_versatz(xz, innen_rechts=True, d=WULST_D):
+    """Punktfolge (x, z) einer Kante -> um d/2 ins Material versetzt (Normale in der x-z-Ebene)."""
+    P = np.array(xz, float)
+    t = np.gradient(P, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
+    n = np.column_stack([t[:, 1], -t[:, 0]]) * (1 if innen_rechts else -1)
+    return P + n * d / 2
+
+
+def randwulst_haube():
+    """Randwulst (5 mm, R 2,5) an der Wangen-Vorderkante und rund um den Bandhaken, beide Seiten (Besitzer 15.12. 08:41)."""
+    out = []
+    z0, z1 = HAKEN_Z
+    zs = np.linspace(U_OBEN, 219.0, 90)
+    kante = _kante_mit_versatz([(x_ausschnitt(z), z) for z in zs], innen_rechts=True)     # Material liegt bei grösserem x
+    unten = kante[kante[:, 1] <= MULDE_Z - 0.5]                 # an der Haken-Öffnung unterbrochen (Band muss hinein)
+    oben = kante[kante[:, 1] >= z1 + WULST_D / 2]
+    xf = x_ausschnitt(z0)
+    x1, xm = BAND_X[1] + 1.0, BAND_X[0] - 1.0
+    haken = [(xf, z0)] + [(x, z0) for x in np.linspace(xf, xm, 12)[1:]] + [(xm, MULDE_Z), (x1, MULDE_Z), (x1, z1)] + \
+            [(x, z1) for x in np.linspace(x1, x_ausschnitt(z1), 14)[1:]]
+    # Haken-Umriss um HAKEN_R + 2,5 ins Material: über die Querschnittsfläche (gerundet) versetzen
+    poly = [(x_ausschnitt(z1) - 15.0, z0), (xm, z0), (xm, MULDE_Z), (x1, MULDE_Z), (x1, z1), (x_ausschnitt(z1) - 15.0, z1)]
+    cs = mf.CrossSection([poly]).offset(-HAKEN_R, mf.JoinType.Round).offset(HAKEN_R + WULST_D / 2, mf.JoinType.Round)
+    ring = np.array(cs.to_polygons()[0])
+    ring = np.vstack([ring, ring[:1]])
+    lang = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ring, axis=0), axis=1))])
+    tt = np.arange(0, lang[-1], 1.0)
+    ring = np.column_stack([np.interp(tt, lang, ring[:, 0]), np.interp(tt, lang, ring[:, 1])])
+    ok = ring[:, 0] >= np.array([x_ausschnitt(z) for z in ring[:, 1]]) + WULST_D / 2 - 0.5
+    k = int(np.argmin(ok))                                 # Kette beim ersten weggelassenen Punkt aufschneiden
+    ring, ok = np.roll(ring, -k, axis=0), np.roll(ok, -k)
+    ring = ring[ok]
+    for links in (True, False):
+        for pfad in (unten, oben, ring):
+            pts = []
+            for x, z in pfad:
+                y = _wand_y(x, z, links)
+                if y is not None:
+                    pts.append((x, y, z))
+            if len(pts) > 2:
+                out.append(_kapselkette(pts))
+    return out
+
+
+def _hohlraeume_fuellen(m, max_ecken=200):
+    """winzige eingeschlossene Hohlräume (Rechenreste an Loft-Nähten) mit ihrer eigenen Hülle füllen."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    v, f = bt.netz(m)
+    e = np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+    k, lab = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(v), len(v))), directed=False)
+    zu = [mf.Manifold.hull_points(v[lab == i].tolist()) for i in range(k) if 4 <= (lab == i).sum() <= max_ecken]
+    return bt.U(m, *zu) if zu else m
+
+
+def _ohne_bohrungen():
+    if "ohne" not in _ROH:
+        h, schneid = haube_roh()
+        h = bt.D(h, schneid ^ seiten_schneider())
+        h = bt.D(bt.U(h, *auflagen_haube()), *band_haken())
+        h = bt.U(h, *randwulst_haube())
+        h = _hohlraeume_fuellen(h)
+        teile = h.decompose()                               # Splitter ohne Volumen (Schnittkanten) weglassen
+        _ROH["ohne"] = max(teile, key=lambda t: t.volume()) if len(teile) > 1 else h
+    return _ROH["ohne"]
 
 
 def teil_regenhaube():
-    h, schneid = haube_roh()
-    l, c = laschen()
-    h = bt.U(h, *l)
-    return bt.D(h, schneid ^ seiten_schneider(), *c)
+    return bt.D(_ohne_bohrungen(), *u_schrauben_loecher(U_LOCH_HAUBE, -14.0, -3.0))
 
 
-def dome_unterteil():
-    """Dome M3 (Einpressmutter, Loch Ø 4 × 6,7) innen an der linken / rechten Wand für die Laschen, 45°-Keil darunter."""
-    add, cut = [], []
-    for x in LASCHEN_X:
-        for side in (-1, 1):
-            if side < 0:
-                y0, y1 = -0.3, 7.0
-                add.append(bt.CY(x, LASCHE_Z, y0, y1, 8.0, 40))
-                add.append(bt.hull(bt.CY(x, LASCHE_Z - 0.5, y0, y1, 7.0, 24), bt.B(x - 3.5, x + 3.5, -0.3, 0.0, LASCHE_Z - 4 - 7.5, LASCHE_Z - 4 - 7.4)))
-                cut.append(bt.CY(x, LASCHE_Z, -bt.WALL - 1, 6.7 - bt.WALL + 0.01, 4.0, 32))
-            else:
-                y0, y1 = bt.LY - 7.0, bt.LY + 0.3
-                add.append(bt.CY(x, LASCHE_Z, y0, y1, 8.0, 40))
-                add.append(bt.hull(bt.CY(x, LASCHE_Z - 0.5, y0, y1, 7.0, 24), bt.B(x - 3.5, x + 3.5, bt.LY, bt.LY + 0.3, LASCHE_Z - 4 - 7.5, LASCHE_Z - 4 - 7.4)))
-                cut.append(bt.CY(x, LASCHE_Z, bt.LY - 6.7 + bt.WALL - 0.01, bt.LY + bt.WALL + 1, 4.0, 32))
-    return add, cut
+# ---------------- U-Teil vorne (Teil 45) ----------------
+U_STOSS = X_AUSSCHNITT                                      # Stoss an der Wangen-Vorderkante (Ring geschäftet 1:1,3)
+U_OBEN = 104.0                                              # U-Teil 20 mm hoch (Besitzer 15.12. 00:00, Skizze U_Teil_20mm.png)
+U_SCHRAUBEN = ((77.0, 101.0), (87.0, 98.0))                # Kunststoffschraube 3 × 10, waagrecht von aussen, versetzt (Handskizze)
+U_LOCH_HAUBE, U_KERNLOCH = 3.4, 2.5
+U_STEG_Y = (0.0, 6.0)                                       # Steg innen (linke Seite), steht auf dem Deckel (z 94,2)
+U_STEG_X, U_STEG_Z = (64.0, 90.0), (94.2, 106.0)
+U_SCHAEFT_LUFT = 0.6
+
+
+def _spiegel(m):
+    return m.mirror([0, 1, 0]).translate([0, bt.LY, 0])
+
+
+def u_schrauben_loecher(d, y0, y1):
+    c = [bt.CY(x, z, y0, y1, d, 24) for x, z in U_SCHRAUBEN]
+    return c + [_spiegel(m) for m in c]
+
+
+def u_auflage_vorne():
+    """Auflage vorne innen bei der linken Ecke (Besitzer 23:45 / 23:49), neben der Deckelschraube (5, 5); rechts gespiegelt."""
+    zA = bt.LIDTOP + AUFLAGE_LUFT
+    xi = -bt.WALL - LUFT
+    return bt.hull(bt.B(xi - 0.3, xi + 0.3, 10.0, 20.0, zA, U_OBEN), bt.B(xi - 0.3, xi + 8.0, 10.0, 20.0, zA, zA + 1.8))
+
+
+def alle_auflagen():
+    a = u_auflage_vorne()
+    return bt.U(*auflagen_haube(), a, _spiegel(a))
+
+
+def u_wulst_oben():
+    """Randwulst oben am U-Teil (5 mm, R 2,5): aussen bündig (Druckfläche bleibt eben), nach innen über den Deckelrand."""
+    thetas = np.linspace(math.radians(80), math.radians(280), 160)
+    pts = []
+    for th in thetas:
+        r = _koerper_r(th, LUFT + T_WAND - WULST_D / 2)
+        x, y = AX + r * math.cos(th), AY + r * math.sin(th)
+        if x <= U_STOSS + 1.0:
+            pts.append((x, y, U_OBEN - WULST_D / 2))
+    links = [p for p in pts if p[1] < AY]
+    rechts = [p for p in pts if p[1] >= AY]
+    pts = sorted(links, key=lambda p: -p[0]) + sorted(rechts, key=lambda p: p[0])
+    return _kapselkette(pts)
+
+
+def teil_u_vorne():
+    """Schürze vorne (vor dem Stoss) mit 45°-Abrisskante unten, je Seite Kappe + Steg (wachsen unter 45°, Druck auf der
+    Stirnfläche liegend ohne Stützen), Anlage am Steg folgt genau der Haubenwand; Kernlöcher für die Schrauben."""
+    if "u" in _ROH:
+        return _ROH["u"]
+    thetas = np.linspace(0, 2 * math.pi, N_THETA, endpoint=False)
+    secs = []
+    for th in thetas:
+        ri, ra = _koerper_r(th, LUFT), _koerper_r(th, LUFT + T_WAND)
+        secs.append(np.array([(ri, Z_UNTEN + T_WAND), (ri, U_OBEN), (ra, U_OBEN), (ra, Z_UNTEN)]))   # unten 45° innen hoch
+    ring = _loft(secs, thetas) ^ bt.B(-60.0, U_STOSS, -60.0, 200.0, 0.0, 200.0)
+    y0, y1 = U_STEG_Y
+    z0, z1 = U_STEG_Z
+    kappe = bt.hull(bt.B(U_STOSS - 12.0, U_STOSS - 11.9, -bt.WALL - LUFT - T_WAND, -bt.WALL - LUFT, z0, U_OBEN),
+                    bt.B(U_STEG_X[0], U_STOSS, -bt.WALL - LUFT - T_WAND, y1, z0, z0 + 2.8))
+    steg = bt.hull(bt.B(U_STEG_X[0], U_STEG_X[0] + 0.1, y0, y1, z0, z0 + 2.8), bt.B(U_STEG_X[0] + 10.0, U_STEG_X[1], y0, y1, z0, z1))
+    anlage = bt.hull(bt.B(U_STOSS + 0.6, U_STEG_X[1], -10.0, y0 + 0.1, 96.5, U_OBEN),
+                     bt.B(U_STOSS + 0.6, U_STEG_X[1], y0 - 0.1, y0 + 0.1, 94.6, U_OBEN))
+    seite = bt.U(kappe, steg, anlage)
+    # Auflage vorne innen bei der Ecke (Besitzer 23:45 / 23:49), neben der Deckelschraube (5, 5): von der Schürze nach hinten
+    seite = bt.U(seite, u_auflage_vorne())
+    seite = bt.U(seite, u_wulst_oben())
+    zt = Z_RING + 0.4
+    schaeft = bt._prisma([(U_STOSS - (zt - (Z_UNTEN - 1.0)) / 1.3 - U_SCHAEFT_LUFT, Z_UNTEN - 1.0), (U_STOSS + 60.0, Z_UNTEN - 1.0),
+                          (U_STOSS + 60.0, zt), (U_STOSS - U_SCHAEFT_LUFT, zt)], -50.0, -bt.WALL - LUFT + 0.3, "y")
+    u = bt.D(bt.U(ring, seite, _spiegel(seite)), schaeft, _spiegel(schaeft), _ohne_bohrungen(),
+             *u_schrauben_loecher(U_KERNLOCH, -8.0, 8.0))
+    _ROH["u"] = max(u.decompose(), key=lambda t: t.volume())
+    return _ROH["u"]
+
+
+def schrauben_modell():
+    """4 Kunststoffschrauben 3 × 10 (Kopf Ø 5,6 × 2,5 aussen an der Haubenwand) – nur für Bilder / Prüfung."""
+    s = []
+    for x, z in U_SCHRAUBEN:
+        s += [bt.CY(x, z, -9.6, -7.1, 5.6, 24), bt.CY(x, z, -7.2, 2.8, 3.0, 16)]
+    return bt.U(*s, *[_spiegel(m) for m in s])
+
+
+def band_modell(dicke=1.0):
+    """Gummiband (straff): Hülle aus Unterteil, Deckel und Haube bis zum Muldenboden der Bandhaken; liegt in der Mulde, innen
+    gerade quer über den Deckel, aussen zur Bodenkante, unter dem Boden durch."""
+    h = teil_regenhaube()
+    tub, lid = bt.teil_unterteil(), bt.v6_manifold("02_lid")
+    pts = []
+    for x in np.linspace(BAND_X[0], BAND_X[1], 5):
+        for m, zmax in ((tub, 999.0), (lid, 999.0), (h, MULDE_Z + 0.01)):
+            for pg in bt._perm(m, (1, 2, 0)).slice(float(x)).to_polygons():          # (y, z) bei x
+                pts += [tuple(map(float, q)) for q in pg if q[1] <= zmax]
+    from scipy.spatial import ConvexHull
+    P = np.array(pts)
+    hp = P[ConvexHull(P).vertices]
+    cs = mf.CrossSection([hp.tolist()])
+    ring = cs.offset(dicke, mf.JoinType.Round) - cs
+    band = mf.Manifold.extrude(ring, BAND_X[1] - BAND_X[0])               # (y, z, x) -> (x, y, z)
+    band = bt._perm(band, (2, 0, 1)).translate([BAND_X[0], 0, 0])
+    return band, hp
 
 
 # ---------------- Sichtkegel ----------------
@@ -357,7 +628,7 @@ SENSOREN = {
     "Lampe IR": ((13.8, -60.2, -17.0), (66.0, 41.0), 20.0),
 }
 SICHT_SCHWENK = (-45.0, -30.0, -15.0, 0.0, 15.0, 30.0, 45.0)
-SICHT_NEIGEN = (-20.0, -10.0, 0.0, 10.0, 20.0)
+SICHT_NEIGEN = (-20.0, -10.0, 0.0, 5.0)          # Besitzer 14.12. 21:21: Sicht nach oben gekürzt
 SICHT_L = 330.0
 
 
@@ -370,6 +641,42 @@ def sicht_pyramide(name, schwenk, neigen, extra=0.0):
     w = bt.kipp_nach_welt(np.array(pts), -neigen, schwenk)          # gleiche Drehrichtung wie beta7_pruefen.bewegt()
     spitze = bt.kipp_nach_welt(np.array([[x, y, z]]), -neigen, schwenk)[0]
     return mf.Manifold.hull_points(w.tolist()), spitze
+
+
+def sicht_weitwinkel(L=200.0):
+    """Weitwinkel (Camera Module 3 Wide, Stirnwand): Linse x −3,9 / y 66 / z 65, laut v6-Modell 12° nach OBEN geneigt (Kommentar
+    in v6_entwurf sagt «nach unten» – offen), Bildfeld 102° × 67°."""
+    a = math.radians(12.0)
+    o = np.array([-3.9, 66.0, 65.0])
+    ax = np.array([-math.cos(a), 0, math.sin(a)]); up = np.array([math.sin(a), 0, math.cos(a)]); ri = np.array([0.0, 1.0, 0.0])
+    th, tv = math.tan(math.radians(51.0)), math.tan(math.radians(33.5))
+    pts = [o + np.array([0, dy, dz]) for dy, dz in ((-4, 0), (4, 0), (0, -4), (0, 4))]
+    pts += [o + L * (ax + sy * th * ri + sz * tv * up) for sy in (-1, 1) for sz in (-1, 1)]
+    return mf.Manifold.hull_points([list(map(float, p)) for p in pts])
+
+
+def u_sicht_verlust(name, schwenk, neigen, z_oben=None, n_h=91, n_v=67):
+    """Strahlen (n_h × n_v über das Bildfeld), die ohne U-Teil frei ins Gelände gingen und vom U-Teil über z Z_RING abgedeckt
+    werden: (grösste Abdeckung in einer Bildspalte in Grad, Anteil der Bildfläche in %)."""
+    z_oben = U_OBEN if z_oben is None else z_oben
+    (x, y, z), (h, v), ap = SENSOREN[name]
+    H = np.radians(np.linspace(-h / 2, h / 2, n_h)); V = np.radians(np.linspace(-v / 2, v / 2, n_v))
+    HH, VV = np.meshgrid(H, V, indexing="ij")
+    d = np.stack([np.ones_like(HH), np.tan(HH), np.tan(VV)], -1).reshape(-1, 3)
+    o = bt.kipp_nach_welt(np.array([[x, y, z]]), -neigen, schwenk)[0]
+    r = bt.kipp_nach_welt(np.array([[x, y, z]]) + d, -neigen, schwenk) - o
+    r /= np.linalg.norm(r, axis=1, keepdims=True)
+    P = o[None, None, :] + r[:, None, :] * np.arange(1, 250, 0.5)[None, :, None]
+
+    def sd(off):
+        x0, x1, y0, y1, rr = -bt.WALL - off, bt.LX + bt.WALL_REAR + off, -bt.WALL - off, bt.LY + bt.WALL + off, 6.0 + off
+        qx = np.abs(P[..., 0] - (x0 + x1) / 2) - ((x1 - x0) / 2 - rr); qy = np.abs(P[..., 1] - (y0 + y1) / 2) - ((y1 - y0) / 2 - rr)
+        return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - rr
+    s0 = sd(0.0)
+    ring = (s0 > LUFT) & (s0 < LUFT + T_WAND) & (P[..., 2] > Z_RING) & (P[..., 2] < z_oben) & (P[..., 0] < U_STOSS)
+    koerper = ((s0 < 0) & (P[..., 2] < bt.LIDTOP)) | ((s0 < LUFT + T_WAND) & (P[..., 2] < Z_RING))
+    b = (ring.any(1) & ~koerper.any(1)).reshape(n_h, n_v)
+    return float((b.sum(1) * v / (n_v - 1)).max()), float(b.mean() * 100)
 
 
 def _koerper_huelle():
@@ -390,8 +697,8 @@ def sicht(name, schwenk, neigen, extra=0.0):
 
 
 def sicht_pruefen(haube, extra_max=12.0):
-    """je Sensor: Überschneidung (mm³) bei ±45° / ±20°, kleinster Abstand (mm) und Winkelreserve (Grad, um so viel könnte der
-    Kegel ringsum grösser sein, bevor er die Haube berührt)."""
+    """je Sensor: Überschneidung (mm³) bei Schwenken ±45° / Neigen −20 … +5°, kleinster Abstand (mm) und Winkelreserve (Grad, um so
+    viel könnte der Kegel ringsum grösser sein, bevor er die Haube berührt; negativ = angeschnitten, so viel kleiner wäre frei)."""
     erg = {}
     for name in SENSOREN:
         vol, gap, reserve, wo = 0.0, 99.0, 99.0, None
@@ -403,7 +710,13 @@ def sicht_pruefen(haube, extra_max=12.0):
                 if g < gap:
                     gap, wo = g, (s, k)
         # Winkelreserve in der engsten Stellung und den Grenzstellungen
-        for s, k in {wo, (45.0, 20.0), (-45.0, 20.0), (45.0, -20.0), (-45.0, -20.0), (0.0, 20.0)}:
+        for s, k in {wo, (45.0, 5.0), (-45.0, 5.0), (45.0, -20.0), (-45.0, -20.0), (0.0, 5.0)}:
+            if (sicht(name, s, k) ^ haube).volume() >= 1e-3:          # angeschnitten: um wie viel müsste der Kegel kleiner sein?
+                lo, hi = -extra_max, 0.0
+                for _ in range(8):
+                    m = 0.5 * (lo + hi)
+                    lo, hi = (lo, m) if (sicht(name, s, k, m) ^ haube).volume() >= 1e-3 else (m, hi)
+                reserve = min(reserve, lo); continue
             lo, hi = 0.0, extra_max
             if (sicht(name, s, k, hi) ^ haube).volume() < 1e-3:
                 reserve = min(reserve, hi); continue

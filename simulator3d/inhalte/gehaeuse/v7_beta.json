@@ -1,15 +1,15 @@
 {
- "_hinweis": "Gehäuse v7 BETA-1 (ungetestet) für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd mit den Daten aus 639vg) und im Simulator (werkstatt_v6.gd, Linie «v7»). Eigene Linie neben v6 (Standard, bleibt Byte für Byte): Tag geh7-beta-N, Ordner hardware/gehaeuse_v7_beta/, Modell gehaeuse_v7_beta.glb. Quelle der Teile: hardware/gehaeuse/Quellcode/beta7/ (beta7_teile.py, beta7_transport.py; Paket beta7_paket.py). Beta-1 = ohne Teil 42 Regenhaube (Beta-2 nach OK des Besitzers). Entscheide des Besitzers 14.12.2026 19:16 / 21:38 / 21:44 / 21:48. Von Hand gepflegt, 5 Sprachen; danach werkzeuge/gehaeuse_v7_beta.py --daten (MoveEye-Teil 639vg).",
+ "_hinweis": "Gehäuse v7 BETA-2 (ungetestet) für die Werkstatt «Bauen» in MoveEye (/build, Teil 639wd mit den Daten aus 639vg) und im Simulator (werkstatt_v6.gd, Linie «v7»). Eigene Linie neben v6 (Standard, bleibt Byte für Byte): Tag geh7-beta-N, Ordner hardware/gehaeuse_v7_beta/, Modell gehaeuse_v7_beta.glb. Quelle der Teile: hardware/gehaeuse/Quellcode/beta7/ (beta7_teile.py, beta7_transport.py; Paket beta7_paket.py). Beta-1 = ohne Teil 42 Regenhaube; Beta-2 = mit Regenhaube 42 + U-Teil 45 (Form beta7_haube.py, Besitzer 15.12.2026 08:41, Freigabe 09:16). Entscheide des Besitzers 14.12.2026 19:16 / 21:38 / 21:44 / 21:48, 15.12.2026 08:45 / 09:16. Von Hand gepflegt, 5 Sprachen; danach werkzeuge/gehaeuse_v7_beta.py --daten (MoveEye-Teil 639vg).",
  "id": "v7beta",
  "linie": "v7",
- "stand": "14.12.2026",
+ "stand": "15.12.2026",
  "zip_ordner": "MoveEye_Gehaeuse_v7_Beta",
  "download": {
-  "tag": "geh7-beta-1",
+  "tag": "geh7-beta-2",
   "datei": "MoveEye_Gehaeuse_v7_Beta.zip",
-  "groesse": 15400087,
-  "sha256": "42a8357558716baf2dee0d442b4c2e2743c991aa6e9b2530b144d5e1525fd497",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-1/MoveEye_Gehaeuse_v7_Beta.zip"
+  "groesse": 25379445,
+  "sha256": "c5d467a615c438682250a9d41f8f1cb8a095043cbd546de0fa86b3fa441875b1",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-2/MoveEye_Gehaeuse_v7_Beta.zip"
  },
  "titel": {
   "de": "Gehäuse v7 Beta (ungetestet)",
@@ -19,18 +19,18 @@
   "rm": "Chascha v7 beta (betg testada)"
  },
  "hinweis": {
-  "de": "Beta – ungetestet. Gehäuse v7 Beta-1: noch kein Teil ist gedruckt oder zusammengebaut. Gehäuse v6 bleibt der Standard. Vor dem Druck die Punkte unten nachmessen und zuerst ein Probestück drucken (z. B. Teil 16 oder 02). Ohne Regenhaube 42 (kommt mit Beta-2).",
-  "en": "Beta – untested. Case v7 beta-1: no part has been printed or assembled yet. Case v6 stays the standard. Before printing, measure the points below and print a test piece first (e.g. part 16 or 02). Without rain hood 42 (comes with beta-2).",
-  "fr": "Bêta – non testé. Boîtier v7 bêta-1 : aucune pièce n'a encore été imprimée ni assemblée. Le boîtier v6 reste le standard. Avant d'imprimer, mesurer les points ci-dessous et imprimer d'abord une pièce d'essai (p. ex. pièce 16 ou 02). Sans capot de pluie 42 (vient avec la bêta-2).",
-  "it": "Beta – non testata. Custodia v7 beta-1: nessun pezzo è ancora stato stampato o montato. La custodia v6 resta lo standard. Prima di stampare misurare i punti qui sotto e stampare prima un pezzo di prova (p. es. pezzo 16 o 02). Senza cappa antipioggia 42 (arriva con la beta-2).",
-  "rm": "Beta – betg testada. Chascha v7 beta-1: anc nagina part n'è stampada u montada. La chascha v6 resta il standard. Avant stampar mesirar ils puncts sutvart e stampar l'emprim in toc d'emprova (p. ex. part 16 u 02). Senza chapitscha da plievgia 42 (vegn cun la beta-2)."
+  "de": "Beta – ungetestet. Gehäuse v7 Beta-2: noch kein Teil ist gedruckt oder zusammengebaut. Gehäuse v6 bleibt der Standard. Vor dem Druck die Punkte unten nachmessen und zuerst ein Probestück drucken (z. B. Teil 16 oder 02). Neu in Beta-2: Regenhaube 42 mit U-Teil 45 und Gummiband.",
+  "en": "Beta – untested. Case v7 beta-2: no part has been printed or assembled yet. Case v6 stays the standard. Before printing, measure the points below and print a test piece first (e.g. part 16 or 02). New in beta-2: rain hood 42 with U-part 45 and rubber band.",
+  "fr": "Bêta – non testé. Boîtier v7 bêta-2 : aucune pièce n'a encore été imprimée ni assemblée. Le boîtier v6 reste le standard. Avant d'imprimer, mesurer les points ci-dessous et imprimer d'abord une pièce d'essai (p. ex. pièce 16 ou 02). Nouveau dans la bêta-2 : capot de pluie 42 avec pièce en U 45 et élastique.",
+  "it": "Beta – non testata. Custodia v7 beta-2: nessun pezzo è ancora stato stampato o montato. La custodia v6 resta lo standard. Prima di stampare misurare i punti qui sotto e stampare prima un pezzo di prova (p. es. pezzo 16 o 02). Nuovo nella beta-2: cappa antipioggia 42 con pezzo a U 45 ed elastico.",
+  "rm": "Beta – betg testada. Chascha v7 beta-2: anc nagina part n'è stampada u montada. La chascha v6 resta il standard. Avant stampar mesirar ils puncts sutvart e stampar l'emprim in toc d'emprova (p. ex. part 16 u 02). Nov en la beta-2: chapitscha da plievgia 42 cun la part en U 45 ed il bindel da gumma."
  },
  "masse": {
-  "de": "Unterteil aussen ca. 172 × 153 × 88 mm (mit Lüftungshauben, Tropfleiste und Tropfnase; ohne Deckel und Kopf), Kopf 66 × 64 mm; jedes Teil passt aufs Bett des X2D",
-  "en": "Lower part outside about 172 × 153 × 88 mm (with vent hoods, drip strip and drip nose; without lid and head), head 66 × 64 mm; every part fits the bed of the X2D",
-  "fr": "Partie inférieure extérieure env. 172 × 153 × 88 mm (avec capots d'aération, larmier et nez de goutte ; sans couvercle ni tête), tête 66 × 64 mm ; chaque pièce tient sur le plateau de la X2D",
-  "it": "Parte inferiore esterna circa 172 × 153 × 88 mm (con cappe di aerazione, gocciolatoio e naso rompigoccia; senza coperchio e testa), testa 66 × 64 mm; ogni pezzo sta sul piatto della X2D",
-  "rm": "Part sut dadora circa 172 × 153 × 88 mm (cun chapitschas da ventilaziun, lista da guttas e nas da guttas; senza cuvertgel e chau), chau 66 × 64 mm; mintga part ha plaz sin il letg da la X2D"
+  "de": "Unterteil aussen ca. 172 × 153 × 88 mm (mit Lüftungshauben, Tropfleiste und Tropfnase; ohne Deckel und Kopf), Kopf 66 × 64 mm; jedes Teil passt aufs Bett des X2D; Regenhaube 42 ca. 249 × 232 × 153 mm (braucht eine ganze Platte)",
+  "en": "Lower part outside about 172 × 153 × 88 mm (with vent hoods, drip strip and drip nose; without lid and head), head 66 × 64 mm; every part fits the bed of the X2D; rain hood 42 about 249 × 232 × 153 mm (needs a whole plate)",
+  "fr": "Partie inférieure extérieure env. 172 × 153 × 88 mm (avec capots d'aération, larmier et nez de goutte ; sans couvercle ni tête), tête 66 × 64 mm ; chaque pièce tient sur le plateau de la X2D ; capot de pluie 42 env. 249 × 232 × 153 mm (occupe un plateau entier)",
+  "it": "Parte inferiore esterna circa 172 × 153 × 88 mm (con cappe di aerazione, gocciolatoio e naso rompigoccia; senza coperchio e testa), testa 66 × 64 mm; ogni pezzo sta sul piatto della X2D; cappa antipioggia 42 circa 249 × 232 × 153 mm (occupa un piatto intero)",
+  "rm": "Part sut dadora circa 172 × 153 × 88 mm (cun chapitschas da ventilaziun, lista da guttas e nas da guttas; senza cuvertgel e chau), chau 66 × 64 mm; mintga part ha plaz sin il letg da la X2D; chapitscha da plievgia 42 circa 249 × 232 × 153 mm (dovra ina platta entira)"
  },
  "ersetzt_nicht": {
   "de": "Elektronik: Pi 5, X1206, Kameras, Servos, PCA9685, Lautsprecher, Sensoren. Verkabeln, Software, Inbetriebnahme, Fehlersuche und Wartung: die Reiter in Bauen. Gehäuse v6 (Standard) bleibt unverändert und wählbar.",
@@ -88,14 +88,21 @@
    "fr": "Capot de transport 34 bêta sans pattes (sinon comme la v6), bord avant 1,5 mm plus court ; petit capot de pluie 43 comme espace réservé.",
    "it": "Cappa da trasporto 34 beta senza linguette (altrimenti come la v6), bordo anteriore 1,5 mm più corto; piccola cappa antipioggia 43 come segnaposto.",
    "rm": "Chapitscha da transport 34 beta senza lattas (uschiglio sco v6), ur davant 1,5 mm pli curt; pitschna chapitscha da plievgia 43 sco plazzaplazza."
+  },
+  {
+   "de": "Regenhaube 42 (Beta-2): Dachrand rundum ca. 115 mm um die Drehachse, seitlich nur so weit offen wie die Sichtkegel (Schwenken ±45°, Neigen −20 … +5°) + 3 mm, Randwulst, Tropfkanten; hält mit einem Gummiband (10 mm) in zwei Bandhaken mit Mulde – keine Schrauben am Gehäuse. U-Teil vorne 45 mit 4 Kunststoffschrauben 3 × 10 an der Haube.",
+   "en": "Rain hood 42 (beta-2): roof edge all round about 115 mm from the pan axis, open at the sides only as far as the view cones (pan ±45°, tilt −20 … +5°) + 3 mm, edge bead, drip edges; held by a rubber band (10 mm) in two band hooks with a recess – no screws on the case. Front U-part 45 fixed to the hood with 4 plastic screws 3 × 10.",
+   "fr": "Capot de pluie 42 (bêta-2) : bord du toit tout autour à env. 115 mm de l'axe de rotation, ouvert sur les côtés seulement autant que les cônes de vue (pivot ±45°, inclinaison −20 … +5°) + 3 mm, bourrelet, larmiers ; tenu par un élastique (10 mm) dans deux crochets avec creux – pas de vis sur le boîtier. Pièce en U avant 45 fixée au capot avec 4 vis plastique 3 × 10.",
+   "it": "Cappa antipioggia 42 (beta-2): bordo del tetto tutt'intorno a circa 115 mm dall'asse di rotazione, aperta ai lati solo quanto i coni di visuale (rotazione ±45°, inclinazione −20 … +5°) + 3 mm, bordino, gocciolatoi; tenuta da un elastico (10 mm) in due ganci con incavo – nessuna vite sulla custodia. Pezzo a U anteriore 45 fissato alla cappa con 4 viti in plastica 3 × 10.",
+   "rm": "Chapitscha da plievgia 42 (beta-2): ur dal tetg dapertut circa 115 mm da l'axa da rotaziun, da las varts averta mo uschè lunsch sco ils cuns da vista (rotar ±45°, inclinar −20 … +5°) + 3 mm, bordura, urs da guttas; tegnida dad in bindel da gumma (10 mm) en dus crochets cun cavitad – nagins scrauvs vi da la chascha. Part en U davant 45 fixada a la chapitscha cun 4 scrauvs da plastic 3 × 10."
   }
  ],
  "nicht_dabei": {
-  "de": "Teil 42 Regenhaube (kommt als Beta-2 nach dem OK des Besitzers) – auch keine Dome oder Schrauben am Unterteil für ihre Befestigung (erst nach Freigabe).",
-  "en": "Part 42 rain hood (comes as beta-2 after the owner's OK) – and no domes or screws on the lower part to fix it (only after approval).",
-  "fr": "Pièce 42 capot de pluie (vient comme bêta-2 après l'accord du propriétaire) – et pas de dômes ni de vis sur la partie inférieure pour la fixer (seulement après validation).",
-  "it": "Pezzo 42 cappa antipioggia (arriva come beta-2 dopo l'OK del proprietario) – e nessun duomo né vite sulla parte inferiore per fissarla (solo dopo l'approvazione).",
-  "rm": "Part 42 chapitscha da plievgia (vegn sco beta-2 suenter il OK dal possessur) – e naginas cupolas u scrauvs vi da la part sut per la fixar (pir suenter l'approvaziun)."
+  "de": "Keine Dome oder Schrauben am Unterteil für die Regenhaube 42 (nicht freigegeben) – die Haube hält nur mit dem Gummiband in den Bandhaken.",
+  "en": "No domes or screws on the lower part for rain hood 42 (not approved) – the hood is held only by the rubber band in the band hooks.",
+  "fr": "Pas de dômes ni de vis sur la partie inférieure pour le capot de pluie 42 (pas validé) – le capot tient seulement avec l'élastique dans les crochets.",
+  "it": "Nessun duomo né vite sulla parte inferiore per la cappa antipioggia 42 (non approvato) – la cappa tiene solo con l'elastico nei ganci.",
+  "rm": "Naginas cupolas u scrauvs vi da la part sut per la chapitscha da plievgia 42 (betg approvà) – la chapitscha tegna mo cun il bindel da gumma en ils crochets."
  },
  "nachmessen": [
   {
@@ -195,6 +202,41 @@
    "fr": "Ventilateur et Pi 5 (tour 12) : position des 2 trous Ø3 du refroidisseur sur votre Pi (selon le plan 6 mm vers l'intérieur à côté du trou de fixation près de la microSD / USB-C et de celui près de l'USB 2 / GPIO), ventilateur 30 × 30 × 7,5 (entraxe 24, trous Ø3,3 – traversent-ils entièrement ?) et longueur du câble jusqu'à FAN. Imprimer d'abord la pièce 20 seule et essayer les clips.",
    "it": "Ventola e Pi 5 (giro 12): posizione dei 2 fori Ø3 del dissipatore sul proprio Pi (secondo il disegno 6 mm verso l'interno accanto al foro di fissaggio vicino a microSD / USB-C e a quello vicino a USB 2 / GPIO), ventola 30 × 30 × 7,5 (interasse 24, fori Ø3,3 – passano da parte a parte?) e lunghezza del cavo fino a FAN. Stampare prima solo il pezzo 20 e provare gli innesti.",
    "rm": "Ventilatur e Pi 5 (runda 12): posiziun da las 2 rusnas Ø3 dal sfradentader sin l'agen Pi (tenor il dissegn 6 mm vers l'intern sper la rusna da fixaziun tar la microSD / USB-C e quella tar l'USB 2 / GPIO), ventilatur 30 × 30 × 7,5 (distanza da las rusnas 24, rusnas Ø3,3 – van ellas tras dal tut?) e lunghezza dal cabel fin FAN. Stampar l'emprim mo la part 20 ed empruvar ils clips."
+  },
+  {
+   "de": "Bandzug des Gummibands (Regenhaube 42): Umfang straff aus dem Modell ca. 535 mm (ums Gehäuse, über den Deckel, durch die Mulden der beiden Bandhaken); als Ring ca. 480 mm angenommen (ca. 10 % Vorspannung, ANNAHME). Am Gerät prüfen: Haube wackelt nicht, Band bleibt in der Mulde, drückt nicht auf Kammklemme oder Kabel.",
+   "en": "Tension of the rubber band (rain hood 42): taut length from the model about 535 mm (around the case, over the lid, through the recesses of both band hooks); assumed as a ring of about 480 mm (about 10 % pre-tension, ASSUMPTION). Check on the device: the hood does not wobble, the band stays in the recess and does not press on the comb clamp or cables.",
+   "fr": "Tension de l'élastique (capot de pluie 42) : longueur tendue selon le modèle env. 535 mm (autour du boîtier, sur le couvercle, dans les creux des deux crochets) ; supposé en anneau d'env. 480 mm (env. 10 % de prétension, HYPOTHÈSE). Vérifier sur l'appareil : le capot ne bouge pas, l'élastique reste dans le creux et n'appuie pas sur le serre-câbles ni sur les câbles.",
+   "it": "Tensione dell'elastico (cappa antipioggia 42): lunghezza tesa dal modello circa 535 mm (attorno alla custodia, sopra il coperchio, negli incavi dei due ganci); ipotizzato come anello di circa 480 mm (circa 10 % di pretensione, IPOTESI). Verificare sull'apparecchio: la cappa non traballa, l'elastico resta nell'incavo e non preme sul fermacavi né sui cavi.",
+   "rm": "Tensiun dal bindel da gumma (chapitscha da plievgia 42): lunghezza tendida tenor il model circa 535 mm (enturn la chascha, sur il cuvertgel, tras las cavitads dals dus crochets); supponì sco anè da circa 480 mm (circa 10 % pretensiun, SUPPOSIZIUN). Controllar vi da l'apparat: la chapitscha na sbalunza betg, il bindel resta en la cavitad e na smatga betg sin la serra-cabels u sin ils cabels."
+  },
+  {
+   "de": "Schraubhalt der 4 Kunststoffschrauben 3 × 10 (U-Teil 45 an Regenhaube 42): Kernloch Ø 2,5 im PETG, Durchgang Ø 3,4 in der Haube – zuerst an einem Probestück eindrehen: hält das Gewinde, reisst der Steg nicht?",
+   "en": "Hold of the 4 plastic screws 3 × 10 (U-part 45 to rain hood 42): pilot hole Ø 2.5 in PETG, clearance hole Ø 3.4 in the hood – first screw one into a test piece: does the thread hold, does the web not crack?",
+   "fr": "Tenue des 4 vis plastique 3 × 10 (pièce en U 45 sur le capot de pluie 42) : avant-trou Ø 2,5 dans le PETG, passage Ø 3,4 dans le capot – visser d'abord dans une pièce d'essai : le filet tient-il, la nervure ne se fend-elle pas ?",
+   "it": "Tenuta delle 4 viti in plastica 3 × 10 (pezzo a U 45 sulla cappa antipioggia 42): preforo Ø 2,5 nel PETG, foro passante Ø 3,4 nella cappa – avvitare prima in un pezzo di prova: il filetto tiene, la nervatura non si crepa?",
+   "rm": "Tegn dals 4 scrauvs da plastic 3 × 10 (part en U 45 vi da la chapitscha da plievgia 42): fora da nuc Ø 2,5 en il PETG, fora da passadi Ø 3,4 en la chapitscha – l'emprim scrauvar en in toc d'emprova: tegna il filet, na sfenda la rista betg?"
+  },
+  {
+   "de": "U-Teil 45 im Bild: beim Neigen −20° verdeckt es den Blick knapp vors Gerät – beim Wärmebild bis ca. 8° am unteren Bildrand, beim Lichtkegel der Lampe IR ca. 6,8° (aus dem Modell, bei Schwenken ±45°). Am Gerät im Bild prüfen.",
+   "en": "U-part 45 in the picture: when tilted −20° it covers the view just in front of the device – for the thermal camera up to about 8° at the lower edge of the picture, for the light cone of the IR lamp about 6.8° (from the model, at pan ±45°). Check in the picture on the device.",
+   "fr": "Pièce en U 45 dans l'image : à l'inclinaison −20°, elle masque la vue juste devant l'appareil – pour la caméra thermique jusqu'à env. 8° au bord inférieur de l'image, pour le cône de la lampe IR env. 6,8° (selon le modèle, au pivot ±45°). Vérifier dans l'image sur l'appareil.",
+   "it": "Pezzo a U 45 nell'immagine: con inclinazione −20° copre la vista appena davanti all'apparecchio – per la termocamera fino a circa 8° al bordo inferiore dell'immagine, per il cono della lampada IR circa 6,8° (dal modello, con rotazione ±45°). Verificare nell'immagine sull'apparecchio.",
+   "rm": "Part en U 45 en il maletg: tar inclinar −20° cuvra ella la vista gist davant l'apparat – tar la camera termica fin circa 8° a l'ur sut dal maletg, tar il cun da glisch da la lampa IR circa 6,8° (tenor il model, tar rotar ±45°). Controllar en il maletg vi da l'apparat."
+  },
+  {
+   "de": "Lampe weiss: beim Neigen +5° oben ca. 3,6° von der Dachkante der Regenhaube angeschnitten (aus dem Modell) – Lichtbild bei Nacht prüfen.",
+   "en": "White lamp: when tilted +5° about 3.6° are cut off at the top by the roof edge of the rain hood (from the model) – check the light pattern at night.",
+   "fr": "Lampe blanche : à l'inclinaison +5°, env. 3,6° sont coupés en haut par le bord du toit du capot de pluie (selon le modèle) – vérifier l'éclairage de nuit.",
+   "it": "Lampada bianca: con inclinazione +5° circa 3,6° sono tagliati in alto dal bordo del tetto della cappa antipioggia (dal modello) – verificare il fascio di luce di notte.",
+   "rm": "Lampa alva: tar inclinar +5° vegnan circa 3,6° tagliads giusura da l'ur dal tetg da la chapitscha da plievgia (tenor il model) – controllar la glisch da notg."
+  },
+  {
+   "de": "Lichtkegel der Lampen (weiss, IR) für die Regenhaube nur angenommen: wie das Bildfeld der Kamera, 66° × 41° (ANNAHME; mit den Linsen 35° wohl schmaler). Prüfen, ob die Haube Licht abschattet.",
+   "en": "Light cones of the lamps (white, IR) for the rain hood only assumed: like the picture field of the camera, 66° × 41° (ASSUMPTION; with the 35° lenses probably narrower). Check whether the hood shades light.",
+   "fr": "Cônes de lumière des lampes (blanche, IR) pour le capot de pluie seulement supposés : comme le champ de la caméra, 66° × 41° (HYPOTHÈSE ; avec les lentilles 35° sans doute plus étroits). Vérifier si le capot fait de l'ombre.",
+   "it": "Coni di luce delle lampade (bianca, IR) per la cappa antipioggia solo ipotizzati: come il campo della fotocamera, 66° × 41° (IPOTESI; con le lenti da 35° probabilmente più stretti). Verificare se la cappa fa ombra.",
+   "rm": "Cuns da glisch da las lampas (alva, IR) per la chapitscha da plievgia mo supponids: sco il champ dal maletg da la camera, 66° × 41° (SUPPOSIZIUN; cun las lentas 35° probablamain pli stretgs). Controllar sche la chapitscha fa umbriva."
   }
  ],
  "dokumente": [
@@ -831,6 +873,32 @@
    "v6": true
   },
   {
+   "nr": "42",
+   "modell": "regenhaube",
+   "datei": "STL/MoveEye_v7-Beta_42_Regenhaube.stl",
+   "stueck": 1,
+   "material": "PETG / ASA",
+   "fuellung": "15 %, 3",
+   "stuetzen": false,
+   "g": 280,
+   "h": 11.0,
+   "name": {
+    "de": "Regenhaube (Gummiband in den Bandhaken, Seiten nur so weit offen wie die Sichtkegel)",
+    "en": "Rain hood (rubber band in the band hooks, sides open only as far as the view cones)",
+    "fr": "Capot de pluie (élastique dans les crochets, côtés ouverts seulement autant que les cônes de vue)",
+    "it": "Cappa antipioggia (elastico nei ganci, lati aperti solo quanto i coni di visuale)",
+    "rm": "Chapitscha da plievgia (bindel da gumma en ils crochets, varts avertas mo uschè lunsch sco ils cuns da vista)"
+   },
+   "liegt": {
+    "de": "Dachfläche unten (umgedreht, 2° gekippt), ohne Stützen; braucht das ganze Bett mit einer Düse (Platte K)",
+    "en": "roof surface down (upside down, tilted 2°), without supports; needs the whole bed with one nozzle (plate K)",
+    "fr": "surface du toit en bas (retourné, incliné de 2°), sans supports ; occupe tout le plateau avec une buse (plateau K)",
+    "it": "superficie del tetto in basso (capovolta, inclinata di 2°), senza supporti; occupa tutto il piatto con un ugello (piatto K)",
+    "rm": "surfatscha dal tetg engiu (volvida, pendenta 2°), senza puntels; dovra l'entir letg cun ina dischetta (platta K)"
+   },
+   "neu": true
+  },
+  {
    "nr": "43",
    "datei": "STL/MoveEye_v7-Beta_43_Regenhaube_klein_Platzhalter.stl",
    "stueck": 1,
@@ -877,6 +945,32 @@
     "fr": "tête en bas",
     "it": "testa in basso",
     "rm": "chau engiu"
+   },
+   "neu": true
+  },
+  {
+   "nr": "45",
+   "modell": "u_teil",
+   "datei": "STL/MoveEye_v7-Beta_45_Regenhaube_U_Teil_vorne.stl",
+   "stueck": 1,
+   "material": "PETG / ASA",
+   "fuellung": "15 %, 3",
+   "stuetzen": false,
+   "g": 27,
+   "h": 1.3,
+   "name": {
+    "de": "U-Teil vorne zur Regenhaube (4 Kunststoffschrauben 3 × 10 an 42)",
+    "en": "Front U-part for the rain hood (4 plastic screws 3 × 10 to 42)",
+    "fr": "Pièce en U avant du capot de pluie (4 vis plastique 3 × 10 sur 42)",
+    "it": "Pezzo a U anteriore della cappa antipioggia (4 viti in plastica 3 × 10 su 42)",
+    "rm": "Part en U davant per la chapitscha da plievgia (4 scrauvs da plastic 3 × 10 vi da 42)"
+   },
+   "liegt": {
+    "de": "auf der Stirnfläche, ohne Stützen",
+    "en": "on its front face, without supports",
+    "fr": "sur la face avant, sans supports",
+    "it": "sulla faccia anteriore, senza supporti",
+    "rm": "sin la fatscha davant, senza puntels"
    },
    "neu": true
   }
@@ -1049,6 +1143,13 @@
    "fr": "Fiche du ventilateur sur FAN",
    "it": "Spina della ventola su FAN",
    "rm": "Plug dal ventilatur sin FAN"
+  },
+  "gummiband": {
+   "de": "Gummiband 10 mm (Regenhaube)",
+   "en": "Rubber band 10 mm (rain hood)",
+   "fr": "Élastique 10 mm (capot de pluie)",
+   "it": "Elastico 10 mm (cappa antipioggia)",
+   "rm": "Bindel da gumma 10 mm (chapitscha da plievgia)"
   }
  },
  "platten": [
@@ -1147,14 +1248,30 @@
     "37"
    ],
    "material": "ASA"
+  },
+  {
+   "id": "K",
+   "datei": "Platten/MoveEye_v7-Beta_Platte_K_Regenhaube.3mf",
+   "teile": [
+    "42"
+   ],
+   "material": "PETG / ASA"
+  },
+  {
+   "id": "L",
+   "datei": "Platten/MoveEye_v7-Beta_Platte_L_U_Teil.3mf",
+   "teile": [
+    "45"
+   ],
+   "material": "PETG / ASA"
   }
  ],
  "druck_hinweis": {
-  "de": "Bambu Lab X2D, Düse 0,4, Schicht 0,2. Filament und Druckzeit grob geschätzt (ca. 983 g, ca. 61 h, ohne Halter seitlich 18). Zuerst ein Probestück.",
-  "en": "Bambu Lab X2D, nozzle 0.4, layer 0.2. Filament and print time roughly estimated (about 983 g, about 61 h, without side holder 18). Print a test piece first.",
-  "fr": "Bambu Lab X2D, buse 0,4, couche 0,2. Filament et durée d'impression estimés grossièrement (env. 983 g, env. 61 h, sans support latéral 18). D'abord une pièce d'essai.",
-  "it": "Bambu Lab X2D, ugello 0,4, strato 0,2. Filamento e tempo di stampa stimati grossolanamente (circa 983 g, circa 61 h, senza supporto laterale 18). Prima un pezzo di prova.",
-  "rm": "Bambu Lab X2D, piz 0,4, strat 0,2. Filament e temp da stampa stimads grossamain (circa 983 g, circa 61 h, senza tegnider lateral 18). L'emprim in toc d'emprova."
+  "de": "Bambu Lab X2D, Düse 0,4, Schicht 0,2. Filament und Druckzeit grob geschätzt (ca. 1290 g, ca. 73 h, ohne Halter seitlich 18). Zuerst ein Probestück.",
+  "en": "Bambu Lab X2D, nozzle 0.4, layer 0.2. Filament and print time roughly estimated (about 1290 g, about 73 h, without side holder 18). Print a test piece first.",
+  "fr": "Bambu Lab X2D, buse 0,4, couche 0,2. Filament et durée d'impression estimés grossièrement (env. 1290 g, env. 73 h, sans support latéral 18). D'abord une pièce d'essai.",
+  "it": "Bambu Lab X2D, ugello 0,4, strato 0,2. Filamento e tempo di stampa stimati grossolanamente (circa 1290 g, circa 73 h, senza supporto laterale 18). Prima un pezzo di prova.",
+  "rm": "Bambu Lab X2D, piz 0,4, strat 0,2. Filament e temp da stampa stimads grossamain (circa 1290 g, circa 73 h, senza tegnider lateral 18). L'emprim in toc d'emprova."
  },
  "einkauf": [
   {
@@ -1622,6 +1739,34 @@
     "it": "Servo FeeTech FT90M 280° (rotazione, nel coperchio 02) e servo SG90 (inclinazione, nella testa 06) invece di 2 × MG90S – tipo di servo in MoveEye: «FeeTech FT90M 280°»",
     "rm": "Servo FeeTech FT90M 280° (volver, en il cuvertgel 02) e servo SG90 (inclinar, en il chau 06) empè da 2 × MG90S – tip da servo en MoveEye: «FeeTech FT90M 280°»"
    }
+  },
+  {
+   "id": "kschraube3x10",
+   "menge": "4",
+   "preis": 3,
+   "schaetzung": true,
+   "gruppe": "v6",
+   "name": {
+    "de": "Kunststoffschraube 3 × 10 (selbstformend für Kunststoff, z. B. PT / Delta PT, Linsen- oder Flachkopf) – U-Teil 45 an Regenhaube 42",
+    "en": "Plastic screw 3 × 10 (thread-forming for plastic, e.g. PT / Delta PT, pan or flat head) – U-part 45 to rain hood 42",
+    "fr": "Vis pour plastique 3 × 10 (autoformeuse, p. ex. PT / Delta PT, tête bombée ou plate) – pièce en U 45 sur le capot de pluie 42",
+    "it": "Vite per plastica 3 × 10 (autoformante, p. es. PT / Delta PT, testa bombata o piatta) – pezzo a U 45 sulla cappa antipioggia 42",
+    "rm": "Scrauv per plastic 3 × 10 (autoformanta, p. ex. PT / Delta PT, chau bumbà u plat) – part en U 45 vi da la chapitscha da plievgia 42"
+   }
+  },
+  {
+   "id": "gummiband",
+   "menge": "0,6 m",
+   "preis": 3,
+   "schaetzung": true,
+   "gruppe": "v6",
+   "name": {
+    "de": "Gummiband (Flachgummi) ca. 10 mm breit, ca. 0,6 m – für die Regenhaube 42 als Ring ca. 480 mm (Länge aus dem Modell, ANNAHME)",
+    "en": "Rubber band (flat elastic) about 10 mm wide, about 0.6 m – for rain hood 42 as a ring of about 480 mm (length from the model, ASSUMPTION)",
+    "fr": "Élastique plat env. 10 mm de large, env. 0,6 m – pour le capot de pluie 42 en anneau d'env. 480 mm (longueur selon le modèle, HYPOTHÈSE)",
+    "it": "Elastico piatto largo circa 10 mm, circa 0,6 m – per la cappa antipioggia 42 come anello di circa 480 mm (lunghezza dal modello, IPOTESI)",
+    "rm": "Bindel da gumma (plat) circa 10 mm lad, circa 0,6 m – per la chapitscha da plievgia 42 sco anè da circa 480 mm (lunghezza tenor il model, SUPPOSIZIUN)"
+   }
   }
  ],
  "einkauf_ohne": [
@@ -1653,11 +1798,11 @@
  ],
  "_einkauf_ohne_hinweis": "Entscheid des Besitzers 08.12.2026 (F8): Einträge der Grundliste (bau.json «bom»), die bei v6 NICHT bestellt werden (ersetzt durch eine Zeile in «einkauf» oder bei v6 nicht gebraucht). Die 5.4-Liste bleibt unverändert. «ersetzt» an einer einkauf-Zeile: sie steht nur in den Paketen, die den ersetzten Eintrag haben, an seiner Stelle (z. B. Netzteil nur ohne Akku, Ladequelle und Solar-Regler nur mit Akku; Besitzer 08.12.2026 12:15). «noch_offen»: nicht in der Summe (noch nicht bestellen). v7 Beta: wie v6, dazu «servo» (2 × MG90S → FT90M + SG90, Zeile «ft90m»).",
  "einkauf_hinweis": {
-  "de": "Alles für ein Gerät mit Gehäuse v7 Beta in einer Liste: Elektronik und Gehäuseteile, je Paket (Basis / Komplett / Autark). Preise CHF ohne MWST, Händlerangaben vom 01.12.2026 oder Schätzung (≈). Filament: PETG ca. 0,44 kg, dazu ASA und TPU.",
-  "en": "Everything for a device with case v7 beta in one list: electronics and case parts, per package (Basic / Complete / Autonomous). Prices CHF without VAT, shop prices of 01.12.2026 or estimate (≈). Filament: PETG about 0.44 kg, plus ASA and TPU.",
-  "fr": "Tout pour un appareil avec le boîtier v7 bêta en une liste : électronique et pièces du boîtier, par kit (Base / Complet / Autonome). Prix CHF hors TVA, prix du revendeur du 01.12.2026 ou estimation (≈). Filament : PETG env. 0,44 kg, plus ASA et TPU.",
-  "it": "Tutto per un apparecchio con la custodia v7 beta in una lista: elettronica e parti della custodia, per pacchetto (Base / Completo / Autonomo). Prezzi CHF senza IVA, prezzi del rivenditore del 01.12.2026 o stima (≈). Filamento: PETG circa 0,44 kg, più ASA e TPU.",
-  "rm": "Tut per in apparat cun la chascha v7 beta en ina glista: electronica e parts da la chascha, per pachet (Basa / Cumplet / Autarc). Pretschs CHF senza TPV, pretschs dal commerziant dals 01.12.2026 u stima (≈). Filament: PETG circa 0,44 kg, ultra da quai ASA e TPU."
+  "de": "Alles für ein Gerät mit Gehäuse v7 Beta in einer Liste: Elektronik und Gehäuseteile, je Paket (Basis / Komplett / Autark). Preise CHF ohne MWST, Händlerangaben vom 01.12.2026 oder Schätzung (≈). Filament: PETG ca. 0,75 kg, dazu ASA und TPU.",
+  "en": "Everything for a device with case v7 beta in one list: electronics and case parts, per package (Basic / Complete / Autonomous). Prices CHF without VAT, shop prices of 01.12.2026 or estimate (≈). Filament: PETG about 0.75 kg, plus ASA and TPU.",
+  "fr": "Tout pour un appareil avec le boîtier v7 bêta en une liste : électronique et pièces du boîtier, par kit (Base / Complet / Autonome). Prix CHF hors TVA, prix du revendeur du 01.12.2026 ou estimation (≈). Filament : PETG env. 0,75 kg, plus ASA et TPU.",
+  "it": "Tutto per un apparecchio con la custodia v7 beta in una lista: elettronica e parti della custodia, per pacchetto (Base / Completo / Autonomo). Prezzi CHF senza IVA, prezzi del rivenditore del 01.12.2026 o stima (≈). Filamento: PETG circa 0,75 kg, più ASA e TPU.",
+  "rm": "Tut per in apparat cun la chascha v7 beta en ina glista: electronica e parts da la chascha, per pachet (Basa / Cumplet / Autarc). Pretschs CHF senza TPV, pretschs dal commerziant dals 01.12.2026 u stima (≈). Filament: PETG circa 0,75 kg, ultra da quai ASA e TPU."
  },
  "pakete_text": {
   "basis": {
@@ -2210,6 +2355,51 @@
     "fr": "Seulement un espace réservé pour une prise à l'arrière (p. ex. prise de charge) : choisir soi-même l'emplacement, tenir la bride contre la paroi arrière, percer 2 trous Ø 2,5 et fixer avec 2 vis M3 autotaraudeuses. Détails plus tard.",
     "it": "Solo un segnaposto per una presa dietro (p. es. presa di carica): scegliere da sé la posizione, tenere la flangia contro la parete posteriore, forare 2 fori Ø 2,5 e fissare con 2 viti M3 autofilettanti. Dettagli più avanti.",
     "rm": "Mo in plazzaplazza per ina bischla davos (p. ex. bischla da chargiar): tscherner sez il lieu, tegnair il flansch vi da la paraid davos, forar 2 rutgs Ø 2,5 e fixar cun 2 scrauvs M3 autofiletantas. Detagls suondan pli tard."
+   }
+  },
+  {
+   "nr": 23,
+   "teile": [
+    "regenhaube",
+    "u_teil"
+   ],
+   "titel": {
+    "de": "U-Teil 45 an die Regenhaube 42",
+    "en": "U-part 45 to rain hood 42",
+    "fr": "Pièce en U 45 sur le capot de pluie 42",
+    "it": "Pezzo a U 45 sulla cappa antipioggia 42",
+    "rm": "Part en U 45 vi da la chapitscha da plievgia 42"
+   },
+   "text": {
+    "de": "Noch nicht erprobt. U-Teil 45 vorne an die Haube 42 halten (Stoss schräg, die Stege innen liegen an der Haubenwand). 4 Kunststoffschrauben 3 × 10 von aussen waagrecht durch die Löcher Ø 3,4 der Haube in die Kernlöcher Ø 2,5 des U-Teils drehen – 2 je Seite, von Hand und nicht zu fest (PETG).",
+    "en": "Not tried yet. Hold U-part 45 to the front of hood 42 (slanted joint, the webs inside lie against the hood wall). Turn the 4 plastic screws 3 × 10 horizontally from outside through the holes Ø 3.4 of the hood into the pilot holes Ø 2.5 of the U-part – 2 per side, by hand and not too tight (PETG).",
+    "fr": "Pas encore essayé. Tenir la pièce en U 45 à l'avant du capot 42 (joint en biais, les nervures intérieures contre la paroi du capot). Visser les 4 vis plastique 3 × 10 horizontalement de l'extérieur à travers les trous Ø 3,4 du capot dans les avant-trous Ø 2,5 de la pièce en U – 2 par côté, à la main et pas trop serré (PETG).",
+    "it": "Non ancora provato. Tenere il pezzo a U 45 davanti alla cappa 42 (giunto obliquo, le nervature interne contro la parete della cappa). Avvitare le 4 viti in plastica 3 × 10 orizzontalmente dall'esterno attraverso i fori Ø 3,4 della cappa nei prefori Ø 2,5 del pezzo a U – 2 per lato, a mano e non troppo strette (PETG).",
+    "rm": "Anc betg empruvà. Tegnair la part en U 45 davant vi da la chapitscha 42 (giunta sbiaisa, las ristas dadens tanschan la paraid da la chapitscha). Scrauvar ils 4 scrauvs da plastic 3 × 10 orizontal dadora tras las foras Ø 3,4 da la chapitscha en las foras da nuc Ø 2,5 da la part en U – 2 per vart, a maun e betg memia ferm (PETG)."
+   }
+  },
+  {
+   "nr": 24,
+   "teile": [
+    "regenhaube",
+    "u_teil",
+    "gummiband",
+    "lid",
+    "tub"
+   ],
+   "titel": {
+    "de": "Regenhaube 42 aufsetzen (Gummiband)",
+    "en": "Put on rain hood 42 (rubber band)",
+    "fr": "Poser le capot de pluie 42 (élastique)",
+    "it": "Montare la cappa antipioggia 42 (elastico)",
+    "rm": "Metter si la chapitscha da plievgia 42 (bindel da gumma)"
+   },
+   "text": {
+    "de": "Noch nicht erprobt. Gummiband (10 mm, als Ring) wie einen Gurt ums Gehäuse legen: unter dem Boden durch und quer über den Deckel, hinter dem Kopf auf Höhe der Bandhaken. Haube 42 mit dem U-Teil senkrecht von oben aufsetzen, bis die 6 Auflagen auf dem Deckel liegen. Dann das Band auf jeder Seite von vorne in den Haken schieben, bis es hinten in die Mulde fällt. Kopf einmal ganz schwenken und neigen: nichts darf streifen. Für den Transport die Regenhaube abnehmen und die Transporthaube 34 nehmen (nie beide zusammen).",
+    "en": "Not tried yet. Put the rubber band (10 mm, as a ring) around the case like a strap: under the bottom and across the lid, behind the head at the height of the band hooks. Put hood 42 with the U-part on vertically from above until the 6 supports rest on the lid. Then on each side push the band from the front into the hook until it drops into the recess at the back. Pan and tilt the head fully once: nothing may rub. For transport take the rain hood off and use transport hood 34 (never both together).",
+    "fr": "Pas encore essayé. Passer l'élastique (10 mm, en anneau) autour du boîtier comme une sangle : sous le fond et en travers du couvercle, derrière la tête à la hauteur des crochets. Poser le capot 42 avec la pièce en U verticalement par le haut jusqu'à ce que les 6 appuis reposent sur le couvercle. Puis de chaque côté pousser l'élastique par l'avant dans le crochet jusqu'à ce qu'il tombe dans le creux à l'arrière. Faire pivoter et incliner la tête une fois complètement : rien ne doit frotter. Pour le transport, retirer le capot de pluie et utiliser le capot de transport 34 (jamais les deux ensemble).",
+    "it": "Non ancora provato. Passare l'elastico (10 mm, ad anello) attorno alla custodia come una cinghia: sotto il fondo e di traverso sopra il coperchio, dietro la testa all'altezza dei ganci. Appoggiare la cappa 42 con il pezzo a U verticalmente dall'alto finché i 6 appoggi poggiano sul coperchio. Poi su ogni lato spingere l'elastico da davanti nel gancio finché cade nell'incavo dietro. Ruotare e inclinare la testa una volta fino in fondo: nulla deve strisciare. Per il trasporto togliere la cappa antipioggia e usare la cappa da trasporto 34 (mai entrambe insieme).",
+    "rm": "Anc betg empruvà. Metter il bindel da gumma (10 mm, sco anè) enturn la chascha sco ina tschinta: sut il fund tras ed a traviers dal cuvertgel, davos il chau a l'autezza dals crochets. Metter si la chapitscha 42 cun la part en U vertical da sura, fin che las 6 sustegnas giaschan sin il cuvertgel. Lura da mintga vart stuschar il bindel davant en il crochet, fin ch'el croda davos en la cavitad. Rotar ed inclinar il chau ina giada dal tut: nagut na dastga sfruschar. Per il transport prender davent la chapitscha da plievgia e prender la chapitscha da transport 34 (mai omaduas ensemen)."
    }
   }
  ]

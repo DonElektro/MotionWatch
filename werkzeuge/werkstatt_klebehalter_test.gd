@@ -100,7 +100,7 @@ func _test() -> void:
 	var v := _vis()
 	for id in KLEB:
 		yes("ohne Knopf sichtbar: %s (%s)" % [id, str(v)], id in v)
-	eq("Zustand der Knöpfe unverändert (keine neuen)", W.info()["v6"]["tg"], {"haube": false, "halterung": false})
+	eq("Zustand der Knöpfe unverändert (keine neuen)", W.info()["v6"]["tg"], {"haube": false, "regen": false, "halterung": false})
 	W.control({"do": "step", "n": sn})
 	v = _vis()
 	for id in KLEB:

@@ -1,8 +1,8 @@
 extends SceneTree
-## Test Gehäuse v7 Beta-1 in der Werkstatt des Simulators (ohne Bild; real-v7-beta1, Besitzer 14.12.2026 19:16 / Fragebogen 21:44 / 21:48,
+## Test Gehäuse v7 Beta (Beta-2) in der Werkstatt des Simulators (ohne Bild; real-v7-beta1, Besitzer 14.12.2026 19:16 / Fragebogen 21:44 / 21:48,
 ## wie MoveEye 639wd + 639wg): dritte Wahl «v7 Beta (ungetestet)» neben «v6 (Standard)» (5.4 wie bisher nur, wenn angeboten), dieselben
 ## Knöpfe wie v6 (Teile antippen, Haube / Halterung, Auswahl, Kopf), eigenes Modell (K1–K4 im Unterteil, keine Teile 38–41), eigene Daten
-## (Hinweis «ungetestet», Nachmessen, 26 Teile, ohne Regenhaube 42), Druck-ZIP «geh7-beta-N», «Platte zusammenstellen» mit den v7-Teilen,
+## (Hinweis «ungetestet», Nachmessen, 28 Teile; Beta-2 mit Regenhaube 42 + U-Teil 45, Knopf «Regenhaube»), Druck-ZIP «geh7-beta-N», «Platte zusammenstellen» mit den v7-Teilen,
 ## Wahl in «Mein Bau» gemerkt, zurück auf v6 = v6-Modell wie bisher. Texte en / fr / it / rm.
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/werkstatt_v7_test.gd"   (absoluter Pfad nötig)
 ## Ende: «Werkstatt-v7-Test OK» oder «SCRIPT ERROR: Werkstatt-v7-Test: …» (Exit-Code 0 / 1).
@@ -83,21 +83,24 @@ func _test() -> void:
 	var nrs := []
 	for t in D["teile"]:
 		nrs.append(str(t["nr"]))
-	yes("Beta-1 ohne Regenhaube 42", not ("42" in nrs) and "01" in nrs and "34" in nrs and "43" in nrs and "44" in nrs)
+	yes("Beta-2 mit Regenhaube 42 und U-Teil 45", "42" in nrs and "45" in nrs and "01" in nrs and "34" in nrs and "43" in nrs and "44" in nrs)
 	yes("Klebehalter 38–41 fest im Unterteil (keine eigenen Teile)", not ("38" in nrs) and not ("41" in nrs))
 	var nm := ""
 	for n in D["nachmessen"]:
 		nm += str(n["de"]) + " "
-	for wort in ["Taster", "Moosgummi", "Rastmasse", "PETG-Brücken", "Gaze", "X1206", "Gummiband", "Seitendeckel 07"]:
+	for wort in ["Taster", "Moosgummi", "Rastmasse", "PETG-Brücken", "Gaze", "X1206", "Gummiband", "Seitendeckel 07", "Bandzug", "Schraubhalt",
+			"U-Teil", "Lampe weiss", "Lichtkegel"]:
 		yes("Nachmessen: " + wort, nm.find(wort) >= 0)
 	var M = JSON.parse_string(FileAccess.get_file_as_string("res://inhalte/gehaeuse/gehaeuse_v7_beta_modell.json"))
 	var ids := []
 	for e in M["teile"]:
 		ids.append(str(e["id"]))
 	yes("Modell: wie v6 mit Haube, Halter, Kopf; ohne K1–K4 einzeln", "tub" in ids and "haube" in ids and "halter_hinten" in ids and "head" in ids and not ("kleb_mic" in ids))
+	yes("Modell Beta-2: Regenhaube, U-Teil, Gummiband", "regenhaube" in ids and "u_teil" in ids and "gummiband" in ids)
 	var TX = JSON.parse_string(FileAccess.get_file_as_string("res://i18n/texte.json"))
 	for k in ["v7 Beta (ungetestet)", "Druckteile v7 Beta", "Druckdateien v7 Beta", "Montage v7 Beta – kurz", "Gehäuse v7 Beta",
-			"Bauen – Gehäuse v7 Beta (ungetestet)", "Einkauf v7 Beta – alles für ein Gerät", "Alle Druckdaten v7 Beta herunterladen (ZIP, %s MB)"]:
+			"Bauen – Gehäuse v7 Beta (ungetestet)", "Einkauf v7 Beta – alles für ein Gerät", "Alle Druckdaten v7 Beta herunterladen (ZIP, %s MB)",
+		"Regenhaube", "Regenhaube (42, 45, Gummiband) ein- oder ausblenden"]:
 		var e = TX.get(k, {})
 		yes("Text in en/fr/it/rm: " + k, e is Dictionary and str(e.get("en", "")) != "" and str(e.get("fr", "")) != "" and str(e.get("it", "")) != "" and str(e.get("rm", "")) != "")
 	eq("fr: v7 bêta", str(TX.get("v7 Beta (ungetestet)", {}).get("fr", "")), "v7 bêta (non testé)")
@@ -133,6 +136,20 @@ func _test() -> void:
 	yes("v7: «Haube» zeigt die Transporthaube 34 Beta", "haube" in (W.info()["v6"]["visible"] as Array))
 	W.v6.set_toggle("haube", false)
 	yes("v7: «Haube» aus", not ("haube" in (W.info()["v6"]["visible"] as Array)))
+	# real-v7-beta2: Knopf «Regenhaube» (42, 45, Gummiband), höchstens eine Haube aufs Mal, Farbe anders als die Transporthaube
+	yes("v7: Knopf «Regenhaube» sichtbar", W.v6._ui.has("tg_regen") and (W.v6._ui["tg_regen"] as Control).visible)
+	eq("v7: Knopf heisst «Regenhaube»", str((W.v6._ui["tg_regen"] as Button).text), "Regenhaube")
+	vis = W.info()["v6"]["visible"]
+	yes("v7: Regenhaube beim Öffnen aus", not ("regenhaube" in vis) and not ("u_teil" in vis) and not ("gummiband" in vis))
+	(W.v6._ui["tg_regen"] as Button).button_pressed = true
+	vis = W.info()["v6"]["visible"]
+	yes("v7: «Regenhaube» zeigt 42, U-Teil 45, Gummiband", "regenhaube" in vis and "u_teil" in vis and "gummiband" in vis and not ("haube" in vis))
+	W.v6.set_toggle("haube", true)
+	vis = W.info()["v6"]["visible"]
+	yes("v7: nur eine Haube aufs Mal (Transporthaube ein = Regenhaube aus)", "haube" in vis and not ("regenhaube" in vis))
+	eq("v7: Knopf Regenhaube wieder aus", (W.v6._ui["tg_regen"] as Button).button_pressed, false)
+	W.v6.set_toggle("haube", false)
+	yes("v7: Regenhaube und Transporthaube unterscheidbar (Farbe)", str(W.v6.E["regenhaube"]["farbe"]) != str(W.v6.E["haube"]["farbe"]))
 	i = W.control({"do": "pick", "id": "tub"})
 	eq("v7: Teil anklicken", i["v6"]["sel"], "tub")
 	yes("v7: Karte zeigt das Unterteil 01", str((W._w["name"] as Label).text).find("01") >= 0)
@@ -172,6 +189,7 @@ func _test() -> void:
 	eq("zurück auf v6", i["v6"]["linie"], "v6")
 	yes("v6: wieder mit den Klebehaltern", "kleb_mic" in (i["v6"]["visible"] as Array))
 	yes("v6: Hinweis v6", W.v6.tx(W.v6.D["hinweis"]).find("v7") < 0)
+	yes("v6: kein Knopf «Regenhaube»", not (W.v6._ui["tg_regen"] as Control).visible)
 	var n6 := 0
 	for p in W.wu.teile():
 		if str(p["quelle"]) == "v6":

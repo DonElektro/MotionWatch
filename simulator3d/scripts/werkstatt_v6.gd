@@ -36,15 +36,17 @@ var _http: HTTPRequest = null
 var pak := "komplett"              # 08.12.2026: the package of the complete v6 shopping list (Basis / Komplett / Autark)
 # real-haube-v6 (Besitzer 09.12.2026): «Haube» und «Halterung» separat ein- und ausblenden, beide aus beim Öffnen (wie MoveEye 639wd
 # TG6, werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
-const TG := {"haube": ["haube", "stopfen"], "halterung": ["halter_hinten"], "seitlich": ["halter"]}   # seitlich: ohne Knopf (nur gewählt / im Schritt)
-# real-sim-werkstatt-kopf (Besitzer 13.12.2026, «Mit Haube anzeigen»): die Hauben – je ein Knopf, höchstens eine aufs Mal. Die
-# Regenhaube (Beta-Gehäuse) kommt später: Eintrag in TG + HAUBEN + Text in knopf(), mehr braucht es nicht.
-const HAUBEN := ["haube"]
-var tg := {"haube": false, "halterung": false}
+const TG := {"haube": ["haube", "stopfen"], "regen": ["regenhaube", "u_teil", "gummiband"], "halterung": ["halter_hinten"],
+	"seitlich": ["halter"]}   # seitlich: ohne Knopf (nur gewählt / im Schritt)
+# real-sim-werkstatt-kopf (Besitzer 13.12.2026, «Mit Haube anzeigen»): die Hauben – je ein Knopf, höchstens eine aufs Mal.
+# real-v7-beta2 (Besitzer 15.12.2026 08:45 / 09:16): Regenhaube 42 + U-Teil 45 + Gummiband (nur v7 Beta-2) – Knopf «Regenhaube» neben
+# «Haube» (Transporthaube 34), nur wenn das Modell der Linie die Regenhaube hat; wie MoveEye 639wd TG6 «regen».
+const HAUBEN := ["haube", "regen"]
+var tg := {"haube": false, "regen": false, "halterung": false}
 # real-werkstatt-mehrfach (Besitzer 10.12.2026): «mehrere Teile anwählen können um mir nur die Teile anzeigen lassen» – Antippen =
 # dazu / weg (im 3D, Häkchen in der Teileliste, Gruppen-Knöpfe), ausgewählte Teile blau, «Nur Auswahl», «Auswahl leeren»; wie MoveEye
 # 639wd (B.ms6, g6Toggle, g6Group, geh6_gruppen). sel = das Teil der Karte (das zuletzt dazu genommene), immer in msel.
-const UMSCHALT := ["haube", "stopfen", "halter_hinten", "halter"]   # eigene Knöpfe / Variante: nicht in den grossen Gruppen
+const UMSCHALT := ["haube", "stopfen", "regenhaube", "u_teil", "gummiband", "halter_hinten", "halter"]   # eigene Knöpfe / Variante: nicht in den grossen Gruppen
 const GRUPPEN := [["kleb", "Klebehalter"], ["base", "Sockel"], ["pan", "Drehteil"], ["tilt", "Kopfteile"], ["druck", "Druckteile"], ["kauf", "Zukaufteile"]]
 var msel: Array = []
 var nur_sel := false
@@ -71,6 +73,7 @@ func lade_linie(k: String) -> void:
 	if k != "v6" and not FileAccess.file_exists(DIR + LINIEN[k][0]):
 		return
 	linie = k
+	tg["regen"] = false                                   # real-v7-beta2: the rain hood only exists in the v7 model
 	D = _json(LINIEN[k][0])
 	M = _json(LINIEN[k][1])
 	E = {}
@@ -271,7 +274,7 @@ func steps() -> Array:
 # ---- the side panel: the choice and the beta hint -----------------------------------------------------------------------
 func build_ui(v: VBoxContainer) -> void:
 	_ui = {}
-	tg = {"haube": false, "halterung": false}             # real-haube-v6: both off when the workshop opens
+	tg = {"haube": false, "regen": false, "halterung": false}   # real-haube-v6: all off when the workshop opens
 	msel = []                                             # real-werkstatt-mehrfach: the selection starts empty
 	nur_sel = false
 	if not ok():
@@ -324,6 +327,8 @@ static func knopf(k: String) -> Array:
 	match k:
 		"haube":
 			return [T.t("Haube"), T.t("Transport-Haube (34, 35) ein- oder ausblenden")]
+		"regen":
+			return [T.t("Regenhaube"), T.t("Regenhaube (42, 45, Gummiband) ein- oder ausblenden")]
 		"halterung":
 			return [T.t("Halterung"), T.t("Halter (hinten, 37) ein- oder ausblenden")]
 	return [k, ""]
@@ -348,6 +353,8 @@ func build_toggles(v: VBoxContainer) -> void:
 		b.toggled.connect(func(p_on: bool): set_toggle(kk, p_on))
 		r.add_child(b)
 		_ui["tg_" + k] = b
+		if k == "regen":
+			b.visible = E.has("regenhaube")               # real-v7-beta2: only a line whose model has the rain hood (v7)
 	r.visible = on
 	kopf.build_ui(v)                                      # real-sim-werkstatt-kopf: «Kopf bewegen» right under the toggles
 	build_sel(v)
@@ -628,7 +635,7 @@ func set_toggle(k: String, v: bool) -> void:
 	if not tg.has(k):
 		return
 	tg[k] = v
-	if v and k in HAUBEN:                                 # only one hood at a time (the rain hood comes later)
+	if v and k in HAUBEN:                                 # only one hood at a time (transport hood 34 or rain hood 42)
 		for h in HAUBEN:
 			if h != k:
 				tg[h] = false
@@ -649,6 +656,8 @@ func apply_ui() -> void:
 		return
 	if _ui.has("tg_row") and is_instance_valid(_ui["tg_row"]):
 		(_ui["tg_row"] as Control).visible = on
+	if _ui.has("tg_regen") and is_instance_valid(_ui["tg_regen"]):   # real-v7-beta2: only a line with the rain hood in its model
+		(_ui["tg_regen"] as Control).visible = E.has("regenhaube")
 	if _ui.has("sel_box") and is_instance_valid(_ui["sel_box"]):
 		(_ui["sel_box"] as Control).visible = on
 	if kopf != null:

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Test Gehäuse v7 Beta-1 in der Werkstatt «Bauen» (MoveEye, Teile 639vg / 639wg und die Linien in 639wd / 639wf; real-v7-beta1).
+"""Test Gehäuse v7 Beta in der Werkstatt «Bauen» (MoveEye, Teile 639vg / 639wg und die Linien in 639wd / 639wf; real-v7-beta1, Beta-2:
+real-v7-beta2 mit Regenhaube 42 + U-Teil 45 und Knopf «Regenhaube», Besitzer 15.12.2026 08:45 / 09:16).
 
 Besitzer 14.12.2026 19:16: «… dass alles in der Werkstatt von MoveEye landet als Beta Version d.h. das jetzige Modell bleibt nach wie vor
 auf der Homepage»; Fragebogen 21:44: dritte Wahl, Spezialteile bleiben, 3D-Modell «Alle wie v6», Platte zusammenstellen mit v7;
@@ -8,13 +9,17 @@ auf der Homepage»; Fragebogen 21:44: dritte Wahl, Spezialteile bleiben, 3D-Mode
   python3 werkzeuge/werkstatt_v7_test.py [--datei X.py] [--bilder ORDNER] [--ohne-browser]
 
 A) ohne Browser: werkzeuge/gehaeuse_v7_beta.py --pruefen (Daten, Modell, ZIP, Pin, 639vg); v6 Byte für Byte wie main (v6_beta.json,
-   Modell, Beta-ZIP, erwartet.json, 639vd, Quellcode/v6); ZIP ohne Teil 42, mit allen angebotenen Dateien; Selbsttest 639wg + 639wd;
+   Modell, Beta-ZIP, erwartet.json, 639vd, Quellcode/v6); ZIP mit Teil 42 / 45 und allen angebotenen Dateien; Selbsttest 639wg + 639wd;
    Texte de/fr/it/rm; Routen: Modell aus dem Repository und (Pi ohne Repository) vom Release mit Grösse + SHA-256 (verändert = abgelehnt),
    ZIP-Download mit Pin (verändert / zu gross abgelehnt), einzelne Dateien, Pfad-Tricks 404, «Platte zusammenstellen» mit v7-Teilen (3MF).
 B) Browser (Playwright, Handy 390 × 844 DPR 2 und PC 1280 × 800): Wahl «v6 (Standard) · v7 Beta (ungetestet)» (5.4 nur wenn angeboten),
    v7 wählen = Hinweis «ungetestet» + Nachmessen, eigenes Modell (keine K1–K4 einzeln), Teile / Einkauf / Drucken / Montage v7, ZIP-Link
    v7, Haube-Knopf, Auswahl, Kopf-Schieber, Platte zusammenstellen zeigt «Gehäuse v7 Beta», nach dem Neuladen gemerkt, zurück auf v6 =
    v6-Modell, Französisch, keine JS-Fehler. Bilder nach --bilder. Simulator: werkzeuge/werkstatt_v7_test.gd.
+   Beta-2: Knopf «Regenhaube» (42, 45, Gummiband) nur bei v7, höchstens eine Haube aufs Mal, Farbe anders als die Transporthaube 34.
+Übergang (Besitzer: Sim / Gehäuse zuerst veröffentlichen, MoveEye danach): hat die gebaute MoveEye noch einen älteren Release
+(GEH7_PIN tag ≠ v7_beta.json), prüft der Test nur A) Daten / Modell / ZIP – die MoveEye selbst ist dann die schon veröffentlichte und
+wird mit dem nächsten MoveEye-Release (639vg --daten, volles CI) ganz geprüft.
 """
 import argparse
 import base64
@@ -62,12 +67,20 @@ def daten(ok):
     D = json.load(open(os.path.join(GEH, "v7_beta.json"), encoding="utf-8"))
     ok("ungetestet" in D["hinweis"]["de"].lower() and all(D["hinweis"][L] for L in ("de", "en", "fr", "it", "rm")), "Hinweis «Beta – ungetestet» in 5 Sprachen")
     nrs = [t["nr"] for t in D["teile"]]
-    ok("42" not in nrs and {"01", "02", "06", "07", "15", "16", "34", "43", "44"} <= set(nrs) and not {"38", "39", "40", "41"} & set(nrs),
-       "Teile: Beta-1 ohne Regenhaube 42, K1–K4 fest im Unterteil (%d Teile)" % len(nrs))
+    ok({"01", "02", "06", "07", "15", "16", "34", "42", "43", "44", "45"} <= set(nrs) and not {"38", "39", "40", "41"} & set(nrs),
+       "Teile: Beta-2 mit Regenhaube 42 + U-Teil 45, K1–K4 fest im Unterteil (%d Teile)" % len(nrs))
+    nm = " ".join(n["de"] for n in D["nachmessen"])
+    ok(all(w in nm for w in ("Bandzug", "Schraubhalt", "U-Teil", "8°", "Lampe weiss", "3,6°", "Lichtkegel")), "Nachmessen Beta-2: Bandzug, Schraubhalt, U-Teil 8°, Lampe 3,6°, Lichtkegel")
+    ek = " ".join(b["name"]["de"] for b in D["einkauf"])
+    ok("Kunststoffschraube 3 × 10" in ek and "Gummiband" in ek and "ANNAHME" in ek, "Einkauf Beta-2: 4 Kunststoffschrauben 3 × 10, Gummiband (Länge als Annahme)")
+    M = json.load(open(os.path.join(GEH, "gehaeuse_v7_beta_modell.json"), encoding="utf-8"))
+    F = {m["id"]: m for m in M["teile"]}
+    ok({"regenhaube", "u_teil", "gummiband"} <= set(F) and F["regenhaube"]["farbe"] != F["haube"]["farbe"], "Modell: Regenhaube 42, U-Teil 45, Gummiband (Farbe ≠ Transporthaube 34)")
     z = os.path.join(REPO, "hardware", "gehaeuse_v7_beta", "MoveEye_Gehaeuse_v7_Beta.zip")
     ns = set(zipfile.ZipFile(z).namelist())
-    ok(not any("_42_" in n for n in ns) and all(D["zip_ordner"] + "/" + n in ns for n in [t["datei"] for t in D["teile"]] + [p["datei"] for p in D["platten"]] + D["dokumente"]),
-       "Beta-ZIP: alle angebotenen Dateien, kein Teil 42 (%d Dateien)" % len(ns))
+    ok(any("_42_Regenhaube" in n for n in ns) and any("_45_" in n for n in ns) and not any("vergleich" in n.lower() for n in ns)
+       and all(D["zip_ordner"] + "/" + n in ns for n in [t["datei"] for t in D["teile"]] + [p["datei"] for p in D["platten"]] + D["dokumente"]),
+       "Beta-ZIP: alle angebotenen Dateien, mit Teil 42 / 45, ohne Skizzen-Vergleich (%d Dateien)" % len(ns))
     E = json.load(open(os.path.join(REPO, "hardware", "gehaeuse_v7_beta", "erwartet.json"), encoding="utf-8"))
     ok(re.fullmatch(r"geh7-beta-\d+", E["tag"]) and E["tag"] == D["download"]["tag"], "eigener Tag %s (erwartet.json = Pin)" % E["tag"])
     # v6 bleibt Byte für Byte (gegenüber main), wenn git und origin/main da sind
@@ -102,6 +115,13 @@ def main():
         exec(compile(open(datei, encoding="utf-8").read(), datei, "exec"), ns)
         ns["DATA_DIR"] = home
         ns["log_event"] = lambda *x, **k: None
+        if ns["GEH7_PIN"]["tag"] != D["download"]["tag"]:
+            print("  (Übergang: %s hat noch %s, die Daten %s – MoveEye-Teil kommt mit dem nächsten MoveEye-Release)"
+                  % (os.path.basename(datei), ns["GEH7_PIN"]["tag"], D["download"]["tag"]), flush=True)
+            st = ns["geh7_selftest"]()
+            ok(isinstance(st, str) and (not st.startswith("WARNING") or "comes with the next MoveEye release" in st), "Selbsttest 639wg (Übergang): " + str(st)[:120])
+            print("Werkstatt v7 Beta (Übergang): " + ("OK" if not fehler else "FEHLGESCHLAGEN (%d)" % len(fehler)))
+            return 1 if fehler else 0
         st = ns["geh7_selftest"]()
         ok(isinstance(st, str) and not st.startswith("WARNING"), "Selbsttest 639wg: " + str(st))
         st6 = ns["geh6_selftest"]()
@@ -249,12 +269,22 @@ def browser(ns, ws, a, ok, beta):
                 ok(pg.locator("#g-case-v7.on").count() == 1 and pg.locator("#g-case-v6.on").count() == 0, name + ": Knopf v7 aktiv")
                 w = pg.inner_text("#g6-warn")
                 ok("ungetestet" in w and "Taster" in w and "Gummiband" in w, name + ": Hinweis «Beta – ungetestet» mit Nachmessen")
-                ok("7" in pg.inner_text("#g-ver") and "BETA" in pg.inner_text("#g-ver"), name + ": Kopf «7 Beta-1 BETA» (%s)" % pg.inner_text("#g-ver").strip()[:30])
+                ok("7" in pg.inner_text("#g-ver") and "BETA" in pg.inner_text("#g-ver"), name + ": Kopf «7 Beta-N BETA» (%s)" % pg.inner_text("#g-ver").strip()[:30])
                 bild(pg, a, "mw_%s_1_v7" % name)
                 pg.click("#v6-tg-haube")
                 pg.wait_for_timeout(250)
                 ok("haube" in pg.evaluate("() => BV.api.v6info().visible"), name + ": «Haube» zeigt die Transporthaube 34 Beta")
-                pg.click("#v6-tg-haube")
+                # real-v7-beta2: Knopf «Regenhaube» (42, 45, Gummiband) – nur eine Haube aufs Mal
+                ok(pg.locator("#v6-tg-regen").is_visible() and pg.inner_text("#v6-tg-regen").strip() == "Regenhaube", name + ": Knopf «Regenhaube» bei v7")
+                pg.click("#v6-tg-regen")
+                pg.wait_for_timeout(250)
+                vis = pg.evaluate("() => BV.api.v6info().visible")
+                ok({"regenhaube", "u_teil", "gummiband"} <= set(vis) and "haube" not in vis, name + ": «Regenhaube» zeigt 42, U-Teil 45, Gummiband – Transporthaube aus")
+                ok(pg.locator("#v6-tg-haube.on").count() == 0 and pg.locator("#v6-tg-regen.on").count() == 1, name + ": nur eine Haube aufs Mal (Knöpfe)")
+                bild(pg, a, "mw_%s_1b_regenhaube" % name)
+                pg.click("#v6-tg-regen")
+                pg.wait_for_timeout(150)
+                ok("regenhaube" not in pg.evaluate("() => BV.api.v6info().visible"), name + ": «Regenhaube» aus")
                 pg.evaluate("() => g6Select('tub')")
                 pg.wait_for_timeout(200)
                 ok("tub" in pg.evaluate("() => BV.api.v6info().blue") and "01" in pg.inner_text("#v3d-info"), name + ": Teil 01 ausgewählt (blau, Karte)")
@@ -283,6 +313,7 @@ def browser(ns, ws, a, ok, beta):
                 pg.click("#g-case-v6")
                 pg.wait_for_function("() => G6L.k === 'v6' && BV.api.v6info().loaded === 2 && BV.api.v6info().visible.includes('kleb_mic')", timeout=90000)
                 ok("ungetestet" not in pg.inner_text("#g6-warn") or "v6" in pg.inner_text("#g6-warn"), name + ": zurück auf v6 – v6-Modell und -Hinweis")
+                ok(not pg.locator("#v6-tg-regen").is_visible(), name + ": v6 ohne Knopf «Regenhaube»")
                 pg.evaluate("() => gTab('drucken')")
                 pg.evaluate("() => document.querySelectorAll('details.wk').forEach(d => { d.open = true; })")   # real-werkstatt-klappen: Bereiche aufklappen
                 ok(pg.get_attribute("#g6-zip", "href") == "/build/v6beta.zip" and pg.locator("#wp-liste .wpq[data-q=v6]").is_visible(), name + ": v6-Druckdaten und v6-Teile wieder da")

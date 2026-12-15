@@ -174,7 +174,7 @@ func _test() -> void:
 	W.control({"do": "haube", "id": "haube", "on": false})
 	eq("Haube aus: frei", K()["pairs"], [])
 	yes("Haube aus: kein Rot", (K()["red"] as Array).is_empty())
-	yes("Hauben: Liste für eine zweite Haube (nur eine aufs Mal)", W.v6.HAUBEN == ["haube"])
+	yes("Hauben: Transporthaube + Regenhaube (nur eine aufs Mal)", W.v6.HAUBEN == ["haube", "regen"])
 	# a single part: the sliders rest
 	W.control({"do": "solo", "id": "head"})
 	yes("Einzelteil: Schieber ruhen", not sp.editable and not stl.editable)

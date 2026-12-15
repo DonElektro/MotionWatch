@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9685 (Stellen: 13468)
-Übersetzt: en 9685, fr 9685, it 9685, rm 9685
+Texte gesamt: 9687 (Stellen: 13470)
+Übersetzt: en 9687, fr 9687, it 9687, rm 9687
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 572 Stellen
 Nicht mehr im Code (noch in texte.json): 521
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36089, schlüssel 28697, keine Wörter 18700, index 12733, technisch 4651, doc 3315, einheit 402, log 239, html 214, englisch 152, stringname 137, pfad 129, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36098, schlüssel 28701, keine Wörter 18700, index 12736, technisch 4654, doc 3315, einheit 402, log 239, html 214, englisch 152, stringname 137, pfad 129, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -51,8 +51,8 @@ Pro Datei (Texte / davon dynamische Stellen):
   objekte_neu.gd            80     0
   maggie_gefahr.gd          79     0
   maggie_zwei.gd            78     0
+  werkstatt_v6.gd           76     2
   diagnose.gd               76    10
-  werkstatt_v6.gd           74     2
   kids.gd                   74     1
   explore.gd                73     4
   pruefstand.gd             72     8
@@ -1559,8 +1559,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:679  '&lang='
-  werkstatt_v6.gd:850  'keine'
-  werkstatt_v6.gd:1112  'keine'
+  werkstatt_v6.gd:857  'keine'
+  werkstatt_v6.gd:1119  'keine'
   bergtal_aussicht.gd:485  'von'
   bergtal_aussicht.gd:664  'von'
   bergtal_aussicht.gd:1287  'Abzeichen: '
