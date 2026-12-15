@@ -189,6 +189,9 @@ def lauf(br, a, pruef, geheim):
         if da:
             pg.evaluate("""s => { let d = document.querySelector(s); while (d) { if (d.tagName === 'DETAILS') d.open = true; d = d.parentElement; } }""", KARTE)
             pg.wait_for_timeout(600)
+            # 4.94.0 (639wh): the parts of the card are folds, closed by default - open them like the user (tap on the title)
+            pg.evaluate("""s => document.querySelectorAll(s + ' details.wk:not([open])').forEach(d => { if (!d.hidden) d.open = true; })""", KARTE)
+            pg.wait_for_timeout(300)
         return da
 
     def foto(pg, name, sel=KARTE):

@@ -197,6 +197,8 @@ def main():
             pg.evaluate("() => msOpen('grp:security')"); pg.wait_for_timeout(900)
             pruef(W()["win"] and pg.locator("#ms-page #secpanel").count() == 1, "Sicherheit im Fenster")
             # (this MoveEye has --web-password: the button only shows a toast - that toast must be above the window too)
+            if pg.locator("#ms-page #wk-sec-pw:not([open]) > summary").count():   # 4.94.0 (639wh): the part is a fold, closed by default
+                pg.locator("#ms-page #wk-sec-pw > summary").click(); pg.wait_for_timeout(300)
             pg.locator("#ms-page #secpanel button", has_text="Web-Passwort").first.click(); pg.wait_for_timeout(500)
             t = pg.evaluate("() => { const o = document.getElementById('toast'); return o && o.getClientRects().length ? +getComputedStyle(o).zIndex : null; }")
             pruef(t is None or t > 237, "Meldung (#toast) aus dem Fenster liegt über dem Fenster (z %s)" % t)
