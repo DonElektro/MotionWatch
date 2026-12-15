@@ -29,7 +29,7 @@
 | Quelle der Teile | [Quellcode/beta7/](Quellcode/beta7/) (`beta7_teile.py`, `beta7_transport.py`, `beta7_haube.py` (42, 45); Paket `beta7_paket.py`, Prüfung `beta7_pruefen.py`) |
 | Teile, Platten, Einkauf, Montage, Nachmessen (5 Sprachen) | [simulator3d/inhalte/gehaeuse/v7_beta.json](../../simulator3d/inhalte/gehaeuse/v7_beta.json) |
 | Druckdaten (STL, 12 Platten 3MF für den X2D – Platte K Regenhaube auf dem ganzen Bett einer Düse –, Anleitungen, Bilder, Prüfung) | ein ZIP: [../gehaeuse_v7_beta/MoveEye_Gehaeuse_v7_Beta.zip](../gehaeuse_v7_beta/MoveEye_Gehaeuse_v7_Beta.zip), Release `geh7-beta-N` (Workflow «Gehäuse v7 Beta», `geh7_beta.yml`) |
-| Werkstatt | MoveEye (ab 4.91.0, Beta-2 ab 4.94.0) und Simulator (ab 3.102.0, Beta-2 ab 3.104.0): Bauen → oben «v7 Beta (ungetestet)» – alle Knöpfe wie v6, dazu «Regenhaube» (42, 45, Gummiband; höchstens eine Haube aufs Mal), «Platte zusammenstellen» mit den v7-Teilen |
+| Werkstatt | MoveEye (ab 4.91.0, Beta-2 ab 4.95.0) und Simulator (ab 3.102.0, Beta-2 ab 3.104.0): Bauen → oben «v7 Beta (ungetestet)» – alle Knöpfe wie v6, dazu «Regenhaube» (42, 45, Gummiband; höchstens eine Haube aufs Mal), «Platte zusammenstellen» mit den v7-Teilen |
 | Werkzeug | `python3 werkzeuge/gehaeuse_v7_beta.py --modell / --paket / --pin / --daten / --pruefen` |
 
 - **Neu gegenüber v6:** Lüftung seitlich als Z-Labyrinth mit Edelstahl-Gaze und 2 Abtropflöchern (Einlass an derselben Stelle, 20 / 21

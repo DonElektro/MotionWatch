@@ -8,6 +8,9 @@ Druckplatte zu verteilen»; Drucker «x2D» (256 × 256 × 260, beide Düsen 235
   * Bett: X 235,5 mm (passt für beide Düsen) × Y 256 mm, Rand 5 mm, Abstand zwischen Teilen 4 mm, Höhe höchstens 256 mm.
   * Verteilen: Reihen (Regale) nach Tiefe sortiert; ein Teil wird um 90° gedreht, wenn es so besser passt; passt es nicht mehr,
     kommt eine weitere Platte. Ein Teil, das allein nicht aufs Bett passt, steht in «zu_gross».
+  * Ganzes Bett einer Düse (real-v7-beta2, 15.12.2026: Regenhaube 42 ist 249 × 232 mm): ein Teil, das nicht in die Fläche beider Düsen
+    passt, wohl aber auf das ganze Bett 256 × 256 (Rand 2 mm, Höhe bis 260 mm), kommt allein auf eine eigene Platte (Mitte des Betts)
+    und steht in «eine_duese».
   * die belegte Fläche jeder Platte steht in der Mitte des Betts.
   * 3MF: pro Teil ein Objekt (Netz einmal), pro Kopie ein Eintrag mit Verschiebung / Drehung; Einheit mm.
 
@@ -21,6 +24,9 @@ WP_BETT = (235.5, 256.0)     # X × Y, mm (X2D, beide Düsen)
 WP_HOEHE = 256.0
 WP_RAND = 5.0
 WP_ABSTAND = 4.0
+WP_BETT_EINS = (256.0, 256.0)    # X2D mit einer Düse: das ganze Bett (nur für Teile, die sonst nicht passen)
+WP_RAND_EINS = 2.0
+WP_HOEHE_EINS = 260.0
 
 
 def wp_stl_lesen(b):
@@ -45,12 +51,22 @@ def wp_verteilen(teile, bett=WP_BETT, rand=WP_RAND, abstand=WP_ABSTAND, hoehe=WP
     """teile: [{"name", "tri" (N,3,3), "menge"}] -> {"platten": [[{name, i, x, y, dreh, w, h}]], "zu_gross": [name]}
     x / y = untere linke Ecke des Umrisses auf dem Bett (mm), dreh = 0 | 90"""
     nx, ny = bett[0] - 2 * rand, bett[1] - 2 * rand
-    stueck, zu_gross = [], []
+    stueck, zu_gross, einzeln, eine_duese = [], [], [], []
+    ex, ey = WP_BETT_EINS[0] - 2 * WP_RAND_EINS, WP_BETT_EINS[1] - 2 * WP_RAND_EINS
     for i, t in enumerate(teile):
         lo, hi = t["tri"].reshape(-1, 3).min(0), t["tri"].reshape(-1, 3).max(0)
         w, h, z = hi - lo
         ok0, ok90 = w <= nx and h <= ny, h <= nx and w <= ny
         if z > hoehe or not (ok0 or ok90):
+            e0, e90 = w <= ex and h <= ey, h <= ex and w <= ey
+            if tuple(bett) == tuple(WP_BETT) and z <= WP_HOEHE_EINS and (e0 or e90):   # allein aufs ganze Bett einer Düse
+                dreh = 0 if e0 else 90
+                ww, hh = (h, w) if dreh else (w, h)
+                for _k in range(max(1, int(t.get("menge", 1)))):
+                    einzeln.append([{"name": t["name"], "i": i, "dreh": dreh, "w": float(ww), "h": float(hh),
+                                     "x": round(float(WP_BETT_EINS[0] - ww) / 2, 3), "y": round(float(WP_BETT_EINS[1] - hh) / 2, 3)}])
+                eine_duese.append(t["name"])
+                continue
             zu_gross.append(t["name"])
             continue
         dreh = 90 if (not ok0 or (ok90 and h > w and h <= nx)) else 0      # long side along X (rows)
@@ -82,7 +98,7 @@ def wp_verteilen(teile, bett=WP_BETT, rand=WP_RAND, abstand=WP_ABSTAND, hoehe=WP
         for s in p["teile"]:
             s["x"] = round(s["x"] + dx, 3)
             s["y"] = round(s["y"] + dy, 3)
-    return {"platten": [p["teile"] for p in platten], "zu_gross": zu_gross}
+    return {"platten": [p["teile"] for p in platten] + einzeln, "zu_gross": zu_gross, "eine_duese": eine_duese}
 
 
 def wp_3mf(teile, platte):
@@ -132,7 +148,7 @@ def wp_paket(teile, name="MoveEye_Platte"):
     """teile -> (bytes, Dateiname, Bericht): eine Platte = .3mf, mehrere = .zip mit Platte_1.3mf …"""
     r = wp_verteilen(teile)
     pl = r["platten"]
-    info = {"platten": len(pl), "teile": sum(len(p) for p in pl), "zu_gross": r["zu_gross"]}
+    info = {"platten": len(pl), "teile": sum(len(p) for p in pl), "zu_gross": r["zu_gross"], "eine_duese": r.get("eine_duese") or []}
     if not pl:
         return None, "", info
     if len(pl) == 1:
