@@ -1,12 +1,14 @@
 #@ MoveEye – Teil 639zzzg: «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: _pf_639zzzg() (PAGE_FILTERS), ms_tx()
+#@ Einstieg: _pf_639zzzg() (PAGE_FILTERS), ms_tx(); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/glut_test.py, werkzeuge/karten_test.py, werkzeuge/live_sauber_test.py, werkzeuge/mehrstil_test.py,
-#@    werkzeuge/menue_faustregel_test.py, werkzeuge/menue_gruppen_test.py, ms_selftest, werkzeuge/lange_seiten_klappen_test.py
+#@    werkzeuge/menue_faustregel_test.py, werkzeuge/menue_gruppen_test.py, ms_selftest, werkzeuge/lange_seiten_klappen_test.py,
+#@    werkzeuge/einst_karten_test.py
 #@ Entscheide: Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung,
-#@    nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026)
+#@    nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite
+#@    (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
 # ----------------------------------------------------------------------------
 # Nichts wird entfernt: die Karten / Gruppen der Seite bleiben, wie sie sind (ids, Schalter, Hüllen anderer Teile). Diese Schicht
 # zeigt sie im Browser als Liste; ein Tipp hängt die Karte in die Unterseite (#ms-page) und beim Zurück an ihren Platz zurück.
@@ -2634,6 +2636,12 @@ MS_TK_ST = {
 }
 
 
+# 4.97.1: the symbol of a group card in the window (ids of ui_gemeinsam.json «einstellungen»); simple signs like TK_GROUP_ICONS,
+# coloured (accent) or plain (grey) after «Symbole: farbig / einfach» (tk_icons)
+MS_TK_GIC = {"camhead": "▣", "detect": "◎", "lightsound": "☀", "display": "▤", "extras": "◉", "device": "⚡", "net": "📶",
+             "assist": "?", "look": "◐", "system": "⚙"}
+
+
 TK_ROW_TITLES = {}                                             # 07.12.2026: topic -> English title of its row (the same as the web row, filled by 639zzzzzzzzzz)
 TK_ROW_WORDS = {}                                              # topic -> more English words for the 🔍 search (cards without TOGGLES, e.g. Blinki)
 
@@ -2691,11 +2699,19 @@ def _ms_fill(self, q):
                 hit.append(sec)
         if not hit:
             continue
-        tk.Label(box, text=tr(name), bg=C["bg"], fg=C["txt"], font=("DejaVu Sans", 11, "bold"), anchor="w").pack(fill="x", pady=(10, 4))
-        card = tk.Frame(box, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"]); card.pack(fill="x")
+        # 4.97.1 (owner's sketch 15.12.2026, like the web page): the group is a card - symbol, title, a grey line with its first topics,
+        # then the rows (the window has no folding here: every group stays open, no ▸ / ▾)
+        card = tk.Frame(box, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"]); card.pack(fill="x", pady=(6, 0))
+        hd = tk.Frame(card, bg=C["panel"], padx=10, pady=6); hd.pack(fill="x")
+        tk.Label(hd, text=MS_TK_GIC.get(gid) or TK_GROUP_ICONS.get(gid, "•"), bg=C["panel"], fg=C["mut"] if tk_icons() == "plain" else C["acc"], font=("DejaVu Sans", 13),
+                 width=2).pack(side="left")
+        tx = tk.Frame(hd, bg=C["panel"]); tx.pack(side="left", fill="x", expand=True, padx=(6, 0))
+        tk.Label(tx, text=tr(name), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11, "bold"), anchor="w").pack(fill="x")
+        first = [ms_tk_title(x) for x in secs[:3]]
+        tk.Label(tx, text=", ".join(first) + (" …" if len(secs) > 3 else ""), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 8),
+                 anchor="w").pack(fill="x")
         for n, sec in enumerate(hit):
-            if n:
-                tk.Frame(card, bg=C["line"], height=1).pack(fill="x")
+            tk.Frame(card, bg=C["line"], height=1).pack(fill="x")
             r = tk.Frame(card, bg=C["panel"], cursor="hand2", padx=10, pady=8); r.pack(fill="x")
             ic = tk.Label(r, text=TK_SUB_ICONS.get(sec, "•"), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 12), width=2, cursor="hand2")
             ar = tk.Label(r, text="›", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 13), cursor="hand2")

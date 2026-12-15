@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1947 Zeilen
+### `000_kopf_aenderungen.py` · 1951 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -484,11 +484,11 @@ Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einm
 - genutzt von: 12 Teilen
 - Themen (CI): programm, rechte
 
-### `042_geraete_fernzugriff.py` · 317 Zeilen
-Vertrauenswürdige Geräte aufräumen (umbenennen, Doppelte zusammenfassen nach Bestätigung, alte grau, mehrere Benutzer pro Gerät, Filter) und «Wer schaut zu?» (Benutzer + Gerät in der Fernzugriff-Meldung, am Pi selbst Programm oder Mensch).
-- Einstieg (Kopf): trust_api() (Route /api/trusted in 550), remote_seen_req() (before_request in 550), remote_who_label() (RemoteMonitor in 090), _um_042 (CFG_MIGRATIONS)
-- Entscheide (Kopf): Besitzer 15.12.2026 08:07 (Codewort): Meldung «👁 Don · Dons iPhone schaut zu»; am Pi: Programme keine Meldung (nur Eintrag in der Liste), ein Mensch höchstens 1 pro Stunde; Doppelte nur als Vorschlag, jedes Zusammenfassen bestätigt der Besitzer, nichts automatisch löschen; alt = über 30 Tage nicht benutzt (grau); mehrere Benutzer pro Gerät sichtbar; Filter nach Benutzer oder Gerät
-- Funktionen: `trust_dev`, `trust_dev_name`, `trust_label_clean`, `_trust_by_id`, `trust_entry_by_h`, `trust_is_old`, `trust_groups`, `trust_suggestions`, `trust_rename`, `trust_merge`, `trust_split`, `trust_nomerge`, `trust_remove_id`, `trust_api`, `remote_who_label`, `_remote_local_file`, `_remote_local_push_t`, `_remote_local_push_save`, `remote_local_seen`, `remote_seen_req`, `_um_042`
+### `042_geraete_fernzugriff.py` · 377 Zeilen
+Vertrauenswürdige Geräte aufräumen (umbenennen, Doppelte zusammenfassen nach Bestätigung – ab 4.97.1 eine Vorschlags-Karte pro Benutzer + Geräteart, alte grau, mehrere Benutzer pro Gerät, Filter) und «Wer schaut zu?» (Benutzer + Gerät in der Fernzugriff-Meldung, am Pi selbst Programm oder Mensch).
+- Einstieg (Kopf): trust_api() (Route /api/trusted in 550; merge / nomerge mit «ids» ab 4.97.1), trust_suggestions(), remote_seen_req() (before_request in 550), remote_who_label() (RemoteMonitor in 090), _um_042 (CFG_MIGRATIONS)
+- Entscheide (Kopf): Besitzer 15.12.2026 08:07 (Codewort): Meldung «👁 Don · Dons iPhone schaut zu»; am Pi: Programme keine Meldung (nur Eintrag in der Liste), ein Mensch höchstens 1 pro Stunde; Doppelte nur als Vorschlag, jedes Zusammenfassen bestätigt der Besitzer, nichts automatisch löschen; alt = über 30 Tage nicht benutzt (grau); mehrere Benutzer pro Gerät sichtbar; Filter nach Benutzer oder Gerät; 4.97.1 (Besitzer 15.12.2026, Codewort 17:39–17:40): Vorschläge «Dasselbe Gerät?» pro Benutzer + Geräteart EINE Karte («5 × Mac · Safari (Don) – alle zusammenfassen?»), Geräte mit Häkchen (alle vorgewählt, abwählbar, «zuletzt gebraucht»), «Nein, verschiedene Geräte» merkt sich jedes Paar der Karte; Fenster nur Anzeige
+- Funktionen: `trust_dev`, `trust_dev_name`, `trust_label_clean`, `_trust_by_id`, `trust_entry_by_h`, `trust_is_old`, `trust_groups`, `_trust_nomerge_map`, `trust_suggestions`, `trust_merge_many`, `trust_rename`, `trust_merge`, `trust_split`, `trust_nomerge`, `trust_nomerge_many`, `trust_remove_id`, `trust_api`, `remote_who_label`, `_remote_local_file`, `_remote_local_push_t`, `_remote_local_push_save`, `remote_local_seen`, `remote_seen_req`, `_um_042`
 - trägt ein: `CFG_MIGRATIONS` ← `_um_042`
 - nutzt: 040_speichern_passwort (save_settings_now, web_pw_active); 090_system_fern_sichtungen (remote_touch)
 - genutzt von: 3 Teilen
@@ -1506,7 +1506,7 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 2 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 4947 Zeilen
+### `530_web_hauptseite.py` · 4960 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
@@ -2285,10 +2285,10 @@ Anleitung: Ergänzungen in allen Sprachen.
 - Themen (CI): programm, rechte, web
 - Tests: Selbsttest `users_selftest` (041)
 
-### `611a_uebersetzungen_geraete.py` · 39 Zeilen
+### `611a_uebersetzungen_geraete.py` · 40 Zeilen
 Texte der Geräteliste (Vertrauenswürdige Geräte: umbenennen, zusammenfassen, Filter, alte Geräte) und der Fernzugriff-Meldung am Pi – Deutsch, Französisch, Italienisch, Romanisch.
 - Einstieg (Kopf): _HX_GERAETE (hx_register), WEB_PAGE (/*TRUSTDE*/ = deutsche Texte der Karte, Teil 530 trustLoad)
-- Entscheide (Kopf): Besitzer 15.12.2026 08:07 (Teil 042)
+- Entscheide (Kopf): Besitzer 15.12.2026 08:07 (Teil 042); 4.97.1: «pro Benutzer + Geräteart EINE Karte … – alle zusammenfassen?» (Besitzer 15.12.2026, Codewort 17:39–17:40)
 - Themen (CI): hardware, programm, web
 
 ### `612_uebersetzungen_spielA.py` · 19 Zeilen
@@ -2826,14 +2826,14 @@ Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit eink
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/fenster_test.py`, `werkzeuge/fernzugriff_geraete_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/sicherheit_klappen_test.py`
 
-### `639wl_lange_seiten_klappen.py` · 177 Zeilen
-lange Seiten einklappbar (Besitzer 15.12.2026) – Anleitung (/help: Kapitel + Inhalt, Suchfeld öffnet Treffer, Sprünge #… öffnen das Ziel), Gästeseite (/info, /info/: Abschnitte der Version 2), Blinki (/blinki/steuern: Karten + Gruppen der Rechte-Liste), Einstellungen (/settings: die Gruppen der Zeilen, nicht «Schutz»), Morse (/morse: Karten) und Bauen (/build: «Teile ankreuzen», «Meine Ansicht» ö…
-- Einstieg (Kopf): _pf_lk() (PAGE_FILTERS: Seiten mit <details data-lk> = Anleitung 540, Morse 639zzz, Blinki 639zzzzk_blinki_zzz_steuern; Einstellungen = active «settings»), _if_lk() (INFO_FILTERS, 620: Gästeseite Version 2), LK_JS (window.LKFOLD), LK_CSS; Programmtext in der ZIP (WL_PY, zd_exec)
-- Entscheide (Kopf): «zu lange Seiten einklappbar machen: /help, /info (auch /info/), /blinki/steuern, /settings, /morse, /build; /karten und /protect bleiben wie sie sind» (Besitzer 15.12.2026, Codewort 12:18); Vorbild «Passwort & Benutzer» 4.94.0 (▸ / ▾, Zustand im Browser gemerkt, Druck / PDF alles offen, Zähler nur bei Listen); beim ersten Aufruf alle Bereiche zu; Anleitung: Suchfeld oben öffnet passende Kapitel und markiert Treffer (Ctrl+F findet zugeklappte Kapitel nicht), Anker-Links (#…) öffnen das Ziel-Kapitel
-- Funktionen: `_pf_lk`, `_if_lk`, `_help_lk`, `_lk_inject`
+### `639wl_lange_seiten_klappen.py` · 210 Zeilen
+lange Seiten einklappbar (Besitzer 15.12.2026) – Anleitung (/help: Kapitel + Inhalt, Suchfeld öffnet Treffer, Sprünge #… öffnen das Ziel), Blinki (/blinki/steuern: Karten + Gruppen der Rechte-Liste), Einstellungen (/settings: die Gruppen der Zeilen, nicht «Schutz»; ab 4.97.1 jede Gruppe eine Karte mit Symbol, Titel, grauer Zeile und ▸ / ▾, «Selbstdiagnose» gleich), Morse (/morse: Karten) und Baue…
+- Einstieg (Kopf): _pf_lk() (PAGE_FILTERS: Seiten mit <details data-lk> = Anleitung 540, Morse 639zzz, Blinki 639zzzzk_blinki_zzz_steuern; Einstellungen = active «settings», Karten 4.97.1: gIcon() / GIC, icSpan + MWIC aus 530), LK_JS (window.LKFOLD), LK_CSS; Programmtext in der ZIP (WL_PY, zd_exec)
+- Entscheide (Kopf): «zu lange Seiten einklappbar machen: /help, /info (auch /info/), /blinki/steuern, /settings, /morse, /build; /karten und /protect bleiben wie sie sind» (Besitzer 15.12.2026, Codewort 12:18); Vorbild «Passwort & Benutzer» 4.94.0 (▸ / ▾, Zustand im Browser gemerkt, Druck / PDF alles offen, Zähler nur bei Listen); beim ersten Aufruf alle Bereiche zu; Anleitung: Suchfeld oben öffnet passende Kapitel und markiert Treffer (Ctrl+F findet zugeklappte Kapitel nicht), Anker-Links (#…) öffnen das Ziel-Kapitel; 4.97.1 (Besitzer 15.12.2026, Codewort 17:39–17:40): /info wieder wie in 4.95.1 (bewusst über 3 Bildschirme); Einstellungen: Gruppen-Köpfe als Karten wie in der bestätigten Skizze (Symbol links nach «Symbole: farbig / einfach», Titel fett, graue Zeile mit den ersten Einträgen, ▸ / ▾ rechts, offen = Karte umrahmt Kopf + Zeilen, «Selbstdiagnose» gleich, weniger Abstand)
+- Funktionen: `_pf_lk`, `_help_lk`, `_lk_inject`
 - trägt ein: `PAGE_FILTERS` ← `_pf_lk`
 - Themen (CI): programm, web
-- Tests: `werkzeuge/blinki_steuern_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/favoriten_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/flipper_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/kamera_drehen_test.py`, `werkzeuge/kopf_scroll_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/mehrstil_test.py` … (+9)
+- Tests: `werkzeuge/blinki_steuern_test.py`, `werkzeuge/einst_karten_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/favoriten_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/flipper_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/kamera_drehen_test.py`, `werkzeuge/kopf_scroll_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py` … (+10)
 
 ### `639x_uebersetzungen_kriechende.py` · 41 Zeilen
 Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z).
@@ -3391,16 +3391,16 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py` · Selbsttest `funk_selftest`
 
-### `639zzzg_mehr_stil.py` · 2774 Zeilen
+### `639zzzg_mehr_stil.py` · 2790 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
-- Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx()
-- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026)
+- Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx(); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
+- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
 - Funktionen: `ms_tx`, `_sk_tv_de`, `_pf_639zzzg`, `ms_selftest`, `_mst`, `_ms_tk_servo`, `_ms_tk_batt`, `_ms_tk_updates`, `_ms_tk_push`, `ms_tk_title`, `ms_tk_state`, `_ms_tk_rows`, `_ms_fill`, `_ms_paint`, `_ms_tick`, `_ms_go`, `_ms_tk_search`, `_ms_tk_tab`
 - trägt ein: `PAGE_FILTERS` ← `_pf_639zzzg`
-- nutzt: 130_scharf_profile_modi (simple_hidden)
+- nutzt: 130_scharf_profile_modi (simple_hidden); 570_fenster (tk_icons)
 - genutzt von: 1 Teilen
 - Themen (CI): programm, web
-- Tests: `werkzeuge/glut_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/mehrstil_test.py`, `werkzeuge/menue_faustregel_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/qr_karten_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/transportmodus_test.py` · Selbsttest `ms_selftest`
+- Tests: `werkzeuge/einst_karten_test.py`, `werkzeuge/glut_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/mehrstil_test.py`, `werkzeuge/menue_faustregel_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/qr_karten_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/transportmodus_test.py` · Selbsttest `ms_selftest`
 
 ### `639zzzh_homepage.py` · 1790 Zeilen
 «🌐 Homepage» (Mehr → Homepage, nur der Admin): die öffentlichen Seiten des Besitzers auf seinen Webspace hochladen – Startseite, Handy-Funkgerät (Funk/), Simulator im Browser (Sim/, Release-Asset sim-web.zip, signiert) und die Test-Seite; nur Geändertes, im Hintergrund, nie während eines Alarms; danach jede öffentliche Adresse prüfen (Status, Grösse, Typ, Umleitungen, Content-Security-Policy).
@@ -4746,6 +4746,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `ei_test.gd` – Test des Bergtal-Geheimnisses (simulator3d/scripts/bergtal_ei.gd) ohne Bild – der ganze Ablauf über die Steuer-API.
 - `einrichten.sh` – MoveEye auf einem frischen Raspberry Pi einrichten (Raspberry Pi OS Bookworm, Pi 5) - 2.98.18.
 - `einsendung_holen.py` – Ergebnis einer früheren Einsendung in die Arbeitskopie holen (für Ketten von Pi-Aufträgen).
+- `einst_karten_test.py` – Test MoveEye 4.97.1: Einstellungen als Gruppen-Karten, Gästeseite /info wieder offen (Teil 639wl + 639zzzg, Besitzer 15.12.2026).
 - `entwickler_kopie_test.py` – Test «Entwickler-Kopie» (Teil 639zzzzzzzt): git clone des Repositorys für Claude Code, Auffrischen ohne Überschreiben.
 - `werkzeuge/erkennungstest/` (Ordner)
 - `erkunden_camp_bilder.gd` – Bilder «Camp aufstellen» beim Frei erkunden (Besitzer 22.11.2026): ruhiger Bildschirm vorher / nachher, Vorschau grün / rot,
