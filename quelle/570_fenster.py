@@ -2135,9 +2135,10 @@ class App:
             kidata_tk_build(self, sbody)                  # training pack with «Vielfalt», «Delete old AI data» (197)
             falearn_tk_build(self, sbody)                 # 2.98.38: «Lernbilder prüfen» (148)
         if sec == "Security":                             # «Log in only encrypted» (574)
-            self.status_labels[sec] = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=330, justify="left")
+            cb = _ak_tk_fold(sbody, "🔒 " + tr("Encrypted connection"))   # 4.95.1: a fold like the web page (573, 639wh)
+            self.status_labels[sec] = ttk.Label(cb, text="", style="Mut.TLabel", wraplength=330, justify="left")
             self.status_labels[sec].pack(anchor="w", pady=(4, 0))
-            ttk.Label(sbody, text=tr(SECLOGIN_NOTE), style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(4, 0))
+            ttk.Label(cb, text=tr(SECLOGIN_NOTE), style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(4, 0))
         if sec == "Mover":
             self.status_labels["Mover"] = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=330, justify="left")
             self.status_labels["Mover"].pack(anchor="w", pady=(4, 0))
