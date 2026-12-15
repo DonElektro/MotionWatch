@@ -209,6 +209,9 @@ def main():
         if r.status_code == 200:
             m = zipfile.ZipFile(io.BytesIO(b)).read("3D/3dmodel.model").decode()
             ok(m.count("<item ") == 4 and m.count("<object ") == 3, "3MF: 4 Stück, 3 Teile")
+        r = c.get("/build/platte?t=v7:42:1,v7:45:1", headers=H)       # real-v7-beta2: Regenhaube 42 (249 × 232) allein aufs ganze Bett
+        ok(r.status_code == 200 and r.headers.get("X-Platten") == "2" and not r.headers.get("X-Zu-Gross"),
+           "Platte zusammenstellen mit 42 + 45: 2 Platten, 42 nicht «zu gross» (%s, %s)" % (r.status_code, r.headers.get("X-Platten")))
         T = ns["wp_teile"]()
         ok(len([t_ for t_ in T if t_["quelle"] == "v7"]) == len(beta["teile"]) and len([t_ for t_ in T if t_["quelle"] == "v6"]) == len(ns["GEH6_BETA"]["teile"]),
            "Liste: alle v6- und alle v7-Teile (je eine Gruppe)")

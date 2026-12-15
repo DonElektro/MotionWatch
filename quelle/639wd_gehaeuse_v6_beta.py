@@ -11,7 +11,8 @@
 #@ Entscheide: v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket,
 #@   nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim
 #@   (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»); v7 Beta als weitere Linie
-#@   daneben, v6 bleibt Standard (14.12.2026 19:16, Fragebogen 21:44)
+#@   daneben, v6 bleibt Standard (14.12.2026 19:16, Fragebogen 21:44); Knopf «Regenhaube» (42, 45, Gummiband) für v7 Beta-2, höchstens eine
+#@   Haube aufs Mal (15.12.2026 08:45 / 09:16)
 #@   Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:40; Baustein wkFold in 639wa)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (01.12.2026, «mw-werkstatt-v6-beta»): das neue Gehäuse v6 vor dem Druck in der Werkstatt ansehen und die
@@ -103,6 +104,12 @@ GEH6_TX = {   # English key: (de, fr, it, rm)
                                                  "Mostrare o nascondere il cappuccio di trasporto (34, 35)", "Mussar u zuppentar la chapitscha da transport (34, 35)"),
     "Show or hide the holder (rear, 37)": ("Halter (hinten, 37) ein- oder ausblenden", "Afficher ou masquer le support (arrière, 37)",
                                            "Mostrare o nascondere il supporto (posteriore, 37)", "Mussar u zuppentar il tegnider (davos, 37)"),
+    # real-v7-beta2 (Besitzer 15.12.2026 08:45 / 09:16): the rain hood 42 + U-part 45 + rubber band of the v7 beta-2 (like Sim 3.104.0)
+    "Rain hood": ("Regenhaube", "Capot de pluie", "Cappa antipioggia", "Chapitscha da plievgia"),
+    "Show or hide the rain hood (42, 45, rubber band)": ("Regenhaube (42, 45, Gummiband) ein- oder ausblenden",
+                                                         "Afficher ou masquer le capot de pluie (42, 45, élastique)",
+                                                         "Mostrare o nascondere la cappa antipioggia (42, 45, elastico)",
+                                                         "Mussar u zuppentar la chapitscha da plievgia (42, 45, bindel da gumma)"),
     # real-werkstatt-mehrfach (Besitzer 10.12.2026): several parts selected (tap = add / remove), only the selection, groups
     "Selection": ("Auswahl", "Sélection", "Selezione", "Selecziun"),
     "Only the selection": ("Nur Auswahl", "Seulement la sélection", "Solo la selezione", "Mo la selecziun"),
@@ -362,7 +369,7 @@ B.ln = "v6";
 B.v6 = false; B.sel6 = ""; B.step6 = 0; B.solo6 = "";
 B.ms6 = []; B.only6 = false; B.ml6 = false;               // real-werkstatt-mehrfach: the selection (ids, in order) and «Only the selection»
 B.k6 = {pan: 0, tilt: 0, half: (S.kopf || {}).pan || 90, tmax: (S.kopf || {}).tilt || 70, pairs: []};   // real-build-kopf: the head (degrees, + = right / up)
-B.tg6 = {haube: false, halterung: false};                 // real-haube-v6: «Haube» / «Halterung» - both off when the page opens          // solo6: mw-werkstatt-solo, only this part (like gSolo of 639wc)
+B.tg6 = {haube: false, regen: false, halterung: false};    // real-haube-v6: «Haube» / «Halterung» - all off when the page opens; real-v7-beta2: «Regenhaube»          // solo6: mw-werkstatt-solo, only this part (like gSolo of 639wc)
 B.v6 = !!S.std;                                           // mw-v6standard: bau.json «gehaeuse_standard» = v6 -> v6 ab Werk
 try {                                                     // F7 (Besitzer 08.12.2026): a remembered 5.4 switches ONCE to v6,
   const g = localStorage.getItem("mwbau-geh");            // afterwards an own choice 5.4 stays («mwbau-geh-v6std» = done)
@@ -650,10 +657,14 @@ function g6Toggles() {
     if (lab && lab.parentNode === ctl) lab.after(sg); else ctl.prepend(sg);
   }
   sg.textContent = "";
-  [["haube", "Hood", "Show or hide the transport hood (34, 35)"], ["halterung", "Mounting bracket", "Show or hide the holder (rear, 37)"]].forEach(([k, n, tip]) => {
+  // real-v7-beta2 (Besitzer 15.12.2026): «Regenhaube» (42, 45, rubber band) only for a line whose model has it (v7 beta-2); at most one
+  // hood at a time (transport hood 34 or rain hood 42) – like the simulator (werkstatt_v6.gd HAUBEN)
+  const R6 = !!E6.regenhaube; if (!R6) B.tg6.regen = false;
+  [["haube", "Hood", "Show or hide the transport hood (34, 35)"]].concat(R6 ? [["regen", "Rain hood", "Show or hide the rain hood (42, 45, rubber band)"]] : [])
+    .concat([["halterung", "Mounting bracket", "Show or hide the holder (rear, 37)"]]).forEach(([k, n, tip]) => {
     const on = !!B.tg6[k], b = el("button", on ? "on" : "", t(n)); b.type = "button"; b.id = "v6-tg-" + k; b.title = t(tip);
     b.setAttribute("aria-pressed", on ? "true" : "false"); b.disabled = !!B.solo6;
-    b.onclick = () => { B.tg6[k] = !B.tg6[k]; g6Toggles(); bv("paint"); };
+    b.onclick = () => { B.tg6[k] = !B.tg6[k]; if (B.tg6[k] && k === "haube") B.tg6.regen = false; if (B.tg6[k] && k === "regen") B.tg6.haube = false; g6Toggles(); bv("paint"); };
     sg.appendChild(b);
   });
 }
@@ -721,7 +732,7 @@ GEH6_3D = r"""
 {
 const S6 = window.G6, E6 = {}, P6 = {}, g6 = new THREE.Group(); g6.visible = false; scene.add(g6);
 let M6 = S6 ? S6.m3 : {teile: []}, ln6 = "v6";            // real-v7-beta1: the model of the chosen line (window.G6L, 639wd g6Line)
-const TG6 = {haube: ["haube", "stopfen"], halterung: ["halter_hinten"], seitlich: ["halter"]}, TGP = {};   // real-haube-v6: part -> its toggle (werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
+const TG6 = {haube: ["haube", "stopfen"], regen: ["regenhaube", "u_teil", "gummiband"], halterung: ["halter_hinten"], seitlich: ["halter"]}, TGP = {};   // real-haube-v6: part -> its toggle (werkzeuge/gehaeuse_v6_beta.py UMSCHALT_TEILE)
 for (const k in TG6) TG6[k].forEach(i => TGP[i] = k);
 (M6.teile || []).forEach(e => E6[e.id] = e);
 const bench0 = bench.position.y;
@@ -730,7 +741,7 @@ const bench0 = bench.position.y;
 // touch: surface points (about every 1.5 mm) of one part inside the body of the other (vertical ray count in columns ≤ 2 mm, at least
 // 0.5 mm deep, also sideways), both ways, from 4 points on = red. Only visible parts: head parts against yokes / turntable and the fixed
 // case (lid, tub, hood, plug, holders), yokes / turntable against the fixed case. A moment after the slider stops (on a phone too).
-const K6T = ["head", "side", "holder", "lhdeckel", "diff"], K6P = ["turntable", "yoke", "arm2"], K6F = ["lid", "tub", "haube", "stopfen", "halter_hinten", "halter"];
+const K6T = ["head", "side", "holder", "lhdeckel", "diff"], K6P = ["turntable", "yoke", "arm2"], K6F = ["lid", "tub", "haube", "stopfen", "regenhaube", "u_teil", "gummiband", "halter_hinten", "halter"];
 const K6 = {geo: {}, hit: {}, pairs: [], sig: "", timer: 0, ms: 0, pc: null, tc: null}, K6TOL = 0.0005, K6N = 4, K6S = 0.0015, K6B = 0.01;
 function k6axes() {
   const mi = id => { const m = (E6[id] || {}).mitte; return m ? new THREE.Vector3(m[0], m[1], m[2]) : null; };
@@ -985,7 +996,7 @@ def geh6_pakete(beta=None):
 # real-werkstatt-mehrfach (Besitzer 10.12.2026): the group buttons of the selection, only from the model data
 # (gehaeuse_v6_beta_modell.json: «gruppe» base / pan / tilt, «druck», the ids kleb_* = Klebehalter K1–K4); the parts with their own
 # button «Haube» / «Halterung» and the side holder (variant) are not in the big groups. The same as werkstatt_v6.gd gruppen().
-GEH6_UMSCHALT = ("haube", "stopfen", "halter_hinten", "halter")
+GEH6_UMSCHALT = ("haube", "stopfen", "regenhaube", "u_teil", "gummiband", "halter_hinten", "halter")   # real-v7-beta2: Regenhaube
 GEH6_GRUPPEN = (("kleb", "Adhesive holders"), ("base", "Base parts"), ("pan", "Pan parts"), ("tilt", "Head parts"),
                 ("druck", "Printed parts"), ("kauf", "Bought parts"))
 
@@ -1278,8 +1289,8 @@ def geh6_selftest():
             assert "S.nur" in GEH6_JS and 'id="case-v6"' in HELP_PAGE and "5.4" not in _HELP6["de"], "only v6 offered"
     assert re.fullmatch(r"[0-9a-f]{64}", GEH6_GLB["sha256"]) and GEH6_GLB["url"] == GEH6_PIN["url"].rsplit("/", 1)[0] + "/" + GEH6_GLB["datei"], "model pin"
     ids = {e["id"] for e in GEH6_M3["teile"]}
-    assert {"haube", "stopfen", "halter", "halter_hinten"} <= ids and 'TG6 = {haube: ["haube", "stopfen"], halterung: ["halter_hinten"], seitlich: ["halter"]}' in GEH6_3D, "toggles: hood + holder in the model"
-    assert "B.tg6 = {haube: false, halterung: false}" in GEH6_JS and "v6-tg-" in GEH6_JS, "toggles off when the page opens"
+    assert {"haube", "stopfen", "halter", "halter_hinten"} <= ids and 'TG6 = {haube: ["haube", "stopfen"], regen: ["regenhaube", "u_teil", "gummiband"], halterung: ["halter_hinten"], seitlich: ["halter"]}' in GEH6_3D, "toggles: hood + holder in the model"
+    assert "B.tg6 = {haube: false, regen: false, halterung: false}" in GEH6_JS and "v6-tg-" in GEH6_JS, "toggles off when the page opens"
     assert "v6-k-pan" not in GEH6_JS and '"v6-k-" + a' in GEH6_JS and "B.api.kopf6" in GEH6_3D and "k6mat(id)" in GEH6_3D, "real-build-kopf: sliders + movement"
     assert all(i in {e_["id"] for e_ in GEH6_M3.get("teile", [])} for i in ("balls", "bearing", "pin", "tube", "head", "yoke", "haube")) and geh6_kopf()["tilt"] == 70, "real-build-kopf: axes from the model"
     _g = {g_["id"]: g_["teile"] for g_ in geh6_gruppen()}
