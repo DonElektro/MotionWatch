@@ -3,7 +3,7 @@
 #@ Einstieg: tailscale_status(), diary_dir(), sight_load()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: –
+#@ Tests: werkzeuge/fernzugriff_geraete_test.py
 #@ Entscheide: –
 # ----------------------------------------------------------------------------
 # System monitor: CPU load (+ temperature) sampled once per second
@@ -14,7 +14,7 @@
 #   video or has asked the page for news in the last 20 s. Names come from "tailscale status --json" (every 30 s).
 # ----------------------------------------------------------------------------
 _TS_NETS = (ipaddress.ip_network("100.64.0.0/10"), ipaddress.ip_network("fd7a:115c:a1e0::/48"))
-REMOTE = {"seen": {}, "streams": {}, "names": {}}
+REMOTE = {"seen": {}, "streams": {}, "names": {}, "who": {}}   # who: {ip: (user, hash of the trusted device)} - 4.93.0
 REMOTE_LOCK = threading.Lock()
 
 
@@ -28,10 +28,12 @@ def is_remote_ip(ip):
         return False
 
 
-def remote_touch(ip):
+def remote_touch(ip, user="", th=""):
     if is_remote_ip(ip):
         with REMOTE_LOCK:
             REMOTE["seen"][ip] = time.time()
+            if user or th:                                  # 4.93.0: who logged in on that device (message, 042)
+                REMOTE["who"][ip] = (str(user)[:40], str(th))
 
 
 def remote_stream(ip, delta):
@@ -59,7 +61,10 @@ def tailscale_status():
     ips = me.get("TailscaleIPs") or []
     peers = {}
     for p in (j.get("Peer") or {}).values():
-        nm = (p.get("HostName") or (p.get("DNSName") or "").split(".")[0] or "?")[:32]
+        nm = p.get("HostName") or ""
+        if nm.lower() in ("", "localhost"):                 # 4.93.0: iPhone / iPad report «localhost» - the name in the tailnet instead
+            nm = (p.get("DNSName") or "").split(".")[0] or nm or "?"
+        nm = nm[:32]
         for ip in p.get("TailscaleIPs") or []:
             peers[ip] = nm
     return {"state": str(j.get("BackendState") or "")[:20], "ip": next((x for x in ips if ":" not in x), ips[0] if ips else ""),
@@ -71,7 +76,7 @@ class RemoteMonitor:
     HOLD = 20.0
 
     def __init__(self):
-        self._ts_t = 0.0; self._prev = set()
+        self._ts_t = 0.0; self._prev = set(); self._labels = {}
         threading.Thread(target=self.loop, daemon=True).start()
 
     def loop(self):
@@ -95,16 +100,21 @@ class RemoteMonitor:
                 REMOTE["seen"].pop(ip, None)
             active = set(REMOTE["seen"]) | set(REMOTE["streams"])
             names = {ip: REMOTE["names"].get(ip, ip) for ip in active}
+            whos = {ip: REMOTE["who"].get(ip, ("", "")) for ip in active}
+            for ip in [ip for ip in REMOTE["who"] if ip not in active]:
+                REMOTE["who"].pop(ip, None)
         STATE["remote"] = sorted(set(names.values()))
+        labels = {ip: remote_who_label(whos[ip][0], whos[ip][1], names[ip]) for ip in active}   # 4.93.0: «Don · Dons iPhone» (042)
         new = active - self._prev
         for ip in sorted(new):
-            log_event("web", f"Remote access from {names[ip]} ({ip})")
+            log_event("web", f"Remote access from {labels[ip]} ({ip})")
         for ip in sorted(self._prev - active):
-            log_event("web", f"Remote access ended: {REMOTE['names'].get(ip, ip)}")
+            log_event("web", f"Remote access ended: {self._labels.get(ip) or REMOTE['names'].get(ip, ip)}")
+        self._labels = labels
         if new and not self._prev and CFG["notify_remote"]:
             w = WATCH_REF["w"]
             if w is not None:
-                who = ", ".join(sorted({names[ip] for ip in new}))
+                who = ", ".join(sorted({labels[ip] for ip in new}))
                 de = CFG["lang"] == "de"
                 w.notifier.info(trf("Remote access: {who} is watching", who=who), title="{name}: " + tr("remote access"))
         self._prev = active

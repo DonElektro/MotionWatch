@@ -1214,20 +1214,68 @@ async function hwCheck() {
 }
 // ---- several users: the card «Users» (roles, phones, time window, push per user) is in part 547 (usersLoad) ----
 // ---- trusted devices (2.95.19): after a login the browser is remembered - no new login after an update ----
+// 4.93.0 (042): one row per device (several users: «Dons PC: Don, Kevin»), rename, merge only as a proposal the administrator
+// confirms, devices not used for over 30 days grey, filter by user or device, the line «programs on the Pi» (no message)
+Object.assign(I18N.de, /*TRUSTDE*/{});
+window.TRUSTF = window.TRUSTF || {u: "", d: ""};
 async function trustLoad(parent) {
-  let j = null; try { j = await (await fetch("/api/trusted")).json(); } catch (e) { return; }
+  let j = null; try { j = await (await fetch("/api/trusted", {cache: "no-store"})).json(); } catch (e) { return; }
   if (!j || !j.ok || !j.pw) return;
   let box = $("#trust-box"); if (!box) { box = el("div", "sens-card"); box.id = "trust-box"; parent.appendChild(box); }
   box.textContent = "";
   box.appendChild(el("b", "", "🔐 " + t("Trusted devices")));
   box.appendChild(el("div", "mut", t("A device that has logged in once is remembered (also after updates). Remove a device here if it is lost or should log in again.")));
   const d2 = n => { if (!n) return "–"; const d = new Date(n * 1000); return d.toLocaleDateString() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); };
-  (j.devices || []).forEach((x, i) => { const r = el("div", "row"); r.style.marginTop = "6px";
-    const tx = el("div", ""); tx.style.flex = "1"; tx.append(el("div", "", (x.me ? "⭐ " : "") + x.name + " · " + x.user + (x.me ? " (" + t("this device") + ")" : "")),
-      el("div", "mut", t("since") + " " + d2(x.t0) + " · " + t("last") + " " + d2(x.seen) + " · " + (x.ip || "")));
-    const b = el("button", "sec", "✕"); b.type = "button"; b.title = t("Remove");
-    b.onclick = async () => { if (confirm(t("Remove this device? It must log in again.") + "\n" + x.name)) { await post("/api/trusted", {action: "remove", i: i}); trustLoad(parent); } };
-    r.append(tx, b); box.appendChild(r); });
+  const err = el("div", "err"); box.appendChild(err);
+  const go = async b => { b.lang = LANG; const r = await post("/api/trusted", b); if (r && r.ok === false) { err.textContent = "⚠ " + (r.error || "error"); return r; } trustLoad(parent); return r; };
+  const groups = j.groups || [], F = window.TRUSTF;
+  const users = [...new Set(groups.flatMap(g => g.users || []))].sort((a, b) => a.localeCompare(b));
+  if (F.u && !users.includes(F.u)) F.u = ""; if (F.d && !groups.some(g => g.id === F.d)) F.d = "";
+  if (groups.length > 1) {
+    const fr = el("div", "row trust-filter"); fr.style.cssText = "margin-top:8px;gap:6px;flex-wrap:wrap";
+    const mk = (all, opts, v, set) => { const s_ = el("select"); s_.style.cssText = "flex:1;min-width:130px";
+      const o0 = el("option", "", all); o0.value = ""; s_.appendChild(o0);
+      opts.forEach(([k, l]) => { const o = el("option", "", l); o.value = k; s_.appendChild(o); }); s_.value = v; s_.onchange = () => { set(s_.value); trustLoad(parent); }; return s_; };
+    const su = mk("👤 " + t("All users"), users.map(u => [u, u]), F.u, v => F.u = v); su.setAttribute("aria-label", t("Filter by user"));
+    const sd = mk("📱 " + t("All devices"), groups.map(g => [g.id, g.name]), F.d, v => F.d = v); sd.setAttribute("aria-label", t("Filter by device"));
+    fr.append(su, sd); box.appendChild(fr);
+  }
+  (j.suggest || []).forEach(x => {
+    const c = el("div", "trust-sug"); c.style.cssText = "margin-top:8px;padding:8px;border:1px dashed var(--line);border-radius:8px";
+    c.appendChild(el("div", "", "🔗 " + t("Same device?") + " " + x.na + " (" + (x.ua || []).join(", ") + ") + " + x.nb + " (" + (x.ub || []).join(", ") + ")"));
+    c.appendChild(el("div", "mut", t(x.why === "same user" ? "same user and same kind of device" : "same address and same kind of device")));
+    const r = el("div", "row"); r.style.cssText = "gap:6px;margin-top:6px";
+    const y = el("button", "", t("Merge")); y.type = "button";
+    y.onclick = () => { if (confirm(t("Merge these entries into one device? Nobody is logged out, nothing is deleted.") + "\n" + x.na + " + " + x.nb)) go({action: "merge", a: x.a, b: x.b, confirm: true}); };
+    const n = el("button", "sec", t("No, different devices")); n.type = "button"; n.onclick = () => go({action: "nomerge", a: x.a, b: x.b});
+    r.append(y, n); c.appendChild(r); box.appendChild(c); });
+  const shown = groups.filter(g => (!F.u || (g.users || []).includes(F.u)) && (!F.d || g.id === F.d));
+  shown.forEach(g => {
+    const c = el("div", "trust-dev" + (g.old ? " trust-old" : "")); c.dataset.dev = g.id; c.style.cssText = "margin-top:8px;padding-top:6px;border-top:1px solid var(--line)" + (g.old ? ";opacity:.5" : "");
+    const h = el("div", "row"); h.style.cssText = "gap:6px;align-items:center";
+    const nm = el("div", ""); nm.style.flex = "1"; nm.appendChild(el("b", "", (g.me ? "⭐ " : "") + g.name)); nm.append(": " + (g.users || []).join(", "));
+    const rb = el("button", "sec", "✎"); rb.type = "button"; rb.title = t("Rename"); rb.setAttribute("aria-label", t("Rename"));
+    rb.onclick = () => { const inp = el("input"); inp.value = g.label || g.name; inp.maxLength = 40; inp.style.flex = "1"; inp.setAttribute("aria-label", t("Device name"));
+      const ok = el("button", "", "✓"); ok.type = "button"; ok.title = t("Save");
+      const no = el("button", "sec", "×"); no.type = "button"; no.title = t("Cancel");
+      ok.onclick = () => go({action: "rename", dev: g.id, name: inp.value}); no.onclick = () => trustLoad(parent);
+      inp.onkeydown = e => { if (e.key === "Enter") ok.onclick(); };
+      h.textContent = ""; h.append(inp, ok, no); inp.focus(); };
+    h.append(nm, rb); c.appendChild(h);
+    c.appendChild(el("div", "mut", (g.label ? g.auto + " · " : "") + t("last") + " " + d2(g.seen) + (g.old ? " · 💤 " + t("not used for over 30 days") : "")));
+    (g.entries || []).forEach(x => { const r = el("div", "row"); r.style.cssText = "gap:6px;margin-top:4px;font-size:13px";
+      const tx = el("div", "mut"); tx.style.flex = "1"; tx.textContent = (x.me ? "⭐ " : "") + x.user + " · " + x.auto + " · " + t("since") + " " + d2(x.t0) + " · " + t("last") + " " + d2(x.seen) + " · " + (x.ip || "") + (x.me ? " (" + t("this device") + ")" : "");
+      r.appendChild(tx);
+      if ((g.entries || []).length > 1) { const sp = el("button", "sec", "⤴"); sp.type = "button"; sp.title = t("Separate again"); sp.setAttribute("aria-label", t("Separate again"));
+        sp.onclick = () => go({action: "split", id: x.id}); r.appendChild(sp); }
+      const b = el("button", "sec", "✕"); b.type = "button"; b.title = t("Remove"); b.setAttribute("aria-label", t("Remove"));
+      b.onclick = () => { if (confirm(t("Remove this device? It must log in again.") + "\n" + g.name + " · " + x.user)) go({action: "remove", id: x.id}); };
+      r.appendChild(b); c.appendChild(r); });
+    box.appendChild(c); });
+  const L = j.local || {};
+  if (L.prog_t || L.human_t) { const c = el("div", "mut trust-local"); c.style.cssText = "margin-top:8px;padding-top:6px;border-top:1px solid var(--line)";
+    c.textContent = "🖥 " + (L.prog_t ? t("Programs on the Pi itself (no message)") + " · " + t("last") + " " + d2(L.prog_t) + " · " + L.prog_n + "×" : "")
+      + (L.human_t ? (L.prog_t ? " · " : "") + t("On the Pi itself") + ": " + L.human + " · " + d2(L.human_t) : ""); box.appendChild(c); }
   if ((j.devices || []).length > 1) { const c = el("button", "sec", t("Remove all")); c.type = "button"; c.style.marginTop = "8px";
     c.onclick = async () => { if (confirm(t("Remove all trusted devices? Every device must log in again."))) { await post("/api/trusted", {action: "clear"}); trustLoad(parent); } }; box.appendChild(c); }
 }

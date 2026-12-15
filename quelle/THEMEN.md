@@ -9,15 +9,15 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 361 | 6 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 128 | 29 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 363 | 6 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 129 | 30 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 17 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
-| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 43 | 19 |
+| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 45 | 19 |
 | [push](#thema-push) – Meldungen / Push | 16 | 8 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 15 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
-| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 14 |
+| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 15 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 10 | 9 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 10 | 20 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 361 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 363 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -91,7 +91,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 
 Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen
 
-Teile (128):
+Teile (129):
 
 - `137_neuigkeiten.py` – «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster). · Einstieg: news_state(), news_seen(), news_href()
 - `138_makeover_design.py` – Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole. · Einstieg: ev_icon(), makeover_head()
@@ -160,6 +160,7 @@ Teile (128):
 - `609_uebersetzungen_robust.py` – Übersetzungen und Anleitung für Speicherkarte schonen, Selbstheilung, eine Simulator-Sperre (2.98.13). · Einstieg: _HX_ROBUST (über hx_register (560): Deutsch + TRX fr / it / rm), _help_sd() (Abschnitt in HELP_PAGE und HELP_X)
 - `610_anleitung_ergaenzungen.py` – Anleitung: Ergänzungen in allen Sprachen. · Einstieg: _help_insert(), _help_298() (Abschnitte in HELP_PAGE und HELP_X), MSG_DEFAULTS fr / it / rm (Push-Texte)
 - `611_uebersetzungen_users.py` – Übersetzungen und Anleitung «Benutzer und Handys» (Rollen, Zeitfenster, Handy verknüpfen, Push pro Benutzer; Teile 040, 041, 547, 573). · Einstieg: _HX_USERS (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*USRDE*/ = deutsche Texte), _help_users() (H…
+- `611a_uebersetzungen_geraete.py` – Texte der Geräteliste (Vertrauenswürdige Geräte: umbenennen, zusammenfassen, Filter, alte Geräte) und der Fernzugriff-Meldung am Pi – Deutsch, Franzö… · Einstieg: _HX_GERAETE (hx_register), WEB_PAGE (/*TRUSTDE*/ = deutsche Texte der Karte, Teil 530 trustLoad)
 - `612_uebersetzungen_spielA.py` – Übersetzungen der «Wächter-Werkzeuge» (Teil 543, Spielkonzept: Energie, Licht, Sirene, Scan, Zoom). · Einstieg: _HX_SPIELA (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*WAECHTERDE*/ = deutsche Texte)
 - `613_uebersetzungen_sicher.py` – Übersetzungen zu Teil 578 («Sicher»: Aus nur mit PIN, Push nach Stromausfall, Fehlerseiten, Rotlicht-Ansicht, Bildschirmleser, Aufnahmen nach Tagen l… · Einstieg: _HX_SICHER (über hx_register (560): Deutsch + TRX fr / it / rm), _help_sicher() (HELP_PAGE / HELP_X)
 - `614_uebersetzungen_training.py` – Übersetzungen «KI trainieren» / eigenes Modell von selbst aktualisieren (Teile 195, 196, 579). · Einstieg: _HX_TRAINING (über hx_register (560): Deutsch + TRX fr / it / rm) – «KI trainieren» (195, 196, 579)
@@ -250,6 +251,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/claude_vollbild_zurueck_test.py` (Gruppe kern-7) – Chat aus dem Vollbild zurück ins Fenster von «Mehr» (639zzzzk_claude_chat_seite, 639zzzzx, 4.66.0): Mehr → Chat im Fenster (Titel + rundes…
 - `werkzeuge/wetter_test.py` (Gruppe kern-5) – 🌦 Wetter (Teil 639zzzzzzzzzzw): falscher Kartendienst auf 127.0.0.1 (RainViewer-Liste + Radar-Kacheln, NASA-GIBS-Grundkarte, EUMETView-WMS,…
 - `werkzeuge/seiten_gleich_test.py` (Gruppe rechte-3) – Seiten über PAGE_FILTERS (Phase 2, P8b, Teil 510): render_page nur in 510, keine neue Hülle (auch nicht in …_PY), jede Vorlage × Varianten…
+- `werkzeuge/fernzugriff_geraete_test.py` (Gruppe rechte) – «Wer schaut zu?» und Geräteliste (Teil 042, Besitzer 15.12.2026): Meldung Benutzer + Gerät (iPhone «localhost» → Name im Tailnet), am Pi Pr…
 - `werkzeuge/tote_links_test.py` (Gruppe rechte-3) – Tote Links (Besitzer 29.11.2026): jede Adresse im Quelltext hat eine Seite, ?setting= / neu_ziele / Favoriten / Mehr-Stil-Zeilen zeigen auf…
 - `werkzeuge/untermenues_wie_radio_test.py` (Gruppe rechte-4) – Alle Untermenüs wie Radio (Besitzer 09.12.2026, Teil 639zzzzx MWFX), Teil 1: «Ganze Seite» – das Inventar aus der App gesammelt (Reiter + U…
 - `werkzeuge/untermenues_wie_radio_test.py` (Gruppe daten-4) – Alle Untermenüs wie Radio, Teil 2: «Von unten» für jedes Untermenü (Stil-Klasse, Symbol + Titel, rundes ×, Ebenen), Stichproben «Mitte» (Ha…
@@ -415,8 +417,9 @@ Tests (`werkzeuge/ci_tests.txt`, Thema erkennung):
 
 Akku, Servos, Licht, LEDs, Netz, Transport
 
-Teile (43):
+Teile (45):
 
+- `042_geraete_fernzugriff.py` – Vertrauenswürdige Geräte aufräumen (umbenennen, Doppelte zusammenfassen nach Bestätigung, alte grau, mehrere Benutzer pro Gerät, Filter) und «Wer sch… · Einstieg: trust_api() (Route /api/trusted in 550), remote_seen_req() (before_request in 550), remote_who_label() (RemoteMonitor i…
 - `074_servo_diagnose.py` – Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstunden, gefahrene Grad und Bewegungen pro Achse, Wartungshinweise, Expo… · Einstieg: servo_diag_clear_faults(), servo_diag_service_done(), servo_diag_state()
 - `076_teach_punkte.py` – Teach-in: Positionen mit dem Joystick anfahren und mit Namen speichern («Zelt», «Eingang» …) – die Wegpunkte der Patrouille, erweitert um Name und «i… · Einstieg: wp_name(), teach_list(), teach_goto()
 - `100_akku.py` – Akku / USV, Systemüberwachung. · Einstieg: UPS / Akku-Erkennung (0x2D → 0x36 → 0x42), ups_x12_pins(), battery_full(), UPS_READ_ERR / ups_err_text() (Platine antwo…
@@ -437,6 +440,7 @@ Teile (43):
 - `558p_sim_mikrofon.py` – Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hintergrund, lauteste Quellen) ein Geräusch in der richtigen Lautstärke erzeugen… · Einstieg: sim_mic_pcm()
 - `588_fenster_servo.py` – Einstellungen «Servo-Bewegung & Sicherheit» (Web und Fenster), Fenster «Servos» (Not-Aus / Freigeben, wer steuert, Teach-in-Positionen, Diagnose mit… · Einstieg: Abschnitt «Servo-Bewegung & Sicherheit» (SLIDERS / TOGGLES / TEXTS), servo_tk_line(), App._srv_win, App._srv_estop_btn
 - `599c_fenster_led.py` – Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben Listen, Gruppe «Licht & Ton»), Statuszeile «LED: Wachsam (orange)», «LE… · Einstieg: led_routes() / _599c_routes (/api/led, ROUTE_HOOKS), led_api(), LED_JS, _led_tk_panel(), Einträge in TOGGLES / SLIDERS…
+- `611a_uebersetzungen_geraete.py` – Texte der Geräteliste (Vertrauenswürdige Geräte: umbenennen, zusammenfassen, Filter, alte Geräte) und der Fernzugriff-Meldung am Pi – Deutsch, Franzö… · Einstieg: _HX_GERAETE (hx_register), WEB_PAGE (/*TRUSTDE*/ = deutsche Texte der Karte, Teil 530 trustLoad)
 - `623_uebersetzungen_pad2.py` – Übersetzungen des einen Controller-Konzepts (542 MWPad, 538 Controller-Ansicht, 470). · Einstieg: _HX_pad2 (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (deutsche Texte vor <style id="pv-css">)
 - `628_uebersetzungen_padview.py` – Übersetzungen der «Controller-Ansicht» der Live-Seite (538). · Einstieg: _HX_padview (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (/*PVDE*/ = deutsche Texte)
 - `635c_push_ohne_wlan.py` – Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026): Push, ntfy, Telegram, Pushover, Web-Push, E-Mail, SMS, Webhook und das Te… · Einstieg: push_no_ssid() (Sicherheitsnetz in 060 Notifier._dispatch), push_net_label(), push_ssids()
@@ -620,6 +624,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema rechte):
 - `werkzeuge/rechte_schutz_test.py` (Gruppe rechte) – Rechte und Schutz (Kind / Familie / ohne Rechte, PIN für alles im Browser, Stufe → Sirene, Zeitplan nach hartem Neustart)
 - `werkzeuge/rollen_gleich_test.py` (Gruppe rechte) – Rollenrechte über ROLE_HOOKS (Phase 2, P8e, Teil 040; Sicherheit): role_allows nur in 040, keine neue Hülle (auch nicht in …_PY), Verbote o…
 - `werkzeuge/sicherheit_karte_test.py` (Gruppe rechte) – Karte «Sicherheit» wieder da (Administrator sieht sie, andere Benutzer nicht)
+- `werkzeuge/fernzugriff_geraete_test.py` (Gruppe rechte) – «Wer schaut zu?» und Geräteliste (Teil 042, Besitzer 15.12.2026): Meldung Benutzer + Gerät (iPhone «localhost» → Name im Tailnet), am Pi Pr…
 - `werkzeuge/qr_karten_test.py` (Gruppe rechte) – QR-Befehls-Karten (Teil 639zzp - Prüfnummer, fremd / verändert / gesperrt, Sperrzeit, aus = kein Lesen, Rechte, Werkstatt im Browser)
 - `werkzeuge/markier_karte_test.py` (Gruppe rechte) – Markier-Karte (Teil 639zzzzm - Selbsttest, ohne cv2.aruco sauber aus (CI-OpenCV), mit ArUco: Demo-Kamera mit Marker, Folgen, Punkt 1 nach U…
 - `werkzeuge/dateimanager_test.py` (Gruppe rechte) – Dateimanager im Digitalen Rucksack (Teil 639zzzzzzzt: Auswählen + Leiste, Verschieben / Kopieren / Umbenennen / Ordner mit Inhalt, Für alle…

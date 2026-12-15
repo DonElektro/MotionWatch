@@ -170,7 +170,7 @@ def user_link_page(title, text, ok, L, extra=""):
 
 # ---- devices of a user (the trusted devices of 040) ---------------------------------------------------------------------
 def user_devices(name, mine_h=""):
-    return [{"id": e.get("h", "")[:12], "name": e.get("name"), "t0": e.get("t0"), "seen": e.get("seen"), "ip": e.get("ip"),
+    return [{"id": e.get("h", "")[:12], "name": e.get("label") or e.get("name"), "t0": e.get("t0"), "seen": e.get("seen"), "ip": e.get("ip"),
              "via": e.get("via", ""), "me": bool(mine_h) and e.get("h") == mine_h}
             for e in (CFG.get("trusted") or []) if str(e.get("user", "")).lower() == str(name).lower() and e.get("role") != "admin"]
 

@@ -158,8 +158,9 @@ def trust_add(user, role, ua, ip, via=""):
             name += " · " + n
             break
     lst = [e for e in (CFG.get("trusted") or [])][-59:]
-    lst.append({"h": _trust_hash(tok), "user": user, "role": "admin" if role == "admin" else "user", "name": name, "t0": int(time.time()),
-                "seen": int(time.time()), "ip": str(ip)[:45]})
+    h_ = _trust_hash(tok)
+    lst.append({"h": h_, "user": user, "role": "admin" if role == "admin" else "user", "name": name, "t0": int(time.time()),
+                "seen": int(time.time()), "ip": str(ip)[:45], "dev": h_[:12]})   # 4.93.0: «dev» = the device it belongs to (042)
     if via:
         lst[-1]["via"] = via                                # «link» = linked with the QR code of the administrator (041)
     CFG["trusted"] = lst

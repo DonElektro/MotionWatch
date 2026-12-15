@@ -276,6 +276,7 @@ class WebStream:
             tf = trust_find(request.cookies.get(TRUST_COOKIE, ""))   # a trusted device: no login (also after updates)
             if tf:
                 g.user, g.role = tf[0]
+                g.trust_h = tf[1].get("h", "")              # 4.93.0: which device (remote access message, 042)
                 if now - float(tf[1].get("seen", 0)) > 3600:
                     tf[1]["seen"] = int(now); tf[1]["ip"] = ip[:45]; save_settings()
                 return None
@@ -292,6 +293,7 @@ class WebStream:
                 g.user, g.role = who
                 if request.method == "GET" and not request.path.startswith(("/api/", "/video", "/cam_feed", "/cam_snap", "/cam_thumb", "/cam_view", "/sim/", "/snapshot")):
                     g.new_trust = trust_add(who[0], who[1], request.headers.get("User-Agent", ""), ip)   # remember this device
+                    g.trust_h = _trust_hash(g.new_trust)
                 return None
             if a:
                 recent.append(now)
@@ -382,17 +384,9 @@ class WebStream:
             if getattr(g, "role", "admin") != "admin":
                 return reply({"ok": False, "error": "not allowed"}, 403)
             mine = _trust_hash(request.cookies.get(TRUST_COOKIE, "")) if request.cookies.get(TRUST_COOKIE) else ""
-            if request.method == "POST":
-                d = body(); a_ = d.get("action")
-                if a_ == "remove":
-                    i_ = int(d.get("i", -1)); lst = CFG.get("trusted") or []
-                    if 0 <= i_ < len(lst):
-                        log_event("web", f"Trusted device removed: {lst[i_].get('name')}")
-                        CFG["trusted"] = lst[:i_] + lst[i_ + 1:]; save_settings()
-                elif a_ == "clear":
-                    CFG["trusted"] = []; save_settings(); log_event("web", "All trusted devices removed")
-            return reply({"ok": True, "pw": web_pw_active(), "devices": [{"name": e.get("name"), "user": e.get("user"), "t0": e.get("t0"), "seen": e.get("seen"),
-                          "ip": e.get("ip"), "me": e.get("h") == mine} for e in (CFG.get("trusted") or [])]})
+            d = body() if request.method == "POST" else None       # 4.93.0: rename, merge (only confirmed), filter data (042)
+            res, code = trust_api(d, mine, getattr(g, "user", "") or "admin")
+            return reply(res, code)
 
         @app.after_request
         def count_viewer(resp):                     # who has a page open: counted for the header (other MoveEye devices not)
@@ -1421,7 +1415,7 @@ class WebStream:
 
         @app.before_request
         def remote_seen():                          # runs only after a successful login (auth() above did not answer)
-            remote_touch(request.remote_addr or "")
+            remote_seen_req(request, g)             # 4.93.0: who (user + device), on the Pi itself program or person (042)
 
         @app.before_request
         def operator_lock():                        # operator mode: only the allowed actions get through

@@ -148,6 +148,7 @@ _HELP_USERS = {
           'Wird der Link trotzdem unverschlüsselt (http) von einem anderen Gerät geöffnet, sperrt MoveEye ihn sofort – dann einen neuen Code zeigen. '
           'Ein Benutzer ohne Passwort meldet sich nur über verknüpfte Handys an.</p>'
           '<p><b>Geräte:</b> unter jedem Benutzer stehen seine Geräte (Handy und Browser, zuletzt gesehen). «✕» meldet das Gerät sofort ab – auch ein laufendes Livebild endet.</p>'
+          '<p><b>🔐 Vertrauenswürdige Geräte:</b> ein Gerät pro Zeile mit allen Benutzern, die sich damit angemeldet haben (z. B. «Dons PC: Don, Kevin»). «✎» gibt dem Gerät einen eigenen Namen – er steht auch in der Meldung «👁 Fernzugriff · Don · Dons iPhone schaut zu». Sieht ein Eintrag aus wie ein doppeltes Gerät, schlägt MoveEye «Zusammenfassen» vor; zusammengefasst wird nur, wenn du es bestätigst (niemand wird abgemeldet, «⤴» trennt wieder). Geräte, die über 30 Tage nicht benutzt wurden, sind grau. Oben filtern nach Benutzer oder Gerät. Programme auf dem Pi selbst (Update, Selbsttest) geben keine Meldung; meldet sich jemand am Pi-Bildschirm an, kommt höchstens eine Meldung pro Stunde.</p>'
           '<p><b>⏰ Zugangszeit:</b> z. B. «Kind täglich 08:00–20:00» oder «Freund gültig bis 15.8.». Ausserhalb sieht die Person nur «Zugang gerade nicht aktiv» – keine Bilder, keine Daten, keine Nachrichten.</p>'
           '<p><b>Nachrichten pro Person:</b> Alarme, Infos und Spiel-Einladungen einzeln wählbar. Die Person schaltet die Browser-Nachrichten im eigenen Browser ein '
           '(Einstellungen → Benachrichtigungen) – MoveEye merkt sich, wem der Browser gehört. Oder ein eigenes ntfy-Thema eintragen. '
@@ -167,6 +168,7 @@ _HELP_USERS = {
           'If the link is opened unencrypted (http) from another device anyway, MoveEye blocks it at once – then show a new code. '
           'A user without a password logs in only through linked phones.</p>'
           '<p><b>Devices:</b> each user lists their devices (phone and browser, last seen). «✕» logs the device out at once – a running live picture ends too.</p>'
+          '<p><b>🔐 Trusted devices:</b> one device per row with all users who logged in with it (e.g. «Don’s PC: Don, Kevin»). «✎» gives the device an own name – it is also used in the message «👁 Remote access · Don · Don’s iPhone is watching». If an entry looks like a duplicate device, MoveEye proposes «Merge»; it is only merged when you confirm (nobody is logged out, «⤴» separates again). Devices not used for over 30 days are grey. Filter by user or device at the top. Programs on the Pi itself (update, self-test) give no message; if somebody logs in at the Pi’s screen, at most one message per hour comes.</p>'
           '<p><b>⏰ Access time:</b> e.g. «Child daily 08:00–20:00» or «Friend valid until 15 Aug». Outside the person only sees «Access not active right now» – no pictures, no data, no messages.</p>'
           '<p><b>Messages per person:</b> alarms, infos and game invitations each on / off. The person switches browser messages on in their own browser '
           '(Settings → Notifications) – MoveEye remembers whose browser it is. Or enter an own ntfy topic. '
@@ -181,6 +183,7 @@ _HELP_USERS = {
           '<li><b>⚙ Droits propres :</b> à cocher soi-même (mot de passe, utilisateurs et clés restent à l’administrateur).</li></ul>'
           '<p><b>📱 Lier un téléphone :</b> un code QR valable 10 minutes et une seule fois ; le téléphone est ensuite connecté sans mot de passe. '
           'Ouvert sans chiffrement (http) depuis un autre appareil, le lien est bloqué. «✕» à côté d’un appareil le déconnecte tout de suite.</p>'
+          '<p><b>🔐 Appareils de confiance :</b> un appareil par ligne avec tous ses utilisateurs ; «✎» le renomme (ce nom apparaît aussi dans le message d’accès à distance). Les doublons sont seulement proposés à «Regrouper» et regroupés après ta confirmation ; gris = pas utilisé depuis plus de 30 jours ; filtre par utilisateur ou appareil. Les programmes sur le Pi lui-même ne donnent pas de message, une personne au Pi au plus un message par heure.</p>'
           '<p><b>⏰ Horaires d’accès</b> et <b>date d’expiration</b> : en dehors, seulement «Accès pas actif en ce moment». '
           '<b>Messages par personne :</b> alarmes, infos, invitations aux jeux ; push du navigateur ou propre sujet ntfy.</p></section>\n\n',
     "it": '<section id="users" data-icon="👥"><h2>Utenti e telefoni</h2>'
@@ -193,6 +196,7 @@ _HELP_USERS = {
           '<li><b>⚙ Diritti propri:</b> da spuntare (password, utenti e chiavi restano all’amministratore).</li></ul>'
           '<p><b>📱 Collegare un telefono:</b> un codice QR valido 10 minuti e una sola volta; il telefono è poi connesso senza password. '
           'Aperto senza cifratura (http) da un altro dispositivo, il link viene bloccato. «✕» accanto a un dispositivo lo disconnette subito.</p>'
+          '<p><b>🔐 Dispositivi fidati:</b> un dispositivo per riga con tutti i suoi utenti; «✎» lo rinomina (il nome appare anche nel messaggio di accesso remoto). I doppioni vengono solo proposti per «Unire» e uniti dopo la tua conferma; grigio = non usato da più di 30 giorni; filtro per utente o dispositivo. I programmi sul Pi stesso non danno messaggi, una persona al Pi al massimo un messaggio all’ora.</p>'
           '<p><b>⏰ Orari di accesso</b> e <b>data di scadenza</b>: fuori solo «Accesso non attivo al momento». '
           '<b>Messaggi per persona:</b> allarmi, info, inviti ai giochi; push del browser o argomento ntfy proprio.</p></section>\n\n',
     "rm": '<section id="users" data-icon="👥"><h2>Utilisaders e telefonins</h2>'
@@ -205,6 +209,7 @@ _HELP_USERS = {
           '<li><b>⚙ Agens dretgs:</b> sez marcar (pled-clav, utilisaders e clavs restan tar l’administratur).</li></ul>'
           '<p><b>📱 Colliar in telefonin:</b> in code QR valaivel 10 minutas e mo ina giada; il telefonin è lura annunzià senza pled-clav. '
           'Avert senza codaziun (http) dad in auter apparat, vegn la colliaziun bloccada. «✕» sper in apparat al deconnectescha immediatamain.</p>'
+          '<p><b>🔐 Apparats da confidenza:</b> in apparat per lingia cun tut ses utilisaders; «✎» al renumna (il num cumpara er en il messadi d’access a distanza). Dubels vegnan mo proponids per «Unir» ed unids suenter tia conferma; grisch = betg duvrà dapi passa 30 dis; filter tenor utilisader u apparat. Programs sin il Pi sez na dattan nagin messadi, ina persuna al Pi il pli in messadi per ura.</p>'
           '<p><b>⏰ Temp d’access</b> e <b>data da scadenza</b>: ordaifer mo «Access gist betg activ». '
           '<b>Messadis per persuna:</b> alarms, infos, invitaziuns da gieu; push dal navigatur u agen tema ntfy.</p></section>\n\n',
 }
