@@ -1,5 +1,5 @@
 # OSM-Pakete (MoveEye, Teil 639zzzzzwt): baut die Pakete «💧 Trinkwasser» und «🏕 Draussen» mit werkzeuge/osm_pakete/paket.py -
-# holt die Auszüge Schweiz + Liechtenstein vom Spiegel download.openstreetmap.fr (OpenStreetMap, ODbL), filtert sie mit osmium tags-filter, klassiert,
+# holt den Auszug Schweiz (ohne Liechtenstein, beim Spiegel nicht vorhanden) vom Spiegel download.openstreetmap.fr (OpenStreetMap, ODbL), filtert sie mit osmium tags-filter, klassiert,
 # prüft die Pakete (paket.py --pruefen streng: Mindestzahlen, Lage, Lizenz) und den Server-Teil von MoveEye damit
 # (werkzeuge/trinkwasser_test.py --roh, ohne Browser), und legt sie auf Wunsch als Release an: Asset <paket>-ch-N.zip an
 # «<paket>-N» (nie «latest»), Probe an «osmprobe-<Lauf>».
@@ -80,7 +80,7 @@ jobs:
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
       # Zwischenspeicher (15.12.2026): Geofabrik sperrt IP-Bereiche bei häufigem Herunterladen, der Lauf kam aber bei jedem
-      # MoveEye-Release. Darum liegen die beiden .osm.pbf (Schweiz ca. 553 MB + Liechtenstein) im Actions-Cache mit dem
+      # MoveEye-Release. Darum liegt die .osm.pbf (Schweiz, Spiegel ca. 690 MB) im Actions-Cache mit dem
       # Schlüssel «osm-ch-<UTC-Tag>»: höchstens ein Download pro Tag, danach filtert paket.py die gespeicherten Dateien
       # (file://-Adressen statt SPIEGEL, sonst gleicher Ablauf). 16.12.2026: Quelle ist der Spiegel download.openstreetmap.fr
       # (paket.SPIEGEL), Geofabrik wird nie mehr angefragt - auch nicht als Rückfall (sonst verlängert sich die Sperre). Gespeichert wird nur nach grüner Stufe 1; ältere
@@ -115,7 +115,7 @@ jobs:
             H=download.openstreetmap.fr
             echo "NETZ Adressen: $(getent ahosts "$H" | awk '{print $1}' | sort -u | tr '\n' ' ')"
             for v in 4 6; do
-              r=$(curl -$v -sS -o /dev/null -I --max-time 20 -w '%{http_code} %{remote_ip}' "https://$H/extracts/europe/switzerland-latest.osm.pbf.md5" 2>&1 || true)
+              r=$(curl -$v -sS -o /dev/null -I --max-time 20 -w '%{http_code} %{remote_ip}' "https://$H/extracts/europe/switzerland.osm.pbf.md5" 2>&1 || true)
               echo "NETZ IPv$v: $r"
             done
             # Pfade beim Spiegel (16.12.2026): was /extracts/europe/ zu Schweiz / Liechtenstein anbietet (eine kleine Anfrage)
@@ -217,7 +217,7 @@ jobs:
             if [ "$REL" = "probe" ]; then tag="osmprobe-$GITHUB_RUN_NUMBER-$pk"; else tag=$(sed -n "s/^PIN $pk tag=\([^ ]*\) .*/\1/p" "$O/pins_osm.txt"); fi
             {
               if [ "$REL" = "probe" ]; then echo "PROBELAUF (Vorabversion) - nicht für Geräte, wird wieder gelöscht."; echo; fi
-              echo "$pk für MoveEye (Teil 639zzzzzwt): Offline-Punkte aus OpenStreetMap für die Schweiz und Liechtenstein."
+              echo "$pk für MoveEye (Teil 639zzzzzwt): Offline-Punkte aus OpenStreetMap für die Schweiz."
               echo "Daten © OpenStreetMap-Mitwirkende, Lizenz ODbL 1.0 (https://www.openstreetmap.org/copyright). Ohne Gewähr."
               echo "Gebaut mit https://github.com/$GITHUB_REPOSITORY/blob/$SHA/werkzeuge/osm_pakete/paket.py"
               echo

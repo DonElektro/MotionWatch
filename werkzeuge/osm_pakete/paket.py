@@ -2,9 +2,9 @@
 """MoveEye: Offline-Pakete aus OpenStreetMap für die Karte (Teil 639zzzzzwt) - «💧 Trinkwasser» und «🏕 Draussen».
 
 Ein Werkzeug für alle OSM-Pakete (Besitzer 29.11.2026). Quelle NUR OpenStreetMap (ODbL, «© OpenStreetMap-Mitwirkende»),
-Gebiet Schweiz + Liechtenstein.
+Gebiet Schweiz (ab 16.12.2026 ohne Liechtenstein: der Spiegel openstreetmap.fr hat keinen Auszug dafür, Besitzer).
 
-Stufe 1  --holen ROH      lädt die Auszüge vom Spiegel download.openstreetmap.fr (switzerland- + liechtenstein-latest.osm.pbf) und
+Stufe 1  --holen ROH      lädt die Auszüge vom Spiegel download.openstreetmap.fr (switzerland.osm.pbf, Prüfsumme .md5) und
                           filtert sie mit «osmium tags-filter» auf die Merkmale, die ein Paket braucht -> ROH/auszug.osm
                           (+ ROH/holen.json mit dem Datenstand). Braucht osmium-tool (apt install osmium-tool).
                           Ein eigener Auszug geht auch: --auszug DATEI.osm (OSM-XML, z. B. aus Overpass «out meta;» oder
@@ -50,10 +50,10 @@ FIX_TIME = (1980, 1, 1, 0, 0, 0)
 MAX_ZIP = 15 * 1000 * 1000                      # owner: aim below 15 MB (MoveEye: OP_MAX is the hard limit)
 # Auszüge vom Spiegel openstreetmap.fr (16.12.2026, Besitzer): Geofabrik sperrt die GitHub-Runner - dort nicht mehr anfragen,
 # auch nicht als Rückfall (sonst verlängert sich die Sperre). Gleiche Dateinamen wie früher (Cache «osm-ch-…» im Workflow).
-SPIEGEL = ["https://download.openstreetmap.fr/extracts/europe/switzerland-latest.osm.pbf",
-           "https://download.openstreetmap.fr/extracts/europe/liechtenstein-latest.osm.pbf"]
+# Liechtenstein gibt es dort nicht (404, auch nicht im Schweiz-Auszug): vorerst nur die Schweiz (Besitzer 16.12.2026).
+SPIEGEL = ["https://download.openstreetmap.fr/extracts/europe/switzerland.osm.pbf"]
 QUELLE = "download.openstreetmap.fr (OpenStreetMap)"
-BOX = (5.9, 45.8, 10.6, 47.9)                   # west, south, east, north: Switzerland + Liechtenstein
+BOX = (5.9, 45.8, 10.6, 47.9)                   # west, south, east, north: Switzerland (check box, wide enough)
 ODBL = "https://opendatacommons.org/licenses/odbl/1-0/"
 OSM_COPY = "https://www.openstreetmap.org/copyright"
 
@@ -453,7 +453,7 @@ def lizenzen(head):
          "Quelle und Lizenz", "=================", "",
          "Alle Punkte stammen aus OpenStreetMap: © OpenStreetMap-Mitwirkende, " + OSM_COPY,
          "Lizenz: Open Data Commons Open Database License (ODbL) 1.0: " + ODBL,
-         "Auszug: %s; Gebiet Schweiz und Liechtenstein." % head["quelle"],
+         "Auszug: %s; Gebiet Schweiz." % head["quelle"],
          "Die Daten dürfen unter der ODbL weitergegeben werden; Änderungen und abgeleitete Datenbanken stehen wieder unter der ODbL.", "",
          "Bearbeitung: nur ausgewählte Merkmale, Flächen als Mittelpunkt, Koordinaten auf 5 Stellen gerundet (etwa 1 m).",
          "Angaben aus OpenStreetMap, ohne Gewähr." + (" Im Zweifel Wasser abkochen." if head["paket"] == "trinkwasser" else ""), ""]

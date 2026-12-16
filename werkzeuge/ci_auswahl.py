@@ -153,7 +153,7 @@ THEMA_PFAD = [
     ("simulator3d/modelle/*", {"simulator", "sim-bewegung"}),  # models of the robot / figures (movement tests use them)
     ("simulator3d/pakete/*", {"simulator", "update"}), ("simulator3d/version.json", {"simulator", "update"}),
     ("simulator3d/*", {"simulator"}),                         # sounds, textures, shaders, texts, contents …
-    ("werkzeuge/karten/*", {"karte"}), ("werkzeuge/markier_karte/*", {"rechte", "erkennung"}),
+    ("werkzeuge/karten/*", {"karte"}), ("werkzeuge/osm_pakete/*", {"karte"}), ("werkzeuge/markier_karte/*", {"rechte", "erkennung"}),
     ("druckstudio/*", {"druckstudio"}),                      # DruckStudio (eigenständig, nicht MoveEye): nur sein Test in basis-2
     ("funk/*", {"funk"}),
     ("flipper/*", {"funk"}), ("werkzeuge/flipper_*", {"funk"}),   # Flipper-App MoveEye (Fernbedienung über Bluetooth)
