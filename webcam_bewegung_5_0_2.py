@@ -291,7 +291,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_0_2.zip"
-ZD_SHA256 = "3539418c7baefc58b3530c02443868efba67b0e575b927beb0515f0fd3c052c4"
+ZD_SHA256 = "5d3fc2e88c5bda463ccdd813364d53f05f91d7be893b21204d8736d16bc051e5"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -87490,6 +87490,18 @@ SELFTEST_EXTRA.append(("Picture size from the file head (639zzf)", bk_selftest))
 
 
 
+FOTAQ_GAME = {"dir": "fotaq", "start": "start.html", "icon": "thumb.svg", "input": "keys",
+			  "name": "Flight of the Amazon Queen",
+			  "desc": "Abenteuer-Klassiker von 1995.",
+			  "names": {L: "Flight of the Amazon Queen" for L in ("de", "en", "fr", "it", "rm")},
+			  "descs": {"de": "Abenteuer-Klassiker von 1995.",
+						"en": "Classic adventure (1995) with speech.",
+						"fr": "Aventure classique (1995) avec voix.",
+						"it": "Avventura classica (1995) con voci.",
+						"rm": "Aventura classica (1995) cun vusch."}}
+
+
+
 
 
 
@@ -87497,7 +87509,7 @@ SELFTEST_EXTRA.append(("Picture size from the file head (639zzf)", bk_selftest))
 
 
 FOTAQ_PY = _zd('639zzg_fotaq/FOTAQ_PY', "")
-zd_exec(FOTAQ_PY and "\n" * 52 + FOTAQ_PY, "639zzg_fotaq.py")
+zd_exec(FOTAQ_PY and "\n" * 64 + FOTAQ_PY, "639zzg_fotaq.py")
 if "fotaq_state" not in globals():
 	def fotaq_state():
 		return{"missing":True,"installed":False,"langs":[],"parts":{},"dl":{}}
@@ -94142,13 +94154,35 @@ AudioMonitor._chunk = _funk_audio_chunk
 
 
 
+FUNK_PAGE = _zd('639zzzf_funk/FUNK_PAGE', ZD_PAGE)
+
+
+def funk_page(variant="mw", lang=None, https_port=None):
+	"""
+"""
+	p=FUNK_PAGE
+	if variant!="pwa":
+		a,e=p.find("<!--PWA-->"),p.find("<!--/PWA-->")
+		if a>=0 and e>a:
+			p=p[:a]+p[e+len("<!--/PWA-->"):]
+	if variant!="pwa":
+		js=globals().get("STEGO_JS")or ""
+		p=p.replace('<script src="stego.js"></script>',("<script>\n"+js+"\n</script>")if "MWStego"in js else "",1)
+	if variant=="mw":
+		mw={"lang":norm_lang(lang or CFG.get("lang")),"back":"/morse","https_port":https_port}
+		p=p.replace("/*MWFUNK*/","window.MW_FUNK="+json.dumps(mw).replace("</","<\\/")+";",1)
+	return p
+
+
+
+
 
 
 
 
 
 FUNK_PY = _zd('639zzzf_funk/FUNK_PY', "")
-zd_exec(FUNK_PY and "\n" * 65 + FUNK_PY, "639zzzf_funk.py")
+zd_exec(FUNK_PY and "\n" * 1148 + FUNK_PY, "639zzzf_funk.py")
 
 
 
@@ -106023,12 +106057,24 @@ def _dk_t(key, L, fmt=None):
 
 
 
+def _ra_639zzzzzzzt_entwickler_kopie(role, path, method, d, perms=None):
+	if role!="admin"and path in DK_PATHS:
+		return False
+	return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzzzzt_entwickler_kopie)
+
+
+
+
+
 
 
 
 
 DK_PY = _zd('639zzzzzzzt_entwickler_kopie/DK_PY', "")
-zd_exec(DK_PY and "\n" * 178 + DK_PY, "639zzzzzzzt_entwickler_kopie.py")
+zd_exec(DK_PY and "\n" * 190 + DK_PY, "639zzzzzzzt_entwickler_kopie.py")
 
 
 

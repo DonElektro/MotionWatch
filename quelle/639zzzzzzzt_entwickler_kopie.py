@@ -170,11 +170,23 @@ def _dk_t(key, L, fmt=None):
         return s
 
 
+# ---- rights and the address ------------------------------------------------------------------------------------------------------
+# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
+def _ra_639zzzzzzzt_entwickler_kopie(role, path, method, d, perms=None):           # + 639zzzzzzzt: only the administrator
+    if role != "admin" and path in DK_PATHS:
+        return False
+    return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzzzzt_entwickler_kopie)
+
+
 # ----------------------------------------------------------------------------
 # Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal DK_PY -
 # bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
 # Ohne ZIP fehlt die Entwickler-Kopie (Einstellungen › System & Updates › Entwickler-Kopie, /api/devcopy).
-# In der Hauptdatei bleibt (oben): Einstellungen devcopy_* mit den Sperrlisten (Schlüssel), DK, dk_platform / dk_quiet / dk_free / dk_min_free / dk_check_dir / dk_push / _dk_t (die Testversion 639zzzzzzzu braucht sie auch ohne ZIP).
+# In der Hauptdatei bleibt (oben): Einstellungen devcopy_* mit den Sperrlisten (Schlüssel), DK, dk_platform / dk_quiet / dk_free / dk_min_free / dk_check_dir / dk_push / _dk_t (die Testversion 639zzzzzzzu braucht sie auch ohne ZIP),
+# das Verbot in ROLE_HOOKS (nur der Administrator, muss ohne ZIP gelten: rollen_gleich_test.py).
 # ----------------------------------------------------------------------------
 DK_PY = r'''
 def _dk_env():
@@ -926,15 +938,8 @@ def dk_submit(d, wait=False):
     return True, ""
 
 
-# ---- rights and the address ------------------------------------------------------------------------------------------------------
-# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
-def _ra_639zzzzzzzt_entwickler_kopie(role, path, method, d, perms=None):           # + 639zzzzzzzt: only the administrator
-    if role != "admin" and path in DK_PATHS:
-        return False
-    return ROLE_NEXT
 
 
-ROLE_HOOKS.append(_ra_639zzzzzzzt_entwickler_kopie)
 
 
 def _639zzzzzzzt_entwickler_kopie_routes(app, reply, body):    # + 639zzzzzzzt: /api/devcopy (GET state, POST actions)
@@ -1505,4 +1510,4 @@ def dk_selftest():
 
 SELFTEST_EXTRA.append(("Developer copy: git clone of the repository for Claude Code (639zzzzzzzt)", dk_selftest))
 '''
-zd_exec(DK_PY and "\n" * 178 + DK_PY, "639zzzzzzzt_entwickler_kopie.py")   # the first line of DK_PY = line 180: the line numbers are those of this file
+zd_exec(DK_PY and "\n" * 190 + DK_PY, "639zzzzzzzt_entwickler_kopie.py")   # the first line of DK_PY = line 192: the line numbers are those of this file

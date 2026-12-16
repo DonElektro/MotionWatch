@@ -44,11 +44,23 @@
 #     fotaq-1 und im iPhone-Test – sie bleiben ohne Kopieren erhalten.
 
 
+FOTAQ_GAME = {"dir": "fotaq", "start": "start.html", "icon": "thumb.svg", "input": "keys",    # 3.70.2: start.html = warning page (MoveEye)
+              "name": "Flight of the Amazon Queen",
+              "desc": "Abenteuer-Klassiker von 1995.",
+              "names": {L: "Flight of the Amazon Queen" for L in ("de", "en", "fr", "it", "rm")},
+              "descs": {"de": "Abenteuer-Klassiker von 1995.",
+                        "en": "Classic adventure (1995) with speech.",
+                        "fr": "Aventure classique (1995) avec voix.",
+                        "it": "Avventura classica (1995) con voci.",
+                        "rm": "Aventura classica (1995) cun vusch."}}
+
+
 # ----------------------------------------------------------------------------
 # Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal FOTAQ_PY -
 # bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
 # Ohne ZIP fehlt «Flight of the Amazon Queen» in der Spielecke.
-# In der Hauptdatei bleibt (oben): nur die Ersatz-Funktionen unten (550 fragt fotaq_state / fotaq_action).
+# In der Hauptdatei bleibt (oben): FOTAQ_GAME (spiele_test.py liest die Kachel-Texte hier) und die Ersatz-Funktionen unten (550 fragt
+# fotaq_state / fotaq_action).
 # ----------------------------------------------------------------------------
 FOTAQ_PY = r'''
 FOTAQ_ROOT = "https://github.com/DonElektro/MotionWatch/releases/download/"
@@ -68,15 +80,6 @@ FOTAQ_FILES = {
 }
 FOTAQ_OLD_SHA = {FOTAQ_ENGINE_OLD["sha256"]} if FOTAQ_NEW else set()     # engines that still run until the admin loads the new one
 FOTAQ_MAX_BYTES = 400 * 1024 * 1024      # harte Obergrenze für die drei ZIP und für das Entpackte (je)
-FOTAQ_GAME = {"dir": "fotaq", "start": "start.html", "icon": "thumb.svg", "input": "keys",    # 3.70.2: start.html = warning page (MoveEye)
-              "name": "Flight of the Amazon Queen",
-              "desc": "Abenteuer-Klassiker von 1995.",
-              "names": {L: "Flight of the Amazon Queen" for L in ("de", "en", "fr", "it", "rm")},
-              "descs": {"de": "Abenteuer-Klassiker von 1995.",
-                        "en": "Classic adventure (1995) with speech.",
-                        "fr": "Aventure classique (1995) avec voix.",
-                        "it": "Avventura classica (1995) con voci.",
-                        "rm": "Aventura classica (1995) cun vusch."}}
 FOTAQ_DL = {"running": False, "got": 0, "total": 0, "msg": "", "stop": False, "done": False, "phase": ""}
 
 
@@ -617,7 +620,7 @@ def fotaq_selftest():
 
 SELFTEST_EXTRA.append(("Flight of the Amazon Queen in the game corner (ScummVM, 639zzg)", fotaq_selftest))
 '''
-zd_exec(FOTAQ_PY and "\n" * 52 + FOTAQ_PY, "639zzg_fotaq.py")   # the first line of FOTAQ_PY = line 54: the line numbers are those of this file
+zd_exec(FOTAQ_PY and "\n" * 64 + FOTAQ_PY, "639zzg_fotaq.py")   # the first line of FOTAQ_PY = line 66: the line numbers are those of this file
 if "fotaq_state" not in globals():                         # without the data zip: 550 (/api/party) asks these two
     def fotaq_state():
         return {"missing": True, "installed": False, "langs": [], "parts": {}, "dl": {}}

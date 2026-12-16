@@ -57,378 +57,6 @@ def _funk_audio_chunk(self, data):                            # + 639zzzf: the m
 AudioMonitor._chunk = _funk_audio_chunk
 
 
-# ----------------------------------------------------------------------------
-# Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal FUNK_PY -
-# bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
-# Ohne ZIP fehlt «Eigenes Protokoll (2 Töne)» im Morse-Modus und die Seite «📡 Handy-Funkgerät» (Morse selbst bleibt).
-# In der Hauptdatei bleibt (oben): Einstellungen (morse_key ist geheim: Sperrlisten), der Haken an AudioMonitor._chunk (_funk_audio_chunk, AUDIO_TONE_READERS).
-# ----------------------------------------------------------------------------
-FUNK_PY = r'''
-# ==== FUNK-KERN ANFANG ====
-FUNK_ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .?"
-FUNK_NA = len(FUNK_ALPHA)
-FUNK_VERSION_CODE = ".-.-"              # reserved: first sign of a message in a newer format (later: real encryption)
-# the Morse table of his page (not the one of MoveEye: no umlauts, other punctuation) - for his «Morse» mode
-FUNK_MORSE = {"A": ".-", "B": "-...", "C": "-.-.", "D": "-..", "E": ".", "F": "..-.", "G": "--.", "H": "....", "I": "..", "J": ".---",
-              "K": "-.-", "L": ".-..", "M": "--", "N": "-.", "O": "---", "P": ".--.", "Q": "--.-", "R": ".-.", "S": "...", "T": "-",
-              "U": "..-", "V": "...-", "W": ".--", "X": "-..-", "Y": "-.--", "Z": "--..", "0": "-----", "1": ".----", "2": "..---",
-              "3": "...--", "4": "....-", "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.", ".": ".-.-.-",
-              ",": "--..--", "?": "..--..", "/": "-..-.", "-": "-....-", "=": "-...-", ":": "---...", "@": ".--.-.", "+": ".-.-.",
-              "!": "-.-.--", "(": "-.--.", ")": "-.--.-", "'": ".----.", '"': ".-..-."}
-FUNK_MORSE_REV = {v: k for k, v in FUNK_MORSE.items()}
-FUNK_PCODE = {c: ("..--" if c == " " else FUNK_MORSE[c]) for c in FUNK_ALPHA}
-FUNK_PREV = {v: FUNK_ALPHA.index(c) for c, v in FUNK_PCODE.items()}
-FUNK_UNKNOWN = "□"
-
-
-def funk_norm(s):
-    """his normText: upper case, Ä Ö Ü -> AE OE UE, ß -> SS, white space -> one space"""
-    t = str(s or "").upper().replace("Ä", "AE").replace("Ö", "OE").replace("Ü", "UE").replace("ß", "SS")
-    return re.sub(r"\s+", " ", t)
-
-
-def funk_prep(text, ks=None, mode="prot"):
-    """his prepTx -> (plain, codes). prot: only the 39 characters (ks: his V1 key stream - no longer used, V2 instead); morse: his table"""
-    t = funk_norm(text)
-    if mode == "prot":
-        plain = "".join(c for c in t if c in FUNK_ALPHA)
-        out = [FUNK_ALPHA[(FUNK_ALPHA.index(c) + (ks[i % len(ks)] if ks else 0)) % FUNK_NA] for i, c in enumerate(plain)]
-        return plain, [FUNK_PCODE[c] for c in out]
-    plain = "".join(c for c in t if c == " " or c in FUNK_MORSE).strip()
-    return plain, [" " if c == " " else FUNK_MORSE[c] for c in plain]
-
-
-# ---- V2 (owner 14.11.2026: «nur noch V2» for messages with a key; without a key everything stays as in his page) ----
-# Sent: the version sign «.-.-» + 6 signs nonce (random, 39 signs) + the text shifted + 6 signs check (38 signs, no space: the
-# receivers strip the end). dk = PBKDF2-HMAC-SHA256(key, "MoveEye-Funk-v2", 200 000, 64 bytes): kE = dk[:32], kM = dk[32:].
-# Stream: HMAC-SHA256(kE, nonce ‖ counter as 4 bytes big endian), bytes < 234 -> byte mod 39. Check: HMAC-SHA256(kM, 0x02 ‖ nonce
-# ‖ ciphertext), bytes < 228 -> FUNK_TAG_ALPHA[byte mod 38] (more needed: HMAC(kM, the last digest)). Spec: docs/Funk_Protokoll.md
-FUNK_V2_SALT = b"MoveEye-Funk-v2"
-FUNK_V2_ITER = 200000
-FUNK_V2_NONCE = 6
-FUNK_V2_TAG = 6
-FUNK_TAG_ALPHA = FUNK_ALPHA.replace(" ", "")
-FUNK_V2_MAX = 200                       # characters of text in one V2 message (+ 13: under the 240 of a received message)
-_FUNK_DK = {}
-
-
-def funk_v2_keys(key):
-    """(kE, kM) of a key - PBKDF2 once per key (cached; the key itself is not kept: the cache key is its SHA-256)"""
-    import hashlib
-    kb = str(key).encode("utf-8")
-    h = hashlib.sha256(kb).hexdigest()
-    if h not in _FUNK_DK:
-        dk = hashlib.pbkdf2_hmac("sha256", kb, FUNK_V2_SALT, FUNK_V2_ITER, 64)
-        _FUNK_DK.clear(); _FUNK_DK[h] = (dk[:32], dk[32:])
-    return _FUNK_DK[h]
-
-
-def funk_v2_stream(kE, nonce, n):
-    import hashlib
-    import hmac
-    out, c = [], 0
-    while len(out) < n:
-        for b in hmac.new(kE, nonce.encode("ascii") + c.to_bytes(4, "big"), hashlib.sha256).digest():
-            if b < 234:
-                out.append(b % FUNK_NA)
-        c += 1
-    return out[:n]
-
-
-def funk_v2_tag(kM, nonce, ct):
-    import hashlib
-    import hmac
-    out = []
-    h = hmac.new(kM, b"\x02" + (nonce + ct).encode("ascii"), hashlib.sha256).digest()
-    while True:
-        for b in h:
-            if b < 228:
-                out.append(FUNK_TAG_ALPHA[b % 38])
-                if len(out) == FUNK_V2_TAG:
-                    return "".join(out)
-        h = hmac.new(kM, h, hashlib.sha256).digest()
-
-
-def funk_v2_nonce():
-    import secrets
-    return "".join(FUNK_ALPHA[secrets.randbelow(FUNK_NA)] for _ in range(FUNK_V2_NONCE))
-
-
-def funk_v2_seal(plain, key, nonce=None):
-    """plain (only the 39 signs) -> the signs after the version sign: nonce + ciphertext + check"""
-    kE, kM = funk_v2_keys(key)
-    nonce = nonce or funk_v2_nonce()
-    ks = funk_v2_stream(kE, nonce, len(plain))
-    ct = "".join(FUNK_ALPHA[(FUNK_ALPHA.index(c) + k) % FUNK_NA] for c, k in zip(plain, ks))
-    return nonce + ct + funk_v2_tag(kM, nonce, ct)
-
-
-def funk_v2_open(body, key):
-    """the received signs after the version sign -> (text, "") or ("", "nokey" | "short" | "bad")"""
-    body = str(body or "")
-    if not key:
-        return "", "nokey"
-    if len(body) < FUNK_V2_NONCE + 1 + FUNK_V2_TAG or any(c not in FUNK_ALPHA for c in body):
-        return "", ("short" if len(body) < FUNK_V2_NONCE + 1 + FUNK_V2_TAG else "bad")
-    import hmac
-    kE, kM = funk_v2_keys(key)
-    nonce, ct, tag = body[:FUNK_V2_NONCE], body[FUNK_V2_NONCE:-FUNK_V2_TAG], body[-FUNK_V2_TAG:]
-    if not hmac.compare_digest(funk_v2_tag(kM, nonce, ct), tag):
-        return "", "bad"
-    ks = funk_v2_stream(kE, nonce, len(ct))
-    return "".join(FUNK_ALPHA[(FUNK_ALPHA.index(c) - k) % FUNK_NA] for c, k in zip(ct, ks)).strip(), ""
-
-
-def funk_v2_codes(plain, key, nonce=None):
-    """the codes to send (his transmit / funk_timeline): the version sign first"""
-    return [FUNK_VERSION_CODE] + [FUNK_PCODE[c] for c in funk_v2_seal(plain, key, nonce)]
-
-
-def funk_tx_codes(text, key="", nonce=None):
-    """what goes out in the protocol -> (plain, codes): without a key his prepTx unchanged, with a key V2 (V1 is gone)"""
-    plain, codes = funk_prep(text, None)
-    if not key:
-        return plain, codes
-    plain = plain.strip()
-    return plain, (funk_v2_codes(plain, key, nonce) if plain else [])
-
-
-def funk_rx_open(text, newer, key):
-    """a received message -> (text, with key, bad): bad "" | "nokey" | "bad" | "short". Without the version sign: as it came"""
-    if not newer:
-        return text, False, ""
-    t, err = funk_v2_open(str(text or "")[1:], key)
-    return (t, True, "") if not err else ("", False, err)
-
-
-def funk_timeline(codes, wpm, fa=800.0, fb=1400.0, mode="prot"):
-    """his transmit as a timeline [(seconds, frequency or 0)] (without his 0.15 s lead)"""
-    u = 1.2 / float(wpm)
-    tl = []
-
-    def beep(f, d):
-        tl.append((d, float(f)))
-
-    def gap(n):
-        if tl and tl[-1][1] == 0:
-            tl[-1] = (tl[-1][0] + n * u, 0)
-        else:
-            tl.append((n * u, 0))
-    if mode == "prot":
-        beep(fb, 3 * u); gap(3)
-        for code in codes:
-            for j, el in enumerate(code):
-                if j:
-                    gap(1)
-                beep(fa, 3 * u if el == "-" else u)
-            gap(1); beep(fb, u); gap(2)
-        gap(1); beep(fb, 3 * u)
-    else:
-        for i, code in enumerate(codes):
-            if code == " ":
-                gap(7); continue
-            if i and codes[i - 1] != " ":
-                gap(3)
-            for j, el in enumerate(code):
-                if j:
-                    gap(1)
-                beep(fa, 3 * u if el == "-" else u)
-    return tl
-
-
-class FunkRx:
-    """his makeDecoder in Python: feed(samples) with the sound (any rate, int16 or float scale); frames of about 10.7 ms (512 at
-    48 kHz, 171 at 16 kHz), Goertzel at the tone ±40 Hz, hysteresis, the same state machine and times. cfg(): {"mode": "prot" |
-    "morse", "fA", "fB", "wpm", "auto", "sens"}. on_message(text, info) for every finished message. strict=True (MoveEye): a
-    message counts only after the long start tone, not «EEEE», at most max_len characters; the reserved first sign -> newer."""
-
-    def __init__(self, rate=16000, cfg=None, on_message=None, strict=True, max_len=240, scale=None):
-        self.rate = int(rate)
-        self.N = max(64, int(round(512 * self.rate / 48000.0)))
-        self.dt = self.N / float(self.rate) * 1000.0
-        self.cfg = cfg or (lambda: {"mode": "prot", "fA": 800, "fB": 1400, "wpm": 12, "auto": True, "sens": 10})
-        self.on_message = on_message
-        self.strict, self.max_len, self.scale = strict, int(max_len), scale
-        i = np.arange(self.N)
-        self.win = (0.5 - 0.5 * np.cos(2 * np.pi * i / (self.N - 1))).astype(np.float64)
-        self._ex = {}
-        self.ks = None
-        self.reset()
-
-    def reset(self):
-        c = self.cfg()
-        self.tail = np.zeros(0, np.float64)
-        self.TA = {"floor": None, "on": False}; self.TB = {"floor": None, "on": False}
-        self.state = 0; self.cand = 0; self.candN = 0; self.dur = 0.0
-        self.unit = 1200.0 / float(c["wpm"]); self.sym = ""; self.live = ""; self.ended = True; self.pos = 0
-        self.fired = {"c": False, "w": False, "m": False}; self.level = 0.0; self.recent = []
-        self.started = False; self.newer = False
-        self.stats = {"frames": 0, "msgs": 0, "dropped": 0, "a": False, "b": False}
-
-    def _exp(self, f):
-        e = self._ex.get(f)
-        if e is None:
-            e = self._ex[f] = np.exp(-2j * np.pi * f * np.arange(self.N) / self.rate)
-        return e
-
-    def _tone(self, x, f, E):
-        P = max(float(abs(np.dot(x, self._exp(f + df))) ** 2) for df in (-40.0, 0.0, 40.0))   # = his Goertzel power
-        return 10.0 * math.log10(P + 1e-12), 3.0 * P / (self.N * E + 1e-20)
-
-    @staticmethod
-    def _hyst(t, db, frac, sens):
-        if t["floor"] is None:
-            t["floor"] = db
-        if t["on"]:
-            if not (db > t["floor"] + sens - 5 and frac > 0.07):
-                t["on"] = False
-        elif db > t["floor"] + sens and frac > 0.15:
-            t["on"] = True
-        if db < t["floor"]:
-            t["floor"] += (db - t["floor"]) * 0.2
-        elif not t["on"]:
-            t["floor"] += (db - t["floor"]) * 0.01
-        return t["on"]
-
-    def _classify(self, ms):
-        c = self.cfg()
-        if not c.get("auto"):
-            self.unit = 1200.0 / float(c["wpm"]); return "-" if ms >= 2 * self.unit else "."
-        self.recent.append(ms); del self.recent[:-16]
-        mn, mx = min(self.recent), max(self.recent)
-        if len(self.recent) >= 4 and mx / mn >= 2:
-            c1, c2 = mn, mx
-            for _ in range(5):
-                th = (c1 + c2) / 2.0
-                lo = [r for r in self.recent if r < th]; hi = [r for r in self.recent if r >= th]
-                if lo:
-                    c1 = sum(lo) / len(lo)
-                if hi:
-                    c2 = sum(hi) / len(hi)
-            u = (c1 + c2 / 3.0) / 2.0
-            self.unit = min(300.0, max(30.0, self.unit * 0.5 + u * 0.5))
-            return "-" if ms >= (c1 + c2) / 2.0 else "."
-        dash = ms >= 2 * self.unit
-        self.unit = min(300.0, max(30.0, self.unit * 0.85 + (ms / 3.0 if dash else ms) * 0.15))
-        return "-" if dash else "."
-
-    def _new_text(self):
-        if self.ended:
-            self.live = ""; self.pos = 0; self.ended = False; self.started = False; self.newer = False
-
-    def _flush(self):
-        if not self.sym:
-            return
-        c = self.cfg(); self._new_text()
-        if c["mode"] == "prot":
-            if self.pos == 0 and self.sym == FUNK_VERSION_CODE:
-                self.newer = True
-            idx = FUNK_PREV.get(self.sym)
-            if idx is None:
-                self.live += FUNK_UNKNOWN
-            else:
-                k = self.ks[self.pos % len(self.ks)] if self.ks else 0
-                self.live += FUNK_ALPHA[(idx - k + FUNK_NA * 2) % FUNK_NA]
-            self.pos += 1
-        else:
-            self.live += FUNK_MORSE_REV.get(self.sym, FUNK_UNKNOWN)
-        self.sym = ""
-        if self.strict and len(self.live) >= self.max_len:
-            self._end()                                   # (MoveEye) no endless message
-
-    def _end(self):
-        self._flush()
-        t = self.live.strip()
-        if t and not self.ended:
-            self._deliver(t)
-        self.ended = True
-
-    def _deliver(self, t):
-        c = self.cfg()
-        info = {"mode": c["mode"], "wpm": round(1200.0 / self.unit, 1), "key": bool(self.ks) and c["mode"] == "prot",
-                "started": self.started, "newer": self.newer}
-        if self.strict:
-            plain = t.replace(" ", "")
-            if c["mode"] == "prot" and not self.started:
-                self.stats["dropped"] += 1; return            # no long start tone: a beep nearby, not the protocol
-            if not self.newer and len(plain) >= 4 and len(set(plain)) == 1:
-                self.stats["dropped"] += 1; return            # «EEEE» / «TTTT»: even beeping, no text
-            if not self.newer and len(plain) >= 6 and sum(ch in "ET" for ch in plain) >= 0.6 * len(plain):
-                self.stats["dropped"] += 1; return            # mostly the one-element signs: tones at random (text has ~25 % E / T)
-        self.stats["msgs"] += 1
-        if self.on_message is not None:
-            self.on_message(t, info)
-
-    def _end_seg(self, s, ms):
-        if ms < 12:
-            return
-        c = self.cfg()
-        if s == 1:
-            self.sym = (self.sym + self._classify(ms))[-8:]
-        elif s == 2 and c["mode"] == "prot":
-            if ms < 2 * self.unit:
-                self._flush()
-            elif not self.ended and (self.live or self.sym):
-                self._end()
-            else:
-                self.live = ""; self.pos = 0; self.ended = False; self.sym = ""; self.started = True; self.newer = False
-
-    def _silence(self, ms):
-        c = self.cfg(); u = self.unit
-        if c["mode"] == "morse":
-            if ms > 2.5 * u and self.sym:
-                self._flush()
-            if ms > 5 * u and not self.fired["w"] and self.live and not self.ended and not self.live.endswith(" "):
-                self.live += " "; self.fired["w"] = True
-        elif ms > 4 * u and self.sym:
-            self._flush()
-        if ms > 8000 and not self.fired["m"] and not self.ended and (self.live.strip() or self.sym):
-            self._end(); self.fired["m"] = True
-
-    def frame(self, x, muted=False):
-        c = self.cfg()
-        y = x * self.win
-        E = float(np.dot(y, y))
-        self.level = math.sqrt(E / self.N)
-        raw = 0
-        if not muted:
-            adb, afr = self._tone(y, float(c["fA"]), E); bdb, bfr = self._tone(y, float(c["fB"]), E)
-            oa = self._hyst(self.TA, adb, afr, c["sens"]); ob = self._hyst(self.TB, bdb, bfr, c["sens"])
-            raw = 1 if (oa and (not ob or adb >= bdb)) else (2 if ob else 0)
-            self.stats["a"], self.stats["b"] = oa, ob
-        dt = self.dt
-        if raw != self.state:
-            if raw == self.cand:
-                self.candN += 1
-            else:
-                self.cand = raw; self.candN = 1
-            if self.candN >= 2:
-                self._end_seg(self.state, self.dur - dt); self.state = raw; self.dur = 2 * dt
-                self.fired = {"c": False, "w": False, "m": False}; self.candN = 0
-            else:
-                self.dur += dt
-        else:
-            self.candN = 0; self.dur += dt
-        if self.state == 0:
-            self._silence(self.dur)
-        self.stats["frames"] += 1
-
-    def feed(self, pcm, muted=False):
-        """the next samples (any number). int16 scale is made -1..1 (his page works with -1..1)"""
-        x = np.asarray(pcm, np.float64).ravel()
-        if x.size > self.rate * 610:
-            return                                          # (the microphone brings 0.1 s at a time: this is no sound)
-        if x.size and not np.all(np.isfinite(x)):
-            return
-        sc = self.scale if self.scale is not None else (1.0 / 32768.0 if np.asarray(pcm).dtype.kind in "iu" else 1.0)
-        x = np.concatenate((self.tail, x * sc)) if self.tail.size else x * sc
-        n = x.size // self.N
-        for i in range(n):
-            self.frame(x[i * self.N:(i + 1) * self.N], muted)
-        self.tail = x[n * self.N:]
-# ==== FUNK-KERN ENDE ====
-
-
 # ---- the page «Handy-Funkgerät»: his page (decoder, prepTx, transmit unchanged), five languages, way back, PWA for GitHub Pages ----
 FUNK_PAGE = r"""<!DOCTYPE html>
 <!-- Handy-Funkgerät (MoveEye) – beruht auf der Seite «Morse-Funk», die für den Besitzer von MoveEye gemacht wurde (sein Protokoll
@@ -1494,6 +1122,398 @@ const al=applyLang;applyLang=function(){al();label();cap();};   // die Sprache w
 """
 
 
+def funk_page(variant="mw", lang=None, https_port=None):
+    """the page «Handy-Funkgerät»: mw = in MoveEye (way back, its language, the secure address), pwa = GitHub Pages (manifest,
+    offline), file = a file for another phone (no manifest; iPhone: no microphone for files - use the Pages address)"""
+    p = FUNK_PAGE
+    if variant != "pwa":
+        a, e = p.find("<!--PWA-->"), p.find("<!--/PWA-->")
+        if a >= 0 and e > a:
+            p = p[:a] + p[e + len("<!--/PWA-->"):]
+    if variant != "pwa":                                     # Botschaft im Bild: the module inline (639zzzzc STEGO_JS); pwa: stego.js beside it
+        js = globals().get("STEGO_JS") or ""
+        p = p.replace('<script src="stego.js"></script>', ("<script>\n" + js + "\n</script>") if "MWStego" in js else "", 1)
+    if variant == "mw":
+        mw = {"lang": norm_lang(lang or CFG.get("lang")), "back": "/morse", "https_port": https_port}
+        p = p.replace("/*MWFUNK*/", "window.MW_FUNK=" + json.dumps(mw).replace("</", "<\\/") + ";", 1)
+    return p
+
+
+# ----------------------------------------------------------------------------
+# Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal FUNK_PY -
+# bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
+# Ohne ZIP fehlt «Eigenes Protokoll (2 Töne)» im Morse-Modus und die Seite «📡 Handy-Funkgerät» (Morse selbst bleibt).
+# In der Hauptdatei bleibt (oben): Einstellungen (morse_key ist geheim: Sperrlisten), der Haken an AudioMonitor._chunk (_funk_audio_chunk, AUDIO_TONE_READERS),
+# FUNK_PAGE und funk_page (werkzeuge/funk_pwa.py und stego_test.py lesen sie hier; FUNK_PAGE legt bauen.py ohnehin in die ZIP).
+# ----------------------------------------------------------------------------
+FUNK_PY = r'''
+# ==== FUNK-KERN ANFANG ====
+FUNK_ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .?"
+FUNK_NA = len(FUNK_ALPHA)
+FUNK_VERSION_CODE = ".-.-"              # reserved: first sign of a message in a newer format (later: real encryption)
+# the Morse table of his page (not the one of MoveEye: no umlauts, other punctuation) - for his «Morse» mode
+FUNK_MORSE = {"A": ".-", "B": "-...", "C": "-.-.", "D": "-..", "E": ".", "F": "..-.", "G": "--.", "H": "....", "I": "..", "J": ".---",
+              "K": "-.-", "L": ".-..", "M": "--", "N": "-.", "O": "---", "P": ".--.", "Q": "--.-", "R": ".-.", "S": "...", "T": "-",
+              "U": "..-", "V": "...-", "W": ".--", "X": "-..-", "Y": "-.--", "Z": "--..", "0": "-----", "1": ".----", "2": "..---",
+              "3": "...--", "4": "....-", "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.", ".": ".-.-.-",
+              ",": "--..--", "?": "..--..", "/": "-..-.", "-": "-....-", "=": "-...-", ":": "---...", "@": ".--.-.", "+": ".-.-.",
+              "!": "-.-.--", "(": "-.--.", ")": "-.--.-", "'": ".----.", '"': ".-..-."}
+FUNK_MORSE_REV = {v: k for k, v in FUNK_MORSE.items()}
+FUNK_PCODE = {c: ("..--" if c == " " else FUNK_MORSE[c]) for c in FUNK_ALPHA}
+FUNK_PREV = {v: FUNK_ALPHA.index(c) for c, v in FUNK_PCODE.items()}
+FUNK_UNKNOWN = "□"
+
+
+def funk_norm(s):
+    """his normText: upper case, Ä Ö Ü -> AE OE UE, ß -> SS, white space -> one space"""
+    t = str(s or "").upper().replace("Ä", "AE").replace("Ö", "OE").replace("Ü", "UE").replace("ß", "SS")
+    return re.sub(r"\s+", " ", t)
+
+
+def funk_prep(text, ks=None, mode="prot"):
+    """his prepTx -> (plain, codes). prot: only the 39 characters (ks: his V1 key stream - no longer used, V2 instead); morse: his table"""
+    t = funk_norm(text)
+    if mode == "prot":
+        plain = "".join(c for c in t if c in FUNK_ALPHA)
+        out = [FUNK_ALPHA[(FUNK_ALPHA.index(c) + (ks[i % len(ks)] if ks else 0)) % FUNK_NA] for i, c in enumerate(plain)]
+        return plain, [FUNK_PCODE[c] for c in out]
+    plain = "".join(c for c in t if c == " " or c in FUNK_MORSE).strip()
+    return plain, [" " if c == " " else FUNK_MORSE[c] for c in plain]
+
+
+# ---- V2 (owner 14.11.2026: «nur noch V2» for messages with a key; without a key everything stays as in his page) ----
+# Sent: the version sign «.-.-» + 6 signs nonce (random, 39 signs) + the text shifted + 6 signs check (38 signs, no space: the
+# receivers strip the end). dk = PBKDF2-HMAC-SHA256(key, "MoveEye-Funk-v2", 200 000, 64 bytes): kE = dk[:32], kM = dk[32:].
+# Stream: HMAC-SHA256(kE, nonce ‖ counter as 4 bytes big endian), bytes < 234 -> byte mod 39. Check: HMAC-SHA256(kM, 0x02 ‖ nonce
+# ‖ ciphertext), bytes < 228 -> FUNK_TAG_ALPHA[byte mod 38] (more needed: HMAC(kM, the last digest)). Spec: docs/Funk_Protokoll.md
+FUNK_V2_SALT = b"MoveEye-Funk-v2"
+FUNK_V2_ITER = 200000
+FUNK_V2_NONCE = 6
+FUNK_V2_TAG = 6
+FUNK_TAG_ALPHA = FUNK_ALPHA.replace(" ", "")
+FUNK_V2_MAX = 200                       # characters of text in one V2 message (+ 13: under the 240 of a received message)
+_FUNK_DK = {}
+
+
+def funk_v2_keys(key):
+    """(kE, kM) of a key - PBKDF2 once per key (cached; the key itself is not kept: the cache key is its SHA-256)"""
+    import hashlib
+    kb = str(key).encode("utf-8")
+    h = hashlib.sha256(kb).hexdigest()
+    if h not in _FUNK_DK:
+        dk = hashlib.pbkdf2_hmac("sha256", kb, FUNK_V2_SALT, FUNK_V2_ITER, 64)
+        _FUNK_DK.clear(); _FUNK_DK[h] = (dk[:32], dk[32:])
+    return _FUNK_DK[h]
+
+
+def funk_v2_stream(kE, nonce, n):
+    import hashlib
+    import hmac
+    out, c = [], 0
+    while len(out) < n:
+        for b in hmac.new(kE, nonce.encode("ascii") + c.to_bytes(4, "big"), hashlib.sha256).digest():
+            if b < 234:
+                out.append(b % FUNK_NA)
+        c += 1
+    return out[:n]
+
+
+def funk_v2_tag(kM, nonce, ct):
+    import hashlib
+    import hmac
+    out = []
+    h = hmac.new(kM, b"\x02" + (nonce + ct).encode("ascii"), hashlib.sha256).digest()
+    while True:
+        for b in h:
+            if b < 228:
+                out.append(FUNK_TAG_ALPHA[b % 38])
+                if len(out) == FUNK_V2_TAG:
+                    return "".join(out)
+        h = hmac.new(kM, h, hashlib.sha256).digest()
+
+
+def funk_v2_nonce():
+    import secrets
+    return "".join(FUNK_ALPHA[secrets.randbelow(FUNK_NA)] for _ in range(FUNK_V2_NONCE))
+
+
+def funk_v2_seal(plain, key, nonce=None):
+    """plain (only the 39 signs) -> the signs after the version sign: nonce + ciphertext + check"""
+    kE, kM = funk_v2_keys(key)
+    nonce = nonce or funk_v2_nonce()
+    ks = funk_v2_stream(kE, nonce, len(plain))
+    ct = "".join(FUNK_ALPHA[(FUNK_ALPHA.index(c) + k) % FUNK_NA] for c, k in zip(plain, ks))
+    return nonce + ct + funk_v2_tag(kM, nonce, ct)
+
+
+def funk_v2_open(body, key):
+    """the received signs after the version sign -> (text, "") or ("", "nokey" | "short" | "bad")"""
+    body = str(body or "")
+    if not key:
+        return "", "nokey"
+    if len(body) < FUNK_V2_NONCE + 1 + FUNK_V2_TAG or any(c not in FUNK_ALPHA for c in body):
+        return "", ("short" if len(body) < FUNK_V2_NONCE + 1 + FUNK_V2_TAG else "bad")
+    import hmac
+    kE, kM = funk_v2_keys(key)
+    nonce, ct, tag = body[:FUNK_V2_NONCE], body[FUNK_V2_NONCE:-FUNK_V2_TAG], body[-FUNK_V2_TAG:]
+    if not hmac.compare_digest(funk_v2_tag(kM, nonce, ct), tag):
+        return "", "bad"
+    ks = funk_v2_stream(kE, nonce, len(ct))
+    return "".join(FUNK_ALPHA[(FUNK_ALPHA.index(c) - k) % FUNK_NA] for c, k in zip(ct, ks)).strip(), ""
+
+
+def funk_v2_codes(plain, key, nonce=None):
+    """the codes to send (his transmit / funk_timeline): the version sign first"""
+    return [FUNK_VERSION_CODE] + [FUNK_PCODE[c] for c in funk_v2_seal(plain, key, nonce)]
+
+
+def funk_tx_codes(text, key="", nonce=None):
+    """what goes out in the protocol -> (plain, codes): without a key his prepTx unchanged, with a key V2 (V1 is gone)"""
+    plain, codes = funk_prep(text, None)
+    if not key:
+        return plain, codes
+    plain = plain.strip()
+    return plain, (funk_v2_codes(plain, key, nonce) if plain else [])
+
+
+def funk_rx_open(text, newer, key):
+    """a received message -> (text, with key, bad): bad "" | "nokey" | "bad" | "short". Without the version sign: as it came"""
+    if not newer:
+        return text, False, ""
+    t, err = funk_v2_open(str(text or "")[1:], key)
+    return (t, True, "") if not err else ("", False, err)
+
+
+def funk_timeline(codes, wpm, fa=800.0, fb=1400.0, mode="prot"):
+    """his transmit as a timeline [(seconds, frequency or 0)] (without his 0.15 s lead)"""
+    u = 1.2 / float(wpm)
+    tl = []
+
+    def beep(f, d):
+        tl.append((d, float(f)))
+
+    def gap(n):
+        if tl and tl[-1][1] == 0:
+            tl[-1] = (tl[-1][0] + n * u, 0)
+        else:
+            tl.append((n * u, 0))
+    if mode == "prot":
+        beep(fb, 3 * u); gap(3)
+        for code in codes:
+            for j, el in enumerate(code):
+                if j:
+                    gap(1)
+                beep(fa, 3 * u if el == "-" else u)
+            gap(1); beep(fb, u); gap(2)
+        gap(1); beep(fb, 3 * u)
+    else:
+        for i, code in enumerate(codes):
+            if code == " ":
+                gap(7); continue
+            if i and codes[i - 1] != " ":
+                gap(3)
+            for j, el in enumerate(code):
+                if j:
+                    gap(1)
+                beep(fa, 3 * u if el == "-" else u)
+    return tl
+
+
+class FunkRx:
+    """his makeDecoder in Python: feed(samples) with the sound (any rate, int16 or float scale); frames of about 10.7 ms (512 at
+    48 kHz, 171 at 16 kHz), Goertzel at the tone ±40 Hz, hysteresis, the same state machine and times. cfg(): {"mode": "prot" |
+    "morse", "fA", "fB", "wpm", "auto", "sens"}. on_message(text, info) for every finished message. strict=True (MoveEye): a
+    message counts only after the long start tone, not «EEEE», at most max_len characters; the reserved first sign -> newer."""
+
+    def __init__(self, rate=16000, cfg=None, on_message=None, strict=True, max_len=240, scale=None):
+        self.rate = int(rate)
+        self.N = max(64, int(round(512 * self.rate / 48000.0)))
+        self.dt = self.N / float(self.rate) * 1000.0
+        self.cfg = cfg or (lambda: {"mode": "prot", "fA": 800, "fB": 1400, "wpm": 12, "auto": True, "sens": 10})
+        self.on_message = on_message
+        self.strict, self.max_len, self.scale = strict, int(max_len), scale
+        i = np.arange(self.N)
+        self.win = (0.5 - 0.5 * np.cos(2 * np.pi * i / (self.N - 1))).astype(np.float64)
+        self._ex = {}
+        self.ks = None
+        self.reset()
+
+    def reset(self):
+        c = self.cfg()
+        self.tail = np.zeros(0, np.float64)
+        self.TA = {"floor": None, "on": False}; self.TB = {"floor": None, "on": False}
+        self.state = 0; self.cand = 0; self.candN = 0; self.dur = 0.0
+        self.unit = 1200.0 / float(c["wpm"]); self.sym = ""; self.live = ""; self.ended = True; self.pos = 0
+        self.fired = {"c": False, "w": False, "m": False}; self.level = 0.0; self.recent = []
+        self.started = False; self.newer = False
+        self.stats = {"frames": 0, "msgs": 0, "dropped": 0, "a": False, "b": False}
+
+    def _exp(self, f):
+        e = self._ex.get(f)
+        if e is None:
+            e = self._ex[f] = np.exp(-2j * np.pi * f * np.arange(self.N) / self.rate)
+        return e
+
+    def _tone(self, x, f, E):
+        P = max(float(abs(np.dot(x, self._exp(f + df))) ** 2) for df in (-40.0, 0.0, 40.0))   # = his Goertzel power
+        return 10.0 * math.log10(P + 1e-12), 3.0 * P / (self.N * E + 1e-20)
+
+    @staticmethod
+    def _hyst(t, db, frac, sens):
+        if t["floor"] is None:
+            t["floor"] = db
+        if t["on"]:
+            if not (db > t["floor"] + sens - 5 and frac > 0.07):
+                t["on"] = False
+        elif db > t["floor"] + sens and frac > 0.15:
+            t["on"] = True
+        if db < t["floor"]:
+            t["floor"] += (db - t["floor"]) * 0.2
+        elif not t["on"]:
+            t["floor"] += (db - t["floor"]) * 0.01
+        return t["on"]
+
+    def _classify(self, ms):
+        c = self.cfg()
+        if not c.get("auto"):
+            self.unit = 1200.0 / float(c["wpm"]); return "-" if ms >= 2 * self.unit else "."
+        self.recent.append(ms); del self.recent[:-16]
+        mn, mx = min(self.recent), max(self.recent)
+        if len(self.recent) >= 4 and mx / mn >= 2:
+            c1, c2 = mn, mx
+            for _ in range(5):
+                th = (c1 + c2) / 2.0
+                lo = [r for r in self.recent if r < th]; hi = [r for r in self.recent if r >= th]
+                if lo:
+                    c1 = sum(lo) / len(lo)
+                if hi:
+                    c2 = sum(hi) / len(hi)
+            u = (c1 + c2 / 3.0) / 2.0
+            self.unit = min(300.0, max(30.0, self.unit * 0.5 + u * 0.5))
+            return "-" if ms >= (c1 + c2) / 2.0 else "."
+        dash = ms >= 2 * self.unit
+        self.unit = min(300.0, max(30.0, self.unit * 0.85 + (ms / 3.0 if dash else ms) * 0.15))
+        return "-" if dash else "."
+
+    def _new_text(self):
+        if self.ended:
+            self.live = ""; self.pos = 0; self.ended = False; self.started = False; self.newer = False
+
+    def _flush(self):
+        if not self.sym:
+            return
+        c = self.cfg(); self._new_text()
+        if c["mode"] == "prot":
+            if self.pos == 0 and self.sym == FUNK_VERSION_CODE:
+                self.newer = True
+            idx = FUNK_PREV.get(self.sym)
+            if idx is None:
+                self.live += FUNK_UNKNOWN
+            else:
+                k = self.ks[self.pos % len(self.ks)] if self.ks else 0
+                self.live += FUNK_ALPHA[(idx - k + FUNK_NA * 2) % FUNK_NA]
+            self.pos += 1
+        else:
+            self.live += FUNK_MORSE_REV.get(self.sym, FUNK_UNKNOWN)
+        self.sym = ""
+        if self.strict and len(self.live) >= self.max_len:
+            self._end()                                   # (MoveEye) no endless message
+
+    def _end(self):
+        self._flush()
+        t = self.live.strip()
+        if t and not self.ended:
+            self._deliver(t)
+        self.ended = True
+
+    def _deliver(self, t):
+        c = self.cfg()
+        info = {"mode": c["mode"], "wpm": round(1200.0 / self.unit, 1), "key": bool(self.ks) and c["mode"] == "prot",
+                "started": self.started, "newer": self.newer}
+        if self.strict:
+            plain = t.replace(" ", "")
+            if c["mode"] == "prot" and not self.started:
+                self.stats["dropped"] += 1; return            # no long start tone: a beep nearby, not the protocol
+            if not self.newer and len(plain) >= 4 and len(set(plain)) == 1:
+                self.stats["dropped"] += 1; return            # «EEEE» / «TTTT»: even beeping, no text
+            if not self.newer and len(plain) >= 6 and sum(ch in "ET" for ch in plain) >= 0.6 * len(plain):
+                self.stats["dropped"] += 1; return            # mostly the one-element signs: tones at random (text has ~25 % E / T)
+        self.stats["msgs"] += 1
+        if self.on_message is not None:
+            self.on_message(t, info)
+
+    def _end_seg(self, s, ms):
+        if ms < 12:
+            return
+        c = self.cfg()
+        if s == 1:
+            self.sym = (self.sym + self._classify(ms))[-8:]
+        elif s == 2 and c["mode"] == "prot":
+            if ms < 2 * self.unit:
+                self._flush()
+            elif not self.ended and (self.live or self.sym):
+                self._end()
+            else:
+                self.live = ""; self.pos = 0; self.ended = False; self.sym = ""; self.started = True; self.newer = False
+
+    def _silence(self, ms):
+        c = self.cfg(); u = self.unit
+        if c["mode"] == "morse":
+            if ms > 2.5 * u and self.sym:
+                self._flush()
+            if ms > 5 * u and not self.fired["w"] and self.live and not self.ended and not self.live.endswith(" "):
+                self.live += " "; self.fired["w"] = True
+        elif ms > 4 * u and self.sym:
+            self._flush()
+        if ms > 8000 and not self.fired["m"] and not self.ended and (self.live.strip() or self.sym):
+            self._end(); self.fired["m"] = True
+
+    def frame(self, x, muted=False):
+        c = self.cfg()
+        y = x * self.win
+        E = float(np.dot(y, y))
+        self.level = math.sqrt(E / self.N)
+        raw = 0
+        if not muted:
+            adb, afr = self._tone(y, float(c["fA"]), E); bdb, bfr = self._tone(y, float(c["fB"]), E)
+            oa = self._hyst(self.TA, adb, afr, c["sens"]); ob = self._hyst(self.TB, bdb, bfr, c["sens"])
+            raw = 1 if (oa and (not ob or adb >= bdb)) else (2 if ob else 0)
+            self.stats["a"], self.stats["b"] = oa, ob
+        dt = self.dt
+        if raw != self.state:
+            if raw == self.cand:
+                self.candN += 1
+            else:
+                self.cand = raw; self.candN = 1
+            if self.candN >= 2:
+                self._end_seg(self.state, self.dur - dt); self.state = raw; self.dur = 2 * dt
+                self.fired = {"c": False, "w": False, "m": False}; self.candN = 0
+            else:
+                self.dur += dt
+        else:
+            self.candN = 0; self.dur += dt
+        if self.state == 0:
+            self._silence(self.dur)
+        self.stats["frames"] += 1
+
+    def feed(self, pcm, muted=False):
+        """the next samples (any number). int16 scale is made -1..1 (his page works with -1..1)"""
+        x = np.asarray(pcm, np.float64).ravel()
+        if x.size > self.rate * 610:
+            return                                          # (the microphone brings 0.1 s at a time: this is no sound)
+        if x.size and not np.all(np.isfinite(x)):
+            return
+        sc = self.scale if self.scale is not None else (1.0 / 32768.0 if np.asarray(pcm).dtype.kind in "iu" else 1.0)
+        x = np.concatenate((self.tail, x * sc)) if self.tail.size else x * sc
+        n = x.size // self.N
+        for i in range(n):
+            self.frame(x[i * self.N:(i + 1) * self.N], muted)
+        self.tail = x[n * self.N:]
+# ==== FUNK-KERN ENDE ====
+
+
+
+
 FUNK_WPM = (5, 25)                     # his page 5 - 35 WPM; the loudspeaker of MoveEye at most 25 (MORSE_OUT_HZ «beep»)
 FUNK_KEY_MAX = 200
 FUNK_PAGES_URL = "https://donelektro.github.io/MotionWatch/funk/"     # the same page for a phone without MoveEye (GitHub Pages)
@@ -1835,21 +1855,6 @@ def funk_audio_read(data, lang=None):
         FUNK_FILE["busy"] = False
 
 
-def funk_page(variant="mw", lang=None, https_port=None):
-    """the page «Handy-Funkgerät»: mw = in MoveEye (way back, its language, the secure address), pwa = GitHub Pages (manifest,
-    offline), file = a file for another phone (no manifest; iPhone: no microphone for files - use the Pages address)"""
-    p = FUNK_PAGE
-    if variant != "pwa":
-        a, e = p.find("<!--PWA-->"), p.find("<!--/PWA-->")
-        if a >= 0 and e > a:
-            p = p[:a] + p[e + len("<!--/PWA-->"):]
-    if variant != "pwa":                                     # Botschaft im Bild: the module inline (639zzzzc STEGO_JS); pwa: stego.js beside it
-        js = globals().get("STEGO_JS") or ""
-        p = p.replace('<script src="stego.js"></script>', ("<script>\n" + js + "\n</script>") if "MWStego" in js else "", 1)
-    if variant == "mw":
-        mw = {"lang": norm_lang(lang or CFG.get("lang")), "back": "/morse", "https_port": https_port}
-        p = p.replace("/*MWFUNK*/", "window.MW_FUNK=" + json.dumps(mw).replace("</", "<\\/") + ";", 1)
-    return p
 
 
 # web routes (ROUTE_HOOKS, after 639zzz)
@@ -2057,4 +2062,4 @@ def funk_selftest():
 
 SELFTEST_EXTRA.append(("Morse: own protocol of the owner, phone radio (639zzzf)", funk_selftest))
 '''
-zd_exec(FUNK_PY and "\n" * 65 + FUNK_PY, "639zzzf_funk.py")   # the first line of FUNK_PY = line 67: the line numbers are those of this file
+zd_exec(FUNK_PY and "\n" * 1148 + FUNK_PY, "639zzzf_funk.py")   # the first line of FUNK_PY = line 1150: the line numbers are those of this file
