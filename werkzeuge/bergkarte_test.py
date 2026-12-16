@@ -364,7 +364,9 @@ def teil_b(datei, data, unp, bilder):
                 pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
                 tap = (lambda sel: pg.tap(sel)) if mob else (lambda sel: pg.click(sel))
                 pg.goto(base + "/karte")
-                warte(pg, "() => window.KQMAP && KQMAP.loaded() && window.BK && BK.map", timeout=90000)
+                # «geladen» = Ereignis «load» der Karte (BK.ready), nicht KQMAP.loaded() in einem Augenblick: nach «load» setzt die Seite
+                # alle 1.5 s die Live-Quelle neu (setData) - unter Last ist loaded() dann kaum je wahr (CI 16.12.2026: 90 s rot im Teil «pc»)
+                warte(pg, "() => window.KQMAP && window.BK && BK.map && BK.ready", timeout=90000)
                 ok(pg.evaluate("() => BK.mode") == "berg" and pg.locator("#bk-welt").is_visible() and pg.locator("#bk-welt button.on").inner_text().strip().endswith("Bergtal"),
                    f"{name}: ohne Schweizer Karte direkt im Bergtal, Schalter «Schweiz | Bergtal» sichtbar")
                 ok(pg.evaluate("() => !!document.querySelector('#kq-c canvas.maplibregl-canvas') && KQMAP.getStyle().layers.some(l => l.id === 'bk-hk')") and pg.evaluate(breit),
@@ -399,7 +401,7 @@ def teil_b(datei, data, unp, bilder):
                 txt = pg.inner_text("#bk-vor-d")
                 ok(all(w in txt for w in ("Distanz", "Aufstieg", "Abstieg", "Wanderzeit", "Hospiz")) and pg.locator("#bk-vor-back").is_visible(),
                    f"{name}: Vorschlag Hospiz → Pass → Biwak mit Zahlen und Höhenprofil, Weg zurück")
-                warte(pg, "() => KQMAP.getSource('bk-vor') && KQMAP.loaded()", timeout=20000); pg.wait_for_timeout(700)
+                warte(pg, "() => KQMAP.getSource('bk-vor') && KQMAP.isSourceLoaded('bk-vor')", timeout=20000); pg.wait_for_timeout(700)
                 if bilder:
                     pg.evaluate("() => document.getElementById('kq-map').scrollIntoView({block: 'start'})")
                     pg.screenshot(path=os.path.join(bilder, f"bergtal_tour_{name}.png"), full_page=False)
@@ -444,7 +446,7 @@ def teil_b(datei, data, unp, bilder):
                 warte(pg, "() => window.BK && BK.mode === 'ch'", timeout=30000)
                 ok(True, f"{name}: Wahl gemerkt (/karte ohne Angabe bleibt bei «Schweiz»)")
                 pg.locator("#bk-welt button[data-v=berg]").click()
-                warte(pg, "() => window.BK && BK.mode === 'berg' && window.KQMAP && KQMAP.loaded()", timeout=60000)
+                warte(pg, "() => window.BK && BK.mode === 'berg' && window.KQMAP && BK.ready", timeout=60000)
                 ok(True, f"{name}: zurück ins Bergtal")
                 ok(not errs, f"{name}: keine JS-Fehler" + (f" ({errs[:2]})" if errs else ""))
                 ctx.close()
@@ -453,7 +455,7 @@ def teil_b(datei, data, unp, bilder):
                 ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-theme','light');localStorage.setItem('mw-kq-welt','berg')}catch(e){}")
                 pg = ctx.new_page()
                 pg.goto(base + "/karte")
-                warte(pg, "() => window.KQMAP && KQMAP.loaded() && window.BK && BK.map", timeout=90000)
+                warte(pg, "() => window.KQMAP && window.BK && BK.map && BK.ready", timeout=90000)
                 pg.evaluate("() => document.getElementById('bk-3d').click()")
                 try:
                     warte(pg, "() => (() => { try { return KQMAP.getPitch() > 40 && KQMAP.queryTerrainElevation(KQMAP.getCenter()) > 1000; } catch (e) { return false; } })()", timeout=180000)
