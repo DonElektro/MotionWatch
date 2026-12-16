@@ -4,6 +4,14 @@ Stand: 13.12.2026 · Version **3.99.0** · MoveEye **4.86.0** · Gehäuse **6.3.
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU 3.106.0 (real-sim-einst-karten, 16.12.2026): Karten des Bedienfelds wie die Einstellungs-Karten von MoveEye 4.97.1
+
+- `ui_style.gd` `fold_card` mit Symbol = Karte (Rahmen PANEL2 / LINE, Rundung 14, Titel fett 15 px über `card_font()`, graue Zeile `set_card_sub`,
+  Linie unter dem Kopf nur offen); ohne Symbol (Kiosk, Labor) wie bisher. `main_menues.gd` `_card_subs()` füllt die graue Zeile nach
+  Einfach / Experte (erste drei sichtbare Einträge, «…»); Abstand der Karten 4 statt 10. `main_status.gd`: Titel «Verbindung · …» wie geschrieben.
+- Menüstruktur, Gruppen und Reihenfolge unverändert, nichts entfernt, keine neuen Texte. Test: `werkzeuge/sim_einst_karten_test.gd`
+  (mit `KARTEN_BILD=<ordner>` unter Xvfb: zu.png, offen.png, einfach.png).
+
 ## NEU 3.105.1 (real-sim-31051, 15.12.2026): «Bauen» zuoberst in «Mehr»
 
 - Nur Nummer, «NEU IN» und diese Übergabe: die neue Reihenfolge (`ui_gemeinsam.json` «more_order»: build, help, …; `build` order 5) und die
