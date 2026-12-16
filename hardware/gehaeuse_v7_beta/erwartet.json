@@ -1,7 +1,7 @@
 {
  "_hinweis": "Erwartete Assets der Vorabversion «geh7-beta-N» (Workflow «Gehäuse v7 Beta», .github/workflows/geh7_beta.yml). Gleiche Werte wie der Pin in simulator3d/inhalte/gehaeuse/v7_beta.json «download» und GEH7_GLB in quelle/639vg_daten_v7_beta.py (signierte MoveEye). Nie latest, keine Nummer der Gehäuse-Spur; v6 (geh6-beta-N) bleibt daneben. Eine Änderung dieser Datei auf main startet den Workflow von selbst (Release schon da = nichts zu tun).",
- "tag": "geh7-beta-2",
- "release_hinweis": "**Gehäuse v7 Beta-2 (BETA – ungetestet, noch nicht gedruckt).** Gehäuse v6 bleibt der Standard. Neu gegenüber Beta-1: **Regenhaube 42** (Gummiband in den Bandhaken, keine Schrauben am Gehäuse) und **U-Teil vorne 45** (4 Kunststoffschrauben 3 × 10 an die Haube). Sonst wie Beta-1: Lüftung als Z-Labyrinth mit Edelstahl-Gaze, Tropfleisten, Taster PSW fest an der Rückwand (Höhe 33 mm = Annahme), K1–K4 fest im Unterteil, Innenhalter mit RJ45 / USB-A frei, Kopf + Seitendeckel SG90, Deckel für FT90M, Transporthaube 34 Beta ohne Laschen, Regenhaube klein 43 (Platzhalter). Vor dem Druck: `Nachmessen_v7_Beta.md` im ZIP.",
+ "tag": "geh7-beta-3",
+ "release_hinweis": "**Gehäuse v7 Beta-3 (BETA – ungetestet, noch nicht gedruckt).** Gehäuse v6 bleibt der Standard. Neu gegenüber Beta-2: nur das 3D-Modell der Werkstatt feiner (keine Knitter mehr), Beta-ZIP und Druckdateien Byte für Byte gleich. Beta-2 gegenüber Beta-1: **Regenhaube 42** (Gummiband in den Bandhaken, keine Schrauben am Gehäuse) und **U-Teil vorne 45** (4 Kunststoffschrauben 3 × 10 an die Haube). Sonst wie Beta-1: Lüftung als Z-Labyrinth mit Edelstahl-Gaze, Tropfleisten, Taster PSW fest an der Rückwand (Höhe 33 mm = Annahme), K1–K4 fest im Unterteil, Innenhalter mit RJ45 / USB-A frei, Kopf + Seitendeckel SG90, Deckel für FT90M, Transporthaube 34 Beta ohne Laschen, Regenhaube klein 43 (Platzhalter). Vor dem Druck: `Nachmessen_v7_Beta.md` im ZIP.",
  "dateien": [
   {
    "name": "MoveEye_Gehaeuse_v7_Beta.zip",
@@ -12,8 +12,8 @@
   {
    "name": "gehaeuse_v7_beta.glb",
    "pfad": "simulator3d/inhalte/gehaeuse/gehaeuse_v7_beta.glb",
-   "groesse": 4581076,
-   "sha256": "8e217d6f9ee2144740f885cdf7536dfc7512d19a94c7e1058eb2d461606ca7e6"
+   "groesse": 6256080,
+   "sha256": "f377999593feadb21033b748d4121cc312037b32c71e112877d56404839f5729"
   }
  ]
 }

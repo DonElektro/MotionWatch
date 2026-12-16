@@ -39,14 +39,15 @@ BETA7 = os.path.join(REPO, "hardware", "gehaeuse", "Quellcode", "beta7")
 LANGS = ("de", "en", "fr", "it", "rm")
 TAG_RE = re.compile(r"^geh7-beta-\d{1,3}$")
 # Modell-Teil -> (Nummer, Funktion in beta7_teile / beta7_transport, Koordinaten «unterteil» | «kopf», Zellgrösse fürs Vereinfachen mm,
-# 0 = genau; so gewählt, dass die Teile etwa so viele Dreiecke haben wie im v6-Modell)
+# 0 = genau). Vorschau feiner (Besitzer 16.12.2026 10:15): alle 1,2 mm – grössere Zellen als die halbe Wandstärke (Regenhaube 2,4 mm)
+# geben zerknitterte Dreiecke; 1,2 mm: Modell ca. 6,3 statt 4,6 MB. Nur die Vorschau – die Druckdateien kommen aus beta7_paket.py.
 BETA_TEILE = {
-    "tub": ("01", "teil_unterteil", "unterteil", 1.5),
+    "tub": ("01", "teil_unterteil", "unterteil", 1.2),
     "lid": ("02", "teil_deckel", "unterteil", 1.2),
-    "head": ("06", "teil_kopf", "kopf", 2.4),
-    "side": ("07", "teil_seitendeckel", "kopf", 2.1),
+    "head": ("06", "teil_kopf", "kopf", 1.2),
+    "side": ("07", "teil_seitendeckel", "kopf", 1.2),
     "cage": ("15", "teil_kaefig", "unterteil", 0.0),
-    "innen": ("16", "teil_innenhalter", "unterteil", 0.8),
+    "innen": ("16", "teil_innenhalter", "unterteil", 1.2),
     "haube": ("34", "transport", "unterteil", 0.0),
 }
 WEG = ("kleb_mic", "kleb_usb", "kleb_pca", "kleb_pam")    # Klebehalter K1–K4: fest im Unterteil (Teil 01)
@@ -54,8 +55,8 @@ WEG = ("kleb_mic", "kleb_usb", "kleb_pca", "kleb_pam")    # Klebehalter K1–K4:
 # (Godot, m), Zellgrösse). Eigener Knopf «Regenhaube» (UMSCHALT, MoveEye 639wd TG6 «regen», Sim werkstatt_v6.gd TG «regen»), höchstens
 # eine Haube aufs Mal; Farbe anders als die Transporthaube 34 (#5b7fa6), damit man sie unterscheidet.
 NEU_TEILE = {
-    "regenhaube": ("42", "teil_regenhaube", "#3f8f8a", [0.0, 0.2, 0.0], 3.2),
-    "u_teil": ("45", "teil_u_vorne", "#4fa860", [0.0, 0.2, 0.0], 0.8),
+    "regenhaube": ("42", "teil_regenhaube", "#3f8f8a", [0.0, 0.2, 0.0], 1.2),
+    "u_teil": ("45", "teil_u_vorne", "#4fa860", [0.0, 0.2, 0.0], 1.2),
     "gummiband": ("", "band", "#2a2a2a", [0.0, 0.0, 0.0], 0.0),
 }
 UMSCHALT_REGEN = ("regenhaube", "u_teil", "gummiband")
@@ -169,7 +170,8 @@ def setze_pin():
                      "MoveEye). Nie latest, keine Nummer der Gehäuse-Spur; v6 (geh6-beta-N) bleibt daneben. Eine Änderung dieser Datei auf main "
                      "startet den Workflow von selbst (Release schon da = nichts zu tun).",
          "tag": tag,
-         "release_hinweis": "**Gehäuse v7 Beta-2 (BETA – ungetestet, noch nicht gedruckt).** Gehäuse v6 bleibt der Standard. Neu gegenüber "
+         "release_hinweis": "**Gehäuse v7 Beta-3 (BETA – ungetestet, noch nicht gedruckt).** Gehäuse v6 bleibt der Standard. Neu gegenüber "
+                            "Beta-2: nur das 3D-Modell der Werkstatt feiner (keine Knitter mehr), Beta-ZIP und Druckdateien Byte für Byte gleich. Beta-2 gegenüber "
                             "Beta-1: **Regenhaube 42** (Gummiband in den Bandhaken, keine Schrauben am Gehäuse) und **U-Teil vorne 45** (4 "
                             "Kunststoffschrauben 3 × 10 an die Haube). Sonst wie Beta-1: Lüftung als Z-Labyrinth mit Edelstahl-Gaze, Tropfleisten, "
                             "Taster PSW fest an der Rückwand (Höhe 33 mm = Annahme), K1–K4 fest im Unterteil, Innenhalter mit RJ45 / USB-A frei, "

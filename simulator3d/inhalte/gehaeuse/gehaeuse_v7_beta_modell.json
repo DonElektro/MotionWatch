@@ -1,7 +1,7 @@
 {
  "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --modell: das v6-Modell (gehaeuse_v6_beta.glb) mit den Teilen der v7 Beta (hardware/gehaeuse/Quellcode/beta7/: 01, 02, 06, 07, 15, 16, 34; Beta-2 dazu Regenhaube 42, U-Teil 45, Gummiband) – nicht von Hand ändern. BETA-2, ungetestet. Zugekaufte Teile wie v6 (Servos als MG90S gezeichnet). Koordinaten wie gehaeuse_v6_beta.glb.",
- "glb_sha256": "8e217d6f9ee2144740f885cdf7536dfc7512d19a94c7e1058eb2d461606ca7e6",
- "dreiecke": 166431,
+ "glb_sha256": "f377999593feadb21033b748d4121cc312037b32c71e112877d56404839f5729",
+ "dreiecke": 275635,
  "kippachse_ueber_boden_m": 0.1593,
  "fuesse_m": 0.0,
  "teile": [
@@ -12,16 +12,16 @@
    "farbe": "#9a9ea3",
    "aussen": true,
    "druck": true,
-   "dreiecke": 15314,
+   "dreiecke": 20371,
    "mitte": [
     0.0,
     -0.1073,
-    0.04
+    0.0398
    ],
    "groesse": [
     0.153,
     0.0881,
-    0.172
+    0.1724
    ],
    "explosion": [
     -0.0001,
@@ -132,16 +132,16 @@
    "farbe": "#e8892a",
    "aussen": true,
    "druck": true,
-   "dreiecke": 11092,
+   "dreiecke": 42905,
    "mitte": [
-    -0.0225,
+    -0.0227,
     0.005,
     -0.0138
    ],
    "groesse": [
-    0.0639,
+    0.0635,
     0.064,
-    0.0477
+    0.0475
    ],
    "explosion": [
     -0.0135,
@@ -156,11 +156,11 @@
    "farbe": "#e8892a",
    "aussen": true,
    "druck": true,
-   "dreiecke": 2656,
+   "dreiecke": 8070,
    "mitte": [
     -0.0058,
     0.005,
-    -0.0138
+    -0.0137
    ],
    "groesse": [
     0.0369,
@@ -348,7 +348,7 @@
    "farbe": "#9a9ea3",
    "aussen": false,
    "druck": true,
-   "dreiecke": 3522,
+   "dreiecke": 1821,
    "mitte": [
     0.002,
     -0.1266,
@@ -1140,7 +1140,7 @@
    "farbe": "#3f8f8a",
    "aussen": true,
    "druck": true,
-   "dreiecke": 28896,
+   "dreiecke": 98559,
    "mitte": [
     0.0,
     0.0116,
@@ -1164,14 +1164,14 @@
    "farbe": "#4fa860",
    "aussen": true,
    "druck": true,
-   "dreiecke": 3082,
+   "dreiecke": 2040,
    "mitte": [
-    -0.0,
+    0.0,
     -0.0563,
     0.0022
    ],
    "groesse": [
-    0.1458,
+    0.1456,
     0.022,
     0.0957
    ],
