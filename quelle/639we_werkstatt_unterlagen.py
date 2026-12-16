@@ -5,13 +5,16 @@
 #@   Programmtext in der ZIP (WU_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/werkstatt_unterlagen_test.py, werkzeuge/werkstatt_unterlagen_test.gd, werkzeuge/werkstatt_klappen_test.py, wu_selftest
+#@ Tests: werkzeuge/werkstatt_knoepfe_test.py, werkzeuge/werkstatt_unterlagen_test.py, werkzeuge/werkstatt_unterlagen_test.gd, werkzeuge/werkstatt_klappen_test.py, wu_selftest
 #@ Entscheide: «Zwei Knöpfe oben im Reiter «Verkabeln»»; «MoveEye und Simulator» (gleiches Aussehen); dazu verknüpft «Pin-Belegung +
 #@   Stromlaufplan (Verkabeln)», «Offene Punkte Verkabelung (Hinweis)», «Einrichtung Raspberry Pi (Software)», «SSD statt Speicherkarte
 #@   (Wartung)» (Besitzer, Fragebogen 13.12.2026 12:07–12:12); Taster-Teile: «Ich will dieses Teil auch in der Werkstatt verfügbar
 #@   haben», «Drucken: als «Nachrüsten (provisorisch)»», «MoveEye und Simulator» (Besitzer 13.12.2026 12:59–13:04); Name ««Spezialteile
 #@   (provisorisch)»», Anleitungen «Ja, in fr / it / rm / en» (Besitzer 13.12.2026 14:46–15:12)
 #@   Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:07; Baustein wkFold in 639wa)
+#@   5.1.0 (Besitzer 16.12.2026, iPhone: «in der Werkstatt zwei Knöpfe nicht funktionieren»): Knöpfe über einen Klick-Zuhörer statt
+#@   onclick, zuerst gebunden (Fehler in «Offen» / «Spezialteile» nehmen ihnen die Funktion nie mehr), lehnt die Hülle ab: eigenes Fenster
+#@   mit × (solo), Bild lädt nicht: Hinweis + nochmals versuchen; Grund in WU_API.state().fehler
 # ----------------------------------------------------------------------------
 # Auftrag «real-werkstatt-unterlagen» (Besitzer 13.12.2026). Schon vorhandene Unterlagen, die noch nicht in der Werkstatt verknüpft
 # waren, kommen in die passenden Reiter von «Bauen» – dasselbe im Simulator (simulator3d/scripts/werkstatt_unterlagen.gd).
@@ -69,6 +72,10 @@ _HX_WU = {
     "Also needed": ("Dazu braucht es", "Il faut aussi", "Serve anche", "Ultra da quai dovri"),
     "Fitting": ("Einbau", "Montage", "Montaggio", "Muntadi"),
     "Download 3MF": ("3MF laden", "Télécharger le 3MF", "Scarica 3MF", "Chargiar 3MF"),
+    "The picture could not be loaded – tap to try again.": ("Das Bild konnte nicht geladen werden – antippen, um es nochmals zu versuchen.",
+        "L'image n'a pas pu être chargée – toucher pour réessayer.", "Impossibile caricare l'immagine – tocca per riprovare.",
+        "Il maletg n'ha betg pudì vegnir chargià – tutgar per empruvar anc ina giada."),
+    "Close": ("Schliessen", "Fermer", "Chiudi", "Serrar"),
     "This file comes from GitHub the first time – no connection?": ("Diese Datei kommt beim ersten Mal von GitHub – keine Verbindung?",
         "Ce fichier vient de GitHub la première fois – pas de connexion ?", "Questo file arriva da GitHub la prima volta – nessuna connessione?",
         "Questa datoteca vegn l'emprima giada da GitHub – nagina colliaziun?"),
@@ -76,7 +83,13 @@ _HX_WU = {
 hx_register(_HX_WU)
 GEH_KEYS = sorted(set(GEH_KEYS) | set(_HX_WU))           # German texts of the page (I18N.de, 639w geh_page)
 
-WU_CSS = (".wu-bar{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}.wu-bar button{min-height:40px}"
+WU_CSS = (".wu-bar{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px;position:relative;z-index:2}"
+          ".wu-bar button{min-height:40px;touch-action:manipulation;cursor:pointer;position:relative}"
+          "#wu-view.wu-solo{position:fixed;inset:0;z-index:400;overflow:auto;background:var(--bg,#0a0e14);padding:0 12px 12px;box-sizing:border-box}"
+          "#wu-solo-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;min-height:56px;margin:0 -12px 10px;padding:"
+          "env(safe-area-inset-top,0px) 12px 0;background:inherit;border-bottom:1px solid var(--line)}#wu-solo-bar b{flex:1;font-size:17px}"
+          "#wu-solo-x{width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1;padding:0}"
+          "#wu-err{margin:8px 0;padding:10px;border-radius:8px;border-left:4px solid #c0392b;cursor:pointer}#wu-err[hidden]{display:none}"
           "html.wu-off .wu-bar{display:none}"
           ".wu-offen{border-left:4px solid #b8860b;background:color-mix(in srgb,#b8860b 10%,var(--panel));border-radius:8px;padding:8px 10px;margin:0 0 10px}"
           ".wu-offen b{display:block;margin-bottom:2px}.wu-offen ul{margin:6px 0 0;padding-left:18px}.wu-offen li{margin:3px 0;font-size:13px}"
@@ -107,8 +120,8 @@ def _wu_knopf(i):
     """one button in a tab of «Bauen» (symbol + text of 639ve)"""
     m = WU_DATEN["meta"]["bilder"].get(i) or WU_DATEN["meta"]["doks"].get(i)
     en = m["titel"]["en"]
-    return ('<button type="button" id="wu-b-%s" data-wu="%s" onclick="wuOpen(\'%s\')">%s <span data-i18n="%s">%s</span></button>'
-            % (i, i, i, m["ic"], en, en))
+    return ('<button type="button" id="wu-b-%s" data-wu="%s">%s <span data-i18n="%s">%s</span></button>'
+            % (i, i, m["ic"], en, en))
 
 
 def _wu_bar(reiter):
@@ -120,7 +133,7 @@ WU_OFFEN_HTML = ('<div class="wu-offen" id="wu-offen"><b>⚠ <span data-i18n="St
                  '<div class="mut" data-i18n="Not yet clarified – check before soldering:">Not yet clarified – check before soldering:</div>'
                  '<ul id="wu-offen-l"></ul></div>')
 WU_VIEW_HTML = ('<div id="wu-view" hidden><div id="wu-note" class="mut" hidden data-i18n="This document is only available in German.">This document is only '
-                'available in German.</div><div id="wu-zoom" hidden><img id="wu-img" alt="" draggable="false"></div>'
+                'available in German.</div><div id="wu-err" hidden role="button" data-i18n="The picture could not be loaded – tap to try again.">The picture could not be loaded – tap to try again.</div><div id="wu-zoom" hidden><img id="wu-img" alt="" draggable="false"></div>'
                 '<div id="wu-ctl" class="noprint" hidden><button type="button" class="sec" id="wu-zo" onclick="WU_API.zoom(1/1.4)" title="Zoom out" aria-label="Zoom out">−</button>'
                 '<button type="button" class="sec" id="wu-zi" onclick="WU_API.zoom(1.4)" title="Zoom in" aria-label="Zoom in">+</button>'
                 '<button type="button" class="sec" id="wu-fit" onclick="WU_API.fit()" data-i18n="Fit">Fit</button>'
@@ -138,12 +151,20 @@ const lang = () => (typeof gL === "function" ? gL() : "de");
 const view = $("wu-view"), zb = $("wu-zoom"), img = $("wu-img"), doc = $("wu-doc"), ctl = $("wu-ctl"), note = $("wu-note");
 if (!view || !zb) return;
 if (window.MW_OFFLINE) document.documentElement.classList.add("wu-off");      // offline file: no Pi, no shell - no buttons
+// 5.1.0 (Besitzer 16.12.2026: «zwei Knöpfe nicht funktionieren», iPhone): the buttons are bound FIRST and the boxes below are built in
+// try - an error there (data, browser) can never leave the buttons without function again; why the last open failed: WU_API.state().fehler
+let FEHLER = "";
+const wuErr = (w, e) => { FEHLER = w + ": " + (e && e.message || e); try { console.error("639we " + FEHLER); } catch (_) {} };
+document.addEventListener("click", e => {                                     // every button with data-wu (Verkabeln, Software, Wartung, Spezialteile)
+  const b = e.target && e.target.closest && e.target.closest("button[data-wu]"); if (!b || b.disabled) return;
+  e.preventDefault(); open(b.dataset.wu);
+});
 // the box «Offen» in Verkabeln: the open points (texts of bau.json «unklar», 5 languages)
-(function () { const ul = $("wu-offen-l"); if (!ul) return; ul.textContent = "";
+try { (function () { const ul = $("wu-offen-l"); if (!ul) return; ul.textContent = "";
   (WU.offen || []).forEach(o => { const li = document.createElement("li"); li.dataset.id = o.id; li.append(X(o.text));
-    const s = document.createElement("small"); s.textContent = X(o.pins); li.appendChild(s); ul.appendChild(li); }); })();
+    const s = document.createElement("small"); s.textContent = X(o.pins); li.appendChild(s); ul.appendChild(li); }); })(); } catch (e) { wuErr("offen", e); }
 // «Spezialteile (provisorisch)» in Drucken (bau.json «nachruesten», GB of 639w; bis 4.85 «Nachrüsten»)
-(function () { const box = $("wu-nr"), N = (typeof GB !== "undefined" && GB && GB.nachruesten) || null; if (!box || !N) return;
+try { (function () { const box = $("wu-nr"), N = (typeof GB !== "undefined" && GB && GB.nachruesten) || null; if (!box || !N) return;
   const E = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   box.textContent = ""; box.hidden = false;
   box.appendChild(E("h2", "", X(N.titel))); box.appendChild(E("div", "nrh", "⚠ " + X(N.hinweis)));
@@ -162,7 +183,7 @@ if (window.MW_OFFLINE) document.documentElement.classList.add("wu-off");      //
     (g.bilder || []).forEach((b, i) => { if (!(WU.bilder || {})[b.id]) return;
       if (i === 0) { const im = E("img"); im.src = "/build/unterlagen/" + b.id + ".jpg?v=" + String(WU.bilder[b.id].sha256).slice(0, 12); im.alt = X(b.titel);
         im.loading = "lazy"; im.id = "wu-nr-img-" + b.id; im.onclick = () => open(b.id); if (!window.MW_OFFLINE) bb.appendChild(im); }
-      const k = E("button", "sec", (b.ic || "") + " " + X(b.titel)); k.type = "button"; k.id = "wu-b-" + b.id; k.dataset.wu = b.id; k.onclick = () => open(b.id);
+      const k = E("button", "sec", (b.ic || "") + " " + X(b.titel)); k.type = "button"; k.id = "wu-b-" + b.id; k.dataset.wu = b.id;
       if (!window.MW_OFFLINE) bb.appendChild(k); });
     if (bb.childNodes.length) bx.appendChild(bb);
     const tb = E("table", "gb"), hr = E("tr"); [tt("Part"), tt("Material"), tt("Printing"), ""].forEach((h, i) => hr.appendChild(E("th", i === 2 ? "nrd" : "", h))); tb.appendChild(hr);
@@ -175,7 +196,7 @@ if (window.MW_OFFLINE) document.documentElement.classList.add("wu-off");      //
     bx.appendChild(tb);
     if ((g.material || []).length) { bx.appendChild(E("div", "nrg", tt("Also needed"))); const ul = E("ul"); g.material.forEach(m => ul.appendChild(E("li", "", X(m)))); bx.appendChild(ul); }
     if ((g.schritte || []).length) { bx.appendChild(E("div", "nrg", tt("Fitting"))); const ol = E("ol"); g.schritte.forEach(s => ol.appendChild(E("li", "", X(s)))); bx.appendChild(ol); }
-  }); })();
+  }); })(); } catch (e) { wuErr("spezialteile", e); }
 let lvl = null, cur = "", Z = {s: 1, x: 0, y: 0, min: 1}, P = new Map(), pin = null, tap = {t: 0, x: 0, y: 0}, moved = 0;
 const meta = id => (WU.bilder || {})[id] || (WU.doks || {})[id] || null;
 function ratio() { const b = (WU.bilder || {})[cur]; return b && b.w ? b.h / b.w : (img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1); }
@@ -210,11 +231,14 @@ const up = e => { if (!P.has(e.pointerId)) return; const p = P.get(e.pointerId);
   } };
 ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => zb.addEventListener(n, up));
 zb.addEventListener("wheel", e => { e.preventDefault(); const p = pos(e); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, p[0], p[1]); }, {passive: false});
-img.addEventListener("load", () => { if (cur) start(); });
+const err = $("wu-err");
+img.addEventListener("load", () => { if (err) err.hidden = true; if (cur) start(); });
+img.addEventListener("error", () => { if (!cur || !err) return; FEHLER = "bild: " + cur; err.hidden = false; });   // never an empty white box without a word
+if (err) err.addEventListener("click", () => { if (!cur) return; err.hidden = true; const u = img.getAttribute("src") || ""; img.src = u.replace(/&r=\d+$/, "") + "&r=" + Date.now(); });
 addEventListener("resize", () => { if (cur && !zb.hidden) paint(); });
 function open(id) {
   const m = meta(id);
-  if (!m || window.MW_OFFLINE || !window.MWFX || !MWFX.level) return false;
+  if (!m || window.MW_OFFLINE) return false;
   if (cur) close();
   const bild = !!(WU.bilder || {})[id];
   cur = id; view.hidden = false; view.dataset.wu = id;
@@ -223,21 +247,35 @@ function open(id) {
   if (bild) { img.alt = X(m.titel); const u = "/build/unterlagen/" + id + ".jpg?v=" + String(m.sha256 || "").slice(0, 12);
     if (img.getAttribute("src") !== u) img.src = u; else start(); }
   else doc.innerHTML = H[lang()] || H.de || "";                          // HTML from werkstatt_unterlagen.py (escaped Markdown)
+  if (err) err.hidden = true;
   const hide = [...document.querySelectorAll("main > *")].filter(e => e !== view);
-  lvl = MWFX.level(view, {ic: m.ic, title: X(m.titel), back: () => close(), hide});
-  if (!lvl) { view.hidden = true; cur = ""; return false; }
-  try { if (!lvl.body) window.scrollTo(0, 0); else view.scrollTop = 0; } catch (_) {}
+  try { lvl = window.MWFX && MWFX.level ? MWFX.level(view, {ic: m.ic, title: X(m.titel), back: () => close(), hide}) : null; } catch (e) { lvl = null; wuErr("huelle", e); }
+  if (!lvl) lvl = solo(m);                                                // 5.1.0: the shell refused - an own window with ×, never «nothing happens»
+  try { if (lvl.solo || lvl.body) view.scrollTop = 0; else window.scrollTo(0, 0); } catch (_) {}
   if (bild) requestAnimationFrame(() => { if (cur === id && img.complete && img.naturalWidth) start(); });
   return true;
 }
+function solo(m) {                                                        // the fallback: #wu-view itself on top, title row + round ×
+  if (!window.MWFX || !MWFX.level) FEHLER = FEHLER || "huelle: keine";
+  let bar = $("wu-solo-bar");
+  if (!bar) { bar = document.createElement("div"); bar.id = "wu-solo-bar";
+    const i = document.createElement("i"), b = document.createElement("b"), x = document.createElement("button");
+    i.setAttribute("aria-hidden", "true"); x.type = "button"; x.id = "wu-solo-x"; x.className = "sec"; x.textContent = "×";
+    x.setAttribute("aria-label", tt("Close")); x.title = tt("Close"); x.addEventListener("click", () => close());
+    bar.append(i, b, x); view.prepend(bar); }
+  bar.hidden = false; bar.children[0].textContent = m.ic || ""; bar.children[1].textContent = X(m.titel);
+  view.classList.add("wu-solo"); document.documentElement.style.overflow = "hidden";
+  return {solo: true, close: () => { bar.hidden = true; view.classList.remove("wu-solo"); document.documentElement.style.overflow = ""; }};
+}
+addEventListener("keydown", e => { if (e.key === "Escape" && lvl && lvl.solo) close(); });
 function close() {
-  if (!cur) return; cur = ""; const l = lvl; lvl = null; view.hidden = true; delete view.dataset.wu;
+  if (!cur) return; cur = ""; const l = lvl; lvl = null; view.hidden = true; delete view.dataset.wu; if (err) err.hidden = true;
   if (l) { try { l.close(); } catch (_) {} }
 }
 window.wuOpen = open;
 window.WU_API = {open, close, fit, zoom: f => zoomAt(f, zb.clientWidth / 2, zb.clientHeight / 2), offen: () => (WU.offen || []).map(o => o.id), dateien: () => Object.keys(WU.dateien || {}),
   state: () => ({cur, s: Z.s, x: Z.x, y: Z.y, min: Z.min, loaded: !!(img.complete && img.naturalWidth), nat: [img.naturalWidth, img.naturalHeight],
-                 shell: !!lvl, doc: cur && !doc.hidden ? doc.textContent.length : 0})};
+                 shell: !!lvl && !lvl.solo, solo: !!(lvl && lvl.solo), fehler: FEHLER, doc: cur && !doc.hidden ? doc.textContent.length : 0})};
 })();
 """
 

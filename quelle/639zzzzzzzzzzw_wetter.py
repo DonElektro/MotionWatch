@@ -1,14 +1,17 @@
 #@ MoveEye – Teil 639zzzzzzzzzzw: «⛅ Wetter» (Besitzer 13.12.2026) – Wetterkarten (Regenradar, Satellit / Wolken, Wind animiert, Vorhersage als Grafik) mit Zeitleiste und Vorschaubildern, im Hintergrund alle 10–60 Min. gespeichert (7 Tage, Grössengrenze), Warnungen per Push (Gewitter, Regen kommt näher, Frost / Hitze; Sturm / Böen = bestehende Sturmwarnung 280), Kachel unter Mehr › Unterwegs neben Rucksack und Claude, Fenster: Knopf unter Mehr. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: hardware, web, push, programm
 #@ Einstieg: _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST, ?wind= / ?temp=), /wetter/bild/<key>/<kind>/<name>), _pf_wx() (PAGE_FILTERS),
-#@    wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set(), wx_sat_newest(), wx_iso_epoch()
+#@    wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set(), wx_sat_newest(), wx_iso_epoch(), wx_detail(), wx_detail_area(), WX_ZOOM (Seite)
 #@ Überschreibt: –
 #@ Startet: _wx_waiter
-#@ Tests: werkzeuge/wetter_test.py, werkzeuge/menue_gruppen_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/ki_test.py, wx_selftest
+#@ Tests: werkzeuge/wetter_zoom_test.py, werkzeuge/wetter_test.py, werkzeuge/menue_gruppen_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/ki_test.py, wx_selftest
 #@ Entscheide: Wetter-App mit Karten, Verlauf 7 Tage, Warnung läuft immer, Kachel neben Rucksack und Claude (Besitzer 13.12.2026);
 #@    4.98.0 (Besitzer 15.12.2026): Reiter 🌡 Temperatur (farbige Karte wie Wind, neben dem Regenradar; 5 × 5 Punkte aus derselben
 #@    Open-Meteo-Abfrage wie der Wind), Tag antippen = Tagesansicht 0–24 Uhr + Stundenliste («‹ 7 Tage» zurück), Satellit holt das
 #@    neueste Bild mit TIME aus GetCapabilities und speichert es unter seiner Bildzeit (vorher ohne TIME immer dasselbe Bild)
+#@    5.1.0 (Besitzer 16.12.2026): «auf der Wetterkarte möchte ich zoomen können» → «Ja, bei allen Karten», Variante B: zwei Finger + Doppeltipp,
+#@    «⤢ zurück», Zoom bleibt beim Abspielen; schärfer nachladen nur bei Temperatur / Wind (Open-Meteo, sichtbarer Ausschnitt, nur beim
+#@    Hineinzoomen: /api/wetter?detail=1, wx_detail); Radar (RainViewer Zoom 7 = Maximum) und Satellit (Meteosat ~1–2 km) nur vergrössert
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (13.12.2026, wörtlich im Auftrag):
 #   «Wetter App, wo ich am liebsten schöne grafische Wetterkarten anschauen kann. Livebilder mit Vorschaubilder das ganze soll auch
@@ -392,6 +395,100 @@ def wx_hourly(win, g):
     return 1
 
 
+# ---- 5.1.0 (Besitzer 16.12.2026: «auf der Wetterkarte möchte ich zoomen können», «Ja, bei allen Karten», Variante B) --------------
+# Zoom happens in the browser (pinch, double tap, «⤢»). Sharper data only where a service has them and only when the user really
+# zooms in (the page asks, never the background thread): temperature + wind from Open-Meteo with WX_DETAIL_N × WX_DETAIL_N points in
+# the visible part, all hours of the chosen period in ONE request (playing goes on without further loads). Radar (RainViewer: zoom 7
+# is the most there is), satellite (Meteosat about 1-2 km per pixel, the map shows 0.8 km already) and the ground map (Blue Marble
+# level 8): only enlarged. Cache: the same snapped part (1/32 of the window) and hours = no new request (30 min).
+WX_DETAIL_N = 6
+WX_DETAIL_SNAP = 32
+WX_DETAIL_TTL = 1800
+WX_DETAIL_MAX = 30                      # external requests per hour at most (a guard against a stuck page)
+WX_DETAIL = {"cache": {}, "calls": deque(maxlen=WX_DETAIL_MAX), "lock": threading.Lock()}
+
+
+def wx_detail_area(a):
+    """the asked part of the window «x0,y0,x1,y1» (0..1) snapped outwards to 1/32 -> tuple, None if invalid or not zoomed (> 0.75)"""
+    try:
+        v = [float(x) for x in str(a or "").split(",")]
+    except ValueError:
+        return None
+    if len(v) != 4 or not all(math.isfinite(x) for x in v):
+        return None
+    x0, y0, x1, y1 = (max(0.0, min(1.0, x)) for x in v)
+    g = float(WX_DETAIL_SNAP)
+    x0, y0, x1, y1 = math.floor(x0 * g) / g, math.floor(y0 * g) / g, math.ceil(x1 * g) / g, math.ceil(y1 * g) / g
+    if x1 - x0 < 1.0 / g or y1 - y0 < 1.0 / g or max(x1 - x0, y1 - y0) > 0.75:
+        return None
+    return (round(x0, 5), round(y0, 5), round(x1, 5), round(y1, 5))
+
+
+def wx_detail(area, t0, t1, now=None):
+    """temperature + wind of WX_DETAIL_N² points in the part «area» of the window, hourly from t0 to t1 (epoch, UTC hours) ->
+    {"a": [x0, y0, x1, y1], "n": N, "h": [{"t", "c", "s", "d"}]}; raises ValueError (not on, no window, too many requests)"""
+    import calendar
+    now = time.time() if now is None else now
+    if not wx_cfg()["on"]:
+        raise ValueError("off")
+    win = WX.get("win")
+    if not win:
+        g = gps_now()
+        win = wx_window(g) if g else None
+    if not win or not area:
+        raise ValueError("no window")
+    t0, t1 = int(t0) // 3600 * 3600, int(t1) // 3600 * 3600
+    if t1 < t0 or t1 - t0 > 15 * 86400 or t1 > now + 86400:
+        raise ValueError("hours")
+    key = (win["key"], area, t0, t1)
+    with WX_DETAIL["lock"]:
+        c = WX_DETAIL["cache"].get(key)
+        if c and now - c[0] < WX_DETAIL_TTL:
+            return c[1]
+        calls = WX_DETAIL["calls"]
+        if len(calls) >= WX_DETAIL_MAX and now - calls[0] < 3600:
+            raise ValueError("too many requests")
+        calls.append(now)
+    n = WX_DETAIL_N
+    x0, y0, x1, y1 = area
+    pts = [wx_latlon(win["x0"] + (x0 + (i + 0.5) / n * (x1 - x0)) * WX_SIZE, win["y0"] + (y0 + (k + 0.5) / n * (y1 - y0)) * WX_SIZE)
+           for k in range(n) for i in range(n)]
+    iso = lambda e: datetime.utcfromtimestamp(e).strftime("%Y-%m-%dT%H:%M")
+    q = urllib.parse.urlencode({"latitude": ",".join("%.3f" % p[0] for p in pts), "longitude": ",".join("%.3f" % p[1] for p in pts),
+                                "hourly": "temperature_2m,wind_speed_10m,wind_direction_10m", "wind_speed_unit": "kmh", "timezone": "UTC",
+                                "start_hour": iso(t0), "end_hour": iso(t1)})
+    b, _ct = wx_get(WX_URL["om"] + "?" + q, 25, 4 << 20)
+    jj = json.loads(b.decode("utf-8"))
+    jj = jj if isinstance(jj, list) else [jj]
+    if len(jj) != n * n:
+        raise ValueError("detail: %d points" % len(jj))
+    H = [(x.get("hourly") or {}) for x in jj]
+    hours = []
+    for i, ts in enumerate(H[0].get("time") or []):
+        try:
+            e = calendar.timegm(datetime.strptime(str(ts)[:16], "%Y-%m-%dT%H:%M").timetuple())
+        except ValueError:
+            continue
+
+        def col(name, nd):
+            out = []
+            for h in H:
+                v = (h.get(name) or [None] * (i + 1))
+                v = v[i] if i < len(v) else None
+                out.append(round(float(v), nd) if isinstance(v, (int, float)) and math.isfinite(v) else None)
+            return out
+        hours.append({"t": e, "c": col("temperature_2m", 1), "s": col("wind_speed_10m", 1), "d": col("wind_direction_10m", 0)})
+    ans = {"a": list(area), "n": n, "h": hours}
+    with WX_DETAIL["lock"]:
+        C = WX_DETAIL["cache"]
+        for k in [k for k, v in C.items() if now - v[0] >= WX_DETAIL_TTL]:
+            C.pop(k, None)
+        while len(C) >= 40:
+            C.pop(next(iter(C)))
+        C[key] = (now, ans)
+    return ans
+
+
 def wx_fc():
     if WX["fc"] is None:
         try:
@@ -703,6 +800,20 @@ def _639zzzzzzzzzzw_routes(app, reply, body):                 # + 639zzzzzzzzzzw
     def api_wetter():
         role = getattr(g, "role", "admin")
         if request.method == "GET":
+            if request.args.get("detail"):                   # 5.1.0: sharper temperature / wind for the zoomed part (only when zoomed)
+                area = wx_detail_area(request.args.get("a"))
+                try:
+                    d = wx_detail(area, int(request.args.get("von") or 0), int(request.args.get("bis") or 0))
+                except (ValueError, TypeError) as e:
+                    return reply({"ok": False, "error": str(e)[:80]}, 400 if area is None else 503)
+                except Exception as e:
+                    return reply({"ok": False, "error": "offline: " + str(e)[:80]}, 503)
+                r = reply(dict(d, ok=True))
+                try:
+                    r.headers["Cache-Control"] = "private, max-age=600"
+                except Exception:
+                    pass
+                return r
             return reply(wx_state(role, request.args.get("wind"), request.args.get("temp")))
         if role != "admin":
             return reply({"ok": False, "error": "not allowed for your user"}, 403)
@@ -854,6 +965,11 @@ _HX_WX = {
     "Switch on": ("Einschalten", "Activer", "Attiva", "Activar"),
     "first switch on the weather maps": ("zuerst die Wetterkarten einschalten", "d’abord activer les cartes météo", "prima attivare le mappe meteo",
         "l’emprim activar las chartas da l’aura"),
+    "Zoom back": ("zurück", "retour", "indietro", "enavos"),
+    "only enlarged": ("nur vergrössert", "seulement agrandi", "solo ingrandito", "mo engrondì"),
+    "sharper data loaded": ("schärfere Daten geladen", "données plus précises chargées", "dati più precisi caricati", "datas pli precisas chargiadas"),
+    "Zoom: two fingers or double tap": ("Zoomen: zwei Finger oder Doppeltipp", "Zoom : deux doigts ou double tap", "Zoom: due dita o doppio tocco",
+        "Zoom: dus dets u tip dubel"),
     "only the administrator can change this": ("nur der Administrator kann das ändern", "seul l’administrateur peut modifier cela",
         "solo l’amministratore può modificarlo", "mo l’administratur po midar quai"),
 }
@@ -909,6 +1025,7 @@ _HELP_WX = {
            '<li><b>Karten:</b> 🌧 Regenradar, 🌡 Temperatur (farbige Karte mit °C, stündlich, ▶ spielt die Stunden ab), 🛰 Satellit / Wolken, 💨 Wind (animiert, Farbe = Stärke), 📈 Vorhersage (Temperatur, Regen, Böen, ⚡ Gewitterrisiko '
            'der nächsten 7 Tage). Der Punkt in der Mitte ist dein Standort (GPS, Handy oder Einstellungen › Einrichtung).</li>'
            '<li><b>Ein Tag genau:</b> in der Vorhersage einen Tag antippen – die Kurve zeigt nur diesen Tag (0–24 Uhr) mit einer Liste alle 3 Std. (Wetter, °C, Regen, stärkste Böe); «‹ 7 Tage» bringt die Übersicht zurück.</li>'
+           '<li><b>Zoomen:</b> auf jeder Karte mit zwei Fingern oder Doppeltipp vergrössern (am PC Doppelklick), gezoomt mit einem Finger verschieben, «⤢ zurück» zeigt wieder alles; ▶ spielt mit dem Zoom weiter. Bei 🌡 Temperatur und 💨 Wind holt MoveEye beim Hineinzoomen einmal genauere Punkte für den sichtbaren Ausschnitt (Open-Meteo, nur dann, wenig Daten, «🔍 schärfere Daten geladen»); Regenradar und Satellit werden nur vergrössert – diese Dienste haben keine feineren Bilder («🔍 nur vergrössert»).</li>'
            '<li><b>Verlauf:</b> MoveEye speichert die Karten selbst – Radar alle 10 Min., Satellit alle 15 Min., Wind und Temperatur stündlich – und behält sie 7 Tage '
            '(ab Werk höchstens 150 MB, das Älteste geht zuerst). «2 Std. / 24 Std. / 7 Tage» wählt den Zeitraum, ▶ spielt ab, der Schieber und die '
            'Vorschaubilder springen zu einer Zeit. Ohne Internet: Lücken; die Seite zeigt die letzten Bilder und «Offline».</li>'
@@ -924,6 +1041,7 @@ _HELP_WX = {
            '<li><b>Maps:</b> 🌧 rain radar, 🌡 temperature (colour map with °C, every hour, ▶ plays the hours), 🛰 satellite / clouds, 💨 wind (animated, colour = strength), 📈 forecast (temperature, rain, gusts, ⚡ thunderstorm risk '
            'of the next 7 days). The dot in the middle is your place (GPS, phone or Settings › Setup).</li>'
            '<li><b>One day in detail:</b> tap a day in the forecast – the chart shows only this day (0–24 h) with a list every 3 hours (weather, °C, rain, strongest gust); «‹ 7 days» brings the overview back.</li>'
+           '<li><b>Zoom:</b> on every map enlarge with two fingers or a double tap (on a PC double click), when zoomed move with one finger, «⤢ back» shows everything again; ▶ keeps playing with the zoom. For 🌡 temperature and 💨 wind MoveEye fetches more exact points for the visible part once when you zoom in (Open-Meteo, only then, little data, «🔍 sharper data loaded»); rain radar and satellite are only enlarged – these services have no finer pictures («🔍 only enlarged»).</li>'
            '<li><b>History:</b> MoveEye stores the maps itself – radar every 10 min, satellite every 15 min, wind and temperature every hour – and keeps them 7 days '
            '(at most 150 MB by default, the oldest goes first). «2 h / 24 h / 7 days» chooses the period, ▶ plays, the slider and the previews jump '
            'to a time. Without internet: gaps; the page shows the last pictures and «Offline».</li>'
@@ -939,6 +1057,7 @@ _HELP_WX = {
            '<li><b>Cartes :</b> 🌧 radar de pluie, 🌡 température (carte en couleurs avec °C, chaque heure, ▶ fait défiler les heures), 🛰 satellite / nuages, 💨 vent (animé, couleur = force), 📈 prévisions (température, pluie, rafales, ⚡ risque '
            'd’orage des 7 prochains jours). Le point au milieu est ton emplacement.</li>'
            '<li><b>Un jour en détail :</b> touche un jour dans les prévisions – la courbe ne montre que ce jour (0–24 h) avec une liste toutes les 3 heures (temps, °C, pluie, rafale la plus forte) ; « ‹ 7 jours » ramène l’aperçu.</li>'
+           '<li><b>Zoom :</b> sur chaque carte agrandir à deux doigts ou par double tap (sur PC double clic), une fois zoomé déplacer avec un doigt, « ⤢ retour » montre de nouveau tout ; ▶ continue avec le zoom. Pour 🌡 température et 💨 vent, MoveEye charge une fois des points plus précis pour la partie visible quand tu zoomes (Open-Meteo, seulement alors, peu de données, « 🔍 données plus précises chargées ») ; radar de pluie et satellite sont seulement agrandis – ces services n’ont pas d’images plus fines (« 🔍 seulement agrandi »).</li>'
            '<li><b>Historique :</b> MoveEye enregistre les cartes lui-même – radar toutes les 10 min, satellite toutes les 15 min, vent et température chaque heure – et '
            'les garde 7 jours (au plus 150 Mo par défaut). «2 h / 24 h / 7 jours» choisit la période, ▶ lit, le curseur et les aperçus sautent à une heure. '
            'Sans internet : des lacunes ; la page montre les dernières images et «Hors ligne».</li>'
@@ -953,6 +1072,7 @@ _HELP_WX = {
            '<li><b>Mappe:</b> 🌧 radar pioggia, 🌡 temperatura (mappa a colori con °C, ogni ora, ▶ fa scorrere le ore), 🛰 satellite / nuvole, 💨 vento (animato, colore = intensità), 📈 previsioni (temperatura, pioggia, raffiche, ⚡ rischio '
            'di temporale dei prossimi 7 giorni). Il punto al centro è la tua posizione.</li>'
            '<li><b>Un giorno nel dettaglio:</b> tocca un giorno nelle previsioni – la curva mostra solo quel giorno (0–24) con un elenco ogni 3 ore (tempo, °C, pioggia, raffica più forte); «‹ 7 giorni» riporta la panoramica.</li>'
+           '<li><b>Zoom:</b> su ogni mappa ingrandire con due dita o doppio tocco (su PC doppio clic), con lo zoom spostare con un dito, «⤢ indietro» mostra di nuovo tutto; ▶ continua con lo zoom. Per 🌡 temperatura e 💨 vento MoveEye carica una volta punti più precisi per la parte visibile quando ingrandisci (Open-Meteo, solo allora, pochi dati, «🔍 dati più precisi caricati»); radar pioggia e satellite sono solo ingranditi – questi servizi non hanno immagini più fini («🔍 solo ingrandito»).</li>'
            '<li><b>Cronologia:</b> MoveEye salva le mappe da solo – radar ogni 10 min, satellite ogni 15 min, vento e temperatura ogni ora – e le conserva 7 giorni '
            '(al massimo 150 MB di serie). «2 h / 24 h / 7 giorni» sceglie il periodo, ▶ riproduce, il cursore e le anteprime saltano a un’ora. '
            'Senza internet: lacune; la pagina mostra le ultime immagini e «Offline».</li>'
@@ -967,6 +1087,7 @@ _HELP_WX = {
            '<li><b>Chartas:</b> 🌧 radar da plievgia, 🌡 temperatura (charta en colurs cun °C, mintga ura, ▶ mussa las uras ina suenter l’autra), 🛰 satellit / nivels, 💨 vent (animà, colur = forza), 📈 prognosa (temperatura, plievgia, buffads, ⚡ ristga '
            'da tempesta dals proxims 7 dis). Il punct en il center è tes lieu.</li>'
            '<li><b>In di en detagl:</b> tutga in di en la prognosa – la curva mussa mo quest di (0–24 uras) cun ina glista mintga 3 uras (aura, °C, plievgia, il buffad il pli ferm); «‹ 7 dis» porta enavos la survista.</li>'
+           '<li><b>Zoom:</b> sin mintga charta engrondir cun dus dets u cun in tip dubel (sin il PC clic dubel), cun zoom spustar cun in det, «⤢ enavos» mussa puspè tut; ▶ cuntinuescha cun il zoom. Per 🌡 temperatura e 💨 vent chargia MoveEye ina giada puncts pli exacts per la part visibla, sche ti zoomas (Open-Meteo, mo lura, paucas datas, «🔍 datas pli precisas chargiadas»); radar da plievgia e satellit vegnan mo engrondids – quests servetschs n’han nagins maletgs pli fins («🔍 mo engrondì»).</li>'
            '<li><b>Istorgia:</b> MoveEye memorisescha las chartas sez – radar mintga 10 min., satellit mintga 15 min., vent e temperatura mintga ura – e las tegna 7 dis '
            '(il pli 150 MB da fabrica). «2 uras / 24 uras / 7 dis» tscherna la perioda, ▶ fa ir, il cursur ed ils maletgs pitschens sautan ad in temp. '
            'Senza internet: largias; la pagina mussa ils ultims maletgs ed «Offline».</li>'
@@ -1049,6 +1170,10 @@ def wx_selftest():
     assert wx_iso_epoch("2026-12-15T18:10:00.000Z") == 1797358200 and wx_iso_epoch("2026-12-15T18:10Z") == 1797358200 and wx_iso_epoch("x") is None
     assert "temp" in WX_KINDS and 'data-k="temp"' in WX_PAGE and WX_PAGE.index('data-k="radar"') < WX_PAGE.index('data-k="temp"') < WX_PAGE.index('data-k="sat"')
     assert 'id="wx-fc7"' in WX_PAGE and 'id="wx-hours"' in WX_PAGE
+    # 5.1.0 zoom: pinch / double tap / «⤢ back» on the page; sharper points only for a really zoomed part (snapped, not the whole window)
+    assert 'id="wx-zl"' in WX_PAGE and 'id="wx-zr"' in WX_PAGE and "gesturestart" in WX_PAGE and "detail=1" in WX_PAGE
+    assert wx_detail_area("0.3,0.3,0.6,0.6") == (0.28125, 0.28125, 0.625, 0.625), wx_detail_area("0.3,0.3,0.6,0.6")
+    assert wx_detail_area("0,0,1,1") is None and wx_detail_area("x") is None and wx_detail_area("0.1,0.1,nan,0.2") is None
     _tm = dict((g_, ms_) for g_, _t, ms_ in MORE_GROUPS)["travel"]
     assert _tm.index('href="/wetter"') == _tm.index('href="/claude"') + 1, _tm
     assert ("⛅", "Weather", wx_tk_open) in TK_MORE_PAGES and not WX_DEF["on"] and not (WX_DEF["thunder"] or WX_DEF["rain"] or WX_DEF["frost"])
@@ -1077,6 +1202,11 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
 .wx-seg button.sel{outline:2px solid var(--txt);outline-offset:-3px}
 .wx-map{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#0d1a26;border:1px solid var(--line)}
 .wx-map img,.wx-map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wx-map{touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.wx-map.zoomed{touch-action:none;cursor:grab}
+#wx-zl{position:absolute;inset:0;transform-origin:0 0}#wx-zl img{-webkit-user-drag:none;pointer-events:none}
+.wx-zr{position:absolute;top:8px;right:8px;z-index:3;min-height:40px;padding:4px 12px;border-radius:20px;background:rgba(0,0,0,.62);color:#fff;border:1px solid rgba(255,255,255,.35);font:inherit;font-size:14px;cursor:pointer}
+.wx-zr[hidden]{display:none}.wx-zn{position:absolute;left:8px;top:8px;z-index:3;max-width:60%;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;pointer-events:none}.wx-zn:empty{display:none}
+.wx-zh{font-size:12px;color:var(--mut);text-align:center;margin:6px auto 0;max-width:560px}
 .wx-map img[hidden],.wx-map canvas[hidden]{display:none}
 .wx-pin{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#ff4d4d;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35);pointer-events:none}
 .wx-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#dfe7ef;font-size:14px;background:rgba(0,0,0,.35)}
@@ -1146,8 +1276,10 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
     <button type="button" data-k="fc" role="tab">📈 <span data-i18n="Forecast">Forecast</span></button>
   </div>
   <section id="wx-mapbox">
-    <div class="wx-map" id="wx-map"><img id="wx-base" alt=""><img id="wx-img" alt=""><canvas id="wx-cv" hidden></canvas>
-      <i class="wx-pin" id="wx-pin"></i><span class="wx-cap" id="wx-cap"></span><div class="wx-empty" id="wx-empty" hidden></div></div>
+    <div class="wx-map" id="wx-map"><div id="wx-zl"><img id="wx-base" alt="" draggable="false"><img id="wx-img" alt="" draggable="false"></div><canvas id="wx-cv" hidden></canvas>
+      <i class="wx-pin" id="wx-pin"></i><span class="wx-cap" id="wx-cap"></span><span class="wx-zn" id="wx-zn"></span>
+      <button type="button" class="wx-zr" id="wx-zr" hidden>⤢ <span data-i18n="Zoom back">back</span></button><div class="wx-empty" id="wx-empty" hidden></div></div>
+    <div class="wx-zh" id="wx-zh" data-i18n="Zoom: two fingers or double tap">Zoom: two fingers or double tap</div>
     <div class="wx-tl"><button type="button" class="sec" id="wx-play" aria-label="Play">▶</button><input type="range" id="wx-sl" min="0" max="0" value="0" aria-label="Time"></div>
     <div class="wx-rng" id="wx-rng"><button type="button" data-r="7200" data-i18n="2 h">2 h</button><button type="button" data-r="86400" data-i18n="24 h">24 h</button><button type="button" data-r="0" data-i18n="7 days">7 days</button></div>
     <div class="wx-th" id="wx-th"></div>
@@ -1216,7 +1348,8 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
   function pin() {
     const w = S && S.win, p = $i("wx-pin");
     if (!w) { p.hidden = true; return; }
-    p.hidden = false; p.style.left = (w.px / w.size * 100) + "%"; p.style.top = (w.py / w.size * 100) + "%";
+    const x = w.px / w.size * mW() * Z.s + Z.x, y = w.py / w.size * mH() * Z.s + Z.y;      // 5.1.0: the dot follows the zoom
+    p.hidden = x < 0 || y < 0 || x > mW() || y > mH(); p.style.left = x + "px"; p.style.top = y + "px";
   }
   const pic = (kind, t_) => "/wetter/bild/" + S.win.key + "/" + kind + "/" + t_ + (kind === "radar" ? ".png" : ".jpg");
   function legend() {
@@ -1272,16 +1405,18 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
     const cv = $i("wx-cv"), map = $i("wx-map"), dpr = Math.min(2, devicePixelRatio || 1), Wd = map.clientWidth, H = map.clientHeight;
     cv.width = Wd * dpr; cv.height = H * dpr; const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, Wd, H);
     if (!T || !T.c) { $i("wx-cap").textContent = ""; return; }
-    const n = T.n || 5, ok = T.c.filter(v => v != null), mean = ok.length ? ok.reduce((a, b) => a + b, 0) / ok.length : 0, A = T.c.map(v => v == null ? mean : v);
-    const at = (x, y) => { const gx = Math.max(0, Math.min(n - 1.001, x * n - .5)), gy = Math.max(0, Math.min(n - 1.001, y * n - .5)), i = Math.floor(gx), k = Math.floor(gy), fx = gx - i, fy = gy - k;
-      return A[k * n + i] * (1 - fx) * (1 - fy) + A[k * n + i + 1] * fx * (1 - fy) + A[(k + 1) * n + i] * (1 - fx) * fy + A[(k + 1) * n + i + 1] * fx * fy; };
+    // 5.1.0: drawn for the visible part (zoom); where sharper points are loaded (Open-Meteo, only when zoomed) they count there
+    const base = {a: [0, 0, 1, 1], n: T.n || 5, c: T.c}, D = detGrid(T.t), G = D || base, fB = sampler(base, "c"), fD = D ? sampler(D, "c") : null;
+    const at = (fx, fy) => (fD && inA(D, fx, fy) ? fD : fB)(fx, fy), V = view(), sx = fx => (fx - V[0]) / (V[2] - V[0]) * Wd, sy = fy => (fy - V[1]) / (V[3] - V[1]) * H;
     const R = 48, off = document.createElement("canvas"); off.width = off.height = R; const oc = off.getContext("2d"), id = oc.createImageData(R, R);
-    for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) { const col = tcol(at((x + .5) / R, (y + .5) / R)), o = (y * R + x) * 4; id.data[o] = col[0]; id.data[o + 1] = col[1]; id.data[o + 2] = col[2]; id.data[o + 3] = 150; }
+    for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) { const col = tcol(at(V[0] + (x + .5) / R * (V[2] - V[0]), V[1] + (y + .5) / R * (V[3] - V[1]))), o = (y * R + x) * 4; id.data[o] = col[0]; id.data[o + 1] = col[1]; id.data[o + 2] = col[2]; id.data[o + 3] = 150; }
     oc.putImageData(id, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(off, 0, 0, Wd, H);
     c.font = "600 13px system-ui,sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.6)"; c.fillStyle = "#fff";
-    const w = S.win, here = at(w.px / w.size, w.py / w.size), pxp = w.px / w.size * Wd, pyp = w.py / w.size * H;
-    for (let b = 0; b < n; b += 2) for (let a = 0; a < n; a += 2) { const v = T.c[b * n + a]; if (v == null) continue; const x = (a + .5) / n * Wd, y = (b + .5) / n * H, s = Math.round(v) + "°";
-      if (Math.hypot(x - pxp, y - pyp) < 26) continue;              // not under the dot of the place (its value is in the caption)
+    const w = S.win, here = at(w.px / w.size, w.py / w.size), pxp = sx(w.px / w.size), pyp = sy(w.py / w.size), n = G.n;
+    const gap = (G.a[2] - G.a[0]) / n / (V[2] - V[0]) * Wd, st = gap < 90 ? 2 : 1;            // labels not too close
+    for (let b = 0; b < n; b += st) for (let a = 0; a < n; a += st) { const v = G.c[b * n + a]; if (v == null) continue;
+      const x = sx(G.a[0] + (a + .5) / n * (G.a[2] - G.a[0])), y = sy(G.a[1] + (b + .5) / n * (G.a[3] - G.a[1])), s = Math.round(v) + "°";
+      if (x < 10 || y < 10 || x > Wd - 10 || y > H - 10 || Math.hypot(x - pxp, y - pyp) < 26) continue;   // not under the dot of the place (its value is in the caption)
       c.strokeText(s, x, y); c.fillText(s, x, y); }
     $i("wx-cap").textContent = dhm(T.t) + " · " + t("Temperature at the place") + ": " + Math.round(here) + " °C";
   }
@@ -1292,18 +1427,20 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
     const Wd = map.clientWidth, H = map.clientHeight; cv.width = Wd * dpr; cv.height = H * dpr; const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, Wd, H);
     if (!W || !W.s) return;
-    const n = W.n || 5, U = [], V = [];
-    W.s.forEach((s, i) => { const d = W.d[i] * Math.PI / 180; U.push(-Math.sin(d) * s); V.push(Math.cos(d) * s); });
-    const at = (x, y) => { const gx = Math.max(0, Math.min(n - 1.001, x / Wd * n - .5)), gy = Math.max(0, Math.min(n - 1.001, y / H * n - .5));
-      const i = Math.floor(gx), k = Math.floor(gy), fx = gx - i, fy = gy - k, q = (A, a, b) => A[b * n + a];
-      const f = A => q(A, i, k) * (1 - fx) * (1 - fy) + q(A, i + 1, k) * fx * (1 - fy) + q(A, i, k + 1) * (1 - fx) * fy + q(A, i + 1, k + 1) * fx * fy;
-      return [f(U), f(V)]; };
+    // 5.1.0: the visible part (zoom); the sharper points (only when zoomed) where they are loaded
+    const uv = G => { const U = [], V_ = []; G.s.forEach((s, i) => { const d = (G.d[i] || 0) * Math.PI / 180; s = s || 0; U.push(-Math.sin(d) * s); V_.push(Math.cos(d) * s); });
+      return [sampler({a: G.a, n: G.n, u: U}, "u"), sampler({a: G.a, n: G.n, v: V_}, "v"), U, V_]; };
+    const base = {a: [0, 0, 1, 1], n: W.n || 5, s: W.s, d: W.d}, D = detGrid(W.t), G = D || base, FB = uv(base), FD = D ? uv(D) : null, VW = view();
+    const atf = (fx, fy) => { const F = FD && inA(D, fx, fy) ? FD : FB; return [F[0](fx, fy), F[1](fx, fy)]; };
+    const at = (x, y) => atf(VW[0] + x / Wd * (VW[2] - VW[0]), VW[1] + y / H * (VW[3] - VW[1]));
+    const n = G.n, U = (FD || FB)[2], V = (FD || FB)[3], gx = a => ((G.a[0] + (a + .5) / n * (G.a[2] - G.a[0])) - VW[0]) / (VW[2] - VW[0]) * Wd, gy = b => ((G.a[1] + (b + .5) / n * (G.a[3] - G.a[1])) - VW[1]) / (VW[3] - VW[1]) * H;
     const col = s => s < 20 ? "#6cb6ff" : s < 40 ? "#7ee08a" : s < 60 ? "#ffd166" : "#ff6b6b";
-    const w = S.win, here = at(w.px / w.size * Wd, w.py / w.size * H), sp = Math.hypot(here[0], here[1]);
+    const w = S.win, here = atf(w.px / w.size, w.py / w.size), sp = Math.hypot(here[0], here[1]);
     const dirs = ["N", "NO", "O", "SO", "S", "SW", "W", "NW"], dir = dirs[Math.round(((Math.atan2(-here[0], here[1]) * 180 / Math.PI) + 360) % 360 / 45) % 8];
     $i("wx-cap").textContent = dhm(W.t) + " · " + t("Wind at the place") + ": " + Math.round(sp) + " km/h " + t("from") + " " + dir;
     if (RED) {                                                     // reduced motion: arrows instead of particles
-      for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const x = (a + .5) / n * Wd, y = (b + .5) / n * H, s = W.s[b * n + a], u = U[b * n + a], v = V[b * n + a], L = 14 + s / 3, m = Math.hypot(u, v) || 1;
+      for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const x = gx(a), y = gy(b), s = G.s[b * n + a] || 0, u = U[b * n + a], v = V[b * n + a], L = 14 + s / 3, m = Math.hypot(u, v) || 1;
+        if (x < 0 || y < 0 || x > Wd || y > H) continue;
         c.strokeStyle = col(s); c.lineWidth = 3; c.beginPath(); c.moveTo(x - u / m * L / 2, y - v / m * L / 2); c.lineTo(x + u / m * L / 2, y + v / m * L / 2); c.stroke();
         c.beginPath(); c.arc(x + u / m * L / 2, y + v / m * L / 2, 3.5, 0, 7); c.fillStyle = col(s); c.fill(); }
       return;
@@ -1323,6 +1460,85 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
     };
     step();
   }
+  // ---- 5.1.0 zoom (Besitzer 16.12.2026, Variante B: zwei Finger + Doppeltipp, «⤢ zurück», bei allen Karten) ------------------------
+  // The pictures (ground map, radar, satellite) sit in #wx-zl and are only enlarged (CSS); temperature and wind are drawn for the
+  // visible part. Zoomed in (≥ ZDET) on 🌡 / 💨: once the fingers are off, ONE request for sharper points of the visible part and all
+  // hours of the period (/api/wetter?detail=1, cache on the Pi and here) - never by itself; playing keeps the zoom.
+  const ZMAX = 5, ZDET = 1.8, Z = {s: 1, x: 0, y: 0}, ZP = new Map(), DET = [], DETQ = {};
+  let zpin = null, zmoved = 0, ztap = {t: 0, x: 0, y: 0}, ZT = null, ZST = "", ZRAF = 0, ZKEY = "";
+  const mapEl = $i("wx-map"), zl = $i("wx-zl"), mW = () => mapEl.clientWidth || 1, mH = () => mapEl.clientHeight || 1;
+  function view() { return [-Z.x / (mW() * Z.s), -Z.y / (mH() * Z.s), (mW() - Z.x) / (mW() * Z.s), (mH() - Z.y) / (mH() * Z.s)]; }
+  function sampler(G, key) {                                      // bilinear over a grid {a: [x0, y0, x1, y1] of the window, n, [key]}
+    const n = G.n, A = G[key] || [], ok = A.filter(v => v != null), mean = ok.length ? ok.reduce((p, q) => p + q, 0) / ok.length : 0, B = A.map(v => v == null ? mean : v), [a0, b0, a1, b1] = G.a;
+    return (fx, fy) => { const gx = Math.max(0, Math.min(n - 1.001, (fx - a0) / (a1 - a0) * n - .5)), gy = Math.max(0, Math.min(n - 1.001, (fy - b0) / (b1 - b0) * n - .5));
+      const i = Math.floor(gx), k = Math.floor(gy), u = gx - i, w = gy - k;
+      return B[k * n + i] * (1 - u) * (1 - w) + B[k * n + i + 1] * u * (1 - w) + B[(k + 1) * n + i] * (1 - u) * w + B[(k + 1) * n + i + 1] * u * w; };
+  }
+  const inA = (G, fx, fy) => fx >= G.a[0] && fx <= G.a[2] && fy >= G.a[1] && fy <= G.a[3];
+  function detGrid(tt) {                                          // the sharper points of this hour that cover the visible part (or null)
+    if (Z.s < ZDET - .001) return null; const V = view(), e = 1e-3;
+    for (let i = DET.length - 1; i >= 0; i--) { const D = DET[i], h = D.h[tt];
+      if (h && D.a[0] <= V[0] + e && D.a[1] <= V[1] + e && D.a[2] >= V[2] - e && D.a[3] >= V[3] - e) return {a: D.a, n: D.n, c: h.c, s: h.s, d: h.d, t: tt}; }
+    return null;
+  }
+  function znote() {
+    const zn = $i("wx-zn"); if (Z.s <= 1.001 || K === "fc") { zn.textContent = ""; return; }
+    const sharp = (K === "wind" || K === "temp") && IDX >= 0 && detGrid(frames()[IDX]);
+    zn.textContent = ZST === "load" ? "⏳" : sharp ? "🔍 " + t("sharper data loaded") : "🔍 " + t("only enlarged");
+  }
+  function zredraw() { if (ZRAF) return; ZRAF = requestAnimationFrame(() => { ZRAF = 0; if ((K === "wind" || K === "temp") && IDX >= 0) show(IDX); }); }
+  function zpaint() {
+    const W = mW(), H = mH(); Z.s = Math.max(1, Math.min(ZMAX, Z.s)); Z.x = Math.min(0, Math.max(W - W * Z.s, Z.x)); Z.y = Math.min(0, Math.max(H - H * Z.s, Z.y));
+    if (Z.s <= 1.001) { Z.s = 1; Z.x = 0; Z.y = 0; }
+    zl.style.transform = Z.s > 1 ? "translate(" + Z.x + "px," + Z.y + "px) scale(" + Z.s + ")" : "";
+    mapEl.classList.toggle("zoomed", Z.s > 1); $i("wx-zr").hidden = Z.s <= 1; pin(); znote(); zredraw();
+  }
+  function zoomAt(f, px, py) { const s2 = Math.max(1, Math.min(ZMAX, Z.s * f)), k = s2 / Z.s; Z.x = px - (px - Z.x) * k; Z.y = py - (py - Z.y) * k; Z.s = s2; zpaint(); }
+  function zreset() { clearTimeout(ZT); Z.s = 1; Z.x = 0; Z.y = 0; zpaint(); }
+  function zdetail() {                                            // only after a real zoom in, never by itself
+    clearTimeout(ZT); if (!(K === "wind" || K === "temp") || Z.s < ZDET || !S || !S.on || !S.win) { znote(); return; }
+    ZT = setTimeout(async () => {
+      const F = frames(); if (!F.length) return; const g = 32, V = view();
+      const a = [Math.floor(V[0] * g) / g, Math.floor(V[1] * g) / g, Math.ceil(V[2] * g) / g, Math.ceil(V[3] * g) / g].map(x => Math.max(0, Math.min(1, x)));
+      const q = "detail=1&a=" + a.map(x => x.toFixed(5)).join(",") + "&von=" + F[0] + "&bis=" + F[F.length - 1];
+      if (DETQ[q]) { znote(); return; }
+      DETQ[q] = 1; ZST = "load"; znote();
+      let j = null; try { const r = await fetch("/api/wetter?" + q); j = await r.json(); } catch (e) { j = null; }
+      ZST = ""; if (!j || !j.ok || !Array.isArray(j.h)) { delete DETQ[q]; znote(); return; }
+      const h = {}; j.h.forEach(x => { h[x.t] = x; }); DET.push({a: j.a, n: j.n, h}); if (DET.length > 12) DET.shift();
+      znote(); zredraw();
+    }, 600);
+  }
+  const zpos = e => { const r = mapEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  mapEl.addEventListener("pointerdown", e => {
+    if (e.target && e.target.closest && e.target.closest("#wx-zr")) return;
+    if (e.pointerType === "mouse" && e.button) return; ZP.set(e.pointerId, zpos(e)); if (ZP.size === 1) zmoved = 0; zpin = null;
+    if (ZP.size > 1 || Z.s > 1) { try { mapEl.setPointerCapture(e.pointerId); } catch (_) {} }
+  });
+  mapEl.addEventListener("pointermove", e => {
+    if (!ZP.has(e.pointerId)) return; const p = zpos(e), o = ZP.get(e.pointerId); ZP.set(e.pointerId, p);
+    if (ZP.size === 1) { zmoved += Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]); if (Z.s > 1) { Z.x += p[0] - o[0]; Z.y += p[1] - o[1]; zpaint(); } return; }
+    const [a, b] = [...ZP.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    if (zpin && zpin.d > 0) { Z.x += m[0] - zpin.m[0]; Z.y += m[1] - zpin.m[1]; zoomAt(d / zpin.d, m[0], m[1]); }
+    zpin = {d, m}; zmoved += 99;
+  });
+  const zup = e => { if (!ZP.has(e.pointerId)) return; const p = ZP.get(e.pointerId); ZP.delete(e.pointerId); if (ZP.size < 2) zpin = null;
+    if (ZP.size) return;
+    if (e.type === "pointerup" && zmoved < 12) {                     // double tap: 2.5× at the finger, or back
+      const now = Date.now();
+      if (now - ztap.t < 350 && Math.abs(p[0] - ztap.x) < 30 && Math.abs(p[1] - ztap.y) < 30) { ztap.t = 0; if (Z.s > 1.6) zreset(); else zoomAt(2.5 / Z.s, p[0], p[1]); }
+      else ztap = {t: now, x: p[0], y: p[1]};
+    }
+    zdetail(); };
+  ["pointerup", "pointercancel"].forEach(n => mapEl.addEventListener(n, zup));
+  mapEl.addEventListener("dblclick", e => e.preventDefault());
+  // the browser itself must not zoom / scroll the page while two fingers (or one on the zoomed map) move it (iPhone: gesture events)
+  ["touchstart", "touchmove"].forEach(n => mapEl.addEventListener(n, e => { if (e.touches.length > 1 || Z.s > 1) e.preventDefault(); }, {passive: false}));
+  ["gesturestart", "gesturechange", "gestureend"].forEach(n => mapEl.addEventListener(n, e => e.preventDefault()));
+  mapEl.addEventListener("wheel", e => { if (!e.ctrlKey && Z.s <= 1) return; e.preventDefault(); const p = zpos(e); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, p[0], p[1]); zdetail(); }, {passive: false});
+  $i("wx-zr").onclick = e => { e.stopPropagation(); zreset(); };
+  window.WX_ZOOM = {state: () => ({s: Z.s, x: Z.x, y: Z.y, view: view(), det: DET.length, st: ZST, note: $i("wx-zn").textContent, k: K, idx: IDX, play: !!PLAY}),
+                    zoomAt: (f, x, y) => { zoomAt(f, x == null ? mW() / 2 : x, y == null ? mH() / 2 : y); zdetail(); }, reset: () => zreset()};
   function stop() { if (PLAY) { clearInterval(PLAY); PLAY = null; } $i("wx-play").textContent = "▶"; $i("wx-play").setAttribute("aria-label", t("Play")); }
   $i("wx-play").onclick = () => {
     if (PLAY) { stop(); return; }
@@ -1331,7 +1547,7 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
     PLAY = setInterval(() => { j += st; if (j >= F.length) { j = F.length - 1; show(j); stop(); return; } show(j); }, K === "wind" || K === "temp" ? 1200 : 450);
   };
   $i("wx-sl").oninput = e => { stop(); show(+e.target.value); };
-  document.querySelectorAll("#wx-rng button").forEach(b => b.onclick = () => { stop(); RANGE = +b.dataset.r; paintRange(); thumbs(); show(frames().length - 1); });
+  document.querySelectorAll("#wx-rng button").forEach(b => b.onclick = () => { stop(); RANGE = +b.dataset.r; paintRange(); thumbs(); show(frames().length - 1); zdetail(); });
   function paintRange() { document.querySelectorAll("#wx-rng button").forEach(b => { b.classList.toggle("sel", +b.dataset.r === RANGE); b.classList.toggle("sec", +b.dataset.r !== RANGE); }); }
   // ---- forecast chart (SVG) ------------------------------------------------------------------------------------------------------------
   function fc() {                                                 // 4.98.0: a tapped day = only this day (0-24 h) + a list of hours
@@ -1436,17 +1652,18 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
     $i("wx-mapbox").hidden = K === "fc"; $i("wx-fcbox").hidden = K !== "fc";
     if (K === "fc") { windStop(); fc(); return; }
     if ((K === "wind" || K === "temp") && RANGE === 7200) RANGE = 86400;
-    paintRange(); legend(); thumbs(); show(frames().length - 1);
+    paintRange(); legend(); thumbs(); show(frames().length - 1); znote(); zdetail();
   }
   document.querySelectorAll("#wx-tabs button").forEach(b => b.onclick = () => tab(b.dataset.k));
   async function refresh() {
     const j = await load(); if (!j || !j.ok) return; const keep = PLAY || (IDX >= 0 && IDX < frames().length - 1);
-    S = j; stat(); pin(); $i("wx-open").hidden = !S.admin;
+    S = j; stat(); $i("wx-open").hidden = !S.admin;
+    const wk = (S.win && S.win.key) || ""; if (ZKEY && wk !== ZKEY) { DET.length = 0; for (const k in DETQ) delete DETQ[k]; zreset(); } ZKEY = wk; pin();
     if (S.admin && !$i("wx-set").hidden) paintSet(); else if (S.admin) paintSet();
     if (FIRST) { FIRST = false; tab(K); return; }
     if (K === "fc") fc(); else if (!keep) { thumbs(); show(frames().length - 1); }
   }
-  addEventListener("resize", () => { if (K === "wind" && IDX >= 0) show(IDX); if (K === "fc") fc(); });
+  addEventListener("resize", () => { zpaint(); if (K === "wind" && IDX >= 0) show(IDX); if (K === "fc") fc(); });
   await refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 120000);
 })();
 </script>

@@ -92,8 +92,9 @@ main{padding:12px 16px 40px;max-width:1000px;margin:0 auto}
 .seg button{border:0;border-radius:0;background:transparent;color:var(--txt);padding:6px 10px;font-size:13px;min-height:34px}
 .seg button.on{background:var(--acc);color:#fff}
 .prog{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;background:var(--acc);width:0}
-.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 0 10px;background:var(--bg);scrollbar-width:thin}
-@media(min-width:521px){.tabs{flex-wrap:wrap;overflow-x:visible}}
+/* 5.1.0 (Besitzer 16.12.2026, iPhone: Knöpfe unter den Reitern reagierten nicht): auch auf dem Handy umbrechen statt seitlich scrollen -
+   eine seitlich scrollende Leiste, die oben klebt, ist auf dem iPhone (WebKit, im Rahmen der Hülle) eine eigene Scroll-Ebene, die Tipps darunter schlucken kann */
+.tabs{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;overflow-x:visible;padding:8px 2px;margin:0 0 10px;background:var(--bg)}
 .tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:13px;min-height:36px;white-space:nowrap}
 .tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .pane{display:none}.pane.on{display:block}
