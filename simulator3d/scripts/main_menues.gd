@@ -102,7 +102,7 @@ func _build_ui() -> void:
 	var box_ := VBoxContainer.new()
 	main.ui_box = box_
 	box_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box_.add_theme_constant_override("separation", 10)
+	box_.add_theme_constant_override("separation", 4)    # Sim 3.106.0: less space between the cards (like MoveEye 4.97.1, was 10)
 	scroll.add_child(box_)
 	# header: logo, name, version (like the top bar of the page)
 	var hdr := HBoxContainer.new()
@@ -1321,6 +1321,68 @@ func _apply_simple() -> void:
 		main.simple_note.visible = false                    # 3D-3.94: tooltip of the switch instead
 	if main.kids_on and main.kids != null:
 		main._apply_kids()
+	_card_subs()
+
+
+func _card_subs() -> void:
+	"""Sim 3.106.0 (like the settings cards of MoveEye 4.97.1): the grey line under the title of every card = the first
+	three things it shows now (parts and settings, «Einfach» / «Experte»), «…» when there are more"""
+	var names := {}
+	for it in main.ui_items:
+		var r: Control = it[0]
+		if is_instance_valid(r) and r.visible:
+			names[r] = str(it[1])
+			var par := r.get_parent()
+			if par is HFlowContainer and not names.has(par):
+				names[par] = str(it[1])
+	for b in main.fold_bodies:
+		if is_instance_valid(b) and b.has_meta("sub"):
+			main.UI.set_card_sub(b, _card_sub_text(b, names))
+
+
+func _card_sub_text(b: Control, names: Dictionary) -> String:
+	var out := PackedStringArray()
+	var more := false
+	for ch in b.get_children():
+		if not (ch is Control) or not (ch as Control).visible:
+			continue
+		var n := ""
+		if ch.has_meta("sub_title"):
+			n = str(ch.get_meta("sub_title"))
+		elif names.has(ch):
+			n = str(names[ch])
+		elif ch is Button:
+			n = (ch as Button).text
+			if n == "":
+				n = _first_label(ch)                     # «Mehr»: a row with symbol, title and grey line
+		n = _card_short(n)
+		if n == "" or n in out:
+			continue
+		if out.size() >= 3:
+			more = true
+			break
+		out.append(n)
+	return ", ".join(out) + (" …" if more else "")
+
+
+func _first_label(n: Node) -> String:
+	for ch in n.get_children():
+		if ch is Label and (ch as Label).text.strip_edges() != "":
+			return (ch as Label).text
+		var t := _first_label(ch)
+		if t != "":
+			return t
+	return ""
+
+
+func _card_short(t: String) -> String:
+	"""a name for the grey line: without emoji, without the part in brackets / after « – » / «:»"""
+	t = main.no_emoji(t).strip_edges()
+	for m in [" (", " – ", " - ", ": ", " · "]:
+		var i := t.find(m)
+		if i >= 3:
+			t = t.substr(0, i)
+	return t.strip_edges().trim_suffix(":").trim_suffix(" …").strip_edges()
 
 
 func _build_crosshair(layer: CanvasLayer) -> void:
