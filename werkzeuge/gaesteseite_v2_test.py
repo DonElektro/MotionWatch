@@ -411,7 +411,8 @@ def main():
 
 
 # 639wl (4.96.0): long pages are folded at the first visit (Einstellungen, Morse, Blinki, Gästeseite) - this test needs their content visible
-LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open]), details[data-lk]:not([open]),"
+# 4.100.0 (Teil 639wm): dazu die Karten von «Mehr» (ab «Fragen & Assistenten») und «Werkzeuge» (section.kmc) – offen, damit die Zeilen antippbar sind
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('section.kmc > details:not([open]), #ms-list details.lkm:not([open]), details[data-lk]:not([open]),"
           " details.lki:not([open]), details.bks-g:not([open])').forEach(d => { d.open = true; });"
           " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
 

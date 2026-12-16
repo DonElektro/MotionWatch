@@ -43,6 +43,8 @@ KM_CSS = (
     ".ms-list .lkc details.lkm[open]>.mgl,.kmc>details[open]>.kmb,body[data-tab=settings] #hcard.lkc[open]>.kmb"
     "{margin:8px!important;border-radius:10px!important;background:var(--field)!important;border:0!important;border-left:3px solid var(--acc)!important;overflow:hidden}"
     "body[data-tab=settings] #hcard.lkc[open]>.kmb{padding:8px 10px}body[data-tab=settings] #hcard.lkc[open]>.kmb>.btns{margin-bottom:0}"
+    # the rows keep (nearly) their width on the narrower area: less space inside them (long names, e.g. fr «Sac à dos numérique»)
+    ".ms-list .lkc details.lkm[open]>.mgl>.mi,.kmc>details[open]>.kmb>.mi,.kmc>details[open]>.kmb>.tli{padding-left:8px!important;padding-right:6px!important}"
     # (2) / (3) the group cards of «Mehr» and «Werkzeuge»: the look of the settings cards 4.97.1 (639wl LK_CSS)
     "section.kmc{margin:4px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;padding:0}"
     "main>section.mg-travel{margin-bottom:14px}"

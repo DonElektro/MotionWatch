@@ -2837,14 +2837,14 @@ lange Seiten einklappbar (Besitzer 15.12.2026) – Anleitung (/help: Kapitel + I
 - Themen (CI): programm, web
 - Tests: `werkzeuge/blinki_steuern_test.py`, `werkzeuge/einst_karten_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/favoriten_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/flipper_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/kamera_drehen_test.py`, `werkzeuge/kopf_scroll_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py` … (+10)
 
-### `639wm_karten_mehr.py` · 175 Zeilen
+### `639wm_karten_mehr.py` · 177 Zeilen
 Karten heben sich ab und «Mehr» als Karten (Besitzer 15.12.2026 23:18) – offene Karte mit 2 px Rahmen in Akzentblau, Titel und ▾ blau, die Zeilen auf einer dunkleren Fläche (8 px Abstand, abgerundet, 3 px blauer Strich links) in Einstellungen, Schutz (Karten ab «Bei Alarm») und den neuen Karten; Mehr › Übersicht ab «Fragen & Assistenten» und Mehr › Werkzeuge: jede Gruppe eine Karte wie die Einste…
 - Einstieg (Kopf): _pf_km() (PAGE_FILTERS: Reiter settings / protect / more, Seite tools), _km_inject(), KM_CSS, KM_JS (window.KMCARDS); Programmtext in der ZIP (KM_PY, zd_exec); braucht wkBind (639wa) über _lk_inject (639wl)
 - Entscheide (Kopf): (1) «Variante A + C» (Besitzer 15.12.2026 am Beispielbild, Codewort 23:18): offene Karte 2 px Rahmen Akzentblau, Titel und ▾ Akzentblau, Inhalt auf einer eine Stufe dunkleren Fläche, 8 px Abstand zum Kartenrand, abgerundet, 3 px blauer Strich links; geschlossene Karten wie 4.97.1; gilt für Einstellungen, Schutz und Sim. (2) «ich möchte, dass du das auch unter Mehr übernimmst … aber nur ab dem Bereich Fragen und Assistenten. Also Unterwegs kannst du sein lassen.» (3) «Die Werkzeugleiste» = Mehr › Werkzeuge: Gruppen als Karten wie (2). Simulator-Reiter und Verlauf nicht ändern; Menüstruktur bleibt (nur Aussehen).
 - Funktionen: `_pf_km`, `_help_km`, `_km_inject`
 - trägt ein: `PAGE_FILTERS` ← `_pf_km`
 - Themen (CI): karte, programm, web
-- Tests: `werkzeuge/karten_mehr_test.py`
+- Tests: `werkzeuge/claude_chat_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/karten_mehr_test.py`, `werkzeuge/ki_test.py`, `werkzeuge/kopf_scroll_test.py`, `werkzeuge/live_tipps_test.py`, `werkzeuge/untermenues_wie_radio_test.py`
 
 ### `639x_uebersetzungen_kriechende.py` · 41 Zeilen
 Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z).

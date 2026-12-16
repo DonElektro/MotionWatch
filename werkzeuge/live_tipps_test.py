@@ -31,6 +31,10 @@ import tempfile
 import time
 import urllib.request
 
+# 4.100.0 (Teil 639wm): die Karten von «Mehr» (ab «Fragen & Assistenten») und «Werkzeuge» offen, damit die Zeilen antippbar sind
+KM_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('section.kmc > details:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 PASSWORT = "Tipps-" + base64.b16encode(os.urandom(5)).decode().lower()
@@ -190,6 +194,7 @@ def main():
             for name, dev in (("handy", dict(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)),
                               ("pc", dict(viewport={"width": 1366, "height": 900}))):
                 ctx = br.new_context(http_credentials={"username": "admin", "password": PASSWORT}, color_scheme="dark", **dev)
+                ctx.add_init_script(KM_AUF)
                 ctx.add_init_script("try{localStorage.setItem('mw-lang','de');" + seen + "}catch(e){}")
                 pg = ctx.new_page()
                 pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
@@ -197,6 +202,7 @@ def main():
                 ctx.close()
             # French: the texts of the help
             ctx = br.new_context(http_credentials={"username": "admin", "password": PASSWORT}, viewport={"width": 390, "height": 844})
+            ctx.add_init_script(KM_AUF)
             ctx.add_init_script("try{" + seen + "}catch(e){}")
             pg = ctx.new_page(); pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
             pg.goto(base + "/more", wait_until="domcontentloaded"); warte(pg, "() => typeof langSet === 'function'")
