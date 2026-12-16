@@ -142,8 +142,12 @@ func _run() -> void:
 	var n_exp := 0
 	for b in ks:
 		n_exp += str((b.get_meta("sub") as Label).text).length()
+	var seg: HBoxContainer = main.simple_seg
+	ok("«Experte» blau markiert nach set_simple(false) (nicht «Einfach»)", seg == null or
+			((seg.get_child(1) as Button).get_theme_color("font_color") == Color.WHITE and (seg.get_child(0) as Button).get_theme_color("font_color") == main.UI.MUT))
 	main.set_simple(true)
 	await wait(0.3)
+	ok("«Einfach» blau markiert nach set_simple(true)", seg == null or (seg.get_child(0) as Button).get_theme_color("font_color") == Color.WHITE)
 	var n_einf := 0
 	for b in _karten():
 		n_einf += str((b.get_meta("sub") as Label).text).length()

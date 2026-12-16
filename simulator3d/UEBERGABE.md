@@ -9,7 +9,9 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - `ui_style.gd` `fold_card` (Karten mit Symbol): offen = Rahmen 2 px `ACC`, Titel und ▾ `ACC`, die Zeilen auf `FIELD` (gezeichnet von `body.draw`,
   8 px vom Rahmen, Rundung 10, 3 px Strich links `ACC`); der Kopf bleibt an seinem Platz (`KO_IN`, `KO_PAD`). Zu = wie 3.106.0. Der grüne / orange
   Pfeil («Funktion an») gilt nur zu; offen ist ▾ blau (das Symbol zeigt den Zustand weiter).
-- Menüstruktur unverändert, nichts entfernt, keine neuen Texte. Test: `werkzeuge/sim_einst_karten_test.gd` (Szene offen / wieder zu).
+- Fehler: `main.set_simple()` malt jetzt den Knopf «Einfach | Experte» (`leiste.paint`) – vorher blieb er bei einem Wechsel von aussen
+  (Bedienermodus `abgleich.gd`, `/control`, Tests) auf der alten Wahl.
+- Menüstruktur unverändert, nichts entfernt, keine neuen Texte. Test: `werkzeuge/sim_einst_karten_test.gd` (Szene offen / wieder zu, Knopf Einfach / Experte).
 
 ## NEU 3.106.0 (real-sim-einst-karten, 16.12.2026): Karten des Bedienfelds wie die Einstellungs-Karten von MoveEye 4.97.1
 
