@@ -191,7 +191,9 @@ def teil_a(datei, browser=False):
     ok(len(sug) == 1 and sug[0]["why"] == "same user" and len(j["suggest"]) == 1, f"Vorschlag: die «iPhone · Safari» von Don in EINER Karte ({j['suggest']})")
     n_before = len(CFG["trusted"])
     r = adm.post("/api/trusted", json={"action": "merge", "a": "a" * 12, "b": "b" * 12}, environ_base={"REMOTE_ADDR": "100.101.1.2"})
-    ok(r.status_code == 400 and len({e["dev"] for e in CFG["trusted"] if e["h"][0] in "ab" and e["h"][1] in "ab"}) == 2,
+    # nur genau die beiden Test-Einträge «a…» / «b…»: früher «h[0] und h[1] in "ab"» - das traf auch ein zufälliges Cookie
+    # (z. B. «ab3f…» des iPhone-Logins, ~1.6 % der Läufe) und machte den Test wacklig (CI 15.12.2026)
+    ok(r.status_code == 400 and len({e["dev"] for e in CFG["trusted"] if e["h"] in ("a" * 64, "b" * 64)}) == 2,
        "Zusammenfassen ohne Bestätigung abgelehnt")
     old_g = next(g for g in j["groups"] if g["id"] == "b" * 12)
     ok(old_g["old"] and not next(g for g in j["groups"] if g["id"] == "a" * 12)["old"], "über 30 Tage nicht benutzt = alt")

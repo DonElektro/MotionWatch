@@ -243,6 +243,11 @@ def main():
         ok(m.wx_frames(win["key"], "sat") == sat0, "alter Dienst ohne Zeiten: dasselbe Bild auch nach Neustart nicht nochmals gespeichert")
         iso = lambda e: time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(e))
         t1 = int(time.time()) // 600 * 600 - 1200
+        # the picture of the old service above lies under the quarter hour of now (now // 900 * 900): between :10-:14 and :40-:44
+        # that is exactly t1 + 600, which then counts as «already stored» - the test was red then (CI 16.12.2026 02:10 UTC).
+        # Bildzeiten so wählen, dass sie keine schon gespeicherte treffen (unabhängig von der Uhrzeit des Laufs).
+        while {t1, t1 + 600, t1 + 1200} & set(sat0):
+            t1 -= 600
         d.sat_times = [iso(t1 - 1200), iso(t1 - 600), iso(t1)]
         d.sat_asked.clear()
         ok(m.wx_sat(win, m.wx_cfg()) == 1 and d.sat_asked == [iso(t1)], "neuestes Bild mit TIME geholt: %s" % d.sat_asked)

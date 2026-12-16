@@ -230,7 +230,9 @@ ok(m["size"] == K.QWEN_SIZE and m["sha256"] == K.QWEN_SHA and m["rev"] == "dd26d
 ok(ns["BLINKI_LLAMA"]["tag"] == "b12000" and ns["BLINKI_LLAMA"]["commit"] == "68d20b884c3878217de79eade0a249efde96ab38", "Motor: llama.cpp b12000, Commit fest")
 # --- the download (local stand-in for Hugging Face)
 good = b"GGUF\x03\x00\x00\x00" + os.urandom(300000)
-hf = K.HF({"good.gguf": good, "bad.gguf": good[:-1] + b"x", "nogguf.gguf": b"XXXX" + good[4:]})
+# «bad» = letztes Byte sicher anders (umgedreht): früher «+ b"x"» - war das letzte Zufallsbyte schon «x» (1 von 256 Läufen),
+# waren gut und falsch gleich und «falsche Prüfsumme» rot (CI 16.12.2026)
+hf = K.HF({"good.gguf": good, "bad.gguf": good[:-1] + bytes([good[-1] ^ 0xFF]), "nogguf.gguf": b"XXXX" + good[4:]})
 ns["BLINKI_HF"]["url"] = hf.url
 sha = hashlib.sha256(good).hexdigest()
 for fid, fn in (("t-good", "good.gguf"), ("t-bad", "bad.gguf"), ("t-nogguf", "nogguf.gguf")):
