@@ -1,11 +1,11 @@
 # OSM-Pakete (MoveEye, Teil 639zzzzzwt): baut die Pakete «💧 Trinkwasser» und «🏕 Draussen» mit werkzeuge/osm_pakete/paket.py -
-# holt die Auszüge Schweiz + Liechtenstein von Geofabrik (OpenStreetMap, ODbL), filtert sie mit osmium tags-filter, klassiert,
+# holt die Auszüge Schweiz + Liechtenstein vom Spiegel download.openstreetmap.fr (OpenStreetMap, ODbL), filtert sie mit osmium tags-filter, klassiert,
 # prüft die Pakete (paket.py --pruefen streng: Mindestzahlen, Lage, Lizenz) und den Server-Teil von MoveEye damit
 # (werkzeuge/trinkwasser_test.py --roh, ohne Browser), und legt sie auf Wunsch als Release an: Asset <paket>-ch-N.zip an
 # «<paket>-N» (nie «latest»), Probe an «osmprobe-<Lauf>».
 # Nachführen: mit jedem Paket-Update (neues <paket>-N = TAG in paket.py PAKETE und OP_TAGS in quelle/639zzzzzwt, beide Stufen;
 # ein Release wird nie überschrieben). Von selbst bei jedem MoveEye-Release (Push auf main mit versions.json): nur bauen + prüfen.
-# Geofabrik höchstens 1× pro UTC-Tag: die .osm.pbf liegen im Actions-Cache «osm-ch-JJJJ-MM-TT» (Zeilen «CACHE …» im Protokoll).
+# Spiegel höchstens 1× pro UTC-Tag (Geofabrik sperrt die Runner, ab 16.12.2026 nie mehr anfragen): die .osm.pbf liegen im Actions-Cache «osm-ch-JJJJ-MM-TT» (Zeilen «CACHE …» im Protokoll).
 #   Nur bauen + prüfen:  gh api -X POST repos/DonElektro/MotionWatch/actions/workflows/osm_pakete.yml/dispatches -f ref=main
 #   Probe-Release:       … -f ref=main -f 'inputs[release]=probe'
 #   Echt:                … -f ref=main -f 'inputs[release]=echt' -f 'inputs[pakete]=trinkwasser draussen'
@@ -82,12 +82,13 @@ jobs:
       # Zwischenspeicher (15.12.2026): Geofabrik sperrt IP-Bereiche bei häufigem Herunterladen, der Lauf kam aber bei jedem
       # MoveEye-Release. Darum liegen die beiden .osm.pbf (Schweiz ca. 553 MB + Liechtenstein) im Actions-Cache mit dem
       # Schlüssel «osm-ch-<UTC-Tag>»: höchstens ein Download pro Tag, danach filtert paket.py die gespeicherten Dateien
-      # (file://-Adressen statt GEOFABRIK, sonst gleicher Ablauf). Gespeichert wird nur nach grüner Stufe 1; ältere
+      # (file://-Adressen statt SPIEGEL, sonst gleicher Ablauf). 16.12.2026: Quelle ist der Spiegel download.openstreetmap.fr
+      # (paket.SPIEGEL), Geofabrik wird nie mehr angefragt - auch nicht als Rückfall (sonst verlängert sich die Sperre). Gespeichert wird nur nach grüner Stufe 1; ältere
       # «osm-ch-…» werden danach gelöscht (bleibt klein, verdrängt keine CI-Caches). Zeilen «CACHE …» im Protokoll.
       - name: Tag für den Zwischenspeicher (UTC)
         id: tag
         run: echo "tag=$(date -u +%F)" >> "$GITHUB_OUTPUT"
-      - name: Geofabrik-Auszüge aus dem Zwischenspeicher (osm-ch-${{ steps.tag.outputs.tag }})
+      - name: OSM-Auszüge aus dem Zwischenspeicher (osm-ch-${{ steps.tag.outputs.tag }})
         id: cache
         uses: actions/cache/restore@v4
         with:
@@ -95,44 +96,51 @@ jobs:
           key: osm-ch-${{ steps.tag.outputs.tag }}
       # Netz (15.12.2026): Läufe brachen mit «[Errno 101] Network is unreachable» ab (Python meldet nur den Fehler der ersten
       # Adresse, auf dem Runner meist IPv6 ohne Route). Darum: IPv4 zuerst (gai.conf), vorher kurz IPv4 / IPv6 einzeln prüfen
-      # (Zeilen «NETZ …» im Protokoll, zeigen ob Geofabrik den Runner sperrt), und bis zu 4 Versuche mit Wartezeit.
-      - name: Stufe 1 – Auszüge holen (höchstens 1× pro Tag) und filtern (Geofabrik, osmium)
+      # (Zeilen «NETZ …» im Protokoll, zeigen ob der Spiegel den Runner sperrt), und bis zu 4 Versuche mit Wartezeit.
+      - name: Stufe 1 – Auszüge holen (höchstens 1× pro Tag) und filtern (Spiegel openstreetmap.fr, osmium)
         env:
           TREFFER: ${{ steps.cache.outputs.cache-hit }}
           KEY: osm-ch-${{ steps.tag.outputs.tag }}
         run: |
           set -euo pipefail
           P="$RUNNER_TEMP/pbf"; mkdir -p "$P"
-          URLS=$(python3 -I -c "import sys; sys.path.insert(0, 'werkzeuge/osm_pakete'); import paket; print(' '.join(paket.GEOFABRIK))")
+          URLS=$(python3 -I -c "import sys; sys.path.insert(0, 'werkzeuge/osm_pakete'); import paket; print(' '.join(paket.SPIEGEL))")
           fehlt=0
           for u in $URLS; do [ -s "$P/$(basename "$u")" ] || fehlt=1; done
           if [ "$TREFFER" = "true" ] && [ "$fehlt" = 0 ]; then
-            echo "CACHE Treffer $KEY: kein Download von Geofabrik ($(du -sh "$P" | cut -f1))" | tee "$RUNNER_TEMP/cache.txt"
+            echo "CACHE Treffer $KEY: kein Download vom Spiegel ($(du -sh "$P" | cut -f1))" | tee "$RUNNER_TEMP/cache.txt"
           else
-            echo "CACHE kein Treffer $KEY: Download von Geofabrik (1× heute)" | tee "$RUNNER_TEMP/cache.txt"
+            echo "CACHE kein Treffer $KEY: Download vom Spiegel download.openstreetmap.fr (1× heute)" | tee "$RUNNER_TEMP/cache.txt"
             echo 'precedence ::ffff:0:0/96  100' | sudo tee -a /etc/gai.conf >/dev/null
-            H=download.geofabrik.de
+            H=download.openstreetmap.fr
             echo "NETZ Adressen: $(getent ahosts "$H" | awk '{print $1}' | sort -u | tr '\n' ' ')"
             for v in 4 6; do
-              r=$(curl -$v -sS -o /dev/null -I --max-time 20 -w '%{http_code} %{remote_ip}' "https://$H/europe/liechtenstein-latest.osm.pbf.md5" 2>&1 || true)
+              r=$(curl -$v -sS -o /dev/null -I --max-time 20 -w '%{http_code} %{remote_ip}' "https://$H/extracts/europe/liechtenstein-latest.osm.pbf.md5" 2>&1 || true)
               echo "NETZ IPv$v: $r"
             done
             for u in $URLS; do
               f="$P/$(basename "$u")"; ok=0
               for n in 1 2 3 4; do
                 echo "HOLEN $u (Versuch $n)"
-                if curl -fsSL -A MoveEye-osm-pakete --connect-timeout 30 --max-time 3000 -o "$f.teil" "$u"; then
-                  mv "$f.teil" "$f"; echo "HOLEN $(basename "$f") $(stat -c %s "$f") Bytes"; ok=1; break
+                if curl -fsSL -R -A MoveEye-osm-pakete --connect-timeout 30 --max-time 3000 -o "$f.teil" "$u"; then
+                  # Prüfsumme .md5 vom Spiegel, falls vorhanden (sonst nur Hinweis); falsche Summe = neuer Versuch
+                  m=$(curl -fsSL -A MoveEye-osm-pakete --max-time 60 "$u.md5" 2>/dev/null | awk '{print $1}' || true)
+                  if [ -z "$m" ]; then echo "MD5 $(basename "$f"): keine .md5 beim Spiegel - nicht geprüft"
+                  elif [ "$m" = "$(md5sum "$f.teil" | cut -d' ' -f1)" ]; then echo "MD5 $(basename "$f"): OK $m"
+                  else echo "::warning title=OSM-Pakete::MD5 $(basename "$f") falsch (erwartet $m)"; rm -f "$f.teil"; m=FALSCH; fi
+                  if [ "$m" != FALSCH ]; then
+                    mv "$f.teil" "$f"; echo "HOLEN $(basename "$f") $(stat -c %s "$f") Bytes, Stand Server $(date -u -r "$f" '+%F %H:%M') UTC"; ok=1; break
+                  fi
                 fi
                 rm -f "$f.teil"
                 [ "$n" -lt 4 ] || break
                 w=$((60 * n * n)); echo "::warning title=OSM-Pakete::Holen Versuch $n rot - nochmal in $w s"; sleep "$w"
               done
-              [ "$ok" = 1 ] || { echo "::error title=OSM-Pakete::Geofabrik nach 4 Versuchen nicht erreichbar (Zeilen NETZ oben)"; exit 1; }
+              [ "$ok" = 1 ] || { echo "::error title=OSM-Pakete::Spiegel download.openstreetmap.fr nach 4 Versuchen nicht erreichbar (Zeilen NETZ oben)"; exit 1; }
             done
           fi
           # paket.py filtert wie immer, nur aus den gespeicherten Dateien (holen() löscht die Kopie in roh/, nicht den Cache)
-          python3 -I -c "import sys, os; sys.path.insert(0, 'werkzeuge/osm_pakete'); import paket; P = sys.argv[1]; paket.GEOFABRIK = ['file://' + os.path.join(P, u.rsplit('/', 1)[1]) for u in paket.GEOFABRIK]; paket.holen(sys.argv[2])" "$P" "$RUNNER_TEMP/roh" > "$RUNNER_TEMP/holen.txt" 2>&1 || { tail -20 "$RUNNER_TEMP/holen.txt"; exit 1; }
+          python3 -I -c "import sys, os; sys.path.insert(0, 'werkzeuge/osm_pakete'); import paket; P = sys.argv[1]; paket.SPIEGEL = ['file://' + os.path.join(P, u.rsplit('/', 1)[1]) for u in paket.SPIEGEL]; paket.holen(sys.argv[2])" "$P" "$RUNNER_TEMP/roh" > "$RUNNER_TEMP/holen.txt" 2>&1 || { tail -20 "$RUNNER_TEMP/holen.txt"; exit 1; }
           cat "$RUNNER_TEMP/cache.txt" "$RUNNER_TEMP/holen.txt" > "$RUNNER_TEMP/holen2.txt" && mv "$RUNNER_TEMP/holen2.txt" "$RUNNER_TEMP/holen.txt"
           cat "$RUNNER_TEMP/holen.txt"
       - name: Auszüge in den Zwischenspeicher (nur beim ersten Lauf des Tages)
@@ -183,7 +191,7 @@ jobs:
         run: |
           set -euo pipefail
           { echo "### OSM-Pakete"; echo '```'; for f in "$RUNNER_TEMP/holen.txt" "$RUNNER_TEMP/bau.txt" "$RUNNER_TEMP/test.txt"; do
-              if [ -f "$f" ]; then grep -aE 'CACHE|HOLEN|LESEN|PAKET|PIN|PRUEFUNG|✗|Test:' "$f" | head -40 || true; else echo "(fehlt: $(basename "$f"))"; fi; done; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+              if [ -f "$f" ]; then grep -aE 'CACHE|NETZ|MD5|HOLEN|DATENSTAND|LESEN|PAKET|PIN|PRUEFUNG|✗|Test:' "$f" | head -40 || true; else echo "(fehlt: $(basename "$f"))"; fi; done; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Releases anlegen, Assets hochladen, zurücklesen
         if: env.REL == 'probe' || env.REL == 'echt'
         env:

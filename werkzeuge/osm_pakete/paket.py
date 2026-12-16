@@ -4,7 +4,7 @@
 Ein Werkzeug für alle OSM-Pakete (Besitzer 29.11.2026). Quelle NUR OpenStreetMap (ODbL, «© OpenStreetMap-Mitwirkende»),
 Gebiet Schweiz + Liechtenstein.
 
-Stufe 1  --holen ROH      lädt die Auszüge von Geofabrik (switzerland-latest.osm.pbf + liechtenstein-latest.osm.pbf) und
+Stufe 1  --holen ROH      lädt die Auszüge vom Spiegel download.openstreetmap.fr (switzerland- + liechtenstein-latest.osm.pbf) und
                           filtert sie mit «osmium tags-filter» auf die Merkmale, die ein Paket braucht -> ROH/auszug.osm
                           (+ ROH/holen.json mit dem Datenstand). Braucht osmium-tool (apt install osmium-tool).
                           Ein eigener Auszug geht auch: --auszug DATEI.osm (OSM-XML, z. B. aus Overpass «out meta;» oder
@@ -21,7 +21,7 @@ Stufe 2  --bauen ROH      klassiert die Objekte und schreibt je Paket eine ZIP �
   Draussen:    Gruppen schlafen / rast / versorgung / sicherheit / unterwegs; e Höhe, o Betreiber, w bewartet (staffed),
                wr Winterraum, st shelter_type, v was der Automat hat, b Bemerkung.
 
-  python3 -I werkzeuge/osm_pakete/paket.py --holen ROH                              # Netz: download.geofabrik.de
+  python3 -I werkzeuge/osm_pakete/paket.py --holen ROH                              # Netz: download.openstreetmap.fr
   python3 -I werkzeuge/osm_pakete/paket.py --bauen ROH --aus OUT --pins              # alle Pakete (--paket X: nur eines)
   python3 -I werkzeuge/osm_pakete/paket.py --pruefen OUT [--locker]                  # Zahlen, Lage, Lizenz, Pins
   python3 -I werkzeuge/osm_pakete/paket.py --eintragen OUT/pins_osm.txt              # OP_FILES in quelle/639zzzzzwt
@@ -48,8 +48,11 @@ QUELLE_TEIL = os.path.join(REPO, "quelle", "639zzzzzwt_osm_pakete.py")
 FORMAT = 1
 FIX_TIME = (1980, 1, 1, 0, 0, 0)
 MAX_ZIP = 15 * 1000 * 1000                      # owner: aim below 15 MB (MoveEye: OP_MAX is the hard limit)
-GEOFABRIK = ["https://download.geofabrik.de/europe/switzerland-latest.osm.pbf",
-             "https://download.geofabrik.de/europe/liechtenstein-latest.osm.pbf"]
+# Auszüge vom Spiegel openstreetmap.fr (16.12.2026, Besitzer): Geofabrik sperrt die GitHub-Runner - dort nicht mehr anfragen,
+# auch nicht als Rückfall (sonst verlängert sich die Sperre). Gleiche Dateinamen wie früher (Cache «osm-ch-…» im Workflow).
+SPIEGEL = ["https://download.openstreetmap.fr/extracts/europe/switzerland-latest.osm.pbf",
+           "https://download.openstreetmap.fr/extracts/europe/liechtenstein-latest.osm.pbf"]
+QUELLE = "download.openstreetmap.fr (OpenStreetMap)"
 BOX = (5.9, 45.8, 10.6, 47.9)                   # west, south, east, north: Switzerland + Liechtenstein
 ODBL = "https://opendatacommons.org/licenses/odbl/1-0/"
 OSM_COPY = "https://www.openstreetmap.org/copyright"
@@ -89,7 +92,7 @@ def holen(roh):
     os.makedirs(roh, exist_ok=True)
     outs = []
     datum = ""
-    for url in GEOFABRIK:
+    for url in SPIEGEL:
         pbf = os.path.join(roh, url.rsplit("/", 1)[1])
         log("HOLEN", url)
         req = urllib.request.Request(url, headers={"User-Agent": "MoveEye-osm-pakete"})
@@ -99,19 +102,33 @@ def holen(roh):
                 if not b:
                     break
                 fh.write(b)
+            stamp = r.headers.get("Last-Modified") or ""
         log("HOLEN %s %d Bytes" % (os.path.basename(pbf), os.path.getsize(pbf)))
-        try:
-            ts = subprocess.run(["osmium", "fileinfo", "-g", "header.option.osmosis_replication_timestamp", pbf],
-                                capture_output=True, text=True, timeout=120).stdout.strip()
-            if re.match(r"\d{4}-\d{2}-\d{2}", ts) and (not datum or ts[:10] < datum):
-                datum = ts[:10]                              # the older of the two extracts is the data date
-        except (OSError, subprocess.SubprocessError):
-            pass
+        ts = ""
+        for opt in ("osmosis_replication_timestamp", "timestamp"):    # the mirror may not write the replication stamp
+            try:
+                ts = subprocess.run(["osmium", "fileinfo", "-g", "header.option." + opt, pbf],
+                                    capture_output=True, text=True, timeout=120).stdout.strip()
+            except (OSError, subprocess.SubprocessError):
+                ts = ""
+            if re.match(r"\d{4}-\d{2}-\d{2}", ts):
+                break
+        if not re.match(r"\d{4}-\d{2}-\d{2}", ts):                    # else: file time (file:// = cache, curl -R) / Last-Modified
+            try:
+                if url.startswith("file://"):
+                    ts = time.strftime("%Y-%m-%d", time.gmtime(os.path.getmtime(url[7:])))
+                elif stamp:
+                    ts = time.strftime("%Y-%m-%d", time.strptime(stamp[5:16], "%d %b %Y"))
+            except (OSError, ValueError):
+                ts = ""
+        log("DATENSTAND %s %s" % (os.path.basename(pbf), ts or "unbekannt"))
+        if re.match(r"\d{4}-\d{2}-\d{2}", ts) and (not datum or ts[:10] < datum):
+            datum = ts[:10]                                  # the older of the two extracts is the data date
         osm = pbf.replace(".osm.pbf", ".osm")
         subprocess.run(["osmium", "tags-filter", pbf] + FILTER + ["-o", osm, "-O", "-f", "osm"], check=True, timeout=1800)
         outs.append(osm)
         os.remove(pbf)
-    json.dump({"datum": datum or time.strftime("%Y-%m-%d"), "quelle": "Geofabrik (OpenStreetMap)", "dateien": [os.path.basename(o) for o in outs]},
+    json.dump({"datum": datum or time.strftime("%Y-%m-%d"), "quelle": QUELLE, "dateien": [os.path.basename(o) for o in outs]},
               open(os.path.join(roh, "holen.json"), "w", encoding="utf-8"), indent=1)
     log("HOLEN fertig, Datenstand", datum)
 
