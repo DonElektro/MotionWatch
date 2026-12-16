@@ -278,6 +278,14 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 6)
 	v.add_child(body)
+	var sbb: StyleBoxFlat = null
+	if karte:                                         # Sim 3.107.0 (MoveEye «Karten», owner 15.12.2026 «A + C»): the area of the rows when open
+		sbb = box(FIELD, ACC, 10, 0, 0)
+		sbb.border_width_left = 3
+		body.draw.connect(func():
+			if body.visible and sbb != null:
+				body.draw_style_box(sbb, Rect2(Vector2(-KO_PAD, -KO_TOP), body.size + Vector2(KO_PAD * 2 - 2, KO_TOP + KO_BOT))))
+		body.resized.connect(func(): body.queue_redraw())
 	var paint := func():
 		arrow.text = "▾" if body.visible else "▸"
 		# 3D-3.50: the arrow is green while the function of the card is on (not when it is open), orange = to watch
@@ -286,6 +294,24 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 			line.visible = body.visible
 		if sbk != null:
 			sbk.content_margin_bottom = 10 if body.visible else 5
+		if karte:
+			# Sim 3.107.0 (owner 15.12.2026, «Variante A + C», like MoveEye): open = 2 px frame in the accent blue, title and ▾ blue,
+			# the rows on a darker area (FIELD) 8 px from the edge of the card, rounded, 3 px blue line on the left; closed as in 3.106.0
+			var op := body.visible
+			sbk.border_color = ACC if op else LINE
+			sbk.set_border_width_all(2 if op else 1)
+			sbk.content_margin_left = 12 + (KO_IN if op else 0)
+			sbk.content_margin_right = 10 + (KO_IN if op else 0)
+			sbk.content_margin_bottom = (KO_BOT + 10) if op else 5
+			row.offset_left = -KO_IN if op else 0     # the head stays where it was
+			row.offset_right = KO_IN if op else 0
+			line.offset_left = -12 - (KO_IN if op else 0)
+			line.offset_right = 10 + (KO_IN if op else 0)
+			v.add_theme_constant_override("separation", 18 if op else 8)
+			h.add_theme_color_override("font_color", ACC if op else TXT)
+			if op:
+				arrow.add_theme_color_override("font_color", ACC)
+			body.queue_redraw()
 	body.visible = open
 	paint.call()
 	hdr.pressed.connect(func():
@@ -300,6 +326,13 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 	if ic != null:
 		body.set_meta("icon", ic)
 	return body
+
+
+# Sim 3.107.0: the open card (MoveEye «Karten»): rows KO_IN further in, their area KO_PAD around them (2 px frame + 8 px to the area)
+const KO_IN := 10
+const KO_PAD := 12
+const KO_TOP := 5
+const KO_BOT := 5
 
 
 static func card_font() -> FontVariation:

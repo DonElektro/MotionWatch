@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.107.0
+3.107.0: Bedienfeld – eine offene Karte hebt sich jetzt klar ab, gleich wie in MoveEye 5.0.0: blauer Rahmen (2 px), Titel und ▾ blau, die Einstellungen liegen auf einer dunkleren Fläche mit etwas Abstand zum Rand und einem blauen Strich links. Geschlossene Karten bleiben wie in 3.106.0. Nur das Aussehen: gleiche Gruppen, gleiche Reihenfolge, nichts entfernt. Fehler behoben: wechselt «Einfach / Experte» von aussen (Bedienermodus von MoveEye, Seite von MoveEye), zeigt der Knopf oben jetzt die richtige Wahl (vorher blieb «Einfach» blau).
+So testest du: Simulator starten → Bedienfeld nach unten scrollen → «Szene» antippen: blauer Rahmen, Titel blau, die Einstellungen auf der dunkleren Fläche mit dem blauen Strich links. Nochmals antippen → wieder wie vorher.
+
 NEU IN 3.106.0
 3.106.0: Bedienfeld – die Gruppen (Verbindung, Kameras, Testen, Szene, Wetter …) sehen aus wie die Einstellungs-Karten von MoveEye 4.97.1: Karte mit Rahmen, Symbol links (folgt «Symbole farbig / schlicht»), Titel fett, darunter eine graue Zeile mit den ersten Einträgen (höchstens drei, sonst «…»), ▸ zu / ▾ offen, offen eine Linie unter dem Kopf, weniger Abstand zwischen den Karten. Beim Start ist alles zu, «Meine Ansicht» bringt den eigenen Zustand zurück (wie bisher). Nur das Aussehen: gleiche Gruppen, gleiche Reihenfolge, nichts entfernt.
 So testest du: Simulator starten → Bedienfeld rechts nach unten scrollen: jede Gruppe ist eine Karte mit Rahmen, Symbol, fettem Titel und grauer Zeile, alle zu (▸). «Szene» antippen → ▾, Linie unter dem Kopf, die Einstellungen wie bisher. «Experte» wählen → die graue Zeile zeigt, was jetzt drin ist. Darstellung → «Symbole schlicht» → die Symbole der Karten werden grau.

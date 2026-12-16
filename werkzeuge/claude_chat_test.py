@@ -37,6 +37,10 @@ REPO = os.path.dirname(HIER)
 sys.path.insert(0, HIER)
 import ki_test as K  # noqa: E402
 
+# 4.100.0 (Teil 639wm): die Karten von «Mehr» (ab «Fragen & Assistenten») und «Werkzeuge» offen, damit die Zeilen antippbar sind
+KM_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('section.kmc > details:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
+
 FEHLER = K.FEHLER
 ok = K.ok
 KEY = "sk-test-GEHEIM-1234567890abcdef"
@@ -291,6 +295,7 @@ def teil_b(base, op, api, cl, bilder):
         for name, vp, mob in (("handy", {"width": 390, "height": 844}, True), ("pc", {"width": 1280, "height": 900}, False)):
             ctx = br.new_context(viewport=vp, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob, color_scheme="dark",
                                  http_credentials={"username": "admin", "password": K.PW}, locale="de-CH")
+            ctx.add_init_script(KM_AUF)
             ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())          # never the real internet
             ctx.add_init_script("try{localStorage.setItem('mw-cc-top-open','1')}catch(e){}")   # 4.55: the upper block of the chat open (closed by default)
             pg = ctx.new_page(); errs = []
@@ -373,6 +378,7 @@ def teil_b(base, op, api, cl, bilder):
             ctx.close()
         # a guest: no row in «Mehr»
         ctx = br.new_context(viewport={"width": 390, "height": 844}, http_credentials={"username": "gast", "password": "gast-pw-123"}, locale="de-CH")
+        ctx.add_init_script(KM_AUF)
         pg = ctx.new_page()
         pg.goto(base + "/more", wait_until="domcontentloaded"); pg.wait_for_timeout(2500)
         ok(pg.locator("#m-claude").count() == 0 or pg.locator("#m-claude").evaluate("e => e.hidden"), "Gast: keine Mehr-Zeile")
