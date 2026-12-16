@@ -5,11 +5,11 @@
  "stand": "15.12.2026",
  "zip_ordner": "MoveEye_Gehaeuse_v7_Beta",
  "download": {
-  "tag": "geh7-beta-2",
+  "tag": "geh7-beta-3",
   "datei": "MoveEye_Gehaeuse_v7_Beta.zip",
   "groesse": 25379445,
   "sha256": "c5d467a615c438682250a9d41f8f1cb8a095043cbd546de0fa86b3fa441875b1",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-2/MoveEye_Gehaeuse_v7_Beta.zip"
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-3/MoveEye_Gehaeuse_v7_Beta.zip"
  },
  "titel": {
   "de": "Gehäuse v7 Beta (ungetestet)",

@@ -4,6 +4,12 @@ Stand: 13.12.2026 · Version **3.99.0** · MoveEye **4.86.0** · Gehäuse **6.3.
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU 3.107.1 (real-v7-vorschau, 16.12.2026): v7-Vorschau feiner (Besitzer 16.12.2026 10:15: 1,2 mm)
+
+- `werkzeuge/gehaeuse_v7_beta.py`: Zellgrösse fürs Vereinfachen der v7-eigenen Teile im Modell überall 1,2 mm (vorher bis 3,2 mm: grösser als die
+  halbe Wandstärke = zerknitterte Dreiecke). `gehaeuse_v7_beta.glb` 4,58 → 6,26 MB, 166 431 → 275 635 Dreiecke; Release `geh7-beta-3` (ZIP gleich).
+  Die aus v6 kopierten Teile und `gehaeuse_v6_beta.glb` bleiben; die Anzeige nimmt weiter die Normalen aus dem Modell (weich, Kante ab 40°).
+
 ## NEU 3.107.0 (real-karten-sim, 16.12.2026): offene Karte hebt sich ab (wie MoveEye 5.0.0, Besitzer «Variante A + C»)
 
 - `ui_style.gd` `fold_card` (Karten mit Symbol): offen = Rahmen 2 px `ACC`, Titel und ▾ `ACC`, die Zeilen auf `FIELD` (gezeichnet von `body.draw`,
