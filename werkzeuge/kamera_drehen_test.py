@@ -32,6 +32,10 @@ import tempfile
 import time
 import urllib.request
 
+# 639wl (4.96.0): the groups of rows in Einstellungen are folds (closed at first) - this test needs the rows visible
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 PASSWORT = "Drehen-" + base64.b16encode(os.urandom(5)).decode().lower()
@@ -317,6 +321,7 @@ def web(base, a, pruef):
         for gname, vp, mob in [("handy", {"width": 390, "height": 844}, True), ("pc", {"width": 1280, "height": 900}, False)]:
             ctx = br.new_context(viewport=vp, is_mobile=mob, has_touch=mob, device_scale_factor=2,
                                  http_credentials={"username": "admin", "password": PASSWORT})
+            ctx.add_init_script(LK_AUF)
             pg = ctx.new_page()
             jsf = []
             pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))

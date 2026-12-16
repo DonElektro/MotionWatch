@@ -6,7 +6,7 @@
 #@    blinki_job_view (639zzzzk_blinki_zz_plaudern), blinki_messages_more (639zzzzk_blinki_zz_plaudern), blinki_state (639zzzzk_blinki_zz_plaudern),
 #@    qrk_make_param (639zzzzk_blinki_z_sprache), qrk_what (639zzzzk_blinki_z_sprache)
 #@ Startet: –
-#@ Tests: werkzeuge/blinki_steuern_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
+#@ Tests: werkzeuge/blinki_steuern_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest, werkzeuge/lange_seiten_klappen_test.py
 #@ Entscheide: «Steuern mit Worten» erlaubt, nur im Gespräch und nur für den Administrator (Besitzer 03.12.2026, nach Fragebogen)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (03.12.2026, nach Fragebogen): «Steuern mit Worten» ist erlaubt; die alte Blinki-Regel «nie anleiten, Schutz /
@@ -1334,6 +1334,8 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
 .bks-card select{flex:none;max-width:52%}.bks-card textarea{width:100%;box-sizing:border-box;min-height:110px;resize:vertical}
 .bks-g{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 10px}
 .bks-g>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font-weight:700}
+details.bks-g.wk{margin:0 0 10px;border-top:1px solid var(--line)}details.bks-g.wk>summary{align-items:center;padding:0}details.bks-g.wk>summary>span{flex:1;min-width:0}
+.bks-card>details.wk>summary>h3{font-size:16px}.bks-card>details.wk[open]>summary{margin-bottom:6px}
 .bks-lock{opacity:.7}.bks-guide{white-space:pre-wrap;font-size:15px;line-height:1.5}
 .bks-save{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.bks-save button{min-height:44px}
 </style></head><body>
@@ -1349,16 +1351,16 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
   <a class="bk-back" href="/blinki" id="bks-back">‹ Blinki</a>
   <h2 id="bks-title"></h2>
   <div id="bks-edit" hidden>
-    <section class="bks-card"><h3 id="bks-r-t"></h3><p id="bks-r-p"></p><div id="bks-rights"></div><div id="bks-never"></div></section>
-    <section class="bks-card"><h3 id="bks-c-t"></h3>
+    <section class="bks-card"><details class="wk wkh" data-lk="bks-rights" id="bks-r-f"><summary><h3 id="bks-r-t"></h3></summary><p id="bks-r-p"></p><div id="bks-rights"></div><div id="bks-never"></div></details></section>
+    <section class="bks-card"><details class="wk wkh" data-lk="bks-talk" id="bks-c-f"><summary><h3 id="bks-c-t"></h3></summary>
       <label class="bks-row"><span id="bks-ph-l"></span><input id="bks-ph" maxlength="60"></label>
       <label class="bks-row"><span id="bks-idle-l"></span><input id="bks-idle" type="number" inputmode="numeric" style="width:6em"></label>
-      <div class="bks-save"><button type="button" id="bks-c-save"></button><span class="bks-mut" id="bks-c-msg"></span></div></section>
-    <section class="bks-card"><h3 id="bks-tx-t"></h3><p id="bks-tx-p"></p><textarea id="bks-tx"></textarea>
+      <div class="bks-save"><button type="button" id="bks-c-save"></button><span class="bks-mut" id="bks-c-msg"></span></div></details></section>
+    <section class="bks-card"><details class="wk wkh" data-lk="bks-texts" id="bks-tx-f"><summary><h3 id="bks-tx-t"></h3></summary><p id="bks-tx-p"></p><textarea id="bks-tx"></textarea>
       <h3 id="bks-ga-t" style="margin-top:12px"></h3><p id="bks-ga-p"></p><textarea id="bks-ga"></textarea>
-      <div class="bks-save"><button type="button" id="bks-tx-save"></button><span class="bks-mut" id="bks-tx-msg"></span></div></section>
+      <div class="bks-save"><button type="button" id="bks-tx-save"></button><span class="bks-mut" id="bks-tx-msg"></span></div></details></section>
   </div>
-  <section class="bks-card" id="bks-guide-c"><h3 id="bks-guide-t"></h3><div class="bks-guide" id="bks-guide"></div></section>
+  <section class="bks-card" id="bks-guide-c"><details class="wk wkh" data-lk="bks-guide" id="bks-guide-f"><summary><h3 id="bks-guide-t"></h3></summary><div class="bks-guide" id="bks-guide"></div></details></section>
 </main>
 <script>
 /*COMMON*/
@@ -1380,7 +1382,8 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
   $i("bks-tx-t").textContent = "✍️ " + t("How you behave"); $i("bks-tx-p").textContent = t("Your wishes for Blinki (goes to the cloud with fixed safety rules that cannot be changed). Stays in the settings of this device.");
   $i("bks-ga-t").textContent = "➕ " + t("Additions to the short guide"); $i("bks-ga-p").textContent = t("Own notes for Blinki: names of places, habits, what is important to you.");
   $i("bks-c-save").textContent = "💾 " + t("Save"); $i("bks-tx-save").textContent = "💾 " + t("Save");
-  if (guideOnly) { const a = E("a", "", "🔐 " + t("Rights and behaviour") + " ›"); a.href = "/blinki/steuern"; a.className = "bk-back"; $i("bks-guide-c").appendChild(a); }
+  if (guideOnly) { const a = E("a", "", "🔐 " + t("Rights and behaviour") + " ›"); a.href = "/blinki/steuern"; a.className = "bk-back"; $i("bks-guide-c").appendChild(a);
+    const gf = $i("bks-guide-f"); if (gf) { gf.dataset.wkq = "1"; gf.open = true; } }      // 639wl: «What Blinki can do» is only the guide - open (not remembered)
   function paint() {
     $i("bks-guide").textContent = D.guide;
     $i("bks-edit").hidden = guideOnly; if (guideOnly) return;
@@ -1394,6 +1397,8 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
       sm.appendChild(E("span", "", g.icon + " " + g.label + " (" + g.acts.length + ")"));
       const gs = sel(same ? rs[0] : "", v => { if (v) save({["group:" + g.gid]: v}); }, !same); gs.onclick = e => e.stopPropagation(); gs.setAttribute("aria-label", g.label); sm.appendChild(gs);
       d.appendChild(sm);
+      // 639wl (owner 15.12.2026): each group folded at the first visit, the browser remembers it (also when a save draws the list anew)
+      if (window.wkBind) { d.dataset.wkq = "1"; wkBind(d, "bks-g-" + g.gid, false); }
       g.acts.forEach(a => { const r = E("div", "bks-row"); r.appendChild(E("span", "", a.label)); const s = sel(a.right, v => save({[a.id]: v})); s.setAttribute("aria-label", a.label);
         if (a.floor) [...s.options].forEach(o => { if (o.value && o.value !== "never" && D.rights.findIndex(x => x.v === o.value) < D.rights.findIndex(x => x.v === a.floor)) o.disabled = true; });
         r.appendChild(s); d.appendChild(r); });

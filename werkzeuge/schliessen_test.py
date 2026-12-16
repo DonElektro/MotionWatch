@@ -76,7 +76,7 @@ def kontext(br, extra=""):
 def teil_funk(br, hp, bilder):
     """1. + 2. the page «Handy-Funkgerät» as on the homepage (Funk/)"""
     print("Handy-Funkgerät (Funk/)", flush=True)
-    ctx = kontext(br); pg = ctx.new_page(); errs = []
+    ctx = kontext(br); ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
     pg.evaluate("u => location.replace(u)", hp + "Funk/"); pg.wait_for_url("**/Funk/"); pg.wait_for_timeout(500)   # launched: nothing behind it
     pruef(not pg.locator("#mw-back").is_visible(), "direkt als eigene App geöffnet: kein «Zurück» (nichts dahinter)")
@@ -119,7 +119,7 @@ def teil_funk(br, hp, bilder):
     pg.keyboard.press("Escape")
     ctx.close()
     # from the start page of the homepage: «‹ Zurück» is there and leads back
-    ctx = kontext(br); pg = ctx.new_page()
+    ctx = kontext(br); ctx.add_init_script(LK_AUF); pg = ctx.new_page()
     pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
     pg.goto(hp, wait_until="domcontentloaded"); pg.click("a[href='Funk/']"); pg.wait_for_url("**/Funk/"); pg.wait_for_timeout(500)
     b = pg.locator("#mw-back")
@@ -139,7 +139,7 @@ def teil_datei(br, base, bilder):
     print("Morse-Modus → Handy-Funkgerät als Datei (App-Modus)", flush=True)
     ctx = kontext(br, """window.__geteilt = []; navigator.canShare = () => true;
       navigator.share = d => { window.__geteilt.push((d.files || []).map(f => f.name + ':' + f.type + ':' + f.size)); return Promise.resolve(); };""")
-    pg = ctx.new_page(); errs = []
+    ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
     pg.goto(base + "/morse", wait_until="domcontentloaded"); pg.wait_for_timeout(2500)
     pg.evaluate("() => { const f = document.getElementById('mo-f-prot'); if (f) f.click(); }"); pg.wait_for_timeout(800)
@@ -172,7 +172,7 @@ def teil_seiten(br, base, bilder):
     print("alle Seiten von MoveEye (App-Modus)", flush=True)
     op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     H = {"Authorization": "Basic " + base64.b64encode(("admin:" + PASSWORT).encode()).decode()}
-    ctx = kontext(br); pg = ctx.new_page(); errs = []
+    ctx = kontext(br); ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(pg.url + ": " + str(e)[:160]))
     pg.goto(base + "/", wait_until="domcontentloaded"); pg.wait_for_timeout(1500)
     pruef(pg.evaluate(WEG_ZURUECK, None) == "Reiter", "Hauptseite: Reiter")
@@ -294,6 +294,12 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
     print("\n%d Fehler" % len(FEHLER) if FEHLER else "\nalles ok")
     sys.exit(1 if FEHLER else 0)
+
+
+# 639wl (4.96.0): long pages are folded at the first visit (Einstellungen, Morse, Blinki, Gästeseite) - this test needs their content visible
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open]), details[data-lk]:not([open]),"
+          " details.lki:not([open]), details.bks-g:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
 
 
 if __name__ == "__main__":

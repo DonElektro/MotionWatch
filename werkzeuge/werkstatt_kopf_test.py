@@ -146,9 +146,10 @@ def browser(ws, a, ok):
                 if not fr.evaluate("() => document.body.classList.contains('v6')"):
                     fr.click("#g-case-v6")
                 warte(fr)
+                fr.evaluate("() => { const d = document.getElementById('wk-v6-kopf'); if (d) d.open = true; }")   # 639wl (4.96.0): «Kopf bewegen» is a fold, closed at first
                 kb = fr.locator("#v6-kopf")
                 ok(kb.is_visible() and fr.locator("#v3d-ctl #v6-kopf").count() == 1, name + ": Block «Kopf bewegen» bei den Ansicht-Knöpfen")
-                ok(fr.locator("#v6-kopf > b").inner_text().strip() == "Kopf bewegen" and "Schwenken" in kb.inner_text() and "Neigen" in kb.inner_text(),
+                ok(fr.locator("#v6-kopf summary > b").inner_text().strip() == "Kopf bewegen" and "Schwenken" in kb.inner_text() and "Neigen" in kb.inner_text(),
                    name + ": «Kopf bewegen» · «Schwenken» · «Neigen»")
                 rng = fr.evaluate("() => ['pan', 'tilt'].map(a => { const r = document.getElementById('v6-k-' + a); return [+r.min, +r.max]; })")
                 ok(rng == [[-90, 90], [-70, 70]], name + ": Schieber ±90° / ±70° (%s)" % rng)
@@ -208,7 +209,8 @@ def browser(ws, a, ok):
                         pg.evaluate("k => { langSet(k); }", "fr")
                     pg.wait_for_function("() => window.BV_READY > 0 && BV.api && BV.api.v6info && LANG === 'fr'", timeout=90000)
                     warte(pg)
-                    ok(pg.locator("#v6-kopf > b").inner_text().strip() == "Bouger la tête" and "Pivoter" in pg.locator("#v6-kopf").inner_text(),
+                    pg.evaluate("() => { const d = document.getElementById('wk-v6-kopf'); if (d) d.open = true; }")   # 639wl (4.96.0): «Kopf bewegen» is a fold, closed at first
+                    ok(pg.locator("#v6-kopf summary > b").inner_text().strip() == "Bouger la tête" and "Pivoter" in pg.locator("#v6-kopf").inner_text(),
                        name + ": Französisch «Bouger la tête» · «Pivoter»")
                     with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
                         pg.evaluate("k => { langSet(k); }", "de")

@@ -30,6 +30,10 @@ import tempfile
 import time
 import urllib.request
 
+# 639wl (4.96.0): the groups of rows in Einstellungen are folds (closed at first) - this test needs the rows visible
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 PASSWORT = "Stil-" + base64.b16encode(os.urandom(5)).decode().lower()
@@ -103,6 +107,11 @@ def teil_web(pg, base, a):
         laden(pg, base + path)
         r = pg.evaluate(ROWS)
         n = sum(len(g["rows"]) for g in r["groups"]) if r else 0
+        if page == "history":                              # 4.98.0 (owner 15.12.2026): «Statistik» / «Filter» fold on the page, no rows
+            f = pg.evaluate("() => ['statcard', 'flt-d'].map(i => { const d = document.getElementById(i); return !!d && d.tagName === 'DETAILS' "
+                            "&& !d.closest('#ms-hide, #ms-page') && d.getClientRects().length > 0 && d.classList.contains('wk'); })")
+            pruef(all(f), "/recordings: «Statistik» und «Filter» als Klappen auf der Seite (%s)" % f)
+            n = max(n, 1)
         pruef(bool(r) and n >= (8 if page in ("settings", "protect") else 1) and all(x["b"] and x["ar"] for g in r["groups"] for x in g["rows"]),
               "%s: Zeilen mit Titel und › (%d Zeilen in %d Gruppen)" % (path, n, len(r["groups"]) if r else 0))
         pruef(bool(r) and not any(g["hst"] for g in r["groups"]) and not any(re.search(r"\b(an|aus)$", g["h"]) for g in r["groups"]) and not r["oldst"],
@@ -241,7 +250,8 @@ def teil_fenster(datei):
         inner = tkm.Frame()
         pruef(a._ms_tk_rows(inner, "settings", groups) is True and len(a._ms_rows) >= 15, "Fenster: Einstellungen als Zeilen (%d)" % len(a._ms_rows))
         made = tkm.Button.__mro__[1].made
-        heads = [w.cget("text") for w in made if isinstance(w, tkm.Label) and w.master is a._ms_box]
+        names_ = {ns["tr"](g_[1]) for g_ in a._ms_groups}               # 4.97.1: the title stands in the head of the group card
+        heads = [w.cget("text") for w in made if isinstance(w, tkm.Label) and w.cget("text") in names_]
         pruef(heads and not any(re.search(r"\b(an|aus|on|off)$", h) for h in heads), "Fenster: Gruppen-Titel ohne Zustand (%s)" % heads[:6])
         CFG["patrol"] = True; CFG["update_mode"] = "auto"; CFG["update_url"] = "https://example.invalid/v.json"; CFG["track_person"] = False
         STATE["servo_backend"] = "pca9685"
@@ -314,6 +324,7 @@ def main():
             dev = dict(pw.devices["iPhone 13"]); dev.pop("default_browser_type", None)
             ctx = br.new_context(http_credentials={"username": "admin", "password": PASSWORT}, **dev)
             ctx.add_init_script("try{localStorage.setItem('mw-lang','de')}catch(e){}")
+            ctx.add_init_script(LK_AUF)
             pg = ctx.new_page(); jsf = []
             pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
             teil_web(pg, base, a)

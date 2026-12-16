@@ -4,6 +4,34 @@ Stand: 13.12.2026 · Version **3.99.0** · MoveEye **4.86.0** · Gehäuse **6.3.
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU 3.107.0 (real-karten-sim, 16.12.2026): offene Karte hebt sich ab (wie MoveEye 5.0.0, Besitzer «Variante A + C»)
+
+- `ui_style.gd` `fold_card` (Karten mit Symbol): offen = Rahmen 2 px `ACC`, Titel und ▾ `ACC`, die Zeilen auf `FIELD` (gezeichnet von `body.draw`,
+  8 px vom Rahmen, Rundung 10, 3 px Strich links `ACC`); der Kopf bleibt an seinem Platz (`KO_IN`, `KO_PAD`). Zu = wie 3.106.0. Der grüne / orange
+  Pfeil («Funktion an») gilt nur zu; offen ist ▾ blau (das Symbol zeigt den Zustand weiter).
+- Fehler: `main.set_simple()` malt jetzt den Knopf «Einfach | Experte» (`leiste.paint`) – vorher blieb er bei einem Wechsel von aussen
+  (Bedienermodus `abgleich.gd`, `/control`, Tests) auf der alten Wahl.
+- Menüstruktur unverändert, nichts entfernt, keine neuen Texte. Test: `werkzeuge/sim_einst_karten_test.gd` (Szene offen / wieder zu, Knopf Einfach / Experte).
+
+## NEU 3.106.0 (real-sim-einst-karten, 16.12.2026): Karten des Bedienfelds wie die Einstellungs-Karten von MoveEye 4.97.1
+
+- `ui_style.gd` `fold_card` mit Symbol = Karte (Rahmen PANEL2 / LINE, Rundung 14, Titel fett 15 px über `card_font()`, graue Zeile `set_card_sub`,
+  Linie unter dem Kopf nur offen); ohne Symbol (Kiosk, Labor) wie bisher. `main_menues.gd` `_card_subs()` füllt die graue Zeile nach
+  Einfach / Experte (erste drei sichtbare Einträge, «…»); Abstand der Karten 4 statt 10. `main_status.gd`: Titel «Verbindung · …» wie geschrieben.
+- Menüstruktur, Gruppen und Reihenfolge unverändert, nichts entfernt, keine neuen Texte. Test: `werkzeuge/sim_einst_karten_test.gd`
+  (mit `KARTEN_BILD=<ordner>` unter Xvfb: zu.png, offen.png, einfach.png).
+
+## NEU 3.105.1 (real-sim-31051, 15.12.2026): «Bauen» zuoberst in «Mehr»
+
+- Nur Nummer, «NEU IN» und diese Übergabe: die neue Reihenfolge (`ui_gemeinsam.json` «more_order»: build, help, …; `build` order 5) und die
+  Zeile `werkstatt` zuoberst in `scripts/mehr.gd` kamen schon mit MoveEye 4.98.0 (Commit de79a17f; Selbsttest 639zb prüft mehr.gd).
+
+## NEU 3.105.0 (real-lange-seiten-klappen, 15.12.2026): Werkstatt – Reiter umbrechen statt seitlich scrollen
+
+- `werkstatt.gd`: die Reiterzeile ist ein `HFlowContainer` (vorher `ScrollContainer` + `HBoxContainer`) – wie MoveEye 4.96.0 (639w `.tabs` ab
+  Tablet-Breite `flex-wrap`, Besitzer 15.12.2026 12:46). Die Knöpfe heissen weiter `_w["tab_<id>"]`.
+- `werkstatt_v6.gd build_sel`: «Auswahl» ist eine Klappe (`WK.fold(box, "v6-ms", …, false)`, wie MoveEye 639wd `wk-v6-ms`); `_ui["sel_box"]` bleibt sichtbar. `werkstatt_kopf.gd build_ui`: «Kopf bewegen» ebenso (`WK.fold(box, "v6-kopf", …)`, MoveEye `wk-v6-kopf`).
+
 ## NEU 3.104.0 (real-v7-beta2, 15.12.2026): Gehäuse v7 Beta-2 – Regenhaube 42 + U-Teil 45, Knopf «Regenhaube»
 
 - Daten / Modell / ZIP: `inhalte/gehaeuse/v7_beta.json` (Teile 42 / 45, Platten K / L, Einkauf Schrauben 3 × 10 + Gummiband, 2 Montage-Schritte,

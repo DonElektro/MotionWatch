@@ -1,11 +1,14 @@
 #@ MoveEye – Teil 639zzzzzzzzzzw: «⛅ Wetter» (Besitzer 13.12.2026) – Wetterkarten (Regenradar, Satellit / Wolken, Wind animiert, Vorhersage als Grafik) mit Zeitleiste und Vorschaubildern, im Hintergrund alle 10–60 Min. gespeichert (7 Tage, Grössengrenze), Warnungen per Push (Gewitter, Regen kommt näher, Frost / Hitze; Sturm / Böen = bestehende Sturmwarnung 280), Kachel unter Mehr › Unterwegs neben Rucksack und Claude, Fenster: Knopf unter Mehr. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: hardware, web, push, programm
-#@ Einstieg: _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST), /wetter/bild/<key>/<kind>/<name>), _pf_wx() (PAGE_FILTERS),
-#@    wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set()
+#@ Einstieg: _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST, ?wind= / ?temp=), /wetter/bild/<key>/<kind>/<name>), _pf_wx() (PAGE_FILTERS),
+#@    wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set(), wx_sat_newest(), wx_iso_epoch()
 #@ Überschreibt: –
 #@ Startet: _wx_waiter
 #@ Tests: werkzeuge/wetter_test.py, werkzeuge/menue_gruppen_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/ki_test.py, wx_selftest
-#@ Entscheide: Wetter-App mit Karten, Verlauf 7 Tage, Warnung läuft immer, Kachel neben Rucksack und Claude (Besitzer 13.12.2026)
+#@ Entscheide: Wetter-App mit Karten, Verlauf 7 Tage, Warnung läuft immer, Kachel neben Rucksack und Claude (Besitzer 13.12.2026);
+#@    4.98.0 (Besitzer 15.12.2026): Reiter 🌡 Temperatur (farbige Karte wie Wind, neben dem Regenradar; 5 × 5 Punkte aus derselben
+#@    Open-Meteo-Abfrage wie der Wind), Tag antippen = Tagesansicht 0–24 Uhr + Stundenliste («‹ 7 Tage» zurück), Satellit holt das
+#@    neueste Bild mit TIME aus GetCapabilities und speichert es unter seiner Bildzeit (vorher ohne TIME immer dasselbe Bild)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (13.12.2026, wörtlich im Auftrag):
 #   «Wetter App, wo ich am liebsten schöne grafische Wetterkarten anschauen kann. Livebilder mit Vorschaubilder das ganze soll auch
@@ -41,7 +44,7 @@ WX_PAUSE = 0.25                          # s between two tiles (friendly to the 
 WX_FIRST_S = 45.0                        # first round after the start
 WX_EVERY = {"radar": 600, "sat": 900, "hourly": 3600, "tidy": 3600}
 WX_RETRY_S = 300
-WX_KINDS = ("radar", "sat", "wind")
+WX_KINDS = ("radar", "sat", "wind", "temp")
 WX_URL = {"rv": "https://api.rainviewer.com/public/weather-maps.json",
           "sat": "https://view.eumetsat.int/geoserver/wms",
           "om": "https://api.open-meteo.com/v1/forecast",
@@ -57,7 +60,9 @@ _WX_LAYER = re.compile(r"^[A-Za-z0-9_:\-]{1,80}$")
 _WX_KEY = re.compile(r"^7_\d{1,6}_\d{1,6}$")
 _WX_NAME = re.compile(r"^(\d{9,11})\.(png|jpg|json)$")
 WX = {"lock": threading.Lock(), "t": {}, "due": {}, "err": {}, "rain": deque(maxlen=40), "cool": {}, "once": {}, "warns": deque(maxlen=12),
-      "kick": threading.Event(), "started": False, "fc": None, "win": None, "state": "", "used": (0.0, 0), "sat_md5": "", "base_img": None}
+      "kick": threading.Event(), "started": False, "fc": None, "win": None, "state": "", "used": (0.0, 0), "sat_md5": "", "base_img": None,
+      "sat_time": ""}
+_WX_ISO = re.compile(r"^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d)(?:\.\d{1,6})?)?Z$")
 VIEW_GET_PAGES.add("/wetter")
 VIEW_GET = VIEW_GET + ("/api/wetter", "/wetter/")
 
@@ -257,17 +262,88 @@ def wx_bbox(win):
     return (win["x0"] * m - math.pi * R, math.pi * R - (win["y0"] + WX_SIZE) * m, (win["x0"] + WX_SIZE) * m - math.pi * R, math.pi * R - win["y0"] * m)
 
 
-def wx_sat(win, cfg):
-    """the newest satellite picture (EUMETView WMS, Meteosat) of the window, the borders of the ground map on top"""
-    q = urllib.parse.urlencode({"service": "WMS", "version": "1.3.0", "request": "GetMap", "layers": cfg["sat_layer"], "styles": "",
-                                "format": "image/jpeg", "crs": "EPSG:3857", "bbox": "%.1f,%.1f,%.1f,%.1f" % wx_bbox(win),
-                                "width": WX_SIZE, "height": WX_SIZE})
-    b, ct = wx_get(WX_URL["sat"] + "?" + q, 30, 4 << 20)
+def wx_iso_epoch(v):
+    """an ISO time of the WMS («2026-12-15T18:10:00.000Z») -> epoch (UTC), None if not such a time"""
+    m = _WX_ISO.match(str(v or "").strip())
+    if not m:
+        return None
+    import calendar
+    try:
+        return calendar.timegm(datetime(*(int(x or 0) for x in m.groups())).timetuple())
+    except ValueError:
+        return None
+
+
+def wx_sat_newest(cfg, now=None):
+    """the time of the newest satellite picture of the layer (WMS GetCapabilities of only this layer, «time» dimension):
+    (epoch, ISO text as the server writes it) or None (no time dimension / not reachable).
+    4.98.0 (owner 15.12.2026: «immer das gleiche Satellitenbild»): GetMap WITHOUT «TIME» gave the default picture of the server -
+    on EUMETView always the same one (default time / cache of the same URL) - and MoveEye stored it again under the time of the
+    request. Now: ask which picture is the newest, fetch exactly that one (TIME=...) and store it under ITS time."""
+    now = time.time() if now is None else now
+    lay = cfg["sat_layer"]
+    if ":" not in lay or not WX_URL["sat"].endswith("/wms"):
+        return None
+    ws, name = lay.split(":", 1)
+    url = WX_URL["sat"][:-4] + "/" + urllib.parse.quote(ws) + "/" + urllib.parse.quote(name) + "/ows?" + urllib.parse.urlencode(
+        {"service": "WMS", "version": "1.3.0", "request": "GetCapabilities"})
+    req = urllib.request.Request(url, headers={"User-Agent": WX_UA})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        txt = r.read(3 << 20).decode("utf-8", "replace")    # a long list of times: the first 3 MB are enough (the default is in the tag)
+    best = None
+    for m in re.finditer(r"<Dimension\b([^>]*)>([^<]*)", txt):
+        head, body = m.group(1), m.group(2)
+        if not re.search(r"""name\s*=\s*["']time["']""", head, re.I):
+            continue
+        cand = []
+        d = re.search(r"""default\s*=\s*["']([^"']+)["']""", head)
+        if d:
+            cand.append(d.group(1))
+        items = [x.strip() for x in body.split(",") if x.strip()]
+        if items:
+            last = items[-1].split("/")
+            cand.append(last[1] if len(last) >= 2 else last[0])
+        for c in cand:
+            e = wx_iso_epoch(c)
+            if e is not None and e <= now + 3600 and (best is None or e > best[0]):
+                best = (e, c.strip())
+    return best
+
+
+def wx_sat(win, cfg, now=None):
+    """the newest satellite picture (EUMETView WMS, Meteosat) of the window, the borders of the ground map on top.
+    With the time of the picture (wx_sat_newest): fetched only when it is new, stored under its own time. Without (old server,
+    other layer): as before, but stored only when the picture is really different (md5 also after a restart)."""
+    now = time.time() if now is None else now
+    d = os.path.join(wx_dir(), win["key"], "sat")
+    try:
+        newest = wx_sat_newest(cfg, now)
+    except Exception as e:
+        newest = None
+        log_event("sys", f"Weather: satellite times: {e}"[:160])
+    p = {"service": "WMS", "version": "1.3.0", "request": "GetMap", "layers": cfg["sat_layer"], "styles": "",
+         "format": "image/jpeg", "crs": "EPSG:3857", "bbox": "%.1f,%.1f,%.1f,%.1f" % wx_bbox(win), "width": WX_SIZE, "height": WX_SIZE}
+    if newest:
+        t = int(newest[0])
+        WX["sat_time"] = newest[1]
+        if os.path.isfile(os.path.join(d, "%d.jpg" % t)):
+            return 0                                      # this picture is stored already - nothing new on the server
+        p["time"] = newest[1]
+    b, ct = wx_get(WX_URL["sat"] + "?" + urllib.parse.urlencode(p), 30, 4 << 20)
     if "image" not in ct.lower():
         raise ValueError("satellite: " + re.sub(r"<[^>]+>|\s+", " ", b[:400].decode("utf-8", "replace")).strip()[:120])
     md5 = hashlib.md5(b).hexdigest()
-    if md5 == WX["sat_md5"]:
-        return 0                                          # the same picture as before - nothing new
+    mf = os.path.join(d, "letztes.md5")
+    if not newest:
+        if not WX["sat_md5"]:
+            try:
+                with open(mf, encoding="ascii") as f:
+                    WX["sat_md5"] = f.read(40).strip()
+            except OSError:
+                pass
+        if md5 == WX["sat_md5"]:
+            return 0                                      # the same picture as before - nothing new
+        t = int(now // 900 * 900)
     im = cv2.imdecode(np.frombuffer(b, np.uint8), cv2.IMREAD_COLOR)
     if im is None:
         raise ValueError("satellite: no picture")
@@ -276,15 +352,16 @@ def wx_sat(win, cfg):
     ln = cv2.imread(os.path.join(wx_dir(), win["key"], "linien.png"), cv2.IMREAD_UNCHANGED)
     if ln is not None and ln.ndim == 3 and ln.shape[2] == 4 and ln.shape[:2] == im.shape[:2]:
         im = wx_blend(im, ln)
-    t = int(time.time() // 900 * 900)
-    wx_write(os.path.join(wx_dir(), win["key"], "sat", "%d.jpg" % t), cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 82])[1].tobytes())
+    wx_write(os.path.join(d, "%d.jpg" % t), cv2.imencode(".jpg", im, [cv2.IMWRITE_JPEG_QUALITY, 82])[1].tobytes())
     wx_thumb(win, "sat", t, im)
     WX["sat_md5"] = md5
+    wx_write(mf, md5.encode("ascii"))
     return 1
 
 
 def wx_hourly(win, g):
-    """Open-Meteo once per hour: the forecast of the place (7 days) and the wind of 5 × 5 points of the window"""
+    """Open-Meteo once per hour: the forecast of the place (7 days) and the wind + the temperature (4.98.0, the same request -
+    no extra one) of 5 × 5 points of the window"""
     lat, lon = round(float(g[0]), 2), round(float(g[1]), 2)
     q = urllib.parse.urlencode({"latitude": "%.2f" % lat, "longitude": "%.2f" % lon, "timezone": "auto", "forecast_days": 7,
                                 "hourly": "temperature_2m,precipitation,precipitation_probability,wind_gusts_10m,weather_code,cape",
@@ -298,7 +375,7 @@ def wx_hourly(win, g):
     WX["fc"] = fc
     pts = [wx_latlon(win["x0"] + (i + 0.5) * WX_SIZE / 5.0, win["y0"] + (k + 0.5) * WX_SIZE / 5.0) for k in range(5) for i in range(5)]
     q = urllib.parse.urlencode({"latitude": ",".join("%.2f" % p[0] for p in pts), "longitude": ",".join("%.2f" % p[1] for p in pts),
-                                "current": "wind_speed_10m,wind_direction_10m", "wind_speed_unit": "kmh", "timezone": "UTC"})
+                                "current": "wind_speed_10m,wind_direction_10m,temperature_2m", "wind_speed_unit": "kmh", "timezone": "UTC"})
     b, _ct = wx_get(WX_URL["om"] + "?" + q, 20, 2 << 20)
     jj = json.loads(b.decode("utf-8"))
     jj = jj if isinstance(jj, list) else [jj]
@@ -308,6 +385,10 @@ def wx_hourly(win, g):
     dr = [round(float((x.get("current") or {}).get("wind_direction_10m") or 0.0)) for x in jj]
     t = int(time.time() // 3600 * 3600)
     wx_write(os.path.join(wx_dir(), win["key"], "wind", "%d.json" % t), json.dumps({"t": t, "n": 5, "s": s, "d": dr}).encode())
+    c = [(x.get("current") or {}).get("temperature_2m") for x in jj]
+    c = [round(float(v), 1) if isinstance(v, (int, float)) and math.isfinite(v) else None for v in c]
+    if sum(v is not None for v in c) >= 13:                # the temperature map (4.98.0): only with most of the points
+        wx_write(os.path.join(wx_dir(), win["key"], "temp", "%d.json" % t), json.dumps({"t": t, "n": 5, "c": c}).encode())
     return 1
 
 
@@ -533,7 +614,7 @@ def wx_fc_small(fc):
             "hourly": {k: h.get(k) for k in keep if k in h}, "daily": {k: d.get(k) for k in d}}
 
 
-def wx_state(role="admin", wind=None):
+def wx_state(role="admin", wind=None, temp=None):
     cfg = wx_cfg()
     g = gps_now()
     win = WX.get("win") or (wx_window(g) if g else None)
@@ -548,6 +629,12 @@ def wx_state(role="admin", wind=None):
                     st["wind"] = json.load(f)
             except (OSError, ValueError, TypeError):
                 st["wind"] = None
+        if temp:
+            try:
+                with open(os.path.join(wx_dir(), win["key"], "temp", "%d.json" % int(temp)), encoding="utf-8") as f:
+                    st["temp"] = json.load(f)
+            except (OSError, ValueError, TypeError):
+                st["temp"] = None
     st["t"] = {k: int(v) for k, v in WX["t"].items()}
     st["err"] = dict(WX["err"])
     st["fc"] = wx_fc_small(wx_fc())
@@ -616,7 +703,7 @@ def _639zzzzzzzzzzw_routes(app, reply, body):                 # + 639zzzzzzzzzzw
     def api_wetter():
         role = getattr(g, "role", "admin")
         if request.method == "GET":
-            return reply(wx_state(role, request.args.get("wind")))
+            return reply(wx_state(role, request.args.get("wind"), request.args.get("temp")))
         if role != "admin":
             return reply({"ok": False, "error": "not allowed for your user"}, 403)
         code, ans = wx_do(body())
@@ -685,6 +772,7 @@ _HX_WX = {
     "Wind at the place": ("Wind am Standort", "Vent sur place", "Vento sul posto", "Vent al lieu"),
     "from": ("aus", "de", "da", "da"),
     "Temperature": ("Temperatur", "Température", "Temperatura", "Temperatura"),
+    "Temperature at the place": ("Temperatur am Standort", "Température sur place", "Temperatura sul posto", "Temperatura al lieu"),
     "Rain": ("Regen", "Pluie", "Pioggia", "Plievgia"),
     "Gusts": ("Böen", "Rafales", "Raffiche", "Buffads"),
     "Thunderstorm risk": ("Gewitterrisiko", "Risque d’orage", "Rischio di temporale", "Ristga da tempesta"),
@@ -818,9 +906,10 @@ TK_MORE_PAGES.append(("⛅", "Weather", wx_tk_open))             # the window (5
 _HELP_WX = {
     "de": ('<section id="wetter" data-icon="⛅"><h2>Wetter</h2><ul>'
            '<li><b>Wo:</b> Mehr → Unterwegs → «⛅ Wetter» (am PC / iPad als Kachel neben Rucksack und Claude); im Pi-Fenster Mehr → «⛅ Wetter ↗».</li>'
-           '<li><b>Karten:</b> 🌧 Regenradar, 🛰 Satellit / Wolken, 💨 Wind (animiert, Farbe = Stärke), 📈 Vorhersage (Temperatur, Regen, Böen, ⚡ Gewitterrisiko '
+           '<li><b>Karten:</b> 🌧 Regenradar, 🌡 Temperatur (farbige Karte mit °C, stündlich, ▶ spielt die Stunden ab), 🛰 Satellit / Wolken, 💨 Wind (animiert, Farbe = Stärke), 📈 Vorhersage (Temperatur, Regen, Böen, ⚡ Gewitterrisiko '
            'der nächsten 7 Tage). Der Punkt in der Mitte ist dein Standort (GPS, Handy oder Einstellungen › Einrichtung).</li>'
-           '<li><b>Verlauf:</b> MoveEye speichert die Karten selbst – Radar alle 10 Min., Satellit alle 15 Min., Wind stündlich – und behält sie 7 Tage '
+           '<li><b>Ein Tag genau:</b> in der Vorhersage einen Tag antippen – die Kurve zeigt nur diesen Tag (0–24 Uhr) mit einer Liste alle 3 Std. (Wetter, °C, Regen, stärkste Böe); «‹ 7 Tage» bringt die Übersicht zurück.</li>'
+           '<li><b>Verlauf:</b> MoveEye speichert die Karten selbst – Radar alle 10 Min., Satellit alle 15 Min., Wind und Temperatur stündlich – und behält sie 7 Tage '
            '(ab Werk höchstens 150 MB, das Älteste geht zuerst). «2 Std. / 24 Std. / 7 Tage» wählt den Zeitraum, ▶ spielt ab, der Schieber und die '
            'Vorschaubilder springen zu einer Zeit. Ohne Internet: Lücken; die Seite zeigt die letzten Bilder und «Offline».</li>'
            '<li><b>Ab Werk aus:</b> «Einschalten» zeigt zuerst den Hinweis «Dein Standort (ca. 1 km) geht an die Wetterdienste» – die Kartendienste sind nur für den privaten Gebrauch gratis. Danach laufen Karten und Warnungen immer, auch wenn die Seite zu ist (Pi-Fenster: Hinweis beim ersten Öffnen).</li>'
@@ -832,9 +921,10 @@ _HELP_WX = {
            'dafür den ungefähren Standort (auf ca. 1 km gerundet, beim Radar nur die Kartenkachel). Nur für den privaten Gebrauch.</li></ul></section>'),
     "en": ('<section id="wetter" data-icon="⛅"><h2>Weather</h2><ul>'
            '<li><b>Where:</b> More → On the go → «⛅ Weather» (on a PC / iPad a tile next to the backpack and Claude); in the Pi window More → «⛅ Weather ↗».</li>'
-           '<li><b>Maps:</b> 🌧 rain radar, 🛰 satellite / clouds, 💨 wind (animated, colour = strength), 📈 forecast (temperature, rain, gusts, ⚡ thunderstorm risk '
+           '<li><b>Maps:</b> 🌧 rain radar, 🌡 temperature (colour map with °C, every hour, ▶ plays the hours), 🛰 satellite / clouds, 💨 wind (animated, colour = strength), 📈 forecast (temperature, rain, gusts, ⚡ thunderstorm risk '
            'of the next 7 days). The dot in the middle is your place (GPS, phone or Settings › Setup).</li>'
-           '<li><b>History:</b> MoveEye stores the maps itself – radar every 10 min, satellite every 15 min, wind every hour – and keeps them 7 days '
+           '<li><b>One day in detail:</b> tap a day in the forecast – the chart shows only this day (0–24 h) with a list every 3 hours (weather, °C, rain, strongest gust); «‹ 7 days» brings the overview back.</li>'
+           '<li><b>History:</b> MoveEye stores the maps itself – radar every 10 min, satellite every 15 min, wind and temperature every hour – and keeps them 7 days '
            '(at most 150 MB by default, the oldest goes first). «2 h / 24 h / 7 days» chooses the period, ▶ plays, the slider and the previews jump '
            'to a time. Without internet: gaps; the page shows the last pictures and «Offline».</li>'
            '<li><b>Off by default:</b> «Switch on» first shows the hint «Your location (about 1 km) goes to the weather services» – the map services are free only for private use. Then maps and warnings always run, also when the page is closed (Pi window: the hint when opening it).</li>'
@@ -846,9 +936,10 @@ _HELP_WX = {
            'MoveEye sends the approximate place (rounded to about 1 km, for the radar only the map tile). For private use only.</li></ul></section>'),
     "fr": ('<section id="wetter" data-icon="⛅"><h2>Météo</h2><ul>'
            '<li><b>Où :</b> Plus → En route → «⛅ Météo» (sur PC / iPad une tuile à côté du sac à dos et de Claude) ; dans la fenêtre du Pi Plus → «⛅ Météo ↗».</li>'
-           '<li><b>Cartes :</b> 🌧 radar de pluie, 🛰 satellite / nuages, 💨 vent (animé, couleur = force), 📈 prévisions (température, pluie, rafales, ⚡ risque '
+           '<li><b>Cartes :</b> 🌧 radar de pluie, 🌡 température (carte en couleurs avec °C, chaque heure, ▶ fait défiler les heures), 🛰 satellite / nuages, 💨 vent (animé, couleur = force), 📈 prévisions (température, pluie, rafales, ⚡ risque '
            'd’orage des 7 prochains jours). Le point au milieu est ton emplacement.</li>'
-           '<li><b>Historique :</b> MoveEye enregistre les cartes lui-même – radar toutes les 10 min, satellite toutes les 15 min, vent chaque heure – et '
+           '<li><b>Un jour en détail :</b> touche un jour dans les prévisions – la courbe ne montre que ce jour (0–24 h) avec une liste toutes les 3 heures (temps, °C, pluie, rafale la plus forte) ; « ‹ 7 jours » ramène l’aperçu.</li>'
+           '<li><b>Historique :</b> MoveEye enregistre les cartes lui-même – radar toutes les 10 min, satellite toutes les 15 min, vent et température chaque heure – et '
            'les garde 7 jours (au plus 150 Mo par défaut). «2 h / 24 h / 7 jours» choisit la période, ▶ lit, le curseur et les aperçus sautent à une heure. '
            'Sans internet : des lacunes ; la page montre les dernières images et «Hors ligne».</li>'
            '<li><b>Désactivé par défaut :</b> «Activer» montre d’abord le message «Ton emplacement (env. 1 km) est envoyé aux services météo» – les services de cartes ne sont gratuits que pour un usage privé.</li>'
@@ -859,9 +950,10 @@ _HELP_WX = {
            'envoie l’emplacement approximatif (arrondi à env. 1 km). Usage privé seulement.</li></ul></section>'),
     "it": ('<section id="wetter" data-icon="⛅"><h2>Meteo</h2><ul>'
            '<li><b>Dove:</b> Altro → In viaggio → «⛅ Meteo» (su PC / iPad una tessera accanto allo zaino e a Claude); nella finestra del Pi Altro → «⛅ Meteo ↗».</li>'
-           '<li><b>Mappe:</b> 🌧 radar pioggia, 🛰 satellite / nuvole, 💨 vento (animato, colore = intensità), 📈 previsioni (temperatura, pioggia, raffiche, ⚡ rischio '
+           '<li><b>Mappe:</b> 🌧 radar pioggia, 🌡 temperatura (mappa a colori con °C, ogni ora, ▶ fa scorrere le ore), 🛰 satellite / nuvole, 💨 vento (animato, colore = intensità), 📈 previsioni (temperatura, pioggia, raffiche, ⚡ rischio '
            'di temporale dei prossimi 7 giorni). Il punto al centro è la tua posizione.</li>'
-           '<li><b>Cronologia:</b> MoveEye salva le mappe da solo – radar ogni 10 min, satellite ogni 15 min, vento ogni ora – e le conserva 7 giorni '
+           '<li><b>Un giorno nel dettaglio:</b> tocca un giorno nelle previsioni – la curva mostra solo quel giorno (0–24) con un elenco ogni 3 ore (tempo, °C, pioggia, raffica più forte); «‹ 7 giorni» riporta la panoramica.</li>'
+           '<li><b>Cronologia:</b> MoveEye salva le mappe da solo – radar ogni 10 min, satellite ogni 15 min, vento e temperatura ogni ora – e le conserva 7 giorni '
            '(al massimo 150 MB di serie). «2 h / 24 h / 7 giorni» sceglie il periodo, ▶ riproduce, il cursore e le anteprime saltano a un’ora. '
            'Senza internet: lacune; la pagina mostra le ultime immagini e «Offline».</li>'
            '<li><b>Disattivato di serie:</b> «Attiva» mostra prima l’avviso «La tua posizione (circa 1 km) va ai servizi meteo» – i servizi di mappe sono gratuiti solo per uso privato.</li>'
@@ -872,9 +964,10 @@ _HELP_WX = {
            'invia la posizione approssimativa (arrotondata a circa 1 km). Solo per uso privato.</li></ul></section>'),
     "rm": ('<section id="wetter" data-icon="⛅"><h2>Aura</h2><ul>'
            '<li><b>Nua:</b> Dapli → Sin viadi → «⛅ Aura» (sin il PC / iPad ina chaschella sper il satgados e Claude); en la fanestra dal Pi Dapli → «⛅ Aura ↗».</li>'
-           '<li><b>Chartas:</b> 🌧 radar da plievgia, 🛰 satellit / nivels, 💨 vent (animà, colur = forza), 📈 prognosa (temperatura, plievgia, buffads, ⚡ ristga '
+           '<li><b>Chartas:</b> 🌧 radar da plievgia, 🌡 temperatura (charta en colurs cun °C, mintga ura, ▶ mussa las uras ina suenter l’autra), 🛰 satellit / nivels, 💨 vent (animà, colur = forza), 📈 prognosa (temperatura, plievgia, buffads, ⚡ ristga '
            'da tempesta dals proxims 7 dis). Il punct en il center è tes lieu.</li>'
-           '<li><b>Istorgia:</b> MoveEye memorisescha las chartas sez – radar mintga 10 min., satellit mintga 15 min., vent mintga ura – e las tegna 7 dis '
+           '<li><b>In di en detagl:</b> tutga in di en la prognosa – la curva mussa mo quest di (0–24 uras) cun ina glista mintga 3 uras (aura, °C, plievgia, il buffad il pli ferm); «‹ 7 dis» porta enavos la survista.</li>'
+           '<li><b>Istorgia:</b> MoveEye memorisescha las chartas sez – radar mintga 10 min., satellit mintga 15 min., vent e temperatura mintga ura – e las tegna 7 dis '
            '(il pli 150 MB da fabrica). «2 uras / 24 uras / 7 dis» tscherna la perioda, ▶ fa ir, il cursur ed ils maletgs pitschens sautan ad in temp. '
            'Senza internet: largias; la pagina mussa ils ultims maletgs ed «Offline».</li>'
            '<li><b>Da fabrica deactivà:</b> «Activar» mussa l’emprim l’avis «Tes lieu (ca. 1 km) va als servetschs da l’aura» – ils servetschs da chartas èn gratuits mo per il diever privat.</li>'
@@ -953,6 +1046,9 @@ def wx_selftest():
         WX["cool"].clear(); WX["cool"].update(cool); WX["once"] = once
         WX["rain"].clear(); WX["rain"].extend(rain); WX["warns"].clear(); WX["warns"].extend(warns)
     assert 'href="/wetter"' in MORE_PAGE and 'id="wetter"' in HELP_PAGE and "/*WXDE*/" in WX_PAGE
+    assert wx_iso_epoch("2026-12-15T18:10:00.000Z") == 1797358200 and wx_iso_epoch("2026-12-15T18:10Z") == 1797358200 and wx_iso_epoch("x") is None
+    assert "temp" in WX_KINDS and 'data-k="temp"' in WX_PAGE and WX_PAGE.index('data-k="radar"') < WX_PAGE.index('data-k="temp"') < WX_PAGE.index('data-k="sat"')
+    assert 'id="wx-fc7"' in WX_PAGE and 'id="wx-hours"' in WX_PAGE
     _tm = dict((g_, ms_) for g_, _t, ms_ in MORE_GROUPS)["travel"]
     assert _tm.index('href="/wetter"') == _tm.index('href="/claude"') + 1, _tm
     assert ("⛅", "Weather", wx_tk_open) in TK_MORE_PAGES and not WX_DEF["on"] and not (WX_DEF["thunder"] or WX_DEF["rain"] or WX_DEF["frost"])
@@ -976,8 +1072,8 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
 .wx-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600;margin:0 0 4px}
 #wx-title{margin:0 0 6px;font-size:20px}
 .wx-stat{font-size:13px;color:var(--mut);margin:0 0 10px;overflow-wrap:anywhere}.wx-stat.warn{color:var(--yel)}
-.wx-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
-.wx-seg button{min-height:46px;font:inherit;font-size:13px;padding:2px 3px;overflow-wrap:normal;word-break:normal;hyphens:auto;line-height:1.15}
+.wx-seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 10px}
+.wx-seg button{min-height:46px;font:inherit;font-size:12px;padding:2px 1px;overflow-wrap:normal;word-break:normal;hyphens:auto;line-height:1.15}
 .wx-seg button.sel{outline:2px solid var(--txt);outline-offset:-3px}
 .wx-map{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#0d1a26;border:1px solid var(--line)}
 .wx-map img,.wx-map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1002,6 +1098,15 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
 .wx-day{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:6px 2px;text-align:center;font-size:12px;line-height:1.35;min-width:0}
 .wx-day b{display:block;font-size:13px}.wx-day .ic{font-size:20px;display:block}.wx-day .mx{color:#ff9f43;font-weight:700}.wx-day .mn{color:#6cb6ff}
 .wx-day .pr{color:var(--mut);font-size:11px;display:block}
+button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-height:44px}
+.wx-day.sel{outline:2px solid var(--acc);outline-offset:-2px}
+.wx-fcd{display:flex;align-items:center;gap:10px;margin:0 0 8px}.wx-fcd[hidden]{display:none}.wx-fcd button{min-height:40px}.wx-fcd b{font-size:15px}
+.wx-hours{list-style:none;margin:8px 0 0;padding:0;font-size:13px;font-variant-numeric:tabular-nums}
+.wx-hours li{display:grid;grid-template-columns:4.6em 1.8em 3.2em minmax(0,1fr) minmax(0,1.3fr);gap:6px;align-items:center;padding:5px 2px;border-top:1px solid var(--line)}
+.wx-hours .mx{color:#ff9f43;font-weight:700}.wx-hours .rn{color:#3d9bff}.wx-hours .gu{color:var(--mut)}
+.wx-legend i.wx-tbar{display:block;width:100%;height:10px;border-radius:5px;margin:0}
+@media(max-width:520px){.wx-seg{gap:4px}.wx-seg button{font-size:11px;letter-spacing:-.2px;padding:2px 0;overflow-wrap:anywhere}.wx-seg button span{display:block}}
+.wx-tleg{flex:1 1 100%;display:flex;flex-direction:column;gap:2px}.wx-tleg span{display:flex;justify-content:space-between}
 #wx-chart{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .wx-card{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:14px 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);
   color:var(--txt);cursor:pointer;font:inherit;width:100%;text-align:left;box-sizing:border-box}
@@ -1035,6 +1140,7 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
   <div class="wx-stat" id="wx-stat"></div>
   <div class="wx-seg" id="wx-tabs" role="tablist">
     <button type="button" data-k="radar" role="tab">🌧 <span data-i18n="Rain radar">Rain radar</span></button>
+    <button type="button" data-k="temp" role="tab">🌡 <span data-i18n="Temperature">Temperature</span></button>
     <button type="button" data-k="sat" role="tab">🛰 <span data-i18n="Satellite">Satellite</span></button>
     <button type="button" data-k="wind" role="tab">💨 <span data-i18n="Wind">Wind</span></button>
     <button type="button" data-k="fc" role="tab">📈 <span data-i18n="Forecast">Forecast</span></button>
@@ -1049,9 +1155,11 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
   </section>
   <section id="wx-fcbox" hidden>
     <div class="wx-days" id="wx-days"></div>
+    <div class="wx-fcd" id="wx-fcd" hidden><button type="button" class="sec" id="wx-fc7">‹ <span data-i18n="7 days">7 days</span></button><b id="wx-fcdt"></b></div>
     <svg id="wx-chart" viewBox="0 0 720 320" role="img" aria-label="Forecast"></svg>
     <div class="wx-legend"><span><i style="background:#ff9f43"></i><span data-i18n="Temperature">Temperature</span></span><span><i style="background:#3d9bff"></i><span data-i18n="Rain">Rain</span></span>
       <span><i style="background:#9aa6b2"></i><span data-i18n="Gusts">Gusts</span></span><span>⚡ <span data-i18n="Thunderstorm risk">Thunderstorm risk</span></span></div>
+    <ul class="wx-hours" id="wx-hours" hidden></ul>
   </section>
   <button type="button" class="wx-card" id="wx-open" hidden><i>🔔</i><span><b data-i18n="Warnings & storage">Warnings & storage</b><small id="wx-open-s"></small></span><span class="ar">›</span></button>
   <section id="wx-set" hidden></section>
@@ -1076,17 +1184,17 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
     if (!r.ok) { toast(t(r.error || "not possible")); return false; }
     S = r.state; stat(); paintSet(); setTimeout(refresh, 6000); return true;
   }
-  let S = null, K = "radar", RANGE = 7200, IDX = -1, PLAY = null, WIND = {}, ANIM = null, FIRST = true;
+  let S = null, K = "radar", RANGE = 7200, IDX = -1, PLAY = null, WIND = {}, TEMP = {}, ANIM = null, FIRST = true, DAY = null;
   $i("wx-back").textContent = "‹ " + t("More"); $i("wx-title").textContent = "⛅ " + t("Weather");
   $i("wx-src").innerHTML = "";
   (function src() {
     const p = $i("wx-src"); p.append(t("Sources") + ": ");
     const L = [["🌧 RainViewer", "https://www.rainviewer.com/"], ["🛰 © EUMETSAT " + new Date().getFullYear() + " (Meteosat, CC BY 4.0)", "https://view.eumetsat.int/"],
-               ["💨📈 Open-Meteo.com (CC BY 4.0)", "https://open-meteo.com/"], ["🗺 NASA GIBS (Blue Marble)", "https://www.earthdata.nasa.gov/gibs"]];
+               ["💨🌡📈 Open-Meteo.com (CC BY 4.0)", "https://open-meteo.com/"], ["🗺 NASA GIBS (Blue Marble)", "https://www.earthdata.nasa.gov/gibs"]];
     L.forEach(([n, u], i) => { const a = el("a", "", n); a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; p.append(a); if (i < L.length - 1) p.append(" · "); });
   })();
-  async function load(wind) {
-    try { const r = await fetch("/api/wetter" + (wind ? "?wind=" + wind : ""), {cache: "no-store"}); return await r.json(); } catch (e) { return null; }
+  async function load(q) {                                        // q: "wind=<t>" / "temp=<t>" - the values of one hour
+    try { const r = await fetch("/api/wetter" + (q ? "?" + q : ""), {cache: "no-store"}); return await r.json(); } catch (e) { return null; }
   }
   function frames() {
     const all = (S && S.frames && S.frames[K]) || [];
@@ -1116,10 +1224,16 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
     if (K === "radar") [["#a6e3ff", "Light"], ["#3d9bff", "Medium"], ["#0b3fbf", "Heavy"]].forEach(([c]) => { const s = el("span"); const i = el("i"); i.style.background = c; s.append(i); L.append(s); });
     if (K === "wind") [["#6cb6ff", "0–20"], ["#7ee08a", "20–40"], ["#ffd166", "40–60"], ["#ff6b6b", "60+"]].forEach(([c, n]) => { const s = el("span"); const i = el("i"); i.style.background = c; s.append(i, n + " km/h"); L.append(s); });
     if (K === "radar") { const s = el("span", "", "🌧 " + t("Rain radar")); L.append(s); }
+    if (K === "temp") {                                            // the colour scale with °C (like the map)
+      const w = el("div", "wx-tleg"), bar = el("i", "wx-tbar"), lab = el("span");
+      bar.style.background = "linear-gradient(90deg," + TCOL.map(([v, c]) => "rgb(" + c.join(",") + ") " + ((v - TCOL[0][0]) / (TCOL[TCOL.length - 1][0] - TCOL[0][0]) * 100).toFixed(1) + "%").join(",") + ")";
+      TCOL.forEach(([v]) => lab.append(el("small", "", v + "°")));
+      w.append(bar, lab); L.append(w);
+    }
   }
   function thumbs() {
     const box = $i("wx-th"), F = frames(); box.textContent = "";
-    if (K === "wind" || !F.length) return;
+    if (K === "wind" || K === "temp" || !F.length) return;
     const n = Math.min(8, F.length), seen = new Set();
     for (let k = 0; k < n; k++) {
       const j = n === 1 ? F.length - 1 : Math.round(k * (F.length - 1) / (n - 1)); if (seen.has(j)) continue; seen.add(j);
@@ -1140,13 +1254,36 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
     em.hidden = true; IDX = Math.max(0, Math.min(F.length - 1, j)); sl.value = IDX; cap.textContent = dhm(F[IDX]);
     base.hidden = !S.base || K === "sat"; if (!base.hidden && !base.src.endsWith("/basis.jpg")) base.src = "/wetter/bild/" + S.win.key + "/basis/basis.jpg";
     document.querySelectorAll("#wx-th button").forEach(b => b.classList.toggle("sel", +b.dataset.j === IDX));
-    if (K === "wind") {
+    if (K === "wind" || K === "temp") {
       img.hidden = true; cv.hidden = false;
-      const tt = F[IDX]; if (!WIND[tt]) { const j2 = await load(tt); WIND[tt] = j2 && j2.wind; } windGo(WIND[tt]);
+      const k0 = K, C = K === "wind" ? WIND : TEMP, tt = F[IDX];
+      if (!C[tt]) { const j2 = await load(K + "=" + tt); C[tt] = j2 && j2[k0]; }
+      if (K !== k0) return;                                        // another tab meanwhile
+      if (K === "wind") windGo(C[tt]); else { windStop(); tempGo(C[tt]); }
     } else {
       cv.hidden = true; windStop(); img.hidden = false; img.src = pic(K, F[IDX]);
       const nx = F[IDX + 1]; if (nx) { const p = new Image(); p.src = pic(K, nx); }
     }
+  }
+  // ---- temperature: a colour map over the ground map (5 × 5 points of Open-Meteo, bilinear, 4.98.0) -----------------------------
+  const TCOL = [[-20, [94, 60, 153]], [-10, [44, 123, 182]], [0, [171, 217, 233]], [10, [166, 217, 106]], [20, [253, 174, 97]], [30, [215, 48, 39]], [40, [120, 0, 40]]];
+  const tcol = v => { if (v <= TCOL[0][0]) return TCOL[0][1]; for (let i = 1; i < TCOL.length; i++) if (v <= TCOL[i][0]) { const [a, A] = TCOL[i - 1], [b, B] = TCOL[i], f = (v - a) / (b - a); return A.map((x, k) => Math.round(x + (B[k] - x) * f)); } return TCOL[TCOL.length - 1][1]; };
+  function tempGo(T) {
+    const cv = $i("wx-cv"), map = $i("wx-map"), dpr = Math.min(2, devicePixelRatio || 1), Wd = map.clientWidth, H = map.clientHeight;
+    cv.width = Wd * dpr; cv.height = H * dpr; const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, Wd, H);
+    if (!T || !T.c) { $i("wx-cap").textContent = ""; return; }
+    const n = T.n || 5, ok = T.c.filter(v => v != null), mean = ok.length ? ok.reduce((a, b) => a + b, 0) / ok.length : 0, A = T.c.map(v => v == null ? mean : v);
+    const at = (x, y) => { const gx = Math.max(0, Math.min(n - 1.001, x * n - .5)), gy = Math.max(0, Math.min(n - 1.001, y * n - .5)), i = Math.floor(gx), k = Math.floor(gy), fx = gx - i, fy = gy - k;
+      return A[k * n + i] * (1 - fx) * (1 - fy) + A[k * n + i + 1] * fx * (1 - fy) + A[(k + 1) * n + i] * (1 - fx) * fy + A[(k + 1) * n + i + 1] * fx * fy; };
+    const R = 48, off = document.createElement("canvas"); off.width = off.height = R; const oc = off.getContext("2d"), id = oc.createImageData(R, R);
+    for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) { const col = tcol(at((x + .5) / R, (y + .5) / R)), o = (y * R + x) * 4; id.data[o] = col[0]; id.data[o + 1] = col[1]; id.data[o + 2] = col[2]; id.data[o + 3] = 150; }
+    oc.putImageData(id, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(off, 0, 0, Wd, H);
+    c.font = "600 13px system-ui,sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,.6)"; c.fillStyle = "#fff";
+    const w = S.win, here = at(w.px / w.size, w.py / w.size), pxp = w.px / w.size * Wd, pyp = w.py / w.size * H;
+    for (let b = 0; b < n; b += 2) for (let a = 0; a < n; a += 2) { const v = T.c[b * n + a]; if (v == null) continue; const x = (a + .5) / n * Wd, y = (b + .5) / n * H, s = Math.round(v) + "°";
+      if (Math.hypot(x - pxp, y - pyp) < 26) continue;              // not under the dot of the place (its value is in the caption)
+      c.strokeText(s, x, y); c.fillText(s, x, y); }
+    $i("wx-cap").textContent = dhm(T.t) + " · " + t("Temperature at the place") + ": " + Math.round(here) + " °C";
   }
   // ---- wind: particles over the map (5 × 5 points of Open-Meteo, bilinear) -------------------------------------------------------
   function windStop() { if (ANIM) cancelAnimationFrame(ANIM); ANIM = null; }
@@ -1191,44 +1328,59 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
     if (PLAY) { stop(); return; }
     const F = frames(); if (F.length < 2) return; const st = Math.max(1, Math.ceil(F.length / 60));
     let j = IDX >= F.length - 1 ? 0 : IDX; $i("wx-play").textContent = "⏸"; $i("wx-play").setAttribute("aria-label", t("Pause"));
-    PLAY = setInterval(() => { j += st; if (j >= F.length) { j = F.length - 1; show(j); stop(); return; } show(j); }, K === "wind" ? 1200 : 450);
+    PLAY = setInterval(() => { j += st; if (j >= F.length) { j = F.length - 1; show(j); stop(); return; } show(j); }, K === "wind" || K === "temp" ? 1200 : 450);
   };
   $i("wx-sl").oninput = e => { stop(); show(+e.target.value); };
   document.querySelectorAll("#wx-rng button").forEach(b => b.onclick = () => { stop(); RANGE = +b.dataset.r; paintRange(); thumbs(); show(frames().length - 1); });
   function paintRange() { document.querySelectorAll("#wx-rng button").forEach(b => { b.classList.toggle("sel", +b.dataset.r === RANGE); b.classList.toggle("sec", +b.dataset.r !== RANGE); }); }
   // ---- forecast chart (SVG) ------------------------------------------------------------------------------------------------------------
-  function fc() {
-    const F = S && S.fc, box = $i("wx-days"), sv = $i("wx-chart"); box.textContent = ""; sv.textContent = "";
+  function fc() {                                                 // 4.98.0: a tapped day = only this day (0-24 h) + a list of hours
+    const F = S && S.fc, box = $i("wx-days"), sv = $i("wx-chart"), hl = $i("wx-hours"); box.textContent = ""; sv.textContent = ""; hl.textContent = "";
     const NS = "http://www.w3.org/2000/svg", E = (n, a, txt) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; sv.appendChild(e); return e; };
-    if (!F || !F.hourly || !F.hourly.time) { E("text", {x: 360, y: 160, "text-anchor": "middle", fill: "currentColor", "font-size": 16}, t("No pictures yet - MoveEye fetches them in the background (every 10-15 minutes).").split(" - ")[0]); return; }
-    const D = F.daily || {};
+    if (!F || !F.hourly || !F.hourly.time) { DAY = null; $i("wx-fcd").hidden = true; hl.hidden = true; E("text", {x: 360, y: 160, "text-anchor": "middle", fill: "currentColor", "font-size": 16}, t("No pictures yet - MoveEye fetches them in the background (every 10-15 minutes).").split(" - ")[0]); return; }
+    const D = F.daily || {}, h = F.hourly;
+    if (DAY && !h.time.some(s => s.slice(0, 10) === DAY)) DAY = null;
+    const dname = (d, o) => new Date(d + "T12:00").toLocaleDateString(LOC(), o);
     (D.time || []).slice(0, 7).forEach((d, i) => {
-      const c = el("div", "wx-day"), dt = new Date(d + "T12:00");
-      c.append(el("b", "", dt.toLocaleDateString(LOC(), {weekday: "short"})), el("span", "ic", icon((D.weather_code || [])[i])));
+      const c = el("button", "wx-day" + (DAY === d ? " sel" : "")); c.type = "button"; c.setAttribute("aria-pressed", DAY === d ? "true" : "false");
+      c.append(el("b", "", dname(d, {weekday: "short"})), el("span", "ic", icon((D.weather_code || [])[i])));
       const mx = el("span", "mx", Math.round((D.temperature_2m_max || [])[i]) + "°"), mn = el("span", "mn", " " + Math.round((D.temperature_2m_min || [])[i]) + "°");
-      c.append(mx, mn, el("span", "pr", (Math.round(((D.precipitation_sum || [])[i] || 0) * 10) / 10) + " mm")); box.append(c);
+      c.append(mx, mn, el("span", "pr", (Math.round(((D.precipitation_sum || [])[i] || 0) * 10) / 10) + " mm"));
+      c.onclick = () => { DAY = DAY === d ? null : d; fc(); }; box.append(c);
     });
-    const h = F.hourly, T = h.temperature_2m || [], P = h.precipitation || [], G = h.wind_gusts_10m || [], C = h.weather_code || [], CA = h.cape || [], n = h.time.length;
+    $i("wx-fcd").hidden = !DAY; if (DAY) $i("wx-fcdt").textContent = dname(DAY, {weekday: "long", day: "numeric", month: "numeric"});
+    const IX = h.time.map((s, i) => i).filter(i => !DAY || h.time[i].slice(0, 10) === DAY), pick = A => IX.map(i => (A || [])[i]);
+    const TM = pick(h.time), T = pick(h.temperature_2m), P = pick(h.precipitation), G = pick(h.wind_gusts_10m), C = pick(h.weather_code), CA = pick(h.cape), n = TM.length;
     const VW = Math.max(320, Math.min(900, Math.round(sv.getBoundingClientRect().width) || 720)); sv.setAttribute("viewBox", "0 0 " + VW + " 320");
-    const X0 = 40, X1 = VW - 44, Y0 = 34, Y1 = 260, x = i => X0 + (X1 - X0) * i / Math.max(1, n - 1);
+    const X0 = 40, X1 = VW - 44, Y0 = 34, Y1 = 260, span = DAY ? 24 : Math.max(1, n - 1), x = i => X0 + (X1 - X0) * i / span;
     const tv = T.filter(v => v != null), tmin = Math.floor(Math.min(...tv) / 5) * 5 - 5, tmax = Math.ceil(Math.max(...tv) / 5) * 5 + 5;
     const ty = v => Y1 - (v - tmin) / (tmax - tmin) * (Y1 - Y0), gmax = Math.max(60, ...G.filter(v => v != null)), gy = v => Y1 - v / gmax * (Y1 - Y0);
-    const pmax = Math.max(4, ...P.filter(v => v != null)), ph = v => v / pmax * 90;
+    const pmax = Math.max(4, ...P.filter(v => v != null)), ph = v => v / pmax * 90, bw = DAY ? Math.max(4, (X1 - X0) / 24 * .55) : 3.2;
+    const thr = i => [95, 96, 99].includes(C[i]) || (CA[i] != null && CA[i] >= (S.cape || 1500));
     for (let v = tmin; v <= tmax; v += 5) { E("line", {x1: X0, x2: X1, y1: ty(v), y2: ty(v), stroke: "currentColor", "stroke-opacity": .12}); E("text", {x: X0 - 6, y: ty(v) + 4, "text-anchor": "end", "font-size": 11, fill: "#ff9f43"}, v + "°"); }
     E("text", {x: X1 + 6, y: Y0 + 4, "font-size": 11, fill: "#9aa6b2"}, Math.round(gmax)); E("text", {x: X1 + 6, y: Y0 + 16, "font-size": 9, fill: "#9aa6b2"}, "km/h");
-    h.time.forEach((s, i) => {
-      if (s.slice(11, 13) === "00" && i) { E("line", {x1: x(i), x2: x(i), y1: Y0 - 10, y2: Y1, stroke: "currentColor", "stroke-opacity": .25}); }
-      if (s.slice(11, 13) === "12") E("text", {x: x(i), y: Y1 + 28, "text-anchor": "middle", "font-size": 12, fill: "currentColor"}, new Date(s.slice(0, 10) + "T12:00").toLocaleDateString(LOC(), VW >= 520 ? {weekday: "short", day: "numeric"} : {weekday: "short"}));
-      const p = P[i] || 0; if (p > 0) E("rect", {x: x(i) - 1.6, y: Y1 - ph(p), width: 3.2, height: ph(p), fill: "#3d9bff", "fill-opacity": .8});
-      const thr = [95, 96, 99].includes(C[i]) || (CA[i] != null && CA[i] >= (S.cape || 1500));
-      if (thr && (i === 0 || !([95, 96, 99].includes(C[i - 1]) || (CA[i - 1] != null && CA[i - 1] >= (S.cape || 1500))))) E("text", {x: x(i), y: Y0 - 12, "text-anchor": "middle", "font-size": 14}, "⚡");
+    if (DAY) for (let hh = 0; hh <= 24; hh += 3) { E("line", {x1: x(hh), x2: x(hh), y1: Y0 - 10, y2: Y1, stroke: "currentColor", "stroke-opacity": hh % 12 ? .08 : .22}); E("text", {x: x(hh), y: Y1 + 22, "text-anchor": "middle", "font-size": 12, fill: "currentColor"}, String(hh).padStart(2, "0")); }
+    TM.forEach((s, i) => {
+      if (!DAY && s.slice(11, 13) === "00" && i) { E("line", {x1: x(i), x2: x(i), y1: Y0 - 10, y2: Y1, stroke: "currentColor", "stroke-opacity": .25}); }
+      if (!DAY && s.slice(11, 13) === "12") E("text", {x: x(i), y: Y1 + 28, "text-anchor": "middle", "font-size": 12, fill: "currentColor"}, dname(s.slice(0, 10), VW >= 520 ? {weekday: "short", day: "numeric"} : {weekday: "short"}));
+      const p = P[i] || 0, xi = DAY ? x(i + .5) : x(i); if (p > 0) E("rect", {x: xi - bw / 2, y: Y1 - ph(p), width: bw, height: ph(p), fill: "#3d9bff", "fill-opacity": .8});
+      if (thr(i) && (i === 0 || !thr(i - 1))) E("text", {x: xi, y: Y0 - 12, "text-anchor": "middle", "font-size": 14}, "⚡");
     });
     const line = (A, f, col, dash) => { let d = ""; A.forEach((v, i) => { if (v == null) return; d += (d ? "L" : "M") + x(i).toFixed(1) + "," + f(v).toFixed(1); }); E("path", Object.assign({d, fill: "none", stroke: col, "stroke-width": 2.2, "stroke-linejoin": "round"}, dash ? {"stroke-dasharray": "5 4", "stroke-width": 1.6} : {})); };
     line(G, gy, "#9aa6b2", true); line(T, ty, "#ff9f43");
-    const now = Date.now() / 1000, i0 = h.time.findIndex(s => Date.parse(s + ":00Z") / 1000 - (F.off || 0) > now);
-    if (i0 > 0) { E("line", {x1: x(i0), x2: x(i0), y1: Y0 - 10, y2: Y1, stroke: "#ff4d4d", "stroke-width": 1.5}); }
+    const now = Date.now() / 1000, ep = s => Date.parse(s + ":00Z") / 1000 - (F.off || 0);
+    if (DAY) { const e0 = ep(DAY + "T00:00"), fr = (now - e0) / 3600; if (fr > 0 && fr < 24) E("line", {x1: x(fr), x2: x(fr), y1: Y0 - 10, y2: Y1, stroke: "#ff4d4d", "stroke-width": 1.5}); }
+    else { const i0 = TM.findIndex(s => ep(s) > now); if (i0 > 0) { E("line", {x1: x(i0), x2: x(i0), y1: Y0 - 10, y2: Y1, stroke: "#ff4d4d", "stroke-width": 1.5}); } }
     E("line", {x1: X0, x2: X1, y1: Y1, y2: Y1, stroke: "currentColor", "stroke-opacity": .35});
+    hl.hidden = !DAY; if (!DAY) return;
+    for (let i = 0; i < n; i += 3) {                                // every 3 hours: the hour, the worst weather, °C, rain (sum), the strongest gust
+      const B = [i, i + 1, i + 2].filter(k => k < n), hh = TM[i].slice(11, 13), he = String(Math.min(24, +hh + 3)).padStart(2, "0");
+      const code = Math.max(...B.map(k => C[k] == null ? -1 : C[k])), rain = B.reduce((a, k) => a + (P[k] || 0), 0), gu = Math.max(0, ...B.map(k => G[k] || 0));
+      const li = el("li"); li.append(el("span", "", hh + "–" + he), el("span", "", code >= 0 ? icon(code) : "·"), el("span", "mx", T[i] == null ? "–" : Math.round(T[i]) + "°"),
+        el("span", "rn", (Math.round(rain * 10) / 10) + " mm"), el("span", "gu", "💨 " + Math.round(gu) + " km/h")); hl.append(li);
+    }
   }
+  $i("wx-fc7").onclick = () => { DAY = null; fc(); };
   // ---- settings (only the administrator): MWFX.level, like every sub-menu -------------------------------------------------------------
   let LV = null;
   function setRow(box, key, label, hint, val, off) {
@@ -1283,7 +1435,7 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
     stop(); K = k; document.querySelectorAll("#wx-tabs button").forEach(b => { b.classList.toggle("sel", b.dataset.k === K); b.classList.toggle("sec", b.dataset.k !== K); b.setAttribute("aria-selected", b.dataset.k === K); });
     $i("wx-mapbox").hidden = K === "fc"; $i("wx-fcbox").hidden = K !== "fc";
     if (K === "fc") { windStop(); fc(); return; }
-    if (K === "wind" && RANGE === 7200) RANGE = 86400;
+    if ((K === "wind" || K === "temp") && RANGE === 7200) RANGE = 86400;
     paintRange(); legend(); thumbs(); show(frames().length - 1);
   }
   document.querySelectorAll("#wx-tabs button").forEach(b => b.onclick = () => tab(b.dataset.k));

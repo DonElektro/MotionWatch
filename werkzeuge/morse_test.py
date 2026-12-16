@@ -850,7 +850,7 @@ def teil_g(base, bilder, blinken, sprache, rxdump=""):
             ctx.add_init_script("try{localStorage.setItem('mw-lang','%s');localStorage.setItem('mw-theme','dark');"
                                 "localStorage.setItem('mw-tours-seen','[\"live\",\"more\",\"settings\"]')}catch(e){}" % lang)
             sprache(lang)                                     # eine Sprache für das Gerät (639zb): die Seite folgt der Einstellung
-            pg = ctx.new_page(); errs = []
+            ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             if lang != "de":                                  # die Sprache wie der Bediener wählen (langSet)
                 pg.goto(base + "/more", wait_until="domcontentloaded"); pg.wait_for_timeout(1500)
@@ -1510,6 +1510,12 @@ def main():
     for f in FEHLER:
         print("  ✗ " + f)
     return 1 if FEHLER else 0
+
+
+# 639wl (4.96.0): long pages are folded at the first visit (Einstellungen, Morse, Blinki, Gästeseite) - this test needs their content visible
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open]), details[data-lk]:not([open]),"
+          " details.lki:not([open]), details.bks-g:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
 
 
 if __name__ == "__main__":

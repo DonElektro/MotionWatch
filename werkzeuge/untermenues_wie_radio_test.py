@@ -36,6 +36,11 @@ import tempfile
 import time
 import urllib.request
 
+# 639wl (4.96.0): the groups of rows in Einstellungen are folds (closed at first) - this test needs the rows visible
+# 4.100.0 (Teil 639wm): dazu die Karten von «Mehr» (ab «Fragen & Assistenten») und «Werkzeuge» (section.kmc) – offen, damit die Zeilen antippbar sind
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('section.kmc > details:not([open]), #ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 PASSWORT = "Untermenu-" + base64.b16encode(os.urandom(5)).decode().lower()
@@ -189,6 +194,7 @@ def main():
                                     "localStorage.setItem('mw-tours-seen','[\"live\",\"protect\",\"history\",\"settings\",\"sim\",\"more\",\"cams\",\"tools\",\"play\"]')}catch(e){}"
                                     "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');"
                                     "s.textContent='#g2-ov,#g2-spot,#g2-bub,#gd-card,.g2-tt{display:none!important}';document.head.appendChild(s);});" % modus)
+                ctx.add_init_script(LK_AUF)
                 pg = ctx.new_page(); pg.set_default_timeout(15000)
                 pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
                 pg.on("dialog", lambda d: d.dismiss())

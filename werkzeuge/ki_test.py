@@ -40,6 +40,10 @@ import threading
 import time
 import urllib.request
 
+# 4.100.0 (Teil 639wm): die Karten von «Mehr» (ab «Fragen & Assistenten») und «Werkzeuge» offen, damit die Zeilen antippbar sind
+KM_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('section.kmc > details:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 FEHLER = []
@@ -230,7 +234,9 @@ ok(m["size"] == K.QWEN_SIZE and m["sha256"] == K.QWEN_SHA and m["rev"] == "dd26d
 ok(ns["BLINKI_LLAMA"]["tag"] == "b12000" and ns["BLINKI_LLAMA"]["commit"] == "68d20b884c3878217de79eade0a249efde96ab38", "Motor: llama.cpp b12000, Commit fest")
 # --- the download (local stand-in for Hugging Face)
 good = b"GGUF\x03\x00\x00\x00" + os.urandom(300000)
-hf = K.HF({"good.gguf": good, "bad.gguf": good[:-1] + b"x", "nogguf.gguf": b"XXXX" + good[4:]})
+# «bad» = letztes Byte sicher anders (umgedreht): früher «+ b"x"» - war das letzte Zufallsbyte schon «x» (1 von 256 Läufen),
+# waren gut und falsch gleich und «falsche Prüfsumme» rot (CI 16.12.2026)
+hf = K.HF({"good.gguf": good, "bad.gguf": good[:-1] + bytes([good[-1] ^ 0xFF]), "nogguf.gguf": b"XXXX" + good[4:]})
 ns["BLINKI_HF"]["url"] = hf.url
 sha = hashlib.sha256(good).hexdigest()
 for fid, fn in (("t-good", "good.gguf"), ("t-bad", "bad.gguf"), ("t-nogguf", "nogguf.gguf")):
@@ -584,6 +590,7 @@ def teil_b(datei, tmp, bilder, extra=None):
             for name, vp, mob in (("handy", {"width": 390, "height": 844}, True), ("pc", {"width": 1280, "height": 900}, False)):
                 ctx = br.new_context(viewport=vp, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob, color_scheme="dark",
                                      http_credentials={"username": "admin", "password": PW}, locale="de-CH")
+                ctx.add_init_script(KM_AUF)
                 ctx.add_init_script("try { if (!sessionStorage.getItem('ki-fx')) localStorage.setItem('mw-sheet', 'full'); } catch (e) {}")   # 639zzzzx: whole page here, the window is checked in b_extra
                 pg = ctx.new_page(); errs = []
                 pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -623,6 +630,7 @@ def teil_b(datei, tmp, bilder, extra=None):
             http_api(op, base, "/api/ki/model", {"action": "delete"})
             ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme="dark",
                                  http_credentials={"username": "admin", "password": PW}, locale="de-CH")
+            ctx.add_init_script(KM_AUF)
             pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(base + "/blinki", wait_until="domcontentloaded")

@@ -137,24 +137,29 @@ WEB_PAGE = WEB_PAGE.replace("</body>", "<script>(function(){var X=" + json.dumps
 # the manual (HELP_PAGE of 540): one paragraph in «Tipps & Tricks», German and English
 for _a, _b in (('<section id="tips" data-icon="🧭" class="tips"><h2>Tipps &amp; Tricks</h2>',
                 "<p><b>Der Kopf ist überall gleich:</b> Oben rechts stehen auf jeder Seite dieselben Knöpfe in derselben Reihenfolge: "
-                "? Hilfe · 🔔 Ton · ↻ zurück zu Live und neu laden · DE Sprache · ☰ Menü · ⛶ Vollbild · ▲ Kopf einklappen · 🛠 Entwickler "
-                "(nur für den Besitzer mit eingeschaltetem Entwickler-Bereich). Auf dem Handy stehen die Knöpfe ab «Sprache» im ☰-Menü. "
+                "? Hilfe · 🔔 Ton · ↻ zurück zu Live und neu laden · DE Sprache · ☰ Menü · ⛶ Vollbild · ▲ Kopf einklappen. Die Seite "
+                "«Entwickler» (nur für den Besitzer mit eingeschaltetem Entwickler-Bereich) öffnet ein langes Drücken aufs MoveEye-Logo. Auf dem Handy stehen die Knöpfe ab «Sprache» im ☰-Menü. "
                 "Was nur eine Seite hat (z. B. 🖨 Drucken) und Hell / Dunkel / Rotlicht findest du im ☰-Menü unter «Diese Seite» bzw. "
                 "«Allgemein». Ein- und Ausblenden: Chips mit Symbol, nach Gruppen geordnet, pro Gruppe «alle an / aus».</p>"),
                ('<section id="tips" data-icon="🧭" class="tips"><h2>Tips &amp; tricks</h2>',
                 "<p><b>The header is the same everywhere:</b> at the top right every page has the same buttons in the same order: "
-                "? help · 🔔 sound · ↻ back to Live and reload · DE language · ☰ menu · ⛶ full screen · ▲ fold the header · 🛠 developer "
-                "(only for the owner with the developer area on). On a phone the buttons from «language» on are in the ☰ menu. "
+                "? help · 🔔 sound · ↻ back to Live and reload · DE language · ☰ menu · ⛶ full screen · ▲ fold the header. The page "
+                "«Developer» (only for the owner with the developer area on) opens with a long press on the MoveEye logo. On a phone the buttons from «language» on are in the ☰ menu. "
                 "What only one page has (e.g. 🖨 print) and light / dark / red light are in the ☰ menu under «This page» or «General». "
                 "Show and hide: chips with a symbol, sorted in groups, «all on / off» per group.</p>")):
     if _a in HELP_PAGE:
         HELP_PAGE = HELP_PAGE.replace(_a, _a + _b, 1)
 
 
+# 15.12.2026 (owner, code word 20:28): no 🛠 in the header row of MoveEye any more (web and window) - the developer page stays
+# reachable with a long press on the MoveEye logo (639s). The simulator keeps its 🛠 (ui_gemeinsam.json «kopf» unchanged).
+KOPF_DEV_BUTTON = False
+
+
 def kopf_dev_ok(role=None):
     """🛠 only with the developer area on and for the owner (admin, not in operator mode) - the same rule as the long press (639s)"""
     try:
-        return bool(dev_available()) and nacht_may(_nacht_role() if role is None else role)
+        return KOPF_DEV_BUTTON and bool(dev_available()) and nacht_may(_nacht_role() if role is None else role)
     except Exception:
         return False
 
@@ -611,7 +616,8 @@ def _kopf_selftest():
         CFG["dev_area"] = False
         assert 'id="mwk-dev"' not in render_page(pg, "rec"), "639t: 🛠 without the developer area"
         CFG["dev_area"] = True; CFG["lock_on"] = False
-        assert 'id="mwk-dev"' in render_page(pg, "rec") and not kopf_dev_ok("view"), "639t: 🛠 only for the owner"
+        # 15.12.2026 (owner): no 🛠 in the header any more, also for the owner (long press on the logo instead)
+        assert 'id="mwk-dev"' not in render_page(pg, "rec") and not KOPF_DEV_BUTTON and not kopf_dev_ok("view"), "639t: no 🛠 in the header"
     finally:
         CFG.update(keep)
     for g, k, _l in VIEW_ITEMS:

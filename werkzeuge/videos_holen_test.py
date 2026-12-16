@@ -35,6 +35,10 @@ REPO = os.path.dirname(HIER)
 sys.path.insert(0, HIER)
 import ki_test as K  # noqa: E402
 
+# 639wl (4.96.0): the groups of rows in Einstellungen are folds (closed at first) - this test needs the rows visible
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
+
 FEHLER = K.FEHLER
 ok = K.ok
 APPKEY = "me_vhtest_0123456789abcdef"
@@ -624,6 +628,7 @@ def teil_b(datei, tmp, browser, bilder):
                     ctx = br.new_context(viewport=vp, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob, color_scheme="dark",
                                          http_credentials={"username": "admin", "password": K.PW}, locale="de-CH")
                     ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
+                    ctx.add_init_script(LK_AUF)
                     pg = ctx.new_page(); errs = []
                     pg.on("pageerror", lambda e: errs.append(str(e)))
                     pg.add_init_script("try{localStorage.setItem('mw-tours-seen','[\"live\",\"settings\",\"protect\",\"more\"]')}catch(e){}")

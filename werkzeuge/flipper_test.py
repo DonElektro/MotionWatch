@@ -34,6 +34,10 @@ import tempfile
 import threading
 import time
 
+# 639wl (4.96.0): the groups of rows in Einstellungen are folds (closed at first) - this test needs the rows visible
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 FEHLER = []
@@ -358,6 +362,7 @@ def bilder_machen(ns, CFG, FLP, f, ws, ordner):
         ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-tours-seen','[\"live\",\"protect\",\"history\",\"settings\",\"sim\",\"more\",\"cams\"]')}catch(e){}"
                             "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');"
                             "s.textContent='#g2-ov,#g2-spot,#g2-bub,#gd-card,#g2w{display:none!important}';document.head.appendChild(s);});")
+        ctx.add_init_script(LK_AUF)
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: jsf.append(str(e)[:200]))
         pg.goto("http://127.0.0.1:%d/settings" % port, wait_until="domcontentloaded")

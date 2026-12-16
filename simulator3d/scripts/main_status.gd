@@ -39,7 +39,9 @@ func _update_status() -> void:
 			main.UI.fold_active(main.conn_body, [0, 2, 1][st])          # 3D-3.50: symbol and arrow; the name stays white
 			var hd: Label = main.conn_body.get_meta("head", null)
 			if hd != null:
-				hd.text = ("Verbindung · " + ["aus", "wartet auf MoveEye", "verbunden"][st]).to_upper()
+				hd.text = "Verbindung · " + ["aus", "wartet auf MoveEye", "verbunden"][st]
+				if not main.conn_body.has_meta("sub"):          # Sim 3.106.0: the card title as written (bold), the old heading in capitals
+					hd.text = hd.text.to_upper()
 	main._paint_groups()
 	if main.stream_note != null:
 		if main.stream_on:

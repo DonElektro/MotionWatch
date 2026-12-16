@@ -1,4 +1,4 @@
-# Configurazione sul Raspberry Pi 5 (MoveEye 4.86)
+# Configurazione sul Raspberry Pi 5
 
 Per un Raspberry Pi 5 nuovo con **Raspberry Pi OS Bookworm (64 bit)**. Il modo più semplice è lo script di configurazione
 (sezione 1); cosa fa è descritto nelle sezioni 2–6 – così si può fare anche a mano.

@@ -1,6 +1,6 @@
 {
  "_info": "Grenzwerte für werkzeuge/durchklicken.py (Besitzer 13.12.2026: «am Anfang die Grenzwerte eher etwas grosszügig wählen und nach den ersten Messungen nachjustieren»). Warnungen blockieren nie, Fehler schon. Nachjustieren: hier, mit Datum und Grund in _verlauf.",
- "_verlauf": ["13.12.2026: erste, grosszügige Werte (noch ohne Messung)", "13.12.2026 nach dem ersten Rundgang über 46 Seiten: (e) Tipp-Kasten-× zählt nicht, 0 × mit sichtbarem MoveEye-Kopf erlaubt; (f) /api/time, /api/gps im Testmodus gesperrt", "15.12.2026: (g) Längen-Grenze 3,0 Bildschirme (Besitzer 09:49/09:51)"],
+ "_verlauf": ["13.12.2026: erste, grosszügige Werte (noch ohne Messung)", "13.12.2026 nach dem ersten Rundgang über 46 Seiten: (e) Tipp-Kasten-× zählt nicht, 0 × mit sichtbarem MoveEye-Kopf erlaubt; (f) /api/time, /api/gps im Testmodus gesperrt", "15.12.2026: (g) Längen-Grenze 3,0 Bildschirme (Besitzer 09:49/09:51)", "15.12.2026: (g) /info gewollt lang (laenge_ausnahmen, Besitzer 17:39, 4.97.1)", "16.12.2026: (g) /protect gewollt lang (laenge_ausnahmen, Besitzer 06:43, 5.0.0)"],
 
  "_a": "(a) Fenster wiederholt nur den Kartentext: Anteil der Wörter des Fensters, die schon auf der Karte stehen (0..1). Ab diesem Wert und bei höchstens so vielen neuen Wörtern: Warnung.",
  "fenster_gleich_anteil": 0.85,
@@ -34,5 +34,7 @@
  "http_ignorieren": [401],
 
  "_g": "(g) zu lang (Besitzer 15.12.2026 09:49/09:51): Seite oder offenes Menü-Fenster auf dem Handy (390 px) länger als so viele Bildschirmhöhen -> «ZU LANG: /pfad … x,y Bildschirme». Blockiert nicht (nichts wird von selbst eingeklappt); Claude meldet es dem Besitzer vor dem Release, mit Vorschlag zum Einklappen.",
- "laenge_max_bildschirme": 3.0
+ "laenge_max_bildschirme": 3.0,
+ "_g2": "(g) gewollt lang (Besitzer): diese Seiten dürfen länger als laenge_max_bildschirme sein - der Rundgang zeigt sie nur als Zeile «lang, vom Besitzer so gewollt», kein «ZU LANG». Pfad -> Grund mit Datum.",
+ "laenge_ausnahmen": {"/info": "Gästeseite (Version 2): Besitzer 15.12.2026 17:39 – wieder wie 4.95.1, bewusst über 3 Bildschirme (4.97.1)", "/protect": "Schutz: Besitzer 16.12.2026 06:43 – «Schutz» und «Modus» bleiben offen (Karten erst ab «Bei Alarm», 4.99.0), bewusst über 3 Bildschirme (5.0.0)"}
 }

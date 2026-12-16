@@ -15,51 +15,51 @@
  },
  "pi": {
   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-  "ver": "3.104.0",
-  "size": 54829094,
-  "sha256": "c7db4b0a60908a7963c69f14eb7e5c94ff97760a7d3ad2d1b913e6ae306c2b56",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.104.0/MoveEyeSim3D_Pi.zip"
+  "ver": "3.107.0",
+  "size": 54841384,
+  "sha256": "9a330d7614a13754bb98a4cf308292b3b037875fd0058d89979c5145b2d0c862",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.107.0/MoveEyeSim3D_Pi.zip"
  },
  "anhang": {
-  "ver": "3.104.0",
-  "version": "3D-5.104.0",
-  "name": "MoveEye Sim 3.104.0",
-  "notes": "Gehäuse v7 Beta-2: Regenhaube 42 + U-Teil 45, Knopf «Regenhaube» in Bauen",
+  "ver": "3.107.0",
+  "version": "3D-5.107.0",
+  "name": "MoveEye Sim 3.107.0",
+  "notes": "Offene Karte hebt sich ab wie MoveEye 5.0.0; Einfach/Experte zeigt die Wahl auch bei Wechsel von aussen",
   "mw_min": "3.55.0",
   "win": {
    "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-   "ver": "3.104.0",
-   "size": 76317278,
-   "sha256": "8309c7ba9bffff03aa11cff9e8c4fca73cf428bc2a548360a4a90457efc11c53",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.104.0/MotionWatch3D_Simulator.zip"
+   "ver": "3.107.0",
+   "size": 76330188,
+   "sha256": "3a233fa4c18e03b1b4224d5bdb4bac6787327520c731178e0d64eac650961796",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.107.0/MotionWatch3D_Simulator.zip"
   },
   "linux": {
    "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-   "ver": "3.104.0",
-   "size": 70377871,
-   "sha256": "394a19fbc718516a7145d15c3dc79fd226f8adc55bf39b17146cf3ed535f916a",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.104.0/MoveEyeSim3D_Linux.zip"
+   "ver": "3.107.0",
+   "size": 70388510,
+   "sha256": "87a40eff91952f510370125e73de0aebac5523a468f2f5f13c70bb347ac857d9",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.107.0/MoveEyeSim3D_Linux.zip"
   },
   "web": {
    "file": "simulator3d/anhang/sim-web.zip",
-   "ver": "3.104.0",
-   "size": 101669051,
-   "sha256": "321ec4257487fe99f3eafd79253b32c9a39923292997125809db70971dd6e5ae",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.104.0/sim-web.zip"
+   "ver": "3.107.0",
+   "size": 101689957,
+   "sha256": "b390635f61d495d0678269d003a8e36b27a35987fb46c041cd105fe92fd18154",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.107.0/sim-web.zip"
   },
   "roboter": {
    "file": "simulator3d/anhang/roboter-web.zip",
-   "ver": "3.104.0",
-   "size": 11192250,
-   "sha256": "d43e2681315f9d5aa32dacee7eb8dd28ae31c4ca65771e12e9add67f3780ca1f",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.104.0/roboter-web.zip"
+   "ver": "3.107.0",
+   "size": 11199268,
+   "sha256": "e66bf13bb9fd636e65305ccafbd05d04875efc5255d1d3aab7eea7a1ed4a6c91",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.107.0/roboter-web.zip"
   },
   "grossvater": {
    "file": "simulator3d/anhang/grossvater-web.zip",
-   "ver": "3.104.0",
-   "size": 92623419,
-   "sha256": "f0cd7d84d2b80d9718db129afbc196e9e859dab9f074588fd637c839b705631e",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.104.0/grossvater-web.zip"
+   "ver": "3.107.0",
+   "size": 92645392,
+   "sha256": "d4f6b28b4c8414a706317a7a81ed2f048a42b908cce92c570459a838c02bb17a",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.107.0/grossvater-web.zip"
   }
  }
 }

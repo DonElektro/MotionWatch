@@ -801,7 +801,7 @@ class App:
         self.watch = watch
         self.web = web or WebStream(watch)
         self.root = tk.Tk()
-        self.root.title("MoveEye 4.95.1")
+        self.root.title("MoveEye 5.0.0")
         try:                                             # window / taskbar icon = the app icon
             import base64
             self._icon = tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -1188,7 +1188,7 @@ class App:
             if not small:
                 vl = tk.Label(tl, text=APP_VERSION, bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8), cursor="hand2"); vl.pack(side="left", padx=(8, 0), pady=(5, 0))
                 vl.bind("<Button-1>", self._ver_tap, add="+"); Tip(vl, tr("About MoveEye"))       # 2.98.33: one tap = «About MoveEye» (584)
-            Tip(nm, f"{tr('Build')} 4.95.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+            Tip(nm, f"{tr('Build')} 5.0.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
             self._egg_taps = []
             for w_ in tl.winfo_children():                # little extra
                 w_.bind("<Button-1>", self._egg_tap, add="+")
@@ -2520,7 +2520,8 @@ class App:
         err.pack(anchor="w", pady=(4, 0))
 
     def _text_set(self, key, value, err_label):
-        ok, msg = set_text(key, value)
+        with audit_as(AUDIT_PI):                    # 4.97.0 (639zzzzzzzzzzx)
+            ok, msg = set_text(key, value)
         err_label.config(text="" if ok else "⚠ " + tr_err(msg))
 
     # ---- video source ----------------------------------------------------
@@ -3150,8 +3151,9 @@ class App:
     def _set(self, key, value):
         if CFG["lock_on"] and key in LOCK_DENY_KEYS:
             return
-        with LOCK:
-            CFG[key] = type(CFG[key])(value) if not isinstance(CFG[key], bool) else bool(value)
+        with audit_as(AUDIT_PI):                    # 4.97.0: «am Pi: <setting> old → new» in the log (639zzzzzzzzzzx)
+            with LOCK:
+                CFG[key] = type(CFG[key])(value) if not isinstance(CFG[key], bool) else bool(value)
         save_settings()
         if key == "web_stream" and value:
             self.web.start()
@@ -3368,7 +3370,8 @@ class App:
                 data = json.load(f)
         except (OSError, ValueError):
             data = None
-        ok, err = import_settings(data)
+        with audit_as(AUDIT_PI):                    # 4.97.0: «am Pi: N settings changed (backup restored)» (639zzzzzzzzzzx)
+            ok, err = import_settings(data)
         if not ok:
             self._status("Power", "⚠ " + tr_err(err))
 

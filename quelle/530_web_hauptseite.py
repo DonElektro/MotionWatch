@@ -1244,14 +1244,27 @@ async function trustLoad(parent) {
     const sd = mk("📱 " + t("All devices"), groups.map(g => [g.id, g.name]), F.d, v => F.d = v); sd.setAttribute("aria-label", t("Filter by device"));
     fr.append(su, sd); box.appendChild(fr);
   }
+  // 4.97.1 (owner 15.12.2026): ONE card per user + kind of device («5 × Mac · Safari (Don) – merge all?») with a tick per device
+  // (all ticked, any can be unticked); «No, different devices» is kept for every pair of the card (042 trust_suggestions)
   (j.suggest || []).forEach(x => {
+    const devs = x.devs || [{id: x.a, name: x.na, users: x.ua}, {id: x.b, name: x.nb, users: x.ub}];
     const c = el("div", "trust-sug"); c.style.cssText = "margin-top:8px;padding:8px;border:1px dashed var(--line);border-radius:8px";
-    c.appendChild(el("div", "", "🔗 " + t("Same device?") + " " + x.na + " (" + (x.ua || []).join(", ") + ") + " + x.nb + " (" + (x.ub || []).join(", ") + ")"));
+    const who = x.why === "same user" ? (x.user || (devs[0].users || []).join(", ")) : [...new Set(devs.flatMap(d => d.users || []))].join(", ");
+    c.appendChild(el("b", "trust-sug-h", "🔗 " + devs.length + " × " + (x.auto || devs[0].name) + " (" + who + ") – " + t("merge all?")));
     c.appendChild(el("div", "mut", t(x.why === "same user" ? "same user and same kind of device" : "same address and same kind of device")));
-    const r = el("div", "row"); r.style.cssText = "gap:6px;margin-top:6px";
+    const ticks = devs.map(d => { const lb = el("label", "row trust-sug-d"); lb.style.cssText = "gap:8px;align-items:center;margin-top:4px;font-size:13px;cursor:pointer";
+      const cb = el("input"); cb.type = "checkbox"; cb.checked = true; cb.value = d.id; cb.style.cssText = "flex:none;width:20px;height:20px;margin:0";
+      const tx = el("span", ""); tx.style.cssText = "flex:1;min-width:0;overflow-wrap:anywhere";
+      tx.textContent = (d.me ? "⭐ " : "") + d.name + " · " + t("last used") + " " + d2(d.seen) + (d.me ? " (" + t("this device") + ")" : "");
+      lb.append(cb, tx); c.appendChild(lb); return cb; });
+    const r = el("div", "row"); r.style.cssText = "gap:6px;margin-top:6px;flex-wrap:wrap";
     const y = el("button", "", t("Merge")); y.type = "button";
-    y.onclick = () => { if (confirm(t("Merge these entries into one device? Nobody is logged out, nothing is deleted.") + "\n" + x.na + " + " + x.nb)) go({action: "merge", a: x.a, b: x.b, confirm: true}); };
-    const n = el("button", "sec", t("No, different devices")); n.type = "button"; n.onclick = () => go({action: "nomerge", a: x.a, b: x.b});
+    const sel = () => ticks.filter(cb => cb.checked).map(cb => cb.value);
+    ticks.forEach(cb => cb.onchange = () => { y.disabled = sel().length < 2; });
+    y.onclick = () => { const ids = sel(); if (ids.length < 2) return;
+      const nm = devs.filter(d => ids.includes(d.id)).map(d => d.name + " · " + d2(d.seen)).join("\n");
+      if (confirm(t("Merge these entries into one device? Nobody is logged out, nothing is deleted.") + "\n" + nm)) go({action: "merge", ids: ids, confirm: true}); };
+    const n = el("button", "sec", t("No, different devices")); n.type = "button"; n.onclick = () => go({action: "nomerge", ids: devs.map(d => d.id)});
     r.append(y, n); c.appendChild(r); box.appendChild(c); });
   const shown = groups.filter(g => (!F.u || (g.users || []).includes(F.u)) && (!F.d || g.id === F.d));
   shown.forEach(g => {
@@ -2912,10 +2925,12 @@ function prExtras(d) {
 // 639c: the developer part (only with dev_area): links to what only the developer needs
 function devExtras(d) {
   const bx = el("div", "auxbox"); bx.appendChild(el("div", "mut", t("Only for the developer (switch: System → Device & help → Developer area).")));
-  [["🧪", "Test bench and test run", "/sim#c-test"], ["⚡", "Faults (servos, under-voltage)", "/sim#c-stoer"], ["⚖", "A/B comparison", "/sim#c-hub"], ["📈", "Statistics & versions", "/sim#c-hub"],
-   ["🩺", "Diagnosis package", "/tools#diag"], ["⚗", "Settings of the simulation", "/sim"], ["🛠", "Developer area", "/dev"]].forEach(([ic, nm, u]) => {
+  // 15.12.2026 (owner, code word 20:28): only «Diagnose-Paket» and «🔌 Netzwerk-Blick» (/dev, before «Entwickler-Bereich») - the links to
+  // the simulator page, trailers, Maggie, test bench … are gone from here (their pages stay)
+  [["🩺", "Diagnosis package", "/tools#diag"], ["🔌", "Network view", "/dev"]].forEach(([ic, nm, u]) => {
     const a = el("a", "btn sec", ic + " " + t(nm) + " ›"); a.href = u; a.style.cssText = "display:block;margin-top:6px;text-align:left"; bx.appendChild(a); });
   d.insertBefore(bx, d.children[1] || null);
+  if (typeof paKarte === "function") paKarte(bx);               // 4.99.0: card «📨 Pi tasks» (only shows; 639zzzzzzzzzzy)
 }
 function dtPaint(s) { const st = $("#dt-st"); if (st) st.textContent = s.deter_last ? "↻ " + t("Last") + ": " + s.deter_last : ""; }
 // ---- theft protection: what is watched ----

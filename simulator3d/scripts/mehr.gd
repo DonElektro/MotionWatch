@@ -41,13 +41,13 @@ const Icons = preload("res://scripts/mehr_icons.gd")
 const Diagnose = preload("res://scripts/diagnose.gd")
 # ★5 (ui_gemeinsam.json «more» / «more_order»): the entries both programs have in the same order and with the same names as
 # MoveEye's «Mehr» - Anleitung · Werkstatt (Gehäuse & Bau) · Rückmeldung · Über … · Werkseinstellungen; the own ones in between
-const ITEMS := [["help", "help", "Anleitung", "Maus, Tasten, Leiste – und die Anleitung von MoveEye"],
+const ITEMS := [["werkstatt", "wrench", "Bauen", "Alles zum Selberbauen: 3D, Teile, Einkauf, Drucken, Montage, Verkabeln, Software"],   # real-bauen (ui_gemeinsam.json «more»: build); 15.12.2026 zuoberst wie in MoveEye (Besitzer)
+		["help", "help", "Anleitung", "Maus, Tasten, Leiste – und die Anleitung von MoveEye"],
 		["tour", "tour", "Rundgang mit Blinki", "das Bedienfeld Schritt für Schritt"],
 		["diag", "steth", "Selbstdiagnose", "was läuft und was fehlt – mit einem Tipp, was zu tun ist"],
 		["log", "log", "Protokoll", "die letzten Ereignisse und Fehler – Filter, Kopieren"],
 		["updates", "update", "Updates", ""],                       # Menü-Umbau 4/4 (07.12.2026): only a shortcut «→ System › Updates» (one place for Updates)
 		["theme", "theme", "Hell / Dunkel / Rotlicht", "→ System › Grafik"],   # Menü-Umbau 4/4: the choice is in System › Grafik (like MoveEye «Darstellung»), here the shortcut
-		["werkstatt", "wrench", "Bauen", "Alles zum Selberbauen: 3D, Teile, Einkauf, Drucken, Montage, Verkabeln, Software"],   # real-bauen (ui_gemeinsam.json «more»: build, früher «Werkstatt»)
 		["roboter", "robot", "Roboter", "Roboter-Labor: Segment-Roboter mit Physik, Gelenken und Posen (nur am PC)"],   # Besitzer 22.11.2026 (roboter_labor.gd; nur im Simulator)
 		["feedback", "chat", "Rückmeldung an den Entwickler", "Fehler, Wünsche, Lob, Fragen – anonym"],
 		["dev", "bug", "Entwickler", "Karte aller Orte, Flugkamera, Prüfstand, Störungen, Spieltest – nur für den Besitzer"],

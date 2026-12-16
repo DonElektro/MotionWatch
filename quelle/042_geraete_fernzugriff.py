@@ -1,10 +1,10 @@
-#@ MoveEye – Teil 042: Vertrauenswürdige Geräte aufräumen (umbenennen, Doppelte zusammenfassen nach Bestätigung, alte grau, mehrere Benutzer pro Gerät, Filter) und «Wer schaut zu?» (Benutzer + Gerät in der Fernzugriff-Meldung, am Pi selbst Programm oder Mensch). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 042: Vertrauenswürdige Geräte aufräumen (umbenennen, Doppelte zusammenfassen nach Bestätigung – ab 4.97.1 eine Vorschlags-Karte pro Benutzer + Geräteart, alte grau, mehrere Benutzer pro Gerät, Filter) und «Wer schaut zu?» (Benutzer + Gerät in der Fernzugriff-Meldung, am Pi selbst Programm oder Mensch). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, rechte
-#@ Einstieg: trust_api() (Route /api/trusted in 550), remote_seen_req() (before_request in 550), remote_who_label() (RemoteMonitor in 090), _um_042 (CFG_MIGRATIONS)
+#@ Einstieg: trust_api() (Route /api/trusted in 550; merge / nomerge mit «ids» ab 4.97.1), trust_suggestions(), remote_seen_req() (before_request in 550), remote_who_label() (RemoteMonitor in 090), _um_042 (CFG_MIGRATIONS)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/fernzugriff_geraete_test.py
-#@ Entscheide: Besitzer 15.12.2026 08:07 (Codewort): Meldung «👁 Don · Dons iPhone schaut zu»; am Pi: Programme keine Meldung (nur Eintrag in der Liste), ein Mensch höchstens 1 pro Stunde; Doppelte nur als Vorschlag, jedes Zusammenfassen bestätigt der Besitzer, nichts automatisch löschen; alt = über 30 Tage nicht benutzt (grau); mehrere Benutzer pro Gerät sichtbar; Filter nach Benutzer oder Gerät
+#@ Entscheide: Besitzer 15.12.2026 08:07 (Codewort): Meldung «👁 Don · Dons iPhone schaut zu»; am Pi: Programme keine Meldung (nur Eintrag in der Liste), ein Mensch höchstens 1 pro Stunde; Doppelte nur als Vorschlag, jedes Zusammenfassen bestätigt der Besitzer, nichts automatisch löschen; alt = über 30 Tage nicht benutzt (grau); mehrere Benutzer pro Gerät sichtbar; Filter nach Benutzer oder Gerät; 4.97.1 (Besitzer 15.12.2026, Codewort 17:39–17:40): Vorschläge «Dasselbe Gerät?» pro Benutzer + Geräteart EINE Karte («5 × Mac · Safari (Don) – alle zusammenfassen?»), Geräte mit Häkchen (alle vorgewählt, abwählbar, «zuletzt gebraucht»), «Nein, verschiedene Geräte» merkt sich jedes Paar der Karte; Fenster nur Anzeige
 # ----------------------------------------------------------------------------
 # Ein Eintrag in CFG["trusted"] (040) ist ein Cookie eines Browsers: {"h", "user", "role", "name" (automatisch, z. B.
 # «iPhone · Safari»), "t0", "seen", "ip", "via"}. Ab 4.93.0 dazu:
@@ -20,6 +20,7 @@
 # auch über einen Neustart). Ohne Web-Passwort meldet sich niemand an: dann zählt am Pi alles als Programm (keine Meldung).
 # ----------------------------------------------------------------------------
 TRUST_OLD_DAYS = 30
+TRUST_NOMERGE_MAX = 60
 REMOTE_LOCAL_GAP = 3600.0
 REMOTE_LOCAL = {"prog_t": 0, "prog_n": 0, "prog_log_t": 0.0, "human_t": 0, "human": "", "push_t": None}
 _TRUST_LABEL_BAD = re.compile(r"[\x00-\x1f\x7f<>\"\\]")
@@ -85,25 +86,66 @@ def trust_groups(mine_h="", now=None):
     return out
 
 
-def trust_suggestions(groups=None):
-    """pairs of devices that are probably the same: same automatic name and (same user or same address) - only proposals"""
-    groups = groups if groups is not None else trust_groups()
+def _trust_nomerge_map():
     no = {}
     for e in CFG.get("trusted") or []:
         no.setdefault(trust_dev(e), set()).update(str(x) for x in (e.get("nomerge") or []))
-    out = []
-    for i, a in enumerate(groups):
-        for b in groups[i + 1:]:
-            if b["id"] in no.get(a["id"], ()) or a["id"] in no.get(b["id"], ()):
-                continue
-            ea = {(x["auto"], x["user"].lower()) for x in a["entries"]}; eb = {(x["auto"], x["user"].lower()) for x in b["entries"]}
-            ia = {(x["auto"], x["ip"]) for x in a["entries"] if x["ip"]}; ib = {(x["auto"], x["ip"]) for x in b["entries"] if x["ip"]}
-            why = "same user" if ea & eb else ("same address" if ia & ib else "")
-            if why:
-                out.append({"a": a["id"], "b": b["id"], "na": a["name"], "nb": b["name"], "ua": a["users"], "ub": b["users"], "why": why})
-            if len(out) >= 20:
-                return out
-    return out
+    return no
+
+
+def trust_suggestions(groups=None):
+    """devices that are probably the same - only proposals. 4.97.1 (owner 15.12.2026): ONE card per user + kind of device
+    («5 × Mac · Safari (Don)»), no longer every pair (n equal devices gave n(n-1)/2 cards). Then the same address + same kind
+    (e.g. Don and Kevin on one PC) for devices that are not already together in a card of the same user.
+    [{"why": "same user" | "same address", "auto", "user" | "ip", "devs": [{"id", "name", "users", "seen", "me"}], "a", "b"}]
+    («a» / «b» = the first two, as before 4.97.1). A pair marked «Nein, verschiedene Geräte» (nomerge) never counts."""
+    groups = groups if groups is not None else trust_groups()
+    no = _trust_nomerge_map()
+    apart = lambda x, y: y["id"] in no.get(x["id"], ()) or x["id"] in no.get(y["id"], ())
+
+    def card(why, key, members):
+        ms = [g_ for g_ in members if any(not apart(g_, o) for o in members if o is not g_)]
+        if len(ms) < 2:
+            return None
+        ms.sort(key=lambda g_: (not g_.get("me"), -int(g_.get("seen") or 0)))
+        c = {"why": why, "auto": key[0], "devs": [{"id": g_["id"], "name": g_["name"], "users": g_["users"], "seen": g_.get("seen"),
+                                                   "me": bool(g_.get("me"))} for g_ in ms], "a": ms[0]["id"], "b": ms[1]["id"]}
+        c["user" if why == "same user" else "ip"] = key[1]
+        return c
+
+    by_user, by_ip, out = {}, {}, []
+    for g_ in groups:
+        for x in g_["entries"]:
+            lst = by_user.setdefault((x["auto"], x["user"].lower()), [])
+            if g_ not in lst:
+                lst.append(g_)
+            if x["ip"]:
+                lst = by_ip.setdefault((x["auto"], x["ip"]), [])
+                if g_ not in lst:
+                    lst.append(g_)
+    for k, ms in by_user.items():
+        c = card("same user", (k[0], next((x["user"] for g_ in ms for x in g_["entries"] if x["user"].lower() == k[1]), k[1])), ms)
+        if c:
+            out.append(c)
+    together = [{d["id"] for d in c["devs"]} for c in out]
+    for k, ms in by_ip.items():
+        c = card("same address", k, ms)
+        if c and not any({d["id"] for d in c["devs"]} <= t_ for t_ in together):
+            out.append(c)
+    return out[:20]
+
+
+def trust_merge_many(ids, who="admin"):
+    """several devices into one (the first of ids = the device that stays; the page sends this device / the newest first)"""
+    ids = [str(i) for i in ids or [] if i]
+    ids = [i for n, i in enumerate(ids) if i not in ids[:n]]
+    if len(ids) < 2 or not all(any(trust_dev(e) == i for e in (CFG.get("trusted") or [])) for i in ids):
+        return False, "unknown device"
+    for b in ids[1:]:
+        ok, err = trust_merge(ids[0], b, who)
+        if not ok:
+            return ok, err
+    return True, ""
 
 
 def trust_rename(dev, label, who="admin"):
@@ -162,12 +204,26 @@ def trust_nomerge(a, b, who="admin"):
         d = trust_dev(e)
         if d in (a, b):
             other = b if d == a else a
-            nm = [x for x in (e.get("nomerge") or []) if x != other][-19:]
+            nm = [x for x in (e.get("nomerge") or []) if x != other][-(TRUST_NOMERGE_MAX - 1):]   # 4.97.1: 20 -> 60 (cards of many devices)
             e["nomerge"] = nm + [other]
             hit = True
     if not hit:
         return False, "unknown device"
     save_settings()
+    return True, ""
+
+
+def trust_nomerge_many(ids, who="admin"):
+    """4.97.1: «Nein, verschiedene Geräte» on a card: every pair of its devices (as before for one pair)"""
+    ids = [str(i) for i in ids or [] if i]
+    ids = [i for n, i in enumerate(ids) if i not in ids[:n]]
+    if len(ids) < 2:
+        return False, "unknown device"
+    for n, a in enumerate(ids):
+        for b in ids[n + 1:]:
+            ok, err = trust_nomerge(a, b, who)
+            if not ok:
+                return ok, err
     return True, ""
 
 
@@ -205,8 +261,12 @@ def trust_api(d, mine="", who="admin"):
         elif a_ == "merge":
             if d.get("confirm") is not True:
                 ok, err = False, "please confirm"
+            elif isinstance(d.get("ids"), list):                # 4.97.1: a card «5 × Mac · Safari (Don)» - the ticked devices
+                ok, err = trust_merge_many(d["ids"], who)
             else:
                 ok, err = trust_merge(d.get("a"), d.get("b"), who)
+        elif a_ == "nomerge" and isinstance(d.get("ids"), list):
+            ok, err = trust_nomerge_many(d["ids"], who)
         elif a_ == "nomerge":
             ok, err = trust_nomerge(d.get("a"), d.get("b"), who)
         elif a_ == "split":

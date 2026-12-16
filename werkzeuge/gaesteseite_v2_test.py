@@ -107,7 +107,7 @@ def breite_pruefen(b, base, out):
     """4.85.1: wide screens use the width (cards as a grid), the phone keeps its rows to swipe"""
     for dev, vp, mob in (("handy", (390, 844), True), ("ipad_quer", (1180, 820), True), ("ipad_hoch", (820, 1180), True), ("pc", (1280, 900), False)):
         ctx = b.new_context(viewport={"width": vp[0], "height": vp[1]}, device_scale_factor=1, is_mobile=mob, has_touch=mob, locale="de-CH")
-        pg = ctx.new_page(); errs = []
+        ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(base + "/info/"); pg.wait_for_selector("#lng2"); pg.wait_for_timeout(800)
         d = pg.evaluate(BREITE_JS)
@@ -137,7 +137,7 @@ def browser(base, out, req):
         b = pw.chromium.launch()
         for dev, vp in (("handy", {"width": 390, "height": 844}), ("pc", {"width": 1280, "height": 900})):
             ctx = b.new_context(viewport=vp, device_scale_factor=1, is_mobile=dev == "handy", has_touch=dev == "handy", locale="de-CH")
-            pg = ctx.new_page(); errs = []
+            ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "favicon" not in m.text else None)
             pg.goto(base + "/info/"); pg.wait_for_selector("#lng2"); pg.wait_for_timeout(800)
@@ -222,7 +222,7 @@ def browser(base, out, req):
         for dev, vp in (("handy", {"width": 390, "height": 844}), ("pc", {"width": 1280, "height": 900})):
             ctx = b.new_context(viewport=vp, device_scale_factor=1, is_mobile=dev == "handy", has_touch=dev == "handy", locale="de-CH",
                                 http_credentials={"username": "admin", "password": PW})
-            pg = ctx.new_page(); errs = []
+            ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(base + "/more"); pg.wait_for_selector("#m-info"); pg.wait_for_timeout(1500)
             pg.evaluate("document.querySelectorAll('#g2-ov,#g2-spot,#g2-bub').forEach(e => e.remove())")   # the guide of the first start
@@ -267,7 +267,7 @@ def browser(base, out, req):
             ctx.close()
         # the admin card (Werkzeuge → Produktseite für Gäste)
         ctx = b.new_context(viewport={"width": 390, "height": 844}, http_credentials={"username": "admin", "password": PW})
-        pg = ctx.new_page(); errs = []
+        ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(base + "/tools"); pg.wait_for_timeout(1500)
         pg.evaluate("typeof pick === 'function' && pick('info')"); pg.wait_for_selector("#gv-box h3", timeout=15000); pg.wait_for_timeout(600)
@@ -408,6 +408,13 @@ def main():
         shutil.rmtree(tmp, ignore_errors=True)
     print("\n%s" % ("ALLES OK" if not FEHLER else "%d FEHLER:\n  " % len(FEHLER) + "\n  ".join(FEHLER)))
     sys.exit(1 if FEHLER else 0)
+
+
+# 639wl (4.96.0): long pages are folded at the first visit (Einstellungen, Morse, Blinki, Gästeseite) - this test needs their content visible
+# 4.100.0 (Teil 639wm): dazu die Karten von «Mehr» (ab «Fragen & Assistenten») und «Werkzeuge» (section.kmc) – offen, damit die Zeilen antippbar sind
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('section.kmc > details:not([open]), #ms-list details.lkm:not([open]), details[data-lk]:not([open]),"
+          " details.lki:not([open]), details.bks-g:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
 
 
 if __name__ == "__main__":

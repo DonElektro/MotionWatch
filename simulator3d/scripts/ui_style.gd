@@ -194,12 +194,23 @@ static func card(parent: Control) -> VBoxContainer:
 
 static func fold_card(parent: Control, title: String, open: bool, icon := "") -> VBoxContainer:
 	"""a card whose heading opens / closes it (▸ / ▾ on the right, green when open - as on the page); from 3D-3.5 with a
-	drawn symbol in front of the name"""
+	drawn symbol in front of the name. Sim 3.106.0 (like the settings cards of MoveEye 4.97.1, owner 15.12.2026): a card with
+	a symbol = frame, symbol left, title bold, below a short grey line of what is inside (set_card_sub), ▸ / ▾ right; open = a
+	line under the head, the rows as before; less space between the cards (main_menues.gd)"""
 	var v := card(parent)
+	var karte := icon != ""
+	var sbk: StyleBoxFlat = null
+	if karte:
+		sbk = box(PANEL2, LINE, 14, 0)
+		sbk.content_margin_left = 12
+		sbk.content_margin_right = 10
+		sbk.content_margin_top = 5
+		sbk.content_margin_bottom = 5
+		(v.get_parent() as PanelContainer).add_theme_stylebox_override("panel", sbk)
 	var hdr := Button.new()
 	hdr.flat = true
 	hdr.focus_mode = Control.FOCUS_ALL                  # 3D-4.13: the controller opens it too (padmap.gd menu)
-	hdr.custom_minimum_size = Vector2(0, 22)
+	hdr.custom_minimum_size = Vector2(0, 36 if karte else 22)
 	var e := StyleBoxEmpty.new()
 	for st in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		hdr.add_theme_stylebox_override(st, e)
@@ -210,28 +221,97 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 	hdr.add_child(row)
 	var ic: Control = null
 	if icon != "":
-		row.add_theme_constant_override("separation", 8)
+		row.add_theme_constant_override("separation", 12)
 		ic = group_icon(icon)
 		ic.set_meta("col", MUT)                       # 3D-3.50: grey until its function is on (then green)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(ic)
-	var h := heading(title)
-	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if icon != "":
-		h.add_theme_font_size_override("font_size", 12)
+	var h: Label = null
+	var sub: Label = null
+	if karte:
+		var tt := VBoxContainer.new()
+		tt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tt.alignment = BoxContainer.ALIGNMENT_CENTER
+		tt.add_theme_constant_override("separation", 0)
+		tt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(tt)
+		h = Label.new()
+		h.text = title
+		h.add_theme_font_override("font", card_font())
+		h.add_theme_font_size_override("font_size", 15)
 		h.add_theme_color_override("font_color", TXT)
-		h.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(h)
+		h.clip_text = true
+		h.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tt.add_child(h)
+		sub = Label.new()
+		sub.add_theme_font_size_override("font_size", 12)
+		sub.add_theme_color_override("font_color", MUT)
+		sub.clip_text = true
+		sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sub.visible = false                           # until set_card_sub has something to show
+		tt.add_child(sub)
+	else:
+		h = heading(title)
+		h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(h)
 	var arrow := Label.new()
 	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(arrow)
+	var line: ColorRect = null
+	if karte:                                         # open: a line under the head over the whole width of the card
+		line = ColorRect.new()
+		line.color = LINE
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.anchor_left = 0.0
+		line.anchor_right = 1.0
+		line.anchor_top = 1.0
+		line.anchor_bottom = 1.0
+		line.offset_left = -12
+		line.offset_right = 10
+		line.offset_top = 4
+		line.offset_bottom = 5
+		hdr.add_child(line)
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 6)
 	v.add_child(body)
+	var sbb: StyleBoxFlat = null
+	if karte:                                         # Sim 3.107.0 (MoveEye «Karten», owner 15.12.2026 «A + C»): the area of the rows when open
+		sbb = box(FIELD, ACC, 10, 0, 0)
+		sbb.border_width_left = 3
+		body.draw.connect(func():
+			if body.visible and sbb != null:
+				body.draw_style_box(sbb, Rect2(Vector2(-KO_PAD, -KO_TOP), body.size + Vector2(KO_PAD * 2 - 2, KO_TOP + KO_BOT))))
+		body.resized.connect(func(): body.queue_redraw())
 	var paint := func():
 		arrow.text = "▾" if body.visible else "▸"
 		# 3D-3.50: the arrow is green while the function of the card is on (not when it is open), orange = to watch
 		arrow.add_theme_color_override("font_color", [MUT, GRN, ORG][clampi(int(body.get_meta("act", 0)), 0, 2)])
+		if line != null:
+			line.visible = body.visible
+		if sbk != null:
+			sbk.content_margin_bottom = 10 if body.visible else 5
+		if karte:
+			# Sim 3.107.0 (owner 15.12.2026, «Variante A + C», like MoveEye): open = 2 px frame in the accent blue, title and ▾ blue,
+			# the rows on a darker area (FIELD) 8 px from the edge of the card, rounded, 3 px blue line on the left; closed as in 3.106.0
+			var op := body.visible
+			sbk.border_color = ACC if op else LINE
+			sbk.set_border_width_all(2 if op else 1)
+			sbk.content_margin_left = 12 + (KO_IN if op else 0)
+			sbk.content_margin_right = 10 + (KO_IN if op else 0)
+			sbk.content_margin_bottom = (KO_BOT + 10) if op else 5
+			row.offset_left = -KO_IN if op else 0     # the head stays where it was
+			row.offset_right = KO_IN if op else 0
+			line.offset_left = -12 - (KO_IN if op else 0)
+			line.offset_right = 10 + (KO_IN if op else 0)
+			v.add_theme_constant_override("separation", 18 if op else 8)
+			h.add_theme_color_override("font_color", ACC if op else TXT)
+			if op:
+				arrow.add_theme_color_override("font_color", ACC)
+			body.queue_redraw()
 	body.visible = open
 	paint.call()
 	hdr.pressed.connect(func():
@@ -241,9 +321,36 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 	body.set_meta("paint", paint)
 	body.set_meta("title", title)
 	body.set_meta("head", h)
+	if sub != null:
+		body.set_meta("sub", sub)
 	if ic != null:
 		body.set_meta("icon", ic)
 	return body
+
+
+# Sim 3.107.0: the open card (MoveEye «Karten»): rows KO_IN further in, their area KO_PAD around them (2 px frame + 8 px to the area)
+const KO_IN := 10
+const KO_PAD := 12
+const KO_TOP := 5
+const KO_BOT := 5
+
+
+static func card_font() -> FontVariation:
+	"""Sim 3.106.0: the bold title of a card (like MoveEye: bold, no extra spacing, not in capitals)"""
+	var fv := FontVariation.new()
+	fv.base_font = ThemeDB.fallback_font
+	fv.variation_embolden = 0.8
+	return fv
+
+
+static func set_card_sub(body: Control, text: String) -> void:
+	"""Sim 3.106.0: the grey line under the title of a card (what is inside); empty = no line"""
+	var sub: Label = body.get_meta("sub", null)
+	if sub == null:
+		return
+	if sub.text != text:
+		sub.text = text
+	sub.visible = text != ""
 
 
 static func fold_active(body: Control, st: int) -> void:
@@ -306,6 +413,7 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 	hdr.pressed.connect(func():
 		mc.visible = not mc.visible
 		paint.call())
+	wrap.set_meta("sub_title", title)                # Sim 3.106.0: for the grey line of its card
 	body.set_meta("wrap", wrap)
 	body.set_meta("fold", mc)
 	body.set_meta("paint", paint)

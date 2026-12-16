@@ -4,7 +4,7 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: –
-#@ Entscheide: –
+#@ Entscheide: Kurzanleitung /quick (Besitzer 15.12.2026): eingebauter Akku X1206 statt Powerbank (laden 9–18 V an der Ladebuchse), «Mehr › QR-Codes», «Mehr › Anleitung»
 # ----------------------------------------------------------------------------
 # Own Wi-Fi of the Pi (access point / hotspot): the phone connects directly to the Pi - works without any mobile network.
 #   NetworkManager connection "MotionWatch-Hotspot" (WPA2, 2.4 GHz for range). The page is then at http://10.42.0.1:<port>/
@@ -254,44 +254,44 @@ HEALTH_ORDER = ("bad", "warn", "ok", "off")
 
 QUICK_GUIDE = {
 "de": ("Kurzanleitung", [
-  ("⚡", "Aufstellen", ["Kamera auf den Platz richten, Temperaturfühler ausserhalb des Gehäuses.", "Powerbank anschliessen (Pi 5: 5 V / 5 A). Nach etwa 1 Minute ist alles bereit."]),
-  ("📱", "Verbinden", ["Handy-Hotspot einschalten – der Pi verbindet sich selbst. Oder mit dem WLAN «MoveEye» des Pi verbinden (bei älteren Geräten «MotionWatch»).", "Seite öffnen: im WLAN des Pi <b>http://10.42.0.1:5000</b>. Für Standort und Mikrofon die https-Seite nehmen.", "«🖨 QR-Codes zum Verbinden» (unter System) druckt die Codes zum Verbinden."]),
+  ("⚡", "Aufstellen", ["Kamera auf den Platz richten, Temperaturfühler ausserhalb des Gehäuses.", "Strom: eingebauter Akku (X1206), laden mit 9–18 V an der Ladebuchse. Nach etwa 1 Minute ist alles bereit."]),
+  ("📱", "Verbinden", ["Handy-Hotspot einschalten – der Pi verbindet sich selbst. Oder mit dem WLAN «MoveEye» des Pi verbinden (bei älteren Geräten «MotionWatch»).", "Seite öffnen: im WLAN des Pi <b>http://10.42.0.1:5000</b>. Für Standort und Mikrofon die https-Seite nehmen.", "«Mehr › QR-Codes» zeigt und druckt die Codes."]),
   ("🌙", "Am Abend", ["<b>«🌙 Heute Nacht bewachen»</b> antippen.", "Was unter «Fehlt noch» steht, erledigen.", "Während des Countdowns den Bereich verlassen."]),
   ("🚨", "Bei Alarm", ["Push-Nachricht antippen → Live-Bild ansehen.", "Sirene oder Licht über die Schnellschalter.", "War es nichts? In den Aufnahmen <b>👎 «War nichts»</b> antippen – das Programm schlägt dann bessere Einstellungen vor."]),
-  ("☀", "Am Morgen", ["Nachtbericht lesen (Push-Nachricht, Standard 7 Uhr).", "Schutz ausschalten, Powerbank laden.", "Im Tagebuch die Tiere der Nacht ansehen."]),
-  ("🩺", "Wenn etwas nicht geht", ["Rote <b>🩺</b>-Anzeige oben antippen: jede Ampel sagt, was zu tun ist.", "Kein Bild → Kabel und Videoquelle prüfen. Keine Push-Nachricht → Internet / Hotspot prüfen.", "Alles Weitere: Reiter «Anleitung»."]),
+  ("☀", "Am Morgen", ["Nachtbericht lesen (Push-Nachricht, Standard 7 Uhr).", "Schutz ausschalten, Akku laden.", "Im Tagebuch die Tiere der Nacht ansehen."]),
+  ("🩺", "Wenn etwas nicht geht", ["Rote <b>🩺</b>-Anzeige oben antippen: jede Ampel sagt, was zu tun ist.", "Kein Bild → Kabel und Videoquelle prüfen. Keine Push-Nachricht → Internet / Hotspot prüfen.", "Alles Weitere: «Mehr › Anleitung»."]),
 ]),
 "en": ("Quick guide", [
-  ("⚡", "Set up", ["Point the camera at the pitch; temperature sensor outside the housing.", "Connect the powerbank (Pi 5: 5 V / 5 A). After about 1 minute everything is ready."]),
-  ("📱", "Connect", ["Switch on the phone hotspot – the Pi joins it by itself. Or join the Pi's Wi-Fi «MoveEye» (older devices: «MotionWatch»).", "Open the page: in the Pi's Wi-Fi <b>http://10.42.0.1:5000</b>. For location and microphone use the https page.", "«🖨 QR codes for connecting» (under System) prints the codes."]),
+  ("⚡", "Set up", ["Point the camera at the pitch; temperature sensor outside the housing.", "Power: built-in battery (X1206), charge with 9–18 V at the charging socket. After about 1 minute everything is ready."]),
+  ("📱", "Connect", ["Switch on the phone hotspot – the Pi joins it by itself. Or join the Pi's Wi-Fi «MoveEye» (older devices: «MotionWatch»).", "Open the page: in the Pi's Wi-Fi <b>http://10.42.0.1:5000</b>. For location and microphone use the https page.", "«More › QR codes» shows and prints the codes."]),
   ("🌙", "In the evening", ["Tap <b>«🌙 Guard tonight»</b>.", "Fix what is listed under «Still missing».", "Leave the area during the countdown."]),
   ("🚨", "On an alarm", ["Tap the push message → watch the live picture.", "Siren or light with the quick switches.", "Was it nothing? In the recordings tap <b>👎 «Was nothing»</b> – the program then suggests better settings."]),
-  ("☀", "In the morning", ["Read the night report (push message, 7 o'clock by default).", "Disarm, charge the powerbank.", "Look at the animals of the night in the diary."]),
-  ("🩺", "If something does not work", ["Tap the red <b>🩺</b> badge at the top: every traffic light says what to do.", "No picture → check cable and video source. No push message → check internet / hotspot.", "Everything else: tab «Manual»."]),
+  ("☀", "In the morning", ["Read the night report (push message, 7 o'clock by default).", "Disarm, charge the battery.", "Look at the animals of the night in the diary."]),
+  ("🩺", "If something does not work", ["Tap the red <b>🩺</b> badge at the top: every traffic light says what to do.", "No picture → check cable and video source. No push message → check internet / hotspot.", "Everything else: «More › Manual»."]),
 ]),
 "fr": ("Guide rapide", [
-  ("⚡", "Installer", ["Orienter la caméra vers l'emplacement ; sonde de température hors du boîtier.", "Brancher la batterie (Pi 5 : 5 V / 5 A). Après environ 1 minute, tout est prêt."]),
-  ("📱", "Se connecter", ["Activer le point d'accès du portable – le Pi s'y connecte seul. Ou rejoindre le Wi-Fi «MoveEye» du Pi (appareils plus anciens : «MotionWatch»).", "Ouvrir la page : dans le Wi-Fi du Pi <b>http://10.42.0.1:5000</b>. Pour la position et le micro, utiliser la page https.", "«🖨 Codes QR pour se connecter» (sous Système) imprime les codes."]),
+  ("⚡", "Installer", ["Orienter la caméra vers l'emplacement ; sonde de température hors du boîtier.", "Courant : batterie intégrée (X1206), recharger avec 9–18 V à la prise de charge. Après environ 1 minute, tout est prêt."]),
+  ("📱", "Se connecter", ["Activer le point d'accès du portable – le Pi s'y connecte seul. Ou rejoindre le Wi-Fi «MoveEye» du Pi (appareils plus anciens : «MotionWatch»).", "Ouvrir la page : dans le Wi-Fi du Pi <b>http://10.42.0.1:5000</b>. Pour la position et le micro, utiliser la page https.", "«Plus › Codes QR» montre et imprime les codes."]),
   ("🌙", "Le soir", ["Toucher <b>«🌙 Surveiller cette nuit»</b>.", "Régler ce qui figure sous «Il manque encore».", "Quitter la zone pendant le compte à rebours."]),
   ("🚨", "En cas d'alarme", ["Toucher la notification → regarder l'image en direct.", "Sirène ou lumière avec les interrupteurs rapides.", "Ce n'était rien ? Dans les enregistrements, toucher <b>👎 «Ce n'était rien»</b> – le programme propose alors de meilleurs réglages."]),
   ("☀", "Le matin", ["Lire le rapport de nuit (notification, 7 h par défaut).", "Désarmer, recharger la batterie.", "Voir les animaux de la nuit dans le journal."]),
-  ("🩺", "Si quelque chose ne marche pas", ["Toucher le badge rouge <b>🩺</b> en haut : chaque feu dit quoi faire.", "Pas d'image → vérifier câble et source vidéo. Pas de notification → vérifier Internet / point d'accès.", "Tout le reste : onglet «Mode d'emploi»."]),
+  ("🩺", "Si quelque chose ne marche pas", ["Toucher le badge rouge <b>🩺</b> en haut : chaque feu dit quoi faire.", "Pas d'image → vérifier câble et source vidéo. Pas de notification → vérifier Internet / point d'accès.", "Tout le reste : «Plus › Mode d'emploi»."]),
 ]),
 "it": ("Guida rapida", [
-  ("⚡", "Installare", ["Puntare la telecamera sulla piazzola; sensore di temperatura fuori dalla custodia.", "Collegare il powerbank (Pi 5: 5 V / 5 A). Dopo circa 1 minuto è tutto pronto."]),
-  ("📱", "Collegarsi", ["Accendere l'hotspot del cellulare – il Pi si collega da solo. Oppure collegarsi al Wi-Fi «MoveEye» del Pi (apparecchi più vecchi: «MotionWatch»).", "Aprire la pagina: nel Wi-Fi del Pi <b>http://10.42.0.1:5000</b>. Per posizione e microfono usare la pagina https.", "«🖨 Codici QR per collegarsi» (in Sistema) stampa i codici."]),
+  ("⚡", "Installare", ["Puntare la telecamera sulla piazzola; sensore di temperatura fuori dalla custodia.", "Corrente: batteria integrata (X1206), ricaricare con 9–18 V alla presa di ricarica. Dopo circa 1 minuto è tutto pronto."]),
+  ("📱", "Collegarsi", ["Accendere l'hotspot del cellulare – il Pi si collega da solo. Oppure collegarsi al Wi-Fi «MoveEye» del Pi (apparecchi più vecchi: «MotionWatch»).", "Aprire la pagina: nel Wi-Fi del Pi <b>http://10.42.0.1:5000</b>. Per posizione e microfono usare la pagina https.", "«Altro › Codici QR» mostra e stampa i codici."]),
   ("🌙", "La sera", ["Toccare <b>«🌙 Sorvegliare stanotte»</b>.", "Sistemare ciò che appare sotto «Manca ancora».", "Lasciare la zona durante il conto alla rovescia."]),
   ("🚨", "In caso di allarme", ["Toccare la notifica → guardare l'immagine dal vivo.", "Sirena o luce con gli interruttori rapidi.", "Non era niente? Nelle registrazioni toccare <b>👎 «Non era niente»</b> – il programma propone poi impostazioni migliori."]),
-  ("☀", "Al mattino", ["Leggere il rapporto notturno (notifica, di default alle 7).", "Disinserire, ricaricare il powerbank.", "Guardare gli animali della notte nel diario."]),
-  ("🩺", "Se qualcosa non funziona", ["Toccare il badge rosso <b>🩺</b> in alto: ogni semaforo dice cosa fare.", "Nessuna immagine → controllare cavo e sorgente video. Nessuna notifica → controllare Internet / hotspot.", "Tutto il resto: scheda «Istruzioni»."]),
+  ("☀", "Al mattino", ["Leggere il rapporto notturno (notifica, di default alle 7).", "Disinserire, ricaricare la batteria.", "Guardare gli animali della notte nel diario."]),
+  ("🩺", "Se qualcosa non funziona", ["Toccare il badge rosso <b>🩺</b> in alto: ogni semaforo dice cosa fare.", "Nessuna immagine → controllare cavo e sorgente video. Nessuna notifica → controllare Internet / hotspot.", "Tutto il resto: «Altro › Istruzioni»."]),
 ]),
 "rm": ("Introducziun curta", [
-  ("⚡", "Installar", ["Drizzar la camera sin la plazza; sensur da temperatura ordaifer la chascha.", "Colliar il powerbank (Pi 5: 5 V / 5 A). Suenter var 1 minuta è tut pront."]),
-  ("📱", "Colliar", ["Activar il hotspot dal telefonin – il Pi sa collia sez. U sa colliar cun il WLAN «MoveEye» dal Pi (apparats pli vegls: «MotionWatch»).", "Avrir la pagina: en il WLAN dal Pi <b>http://10.42.0.1:5000</b>. Per la posiziun ed il microfon duvrar la pagina https.", "«🖨 Codes QR per colliar» (sut Sistem) stampa ils codes."]),
+  ("⚡", "Installar", ["Drizzar la camera sin la plazza; sensur da temperatura ordaifer la chascha.", "Current: battaria integrada (X1206), chargiar cun 9–18 V a la colliaziun da chargiar. Suenter var 1 minuta è tut pront."]),
+  ("📱", "Colliar", ["Activar il hotspot dal telefonin – il Pi sa collia sez. U sa colliar cun il WLAN «MoveEye» dal Pi (apparats pli vegls: «MotionWatch»).", "Avrir la pagina: en il WLAN dal Pi <b>http://10.42.0.1:5000</b>. Per la posiziun ed il microfon duvrar la pagina https.", "«Dapli › Codes QR» mussa e stampa ils codes."]),
   ("🌙", "La saira", ["Smatgar <b>«🌙 Survegliar questa notg»</b>.", "Reglar quai che stat sut «Manca anc».", "Bandunar la zona durant il countdown."]),
   ("🚨", "Tar in alarm", ["Smatgar l'avis push → guardar il maletg live.", "Sirena u glisch cun ils cumutaturs svelts.", "Na era nagut? En las registraziuns smatgar <b>👎 «Na era nagut»</b> – il program propona lura meglras configuraziuns."]),
-  ("☀", "La damaun", ["Leger il rapport da notg (avis push, standard a las 7).", "Disarmar, chargiar il powerbank.", "Guardar en il diari ils animals da la notg."]),
-  ("🩺", "Sch'insatge na funcziuna betg", ["Smatgar l'indicaziun cotschna <b>🩺</b> survart: mintga semafor di tge far.", "Nagin maletg → controllar cabel e funtauna da video. Nagin avis → controllar internet / hotspot.", "Tut il rest: register «Instrucziuns»."]),
+  ("☀", "La damaun", ["Leger il rapport da notg (avis push, standard a las 7).", "Disarmar, chargiar la battaria.", "Guardar en il diari ils animals da la notg."]),
+  ("🩺", "Sch'insatge na funcziuna betg", ["Smatgar l'indicaziun cotschna <b>🩺</b> survart: mintga semafor di tge far.", "Nagin maletg → controllar cabel e funtauna da video. Nagin avis → controllar internet / hotspot.", "Tut il rest: «Dapli › Instrucziuns»."]),
 ]),
 }
 
@@ -317,7 +317,11 @@ def quick_guide_html(lang=None):
             '@media print{@page{size:A4;margin:12mm}.noprint{display:none}main{padding:0}body{font-size:12.5px}.qg h2{font-size:15px}}'
             '</style></head><body><main><div class="top"><h1>🎥 ' + name + '</h1><div><b>' + html_escape(title) + '</b><div class="sub">MoveEye '
             + APP_VERSION + '</div></div><span class="sp"></span><a class="noprint" href="/setup-card?lang=' + L + '">' + html_escape("🖨 QR codes for connecting" if L == "en" else tr("🖨 Quick start (QR)", L))
-            + '</a><button class="noprint" onclick="print()">🖨</button></div><div class="grid">' + cards + '</div>'
+            + '</a><button class="noprint" onclick="print()">🖨</button>'
+            # 15.12.2026 (rule «× überall», durchklicken.py: «0 sichtbare ×»): a round × on the right - PAGE_EXIT (340) binds data-mw-exit
+            '<a class="noprint" id="qx" href="/more" data-mw-exit aria-label="' + html_escape(tr("Close", L)) + '">×</a>'
+            '<script>if(window!==window.top)document.getElementById("qx").remove()</script>'
+            '</div><div class="grid">' + cards + '</div>'
             '<div class="foot">' + html_escape(tr("Manual", L)) + ': /help</div></main></body></html>')
 
 

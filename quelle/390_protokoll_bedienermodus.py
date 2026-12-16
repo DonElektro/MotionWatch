@@ -233,8 +233,12 @@ def lock_restore():
     for part in ("waypoints", "relays", "schedules", "zones"):
         data[part] = snap.get(part, now.get(part))
     keep = {k: CFG[k] for k in LOCK_KEEP if k in CFG}
-    apply_settings(data)
-    CFG.update(keep)
+    _asnap = audit_bulk_begin()                     # 4.97.0: one line «<who>: N settings changed (operator mode ended)» (639zzzzzzzzzzx)
+    try:
+        apply_settings(data)
+        CFG.update(keep)
+    finally:
+        audit_bulk_end(_asnap, "operator mode ended")
     for k in back:
         if k in CFG:
             try:

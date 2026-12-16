@@ -836,7 +836,7 @@ def teil_mg(base, pw, tmp, ns):
         br = pw_.chromium.launch(args=["--no-proxy-server"])
         ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2, locale="de-CH")
         ctx.add_init_script("try{localStorage.setItem('morsefunk.lang',JSON.stringify('de'))}catch(e){}")
-        pg = ctx.new_page(); errs = []
+        ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         pg.goto(pwa, wait_until="domcontentloaded"); pg.wait_for_timeout(800)
         pg.locator("#setBtn").click(); pg.locator("#mMf").click(); pg.wait_for_timeout(300)
@@ -877,7 +877,7 @@ def teil_mg(base, pw, tmp, ns):
             ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2,
                                  http_credentials={"username": "admin", "password": pw}, locale="de-CH")
             ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-tours-seen','[\"live\",\"more\",\"settings\"]')}catch(e){}")
-            pg = ctx.new_page(); pg.goto(base + "/morse", wait_until="domcontentloaded"); pg.wait_for_selector("#mo-fmt-seg button", timeout=20000)
+            ctx.add_init_script(LK_AUF); pg = ctx.new_page(); pg.goto(base + "/morse", wait_until="domcontentloaded"); pg.wait_for_selector("#mo-fmt-seg button", timeout=20000)
             try:
                 with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
                     pg.evaluate("k => { langSet(k); }", "de")
@@ -918,7 +918,7 @@ def teil_g(base, pw, tmp, ns):
                                  http_credentials={"username": "admin", "password": pw}, locale="de-CH")
             ctx.add_init_script("try{localStorage.setItem('mw-lang','%s');localStorage.setItem('morsefunk.lang',JSON.stringify('%s'));"
                                 "localStorage.setItem('mw-tours-seen','[\"live\",\"more\",\"settings\"]')}catch(e){}" % (lang, lang))
-            pg = ctx.new_page(); errs = []
+            ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             if lang != "de":                                  # die Sprache wie der Bediener wählen (langSet)
                 pg.goto(base + "/more", wait_until="domcontentloaded"); pg.wait_for_timeout(1200)
@@ -956,7 +956,7 @@ def teil_g(base, pw, tmp, ns):
         # seine Seite als PWA (127.0.0.1 = sichere Umgebung): Mikrofon = MoveEyes Ton aus der WAV-Datei
         ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, locale="de-CH")
         ctx.grant_permissions(["microphone"])
-        pg = ctx.new_page(); errs = []
+        ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         pg.goto(pwa, wait_until="domcontentloaded"); pg.wait_for_timeout(800)
         ok(not pg.locator("#mw-back").is_visible() and pg.evaluate("() => !!document.querySelector('link[rel=manifest]')"), "PWA: ohne «zurück» (eigene App), mit Manifest")
@@ -977,7 +977,7 @@ def teil_g(base, pw, tmp, ns):
               md.getUserMedia = c => { window.__gum.push([JSON.stringify(c), !!window.__ctxDa]);
                 if ('%s' === 'immer' || typeof c.audio === 'object') return Promise.reject(new TypeError('Type error')); return g(c); };
               const A = window.AudioContext; window.AudioContext = function(o) { window.__ctxDa = true; return new A(o); }; })();""" % art)
-            pg = ctx.new_page(); errs = []
+            ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             pg.goto(pwa, wait_until="domcontentloaded"); pg.wait_for_timeout(500)
             pg.locator("#listen").click(); pg.wait_for_timeout(1500)
@@ -997,7 +997,7 @@ def teil_g(base, pw, tmp, ns):
         node(tmp, "wav", json.dumps({"mode": "prot", "fA": 800, "fB": 1400, "wpm": 12, "auto": True, "sens": 10, "vol": 0.8}), "geheim", "Treffen um 15 Uhr", "", fw_)
         ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2, locale="de-CH", accept_downloads=True)
         ctx.add_init_script("try{localStorage.setItem('morsefunk.key',JSON.stringify('geheim'));localStorage.setItem('morsefunk.lang',JSON.stringify('de'))}catch(e){}")
-        pg = ctx.new_page(); errs = []
+        ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         pg.goto(pwa, wait_until="domcontentloaded"); pg.wait_for_timeout(1500)
         pg.locator("#sendBtn").click(); pg.locator("#txIn").fill("Treffen um 15 Uhr"); pg.wait_for_timeout(1200)
@@ -1043,7 +1043,7 @@ def teil_g(base, pw, tmp, ns):
             ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2,
                                  http_credentials={"username": "admin", "password": pw}, locale="de-CH")
             ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-tours-seen','[\"live\",\"more\",\"settings\"]')}catch(e){}")
-            pg = ctx.new_page(); pg.goto(base + "/morse", wait_until="domcontentloaded"); pg.wait_for_selector("#mo-fmt-seg button", timeout=20000)
+            ctx.add_init_script(LK_AUF); pg = ctx.new_page(); pg.goto(base + "/morse", wait_until="domcontentloaded"); pg.wait_for_selector("#mo-fmt-seg button", timeout=20000)
             pg.evaluate("""async () => { for (const b of [{action: 'funk', fmt: 'prot'}, {action: 'key', key: 'geheim'}])
               await fetch('/api/morse', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)}); }""")
             try:
@@ -1104,6 +1104,12 @@ def main():
     for f in FEHLER:
         print("  ✗ " + f)
     return 1 if FEHLER else 0
+
+
+# 639wl (4.96.0): long pages are folded at the first visit (Einstellungen, Morse, Blinki, Gästeseite) - this test needs their content visible
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open]), details[data-lk]:not([open]),"
+          " details.lki:not([open]), details.bks-g:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
 
 
 if __name__ == "__main__":

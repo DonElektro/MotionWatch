@@ -13,6 +13,8 @@
                 «Nein» = kein Vorschlag mehr; «Wieder trennen»
     Alt         über 30 Tage nicht benutzt -> old
     Filter      Gruppen tragen Benutzer und Gerät (die Seite filtert danach)
+    Karten      4.97.1: pro Benutzer + Geräteart EINE Vorschlags-Karte («5 × Mac · Safari (Don)»), Zusammenfassen der angehakten
+                (ids, nur mit confirm), «Nein» merkt sich jedes Paar der Karte, ein neues gleiches Gerät = wieder eine Karte
   Mit --browser (Playwright): Karte bei 390 px und 820 px – kein seitliches Scrollen, Filter, Umbenennen, Zusammenfassen mit Rückfrage,
     alte Geräte grau, Gerätename mit <b> wird als Text gezeigt.
 
@@ -185,11 +187,13 @@ def teil_a(datei, browser=False):
 
     # ---- Vorschläge / Zusammenfassen ----
     j = adm.get("/api/trusted", environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_json()
-    sug = [s for s in j["suggest"] if {s["a"], s["b"]} == {"a" * 12, "b" * 12}]
-    ok(len(sug) == 1 and sug[0]["why"] == "same user", f"Vorschlag: zwei «iPhone · Safari» von Don ({j['suggest']})")
+    sug = [s for s in j["suggest"] if {"a" * 12, "b" * 12} <= {d["id"] for d in s["devs"]}]   # 4.97.1: one card with all of them
+    ok(len(sug) == 1 and sug[0]["why"] == "same user" and len(j["suggest"]) == 1, f"Vorschlag: die «iPhone · Safari» von Don in EINER Karte ({j['suggest']})")
     n_before = len(CFG["trusted"])
     r = adm.post("/api/trusted", json={"action": "merge", "a": "a" * 12, "b": "b" * 12}, environ_base={"REMOTE_ADDR": "100.101.1.2"})
-    ok(r.status_code == 400 and len({e["dev"] for e in CFG["trusted"] if e["h"][0] in "ab" and e["h"][1] in "ab"}) == 2,
+    # nur genau die beiden Test-Einträge «a…» / «b…»: früher «h[0] und h[1] in "ab"» - das traf auch ein zufälliges Cookie
+    # (z. B. «ab3f…» des iPhone-Logins, ~1.6 % der Läufe) und machte den Test wacklig (CI 15.12.2026)
+    ok(r.status_code == 400 and len({e["dev"] for e in CFG["trusted"] if e["h"] in ("a" * 64, "b" * 64)}) == 2,
        "Zusammenfassen ohne Bestätigung abgelehnt")
     old_g = next(g for g in j["groups"] if g["id"] == "b" * 12)
     ok(old_g["old"] and not next(g for g in j["groups"] if g["id"] == "a" * 12)["old"], "über 30 Tage nicht benutzt = alt")
@@ -227,11 +231,39 @@ def teil_a(datei, browser=False):
     n = len(CFG["trusted"])
     j = adm.post("/api/trusted", json={"action": "remove", "id": e_k["h"][:12]}, environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_json()
     ok(j["ok"] and len(CFG["trusted"]) == n - 1, "Entfernen eines Eintrags (nur nach Rückfrage der Seite)")
+    # ---- 4.97.1: eine Karte pro Benutzer + Geräteart (Besitzer 15.12.2026) ----
+    now_ = int(time.time())
+    mac = [{"h": c * 64, "user": "Don", "role": "admin", "name": "Mac · Safari", "t0": now_ - 9000 + i, "seen": now_ - 100 * i,
+            "ip": "192.168.1.%d" % (30 + i), "dev": c * 12} for i, c in enumerate("56789")]
+    CFG["trusted"] = [e for e in CFG["trusted"] if e["name"] != "Mac · Safari"] + mac
+    j = adm.get("/api/trusted", environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_json()
+    km = [s for s in j["suggest"] if s.get("auto") == "Mac · Safari"]
+    ok(len(km) == 1 and len(km[0]["devs"]) == 5 and km[0]["why"] == "same user" and km[0]["user"] == "Don",
+       f"5 × Mac · Safari (Don) = EINE Karte mit 5 Geräten (vorher 10 Paare): {[(s['auto'], len(s['devs'])) for s in km]}")
+    ok(km and [d["seen"] for d in km[0]["devs"]] == sorted([d["seen"] for d in km[0]["devs"]], reverse=True), "Karte: zuletzt gebrauchtes Gerät zuerst")
+    ok(len(j["suggest"]) == len({(s["why"], s["auto"], s.get("user") or s.get("ip")) for s in j["suggest"]}), "keine doppelte Karte")
+    r = adm.post("/api/trusted", json={"action": "merge", "ids": ["5" * 12, "6" * 12]}, environ_base={"REMOTE_ADDR": "100.101.1.2"})
+    ok(r.status_code == 400, "Karte: Zusammenfassen ohne Bestätigung abgelehnt")
+    j = adm.post("/api/trusted", json={"action": "merge", "ids": ["5" * 12, "6" * 12, "7" * 12], "confirm": True},
+                 environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_json()
+    ok(j["ok"] and {e["dev"] for e in CFG["trusted"] if e["name"] == "Mac · Safari"} == {"5" * 12, "8" * 12, "9" * 12}
+       and sum(e["name"] == "Mac · Safari" for e in CFG["trusted"]) == 5, "Karte: 3 angehakte Geräte zu einem, 2 abgewählte bleiben, nichts gelöscht")
+    km = [s for s in j["suggest"] if s.get("auto") == "Mac · Safari"]
+    ok(len(km) == 1 and len(km[0]["devs"]) == 3, "danach: noch eine Karte mit 3 Geräten")
+    j = adm.post("/api/trusted", json={"action": "nomerge", "ids": [d["id"] for d in km[0]["devs"]]}, environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_json()
+    ok(j["ok"] and not [s for s in j["suggest"] if s.get("auto") == "Mac · Safari"], "«Nein, verschiedene Geräte» merkt sich die ganze Karte (jedes Paar)")
+    CFG["trusted"].append({"h": "4" * 64, "user": "Don", "role": "admin", "name": "Mac · Safari", "t0": now_, "seen": now_, "ip": "192.168.1.40", "dev": "4" * 12})
+    j = adm.get("/api/trusted", environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_json()
+    km = [s for s in j["suggest"] if s.get("auto") == "Mac · Safari"]
+    ok(len(km) == 1 and "4" * 12 in [d["id"] for d in km[0]["devs"]] and len(km[0]["devs"]) == 4,
+       f"ein neues gleiches Gerät: wieder EINE Karte (das neue + die gemerkten) {[len(s['devs']) for s in km]}")
+    ok(ns["TRUST_NOMERGE_MAX"] >= 60 and all(len(e.get("nomerge") or []) <= ns["TRUST_NOMERGE_MAX"] for e in CFG["trusted"]), "nomerge begrenzt")
+    CFG["trusted"] = [e for e in CFG["trusted"] if e["name"] != "Mac · Safari"]
     # keine Geheimnisse in der Antwort
     raw = json.dumps(j)
     ok(not any(e["h"] in raw for e in CFG["trusted"]) and PW not in raw, "Antwort ohne ganze Cookie-Hashes und ohne Passwort")
     # Sprachen
-    for k in ("Same device?", "Merge", "Rename", "All users", "not used for over 30 days", "Programs on the Pi itself (no message)", "on the Pi"):
+    for k in ("Same device?", "merge all?", "Merge", "Rename", "All users", "not used for over 30 days", "Programs on the Pi itself (no message)", "on the Pi"):
         ok(all(ns["TRX"][l].get(k) for l in ("fr", "it", "rm")) and ns["DE"].get(k), f"Text in 5 Sprachen: {k}")
     page = ph.get("/", environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_data(as_text=True)
     ok("/*TRUSTDE*/" not in page and '"Same device?": "Dasselbe Gerät?"' in page, "Deutsch der Karte in der Seite")
@@ -248,6 +280,9 @@ def teil_browser(ns, app, CFG):
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     # ein Gerät mit HTML im alten Namen
     CFG["trusted"].append({"h": "c" * 64, "user": "Don", "role": "admin", "name": "<b>fett</b>", "t0": 3, "seen": int(time.time()), "ip": "10.0.0.9", "dev": "c" * 12})
+    for i, c in enumerate("56789"):                      # 4.97.1: five times «Mac · Safari» of Don = one card with five ticks
+        CFG["trusted"].append({"h": c * 64, "user": "Don", "role": "admin", "name": "Mac · Safari", "t0": 10 + i, "seen": int(time.time()) - 3600 * i,
+                               "ip": "10.0.1.%d" % i, "dev": c * 12})
     CFG["trusted"].append({"h": "d" * 64, "user": "Kevin", "role": "user", "name": "Android · Chrome", "t0": 4, "seen": int(time.time()) - 50 * 86400, "ip": "10.0.0.7", "dev": "d" * 12})
     from playwright.sync_api import sync_playwright
     bild = os.environ.get("MW_BILDER") or tempfile.mkdtemp(prefix="fern_bilder_")
@@ -279,15 +314,36 @@ def teil_browser(ns, app, CFG):
             pg.locator("#tb #trust-box .trust-filter select").nth(0).select_option("")
             pg.wait_for_timeout(600)
             pg.screenshot(path=os.path.join(bild, f"geraete_{name}.png"), full_page=True)
+            kk = pg.locator("#tb #trust-box .trust-sug", has_text="Mac · Safari")
+            ok(kk.count() == 1 and "5 × Mac · Safari (Don)" in kk.first.inner_text() and "alle zusammenfassen?" in kk.first.inner_text(),
+               f"{name}: EINE Karte «5 × Mac · Safari (Don) – alle zusammenfassen?» ({kk.count()})")
+            cbs = kk.first.locator("input[type=checkbox]")
+            ok(cbs.count() == 5 and all(cbs.nth(i).is_checked() for i in range(5)) and "zuletzt" in kk.first.inner_text().lower(),
+               f"{name}: 5 Häkchen, alle vorgewählt, mit «zuletzt gebraucht»")
+            if name == "ipad":                              # the last device: the page of the phone saw the five ticks first
+                for i in (1, 2, 3, 4):
+                    cbs.nth(i).uncheck()
+                ok(kk.first.locator("button", has_text="Zusammenfassen").is_disabled(), "ipad: nur 1 Häkchen = «Zusammenfassen» gesperrt")
+                cbs.nth(1).check(); cbs.nth(2).check()
+                before = len({e['dev'] for e in CFG['trusted']})
+                kk.first.locator("button", has_text="Zusammenfassen").click()
+                pg.wait_for_timeout(1200)
+                ok(len({e['dev'] for e in CFG['trusted']}) == before - 2, "ipad: 3 angehakte Geräte zusammengefasst (Rückfrage bestätigt)")
+                kk = pg.locator("#tb #trust-box .trust-sug", has_text="Mac · Safari")
+                ok(kk.count() == 1 and "3 × Mac · Safari" in kk.first.inner_text(), "ipad: danach «3 × Mac · Safari»")
+                kk.first.locator("button", has_text="Nein, verschiedene Geräte").click()
+                pg.wait_for_timeout(1200)
+                ok(pg.locator("#tb #trust-box .trust-sug", has_text="Mac · Safari").count() == 0, "ipad: «Nein» – Karte weg (gemerkt)")
             if name == "handy":
                 pg.locator("#tb #trust-box .trust-dev[data-dev='" + "d" * 12 + "'] button[title]").first.click()
-                pg.locator("#tb #trust-box input").fill("Handy Test")
+                pg.locator("#tb #trust-box .trust-dev input").fill("Handy Test")
                 pg.locator("#tb #trust-box button", has_text="✓").click()
                 pg.wait_for_function("document.querySelector('#tb #trust-box') && document.querySelector('#tb #trust-box').textContent.includes('Handy Test')", timeout=10000)
                 ok(True, "handy: Umbenennen in der Karte")
-                if pg.locator("#tb #trust-box .trust-sug").count():
+                andere = pg.locator("#tb #trust-box .trust-sug").filter(has_not_text="Mac · Safari")
+                if andere.count():
                     before = len({e['dev'] for e in CFG['trusted']})
-                    pg.locator("#tb #trust-box .trust-sug button").first.click()
+                    andere.first.locator("button", has_text="Zusammenfassen").click()
                     pg.wait_for_timeout(1200)
                     ok(len({e['dev'] for e in CFG['trusted']}) == before - 1, "handy: Zusammenfassen nach Rückfrage")
             ok(not errs, f"{name}: keine JS-Fehler {errs[:2]}")

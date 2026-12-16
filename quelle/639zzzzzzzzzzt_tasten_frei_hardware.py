@@ -392,7 +392,8 @@ def xbtn_event(i, ev, src="GPIO"):
             ok, what = True, "nothing set"
         else:
             try:
-                ok, what = xbtn_do(act, src)
+                with audit_as(AUDIT_PI):            # 4.97.0: a button at the device = «am Pi» in the log (639zzzzzzzzzzx)
+                    ok, what = xbtn_do(act, src)
             except Exception as e:
                 ok, what = False, f"{type(e).__name__}: {e}"[:80]
         try:

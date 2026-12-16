@@ -271,6 +271,28 @@ def teil_a(datei, zp, data, unp, exp):
 
 
 # ---- B) in the browser --------------------------------------------------------------------------------------------------------------
+def warte(pg, ausdruck, timeout):
+    """wait_for_function, aber alle 250 ms prüfen statt bei jedem Bild (requestAnimationFrame, Vorgabe von Playwright).
+    Wackelte im CI (16.12.2026) bei Last im Teil «pc»: Software-WebGL zeichnet 2732 × 1800 px - ein Bild dauert dann Sekunden,
+    und die Prüfung lief nur einmal pro Bild (auch für reine Zustände wie BK.mode). Gleiche Bedingung, gleiche Zeitgrenze.
+    Weil jetzt auch mitten im Laden einer Seite geprüft wird (vorher erst beim ersten Bild), zählt ein Fehler in der Bedingung
+    (z. B. ein Element ist noch nicht da) als «noch nicht» - bei Zeitüberschreitung steht der letzte Fehler in der Meldung."""
+    t0 = time.time()
+    js = "() => { try { return (%s)(); } catch (e) { window.__bkWarteFehler = String(e); return false; } }" % ausdruck
+    try:
+        r = pg.wait_for_function(js, timeout=timeout, polling=250)
+    except Exception as e:
+        try:
+            letzt = pg.evaluate("() => window.__bkWarteFehler || ''")
+        except Exception:
+            letzt = ""
+        raise RuntimeError("nach %d s nicht erfüllt: %s%s (%s)" % (timeout // 1000, ausdruck[:120], " - letzter Fehler: " + letzt if letzt else "",
+                                                                str(e).splitlines()[0][:120])) from None
+    if time.time() - t0 > timeout / 3000.0:
+        print("  ~ langsam: %.0f s (Grenze %d s): %s" % (time.time() - t0, timeout // 1000, ausdruck[:90]), flush=True)
+    return r
+
+
 def gepatcht(datei, tmp, data, unp, url):
     src = open(datei, encoding="utf-8").read()
     neu = 'BK_FILE = {"name": "%s", "size": %d, "sha256": "%s", "unpacked": %d, "sim": "test"}' % (BP.NAME, len(data), hashlib.sha256(data).hexdigest(), unp)
@@ -342,12 +364,14 @@ def teil_b(datei, data, unp, bilder):
                 pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
                 tap = (lambda sel: pg.tap(sel)) if mob else (lambda sel: pg.click(sel))
                 pg.goto(base + "/karte")
-                pg.wait_for_function("() => window.KQMAP && KQMAP.loaded() && window.BK && BK.map", timeout=90000)
+                # «geladen» = Ereignis «load» der Karte (BK.ready), nicht KQMAP.loaded() in einem Augenblick: nach «load» setzt die Seite
+                # alle 1.5 s die Live-Quelle neu (setData) - unter Last ist loaded() dann kaum je wahr (CI 16.12.2026: 90 s rot im Teil «pc»)
+                warte(pg, "() => window.KQMAP && window.BK && BK.map && BK.ready", timeout=90000)
                 ok(pg.evaluate("() => BK.mode") == "berg" and pg.locator("#bk-welt").is_visible() and pg.locator("#bk-welt button.on").inner_text().strip().endswith("Bergtal"),
                    f"{name}: ohne Schweizer Karte direkt im Bergtal, Schalter «Schweiz | Bergtal» sichtbar")
                 ok(pg.evaluate("() => !!document.querySelector('#kq-c canvas.maplibregl-canvas') && KQMAP.getStyle().layers.some(l => l.id === 'bk-hk')") and pg.evaluate(breit),
                    f"{name}: Karte mit Höhenlinien (MapLibre, WebGL), nichts ragt hinaus")
-                pg.wait_for_function("() => KQMAP.querySourceFeatures('bk', {filter: ['==', ['get', 't'], 'ort']}).length > 0", timeout=30000)
+                warte(pg, "() => KQMAP.querySourceFeatures('bk', {filter: ['==', ['get', 't'], 'ort']}).length > 0", timeout=30000)
                 pg.wait_for_selector("#bk-live:not([hidden])", timeout=20000)
                 ok(pg.evaluate("() => KQMAP.querySourceFeatures('geheim').length === 0") and "verborgen" in pg.inner_text("#bk-live"),
                    f"{name}: ohne Simulator keine geheimen Orte, Hinweis unter der Karte")
@@ -356,9 +380,9 @@ def teil_b(datei, data, unp, bilder):
                 if bilder:
                     pg.screenshot(path=os.path.join(bilder, f"bergtal_2d_{name}.png"))
                 pg.evaluate("() => document.getElementById('bk-3d').click()")
-                pg.wait_for_function("() => KQMAP.getPitch() > 40 && !!KQMAP.getTerrain()", timeout=60000)
+                warte(pg, "() => KQMAP.getPitch() > 40 && !!KQMAP.getTerrain()", timeout=60000)
                 try:                                                   # software WebGL: 3D takes a while (loaded() rarely settles)
-                    pg.wait_for_function("() => (() => { try { return KQMAP.queryTerrainElevation(KQMAP.getCenter()) > 1000; } catch (e) { return false; } })()", timeout=120000)
+                    warte(pg, "() => (() => { try { return KQMAP.queryTerrainElevation(KQMAP.getCenter()) > 1000; } catch (e) { return false; } })()", timeout=120000)
                 except Exception:
                     pass
                 pg.wait_for_timeout(4000)
@@ -370,14 +394,14 @@ def teil_b(datei, data, unp, bilder):
                 if bilder and mob:                                 # PC 3D pictures: own context at DPR 1 (below)
                     pg.screenshot(path=os.path.join(bilder, f"bergtal_3d_{name}.png"), timeout=90000)
                 pg.evaluate("() => document.getElementById('bk-2d').click()")
-                pg.wait_for_function("() => KQMAP.getPitch() < 1 && !KQMAP.getTerrain()", timeout=60000)
+                warte(pg, "() => KQMAP.getPitch() < 1 && !KQMAP.getTerrain()", timeout=60000)
                 pg.locator("#bk-vor .kt-li").first.scroll_into_view_if_needed()
                 pg.locator("#bk-vor .kt-li").first.click()
                 pg.wait_for_selector("#bk-vor-d:not([hidden]) svg.kt-prof", timeout=20000)
                 txt = pg.inner_text("#bk-vor-d")
                 ok(all(w in txt for w in ("Distanz", "Aufstieg", "Abstieg", "Wanderzeit", "Hospiz")) and pg.locator("#bk-vor-back").is_visible(),
                    f"{name}: Vorschlag Hospiz → Pass → Biwak mit Zahlen und Höhenprofil, Weg zurück")
-                pg.wait_for_function("() => KQMAP.getSource('bk-vor') && KQMAP.loaded()", timeout=20000); pg.wait_for_timeout(700)
+                warte(pg, "() => KQMAP.getSource('bk-vor') && KQMAP.isSourceLoaded('bk-vor')", timeout=20000); pg.wait_for_timeout(700)
                 if bilder:
                     pg.evaluate("() => document.getElementById('kq-map').scrollIntoView({block: 'start'})")
                     pg.screenshot(path=os.path.join(bilder, f"bergtal_tour_{name}.png"), full_page=False)
@@ -385,21 +409,25 @@ def teil_b(datei, data, unp, bilder):
                     pg.screenshot(path=os.path.join(bilder, f"bergtal_profil_{name}.png"), full_page=False)
                 if bilder and mob:
                     pg.evaluate("() => document.getElementById('bk-3d').click()")
-                    pg.wait_for_function("() => KQMAP.getPitch() > 40 && (() => { try { return KQMAP.queryTerrainElevation(KQMAP.getCenter()) > 1000; } catch (e) { return false; } })()", timeout=120000); pg.wait_for_timeout(4000)
+                    warte(pg, "() => KQMAP.getPitch() > 40 && (() => { try { return KQMAP.queryTerrainElevation(KQMAP.getCenter()) > 1000; } catch (e) { return false; } })()", timeout=120000); pg.wait_for_timeout(4000)
                     pg.evaluate("() => document.getElementById('kq-map').scrollIntoView({block: 'start'})")
                     pg.screenshot(path=os.path.join(bilder, f"bergtal_tour_3d_{name}.png"), timeout=90000)
-                    pg.evaluate("() => document.getElementById('bk-2d').click()"); pg.wait_for_function("() => KQMAP.getPitch() < 1", timeout=60000)
+                    pg.evaluate("() => document.getElementById('bk-2d').click()"); warte(pg, "() => KQMAP.getPitch() < 1", timeout=60000)
                 # draw a route (tours of 639zzx on the Bergtal map)
                 pg.wait_for_selector("#kt:not([hidden]) #kt-new", timeout=20000)
                 pg.locator("#kt-new").scroll_into_view_if_needed(); tap("#kt-new")
                 pg.wait_for_selector("#kt-bar", timeout=10000)
                 pg.evaluate("() => document.getElementById('kq-map').scrollIntoView({block: 'center'})")
                 pg.wait_for_timeout(300)
+                # erst klicken, wenn die Karte still steht (Flug zum Vorschlag kann unter Last noch laufen), dann nach JEDEM Klick
+                # warten, bis der Punkt gezählt ist («N Punkte» unter der Route) - statt fester 250 ms (CI 16.12.2026, Teil «pc»)
+                warte(pg, "() => !KQMAP.isMoving() && window.KT && KT.busy", timeout=30000)
                 bb = pg.locator("#kq-c").bounding_box()
-                for fx, fy in ((0.35, 0.3), (0.5, 0.55), (0.62, 0.75)):
+                punkte = "() => { const n = [...document.querySelectorAll('#kt-dinfo .kt-note')].pop(); return n ? parseInt(n.textContent) || 0 : 0; }"
+                for i_, (fx, fy) in enumerate(((0.35, 0.3), (0.5, 0.55), (0.62, 0.75))):
                     (pg.touchscreen.tap if mob else pg.mouse.click)(bb["x"] + bb["width"] * fx, bb["y"] + bb["height"] * fy)
-                    pg.wait_for_timeout(250)
-                pg.wait_for_function("() => document.querySelector('#kt-dinfo svg.kt-prof')", timeout=20000)
+                    warte(pg, "() => (%s)() >= %d" % (punkte, i_ + 1), timeout=20000)
+                warte(pg, "() => document.querySelector('#kt-dinfo svg.kt-prof')", timeout=20000)
                 dt = pg.inner_text("#kt-dinfo")
                 ok("Aufstieg" in dt and "Wanderzeit" in dt and "Höhendaten" not in dt, f"{name}: gezeichnete Route im Bergtal mit Auf- / Abstieg und Profil aus dem Paket")
                 pg.fill("#kt-dname", "Bergtal Test " + name); tap("#kt-save")
@@ -408,17 +436,17 @@ def teil_b(datei, data, unp, bilder):
                 # the switch: to Switzerland and back (remembered)
                 pg.locator("#bk-welt").scroll_into_view_if_needed()
                 pg.locator("#bk-welt button[data-v=ch]").click()
-                pg.wait_for_function("() => window.BK && BK.mode === 'ch' && !document.getElementById('kq-none').hidden", timeout=30000)
+                warte(pg, "() => window.BK && BK.mode === 'ch' && !document.getElementById('kq-none').hidden", timeout=30000)
                 nt = pg.inner_text("#kq-none")
                 ok(pg.locator("#bk-welt").is_visible() and "nicht installiert" in nt, f"{name}: Schalter → Schweiz (hier nicht installiert: «{nt[:50]}»)")
                 pg.wait_for_selector("#kt:not([hidden])", timeout=20000); pg.wait_for_timeout(500)
                 ok(pg.locator("#kt .kt-li").filter(has_text="Bergtal Test").count() == 0 and pg.evaluate("() => !!document.querySelector('#kt-items')"),
                    f"{name}: in der Schweiz keine Bergtal-Touren in der Liste ({pg.locator('#kt .kt-li').count()} Touren sichtbar)")
                 pg.goto(base + "/karte")
-                pg.wait_for_function("() => window.BK && BK.mode === 'ch'", timeout=30000)
+                warte(pg, "() => window.BK && BK.mode === 'ch'", timeout=30000)
                 ok(True, f"{name}: Wahl gemerkt (/karte ohne Angabe bleibt bei «Schweiz»)")
                 pg.locator("#bk-welt button[data-v=berg]").click()
-                pg.wait_for_function("() => window.BK && BK.mode === 'berg' && window.KQMAP && KQMAP.loaded()", timeout=60000)
+                warte(pg, "() => window.BK && BK.mode === 'berg' && window.KQMAP && BK.ready", timeout=60000)
                 ok(True, f"{name}: zurück ins Bergtal")
                 ok(not errs, f"{name}: keine JS-Fehler" + (f" ({errs[:2]})" if errs else ""))
                 ctx.close()
@@ -427,10 +455,10 @@ def teil_b(datei, data, unp, bilder):
                 ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-theme','light');localStorage.setItem('mw-kq-welt','berg')}catch(e){}")
                 pg = ctx.new_page()
                 pg.goto(base + "/karte")
-                pg.wait_for_function("() => window.KQMAP && KQMAP.loaded() && window.BK && BK.map", timeout=90000)
+                warte(pg, "() => window.KQMAP && window.BK && BK.map && BK.ready", timeout=90000)
                 pg.evaluate("() => document.getElementById('bk-3d').click()")
                 try:
-                    pg.wait_for_function("() => (() => { try { return KQMAP.getPitch() > 40 && KQMAP.queryTerrainElevation(KQMAP.getCenter()) > 1000; } catch (e) { return false; } })()", timeout=180000)
+                    warte(pg, "() => (() => { try { return KQMAP.getPitch() > 40 && KQMAP.queryTerrainElevation(KQMAP.getCenter()) > 1000; } catch (e) { return false; } })()", timeout=180000)
                 except Exception:
                     pass
                 pg.wait_for_timeout(5000)

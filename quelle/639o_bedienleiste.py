@@ -3,7 +3,7 @@
 #@ Einstieg: _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS, MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/joystick_klappen_test.py, werkzeuge/leiste_test.py, werkzeuge/kopf_chip_test.py, _mwb_selftest
+#@ Tests: werkzeuge/joystick_klappen_test.py, werkzeuge/leiste_test.py, werkzeuge/kopf_chip_test.py, _mwb_selftest, werkzeuge/lange_seiten_klappen_test.py
 #@ Entscheide: Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026); Statusleiste: ein Klappknopf, zugeklappt mit Zustand, offen ohne Doppel (Besitzer 12.12.2026)
 # Besitzer (31.10.2026, Screenshots iPad): «Kopfbereich einklappbar, beide Teile einzeln» und «eine einheitliche Bedienleiste oben auf jeder Seite»
 # (bisher nur in Einstellungen: Suche mit drei Knöpfen, darunter Einfach / Experte, Symbole, Beim Start). Der Baustein kommt über
@@ -416,7 +416,8 @@ MWB_JS = r"""<script>
   function mineApply(all) {                  // the kept view onto the cards (all = every card; else only cards that came later)
     if (!MINE.ready) return;
     if (!MINE.known) {                       // nothing kept yet: the first view is «Groups only» (switch was on) or as the page builds it -
-      if (MINE.first && !MINE.touched) items().forEach(o => o.set(o.top));   // kept with the first own click (the page has moved its cards by then)
+      // 639wl (owner 15.12.2026 «beim ersten Aufruf alle Bereiche zu»): the folds with their own memory (details.wk, 639wa) stay as they are
+      if (MINE.first && !MINE.touched) items().forEach(o => { if (!o.el.classList.contains("wk")) o.set(o.top); });   // kept with the first own click (the page has moved its cards by then)
       return;
     }
     items().forEach(o => { if (!all && MINE.done.has(o.el)) return; MINE.done.add(o.el);

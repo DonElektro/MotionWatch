@@ -315,7 +315,7 @@ def zusammensetzen():
 # ---------------------------------------------------------------------------- Zusatzdaten (moveeye_daten_X_Y_Z.zip)
 ZD_MIN = 4096                       # literals from this size (bytes of source) are moved out
 ZD_MIN_KLEIN = 1024                 # 3.59.0: pure static content (translations, manual, web pages / JS / CSS) from this size
-ZD_NEU = 30                         # the list of changes in the file keeps the entries of the newest 30 versions
+ZD_NEU = 20                         # the list of changes in the file keeps the entries of the newest 20 versions (owner 15.12.2026: was 30, the main file needs room)
 ZD_KEEP_PARTS = ("000_", "010_", "012_", "020_")   # head, basics, loader, settings: always in the file
 # tables the core needs (settings schema, German texts, menu structure, guides with index access) stay in the file
 ZD_KEEP_NAMES = {"CFG", "TOGGLES", "SLIDERS", "TEXTS", "SECTIONS", "DE", "QUICK_GUIDE", "MENU_SHORT", "GUIDE_TIPS", "_DETAIL",
@@ -326,7 +326,8 @@ ZD_KEEP_NAMES = {"CFG", "TOGGLES", "SLIDERS", "TEXTS", "SECTIONS", "DE", "QUICK_
 # eintragen, die nachgeprüft sind: ein Dict {Sprache: Text}, gelesen nur als NAME[lang] in einer Funktion, die die Anleitung
 # zusammensetzt (ohne ZIP gibt _ZDDict "" zurück, die Anleitung selbst steckt auch in der ZIP). Nie Tabellen, die beim
 # Laden des Programms ausgepackt oder indiziert werden (dann stürzt der Start ohne ZIP ab).
-ZD_KLEIN_NAMEN = {"_HELP_FOTAQ", "_HELP_VERLAUF", "_HELP_FUNNEL", "_HELP_LVK", "_HELP_SIMPI", "_HELP_KW", "_HELP_BLINKI"}
+ZD_KLEIN_NAMEN = {"_HELP_FOTAQ", "_HELP_VERLAUF", "_HELP_FUNNEL", "_HELP_LVK", "_HELP_SIMPI", "_HELP_KW", "_HELP_BLINKI",
+                  "INFO_TEXT"}     # 4.97.1: texts of «Über MoveEye» (584) - read only with .get(…) or [] (ohne ZIP: nichts gezeigt)
 ZD_KEEP_PREFIX = ("_HX",)          # the translation tables _HX… also carry the German texts (DE) that the start needs
 # Hauptdatei kleiner, zweite Runde (13.11.2026): Übersetzungen fr / it / rm schon ab ZD_MIN_TR in die ZIP - Tabellen _HX…
 # {Englisch: (de, fr, it, rm)} (das Deutsch bleibt wie bisher in der Datei, _zd_hx) und TRX[…].update({…}) (nur fr / it / rm).

@@ -7,7 +7,7 @@
 #@ Tests: werkzeuge/werkstatt_haube_test.gd, werkzeuge/werkstatt_haube_test.py, werkzeuge/werkstatt_kopf_test.py, werkzeuge/werkstatt_klebehalter_test.gd,
 #@   werkzeuge/werkstatt_klebehalter_test.py, werkzeuge/werkstatt_mehrfach_test.gd, werkzeuge/werkstatt_mehrfach_test.py,
 #@   werkzeuge/werkstatt_solo_test.gd, werkzeuge/werkstatt_solo_test.py, werkzeuge/werkstatt_v6_test.gd, werkzeuge/werkstatt_v6_test.py,
-#@   werkzeuge/werkstatt_v7_test.py, werkzeuge/werkstatt_klappen_test.py, werkzeuge/werkstatt_klappen_test.gd, geh6_selftest
+#@   werkzeuge/werkstatt_v7_test.py, werkzeuge/werkstatt_klappen_test.py, werkzeuge/werkstatt_klappen_test.gd, geh6_selftest, werkzeuge/lange_seiten_klappen_test.py
 #@ Entscheide: v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket,
 #@   nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim
 #@   (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»); v7 Beta als weitere Linie
@@ -338,12 +338,14 @@ GEH6_CSS = (".g6{display:none}body.v6 .g6{display:block}body.v6 .g5,body.v6 #g-v
             "ol.gs li.c6 .tx{cursor:pointer}"
             "#v6-ms{display:none}body.v6 #v6-ms{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;flex-basis:100%;min-width:0;"
             "border-top:1px solid var(--line);padding-top:8px}#v6-ms .ms6h{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}"
-            "#v6-ms>.mut{flex-basis:100%;font-size:12px}#v6-ml{flex-basis:100%}#v6-ml summary{cursor:pointer;padding:4px 0}"
+            "#v6-ms>.mut,#v6-ms>details>.mut{flex-basis:100%;font-size:12px}#v6-ms>details.wk{flex-basis:100%;margin:0;border-top:0;display:flex;flex-wrap:wrap;gap:6px 10px}"
+            "#v6-ms>details.wk>summary{flex-basis:100%;padding:2px 0}#v6-ms>details.wk>summary>.ms6h{flex:1;min-width:0}#v6-ml{flex-basis:100%}#v6-ml summary{cursor:pointer;padding:4px 0}"
             "#v6-ms .seg button:disabled{opacity:.45}"
             "#v6-ml .ml6{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 12px;max-height:260px;overflow:auto;padding:4px 2px}"
             "#v6-ml label{font-size:13px;align-items:flex-start;overflow-wrap:anywhere}input.ck6{width:18px;height:18px;flex:0 0 auto;margin:1px 0}"
             "#v6-kopf{display:none}body.v6 #v6-kopf{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;flex-basis:100%;min-width:0;"
-            "border-top:1px solid var(--line);padding-top:8px}#v6-kopf>b,#v6-kopf>.mut{flex-basis:100%}#v6-kopf>.mut{font-size:12px}"
+            "border-top:1px solid var(--line);padding-top:8px}#v6-kopf>b,#v6-kopf>.mut,#v6-kopf>details>.mut{flex-basis:100%}#v6-kopf>.mut,#v6-kopf>details>.mut{font-size:12px}#v6-kopf>details.wk{flex-basis:100%;margin:0;border-top:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}#v6-kopf>details.wk>summary{flex-basis:100%;padding:2px 0}"
+            "#v6-kopf>details>label>span{min-width:84px}"
             "#v6-kopf label>span{min-width:84px}#v6-kopf output{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}#v6-k-st.hit{color:#ef4444}\n")
 if "#g6-warn" not in GEH_PAGE:
     GEH_PAGE = GEH_PAGE.replace("</style></head>", GEH6_CSS + "</style></head>", 1)
@@ -567,23 +569,31 @@ function g6MSel() {                                       // the bar «Selection
   if (!bx) { bx = el("div", "noprint"); bx.id = "v6-ms"; ctl.appendChild(bx); }
   bx.textContent = ""; const dis = !!B.solo6;
   const hd = el("div", "ms6h"); hd.append(el("b", "", t("Selection")), el("span", "mut", B.ms6.length ? fmt(t("%d parts selected"), B.ms6.length) : t("Nothing selected – tap parts in 3D, tick them in the list or choose a group.")));
-  hd.lastChild.id = "v6-ms-n"; bx.appendChild(hd);
+  hd.lastChild.id = "v6-ms-n";
+  // 639wl (owner 15.12.2026 «/build einklappbar, beim ersten Aufruf alles zu»): the title line «Auswahl · n Teile» stays the summary, the
+  // buttons, groups and the list below it are a fold (wkBind «v6-ms», closed at first, remembered like the other folds of the workshop)
+  let fb = bx;
+  if (window.wkBind) { fb = el("details"); fb.id = "wk-v6-ms"; const sm = el("summary"); sm.appendChild(hd); fb.appendChild(sm); bx.appendChild(fb); wkBind(fb, "v6-ms", false); }
+  else bx.appendChild(hd);
   const sg = el("span", "seg"); sg.id = "v6-ms-k";
   const bo = el("button", B.only6 ? "on" : "", t("Only the selection")); bo.type = "button"; bo.id = "v6-only"; bo.setAttribute("aria-pressed", B.only6 ? "true" : "false");
   bo.disabled = dis || !B.ms6.length; bo.onclick = () => g6Only(!B.only6);
   const bc = el("button", "", t("Clear the selection")); bc.type = "button"; bc.id = "v6-clear"; bc.disabled = dis || !B.ms6.length; bc.onclick = g6Clear;
-  sg.append(bo, bc); bx.appendChild(sg);
+  sg.append(bo, bc); fb.appendChild(sg);
   const gg = el("span", "seg"); gg.id = "v6-gr"; gg.setAttribute("role", "group");
   GR6.forEach(g => { const on = g.teile.length > 0 && g.teile.every(inSel), b = el("button", on ? "on" : "", t(g.name) + " · " + g.teile.length); b.type = "button"; b.id = "v6-gr-" + g.id;
     b.title = t("Select all parts of this group (again = remove them)"); b.setAttribute("aria-pressed", on ? "true" : "false"); b.disabled = dis; b.onclick = () => g6Group(g.id); gg.appendChild(b); });
-  bx.appendChild(gg);
+  fb.appendChild(gg);
   const ml = el("details"); ml.id = "v6-ml"; ml.open = !!B.ml6; ml.appendChild(el("summary", "", "☑ " + t("Tick parts")));
+  // 639wl (owner 15.12.2026 «beim ersten Aufruf alle Bereiche zu»): a fold with memory like the others of the workshop (639wa), closed at
+  // first - «Meine Ansicht» (start view «Nur Gruppen») opened it on every first visit and made the page long
+  if (window.wkBind) wkBind(ml, "v6-ml", !!B.ml6);
   ml.addEventListener("toggle", () => { B.ml6 = ml.open; });
   const ls = el("div", "ml6");
   const ids = (D.teile || []).map(p => p.modell).filter((x, i, a) => E6[x] && a.indexOf(x) === i).concat(Object.keys(E6).filter(x => !(D.teile || []).some(p => p.modell === x)));
   ids.forEach(id => { const lb = el("label"); const ck = g6Tick(id); ck.disabled = dis; lb.append(ck, el("span", "", pname(id))); ls.appendChild(lb); });
-  ml.appendChild(ls); bx.appendChild(ml);
-  bx.appendChild(el("div", "mut", t("Tap = add / remove · double-tap = only this part")));
+  ml.appendChild(ls); fb.appendChild(ml);
+  fb.appendChild(el("div", "mut", t("Tap = add / remove · double-tap = only this part")));
 }
 B.onSelect6 = id => { B.sel6 = id || ""; gInfo(); };
 B.onTap6 = (id, keep) => g6Toggle(id, keep);
@@ -613,18 +623,23 @@ function g6Kopf() {
     const ctl = document.getElementById("v3d-ctl"); if (!ctl) return;
     k = el("div", "noprint"); k.id = "v6-kopf";
     const ms = document.getElementById("v6-ms"); if (ms) ctl.insertBefore(k, ms); else ctl.appendChild(k);
-    k.appendChild(el("b", "", t("Move the head")));
+    // 639wl (owner 15.12.2026 «/build einklappbar, beim ersten Aufruf alles zu»): the title «Kopf bewegen» is the summary of a fold
+    // (wkBind «v6-kopf», closed at first, remembered like the other folds of the workshop); the sliders and buttons inside
+    const kb = el("b", "", t("Move the head"));
+    let kf = k;
+    if (window.wkBind) { kf = el("details"); kf.id = "wk-v6-kopf"; const sm = el("summary"); sm.appendChild(kb); kf.appendChild(sm); k.appendChild(kf); wkBind(kf, "v6-kopf", false); }
+    else k.appendChild(kb);
     [["pan", "Pan (head)", "Pan servo: + = to the right"], ["tilt", "Tilt (head)", "Tilt servo: + = up"]].forEach(([a, n, tip]) => {
       const l = el("label"), r = document.createElement("input"), o = el("output", "", "+0°");
       r.type = "range"; r.step = "1"; r.id = "v6-k-" + a; r.title = t(tip); o.id = "v6-k-" + a + "-v";
       r.oninput = () => { B.k6[a] = +r.value; g6KopfUi(); bv("kopf6"); };
-      l.append(el("span", "", t(n)), r, o); k.appendChild(l);
+      l.append(el("span", "", t(n)), r, o); kf.appendChild(l);
     });
     const g = el("button", "sec", "⟲ " + t("Head home position")); g.type = "button"; g.id = "v6-k-grund"; g.title = t("Head back to the transport position (0° / 0°)");
     g.onclick = () => { B.k6.pan = 0; B.k6.tilt = 0; g6KopfUi(); bv("kopf6", true); };
-    k.appendChild(g);
-    k.appendChild(el("div", "mut")).id = "v6-k-range";
-    k.appendChild(el("div", "mut")).id = "v6-k-st";
+    kf.appendChild(g);
+    kf.appendChild(el("div", "mut")).id = "v6-k-range";
+    kf.appendChild(el("div", "mut")).id = "v6-k-st";
   }
   g6KopfUi();
 }

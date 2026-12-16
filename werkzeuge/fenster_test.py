@@ -32,6 +32,10 @@ import tempfile
 import time
 import urllib.request
 
+# 639wl (4.96.0): the groups of rows in Einstellungen are folds (closed at first) - this test needs the rows visible
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 PASSWORT = "Fenster-" + base64.b16encode(os.urandom(5)).decode().lower()
@@ -113,6 +117,7 @@ def main():
                                 "localStorage.setItem('mw-tours-seen','[\"live\",\"protect\",\"history\",\"settings\",\"sim\",\"more\",\"cams\"]')}catch(e){}"
                                 "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');"
                                 "s.textContent='#g2-ov,#g2-spot,#g2-bub,#gd-card{display:none!important}';document.head.appendChild(s);});")
+            ctx.add_init_script(LK_AUF)
             pg = ctx.new_page(); jsf = []
             pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
             W = lambda: pg.evaluate(WIN)
@@ -245,13 +250,18 @@ def main():
             pruef(zu(), "«Ganze Seite»: ✕ schliesst")
             setze("mid")
             # 6. Schutz, Verlauf: window; Live: as before
-            for path, name in (("/protect", "Schutz"), ("/recordings", "Verlauf")):
+            # 4.98.0 (owner 15.12.2026): Verlauf has no rows any more - «Statistik» / «Filter» fold on the page (checked below)
+            for path, name in (("/protect", "Schutz"),):
                 laden(path)
                 pg.evaluate("() => { const r = [...document.querySelectorAll('#ms-list .mi')].find(m => !m.hidden && m.tagName === 'BUTTON'); r.scrollIntoView({block: 'center'}); r.click(); }")
                 pg.wait_for_timeout(800); w = W()
                 pruef(w["win"] and w["cls"] == "fx-mid" and w["list"], "%s: Unterseite als Fenster (%s)" % (name, w["title"]))
                 bild(pg, "%s_mitte" % name.lower())
                 pg.keyboard.press("Escape"); pg.wait_for_timeout(600)
+            laden("/recordings", "#statcard > summary")
+            pg.locator("#statcard > summary").click(); pg.wait_for_timeout(600); w = W()
+            pruef(not w["win"] and pg.evaluate("() => document.getElementById('statcard').open && !document.getElementById('statcard').closest('#ms-hide, #ms-page')"),
+                  "Verlauf: «Statistik» klappt auf der Seite auf, kein Fenster (%s)" % w)
             # Live (30.11.2026): no rows any more - the walk test is a row of Einstellungen › Erkennung (a window like the others)
             pg.goto(base + "/", wait_until="domcontentloaded"); pg.wait_for_selector("#video", timeout=20000); pg.wait_for_timeout(1500)
             pruef(not pg.evaluate("() => !!document.getElementById('ms-list') || !!document.getElementById('ms-page')"), "Live: keine Zeilen, keine Unterseite")
@@ -342,6 +352,7 @@ def main():
             # PC and «reduce motion»
             ctx = br.new_context(http_credentials={"username": "admin", "password": PASSWORT}, viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
             ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-tours-seen','[\"settings\",\"more\"]')}catch(e){}")
+            ctx.add_init_script(LK_AUF)
             pg = ctx.new_page(); jsf = []
             pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
             laden("/settings")

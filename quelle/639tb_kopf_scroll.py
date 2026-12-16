@@ -5,7 +5,8 @@
 #@ Startet: –
 #@ Tests: werkzeuge/kopf_scroll_test.py, werkzeuge/packlisten_test.py
 #@ Entscheide: ein Schnitt unter der Unterreiter-Zeile, alles darüber fährt zusammen weg, beim kleinsten Hochscrollen zusammen
-#@   zurück, am Seitenanfang immer da (Besitzer 12.12.2026, Variante B; ersetzt die Zeile «hdr-small» von Teil 530)
+#@   zurück, am Seitenanfang immer da (Besitzer 12.12.2026, Variante B; ersetzt die Zeile «hdr-small» von Teil 530); am Seitenende
+#@   (letzte 48 px), beim Gummiband und wenn Safari seine Leisten ein-/ausblendet kommt der Kopf nicht (iPad, Besitzer 15.12.2026)
 
 # Fenster weg (Handy, Tablet, Seiten ohne eigene Spalten): der Kopf bleibt «sticky», nur sein «top» fährt auf minus seine Höhe -
 #   der Inhalt bewegt sich dabei nicht (kein Springen), er liegt schon unter dem Kopf.
@@ -44,6 +45,11 @@ KOPF_SCROLL_JS = r"""<script>
   const onSize = () => { const n = hh(); if (n !== hPrev) { hD = n - hPrev; hT = performance.now(); hPrev = n; } setH(); };
   if (window.ResizeObserver) new ResizeObserver(onSize).observe(H);
   addEventListener("resize", setH); setH();
+  // 15.12.2026 (owner, iPad: «am Ende blendet sich immer die Kopfzeile ein, die letzten zwei Kacheln erreiche ich nicht»): Safari shows /
+  // hides its bars when you scroll - the window gets higher or lower and the browser moves the page by itself; that is no scroll up
+  let vH = innerHeight, vT = 0;
+  const onVp = () => { const n = window.visualViewport ? Math.round(visualViewport.height) : innerHeight; if (Math.abs(n - vH) > 1) { vH = n; vT = performance.now(); } };
+  addEventListener("resize", onVp); if (window.visualViewport) visualViewport.addEventListener("resize", onVp);
   const vis = e => !!e && !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden";
   // never while the header is switched off, the video fills the screen, a menu of the header is open or a field in it has the focus
   const busy = () => B.classList.contains("hdrhidden") || B.classList.contains("videoonly") ||
@@ -70,12 +76,19 @@ KOPF_SCROLL_JS = r"""<script>
     else if (t.parentElement && t.parentElement.tagName === "MAIN" && t.parentElement.parentElement === B && t.clientHeight > innerHeight * .4) {
       el = t; y = t.scrollTop; max = t.scrollHeight - t.clientHeight;      // computer: a column of the main page scrolls by itself
     } else return;
+    // rubber band at the top / the end (iPhone, iPad): not even remembered - before 4.98.0 the way back from the rubber band (end + 40
+    // -> end) counted as «scroll up» and brought the header back at the end of the page (owner 15.12.2026)
+    if (y < 0 || y > max + 1) return;
     const p = last.has(el) ? last.get(el) : y; last.set(el, y);
-    if (y < 0 || y > max + 1) return;                                       // rubber band at the top / the end (iPhone)
     const inner = el !== R;
     if (y <= (inner ? 8 : hh())) { show(); return; }                        // at the top of the page: always there
     const d = y - p;
     if (hD && Math.abs(d - hD) <= 1 && performance.now() - hT < 500 && el === R) { hD = 0; return; }   // the header changed its height
+    if (performance.now() - vT < 600) return;                               // Safari's bars changed the window height (see onVp)
+    if (inner && B.classList.contains("mwk-sl")) return;                    // a column grows / shrinks with the header: the browser moves it
+    // at the end of the page (last 48 px) a small move up is no wish for the header: the browser pulls back (rubber band, bars, a column
+    // that grew) - showing it would shorten a column and the end would be out of reach again (owner 15.12.2026, iPad)
+    if (d < 0 && max - y <= 48) return;
     if (d < 0) { show(); return; }                                          // the smallest scroll up: everything back
     if (!d) return;
     acc += d;

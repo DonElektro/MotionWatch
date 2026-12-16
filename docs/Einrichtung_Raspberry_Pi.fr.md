@@ -1,4 +1,4 @@
-# Installation sur le Raspberry Pi 5 (MoveEye 4.86)
+# Installation sur le Raspberry Pi 5
 
 Pour un Raspberry Pi 5 neuf avec **Raspberry Pi OS Bookworm (64 bits)**. Le plus simple est le script d'installation
 (section 1) ; ce qu'il fait est décrit dans les sections 2–6 – c'est aussi la marche à suivre à la main.

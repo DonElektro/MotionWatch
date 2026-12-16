@@ -3,7 +3,7 @@ extends Node3D
 ## The world, the cameras for MoveEye (head camera on the pan / tilt head, fixed camera, thermal camera),
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
-const VERSION := "3.104.0"
+const VERSION := "3.107.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -4374,6 +4374,8 @@ func set_simple(on: bool) -> void:
 	ui_simple = on
 	_settings_dirty = true
 	_apply_simple()
+	if leiste != null:                     # Sim 3.107.0: «Einfach | Experte» shows the choice also when it changes from outside
+		leiste.paint(ui_simple, ui_icons, start_groups)   # (Bedienermodus, MoveEye page, tests) - before, «Einfach» could stay blue
 
 
 func _apply_simple() -> void:
