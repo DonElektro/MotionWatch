@@ -1416,7 +1416,7 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
     const gap = (G.a[2] - G.a[0]) / n / (V[2] - V[0]) * Wd, st = gap < 90 ? 2 : 1;            // labels not too close
     for (let b = 0; b < n; b += st) for (let a = 0; a < n; a += st) { const v = G.c[b * n + a]; if (v == null) continue;
       const x = sx(G.a[0] + (a + .5) / n * (G.a[2] - G.a[0])), y = sy(G.a[1] + (b + .5) / n * (G.a[3] - G.a[1])), s = Math.round(v) + "°";
-      if (x < 10 || y < 10 || x > Wd - 10 || y > H - 10 || Math.hypot(x - pxp, y - pyp) < 26) continue;   // not under the dot of the place (its value is in the caption)
+      if (x < 10 || y < (Z.s > 1 ? 38 : 10) || x > Wd - 10 || y > H - (Z.s > 1 ? 36 : 10) || Math.hypot(x - pxp, y - pyp) < 26) continue;   // not under «🔍 …» / «⤢» / the caption   // not under the dot of the place (its value is in the caption)
       c.strokeText(s, x, y); c.fillText(s, x, y); }
     $i("wx-cap").textContent = dhm(T.t) + " · " + t("Temperature at the place") + ": " + Math.round(here) + " °C";
   }
