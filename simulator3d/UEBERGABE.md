@@ -4,6 +4,13 @@ Stand: 13.12.2026 · Version **3.99.0** · MoveEye **4.86.0** · Gehäuse **6.3.
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU 3.107.0 (real-karten-sim, 16.12.2026): offene Karte hebt sich ab (wie MoveEye 4.100.0, Besitzer «Variante A + C»)
+
+- `ui_style.gd` `fold_card` (Karten mit Symbol): offen = Rahmen 2 px `ACC`, Titel und ▾ `ACC`, die Zeilen auf `FIELD` (gezeichnet von `body.draw`,
+  8 px vom Rahmen, Rundung 10, 3 px Strich links `ACC`); der Kopf bleibt an seinem Platz (`KO_IN`, `KO_PAD`). Zu = wie 3.106.0. Der grüne / orange
+  Pfeil («Funktion an») gilt nur zu; offen ist ▾ blau (das Symbol zeigt den Zustand weiter).
+- Menüstruktur unverändert, nichts entfernt, keine neuen Texte. Test: `werkzeuge/sim_einst_karten_test.gd` (Szene offen / wieder zu).
+
 ## NEU 3.106.0 (real-sim-einst-karten, 16.12.2026): Karten des Bedienfelds wie die Einstellungs-Karten von MoveEye 4.97.1
 
 - `ui_style.gd` `fold_card` mit Symbol = Karte (Rahmen PANEL2 / LINE, Rundung 14, Titel fett 15 px über `card_font()`, graue Zeile `set_card_sub`,

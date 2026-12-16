@@ -105,15 +105,39 @@ func _run() -> void:
 			sz = b
 	if sz != null:
 		var hdr: Button = (sz.get_parent() as Control).get_child(0)
+		var hx0: float = (sz.get_meta("head") as Label).get_global_rect().position.x - (sz.get_meta("card") as Control).get_global_rect().position.x
 		hdr.pressed.emit()
 		await wait(0.3)
 		var lines := hdr.get_children().filter(func(n): return n is ColorRect)
 		ok("Szene offen: ▾, Linie unter dem Kopf, Inhalt sichtbar", sz.visible and lines.size() == 1 and (lines[0] as ColorRect).visible
 				and sz.get_child_count() > 0)
+		# Sim 3.107.0 (MoveEye «Karten», owner 15.12.2026 «Variante A + C»): the open card stands out
+		var kc: PanelContainer = sz.get_meta("card")
+		var ksb := kc.get_theme_stylebox("panel") as StyleBoxFlat
+		var kh: Label = sz.get_meta("head")
+		var kar: Label = null
+		for n in (hdr.get_child(0) as Control).get_children():
+			if n is Label and (n as Label).text in ["▾", "▸"]:
+				kar = n
+		ok("Szene offen: 2 px Rahmen in Akzentblau", ksb.border_color == main.UI.ACC and ksb.border_width_top == 2 and ksb.border_width_left == 2)
+		ok("Szene offen: Titel und ▾ blau", kh.get_theme_color("font_color") == main.UI.ACC and kar != null and kar.text == "▾"
+				and kar.get_theme_color("font_color") == main.UI.ACC)
+		var kr := kc.get_global_rect()
+		var br: Rect2 = sz.get_global_rect()
+		var pad: int = main.UI.KO_PAD
+		var fl: float = br.position.x - pad - kr.position.x
+		var fr: float = kr.end.x - (br.end.x + pad - 2)
+		ok("Szene offen: Fläche 8 px vom Rahmen (2 px) – links %.0f, rechts %.0f px vom Kartenrand" % [fl, fr], absf(fl - 10.0) <= 1.0 and absf(fr - 10.0) <= 1.0)
+		ok("Szene offen: Kopf bleibt an seinem Platz (Titel bei %.0f px, zu %.0f px)" % [kh.get_global_rect().position.x - kr.position.x, hx0],
+				absf(kh.get_global_rect().position.x - kr.position.x - hx0) <= 1.0)
+		await main._test_scroll_to(kc)
+		await wait(0.2)
 		await _foto("offen")
 		hdr.pressed.emit()
 		await wait(0.2)
 		ok("Szene wieder zu: Linie weg", not sz.visible and not (lines[0] as ColorRect).visible)
+		ok("Szene wieder zu: wie 3.106.0 (1 px Rahmen, Titel nicht blau)", ksb.border_width_top == 1 and ksb.border_color == main.UI.LINE
+				and kh.get_theme_color("font_color") == main.UI.TXT)
 	# Einfach / Experte: the grey line follows what the card shows
 	var n_exp := 0
 	for b in ks:
