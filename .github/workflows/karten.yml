@@ -51,6 +51,7 @@ on:
         default: ""
 permissions:
   contents: write
+  actions: write   # nur für «gh cache delete» (alte osm-ch-…-Auszüge, wie «OSM-Pakete»)
 concurrency:
   group: karten
   cancel-in-progress: false
@@ -134,23 +135,85 @@ jobs:
           "$RUNNER_TEMP/tippecanoe" --version
           pip install -q osmium==4.3.1 shapely==2.1.2 rasterio==1.4.3 numpy==2.1.3 scipy==1.14.1 pillow==11.0.0
           python3 -c "import rasterio, scipy, PIL, shapely, osmium; from PIL import features; print('rasterio', rasterio.__version__, rasterio.__gdal_version__, 'webp', features.check('webp'))"
-      - name: OpenStreetMap (Geofabrik Schweiz + Liechtenstein)
+      # OpenStreetMap (16.12.2026, Besitzer): Geofabrik sperrt die GitHub-Runner - dort nie mehr anfragen, auch nicht als Rückfall.
+      # Quelle ist der Spiegel download.openstreetmap.fr, nur die Schweiz (Liechtenstein gibt es dort nicht). Dieselbe Datei und
+      # derselbe Actions-Cache wie der Workflow «OSM-Pakete» (Pfad runner.temp/pbf, Schlüssel «osm-ch-<UTC-Tag>», Adresse aus
+      # werkzeuge/osm_pakete/paket.py SPIEGEL): höchstens ein Download pro Tag für beide. Zeilen CACHE / HOLEN / MD5 / DATENSTAND.
+      - name: Tag für den Zwischenspeicher (UTC)
+        id: tag
+        run: echo "tag=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: OSM-Auszug aus dem Zwischenspeicher (osm-ch-${{ steps.tag.outputs.tag }}, gemeinsam mit «OSM-Pakete»)
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/pbf
+          key: osm-ch-${{ steps.tag.outputs.tag }}
+      - name: OpenStreetMap (Spiegel openstreetmap.fr, Schweiz, höchstens 1× pro Tag)
+        env:
+          TREFFER: ${{ steps.cache.outputs.cache-hit }}
+          KEY: osm-ch-${{ steps.tag.outputs.tag }}
         run: |
-          set -e
-          mkdir -p "$W/osm" && cd "$W/osm"
-          for a in switzerland liechtenstein; do
-            curl -sSfL --retry 8 --retry-all-errors --retry-delay 15 -o "$a.osm.pbf" "https://download.geofabrik.de/europe/$a-latest.osm.pbf"
-            curl -sSfL --retry 8 --retry-all-errors --retry-delay 15 -o "$a.md5" "https://download.geofabrik.de/europe/$a-latest.osm.pbf.md5"
-            echo "$(cut -d' ' -f1 "$a.md5")  $a.osm.pbf" | md5sum -c -
-            osmium tags-filter "$a.osm.pbf" w/sac_scale r/route=hiking,foot wr/natural=glacier -o "$a.w.osm.pbf" --overwrite
-            if [ "$BASIS" = "neu" ]; then
-              osmium tags-filter "$a.osm.pbf" n/place n/natural=peak,saddle,volcano n/mountain_pass=yes wr/natural=water,glacier \
-                wr/place=island,islet w/highway=residential,living_street,pedestrian,unclassified,tertiary,secondary,primary,trunk,road \
-                r/boundary=administrative -o "$a.f.osm.pbf" --overwrite
-            fi
-            rm -f "$a.osm.pbf"
-            ls -la
+          set -euo pipefail
+          P="$RUNNER_TEMP/pbf"; mkdir -p "$P" "$W/osm"
+          u=$(python3 -I -c "import sys; sys.path.insert(0, 'werkzeuge/osm_pakete'); import paket; print(paket.SPIEGEL[0])")
+          case "$u" in https://download.openstreetmap.fr/*/switzerland.osm.pbf) ;; *) echo "::error::unerwartete Adresse $u"; exit 1;; esac
+          f="$P/switzerland.osm.pbf"
+          if [ "$TREFFER" = "true" ] && [ -s "$f" ]; then
+            echo "CACHE Treffer $KEY: kein Download vom Spiegel ($(du -sh "$f" | cut -f1))"
+          else
+            echo "CACHE kein Treffer $KEY: Download vom Spiegel download.openstreetmap.fr (1× heute)"
+            echo 'precedence ::ffff:0:0/96  100' | sudo tee -a /etc/gai.conf >/dev/null
+            ok=0
+            for n in 1 2 3 4; do
+              echo "HOLEN $u (Versuch $n)"
+              if curl -fsSL -R -A MoveEye-karten --connect-timeout 30 --max-time 3000 -o "$f.teil" "$u"; then
+                m=$(curl -fsSL -A MoveEye-karten --max-time 60 "$u.md5" 2>/dev/null | awk '{print $1}' || true)
+                if [ -z "$m" ]; then echo "MD5 switzerland.osm.pbf: keine .md5 beim Spiegel - nicht geprüft"
+                elif [ "$m" = "$(md5sum "$f.teil" | cut -d' ' -f1)" ]; then echo "MD5 switzerland.osm.pbf: OK $m"
+                else echo "::warning title=Offline-Karten::MD5 switzerland.osm.pbf falsch (erwartet $m)"; m=FALSCH; fi
+                if [ "$m" != FALSCH ]; then
+                  mv "$f.teil" "$f"; echo "HOLEN switzerland.osm.pbf $(stat -c %s "$f") Bytes, Stand Server $(date -u -r "$f" '+%F %H:%M') UTC"; ok=1; break
+                fi
+              fi
+              rm -f "$f.teil"
+              c=$(curl -sS -o /dev/null -I -A MoveEye-karten --max-time 30 -w '%{http_code}' "$u" 2>/dev/null || true)
+              [ "$c" != 404 ] || { echo "::error title=Offline-Karten::PFAD fehlt beim Spiegel (404): $u - kein neuer Versuch"; exit 1; }
+              [ "$n" -lt 4 ] || break
+              w=$((60 * n * n)); echo "::warning title=Offline-Karten::Holen Versuch $n rot - nochmal in $w s"; sleep "$w"
+            done
+            [ "$ok" = 1 ] || { echo "::error title=Offline-Karten::Spiegel download.openstreetmap.fr nach 4 Versuchen nicht erreichbar"; exit 1; }
+          fi
+          echo "DATENSTAND switzerland.osm.pbf: $(osmium fileinfo -g header.option.osmosis_replication_timestamp "$f" 2>/dev/null || echo unbekannt)"
+          echo "::notice title=Offline-Karten OSM::Spiegel download.openstreetmap.fr, Schweiz, Datenstand $(osmium fileinfo -g header.option.osmosis_replication_timestamp "$f" 2>/dev/null || echo unbekannt)"
+          cd "$W/osm"
+          osmium tags-filter "$f" w/sac_scale r/route=hiking,foot wr/natural=glacier -o switzerland.w.osm.pbf --overwrite
+          if [ "$BASIS" = "neu" ]; then
+            osmium tags-filter "$f" n/place n/natural=peak,saddle,volcano n/mountain_pass=yes wr/natural=water,glacier \
+              wr/place=island,islet w/highway=residential,living_street,pedestrian,unclassified,tertiary,secondary,primary,trunk,road \
+              r/boundary=administrative -o switzerland.f.osm.pbf --overwrite
+          fi
+          ls -la
+      - name: OSM-Auszug in den Zwischenspeicher (nur beim ersten Lauf des Tages)
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/pbf
+          key: osm-ch-${{ steps.tag.outputs.tag }}
+      - name: Ältere Auszüge im Zwischenspeicher löschen (nur osm-ch-…, nie den von heute), Platz freigeben
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: osm-ch-${{ steps.tag.outputs.tag }}
+          TREFFER: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          set -uo pipefail
+          rm -rf "$RUNNER_TEMP/pbf"
+          [ "$TREFFER" != "true" ] || exit 0
+          for k in $(gh cache list -R "$GITHUB_REPOSITORY" --key osm-ch- --limit 100 --json key --jq '.[].key' | sort -u); do
+            case "$k" in osm-ch-20[0-9][0-9]-[01][0-9]-[0-3][0-9]) ;; *) continue;; esac
+            [ "$k" != "$KEY" ] || continue
+            gh cache delete "$k" -R "$GITHUB_REPOSITORY" && echo "CACHE gelöscht $k" || echo "::warning title=Offline-Karten::Cache $k nicht gelöscht"
           done
+          true
       - name: Karte + Ortssuche (basis ${{ inputs.basis || 'alt' }})
         run: |
           set -e
@@ -160,7 +223,7 @@ jobs:
             python3 -I werkzeuge/karten/paket.py --basis neu --kacheln --aus "$RUNNER_TEMP/out" --pmtiles "$RUNNER_TEMP/pmtiles" \
               --zoom "${{ inputs.zoom || '15' }}" ${{ inputs.datum != '' && format('--datum {0}', inputs.datum) || '' }}
             rm -f "$RUNNER_TEMP"/out/ch-z1[45].pmtiles
-            python3 -I werkzeuge/karten/paket.py --basis neu --orte --aus "$RUNNER_TEMP/out" --pbf "$W/osm/switzerland.f.osm.pbf" --pbf "$W/osm/liechtenstein.f.osm.pbf"
+            python3 -I werkzeuge/karten/paket.py --basis neu --orte --aus "$RUNNER_TEMP/out" --pbf "$W/osm/switzerland.f.osm.pbf"
           fi
           ls -la "$RUNNER_TEMP/out"
       - name: Web-Paket (MapLibre, vier Stile, Schriften, Symbole, Lizenzen)
@@ -172,7 +235,7 @@ jobs:
         timeout-minutes: 90
         run: python3 -I werkzeuge/karten/paket.py --basis "$BASIS" --relief --relief-zoom "${{ inputs.relief_zoom || '13' }}" --aus "$W" --pmtiles "$RUNNER_TEMP/pmtiles"
       - name: Wanderwege + Gletscher (OpenStreetMap)
-        run: python3 -I werkzeuge/karten/paket.py --wege --aus "$W" --pbf "$W/osm/switzerland.w.osm.pbf" --pbf "$W/osm/liechtenstein.w.osm.pbf" ${BBOX:+--bbox "$BBOX"}
+        run: python3 -I werkzeuge/karten/paket.py --wege --aus "$W" --pbf "$W/osm/switzerland.w.osm.pbf" ${BBOX:+--bbox "$BBOX"}
       - name: Höhenlinien (gdal_contour, Gletscher blau) + Vektor-Kacheln (tippecanoe)
         timeout-minutes: 120
         run: |

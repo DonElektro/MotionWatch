@@ -10,8 +10,10 @@ can stay at an earlier release (BASIS: map + place search of «karten-1» - a de
   karte-web-N.zip       everything the browser needs, nothing from a CDN: MapLibre GL JS (BSD-3), the Protomaps style
                         «light» (code BSD-3, design CC0, icons MIT) as style.json, glyphs Noto Sans (OFL, only the Latin
                         ranges for de / fr / it / rm / en), sprites, LIZENZEN.txt
-  orte-ch-N.sqlite.gz   the offline place search: places, peaks, passes, lakes, glaciers and streets of Switzerland and
-                        Liechtenstein from OpenStreetMap (Geofabrik extracts, ODbL) with canton and municipality
+  orte-ch-N.sqlite.gz   the offline place search: places, peaks, passes, lakes, glaciers and streets of Switzerland from
+                        OpenStreetMap (ODbL) with canton and municipality - from 16.12.2026 the extract switzerland.osm.pbf of
+                        the mirror download.openstreetmap.fr (Geofabrik blocks the GitHub runners; the mirror has no
+                        Liechtenstein). orte-ch-1 (karten-1) was still built from Geofabrik with Liechtenstein.
   topo-ch-N.pmtiles     «Topo-Karte» (karten-2): contour lines from swissALTI3D (10 m, © swisstopo) and hiking paths yellow /
   relief-ch-N.pmtiles   red / blue from OpenStreetMap; the relief as raster-dem tiles - werkzeuge/karten/topo.py
                         The web package then has four styles: Standard / Topo, each light and dark (werkzeuge/karten/stil.py).
@@ -327,7 +329,7 @@ def osm_eintraege(pbfs, tmp):
         e["gem"] = gem
     aus, seen = [], {}
     for e in roh:
-        if not e["kt"]:                                 # outside Switzerland / Liechtenstein (the Geofabrik extract has a margin)
+        if not e["kt"]:                                 # outside Switzerland (the extract has a margin)
             continue
         if e["kind"] == "street":
             k = (e["name"], e["gem"] or "", e["kt"])
@@ -427,6 +429,10 @@ def baue_web(aus, maxzoom=15):
 
 
 def lizenzen(lic, fonts):
+    # the place search: orte-ch-1 (karten-1, BASIS) is from Geofabrik with Liechtenstein; new builds (16.12.2026, owner) from the
+    # mirror download.openstreetmap.fr, Switzerland only - the text says what is really in the file
+    orte = ("  Die Ortssuche stammt aus den OpenStreetMap-Auszügen von Geofabrik (https://download.geofabrik.de, ODbL)." if BASIS.get("orte")
+            else "  Die Ortssuche stammt aus dem OpenStreetMap-Auszug Schweiz vom Spiegel download.openstreetmap.fr (ODbL), Gebiet Schweiz.")
     return """MoveEye – Offline-Karte Schweiz (%s): Quellen und Lizenzen
 =====================================================================
 
@@ -437,7 +443,7 @@ KARTENDATEN (karte-ch-%s.pmtiles) und ORTSSUCHE (orte-ch-%s.sqlite.gz)
   Darin auch: Natural Earth (gemeinfrei), Wasser- und Landflächen von osmdata.openstreetmap.de (ODbL),
   Landbedeckung «landcover» aus ESA WorldCover (CC BY 4.0, © ESA WorldCover project / Daylight / Overture) – im Stil
   von MoveEye nicht angezeigt.
-  Die Ortssuche stammt aus den OpenStreetMap-Auszügen von Geofabrik (https://download.geofabrik.de, ODbL).
+%s
   Anzeige: «© OpenStreetMap-Mitwirkende» steht auf jeder Karte von MoveEye.
 
 TOPO-KARTE: HÖHENLINIEN UND RELIEF (topo-ch-%s.pmtiles Ebene «contour», relief-ch-%s.pmtiles)
@@ -507,7 +513,7 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEAL
 Noto Sans – SIL Open Font License 1.1 (OFL.txt)
 ---------------------------------------------------------------------
 %s
-""" % (TAG, tags()["tiles"].split("-")[1], tags()["orte"].split("-")[1], N, N, N, NPM["@protomaps/basemaps"][0], ", ".join(fonts), ", ".join(RANGES), NPM["maplibre-gl"][0],
+""" % (TAG, tags()["tiles"].split("-")[1], tags()["orte"].split("-")[1], orte, N, N, N, NPM["@protomaps/basemaps"][0], ", ".join(fonts), ", ".join(RANGES), NPM["maplibre-gl"][0],
        lic["maplibre"].strip(), lic["ofl"].strip())
 
 
@@ -734,7 +740,7 @@ def main():
                 except Exception:
                     osm.append(os.path.basename(p))
             sq = os.path.join(tmp, "orte.sqlite")
-            n = index_bauen(ee, sq, {"tag": TAG, "quelle": "© OpenStreetMap-Mitwirkende (ODbL), Geofabrik", "osm": " ".join(osm)})
+            n = index_bauen(ee, sq, {"tag": TAG, "quelle": "© OpenStreetMap-Mitwirkende (ODbL), download.openstreetmap.fr", "osm": " ".join(osm)})
             gz_fest(sq, os.path.join(a.aus, NAMEN["orte"]))
             arten = {}
             for e in ee:
