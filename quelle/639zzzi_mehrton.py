@@ -1,11 +1,11 @@
 #@ MoveEye – Teil 639zzzi: «Mehrton» (MFSK) als dritter Weg neben Morse und «Eigenes Protokoll (2 Töne)» – nur über den Ton: Vorlagen 4 / 8 / 16 Töne und ein Baukasten, Rahmen (Vorspann, Kopf, Nutzdaten, CRC-16), Fehlerkorrektur aus / leicht / stark (Faltungscode K=7 mit Viterbi, weiche Entscheidungen, Verschachtelung), Schlüssel wie V2 auf Bytes; dieselbe Rechnung auf der Seite «Handy-Funkgerät» (Block MFSK in FUNK_PAGE). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: medien, programm
-#@ Einstieg: mfsk_clean(), MfskDet, MfskRx
-#@ Überschreibt: AudioMonitor._chunk (639zzzf), funk_audio_read (639zzzf), funk_wav_bytes (639zzzf), morse_beep_chunks (639zzzf), morse_do (639zzzf),
+#@ Einstieg: mfsk_clean(), MfskDet, MfskRx; Programmtext in der ZIP (MFSK_PY, zd_exec)
+#@ Überschreibt: funk_audio_read (639zzzf), funk_wav_bytes (639zzzf), morse_beep_chunks (639zzzf), morse_do (639zzzf),
 #@    morse_plan (639zzzf), morse_state (639zzzf)
 #@ Startet: –
-#@ Tests: werkzeuge/favoriten_test.py, werkzeuge/funk_test.py, werkzeuge/schliessen_alle_test.py, fav_selftest, mfsk_selftest
-#@ Entscheide: Mehrton als neue Art neben Morse und dem eigenen Protokoll, Bit für Bit gleich wie die Seite (Besitzer 14.11.2026)
+#@ Tests: werkzeuge/zusatzdaten_test.py, werkzeuge/favoriten_test.py, werkzeuge/funk_test.py, werkzeuge/schliessen_alle_test.py, fav_selftest, mfsk_selftest
+#@ Entscheide: Mehrton als neue Art neben Morse und dem eigenen Protokoll, Bit für Bit gleich wie die Seite (Besitzer 14.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
 # ----------------------------------------------------------------------------
 # Besitzer (14.11.2026): Mehrton als neue Art neben Morse und dem eigenen Protokoll, auf der Seite und in MoveEye (nur Ton).
 # Spezifikation (Bit für Bit gleich in der Seite, geprüft von werkzeuge/funk_test.py Teil M, Testvektoren MFSK_VEKTOREN):
@@ -27,6 +27,19 @@
 #     Vorlagen und der Baukasten gleichzeitig. Kopf falsch -> weitersuchen; CRC-16 falsch -> «gestört»; Prüfung falsch ->
 #     «falscher Schlüssel oder gestört»; Baukasten mit anderem Prüfwert -> «andere Baukasten-Einstellungen».
 
+# ---- in MoveEye: the format «Mehrton» in the Morse mode (only the loudspeaker sends it, the microphone reads it) ----------------
+MFSK_DEF = {"morse_mf_pid": 2, "morse_mf_fec": 1, "morse_mf_custom": {"n": 8, "f0": 600.0, "df": 200.0, "T": 50.0, "g": 8.0}}
+for _k, _v in MFSK_DEF.items():
+    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)
+
+
+# ----------------------------------------------------------------------------
+# Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal MFSK_PY -
+# bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
+# Ohne ZIP fehlt «Mehrton» (MFSK) im Morse-Modus.
+# In der Hauptdatei bleibt (oben): die Einstellungen morse_mf_*; der Haken an AudioMonitor._chunk steht in 639zzzf.
+# ----------------------------------------------------------------------------
+MFSK_PY = r'''
 # ==== MFSK-KERN ANFANG ====
 MFSK_PRESETS = {1: {"n": 4, "f0": 800.0, "df": 250.0, "T": 40.0, "g": 6.0},
                 2: {"n": 8, "f0": 650.0, "df": 200.0, "T": 50.0, "g": 8.0},
@@ -494,10 +507,6 @@ def mfsk_clean(text):
 # ==== MFSK-KERN ENDE ====
 
 
-# ---- in MoveEye: the format «Mehrton» in the Morse mode (only the loudspeaker sends it, the microphone reads it) ----------------
-MFSK_DEF = {"morse_mf_pid": 2, "morse_mf_fec": 1, "morse_mf_custom": {"n": 8, "f0": 600.0, "df": 200.0, "T": 50.0, "g": 8.0}}
-for _k, _v in MFSK_DEF.items():
-    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)
 MFSK = {"rx": None, "t": 0.0, "of": None}
 
 
@@ -578,14 +587,8 @@ def mfsk_rx_message(res):
     morse_rx_text(t, "sound", {"fmt": "mfsk", "key": res.get("key"), "bad": res.get("bad", ""), "wpm": 0})
 
 
-_mfsk_audio_chunk_prev = AudioMonitor._chunk
-
-
-def _mfsk_audio_chunk(self, data):                            # + 639zzzi: the microphone to the Mehrton readers (in the mode)
-    if not mfsk_on():
-        return _mfsk_audio_chunk_prev(self, data)
-    _morse_audio_chunk_250(self, data)                        # (the sound monitor as always; no Morse reader meanwhile)
-    if not (MORSE["until"] and CFG.get("morse_rx_sound")):
+def _mfsk_chunk_feed(self, data):                             # + 639zzzi: the microphone to the Mehrton readers (in the mode)
+    if not (MORSE["until"] and CFG.get("morse_rx_sound")):     # (the hook of 639zzzf called the sound monitor first; no Morse reader meanwhile)
         return
     try:
         if not morse_on():
@@ -608,8 +611,7 @@ def _mfsk_audio_chunk(self, data):                            # + 639zzzi: the m
             pass
 
 
-# wraps: AudioMonitor._chunk (639zzzf wrapper)
-AudioMonitor._chunk = _mfsk_audio_chunk
+AUDIO_TONE_READERS.append((mfsk_on, _mfsk_chunk_feed))       # the hook _funk_audio_chunk (639zzzf, main file) asks mfsk_on() first
 
 _morse_state_mfsk = morse_state
 
@@ -854,3 +856,5 @@ def mfsk_selftest():
 
 
 SELFTEST_EXTRA.append(("Mehrton (MFSK): frames, error correction, key, Baukasten (639zzzi)", mfsk_selftest))
+'''
+zd_exec(MFSK_PY and "\n" * 41 + MFSK_PY, "639zzzi_mehrton.py")   # the first line of MFSK_PY = line 43: the line numbers are those of this file

@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-16 12:05",
+ "generated": "2026-12-16 13:54",
  "versions": [
   {
-   "version": "5.0.1",
-   "file": "webcam_bewegung_5_0_1.py",
+   "version": "5.0.2",
+   "file": "webcam_bewegung_5_0_2.py",
    "url": "",
-   "sha256": "ae14231983ded1c226f13b08fe9054df24100c593157126b702ef878f396a04c",
-   "date": "2026-12-16 12:05",
-   "notes": "Bauen › Gehäuse v7 Beta: 3D-Vorschau feiner (Modell geh7-beta-3, Teile ohne Knitter, Druckdateien gleich); Bergtal-Karte: Live-Daten nur neu zeichnen, wenn sie sich geändert haben (weniger Rechenzeit auf Pi und Handy)",
-   "size": 4038673,
-   "sig": "603522f1c096743e9fde1c9fa23c8ddd710abf4c678f94ad06427db698da170675a054c5d5abc0c12382fa753224bfbd9671e50207919dfaf075cd93f0d70800",
+   "sha256": "5cabacfc27a826cd954a614e568f197794a8efff4bb80006e54ab10943dc0958",
+   "date": "2026-12-16 13:54",
+   "notes": "Hauptdatei wieder mit Luft: Entwickler-Kopie, Wärmebild prüfen, Bestimmen, Flight of the Amazon Queen, Online-Spiel, Vorlesen, Funk-Protokoll, Mehrton, Radio und Nacht-Testlauf stehen als Programmtext in der Zusatzdatei (ohne sie startet MoveEye wie bisher, nur diese Funktionen fehlen dann)",
+   "size": 3716249,
+   "sig": "cf0ee0b3ea10032adb7fecdcc2a50bc4dcbab3e8c76549378b6674e956bd2c7e087f923b1087bc0d9ad450ed7ea351144e5bc6bcc45d2185f770ad7a697de801",
    "data": {
-    "file": "moveeye_daten_5_0_1.zip",
+    "file": "moveeye_daten_5_0_2.zip",
     "url": "",
-    "sha256": "60e84b51dbc1ac2dad5c3f5a67a30e3ee602db3a80ef798e0de4c3fe05b92bbd",
-    "size": 26024392,
-    "sig": "996d23be10f4b5a25e6dca64c28d9fb38274932be6dae35fba816885bbbf2dfaead3ac6088d673111dcded942d73fe340dfd44a8d114b90b22eab378ea59f20b"
+    "sha256": "5d3fc2e88c5bda463ccdd813364d53f05f91d7be893b21204d8736d16bc051e5",
+    "size": 26286445,
+    "sig": "b3da2dbe0958ec31ee8ecbecf583d254328fee4ce03a7e1d5d2719caa6dc4100f58de3fff7d367e2460d6521446f20ed19c1131ded70f6a7f9a2e2b5f6e54500"
    }
   },
   {

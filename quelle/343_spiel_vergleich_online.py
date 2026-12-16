@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 343: Spiel «Mensch gegen KI» (zwei Runden im 3D-Simulator, Ergebnis) und «Online über das WLAN hinaus»: Einladungslink mit Ablauf, Proxy /game/<token>/ zur Handy-Seite des Spiels (nur das Spiel), Ratenbremse, Spielerzahl, Protokoll. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, spiele
-#@ Einstieg: ginv_routes(), ginv_revoke(), ginv_base(), Route /game/<tok>
+#@ Einstieg: ginv_routes(), ginv_revoke(), ginv_base(), Route /game/<tok>; Programmtext in der ZIP (GINV_PY, zd_exec); ohne ZIP Ersatz ginv_routes
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: –
-#@ Entscheide: «Mensch gegen KI» und Spiel online (Besitzer 30.10.2026)
+#@ Tests: werkzeuge/zusatzdaten_test.py
+#@ Entscheide: «Mensch gegen KI» und Spiel online (Besitzer 30.10.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
 # Besitzer 30.10.2026:
 #   1. «Mensch gegen KI vergleichen»: the simulator (gamecompare.gd, control «game_compare») plays the same round twice -
 #      a person (or the Bot-Wächter) guards, then the real detection of MoveEye. Here: start / state / result for the page
@@ -20,7 +20,6 @@
 #      256 KB from the guest in 10 s, every join / leave / refusal is logged. The guest never sees anything else of MoveEye
 #      (no camera, no settings): the page and the WebSocket are the ones of the simulator's game.
 import select as _gselect
-
 _GINV_CFG = {"game_invites": []}     # [{"id", "tok", "name", "t0", "until", "max", "revoked", "uses"}]
 for _k, _v in _GINV_CFG.items():
     CFG.setdefault(_k, _v)
@@ -177,6 +176,17 @@ def _ginv_bad(ip, add=False):
     return len(lst) >= 20
 
 
+def ginv_routes(app, reply, body):                         # stand-in: 550 and 556 (Funnel) need the name - GINV_PY below replaces it
+    return None                                            # (without the data zip: no routes of the game)
+
+
+# ----------------------------------------------------------------------------
+# Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal GINV_PY -
+# bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
+# Ohne ZIP fehlt «Mensch gegen KI» und die Seiten / Routen des Online-Spiels (/game/<token>/, /api/game_compare, /api/game_invite).
+# In der Hauptdatei bleibt (oben): die Einladungen (ginv_list / ginv_create / ginv_revoke / ginv_state … für Funnel 556 und Fenster 592) und ein leeres ginv_routes, das GINV_PY ersetzt.
+# ----------------------------------------------------------------------------
+GINV_PY = r'''
 GINV_PAGE_JS = r"""<script>/* MoveEye: game for guests (window.__mwExit: no way back into MoveEye) */
 (function () {
   var base = location.pathname.replace(/[^\/]*$/, ""), WSU = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + base + "ws";
@@ -467,3 +477,5 @@ def ginv_routes(app, reply, body):
         if not isinstance(r, dict) or r.get("error") == "unknown action":
             return reply({"ok": False, "error": tr_err("not supported - update the simulator", lang)}, 400)
         return reply(r, 200 if r.get("ok", True) or request.method == "GET" else 400)
+'''
+zd_exec(GINV_PY and "\n" * 188 + GINV_PY, "343_spiel_vergleich_online.py")   # the first line of GINV_PY = line 190: the line numbers are those of this file

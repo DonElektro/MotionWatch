@@ -1,11 +1,11 @@
 #@ MoveEye – Teil 639zzzzd: «📻 Radio» – Internet-Radio auf dem Lautsprecher (Sender aus dem offenen Verzeichnis radio-browser.info oder eine eigene Adresse), Einschlaf-Timer, Radio als Wecker; Sirene, Ansagen, Morse und Wecker gehen vor. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: medien, programm
 #@ Einstieg: _639zzzzd_routes() (ROUTE_HOOKS: /api/radio (POST), /radio/stream/<sid>, /radio), _pf_radio() (PAGE_FILTERS), radio_yield(),
-#@    radio_play(), radio_stop(), RadioBlocked
+#@    radio_play(), radio_stop(), RadioBlocked; Programmtext in der ZIP (RADIO_PY, zd_exec); ohne ZIP Ersatz radio_wake_sound / radio_wake_end
 #@ Überschreibt: App._tk_more_bar (639zzzh_homepage)
 #@ Startet: radio_stop
-#@ Tests: werkzeuge/fenster_test.py, werkzeuge/radio_test.py, werkzeuge/schliessen_alle_test.py, radio_selftest
-#@ Entscheide: Radio unter Mehr, keine geratene Stream-Adresse (Besitzer 15.11.2026); Weiterhören beim Seitenwechsel (Besitzer 15.11.2026)
+#@ Tests: werkzeuge/zusatzdaten_test.py, werkzeuge/fenster_test.py, werkzeuge/radio_test.py, werkzeuge/schliessen_alle_test.py, radio_selftest
+#@ Entscheide: Radio unter Mehr, keine geratene Stream-Adresse (Besitzer 15.11.2026); Weiterhören beim Seitenwechsel (Besitzer 15.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (15.11.2026). Mehr → «📻 Radio» (/radio, /api/radio), Fenster: Mehr → «📻 Radio».
 #  Sender     CFG radio_stations (pro Gerät): {id, name, sub, uuid | url | find}. Ab Werk «Radio Pilatus» (Luzern) als
@@ -48,6 +48,51 @@
 #             weiter; die Radio-Seite zeigt ihn nur an (P.cb, beim pagehide gelöst).
 # Test: werkzeuge/radio_test.py (falsches Verzeichnis, lokaler Teststrom mit ICY, nie das echte Internet).
 # ----------------------------------------------------------------------------
+RADIO_PLAY_ACTIONS = ("play", "stop", "toggle", "volume", "sleep", "bplay", "bstop")      # bplay / bstop: «📱 dieser Browser»
+RADIO_DEF = {"radio_stations": [{"id": "pilatus", "name": "Radio Pilatus", "sub": "Luzern", "find": {"name": "Radio Pilatus", "cc": "CH"}}],
+             "radio_volume": 40, "radio_last": "pilatus"}
+for _k, _v in RADIO_DEF.items():
+    CFG.setdefault(_k, json.loads(json.dumps(_v))); DEFAULTS.setdefault(_k, json.loads(json.dumps(_v)))
+    FACTORY_CFG.setdefault(_k, json.loads(json.dumps(_v)))
+USER_SETTINGS_DENY.update({"radio_stations", "radio_last"})
+APPKEY_DENY_KEYS.update({"radio_stations"})
+
+
+def _radio_kill(p):
+    if p is None:
+        return
+    try:
+        if p.poll() is None:
+            p.kill()
+        p.wait(timeout=2)
+    except Exception:
+        pass
+
+
+def radio_yield(why="sound"):
+    """250 / 370 / 639zzz call this BEFORE they open the loudspeaker: the radio lets it go at once (never waits long).
+    In the main file (Paket «Auslagern», 16.12.2026): 250 calls it for the siren - without the data zip there is no radio
+    (RADIO comes with RADIO_PY) and it returns at once."""
+    R = globals().get("RADIO")
+    if not R or not R["want"]:
+        return
+    got = R["olock"].acquire(timeout=0.3)
+    try:
+        R["hold_t"] = time.time(); R["hold_why"] = why
+        p = R["out"]; R["out"] = None
+    finally:
+        if got:
+            R["olock"].release()
+    _radio_kill(p)
+
+
+# ----------------------------------------------------------------------------
+# Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal RADIO_PY -
+# bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
+# Ohne ZIP fehlt «📻 Radio» (auch als Weckton: der Wecker nimmt dann seine Melodie).
+# In der Hauptdatei bleibt (oben): Einstellungen radio_* mit Sperrlisten, RADIO_PLAY_ACTIONS (Rechte 040), radio_yield + _radio_kill (250 ruft es für die Sirene), unten radio_wake_sound / radio_wake_end für den Wecker 255.
+# ----------------------------------------------------------------------------
+RADIO_PY = r'''
 import socket as _rsock
 
 RADIO_UA = "MoveEye/" + APP_VERSION + " (internet radio; github.com/DonElektro/MotionWatch)"
@@ -62,16 +107,8 @@ RADIO_FADE_S = 45.0
 RADIO_SLEEP = (0, 15, 30, 60, 90)
 RADIO_GAP_S = 1.5                       # after a sound of MoveEye the radio waits this long
 RADIO_HELD_DROP_S = 60.0
-RADIO_PLAY_ACTIONS = ("play", "stop", "toggle", "volume", "sleep", "bplay", "bstop")      # bplay / bstop: «📱 dieser Browser»
 RADIO_BR_MAX = 2                        # listeners at the same time through /radio/stream/<id> (the Pi passes the stream on)
 RADIO_BR_TTL = 600.0                    # a resolved address for the browser stays this long (the proxy only takes these)
-RADIO_DEF = {"radio_stations": [{"id": "pilatus", "name": "Radio Pilatus", "sub": "Luzern", "find": {"name": "Radio Pilatus", "cc": "CH"}}],
-             "radio_volume": 40, "radio_last": "pilatus"}
-for _k, _v in RADIO_DEF.items():
-    CFG.setdefault(_k, json.loads(json.dumps(_v))); DEFAULTS.setdefault(_k, json.loads(json.dumps(_v)))
-    FACTORY_CFG.setdefault(_k, json.loads(json.dumps(_v)))
-USER_SETTINGS_DENY.update({"radio_stations", "radio_last"})
-APPKEY_DENY_KEYS.update({"radio_stations"})
 VIEW_GET_PAGES.add("/radio")
 VIEW_GET = VIEW_GET + ("/api/radio",)
 PERM_GET["siren"] = tuple(PERM_GET.get("siren", ())) + ("/radio/stream/",)    # the proxy: the same right as playing
@@ -518,15 +555,6 @@ def _radio_pre():                                            # child processes: 
             pass
 
 
-def _radio_kill(p):
-    if p is None:
-        return
-    try:
-        if p.poll() is None:
-            p.kill()
-        p.wait(timeout=2)
-    except Exception:
-        pass
 
 
 def radio_held(now=None):
@@ -549,18 +577,6 @@ def radio_held(now=None):
     return (RADIO["hold_why"] or "sound") if now - RADIO["hold_t"] < RADIO_GAP_S else ""
 
 
-def radio_yield(why="sound"):
-    """250 / 370 / 639zzz call this BEFORE they open the loudspeaker: the radio lets it go at once (never waits long)"""
-    if not RADIO["want"]:
-        return
-    got = RADIO["olock"].acquire(timeout=0.3)
-    try:
-        RADIO["hold_t"] = time.time(); RADIO["hold_why"] = why
-        p = RADIO["out"]; RADIO["out"] = None
-    finally:
-        if got:
-            RADIO["olock"].release()
-    _radio_kill(p)
 
 
 def radio_play(sid=None, who="web", wake=False, vol=None):
@@ -2025,3 +2041,11 @@ def radio_selftest():
 
 
 SELFTEST_EXTRA.append(("Radio: stations, play lists, ICY, priority, rights (639zzzzd)", radio_selftest))
+'''
+zd_exec(RADIO_PY and "\n" * 94 + RADIO_PY, "639zzzzd_radio.py")   # the first line of RADIO_PY = line 96: the line numbers are those of this file
+if "radio_wake_sound" not in globals():                    # without the data zip: the wake-up alarm (255) takes its melody
+    def radio_wake_sound(kind, now):
+        return False
+
+    def radio_wake_end():
+        return None

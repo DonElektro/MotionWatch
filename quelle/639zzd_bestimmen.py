@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 639zzd: «🌿 Bestimmen» im Datentausch – die Art auf einem Foto erkennen (Pflanze, Tier, Pilz, Insekt) mit BioCLIP 1 ganz auf dem Pi: die drei wahrscheinlichsten Arten mit deutschem und lateinischem Namen und Prozent, sonst die sichere Gattung / Familie; Modell einmal laden mit fester Prüfsumme, Rechnen in einem eigenen Prozess, Zwischenspeicher pro Datei, auch für Gäste. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: erkennung, programm
-#@ Einstieg: bio_infer(), bio_card(), bio_install() / bio_download(), bio_info_get() (Artinfo), _639zzd_routes() (/api/tausch/bio; in ROUTE_HOOKS)
+#@ Einstieg: bio_infer(), bio_card(), bio_install() / bio_download(), bio_info_get() (Artinfo), _639zzd_routes() (/api/tausch/bio; in ROUTE_HOOKS); Programmtext in der ZIP (BIO_PY, zd_exec)
 #@ Überschreibt: tausch_guest_html (639zzc), tausch_guest_list (639zzc), tausch_list (639zzc), tausch_page_html (639zzc)
 #@ Startet: –
-#@ Tests: werkzeuge/bioclip_test.py, bio_selftest
-#@ Entscheide: «Bestimmen» mit BioCLIP ganz auf dem Pi (Besitzer 08.11.2026, Entscheide fest); Artinfo-Karte zu jeder der drei Arten (08.11.2026)
+#@ Tests: werkzeuge/zusatzdaten_test.py, werkzeuge/bioclip_test.py, bio_selftest
+#@ Entscheide: «Bestimmen» mit BioCLIP ganz auf dem Pi (Besitzer 08.11.2026, Entscheide fest); Artinfo-Karte zu jeder der drei Arten (08.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (08.11.2026, Entscheide fest):
 #   * Modell BioCLIP 1 (imageomics/bioclip, ViT-B/16, MIT) – nicht BioCLIP 2. Alles: Pflanzen, Tiere, Pilze, Insekten.
@@ -38,6 +38,18 @@
 # Selbsttest bio_selftest; Tests werkzeuge/bioclip_test.py (Ersatz-Modell, Rechte, Gäste, Zwischenspeicher, besetzt, Laden,
 # Artinfo, «essbar» nie ohne Warnung, Browser) und im Workflow «BioCLIP» mit dem echten Modell (--echt).
 # ----------------------------------------------------------------------------
+for _k, _v in {"tausch_bio": True}.items():
+    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)   # 636 took its copy before this part
+USER_SETTINGS_DENY.update({"tausch_bio"})
+
+
+# ----------------------------------------------------------------------------
+# Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal BIO_PY -
+# bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
+# Ohne ZIP fehlt «🌿 Bestimmen» im Digitalen Rucksack (der Rucksack selbst bleibt).
+# In der Hauptdatei bleibt (oben): die Einstellung tausch_bio.
+# ----------------------------------------------------------------------------
+BIO_PY = r'''
 BIO_TAG = "bioclip-3"
 BIO_BASE = {"url": "https://github.com/DonElektro/MotionWatch/releases/download/" + BIO_TAG + "/"}   # Tests: lokaler Server
 # Werte aus dem Workflow «BioCLIP» (Release bioclip-3, Lauf 42502560598, 08.11.2026; = «digest» von GitHub); size 0 = nicht freigegeben.
@@ -77,9 +89,6 @@ BIO_UNSURE = 0.12                        # darunter: «unsicher»
 BIO_RATE = (30, 90)                      # new jobs per 10 minutes: a guest address, a person
 BIO_RANKS = ("kingdom", "phylum", "class", "order", "family", "genus", "species")
 
-for _k, _v in {"tausch_bio": True}.items():
-    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)   # 636 took its copy before this part
-USER_SETTINGS_DENY.update({"tausch_bio"})
 for _p in TZ_PERMS:                                        # the start of a job is a POST: every file right may (see = may identify)
     PERM_POST[_p] = set(PERM_POST.get(_p, ())) | {"/api/tausch/bio"}
 
@@ -251,7 +260,7 @@ def bio_card(e, tax, L):
 
 
 # ---- the worker (own process, nice 10): ONNX image encoder + the ready text embeddings, numpy only ------------------------------
-BIO_WORKER = r'''
+BIO_WORKER = r"""
 import json, os, sys, time
 def out(d):
     sys.stdout.write(json.dumps(d) + "\n"); sys.stdout.flush()
@@ -325,7 +334,7 @@ for line in sys.stdin:
         out(run(json.loads(line)))
     except Exception as e:
         out({"ok": False, "error": (e.__class__.__name__ + ": " + str(e))[:200]})
-'''
+"""
 
 
 def _bio_reader(p, q):
@@ -1364,3 +1373,5 @@ def bio_selftest():
 
 
 SELFTEST_EXTRA.append(("Species identification «🌿 Bestimmen» (BioCLIP, 639zzd)", bio_selftest))
+'''
+zd_exec(BIO_PY and "\n" * 51 + BIO_PY, "639zzd_bestimmen.py")   # the first line of BIO_PY = line 53: the line numbers are those of this file

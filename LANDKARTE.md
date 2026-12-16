@@ -145,7 +145,7 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 - `App._view_menu`: 570 → **639t**
 - `App.toggle_theme`: 570 → **578**
 - `apply_theme`: 570 → **578**
-- `AudioMonitor._chunk`: 250 → 639zzz → 639zzzf → **639zzzi_mehrton**
+- `AudioMonitor._chunk`: 250 → 639zzz → **639zzzf**
 - `autostart_check_boot`: 140 → **639zzzzzzzu**
 - `autostart_follow_version`: 140 → **639zzzzzzzu**
 - `autostart_refresh`: 140 → **639zzzzzzzu**
@@ -412,7 +412,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1964 Zeilen
+### `000_kopf_aenderungen.py` · 1967 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -436,7 +436,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 88 Teilen
+- genutzt von: 98 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -971,9 +971,9 @@ Klatschschalter, Bluetooth, Lautsprecher, Sprachausgabe.
 - Entscheide (Kopf): Code aus der ZIP umhüllt clap_action nicht, nur ein Haken danach (CLAUDE.md «Programmtext in der ZIP»)
 - Funktionen: `clap_act_pairs`, `sneeze_reply_pairs`, `sev_beep`, `clap_action`, `sim_sound_events`, `yamnet_runtime`, `yamnet_path`, `yamnet_fetch`, `yamnet_interpreter`, `yamnet_scores`, `sneeze_count`, `sneeze_reply`, `sneeze_upload`, `sneeze_install`, `soundev_state`, `soundev_text`, `audio_mux`, `bt_available`, `_btctl`, `bt_info`, `bt_list`, `bt_scan`, `bt_connected`, `bt_connect`, `bt_disconnect`, `bt_keeper`, `_bt_sink`, `out_cmd`, `out_selected`, `_smooth`, `sound_samples`, `sound_play`, `tts_engine`, `tts_make`, `tts_say`, `sound_stop`, `siren_quiet`, `siren_alarm`
 - Klassen: `SoundEvents` (6 Methoden), `AudioMonitor` (16 Methoden)
-- wird überschrieben von: `AudioMonitor._chunk` → 639zzz, 639zzzf, 639zzzi_mehrton; `SoundEvents.feed` → 639zzzzk_blinki_z_sprache, 639zzzzk_claude_sprache; `clap_action` → 639zzzzzzw, 639zzzzzzzl; `siren_alarm` → 396, 599c, 639zzzzzg; `sound_play` → 639zzb; `soundev_state` → 554; `tts_engine` → 639zzb; `tts_make` → 639zzb
+- wird überschrieben von: `AudioMonitor._chunk` → 639zzz, 639zzzf; `SoundEvents.feed` → 639zzzzk_blinki_z_sprache, 639zzzzk_claude_sprache; `clap_action` → 639zzzzzzw, 639zzzzzzzl; `siren_alarm` → 396, 599c, 639zzzzzg; `sound_play` → 639zzb; `soundev_state` → 554; `tts_engine` → 639zzb; `tts_make` → 639zzb
 - nutzt: 554_sim_lautsprecher (own_sound_ignored, own_sound_now, sim_sound_play, sim_speaker …); 240_audio (_db, audio_scan, own_sounds, sounds_dir); 020_einstellungen (push_alert, quick_photo, quick_rec); 120_eigenes_wlan_uhr_ort (gps_iso6709, gps_now); 130_scharf_profile_modi (arm, disarm); 255_wecker (wake_clap_listens, wake_snooze); 639zzzzk_blinki_z_sprache (blinki_clap_listens, blinki_listen); 070_hardware_servos_licht (light_set) · +9 Teile
-- genutzt von: 45 Teilen
+- genutzt von: 44 Teilen
 - Themen (CI): alle (Kern)
 
 ### `255_wecker.py` · 431 Zeilen
@@ -1151,16 +1151,17 @@ Schliessen-Knopf überall (Besitzer 05.12.2026, Vollbild-Browser ohne Zurück-Ta
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/schliessen_alle_test.py`
 
-### `343_spiel_vergleich_online.py` · 469 Zeilen
+### `343_spiel_vergleich_online.py` · 481 Zeilen
 Spiel «Mensch gegen KI» (zwei Runden im 3D-Simulator, Ergebnis) und «Online über das WLAN hinaus»: Einladungslink mit Ablauf, Proxy /game/<token>/ zur Handy-Seite des Spiels (nur das Spiel), Ratenbremse, Spielerzahl, Protokoll.
-- Einstieg (Kopf): ginv_routes(), ginv_revoke(), ginv_base(), Route /game/<tok>
-- Entscheide (Kopf): «Mensch gegen KI» und Spiel online (Besitzer 30.10.2026)
+- Einstieg (Kopf): ginv_routes(), ginv_revoke(), ginv_base(), Route /game/<tok>; Programmtext in der ZIP (GINV_PY, zd_exec); ohne ZIP Ersatz ginv_routes
+- Entscheide (Kopf): «Mensch gegen KI» und Spiel online (Besitzer 30.10.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
 - Funktionen: `ginv_list`, `ginv_valid`, `ginv_find`, `ginv_create`, `ginv_revoke`, `ginv_base`, `ginv_url`, `ginv_note`, `ginv_players`, `ginv_state`, `ginv_target`, `_ginv_rate`, `_ginv_bad`, `ginv_routes`
 - Routen: `/game/<tok>`, `/game/<tok>/`, `/game/<tok>/manifest.json`, `/game/<tok>/info`, `/game/<tok>/ws`, `/api/game_invite (POST)`, `/api/game_compare (POST)`
 - wird überschrieben von: `ginv_base` → 556; `ginv_revoke` → 556; `ginv_routes` → 556, 579b; `ginv_state` → 556
 - nutzt: 050_meldungen_push (tailscale_https_url); 110_netz_wlan (local_ip); 290_simulator_verbindung (sim_base)
 - genutzt von: 4 Teilen
 - Themen (CI): programm, spiele
+- Tests: `werkzeuge/zusatzdaten_test.py`
 
 ### `350_simulator_link.py` · 168 Zeilen
 Verbindung zum Simulator (Schleife).
@@ -1962,19 +1963,19 @@ Push-Nachrichten neu geordnet (Logik): Kanäle als Karten, Stufen «Nur Personen
 - Themen (CI): programm, push
 - Tests: Selbsttest `push_selftest`
 
-### `579b_nacht_testlauf.py` · 962 Zeilen
+### `579b_nacht_testlauf.py` · 998 Zeilen
 Nacht-Testlauf mit dem 3D-Simulator (eine ganze Nacht mit Wahrheit, Abgleich Treffer / verpasst / Fehlalarme mit Ursache, Bericht am Morgen mit Push, Verlauf der letzten 10 Läufe, JSON), Kachel 🌙 in der Simulator-Zentrale, Seite /nacht.
-- Einstieg (Kopf): nacht_start() / nacht_stop(), nacht_api() (/api/nacht, /nacht), nacht_match(), nacht_summary(), nacht_auto_loop()
-- Entscheide (Kopf): Nacht-Testlauf (Paket Besitzer 31.10.2026); starten / stoppen nur der Besitzer, nie im Bedienermodus
-- Funktionen: `nacht_may`, `_nacht_role`, `nacht_hm`, `nacht_clock`, `nacht_opts`, `nacht_dedupe`, `_nacht_seen_near`, `nacht_match`, `nacht_segments`, `_nacht_path`, `_nacht_pic_dir`, `nacht_runs`, `_nacht_save`, `nacht_run_by`, `nacht_summary`, `_nacht_thumb`, `_nacht_moment`, `_nacht_alarm`, `_nacht_person`, `_nacht_prealarm`, `_nacht_restore`, `nacht_start`, `nacht_stop`, `_nacht_thread`, `nacht_push_text`, `nacht_push`, `nacht_auto_loop`, `_nacht_boot`, `simtask_busy`, `simtask_local`, `nacht_state`, `nacht_api`, `ginv_routes`, `sim_hub`, `nacht_js`, `simhub_head`, `nacht_page`, `nacht_selftest`
+- Einstieg (Kopf): nacht_start() / nacht_stop(), nacht_api() (/api/nacht, /nacht), nacht_match(), nacht_summary(), nacht_auto_loop(); Programmtext in der ZIP (NACHT_PY, zd_exec)
+- Entscheide (Kopf): Nacht-Testlauf (Paket Besitzer 31.10.2026); starten / stoppen nur der Besitzer, nie im Bedienermodus; Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
+- Funktionen: `nacht_may`, `_nacht_role`, `_nacht_person`, `_nacht_prealarm`, `_nacht_restore`, `_nacht_boot`, `nacht_hm`, `nacht_clock`, `nacht_opts`, `nacht_dedupe`, `_nacht_seen_near`, `nacht_match`, `nacht_segments`, `_nacht_path`, `_nacht_pic_dir`, `nacht_runs`, `_nacht_save`, `nacht_run_by`, `nacht_summary`, `_nacht_thumb`, `_nacht_moment`, `_nacht_alarm`, `nacht_start`, `nacht_stop`, `_nacht_thread`, `nacht_push_text`, `nacht_push`, `nacht_auto_loop`, `simtask_busy`, `simtask_local`, `nacht_state`, `nacht_api`, `ginv_routes`, `sim_hub`, `nacht_js`, `simhub_head`, `nacht_page`, `nacht_selftest`
 - Routen: `/api/nacht (POST)`, `/api/nacht/img/<rid>/<name>`, `/api/nacht/export/<rid>`, `/nacht`
 - überschreibt: `Notifier.person` (579a); `Notifier.prealarm` (579a); `ginv_routes` (556); `sim_hub` (416); `simhub_head` (416); `simtask_busy` (416); `simtask_local` (416)
 - wird überschrieben von: `Notifier.person` → 639zy, 639zzzzzg; `Notifier.prealarm` → 639zzzzzg; `sim_hub` → 591; `simhub_head` → 591
-- startet beim Laden: Thread `nacht_auto_loop`, Thread `_nacht_boot`
+- startet beim Laden: Thread `_nacht_boot`, Thread `nacht_auto_loop`
 - nutzt: 130_scharf_profile_modi (arm, disarm); 139_makeover_simzentrale (sim_hub, simhub_head); 141_makeover_uebungen (simtask_busy, simtask_refuse); 147_simsperre (_sim_reachable, simtask_local); 060_sicherung_schutz_klima (Notifier); 065_nachrichten (_msglog_load); 135_schutz (protect_set); 343_spiel_vergleich_online (ginv_routes)
 - genutzt von: 7 Teilen
 - Themen (CI): erkennung, programm
-- Tests: Selbsttest `nacht_selftest`
+- Tests: `werkzeuge/zusatzdaten_test.py` · Selbsttest `nacht_selftest`
 
 ### `580_uebersetzungen_fr.py` · 1408 Zeilen
 Übersetzungen Französisch.
@@ -2198,7 +2199,7 @@ Status-LED und Tasten (163a) – Einstellungen (Web und Fenster lesen dieselben 
 - Themen (CI): fenster, hardware, programm
 - Tests: `werkzeuge/led_blinksprache_test.py`, `werkzeuge/tasten_frei_test.py` · Selbsttest `led_selftest`
 
-### `599d_fenster_nacht.py` · 66 Zeilen
+### `599d_fenster_nacht.py` · 68 Zeilen
 Nacht-Testlauf im Fenster (Karte im Reiter Simulator: Stand, letzter Bericht, Start / Abbrechen nur für den Besitzer, Bericht im Browser).
 - Einstieg (Kopf): _tk_nacht_txt(), _tk_sim_head()
 - Entscheide (Kopf): Start / Abbrechen nur für den Besitzer, im Bedienermodus nur Berichte (Nacht-Testlauf, Besitzer 31.10.2026)
@@ -3079,10 +3080,10 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/claude_ordner_test.py`, `werkzeuge/orte_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/tausch_test.py` · Selbsttest `tausch_selftest`
 
-### `639zzd_bestimmen.py` · 1366 Zeilen
+### `639zzd_bestimmen.py` · 1377 Zeilen
 «🌿 Bestimmen» im Datentausch – die Art auf einem Foto erkennen (Pflanze, Tier, Pilz, Insekt) mit BioCLIP 1 ganz auf dem Pi: die drei wahrscheinlichsten Arten mit deutschem und lateinischem Namen und Prozent, sonst die sichere Gattung / Familie; Modell einmal laden mit fester Prüfsumme, Rechnen in einem eigenen Prozess, Zwischenspeicher pro Datei, auch für Gäste.
-- Einstieg (Kopf): bio_infer(), bio_card(), bio_install() / bio_download(), bio_info_get() (Artinfo), _639zzd_routes() (/api/tausch/bio; in ROUTE_HOOKS)
-- Entscheide (Kopf): «Bestimmen» mit BioCLIP ganz auf dem Pi (Besitzer 08.11.2026, Entscheide fest); Artinfo-Karte zu jeder der drei Arten (08.11.2026)
+- Einstieg (Kopf): bio_infer(), bio_card(), bio_install() / bio_download(), bio_info_get() (Artinfo), _639zzd_routes() (/api/tausch/bio; in ROUTE_HOOKS); Programmtext in der ZIP (BIO_PY, zd_exec)
+- Entscheide (Kopf): «Bestimmen» mit BioCLIP ganz auf dem Pi (Besitzer 08.11.2026, Entscheide fest); Artinfo-Karte zu jeder der drei Arten (08.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
 - Funktionen: `bio_dir`, `bio_path`, `bio_pinned`, `bio_total`, `bio_installed`, `bio_ok_mark`, `bio_runtime`, `bio_info_pinned`, `bio_info_path`, `bio_info_installed`, `bio_info_close`, `bio_info_get`, `_bio_edible`, `_bio_wiki_url`, `bio_card`, `_bio_reader`, `bio_worker_start`, `bio_worker_stop`, `_bio_idle_watch`, `bio_infer`, `bio_cache_dir`, `bio_key`, `bio_cache_get`, `bio_cache_put`, `bio_file_sha`, `bio_group`, `bio_name`, `bio_pct`, `bio_format`, `bio_url`, `bio_fetch`, `bio_free_need`, `bio_download`, `bio_delete`, `bio_install`, `bio_job_run`, `bio_file`, `bio_can`, `bio_state`, `tausch_list`, `tausch_guest_list`, `_639zzd_routes`, `tausch_page_html`, `tausch_guest_html`, `_help_bio`, `bio_selftest`
 - Routen: `/api/tausch/bio (POST)`, `/g/<token>/tausch/bio/<fid> (POST)`
 - überschreibt: `tausch_guest_html` (639zzc); `tausch_guest_list` (639zzc); `tausch_list` (639zzc); `tausch_page_html` (639zzc)
@@ -3091,7 +3092,7 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - nutzt: 639zzc_datentausch (_tz_load, tausch_can_see, tausch_guest_html, tausch_guest_list …); 578_sicher (sx_req_lang); 639zzb_piper_stimme (piper_check_file)
 - genutzt von: 13 Teilen
 - Themen (CI): erkennung, programm
-- Tests: `werkzeuge/bioclip_test.py` · Selbsttest `bio_selftest`
+- Tests: `werkzeuge/bioclip_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `bio_selftest`
 
 ### `639zze_untersuchen.py` · 948 Zeilen
 «🔍 Untersuchen» – ein Sofortbild der Live-Ansicht (Kopf, Weitwinkel, Wärmebild) oder ein hochgeladenes Foto untersuchen: Personen / Tiere / Fahrzeuge mit der KI, Arten mit BioCLIP (639zzd), Rahmen + Beschriftung über dem Live-Bild, Artinfo-Karte beim Antippen, Ergebnis automatisch im Datentausch-Ordner «Funde».
@@ -3115,17 +3116,17 @@ Bildgrösse aus dem Dateikopf (vor cv2.imdecode bei hochgeladenen Bildern – Sc
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/tausch_test.py`, `werkzeuge/untersuchen_test.py` · Selbsttest `bk_selftest`
 
-### `639zzg_fotaq.py` · 609 Zeilen
+### `639zzg_fotaq.py` · 629 Zeilen
 «Flight of the Amazon Queen» (1995, CD-Fassung mit Sprachausgabe, Deutsch und Englisch) in der Spielecke – ScummVM als WebAssembly im Browser, Paket einmal laden (Admin, feste Grösse + sha256, Fortschritt, 2 GB frei), Kachel «⌨️ Am PC» mit Hinweis, Warnseite auf iPad/iPhone, Spiele-Port /g/fotaq/.
-- Einstieg (Kopf): fotaq_state(), fotaq_action(), fotaq_download(), fotaq_start_html(), games_list(), games_file(), FOTAQ_FILES (feste Grösse + sha256)
-- Entscheide (Kopf): CD-Fassung mit Sprache, Deutsch und / oder Englisch wählbar (Besitzer 09.11.2026, Entscheide fest); Fassung «Test B» wird das Spiel (14.11.2026)
-- Funktionen: `fotaq_dir`, `fotaq_dl_dir`, `fotaq_pinned`, `fotaq_total`, `fotaq_unpacked`, `_fotaq_url`, `_fotaq_ok_read`, `_fotaq_ok_write`, `_fotaq_part_ok`, `fotaq_engine`, `fotaq_ios`, `fotaq_game`, `fotaq_langs`, `fotaq_installed`, `_fotaq_games_index`, `_fotaq_unzip`, `fotaq_need`, `fotaq_download`, `fotaq_cancel`, `fotaq_delete`, `fotaq_remove_lang`, `fotaq_state`, `fotaq_action`, `games_list`, `games_file`, `fotaq_start_html`, `fotaq_start_file`, `_help_fotaq`, `fotaq_selftest`
+- Einstieg (Kopf): fotaq_state(), fotaq_action(), fotaq_download(), fotaq_start_html(), games_list(), games_file(), FOTAQ_FILES (feste Grösse + sha256); Programmtext in der ZIP (FOTAQ_PY, zd_exec); ohne ZIP Ersatz fotaq_state / fotaq_action
+- Entscheide (Kopf): CD-Fassung mit Sprache, Deutsch und / oder Englisch wählbar (Besitzer 09.11.2026, Entscheide fest); Fassung «Test B» wird das Spiel (14.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
+- Funktionen: `fotaq_state`, `fotaq_action`, `fotaq_dir`, `fotaq_dl_dir`, `fotaq_pinned`, `fotaq_total`, `fotaq_unpacked`, `_fotaq_url`, `_fotaq_ok_read`, `_fotaq_ok_write`, `_fotaq_part_ok`, `fotaq_engine`, `fotaq_ios`, `fotaq_game`, `fotaq_langs`, `fotaq_installed`, `_fotaq_games_index`, `_fotaq_unzip`, `fotaq_need`, `fotaq_download`, `fotaq_cancel`, `fotaq_delete`, `fotaq_remove_lang`, `games_list`, `games_file`, `fotaq_start_html`, `fotaq_start_file`, `_help_fotaq`, `fotaq_selftest`
 - überschreibt: `games_file` (340); `games_list` (340)
 - wird überschrieben von: `fotaq_action` → 639zzn, 639zzv; `fotaq_state` → 639zzn, 639zzv; `games_file` → 639zzn, 639zzv; `games_list` → 639zzn
 - nutzt: 340_spiele_seiten (games_file, games_list); 639zzd_bestimmen (bio_fetch, bio_free_need); 639zzb_piper_stimme (piper_check_file)
 - genutzt von: 4 Teilen
 - Themen (CI): programm, spiele
-- Tests: `werkzeuge/fertigspiele_test.py`, `werkzeuge/spiele_test.py` · Selbsttest `fotaq_selftest`
+- Tests: `werkzeuge/fertigspiele_test.py`, `werkzeuge/spiele_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `fotaq_selftest`
 
 ### `639zzh_spiele_vorschau.py` · 110 Zeilen
 Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Seite, auch über https).
@@ -3339,7 +3340,7 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Routen: `/api/morse (POST)`, `/morse`
 - Einstellungen: `morse_minutes`, `morse_wpm`, `morse_fw`, `morse_outs`, `morse_ssr`, `morse_rx`, `morse_rx_live`, `morse_rx_hist`, `morse_rx_push`, `morse_rx_say`, `morse_rx_sound`
 - überschreibt: `AIDetector.detect` (639zz); `App._tk_more_bar` (639zze); `AudioMonitor._chunk` (250); `Hardware._lights` (639zi); `LensCheck.feed` (060); `MotionWatch._eco` (410); `MotionWatch._lowlight_decide` (639zzt); `MotionWatch.foreground` (639zzt); `TamperGuard.feed` (639zzt); `batt_save_pace` (105); `fog_twi_frame` (411); `is_armed` (130); `kopf_claims` (162); `led_frame` (163a); `lights_tick` (639zzt); `protect_label` (135); `protect_status` (135); `walktest_draw` (639zzp); `web_disarms` (135)
-- wird überschrieben von: `App._tk_more_bar` → 639zzzh_homepage, 639zzzzd … (10 Teile, zuletzt 639zzzzzzx); `AudioMonitor._chunk` → 639zzzf, 639zzzi_mehrton; `Hardware._lights` → 639zzzzzzzl; `is_armed` → 639zzzt; `kopf_claims` → 639zzzzm, 639zzzzzg; `lights_tick` → 639zzzzzg, 639zzzzzzzzl; `morse_beep_chunks` → 639zzzf, 639zzzi_mehrton; `morse_do` → 639zzzf, 639zzzi_mehrton; `morse_end` → 639zzzf; `morse_plan` → 639zzzf, 639zzzi_mehrton; `morse_state` → 639zzzf, 639zzzi_mehrton; `protect_label` → 639zzzt; `walktest_draw` → 639zzzzm; `web_disarms` → 639zzzt
+- wird überschrieben von: `App._tk_more_bar` → 639zzzh_homepage, 639zzzzd … (10 Teile, zuletzt 639zzzzzzx); `AudioMonitor._chunk` → 639zzzf; `Hardware._lights` → 639zzzzzzzl; `is_armed` → 639zzzt; `kopf_claims` → 639zzzzm, 639zzzzzg; `lights_tick` → 639zzzzzg, 639zzzzzzzzl; `morse_beep_chunks` → 639zzzf, 639zzzi_mehrton; `morse_do` → 639zzzf, 639zzzi_mehrton; `morse_end` → 639zzzf; `morse_plan` → 639zzzf, 639zzzi_mehrton; `morse_state` → 639zzzf, 639zzzi_mehrton; `protect_label` → 639zzzt; `walktest_draw` → 639zzzzm; `web_disarms` → 639zzzt
 - ergänzt: `App._morse_win`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzz_routes`, `PAGE_FILTERS` ← `_pf_morse`
 - nutzt: 135_schutz (protect_cancel_escalation, protect_label, protect_level, protect_pin_check …); 250_klatschen_bluetooth_ton (AudioMonitor, out_cmd, out_selected, sound_stop …); 060_sicherung_schutz_klima (LensCheck, TamperGuard); 163a_status_led (_led_int, led_frame); 390_protokoll_bedienermodus (_pin_hash, toolmode_on); 639zzp_qr_karten (_qrk_label_img, qrk_admin_ok); 070_hardware_servos_licht (lights_tick); 080_waermebild_modul (Hardware) · +12 Teile
@@ -3386,21 +3387,21 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): programm, web
 - Tests: `werkzeuge/animation_test.py` · Selbsttest `anim_selftest`
 
-### `639zzzf_funk.py` · 2029 Zeilen
+### `639zzzf_funk.py` · 2065 Zeilen
 «Eigenes Protokoll (2 Töne)» des Besitzers im Morse-Modus (senden über den Lautsprecher, lesen über das Mikrofon, Schlüssel nur für den Administrator) und die Seite «📡 Handy-Funkgerät» (/morse/funk, dieselbe Seite als PWA in funk/).
-- Einstieg (Kopf): _639zzzf_routes() (ROUTE_HOOKS: /morse/funk, /morse/funk.html, /morse/audio.wav …), funk_on(), funk_v2_keys(), funk_wav_bytes(), FunkRx
-- Entscheide (Kopf): Protokoll Bit für Bit wie die Seite «Morse-Funk» des Besitzers (14.11.2026); nur noch Schlüssel V2 (Besitzer 14.11.2026)
-- Funktionen: `funk_norm`, `funk_prep`, `funk_v2_keys`, `funk_v2_stream`, `funk_v2_tag`, `funk_v2_nonce`, `funk_v2_seal`, `funk_v2_open`, `funk_v2_codes`, `funk_tx_codes`, `funk_rx_open`, `funk_timeline`, `funk_key`, `funk_cfg`, `funk_on`, `morse_plan`, `morse_beep_chunks`, `funk_rx_message`, `_funk_audio_chunk`, `morse_end`, `morse_state`, `morse_do`, `funk_wav_bytes`, `funk_audio_pcm`, `funk_file_msg`, `funk_audio_read`, `funk_page`, `_639zzzf_routes`, `funk_help_add`, `funk_selftest`
+- Einstieg (Kopf): _639zzzf_routes() (ROUTE_HOOKS: /morse/funk, /morse/funk.html, /morse/audio.wav …), funk_on(), funk_v2_keys(), funk_wav_bytes(), FunkRx; Programmtext in der ZIP (FUNK_PY, zd_exec); Haken AudioMonitor._chunk = _funk_audio_chunk (AUDIO_TONE_READERS, Hauptdatei)
+- Entscheide (Kopf): Protokoll Bit für Bit wie die Seite «Morse-Funk» des Besitzers (14.11.2026); nur noch Schlüssel V2 (Besitzer 14.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
+- Funktionen: `_funk_audio_chunk`, `funk_page`, `funk_norm`, `funk_prep`, `funk_v2_keys`, `funk_v2_stream`, `funk_v2_tag`, `funk_v2_nonce`, `funk_v2_seal`, `funk_v2_open`, `funk_v2_codes`, `funk_tx_codes`, `funk_rx_open`, `funk_timeline`, `funk_key`, `funk_cfg`, `funk_on`, `morse_plan`, `morse_beep_chunks`, `funk_rx_message`, `_funk_chunk_feed`, `morse_end`, `morse_state`, `morse_do`, `funk_wav_bytes`, `funk_audio_pcm`, `funk_file_msg`, `funk_audio_read`, `_639zzzf_routes`, `funk_help_add`, `funk_selftest`
 - Klassen: `FunkRx` (14 Methoden)
 - Routen: `/morse/funk`, `/morse/funk.html`, `/morse/audio.wav`, `/api/morse/audio (POST)`
 - Einstellungen: `morse_fmt`, `morse_fa`, `morse_fb`, `morse_key`
 - überschreibt: `AudioMonitor._chunk` (639zzz); `morse_beep_chunks` (639zzz); `morse_do` (639zzz); `morse_end` (639zzz); `morse_plan` (639zzz); `morse_state` (639zzz)
-- wird überschrieben von: `AudioMonitor._chunk` → 639zzzi_mehrton; `funk_audio_read` → 639zzzi_mehrton; `funk_wav_bytes` → 639zzzi_mehrton; `morse_beep_chunks` → 639zzzi_mehrton; `morse_do` → 639zzzi_mehrton; `morse_plan` → 639zzzi_mehrton; `morse_state` → 639zzzi_mehrton
+- wird überschrieben von: `funk_audio_read` → 639zzzi_mehrton; `funk_wav_bytes` → 639zzzi_mehrton; `morse_beep_chunks` → 639zzzi_mehrton; `morse_do` → 639zzzi_mehrton; `morse_plan` → 639zzzi_mehrton; `morse_state` → 639zzzi_mehrton
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzf_routes`
 - nutzt: 639zzz_morse (MorseAudio, _morse_audio_chunk, morse_beep_chunks, morse_clean …); 250_klatschen_bluetooth_ton (AudioMonitor); 639zzzi_mehrton (mfsk_clean)
 - genutzt von: 4 Teilen
 - Themen (CI): funk, programm
-- Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py` · Selbsttest `funk_selftest`
+- Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `funk_selftest`
 
 ### `639zzzg_mehr_stil.py` · 2782 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
@@ -3450,18 +3451,18 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - Themen (CI): programm, web
 - Tests: `werkzeuge/favoriten_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `fav_selftest`, `mfsk_selftest` (639zzzi_mehrton)
 
-### `639zzzi_mehrton.py` · 856 Zeilen
+### `639zzzi_mehrton.py` · 860 Zeilen
 «Mehrton» (MFSK) als dritter Weg neben Morse und «Eigenes Protokoll (2 Töne)» – nur über den Ton: Vorlagen 4 / 8 / 16 Töne und ein Baukasten, Rahmen (Vorspann, Kopf, Nutzdaten, CRC-16), Fehlerkorrektur aus / leicht / stark (Faltungscode K=7 mit Viterbi, weiche Entscheidungen, Verschachtelung), Schlüssel wie V2 auf Bytes; dieselbe Rechnung auf der Seite «Handy-Funkgerät» (Block MFSK in FUNK_PAGE).
-- Einstieg (Kopf): mfsk_clean(), MfskDet, MfskRx
-- Entscheide (Kopf): Mehrton als neue Art neben Morse und dem eigenen Protokoll, Bit für Bit gleich wie die Seite (Besitzer 14.11.2026)
-- Funktionen: `_mf_rnd`, `mfsk_tones`, `mfsk_k`, `mfsk_check`, `mfsk_crc8`, `mfsk_crc16`, `mfsk_hash`, `mfsk_pack`, `mfsk_unpack`, `_mfsk_par`, `mfsk_conv`, `mfsk_coded_len`, `mfsk_fec_enc`, `_mfsk_trellis`, `mfsk_viterbi`, `mfsk_fec_dec`, `mfsk_ilv_order`, `_mfsk_bits`, `_mfsk_bytes`, `mfsk_key_stream`, `mfsk_frame`, `mfsk_render`, `mfsk_clean`, `mfsk_on`, `mfsk_custom`, `mfsk_setting`, `mfsk_tl`, `morse_plan`, `morse_beep_chunks`, `mfsk_rx_message`, `_mfsk_audio_chunk`, `morse_state`, `morse_do`, `funk_wav_bytes`, `funk_audio_read`, `mfsk_bad_text`, `mfsk_selftest`
+- Einstieg (Kopf): mfsk_clean(), MfskDet, MfskRx; Programmtext in der ZIP (MFSK_PY, zd_exec)
+- Entscheide (Kopf): Mehrton als neue Art neben Morse und dem eigenen Protokoll, Bit für Bit gleich wie die Seite (Besitzer 14.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
+- Funktionen: `_mf_rnd`, `mfsk_tones`, `mfsk_k`, `mfsk_check`, `mfsk_crc8`, `mfsk_crc16`, `mfsk_hash`, `mfsk_pack`, `mfsk_unpack`, `_mfsk_par`, `mfsk_conv`, `mfsk_coded_len`, `mfsk_fec_enc`, `_mfsk_trellis`, `mfsk_viterbi`, `mfsk_fec_dec`, `mfsk_ilv_order`, `_mfsk_bits`, `_mfsk_bytes`, `mfsk_key_stream`, `mfsk_frame`, `mfsk_render`, `mfsk_clean`, `mfsk_on`, `mfsk_custom`, `mfsk_setting`, `mfsk_tl`, `morse_plan`, `morse_beep_chunks`, `mfsk_rx_message`, `_mfsk_chunk_feed`, `morse_state`, `morse_do`, `funk_wav_bytes`, `funk_audio_read`, `mfsk_bad_text`, `mfsk_selftest`
 - Klassen: `MfskDet` (8 Methoden), `MfskRx` (5 Methoden), `MfskTL` (0 Methoden)
 - Einstellungen: `morse_mf_pid`, `morse_mf_fec`, `morse_mf_custom`
-- überschreibt: `AudioMonitor._chunk` (639zzzf); `funk_audio_read` (639zzzf); `funk_wav_bytes` (639zzzf); `morse_beep_chunks` (639zzzf); `morse_do` (639zzzf); `morse_plan` (639zzzf); `morse_state` (639zzzf)
-- nutzt: 639zzz_morse (morse_beep_chunks, morse_do, morse_may, morse_on …); 639zzzf_funk (funk_audio_pcm, funk_audio_read, funk_file_msg, funk_help_add …); 250_klatschen_bluetooth_ton (AudioMonitor)
+- überschreibt: `funk_audio_read` (639zzzf); `funk_wav_bytes` (639zzzf); `morse_beep_chunks` (639zzzf); `morse_do` (639zzzf); `morse_plan` (639zzzf); `morse_state` (639zzzf)
+- nutzt: 639zzz_morse (morse_beep_chunks, morse_do, morse_may, morse_on …); 639zzzf_funk (funk_audio_pcm, funk_audio_read, funk_file_msg, funk_help_add …)
 - genutzt von: 2 Teilen
 - Themen (CI): medien, programm
-- Tests: `werkzeuge/favoriten_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `fav_selftest` (639zzzi_favoriten), `mfsk_selftest`
+- Tests: `werkzeuge/favoriten_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `fav_selftest` (639zzzi_favoriten), `mfsk_selftest`
 
 ### `639zzzl_lupe.py` · 1436 Zeilen
 «🔍 Lupe» im Live-Bild – nur das Bild vergrössern (nicht die Seite): Rahmen ziehen, mit zwei Fingern zoomen, mit einem Finger verschieben, Doppeltipp = ganzes Bild; der vergrösserte Bereich kommt scharf aus der vollen Auflösung der Kamera (Pi-Kamera: Sensor-Standbild), Privatsphäre-Zonen bleiben schwarz; mit Kopf-Recht dreht der Kopf den Bereich in die Mitte, der Ausschnitt folgt dem Ort.
@@ -3591,11 +3592,11 @@ Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy,
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py` · Selbsttest `bild_selftest`
 
-### `639zzzzd_radio.py` · 2027 Zeilen
+### `639zzzzd_radio.py` · 2051 Zeilen
 «📻 Radio» – Internet-Radio auf dem Lautsprecher (Sender aus dem offenen Verzeichnis radio-browser.info oder eine eigene Adresse), Einschlaf-Timer, Radio als Wecker; Sirene, Ansagen, Morse und Wecker gehen vor.
-- Einstieg (Kopf): _639zzzzd_routes() (ROUTE_HOOKS: /api/radio (POST), /radio/stream/<sid>, /radio), _pf_radio() (PAGE_FILTERS), radio_yield(), radio_play(), radio_stop(), RadioBlocked
-- Entscheide (Kopf): Radio unter Mehr, keine geratene Stream-Adresse (Besitzer 15.11.2026); Weiterhören beim Seitenwechsel (Besitzer 15.11.2026)
-- Funktionen: `_radio_txt`, `radio_url_ok`, `radio_clean`, `radio_list`, `radio_station`, `radio_addr_kind`, `radio_resolve_host`, `_rh_open`, `_rh_get`, `radio_lan_ok`, `radio_offline_err`, `radio_servers`, `radio_api`, `_radio_hit`, `radio_search`, `radio_resolve`, `radio_playlist_urls`, `radio_open`, `radio_hls_media`, `_radio_hls_reader`, `radio_icy_title`, `_radio_prctl`, `_radio_pre`, `_radio_kill`, `radio_held`, `radio_yield`, `radio_play`, `radio_stop`, `_radio_session`, `_radio_reader`, `_radio_once`, `radio_sleep`, `radio_wake_pairs`, `radio_wake_sound`, `radio_wake_end`, `radio_tr`, `radio_may`, `radio_state`, `radio_add`, `radio_do`, `radio_fav_items`, `radio_br_src`, `radio_bplay`, `_radio_icy_peek`, `_radio_br_watch`, `radio_br_proxy`, `_639zzzzd_routes`, `_radio_tk_win`, `_radio_tk_more_bar`, `radio_sym`, `_pf_radio`, `_help_radio`, `radio_selftest`
+- Einstieg (Kopf): _639zzzzd_routes() (ROUTE_HOOKS: /api/radio (POST), /radio/stream/<sid>, /radio), _pf_radio() (PAGE_FILTERS), radio_yield(), radio_play(), radio_stop(), RadioBlocked; Programmtext in der ZIP (RADIO_PY, zd_exec); ohne ZIP Ersatz radio_wake_sound / radio_wake_end
+- Entscheide (Kopf): Radio unter Mehr, keine geratene Stream-Adresse (Besitzer 15.11.2026); Weiterhören beim Seitenwechsel (Besitzer 15.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
+- Funktionen: `_radio_kill`, `radio_yield`, `radio_wake_sound`, `radio_wake_end`, `_radio_txt`, `radio_url_ok`, `radio_clean`, `radio_list`, `radio_station`, `radio_addr_kind`, `radio_resolve_host`, `_rh_open`, `_rh_get`, `radio_lan_ok`, `radio_offline_err`, `radio_servers`, `radio_api`, `_radio_hit`, `radio_search`, `radio_resolve`, `radio_playlist_urls`, `radio_open`, `radio_hls_media`, `_radio_hls_reader`, `radio_icy_title`, `_radio_prctl`, `_radio_pre`, `radio_held`, `radio_play`, `radio_stop`, `_radio_session`, `_radio_reader`, `_radio_once`, `radio_sleep`, `radio_wake_pairs`, `radio_tr`, `radio_may`, `radio_state`, `radio_add`, `radio_do`, `radio_fav_items`, `radio_br_src`, `radio_bplay`, `_radio_icy_peek`, `_radio_br_watch`, `radio_br_proxy`, `_639zzzzd_routes`, `_radio_tk_win`, `_radio_tk_more_bar`, `radio_sym`, `_pf_radio`, `_help_radio`, `radio_selftest`
 - Klassen: `RadioBlocked` (0 Methoden), `_RadioBrStream` (3 Methoden)
 - Routen: `/api/radio (POST)`, `/radio/stream/<sid>`, `/radio`
 - Einstellungen: `radio_stations`, `radio_volume`, `radio_last`
@@ -3607,7 +3608,7 @@ Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy,
 - nutzt: 250_klatschen_bluetooth_ton (out_cmd, out_selected); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 041_benutzer_zugang (user_req_perms); 639zzz_morse (morse_on); 639zzzf_funk (funk_on)
 - genutzt von: 10 Teilen
 - Themen (CI): medien, programm
-- Tests: `werkzeuge/fenster_test.py`, `werkzeuge/radio_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `radio_selftest`
+- Tests: `werkzeuge/fenster_test.py`, `werkzeuge/radio_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `radio_selftest`
 
 ### `639zzzze_produktbilder.py` · 644 Zeilen
 «🖼 Produktseite: Bilder» (Mehr → Homepage, neben dem Upload-Schlüssel; nur Administrator) – die Bilder der Gäste-Seite /info/ (Live-Bild im Handy, «Sieh selbst» Tag / Nacht, Zeitfenster damals / jetzt) durch eigene Fotos ersetzen: zuschneiden auf 16:9, WebP, ohne EXIF / GPS, Markierung mit Text, «Zurück zum Beispiel».
@@ -4115,11 +4116,11 @@ Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Ge
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/textpaare_gleich_test.py`, `werkzeuge/x1206_test.py` · Selbsttest `x1206_selftest`
 
-### `639zzzzv_vorlesen.py` · 2036 Zeilen
+### `639zzzzv_vorlesen.py` · 2063 Zeilen
 «📖 Vorlesen» und «👁 Datei-Ansicht» im Digitalen Rucksack – Geschichten (.txt, .md, .epub, .docx, .pdf) mit der Piper-Stimme vorlesen, im Browser oder auf dem Lautsprecher, Lesezeichen pro Person, 📖 im Kopf, Pause bei Alarm; dazu eine Ansicht für fast jede Datei (Text, E-Book, Word, PDF-Seiten, Bilder, Tabellen, JSON, Code).
-- Einstieg (Kopf): _639zzzzv_vorlesen_routes() (ROUTE_HOOKS: /vorlesen, /api/vorlesen (POST), /api/vorlesen/audio …), _pf_vl() (PAGE_FILTERS), vl_saetze(), vl_sentence(), vl_forget()
-- Entscheide (Kopf): Eigene Seite /vorlesen; Radio und Vorlesen schliessen sich aus; Pause bei jedem Alarm; kein Einschlaf-Timer (Besitzer 15.11.2026)
-- Funktionen: `vl_saetze`, `vl_decode`, `vl_from_text`, `_vl_tag`, `vl_from_epub`, `vl_from_docx`, `_vl_pdf_absatz`, `vl_tool`, `vl_from_pdf`, `vl_lang_guess`, `vl_root`, `vl_sig`, `vl_book`, `_vl_keep`, `vl_sentence`, `vl_prune`, `vl_forget`, `tausch_delete`, `vl_pdf_pages`, `vl_pdf_page`, `vl_poppler_install`, `vl_view`, `vl_voice`, `vl_synth`, `vl_ton`, `vl_ton_trim`, `vl_next`, `vl_ahead`, `vl_bms`, `vl_bm_save`, `vl_bm_get`, `vl_bm_list`, `vl_held`, `radio_yield`, `push_alert`, `radio_play`, `radio_bplay`, `vl_stop`, `vl_pi_play`, `_vl_wav`, `_vl_session`, `vl_pi_may`, `vl_pi_state`, `vl_get`, `vl_do`, `_639zzzzv_vorlesen_routes`, `tausch_page_html`, `vl_sym`, `_pf_vl`, `_vl_tk_win`, `_vl_tk_more_bar`, `_help_vl`, `vorlesen_selftest`
+- Einstieg (Kopf): _639zzzzv_vorlesen_routes() (ROUTE_HOOKS: /vorlesen, /api/vorlesen (POST), /api/vorlesen/audio …), _pf_vl() (PAGE_FILTERS), vl_saetze(), vl_sentence(), vl_forget(); Programmtext in der ZIP (VL_PY, zd_exec)
+- Entscheide (Kopf): Eigene Seite /vorlesen; Radio und Vorlesen schliessen sich aus; Pause bei jedem Alarm; kein Einschlaf-Timer (Besitzer 15.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
+- Funktionen: `tausch_delete`, `radio_yield`, `push_alert`, `vl_saetze`, `vl_decode`, `vl_from_text`, `_vl_tag`, `vl_from_epub`, `vl_from_docx`, `_vl_pdf_absatz`, `vl_tool`, `vl_from_pdf`, `vl_lang_guess`, `vl_root`, `vl_sig`, `vl_book`, `_vl_keep`, `vl_sentence`, `vl_prune`, `vl_forget`, `vl_pdf_pages`, `vl_pdf_page`, `vl_poppler_install`, `vl_view`, `vl_voice`, `vl_synth`, `vl_ton`, `vl_ton_trim`, `vl_next`, `vl_ahead`, `vl_bms`, `vl_bm_save`, `vl_bm_get`, `vl_bm_list`, `vl_held`, `radio_play`, `radio_bplay`, `vl_stop`, `vl_pi_play`, `_vl_wav`, `_vl_session`, `vl_pi_may`, `vl_pi_state`, `vl_get`, `vl_do`, `_639zzzzv_vorlesen_routes`, `tausch_page_html`, `vl_sym`, `_pf_vl`, `_vl_tk_win`, `_vl_tk_more_bar`, `_help_vl`, `vorlesen_selftest`
 - Klassen: `_VlHtml` (5 Methoden), `_VlZip` (2 Methoden)
 - Routen: `/vorlesen`, `/api/vorlesen (POST)`, `/api/vorlesen/audio`, `/api/tausch/ansicht`, `/tausch/seite/<fid>/<int:n>.jpg`
 - überschreibt: `App._tk_more_bar` (639zzzzk_claude_zzz_fuehrer); `push_alert` (163a); `radio_bplay` (639zzzzd); `radio_play` (639zzzzd); `radio_yield` (639zzzzd); `tausch_delete` (639zzc); `tausch_page_html` (639zzzzo)
@@ -4129,9 +4130,9 @@ Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Ge
 - nutzt: 639zzc_datentausch (_tz_jpg_write, _tz_load, _tz_send, _tz_write_json …); 639zzzzd_radio (_radio_kill, _radio_pre, radio_bplay, radio_held …); 639zzb_piper_stimme (piper_ready, piper_synth, piper_voice_for); 250_klatschen_bluetooth_ton (out_cmd, out_selected); 020_einstellungen (push_alert); 041_benutzer_zugang (user_req_perms); 140_autostart (_is_root); 578_sicher (sx_err)
 - genutzt von: 2 Teilen
 - Themen (CI): medien, programm
-- Tests: `werkzeuge/orte_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/tausch_test.py`, `werkzeuge/untersuchen_test.py`, `werkzeuge/vorlesen_test.py` · Selbsttest `vorlesen_selftest`
+- Tests: `werkzeuge/orte_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/tausch_test.py`, `werkzeuge/untersuchen_test.py`, `werkzeuge/vorlesen_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `vorlesen_selftest`
 
-### `639zzzzv_vorlesen_almanach.py` · 345 Zeilen
+### `639zzzzv_vorlesen_almanach.py` · 349 Zeilen
 🔊 im Überlebens-Almanach liest mit der Piper-Stimme («meine KI-Stimme») wie das Vorlesen im Digitalen Rucksack – derselbe Spieler, Laden-Anzeige, Stopp, Sprache der Seite; ohne Piper oder bei einem Fehler die Browser-Stimme mit kurzem Hinweis.
 - Einstieg (Kopf): _639zzzzv_vorlesen_almanach_routes() (ROUTE_HOOKS: /almanach/vorlesen, /almanach/vorlesen/ton), alm_vl_arts(), alm_vl_book(), alm_vl_ready()
 - Entscheide (Kopf): Almanach liest mit der KI-Stimme wie das Vorlesen im Rucksack (Idee 31, Besitzer 28.11.2026)
@@ -4287,10 +4288,10 @@ Offline-Pakete aus OpenStreetMap auf der Karte (/karte, Schweiz + Liechtenstein)
 - Themen (CI): karte, programm
 - Tests: `werkzeuge/trinkwasser_test.py` · Selbsttest `osm_pakete_selftest`
 
-### `639zzzzzx_waermebild_pruefen.py` · 1322 Zeilen
+### `639zzzzzx_waermebild_pruefen.py` · 1333 Zeilen
 «Wärmebild prüfen und reparieren» (Mehr → Werkzeuge, nur Admin; Fenster: Einstellungen → Wärmebild): prüft Schritt für Schritt config.txt, /dev/spidev*, /dev/i2c-1, Gruppen, I2C-Scan, Treiber pysenxor (auch in einer venv), numpy / cv2 / picamera2 in einem eigenen Prozess, Pins, Kopfbild, Wärmebild; Reparaturen mit Bestätigung und Rückgängig; Pins der Thermal-90 wählbar.
-- Einstieg (Kopf): _tcp_639zzzzzx() (TEXT_CHOICE_HOOKS), tc_config_path(), tc_config_flags(), tc_config_fixed()
-- Entscheide (Kopf): Wärmebild selbst prüfen und reparieren, keine Befehle tippen (Besitzer 28.11.2026)
+- Einstieg (Kopf): _tcp_639zzzzzx() (TEXT_CHOICE_HOOKS), tc_config_path(), tc_config_flags(), tc_config_fixed(); Programmtext in der ZIP (TC_PY, zd_exec)
+- Entscheide (Kopf): Wärmebild selbst prüfen und reparieren, keine Befehle tippen (Besitzer 28.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
 - Funktionen: `_tcp_639zzzzzx`, `_tc_run`, `_tc_root`, `tc_config_path`, `tc_config_flags`, `tc_config_fixed`, `_tc_kind`, `tc_probe`, `tc_find_senxor`, `tc_i2c_scan`, `tc_pin_conflicts`, `tc_pinctrl`, `_tc_groups`, `_tc_step`, `thermal_check`, `tc_report`, `_tc_undo_load`, `_tc_undo_save`, `tc_undo_list`, `_tc_user_site`, `tc_fix`, `tc_job_view`, `_tc_say`, `_tc_senxor_url`, `tc_senxor_download`, `_tc_zip_find`, `tc_senxor_unpack`, `_tc_apt`, `_tc_senxor_probe`, `tc_senxor_install`, `tc_senxor_uninstall`, `thermal_check_routes`, `servo_routes`, `tl_status_text`, `_tc_tk_win`, `_tc_tk_build_section`, `thermal_check_selftest`
 - Klassen: `_TcNoOtherHost` (1 Methoden)
 - Routen: `/api/thermal_check (POST)`
@@ -4299,7 +4300,7 @@ Offline-Pakete aus OpenStreetMap auf der Karte (/karte, Schweiz + Liechtenstein)
 - trägt ein: `TEXT_CHOICE_HOOKS` ← `_tcp_639zzzzzx`
 - nutzt: 080_waermebild_modul (_thx_res, senxor_driver_path, senxor_explain, senxor_pins …); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 100_akku (ups_x12_pins); 145_selbstheilung (selfheal_restart); 200_erkennung_videoquellen (source_label); 400_ausschalten (power_action); 541_web_servo (servo_routes); 560_uebersetzungen_de (tl_status_text)
 - Themen (CI): erkennung, programm
-- Tests: `werkzeuge/waermebild_pruefen_test.py` · Selbsttest `thermal_check_selftest`
+- Tests: `werkzeuge/waermebild_pruefen_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `thermal_check_selftest`
 
 ### `639zzzzzz_karte_ch_3d.py` · 507 Zeilen
 «2D / 3D» auf der Schweizer Karte (/karte, «🗺 Schweiz») – Gelände in 3D wie auf der Bergtal-Karte (neigen, drehen, Relief); Höhen-Kacheln (terrarium) rechnet MoveEye selbst aus dem Paket «Höhendaten Schweiz» (/karte/dem/…, Zwischenspeicher mit Grenze), oder nimmt das Relief der Topo-Karte.
@@ -4452,11 +4453,11 @@ Dateimanager im Digitalen Rucksack – Auswählen (Antippen, am PC Shift / Strg)
 - Themen (CI): programm, rechte
 - Tests: `werkzeuge/claude_ordner_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `dk_selftest` (639zzzzzzzt_entwickler_kopie), `dm_selftest`
 
-### `639zzzzzzzt_entwickler_kopie.py` · 1495 Zeilen
+### `639zzzzzzzt_entwickler_kopie.py` · 1513 Zeilen
 «Entwickler-Kopie» – eine Kopie des ganzen Repositorys (git clone) für eigene Änderungen mit Claude Code, Einstellungen › System & Updates (Web + Fenster, nur Administrator); auffrischen nie überschreibend, nach einem MoveEye-Update von selbst, mit Frage bei eigenen Änderungen.
-- Einstieg (Kopf): _ra_639zzzzzzzt_entwickler_kopie() (ROLE_HOOKS), _639zzzzzzzt_entwickler_kopie_routes() (ROUTE_HOOKS: /api/devcopy (POST)), dk_platform(), dk_quiet(), dk_free()
-- Entscheide (Kopf): Entwickler-Kopie auf dem Pi, nach jedem Release von selbst auffrischen (Besitzer 05.12.2026); Einsendungen mit notiz.md (05.12.2026)
-- Funktionen: `dk_url`, `dk_git`, `dk_home`, `dk_on_host`, `dk_platform`, `dk_quiet`, `dk_free`, `dk_min_free`, `_dk_fmt`, `_dk_inside`, `dk_check_dir`, `_dk_env`, `dk_run`, `dk_why`, `_dk_same_url`, `dk_info`, `_dk_date`, `dk_newer`, `_dk_remote_work`, `dk_remote_tick`, `_dk_file`, `dk_mem`, `dk_mem_set`, `dk_ask`, `dk_push`, `_dk_done`, `_dk_create`, `_dk_fetch`, `_dk_refresh`, `_dk_work`, `dk_start`, `dk_choice`, `dk_auto_due`, `dk_auto_tick`, `_dk_auto_worker`, `_dk_t`, `dk_state`, `dk_set_dir`, `dk_api`, `dk_secret_values`, `dk_secret_hit`, `dk_gh_api`, `dk_gh_web`, `dk_changes`, `dk_sub_name`, `_dk_gh`, `dk_gh_why`, `dk_token_set`, `dk_token_test`, `dk_notiz`, `_dk_submit_work`, `dk_submit`, `_ra_639zzzzzzzt_entwickler_kopie`, `_639zzzzzzzt_entwickler_kopie_routes`, `_dk_tk_build_section`, `_dk_tk_panel`, `_dk_tk_submit`, `_help_dk`, `dk_selftest`
+- Einstieg (Kopf): _ra_639zzzzzzzt_entwickler_kopie() (ROLE_HOOKS), _639zzzzzzzt_entwickler_kopie_routes() (ROUTE_HOOKS: /api/devcopy (POST)), dk_platform(), dk_quiet(), dk_free(); Programmtext in der ZIP (DK_PY, zd_exec)
+- Entscheide (Kopf): Entwickler-Kopie auf dem Pi, nach jedem Release von selbst auffrischen (Besitzer 05.12.2026); Einsendungen mit notiz.md (05.12.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
+- Funktionen: `dk_url`, `dk_git`, `dk_home`, `dk_on_host`, `dk_platform`, `dk_quiet`, `dk_free`, `dk_min_free`, `_dk_fmt`, `_dk_inside`, `dk_check_dir`, `dk_push`, `_dk_t`, `_ra_639zzzzzzzt_entwickler_kopie`, `_dk_env`, `dk_run`, `dk_why`, `_dk_same_url`, `dk_info`, `_dk_date`, `dk_newer`, `_dk_remote_work`, `dk_remote_tick`, `_dk_file`, `dk_mem`, `dk_mem_set`, `dk_ask`, `_dk_done`, `_dk_create`, `_dk_fetch`, `_dk_refresh`, `_dk_work`, `dk_start`, `dk_choice`, `dk_auto_due`, `dk_auto_tick`, `_dk_auto_worker`, `dk_state`, `dk_set_dir`, `dk_api`, `dk_secret_values`, `dk_secret_hit`, `dk_gh_api`, `dk_gh_web`, `dk_changes`, `dk_sub_name`, `_dk_gh`, `dk_gh_why`, `dk_token_set`, `dk_token_test`, `dk_notiz`, `_dk_submit_work`, `dk_submit`, `_639zzzzzzzt_entwickler_kopie_routes`, `_dk_tk_build_section`, `_dk_tk_panel`, `_dk_tk_submit`, `_help_dk`, `dk_selftest`
 - Routen: `/api/devcopy (POST)`
 - Einstellungen: `devcopy_dir`, `devcopy_gh_token`
 - überschreibt: `App._build_section` (639zzzzzzzl)
@@ -4465,7 +4466,7 @@ Dateimanager im Digitalen Rucksack – Auswählen (Antippen, am PC Shift / Strg)
 - nutzt: 639zzc_datentausch (tausch_fmt, tausch_limits); 210_demo (_is_pi); 639zzzh_homepage (hp_quiet)
 - genutzt von: 2 Teilen
 - Themen (CI): pi-claude, programm
-- Tests: `werkzeuge/claude_ordner_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/rollen_gleich_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `dk_selftest`, `dm_selftest` (639zzzzzzzt_dateimanager)
+- Tests: `werkzeuge/claude_ordner_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/rollen_gleich_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `dk_selftest`, `dm_selftest` (639zzzzzzzt_dateimanager)
 
 ### `639zzzzzzzt_pi_claude.py` · 3499 Zeilen
 «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-Claude» (auftraege/ auf GitHub, ▶ Starten nur nach Klick, claude -p in der Entwickler-Kopie mit Budget, Ergebnis als Einsendung), in Einstellungen › System & Updates › Entwickler-Kopie (Web + Fenster, nur Administrator).
@@ -4623,7 +4624,7 @@ die Flipper-App «MoveEye» (flipper/dist/moveeye.fap) kommt mit MoveEye mit (Be
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/flipper_test.py` · Selbsttest `flp_selftest` (639zzzzzzzzzzs_flipper)
 
-### `639zzzzzzzzzzt_tasten_frei_hardware.py` · 764 Zeilen
+### `639zzzzzzzzzzt_tasten_frei_hardware.py` · 766 Zeilen
 Weitere Tasten (Besitzer 12.12.2026) – bis zu 4 Zusatztasten frei belegbar (kurz · lang · doppelt), je an / aus, Name, GPIO (nur freie Pins), Aufgaben wie Blinki fragen, Status ansagen, Radio, Licht, Gäste erwartet, Foto / Clip, Kopf, Patrouille, SOS (nur lang, mind. 3 s); zentrale Liste der belegten GPIOs mit Konflikt-Meldung in der Selbstdiagnose.
 - Einstieg (Kopf): gpio_belegt(), gpio_konflikte(), xbtn_event(), xbtn_do(), XBtnPress, xbtn_start(), xbtn_sim(), _tcp_639zzzzzzzzzzt() (TEXT_CHOICE_HOOKS)
 - Entscheide (Kopf): Zusatztasten frei belegbar, kurz + lang + Doppelklick, «beides unterstützen» (4 Einzeltasten / 1×4-Folie), «Schutz aus» keine wählbare Aufgabe, SOS nur lang (Besitzer 12.12.2026); Belegungen zentral prüfen (Besitzer, «ob Belegungen zueinander passen»)

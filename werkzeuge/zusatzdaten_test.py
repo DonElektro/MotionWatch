@@ -13,6 +13,10 @@ Prüft (ohne Netz, ohne den echten Schlüssel - ein Test-Schlüssel wird jedes M
   5. Ohne ZIP: MoveEye lädt (Kern), Deutsch bleibt, die Web-Seite zeigt den Hinweis mit «Jetzt nachladen», die
      Fehler-Hilfe DATA_MISSING ist da.
   6. Grössen-Grenze von bauen.py: Warnung ab 4 MiB, Abbruch ab 5 MiB.
+  7. «Auslagern» (16.12.2026): zehn Teile stehen als Programmtext NAME_PY in der ZIP (Entwickler-Kopie, Wärmebild prüfen, Bestimmen,
+     Flight of the Amazon Queen, Online-Spiel, Vorlesen, Funk-Protokoll, Mehrton, Radio, Nacht-Testlauf). Mit ZIP sind sie da; ohne
+     ZIP startet MoveEye, nur sie fehlen: Einstellungen und Sperrlisten (Schlüssel) bleiben, die Haken an Alarm / Sirene / Mikrofon
+     laufen ohne Fehler, die Ersatz-Funktionen (Wecker, Spielecke, Funnel, Tasten, Almanach) antworten verständlich.
 """
 import argparse
 import ast
@@ -55,6 +59,99 @@ def im_programm(datei, code, home, extra=()):
     r = subprocess.run([sys.executable, "-c", LADEN + code, datei] + list(extra), capture_output=True, text=True, env=env,
                        timeout=300, cwd=os.path.dirname(datei))
     return r.returncode, r.stdout + r.stderr
+
+
+# 7. «Auslagern» (16.12.2026): je Teil ein Name, der nur im Programmtext der ZIP steht
+AUSGELAGERT = {"639zzzzzzzt_entwickler_kopie": ("dk_start", "dk_api"), "639zzzzzx_waermebild_pruefen": ("tc_config_path", "TC"),
+               "639zzd_bestimmen": ("bio_infer", "BIO"), "639zzg_fotaq": ("fotaq_download", "FOTAQ_FILES"),
+               "343_spiel_vergleich_online": ("GINV_DENY", "GINV_TEXTS"), "639zzzzv_vorlesen": ("vl_saetze", "VL"),
+               "639zzzf_funk": ("funk_on", "FunkRx"), "639zzzi_mehrton": ("mfsk_on", "MfskRx"),
+               "639zzzzd_radio": ("radio_play", "RADIO"), "579b_nacht_testlauf": ("nacht_start", "nacht_api")}
+
+AUSGELAGERT_MIT = r'''
+weg = %r
+print("MIT " + json.dumps({"zd": ns["ZD"]["ok"], "fehlt": [n for v in weg.values() for n in v if n not in ns],
+                           "leser": [f.__name__ for f, _ in ns.get("AUDIO_TONE_READERS", [])],
+                           "chunk": ns["AudioMonitor"]._chunk is ns["_funk_audio_chunk"]}))
+''' % (AUSGELAGERT,)
+
+AUSGELAGERT_OHNE = r'''
+import time
+weg = %r
+r = {"zd": ns["ZD"]["ok"], "weg": [n for v in weg.values() for n in v if n in ns]}
+C = ns["CFG"]
+keys = ("devcopy_dir", "devcopy_gh_token", "senxor_cs", "senxor_rst", "senxor_drdy", "tausch_bio", "game_invites", "vl_volume", "morse_fmt",
+        "morse_key", "morse_mf_pid", "morse_mf_custom", "radio_stations", "radio_volume", "radio_last", "nacht_restore", "nacht_auto_on")
+r["cfg"] = [k for k in keys if k not in C or k not in ns["DEFAULTS"]]
+r["sperre"] = [k + "/" + lst for k, lst in (("devcopy_gh_token", "USER_SETTINGS_DENY"), ("devcopy_gh_token", "APPKEY_DENY_KEYS"),
+               ("devcopy_gh_token", "LOCK_DENY_KEYS"), ("morse_key", "USER_SETTINGS_DENY"), ("morse_key", "APPKEY_DENY_KEYS"),
+               ("radio_stations", "USER_SETTINGS_DENY"), ("radio_stations", "APPKEY_DENY_KEYS"), ("tausch_bio", "USER_SETTINGS_DENY"))
+               if k not in ns[lst]] + [p for p in ("/api/devcopy",) if p not in ns["APPKEY_DENY_PATHS"] or p not in ns["LOCK_DENY_PATHS"]]
+# saved values survive a load + save without the zip (apply_settings drops unknown keys)
+st = [{"id": "x1", "name": "Test", "url": "http://192.0.2.1/s"}]
+ns["apply_settings"]({"cfg": {"radio_stations": st, "morse_key": "geheim", "devcopy_gh_token": "tok", "vl_volume": 33, "morse_mf_pid": 3,
+                              "nacht_restore": {"armed": False}}})
+d = ns["settings_data"]()["cfg"]
+r["behalten"] = (d.get("radio_stations") == st and d.get("morse_key") == "geheim" and d.get("devcopy_gh_token") == "tok"
+                 and d.get("vl_volume") == 33 and d.get("morse_mf_pid") == 3 and d.get("nacht_restore") == {"armed": False})
+C["nacht_restore"] = {}
+pairs = ns["text_choice_pairs"]("senxor_cs")
+r["pins"] = bool(pairs) and "7" in [p[0] for p in pairs] and ns["TEXT_SPECS"].get("senxor_cs") == ("enum", "senxor_gpio")
+r["dk"] = (isinstance(ns["dk_platform"](), str) and isinstance(ns["dk_check_dir"]("~/Desktop/Claude/X"), tuple) and isinstance(ns["dk_free"]("/"), int)
+           and isinstance(ns["dk_quiet"](), bool) and ns["dk_min_free"]() > 0 and ns["_dk_t"]("Folder", "de") and isinstance(ns["DK"], dict)
+           and ns["DK_SECTION"] == "Developer copy" and ns["dk_push"]("x") in (True, False))
+try:
+    ns["radio_yield"]("sound"); ns["radio_yield"]("voice")
+    xb = ns["xbtn_do"]("radio")
+    r["radio"] = (ns["radio_wake_sound"]("radio:pilatus", time.time()) is False and ns["radio_wake_end"]() is None
+                  and xb[0] is False and "additional data" in xb[1] and "play" in ns["RADIO_PLAY_ACTIONS"])
+except Exception as e:
+    r["radio"] = repr(e)
+try:
+    calls = []
+    ns["_nacht_person_before"] = lambda *a: calls.append("person") or "ALT"
+    ns["_nacht_prealarm_before"] = lambda *a: calls.append("pre") or False
+    ns["NACHT"]["live"] = {"T0": time.time(), "off": 0, "alarms": [], "moments": []}
+    a1 = ns["_nacht_person"](None, 1, None, None); a2 = ns["_nacht_prealarm"](None, None, "warm")
+    ns["NACHT"]["live"] = None
+    ns["push_alert"]("person", "Test"); ns["push_alert"]("noise", "Test")
+    r["alarm"] = a1 == "ALT" and a2 is False and calls == ["person", "pre"]
+except Exception as e:
+    r["alarm"] = repr(e)
+try:
+    seen = []
+    ns["_morse_audio_chunk"] = lambda self, data: seen.append("morse")
+    ns["AudioMonitor"]._chunk(None, b"\0\0" * 160)
+    r["mikro"] = ns["AudioMonitor"]._chunk is ns["_funk_audio_chunk"] and ns["AUDIO_TONE_READERS"] == [] and seen == ["morse"]
+except Exception as e:
+    r["mikro"] = repr(e)
+try:
+    done = []
+    ns["disarm"] = lambda *a, **k: done.append("disarm"); ns["arm"] = lambda *a, **k: done.append("arm")
+    C["armed"] = True; C["notify_on"] = False
+    ns["_nacht_restore"]({"armed": False, "notify_on": True})
+    r["nacht"] = (done == ["disarm"] and C["notify_on"] is True and C["nacht_restore"] == {} and callable(ns["_nacht_boot"])
+                  and ns["nacht_may"]("admin", False) and not ns["nacht_may"]("family", False) and ns["_nacht_role"]() == "admin")
+except Exception as e:
+    r["nacht"] = repr(e)
+try:
+    fs, fa = ns["fotaq_state"](), ns["fotaq_action"]("fotaq_install", {})
+    gs = ns["ginv_state"]("http://192.168.1.2:8080")
+    r["ersatz_info"] = [fa, sorted(gs)[:4]]
+    r["ersatz"] = (isinstance(fs, dict) and fa[0] is False and ns["_ginv_routes_base"](None, None, None) is None
+                   and gs.get("ok") is True and gs.get("invites") == [] and ns["VL_PLAYER_JS"] == "" and ns["GINV_HOURS"]
+                   and callable(ns["ginv_create"]) and callable(ns["ginv_url"]))
+except Exception as e:
+    r["ersatz"] = repr(e)
+ws = ns["WebStream"](None)
+ns["GAMESRV"]["port"] = 1
+ns["CFG"]["https_extra"] = False
+ws._serve = lambda app, ctx: None
+ws.start()
+c = ws.app.test_client()
+r["web"] = [c.get("/api/party").status_code, c.get("/almanach/vorlesen").status_code, c.get("/almanach/vorlesen/ton?i=0&s=0").status_code]
+print("OHNE " + json.dumps(r, ensure_ascii=False, default=str))
+''' % (AUSGELAGERT,)
 
 
 def zeile(out, name):
@@ -239,6 +336,34 @@ print("KERN " + json.dumps(res, ensure_ascii=False))
         if n_ > 4 * 1048576:
             print("  Hinweis: Hauptdatei %.2f MiB - über 4 MiB (Warnung), mehr in die Zusatzdatei" % (n_ / 1048576))
         ok(n_ < 5 * 1048576, "Hauptdatei unter 5 MiB (%d Bytes, %.2f MiB)" % (n_, n_ / 1048576))
+
+        print("7. Ausgelagerte Teile (Programmtext in der ZIP, «Auslagern» 16.12.2026)")
+        rc, out = im_programm(prog, AUSGELAGERT_OHNE, os.path.join(tmp, "h7"))
+        r = zeile(out, "OHNE")
+        if not r:
+            print(out[-2500:])
+            r = {}
+        ok(rc == 0 and r.get("zd") is False, "ohne ZIP: MoveEye lädt (%s)" % (r.get("zd") if r else "Absturz"))
+        ok(r.get("weg") == [], "ohne ZIP fehlen die ausgelagerten Funktionen (noch da: %s)" % r.get("weg"))
+        ok(r.get("cfg") == [], "ohne ZIP: ihre Einstellungen bleiben (fehlen: %s)" % r.get("cfg"))
+        ok(r.get("sperre") == [], "ohne ZIP: Schlüssel / Listen nie für Benutzer, App-Schlüssel, Bedienermodus (fehlen: %s)" % r.get("sperre"))
+        ok(r.get("behalten") is True, "ohne ZIP: gespeicherte Werte (Sender, Funk-Schlüssel, GitHub-Schlüssel …) gehen beim Speichern nicht verloren")
+        ok(r.get("pins") is True, "ohne ZIP: Pins der Thermal-90 wählbar (ohne GPIO 6 / 16 der X1206)")
+        ok(r.get("dk") is True, "ohne ZIP: Testversion findet dk_platform / dk_check_dir / dk_free / dk_quiet / dk_push / _dk_t / DK")
+        ok(r.get("radio") is True, "ohne ZIP: radio_yield (Sirene 250, auch mit dem Haken von Vorlesen) läuft, Wecker nimmt die Melodie, Taste sagt «Radio fehlt»")
+        ok(r.get("alarm") is True, "ohne ZIP: push_alert und Notifier.person / prealarm (Nacht-Haken) laufen ohne Fehler, zuerst der alte Ablauf")
+        ok(r.get("mikro") is True, "ohne ZIP: AudioMonitor._chunk = Haken der Hauptdatei, ohne Leser wie Morse")
+        ok(r.get("nacht") is True, "ohne ZIP: Schutz nach abgebrochenem Nacht-Testlauf zurück (_nacht_restore / _nacht_boot), nacht_may")
+        ok(r.get("ersatz") is True, "ohne ZIP: fotaq_state / fotaq_action, ginv_routes / ginv_state, VL_PLAYER_JS = \"\" (%s)" % r.get("ersatz_info"))
+        ok(r.get("web") == [200, 503, 503], "ohne ZIP: /api/party antwortet, /almanach/vorlesen sagt «Zusatzdaten fehlen» (%s)" % r.get("web"))
+
+        open(zpfad, "wb").write(zbytes)
+        rc, out = im_programm(prog, AUSGELAGERT_MIT, os.path.join(tmp, "h7b"))
+        r = zeile(out, "MIT") or {}
+        ok(rc == 0 and r.get("zd") is True and r.get("fehlt") == [], "mit ZIP: alle ausgelagerten Funktionen da (fehlen: %s)" % (r.get("fehlt") if r else out[-800:]))
+        ok(r.get("leser") == ["funk_on", "mfsk_on"] and r.get("chunk") is True,
+           "mit ZIP: Mikrofon-Leser in der Reihenfolge Funk, Mehrton (Mehrton fragt zuerst), ein Haken an AudioMonitor._chunk (%s)" % r.get("leser"))
+        os.remove(zpfad)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("\n" + ("Zusatzdaten-Test OK" if not FEHLER else "%d FEHLER" % len(FEHLER)))

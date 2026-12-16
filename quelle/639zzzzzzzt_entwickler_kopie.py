@@ -1,12 +1,12 @@
 #@ MoveEye – Teil 639zzzzzzzt: «Entwickler-Kopie» – eine Kopie des ganzen Repositorys (git clone) für eigene Änderungen mit Claude Code, Einstellungen › System & Updates (Web + Fenster, nur Administrator); auffrischen nie überschreibend, nach einem MoveEye-Update von selbst, mit Frage bei eigenen Änderungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: pi-claude, programm
 #@ Einstieg: _ra_639zzzzzzzt_entwickler_kopie() (ROLE_HOOKS), _639zzzzzzzt_entwickler_kopie_routes() (ROUTE_HOOKS: /api/devcopy (POST)),
-#@    dk_platform(), dk_quiet(), dk_free()
+#@    dk_platform(), dk_quiet(), dk_free(); Programmtext in der ZIP (DK_PY, zd_exec)
 #@ Überschreibt: App._build_section (639zzzzzzzl)
 #@ Startet: –
-#@ Tests: werkzeuge/claude_ordner_test.py, werkzeuge/dateimanager_test.py, werkzeuge/entwickler_kopie_test.py, werkzeuge/rollen_gleich_test.py,
+#@ Tests: werkzeuge/zusatzdaten_test.py, werkzeuge/claude_ordner_test.py, werkzeuge/dateimanager_test.py, werkzeuge/entwickler_kopie_test.py, werkzeuge/rollen_gleich_test.py,
 #@    werkzeuge/schliessen_alle_test.py, dk_selftest, dm_selftest
-#@ Entscheide: Entwickler-Kopie auf dem Pi, nach jedem Release von selbst auffrischen (Besitzer 05.12.2026); Einsendungen mit notiz.md (05.12.2026)
+#@ Entscheide: Entwickler-Kopie auf dem Pi, nach jedem Release von selbst auffrischen (Besitzer 05.12.2026); Einsendungen mit notiz.md (05.12.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (05.12.2026, bestätigt; Ergänzung «nach jedem Release von selbst auffrischen» am selben Tag):
 #   Anlegen      «git clone --depth 50 --single-branch --branch main --no-tags» von GitHub (DK_URL) in den Ordner devcopy_dir
@@ -153,6 +153,42 @@ def dk_check_dir(raw=None):
     return rp, ""
 
 
+def dk_push(text, topic="claude"):
+    try:
+        WATCH_REF["w"].notifier.info(text, title="MoveEye", topic=topic)      # 635d: ntfy topic «Claude» (test version: «Gerät»)
+        return True
+    except Exception:
+        return False
+
+
+# ---- one state for the web page and the window ------------------------------------------------------------------------------------
+def _dk_t(key, L, fmt=None):
+    s = tr(key, L)
+    try:
+        return s.format(**(fmt or {}))
+    except (KeyError, IndexError, ValueError):
+        return s
+
+
+# ---- rights and the address ------------------------------------------------------------------------------------------------------
+# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
+def _ra_639zzzzzzzt_entwickler_kopie(role, path, method, d, perms=None):           # + 639zzzzzzzt: only the administrator
+    if role != "admin" and path in DK_PATHS:
+        return False
+    return ROLE_NEXT
+
+
+ROLE_HOOKS.append(_ra_639zzzzzzzt_entwickler_kopie)
+
+
+# ----------------------------------------------------------------------------
+# Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal DK_PY -
+# bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
+# Ohne ZIP fehlt die Entwickler-Kopie (Einstellungen › System & Updates › Entwickler-Kopie, /api/devcopy).
+# In der Hauptdatei bleibt (oben): Einstellungen devcopy_* mit den Sperrlisten (Schlüssel), DK, dk_platform / dk_quiet / dk_free / dk_min_free / dk_check_dir / dk_push / _dk_t (die Testversion 639zzzzzzzu braucht sie auch ohne ZIP),
+# das Verbot in ROLE_HOOKS (nur der Administrator, muss ohne ZIP gelten: rollen_gleich_test.py).
+# ----------------------------------------------------------------------------
+DK_PY = r'''
 def _dk_env():
     return dict(os.environ, GIT_TERMINAL_PROMPT="0", LC_ALL="C", LANG="C", GIT_ASKPASS="", SSH_ASKPASS="")
 
@@ -295,12 +331,6 @@ def dk_ask(now=None):
     return a
 
 
-def dk_push(text, topic="claude"):
-    try:
-        WATCH_REF["w"].notifier.info(text, title="MoveEye", topic=topic)      # 635d: ntfy topic «Claude» (test version: «Gerät»)
-        return True
-    except Exception:
-        return False
 
 
 # ---- the work -------------------------------------------------------------------------------------------------------------------
@@ -524,13 +554,6 @@ def _dk_auto_worker():
         time.sleep(60)
 
 
-# ---- one state for the web page and the window ------------------------------------------------------------------------------------
-def _dk_t(key, L, fmt=None):
-    s = tr(key, L)
-    try:
-        return s.format(**(fmt or {}))
-    except (KeyError, IndexError, ValueError):
-        return s
 
 
 def dk_state(lang=None, check=True):
@@ -915,15 +938,8 @@ def dk_submit(d, wait=False):
     return True, ""
 
 
-# ---- rights and the address ------------------------------------------------------------------------------------------------------
-# ROLE_HOOKS (P8e): früher Hülle um role_allows - ROLE_NEXT = nicht meine Adresse, der nächste Eintrag / Teil 040 entscheidet
-def _ra_639zzzzzzzt_entwickler_kopie(role, path, method, d, perms=None):           # + 639zzzzzzzt: only the administrator
-    if role != "admin" and path in DK_PATHS:
-        return False
-    return ROLE_NEXT
 
 
-ROLE_HOOKS.append(_ra_639zzzzzzzt_entwickler_kopie)
 
 
 def _639zzzzzzzt_entwickler_kopie_routes(app, reply, body):    # + 639zzzzzzzt: /api/devcopy (GET state, POST actions)
@@ -1493,3 +1509,5 @@ def dk_selftest():
 
 
 SELFTEST_EXTRA.append(("Developer copy: git clone of the repository for Claude Code (639zzzzzzzt)", dk_selftest))
+'''
+zd_exec(DK_PY and "\n" * 190 + DK_PY, "639zzzzzzzt_entwickler_kopie.py")   # the first line of DK_PY = line 192: the line numbers are those of this file
