@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 579b: Nacht-Testlauf mit dem 3D-Simulator (eine ganze Nacht mit Wahrheit, Abgleich Treffer / verpasst / Fehlalarme mit Ursache, Bericht am Morgen mit Push, Verlauf der letzten 10 Läufe, JSON), Kachel 🌙 in der Simulator-Zentrale, Seite /nacht. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: erkennung, programm
-#@ Einstieg: nacht_start() / nacht_stop(), nacht_api() (/api/nacht, /nacht), nacht_match(), nacht_summary(), nacht_auto_loop()
+#@ Einstieg: nacht_start() / nacht_stop(), nacht_api() (/api/nacht, /nacht), nacht_match(), nacht_summary(), nacht_auto_loop(); Programmtext in der ZIP (NACHT_PY, zd_exec)
 #@ Überschreibt: Notifier.person (579a), Notifier.prealarm (579a), ginv_routes (556), sim_hub (416), simhub_head (416), simtask_busy (416), simtask_local (416)
 #@ Startet: nacht_auto_loop, _nacht_boot
-#@ Tests: nacht_selftest
-#@ Entscheide: Nacht-Testlauf (Paket Besitzer 31.10.2026); starten / stoppen nur der Besitzer, nie im Bedienermodus
+#@ Tests: werkzeuge/zusatzdaten_test.py, nacht_selftest
+#@ Entscheide: Nacht-Testlauf (Paket Besitzer 31.10.2026); starten / stoppen nur der Besitzer, nie im Bedienermodus; Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
 # ----------------------------------------------------------------------------
 # Paket «Nacht-Testlauf» (Besitzer 31.10.2026). The simulator (nachtlauf.gd, control «nacht») plays a seeded night: toilet
 # trips (some with a torch), cat / fox / hedgehog, a late car, one hour of rain, wind, fog in the morning and EXACTLY ONE
@@ -29,28 +29,10 @@ for _k, _v in {"nacht_auto_on": False, "nacht_auto_hour": 23, "nacht_auto_day": 
                "nacht_opts": {"scene": "", "busy": "normal", "tempo": "schnell", "from": "20:00", "to": "07:00"}}.items():
     CFG.setdefault(_k, _v)
     DEFAULTS.setdefault(_k, _v)
-
 NACHT = {"busy": False, "stop": False, "step": "", "err": "", "runs": None, "live": None, "prog": ""}
-NACHT_FILE = "nacht_runs.json"
-NACHT_KEEP_RUNS = 10
-NACHT_BUSY = ("ruhig", "normal", "viel")
-NACHT_TEMPO = {"echt": 1.0, "schnell": 8.0}
 # the settings the run touches (protect_set «full» + relays) - put back afterwards
 NACHT_KEYS = ("armed", "protect_level", "notify_on", "tamper_on", "gps_theft", "refscan_on_arm", "escalate_on", "siren_on",
               "light_white_auto", "relays_on", "protect_auto")    # protect_auto: what «Voll» switched on itself (135) - back with the rest
-NACHT_ALARM_EVS = ("person", "warm", "prealarm", "noise", "tamper")
-NACHT_PRIO = {"incident": 0, "people": 1, "animal": 2, "vehicle": 3, "weather": 4}
-# cause keys of the simulator (nachtlauf.gd KINDS) -> English text (translated in 599e)
-NACHT_CAUSES = {"wc": "Toilet trip (own people)", "wc_torch": "Toilet trip with torch", "cat": "Cat", "fox": "Fox", "hedgehog": "Hedgehog",
-                "car": "Headlights (late car)", "rain": "Rain", "wind": "Wind", "fog": "Fog", "unknown": "nothing in the plan (unknown)",
-                "incident": "Incident",
-                # Bergtal-Abenteuer A1 (Simulator abenteuer_moveeye.gd): seltene Tiere und das Licht am Berg (Hinweis)
-                "lynx": "Lynx", "ibex": "Ibex", "marmot": "Marmot", "eagle": "Golden eagle", "vulture": "Bearded vulture",
-                "light": "Light on the mountain",
-                # 2.98.104: older causes of the Bergtal night (bergtal.gd night_log, abenteuer_moveeye.gd) - before shown raw
-                "chamois": "Chamois", "cow": "Cow", "hare": "Hare", "stoat": "Stoat", "deer": "Deer", "rockfall": "Rockfall",
-                "storm": "Thunderstorm"}
-NACHT_TARGETS = {"tent": "Somebody sneaks to the tent", "bike": "Somebody sneaks to the bike", "door": "Somebody sneaks to the caravan / car"}
 
 
 # ---- who may ----------------------------------------------------------------------------------------------------------
@@ -66,6 +48,95 @@ def _nacht_role():
         return getattr(_g, "role", "admin") if has_request_context() else "admin"
     except Exception:
         return "admin"
+
+
+_nacht_person_before = Notifier.person
+_nacht_prealarm_before = Notifier.prealarm
+
+
+def _nacht_person(self, count, snapshot_path=None, frame=None):
+    r = _nacht_person_before(self, count, snapshot_path, frame)        # Haken in the main file (Paket «Auslagern», 16.12.2026):
+    if count and NACHT.get("live"):                                     # first the alarm as always, then in try the night test
+        try:                                                            # (_nacht_alarm comes with NACHT_PY in the data zip)
+            _nacht_alarm("person", frame)
+        except Exception:
+            pass
+    return r
+
+
+def _nacht_prealarm(self, frame, event="prealarm"):
+    r = _nacht_prealarm_before(self, frame, event)
+    if NACHT.get("live"):
+        try:
+            _nacht_alarm(event if event in ("warm", "noise") else "prealarm", frame)
+        except Exception:
+            pass
+    return r
+
+
+# wraps: Notifier.person
+Notifier.person = _nacht_person
+# wraps: Notifier.prealarm
+Notifier.prealarm = _nacht_prealarm
+
+
+# ---- the run ------------------------------------------------------------------------------------------------------------
+def _nacht_restore(snap):
+    """put back what the run changed (protection, its settings, relays)"""
+    if not snap:
+        return
+    was = bool(snap.get("armed"))
+    for k in NACHT_KEYS:
+        if k in snap and k != "armed":
+            CFG[k] = snap[k]
+    if not was and CFG.get("armed"):
+        disarm()
+    elif was and not CFG.get("armed"):
+        arm(0)
+    CFG["nacht_restore"] = {}
+    save_settings()
+
+
+def _nacht_boot():
+    """a run was cut by a restart of MoveEye: put the protection back as it was"""
+    time.sleep(20)
+    if CFG.get("nacht_restore") and not NACHT["busy"]:
+        log_event("sys", "Night test run was interrupted (restart) - protection put back as before")
+        _nacht_restore(CFG.get("nacht_restore"))
+
+
+if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
+    threading.Thread(target=_nacht_boot, daemon=True, name="night-test-boot").start()
+
+
+# ----------------------------------------------------------------------------
+# Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal NACHT_PY -
+# bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
+# Ohne ZIP fehlt der Nacht-Testlauf (/nacht, Kachel 🌙, Karte im Fenster).
+# In der Hauptdatei bleibt (oben): Einstellungen nacht_*, NACHT, nacht_may / _nacht_role (639s, 639t), die Haken an Notifier.person / prealarm (zuerst der alte Ablauf, dann in try) und das Zurückstellen des Schutzes nach einem Neustart (_nacht_restore, _nacht_boot).
+# ----------------------------------------------------------------------------
+NACHT_PY = r'''
+NACHT_FILE = "nacht_runs.json"
+NACHT_KEEP_RUNS = 10
+NACHT_BUSY = ("ruhig", "normal", "viel")
+NACHT_TEMPO = {"echt": 1.0, "schnell": 8.0}
+NACHT_ALARM_EVS = ("person", "warm", "prealarm", "noise", "tamper")
+NACHT_PRIO = {"incident": 0, "people": 1, "animal": 2, "vehicle": 3, "weather": 4}
+# cause keys of the simulator (nachtlauf.gd KINDS) -> English text (translated in 599e)
+NACHT_CAUSES = {"wc": "Toilet trip (own people)", "wc_torch": "Toilet trip with torch", "cat": "Cat", "fox": "Fox", "hedgehog": "Hedgehog",
+                "car": "Headlights (late car)", "rain": "Rain", "wind": "Wind", "fog": "Fog", "unknown": "nothing in the plan (unknown)",
+                "incident": "Incident",
+                # Bergtal-Abenteuer A1 (Simulator abenteuer_moveeye.gd): seltene Tiere und das Licht am Berg (Hinweis)
+                "lynx": "Lynx", "ibex": "Ibex", "marmot": "Marmot", "eagle": "Golden eagle", "vulture": "Bearded vulture",
+                "light": "Light on the mountain",
+                # 2.98.104: older causes of the Bergtal night (bergtal.gd night_log, abenteuer_moveeye.gd) - before shown raw
+                "chamois": "Chamois", "cow": "Cow", "hare": "Hare", "stoat": "Stoat", "deer": "Deer", "rockfall": "Rockfall",
+                "storm": "Thunderstorm"}
+NACHT_TARGETS = {"tent": "Somebody sneaks to the tent", "bike": "Somebody sneaks to the bike", "door": "Somebody sneaks to the caravan / car"}
+
+
+
+
 
 
 # ---- times ------------------------------------------------------------------------------------------------------------
@@ -314,43 +385,14 @@ def _nacht_alarm(ev, frame=None):
         a["img"] = L["moments"][-1].get("img")
 
 
-_nacht_person_before = Notifier.person
-_nacht_prealarm_before = Notifier.prealarm
 
 
-def _nacht_person(self, count, snapshot_path=None, frame=None):
-    if count and NACHT.get("live"):
-        _nacht_alarm("person", frame)
-    return _nacht_person_before(self, count, snapshot_path, frame)
 
 
-def _nacht_prealarm(self, frame, event="prealarm"):
-    if NACHT.get("live"):
-        _nacht_alarm(event if event in ("warm", "noise") else "prealarm", frame)
-    return _nacht_prealarm_before(self, frame, event)
 
 
-# wraps: Notifier.person
-Notifier.person = _nacht_person
-# wraps: Notifier.prealarm
-Notifier.prealarm = _nacht_prealarm
 
 
-# ---- the run ------------------------------------------------------------------------------------------------------------
-def _nacht_restore(snap):
-    """put back what the run changed (protection, its settings, relays)"""
-    if not snap:
-        return
-    was = bool(snap.get("armed"))
-    for k in NACHT_KEYS:
-        if k in snap and k != "armed":
-            CFG[k] = snap[k]
-    if not was and CFG.get("armed"):
-        disarm()
-    elif was and not CFG.get("armed"):
-        arm(0)
-    CFG["nacht_restore"] = {}
-    save_settings()
 
 
 def nacht_start(o=None, auto=False, role="admin", locked=None):
@@ -562,18 +604,10 @@ def nacht_auto_loop():
             log_event("sys", "Night test run (schedule): " + str(e)[:150])
 
 
-def _nacht_boot():
-    """a run was cut by a restart of MoveEye: put the protection back as it was"""
-    time.sleep(20)
-    if CFG.get("nacht_restore") and not NACHT["busy"]:
-        log_event("sys", "Night test run was interrupted (restart) - protection put back as before")
-        _nacht_restore(CFG.get("nacht_restore"))
 
 
 if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
     threading.Thread(target=nacht_auto_loop, daemon=True, name="night-test-auto").start()
-if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)
-    threading.Thread(target=_nacht_boot, daemon=True, name="night-test-boot").start()
 
 
 # ---- one lock (147) ----------------------------------------------------------------------------------------------------
@@ -960,3 +994,5 @@ def nacht_selftest():
 
 
 SELFTEST_EXTRA.append(("Night test run: matching, owner only, options (579b)", nacht_selftest))
+'''
+zd_exec(NACHT_PY and "\n" * 117 + NACHT_PY, "579b_nacht_testlauf.py")   # the first line of NACHT_PY = line 119: the line numbers are those of this file

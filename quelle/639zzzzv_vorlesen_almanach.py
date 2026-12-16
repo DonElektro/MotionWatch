@@ -166,6 +166,8 @@ def _639zzzzv_vorlesen_almanach_routes(app, reply, body):    # + 639zzzzv_vorles
     @app.route("/almanach/vorlesen")
     def alm_vl_route():
         L, ui = args()
+        if "vl_saetze" not in globals():                     # «Vorlesen» (639zzzzv) is in the data zip: without it the browser voice reads
+            return reply({"ok": False, "error": tr("Additional data missing - update MoveEye", ui)}, 503)
         try:
             i = request.args.get("i")
             r = reply(alm_vl_info(None if i in (None, "") else int(i), L, ui))
@@ -177,6 +179,8 @@ def _639zzzzv_vorlesen_almanach_routes(app, reply, body):    # + 639zzzzv_vorles
     @app.route("/almanach/vorlesen/ton")
     def alm_vl_ton_route():
         L, ui = args()
+        if "vl_saetze" not in globals():                     # (see above)
+            return reply({"ok": False, "fallback": True, "error": tr("Additional data missing - update MoveEye", ui)}, 503)
         try:
             i, s = int(request.args.get("i") or 0), int(request.args.get("s") or 0)
             p_, err = alm_vl_ton(i, s, L)

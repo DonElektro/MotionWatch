@@ -1,13 +1,13 @@
 #@ MoveEye – Teil 639zzzzv: «📖 Vorlesen» und «👁 Datei-Ansicht» im Digitalen Rucksack – Geschichten (.txt, .md, .epub, .docx, .pdf) mit der Piper-Stimme vorlesen, im Browser oder auf dem Lautsprecher, Lesezeichen pro Person, 📖 im Kopf, Pause bei Alarm; dazu eine Ansicht für fast jede Datei (Text, E-Book, Word, PDF-Seiten, Bilder, Tabellen, JSON, Code). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: medien, programm
 #@ Einstieg: _639zzzzv_vorlesen_routes() (ROUTE_HOOKS: /vorlesen, /api/vorlesen (POST), /api/vorlesen/audio …), _pf_vl() (PAGE_FILTERS), vl_saetze(),
-#@    vl_sentence(), vl_forget()
+#@    vl_sentence(), vl_forget(); Programmtext in der ZIP (VL_PY, zd_exec)
 #@ Überschreibt: App._tk_more_bar (639zzzzk_claude_zzz_fuehrer), push_alert (163a), radio_bplay (639zzzzd), radio_play (639zzzzd),
 #@    radio_yield (639zzzzd), tausch_delete (639zzc), tausch_page_html (639zzzzo)
 #@ Startet: –
-#@ Tests: werkzeuge/orte_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/tausch_test.py, werkzeuge/untersuchen_test.py,
+#@ Tests: werkzeuge/zusatzdaten_test.py, werkzeuge/orte_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/tausch_test.py, werkzeuge/untersuchen_test.py,
 #@    werkzeuge/vorlesen_test.py, vorlesen_selftest
-#@ Entscheide: Eigene Seite /vorlesen; Radio und Vorlesen schliessen sich aus; Pause bei jedem Alarm; kein Einschlaf-Timer (Besitzer 15.11.2026)
+#@ Entscheide: Eigene Seite /vorlesen; Radio und Vorlesen schliessen sich aus; Pause bei jedem Alarm; kein Einschlaf-Timer (Besitzer 15.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (15.11.2026, freigegeben): «Dateien im digitalen Rucksack vorlesen lassen – Geschichten für den Abend
 # herunterladen und von meiner KI-Stimme vorlesen lassen» + «allgemein eine Art Datei-Ansicht».
@@ -38,17 +38,75 @@
 # Test: werkzeuge/vorlesen_test.py (Text aus allen Arten, Grenzen, Rechte, Lesezeichen, Lautsprecher mit falscher Stimme und
 # falschem aplay, Vorrang Sirene / Alarm, Radio-Ausschluss, Seiten im Browser).
 # ----------------------------------------------------------------------------
+for _k, _v in {"vl_volume": 60}.items():
+    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)
+VL_CODE_EXT = {"json", "log", "yaml", "yml", "ini", "toml", "cfg", "conf", "c", "h", "cpp", "hpp", "cc", "java", "kt", "swift", "go", "rs",
+               "css", "scss", "sql", "tex", "gpx", "kml", "geojson", "srt", "vtt", "diff", "patch", "properties", "env", "tsv"}
+TZ_TYPES.setdefault("epub", ("application/epub+zip", "doc"))
+for _e in VL_CODE_EXT:
+    TZ_TYPES.setdefault(_e, ("text/plain", "doc"))
+TZ_TYPES["json"] = ("application/json", "doc")
+_tausch_delete_vl = tausch_delete
+
+
+# wraps: tausch_delete
+def tausch_delete(who, fid, lang=None):                     # + 639zzzzv: the text, page pictures and sound of the file go with it
+    r = _tausch_delete_vl(who, fid, lang)
+    if tausch_file(fid) is None and "vl_forget" in globals():   # (in the main file: the backpack also without the data zip)
+        vl_forget(fid)
+        if VL["id"] == fid:
+            vl_stop("file deleted")
+    return r
+
+
+_radio_yield_vl = radio_yield
+
+
+# wraps: radio_yield (250 / 370 / 639zzz call it before they open the loudspeaker)
+def radio_yield(why="sound"):                              # + 639zzzzv: the reading lets the loudspeaker go as well
+    VL = globals().get("VL")                               # in the main file (250: the siren); without the data zip no reading
+    if not VL:
+        return _radio_yield_vl(why)
+    VL["hold_t"] = time.time(); VL["hold_why"] = why
+    if VL["want"]:
+        got = VL["olock"].acquire(timeout=0.3)
+        try:
+            p = VL["out"]; VL["out"] = None
+        finally:
+            if got:
+                VL["olock"].release()
+        _radio_kill(p)
+    return _radio_yield_vl(why)
+
+
+_push_alert_vl = push_alert
+
+
+# wraps: push_alert
+def push_alert(kind, text="", **extra):                    # + 639zzzzv: an alarm pauses the reading (loudspeaker and browser)
+    r = _push_alert_vl(kind, text, **extra)                # Haken in the main file: first the alarm as always, then the reading
+    try:                                                   # (VL comes with VL_PY - without the data zip: nothing to pause)
+        if kind in ("person", "warm", "noise") and "VL" in globals() and is_armed():
+            VL["alarm_t"] = time.time()
+    except Exception:
+        pass
+    return r
+
+
+# ----------------------------------------------------------------------------
+# Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal VL_PY -
+# bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
+# Ohne ZIP fehlt «📖 Vorlesen» und «👁 Datei-Ansicht» im Digitalen Rucksack (der Rucksack selbst bleibt).
+# In der Hauptdatei bleibt (oben): Einstellung vl_volume, die Dateiarten des Rucksacks (TZ_TYPES), die Haken an tausch_delete, radio_yield (Sirene 250) und push_alert (Alarm: zuerst der alte Ablauf, dann in try).
+# ----------------------------------------------------------------------------
+VL_PY = r'''
 import html as _vl_html
 import html.parser as _vl_hp
 import posixpath as _vl_pp
 import zipfile as _vl_zip
 import xml.etree.ElementTree as _vl_et
 
-for _k, _v in {"vl_volume": 60}.items():
-    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)
 VL_READ_EXT = ("txt", "md", "epub", "docx", "pdf")
-VL_CODE_EXT = {"json", "log", "yaml", "yml", "ini", "toml", "cfg", "conf", "c", "h", "cpp", "hpp", "cc", "java", "kt", "swift", "go", "rs",
-               "css", "scss", "sql", "tex", "gpx", "kml", "geojson", "srt", "vtt", "diff", "patch", "properties", "env", "tsv"}
 VL_MAX_CHARS = 1_500_000
 VL_ZIP_PART, VL_ZIP_ALL = 8 * 1024 * 1024, 40 * 1024 * 1024
 VL_VIEW_MAX = 2 * 1024 * 1024                              # text for the viewer
@@ -57,10 +115,6 @@ VL_TON_MB, VL_TON_N = 150, 4000
 VL_ALARM_S = 20.0                                          # an alarm pauses the reading this long
 VL_GAP_S = 2.0                                             # after another sound: this long quiet, then the sentence again
 VL_SPEEDS = (0.8, 0.9, 1.0, 1.15, 1.3)
-TZ_TYPES.setdefault("epub", ("application/epub+zip", "doc"))
-for _e in VL_CODE_EXT:
-    TZ_TYPES.setdefault(_e, ("text/plain", "doc"))
-TZ_TYPES["json"] = ("application/json", "doc")
 for _p in TZ_PERMS:                                        # the page and its API: whoever sees files (the routes check the file)
     PERM_GET[_p] = tuple(PERM_GET.get(_p, ())) + ("/vorlesen", "/api/vorlesen")
     PERM_POST[_p] = set(PERM_POST.get(_p, ())) | {"/api/vorlesen"}
@@ -427,17 +481,8 @@ def vl_forget(fid):
             pass
 
 
-_tausch_delete_vl = tausch_delete
 
 
-# wraps: tausch_delete
-def tausch_delete(who, fid, lang=None):                     # + 639zzzzv: the text, page pictures and sound of the file go with it
-    r = _tausch_delete_vl(who, fid, lang)
-    if tausch_file(fid) is None:
-        vl_forget(fid)
-        if VL["id"] == fid:
-            vl_stop("file deleted")
-    return r
 
 
 # ---- PDF pages as pictures ------------------------------------------------------------------------------------------------------
@@ -743,34 +788,12 @@ _VL_HELD_TXT = {"siren": "Paused: the siren / an alarm sound plays", "sound": "P
                 "mic": "Paused: the microphone receives Morse / radio signals (no feedback)", "wake": "Paused: the wake-up alarm rings",
                 "alarm": "Paused: alarm - it reads on when it is quiet"}
 
-_radio_yield_vl = radio_yield
 
 
-# wraps: radio_yield (250 / 370 / 639zzz call it before they open the loudspeaker)
-def radio_yield(why="sound"):                              # + 639zzzzv: the reading lets the loudspeaker go as well
-    VL["hold_t"] = time.time(); VL["hold_why"] = why
-    if VL["want"]:
-        got = VL["olock"].acquire(timeout=0.3)
-        try:
-            p = VL["out"]; VL["out"] = None
-        finally:
-            if got:
-                VL["olock"].release()
-        _radio_kill(p)
-    return _radio_yield_vl(why)
 
 
-_push_alert_vl = push_alert
 
 
-# wraps: push_alert
-def push_alert(kind, text="", **extra):                    # + 639zzzzv: an alarm pauses the reading (loudspeaker and browser)
-    try:
-        if kind in ("person", "warm", "noise") and is_armed():
-            VL["alarm_t"] = time.time()
-    except Exception:
-        pass
-    return _push_alert_vl(kind, text, **extra)
 
 
 _radio_play_vl = radio_play
@@ -2034,3 +2057,7 @@ def vorlesen_selftest():
 
 
 SELFTEST_EXTRA.append(("Read aloud and file view in the Digital backpack (639zzzzv)", vorlesen_selftest))
+'''
+zd_exec(VL_PY and "\n" * 101 + VL_PY, "639zzzzv_vorlesen.py")   # the first line of VL_PY = line 103: the line numbers are those of this file
+if "VL_PLAYER_JS" not in globals():                        # without the data zip: the almanac (639zzzzv_vorlesen_almanach) has no player
+    VL_PLAYER_JS = ""

@@ -29,6 +29,8 @@ def _tk_nacht_txt():
 def _tk_sim_head(self, inner):
     """+ 599d: a short card «Nacht-Testlauf» under the other cards of the tab Simulator"""
     _tk_sim_head_nacht_base(self, inner)
+    if "nacht_runs" not in globals():                     # the night test run (579b) is in the data zip: without it no card
+        return
     card = self._panel(inner); card.pack(fill="x", pady=(0, 8))
     tk.Label(card, text="🌙 " + tr("Night test run"), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 10, "bold"), anchor="w").pack(fill="x")
     ttk.Label(card, text=tr("nacht-note"), style="Mut.TLabel", wraplength=520, justify="left").pack(anchor="w", pady=(2, 4))

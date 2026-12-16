@@ -1,11 +1,11 @@
 #@ MoveEye – Teil 639zzzf: «Eigenes Protokoll (2 Töne)» des Besitzers im Morse-Modus (senden über den Lautsprecher, lesen über das Mikrofon, Schlüssel nur für den Administrator) und die Seite «📡 Handy-Funkgerät» (/morse/funk, dieselbe Seite als PWA in funk/). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: funk, programm
-#@ Einstieg: _639zzzf_routes() (ROUTE_HOOKS: /morse/funk, /morse/funk.html, /morse/audio.wav …), funk_on(), funk_v2_keys(), funk_wav_bytes(), FunkRx
+#@ Einstieg: _639zzzf_routes() (ROUTE_HOOKS: /morse/funk, /morse/funk.html, /morse/audio.wav …), funk_on(), funk_v2_keys(), funk_wav_bytes(), FunkRx; Programmtext in der ZIP (FUNK_PY, zd_exec); Haken AudioMonitor._chunk = _funk_audio_chunk (AUDIO_TONE_READERS, Hauptdatei)
 #@ Überschreibt: AudioMonitor._chunk (639zzz), morse_beep_chunks (639zzz), morse_do (639zzz), morse_end (639zzz), morse_plan (639zzz),
 #@    morse_state (639zzz)
 #@ Startet: –
-#@ Tests: werkzeuge/funk_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/stego_test.py, funk_selftest
-#@ Entscheide: Protokoll Bit für Bit wie die Seite «Morse-Funk» des Besitzers (14.11.2026); nur noch Schlüssel V2 (Besitzer 14.11.2026)
+#@ Tests: werkzeuge/zusatzdaten_test.py, werkzeuge/funk_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/stego_test.py, funk_selftest
+#@ Entscheide: Protokoll Bit für Bit wie die Seite «Morse-Funk» des Besitzers (14.11.2026); nur noch Schlüssel V2 (Besitzer 14.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
 # ----------------------------------------------------------------------------
 # Besitzer (14.11.2026): seine Seite «Morse-Funk» (Handy-Lautsprecher / Mikrofon über ein Handfunkgerät) soll mit MoveEye reden.
 # Sein Protokoll, Bit für Bit gleich wie seine Seite:
@@ -24,6 +24,46 @@
 # unverändert in funk/index.html, Prüfsumme) in node gegen MoveEyes Ton laufen und MoveEye gegen den Ton seiner Funktion
 # transmit - mit und ohne Schlüssel, direkt und über den nachgebauten Funkkanal (docs/Funk_Protokoll.md).
 
+# ---- in MoveEye: settings (the key is a secret: never in «prefs», the log, the history, a push, app keys, «own settings») --------
+FUNK_DEF = {"morse_fmt": "morse", "morse_fa": 800, "morse_fb": 1400, "morse_key": ""}
+for _k, _v in FUNK_DEF.items():
+    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)
+USER_SETTINGS_DENY.add("morse_key")
+APPKEY_DENY_KEYS.add("morse_key")
+APPKEY_DENY_PATHS.update({"/morse/funk", "/morse/funk.html"})
+AUDIO_TONE_READERS = []       # [(active(), feed(self, data))] from the data zip: 639zzzf «Eigenes Protokoll», 639zzzi «Mehrton»; the last asks first
+
+
+def _funk_audio_chunk(self, data):                            # + 639zzzf: the microphone to the tone readers (Haken in the main file)
+    """Paket «Auslagern» (16.12.2026): the readers of the protocol / Mehrton are in the data zip; this hook stays in the main file
+    and never lets their code wrap the sound monitor (noise alarm): it first runs the sound monitor as always, then in try the reader.
+    Without the zip (no readers) or when no reader is active: Morse as before (639zzz step 2)."""
+    for on, feed in reversed(AUDIO_TONE_READERS):
+        try:
+            hit = on()
+        except Exception:
+            hit = False
+        if hit:
+            _morse_audio_chunk_250(self, data)                # the sound monitor (noise alarm) as always
+            try:
+                feed(self, data)
+            except Exception:
+                pass
+            return
+    return _morse_audio_chunk(self, data)                     # Morse: as before (639zzz step 2)
+
+
+# wraps: AudioMonitor._chunk (639zzz wrapper)
+AudioMonitor._chunk = _funk_audio_chunk
+
+
+# ----------------------------------------------------------------------------
+# Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal FUNK_PY -
+# bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
+# Ohne ZIP fehlt «Eigenes Protokoll (2 Töne)» im Morse-Modus und die Seite «📡 Handy-Funkgerät» (Morse selbst bleibt).
+# In der Hauptdatei bleibt (oben): Einstellungen (morse_key ist geheim: Sperrlisten), der Haken an AudioMonitor._chunk (_funk_audio_chunk, AUDIO_TONE_READERS).
+# ----------------------------------------------------------------------------
+FUNK_PY = r'''
 # ==== FUNK-KERN ANFANG ====
 FUNK_ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .?"
 FUNK_NA = len(FUNK_ALPHA)
@@ -1454,13 +1494,6 @@ const al=applyLang;applyLang=function(){al();label();cap();};   // die Sprache w
 """
 
 
-# ---- in MoveEye: settings (the key is a secret: never in «prefs», the log, the history, a push, app keys, «own settings») --------
-FUNK_DEF = {"morse_fmt": "morse", "morse_fa": 800, "morse_fb": 1400, "morse_key": ""}
-for _k, _v in FUNK_DEF.items():
-    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)
-USER_SETTINGS_DENY.add("morse_key")
-APPKEY_DENY_KEYS.add("morse_key")
-APPKEY_DENY_PATHS.update({"/morse/funk", "/morse/funk.html"})
 FUNK_WPM = (5, 25)                     # his page 5 - 35 WPM; the loudspeaker of MoveEye at most 25 (MORSE_OUT_HZ «beep»)
 FUNK_KEY_MAX = 200
 FUNK_PAGES_URL = "https://donelektro.github.io/MotionWatch/funk/"     # the same page for a phone without MoveEye (GitHub Pages)
@@ -1545,11 +1578,8 @@ def funk_rx_message(text, info):
     morse_rx_text(t, "sound", {"wpm": info.get("wpm"), "fmt": "prot", "key": withkey, "bad": bad})
 
 
-def _funk_audio_chunk(self, data):                            # + 639zzzf: the microphone to the protocol (only in the mode, «by sound» on)
-    if not funk_on():
-        return _morse_audio_chunk(self, data)                 # Morse: as before (639zzz step 2)
-    _morse_audio_chunk_250(self, data)
-    if not (MORSE["until"] and CFG.get("morse_rx_sound")):
+def _funk_chunk_feed(self, data):                             # + 639zzzf: the microphone to the protocol (only in the mode, «by sound» on)
+    if not (MORSE["until"] and CFG.get("morse_rx_sound")):     # (AUDIO_TONE_READERS: the hook in the main file called the sound monitor first)
         return
     try:
         if not morse_on():
@@ -1572,8 +1602,7 @@ def _funk_audio_chunk(self, data):                            # + 639zzzf: the m
             pass
 
 
-# wraps: AudioMonitor._chunk (639zzz wrapper)
-AudioMonitor._chunk = _funk_audio_chunk
+AUDIO_TONE_READERS.append((funk_on, _funk_chunk_feed))       # the hook _funk_audio_chunk (main file, above) asks funk_on()
 
 _morse_end_funk = morse_end
 
@@ -2027,3 +2056,5 @@ def funk_selftest():
 
 
 SELFTEST_EXTRA.append(("Morse: own protocol of the owner, phone radio (639zzzf)", funk_selftest))
+'''
+zd_exec(FUNK_PY and "\n" * 65 + FUNK_PY, "639zzzf_funk.py")   # the first line of FUNK_PY = line 67: the line numbers are those of this file

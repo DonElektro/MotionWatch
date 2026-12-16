@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 639zzzzzx: «Wärmebild prüfen und reparieren» (Mehr → Werkzeuge, nur Admin; Fenster: Einstellungen → Wärmebild): prüft Schritt für Schritt config.txt, /dev/spidev*, /dev/i2c-1, Gruppen, I2C-Scan, Treiber pysenxor (auch in einer venv), numpy / cv2 / picamera2 in einem eigenen Prozess, Pins, Kopfbild, Wärmebild; Reparaturen mit Bestätigung und Rückgängig; Pins der Thermal-90 wählbar. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: erkennung, programm
-#@ Einstieg: _tcp_639zzzzzx() (TEXT_CHOICE_HOOKS), tc_config_path(), tc_config_flags(), tc_config_fixed()
+#@ Einstieg: _tcp_639zzzzzx() (TEXT_CHOICE_HOOKS), tc_config_path(), tc_config_flags(), tc_config_fixed(); Programmtext in der ZIP (TC_PY, zd_exec)
 #@ Überschreibt: App._build_section (639zzzzzg), servo_routes (557), tl_status_text (560)
 #@ Startet: –
-#@ Tests: werkzeuge/waermebild_pruefen_test.py, thermal_check_selftest
-#@ Entscheide: Wärmebild selbst prüfen und reparieren, keine Befehle tippen (Besitzer 28.11.2026)
+#@ Tests: werkzeuge/zusatzdaten_test.py, werkzeuge/waermebild_pruefen_test.py, thermal_check_selftest
+#@ Entscheide: Wärmebild selbst prüfen und reparieren, keine Befehle tippen (Besitzer 28.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)
 # ----------------------------------------------------------------------------
 # Besitzer 28.11.2026 (MoveEye 4.24.0, erstes echtes Modul «Long-wave IR Thermal Imaging Camera Module 44°» an Jumper-Kabeln,
 #   Pi 5 mit Geekworm X1206): Live-Ansicht «Wärmebild» zeigte nur den Spinner, Kopfzeile «Wärme ⚠». Er will keine Befehle tippen:
@@ -29,6 +29,8 @@ for _k, _lb in (("senxor_cs", "Thermal-90: CS / SS (chip select) GPIO"), ("senxo
     if not any(t_[1] == _k for t_ in TEXTS):
         TEXTS.append(("Thermal camera", _k, _lb, "enum", "senxor_gpio"))
     TEXT_SPECS[_k] = ("enum", "senxor_gpio")
+
+
 # TEXT_CHOICE_HOOKS (P8d): früher Hülle um text_choice_pairs - None = nicht meine Einstellung
 def _tcp_639zzzzzx(key):                                  # + 639zzzzzx: the pins of the Thermal-90 (never GPIO 6 / 16 of an X1206)
     if (TEXT_SPECS.get(key) or (None, None))[1] != "senxor_gpio":
@@ -44,11 +46,20 @@ def _tcp_639zzzzzx(key):                                  # + 639zzzzzx: the pin
 
 
 TEXT_CHOICE_HOOKS.append(_tcp_639zzzzzx)
+SET_HELP["senxor_cs"] = ("Where SS / CS of the Waveshare thermal camera is wired. Waveshare (HAT and single module): GPIO 7 (pin 26) - "
+                         "then config.txt needs dtoverlay=spi0-0cs. nRESET: GPIO 23 (pin 16), D_READY: GPIO 24 (pin 18).", "GPIO 7.")
 
 
+# ----------------------------------------------------------------------------
+# Programmtext in der ZIP (Paket «Auslagern», Besitzer 16.12.2026, Muster 639wa / 639we): der Teil steht in EINEM Literal TC_PY -
+# bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie in dieser Datei).
+# Ohne ZIP fehlt «Wärmebild prüfen und reparieren» (Mehr › Werkzeuge, Fenster: Einstellungen › Wärmebild).
+# In der Hauptdatei bleibt (oben): die Pins der Thermal-90 (senxor_cs / _rst / _drdy: Einstellung, Auswahl ohne die Pins der X1206, Hilfe-Text).
+# ----------------------------------------------------------------------------
+TC_PY = r'''
 TC = {"busy": False, "last": None}
 TC_PTH = "moveeye-pysenxor.pth"
-TC_PROBE = r'''
+TC_PROBE = r"""
 import json, sys
 out = {}
 for n in ("numpy", "cv2", "picamera2", "simplejpeg", "senxor", "spidev", "smbus", "smbus2", "gpiozero", "lgpio", "crcmod"):
@@ -60,7 +71,7 @@ for n in ("numpy", "cv2", "picamera2", "simplejpeg", "senxor", "spidev", "smbus"
     except BaseException as e:
         out[n] = {"ok": False, "err": (type(e).__name__ + ": " + str(e))[:160]}
 print(json.dumps(out))
-'''
+"""
 
 
 def _tc_run(cmd, timeout=60):
@@ -922,7 +933,7 @@ def servo_routes(app, reply, body):                       # + 639zzzzzx: the rou
 TC_TOOL_HTML = ('<button type="button" class="tli" data-k="thcheck" onclick="pick(\'thcheck\')"><svg class="tico" viewBox="0 0 24 24" aria-hidden="true">'
                 '<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7"/><path d="M17 4l3 3M20 4l-3 3"/></svg>'
                 '<span class="tln"><b data-i18n="Check the thermal camera">Check the thermal camera</b><span class="tsum" data-i18n="and repair: SPI, I2C, driver, pins">and repair: SPI, I2C, driver, pins</span></span><i class="tdot" id="d-thcheck"></i></button>\n  ')
-TC_SECTION_HTML = '''<section class="tool" id="c-thcheck" data-k="thcheck" hidden>
+TC_SECTION_HTML = """<section class="tool" id="c-thcheck" data-k="thcheck" hidden>
     <div class="thd"><button class="sec back" type="button" onclick="showList()">‹ <span data-i18n="All tools">All tools</span></button>
       <div class="tht"><h2 data-i18n="Check the thermal camera">Check the thermal camera</h2></div><div class="tact"><button id="tc-run" type="button" data-i18n="Check">Check</button></div></div>
     <div class="tbd">
@@ -934,8 +945,8 @@ TC_SECTION_HTML = '''<section class="tool" id="c-thcheck" data-k="thcheck" hidde
     <div class="trow"><button type="button" class="sec" id="tc-copy" data-i18n="Copy the report">Copy the report</button><button type="button" class="sec" id="tc-share" data-i18n="Share" hidden>Share</button><button type="button" class="sec" id="tc-restart" data-i18n="Restart MoveEye">Restart MoveEye</button><button type="button" class="sec" id="tc-reboot" data-i18n="Restart the Pi">Restart the Pi</button></div>
     </div>
   </section>
-'''
-TC_PAGE_JS = r'''
+"""
+TC_PAGE_JS = r"""
 (function () {
   const $i = id => document.getElementById(id);
   if (!$i("c-thcheck")) return;
@@ -995,7 +1006,7 @@ TC_PAGE_JS = r'''
   const sec = $i("c-thcheck"); let once = false;
   new MutationObserver(() => { if (!sec.hidden && !once) { once = true; run(); } }).observe(sec, {attributes: true, attributeFilter: ["hidden"]});
 })();
-'''
+"""
 _HX_TC = {
     "Check the thermal camera": ("Wärmebild prüfen und reparieren", "Vérifier et réparer la caméra thermique", "Controllare e riparare la termocamera", "Controllar e reparar la camera termica"),
     "and repair: SPI, I2C, driver, pins": ("SPI, I2C, Treiber, Pins", "SPI, I2C, pilote, broches", "SPI, I2C, driver, pin", "SPI, I2C, driver, pins"),
@@ -1164,8 +1175,6 @@ def tl_status_text(text):                                  # + 639zzzzzx: the co
 
 
 USER_UI_ADMIN = USER_UI_ADMIN + ",#th-fix"                 # the buttons «Install driver» / «Check and repair»: admin only
-SET_HELP["senxor_cs"] = ("Where SS / CS of the Waveshare thermal camera is wired. Waveshare (HAT and single module): GPIO 7 (pin 26) - "
-                         "then config.txt needs dtoverlay=spi0-0cs. nRESET: GPIO 23 (pin 16), D_READY: GPIO 24 (pin 18).", "GPIO 7.")
 _HX_TC_HELP = {SET_HELP["senxor_cs"][0]: (
     "Wo SS / CS der Waveshare-Wärmebildkamera angeschlossen ist. Waveshare (HAT und Einzelmodul): GPIO 7 (Pin 26) – dann braucht "
     "config.txt dtoverlay=spi0-0cs. nRESET: GPIO 23 (Pin 16), D_READY: GPIO 24 (Pin 18).",
@@ -1320,3 +1329,5 @@ def thermal_check_selftest():
 
 
 SELFTEST_EXTRA.append(("Thermal camera check: config.txt, start errors in clear words, pins, tools page (639zzzzzx)", thermal_check_selftest))
+'''
+zd_exec(TC_PY and "\n" * 58 + TC_PY, "639zzzzzx_waermebild_pruefen.py")   # the first line of TC_PY = line 60: the line numbers are those of this file

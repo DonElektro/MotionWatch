@@ -463,6 +463,8 @@ def xbtn_do(act, src="GPIO"):
     if act == "status":
         ok, err = tts_say(xbtn_status_text())
         return bool(ok), "status announced" if ok else str(err or "")
+    if act in ("radio", "radio_next") and "radio_play" not in globals():     # the radio (639zzzzd) is in the data zip
+        return False, "Radio is missing (additional data)"
     if act == "radio":
         if RADIO.get("want"):
             radio_stop("button", who)

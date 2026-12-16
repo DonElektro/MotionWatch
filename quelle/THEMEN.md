@@ -363,7 +363,7 @@ Teile (78):
 - `569_uebersetzungen_parcours.py` – Übersetzungen und Anleitung des Verfolgungs-Parcours (Teile 416 / 599). · Einstieg: _HX_parc (hx_register), Anleitung in HELP_PAGE
 - `575_fenster_erkennung.py` – Fenster und Einstellungen für Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen. · Einstieg: Einträge in TOGGLES / SLIDERS (Gehtest, Entfernung, Wärmebild-Personen, Akku-Sparen), App._walktest
 - `579_ki_modell_auto_schalter.py` – Schalter «Eigenes Modell von selbst aktualisieren» (Teil 196) für Web und Fenster. · Einstieg: Eintrag ai_own_auto in TOGGLES (Teil 196)
-- `579b_nacht_testlauf.py` – Nacht-Testlauf mit dem 3D-Simulator (eine ganze Nacht mit Wahrheit, Abgleich Treffer / verpasst / Fehlalarme mit Ursache, Bericht am Morgen mit Push,… · Einstieg: nacht_start() / nacht_stop(), nacht_api() (/api/nacht, /nacht), nacht_match(), nacht_summary(), nacht_auto_loop()
+- `579b_nacht_testlauf.py` – Nacht-Testlauf mit dem 3D-Simulator (eine ganze Nacht mit Wahrheit, Abgleich Treffer / verpasst / Fehlalarme mit Ursache, Bericht am Morgen mit Push,… · Einstieg: nacht_start() / nacht_stop(), nacht_api() (/api/nacht, /nacht), nacht_match(), nacht_summary(), nacht_auto_loop(); Prog…
 - `581_fenster_ansicht.py` – Fenster – «Ansicht» des Reiters Live wie auf der Webseite (Vorlagen, Anordnung, Bildgrösse, Grösse, Lieblingsknöpfe, Karten, Joystick). · Einstieg: tkv(), tkv_set(), _tkv_build() (App._build), _tkv_dialog(), TKV_PRESETS
 - `582_fenster_platz.py` – Fenster «Platz einrichten» (wie /place im Web) und «Blickwinkel der Kamera» im Abschnitt Kamera / Servos. · Einstieg: App._place (Fenster «Platz einrichten»), App._fov_box
 - `591_web_weitwinkel.py` – Weitwinkel-Kamera des Simulators auf den Seiten (Kachel in der Simulator-Zentrale und in Sim-Kompakt, Bild antippen = gross, Montage wählen), Zustand… · Einstieg: WIDE_JS, sim_state(), source_label(), open_source(), sim_hub()
@@ -402,7 +402,7 @@ Teile (78):
 - `639zzzz_zeitfenster.py` – «⏪ Zeitfenster» im Live-Bild – Damals / Jetzt pro Blickrichtung mit Trennbalken, Änderungen markieren, «wann hat sich das geändert?» (binäre Suche) m… · Einstieg: _639zzzz_routes() (ROUTE_HOOKS: /api/zeitfenster, /api/zeitfenster/bild, /api/zeitfenster/diff …), _tcp_639zzzz() (TEXT…
 - `639zzzzb_push_live.py` – Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy, Telegram, Pushover, Web-Push) – damit er auch auf der Apple Watch steht (g… · Einstieg: push_live_label(), push_live_kind(), push_live_url()
 - `639zzzzm_markier_karte.py` – «📍 Markier-Karte» (experimentell, ab Werk aus) – eine gedruckte Karte mit einem grossen ArUco-Marker vor die Kopf-Kamera halten: MoveEye piepst, folg… · Einstieg: _639zzzzm_routes() (ROUTE_HOOKS: /api/mk (POST), /karten/markier), mk_detector(), mk_cards(), mk_card_by_mid(), MkDetec…
-- `639zzzzzx_waermebild_pruefen.py` – «Wärmebild prüfen und reparieren» (Mehr → Werkzeuge, nur Admin; Fenster: Einstellungen → Wärmebild): prüft Schritt für Schritt config.txt, /dev/spide… · Einstieg: _tcp_639zzzzzx() (TEXT_CHOICE_HOOKS), tc_config_path(), tc_config_flags(), tc_config_fixed()
+- `639zzzzzx_waermebild_pruefen.py` – «Wärmebild prüfen und reparieren» (Mehr → Werkzeuge, nur Admin; Fenster: Einstellungen → Wärmebild): prüft Schritt für Schritt config.txt, /dev/spide… · Einstieg: _tcp_639zzzzzx() (TEXT_CHOICE_HOOKS), tc_config_path(), tc_config_flags(), tc_config_fixed(); Programmtext in der ZIP (…
 - `639zzzzzzd_kamera_drehen.py` – «Bild drehen» für JEDE Kamera (Besitzer 28.11.2026) – Weitwinkel / Übersicht, Zusatzkameras (USB, Netzwerk, Simulator) und Wärmebild, wie bei der Hau… · Einstieg: cam_turn_set(), cam_turn_zones(), cam_turn_list()
 
 Tests (`werkzeuge/ci_tests.txt`, Thema erkennung):
@@ -559,7 +559,7 @@ Teile (23):
 - `576_fenster_zeitleiste.py` – Fenster: Zeitleiste der Nacht als einfache Liste, dazu der Wochenbericht. · Einstieg: tk_timeline_win()
 - `608_uebersetzungen_verlauf.py` – Übersetzungen für Zeitleiste der Nacht, Wochenbericht und Gesichter verpixeln (2.98.14). · Einstieg: _HX_VERLAUF (über hx_register (560): Deutsch + TRX fr / it / rm), _help_verlauf() (Abschnitt in HELP_PAGE und HELP_X)
 - `639zzb_piper_stimme.py` – Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test und «Gesundheit!»: Stimme pro Sprache, Tempo, Lautstärke, «Stimme testen»… · Einstieg: piper_synth(), tts_make(), tts_engine(), sound_play(), piper_ready(), PIPER_VOICES, _um_639zzb() (in CFG_MIGRATIONS), _…
-- `639zzzi_mehrton.py` – «Mehrton» (MFSK) als dritter Weg neben Morse und «Eigenes Protokoll (2 Töne)» – nur über den Ton: Vorlagen 4 / 8 / 16 Töne und ein Baukasten, Rahmen… · Einstieg: mfsk_clean(), MfskDet, MfskRx
+- `639zzzi_mehrton.py` – «Mehrton» (MFSK) als dritter Weg neben Morse und «Eigenes Protokoll (2 Töne)» – nur über den Ton: Vorlagen 4 / 8 / 16 Töne und ein Baukasten, Rahmen… · Einstieg: mfsk_clean(), MfskDet, MfskRx; Programmtext in der ZIP (MFSK_PY, zd_exec)
 - `639zzzv_zeitraffer_taeglich.py` – Zeitraffer – jeden Tag automatisch ein Video (kurz nach Mitternacht aus den Fotos von gestern, verpasste Tage nachholen). · Einstieg: tld_migrate()
 - `639zzzzd_radio.py` – «📻 Radio» – Internet-Radio auf dem Lautsprecher (Sender aus dem offenen Verzeichnis radio-browser.info oder eine eigene Adresse), Einschlaf-Timer, Ra… · Einstieg: _639zzzzd_routes() (ROUTE_HOOKS: /api/radio (POST), /radio/stream/<sid>, /radio), _pf_radio() (PAGE_FILTERS), radio_yie…
 - `639zzzzs_aufnahme_8gb.py` – Aufnahmeordner ab Werk 8 GB (vorher 2 GB), höchstens die Hälfte des Laufwerks; einmal beim Update 2 GB -> 8 GB (Laufwerk ab 16 GB) mit Hinweis. · Einstieg: rec8_migrate()
@@ -994,7 +994,7 @@ Spielesammlung (games/)
 Teile (16):
 
 - `320_spielecke.py` – Extras: Spielecke und Spieleabend. · Einstieg: party_on(), games_all_open(), party_bump()
-- `343_spiel_vergleich_online.py` – Spiel «Mensch gegen KI» (zwei Runden im 3D-Simulator, Ergebnis) und «Online über das WLAN hinaus»: Einladungslink mit Ablauf, Proxy /game/<token>/ zu… · Einstieg: ginv_routes(), ginv_revoke(), ginv_base(), Route /game/<tok>
+- `343_spiel_vergleich_online.py` – Spiel «Mensch gegen KI» (zwei Runden im 3D-Simulator, Ergebnis) und «Online über das WLAN hinaus»: Einladungslink mit Ablauf, Proxy /game/<token>/ zu… · Einstieg: ginv_routes(), ginv_revoke(), ginv_base(), Route /game/<tok>; Programmtext in der ZIP (GINV_PY, zd_exec); ohne ZIP Ersa…
 - `543_web_spiel_waechter.py` – «Wächter-Werkzeuge» der Wächter an MoveEye im Spiel des 3D-Simulators (Energie, Licht, Sirene, Scan, Zoom, Hinweis-Marken). · Einstieg: WAECHTER_JS (in WEB_PAGE eingesetzt)
 - `544_web_spiel_online.py` – Web: auf der Seite Simulator in der Karte «Spiel» – «Mensch gegen KI» (Start, Stand, Ergebnis) und «Online über das WLAN hinaus» (Einladungslink mit… · Einstieg: GONL_JS (in SIM_PAGE eingesetzt), GONL_DE, DEMO_BLOCK
 - `592_fenster_spiel_online.py` – Fenster – im Reiter Simulator die Karte «Spiel: Mensch gegen KI · Online-Einladung» (wie im Web, 543): beide Runden starten, Ergebnis, Einladungslink… · Einstieg: _tk_gonl_card(), _tk_sim_head()
