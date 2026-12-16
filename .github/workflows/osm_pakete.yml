@@ -115,9 +115,11 @@ jobs:
             H=download.openstreetmap.fr
             echo "NETZ Adressen: $(getent ahosts "$H" | awk '{print $1}' | sort -u | tr '\n' ' ')"
             for v in 4 6; do
-              r=$(curl -$v -sS -o /dev/null -I --max-time 20 -w '%{http_code} %{remote_ip}' "https://$H/extracts/europe/liechtenstein-latest.osm.pbf.md5" 2>&1 || true)
+              r=$(curl -$v -sS -o /dev/null -I --max-time 20 -w '%{http_code} %{remote_ip}' "https://$H/extracts/europe/switzerland-latest.osm.pbf.md5" 2>&1 || true)
               echo "NETZ IPv$v: $r"
             done
+            # Pfade beim Spiegel (16.12.2026): was /extracts/europe/ zu Schweiz / Liechtenstein anbietet (eine kleine Anfrage)
+            echo "PFAD Spiegel /extracts/europe/: $(curl -fsS -A MoveEye-osm-pakete --max-time 30 "https://$H/extracts/europe/" 2>&1 | grep -oiE '(switzerland|liechtenstein)[^"<>/ ]*' | sort -u | tr '\n' ' ' || true)"
             for u in $URLS; do
               f="$P/$(basename "$u")"; ok=0
               for n in 1 2 3 4; do
@@ -129,10 +131,18 @@ jobs:
                   elif [ "$m" = "$(md5sum "$f.teil" | cut -d' ' -f1)" ]; then echo "MD5 $(basename "$f"): OK $m"
                   else echo "::warning title=OSM-Pakete::MD5 $(basename "$f") falsch (erwartet $m)"; rm -f "$f.teil"; m=FALSCH; fi
                   if [ "$m" != FALSCH ]; then
-                    mv "$f.teil" "$f"; echo "HOLEN $(basename "$f") $(stat -c %s "$f") Bytes, Stand Server $(date -u -r "$f" '+%F %H:%M') UTC"; ok=1; break
+                    mv "$f.teil" "$f"; echo "HOLEN $(basename "$f") $(stat -c %s "$f") Bytes, Stand Server $(date -u -r "$f" '+%F %H:%M') UTC"; ok=1
+                    # Liechtenstein im Schweiz-Auszug? (Orte im Rechteck um LI; der Spiegel schneidet mit Rand)
+                    case "$f" in *switzerland*)
+                      li=$(osmium extract -b 9.47,47.04,9.64,47.28 "$f" -f osm.pbf -o - 2>/dev/null | osmium tags-filter -F pbf - n/place=town,village -f opl -o - 2>/dev/null | grep -oE 'name=(Vaduz|Schaan|Balzers|Triesen|Triesenberg|Eschen|Mauren|Ruggell|Gamprin|Schellenberg|Planken)( |,|$)' | sed 's/^name=//; s/[ ,]$//' | sort -u | tr '\n' ' ' || true)
+                      echo "ABDECKUNG Liechtenstein im Schweiz-Auszug (11 Gemeinden gesucht): ${li:-keine}";;
+                    esac
+                    break
                   fi
                 fi
                 rm -f "$f.teil"
+                c=$(curl -sS -o /dev/null -I -A MoveEye-osm-pakete --max-time 30 -w '%{http_code}' "$u" 2>/dev/null || true)
+                [ "$c" != 404 ] || { echo "::error title=OSM-Pakete::PFAD fehlt beim Spiegel (404): $u - kein neuer Versuch (Zeile PFAD oben)"; exit 1; }
                 [ "$n" -lt 4 ] || break
                 w=$((60 * n * n)); echo "::warning title=OSM-Pakete::Holen Versuch $n rot - nochmal in $w s"; sleep "$w"
               done
@@ -191,7 +201,7 @@ jobs:
         run: |
           set -euo pipefail
           { echo "### OSM-Pakete"; echo '```'; for f in "$RUNNER_TEMP/holen.txt" "$RUNNER_TEMP/bau.txt" "$RUNNER_TEMP/test.txt"; do
-              if [ -f "$f" ]; then grep -aE 'CACHE|NETZ|MD5|HOLEN|DATENSTAND|LESEN|PAKET|PIN|PRUEFUNG|✗|Test:' "$f" | head -40 || true; else echo "(fehlt: $(basename "$f"))"; fi; done; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+              if [ -f "$f" ]; then grep -aE 'CACHE|NETZ|PFAD|ABDECKUNG|MD5|HOLEN|DATENSTAND|LESEN|PAKET|PIN|PRUEFUNG|✗|Test:' "$f" | head -40 || true; else echo "(fehlt: $(basename "$f"))"; fi; done; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Releases anlegen, Assets hochladen, zurücklesen
         if: env.REL == 'probe' || env.REL == 'echt'
         env:
