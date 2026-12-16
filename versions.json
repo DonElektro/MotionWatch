@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-16 01:30",
+ "generated": "2026-12-16 02:51",
  "versions": [
+  {
+   "version": "4.99.0",
+   "file": "webcam_bewegung_4_99_0.py",
+   "url": "",
+   "sha256": "ecdd409d687e7db84af3b808b0f58e0177849bfa360665c2de0e43c32aa5c4c9",
+   "date": "2026-12-16 02:51",
+   "notes": "Wetter: Reiter Temperatur (Karte), Tag antippen = Tagesansicht, Satellit lädt wieder; Schutz-Seite als Karten; Entwickler: Pi-Aufträge",
+   "size": 4038693,
+   "sig": "88c3a29e3e61825e83d3733d1cb13733d9d3aa519b657cba3e32f0184cf2c9f2fb81ac22720c0004388b87a2cd913630ab68286e32d1410e3d3d5efdbaf65f0b",
+   "data": {
+    "file": "moveeye_daten_4_99_0.zip",
+    "url": "",
+    "sha256": "9d0520659b8f63c46a888b8043a2881e0f59943e4153dc51683fba1a4be722f6",
+    "size": 26010810,
+    "sig": "1485f81b04e376affbadef6eef52122a64725eef279cffa5b7d55639cc97f17c915e7faf31b7a45b04ffcc5f84ed1bd072543b8927bc91c511e2f07aab4e5704"
+   }
+  },
   {
    "version": "4.98.0",
    "file": "webcam_bewegung_4_98_0.py",

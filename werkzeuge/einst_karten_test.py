@@ -20,6 +20,8 @@ Browser (Playwright, Handy 390 × 844, frischer Speicher; MoveEye im Testmodus w
      kleiner als 4.96.0 (Karte zu Karte höchstens 52 px statt 56 px), Seite unter 3 Bildschirmen; «Selbstdiagnose» gleich (Symbol,
      Titel ohne 🩺, graue Zeile ohne «· »); offen: Karte umrahmt Kopf + Zeilen (Zeilen wie vorher); gemerkt nach Neuladen; beforeprint
      alles offen; Symbole «einfach» = Linien-Symbole (svg) statt Emoji, auch bei «Selbstdiagnose»; graue Zeile = Titel der ersten Zeilen
+  2b. /protect (4.99.0, Besitzer 15.12.2026 20:59: «die ersten zwei Bereiche, den Schutz und den Modus belassen und erst ab bei Alarm
+     klappbar machen»): Karten ab «Bei Alarm» (Symbol, graue Zeile, zu, gemerkt), «Schutz» / «Modus» / Leiste oben unverändert offen
 Fenster (echtes tkinter unter Xvfb, sonst «übersprungen»): jede Gruppe eine Karte mit Rahmen, Symbol (farbig = Akzent, einfach = grau),
   Titel und grauer Zeile; Zeilen darunter wie vorher.
 """
@@ -153,6 +155,24 @@ def browser(datei, bilder):
             pg.click("#ms-find"); pg.wait_for_timeout(300); pg.fill("#ms-qi", "akku"); pg.wait_for_timeout(600)
             ok(pg.evaluate("() => { const v = [...document.querySelectorAll('#ms-list section.mg')].filter(s => s.getClientRects().length);"
                            " return v.length > 0 && v.every(s => s.querySelector('details.lkm').open); }"), "🔍 «akku»: Treffer-Gruppen offen")
+            # 2b. /protect (4.99.0, Besitzer 15.12.2026 20:59): «Schutz» und «Modus» oben bleiben wie sie sind, Karten ab «Bei Alarm»
+            laden("/protect")
+            pk = pg.evaluate("""() => { const L = document.getElementById('ms-list'), top = document.getElementById('sk-top');
+              const cs = [...document.querySelectorAll('#ms-list > section.lkc')];
+              return {n: cs.length, erste: cs.length ? cs[0].querySelector('.lkt > .mgh').textContent.trim() : '',
+                      sym: cs.every(c => c.querySelector('summary > .gi')), sub: cs.every(c => (c.querySelector('.lks') || {}).textContent),
+                      zu: cs.every(c => !c.querySelector('details.lkm').open),
+                      oben: !!top && !top.closest('details') && top.getClientRects().length > 0,
+                      modus: [...document.querySelectorAll('#sk-mode .mode-grid button')].filter(e => e.getClientRects().length && !e.closest('details')).length,
+                      leiste: [...document.querySelectorAll('a,button')].filter(e => /Zonen/.test(e.textContent) && e.getClientRects().length).length}; }""")
+            ok(pk["n"] >= 4 and pk["erste"] == "Bei Alarm", "/protect: %d Karten, die erste «%s»" % (pk["n"], pk["erste"]))
+            ok(pk["sym"] and pk["sub"] and pk["zu"], "/protect: Karten mit Symbol + grauer Zeile, beim ersten Aufruf zu")
+            ok(pk["oben"] and pk["modus"] >= 4 and pk["leiste"] >= 1, "/protect: «Schutz» und «Modus» offen wie bisher (%d Modus-Kacheln), Leiste oben bleibt" % pk["modus"])
+            bild("protect_zu")
+            pg.click("#ms-list section.lkc >> nth=0 >> summary"); pg.wait_for_timeout(400)
+            w = pg.evaluate("() => document.querySelector('#ms-list section.lkc details.lkm').dataset.wk")
+            laden("/protect")
+            ok(pg.evaluate("id => document.querySelector('details[data-wk=\"' + id + '\"]').open", w), "/protect: auf/zu gemerkt (%s)" % w)
             ok(not errs, "keine JS-Fehler %s" % (errs[:3] if errs else ""))
             ctx.close()
             # symbols «einfach» (plain)

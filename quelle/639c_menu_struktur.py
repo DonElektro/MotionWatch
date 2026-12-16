@@ -289,6 +289,8 @@ if GUI_OK:
             # 15.12.2026 (owner): only «Diagnose-Paket» and «🔌 Netzwerk-Blick» (/dev) - the same as the web page (530 devExtras)
             for ic, lab, path in (("🩺", "Diagnosis package", "/tools#diag"), ("🔌", "Network view", "/dev")):
                 ttk.Button(sbody, text=ic + " " + tr(lab) + " ›", command=lambda p=path: self._open_page(p)).pack(fill="x", pady=(4, 0))
+            if "pa_tk" in globals():                  # 4.99.0: card «📨 Pi tasks» (only shows; 639zzzzzzzzzzy, code in the zip)
+                pa_tk(sbody, self._open_page)
         subk = tk_sub_keys(sec)                     # 07.12.2026: the settings of the sub-sections «Name ▸» come after the part (below)
         hide = set(subk)
         if sec == "Deterrence":                     # 4 classes × reaction + sound as a small table (like the web page)

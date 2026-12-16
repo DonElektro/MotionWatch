@@ -9,7 +9,7 @@ markiert Treffer; Anker-Links (#…) öffnen das Ziel-Kapitel. Nichts entfernen.
   python3 werkzeuge/lange_seiten_klappen_test.py [--datei X.py] [--bilder ORDNER]
 
 MoveEye im Testmodus (--demo, Web-Passwort, wie der Rundgang durchklicken.py), Browser (Playwright, Handy 390 × 844, frischer Speicher):
-  1. jede Seite beim ersten Aufruf: alle Klappen zu, die Seite höchstens 3 Bildschirme hoch (Handy), /protect ohne Klappen der Zeilen
+  1. jede Seite beim ersten Aufruf: alle Klappen zu, die Seite höchstens 3 Bildschirme hoch (Handy), /protect: «Schutz» / «Modus» ohne Klappen, ab «Bei Alarm» Karten (4.99.0)
   2. Antippen öffnet, gemerkt (localStorage «mwbau-zu») – auch nach dem Neuladen; nichts entfernt (Inhalt in den Klappen)
   3. /help: «Inhalt (n)», Suche öffnet nur Treffer + <mark>, Leeren = wie gemerkt (Suche merkt nichts); /help#alarm und ein Link #…
   4. /settings: 🔍 öffnet alle Gruppen, Leeren wieder zu; beforeprint alles offen, afterprint wie vorher; keine JS-Fehler
@@ -81,7 +81,10 @@ def main():
                 if a.bilder:
                     pg.screenshot(path=os.path.join(a.bilder, "zu_" + u.strip("/").replace("/", "_") + ".png"), full_page=True)
             laden("/protect")
-            ok(pg.evaluate("() => !document.querySelector('#ms-list details.lkm')"), "/protect: Zeilen ohne Klappen (bleibt wie es ist)")
+            # 4.99.0 (Besitzer 15.12.2026 20:59): «Schutz» und «Modus» oben ohne Klappen wie bisher, ab «Bei Alarm» Karten (einst_karten_test 2b)
+            ok(pg.evaluate("() => { const t = document.getElementById('sk-top'); return !!t && !t.closest('details') && !document.querySelector('#sk-mode details.lkm')"
+                           " && document.querySelectorAll('#ms-list > section.lkc details.lkm').length >= 4; }"),
+               "/protect: «Schutz» / «Modus» ohne Klappen, ab «Bei Alarm» Karten (4.99.0)")
 
             # 2. tap = open + remembered, nothing removed
             laden("/morse")
