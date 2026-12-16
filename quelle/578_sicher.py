@@ -497,8 +497,8 @@ function paintN() { const b = D.getElementById("btn-theme"); if (!b) return; con
 window.sxThemeSaid = n => { paintN(); say((n === "red" ? "◉ " : n === "light" ? "☀ " : "☾ ") + T(STEP[n])); };
 
 // ---- 5: names for screen readers ----
-const ID = {"btn-view": "View", "btn-side": "Settings panel", "btn-fs": "Full screen", "btn-lang": "Language",
-  "vo-exit": "Exit full screen", "side-close": "Hide settings", "side-open": "Show settings", "all-open": "Expand all",
+const ID = {"btn-view": "View", "btn-fs": "Full screen", "btn-lang": "Language",
+  "vo-exit": "Exit full screen", "all-open": "Expand all",
   "all-close": "Collapse all", "b-sim": "Simulation off", "b-arm": "Protection state", "b-health": "Self-check", "b-lock": "Operator mode", "b-mode": "Mode",
   "btn-listen": "Listen", "stick-listen": "Listen", "lv-vin": "Zoom in", "lv-vout": "Zoom out", "lv-vctl": "Operate with the finger (otherwise the page scrolls)",
   "lv-vrot": "Finger: rotate instead of move", "lv-vbig": "Large picture"};

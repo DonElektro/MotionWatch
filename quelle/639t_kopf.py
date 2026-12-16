@@ -6,6 +6,7 @@
 #@ Tests: werkzeuge/ui_gemeinsam_test.gd, _kopf_selftest
 #@ Entscheide: ein gemeinsamer Kopf, überall gleiche Knöpfe in fester Reihenfolge (Besitzer 01.11.2026); Häkchen-Listen zweispaltig breit,
 #@   einspaltig am Handy (01.11.2026)
+#@   5.1.0 (Besitzer 16.12.2026, Codewort): Pi-Fenster ☰ ohne «⚙ Einstellungen (Ctrl+B)» (Ctrl+B bleibt); #btn-side weg
 # Besitzer (01.11.2026, Screenshot): «oben rechts im Kopf stehen je nach Reiter andere Knöpfe in anderer Reihenfolge» -> Entscheid: ein
 # gemeinsamer Kopf, überall gleich. Die Liste der Knöpfe steht in simulator3d/ui_gemeinsam.json («kopf», eingebettet als UI_GEMEINSAM, 639p):
 #   ? Hilfe (Rundgang der Seite 516, sonst die Anleitung) · 🔔 Ton (Alarmton 510) · ↻ zuerst Live, dann neu laden (510, jetzt immer da)
@@ -201,7 +202,7 @@ KOPF_CSS = r"""<style id="mwk-css">
 .hdr-ctl.mwk>button svg,.hdr-ctl.mwk>a.btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .hdr-ctl.mwk>#btn-lang{font-size:13px;letter-spacing:.02em}
 .hdr-ctl.mwk:has(#g2-help)>#mwk-help{display:none}
-.hdr-ctl.mwk>#btn-side,.hdr-ctl.mwk>#btn-theme{display:none!important}
+.hdr-ctl.mwk>#btn-theme{display:none!important}
 #mwk-hold{display:none!important}
 /* phone: the buttons next to the name on every page (like Live, 530); own badges of a page in their own line below */
 @media(max-width:760px){header>h1{order:-2}header>.hdr-ctl.mwk{order:-1}
@@ -299,7 +300,7 @@ KOPF_JS = r"""<script>
   if (!C) { window.MWK = {toggles: toggles, menuLists: menuLists, chip: chip, tr: tr}; return; }
   // ---- the header ----
   const hold = E("div"); hold.id = "mwk-hold"; hold.hidden = true; B.appendChild(hold);
-  const KNOWN = new Set(["mwk-help", "g2-help", "btn-sound", "btn-reload", "btn-lang", "btn-view", "mwk-menu-btn", "btn-fs", "mwk-fs", "btn-hdr", "mwk-dev", "btn-side", "btn-theme", "mwbar"]);   // mwbar: Simple / Expert (639o, 4.x)
+  const KNOWN = new Set(["mwk-help", "g2-help", "btn-sound", "btn-reload", "btn-lang", "btn-view", "mwk-menu-btn", "btn-fs", "mwk-fs", "btn-hdr", "mwk-dev", "btn-theme", "mwbar"]);   // mwbar: Simple / Expert (639o, 4.x)
   const GENERAL = ["btn-theme", "fbx-b", "mwk-rest"];   // mwk-rest: 😴 Ruhemodus (639zzzzzzzzzzr, only for the administrator)
   function tidy() {                          // a page (or a script later) put something else into the header: into the ☰ menu
     [...C.children].forEach(x => { if (!KNOWN.has(x.id)) hold.appendChild(x); });
@@ -516,7 +517,7 @@ def _kopf_view_menu(self, x=None, y=None):
     if ov:
         h3(mn["head"]); rows(ov)
     page = [("✉", tr("Message list"), self._messages_win), ("◷", tr("Night timeline"), lambda: tk_timeline_win(self)),
-            ("?", tr("Manual"), self._open_help), ("⚙", tr("Settings") + "   (Ctrl+B)", self.toggle_sidebar)]
+            ("?", tr("Manual"), self._open_help)]          # 5.1.0 (Besitzer 16.12.2026): «⚙ Einstellungen (Ctrl+B)» weg, Ctrl+B bleibt
     if self.tab == "live":
         page.append(("◫", tr("View of the live page …"), self._tkv_dialog))
     h3(mn["page"]); rows(page)
@@ -590,7 +591,6 @@ App._kopf_fold = _kopf_fold
 App._kopf_dev = _kopf_dev
 App._kopf_open = _kopf_open
 App._kopf_overflow = _kopf_overflow
-App._view_menu_alt = App._view_menu              # the old cascade menu (570) - everything of it is in the new ☰ too
 # wraps: App._view_menu
 App._view_menu = _kopf_view_menu
 

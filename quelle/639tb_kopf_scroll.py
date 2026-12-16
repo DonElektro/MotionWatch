@@ -23,11 +23,10 @@ body.mwk-sl main{transition:height .28s ease}
 @media(min-width:961px){body.mwk-away-in main{height:100vh;height:100dvh}}
 /* things that stood below the header move up with it */
 body.mwk-away #srch{top:0}
-body.mwk-away #side-open{top:14px}
 body.mwk-away #pip[data-c="tr"],body.mwk-away #pip[data-c="tl"]{top:10px}
 body.mwk-away .pl-sum{top:0}               /* 4.81.0: the sums of the packing lists (639zzw) follow, no empty gap above them */
-#srch,#side-open,#pip,.pl-sum{transition:top .28s ease}
-@media (prefers-reduced-motion:reduce){header,body.mwk-sl main,#srch,#side-open,#pip,.pl-sum{transition:none!important}}
+#srch,#pip,.pl-sum{transition:top .28s ease}
+@media (prefers-reduced-motion:reduce){header,body.mwk-sl main,#srch,#pip,.pl-sum{transition:none!important}}
 </style>"""
 
 KOPF_SCROLL_JS = r"""<script>

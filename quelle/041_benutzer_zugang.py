@@ -298,7 +298,7 @@ USER_UI_HIDE = {
     "settings": 'nav.nav a[href="/settings"]',
 }
 USER_UI_ADMIN = ('nav.nav a[href="/sim"],a[href="/tools"],a[href="/qr"],#m-qr,a[href="/timeline"],a[href="/messages"],a[href="/log"],'
-                 'a[href="/info"],#m-info,#g2-sys,aside[data-view="sidebar"],#side-open,#wf-card,[data-view="wifi"],#games #g-btn')
+                 'a[href="/info"],#m-info,#g2-sys,aside[data-view="sidebar"],#wf-card,[data-view="wifi"],#games #g-btn')
 
 
 def users_ui_css(perms):

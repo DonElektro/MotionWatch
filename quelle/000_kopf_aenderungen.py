@@ -659,7 +659,9 @@ Features
   * 5.1.0: Bauen › Verkabeln: Knöpfe «Pin-Belegung» / «Stromlaufplan» robuster (iPhone: Klick-Zuhörer, zuerst gebunden, eigenes
     Fenster mit × wenn die Hülle ablehnt, Hinweis wenn das Bild nicht lädt); Wetter: Zoomen auf allen Karten (zwei Finger,
     Doppeltipp, «⤢ zurück», Zoom bleibt beim Abspielen), Temperatur / Wind beim Hineinzoomen schärfer (Open-Meteo, sichtbarer
-    Ausschnitt), Radar / Satellit nur vergrössert; OSM-Pakete: «Schweiz» statt «Schweiz und Liechtenstein»
+    Ausschnitt), Radar / Satellit nur vergrössert; OSM-Pakete: «Schweiz» statt «Schweiz und Liechtenstein»; aufgeräumt
+    (Besitzer): ☰ «Einstellungsbereich», Chips «Bedienelemente» / «Simulator-Steuerung» auf Schutz und Einstellungen, «Camping / Schutz»,
+    Karte «Ereignisprotokoll (wichtig)» (Protokoll unter Verlauf › Log), Live «⚙ Einstellungen» unter dem Stick, Pi-Fenster ☰ «Einstellungen»
   * 5.0.2: Hauptdatei wieder mit Luft: Entwickler-Kopie, Wärmebild prüfen, Bestimmen, Flight of the Amazon Queen, Online-Spiel,
     Vorlesen, Funk-Protokoll, Mehrton, Radio und Nacht-Testlauf stehen als Programmtext in der Zusatzdatei (ohne sie startet
     MoveEye wie bisher, nur diese Funktionen fehlen dann)

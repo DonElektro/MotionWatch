@@ -26,7 +26,9 @@ Features
   * 5.1.0: Bauen › Verkabeln: Knöpfe «Pin-Belegung» / «Stromlaufplan» robuster (iPhone: Klick-Zuhörer, zuerst gebunden, eigenes
     Fenster mit × wenn die Hülle ablehnt, Hinweis wenn das Bild nicht lädt); Wetter: Zoomen auf allen Karten (zwei Finger,
     Doppeltipp, «⤢ zurück», Zoom bleibt beim Abspielen), Temperatur / Wind beim Hineinzoomen schärfer (Open-Meteo, sichtbarer
-    Ausschnitt), Radar / Satellit nur vergrössert; OSM-Pakete: «Schweiz» statt «Schweiz und Liechtenstein»
+    Ausschnitt), Radar / Satellit nur vergrössert; OSM-Pakete: «Schweiz» statt «Schweiz und Liechtenstein»; aufgeräumt
+    (Besitzer): ☰ «Einstellungsbereich», Chips «Bedienelemente» / «Simulator-Steuerung» auf Schutz und Einstellungen, «Camping / Schutz»,
+    Karte «Ereignisprotokoll (wichtig)» (Protokoll unter Verlauf › Log), Live «⚙ Einstellungen» unter dem Stick, Pi-Fenster ☰ «Einstellungen»
   * 5.0.2: Hauptdatei wieder mit Luft: Entwickler-Kopie, Wärmebild prüfen, Bestimmen, Flight of the Amazon Queen, Online-Spiel,
     Vorlesen, Funk-Protokoll, Mehrton, Radio und Nacht-Testlauf stehen als Programmtext in der Zusatzdatei (ohne sie startet
     MoveEye wie bisher, nur diese Funktionen fehlen dann)
@@ -292,7 +294,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_1_0.zip"
-ZD_SHA256 = "a5ad8bfb75fd3917fb7f507172e4fc55c75f6e964411dcda63a39b020e8eb289"
+ZD_SHA256 = "c93b857f83b2881258d2fb5e64e804c188b6e9b326b6d7f9a5a4d302c29428c4"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -3140,7 +3142,7 @@ USER_UI_HIDE = {
 	"settings": 'nav.nav a[href="/settings"]',
 }
 USER_UI_ADMIN = ('nav.nav a[href="/sim"],a[href="/tools"],a[href="/qr"],#m-qr,a[href="/timeline"],a[href="/messages"],a[href="/log"],'
-				 'a[href="/info"],#m-info,#g2-sys,aside[data-view="sidebar"],#side-open,#wf-card,[data-view="wifi"],#games #g-btn')
+				 'a[href="/info"],#m-info,#g2-sys,aside[data-view="sidebar"],#wf-card,[data-view="wifi"],#games #g-btn')
 
 
 def users_ui_css(perms):
@@ -52025,7 +52027,7 @@ VIEW_ITEMS = [
 	("Header", "b_relays", "Relays"), ("Header", "b_rain", "Rain"), ("Header", "b_wind", "Wind"), ("Header", "b_light", "Light level"),
 	("Header", "b_auto", "Auto-tune"), ("Header", "b_fps", "FPS"), ("Header", "b_env", "Outside temperature"), ("Header", "b_view", "Viewers"),
 	("Panels", "weather", "Weather"), ("Panels", "cpu", "System · CPU"),
-	("Panels", "log", "Event log"), ("Panels", "settings_line", "Settings status"),
+	("Panels", "settings_line", "Settings status"),
 ] + [("Settings sections", "sec:" + s, s) for s in SECTIONS]
 STAT_TILES = []
 TYPING = ("Entry", "TEntry", "Spinbox", "TSpinbox", "TCombobox", "TScale", "Listbox")
@@ -52369,33 +52371,8 @@ class App:
 		self.video_only=not self.video_only;self._rebuild()
 
 	def _view_menu(self,x=None,y=None):
-		kw=dict(tearoff=0,bg=C["panel"],fg=C["txt"],activebackground=C["acc"],activeforeground="#ffffff",
-				  selectcolor=C["acc"],bd=1,relief="solid",font=("DejaVu Sans",10))
-		m=tk.Menu(self.root,**kw)
-		self.view_vars={}
-		for g in VIEW_GROUPS:
-			sub=tk.Menu(m,**kw)
-			for grp,key,label in VIEW_ITEMS:
-				if grp==g:
-					v=tk.BooleanVar(value=self.is_shown(key));self.view_vars[key]=v
-					sub.add_checkbutton(label=tr(label),variable=v,command=lambda k=key,vv=v:self.set_hidden(k,not vv.get()))
-			m.add_cascade(label=tr(g),menu=sub)
-		m.add_separator()
-		icv=tk.StringVar(master=self.root,value=tk_icons());self._mwbar_icv=icv
-		icm=tk.Menu(m,**kw)
-		icm.add_radiobutton(label="🎨 "+tr("Symbols coloured"),variable=icv,value="color",command=lambda:self._set_icons("color"))
-		icm.add_radiobutton(label="◯ "+tr("plain"),variable=icv,value="plain",command=lambda:self._set_icons("plain"))
-		m.add_cascade(label=tr("Symbols"),menu=icm)
-		m.add_command(label=tr("Settings")+"   (Ctrl+B)",command=self.toggle_sidebar)
-		m.add_command(label=tr("Show all"),command=self.show_all)
-		if self.tab=="live":
-			m.add_command(label="◫ "+tr("View of the live page …"),command=self._tkv_dialog)
-		if x is None:
-			x,y=self.root.winfo_pointerx(),self.root.winfo_pointery()
-		try:
-			m.tk_popup(x,y)
-		finally:
-			m.grab_release()
+		""
+		return None
 
 	def _style(self):
 		s=ttk.Style(self.root);s.theme_use("clam")
@@ -52518,15 +52495,12 @@ class App:
 			self._fold_after(prev_)
 			return
 		left=ttk.Frame(body,style="Bg.TFrame");left.grid(row=0,column=0,sticky="nsew")
-		side_open=False
 		strip=tk.Frame(body,bg=C["bg"]);strip.grid(row=0,column=1,sticky="ns",padx=(6 if not self.is_shown("hdr_buttons")else 8,6))
 		for txt,cmd in[]if self.is_shown("hdr_buttons")else(("☰",self._view_menu),):
 			l=tk.Label(strip,text=txt,bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",11,"bold"),width=2,pady=6,
 						 cursor="hand2",highlightthickness=1,highlightbackground=C["line"])
 			l.pack(pady=(0,6));l.bind("<Button-1>",lambda e,c=cmd:c())
 		self._build_left(left)
-		if side_open:
-			self._build_sidebar(body)
 
 
 	@staticmethod
@@ -73580,7 +73554,7 @@ def _kopf_view_menu(self, x=None, y=None):
 	if ov:
 		h3(mn["head"]);rows(ov)
 	page=[("✉",tr("Message list"),self._messages_win),("◷",tr("Night timeline"),lambda:tk_timeline_win(self)),
-			("?",tr("Manual"),self._open_help),("⚙",tr("Settings")+"   (Ctrl+B)",self.toggle_sidebar)]
+			("?",tr("Manual"),self._open_help)]
 	if self.tab=="live":
 		page.append(("◫",tr("View of the live page …"),self._tkv_dialog))
 	h3(mn["page"]);rows(page)
@@ -73654,7 +73628,6 @@ App._kopf_fold = _kopf_fold
 App._kopf_dev = _kopf_dev
 App._kopf_open = _kopf_open
 App._kopf_overflow = _kopf_overflow
-App._view_menu_alt = App._view_menu
 
 App._view_menu = _kopf_view_menu
 
@@ -73697,7 +73670,21 @@ SELFTEST_EXTRA.append(("One header (639t)", _kopf_selftest))
 
 
 
-KOPF_SCROLL_CSS = _zd('639tb_kopf_scroll/KOPF_SCROLL_CSS', "")
+KOPF_SCROLL_CSS = r"""<style id="mwks-css">
+/* 639tb: the whole header (logo, tabs, status line, sub tabs) slides away as ONE block when scrolling down, back on the
+   smallest scroll up; always there at the top of the page */
+header{transition:top .28s ease,margin-top .28s ease,padding .2s}
+body.mwk-away header{top:calc(-1 * var(--mwk-hh,400px) - 16px)}
+body.mwk-away-in header{margin-top:calc(-1 * var(--mwk-hh,0px))}
+body.mwk-sl main{transition:height .28s ease}
+@media(min-width:961px){body.mwk-away-in main{height:100vh;height:100dvh}}
+/* things that stood below the header move up with it */
+body.mwk-away #srch{top:0}
+body.mwk-away #pip[data-c="tr"],body.mwk-away #pip[data-c="tl"]{top:10px}
+body.mwk-away .pl-sum{top:0}               /* 4.81.0: the sums of the packing lists (639zzw) follow, no empty gap above them */
+#srch,#pip,.pl-sum{transition:top .28s ease}
+@media (prefers-reduced-motion:reduce){header,body.mwk-sl main,#srch,#pip,.pl-sum{transition:none!important}}
+</style>"""
 
 KOPF_SCROLL_JS = _zd('639tb_kopf_scroll/KOPF_SCROLL_JS', "")
 

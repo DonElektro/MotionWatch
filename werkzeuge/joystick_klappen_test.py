@@ -44,7 +44,7 @@ ZUSTAND = """() => { const vis = s => { const e = typeof s === 'string' ? docume
     stick: vis('#stick'), stickImBild: !!document.querySelector('#lv-joy #stick'), speed: vis('#stick-speed'), swap: vis('#swap-side'), mitte: vis('#stick-center'),
     innen: !!(hc && hc.contains(document.getElementById('ctl-side'))),
     qsw: vis('#qsw') && [...document.querySelectorAll('#qsw > button')].some(b => vis(b)), qswInnen: !!(hc && hc.contains(document.getElementById('qsw'))),
-    einst: vis('#set-foot'), ovon: document.body.classList.contains('lv-ovon'), nohead: document.body.classList.contains('lv-nohead'),
+    einst: vis('#set-foot'), setfoot: !!document.getElementById('set-foot'), ovon: document.body.classList.contains('lv-ovon'), nohead: document.body.classList.contains('lv-nohead'),
     gespeichert: localStorage.getItem('mw-open:headctl')}; }"""
 
 
@@ -181,14 +181,14 @@ def gemeinsam(pg, base, a, pruef, wo, tippen):
     pruef("Kopf steuern" in z["text"] and "🕹" in z["text"], "%s: Text «🕹 Kopf steuern» (%s)" % (wo, z["text"]))
     pruef(z["h"] >= 44, "%s: Zeile mindestens 44 px hoch (%d)" % (wo, z["h"]))
     pruef(z["innen"] and not z["qswInnen"] and z["speed"] and z["swap"] and z["mitte"], "%s: «Mittel», ⇆, «◎ Mitte» in der Zeile, Schnellschalter nicht (%s)" % (wo, z))
-    pruef(z["qsw"] and z["einst"], "%s: Schnellschalter und «Einstellungen» sichtbar" % wo)
+    pruef(z["qsw"] and not z["setfoot"], "%s: Schnellschalter sichtbar, Knopf «⚙ Einstellungen» unter dem Stick weg (5.1.0)" % wo)
     foto(pg, a, wo + "_offen")
     # collapse with a tap / click on the row
     tippen("#lv-hc > summary"); pg.wait_for_timeout(400)
     z = pg.evaluate(ZUSTAND)
     pruef(z["da"] and not z["offen"] and z["aria"] == "false" and not z["speed"] and not z["mitte"] and (z["ovon"] or not z["stick"]),
           "%s: zugeklappt nur die Zeile (%s)" % (wo, z))
-    pruef(z["qsw"] and z["einst"], "%s zu: Schnellschalter und «Einstellungen» bleiben (%s)" % (wo, z))
+    pruef(z["qsw"] and not z["setfoot"], "%s zu: Schnellschalter bleiben, kein «⚙ Einstellungen» (%s)" % (wo, z))
     pruef(z["gespeichert"] == "0", "%s: gemerkt in «mw-open:headctl» (%s)" % (wo, z["gespeichert"]))
     foto(pg, a, wo + "_zu")
     pg.wait_for_timeout(1300)                            # «Meine Ansicht» stores after 1 s
@@ -290,7 +290,7 @@ def handy(pg, base, a, pruef):
     laden(pg, base, joy="off"); zeige(pg)
     z = pg.evaluate(ZUSTAND)
     pruef(z["nohead"] and not z["da"] and not z["stick"], "Handy Nie: keine Zeile «Kopf steuern», kein Joystick (%s)" % z)
-    pruef(z["qsw"] and z["einst"], "Handy Nie: Schnellschalter und «Einstellungen» da (%s)" % z)
+    pruef(z["qsw"] and not z["setfoot"], "Handy Nie: Schnellschalter da, kein «⚙ Einstellungen» (%s)" % z)
     foto(pg, a, "handy_nie")
 
 

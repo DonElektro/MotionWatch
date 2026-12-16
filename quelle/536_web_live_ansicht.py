@@ -135,7 +135,7 @@ body.lv #ctl-left .ctl-stick,body.lv #ctl-left .ctl-mstick{flex:none}
 body.lv #ctl-left .ctl-side{flex:1 1 170px;max-width:260px}
 body.lv #ctl-left .ctl-mid{flex:1 1 100%;width:100%;order:5}
 body.lv.swapside #ctl-left .ctl-side{order:-1}
-body.lv #ctl-left #set-foot{order:9;flex:1 1 100%}
+
 body.lv #ctl-left .stick{width:140px;height:140px}
 body.lv-land #ctl-left .stick{width:124px;height:124px}
 body.lv .ctl-grid{display:block!important}

@@ -5,6 +5,7 @@
 #@ Startet: –
 #@ Tests: –
 #@ Entscheide: ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t)
+#@   5.1.0 (Besitzer 16.12.2026, Codewort): Chip «📜 Ereignisprotokoll» weg, altes ☰-Menü _view_menu (639t ersetzt es) und side_open weg
 # ----------------------------------------------------------------------------
 # Desktop GUI (Tkinter) - optional, so --headless works without Tkinter/Pillow
 # ----------------------------------------------------------------------------
@@ -593,7 +594,7 @@ VIEW_ITEMS = [  # (group, key, label)
     ("Header", "b_relays", "Relays"), ("Header", "b_rain", "Rain"), ("Header", "b_wind", "Wind"), ("Header", "b_light", "Light level"),
     ("Header", "b_auto", "Auto-tune"), ("Header", "b_fps", "FPS"), ("Header", "b_env", "Outside temperature"), ("Header", "b_view", "Viewers"),
     ("Panels", "weather", "Weather"), ("Panels", "cpu", "System · CPU"),     # aufr: «Camera control» only in ◫ Ansicht (581, card «Controls»)
-    ("Panels", "log", "Event log"), ("Panels", "settings_line", "Settings status"),
+    ("Panels", "settings_line", "Settings status"),
 ] + [("Settings sections", "sec:" + s, s) for s in SECTIONS]
 STAT_TILES = []          # the statistics tiles were removed in 2.2.2 (FPS / persons / objects are in the header and the log)
 TYPING = ("Entry", "TEntry", "Spinbox", "TSpinbox", "TCombobox", "TScale", "Listbox")
@@ -937,33 +938,8 @@ class App:
         self.video_only = not self.video_only; self._rebuild()
 
     def _view_menu(self, x=None, y=None):
-        kw = dict(tearoff=0, bg=C["panel"], fg=C["txt"], activebackground=C["acc"], activeforeground="#ffffff",
-                  selectcolor=C["acc"], bd=1, relief="solid", font=("DejaVu Sans", 10))
-        m = tk.Menu(self.root, **kw)
-        self.view_vars = {}
-        for g in VIEW_GROUPS:
-            sub = tk.Menu(m, **kw)
-            for grp, key, label in VIEW_ITEMS:
-                if grp == g:
-                    v = tk.BooleanVar(value=self.is_shown(key)); self.view_vars[key] = v
-                    sub.add_checkbutton(label=tr(label), variable=v, command=lambda k=key, vv=v: self.set_hidden(k, not vv.get()))
-            m.add_cascade(label=tr(g), menu=sub)
-        m.add_separator()
-        icv = tk.StringVar(master=self.root, value=tk_icons()); self._mwbar_icv = icv       # 4.x: «Symbols» (before: menu «Display» of the bar)
-        icm = tk.Menu(m, **kw)
-        icm.add_radiobutton(label="🎨 " + tr("Symbols coloured"), variable=icv, value="color", command=lambda: self._set_icons("color"))
-        icm.add_radiobutton(label="◯ " + tr("plain"), variable=icv, value="plain", command=lambda: self._set_icons("plain"))
-        m.add_cascade(label=tr("Symbols"), menu=icm)
-        m.add_command(label=tr("Settings") + "   (Ctrl+B)", command=self.toggle_sidebar)
-        m.add_command(label=tr("Show all"), command=self.show_all)
-        if self.tab == "live":
-            m.add_command(label="◫ " + tr("View of the live page …"), command=self._tkv_dialog)     # 2.98.29 (581)
-        if x is None:
-            x, y = self.root.winfo_pointerx(), self.root.winfo_pointery()
-        try:
-            m.tk_popup(x, y)
-        finally:
-            m.grab_release()
+        """☰ of the window: 639t sets App._view_menu = _kopf_view_menu (the old cascade menu was removed in 5.1.0, Besitzer 16.12.2026)"""
+        return None
 
     def _style(self):
         s = ttk.Style(self.root); s.theme_use("clam")
@@ -1086,15 +1062,12 @@ class App:
             self._fold_after(prev_)
             return
         left = ttk.Frame(body, style="Bg.TFrame"); left.grid(row=0, column=0, sticky="nsew")
-        side_open = False
         strip = tk.Frame(body, bg=C["bg"]); strip.grid(row=0, column=1, sticky="ns", padx=(6 if not self.is_shown("hdr_buttons") else 8, 6))
         for txt, cmd in [] if self.is_shown("hdr_buttons") else (("☰", self._view_menu),):
             l = tk.Label(strip, text=txt, bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 11, "bold"), width=2, pady=6,
                          cursor="hand2", highlightthickness=1, highlightbackground=C["line"])
             l.pack(pady=(0, 6)); l.bind("<Button-1>", lambda e, c=cmd: c())
         self._build_left(left)
-        if side_open:
-            self._build_sidebar(body)
 
     # ---- small look helpers (same look as the web page) --------------------
     @staticmethod

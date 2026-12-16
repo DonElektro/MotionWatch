@@ -5,6 +5,11 @@
 #@ Startet: –
 #@ Tests: werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py
 #@ Entscheide: eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
+#@   5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs-
+#@   bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator-
+#@   Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll
+#@   (wichtig)» (Protokoll bleibt unter Verlauf › Log), Chip «⛺ Camping / Schutz», Live «⚙ Einstellungen» unter dem Stick (#set-foot);
+#@   «◫ Ansicht der Live-Seite …» bleibt; «Schnell» nur mit Inhalt
 WEB_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -12,7 +17,6 @@ WEB_PAGE = r"""<!doctype html>
 <style>
 /*BASECSS*/
 main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;padding:16px;align-items:start;max-width:1800px;margin:0 auto}
-body.noside main{grid-template-columns:minmax(0,1fr)}
 @media(max-width:960px){main{grid-template-columns:minmax(0,1fr);row-gap:0}}
 main>section,main>aside{min-width:0}
 /* tablet / computer: both columns scroll on their own - the live picture always stays in view */
@@ -59,7 +63,7 @@ details.sub{border-top:1px solid var(--line);margin-top:12px;padding-top:9px}
 details.sub>summary{font-size:14px;letter-spacing:0;color:var(--txt);font-weight:600;text-transform:none;cursor:pointer;list-style:none;min-height:40px;
   display:flex;justify-content:space-between;align-items:center;user-select:none}
 details.sub>summary::-webkit-details-marker,details.adv>summary::-webkit-details-marker{display:none}
-body.role-operate aside[data-view="sidebar"],body.role-view aside[data-view="sidebar"],body.role-operate #side-open,body.role-view #side-open,
+body.role-operate aside[data-view="sidebar"],body.role-view aside[data-view="sidebar"],
 body.role-view details[data-view="controls"],body.role-view #b-arm{display:none!important}
 .sens-card{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}.sens-card .row{gap:6px}.sens-card .row input{flex:1;min-width:0}
 .sens-card .dot{font-size:14px}.sens-row{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}.sens-row label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
@@ -77,18 +81,8 @@ details.grp>summary+details.sub,details.grp>summary+.blk{border-top:0;margin-top
 #srch{position:sticky;top:var(--hdr-h,64px);z-index:25;background:var(--bg);padding:8px 0;margin:-8px 0 4px;box-shadow:0 -14px 0 var(--bg),0 6px 8px -6px rgba(0,0,0,.45)}
 @media(min-width:961px){#srch{top:0}}
 body.mobland #srch{top:0}
-#srch{padding-left:54px!important}#srch .ic{left:66px!important}
-#side-close{position:absolute;left:0;top:8px;width:46px;height:46px;padding:0;font-size:22px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
-#side-open{display:none;position:fixed;right:0;top:calc(var(--hdr-h,64px) + 14px);z-index:40;border-radius:12px 0 0 12px;padding:10px 8px;
-  flex-direction:column;align-items:center;gap:6px;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-right:0;box-shadow:var(--shadow)}
-#side-open span{font-size:20px}#side-open b{writing-mode:vertical-rl;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-body.noside #side-open{display:flex}
-/* 2.95.73: phone / tablet - the settings button is at the bottom of the controls instead of the tab at the right edge */
-#set-foot{display:none;width:100%;margin-top:6px;padding:11px;font-size:15px;grid-column:1/-1;justify-self:stretch}
-@media(max-width:960px){body.noside #side-open{display:none}body.noside #set-foot{display:block}}
-body.videoonly #set-foot{display:none!important}
 /* 2.95.73: the mover stick only when switched on with 🚜 (per device) */
-#mv-tog{display:none;flex:none;width:38px;padding:7px 0;font-size:15px}body.moveravail #mv-tog{display:inline-block}#mv-tog.on{background:var(--btn2);border-color:var(--grn)}body.videoonly #side-open,body.locked #side-close{display:none!important}
+#mv-tog{display:none;flex:none;width:38px;padding:7px 0;font-size:15px}body.moveravail #mv-tog{display:inline-block}#mv-tog.on{background:var(--btn2);border-color:var(--grn)}
 #lock-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px;padding:12px 14px;border-radius:12px;
   border:1px solid var(--yel);background:var(--panel)}
 #lock-bar[hidden]{display:none}
@@ -98,7 +92,7 @@ body.videoonly #set-foot{display:none!important}
 @keyframes apulse{50%{box-shadow:0 0 0 6px rgba(255,59,59,.25)}}
 header .badge.q{display:none}
 header.hx .badge.q:not([hidden]):not(.vh){display:inline-flex}
-#btn-side,#btn-theme{display:none}   /* 639t: DE and ▲ are fixed header buttons again (☰ → «Allgemein»: ◉ Hell / Dunkel / Rotlicht) */
+#btn-theme{display:none}   /* 639t: DE and ▲ are fixed header buttons again (☰ → «Allgemein»: ◉ Hell / Dunkel / Rotlicht) */
 header{transition:padding .2s}
 @media(max-width:760px){header h1{order:-2}header .hdr-ctl{order:-1}}
 /* 2.98.54: phone / narrow (same breakpoint as the header layout, wider screens already have one row): the status chips in ONE
@@ -290,8 +284,6 @@ button.dp.mid{background:var(--acc);color:#fff;border-color:transparent}
 canvas{width:100%;height:56px;display:block;background:var(--field);border-radius:8px}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}
 .bar>i{display:block;height:100%;width:0;background:var(--grn);transition:width .4s,background .4s}
-#log{font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-#log .t{color:var(--mut)}
 body.videoonly header,body.videoonly aside,body.videoonly .stats,body.videoonly #obj-list,body.videoonly details.card,body.videoonly .vtag{display:none}
 body.videoonly main{display:block;padding:0;max-width:none}body.videoonly .card{margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none}
 body.videoonly .vwrap{border-radius:0;box-shadow:none}
@@ -414,13 +406,12 @@ button.on{box-shadow:inset 0 0 0 2px var(--grn)}
 .talkbtn.on{background:var(--red);color:#fff;box-shadow:none}
 #talk-slot{display:contents}#talk-slot[hidden]{display:none}
 /* 2.98.0: one page, three tabs (Live · Schutz · Einstellungen) */
-body[data-tab="live"] main>aside,body[data-tab] #side-open,body[data-tab] #btn-side,body[data-tab] #side-close{display:none!important}
+body[data-tab="live"] main>aside{display:none!important}
 body[data-tab="live"] main{grid-template-columns:minmax(0,1fr)!important}
 body[data-tab="protect"] main>section,body[data-tab="settings"] main>section{display:none!important}
 body[data-tab="protect"] main,body[data-tab="settings"] main{grid-template-columns:minmax(0,1fr)!important;max-width:980px}
 body[data-tab="protect"] main>aside,body[data-tab="settings"] main>aside{display:block!important}
 body[data-tab="protect"] [data-tab-of="settings"],body[data-tab="settings"] [data-tab-of="protect"],body[data-tab="settings"] #alarm-chain{display:none!important}
-body[data-tab="live"] #set-foot{display:block!important}
 /* 2.98.6: quick switches compact - what is not available is hidden, smaller tiles, more per line: the live picture gets the room */
 .qsw button.na{display:none!important}
 @media(max-width:960px){body[data-tab="live"] #ctl-left .ctl-mid{grid-column:1/-1;width:100%}}
@@ -428,7 +419,6 @@ body[data-tab="live"] .qsw,body[data-tab="live"] #ctl-left .qsw,body.mobctl[data
 body[data-tab="live"] .qsw button{padding:4px 1px 3px;border-radius:10px;gap:1px;font-size:16px}
 body[data-tab="live"] .qsw button span{font-size:17px;line-height:1.1}
 body[data-tab="live"] .qsw button small{font-size:10.5px}
-body[data-tab="live"] #set-foot{padding:6px;font-size:13px;margin-top:4px}
 body[data-tab="live"] #spos-txt{font-size:11px}
 /* 639o: Einfach / Experte, Symbole, «Beim Start: Nur Gruppen» and the three fold buttons are in the bar under the tabs (#mwbar) */
 body[data-tab] #srch{padding-left:0!important}body[data-tab] #srch .ic{left:12px!important}
@@ -479,7 +469,6 @@ body[data-tab] #srch{padding-left:0!important}body[data-tab] #srch .ic{left:12px
   </span>
   <span class="hdr-ctl">
     <button class="sec ic" id="btn-view" onclick="toggleViewMenu(event)" title="View"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <button class="sec" id="btn-side" onclick="toggleHidden('sidebar')" title="Settings panel">&#9654;</button>
     <button class="sec ic" id="btn-fs" onclick="toggleFullscreen()" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <button class="sec" id="btn-theme" onclick="toggleTheme()">&#9728;</button>
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
@@ -538,7 +527,6 @@ body[data-tab] #srch{padding-left:0!important}body[data-tab] #srch .ic{left:12px
             <span id="talk-slot" hidden></span>
           </div>
           <div id="mbtns"></div>
-          <button type="button" class="sec" id="set-foot" onclick="location.href = '/settings'">⚙ <span data-i18n="Settings">Settings</span></button>
         </div>
         <div id="ctl-more" hidden>
           <span id="v-pan"></span><span id="v-tilt"></span>
@@ -573,8 +561,7 @@ body[data-tab] #srch{padding-left:0!important}body[data-tab] #srch .ic{left:12px
       </details>
     </div>
   </section>
-  <button type="button" id="side-open" onclick="toggleHidden('sidebar')" title="Settings"><span>⟨</span><b data-i18n="Settings">Settings</b></button>
-  <aside data-view="sidebar" data-vgroup="Panels" data-vlabel="Settings panel">
+  <aside data-view="sidebar">
     <div id="simtile" data-simhub="tile" hidden style="margin-bottom:12px"></div>
     <details class="card" open data-view="protect" data-vgroup="Panels" data-vlabel="Camping / protection" id="pr-card">
       <summary data-i18n="Camping / protection">Camping / protection</summary>
@@ -679,8 +666,6 @@ body[data-tab] #srch{padding-left:0!important}body[data-tab] #srch .ic{left:12px
       <div class="mut" id="app-ver" style="margin-top:4px"></div>
       </details>
     </details>
-    <details class="card" open data-view="log" data-vgroup="Panels" data-vlabel="Event log"><summary data-i18n="Event log (important)">Event log (important)</summary><div id="log"></div>
-      <div class="btns"><button type="button" class="sec" onclick="location.href='/log'" data-i18n="📜 Whole log &amp; archive">📜 Whole log &amp; archive</button></div></details>
     <details class="card l-hide" data-view="wifi" data-vgroup="Panels" data-vlabel="Wi-Fi / hotspot" id="wf-card">
       <summary data-i18n="Wi-Fi / hotspot">Wi-Fi / hotspot</summary>
       <div class="mut" id="wf-status">…</div>
@@ -744,7 +729,7 @@ body[data-tab] #srch{padding-left:0!important}body[data-tab] #srch .ic{left:12px
     </details>
     <div id="lock-bar" hidden><div><b>🔐 <span data-i18n="Operator mode">Operator mode</span></b><br><span class="mut" data-i18n="lock-note">lock-note</span></div>
       <button type="button" onclick="unlockAct()" data-i18n="Unlock">Unlock</button></div>
-    <div id="srch"><button type="button" class="sec" id="side-close" onclick="toggleHidden('sidebar')" title="Hide settings">⟩</button><span class="ic">🔍</span><input type="text" id="srch-in" autocomplete="off" enterkeyhint="search"
+    <div id="srch"><span class="ic">🔍</span><input type="text" id="srch-in" autocomplete="off" enterkeyhint="search"
       data-i18n-ph="Search settings … (e.g. password)" placeholder="Search settings … (e.g. password)"><button type="button" class="x" id="srch-x" hidden>✕</button>
       <div class="mut" id="srch-none" hidden></div></div>
     <div id="settings"></div>
@@ -998,6 +983,9 @@ let LANG = "", THEME = "", videoOnly = false, TRIG = [], sigQ = "", sigE = "";
 let HIDDEN = new Set();
 try { LANG = localStorage.getItem("mw-lang") || ""; THEME = localStorage.getItem("mw-theme") || "";
       HIDDEN = new Set(JSON.parse(localStorage.getItem("mw-hidden") || "[]")); } catch (e) {}
+// 5.1.0 (Besitzer 16.12.2026): «Einstellungsbereich», «Camping / Schutz» and «Ereignisprotokoll» can no longer be hidden - once hidden
+// they would stay hidden for ever (no chip any more)
+["sidebar", "protect", "log"].forEach(k => HIDDEN.delete(k));
 Object.assign(I18N.de, {"Simulator": "Simulator", "Backups of the simulator: in the simulator System → Backup → «Send to the MoveEye backup». Restore = the simulator first backs up its present state (entry «before»), then it restarts.": "Sicherungen des Simulators: im Simulator System → Sicherung → «In die MoveEye-Sicherung senden». Wiederherstellen = der Simulator sichert zuerst seinen jetzigen Stand (Eintrag «vorher»), dann startet er neu.", "No backup of the simulator yet.": "Noch keine Sicherung des Simulators.", "Restore simulator": "Simulator wiederherstellen", "before": "vorher", "Restore the simulator from this backup? Its present state is backed up first (you can undo it), then the simulator restarts.": "Den Simulator aus dieser Sicherung wiederherstellen? Sein jetziger Stand wird vorher gesichert (rückgängig machen geht), dann startet der Simulator neu.", "Delete this backup of the simulator?": "Diese Sicherung des Simulators löschen?", "Simulator restored - it restarts": "Simulator wiederhergestellt – er startet neu", "simulator not connected - switch the simulation on first": "Simulator nicht verbunden – zuerst die Simulation einschalten", "Also copied to the backup above (folder / WebDAV).": "Wird auch in die Sicherung oben kopiert (Ordner / WebDAV)."});  // Sicherung → «Simulator» (639za)
 Object.assign(I18N.de, {"Person alarms at the campfire (off: only animals - the people at the fire are not burglars)": "Personen-Alarm am Lagerfeuer (aus: nur Tiere – die Leute am Feuer sind keine Einbrecher)"});  // 2.97.0
 Object.assign(I18N.de, {"Protection": "Schutz", "History": "Verlauf", "Message list": "Nachrichten", "Settings": "Einstellungen", "Sett.": "Einst.", "More": "Mehr", "Overview": "Übersicht", "Log": "Protokoll", "Sim": "Sim", "Recordings": "Aufnahmen", "Diary": "Tagebuch", "Zones": "Zonen", "Cameras": "Kameras", "Manual": "Anleitung", "Game corner": "Spielecke", "Tools": "Werkzeuge"});  // 2.98.0: the six tabs
@@ -1414,38 +1402,25 @@ function pageFullscreen() { if (fsEl()) fsExit(); else fsEnter(); }
 function saveHidden() { try { localStorage.setItem("mw-hidden", JSON.stringify([...HIDDEN])); } catch (e) {} }
 function applyHidden() {
   document.querySelectorAll("[data-view]").forEach(e => e.classList.toggle("vh", HIDDEN.has(e.dataset.view)));
-  document.body.classList.toggle("noside", HIDDEN.has("sidebar"));
-  $("#btn-side").innerHTML = HIDDEN.has("sidebar") ? "&#9664;" : "&#9654;";
-  const sc = $("#side-close"); if (sc) sc.title = t("Hide settings"); const so = $("#side-open"); if (so) so.title = t("Show settings");
 }
 function toggleHidden(k) { HIDDEN.has(k) ? HIDDEN.delete(k) : HIDDEN.add(k); saveHidden(); applyHidden(); }
 function buildViewMenu() {
   const m = $("#viewmenu"); m.textContent = ""; const groups = {};
   const q = el("div", "vmq");
   const qb = (txt, fn) => { const b = el("button", "sec", txt); b.type = "button"; b.onclick = e => { e.stopPropagation(); fn(); buildViewMenu(); }; q.appendChild(b); };
-  if (!window.MWK || !MWK.fill) {      // 639t: with the one header these three are its buttons (DE, ▲) and ☰ → «Allgemein» (◉)
-    qb({light: "☾ " + t("Dark theme"), dark: "◉ " + t("Red light view"), red: "☀ " + t("Light theme")}[themeStep()], toggleTheme);
-    qb("🌐 " + (LANGN[LANG] || "English") + " …", () => setTimeout(() => langMenu($("#btn-lang")), 0)); }
-  qb((HIDDEN.has("sidebar") ? "◀ " : "▶ ") + t("Settings panel"), () => toggleHidden("sidebar"));
-  if (!window.MWK || !MWK.fill) qb("▴ " + t("Hide header"), () => { const b = $("#btn-hdr"); if (b) b.click(); $("#viewmenu").hidden = true; });
   if (window.lvMenu) qb("◫ " + t("View of the live page …"), () => { $("#viewmenu").hidden = true; setTimeout(window.lvMenu, 0); });   // 2.98.26: live cards per device (536)
   if (window.MWK && MWK.fill) { m.classList.add("mwk-wide"); MWK.fill(m); }   // 639t: the sections of the one header (narrow: DE ⛶ ▲ 🛠, this page, general)
-  m.append(el("h3", "", t("Quick")), q);
+  if (q.childNodes.length) m.append(el("h3", "", t("Quick")), q);   // 5.1.0: «Schnell» only with something in it
   const vn = el("div", "mut", t("vm-device")); vn.style.cssText = "font-size:12px;margin:8px 0 0"; m.appendChild(vn);   // aufr: per device, like ◫ View (536)
+  // 5.1.0 (Besitzer 16.12.2026): no chip «⛺ Camping / Schutz»; «🎮 Bedienelemente» / «🧪 Simulator-Steuerung» only on Live
+  const live = !document.body.dataset.tab || document.body.dataset.tab === "live";
   document.querySelectorAll("[data-view]").forEach(e => { if (window.lvMenu && e.closest("#lv-side,#lv-main")) return;
+    if (e.dataset.view === "protect" || (!live && (e.dataset.view === "controls" || e.dataset.view === "simctl"))) return;
     (groups[e.dataset.vgroup] = groups[e.dataset.vgroup] || []).push(e); });
   if (window.MWK && MWK.menuLists) {    // 639t (Elektro 01.11.2026): chips with the symbol of the chip, in groups with «all on / off», 2 columns
     MWK.menuLists(m, ["Header", "Panels", "Settings"].reduce((a, g) => a.concat(groups[g] || []), []), k => !HIDDEN.has(k),
       (k, v) => { if (v === HIDDEN.has(k)) toggleHidden(k); });
-  } else ["Header", "Panels", "Settings"].forEach(g => {
-    if (!groups[g]) return;
-    m.appendChild(el("h3", "", t(g)));
-    groups[g].forEach(e => {
-      const lab = el("label"), cb = el("input"); cb.type = "checkbox"; cb.checked = !HIDDEN.has(e.dataset.view);
-      cb.onchange = () => toggleHidden(e.dataset.view);
-      lab.append(cb, el("span", "", t(e.dataset.vlabel))); m.appendChild(lab);
-    });
-  });
+  }
   const b = el("button", "sec", t("Show all")); b.style.cssText = "margin-top:10px;width:100%";
   b.onclick = () => { HIDDEN.clear(); saveHidden(); applyHidden(); buildViewMenu(); };
   m.appendChild(b);
@@ -4576,11 +4551,6 @@ async function refresh() {
     else if (document.activeElement !== x.input) { x.input.value = c[k]; x.val.textContent = Math.round(c[k] * 100) / 100; }
     if (k === "kopf_round") { const r_ = x.input.closest(".row"); if (r_) r_.hidden = !c.patrol; }   // 2.98.41: only while «Patrouille» is on
   }
-  const log = $("#log"); log.textContent = "";
-  const IC = {person: "🔴", rec: "🎬", sys: "⚙", web: "🌐", sched: "🗓"};
-  j.events.forEach(e => { const tx = el("span", e.dim ? "t" : "", (IC[e.kind] || "•") + " " + e.text + "\n");
-    log.append(el("span", "t", (e.d && e.d !== TODAY ? e.d.slice(8) + "." + e.d.slice(5, 7) + ". " : "") + e.t + "  "), tx); });
-  if (!j.events.length) log.appendChild(el("span", "t", t("Nothing important yet – everything else is in the whole log.")));
 }
 
 let hold = null;

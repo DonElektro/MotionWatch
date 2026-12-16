@@ -78,7 +78,7 @@ mark{background:#d2992299;color:inherit;border-radius:3px}
 <tr><td>⛺ 🔋 ⏱ 💡 🌡 🔄 📡</td><td>Eingeschaltete Funktionen: Camping, Stromsparen, Zeitraffer, Licht, Wärmebild, Patrouille, eigenes WLAN.</td></tr>
 <tr><td>⚠ ⚡ 💾</td><td>Warnungen: kein Passwort, Unterspannung, Speicher fast voll.</td></tr>
 <tr><td>CPU · FPS</td><td>Auslastung und Temperatur des Pi, Bilder pro Sekunde.</td></tr></table>
-<p>Rechts: 🔔 Alarmton im Browser, ☰ Ansicht (Anzeigen ein-/ausblenden), ▶ Einstellungen ein/aus, ⛶ Vollbild (nur Video, mit ✕ oben rechts zurück – funktioniert auch auf dem iPhone), ☀ hell/dunkel, DE/EN, ▲ Kopfzeile ausblenden.</p>
+<p>Rechts: 🔔 Alarmton im Browser, ☰ Ansicht (Anzeigen ein-/ausblenden), ⛶ Vollbild (nur Video, mit ✕ oben rechts zurück – funktioniert auch auf dem iPhone), ☀ hell/dunkel, DE/EN, ▲ Kopfzeile ausblenden.</p>
 <h3>Bild und Steuerung</h3>
 <ul><li><b>Stick:</b> mit dem Finger ziehen – je weiter, desto schneller dreht die Kamera. Der kleine Ring zeigt, wo die Kamera gerade hinschaut. «Mitte» fährt in die Mitte.</li>
 <li>Von Hand steuern pausiert Verfolgung und Patrouille für ein paar Sekunden.</li>
@@ -304,7 +304,7 @@ bash werkzeuge/einrichten.sh</pre>
 <tr><td>⛺ 🔋 ⏱ 💡 🌡 🔄 📡</td><td>Features that are on: camping, power saving, timelapse, light, thermal, patrol, own Wi-Fi.</td></tr>
 <tr><td>⚠ ⚡ 💾</td><td>Warnings: no password, under-voltage, memory almost full.</td></tr>
 <tr><td>CPU · FPS</td><td>Load and temperature of the Pi, pictures per second.</td></tr></table>
-<p>Right: 🔔 alarm sound in the browser, ☰ view (show / hide badges), ▶ settings panel, ⛶ full screen (video only, ✕ top right to go back – works on iPhone too), ☀ light/dark, DE/EN, ▲ hide the header.</p>
+<p>Right: 🔔 alarm sound in the browser, ☰ view (show / hide badges), ⛶ full screen (video only, ✕ top right to go back – works on iPhone too), ☀ light/dark, DE/EN, ▲ hide the header.</p>
 <h3>Picture and controls</h3>
 <ul><li><b>Stick:</b> drag with the finger – the further, the faster. The small ring shows where the camera looks. «Centre» moves to the middle.</li>
 <li>Manual control pauses tracking and patrol for a few seconds.</li>
