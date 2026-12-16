@@ -9,8 +9,8 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 365 | 11 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 130 | 37 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 366 | 12 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 131 | 38 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 19 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 45 | 19 |
@@ -19,7 +19,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
 | [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 18 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
-| [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 11 | 9 |
+| [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 12 | 9 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 10 | 20 |
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 10 | 11 |
 | [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 37 | 29 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 365 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 366 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -89,6 +89,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 - `werkzeuge/protokoll_wer_test.py` (Gruppe rechte) – Protokoll «wer hat was geändert» (Teil 639zzzzzzzzzzx, Besitzer 15.12.2026): Zeile «Don: Einstellung alt → neu» (Web, Fenster / Tasten «am…
 - `werkzeuge/lange_seiten_klappen_test.py` (Gruppe rechte) – Lange Seiten einklappbar (Teil 639wl + 540 / 639zzz / Blinki / 639zzzg / 639wd / 639o, real-lange-seiten-klappen 15.12.2026): /help, /info/…
 - `werkzeuge/einst_karten_test.py` (Gruppe rechte) – MoveEye 4.97.1 (Teil 639wl / 639zzzg, Besitzer 15.12.2026 17:39): /info und /info/ wieder ohne Klappen wie 4.95.1 (bewusst über 3 Bildschir…
+- `werkzeuge/karten_mehr_test.py` (Gruppe rechte) – Paket «Karten» (Teil 639wm, Besitzer 15.12.2026 23:18): offene Karte hebt sich ab (2 px Rahmen Akzentblau, Titel und ▾ blau, Zeilen auf --f…
 - `werkzeuge/ueber_moveeye_test.py` (Gruppe rechte) – «Über MoveEye» (Teil 584 / 622, MoveEye 4.97.1, Besitzer 15.12.2026 18:36): Kachel «Versionen in der Änderungsliste» = verschiedene Version…
 - `werkzeuge/neu_in_test.py` (Gruppe kern) – «Neu in …» nach einem Update (Teil 137 / 584, MoveEye 4.97.1, Besitzer 15.12.2026 19:04): changes_doc() = alle Versionen aus quelle/000, au…
 
@@ -96,7 +97,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 
 Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen
 
-Teile (130):
+Teile (131):
 
 - `137_neuigkeiten.py` – «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster). · Einstieg: news_state(), news_seen(), news_href(), changes_doc() (die Änderungsliste, auch für 584)
 - `138_makeover_design.py` – Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole. · Einstieg: ev_icon(), makeover_head()
@@ -207,6 +208,7 @@ Teile (130):
 - `639r_meine_ansicht.py` – «Meine Ansicht» – der mittlere Knopf der Bedienleiste (639o, Fenster 570, Simulator bedienleiste.gd): die Menüs / Karten auf- und zugeklappt, wie der… · Einstieg: ansicht_api(), ansicht_get(), ansicht_set() (pro Benutzer und Seite), _um_639r() / ansicht_mig() (in CFG_MIGRATIONS)
 - `639u_fehler_hilfe.py` – Fehler-QR – neben jeder Fehlermeldung ein QR-Code bzw. Knopf «Beheben»: gemeinsamer Fehler-Katalog (simulator3d/fehler_katalog.json), Seite /hilfe/fe… · Einstieg: FEHLER_KATALOG (simulator3d/fehler_katalog.json, eingebettet), fx_page() / fx_list_page() (/hilfe/fehler/…), fx_run() (…
 - `639wl_lange_seiten_klappen.py` – lange Seiten einklappbar (Besitzer 15.12.2026) – Anleitung (/help: Kapitel + Inhalt, Suchfeld öffnet Treffer, Sprünge #… öffnen das Ziel), Blinki (/b… · Einstieg: _pf_lk() (PAGE_FILTERS: Seiten mit <details data-lk> = Anleitung 540, Morse 639zzz, Blinki 639zzzzk_blinki_zzz_steuern;…
+- `639wm_karten_mehr.py` – Karten heben sich ab und «Mehr» als Karten (Besitzer 15.12.2026 23:18) – offene Karte mit 2 px Rahmen in Akzentblau, Titel und ▾ blau, die Zeilen auf… · Einstieg: _pf_km() (PAGE_FILTERS: Reiter settings / protect / more, Seite tools), _km_inject(), KM_CSS, KM_JS (window.KMCARDS); P…
 - `639x_uebersetzungen_kriechende.py` – Übersetzungen für Kriechende nachts (418k) und den KI-Zoom (418z). · Einstieg: _HX_E3 (über hx_register (560): Deutsch + TRX fr / it / rm), _HELP_E3 (Abschnitt in HELP_PAGE / HELP_X)
 - `639zb_ui_abgleich.py` – Abgleich der Ansicht MoveEye ↔ Simulator (P2 «totale Integration»: Feld «ui» mit Revision, letzte Änderung gewinnt, MoveEye führt bei Gleichstand und… · Einstieg: ui_tick(), ui_take(), ui_apply(), UIS_KEYS (geteilte Werte), ui_ver_pair() (Versions-Paar), _pf_639zb() (in PAGE_FILTER…
 - `639zc_neu_links.py` – Links zu Neuerungen – im Fenster «Neu in …» bei jeder Neuerung ein kleiner Link zur Funktion (Seite, Reiter, Einstellung), Schalter «Links zu Neuerun… · Einstieg: _tcp_639zc() (in TEXT_CHOICE_HOOKS), NEWS_LINK_MODES (news_links auto | on | off), Ziele in ui_gemeinsam.json «neu_ziel…
@@ -267,6 +269,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/sicherheit_klappen_test.py` (Gruppe rechte) – Einstellungen › «Passwort & Benutzer» einklappbar (Teil 639wh + 573 / 547 / 530, real-benutzer-klappen 15.12.2026): 6 Klappen (Verbindung,…
 - `werkzeuge/lange_seiten_klappen_test.py` (Gruppe rechte) – Lange Seiten einklappbar (Teil 639wl + 540 / 639zzz / Blinki / 639zzzg / 639wd / 639o, real-lange-seiten-klappen 15.12.2026): /help, /info/…
 - `werkzeuge/einst_karten_test.py` (Gruppe rechte) – MoveEye 4.97.1 (Teil 639wl / 639zzzg, Besitzer 15.12.2026 17:39): /info und /info/ wieder ohne Klappen wie 4.95.1 (bewusst über 3 Bildschir…
+- `werkzeuge/karten_mehr_test.py` (Gruppe rechte) – Paket «Karten» (Teil 639wm, Besitzer 15.12.2026 23:18): offene Karte hebt sich ab (2 px Rahmen Akzentblau, Titel und ▾ blau, Zeilen auf --f…
 - `werkzeuge/ueber_moveeye_test.py` (Gruppe rechte) – «Über MoveEye» (Teil 584 / 622, MoveEye 4.97.1, Besitzer 15.12.2026 18:36): Kachel «Versionen in der Änderungsliste» = verschiedene Version…
 
 ## Thema fenster
@@ -670,9 +673,10 @@ Tests (`werkzeuge/ci_tests.txt`, Thema funk):
 
 Offline-Karten, Touren, Orte, Bergtal, Wildcamp
 
-Teile (11):
+Teile (12):
 
 - `531a_web_push_karten.py` – Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft push… · Einstieg: PUSH_CARDS_JS (pushPanel, in WEB_PAGE eingesetzt)
+- `639wm_karten_mehr.py` – Karten heben sich ab und «Mehr» als Karten (Besitzer 15.12.2026 23:18) – offene Karte mit 2 px Rahmen in Akzentblau, Titel und ▾ blau, die Zeilen auf… · Einstieg: _pf_km() (PAGE_FILTERS: Reiter settings / protect / more, Seite tools), _km_inject(), KM_CSS, KM_JS (window.KMCARDS); P…
 - `639zzp_qr_karten.py` – «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEy… · Einstieg: qrk_start() / qrk_loop() / qrk_tick() (Kamera lesen), qrk_parse(), qrk_exec(), qrk_create(), QRK_PAGE (/karten), _639zz…
 - `639zzq_offline_karten.py` – Offline-Karte Schweiz – Vektorkarte (PMTiles) + Ortssuche einmal laden (Admin, Release-Asset, Grösse + sha256, freier Platz), Kacheln lokal aus der D… · Einstieg: kq_page() (/karte), kq_state() (/api/karte), kq_search() (/api/karte/suche), KqPMTiles, kq_download(), _639zzq_routes()…
 - `639zzx_karten_touren.py` – «🥾 Touren» auf der Offline-Karte (/karte) – Kachel «🗺 Karte» unter «Mehr», Routen zeichnen (Punkte antippen, verschieben, löschen, rückgängig), Dista… · Einstieg: _639zzx_routes() (ROUTE_HOOKS: /api/touren (POST), /api/touren/profil (POST), /api/touren/import (POST) …), kt_dist(),…
