@@ -40,6 +40,10 @@ import threading
 import time
 import urllib.request
 
+# 4.100.0 (Teil 639wm): die Karten von «Mehr» (ab «Fragen & Assistenten») und «Werkzeuge» offen, damit die Zeilen antippbar sind
+KM_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('section.kmc > details:not([open])').forEach(d => { d.open = true; });"
+          " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 FEHLER = []
@@ -584,6 +588,7 @@ def teil_b(datei, tmp, bilder, extra=None):
             for name, vp, mob in (("handy", {"width": 390, "height": 844}, True), ("pc", {"width": 1280, "height": 900}, False)):
                 ctx = br.new_context(viewport=vp, device_scale_factor=2 if mob else 1, is_mobile=mob, has_touch=mob, color_scheme="dark",
                                      http_credentials={"username": "admin", "password": PW}, locale="de-CH")
+                ctx.add_init_script(KM_AUF)
                 ctx.add_init_script("try { if (!sessionStorage.getItem('ki-fx')) localStorage.setItem('mw-sheet', 'full'); } catch (e) {}")   # 639zzzzx: whole page here, the window is checked in b_extra
                 pg = ctx.new_page(); errs = []
                 pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -623,6 +628,7 @@ def teil_b(datei, tmp, bilder, extra=None):
             http_api(op, base, "/api/ki/model", {"action": "delete"})
             ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme="dark",
                                  http_credentials={"username": "admin", "password": PW}, locale="de-CH")
+            ctx.add_init_script(KM_AUF)
             pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(base + "/blinki", wait_until="domcontentloaded")

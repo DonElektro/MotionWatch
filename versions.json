@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-16 02:51",
+ "generated": "2026-12-16 07:24",
  "versions": [
+  {
+   "version": "5.0.0",
+   "file": "webcam_bewegung_5_0_0.py",
+   "url": "",
+   "sha256": "4c8977bcf3329b479e2d3af25e35ad27f84af3dd38fd6615c8c7bb1cb9b5f3db",
+   "date": "2026-12-16 07:24",
+   "notes": "Karten: offene Karte hebt sich ab (blauer Rahmen, Zeilen auf dunklerer Fläche) in Einstellungen und Schutz; Mehr ab «Fragen & Assistenten» und Mehr › Werkzeuge als Karten",
+   "size": 4038809,
+   "sig": "5270eb68174a0542979c2ec7bd1838828e8b36520bf36e603f86a322f22b709cc86ba04c432c34da3e287939f5816e7fbc7dd470da52ad6280f5c21651a6a905",
+   "data": {
+    "file": "moveeye_daten_5_0_0.zip",
+    "url": "",
+    "sha256": "e0c2e86f9cb37512dc777eb3ff3006ac350e764a913a0b8388cb499d42099f2d",
+    "size": 26024097,
+    "sig": "ceb29f7acc6383e4192bbdbfb3b5b321e374f015eefdf061317fb3fbbad38f7ed20536695657384d34e3ec026564d540f5c40ecfb7ab1b4cdb1b27e9825cc50b"
+   }
+  },
   {
    "version": "4.99.0",
    "file": "webcam_bewegung_4_99_0.py",

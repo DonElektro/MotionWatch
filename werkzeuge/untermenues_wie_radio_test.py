@@ -37,7 +37,8 @@ import time
 import urllib.request
 
 # 639wl (4.96.0): the groups of rows in Einstellungen are folds (closed at first) - this test needs the rows visible
-LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('#ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
+# 4.100.0 (Teil 639wm): dazu die Karten von «Mehr» (ab «Fragen & Assistenten») und «Werkzeuge» (section.kmc) – offen, damit die Zeilen antippbar sind
+LK_AUF = ("addEventListener('DOMContentLoaded', () => { const f = () => document.querySelectorAll('section.kmc > details:not([open]), #ms-list details.lkm:not([open])').forEach(d => { d.open = true; });"
           " f(); new MutationObserver(f).observe(document.body, {childList: true, subtree: true}); })")
 
 HIER = os.path.dirname(os.path.abspath(__file__))
