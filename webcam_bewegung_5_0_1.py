@@ -23,6 +23,8 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 5.0.1: Bauen › Gehäuse v7 Beta: 3D-Vorschau feiner (Modell geh7-beta-3, Teile ohne Knitter, Druckdateien gleich);
+    Bergtal-Karte: Live-Daten nur neu zeichnen, wenn sie sich geändert haben (weniger Rechenzeit auf Pi und Handy)
   * 5.0.0: Karten: offene Karte hebt sich ab (blauer Rahmen, Zeilen auf dunklerer Fläche) in Einstellungen und Schutz; Mehr ab
     «Fragen & Assistenten» und Mehr › Werkzeuge als Karten
   * 4.99.0: Wetter: Reiter Temperatur (Karte), Tag antippen = Tagesansicht, Satellit lädt wieder; Schutz-Seite als Karten;
@@ -78,9 +80,6 @@ Features
   * 4.86.0: Bauen: «Spezialteile (provisorisch)» (Taster-Führung + Stopfen, Kopf + Seitendeckel SG90, Dreh-Servo-Adapter 2,5 mm,
     K1–K4, Platte «Zusatzteile» X2D) und «Platte zusammenstellen» (Teile anhaken → 3MF für den Bambu X2D, An DruckStudio
     senden); Wärmebild-Kabel geklärt, Servos SG90 / FT90M in den Bau-Infos; Anleitungen Einrichtung + SSD in 5 Sprachen
-  * 4.85.1: Gästeseite v2: Titelbild wieder sichtbar (auch in der Hülle von «Mehr»; v1 behält dort ihre Leiste mit den
-    Sprachen); auf breiten Bildschirmen (iPad, PC) nutzt die Seite die Breite, Kartenreihen als Raster statt seitlich scrollen.
-    Almanach in der Hülle von «Mehr»: die eigene Leiste (Suche, ☰, A+, ◐, 🔊) ist wieder da, ohne doppeltes ✕
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -89,10 +88,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_5_0_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_5_0_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_5_0_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_5_0_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_5_0_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_5_0_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -139,7 +138,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "5.0.0"
+APP_VERSION = "5.0.1"
 
 
 def default_data_dir():
@@ -291,8 +290,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_5_0_0.zip"
-ZD_SHA256 = "e0c2e86f9cb37512dc777eb3ff3006ac350e764a913a0b8388cb499d42099f2d"
+ZD_FILE = "moveeye_daten_5_0_1.zip"
+ZD_SHA256 = "60e84b51dbc1ac2dad5c3f5a67a30e3ee602db3a80ef798e0de4c3fe05b92bbd"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -52486,7 +52485,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 5.0.0")
+		self.root.title("MoveEye 5.0.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52873,7 +52872,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 5.0.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 5.0.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -77418,8 +77417,8 @@ WP_PACKEN_PY = _zd('639ve_daten_unterlagen/WP_PACKEN_PY', "")
 
 
 
-GEH7_PIN = {'tag': 'geh7-beta-2', 'datei': 'MoveEye_Gehaeuse_v7_Beta.zip', 'groesse': 25379445, 'sha256': 'c5d467a615c438682250a9d41f8f1cb8a095043cbd546de0fa86b3fa441875b1', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-2/MoveEye_Gehaeuse_v7_Beta.zip'}
-GEH7_GLB = {'datei': 'gehaeuse_v7_beta.glb', 'groesse': 4581076, 'sha256': '8e217d6f9ee2144740f885cdf7536dfc7512d19a94c7e1058eb2d461606ca7e6', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-2/gehaeuse_v7_beta.glb'}
+GEH7_PIN = {'tag': 'geh7-beta-3', 'datei': 'MoveEye_Gehaeuse_v7_Beta.zip', 'groesse': 25379445, 'sha256': 'c5d467a615c438682250a9d41f8f1cb8a095043cbd546de0fa86b3fa441875b1', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-3/MoveEye_Gehaeuse_v7_Beta.zip'}
+GEH7_GLB = {'datei': 'gehaeuse_v7_beta.glb', 'groesse': 6256080, 'sha256': 'f377999593feadb21033b748d4121cc312037b32c71e112877d56404839f5729', 'url': 'https://github.com/DonElektro/MotionWatch/releases/download/geh7-beta-3/gehaeuse_v7_beta.glb'}
 GEH7_BETA = json.loads(_zd('639vg_daten_v7_beta/GEH7_BETA', '{}'))
 GEH7_M3 = json.loads(_zd('639vg_daten_v7_beta/GEH7_M3', '{}'))
 
