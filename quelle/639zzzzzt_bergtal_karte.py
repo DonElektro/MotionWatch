@@ -5,7 +5,7 @@
 #@ Überschreibt: kh_line (639zzx), kq_page (639zzzzo), kt_row (639zzx), simvals_take (639zb)
 #@ Startet: –
 #@ Tests: werkzeuge/bergkarte_test.gd, werkzeuge/bergkarte_test.py, werkzeuge/karte_vollbild_test.py, bergkarte_selftest
-#@ Entscheide: Schalter «Schweiz | Bergtal» auf /karte, Paket ohne Schweizer Karte (Besitzer 21.11.2026)
+#@ Entscheide: Schalter «Schweiz | Bergtal» auf /karte, Paket ohne Schweizer Karte (Besitzer 21.11.2026); Live-Daten nur neu zeichnen, wenn sie sich geändert haben (Besitzer 16.12.2026 11:12, MoveEye 5.0.1)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (21.11.2026, freigegeben):
 #   * Wo: /karte bekommt oben den Schalter «🗺 Schweiz | ⛰ Bergtal» (pro Browser gemerkt, mw-kq-welt; ?welt=berg|ch). Ohne
@@ -902,7 +902,8 @@ BK_JS = r"""
     clearTimeout(liveTm); liveTm = setTimeout(poll, 1500); if (document.hidden) return;
     fetch(PRE + "/api/karte/berg?live=1", {cache: "no-store"}).then(r => r.json()).then(j => {
       BK.sim = !!j.sim; const g = JSON.stringify(j.geheim || EMPTY); if (g !== BK.gs) { BK.gs = g; BK.geheim = j.geheim; applyGeheim(); }
-      paintLive(j); }).catch(() => {});
+      const k = JSON.stringify([j.sim, j.live, j.secrets, j.found, !!BK.admin, !!(map && map.getSource("bk-live"))]);   // 5.0.1: only when something changed
+      if (k !== BK.ls) { BK.ls = k; paintLive(j); } }).catch(() => {});
   }
   function legend() {
     const d = el("div", "kq-leg bk-leg");

@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-16 11:14",
+ "generated": "2026-12-16 12:05",
  "versions": [
   {
-   "version": "5.0.0",
-   "file": "webcam_bewegung_5_0_0.py",
+   "version": "5.0.1",
+   "file": "webcam_bewegung_5_0_1.py",
    "url": "",
-   "sha256": "4c8977bcf3329b479e2d3af25e35ad27f84af3dd38fd6615c8c7bb1cb9b5f3db",
-   "date": "2026-12-16 07:24",
-   "notes": "Karten: offene Karte hebt sich ab (blauer Rahmen, Zeilen auf dunklerer Fläche) in Einstellungen und Schutz; Mehr ab «Fragen & Assistenten» und Mehr › Werkzeuge als Karten",
-   "size": 4038809,
-   "sig": "5270eb68174a0542979c2ec7bd1838828e8b36520bf36e603f86a322f22b709cc86ba04c432c34da3e287939f5816e7fbc7dd470da52ad6280f5c21651a6a905",
+   "sha256": "ae14231983ded1c226f13b08fe9054df24100c593157126b702ef878f396a04c",
+   "date": "2026-12-16 12:05",
+   "notes": "Bauen › Gehäuse v7 Beta: 3D-Vorschau feiner (Modell geh7-beta-3, Teile ohne Knitter, Druckdateien gleich); Bergtal-Karte: Live-Daten nur neu zeichnen, wenn sie sich geändert haben (weniger Rechenzeit auf Pi und Handy)",
+   "size": 4038673,
+   "sig": "603522f1c096743e9fde1c9fa23c8ddd710abf4c678f94ad06427db698da170675a054c5d5abc0c12382fa753224bfbd9671e50207919dfaf075cd93f0d70800",
    "data": {
-    "file": "moveeye_daten_5_0_0.zip",
+    "file": "moveeye_daten_5_0_1.zip",
     "url": "",
-    "sha256": "e0c2e86f9cb37512dc777eb3ff3006ac350e764a913a0b8388cb499d42099f2d",
-    "size": 26024097,
-    "sig": "ceb29f7acc6383e4192bbdbfb3b5b321e374f015eefdf061317fb3fbbad38f7ed20536695657384d34e3ec026564d540f5c40ecfb7ab1b4cdb1b27e9825cc50b"
+    "sha256": "60e84b51dbc1ac2dad5c3f5a67a30e3ee602db3a80ef798e0de4c3fe05b92bbd",
+    "size": 26024392,
+    "sig": "996d23be10f4b5a25e6dca64c28d9fb38274932be6dae35fba816885bbbf2dfaead3ac6088d673111dcded942d73fe340dfd44a8d114b90b22eab378ea59f20b"
    }
   },
   {
