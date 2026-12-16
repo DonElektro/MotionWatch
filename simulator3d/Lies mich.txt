@@ -495,7 +495,7 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
 NEU IN 3.107.0
-3.107.0: Bedienfeld – eine offene Karte hebt sich jetzt klar ab, gleich wie in MoveEye 4.100.0: blauer Rahmen (2 px), Titel und ▾ blau, die Einstellungen liegen auf einer dunkleren Fläche mit etwas Abstand zum Rand und einem blauen Strich links. Geschlossene Karten bleiben wie in 3.106.0. Nur das Aussehen: gleiche Gruppen, gleiche Reihenfolge, nichts entfernt. Fehler behoben: wechselt «Einfach / Experte» von aussen (Bedienermodus von MoveEye, Seite von MoveEye), zeigt der Knopf oben jetzt die richtige Wahl (vorher blieb «Einfach» blau).
+3.107.0: Bedienfeld – eine offene Karte hebt sich jetzt klar ab, gleich wie in MoveEye 5.0.0: blauer Rahmen (2 px), Titel und ▾ blau, die Einstellungen liegen auf einer dunkleren Fläche mit etwas Abstand zum Rand und einem blauen Strich links. Geschlossene Karten bleiben wie in 3.106.0. Nur das Aussehen: gleiche Gruppen, gleiche Reihenfolge, nichts entfernt. Fehler behoben: wechselt «Einfach / Experte» von aussen (Bedienermodus von MoveEye, Seite von MoveEye), zeigt der Knopf oben jetzt die richtige Wahl (vorher blieb «Einfach» blau).
 So testest du: Simulator starten → Bedienfeld nach unten scrollen → «Szene» antippen: blauer Rahmen, Titel blau, die Einstellungen auf der dunkleren Fläche mit dem blauen Strich links. Nochmals antippen → wieder wie vorher.
 
 NEU IN 3.106.0
