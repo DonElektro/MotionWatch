@@ -61,7 +61,9 @@ def main():
         return c
 
     def sauber(name, liste):
-        hits = sorted({t.strip()[:160] for t in liste if isinstance(t, str) and V5.search(t)})
+        # 5.1.0: the number of the PROGRAM («Stand MoveEye 5.1.0», «…_Druck_5.1.0») is no case 5.x
+        prog = lambda t: re.sub(r"(MoveEye |MoveEye_Bauanleitung_|_Druck_)\d+\.\d+\.\d+", r"\1X.Y.Z", t)
+        hits = sorted({t.strip()[:160] for t in liste if isinstance(t, str) and V5.search(prog(t))})
         ok(not hits, "%s: kein Gehäuse 5.x (%d Texte)%s" % (name, len(liste), "".join("\n      » " + h for h in hits[:8])))
 
     # Selbstprüfung des Musters
