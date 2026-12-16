@@ -23,7 +23,7 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
-  * 4.100.0: Karten: offene Karte hebt sich ab (blauer Rahmen, Zeilen auf dunklerer Fläche) in Einstellungen und Schutz; Mehr ab
+  * 5.0.0: Karten: offene Karte hebt sich ab (blauer Rahmen, Zeilen auf dunklerer Fläche) in Einstellungen und Schutz; Mehr ab
     «Fragen & Assistenten» und Mehr › Werkzeuge als Karten
   * 4.99.0: Wetter: Reiter Temperatur (Karte), Tag antippen = Tagesansicht, Satellit lädt wieder; Schutz-Seite als Karten;
     Entwickler: Pi-Aufträge
@@ -89,10 +89,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_4_100_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_5_0_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_4_100_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_4_100_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_5_0_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_5_0_0.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -139,7 +139,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "4.100.0"
+APP_VERSION = "5.0.0"
 
 
 def default_data_dir():
@@ -291,8 +291,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_4_100_0.zip"
-ZD_SHA256 = "f14d1a1c956c776c8de6f10972aecfa06cc7edb2bcfe7119fedcaa0fd5eebf34"
+ZD_FILE = "moveeye_daten_5_0_0.zip"
+ZD_SHA256 = "e0c2e86f9cb37512dc777eb3ff3006ac350e764a913a0b8388cb499d42099f2d"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -52486,7 +52486,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 4.100.0")
+		self.root.title("MoveEye 5.0.0")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52873,7 +52873,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 4.100.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 5.0.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
