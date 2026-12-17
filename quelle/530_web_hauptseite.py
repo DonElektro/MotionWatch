@@ -1,9 +1,9 @@
 #@ MoveEye – Teil 530: Web: Hauptseite. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: WEB_PAGE (Hauptseite), SIMTOOLS_JS, SIMTUN_JS
+#@ Einstieg: WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz), SIMTOOLS_JS, SIMTUN_JS
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py
+#@ Tests: werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/ruhig_zeigen_test.py
 #@ Entscheide: eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
 #@   5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs-
 #@   bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator-
@@ -4800,6 +4800,7 @@ const fsChange = () => {                     // browser full screen ended (back 
 };
 document.addEventListener("fullscreenchange", fsChange);
 document.addEventListener("webkitfullscreenchange", fsChange);
+if (window.MWBAU && /^(settings|protect)$/.test(document.body.dataset.tab || "")) MWBAU.warte("seite");   // 639zzzzzzzzzzz: show the tab when it is built
 (async () => {
   applyHidden();
   if (!LANG || !THEME) {
@@ -4807,7 +4808,11 @@ document.addEventListener("webkitfullscreenchange", fsChange);
     catch (e) { LANG = LANG || "en"; THEME = THEME || "dark"; }
   }
   applyTheme(); applyI18n();
-  await build(); regroup(); applyHidden(); initSections(); if (START_GROUPS) allGroups(true); if (window.MWB) MWB.state(); refresh(); setInterval(refresh, 700);
+  let bau_ = false;                                       // 639zzzzzzzzzzz: «seite» is ready when the tab is built AND the first state is painted
+  try { await build(); regroup(); applyHidden(); initSections(); if (START_GROUPS) allGroups(true); if (window.MWB) MWB.state(); bau_ = true; }
+  finally { if (!bau_ && window.MWBAU) MWBAU.fertig("seite"); }
+  const r0_ = refresh(); setInterval(refresh, 700);
+  if (window.MWBAU && r0_ && r0_.finally) r0_.finally(() => MWBAU.fertig("seite"));   // (Schutz: the parts of #protect-box stand)
   setTimeout(() => setupWizard(false), 600);
 })();
 /*ALERTS*/

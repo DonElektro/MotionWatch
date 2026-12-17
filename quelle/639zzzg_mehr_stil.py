@@ -1,11 +1,11 @@
 #@ MoveEye – Teil 639zzzg: «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: _pf_639zzzg() (PAGE_FILTERS), ms_tx(); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
+#@ Einstieg: _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/glut_test.py, werkzeuge/karten_test.py, werkzeuge/live_sauber_test.py, werkzeuge/mehrstil_test.py,
 #@    werkzeuge/menue_faustregel_test.py, werkzeuge/menue_gruppen_test.py, ms_selftest, werkzeuge/lange_seiten_klappen_test.py,
-#@    werkzeuge/einst_karten_test.py
+#@    werkzeuge/einst_karten_test.py, werkzeuge/ruhig_zeigen_test.py
 #@ Entscheide: Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung,
 #@    nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite
 #@    (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
@@ -2127,6 +2127,7 @@ MS_JS = r"""<script>
 (function () {                                             // 639zzzg: «Mehr-Stil»
   if (window.msInit || !document.body) return; window.msInit = 1;
   const PAGE = window.MS_PAGE, CONF = (window.MS_CONF || {})[PAGE]; if (!CONF) return;
+  if (window.MWBAU) MWBAU.warte("ms");                     // 639zzzzzzzzzzz: the page shows when the rows stand (after the tab is built)
   const TX = window.MS_TX || {}, $ = s => document.querySelector(s);
   const L = () => { try { return (typeof LANG !== "undefined" && LANG) || document.documentElement.lang || "de"; } catch (e) { return "de"; } };
   const tr = k => ((TX[L()] || {})[k]) || ((TX.en || {})[k]) || k;
@@ -2435,7 +2436,9 @@ MS_JS = r"""<script>
   function tick() { if (!list && !build()) return; try { protectTop(); } catch (e) {}
     if (PAGE === "sim" || PAGE === "history" || PAGE === "cams" || PAGE === "live") rows.forEach(x => { const el = x.href ? null : target(x.id);   // the cards of the rows: out of sight, at hand for their page
       if (el && x !== cur && !el.closest("#ms-hide, #ms-page")) { const m = document.createComment("ms-home"); el.before(m); x.home = m; hideBox.appendChild(el); } });
-    paint(); }
+    paint(); if (window.MWBAU && MWBAU.wartet("ms") && !MWBAU.wartet("seite")) MWBAU.fertig("ms"); }
+  // 639zzzzzzzzzzz: the tab is built («seite») - build / paint the rows at once instead of waiting for the next tick (0.7 / 1 s; only while hidden)
+  document.addEventListener("mwbau", e => { if (e.detail === "seite" && window.MWBAU && MWBAU.wartet("ms")) tick(); });
   // 07.12.2026: #s=<topic> that only «Experte» shows (Morse & Funk, Simulator, Claude, Cloud, Homepage …): switch there first - like ?open= / ?setting= (530)
   function expertFor(v) {
     if (!window.MWB || !document.querySelector("#settings [data-key]")) return;

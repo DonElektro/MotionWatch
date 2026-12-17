@@ -23,6 +23,9 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 5.1.1: Seiten erscheinen ruhig: der Inhalt bleibt unsichtbar, bis Karten, Klappen und Mehr-Stil fertig umgebaut sind (kein
+    Flackern mit dem alten, langen Aufbau mehr), Kopfzeile und × sofort sichtbar, spätestens nach 2 s sichtbar; /protect wieder
+    ohne Längen-Ausnahme im Rundgang – Besitzer 17.12.2026
   * 5.1.0: Bauen › Verkabeln: Knöpfe «Pin-Belegung» / «Stromlaufplan» robuster (iPhone: Klick-Zuhörer, zuerst gebunden, eigenes
     Fenster mit × wenn die Hülle ablehnt, Hinweis wenn das Bild nicht lädt); Wetter: Zoomen auf allen Karten (zwei Finger,
     Doppeltipp, «⤢ zurück», Zoom bleibt beim Abspielen), Temperatur / Wind beim Hineinzoomen schärfer (Open-Meteo, sichtbarer
@@ -81,8 +84,6 @@ Features
     «Videos von GitHub» in die Zusatz-ZIP (Platz in der Hauptdatei)
   * 4.88.0: Bauen (Gehäuse v6): Kopf bewegen wie im Sim – Schieber «Schwenken» / «Neigen», Teile drehen um die echten
     Servo-Achsen, Rot bei Anstossen, «⟲ Grundstellung», mit Haube
-  * 4.87.0: ⛅ Wetter (ab Werk aus, mit Hinweis beim Einschalten): Regenradar, Satellit, Wind animiert, Vorhersage-Grafik, 7 Tage
-    Verlauf, Warnungen Gewitter / Regen naht / Frost / Hitze (Sturm wie bisher); Kachel unter Mehr › Unterwegs
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -91,10 +92,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_5_1_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_5_1_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_5_1_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_5_1_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_5_1_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_5_1_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -141,7 +142,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "5.1.0"
+APP_VERSION = "5.1.1"
 
 
 def default_data_dir():
@@ -293,8 +294,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_5_1_0.zip"
-ZD_SHA256 = "bce71ac7aa27a781025790d336b18c6ae852168b8cd350c6a7effcc733035f46"
+ZD_FILE = "moveeye_daten_5_1_1.zip"
+ZD_SHA256 = "28a98a6b9876e647277598739fb775d5a8efe636d452dea44750132699823cbb"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -52235,7 +52236,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 5.1.0")
+		self.root.title("MoveEye 5.1.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52619,7 +52620,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 5.1.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 5.1.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -59179,7 +59180,7 @@ App._refresh = _kr_tk_refresh
 
 
 
-INFO_PARTS = 422
+INFO_PARTS = 423
 INFO_START = "2026-10-16"
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -110989,6 +110990,46 @@ SELFTEST_EXTRA.append(("Log «who changed what»: lines, coalescing, secrets (63
 
 PAK_PY = _zd('639zzzzzzzzzzy_pi_auftraege_karte/PAK_PY', "")
 zd_exec(PAK_PY and "\n" * 16 + PAK_PY, "639zzzzzzzzzzy_pi_auftraege_karte.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+RZ_WARTE_MS = 2000
+
+RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body>main{visibility:hidden!important;opacity:0!important}}</style>"
+		   "<script>(function(){var D=document,H=D.documentElement;if(window.MWBAU)return;"
+		   "var w={},nd={},dcl=0,an=0,t0=Date.now(),n=0,end=0,kt=0;"
+		   "function zeig(g){if(an)return;an=1;var o=[];for(var x in w)if(w[x])o.push(x);H.classList.remove('mw-bau');H.setAttribute('data-mw-bau',g);"
+		   "if(o.length)H.setAttribute('data-mw-bau-offen',o.join(' '));B.ms=Date.now()-t0;}"
+		   "function pr(){if(an||!dcl)return;var k=++n;setTimeout(function(){if(k!==n||an)return;var x;"
+		   "for(x in w)if(w[x]===1)return;end=1;for(x in w)if(w[x])return;zeig('fertig');},0);}"
+		   "var B=window.MWBAU={warte:function(x,nach){if(an||(nach&&end&&(!kt||nd[x])))return;if(nach&&end)nd[x]=1;if(w[x]!==1)w[x]=nach?2:1;},"
+		   "fertig:function(x){w[x]=0;if(!an){kt=1;setTimeout(function(){kt=0;},0);try{D.dispatchEvent(new CustomEvent('mwbau',{detail:x}));}catch(e){}}pr();},"
+		   "wartet:function(x){return !!w[x];},ms:0};"
+		   "H.classList.add('mw-bau');"
+		   "D.addEventListener('DOMContentLoaded',function(){dcl=1;pr();});"
+		   "setTimeout(function(){zeig('rueckfall');},+window.MW_BAU_MAX_MS||" + str(RZ_WARTE_MS) + ");})();</script>")
+
+
+
+def _pf_rz(out, active, page):
+	if "<head>"in out and "id=\"mw-bau-css\""not in out:
+		out=out.replace("<head>","<head>"+RZ_HEAD,1)
+	return out
+
+
+PAGE_FILTERS.append(_pf_rz)
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

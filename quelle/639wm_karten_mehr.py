@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 639wm: Karten heben sich ab und «Mehr» als Karten (Besitzer 15.12.2026 23:18) – offene Karte mit 2 px Rahmen in Akzentblau, Titel und ▾ blau, die Zeilen auf einer dunkleren Fläche (8 px Abstand, abgerundet, 3 px blauer Strich links) in Einstellungen, Schutz (Karten ab «Bei Alarm») und den neuen Karten; Mehr › Übersicht ab «Fragen & Assistenten» und Mehr › Werkzeuge: jede Gruppe eine Karte wie die Einstellungen 4.97.1 (Symbol farbig / einfach, Titel, graue Zeile, ▸ / ▾, beim ersten Aufruf zu, gemerkt). «Unterwegs» bleibt Kacheln / Zeilen.
 #@ Thema: web, programm
-#@ Einstieg: _pf_km() (PAGE_FILTERS: Reiter settings / protect / more, Seite tools), _km_inject(), KM_CSS, KM_JS (window.KMCARDS);
+#@ Einstieg: _pf_km() (PAGE_FILTERS: Reiter settings / protect / more, Seite tools), _km_inject(), KM_CSS, KM_JS (window.KMCARDS; 5.1.1 meldet MWBAU «km», 639zzzzzzzzzzz);
 #@   Programmtext in der ZIP (KM_PY, zd_exec); braucht wkBind (639wa) über _lk_inject (639wl)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/karten_mehr_test.py
+#@ Tests: werkzeuge/karten_mehr_test.py, werkzeuge/ruhig_zeigen_test.py
 #@ Entscheide: (1) «Variante A + C» (Besitzer 15.12.2026 am Beispielbild, Codewort 23:18): offene Karte 2 px Rahmen Akzentblau, Titel und ▾
 #@   Akzentblau, Inhalt auf einer eine Stufe dunkleren Fläche, 8 px Abstand zum Kartenrand, abgerundet, 3 px blauer Strich links;
 #@   geschlossene Karten wie 4.97.1; gilt für Einstellungen, Schutz und Sim. (2) «ich möchte, dass du das auch unter Mehr übernimmst …
@@ -109,11 +109,14 @@ function hcard() {
   const b = document.createElement("div"); b.className = "kmb"; [...hc.children].filter(c => c.tagName !== "SUMMARY").forEach(c => b.appendChild(c));
   hc.appendChild(b); }
 let pend = 0;
-function run() { pend = 0; if (!window.wkBind) return;
+function run() { pend = 0; if (!window.wkBind) { if (window.MWBAU) MWBAU.fertig("km"); return; }
   try { document.body.classList.toggle("icplain", localStorage.getItem("mw-icons") === "plain"); } catch (e) {}
-  try { more(); tools(); hcard(); subs(); } catch (e) {} }
+  try { more(); tools(); hcard(); subs(); } catch (e) {} if (window.MWBAU) MWBAU.fertig("km"); }   // 639zzzzzzzzzzz: «fertig»
 window.KMCARDS = run;
-const go = () => { run(); new MutationObserver(() => { if (!pend) pend = setTimeout(run, 150); })
+if (window.MWBAU) MWBAU.warte("km");
+// 639zzzzzzzzzzz: the folds / cards of 639wl stand («lk») - at once, not 150 ms later (only while the page is hidden)
+document.addEventListener("mwbau", e => { if (e.detail === "lk" && document.documentElement.classList.contains("mw-bau")) { clearTimeout(pend); run(); } });
+const go = () => { run(); new MutationObserver(() => { if (!pend) { if (window.MWBAU) MWBAU.warte("km", 1); pend = setTimeout(run, 150); } })
   .observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "style", "class"]}); };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();

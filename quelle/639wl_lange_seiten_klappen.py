@@ -1,11 +1,11 @@
 #@ MoveEye – Teil 639wl: lange Seiten einklappbar (Besitzer 15.12.2026) – Anleitung (/help: Kapitel + Inhalt, Suchfeld öffnet Treffer, Sprünge #… öffnen das Ziel), Blinki (/blinki/steuern: Karten + Gruppen der Rechte-Liste), Einstellungen (/settings: die Gruppen der Zeilen, nicht «Schutz»; ab 4.97.1 jede Gruppe eine Karte mit Symbol, Titel, grauer Zeile und ▸ / ▾, «Selbstdiagnose» gleich), Morse (/morse: Karten) und Bauen (/build: «Teile ankreuzen», «Meine Ansicht» öffnet keine Werkstatt-Klappe mehr) mit demselben Baustein wie die Werkstatt (639wa: wkBind, ▸ / ▾, der Browser merkt sich auf / zu in localStorage «mwbau-zu», beim Drucken / PDF alles offen); beim ersten Aufruf alles zu. Gästeseite (/info) ab 4.97.1 wieder offen wie in 4.95.1.
 #@ Thema: web, programm
 #@ Einstieg: _pf_lk() (PAGE_FILTERS: Seiten mit <details data-lk> = Anleitung 540, Morse 639zzz, Blinki 639zzzzk_blinki_zzz_steuern;
-#@   Einstellungen = active «settings», Karten 4.97.1: gIcon() / GIC, icSpan + MWIC aus 530), LK_JS (window.LKFOLD), LK_CSS;
+#@   Einstellungen = active «settings», Karten 4.97.1: gIcon() / GIC, icSpan + MWIC aus 530), LK_JS (window.LKFOLD; 5.1.1 meldet MWBAU «lk», 639zzzzzzzzzzz), LK_CSS;
 #@   Programmtext in der ZIP (WL_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/lange_seiten_klappen_test.py, werkzeuge/einst_karten_test.py
+#@ Tests: werkzeuge/lange_seiten_klappen_test.py, werkzeuge/einst_karten_test.py, werkzeuge/ruhig_zeigen_test.py
 #@ Entscheide: «zu lange Seiten einklappbar machen: /help, /info (auch /info/), /blinki/steuern, /settings, /morse, /build; /karten und
 #@   /protect bleiben wie sie sind» (Besitzer 15.12.2026, Codewort 12:18); Vorbild «Passwort & Benutzer» 4.94.0 (▸ / ▾, Zustand im
 #@   Browser gemerkt, Druck / PDF alles offen, Zähler nur bei Listen); beim ersten Aufruf alle Bereiche zu; Anleitung: Suchfeld oben öffnet
@@ -143,10 +143,13 @@ function jump() {
   for (let p = x.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) { p.open = true; any = true; }
   if (any) setTimeout(() => x.scrollIntoView({block: "start"}), 60);
 }
-function run() { pend = 0; try { bindStatic(); msFold(); } catch (e) {} }
+function run() { pend = 0; try { bindStatic(); msFold(); } catch (e) {} if (window.MWBAU) MWBAU.fertig("lk"); }   // 639zzzzzzzzzzz: «fertig»
 let pend = 0;
+if (window.MWBAU) MWBAU.warte("lk");
+// 639zzzzzzzzzzz: the rows of the Mehr-Stil stand («ms») - fold them into cards at once, not 120 ms later (only while the page is hidden)
+document.addEventListener("mwbau", e => { if (e.detail === "ms" && document.documentElement.classList.contains("mw-bau")) { clearTimeout(pend); run(); } });
 const go = () => { run(); jump();
-  new MutationObserver(() => { if (!pend) pend = setTimeout(run, 120); }).observe(document.body, {childList: true, subtree: true}); };
+  new MutationObserver(() => { if (!pend) { if (window.MWBAU) MWBAU.warte("lk", 1); pend = setTimeout(run, 120); } }).observe(document.body, {childList: true, subtree: true}); };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 window.addEventListener("hashchange", jump);
 })();
