@@ -1,7 +1,8 @@
 #@ MoveEye – Teil 639zzzzzzzzzzz: Seiten ruhig zeigen (Besitzer 17.12.2026 13:44) – jede Seite von render_page hält ihren Inhalt (body > main) unsichtbar, bis ihr Umbau fertig ist (Karten, Klappen, Mehr-Stil …), dann erscheint sie auf einmal ohne Flackern; Kopfzeile und × bleiben sofort sichtbar; Rückfall: spätestens 2 s nach dem Seitenanfang trotzdem zeigen (auch bei JS-Fehler). Drucken / PDF unverändert. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: web, programm
 #@ Einstieg: _pf_rz() (PAGE_FILTERS: als erstes in <head>), RZ_HEAD (window.MWBAU: warte(name[, nach]) / fertig(name) / wartet(name));
-#@   melden: 530 («seite»: Einstellungen / Schutz gebaut), 639zzzg («ms»: Mehr-Stil), 639wl («lk»: Klappen / Karten), 639wm («km»: Karten Mehr)
+#@   melden: 530 («seite»: Einstellungen / Schutz gebaut + erster Zustand), 540 («seite»: Anleitung gebaut), 639zzzg («ms»: Mehr-Stil, nur wo er
+#@   Zeilen baut), 639wl («lk»: Klappen / Karten), 639wm («km»: Karten Mehr)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/ruhig_zeigen_test.py

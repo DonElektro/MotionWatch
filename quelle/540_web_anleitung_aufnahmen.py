@@ -1,9 +1,9 @@
 #@ MoveEye – Teil 540: Web: Anleitung, Aufnahmen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: medien, programm, web
-#@ Einstieg: HELP_PAGE, REC_PAGE, web_schema(), web_specs(), set_cfg(), SETTING_MOVED (verschobene Einstellung: nur Hinweis, 4.90.1)
+#@ Einstieg: HELP_PAGE (5.1.1: meldet MWBAU «seite», wenn die Anleitung gebaut ist, 639zzzzzzzzzzz), REC_PAGE, web_schema(), web_specs(), set_cfg(), SETTING_MOVED (verschobene Einstellung: nur Hinweis, 4.90.1)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/sicherheit_karte_test.py, werkzeuge/menue_faustregel_test.py, werkzeuge/lange_seiten_klappen_test.py
+#@ Tests: werkzeuge/sicherheit_karte_test.py, werkzeuge/menue_faustregel_test.py, werkzeuge/lange_seiten_klappen_test.py, werkzeuge/ruhig_zeigen_test.py
 #@ Entscheide: Anleitung nachgeführt (Besitzer 15.12.2026): Akku = Geekworm X1206 V2.0, UPS HAT nur ältere Geräte; Einrichtung über werkzeuge/einrichten.sh + docs/Einrichtung_Raspberry_Pi.md statt pip; «Mehr» nur Beispiele + «und weitere»; keine «(ab X.Y.Z)»-Vermerke
 HELP_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -576,8 +576,9 @@ function search() {
     }
   });
 }
+if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz: show the manual when it is built (language, chapters)
 (async () => {
-  await initAppearance(); buildHelp();
+  try { await initAppearance(); buildHelp(); } finally { if (window.MWBAU) MWBAU.fertig("seite"); }
   let tm = null; $("#q").addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(search, 150); });
   try { const v = await (await fetch("/api/version")).json(); $("#hfoot").textContent = t("MoveEye manual · version") + " " + v.version; } catch (e) {}
 })();

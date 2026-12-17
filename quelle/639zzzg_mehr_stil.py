@@ -2127,8 +2127,11 @@ MS_JS = r"""<script>
 (function () {                                             // 639zzzg: «Mehr-Stil»
   if (window.msInit || !document.body) return; window.msInit = 1;
   const PAGE = window.MS_PAGE, CONF = (window.MS_CONF || {})[PAGE]; if (!CONF) return;
-  if (window.MWBAU) MWBAU.warte("ms");                     // 639zzzzzzzzzzz: the page shows when the rows stand (after the tab is built)
   const TX = window.MS_TX || {}, $ = s => document.querySelector(s);
+  const anchorOf = () => PAGE === "settings" || PAGE === "protect" ? $("#settings") : (PAGE === "sim" ? $("#c-conn") : (PAGE === "cams" ? $("section.card:has(#btn-scan)")
+                   : (PAGE === "live" ? ($("#wt-card") && $("main>section")) : $("#statcard"))));
+  // 639zzzzzzzzzzz: the page shows when the rows stand (after the tab is built) - only where the rows have their place (not /gopro, /hp …)
+  try { if (window.MWBAU && anchorOf()) MWBAU.warte("ms"); } catch (e) {}   // (:has() unknown to an old browser: do not hold the page)
   const L = () => { try { return (typeof LANG !== "undefined" && LANG) || document.documentElement.lang || "de"; } catch (e) { return "de"; } };
   const tr = k => ((TX[L()] || {})[k]) || ((TX.en || {})[k]) || k;
   const tt = k => (typeof t === "function" ? t(k) : tr(k));
@@ -2226,8 +2229,7 @@ MS_JS = r"""<script>
   function build() {
     // Live (owner 30.11.2026): no rows any more - «Gehtest» is under Einstellungen › Erkennung (and Mehr), «Tipps & Tricks» under the
     // «?» on top (and Mehr › Hilfe); render_page does not add this layer to Live (_MS_ACTIVE). The branches for PAGE "live" stay unused.
-    const anchor = PAGE === "settings" || PAGE === "protect" ? $("#settings") : (PAGE === "sim" ? $("#c-conn") : (PAGE === "cams" ? $("section.card:has(#btn-scan)")
-                   : (PAGE === "live" ? ($("#wt-card") && $("main>section")) : $("#statcard"))));
+    const anchor = anchorOf();
     if (!anchor || !anchor.parentNode) return false;
     host = PAGE === "live" ? anchor : anchor.parentNode;
     // 15.12.2026 (owner, iPad: «Simulator-Seite komisch dargestellt»): the page Simulator is a 2-column grid (main.simp) for its old
@@ -2433,7 +2435,8 @@ MS_JS = r"""<script>
     if (!(bad || minor)) probs.hidden = true;
   }
   // ---- start: when the page has built its parts ----------------------------------------------------------------------------
-  function tick() { if (!list && !build()) return; try { protectTop(); } catch (e) {}
+  function tick() { if (!list && !build()) { if (window.MWBAU && MWBAU.wartet("ms") && !MWBAU.wartet("seite")) MWBAU.fertig("ms"); return; }   // nothing to build: do not hold the page
+    try { protectTop(); } catch (e) {}
     if (PAGE === "sim" || PAGE === "history" || PAGE === "cams" || PAGE === "live") rows.forEach(x => { const el = x.href ? null : target(x.id);   // the cards of the rows: out of sight, at hand for their page
       if (el && x !== cur && !el.closest("#ms-hide, #ms-page")) { const m = document.createComment("ms-home"); el.before(m); x.home = m; hideBox.appendChild(el); } });
     paint(); if (window.MWBAU && MWBAU.wartet("ms") && !MWBAU.wartet("seite")) MWBAU.fertig("ms"); }
