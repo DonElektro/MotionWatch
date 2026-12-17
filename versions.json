@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-17 02:11",
+ "generated": "2026-12-17 16:23",
  "versions": [
   {
-   "version": "5.1.0",
-   "file": "webcam_bewegung_5_1_0.py",
+   "version": "5.1.1",
+   "file": "webcam_bewegung_5_1_1.py",
    "url": "",
-   "sha256": "4276beb8057d2debb46a2d4d1d1dc09644274068e67836f735fff4d834cdeb60",
-   "date": "2026-12-17 02:11",
-   "notes": "Bauen › Verkabeln: Knöpfe «Pin-Belegung» / «Stromlaufplan» robuster (iPhone: Klick-Zuhörer, zuerst gebunden, eigenes Fenster mit × wenn die Hülle ablehnt, Hinweis wenn das Bild nicht lädt); Wetter: Zoomen auf allen Karten (zwei Finger, Doppeltipp, «⤢ zurück», Zoom bleibt beim Abspielen), Temperatur / Wind beim Hineinzoomen schärfer (Open-Meteo, sichtbarer Ausschnitt), Radar / Satellit nur vergrössert; OSM-Pakete: «Schweiz» statt «Schweiz und Liechtenstein»; aufgeräumt (Besitzer): ☰ «Einstellungsbereich», Chips «Bedienelemente» / «Simulator-Steuerung» auf Schutz und Einstellungen, «Camping / Sc",
-   "size": 3717453,
-   "sig": "834e1674f16c63d993ec1a888f1b495db16bca57b277aaf484b732529d809e1802eabeb82597c32e8cc2d6936ee824008366bf52262510634320b8d946a72700",
+   "sha256": "f963dad9401136ee1d5ed96d938beb492a479c7e374415597342cf2101cd36a4",
+   "date": "2026-12-17 16:23",
+   "notes": "Seiten erscheinen ruhig: der Inhalt bleibt unsichtbar, bis Karten, Klappen und Mehr-Stil fertig umgebaut sind (kein Flackern mit dem alten, langen Aufbau mehr), Kopfzeile und × sofort sichtbar, spätestens nach 2 s sichtbar; /protect wieder ohne Längen-Ausnahme im Rundgang – Besitzer 17.12.2026",
+   "size": 3719012,
+   "sig": "abadbcd16dee68661cdbe3865b652d620e64e8e1c4a06b610f15ff83990be5ca7d26eb9971d63099daa6147422ec5a83cc9dbc052e12f4b83e4519354f319506",
    "data": {
-    "file": "moveeye_daten_5_1_0.zip",
+    "file": "moveeye_daten_5_1_1.zip",
     "url": "",
-    "sha256": "bce71ac7aa27a781025790d336b18c6ae852168b8cd350c6a7effcc733035f46",
-    "size": 26305745,
-    "sig": "36eafae993474c09e65b0d822884cdf7fa3642f4ed5b940c37609d9a3a68cf160c1aeddd24d8a99cea2d83cf79d6a79e81e6dc409eeb3a78a968e2c6b655e302"
+    "sha256": "19fa8dde94e29aae425ec5c665960f3314f410867ba2cbc8ed02bf528caea7f4",
+    "size": 26311047,
+    "sig": "84f01b1d8d16685284f7d899067c3a0b32d42653db0a18b49c1782a751e93bf6a9a7ed8cd5436285bf5bbe78c3e148dcf11801773fed7790dcd4fade5b802409"
    }
   },
   {
