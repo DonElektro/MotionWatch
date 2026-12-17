@@ -10,7 +10,8 @@ der Hülle von MoveEye (MWFX.openFrame, wie aus «Mehr» geöffnet), liest den I
   (e) kein oder mehr als ein sichtbares × in einer Ansicht (in der Hülle zählt ihr ×)         -> Fehler
   (f) JavaScript-Fehler                                                                       -> Fehler
   (g) Seite / Menü (offenes Fenster) auf dem Handy länger als 3 Bildschirmhöhen               -> «ZU LANG» (blockiert nicht,
-      steht am Schluss als eigener Block; Claude meldet es dem Besitzer vor dem Release – Besitzer 15.12.2026)
+      steht am Schluss als eigener Block; Claude meldet es dem Besitzer vor dem Release – Besitzer 15.12.2026); zu lang
+      gemessen = nochmals messen, bis die Länge ruhig ist (Seiten, die sich nach dem Laden erst zusammenbauen, 17.12.2026)
 Grenzwerte (grosszügig, mit Kommentar): werkzeuge/durchklicken_grenzen.json. Warnungen blockieren nicht (Exit 0), Fehler schon
 (Exit 1). Bilder nur bei Funden: /tmp/durchklicken/ (für Helfer und Integrator – der Besitzer sieht sie nicht).
 
@@ -160,6 +161,22 @@ class Rundgang:
         self.funde.append((art, geraet, modus, seite, text, bild))
         print("%-7s %-8s %-6s %-28s %s" % (art, geraet, modus, seite[:28], text), flush=True)
 
+    # -- (g) measured too long: measure again until the length stays the same (17.12.2026, /settings «5,8 Bildschirme» since 5.0.2:
+    #    the page first shows the old cards and only ~0.5-1.5 s later (longer under load) the rows of the Mehr-Stil - 1,0 screens;
+    #    the Rundgang measured 0.9 s after «load», sometimes in between). Stable = same length (±5 %) in 5 readings 0.4 s apart (1.6 s), max 8 s.
+    def laenge_ruhig(self, doc, laenge):
+        werte, t_end = [laenge], time.time() + self.G.get("laenge_warten_s", 8.0)
+        while time.time() < t_end:
+            time.sleep(0.4)
+            try:
+                werte.append(doc.evaluate(PRUEF_JS, self.G)["laenge"])
+            except Exception:
+                break
+            l3 = [w["n"] for w in werte[-5:]]
+            if len(l3) == 5 and max(l3) - min(l3) <= 0.05 * max(l3):
+                break
+        return werte[-1]
+
     # -- the checks of one view; doc = page or frame
     def pruefen(self, pg, doc, geraet, modus, seite, xs_huelle=None, reiter=False, vergleich=None):
         self.ansichten += 1
@@ -179,6 +196,8 @@ class Rundgang:
                 self.fund("WARNUNG", pg, geraet, modus, seite, "(d) Inhalt nutzt nur %d %% der Breite" % round(r["breite"] * 100))
             if r["baender"]:
                 self.fund("WARNUNG", pg, geraet, modus, seite, "(d) leeres Band %s px hoch" % ", ".join(map(str, r["baender"][:3])))
+        if geraet == "handy" and modus == "direkt" and r.get("laenge") and r["laenge"]["n"] > G.get("laenge_max_bildschirme", 3.0):
+            r["laenge"] = self.laenge_ruhig(doc, r["laenge"])
         aus_ = G.get("laenge_ausnahmen") or {}
         if geraet == "handy" and modus == "direkt" and r.get("laenge") and r["laenge"]["n"] > G.get("laenge_max_bildschirme", 3.0) \
                 and (seite.rstrip("/") or "/") in {k.rstrip("/") or "/" for k in aus_ if not k.startswith("_")}:
