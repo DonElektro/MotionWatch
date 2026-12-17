@@ -4696,7 +4696,7 @@ Karte «📨 Pi-Aufträge» auf der Entwickler-Seite (Besitzer 15.12.2026 20:33)
 - Themen (CI): karte, pi-claude, programm
 - Tests: `werkzeuge/pi_auftraege_karte_test.py` · Selbsttest `pa_karte_selftest`
 
-### `639zzzzzzzzzzz_ruhig_zeigen.py` · 51 Zeilen
+### `639zzzzzzzzzzz_ruhig_zeigen.py` · 53 Zeilen
 Seiten ruhig zeigen (Besitzer 17.12.2026 13:44) – jede Seite von render_page hält ihren Inhalt (body > main) unsichtbar, bis ihr Umbau fertig ist (Karten, Klappen, Mehr-Stil …), dann erscheint sie auf einmal ohne Flackern; Kopfzeile und × bleiben sofort sichtbar; Rückfall: spätestens 2 s nach dem Seitenanfang trotzdem zeigen (auch bei JS-Fehler). Drucken / PDF unverändert.
 - Einstieg (Kopf): _pf_rz() (PAGE_FILTERS: als erstes in <head>), RZ_HEAD (window.MWBAU: warte(name[, nach]) / fertig(name) / wartet(name)); melden: 530 («seite»: Einstellungen / Schutz gebaut), 639zzzg («ms»: Mehr-Stil), 639wl («lk»: Klappen / Karten), 639wm («km»: Karten Mehr)
 - Entscheide (Kopf): «Einfachste Lösung, für alle Seiten» (Besitzer 17.12.2026 13:44, Codewort): im gemeinsamen Seitenkopf jede Seite unsichtbar, bis ihr Umbau fertig ist, Rückfall spätestens nach 2 s (auch bei JS-Fehler); die Umbau-Teile melden «fertig», Seiten ohne Umbau gleich nach dem Laden zeigen; nur den Inhalt verstecken, Kopfzeile / × sofort sichtbar; Drucken / PDF unverändert; kein Verhalten ändern, nichts entfernen; Pi-Fenster (Tk) nicht betroffen

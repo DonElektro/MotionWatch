@@ -121,19 +121,20 @@ def main():
             pg.goto(base + "/settings", wait_until="domcontentloaded")
             pg.wait_for_timeout(300)
             st = pg.evaluate("() => { const m = document.querySelector('body>main'), h = document.querySelector('body>header');"
-                             " return {an: document.documentElement.classList.contains('mw-bau'), main: getComputedStyle(m).visibility,"
+                             " return {an: document.documentElement.classList.contains('mw-bau'), main: getComputedStyle(m).opacity, pe: getComputedStyle(m).pointerEvents,"
                              " kopf: getComputedStyle(h).visibility, kh: h.getBoundingClientRect().height,"
                              " x: [...h.querySelectorAll('a,button')].some(e => e.getBoundingClientRect().height > 0)}; }")
-            ok(st["an"] and st["main"] == "hidden", "Rückfall: solange ein Teil wartet, ist der Inhalt unsichtbar")
+            ok(st["an"] and st["main"] == "0" and st["pe"] == "none", "Rückfall: solange ein Teil wartet, ist der Inhalt unsichtbar (opacity 0) und nicht antippbar")
+            ok(pg.evaluate("document.querySelector('body>main').innerText.trim().length") > 0, "Rückfall: innerText des Inhalts lesbar, auch solange er wartet (kein visibility:hidden)")
             ok(st["kopf"] == "visible" and st["kh"] > 0 and st["x"], "Rückfall: Kopfzeile mit ihren Knöpfen sofort sichtbar")
             pg.emulate_media(media="print")
-            ok(pg.evaluate("getComputedStyle(document.querySelector('body>main')).visibility") == "visible", "Drucken / PDF: Inhalt sichtbar (auch während des Wartens)")
+            ok(pg.evaluate("getComputedStyle(document.querySelector('body>main')).opacity") == "1", "Drucken / PDF: Inhalt sichtbar (auch während des Wartens)")
             pg.emulate_media(media="screen")
             pg.wait_for_function("() => !document.documentElement.classList.contains('mw-bau')", timeout=6000)
             info = pg.evaluate("() => ({bau: document.documentElement.dataset.mwBau, offen: document.documentElement.dataset.mwBauOffen || '', ms: MWBAU.ms})")
             ok(info["bau"] == "rueckfall" and "test-nie" in info["offen"].split(), "Rückfall gegriffen (%s, wartete: %s)" % (info["bau"], info["offen"]))
             ok(1800 <= info["ms"] <= 3000, "Rückfall nach ~2 s (%d ms nach dem Seitenanfang)" % info["ms"])
-            ok(pg.evaluate("getComputedStyle(document.querySelector('body>main')).visibility") == "visible", "Rückfall: Inhalt danach sichtbar")
+            ok(pg.evaluate("getComputedStyle(document.querySelector('body>main')).opacity") == "1", "Rückfall: Inhalt danach sichtbar")
             ctx.close()
 
             # 3. a JS error while loading: the page shows anyway
@@ -141,7 +142,7 @@ def main():
             pg.goto(base + "/help", wait_until="domcontentloaded")
             pg.wait_for_function("() => !document.documentElement.classList.contains('mw-bau')", timeout=6000)
             ok(any("Testfehler" in e for e in err), "JS-Fehler beim Laden ausgelöst")
-            ok(pg.evaluate("getComputedStyle(document.querySelector('body>main')).visibility") == "visible", "JS-Fehler: Seite trotzdem sichtbar")
+            ok(pg.evaluate("getComputedStyle(document.querySelector('body>main')).opacity") == "1", "JS-Fehler: Seite trotzdem sichtbar")
             ctx.close()
 
             # 4. in the hull of MoveEye: its × at once, the page inside appears
@@ -156,7 +157,7 @@ def main():
             fr = [f for f in pg.frames if f != pg.main_frame and "/settings" in f.url]
             ok(bool(fr), "Hülle: /settings im Rahmen geladen")
             if fr:
-                ok(fr[0].evaluate("() => !document.documentElement.classList.contains('mw-bau') && getComputedStyle(document.querySelector('body>main')).visibility === 'visible'"),
+                ok(fr[0].evaluate("() => !document.documentElement.classList.contains('mw-bau') && getComputedStyle(document.querySelector('body>main')).opacity === '1'"),
                    "Hülle: Seite im Rahmen erscheint (%s)" % fr[0].evaluate("document.documentElement.dataset.mwBau || ''"))
             ok(not err, "Hülle: keine JS-Fehler %s" % err[:2])
             ctx.close()

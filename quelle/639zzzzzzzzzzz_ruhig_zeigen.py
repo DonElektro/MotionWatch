@@ -12,6 +12,8 @@
 # ----------------------------------------------------------------------------
 # Ablauf im Browser (RZ_HEAD steht als erstes in <head>, vor jedem anderen Skript):
 #   1. <html> bekommt die Klasse «mw-bau»: body > main ist unsichtbar (nur am Bildschirm, @media screen - Druck / PDF wie bisher).
+#      Nur opacity:0 + pointer-events:none, NICHT visibility:hidden: sonst liefert innerText während des Wartens "" und Skripte
+#      (und Tests), die beim Laden Text lesen, sähen eine leere Seite (CI 17.12.2026: GoPro, Radio, Pi-System, Bauen).
 #   2. Ein Teil, der die Seite nach dem Laden umbaut, meldet sich mit MWBAU.warte("name") und danach mit MWBAU.fertig("name").
 #      Nachzügler (ein MutationObserver, der nach einer Änderung noch einmal umbaut: Klappen 639wl, Karten 639wm) melden sich mit
 #      MWBAU.warte("name", 1): sie zählen, solange ein Hauptteil wartet, und danach nur noch als Kette (gleich nach dem «fertig»
@@ -26,7 +28,7 @@
 # ----------------------------------------------------------------------------
 RZ_WARTE_MS = 2000
 
-RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body>main{visibility:hidden!important;opacity:0!important}}</style>"
+RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body>main{opacity:0!important;pointer-events:none!important}}</style>"
            "<script>(function(){var D=document,H=D.documentElement;if(window.MWBAU)return;"
            "var w={},nd={},dcl=0,an=0,t0=Date.now(),n=0,end=0,kt=0;"
            "function zeig(g){if(an)return;an=1;var o=[];for(var x in w)if(w[x])o.push(x);H.classList.remove('mw-bau');H.setAttribute('data-mw-bau',g);"

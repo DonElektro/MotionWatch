@@ -295,7 +295,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_1_1.zip"
-ZD_SHA256 = "28a98a6b9876e647277598739fb775d5a8efe636d452dea44750132699823cbb"
+ZD_SHA256 = "c7ae178efd3b411a650384841bd768d5605acbe29383256e114dc732ccc2ef26"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -111005,9 +111005,11 @@ zd_exec(PAK_PY and "\n" * 16 + PAK_PY, "639zzzzzzzzzzy_pi_auftraege_karte.py")
 
 
 
+
+
 RZ_WARTE_MS = 2000
 
-RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body>main{visibility:hidden!important;opacity:0!important}}</style>"
+RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body>main{opacity:0!important;pointer-events:none!important}}</style>"
 		   "<script>(function(){var D=document,H=D.documentElement;if(window.MWBAU)return;"
 		   "var w={},nd={},dcl=0,an=0,t0=Date.now(),n=0,end=0,kt=0;"
 		   "function zeig(g){if(an)return;an=1;var o=[];for(var x in w)if(w[x])o.push(x);H.classList.remove('mw-bau');H.setAttribute('data-mw-bau',g);"
