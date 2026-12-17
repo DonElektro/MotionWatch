@@ -294,7 +294,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_1_0.zip"
-ZD_SHA256 = "7c1d8fb4f187b9e6940ef077ef2eb375c2608650057672c6397935544db1da40"
+ZD_SHA256 = "bce71ac7aa27a781025790d336b18c6ae852168b8cd350c6a7effcc733035f46"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -52371,8 +52371,33 @@ class App:
 		self.video_only=not self.video_only;self._rebuild()
 
 	def _view_menu(self,x=None,y=None):
-		""
-		return None
+		kw=dict(tearoff=0,bg=C["panel"],fg=C["txt"],activebackground=C["acc"],activeforeground="#ffffff",
+				  selectcolor=C["acc"],bd=1,relief="solid",font=("DejaVu Sans",10))
+		m=tk.Menu(self.root,**kw)
+		self.view_vars={}
+		for g in VIEW_GROUPS:
+			sub=tk.Menu(m,**kw)
+			for grp,key,label in VIEW_ITEMS:
+				if grp==g:
+					v=tk.BooleanVar(value=self.is_shown(key));self.view_vars[key]=v
+					sub.add_checkbutton(label=tr(label),variable=v,command=lambda k=key,vv=v:self.set_hidden(k,not vv.get()))
+			m.add_cascade(label=tr(g),menu=sub)
+		m.add_separator()
+		icv=tk.StringVar(master=self.root,value=tk_icons());self._mwbar_icv=icv
+		icm=tk.Menu(m,**kw)
+		icm.add_radiobutton(label="🎨 "+tr("Symbols coloured"),variable=icv,value="color",command=lambda:self._set_icons("color"))
+		icm.add_radiobutton(label="◯ "+tr("plain"),variable=icv,value="plain",command=lambda:self._set_icons("plain"))
+		m.add_cascade(label=tr("Symbols"),menu=icm)
+		m.add_command(label=tr("Settings")+"   (Ctrl+B)",command=self.toggle_sidebar)
+		m.add_command(label=tr("Show all"),command=self.show_all)
+		if self.tab=="live":
+			m.add_command(label="◫ "+tr("View of the live page …"),command=self._tkv_dialog)
+		if x is None:
+			x,y=self.root.winfo_pointerx(),self.root.winfo_pointery()
+		try:
+			m.tk_popup(x,y)
+		finally:
+			m.grab_release()
 
 	def _style(self):
 		s=ttk.Style(self.root);s.theme_use("clam")
@@ -73628,6 +73653,7 @@ App._kopf_fold = _kopf_fold
 App._kopf_dev = _kopf_dev
 App._kopf_open = _kopf_open
 App._kopf_overflow = _kopf_overflow
+App._view_menu_alt = App._view_menu
 
 App._view_menu = _kopf_view_menu
 

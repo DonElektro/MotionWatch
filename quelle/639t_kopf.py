@@ -591,6 +591,7 @@ App._kopf_fold = _kopf_fold
 App._kopf_dev = _kopf_dev
 App._kopf_open = _kopf_open
 App._kopf_overflow = _kopf_overflow
+App._view_menu_alt = App._view_menu              # the old cascade menu (570) - everything of it is in the new ☰ too
 # wraps: App._view_menu
 App._view_menu = _kopf_view_menu
 
