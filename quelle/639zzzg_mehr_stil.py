@@ -2443,7 +2443,9 @@ MS_JS = r"""<script>
       if (el && x !== cur && !el.closest("#ms-hide, #ms-page")) { const m = document.createComment("ms-home"); el.before(m); x.home = m; hideBox.appendChild(el); } });
     paint(); if (window.MWBAU && MWBAU.wartet("ms") && !MWBAU.wartet("seite")) MWBAU.fertig("ms"); }
   // 639zzzzzzzzzzz: the tab is built («seite») - build / paint the rows at once instead of waiting for the next tick (0.7 / 1 s; only while hidden)
-  document.addEventListener("mwbau", e => { if (e.detail === "seite" && window.MWBAU && MWBAU.wartet("ms")) tick(); });
+  document.addEventListener("mwbau", e => { if (e.detail === "seite" && window.MWBAU && MWBAU.wartet("ms")) tick();
+    else if (list && /^(mz|pl)$/.test(e.detail)) tick(); });   // 18.12.2026: late cards are there (mz: /api/zentral 639zzzzzzzzz, pl: «Platz» 537) -
+                                                                // their rows before the page shows
   // 07.12.2026: #s=<topic> that only «Experte» shows (Morse & Funk, Simulator, Claude, Cloud, Homepage …): switch there first - like ?open= / ?setting= (530)
   function expertFor(v) {
     if (!window.MWB || !document.querySelector("#settings [data-key]")) return;

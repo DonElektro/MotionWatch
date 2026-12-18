@@ -17,7 +17,8 @@ Prüft (Grenzen grosszügig, damit ein belasteter Rechner nicht wackelt – es g
      (web_texts() läuft pro web_schema()-Aufruf nur einmal)
   2. Browser (Handy 390 × 844, wie der Rundgang): /settings und /protect – Median aus 3 Aufrufen bis sichtbar (MWBAU «fertig»,
      nicht Rückfall) unter --grenze-ms; build() fragt Auslöser / Zeitplan / Einfach gleichzeitig (alle drei gestartet, bevor die
-     erste Antwort da ist); die Seite hat ihre Zeilen (Mehr-Stil) und Karten; keine JS-Fehler
+     erste Antwort da ist); die Seite hat ihre Zeilen (Mehr-Stil) und Karten; alle Zeilen schon beim Erscheinen da (keine
+     kommt später: «Unterseiten» 639zzzzx, Karten von /api/zentral 639zzzzzzzzz); keine JS-Fehler
   3. Seiten-Einblenden: <main> hat auf Seiten mit Reitern die Animation mwPageIn wie vorher (header:has(>nav.nav)~main)
 """
 import argparse
@@ -128,6 +129,13 @@ def main():
                 ok(st["rows"] > 5, "%s: Zeilen des Mehr-Stils da (%d sichtbar)" % (s, st["rows"]))
                 ok(st["cards"] > 5, "%s: Karten der Einstellungen gebaut (%d)" % (s, st["cards"]))
                 ok(st["anim"] == "mwPageIn", "%s: <main> blendet ein wie vorher (animation %s)" % (s, st["anim"]))
+                # no row comes later than the page (before: «Unterseiten» up to 1.5 s, Blinki / Claude / Cloud / Homepage ~1 s later)
+                pg.goto(base + s, wait_until="commit")
+                pg.wait_for_function("() => document.documentElement.dataset.mwBau", timeout=15000)
+                R = "() => [...document.querySelectorAll('#ms-list .mi')].filter(r => !r.hidden).map(r => r.dataset.ms)"
+                z0 = pg.evaluate(R); pg.wait_for_timeout(3500); z1 = pg.evaluate(R)
+                ok(z0 == z1, "%s: alle Zeilen schon da, wenn die Seite erscheint (%d; später dazu: %s, weg: %s)"
+                   % (s, len(z0), [x for x in z1 if x not in z0], [x for x in z0 if x not in z1]))
                 ok(not err, "%s: keine JS-Fehler %s" % (s, err[:2]))
             # 3. a page with tabs other than the main page: the same fade-in
             pg.goto(base + "/more"); pg.wait_for_timeout(800)
