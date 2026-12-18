@@ -4,7 +4,9 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/almanach_test.py, werkzeuge/gaesteseite_v2_test.py
-#@ Entscheide: in der Hülle von «Mehr» bleibt die eigene Leiste sichtbar, ohne eigenes ✕ / «‹ Mehr» (Besitzer 13.12.2026)
+#@ Entscheide: in der Hülle von «Mehr» bleibt die eigene Leiste sichtbar, ohne eigenes ✕ / «‹ Mehr» (Besitzer 13.12.2026); neue Artikel und Kapitel «Winter»
+#@    (Besitzer 18.12.2026 18:05); die Seite in der Sprache von MoveEye: __TX__ / T() für die Texte der Seite, Artikel mit deutschem Titel als Schlüssel,
+#@    Hinweis auf Rätoromanisch, Fusszeile «übersetzt, nicht geprüft» (639zzu_almanach_sprachen, Besitzer 18.12.2026 18:16)
 # ---- Überlebens-Almanach (2.95.54): tips and tricks for camping in Switzerland, to look up or to read in the evening;
 # offline on the device (/almanach/, also for guests in the same Wi-Fi), «Tipp des Abends» on the TV view. ----
 # Überlebens-Almanach für MoveEye: Kapitel -> Artikel. Text: Absätze mit Leerzeile, Listenpunkte mit "- ".
@@ -45,6 +47,21 @@ Für den Helikopter: Beide Arme schräg hoch wie ein Y bedeutet YES = «Ja, wir 
 Atmet die Person nicht normal: sofort 144 und wiederbeleben. 30 Mal in der Mitte der Brust drücken, 5–6 cm tief, 100 bis 120 Mal pro Minute, dann 2 Beatmungen – oder ohne Beatmung einfach weiterdrücken. Ist ein Defibrillator (AED) da: einschalten und den Anweisungen folgen.
 
 Das lernt man am besten in einem Kurs, zum Beispiel bei einem Samariterverein."""),
+  ("Wiederbelebung (Herzdruckmassage)", """Für eine Person, die nicht reagiert und nicht normal atmet (keine Atmung oder nur vereinzelte, schnappende Atemzüge).
+
+- Laut ansprechen, an den Schultern fassen. Keine Reaktion: laut um Hilfe rufen.
+- Sofort 144 anrufen, Lautsprecher an – die Notrufzentrale kann dich am Telefon anleiten. Jemanden einen Defibrillator (AED) holen lassen.
+- Die Person flach auf den Rücken legen, auf harten Untergrund.
+- Den Handballen auf die Mitte der Brust legen, die andere Hand darauf. Arme gestreckt, Schultern senkrecht über den Händen.
+- Fest und schnell drücken: 5–6 cm tief, 100 bis 120 Mal pro Minute. Nach jedem Druck die Brust ganz entlasten. Möglichst ohne Pausen.
+- Wer es gelernt hat: nach 30 Mal Drücken 2 Mal beatmen (30:2). Wer nicht beatmen kann oder will: ohne Pause weiterdrücken.
+- Ist der AED da: einschalten und genau seinen Anweisungen folgen.
+- Sind mehrere Helfer da: etwa alle 2 Minuten ablösen – Drücken ermüdet, und müde drückt man zu wenig tief. Rasch wechseln.
+- Weitermachen, bis der Rettungsdienst übernimmt oder die Person wieder normal atmet. Atmet sie wieder: stabile Seitenlage, Atmung weiter beobachten.
+
+Bei Kindern etwa ein Drittel der Brustkorbhöhe tief drücken.
+
+Der einzige Fehler ist, nichts zu tun. Sicher wird man in einem Kurs (BLS-AED), zum Beispiel bei einem Samariterverein."""),
   ("Blutungen", """Stark blutende Wunden: sofort fest auf die Wunde drücken – mit allem, was gerade da ist (sauberes Tuch, Verband, notfalls die Hand). Wenn es geht, den blutenden Arm oder das Bein dabei hochhalten.
 
 Bei starker Blutung sofort 144 anrufen oder jemanden damit beauftragen. Einen kräftigen Druckverband anlegen und weiter drücken, bis Hilfe da ist."""),
@@ -55,6 +72,37 @@ Bei starker Blutung sofort 144 anrufen oder jemanden damit beauftragen. Einen kr
 - Danach mit einem trockenen, sauberen Verband abdecken.
 
 Bei schweren oder grossen Verbrennungen und bei Kindern: 144 anrufen. Im Zweifel die Wunde ärztlich zeigen."""),
+  ("Verstauchung und Knochenbruch", """Anzeichen für einen Bruch: starke Schmerzen, Schwellung, Bluterguss; der Arm oder das Bein lässt sich nicht bewegen oder liegt unnatürlich. Eine Verstauchung sieht oft ähnlich aus – im Zweifel wie einen Bruch behandeln.
+
+- Den verletzten Körperteil möglichst wenig bewegen und ruhigstellen – in der Lage, die am wenigsten schmerzt.
+- Den Knochen nie selbst gerade richten oder einrenken.
+- Behelfsmässig schienen: zwei steife Gegenstände (Stöcke, Äste, zusammengerollte Isomatte oder Zeitung) gut gepolstert seitlich anlegen. Die Schiene reicht über das Gelenk oberhalb und unterhalb der Verletzung. Mit Dreiecktuch, Binde oder Schnur festbinden – nicht direkt über der Bruchstelle und nicht abschnüren.
+- Finger oder Zehen frei lassen: werden sie kalt, blass, blau oder taub, die Bänder lockern.
+- Einen verletzten Arm mit einem Dreiecktuch am Körper tragen.
+- Offener Bruch (Wunde, Knochen sichtbar): steril abdecken, nichts hineindrücken.
+- Verstauchung oder Prellung – PECH: Pause (ruhigstellen), Eis (kühlen, nie direkt auf die Haut, ein Tuch dazwischen), Compression (elastische Binde, nicht zu fest), Hochlagern.
+
+144 anrufen bei einem vermuteten Bruch an Bein, Becken oder Wirbelsäule, bei einem offenen Bruch, wenn die Person nicht selbst gehen kann oder blass und kaltschweissig wird (Schock). Im Gelände: Rega 1414. Schmerzen im Nacken oder Rücken nach einem Sturz: die Person nicht bewegen, den Kopf ruhig halten, 144."""),
+  ("Kopfverletzung und Schock", """Nach einem Schlag auf den Kopf oder einem Sturz: die Person hinsetzen oder hinlegen lassen und nicht allein lassen. Kurze Bewusstlosigkeit, Erinnerungslücken, Schwindel, Übelkeit oder Kopfschmerzen deuten auf eine Gehirnerschütterung – ärztlich abklären lassen.
+
+Sofort 144 bei diesen Warnzeichen – auch wenn sie erst Stunden später kommen (meist in den ersten 24 Stunden):
+
+- starke Schläfrigkeit, schwer zu wecken, Bewusstlosigkeit
+- Kopfschmerzen, die schnell stärker werden
+- wiederholtes Erbrechen
+- Verwirrung, Sprachstörungen, ungewöhnliches Verhalten
+- Krampfanfall
+- Taubheit oder Schwäche in einem Körperteil, Seh-, Hör- oder Gleichgewichtsstörungen
+
+Schmerzen im Nacken: den Kopf nicht bewegen. Bewusstlos, atmet aber normal: stabile Seitenlage. Atmet nicht normal: Wiederbelebung.
+
+Schock: Nach einem Unfall, starkem Blutverlust oder einer schweren allergischen Reaktion kann der Kreislauf versagen. Anzeichen: blasse, kühle Haut, kalter Schweiss, schneller Puls, schnelle Atmung, Unruhe oder Verwirrtheit.
+
+- 144 anrufen.
+- Blutungen stillen, die Person flach hinlegen.
+- Vor Kälte und Hitze schützen: zudecken, gegen den Boden isolieren.
+- Nichts zu essen und nichts zu trinken geben.
+- Beruhigen, nicht allein lassen, Atmung und Bewusstsein immer wieder prüfen."""),
   ("Erste-Hilfe-Set für das Camping", """- Pflaster in mehreren Grössen, sterile Kompressen, zwei Gazebinden, elastische Binde
 - Desinfektionsmittel, Zeckenzange oder -karte, Pinzette, Schere
 - Rettungsdecke, Einweghandschuhe, Dreiecktuch
@@ -109,12 +157,35 @@ Bise: kalter Nordostwind im Mittelland, vor allem am Genfersee und im Seeland. F
 - Vor weiterem Auskühlen schützen: aus Wind und Nässe, zudecken (Schlafsack, Rettungsdecke, Jacken) und gegen den kalten Boden isolieren (Isomatte, Rucksack, Äste).
 - Nicht zu lange warten mit dem Alarm – besonders in der kalten Jahreszeit: 144 oder Rega 1414.
 - Ist die Person verwirrt, sehr schläfrig oder bewusstlos, ist es ein Notfall."""),
+  ("Erfrierungen", """Bei Kälte und Wind erfrieren zuerst Finger, Zehen, Nase, Ohren und Wangen. Nasse Kleider, enge Schuhe und Erschöpfung machen es schlimmer.
+
+Erkennen: Die Haut wird weiss oder gräulich und gefühllos. Geht die Erfrierung tiefer, schwillt die Haut an und bildet Blasen; ganz tief ist sie hart und kalt. Oft merkt man es selbst nicht – schaut einander ins Gesicht.
+
+- Zuerst an Unterkühlung denken: aus Wind und Kälte, warm einpacken. Ist die Person wach, etwas Warmes zu trinken geben.
+- Langsam mit Körperwärme aufwärmen: kalte Hände in die Achselhöhlen, kalte Füsse an den Bauch einer anderen Person. Wo es geht, in Wasser, das sich angenehm warm anfühlt (etwa 37–39 °C, nicht heiss). Das Aufwärmen kann stark schmerzen.
+- Nicht reiben, nicht mit Schnee einreiben, nicht massieren.
+- Keine direkte Hitze: nicht ans Feuer, kein Heizkissen – die Person spürt nicht, wenn sie sich verbrennt.
+- Nicht auftauen, wenn die Stelle danach wieder gefrieren könnte: erneutes Gefrieren schadet mehr. Dann erst an einem warmen, sicheren Ort aufwärmen.
+- Blasen nicht aufstechen, locker und trocken abdecken.
+
+Jede Erfrierung mit Blasen, Verfärbung oder Gefühllosigkeit gehört zum Arzt. Im Gebirge: 144 oder Rega 1414."""),
   ("Hitze und Sonne", """Hitzschlag: Die Haut ist heiss oder gerötet, trocken oder feucht; dazu können Benommenheit, Erbrechen und eine erhöhte Körpertemperatur kommen. Ein Hitzschlag ist lebensgefährlich – sofort 144.
 
 - An einen kühleren Ort bringen, enge Kleider lockern.
 - Kühle, feuchte Tücher auflegen, Luft zufächeln. Wenn nötig schneller kühlen: kalte Umschläge an Nacken, Achseln, Leisten, Hand- und Fussgelenken.
 - Ist die Person bei Bewusstsein: kühles Wasser in kleinen Schlucken trinken lassen.
 - Vorbeugen: Hut, viel trinken, in der Mittagshitze Pause, Sonnenschutz."""),
+  ("Höhenkrankheit", """Ab etwa 2400 m über Meer kann jeder höhenkrank werden – auch gut Trainierte. Die Beschwerden kommen meist 6 bis 10 Stunden nach dem Aufstieg, oft in der ersten Nacht.
+
+Anzeichen: Kopfschmerzen, dazu Übelkeit, Appetitlosigkeit, Schwindel, Müdigkeit, Schwäche oder schlechter Schlaf.
+
+Die wichtigste Regel: Wer in der Höhe krank ist, steigt nicht höher.
+
+- Leichte Beschwerden: auf gleicher Höhe bleiben, ausruhen, genug trinken – erst weiter, wenn es ganz vorbei ist.
+- Wird es nicht besser oder schlimmer: absteigen. 500 bis 1000 m tiefer hilft meist rasch.
+- Notfall – sofort absteigen, nie allein, und Hilfe holen (144 / Rega 1414): Verwirrtheit, unsicherer, torkelnder Gang, Atemnot schon in Ruhe, Husten mit Rasseln oder Brodeln, blaue Lippen.
+
+Vorbeugen: langsam aufsteigen. Über 3000 m pro Tag höchstens etwa 500 m höher schlafen und alle 3 bis 4 Nächte einen Ruhetag einlegen. Die Schlafhöhe zählt mehr als der höchste Punkt des Tages. In der Schweiz betrifft das vor allem Nächte in hoch gelegenen Hütten."""),
   ("Schlangen in der Schweiz", """In der Schweiz gibt es acht Schlangenarten; nur zwei sind giftig: die Aspisviper und die Kreuzotter. Sie leben vor allem an sonnigen Hängen im Jura und in den Alpen, im Mittelland kommen sie praktisch nicht vor.
 
 Vipern haben eine schlitzförmige Pupille, die harmlosen Nattern eine runde. Farbe und Zeichnung sind bei allen Arten sehr verschieden und taugen nicht zum Erkennen. Eine einheimische Schlange, die länger als 90 cm ist, ist sicher harmlos. So nah muss aber niemand hingehen: nicht anfassen, der Schlange den Fluchtweg frei lassen oder ruhig mit etwa 2 m Abstand vorbeigehen. Alle Schlangen sind in der Schweiz geschützt.
@@ -178,6 +249,35 @@ Mit einem Stock: einen Stock senkrecht in den Boden stecken und die Spitze seine
 - Merk dir markante Punkte: Gipfel, Seen, Kirchtürme, Strassen.
 - Ein Zettel mit Notfallnummern und der Adresse des Campingplatzes gehört in den Rucksack – falls der Akku leer ist.
 - Verlaufen? Stehen bleiben, nachdenken, zurück zum letzten bekannten Punkt. Im Nebel nicht weiter ins Unbekannte."""),
+  ("Kompass: Karte einnorden und Marschzahl", """Mit Karte und Kompass findest du die Richtung auch ohne Handy und ohne Sonne. Am einfachsten geht es mit einem Plattenkompass (durchsichtige Platte mit Drehring).
+
+Karte einnorden – die Karte so hinlegen, dass sie zur Landschaft passt:
+
+- Den Kompass flach auf die Karte legen, die lange Kante entlang einer senkrechten Linie des Kartengitters.
+- Karte und Kompass zusammen drehen, bis die rote Nadel parallel zu diesen Linien zum oberen Kartenrand zeigt (Norden).
+- Jetzt zeigt jeder Weg auf der Karte in dieselbe Richtung wie draussen.
+
+Marschzahl – eine Richtung von der Karte nehmen und ihr folgen:
+
+- Die Kante der Platte so auf die Karte legen, dass sie vom Standort zum Ziel führt; der Richtungspfeil zeigt zum Ziel.
+- Den Drehring drehen, bis seine Nordlinien parallel zum Kartengitter stehen und das N zum oberen Kartenrand zeigt. Am Ring die Gradzahl ablesen: das ist die Marschzahl.
+- Den Kompass waagrecht vor den Bauch halten und dich drehen, bis die rote Nadel genau im Nordpfeil des Rings liegt. Der Richtungspfeil zeigt jetzt die Marschrichtung.
+- Einen auffälligen Punkt in dieser Richtung anpeilen (Baum, Fels), hingehen, neu peilen.
+
+Missweisung: Die Nadel zeigt zum magnetischen Norden, nicht genau zum Kartennorden. In der Schweiz sind das zurzeit etwa 3° nach Osten – für Wanderungen meist vernachlässigbar (auf 1 km etwa 50 m). Handy, Messer, Metall und Stromleitungen lenken die Nadel ab: Abstand halten."""),
+  ("Wanderzeit rechnen", """Faustregel der Schweizer Wanderwege:
+
+- 4 km Weg: 1 Stunde.
+- Dazu pro 400 Höhenmeter hinauf: 1 Stunde.
+- Dazu pro 800 Höhenmeter hinunter: 1 Stunde.
+
+Die drei Zeiten zusammenzählen. Beispiel: 10 km, 600 m hinauf, 400 m hinunter: 2 h 30 + 1 h 30 + 30 Min. = 4 h 30.
+
+Das ist reine Gehzeit ohne Pausen. Mit Kindern, schwerem Rucksack, im Schnee oder weglos deutlich mehr rechnen. Eine Gruppe ist so schnell wie die Langsamste.
+
+Die gelben Wegweiser rechnen genauer, nach einer Formel des Bundes (auf flachem Weg 4,2 km pro Stunde, dazu je nach Steigung und Gefälle). Mit derselben Art Formel rechnet MoveEye die Wanderzeit der Touren auf der Karte. Vergleiche deine Zeit nach ein paar Wegweisern mit der angeschriebenen – dann weisst du, ob du schneller oder langsamer bist.
+
+Umkehrzeit: Lege vor dem Start fest, wann du spätestens umkehrst, damit du vor dem Eindunkeln zurück bist."""),
  ]),
  ("lager", "⛺", "Lagerplatz und Tiere", [
   ("Den Zeltplatz wählen", """- Leicht erhöht, nicht in einer Mulde (Kaltluft und Wasser sammeln sich dort).
@@ -185,6 +285,34 @@ Mit einem Stock: einen Stock senkrecht in den Boden stecken und die Spitze seine
 - Weg von Bachbetten – nach einem Gewitter kann ein Bach in Minuten anschwellen.
 - Eingang weg vom Wind, Zelt mit der schmalen Seite zum Wind.
 - Wildcampen ist in der Schweiz von Kanton zu Kanton verschieden geregelt, in Naturschutzgebieten und Wildruhezonen verboten. Über der Waldgrenze für eine Nacht oft geduldet – vorher erkundigen."""),
+  ("Hochwasser und Steinschlag beim Zeltplatz", """Der schönste Platz am Bach ist oft der gefährlichste. Ein Gewitter weiter oben im Tal kann einen Bach in Minuten anschwellen lassen – auch wenn es beim Zelt gar nicht regnet.
+
+- Nie im Bachbett, auf Kiesbänken oder knapp über dem Wasser zelten. Lieber deutlich höher als der Bach, mit einem Fluchtweg nach oben.
+- Angeschwemmtes Holz, Gras in den Büschen und kahle Kiesflächen zeigen, wie hoch das Wasser schon stand.
+- Schwemmkegel meiden: das fächerförmige Geröll unten an einem steilen Seitenbach. Dort kommen bei Starkregen Murgänge herunter – Schlamm und Steine, fast ohne Vorwarnung.
+- Warnzeichen: Das Wasser wird plötzlich trüb oder braun, steigt, trägt Holz mit; Rauschen oder Grollen bachaufwärts. Dann sofort weg vom Bach, seitlich den Hang hinauf – nicht dem Bach entlang flüchten.
+- Nicht unter Felswänden, in Rinnen oder am Fuss von Schutthalden zelten: Steine fallen vor allem bei Regen, Tauwetter und Frost. Frische, helle Steine ohne Flechten und Einschläge im Boden zeigen, dass hier Steine herunterkommen.
+- Nicht unter toten Bäumen oder dürren Ästen – Wind und Nässe brechen sie.
+- Vor der Nacht den Wetterbericht und die Gewitter- und Unwetterwarnungen ansehen."""),
+  ("Notunterkunft: Blache oder Tarp spannen", """Eine Blache (Tarp) mit Ösen und ein paar Schnüre geben schnell Schutz vor Regen, Wind und Sonne – als Notunterkunft oder als Vordach.
+
+- A-Form (Dach): Eine Schnur straff zwischen zwei Bäume spannen, etwa auf Hüfthöhe. Die Blache in der Mitte darüberlegen, beide Seiten schräg nach unten ziehen und mit Heringen oder Steinen festmachen. Schützt gut vor Regen; den Wind lässt man am besten auf ein schmales Ende treffen.
+- Lean-to (Pultdach): Eine Kante hoch an der Schnur oder an zwei Stöcken, die andere Kante tief am Boden. Die tiefe Seite zeigt gegen den Wind (Windseite), die offene Seite weg davon – dort sitzt man geschützt.
+- Die Ecken mit Spannknoten abspannen (siehe Kapitel «Knoten»), damit man nachspannen kann – nasses Gewebe dehnt sich.
+- Schräg genug spannen, damit der Regen abläuft und sich keine Wassersäcke bilden.
+- Unten isolieren: Isomatte, Rucksack, trockene Äste oder Laub. Der Boden kühlt mehr aus als die Luft.
+- Nicht in einer Mulde und nicht unter dürren Ästen (siehe «Den Zeltplatz wählen»).
+
+Übe das Aufstellen einmal zu Hause – bei Wind und Regen geht alles langsamer."""),
+  ("Toilette und Abfall draussen", """Wer draussen übernachtet, nimmt alles wieder mit – auch das, was man nicht gern trägt.
+
+- Das Geschäft mindestens 60–70 m (etwa 70 grosse Schritte) weg von Bächen, Seen, Quellen, Wegen und vom Lagerplatz verrichten.
+- Mit einer kleinen Schaufel ein Loch graben, 15–20 cm tief. Danach mit der ausgehobenen Erde zudecken.
+- Toilettenpapier nicht liegen lassen und nicht verbrennen (Brandgefahr): in einem dichten Säckchen mitnehmen. Feuchttücher, Binden und Tampons immer mitnehmen.
+- Wo man nicht graben kann (Fels, Schnee, gefrorener Boden): alles in einem Beutel mitnehmen.
+- Abwaschen und Zähne putzen ebenfalls weit weg vom Wasser, mit wenig Seife; das Abwaschwasser verteilen, nicht in den Bach schütten.
+- Abfall: alles wieder mitnehmen, auch Essensreste, Orangenschalen und Zigarettenstummel – sie verrotten langsam und locken Tiere an.
+- Gibt es eine Toilette (Campingplatz, Hütte, Parkplatz): sie benützen."""),
   ("Essen und Tiere", """Füchse, Marder, Dachse, Krähen und Wildschweine finden jedes Essen.
 
 - Essen und Abfall nie im Zelt lassen, sondern im Auto oder dicht verschlossen und hoch aufgehängt.
@@ -199,6 +327,37 @@ Mit einem Stock: einen Stock senkrecht in den Boden stecken und die Spitze seine
   ("Herdenschutzhunde und Kühe", """Auf Alpen schützen Herdenschutzhunde die Schafe. Ruhig bleiben, Abstand halten, die Herde umgehen, nicht auf den Hund zugehen, Velo schieben.
 
 Mutterkühe verteidigen ihre Kälber. Nicht zwischen Kuh und Kalb, Hund an die kurze Leine – greift die Kuh an, Hund loslassen. Langsam und ruhig, mit Abstand vorbeigehen."""),
+ ]),
+ ("winter", "❄️", "Winter", [
+  ("Im Schnee übernachten", """Eine Winternacht im Zelt ist wunderschön – wenn Schlafsack und Unterlage zur Kälte passen.
+
+- Schlafsack: Auf dem Etikett stehen Temperaturen nach Norm (EN 13537 bzw. ISO 23537). Massgebend ist der Komfortwert («Comfort»): bis zu dieser Temperatur schläft man warm genug. Der Grenzwert («Limit») heisst: zusammengerollt und frierend. Der Extremwert ist nur noch zum Überleben. Wähle einen Komfortwert einige Grad unter der erwarteten Nachttemperatur.
+- Isomatte: Der R-Wert sagt, wie gut sie gegen den Boden isoliert – je höher, desto wärmer. Auf Schnee braucht es einen hohen R-Wert (etwa 4 bis 5 oder mehr). Zwei Matten übereinander: die R-Werte zählen zusammen.
+- Kondens: Atem und Körper geben in der Nacht viel Feuchtigkeit ab. Lüftungen offen lassen, nicht in den Schlafsack hinein atmen, den Reif innen am Zelt am Morgen abschütteln, bevor er schmilzt. Den Schlafsack tagsüber trocknen.
+- Warme Flasche: Eine gut verschlossene Flasche mit heissem Wasser, in eine Socke gesteckt, wärmt den Schlafsack – und am Morgen ist das Wasser nicht gefroren.
+- Schuhe in einem Sack ins Zelt nehmen, die Gaskartusche über Nacht warm halten – Gas brennt in der Kälte schlecht.
+- Abends warm essen und trinken, vor dem Hinlegen kurz bewegen, für die Nacht trockene Kleider und eine Mütze.
+- Den Platz festtreten, eine Schneemauer als Windschutz bauen, Heringe durch Schneeanker oder eingegrabene Säckli ersetzen. Nie in einem Lawinenhang oder darunter (siehe «Lawinen»)."""),
+  ("Lawinen", """Abseits von Pisten und markierten Wegen sind Lawinen im Winter die grösste Gefahr.
+
+- Vor jedem Ausflug das Lawinenbulletin des SLF lesen – auf slf.ch oder in der App «White Risk» (SLF und Suva). Es erscheint täglich am Abend, im Winter mit einer Aktualisierung am Morgen.
+- Fünf Gefahrenstufen: 1 gering, 2 mässig, 3 erheblich, 4 gross, 5 sehr gross. Schon Stufe 3 «erheblich» ist kritisch: Sie gilt an etwa der Hälfte der Wintertage, und bei ihr sterben rund drei von zehn Lawinenopfern.
+- Ohne Lawinenausbildung: auf offenen Pisten, markierten Winterwanderwegen und Schneeschuhrouten bleiben und Sperrungen beachten. Auch dort nicht unter steilen Hängen rasten oder zelten.
+- Besonders gefährlich sind steile Hänge ab etwa 30° – auch die Hänge über dir zählen.
+- Alarmzeichen: frische Lawinen, «Wumm»-Geräusche, Risse in der Schneedecke, viel Neuschnee oder starker Wind in den letzten Tagen, rasche, starke Erwärmung.
+- Wer abseits geht: alle mit LVS (Lawinenverschütteten-Suchgerät), Schaufel und Sonde – und mit Übung. Ohne Übung nützt die Ausrüstung wenig. Kurse bieten der SAC und Bergschulen an.
+
+Lawinenunfall: sofort Rega 1414 (im Wallis 144) oder 112 alarmieren, dann sofort selbst suchen – die ersten Minuten zählen."""),
+  ("Kälte-Biwak und Schneeloch (nur im Notfall)", """Kannst du wegen Wetter, Dunkelheit oder einer Verletzung nicht weiter, ist ein geschützter Platz wichtiger als jeder Schritt in die falsche Richtung.
+
+- Zuerst alarmieren (144 / Rega 1414 / 112), solange der Akku noch reicht. Danach Akku sparen, das Handy warm am Körper tragen.
+- Aus dem Wind: hinter einen Felsblock, in den Wald, in eine Senke im Windschatten – aber nie in einen Lawinenhang oder darunter.
+- Von unten isolieren ist das Wichtigste: auf Rucksack, Isomatte oder Ästen sitzen, nie direkt auf dem Schnee.
+- Alles anziehen, was du hast, Mütze und Kapuze auf, Rettungsdecke um den Körper, eng zusammenrücken.
+- Ein Schneeloch in tiefem Schnee schützt vor Wind. Das Loch klein halten, den Eingang tiefer als den Sitzplatz, mit einem Stock ein Luftloch ins Dach stechen und offen halten. Graben macht nass und müde – eine richtige Schneehöhle braucht Übung, eine Schaufel und viel Zeit.
+- Kein Alkohol – er wärmt nur scheinbar.
+
+Üben kann man das in einem Kurs (SAC, Bergschulen) – im Notfall bleibt keine Zeit zum Lernen."""),
  ]),
  ("knoten", "🪢", "Knoten und Werkzeug", [
   ("Spannknoten für Zeltleinen", """Mit dem Spannknoten lässt sich eine Zeltleine nachspannen: Er lässt sich von Hand verschieben und klemmt, sobald Zug auf die Leine kommt.
@@ -225,6 +384,25 @@ Schnell gemacht, aber nicht besonders sicher: Bei wechselndem Zug und an eckigen
   ("Kassiopeia und der Grosse Wagen", """Die Kassiopeia sieht aus wie ein grosses W und liegt auf der anderen Seite des Polarsterns als der Grosse Wagen. Wenn der eine tief steht, steht der andere hoch – zusammen findet man den Polarstern immer."""),
   ("Sternschnuppen", """Mitte August (Perseiden) und Mitte Dezember (Geminiden) gibt es die meisten Sternschnuppen – in einer dunklen Nacht bis zu einer pro Minute. Am besten nach Mitternacht, liegend, ohne Lampe. Die Augen brauchen etwa 20 Minuten, bis sie sich an die Dunkelheit gewöhnt haben – rotes Licht stört sie am wenigsten."""),
   ("Die Internationale Raumstation sehen", """Die ISS sieht aus wie ein sehr heller Stern, der ohne Blinken in wenigen Minuten über den Himmel zieht. Sie ist nur in der Dämmerung zu sehen, wenn sie noch von der Sonne beschienen wird. Die Zeiten zeigen Apps und Websites der Raumfahrtagenturen."""),
+  ("Mond: zunehmend oder abnehmend?", """Von Neumond zu Neumond dauert es etwa 29,5 Tage.
+
+- Zunehmend: Die rechte Seite leuchtet. Er steht am Abend am Himmel; die schmale Sichel geht schon früh am Abend unter.
+- Vollmond: Er geht bei Sonnenuntergang auf und leuchtet die ganze Nacht – hell genug zum Gehen ohne Lampe, aber schlecht für Sterne.
+- Abnehmend: Die linke Seite leuchtet. Er geht erst nach Mitternacht auf und steht am Morgen noch am Himmel.
+- Neumond: unsichtbar – die dunkelsten Nächte, am besten für die Milchstrasse.
+
+Merkregel: Der Mond «lügt». Sieht er aus wie ein C, nimmt er nicht zu (lateinisch «crescere»), sondern ab. Lässt sich mit einem Strich ein D daraus machen, nimmt er zu.
+
+Wie der Mond heute Nacht steht, zeigt «Heute Nacht» oben im Kapitel."""),
+  ("Planeten am Nachthimmel", """Planeten sehen aus wie helle Sterne, funkeln aber kaum – ihr Licht ist ruhig. Sie wandern langsam durch die Sternbilder des Tierkreises, ungefähr auf derselben Bahn wie Sonne und Mond.
+
+- Venus: nach dem Mond das hellste Licht am Nachthimmel. Sie steht nie weit von der Sonne: entweder nach Sonnenuntergang im Westen («Abendstern») oder vor Sonnenaufgang im Osten («Morgenstern») – nie mitten in der Nacht.
+- Jupiter: sehr hell, weiss-gelblich, oft die ganze Nacht zu sehen. Mit einem ruhig aufgestützten Feldstecher sieht man daneben bis zu vier kleine Punkte: seine grossen Monde.
+- Saturn: ruhig und gelblich, weniger hell als Jupiter. Für die Ringe braucht es ein kleines Teleskop.
+- Mars: deutlich rötlich. Alle gut zwei Jahre steht er der Erde nah und ist dann sehr hell, dazwischen ist er unauffällig.
+- Merkur: steht so nahe bei der Sonne, dass man ihn nur selten tief in der Dämmerung sieht.
+
+Welche Planeten wann wo stehen, ändert sich von Monat zu Monat – eine Sternkarten-App oder ein Sternkalender zeigt es."""),
  ]),
  ("abend", "📖", "Abendlektüre", [
   ("Der Drache vom Pilatus", """Man erzählt, in den Höhlen des Pilatus hätten früher Drachen gewohnt. Ein Fassbinder aus Luzern, der im Herbst Holz suchte, stürzte in eine Schlucht und landete mitten zwischen zwei Drachen. Sie taten ihm nichts – den ganzen Winter lebte er bei ihnen und leckte, wie sie, das salzige Wasser von den Felsen.
@@ -237,6 +415,25 @@ Später fand ein Bauer einen «Drachenstein», der vom Himmel gefallen sein soll
 Die Urner willigten ein. Als die Brücke fertig war, schickten sie einen Ziegenbock als ersten hinüber. Der Teufel tobte, packte einen haushohen Stein und wollte die Brücke zerschmettern. Doch eine alte Frau ritzte ein Kreuz in den Stein, und der Teufel konnte ihn nicht mehr halten – er fiel ins Tal.
 
 Der «Teufelsstein» liegt noch heute bei Göschenen. (Nacherzählt nach der Urner Sage.)"""),
+  ("Das Vrenelisgärtli", """Hoch oben am Glärnisch im Kanton Glarus liegt ein kleines Schneefeld, das auch im Sommer nicht schmilzt. Die Glarnerinnen und Glarner nennen es das «Vrenelisgärtli».
+
+Man erzählt, ein Mädchen namens Vreneli habe sich in den Kopf gesetzt, ganz oben auf dem Berg einen Garten anzulegen – höher als alle anderen Gärten im Land. Niemand konnte es ihm ausreden. Es packte Samen und eine Hacke ein, nahm ein grosses Kabisblatt als Schirm und stieg hinauf.
+
+Oben begann es zu schneien, immer dichter, Tag und Nacht. Vreneli kam nicht mehr ins Tal zurück. Der Schnee deckte seinen Garten zu, und dort oben liegt er bis heute. Wer an einem klaren Tag hinaufschaut, sieht das weisse Gärtli leuchten. (Nacherzählt nach der Glarner Sage.)"""),
+  ("Die Härdmandli", """In den Tälern des Berner Oberlands, so erzählt man, wohnten früher kleine Leute in den Felsen: die Härdmandli. Sie waren kaum grösser als ein Kind, hatten lange Bärte und trugen Mäntel bis zum Boden.
+
+In der Nacht kamen sie heimlich zu den Bauern. Sie halfen beim Heuen, molken die Kühe, holten verirrte Ziegen zurück und machten bis zum Morgen alles sauber. Als Dank stellten die Leute ihnen abends ein Schüsselchen Milch vor die Tür.
+
+Nur eines mochten sie nicht: dass man sie beobachtete. Ein neugieriger Hirtenbub wollte wissen, warum ihre Mäntel so lang waren. Er streute am Abend Asche auf den Weg. Am Morgen sah er darin kleine Abdrücke wie von Gänsefüssen – und lachte laut. Die Härdmandli hörten es.
+
+Von da an kamen sie nie mehr. Wer heute an einem stillen Abend an einer Felswand vorbeigeht, hört vielleicht noch ein leises Rascheln. (Nacherzählt nach Sagen aus dem Berner Oberland.)"""),
+  ("Die Blüemlisalp", """Wo heute über dem Kandertal die Gletscher der Blüemlisalp glänzen, soll früher eine Alp mit dem saftigsten Gras im ganzen Land gewesen sein. Der Senn dort wurde reich – und übermütig.
+
+Er pflasterte den Weg zu seiner Hütte mit grossen Käselaiben, damit seine Liebste keine schmutzigen Füsse bekam. Seiner alten Mutter aber, die arm im Tal lebte und ihn um etwas Milch bat, gab er nur saure Milch mit Sand darin.
+
+Da zog ein Unwetter auf, wie man es noch nie gesehen hatte. Es schneite und schneite, Eis deckte die schöne Alp zu – und es schmolz nie mehr. Aus den Blumenwiesen wurden die Gletscher.
+
+So erklärten sich die Leute früher, warum dort oben, wo der Name von Blumen erzählt, heute ewiges Eis liegt. (Nacherzählt nach der Berner Oberländer Sage.)"""),
   ("Warum Füchse in der Nacht bellen", """Wer am Waldrand zeltet, hört manchmal ein heiseres, fast schreiendes Bellen in der Nacht. Das sind Füchse. Im Winter, in der Paarungszeit, rufen sie sich über weite Strecken zu. Im Sommer hört man die Jungen, die vor dem Bau spielen und sich mit kurzen Lauten verständigen.
 
 Füchse sind neugierig und kommen nahe an Zelte, wenn es nach Essen riecht – MoveEye sieht sie dann als kleine, warme Gestalt im Wärmebild. Gefährlich sind sie nicht; sie stehlen höchstens Schuhe oder die Wurst vom Tisch."""),
@@ -326,9 +523,13 @@ svg .kb{fill:var(--txt)}svg .kt{fill:var(--txt);font-size:10px}svg .kl{stroke:va
 <main id="m"></main>
 <script>
 const A = __DATA__;
+// 5.2.0: the language of MoveEye (CFG «lang», or «mw-lang» of this device, or ?lang=); TX = German text -> this language, empty for German
+const TX = __TX__, LG = document.documentElement.lang || "de", T = s => (s && TX[s]) || s;
+(function () { let l = ""; try { l = localStorage.getItem("mw-lang") || ""; } catch (e) {}
+  if (l && l !== LG && !/[?&]lang=/.test(location.search) && ["de", "fr", "it", "rm", "en"].includes(l)) location.replace("?lang=" + l + location.hash); })();
 const $ = id => document.getElementById(id), m = $("m");
 const esc = s => String(s).replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
-const all = []; A.forEach((c, ci) => c[3].forEach((a, ai) => all.push({ci, ai, ch: c, t: a[0], x: a[1]})));
+const all = []; A.forEach((c, ci) => c[3].forEach((a, ai) => all.push({ci, ai, ch: c, t: a[0], x: a[1], k: a[2] || a[0]})));
 const S = {big: false}; try { Object.assign(S, JSON.parse(localStorage.getItem("mw-alm") || "{}")); } catch (e) {}
 let PLUS = {bilder: [], quellen: {}, karte: false}, view = 0, timer = 0;
 const jget = u => fetch(u).then(r => r.json()).catch(() => null);
@@ -343,40 +544,43 @@ function apply() { document.documentElement.style.setProperty("--fs", S.big ? "2
 function body(x) { return x.split("\n\n").map(b => b.split("\n").every(l => l.startsWith("- ")) ? "<ul>" + b.split("\n").map(l => "<li>" + esc(l.slice(2)) + "</li>").join("") + "</ul>" : "<p>" + esc(b).replace(/\n/g, "<br>") + "</p>").join(""); }
 function tipIdx() { const d = new Date(); return (d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate()) % all.length; }
 function go(h) { view++; clearTimeout(timer); window.speechSynthesis && speechSynthesis.cancel(); window.almStop && almStop(); m.innerHTML = h; scrollTo(0, 0); return view; }
-function foot() { return '<p class="mut" style="margin-top:22px">Von MoveEye, offline auf dem Gerät, nur auf Deutsch. Ersetzt keinen Erste-Hilfe-Kurs – im Notfall 112 / 144. Weiterlesen (englisch, gemeinfrei): «US Army Survival Manual FM 21-76».</p>'; }
+function foot() { return '<p class="mut" style="margin-top:22px">' + esc(T("Von MoveEye, offline auf dem Gerät. Ersetzt keinen Erste-Hilfe-Kurs – im Notfall 112 / 144. Weiterlesen (englisch, gemeinfrei): «US Army Survival Manual FM 21-76».")) +
+  (LG !== "de" ? ' ' + esc(T("Übersetzt, nicht von Fachleuten geprüft – im Zweifel gilt die deutsche Fassung.")) + ' <a href="?lang=de" style="color:var(--acc)">Deutsch</a>' : "") + '</p>'; }
+// the hint above the contents in Romansh (Besitzer 18.12.2026): in Romansh and German, with the way to the German text
+function rmHint() { return LG === "rm" ? '<div class="box warn" id="rm-hint"><b class="h">⚠ Translaziun senza controlla – en cas d’urgenza vala la versiun tudestga.</b>Übersetzung ohne Prüfung – im Notfall gilt die deutsche Fassung. 🔊 legia la versiun tudestga. <div class="row"><a href="?lang=de" id="rm-de">Deutsche Fassung / Versiun tudestga ›</a></div></div>' : ""; }
 function home(q) {
   let h = ""; window.cur = undefined;
   sicht = q ? "s" : "h"; back();
   if (!q) { const t = all[tipIdx()]; hash("");
-    h += '<div class="tip"><b>🌙 Tipp des Abends</b><div style="margin-top:6px"><a href="#" onclick="show(' + all.indexOf(t) + ');return false" style="color:inherit">' + t.ch[1] + " " + esc(t.t) + "</a></div></div>";
-    h += '<div class="chs">' + A.map((c, ci) => '<button class="chp" onclick="chap(' + ci + ')"><i>' + c[1] + "</i><span>" + esc(c[2]) + "<small>" + c[3].length + " Artikel</small></span></button>").join("") + "</div>";
+    h += rmHint() + '<div class="tip"><b>🌙 ' + esc(T("Tipp des Abends")) + '</b><div style="margin-top:6px"><a href="#" onclick="show(' + all.indexOf(t) + ');return false" style="color:inherit">' + t.ch[1] + " " + esc(t.t) + "</a></div></div>";
+    h += '<div class="chs">' + A.map((c, ci) => '<button class="chp" onclick="chap(' + ci + ')"><i>' + c[1] + "</i><span>" + esc(c[2]) + "<small>" + c[3].length + " " + esc(T("Artikel")) + "</small></span></button>").join("") + "</div>";
   } else {
     A.forEach((c, ci) => { const items = all.filter(a => a.ci === ci && (a.t + " " + a.x).toLowerCase().includes(q));
       if (!items.length) return; h += '<div class="ch">' + c[1] + " " + esc(c[2]) + "</div>";
       items.forEach(a => { h += '<button class="it" onclick="show(' + all.indexOf(a) + ')">' + esc(a.t) + "</button>"; }); });
-    if (!h) h = '<p class="mut">Nichts gefunden.</p>';
+    if (!h) h = '<p class="mut">' + esc(T("Nichts gefunden.")) + '</p>';
   }
   go(h + foot());
 }
 function chap(ci) {
   const c = A[ci]; hash("c" + ci); window.cur = undefined; sicht = "c"; back();
   let h = '<div class="ch">' + c[1] + " " + esc(c[2]) + '</div><div id="live"></div>';
-  all.forEach((a, i) => { if (a.ci === ci) h += '<button class="it" onclick="show(' + i + ')">' + esc(a.t) + (PLUS.bilder.includes(a.t) ? ' <span class="mut">· mit Bildern</span>' : "") + "</button>"; });
-  if (PLUS.quellen[c[0]]) h += '<p class="mut" style="margin-top:14px">' + esc(PLUS.quellen[c[0]]) + "</p>";
-  h += '<div class="nav"><button onclick="home(\'\')">☰ Inhalt</button></div>';
+  all.forEach((a, i) => { if (a.ci === ci) h += '<button class="it" onclick="show(' + i + ')">' + esc(a.t) + (PLUS.bilder.includes(a.k) ? ' <span class="mut">· ' + esc(T("mit Bildern")) + '</span>' : "") + "</button>"; });
+  if (PLUS.quellen[c[0]]) h += '<p class="mut" style="margin-top:14px">' + esc(T(PLUS.quellen[c[0]])) + "</p>";
+  h += '<div class="nav"><button onclick="home(\'\')">☰ ' + esc(T("Inhalt")) + '</button></div>';
   const v = go(h);
   if (c[0] === "notfall") live("ort", v); else if (c[0] === "wetter") live("wetter", v); else if (c[0] === "nacht") live("nacht", v);
 }
 function show(i) {
   const a = all[i]; hash("a" + i); sicht = "a"; back();
   const v = go('<div class="mut"><a href="#" onclick="chap(' + a.ci + ');return false" style="color:inherit">' + a.ch[1] + " " + esc(a.ch[2]) + "</a></div><article><h2>" + esc(a.t) + "</h2>" +
-    (a.ch[0] === "essbar" ? '<div class="box warn" id="warn"><b class="h">⚠ Nie nur nach diesem Almanach oder einer App essen</b>Im Zweifel nicht essen. Vergiftung: Tox Info Suisse <b>145</b> · Notfall <b>144</b>.</div>' : "") +
-    body(a.x) + '<div id="figs"></div></article>' + (PLUS.quellen[a.t] ? '<p class="mut" id="src">' + esc(PLUS.quellen[a.t]) + "</p>" : "") +
-    (a.ch[0] === "spuren" ? '<p class="mut"><a href="/recordings" style="color:var(--acc)">📼 Was hat meine Kamera gesehen? Zu den Aufnahmen</a></p>' : "") +
-    (a.ch[0] === "essbar" ? '<p class="mut"><a href="/tausch" style="color:var(--acc)">🌿 Bestimmen (im Digitalen Rucksack) – ein Hinweis zum Nachschlagen, keine Freigabe zum Essen</a></p>' : "") +
-    '<div class="nav"><button onclick="show(' + Math.max(0, i - 1) + ')">‹ Zurück</button><button onclick="chap(' + a.ci + ')">☰ Kapitel</button><button onclick="show(' + Math.min(all.length - 1, i + 1) + ')">Weiter ›</button></div>');
+    (a.ch[0] === "essbar" ? '<div class="box warn" id="warn"><b class="h">⚠ ' + esc(T("Nie nur nach diesem Almanach oder einer App essen")) + '</b>' + esc(T("Im Zweifel nicht essen. Vergiftung: Tox Info Suisse")) + ' <b>145</b> · ' + esc(T("Notfall")) + ' <b>144</b>.</div>' : "") +
+    body(a.x) + '<div id="figs"></div></article>' + (PLUS.quellen[a.k] ? '<p class="mut" id="src">' + esc(T(PLUS.quellen[a.k])) + "</p>" : "") +
+    (a.ch[0] === "spuren" ? '<p class="mut"><a href="/recordings" style="color:var(--acc)">📼 ' + esc(T("Was hat meine Kamera gesehen? Zu den Aufnahmen")) + '</a></p>' : "") +
+    (a.ch[0] === "essbar" ? '<p class="mut"><a href="/tausch" style="color:var(--acc)">🌿 ' + esc(T("Bestimmen (im Digitalen Rucksack) – ein Hinweis zum Nachschlagen, keine Freigabe zum Essen")) + '</a></p>' : "") +
+    '<div class="nav"><button onclick="show(' + Math.max(0, i - 1) + ')">‹ ' + esc(T("Zurück")) + '</button><button onclick="chap(' + a.ci + ')">☰ ' + esc(T("Kapitel")) + '</button><button onclick="show(' + Math.min(all.length - 1, i + 1) + ')">' + esc(T("Weiter")) + ' ›</button></div>');
   window.cur = i;
-  if (PLUS.bilder.includes(a.t)) jget("/almanach/bilder?t=" + encodeURIComponent(a.t)).then(j => { if (v !== view || !j || !j.f) return;
+  if (PLUS.bilder.includes(a.k)) jget("/almanach/bilder?t=" + encodeURIComponent(a.k) + "&lang=" + LG).then(j => { if (v !== view || !j || !j.f) return;
     $("figs").innerHTML = '<div class="figs">' + j.f.map(f => '<figure data-zu="' + esc(PLUS.t_zu || "Schliessen") + '" onclick="this.classList.toggle(\'zoom\')">' + f.svg +
       (f.cap ? "<figcaption>" + (f.n ? "<b>" + f.n + ".</b> " : "") + esc(f.cap) + "</figcaption>" : "") + "</figure>").join("") + "</div>"; fit(); });
 }
@@ -386,44 +590,44 @@ function fit() { document.querySelectorAll("#figs svg text").forEach(x => { try 
     if (b.width > vb.width - 2) { x.setAttribute("textLength", vb.width - 2); x.setAttribute("lengthAdjust", "spacingAndGlyphs"); b = x.getBBox(); }
     if (b.x < 1) d = 1 - b.x; else if (b.x + b.width > vb.width - 1) d = vb.width - 1 - b.x - b.width;
     if (d) x.setAttribute("transform", "translate(" + d.toFixed(1) + ",0)"); } catch (e) {} }); }
-function copy(t, b) { const done = () => { b.textContent = "Kopiert ✓"; setTimeout(() => { b.textContent = "Kopieren"; }, 2000); };
+function copy(t, b) { const done = () => { b.textContent = T("Kopiert") + " ✓"; setTimeout(() => { b.textContent = T("Kopieren"); }, 2000); };
   const old = () => { const x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); done(); } catch (e) {} x.remove(); };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, old); else old(); }
 function mmss(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
-function ortBox(d) { const o = d.ort || {}, s = d.sos || {}; let h = '<div class="box" id="ort"><b class="h">📍 Mein Standort für den Notruf</b>';
+function ortBox(d) { const o = d.ort || {}, s = d.sos || {}; let h = '<div class="box" id="ort"><b class="h">📍 ' + esc(T("Mein Standort für den Notruf")) + '</b>';
   if (o.ok) { const txt = (o.lv95 ? "LV95 " + o.lv95 + " · " : "") + "WGS84 " + o.wgs;
-    if (o.lv95) h += '<div class="big">' + esc(o.lv95) + '</div><div class="mut">Schweizer Koordinaten (LV95: Ost / Nord)</div>';
-    h += '<div class="' + (o.lv95 ? "mid" : "big") + '">' + esc(o.wgs) + '</div><div class="mut">WGS84 (Breite, Länge) · ' + esc(o.dms) + "</div>";
-    h += '<div class="mut">' + (o.name ? esc(o.name) + " · " : "") + "Standort von MoveEye, " + ({module: "vom GPS-Modul", phone: "vom Handy übernommen", fixed: "aus den Einstellungen"}[o.src] || "gespeichert") +
-      (o.acc ? " (± " + o.acc + " m)" : "") + '. Bist du woanders, gilt dein eigener Standort.</div><div class="row"><button id="b-copy">Kopieren</button>' +
-      (PLUS.karte ? '<a href="/karte">🗺 Offline-Karte</a>' : "") + "</div>";
+    if (o.lv95) h += '<div class="big">' + esc(o.lv95) + '</div><div class="mut">' + esc(T("Schweizer Koordinaten (LV95: Ost / Nord)")) + '</div>';
+    h += '<div class="' + (o.lv95 ? "mid" : "big") + '">' + esc(o.wgs) + '</div><div class="mut">' + esc(T("WGS84 (Breite, Länge)")) + ' · ' + esc(o.dms) + "</div>";
+    h += '<div class="mut">' + (o.name ? esc(o.name) + " · " : "") + T("Standort von MoveEye") + ", " + T({module: "vom GPS-Modul", phone: "vom Handy übernommen", fixed: "aus den Einstellungen"}[o.src] || "gespeichert") +
+      (o.acc ? " (± " + o.acc + " m)" : "") + '. ' + esc(T("Bist du woanders, gilt dein eigener Standort.")) + '</div><div class="row"><button id="b-copy">' + esc(T("Kopieren")) + '</button>' +
+      (PLUS.karte ? '<a href="/karte">🗺 ' + esc(T("Offline-Karte")) + '</a>' : "") + "</div>";
     setTimeout(() => { const b = $("b-copy"); if (b) b.onclick = () => copy(txt, b); }, 0);
-  } else if (o.fern) h += '<div class="mut" style="font-size:15px">Der gespeicherte Standort wird nur im WLAN von MoveEye angezeigt (oder auf einem angemeldeten Gerät).</div>';
-  else h += '<div class="mut" style="font-size:15px">Kein Standort gespeichert – so setzt du ihn: MoveEye-Seite auf dem Handy über https öffnen und den Standort erlauben, oder in den Einstellungen Breitengrad und Längengrad eintragen.' +
-      (PLUS.karte ? ' <a href="/karte" style="color:var(--acc)">🗺 Offline-Karte</a>' : "") + "</div>";
-  h += '</div><div class="box" id="sos"><b class="h">🆘 SOS mit der Lampe</b>';
-  if (!s.lampe) h += '<div class="mut" style="font-size:15px">keine Lampe angeschlossen – MoveEye kann hier nicht blinken. Alpines Notsignal: sechsmal pro Minute ein Zeichen (blinken, pfeifen, rufen), eine Minute warten, wiederholen.</div>';
-  else if (s.on) h += '<div class="mut" style="font-size:15px">MoveEye blinkt · · · — — — · · · und hört in ' + mmss(s.rest) + ' von selbst auf.' + (s.alarm ? " Gerade hat das Alarm-Licht Vorrang." : "") + '</div><div class="row"><button id="b-sosx" class="on">■ Stopp</button></div>';
-  else h += '<div class="mut" style="font-size:15px">MoveEye blinkt mit dem weissen Licht · · · — — — · · · (SOS), 5 Minuten lang. Der Besitzer bekommt eine Nachricht. Nur im Notfall.</div><div class="row"><button id="b-sos">🆘 SOS-Lampe starten</button><span class="mut" id="sosmsg"></span></div>';
+  } else if (o.fern) h += '<div class="mut" style="font-size:15px">' + esc(T("Der gespeicherte Standort wird nur im WLAN von MoveEye angezeigt (oder auf einem angemeldeten Gerät).")) + '</div>';
+  else h += '<div class="mut" style="font-size:15px">' + esc(T("Kein Standort gespeichert – so setzt du ihn: MoveEye-Seite auf dem Handy über https öffnen und den Standort erlauben, oder in den Einstellungen Breitengrad und Längengrad eintragen.")) +
+      (PLUS.karte ? ' <a href="/karte" style="color:var(--acc)">🗺 ' + esc(T("Offline-Karte")) + '</a>' : "") + "</div>";
+  h += '</div><div class="box" id="sos"><b class="h">🆘 ' + esc(T("SOS mit der Lampe")) + '</b>';
+  if (!s.lampe) h += '<div class="mut" style="font-size:15px">' + esc(T("keine Lampe angeschlossen – MoveEye kann hier nicht blinken. Alpines Notsignal: sechsmal pro Minute ein Zeichen (blinken, pfeifen, rufen), eine Minute warten, wiederholen.")) + '</div>';
+  else if (s.on) h += '<div class="mut" style="font-size:15px">' + esc(T("MoveEye blinkt · · · — — — · · · und hört in")) + ' ' + mmss(s.rest) + ' ' + esc(T("von selbst auf.")) + (s.alarm ? " " + esc(T("Gerade hat das Alarm-Licht Vorrang.")) : "") + '</div><div class="row"><button id="b-sosx" class="on">■ ' + esc(T("Stopp")) + '</button></div>';
+  else h += '<div class="mut" style="font-size:15px">' + esc(T("MoveEye blinkt mit dem weissen Licht · · · — — — · · · (SOS), 5 Minuten lang. Der Besitzer bekommt eine Nachricht. Nur im Notfall.")) + '</div><div class="row"><button id="b-sos">🆘 ' + esc(T("SOS-Lampe starten")) + '</button><span class="mut" id="sosmsg"></span></div>';
   return h + "</div>"; }
 function sos(act) { fetch("/almanach/sos", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action: act})}).then(r => r.json()).then(j => {
-    live("ort", view, j && !j.ok ? j.msg : ""); }).catch(() => {}); }
+    live("ort", view, j && !j.ok ? T(j.msg) : ""); }).catch(() => {}); }
 function wetterBox(d) { const w = d.wetter || {};
-  if (!w.ok) return '<p class="mut" id="wetter">Kein Luftdruck-Sensor (BME280) angeschlossen – hier stünden sonst Luftdruck und Trend. Die Wolken lesen hilft auch.</p>';
+  if (!w.ok) return '<p class="mut" id="wetter">' + esc(T("Kein Luftdruck-Sensor (BME280) angeschlossen – hier stünden sonst Luftdruck und Trend. Die Wolken lesen hilft auch.")) + '</p>';
   let sp = ""; const k = w.kurve || [];
   if (k.length > 2) { const lo = Math.min(...k), hi = Math.max(...k), r = Math.max(1, hi - lo);
-    sp = '<svg viewBox="0 0 240 46" style="width:100%;height:46px;margin-top:6px"><polyline class="a" points="' + k.map((p, i) => (4 + 232 * i / (k.length - 1)).toFixed(1) + "," + (40 - 34 * (p - lo) / r).toFixed(1)).join(" ") + '"/></svg><div class="mut">Verlauf der letzten ' + String(w.stunden).replace(".", ",") + " Stunden (" + lo.toFixed(1) + "–" + hi.toFixed(1) + " hPa)</div>"; }
+    sp = '<svg viewBox="0 0 240 46" style="width:100%;height:46px;margin-top:6px"><polyline class="a" points="' + k.map((p, i) => (4 + 232 * i / (k.length - 1)).toFixed(1) + "," + (40 - 34 * (p - lo) / r).toFixed(1)).join(" ") + '"/></svg><div class="mut">' + esc(T("Verlauf der letzten")) + " " + String(w.stunden).replace(".", ",") + " " + esc(T("Stunden")) + " (" + lo.toFixed(1) + "–" + hi.toFixed(1) + " hPa)</div>"; }
   const f = v => v == null ? "–" : (v > 0 ? "+" : "") + String(v).replace(".", ",") + " hPa";
-  return '<div class="box' + (w.stufe ? " warn" : "") + '" id="wetter"><b class="h">' + (w.stufe ? "⚠ " : "🌡 ") + 'Luftdruck jetzt</b><div class="big">' + String(w.p).replace(".", ",") + ' hPa</div>' + sp +
-    '<div class="kv" style="margin-top:6px"><span>letzte Stunde</span><span>' + f(w.h1) + "</span><span>letzte 3 Stunden</span><span>" + f(w.h3) + "</span>" + (w.t != null ? "<span>Temperatur</span><span>" + String(w.t).replace(".", ",") + " °C</span>" : "") + "</div>" +
-    '<p style="margin:8px 0 4px;font-size:16px">' + esc(w.text) + '</p><div class="mut">Erfahrungswerte, keine amtliche Regel: Ein Abfall von mehr als etwa 1 hPa pro Stunde gilt hier als schnell, mehr als 2 hPa pro Stunde als sehr schnell. Das ist ein Hinweis, keine Vorhersage. Sommergewitter kommen oft ohne Vorwarnung im Luftdruck – immer auch den Himmel beobachten. Gemessen am Standort von MoveEye (' + esc(w.src) + ").</div></div>"; }
+  return '<div class="box' + (w.stufe ? " warn" : "") + '" id="wetter"><b class="h">' + (w.stufe ? "⚠ " : "🌡 ") + esc(T("Luftdruck jetzt")) + '</b><div class="big">' + String(w.p).replace(".", ",") + ' hPa</div>' + sp +
+    '<div class="kv" style="margin-top:6px"><span>' + esc(T("letzte Stunde")) + '</span><span>' + f(w.h1) + "</span><span>" + esc(T("letzte 3 Stunden")) + "</span><span>" + f(w.h3) + "</span>" + (w.t != null ? "<span>" + esc(T("Temperatur")) + "</span><span>" + String(w.t).replace(".", ",") + " °C</span>" : "") + "</div>" +
+    '<p style="margin:8px 0 4px;font-size:16px">' + esc(T(w.text)) + '</p><div class="mut">' + esc(T("Erfahrungswerte, keine amtliche Regel: Ein Abfall von mehr als etwa 1 hPa pro Stunde gilt hier als schnell, mehr als 2 hPa pro Stunde als sehr schnell. Das ist ein Hinweis, keine Vorhersage. Sommergewitter kommen oft ohne Vorwarnung im Luftdruck – immer auch den Himmel beobachten. Gemessen am Standort von MoveEye")) + ' (' + esc(w.src) + ").</div></div>"; }
 function nachtBox(d) { const n = d.nacht || {}; if (!n.datum) return "";
-  const r = (a, b) => b ? "<span>" + a + "</span><span>" + esc(b) + "</span>" : "";
-  return '<div class="box" id="nacht"><b class="h">🌙 Heute Nacht · ' + esc(n.datum) + '</b><div class="kv">' + r("Sonnenuntergang", n.sonne_unter) + r("ganz dunkel ab", n.nacht_ab || "wird nicht ganz dunkel") +
-    r("ganz dunkel bis", n.nacht_bis) + r("Sonnenaufgang", n.sonne_auf) + r("Mond", n.mond.icon + " " + n.mond.name + ", " + n.mond.hell + " % beleuchtet") + r("Mondaufgang", n.mond_auf || "heute keiner") + r("Monduntergang", n.mond_unter || "heute keiner") + "</div>" +
-    (n.sterne && n.sterne.length ? '<p style="margin:8px 0 4px;font-size:15px">Um 23 Uhr zu sehen: ' + n.sterne.map(s => esc(s.name) + " (im " + s.wo + ")").join(", ") + ".</p>" : "") +
-    '<div class="mut">' + (n.mond.hell < 30 ? "Wenig Mondlicht – gut für Sterne und Sternschnuppen. " : n.mond.hell > 70 ? "Heller Mond – schwache Sterne und die Milchstrasse sind schlecht zu sehen. " : "") +
-    (n.ort_ok ? "Gerechnet für den Standort von MoveEye." : "Kein Standort gespeichert: gerechnet für die Werkseinstellung (Zürich).") + "</div></div>"; }
+  const r = (a, b) => b ? "<span>" + esc(T(a)) + "</span><span>" + esc(T(b)) + "</span>" : "";
+  return '<div class="box" id="nacht"><b class="h">🌙 ' + esc(T("Heute Nacht")) + ' · ' + esc(n.datum) + '</b><div class="kv">' + r("Sonnenuntergang", n.sonne_unter) + r("ganz dunkel ab", n.nacht_ab || "wird nicht ganz dunkel") +
+    r("ganz dunkel bis", n.nacht_bis) + r("Sonnenaufgang", n.sonne_auf) + r("Mond", n.mond.icon + " " + T(n.mond.name) + ", " + n.mond.hell + " % " + T("beleuchtet")) + r("Mondaufgang", n.mond_auf || "heute keiner") + r("Monduntergang", n.mond_unter || "heute keiner") + "</div>" +
+    (n.sterne && n.sterne.length ? '<p style="margin:8px 0 4px;font-size:15px">' + esc(T("Um 23 Uhr zu sehen:")) + ' ' + n.sterne.map(s => esc(T(s.name)) + " (" + esc(T("im " + s.wo)) + ")").join(", ") + ".</p>" : "") +
+    '<div class="mut">' + esc(n.mond.hell < 30 ? T("Wenig Mondlicht – gut für Sterne und Sternschnuppen.") + " " : n.mond.hell > 70 ? T("Heller Mond – schwache Sterne und die Milchstrasse sind schlecht zu sehen.") + " " : "") +
+    esc(T(n.ort_ok ? "Gerechnet für den Standort von MoveEye." : "Kein Standort gespeichert: gerechnet für die Werkseinstellung (Zürich).")) + "</div></div>"; }
 function live(w, v, msg) { jget("/almanach/live?w=" + w).then(d => { const el = $("live"); if (v !== view || !el || !d) return;
     el.innerHTML = w === "ort" ? ortBox(d) : w === "wetter" ? wetterBox(d) : nachtBox(d);
     if (w === "ort") { const a = $("b-sos"), x = $("b-sosx"); if (a) a.onclick = () => sos("start"); if (x) x.onclick = () => sos("stop");
@@ -439,8 +643,8 @@ $("b-theme").onclick = () => { const n = {light: "dark", dark: "red", red: "ligh
   apply(); };
 addEventListener("storage", e => { if (e.key === "mw-theme" || e.key === "mw-night") apply(); });   // switched on another page of MoveEye
 // 🔊: the Piper voice («my AI voice») like the reading in the backpack (639zzzzv_vorlesen_almanach: window.almRead); without it the browser voice
-function almBrowser(i, text) { if (!window.speechSynthesis) return false; if (speechSynthesis.speaking) { speechSynthesis.cancel(); return true; }
-  const a = all[i]; const u = new SpeechSynthesisUtterance(text || a.t + ". " + a.x.replace(/^- /gm, "")); u.lang = "de-CH"; u.rate = 0.95; speechSynthesis.speak(u); return true; }
+function almBrowser(i, text, lg) { if (!window.speechSynthesis) return false; if (speechSynthesis.speaking) { speechSynthesis.cancel(); return true; }
+  const a = all[i]; const u = new SpeechSynthesisUtterance(text || a.t + ". " + a.x.replace(/^- /gm, "")); u.lang = ({fr: "fr-CH", it: "it-CH", en: "en-GB"})[lg || LG] || "de-CH"; u.rate = 0.95; speechSynthesis.speak(u); return true; }
 $("b-read").onclick = () => { if (window.MW_VOICE && window.MW_VOICE !== "on") return;
   const i = window.cur ?? tipIdx(); if (window.almRead) almRead(i); else almBrowser(i); };
 // ---- the way back (Besitzer: «es fehlt noch eine Taste um zurückzukommen»): one button, always in the head of the page, that goes
@@ -451,7 +655,7 @@ window.__mwExit = true;
 let sicht = "h", stumm = false;
 function hash(h) { if (location.hash.replace(/^#/, "") !== h) { stumm = true; location.hash = h; setTimeout(() => { stumm = false; }, 0); } }
 function back() { const b = $("b-back"); b.hidden = sicht === "h" && !PLUS.heim;
-  b.textContent = "‹ " + (sicht === "h" ? (PLUS.t_mehr || "Mehr") : (PLUS.t_zurueck || "Zurück")); b.classList.toggle("mehr", sicht === "h"); }
+  b.textContent = "‹ " + (sicht === "h" ? (PLUS.t_mehr || T("Mehr")) : (PLUS.t_zurueck || T("Zurück"))); b.classList.toggle("mehr", sicht === "h"); }
 $("b-back").onclick = () => { const z = document.querySelector("figure.zoom"); if (z) { z.classList.remove("zoom"); return; }
   if (sicht === "a" && all[window.cur]) chap(all[window.cur].ci); else if (sicht === "c" || sicht === "s") { $("q").value = ""; home(""); }
   else if (PLUS.heim) location.href = PLUS.heim; };
@@ -464,7 +668,10 @@ $("b-x").onclick = () => { if (PLUS.heim) { location.href = PLUS.heim; return; }
 addEventListener("hashchange", () => { if (!stumm) start(); });     // the back gesture of the phone / the browser moves through the same views
 function start() { const hm = /^#([ac])(\d+)$/.exec(location.hash);
   if (hm && hm[1] === "a" && all[+hm[2]]) show(+hm[2]); else if (hm && hm[1] === "c" && A[+hm[2]]) chap(+hm[2]); else home(""); }
-apply(); jget("/almanach/plus").then(j => { if (j && j.ok) PLUS = j; start(); back(); });
+if (LG !== "de") { document.title = T("Überlebens-Almanach"); document.querySelector("header h1").textContent = "📖 " + T("Überlebens-Almanach"); $("q").placeholder = T("Suchen …");
+  [["b-home", "Inhalt"], ["b-big", "Grosse Schrift"], ["b-theme", "Hell / Dunkel / Rotlicht (wie überall in MoveEye)"], ["b-read", "Vorlesen"], ["b-x", "Almanach schliessen"]].forEach(([id, t]) => { $(id).title = T(t); });
+  $("b-x").setAttribute("aria-label", T("Almanach schliessen")); }
+apply(); jget("/almanach/plus?lang=" + LG).then(j => { if (j && j.ok) PLUS = j; start(); back(); });
 </script></body></html>"""
 
 

@@ -6,7 +6,8 @@
 #@ Startet: –
 #@ Tests: werkzeuge/almanach_vorlesen_test.py, werkzeuge/orte_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/tausch_test.py,
 #@    werkzeuge/untersuchen_test.py, werkzeuge/vorlesen_test.py, alm_vl_selftest, vorlesen_selftest
-#@ Entscheide: Almanach liest mit der KI-Stimme wie das Vorlesen im Rucksack (Idee 31, Besitzer 28.11.2026)
+#@ Entscheide: Almanach liest mit der KI-Stimme wie das Vorlesen im Rucksack (Idee 31, Besitzer 28.11.2026); 5.2.0: liest in der Sprache des
+#@    Almanachs, Rätoromanisch liest den deutschen Text mit der deutschen Stimme (alm_vl_lang, Besitzer 18.12.2026 18:16)
 # ----------------------------------------------------------------------------
 # Idee #31 (Besitzer, freigegeben 28.11.2026): «Der 🔊-Knopf im Almanach liest heute mit der Browser-Stimme – umstellen auf meine
 # KI-Stimme, genau wie das Vorlesen im Rucksack.»
@@ -25,21 +26,31 @@
 # ----------------------------------------------------------------------------
 ALM_VL = {"books": {}, "lock": threading.Lock(), "q": deque(), "run": False}
 ALM_VL_N, ALM_VL_MB = 1500, 120
-ALM_VL_LANG = "de"                                         # the almanac is written in German (630: «nur auf Deutsch»)
+ALM_VL_LANG = "de"                                         # the almanac is written in German; 5.2.0: also fr / it / rm / en (639zzu_almanach_sprachen)
 
 
-def alm_vl_arts():
-    return [(a[0], a[1]) for c in ALMANAC for a in c[3]]
+def alm_vl_lang(lang):
+    """the language that is read: the language of the page - Romansh has no Piper voice and reads the German text (with the
+    German voice; Besitzer 18.12.2026: «rm ohne Piper -> deutsch, klar so geregelt»; the page says so in its Romansh hint)"""
+    L = norm_lang(lang or ALM_VL_LANG)
+    return "de" if L == "rm" else L
 
 
-def alm_vl_book(i):
+def alm_vl_arts(lang=ALM_VL_LANG):
+    L = alm_vl_lang(lang)
+    src = alm_daten(L) if L != "de" and "alm_daten" in globals() else ALMANAC
+    return [(a[0], a[1]) for c in src for a in c[3]]
+
+
+def alm_vl_book(i, lang=ALM_VL_LANG):
     """the «book» of article i for the player of the backpack: {title, lang, ch: [{t, p: [[sentence]]}], n} (same shape as vl_book)"""
-    arts = alm_vl_arts()
+    L = alm_vl_lang(lang)
+    arts = alm_vl_arts(L)
     if not 0 <= int(i) < len(arts):
         raise LookupError("unknown article")
     t, x = arts[int(i)]
     with ALM_VL["lock"]:
-        b = ALM_VL["books"].get(t)
+        b = ALM_VL["books"].get((L, t))
         if b is not None:
             return b
     ps = [vl_saetze(t)]
@@ -50,11 +61,11 @@ def alm_vl_book(i):
         else:
             ps.append(vl_saetze(" ".join(ls)))
     ps = [p for p in ps if p]
-    b = {"title": t, "lang": ALM_VL_LANG, "ch": [{"t": t, "p": ps}], "n": [sum(len(p) for p in ps)]}
+    b = {"title": t, "lang": L, "ch": [{"t": t, "p": ps}], "n": [sum(len(p) for p in ps)]}
     with ALM_VL["lock"]:
         if len(ALM_VL["books"]) > 400:
             ALM_VL["books"].clear()
-        ALM_VL["books"][t] = b
+        ALM_VL["books"][(L, t)] = b
     return b
 
 
@@ -82,7 +93,8 @@ def alm_vl_trim(d):
 
 def alm_vl_ton(i, s, lang):
     """(path of the WAV of sentence s of article i, error) - only Piper, computed once"""
-    b = alm_vl_book(i)
+    lang = alm_vl_lang(lang)
+    b = alm_vl_book(i, lang)
     text, _end = vl_sentence(b, 0, int(s)) if 0 <= int(s) < b["n"][0] else ("", True)
     if not text:
         return "", "unknown sentence"
@@ -112,7 +124,7 @@ def alm_vl_ton(i, s, lang):
 
 def alm_vl_ahead(i, s, lang, n=2):
     """the next sentences in the background (one worker, a short queue)"""
-    b = alm_vl_book(i)
+    b = alm_vl_book(i, lang)
     with ALM_VL["lock"]:
         for k in range(1, n + 1):
             if s + k < b["n"][0] and (i, s + k, lang) not in ALM_VL["q"]:
@@ -147,7 +159,8 @@ def alm_vl_info(i, lang, ui):
     d = {"ok": True, "tx": {k: tr(k, ui) for k in _ALM_VL_TX}}
     if i is None:
         return d
-    b = alm_vl_book(i)
+    lang = alm_vl_lang(lang)
+    b = alm_vl_book(i, lang)
     ready = alm_vl_ready(lang)
     if ready:
         piper_warm(lang)
@@ -161,7 +174,8 @@ def _639zzzzv_vorlesen_almanach_routes(app, reply, body):    # + 639zzzzv_vorles
 
     def args():
         a = request.args
-        return norm_lang(a.get("lang") or ALM_VL_LANG), norm_lang(CFG.get("lang"))
+        L = norm_lang(a.get("lang") or ALM_VL_LANG)
+        return alm_vl_lang(L), L                         # 5.2.0: read in the language of the page, texts of the bar too
 
     @app.route("/almanach/vorlesen")
     def alm_vl_route():
@@ -230,7 +244,7 @@ ALM_VL_JS = r"""<style>
   function rest(J, s) { const o = []; let k = 0; for (const p of J.ch[0].p) for (const x of p) { if (k++ >= s) o.push(x); } return o.join(" "); }
   function fallback(i, why, s) {                           // the browser voice from sentence s on
     gen++; mode = ""; pending = false; if (P.S.on) P.stop();
-    const J = BK[i]; mode = window.almBrowser && almBrowser(i, J && s ? rest(J, s) : "") ? "browser" : ""; cur = mode ? i : -1; bT = Date.now();
+    const J = BK[i]; mode = window.almBrowser && almBrowser(i, J && J.ch ? rest(J, s) : "", J && J.lang) ? "browser" : ""; cur = mode ? i : -1; bT = Date.now();
     tip(why); paint();
   }
   window.almStop = function () { gen++; pending = false; const m0 = mode; mode = ""; cur = -1;
@@ -298,17 +312,27 @@ _HX_ALMVL = {
 hx_register(_HX_ALMVL)
 
 # ---- the manual: one point in «Vorlesen und Datei-Ansicht» -------------------------------------------------------------------------------
-_HELP_ALMVL = {
-    "de": "<li><b>Almanach:</b> 🔊 im Überlebens-Almanach liest den Artikel mit derselben Piper-Stimme (Leiste unten: ⏸ / ▶, ⏹ Stopp). "
-          "Ist keine deutsche Piper-Stimme geladen oder antwortet sie nicht, liest die Browser-Stimme (mit Hinweis).</li>",
-    "en": "<li><b>Almanac:</b> 🔊 in the survival almanac reads the article with the same Piper voice (bar at the bottom: ⏸ / ▶, ⏹ Stop). "
-          "Without a German Piper voice, or when it does not answer, the browser voice reads (with a hint).</li>",
-    "fr": "<li><b>Almanach :</b> 🔊 dans l’almanach de survie lit l’article avec la même voix Piper (barre en bas : ⏸ / ▶, ⏹ Stop). "
-          "Sans voix Piper allemande, ou si elle ne répond pas, la voix du navigateur lit (avec un avis).</li>",
-    "it": "<li><b>Almanacco:</b> 🔊 nell’almanacco di sopravvivenza legge l’articolo con la stessa voce Piper (barra in basso: ⏸ / ▶, ⏹ Stop). "
-          "Senza una voce Piper tedesca, o se non risponde, legge la voce del browser (con un avviso).</li>",
-    "rm": "<li><b>Almanac:</b> 🔊 en l’almanac da survivenza legia l’artitgel cun la medema vusch Piper (trav sutvart: ⏸ / ▶, ⏹ Stop). "
-          "Senza vusch Piper tudestga, u sch’ella na respunda betg, legia la vusch dal navigatur (cun ina indicaziun).</li>",
+_HELP_ALMVL = {          # 5.2.0: the almanac in the language of MoveEye, read in that language (Romansh: the German text)
+    "de": "<li><b>Almanach:</b> Der Überlebens-Almanach erscheint in der Sprache von MoveEye (Deutsch, Französisch, Italienisch, Rätoromanisch, Englisch; "
+          "die Übersetzungen sind nicht von Fachleuten geprüft – im Zweifel gilt die deutsche Fassung, Link unten auf jeder Seite). 🔊 liest den Artikel "
+          "mit der Piper-Stimme dieser Sprache (Leiste unten: ⏸ / ▶, ⏹ Stopp). Rätoromanisch hat keine eigene Stimme: dort liest 🔊 den deutschen Text. "
+          "Ist keine passende Piper-Stimme geladen (Italienisch: noch keine freigegeben) oder antwortet sie nicht, liest die Browser-Stimme (mit Hinweis).</li>",
+    "en": "<li><b>Almanac:</b> the survival almanac appears in MoveEye’s language (German, French, Italian, Romansh, English; the translations "
+          "are not checked by experts – if in doubt the German version applies, link at the bottom of every page). 🔊 reads the article with the Piper "
+          "voice of that language (bar at the bottom: ⏸ / ▶, ⏹ Stop). Romansh has no voice of its own: there 🔊 reads the German text. Without a suitable "
+          "Piper voice (Italian: none released yet), or when it does not answer, the browser voice reads (with a hint).</li>",
+    "fr": "<li><b>Almanach :</b> l’almanach de survie s’affiche dans la langue de MoveEye (allemand, français, italien, romanche, anglais ; les traductions "
+          "ne sont pas vérifiées par des spécialistes – en cas de doute, la version allemande fait foi, lien en bas de chaque page). 🔊 lit l’article avec "
+          "la voix Piper de cette langue (barre en bas : ⏸ / ▶, ⏹ Stop). Le romanche n’a pas de voix propre : 🔊 y lit le texte allemand. Sans voix Piper "
+          "adaptée (italien : aucune encore autorisée), ou si elle ne répond pas, la voix du navigateur lit (avec un avis).</li>",
+    "it": "<li><b>Almanacco:</b> l’almanacco di sopravvivenza appare nella lingua di MoveEye (tedesco, francese, italiano, romancio, inglese; le traduzioni "
+          "non sono verificate da specialisti – in caso di dubbio vale la versione tedesca, link in fondo a ogni pagina). 🔊 legge l’articolo con la voce "
+          "Piper di quella lingua (barra in basso: ⏸ / ▶, ⏹ Stop). Il romancio non ha una voce propria: lì 🔊 legge il testo tedesco. Senza una voce Piper "
+          "adatta (italiano: nessuna ancora approvata), o se non risponde, legge la voce del browser (con un avviso).</li>",
+    "rm": "<li><b>Almanac:</b> l’almanac da survivenza cumpara en la lingua da MoveEye (tudestg, franzos, talian, rumantsch, englais; las translaziuns "
+          "n’èn betg controlladas da spezialists – en cas da dubi vala la versiun tudestga, link giudim mintga pagina). 🔊 legia l’artitgel cun la vusch "
+          "Piper da questa lingua (trav sutvart: ⏸ / ▶, ⏹ Stop). Il rumantsch n’ha nagina atgna vusch: là legia 🔊 il text tudestg. Senza vusch Piper "
+          "adattada (talian: anc nagina approvada), u sch’ella na respunda betg, legia la vusch dal navigatur (cun ina indicaziun).</li>",
 }
 
 

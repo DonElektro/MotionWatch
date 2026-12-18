@@ -9,7 +9,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 366 | 13 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 371 | 13 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 131 | 40 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 19 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
@@ -20,7 +20,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 18 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 12 | 9 |
-| [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 10 | 20 |
+| [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 15 | 20 |
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 10 | 11 |
 | [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 37 | 29 |
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 8 | 6 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 366 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 371 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -708,12 +708,17 @@ Tests (`werkzeuge/ci_tests.txt`, Thema karte):
 
 Digitaler Rucksack, Almanach, Packlisten, Vorlesen
 
-Teile (10):
+Teile (15):
 
 - `630_almanach.py` – Extras: Überlebens-Almanach. · Einstieg: ALMANAC (Kapitel -> Artikel), ALM_PAGE (/almanach, Route in 550, auch für Gäste), almanac_tip() (Tipp des Abends), alm_…
 - `639zzc_datentausch.py` – «📁 Datentausch» – Dateien teilen unter Mehr und /tausch: «📂 Für alle» (mit Ordnern) und «👤 Meine Dateien», Vorschaubilder, Hochladen in Stücken (fort… · Einstieg: tausch_list(), tausch_up_start() / tausch_up_chunk() / tausch_up_finish(), tausch_file(), tausch_can_see(), user_perms(…
 - `639zzt_almanach_plus.py` – Überlebens-Almanach – Knoten-Zeichner, Standort für den Notruf, Wetter live, SOS-Lampe, «Heute Nacht». · Einstieg: _639zzt_routes() (ROUTE_HOOKS: /almanach/bilder, /almanach/plus, /almanach/live, /almanach/sos), alm_knot_svg(), alm_na…
 - `639zzu_almanach_bilder.py` – Überlebens-Almanach – Zeichnungen (SVG), neue Artikel und Kapitel. · Einstieg: ALM_PICS, ALM_FIG, ALM_QUELLEN, ALM_NEU (nur Daten; Logik in 639zzt)
+- `639zzu_almanach_sprachen.py` – Überlebens-Almanach in fr / it / rm / en – Sprache der Seite, übersetzte Kapitel, Artikel, Bilder und Texte, Rückfall Deutsch. · Einstieg: alm_lang() (Sprache einer Anfrage), alm_daten() (Kapitel -> Artikel in einer Sprache), alm_seite() (/almanach, Route in…
+- `639zzu_almanach_tx_en.py` – Überlebens-Almanach – Übersetzung Englisch (Kapitel, Artikel, Bilder, Texte der Seite). · Einstieg: ALM_TX_EN (nur Daten; Logik in 639zzu_almanach_sprachen)
+- `639zzu_almanach_tx_fr.py` – Überlebens-Almanach – Übersetzung Französisch (Kapitel, Artikel, Bilder, Texte der Seite). · Einstieg: ALM_TX_FR (nur Daten; Logik in 639zzu_almanach_sprachen)
+- `639zzu_almanach_tx_it.py` – Überlebens-Almanach – Übersetzung Italienisch (Kapitel, Artikel, Bilder, Texte der Seite). · Einstieg: ALM_TX_IT (nur Daten; Logik in 639zzu_almanach_sprachen)
+- `639zzu_almanach_tx_rm.py` – Überlebens-Almanach – Übersetzung Rätoromanisch (Rumantsch Grischun, ohne Prüfung) (Kapitel, Artikel, Bilder, Texte der Seite). · Einstieg: ALM_TX_RM (nur Daten; Logik in 639zzu_almanach_sprachen)
 - `639zzw_packlisten.py` – «🎒 Packlisten» im Datentausch (/tausch/packlisten) – Listen mit Gewicht, Anzahl, Kategorie, Foto, «gepackt» und «fehlt noch / kaufen», Import aus Tex… · Einstieg: _639zzw_routes() (ROUTE_HOOKS: /tausch/packlisten, /api/tausch/pack (POST), /api/tausch/pack/import (POST) …), pl_load(…
 - `639zzy_digitaler_rucksack.py` – «Digitaler Rucksack» – neuer Name des Bereichs «Datentausch» (nur die Anzeige), Prüfung im Selbsttest. · Einstieg: rucksack_alt_in(), rucksack_alt_source()
 - `639zzzn_rucksack_netz.py` – «Digitaler Rucksack» im Netzwerk – Freigabe «rucksack» über SMB (Samba) für Windows, Mac und iPhone: Schalter nur für den Admin (ab Werk aus), eigene… · Einstieg: _639zzzn_routes() (ROUTE_HOOKS: /api/tausch/smb (POST)), smb_sys(), smb_lan(), smb_tr()

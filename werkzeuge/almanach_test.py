@@ -100,6 +100,78 @@ def svg_punkte(svg):
     return out
 
 
+NOTRUF = ("112", "117", "118", "144", "145", "1414")
+
+
+def teil_neu(ns, ALMANAC, keys):
+    """5.2.0: die neuen Artikel (Besitzer 18.12.2026 18:05) und der Almanach in fr / it / rm / en (18:16)"""
+    art = {a[0]: a[1] for c in ALMANAC for a in c[3]}
+    kap = {a[0]: c[0] for c in ALMANAC for a in c[3]}
+    neu = {"Wiederbelebung (Herzdruckmassage)": "notfall", "Verstauchung und Knochenbruch": "notfall", "Kopfverletzung und Schock": "notfall",
+           "Erfrierungen": "gesundheit", "Höhenkrankheit": "gesundheit", "Hochwasser und Steinschlag beim Zeltplatz": "lager",
+           "Notunterkunft: Blache oder Tarp spannen": "lager", "Toilette und Abfall draussen": "lager", "Kompass: Karte einnorden und Marschzahl": "orientierung",
+           "Wanderzeit rechnen": "orientierung", "Im Schnee übernachten": "winter", "Lawinen": "winter", "Kälte-Biwak und Schneeloch (nur im Notfall)": "winter",
+           "Mond: zunehmend oder abnehmend?": "nacht", "Planeten am Nachthimmel": "nacht", "Das Vrenelisgärtli": "abend", "Die Härdmandli": "abend",
+           "Die Blüemlisalp": "abend", "Brennnessel": "essbar", "Löwenzahn und Sauerklee": "essbar"}
+    for t, k in neu.items():
+        ok(kap.get(t) == k, f"neuer Artikel «{t}» im Kapitel {k} ({kap.get(t)})")
+    ok([c[0] for c in ALMANAC][:1] == ["notfall"] and {"Wiederbelebung (Herzdruckmassage)", "Verstauchung und Knochenbruch", "Kopfverletzung und Schock"} <= {a[0] for a in ALMANAC[0][3]},
+       "Erste Hilfe steht im Kapitel «Notfall» (bleibt ohne Zusatzdatei in der Hauptdatei)")
+    wb = art["Wiederbelebung (Herzdruckmassage)"]
+    ok(all(x in wb for x in ("144", "30:2", "5–6 cm", "100 bis 120", "AED", "2 Minuten", "ohne Pause weiterdrücken")), "Wiederbelebung: 144, 30:2 oder nur drücken, AED, Ablösen")
+    ok("30 Mal in der Mitte der Brust drücken" in art["Die stabile Seitenlage"], "der Hinweis zur Wiederbelebung in «Seitenlage» bleibt")
+    ok(all(x in art["Verstauchung und Knochenbruch"] for x in ("nie selbst gerade richten", "Gelenk oberhalb und unterhalb", "PECH", "nie direkt auf die Haut", "144")), "Knochenbruch: ruhigstellen, schienen, PECH, 144")
+    ok(all(x in art["Kopfverletzung und Schock"] for x in ("wiederholtes Erbrechen", "24 Stunden", "flach hinlegen", "Nichts zu essen")), "Kopfverletzung / Schock: Warnzeichen, Lagerung")
+    ok(all(x in art["Erfrierungen"] for x in ("Nicht reiben", "wieder gefrieren", "37–39 °C")), "Erfrierungen: nicht reiben, nicht wieder einfrieren")
+    ok(all(x in art["Höhenkrankheit"] for x in ("steigt nicht höher", "absteigen", "500 m höher schlafen")), "Höhenkrankheit: nicht höher, absteigen")
+    ok(all(x in art["Toilette und Abfall draussen"] for x in ("60–70 m", "15–20 cm", "mitnehmen")), "Toilette: Abstand, Loch, Papier mitnehmen")
+    ok(all(x in art["Wanderzeit rechnen"] for x in ("4 km Weg: 1 Stunde", "400 Höhenmeter", "800 Höhenmeter", "4 h 30", "4,2 km")), "Wanderzeit: Faustregel der Schweizer Wanderwege")
+    ok("3° nach Osten" in art["Kompass: Karte einnorden und Marschzahl"], "Kompass: Missweisung")
+    ok(all(x in art["Lawinen"] for x in ("SLF", "White Risk", "3 erheblich", "LVS", "1414")), "Lawinen: Bulletin, Stufen, LVS")
+    ok("ß" not in "".join(art.values()), "neue Artikel: «ss» statt «ß»")
+    # ---- the languages
+    w0 = set()
+    for t in ns["ALM_FIG"]:
+        for f in ns["alm_bilder"](t):
+            if f["cap"]:
+                w0.add(f["cap"])
+    for L in ("fr", "it", "rm", "en"):
+        tx = ns["alm_tx"](L)
+        ok(tx and set(tx["kap"]) == set(keys), f"{L}: alle Kapitelnamen übersetzt")
+        d = ns["alm_daten"](L)
+        ok([c[0] for c in d] == keys and sum(len(c[3]) for c in d) == len(art), f"{L}: Inhaltsverzeichnis vollständig")
+        miss = [t for t in art if t not in tx["art"]]
+        ok(not miss, f"{L}: Artikel ohne Übersetzung (erscheinen deutsch): {miss[:4]}")
+        leer = [a[2] for c in d for a in c[3] if not a[0].strip() or len(a[1].strip()) < 40]
+        ok(not leer, f"{L}: leere Artikel {leer[:4]}")
+        for c in d:
+            for t, x, de_t in c[3]:
+                n_de = {n for n in NOTRUF if re.search(r"(?<!\d)%s(?!\d)" % n, art[de_t])}
+                n_l = {n for n in NOTRUF if re.search(r"(?<!\d)%s(?!\d)" % n, x)}
+                ok(n_de == n_l, f"{L} «{de_t}»: Notrufnummern verschieden ({sorted(n_de)} / {sorted(n_l)})")
+                ok(t != de_t or de_t == "Prusik", f"{L} «{de_t}»: Titel nicht übersetzt")
+        ok(not [c_ for c_ in w0 if c_ not in tx["w"]], f"{L}: Bildunterschriften ohne Übersetzung {[c_ for c_ in w0 if c_ not in tx['w']][:3]}")
+        ok(not [v for v in ns["ALM_QUELLEN"].values() if v not in tx["w"]], f"{L}: Quellenzeilen ohne Übersetzung")
+        ok(not [k for k in re.findall(r'T\("((?:[^"\\]|\\.)*)"\)', ns["ALM_PAGE"]) if k not in tx["w"] and k[:1].isalpha() and k not in ("Read aloud", "Pause", "Stop", "loading …", "My AI voice", "Browser voice", "The AI voice does not answer - the browser voice reads on.", "No AI voice loaded - the browser voice reads.")]
+           or L == "en", f"{L}: Texte der Seite ohne Übersetzung")
+        wb = dict((a[2], a[1]) for c in d for a in c[3])["Wiederbelebung (Herzdruckmassage)"]
+        ok(all(x in wb for x in ("144", "30:2", "5–6 cm", "120")), f"{L}: Wiederbelebung mit unveränderten Zahlen")
+        tip, tip_de = ns["alm_tip"](L), ns["almanac_tip"]()
+        ok(tip["i"] == tip_de["i"] and tip["title"] == tx["art"][tip_de["title"]][0], f"{L}: Tipp des Abends = derselbe Artikel, übersetzt")
+    ok(ns["alm_daten"]("de") is ALMANAC and ns["alm_tx"]("de") == {} and ns["alm_tx"]("xx") == {}, "Deutsch = der Almanach selbst")
+    # ---- reading aloud: the language of the page, Romansh reads German
+    ok(ns["alm_vl_lang"]("rm") == "de" and ns["alm_vl_lang"]("fr") == "fr" and ns["alm_vl_lang"]("it") == "it", "Vorlesen: rm liest Deutsch, fr / it / en die eigene Sprache")
+    i_wb = [a[0] for c in ALMANAC for a in c[3]].index("Wiederbelebung (Herzdruckmassage)")
+    for L, titel in (("de", "Wiederbelebung (Herzdruckmassage)"), ("rm", "Wiederbelebung (Herzdruckmassage)"), ("fr", ns["alm_tx"]("fr")["art"]["Wiederbelebung (Herzdruckmassage)"][0]),
+                     ("it", ns["alm_tx"]("it")["art"]["Wiederbelebung (Herzdruckmassage)"][0]), ("en", ns["alm_tx"]("en")["art"]["Wiederbelebung (Herzdruckmassage)"][0])):
+        b = ns["alm_vl_book"](i_wb, L)
+        ok(b["title"] == titel and b["lang"] == ns["alm_vl_lang"](L) and b["n"][0] > 5, f"Vorlesen {L}: das Buch des Artikels in {b['lang']} ({b['title']})")
+        v = ns["alm_vl_info"](i_wb, L, L)
+        ok(v["lang"] == ns["alm_vl_lang"](L) and (v["piper"] or v["hint"]), f"Vorlesen {L}: Stimme der Sprache {v['lang']} oder Hinweis auf die Browser-Stimme")
+    ok(ns["piper_voice_for"]("fr") == "fr_FR-siwis-medium" and ns["piper_voice_for"]("en") == "en_GB-cori-medium" and not ns["piper_pinned"]("it_IT-paola-medium"),
+       "Piper: fr / en haben eine Stimme, it bleibt gesperrt (Entscheid 07.11.2026) -> Browser-Stimme")
+
+
 # ---------------------------------------------------------------------------------------------------------------------- A
 def teil_a(datei):
     ns = laden(datei)
@@ -110,9 +182,10 @@ def teil_a(datei):
 
     # ---- Inhalt
     keys = [c[0] for c in ALMANAC]
-    ok(keys == ["notfall", "wetter", "gesundheit", "essbar", "wasser", "feuer", "orientierung", "lager", "spuren", "knoten", "nacht", "abend"], f"Kapitel {keys}")
+    ok(keys == ["notfall", "wetter", "gesundheit", "essbar", "wasser", "feuer", "orientierung", "lager", "winter", "spuren", "knoten", "nacht", "abend"], f"Kapitel {keys}")
     titles = [a[0] for c in ALMANAC for a in c[3]]
-    ok(len(titles) == len(set(titles)) == 58, f"58 Artikel, keiner doppelt ({len(titles)})")
+    ok(len(titles) == len(set(titles)) == 78, f"78 Artikel, keiner doppelt ({len(titles)})")
+    teil_neu(ns, ALMANAC, keys)
     kn = [a[0] for c in ALMANAC if c[0] == "knoten" for a in c[3]]
     ok(kn[-1] == "Was ins Taschenmesser gehört" and len(kn) == 9, f"Knoten-Kapitel {kn}")
     text = "\n".join(a[1] for c in ALMANAC for a in c[3])
@@ -311,6 +384,14 @@ def teil_a(datei):
     def sos(action, **kw):
         r = c.post("/almanach/sos", json={"action": action}, **kw)
         return r.status_code, (r.get_json(silent=True) or {})
+    for L in ("de", "fr", "it", "rm", "en"):
+        h = c.get("/almanach/?lang=" + L).get_data(as_text=True)
+        ok('<html lang="%s">' % L in h and "__TX__" not in h and "__DATA__" not in h and ("const TX = {}" in h) == (L == "de"), f"/almanach/?lang={L}: Sprache der Seite")
+        f0 = c.get("/almanach/bilder?t=" + "Verstauchung und Knochenbruch" + "&lang=" + L).get_json()["f"]
+        ok(len(f0) == 2 and (f0[0]["cap"] == "Unterarm behelfsmässig geschient: gepolsterte Stöcke über Ellbogen und Handgelenk hinaus.") == (L == "de"), f"/almanach/bilder ({L}): Bildunterschrift in der Sprache")
+    CFG["lang"] = "it"
+    ok('<html lang="it">' in c.get("/almanach/").get_data(as_text=True), "ohne ?lang: die Sprache von MoveEye (auch für Gäste)")
+    CFG["lang"] = "de"
     for path in ("/almanach/", "/almanach/plus", "/almanach/live", "/almanach/bilder?t=Palstek"):
         ok(c.get(path).status_code == 200, f"Gast: {path} offen")
     j = c.get("/almanach/plus").get_json()
@@ -618,7 +699,7 @@ def zurueck(pg, ns, base, ctx, arts):
           if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 0.5 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 0.5) ueber++; }
         const h1 = document.querySelector('header h1'), hb = h1.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(h1); const ht = rg.getBoundingClientRect();
         return {titel: b.hidden || (hb.left >= r.right && Math.abs((hb.top + hb.bottom) / 2 - (r.top + r.bottom) / 2) < 12 && Math.min(ht.right, hb.right) > hb.left + 60 && hb.right <= innerWidth),
-                kopf: Math.round(h.height), x: xr.width >= 44 && xr.height >= 44 && xo === x && xr.left >= 0 && xr.right <= innerWidth && xr.top >= h.top - 1 && xr.bottom <= h.bottom + 1 && x.title === 'Almanach schliessen' && x.getAttribute('aria-label') === 'Almanach schliessen',
+                kopf: Math.round(h.height), x: xr.width >= 44 && xr.height >= 44 && xo === x && xr.left >= 0 && xr.right <= innerWidth && xr.top >= h.top - 1 && xr.bottom <= h.bottom + 1 && x.title === T('Almanach schliessen') && x.getAttribute('aria-label') === T('Almanach schliessen'),
                 ueber: ueber, da: !b.hidden && r.width > 0, text: b.textContent, w: r.width, h: r.height, top: r.top, links: r.left, rechts: r.right, inKopf: r.top >= h.top - 1 && r.bottom <= h.bottom + 1,
                 frei: oben === b, breit: innerWidth, zoom: !!document.querySelector('figure.zoom'), hash: location.hash, art: (document.querySelector('article h2') || {}).textContent || '',
                 kap: !!document.querySelector('.ch'), start: !!document.querySelector('.chp')}; }"""
@@ -727,7 +808,7 @@ def teil_b(ns, app, bilder):
         pg.on("request", lambda r: fremd.append(r.url) if not r.url.startswith(base) and not r.url.startswith("data:") else None)
         pg.goto(base + "/almanach/")
         pg.wait_for_selector(".chp")
-        ok(pg.locator(".chp").count() == 12, "12 Kapitel auf der Startseite")
+        ok(pg.locator(".chp").count() == 13, "13 Kapitel auf der Startseite")
         ok(pg.locator("#mw-exit").count() == 0 and pg.locator("[data-mw-exit]").count() == 0, "kein schwebender «✕ Zurück»-Knopf über den Bildern")
         zurueck(pg, ns, base, ctx, arts)
 
@@ -805,10 +886,46 @@ def teil_b(ns, app, bilder):
         pg.click("figure.zoom"); ok(pg.locator("figure.zoom").count() == 0, "noch einmal = wieder klein")
         pg.fill("#q", "prusik"); pg.wait_for_selector(".it")
         ok(pg.locator(".it").count() >= 1, "Suche findet neue Artikel")
+        sprachen(pg, ns, base, arts, foto, breit)
         ok(not errs, f"JavaScript-Fehler: {errs[:3]}")
         ok(not fremd, f"Anfragen nach aussen: {fremd[:3]}")
         b.close()
     srv.shutdown()
+
+
+def sprachen(pg, ns, base, arts, foto, breit):
+    """5.2.0: jede Sprache im Browser - Inhalt, jeder Artikel mit seinen Bildern, Suche, Hinweis auf Rätoromanisch, nichts zu breit"""
+    for L in ("fr", "it", "rm", "en"):
+        tx = ns["alm_tx"](L)
+        pg.goto(base + "/almanach/?lang=" + L); pg.wait_for_selector(".chp")
+        ok(pg.locator(".chp").count() == 13 and pg.evaluate("LG") == L, f"{L}: 13 Kapitel")
+        ok(pg.locator("header h1").inner_text().endswith(tx["w"]["Überlebens-Almanach"]) and pg.locator("#q").get_attribute("placeholder") == tx["w"]["Suchen …"], f"{L}: Kopfzeile übersetzt")
+        ok((pg.locator("#rm-hint").count() == 1 and "versiun tudestga" in pg.locator("#rm-hint").inner_text() and "deutsche Fassung" in pg.locator("#rm-hint").inner_text()
+            and pg.locator("#rm-de").get_attribute("href") == "?lang=de") if L == "rm" else pg.locator("#rm-hint").count() == 0, f"{L}: Hinweis «Übersetzung ohne Prüfung» nur auf Rätoromanisch")
+        ok(tx["w"]["Übersetzt, nicht von Fachleuten geprüft – im Zweifel gilt die deutsche Fassung."] in pg.locator("main").inner_text(), f"{L}: Fusszeile «übersetzt, nicht geprüft»")
+        breit(f"Inhalt {L}"); foto(f"10_inhalt_{L}")
+        for i, (ch, title) in enumerate(arts):
+            pg.evaluate("i => show(i)", i)
+            want = len(ns["alm_bilder"](title)) if title in ns["ALM_FIG"] else 0
+            if want:
+                pg.wait_for_function("n => document.querySelectorAll('#figs figure svg').length === n", arg=want, timeout=8000)
+            ok(pg.locator("article h2").inner_text() == tx["art"][title][0], f"{L}: Artikel {title}")
+            breit(f"{L} {title}")
+            if want:
+                raus = pg.evaluate("""() => { const out = []; for (const s of document.querySelectorAll('#figs figure svg')) { const r = s.getBoundingClientRect();
+                    for (const x of s.querySelectorAll('text')) { const b = x.getBoundingClientRect(); if (b.width && (b.left < r.left - 0.5 || b.right > r.right + 0.5)) out.push(x.textContent); } }
+                    return out; }""")
+                ok(not raus, f"{L} {title}: Beschriftung ragt aus dem Bild: {raus[:3]}")
+                if title in ("Verstauchung und Knochenbruch", "Kompass: Karte einnorden und Marschzahl", "Die stabile Seitenlage"):
+                    foto("11_%s_%s" % (L, re.sub(r"\W+", "_", title)[:20]))
+        pg.goto(base + "/almanach/?lang=" + L); pg.wait_for_selector(".chp")
+        q = tx["art"]["Lawinen"][0].lower()
+        pg.fill("#q", q); pg.wait_for_selector(".it")
+        ok(tx["art"]["Lawinen"][0] in pg.locator("main").inner_text(), f"{L}: Suche findet in der Sprache ({q})")
+    pg.evaluate("localStorage.setItem('mw-lang', 'en')")
+    pg.goto(base + "/almanach/"); pg.wait_for_function("() => window.LG === 'en' || (typeof LG !== 'undefined' && LG === 'en')", timeout=8000)
+    ok("lang=en" in pg.url, f"die Sprache dieses Geräts (mw-lang) gilt auch hier ({pg.url})")
+    pg.evaluate("localStorage.removeItem('mw-lang')")
 
 
 def main():

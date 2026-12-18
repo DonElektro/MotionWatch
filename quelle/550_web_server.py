@@ -850,7 +850,9 @@ class WebStream:
         def almanac_page():
             if ZD_FILE and not ZD["ok"]:                     # without the data zip: the chapter «Notfall» as a plain page (630)
                 return Response(alm_notfall_seite(), mimetype="text/html", headers={"Cache-Control": "no-store"})
-            return Response(ALM_PAGE.replace("__DATA__", json.dumps(ALMANAC, ensure_ascii=False).replace("</", "<\\/")), mimetype="text/html",
+            if "alm_seite" in globals():                    # 5.2.0: in the language of MoveEye / ?lang= (639zzu_almanach_sprachen)
+                return Response(alm_seite(alm_lang(request)), mimetype="text/html", headers={"Cache-Control": "no-store"})
+            return Response(ALM_PAGE.replace("__TX__", "{}").replace("__DATA__", json.dumps(ALMANAC, ensure_ascii=False).replace("</", "<\\/")), mimetype="text/html",
                             headers={"Cache-Control": "no-store"})
 
         @app.route("/api/refscan", methods=["GET", "POST"])

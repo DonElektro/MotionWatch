@@ -5,7 +5,8 @@
 #@ Überschreibt: MotionWatch._lowlight_decide (410), MotionWatch.foreground (410), TamperGuard.feed (060), lights_tick (163)
 #@ Startet: –
 #@ Tests: werkzeuge/almanach_test.py, werkzeuge/nachtsicht_test.py, alm_selftest
-#@ Entscheide: Almanach mit Bildern (Wunsch Besitzer); die SOS-Lampe darf jeder starten, auch Gäste des Almanachs (Besitzer)
+#@ Entscheide: Almanach mit Bildern (Wunsch Besitzer); die SOS-Lampe darf jeder starten, auch Gäste des Almanachs (Besitzer); /almanach/bilder
+#@    in der Sprache der Seite (?lang=, alm_bilder_tx in 639zzu_almanach_sprachen, 5.2.0)
 # ----------------------------------------------------------------------------
 # Almanach-Überarbeitung (Wunsch Besitzer: «im Kapitel Knoten fehlen mir Bilder … den ganzen Almanach mit Bildern ausschmücken»).
 #   1  Bilder: feste Zeichnungen stehen als SVG-Text in Teil 639zzu (ALM_PICS, kommt beim Bauen in die Zusatzdatei); die
@@ -967,11 +968,13 @@ def _639zzt_routes(app, reply, body):                     # + 639zzt: /almanach/
     @app.route("/almanach/bilder")
     def alm_bilder_route():
         t = (request.args.get("t") or "")[:120]
-        if t not in _ALM_BILD_CACHE:
+        L = alm_lang(request) if "alm_lang" in globals() else "de"       # 5.2.0: captions and labels in the language of the page
+        if (t, L) not in _ALM_BILD_CACHE:
             if len(_ALM_BILD_CACHE) > 200:
                 _ALM_BILD_CACHE.clear()
-            _ALM_BILD_CACHE[t] = alm_bilder(t)
-        r = reply({"ok": True, "f": _ALM_BILD_CACHE[t]})
+            f = alm_bilder(t)
+            _ALM_BILD_CACHE[(t, L)] = alm_bilder_tx(f, L) if L != "de" and "alm_bilder_tx" in globals() else f
+        r = reply({"ok": True, "f": _ALM_BILD_CACHE[(t, L)]})
         r.headers["Cache-Control"] = "max-age=600"
         return r
 
@@ -1029,7 +1032,7 @@ def alm_merge():
             if a[0] not in titles:
                 pos = next((k for k, b in enumerate(have[key][3]) if b[0] == "Was ins Taschenmesser gehört"), len(have[key][3]))
                 have[key][3].insert(pos, tuple(a))         # new knots before the pocket knife
-    order = ["notfall", "wetter", "gesundheit", "essbar", "wasser", "feuer", "orientierung", "lager", "spuren", "knoten", "nacht", "abend"]
+    order = ["notfall", "wetter", "gesundheit", "essbar", "wasser", "feuer", "orientierung", "lager", "winter", "spuren", "knoten", "nacht", "abend"]
     ALMANAC.sort(key=lambda c: order.index(c[0]) if c[0] in order else 99)
 
 
