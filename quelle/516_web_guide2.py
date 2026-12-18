@@ -3,7 +3,7 @@
 #@ Einstieg: G2_JS (Skript /g2/ui.js), g2_js(), G2_TOURS, g2_page_key()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/tipps_ausblenden_test.py
+#@ Tests: werkzeuge/schliessen_alle_test.py, werkzeuge/tipps_ausblenden_test.py, werkzeuge/werkskopie_test.py
 #@ Entscheide: Tipps-Karten ausblendbar (Besitzer 07.12.2026); keine Karte auf Live, Tipps unter «?» (Besitzer 30.11.2026)
 # ----------------------------------------------------------------------------
 # The logic is in 586 (state of the guide, help texts, tip of the day, factory reset), the window in 584. Every page loads
@@ -775,7 +775,10 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
   // ---------------------------------------------------------------- Mehr: setup, tours, system
   async function moreCards() {
     const box = document.getElementById("g2-more"); if (!box) return;
-    const j = await J("/api/g2?lang=" + LG()); if (!j || !j.guide) return;
+    // 5.2.0: called twice at once (startAll + window.g2MoreCards of 530, the page is faster now) - only the newest call paints,
+    // otherwise both appended «Copies of the old settings» after their await (list twice, CI werkskopie_test 18.12.2026)
+    const my = moreCards._n = (moreCards._n || 0) + 1;
+    const j = await J("/api/g2?lang=" + LG()); if (my !== moreCards._n) return; if (!j || !j.guide) return;
     const g = j.guide; box.textContent = ""; box.className = "g2-card";
     box.appendChild(E("h3", "", "🧭 " + T("Setup") + " · " + T("Help")));
     const n = (g.steps || []).filter(s => !s.auto_skip).length, k = n - (g.left || []).length;
@@ -794,7 +797,7 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
       const fb = E("div", "btns"); const fbb = BT("🧪 " + T("Send a test feedback"), "sec", () => { if (window.mwFeedbackTest) mwFeedbackTest(fr); }); fbb.id = "m-fbtest"; fb.appendChild(fbb);
       sysb.append(fb, fr);
     }
-    const F = await J("/api/factory?lang=" + LG());
+    const F = await J("/api/factory?lang=" + LG()); if (my !== moreCards._n) return;
     if (F && F.backups && F.backups.length) { sysb.appendChild(E("div", "mut", T("Copies of the old settings") + ":")); const ul = E("ul");
       F.backups.forEach(x => { const li = E("li"), a = E("a", "", "⬇ " + x.when + " (" + x.kb + " kB)"); a.href = "/api/factory/backup/" + encodeURIComponent(x.name); a.download = x.name; li.appendChild(a); ul.appendChild(li); });
       sysb.appendChild(ul); }
