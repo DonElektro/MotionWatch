@@ -1,9 +1,9 @@
 #@ MoveEye – Teil 639o: Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seite mit Reitern): Kopf – Reiterzeile und Statuszeile einzeln einklappbar (Griff, roter Punkt bei Warnungen, pro Gerät gemerkt); Leiste unter den Reitern – Einfach / Experte · Symbole farbig / schlicht · Beim Start: Nur Gruppen · Alle zuklappen / Meine Ansicht (639r; lange drücken: Nur Gruppen) / Alle aufklappen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS, MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
+#@ Einstieg: _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS (Seiten-Tempo 18.12.2026: items() fragt jeden Elternteil nur einmal – shown(x, memo)), MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/joystick_klappen_test.py, werkzeuge/leiste_test.py, werkzeuge/kopf_chip_test.py, _mwb_selftest, werkzeuge/lange_seiten_klappen_test.py
+#@ Tests: werkzeuge/joystick_klappen_test.py, werkzeuge/leiste_test.py, werkzeuge/kopf_chip_test.py, _mwb_selftest, werkzeuge/lange_seiten_klappen_test.py, werkzeuge/seiten_tempo_test.py
 #@ Entscheide: Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026); Statusleiste: ein Klappknopf, zugeklappt mit Zustand, offen ohne Doppel (Besitzer 12.12.2026)
 # Besitzer (31.10.2026, Screenshots iPad): «Kopfbereich einklappbar, beide Teile einzeln» und «eine einheitliche Bedienleiste oben auf jeder Seite»
 # (bisher nur in Einstellungen: Suche mit drei Knöpfen, darunter Einfach / Experte, Symbole, Beim Start). Der Baustein kommt über
@@ -375,12 +375,22 @@ MWB_JS = r"""<script>
   // ---- the three fold buttons: every fold card that can be seen on this page ----
   const EXTRA = [{sel: ".sc-card", head: ":scope > .sc-hd"}, {sel: ".sc-sub", head: ":scope > .sc-sh"}];   // simulator control (470): div cards
   const SKIP = "header,#mwbar,.pop,#viewmenu,#lv-menu,[role=dialog],.mwt-ov,#g2-tt,[data-mwb-skip]";   // help / status cards (Tipps & Tricks, Selbstdiagnose) are no groups
-  function shown(x) { for (let n = x; n && n !== B; n = n.parentElement) { if (n.hidden || getComputedStyle(n).display === "none") return false; } return true; }
+  // Seiten-Tempo (18.12.2026): «shown» of a node = itself and every parent up to <body> not hidden / display:none - the answer of a
+  // parent is kept for one items() (memo), so a parent is asked only once (before: once per card below it, ~100 ms on /settings)
+  function shown(x, memo) {
+    const path = []; let r = true;
+    for (let n = x; n && n !== B; n = n.parentElement) {
+      if (memo && memo.has(n)) { r = memo.get(n); break; }
+      path.push(n); if (n.hidden || getComputedStyle(n).display === "none") { r = false; break; }
+    }
+    if (memo) path.forEach(n => memo.set(n, r));       // (a hidden node: it and the nodes below it on the way are not shown)
+    return r;
+  }
   function items() {
-    const R = document.querySelector("main") || B, out = [], seen = {};
-    R.querySelectorAll("details").forEach(d => { if (d.classList.contains("inline") || d.closest(SKIP) || !shown(d)) return;
+    const R = document.querySelector("main") || B, out = [], seen = {}, memo = new Map();
+    R.querySelectorAll("details").forEach(d => { if (d.classList.contains("inline") || d.closest(SKIP) || !shown(d, memo)) return;
       out.push({el: d, get: () => d.open, set: v => { if (d.open !== v) d.open = v; }}); });
-    EXTRA.forEach(x => R.querySelectorAll(x.sel).forEach(n => { const h = n.querySelector(x.head); if (!h || n.closest(SKIP) || !shown(n)) return;
+    EXTRA.forEach(x => R.querySelectorAll(x.sel).forEach(n => { const h = n.querySelector(x.head); if (!h || n.closest(SKIP) || !shown(n, memo)) return;
       out.push({el: n, get: () => n.classList.contains("open"), set: v => { if (n.classList.contains("open") !== v) h.click(); }}); }));
     const S = new Map(out.map(o => [o.el, o]));
     out.forEach(o => { o.top = true; for (let n = o.el.parentElement; n && n !== R; n = n.parentElement) if (S.has(n)) { o.top = false; o.par = S.get(n); break; } });
