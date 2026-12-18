@@ -6,7 +6,8 @@
 #@ Startet: –
 #@ Tests: werkzeuge/pakete_test.py, werkzeuge/rollen_gleich_test.py, pk_selftest
 #@ Entscheide: Pakete-Seite nur für Admin, Gruppen Karten / Stimmen / KI / Spiele / Medien, «Alle laden» + «Ausgewählte laden» nacheinander,
-#@    Summe + Platzprüfung vorher, Pause bei Alarm, Knöpfe an den einzelnen Orten bleiben, Hinweis einmal nach der Erst-Einrichtung (Besitzer 18.12.2026 23:57)
+#@    Summe + Platzprüfung vorher, Pause bei Alarm, Knöpfe an den einzelnen Orten bleiben, Hinweis einmal nach der Erst-Einrichtung (Besitzer 18.12.2026 23:57);
+#@    KI-Modell (170) und eigenes Modell (195) nicht vorgewählt, nie in «Alle laden», Hinweis «schaltet die KI-Erkennung ein» (Besitzer 19.12.2026 00:47)
 # ----------------------------------------------------------------------------
 # Entscheid des Besitzers (18.12.2026 23:57, mit Codewort, wörtlich der Vorschlag):
 #   «Neue Seite Einstellungen › 📦 Pakete, nur für Admin. Eine zentrale Liste aller optionalen Pakete, nach Gruppen: Karten, Stimmen, KI,
@@ -77,6 +78,8 @@ PAKETE_PY = r'''
 PK_GROUPS = (("maps", "🗺", "Maps"), ("voices", "🗣", "Voices"), ("ai", "🧠", "AI"), ("games", "🎮", "Games"), ("media", "🎬", "Media"))
 PK_TICK_S = 0.5
 PK_BUSY = ("already running", "busy right now - try again in a moment")
+# owner 19.12.2026 00:47: the two AI models (170 / 195) switch the AI detection on after loading - not ticked, not in «Load all»
+PK_AI_NOTE = "switches on the AI detection after loading"
 PK = {"lock": threading.Lock(), "running": False, "stop": False, "paused": False, "ids": [], "i": 0, "cur": "", "done": [], "fail": [],
       "total": 0, "base": 0, "sizes": {}, "msg": "", "t0": 0.0, "t_end": 0.0}
 PAKETE = []
@@ -116,14 +119,16 @@ def _pk_stop_dl(dl_name, key=None, val=None):
     return f
 
 
-def pk_entry(pid, grp, name, load, ok, size, prog, stop=None, pinned=None, upd=None, rest=None, disk=None, info="", approx=False, show=None):
+def pk_entry(pid, grp, name, load, ok, size, prog, stop=None, pinned=None, upd=None, rest=None, disk=None, info="", approx=False, show=None,
+             optin=False, note=""):
     """one package of the list - everything as functions (called late):
       load() -> (ok, English reason) starts the existing download in the background; ok() -> loaded; size -> bytes of the whole
       package (int or function); prog() -> {running, f 0..1, msg}; stop() -> stops it (None = cannot stop); pinned() -> may be loaded
       (False = «comes with an update»); upd() -> an older version is there; rest() -> bytes still to download (default: size, 0 when
-      loaded); disk() -> bytes on the card still needed (default: rest); approx = the size is only about; show() -> listed at all"""
+      loaded); disk() -> bytes on the card still needed (default: rest); approx = the size is only about; show() -> listed at all;
+      optin = not ticked at first and never in «Load all» (only ticked + «Load chosen»); note = a short warning under the name"""
     return {"id": pid, "grp": grp, "name": name, "info": info, "load": load, "ok": ok, "size": size, "prog": prog, "stop": stop,
-            "pinned": pinned, "upd": upd, "rest": rest, "disk": disk, "approx": approx, "show": show}
+            "pinned": pinned, "upd": upd, "rest": rest, "disk": disk, "approx": approx, "show": show, "optin": optin, "note": note}
 
 
 def _pk_try(f, default):
@@ -290,9 +295,11 @@ def _pk_ai_prog(dname):
 
 
 PAKETE.append(pk_entry("ki_personen", "ai", "AI model", lambda: _pk_fn("ai_model_download")(), lambda: bool(_pk_fn("ai_model_paths")()[0]),
-                       188 * 1000 * 1000, _pk_ai_prog("AI_MODEL"), approx=True, info="SSD MobileNet V2 · persons, animals, vehicles"))
+                       188 * 1000 * 1000, _pk_ai_prog("AI_MODEL"), approx=True, info="SSD MobileNet V2 · persons, animals, vehicles",
+                       optin=True, note=PK_AI_NOTE))
 PAKETE.append(pk_entry("ki_eigen", "ai", "Own AI model", lambda: _pk_fn("own_ai_download")(), lambda: bool(_pk_fn("own_ai_paths")()[0]),
-                       15 * 1000 * 1000, _pk_ai_prog("OWN_AI"), approx=True, info="MoveEye model (YOLO), trained on GitHub"))
+                       15 * 1000 * 1000, _pk_ai_prog("OWN_AI"), approx=True, info="MoveEye model (YOLO), trained on GitHub",
+                       optin=True, note=PK_AI_NOTE))
 PAKETE.append(pk_entry("bioclip", "ai", "Species identification (BioCLIP)",
                        lambda: _pk_fn("bio_download")(), lambda: bool(_pk_fn("bio_installed")() and (not _pk_fn("bio_info_pinned")() or _pk_fn("bio_info_installed")())),
                        lambda: _pk_fn("bio_total")() + int(_pk_g("BIO_INFO", {}).get("size") or 0), _pk_prog_dl("BIO_DL"), _pk_stop_dl("BIO_DL"),
@@ -429,7 +436,7 @@ def _pk_work():
 def pk_plan(ids=None):
     """the packages to load (in list order), their download sum and the room they need on the card"""
     want = None if ids in (None, "all") else set(ids)
-    sel = [e for e in pk_list() if (want is None or e["id"] in want) and pk_stand(e) in ("fehlt", "upd")]
+    sel = [e for e in pk_list() if (e["id"] in want if want is not None else not e["optin"]) and pk_stand(e) in ("fehlt", "upd")]
     return sel, sum(pk_rest(e) for e in sel), sum(pk_disk(e) for e in sel)
 
 
@@ -483,7 +490,7 @@ def pk_hint():
     """the one note after the first setup: due (admin, set up, not shown yet, something still missing)"""
     if CFG.get("pakete_hint") or not CFG.get("setup_done") or pk_blocked_here() or PK["running"]:
         return False
-    return any(pk_stand(e) in ("fehlt", "upd") for e in pk_list())
+    return any(pk_stand(e) in ("fehlt", "upd") for e in pk_list() if not e["optin"])
 
 
 def pk_state(lang=None):
@@ -498,7 +505,7 @@ def pk_state(lang=None):
             st = pk_stand(e)
             items.append({"id": e["id"], "name": t_(e["name"]), "info": t_(e["info"]) if e["info"] else "", "size": pk_size(e), "rest": pk_rest(e),
                           "size_t": ("≈ " if e["approx"] else "") + pk_fmt(pk_size(e)), "stand": st, "ic": PK_STAND_IC[st], "stand_t": t_(PK_STAND_T[st]),
-                          "can": st in ("fehlt", "upd")})
+                          "can": st in ("fehlt", "upd"), "optin": bool(e["optin"]), "note": t_(e["note"]) if e["note"] else ""})
         if items:
             groups.append({"id": gid, "ic": ic, "title": t_(title), "items": items, "n_ok": sum(1 for x in items if x["stand"] == "ok")})
     sel, total, disk = pk_plan(None)
@@ -515,7 +522,8 @@ def pk_state(lang=None):
     T = {k: t_(v) for k, v in PK_T.items()}
     return {"ok": True, "blocked": tr(pk_blocked_here(), L) if pk_blocked_here() else "", "groups": groups, "todo": len(sel),
             "todo_size": total, "todo_t": pk_fmt(total), "disk": disk, "free": free, "free_t": pk_fmt(free), "res_t": pk_fmt(res),
-            "space_ok": free - disk >= res, "run": run, "t": T, "hint": pk_hint()}
+            "space_ok": free - disk >= res, "run": run, "t": T, "hint": pk_hint(),
+            "can_any": any(x["can"] for g in groups for x in g["items"])}
 
 
 PK_T = {"note": "Everything for on the road at once: maps, voices, AI and games. The buttons at the single places stay.",
@@ -642,7 +650,7 @@ PK_JS = r"""
     q(".pk-free").className = "pk-free " + (j.space_ok ? "mut" : "err");
     const ba = q(".pk-all"), bs = q(".pk-sel"), bc = q(".pk-cancel");
     ba.textContent = t.all || "Load all"; bs.textContent = t.sel || "Load chosen"; bc.textContent = t.cancel || "Cancel";
-    ba.disabled = !!r.running || !j.todo; bs.disabled = !!r.running || !j.todo; bc.hidden = !r.running;
+    ba.disabled = !!r.running || !j.todo; bs.disabled = !!r.running || !j.can_any; bc.hidden = !r.running;
     const pr = q(".pk-prog");
     pr.hidden = !r.running && !r.msg;
     q(".pk-bar > i").style.width = (r.running ? r.pct : (r.msg === "done" ? 100 : r.pct)) + "%";
@@ -665,8 +673,9 @@ PK_JS = r"""
       for (const it of g.items) {
         const row = E("label", "pk-row"); row.dataset.id = it.id; row.dataset.stand = it.stand;
         const cb = E("input", "pk-cb"); cb.type = "checkbox"; cb.value = it.id; cb.disabled = !it.can || !!r.running;
-        cb.checked = it.can && (first ? true : keep.has(it.id));
+        cb.checked = it.can && (first ? !it.optin : keep.has(it.id));
         const nm = E("span", "pk-nm"); nm.appendChild(E("b", "", it.name)); if (it.info) nm.appendChild(E("small", "mut", it.info));
+        if (it.note) nm.appendChild(E("small", "pk-note-ai", "⚠ " + it.note));
         row.append(cb, nm, E("span", "pk-sz mut", it.size_t), E("span", "pk-ic", it.ic));
         row.title = it.stand_t; det.appendChild(row);
       }
@@ -680,7 +689,7 @@ PK_JS = r"""
   async function act(d) { try { const j = await P(d); show(j); if (j.ok === false && j.error) BOX.querySelector(".pk-st").textContent = "⚠ " + j.error, BOX.querySelector(".pk-prog").hidden = false; } catch (e) {} wake(800); }
   function ask(ids) {
     const j = LAST || {}, t = j.t || {}, gs = j.groups || [];
-    const its = gs.flatMap(g => g.items).filter(x => x.can && (ids === "all" || ids.includes(x.id)));
+    const its = gs.flatMap(g => g.items).filter(x => x.can && (ids === "all" ? !x.optin : ids.includes(x.id)));
     if (!its.length) { BOX.querySelector(".pk-st").textContent = t.nothing || ""; BOX.querySelector(".pk-prog").hidden = false; return; }
     const sum = its.reduce((a, x) => a + (x.rest || 0), 0);
     const fm = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace(".0", "") + " GB" : Math.max(1, Math.round(n / 1e6)) + " MB";
@@ -701,7 +710,7 @@ PK_JS = r"""
       "#pkpanel .pk-sz{flex:0 0 auto;white-space:nowrap;font-size:13px}#pkpanel .pk-ic{flex:0 0 22px;text-align:center;font-size:13px}#pkpanel .pk-row[data-stand=fehlt] .pk-ic{opacity:.5}" +
       "#pkpanel .pk-bar{height:8px;border-radius:4px;background:rgba(127,127,127,.2);overflow:hidden;margin-top:8px}" +
       "#pkpanel .pk-bar>i{display:block;height:100%;width:0;background:var(--acc,#2e7d32);transition:width .4s}" +
-      "#pkpanel .err{color:#c62828}";
+      "#pkpanel .err{color:#c62828}#pkpanel .pk-note-ai{color:#e0a000}";
     BOX.appendChild(css);
     BOX.append(E("div", "mut pk-note"), E("div", "pk-sum"), E("div", "pk-free mut"));
     const bb = E("div", "btns"), ba = E("button", "pk-all"), bs = E("button", "sec pk-sel"); ba.type = bs.type = "button";
@@ -784,7 +793,7 @@ def _pk_tk_panel(app, sbody):
 
     def ask(ids):
         j = pk_state()
-        its = [x for g in j["groups"] for x in g["items"] if x["can"] and (ids == "all" or x["id"] in ids)]
+        its = [x for g in j["groups"] for x in g["items"] if x["can"] and (not x["optin"] if ids == "all" else x["id"] in ids)]
         if not its:
             out.config(text=t["nothing"]); return
         size = pk_fmt(sum(x["rest"] for x in its))
@@ -805,10 +814,10 @@ def _pk_tk_panel(app, sbody):
         for g in j["groups"]:
             ttk.Label(lst, text=f"{g['ic']} {g['title']} · {g['n_ok']}/{len(g['items'])} ✅").pack(anchor="w", pady=(6, 0))
             for it in g["items"]:
-                v = V.setdefault(it["id"], tk.BooleanVar(value=it["can"]))
+                v = V.setdefault(it["id"], tk.BooleanVar(value=it["can"] and not it["optin"]))
                 if not it["can"]:
                     v.set(False)
-                txt = f"{it['ic']} {it['name']}" + (f" · {it['info']}" if it["info"] else "") + f" · {it['size_t']}"
+                txt = f"{it['ic']} {it['name']}" + (f" · {it['info']}" if it["info"] else "") + f" · {it['size_t']}" + (f"\n   ⚠ {it['note']}" if it["note"] else "")
                 cb = ttk.Checkbutton(lst, text=txt, variable=v)
                 cb.state(["!disabled"] if it["can"] and not j["run"]["running"] else ["disabled"])
                 cb.pack(anchor="w")
@@ -817,8 +826,8 @@ def _pk_tk_panel(app, sbody):
         r = j["run"]
         summ.config(text=(trf(PK_T["todo"], None, n=j["todo"], size=j["todo_t"]) if j["todo"] else t["none"]) + "\n" +
                     trf(PK_T["free"], None, free=j["free_t"], res=j["res_t"]))
-        for k in ("all", "sel"):
-            W[k].state(["disabled"] if r["running"] or not j["todo"] else ["!disabled"])
+        W["all"].state(["disabled"] if r["running"] or not j["todo"] else ["!disabled"])
+        W["sel"].state(["disabled"] if r["running"] or not j["can_any"] else ["!disabled"])
         if r["running"]:
             W["cancel"].pack(side="left", expand=True, fill="x", padx=(4, 0))
             txt = (t["paused"] + "\n" if r["paused"] else "") + trf(PK_T["loading"], None, i=r["i"], n=r["n"], name=r["cur_name"]) + \
@@ -857,11 +866,11 @@ App._build_section = _pk_tk_build_section
 
 # ---- the manual: one paragraph at the end of «System & network» --------------------------------------------------------------
 HELP_PK = {
-    "de": '<p id="pk-help"><b>📦 Pakete (Einstellungen → System & Updates → Pakete, nur Administrator):</b> alles, was MoveEye für unterwegs zusätzlich laden kann, an einem Ort – nach Gruppen: Karten (Offline-Karte Schweiz mit Topo-Karte, Relief und Ortssuche, Höhendaten, Trinkwasser, Draussen, Wildcamp, Bergtal), Stimmen (Piper-Stimme jeder Sprache, Spracherkennung für Blinki), KI (KI-Modell, eigenes KI-Modell, Arten bestimmen, Sprachmodell für Blinki) und Spiele. Zu jedem Paket stehen Grösse und Stand: ✅ geladen · ⬆ Update (eine ältere Fassung ist da) · ⬜ fehlt · ⏳ kommt mit einem Update. «⬇ Alle laden» lädt alles, was fehlt; «⬇ Ausgewählte laden» nur die angehakten Pakete. Vorher zeigt MoveEye die Summe und prüft den freien Platz auf der Speicherkarte (die Reserve des «Digitalen Rucksacks» bleibt frei); dann laden die Pakete nacheinander mit Gesamtfortschritt. Während eines Alarms pausiert das Laden und geht danach von selbst weiter. Bricht die Verbindung ab, wird das Paket beim nächsten Mal wieder geladen (wo es geht, ab der abgebrochenen Stelle). Alles zusammen sind mehrere GB – am besten zu Hause im WLAN laden. Die Knöpfe an den einzelnen Orten (Karte, Stimme, Spielecke …) bleiben. Nach der Erst-Einrichtung fragt MoveEye einmal oben auf der Seite «Für unterwegs: jetzt alle Pakete laden?».</p>',
-    "en": '<p id="pk-help"><b>📦 Packages (Settings → System & updates → Packages, administrator only):</b> everything MoveEye can load in addition for on the road, in one place – in groups: maps (offline map of Switzerland with topo map, relief and place search, height data, drinking water, outdoors, Wildcamp, Bergtal), voices (Piper voice of every language, speech recognition for Blinki), AI (AI model, own AI model, species identification, language model for Blinki) and games. Each package shows its size and state: ✅ loaded · ⬆ update (an older version is there) · ⬜ missing · ⏳ comes with an update. «⬇ Load all» loads everything that is missing; «⬇ Load chosen» only the ticked packages. Before, MoveEye shows the sum and checks the free space on the memory card (the reserve of the «Digital backpack» stays free); then the packages load one after the other with the overall progress. During an alarm the loading pauses and goes on by itself afterwards. If the connection breaks, the package is loaded again the next time (where possible from where it stopped). All together it is several GB – best load at home on Wi-Fi. The buttons at the single places (map, voice, game corner …) stay. After the first setup MoveEye asks once at the top of the page «For on the road: load all packages now?».</p>',
-    "fr": '<p id="pk-help"><b>📦 Paquets (Réglages → Système et mises à jour → Paquets, administrateur seulement) :</b> tout ce que MoveEye peut charger en plus pour la route, à un seul endroit – par groupes : cartes (carte hors ligne de la Suisse avec carte topo, relief et recherche de lieux, données d’altitude, eau potable, dehors, Wildcamp, Bergtal), voix (voix Piper de chaque langue, reconnaissance vocale pour Blinki), IA (modèle IA, propre modèle IA, identification des espèces, modèle de langue pour Blinki) et jeux. Chaque paquet montre sa taille et son état : ✅ chargé · ⬆ mise à jour (une ancienne version est là) · ⬜ manque · ⏳ vient avec une mise à jour. «⬇ Tout charger» charge tout ce qui manque ; «⬇ Charger la sélection» seulement les paquets cochés. Avant, MoveEye montre la somme et vérifie la place libre sur la carte mémoire (la réserve du «Sac à dos numérique» reste libre) ; ensuite les paquets se chargent l’un après l’autre avec la progression totale. Pendant une alarme le chargement fait une pause et reprend tout seul ensuite. Si la connexion est coupée, le paquet est chargé à nouveau la fois suivante (si possible là où il s’est arrêté). Le tout fait plusieurs Go – charger de préférence à la maison en Wi-Fi. Les boutons aux différents endroits (carte, voix, coin des jeux …) restent. Après la première configuration, MoveEye demande une fois en haut de la page «Pour la route : charger tous les paquets maintenant ?».</p>',
-    "it": '<p id="pk-help"><b>📦 Pacchetti (Impostazioni → Sistema e aggiornamenti → Pacchetti, solo amministratore):</b> tutto quello che MoveEye può caricare in più per il viaggio, in un solo posto – per gruppi: carte (carta offline della Svizzera con carta topografica, rilievo e ricerca di luoghi, dati d’altitudine, acqua potabile, all’aperto, Wildcamp, Bergtal), voci (voce Piper di ogni lingua, riconoscimento vocale per Blinki), IA (modello IA, modello IA proprio, identificazione delle specie, modello linguistico per Blinki) e giochi. Ogni pacchetto mostra la dimensione e lo stato: ✅ caricato · ⬆ aggiornamento (c’è una versione più vecchia) · ⬜ manca · ⏳ arriva con un aggiornamento. «⬇ Carica tutto» carica tutto quello che manca; «⬇ Carica i selezionati» solo i pacchetti spuntati. Prima MoveEye mostra la somma e controlla lo spazio libero sulla scheda di memoria (la riserva dello «Zaino digitale» resta libera); poi i pacchetti si caricano uno dopo l’altro con l’avanzamento totale. Durante un allarme il caricamento si ferma e riprende da solo dopo. Se la connessione si interrompe, il pacchetto viene caricato di nuovo la volta successiva (dove possibile dal punto in cui si è fermato). Tutto insieme sono diversi GB – meglio caricare a casa con il Wi-Fi. I pulsanti nei singoli posti (carta, voce, angolo dei giochi …) restano. Dopo la prima configurazione MoveEye chiede una volta in alto sulla pagina «Per il viaggio: caricare ora tutti i pacchetti?».</p>',
-    "rm": '<p id="pk-help"><b>📦 Pachets (Parameters → Sistem ed actualisaziuns → Pachets, mo administratur):</b> tut quai che MoveEye po chargiar ultra per la via, en in lieu – tenor gruppas: chartas (charta offline da la Svizra cun charta topografica, relief e tschertga da lieus, datas d’autezza, aua da baiver, ordadora, Campadi liber, Bergtal), vuschs (vusch Piper da mintga lingua, renconuschientscha da la vusch per Blinki), IA (model IA, agen model IA, determinar spezias, model da lingua per Blinki) e gieus. Mintga pachet mussa sia grondezza e ses stadi: ✅ chargià · ⬆ actualisaziun (ina versiun pli veglia è qua) · ⬜ manca · ⏳ vegn cun in’actualisaziun. «⬇ Chargiar tut» chargia tut quai che manca; «⬇ Chargiar ils tschernids» mo ils pachets marcads. Avant mussa MoveEye la summa e controllescha il plaz liber sin la carta da memoria (la reserva dal «Satgados digital» resta libra); lura chargian ils pachets in suenter l’auter cun il progress total. Durant in alarm fa il chargiar ina pausa e cuntinuescha suenter da sez. Sche la colliaziun vegn interrutta, vegn il pachet chargià danovamain la proxima giada (nua ch’i va dal lieu nua ch’el è sa fermà). Tut ensemen èn quai plirs GB – il meglier chargiar a chasa en il WLAN. Ils buttuns als singuls lieus (charta, vusch, chantun da gieus …) restan. Suenter l’emprima configuraziun dumonda MoveEye ina giada sisum la pagina «Per la via: chargiar ussa tut ils pachets?».</p>',
+    "de": '<p id="pk-help"><b>📦 Pakete (Einstellungen → System & Updates → Pakete, nur Administrator):</b> alles, was MoveEye für unterwegs zusätzlich laden kann, an einem Ort – nach Gruppen: Karten (Offline-Karte Schweiz mit Topo-Karte, Relief und Ortssuche, Höhendaten, Trinkwasser, Draussen, Wildcamp, Bergtal), Stimmen (Piper-Stimme jeder Sprache, Spracherkennung für Blinki), KI (KI-Modell, eigenes KI-Modell, Arten bestimmen, Sprachmodell für Blinki) und Spiele. Zu jedem Paket stehen Grösse und Stand: ✅ geladen · ⬆ Update (eine ältere Fassung ist da) · ⬜ fehlt · ⏳ kommt mit einem Update. «⬇ Alle laden» lädt alles, was fehlt – ausser den beiden KI-Modellen (KI-Modell, eigenes KI-Modell): sie schalten nach dem Laden die KI-Erkennung ein und laden nur, wenn sie angehakt sind («⬇ Ausgewählte laden»); «⬇ Ausgewählte laden» lädt nur die angehakten Pakete. Vorher zeigt MoveEye die Summe und prüft den freien Platz auf der Speicherkarte (die Reserve des «Digitalen Rucksacks» bleibt frei); dann laden die Pakete nacheinander mit Gesamtfortschritt. Während eines Alarms pausiert das Laden und geht danach von selbst weiter. Bricht die Verbindung ab, wird das Paket beim nächsten Mal wieder geladen (wo es geht, ab der abgebrochenen Stelle). Alles zusammen sind mehrere GB – am besten zu Hause im WLAN laden. Die Knöpfe an den einzelnen Orten (Karte, Stimme, Spielecke …) bleiben. Nach der Erst-Einrichtung fragt MoveEye einmal oben auf der Seite «Für unterwegs: jetzt alle Pakete laden?».</p>',
+    "en": '<p id="pk-help"><b>📦 Packages (Settings → System & updates → Packages, administrator only):</b> everything MoveEye can load in addition for on the road, in one place – in groups: maps (offline map of Switzerland with topo map, relief and place search, height data, drinking water, outdoors, Wildcamp, Bergtal), voices (Piper voice of every language, speech recognition for Blinki), AI (AI model, own AI model, species identification, language model for Blinki) and games. Each package shows its size and state: ✅ loaded · ⬆ update (an older version is there) · ⬜ missing · ⏳ comes with an update. «⬇ Load all» loads everything that is missing – except the two AI models (AI model, own AI model): they switch on the AI detection after loading and load only when ticked («⬇ Load chosen»); «⬇ Load chosen» loads only the ticked packages. Before, MoveEye shows the sum and checks the free space on the memory card (the reserve of the «Digital backpack» stays free); then the packages load one after the other with the overall progress. During an alarm the loading pauses and goes on by itself afterwards. If the connection breaks, the package is loaded again the next time (where possible from where it stopped). All together it is several GB – best load at home on Wi-Fi. The buttons at the single places (map, voice, game corner …) stay. After the first setup MoveEye asks once at the top of the page «For on the road: load all packages now?».</p>',
+    "fr": '<p id="pk-help"><b>📦 Paquets (Réglages → Système et mises à jour → Paquets, administrateur seulement) :</b> tout ce que MoveEye peut charger en plus pour la route, à un seul endroit – par groupes : cartes (carte hors ligne de la Suisse avec carte topo, relief et recherche de lieux, données d’altitude, eau potable, dehors, Wildcamp, Bergtal), voix (voix Piper de chaque langue, reconnaissance vocale pour Blinki), IA (modèle IA, propre modèle IA, identification des espèces, modèle de langue pour Blinki) et jeux. Chaque paquet montre sa taille et son état : ✅ chargé · ⬆ mise à jour (une ancienne version est là) · ⬜ manque · ⏳ vient avec une mise à jour. «⬇ Tout charger» charge tout ce qui manque – sauf les deux modèles IA (modèle IA, propre modèle IA) : ils activent la détection IA après le chargement et ne se chargent que s’ils sont cochés («⬇ Charger la sélection») ; «⬇ Charger la sélection» charge seulement les paquets cochés. Avant, MoveEye montre la somme et vérifie la place libre sur la carte mémoire (la réserve du «Sac à dos numérique» reste libre) ; ensuite les paquets se chargent l’un après l’autre avec la progression totale. Pendant une alarme le chargement fait une pause et reprend tout seul ensuite. Si la connexion est coupée, le paquet est chargé à nouveau la fois suivante (si possible là où il s’est arrêté). Le tout fait plusieurs Go – charger de préférence à la maison en Wi-Fi. Les boutons aux différents endroits (carte, voix, coin des jeux …) restent. Après la première configuration, MoveEye demande une fois en haut de la page «Pour la route : charger tous les paquets maintenant ?».</p>',
+    "it": '<p id="pk-help"><b>📦 Pacchetti (Impostazioni → Sistema e aggiornamenti → Pacchetti, solo amministratore):</b> tutto quello che MoveEye può caricare in più per il viaggio, in un solo posto – per gruppi: carte (carta offline della Svizzera con carta topografica, rilievo e ricerca di luoghi, dati d’altitudine, acqua potabile, all’aperto, Wildcamp, Bergtal), voci (voce Piper di ogni lingua, riconoscimento vocale per Blinki), IA (modello IA, modello IA proprio, identificazione delle specie, modello linguistico per Blinki) e giochi. Ogni pacchetto mostra la dimensione e lo stato: ✅ caricato · ⬆ aggiornamento (c’è una versione più vecchia) · ⬜ manca · ⏳ arriva con un aggiornamento. «⬇ Carica tutto» carica tutto quello che manca – tranne i due modelli IA (modello IA, modello IA proprio): attivano il riconoscimento IA dopo il caricamento e si caricano solo se spuntati («⬇ Carica i selezionati»); «⬇ Carica i selezionati» carica solo i pacchetti spuntati. Prima MoveEye mostra la somma e controlla lo spazio libero sulla scheda di memoria (la riserva dello «Zaino digitale» resta libera); poi i pacchetti si caricano uno dopo l’altro con l’avanzamento totale. Durante un allarme il caricamento si ferma e riprende da solo dopo. Se la connessione si interrompe, il pacchetto viene caricato di nuovo la volta successiva (dove possibile dal punto in cui si è fermato). Tutto insieme sono diversi GB – meglio caricare a casa con il Wi-Fi. I pulsanti nei singoli posti (carta, voce, angolo dei giochi …) restano. Dopo la prima configurazione MoveEye chiede una volta in alto sulla pagina «Per il viaggio: caricare ora tutti i pacchetti?».</p>',
+    "rm": '<p id="pk-help"><b>📦 Pachets (Parameters → Sistem ed actualisaziuns → Pachets, mo administratur):</b> tut quai che MoveEye po chargiar ultra per la via, en in lieu – tenor gruppas: chartas (charta offline da la Svizra cun charta topografica, relief e tschertga da lieus, datas d’autezza, aua da baiver, ordadora, Campadi liber, Bergtal), vuschs (vusch Piper da mintga lingua, renconuschientscha da la vusch per Blinki), IA (model IA, agen model IA, determinar spezias, model da lingua per Blinki) e gieus. Mintga pachet mussa sia grondezza e ses stadi: ✅ chargià · ⬆ actualisaziun (ina versiun pli veglia è qua) · ⬜ manca · ⏳ vegn cun in’actualisaziun. «⬇ Chargiar tut» chargia tut quai che manca – ma betg ils dus models IA (model IA, agen model IA): els activeschan suenter il chargiar la renconuschientscha IA e vegnan chargiads mo sch’els èn marcads («⬇ Chargiar ils tschernids»); «⬇ Chargiar ils tschernids» chargia mo ils pachets marcads. Avant mussa MoveEye la summa e controllescha il plaz liber sin la carta da memoria (la reserva dal «Satgados digital» resta libra); lura chargian ils pachets in suenter l’auter cun il progress total. Durant in alarm fa il chargiar ina pausa e cuntinuescha suenter da sez. Sche la colliaziun vegn interrutta, vegn il pachet chargià danovamain la proxima giada (nua ch’i va dal lieu nua ch’el è sa fermà). Tut ensemen èn quai plirs GB – il meglier chargiar a chasa en il WLAN. Ils buttuns als singuls lieus (charta, vusch, chantun da gieus …) restan. Suenter l’emprima configuraziun dumonda MoveEye ina giada sisum la pagina «Per la via: chargiar ussa tut ils pachets?».</p>',
 }
 
 
@@ -961,6 +970,8 @@ _HX_PAKETE = {
     "not loaded": ("nicht geladen", "pas chargé", "non caricato", "betg chargià"),
     "The additional data is missing - update MoveEye.": ("Die Zusatzdaten fehlen – MoveEye aktualisieren.", "Les données supplémentaires manquent – mets MoveEye à jour.",
                                                          "Mancano i dati supplementari – aggiorna MoveEye.", "Las datas supplementaras mancan – actualisar MoveEye."),
+    "switches on the AI detection after loading": ("schaltet nach dem Laden die KI-Erkennung ein", "active la détection IA après le chargement",
+                                                   "attiva il riconoscimento IA dopo il caricamento", "activescha la renconuschientscha IA suenter il chargiar"),
     "unknown action": ("unbekannte Aktion", "action inconnue", "azione sconosciuta", "acziun nunenconuschenta"),
 }
 hx_register(_HX_PAKETE)

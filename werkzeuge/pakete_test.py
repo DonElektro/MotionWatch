@@ -92,6 +92,16 @@ ok(it["karte_ch"]["ic"] == "⬜" and it["karte_ch"]["stand_t"] == "fehlt" and "O
    "Anzeige: Symbol, Text, Name auf Deutsch")
 ok(it.get("piper_it_IT-paola-medium", {}).get("stand") in (None, "spaeter"), "italienische Stimme gesperrt (Besitzer 07.11.2026)")
 ok(s["todo"] >= 15 and s["todo_size"] > 3e9, "Summe aller fehlenden Pakete: %d Pakete, %s" % (s["todo"], s["todo_t"]))
+# owner 19.12.2026 00:47: the two AI models are not ticked, never in «Load all», with a note
+pa = [e["id"] for e in ns["pk_plan"]("all")[0]]
+pc = [e["id"] for e in ns["pk_plan"](["ki_personen", "ki_eigen", "hoehen"])[0]]
+ok("ki_personen" not in pa and "ki_eigen" not in pa and "bioclip" in pa and pc == ["hoehen", "ki_personen", "ki_eigen"],
+   "KI-Modell / eigenes Modell nicht in «Alle laden», nur angehakt (%s)" % pc)
+ok(it["ki_personen"]["optin"] and it["ki_eigen"]["optin"] and not it["bioclip"]["optin"]
+   and it["ki_personen"]["note"] == "schaltet nach dem Laden die KI-Erkennung ein" == it["ki_eigen"]["note"],
+   "beide mit Hinweis «schaltet nach dem Laden die KI-Erkennung ein»")
+ok(all(ns["tr"]("switches on the AI detection after loading", L) != "switches on the AI detection after loading" for L in ("de", "fr", "it", "rm")),
+   "Hinweis in de / fr / it / rm")
 # ---- 3. fake packages: order, error, pause at alarm, cancel, space
 LOG = []
 def fake(pid, size, fail="", slow=0.0, can_stop=True):
@@ -134,6 +144,15 @@ ok(s["run"]["done"] == 2 and "Nicht geladen" in s["t"]["errors"] and "404" in s[
    "Stand nach dem Lauf: 2 geladen, 1 Fehler")
 r = ns["pk_start"]("all", wait=True)
 ok(r[0] and LOG[-1] == "b" and Hb["starts"] == 2, "«Alle laden»: nur was fehlt (b noch einmal, a / c nicht)")
+fo, Ho = fake("o", 1000, slow=0.1)
+fo["optin"] = True
+ns["PAKETE"][:] = [fa, fc, fo]
+LOG.clear()
+r = ns["pk_start"]("all", wait=True)
+ok(not r[0] and not LOG and not Ho["ok"], "nicht vorgewähltes Paket: «Alle laden» lässt es aus (%s)" % (r,))
+r = ns["pk_start"](["o"], wait=True)
+ok(r[0] and LOG == ["o"] and Ho["ok"], "angehakt + «Ausgewählte laden»: lädt es")
+ns["PAKETE"][:] = [fa, fb, fc]
 ok(ns["pk_start"](["a", "c"])[1].startswith("Nothing to load"), "nichts zu laden: kein Start")
 # space: the sum + reserve
 fd, Hd = fake("d", 5 * 10 ** 9, slow=0.1)
@@ -380,11 +399,20 @@ def teil_b(datei, tmp, browser, bilder):
                     rows = pg.locator("#pkpanel .pk-grp[data-g=maps] .pk-row").count()
                     t2 = pg.inner_text("#pkpanel .pk-grp[data-g=maps]")
                     ok(rows >= 6 and "Offline-Karte Schweiz" in t2 and "1.3 GB" in t2 and "⬜" in t2, "%s: Karten aufgeklappt, %d Pakete mit Grösse und Stand" % (name, rows))
+                    pg.click("#pkpanel .pk-grp[data-g=ai] > summary"); pg.wait_for_timeout(300)
+                    ki = pg.evaluate("""() => ['ki_personen', 'ki_eigen', 'bioclip'].map(i => { const r = document.querySelector('#pkpanel .pk-row[data-id=' + i + ']');
+                                        return r ? [r.querySelector('input').checked, r.innerText] : null; })""")
+                    ok(ki[0] and ki[1] and not ki[0][0] and not ki[1][0] and ki[2][0] and "schaltet nach dem Laden die KI-Erkennung ein" in ki[0][1]
+                       and "schaltet nach dem Laden die KI-Erkennung ein" in ki[1][1], "%s: KI-Modelle nicht angehakt, mit Hinweis" % name)
+                    pg.locator("#pkpanel .pk-grp[data-g=ai]").scroll_into_view_if_needed()
+                    png = os.path.join(bilder, "pakete_%s_ki.png" % name); pg.screenshot(path=png); to_jpg(png)
                     pg.locator("#pkpanel .pk-grp[data-g=maps]").scroll_into_view_if_needed()
                     png = os.path.join(bilder, "pakete_%s_karten.png" % name); pg.screenshot(path=png); to_jpg(png)
                     msgs.clear()
+                    r0 = api("/api/pakete?lang=de")[1]
                     pg.click("#pkpanel .pk-all"); pg.wait_for_timeout(500)
-                    ok(msgs and "Pakete jetzt laden, zusammen" in msgs[0] and "GB" in msgs[0], "%s: «Alle laden» fragt zuerst mit der Summe (%s)" % (name, msgs[:1]))
+                    ok(msgs and ("%d Pakete jetzt laden, zusammen" % r0["todo"]) in msgs[0] and "GB" in msgs[0],
+                       "%s: «Alle laden» fragt zuerst mit der Summe, ohne die KI-Modelle (%s)" % (name, msgs[:1]))
                     c, r = api("/api/pakete?lang=de")
                     ok(not r["run"]["running"], "%s: «Nein» = nichts gestartet" % name)
                     w = pg.evaluate("() => document.documentElement.scrollWidth")
