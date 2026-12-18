@@ -9,17 +9,17 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 371 | 14 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 131 | 41 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 373 | 14 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 133 | 43 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 19 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 45 | 20 |
 | [push](#thema-push) – Meldungen / Push | 16 | 8 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 15 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
-| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 14 | 18 |
+| [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 15 | 19 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
-| [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 12 | 9 |
+| [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 12 | 10 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 15 | 20 |
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 10 | 11 |
 | [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 37 | 29 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 371 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 373 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -99,7 +99,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 
 Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen
 
-Teile (131):
+Teile (133):
 
 - `137_neuigkeiten.py` – «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster). · Einstieg: news_state(), news_seen(), news_href(), changes_doc() (die Änderungsliste, auch für 584)
 - `138_makeover_design.py` – Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole. · Einstieg: ev_icon(), makeover_head()
@@ -232,6 +232,8 @@ Teile (131):
 - `639zzzzk_claude_chat_seite.py` – «Chatten mit Claude» – die Web-Seite /claude (ein Literal: werkzeuge/bauen.py legt es in die Zusatz-ZIP). Handy zuerst (390 px), am PC links die Gesp… · Einstieg: CLAUDE_CHAT_PAGE
 - `639zzzzk_claude_sprache.py` – «Chatten mit Claude» per Sprache – am Gerät eine Sprach-Sitzung (Admin-QR-Karte «🤖 Gespräch mit Claude»: Mikrofon → Spracherkennung wie Blinki → Clau… · Einstieg: _639zzzzk_claude_sprache_routes() (ROUTE_HOOKS: /api/claude/say (POST), /api/claude/hush (POST), /api/claude/voice (POS…
 - `639zzzzz_akku_luecken.py` – Akku-Lücken Geekworm X1206 (Besitzer 21.11.2026) – Kälteschutz beim Laden (GPIO 16), «Trotzdem laden», Notladen unter 10 %, «Akku schonen» (80 %), ge… · Einstieg: _tcp_639zzzzz_akl() (TEXT_CHOICE_HOOKS), akl_release_nozip(), akl_now(), akl_load()
+- `639zzzzzzzzzzzza_vnc_web_novnc.py` – noVNC 1.7.0 als EIN Skript (VNC_NOVNC_JS) für die Seite «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb). · Einstieg: VNC_NOVNC_JS (Literal, kommt beim Bauen in die Zusatz-ZIP), VNC_NOVNC_SHA256, VNC_NOVNC_VER
+- `639zzzzzzzzzzzzb_vnc_web_rechte.py` – «🖥 Pi-Bildschirm (VNC)» – der Desktop des Pi im Browser (noVNC aus Teil 639zzzzzzzzzzzza) über eine WebSocket-Weiterleitung durch MoveEye zum lokalen… · Einstieg: _ra_639zzzzzzzzzzzzb_vnc() (ROLE_HOOKS), Programmtext in der ZIP (VNC_PY, zd_exec): _639zzzzzzzzzzzzb_routes() (ROUTE_H…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema web):
 
@@ -268,6 +270,8 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/protokoll_wer_test.py` (Gruppe rechte) – Protokoll «wer hat was geändert» (Teil 639zzzzzzzzzzx, Besitzer 15.12.2026): Zeile «Don: Einstellung alt → neu» (Web, Fenster / Tasten «am…
 - `werkzeuge/tote_links_test.py` (Gruppe rechte-3) – Tote Links (Besitzer 29.11.2026): jede Adresse im Quelltext hat eine Seite, ?setting= / neu_ziele / Favoriten / Mehr-Stil-Zeilen zeigen auf…
 - `werkzeuge/untermenues_wie_radio_test.py` (Gruppe rechte-4) – Alle Untermenüs wie Radio (Besitzer 09.12.2026, Teil 639zzzzx MWFX), Teil 1: «Ganze Seite» – das Inventar aus der App gesammelt (Reiter + U…
+- `werkzeuge/vnc_bildschirm_test.py` (Gruppe rechte-2) – «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb, noVNC 639zzzzzzzzzzzza): nachgestelltes wayvnc = kleiner RFB-Server (nie ein echter Dienst,…
+- `werkzeuge/wetter_ch_test.py` (Gruppe daten-2) – ⛅ Wetter – Schweizer Karte als Grundkarte (639zzzzzzzzzzw, 5.3.0, Besitzer 18.12.2026 22:34): wx_in_ch (Grenze des Kartenpakets), wx_ch / «…
 - `werkzeuge/untermenues_wie_radio_test.py` (Gruppe daten-4) – Alle Untermenüs wie Radio, Teil 2: «Von unten» für jedes Untermenü (Stil-Klasse, Symbol + Titel, rundes ×, Ebenen), Stichproben «Mitte» (Ha…
 - `werkzeuge/sicherheit_klappen_test.py` (Gruppe rechte) – Einstellungen › «Passwort & Benutzer» einklappbar (Teil 639wh + 573 / 547 / 530, real-benutzer-klappen 15.12.2026): 6 Klappen (Verbindung,…
 - `werkzeuge/lange_seiten_klappen_test.py` (Gruppe rechte) – Lange Seiten einklappbar (Teil 639wl + 540 / 639zzz / Blinki / 639zzzg / 639wd / 639o, real-lange-seiten-klappen 15.12.2026): /help, /info/…
@@ -618,7 +622,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema wandern):
 
 Benutzer, Rechte, PIN, Schutz, QR-Karten
 
-Teile (14):
+Teile (15):
 
 - `041_benutzer_zugang.py` – Benutzer mit Rechten – Zeitfenster und Ablaufdatum, Handy verknüpfen (QR-Einmal-Link), Push pro Benutzer, Geräte pro Benutzer. · Einstieg: user_req_perms(), users_push_dispatch(), push_cat(), Route /l/<tok>
 - `547_web_benutzer.py` – Web-Karte «Benutzer» (Einstellungen → Sicherheit): Rollen Kind / Freund / Familie / Nur ansehen / Eigene Rechte, Zeitfenster, Ablaufdatum, Push pro B… · Einstieg: USERS_JS (in WEB_PAGE eingesetzt)
@@ -634,6 +638,7 @@ Teile (14):
 - `639zzp_qr_karten.py` – «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEy… · Einstieg: qrk_start() / qrk_loop() / qrk_tick() (Kamera lesen), qrk_parse(), qrk_exec(), qrk_create(), QRK_PAGE (/karten), _639zz…
 - `639zzzzm_markier_karte.py` – «📍 Markier-Karte» (experimentell, ab Werk aus) – eine gedruckte Karte mit einem grossen ArUco-Marker vor die Kopf-Kamera halten: MoveEye piepst, folg… · Einstieg: _639zzzzm_routes() (ROUTE_HOOKS: /api/mk (POST), /karten/markier), mk_detector(), mk_cards(), mk_card_by_mid(), MkDetec…
 - `639zzzzzzzt_dateimanager.py` – Dateimanager im Digitalen Rucksack – Auswählen (Antippen, am PC Shift / Strg) mit Leiste unten (Verschieben, Kopieren, Umbenennen, Löschen, «Für alle… · Einstieg: _639zzzzzzzt_dateimanager_routes() (ROUTE_HOOKS: /tausch/zip/<tok>), dm_trash_file()
+- `639zzzzzzzzzzzzb_vnc_web_rechte.py` – «🖥 Pi-Bildschirm (VNC)» – der Desktop des Pi im Browser (noVNC aus Teil 639zzzzzzzzzzzza) über eine WebSocket-Weiterleitung durch MoveEye zum lokalen… · Einstieg: _ra_639zzzzzzzzzzzzb_vnc() (ROLE_HOOKS), Programmtext in der ZIP (VNC_PY, zd_exec): _639zzzzzzzzzzzzb_routes() (ROUTE_H…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema rechte):
 
@@ -653,6 +658,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema rechte):
 - `werkzeuge/qr_karten_test.py` (Gruppe rechte) – QR-Befehls-Karten (Teil 639zzp - Prüfnummer, fremd / verändert / gesperrt, Sperrzeit, aus = kein Lesen, Rechte, Werkstatt im Browser)
 - `werkzeuge/markier_karte_test.py` (Gruppe rechte) – Markier-Karte (Teil 639zzzzm - Selbsttest, ohne cv2.aruco sauber aus (CI-OpenCV), mit ArUco: Demo-Kamera mit Marker, Folgen, Punkt 1 nach U…
 - `werkzeuge/dateimanager_test.py` (Gruppe rechte) – Dateimanager im Digitalen Rucksack (Teil 639zzzzzzzt: Auswählen + Leiste, Verschieben / Kopieren / Umbenennen / Ordner mit Inhalt, Für alle…
+- `werkzeuge/vnc_bildschirm_test.py` (Gruppe rechte-2) – «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb, noVNC 639zzzzzzzzzzzza): nachgestelltes wayvnc = kleiner RFB-Server (nie ein echter Dienst,…
 - `werkzeuge/sicherheit_klappen_test.py` (Gruppe rechte) – Einstellungen › «Passwort & Benutzer» einklappbar (Teil 639wh + 573 / 547 / 530, real-benutzer-klappen 15.12.2026): 6 Klappen (Verbindung,…
 - `werkzeuge/sicherheit_klappen_fenster_test.py` (Gruppe rechte) – Pi-Fenster «Passwort & Benutzer» einklappbar wie die Webseite 4.94.0 (Teil 573 + 570, MoveEye 4.95.1; echtes tkinter unter Xvfb): sechs Kla…
 
@@ -705,6 +711,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema karte):
 - `werkzeuge/trinkwasser_test.py` (Gruppe daten-2) – «💧 Trinkwasser» und «🏕 Draussen» auf /karte (Teil 639zzzzzwt, werkzeuge/osm_pakete/paket.py - Bau aus einem kleinen erfundenen OSM-Auszug:…
 - `werkzeuge/karte_vollbild_test.py` (Gruppe daten-2) – «⛶ Vollbild» der Karten auf /karte (Teil 639zzq, Haken in 639zzzzzt - Knopf unter Zoom / Kompass in Schweiz und Bergtal, Fullscreen API = K…
 - `werkzeuge/karte_3d_test.py` (Gruppe daten-2) – «2D / 3D» der Schweizer Karte (Teil 639zzzzzz - terrarium hin und zurück auf 0.1 m, Kacheln /karte/dem aus einer kleinen Höhendatei = Höhen…
+- `werkzeuge/wetter_ch_test.py` (Gruppe daten-2) – ⛅ Wetter – Schweizer Karte als Grundkarte (639zzzzzzzzzzw, 5.3.0, Besitzer 18.12.2026 22:34): wx_in_ch (Grenze des Kartenpakets), wx_ch / «…
 
 ## Thema rucksack
 
