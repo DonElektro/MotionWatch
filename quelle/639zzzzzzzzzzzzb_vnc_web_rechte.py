@@ -725,7 +725,7 @@ body.vnc-full #vnc-view,#vnc-wrap.vnc-fs #vnc-view{flex:1;height:auto;min-height
       <input type="password" id="vnc-pw" class="vnc-pwi" autocomplete="current-password" data-i18n-ph="VNC password" placeholder="VNC password" hidden
         style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--txt);flex:1;min-width:160px">
       <button type="button" id="vnc-connect">▶ <span data-i18n="Connect">Connect</span></button></div>
-    <details class="vnc-pw" id="vnc-pwbox" style="margin-top:8px"><summary>🔑 <span data-i18n="VNC password">VNC password</span> <span class="mut" id="vnc-pw-st"></span></summary>
+    <details class="vnc-pw" id="vnc-pwbox" data-mwb-skip style="margin-top:8px"><summary>🔑 <span data-i18n="VNC password">VNC password</span> <span class="mut" id="vnc-pw-st"></span></summary>
       <div class="mut" data-i18n="vnc-pw-note">vnc-pw-note</div>
       <input type="password" id="vnc-pw1" autocomplete="new-password" data-i18n-ph="New VNC password" placeholder="New VNC password">
       <input type="password" id="vnc-pw2" autocomplete="new-password" data-i18n-ph="Repeat the password" placeholder="Repeat the password">
