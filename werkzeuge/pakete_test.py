@@ -189,6 +189,54 @@ while PK["running"] and time.time() - t0 < 10:
     time.sleep(0.05)
 ok(Hi["ok"] and not PK["fail"], "läuft am eigenen Ort schon: warten, dann laden")
 ns["PAKETE"][:] = REAL
+# ---- 5b. the window (Tkinter) with a stand-in tkinter: list, buttons, «Load all» asks first
+TXT = []
+class Wd:
+    def __init__(self, parent=None, **kw):
+        self.kw = dict(kw); self.kids = []; self.alive = True; self.st = set()
+        if isinstance(parent, Wd):
+            parent.kids.append(self)
+        if "text" in kw:
+            TXT.append(self)
+    def pack(self, *a, **k): pass
+    def pack_forget(self): pass
+    def config(self, **kw): self.kw.update(kw)
+    configure = config
+    def state(self, s): self.st = set(s)
+    def winfo_children(self): return list(self.kids)
+    def destroy(self): self.alive = False
+    def winfo_exists(self): return True
+class Var:
+    def __init__(self, value=None): self.v = value
+    def get(self): return self.v
+    def set(self, v): self.v = v
+class TT:
+    Label = Frame = Button = Checkbutton = Entry = Wd
+class TK:
+    BooleanVar = StringVar = Var
+ASKED = []
+class MB:
+    @staticmethod
+    def askyesno(t, m): ASKED.append(m); return False
+class Root:
+    def after(self, ms, f): pass
+class AppX:
+    root = Root()
+    def _status(self, *a): pass
+ns.update(ttk=TT, tk=TK, messagebox=MB)
+body = Wd()
+try:
+    ns["_pk_tk_panel"](AppX(), body)
+    texts = " | ".join(str(w.kw.get("text")) for w in TXT)
+    btn = [w for w in TXT if w.kw.get("text") == "⬇ Alle laden"]
+    ok("Alle laden" in texts and "Ausgewählte laden" in texts and "Offline-Karte Schweiz" in texts and "Noch zu laden" in texts and "🗺 Karten" in texts,
+       "Fenster: Pakete-Abschnitt mit Gruppen, Knöpfen und Summe")
+    if btn:
+        btn[0].kw["command"]()
+    ok(ASKED and "Pakete jetzt laden, zusammen" in ASKED[0] and not PK["running"], "Fenster: «Alle laden» fragt zuerst, «Nein» startet nichts")
+except Exception as ex:
+    import traceback; traceback.print_exc()
+    ok(False, "Fenster: %s" % ex)
 # ---- 4. the hint after the first setup: once
 C.update(setup_done=True, pakete_hint="")
 ok(ns["pk_hint"](), "eingerichtet, Hinweis offen, Pakete fehlen: Hinweis fällig")
