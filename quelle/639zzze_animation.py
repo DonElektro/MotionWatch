@@ -1,9 +1,9 @@
 #@ MoveEye – Teil 639zzze: Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip im Live-Bild. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: _pf_639zzze() (PAGE_FILTERS), anim_motion(), anim_flash(), anim_box()
+#@ Einstieg: _pf_639zzze() (PAGE_FILTERS; ANIM_CSS: Einblenden «header:has(>nav.nav)~main», Seiten-Tempo 18.12.2026), anim_motion(), anim_flash(), anim_box()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/animation_test.py, anim_selftest
+#@ Tests: werkzeuge/animation_test.py, anim_selftest, werkzeuge/seiten_tempo_test.py
 #@ Entscheide: Animationen leicht und billig für Chromium auf dem Pi, aus bei «Bewegung reduzieren», ruhig im Rotlicht (Besitzer)
 # ----------------------------------------------------------------------------
 # Besitzer: «Animationen, alles leicht, billig für Chromium auf dem Pi, aus bei ‹Bewegung reduzieren› und ruhig im Rotlicht»:
@@ -75,14 +75,16 @@ body.lv-nohead .lv-comp{display:none}
 /* 5. history: new recordings slide in, the count hops */
 #grid>.mw-new{animation:mwSlideIn .35s ease-out both}
 .badge.mw-pop{animation:mwPop .45s ease-out}
-/* 6. a new tab: the content comes in gently (no fill afterwards - fixed menus inside keep their place) */
-body:has(nav.nav) main{animation:mwPageIn .18s ease-out backwards}
+/* 6. a new tab: the content comes in gently (no fill afterwards - fixed menus inside keep their place). Seiten-Tempo 18.12.2026: the same
+   <main> as before with «body:has(nav.nav) main» (the tabs nav.nav are a child of <header>, <main> follows it), but without a :has()
+   over the whole page - that made the browser work out the styles of every node again after each change while a page builds */
+header:has(>nav.nav)~main{animation:mwPageIn .18s ease-out backwards}
 /* off: «reduce motion» (system or the switch of MoveEye) and the red light view (motion would disturb the eyes in the dark) */
 @media (prefers-reduced-motion:reduce){#b-arm.guard::before,.mwb-sum .mws-st.guard::before,.vwrap.vlost::after,#grid>.mw-new,.badge.mw-pop,
-  body:has(nav.nav) main{animation:none!important}.lv-comp svg,.lv-chip{transition:none}}
+  header:has(>nav.nav)~main{animation:none!important}.lv-comp svg,.lv-chip{transition:none}}
 html.mwrm #b-arm.guard::before,html.mwrm .mwb-sum .mws-st.guard::before,html.mwrm .vwrap.vlost::after,html.mwrm #grid>.mw-new,html.mwrm .badge.mw-pop,
-html.mwrm body:has(nav.nav) main,html.sxnight #b-arm.guard::before,html.sxnight .mwb-sum .mws-st.guard::before,html.sxnight .vwrap.vlost::after,
-html.sxnight #grid>.mw-new,html.sxnight .badge.mw-pop,html.sxnight body:has(nav.nav) main{animation:none!important}
+html.mwrm header:has(>nav.nav)~main,html.sxnight #b-arm.guard::before,html.sxnight .mwb-sum .mws-st.guard::before,html.sxnight .vwrap.vlost::after,
+html.sxnight #grid>.mw-new,html.sxnight .badge.mw-pop,html.sxnight header:has(>nav.nav)~main{animation:none!important}
 html.mwrm .lv-comp svg,html.mwrm .lv-chip{transition:none}
 html.sxnight #b-arm.guard::before,html.sxnight .mwb-sum .mws-st.guard::before{opacity:.8}
 </style>""".replace("__EYE__", ANIM_EYE_URI)

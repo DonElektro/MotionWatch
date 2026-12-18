@@ -659,7 +659,8 @@ Features
   * 5.2.0: Überlebens-Almanach ergänzt: Verletzungen, Erfrierungen, Höhenkrankheit, Hochwasser/Steinschlag, Wiederbelebung,
     Kompass, Wanderzeit, Tarp, Toilette/Abfall, Kapitel Winter, Sagen, Mond/Planeten, essbare Pflanzen; ganzer Almanach auf
     Französisch, Italienisch, Rätoromanisch und Englisch (Sprache von MoveEye, Rückfall Deutsch), Vorlesen in der Sprache des
-    Almanachs – Besitzer 18.12.2026 18:05 / 18:16
+    Almanachs – Besitzer 18.12.2026 18:05 / 18:16; Seiten schneller (Einstellungen/Schutz unter 1 s), Untermenü-× während des
+    Aufbaus antippbar, Wetter ohne Zwischenzustand – Besitzer 18.12.2026 19:10
   * 5.1.1: Seiten erscheinen ruhig: der Inhalt bleibt unsichtbar, bis Karten, Klappen und Mehr-Stil fertig umgebaut sind (kein
     Flackern mit dem alten, langen Aufbau mehr), Kopfzeile und × sofort sichtbar, spätestens nach 2 s sichtbar; /protect wieder
     ohne Längen-Ausnahme im Rundgang – Besitzer 17.12.2026

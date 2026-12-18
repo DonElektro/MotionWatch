@@ -26,7 +26,8 @@ Features
   * 5.2.0: Überlebens-Almanach ergänzt: Verletzungen, Erfrierungen, Höhenkrankheit, Hochwasser/Steinschlag, Wiederbelebung,
     Kompass, Wanderzeit, Tarp, Toilette/Abfall, Kapitel Winter, Sagen, Mond/Planeten, essbare Pflanzen; ganzer Almanach auf
     Französisch, Italienisch, Rätoromanisch und Englisch (Sprache von MoveEye, Rückfall Deutsch), Vorlesen in der Sprache des
-    Almanachs – Besitzer 18.12.2026 18:05 / 18:16
+    Almanachs – Besitzer 18.12.2026 18:05 / 18:16; Seiten schneller (Einstellungen/Schutz unter 1 s), Untermenü-× während des
+    Aufbaus antippbar, Wetter ohne Zwischenzustand – Besitzer 18.12.2026 19:10
   * 5.1.1: Seiten erscheinen ruhig: der Inhalt bleibt unsichtbar, bis Karten, Klappen und Mehr-Stil fertig umgebaut sind (kein
     Flackern mit dem alten, langen Aufbau mehr), Kopfzeile und × sofort sichtbar, spätestens nach 2 s sichtbar; /protect wieder
     ohne Längen-Ausnahme im Rundgang – Besitzer 17.12.2026
@@ -297,7 +298,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_2_0.zip"
-ZD_SHA256 = "4d84d000b4a10478732c59a475c771d57151aaed0e6d8dd15c6c3ac92763a594"
+ZD_SHA256 = "4d10da62afdd692d6ee13af6323c6a0f9a04c9dfd2a3f2db7dacdbd43ab1377a"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -42799,6 +42800,7 @@ def schema_for_admin():
 def web_schema(lang=None, only=None):
 	""
 	out=[]
+	wt=None
 	for sec in SECTIONS:
 		if only is not None:
 			if sec!=only:
@@ -42815,7 +42817,9 @@ def web_schema(lang=None, only=None):
 		for x in sliders:
 			if x["key"]in SETTING_MOVED:
 				x["moved"]=tr(SETTING_MOVED[x["key"]],lang)
-		texts=[x for x in web_texts(lang)if x["section"]==sec and not hid(x["key"])]
+		if wt is None:
+			wt=web_texts(lang)
+		texts=[x for x in wt if x["section"]==sec and not hid(x["key"])]
 		if toggles or sliders or texts or(sec in SECTIONS_OWN_CONTENT and schema_for_admin()):
 			out.append({"id":sec,"name":tr(sec,lang),"toggles":toggles,"sliders":sliders,"texts":texts})
 	return out
@@ -111145,9 +111149,13 @@ zd_exec(PAK_PY and "\n" * 16 + PAK_PY, "639zzzzzzzzzzy_pi_auftraege_karte.py")
 
 
 
+
+
+
+
 RZ_WARTE_MS = 2000
 
-RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body>main{opacity:0!important;pointer-events:none!important}}</style>"
+RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body:not(.fx-open)>main{opacity:0!important;pointer-events:none!important}}</style>"
 		   "<script>(function(){var D=document,H=D.documentElement;if(window.MWBAU)return;"
 		   "var w={},nd={},dcl=0,an=0,t0=Date.now(),n=0,end=0,kt=0;"
 		   "function zeig(g){if(an)return;an=1;var o=[];for(var x in w)if(w[x])o.push(x);H.classList.remove('mw-bau');H.setAttribute('data-mw-bau',g);"

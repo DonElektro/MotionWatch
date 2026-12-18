@@ -1,9 +1,9 @@
 #@ MoveEye – Teil 540: Web: Anleitung, Aufnahmen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: medien, programm, web
-#@ Einstieg: HELP_PAGE (5.1.1: meldet MWBAU «seite», wenn die Anleitung gebaut ist, 639zzzzzzzzzzz), REC_PAGE, web_schema(), web_specs(), set_cfg(), SETTING_MOVED (verschobene Einstellung: nur Hinweis, 4.90.1)
+#@ Einstieg: HELP_PAGE (5.1.1: meldet MWBAU «seite», wenn die Anleitung gebaut ist, 639zzzzzzzzzzz), REC_PAGE, web_schema() (Seiten-Tempo 18.12.2026: web_texts() einmal pro Aufruf, nicht pro Abschnitt), web_specs(), set_cfg(), SETTING_MOVED (verschobene Einstellung: nur Hinweis, 4.90.1)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/sicherheit_karte_test.py, werkzeuge/menue_faustregel_test.py, werkzeuge/lange_seiten_klappen_test.py, werkzeuge/ruhig_zeigen_test.py
+#@ Tests: werkzeuge/sicherheit_karte_test.py, werkzeuge/menue_faustregel_test.py, werkzeuge/lange_seiten_klappen_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py
 #@ Entscheide: Anleitung nachgeführt (Besitzer 15.12.2026): Akku = Geekworm X1206 V2.0, UPS HAT nur ältere Geräte; Einrichtung über werkzeuge/einrichten.sh + docs/Einrichtung_Raspberry_Pi.md statt pip; «Mehr» nur Beispiele + «und weitere»; keine «(ab X.Y.Z)»-Vermerke
 HELP_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -1290,6 +1290,7 @@ def schema_for_admin():
 def web_schema(lang=None, only=None):
     """the settings sections for the page; only = one section with its values (the page Simulator), «Simple» does not apply"""
     out = []
+    wt = None                                # Seiten-Tempo (18.12.2026): web_texts() once per call, not once per section (~30×)
     for sec in SECTIONS:
         if only is not None:
             if sec != only:
@@ -1306,7 +1307,9 @@ def web_schema(lang=None, only=None):
         for x in sliders:                    # 4.90.1: moved setting -> the page shows only label + hint (SETTING_MOVED)
             if x["key"] in SETTING_MOVED:
                 x["moved"] = tr(SETTING_MOVED[x["key"]], lang)
-        texts = [x for x in web_texts(lang) if x["section"] == sec and not hid(x["key"])]
+        if wt is None:
+            wt = web_texts(lang)
+        texts = [x for x in wt if x["section"] == sec and not hid(x["key"])]
         if toggles or sliders or texts or (sec in SECTIONS_OWN_CONTENT and schema_for_admin()):
             out.append({"id": sec, "name": tr(sec, lang), "toggles": toggles, "sliders": sliders, "texts": texts})
     return out
