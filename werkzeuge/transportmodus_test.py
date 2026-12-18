@@ -339,6 +339,10 @@ def browser(base, bilder, req):
         br = pw.chromium.launch(args=["--no-proxy-server"])
         ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2,
                              color_scheme="dark", http_credentials={"username": "admin", "password": PASSWORT})
+        # 18.12.2026 (CI live-2, Seiten-Tempo: Live baut schneller): die Tipps / der Führer (#g2-ov …) kamen erst NACH weg() und lagen über
+        # «#tp-end» – wie im Rundgang (durchklicken.py) von Anfang an ausgeblendet; geprüft wird hier der Transportmodus, nicht der Führer
+        ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');"
+                            "s.textContent='#g2-ov,#g2-spot,#g2-bub,#gd-card{display:none!important}';document.head.appendChild(s);});")
         pg = ctx.new_page()
         jsf = []
         pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
