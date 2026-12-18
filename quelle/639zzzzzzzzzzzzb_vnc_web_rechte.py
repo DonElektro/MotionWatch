@@ -2,9 +2,9 @@
 #@ Thema: web, rechte
 #@ Einstieg: _ra_639zzzzzzzzzzzzb_vnc() (ROLE_HOOKS), Programmtext in der ZIP (VNC_PY, zd_exec): _639zzzzzzzzzzzzb_routes() (ROUTE_HOOKS: /vnc,
 #@    /vnc/novnc.js, /api/vnc (GET, POST), /vnc/ws (WebSocket)), vnc_detect(), vnc_cmd(), vnc_set(), vnc_start(), vnc_stop(), vnc_state(),
-#@    vnc_ticket(), vnc_pw_set(), vnc_install(), vnc_guard(), VNC_PAGE, VNC_PAGE_JS
+#@    vnc_ticket(), vnc_pw_set(), vnc_install(), vnc_guard(), VNC_PAGE, VNC_PAGE_JS; der Wächter _vnc_tick + atexit startet erst mit dem Webserver
 #@ Überschreibt: –
-#@ Startet: _vnc_tick (Faden, beim Start des Webservers), atexit vnc_stop_quiet
+#@ Startet: –
 #@ Tests: werkzeuge/vnc_bildschirm_test.py, werkzeuge/rollen_gleich_test.py, vnc_selftest
 #@ Entscheide: Pi-Bildschirm (VNC) im Browser, Entwicklerbereich + Mehr › Werkzeuge, Vollbild, Tastatur mit Sondertasten, Maus-Gesten,
 #@    nur Admin, ab Werk aus; Pi-Fenster (Tk) bewusst nicht (Besitzer 18.12.2026 21:15); Zwischenablage in beide Richtungen, Inhalt nie
@@ -851,7 +851,11 @@ function zoomAt(px, py, z) { const c = canvas(); if (!c) return; z = Math.max(1,
 function zoomTo(z) { V.Z = z; V.tx = V.ty = 0; applyZ(); }
 // ---- mouse to noVNC: synthetic events on its canvas (coordinates corrected for the zoom) ----
 function mev(type, x, y, buttons, button) { const c = canvas(); if (!c || !V.rfb) return; const r = c.getBoundingClientRect();
-  c.dispatchEvent(new MouseEvent(type, {clientX: r.left + (x - r.left) / V.Z, clientY: r.top + (y - r.top) / V.Z, button: button || 0, buttons: buttons, bubbles: true, cancelable: true, view: window})); }
+  const ev = new MouseEvent(type, {clientX: r.left + (x - r.left) / V.Z, clientY: r.top + (y - r.top) / V.Z, button: button || 0, buttons: buttons, bubbles: true, cancelable: true, view: window});
+  // noVNC catches the mouse after a press (a layer over the page, «noVNC_mouse_capture_elem») and lets it go only when that layer
+  // sees the release - a release sent straight to the canvas would leave the layer lying over the page (touch and buttons dead)
+  const cap = document.getElementById("noVNC_mouse_capture_elem");
+  if (type === "mouseup" && cap && cap.style.display !== "none" && document.captureElement === c) cap.dispatchEvent(ev); else c.dispatchEvent(ev); }
 function wev(x, y, dx, dy) { const c = canvas(); if (!c || !V.rfb) return; const r = c.getBoundingClientRect();
   c.dispatchEvent(new WheelEvent("wheel", {clientX: r.left + (x - r.left) / V.Z, clientY: r.top + (y - r.top) / V.Z, deltaX: dx, deltaY: dy, deltaMode: 0, bubbles: true, cancelable: true})); }
 function click(x, y, right) { mev("mousemove", x, y, 0); mev("mousedown", x, y, right ? 2 : 1, right ? 2 : 0); mev("mouseup", x, y, 0, right ? 2 : 0); }
@@ -879,7 +883,7 @@ function tStart(e) { e.preventDefault(); const p = pts(e); G.max = Math.max(G.ma
 function tMove(e) { e.preventDefault(); const p = pts(e);
   if (p.length === 1 && !G.two) { const x = p[0].x, y = p[0].y, dx = x - G.lx, dy = y - G.ly; G.lx = x; G.ly = y;
     if (Math.hypot(x - G.x0, y - G.y0) > 10) G.moved = true;
-    if (!G.moved && !G.drag) return;
+    if (!G.moved && !G.drag && V.mode !== "touchpad") return;          // touchpad: the pointer follows from the first pixel
     if (V.mode === "touchpad") { V.cx += dx * 1.6; V.cy += dy * 1.6; paintCur(); mev("mousemove", V.cx, V.cy, G.drag ? 1 : 0); }
     else if (G.drag) mev("mousemove", x, y, 1);
     else if (V.Z > 1) { V.tx += dx; V.ty += dy; clampT(); applyZ(); }
