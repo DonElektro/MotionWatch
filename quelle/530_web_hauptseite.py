@@ -1,9 +1,10 @@
 #@ MoveEye – Teil 530: Web: Hauptseite. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz), SIMTOOLS_JS, SIMTUN_JS
+#@ Einstieg: WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz;
+#@   Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/ruhig_zeigen_test.py
+#@ Tests: werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py
 #@ Entscheide: eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
 #@   5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs-
 #@   bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator-
@@ -2211,12 +2212,15 @@ function mainPaint(j) {
   });
 }
 
+// Seiten-Tempo (18.12.2026): the data of build() is asked for at once, all together (before: one after the other, ~4 round trips)
+function preJson(u) { const p = fetch(u).then(r => r.json()); p.catch(() => {}); return p; }   // (a failure is handled where it is awaited)
 async function build() {
-  try { TRIG = await (await fetch("/api/triggers?lang=" + LANG)).json(); } catch (e) { TRIG = []; }
-  try { FEAT = (await (await fetch("/api/schedule?lang=" + LANG)).json()).features || []; } catch (e) { FEAT = []; }
   const PG = document.body.dataset.tab || "settings";     // Simple / Expert per page (586)
-  let U = {on: true}; try { U = await (await fetch("/api/ui_simple?page=" + PG)).json(); } catch (e) {}
-  const sch = await (await fetch("/api/schema?lang=" + LANG + "&simple=" + (U.on ? 1 : 0))).json();
+  const trP = preJson("/api/triggers?lang=" + LANG), feP = preJson("/api/schedule?lang=" + LANG), uP = preJson("/api/ui_simple?page=" + PG);
+  try { TRIG = await trP; } catch (e) { TRIG = []; }
+  try { FEAT = (await feP).features || []; } catch (e) { FEAT = []; }
+  let U = {on: true}; try { U = await uP; } catch (e) {}
+  const sch = await preJson("/api/schema?lang=" + LANG + "&simple=" + (U.on ? 1 : 0));
   const box = $("#settings");
   sch.forEach(sec => {
     const d = el("details", "card");

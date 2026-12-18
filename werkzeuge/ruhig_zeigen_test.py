@@ -17,6 +17,8 @@ Browser (Playwright, Handy 390 × 844, MoveEye im Testmodus wie der Rundgang dur
      währenddessen Kopfzeile sichtbar, Inhalt nicht; Drucken (media print) zeigt den Inhalt auch dann
   3. JS-Fehler beim Laden -> die Seite erscheint trotzdem
   4. Hülle (MWFX.openFrame aus «Mehr»): × der Hülle sofort sichtbar, die Seite im Rahmen erscheint
+  5. (18.12.2026) ein Untermenü-Fenster öffnet, während die Seite noch baut (Sprung /settings#s=…): sein × ist sofort sichtbar und
+     antippbar (body.fx-open zeigt den Inhalt) – CI-Nachtlauf 18.12.2026 «Radio › ⚙ (neue Hülle): × antippbar» war rot
 """
 import argparse
 import glob
@@ -145,6 +147,22 @@ def main():
             pg.wait_for_timeout(500)                                      # (a fade of the page itself may still run)
             ok(any("Testfehler" in e for e in err), "JS-Fehler beim Laden ausgelöst")
             ok(pg.evaluate("getComputedStyle(document.querySelector('body>main')).opacity") == "1", "JS-Fehler: Seite trotzdem sichtbar")
+            ctx.close()
+
+            # 5. (CI-Nachtlauf 18.12.2026, Untermenü-Test «Radio › ⚙»: × nicht antippbar) a sub-menu window opens while the page still
+            #    builds (a jump /settings#s=…): its × is visible and can be tapped at once - body.fx-open shows the content
+            ctx, pg, err = kontext("window.MW_BAU_MAX_MS = 60000; if (location.pathname === '/settings') document.addEventListener('DOMContentLoaded', () => MWBAU.warte('test-halt'));")
+            pg.goto(base + "/more"); pg.wait_for_timeout(1500)
+            pg.goto(base + "/settings", wait_until="domcontentloaded")
+            pg.wait_for_function("() => document.querySelectorAll('#ms-list button.mi').length > 3", timeout=15000)
+            pg.evaluate("() => { const r = [...document.querySelectorAll('#ms-list button.mi')].find(x => !x.hidden) || document.querySelector('#ms-list button.mi'); r.click(); }")
+            pg.wait_for_timeout(900)                                      # (the window slides in)
+            st = pg.evaluate("""() => { const w = [...document.querySelectorAll('.fx-win')].find(e => e.getClientRects().length && !e.classList.contains('fx-park'));
+                const x = w && w.querySelector('.fx-x'); if (!x) return {x: false}; const r = x.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+                return {x: true, bau: document.documentElement.classList.contains('mw-bau'), hit: !!(h && (h === x || x.contains(h))), was: h ? h.tagName + '#' + h.id : '',
+                        op: getComputedStyle(document.querySelector('body>main')).opacity}; }""")
+            ok(st.get("x") and st.get("bau"), "Untermenü offen, während die Seite noch baut (%s)" % st)
+            ok(st.get("hit") and st.get("op") == "1", "Untermenü während des Umbaus: × sichtbar und antippbar (oben: %s, Deckkraft %s)" % (st.get("was"), st.get("op")))
             ctx.close()
 
             # 4. in the hull of MoveEye: its × at once, the page inside appears

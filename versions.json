@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-17 16:23",
+ "generated": "2026-12-18 23:55",
  "versions": [
+  {
+   "version": "5.2.0",
+   "file": "webcam_bewegung_5_2_0.py",
+   "url": "",
+   "sha256": "62d2631f2836880b8594939c568f319e4a76241eea12c22c03b7faabd12828ef",
+   "date": "2026-12-18 23:54",
+   "notes": "Überlebens-Almanach ergänzt: Verletzungen, Erfrierungen, Höhenkrankheit, Hochwasser/Steinschlag, Wiederbelebung, Kompass, Wanderzeit, Tarp, Toilette/Abfall, Kapitel Winter, Sagen, Mond/Planeten, essbare Pflanzen; ganzer Almanach auf Französisch, Italienisch, Rätoromanisch und Englisch (Sprache von MoveEye, Rückfall Deutsch), Vorlesen in der Sprache des Almanachs – Besitzer 18.12.2026 18:05 / 18:16; Seiten schneller (Einstellungen/Schutz unter 1 s), Untermenü-× während des Aufbaus antippbar, Wetter ohne Zwischenzustand – Besitzer 18.12.2026 19:10",
+   "size": 3722121,
+   "sig": "35d0cab15161fe28f2bf5f916ed888f2d0a44ebeb91805f306267f348437cde3697918a88ecb2dbd1e0dd7f3738607f09c10d7a4d3821062b932e860acdef50e",
+   "data": {
+    "file": "moveeye_daten_5_2_0.zip",
+    "url": "",
+    "sha256": "79d8f480bf71b63376e0b8f2d5007b0ffc85df120d26db8580797733e3756b01",
+    "size": 26753915,
+    "sig": "9cad565e044b3f0a02e956ee1ad0637777edf8ac3ea1f1008ecffcba6b17a4784d4ef0c7a0267e05d7f7aae87a7eb9b3e89ebf16bdcd93e31384b99ae2b79b04"
+   }
+  },
   {
    "version": "5.1.1",
    "file": "webcam_bewegung_5_1_1.py",

@@ -406,13 +406,13 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TEXT_CHOICE_FILTERS` (030, 2 Einträge): 639zzzzu `_tcf_639zzzzu` → 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 18 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt` → 639zzzzzzzzzzv `_tcp_639zzzzzzzzzzv`
 
-## quelle/ – 423 Teile
+## quelle/ – 428 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1976 Zeilen
+### `000_kopf_aenderungen.py` · 1981 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -502,7 +502,7 @@ Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - Funktionen: `norm_lang`, `cur_lang`, `msg_defaults`, `msg_template`, `render_msg`, `_hdr`, `_b64u`, `_b64u_dec`, `webpush_supported`, `_wp_file`, `webpush_key`, `webpush_public`, `webpush_subs`, `_webpush_save`, `webpush_add`, `webpush_remove`, `_webpush_encrypt`, `_vapid_header`, `webpush_send`, `webpush_all`, `tailscale_https`, `tailscale_https_url`
 - wird überschrieben von: `cur_lang` → 639c (Ersatz); `tailscale_https` → 556; `tailscale_https_url` → 556
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
-- genutzt von: 147 Teilen
+- genutzt von: 148 Teilen
 - Themen (CI): alle (Kern)
 
 ### `060_sicherung_schutz_klima.py` · 1359 Zeilen
@@ -576,7 +576,7 @@ Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstu
 - Einstieg (Kopf): servo_diag_clear_faults(), servo_diag_service_done(), servo_diag_state()
 - Funktionen: `_svd_file`, `_svd_axis`, `_svd_bucket`, `_svd_blank`, `servo_diag_data`, `servo_diag_save`, `_svd_cur`, `servo_diag_count`, `servo_diag_move_start`, `servo_diag_count_uv`, `servo_diag_fault`, `servo_diag_clear_faults`, `servo_diag_service_done`, `_h`, `servo_diag_hints`, `servo_diag_state`, `servo_diag_export`, `servo_diag_selftest`
 - nutzt: 072_servo_planer (_srv_k, servo_outputs_off, servo_state); 076_teach_punkte (teach_list)
-- genutzt von: 18 Teilen
+- genutzt von: 19 Teilen
 - Themen (CI): hardware, programm
 
 ### `076_teach_punkte.py` · 211 Zeilen
@@ -795,7 +795,7 @@ zweites WLAN, USB-Tethering, TV-Anzeige, Netz-Check, WLAN-Wächter.
 - Funktionen: `_rd`, `_iw_phy`, `wifi_adapters`, `_nm_dev_autoconnect`, `dual_roles`, `_nm_unbind`, `dual_safety`, `dual_log`, `_visible_saved`, `tether_scan`, `tether_tick`, `tv_sim`, `tv_key`, `tv_url`, `_tv_browser`, `tv_show`, `tv_state`, `game_live_tv`, `tv_data`, `nettest_open`, `nettest_start`, `nettest_stop`, `_wifi_stations`, `_nt_grade`, `nettest_report`, `netwalk_add`, `nettest_state`, `noinet_apply`, `presence_eval`, `dual_state`, `dual_set`, `noinet_set`
 - Klassen: `UplinkWatch` (3 Methoden), `WifiGuard` (8 Methoden)
 - wird überschrieben von: `tv_data` → 639u
-- nutzt: 110_netz_wlan (_iw_link, _nm_saved, _nm_split, _perm_hint …); 120_eigenes_wlan_uhr_ort (hotspot_set, hotspot_switch_later); 130_scharf_profile_modi (arm, disarm); 300_werkzeuge_simulator3d (_arp_table, oui_vendor); 320_spielecke (party_bump, party_on); 140_autostart (beat); 577_nachlauf_konzept (presence_back_mode); 630_almanach (almanac_tip) · +1 Teile
+- nutzt: 110_netz_wlan (_iw_link, _nm_saved, _nm_split, _perm_hint …); 120_eigenes_wlan_uhr_ort (hotspot_set, hotspot_switch_later); 130_scharf_profile_modi (arm, disarm); 300_werkzeuge_simulator3d (_arp_table, oui_vendor); 320_spielecke (party_bump, party_on); 140_autostart (beat); 577_nachlauf_konzept (presence_back_mode); 630_almanach (almanac_tip) · +2 Teile
 - genutzt von: 8 Teilen
 - Themen (CI): hardware, programm
 
@@ -1469,7 +1469,7 @@ Guide – Erklärungen beim ersten Öffnen, Markierungen «neu / noch nie geöff
 - genutzt von: 3 Teilen
 - Themen (CI): programm, web
 
-### `516_web_guide2.py` · 833 Zeilen
+### `516_web_guide2.py` · 836 Zeilen
 Web: Guide 2 – Einrichtung schnell / ausgiebig, Rundgänge mit Sprechblasen, Einfach/Experte pro Seite, «Tipps & Tricks», «?» bei Einstellungen, Tipp des Tages, Werkseinstellungen (Skript /g2/ui.js für alle Seiten).
 - Einstieg (Kopf): G2_JS (Skript /g2/ui.js), g2_js(), G2_TOURS, g2_page_key()
 - Entscheide (Kopf): Tipps-Karten ausblendbar (Besitzer 07.12.2026); keine Karte auf Live, Tipps unter «?» (Besitzer 30.11.2026)
@@ -1511,12 +1511,12 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 2 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 4937 Zeilen
+### `530_web_hauptseite.py` · 4941 Zeilen
 Web: Hauptseite.
-- Einstieg (Kopf): WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz), SIMTOOLS_JS, SIMTUN_JS
+- Einstieg (Kopf): WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1) 5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs- bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator- Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll (wichtig)» (Protokoll bleibt unter Verlauf › Log), Chip «⛺ Camping / Schutz», Live «⚙ Einstellungen» unter dem Stick (#set-foot); «◫ Ansicht der Live-Seite …» bleibt; «Schnell» nur mit Inhalt
 - Themen (CI): programm, web
-- Tests: `werkzeuge/kopf_chip_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sicherheit_karte_test.py`
+- Tests: `werkzeuge/kopf_chip_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/sicherheit_karte_test.py`
 
 ### `531a_web_push_karten.py` · 290 Zeilen
 Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft pushPanel).
@@ -1541,9 +1541,9 @@ Live-Seite neu angeordnet: Hoch- / Querformat, Bild immer ganz sichtbar, «Ansic
 - Themen (CI): erkennung, programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`
 
-### `537_web_platz.py` · 471 Zeilen
+### `537_web_platz.py` · 478 Zeilen
 Webseite «Platz einrichten» (/place), die Karte auf der Schutz-Seite, das Angebot nach dem Hinstellen und «Blickwinkel der Kamera» in den Einstellungen.
-- Einstieg (Kopf): place_routes() (/place, /api/place, /api/camfov), place_page(), PLACE_PAGE, PLACE_MAIN_JS
+- Einstieg (Kopf): place_routes() (/place, /api/place, /api/camfov), place_page(), PLACE_PAGE, PLACE_MAIN_JS (18.12.2026: meldet MWBAU «pl» auf Schutz, 639zzzzzzzzzzz)
 - Funktionen: `_place_de`, `place_page`, `_place_main_js`, `place_routes`
 - Routen: `/place`, `/api/place (POST)`, `/place/file/<fn>`, `/api/camfov (POST)`
 - nutzt: 317_platz (_place_load, place_apply, place_clear, place_dir …); 318_blickwinkel (cam_fov_list, cam_fov_selftest, cam_fov_set)
@@ -1575,9 +1575,9 @@ Bergtal · Horror-Modus des 3D-Simulators – seine «Aufnahmen» kommen in den 
 - genutzt von: 1 Teilen
 - Themen (CI): programm, simulator
 
-### `540_web_anleitung_aufnahmen.py` · 1349 Zeilen
+### `540_web_anleitung_aufnahmen.py` · 1352 Zeilen
 Web: Anleitung, Aufnahmen.
-- Einstieg (Kopf): HELP_PAGE (5.1.1: meldet MWBAU «seite», wenn die Anleitung gebaut ist, 639zzzzzzzzzzz), REC_PAGE, web_schema(), web_specs(), set_cfg(), SETTING_MOVED (verschobene Einstellung: nur Hinweis, 4.90.1)
+- Einstieg (Kopf): HELP_PAGE (5.1.1: meldet MWBAU «seite», wenn die Anleitung gebaut ist, 639zzzzzzzzzzz), REC_PAGE, web_schema() (Seiten-Tempo 18.12.2026: web_texts() einmal pro Aufruf, nicht pro Abschnitt), web_specs(), set_cfg(), SETTING_MOVED (verschobene Einstellung: nur Hinweis, 4.90.1)
 - Entscheide (Kopf): Anleitung nachgeführt (Besitzer 15.12.2026): Akku = Geekworm X1206 V2.0, UPS HAT nur ältere Geräte; Einrichtung über werkzeuge/einrichten.sh + docs/Einrichtung_Raspberry_Pi.md statt pip; «Mehr» nur Beispiele + «und weitere»; keine «(ab X.Y.Z)»-Vermerke
 - Funktionen: `web_specs`, `schema_for_admin`, `web_schema`, `set_cfg`, `_set_cfg_sim`
 - wird überschrieben von: `set_cfg` → 639zzp; `web_schema` → 639c, 639zzzzzzzzz
@@ -1656,7 +1656,7 @@ Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, 
 - Entscheide (Kopf): Sim-Kompakt (Wunsch Besitzer 30.10.2026); Bild im Bild, Variante C des Besitzers (2.98.53)
 - Themen (CI): programm, simulator, web
 
-### `550_web_server.py` · 3419 Zeilen
+### `550_web_server.py` · 3421 Zeilen
 Web: der Server (alle Adressen).
 - Einstieg (Kopf): WebStream.start() (alle Adressen), ROUTE_HOOKS (spätere Teile hängen ihre Routen ein), web_serve(), web_make_server()
 - Entscheide (Kopf): Web-Wächter (Besitzer 01.12.2026, «zwei- bis dreimal nicht erreichbar»); Routen über die Liste ROUTE_HOOKS statt Hüllen (Phase 2, P8a)
@@ -1664,7 +1664,7 @@ Web: der Server (alle Adressen).
 - Klassen: `WebStream` (5 Methoden)
 - Routen: `/api/seclogin`, `/api/trusted (POST)`, `/api/species (POST)`, `/api/sim (POST)`, `/api/qs (POST)`, `/api/simtest (POST)`, `/p/<key>/`, `/p/<key>/join (POST)`, `/p/<key>/s`, `/p/<key>/a (POST)`, `/p/<key>/g/<game>/`, `/p/<key>/g/<game>/<path:fn>`, `/api/usb`, `/api/dataset.zip`, `/almanach`, `/almanach/`, `/api/refscan (POST)`, `/refscan`, `/refscan/file/<path:fp>`, `/api/helper (POST)`, `/info`, `/info/`, `/info/ask (POST)`, `/api/info (POST)`, `/nt/`, `/nt/walk/`, `/nt/walk/points`, `/nt/walk/point (POST)`, `/nt/ping`, `/nt/down`, `/nt/up (POST)`, `/nt/report (POST)`, `/api/nettest (POST)`, `/tv/<key>/`, `/tv/<key>/data`, `/tv/<key>/view.jpg`, `/api/tv (POST)`, `/spiele`, `/spiele/`, `/spiele/g/<game>/` … (+186)
 - wird überschrieben von: `WebStream._serve` → 639zzzzw_host_demo
-- nutzt: 300_werkzeuge_simulator3d (diag_zip, focus_value, net_known_set, net_scan …); 180_ki_tierarten_helfer_tunnel (alarm_tracks_list, alarm_tracks_load, dset_run, dset_state …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 340_spiele_seiten (games_file, games_inject_back, games_install, games_installed_version …); 150_zweites_wlan_tv_netzcheck (dual_roles, dual_set, nettest_open, nettest_report …); 430_pdf_bericht (_cache_path, fa_apply, fa_suggestions, list_recordings …); 040_speichern_passwort (_trust_hash, import_settings, save_settings_now, settings_data …); 090_system_fern_sichtungen (diary_action, diary_dir, diary_items, diary_thumb …) · +79 Teile
+- nutzt: 300_werkzeuge_simulator3d (diag_zip, focus_value, net_known_set, net_scan …); 180_ki_tierarten_helfer_tunnel (alarm_tracks_list, alarm_tracks_load, dset_run, dset_state …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 340_spiele_seiten (games_file, games_inject_back, games_install, games_installed_version …); 150_zweites_wlan_tv_netzcheck (dual_roles, dual_set, nettest_open, nettest_report …); 430_pdf_bericht (_cache_path, fa_apply, fa_suggestions, list_recordings …); 040_speichern_passwort (_trust_hash, import_settings, save_settings_now, settings_data …); 090_system_fern_sichtungen (diary_action, diary_dir, diary_items, diary_thumb …) · +80 Teile
 - genutzt von: 4 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/routen_gleich_test.py`
@@ -2405,12 +2405,12 @@ Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer
 - Einstieg (Kopf): _HX_KOPFAUTO (über hx_register (560): Deutsch + TRX fr / it / rm) – «Automatische Kopfbewegung» (162, 582)
 - Themen (CI): programm, web
 
-### `630_almanach.py` · 479 Zeilen
+### `630_almanach.py` · 686 Zeilen
 Extras: Überlebens-Almanach.
 - Einstieg (Kopf): ALMANAC (Kapitel -> Artikel), ALM_PAGE (/almanach, Route in 550, auch für Gäste), almanac_tip() (Tipp des Abends), alm_notfall_seite()
-- Entscheide (Kopf): in der Hülle von «Mehr» bleibt die eigene Leiste sichtbar, ohne eigenes ✕ / «‹ Mehr» (Besitzer 13.12.2026)
+- Entscheide (Kopf): in der Hülle von «Mehr» bleibt die eigene Leiste sichtbar, ohne eigenes ✕ / «‹ Mehr» (Besitzer 13.12.2026); neue Artikel und Kapitel «Winter» (Besitzer 18.12.2026 18:05); die Seite in der Sprache von MoveEye: __TX__ / T() für die Texte der Seite, Artikel mit deutschem Titel als Schlüssel, Hinweis auf Rätoromanisch, Fusszeile «übersetzt, nicht geprüft» (639zzu_almanach_sprachen, Besitzer 18.12.2026 18:16)
 - Funktionen: `alm_notfall_seite`, `almanac_tip`
-- genutzt von: 2 Teilen
+- genutzt von: 3 Teilen
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/almanach_test.py`
 
@@ -2611,15 +2611,15 @@ Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?
 - Themen (CI): programm, simulator, web
 - Tests: `werkzeuge/trailer_test.gd` · Selbsttest `trl_selftest`
 
-### `639o_bedienleiste.py` · 593 Zeilen
+### `639o_bedienleiste.py` · 603 Zeilen
 Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seite mit Reitern): Kopf – Reiterzeile und Statuszeile einzeln einklappbar (Griff, roter Punkt bei Warnungen, pro Gerät gemerkt); Leiste unter den Reitern – Einfach / Experte · Symbole farbig / schlicht · Beim Start: Nur Gruppen · Alle zuklappen / Meine Ansicht (639r; lange drücken: Nur Gruppen) / Alle aufklappen.
-- Einstieg (Kopf): _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS, MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
+- Einstieg (Kopf): _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS (Seiten-Tempo 18.12.2026: items() fragt jeden Elternteil nur einmal – shown(x, memo)), MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
 - Entscheide (Kopf): Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026); Statusleiste: ein Klappknopf, zugeklappt mit Zustand, offen ohne Doppel (Besitzer 12.12.2026)
 - Funktionen: `mwb_tx`, `mwb_help`, `_pf_mwb`, `_mwb_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_mwb`
 - genutzt von: 1 Teilen
 - Themen (CI): programm, web
-- Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py` · Selbsttest `_mwb_selftest`
+- Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py` · Selbsttest `_mwb_selftest`
 
 ### `639p_ui_gemeinsam.py` · 2318 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
@@ -3261,24 +3261,62 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): programm, web
 - Tests: `werkzeuge/erststart_test.py`, `werkzeuge/sicherheit_karte_test.py`
 
-### `639zzt_almanach_plus.py` · 1081 Zeilen
+### `639zzt_almanach_plus.py` · 1084 Zeilen
 Überlebens-Almanach – Knoten-Zeichner, Standort für den Notruf, Wetter live, SOS-Lampe, «Heute Nacht».
 - Einstieg (Kopf): _639zzt_routes() (ROUTE_HOOKS: /almanach/bilder, /almanach/plus, /almanach/live, /almanach/sos), alm_knot_svg(), alm_nacht(), alm_wetter(), alm_merge()
-- Entscheide (Kopf): Almanach mit Bildern (Wunsch Besitzer); die SOS-Lampe darf jeder starten, auch Gäste des Almanachs (Besitzer)
+- Entscheide (Kopf): Almanach mit Bildern (Wunsch Besitzer); die SOS-Lampe darf jeder starten, auch Gäste des Almanachs (Besitzer); /almanach/bilder in der Sprache der Seite (?lang=, alm_bilder_tx in 639zzu_almanach_sprachen, 5.2.0)
 - Funktionen: `_alm_cr`, `_alm_seg_x`, `alm_knot_geo`, `alm_knot_svg`, `_alm_prusik`, `_alm_zimmer`, `_alm_knot_events`, `alm_knot_locks`, `alm_knot_det`, `alm_knot_steps`, `alm_lv95`, `alm_ort`, `_alm_dms`, `_alm_tsd`, `_alm_jd`, `_alm_altaz`, `_alm_ecl`, `alm_sun_pos`, `alm_moon_pos`, `_alm_utc_off`, `alm_events`, `alm_moon_lit`, `_alm_hm`, `alm_nacht`, `alm_wetter`, `alm_sos_lamp`, `alm_sos_phase`, `alm_sos_state`, `_alm_sos_blocked`, `alm_sos_push`, `alm_sos_set`, `lights_tick`, `alm_sos_dark`, `alm_sos_quiet`, `_alm_foreground`, `_alm_lowlight`, `alm_sos_lamp_lit`, `_alm_tamper_feed`, `alm_addr_local`, `alm_fern`, `alm_who`, `alm_bilder`, `_639zzt_routes`, `alm_merge`, `alm_selftest`
 - Routen: `/almanach/bilder`, `/almanach/plus`, `/almanach/live`, `/almanach/sos (POST)`
 - überschreibt: `MotionWatch._lowlight_decide` (410); `MotionWatch.foreground` (410); `TamperGuard.feed` (060); `lights_tick` (163)
 - wird überschrieben von: `MotionWatch._lowlight_decide` → 639zzz; `MotionWatch.foreground` → 639zzz; `TamperGuard.feed` → 639zzz; `lights_tick` → 639zzz, 639zzzzzg, 639zzzzzzzzl
 - trägt ein: `ROUTE_HOOKS` ← `_639zzt_routes`
-- nutzt: 285_simwerte (here_latlon, sim_now, sim_place); 060_sicherung_schutz_klima (TamperGuard, moon_phase); 070_hardware_servos_licht (is_dark, lights_tick); 120_eigenes_wlan_uhr_ort (gps_now, gps_state); 030_zonen_anwesenheit_zeitplaene (sun_times); 040_speichern_passwort (trust_find); 090_system_fern_sichtungen (is_remote_ip); 410_motionwatch_kern (MotionWatch)
+- nutzt: 285_simwerte (here_latlon, sim_now, sim_place); 060_sicherung_schutz_klima (TamperGuard, moon_phase); 070_hardware_servos_licht (is_dark, lights_tick); 120_eigenes_wlan_uhr_ort (gps_now, gps_state); 639zzu_almanach_sprachen (alm_bilder_tx, alm_lang); 030_zonen_anwesenheit_zeitplaene (sun_times); 040_speichern_passwort (trust_find); 090_system_fern_sichtungen (is_remote_ip) · +1 Teile
 - genutzt von: 3 Teilen
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/almanach_test.py`, `werkzeuge/nachtsicht_test.py` · Selbsttest `alm_selftest`
 
-### `639zzu_almanach_bilder.py` · 211 Zeilen
+### `639zzu_almanach_bilder.py` · 256 Zeilen
 Überlebens-Almanach – Zeichnungen (SVG), neue Artikel und Kapitel.
 - Einstieg (Kopf): ALM_PICS, ALM_FIG, ALM_QUELLEN, ALM_NEU (nur Daten; Logik in 639zzt)
 - nutzt: 639zzt_almanach_plus (alm_merge)
+- Themen (CI): programm, rucksack
+- Tests: `werkzeuge/almanach_test.py`
+
+### `639zzu_almanach_sprachen.py` · 116 Zeilen
+Überlebens-Almanach in fr / it / rm / en – Sprache der Seite, übersetzte Kapitel, Artikel, Bilder und Texte, Rückfall Deutsch.
+- Einstieg (Kopf): alm_lang() (Sprache einer Anfrage), alm_daten() (Kapitel -> Artikel in einer Sprache), alm_seite() (/almanach, Route in 550), alm_bilder_tx() (/almanach/bilder, 639zzt), alm_tx() (Tabellen ALM_TX_FR / _IT / _RM / _EN der Teile 639zzu_almanach_tx_*)
+- Entscheide (Kopf): ganzer Almanach in fr / it / rm / en, Übersetzungen in der Zusatzdatei, Sprache von MoveEye auch für Gäste, Rückfall Deutsch, Rumantsch mit Hinweis «Übersetzung ohne Prüfung – im Notfall gilt die deutsche Fassung» (Besitzer 18.12.2026 18:16)
+- Funktionen: `alm_tx`, `alm_lang`, `alm_daten`, `alm_w`, `alm_seite`, `alm_bilder_tx`, `alm_tip`, `alm_sprachen_selftest`
+- nutzt: 074_servo_diagnose (_h); 630_almanach (almanac_tip)
+- genutzt von: 4 Teilen
+- Themen (CI): programm, rucksack
+- Tests: `werkzeuge/almanach_test.py` · Selbsttest `alm_sprachen_selftest`
+
+### `639zzu_almanach_tx_en.py` · 806 Zeilen
+Überlebens-Almanach – Übersetzung Englisch (Kapitel, Artikel, Bilder, Texte der Seite).
+- Einstieg (Kopf): ALM_TX_EN (nur Daten; Logik in 639zzu_almanach_sprachen)
+- Entscheide (Kopf): ganzer Almanach übersetzt (Besitzer 18.12.2026 18:16), übersetzt von Claude, nicht von Fachleuten geprüft
+- Themen (CI): programm, rucksack
+- Tests: `werkzeuge/almanach_test.py`
+
+### `639zzu_almanach_tx_fr.py` · 806 Zeilen
+Überlebens-Almanach – Übersetzung Französisch (Kapitel, Artikel, Bilder, Texte der Seite).
+- Einstieg (Kopf): ALM_TX_FR (nur Daten; Logik in 639zzu_almanach_sprachen)
+- Entscheide (Kopf): ganzer Almanach übersetzt (Besitzer 18.12.2026 18:16), übersetzt von Claude, nicht von Fachleuten geprüft
+- Themen (CI): programm, rucksack
+- Tests: `werkzeuge/almanach_test.py`
+
+### `639zzu_almanach_tx_it.py` · 806 Zeilen
+Überlebens-Almanach – Übersetzung Italienisch (Kapitel, Artikel, Bilder, Texte der Seite).
+- Einstieg (Kopf): ALM_TX_IT (nur Daten; Logik in 639zzu_almanach_sprachen)
+- Entscheide (Kopf): ganzer Almanach übersetzt (Besitzer 18.12.2026 18:16), übersetzt von Claude, nicht von Fachleuten geprüft
+- Themen (CI): programm, rucksack
+- Tests: `werkzeuge/almanach_test.py`
+
+### `639zzu_almanach_tx_rm.py` · 806 Zeilen
+Überlebens-Almanach – Übersetzung Rätoromanisch (Rumantsch Grischun, ohne Prüfung) (Kapitel, Artikel, Bilder, Texte der Seite).
+- Einstieg (Kopf): ALM_TX_RM (nur Daten; Logik in 639zzu_almanach_sprachen)
+- Entscheide (Kopf): ganzer Almanach übersetzt (Besitzer 18.12.2026 18:16), übersetzt von Claude, nicht von Fachleuten geprüft
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/almanach_test.py`
 
@@ -3375,9 +3413,9 @@ Daten – die Linien-Symbole des Kopfs für das Pi-Fenster (Alpha-Masken 20 × 2
 - Einstieg (Kopf): MWI_TK (erzeugt mit werkzeuge/symbole_tk.py aus MWI in 639zzzc)
 - Themen (CI): fenster, programm, web
 
-### `639zzze_animation.py` · 403 Zeilen
+### `639zzze_animation.py` · 405 Zeilen
 Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip im Live-Bild.
-- Einstieg (Kopf): _pf_639zzze() (PAGE_FILTERS), anim_motion(), anim_flash(), anim_box()
+- Einstieg (Kopf): _pf_639zzze() (PAGE_FILTERS; ANIM_CSS: Einblenden «header:has(>nav.nav)~main», Seiten-Tempo 18.12.2026), anim_motion(), anim_flash(), anim_box()
 - Entscheide (Kopf): Animationen leicht und billig für Chromium auf dem Pi, aus bei «Bewegung reduzieren», ruhig im Rotlicht (Besitzer)
 - Funktionen: `anim_tx`, `_pf_639zzze`, `anim_on`, `anim_motion`, `anim_flash`, `anim_box`, `anim_selftest`, `_anim_chips_mount`, `_anim_cpu_chip_start`, `anim_cpu_text`, `anim_batt_text`, `_anim_cpu_chip_tick`
 - ergänzt: `App._anim_cpu_chip_start`, `App._anim_cpu_chip_tick`, `App._anim_chips_mount`
@@ -3385,7 +3423,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - nutzt: 570_fenster (Tip)
 - genutzt von: 1 Teilen
 - Themen (CI): programm, web
-- Tests: `werkzeuge/animation_test.py` · Selbsttest `anim_selftest`
+- Tests: `werkzeuge/animation_test.py`, `werkzeuge/seiten_tempo_test.py` · Selbsttest `anim_selftest`
 
 ### `639zzzf_funk.py` · 2065 Zeilen
 «Eigenes Protokoll (2 Töne)» des Besitzers im Morse-Modus (senden über den Lautsprecher, lesen über das Mikrofon, Schlüssel nur für den Administrator) und die Seite «📡 Handy-Funkgerät» (/morse/funk, dieselbe Seite als PWA in funk/).
@@ -3403,16 +3441,16 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `funk_selftest`
 
-### `639zzzg_mehr_stil.py` · 2788 Zeilen
+### `639zzzg_mehr_stil.py` · 2792 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
-- Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
+- Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: paint() liest erst alle Zeilen, schreibt dann); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
 - Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
 - Funktionen: `ms_tx`, `_sk_tv_de`, `_pf_639zzzg`, `ms_selftest`, `_mst`, `_ms_tk_servo`, `_ms_tk_batt`, `_ms_tk_updates`, `_ms_tk_push`, `ms_tk_title`, `ms_tk_state`, `_ms_tk_rows`, `_ms_fill`, `_ms_paint`, `_ms_tick`, `_ms_go`, `_ms_tk_search`, `_ms_tk_tab`
 - trägt ein: `PAGE_FILTERS` ← `_pf_639zzzg`
 - nutzt: 130_scharf_profile_modi (simple_hidden); 570_fenster (tk_icons)
 - genutzt von: 1 Teilen
 - Themen (CI): programm, web
-- Tests: `werkzeuge/einst_karten_test.py`, `werkzeuge/glut_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/mehrstil_test.py`, `werkzeuge/menue_faustregel_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/qr_karten_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/transportmodus_test.py` · Selbsttest `ms_selftest`
+- Tests: `werkzeuge/einst_karten_test.py`, `werkzeuge/glut_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/mehrstil_test.py`, `werkzeuge/menue_faustregel_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/qr_karten_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/transportmodus_test.py` · Selbsttest `ms_selftest`
 
 ### `639zzzh_homepage.py` · 1790 Zeilen
 «🌐 Homepage» (Mehr → Homepage, nur der Admin): die öffentlichen Seiten des Besitzers auf seinen Webspace hochladen – Startseite, Handy-Funkgerät (Funk/), Simulator im Browser (Sim/, Release-Asset sim-web.zip, signiert) und die Test-Seite; nur Geändertes, im Hintergrund, nie während eines Alarms; danach jede öffentliche Adresse prüfen (Status, Grösse, Typ, Umleitungen, Content-Security-Policy).
@@ -4132,14 +4170,14 @@ Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Ge
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/orte_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/tausch_test.py`, `werkzeuge/untersuchen_test.py`, `werkzeuge/vorlesen_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `vorlesen_selftest`
 
-### `639zzzzv_vorlesen_almanach.py` · 349 Zeilen
+### `639zzzzv_vorlesen_almanach.py` · 373 Zeilen
 🔊 im Überlebens-Almanach liest mit der Piper-Stimme («meine KI-Stimme») wie das Vorlesen im Digitalen Rucksack – derselbe Spieler, Laden-Anzeige, Stopp, Sprache der Seite; ohne Piper oder bei einem Fehler die Browser-Stimme mit kurzem Hinweis.
 - Einstieg (Kopf): _639zzzzv_vorlesen_almanach_routes() (ROUTE_HOOKS: /almanach/vorlesen, /almanach/vorlesen/ton), alm_vl_arts(), alm_vl_book(), alm_vl_ready()
-- Entscheide (Kopf): Almanach liest mit der KI-Stimme wie das Vorlesen im Rucksack (Idee 31, Besitzer 28.11.2026)
-- Funktionen: `alm_vl_arts`, `alm_vl_book`, `alm_vl_ready`, `alm_vl_dir`, `alm_vl_trim`, `alm_vl_ton`, `alm_vl_ahead`, `alm_vl_info`, `_639zzzzv_vorlesen_almanach_routes`, `_help_almvl`, `alm_vl_selftest`
+- Entscheide (Kopf): Almanach liest mit der KI-Stimme wie das Vorlesen im Rucksack (Idee 31, Besitzer 28.11.2026); 5.2.0: liest in der Sprache des Almanachs, Rätoromanisch liest den deutschen Text mit der deutschen Stimme (alm_vl_lang, Besitzer 18.12.2026 18:16)
+- Funktionen: `alm_vl_lang`, `alm_vl_arts`, `alm_vl_book`, `alm_vl_ready`, `alm_vl_dir`, `alm_vl_trim`, `alm_vl_ton`, `alm_vl_ahead`, `alm_vl_info`, `_639zzzzv_vorlesen_almanach_routes`, `_help_almvl`, `alm_vl_selftest`
 - Routen: `/almanach/vorlesen`, `/almanach/vorlesen/ton`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzv_vorlesen_almanach_routes`
-- nutzt: 639zzb_piper_stimme (piper_dir, piper_key, piper_ready, piper_voice_for …); 639zzzzv_vorlesen (vl_saetze, vl_sentence, vl_synth)
+- nutzt: 639zzb_piper_stimme (piper_dir, piper_key, piper_ready, piper_voice_for …); 639zzzzv_vorlesen (vl_saetze, vl_sentence, vl_synth); 639zzu_almanach_sprachen (alm_daten)
 - Themen (CI): medien, programm, rucksack
 - Tests: `werkzeuge/almanach_vorlesen_test.py`, `werkzeuge/orte_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/tausch_test.py`, `werkzeuge/untersuchen_test.py`, `werkzeuge/vorlesen_test.py` · Selbsttest `alm_vl_selftest`, `vorlesen_selftest` (639zzzzv_vorlesen)
 
@@ -4180,15 +4218,15 @@ Feedback aus dem Roboter-Labor im Browser (Roboter/ auf der Homepage) über die 
 - Themen (CI): homepage, programm
 - Tests: `werkzeuge/demo_start_test.py`, `werkzeuge/host_demo_test.py`, `werkzeuge/labor_feedback_test.py`, `werkzeuge/web_moveeye_test.py`
 
-### `639zzzzx_fenster.py` · 613 Zeilen
+### `639zzzzx_fenster.py` · 618 Zeilen
 Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung & Sprache → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt.
-- Einstieg (Kopf): _pf_uf() (PAGE_FILTERS), _if_fx_keep() (INFO_FILTERS, 620: die Gästeseite behält im Rahmen ihren <header>), uf_tx(), uf_help()
+- Einstieg (Kopf): _pf_uf() (PAGE_FILTERS), _if_fx_keep() (INFO_FILTERS, 620: die Gästeseite behält im Rahmen ihren <header>), uf_tx(), uf_help(); 18.12.2026: Karte «Unterseiten» (#fx-card) gleich nach MWBAU «seite» zurück in #settings (vor den Zeilen von 639zzzg)
 - Entscheide (Kopf): Unterseiten als Fenster, Stil wählbar (Besitzer 15.11.2026); ab Werk «Ganze Seite» (09.12.2026); eine Hülle für jedes Untermenü (09.12.2026); Gästeseite im Rahmen mit Titelbild (13.12.2026)
 - Funktionen: `uf_tx`, `uf_help`, `_pf_uf`, `_if_fx_keep`, `_uf_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_uf`
 - nutzt: 074_servo_diagnose (_h); 620_daten_produktseite (info_html)
 - Themen (CI): fenster, programm
-- Tests: `werkzeuge/claude_vollbild_zurueck_test.py`, `werkzeuge/claude_vorschau_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/ki_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/untermenues_wie_radio_test.py` · Selbsttest `_uf_selftest`
+- Tests: `werkzeuge/claude_vollbild_zurueck_test.py`, `werkzeuge/claude_vorschau_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/ki_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/untermenues_wie_radio_test.py` · Selbsttest `_uf_selftest`
 
 ### `639zzzzy_hotspot_bevorzugen.py` · 483 Zeilen
 «📶 Mein Handy-Hotspot bevorzugen» – ein gespeichertes Netz als eigener Handy-Hotspot, MoveEye wechselt hin, sobald er da ist.
@@ -4565,9 +4603,9 @@ Licht-Pause – weisses und Infrarot-Licht höchstens light_max_min Minuten am S
 - Themen (CI): hardware, pi-claude, programm
 - Tests: `werkzeuge/controller_pi_test.py` · Selbsttest `padpi_selftest`
 
-### `639zzzzzzzzz_menue_zentral.py` · 695 Zeilen
+### `639zzzzzzzzz_menue_zentral.py` · 704 Zeilen
 Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten», Blinki / Claude / Führer / Cloud & Modell / Homepage / Morse & Funk / Fernzugriff / Simulator), klappbare Unterabschnitte «Name ▸» aus EINER Quelle (ui_gemeinsam.json «subs»), Kopf in drei Karten, «⚙ Einstellungen» an den alten Orten.
-- Einstieg (Kopf): _639zzzzzzzzz_routes() (ROUTE_HOOKS: /api/zentral (POST)), _pf_mz() (PAGE_FILTERS), mz_items_here(), mz_set()
+- Einstieg (Kopf): _639zzzzzzzzz_routes() (ROUTE_HOOKS: /api/zentral (POST)), _pf_mz() (PAGE_FILTERS), mz_items_here(), mz_set(); MZ_JS meldet ab 18.12.2026 MWBAU «mz» auf Einstellungen (die Karten von /api/zentral sind da, 639zzzzzzzzzzz)
 - Entscheide (Kopf): Alle Einstellungen zentral unter «Einstellungen», eine Stelle pro Einstellung (Besitzer 06.12.2026, Menü-Umbau Web)
 - Funktionen: `mz_subs`, `mz_sub_of`, `mz_fill_sub`, `web_schema`, `_mz_bool`, `_mz_blinki`, `_mz_bks`, `_mz_ccf`, `_mz_voice`, `_mz_ck`, `_mz_hp`, `_mz_hs`, `mz_items_here`, `mz_view`, `mz_set`, `mz_admin`, `_639zzzzzzzzz_routes`, `_pf_mz`, `_help_mz`, `mz_selftest`
 - Routen: `/api/zentral (POST)`
@@ -4576,7 +4614,7 @@ Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Ein
 - nutzt: 540_web_anleitung_aufnahmen (web_schema); 574_anmelden_verschluesselt (seclogin_plain); 586_guide2 (ui_simple_now); 639zzzh_homepage (hp_action); 639zzzzk_blinki_web (blinki_set); 639zzzzk_blinki_zzz_steuern (bks_set_texts); 639zzzzk_claude_zz_kosten (ck_set)
 - genutzt von: 3 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: `werkzeuge/videos_holen_test.py` · Selbsttest `mz_selftest`
+- Tests: `werkzeuge/seiten_tempo_test.py`, `werkzeuge/videos_holen_test.py` · Selbsttest `mz_selftest`
 
 ### `639zzzzzzzzzz_menue_fenster.py` · 332 Zeilen
 Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fenster zeigt unter «Einstellungen» dieselben Gruppen, Reihenfolge, Namen und Zeilen wie die Web-Seite, aus EINER Quelle (simulator3d/ui_gemeinsam.json «einstellungen» / «subs»); «Fragen & Assistenten» (Blinki, Blinki steuern, Claude, Cloud & Modell) und Homepage mit den Setzern von /api/zentral, «Darstellung & Sprache», Web…
@@ -4662,9 +4700,9 @@ Servo-Typ pro Achse (Besitzer 13.12.2026) – Vorlagen «MG90S / SG90 180°» (S
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/servo_typ_test.py`, `werkzeuge/sim_servo_typ_test.gd` · Selbsttest `servo_typ_selftest`
 
-### `639zzzzzzzzzzw_wetter.py` · 1671 Zeilen
+### `639zzzzzzzzzzw_wetter.py` · 1675 Zeilen
 «⛅ Wetter» (Besitzer 13.12.2026) – Wetterkarten (Regenradar, Satellit / Wolken, Wind animiert, Vorhersage als Grafik) mit Zeitleiste und Vorschaubildern, im Hintergrund alle 10–60 Min. gespeichert (7 Tage, Grössengrenze), Warnungen per Push (Gewitter, Regen kommt näher, Frost / Hitze; Sturm / Böen = bestehende Sturmwarnung 280), Kachel unter Mehr › Unterwegs neben Rucksack und Claude, Fenster: Kn…
-- Einstieg (Kopf): _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST, ?wind= / ?temp=), /wetter/bild/<key>/<kind>/<name>), _pf_wx() (PAGE_FILTERS), wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set(), wx_sat_newest(), wx_iso_epoch(), wx_detail(), wx_detail_area(), WX_ZOOM (Seite)
+- Einstieg (Kopf): _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST, ?wind= / ?temp=), /wetter/bild/<key>/<kind>/<name>), _pf_wx() (PAGE_FILTERS), wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set(), wx_sat_newest(), wx_iso_epoch(), wx_detail(), wx_detail_area(), WX_ZOOM (Seite; 18.12.2026: meldet MWBAU «seite», wenn das erste Wetter gemalt ist, 639zzzzzzzzzzz)
 - Entscheide (Kopf): Wetter-App mit Karten, Verlauf 7 Tage, Warnung läuft immer, Kachel neben Rucksack und Claude (Besitzer 13.12.2026); 4.98.0 (Besitzer 15.12.2026): Reiter 🌡 Temperatur (farbige Karte wie Wind, neben dem Regenradar; 5 × 5 Punkte aus derselben Open-Meteo-Abfrage wie der Wind), Tag antippen = Tagesansicht 0–24 Uhr + Stundenliste («‹ 7 Tage» zurück), Satellit holt das neueste Bild mit TIME aus GetCapabilities und speichert es unter seiner Bildzeit (vorher ohne TIME immer dasselbe Bild) 5.1.0 (Besitzer 16.12.2026): «auf der Wetterkarte möchte ich zoomen können» → «Ja, bei allen Karten», Variante B: zwei Finger + Doppeltipp, «⤢ zurück», Zoom bleibt beim Abspielen; schärfer nachladen nur bei Temperatur / Wind (Open-Meteo, sichtbarer Ausschnitt, nur beim Hineinzoomen: /api/wetter?detail=1, wx_detail); Radar (RainViewer Zoom 7 = Maximum) und Satellit (Meteosat ~1–2 km) nur vergrössert
 - Funktionen: `wx_cfg`, `wx_dir`, `wx_world`, `wx_latlon`, `wx_window`, `wx_get`, `wx_write`, `wx_tile`, `wx_stitch`, `wx_blend`, `wx_base`, `wx_base_img`, `wx_thumb`, `wx_rain_dist`, `wx_radar`, `wx_bbox`, `wx_iso_epoch`, `wx_sat_newest`, `wx_sat`, `wx_hourly`, `wx_detail_area`, `wx_detail`, `wx_fc`, `wx_hours`, `wx_hhmm`, `wx_check`, `wx_warn`, `wx_frames`, `wx_tidy`, `wx_cycle`, `wx_loop`, `_wx_waiter`, `wx_used_mb`, `wx_fc_small`, `wx_state`, `wx_set`, `wx_do`, `_639zzzzzzzzzzw_routes`, `_pf_wx`, `wx_hint_text`, `wx_tk_open`, `_help_wx`, `wx_selftest`
 - Routen: `/api/wetter (POST)`, `/wetter/bild/<key>/<kind>/<name>`, `/wetter`
@@ -4696,9 +4734,9 @@ Karte «📨 Pi-Aufträge» auf der Entwickler-Seite (Besitzer 15.12.2026 20:33)
 - Themen (CI): karte, pi-claude, programm
 - Tests: `werkzeuge/pi_auftraege_karte_test.py` · Selbsttest `pa_karte_selftest`
 
-### `639zzzzzzzzzzz_ruhig_zeigen.py` · 54 Zeilen
+### `639zzzzzzzzzzz_ruhig_zeigen.py` · 59 Zeilen
 Seiten ruhig zeigen (Besitzer 17.12.2026 13:44) – jede Seite von render_page hält ihren Inhalt (body > main) unsichtbar, bis ihr Umbau fertig ist (Karten, Klappen, Mehr-Stil …), dann erscheint sie auf einmal ohne Flackern; Kopfzeile und × bleiben sofort sichtbar; Rückfall: spätestens 2 s nach dem Seitenanfang trotzdem zeigen (auch bei JS-Fehler). Drucken / PDF unverändert.
-- Einstieg (Kopf): _pf_rz() (PAGE_FILTERS: als erstes in <head>), RZ_HEAD (window.MWBAU: warte(name[, nach]) / fertig(name) / wartet(name)); melden: 530 («seite»: Einstellungen / Schutz gebaut + erster Zustand), 540 («seite»: Anleitung gebaut), 639zzzg («ms»: Mehr-Stil, nur wo er Zeilen baut), 639wl («lk»: Klappen / Karten), 639wm («km»: Karten Mehr)
+- Einstieg (Kopf): _pf_rz() (PAGE_FILTERS: als erstes in <head>), RZ_HEAD (window.MWBAU: warte(name[, nach]) / fertig(name) / wartet(name)); 18.12.2026: offenes Untermenü-Fenster (body.fx-open) = Inhalt sofort sichtbar / antippbar; Wetter 639zzzzzzzzzzw meldet «seite»; melden: 530 («seite»: Einstellungen / Schutz gebaut + erster Zustand), 540 («seite»: Anleitung gebaut), 639zzzg («ms»: Mehr-Stil, nur wo er Zeilen baut), 639wl («lk»: Klappen / Karten), 639wm («km»: Karten Mehr)
 - Entscheide (Kopf): «Einfachste Lösung, für alle Seiten» (Besitzer 17.12.2026 13:44, Codewort): im gemeinsamen Seitenkopf jede Seite unsichtbar, bis ihr Umbau fertig ist, Rückfall spätestens nach 2 s (auch bei JS-Fehler); die Umbau-Teile melden «fertig», Seiten ohne Umbau gleich nach dem Laden zeigen; nur den Inhalt verstecken, Kopfzeile / × sofort sichtbar; Drucken / PDF unverändert; kein Verhalten ändern, nichts entfernen; Pi-Fenster (Tk) nicht betroffen
 - Funktionen: `_pf_rz`
 - trägt ein: `PAGE_FILTERS` ← `_pf_rz`
@@ -4982,6 +5020,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `schliessen_test.py` – Test «jede Seite hat einen Weg zurück» (Besitzer 15.11.2026: «Fenster, das ich nicht mehr zukriege»).
 - `schriftzug_erzeugen.py` – –
 - `seiten_gleich_test.py` – Seiten gleich (Phase 2, P8b, 11.12.2026): render_page über die Liste PAGE_FILTERS statt über ~40 Hüllen.
+- `seiten_tempo_test.py` – Test Seiten-Tempo (Besitzer 18.12.2026 19:10): /settings und /protect schneller sichtbar, Verhalten gleich.
 - `selbsttest_ordner_test.py` – Test «Selbsttest mit eigenem Datenordner» (4.71.0, Phase 2 P5, Teile 010 / 390): `--self-test` schreibt nie in die
 - `servo270_test.py` – Test Schwenk-Servo 270° (MoveEye, Einstellung pan_servo_range = 270): alles rechnet mit ±135° statt ±90°.
 - `servo_typ_test.py` – Test Servo-Typ pro Achse (MoveEye 4.89.0, Teil 639zzzzzzzzzzv): MG90S / SG90 180° (Standard, wie bisher), FeeTech FT90M 280°

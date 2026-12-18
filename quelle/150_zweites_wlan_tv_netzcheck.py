@@ -482,7 +482,7 @@ def tv_data():
     else:
         d["view_label"] = T("Camera")
     try:
-        d["tip"] = almanac_tip(); d["t_tip"] = T("Tip of the evening")
+        d["tip"] = alm_tip() if "alm_tip" in globals() else almanac_tip(); d["t_tip"] = T("Tip of the evening")
     except Exception:
         pass
     if CFG.get("info_page") and page_address():
