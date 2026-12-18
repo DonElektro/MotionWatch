@@ -37,9 +37,18 @@ GRUPPEN = ["basis", "basis-2", "kern", "kern-2", "kern-3", "kern-4", "kern-5", "
            "rechte-3", "rechte-4", "live", "live-2", "live-3", "daten", "daten-2", "daten-3", "daten-4", "spiele-1", "spiele-2",
            "spiele-3", "simlive", "pidienst", "hand"]
 IMMER = ["basis", "basis-2"]                                  # groups that always run whole (Grundprüfungen)
-# 18.12.2026: tests that only pass with the job to themselves (timing in the browser, e.g. a double tap) - with --spuren they run
-# alone after the lanes, exactly as before (no lane, nothing else at the same time). Found in the full runs with lanes.
-ALLEIN = ["werkzeuge/werkstatt_solo_test.py"]
+# 18.12.2026: tests that only pass with the job to themselves (timing in the browser: double tap, animations, «nothing lies on
+# top» while a sheet slides in, map rendering with WebGL) - with --spuren they run alone after the lanes, exactly as before (no
+# lane, nothing else at the same time). Each one went red at least once in a full run with lanes (runs 50365564674,
+# 50368842186, 50372463824, probe 50358963784) and is green alone. A new such test: add it here (do not switch the lanes off).
+ALLEIN = ["werkzeuge/werkstatt_solo_test.py", "werkzeuge/mehrstil_test.py", "werkzeuge/animation_test.py",
+          "werkzeuge/untermenues_wie_radio_test.py", "werkzeuge/dateimanager_test.py", "werkzeuge/bergkarte_test.py",
+          "werkzeuge/sim_intern_test.py"]
+
+
+def allein(t):
+    """True = this test runs alone after the lanes (ALLEIN)"""
+    return any(re.search(r"(^|\s)%s(\s|$)" % re.escape(a), t["befehl"]) for a in ALLEIN)
 # themes of the tests (column 4 of ci_tests.txt) - the meaning of each is in the head of ci_tests.txt
 THEMEN = ["basis", "programm", "web", "fenster", "erkennung", "hardware", "push", "medien", "wandern", "rechte", "funk", "karte",
           "rucksack", "homepage", "blinki", "pi-claude", "gehaeuse", "update", "simulator", "sim-bewegung", "spiele", "pidienst",
@@ -279,14 +288,14 @@ def gruppe_laufen(tests, gruppe, themen=None, spuren=1):
     if spuren > 1 and not spuren_bereit(spuren):
         print(("::warning title=Spuren::" if gh else "") + "Spuren nicht möglich (sudo / netns) - die Tests laufen nacheinander", flush=True)
         spuren = 1
-    allein = [t for t in laufen if any(a in t["befehl"] for a in ALLEIN)] if spuren > 1 else []
-    if spuren > 1 and len(laufen) - len(allein) < 2:
-        spuren, allein = 1, []
+    allein_ = [t for t in laufen if allein(t)] if spuren > 1 else []
+    if spuren > 1 and len(laufen) - len(allein_) < 2:
+        spuren, allein_ = 1, []
     if spuren > 1:
-        rot = spuren_laufen([t for t in laufen if t not in allein], spuren, env, gh, zeilen)
-        if allein:
-            print("allein (nach den Spuren, wie bisher): %s" % ", ".join(t["name"][:60] for t in allein), flush=True)
-    for t in (laufen if spuren == 1 else allein):
+        rot = spuren_laufen([t for t in laufen if t not in allein_], spuren, env, gh, zeilen)
+        if allein_:
+            print("allein (nach den Spuren, nichts anderes gleichzeitig - wie bisher): %s" % " · ".join(t["name"][:50] for t in allein_), flush=True)
+    for t in (laufen if spuren == 1 else allein_):
         versuche, gesamt = 0, 0.0
         while True:
             versuche += 1

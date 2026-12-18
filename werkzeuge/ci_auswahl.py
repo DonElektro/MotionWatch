@@ -744,7 +744,7 @@ WEB_STANDARD_S = 120
 WEB_SPUREN = 2                # lanes per web job (ci.yml CI_SPUREN; 18.12.2026: 4 cores, nacheinander ~70 % frei; with 3 lanes the
                               # CPU was full and 5 timing tests went red - with 2 lanes ~50 % stays free)
 WEB_SPUR_FAKTOR = 1.3         # a test in a lane takes ~30 % longer than alone (2 lanes, median, measured 18.12.2026)
-WEB_JOB_ZIEL_S = 720          # a bundled web job: ~12 min of tests in its lanes (about as long as the longest Godot package)
+WEB_JOB_ZIEL_S = 780          # a bundled web job: ~13 min of tests (lanes + ALLEIN), about as long as the longest Godot package
 # setup of a job (checkout, pip, Chromium, ffmpeg, Godot) in minutes - measured 13.12.2026 in 3 full runs (web 1.15, basis 1.05;
 # before: web 3.0, basis 1.5 - from the time before the caches)
 RUEST_MIN = {"basis": 1.1, "web": 1.2, "gd": 1.0, "simlive": 2.5}
@@ -800,29 +800,35 @@ def web_jobs(gruppen, themen):
     each job runs its tests in WEB_SPUREN lanes (ci_lauf.py --spuren) for about WEB_JOB_ZIEL_S (or its longest group). Fewer jobs
     = everything (with the Godot packages) fits into GitHub's ~20 slots at once. A group is never split (themes, Karten-Cache);
     the Spiele groups only among themselves (no ffmpeg there). Longest job first (GitHub starts a matrix in this order)."""
-    kosten = {g: [test_sekunden_spur(t) for t in gruppe_tests(g, None if g in ci_lauf.IMMER else themen)] for g in gruppen}
+    # cost of a group: its lane tests (seconds in a lane) + its ALLEIN tests (seconds alone, after the lanes, ci_lauf.ALLEIN)
+    kosten = {g: [test_sekunden_spur(t) for t in gruppe_tests(g, themen) if not ci_lauf.allein(t)] for g in gruppen}
+    solo = {g: sum(test_sekunden(t) for t in gruppe_tests(g, themen) if ci_lauf.allein(t)) for g in gruppen}
+
+    def job_s(b, plus=None):
+        return spuren_s(sum((kosten[x] for x in b), []) + (kosten[plus] if plus else [])) + sum(solo[x] for x in b + ([plus] if plus else []))
     jobs = []
     for spiele in (False, True):
-        gs = sorted([g for g in gruppen if (g in SPIELE) == spiele], key=lambda g: (-spuren_s(kosten[g]), gruppen.index(g)))
+        gs = sorted([g for g in gruppen if (g in SPIELE) == spiele], key=lambda g: (-job_s([g]), gruppen.index(g)))
         if not gs:
             continue
-        ziel = max([WEB_JOB_ZIEL_S] + [spuren_s(kosten[g]) for g in gs])
+        ziel = max([WEB_JOB_ZIEL_S] + [job_s([g]) for g in gs])
         for k in range(1, len(gs) + 1):                       # the fewest jobs whose longest job stays within «ziel»
             teil = [[] for _ in range(k)]
             for g in gs:                                       # longest group first into the job that stays shortest
-                b = min(teil, key=lambda b: (spuren_s(sum((kosten[x] for x in b), []) + kosten[g]), len(b)))
+                b = min(teil, key=lambda b: (job_s(b, g), len(b)))
                 b.append(g)
-            if max(spuren_s(sum((kosten[x] for x in b), [])) for b in teil) <= ziel:
+            if max(job_s(b) for b in teil) <= ziel:
                 break
         jobs += [b for b in teil if b]
-    jobs.sort(key=lambda b: -spuren_s(sum((kosten[x] for x in b), [])))
+    jobs.sort(key=lambda b: -job_s(b))
     return [",".join(sorted(b, key=lambda g: ci_lauf.GRUPPEN.index(g))) for b in jobs]
 
 
 def web_job_minuten(job, themen):
     """estimated minutes of a bundled web job (lanes)"""
-    sek = [test_sekunden_spur(t) for g in job.split(",") for t in gruppe_tests(g, themen)]
-    return RUEST_MIN["web"] + spuren_s(sek) / 60.0
+    tests = [t for g in job.split(",") for t in gruppe_tests(g, themen)]
+    return RUEST_MIN["web"] + (spuren_s([test_sekunden_spur(t) for t in tests if not ci_lauf.allein(t)]) +
+                               sum(test_sekunden(t) for t in tests if ci_lauf.allein(t))) / 60.0
 
 
 def gd_netto(name):
