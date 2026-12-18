@@ -175,7 +175,9 @@ def dauer_s(t):
     if _DAUER is None:
         try:
             with open(os.path.join(HIER, "ci_dauer.json"), encoding="utf-8") as f:
-                _DAUER = dict(json.load(f).get("web") or {})
+                d = json.load(f)
+            _DAUER = dict(d.get("web") or {})
+            _DAUER.update(d.get("web_spur") or {})             # measured in lanes (18.12.2026) - closer to what the lanes do
         except (OSError, ValueError):
             _DAUER = {}
     return float(_DAUER.get(t["befehl"], 120))
@@ -262,8 +264,9 @@ def gruppe_laufen(tests, gruppe, themen=None, spuren=1):
     zeilen, rot = [], 0
     t_start = time.time()
     weg, laufen = [], []
-    for t in [x for x in tests if x["gruppe"] == gruppe]:
-        if themen is not None and gruppe not in IMMER and not (set(t["themen"]) & themen):
+    gruppen = gruppe.split(",")                                  # 18.12.2026: several groups in one job («kern,kern-2»)
+    for t in [x for x in tests if x["gruppe"] in gruppen]:
+        if themen is not None and t["gruppe"] not in IMMER and not (set(t["themen"]) & themen):
             weg.append(t)
             print("übersprungen  %s  (übersprungen, weil die Änderung keines seiner Themen betrifft: %s)" % (t["name"][:90], ",".join(t["themen"])), flush=True)
             zeilen.append((t["name"], 0.0, "⏭️ übersprungen, weil kein Thema betroffen (%s)" % ",".join(t["themen"]), t["limit"]))
@@ -302,7 +305,7 @@ def gruppe_laufen(tests, gruppe, themen=None, spuren=1):
         sys.exit("Gruppe «%s» hat keinen Test (werkzeuge/ci_tests.txt)" % gruppe)
     reihe = {t["name"]: i for i, t in enumerate(tests)}
     zeilen.sort(key=lambda z: reihe.get(z[0], 0))                 # the table in the order of the list (also with lanes)
-    kopf = "Gruppe «%s»: %d Tests%s, %s%s%s" % (gruppe, len(zeilen) - len(weg), " in %d Spuren" % spuren if spuren > 1 else "",
+    kopf = "Gruppe%s «%s»: %d Tests%s, %s%s%s" % ("n" if len(gruppen) > 1 else "", gruppe, len(zeilen) - len(weg), " in %d Spuren" % spuren if spuren > 1 else "",
                                              dauer(time.time() - t_start),
                                              " (%d übersprungen, Themen: %s)" % (len(weg), ",".join(sorted(themen))) if weg else "",
                                              "" if not rot else " – %d ROT" % rot)
@@ -338,7 +341,7 @@ def main():
                 if t["gruppe"] == g:
                     print("   %s%s  %-28s %s" % ("%2d min " % t["limit"] if t["limit"] else "       ", "1x" if t["nochmal"] else "  ", ",".join(t["themen"]) or "-", t["befehl"]))
         return 0
-    if a.gruppe not in GRUPPEN or a.gruppe == "hand":
+    if any(g not in GRUPPEN or g == "hand" for g in a.gruppe.split(",")):
         sys.exit("unbekannte Gruppe «%s» (%s)" % (a.gruppe, ", ".join(g for g in GRUPPEN if g != "hand")))
     th = themen_lesen(a.themen if a.themen is not None else os.environ.get("CI_THEMEN", ""))
     return gruppe_laufen(tests, a.gruppe, th, a.spuren)

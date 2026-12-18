@@ -17,8 +17,12 @@
 #            ausser nach einer Veröffentlichung, s. o.).
 # Zwischenspeicher (13.12.2026): fertige Python-Umgebung der Web-Jobs, Chromium + Systempakete (Schlüssel: Runner-Abbild +
 #   Playwright-Version aus ci_pakete.txt), ffmpeg, Godot + Export-Vorlagen, simulator3d/.godot (genauer Treffer = kein Import).
-# GitHub lässt (öffentliches Repo) nur ~20 Jobs gleichzeitig laufen: darum die Godot-Tests in Paketen von ~10 Min. (die
-# langen zuerst) statt einem Job je Test, und die Web-Gruppen je höchstens ~10 Min. (13.12.2026 neu verteilt, ci_dauer.json)
+# GitHub lässt (öffentliches Repo) nur ~20 Jobs gleichzeitig laufen: darum die Godot-Tests in Paketen (die langen zuerst)
+# statt einem Job je Test, und die Web-Gruppen gebündelt. 18.12.2026 (Besitzer: «volles CI schneller, ohne weniger zu
+# prüfen»): ein Job hat 4 Kerne, die Tests liefen aber nacheinander (~70 % frei) - jetzt laufen in jedem Web-Job 3 Tests
+# gleichzeitig und in jedem Godot-Paket 5, jeder in eigener Spur (eigenes Netz = eigene Ports, eigenes /tmp;
+# werkzeuge/ci_spur.sh), die Web-Gruppen gebündelt zu ~9 Jobs à ~10 Min., die Godot-Tests in ~3 Paketen, USB in einem Job:
+# alles passt auf einmal in die ~20 Plätze (vorher 54 Jobs, ~28 Min.; Zeiten in werkzeuge/ci_dauer.json). Kein Test weniger.
 # NEUER TEST: eine Zeile in werkzeuge/ci_tests.txt (Gruppe | Limit | Nochmal | Themen | Befehl | Name) - diese Datei hier
 #   bleibt wie sie ist. Godot-Tests (werkzeuge/*_test.gd) kommen von selbst dazu (Job «Simulator · Pakete»; Thema in
 #   ci_auswahl.py THEMA_GD, sonst «simulator»). Neue Gruppe: ci_lauf.py GRUPPEN, hier die Ersatzliste der Matrix «web».
@@ -67,6 +71,7 @@ jobs:
     outputs:
       web: ${{ steps.a.outputs.web }}
       gruppen: ${{ steps.a.outputs.gruppen }}
+      web_jobs: ${{ steps.a.outputs.web_jobs }}       # 18.12.2026: die Gruppen gebündelt in Jobs («kern,kern-2», ci_auswahl.py web_jobs)
       themen: ${{ steps.a.outputs.themen }}
       sim: ${{ steps.a.outputs.sim }}
       simlive: ${{ steps.a.outputs.simlive }}
@@ -163,7 +168,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gruppe: ${{ fromJSON(needs.auswahl.outputs.gruppen || '["kern","kern-2","kern-3","kern-4","kern-5","kern-6","kern-7","rechte","rechte-2","rechte-3","rechte-4","live","live-2","live-3","daten","daten-2","daten-3","daten-4","spiele-1","spiele-2","spiele-3"]') }}
+        # 18.12.2026: ein Job = eine oder mehrere Gruppen («kern,kern-2», gebündelt von ci_auswahl.py web_jobs, Tests in 3 Spuren);
+        # die Ersatzliste (Auswahl kaputt) = jede Gruppe ein Job wie vorher
+        gruppe: ${{ fromJSON(needs.auswahl.outputs.web_jobs || '["kern","kern-2","kern-3","kern-4","kern-5","kern-6","kern-7","rechte","rechte-2","rechte-3","rechte-4","live","live-2","live-3","daten","daten-2","daten-3","daten-4","spiele-1","spiele-2","spiele-3"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -224,7 +231,7 @@ jobs:
       # Offline-Karte (MapLibre, Stil, Schriften, Sprites) bauen die Karten-Tests nur einmal und legen es hier ab
       # (karten_test.web_gebaut); der Schlüssel folgt paket.py + stil.py - dann braucht kein Test mehr das Internet
       - name: Web-Paket der Offline-Karte (Cache)
-        if: ${{ startsWith(matrix.gruppe, 'daten') }}
+        if: ${{ contains(matrix.gruppe, 'daten') }}
         uses: actions/cache@v4
         with:
           path: ~/.cache/moveeye/karte-web
@@ -264,6 +271,9 @@ jobs:
         env:
           GRUPPE: ${{ matrix.gruppe }}
           CI_THEMEN: ${{ needs.auswahl.outputs.themen }}     # leer (Auswahl kaputt) / «alle» = jeder Test der Gruppe
+          # 18.12.2026 (Besitzer: «volles CI schneller, ohne weniger zu prüfen»): 3 Tests gleichzeitig, jeder in eigener Spur
+          # (eigenes Netz + /tmp, werkzeuge/ci_spur.sh) - der Job hat 4 Kerne, nacheinander waren ~70 % frei
+          CI_SPUREN: "3"
         run: python3 werkzeuge/ci_lauf.py --gruppe "$GRUPPE"
 
   # ---------------------------------------------------------------- Simulator
@@ -281,15 +291,13 @@ jobs:
 
   # ---------------------------------------------------------------- USB-Installer (Simulator-PC neu aufsetzen)
   usb-installer:
-    name: USB-Installer · ${{ matrix.pruefung }}
+    # 18.12.2026 (Besitzer: «volles CI schneller, ohne weniger zu prüfen»): die 5 Prüfungen (je eigener Docker-Container und
+    # eigener mktemp-Ordner) gleichzeitig in EINEM Job statt 5 Jobs - spart 4 der ~20 Plätze auf GitHub; jede Prüfung meldet einzeln
+    name: USB-Installer · 5 Prüfungen (statisch, pakete / retten ubuntu:24.04 + 26.04)
     needs: auswahl
     if: ${{ !cancelled() && needs.auswahl.outputs.usb != 'false' }}     # only when werkzeuge/usb_installer/ changed; on main always
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        pruefung: ["statisch", "pakete ubuntu:24.04", "pakete ubuntu:26.04", "retten ubuntu:24.04", "retten ubuntu:26.04"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -299,10 +307,23 @@ jobs:
           python-version: "3.11"
       - name: Pakete
         run: pip install -q pyyaml jsonschema
-      - name: pruefen.sh ${{ matrix.pruefung }}
-        env:
-          P: ${{ matrix.pruefung }}
-        run: bash werkzeuge/usb_installer/pruefen.sh $P
+      - name: pruefen.sh statisch · pakete ubuntu:24.04 · pakete ubuntu:26.04 · retten ubuntu:24.04 · retten ubuntu:26.04
+        run: |
+          set +e
+          i=0; pids=()
+          for P in "statisch" "pakete ubuntu:24.04" "pakete ubuntu:26.04" "retten ubuntu:24.04" "retten ubuntu:26.04"; do
+            i=$((i + 1)); echo "$P" > "$RUNNER_TEMP/usb_$i.name"
+            ( t0=$(date +%s); bash werkzeuge/usb_installer/pruefen.sh $P > "$RUNNER_TEMP/usb_$i.log" 2>&1; echo "$? $(( $(date +%s) - t0 ))" > "$RUNNER_TEMP/usb_$i.rc" ) &
+            pids+=($!)
+          done
+          wait "${pids[@]}"
+          rot=0
+          for k in $(seq 1 $i); do
+            P=$(cat "$RUNNER_TEMP/usb_$k.name"); read rc s < "$RUNNER_TEMP/usb_$k.rc"
+            echo "::group::pruefen.sh $P"; cat "$RUNNER_TEMP/usb_$k.log"; echo "::endgroup::"
+            if [ "$rc" = 0 ]; then echo "OK      ${s}s  pruefen.sh $P"; else echo "::error title=USB-Installer::pruefen.sh $P rot (Exit-Code $rc)"; rot=$((rot + 1)); fi
+          done
+          [ $rot -eq 0 ]
 
   # ---------------------------------------------------------------- Pi-Dienst: MoveEye unter echtem systemd wie auf dem Pi
   # GitHubs Ubuntu-Runner ist eine VM mit systemd als PID 1: «loginctl enable-linger» gibt einem Test-Benutzer seinen eigenen
@@ -429,85 +450,15 @@ jobs:
           export HOME="/tmp/ci_home_import"; mkdir -p "$HOME"
           timeout 900 "$GODOT_BIN" --headless --import --path simulator3d > "$RUNNER_TEMP/import.log" 2>&1 || true
           tail -5 "$RUNNER_TEMP/import.log"
-      - name: Tests des Pakets ${{ matrix.paket.id }} (nacheinander)
+      - name: Tests des Pakets ${{ matrix.paket.id }} (Spuren gleichzeitig, in jeder Spur nacheinander)
         env:
           TESTS: ${{ matrix.paket.tests }}
+          SPUREN: ${{ matrix.paket.spuren }}
           PAKET: ${{ matrix.paket.id }}
-        run: |
-          # 06.12.2026: the tests of the package one after the other; a red test does not stop the others (one run shows all
-          # errors). Each test: own HOME under /tmp (hospiz_test insists), never a real one; up to 3 attempts (Godot tests are
-          # sometimes flaky on the runner, e.g. gelenke_test at 3.29.0); green = exit 0 and no SCRIPT ERROR. What the test reports
-          # (FEHL / FEHLT / FEHLER / SCRIPT ERROR) goes up as ::error:: right away (02.12.2026, kit_k5_test). Every attempt only
-          # gets the time left in the job (43 of the 45 min from T_JOB) - a test without time left is red, never silently skipped.
-          set +e
-          cd simulator3d
-          rot=0; tab=""
-          for TEST in $TESTS; do
-            export HOME="/tmp/ci_home_$TEST"; rm -rf "$HOME"; mkdir -p "$HOME"
-            log="$RUNNER_TEMP/$TEST.log"; t0=$(date +%s); ok=0; tries=0; rc=0
-            echo "::group::$TEST"
-            if [ "$TEST" = "parse" ]; then
-              # main scene without picture: every script must load, schnittstelle.gd writes «Schnittstelle: OK …» after 2 s
-              tries=1
-              ( timeout 180 "$GODOT_BIN" --headless --path . -- --no-update --no-tour --port 9447 > "$log" 2>&1 ) &
-              pid=$!
-              for i in $(seq 1 170); do
-                grep -qE "Schnittstelle: OK|SCRIPT ERROR" "$log" 2>/dev/null && break
-                kill -0 $pid 2>/dev/null || break
-                sleep 1
-              done
-              pkill -f "Godot_v4.3-stable_linux.x86_64 --headless --path . -- --no-update --no-tour --port 9447" || true
-              wait $pid
-              grep -E "Schnittstelle|SCRIPT ERROR|Parse Error|Failed to load script" "$log" | head -40
-              if grep -qE "SCRIPT ERROR|Parse Error|Failed to load script" "$log"; then
-                echo "::error title=parse::Skript-Fehler (siehe Protokoll)"
-              elif ! grep -q "Schnittstelle: OK" "$log"; then
-                tail -60 "$log"; echo "::error title=parse::kein «Schnittstelle: OK»"
-              else
-                ok=1; echo "Parse-Check OK"
-              fi
-            else
-              for try in 1 2 3; do
-                rest=$((43 * 60 - ($(date +%s) - ${T_JOB:-$(date +%s)})))
-                if [ $try -gt 1 ] && [ $rest -lt 120 ]; then
-                  echo "::warning title=$TEST::kein weiterer Versuch (nur noch ${rest} s Zeit im Job)"; break
-                fi
-                if [ $rest -lt 60 ]; then
-                  echo "::error title=$TEST::nicht gestartet – keine Zeit mehr im Job (Paket zu lang?)"; rc=124; break
-                fi
-                lim=$(( rest < 900 ? rest : 900 ))
-                tries=$try
-                rm -rf "$HOME"; mkdir -p "$HOME"
-                timeout $lim "$GODOT_BIN" --headless --path . -s "$PWD/../werkzeuge/$TEST.gd" -- --no-update --no-tour > "$log" 2>&1
-                rc=$?
-                if [ $rc -eq 0 ] && ! grep -q "SCRIPT ERROR" "$log"; then ok=1; break; fi
-                echo "::warning::$TEST: Versuch $try fehlgeschlagen (Exit-Code $rc$([ $rc -eq 124 ] && echo ", Zeit um nach ${lim} s"))"
-                # was der Test selbst meldet (die letzten 40 Zeilen sind beim Beenden oft nur Meldungen von Godot)
-                meld=$(grep -aE "^(FEHL|FEHLT|FEHLER)\b|FEHLER|SCRIPT ERROR" "$log" | head -40)
-                echo "$meld"
-                if [ $try -eq 1 ] && [ -n "$meld" ]; then
-                  echo "$meld" | head -8 | while IFS= read -r z; do echo "::error title=$TEST::${z:0:300}"; done
-                fi
-                tail -40 "$log"
-              done
-              tail -40 "$log"
-              pkill -f "werkzeuge/$TEST.gd" || true            # nothing of this test may run into the next one
-            fi
-            echo "::endgroup::"
-            s=$(( $(date +%s) - t0 ))
-            if [ $ok -eq 1 ]; then
-              erg="✅ grün"
-              if [ $tries -gt 1 ]; then erg="⚠️ grün im Versuch $tries"; echo "::warning::$TEST: erst im Versuch $tries grün"; fi
-              echo "OK      $((s / 60)):$(printf %02d $((s % 60)))  $TEST"
-            else
-              erg="❌ rot ($tries Versuch(e), Exit-Code $rc)"; rot=$((rot + 1))
-              echo "::error::$TEST: $tries Versuch(e) fehlgeschlagen (Exit-Code $rc)"
-              echo "FEHLER  $((s / 60)):$(printf %02d $((s % 60)))  $TEST"
-            fi
-            tab="$tab| $TEST | $((s / 60)):$(printf %02d $((s % 60))) | $erg |"$'\n'
-          done
-          { echo "### Simulator · Paket $PAKET"; echo; echo "| Test | Dauer | Ergebnis |"; echo "|---|---:|---|"; printf '%s' "$tab"; echo; } >> "$GITHUB_STEP_SUMMARY"
-          [ $rot -eq 0 ]
+        # 18.12.2026 (Besitzer: «volles CI schneller, ohne weniger zu prüfen»): die Schleife von vorher steht jetzt in
+        # werkzeuge/ci_godot.py (gleiche Regeln: eigenes HOME je Test, bis 3 Versuche, grün = Exit 0 ohne SCRIPT ERROR, Meldungen
+        # als ::error::, nur die Restzeit des Jobs) - neu laufen die Spuren des Pakets gleichzeitig, jede in eigenem Netz und /tmp
+        run: python3 werkzeuge/ci_godot.py
       - name: Protokoll aufbewahren
         if: failure()
         uses: actions/upload-artifact@v4

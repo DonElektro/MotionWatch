@@ -490,7 +490,9 @@ def ausgeben(e):
     gruppen = e["gruppen"]
     # (web groups longest first: GitHub starts the jobs of a matrix in this order)
     gruppen = sorted(gruppen, key=lambda g: -gruppe_minuten(g, e["themen"]))
+    bund = web_jobs(gruppen, e["themen"])
     aus = {"web": "true" if gruppen else "false", "gruppen": json.dumps(gruppen or ["keine"]), "themen": themen_text(e["themen"]),
+           "web_jobs": json.dumps(bund or ["keine"], ensure_ascii=False),
            "sim": str(l["sim"]).lower(), "pakete": json.dumps(e["pakete"], separators=(",", ":")),
            "simlive": str(l["simlive"]).lower(), "hp": str(l["hp"]).lower(), "usb": str(l["usb"]).lower(),
            "pidienst": str(l["pidienst"]).lower(), "laeuft": json.dumps(l), "grund": json.dumps(e["grund"], ensure_ascii=False),
@@ -511,6 +513,8 @@ def ausgeben(e):
             wx = [g for g in e["weg_gruppen"] if (g in SPIELE) == (x == "spiele")]
             mehr = "Gruppen: %s" % ", ".join(gx) + ("; übersprungen, weil keiner ihrer Tests ein betroffenes Thema hat: %s"
                                                     % ", ".join(wx) if wx else "")
+            mehr += "; in %d Jobs (je %d Spuren): %s" % (len([j for j in bund if (j.split(",")[0] in SPIELE) == (x == "spiele")]), WEB_SPUREN,
+                                                       " · ".join(j for j in bund if (j.split(",")[0] in SPIELE) == (x == "spiele")))
         if x == "sim" and l[x]:
             n = sum(len(p["tests"].split()) for p in e["pakete"])
             mehr = "%d von %d Godot-Tests in %d Paketen" % (n, len(gd_tests()), len(e["pakete"])) + \
@@ -732,15 +736,18 @@ def zeigen(e):
 # werkzeuge/ci_dauer.json: seconds per test measured on GitHub ("web": command of ci_tests.txt -> s, "gd": Godot test -> s of the
 # whole job incl. Godot import). Only for estimates and the order / packing - a missing test gets a standard value.
 SLOTS = 20                    # GitHub: ~20 jobs at the same time for a public repository - the others wait
-GD_ZIEL_S = 600               # Godot package: ~10 min of tests
+GD_ZIEL_S = 600               # Godot package: ~10 min of tests per lane (or the longest test, if longer)
+GD_SPUREN = 5                 # lanes per Godot package (18.12.2026: the tests mostly wait - 4 lanes = CPU ~25 %)
 GD_JOB_S = 25                 # part of a measured «gd» time that is the job itself (start, cache, import) - once per package
 GD_STANDARD_S = 120
 WEB_STANDARD_S = 120
+WEB_SPUREN = 3                # lanes per web job (ci.yml CI_SPUREN; 18.12.2026: 4 cores, nacheinander ~70 % frei)
+WEB_JOB_ZIEL_S = 570          # a bundled web job: ~9.5 min of tests in its lanes (the longest tests take ~8-9 min in a lane)
 # setup of a job (checkout, pip, Chromium, ffmpeg, Godot) in minutes - measured 13.12.2026 in 3 full runs (web 1.15, basis 1.05;
 # before: web 3.0, basis 1.5 - from the time before the caches)
 RUEST_MIN = {"basis": 1.1, "web": 1.2, "gd": 1.0, "simlive": 2.5}
 JOB_START_MIN = 0.5           # a runner is given to a job (not in the measured job times) - every job, also in a package
-JOB_MIN = {"auswahl": 0.7, "sim-liste": 0.4, "sim-texte": 0.5, "hp": 5.0, "usb": 6.0, "pidienst": 8.0, "export": 15.0}
+JOB_MIN = {"auswahl": 0.7, "sim-liste": 0.4, "sim-texte": 0.5, "hp": 5.0, "usb": 3.5, "pidienst": 8.0, "export": 15.0}
 WEB_ALT = ["kern", "kern-2", "rechte", "live", "daten"]   # the web groups before 06.12.2026 (for the comparison)
 _DAUER = None
 
@@ -751,9 +758,9 @@ def dauer_daten():
         try:
             with open(os.path.join(HIER, "ci_dauer.json"), encoding="utf-8") as f:
                 d = json.load(f)
-            _DAUER = {"web": dict(d.get("web") or {}), "gd": dict(d.get("gd") or {})}
+            _DAUER = {"web": dict(d.get("web") or {}), "web_spur": dict(d.get("web_spur") or {}), "gd": dict(d.get("gd") or {})}
         except (OSError, ValueError):
-            _DAUER = {"web": {}, "gd": {}}
+            _DAUER = {"web": {}, "web_spur": {}, "gd": {}}
     return _DAUER
 
 
@@ -767,30 +774,92 @@ def gruppe_minuten(gruppe, themen):
     return RUEST_MIN["basis" if gruppe in ci_lauf.IMMER else "web"] + sum(test_sekunden(t) for t in tests) / 60.0
 
 
+def test_sekunden_spur(t):
+    """seconds of a test when it runs in a lane (ci_dauer.json «web_spur», measured 18.12.2026; else «web»)"""
+    d = dauer_daten()
+    return float(d["web_spur"].get(t["befehl"], d["web"].get(t["befehl"], WEB_STANDARD_S)))
+
+
+def spuren_s(sek, n=None):
+    """longest lane (s) when these test seconds run in n lanes (LPT, like ci_lauf.py)"""
+    n = n or WEB_SPUREN
+    last = [0.0] * max(1, n)
+    for x in sorted(sek, reverse=True):
+        i = min(range(len(last)), key=lambda j: last[j])
+        last[i] += x
+    return max(last) if sek else 0.0
+
+
+def web_jobs(gruppen, themen):
+    """18.12.2026 (Besitzer: «volles CI schneller, ohne weniger zu prüfen»): the web groups bundled into jobs («kern,kern-2») -
+    each job runs its tests in WEB_SPUREN lanes (ci_lauf.py --spuren) for about WEB_JOB_ZIEL_S (or its longest group). Fewer jobs
+    = everything (with the Godot packages) fits into GitHub's ~20 slots at once. A group is never split (themes, Karten-Cache);
+    the Spiele groups only among themselves (no ffmpeg there). Longest job first (GitHub starts a matrix in this order)."""
+    kosten = {g: [test_sekunden_spur(t) for t in gruppe_tests(g, None if g in ci_lauf.IMMER else themen)] for g in gruppen}
+    jobs = []
+    for spiele in (False, True):
+        gs = sorted([g for g in gruppen if (g in SPIELE) == spiele], key=lambda g: (-spuren_s(kosten[g]), gruppen.index(g)))
+        ziel = max([WEB_JOB_ZIEL_S] + [spuren_s(kosten[g]) for g in gs])
+        teil = []
+        for g in gs:
+            best = None
+            for b in teil:
+                neu = spuren_s(sum((kosten[x] for x in b), []) + kosten[g])
+                if neu <= ziel and (best is None or neu < best[0]):
+                    best = (neu, b)
+            if best:
+                best[1].append(g)
+            else:
+                teil.append([g])
+        jobs += teil
+    jobs.sort(key=lambda b: -spuren_s(sum((kosten[x] for x in b), [])))
+    return [",".join(sorted(b, key=lambda g: ci_lauf.GRUPPEN.index(g))) for b in jobs]
+
+
+def web_job_minuten(job, themen):
+    """estimated minutes of a bundled web job (lanes)"""
+    sek = [test_sekunden_spur(t) for g in job.split(",") for t in gruppe_tests(g, themen)]
+    return RUEST_MIN["web"] + spuren_s(sek) / 60.0
+
+
 def gd_netto(name):
     return max(10.0, float(dauer_daten()["gd"].get(name, GD_STANDARD_S)) - GD_JOB_S)
 
 
 def gd_pakete(themen):
-    """Godot tests of these themes (None = all) in packages of ~10 min, the long ones first:
-    [{"id": "p01", "name": "…", "tests": "a_test b_test", "s": seconds}] - [] = no Godot test to run"""
+    """Godot tests of these themes (None = all) in packages, the long ones first:
+    [{"id": "p01", "name": "…", "tests": "a_test b_test", "spuren": "a_test|b_test", "s": seconds}] - [] = no Godot test to run.
+    18.12.2026 (Besitzer: «volles CI schneller, ohne weniger zu prüfen»): the Godot tests mostly wait (CPU ~10 %), so a package has
+    GD_SPUREN lanes that run at the same time (werkzeuge/ci_godot.py, each lane in its own network + /tmp, ci_spur.sh); a package
+    takes about max(GD_ZIEL_S, longest test) - «s» is its longest lane."""
     tests = [t for t in gd_tests() if themen is None or thema_gd(t) & themen]
     if not tests:
         return []
     tests.sort(key=lambda t: (-gd_netto(t), t))
-    k = max(1, min(len(tests), int(math.ceil(sum(gd_netto(t) for t in tests) / GD_ZIEL_S))))
-    pakete = [[] for _ in range(k)]
-    last = [0.0] * k
-    for t in tests:                                          # longest first into the emptiest package (LPT)
-        i = min(range(k), key=lambda j: (last[j], j))
-        pakete[i].append(t)
+    ziel = max(GD_ZIEL_S, gd_netto(tests[0]))
+    k = max(1, min(len(tests), int(math.ceil(sum(gd_netto(t) for t in tests) / (ziel * GD_SPUREN)))))
+    n = min(len(tests), k * GD_SPUREN)                       # lanes in all
+    spuren = [[] for _ in range(n)]
+    last = [0.0] * n
+    for t in tests:                                          # longest first into the emptiest lane (LPT)
+        i = min(range(n), key=lambda j: (last[j], j))
+        spuren[i].append(t)
         last[i] += gd_netto(t)
-    reihe = sorted(range(k), key=lambda j: -last[j])
+    # lanes -> packages: the longest lane of each package as even as possible (lane i to package i mod k, longest first)
+    reihe = sorted(range(n), key=lambda j: -last[j])
+    pakete = [[] for _ in range(k)]
+    for m, j in enumerate(reihe):
+        runde, r = divmod(m, k)
+        pakete[r if runde % 2 == 0 else k - 1 - r].append(j)
+    pakete = [p for p in pakete if p]
+    pakete.sort(key=lambda p: -max(last[j] for j in p))
     out = []
-    for n, j in enumerate(reihe, 1):
-        p = pakete[j]
-        name = "%s%s" % (p[0].replace("_test", ""), " +%d" % (len(p) - 1) if len(p) > 1 else "")
-        out.append({"id": "p%02d" % n, "name": "%02d · %s" % (n, name), "tests": " ".join(p), "s": int(round(last[j]))})
+    for nr, p in enumerate(pakete, 1):
+        alle = [t for j in p for t in spuren[j]]
+        alle.sort(key=lambda t: (-gd_netto(t), t))
+        name = "%s%s" % (alle[0].replace("_test", ""), " +%d" % (len(alle) - 1) if len(alle) > 1 else "")
+        out.append({"id": "p%02d" % nr, "name": "%02d · %s" % (nr, name), "tests": " ".join(alle),
+                    "spuren": "|".join(" ".join(spuren[j]) for j in p), "s": int(round(max(last[j] for j in p)))})
     return out
 
 
@@ -809,7 +878,7 @@ def gd_pakete_ausgeben(text):
         text += "Übersprungen, weil ihr Thema nicht betroffen ist: %s\n\n" % ", ".join(
             x for x in gd_tests() if x not in " ".join(p["tests"] for p in pk).split())
     text += "| Paket | geschätzt | Tests |\n|---|---:|---|\n" + "\n".join(
-        "| %s | %d:%02d | %s |" % (p["id"], p["s"] // 60, p["s"] % 60, p["tests"].replace(" ", ", ")) for p in pk) + "\n"
+        "| %s | %d:%02d | %s |" % (p["id"], p["s"] // 60, p["s"] % 60, p["spuren"].replace(" ", ", ").replace("|", " ‖ ")) for p in pk) + "\n"
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(text + "\n")
@@ -833,8 +902,8 @@ def jobs_neu(e, export=False):
     l, th = e["laeuft"], e["themen"]
     a = JOB_MIN["auswahl"]
     jobs = [(0.0, gruppe_minuten(g, th)) for g in ci_lauf.IMMER] + [(0.0, JOB_MIN["sim-texte"])]
-    jobs += [(a, gruppe_minuten(g, th)) for g in sorted(e["gruppen"], key=lambda g: -gruppe_minuten(g, th))]
-    jobs += [(a, JOB_MIN["usb"])] * (5 if l["usb"] else 0) + [(a, JOB_MIN[x]) for x in ("pidienst", "hp") if l[x]]
+    jobs += [(a, web_job_minuten(j, th)) for j in web_jobs(e["gruppen"], th)]
+    jobs += [(a, JOB_MIN["usb"])] * (1 if l["usb"] else 0) + [(a, JOB_MIN[x]) for x in ("pidienst", "hp") if l[x]]
     if l["sim"]:
         jobs += [(a, JOB_MIN["sim-liste"])]
         jobs += [(a + JOB_MIN["sim-liste"], RUEST_MIN["gd"] + p["s"] / 60.0) for p in e["pakete"]]
@@ -1100,10 +1169,22 @@ def selbsttest():
     # Godot packages: every test exactly once, the long ones first, about 20 jobs for everything
     pk = gd_pakete(None)
     alle_gd = " ".join(p["tests"] for p in pk).split()
-    if sorted(alle_gd) != sorted(gd_tests()) or not (10 <= len(pk) <= 24) or pk[0]["s"] < pk[-1]["s"]:
+    if sorted(alle_gd) != sorted(gd_tests()) or not (1 <= len(pk) <= 24) or pk[0]["s"] < pk[-1]["s"] or \
+            any(sorted(p["tests"].split()) != sorted(p["spuren"].replace("|", " ").split()) for p in pk):
         f.append("Godot-Pakete: %d Pakete, %d/%d Tests" % (len(pk), len(alle_gd), len(gd_tests())))
     if gd_pakete(set()) != [] or gd_pakete({"spiele"}) != []:
         f.append("Godot-Pakete ohne Thema nicht leer")
+    # web jobs (18.12.2026): every selected group in exactly one job, Spiele only among themselves, ~9 jobs for everything
+    for gs, th in ((WEB + SPIELE, None), (["kern", "rechte-2", "spiele-1"], {"funk", "programm"}), (["daten-3"], {"gehaeuse"})):
+        wj = web_jobs(gs, th)
+        flach = [g for j in wj for g in j.split(",")]
+        if sorted(flach) != sorted(gs) or any(len({g in SPIELE for g in j.split(",")}) > 1 for j in wj) or \
+                any(j.split(",")[0] in SPIELE and not j.startswith("spiele") for j in wj):
+            f.append("Web-Jobs %s: %s" % (gs, wj))
+    if not (6 <= len(web_jobs(WEB + SPIELE, None)) <= 12):
+        f.append("Web-Jobs für alles: %d (erwartet 6-12)" % len(web_jobs(WEB + SPIELE, None)))
+    if spuren_s([5, 4, 3, 3], 2) != 8 or spuren_s([], 3) != 0:
+        f.append("spuren_s falsch")
     if wanduhr([(0, 10)] * 21, 20, 0) != 20 or wanduhr([(0, 5), (1, 3)], 20, 0) != 5 or wanduhr([(0, 5)], 20, 0.5) != 5.5:
         f.append("Wanduhr falsch")
     # reasons: every skipped unit says why, with «[voll]» and the nightly run
@@ -1130,7 +1211,7 @@ def selbsttest():
     yml = os.path.join(REPO, ".github", "workflows", "ci.yml")
     if os.path.isfile(yml):
         text = open(yml, encoding="utf-8").read()
-        m = re.search(r"needs\.auswahl\.outputs\.gruppen \|\| '(\[.*?\])'", text)
+        m = re.search(r"needs\.auswahl\.outputs\.web_jobs \|\| '(\[.*?\])'", text)
         if not m or json.loads(m.group(1)) != WEB + SPIELE:
             f.append("ci.yml: Ersatzliste der Web-Gruppen ist nicht %s" % json.dumps(WEB + SPIELE))
         m = re.search(r"gruppe: (\[.*?\])\s*# basis", text)

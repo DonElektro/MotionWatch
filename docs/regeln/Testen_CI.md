@@ -80,6 +80,17 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
     geschätzter Zeit), `--selbsttest`.
   - Chromium-Systempakete liegen als .deb im Cache (`werkzeuge/ci_chromium.sh`, Schlüssel = Runner-Abbild + Playwright): fehlt
     nichts, läuft kein apt.
+  - **Spuren im Job** (Besitzer 18.12.2026: «volles CI schneller, ohne weniger zu prüfen»; vorher 54 Jobs, ~28 Min. Wanduhr,
+    GitHub rechnet nur ~20 Jobs gleichzeitig): ein Job hat 4 Kerne, die Tests liefen nacheinander (~70 % frei, Godot ~90 %).
+    Jetzt laufen in jedem Web-Job **3 Tests gleichzeitig** (`ci_lauf.py --spuren 3`, in ci.yml `CI_SPUREN`) und in jedem
+    Godot-Paket **5** (`werkzeuge/ci_godot.py`, ersetzt die Schleife in ci.yml, gleiche Regeln), jeder in **eigener Spur**
+    (`werkzeuge/ci_spur.sh`: eigener Netz-Namensraum = eigenes localhost / eigene Ports, Internet über NAT, eigenes /tmp; gleicher
+    Benutzer, gleiche Umgebung). Die Web-Gruppen bleiben wie sie sind (Themen, `ci_tests.txt`), werden aber zu Jobs **gebündelt**
+    (`ci_auswahl.py web_jobs`, Ausgabe `web_jobs`, z. B. «kern,kern-2»; Ziel ~9,5 Min. Tests je Job, Spiele nur unter sich),
+    die Godot-Tests in Paketen mit Spuren (`gd_pakete`: «spuren» = «a b|c|d»), die 5 USB-Prüfungen in einem Job. Zeiten in
+    `ci_dauer.json` («web_spur» = in Spuren gemessen). Lokal und auf dem HP ohne `--spuren` wie bisher nacheinander; ohne sudo /
+    netns fällt es laut auf «nacheinander» zurück. Ein Test, der unter Last wackelt: die Ursache beheben (wie unten), nicht die
+    Spuren abschalten. Die Basis-Gruppen laufen weiter nacheinander.
   - Wackelnde Tests: die Ursache beheben (auf den Zustand warten statt einmal lesen / feste Wartezeit, eigener Port / Ordner),
     nicht «1x» oder ein längeres Limit. «1x» steht nur noch, wo die letzten 200 Läufe einen zweiten Versuch zeigen.
 - `python3 -m py_compile` und JavaScript-Prüfung (`node --check` der gerenderten Seiten).
