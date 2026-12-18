@@ -40,10 +40,10 @@ IMMER = ["basis", "basis-2"]                                  # groups that alwa
 # 18.12.2026: tests that only pass with the job to themselves (timing in the browser: double tap, animations, «nothing lies on
 # top» while a sheet slides in, map rendering with WebGL) - with --spuren they run alone after the lanes, exactly as before (no
 # lane, nothing else at the same time). Each one went red at least once in a full run with lanes (runs 50365564674,
-# 50368842186, 50372463824, 50383197769, probe 50358963784) and is green alone. A new such test: add it here (do not switch the lanes off).
+# 50368842186, 50372463824, 50383197769, 50406131804, probe 50358963784) and is green alone. A new such test: add it here (do not switch the lanes off).
 ALLEIN = ["werkzeuge/werkstatt_solo_test.py", "werkzeuge/mehrstil_test.py", "werkzeuge/animation_test.py",
           "werkzeuge/untermenues_wie_radio_test.py", "werkzeuge/dateimanager_test.py", "werkzeuge/bergkarte_test.py",
-          "werkzeuge/sim_intern_test.py", "werkzeuge/claude_sprechmodus_test.py"]
+          "werkzeuge/sim_intern_test.py", "werkzeuge/claude_sprechmodus_test.py", "werkzeuge/karte_3d_test.py"]
 
 
 def allein(t):
