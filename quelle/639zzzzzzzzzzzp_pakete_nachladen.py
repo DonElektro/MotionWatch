@@ -1,5 +1,5 @@
 #@ MoveEye – Teil 639zzzzzzzzzzzp: «📦 Pakete» – eine zentrale Liste aller optionalen Pakete (Karten, Stimmen, KI, Spiele) unter Einstellungen › System & Updates (Web + Fenster, nur Administrator): Grösse und Stand je Paket, «Alle laden» / «Ausgewählte laden» nacheinander mit Gesamtfortschritt, vorher Summe + Platzprüfung, Pause während eines Alarms; geladen wird mit den bestehenden Download-Funktionen; einmal nach der Erst-Einrichtung der Hinweis «Für unterwegs: jetzt alle Pakete laden?». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
-#@ Thema: karten, spiele, ki, update, programm
+#@ Thema: update, programm
 #@ Einstieg: PAKETE (Register, Programmtext in der ZIP: PAKETE_PY), pk_entry(), pk_state(), pk_start(), pk_cancel(), pk_api(), pk_hint(),
 #@    _ra_639zzzzzzzzzzzp_pakete() (ROLE_HOOKS), _639zzzzzzzzzzzp_routes() (ROUTE_HOOKS: /api/pakete (GET, POST)), _um_639zzzzzzzzzzzp() (CFG_MIGRATIONS)
 #@ Überschreibt: App._build_section (639zzzzzzzzzzu_pi_system_updates)
@@ -65,9 +65,8 @@ CFG_MIGRATIONS.append(_um_639zzzzzzzzzzzp)
 
 
 def pk_blocked_here():
-    """English reason why the packages page does not work here ("" = it does): demo, host demo"""
-    if DEMO.get("on"):
-        return "not in the demo"
+    """English reason why the packages page does not work here ("" = it does): the host demo (639zzzzw; the demo camera --demo
+    is no reason - the single download functions that do not work there say so themselves)"""
     H = globals().get("HOST")
     if isinstance(H, dict) and H.get("on"):
         return "not in the demo"
@@ -565,7 +564,7 @@ def pk_selftest():
     assert tr("Packages", "de") == "Pakete" and tr(PK_T["hint"], "de") != PK_T["hint"], "texts"
     return True
 '''
-zd_exec(PAKETE_PY, "639zzzzzzzzzzzp_pakete.py")
+zd_exec(PAKETE_PY, "639zzzzzzzzzzzp_pakete_nachladen.py")
 
 
 def _639zzzzzzzzzzzp_routes(app, reply, body):                  # + 639zzzzzzzzzzzp: /api/pakete (GET state, POST actions)
@@ -695,7 +694,7 @@ PK_JS = r"""
       "#pkpanel .pk-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);min-width:0}" +
       "#pkpanel .pk-row input{flex:0 0 auto;width:20px;height:20px;margin:0}" +
       "#pkpanel .pk-nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}#pkpanel .pk-nm small{display:block}" +
-      "#pkpanel .pk-sz{flex:0 0 auto;white-space:nowrap;font-size:13px}#pkpanel .pk-ic{flex:0 0 22px;text-align:center}" +
+      "#pkpanel .pk-sz{flex:0 0 auto;white-space:nowrap;font-size:13px}#pkpanel .pk-ic{flex:0 0 22px;text-align:center;font-size:13px}#pkpanel .pk-row[data-stand=fehlt] .pk-ic{opacity:.5}" +
       "#pkpanel .pk-bar{height:8px;border-radius:4px;background:rgba(127,127,127,.2);overflow:hidden;margin-top:8px}" +
       "#pkpanel .pk-bar>i{display:block;height:100%;width:0;background:var(--acc,#2e7d32);transition:width .4s}" +
       "#pkpanel .err{color:#c62828}";

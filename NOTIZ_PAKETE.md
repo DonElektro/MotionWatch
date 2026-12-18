@@ -6,8 +6,8 @@ Platzprüfung, Pause bei Alarm, Hinweis nach Erst-Einrichtung, 5 Sprachen, Anlei
 
 ## Stand
 - [x] Pakete und ihre Lade-Funktionen gesammelt (siehe unten)
-- [~] Teil quelle/639zzzzzzzzzzzp_pakete.py (Register PAKETE, Warteschlange, /api/pakete, Web, Fenster, Anleitung, Texte)
-- [ ] Test werkzeuge/pakete_test.py + Zeile in werkzeuge/ci_tests.txt
+- [x] Teil quelle/639zzzzzzzzzzzp_pakete_nachladen.py («nachladen» = Thema update im CI) (Register PAKETE, Warteschlange, /api/pakete, Web, Fenster, Anleitung, Texte)
+- [x] Test werkzeuge/pakete_test.py + Zeile in werkzeuge/ci_tests.txt
 - [ ] durchklicken.py --seiten /settings (Handy + iPad + Hülle)
 
 ## Lokal testen (ohne Nummer im Arbeitszweig)
