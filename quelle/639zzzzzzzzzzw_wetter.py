@@ -1271,7 +1271,7 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
 #wx-zl{position:absolute;inset:0;transform-origin:0 0}#wx-zl img{-webkit-user-drag:none;pointer-events:none}
 .wx-zr{position:absolute;top:8px;right:8px;z-index:3;min-height:40px;padding:4px 12px;border-radius:20px;background:rgba(0,0,0,.62);color:#fff;border:1px solid rgba(255,255,255,.35);font:inherit;font-size:14px;cursor:pointer}
 .wx-zr[hidden]{display:none}.wx-zn{position:absolute;left:8px;top:8px;z-index:3;max-width:60%;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;pointer-events:none}.wx-zn:empty{display:none}
-.wx-kqat{font-size:11px;color:var(--mut);text-align:right;margin:4px auto 0;max-width:560px}.wx-kqat[hidden]{display:none}.wx-kqat a{color:inherit}
+#wx-kqat,#wx-kqat.kq-attr{position:static;font-size:11px;color:var(--mut);background:none;padding:0;text-align:right;margin:4px auto 0;max-width:560px}#wx-kqat[hidden]{display:none}#wx-kqat.kq-attr a{color:inherit}
 .wx-zh{font-size:12px;color:var(--mut);text-align:center;margin:6px auto 0;max-width:560px}
 .wx-map img[hidden],.wx-map canvas[hidden]{display:none}
 .wx-pin{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#ff4d4d;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35);pointer-events:none}
