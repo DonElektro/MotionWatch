@@ -1,0 +1,209 @@
+# NUR PROBE (18.12.2026, CI-Tempo): misst, ob Tests in Spuren (eigenes Netz + /tmp) gleichzeitig laufen können. Zweig
+# probe-ci-tempo, wird danach gelöscht - nie auf main.
+name: CI-Tempo-Probe
+on:
+  push:
+    branches: [probe-ci-tempo]
+permissions:
+  contents: read
+env:
+  GODOT_VER: "4.3"
+  GODOT_BIN: /home/runner/godot/Godot_v4.3-stable_linux.x86_64
+  PYTHONUNBUFFERED: "1"
+jobs:
+  web:
+    name: Probe Web ${{ matrix.gruppe }} x${{ matrix.spuren }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {gruppe: rechte, spuren: 1}
+          - {gruppe: rechte, spuren: 2}
+          - {gruppe: rechte, spuren: 3}
+          - {gruppe: kern-5, spuren: 3}
+          - {gruppe: daten-3, spuren: 3}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        id: py
+        with:
+          python-version: "3.11"
+      # 13.12.2026 (Besitzer: «Zwischenspeicher»): Schlüssel aus den Versionen - Abbild des Runners, Python, Playwright-Version
+      # aus werkzeuge/ci_pakete.txt (vorher fest «1.55.0» im Schlüssel: nach einem Wechsel hätte jeder Job Chromium neu geladen)
+      - name: Abbild des Runners und Versionen (für die Schlüssel)
+        run: |
+          echo "IMG=${ImageOS:-ubuntu}-${ImageVersion:-0}" >> "$GITHUB_ENV"
+          pw=$(sed -n 's/^playwright==\([0-9][0-9.]*\).*/\1/p' werkzeuge/ci_pakete.txt | head -n 1)
+          echo "PW=${pw:-unbekannt}" >> "$GITHUB_ENV"
+      # die fertige Python-Umgebung (venv mit allen Paketen aus ci_pakete.txt) statt jedes Mal «pip install» (~12 s je Job)
+      - name: Python-Pakete (Cache, fertige Umgebung)
+        id: venv
+        uses: actions/cache@v4
+        with:
+          path: ~/venv-ci
+          key: venv-web2-${{ env.IMG }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('werkzeuge/ci_pakete.txt') }}
+      - name: Pakete
+        env:
+          TREFFER: ${{ steps.venv.outputs.cache-hit }}
+        run: |
+          # exact hit and every package importable -> use it; otherwise build anew (never a half environment)
+          if [ "$TREFFER" != "true" ] || ! ~/venv-ci/bin/python -c "import cv2, numpy, flask, PIL, cryptography, playwright, onnxruntime, scipy" 2> /dev/null; then
+            rm -rf ~/venv-ci
+            python -m venv --system-site-packages ~/venv-ci   # 13.12.2026: Benutzer-Ordner von Python (.pth) bleibt an wie auf dem Pi (waermebild_pruefen_test)
+            ~/venv-ci/bin/pip install -q -r werkzeuge/ci_pakete.txt
+          else
+            echo "fertige Umgebung aus dem Zwischenspeicher (kein pip install)"
+          fi
+          echo "$HOME/venv-ci/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$HOME/venv-ci" >> "$GITHUB_ENV"
+      - name: Chromium (Cache)
+        id: pwcache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ env.PW }}-chromium
+      # 4.16.1: apt of the runner hung several times for 6-10 min (mirror / dpkg lock) - every apt call retries, waits at most
+      # 3 min for the lock and gives up a slow mirror after 30 s; each try has its own time limit, then the next one
+      - name: apt robuster (Wiederholen, Zeitgrenzen)
+        run: |
+          printf '%s\n' 'Acquire::Retries "5";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' \
+            'DPkg::Lock::Timeout "180";' | sudo tee /etc/apt/apt.conf.d/80-mw-robust > /dev/null
+      # 22.11.2026: the system packages of Chromium as .deb files in a cache too (key = runner image + Playwright): next time
+      # «dpkg -i» without network and without «apt-get update»; nothing missing = no apt at all (werkzeuge/ci_chromium.sh)
+      - name: Chromium-Systempakete (Cache)
+        uses: actions/cache@v4
+        with:
+          path: ~/apt-chromium
+          key: apt-chromium-${{ env.IMG }}-playwright-${{ env.PW }}
+      - name: Chromium installieren
+        timeout-minutes: 20
+        run: bash werkzeuge/ci_chromium.sh ~/apt-chromium
+      # 22.11.2026 (CI-Wackler orte_test / karten_test: «Connection reset» beim Laden der Schriften): das Web-Paket der
+      # Offline-Karte (MapLibre, Stil, Schriften, Sprites) bauen die Karten-Tests nur einmal und legen es hier ab
+      # (karten_test.web_gebaut); der Schlüssel folgt paket.py + stil.py - dann braucht kein Test mehr das Internet
+      - name: Web-Paket der Offline-Karte (Cache)
+        if: ${{ startsWith(matrix.gruppe, 'daten') }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/moveeye/karte-web
+          key: karte-web-${{ hashFiles('werkzeuge/karten/paket.py', 'werkzeuge/karten/stil.py') }}
+      - name: ffmpeg (Cache)
+        if: ${{ !startsWith(matrix.gruppe, 'spiele') }}
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: ~/ffmpeg-static
+          key: ffmpeg-static-btbn-gpl-1
+      - name: ffmpeg (jede Web-Gruppe ausser den Spielen – radio_test.py, ki_test.py … brauchen ein echtes ffmpeg, 3.99.0)
+        if: ${{ !startsWith(matrix.gruppe, 'spiele') }}
+        timeout-minutes: 15
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          # 4.16.1: the static build (BtbN, GitHub) once into the cache - then no apt at all; apt with retries only if that fails
+          F=~/ffmpeg-static
+          if [ ! -x "$F/ffmpeg" ]; then
+            mkdir -p "$F"
+            ( cd "$RUNNER_TEMP" && curl -fsSL --retry 3 --max-time 300 -o ff.tar.xz \
+                https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz \
+              && tar -xJf ff.tar.xz --wildcards --strip-components=2 -C "$F" '*/bin/ffmpeg' '*/bin/ffprobe'; rm -f ff.tar.xz ) \
+              || echo "::warning::statischer ffmpeg-Build nicht geholt - apt"
+          fi
+          if [ ! -x "$F/ffmpeg" ]; then
+            rm -rf "$F"
+            for i in 1 2; do
+              timeout 240 sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null 2>&1 && break
+              timeout 180 sudo apt-get update -qq || true
+            done
+          fi
+          if [ -x "$F/ffmpeg" ]; then echo "$F" >> "$GITHUB_PATH"; export PATH="$F:$PATH"; fi
+          ffmpeg -hide_banner -version | head -1
+      - name: Tests
+        env:
+          GRUPPE: ${{ matrix.gruppe }}
+          N: ${{ matrix.spuren }}
+        run: |
+          nproc; free -g | head -2
+          vmstat 5 > "$RUNNER_TEMP/vmstat.txt" &
+          git status --porcelain > "$RUNNER_TEMP/vorher.txt"
+          set +e
+          python3 werkzeuge/ci_lauf.py --gruppe "$GRUPPE" --spuren "$N"; rc=$?
+          kill %1 || true
+          echo "== CPU (vmstat: us sy id wa)"; awk 'NR>2{us+=$13;sy+=$14;id+=$15;wa+=$16;n++}END{printf "Mittel us %.0f sy %.0f id %.0f wa %.0f (%d Proben)\n",us/n,sy/n,id/n,wa/n,n}' "$RUNNER_TEMP/vmstat.txt"
+          echo "== geschriebene Dateien im Repo"; git status --porcelain | diff "$RUNNER_TEMP/vorher.txt" - | head -40
+          exit $rc
+  gd:
+    name: Probe Godot ${{ matrix.paket }} x${{ matrix.spuren }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {paket: "kit_k3_test erkunden_extras_test bergtal_morgen_test sicherung_test werkstatt_v6_test", spuren: 1}
+          - {paket: "kit_k3_test erkunden_extras_test bergtal_morgen_test sicherung_test werkstatt_v6_test", spuren: 3}
+          - {paket: "kit_haltung_test kit_k6b_test roboter_ring_oeffnen_test spielton_test geraet_test hp_kiosk_test ui_gemeinsam_test kit_k6c_test erkunden_hund_test werkstatt_klappen_test gelenke_test sim_mini_test figuren_matt_test versionshinweis_test", spuren: 4}
+    steps:
+      - name: Startzeit (Zeitbudget der Versuche)
+        run: echo "T_JOB=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - name: Godot 4.3 (Cache)
+        id: gcache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-4.3-stable-linux
+      - name: Godot 4.3 herunterladen
+        if: steps.gcache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSL -o g.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q g.zip && rm g.zip && chmod +x Godot_v4.3-stable_linux.x86_64
+      # 13.12.2026 (Besitzer: «Zwischenspeicher»): Schlüssel über den GANZEN Ordner simulator3d (Skripte, Szenen, Bilder …): ein
+      # genauer Treffer = .godot passt zu genau diesem Stand -> kein Import (~20 s je Job); sonst wie bisher importieren
+      # (Teil-Treffer «godot-import-» als Start). Der Cache ist klein (~14 MB).
+      - name: Import (Cache simulator3d/.godot)
+        id: icache
+        uses: actions/cache@v4
+        with:
+          path: simulator3d/.godot
+          key: godot-import-voll3-${{ hashFiles('simulator3d/**') }}   # 13.12.2026: ohne Teil-Treffer (Rückfallschrift fehlte, pad_ps5_test)
+      - name: Projekt importieren
+        env:
+          TREFFER: ${{ steps.icache.outputs.cache-hit }}
+        run: |
+          if false; then   # 13.12.2026: nie überspringen – ein Treffer hatte die Rückfallschrift nicht (pad_ps5_test); Import mit Cache ist schnell
+            echo "Import übersprungen"; exit 0
+          fi
+          export HOME="/tmp/ci_home_import"; mkdir -p "$HOME"
+          timeout 900 "$GODOT_BIN" --headless --import --path simulator3d > "$RUNNER_TEMP/import.log" 2>&1 || true
+          tail -5 "$RUNNER_TEMP/import.log"
+      - name: Tests
+        env:
+          TESTS: ${{ matrix.paket }}
+          N: ${{ matrix.spuren }}
+        run: |
+          vmstat 5 > "$RUNNER_TEMP/vmstat.txt" &
+          sudo bash werkzeuge/ci_spur.sh einrichten "$N"
+          cd simulator3d
+          lauf() {  # $1 = Spur, $2 = Test
+            k=$1; T=$2; mkdir -p /tmp/mw_spur$k/.X11-unix; chmod 1777 /tmp/mw_spur$k /tmp/mw_spur$k/.X11-unix
+            t0=$(date +%s)
+            sudo -n ip netns exec mw-spur$k unshare --mount --propagation private sh -c 'mount --bind "$0" /tmp && exec "$@"' /tmp/mw_spur$k \
+              setpriv --reuid $(id -u) --regid $(id -g) --init-groups env HOME=/tmp/ci_home_$T PATH="$PATH" bash -c \
+              'mkdir -p "$HOME"; timeout 900 "$0" --headless --path . -s "$PWD/../werkzeuge/$1.gd" -- --no-update --no-tour' "$GODOT_BIN" "$T" > "$RUNNER_TEMP/$T.log" 2>&1
+            rc=$?; grep -q "SCRIPT ERROR" "$RUNNER_TEMP/$T.log" && rc=99
+            echo "$T rc=$rc $(( $(date +%s) - t0 ))s Spur $k"
+          }
+          export -f lauf
+          t0=$(date +%s)
+          i=0; for T in $TESTS; do i=$((i+1)); echo "$(( (i-1) % N + 1 )) $T"; done > "$RUNNER_TEMP/liste.txt"
+          pids=""
+          for k in $(seq 1 $N); do ( awk -v k=$k '$1==k{print $2}' "$RUNNER_TEMP/liste.txt" | while read T; do lauf $k $T; done ) & pids="$pids $!"; done
+          wait $pids
+          echo "GESAMT $(( $(date +%s) - t0 ))s"
+          kill %1 || true
+          awk 'NR>2{us+=$13;sy+=$14;id+=$15;wa+=$16;n++}END{printf "CPU Mittel us %.0f sy %.0f id %.0f wa %.0f\n",us/n,sy/n,id/n,wa/n}' "$RUNNER_TEMP/vmstat.txt"
+          for f in "$RUNNER_TEMP"/*_test.log; do echo "== $f"; grep -aE "^(FEHL|FEHLT|FEHLER)\b|SCRIPT ERROR" "$f" | head -5; done
