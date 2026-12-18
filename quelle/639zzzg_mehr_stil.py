@@ -1,11 +1,11 @@
 #@ MoveEye – Teil 639zzzg: «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
+#@ Einstieg: _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: paint() liest erst alle Zeilen, schreibt dann); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/glut_test.py, werkzeuge/karten_test.py, werkzeuge/live_sauber_test.py, werkzeuge/mehrstil_test.py,
 #@    werkzeuge/menue_faustregel_test.py, werkzeuge/menue_gruppen_test.py, ms_selftest, werkzeuge/lange_seiten_klappen_test.py,
-#@    werkzeuge/einst_karten_test.py, werkzeuge/ruhig_zeigen_test.py
+#@    werkzeuge/einst_karten_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py
 #@ Entscheide: Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung,
 #@    nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite
 #@    (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
@@ -2289,10 +2289,12 @@ MS_JS = r"""<script>
   function paint() {
     if (!list) return;
     const [c, s, j] = data();
-    rows.forEach(x => {
-      const el = x.href ? null : target(x.id);
-      const vis = (x.href ? true : (x === cur || shown(el))) && x.hit !== false;
-      x.r.hidden = !vis; if (!vis) return;
+    // Seiten-Tempo (18.12.2026): first read for every row whether its part is shown, then write - before, every row wrote between two
+    // reads and the browser had to work out the styles of the long page again for each row (~200 ms on /settings)
+    const seen = rows.map(x => { const el = x.href ? null : target(x.id); return [el, (x.href ? true : (x === cur || shown(el))) && x.hit !== false]; });
+    rows.forEach((x, i) => {
+      const [el, vis] = seen[i];
+      if (x.r.hidden !== !vis) x.r.hidden = !vis; if (!vis) return;
       if (!x.i.firstChild) x.i.appendChild(x.ic ? document.createTextNode(x.ic) : iconOf(el));
       const ti = x.ti ? ((TX[L()] || {})[x.ti] ? tr(x.ti) : tt(x.ti)) : titleOf(el); if (ti && x.b.textContent !== ti) x.b.textContent = ti;
       let v = null; try { v = x.sk && ST[x.sk] ? ST[x.sk](c, s, j) : null; } catch (e) { v = null; }

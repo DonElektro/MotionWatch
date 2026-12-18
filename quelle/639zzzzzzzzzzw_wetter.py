@@ -1,10 +1,11 @@
 #@ MoveEye – Teil 639zzzzzzzzzzw: «⛅ Wetter» (Besitzer 13.12.2026) – Wetterkarten (Regenradar, Satellit / Wolken, Wind animiert, Vorhersage als Grafik) mit Zeitleiste und Vorschaubildern, im Hintergrund alle 10–60 Min. gespeichert (7 Tage, Grössengrenze), Warnungen per Push (Gewitter, Regen kommt näher, Frost / Hitze; Sturm / Böen = bestehende Sturmwarnung 280), Kachel unter Mehr › Unterwegs neben Rucksack und Claude, Fenster: Knopf unter Mehr. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: hardware, web, push, programm
 #@ Einstieg: _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST, ?wind= / ?temp=), /wetter/bild/<key>/<kind>/<name>), _pf_wx() (PAGE_FILTERS),
-#@    wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set(), wx_sat_newest(), wx_iso_epoch(), wx_detail(), wx_detail_area(), WX_ZOOM (Seite)
+#@    wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set(), wx_sat_newest(), wx_iso_epoch(), wx_detail(), wx_detail_area(), WX_ZOOM (Seite;
+#@    18.12.2026: meldet MWBAU «seite», wenn das erste Wetter gemalt ist, 639zzzzzzzzzzz)
 #@ Überschreibt: –
 #@ Startet: _wx_waiter
-#@ Tests: werkzeuge/wetter_zoom_test.py, werkzeuge/wetter_test.py, werkzeuge/menue_gruppen_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/ki_test.py, wx_selftest
+#@ Tests: werkzeuge/wetter_zoom_test.py, werkzeuge/wetter_test.py, werkzeuge/menue_gruppen_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/ki_test.py, wx_selftest, werkzeuge/ruhig_zeigen_test.py
 #@ Entscheide: Wetter-App mit Karten, Verlauf 7 Tage, Warnung läuft immer, Kachel neben Rucksack und Claude (Besitzer 13.12.2026);
 #@    4.98.0 (Besitzer 15.12.2026): Reiter 🌡 Temperatur (farbige Karte wie Wind, neben dem Regenradar; 5 × 5 Punkte aus derselben
 #@    Open-Meteo-Abfrage wie der Wind), Tag antippen = Tagesansicht 0–24 Uhr + Stundenliste («‹ 7 Tage» zurück), Satellit holt das
@@ -1300,7 +1301,9 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
 <script>
 /*COMMON*/
 /*WXDE*/
+if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 18.12.2026): show the page when the first weather is painted
 (async () => {
+  try {                                                  // (the 2 s fallback of 639zzzzzzzzzzz still holds a slow answer)
   await initAppearance();
   const $i = id => document.getElementById(id);
   const WMO = [[[0], "☀️"], [[1, 2], "🌤"], [[3], "☁️"], [[45, 48], "🌫"], [[51, 53, 55, 56, 57], "🌦"], [[61, 63, 65, 66, 67], "🌧"], [[71, 73, 75, 77, 85, 86], "🌨"], [[80, 81, 82], "🌦"], [[95, 96, 99], "⛈"]];
@@ -1665,6 +1668,7 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
   }
   addEventListener("resize", () => { zpaint(); if (K === "wind" && IDX >= 0) show(IDX); if (K === "fc") fc(); });
   await refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 120000);
+  } finally { if (window.MWBAU) MWBAU.fertig("seite"); }
 })();
 </script>
 </body></html>

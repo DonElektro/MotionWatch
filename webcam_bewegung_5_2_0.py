@@ -297,7 +297,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_2_0.zip"
-ZD_SHA256 = "4d84d000b4a10478732c59a475c771d57151aaed0e6d8dd15c6c3ac92763a594"
+ZD_SHA256 = "77d74759a25af1d3783a833f254ed636feec058d58526804dc7d8904df44820f"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -42799,6 +42799,7 @@ def schema_for_admin():
 def web_schema(lang=None, only=None):
 	""
 	out=[]
+	wt=None
 	for sec in SECTIONS:
 		if only is not None:
 			if sec!=only:
@@ -42815,7 +42816,9 @@ def web_schema(lang=None, only=None):
 		for x in sliders:
 			if x["key"]in SETTING_MOVED:
 				x["moved"]=tr(SETTING_MOVED[x["key"]],lang)
-		texts=[x for x in web_texts(lang)if x["section"]==sec and not hid(x["key"])]
+		if wt is None:
+			wt=web_texts(lang)
+		texts=[x for x in wt if x["section"]==sec and not hid(x["key"])]
 		if toggles or sliders or texts or(sec in SECTIONS_OWN_CONTENT and schema_for_admin()):
 			out.append({"id":sec,"name":tr(sec,lang),"toggles":toggles,"sliders":sliders,"texts":texts})
 	return out
@@ -111145,9 +111148,13 @@ zd_exec(PAK_PY and "\n" * 16 + PAK_PY, "639zzzzzzzzzzy_pi_auftraege_karte.py")
 
 
 
+
+
+
+
 RZ_WARTE_MS = 2000
 
-RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body>main{opacity:0!important;pointer-events:none!important}}</style>"
+RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body:not(.fx-open)>main{opacity:0!important;pointer-events:none!important}}</style>"
 		   "<script>(function(){var D=document,H=D.documentElement;if(window.MWBAU)return;"
 		   "var w={},nd={},dcl=0,an=0,t0=Date.now(),n=0,end=0,kt=0;"
 		   "function zeig(g){if(an)return;an=1;var o=[];for(var x in w)if(w[x])o.push(x);H.classList.remove('mw-bau');H.setAttribute('data-mw-bau',g);"
