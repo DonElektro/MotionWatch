@@ -1,11 +1,12 @@
 #@ MoveEye – Teil 639zzzzzzzzzzz: Seiten ruhig zeigen (Besitzer 17.12.2026 13:44) – jede Seite von render_page hält ihren Inhalt (body > main) unsichtbar, bis ihr Umbau fertig ist (Karten, Klappen, Mehr-Stil …), dann erscheint sie auf einmal ohne Flackern; Kopfzeile und × bleiben sofort sichtbar; Rückfall: spätestens 2 s nach dem Seitenanfang trotzdem zeigen (auch bei JS-Fehler). Drucken / PDF unverändert. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: web, programm
 #@ Einstieg: _pf_rz() (PAGE_FILTERS: als erstes in <head>), RZ_HEAD (window.MWBAU: warte(name[, nach]) / fertig(name) / wartet(name));
+#@   18.12.2026: offenes Untermenü-Fenster (body.fx-open) = Inhalt sofort sichtbar / antippbar; Wetter 639zzzzzzzzzzw meldet «seite»;
 #@   melden: 530 («seite»: Einstellungen / Schutz gebaut + erster Zustand), 540 («seite»: Anleitung gebaut), 639zzzg («ms»: Mehr-Stil, nur wo er
 #@   Zeilen baut), 639wl («lk»: Klappen / Karten), 639wm («km»: Karten Mehr)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/ruhig_zeigen_test.py
+#@ Tests: werkzeuge/ruhig_zeigen_test.py, werkzeuge/untermenues_wie_radio_test.py
 #@ Entscheide: «Einfachste Lösung, für alle Seiten» (Besitzer 17.12.2026 13:44, Codewort): im gemeinsamen Seitenkopf jede Seite unsichtbar,
 #@   bis ihr Umbau fertig ist, Rückfall spätestens nach 2 s (auch bei JS-Fehler); die Umbau-Teile melden «fertig», Seiten ohne Umbau
 #@   gleich nach dem Laden zeigen; nur den Inhalt verstecken, Kopfzeile / × sofort sichtbar; Drucken / PDF unverändert; kein Verhalten
@@ -22,6 +23,10 @@
 #      halten sie nicht mehr auf.
 #   3. Gezeigt wird, sobald das HTML geladen ist (DOMContentLoaded, danach ein Schritt, damit alle Umbauten auf DOMContentLoaded
 #      gelaufen sind) und kein Teil mehr wartet. Seiten ohne Umbau: gleich nach dem Laden.
+#   1b. Ein Untermenü-Fenster ist offen (body.fx-open, MWFX 639zzzzx; z. B. ein Sprung /settings#s=… öffnet #ms-page in <main>): der Inhalt
+#      ist sofort sichtbar und antippbar, auch wenn der Umbau noch läuft - das × des Fensters muss immer gleich antippbar sein
+#      (CI-Nachtlauf 18.12.2026: «Von unten /more › Radio › ⚙ (neue Hülle): × antippbar» rot - das Fenster lag in der versteckten
+#      <main>, pointer-events:none). Das Fenster deckt die Seite darunter ab (Ganze Seite) bzw. dunkelt sie ab.
 #   4. Rückfall: 2 s nach dem Seitenanfang wird immer gezeigt (ein Teil meldet nie «fertig», JS-Fehler). Nur für Tests:
 #      window.MW_BAU_MAX_MS (vor der Seite gesetzt, z. B. Playwright add_init_script) ändert die 2 s.
 #   <html data-mw-bau="fertig|rueckfall" data-mw-bau-offen="wer noch wartete"> und MWBAU.ms (ms seit Seitenanfang) für Tests. Jedes fertig() schickt das Ereignis
@@ -29,7 +34,7 @@
 # ----------------------------------------------------------------------------
 RZ_WARTE_MS = 2000
 
-RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body>main{opacity:0!important;pointer-events:none!important}}</style>"
+RZ_HEAD = ("<style id=\"mw-bau-css\">@media screen{html.mw-bau body:not(.fx-open)>main{opacity:0!important;pointer-events:none!important}}</style>"
            "<script>(function(){var D=document,H=D.documentElement;if(window.MWBAU)return;"
            "var w={},nd={},dcl=0,an=0,t0=Date.now(),n=0,end=0,kt=0;"
            "function zeig(g){if(an)return;an=1;var o=[];for(var x in w)if(w[x])o.push(x);H.classList.remove('mw-bau');H.setAttribute('data-mw-bau',g);"
