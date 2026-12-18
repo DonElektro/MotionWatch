@@ -1,9 +1,9 @@
 #@ MoveEye – Teil 537: Webseite «Platz einrichten» (/place), die Karte auf der Schutz-Seite, das Angebot nach dem Hinstellen und «Blickwinkel der Kamera» in den Einstellungen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: erkennung, programm, web
-#@ Einstieg: place_routes() (/place, /api/place, /api/camfov), place_page(), PLACE_PAGE, PLACE_MAIN_JS
+#@ Einstieg: place_routes() (/place, /api/place, /api/camfov), place_page(), PLACE_PAGE, PLACE_MAIN_JS (18.12.2026: meldet MWBAU «pl» auf Schutz, 639zzzzzzzzzzz)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: cam_fov_selftest, place_selftest
+#@ Tests: cam_fov_selftest, place_selftest, werkzeuge/seiten_tempo_test.py
 #@ Entscheide: –
 # ----------------------------------------------------------------------------
 # 2.98.30: phone first (390 px): three steps - 1 look around (scan), 2 mark (tap the suggestions or draw a box with one
@@ -343,13 +343,20 @@ PLACE_MAIN_JS = r"""
     });
     if (sl) sl.before(bx); else sec.appendChild(bx);
   }
+  // 18.12.2026 (Seiten-Tempo): on the tab Schutz the page shows when the card «Set up the place» stands (MWBAU «pl», 639zzzzzzzzzzz) - the
+  // first look comes right after the tab is built («seite»), not only 600 ms after loading (the row came up to a second after the page)
+  let hold = !!window.MWBAU && tab() === "protect", started = false;
+  if (hold) MWBAU.warte("pl");
   async function poll() {
     try { const r = await fetch("/api/place?lite=1&lang=" + L(), {cache: "no-store"}); if (r.ok) S = await r.json(); } catch (e) {}
     try { card(); offer(); } catch (e) {}
+    if (hold) { hold = false; MWBAU.fertig("pl"); }
     setTimeout(poll, 20000);
   }
+  const first = () => { if (started) return; started = true; poll(); };
   setInterval(() => { try { fov(); } catch (e) {} }, 1500);
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(poll, 600)); else setTimeout(poll, 600);
+  if (hold) document.addEventListener("mwbau", e => { if (e.detail === "seite") first(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(first, 600)); else setTimeout(first, 600);
 })();
 </script>
 """

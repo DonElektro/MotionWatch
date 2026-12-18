@@ -1,9 +1,10 @@
 #@ MoveEye – Teil 639zzzzzzzzz: Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten», Blinki / Claude / Führer / Cloud & Modell / Homepage / Morse & Funk / Fernzugriff / Simulator), klappbare Unterabschnitte «Name ▸» aus EINER Quelle (ui_gemeinsam.json «subs»), Kopf in drei Karten, «⚙ Einstellungen» an den alten Orten. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (keine sichere Zuordnung)
-#@ Einstieg: _639zzzzzzzzz_routes() (ROUTE_HOOKS: /api/zentral (POST)), _pf_mz() (PAGE_FILTERS), mz_items_here(), mz_set()
+#@ Einstieg: _639zzzzzzzzz_routes() (ROUTE_HOOKS: /api/zentral (POST)), _pf_mz() (PAGE_FILTERS), mz_items_here(), mz_set();
+#@   MZ_JS meldet ab 18.12.2026 MWBAU «mz» auf Einstellungen (die Karten von /api/zentral sind da, 639zzzzzzzzzzz)
 #@ Überschreibt: web_schema (639c)
 #@ Startet: –
-#@ Tests: werkzeuge/videos_holen_test.py, mz_selftest
+#@ Tests: werkzeuge/videos_holen_test.py, mz_selftest, werkzeuge/seiten_tempo_test.py
 #@ Entscheide: Alle Einstellungen zentral unter «Einstellungen», eine Stelle pro Einstellung (Besitzer 06.12.2026, Menü-Umbau Web)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (06.12.2026, Aufträge menue-umbau-web-2, Einstellungen zentral, Menüs übersichtlicher):
@@ -671,8 +672,16 @@ MZ_JS = r"""<script id="mz-js">
       G.appendChild(S); });
     if (G.children.length > 1) box.appendChild(G);
   }
-  let n = 0; const go = () => { if (document.querySelector('#settings [data-view^="grp:"]')) { cards(); return; } if (++n < 40) setTimeout(go, 300); };
+  // 18.12.2026 (Seiten-Tempo): on the tab Einstellungen the page shows when the cards are there (MWBAU «mz», 639zzzzzzzzzzz) - before, the rows
+  // Blinki / Claude / Cloud / Homepage came up to a second after the page; the groups are asked for at once after «seite» (not only every 300 ms)
+  const HOLD = !!window.MWBAU && document.body && document.body.dataset.tab === "settings";
+  if (HOLD) MWBAU.warte("mz");
+  let held = HOLD; const done = () => { if (held) { held = false; MWBAU.fertig("mz"); } };
+  let n = 0, busy = false; const go = () => { if (busy) return;
+    if (document.querySelector('#settings [data-view^="grp:"]')) { busy = true; cards().catch(() => {}).finally(done); return; }
+    if (++n < 40) setTimeout(go, 300); else done(); };
   setTimeout(go, 300);
+  document.addEventListener("mwbau", e => { if (e.detail === "seite" && held) go(); });
 })();
 </script>"""
 

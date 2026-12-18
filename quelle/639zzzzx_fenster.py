@@ -1,9 +1,10 @@
 #@ MoveEye – Teil 639zzzzx: Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung & Sprache → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: fenster, programm
-#@ Einstieg: _pf_uf() (PAGE_FILTERS), _if_fx_keep() (INFO_FILTERS, 620: die Gästeseite behält im Rahmen ihren <header>), uf_tx(), uf_help()
+#@ Einstieg: _pf_uf() (PAGE_FILTERS), _if_fx_keep() (INFO_FILTERS, 620: die Gästeseite behält im Rahmen ihren <header>), uf_tx(), uf_help();
+#@   18.12.2026: Karte «Unterseiten» (#fx-card) gleich nach MWBAU «seite» zurück in #settings (vor den Zeilen von 639zzzg)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/claude_vollbild_zurueck_test.py, werkzeuge/claude_vorschau_test.py, werkzeuge/fenster_test.py, werkzeuge/ki_test.py,
+#@ Tests: werkzeuge/claude_vollbild_zurueck_test.py, werkzeuge/claude_vorschau_test.py, werkzeuge/fenster_test.py, werkzeuge/ki_test.py,, werkzeuge/seiten_tempo_test.py
 #@    werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/gaesteseite_v2_test.py, _uf_selftest
 #@ Entscheide: Unterseiten als Fenster, Stil wählbar (Besitzer 15.11.2026); ab Werk «Ganze Seite» (09.12.2026);
 #@    eine Hülle für jedes Untermenü (09.12.2026); Gästeseite im Rahmen mit Titelbild (13.12.2026)
@@ -450,6 +451,10 @@ UF_JS = r"""<script>
                  openFrame: (href, title) => { const u = new URL(href, location.href); openFrame(u, title || u.pathname.slice(1), document.activeElement, true); }};
   placeCard(); setTimeout(deep, 0);
   setInterval(() => { placeCard(); paintCard(); }, 1500);      // late #settings, another language
+  // 18.12.2026 (Seiten-Tempo): the settings tab is built («seite» of 639zzzzzzzzzzz, it fills #settings anew and takes the card out) -
+  // put the card back at once, before the rows of 639zzzg paint (capture on window = before the listeners on document), so the row
+  // «Unterseiten» is there when the page shows (before it came up to 1.5 s later)
+  addEventListener("mwbau", e => { if (e.detail === "seite") { placeCard(); paintCard(); } }, true);
 })();
 </script>"""
 
