@@ -21,7 +21,7 @@
 # statt einem Job je Test, und die Web-Gruppen gebündelt. 18.12.2026 (Besitzer: «volles CI schneller, ohne weniger zu
 # prüfen»): ein Job hat 4 Kerne, die Tests liefen aber nacheinander (~70 % frei) - jetzt laufen in jedem Web-Job 2 Tests
 # gleichzeitig und in jedem Godot-Paket 5, jeder in eigener Spur (eigenes Netz = eigene Ports, eigenes /tmp;
-# werkzeuge/ci_spur.sh), die Web-Gruppen gebündelt zu ~10 Jobs à ~13 Min., die Godot-Tests in ~3 Paketen, USB in einem Job:
+# werkzeuge/ci_spur.sh), die Web-Gruppen gebündelt zu ~11 Jobs à ~12 Min., die Godot-Tests in ~3 Paketen, USB in einem Job:
 # alles passt auf einmal in die ~20 Plätze (vorher 54 Jobs, ~28 Min.; Zeiten in werkzeuge/ci_dauer.json). Kein Test weniger.
 # NEUER TEST: eine Zeile in werkzeuge/ci_tests.txt (Gruppe | Limit | Nochmal | Themen | Befehl | Name) - diese Datei hier
 #   bleibt wie sie ist. Godot-Tests (werkzeuge/*_test.gd) kommen von selbst dazu (Job «Simulator · Pakete»; Thema in

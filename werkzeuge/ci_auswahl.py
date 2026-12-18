@@ -743,8 +743,8 @@ GD_STANDARD_S = 120
 WEB_STANDARD_S = 120
 WEB_SPUREN = 2                # lanes per web job (ci.yml CI_SPUREN; 18.12.2026: 4 cores, nacheinander ~70 % frei; with 3 lanes the
                               # CPU was full and 5 timing tests went red - with 2 lanes ~50 % stays free)
-WEB_SPUR_FAKTOR = 1.15        # a test in a lane takes ~15 % longer than alone (2 lanes, measured 18.12.2026)
-WEB_JOB_ZIEL_S = 780          # a bundled web job: ~13 min of tests in its lanes (as long as the longest Godot package)
+WEB_SPUR_FAKTOR = 1.3         # a test in a lane takes ~30 % longer than alone (2 lanes, median, measured 18.12.2026)
+WEB_JOB_ZIEL_S = 720          # a bundled web job: ~12 min of tests in its lanes (about as long as the longest Godot package)
 # setup of a job (checkout, pip, Chromium, ffmpeg, Godot) in minutes - measured 13.12.2026 in 3 full runs (web 1.15, basis 1.05;
 # before: web 3.0, basis 1.5 - from the time before the caches)
 RUEST_MIN = {"basis": 1.1, "web": 1.2, "gd": 1.0, "simlive": 2.5}
@@ -777,8 +777,11 @@ def gruppe_minuten(gruppe, themen):
 
 
 def test_sekunden_spur(t):
-    """seconds of a test when it runs in one of WEB_SPUREN lanes: measured alone («web») x WEB_SPUR_FAKTOR (the cores are shared;
-    18.12.2026 measured: 2 lanes ~+10 %, 3 lanes up to 3x for the map tests and tests failing under full load - so 2)"""
+    """seconds of a test when it runs in one of WEB_SPUREN lanes: measured in 2 lanes («web_spur», 18.12.2026), else measured
+    alone («web») x WEB_SPUR_FAKTOR (the cores are shared: ~1.3x, the map / workshop tests with WebGL up to ~2x)"""
+    d = dauer_daten()
+    if t["befehl"] in d["web_spur"]:
+        return float(d["web_spur"][t["befehl"]])
     return test_sekunden(t) * WEB_SPUR_FAKTOR
 
 

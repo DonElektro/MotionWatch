@@ -87,10 +87,11 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
     Godot-Paket **5** (`werkzeuge/ci_godot.py`, ersetzt die Schleife in ci.yml, gleiche Regeln), jeder in **eigener Spur**
     (`werkzeuge/ci_spur.sh`: eigener Netz-Namensraum = eigenes localhost / eigene Ports, Internet über NAT, eigenes /tmp; gleicher
     Benutzer, gleiche Umgebung). Die Web-Gruppen bleiben wie sie sind (Themen, `ci_tests.txt`), werden aber zu Jobs **gebündelt**
-    (`ci_auswahl.py web_jobs`, Ausgabe `web_jobs`, z. B. «kern,kern-2»; Ziel ~13 Min. Tests je Job wie das längste Godot-Paket,
+    (`ci_auswahl.py web_jobs`, Ausgabe `web_jobs`, z. B. «kern,kern-2»; Ziel ~12 Min. Tests je Job wie das längste Godot-Paket,
     Spiele nur unter sich),
     die Godot-Tests in Paketen mit Spuren (`gd_pakete`: «spuren» = «a b|c|d»), die 5 USB-Prüfungen in einem Job. Zeiten in
-    `ci_dauer.json` («web_spur» = in 3 Spuren gemessen, nur für die Reihenfolge in den Spuren). Lokal und auf dem HP ohne `--spuren` wie bisher nacheinander; ohne sudo /
+    `ci_dauer.json` («web_spur» = in 2 Spuren gemessen). Tests, die nur mit dem Job für sich bestehen (Zeitmessung im Browser, z. B.
+    Doppeltipp in `werkstatt_solo_test.py`), stehen in `ci_lauf.py ALLEIN` und laufen nach den Spuren allein wie bisher. Lokal und auf dem HP ohne `--spuren` wie bisher nacheinander; ohne sudo /
     netns fällt es laut auf «nacheinander» zurück. Ein Test, der unter Last wackelt: die Ursache beheben (wie unten), nicht die
     Spuren abschalten. Die Basis-Gruppen laufen weiter nacheinander.
   - Wackelnde Tests: die Ursache beheben (auf den Zustand warten statt einmal lesen / feste Wartezeit, eigener Port / Ordner),
