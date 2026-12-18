@@ -562,7 +562,11 @@ def pk_selftest():
     s = pk_state("de")
     assert s["groups"] and all(x["stand"] in PK_STAND_IC for g in s["groups"] for x in g["items"]), "state"
     assert tr("Packages", "de") == "Pakete" and tr(PK_T["hint"], "de") != PK_T["hint"], "texts"
-    return True
+    assert 'id="pk-help"' in HELP_PAGE or '<section id="system"' not in HELP_PAGE, "manual"
+    return "%d packages in %d groups, states, sizes, texts, manual" % (len(ids), len(s["groups"]))
+
+
+SELFTEST_EXTRA.append(("Packages: one list of the optional packages (639zzzzzzzzzzzp)", pk_selftest))
 '''
 zd_exec(PAKETE_PY, "639zzzzzzzzzzzp_pakete_nachladen.py")
 

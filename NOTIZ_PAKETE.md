@@ -8,7 +8,14 @@ Platzprüfung, Pause bei Alarm, Hinweis nach Erst-Einrichtung, 5 Sprachen, Anlei
 - [x] Pakete und ihre Lade-Funktionen gesammelt (siehe unten)
 - [x] Teil quelle/639zzzzzzzzzzzp_pakete_nachladen.py («nachladen» = Thema update im CI) (Register PAKETE, Warteschlange, /api/pakete, Web, Fenster, Anleitung, Texte)
 - [x] Test werkzeuge/pakete_test.py + Zeile in werkzeuge/ci_tests.txt
-- [ ] durchklicken.py --seiten /settings (Handy + iPad + Hülle)
+- [x] durchklicken.py --seiten "/settings?open=sec:Packages,/settings": nur Fund (b) in der Hülle – derselbe Fund kommt bei
+      «Pi system update» auch (Eigenheit des Werkzeugs bei ?open=sec:…), nicht von Pakete; nichts «zu lang»
+- [x] Selbsttest (Probe-Bau 5.99.0) OK, inkl. pk_selftest; rollen/routen/umzuege/seiten_gleich, landkarte, hauptdatei_groesse OK
+- [x] pakete_test.py --browser grün (A + B, Handy + iPad, Pi-Fenster mit Ersatz-tkinter)
+
+## Offen / nächster Schritt
+- Integrator: in Bündel 5.4.0 übernehmen (nach 5.3.0), dann volles CI; NOTIZ_PAKETE.md vor dem Release löschen.
+- Nicht getestet: echte Downloads auf dem Pi (nur nachgestellt), Pi-Fenster mit echtem tkinter (hier keins installiert).
 
 ## Lokal testen (ohne Nummer im Arbeitszweig)
 Zweiter Arbeitsordner /home/claude/wt-pakete-bau (git worktree, detached): quelle/ + werkzeuge/ hineinkopieren, dort

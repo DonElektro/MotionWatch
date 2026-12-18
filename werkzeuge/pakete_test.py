@@ -264,7 +264,7 @@ ok(not miss, "alle Texte in de / fr / it / rm (%s)" % miss[:3])
 ok(ns["HELP_PAGE"].count('id="pk-help"') == 2 and all('id="pk-help"' in ns["HELP_X"].get(L, "") for L in ("fr", "it", "rm")),
    "Anleitung: Abschnitt in de / en / fr / it / rm")
 try:
-    ok(ns["pk_selftest"](), "pk_selftest")
+    ok(bool(ns["pk_selftest"]()), "pk_selftest")
 except AssertionError as e:
     ok(False, "pk_selftest: %s" % e)
 print("RESULT " + json.dumps(K.FEHLER))
