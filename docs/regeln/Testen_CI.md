@@ -93,7 +93,8 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
     `ci_dauer.json` («web_spur» = in 2 Spuren gemessen). Tests, die nur mit dem Job für sich bestehen (Zeit im Browser: Doppeltipp,
     Animationen, «nichts liegt darüber» beim Einblenden, Karten mit WebGL – je mindestens einmal rot in einem Lauf mit Spuren),
     stehen in `ci_lauf.py ALLEIN` und laufen nach den Spuren allein wie bisher (werkstatt_solo, mehrstil, animation,
-    untermenues_wie_radio, dateimanager, bergkarte, sim_intern, claude_sprechmodus, karte_3d). Ein neuer solcher Test: dort eintragen, die Spuren nicht abschalten. Lokal und auf dem HP ohne `--spuren` wie bisher nacheinander; ohne sudo /
+    untermenues_wie_radio, dateimanager, bergkarte, sim_intern, claude_sprechmodus, karte_3d). Die ganze Gruppe `daten-2` (Karten mit WebGL) läuft ohne Spuren
+    nacheinander wie früher (`ci_lauf.py OHNE_SPUREN`, Besitzer 19.12.2026). Ein neuer solcher Test: dort eintragen, die Spuren nicht abschalten. Lokal und auf dem HP ohne `--spuren` wie bisher nacheinander; ohne sudo /
     netns fällt es laut auf «nacheinander» zurück. Ein Test, der unter Last wackelt: die Ursache beheben (wie unten), nicht die
     Spuren abschalten. Die Basis-Gruppen laufen weiter nacheinander.
   - Wackelnde Tests: die Ursache beheben (auf den Zustand warten statt einmal lesen / feste Wartezeit, eigener Port / Ordner),

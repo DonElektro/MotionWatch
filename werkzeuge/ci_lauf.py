@@ -46,9 +46,14 @@ ALLEIN = ["werkzeuge/werkstatt_solo_test.py", "werkzeuge/mehrstil_test.py", "wer
           "werkzeuge/sim_intern_test.py", "werkzeuge/claude_sprechmodus_test.py", "werkzeuge/karte_3d_test.py"]
 
 
+# Besitzer 19.12.2026 00:50 (Weg B): whole groups without lanes - their tests run one after the other, alone, as before
+# (daten-2 = map tests with WebGL: in lanes over the time limit / red, runs 50406131804, 50408584695)
+OHNE_SPUREN = ["daten-2"]
+
+
 def allein(t):
-    """True = this test runs alone after the lanes (ALLEIN)"""
-    return any(re.search(r"(^|\s)%s(\s|$)" % re.escape(a), t["befehl"]) for a in ALLEIN)
+    """True = this test runs alone after the lanes (ALLEIN, or its group is in OHNE_SPUREN)"""
+    return t["gruppe"] in OHNE_SPUREN or any(re.search(r"(^|\s)%s(\s|$)" % re.escape(a), t["befehl"]) for a in ALLEIN)
 # themes of the tests (column 4 of ci_tests.txt) - the meaning of each is in the head of ci_tests.txt
 THEMEN = ["basis", "programm", "web", "fenster", "erkennung", "hardware", "push", "medien", "wandern", "rechte", "funk", "karte",
           "rucksack", "homepage", "blinki", "pi-claude", "gehaeuse", "update", "simulator", "sim-bewegung", "spiele", "pidienst",
