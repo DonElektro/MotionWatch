@@ -19,9 +19,9 @@
 #   Playwright-Version aus ci_pakete.txt), ffmpeg, Godot + Export-Vorlagen, simulator3d/.godot (genauer Treffer = kein Import).
 # GitHub lässt (öffentliches Repo) nur ~20 Jobs gleichzeitig laufen: darum die Godot-Tests in Paketen (die langen zuerst)
 # statt einem Job je Test, und die Web-Gruppen gebündelt. 18.12.2026 (Besitzer: «volles CI schneller, ohne weniger zu
-# prüfen»): ein Job hat 4 Kerne, die Tests liefen aber nacheinander (~70 % frei) - jetzt laufen in jedem Web-Job 3 Tests
+# prüfen»): ein Job hat 4 Kerne, die Tests liefen aber nacheinander (~70 % frei) - jetzt laufen in jedem Web-Job 2 Tests
 # gleichzeitig und in jedem Godot-Paket 5, jeder in eigener Spur (eigenes Netz = eigene Ports, eigenes /tmp;
-# werkzeuge/ci_spur.sh), die Web-Gruppen gebündelt zu ~9 Jobs à ~10 Min., die Godot-Tests in ~3 Paketen, USB in einem Job:
+# werkzeuge/ci_spur.sh), die Web-Gruppen gebündelt zu ~10 Jobs à ~13 Min., die Godot-Tests in ~3 Paketen, USB in einem Job:
 # alles passt auf einmal in die ~20 Plätze (vorher 54 Jobs, ~28 Min.; Zeiten in werkzeuge/ci_dauer.json). Kein Test weniger.
 # NEUER TEST: eine Zeile in werkzeuge/ci_tests.txt (Gruppe | Limit | Nochmal | Themen | Befehl | Name) - diese Datei hier
 #   bleibt wie sie ist. Godot-Tests (werkzeuge/*_test.gd) kommen von selbst dazu (Job «Simulator · Pakete»; Thema in
@@ -271,9 +271,10 @@ jobs:
         env:
           GRUPPE: ${{ matrix.gruppe }}
           CI_THEMEN: ${{ needs.auswahl.outputs.themen }}     # leer (Auswahl kaputt) / «alle» = jeder Test der Gruppe
-          # 18.12.2026 (Besitzer: «volles CI schneller, ohne weniger zu prüfen»): 3 Tests gleichzeitig, jeder in eigener Spur
-          # (eigenes Netz + /tmp, werkzeuge/ci_spur.sh) - der Job hat 4 Kerne, nacheinander waren ~70 % frei
-          CI_SPUREN: "3"
+          # 18.12.2026 (Besitzer: «volles CI schneller, ohne weniger zu prüfen»): 2 Tests gleichzeitig, jeder in eigener Spur
+          # (eigenes Netz + /tmp, werkzeuge/ci_spur.sh) - der Job hat 4 Kerne, nacheinander waren ~70 % frei; mit 3 Spuren war die
+          # CPU voll und 5 zeitkritische Tests wurden rot (Lauf 50365564674) - mit 2 bleibt ~50 % frei. = ci_auswahl.py WEB_SPUREN
+          CI_SPUREN: "2"
         run: python3 werkzeuge/ci_lauf.py --gruppe "$GRUPPE"
 
   # ---------------------------------------------------------------- Simulator
