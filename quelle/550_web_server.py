@@ -2239,6 +2239,8 @@ class WebStream:
             if getattr(g, "role", "admin") != "admin":
                 return reply({"ok": False, "error": "not allowed"}, 403)
             if not dev_available():
+                if request.method == "GET" and request.args.get("probe"):       # 5.8.0: /tools only asks «on?» - no 404 in the console
+                    return reply({"ok": True, "dev": {"on": False}})
                 return reply({"ok": False, "error": "the developer area is switched off"}, 404)
             if request.method == "POST":
                 d = body(); a_ = d.get("action"); lang = norm_lang(d.get("lang") or lang)

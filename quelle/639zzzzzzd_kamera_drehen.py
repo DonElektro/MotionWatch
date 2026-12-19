@@ -337,7 +337,7 @@ def _ct_tk_box(parent):
         ttk.Label(box, text=tr("No extra camera - add one on the Cameras page."), style="Mut.TLabel").pack(anchor="w")
     for c in F["cams"]:
         r = ttk.Frame(box); r.pack(fill="x", pady=(4, 0))
-        ttk.Label(r, text=tr("Extra camera") + ": " + str(c["label"]), style="Mut.TLabel").pack(anchor="w")
+        ttk.Label(r, text=tr("Extra camera") + ": " + str(cam_name(c["spec"], c["label"])), style="Mut.TLabel").pack(anchor="w")
         cb = ttk.Combobox(r, values=names, state="readonly", width=34)
         cb.current(keys.index(c["rot"]) if c["rot"] in keys else 0); cb.pack(anchor="w")
         v_m = tk.BooleanVar(r, bool(c["mirror"]))
@@ -359,6 +359,24 @@ def _ct_tk_box(parent):
             v_m.set(not v_m.get()); send()
         ttk.Button(bt, text="↻ " + tr("Turn"), command=turn90).pack(side="left")
         ttk.Button(bt, text="⇋ " + tr("Mirror"), command=mirror).pack(side="left", padx=(6, 0))
+        try:                                                     # 5.8.0 (Besitzer 19.12.2026): pause + own name as on /cams (639zzzzzzzzzzzzzc)
+            v_p = tk.BooleanVar(r, c["spec"] in (CFG.get("cam_paused") or []))
+
+            def pause(c=c, v_p=v_p, info=info):
+                ok, err = cam_pause_set(c["spec"], v_p.get())
+                info.config(text="" if ok else "⚠ " + tr(err))
+            ttk.Checkbutton(bt, variable=v_p, text="⏸ " + tr("Pause"), command=pause).pack(side="left", padx=(6, 0))
+            nr = ttk.Frame(r); nr.pack(anchor="w", pady=(2, 0))
+            ttk.Label(nr, text="✎ " + tr("Name") + ":").pack(side="left")
+            v_n = tk.StringVar(r, str((CFG.get("cam_names") or {}).get(c["spec"]) or ""))
+            en = ttk.Entry(nr, textvariable=v_n, width=24); en.pack(side="left", padx=(4, 0))
+
+            def rename(*_a, c=c, v_n=v_n, info=info):
+                ok, err = cam_name_set(c["spec"], v_n.get())
+                info.config(text=("✓ " + tr("Name saved")) if ok else "⚠ " + tr(err))
+            en.bind("<Return>", rename); en.bind("<FocusOut>", rename)
+        except NameError:
+            pass
         info.pack(anchor="w")
 
 

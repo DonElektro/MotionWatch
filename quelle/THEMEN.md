@@ -9,10 +9,10 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 374 | 14 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 375 | 14 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 133 | 45 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 19 |
-| [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 78 | 23 |
+| [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 79 | 23 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 45 | 21 |
 | [push](#thema-push) – Meldungen / Push | 16 | 8 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 15 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 374 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 375 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -335,7 +335,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema fenster):
 
 Kamera, Live-Bild, Erkennung, Wärmebild, Zonen
 
-Teile (78):
+Teile (79):
 
 - `080_waermebild_modul.py` – Treiber Wärmebild-Modul, Klasse Hardware. · Einstieg: Hardware (Servos, Licht, Wärmebild-Modul), senxor_pins()
 - `148_fehlalarm_pruefen.py` – Fehlalarme aus den Spielen prüfen, bevor sie als «keine Person» ins Training gehen (falearn). · Einstieg: fa_ring_note(), fa_ring_find(), fa_box_check()
@@ -415,6 +415,7 @@ Teile (78):
 - `639zzzzm_markier_karte.py` – «📍 Markier-Karte» (experimentell, ab Werk aus) – eine gedruckte Karte mit einem grossen ArUco-Marker vor die Kopf-Kamera halten: MoveEye piepst, folg… · Einstieg: _639zzzzm_routes() (ROUTE_HOOKS: /api/mk (POST), /karten/markier), mk_detector(), mk_cards(), mk_card_by_mid(), MkDetec…
 - `639zzzzzx_waermebild_pruefen.py` – «Wärmebild prüfen und reparieren» (Mehr → Werkzeuge, nur Admin; Fenster: Einstellungen → Wärmebild): prüft Schritt für Schritt config.txt, /dev/spide… · Einstieg: _tcp_639zzzzzx() (TEXT_CHOICE_HOOKS), tc_config_path(), tc_config_flags(), tc_config_fixed(); Programmtext in der ZIP (…
 - `639zzzzzzd_kamera_drehen.py` – «Bild drehen» für JEDE Kamera (Besitzer 28.11.2026) – Weitwinkel / Übersicht, Zusatzkameras (USB, Netzwerk, Simulator) und Wärmebild, wie bei der Hau… · Einstieg: cam_turn_set(), cam_turn_zones(), cam_turn_list()
+- `639zzzzzzzzzzzzzc_kamera_pause.py` – Zusatzkamera pausieren und umbenennen (Besitzer 19.12.2026, Auftrag «Kamera pausieren + umbenennen», Codewort) – auf jeder Karte einer Zusatzkamera i… · Einstieg: cam_pause_set(), cam_name_set(), cam_pause_state(), _639zzzzzzzzzzzzzc_routes() (ROUTE_HOOKS: /api/campause GET / POST)…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema erkennung):
 
@@ -606,7 +607,7 @@ Wandern / Tour, GoPro, Zusatzkameras
 
 Teile (6):
 
-- `440_zusatzkameras.py` – zusätzliche Kameras. · Einstieg: ExtraCam, CAMS, cams_apply(), cams_status(), cams_add() / cams_remove(), cams_dedupe(), WATCH_REF
+- `440_zusatzkameras.py` – zusätzliche Kameras. · Einstieg: ExtraCam, CAMS, cams_apply(), cams_status(), cams_add() / cams_remove(), cams_dedupe(), WATCH_REF, cam_name()
 - `639zzzzzze_gopro_kern.py` – GoPro als Zusatzkamera – Grundgerüst (GOPRO, gopro_register_weg, gopro_quelle) und HERO8 über GoPro Labs (QR-Codes + RTMP-Live-Strom, Empfänger media… · Einstieg: _639zzzzzze_routes() (ROUTE_HOOKS: /gopro, /api/gopro (POST), /api/gopro/qr (POST)), gopro_register_weg(), gopro_dev(),…
 - `639zzzzzzf_gopro_ble.py` – GoPro Hero 9 und neuer über Bluetooth (Open GoPro) – Suche, Koppeln, ein / aus, wach halten, Akku, Livestream (RTMP an MoveEye), Kamera-WLAN, Heim-WL… · Einstieg: gpb_bleak(), gopro_ble_client(), gopro_ble_scan(), GpbError, GpbAssembler
 - `639zzzzzzg_gopro_hero8.py` – GoPro Hero 8 über Bluetooth (inoffiziell) – wecken, GoPro-WLAN ein, Modus, Aufnahme über die älteren GoPro-BLE-Befehle; Vorschaubild über das GoPro-W… · Einstieg: _639zzzzzzg_routes() (ROUTE_HOOKS: /api/gopro/hero8 (POST)), h8_cmd()

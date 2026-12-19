@@ -1,10 +1,11 @@
 #@ MoveEye – Teil 440: zusätzliche Kameras. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, wandern
-#@ Einstieg: ExtraCam, CAMS, cams_apply(), cams_status(), cams_add() / cams_remove(), cams_dedupe(), WATCH_REF
+#@ Einstieg: ExtraCam, CAMS, cams_apply(), cams_status(), cams_add() / cams_remove(), cams_dedupe(), WATCH_REF, cam_name()
 #@ Überschreibt: –
 #@ Startet: cams_close_all
 #@ Tests: werkzeuge/sim_kamera_zurueck_test.py
-#@ Entscheide: jede Kamera drehbar / spiegelbar (Besitzer 28.11.2026, 639zzzzzzd)
+#@ Entscheide: jede Kamera drehbar / spiegelbar (Besitzer 28.11.2026, 639zzzzzzd); Zusatzkamera pausieren + umbenennen, Pause bleibt nach Neustart
+#@    (Besitzer 19.12.2026, Codewort; 639zzzzzzzzzzzzzc)
 # ----------------------------------------------------------------------------
 # More cameras at the same time (motion recording only: no AI, no servos)
 #   The first camera (the "source") does the full job. Extra cameras watch for movement, record clips (cam<n>_<time>.mp4 + snapshot)
@@ -32,7 +33,7 @@ class ExtraCam:
         self.thread = threading.Thread(target=self.loop, daemon=True, name=f"extracam-{idx}"); self.thread.start()   # 210 _main_opening
 
     def info(self):
-        return {"n": self.idx, "id": self.spec, "label": self.label, "status": self.status, "res": self.res,
+        return {"n": self.idx, "id": self.spec, "label": cam_name(self.spec, self.label), "status": self.status, "res": self.res,
                 "fps": round(self.fps, 1), "motion": self.motion, "recording": self.recording}
 
     def close(self):
@@ -217,9 +218,26 @@ def cam_sensor(spec):
 
 
 def cams_on():
-    """the extra cameras that may run (not switched off as a duplicate, cams_dedupe)"""
-    off = set(CFG.get("extra_cams_off") or [])
+    """the extra cameras that may run (not switched off as a duplicate, cams_dedupe; 5.8.0: not paused by the owner)"""
+    off = set(CFG.get("extra_cams_off") or []) | set(CFG.get("cam_paused") or [])
     return [x for x in CFG.get("extra_cams") or [] if x not in off]
+
+
+def cam_name(spec, default=None):
+    """5.8.0 (Besitzer 19.12.2026): the own name of a camera (cam_names) - else the label it brings (e.g. «???» of a web cam)"""
+    n = str((CFG.get("cam_names") or {}).get(str(spec)) or "").strip()
+    if n:
+        return n
+    lab = str(default if default is not None else source_label(spec) or "").strip()
+    if str(spec).startswith("url:") and (not lab.strip("? ") or lab == "Network camera"):   # «???» / no name: the address instead
+        try:
+            import urllib.parse as _up
+            u = _up.urlsplit(str((find_ip_source(str(spec)[4:]) or find_ip_source(str(spec)) or {}).get("url") or ""))
+            if u.hostname:
+                return u.hostname + (":%d" % u.port if u.port else "")
+        except Exception:
+            pass
+    return lab
 
 
 def cam_auto_sensor():
@@ -337,15 +355,19 @@ def cams_apply(wait=0.0):
 
 
 CAMS_OFF_STATUS = "off: same sensor as another camera"
+CAMS_PAUSED_STATUS = "paused"
 
 
 def cams_status(watch=None):
     main = {"n": 0, "id": STATE["source_id"] or CFG["source"], "label": STATE["source_label"] or source_label(CFG["source"]),
             "status": STATE["source_status"], "res": STATE["source_res"], "fps": STATE["fps"],
             "motion": bool(STATE["persons"] or STATE["candidates"]), "recording": STATE["recording"]}
-    off = [{"n": 100 + i, "id": x, "label": source_label(x), "status": CAMS_OFF_STATUS, "res": "", "fps": 0.0, "motion": False,
+    off = [{"n": 100 + i, "id": x, "label": cam_name(x), "status": CAMS_OFF_STATUS, "res": "", "fps": 0.0, "motion": False,
             "recording": False, "off": True} for i, x in enumerate(CFG.get("extra_cams_off") or []) if x in CFG["extra_cams"]]
-    return [main] + [c.info() for c in CAMS] + off
+    po = set(CFG.get("extra_cams_off") or [])                # 5.8.0: paused by the owner - stays in the list, grey «paused»
+    paused = [{"n": 200 + i, "id": x, "label": cam_name(x), "status": CAMS_PAUSED_STATUS, "res": "", "fps": 0.0, "motion": False,
+               "recording": False, "paused": True} for i, x in enumerate(CFG.get("cam_paused") or []) if x in CFG["extra_cams"] and x not in po]
+    return [main] + [c.info() for c in CAMS] + off + paused
 
 
 def cams_add(spec):
@@ -377,6 +399,9 @@ def cams_remove(spec):
         return False, "unknown source"
     CFG["extra_cams"] = [x for x in CFG["extra_cams"] if x != spec]
     CFG["extra_cams_off"] = [x for x in CFG.get("extra_cams_off") or [] if x != spec]
+    CFG["cam_paused"] = [x for x in CFG.get("cam_paused") or [] if x != spec]          # 5.8.0
+    if spec in (CFG.get("cam_names") or {}):
+        CFG["cam_names"] = {k: v for k, v in CFG["cam_names"].items() if k != spec}
     pc = CFG.get("sim_prev_cams") or {}
     if CFG.get("sim_on") and isinstance(pc.get("cams"), list) and spec in pc["cams"]:
         CFG["sim_prev_cams"] = dict(pc, cams=[x for x in pc["cams"] if x != spec], off=[x for x in pc.get("off") or [] if x != spec])

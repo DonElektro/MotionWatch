@@ -338,8 +338,9 @@ Befehle: jeden Befehl EINZELN aufrufen – kein cd, kein &&, kein ;, kein |, kei
 ohne Freigabe abgelehnt (niemand kann freigeben). Du bist schon im richtigen Ordner; Python-Skripte so: python3 werkzeuge/<name>.py <argumente>.
 Dateien mit Read / Edit / Write schreiben, nicht mit echo / cat.
 
-Ergebnis: hörst du auf, ohne den Auftrag zu erledigen (z. B. ein Vorgänger fehlt, Exit 1), schreib im Bericht ausdrücklich
-«nicht fertig: <Grund>» – MoveEye sendet ihn dann als nicht fertig ein.
+Ergebnis: schreib zuoberst im Bericht genau eine Zeile «Ergebnis: fertig», «Ergebnis: teilweise: <Grund>» oder «Ergebnis: nicht fertig:
+<Grund>» – MoveEye liest nur diese Zeile. Hörst du auf, ohne den Auftrag zu erledigen (z. B. ein Vorgänger fehlt, Exit 1), gilt
+«Ergebnis: nicht fertig: <Grund>» – MoveEye sendet ihn dann als nicht fertig ein.
 
 Bericht früh anlegen und laufend nachführen: lege gleich zu Beginn die Datei {report} (im Hauptordner der Kopie) an und
 ergänze sie nach jedem Schritt (Abschnitte «Geändert», «Tests», «Offen / Fragen») – endet der Lauf vorzeitig (Budget, Zeitlimit),
@@ -364,6 +365,7 @@ PA_HIDE_CHECK_S = 6 * 3600.0            # ... and each one again only after this
 # HARD always means not done, SOFT only without a changed file. Text in «…», `…`, "…" (quotes) does not count.
 PA_STOP_HARD = re.compile(r"\bnicht\s+fertig\b|\baufgeh[öo]rt\b|\bnot\s+finished\b|\bgave\s+up\b|\bstopped\s+early\b"
                           r"|\b(?:ergebnis|result)\W{0,8}(?:nur\s+)?(?:teilweise|partial(?:ly)?)\b", re.I)   # Übergaben Nr 9 (E4p): «teilweise»
+PA_RESULT_LINE = re.compile(r"^[\s>#-]*(?:ergebnis|result)\s*:\s*(\S[^\n]*)$", re.I | re.M)   # 5.8.0: the one line «Ergebnis: …»
 PA_PARTIAL = re.compile(r"\bteilweise\b|\bpartial(?:ly)?\b", re.I)    # the reason says «teilweise»: head «teilweise: …» (not «fertig»)
 PA_STOP_SOFT = re.compile(r"\bexit(?:[- ]?code)?\s*[:=]?\s*1\b|\bh[öo]re\s+(?:hier\s+|jetzt\s+|sofort\s+)?auf\b|\baufh[öo]ren\b|\babgebrochen\b"
                           r"|\bnichts\s+ge[äa]ndert\b|\bkeine\s+[äa]nderungen\b|\bvorg[äa]nger\b[^\n]{0,80}\bnicht\b|\bstopped\b"
@@ -2180,6 +2182,11 @@ def pa_verdict(res, files):
     the built ones; a report file like auftraege/<name>/bericht.md counts) and it says it stopped (Exit 1, Vorgänger nicht …), or
     nothing was changed and there is no report at all"""
     txt = "\n".join(str(res.get(k) or "") for k in ("result", "report", "last"))
+    # 5.8.0 (Besitzer 19.12.2026): a line «Ergebnis: …» in the report decides alone - the words of the rest (quotes, examples) not
+    m = PA_RESULT_LINE.search(str(res.get("report") or "").replace("*", ""))
+    if m:
+        v = " ".join(m.group(1).split()).strip(" -#:")[:160]
+        return "" if re.match(r"(?:fertig|done|finished)\b", v, re.I) else v or "Ergebnis: ?"
     plain = _pa_unquote(txt)
 
     def line(m):
@@ -3208,6 +3215,8 @@ def pi_claude_selftest():
     assert PA_RUN_S == 7200 and pa_parse("x", "")["mins"] == 120 and pa_parse("x", "- **Zeitlimit Min.:** 90")["mins"] == 90, "time limit: default 120"
     assert pa_parse("x", "- **Zeitlimit Min.:** 5")["mins"] == 10 and pa_parse("x", "- **Zeitlimit Min.:** 999")["mins"] == 240 and pa_mins({}) == 120
     assert "pc-moretime" in WEB_PAGE and pa_more_time("nix")[0] is False and "time" in _PA_STATES, "«➕ Continue with more time»"
+    assert pa_verdict({"report": "**Ergebnis:** fertig\n\nHinweis: bei Fehler «nicht fertig» melden; alter Lauf wurde abgebrochen"}, []) == "", "5.8.0: the line «Ergebnis: fertig» decides alone"
+    assert pa_verdict({"report": "Ergebnis: nicht fertig: Vorgänger fehlt"}, ["quelle/x.py"]) == "nicht fertig: Vorgänger fehlt", "5.8.0: «Ergebnis: nicht fertig»"
     assert pa_verdict({"result": "Teil 1 nicht fertig (Exit 1) - aufgehört"}, ["quelle/x.py"]), "«nicht fertig» in the report: not done"
     assert pa_verdict({"result": "**Ergebnis:** teilweise – 3 und 4 offen"}, ["quelle/x.py"]) and PA_PARTIAL.search(
         pa_verdict({"result": "Result: partially done"}, ["quelle/x.py"])), "«teilweise» in the report: head «teilweise», not «fertig» (E4p)"

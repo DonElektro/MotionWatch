@@ -596,8 +596,8 @@ function fotaqPaint(box, F) {
   if (!F) return;
   const MB = n => Math.round((n || 0) / 1e6), D = F.dl || {};
   const w = el("div", "adp"); w.id = "fotaq-box"; w.style.cssText = "margin:14px 0 4px;padding:12px;border:1px solid var(--line);border-radius:12px";
-  const hd = el("div", "adp-h"); const im = document.createElement("img"); im.src = "/games/fotaq/thumb.svg"; im.alt = ""; im.style.cssText = "width:40px;height:40px;border-radius:9px;flex:none";
-  if (!F.installed) im.style.display = "none";
+  const hd = el("div", "adp-h"); const im = document.createElement("img"); im.alt = ""; im.style.cssText = "width:40px;height:40px;border-radius:9px;flex:none";
+  if (!F.installed) im.style.display = "none"; else im.src = "/games/fotaq/thumb.svg";   // 5.8.0: no request (404) before installed
   const tt = el("b", "", "🛩 Flight of the Amazon Queen"); hd.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:flex-start"; hd.append(im, tt); w.appendChild(hd);
   w.appendChild(el("div", "mut", t("Adventure with speech, German or English. Loaded once from GitHub (fixed checksum), then it runs offline in the browser (ScummVM).")));
   const wn = el("div", "", "⚠️ " + t("Play on the PC – it crashes on iPad/iPhone")); wn.id = "fotaq-note"; wn.style.cssText = "font-weight:600;color:var(--warn,#e9a23b);margin-top:4px"; w.appendChild(wn);   // 3.70.2
@@ -1063,7 +1063,7 @@ function pick(k, push) {
 }
 function showList() { tlvShut(); document.body.classList.remove("picked"); if (location.hash) history.pushState(null, "", location.pathname); }
 addEventListener("popstate", () => { const h = location.hash.slice(1); if (h) pick(h, false); else { tlvShut(); document.body.classList.remove("picked"); } });
-fetch("/api/dev", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok && j.dev && j.dev.on) { const e = document.getElementById("t-dev"); if (e) e.style.display = ""; } }).catch(() => {});
+fetch("/api/dev?probe=1", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(j => { if (j && j.ok && j.dev && j.dev.on) { const e = document.getElementById("t-dev"); if (e) e.style.display = ""; } }).catch(() => {});
 (function () { let k = location.hash.slice(1);
   if (window.MW_SOLO) { pick(window.MW_SOLO, false); return; }
   if (k === "party") { location.replace("/party"); return; }               // the game corner has its own tab now
