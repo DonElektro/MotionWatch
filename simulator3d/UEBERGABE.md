@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 19.12.2026 · Version **3.108.0** · MoveEye **5.9.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 20.12.2026 · Version **3.109.0** · MoveEye **5.10.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## PS5-Brücke, Simulator-Teil (wt-ps5-sim, 19.12.2026 – Nummer und «NEU IN» setzt der Integrator)
+## NEU 3.109.0 (wt-ps5, 20.12.2026): PS5-Brücke, Simulator-Teil
 
 - Vertrag: `docs/PS5_Bruecke_Schnittstelle.md`. `scripts/ps5_bruecke.gd`: startet die Beilage `ps5_bruecke.exe` (gesucht neben der .exe,
   in `ps5_bruecke/` daneben, in `beilagen/ps5_bruecke/`; Entwicklung `ps5_bruecke.py` mit python3; Tests `MWSIM_PS5_BRUECKE`) mit
