@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-19 15:57",
+ "generated": "2026-12-19 17:04",
  "versions": [
+  {
+   "version": "5.6.0",
+   "file": "webcam_bewegung_5_6_0.py",
+   "url": "",
+   "sha256": "07a824ffd988877081e219dcd5ac5bd4d791c1a075845ee67fd0ba657f1aebec",
+   "date": "2026-12-19 17:04",
+   "notes": "Wetter: Vorhersage auf der Karte – die Zeitleiste geht über «jetzt» hinaus (Regen, Temperatur, Wind, Wolkendecke, bis 3 Tage), feineres Raster",
+   "size": 3733664,
+   "sig": "2acf29f2dd41ad4b9d1aa3473f106f911c315c7020eca618747008bb915478b81bc15f7e1adef28aea0bcc276076cdaa3a10942a571bcfb86f4be797a317f606",
+   "data": {
+    "file": "moveeye_daten_5_6_0.zip",
+    "url": "",
+    "sha256": "faa78b894d247e7c35513cac6751239e7b3da6c59539942dc413fcce3fc04454",
+    "size": 27351093,
+    "sig": "bc2cc04c02ad273baf9e461bb9b1398af358f0a79da71c33ce0374d68cfe3d72fc05ef5a781aa028e3a8e4a80bdf54a7ba25b099aec479b7bd4c8ed24b1eea0b"
+   }
+  },
   {
    "version": "5.5.0",
    "file": "webcam_bewegung_5_5_0.py",
