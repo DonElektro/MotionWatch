@@ -6597,6 +6597,12 @@
   "it": "Appendere",
   "rm": "Pender si"
  },
+ "Auflösung": {
+  "en": "Resolution",
+  "fr": "Résolution",
+  "it": "Risoluzione",
+  "rm": "Resoluziun"
+ },
  "Aufnahme": {
   "en": "Recording",
   "fr": "Enregistrement",
@@ -8646,6 +8652,12 @@
   "it": "Immagine non leggibile: %s",
   "rm": "Maletg betg legibel: %s"
  },
+ "Bild von der PS5": {
+  "en": "Picture from the PS5",
+  "fr": "Image de la PS5",
+  "it": "Immagine dalla PS5",
+  "rm": "Maletg da la PS5"
+ },
  "Bild ↑ / Bild ↓": {
   "en": "Page ↑ / Page ↓",
   "fr": "Page ↑ / Page ↓",
@@ -8687,6 +8699,12 @@
   "fr": "Images par seconde dans la fenêtre",
   "it": "Fotogrammi al secondo nella finestra",
   "rm": "Maletgs per secunda en la fanestra"
+ },
+ "Bilder pro Sekunde: %s": {
+  "en": "Pictures per second: %s",
+  "fr": "Images par seconde : %s",
+  "it": "Immagini al secondo: %s",
+  "rm": "Maletgs per secunda: %s"
  },
  "Bildrauschen (nachts stärker)": {
   "en": "Picture noise (stronger at night)",
@@ -9480,6 +9498,48 @@
   "it": "Ponte",
   "rm": "Punt"
  },
+ "Brücke: aus": {
+  "en": "Bridge: off",
+  "fr": "Pont : désactivé",
+  "it": "Ponte: spento",
+  "rm": "Punt: deactivà"
+ },
+ "Brücke: hat sich beendet – neuer Versuch in 5 s": {
+  "en": "Bridge: has stopped – new try in 5 s",
+  "fr": "Pont : s’est arrêté – nouvel essai dans 5 s",
+  "it": "Ponte: si è chiuso – nuovo tentativo tra 5 s",
+  "rm": "Punt: è sa serrada – nov emprov en 5 s"
+ },
+ "Brücke: läuft": {
+  "en": "Bridge: running",
+  "fr": "Pont : en marche",
+  "it": "Ponte: in funzione",
+  "rm": "Punt: funcziuna"
+ },
+ "Brücke: nicht gefunden (ps5_bruecke.exe fehlt neben dem Simulator)": {
+  "en": "Bridge: not found (ps5_bruecke.exe is missing next to the simulator)",
+  "fr": "Pont : introuvable (ps5_bruecke.exe manque à côté du simulateur)",
+  "it": "Ponte: non trovato (manca ps5_bruecke.exe accanto al simulatore)",
+  "rm": "Punt: betg chattada (ps5_bruecke.exe manca sper il simulatur)"
+ },
+ "Brücke: startet nicht – neuer Versuch in 10 s": {
+  "en": "Bridge: does not start – new try in 10 s",
+  "fr": "Pont : ne démarre pas – nouvel essai dans 10 s",
+  "it": "Ponte: non si avvia – nuovo tentativo tra 10 s",
+  "rm": "Punt: na s’avia betg – nov emprov en 10 s"
+ },
+ "Brücke: startet …": {
+  "en": "Bridge: starting …",
+  "fr": "Pont : démarrage …",
+  "it": "Ponte: avvio …",
+  "rm": "Punt: vegn avià …"
+ },
+ "Brücke: wartet auf MoveEye": {
+  "en": "Bridge: waiting for MoveEye",
+  "fr": "Pont : attend MoveEye",
+  "it": "Ponte: in attesa di MoveEye",
+  "rm": "Punt: spetga sin MoveEye"
+ },
  "Brücken, die schwanken.": {
   "en": "Bridges that sway.",
   "fr": "Des ponts qui tanguent.",
@@ -9826,6 +9886,18 @@
   "it": "Checkpoint (+150 punti)",
   "rm": "Checkpoints (+150 puncts)"
  },
+ "chiaki-Fenster gefunden": {
+  "en": "chiaki window found",
+  "fr": "Fenêtre chiaki trouvée",
+  "it": "Finestra chiaki trovata",
+  "rm": "Fanestra chiaki chattada"
+ },
+ "chiaki-Fenster nicht gefunden": {
+  "en": "chiaki window not found",
+  "fr": "Fenêtre chiaki introuvable",
+  "it": "Finestra chiaki non trovata",
+  "rm": "Fanestra chiaki betg chattada"
+ },
  "Chrüzweid": {
   "en": "Chrüzweid",
   "fr": "Chrüzweid",
@@ -9953,6 +10025,12 @@
   "fr": "Afficher la légende de la manette (déplaçable, ✕ = masquer ici)",
   "it": "Mostra la legenda del controller (spostabile, ✕ = nascondi qui)",
   "rm": "Mussar la legenda dal controller (spustabla, ✕ = zuppentar qua)"
+ },
+ "Controller-Pakete: %d": {
+  "en": "Controller packets: %d",
+  "fr": "Paquets de la manette : %d",
+  "it": "Pacchetti del controller: %d",
+  "rm": "Pachets dal controller: %d"
  },
  "Controller-Test (Klick = schliessen)": {
   "en": "Controller test (click = close)",
@@ -17476,6 +17554,12 @@
   "it": "Un po’ più avanti …",
   "rm": "In toc pli lunsch …"
  },
+ "Ein Teil des Titels des Fensters von chiaki-ng (Remote Play). Ab Werk «chiaki».": {
+  "en": "Part of the title of the chiaki-ng window (Remote Play). Default «chiaki».",
+  "fr": "Une partie du titre de la fenêtre de chiaki-ng (Remote Play). Par défaut « chiaki ».",
+  "it": "Una parte del titolo della finestra di chiaki-ng (Remote Play). Predefinito «chiaki».",
+  "rm": "Ina part dal titel da la fanestra da chiaki-ng (Remote Play). Da fabrica «chiaki»."
+ },
  "ein Tier": {
   "en": "an animal",
   "fr": "un animal",
@@ -20248,6 +20332,12 @@
   "fr": "Fenêtre «Appareil» : afficher la LED d’état et les boutons «Protection» / «Acquitter l’alarme» (marchent comme de vrais boutons de MoveEye)",
   "it": "Finestra «Dispositivo»: mostrare LED di stato e i tasti «Protezione» / «Conferma allarme» (funzionano come veri tasti di MoveEye)",
   "rm": "Fanestra «Apparat»: mussar LED da status ed ils buttuns «Protecziun» / «Quittar l’alarm» (funcziunan sco buttuns vairs da MoveEye)"
+ },
+ "Fenstertitel": {
+  "en": "Window title",
+  "fr": "Titre de la fenêtre",
+  "it": "Titolo della finestra",
+  "rm": "Titel da la fanestra"
  },
  "Feriengast": {
   "en": "Holiday guest",
@@ -26146,6 +26236,12 @@
   "it": "Nota: la protezione di MoveEye era spenta – senza protezione non ci sono push.",
   "rm": "Remartga: la protecziun da MoveEye era deactivada – senza protecziun nagins push."
  },
+ "Hinweis: ViGEmBus fehlt – die Eingaben gehen nicht an die PS5. ViGEmBus installieren, dann Brücke aus und wieder an.": {
+  "en": "Note: ViGEmBus is missing – the inputs do not reach the PS5. Install ViGEmBus, then switch the bridge off and on again.",
+  "fr": "Remarque : ViGEmBus manque – les commandes n’arrivent pas à la PS5. Installer ViGEmBus, puis désactiver et réactiver le pont.",
+  "it": "Nota: manca ViGEmBus – i comandi non arrivano alla PS5. Installare ViGEmBus, poi spegnere e riaccendere il ponte.",
+  "rm": "Avis: ViGEmBus manca – las endataziuns na arrivan betg a la PS5. Installar ViGEmBus, lura deactivar ed activar danovamain la punt."
+ },
  "Hinweise für den Bambu-Drucker": {
   "en": "Notes for the Bambu printer",
   "fr": "Conseils pour l'imprimante Bambu",
@@ -31723,6 +31819,12 @@
   "it": "Telecamera della testa",
   "rm": "Camera dal chau"
  },
+ "Kopfkamera an MoveEye: Bild der PS5": {
+  "en": "Head camera to MoveEye: picture of the PS5",
+  "fr": "Caméra de tête vers MoveEye : image de la PS5",
+  "it": "Telecamera della testa a MoveEye: immagine della PS5",
+  "rm": "Camera dal chau a MoveEye: maletg da la PS5"
+ },
  "Kopfkamera: Belichtung %s · Verstärkung %.1f× · Licht %s": {
   "en": "Head camera: exposure %s · gain %.1f× · light %s",
   "fr": "Caméra de tête : pose %s · gain %.1f× · lumière %s",
@@ -36608,6 +36710,12 @@
   "fr": "Appris à MoveEye",
   "it": "Insegnato a MoveEye",
   "rm": "Instruì MoveEye"
+ },
+ "MoveEye bekommt als Kopfkamera das Bild der PS5 statt der 3D-Welt. Weitwinkel und Wärmebild bleiben.": {
+  "en": "MoveEye gets the picture of the PS5 as head camera instead of the 3D world. Wide angle and thermal picture stay.",
+  "fr": "MoveEye reçoit comme caméra de tête l’image de la PS5 au lieu du monde 3D. Le grand angle et l’image thermique restent.",
+  "it": "MoveEye riceve come telecamera della testa l’immagine della PS5 invece del mondo 3D. Grandangolo e immagine termica restano.",
+  "rm": "MoveEye survegn sco camera dal chau il maletg da la PS5 empè dal mund 3D. Il grond angul ed il maletg termic restan."
  },
  "MoveEye bewacht das Lager. Die ganze Nacht läuft im Zeitraffer (%d Minuten); am Morgen siehst du, was passiert ist.": {
   "en": "MoveEye guards the camp. The whole night runs in time-lapse (%d minutes); in the morning you see what happened.",
@@ -42162,6 +42270,18 @@
   "fr": "PS",
   "it": "PS",
   "rm": "PS"
+ },
+ "PS5-Brücke": {
+  "en": "PS5 bridge",
+  "fr": "Pont PS5",
+  "it": "Ponte PS5",
+  "rm": "Punt PS5"
+ },
+ "PS5-Brücke an": {
+  "en": "PS5 bridge on",
+  "fr": "Pont PS5 activé",
+  "it": "Ponte PS5 attivo",
+  "rm": "Punt PS5 activ"
  },
  "PS5-Controller per Bluetooth koppeln, Liste mit Akku, Trennen, Vergessen": {
   "en": "Pair a PS5 controller via Bluetooth, list with battery, disconnect, forget",
@@ -47858,6 +47978,12 @@
   "fr": "Démarrage de MoveEye … %d s",
   "it": "Avvio MoveEye … %d s",
   "rm": "Cumenzar MoveEye … %d s"
+ },
+ "Startet die Brücke von selbst, sobald MoveEye verbunden ist, und stoppt sie, wenn die Verbindung weg ist.": {
+  "en": "Starts the bridge by itself as soon as MoveEye is connected, and stops it when the connection is gone.",
+  "fr": "Démarre le pont tout seul dès que MoveEye est connecté et l’arrête quand la connexion est perdue.",
+  "it": "Avvia il ponte da solo appena MoveEye è collegato e lo ferma quando la connessione si interrompe.",
+  "rm": "Avia la punt da sasez uschespert che MoveEye è collià e la ferma, cura che la colliaziun è interrutta."
  },
  "Startet mit dem PC": {
   "en": "Starts with the PC",
@@ -57951,6 +58077,12 @@
   "fr": "Caméra spectateur : survole le terrain toute seule",
   "it": "Telecamera spettatore: sorvola il campo da sola",
   "rm": "Camera d’aspectaturs: svola sezza sur il champ da gieu"
+ },
+ "Zustand": {
+  "en": "State",
+  "fr": "État",
+  "it": "Stato",
+  "rm": "Stadi"
  },
  "Zwanzig Meter weiter steht ein junger weisser Steinbock. Er macht kein Foto. Er schaut nur.": {
   "en": "Twenty metres away stands a young white ibex. He takes no photo. He just looks.",

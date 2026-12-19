@@ -595,6 +595,12 @@ func _build_ui() -> void:
 		main.game.add_info(subs["Spiel/Runde"], main.UI)        # address, QR code and players of the game
 	elif groups.has("Spiel"):
 		main.game.add_info(groups["Spiel"], main.UI)
+	if not OS.has_feature("web"):                            # PS5-Brücke (docs/PS5_Bruecke_Schnittstelle.md): Karte nach den Einstellungs-Karten
+		main.ps5 = preload("res://scripts/ps5_bruecke.gd").new()
+		main.ps5.name = "PS5Bruecke"
+		main.ps5.main = main
+		main.add_child(main.ps5)
+		main.ps5.build(box_)
 	var keys = main.UI.fold_card(box_, "Tasten", false, "keys")
 	main.fold_bodies.append(keys)
 	main.info_label = main.UI.small("Maus: links ziehen = verschieben · rechts ziehen = drehen · Rad = zoomen (Shift + Rad: Tempo von W A S D) · mittlere Taste oder Alt + rechts = umschauen · Doppelklick = hinfliegen · Besucher anklicken = auswählen, ziehen = tragen.  Tasten: W A S D Q E fliegen (Shift schneller) · 1 / 2 Kamera · 3 Wärmebild · 0 frei · F folgen · Entf entfernen · Esc abwählen · H Bedienfeld · P Handy / Tablet · K Karte · G Gewehr (Linksklick = Schuss)")
