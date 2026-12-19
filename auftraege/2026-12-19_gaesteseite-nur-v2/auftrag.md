@@ -1,6 +1,6 @@
 # Auftrag: Gästeseite nur noch Version 2 – auch auf der Homepage; Abstimmung ausbauen
 
-- **Von:** Koordinator (Claude) im Auftrag des Besitzers, 19.12.2026
+- **Von:** Koordinator (Claude) im Auftrag des Besitzers, 19.12.2026 (Absender korrigiert 13:15)
 - **Budget USD:** 10.00
 - **Zeitlimit Min.:** 150
 - **Pausiert:** nein
