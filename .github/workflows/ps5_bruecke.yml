@@ -1,0 +1,87 @@
+# PS5-Brücke (simulator3d/beilagen/ps5_bruecke/, Vertrag docs/PS5_Bruecke_Schnittstelle.md): ps5_bruecke.exe für Windows bauen.
+#  - nur bauen, nichts veröffentlichen: Ergebnis ist das Artefakt «ps5_bruecke» (ps5_bruecke.exe) des Laufs
+#  - von Hand (Actions -> PS5-Brücke -> Run workflow) oder aus «Sim-Pakete» (sim_pi.yml, workflow_call): dort kommt die .exe
+#    mit werkzeuge/windows_paket.sh (PS5_BRUECKE_EXE) ins Windows-Paket des Simulators, Ordner MoveEyeSim3D/ps5_bruecke/
+#  - zuerst der Test mit Attrappen (Linux), dann auf Windows: PyInstaller --onefile und eine Kurzprüfung der echten .exe
+#    (EnumWindows ohne chiaki-ng -> graues Testbild, ohne ViGEmBus -> "pad":"kein_vigem", POST /ende -> Code 0)
+#  - keine Geheimnisse; vgamepad wird OHNE den ViGEmBus-Treiber installiert (VGAMEPAD_SKIP_VIGEMBUS_INSTALL)
+name: PS5-Brücke
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Zweig / Commit"
+        default: main
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: PS5-Brücke · Test mit Attrappen (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q pillow
+      - run: python3 werkzeuge/ps5_bruecke_test.py
+
+  windows:
+    name: PS5-Brücke · ps5_bruecke.exe
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      VGAMEPAD_SKIP_VIGEMBUS_INSTALL: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pakete
+        run: pip install -q pyinstaller pillow mss vgamepad==0.2.0
+      - name: Bauen (PyInstaller)
+        working-directory: simulator3d/beilagen/ps5_bruecke
+        run: pyinstaller --noconfirm --onefile --console --name ps5_bruecke --collect-all vgamepad --hidden-import mss.windows ps5_bruecke.py
+      - name: Kurzprüfung der .exe
+        working-directory: simulator3d/beilagen/ps5_bruecke
+        shell: python
+        run: |
+          import json, subprocess, sys, time, urllib.request
+          exe = r"dist\ps5_bruecke.exe"
+          v = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=60)
+          print(v.stdout.strip()); assert v.returncode == 0 and "PS5-Br" in v.stdout, v
+          p = subprocess.Popen([exe, "--port-bild", "18772", "--port-steuer", "18771", "--schluessel", "0123456789abcdef",
+                                "--breite", "320", "--hoehe", "180", "--fps", "5", "--fenster", "chiaki"])
+          op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          s = None
+          for _ in range(60):
+              try:
+                  s = json.loads(op.open("http://127.0.0.1:18772/status", timeout=2).read()); break
+              except OSError:
+                  time.sleep(0.5)
+          print("status:", s)
+          assert s and s["v"] == 1 and s["fenster"] is False and s["steuer"]["pad"] in ("kein_vigem", "ok"), s
+          j = op.open("http://127.0.0.1:18772/frame.jpg", timeout=5).read()
+          assert j[:2] == b"\xff\xd8", "kein JPEG"
+          op.open(urllib.request.Request("http://127.0.0.1:18772/ende", data=b"", method="POST"), timeout=5).read()
+          assert p.wait(20) == 0, "nicht sauber beendet"
+          print("ps5_bruecke.exe ok")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ps5_bruecke
+          path: simulator3d/beilagen/ps5_bruecke/dist/ps5_bruecke.exe
+          if-no-files-found: error
+          retention-days: 14
