@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-19 18:28",
+ "generated": "2026-12-19 20:13",
  "versions": [
+  {
+   "version": "5.8.0",
+   "file": "webcam_bewegung_5_8_0.py",
+   "url": "",
+   "sha256": "9dd7847160a9651c23ec43c9de283e9d5ee48459e01785009de7d3a64384cc40",
+   "date": "2026-12-19 20:13",
+   "notes": "Zusatzkamera pausieren (⏸ / ▶) und umbenennen; Werkzeuge-Seite ohne 404; Pi-Aufträge: nur die Zeile «Ergebnis:» entscheidet; Menü aufgeräumt: «Mehr» neu gruppiert (Unterwegs, Fragen & Hilfe, Bauen & Teilen, Werkzeuge & Info), Werkzeuge neu geordnet (neu «Fernwartung & Diagnose»), eindeutige Namen (Wärmebild: Alarm / Bild / Ausrichtung, Akku & Strom, Anheben & Strom weg, Sabotage & Sicherung, Almanach), ☰ zeigt die heutigen Einstellungs-Gruppen, Doppeltes als Link",
+   "size": 3740201,
+   "sig": "818fa969eda9f4c23ee8376bbf3eda461c771eb84e00d5d84c2887f5dd9c63a2907aa3a5ae4520d89b2f77562641a5c03d5701942502fb9d4903383fcedf170c",
+   "data": {
+    "file": "moveeye_daten_5_8_0.zip",
+    "url": "",
+    "sha256": "fc361f0e05d412a93b349258e22ebfa60e065f21006fdb59293c582e4df8e59a",
+    "size": 27382105,
+    "sig": "b69003ff926f375d80cdfdc16f288295844c25b2ce99d8eede162fc8c4fa085d7c89ceb64826b1ec60628fd8f7145b0273b07065d8158e1dee041b48a57e200a"
+   }
+  },
   {
    "version": "5.7.0",
    "file": "webcam_bewegung_5_7_0.py",
