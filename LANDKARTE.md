@@ -2349,7 +2349,7 @@ Daten: Produktseite für Gäste (/info/).
 - trägt ein: `CFG_MIGRATIONS` ← `_um_620_v2only`
 - genutzt von: 5 Teilen
 - Themen (CI): homepage, programm
-- Tests: `werkzeuge/gaesteseite_v2_test.py`
+- Tests: `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/produktbilder_test.py`
 
 ### `620a_daten_produktseite_v2.py` · 12935 Zeilen
 Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer 13.12.2026).
