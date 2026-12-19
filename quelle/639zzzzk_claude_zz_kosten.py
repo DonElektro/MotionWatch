@@ -9,7 +9,7 @@
 #@ Startet: –
 #@ Tests: werkzeuge/claude_guthaben_test.py, werkzeuge/claude_kosten_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py,
 #@    bkfrag_selftest, bks_selftest, ck_selftest
-#@ Entscheide: Kosten jeder Antwort zählen (Besitzer 05.12.2026); Guthaben-Anzeige, 100 % = Budget pro Monat (Besitzer 07.12. / 08.12.2026)
+#@ Entscheide: Kosten jeder Antwort zählen (Besitzer 05.12.2026); Guthaben-Anzeige, 100 % = Budget pro Monat (Besitzer 07.12. / 08.12.2026); 5.7.0: bei 0 keine Sperre mehr – «aufgebraucht» anzeigen, weiterrechnen bis der Dienst stoppt, Betrag über dem Budget zeigen (Besitzer 19.12.2026, Codewort)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (05.12.2026, bestätigt):
 #  Kosten     jede Antwort der Cloud liefert «usage»: Anthropic (message_start / message_delta: input_tokens, output_tokens,
@@ -233,14 +233,14 @@ def ck_status(today=None):
     return {"budget": B, "day": int(CFG.get("cloud_budget_day") or 1), "start": s.isoformat(), "end": (e - _cktd(days=1)).isoformat(), "next": e.isoformat(),
             "spent": {"chat": round(tot["chat"], 4), "blinki": round(tot["blinki"], 4), "code": round(tot["code"], 4), "all": round(tot["all"], 4)}, "unk": tot["unk"], "n": tot["n"],
             "left": None if left is None else round(left, 4), "pct": round(pct, 1), "warn": B > 0 and pct >= 80, "out": B > 0 and tot["all"] >= B,
+            "over": round(max(0.0, tot["all"] - B), 4) if B > 0 else 0.0,     # 5.7.0: what MoveEye counted beyond 0 (it does not stop any more)
             "armed": bool(arm), "rate": float(CFG.get("cloud_chf_rate") or 0)}
 
 
 def ck_blocked():
-    try:
-        return ck_status()["out"]
-    except Exception:
-        return False
+    """5.7.0 (Besitzer 19.12.2026, Codewort): at 0 MoveEye does NOT stop any more - it shows «used up» and the amount over the
+    budget and keeps working until the service itself stops (credit at Anthropic). Never blocks; the override stays for old calls."""
+    return False
 
 
 def ck_ovr_here():
@@ -295,7 +295,7 @@ def ck_check_warn():
         msg = None
         if st["out"] and w.get("p100") != st["start"]:
             w["p100"] = w["p80"] = st["start"]
-            msg = trf("Cloud budget used up: ${spent} of ${budget} - no more cloud requests until {day}.", None, spent="%.2f" % st["spent"]["all"],
+            msg = trf("Cloud budget used up: ${spent} of ${budget}. MoveEye keeps working until the credit at the service runs out and shows the amount over the budget (new budget from {day}).", None, spent="%.2f" % st["spent"]["all"],
                       budget="%.2f" % st["budget"], day=ck_date(st["next"]))
         elif st["warn"] and not st["out"] and w.get("p80") != st["start"]:
             w["p80"] = st["start"]
@@ -559,7 +559,7 @@ def blinki_page_state(lang=None, role="admin", perms=None):    # + 639zzzzk_clau
 
 def ck_brief(s=None):
     s = s or ck_status()
-    b = {"budget": s["budget"], "left": s["left"], "spent": s["spent"]["all"], "pct": s["pct"], "warn": s["warn"], "out": s["out"], "unk": s["unk"],
+    b = {"budget": s["budget"], "left": s["left"], "spent": s["spent"]["all"], "pct": s["pct"], "warn": s["warn"], "out": s["out"], "unk": s["unk"], "over": s.get("over", 0.0),
          "armed": s["armed"], "rate": s["rate"]}
     try:
         b.update(ck_gauge(s["left"], s["budget"]))
@@ -791,12 +791,9 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
     b.appendChild(sp);
     if (S.unk) b.appendChild(E("div", "ck-warn", "⚠ " + t("Requests with unknown cost") + ": " + S.unk + " – " + t("enter the price of the model below")));
     if (V.unpriced.length) b.appendChild(E("div", "ck-warn", "⚠ " + t("No price for") + ": " + V.unpriced.join(", ")));
-    if (S.out) {
-      b.appendChild(E("p", "ck-warn", "⛔ " + t("Budget used up: Chat and Blinki send no more cloud requests.")));
-      const row = E("div", "ck-row"), go = E("button", "", "⏭ " + t("Allow one more request")); go.type = "button"; go.id = "ck-ovr";
-      go.disabled = S.armed; if (S.armed) go.textContent = "✓ " + t("Allowed: the next question goes to the cloud (10 min)");
-      go.onclick = async () => { const j = await api({action: "override"}); if (j.view) { V = j.view; paint(); } if (!j.ok) say(j.error, true); };
-      row.appendChild(go); b.appendChild(row);
+    if (S.out) {      // 5.7.0: no block any more - «used up» and what was counted beyond 0
+      b.appendChild(E("p", "ck-warn", "⛔ " + t("Budget used up: MoveEye keeps working until the credit at the service runs out.")));
+      b.appendChild(E("p", "ck-warn", "⚠ " + usd(S.over || 0) + " " + t("over the budget")));
     } else if (S.warn) b.appendChild(E("p", "ck-warn", "⚠ " + t("Over 80 % of the budget used.")));
     b.appendChild(E("div", "ck-mut", t("Estimated from the token counts of each answer and the prices below - the bill of the service counts.")));
     if (V.ovr.length) b.appendChild(E("div", "ck-mut", t("Allowed despite the budget") + ": " + V.ovr.map(o => new Date(o.t * 1000).toLocaleString() + " (" + o.who + ", " + o.src + ")").join(" · ")));
@@ -862,7 +859,7 @@ CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head,html.cc-face-
       const c = j.ck, gauge = c.budget > 0 && c.left != null && c.full != null, lv = gauge ? c.lvl : "";
       if (!el) { el = document.createElement("a"); el.id = "ck-chip"; el.href = "/claude/kosten"; anchor.after(el); }
       // credit gauge (07.12.2026, 08.12.2026): «💰 $61.42 of $190.00 left · 32 %» and a bar; 100 % = the budget per month
-      const txt = (c.out ? "⛔ " + t("Budget used up") + (c.armed ? " · ✓ 1×" : "") + " · " : "")
+      const txt = (c.out ? "⛔ " + t("Budget used up") + " · ⚠ " + usd(c.over || 0) + " " + t("over the budget") + " · " : "")
         + (gauge ? (c.out ? "" : "💰 ") + usd(c.left) + " " + t("of") + " " + usd(c.full) + " " + t("left") + " · " + c.gpct + " %" : c.out ? "" : "💰 " + usd(c.spent) + " " + t("this month"));
       el.className = "cc-chip" + (gauge ? " ck-g " + lv : "");
       el.textContent = ""; const ln = document.createElement("span"); ln.className = "ck-gt"; ln.textContent = txt.replace(/ · $/, ""); el.appendChild(ln);
@@ -938,9 +935,10 @@ CK_HEAD_JS = """<style>#b-ck{align-items:center;gap:5px;white-space:nowrap}#b-ck
     if (!show) return;
     b.className = "badge ck-" + (c.lvl || "g");                // own colours (not red / yel): no «hint» in the summary line, green >= 30 %, yellow < 30 %, red < 10 %
     b.textContent = "💰";                                       // «💰 80 %» (narrow spaces) and the mini bar
-    const n = document.createElement("span"), m = document.createElement("i"), f = document.createElement("b"); n.className = "ck-n"; n.textContent = "\u202f" + c.gpct + "\u202f%";
+    const n = document.createElement("span"), m = document.createElement("i"), f = document.createElement("b"); n.className = "ck-n"; n.textContent = "\u202f" + c.gpct + "\u202f%" + (c.out && c.over > 0 ? "\u202f+" + usd(c.over) : "");
     m.className = "ck-mb"; f.style.width = c.gpct + "%"; m.appendChild(f); b.append(n, m);
-    b.title = t("API credit") + ": " + usd(c.left) + " " + t("of") + " " + usd(c.full) + " " + t("left") + " · " + c.gpct + " %";
+    b.title = t("API credit") + ": " + usd(c.left) + " " + t("of") + " " + usd(c.full) + " " + t("left") + " · " + c.gpct + " %"
+      + (c.out ? " · " + usd(c.over || 0) + " " + t("over the budget") : "");
     b.setAttribute("aria-label", b.title);
   }
   function go() { location.href = "/claude"; }
@@ -1050,6 +1048,17 @@ CK_TX = {
     "Saved": ("Gespeichert", "Enregistré", "Salvato", "Memorisà"),
     "Standard prices": ("Standardpreise", "Prix standard", "Prezzi standard", "Pretschs standard"),
     "Budget used up": ("Budget aufgebraucht", "Budget épuisé", "Budget esaurito", "Budget consumà"),
+    "over the budget": ("über dem Budget", "au-delà du budget", "oltre il budget", "sur il budget ora"),
+    "Budget used up: MoveEye keeps working until the credit at the service runs out.": (
+        "Budget aufgebraucht: MoveEye rechnet weiter, bis das Guthaben beim Dienst leer ist.",
+        "Budget épuisé : MoveEye continue jusqu’à ce que le crédit du service soit vide.",
+        "Budget esaurito: MoveEye continua finché il credito del servizio è finito.",
+        "Budget consumà: MoveEye lavura vinavant fin ch’il credit tar il servetsch è consumà."),
+    "Cloud budget used up: ${spent} of ${budget}. MoveEye keeps working until the credit at the service runs out and shows the amount over the budget (new budget from {day}).": (
+        "Cloud-Budget aufgebraucht: ${spent} von ${budget}. MoveEye rechnet weiter, bis das Guthaben beim Dienst leer ist, und zeigt, wie viel über dem Budget verbraucht wird (neues Budget ab {day}).",
+        "Budget cloud épuisé : ${spent} sur ${budget}. MoveEye continue jusqu’à ce que le crédit du service soit vide et montre le montant au-delà du budget (nouveau budget dès le {day}).",
+        "Budget cloud esaurito: ${spent} di ${budget}. MoveEye continua finché il credito del servizio è finito e mostra l’importo oltre il budget (nuovo budget dal {day}).",
+        "Budget dal cloud consumà: ${spent} da ${budget}. MoveEye lavura vinavant fin ch’il credit tar il servetsch è consumà e mussa la summa sur il budget ora (nov budget a partir dal {day})."),
     "Only the administrator": ("Nur der Administrator", "Seulement l’administrateur", "Solo l’amministratore", "Mo l’administratur"),
     "The budget is not used up.": ("Das Budget ist nicht aufgebraucht.", "Le budget n’est pas épuisé.", "Il budget non è esaurito.", "Il budget n’è betg consumà."),
     "Budget day: 1 to 28": ("Stichtag: 1 bis 28", "Jour de référence : 1 à 28", "Giorno di riferimento: da 1 a 28", "Di da referenza: 1 fin 28"),
@@ -1080,7 +1089,7 @@ CK_TX = {
 hx_register(CK_TX)
 _CK_DE = {_k: DE.get(_k, _k) for _k in CK_TX}
 _CK_DE.update({k: DE[k] for k in ("More",) if DE.get(k)})
-WEB_PAGE = WEB_PAGE.replace("/*CKHDE*/{}", json.dumps({_k: _CK_DE[_k] for _k in ("API credit", "of")}, ensure_ascii=False).replace("</", "<\\/"), 1)
+WEB_PAGE = WEB_PAGE.replace("/*CKHDE*/{}", json.dumps({_k: _CK_DE[_k] for _k in ("API credit", "of", "over the budget")}, ensure_ascii=False).replace("</", "<\\/"), 1)
 
 # ---- the manual: a section after «Chat with Claude» -----------------------------------------------------------------------------------
 _HELP_CK = {
@@ -1094,8 +1103,8 @@ _HELP_CK = {
            'den Chat; nur der Administrator). 100 % = Monatsbudget (Einstellung «Budget»), z. B. «$61.42 von $190.00 übrig · 32 %» – '
            'gleich wie die Seite «Cloud-Kosten». Grün ab 30 %, gelb unter 30 %, rot unter 10 %. Ohne Budget kein Balken.</li>'
            '<li><b>Budget:</b> pro Monat in USD (0 = ohne Grenze, ab Werk), Stichtag 1–28: ab diesem Tag ist es wieder voll. Bei 80 % eine Push-Nachricht und der '
-           'Chat-Kopf wird rot; bei 0 schicken Chat und Blinki nichts mehr in die Cloud (Blinki antwortet offline oder mit der Anleitung). «⏭ Eine Anfrage '
-           'erlauben» gilt für die nächste Frage (10 Min.) und steht im Protokoll.</li>'
+           'Chat-Kopf wird rot; bei 0 zeigt MoveEye «Budget aufgebraucht» (Push), rechnet aber weiter, bis das Guthaben beim Dienst (Anthropic) leer ist, '
+           'und zeigt, wie viel über dem Budget verbraucht wurde (ab 5.7.0, vorher war bei 0 Schluss).</li>'
            '<li><b>Preise:</b> eine Zeile pro Modell (USD pro 1 Million Tokens: Eingabe, Ausgabe, Cache schreiben, Cache lesen), dazu Websuche pro Suche und '
            'Code-Ausführung grob pro Ausführung. Die Standardpreise stammen von Anthropic (Stand 5.12.2026) – bitte prüfen. Fehlt ein Preis, zählt die Anfrage '
            'als «unbekannt» (mit Hinweis), nie als 0. OpenAI-kompatible Dienste: Preise selbst eintragen.</li>'
@@ -1111,8 +1120,8 @@ _HELP_CK = {
            'the chat; administrator only). 100 % = the budget per month (setting «Budget»), e.g. «$61.42 of $190.00 left · 32 %» – '
            'the same as the page «Cloud costs». Green from 30 %, yellow below 30 %, red below 10 %. Without a budget no bar.</li>'
            '<li><b>Budget:</b> per month in USD (0 = no limit, the default), budget day 1–28: from this day it is full again. At 80 % a push message and the head '
-           'of the chat turns red; at 0 Chat and Blinki send nothing more to the cloud (Blinki answers offline or with the manual). «⏭ Allow one more request» '
-           'is for the next question (10 min) and is logged.</li>'
+           'of the chat turns red; at 0 MoveEye shows «Budget used up» (push) but keeps working until the credit at the service (Anthropic) runs out, '
+           'and shows how much was used over the budget (from 5.7.0; before, it stopped at 0).</li>'
            '<li><b>Prices:</b> one line per model (USD per 1 million tokens: input, output, cache write, cache read), plus web search per search and code execution '
            'roughly per run. The standard prices come from Anthropic (as of 5.12.2026) – please check them. Without a price a request counts as «unknown» (with a '
            'hint), never as 0. OpenAI-compatible services: enter the prices yourself.</li>'
@@ -1121,8 +1130,8 @@ _HELP_CK = {
     "fr": ('<section id="cloud-kosten" data-icon="💰"><h2>Coûts du cloud et budget</h2><ul>'
            '<li>La discussion avec Claude et Blinki dans le cloud utilisent la même clé et coûtent de l’argent. MoveEye estime chaque réponse à partir des jetons '
            '(«usage») et d’une liste de prix – discussion / Blinki séparés et au total, par jour et modèle. Seule la facture du service fait foi.</li>'
-           '<li>Budget par mois en USD (0 = sans limite), jour de référence 1–28. À 80 % un message push ; à 0 plus aucune requête au cloud (Blinki répond hors ligne). '
-           'L’administrateur peut autoriser une requête (10 min, journalisé). Prix standard d’Anthropic (5.12.2026) – à vérifier ; sans prix : «inconnu», jamais 0.</li>'
+           '<li>Budget par mois en USD (0 = sans limite), jour de référence 1–28. À 80 % un message push ; à 0 «Budget épuisé», mais MoveEye continue jusqu’à ce que le crédit du service soit vide '
+           'et montre le montant au-delà du budget. Prix standard d’Anthropic (5.12.2026) – à vérifier ; sans prix : «inconnu», jamais 0.</li>'
            '<li>Données seulement sur l’appareil, conservées lors des mises à jour. Administrateur seulement.</li>'
            '<li>Barre du crédit : avec un budget, la discussion montre «💰 $79.71 sur $100.00 restant · 80 %» avec une barre, la barre d’état en haut «💰 80 %» (toucher '
            'ouvre la discussion). 100 % = budget mensuel (p. ex. « $61.42 sur $190.00 restant · 32 % »). Vert dès 30 %, jaune sous 30 %, rouge sous 10 %.</li>'
@@ -1130,8 +1139,8 @@ _HELP_CK = {
     "it": ('<section id="cloud-kosten" data-icon="💰"><h2>Costi del cloud e budget</h2><ul>'
            '<li>La chat con Claude e Blinki nel cloud usano la stessa chiave e costano denaro. MoveEye stima ogni risposta dai token («usage») e da un listino – '
            'chat / Blinki separati e in totale, per giorno e modello. Fa fede la fattura del servizio.</li>'
-           '<li>Budget al mese in USD (0 = senza limite), giorno di riferimento 1–28. All’80 % un messaggio push; a 0 nessuna richiesta al cloud (Blinki risponde offline). '
-           'L’amministratore può consentire una richiesta (10 min, registrata). Prezzi standard di Anthropic (5.12.2026) – da verificare; senza prezzo: «sconosciuto», mai 0.</li>'
+           '<li>Budget al mese in USD (0 = senza limite), giorno di riferimento 1–28. All’80 % un messaggio push; a 0 «Budget esaurito», ma MoveEye continua finché il credito del servizio è finito '
+           'e mostra l’importo oltre il budget. Prezzi standard di Anthropic (5.12.2026) – da verificare; senza prezzo: «sconosciuto», mai 0.</li>'
            '<li>Dati solo sul dispositivo, conservati negli aggiornamenti. Solo amministratore.</li>'
            '<li>Barra del credito: con un budget la chat mostra «💰 $79.71 di $100.00 rimanenti · 80 %» con una barra, la barra di stato in alto «💰 80 %» (toccare apre '
            'la chat). 100 % = budget mensile (p. es. «$61.42 di $190.00 rimanenti · 32 %»). Verde da 30 %, giallo sotto 30 %, rosso sotto 10 %.</li>'
@@ -1139,8 +1148,8 @@ _HELP_CK = {
     "rm": ('<section id="cloud-kosten" data-icon="💰"><h2>Custs dal cloud e budget</h2><ul>'
            '<li>Il chat cun Claude e Blinki en il cloud dovran la medema clav e custan daners. MoveEye stima mintga resposta a basa dals tokens («usage») e d’ina glista '
            'da pretschs – chat / Blinki separads ed en total, per di e model. Decisiv è il quint dal servetsch.</li>'
-           '<li>Budget per mais en USD (0 = senza limit), di da referenza 1–28. Tar 80 % in messadi push; tar 0 nagins dumondas pli al cloud (Blinki respunda offline). '
-           'L’administratur po permetter ina dumonda (10 min, protocollà). Pretschs standard dad Anthropic (5.12.2026) – controllar; senza pretsch: «nunenconuschent», mai 0.</li>'
+           '<li>Budget per mais en USD (0 = senza limit), di da referenza 1–28. Tar 80 % in messadi push; tar 0 «Budget consumà», ma MoveEye lavura vinavant fin ch’il credit tar il servetsch è consumà '
+           'e mussa la summa sur il budget ora. Pretschs standard dad Anthropic (5.12.2026) – controllar; senza pretsch: «nunenconuschent», mai 0.</li>'
            '<li>Datas mo sin l’apparat, restan tar actualisaziuns. Mo administratur.</li>'
            '<li>Barra dal credit: cun in budget mussa il chat «💰 $79.71 da $100.00 restant · 80 %» cun ina barra, la barra da status sura «💰 80 %» (tutgar avra il '
            'chat). 100 % = budget mensil (p. ex. «$61.42 da $190.00 restant · 32 %»). Verd a partir da 30 %, mellen sut 30 %, cotschen sut 10 %.</li>'
@@ -1193,7 +1202,7 @@ def ck_selftest():
         s = ck_status()
         assert s["warn"] and not s["out"] and ck_load()["warn"].get("p80") == s["start"], s
         ck_record("blinki", "claude-opus-5-5", {"seen": True, "output_tokens": 10000})
-        assert ck_blocked() and not ck_take_override("chat") and ck_arm("t")[0] and ck_take_override("chat") and not ck_take_override("chat")
+        assert not ck_blocked() and ck_status()["out"] and ck_status()["over"] >= 0, "5.7.0: used up = shown, never blocked"
         assert oct(os.stat(ck_file()).st_mode & 0o777) == "0o600"
     finally:
         CFG.update(old)
