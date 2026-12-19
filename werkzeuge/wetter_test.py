@@ -211,7 +211,7 @@ def main():
         tf = m.wx_frames(win["key"], "temp")
         ok(tf == m.wx_frames(win["key"], "wind"), "Temperatur-Karte stündlich mit dem Wind (keine eigene Abfrage): %s" % tf)
         tj = json.load(open(os.path.join(root, "temp", "%d.json" % tf[0])))
-        ok(tj["n"] == 5 and len(tj["c"]) == 25 and tj["c"][0] == -2.0 and tj["c"][24] == 22.0, "Temperatur 5 × 5 in °C")
+        ok(tj["n"] == 8 and len(tj["c"]) == 64 and tj["c"][0] == -2.0 and tj["c"][63] == 61.0, "Temperatur 8 × 8 in °C (19.12.2026: feiner, vorher 5 × 5)")
         ok(sum(1 for h in d.hits if h == "/om") == 2, "Open-Meteo: weiter nur 2 Abfragen pro Stunde (Vorhersage + Punkte)")
         ok(len(os.listdir(os.path.join(root, "mini-radar"))) == 3 and len(os.listdir(os.path.join(root, "mini-sat"))) == 1, "Vorschaubilder")
         im = d.cv2.imread(os.path.join(root, "radar", "%d.png" % d.frames[-1][0]), d.cv2.IMREAD_UNCHANGED)
@@ -220,7 +220,7 @@ def main():
         th = d.cv2.imread(os.path.join(root, "mini-radar", "%d.jpg" % d.frames[-1][0]))
         ok(th is not None and th.shape[:2] == (128, 128), "Vorschaubild 128 px")
         w = json.load(open(os.path.join(root, "wind", os.listdir(os.path.join(root, "wind"))[0])))
-        ok(w["n"] == 5 and len(w["s"]) == 25 and w["d"][0] == 270, "Wind 5 × 5")
+        ok(w["n"] == 8 and len(w["s"]) == 64 and w["d"][0] == 270, "Wind 8 × 8")
         ok(os.path.isfile(os.path.join(m.DATA_DIR, "wetterkarten", "vorhersage.json")), "Vorhersage gespeichert")
         ok(dt_ < 30, "schnell genug (%.1f s)" % dt_)
 
@@ -309,7 +309,7 @@ def main():
                                                         "/wetter/bild/%s/wind/%d.json" % (win["key"], f), "/wetter/bild/7_1_1/sat/1765650000.jpg")), "falsche Namen: 404")
         tf = m.wx_frames(win["key"], "temp")[0]
         j = cl.get("/api/wetter?temp=%d" % tf, headers={"X-Rolle": "view"}).get_json()
-        ok(j.get("temp") and len(j["temp"]["c"]) == 25 and "temp" in j["frames"], "/api/wetter?temp= liefert die Temperatur-Karte")
+        ok(j.get("temp") and len(j["temp"]["c"]) == 64 and "temp" in j["frames"], "/api/wetter?temp= liefert die Temperatur-Karte")
         html = cl.get("/wetter").get_data(as_text=True)
         tabs = re.findall(r'data-k="(\w+)" role="tab"', html)
         ok(tabs == ["radar", "temp", "sat", "wind", "fc"], "Reiter: Regenradar · Temperatur · Satellit · Wind · Vorhersage: %s" % tabs)

@@ -35,3 +35,7 @@
 - Probe-Bau (`werkzeuge/probebau.py`), Selbsttest des Teils 639zzzzzzzzzzw, bestehende Wetter-Tests (ohne Netz: Open-Meteo-Antwort nachstellen).
 - Neue Prüfungen: Zeitleiste hat Vergangenheit + jetzt + Zukunft, Abzeichen «Vorhersage» nur in der Zukunft, Knöpfe 2 Std./24 Std./3 Tage, offline-Fall.
 - Am Schluss Punkt für Punkt gegen die wörtlichen Entscheide oben prüfen und Abweichungen im Bericht melden.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-19_auftrag-2026-12-19_wetter-vorhersage` · Kosten $4.5072 · 19.12.2026 16:35

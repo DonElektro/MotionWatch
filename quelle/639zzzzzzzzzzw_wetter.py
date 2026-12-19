@@ -2,10 +2,11 @@
 #@ Thema: hardware, web, push, karte, programm
 #@ Einstieg: _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST, ?wind= / ?temp=), /wetter/bild/<key>/<kind>/<name>), _pf_wx() (PAGE_FILTERS),
 #@    wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set(), wx_sat_newest(), wx_iso_epoch(), wx_detail(), wx_detail_area(), wx_ch(), wx_in_ch(), WX_ZOOM (Seite), chPaint() (Seite;
-#@    18.12.2026: meldet MWBAU «seite», wenn das erste Wetter gemalt ist, 639zzzzzzzzzzz)
+#@    18.12.2026: meldet MWBAU «seite», wenn das erste Wetter gemalt ist, 639zzzzzzzzzzz); 19.12.2026 Vorhersage auf der Karte: wx_future_parse() / wx_future()
+#@    (zukunft.json, /api/wetter?zukunft=1), Seite: past() / fut() / frames(), tlbar(), futMark(), gridGo()
 #@ Überschreibt: –
 #@ Startet: _wx_waiter
-#@ Tests: werkzeuge/wetter_ch_test.py, werkzeuge/wetter_zoom_test.py, werkzeuge/wetter_test.py, werkzeuge/menue_gruppen_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/ki_test.py, wx_selftest, werkzeuge/ruhig_zeigen_test.py
+#@ Tests: werkzeuge/wetter_ch_test.py, werkzeuge/wetter_zoom_test.py, werkzeuge/wetter_test.py, werkzeuge/wetter_vorhersage_test.py, werkzeuge/menue_gruppen_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/ki_test.py, wx_selftest, werkzeuge/ruhig_zeigen_test.py
 #@ Entscheide: Wetter-App mit Karten, Verlauf 7 Tage, Warnung läuft immer, Kachel neben Rucksack und Claude (Besitzer 13.12.2026);
 #@    4.98.0 (Besitzer 15.12.2026): Reiter 🌡 Temperatur (farbige Karte wie Wind, neben dem Regenradar; 5 × 5 Punkte aus derselben
 #@    Open-Meteo-Abfrage wie der Wind), Tag antippen = Tagesansicht 0–24 Uhr + Stundenliste («‹ 7 Tage» zurück), Satellit holt das
@@ -15,6 +16,11 @@
 #@    Hineinzoomen: /api/wetter?detail=1, wx_detail); Radar (RainViewer Zoom 7 = Maximum) und Satellit (Meteosat ~1–2 km) nur vergrössert
 #@    5.3.0 (Besitzer 18.12.2026 22:34): Mittelpunkt des Ausschnitts in der Schweiz + Offline-Karte geladen (639zzq) -> Schweizer Karte
 #@    (MapLibre im Browser, kqBg) als Grundkarte, Radar / Satellit / Temperatur / Wind durchsichtig darüber; sonst NASA wie bisher
+#@    19.12.2026 (Besitzer: «auch einen Vorhersage Bereich», Skizze A): Zeitleiste jeder Karte über «jetzt» hinaus – links Verlauf (blau),
+#@    weisser Strich = jetzt, rechts Vorhersage (orange), Abzeichen «Vorhersage» oben rechts nur in der Zukunft, Zeit unten links, Knöpfe
+#@    «Vorhersage: 2 Std. / 24 Std. / 3 Tage» (Verlauf-Knöpfe bleiben); Daten Open-Meteo (dieselbe stündliche 5 × 5-Abfrage wie der Wind,
+#@    keine zusätzliche): Regen als Farbschicht wie das Radar, Temperatur, Wind, beim Satelliten nur «Wolkendecke» aus dem Modell; offline
+#@    die letzte gespeicherte Vorhersage mit Hinweis; ▶ vom Verlauf über jetzt in die Vorhersage; kein RainViewer-Nowcast (nicht mehr gratis)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (13.12.2026, wörtlich im Auftrag):
 #   «Wetter App, wo ich am liebsten schöne grafische Wetterkarten anschauen kann. Livebilder mit Vorschaubilder das ganze soll auch
@@ -418,6 +424,11 @@ def wx_sat(win, cfg, now=None):
     return 1
 
 
+# 19.12.2026 (Besitzer, Codewort 16:37: Regen der Zukunft feiner, «etwa alle 35 km»): the grid of the map over the window - was 5 × 5
+# (about 60 km); 8 × 8 = about 37 km. Wind, temperature and the future share this one request (the page reads «n» from the data).
+WX_N = 8
+
+
 def wx_hourly(win, g):
     """Open-Meteo once per hour: the forecast of the place (7 days) and the wind + the temperature (4.98.0, the same request -
     no extra one) of 5 × 5 points of the window"""
@@ -432,23 +443,91 @@ def wx_hourly(win, g):
     fc["got"] = int(time.time())
     wx_write(os.path.join(wx_dir(), "vorhersage.json"), json.dumps(fc, separators=(",", ":")).encode())
     WX["fc"] = fc
-    pts = [wx_latlon(win["x0"] + (i + 0.5) * WX_SIZE / 5.0, win["y0"] + (k + 0.5) * WX_SIZE / 5.0) for k in range(5) for i in range(5)]
+    pts = [wx_latlon(win["x0"] + (i + 0.5) * WX_SIZE / float(WX_N), win["y0"] + (k + 0.5) * WX_SIZE / float(WX_N)) for k in range(WX_N) for i in range(WX_N)]
     q = urllib.parse.urlencode({"latitude": ",".join("%.2f" % p[0] for p in pts), "longitude": ",".join("%.2f" % p[1] for p in pts),
-                                "current": "wind_speed_10m,wind_direction_10m,temperature_2m", "wind_speed_unit": "kmh", "timezone": "UTC"})
-    b, _ct = wx_get(WX_URL["om"] + "?" + q, 20, 2 << 20)
+                                "current": "wind_speed_10m,wind_direction_10m,temperature_2m", "wind_speed_unit": "kmh", "timezone": "UTC",
+                                "hourly": WX_FUT_FIELDS, "forecast_hours": WX_FUT_H + 2})   # 19.12.2026: the future of the map, same request
+    b, _ct = wx_get(WX_URL["om"] + "?" + q, 25, 4 << 20)
     jj = json.loads(b.decode("utf-8"))
     jj = jj if isinstance(jj, list) else [jj]
-    if len(jj) != 25:
+    if len(jj) != WX_N * WX_N:
         raise ValueError("wind: %d points" % len(jj))
+    try:
+        fut = wx_future_parse(jj)
+        if fut:
+            wx_write(os.path.join(wx_dir(), win["key"], "zukunft.json"), json.dumps(fut, separators=(",", ":")).encode())
+    except Exception as e:                                  # the future is extra: wind + temperature of now stay
+        log_event("sys", f"Weather: forecast map: {e}"[:160])
     s = [round(float((x.get("current") or {}).get("wind_speed_10m") or 0.0), 1) for x in jj]
     dr = [round(float((x.get("current") or {}).get("wind_direction_10m") or 0.0)) for x in jj]
     t = int(time.time() // 3600 * 3600)
-    wx_write(os.path.join(wx_dir(), win["key"], "wind", "%d.json" % t), json.dumps({"t": t, "n": 5, "s": s, "d": dr}).encode())
+    wx_write(os.path.join(wx_dir(), win["key"], "wind", "%d.json" % t), json.dumps({"t": t, "n": WX_N, "s": s, "d": dr}).encode())
     c = [(x.get("current") or {}).get("temperature_2m") for x in jj]
     c = [round(float(v), 1) if isinstance(v, (int, float)) and math.isfinite(v) else None for v in c]
-    if sum(v is not None for v in c) >= 13:                # the temperature map (4.98.0): only with most of the points
-        wx_write(os.path.join(wx_dir(), win["key"], "temp", "%d.json" % t), json.dumps({"t": t, "n": 5, "c": c}).encode())
+    if sum(v is not None for v in c) > WX_N * WX_N // 2:                # the temperature map (4.98.0): only with most of the points
+        wx_write(os.path.join(wx_dir(), win["key"], "temp", "%d.json" % t), json.dumps({"t": t, "n": WX_N, "c": c}).encode())
     return 1
+
+
+# ---- Vorhersage auf der Karte (Besitzer 19.12.2026, Variante A: «Zeitleiste über jetzt hinaus») -------------------------------------
+# The time line of every map goes on after «now»: the hours of the weather model of Open-Meteo for the same 5 × 5 points as the wind
+# (the SAME hourly request - no extra one): rain (precipitation, mm in the hour), temperature, wind, cloud cover (the «satellite» of
+# the future: only the cloud cover of the model, labelled so). Up to 3 days, stored in <window>/zukunft.json (offline: the last one,
+# the page says «offline»). The radar nowcast of RainViewer is not free any more since 1.1.2026 - not used.
+WX_FUT_H = 72
+WX_FUT_FIELDS = "temperature_2m,precipitation,wind_speed_10m,wind_direction_10m,cloud_cover"
+WX_FUT_KEYS = (("c", "temperature_2m", 1), ("s", "wind_speed_10m", 1), ("d", "wind_direction_10m", 0), ("p", "precipitation", 2),
+               ("k", "cloud_cover", 0))
+
+
+def wx_future_parse(jj, now=None):
+    """the hours after now of the 25 points (the «hourly» part of the wind request, times in UTC) ->
+    {"got", "n": 5, "h": [{"t", "c", "s", "d", "p", "k"}]} (lists of 25, None = no value) or None (no hours)"""
+    import calendar
+    now = time.time() if now is None else now
+    H = [(x.get("hourly") or {}) if isinstance(x, dict) else {} for x in (jj or [])]
+    if len(H) != WX_N * WX_N or not isinstance(H[0].get("time"), list):
+        return None
+
+    def num(h, name, i, nd):
+        v = h.get(name)
+        v = v[i] if isinstance(v, list) and i < len(v) else None
+        return round(float(v), nd) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) else None
+    hours = []
+    for i, ts in enumerate(H[0]["time"][:WX_FUT_H + 6]):
+        try:
+            e = calendar.timegm(datetime.strptime(str(ts)[:16], "%Y-%m-%dT%H:%M").timetuple())
+        except ValueError:
+            continue
+        if e <= now or e > now + WX_FUT_H * 3600:
+            continue
+        row = {"t": e}
+        for k, name, nd in WX_FUT_KEYS:
+            row[k] = [num(h, name, i, nd) for h in H]
+        if any(sum(v is not None for v in row[k]) >= 13 for k, _n, _d in WX_FUT_KEYS):
+            hours.append(row)
+    return {"got": int(now), "n": WX_N, "h": hours} if hours else None
+
+
+def wx_future(key):
+    """the stored forecast of the map (zukunft.json of the window), read again only when the file changed; None = none"""
+    p = os.path.join(wx_dir(), key, "zukunft.json")
+    try:
+        mt = os.path.getmtime(p)
+    except OSError:
+        return None
+    c = WX.get("fut")
+    if c and c[0] == key and c[1] == mt:
+        return c[2]
+    try:
+        with open(p, encoding="utf-8") as f:
+            d = json.load(f)
+        if not isinstance(d, dict) or not isinstance(d.get("h"), list):
+            d = None
+    except (OSError, ValueError):
+        d = None
+    WX["fut"] = (key, mt, d)
+    return d
 
 
 # ---- 5.1.0 (Besitzer 16.12.2026: «auf der Wetterkarte möchte ich zoomen können», «Ja, bei allen Karten», Variante B) --------------
@@ -494,7 +573,7 @@ def wx_detail(area, t0, t1, now=None):
     if not win or not area:
         raise ValueError("no window")
     t0, t1 = int(t0) // 3600 * 3600, int(t1) // 3600 * 3600
-    if t1 < t0 or t1 - t0 > 15 * 86400 or t1 > now + 86400:
+    if t1 < t0 or t1 - t0 > 15 * 86400 or t1 > now + (WX_FUT_H + 3) * 3600:     # 19.12.2026: also the hours of the forecast
         raise ValueError("hours")
     key = (win["key"], area, t0, t1)
     with WX_DETAIL["lock"]:
@@ -777,6 +856,8 @@ def wx_state(role="admin", wind=None, temp=None):
         st["ch"] = wx_ch(win)                               # 5.3.0: the Swiss map under the layers (the page draws it, kqBg)
         st["frames"] = {k: wx_frames(win["key"], k) for k in WX_KINDS}
         st["base"] = os.path.isfile(os.path.join(wx_dir(), win["key"], "basis.jpg"))
+        fu = wx_future(win["key"])                          # 19.12.2026: the hours of the forecast (the values: ?zukunft=1)
+        st["fut"] = {"got": int(fu.get("got") or 0), "t": [int(h["t"]) for h in fu["h"] if isinstance(h, dict) and isinstance(h.get("t"), int)]} if fu else None
         if wind:
             try:
                 with open(os.path.join(wx_dir(), win["key"], "wind", "%d.json" % int(wind)), encoding="utf-8") as f:
@@ -871,6 +952,13 @@ def _639zzzzzzzzzzw_routes(app, reply, body):                 # + 639zzzzzzzzzzw
                 except Exception:
                     pass
                 return r
+            if request.args.get("zukunft"):                  # 19.12.2026: the forecast of the map (all hours, once per new «got»)
+                win = WX.get("win")
+                if not win:
+                    gg = gps_now()
+                    win = wx_window(gg) if gg else None
+                fu = wx_future(win["key"]) if win and wx_cfg()["on"] else None
+                return reply(dict(fu, ok=True) if fu else {"ok": False, "error": "no forecast"})
             return reply(wx_state(role, request.args.get("wind"), request.args.get("temp")))
         if role != "admin":
             return reply({"ok": False, "error": "not allowed for your user"}, 403)
@@ -1029,6 +1117,22 @@ _HX_WX = {
         "Zoom: dus dets u tip dubel"),
     "only the administrator can change this": ("nur der Administrator kann das ändern", "seul l’administrateur peut modifier cela",
         "solo l’amministratore può modificarlo", "mo l’administratur po midar quai"),
+    # 19.12.2026 (Besitzer, Variante A): the time line goes on after «now» into the forecast
+    "3 days": ("3 Tage", "3 jours", "3 giorni", "3 dis"),
+    "Looking back": ("Verlauf", "Historique", "Cronologia", "Istorgia"),
+    "Looking ahead": ("Vorhersage", "Prévision", "Previsione", "Prognosa"),
+    "Forecast from the weather model - coarser than the radar": ("Vorhersage aus dem Wettermodell – gröber als das Radar",
+        "Prévision du modèle météo – plus grossière que le radar", "Previsione del modello meteo – più grossolana del radar",
+        "Prognosa dal model da l’aura – pli grossa ch’il radar"),
+    "Cloud cover from the weather model - not a satellite picture": ("Wolkendecke aus dem Wettermodell – kein Satellitenbild",
+        "Couverture nuageuse du modèle météo – pas une image satellite", "Copertura nuvolosa del modello meteo – non un’immagine satellitare",
+        "Cuverta da nivels dal model da l’aura – betg in maletg da satellit"),
+    "Forecast from the weather model": ("Vorhersage aus dem Wettermodell", "Prévision du modèle météo", "Previsione del modello meteo",
+        "Prognosa dal model da l’aura"),
+    "Cloud cover": ("Wolkendecke", "Couverture nuageuse", "Copertura nuvolosa", "Cuverta da nivels"),
+    "Rain at the place": ("Regen am Standort", "Pluie sur place", "Pioggia sul posto", "Plievgia al lieu"),
+    "offline - the last saved forecast from": ("offline – die letzte gespeicherte Vorhersage vom", "hors ligne – la dernière prévision enregistrée du",
+        "offline – l’ultima previsione salvata del", "offline – l’ultima prognosa memorisada dals"),
 }
 hx_register(_HX_WX)
 _WX_DE = {k: DE.get(k, v[0]) for k, v in _HX_WX.items()}
@@ -1086,6 +1190,11 @@ _HELP_WX = {
            '<li><b>Verlauf:</b> MoveEye speichert die Karten selbst – Radar alle 10 Min., Satellit alle 15 Min., Wind und Temperatur stündlich – und behält sie 7 Tage '
            '(ab Werk höchstens 150 MB, das Älteste geht zuerst). «2 Std. / 24 Std. / 7 Tage» wählt den Zeitraum, ▶ spielt ab, der Schieber und die '
            'Vorschaubilder springen zu einer Zeit. Ohne Internet: Lücken; die Seite zeigt die letzten Bilder und «Offline».</li>'
+           '<li><b>Vorhersage auf der Karte:</b> der Schieber läuft über «jetzt» hinaus – links der Verlauf (blau), der weisse Strich ist jetzt, rechts die Vorhersage (orange). '
+           '«Vorhersage: 2 Std. / 24 Std. / 3 Tage» wählt, wie weit nach vorne (der Verlauf bleibt bei «Verlauf: 2 Std. / 24 Std. / 7 Tage»); ▶ spielt vom Verlauf über jetzt in die Vorhersage. '
+           'Solange ein Zukunftsbild zu sehen ist, steht oben rechts «Vorhersage», unten links die Zeit (z. B. «So. 03:00»). Regen, Temperatur und Wind der Zukunft kommen aus dem Wettermodell '
+           '(Open-Meteo, stündlich, 8 × 8 Punkte, etwa alle 35 km – gröber als das Radar); beim Satelliten zeigt die Zukunft nur die «Wolkendecke» aus dem Modell, kein Satellitenbild. '
+           'MoveEye holt diese Vorhersage einmal pro Stunde mit der Wind-Abfrage und speichert sie; ohne Internet zeigt die Seite die letzte gespeicherte Vorhersage mit «offline».</li>'
            '<li><b>Ab Werk aus:</b> «Einschalten» zeigt zuerst den Hinweis «Dein Standort (ca. 1 km) geht an die Wetterdienste» – die Kartendienste sind nur für den privaten Gebrauch gratis. Danach laufen Karten und Warnungen immer, auch wenn die Seite zu ist (Pi-Fenster: Hinweis beim ersten Öffnen).</li>'
            '<li><b>Warnungen (Push):</b> je Art ein Schalter (die neuen ab Werk aus). ⚙ Warnungen &amp; Speicher: Sturm / Böen (= die Sturmwarnung mit '
            'Luftdruck und Windmesser, dazu auf Wunsch die Böen der Vorhersage), Gewitter (aus der Vorhersage: Wettercode oder Energie CAPE – keine echten '
@@ -1103,6 +1212,11 @@ _HELP_WX = {
            '<li><b>History:</b> MoveEye stores the maps itself – radar every 10 min, satellite every 15 min, wind and temperature every hour – and keeps them 7 days '
            '(at most 150 MB by default, the oldest goes first). «2 h / 24 h / 7 days» chooses the period, ▶ plays, the slider and the previews jump '
            'to a time. Without internet: gaps; the page shows the last pictures and «Offline».</li>'
+           '<li><b>Forecast on the map:</b> the slider goes on after «now» – on the left the history (blue), the white line is now, on the right the forecast (orange). '
+           '«Looking ahead: 2 h / 24 h / 3 days» chooses how far ahead (the history keeps «Looking back: 2 h / 24 h / 7 days»); ▶ plays from the history through now into the forecast. '
+           'While a picture of the future is shown, «Forecast» stands at the top right and the time at the bottom left (e.g. «Sun 03:00»). Rain, temperature and wind of the future come from the weather model '
+           '(Open-Meteo, every hour, 8 × 8 points, about every 35 km – coarser than the radar); for the satellite the future shows only the «cloud cover» of the model, not a satellite picture. '
+           'MoveEye fetches this forecast once per hour with the wind request and stores it; without internet the page shows the last saved forecast with «offline».</li>'
            '<li><b>Off by default:</b> «Switch on» first shows the hint «Your location (about 1 km) goes to the weather services» – the map services are free only for private use. Then maps and warnings always run, also when the page is closed (Pi window: the hint when opening it).</li>'
            '<li><b>Warnings (push):</b> one switch per kind (the new ones off by default). ⚙ Warnings &amp; storage: storm / gusts (= the storm warning with air '
            'pressure and wind meter, optionally the gusts of the forecast), thunderstorm (from the forecast: weather code or energy CAPE – no real '
@@ -1120,6 +1234,11 @@ _HELP_WX = {
            '<li><b>Historique :</b> MoveEye enregistre les cartes lui-même – radar toutes les 10 min, satellite toutes les 15 min, vent et température chaque heure – et '
            'les garde 7 jours (au plus 150 Mo par défaut). «2 h / 24 h / 7 jours» choisit la période, ▶ lit, le curseur et les aperçus sautent à une heure. '
            'Sans internet : des lacunes ; la page montre les dernières images et «Hors ligne».</li>'
+           '<li><b>Prévision sur la carte :</b> le curseur continue après « maintenant » – à gauche l’historique (bleu), le trait blanc est maintenant, à droite la prévision (orange). '
+           '« Prévision : 2 h / 24 h / 3 jours » choisit jusqu’où en avant (l’historique garde « Historique : 2 h / 24 h / 7 jours ») ; ▶ lit de l’historique à travers maintenant jusque dans la prévision. '
+           'Tant qu’une image du futur est affichée, « Prévisions » est écrit en haut à droite et l’heure en bas à gauche. Pluie, température et vent du futur viennent du modèle météo '
+           '(Open-Meteo, chaque heure, 8 × 8 points, environ tous les 35 km – plus grossier que le radar) ; pour le satellite, le futur ne montre que la « couverture nuageuse » du modèle, pas une image satellite. '
+           'MoveEye récupère cette prévision une fois par heure avec la requête du vent et l’enregistre ; sans internet la page montre la dernière prévision enregistrée avec « hors ligne ».</li>'
            '<li><b>Désactivé par défaut :</b> «Activer» montre d’abord le message «Ton emplacement (env. 1 km) est envoyé aux services météo» – les services de cartes ne sont gratuits que pour un usage privé.</li>'
            '<li><b>Alertes (push) :</b> ensuite toujours actives, même page fermée : tempête / rafales (= l’alerte tempête existante), orage (d’après les prévisions, '
            'pas de vrais éclairs), la pluie approche (radar, env. 30–60 min avant), gel / chaleur (24 h). Chaque alerte au plus une fois par pause (3 h), '
@@ -1136,6 +1255,11 @@ _HELP_WX = {
            '<li><b>Cronologia:</b> MoveEye salva le mappe da solo – radar ogni 10 min, satellite ogni 15 min, vento e temperatura ogni ora – e le conserva 7 giorni '
            '(al massimo 150 MB di serie). «2 h / 24 h / 7 giorni» sceglie il periodo, ▶ riproduce, il cursore e le anteprime saltano a un’ora. '
            'Senza internet: lacune; la pagina mostra le ultime immagini e «Offline».</li>'
+           '<li><b>Previsione sulla mappa:</b> il cursore continua dopo «adesso» – a sinistra la cronologia (blu), il trattino bianco è adesso, a destra la previsione (arancione). '
+           '«Previsione: 2 h / 24 h / 3 giorni» sceglie quanto avanti (la cronologia resta «Cronologia: 2 h / 24 h / 7 giorni»); ▶ riproduce dalla cronologia attraverso adesso fino alla previsione. '
+           'Finché si vede un’immagine del futuro, in alto a destra c’è «Previsioni» e in basso a sinistra l’ora. Pioggia, temperatura e vento del futuro vengono dal modello meteo '
+           '(Open-Meteo, ogni ora, 8 × 8 punti, circa ogni 35 km – più grossolano del radar); per il satellite il futuro mostra solo la «copertura nuvolosa» del modello, non un’immagine satellitare. '
+           'MoveEye scarica questa previsione una volta all’ora con la richiesta del vento e la salva; senza internet la pagina mostra l’ultima previsione salvata con «offline».</li>'
            '<li><b>Disattivato di serie:</b> «Attiva» mostra prima l’avviso «La tua posizione (circa 1 km) va ai servizi meteo» – i servizi di mappe sono gratuiti solo per uso privato.</li>'
            '<li><b>Avvisi (push):</b> poi sempre attivi, anche a pagina chiusa: tempesta / raffiche (= l’avviso di tempesta esistente), temporale (dalle previsioni, '
            'nessun fulmine reale), la pioggia si avvicina (radar, circa 30–60 min prima), gelo / caldo (24 h). Ogni avviso al massimo una volta per pausa (3 h), '
@@ -1152,6 +1276,11 @@ _HELP_WX = {
            '<li><b>Istorgia:</b> MoveEye memorisescha las chartas sez – radar mintga 10 min., satellit mintga 15 min., vent e temperatura mintga ura – e las tegna 7 dis '
            '(il pli 150 MB da fabrica). «2 uras / 24 uras / 7 dis» tscherna la perioda, ▶ fa ir, il cursur ed ils maletgs pitschens sautan ad in temp. '
            'Senza internet: largias; la pagina mussa ils ultims maletgs ed «Offline».</li>'
+           '<li><b>Prognosa sin la charta:</b> il cursur va vinavant suenter «ussa» – a sanestra l’istorgia (blau), il strich alv è ussa, a dretga la prognosa (oransch). '
+           '«Prognosa: 2 uras / 24 uras / 3 dis» tscherna quant lunsch ordavant (l’istorgia resta «Istorgia: 2 uras / 24 uras / 7 dis»); ▶ fa ir da l’istorgia tras ussa en la prognosa. '
+           'Uschè ditg ch’in maletg dal futur è visibel, stat «Prognosa» survart a dretga e l’ura sutvart a sanestra. Plievgia, temperatura e vent dal futur vegnan dal model da l’aura '
+           '(Open-Meteo, mintga ura, 8 × 8 puncts, circa mintga 35 km – pli grossa ch’il radar); per il satellit mussa il futur mo la «cuverta da nivels» dal model, betg in maletg da satellit. '
+           'MoveEye chatta questa prognosa ina giada per ura cun la dumonda dal vent e la memorisescha; senza internet mussa la pagina l’ultima prognosa memorisada cun «offline».</li>'
            '<li><b>Da fabrica deactivà:</b> «Activar» mussa l’emprim l’avis «Tes lieu (ca. 1 km) va als servetschs da l’aura» – ils servetschs da chartas èn gratuits mo per il diever privat.</li>'
            '<li><b>Avertiments (push):</b> lura adina activs, er cun la pagina serrada: stemprada / buffads (= l’avertiment da stemprada existent), tempesta (tenor '
            'la prognosa, nagins chametgs vairs), la plievgia s’avischina (radar, ca. 30–60 min. avant), gelira / chalira (24 uras). Mintga avertiment il pli '
@@ -1240,6 +1369,18 @@ def wx_selftest():
     assert wx_in_ch(46.948, 7.447) and wx_in_ch(46.204, 6.143) and wx_in_ch(47.14, 9.52) and wx_in_ch(46.0, 8.95), "Bern, Genf, Vaduz, Lugano"
     assert not wx_in_ch(45.9, 6.13) and not wx_in_ch(45.81, 9.085) and not wx_in_ch(47.75, 7.34) and not wx_in_ch(47.50, 9.75) and not wx_in_ch(48.14, 11.58)
     assert len(WX_CH_RAND) > 150 and "kqBg(" in WX_PAGE and 'id="wx-kqat"' in WX_PAGE and not wx_ch(None)
+    # 19.12.2026 forecast on the map: only hours after now (up to 3 days), WX_N × WX_N points, all fields; the page has the parts of variant A
+    t0 = 1765650000
+    iso = lambda e: datetime.utcfromtimestamp(e).strftime("%Y-%m-%dT%H:%M")
+    ts = [iso(t0 - 7200 + 3600 * i) for i in range(80)]
+    jj = [{"hourly": {"time": ts, "temperature_2m": [1.0 + p] * 80, "precipitation": [0.4] * 80, "wind_speed_10m": [12.0] * 80,
+                      "wind_direction_10m": [270] * 80, "cloud_cover": [80] * 80}} for p in range(WX_N * WX_N)]
+    fu = wx_future_parse(jj, now=t0 + 60)
+    assert fu and fu["n"] == WX_N and fu["h"][0]["t"] == t0 + 3600 and all(h["t"] > t0 + 60 and h["t"] <= t0 + 60 + WX_FUT_H * 3600 for h in fu["h"]), fu and fu["h"][0]["t"]
+    assert len(fu["h"]) == WX_FUT_H and fu["h"][0]["c"][WX_N * WX_N - 1] == float(WX_N * WX_N) and fu["h"][0]["k"][0] == 80 and fu["h"][0]["p"][0] == 0.4 and len(fu["h"][0]["d"]) == WX_N * WX_N
+    assert wx_future_parse(jj[:3]) is None and wx_future_parse([{"current": {}}] * 25) is None
+    for s_ in ('id="wx-frng"', 'data-f="7200"', 'data-f="86400"', 'data-f="259200"', 'id="wx-fcb"', 'id="wx-tlb"', 'id="wx-tln"', 'id="wx-fh"', "zukunft=1"):
+        assert s_ in WX_PAGE, s_
     _tm = dict((g_, ms_) for g_, _t, ms_ in MORE_GROUPS)["travel"]
     assert _tm.index('href="/wetter"') == _tm.index('href="/claude"') + 1, _tm
     assert ("⛅", "Weather", wx_tk_open) in TK_MORE_PAGES and not WX_DEF["on"] and not (WX_DEF["thunder"] or WX_DEF["rain"] or WX_DEF["frost"])
@@ -1282,8 +1423,15 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
 .wx-cap:empty{display:none}
 .wx-tl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;max-width:560px;margin:10px auto 0}
 .wx-tl input{width:100%;min-height:40px}.wx-tl button{min-height:44px;min-width:52px;font-size:18px}
-.wx-rng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:560px;margin:8px auto 0}
+.wx-rng{display:grid;grid-template-columns:5.9em repeat(3,minmax(0,1fr));gap:6px;max-width:560px;margin:8px auto 0}
 .wx-rng button{min-height:40px;font:inherit;font-size:14px}.wx-rng button.sel{outline:2px solid var(--txt);outline-offset:-3px}
+.wx-rng>span{align-self:center;font-size:12px;font-weight:700;overflow-wrap:anywhere;color:#3d9bff}#wx-frng>span{color:#ff8c1a}#wx-frng button.sel{outline-color:#ff8c1a}
+.wx-slw{position:relative;min-width:0;padding:0 0 8px}
+.wx-tlb{position:absolute;left:9px;right:9px;bottom:2px;height:6px;border-radius:3px;background:#3d9bff;pointer-events:none}
+.wx-tln{position:absolute;bottom:-2px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.55);pointer-events:none}
+.wx-fcb{position:absolute;top:8px;right:8px;z-index:3;padding:3px 10px;border-radius:12px;background:#ff8c1a;color:#1b1b1b;font-size:13px;font-weight:700;pointer-events:none}
+.wx-fcb[hidden]{display:none}.wx-map.zoomed .wx-fcb{top:56px}
+.wx-fh{font-size:12px;color:#ff8c1a;text-align:center;margin:6px auto 0;max-width:560px;overflow-wrap:anywhere}.wx-fh:empty{display:none}
 .wx-th{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:560px;margin:10px auto 0}
 @media(min-width:700px){.wx-th{grid-template-columns:repeat(8,minmax(0,1fr))}}
 .wx-th button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;border-radius:8px;overflow:hidden;border:2px solid transparent;background:var(--panel)}
@@ -1345,11 +1493,14 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
   <section id="wx-mapbox">
     <div class="wx-map" id="wx-map"><div id="wx-zl"><img id="wx-base" alt="" draggable="false"><img id="wx-img" alt="" draggable="false"></div><canvas id="wx-cv" hidden></canvas>
       <i class="wx-pin" id="wx-pin"></i><span class="wx-cap" id="wx-cap"></span><span class="wx-zn" id="wx-zn"></span>
+      <span class="wx-fcb" id="wx-fcb" data-i18n="Forecast" hidden>Forecast</span>
       <button type="button" class="wx-zr" id="wx-zr" hidden>⤢ <span data-i18n="Zoom back">back</span></button><div class="wx-empty" id="wx-empty" hidden></div></div>
     <div class="wx-kqat" id="wx-kqat" hidden></div>
+    <div class="wx-fh" id="wx-fh"></div>
     <div class="wx-zh" id="wx-zh" data-i18n="Zoom: two fingers or double tap">Zoom: two fingers or double tap</div>
-    <div class="wx-tl"><button type="button" class="sec" id="wx-play" aria-label="Play">▶</button><input type="range" id="wx-sl" min="0" max="0" value="0" aria-label="Time"></div>
-    <div class="wx-rng" id="wx-rng"><button type="button" data-r="7200" data-i18n="2 h">2 h</button><button type="button" data-r="86400" data-i18n="24 h">24 h</button><button type="button" data-r="0" data-i18n="7 days">7 days</button></div>
+    <div class="wx-tl"><button type="button" class="sec" id="wx-play" aria-label="Play">▶</button><div class="wx-slw"><input type="range" id="wx-sl" min="0" max="0" value="0" aria-label="Time"><i class="wx-tlb" id="wx-tlb"></i><i class="wx-tln" id="wx-tln"></i></div></div>
+    <div class="wx-rng" id="wx-rng"><span data-i18n="Looking back">Looking back</span><button type="button" data-r="7200" data-i18n="2 h">2 h</button><button type="button" data-r="86400" data-i18n="24 h">24 h</button><button type="button" data-r="0" data-i18n="7 days">7 days</button></div>
+    <div class="wx-rng" id="wx-frng"><span data-i18n="Looking ahead">Looking ahead</span><button type="button" data-f="7200" data-i18n="2 h">2 h</button><button type="button" data-f="86400" data-i18n="24 h">24 h</button><button type="button" data-f="259200" data-i18n="3 days">3 days</button></div>
     <div class="wx-th" id="wx-th"></div>
     <div class="wx-legend" id="wx-leg"></div>
   </section>
@@ -1398,10 +1549,57 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
   async function load(q) {                                        // q: "wind=<t>" / "temp=<t>" - the values of one hour
     try { const r = await fetch("/api/wetter" + (q ? "?" + q : ""), {cache: "no-store"}); return await r.json(); } catch (e) { return null; }
   }
-  function frames() {
+  function past() {                                               // the stored pictures / values (history, «Looking back»)
     const all = (S && S.frames && S.frames[K]) || [];
     if (!RANGE || !all.length) return all;
     const last = all[all.length - 1]; return all.filter(x => x >= last - RANGE);
+  }
+  // ---- 19.12.2026 (Besitzer, Variante A): the time line goes on after «now» into the forecast of the weather model ---------------
+  // left the history (blue), a white line = now, right the forecast (orange, «Looking ahead» 2 h / 24 h / 3 days); badge «Forecast»
+  // while a picture of the future is shown; the values of all hours come once per new forecast (/api/wetter?zukunft=1).
+  let FR = 86400, FUT = null, FUTG = 0;
+  function fut() {
+    const T = (S && S.on && S.fut && S.fut.t) || [], P = past(), now = (S && S.now) || Date.now() / 1000;
+    if (!T.length || K === "fc") return [];
+    const t0 = Math.max(now, P.length ? P[P.length - 1] : 0); return T.filter(x => x > t0 && x <= now + FR);
+  }
+  function frames() { return past().concat(fut()); }
+  const nowIdx = () => Math.max(0, past().length - 1);
+  async function futLoad() {
+    const g = S && S.fut && S.fut.got; if (!g || g === FUTG) return;
+    const j = await load("zukunft=1"); if (!j || !j.ok || !Array.isArray(j.h)) return;
+    const h = {}; j.h.forEach(x => { h[x.t] = x; }); FUT = {n: j.n || 5, h}; FUTG = g;
+  }
+  function tlbar() {                                              // blue | white line (now) | orange under the slider
+    const F = frames(), np = past().length, m = Math.max(1, F.length - 1), p = F.length > 1 ? Math.max(0, np - 1) / m * 100 : 100;
+    $i("wx-tlb").style.background = "linear-gradient(90deg,#3d9bff 0,#3d9bff " + p.toFixed(2) + "%,#ff8c1a " + p.toFixed(2) + "%,#ff8c1a 100%)";
+    $i("wx-tln").style.left = "calc(9px + (100% - 18px) * " + (p / 100).toFixed(4) + ")";
+  }
+  function futMark(on) {                                          // the badge «Forecast» + the hint under the map (only in the future)
+    $i("wx-fcb").hidden = !on; let s = "";
+    if (on) {
+      s = K === "radar" ? t("Forecast from the weather model - coarser than the radar") : K === "sat" ? t("Cloud cover from the weather model - not a satellite picture") : t("Forecast from the weather model");
+      const g = S.fut && S.fut.got; if (g && ((S.err && S.err.hourly) || S.now - g > 7200)) s = "📴 " + t("offline - the last saved forecast from") + " " + dhm(g) + " · " + s;
+    }
+    $i("wx-fh").textContent = s;
+  }
+  const RCOL = [[0.1, [166, 227, 255], 120], [1, [61, 155, 255], 170], [4, [11, 63, 191], 200], [12, [11, 63, 191], 225]];   // like the radar legend
+  const rcol = v => { if (!(v >= 0.05)) return null; if (v <= RCOL[0][0]) return RCOL[0][1].concat(Math.round(RCOL[0][2] * v / RCOL[0][0]));
+    for (let i = 1; i < RCOL.length; i++) if (v <= RCOL[i][0]) { const [a, A, x] = RCOL[i - 1], [b, B, y] = RCOL[i], f = (v - a) / (b - a); return A.map((q, k) => Math.round(q + (B[k] - q) * f)).concat(Math.round(x + (y - x) * f)); }
+    return RCOL[RCOL.length - 1][1].concat(RCOL[RCOL.length - 1][2]); };
+  function gridGo(tt, h, n) {                                     // rain (mm in the hour) or cloud cover (%) of the model over the map
+    const cv = $i("wx-cv"), map = $i("wx-map"), dpr = Math.min(2, devicePixelRatio || 1), Wd = map.clientWidth, H = map.clientHeight;
+    cv.width = Wd * dpr; cv.height = H * dpr; const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, Wd, H);
+    const key = K === "radar" ? "p" : "k"; if (!h || !h[key]) return;
+    const f = sampler({a: [0, 0, 1, 1], n: n || 5, [key]: h[key]}, key), V = view(), R = 48, off = document.createElement("canvas"); off.width = off.height = R;
+    const oc = off.getContext("2d"), id = oc.createImageData(R, R);
+    for (let y = 0; y < R; y++) for (let x = 0; x < R; x++) {
+      const v = f(V[0] + (x + .5) / R * (V[2] - V[0]), V[1] + (y + .5) / R * (V[3] - V[1])), o = (y * R + x) * 4;
+      const col = key === "p" ? rcol(v) : [236, 241, 246, Math.round(Math.max(0, Math.min(100, v)) * 2.1)]; if (!col) continue;
+      id.data[o] = col[0]; id.data[o + 1] = col[1]; id.data[o + 2] = col[2]; id.data[o + 3] = col[3]; }
+    oc.putImageData(id, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(off, 0, 0, Wd, H);
+    const w = S.win, here = Math.max(0, f(w.px / w.size, w.py / w.size));
+    $i("wx-cap").textContent = dhm(tt) + " · " + (key === "p" ? "🌧 " + t("Rain at the place") + ": " + (Math.round(here * 10) / 10) + " mm/h" : "☁ " + t("Cloud cover") + ": " + Math.round(here) + " %");
   }
   function stat() {
     const st = $i("wx-stat"); st.classList.remove("warn");
@@ -1435,7 +1633,7 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
     }
   }
   function thumbs() {
-    const box = $i("wx-th"), F = frames(); box.textContent = "";
+    const box = $i("wx-th"), F = past(); box.textContent = "";      // previews only of the history (the forecast has none)
     if (K === "wind" || K === "temp" || !F.length) return;
     const n = Math.min(8, F.length), seen = new Set();
     for (let k = 0; k < n; k++) {
@@ -1447,16 +1645,24 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
   }
   async function show(j) {
     const F = frames(), sl = $i("wx-sl"), img = $i("wx-img"), base = $i("wx-base"), cv = $i("wx-cv"), em = $i("wx-empty"), cap = $i("wx-cap");
-    sl.max = Math.max(0, F.length - 1);
+    sl.max = Math.max(0, F.length - 1); tlbar();
     if (!S || !S.win || !F.length) {
-      img.hidden = true; cv.hidden = true; cap.textContent = "";
+      img.hidden = true; cv.hidden = true; cap.textContent = ""; futMark(false);
       base.hidden = chPaint() || !(S && S.win && S.base); if (!base.hidden) base.src = "/wetter/bild/" + S.win.key + "/basis/basis.jpg";
       em.hidden = false; em.textContent = S && !S.on ? t("Weather maps are switched off.") : (S && !S.win ? t("No location: set the place (Settings › Setup) or allow the location on the phone.") : t("No pictures yet - MoveEye fetches them in the background (every 10-15 minutes)."));
       return;
     }
     em.hidden = true; IDX = Math.max(0, Math.min(F.length - 1, j)); sl.value = IDX; cap.textContent = dhm(F[IDX]);
-    base.hidden = chPaint() || !S.base || K === "sat"; if (!base.hidden && !base.src.endsWith("/basis.jpg")) base.src = "/wetter/bild/" + S.win.key + "/basis/basis.jpg";
+    const FU = IDX >= past().length; futMark(FU);                 // 19.12.2026: a picture of the future (forecast of the model)
+    base.hidden = chPaint() || !S.base || (K === "sat" && !FU); if (!base.hidden && !base.src.endsWith("/basis.jpg")) base.src = "/wetter/bild/" + S.win.key + "/basis/basis.jpg";
     document.querySelectorAll("#wx-th button").forEach(b => b.classList.toggle("sel", +b.dataset.j === IDX));
+    if (FU) {
+      img.hidden = true; cv.hidden = false; const tt = F[IDX], h = FUT && FUT.h[tt], n = (FUT && FUT.n) || 5;
+      if (K === "wind") windGo(h ? {t: tt, n, s: h.s, d: h.d} : null);
+      else { windStop(); if (K === "temp") tempGo(h ? {t: tt, n, c: h.c} : null); else gridGo(tt, h, n); }
+      if (!h) cap.textContent = dhm(tt);
+      return;
+    }
     if (K === "wind" || K === "temp") {
       img.hidden = true; cv.hidden = false;
       const k0 = K, C = K === "wind" ? WIND : TEMP, tt = F[IDX];
@@ -1556,7 +1762,7 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
     const sharp = (K === "wind" || K === "temp") && IDX >= 0 && detGrid(frames()[IDX]);
     zn.textContent = ZST === "load" ? "⏳" : sharp ? "🔍 " + t("sharper data loaded") : "🔍 " + t("only enlarged");
   }
-  function zredraw() { if (ZRAF) return; ZRAF = requestAnimationFrame(() => { ZRAF = 0; if ((K === "wind" || K === "temp") && IDX >= 0) show(IDX); }); }
+  function zredraw() { if (ZRAF) return; ZRAF = requestAnimationFrame(() => { ZRAF = 0; if ((K === "wind" || K === "temp" || (K !== "fc" && IDX >= past().length)) && IDX >= 0) show(IDX); }); }
   function zpaint() {
     const W = mW(), H = mH(); Z.s = Math.max(1, Math.min(ZMAX, Z.s)); Z.x = Math.min(0, Math.max(W - W * Z.s, Z.x)); Z.y = Math.min(0, Math.max(H - H * Z.s, Z.y));
     if (Z.s <= 1.001) { Z.s = 1; Z.x = 0; Z.y = 0; }
@@ -1625,18 +1831,23 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
   mapEl.addEventListener("wheel", e => { if (!e.ctrlKey && Z.s <= 1) return; e.preventDefault(); const p = zpos(e); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, p[0], p[1]); zdetail(); }, {passive: false});
   $i("wx-zr").onclick = e => { e.stopPropagation(); zreset(); };
   window.WX_ZOOM = {state: () => ({s: Z.s, x: Z.x, y: Z.y, view: view(), det: DET.length, st: ZST, note: $i("wx-zn").textContent, k: K, idx: IDX, play: !!PLAY,
-                                   ch: !!(mapEl.__kq && !mapEl.__kq.w.hidden)}),
+                                   ch: !!(mapEl.__kq && !mapEl.__kq.w.hidden), np: past().length, nf: fut().length, fut: IDX >= 0 && IDX >= past().length,
+                                   fr: FR, futn: FUT ? Object.keys(FUT.h).length : 0}),
                     zoomAt: (f, x, y) => { zoomAt(f, x == null ? mW() / 2 : x, y == null ? mH() / 2 : y); zdetail(); }, reset: () => zreset()};
   function stop() { if (PLAY) { clearInterval(PLAY); PLAY = null; } $i("wx-play").textContent = "▶"; $i("wx-play").setAttribute("aria-label", t("Play")); }
   $i("wx-play").onclick = () => {
     if (PLAY) { stop(); return; }
-    const F = frames(); if (F.length < 2) return; const st = Math.max(1, Math.ceil(F.length / 60));
-    let j = IDX >= F.length - 1 ? 0 : IDX; $i("wx-play").textContent = "⏸"; $i("wx-play").setAttribute("aria-label", t("Pause"));
-    PLAY = setInterval(() => { j += st; if (j >= F.length) { j = F.length - 1; show(j); stop(); return; } show(j); }, K === "wind" || K === "temp" ? 1200 : 450);
+    const F = frames(); if (F.length < 2) return; const np = past().length, st = Math.max(1, Math.ceil(np / 60)), stf = Math.max(1, Math.ceil((F.length - np) / 36));
+    // 19.12.2026: from the history over «now» into the forecast - at «now» (the start position) ▶ begins at the oldest picture
+    let j = IDX >= F.length - 1 || IDX === nowIdx() ? 0 : IDX; $i("wx-play").textContent = "⏸"; $i("wx-play").setAttribute("aria-label", t("Pause"));
+    if (j === 0 && IDX !== 0) show(0);
+    PLAY = setInterval(() => { j = j < np - 1 ? Math.min(np - 1, j + st) : j + stf; if (j >= F.length) { j = F.length - 1; show(j); stop(); return; } show(j); }, K === "wind" || K === "temp" ? 1200 : 450);
   };
   $i("wx-sl").oninput = e => { stop(); show(+e.target.value); };
-  document.querySelectorAll("#wx-rng button").forEach(b => b.onclick = () => { stop(); RANGE = +b.dataset.r; paintRange(); thumbs(); show(frames().length - 1); zdetail(); });
-  function paintRange() { document.querySelectorAll("#wx-rng button").forEach(b => { b.classList.toggle("sel", +b.dataset.r === RANGE); b.classList.toggle("sec", +b.dataset.r !== RANGE); }); }
+  document.querySelectorAll("#wx-rng button").forEach(b => b.onclick = () => { stop(); RANGE = +b.dataset.r; paintRange(); thumbs(); show(nowIdx()); zdetail(); });
+  document.querySelectorAll("#wx-frng button").forEach(b => b.onclick = () => { stop(); FR = +b.dataset.f; paintRange(); show(nowIdx()); zdetail(); });
+  function paintRange() { document.querySelectorAll("#wx-rng button").forEach(b => { b.classList.toggle("sel", +b.dataset.r === RANGE); b.classList.toggle("sec", +b.dataset.r !== RANGE); });
+    document.querySelectorAll("#wx-frng button").forEach(b => { b.classList.toggle("sel", +b.dataset.f === FR); b.classList.toggle("sec", +b.dataset.f !== FR); }); }
   // ---- forecast chart (SVG) ------------------------------------------------------------------------------------------------------------
   function fc() {                                                 // 4.98.0: a tapped day = only this day (0-24 h) + a list of hours
     const F = S && S.fc, box = $i("wx-days"), sv = $i("wx-chart"), hl = $i("wx-hours"); box.textContent = ""; sv.textContent = ""; hl.textContent = "";
@@ -1740,18 +1951,18 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
     $i("wx-mapbox").hidden = K === "fc"; $i("wx-fcbox").hidden = K !== "fc";
     if (K === "fc") { windStop(); fc(); return; }
     if ((K === "wind" || K === "temp") && RANGE === 7200) RANGE = 86400;
-    paintRange(); legend(); thumbs(); show(frames().length - 1); znote(); zdetail();
+    paintRange(); legend(); thumbs(); show(nowIdx()); znote(); zdetail();
   }
   document.querySelectorAll("#wx-tabs button").forEach(b => b.onclick = () => tab(b.dataset.k));
   async function refresh() {
-    const j = await load(); if (!j || !j.ok) return; const keep = PLAY || (IDX >= 0 && IDX < frames().length - 1);
-    S = j; stat(); $i("wx-open").hidden = !S.admin;
+    const j = await load(); if (!j || !j.ok) return; const keep = PLAY || (IDX >= 0 && IDX !== nowIdx());
+    S = j; await futLoad(); stat(); $i("wx-open").hidden = !S.admin;
     const wk = (S.win && S.win.key) || ""; if (ZKEY && wk !== ZKEY) { DET.length = 0; for (const k in DETQ) delete DETQ[k]; zreset(); } ZKEY = wk; chPaint(); pin();
     if (S.admin && !$i("wx-set").hidden) paintSet(); else if (S.admin) paintSet();
     if (FIRST) { FIRST = false; tab(K); return; }
-    if (K === "fc") fc(); else if (!keep) { thumbs(); show(frames().length - 1); }
+    if (K === "fc") fc(); else if (!keep) { thumbs(); show(nowIdx()); } else tlbar();
   }
-  addEventListener("resize", () => { zpaint(); if (K === "wind" && IDX >= 0) show(IDX); if (K === "fc") fc(); });
+  addEventListener("resize", () => { zpaint(); if (K !== "fc" && IDX >= 0 && (K === "wind" || IDX >= past().length)) show(IDX); if (K === "fc") fc(); });
   await refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 120000);
   } finally { if (window.MWBAU) MWBAU.fertig("seite"); }
 })();
