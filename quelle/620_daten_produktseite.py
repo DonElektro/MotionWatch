@@ -1,11 +1,13 @@
 #@ MoveEye – Teil 620: Daten: Produktseite für Gäste (/info/). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: homepage, programm
-#@ Einstieg: info_html(ver) (Gästeseite /info/, Route in 550; ver 1 = diese Seite, 2 = 620a), info_ver(), INFO_FILTERS (fn(html, ver)),
-#@    INFO_HTML_GZ (gzip + base64), INFO_INJECT, INFO_MSGS
+#@ Einstieg: info_html(ver, web) (Gästeseite /info/, Route in 550; ver 1 = diese Seite, 2 = 620a; web = Seite für den Webspace, 639zzzh),
+#@    info_ver(), INFO_FILTERS (fn(html, ver)), INFO_WEB_SKIP (nur auf dem Gerät), INFO_HTML_GZ (gzip + base64), INFO_INJECT, INFO_MSGS
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/homepage_test.py, werkzeuge/produktbilder_test.py, werkzeuge/gaesteseite_v2_test.py
-#@ Entscheide: Zwei Gästeseiten parallel, ab Werk v2 (CFG info_standard), v1 über «?v=1» (Besitzer 13.12.2026)
+#@ Entscheide: Zwei Gästeseiten parallel, ab Werk v2 (CFG info_standard), v1 über «?v=1» (Besitzer 13.12.2026); nur noch v2, kein
+#@    Umschalter, «?v=» wirkt nicht mehr; v1 bleibt im Programm, Schalter «Besucherseite: Version 1 verwenden» im Entwickler (info_standard 1),
+#@    gilt für /info/ und die Homepage (Besitzer 19.12.2026)
 # ---- the product page (2.95.52): the homepage of MoveEye (made as an artifact), packed here (gzip + base64) so the Pi
 # can show it without internet to guests in the same Wi-Fi at /info/. Questions from the form arrive as a push message. ----
 INFO_HTML_GZ = (  # 4.44.x: «Alle Funktionen» erneuert – 473 Funktionen (32 neu mit Marke «neu»), 18 aufklappbare Gruppen mit Zähler, grosse Zahl oben, Daten auch rätoromanisch (rm); 4.23.x: Push «Fuchs beim Zelt» auf der Karte «Nachts am Zelt» (Tier = Text der eigenen Markierung); Symbol mit laufender Person; Bildplätze auch für «Ein Blick in die App»; 4.21.0: Besucherseite v16 «Radar»; Bildplätze data-pb (639zzzze)
@@ -26816,35 +26818,38 @@ _INFO_ASK = {}                       # ip -> times of questions (at most 5 per h
 
 
 INFO_FILTERS = []                    # 4.81.0: later parts change the finished page: fn(html, ver) -> html, in part order
-                                     # (639zzzze own pictures of the version, 639zzzzea switcher / vote / languages of v2)
+                                     # (639zzzze own pictures of the version, 639zzzzea languages / enquiry form of v2)
+INFO_WEB_SKIP = set()                # 19.12.2026: filters that belong to the device only (own pictures under /info/bild…, sending
+                                     # to /info/ask, contact address) - not on the page for the web space (info_html(web=True), 639zzzh)
 CFG.setdefault("info_standard", 2); DEFAULTS.setdefault("info_standard", 2)   # 4.81.0: which guest page /info/ shows (owner 13.12.2026)
 USER_SETTINGS_DENY.add("info_standard"); APPKEY_DENY_KEYS.add("info_standard"); LOCK_DENY_KEYS.add("info_standard")   # only the admin
+# 19.12.2026 (owner): only version 2 runs; version 1 stays in the program as a fallback - the switch «Besucherseite: Version 1
+# verwenden» (Einstellungen › System & Updates › Entwickler, 639zzzzzzzzz) sets info_standard to 1 (on) or 2 (off, factory).
+# «?v=1» / «?v=2» no longer change anything: guests and the homepage always get the same page.
 
 
 def info_ver(arg=None):
-    """the version of the guest page: 1 (bisher, this part) or 2 (neu, 620a) - «?v=» of the request, else the admin's choice;
-    2 only when its page is there (without the ZIP the page of v2 is empty)"""
+    """the version of the guest page: 1 (bisher, this part) or 2 (neu, 620a). arg 1 / 2 = that page (only inside the program,
+    e.g. self-tests); otherwise the admin's choice (info_standard). 2 only when its page is there (without the ZIP v2 is empty)"""
     v = str(arg or "").strip()
-    if not v:
-        try:
-            from flask import request, has_request_context
-            v = request.args.get("v", "") if has_request_context() else ""
-        except Exception:
-            v = ""
     v = v if v in ("1", "2") else str(CFG.get("info_standard") or 2)
     return 2 if v == "2" and globals().get("INFO2_HTML_GZ") else 1
 
 
-def info_html(ver=None):
+def info_html(ver=None, web=False):
+    """the guest page; web=True: the page for the web space (639zzzh) - without the device parts (INFO_INJECT, INFO_WEB_SKIP)"""
     import gzip as _gz, base64 as _b64
     ver = info_ver(ver)
     if ver == 2:
         h = _gz.decompress(_b64.b64decode(INFO2_HTML_GZ)).decode("utf-8")
     else:
         h = _gz.decompress(_b64.b64decode(INFO_HTML_GZ)).decode("utf-8")
-        inj = INFO_INJECT.replace("__MAIL__", json.dumps(str(CFG.get("info_mail") or ""))).replace("__V__", APP_VERSION)
-        h = h.replace("</body>", inj + "</body>", 1) if "</body>" in h else h + inj
+        if not web:
+            inj = INFO_INJECT.replace("__MAIL__", json.dumps(str(CFG.get("info_mail") or ""))).replace("__V__", APP_VERSION)
+            h = h.replace("</body>", inj + "</body>", 1) if "</body>" in h else h + inj
     for _fn in list(INFO_FILTERS):
+        if web and _fn in INFO_WEB_SKIP:
+            continue
         try:
             h = _fn(h, ver)
         except Exception as e:

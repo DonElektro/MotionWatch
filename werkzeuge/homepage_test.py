@@ -368,8 +368,21 @@ def lauf(datei, tmp):
     ok(info.encode() == ns["hp_info_page"]() and len(info) > 1000000 and "Interesse? Frag unverbindlich an." in info,
        "Info/index.html = die Produktseite von /info/ (%d KB)" % (len(info) // 1024))
     ok("[data-mw-exit]{display:none!important}" in info and "Text kopieren" in info and "/info/ask" not in info
-       and "kontakt-test@example.invalid" not in info and "__MAIL__" not in info and "/info/bild/" not in info,
+       and "kontakt-test@example.invalid" not in info and "__MAIL__" not in info and "/info/bild" not in info,
        "Info/: «✕» versteckt, «Text kopieren» statt Senden, keine Kontaktadresse, keine eigenen Kamerabilder")
+    # 19.12.2026 (Besitzer): die Homepage hat dieselbe Seite wie /info/ – Version 2 (Sprachen der v2), ohne Umschalter / Abstimmung;
+    # Version 1 nur mit dem Schalter «Besucherseite: Version 1 verwenden» (info_standard 1)
+    ok(ns["hp_info_ver"]() == ns["info_ver"]("x") == 2 and "window.MW2TX=" in info and 'id="lng2"' in info and 'id="ask"' in info
+       and "/info/?v=" not in info and 'id="gv' not in info and "/info/vote" not in info,
+       "Info/ = Version 2 wie /info/ (Sprachen, Anfrage-Formular), ohne Umschalter / Abstimmung")
+    ok(not re.findall(r'(?:href|src|action)="/(?!/)', info) and "fetch(\"/" not in info and "fetch('/" not in info,
+       "Info/: keine Adressen von MoveEye (/…), die es auf dem Webspace nicht gibt")
+    CFG["info_standard"] = 1
+    v1 = ns["hp_info_page"]().decode("utf-8")
+    ok("window.MW2TX=" not in v1 and "Text kopieren" in v1 and "/info/ask" not in v1 and "kontakt-test@example.invalid" not in v1
+       and "Diese Seite sammelt nichts über dich." in v1 and "Abstimmung angibst" not in v1, "Schalter «Version 1 verwenden»: Homepage zeigt Version 1 (ohne Geräteteile)")
+    CFG["info_standard"] = 2
+    ok(ns["hp_info_page"]().decode("utf-8") == info, "Schalter aus: wieder Version 2")
     pbs = re.findall(r'<(?:img|video)\b[^>]*\bdata-pb="(\w+)"[^>]*\b(?:src|poster)="(data:image/[a-z]+;base64,)', info)
     ok(sorted(k for k, _u in pbs) == ["app_kamera", "app_live", "app_tagebuch", "damals", "jetzt", "live", "nacht", "tag", "zelt"],
        "Info/: alle neun Bildplätze mit den Beispielbildern (4.22.x: auch die App-Galerie) %s" % sorted(k for k, _u in pbs))
@@ -420,13 +433,14 @@ def lauf(datei, tmp):
        "ab Werk: «Eigene Bilder auf dem Webspace zeigen» an, nur der Admin")
     bj = io.BytesIO(); ex = _Im.Exif(); ex[0x010F] = "TestCamFirma"; ex[0x8825] = {2: (47.0, 3.0, 0.0), 1: "N"}
     _Im.new("RGB", (1600, 900), (40, 120, 60)).save(bj, "JPEG", exif=ex.tobytes())
-    ns["pbild_set"]("app_kamera", bj.getvalue(), 50)
-    ns["pbild_set"]("jetzt", bj.getvalue(), 50, [10, 20, 30, 40], "neu: Bank")
+    PV = ns["hp_info_ver"]()                                         # 19.12.2026: die Bilder der Version, die /info/ zeigt (v2)
+    ns["pbild_set"]("app_kamera", bj.getvalue(), 50, ver=PV)
+    ns["pbild_set"]("jetzt", bj.getvalue(), 50, [10, 20, 30, 40], "neu: Bank", ver=PV)
     nl = len(W.log)
     code, j = api("admin", {"action": "publish"})
     info = W.files.get("Info/index.html", b"").decode("utf-8")
     cam, jetzt = W.files.get("Info/bild/app_kamera.webp", b""), W.files.get("Info/bild/jetzt.webp", b"")
-    ok(code == 200 and cam[:4] == b"RIFF" and jetzt[:4] == b"RIFF" and cam == open(os.path.join(ns["pbild_dir"](), "app_kamera.webp"), "rb").read(),
+    ok(code == 200 and cam[:4] == b"RIFF" and jetzt[:4] == b"RIFF" and cam == open(os.path.join(ns["pbild_dir"](PV), "app_kamera.webp"), "rb").read(),
        "eigene Bilder als Info/bild/<platz>.webp hochgeladen (%d + %d KB)" % (len(cam) // 1024, len(jetzt) // 1024))
     ok(re.search(r'<img src="bild/app_kamera\.webp\?v=\d+"[^>]*id="app-cam"', info) and re.search(r'src="bild/jetzt\.webp\?v=\d+"', info)
        and "window.PB=" in info and "neu: Bank" in info and "/info/bild/" not in info, "Info/index.html zeigt die eigenen Bilder (bild/…) und die Markierung")
@@ -437,7 +451,7 @@ def lauf(datei, tmp):
        "sonst nichts vom Gerät: keine Kontaktadresse, kein Senden, nur Seite + eigene Bilder unter Info/")
     nl = len(W.log)
     b2 = io.BytesIO(); _Im.new("RGB", (1600, 900), (150, 60, 40)).save(b2, "JPEG")
-    ns["pbild_set"]("app_kamera", b2.getvalue(), 50)                            # changed picture -> new upload of picture + page
+    ns["pbild_set"]("app_kamera", b2.getvalue(), 50, ver=PV)                    # changed picture -> new upload of picture + page
     ok(ns["hp_content_id"]() != ns["hp_state"]().get("done_id"), "geändertes Bild: der Inhalt gilt als geändert (automatisch neu)")
     api("admin", {"action": "publish"})
     ok({x[2] for x in W.log[nl:] if x[0] == "POST"} >= {"Info/bild/app_kamera.webp", "Info/index.html"}
@@ -450,7 +464,7 @@ def lauf(datei, tmp):
        "Schalter aus: Beispielbilder, eigene Bilder auf dem Webspace gelöscht")
     api("admin", {"action": "info_own", "on": True})
     for k in ("app_kamera", "jetzt"):
-        ns["pbild_reset"](k)
+        ns["pbild_reset"](k, PV)
     api("admin", {"action": "publish"})
     ok(not [p for p in W.files if p.startswith("Info/bild/")] and "bild/" not in re.sub(r'data:[^"]+', "", W.files.get("Info/index.html", b"").decode("utf-8")).replace("/info/bild/", ""),
        "zurück zum Beispiel: keine eigenen Bilder mehr auf dem Webspace")

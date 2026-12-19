@@ -333,6 +333,19 @@ def _mz_hp(action, field="on"):
     return lambda v: hp_action({"action": action, field: _mz_bool(v) if field == "on" else v}) if "hp_action" in globals() else (False, "not available")
 
 
+def _mz_info_v1(v):                                        # 19.12.2026 (owner): version 1 of the guest page only with this switch
+    return info_v1_set(_mz_bool(v)) if "info_v1_set" in globals() else (False, "not available")
+
+
+# what a card shows for a setting whose stored value is not the shown one (key -> fn() -> value); else CFG[key]
+MZ_VALUE = {"info_standard": lambda: str(CFG.get("info_standard") or 2) == "1"}   # 1 = switch on, 2 = off (639zzzzea)
+
+
+def mz_value(key):
+    f = MZ_VALUE.get(key)
+    return f() if f else CFG.get(key)
+
+
 def _mz_hs(v):
     CFG["hs_old_del"] = _mz_bool(v)
     save_settings()
@@ -388,6 +401,7 @@ MZ_ITEMS = [dict(zip(("key", "card", "kind", "label", "extra", "simple", "set", 
     ("hp_sim_on", "homepage", "bool", "Simulator in the browser", None, False, _mz_hp("sim_on"), ""),
     ("hp_info_on", "homepage", "bool", "Visitor page", None, False, _mz_hp("info_on"), ""),
     ("hp_info_own", "homepage", "bool", "Own pictures on the web space", None, False, _mz_hp("info_own"), ""),
+    ("info_standard", "homepage", "bool", "Visitor page: use version 1", None, False, _mz_info_v1, ""),   # 19.12.2026: /info/ and homepage
     ("hs_old_del", "homepage", "bool", "Host: delete own older MoveEye files", None, False, _mz_hs, ""),
 )]
 MZ_SECRET = {"blinki_cloud_key"}
@@ -407,7 +421,7 @@ def mz_view(lang=None):
     cards = {}
     for x in mz_items_here():
         c = cards.setdefault(x["card"], [])
-        v = CFG.get(x["key"])
+        v = mz_value(x["key"])
         it = {"key": x["key"], "kind": x["kind"], "label": tr(x["label"], L), "simple": x["simple"], "sub": MENU_SUB.get(x["key"]) or ""}
         if x["kind"] == "secret":
             it["set"] = bool(v)

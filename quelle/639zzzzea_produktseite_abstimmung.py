@@ -1,45 +1,39 @@
-#@ MoveEye – Teil 639zzzzea: Gästeseite in zwei Versionen (Besitzer 13.12.2026) – /info/ zeigt ab Werk die neue Seite (v2, Teil 620a), die bisherige (v1, Teil 620) über einen kleinen Umschalter; Sprachen der v2 (de, fr, it, rm, en); Abstimmung «Welche Version gefällt dir besser?» mit freiwilligem Kommentar; Ergebnis und Standard-Version nur für den Administrator (Werkzeuge → Produktseite für Gäste). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639zzzzea: Gästeseite v2 auf dem Gerät und auf der Homepage (Besitzer 19.12.2026: nur noch Version 2) – Sprachen der v2 (de, fr, it, rm, en), breite Bildschirme, Anfrage-Formular in v2; Version 1 (Teil 620) nur über den Schalter «Besucherseite: Version 1 verwenden» (Entwickler). Bis 19.12.2026: zwei Versionen mit Umschalter und Abstimmung (ausgebaut). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: homepage, programm
-#@ Einstieg: _if_639zzzzea() (INFO_FILTERS, 620: Wörterbuch + Umschalter + Abstimmung in beide Seiten), _if_v2_breit() (INFO_FILTERS: v2 breit), _639zzzzea_routes() (ROUTE_HOOKS:
-#@    /info/vote (POST, öffentlich wie /info/), /api/info_versionen (GET/POST, nur Administrator)), _pf_639zzzzea() (PAGE_FILTERS: Karte in
-#@    Werkzeuge → «Produktseite für Gäste»), gv_add(), gv_state(), INFO2_TX (Deutsch → fr, it, rm, en), INFO2_I18N_JS, GV_JS
+#@ Einstieg: _if_639zzzzea() (INFO_FILTERS, 620: Wörterbuch der v2, Fusszeile), _if_v2_breit() (INFO_FILTERS: v2 breit), _if_v2_anfrage() (INFO_FILTERS:
+#@    Anfrage-Formular in v2), _if_v2_anfrage_dev() (INFO_FILTERS + INFO_WEB_SKIP: Senden an /info/ask, Kontaktadresse – nur auf dem Gerät),
+#@    info_v1_set() (Schalter im Entwickler, 639zzzzzzzzz), INFO2_TX (Deutsch → fr, it, rm, en), INFO2_I18N_JS
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/gaesteseite_v2_test.py, produktseite_abstimmung_selftest
-#@ Entscheide: Beide Gästeseiten parallel, ab Werk v2, v1 über den Umschalter; Abstimmung mit freiwilligem Kommentar, nie IP oder Namen
-#@    speichern (nur Zeit, Wahl, Kommentar), Ergebnis nur für den Administrator; später nur noch eine Seite – jetzt nichts entfernen
-#@    (Besitzer 13.12.2026); breite Bildschirme (iPad, PC) nutzen die Breite, Karten als Raster, Handy wie bisher (Besitzer 13.12.2026, 4.85.1)
+#@ Tests: werkzeuge/gaesteseite_v2_test.py, werkzeuge/homepage_test.py, produktseite_abstimmung_selftest
+#@ Entscheide: Nur noch Version 2, kein Umschalter, Abstimmung ausgebaut (gespeicherte Stimmen bleiben liegen, werden nicht mehr
+#@    gelesen); v1 bleibt im Programm, Schalter «Besucherseite: Version 1 verwenden» im Entwickler, gilt für /info/ und Homepage
+#@    (Besitzer 19.12.2026); breite Bildschirme (iPad, PC) nutzen die Breite, Karten als Raster, Handy wie bisher (Besitzer 13.12.2026, 4.85.1)
 # ----------------------------------------------------------------------------
-# Wunsch des Besitzers (13.12.2026): «Ich möchte anfangs beide parallel laufen lassen können, um ein paar Leute zu fragen,
-# welche das besser ist. Später wird es dann nur noch eine geben.»
-#   * Welche Seite /info/ zeigt: info_ver() in Teil 620 – «?v=1» / «?v=2», sonst CFG["info_standard"] (ab Werk 2).
+# Entscheid des Besitzers (19.12.2026): «Ich möchte die Auswahl zwischen Version 1 und Version 2 nicht mehr. Ich möchte nur noch
+# die Version 2 laufen haben, die Version eins aber nicht löschen … das selbe auf der Homepage.» Abstimmung: «Ausbauen».
+#   * Welche Seite /info/ zeigt: info_ver() in Teil 620 – nur CFG["info_standard"] (ab Werk 2; 1 = Schalter «Version 1 verwenden»).
+#     «?v=1» / «?v=2» wirken nicht mehr. Die Homepage (639zzzh) nimmt dieselbe Seite (info_html(web=True)).
 #   * Die Bilder: v2 hat die neuen Bilder des Besitzers fest als Beispiele (620a); eigene Fotos je Version getrennt
 #     (produktseite/ und produktseite_v2/, Teil 639zzzze).
 #   * Sprachen der v2: die Seite ist deutsch; INFO2_I18N_JS ersetzt Texte, Bild-Texte (alt, aria-label, title, placeholder) und die
-#     Titel der Fenster nach dem Wörterbuch INFO2_TX (Schlüssel = der deutsche Text). Wo die bisherige Seite (v1) denselben Inhalt schon
-#     übersetzt hat, steht hier ihre Übersetzung (fr, it, en); «Alle Funktionen» kommt fünfsprachig aus v1 (620a). Wahl und Erkennung
-#     wie v1 (localStorage «mw-lang», sonst Sprache des Browsers); anders als v1 auch Rätoromanisch.
-#   * Abstimmung (beide Seiten, unten): v1 / v2 + freiwilliger Kommentar (höchstens 500 Zeichen). Gespeichert in
-#     DATA_DIR/gaesteseite/stimmen.json nur {t, v, c} – nie IP, Name oder Sprache. Gegen Fluten: eine Stimme pro Gerät (4.86.1; ändern mit ihrem «t», höchstens 10 × pro Stunde) und
-#     Stunde (Schlüssel = Prüfsumme der IP mit einem Zufallswert pro Programmlauf, nur im Speicher) und 60 pro Stunde insgesamt,
-#     höchstens 2000 Einträge. Öffentlich gibt es kein Ergebnis; der Administrator sieht Zähler und Kommentare und kann löschen.
+#     Titel der Fenster nach dem Wörterbuch INFO2_TX (Schlüssel = der deutsche Text). «Alle Funktionen» kommt fünfsprachig aus v1
+#     (620a). Wahl und Erkennung wie v1 (localStorage «mw-lang», sonst Sprache des Browsers); anders als v1 auch Rätoromanisch.
+#   * Anfrage: «Anfrage senden →» öffnete bisher das Formular der v1 (/info/?v=1#kontakt) – jetzt steht das Formular in v2 selbst
+#     (gleiche Felder wie v1, IDs wie v1: die Homepage macht daraus «Text kopieren», HP_INFO_WEB_JS). Senden an /info/ask und die
+#     Kontaktadresse (info_mail) nur auf dem Gerät (INFO_WEB_SKIP).
+#   * Abstimmung (bis 19.12.2026): ausgebaut. Die Datei DATA_DIR/gaesteseite/stimmen.json bleibt liegen (nichts gelöscht).
 #   * Öffentlich nie: Standort / GPS, Live-Kamera, ob jemand im Camp ist, Alarm-Details (die Seiten zeigen nur Beispiele).
 # Programmtext in der ZIP (Muster 639zzzze): ohne ZIP fehlt der Teil einfach (/info/ zeigt dann ohnehin nur v1, Teil 620).
 # ----------------------------------------------------------------------------
 
 
 
-APPKEY_DENY_PATHS.update({"/api/info_versionen"})          # the result of the vote and the standard: only the administrator
-LOCK_DENY_PATHS.add("/api/info_versionen")                  # (outside the literal: also without the ZIP)
 
 GV_PY = r'''
-import hashlib
 
-GV_MAX, GV_COMMENT_MAX, GV_RATE_ONE, GV_RATE_ALL = 2000, 500, 1, 60    # entries, characters, per device / all per hour
-GV_RATE_CHG = 10                    # 4.86.1: changes of the own vote per device and hour (owner: one vote per device, changeable)
-_GV_LOCK = threading.Lock()
-_GV_RATE = {}                                                  # hash of the IP (+ salt of this run) -> times; only in memory
-_GV_SALT = os.urandom(16)
+# 19.12.2026 (owner): the vote is gone (/info/vote, /api/info_versionen, the card in Werkzeuge) - its file
+# DATA_DIR/gaesteseite/stimmen.json stays where it is and is no longer read.
 _GV_TXC = {}
 
 # ---- the dictionary of the guest page v2: German text of the page -> (français, italiano, rumantsch, English) ----------------
@@ -155,7 +149,30 @@ INFO2_TX = {
     "Danke fürs Vorbeischauen – gute Nacht! 🌙": ("Merci de ta visite – bonne nuit ! 🌙", "Grazie della visita – buona notte! 🌙", "Grazia per la visita – buna notg! 🌙", "Thanks for stopping by – good night! 🌙"),
     "Pakete, Preise und Anfrage →": ("Formules, prix et demande →", "Pacchetti, prezzi e richiesta →", "Pachets, pretschs e dumonda →", "Packages, prices and enquiry →"),
     "MoveEye · gebaut und geprüft in der Schweiz": ("MoveEye · construit et testé en Suisse", "MoveEye · costruito e testato in Svizzera", "MoveEye · construì e controllà en Svizra", "MoveEye · built and tested in Switzerland"),
-    "Diese Seite sammelt nichts über dich – ausser dem, was du freiwillig bei der Abstimmung angibst (ohne Name, ohne IP).": ("Cette page ne collecte rien sur toi – sauf ce que tu indiques librement lors du vote (sans nom, sans IP).", "Questa pagina non raccoglie niente su di te – tranne ciò che indichi liberamente nella votazione (senza nome, senza IP).", "Questa pagina na rimna nagut davart tai – auter che quai che ti indicheschas voluntarmain tar la votaziun (senza num, senza IP).", "This page collects nothing about you – except what you choose to give in the vote (no name, no IP)."),
+    "Diese Seite sammelt nichts über dich – ausser dem, was du selbst ins Anfrage-Formular schreibst.": ("Cette page ne collecte rien sur toi – sauf ce que tu écris toi-même dans le formulaire de demande.", "Questa pagina non raccoglie niente su di te – tranne ciò che scrivi tu stesso nel modulo di richiesta.", "Questa pagina na rimna nagut davart tai – auter che quai che ti scrivas sez en il formular da dumonda.", "This page collects nothing about you – except what you write yourself in the enquiry form."),
+    # 19.12.2026: the enquiry form in v2 itself (before: «Anfrage senden →» opened the form of v1, /info/?v=1#kontakt)
+    "Anfrage": ("Demande", "Richiesta", "Dumonda", "Enquiry"),
+    "Interesse? Frag unverbindlich an.": ("Intéressé ? Demande sans engagement.", "Interessato? Chiedi senza impegno.", "Interess? Dumonda senza obligaziun.", "Interested? Ask without obligation."),
+    "Wähl ein Paket und schreib kurz, wofür du MoveEye brauchst. Du bekommst ein Angebot.": ("Choisis une formule et écris en quelques mots pour quoi tu as besoin de MoveEye. Tu recevras une offre.", "Scegli un pacchetto e scrivi in breve per cosa ti serve MoveEye. Riceverai un'offerta.", "Tscherna in pachet e scriva curt, per tge che ti dovras MoveEye. Ti survegns ina offerta.", "Choose a package and write briefly what you need MoveEye for. You will get an offer."),
+    "Dein Name": ("Ton nom", "Il tuo nome", "Tes num", "Your name"),
+    "Worum geht es?": ("De quoi s'agit-il ?", "Di che cosa si tratta?", "Da tge sa tracti?", "What is it about?"),
+    "Anfrage fertiges Gerät": ("Demande d'un appareil prêt à l'emploi", "Richiesta apparecchio pronto", "Dumonda per in apparat cumplet", "Enquiry for a ready device"),
+    "Ich habe eine Frage": ("J'ai une question", "Ho una domanda", "Jau hai ina dumonda", "I have a question"),
+    "Beratung zum Aufstellen": ("Conseils pour l'installation", "Consulenza per l'installazione", "Cussegliaziun per l'installaziun", "Advice on setting it up"),
+    "Bausatz oder Selbstbau": ("Kit ou construction soi-même", "Kit o costruzione fai da te", "Kit u construir sez", "Kit or build it yourself"),
+    "Welches Paket?": ("Quelle formule ?", "Quale pacchetto?", "Tge pachet?", "Which package?"),
+    "Basis – Kopf + Wärmebild": ("Basis – tête + caméra thermique", "Basis – testa + termocamera", "Basis – chau + maletg termic", "Basis – head + thermal camera"),
+    "Komplett – mit Weitwinkel, Ton und Sensoren": ("Komplett – avec grand angle, son et capteurs", "Komplett – con grandangolo, audio e sensori", "Komplett – cun grondangul, tun e sensurs", "Komplett – with wide angle, sound and sensors"),
+    "Autark – mit Akku und Ladequelle": ("Autark – avec batterie et source de recharge", "Autark – con batteria e fonte di ricarica", "Autark – cun accu e funtauna da chargiar", "Autark – with battery and charging source"),
+    "Weiss ich noch nicht": ("Je ne sais pas encore", "Non lo so ancora", "Quai na sai jau anc betg", "I don't know yet"),
+    "Deine Nachricht": ("Ton message", "Il tuo messaggio", "Tia messadi", "Your message"),
+    "Schreib dazu, wie du erreichbar bist, damit die Antwort ankommt.": ("Indique comment te joindre pour que la réponse arrive.", "Scrivi come raggiungerti, così la risposta arriva.", "Scriva latiers, co che ti es cuntanschibel, per che la resposta arrivia.", "Add how to reach you so the answer arrives."),
+    "Senden": ("Envoyer", "Invia", "Trametter", "Send"),
+    "Oder direkt per E-Mail:": ("Ou directement par e-mail :", "Oppure direttamente per e-mail:", "U directamain per e-mail:", "Or directly by e-mail:"),
+    "✓ Danke! Die Nachricht ist angekommen.": ("✓ Merci ! Le message est bien arrivé.", "✓ Grazie! Il messaggio è arrivato.", "✓ Grazia! La messadi è arrivada.", "✓ Thank you! The message has arrived."),
+    "Senden ging nicht – bitte später nochmals.": ("L'envoi n'a pas marché – réessaie plus tard.", "Invio non riuscito – riprova più tardi.", "Trametter n'è betg reussì – emprova pli tard anc ina giada.", "Sending failed – please try again later."),
+    "Zu viele Nachrichten – bitte später nochmals.": ("Trop de messages – réessaie plus tard.", "Troppi messaggi – riprova più tardi.", "Memia bleras messadis – emprova pli tard anc ina giada.", "Too many messages – please try again later."),
+    "Bitte zuerst eine Nachricht schreiben.": ("Écris d'abord un message.", "Scrivi prima un messaggio.", "Scriva l'emprim ina messadi.", "Please write a message first."),
     "Schliessen": ("Fermer", "Chiudi", "Serrar", "Close"),
     "Person, Fuchs, Reh, Hund oder Auto. Die künstliche Intelligenz läuft direkt auf dem Gerät und unterscheidet echte Besucher von Wind, Regen und Schatten.": ("Personne, renard, chevreuil, chien ou voiture. L'IA tourne directement sur l'appareil et distingue les vrais visiteurs du vent, de la pluie et des ombres.", "Persona, volpe, capriolo, cane o auto. L'IA gira direttamente sull'apparecchio e distingue i veri visitatori da vento, pioggia e ombre.", "Persuna, vulp, chavriel, chaun u auto. L'intelligenza artifiziala lavura directamain sin l'apparat e distingua visitaders vers da vent, plievgia e sumbriva.", "Person, fox, deer, dog or car. The AI runs on the device itself and tells real visitors apart from wind, rain and shadows."),
     "KI auf dem Gerät": ("IA sur l'appareil", "IA sull'apparecchio", "IA sin l'apparat", "AI on the device"),
@@ -468,7 +485,7 @@ INFO2_I18N_JS = r"""
   function look(s) { return L !== "de" && TX[L] && TX[L][s] || null; }
   window.T2 = function (s, o) { var t = look(s) || s; return String(t).replace(/\{(\w+)\}/g, function (m, k) { return o && k in o ? o[k] : m; }); };
   var orig = new WeakMap(), oatt = new WeakMap(), ATT = ["alt", "aria-label", "title", "placeholder", "data-title"];
-  var SKIP = "script,style,#osd,#motTx,#egg,.af,.af-n,[data-t=alle] b,#gv,#gv-top,#lng2";
+  var SKIP = "script,style,#osd,#motTx,#egg,.af,.af-n,[data-t=alle] b,#lng2,#mail,#note";
   function tr(s) { var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), t = look(m[2]); return t ? m[1] + t + m[3] : s; }
   function walk(root) {
     var it = d.createTreeWalker(root, 5), n;                 // elements and texts, also inside <template>
@@ -502,263 +519,6 @@ INFO2_I18N_JS = r"""
 })();
 """
 
-# ---- switch and vote: in both pages (v1 and v2), each in its language (v1: de, fr, it, en; v2: also rm) -----------------------
-GV_CSS = r"""
-#gv-top{position:relative;z-index:31;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;align-items:center;padding:7px 12px;
-  background:#0d1526;border-bottom:1px solid rgba(255,255,255,.12);font:500 13px/1.3 system-ui,-apple-system,sans-serif;color:#b9c6da}
-#gv-top b{color:#eef3fa;font-weight:700}
-#gv-top a,#gv .gv-sw{color:#f0a540;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(240,165,64,.45)}
-#gv{position:relative;z-index:2;box-sizing:border-box;max-width:620px;margin:28px auto 22px;padding:18px 18px 16px;border-radius:20px;
-  border:1px solid rgba(255,255,255,.14);background:rgba(17,27,46,.92);color:#e9eef7;font:16px/1.45 system-ui,-apple-system,sans-serif}
-#gv *{box-sizing:border-box}
-#gv h2{margin:0;font-size:21px;line-height:1.2;color:#eef3fa;letter-spacing:-.01em}
-#gv .gv-hd{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:4px 0;border:0;background:none;color:inherit;
-  font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
-#gv .gv-hd span:first-child{flex:1}
-#gv .gv-ar{flex:none;color:#f0a540;font-size:24px;line-height:1;transition:transform .25s ease}
-#gv .gv-hd[aria-expanded=true] .gv-ar{transform:rotate(180deg)}
-#gv .gv-bd{padding-top:6px}
-#gv .gv-bd[hidden]{display:none}
-#gv .gv-sw{display:inline-block;margin-top:10px}
-@media (prefers-reduced-motion:reduce){#gv .gv-ar{transition:none}}
-body.still #gv .gv-ar{transition:none}
-#gv p{margin:0 0 10px;color:#b9c6da;font-size:15px}
-#gv .gv-b{display:flex;gap:8px;margin:10px 0}
-#gv .gv-b button{flex:1;min-height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:#141d31;color:#e9eef7;
-  font-family:inherit;font-size:15px;font-weight:700;line-height:1.2;cursor:pointer;padding:6px 8px}
-#gv .gv-b button small{display:block;font-weight:500;font-size:12px;color:#9fb0c8;margin-top:3px}
-#gv .gv-b button[aria-pressed=true]{background:#f0a540;color:#1b1205;border-color:#f0a540}
-#gv .gv-b button[aria-pressed=true] small{color:#3a2a0e}
-#gv label{display:block;font-size:14px;color:#b9c6da;margin:4px 0}
-#gv textarea{display:block;width:100%;min-height:76px;margin-top:5px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#0b1220;
-  color:#e9eef7;font-family:inherit;font-size:16px;line-height:1.4;padding:10px 12px;resize:vertical}
-#gv .gv-go{min-height:48px;margin-top:10px;padding:0 20px;border-radius:999px;border:0;background:#f0a540;color:#1b1205;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
-#gv .gv-go:disabled{opacity:.6;cursor:default}
-#gv .gv-n{min-height:1.3em;margin:8px 0 0;font-weight:600;color:#6fe3a0}
-#gv .gv-n.err{color:#ff9a8b}
-#gv .gv-p{font-size:12.5px;color:#8d9bb3;margin:10px 0 0}
-#gv .gv-ch{font-size:12px;color:#8d9bb3;text-align:right;margin-top:3px}
-#gv button:focus-visible,#gv textarea:focus-visible,#gv a:focus-visible,#gv-top a:focus-visible{outline:3px solid #4fc6e0;outline-offset:2px}
-"""
-
-GV_JS = r"""
-(function () {
-  var VER = __VER__, MAXC = __MAXC__, d = document;
-  var T = {
-    de: {top1: "Version 1 (bisher)", top2: "Version 2 (neu)", sw1: "Bisherige Version ansehen →", sw2: "Neue Version ansehen →",
-         h: "Welche Version gefällt dir besser?", p: "Wir probieren zwei Versionen dieser Seite aus. Sag uns, welche dir besser gefällt.",
-         b1: "Version 1", b1s: "bisher", b2: "Version 2", b2s: "neu", here: "· du bist hier", c: "Kommentar (freiwillig)",
-         ph: "Was gefällt dir, was fehlt?", go: "Stimme abgeben", pick: "Bitte zuerst eine Version wählen.",
-         ok: "✓ Danke! Deine Stimme ist angekommen.", many: "Zu viele Stimmen von hier – bitte später nochmals.",
-         err: "Senden ging nicht – bitte später nochmals.", done: "✓ Danke, du hast schon abgestimmt – du kannst deine Stimme ändern.", chg: "Stimme ändern", okc: "✓ Deine Stimme ist geändert.",
-         priv: "Gespeichert werden nur Zeit, Wahl und Kommentar – kein Name, keine IP-Adresse. Bitte keine persönlichen Angaben in den Kommentar.",
-         left: "noch {n} Zeichen"},
-    fr: {top1: "Version 1 (précédente)", top2: "Version 2 (nouvelle)", sw1: "Voir la version précédente →", sw2: "Voir la nouvelle version →",
-         h: "Quelle version préfères-tu ?", p: "Nous testons deux versions de cette page. Dis-nous laquelle tu préfères.",
-         b1: "Version 1", b1s: "précédente", b2: "Version 2", b2s: "nouvelle", here: "· tu es ici", c: "Commentaire (facultatif)",
-         ph: "Qu'est-ce qui te plaît, qu'est-ce qui manque ?", go: "Voter", pick: "Choisis d'abord une version.",
-         ok: "✓ Merci ! Ton vote est bien arrivé.", many: "Trop de votes depuis ici – réessaie plus tard.",
-         err: "L'envoi n'a pas marché – réessaie plus tard.", done: "✓ Merci, tu as déjà voté – tu peux modifier ton vote.", chg: "Modifier mon vote", okc: "✓ Ton vote est modifié.",
-         priv: "Seuls l'heure, le choix et le commentaire sont enregistrés – ni nom ni adresse IP. Merci de ne pas mettre d'informations personnelles dans le commentaire.",
-         left: "encore {n} caractères"},
-    it: {top1: "Versione 1 (finora)", top2: "Versione 2 (nuova)", sw1: "Vedi la versione precedente →", sw2: "Vedi la nuova versione →",
-         h: "Quale versione ti piace di più?", p: "Stiamo provando due versioni di questa pagina. Dicci quale ti piace di più.",
-         b1: "Versione 1", b1s: "finora", b2: "Versione 2", b2s: "nuova", here: "· sei qui", c: "Commento (facoltativo)",
-         ph: "Cosa ti piace, cosa manca?", go: "Vota", pick: "Scegli prima una versione.",
-         ok: "✓ Grazie! Il tuo voto è arrivato.", many: "Troppi voti da qui – riprova più tardi.",
-         err: "Invio non riuscito – riprova più tardi.", done: "✓ Grazie, hai già votato – puoi cambiare il tuo voto.", chg: "Cambia voto", okc: "✓ Il tuo voto è cambiato.",
-         priv: "Vengono salvati solo ora, scelta e commento – nessun nome, nessun indirizzo IP. Per favore niente dati personali nel commento.",
-         left: "ancora {n} caratteri"},
-    rm: {top1: "Versiun 1 (fin ussa)", top2: "Versiun 2 (nova)", sw1: "Guardar la versiun fin ussa →", sw2: "Guardar la versiun nova →",
-         h: "Tge versiun ta plascha meglier?", p: "Nus empruvain duas versiuns da questa pagina. Di a nus, tgenina che ta plascha meglier.",
-         b1: "Versiun 1", b1s: "fin ussa", b2: "Versiun 2", b2s: "nova", here: "· ti es qua", c: "Commentari (facultativ)",
-         ph: "Tge ta plascha, tge manca?", go: "Votar", pick: "Tscherna per plaschair l'emprim ina versiun.",
-         ok: "✓ Grazia! Tia vusch è arrivada.", many: "Memia bleras vuschs da qua – emprova pli tard anc ina giada.",
-         err: "Trametter n'è betg reussì – emprova pli tard anc ina giada.", done: "✓ Grazia, ti has gia votà – ti pos midar tia vusch.", chg: "Midar la vusch", okc: "✓ Tia vusch è midada.",
-         priv: "Memorisà vegnan mo l'ura, la tscherna ed il commentari – nagin num, nagina adressa IP. Per plaschair naginas indicaziuns persunalas en il commentari.",
-         left: "anc {n} caracters"},
-    en: {top1: "Version 1 (so far)", top2: "Version 2 (new)", sw1: "See the previous version →", sw2: "See the new version →",
-         h: "Which version do you like better?", p: "We are trying out two versions of this page. Tell us which one you like better.",
-         b1: "Version 1", b1s: "so far", b2: "Version 2", b2s: "new", here: "· you are here", c: "Comment (optional)",
-         ph: "What do you like, what is missing?", go: "Vote", pick: "Please choose a version first.",
-         ok: "✓ Thank you! Your vote has arrived.", many: "Too many votes from here – please try again later.",
-         err: "Sending failed – please try again later.", done: "✓ Thank you, you have already voted – you can change your vote.", chg: "Change vote", okc: "✓ Your vote has been changed.",
-         priv: "Only the time, the choice and the comment are stored – no name, no IP address. Please no personal details in the comment.",
-         left: "{n} characters left"}
-  };
-  var L = function () { var l = (d.documentElement.lang || "de").slice(0, 2); return T[l] || T.en; };
-  var other = VER === 2 ? 1 : 2, href = "/info/?v=" + other, choice = 0, voted = false;
-  var myT = 0; try { voted = localStorage.getItem("mw-gv-voted") === "1"; myT = +(localStorage.getItem("mw-gv-t") || 0); } catch (e) {}   // 4.86.1: one vote per device, changeable
-  var top = d.createElement("div"); top.id = "gv-top";
-  top.innerHTML = '<b id="gv-tv"></b><a id="gv-ta"></a>'; top.querySelector("a").href = href;
-  var box = d.createElement("section"); box.id = "gv"; box.setAttribute("aria-labelledby", "gv-h");
-  box.innerHTML = '<h2><button type="button" class="gv-hd" id="gv-hd" aria-expanded="false" aria-controls="gv-bd">'
-    + '<span id="gv-h"></span><span class="gv-ar" aria-hidden="true">▾</span></button></h2>'
-    + '<div class="gv-bd" id="gv-bd" hidden><p id="gv-p"></p><div class="gv-b" role="group" aria-labelledby="gv-h">'
-    + '<button type="button" data-v="1" aria-pressed="false"><span></span><small></small></button>'
-    + '<button type="button" data-v="2" aria-pressed="false"><span></span><small></small></button></div>'
-    + '<label for="gv-c" id="gv-cl"></label><textarea id="gv-c" maxlength="' + MAXC + '"></textarea><div class="gv-ch" id="gv-ch"></div>'
-    + '<button type="button" class="gv-go" id="gv-go"></button><p class="gv-n" id="gv-n" role="status" aria-live="polite"></p>'
-    + '<p class="gv-p" id="gv-pp"></p></div><a class="gv-sw" id="gv-sw"></a>';     // the switch stays outside the folded part
-  box.querySelector("#gv-sw").href = href;
-  var $ = function (id) { return d.getElementById(id); };
-  function paint() {
-    var t = L();
-    $("gv-tv").textContent = VER === 2 ? t.top2 : t.top1; $("gv-ta").textContent = VER === 2 ? t.sw1 : t.sw2;
-    $("gv-h").textContent = t.h; $("gv-p").textContent = t.p; $("gv-cl").textContent = t.c; $("gv-c").placeholder = t.ph;
-    $("gv-go").textContent = voted ? t.chg : t.go; $("gv-pp").textContent = t.priv; $("gv-sw").textContent = VER === 2 ? t.sw1 : t.sw2;
-    box.querySelectorAll(".gv-b button").forEach(function (b) {
-      var v = +b.dataset.v; b.querySelector("span").textContent = v === 1 ? t.b1 : t.b2;
-      b.querySelector("small").textContent = (v === 1 ? t.b1s : t.b2s) + (v === VER ? " " + t.here : "");
-    });
-    $("gv-ch").textContent = t.left.replace("{n}", MAXC - $("gv-c").value.length);
-    if (voted && !$("gv-n").dataset.k) { $("gv-n").textContent = t.done; }
-    else if ($("gv-n").dataset.k) $("gv-n").textContent = t[$("gv-n").dataset.k];
-  }
-  function note(k, bad) { var n = $("gv-n"); n.dataset.k = k; n.className = "gv-n" + (bad ? " err" : ""); n.textContent = L()[k]; }
-  function setup() {
-    var body = d.body; if (!body || $("gv")) return;
-    body.insertBefore(top, body.firstChild);
-    var f = d.querySelector("footer"); if (f && f.parentNode) f.parentNode.insertBefore(box, f); else body.appendChild(box);
-    box.querySelectorAll(".gv-b button").forEach(function (b) { b.addEventListener("click", function () {
-      choice = +b.dataset.v; box.querySelectorAll(".gv-b button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }); });
-    $("gv-c").addEventListener("input", paint);
-    $("gv-hd").addEventListener("click", function () {        // closed by default (owner 13.12.2026): the whole line opens / closes
-      var open = $("gv-hd").getAttribute("aria-expanded") !== "true";
-      $("gv-hd").setAttribute("aria-expanded", String(open)); $("gv-bd").hidden = !open;
-    });
-    $("gv-go").addEventListener("click", async function () {
-      if (!choice) { note("pick", true); return; }
-      var go = $("gv-go"); go.disabled = true;
-      try {
-        var r = await fetch("/info/vote", {method: "POST", headers: {"Content-Type": "application/json"},
-                                           body: JSON.stringify({v: choice, c: $("gv-c").value.slice(0, MAXC), page: VER, t: myT || undefined})});
-        if (r.ok) { var j = {}; try { j = await r.json(); } catch (e) {} note(j.changed ? "okc" : "ok"); $("gv-c").value = ""; voted = true;
-          if (j.t) myT = j.t; try { localStorage.setItem("mw-gv-voted", "1"); if (myT) localStorage.setItem("mw-gv-t", String(myT)); } catch (e) {} paint(); }
-        else note(r.status === 429 ? "many" : "err", true);
-      } catch (e) { note("err", true); }
-      go.disabled = false;
-    });
-    paint();
-  }
-  d.addEventListener("mw-lang", function () { setTimeout(paint, 0); });
-  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", setup); else setup();
-})();
-"""
-
-
-def gv_path():
-    return os.path.join(DATA_DIR, "gaesteseite", "stimmen.json")
-
-
-def gv_load():
-    try:
-        with open(gv_path(), encoding="utf-8") as f:
-            d = json.load(f)
-    except (OSError, ValueError):
-        return []
-    return [x for x in d if isinstance(x, dict) and x.get("v") in (1, 2)] if isinstance(d, list) else []
-
-
-def _gv_save(lst):
-    p = gv_path(); os.makedirs(os.path.dirname(p), exist_ok=True); t = p + ".tmp"
-    with open(t, "w", encoding="utf-8") as f:
-        json.dump(lst[-GV_MAX:], f, ensure_ascii=False)
-    os.replace(t, p)
-
-
-def gv_clean(c):
-    """the free comment: no control characters (except new line), no markup, at most GV_COMMENT_MAX characters"""
-    c = re.sub(r"[\x00-\x09\x0b-\x1f\x7f<>]", "", str(c or "")).replace("\r", "")
-    return re.sub(r"\n{3,}", "\n\n", c).strip()[:GV_COMMENT_MAX]
-
-
-def gv_rate_ok(ip, now=None, kind="vote"):
-    """at most GV_RATE_ONE votes per device and GV_RATE_ALL per hour; the IP only as a salted hash, only in memory.
-    kind «chg» (4.86.1): changes of the own vote, GV_RATE_CHG per device and hour, apart from the new votes"""
-    now = now or time.time()
-    k = hashlib.sha256(_GV_SALT + str(ip or "?").encode()).hexdigest()[:20]
-    R = _GV_RATE_C if kind == "chg" else _GV_RATE
-    with _GV_LOCK:
-        for kk in list(R):
-            R[kk] = [x for x in R[kk] if now - x < 3600]
-            if not R[kk]:
-                del R[kk]
-        if kind == "chg":
-            if len(R.get(k, [])) >= GV_RATE_CHG:
-                return False
-        elif len(R.get(k, [])) >= GV_RATE_ONE or sum(len(v) for v in R.values()) >= GV_RATE_ALL:
-            return False
-        R.setdefault(k, []).append(now)
-    return True
-
-
-_GV_RATE_C = {}                                                # 4.86.1: changes of the own vote (hash of the IP -> times), only in memory
-
-
-def gv_change(t, v, c=""):
-    """4.86.1: the device changes its own vote (found by its «t»): new choice and comment, same entry -> the entry or None"""
-    try:
-        v = int(v); t = float(t)
-    except (TypeError, ValueError):
-        return None
-    if v not in (1, 2):
-        return None
-    with _GV_LOCK:
-        lst = gv_load()
-        for x in lst:
-            if x.get("t") == t:
-                x["v"] = v; x["c"] = gv_clean(c)
-                _gv_save(lst)
-                return dict(x)
-    return None
-
-
-def gv_add(v, c=""):
-    """one vote {t, v, c} - nothing else (no IP, no name, no language); -> the entry or None"""
-    try:
-        v = int(v)
-    except (TypeError, ValueError):
-        return None
-    if v not in (1, 2):
-        return None
-    with _GV_LOCK:
-        lst = gv_load()
-        t = round(time.time(), 3)
-        while any(x.get("t") == t for x in lst):
-            t = round(t + 0.001, 3)
-        e = {"t": t, "v": v, "c": gv_clean(c)}
-        lst.append(e); _gv_save(lst)
-    return e
-
-
-def gv_uncomment(t):
-    """only the comment goes, the vote still counts (owner 13.12.2026) -> True if found"""
-    with _GV_LOCK:
-        lst = gv_load(); hit = False
-        for x in lst:
-            if x.get("t") == t and x.get("c"):
-                x["c"] = ""; hit = True
-        if hit:
-            _gv_save(lst)
-    return hit
-
-
-def gv_delete(t=None):
-    with _GV_LOCK:
-        lst = gv_load()
-        new = [] if t is None else [x for x in lst if x.get("t") != t]
-        _gv_save(new)
-    return len(lst) - len(new)
-
-
-def gv_state():
-    lst = gv_load()
-    cnt = {"1": sum(1 for x in lst if x["v"] == 1), "2": sum(1 for x in lst if x["v"] == 2)}
-    com = [x for x in lst if x.get("c")][::-1][:300]
-    return {"ok": True, "standard": info_ver("x"), "has_v2": bool(globals().get("INFO2_HTML_GZ")), "info_on": bool(CFG.get("info_page")),
-            "counts": cnt, "total": len(lst), "comments": com}
-
 
 def info2_tx_json():
     """the dictionary of v2 for the page: {lang: {German: text}} (once per program run)"""
@@ -772,26 +532,16 @@ def info2_tx_json():
     return _GV_TXC["j"]
 
 
-# the footer of v1 names the vote (owner 13.12.2026; its addition about the stored language stays). Only on MoveEye, where the
-# vote is - the page on the web space (639zzzh) has no vote and keeps its footer. v1 has no Romansh (rm sees German).
-GV_V1_FOOT = (
-    ("Diese Seite sammelt nichts über dich.", "Diese Seite sammelt nichts über dich – ausser dem, was du freiwillig bei der Abstimmung angibst (ohne Name, ohne IP)."),
-    ("This page collects nothing about you.", "This page collects nothing about you – except what you choose to give in the vote (no name, no IP)."),
-    ("Cette page ne collecte rien sur toi.", "Cette page ne collecte rien sur toi – sauf ce que tu indiques librement lors du vote (sans nom, sans IP)."),
-    ("Questa pagina non raccoglie nulla su di te.", "Questa pagina non raccoglie nulla su di te – tranne ciò che indichi liberamente nella votazione (senza nome, senza IP)."),
-)
+# the footer of v2 (packed in 620a) still names the vote - 19.12.2026 the vote is gone, the page has the enquiry form instead
+V2_FOOT = ("Diese Seite sammelt nichts über dich – ausser dem, was du freiwillig bei der Abstimmung angibst (ohne Name, ohne IP).",
+           "Diese Seite sammelt nichts über dich – ausser dem, was du selbst ins Anfrage-Formular schreibst.")
 
 
-def _if_639zzzzea(h, ver):                                   # INFO_FILTERS (620): languages of v2, switch and vote in both
-    if ver == 1 and "ausser dem, was du freiwillig bei der Abstimmung" not in h:
-        for a, b in GV_V1_FOOT:
-            h = h.replace(a, b)
-    if ver == 2 and "window.MW2TX" not in h:
-        h = h.replace("</head>", "<script>window.MW2TX=" + info2_tx_json() + ";" + INFO2_I18N_JS + "</script></head>", 1)
-    if 'id="gv-css"' not in h:
-        h = h.replace("</head>", '<style id="gv-css">' + GV_CSS + "</style></head>", 1)
-        js = "<script>" + GV_JS.replace("__VER__", "2" if ver == 2 else "1").replace("__MAXC__", str(GV_COMMENT_MAX)) + "</script>"
-        h = h.replace("</body>", js + "</body>", 1) if "</body>" in h else h + js
+def _if_639zzzzea(h, ver):                                   # INFO_FILTERS (620): v2 - the languages, the footer without the vote
+    if ver == 2:
+        h = h.replace(V2_FOOT[0], V2_FOOT[1])
+        if "window.MW2TX" not in h:
+            h = h.replace("</head>", "<script>window.MW2TX=" + info2_tx_json() + ";" + INFO2_I18N_JS + "</script></head>", 1)
     return h
 
 
@@ -810,8 +560,7 @@ INFO2_BREIT_CSS = """@media (min-width:700px){
   html body .wrap{max-width:min(1320px,calc(100vw - 64px));padding:0 24px}
   html body .rail{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-html.mw-fenster #close2{display:none!important}   /* 4.86.1: in the window of «Mehr» (639zzzzx) only its × - no second ✕ */
-html.mw-fenster #gv-top{display:none!important}   /* 4.86.1: in the window no «Version 1 / 2» bar (Besitzer 13.12.2026) */"""
+html.mw-fenster #close2{display:none!important}   /* 4.86.1: in the window of «Mehr» (639zzzzx) only its × - no second ✕ */"""
 
 
 def _if_v2_breit(h, ver):                                     # INFO_FILTERS (620): v2 only
@@ -823,173 +572,125 @@ def _if_v2_breit(h, ver):                                     # INFO_FILTERS (62
 INFO_FILTERS.append(_if_v2_breit)
 
 
-def gv_admin(g_):
-    return getattr(g_, "role", "admin") == "admin" and not getattr(g_, "appkey", None)
+# ---- 19.12.2026: the enquiry form in v2 itself (before: «Anfrage senden →» = /info/?v=1#kontakt, the form of v1) ------------------
+# Same fields and IDs as v1 (#ask, #f-name, #f-topic, #f-pack-row / #f-pack, #f-msg, #note): on the web space HP_INFO_WEB_JS (639zzzh)
+# turns «Senden» into «Text kopieren». The texts are German keys of INFO2_TX (the page translates them). No address of MoveEye here -
+# sending (/info/ask) and the contact address come with _if_v2_anfrage_dev, only on the device (INFO_WEB_SKIP).
+V2_ASK_RE = re.compile(r'<a class="ask rv" href="/info/\?v=1#kontakt">[^<]*</a>(?:<span class="ask-n rv">[^<]*</span>)?')
+V2_ASK_CSS = """.ask2{box-sizing:border-box;max-width:640px;margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.ask2 h3{font-size:19px;margin:0 0 6px}
+.ask2 label{display:block;margin:12px 0 4px;color:#c8d3e6;font-size:14px;font-weight:600}
+.ask2 input,.ask2 select,.ask2 textarea{box-sizing:border-box;display:block;width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);
+  background:var(--night-2,#0b1220);color:inherit;font:inherit;font-size:16px;padding:9px 12px}
+.ask2 textarea{min-height:110px;resize:vertical}
+.ask2 button.ask{border:0;font:inherit;font-weight:800;cursor:pointer;min-height:44px}
+.ask2 button.ask:disabled{opacity:.6;cursor:default}
+.ask2 #note{min-height:1.3em;font-weight:600;color:#c8d3e6}
+.ask2 [hidden]{display:none}
+.ask2 code{overflow-wrap:anywhere}"""
+V2_ASK_HTML = """<div class="ask2" id="anfrage">
+      <p class="kick">Anfrage</p>
+      <h3>Interesse? Frag unverbindlich an.</h3>
+      <p class="ask-n">Wähl ein Paket und schreib kurz, wofür du MoveEye brauchst. Du bekommst ein Angebot.</p>
+      <form id="ask" novalidate>
+        <label for="f-name">Dein Name</label><input id="f-name" name="name" autocomplete="name" maxlength="40">
+        <label for="f-topic">Worum geht es?</label>
+        <select id="f-topic"><option value="order">Anfrage fertiges Gerät</option><option value="q">Ich habe eine Frage</option><option value="advice">Beratung zum Aufstellen</option><option value="build">Bausatz oder Selbstbau</option></select>
+        <div id="f-pack-row"><label for="f-pack">Welches Paket?</label>
+        <select id="f-pack"><option value="basis">Basis – Kopf + Wärmebild</option><option value="komplett">Komplett – mit Weitwinkel, Ton und Sensoren</option><option value="autark">Autark – mit Akku und Ladequelle</option><option value="offen">Weiss ich noch nicht</option></select></div>
+        <label for="f-msg">Deine Nachricht</label><textarea id="f-msg" name="msg" required maxlength="1400"></textarea>
+        <p class="ask-n">Schreib dazu, wie du erreichbar bist, damit die Antwort ankommt.</p>
+        <button class="ask" type="submit">Senden</button>
+        <p class="ask-n" id="note" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <script>(function(){var t=document.getElementById("f-topic"),r=document.getElementById("f-pack-row");
+      function f(){if(t&&r)r.hidden=t.value!=="order";}if(t)t.addEventListener("change",f);f();})();</script>"""
 
 
-def _639zzzzea_routes(app, reply, body):                     # + 639zzzzea: the vote (public) and its result (admin)
-    from flask import request, g
-
-    @app.route("/info/vote", methods=["POST"])
-    def info_vote():
-        if not CFG.get("info_page"):
-            return reply({"error": "closed"}, 404)
-        d = body()
-        if not isinstance(d, dict) or str(d.get("v")) not in ("1", "2"):
-            return reply({"error": "bad"}, 400)
-        try:                                                 # 4.86.1: one vote per device - with its «t» the device changes it
-            old_t = float(d.get("t") or 0)
-        except (TypeError, ValueError):
-            old_t = 0
-        if old_t and gv_rate_ok(request.remote_addr, kind="chg"):
-            e = gv_change(old_t, d.get("v"), d.get("c"))
-            if e:
-                return reply({"ok": True, "t": e["t"], "changed": True})
-        if not gv_rate_ok(request.remote_addr):
-            return reply({"error": "too many"}, 429)
-        e = gv_add(d.get("v"), d.get("c"))
-        return reply({"ok": True, "t": e["t"] if e else 0})
-
-    @app.route("/api/info_versionen", methods=["GET", "POST"])
-    def api_info_versionen():
-        lang = norm_lang(request.args.get("lang") or CFG.get("lang"))
-        if not gv_admin(g):
-            if (request.content_length or 0) < 1 << 20:
-                request.get_data()
-            return reply({"ok": False, "error": tr("Only the administrator can see the votes of the guest page.", lang)}, 403)
-        if request.method == "POST":
-            d = body() or {}
-            a = d.get("action")
-            if a == "standard" and str(d.get("v")) in ("1", "2"):
-                CFG["info_standard"] = int(d["v"]); save_settings()
-                log_event("sys", f"Guest page: guests see version {CFG['info_standard']} first")
-            elif a == "uncomment":                           # 🗑 at a comment: only the comment, the vote still counts
-                try:
-                    gv_uncomment(float(d.get("t")))
-                except (TypeError, ValueError):
-                    return reply({"ok": False, "error": "bad"}, 400)
-            elif a == "clear":
-                n = gv_delete(None); log_event("sys", f"Guest page: {n} votes deleted")
-            else:
-                return reply({"ok": False, "error": "bad"}, 400)
-        return reply(gv_state())
+def _if_v2_anfrage(h, ver):                                   # INFO_FILTERS (620): v2 - the enquiry form in the page itself
+    if ver != 2 or 'id="anfrage"' in h:
+        return h
+    h2 = V2_ASK_RE.sub(lambda m: V2_ASK_HTML, h, count=1)
+    if h2 == h:                                              # the button is not there (a new page): the form at the end of «Pakete»
+        i = h.find('id="pakete"'); j = h.find("</section>", i) if i >= 0 else -1
+        k = h.rfind("</div>", i, j) if j > 0 else -1
+        if k < 0:
+            return h
+        h2 = h[:k] + V2_ASK_HTML + "\n  " + h[k:]
+    h2 = re.sub(r'/info/\?v=[12](?=[#"])', "", h2)              # no switch any more: «/info/?v=1#…» -> «#…»
+    return h2.replace("</head>", '<style id="v2-ask-css">' + V2_ASK_CSS + "</style></head>", 1)
 
 
-ROUTE_HOOKS.append(_639zzzzea_routes)
+INFO_FILTERS.append(_if_v2_anfrage)
 
-
-# ---- the card «Product page for guests» (Werkzeuge, 460): standard version, links, votes ------------------------------------------
-GV_TOOLS_JS = r"""
+V2_ASK_JS = r"""
 (function () {
-  let GK = "";
-  const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
-  async function gvLoad() {
-    let j = null; try { j = await (await fetch("/api/info_versionen", {cache: "no-store"})).json(); } catch (e) {}
-    if (j && j.ok) gvPaint(j);
-    setTimeout(gvLoad, (typeof SEL !== "undefined" && SEL === "info") ? 8000 : 60000);
-  }
-  async function gvSet(d) {
-    const r = await fetch("/api/info_versionen", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({lang: LANG}, d))})
-      .then(x => x.json()).catch(() => null);
-    if (r && r.ok) { GK = ""; gvPaint(r); } else if (r && r.error) alert(r.error);
-  }
-  function gvPaint(j) {
-    const box = document.getElementById("gv-box"); if (!box) return;
-    const key = JSON.stringify([j.standard, j.has_v2, j.total, j.counts, j.comments.length, j.comments[0] && j.comments[0].t, LANG]);
-    if (key === GK) return; GK = key; box.textContent = "";
-    box.appendChild(E("h3", "", "🗳 " + t("Guest page: two versions")));
-    box.appendChild(E("div", "mut", t("Guests see the version chosen here first; the other stays reachable with a small switch at the top and bottom of the page. Guests can vote which version they like better (optional comment) - only you see the result.")));
-    if (!j.has_v2) { box.appendChild(E("div", "mut", t("Version 2 needs the additional data (update)."))); }
-    const row = E("label", "opt"); row.style.marginTop = "8px"; row.appendChild(E("span", "", t("Guests see first")));
-    const sel = E("select"); sel.id = "gv-std";
-    [["2", t("Version 2 (new)")], ["1", t("Version 1 (so far)")]].forEach(([v, n]) => { const o = E("option", "", n); o.value = v; sel.appendChild(o); });
-    sel.value = String(j.standard); sel.onchange = () => gvSet({action: "standard", v: sel.value}); row.appendChild(sel); box.appendChild(row);
-    const ln = E("div", ""); ln.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin:8px 0";
-    [["1", t("Open version 1")], ["2", t("Open version 2")]].forEach(([v, n]) => { const a = E("a", "btn sec", "🔗 " + n); a.href = "/info/?v=" + v; a.target = "_blank"; a.id = "gv-open" + v; ln.appendChild(a); });
-    box.appendChild(ln);
-    const n1 = +j.counts["1"] || 0, n2 = +j.counts["2"] || 0, all = n1 + n2;
-    box.appendChild(E("h3", "", "📊 " + t("Votes") + " (" + all + ")"));
-    if (!all) box.appendChild(E("div", "mut", t("No votes yet.")));
-    else [[1, n1], [2, n2]].forEach(([v, n]) => {
-      const r = E("div", ""); r.id = "gv-n" + v; r.style.cssText = "display:grid;grid-template-columns:96px 1fr 64px;gap:8px;align-items:center;margin:4px 0";
-      const bar = E("div", ""); bar.style.cssText = "height:12px;border-radius:6px;background:var(--line);overflow:hidden";
-      const fill = E("div", ""); fill.style.cssText = "height:100%;background:var(--acc);width:" + Math.round(n / all * 100) + "%"; bar.appendChild(fill);
-      r.append(E("b", "", t("Version " + v)), bar, E("span", "", n + " · " + Math.round(n / all * 100) + " %")); box.appendChild(r);
-    });
-    box.appendChild(E("h3", "", "💬 " + t("Comments") + " (" + j.comments.length + ")"));
-    if (!j.comments.length) box.appendChild(E("div", "mut", t("No comments yet.")));
-    j.comments.forEach(m => {
-      const c = E("div", "gv-com"); c.style.cssText = "border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:start";
-      const tx = E("div", ""); tx.append(E("div", "mut", new Date(m.t * 1000).toLocaleString() + " · " + t("Version " + m.v)));
-      const p = E("div", "", m.c); p.style.whiteSpace = "pre-wrap"; p.style.overflowWrap = "anywhere"; tx.appendChild(p);
-      const del = E("button", "sec", "🗑"); del.type = "button"; del.title = del.ariaLabel = t("Delete the comment");
-      del.onclick = () => { if (confirm(t("Delete this comment? The vote still counts."))) gvSet({action: "uncomment", t: m.t}); };
-      c.append(tx, del); box.appendChild(c);
-    });
-    if (all) { const b = E("button", "sec", "🗑 " + t("Delete all votes")); b.type = "button"; b.id = "gv-clear"; b.style.marginTop = "8px";
-      b.onclick = () => { if (confirm(t("Delete all votes?"))) gvSet({action: "clear"}); }; box.appendChild(b); }
-  }
-  (async () => { for (let i = 0; i < 30 && !LANG; i++) await new Promise(r => setTimeout(r, 100)); gvLoad(); })();
+  var d = document, f = d.getElementById("ask"), msg = d.getElementById("f-msg"), note = d.getElementById("note");
+  if (!f || !msg) return;
+  var T = function (s) { return window.T2 ? window.T2(s) : s; };
+  d.addEventListener("submit", async function (ev) {
+    if (ev.target !== f) return;
+    ev.preventDefault();
+    var m = msg.value.trim(); if (!m) { note.textContent = T("Bitte zuerst eine Nachricht schreiben."); msg.focus(); return; }
+    var tp = d.getElementById("f-topic"), pk = d.getElementById("f-pack"), pr = d.getElementById("f-pack-row"), btn = f.querySelector("button[type=submit]");
+    var pack = pk && pr && !pr.hidden && pk.selectedOptions[0] ? pk.selectedOptions[0].textContent : "";
+    var body = {name: d.getElementById("f-name").value.trim(), topic: tp && tp.selectedOptions[0] ? tp.selectedOptions[0].textContent : "",
+                msg: (pack ? "[" + pack + "] " : "") + m};
+    if (btn) btn.disabled = true;
+    try {
+      var r = await fetch("/info/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+      note.textContent = T(r.ok ? "✓ Danke! Die Nachricht ist angekommen." : r.status === 429 ? "Zu viele Nachrichten – bitte später nochmals." : "Senden ging nicht – bitte später nochmals.");
+      if (r.ok) msg.value = "";
+    } catch (e) { note.textContent = T("Senden ging nicht – bitte später nochmals."); }
+    if (btn) btn.disabled = false;
+  });
 })();
 """
 
-_GV_TOOLS_ANCHOR = '<div id="info-box" style="margin-top:10px"></div>'
+
+def _if_v2_anfrage_dev(h, ver):                               # INFO_FILTERS + INFO_WEB_SKIP: sending and the contact address (device)
+    if ver != 2 or 'id="ask"' not in h or "v2-ask-js" in h:
+        return h
+    import html as _html
+    mail = str(CFG.get("info_mail") or "").strip()
+    if mail:
+        h = h.replace('<button class="ask" type="submit">', '<p class="ask-n" id="ask-mail">Oder direkt per E-Mail: <code id="mail">'
+                      + _html.escape(mail) + '</code></p>\n        <button class="ask" type="submit">', 1)
+    js = '<script id="v2-ask-js">' + V2_ASK_JS + "</script>"
+    return h.replace("</body>", js + "</body>", 1) if "</body>" in h else h + js
 
 
-def _pf_639zzzzea(out, active, page):                       # PAGE_FILTERS (510): the card in Werkzeuge → Produktseite für Gäste
-    if _GV_TOOLS_ANCHOR in out and 'id="gv-box"' not in out:
-        out = out.replace(_GV_TOOLS_ANCHOR, _GV_TOOLS_ANCHOR + '<div id="gv-box" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px"></div>', 1)
-        de = {k: DE.get(k, v[0]) for k, v in _HX_GV.items()}
-        out = out.replace("</body>", "<script>Object.assign(I18N.de, " + json.dumps(de, ensure_ascii=False).replace("</", "<\\/") + ");"
-                          + GV_TOOLS_JS + "</script></body>", 1)
-    return out
+INFO_FILTERS.append(_if_v2_anfrage_dev)
+INFO_WEB_SKIP.add(_if_v2_anfrage_dev)
 
 
-PAGE_FILTERS.append(_pf_639zzzzea)
+# ---- the switch «Besucherseite: Version 1 verwenden» (Einstellungen › System & Updates › Entwickler, card Homepage, 639zzzzzzzzz) --
+def info_v1_on():
+    return str(CFG.get("info_standard") or 2) == "1"
 
-# ---- texts (English key: Deutsch, français, italiano, rumantsch) -----------------------------------------------------------------
+
+def info_v1_set(on):
+    """the admin's switch: on = /info/ and the homepage show version 1 (info_standard 1), off = version 2 (factory) -> (ok, reason)"""
+    CFG["info_standard"] = 1 if on else 2
+    save_settings()
+    log_event("sys", "Guest page: version %d (switch «use version 1» %s)" % (CFG["info_standard"], "on" if on else "off"))
+    return True, ""
+
+
 _HX_GV = {
-    "Guest page: two versions": ("Gästeseite: zwei Versionen", "Page des invités : deux versions", "Pagina per gli ospiti: due versioni",
-                                 "Pagina per giasts: duas versiuns"),
-    "Guests see the version chosen here first; the other stays reachable with a small switch at the top and bottom of the page. Guests can vote which version they like better (optional comment) - only you see the result.": (
-        "Gäste sehen zuerst die hier gewählte Version; die andere bleibt über einen kleinen Umschalter oben und unten auf der Seite erreichbar. Gäste können abstimmen, welche Version ihnen besser gefällt (Kommentar freiwillig) – das Ergebnis siehst nur du.",
-        "Les invités voient d'abord la version choisie ici ; l'autre reste accessible par un petit lien en haut et en bas de la page. Les invités peuvent voter pour la version qu'ils préfèrent (commentaire facultatif) – toi seul vois le résultat.",
-        "Gli ospiti vedono prima la versione scelta qui; l'altra resta raggiungibile con un piccolo link in alto e in basso nella pagina. Gli ospiti possono votare quale versione preferiscono (commento facoltativo) – il risultato lo vedi solo tu.",
-        "Ils giasts vesan l'emprim la versiun tschernida qua; l'autra resta cuntanschibla cun in pitschen midader sisum e giudim la pagina. Ils giasts pon votar tge versiun che als plascha meglier (commentari facultativ) – il resultat vesas mo ti."),
-    "Version 2 needs the additional data (update).": ("Version 2 braucht die Zusatzdaten (Update).", "La version 2 a besoin des données supplémentaires (mise à jour).",
-                                                      "La versione 2 ha bisogno dei dati aggiuntivi (aggiornamento).", "La versiun 2 dovra las datas supplementaras (actualisaziun)."),
-    "Guests see first": ("Gäste sehen zuerst", "Les invités voient d'abord", "Gli ospiti vedono prima", "Ils giasts vesan l'emprim"),
-    "Version 2 (new)": ("Version 2 (neu)", "Version 2 (nouvelle)", "Versione 2 (nuova)", "Versiun 2 (nova)"),
-    "Version 1 (so far)": ("Version 1 (bisher)", "Version 1 (précédente)", "Versione 1 (finora)", "Versiun 1 (fin ussa)"),
-    "Version 1": ("Version 1", "Version 1", "Versione 1", "Versiun 1"),
-    "Version 2": ("Version 2", "Version 2", "Versione 2", "Versiun 2"),
-    "Open version 1": ("Version 1 öffnen", "Ouvrir la version 1", "Apri la versione 1", "Avrir la versiun 1"),
-    "Open version 2": ("Version 2 öffnen", "Ouvrir la version 2", "Apri la versione 2", "Avrir la versiun 2"),
-    "Votes": ("Abstimmung", "Votes", "Voti", "Vuschs"),
-    "No votes yet.": ("Noch keine Stimmen.", "Pas encore de votes.", "Ancora nessun voto.", "Anc naginas vuschs."),
-    "Comments": ("Kommentare", "Commentaires", "Commenti", "Commentaris"),
-    "No comments yet.": ("Noch keine Kommentare.", "Pas encore de commentaires.", "Ancora nessun commento.", "Anc nagins commentaris."),
-    "Delete the comment": ("Kommentar löschen", "Supprimer le commentaire", "Elimina il commento", "Stizzar il commentari"),
-    "Delete this comment? The vote still counts.": ("Diesen Kommentar löschen? Die Stimme zählt weiter.",
-                                                    "Supprimer ce commentaire ? Le vote compte toujours.",
-                                                    "Eliminare questo commento? Il voto conta ancora.",
-                                                    "Stizzar quest commentari? La vusch quinta vinavant."),
-    "Delete all votes": ("Alle Stimmen löschen", "Supprimer tous les votes", "Elimina tutti i voti", "Stizzar tut las vuschs"),
-    "Delete all votes?": ("Alle Stimmen und Kommentare löschen?", "Supprimer tous les votes et commentaires ?", "Eliminare tutti i voti e i commenti?",
-                          "Stizzar tut las vuschs ed ils commentaris?"),
-    "Only the administrator can see the votes of the guest page.": (
-        "Nur der Administrator sieht die Abstimmung der Gästeseite.", "Seul l'administrateur voit les votes de la page des invités.",
-        "Solo l'amministratore vede i voti della pagina per gli ospiti.", "Mo l'administratur vesa las vuschs da la pagina per giasts."),
+    "Visitor page: use version 1": ("Besucherseite: Version 1 verwenden", "Page des visiteurs : utiliser la version 1",
+                                    "Pagina per i visitatori: usa la versione 1", "Pagina per visitaders: utilisar la versiun 1"),
 }
 hx_register(_HX_GV)
 
 # ---- the manual: one point at the end of the chapter «System» (all five languages) ---------------------------------------------
 GV_HELP_HTML = r"""
-de|<li>👋 <b>Gästeseite in zwei Versionen (ab 4.81.0):</b> <code>/info/</code> zeigt Gästen ab Werk die neue Seite (Version 2, mit eigenen Beispielbildern, in fünf Sprachen); die bisherige Seite (Version 1, mit den Paketen und dem Anfrage-Formular) bleibt über einen kleinen Umschalter oben und unten erreichbar, direkt mit <code>/info/?v=1</code> bzw. <code>/info/?v=2</code>. Unten auf beiden Seiten fragt ein Kasten «Welche Version gefällt dir besser?» (ab Werk zugeklappt, die Zeile antippen; Kommentar freiwillig, höchstens 500 Zeichen). Gespeichert werden nur Zeit, Wahl und Kommentar – nie Name oder IP-Adresse; höchstens 3 Stimmen pro Gerät und Stunde. Werkzeuge → «Produktseite für Gäste»: welche Version Gäste zuerst sehen, Zähler und Kommentare (nur der Administrator; 🗑 löscht nur den Kommentar, die Stimme zählt weiter; «Alle Stimmen löschen»). Eigene Fotos gibt es je Version getrennt (Mehr → Homepage → «Produktseite: Bilder», oben Version wählen).</li>
-en|<li>👋 <b>Guest page in two versions (from 4.81.0):</b> by default <code>/info/</code> shows guests the new page (version 2, with its own example pictures, in five languages); the previous page (version 1, with the packages and the enquiry form) stays reachable with a small switch at the top and bottom, directly with <code>/info/?v=1</code> or <code>/info/?v=2</code>. At the bottom of both pages a box asks «Which version do you like better?» (closed by default, tap the line; comment optional, at most 500 characters). Only the time, the choice and the comment are stored – never a name or an IP address; at most 3 votes per device and hour. Tools → «Product page for guests»: which version guests see first, counts and comments (administrator only; 🗑 deletes only the comment, the vote still counts; «Delete all votes»). Own photos are kept separately per version (More → Homepage → «Product page: pictures», choose the version at the top).</li>
-fr|<li>👋 <b>Page des invités en deux versions (dès 4.81.0) :</b> par défaut, <code>/info/</code> montre aux invités la nouvelle page (version 2, avec ses propres images d'exemple, en cinq langues) ; l'ancienne page (version 1, avec les formules et le formulaire de demande) reste accessible par un petit lien en haut et en bas, directement avec <code>/info/?v=1</code> ou <code>/info/?v=2</code>. En bas des deux pages, un encadré demande «Quelle version préfères-tu ?» (replié par défaut, toucher la ligne ; commentaire facultatif, 500 caractères au maximum). Seuls l'heure, le choix et le commentaire sont enregistrés – jamais de nom ni d'adresse IP ; au maximum 3 votes par appareil et par heure. Outils → «Page produit pour les invités» : quelle version les invités voient d'abord, compteurs et commentaires (administrateur seulement ; 🗑 supprime seulement le commentaire, le vote compte toujours ; «Supprimer tous les votes»). Les photos personnelles sont séparées par version (Plus → Page d'accueil → «Page produit : images», choisir la version en haut).</li>
-it|<li>👋 <b>Pagina per gli ospiti in due versioni (da 4.81.0):</b> di serie <code>/info/</code> mostra agli ospiti la nuova pagina (versione 2, con le sue immagini d'esempio, in cinque lingue); la pagina precedente (versione 1, con i pacchetti e il modulo di richiesta) resta raggiungibile con un piccolo link in alto e in basso, direttamente con <code>/info/?v=1</code> o <code>/info/?v=2</code>. In fondo a entrambe le pagine un riquadro chiede «Quale versione ti piace di più?» (chiuso di serie, toccare la riga; commento facoltativo, al massimo 500 caratteri). Vengono salvati solo ora, scelta e commento – mai nome o indirizzo IP; al massimo 3 voti per dispositivo e ora. Strumenti → «Pagina prodotto per gli ospiti»: quale versione vedono prima gli ospiti, conteggi e commenti (solo l'amministratore; 🗑 elimina solo il commento, il voto conta ancora; «Elimina tutti i voti»). Le foto proprie sono separate per versione (Altro → Homepage → «Pagina prodotto: immagini», scegliere la versione in alto).</li>
-rm|<li>👋 <b>Pagina per giasts en duas versiuns (a partir da 4.81.0):</b> sco standard mussa <code>/info/</code> als giasts la pagina nova (versiun 2, cun atgens maletgs d'exempel, en tschintg linguas); la pagina fin ussa (versiun 1, cun ils pachets ed il formular da dumonda) resta cuntanschibla cun in pitschen midader sisum e giudim, directamain cun <code>/info/?v=1</code> u <code>/info/?v=2</code>. Giudim sin omaduas paginas dumonda ina chascha «Tge versiun ta plascha meglier?» (sco standard serrada, tutgar la lingia; commentari facultativ, maximalmain 500 caracters). Memorisà vegnan mo l'ura, la tscherna ed il commentari – mai in num u ina adressa IP; maximalmain 3 vuschs per apparat ed ura. Utensils → «Pagina da product per giasts»: tge versiun che giasts vesan l'emprim, dumbraders e commentaris (mo l'administratur; 🗑 stizza mo il commentari, la vusch quinta vinavant; «Stizzar tut las vuschs»). Atgnas fotografias èn separadas per versiun (Dapli → Pagina d'entrada → «Pagina da product: maletgs», tscherner sisum la versiun).</li>
+de|<li>👋 <b>Gästeseite (ab 19.12.2026 nur noch Version 2):</b> <code>/info/</code> und die Besucherseite auf der Homepage zeigen dieselbe Seite – die neue Seite (Version 2) mit Beispielbildern, Paketen und Anfrage-Formular, in fünf Sprachen. Es gibt keinen Umschalter und keine Abstimmung mehr. Die bisherige Seite (Version 1) bleibt im Programm: Einstellungen › System &amp; Updates › Entwickler › Homepage › «Besucherseite: Version 1 verwenden» (ab Werk aus, nur der Administrator) zeigt auf <code>/info/</code> und auf der Homepage wieder Version 1. Eigene Fotos gibt es je Version getrennt («Produktseite: Bilder», oben Version wählen).</li>
+en|<li>👋 <b>Guest page (from 19.12.2026 only version 2):</b> <code>/info/</code> and the visitor page on the homepage show the same page – the new page (version 2) with example pictures, packages and the enquiry form, in five languages. There is no switch and no vote any more. The previous page (version 1) stays in the program: Settings › System &amp; updates › Developer › Homepage › «Visitor page: use version 1» (off by default, administrator only) shows version 1 again on <code>/info/</code> and on the homepage. Own photos are kept separately per version («Product page: pictures», choose the version at the top).</li>
+fr|<li>👋 <b>Page des invités (dès le 19.12.2026 seulement la version 2) :</b> <code>/info/</code> et la page des visiteurs sur le site web montrent la même page – la nouvelle page (version 2) avec images d'exemple, formules et formulaire de demande, en cinq langues. Il n'y a plus de lien pour changer de version ni de vote. L'ancienne page (version 1) reste dans le programme : Réglages › Système &amp; mises à jour › Développeur › Page d'accueil › «Page des visiteurs : utiliser la version 1» (désactivé par défaut, administrateur seulement) remontre la version 1 sur <code>/info/</code> et sur le site web. Les photos personnelles sont séparées par version («Page produit : images», choisir la version en haut).</li>
+it|<li>👋 <b>Pagina per gli ospiti (dal 19.12.2026 solo la versione 2):</b> <code>/info/</code> e la pagina per i visitatori sulla homepage mostrano la stessa pagina – la nuova pagina (versione 2) con immagini d'esempio, pacchetti e modulo di richiesta, in cinque lingue. Non ci sono più il link per cambiare versione né la votazione. La pagina precedente (versione 1) resta nel programma: Impostazioni › Sistema &amp; aggiornamenti › Sviluppatore › Homepage › «Pagina per i visitatori: usa la versione 1» (disattivato di serie, solo l'amministratore) mostra di nuovo la versione 1 su <code>/info/</code> e sulla homepage. Le foto proprie sono separate per versione («Pagina prodotto: immagini», scegliere la versione in alto).</li>
+rm|<li>👋 <b>Pagina per giasts (a partir dals 19.12.2026 mo la versiun 2):</b> <code>/info/</code> e la pagina per visitaders sin la pagina d'internet mussan la medema pagina – la pagina nova (versiun 2) cun maletgs d'exempel, pachets e formular da dumonda, en tschintg linguas. I na dat nagin midader e nagina votaziun pli. La pagina fin ussa (versiun 1) resta en il program: Parameters › Sistem &amp; actualisaziuns › Sviluppader › Pagina d'entrada › «Pagina per visitaders: utilisar la versiun 1» (sco standard deactivà, mo l'administratur) mussa puspè la versiun 1 sin <code>/info/</code> e sin la pagina d'internet. Atgnas fotografias èn separadas per versiun («Pagina da product: maletgs», tscherner sisum la versiun).</li>
 """
 
 
@@ -1000,7 +701,7 @@ def _help_gv(doc, lang):
         li = None
     i = doc.find('<section id="system"')
     j = doc.find("</section>", i) if i >= 0 else -1
-    if not li or j < 0 or "/info/?v=1" in doc[i:j]:
+    if not li or j < 0 or li in doc[i:j]:
         return doc
     k = doc.rfind("</ul>", i, j)
     return doc[:k] + li + doc[k:] if k >= 0 else doc[:j] + "<ul>" + li + "</ul>" + doc[j:]
@@ -1016,62 +717,50 @@ for _L in ("fr", "it", "rm"):
 
 # ---- self-test (only for --self-test) ----------------------------------------------------------------------------------------------
 def produktseite_abstimmung_selftest():
-    import tempfile as _tf
     assert _if_v2_breit in INFO_FILTERS and _if_v2_breit("<head></head>", 2).count('id="v2-breit"') == 1 \
         and _if_v2_breit("<head></head>", 1) == "<head></head>", "639zzzzea: v2 breit (nur v2, einmal)"
-    global DATA_DIR
-    old, old_std = DATA_DIR, CFG.get("info_standard")
-    d = _tf.mkdtemp(prefix="mw_gv_")
+    assert all(len(v) == 4 and all(v) for v in INFO2_TX.values()), "v2: every text in fr, it, rm, en"
+    for k in re.findall(r'T\("([^"]+)"\)', V2_ASK_JS):
+        assert k in INFO2_TX, "v2 enquiry: text without translation: " + k
+    assert _if_v2_anfrage_dev in INFO_WEB_SKIP and _if_v2_anfrage in INFO_FILTERS and _if_v2_anfrage not in INFO_WEB_SKIP
+    assert "/info/" not in V2_ASK_HTML and "/info/ask" in V2_ASK_JS, "the form itself has no address of MoveEye"
+    old_std, old_mail = CFG.get("info_standard"), CFG.get("info_mail")
     try:
-        DATA_DIR = d
-        assert all(len(v) == 4 and all(v) for v in INFO2_TX.values()), "v2: every text in fr, it, rm, en"
+        CFG["info_mail"] = "selbsttest@example.invalid"
+        CFG["info_standard"] = 2
+        assert info_ver() == (2 if INFO2_HTML_GZ else 1) and info_ver("x") == info_ver() and not info_v1_on(), "factory: version 2"
         if INFO2_HTML_GZ:
             import gzip as _gz, base64 as _b64
             raw = _gz.decompress(_b64.b64decode(INFO2_HTML_GZ)).decode("utf-8")
             for k in re.findall(r"T2\('([^']+)'", raw):
                 assert k in INFO2_TX, "v2: T2 text without translation: " + k
-            CFG["info_standard"] = 2
-            h2 = info_html(); h1 = info_html(1)
-            assert "window.MW2TX=" in h2 and 'id="lng2"' in h2 and "__VER__" not in h2 and "var VER = 2" in h2, "v2 with languages and vote"
-            assert all(b in h1 for _a, b in GV_V1_FOOT) and h1.count("ausser dem, was du freiwillig") == 1, "footer of v1 names the vote (de, en, fr, it)"
-            assert "window.MW2TX=" not in h1 and "var VER = 1" in h1 and 'id="ask"' in h1, "v1 with vote, without the dictionary"
-            assert 'aria-expanded="false"' in h2 and '<div class="gv-bd" id="gv-bd" hidden>' in h2, "vote box closed by default"
-            assert "ausser dem, was du freiwillig bei der Abstimmung angibst" in h2 and 'id="pakete"' in h2 and 'href="/info/?v=1#kontakt"' in h2 and "data-mw-exit" in h2 and "data-mw-exit" in h1, "packages in v2 (4.86.1), enquiry form of v1, ✕ on both"
-            CFG["info_standard"] = 1; assert "var VER = 1" in info_html(), "standard 1"
-            assert "var VER = 2" in info_html(2), "?v=2"
+            h2 = info_html()
+            assert "window.MW2TX=" in h2 and 'id="lng2"' in h2 and "data-mw-exit" in h2, "v2 with languages and ✕"
+            assert 'id="gv' not in h2 and "/info/vote" not in h2 and "Welche Version gefällt dir besser" not in h2 \
+                and V2_FOOT[0] not in h2 and "/info/?v=" not in h2, "no switch, no vote"
+            assert h2.count('id="ask"') == 1 and 'id="anfrage"' in h2 and 'id="pakete"' in h2 and "/info/ask" in h2 \
+                and "selbsttest@example.invalid" in h2 and V2_FOOT[1] in h2, "v2: packages, enquiry form (sending, address), footer"
+            for k in re.findall(r">([^<>\n]+?)</(?:option|label|h3|button|p)>", V2_ASK_HTML):
+                assert k.strip() in INFO2_TX, "v2 enquiry: text without translation: " + k
+            w = info_html(web=True)
+            assert w.count('id="ask"') == 1 and "/info/ask" not in w and "selbsttest@example.invalid" not in w and "/info/bild" not in w \
+                and "/info/?v=" not in w and "window.MW2TX=" in w, "v2 for the web space: form without sending, no address, no own pictures"
+            CFG["info_standard"] = 1
+            assert info_v1_on() and info_ver() == 1 and 'id="ask"' in info_html() and "window.MW2TX=" not in info_html(), "switch: version 1"
+            assert info_v1_set(False)[0] and CFG["info_standard"] == 2 and info_ver() == 2, "switch off: version 2"
             for k in PB_SLOTS:
                 assert pbild_default(k, 2), "v2: example picture " + k
             assert pbild_default("tag", 2)[0] != pbild_default("tag", 1)[0], "v2 has the new pictures, v1 its own"
-        assert gv_add(3) is None and gv_add("x") is None
-        e = gv_add(2, "Super <b>Seite</b>\x07" + "x" * 900)
-        assert e and e["v"] == 2 and "<" not in e["c"] and "\x07" not in e["c"] and len(e["c"]) == GV_COMMENT_MAX and set(e) == {"t", "v", "c"}
-        gv_add(1, ""); gv_add(1, "gut")
-        s = gv_state(); assert s["counts"] == {"1": 2, "2": 1} and s["total"] == 3 and len(s["comments"]) == 2
-        raw = open(gv_path(), encoding="utf-8").read(); assert "127.0.0.1" not in raw and "ip" not in raw, "no IP stored"
-        assert gv_uncomment(e["t"]) and gv_state()["counts"]["2"] == 1 and len(gv_state()["comments"]) == 1, "only the comment goes"
-        gv_delete(e["t"]); assert gv_state()["counts"]["2"] == 0
-        gv_delete(None); assert gv_state()["total"] == 0
-        _GV_RATE.clear(); now = time.time()
-        assert all(gv_rate_ok("1.2.3.4", now) for _ in range(GV_RATE_ONE)) and not gv_rate_ok("1.2.3.4", now), "one vote per device and hour"
-        assert gv_rate_ok("1.2.3.4", now + 3601), "after an hour again"
-        assert all(not k.startswith("1.2") for k in _GV_RATE), "only a hash in memory"
-        _GV_RATE.clear(); _GV_RATE_C.clear()
-        e = gv_add(1, "erst v1")                             # 4.86.1: one vote per device, changeable with its «t»
-        n0 = len(gv_load())
-        e2 = gv_change(e["t"], 2, "doch v2")
-        assert e2 and e2["t"] == e["t"] and e2["v"] == 2 and len(gv_load()) == n0 and set(e2) == {"t", "v", "c"}, "change the own vote"
-        assert gv_change(12345.0, 1) is None and gv_change(e["t"], 7) is None, "change: unknown t / wrong choice"
-        assert all(gv_rate_ok("5.6.7.8", now, kind="chg") for _ in range(GV_RATE_CHG)) and not gv_rate_ok("5.6.7.8", now, kind="chg"), "changes limited"
-        assert GV_RATE_ONE == 1 and gv_rate_ok("5.6.7.8", now), "changes apart from the one vote"
-        _GV_RATE.clear(); _GV_RATE_C.clear()
         assert all(DE.get(k) and all(TRX[L].get(k) for L in ("fr", "it", "rm")) for k in _HX_GV), "texts in 5 languages"
-        assert "/info/?v=1" in HELP_PAGE and all("/info/?v=1" in (HELP_X.get(L) or "/info/?v=1") for L in ("fr", "it", "rm")), "manual"
+        li = dict(x.split("|", 1) for x in GV_HELP_HTML.strip().split("\n") if "|" in x)
+        assert sorted(li) == ["de", "en", "fr", "it", "rm"] and li["de"] in HELP_PAGE and li["en"] in HELP_PAGE \
+            and all(li[L] in HELP_X[L] for L in ("fr", "it", "rm") if HELP_X.get(L)), "manual (5 languages)"
+        assert "/info/?v=1" not in HELP_PAGE and "Welche Version gefällt dir besser" not in HELP_PAGE, "manual: no switch, no vote any more"
     finally:
-        DATA_DIR = old; CFG["info_standard"] = old_std
-        _GV_RATE.clear(); _GV_RATE_C.clear()
-        shutil.rmtree(d, ignore_errors=True)
+        CFG["info_standard"] = old_std; CFG["info_mail"] = old_mail
 
 
-SELFTEST_EXTRA.append(("Guest page in two versions: languages of v2, switch, vote without IP (639zzzzea)", produktseite_abstimmung_selftest))
+SELFTEST_EXTRA.append(("Guest page v2 only: languages, enquiry form, homepage without device parts, switch version 1 (639zzzzea)", produktseite_abstimmung_selftest))
 '''
-zd_exec(GV_PY and "\n" * 34 + GV_PY, "639zzzzea_produktseite_abstimmung.py")   # the line numbers are those of this file
+zd_exec(GV_PY and "\n" * 32 + GV_PY, "639zzzzea_produktseite_abstimmung.py")   # the line numbers are those of this file
+

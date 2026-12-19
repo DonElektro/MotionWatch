@@ -13,7 +13,8 @@ Beim Packen kommt dazu, was MoveEye an der Seite braucht (alles idempotent, eine
     deutsche Einträge - sonst Abbruch),
   * kleine Haken im Skript der Seite: Texte, die das Skript selbst schreibt, laufen über T2() (Wörterbuch INFO2_TX, Teil
     639zzzzea, wird erst auf dem Gerät eingesetzt); beim Sprachwechsel (Ereignis «mw-lang») schreibt die Seite sie neu,
-  * Pakete: ab 4.86.1 in v2 selbst (#pakete, Besitzer 13.12.2026); das Anfrage-Formular bleibt in der bisherigen Seite (/info/?v=1#kontakt).
+  * Pakete: ab 4.86.1 in v2 selbst (#pakete, Besitzer 13.12.2026); das Anfrage-Formular setzt ab 19.12.2026 MoveEye selbst ein
+    (Teil 639zzzzea ersetzt den Link /info/?v=1#kontakt durch das Formular, die Fusszeile ohne Abstimmung) – die gepackte Seite bleibt gleich.
 gzip ohne Zeitstempel (mtime 0): dieselbe Seite gibt Byte für Byte dasselbe Literal.
 """
 import base64, gzip, json, os, re, sys
@@ -28,11 +29,12 @@ SLOTS = ("tag", "nacht", "damals", "jetzt", "live", "app_kamera", "app_live", "a
 LIT_RE = re.compile(r'^INFO2_HTML_GZ = \(  # (.*)\n((?:    "[A-Za-z0-9+/=]*"\n)*    "[A-Za-z0-9+/=]*"\))\n', re.M)
 KOPF = '''#@ MoveEye – Teil 620a: Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer 13.12.2026). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: homepage, programm
-#@ Einstieg: INFO2_HTML_GZ (gzip + base64; gelesen von info_html(2), Teil 620; Wörterbuch, Abstimmung und Umschalter: 639zzzzea)
+#@ Einstieg: INFO2_HTML_GZ (gzip + base64; gelesen von info_html(2), Teil 620; Wörterbuch, Anfrage-Formular und Fusszeile: 639zzzzea)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/gaesteseite_v2_test.py, produktseite_abstimmung_selftest
-#@ Entscheide: Zwei Gästeseiten parallel, ab Werk v2, v1 über den Umschalter; v2 mit den neuen Bildern fest als Vorlage (Besitzer 13.12.2026)
+#@ Entscheide: v2 mit den neuen Bildern fest als Vorlage (Besitzer 13.12.2026); ab 19.12.2026 die einzige Gästeseite auf /info/ und der
+#@    Homepage (v1 nur mit dem Schalter im Entwickler, Besitzer 19.12.2026)
 # ---- die neue Gästeseite (v2), mit den neuen Bildern des Besitzers als Beispiele (9 Bildplätze data-pb). Gepackt mit
 # werkzeuge/info_seite_v2_packen.py (nie von Hand ändern; --aus zum Ansehen). Ein grosses Literal auf oberster Ebene: bauen.py legt
 # es in die Zusatz-ZIP. Fehlt die ZIP, ist es leer und /info/ zeigt die bisherige Seite (v1). ----

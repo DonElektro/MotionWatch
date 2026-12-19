@@ -60,7 +60,7 @@
 #     die erste Sim-Nummer, die es im Browser hat; gezeigt wird nur, was der veröffentlichte Browser-Simulator (signiert,
 #     SIM3D_WEB) schon kann. Kapitel 4 = eine Zeile dort.
 #   * Neue Kachel «ℹ️ Besucherseite» → Info/ und ein vierter Teil mit Schalter «Besucherseite (Info/)» (hp_info_on, ab Werk an):
-#     die Produktseite von /info/ (Teil 620, ohne die eigenen Kamerabilder von 639zzzze und ohne die Kontaktadresse) als
+#     die Seite, die /info/ zeigt (ab 19.12.2026 dieselbe: v2, v1 nur mit dem Schalter; ohne Geräteteile, ohne Kontaktadresse) als
 #     Info/index.html. Auf dem Webspace gibt es kein MoveEye dahinter: der Knopf «✕» (data-mw-exit) ist versteckt, «Senden»
 #     heisst «Text kopieren» und legt die Anfrage in die Zwischenablage (HP_INFO_WEB_JS).
 # Entscheid des Besitzers (23.11.2026): seine eigenen Bilder der Produktseite (639zzzze, alle Bildplätze) kommen auch auf den
@@ -297,14 +297,19 @@ HP_INFO = "Info/index.html"                                 # the visitor page (
 _HP_INFO_CACHE = {}
 
 
+def hp_info_ver():
+    """19.12.2026 (owner): the homepage has the same page as /info/ - version 2, version 1 only with the switch in Entwickler"""
+    return info_ver("x") if "info_ver" in globals() else 1
+
+
 def hp_info_own():
-    """the own pictures of the product page for the web space: {slot: bytes} (empty when switched off or none)"""
+    """the own pictures of the product page (of the version /info/ shows) for the web space: {slot: bytes} (empty when switched off or none)"""
     if not CFG.get("hp_info_own") or "pbild_meta" not in globals():
         return {}
-    out = {}
-    for k in pbild_meta():
+    out, v = {}, hp_info_ver()
+    for k in pbild_meta(v):
         try:
-            with open(os.path.join(pbild_dir(), k + ".webp"), "rb") as f:
+            with open(os.path.join(pbild_dir(v), k + ".webp"), "rb") as f:
                 out[k] = f.read()
         except OSError:
             pass
@@ -312,22 +317,23 @@ def hp_info_own():
 
 
 def hp_info_page():
-    """the product page for the web space: the page of /info/ (620) without the device parts - no own camera pictures (639zzzze),
-    no contact address, no sender to /info/ask; HP_INFO_WEB_JS hides «✕» and turns «Send» into «Copy the text» -> bytes or b"" """
-    import base64
-    import gzip
-    src = INFO_HTML_GZ
+    """the product page for the web space: the page /info/ shows (620: info_html(web=True) - version 2, version 1 only with the
+    switch), same filters (languages of v2), without the device parts (INFO_WEB_SKIP) - no own pictures under /info/bild…, no
+    contact address, no sender to /info/ask; HP_INFO_WEB_JS hides «✕» and turns «Send» into «Copy the text» -> bytes or b"" """
+    ver = hp_info_ver()
+    src = globals().get("INFO2_HTML_GZ") if ver == 2 else INFO_HTML_GZ
     if not src:
         return b""
     own = hp_info_own()
-    key = (id(src), json.dumps({k: pbild_meta().get(k) for k in sorted(own)}, sort_keys=True) if own else "")
-    if _HP_INFO_CACHE.get("id") != key:                      # decompressed once per program run / change of the own pictures
+    key = (id(src), ver, json.dumps({k: pbild_meta(ver).get(k) for k in sorted(own)}, sort_keys=True) if own else "",
+           len(INFO_FILTERS) if "INFO_FILTERS" in globals() else 0)
+    if _HP_INFO_CACHE.get("id") != key:                      # built once per program run / change of version or own pictures
         try:
-            h = gzip.decompress(base64.b64decode(src)).decode("utf-8")
+            h = info_html(ver, web=True)
         except Exception:
             return b""
         if own:                                              # 23.11.2026: the owner's own pictures, next to the page (Info/bild/)
-            h = pbild_apply(h, "bild/")
+            h = pbild_apply(h, "bild/", ver)
         inj = '<style>[data-mw-exit]{display:none!important}</style>'
         h = h.replace("</head>", inj + "</head>", 1)
         h = h.replace("</body>", "<script>" + HP_INFO_WEB_JS + "</script></body>", 1) if "</body>" in h else h + "<script>" + HP_INFO_WEB_JS + "</script>"
@@ -1735,8 +1741,11 @@ def homepage_selftest():
         and '"mw.hp.ansicht.2"' in ix and 'v="t"' in HP_VIEW_JS, "30.11.2026 (Besitzer): homepage only «Text», switch hidden, new key"
     assert DEFAULTS.get("hp_info_on") is True and "hp_info_on" in USER_SETTINGS_DENY and hp_part("Info/index.html") == "info" and _hp_ours("Info/index.html")
     pg = hp_info_page().decode("utf-8")
-    assert not INFO_HTML_GZ or ("[data-mw-exit]{display:none!important}" in pg and "/info/ask" not in pg
+    assert not INFO_HTML_GZ or ("[data-mw-exit]{display:none!important}" in pg and "/info/ask" not in pg and "/info/bild" not in pg
                                  and "Text kopieren" in pg and "__MAIL__" not in pg and ("window.PB=" not in pg) == (not hp_info_own())), "visitor page for the web space"
+    if "info_ver" in globals() and globals().get("INFO2_HTML_GZ"):  # 19.12.2026 (owner): the homepage has the page of /info/ (v2; v1 only with the switch)
+        assert hp_info_ver() == info_ver("x") and ("window.MW2TX=" in pg) == (info_ver("x") == 2) and "/info/?v=" not in pg \
+            and 'id="gv' not in pg and 'id="ask"' in pg, "19.12.2026: homepage = the same guest page as /info/"
     assert DEFAULTS.get("hp_start_on") is False and "hp_start_on" in USER_SETTINGS_DENY, "start page: off by default, admin only"
     assert DEFAULTS.get("hp_funk_on") is True and DEFAULTS.get("hp_sim_on") is True and "hp_sim_on" in USER_SETTINGS_DENY, "funk / sim: on by default"
     assert hp_public_ok("https://moveeye.kevlaschef.com") == "https://moveeye.kevlaschef.com/" and not hp_public_ok("http://moveeye.kevlaschef.com/")

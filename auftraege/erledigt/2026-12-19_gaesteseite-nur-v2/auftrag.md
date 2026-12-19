@@ -42,3 +42,7 @@
   `werkzeuge/hp_nur_text_test.py`
 - `python3 werkzeuge/durchklicken.py --seiten /info/,/tools --geraete handy` (falls Browser-Tests eingerichtet)
 - Am Schluss Punkt für Punkt gegen die wörtlichen Entscheide oben prüfen und Abweichungen im Bericht melden.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-19_auftrag-2026-12-19_gaesteseite-nur-v2` · Kosten $8.3590 · 19.12.2026 14:01

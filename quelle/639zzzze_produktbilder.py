@@ -222,6 +222,7 @@ def _if_639zzzze(h, ver):                                   # INFO_FILTERS (620)
 
 
 INFO_FILTERS.append(_if_639zzzze)
+INFO_WEB_SKIP.add(_if_639zzzze)                               # 19.12.2026: the web space gets its own pictures as bild/… (639zzzh)
 
 
 def pbild_state(lang=None, ver=1):

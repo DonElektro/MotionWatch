@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""Test «Gästeseite in zwei Versionen» (Besitzer 13.12.2026; Teile 620, 620a, 639zzzze, 639zzzzea).
+"""Test «Gästeseite» – ab 19.12.2026 nur noch Version 2 (Besitzer 19.12.2026; vorher zwei Versionen mit Abstimmung, 13.12.2026;
+Teile 620, 620a, 639zzzze, 639zzzzea, Schalter in 639zzzzzzzzz).
 
 MoveEye (gebaute Datei, --demo --headless, eigener Daten-Ordner, Passwort, ein Benutzer «Nur ansehen») läuft auf 127.0.0.1:
-  * /info/ zeigt ab Werk v2 (Sprachwahl, Wörterbuch), /info/?v=1 die bisherige Seite (Formular), /info/?v=2 wieder v2;
-    der Administrator stellt den Standard um (Werkzeuge → Produktseite für Gäste, /api/info_versionen) – dann zeigt /info/ v1.
-  * Bilder: die Beispiele von v2 sind die neuen Bilder (andere als in v1); ein eigenes Foto für v2 erscheint nur auf v2
-    (/info/bild2/…), nie auf v1; «Zurück zum Beispiel».
-  * Abstimmung: /info/vote ohne Anmeldung (v1 / v2 + Kommentar), falsche Wahl → 400, eine Stimme pro Gerät (4.86.1: zweite → 429, ändern mit «t»); gespeichert
-    nur Zeit, Wahl, Kommentar (keine IP); Ergebnis nur für den Administrator (Gast «Nur ansehen» → 403, ohne Anmeldung → 401),
-    die Gästeseite zeigt nie einen Kommentar; 🗑 löscht nur den Kommentar (die Stimme zählt weiter), «alle löschen».
+  * /info/ zeigt v2 (Sprachwahl, Wörterbuch); «?v=1» / «?v=2» wirken nicht mehr (dieselbe Seite); kein Umschalter, keine
+    Abstimmung (/info/vote und /api/info_versionen weg); eine alte Datei gaesteseite/stimmen.json bleibt liegen.
+  * Schalter «Besucherseite: Version 1 verwenden» (/api/zentral, Karte Homepage in Entwickler, nur Administrator): an → /info/
+    zeigt v1, aus → wieder v2 (gespeichert als info_standard 2).
+  * Anfrage-Formular in v2 (statt Link auf v1): Senden an /info/ask, Kontaktadresse (info_mail) auf dem Gerät.
+  * Bilder: die Beispiele von v2 sind die neuen Bilder (andere als in v1); ein eigenes Foto für v2 erscheint auf /info/
+    (/info/bild2/…); «Zurück zum Beispiel».
   * --browser (Playwright, Handy 390 × 844 und PC 1280 × 900): v2 ohne JS-Fehler und ohne waagrechte Bildlaufleiste, «✕» da,
-    5 Sprachen (Überschriften, Fenster «Technik», «Alle Funktionen», kein deutscher Text übrig), Umschalter v2 → v1 → v2,
-    Abstimmung zugeklappt → aufklappen → abstimmen (bleibt offen), die Karte in Werkzeuge zeigt Zähler und Kommentar. --bilder ORDNER: Bildschirmfotos als JPG.
+    5 Sprachen (Überschriften, Fenster «Technik», «Alle Funktionen», Anfrage-Formular, kein deutscher Text übrig), Anfrage
+    senden (Handy), kein Umschalter / keine Abstimmung, die Karte in Werkzeuge ohne Abstimmung. --bilder ORDNER: Bildschirmfotos als JPG.
   * 4.85.1 Titelbild (Besitzer 13.12.2026: «da war am Anfang noch ein Bild, wo ich drauf tippen konnte. Wo ist das?»): der Hero
     «Hier wacht MoveEye.» ist sichtbar (Höhe > 200 px, Bild > 200 px, h1 sichtbar) – direkt /info/ und in der Hülle (Mehr → «Infoseite
     für Gäste», Rahmen ?fenster=1, 639zzzzx blendet sonst jeden <header> aus); Antippen geht (Mond 5× → Nordlicht, lang drücken auf
-    die Kamera → Nachtsicht / IR); v1 in der Hülle behält ihre Leiste (Sprachen, header.bar).
+    die Kamera → Nachtsicht / IR).
   * 4.85.1 Breite (Besitzer 13.12.2026, iPad: «Ich möchte, dass du den Platz auf der Seite hier auch ausnutzt»): iPad quer 1180 × 820,
     hoch 820 × 1180 und PC 1280 × 900 – Kartenreihen ohne seitliches Scrollen, alle Karten ganz sichtbar, Inhalt ≥ 80 % der Breite;
     Handy 390 bleibt wie bisher (Reihen zum Wischen).
@@ -51,8 +52,7 @@ H2_WAS = {"de": "Ein Auge für die Nacht.", "fr": "Un œil pour la nuit.", "it":
 TECHNIK = {"de": "Technik für Neugierige", "fr": "La technique pour les curieux", "it": "Tecnica per curiosi", "rm": "Tecnica per curius",
            "en": "Tech for the curious"}
 GRUPPE1 = {"de": "Erkennung", "fr": "Détection", "it": "Rilevamento", "rm": "Identificaziun", "en": "Detection"}
-GV_H = {"de": "Welche Version gefällt dir besser?", "fr": "Quelle version préfères-tu ?", "it": "Quale versione ti piace di più?",
-        "rm": "Tge versiun ta plascha meglier?", "en": "Which version do you like better?"}
+ASK_L = {"de": "Deine Nachricht", "fr": "Ton message", "it": "Il tuo messaggio", "rm": "Tia messadi", "en": "Your message"}   # 19.12.2026: form in v2
 
 
 def ok(bed, text):
@@ -156,14 +156,14 @@ def browser(base, out, req):
                 left = pg.evaluate("""(L) => { if (L === 'de') return []; const D = (window.MW2TX || {})[L] || {}, out = [];
                     const w = document.createTreeWalker(document.body, 4); let n;
                     while ((n = w.nextNode())) { const s = n.nodeValue.trim(); const p = n.parentElement;
-                      if (s && p && !p.closest('script,style,#gv,#gv-top') && D[s] && D[s] !== s) out.push(s); }
+                      if (s && p && !p.closest('script,style,#note,#mail') && D[s] && D[s] !== s) out.push(s); }
                     document.querySelectorAll('template').forEach(t => { const w2 = document.createTreeWalker(t.content, 4); let m;
                       while ((m = w2.nextNode())) { const s = m.nodeValue.trim(), q = m.parentElement;   // .af: drawn anew when it opens
                         if (s && !(q && q.closest('.af,.af-n')) && D[s] && D[s] !== s) out.push(s); } });
                     return out.slice(0, 5); }""", L)
                 ok(h2 == H2_WAS[L] and not left and pg.evaluate("document.documentElement.lang") == L,
                    "%s: Sprache %s – Überschrift «%s», kein deutscher Text übrig %s" % (dev, L, h2, left))
-                ok(pg.locator("#gv-h").text_content().strip() == GV_H[L], "%s: Abstimmung (Kopfzeile) auf %s" % (dev, L))
+                ok(pg.locator('label[for="f-msg"]').text_content().strip() == ASK_L[L], "%s: Anfrage-Formular auf %s" % (dev, L))
                 if dev == "handy" or L in ("de", "rm"):
                     pg.locator('.tile[data-t="technik"]').scroll_into_view_if_needed(); pg.locator('.tile[data-t="technik"]').click()
                     pg.wait_for_selector("#sh.open"); pg.wait_for_timeout(350)
@@ -177,44 +177,25 @@ def browser(base, out, req):
                     ok(GRUPPE1[L] in g1, "%s: «Alle Funktionen» auf %s («%s»)" % (dev, L, g1.strip()[:40]))
                     pg.locator(".sh-x").click(); pg.wait_for_timeout(400)
             pg.select_option("#lng2", "de"); pg.wait_for_timeout(200)
-            # switch v2 -> v1 -> v2
-            pg.locator("#gv-ta").click(); pg.wait_for_load_state(); pg.wait_for_timeout(1000)
-            ok("v=1" in pg.url and pg.locator("#ask").count() == 1 and pg.locator("#gv").count() == 1, "%s: Umschalter → v1 (Formular, Abstimmung)" % dev)
-            for L, w in (("fr", "sauf ce que tu indiques librement"), ("it", "tranne ciò che indichi"), ("en", "except what you choose"), ("de", "ausser dem, was du freiwillig")):
-                pg.locator('.langs button[data-lang="%s"]' % L).click(); pg.wait_for_timeout(150)
-                ok(w in pg.locator("footer").inner_text(), "%s: v1 Fusszeile auf %s nennt die Abstimmung" % (dev, L))
-            src1 = pg.evaluate("(document.getElementById('img-day')||{}).currentSrc||''")[:200]
-            ok(src1 and src1 != src2, "%s: v1 zeigt ihre bisherigen Bilder (andere als v2)" % dev)
-            pg.locator("#gv").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
-            ok(pg.locator("#gv-bd").is_hidden() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "false" and pg.locator("#gv-sw").is_visible(),
-               "%s: v1 – Abstimmung ab Werk zugeklappt, Umschalt-Link sichtbar" % dev)
-            shot(pg, "v1_%s_abstimmung_zu" % dev)
-            pg.locator("#gv-hd").click(); pg.wait_for_timeout(350)
-            ok(pg.locator("#gv-bd").is_visible() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "true", "%s: v1 – Kopfzeile klappt auf" % dev)
-            shot(pg, "v1_%s_abstimmung" % dev)
-            pg.locator("#gv-ta").click(); pg.wait_for_load_state(); pg.wait_for_timeout(800)
-            ok("v=2" in pg.url and pg.locator("#lng2").count() == 1, "%s: Umschalter → zurück zu v2" % dev)
-            ok(pg.locator("#pakete").count() == 1 and pg.locator('a[href="/info/?v=1#kontakt"]').count() == 1 and pg.locator('a[href="#pakete"]').count() >= 1,
-               "%s: Pakete in v2 (4.86.1), «Anfrage senden» öffnet das Formular in v1" % dev)
-            pg.locator("#gv").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
-            ok(pg.locator("#gv-bd").is_hidden() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "false"
-               and pg.locator("#gv-sw").is_visible() and pg.locator("#gv-h").is_visible(), "%s: v2 – Abstimmung ab Werk zugeklappt (nur Kopfzeile + Umschalt-Link)" % dev)
-            shot(pg, "v2_%s_abstimmung_zu" % dev)
-            pg.locator("#gv-hd").click(); pg.wait_for_timeout(350)
-            ok(pg.locator("#gv-bd").is_visible() and pg.locator("#gv-hd").get_attribute("aria-expanded") == "true", "%s: v2 – Kopfzeile klappt auf" % dev)
-            pg.locator("#gv-hd").click(); pg.wait_for_timeout(350)
-            ok(pg.locator("#gv-bd").is_hidden(), "%s: v2 – und wieder zu" % dev)
+            # 19.12.2026: only v2 - no switch, no vote; «?v=1» shows the same page; the enquiry form in v2
+            ok(pg.locator("#gv, #gv-top, #gv-sw, #gv-ta").count() == 0, "%s: kein Umschalter, keine Abstimmung" % dev)
+            ok(pg.locator("#pakete").count() == 1 and pg.locator("#anfrage #ask").count() == 1 and pg.locator('a[href*="?v="]').count() == 0,
+               "%s: Pakete und Anfrage-Formular in v2 (kein Link auf v1)" % dev)
+            pg.locator("#anfrage").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
+            ok(pg.locator("#f-msg").is_visible() and pg.locator("#ask button[type=submit]").is_visible() and pg.locator("#f-pack-row").is_visible(),
+               "%s: Formular sichtbar (Nachricht, Paket, Senden)" % dev)
+            pg.select_option("#f-topic", "q"); pg.wait_for_timeout(100)
+            ok(pg.locator("#f-pack-row").is_hidden(), "%s: «Ich habe eine Frage» → ohne Paket" % dev)
+            pg.select_option("#f-topic", "order"); pg.wait_for_timeout(100)
+            shot(pg, "v2_%s_anfrage" % dev)
             if dev == "handy":
-                pg.locator("#gv-hd").click(); pg.wait_for_timeout(350)
-                pg.locator('#gv .gv-b button[data-v="2"]').click()
-                pg.fill("#gv-c", "Browser-Kommentar v2 gefällt"); pg.locator("#gv-go").click(); pg.wait_for_timeout(800)
-                ok("Danke" in pg.locator("#gv-n").inner_text() and pg.locator("#gv-bd").is_visible(),
-                   "%s: Abstimmung im Browser angekommen, Kasten bleibt offen (%s)" % (dev, pg.locator("#gv-n").inner_text()))
-                ok(pg.locator("#gv-go").inner_text().strip() == "Stimme ändern", "%s: danach «Stimme ändern» (eine Stimme pro Gerät)" % dev)
-                pg.locator('#gv .gv-b button[data-v="2"]').click(); pg.fill("#gv-c", "Browser-Kommentar v2 gefällt")
-                pg.locator("#gv-go").click(); pg.wait_for_timeout(800)
-                ok("geändert" in pg.locator("#gv-n").inner_text(), "%s: Stimme ändern – «%s» (keine zweite Stimme)" % (dev, pg.locator("#gv-n").inner_text()))
-                shot(pg, "v2_%s_abstimmung" % dev)
+                pg.locator("#ask button[type=submit]").click(); pg.wait_for_timeout(300)
+                ok("Nachricht" in pg.locator("#note").inner_text(), "%s: leer senden → Hinweis «%s»" % (dev, pg.locator("#note").inner_text()))
+                pg.fill("#f-name", "Browser-Test"); pg.fill("#f-msg", "Browser-Anfrage v2"); pg.locator("#ask button[type=submit]").click(); pg.wait_for_timeout(900)
+                ok("Danke" in pg.locator("#note").inner_text() and pg.locator("#f-msg").input_value() == "",
+                   "%s: Anfrage gesendet (%s)" % (dev, pg.locator("#note").inner_text()))
+            pg.goto(base + "/info/?v=1"); pg.wait_for_selector("#lng2"); pg.wait_for_timeout(500)
+            ok(pg.locator("#lng2").count() == 1 and pg.locator("#gv").count() == 0, "%s: /info/?v=1 zeigt dieselbe Seite (v2)" % dev)
             ok(not errs, "%s: keine JS-Fehler %s" % (dev, errs[:3]))
             ctx.close()
         breite_pruefen(b, base, out)
@@ -235,15 +216,8 @@ def browser(base, out, req):
                 shot(pg, "v2_%s_huelle_titelbild" % dev)
                 hero_pruefen(pg, f, "%s Hülle" % dev)
                 shot(pg, "v2_%s_huelle_ir" % dev)
-                ok(not f.locator("#gv-top").is_visible() if f.locator("#gv-top").count() else True, "%s Hülle: Leiste «Version 1 / 2» ausgeblendet" % dev)
-                f.locator("#gv").scroll_into_view_if_needed(); f.locator("#gv-sw").click(); pg.wait_for_timeout(2000)   # 4.86.1: in der Hülle ist die Leiste «Version 1 / 2» aus (Besitzer 13.12.2026) – Wechsel über die Abstimmung
-                f1 = [x for x in pg.frames if "/info" in x.url]
-                f1 = f1[0] if f1 else None
-                bar = f1.evaluate("(() => { const h = document.querySelector('header.bar'); return h ? h.getBoundingClientRect().height : 0; })()") if f1 else 0
-                ok(f1 is not None and "v=1" in f1.url and bar > 30 and f1.locator('.langs button[data-lang="fr"]').is_visible(),
-                   "%s Hülle: v1 behält ihre Leiste mit den Sprachen (%s px)" % (dev, bar))
-                if f1:
-                    f1.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(300); shot(pg, "v1_%s_huelle_leiste" % dev)
+                ok(f.locator("#gv-top, #gv").count() == 0 and not f.locator("#close2").is_visible(),
+                   "%s Hülle: keine Leiste «Version 1 / 2», kein zweites ✕ (19.12.2026: nur v2)" % dev)
             # the almanac in the window: its own bar stays, without its ✕ / «‹ Mehr»
             pg.goto(base + "/more"); pg.wait_for_selector('a.mi[href="/almanach"]'); pg.wait_for_timeout(1200)
             pg.evaluate("document.querySelectorAll('#g2-ov,#g2-spot,#g2-bub').forEach(e => e.remove())")
@@ -270,11 +244,11 @@ def browser(base, out, req):
         ctx.add_init_script(LK_AUF); pg = ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(base + "/tools"); pg.wait_for_timeout(1500)
-        pg.evaluate("typeof pick === 'function' && pick('info')"); pg.wait_for_selector("#gv-box h3", timeout=15000); pg.wait_for_timeout(600)
-        txt = pg.locator("#gv-box").inner_text()
-        ok("Browser-Kommentar v2 gefällt" in txt and pg.locator("#gv-std").count() == 1 and pg.locator("#gv-n2").count() == 1,
-           "Werkzeuge: Karte mit Standard-Version, Zählern und Kommentar")
-        pg.locator("#gv-box").scroll_into_view_if_needed(); shot(pg, "admin_werkzeuge_handy")
+        pg.evaluate("typeof pick === 'function' && pick('info')"); pg.wait_for_selector("#info-box", state="attached", timeout=15000); pg.wait_for_timeout(1500)
+        txt = pg.locator("#info-box").inner_text()
+        ok(pg.locator("#gv-box, #gv-std").count() == 0 and "Browser-Anfrage v2" in txt,
+           "Werkzeuge: Karte ohne Abstimmung / Standard-Version, «Fragen von der Seite» mit der Anfrage aus dem Browser")
+        pg.locator("#info-box").scroll_into_view_if_needed(); shot(pg, "admin_werkzeuge_handy")
         ok(not errs, "Werkzeuge: keine JS-Fehler %s" % errs[:3])
         ctx.close(); b.close()
 
@@ -294,6 +268,9 @@ def main():
           "theme": "dark", "detection_on": False, "info_page": True,
           "users": [{"name": "gast", "hash": pwhash("gast-pw-123"), "role": "view"}]}
     json.dump({"cfg": st}, open(os.path.join(cfg, "motionwatch_settings.json"), "w"))
+    os.makedirs(os.path.join(cfg, "gaesteseite"))                 # 19.12.2026: the stored votes of the old vote stay where they are
+    STIMMEN = json.dumps([{"t": 1.0, "v": 2, "c": "alte Stimme"}])
+    open(os.path.join(cfg, "gaesteseite", "stimmen.json"), "w", encoding="utf-8").write(STIMMEN)
     with socket.socket() as sk:
         sk.bind(("127.0.0.1", 0)); port = sk.getsockname()[1]
     env = dict(os.environ, MOTIONWATCH_HOME=os.path.join(tmp, "home"), NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
@@ -332,10 +309,17 @@ def main():
         time.sleep(2)
         # which page
         h = req("/info/", auth=False)[2].decode()
-        ok("window.MW2TX=" in h and 'id="lng2"' in h and "var VER = 2" in h, "/info/ ohne Anmeldung: ab Werk v2 (Sprachen, Abstimmung)")
+        ok("window.MW2TX=" in h and 'id="lng2"' in h and 'id="gv' not in h and "/info/vote" not in h and "/info/?v=" not in h,
+           "/info/ ohne Anmeldung: v2 (Sprachen), ohne Umschalter und Abstimmung")
         h1 = req("/info/?v=1", auth=False)[2].decode()
-        ok('id="ask"' in h1 and "window.MW2TX=" not in h1 and "var VER = 1" in h1 and 'id="gv-css"' in h1, "/info/?v=1: bisherige Seite mit Abstimmung")
-        ok("var VER = 2" in req("/info/?v=2", auth=False)[2].decode(), "/info/?v=2: neue Seite")
+        ok("window.MW2TX=" in h1 and 'id="gv' not in h1, "/info/?v=1: wirkt nicht mehr – dieselbe Seite (v2)")
+        ok("window.MW2TX=" in req("/info/?v=2", auth=False)[2].decode(), "/info/?v=2: v2")
+        ok('id="pakete"' in h and 'id="anfrage"' in h and h.count('id="ask"') == 1 and "/info/ask" in h,
+           "v2: Pakete und Anfrage-Formular (Senden an /info/ask)")
+        ok("Diese Seite sammelt nichts über dich – ausser dem, was du selbst ins Anfrage-Formular schreibst." in h and "Abstimmung angibst" not in h,
+           "Fusszeile v2 ohne Abstimmung")
+        cs = [req("/info/vote", json.dumps({"v": 2}).encode(), auth=False)[0], req("/api/info_versionen")[0]]
+        ok(all(c in (401, 404, 405) for c in cs), "/info/vote und /api/info_versionen ausgebaut %s" % cs)
         bad = [k for k in ("/video_feed", "/snapshot", "/api/state", "/api/gps", "gps_lat", "/stream") if k in h]
         ok(not bad, "v2 öffentlich ohne Live-Bild, Zustand oder Standort %s" % bad)
         # pictures: v2 examples are the new ones, own pictures apart
@@ -346,59 +330,44 @@ def main():
         c = req("/api/produktbilder?ver=2&action=set&slot=tag&pos=50", foto_jpeg(), ctype="application/octet-stream")[0]
         ok(c == 200 and os.path.isfile(os.path.join(cfg, "produktseite_v2", "tag.webp")) and not os.path.isdir(os.path.join(cfg, "produktseite")),
            "eigenes Foto für v2 in produktseite_v2/ (v1 unberührt)")
-        h = req("/info/", auth=False)[2].decode(); h1 = req("/info/?v=1", auth=False)[2].decode()
-        ok('src="/info/bild2/tag.webp?v=' in h and "/info/bild2/" not in h1 and "/info/bild/tag" not in h1, "eigenes Foto nur auf v2")
+        h = req("/info/", auth=False)[2].decode()
+        ok('src="/info/bild2/tag.webp?v=' in h and "/info/bild/tag" not in h, "eigenes Foto auf v2")
         ok(req("/info/bild2/tag.webp", auth=False)[0] == 200 and req("/info/bild/tag.webp", auth=False)[0] == 404, "/info/bild2/ öffentlich, v1 ohne")
         req("/api/produktbilder?ver=2&action=reset", json.dumps({"slot": "tag"}).encode())
         ok("/info/bild2/" not in req("/info/", auth=False)[2].decode(), "v2 «Zurück zum Beispiel»")
-        if a.browser:                                         # first: the browser votes once (the limit counts per device)
+        # the enquiry form of v2: contact address (device only) and sending to /info/ask
+        ok(js(req("/api/info", json.dumps({"mail": "anfrage-test@example.invalid"}).encode())).get("mail") == "anfrage-test@example.invalid", "Kontaktadresse gesetzt")
+        h = req("/info/", auth=False)[2].decode()
+        ok('id="ask-mail"' in h and "anfrage-test@example.invalid" in h, "v2 zeigt die Kontaktadresse beim Formular")
+        r = req("/info/ask", json.dumps({"name": "Test", "topic": "Anfrage fertiges Gerät", "msg": "[Basis – Kopf + Wärmebild] Test-Anfrage"}).encode(), auth=False)
+        ok(r[0] == 200 and any("Test-Anfrage" in m.get("msg", "") for m in js(req("/api/info")).get("msgs", [])), "Anfrage kommt beim Administrator an")
+        if a.browser:
             browser(base, a.bilder, req)
-            s = js(req("/api/info_versionen"))
-            ok(s.get("counts", {}).get("2") == 1 and s["comments"][0]["c"] == "Browser-Kommentar v2 gefällt", "Stimme aus dem Browser beim Administrator")
-        nb = 1 if a.browser else 0
-        # vote
-        if nb:                                                # 4.86.1: one vote per device - the browser has voted (same IP)
-            t0 = (js(req("/api/info_versionen")).get("comments") or [{}])[0].get("t")
-        else:
-            r0 = req("/info/vote", json.dumps({"v": 1, "c": ""}).encode(), auth=False)
-            t0 = js(r0).get("t")
-            ok(r0[0] == 200 and t0, "Abstimmen ohne Anmeldung (Antwort mit «t» zum Ändern)")
-        r = [req("/info/vote", json.dumps({"v": 2}).encode(), auth=False)[0], req("/info/vote", json.dumps({"v": 5}).encode(), auth=False)[0]]
-        ok(r == [429, 400], "eine Stimme pro Gerät: zweite neue Stimme → 429, falsche Wahl → 400 (%s)" % r)
-        rc = req("/info/vote", json.dumps({"v": 2, "c": "Neue Seite ist <b>schöner</b>", "t": t0}).encode(), auth=False)
-        ok(rc[0] == 200 and js(rc).get("changed") and js(rc).get("t") == t0, "die eigene Stimme ändern (mit «t»): dieselbe Stimme, neue Wahl")
-        raw = open(os.path.join(cfg, "gaesteseite", "stimmen.json"), encoding="utf-8").read()
-        ok("127.0.0.1" not in raw and '"ip"' not in raw and "<b>" not in raw and all(set(x) == {"t", "v", "c"} for x in json.loads(raw)),
-           "gespeichert nur Zeit, Wahl, Kommentar (keine IP, kein HTML)")
-        s = js(req("/api/info_versionen"))
-        ok(s.get("counts") == {"1": 0, "2": 1} and s.get("total") == 1 and [x["c"] for x in s.get("comments", [])][0] == "Neue Seite ist bschöner/b", "Administrator sieht Zähler und Kommentar")
-        ok(req("/api/info_versionen", user="gast", pw="gast-pw-123")[0] == 403 and req("/api/info_versionen", auth=False)[0] == 401, "Gast «Nur ansehen» 403, ohne Anmeldung 401")
-        ok(req("/api/info_versionen", json.dumps({"action": "clear"}).encode(), user="gast", pw="gast-pw-123")[0] == 403, "Gast kann nicht löschen")
-        ok("schöner" not in req("/info/", auth=False)[2].decode() and "schöner" not in req("/info/?v=1", auth=False)[2].decode(), "Gästeseiten zeigen keinen Kommentar")
-        # standard
-        s = js(req("/api/info_versionen", json.dumps({"action": "standard", "v": 1}).encode()))
-        ok(s.get("standard") == 1 and "var VER = 1" in req("/info/", auth=False)[2].decode(), "Standard auf v1 → /info/ zeigt v1")
-        s = js(req("/api/info_versionen", json.dumps({"action": "standard", "v": 2}).encode()))
-        ok(s.get("standard") == 2 and "var VER = 2" in req("/info/", auth=False)[2].decode(), "Standard zurück auf v2")
-        set_ = json.load(open(os.path.join(cfg, "motionwatch_settings.json")))
-        ok(set_.get("cfg", {}).get("info_standard") == 2, "Standard gespeichert")
-        s0 = js(req("/api/info_versionen")); t = (s0.get("comments") or [{}])[0].get("t")
-        ok(t is not None, "ein Kommentar zum Löschen da")
-        if t:
-            s1 = js(req("/api/info_versionen", json.dumps({"action": "uncomment", "t": t}).encode()))
-            ok(s1.get("total") == s0["total"] and s1.get("counts") == s0["counts"] and len(s1.get("comments", [])) == len(s0["comments"]) - 1,
-               "🗑 löscht nur den Kommentar, die Stimme zählt weiter")
-        ok(req("/api/info_versionen", json.dumps({"action": "uncomment", "t": t or 1}).encode(), user="gast", pw="gast-pw-123")[0] == 403,
-           "Gast kann keinen Kommentar löschen")
-        ok("ausser dem, was du freiwillig bei der Abstimmung angibst" in req("/info/", auth=False)[2].decode(), "Fusszeile v2 nennt die Abstimmung")
-        h1 = req("/info/?v=1", auth=False)[2].decode()
-        ok(all(x in h1 for x in ("Diese Seite sammelt nichts über dich – ausser dem, was du freiwillig bei der Abstimmung angibst (ohne Name, ohne IP). Nur die gewählte Sprache",
-                                 "except what you choose to give in the vote (no name, no IP). Only", "sauf ce que tu indiques librement lors du vote (sans nom, sans IP). Seule",
-                                 "tranne ciò che indichi liberamente nella votazione (senza nome, senza IP). Solo")),
-           "Fusszeile v1 nennt die Abstimmung (de, en, fr, it), der Satz zur Sprache bleibt")
-        ok(js(req("/api/info_versionen", json.dumps({"action": "clear"}).encode())).get("total") == 0, "alle Stimmen löschen")
-        log = open(os.path.join(cfg, "motionwatch.log"), errors="replace").read() if os.path.isfile(os.path.join(cfg, "motionwatch.log")) else ""
-        ok("schöner" not in log and "Browser-Kommentar" not in log, "kein Kommentar im Protokoll")
+        # the switch «Besucherseite: Version 1 verwenden» (Einstellungen › System & Updates › Entwickler, card Homepage)
+        z = js(req("/api/zentral"))
+        it = [x for c in z.get("cards", []) if c.get("id") == "homepage" for x in c.get("items", []) if x.get("key") == "info_standard"]
+        ok(len(it) == 1 and it[0].get("value") is False and it[0].get("kind") == "bool" and it[0].get("label") == "Besucherseite: Version 1 verwenden"
+           and [c.get("group") for c in z["cards"] if c.get("id") == "homepage"] == ["dev"], "Schalter in Entwickler › Homepage, ab Werk aus %s" % it)
+        ok(req("/api/zentral", json.dumps({"key": "info_standard", "value": True}).encode(), user="gast", pw="gast-pw-123")[0] == 403
+           and "window.MW2TX=" in req("/info/", auth=False)[2].decode(), "Gast «Nur ansehen» kann den Schalter nicht stellen")
+        r = req("/api/zentral", json.dumps({"key": "info_standard", "value": True}).encode())
+        h = req("/info/", auth=False)[2].decode()
+        ok(r[0] == 200 and "window.MW2TX=" not in h and 'id="ask"' in h and "Interesse? Frag unverbindlich an." in h and 'id="gv' not in h,
+           "Schalter an: /info/ zeigt Version 1 (ohne Abstimmung)")
+        ok("window.MW2TX=" not in req("/info/?v=2", auth=False)[2].decode(), "Schalter an: auch «?v=2» zeigt Version 1")
+        def gespeichert(want):                                # save_settings writes later (at most once every 15 s, 040)
+            for _i in range(100):
+                try:
+                    if json.load(open(os.path.join(cfg, "motionwatch_settings.json"))).get("cfg", {}).get("info_standard") == want:
+                        return True
+                except ValueError:
+                    pass
+                time.sleep(0.25)
+            return False
+        ok(gespeichert(1), "gespeichert: info_standard 1")
+        r = req("/api/zentral", json.dumps({"key": "info_standard", "value": False}).encode())
+        ok(r[0] == 200 and "window.MW2TX=" in req("/info/", auth=False)[2].decode() and gespeichert(2), "Schalter aus: wieder Version 2 (info_standard 2)")
+        ok(open(os.path.join(cfg, "gaesteseite", "stimmen.json"), encoding="utf-8").read() == STIMMEN, "alte Stimmen bleiben liegen (nicht gelöscht, nicht geändert)")
     finally:
         p.terminate()
         try:

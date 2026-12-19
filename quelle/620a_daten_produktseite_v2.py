@@ -1,10 +1,11 @@
 #@ MoveEye – Teil 620a: Daten: Gästeseite v2 (/info/, neue Fassung «MoveEye Gästeseite v2», Besitzer 13.12.2026). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: homepage, programm
-#@ Einstieg: INFO2_HTML_GZ (gzip + base64; gelesen von info_html(2), Teil 620; Wörterbuch, Abstimmung und Umschalter: 639zzzzea)
+#@ Einstieg: INFO2_HTML_GZ (gzip + base64; gelesen von info_html(2), Teil 620; Wörterbuch, Anfrage-Formular und Fusszeile: 639zzzzea)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/gaesteseite_v2_test.py, produktseite_abstimmung_selftest
-#@ Entscheide: Zwei Gästeseiten parallel, ab Werk v2, v1 über den Umschalter; v2 mit den neuen Bildern fest als Vorlage (Besitzer 13.12.2026)
+#@ Entscheide: v2 mit den neuen Bildern fest als Vorlage (Besitzer 13.12.2026); ab 19.12.2026 die einzige Gästeseite auf /info/ und der
+#@    Homepage (v1 nur mit dem Schalter im Entwickler, Besitzer 19.12.2026)
 # ---- die neue Gästeseite (v2), mit den neuen Bildern des Besitzers als Beispiele (9 Bildplätze data-pb). Gepackt mit
 # werkzeuge/info_seite_v2_packen.py (nie von Hand ändern; --aus zum Ansehen). Ein grosses Literal auf oberster Ebene: bauen.py legt
 # es in die Zusatz-ZIP. Fehlt die ZIP, ist es leer und /info/ zeigt die bisherige Seite (v1). ----

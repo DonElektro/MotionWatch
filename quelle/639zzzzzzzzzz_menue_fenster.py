@@ -178,7 +178,8 @@ if GUI_OK:
             err.config(text="" if ok_ else "⚠ " + (tr_err(why) if "tr_err" in globals() else tr(why)))
             return ok_
         if kind == "bool":
-            tg = Toggle(parent, lab, bool(CFG.get(k)), lambda val: (put(val), tg.set(bool(CFG.get(k)))))
+            cur = lambda: bool(mz_value(k) if "mz_value" in globals() else CFG.get(k))   # 19.12.2026: info_standard 1 / 2 = on / off
+            tg = Toggle(parent, lab, cur(), lambda val: (put(val), tg.set(cur())))
             tg.pack(fill="x", pady=3)
             return
         if kind == "enum":
