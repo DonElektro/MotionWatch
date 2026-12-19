@@ -188,7 +188,7 @@ n0 = len(cl.reqs); j, e = ask("XTAINT suche und Licht")
 ok(C["light_white"] == "off" and "BLOCKED" in json.dumps(last_result(n0)), "nach gelesenen Daten in derselben Antwort: keine Aktion")
 # ---- switches, OpenAI
 for k in ("claude_cam_on", "claude_rec_on", "claude_remind_on", "claude_radio_on", "claude_ctl_on", "claude_log_on", "claude_alm_on", "claude_map_on", "claude_diag_on", "claude_pack_on",
-          "claude_show_on", "claude_form_on"):
+          "claude_show_on", "claude_form_on", "claude_term_on"):
     C[k] = False
 n0 = len(cl.reqs); ask("Hallo ohne alles")
 ok("tools" not in cl.reqs[n0]["body"], "alle Schalter aus: keine Werkzeuge")

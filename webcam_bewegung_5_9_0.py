@@ -291,7 +291,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_9_0.zip"
-ZD_SHA256 = "cf1bd53bcf68c4664c638904ddcc482f5766fd7dac9fcf75bae8c703a04d6813"
+ZD_SHA256 = "98dcf4d78967cd5ade62007fcbbdb6fd87ba28d0cc4b0f29419437b7c39163e4"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -112134,127 +112134,8 @@ if _TERM_DEV in WEB_PAGE and '"/terminal"]' not in WEB_PAGE:
 
 
 
-TERM_TOOL = ("terminal",
-			 "Run ONE shell command on the Raspberry Pi of MoveEye (bash, as the MoveEye user, home folder, no input, sudo only without a "
-			 "password). Without «free hand» only reading commands work (ls, cat, df, free, uptime, systemctl status, journalctl, apt list "
-			 "--upgradable …; no ; && > |sh). With «free hand» (the owner turns it on for 30 min on the page Terminal) every command - but "
-			 "deleting, shutdown / reboot and network changes always wait for the owner's confirmation phrase. Secrets (settings, keys, "
-			 "passwords, Wi-Fi) can never be read. Say what you run and why.",
-			 {"command": {"type": "string", "description": "the shell command, one line"}}, ["command"])
-TERM_SYS = (" You have the tool «terminal» for shell commands on the Pi (see its description); right now: %s. Never ask for passwords.")
-
-
-def term_claude_ready():
-	return bool(CFG.get("term_on",True)and CFG.get("claude_term_on",True))and not(globals().get("HOST")or{}).get("on")
-
-
-_ccf_tool_defs_term = ccf_tool_defs
-
-
-
-def ccf_tool_defs(fmt):
-	lst=_ccf_tool_defs_term(fmt)
-	if not term_claude_ready():
-		return lst
-	n,d,p,r=TERM_TOOL
-	if fmt=="anthropic":
-		return lst+[{"name":n,"description":d,"input_schema":{"type":"object","properties":p,"required":r}}]
-	return lst+[{"type":"function","function":{"name":n,"description":d,"parameters":{"type":"object","properties":p,"required":r}}}]
-
-
-def term_claude(j, cmd):
-	""
-	c=" ".join(str(cmd or "").split("\n")).strip()
-	L=norm_lang(j.get("lang"))
-	k=term_kind(c)
-	free=term_free_left()>0
-	if k=="never":
-		log_event("sys","Terminal (Claude): refused (secrets / empty): %s"%c[:120])
-		return "REFUSED: this command is not allowed for Claude (it could read secrets like settings, keys, passwords or Wi-Fi access).",True
-	if k=="free"and not free:
-		return("REFUSED: only reading commands now. For this the owner must first turn on «free hand» (30 min) on the page "
-				"Mehr › Werkzeuge › Terminal."),True
-	if k=="ask"and not free:
-		return("REFUSED: deleting, shutdown / reboot and network changes need «free hand» (page Terminal) AND the owner's confirmation phrase."),True
-	if ccs_tainted(j)and k!="read":
-		return "BLOCKED: after reading data (web, files, log …) no command with an effect in the same answer. Ask the user to say it again.",True
-	if k=="ask":
-		with CCS["lock"]:
-			if any(o["op"]in("ctl","term")for o in CCS["pending"].get(j["cid"])or[])or j.get("_ccs_ask"):
-				return "REFUSED: only one confirmation at a time - first this one.",True
-			CCS["pending"].setdefault(j["cid"],[]).append({"op":"term","cmd":c,"t":time.time()})
-			j["_ccs_ask"]=True
-		ph=bks_phrase_say(L)
-		ccs_act(j,"💻","ask","$ "+c[:120]+" · "+trf("write «{p}»",L,p=ph),True,"","asks for confirmation: terminal "+c[:120])
-		log_event("sys","Terminal (Claude): waits for the confirmation: %s"%c[:200])
-		return "NEEDS CONFIRMATION - NOT DONE: «%s». The user's next message must be exactly «%s»."%(c[:200],ph),False
-	ok_,txt=term_run(c,"Claude",60)
-	ccs_act(j,"💻","ctl"if ok_ else "ctl_no","$ "+c[:120],ok_,"","terminal: "+c[:120])
-	if k=="read":
-		j["_ccs_taint"]=True
-	t_=blinki_scrub(txt)
-	if len(t_)>TERM_CLAUDE_OUT:
-		t_=t_[:TERM_CLAUDE_OUT//2]+"\n…\n"+t_[-TERM_CLAUDE_OUT//2:]
-	return("OK"if ok_ else "FAILED")+":\n"+t_,not ok_
-
-
-_ccf_run_tool_term = ccf_run_tool
-
-
-
-def ccf_run_tool(j, name, args, fmt):
-	if str(name or "")=="terminal":
-		if not term_claude_ready():
-			return "REFUSED: the terminal for Claude is switched off (page Terminal).",True
-		try:
-			return term_claude(j,(args if isinstance(args,dict)else{}).get("command"))
-		except Exception as e:
-			log_event("sys","Terminal (Claude): %s"%type(e).__name__)
-			return "FAILED: %s"%type(e).__name__,True
-	return _ccf_run_tool_term(j,name,args,fmt)
-
-
-_ccs_confirm_term = ccs_confirm
-
-
-
-def ccs_confirm(cid, ops, L):
-	mine=[o for o in ops if o.get("op")=="term"]
-	acts,lines=_ccs_confirm_term(cid,[o for o in ops if o.get("op")!="term"],L)
-	for o in mine:
-		if time.time()-float(o.get("t")or 0)>300 or term_free_left()<=0:
-			txt=tr("Not done: the confirmation came too late or «free hand» has ended.",L)
-			acts.append({"k":"dev","ic":"💻","op":"ctl_no","t":"$ "+o["cmd"][:120],"ok":False,"msg":txt,"en":"not done: terminal "+o["cmd"][:120]})
-			lines.append(txt)
-			continue
-		log_event("sys","Terminal (Claude, confirmed by the administrator): %s"%o["cmd"][:200])
-		ok_,out=term_run(o["cmd"],"Claude (confirmed)",60)
-		tail=blinki_scrub(out)[-600:]
-		txt=(trf("Done: {what}.",L,what="$ "+o["cmd"][:120])if ok_ else trf("Not done: {why}",L,why="$ "+o["cmd"][:120]))+"\n"+tail
-		acts.append({"k":"dev","ic":"💻","op":"ctl"if ok_ else "ctl_no","t":"$ "+o["cmd"][:120],"ok":ok_,"msg":""if ok_ else tail[-120:],
-					 "en":("done: "if ok_ else "not done: ")+"terminal "+o["cmd"][:120]})
-		lines.append(txt)
-	return acts,lines
-
-
-_HX_TERM2 = _zd('639zzzzzzzzzzzzze_terminal/HX_TERM2', _zd_hx_en((
-	'Not done: the confirmation came too late or «free hand» has ended.',
-)))
-hx_register(_HX_TERM2)
-
-_cc_call_term = cc_call
-
-
-
-def cc_call(j):
-	try:
-		if term_claude_ready():
-			s=TERM_SYS%("free hand for %d more min"%max(1,term_free_left()//60)if term_free_left()else "only reading commands")
-			if s not in j["system"]:
-				j["system"]=j["system"]+s
-	except Exception as e:
-		log_event("sys","Terminal: system text %s"%type(e).__name__)
-	return _cc_call_term(j)
+TERM_CLAUDE_PY = _zd('639zzzzzzzzzzzzze_terminal/TERM_CLAUDE_PY', "")
+zd_exec(TERM_CLAUDE_PY, '639zzzzzzzzzzzzze_terminal.py')
 
 
 
@@ -112280,7 +112161,16 @@ for _L in ("fr", "it", "rm"):
 		HELP_X[_L]=_help_term(HELP_X[_L],_L)
 
 
+class _TermNoZip(Exception):
+	pass
+
+
 term_selftest = _zd_fn('639zzzzzzzzzzzzze_terminal/term_selftest()')
+
+
+
+
+
 
 
 

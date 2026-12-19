@@ -460,7 +460,8 @@ if _TERM_DEV in WEB_PAGE and '"/terminal"]' not in WEB_PAGE:
     WEB_PAGE = WEB_PAGE.replace(_TERM_DEV, _TERM_DEV + '["💻", "Terminal", "/terminal"], ', 1)
 
 
-# ---- Chatten mit Claude: the tool «terminal» -------------------------------------------------------------------------------------
+# ---- Chatten mit Claude: the tool «terminal» - program text in the data ZIP (zd_exec), like the other Claude tools -----------------
+TERM_CLAUDE_PY = r'''
 TERM_TOOL = ("terminal",
              "Run ONE shell command on the Raspberry Pi of MoveEye (bash, as the MoveEye user, home folder, no input, sudo only without a "
              "password). Without «free hand» only reading commands work (ls, cat, df, free, uptime, systemctl status, journalctl, apt list "
@@ -584,6 +585,8 @@ def cc_call(j):                                                # + 639zzzzzzzzzz
     except Exception as e:
         log_event("sys", "Terminal: system text %s" % type(e).__name__)
     return _cc_call_term(j)
+'''
+zd_exec(TERM_CLAUDE_PY, '639zzzzzzzzzzzzze_terminal.py')
 
 
 # ---- manual (HELP_PAGE de / en, HELP_X fr / it / rm): after «Pi-Bildschirm (VNC)» or at the end of «Werkzeuge» ------------------------
@@ -638,6 +641,10 @@ for _L in ("fr", "it", "rm"):
         HELP_X[_L] = _help_term(HELP_X[_L], _L)
 
 
+class _TermNoZip(Exception):
+    pass
+
+
 def term_selftest():
     assert term_kind("df -h") == "read" and term_kind("systemctl status moveeye") == "read" and term_kind("apt list --upgradable") == "read"
     assert term_kind("journalctl -u moveeye -n 50 | tail -20") == "read", "pipes between reading commands"
@@ -656,7 +663,9 @@ def term_selftest():
     assert not ok_ and "time limit" in txt, txt
     keep = CFG.get("term_free_until")
     tdir = tempfile.mkdtemp(prefix="mw_term_st_")
-    try:                                                       # the tool for Claude: read · refused · confirmation · after the phrase
+    try:                                                       # the tool for Claude (from the data ZIP - without it the tool is missing)
+        if "term_claude" not in globals():
+            raise _TermNoZip()                                 # read · refused · confirmation · after the phrase
         CFG["term_free_until"] = 0.0
         j = {"cid": "term-selftest", "lang": "de", "system": "", "acts": []}
         t_, err = term_claude(j, "uname -s")
@@ -676,10 +685,13 @@ def term_selftest():
         assert [o["op"] for o in ops] == ["term"], ops
         acts, lines = ccs_confirm("term-selftest", ops, "de")
         assert acts and acts[0]["ok"] and not os.path.isdir(tdir), (acts, lines)
+    except _TermNoZip:
+        pass
     finally:
         CFG["term_free_until"] = keep
-        with CCS["lock"]:
-            CCS["pending"].pop("term-selftest", None)
+        if "CCS" in globals():
+            with CCS["lock"]:
+                CCS["pending"].pop("term-selftest", None)
         shutil.rmtree(tdir, ignore_errors=True)
     assert 'data-k="term"' in TOOLS_PAGE and "/api/terminal" in TERM_PAGE and 'id="term-help"' in HELP_PAGE
     assert all(k in DE for k in _HX_TERM) and all(TRX[x].get(k) for x in ("fr", "it", "rm") for k in _HX_TERM), "texts in 5 languages"

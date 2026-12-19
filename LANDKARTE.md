@@ -437,7 +437,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 100 Teilen
+- genutzt von: 101 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -4795,11 +4795,12 @@ Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen ein
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: Selbsttest `md_selftest`
 
-### `639zzzzzzzzzzzzze_terminal.py` · 689 Zeilen
+### `639zzzzzzzzzzzzze_terminal.py` · 701 Zeilen
 «💻 Terminal» (Besitzer 19.12.2026, Fragebogen + Codewort) – Befehle auf dem Pi vom Handy aus: eine Seite
 - Einstieg (Kopf): term_run() / term_start() / term_job(), term_kind() (lesen / frei / Rückfrage / nie), term_free_set(), _639zzzzzzzzzzzzze_routes() (ROUTE_HOOKS: /terminal, /api/terminal GET / POST), ccf_tool_defs / ccf_run_tool / ccs_confirm (Werkzeug «terminal»)
 - Entscheide (Kopf): Terminal (Besitzer 19.12.2026 18:37 Fragebogen, 18:53 Codewort, 18:55 Ergänzung) – siehe unten wörtlich
-- Funktionen: `term_guard`, `term_free_left`, `term_free_set`, `term_kind`, `term_who`, `_term_cmdline`, `term_start`, `term_kill`, `term_job`, `term_run`, `term_state`, `_639zzzzzzzzzzzzze_routes`, `term_page`, `term_claude_ready`, `ccf_tool_defs`, `term_claude`, `ccf_run_tool`, `ccs_confirm`, `cc_call`, `_help_term`, `term_selftest`
+- Funktionen: `term_guard`, `term_free_left`, `term_free_set`, `term_kind`, `term_who`, `_term_cmdline`, `term_start`, `term_kill`, `term_job`, `term_run`, `term_state`, `_639zzzzzzzzzzzzze_routes`, `term_page`, `_help_term`, `term_selftest`, `term_claude_ready`, `ccf_tool_defs`, `term_claude`, `ccf_run_tool`, `ccs_confirm`, `cc_call`
+- Klassen: `_TermNoZip` (0 Methoden)
 - Routen: `/terminal`, `/api/terminal (POST)`
 - überschreibt: `cc_call` (639zzzzk_claude_zzzzzzz_rucksack); `ccf_run_tool` (639zzzzk_claude_zzzzzzz_rucksack); `ccf_tool_defs` (639zzzzk_claude_zzzzzzz_rucksack); `ccs_confirm` (639zzzzk_claude_zzz_steuern)
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzzzzzzzzzze_routes`
