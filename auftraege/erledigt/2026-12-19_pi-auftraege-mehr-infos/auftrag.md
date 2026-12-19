@@ -33,3 +33,7 @@
 
 - `python3 werkzeuge/bauen.py --pruefen`, Selbsttests der betroffenen Teile
 - Am Schluss Punkt für Punkt gegen die wörtlichen Entscheide oben prüfen und Abweichungen im Bericht melden.
+
+## Ergebnis (MoveEye)
+
+- nicht fertig: git besetzt, fetch / Arbeitsordner fehlgeschlagen) – bisher stand das nur in der Liste. Für fertig / nicht fertig / Abbruch / Zeit / Budget / Guthaben · Einsendung `einsendung/2026-12-19_auftrag-2026-12-19_pi-auftraege-mehr-infos` · Kosten $3.6835 · 19.12.2026 14:22
