@@ -4938,7 +4938,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gehaeuse_v7_beta.py` – Gehäuse v7 BETA in der Werkstatt «Bauen» (MoveEye /build und Simulator Mehr → Bauen), Besitzer 14.12.2026 19:16: «… dass alles in
 - `geheimnis_scan.py` – Geheimnis-Scan (Übergaben Nr 15, docs/Uebergaben_Pruefung.md): kein Schlüssel im Repository.
 - `gelenke_test.gd` – Test «Gelenke» (actor.gd): Figuren aus Grundformen (Grafik «einfach», wie auf dem Pi und in den Erkennungstests) gehen
-- `geraet_test.gd` – Test «Echtes Gerät» (sim-echte-kamera, Idee 4): das Gerät in der Szene ist das echte Gehäuse v5.x (gehaeuse.gd) und folgt den
+- `geraet_test.gd` – Test «Echtes Gerät» (sim-echte-kamera, Idee 4; ab Sim 3.108.0 sim-v7-geraet: Gehäuse v7 Beta-2 statt v5.2 / v5.3): das Gerät in
+- `geraet_v7_test.gd` – Test «Gerät v7» (sim-v7-geraet, Sim 3.108.0, Besitzer 19.12.2026 21:35 / 21:38 und Ergänzung 21:39 / 21:40): im Spiel und in
 - `gesicht_vorschau.py` – Vorschau «Claude als Gesicht» (Teile 639zzzzk_claude_zz_gesicht + 639zzzzk_claude_zzzzzz_roboter) – ohne MoveEye, ohne Playwright.
 - `gleichheit_pruefen.py` – Vorher/nachher-Vergleich beim Zusammenführen von Wrappern (2.98.18): schreibt das Ergebnis der zusammengeführten Funktionen
 - `glut_test.py` – Test «🔥 Glut-Wächter» (MoveEye Teil 639zzzw) – mit erfundenen Wärmebildern (80 × 62, °C pro Pixel), ohne Hardware.
