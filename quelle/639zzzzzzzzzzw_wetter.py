@@ -1,11 +1,11 @@
 #@ MoveEye – Teil 639zzzzzzzzzzw: «⛅ Wetter» (Besitzer 13.12.2026) – Wetterkarten (Regenradar, Satellit / Wolken, Wind animiert, Vorhersage als Grafik) mit Zeitleiste und Vorschaubildern, im Hintergrund alle 10–60 Min. gespeichert (7 Tage, Grössengrenze), Warnungen per Push (Gewitter, Regen kommt näher, Frost / Hitze; Sturm / Böen = bestehende Sturmwarnung 280), Kachel unter Mehr › Unterwegs neben Rucksack und Claude, Fenster: Knopf unter Mehr. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
-#@ Thema: hardware, web, push, programm
+#@ Thema: hardware, web, push, karte, programm
 #@ Einstieg: _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST, ?wind= / ?temp=), /wetter/bild/<key>/<kind>/<name>), _pf_wx() (PAGE_FILTERS),
-#@    wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set(), wx_sat_newest(), wx_iso_epoch(), wx_detail(), wx_detail_area(), WX_ZOOM (Seite;
+#@    wx_cycle(), wx_check(), wx_warn(), wx_tidy(), wx_state(), wx_set(), wx_sat_newest(), wx_iso_epoch(), wx_detail(), wx_detail_area(), wx_ch(), wx_in_ch(), WX_ZOOM (Seite), chPaint() (Seite;
 #@    18.12.2026: meldet MWBAU «seite», wenn das erste Wetter gemalt ist, 639zzzzzzzzzzz)
 #@ Überschreibt: –
 #@ Startet: _wx_waiter
-#@ Tests: werkzeuge/wetter_zoom_test.py, werkzeuge/wetter_test.py, werkzeuge/menue_gruppen_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/ki_test.py, wx_selftest, werkzeuge/ruhig_zeigen_test.py
+#@ Tests: werkzeuge/wetter_ch_test.py, werkzeuge/wetter_zoom_test.py, werkzeuge/wetter_test.py, werkzeuge/menue_gruppen_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/ki_test.py, wx_selftest, werkzeuge/ruhig_zeigen_test.py
 #@ Entscheide: Wetter-App mit Karten, Verlauf 7 Tage, Warnung läuft immer, Kachel neben Rucksack und Claude (Besitzer 13.12.2026);
 #@    4.98.0 (Besitzer 15.12.2026): Reiter 🌡 Temperatur (farbige Karte wie Wind, neben dem Regenradar; 5 × 5 Punkte aus derselben
 #@    Open-Meteo-Abfrage wie der Wind), Tag antippen = Tagesansicht 0–24 Uhr + Stundenliste («‹ 7 Tage» zurück), Satellit holt das
@@ -13,6 +13,8 @@
 #@    5.1.0 (Besitzer 16.12.2026): «auf der Wetterkarte möchte ich zoomen können» → «Ja, bei allen Karten», Variante B: zwei Finger + Doppeltipp,
 #@    «⤢ zurück», Zoom bleibt beim Abspielen; schärfer nachladen nur bei Temperatur / Wind (Open-Meteo, sichtbarer Ausschnitt, nur beim
 #@    Hineinzoomen: /api/wetter?detail=1, wx_detail); Radar (RainViewer Zoom 7 = Maximum) und Satellit (Meteosat ~1–2 km) nur vergrössert
+#@    5.3.0 (Besitzer 18.12.2026 22:34): Mittelpunkt des Ausschnitts in der Schweiz + Offline-Karte geladen (639zzq) -> Schweizer Karte
+#@    (MapLibre im Browser, kqBg) als Grundkarte, Radar / Satellit / Temperatur / Wind durchsichtig darüber; sonst NASA wie bisher
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (13.12.2026, wörtlich im Auftrag):
 #   «Wetter App, wo ich am liebsten schöne grafische Wetterkarten anschauen kann. Livebilder mit Vorschaubilder das ganze soll auch
@@ -116,6 +118,59 @@ def wx_window(g):
     n = 256.0 * 2 ** WX_Z
     return {"z": WX_Z, "x0": x0, "y0": y0, "size": WX_SIZE, "key": "%d_%d_%d" % (WX_Z, x0, y0), "lat": round(lat, 3), "lon": round(lon, 3),
             "px": round(x - x0, 1), "py": round(y - y0, 1), "kmpx": 40075.016 * math.cos(math.radians(lat)) / n}
+
+
+# ---- 5.3.0 (Besitzer 18.12.2026, «Schweizer Karte als Grundkarte»): liegt der Mittelpunkt des Ausschnitts in der Schweiz und ist die
+# Offline-Karte (639zzq) geladen, zeigt die Seite die Schweizer Karte (MapLibre im Browser, kqBg) unter den Wetterschichten; sonst NASA.
+# The border of Switzerland + Liechtenstein with ~4 km margin = the region of the offline map (werkzeuge/karten/schweiz.geojson,
+# Natural Earth 10m, public domain): inside it the map package has its tiles.
+WX_CH_RAND = tuple(tuple(float(v) for v in p.split(",")) for p in (
+    "5.932,46.164 5.911,46.192 5.926,46.241 6.055,46.283 6.09,46.36 5.97,46.412 6.022,46.446 6.02,46.477 6.085,46.552 6.074,46.597 "
+    "6.248,46.716 6.384,46.78 6.374,46.798 6.406,46.868 6.384,46.908 6.412,46.975 6.636,47.051 6.627,47.066 6.704,47.13 6.702,47.152 "
+    "6.759,47.166 6.912,47.268 6.928,47.318 6.807,47.31 6.836,47.387 6.887,47.434 6.889,47.46 6.937,47.467 6.925,47.52 7.01,47.54 "
+    "7.257,47.534 7.217,47.47 7.246,47.46 7.375,47.471 7.374,47.523 7.392,47.526 7.378,47.53 7.509,47.603 7.632,47.635 7.728,47.642 "
+    "7.7,47.587 7.765,47.598 7.808,47.642 7.912,47.627 7.941,47.601 8.039,47.601 8.168,47.655 8.231,47.662 8.304,47.655 8.332,47.626 "
+    "8.403,47.621 8.33,47.64 8.353,47.679 8.355,47.721 8.406,47.751 8.441,47.798 8.551,47.841 8.677,47.825 8.701,47.799 8.737,47.795 "
+    "8.758,47.761 8.848,47.743 8.926,47.693 9.013,47.719 9.201,47.71 9.58,47.564 9.606,47.516 9.691,47.475 9.689,47.398 9.58,47.27 "
+    "9.599,47.258 9.587,47.234 9.602,47.19 9.64,47.155 9.655,47.098 9.903,47.047 9.914,46.952 10.129,46.887 10.176,46.9 10.215,46.961 "
+    "10.263,46.964 10.319,47.019 10.373,47.037 10.398,47.033 10.493,46.96 10.506,46.919 10.487,46.821 10.463,46.785 10.472,46.743 "
+    "10.426,46.677 10.491,46.651 10.507,46.611 10.494,46.534 10.464,46.5 10.298,46.508 10.205,46.541 10.189,46.585 10.116,46.571 "
+    "10.071,46.514 10.071,46.498 10.108,46.481 10.093,46.462 10.159,46.449 10.185,46.408 10.168,46.359 10.138,46.335 10.208,46.263 "
+    "10.172,46.211 10.131,46.193 10.004,46.181 10.002,46.231 9.942,46.276 9.931,46.327 9.914,46.331 9.748,46.301 9.714,46.261 "
+    "9.68,46.252 9.523,46.261 9.411,46.35 9.402,46.43 9.36,46.432 9.317,46.46 9.291,46.456 9.316,46.328 9.306,46.292 9.242,46.19 "
+    "9.189,46.14 9.114,46.105 9.104,46.052 9.048,46.017 9.068,45.979 9.039,45.961 9.078,45.947 9.106,45.907 9.096,45.865 9.015,45.779 "
+    "8.938,45.794 8.846,45.774 8.873,45.871 8.84,45.921 8.779,45.943 8.698,45.946 8.77,46.053 8.669,46.056 8.58,46.088 8.492,46.172 "
+    "8.41,46.205 8.383,46.275 8.405,46.411 8.337,46.399 8.338,46.376 8.304,46.337 8.215,46.276 8.137,46.253 8.169,46.211 8.173,46.149 "
+    "8.139,46.097 8.056,46.058 8.048,46.011 8.01,45.967 7.912,45.944 7.905,45.901 7.838,45.874 7.705,45.885 7.668,45.894 7.632,45.928 "
+    "7.547,45.943 7.521,45.918 7.408,45.878 7.29,45.873 7.192,45.841 7.118,45.836 7.047,45.855 6.994,45.896 6.954,45.967 6.896,46.013 "
+    "6.848,46.006 6.814,46.03 6.717,45.996 6.8,46.09 6.748,46.098 6.723,46.147 6.777,46.268 6.703,46.339 6.737,46.393 6.61,46.416 "
+    "6.494,46.41 6.41,46.37 6.317,46.357 6.26,46.312 6.31,46.295 6.326,46.223 6.276,46.186 6.109,46.096 6.068,46.109 5.994,46.102 "
+    "5.86,46.046 "
+    ).split())
+
+
+def wx_in_ch(lat, lon):
+    """the point is inside WX_CH_RAND (ray casting)"""
+    lat, lon = float(lat), float(lon)
+    if not (45.7 < lat < 47.9 and 5.8 < lon < 10.6):
+        return False
+    inside, P = False, WX_CH_RAND
+    for i in range(len(P)):
+        x1, y1 = P[i]; x2, y2 = P[i - 1]
+        if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1:
+            inside = not inside
+    return inside
+
+
+def wx_ch(win):
+    """the Swiss map under the weather layers: the offline map is there (kq_on, 639zzq) and the middle of the window is in Switzerland"""
+    try:
+        if not win or not kq_on():
+            return False
+    except Exception:                                      # no part 639zzq / no ZIP: NASA as before
+        return False
+    la, lo = wx_latlon(win["x0"] + WX_SIZE / 2.0, win["y0"] + WX_SIZE / 2.0)
+    return wx_in_ch(la, lo)
 
 
 def wx_get(url, timeout=20, limit=8 << 20):
@@ -657,8 +712,8 @@ def wx_cycle(now=None):
         except Exception as e:
             WX["err"][k] = str(e)[:160]
             WX["due"][k] = now + WX_RETRY_S
-            if k == "base":
-                break                                       # without the ground map nothing else (no internet?)
+            if k == "base" and not wx_ch(win):
+                break                                       # without the ground map nothing else (no internet?) - 5.3.0: in Switzerland the page has its own map
     for kind, key, text in wx_check(cfg, now):
         wx_warn(kind, key, text, cfg, now=now)
 
@@ -718,7 +773,8 @@ def wx_state(role="admin", wind=None, temp=None):
     win = WX.get("win") or (wx_window(g) if g else None)
     st = {"ok": True, "on": cfg["on"], "state": WX["state"] or ("ok" if g else "no location"), "admin": role == "admin", "now": int(time.time())}
     if win:
-        st["win"] = {k: win[k] for k in ("key", "px", "py", "kmpx", "size")}
+        st["win"] = {k: win[k] for k in ("key", "px", "py", "kmpx", "size", "x0", "y0", "z")}
+        st["ch"] = wx_ch(win)                               # 5.3.0: the Swiss map under the layers (the page draws it, kqBg)
         st["frames"] = {k: wx_frames(win["key"], k) for k in WX_KINDS}
         st["base"] = os.path.isfile(os.path.join(wx_dir(), win["key"], "basis.jpg"))
         if wind:
@@ -1035,6 +1091,7 @@ _HELP_WX = {
            'Luftdruck und Windmesser, dazu auf Wunsch die Böen der Vorhersage), Gewitter (aus der Vorhersage: Wettercode oder Energie CAPE – keine echten '
            'Blitze), Regen kommt näher (aus dem Regenradar, wenn Regen innerhalb der eingestellten km näherkommt – ca. 30–60 Min. vorher), Frost / Hitze '
            '(nächste 24 Std.). Jede Warnung kommt höchstens einmal in der Sperrzeit (ab Werk 3 Std.), Frost / Hitze einmal pro Tag. «Test-Warnung senden» prüft den Weg.</li>'
+           '<li><b>Schweizer Karte:</b> liegt die Mitte der Karte in der Schweiz und ist die Offline-Karte Schweiz geladen (Einstellungen → Standort → «🗺 Offline-Karte Schweiz»), liegt die Schweizer Karte (Topo mit Relief, Seen und Orten, ohne Internet) unter Radar, Temperatur und Wind; der Satellit ist dann leicht durchsichtig. Beim Zoomen bleibt sie scharf. Ausserhalb der Schweiz oder ohne Offline-Karte: die Grundkarte von NASA wie bisher. Die Vorschaubilder zeigen weiter die NASA-Karte.</li>'
            '<li><b>Quellen:</b> Radar RainViewer, Satellit EUMETSAT (EUMETView, Meteosat), Wind und Vorhersage Open-Meteo, Grundkarte NASA GIBS. MoveEye schickt '
            'dafür den ungefähren Standort (auf ca. 1 km gerundet, beim Radar nur die Kartenkachel). Nur für den privaten Gebrauch.</li></ul></section>'),
     "en": ('<section id="wetter" data-icon="⛅"><h2>Weather</h2><ul>'
@@ -1051,6 +1108,7 @@ _HELP_WX = {
            'pressure and wind meter, optionally the gusts of the forecast), thunderstorm (from the forecast: weather code or energy CAPE – no real '
            'lightning), rain is coming closer (from the rain radar, when rain within the set km comes closer – about 30–60 min before), frost / heat '
            '(next 24 h). Each warning comes at most once in the pause (3 h by default), frost / heat once a day. «Send a test warning» checks the way.</li>'
+           '<li><b>Swiss map:</b> if the middle of the map is in Switzerland and the offline map of Switzerland is loaded (Settings → Location → «🗺 Offline map of Switzerland»), the Swiss map (topo with relief, lakes and places, no internet needed) lies under radar, temperature and wind; the satellite is then slightly transparent. It stays sharp when you zoom. Outside Switzerland or without the offline map: the NASA ground map as before. The previews still show the NASA map.</li>'
            '<li><b>Sources:</b> radar RainViewer, satellite EUMETSAT (EUMETView, Meteosat), wind and forecast Open-Meteo, ground map NASA GIBS. For this '
            'MoveEye sends the approximate place (rounded to about 1 km, for the radar only the map tile). For private use only.</li></ul></section>'),
     "fr": ('<section id="wetter" data-icon="⛅"><h2>Météo</h2><ul>'
@@ -1066,6 +1124,7 @@ _HELP_WX = {
            '<li><b>Alertes (push) :</b> ensuite toujours actives, même page fermée : tempête / rafales (= l’alerte tempête existante), orage (d’après les prévisions, '
            'pas de vrais éclairs), la pluie approche (radar, env. 30–60 min avant), gel / chaleur (24 h). Chaque alerte au plus une fois par pause (3 h), '
            'gel / chaleur une fois par jour. «Envoyer une alerte test» vérifie le chemin.</li>'
+           '<li><b>Carte suisse :</b> si le milieu de la carte est en Suisse et que la carte hors ligne de la Suisse est chargée (Réglages → Emplacement → « 🗺 Carte hors ligne de la Suisse »), la carte suisse (topo avec relief, lacs et localités, sans internet) se trouve sous le radar, la température et le vent ; le satellite est alors légèrement transparent. Elle reste nette quand tu zoomes. Hors de Suisse ou sans carte hors ligne : le fond de carte NASA comme avant. Les aperçus montrent toujours la carte NASA.</li>'
            '<li><b>Sources :</b> radar RainViewer, satellite EUMETSAT (EUMETView, Meteosat), vent et prévisions Open-Meteo, fond de carte NASA GIBS. MoveEye '
            'envoie l’emplacement approximatif (arrondi à env. 1 km). Usage privé seulement.</li></ul></section>'),
     "it": ('<section id="wetter" data-icon="⛅"><h2>Meteo</h2><ul>'
@@ -1081,6 +1140,7 @@ _HELP_WX = {
            '<li><b>Avvisi (push):</b> poi sempre attivi, anche a pagina chiusa: tempesta / raffiche (= l’avviso di tempesta esistente), temporale (dalle previsioni, '
            'nessun fulmine reale), la pioggia si avvicina (radar, circa 30–60 min prima), gelo / caldo (24 h). Ogni avviso al massimo una volta per pausa (3 h), '
            'gelo / caldo una volta al giorno. «Invia un avviso di prova» verifica il percorso.</li>'
+           '<li><b>Mappa svizzera:</b> se il centro della mappa è in Svizzera e la mappa offline della Svizzera è caricata (Impostazioni → Posizione → «🗺 Mappa offline della Svizzera»), la mappa svizzera (topo con rilievo, laghi e località, senza internet) sta sotto radar, temperatura e vento; il satellite è allora leggermente trasparente. Resta nitida quando ingrandisci. Fuori dalla Svizzera o senza mappa offline: la mappa di base NASA come prima. Le anteprime mostrano ancora la mappa NASA.</li>'
            '<li><b>Fonti:</b> radar RainViewer, satellite EUMETSAT (EUMETView, Meteosat), vento e previsioni Open-Meteo, mappa di base NASA GIBS. MoveEye '
            'invia la posizione approssimativa (arrotondata a circa 1 km). Solo per uso privato.</li></ul></section>'),
     "rm": ('<section id="wetter" data-icon="⛅"><h2>Aura</h2><ul>'
@@ -1096,6 +1156,7 @@ _HELP_WX = {
            '<li><b>Avertiments (push):</b> lura adina activs, er cun la pagina serrada: stemprada / buffads (= l’avertiment da stemprada existent), tempesta (tenor '
            'la prognosa, nagins chametgs vairs), la plievgia s’avischina (radar, ca. 30–60 min. avant), gelira / chalira (24 uras). Mintga avertiment il pli '
            'ina giada per pausa (3 uras), gelira / chalira ina giada per di. «Trametter in avertiment da test» controllescha la via.</li>'
+           '<li><b>Charta svizra:</b> sch’il center da la charta è en Svizra e la charta offline da la Svizra è chargiada (Parameters → Lieu → «🗺 Charta offline da la Svizra»), è la charta svizra (topo cun relief, lais e lieus, senza internet) sut il radar, la temperatura ed il vent; il satellit è lura in pau transparent. Ella resta nettida, sche ti zoomas. Ordaifer la Svizra u senza charta offline: la charta da basa da la NASA sco fin ussa. Ils maletgs pitschens mussan anc adina la charta da la NASA.</li>'
            '<li><b>Funtaunas:</b> radar RainViewer, satellit EUMETSAT (EUMETView, Meteosat), vent e prognosa Open-Meteo, charta da basa NASA GIBS. MoveEye '
            'trametta il lieu approximativ (arrundà sin ca. 1 km). Mo per diever privat.</li></ul></section>'),
 }
@@ -1175,6 +1236,10 @@ def wx_selftest():
     assert 'id="wx-zl"' in WX_PAGE and 'id="wx-zr"' in WX_PAGE and "gesturestart" in WX_PAGE and "detail=1" in WX_PAGE
     assert wx_detail_area("0.3,0.3,0.6,0.6") == (0.28125, 0.28125, 0.625, 0.625), wx_detail_area("0.3,0.3,0.6,0.6")
     assert wx_detail_area("0,0,1,1") is None and wx_detail_area("x") is None and wx_detail_area("0.1,0.1,nan,0.2") is None
+    # 5.3.0 the Swiss map: inside the border of the map package (Switzerland + Liechtenstein), not outside; the page draws it (kqBg)
+    assert wx_in_ch(46.948, 7.447) and wx_in_ch(46.204, 6.143) and wx_in_ch(47.14, 9.52) and wx_in_ch(46.0, 8.95), "Bern, Genf, Vaduz, Lugano"
+    assert not wx_in_ch(45.9, 6.13) and not wx_in_ch(45.81, 9.085) and not wx_in_ch(47.75, 7.34) and not wx_in_ch(47.50, 9.75) and not wx_in_ch(48.14, 11.58)
+    assert len(WX_CH_RAND) > 150 and "kqBg(" in WX_PAGE and 'id="wx-kqat"' in WX_PAGE and not wx_ch(None)
     _tm = dict((g_, ms_) for g_, _t, ms_ in MORE_GROUPS)["travel"]
     assert _tm.index('href="/wetter"') == _tm.index('href="/claude"') + 1, _tm
     assert ("⛅", "Weather", wx_tk_open) in TK_MORE_PAGES and not WX_DEF["on"] and not (WX_DEF["thunder"] or WX_DEF["rain"] or WX_DEF["frost"])
@@ -1207,6 +1272,7 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
 #wx-zl{position:absolute;inset:0;transform-origin:0 0}#wx-zl img{-webkit-user-drag:none;pointer-events:none}
 .wx-zr{position:absolute;top:8px;right:8px;z-index:3;min-height:40px;padding:4px 12px;border-radius:20px;background:rgba(0,0,0,.62);color:#fff;border:1px solid rgba(255,255,255,.35);font:inherit;font-size:14px;cursor:pointer}
 .wx-zr[hidden]{display:none}.wx-zn{position:absolute;left:8px;top:8px;z-index:3;max-width:60%;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;pointer-events:none}.wx-zn:empty{display:none}
+#wx-kqat,#wx-kqat.kq-attr{position:static;font-size:11px;color:var(--mut);background:none;padding:0;text-align:right;margin:4px auto 0;max-width:560px}#wx-kqat[hidden]{display:none}#wx-kqat.kq-attr a{color:inherit}
 .wx-zh{font-size:12px;color:var(--mut);text-align:center;margin:6px auto 0;max-width:560px}
 .wx-map img[hidden],.wx-map canvas[hidden]{display:none}
 .wx-pin{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#ff4d4d;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35);pointer-events:none}
@@ -1280,6 +1346,7 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
     <div class="wx-map" id="wx-map"><div id="wx-zl"><img id="wx-base" alt="" draggable="false"><img id="wx-img" alt="" draggable="false"></div><canvas id="wx-cv" hidden></canvas>
       <i class="wx-pin" id="wx-pin"></i><span class="wx-cap" id="wx-cap"></span><span class="wx-zn" id="wx-zn"></span>
       <button type="button" class="wx-zr" id="wx-zr" hidden>⤢ <span data-i18n="Zoom back">back</span></button><div class="wx-empty" id="wx-empty" hidden></div></div>
+    <div class="wx-kqat" id="wx-kqat" hidden></div>
     <div class="wx-zh" id="wx-zh" data-i18n="Zoom: two fingers or double tap">Zoom: two fingers or double tap</div>
     <div class="wx-tl"><button type="button" class="sec" id="wx-play" aria-label="Play">▶</button><input type="range" id="wx-sl" min="0" max="0" value="0" aria-label="Time"></div>
     <div class="wx-rng" id="wx-rng"><button type="button" data-r="7200" data-i18n="2 h">2 h</button><button type="button" data-r="86400" data-i18n="24 h">24 h</button><button type="button" data-r="0" data-i18n="7 days">7 days</button></div>
@@ -1383,12 +1450,12 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
     sl.max = Math.max(0, F.length - 1);
     if (!S || !S.win || !F.length) {
       img.hidden = true; cv.hidden = true; cap.textContent = "";
-      base.hidden = !(S && S.win && S.base); if (!base.hidden) base.src = "/wetter/bild/" + S.win.key + "/basis/basis.jpg";
+      base.hidden = chPaint() || !(S && S.win && S.base); if (!base.hidden) base.src = "/wetter/bild/" + S.win.key + "/basis/basis.jpg";
       em.hidden = false; em.textContent = S && !S.on ? t("Weather maps are switched off.") : (S && !S.win ? t("No location: set the place (Settings › Setup) or allow the location on the phone.") : t("No pictures yet - MoveEye fetches them in the background (every 10-15 minutes)."));
       return;
     }
     em.hidden = true; IDX = Math.max(0, Math.min(F.length - 1, j)); sl.value = IDX; cap.textContent = dhm(F[IDX]);
-    base.hidden = !S.base || K === "sat"; if (!base.hidden && !base.src.endsWith("/basis.jpg")) base.src = "/wetter/bild/" + S.win.key + "/basis/basis.jpg";
+    base.hidden = chPaint() || !S.base || K === "sat"; if (!base.hidden && !base.src.endsWith("/basis.jpg")) base.src = "/wetter/bild/" + S.win.key + "/basis/basis.jpg";
     document.querySelectorAll("#wx-th button").forEach(b => b.classList.toggle("sel", +b.dataset.j === IDX));
     if (K === "wind" || K === "temp") {
       img.hidden = true; cv.hidden = false;
@@ -1397,7 +1464,7 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
       if (K !== k0) return;                                        // another tab meanwhile
       if (K === "wind") windGo(C[tt]); else { windStop(); tempGo(C[tt]); }
     } else {
-      cv.hidden = true; windStop(); img.hidden = false; img.src = pic(K, F[IDX]);
+      cv.hidden = true; windStop(); img.hidden = false; img.src = pic(K, F[IDX]); img.style.opacity = K === "sat" && CH() ? SAT_OP : "";
       const nx = F[IDX + 1]; if (nx) { const p = new Image(); p.src = pic(K, nx); }
     }
   }
@@ -1494,7 +1561,24 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
     const W = mW(), H = mH(); Z.s = Math.max(1, Math.min(ZMAX, Z.s)); Z.x = Math.min(0, Math.max(W - W * Z.s, Z.x)); Z.y = Math.min(0, Math.max(H - H * Z.s, Z.y));
     if (Z.s <= 1.001) { Z.s = 1; Z.x = 0; Z.y = 0; }
     zl.style.transform = Z.s > 1 ? "translate(" + Z.x + "px," + Z.y + "px) scale(" + Z.s + ")" : "";
-    mapEl.classList.toggle("zoomed", Z.s > 1); $i("wx-zr").hidden = Z.s <= 1; pin(); znote(); zredraw();
+    mapEl.classList.toggle("zoomed", Z.s > 1); $i("wx-zr").hidden = Z.s <= 1; chPaint(); pin(); znote(); zredraw();
+  }
+  // ---- 5.3.0 (Besitzer 18.12.2026, «Schweizer Karte als Grundkarte»): the middle of the window in Switzerland and the offline map
+  // (639zzq) loaded -> its map (MapLibre, kqBg: same centre and scale) under the layers instead of NASA; it follows the zoom with its own
+  // camera (sharp vector map, not enlarged like the pictures). Radar, temperature and wind are transparent already, the satellite
+  // gets SAT_OP. Without the package / outside Switzerland: NASA exactly as before.
+  const SAT_OP = .72;
+  const CH = () => !!(S && S.on && S.win && S.ch && S.win.size && window.kqBg && window.KQ && KQ.on);
+  function chPaint() {
+    const w = S && S.win, at = $i("wx-kqat"); let on = CH() && K !== "fc";
+    if (on) {                                                     // the visible part (zoom) in world px of the window's zoom -> kqBg
+      const V = view(), k = mW() * Z.s / w.size, X = w.x0 + (V[0] + V[2]) / 2 * w.size, Y = w.y0 + (V[1] + V[3]) / 2 * w.size;
+      on = !!kqBg(mapEl, X * k, Y * k, w.z + Math.log2(k));
+    }
+    if (mapEl.__kq) mapEl.__kq.w.hidden = !on;
+    if (on && !at.classList.contains("kq-attr")) KQ.at(at);
+    at.hidden = !on; mapEl.classList.toggle("wx-ch", on);
+    return on;
   }
   function zoomAt(f, px, py) { const s2 = Math.max(1, Math.min(ZMAX, Z.s * f)), k = s2 / Z.s; Z.x = px - (px - Z.x) * k; Z.y = py - (py - Z.y) * k; Z.s = s2; zpaint(); }
   function zreset() { clearTimeout(ZT); Z.s = 1; Z.x = 0; Z.y = 0; zpaint(); }
@@ -1540,7 +1624,8 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
   ["gesturestart", "gesturechange", "gestureend"].forEach(n => mapEl.addEventListener(n, e => e.preventDefault()));
   mapEl.addEventListener("wheel", e => { if (!e.ctrlKey && Z.s <= 1) return; e.preventDefault(); const p = zpos(e); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, p[0], p[1]); zdetail(); }, {passive: false});
   $i("wx-zr").onclick = e => { e.stopPropagation(); zreset(); };
-  window.WX_ZOOM = {state: () => ({s: Z.s, x: Z.x, y: Z.y, view: view(), det: DET.length, st: ZST, note: $i("wx-zn").textContent, k: K, idx: IDX, play: !!PLAY}),
+  window.WX_ZOOM = {state: () => ({s: Z.s, x: Z.x, y: Z.y, view: view(), det: DET.length, st: ZST, note: $i("wx-zn").textContent, k: K, idx: IDX, play: !!PLAY,
+                                   ch: !!(mapEl.__kq && !mapEl.__kq.w.hidden)}),
                     zoomAt: (f, x, y) => { zoomAt(f, x == null ? mW() / 2 : x, y == null ? mH() / 2 : y); zdetail(); }, reset: () => zreset()};
   function stop() { if (PLAY) { clearInterval(PLAY); PLAY = null; } $i("wx-play").textContent = "▶"; $i("wx-play").setAttribute("aria-label", t("Play")); }
   $i("wx-play").onclick = () => {
@@ -1661,7 +1746,7 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
   async function refresh() {
     const j = await load(); if (!j || !j.ok) return; const keep = PLAY || (IDX >= 0 && IDX < frames().length - 1);
     S = j; stat(); $i("wx-open").hidden = !S.admin;
-    const wk = (S.win && S.win.key) || ""; if (ZKEY && wk !== ZKEY) { DET.length = 0; for (const k in DETQ) delete DETQ[k]; zreset(); } ZKEY = wk; pin();
+    const wk = (S.win && S.win.key) || ""; if (ZKEY && wk !== ZKEY) { DET.length = 0; for (const k in DETQ) delete DETQ[k]; zreset(); } ZKEY = wk; chPaint(); pin();
     if (S.admin && !$i("wx-set").hidden) paintSet(); else if (S.admin) paintSet();
     if (FIRST) { FIRST = false; tab(K); return; }
     if (K === "fc") fc(); else if (!keep) { thumbs(); show(frames().length - 1); }

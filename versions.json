@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-18 23:55",
+ "generated": "2026-12-19 01:01",
  "versions": [
+  {
+   "version": "5.3.0",
+   "file": "webcam_bewegung_5_3_0.py",
+   "url": "",
+   "sha256": "22c8c2dbe9009d05e375f1dee804dce9963a4b2f5ccdf2aa33ebdca0b9e58df4",
+   "date": "2026-12-19 01:00",
+   "notes": "Pi-Bildschirm (VNC) im Browser (Entwickler + Mehr › Werkzeuge, Vollbild, Tastatur, Gesten, Zwischenablage, nur Admin, ab Werk aus); Wetter mit Schweizer Offline-Karte als Grundkarte – Besitzer 18.12.2026",
+   "size": 3722862,
+   "sig": "5abad3cb0e31e1075150e3fbbbde23b6b0acef2fd1d37bad560318a97a1f922cd4bf389126102023a104f875b129abb23084d85db4678916a6f298a353dc150f",
+   "data": {
+    "file": "moveeye_daten_5_3_0.zip",
+    "url": "",
+    "sha256": "f3c37d91a964beda8f856e8e1b7a500da3af29472447b35c78f7196b8f6057eb",
+    "size": 27265382,
+    "sig": "4fc62d46aa7324ac2b9774c78a1e065e458063205abdc141aaadcb01c280513462f4f7e4e8ff94bbb9ffb890701a07c31d999f24390e89e0834d08270a53350b"
+   }
+  },
   {
    "version": "5.2.0",
    "file": "webcam_bewegung_5_2_0.py",

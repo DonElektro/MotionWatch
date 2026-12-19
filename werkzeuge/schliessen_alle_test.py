@@ -57,6 +57,7 @@ AUSNAHMEN = {
     "/g/<token>": "Startseite des Gasts (sein «/», dorthin führt jedes «Zurück» der Gast-Seiten)",
     "/tv/<key>/": "TV-Anzeige: läuft dauernd auf dem Fernseher, kein Handy",
     "/game/<tok>/ws": "WebSocket des Online-Spiels",
+    "/vnc/ws": "WebSocket des Pi-Bildschirms (VNC, Teil 639zzzzzzzzzzzzb) – keine Seite",
     "/static/<path:filename>": "Flask-Standard, kein Ordner",
 }
 # Seiten ohne eigene Reiterleiste, deren Weg im Inhalt liegt und vom Browser-Teil gefunden wird, brauchen keine Ausnahme.
