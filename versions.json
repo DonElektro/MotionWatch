@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-19 01:01",
+ "generated": "2026-12-19 06:42",
  "versions": [
+  {
+   "version": "5.4.0",
+   "file": "webcam_bewegung_5_4_0.py",
+   "url": "",
+   "sha256": "8b4718f6489d65b9fc7a236c7ab541bbd09c0069fddb8432604a545101682885",
+   "date": "2026-12-19 06:41",
+   "notes": "Einstellungen › 📦 Pakete: alle optionalen Pakete (Karten, Stimmen, KI, Spiele) auf einen Blick mit Grösse und Stand laden – Besitzer 18.12.2026",
+   "size": 3733176,
+   "sig": "2f7df77e4b8293fca84f80447c2148e4da8ed7075957dcdaec49dabeaf65d4af7b89aaceecbdf70416f74c141a8288e0cbb2c43fb59d825b4db59f87df93a204",
+   "data": {
+    "file": "moveeye_daten_5_4_0.zip",
+    "url": "",
+    "sha256": "188b58679dcd0f0dc68a0fd00ac5ee6a97846fc94ce6efd6a03bcc2cb8de0f53",
+    "size": 27330119,
+    "sig": "d97ff200e904cca3420b2a33c7b780ee1f5bdde595c0a036396eb9f66616fdc88309d4645a610203659c9328ff1a7f1b9cf81df3ac32fc6d7d1dfe8afd70980d"
+   }
+  },
   {
    "version": "5.3.0",
    "file": "webcam_bewegung_5_3_0.py",
