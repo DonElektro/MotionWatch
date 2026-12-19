@@ -256,7 +256,7 @@ def main():
         ns["_639zzzzzzzzzzw_routes"](app, lambda o, c_=200: (jsonify(o), c_), lambda: request.get_json(silent=True) or {})
         cl = app.test_client()
         j = cl.get("/api/wetter?zukunft=1", headers={"X-Rolle": "view"}).get_json()
-        ok(j["ok"] and len(j["h"]) == len(H) and j["n"] == 5 and j["h"][0]["k"][0] == 90, "/api/wetter?zukunft=1: alle Werte (auch für Zuschauer)")
+        ok(j["ok"] and len(j["h"]) == len(H) and j["n"] == 8 and j["h"][0]["k"][0] == 90, "/api/wetter?zukunft=1: alle Werte (auch für Zuschauer)")
         CFG["wx_cfg"] = {}
         j = cl.get("/api/wetter?zukunft=1").get_json()
         ok(not j["ok"], "ausgeschaltet: keine Vorhersage")
