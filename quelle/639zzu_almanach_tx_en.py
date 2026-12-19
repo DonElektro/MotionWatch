@@ -751,7 +751,7 @@ ALM_TX_EN = {
   "Wenig Mondlicht – gut für Sterne und Sternschnuppen.": "Little moonlight – good for stars and shooting stars.",
   "Heller Mond – schwache Sterne und die Milchstrasse sind schlecht zu sehen.": "Bright moon – faint stars and the Milky Way are hard to see.",
   "Mehr": "More",
-  "Überlebens-Almanach": "Survival almanac",
+  "Überlebens-Almanach": "Almanac",
   "Suchen …": "Search …",
   "Almanach schliessen": "Close the almanac",
   "Grosse Schrift": "Large text",

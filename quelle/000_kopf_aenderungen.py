@@ -657,7 +657,9 @@ Features
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
   * 5.8.0: Zusatzkamera pausieren (⏸ / ▶) und umbenennen; Werkzeuge-Seite ohne 404; Pi-Aufträge: nur die Zeile «Ergebnis:»
-    entscheidet
+    entscheidet; Menü aufgeräumt: «Mehr» neu gruppiert (Unterwegs, Fragen & Hilfe, Bauen & Teilen, Werkzeuge & Info), Werkzeuge
+    neu geordnet (neu «Fernwartung & Diagnose»), eindeutige Namen (Wärmebild: Alarm / Bild / Ausrichtung, Akku & Strom, Anheben
+    & Strom weg, Sabotage & Sicherung, Almanach), ☰ zeigt die heutigen Einstellungs-Gruppen, Doppeltes als Link
   * 5.7.0: Cloud-Kosten: bei 0 keine Sperre mehr – MoveEye zeigt «Budget aufgebraucht» und den Betrag über dem Budget und
     rechnet weiter, bis der Dienst stoppt; Wetter: Regen-Vorhersage der ersten 6 Std. alle 15 Min. und feiner (etwa alle 25 km),
     danach stündlich und gröber; Chat mit Claude: beim Blättern rechts ⤒ an den Anfang und ⤓ ans Ende (2 s)

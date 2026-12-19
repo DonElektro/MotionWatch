@@ -406,13 +406,13 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TEXT_CHOICE_FILTERS` (030, 2 Einträge): 639zzzzu `_tcf_639zzzzu` → 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 18 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt` → 639zzzzzzzzzzv `_tcp_639zzzzzzzzzzv`
 
-## quelle/ – 432 Teile
+## quelle/ – 433 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 1994 Zeilen
+### `000_kopf_aenderungen.py` · 1996 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -1414,7 +1414,7 @@ Web: gemeinsames Aussehen (CSS), Bluetooth-Teil.
 - Einstieg (Kopf): BASE_CSS (/*BASECSS*/), BT_JS
 - Themen (CI): alle (Kern)
 
-### `460_web_werkzeugseite.py` · 1193 Zeilen
+### `460_web_werkzeugseite.py` · 1191 Zeilen
 Web: Seite Werkzeuge.
 - Einstieg (Kopf): TOOLS_PAGE
 - Entscheide (Kopf): eine Stelle pro Einstellung, hier nur «→ …» (Besitzer 06.12.2026, Menü-Umbau); ein Werkzeug öffnet in der Hülle MWFX.level (Besitzer 09.12.2026, «alle Untermenüs wie Radio»)
@@ -1795,7 +1795,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 315 Teilen
+- genutzt von: 316 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -2667,7 +2667,7 @@ schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveE
 - Themen (CI): pi-claude, programm, rechte
 - Tests: Selbsttest `_devz_selftest`
 
-### `639t_kopf.py` · 630 Zeilen
+### `639t_kopf.py` · 650 Zeilen
 der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihenfolge, seiteneigene Knöpfe im ☰-Menü («Diese Seite»), und die Ein-/Ausblenden-Listen als Chips mit Symbol in Gruppen.
 - Einstieg (Kopf): _pf_kopf() (in PAGE_FILTERS), KOPF_JS / KOPF_CSS (window.MWK), kopf_web_data(), _kopf_tk() (Fenster), _kopf_view_menu()
 - Entscheide (Kopf): ein gemeinsamer Kopf, überall gleiche Knöpfe in fester Reihenfolge (Besitzer 01.11.2026); Häkchen-Listen zweispaltig breit, einspaltig am Handy (01.11.2026) 5.1.0 (Besitzer 16.12.2026, Codewort): Pi-Fenster ☰ ohne «⚙ Einstellungen (Ctrl+B)» (Ctrl+B bleibt); #btn-side weg
@@ -3182,7 +3182,7 @@ deutsche Lücken der Web-Seiten – Texte, die es in der Python-Tabelle DE gibt,
 - Themen (CI): programm, web
 - Tests: `werkzeuge/deutsch_luecken_test.py` · Selbsttest `deutsch_luecken_selftest`
 
-### `639zzm_uebersetzungen_luecken.py` · 671 Zeilen
+### `639zzm_uebersetzungen_luecken.py` · 672 Zeilen
 Übersetzungen – die Lücken in Französisch / Italienisch / Romanisch geschlossen (Prüfung Punkt 7).
 - Einstieg (Kopf): _HX_LUECKEN (fr / it / rm nach TRX), _RM_LUECKEN (nur wo TRX["rm"] fehlt)
 - Entscheide (Kopf): fehlende Übersetzungen schliessen (Prüfung Punkt 7, Entscheid Besitzer); von Muttersprachlern noch zu prüfen
@@ -3387,7 +3387,7 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/morse_fenster_test.py`, `werkzeuge/morse_test.py`, `werkzeuge/nachtsicht_test.py` · Selbsttest `morse_selftest`
 
-### `639zzzb_klar.py` · 212 Zeilen
+### `639zzzb_klar.py` · 223 Zeilen
 Design «Klar», Etappe 1 (Besitzer 13.11.2026) – Texte der Etappe in fünf Sprachen, «Mehr» in Gruppen (Unterwegs · Spielen · Fragen & Assistenten · Hilfe & Drucken · Werkzeuge & Gerät), Statuszeile im Live-Bild übersetzt.
 - Einstieg (Kopf): _HX_KLAR, more_grouped(), MORE_GROUPS, hud_tr()
 - Entscheide (Kopf): Design «Klar», Etappe 1 (Besitzer 13.11.2026); Menü-Umbau Web: Gruppe «Fragen & Assistenten» in «Mehr» (Besitzer 06.12.2026)
@@ -3442,7 +3442,7 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `funk_selftest`
 
-### `639zzzg_mehr_stil.py` · 2787 Zeilen
+### `639zzzg_mehr_stil.py` · 2803 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
 - Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: paint() liest erst alle Zeilen, schreibt dann); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
 - Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
@@ -4784,6 +4784,14 @@ Zusatzkamera pausieren und umbenennen (Besitzer 19.12.2026, Auftrag «Kamera pau
 - genutzt von: 1 Teilen
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `cp_selftest`
+
+### `639zzzzzzzzzzzzzd_menue_durchsicht.py` · 28 Zeilen
+Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen eindeutigen Namen
+- Einstieg (Kopf): _HX_MD (Texte), md_selftest
+- Entscheide (Kopf): Menü-Durchsicht V1 Namen + V2 Doppeltes als Links (Besitzer 19.12.2026, Codewort); nichts entfernt
+- Funktionen: `md_selftest`
+- Themen (CI): alle (keine sichere Zuordnung)
+- Tests: Selbsttest `md_selftest`
 
 ### `640_start.py` · 190 Zeilen
 Start: Befehlszeile, Selbsttest, Programmstart.

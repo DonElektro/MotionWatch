@@ -751,7 +751,7 @@ ALM_TX_IT = {
   "Wenig Mondlicht – gut für Sterne und Sternschnuppen.": "Poca luce lunare – buono per stelle e stelle cadenti.",
   "Heller Mond – schwache Sterne und die Milchstrasse sind schlecht zu sehen.": "Luna luminosa – stelle deboli e Via Lattea si vedono male.",
   "Mehr": "Altro",
-  "Überlebens-Almanach": "Almanacco di sopravvivenza",
+  "Überlebens-Almanach": "Almanacco",
   "Suchen …": "Cerca …",
   "Almanach schliessen": "Chiudi l’almanacco",
   "Grosse Schrift": "Caratteri grandi",

@@ -24,7 +24,9 @@ Features
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 5.8.0: Zusatzkamera pausieren (⏸ / ▶) und umbenennen; Werkzeuge-Seite ohne 404; Pi-Aufträge: nur die Zeile «Ergebnis:»
-    entscheidet
+    entscheidet; Menü aufgeräumt: «Mehr» neu gruppiert (Unterwegs, Fragen & Hilfe, Bauen & Teilen, Werkzeuge & Info), Werkzeuge
+    neu geordnet (neu «Fernwartung & Diagnose»), eindeutige Namen (Wärmebild: Alarm / Bild / Ausrichtung, Akku & Strom, Anheben
+    & Strom weg, Sabotage & Sicherung, Almanach), ☰ zeigt die heutigen Einstellungs-Gruppen, Doppeltes als Link
   * 5.7.0: Cloud-Kosten: bei 0 keine Sperre mehr – MoveEye zeigt «Budget aufgebraucht» und den Betrag über dem Budget und
     rechnet weiter, bis der Dienst stoppt; Wetter: Regen-Vorhersage der ersten 6 Std. alle 15 Min. und feiner (etwa alle 25 km),
     danach stündlich und gröber; Chat mit Claude: beim Blättern rechts ⤒ an den Anfang und ⤓ ans Ende (2 s)
@@ -290,7 +292,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_8_0.zip"
-ZD_SHA256 = "adfcbd599ceec9c75c22a88cc052ea0b12004067209719924e8ad2287045d3fa"
+ZD_SHA256 = "0d798043296236979f5753170221744908a7d5c2b4b979711cd8d78ec960c282"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -66889,7 +66891,7 @@ def alm_notfall_seite():
 				else:
 					out.append("<p>"+"<br>".join(esc(r)for r in rows)+"</p>")
 	return('<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'
-			'initial-scale=1"><title>Überlebens-Almanach – Notfall</title><style>body{margin:0 auto;max-width:640px;padding:16px;'
+			'initial-scale=1"><title>Almanach – Notfall</title><style>body{margin:0 auto;max-width:640px;padding:16px;'
 			'background:#0e1621;color:#e8eef6;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}h1{font-size:24px}'
 			'h2{font-size:19px;color:#e9a23b;margin:22px 0 4px}.n{color:#8ea0b6;font-size:14px;border:1px solid #24324a;'
 			'border-radius:10px;padding:10px 12px}a{color:#58a6ff}.z{display:inline-flex;align-items:center;min-height:44px;min-width:44px;'
@@ -72523,11 +72525,11 @@ UI_GEMEINSAM = json.loads(r"""{
   {
    "id": "device",
    "names": {
-    "de": "Gerät & Akku",
-    "en": "Device & battery",
-    "fr": "Appareil et batterie",
-    "it": "Dispositivo e batteria",
-    "rm": "Apparat ed accu"
+    "de": "Akku & Strom",
+    "en": "Battery & power",
+    "fr": "Batterie et alimentation",
+    "it": "Batteria e alimentazione",
+    "rm": "Accu e current"
    },
    "cards": [
     "batt",
@@ -93740,6 +93742,9 @@ _HX_KLAR = _zd('639zzzb_klar/HX_KLAR', _zd_hx_en((
 	'Setup, tours and factory settings: Settings › System & updates',
 	'Questions & assistants',
 	'Tools & device',
+	'Questions & help',
+	'Build & share',
+	'Tools & info',
 	'More topics',
 	'→ Settings › Detection',
 	'Setup & factory settings',
@@ -93756,7 +93761,8 @@ hx_register(_HX_KLAR)
 MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & print", "Device", "Play area", "Games",
 														"Setup, tours and factory settings: Settings › System",
 														"Setup, tours and factory settings: Settings › System & updates", "Questions & assistants",
-														"Tools & device", "More topics", "→ Settings › Detection")}
+														"Tools & device", "More topics", "→ Settings › Detection",
+														"Questions & help", "Build & share", "Tools & info")}
 
 
 
@@ -93766,11 +93772,15 @@ MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & pr
 
 MORE_GROUPS = (
 
-	("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/build"', 'href="/almanach"', 'href="/morse"', 'href="/radio"')),
+
+
+
+	("travel", "On the go", ('href="/karte"', 'href="/build"', 'href="/almanach"', 'href="/radio"', 'href="/morse"', 'href="/wandern/video"',
+							 'href="/tausch"')),
+	("ask", "Questions & help", ('href="/blinki"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"')),
 	("play", "Play area", ('href="/play"', 'href="/party"')),
-	("ask", "Questions & assistants", ('href="/blinki"', 'href="/help"', 'id="m-tips"')),
-	("help", "Help & print", ('href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
-	("device", "Tools & device", ('href="/tools"', 'id="m-walk"', 'href="/wandern/video"', 'href="/hp-selbst"', 'id="m-fb"', 'id="m-about"')),
+	("help", "Build & share", ('href="/karten"', 'href="/info"', 'href="/hp-selbst"')),
+	("device", "Tools & info", ('href="/tools"', 'id="m-walk"', 'id="m-fb"', 'id="m-about"')),
 )
 MORE_REST = ("other", "More topics")
 
@@ -93796,6 +93806,9 @@ _MG_ITEM_RE = re.compile(r'[ \t]*<(a|button)\b[^>]*\bclass="mi"[^>]*>.*?</\1>[ \
 _MG_SCRIPT_RE = re.compile(r'[ \t]*<script\b[^>]*>.*?</script>[ \t]*\n?', re.S)
 MORE_GROUP_CSS = _zd('639zzzb_klar/MORE_GROUP_CSS', "")
 MORE_GROUP_JS = """<script>(function () {                    // a group whose entries are all hidden (rights, switched off) is hidden too
+  // 5.8.0 (Besitzer 19.12.2026, Menü-Durchsicht V2): «Anleitung» is a sub tab of «Mehr» - the same row in the overview only without it
+  const sub = document.querySelector('.subnav a[href="/help"]'), hr = document.querySelector('main a.mi[href="/help"]');
+  if (sub && hr && sub.getClientRects().length) hr.hidden = true;
   const go = () => document.querySelectorAll("main .mg").forEach(g => { const h = ![...g.querySelectorAll(".mi")].some(x => !x.hidden);
     if (g.hidden !== h) g.hidden = h; });                 // only on a change: setting «hidden» again is a mutation too (endless loop)
   go(); [600, 2000, 5000].forEach(ms => setTimeout(go, ms));
@@ -94388,6 +94401,7 @@ MS_JS = _zd('639zzzg_mehr_stil/MS_JS', "")
 def ms_tx():
 	keys=list(_HX_MS)+list(_DX_MS)
 	out={"de":{k:DE.get(k,k)for k in keys},"en":dict({k:k for k in _HX_MS},**_DX_EN)}
+	out["en"].update({"Device & battery":"Battery & power","Device: tamper and backup":"Tamper & backup"})
 	for L in("fr","it","rm"):
 		out[L]={k:TRX[L].get(k)or k for k in keys}
 	return out
@@ -111772,6 +111786,23 @@ cp_selftest = _zd_fn('639zzzzzzzzzzzzzc_kamera_pause/cp_selftest()')
 
 
 SELFTEST_EXTRA.append(("Extra camera: pause and own name (639zzzzzzzzzzzzzc)", cp_selftest))
+
+_HX_MD = _zd('639zzzzzzzzzzzzzd_menue_durchsicht/HX_MD', _zd_hx_en((
+	'Thermal: alarm',
+	'Thermal: picture',
+	'Thermal: alignment',
+	'Lifting & power cut',
+)))
+hx_register(_HX_MD)
+
+
+md_selftest = _zd_fn('639zzzzzzzzzzzzzd_menue_durchsicht/md_selftest()')
+
+
+
+
+
+SELFTEST_EXTRA.append(("Menu review: clear names (639zzzzzzzzzzzzzd)", md_selftest))
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

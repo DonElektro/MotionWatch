@@ -67,8 +67,8 @@ KM_JS = r"""
 (function () {
 const Q = (s, r) => [...(r || document).querySelectorAll(s)];
 const IC = __KMIC__;
-const GI = {ask: "💬", help: "🖨", device: "🧰", other: "📂",                       // «Mehr» (MORE_GROUPS of 639zzzb)
-  "Network and internet": "🌐", "Wi-Fi": "📶", "Device tests": "🔧", "Power and help": "🔋"};   // «Werkzeuge» (460, .tlg)
+const GI = {ask: "💬", help: "🛠", device: "🧰", other: "📂",                       // «Mehr» (MORE_GROUPS of 639zzzb)
+  "Network and internet": "🌐", "Wi-Fi": "📶", "Device tests": "🔧", "Power and help": "🔋", "Remote care and diagnosis": "🩺"};   // «Werkzeuge» (460, .tlg)
 function gi(e) { const s = document.createElement("span"); s.className = "gi";
   const x = document.createElement("span"); x.className = "ie"; x.textContent = e || "•"; s.appendChild(x);
   if (IC[e]) s.insertAdjacentHTML("beforeend", '<svg class="is" viewBox="0 0 24 24" aria-hidden="true">' + IC[e] + "</svg>");

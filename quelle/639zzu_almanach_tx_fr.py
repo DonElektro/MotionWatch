@@ -751,7 +751,7 @@ ALM_TX_FR = {
   "Wenig Mondlicht – gut für Sterne und Sternschnuppen.": "Peu de clair de lune – bien pour les étoiles et les étoiles filantes.",
   "Heller Mond – schwache Sterne und die Milchstrasse sind schlecht zu sehen.": "Lune brillante – les étoiles faibles et la Voie lactée se voient mal.",
   "Mehr": "Plus",
-  "Überlebens-Almanach": "Almanach de survie",
+  "Überlebens-Almanach": "Almanach",
   "Suchen …": "Rechercher …",
   "Almanach schliessen": "Fermer l’almanach",
   "Grosse Schrift": "Grande police",

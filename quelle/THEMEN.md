@@ -29,7 +29,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 9 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 8 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
-| Ohne sichere Zuordnung (= alle Tests) | 23 | alle |
+| Ohne sichere Zuordnung (= alle Tests) | 24 | alle |
 
 ## Kern
 
@@ -1091,3 +1091,4 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `639zzzzzzzzzzs_flipper_fap.py` – die Flipper-App «MoveEye» (flipper/dist/moveeye.fap) kommt mit MoveEye mit (Besitzer 12.12.2026 «Wann kommt die App?»): eingebettet von werkzeuge/bau… · Einstieg: FLIPPER_FAP_B64, FLIPPER_FAP_SHA256, FLIPPER_FAP_SIZE (von bauen.py fap_einbetten geschrieben – nicht von Hand ändern),…
 - `639zzzzzzzzzzx_protokoll_wer.py` – Protokoll «wer hat wann was geändert» (Besitzer 15.12.2026) – pro geänderter Einstellung eine Zeile «<Benutzer>: <Einstellung> alt → neu» (Pi-Fenster… · Einstieg: audit_web_begin() / audit_web_end() (before_request / teardown_request in 550), audit_login_req() (remote_seen in 550),…
 - `639zzzzzzzzzzz_ruhig_zeigen.py` – Seiten ruhig zeigen (Besitzer 17.12.2026 13:44) – jede Seite von render_page hält ihren Inhalt (body > main) unsichtbar, bis ihr Umbau fertig ist (Ka… · Einstieg: _pf_rz() (PAGE_FILTERS: als erstes in <head>), RZ_HEAD (window.MWBAU: warte(name[, nach]) / fertig(name) / wartet(name)…
+- `639zzzzzzzzzzzzzd_menue_durchsicht.py` – Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen eindeutigen Namen · Einstieg: _HX_MD (Texte), md_selftest

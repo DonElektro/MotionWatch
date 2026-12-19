@@ -406,7 +406,7 @@ _HX_GUIDE2 = {
         "La scheda «💡 Consigli e trucchi» in cima alle pagine. La ✕ sulla scheda la nasconde su tutte le pagine e tutti i dispositivi; «Spiegazioni alla prima apertura» = «Spento» la nasconde pure.",
         "La carta «💡 Cussegls e trics» sisum las paginas. Il ✕ sin la carta la zuppenta sin tut las paginas ed apparats; «Explicaziuns a l’emprima avertura» = «Deactivà» la zuppenta era."),
     "Hide the tips": ("Tipps ausblenden", "Masquer les astuces", "Nascondere i consigli", "Zuppentar ils cussegls"),
-    "Tips hidden – bring them back under Device & help": ("Tipps ausgeblendet – zurückholen unter Gerät & Hilfe",
+    "Tips hidden – bring them back under Device & help": ("Tipps ausgeblendet – zurückholen unter Name, Tipps & Hilfe",
         "Astuces masquées – les rétablir sous Appareil & aide", "Consigli nascosti – ripristinarli in Dispositivo & aiuto",
         "Cussegls zuppentads – als restituir sut Apparat & agid"),
     "Quick": ("Schnell", "Rapide", "Veloce", "Svelt"),

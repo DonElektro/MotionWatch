@@ -188,6 +188,7 @@ _HX_LUECKEN = {
     "Port": ("Port", "Porta", "Port"),
     "Ports": ("Ports", "Porte", "Ports"),
     "Power and help": ("Courant et aide", "Corrente e aiuto", "Current ed agid"),
+    "Remote care and diagnosis": ("Maintenance à distance et diagnostic", "Assistenza remota e diagnosi", "Manutenziun a distanza e diagnosa"),   # 5.8.0
     "Power mode off: your settings are back": (
         "Mode puissance désactivé : tes réglages sont rétablis",
         "Modalità potenza spenta: le tue impostazioni sono tornate",

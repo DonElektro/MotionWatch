@@ -359,7 +359,7 @@ _HX_MENU = {
     'Night time': ('Nachtzeit', 'Heures de nuit', 'Orario notturno', 'Temp da notg'),
     'Presence': ('Anwesenheit', 'Présence', 'Presenza', 'Preschientscha'),
     'Device warnings': ('Gerätewarnungen', 'Alertes de l’appareil', 'Avvisi del dispositivo', 'Avertiments da l’apparat'),
-    'Device & help': ('Gerät & Hilfe', 'Appareil & aide', 'Dispositivo & aiuto', 'Apparat & agid'),
+    'Device & help': ('Name, Tipps & Hilfe', 'Nom, astuces et aide', 'Nome, consigli e aiuto', 'Num, cussegls ed agid'),   # 5.8.0 Menü V1
     'Developer': ('Entwickler', 'Développeur', 'Sviluppatore', 'Sviluppader'),
     'Light & sound': ('Licht & Ton', 'Lumière et son', 'Luce e suono', 'Glisch e tun'),
     'Extra devices': ('Zusatzgeräte', 'Appareils supplémentaires', 'Dispositivi aggiuntivi', 'Apparats supplementars'),

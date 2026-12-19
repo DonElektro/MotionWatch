@@ -40,6 +40,9 @@ _HX_KLAR = {
         "Configuraziun, visitas e parameters da fabrica: Parameters › Sistem ed actualisaziuns"),
     "Questions & assistants": ("Fragen & Assistenten", "Questions et assistants", "Domande e assistenti", "Dumondas ed assistents"),
     "Tools & device": ("Werkzeuge & Gerät", "Outils et appareil", "Strumenti e apparecchio", "Utensils ed apparat"),
+    "Questions & help": ("Fragen & Hilfe", "Questions et aide", "Domande e aiuto", "Dumondas ed agid"),                       # 5.8.0 (V3)
+    "Build & share": ("Bauen & Teilen", "Construire et partager", "Costruire e condividere", "Construir e parter"),
+    "Tools & info": ("Werkzeuge & Info", "Outils et infos", "Strumenti e info", "Utensils ed infos"),
     "More topics": ("Weitere", "Autres sujets", "Altri argomenti", "Ulteriurs temas"),
     "→ Settings › Detection": ("→ Einstellungen › Erkennung", "→ Réglages › Détection", "→ Impostazioni › Rilevamento", "→ Parameters › Identificaziun"),
     "Setup & factory settings": ("Einrichtung & Werkseinstellungen", "Configuration et réglages d’usine", "Configurazione e impostazioni di fabbrica",
@@ -60,7 +63,8 @@ hx_register(_HX_KLAR)
 MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & print", "Device", "Play area", "Games",
                                                         "Setup, tours and factory settings: Settings › System",
                                                         "Setup, tours and factory settings: Settings › System & updates", "Questions & assistants",
-                                                        "Tools & device", "More topics", "→ Settings › Detection")}
+                                                        "Tools & device", "More topics", "→ Settings › Detection",
+                                                        "Questions & help", "Build & share", "Tools & info")}
 
 # ---- «Mehr» in groups ---------------------------------------------------------------------------------------------------------------
 # (id, English title, the marks of the entries in this group in their order)
@@ -70,11 +74,15 @@ MORE_GROUPS_DE = {k: DE.get(k, _HX_KLAR[k][0]) for k in ("On the go", "Help & pr
 # a mark here: an entry without one lands under «Weitere» (MORE_REST) - klar_selftest and werkzeuge/menue_gruppen_test.py are red then.
 MORE_GROUPS = (
     # 15.12.2026 (owner): «Bauen» as a tile in «Unterwegs», left of «Almanach» (before: a row in «Werkzeuge & Gerät»)
-    ("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/build"', 'href="/almanach"', 'href="/morse"', 'href="/radio"')),
+    # 5.8.0 (Besitzer 19.12.2026, Menü-Durchsicht V3, Codewort): «Unterwegs» mit Tour-Video und Rucksack am Schluss («Bauen» und «Chatten
+    # mit Claude» bleiben hier - Besitzer); «Fragen & Hilfe» mit Kurzanleitung und QR-Codes; «Bauen & Teilen»; unten «Werkzeuge & Info».
+    # Die Kennungen bleiben (travel / play / ask / help / device) - Favoriten und Links nutzen sie.
+    ("travel", "On the go", ('href="/karte"', 'href="/build"', 'href="/almanach"', 'href="/radio"', 'href="/morse"', 'href="/wandern/video"',
+                             'href="/tausch"')),
+    ("ask", "Questions & help", ('href="/blinki"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"')),
     ("play", "Play area", ('href="/play"', 'href="/party"')),
-    ("ask", "Questions & assistants", ('href="/blinki"', 'href="/help"', 'id="m-tips"')),
-    ("help", "Help & print", ('href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
-    ("device", "Tools & device", ('href="/tools"', 'id="m-walk"', 'href="/wandern/video"', 'href="/hp-selbst"', 'id="m-fb"', 'id="m-about"')),
+    ("help", "Build & share", ('href="/karten"', 'href="/info"', 'href="/hp-selbst"')),
+    ("device", "Tools & info", ('href="/tools"', 'id="m-walk"', 'id="m-fb"', 'id="m-about"')),
 )
 MORE_REST = ("other", "More topics")                       # the place of entries without a mark (before 06.12.2026: the end of «Gerät»)
 
@@ -113,6 +121,9 @@ MORE_GROUP_CSS = r"""<style id="mg-css">
 .mg-hint{margin:18px 4px 6px;font-size:13px;color:var(--mut)}.mg-hint a{color:var(--acc2);text-decoration:none;font-weight:600}
 </style>"""
 MORE_GROUP_JS = """<script>(function () {                    // a group whose entries are all hidden (rights, switched off) is hidden too
+  // 5.8.0 (Besitzer 19.12.2026, Menü-Durchsicht V2): «Anleitung» is a sub tab of «Mehr» - the same row in the overview only without it
+  const sub = document.querySelector('.subnav a[href="/help"]'), hr = document.querySelector('main a.mi[href="/help"]');
+  if (sub && hr && sub.getClientRects().length) hr.hidden = true;
   const go = () => document.querySelectorAll("main .mg").forEach(g => { const h = ![...g.querySelectorAll(".mi")].some(x => !x.hidden);
     if (g.hidden !== h) g.hidden = h; });                 // only on a change: setting «hidden» again is a mutation too (endless loop)
   go(); [600, 2000, 5000].forEach(ms => setTimeout(go, ms));
@@ -194,7 +205,7 @@ def klar_selftest():
     assert not more_unplaced(more_all_items()), "639zzzb: «Mehr» entries without a group: %s" % more_unplaced(more_all_items())
     _g = dict((g_, ms_) for g_, _t, ms_ in MORE_GROUPS)
     assert {'href="/blinki"', 'href="/help"', 'id="m-tips"'} <= set(_g["ask"]) and 'href="/claude"' not in _g["ask"], "639zzzb: «Fragen & Assistenten»"
-    assert 'href="/hp-selbst"' in _g["device"], "639zzzb: the row «Homepage (host)» in «Werkzeuge & Gerät»"
+    assert 'href="/hp-selbst"' in _g["help"], "639zzzb: the row «Homepage (host)» in «Bauen & Teilen» (5.8.0)"
     assert not any('href="/homepage"' in ms_ for ms_ in _g.values()), "19.12.2026: «🌐 Homepage» is in Einstellungen › Entwickler, not in «Mehr»"
     assert MORE_PAGE.count('class="mi"') >= 8 and 'id="g2-more"' not in MORE_PAGE, "639zzb: «Mehr» template"
     assert all('"sec:%s"' % s in WEB_PAGE.split("const MN_NO_FINE = [", 1)[1].split("]", 1)[0] for s in MENU_NO_FINE), "639zzzb: MN_NO_FINE (530) = MENU_NO_FINE (639c)"

@@ -47,10 +47,10 @@ MS_TEXT_JS = r"""{
 "Apparats supplementars"
 ],
 "Device & battery": [
-"Gerät & Akku",
-"Appareil et batterie",
-"Dispositivo e batteria",
-"Apparat ed accu"
+"Akku & Strom",
+"Batterie et alimentation",
+"Batteria e alimentazione",
+"Accu e current"
 ],
 "Network & access": [
 "Netz & Zugang",
@@ -443,10 +443,10 @@ MS_TEXT_JS = r"""{
 "Sirena ed absenza"
 ],
 "Device: tamper and backup": [
-"Gerät: Sabotage und Sicherung",
-"Appareil : sabotage et sauvegarde",
-"Dispositivo: sabotaggio e backup",
-"Apparat: sabotascha e segirezza"
+"Sabotage & Sicherung",
+"Sabotage et sauvegarde",
+"Sabotaggio e backup",
+"Sabotascha e segirezza"
 ],
 "Time, place, temperature": [
 "Uhrzeit, Standort, Temperatur",
@@ -1086,6 +1086,12 @@ MS_TEXT_JS = r"""{
 "Tutti i dispositivi insieme",
 "Tut ils apparats ensemen"
 ],
+"d:fa": [
+"Fehlalarme: Vorschläge",
+"Fausses alertes : propositions",
+"Falsi allarmi: proposte",
+"Falss alarms: propostas"
+],
 "d:map": [
 "Aufnahmen auf der Karte",
 "Enregistrements sur la carte",
@@ -1236,6 +1242,12 @@ MS_TEXT_JS = r"""{
 "→ Impostazioni › Camera e testa",
 "→ Parameters › Camera e chau"
 ],
+"d:to:place": [
+"→ Schutz › Platz einrichten",
+"→ Protection › Installer l’emplacement",
+"→ Protezione › Preparare il posto",
+"→ Protecziun › Endrizzar il lieu"
+],
 "d:to:zones": [
 "→ Schutz › Zonen",
 "→ Protection › Zones",
@@ -1347,6 +1359,7 @@ MS_TEXT_JS = r"""{
 "d:addcam": "Search, USB, network camera",
 "d:fleet": "All devices on / off together",
 "d:loop": "Continuous recording",
+"d:fa": "False alarms: suggestions",
 "d:map": "Recordings on the map",
 "d:zf": "Collect pictures for «then / now»",
 "d:tips": "Short help for this page",
@@ -1372,6 +1385,7 @@ MS_TEXT_JS = r"""{
 "d:dev": "Developer tools, servo driver, homepage",
 "d:to:walktest": "→ Settings › Detection",
 "d:to:rec": "→ Settings › Camera & head",
+"d:to:place": "→ Protection › Set up the place",
 "d:to:zones": "→ Protection › Zones",
 "d:to:cams": "→ Settings › Cameras",
 "d:to:log": "→ History › Log",
@@ -1938,11 +1952,12 @@ MS_TEXT_JS = r"""{
 "/settings#s=%23wt-card"
 ],
 [
-"#pl-card",
-"d:place",
+"@#pl-card",
+"d:to:place",
 "",
 "📍",
-"Set up the place"
+"Set up the place",
+"/place"
 ],
 [
 "#sk-v-where",
@@ -2055,9 +2070,9 @@ MS_TEXT_JS = r"""{
 ],
 [
 "#fa-card",
-"d:loop",
+"d:fa",
 "",
-"🎞"
+"💡"
 ]
 ]
 ]
@@ -2475,6 +2490,7 @@ MS_JS = r"""<script>
 def ms_tx():
     keys = list(_HX_MS) + list(_DX_MS)
     out = {"de": {k: DE.get(k, k) for k in keys}, "en": dict({k: k for k in _HX_MS}, **_DX_EN)}
+    out["en"].update({"Device & battery": "Battery & power", "Device: tamper and backup": "Tamper & backup"})   # 5.8.0 (Menü V1): clear names
     for L in ("fr", "it", "rm"):
         out[L] = {k: TRX[L].get(k) or k for k in keys}
     return out

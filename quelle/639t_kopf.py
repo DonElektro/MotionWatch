@@ -247,7 +247,8 @@ KOPF_JS = r"""<script>
   if (window.MWK) return;
   const D = window.MWK_DATA || {}, TX = window.MWK_TX || {}, B = document.body;
   const L = () => { try { return (typeof LANG !== "undefined" && LANG) || localStorage.getItem("mw-lang") || "de"; } catch (e) { return "de"; } };
-  const tr = k => ((TX[L()] || {})[k]) || (typeof t === "function" && t(k) !== k ? t(k) : "") || (window.LX && LX(k)) || k;
+  const tr = k => ((TX[L()] || {})[k]) || (typeof t === "function" && t(k) !== k ? t(k) : "") || (window.LX && LX(k))
+    || ((window.MS_TX || {})[L()] || {})[k] || k;           // 5.8.0 (Menü V1): also the texts of the Mehr-Stil (Automatik, Sicherheit …)
   const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
   const H = document.querySelector("header"), C = H && H.querySelector(".hdr-ctl.mwk");
   // ---- the lists: MWK.toggles(box, [{icon, title, items: [{icon, label, on, set(v)}]}], after) ----
@@ -283,7 +284,26 @@ KOPF_JS = r"""<script>
   function menuLists(m, els, isOn, set, after) {   // ☰ of the main page: Header / Panels / Settings - same component as everywhere
     const by = {}; els.forEach(e => (by[e.dataset.vgroup] = by[e.dataset.vgroup] || []).push(e));
     if (by.Header) { m.appendChild(E("h3", "", tr("Header"))); toggles(m, headerGroups(by.Header, isOn, set), after); }
-    if (by.Panels) {
+    // 5.8.0 (Besitzer 19.12.2026, Menü-Durchsicht V1): on a page in the Mehr-Stil (Einstellungen, Schutz …) the cards in the groups
+    // the page shows (window.MS_CONF), with the names of its rows - not the old groups (Kameras & Kopf, Mover, Strom …) of before
+    const CONF = window.MS_PAGE && (window.MS_CONF || {})[window.MS_PAGE];
+    if (by.Panels && CONF) {
+      const left = new Set(by.Panels), groups = [];
+      const hit = (e, k) => e.dataset.view === k || (k.charAt(0) === "#" && e.id === k.slice(1));
+      CONF.forEach(([gk, rows]) => {
+        const items = [];
+        (rows || []).forEach(r => { const k = String(r[0] || "").replace(/^~/, ""); if (!k || k.startsWith("@")) return;
+          by.Panels.forEach(e => { if (!left.has(e) || !hit(e, k) || k.startsWith("grp:") && !r[4] && k !== "grp:mover") return; left.delete(e);
+            items.push({icon: r[3] || panelIcon(e), label: tr(r[4] || e.dataset.vlabel), on: () => isOn(e.dataset.view), set: v => set(e.dataset.view, v)}); }); });
+        if (items.length) groups.push({icon: "▦", title: tr(gk), items: items});
+      });
+      const other = new Set();                // the cards of the other pages (Einstellungen on Schutz …) are there too, hidden - not here
+      Object.entries(window.MS_CONF || {}).forEach(([pg, gs]) => { if (pg !== window.MS_PAGE) (gs || []).forEach(([, rows]) => (rows || []).forEach(r => other.add(String(r[0] || "").replace(/^[~@]/, "")))); });
+      const P = [...left].filter(e => !(e.dataset.view || "").startsWith("grp:") && ![...other].some(k => k && hit(e, k)));
+      m.appendChild(E("h3", "", tr("Panels")));
+      toggles(m, (P.length ? [{icon: "▦", title: tr("Cards"), items: P.map(e => ({icon: panelIcon(e), label: tr(e.dataset.vlabel), on: () => isOn(e.dataset.view), set: v => set(e.dataset.view, v)}))}] : [])
+        .concat(groups), after);
+    } else if (by.Panels) {
       const P = by.Panels.filter(e => !(e.dataset.view || "").startsWith("grp:")), Gs = by.Panels.filter(e => (e.dataset.view || "").startsWith("grp:"));
       m.appendChild(E("h3", "", tr("Panels")));
       toggles(m, [{icon: "▦", title: tr("Cards"), items: P.map(e => ({icon: panelIcon(e), label: tr(e.dataset.vlabel), on: () => isOn(e.dataset.view), set: v => set(e.dataset.view, v)}))}]

@@ -2034,11 +2034,11 @@ UI_GEMEINSAM = json.loads(r"""{
   {
    "id": "device",
    "names": {
-    "de": "Gerät & Akku",
-    "en": "Device & battery",
-    "fr": "Appareil et batterie",
-    "it": "Dispositivo e batteria",
-    "rm": "Apparat ed accu"
+    "de": "Akku & Strom",
+    "en": "Battery & power",
+    "fr": "Batterie et alimentation",
+    "it": "Batteria e alimentazione",
+    "rm": "Accu e current"
    },
    "cards": [
     "batt",

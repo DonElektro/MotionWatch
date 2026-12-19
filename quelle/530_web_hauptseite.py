@@ -1899,7 +1899,7 @@ const GROUPS = [                                            // 2.98.0: by goal -
   {id: "notify", tab: "protect", icon: "🚨", name: "What happens at an alarm?", items: [{sec: "Notifications", title: "Push messages", ic: "📲"},
    {sec: "Deterrence", title: "Deterrence", ic: "📢"}, {sec: "Recording", ic: "⏺"}, {sec: "Messages", ic: "💬"}, {sec: "SMS (LTE stick)", title: "SMS (LTE stick)", ic: "📱"},
    {card: "report", sec: "Night report", title: "Night report", ic: "🌙"}]},
-  {id: "theft", tab: "protect", icon: "🔒", name: "Theft protection", items: [{sec: "Theft protection", title: "Device", ic: "🔒"},
+  {id: "theft", tab: "protect", icon: "🔒", name: "Theft protection", items: [{sec: "Theft protection", title: "Lifting & power cut", ic: "🔒"},
    {sec: "Reference scan", title: "Guarded things (reference scan)", ic: "🧭"}, {sec: "Backup", title: "Backup (pictures off the device)", ic: "☁️"}]},
   {id: "sched", tab: "protect", icon: "🗓", name: "Zones, schedule, presence", items: [{card: "schedule", sec: "Schedule", title: "Schedule", ic: "🗓️"},
    {sec: "Night time", title: "Night time", ic: "🌙"}, {sec: "Presence", title: "Presence", ic: "🏠"}]},
@@ -3528,10 +3528,10 @@ function thExtras(d) {
   const st = el("div", "mut", ""); st.id = "th-status"; st.style.margin = "6px 0";
   const thfix = el("div", "trow", ""); thfix.id = "th-fix"; thfix.hidden = true; thfix.style.margin = "0 0 6px";   // 4.25.x: «Install driver»
   const hint = el("div", "mut", t("The thermal camera must look in the same direction as the main camera. Choose it in the list after a camera scan (Video source).")); hint.style.marginTop = "4px";
-  // three parts: alarm / picture / camera & alignment
-  const parts = [["th:alarm", "🚨 " + t("Alarm"), ["thermal_alarm", "thermal_need_motion", "thermal_delta", "thermal_min_area"]],
-                 ["th:view", "🎨 " + t("Picture"), ["thermal_on", "thermal_hot", "thermal_map", "thermal_alpha", "thermal_hot_pct"]],
-                 ["th:cam", "📷 " + t("Camera and alignment"), ["thermal_source", "thermal_rotate", "thermal_mirror", "thermal_zoom", "thermal_dx", "thermal_dy", "senxor_cs", "senxor_rst", "senxor_drdy"]]];
+  // three parts: alarm / picture / camera & alignment - 5.8.0 (Menü V1): «Wärmebild: …», alone understandable
+  const parts = [["th:alarm", "🚨 " + t("Thermal: alarm"), ["thermal_alarm", "thermal_need_motion", "thermal_delta", "thermal_min_area"]],
+                 ["th:view", "🎨 " + t("Thermal: picture"), ["thermal_on", "thermal_hot", "thermal_map", "thermal_alpha", "thermal_hot_pct"]],
+                 ["th:cam", "📷 " + t("Thermal: alignment"), ["thermal_source", "thermal_rotate", "thermal_mirror", "thermal_zoom", "thermal_dx", "thermal_dy", "senxor_cs", "senxor_rst", "senxor_drdy"]]];
   const rowOf = k => d.querySelector(':scope > [data-key="' + k + '"]');
   parts.forEach(([view, title, keys]) => {
     const S = el("details", "sub thsub"); S.dataset.view = view; S.appendChild(el("summary", "", title));

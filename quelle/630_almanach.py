@@ -462,7 +462,7 @@ def alm_notfall_seite():
                 else:
                     out.append("<p>" + "<br>".join(esc(r) for r in rows) + "</p>")
     return ('<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'
-            'initial-scale=1"><title>Überlebens-Almanach – Notfall</title><style>body{margin:0 auto;max-width:640px;padding:16px;'
+            'initial-scale=1"><title>Almanach – Notfall</title><style>body{margin:0 auto;max-width:640px;padding:16px;'
             'background:#0e1621;color:#e8eef6;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}h1{font-size:24px}'
             'h2{font-size:19px;color:#e9a23b;margin:22px 0 4px}.n{color:#8ea0b6;font-size:14px;border:1px solid #24324a;'
             'border-radius:10px;padding:10px 12px}a{color:#58a6ff}.z{display:inline-flex;align-items:center;min-height:44px;min-width:44px;'
@@ -474,7 +474,7 @@ def alm_notfall_seite():
 
 
 ALM_PAGE = r"""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Überlebens-Almanach</title><style>
+<title>Almanach</title><style>
 :root{--bg:#0e1621;--panel:#16212f;--line:#24324a;--txt:#e8eef6;--mut:#8ea0b6;--acc:#e9a23b;--fs:17px}
 body.light{--bg:#f6f3ec;--panel:#ffffff;--line:#d9d2c3;--txt:#1d232b;--mut:#5d6773;--acc:#b86e0c}
 body.night{--bg:#0a0000;--panel:#160404;--line:#3a1010;--txt:#ff6a5a;--mut:#b4453a;--acc:#ff6a5a}
@@ -517,7 +517,7 @@ svg .ka{fill:var(--acc);stroke:var(--txt);stroke-width:1.4;stroke-linejoin:round
 svg .kb{fill:var(--txt)}svg .kt{fill:var(--txt);font-size:10px}svg .kl{stroke:var(--mut);stroke-width:1;fill:none}
 @media print{header,.nav,#b-sos,#b-sosx,#b-copy,#mw-exit,#x-tip{display:none!important}body{background:#fff!important;color:#000!important;--bg:#fff;--panel:#fff;--line:#ddd;--txt:#000;--mut:#444;--acc:#777}figure{break-inside:avoid;cursor:auto}.figs{grid-template-columns:1fr 1fr}main{max-width:none}svg .k1{stroke:#888}}
 </style></head><body>
-<header data-fx-keep><button id="b-back" hidden>‹ Zurück</button><h1>📖 Überlebens-Almanach</h1><input id="q" type="search" placeholder="Suchen …" style="flex:1 1 140px">
+<header data-fx-keep><button id="b-back" hidden>‹ Zurück</button><h1>📖 Almanach</h1><input id="q" type="search" placeholder="Suchen …" style="flex:1 1 140px">
 <button id="b-home" title="Inhalt">☰</button><button id="b-big" title="Grosse Schrift">A+</button><button id="b-theme" title="Hell / Dunkel / Rotlicht (wie überall in MoveEye)">◐</button><button id="b-read" title="Vorlesen">🔊</button><button id="b-x" title="Almanach schliessen" aria-label="Almanach schliessen">✕</button></header>
 <div id="x-tip" hidden></div>
 <main id="m"></main>

@@ -107,19 +107,21 @@ def main():
     pruef('class="mg mg-other"' not in html, "die Seite «Mehr» zeigt keine Gruppe «Weitere»")
     g = {gid: ms for gid, _t, ms in m.MORE_GROUPS}
     titel = {gid: t for gid, t, _ms in m.MORE_GROUPS}
-    pruef(titel.get("ask") == "Questions & assistants" and g.get("ask", ())[:3] == ('href="/blinki"', 'href="/help"', 'id="m-tips"'),
-          "«Fragen & Assistenten»: Blinki fragen, Anleitung, Tipps %s" % (g.get("ask"),))
+    pruef(titel.get("ask") == "Questions & help" and g.get("ask", ()) == ('href="/blinki"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"'),
+          "«Fragen & Hilfe» (5.8.0): Blinki fragen, Anleitung, Tipps, Kurzanleitung, QR-Codes %s" % (g.get("ask"),))
+    pruef(all(x in g.get("travel", ()) for x in ('href="/build"', 'href="/claude"', 'href="/wetter"', 'href="/wandern/video"', 'href="/tausch"')),
+          "«Unterwegs» (5.8.0): Bauen und Chatten mit Claude bleiben, Tour-Video und Rucksack dabei")
     pruef('href="/claude"' in g.get("travel", ()) and not any('href="/claude"' in ms for k, ms in g.items() if k != "travel"),
           "«Chatten mit Claude» bleibt in «Unterwegs»")
-    pruef(titel.get("device") == "Tools & device" and 'href="/hp-selbst"' in g.get("device", ()),
-          "«Werkzeuge & Gerät» mit der Zeile «Homepage (Host)»")
+    pruef(titel.get("help") == "Build & share" and 'href="/hp-selbst"' in g.get("help", ()) and titel.get("device") == "Tools & info",
+          "«Bauen & Teilen» mit der Zeile «Homepage (Host)», unten «Werkzeuge & Info» (5.8.0)")
     pruef(not any('href="/homepage"' in ms for ms in g.values()) and 'href="/homepage"' not in html,
           "«🌐 Homepage» nicht mehr unter «Mehr» (Einstellungen › Entwickler, Besitzer 19.12.2026)")
     for gid in ("travel", "play", "help", "device"):
         pruef(gid in g, "alte Gruppen-Kennung «%s» bleibt" % gid)
     pruef("Settings › System &amp; updates" in html and "Einrichtung, Rundgänge und Werkseinstellungen: Einstellungen › System & Updates"
           in m.MORE_GROUPS_DE.values(), "Hinweis unten: «Einstellungen › System & Updates»")
-    for k in ("Questions & assistants", "Tools & device", "→ Settings › Detection"):
+    for k in ("Questions & help", "Build & share", "Tools & info", "→ Settings › Detection"):
         pruef(bool(m.DE.get(k)) and all(m.TRX[L].get(k) for L in ("fr", "it", "rm")), "Text «%s» in 5 Sprachen" % k)
 
     # ---- B) Einstellungen / Schutz im Mehr-Stil -----------------------------------------------------------------------------------

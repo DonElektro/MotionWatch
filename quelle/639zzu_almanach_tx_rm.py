@@ -751,7 +751,7 @@ ALM_TX_RM = {
   "Wenig Mondlicht – gut für Sterne und Sternschnuppen.": "Pauca glisch da la glina – bun per stailas e stailas curridas.",
   "Heller Mond – schwache Sterne und die Milchstrasse sind schlecht zu sehen.": "Glina clera – stailas flaivlas e la Via da latg sa vesan mal.",
   "Mehr": "Dapli",
-  "Überlebens-Almanach": "Almanac da survivenza",
+  "Überlebens-Almanach": "Almanac",
   "Suchen …": "Tschertgar …",
   "Almanach schliessen": "Serrar l’almanac",
   "Grosse Schrift": "Scrittira gronda",
