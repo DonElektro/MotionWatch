@@ -242,6 +242,7 @@ func _lauf() -> void:
 	var pid2: int = h.pid
 	h.set_fenster("Remote Play")
 	await _warte(func(): return h.laeuft() and h.pid != pid2, 5.0)
+	await _warte(func(): return h.bereit(), 5.0)      # erst dann hat die Attrappe argv.json geschrieben (sonst Wettlauf im CI)
 	a = _argv()
 	ok("Fenstertitel: Neustart mit --fenster: " + str(a), not OS.is_process_running(pid2) and a.size() == 14 and a[13] == "Remote Play")
 
