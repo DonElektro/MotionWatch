@@ -1,13 +1,15 @@
 #@ MoveEye – Teil 620: Daten: Produktseite für Gäste (/info/). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: homepage, programm
 #@ Einstieg: info_html(ver, web) (Gästeseite /info/, Route in 550; ver 1 = diese Seite, 2 = 620a; web = Seite für den Webspace, 639zzzh),
-#@    info_ver(), INFO_FILTERS (fn(html, ver)), INFO_WEB_SKIP (nur auf dem Gerät), INFO_HTML_GZ (gzip + base64), INFO_INJECT, INFO_MSGS
+#@    info_ver(), INFO_FILTERS (fn(html, ver)), INFO_WEB_SKIP (nur auf dem Gerät), INFO_HTML_GZ (gzip + base64), INFO_INJECT, INFO_MSGS,
+#@    _um_620_v2only() (CFG_MIGRATIONS)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/homepage_test.py, werkzeuge/produktbilder_test.py, werkzeuge/gaesteseite_v2_test.py
 #@ Entscheide: Zwei Gästeseiten parallel, ab Werk v2 (CFG info_standard), v1 über «?v=1» (Besitzer 13.12.2026); nur noch v2, kein
 #@    Umschalter, «?v=» wirkt nicht mehr; v1 bleibt im Programm, Schalter «Besucherseite: Version 1 verwenden» im Entwickler (info_standard 1),
-#@    gilt für /info/ und die Homepage (Besitzer 19.12.2026)
+#@    gilt für /info/ und die Homepage (Besitzer 19.12.2026); Geräte mit info_standard 1 einmalig auf 2 zurück (_um_620_v2only in
+#@    CFG_MIGRATIONS, Besitzer 19.12.2026 Codewort); Anfrage-Formular direkt in v2 behalten (Besitzer 19.12.2026)
 # ---- the product page (2.95.52): the homepage of MoveEye (made as an artifact), packed here (gzip + base64) so the Pi
 # can show it without internet to guests in the same Wi-Fi at /info/. Questions from the form arrive as a push message. ----
 INFO_HTML_GZ = (  # 4.44.x: «Alle Funktionen» erneuert – 473 Funktionen (32 neu mit Marke «neu»), 18 aufklappbare Gruppen mit Zähler, grosse Zahl oben, Daten auch rätoromanisch (rm); 4.23.x: Push «Fuchs beim Zelt» auf der Karte «Nachts am Zelt» (Tier = Text der eigenen Markierung); Symbol mit laufender Person; Bildplätze auch für «Ein Blick in die App»; 4.21.0: Besucherseite v16 «Radar»; Bildplätze data-pb (639zzzze)
@@ -26823,6 +26825,26 @@ INFO_WEB_SKIP = set()                # 19.12.2026: filters that belong to the de
                                      # to /info/ask, contact address) - not on the page for the web space (info_html(web=True), 639zzzh)
 CFG.setdefault("info_standard", 2); DEFAULTS.setdefault("info_standard", 2)   # 4.81.0: which guest page /info/ shows (owner 13.12.2026)
 USER_SETTINGS_DENY.add("info_standard"); APPKEY_DENY_KEYS.add("info_standard"); LOCK_DENY_KEYS.add("info_standard")   # only the admin
+USER_SETTINGS_DENY.add("info_v2only_v"); APPKEY_DENY_KEYS.add("info_v2only_v"); LOCK_DENY_KEYS.add("info_v2only_v")
+
+
+# CFG_MIGRATIONS (Besitzer 19.12.2026, Codewort 14:13: «einmalig auf Version 2 zurücksetzen»): a device that had chosen
+# «guests see version 1 first» (info_standard 1, until 5.4.0) shows version 2 again - once; afterwards the new switch
+# «Besucherseite: Version 1 verwenden» decides (marker info_v2only_v in the settings file, the next start does not migrate again).
+def _um_620_v2only(cfg_in):
+    try:
+        if not isinstance(cfg_in, dict) or "info_v2only_v" in cfg_in:
+            return
+        CFG["info_v2only_v"] = 1
+        if str(cfg_in.get("info_standard") or "2") == "1":
+            CFG["info_standard"] = 2
+            log_event("sys", "Settings of an older version taken over: guest page shows version 2 again (only version 2 from now on)")
+        save_settings()
+    except Exception as e:
+        log_event("sys", f"Settings migration (620 v2 only): {e}"[:150])
+
+
+CFG_MIGRATIONS.append(_um_620_v2only)
 # 19.12.2026 (owner): only version 2 runs; version 1 stays in the program as a fallback - the switch «Besucherseite: Version 1
 # verwenden» (Einstellungen › System & Updates › Entwickler, 639zzzzzzzzz) sets info_standard to 1 (on) or 2 (off, factory).
 # «?v=1» / «?v=2» no longer change anything: guests and the homepage always get the same page.
