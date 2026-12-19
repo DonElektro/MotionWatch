@@ -179,43 +179,22 @@ ok(st["warn"] and not st["out"] and len(PUSH) == 1 and "% verbraucht" in PUSH[0]
 ok(ns["ck_brief"]()["warn"], "80 %: Anzeige im Chat-Kopf (warn)")
 ask("Hallo klein")
 ok(len(PUSH) == 1, "80 %: nur einmal pro Zeitraum")
-# ---- 0: blocked
+# ---- 0: used up - 5.7.0 (Besitzer 19.12.2026): no block any more, MoveEye keeps working and shows the amount over the budget
 jt, _ = ask("TEUER zwei")
 st = ns["ck_status"]()
-ok(st["out"] and len(PUSH) == 2 and "aufgebraucht" in PUSH[1], "Budget aufgebraucht: Push")
+ok(st["out"] and len(PUSH) == 2 and "aufgebraucht" in PUSH[1] and "rechnet weiter" in PUSH[1], "Budget aufgebraucht: Push «rechnet weiter» (%s)" % (PUSH[-1] if PUSH else ""))
+ok(not ns["ck_blocked"](), "bei 0 keine Sperre mehr")
 n0 = len(cl.reqs)
-j, e = ask("Hallo gesperrt")
-ok(j is None and "aufgebraucht" in e and "Administrator" in e, "Chat: freundliche Meldung «%s»" % e)
-j, e = ns["cc_ask"]("", "x", None, "", "fr")
-ok(j is None and "épuisé" in e, "Meldung auf Französisch")
-# 4.40: «So sei es» for open actions in the folder costs nothing - also when used up (no cloud)
-ns["CCF"]["pending"][jt["cid"]] = [{"op": "write", "path": "k.md", "content": "x", "t": time.time()}]
-j, e = ask("So sei es", jt["cid"])
-ok(j is not None and len(cl.reqs) == n0 and jt["cid"] not in ns["CCF"]["pending"], "gesperrt: «So sei es» für offene Aktionen geht ohne Cloud (%s)" % (e or (j or {}).get("text", "")[:60]))
-j, e = ask("So sei es", jt["cid"])
-ok(j is None and "aufgebraucht" in e, "ohne offene Aktion: «So sei es» bleibt gesperrt")
-jb, eb = bask("Hallo Blinki gesperrt")
-ok(jb is not None and jb.get("engine") != "cloud" and len(cl.reqs) == n0, "Blinki: keine Cloud-Anfrage (Motor %s)" % (jb or {}).get("engine"))
-pst = ns["blinki_page_state"]("de", "view")
-ok(pst.get("ck", {}).get("out") and "aufgebraucht" in pst["ck"]["msg"] and "budget" not in pst["ck"], "Blinki-Seite: Hinweis für alle, Zahlen nur für den Administrator")
-try:
-    ns["bks_cloud"]("sys", [{"role": "user", "content": "x"}], [], 100, lang="de"); bad = False
-except RuntimeError as e_:
-    bad = "aufgebraucht" in str(e_)
-ok(bad and len(cl.reqs) == n0, "Blinki steuert: gesperrt mit Meldung")
-# ---- override once
-ok(ns["ck_arm"]("admin")[0] and ns["ck_status"]()["armed"], "Administrator erlaubt eine Anfrage")
-j, e = ask("Hallo erlaubt")
-ok(j is not None and j["state"] == "done" and j.get("ck_ovr") and len(cl.reqs) == n0 + 1, "die nächste Frage geht in die Cloud")
-j, e = ask("Hallo wieder gesperrt")
-ok(j is None and len(cl.reqs) == n0 + 1, "danach wieder gesperrt")
-ok(any("allows one more" in l for l in LOG) and any("one request allowed by admin (chat)" in l for l in LOG) and ns["ck_load"]()["ovr"][-1]["src"] == "chat",
-   "Übersteuern im Protokoll")
-ns["ck_arm"]("admin")
-jb, eb = bask("Hallo Blinki erlaubt")
-ok(jb.get("engine") == "cloud" and jb["state"] == "done" and len(cl.reqs) == n0 + 2, "Blinki: eine Frage erlaubt (%s)" % jb.get("engine"))
-jb, eb = bask("Hallo Blinki wieder")
-ok(jb.get("engine") != "cloud" and len(cl.reqs) == n0 + 2, "Blinki: danach wieder offline")
+j, e = ask("Hallo nach null")
+ok(j is not None and j["state"] == "done" and len(cl.reqs) == n0 + 1, "Chat: geht weiter in die Cloud (%s)" % e)
+st2 = ns["ck_status"]()
+ok(st2["over"] > 0 and abs(st2["over"] - (st2["spent"]["all"] - st2["budget"])) < 1e-3, "Betrag über dem Budget gezählt ($%.4f)" % st2["over"])
+jb, eb = bask("Hallo Blinki nach null")
+ok(jb is not None and jb.get("engine") == "cloud" and len(cl.reqs) == n0 + 2, "Blinki: weiter mit der Cloud (Motor %s)" % (jb or {}).get("engine"))
+br = ns["ck_brief"]()
+ok(br["out"] and br["over"] > 0, "Kurzstand: aufgebraucht + über dem Budget")
+ok("over the budget" in ns["_CK_DE"] and "über dem Budget" in str(ns["_CK_DE"]["over the budget"]), "Text «über dem Budget»")
+
 # ---- the budget day: a new period is full again
 C["cloud_budget_day"] = 15
 d0 = date(2026, 3, 14)
