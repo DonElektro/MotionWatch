@@ -117,6 +117,7 @@ def main():
           "sim_autoupd": False, "update_url": "", "lang": "de", "desktop_notice": False, "setup_done": True, "https_extra": False, "news_popup": False,
           "theme": "dark", "detection_on": False, "info_page": True,
           "info_standard": 1,                 # 4.81.0: this test is about the page v1 (v2: gaesteseite_v2_test.py)
+          "info_v2only_v": 1,                 # 5.5.0: the one-time reset to v2 (Teil 620) has already happened - v1 stays on
           "users": [{"name": "gast", "hash": pwhash("gast-pw-123"), "role": "view"}]}
     json.dump({"cfg": st}, open(os.path.join(cfg, "motionwatch_settings.json"), "w"))
     with socket.socket() as sk:

@@ -44,7 +44,8 @@ PASSWORT = "Tote-" + base64.b16encode(os.urandom(6)).decode().lower()
 FEHLER, WARN = [], []
 
 # Adressen im Quelltext, die keine Seiten sind (Gerätedateien, Teile einer zusammengesetzten Adresse, fremde Dienste)
-KEIN_LINK = ("/dev/", "/game", "/gopro/camera/", "/gopro/media/", "/x", "/tausch/dl", "/tausch/pack", "/tausch/bio", "/touren", "/cam_")
+KEIN_LINK = ("/dev/", "/game", "/gopro/camera/", "/gopro/media/", "/x", "/tausch/dl", "/tausch/pack", "/tausch/bio", "/touren", "/cam_",
+             "/info/bild", "/info/vote")   # 19.12.2026: /info/bild/<platz>.webp (Teil der Adresse); /info/vote ausgebaut, nur in «nicht mehr da»-Prüfungen
 # Sprünge, deren Ziel es nur mit verbundenem Simulator / Zusatzgerät / eingeschalteter Funktion gibt: Hinweis statt Fehler
 BEDINGT = {
     "/sim#c-hub": "Kachel «Simulator-Zentrale» erst mit verbundenem Simulator",
@@ -56,6 +57,7 @@ BEDINGT = {
     "/sim#gw": "Spiel-Assistent erst mit verbundenem Simulator",
     "/diary#simcard": "Simulator-Karte im Tagebuch erst mit verbundenem Simulator",
     "/settings?open=grp:dev": "Gruppe «Entwickler» nur mit eingeschaltetem Entwickler-Bereich",
+    "/settings#s=z%3Ahomepage": "Homepage-Einstellungen (ab 5.5.0 in der Gruppe «Entwickler») nur mit eingeschaltetem Entwickler-Bereich",
     "/settings?setting=dev_area": "nur im Entwickler-Bereich",
     "/tools#thcheck": "Wärmebild prüfen nur mit Wärmebild-Modul",
 }
