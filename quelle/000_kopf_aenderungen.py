@@ -658,7 +658,7 @@ Features
     infrared night picture - persons near the camera are now seen at night).
   * 5.7.0: Cloud-Kosten: bei 0 keine Sperre mehr – MoveEye zeigt «Budget aufgebraucht» und den Betrag über dem Budget und
     rechnet weiter, bis der Dienst stoppt; Wetter: Regen-Vorhersage der ersten 6 Std. alle 15 Min. und feiner (etwa alle 25 km),
-    danach stündlich und gröber
+    danach stündlich und gröber; Chat mit Claude: beim Blättern rechts ⤒ an den Anfang und ⤓ ans Ende (2 s)
   * 5.6.0: Wetter: Vorhersage auf der Karte – die Zeitleiste geht über «jetzt» hinaus (Regen, Temperatur, Wind, Wolkendecke, bis
     3 Tage), feineres Raster
   * 5.5.0: Homepage in Einstellungen › Entwickler; Gästeseite nur noch Version 2 (auch auf der Homepage), Abstimmung ausgebaut;

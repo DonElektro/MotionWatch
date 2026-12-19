@@ -3819,7 +3819,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/blinki_steuern_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest`
 
-### `639zzzzk_claude_chat.py` · 1066 Zeilen
+### `639zzzzk_claude_chat.py` · 1068 Zeilen
 «Chatten mit Claude» – ein normaler Chat mit dem Cloud-Dienst von Blinki (Adresse, Schlüssel, Format), getrennt von Blinki: ohne Werkzeuge, ohne MoveEye-Daten, mehrere Gespräche auf dem Gerät, nur Administrator.
 - Einstieg (Kopf): _ra_639zzzzk_claude_chat() (ROLE_HOOKS), _639zzzzk_claude_chat_routes() (ROUTE_HOOKS: /claude, /claude/voll, /claude/voll.webmanifest …), _pf_cc() (PAGE_FILTERS), cc_call(), cc_ask(), cc_load()
 - Entscheide (Kopf): «Chatten mit Claude» eigener Bereich unter Mehr, getrennt von Blinki, nur Cloud (Besitzer 03.12.2026); Zeile in «Unterwegs» nach «Karte» (05.12.2026); Sprechmodus kurz, ohne Symbole / Ampel (Besitzer 12.12.2026)
@@ -3833,10 +3833,10 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_chat_test.py`, `werkzeuge/claude_sprechmodus_test.py`, `werkzeuge/claude_vollbild_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `cc_selftest`
 
-### `639zzzzk_claude_chat_seite.py` · 1113 Zeilen
+### `639zzzzk_claude_chat_seite.py` · 1128 Zeilen
 «Chatten mit Claude» – die Web-Seite /claude (ein Literal: werkzeuge/bauen.py legt es in die Zusatz-ZIP). Handy zuerst (390 px), am PC links die Gespräche. 📎 öffnet das Datei-Feld ohne Knopf daneben: mit Rucksack fragt 639zzzzr «Von diesem Gerät / Aus dem Rucksack». Markdown wird nur mit createElement / textContent gebaut (nie HTML aus der Antwort), Links nur http(s), keine fremden Bilder.
 - Einstieg (Kopf): CLAUDE_CHAT_PAGE
-- Entscheide (Kopf): Vollbild nur der Chat (Besitzer 05.12.2026); oberer Block zuklappbar, Eingabe in eigener Zeile (08.12.2026); aus dem Vollbild zurück ins Fenster von «Mehr» (09.12.2026); 🎙 mit «MoveEye-Lautsprecher» = Mikrofon am Gerät, ohne https Link auf die sichere Seite (Besitzer 12.12.2026)
+- Entscheide (Kopf): Vollbild nur der Chat (Besitzer 05.12.2026); oberer Block zuklappbar, Eingabe in eigener Zeile (08.12.2026); aus dem Vollbild zurück ins; ⤒ / ⤓ rechts nur beim Blättern, 2 s (Besitzer 19.12.2026, Variante A, Codewort) Fenster von «Mehr» (09.12.2026); 🎙 mit «MoveEye-Lautsprecher» = Mikrofon am Gerät, ohne https Link auf die sichere Seite (Besitzer 12.12.2026)
 - Themen (CI): blinki, programm, web
 - Tests: `werkzeuge/claude_vollbild_zurueck_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern)
 

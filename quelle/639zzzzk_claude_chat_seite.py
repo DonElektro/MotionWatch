@@ -4,7 +4,7 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/claude_vollbild_zurueck_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
-#@ Entscheide: Vollbild nur der Chat (Besitzer 05.12.2026); oberer Block zuklappbar, Eingabe in eigener Zeile (08.12.2026); aus dem Vollbild zurück ins
+#@ Entscheide: Vollbild nur der Chat (Besitzer 05.12.2026); oberer Block zuklappbar, Eingabe in eigener Zeile (08.12.2026); aus dem Vollbild zurück ins; ⤒ / ⤓ rechts nur beim Blättern, 2 s (Besitzer 19.12.2026, Variante A, Codewort)
 #@    Fenster von «Mehr» (09.12.2026); 🎙 mit «MoveEye-Lautsprecher» = Mikrofon am Gerät, ohne https Link auf die sichere Seite (Besitzer
 #@    12.12.2026)
 CLAUDE_CHAT_PAGE = r"""<!doctype html>
@@ -185,6 +185,10 @@ html.cc-full .cc-sumrow{margin-top:0}
 .cc-dock>*{pointer-events:auto}
 #cc-newbtn{min-height:40px;border-radius:999px;padding:0 16px;font-size:14px;font-weight:700;background:var(--acc);color:#fff;border:0;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #cc-newbtn[hidden],#cc-live[hidden]{display:none}
+/* 5.7.0 (Besitzer 19.12.2026, Variante A): ⤒ / ⤓ right, only while scrolling, gone after 2 s */
+.cc-jump{position:fixed;right:max(10px,env(safe-area-inset-right));z-index:40;width:40px;height:40px;border-radius:50%;border:0;background:rgba(42,52,72,.93);color:#fff;font-size:19px;line-height:40px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s}
+.cc-jump.on{opacity:1;pointer-events:auto}#cc-jt{top:max(110px,22vh)}#cc-jb{bottom:calc(var(--cc-inh,64px) + var(--cc-kb,0px) + 64px)}
+@media (prefers-reduced-motion:reduce){.cc-jump{transition:none}}
 .cc-live{width:min(1080px,100%);border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 6px 22px rgba(0,0,0,.4);overflow:hidden}
 .cc-live-h{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;font-size:13px;border-bottom:1px solid var(--line)}
 .cc-live-h b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.cc-live-h small{color:var(--mut);flex:none}
@@ -233,6 +237,7 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
   </div>
 </main>
 <div id="cc-view" hidden role="dialog" aria-modal="true" aria-labelledby="cc-vname"><div class="cc-vbar"><button type="button" class="sec" id="cc-vback">‹ Back</button><b id="cc-vname"></b><a id="cc-vdl" href="#">⬇ Download</a></div><div class="cc-vbody" id="cc-vbody"></div></div>
+<button type="button" class="cc-jump" id="cc-jt" aria-hidden="true" tabindex="-1">⤒</button><button type="button" class="cc-jump" id="cc-jb" aria-hidden="true" tabindex="-1">⤓</button>
 <div class="cc-dock" id="cc-dock"><button type="button" id="cc-newbtn" hidden>↓ New answer</button>
   <div class="cc-live" id="cc-live" hidden><div class="cc-live-h"><b id="cc-live-t"></b><small id="cc-live-s"></small><button type="button" class="sec" id="cc-live-x">×</button></div>
   <div class="cc-live-b" id="cc-live-b" data-n="0" data-final="0"></div></div></div>
@@ -443,7 +448,9 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
     $i("cc-back").textContent = "‹ " + t("More"); $i("cc-side-t").textContent = t("Conversations"); $i("cc-model-l").textContent = t("Model");
     $i("cc-list-btn").title = t("Conversations"); $i("cc-list-btn").setAttribute("aria-label", t("Conversations"));
     $i("cc-new").title = t("New conversation"); $i("cc-new").setAttribute("aria-label", t("New conversation"));
-    fullPaint(); liveBtnPaint(); $i("cc-newbtn").textContent = "↓ " + t("New answer"); $i("cc-live-x").title = t("Close the preview");
+    fullPaint(); liveBtnPaint(); $i("cc-newbtn").textContent = "↓ " + t("New answer");
+    $i("cc-jt").title = t("To the beginning of the chat"); $i("cc-jt").setAttribute("aria-label", t("To the beginning of the chat"));
+    $i("cc-jb").title = t("To the end of the chat"); $i("cc-jb").setAttribute("aria-label", t("To the end of the chat")); $i("cc-live-x").title = t("Close the preview");
     $i("cc-live-x").setAttribute("aria-label", t("Close the preview")); livePaint();
     $i("cc-clip").title = t("Attach a picture or a text file"); $i("cc-clip").setAttribute("aria-label", t("Attach a picture or a text file"));
     $i("cc-q").placeholder = t("Message to Claude …"); goBtn(); sumPaint(); pPaint(); if (!$i("cc-plist").hidden) pListPaint();
@@ -553,6 +560,14 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
   function grew() { if (below()) pend = true; newPaint(); }
   function toEnd(smooth) { pend = false; newPaint(); window.scrollTo({top: document.documentElement.scrollHeight, behavior: smooth ? "smooth" : "auto"}); }
   addEventListener("scroll", () => { if (pend && !below()) pend = false; newPaint(); }, {passive: true});
+  // 5.7.0 (Besitzer 19.12.2026, Variante A): ⤒ to the beginning / ⤓ to the end of the chat - only while scrolling, 2 s, only where it helps
+  let jtm = 0;
+  function jumpPaint(show) { const top = scrollY < 120, end = !below(), a = $i("cc-jt"), b = $i("cc-jb");
+    const sa = show && !top, sb = show && !end; a.classList.toggle("on", sa); b.classList.toggle("on", sb);
+    a.setAttribute("aria-hidden", sa ? "false" : "true"); b.setAttribute("aria-hidden", sb ? "false" : "true"); a.tabIndex = sa ? 0 : -1; b.tabIndex = sb ? 0 : -1; }
+  addEventListener("scroll", () => { jumpPaint(true); clearTimeout(jtm); jtm = setTimeout(() => jumpPaint(false), 2000); }, {passive: true});
+  $i("cc-jt").onclick = () => { window.scrollTo({top: 0, behavior: "smooth"}); clearTimeout(jtm); jtm = setTimeout(() => jumpPaint(false), 2000); };
+  $i("cc-jb").onclick = () => { toEnd(true); clearTimeout(jtm); jtm = setTimeout(() => jumpPaint(false), 2000); };
   $i("cc-newbtn").onclick = () => toEnd(true);
   try { new ResizeObserver(() => document.documentElement.style.setProperty("--cc-inh", document.querySelector(".cc-in").offsetHeight + "px")).observe(document.querySelector(".cc-in")); } catch (e) {}
   // iPhone: the keyboard covers the bottom of the page (the layout stays) - lift the input over it (visualViewport); Android shrinks the page itself

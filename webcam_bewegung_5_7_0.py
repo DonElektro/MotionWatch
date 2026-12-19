@@ -25,7 +25,7 @@ Features
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 5.7.0: Cloud-Kosten: bei 0 keine Sperre mehr – MoveEye zeigt «Budget aufgebraucht» und den Betrag über dem Budget und
     rechnet weiter, bis der Dienst stoppt; Wetter: Regen-Vorhersage der ersten 6 Std. alle 15 Min. und feiner (etwa alle 25 km),
-    danach stündlich und gröber
+    danach stündlich und gröber; Chat mit Claude: beim Blättern rechts ⤒ an den Anfang und ⤓ ans Ende (2 s)
   * 5.6.0: Wetter: Vorhersage auf der Karte – die Zeitleiste geht über «jetzt» hinaus (Regen, Temperatur, Wind, Wolkendecke, bis
     3 Tage), feineres Raster
   * 5.5.0: Homepage in Einstellungen › Entwickler; Gästeseite nur noch Version 2 (auch auf der Homepage), Abstimmung ausgebaut;
@@ -291,7 +291,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_7_0.zip"
-ZD_SHA256 = "9da3998f7bf0555a7b63122134720755c3e4a8206ee4e1d453e8aef248035d75"
+ZD_SHA256 = "5133edd48c22afe843fe9c343c154940a91b027a3c6756ba8d033528e8cc158c"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
