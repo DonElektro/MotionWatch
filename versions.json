@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-19 23:18",
+ "generated": "2026-12-19 23:59",
  "versions": [
+  {
+   "version": "5.10.0",
+   "file": "webcam_bewegung_5_10_0.py",
+   "url": "",
+   "sha256": "2cc021467d27eb2f7b142901cc8fa4725d0558a5ec8bf54f5d80f1a85067ebbf",
+   "date": "2026-12-19 23:59",
+   "notes": "Panorama und 360°-Foto: Knopf 📸 neben Foto auf dem Live-Reiter (Web und Fenster), Kopf fährt rundum, Bilder nahtlos zusammengesetzt, 360° mit GPano, im Digitalen Rucksack und im Verlauf (Filter, Vollbild-Ansicht), Zeitraffer aus Panoramas / 360°",
+   "size": 3801476,
+   "sig": "093c1c76adfaaf43f1efac43eaabe35b0eaff802ae0faf5764971c45a711d1c1008e0f666be8cbf7f01d9cf73daaef5877c96e0ecea071cbc4d53ceb30419304",
+   "data": {
+    "file": "moveeye_daten_5_10_0.zip",
+    "url": "",
+    "sha256": "cf561d76618aa373465d6339ebb76e8dfc6305779b14f2f8331001e20af90f70",
+    "size": 27503996,
+    "sig": "968c09ec50df038b817c46bb083446f5142b8e356bbfca3811de6af83a8ff061c28e55bcdbb25a14fb4fe59153372d794302c6b9d2be831777b4888834d6130f"
+   }
+  },
   {
    "version": "5.9.0",
    "file": "webcam_bewegung_5_9_0.py",
