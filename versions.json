@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-19 17:04",
+ "generated": "2026-12-19 18:28",
  "versions": [
+  {
+   "version": "5.7.0",
+   "file": "webcam_bewegung_5_7_0.py",
+   "url": "",
+   "sha256": "034f02b7ae3b91f6eab1fc85d2846488deb26e2f1a6c8e53e78f4b0222a78369",
+   "date": "2026-12-19 18:28",
+   "notes": "Cloud-Kosten: bei 0 keine Sperre mehr – MoveEye zeigt «Budget aufgebraucht» und den Betrag über dem Budget und rechnet weiter, bis der Dienst stoppt; Wetter: Regen-Vorhersage der ersten 6 Std. alle 15 Min. und feiner (etwa alle 25 km), danach stündlich und gröber; Chat mit Claude: beim Blättern rechts ⤒ an den Anfang und ⤓ ans Ende (2 s)",
+   "size": 3733573,
+   "sig": "a9a9f908be11638c9b77c977ed75804e1b11b7709c6864a944940b987bec046ef95260fd232625fe3422c2921b3e5da6d758b85d370d442666571296425c7b0d",
+   "data": {
+    "file": "moveeye_daten_5_7_0.zip",
+    "url": "",
+    "sha256": "5133edd48c22afe843fe9c343c154940a91b027a3c6756ba8d033528e8cc158c",
+    "size": 27360287,
+    "sig": "a3358d719bd16ec99a77338b7fa4e5010bff57fa9a71562048437fc9e370e5a4962b51510201d022659ff77bd2131fe5568ca3acd2ffe7e469104e935b819e01"
+   }
+  },
   {
    "version": "5.6.0",
    "file": "webcam_bewegung_5_6_0.py",
