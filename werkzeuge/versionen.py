@@ -580,6 +580,17 @@ def paket_inhalt(pfad, key, v):
         for n in ("MoveEyeSim3D/installieren.sh", "MoveEyeSim3D/kiosk_sitzung.sh", "MoveEyeSim3D/hp/hp_update.sh"):
             if n not in names:
                 out.append("%s fehlt (der HP braucht es)" % n.split("/", 1)[1])
+        bl = "MoveEyeSim3D/ps5_bruecke.x86_64"                  # PS5-Brücke Linux (Sim 3.110.0), wenn dabei: ELF + ausführbar
+        if bl in names:
+            with zipfile.ZipFile(pfad) as z:
+                with z.open(bl) as f:
+                    bk = f.read(20)
+                bm = (z.getinfo(bl).external_attr >> 16) & 0o777
+            if not (bk[:6] == b"\x7fELF\x02\x01" and bk[18:20] == b"\x3e\x00") or not bm & 0o100:
+                out.append("ps5_bruecke.x86_64 ist keine ausführbare x86_64-ELF-Datei")
+            for n in ("MoveEyeSim3D/ps5_bruecke_LIESMICH.md", "MoveEyeSim3D/60-moveeye-ps5-bruecke.rules"):
+                if n not in names:
+                    out.append("%s fehlt (gehört zur PS5-Brücke)" % n.split("/", 1)[1])
     return out
 
 

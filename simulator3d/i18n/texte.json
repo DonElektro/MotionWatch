@@ -9522,6 +9522,12 @@
   "it": "Ponte: non trovato (manca ps5_bruecke.exe accanto al simulatore)",
   "rm": "Punt: betg chattada (ps5_bruecke.exe manca sper il simulatur)"
  },
+ "Brücke: nicht gefunden (ps5_bruecke.x86_64 fehlt neben dem Simulator)": {
+  "en": "Bridge: not found (ps5_bruecke.x86_64 is missing next to the simulator)",
+  "fr": "Pont : introuvable (ps5_bruecke.x86_64 manque à côté du simulateur)",
+  "it": "Ponte: non trovato (manca ps5_bruecke.x86_64 accanto al simulatore)",
+  "rm": "Punt: betg chattada (ps5_bruecke.x86_64 manca sper il simulatur)"
+ },
  "Brücke: startet nicht – neuer Versuch in 10 s": {
   "en": "Bridge: does not start – new try in 10 s",
   "fr": "Pont : ne démarre pas – nouvel essai dans 10 s",
@@ -26235,6 +26241,12 @@
   "fr": "Remarque : la protection de MoveEye était désactivée – sans protection, pas de push.",
   "it": "Nota: la protezione di MoveEye era spenta – senza protezione non ci sono push.",
   "rm": "Remartga: la protecziun da MoveEye era deactivada – senza protecziun nagins push."
+ },
+ "Hinweis: kein Zugriff auf /dev/uinput – die Eingaben gehen nicht an die PS5. Die udev-Regel aus ps5_bruecke_LIESMICH.md einrichten, dann Brücke aus und wieder an.": {
+  "en": "Note: no access to /dev/uinput – the inputs do not reach the PS5. Set up the udev rule from ps5_bruecke_LIESMICH.md, then switch the bridge off and on again.",
+  "fr": "Remarque : pas d’accès à /dev/uinput – les commandes n’arrivent pas à la PS5. Installer la règle udev de ps5_bruecke_LIESMICH.md, puis désactiver et réactiver le pont.",
+  "it": "Nota: nessun accesso a /dev/uinput – i comandi non arrivano alla PS5. Configurare la regola udev da ps5_bruecke_LIESMICH.md, poi spegnere e riaccendere il ponte.",
+  "rm": "Avis: nagin access a /dev/uinput – las endataziuns na arrivan betg a la PS5. Installar la regla udev da ps5_bruecke_LIESMICH.md, lura deactivar ed activar danovamain la punt."
  },
  "Hinweis: ViGEmBus fehlt – die Eingaben gehen nicht an die PS5. ViGEmBus installieren, dann Brücke aus und wieder an.": {
   "en": "Note: ViGEmBus is missing – the inputs do not reach the PS5. Install ViGEmBus, then switch the bridge off and on again.",

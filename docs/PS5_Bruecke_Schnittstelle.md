@@ -72,3 +72,15 @@ aus der Karte (ab Werk 1280 × 720, 10 fps).
 
 - Sim **3.109.0**, MoveEye **5.11.0**.
 - Vor dem Integrieren origin/main mergen; veröffentlichen erst, wenn MoveEye 5.10.0 (Panorama) durch ist (ca. 00:45).
+
+## Linux-Fassung (Sim 3.110.0, Besitzer 20.12.2026)
+
+Fragebogen 20.12.2026 (wörtlich): «Ja, gleiche Funktionen wie Windows (Empfohlen)» · «Nach Sim 3.109.0 als eigene Sim-Version
+(Empfohlen)» · Anzeige: «Weiss nicht – beides unterstützen (Empfohlen)» · Wer: «Du hier (mit Helfern) (Empfohlen)».
+
+- Abschnitte 1 und 2 gelten unverändert (gleicher Aufruf, gleiche HTTP-Antworten, gleiches UDP-Paket; ly / ry roh wie DualSense,
+  +1 = unten). Einziger Zusatz: `/status` `"pad"` kann auf Linux `"kein_uinput"` sein (kein Schreibrecht auf /dev/uinput, Brücke
+  läuft weiter); `"fehler"` nennt auf Linux auch den Grund, warum kein Bild geht (z. B. Wayland ohne Bildschirmfreigabe).
+- Paket: `MoveEyeSim3D/ps5_bruecke.x86_64` + `ps5_bruecke_LIESMICH.md` + `60-moveeye-ps5-bruecke.rules` (oben im Ordner, weil
+  moveeye-hp-update nur dort einspielt). Bild: X11 direkt (python-xlib / mss), Wayland über XWayland oder Portal + PipeWire.
+  Pad: uinput, «Sony Interactive Entertainment Wireless Controller» 054c:09cc (DS4), Belegung wie hid-sony.

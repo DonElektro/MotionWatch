@@ -151,6 +151,7 @@ func _lauf() -> void:
 	ok("Auflösung unbekannt = 1280 × 720", P.aufl_index(1000, 1000) == 1 and P.aufl_index(854, 480) == 0 and P.aufl_index(1920, 1080) == 2)
 	var ns: Dictionary = P.norm_status({"ok": "ja", "fps": "9", "steuer": {"pakete": -5, "pad": "rm -rf"}, "fehler": 7})
 	ok("Status mit falschen Typen: sicher", not ns["ok"] and ns["fps"] == 0.0 and ns["pakete"] == 0 and ns["pad"] == "aus" and ns["fehler"] == "")
+	ok("Status pad kein_uinput (Linux, Sim 3.110.0) bleibt", P.norm_status({"steuer": {"pad": "kein_uinput"}})["pad"] == "kein_uinput")
 	var pr: Array = P.programm()
 	ok("Programm = Attrappe mit python3: " + str(pr), pr.size() == 2 and str(pr[1][0]).ends_with("ps5_bruecke.py"))
 
@@ -242,6 +243,7 @@ func _lauf() -> void:
 	var pid2: int = h.pid
 	h.set_fenster("Remote Play")
 	await _warte(func(): return h.laeuft() and h.pid != pid2, 5.0)
+	await _warte(func(): return _argv().size() == 14 and str(_argv()[13]) == "Remote Play", 3.0)   # argv.json schreibt die Attrappe erst nach dem Start
 	a = _argv()
 	ok("Fenstertitel: Neustart mit --fenster: " + str(a), not OS.is_process_running(pid2) and a.size() == 14 and a[13] == "Remote Play")
 

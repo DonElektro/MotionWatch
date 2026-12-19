@@ -2,6 +2,7 @@ extends Node
 ## PS5-Brücke (Besitzer 19.12.2026, Vertrag docs/PS5_Bruecke_Schnittstelle.md): das Live-Bild eines PS5-Spiels (Remote Play mit
 ## chiaki-ng) als Kopfkamera für MoveEye, die Eingaben des Controllers von MoveEye zurück an die PS5.
 ##   * Die Brücke ist eine Beilage (simulator3d/beilagen/ps5_bruecke/, ps5_bruecke.exe; zum Entwickeln ps5_bruecke.py mit python3).
+##     Linux (Sim 3.110.0): ps5_bruecke.x86_64 oben im Simulator-Ordner, gleiche Schnittstelle, Pad "kein_uinput" ohne Rechte.
 ##     Dieser Teil startet / stoppt sie: automatisch AN, sobald MoveEye verbunden ist UND die Einstellung «PS5-Brücke» an ist;
 ##     AUS, wenn die Verbindung weg ist, die Einstellung aus geht oder der Simulator endet (POST /ende, sonst Prozess beenden).
 ##     Start: --port-bild 8772 --port-steuer 8771 --schluessel <16 hex> --breite --hoehe --fps --fenster "<Titel>" (Vertrag 1).
@@ -205,6 +206,9 @@ static func programm() -> Array:
 	cand.append(exe_dir.path_join("ps5_bruecke").path_join("ps5_bruecke.exe"))
 	cand.append(exe_dir.path_join("ps5_bruecke.exe"))
 	cand.append(exe_dir.path_join("beilagen").path_join("ps5_bruecke").path_join("ps5_bruecke.exe"))
+	if OS.get_name() != "Windows":                   # Linux-Fassung (Sim 3.110.0): oben im Ordner (moveeye-hp-update spielt nur dort ein)
+		cand.append(exe_dir.path_join("ps5_bruecke.x86_64"))
+		cand.append(exe_dir.path_join("ps5_bruecke").path_join("ps5_bruecke"))
 	var res := ProjectSettings.globalize_path("res://beilagen/ps5_bruecke")
 	if not res.begins_with("res://"):
 		cand.append(res.path_join("ps5_bruecke.exe"))
@@ -404,7 +408,7 @@ static func norm_status(d: Dictionary) -> Dictionary:
 			"bild": bild_wh,
 			"pakete": maxi(0, int(st.get("pakete", 0)) if typeof(st.get("pakete")) in [TYPE_INT, TYPE_FLOAT] else 0),
 			"letztes_ms": int(st.get("letztes_ms", -1)) if typeof(st.get("letztes_ms")) in [TYPE_INT, TYPE_FLOAT] else -1,
-			"pad": pad if pad in ["ok", "kein_vigem", "aus"] else "aus",
+			"pad": pad if pad in ["ok", "kein_vigem", "kein_uinput", "aus"] else "aus",
 			"fehler": str(d.get("fehler", "")).left(160) if typeof(d.get("fehler")) == TYPE_STRING else ""}
 
 
@@ -562,7 +566,10 @@ func zustand_text() -> String:
 		"warten":
 			z.append(T.t("Brücke: wartet auf MoveEye"))
 		"fehlt":
-			z.append(T.t("Brücke: nicht gefunden (ps5_bruecke.exe fehlt neben dem Simulator)"))
+			if OS.get_name() == "Windows":
+				z.append(T.t("Brücke: nicht gefunden (ps5_bruecke.exe fehlt neben dem Simulator)"))
+			else:
+				z.append(T.t("Brücke: nicht gefunden (ps5_bruecke.x86_64 fehlt neben dem Simulator)"))
 		"start_fehler":
 			z.append(T.t("Brücke: startet nicht – neuer Versuch in 10 s"))
 		"beendet":
@@ -575,6 +582,8 @@ func zustand_text() -> String:
 		z.append(T.t("Controller-Pakete: %d", [int(status.get("pakete", 0))]))
 		if str(status.get("pad", "")) == "kein_vigem":
 			z.append(T.t("Hinweis: ViGEmBus fehlt – die Eingaben gehen nicht an die PS5. ViGEmBus installieren, dann Brücke aus und wieder an."))
+		elif str(status.get("pad", "")) == "kein_uinput":
+			z.append(T.t("Hinweis: kein Zugriff auf /dev/uinput – die Eingaben gehen nicht an die PS5. Die udev-Regel aus ps5_bruecke_LIESMICH.md einrichten, dann Brücke aus und wieder an."))
 		if str(status.get("fehler", "")) != "":
 			z.append(str(status["fehler"]))
 		if bild and bild_aktiv():
@@ -592,7 +601,7 @@ func _tick_zustand() -> void:
 			zl.text = t
 	var st := 0
 	if laeuft():
-		st = 1 if bereit() and str(status.get("pad", "")) != "kein_vigem" and bool(status.get("fenster", false)) else 2
+		st = 1 if bereit() and not (str(status.get("pad", "")) in ["kein_vigem", "kein_uinput"]) and bool(status.get("fenster", false)) else 2
 	elif an and grund in ["fehlt", "start_fehler", "beendet"]:
 		st = 2
 	UI.fold_active(body, st)

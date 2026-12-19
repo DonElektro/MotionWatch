@@ -5,6 +5,10 @@
 #  - zuerst der Test mit Attrappen (Linux), dann auf Windows: PyInstaller --onefile und eine Kurzprüfung der echten .exe
 #    (EnumWindows ohne chiaki-ng -> graues Testbild, ohne ViGEmBus -> "pad":"kein_vigem", POST /ende -> Code 0)
 #  - keine Geheimnisse; vgamepad wird OHNE den ViGEmBus-Treiber installiert (VGAMEPAD_SKIP_VIGEMBUS_INSTALL)
+#  - Linux-Fassung (Sim 3.110.0, Besitzer 20.12.2026): Job «linux» baut ps5_bruecke (PyInstaller, auf ubuntu-22.04, damit sie
+#    auch auf älterem Linux Mint läuft) -> Artefakt «ps5_bruecke_linux»; werkzeuge/linux_paket.sh legt sie mit
+#    PS5_BRUECKE_LINUX als ps5_bruecke.x86_64 ins Linux-Paket. Kurzprüfung: ps5_bruecke_test.py --binaer (Xvfb, Wayland ohne Portal).
+#  - art: beide (von Hand) | windows | linux - «Sim-Pakete» ruft beide getrennt auf, damit ein roter Bau nur sein Paket aufhält.
 name: PS5-Brücke
 on:
   workflow_dispatch:
@@ -12,11 +16,17 @@ on:
       ref:
         description: "Zweig / Commit"
         default: main
+      art:
+        description: "beide | windows | linux"
+        default: beide
   workflow_call:
     inputs:
       ref:
         type: string
         default: main
+      art:
+        type: string
+        default: beide
 
 permissions:
   contents: read
@@ -33,12 +43,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -q pillow
+      - run: pip install -q pillow mss python-xlib
       - run: python3 werkzeuge/ps5_bruecke_test.py
 
   windows:
     name: PS5-Brücke · ps5_bruecke.exe
     needs: test
+    if: inputs.art != 'linux'
     runs-on: windows-latest
     timeout-minutes: 20
     env:
@@ -83,5 +94,38 @@ jobs:
         with:
           name: ps5_bruecke
           path: simulator3d/beilagen/ps5_bruecke/dist/ps5_bruecke.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    name: PS5-Brücke · ps5_bruecke (Linux)
+    needs: test
+    if: inputs.art != 'windows'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pakete
+        run: |
+          pip install -q pyinstaller pillow mss python-xlib
+          command -v Xvfb >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q xvfb; }
+      - name: Bauen (PyInstaller)
+        working-directory: simulator3d/beilagen/ps5_bruecke
+        run: pyinstaller --noconfirm --onefile --console --name ps5_bruecke --collect-submodules Xlib --hidden-import mss.linux ps5_bruecke.py
+      - name: Kurzprüfung der gebauten Brücke
+        run: |
+          set -e
+          b=simulator3d/beilagen/ps5_bruecke/dist/ps5_bruecke
+          head -c 20 "$b" | od -An -tx1 | tr -d ' \n' | grep -q '^7f454c460201' || { echo "::error::keine 64-Bit-ELF-Datei"; exit 1; }
+          python3 werkzeuge/ps5_bruecke_test.py --binaer "$b"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ps5_bruecke_linux
+          path: simulator3d/beilagen/ps5_bruecke/dist/ps5_bruecke
           if-no-files-found: error
           retention-days: 14

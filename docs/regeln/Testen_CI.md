@@ -117,6 +117,8 @@ Workflow `.github/workflows/hp_helfer.yml`, Fenster `HP_HELFER_BIS` dort auf mai
 - **Ergebnis:** `werkzeuge/ci_status.sh hp-test/<name> --warten --fehler` (Exit 0 = grün; Protokolle und Bildschirmfotos als
   Artefakt «hp-test-<name>-<nr>»). Der HP rechnet einen Job aufs Mal: Warten in der Schlange ist normal. Kein Lauf nach
   dem Push? `werkzeuge/ci_status.sh hp-test/<name> --start`.
+- **PS5-Brücke Linux** (Sim 3.110.0): `python3 werkzeuge/ps5_bruecke_hp_check.py` in `hp_test.txt` meldet Sitzungsart (X11 / Wayland),
+  ob `/dev/uinput` beschreibbar ist, mss / Xlib / evdev / gi, chiaki-ng und ob die Brücke startet und `/frame.jpg` liefert (Exit 0 = Bild kommt).
 - `hp-test/*`-Zweige werden **nie gemergt** (auch `hp_test.txt` nicht in den Arbeitszweig übernehmen); der Integrator
   löscht sie danach (`git push origin --delete hp-test/<name>`). **Ab 22.11.2026 automatisch:** Workflow «Zweige aufräumen» (`aufraeumen.yml`) löscht jede Nacht
   `hp-test/*`-Zweige ohne laufenden Lauf, deren letzter Commit älter als 6 h ist; von Hand (Actions → «Zweige aufräumen» →

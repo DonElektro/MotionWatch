@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9711 (Stellen: 13498)
-Übersetzt: en 9711, fr 9711, it 9711, rm 9711
+Texte gesamt: 9713 (Stellen: 13500)
+Übersetzt: en 9713, fr 9713, it 9713, rm 9713
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 575 Stellen
 Nicht mehr im Code (noch in texte.json): 521
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36241, schlüssel 28750, keine Wörter 18755, index 12776, technisch 4691, doc 3343, einheit 403, log 244, html 214, englisch 152, stringname 137, pfad 130, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36242, schlüssel 28753, keine Wörter 18756, index 12776, technisch 4697, doc 3343, einheit 403, log 244, html 214, englisch 152, stringname 137, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -130,11 +130,11 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_spieltest.gd      27     0
   inhalte.gd                26    13
   main_status.gd            26    12
+  ps5_bruecke.gd            26     3
   jahreszeiten.gd           26     1
   wetter.gd                 26     0
   umgebung.gd               25     0
   gameshutter.gd            25     5
-  ps5_bruecke.gd            24     3
   werk.gd                   24     0
   figur_paket.gd            24     6
   worlds.gd                 23     0
@@ -1482,15 +1482,15 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
   main.gd:803  ' (Port %d)'
-  main.gd:1735  '  %.0f Mbit/s'
-  main.gd:2395  ' (von MoveEye)'
-  main.gd:2428  'Der Simulator ist belegt: '
-  main.gd:3304  'aus'
-  main.gd:3304  'ein'
-  main.gd:3381  'Sabotage-Test: '
-  main.gd:3381  'aus'
-  main.gd:3435  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3438  '\n🚨 Bewacht und weg: '
+  main.gd:1737  '  %.0f Mbit/s'
+  main.gd:2397  ' (von MoveEye)'
+  main.gd:2430  'Der Simulator ist belegt: '
+  main.gd:3306  'aus'
+  main.gd:3306  'ein'
+  main.gd:3383  'Sabotage-Test: '
+  main.gd:3383  'aus'
+  main.gd:3437  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3440  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -1523,9 +1523,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   padmap.gd:529  'Ansicht: '
   padmap.gd:543  'Foto gespeichert: '
   padmap.gd:595  'Zu'
-  ps5_bruecke.gd:393  'aus'
-  ps5_bruecke.gd:401  'aus'
-  ps5_bruecke.gd:401  'aus'
+  ps5_bruecke.gd:403  'aus'
+  ps5_bruecke.gd:411  'aus'
+  ps5_bruecke.gd:411  'aus'
   quick.gd:155  ' · Vorlagen'
   quick.gd:164  'aus'
   statisten.gd:37  'aus'

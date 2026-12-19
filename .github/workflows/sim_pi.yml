@@ -91,10 +91,22 @@ jobs:
     uses: ./.github/workflows/ps5_bruecke.yml
     with:
       ref: ${{ inputs.ref }}
+      art: windows
+
+  # PS5-Brücke Linux (Sim 3.110.0, Besitzer 20.12.2026): gleiches Muster für das Linux-Paket (ps5_bruecke.x86_64 oben im Ordner).
+  # Eigener Aufruf: ein roter Linux-Bau hält nur das Linux-Paket auf (Stand mit Linux-Fassung -> kein Linux-Paket), nicht die
+  # Windows-Brücke. Älterer Stand ohne Linux-Fassung: Linux-Paket wie bisher ohne.
+  ps5_bruecke_linux:
+    name: PS5-Brücke für das Linux-Paket
+    if: github.repository == 'DonElektro/MotionWatch' && (inputs.testkanal || (inputs.auftrag == '' && inputs.loeschen == '' && !inputs.abruf))
+    uses: ./.github/workflows/ps5_bruecke.yml
+    with:
+      ref: ${{ inputs.ref }}
+      art: linux
 
   pi:
     name: Sim-Pakete · ${{ inputs.ver }}${{ inputs.probe && ' (Probe)' || '' }}
-    needs: ps5_bruecke
+    needs: [ps5_bruecke, ps5_bruecke_linux]
     if: ${{ !cancelled() && github.repository == 'DonElektro/MotionWatch' && inputs.auftrag == '' && !inputs.testkanal && inputs.loeschen == '' && !inputs.abruf }}
     runs-on: ubuntu-24.04
     timeout-minutes: 70
@@ -253,10 +265,20 @@ jobs:
           assert "NEU IN %s\n" % v in lies, "Lies mich ohne NEU IN %s" % v
           print("Pi-Paket ok:", len(n), "Dateien")
           PY
+      - name: PS5-Brücke Linux holen (ps5_bruecke aus dem Job «PS5-Brücke für das Linux-Paket»)
+        if: needs.ps5_bruecke_linux.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: ps5_bruecke_linux
+          path: ${{ runner.temp }}/ps5_bruecke_linux
       - name: Exportieren «Linux» (x86_64) und packen (mit dem HP-Teil)
         if: contains(format(',{0},', steps.v.outputs.pakete), ',linux,')
         run: |
           set -e
+          if grep -q 'class UinputPad' simulator3d/beilagen/ps5_bruecke/ps5_bruecke.py 2>/dev/null; then
+            export PS5_BRUECKE_LINUX="$RUNNER_TEMP/ps5_bruecke_linux/ps5_bruecke"
+            test -s "$PS5_BRUECKE_LINUX" || { echo "::error::ps5_bruecke (Linux) fehlt (Job «PS5-Brücke für das Linux-Paket» rot?)"; exit 1; }
+          fi
           out="$RUNNER_TEMP/build"; mkdir -p "$out"
           timeout 1500 "$GODOT_BIN" --headless --path simulator3d --export-release "Linux" "$out/MoveEyeSim3D.x86_64" 2>&1 | tail -30
           test -s "$out/MoveEyeSim3D.x86_64" || { echo "::error::Export «Linux» fehlgeschlagen"; exit 1; }
@@ -386,7 +408,7 @@ jobs:
 
   testkanal:
     name: Testkanal sim-test · ${{ inputs.ref }}
-    needs: ps5_bruecke
+    needs: [ps5_bruecke, ps5_bruecke_linux]
     if: ${{ !cancelled() && github.repository == 'DonElektro/MotionWatch' && inputs.testkanal }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -454,12 +476,22 @@ jobs:
         with:
           name: ps5_bruecke
           path: ${{ runner.temp }}/ps5_bruecke
+      - name: PS5-Brücke Linux holen (ps5_bruecke aus dem Job «PS5-Brücke für das Linux-Paket»)
+        if: needs.ps5_bruecke_linux.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: ps5_bruecke_linux
+          path: ${{ runner.temp }}/ps5_bruecke_linux
       - name: Exportieren Windows + Linux und packen
         run: |
           set -e
           if [ -f simulator3d/beilagen/ps5_bruecke/ps5_bruecke.py ]; then
             export PS5_BRUECKE_EXE="$RUNNER_TEMP/ps5_bruecke/ps5_bruecke.exe"
             test -s "$PS5_BRUECKE_EXE" || { echo "::error::ps5_bruecke.exe fehlt (Job «PS5-Brücke» rot?)"; exit 1; }
+          fi
+          if grep -q 'class UinputPad' simulator3d/beilagen/ps5_bruecke/ps5_bruecke.py 2>/dev/null; then
+            export PS5_BRUECKE_LINUX="$RUNNER_TEMP/ps5_bruecke_linux/ps5_bruecke"
+            test -s "$PS5_BRUECKE_LINUX" || { echo "::error::ps5_bruecke (Linux) fehlt (Job «PS5-Brücke für das Linux-Paket» rot?)"; exit 1; }
           fi
           out="$RUNNER_TEMP/build"; mkdir -p "$out/win"
           timeout 1500 "$GODOT_BIN" --headless --path simulator3d --export-release "Windows Desktop" "$out/win/MoveEyeSim3D.exe" 2>&1 | tail -20

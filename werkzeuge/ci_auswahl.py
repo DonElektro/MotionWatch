@@ -142,7 +142,7 @@ THEMA_PFAD = [
     ("werkzeuge/fotaq*", {"spiele"}), ("werkzeuge/fertigspiele*", {"spiele"}), ("werkzeuge/spiel_einbauen.py", {"spiele"}),
     ("werkzeuge/usb_installer/*", {"usb"}),
     ("werkzeuge/pi_dienst_test.py", {"pidienst"}), ("werkzeuge/pakete_bookworm.txt", {"pidienst"}),
-    ("hp", {"hp"}), ("werkzeuge/test_runner/*", {"hp"}), ("werkzeuge/linux_paket.sh", {"hp"}), ("werkzeuge/erkennungstest/*", {"hp"}),
+    ("hp", {"hp"}), ("werkzeuge/test_runner/*", {"hp"}), ("werkzeuge/linux_paket.sh", {"hp", "simulator"}), ("werkzeuge/erkennungstest/*", {"hp"}),
     ("simulator3d/beilagen_linux/*", {"hp", "simulator"}),
     ("werkzeuge/windows_paket.sh", {"simulator"}), ("simulator3d/beilagen/ps5_bruecke/*", {"simulator"}),   # PS5-Brücke (Sim 3.109.0)
     ("simulator3d/inhalte/gehaeuse/*", {"gehaeuse"}),         # Gehäuse-JSON: only the workshop tests, never the movement tests
