@@ -1219,10 +1219,10 @@ MS_TEXT_JS = r"""{
 "Spazi web, tge che vegn chargià, automatic"
 ],
 "d:dev": [
-"Entwickler-Werkzeuge, Servo-Treiber",
-"Outils de développement, pilote servo",
-"Strumenti per sviluppatori, driver servo",
-"Utensils da svilup, driver servo"
+"Entwickler-Werkzeuge, Servo-Treiber, Homepage",
+"Outils de développement, pilote servo, page d’accueil",
+"Strumenti per sviluppatori, driver servo, homepage",
+"Utensils da svilup, driver servo, pagina d’entrada"
 ],
 "d:to:walktest": [
 "→ Einstellungen › Erkennung",
@@ -1369,7 +1369,7 @@ MS_TEXT_JS = r"""{
 "d:guide": "Claude guide on every page",
 "d:cloud": "Service, model, key, costs",
 "d:homepage": "Web space, what goes up, automatically",
-"d:dev": "Developer tools, servo driver",
+"d:dev": "Developer tools, servo driver, homepage",
 "d:to:walktest": "→ Settings › Detection",
 "d:to:rec": "→ Settings › Camera & head",
 "d:to:zones": "→ Protection › Zones",
@@ -1799,11 +1799,6 @@ MS_TEXT_JS = r"""{
 [
 "g2:setup",
 "d:factory",
-""
-],
-[
-"z:homepage",
-"d:homepage",
 ""
 ],
 [

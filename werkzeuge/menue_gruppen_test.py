@@ -111,8 +111,10 @@ def main():
           "«Fragen & Assistenten»: Blinki fragen, Anleitung, Tipps %s" % (g.get("ask"),))
     pruef('href="/claude"' in g.get("travel", ()) and not any('href="/claude"' in ms for k, ms in g.items() if k != "travel"),
           "«Chatten mit Claude» bleibt in «Unterwegs»")
-    pruef(titel.get("device") == "Tools & device" and {'href="/homepage"', 'href="/hp-selbst"'} <= set(g.get("device", ())),
-          "«Werkzeuge & Gerät» mit den Homepage-Zeilen")
+    pruef(titel.get("device") == "Tools & device" and 'href="/hp-selbst"' in g.get("device", ()),
+          "«Werkzeuge & Gerät» mit der Zeile «Homepage (Host)»")
+    pruef(not any('href="/homepage"' in ms for ms in g.values()) and 'href="/homepage"' not in html,
+          "«🌐 Homepage» nicht mehr unter «Mehr» (Einstellungen › Entwickler, Besitzer 19.12.2026)")
     for gid in ("travel", "play", "help", "device"):
         pruef(gid in g, "alte Gruppen-Kennung «%s» bleibt" % gid)
     pruef("Settings › System &amp; updates" in html and "Einrichtung, Rundgänge und Werkseinstellungen: Einstellungen › System & Updates"

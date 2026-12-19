@@ -74,7 +74,7 @@ MORE_GROUPS = (
     ("play", "Play area", ('href="/play"', 'href="/party"')),
     ("ask", "Questions & assistants", ('href="/blinki"', 'href="/help"', 'id="m-tips"')),
     ("help", "Help & print", ('href="/quick"', 'href="/qr"', 'href="/karten"', 'href="/info"')),
-    ("device", "Tools & device", ('href="/tools"', 'id="m-walk"', 'href="/wandern/video"', 'href="/homepage"', 'href="/hp-selbst"', 'id="m-fb"', 'id="m-about"')),
+    ("device", "Tools & device", ('href="/tools"', 'id="m-walk"', 'href="/wandern/video"', 'href="/hp-selbst"', 'id="m-fb"', 'id="m-about"')),
 )
 MORE_REST = ("other", "More topics")                       # the place of entries without a mark (before 06.12.2026: the end of «Gerät»)
 
@@ -194,7 +194,8 @@ def klar_selftest():
     assert not more_unplaced(more_all_items()), "639zzzb: «Mehr» entries without a group: %s" % more_unplaced(more_all_items())
     _g = dict((g_, ms_) for g_, _t, ms_ in MORE_GROUPS)
     assert {'href="/blinki"', 'href="/help"', 'id="m-tips"'} <= set(_g["ask"]) and 'href="/claude"' not in _g["ask"], "639zzzb: «Fragen & Assistenten»"
-    assert {'href="/homepage"', 'href="/hp-selbst"'} <= set(_g["device"]), "639zzzb: homepage rows in «Werkzeuge & Gerät»"
+    assert 'href="/hp-selbst"' in _g["device"], "639zzzb: the row «Homepage (host)» in «Werkzeuge & Gerät»"
+    assert not any('href="/homepage"' in ms_ for ms_ in _g.values()), "19.12.2026: «🌐 Homepage» is in Einstellungen › Entwickler, not in «Mehr»"
     assert MORE_PAGE.count('class="mi"') >= 8 and 'id="g2-more"' not in MORE_PAGE, "639zzb: «Mehr» template"
     assert all('"sec:%s"' % s in WEB_PAGE.split("const MN_NO_FINE = [", 1)[1].split("]", 1)[0] for s in MENU_NO_FINE), "639zzzb: MN_NO_FINE (530) = MENU_NO_FINE (639c)"
     keep = CFG.get("lang")

@@ -30,3 +30,7 @@
 - Selbsttests: `mz_selftest`, `mf_selftest`, `homepage_selftest` (über `--self-test`, wenn zu langsam: nur diese)
 - `python3 werkzeuge/durchklicken.py --seiten /more,/settings --geraete handy` (falls Browser-Tests eingerichtet)
 - Am Schluss Punkt für Punkt gegen die wörtlichen Entscheide oben prüfen und Abweichungen im Bericht melden.
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-19_auftrag-2026-12-19_homepage-entwickler` · Kosten $3.2796 · 19.12.2026 13:38

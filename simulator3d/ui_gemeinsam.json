@@ -240,7 +240,7 @@
   {"id": "net", "names": {"de": "Netz & Zugang", "en": "Network & access", "fr": "Réseau et accès", "it": "Rete e accesso", "rm": "Rait ed access"}, "cards": ["wifi", "sec:Web stream", "guest", "sec:Remote access", "sec:MQTT / Home Assistant", "applehome", "grp:security"]},
   {"id": "assist", "names": {"de": "Fragen & Assistenten", "en": "Questions & assistants", "fr": "Questions et assistants", "it": "Domande e assistenti", "rm": "Dumondas ed assistents"}, "cards": ["z:blinki", "z:bsteuern", "z:claude", "sec:Guide", "z:cloud"]},
   {"id": "look", "names": {"de": "Darstellung & Sprache", "en": "Display & language", "fr": "Affichage et langue", "it": "Aspetto e lingua", "rm": "Preschentaziun e lingua"}, "cards": ["#mwb-icons-card", "#fx-card", "~grp:sys"]},
-  {"id": "system", "names": {"de": "System & Updates", "en": "System & updates", "fr": "Système et mises à jour", "it": "Sistema e aggiornamenti", "rm": "Sistem ed actualisaziuns"}, "cards": ["sec:Device & help", "sec:Developer copy", "sec:Videos from GitHub", "sec:Updates", "sec:Pi system update", "sec:File exchange", "@log", "g2:setup", "z:homepage", "grp:dev"]}
+  {"id": "system", "names": {"de": "System & Updates", "en": "System & updates", "fr": "Système et mises à jour", "it": "Sistema e aggiornamenti", "rm": "Sistem ed actualisaziuns"}, "cards": ["sec:Device & help", "sec:Developer copy", "sec:Videos from GitHub", "sec:Updates", "sec:Pi system update", "sec:File exchange", "@log", "g2:setup", "grp:dev"]}
  ],
  "local": ["open", "hdr", "panel", "search", "kids", "windows", "theme"],
  "_local_hinweis": "theme (Hell / Dunkel / Rotlicht) bleibt pro Gerät (Entscheid Elektro 01.11.2026)"

@@ -2118,7 +2118,6 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:File exchange",
     "@log",
     "g2:setup",
-    "z:homepage",
     "grp:dev"
    ]
   }

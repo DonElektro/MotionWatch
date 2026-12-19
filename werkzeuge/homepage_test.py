@@ -334,7 +334,9 @@ def lauf(datei, tmp):
         c.post("/api/set", json={"key": "hp_start_on", "value": True}, headers=H[who])
         ok(CFG["hp_base"] == "https://kevlaschef.com" and not CFG["hp_key"] and CFG["hp_start_on"] is False, f"{who}: /api/set / /api/text gehen nicht")
         ok('href="/homepage"' not in c.get("/more", headers=H[who]).get_data(as_text=True), f"{who}: kein Eintrag unter «Mehr»")
-    ok('href="/homepage"' in c.get("/more", headers=H["admin"]).get_data(as_text=True), "Admin: Eintrag «🌐 Homepage» unter «Mehr»")
+    # 19.12.2026 (Besitzer): «🌐 Homepage» steht in Einstellungen › System & Updates › Entwickler (Karte z:homepage), nicht mehr unter «Mehr»
+    ok('href="/homepage"' not in c.get("/more", headers=H["admin"]).get_data(as_text=True), "Admin: kein Eintrag «🌐 Homepage» unter «Mehr»")
+    ok("MZ_CARDS" not in ns or ns["MZ_CARDS"]["homepage"][0] == "dev","Admin: Karte «🌐 Homepage» in der Gruppe Entwickler")
     pg = c.get("/homepage", headers=H["admin"])
     ok(pg.status_code == 200 and "hp-go" in pg.get_data(as_text=True) and "Auf Homepage veröffentlichen" in pg.get_data(as_text=True), "Seite /homepage (Deutsch)")
 

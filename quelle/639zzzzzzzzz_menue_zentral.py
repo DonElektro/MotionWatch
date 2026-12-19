@@ -5,7 +5,8 @@
 #@ Überschreibt: web_schema (639c)
 #@ Startet: –
 #@ Tests: werkzeuge/videos_holen_test.py, mz_selftest, werkzeuge/seiten_tempo_test.py
-#@ Entscheide: Alle Einstellungen zentral unter «Einstellungen», eine Stelle pro Einstellung (Besitzer 06.12.2026, Menü-Umbau Web)
+#@ Entscheide: Alle Einstellungen zentral unter «Einstellungen», eine Stelle pro Einstellung (Besitzer 06.12.2026, Menü-Umbau Web);
+#@    Karte «🌐 Homepage» in der Gruppe Entwickler, nicht mehr unter «Mehr» (Besitzer 19.12.2026)
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (06.12.2026, Aufträge menue-umbau-web-2, Einstellungen zentral, Menüs übersichtlicher):
 #   * Die sichtbare Ordnung der Seite Einstellungen steht in 639zzzg (MS_PAGES «settings», Mehr-Stil) und gleich in
@@ -272,7 +273,9 @@ MZ_CARDS = {
     "bsteuern": ("assist", "Blinki: control", "🎛", False, [("Rights per action", "/blinki/steuern")]),
     "claude": ("assist", "Claude", "🤖", False, [("Chat with Claude", "/claude"), ("Blocked internet addresses", "/claude")]),
     "cloud": ("assist", "Cloud & model", "☁️", False, [("Cloud costs", "/claude/kosten")]),
-    "homepage": ("system", "Homepage", "🌐", False, [("Upload key, publish", "/homepage"), ("Homepage (host)", "/hp-selbst")]),
+    # 19.12.2026 (owner): «🌐 Homepage» in the group Entwickler (grp:dev: only with the developer area, only the administrator) -
+    # the web page puts the card into [data-view="grp:dev"] (MZ_JS), the window shows it with the developer rows (639zzzzzzzzzz)
+    "homepage": ("dev", "Homepage", "🌐", False, [("Upload key, publish", "/homepage"), ("Homepage (host)", "/hp-selbst")]),
 }
 
 
@@ -499,7 +502,7 @@ _HELP_MZ = {
     "de": ('<section id="einstellungen-ort" data-icon="⚙"><h2>Einstellungen: alles an einem Ort</h2><ul>'
            '<li><b>Gruppen:</b> Kamera &amp; Kopf · Erkennung · Licht &amp; Ton · Anzeigen &amp; Tasten (Status-LED, Tasten, Lade-LED, Zusatz-Bildschirm, Morse &amp; Funk) · '
            'Zusatzgeräte (mit «Simulator») · Gerät &amp; Akku · Netz &amp; Zugang (mit «Fernzugriff» und «Passwort &amp; Benutzer») · Fragen &amp; Assistenten (Blinki, Claude, Führer, '
-           'Cloud &amp; Modell) · Darstellung &amp; Sprache · System &amp; Updates (Gerät &amp; Hilfe, Updates, Homepage, Entwickler). Der Reiter «Schutz» bleibt, wie er ist.</li>'
+           'Cloud &amp; Modell) · Darstellung &amp; Sprache · System &amp; Updates (Gerät &amp; Hilfe, Updates, Entwickler mit Homepage). Der Reiter «Schutz» bleibt, wie er ist.</li>'
            '<li><b>Unterabschnitte «Name ▸»:</b> lange Karten sind geteilt, z. B. Status-LED «Farben ▸», «Signale ▸», «Kanäle &amp; Anschluss ▸» (nur Experte), Akku «Laden &amp; Kälte ▸», '
            '«USV ▸», KI «KI-Modell ▸», «Tierart ▸», Wärmebild «Ausrichtung ▸», «Schwellen ▸», Kopf «Nachführen ▸», «Grenzen &amp; Richtung ▸». Antippen klappt auf. '
            'Die Suche 🔍 und Links mit einer Einstellung öffnen den passenden Unterabschnitt.</li>'
@@ -509,7 +512,7 @@ _HELP_MZ = {
     "en": ('<section id="einstellungen-ort" data-icon="⚙"><h2>Settings: everything in one place</h2><ul>'
            '<li><b>Groups:</b> Camera &amp; head · Detection · Light &amp; sound · Displays &amp; buttons (status LED, buttons, charge LED, extra display, Morse &amp; radio) · '
            'Extra devices (with «Simulator») · Device &amp; battery · Network &amp; access (with «Remote access» and «Password &amp; users») · Questions &amp; assistants (Blinki, Claude, guide, '
-           'cloud &amp; model) · Display &amp; language · System &amp; updates (device &amp; help, updates, homepage, developer). The tab «Protection» stays as it is.</li>'
+           'cloud &amp; model) · Display &amp; language · System &amp; updates (device &amp; help, updates, developer with homepage). The tab «Protection» stays as it is.</li>'
            '<li><b>Sub-sections «Name ▸»:</b> long cards are split, e.g. status LED «Colours ▸», «Signals ▸», «Channels &amp; connection ▸» (Expert only), battery «Charging &amp; cold ▸», '
            '«UPS ▸», AI «AI model ▸», «Species ▸», thermal camera «Alignment ▸», «Thresholds ▸», head «Following ▸», «Limits &amp; direction ▸». Tap to open. '
            'The search 🔍 and links to a setting open the right sub-section.</li>'
@@ -579,6 +582,8 @@ def mz_selftest():
             CFG["blinki_clap"] = keep
     p = render_page(WEB_PAGE, "settings")
     assert "mz-js" in p and '"colours"' in p, "639zzzzzzzzz: the settings page"
+    assert MZ_CARDS["homepage"][0] == "dev" and 'c.group === "dev"' in MZ_JS and 'data-view="grp:dev"' in MZ_JS, \
+        "19.12.2026: the card Homepage in the group Entwickler"
     return "%d sub-sections, %d central settings in %d cards (Blinki, Claude, cloud, homepage), «Kopf» in three cards" % (len(S), len(MZ_ITEMS), len(MZ_CARDS))
 
 
@@ -660,8 +665,12 @@ MZ_JS = r"""<script id="mz-js">
     try { U = await (await fetch("/api/ui_simple?page=" + (document.body.dataset.tab || "settings"))).json(); } catch (e) {}
     const G = E("details", "card grp"); G.dataset.view = "grp:zentral"; G.dataset.tabOf = "settings"; G.dataset.vgroup = "Panels";
     G.appendChild(E("summary", "", "⚙"));
+    // 19.12.2026 (owner): a card of the group «dev» (Homepage) goes into the group Entwickler - without the developer area there is
+    // no grp:dev on the page and the card is not shown
+    const DEV = document.querySelector('details.grp[data-view="grp:dev"]');   // also when its row is open (#ms-page)
     j.cards.forEach(c => {
       if (U.on && !c.simple) return;
+      if (c.group === "dev" && !DEV) return;
       const S = E("details", "sub"); S.dataset.view = "z:" + c.id; S.dataset.vgroup = "Panels"; S.dataset.vlabel = c.title;
       const sm = E("summary"); try { sm.appendChild(icSpan(c.ic)); } catch (e) {} sm.appendChild(E("span", "sn", c.title)); S.appendChild(sm);
       const d = E("div", "blk"); S.appendChild(d);
@@ -669,6 +678,7 @@ MZ_JS = r"""<script id="mz-js">
       const ln = E("div", "btns"); ln.style.cssText = "flex-wrap:wrap;margin-top:8px";
       (c.links || []).forEach(([tx, href]) => { const a = E("a", "btn sec", tx + " ›"); a.href = href; ln.appendChild(a); }); if (ln.children.length) d.appendChild(ln);
       subFold(d); try { if (typeof mnFold === "function") mnFold(d, "z:" + c.id); } catch (e) {}
+      if (c.group === "dev") { DEV.appendChild(S); return; }
       G.appendChild(S); });
     if (G.children.length > 1) box.appendChild(G);
   }

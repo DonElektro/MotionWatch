@@ -122,6 +122,10 @@ def mf_groups(tab, groups):
                 items.append(c[4:])
             elif c.startswith("grp:"):
                 items += tkg.get(c[4:], [])
+                # 19.12.2026 (owner): the cards of /api/zentral of this group (Homepage in «dev») right after its rows, like the web page;
+                # «dev» only with the developer area (like its sections, simple_hidden 639c)
+                if c[4:] != "dev" or CFG.get("dev_area"):
+                    items += ["z:" + k for k, v in zc.items() if v[0] == c[4:] and k in MF_Z and not (simple and not v[3])]
             elif c.startswith("~grp:"):
                 items.append(("~", c[5:]))
             elif c.startswith("z:"):
@@ -314,6 +318,16 @@ def mf_selftest():
     assert cam[cam.index("Camera / Servos") + 1:cam.index("Camera / Servos") + 3] == ["Automatic head movement", "Servo motion & safety"], "«Kopf» in three rows"
     ask = next(g for g in G if g[0] == "assist")[2]
     assert "z:blinki" in ask and "z:claude" in ask and ("Guide" in ask or "Guide" not in SECTIONS), "«Fragen & Assistenten» " + str(ask)
+    if (globals().get("MZ_CARDS") or {}).get("homepage"):    # 19.12.2026: Homepage only in the group Entwickler, only with the developer area
+        keep_d = CFG.get("dev_area")
+        try:
+            _G2_SIMPLE.v = False
+            for on in (False, True):
+                CFG["dev_area"] = on
+                hp = [g[0] for g in mf_groups("settings", []) if "z:homepage" in g[2]]
+                assert hp == (["system"] if on else []), "window: «Homepage» with the developer rows %s (dev_area %s)" % (hp, on)
+        finally:
+            _G2_SIMPLE.v = keep; CFG["dev_area"] = keep_d
     other = {s for g in TK_GROUPS if TK_GROUP_TAB.get(g[0], "settings") != "settings" for s in g[2] if s} | set(TK_INSIDE)
     miss = [s for s in SECTIONS if s not in placed and s not in other]
     assert not miss, "window: settings parts without a row " + str(miss)
