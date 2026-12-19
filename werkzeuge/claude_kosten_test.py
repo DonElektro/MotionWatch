@@ -296,12 +296,13 @@ def teil_b(datei, tmp, browser, bilder):
                 pg = ctx.new_page(); errs = []
                 pg.on("pageerror", lambda e: errs.append(str(e)))
                 pg.goto(base + "/claude/kosten", wait_until="domcontentloaded")
-                pg.wait_for_selector("#ck-ovr", timeout=30000); K.weg(pg)
-                pg.click("#ck-ovr")
-                pg.wait_for_function("() => document.getElementById('ck-ovr').disabled", timeout=10000)
-                ok(api("/api/cloud/kosten?kurz=1")[1]["ck"]["armed"], "Seite: «Eine Anfrage erlauben» wirkt")
-                pg.screenshot(path=os.path.join(bilder, "kosten_gesperrt_handy.png"), full_page=True)
-                ok(not errs, "gesperrt: keine JS-Fehler %s" % errs[:2])
+                # 5.7.0 (Besitzer 19.12.2026): no block, no «Eine Anfrage erlauben» - «⛔ Budget aufgebraucht» + amount over the budget
+                pg.wait_for_selector("#ck-now .ck-warn", timeout=30000); K.weg(pg)
+                w = pg.eval_on_selector("#ck-now", "e => e.innerText")
+                ok("Budget aufgebraucht" in w and "weiter" in w, "Seite: «⛔ Budget aufgebraucht: MoveEye arbeitet weiter …» (%s)" % w[:120].replace("\n", " "))
+                ok(pg.query_selector("#ck-ovr") is None, "Seite: kein Knopf «Eine Anfrage erlauben» mehr")
+                pg.screenshot(path=os.path.join(bilder, "kosten_aufgebraucht_handy.png"), full_page=True)
+                ok(not errs, "aufgebraucht: keine JS-Fehler %s" % errs[:2])
                 ctx.close()
                 br.close()
     finally:
