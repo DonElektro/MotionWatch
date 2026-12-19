@@ -717,7 +717,7 @@ body.selecting .chk{display:block}
     <div>
       <span class="flab" data-i18n="Type">Type</span>
       <div class="seg" id="f-kind">
-        <button data-kind="" data-i18n="All">All</button><button data-kind="video" data-i18n="Videos">Videos</button><button data-kind="image" data-i18n="Images">Images</button><button data-kind="timelapse" data-i18n="Timelapse">Timelapse</button>
+        <button data-kind="" data-i18n="All">All</button><button data-kind="video" data-i18n="Videos">Videos</button><button data-kind="image" data-i18n="Images">Images</button><button data-kind="timelapse" data-i18n="Timelapse">Timelapse</button><button data-kind="pano">📸 <span data-i18n="Panorama">Panorama</span></button><button data-kind="p360">🌐 360°</button>
       </div>
       <div class="seg" id="f-tlk" hidden style="margin-top:6px">
         <button data-tlk="timelapse_video" data-i18n="Videos">Videos</button><button data-tlk="timelapse_photo" data-i18n="Photos">Photos</button>
@@ -973,6 +973,9 @@ function openAt(i, list) {
   const body = $("#m-body"), note = $("#m-note"); body.textContent = ""; note.textContent = "";
   if (it.kind === "image") { const im = el("img"); im.src = "/rec/file/" + encodeURIComponent(it.name); body.appendChild(im); }
   else showVideo(it, token);
+  let pw = $("#m-panow"); if (!pw) { pw = el("div"); pw.id = "m-panow"; pw.style.cssText = "margin:8px 0"; body.after(pw); } pw.textContent = "";   // 5.10.0: 📸 / 🌐
+  if (it.pano && window.mwPano) { const fb = el("button", "", "⛶ " + t("Full screen")); fb.type = "button"; fb.id = "m-pano";
+    fb.onclick = () => mwPano.open("/rec/file/" + encodeURIComponent(it.name), it.pano, it.kind === "video"); pw.appendChild(fb); }
 }
 async function showVideo(it, token) {
   const body = $("#m-body"), note = $("#m-note");
@@ -1249,7 +1252,7 @@ $("#b-old").onclick = $("#b-old").onkeydown = e => { if (e.type === "keydown" &&
   await initAppearance(); markKind(); updateSelBtn();
   const q_ = new URLSearchParams(location.search), d_ = q_.get("day") || "";   // 2.98.14: from the timeline (?open=name&day=…)
   const k_ = q_.get("kind") || "";                                           // 4.17.1: ?kind=video|image|timelapse|timelapse_video|timelapse_photo
-  if (["video", "image", "timelapse", "timelapse_video", "timelapse_photo"].includes(k_)) { F.kind = k_; markKind(); }
+  if (["video", "image", "timelapse", "timelapse_video", "timelapse_photo", "pano", "p360"].includes(k_)) { F.kind = k_; markKind(); }
   if (q_.get("open")) { openAfter = q_.get("open"); if (/^\d{4}-\d{2}-\d{2}$/.test(d_)) { tlDay = d_; F.from = F.to = d_; $("#f-from").value = $("#f-to").value = d_; } }
   load(true); loadStats();
 })();

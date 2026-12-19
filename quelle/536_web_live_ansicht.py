@@ -446,10 +446,15 @@ body.lv #vcard>:not(.vwrap){zoom:var(--lv-ui,1)}
     const o = V.qorder || (has(SH().order) ? SH().order : null);
     return o ? o.slice() : favs();
   }
-  function favs() {
+  function favsBase() {
     const H = qhideL(), F = V.favs || (has(SH().favs) ? SH().favs : DEFFAV);
     const all = [...document.querySelectorAll("#qsw > button")].map(b => b.id.replace(/^qs-/, "")).filter(x => x !== "lv-more");
-    return F.filter(id => !H.includes(id) && (!all.length || all.includes(id))).slice(0, 8);    // a switch of the window only (or gone) takes no place
+    return F.filter(id => id !== "pano" && !H.includes(id) && (!all.length || all.includes(id))).slice(0, 8);    // a switch of the window only (or gone) takes no place
+  }
+  function favs() {                                     // 5.10.0: 📸 Panorama always right after 📷 Foto (Besitzer 19.12.2026), unless hidden ✕
+    const F = favsBase(), i = F.indexOf("photo");
+    if (i >= 0 && !qhideL().includes("pano") && document.getElementById("qs-pano")) F.splice(i + 1, 0, "pano");
+    return F;
   }
   window.lvQsLay = () => ({order: qorder(), hidden: []});     // 530 qsArrange(): the order of this device; hidden ones get the class lvqh
   function reQs() { try { if (typeof QSJ !== "undefined" && QSJ && typeof qsPaint === "function") qsPaint(QSJ); } catch (e) {} paintFavs(); }
@@ -470,14 +475,15 @@ body.lv #vcard>:not(.vwrap){zoom:var(--lv-ui,1)}
     m.title = T(q.classList.contains("lvopen") ? "Show only the favourites" : "Show all quick switches");
   }
   function setFav(id, on) {
-    const F = favs(), i = F.indexOf(id);
+    if (id === "pano") { if (typeof toast === "function") toast(T("📸 always stands next to 📷 Photo - hide it with ✕")); return false; }
+    const F = favsBase(), i = F.indexOf(id);
     if (on && i < 0) { if (F.length >= 8) { if (typeof toast === "function") toast("★ " + T("At most 8 favourites")); return false; } F.push(id); if (qhideL().includes(id)) setQHide(id, false); }
     if (!on && i >= 0) F.splice(i, 1);
     V.favs = F; V.preset = ""; save(); return true;
   }
   function setQHide(id, hide) {
     const H = new Set(qhideL()); if (hide) H.add(id); else H.delete(id); V.qhide = [...H];
-    if (hide && favs().includes(id)) V.favs = favs().filter(x => x !== id);
+    if (hide && favsBase().includes(id)) V.favs = favsBase().filter(x => x !== id);
     V.preset = ""; save();
   }
   function qMove(id, d) {                               // ▲ ▼ in the list of the available switches (the others keep their place)
@@ -495,7 +501,7 @@ body.lv #vcard>:not(.vwrap){zoom:var(--lv-ui,1)}
       const mk = (txt, tip, fn, cls) => { const b = E("button", "sec" + (cls ? " " + cls : ""), txt); b.type = "button"; b.title = T(tip);
         b.onclick = e => { e.preventDefault(); e.stopPropagation(); fn(); paintFavs(); qsRows(box, after); if (after) after(); }; row.appendChild(b); return b; };
       const st = mk(F.includes(id) ? "★" : "☆", "Favourite (shown without «… more»)", () => setFav(id, !F.includes(id)), "st" + (F.includes(id) ? " on" : ""));
-      st.disabled = H.includes(id) || (!F.includes(id) && F.length >= 8);
+      st.disabled = id === "pano" || H.includes(id) || (!F.includes(id) && favsBase().length >= 8);
       row.appendChild(E("span", "", name(id)));
       mk("▲", "Up", () => qMove(id, -1)).disabled = i === 0;
       mk("▼", "Down", () => qMove(id, 1)).disabled = i === ids.length - 1;
@@ -558,7 +564,7 @@ body.lv #vcard>:not(.vwrap){zoom:var(--lv-ui,1)}
     if (!confirm(T("Use this arrangement (favourites, order, hidden switches and cards) for all devices that have no own arrangement?"))) return;
     const vis = qsIds(), qo = qorder(); vis.forEach(x => { if (!qo.includes(x)) qo.push(x); });
     const co = cards().map(keyOf).concat(["simctl"]);
-    const body = {order: qo, hidden: qhideL(), favs: favs(), cards: co, chide: hideL()};
+    const body = {order: qo, hidden: qhideL(), favs: favsBase(), cards: co, chide: hideL()};
     let r; try { r = await post("/api/qs", body); } catch (e) { r = {ok: false, error: String(e)}; }
     if (!r || !r.ok) { if (typeof toast === "function") toast("⚠ " + ((r && r.error) || "error")); return; }
     if (typeof QSJ !== "undefined" && QSJ && QSJ.cfg) QSJ.cfg.qs_layout = r.qs_layout;

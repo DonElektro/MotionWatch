@@ -103,6 +103,9 @@ class Timelapse:
                 self._back(); TL_HOLD["on"] = False; self.state = "idle"
             STATE["timelapse"] = "off"
             return
+        if self.state == "idle" and CFG.get("timelapse_kind", "photo") in ("pano", "sphere"):
+            pnr_tl_tick(self, alarm)                     # 639zzzzzzzzzzzzzf: one panorama / 360° photo per interval (>= 5 min)
+            return
         busy = alarm or manual_active() or wake_hold()
         if self.state == "idle":
             due = self.pending_now or now - self.last_shot >= CFG["timelapse_interval"] * 60.0
@@ -153,6 +156,8 @@ class Timelapse:
 def timelapse_render(day="", fps=None):
     """Make a video from the photos of one day (or all). Runs in the background; progress is in STATE['timelapse_render']."""
     day = day if isinstance(day, str) and re.fullmatch(r"\d{8}", day) else ""
+    if CFG.get("timelapse_kind", "photo") in ("pano", "sphere"):
+        return pnr_tl_render_bg(day, fps)                # 639zzzzzzzzzzzzzf: the video of the panoramas / 360° photos
     try:
         fps = max(5.0, min(60.0, float(fps if fps is not None else CFG["timelapse_fps"])))
     except (TypeError, ValueError):
