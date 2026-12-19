@@ -455,6 +455,12 @@ def wx_hourly(win, g):
     try:
         fut = wx_future_parse(jj)
         if fut:
+            try:                                            # 19.12.2026 (Besitzer): the first hours sharper - rain every 15 min, finer grid
+                q = wx_fine(win)
+                if q:
+                    fut["q"] = q
+            except Exception as e:                          # extra: without it the hourly forecast stays
+                log_event("sys", f"Weather: fine forecast: {e}"[:160])
             wx_write(os.path.join(wx_dir(), win["key"], "zukunft.json"), json.dumps(fut, separators=(",", ":")).encode())
     except Exception as e:                                  # the future is extra: wind + temperature of now stay
         log_event("sys", f"Weather: forecast map: {e}"[:160])
@@ -504,9 +510,50 @@ def wx_future_parse(jj, now=None):
         row = {"t": e}
         for k, name, nd in WX_FUT_KEYS:
             row[k] = [num(h, name, i, nd) for h in H]
-        if any(sum(v is not None for v in row[k]) >= 13 for k, _n, _d in WX_FUT_KEYS):
+        if any(sum(v is not None for v in row[k]) > WX_N * WX_N // 4 for k, _n, _d in WX_FUT_KEYS):
             hours.append(row)
     return {"got": int(now), "n": WX_N, "h": hours} if hours else None
+
+
+# ---- 19.12.2026 (Besitzer, Codewort 17:20): «mindestens die ersten Stunden … etwas genauer, dass es mit der Zeit etwas unschärfer wird» --
+# The first WX_FINE_H hours of the rain come every 15 min (Open-Meteo «minutely_15», in Central Europe from ICON-D2, 2 km) on a finer
+# grid (WX_NF × WX_NF, about 25 km instead of about 37 km); after that the hourly 8 × 8 forecast as before. Only rain (the radar tab):
+# temperature, wind and cloud cover stay hourly. One more request per hour (WX_NF² points - the free quota of Open-Meteo counts points).
+WX_NF = 12
+WX_FINE_H = 6
+
+
+def wx_fine(win, now=None):
+    """the rain of the next WX_FINE_H hours every 15 min on the fine grid -> {"n": WX_NF, "h": [{"t", "p": [mm/h …]}]} or None"""
+    import calendar
+    now = time.time() if now is None else now
+    pts = [wx_latlon(win["x0"] + (i + 0.5) * WX_SIZE / float(WX_NF), win["y0"] + (k + 0.5) * WX_SIZE / float(WX_NF)) for k in range(WX_NF) for i in range(WX_NF)]
+    q = urllib.parse.urlencode({"latitude": ",".join("%.2f" % p[0] for p in pts), "longitude": ",".join("%.2f" % p[1] for p in pts),
+                                "minutely_15": "precipitation", "forecast_minutely_15": WX_FINE_H * 4 + 2, "timezone": "UTC"})
+    b, _ct = wx_get(WX_URL["om"] + "?" + q, 25, 4 << 20)
+    jj = json.loads(b.decode("utf-8"))
+    jj = jj if isinstance(jj, list) else [jj]
+    if len(jj) != WX_NF * WX_NF:
+        raise ValueError("fine: %d points" % len(jj))
+    M = [(x.get("minutely_15") or {}) if isinstance(x, dict) else {} for x in jj]
+    if not isinstance(M[0].get("time"), list):
+        return None
+    out = []
+    for i, ts in enumerate(M[0]["time"]):
+        try:
+            e = calendar.timegm(datetime.strptime(str(ts)[:16], "%Y-%m-%dT%H:%M").timetuple())
+        except ValueError:
+            continue
+        if e <= now or e > now + WX_FINE_H * 3600:
+            continue
+        row = []
+        for m in M:
+            v = m.get("precipitation")
+            v = v[i] if isinstance(v, list) and i < len(v) else None
+            row.append(round(float(v) * 4.0, 2) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) else None)   # mm in 15 min -> mm/h
+        if sum(v is not None for v in row) > WX_NF * WX_NF // 2:
+            out.append({"t": e, "p": row})
+    return {"n": WX_NF, "h": out} if out else None
 
 
 def wx_future(key):
@@ -857,7 +904,8 @@ def wx_state(role="admin", wind=None, temp=None):
         st["frames"] = {k: wx_frames(win["key"], k) for k in WX_KINDS}
         st["base"] = os.path.isfile(os.path.join(wx_dir(), win["key"], "basis.jpg"))
         fu = wx_future(win["key"])                          # 19.12.2026: the hours of the forecast (the values: ?zukunft=1)
-        st["fut"] = {"got": int(fu.get("got") or 0), "t": [int(h["t"]) for h in fu["h"] if isinstance(h, dict) and isinstance(h.get("t"), int)]} if fu else None
+        st["fut"] = {"got": int(fu.get("got") or 0), "t": [int(h["t"]) for h in fu["h"] if isinstance(h, dict) and isinstance(h.get("t"), int)],
+                     "q": [int(h["t"]) for h in ((fu.get("q") or {}).get("h") or []) if isinstance(h, dict) and isinstance(h.get("t"), int)]} if fu else None
         if wind:
             try:
                 with open(os.path.join(wx_dir(), win["key"], "wind", "%d.json" % int(wind)), encoding="utf-8") as f:
@@ -1121,6 +1169,11 @@ _HX_WX = {
     "3 days": ("3 Tage", "3 jours", "3 giorni", "3 dis"),
     "Looking back": ("Verlauf", "Historique", "Cronologia", "Istorgia"),
     "Looking ahead": ("Vorhersage", "Prévision", "Previsione", "Prognosa"),
+    "Forecast from the weather model - the first 6 h every 15 min and finer, later coarser": (
+        "Vorhersage aus dem Wettermodell – die ersten 6 Std. alle 15 Min. und feiner, danach gröber",
+        "Prévision du modèle météo – les 6 premières heures toutes les 15 min et plus fine, ensuite plus grossière",
+        "Previsione del modello meteo – le prime 6 ore ogni 15 min e più fine, poi più grossolana",
+        "Prognosa dal model da l’aura – las emprimas 6 uras mintga 15 min e pli fina, suenter pli grossa"),
     "Forecast from the weather model - coarser than the radar": ("Vorhersage aus dem Wettermodell – gröber als das Radar",
         "Prévision du modèle météo – plus grossière que le radar", "Previsione del modello meteo – più grossolana del radar",
         "Prognosa dal model da l’aura – pli grossa ch’il radar"),
@@ -1561,14 +1614,17 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
   function fut() {
     const T = (S && S.on && S.fut && S.fut.t) || [], P = past(), now = (S && S.now) || Date.now() / 1000;
     if (!T.length || K === "fc") return [];
-    const t0 = Math.max(now, P.length ? P[P.length - 1] : 0); return T.filter(x => x > t0 && x <= now + FR);
+    let U = T; const Q = (K === "radar" && S.fut.q) || [];          // 19.12.2026: rain of the first hours every 15 min (finer), then hourly
+    if (Q.length) { const qe = Q[Q.length - 1]; U = Q.concat(T.filter(x => x > qe)); }
+    const t0 = Math.max(now, P.length ? P[P.length - 1] : 0); return U.filter(x => x > t0 && x <= now + FR);
   }
   function frames() { return past().concat(fut()); }
   const nowIdx = () => Math.max(0, past().length - 1);
   async function futLoad() {
     const g = S && S.fut && S.fut.got; if (!g || g === FUTG) return;
     const j = await load("zukunft=1"); if (!j || !j.ok || !Array.isArray(j.h)) return;
-    const h = {}; j.h.forEach(x => { h[x.t] = x; }); FUT = {n: j.n || 5, h}; FUTG = g;
+    const h = {}, q = {}; j.h.forEach(x => { h[x.t] = x; }); ((j.q && j.q.h) || []).forEach(x => { q[x.t] = x; });
+    FUT = {n: j.n || 5, h, q, qn: (j.q && j.q.n) || 0}; FUTG = g;
   }
   function tlbar() {                                              // blue | white line (now) | orange under the slider
     const F = frames(), np = past().length, m = Math.max(1, F.length - 1), p = F.length > 1 ? Math.max(0, np - 1) / m * 100 : 100;
@@ -1657,7 +1713,8 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
     base.hidden = chPaint() || !S.base || (K === "sat" && !FU); if (!base.hidden && !base.src.endsWith("/basis.jpg")) base.src = "/wetter/bild/" + S.win.key + "/basis/basis.jpg";
     document.querySelectorAll("#wx-th button").forEach(b => b.classList.toggle("sel", +b.dataset.j === IDX));
     if (FU) {
-      img.hidden = true; cv.hidden = false; const tt = F[IDX], h = FUT && FUT.h[tt], n = (FUT && FUT.n) || 5;
+      img.hidden = true; cv.hidden = false; const tt = F[IDX], hq = K === "radar" && FUT && FUT.q && FUT.q[tt], h = hq || (FUT && FUT.h[tt]), n = hq ? FUT.qn : (FUT && FUT.n) || 5;
+      if (hq) $i("wx-fh").textContent = t("Forecast from the weather model - the first 6 h every 15 min and finer, later coarser");
       if (K === "wind") windGo(h ? {t: tt, n, s: h.s, d: h.d} : null);
       else { windStop(); if (K === "temp") tempGo(h ? {t: tt, n, c: h.c} : null); else gridGo(tt, h, n); }
       if (!h) cap.textContent = dhm(tt);

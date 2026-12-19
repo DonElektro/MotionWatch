@@ -52,7 +52,12 @@ class OM:
                 q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
                 me.hits.append(q)
                 lats = q.get("latitude", [""])[0].split(",")
-                if "current" not in q:
+                if "minutely_15" in q:                      # 19.12.2026: the fine rain of the first hours (every 15 min)
+                    m0 = int(time.time()) // 900 * 900
+                    ms = [time.strftime("%Y-%m-%dT%H:%M", time.gmtime(m0 + 900 * k)) for k in range(30)]
+                    out = [{"minutely_15": {"time": ms, "precipitation": [0.5 if i % 3 == 0 else 0.0 for _ in ms]}} for i in range(len(lats))]
+                    out = out if len(out) > 1 else out[0]
+                elif "current" not in q:
                     out = {"utc_offset_seconds": 0, "hourly": {"time": []}, "daily": {}}
                 else:
                     h0 = int(time.time()) // 3600 * 3600 - 7200
@@ -232,14 +237,18 @@ def main():
         root = os.path.join(ns["wx_dir"](), win["key"])
         t0 = time.time()
         ns["wx_hourly"](win, (LAT, LON))
-        ok(len(om.hits) == 2, "weiter nur 2 Abfragen pro Stunde (Vorhersage am Ort + 64 Punkte): %d" % len(om.hits))
-        q = om.hits[-1]
+        ok(len(om.hits) == 3, "3 Abfragen pro Stunde (Vorhersage am Ort + 64 Punkte + 144 Punkte fein): %d" % len(om.hits))
+        q = om.hits[1]
         ok("current" in q and set(q.get("hourly", [""])[0].split(",")) >= {"temperature_2m", "precipitation", "wind_speed_10m", "wind_direction_10m", "cloud_cover"}
            and int(q.get("forecast_hours", ["0"])[0]) >= 72 and len(q["latitude"][0].split(",")) == 64,
            "Zukunft in DERSELBEN 8 × 8-Abfrage wie der Wind (Regen, Temperatur, Wind, Wolkendecke, 3 Tage)")
         ok(len(ns["wx_frames"](win["key"], "wind")) == 1 and len(ns["wx_frames"](win["key"], "temp")) == 1, "Wind und Temperatur von jetzt wie bisher")
         fu = json.load(open(os.path.join(root, "zukunft.json")))
         H = fu["h"]
+        Q = (fu.get("q") or {}).get("h") or []
+        ok(fu.get("q", {}).get("n") == 12 and 20 <= len(Q) <= 24 and all(h["t"] % 900 == 0 and len(h["p"]) == 144 for h in Q) and Q[0]["p"][0] == 2.0 and Q[0]["p"][1] == 0.0,
+           "fein: die ersten 6 Std. alle 15 Min., 12 × 12 Punkte, mm/h (%d Schritte)" % len(Q))
+        ok(len(om.hits[2].get("latitude", [""])[0].split(",")) == 144 and om.hits[2].get("forecast_minutely_15", ["0"])[0] == "26", "feine Abfrage: 144 Punkte, 6 Std.")
         ok(fu["n"] == 8 and H and all(h["t"] > t0 - 1 and h["t"] <= t0 + 72 * 3600 + 1 for h in H) and 70 <= len(H) <= 72,
            "zukunft.json: nur Stunden nach jetzt, höchstens 3 Tage (%d Stunden)" % len(H))
         ok(all(len(H[0][k]) == 64 for k in "cspdk") and H[0]["p"][0] == 2.5 and H[0]["p"][1] == 0.0 and H[0]["k"][0] == 90 and H[0]["c"][63] == 68.0,
