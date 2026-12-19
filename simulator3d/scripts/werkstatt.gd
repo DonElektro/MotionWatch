@@ -14,7 +14,7 @@ extends Node
 ## Modelle: res://inhalte/gehaeuse/gehaeuse.glb (alle Teile, gehaeuse.gd lädt es), Texte: werkstatt_daten.gd (erzeugt aus
 ## hardware/gehaeuse/bau.json). Die Welt rechnet nur, solange das Fenster offen ist.
 ## /control {"action": "werkstatt", "do": open | close | info | explode (value) | xray (on) | inner (on) | v52 (on) | v53 (on) |
-##           pick (id) | step (n, 0 = frei) | next | prev | view (yaw, pitch, dist) | real_case (on) | tab (name) |
+##           pick (id) | step (n, 0 = frei) | next | prev | view (yaw, pitch, dist) | real_case (on) | regenhaube (on, v7 am Gerät) | tab (name) |
 ##           variant (gehaeuse | akku | mover, value) | done (id, on) | fertig (pkg) | order (pkg) |
 ##           unterlagen (id: pinout | strom | einrichtung | ssd, "" = schliessen) | kopf (pan, tilt) | kopf_grund |
 ##           haube (id, on)}
@@ -291,6 +291,9 @@ func _build_ui() -> void:
 	v6.build_toggles(v)                                 # real-haube-v6: «Haube» · «Halterung» (only v6, both off when opened)
 	_w["v52"] = _check(v, T.t("Variante v5.2 zeigen (Weitwinkel, IR-LED, Tasten, Status-LED)"), func(on): set_v52(on))
 	_w["real"] = _check(v, T.t("Echtes Gehäuse am Gerät in der Szene"), func(on): set_real_case(on))
+	# sim-v7-geraet (Besitzer 19.12.2026 «Schalter, ab Werk aus»): Regenhaube 42 + U-Teil 45 + Gummiband am Gerät v7 in der Szene
+	_w["regen"] = _check(v, T.t("Regenhaube am Gerät in der Szene (v7)"), func(on): set_regen(on))
+	(_w["regen"] as CheckButton).tooltip_text = T.t("Regenhaube 42 mit U-Teil 45 und Gummiband am Gerät zeigen (nur mit echtem Gehäuse)")
 	var rb := Button.new()
 	rb.text = T.t("Ansicht zurücksetzen")
 	rb.pressed.connect(func():
@@ -473,6 +476,15 @@ func _fertig_bar(parent: Control) -> void:
 	h.add_child(ob)
 	_w["fertig_btn"] = ob
 	_paint_fertig()
+
+
+func _paint_geraet() -> void:
+	"""sim-v7-geraet: «Echtes Gehäuse» und «Regenhaube» am Gerät zeigen den Stand – auch bei v6 / v7 (dort kehrt _paint früh zurück)"""
+	if _w.has("real") and is_instance_valid(_w["real"]):
+		(_w["real"] as CheckButton).set_pressed_no_signal(main.gehaeuse != null and main.gehaeuse.on)
+	if _w.has("regen") and is_instance_valid(_w["regen"]):
+		(_w["regen"] as CheckButton).set_pressed_no_signal(main.gehaeuse != null and main.gehaeuse.regen)
+		(_w["regen"] as CheckButton).disabled = main.gehaeuse == null or not main.gehaeuse.on
 
 
 func _paint_fertig() -> void:
@@ -814,6 +826,13 @@ func set_real_case(on: bool) -> void:
 	_paint()
 
 
+func set_regen(on: bool) -> void:
+	"""sim-v7-geraet: die Regenhaube am Gerät in der Szene (gespeichert in gehaeuse.gd)"""
+	if main.gehaeuse != null:
+		main.gehaeuse.set_regen(on)
+	_paint()
+
+
 func set_step(n: int) -> void:
 	if einzel != null and einzel.mode != "" and is_open():
 		einzel.set_mode("")
@@ -924,6 +943,7 @@ func _shown(id: String) -> bool:
 func _paint() -> void:
 	if not is_open():
 		return
+	_paint_geraet()
 	if v6 != null and v6.on:                          # mw-werkstatt-v6-beta: the v6 model and its card instead of 5.x
 		v6.paint()
 		if _w.has("prog") and is_instance_valid(_w["prog"]):
@@ -964,7 +984,6 @@ func _paint() -> void:
 	(_w["xray"] as CheckButton).set_pressed_no_signal(xray)
 	(_w["inner"] as CheckButton).set_pressed_no_signal(inner)
 	(_w["v52"] as CheckButton).set_pressed_no_signal(v52)
-	(_w["real"] as CheckButton).set_pressed_no_signal(main.gehaeuse != null and main.gehaeuse.on)
 	var inf := part_info(sel)
 	(_w["name"] as Label).text = str(inf.get("name", T.t("Teil anklicken – oder einen Schritt der Montage wählen.")))
 	var bt := ""
@@ -1487,7 +1506,7 @@ func control(d: Dictionary) -> Dictionary:
 	var dd := str(d.get("do", "info"))
 	if dd == "order":                              # «Fertig bestellen (Anfrage)» (tests and the phone page)
 		return order(str(d.get("pkg", "")))
-	if dd != "info" and dd != "close" and dd != "real_case" and dd != "done" and dd != "variant" and dd != "fertig" and not is_open():
+	if dd != "info" and dd != "close" and dd != "real_case" and dd != "regenhaube" and dd != "done" and dd != "variant" and dd != "fertig" and not is_open():
 		open()
 	match dd:
 		"open":
@@ -1565,6 +1584,10 @@ func control(d: Dictionary) -> Dictionary:
 		"real_case":
 			if main.gehaeuse != null:
 				main.gehaeuse.set_on(bool(d.get("on", true)))
+			_paint()
+		"regenhaube":                                  # sim-v7-geraet: Regenhaube am Gerät in der Szene (on)
+			if main.gehaeuse != null:
+				main.gehaeuse.set_regen(bool(d.get("on", true)))
 			_paint()
 		"tab":                                        # real-bauen: one of the tabs (uebersicht … wartung)
 			set_tab(str(d.get("name", "uebersicht")))

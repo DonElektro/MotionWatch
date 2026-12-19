@@ -153,7 +153,7 @@ func _build() -> void:
 	ir.spot_angle = 48.0
 	ir.light_energy = 0.0
 	head_pitch.add_child(ir)
-	# sim-echte-kamera (Idee 4): Gerät 2 sieht aus wie das echte Gerät (Gehäuse v5.x, grobe Teile wie in Lite) - der rote
+	# sim-echte-kamera (Idee 4): Gerät 2 sieht aus wie das echte Gerät (ab Sim 3.108.0 Gehäuse v7 Beta-2, grobe Teile wie in Lite) - der rote
 	# Kasten bleibt nur, wenn die Modelle fehlen oder «Echtes Gehäuse» aus ist
 	var gh = main.get("gehaeuse")
 	if gh == null or gh.on:
@@ -163,7 +163,12 @@ func _build() -> void:
 	if real:
 		(case["base"] as Node3D).position = head.position      # the lower part does not pan
 		var lp = case.get("lamp")                               # gaeste-licht: the lights sit in the lamps and tilt with them
-		if lp != null:
+		var g7: Dictionary = case.get("g", {})
+		if g7.has("lampe_weiss"):                                # sim-v7-geraet: v7 - the lamp holder is on the head (tilts by itself)
+			var G = preload("res://scripts/gehaeuse.gd")
+			G.light_to(white, head_pitch, G.v3(g7["lampe_weiss"], Vector3.ZERO) + Vector3(0, 0, -0.01))
+			G.light_to(ir, head_pitch, G.v3(g7["lampe_ir"], Vector3.ZERO) + Vector3(0, 0, -0.01))
+		elif lp != null:
 			var G = preload("res://scripts/gehaeuse.gd")
 			if (lp as Node3D).has_meta("lens_w"):
 				G.light_to(white, lp, (lp as Node3D).get_meta("lens_w") + Vector3(0, 0, -0.01))
@@ -180,7 +185,7 @@ func _build() -> void:
 		sm.radial_segments = 10
 		sm.rings = 4
 		led.mesh = sm
-		led.position = preload("res://scripts/gehaeuse.gd").LED_POS + Vector3(0, 0.002, 0)
+		led.position = preload("res://scripts/gehaeuse.gd").v3((case.get("g", {}) as Dictionary).get("status_led"), preload("res://scripts/gehaeuse.gd").LED_POS) + Vector3(0, 0.002, 0)
 		led.material_override = led_mat
 		led.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		head_pitch.add_child(led)
@@ -239,9 +244,12 @@ func _process(dt: float) -> void:
 	head_pitch.rotation.x = move_toward(head_pitch.rotation.x, deg_to_rad(float(s.get("tilt_deg", 0.0)) - 6.0), step)
 	if case.get("lamp") != null:
 		preload("res://scripts/gehaeuse.gd").lamp_follow(case["lamp"], head_pitch)   # gaeste-licht: the lamps tilt too
-	cams[0].global_transform = head_pitch.global_transform.translated_local(Vector3(0, 0, -0.13))
+	var GH = preload("res://scripts/gehaeuse.gd")
+	var g7: Dictionary = case.get("g", {})
+	var real := bool(case.get("ok", false))
+	cams[0].global_transform = head_pitch.global_transform.translated_local(GH.cam_off_g(g7, 0, real))   # sim-v7-geraet
 	cams[1].global_transform = rig.global_transform * Transform3D(Basis.from_euler(Vector3(deg_to_rad(-10.0), 0, 0)), Vector3(0, 2.4, 0.5))
-	cams[2].global_transform = head_pitch.global_transform.translated_local(Vector3(0.12, 0.0, -0.12))
+	cams[2].global_transform = head_pitch.global_transform.translated_local(GH.cam_off_g(g7, 2, real))
 	var L: Dictionary = mw.get("lights", {})
 	white.light_energy = 9.0 * clampf(float(L.get("white_level", 1.0)), 0.05, 1.0) if L.get("white", false) else 0.0   # gaeste-licht: dimmed / fading
 	if bool(case.get("ok", false)):                      # sim-echte-kamera: the lamps of its case glow, its status LED shows «led»

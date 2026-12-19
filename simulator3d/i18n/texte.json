@@ -42780,6 +42780,18 @@
   "it": "Mostrare o nascondere la cappa antipioggia (42, 45, elastico)",
   "rm": "Mussar u zuppentar la chapitscha da plievgia (42, 45, bindel da gumma)"
  },
+ "Regenhaube 42 mit U-Teil 45 und Gummiband am Gerät zeigen (nur mit echtem Gehäuse)": {
+  "en": "Show rain hood 42 with U part 45 and rubber band on the device (only with the real case)",
+  "fr": "Afficher le capot de pluie 42 avec la pièce en U 45 et l'élastique sur l'appareil (seulement avec le vrai boîtier)",
+  "it": "Mostrare la cappa antipioggia 42 con il pezzo a U 45 e l'elastico sul dispositivo (solo con la custodia vera)",
+  "rm": "Mussar la chapitscha da plievgia 42 cun la part U 45 ed il bindel da gumma vi da l'apparat (mo cun la chascha vaira)"
+ },
+ "Regenhaube am Gerät in der Szene (v7)": {
+  "en": "Rain hood on the device in the scene (v7)",
+  "fr": "Capot de pluie sur l'appareil dans la scène (v7)",
+  "it": "Cappa antipioggia sul dispositivo nella scena (v7)",
+  "rm": "Chapitscha da plievgia vi da l'apparat en la scena (v7)"
+ },
  "Regenschirm": {
   "en": "Umbrella",
   "fr": "Parapluie",

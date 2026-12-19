@@ -3,7 +3,7 @@ extends Node3D
 ## The world, the cameras for MoveEye (head camera on the pan / tilt head, fixed camera, thermal camera),
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
-const VERSION := "3.107.1"
+const VERSION := "3.108.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -351,7 +351,7 @@ var smalltv                           # smalltv.gd (3D-4.19): virtueller Zusatz-
 var handy = null                       # handy.gd: Handy-Modus (Leiste mit 5 Knöpfen, Blätter von unten)
 var waechter = null                    # fenster_waechter.gd: Fenster ins Bild holen, ✕ wenn keines zu sehen ist
 var fenster                           # fenster.gd (Paket «Fenster»): ein Rahmen für alle schwebenden Fenster (ziehen, Grösse, ✕, Liste «Fenster»)
-var gehaeuse                          # gehaeuse.gd (real-gehaeuse): die vereinfachten echten Teile des Gehäuses v5.1 am Gerät
+var gehaeuse                          # gehaeuse.gd (real-gehaeuse): das echte Gehäuse am Gerät (ab Sim 3.108.0 v7 Beta-2, sim-v7-geraet)
 var werkstatt = null:                 # werkstatt.gd (real-gehaeuse): Mehr → Werkstatt (Gehäuse drehen, zerlegen, Montage)
 	get:                              # Vorschlag 24: made at its first use (Mehr → Werkstatt, /control «werkstatt»), not at the start
 		if werkstatt == null and is_inside_tree():
@@ -2801,7 +2801,7 @@ func _process(dt: float) -> void:
 			_srv = {"v": vy, "wob": clampf(absf(float(_srv["v"])) * 0.012, 0.004, 0.02), "t": now(), "dir": signf(float(_srv["v"]))}
 		_srv["v"] = vy
 		pan_vel = vy
-	cams[0].global_transform = head_pitch.global_transform.translated_local(Vector3(0, 0.0, -0.13))
+	cams[0].global_transform = head_pitch.global_transform.translated_local(gehaeuse.cam_off(0) if gehaeuse != null else Vector3(0, 0.0, -0.13))   # sim-v7-geraet: Linse im Kopf v7
 	if sreal and float(_srv["wob"]) > 0.0:
 		var k_: float = now() - float(_srv["t"])
 		if k_ < 0.6:
@@ -2813,7 +2813,7 @@ func _process(dt: float) -> void:
 		var tt := now()
 		cams[0].rotate_object_local(Vector3.UP, sin(tt * 7.3) * amp + sin(tt * 13.1) * amp * 0.4)
 		cams[0].rotate_object_local(Vector3.RIGHT, sin(tt * 5.7 + 1.0) * amp * 0.6)
-	cams[2].global_transform = head_pitch.global_transform.translated_local(Vector3(0.12, 0.0, -0.12))
+	cams[2].global_transform = head_pitch.global_transform.translated_local(gehaeuse.cam_off(2) if gehaeuse != null else Vector3(0.12, 0.0, -0.12))   # sim-v7-geraet: Wärmebild unter der Kamera
 	if _cover_mesh != null and sabotage_cover:           # 3D-3.72: the cloth hangs right in front of the lenses
 		_cover_mesh.global_transform = head_pitch.global_transform.translated_local(Vector3(0.05, 0.0, -0.36))   # beyond the near plane of the cameras (0.1 m)
 	weit.place()                                         # 3D-4.17: camera 1 = the wide camera (mast / base / head front / head rear)

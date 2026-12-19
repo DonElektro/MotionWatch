@@ -1,0 +1,122 @@
+{
+ "_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --geraet aus gehaeuse_v7_beta.glb / gehaeuse_v7_beta_modell.json und dem Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-2 am Gerät in der Szene (gehaeuse.gd): fein = gehaeuse_v7_beta.glb, grob = gehaeuse_v7_lite.glb. Lage in Kipp-Koordinaten (m, Ursprung Kippachse auf der Pan-Achse = main.head_pitch, vorne = −Z); «verschiebung» = so weit liegt das Modell (Ursprung) neben der Kippachse.",
+ "fein": {
+  "datei": "gehaeuse_v7_beta.glb",
+  "sha256": "f377999593feadb21033b748d4121cc312037b32c71e112877d56404839f5729"
+ },
+ "grob": {
+  "datei": "gehaeuse_v7_lite.glb",
+  "sha256": "effe3cc195e18901de5e931b0a1c5f3db0a688d37c41026a70e389d5d273faf3",
+  "groesse": 932848,
+  "dreiecke": 27789,
+  "zelle_mm": 4.0,
+  "zelle_gross_mm": 6.0
+ },
+ "teile": [
+  "tub",
+  "lid",
+  "turntable",
+  "yoke",
+  "arm2",
+  "head",
+  "side",
+  "holder",
+  "half_a",
+  "half_b",
+  "tpu",
+  "gasket",
+  "diff",
+  "cage",
+  "feet",
+  "cam3",
+  "therm",
+  "lens_w",
+  "lens_ir",
+  "lhdeckel"
+ ],
+ "regenhaube": [
+  "regenhaube",
+  "u_teil",
+  "gummiband"
+ ],
+ "nur_fein": [
+  "cam3",
+  "therm"
+ ],
+ "dreiecke_fein": 113770,
+ "dreiecke_grob": {
+  "tub": 3391,
+  "lid": 1705,
+  "turntable": 1655,
+  "yoke": 1078,
+  "arm2": 1433,
+  "head": 3322,
+  "side": 492,
+  "holder": 2258,
+  "half_a": 453,
+  "half_b": 469,
+  "tpu": 120,
+  "gasket": 148,
+  "diff": 96,
+  "cage": 38,
+  "feet": 322,
+  "lens_w": 171,
+  "lens_ir": 186,
+  "lhdeckel": 210,
+  "regenhaube": 9577,
+  "u_teil": 593,
+  "gummiband": 72
+ },
+ "pan_servo": "ft90m",
+ "verschiebung": [
+  0.0,
+  -0.005,
+  0.0
+ ],
+ "pan_achse": [
+  -0.0,
+  -0.0
+ ],
+ "kippachse": [
+  0.0,
+  0.005,
+  0.0
+ ],
+ "kamera": [
+  -0.005,
+  0.0145,
+  -0.0201
+ ],
+ "waermebild": [
+  -0.005,
+  -0.0155,
+  -0.0201
+ ],
+ "lampe_weiss": [
+  0.0387,
+  0.017,
+  -0.0138
+ ],
+ "lampe_ir": [
+  0.0387,
+  -0.017,
+  -0.0138
+ ],
+ "status_led": [
+  0.0358,
+  0.0455,
+  0.0109
+ ],
+ "weitwinkel": [
+  0.0,
+  -0.0913,
+  -0.0439
+ ],
+ "weitwinkel_neigung_grad": -12.0,
+ "ir_weitwinkel": [
+  -0.026,
+  -0.001,
+  0.0034
+ ],
+ "kippachse_ueber_boden_m": 0.1623
+}

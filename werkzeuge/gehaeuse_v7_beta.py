@@ -13,11 +13,14 @@ MoveEye-Teil quelle/639vg_daten_v7_beta.py (GEH7_PIN / GEH7_GLB in der signierte
     python3 werkzeuge/gehaeuse_v7_beta.py --paket         # Druck-ZIP neu (beta7_paket.py, einige Minuten), dann --pin
     python3 werkzeuge/gehaeuse_v7_beta.py --pin           # Grösse + SHA-256 von ZIP und Modell in v7_beta.json «download» und erwartet.json
     python3 werkzeuge/gehaeuse_v7_beta.py --daten         # quelle/639vg_daten_v7_beta.py neu
+    python3 werkzeuge/gehaeuse_v7_beta.py --geraet        # Gerät in der Szene (Sim): gehaeuse_v7_lite.glb (grob) + geraet_v7.json
+                                                          #   (Teile, Prüfsummen, Lage von Kameras / Lampen / Status-LED); nach --modell
     python3 werkzeuge/gehaeuse_v7_beta.py --pruefen       # passt alles zusammen? (Exit 1)
 """
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -151,6 +154,136 @@ def baue_modell():
            "kippachse_ueber_boden_m": M6["kippachse_ueber_boden_m"], "fuesse_m": M6.get("fuesse_m", 0.0), "teile": meta}
     schreibe_json(MODELL, man)
     print(f"v7 Beta: {man['dreiecke']} Dreiecke, {os.path.getsize(GLB) // 1024} KB")
+
+
+# ---------------------------------------------------------------------------------------------------------------- Gerät in der Szene
+# sim-v7-geraet (Besitzer 19.12.2026 21:35 / 21:38 «Wie vorgeschlagen, so sei es», Ergänzung 21:39 / 21:40): im Spiel und in allen
+# Szenen zeigt das Gerät v7 Beta-2 (simulator3d/scripts/gehaeuse.gd). Die feinen Teile kommen aus gehaeuse_v7_beta.glb (Byte für Byte),
+# die groben (Ferne, Lite, Gerät 2) aus gehaeuse_v7_lite.glb (cluster_qem wie gehaeuse_lite.glb, nur die Teile am Gerät). Dazu die
+# Lage der Kameras, Lampen und der Status-LED aus dem Modell des Besitzers (v6_entwurf.py Runde 3 / 12, v7 übernimmt Kopf-Lage,
+# Lampenhalter und Weitwinkel-Fenster), alles in Kipp-Koordinaten (Ursprung Kippachse auf der Pan-Achse = main.head_pitch).
+GERAET = os.path.join(SIMDIR, "geraet_v7.json")
+LITE = os.path.join(SIMDIR, "gehaeuse_v7_lite.glb")
+LITE_ZELLE_MM = 4.0                                              # grob: Zellen 4 mm (fern ab 6 m, Lite, Gerät 2)
+LITE_ZELLE_GROSS_MM = 6.0                                        # grosse dünne Teile (Regenhaube 42): gröber, sonst zu viele Dreiecke (3 mm: 31 600 statt 9 600)
+NICHT_AM_GERAET = ("haube", "stopfen", "halter", "halter_hinten")   # Transporthaube 34 + Stopfen 35, Halter 18 / 37 (Mast statt Baum)
+SICHTBAR_INNEN = ("lens_w", "lens_ir", "cam3", "therm")          # innen, aber von aussen zu sehen (Linsen leuchten, Kamera im Fenster)
+NUR_FEIN = ("cam3", "therm")                                     # zu klein für die Ferne
+
+
+def geraet_teile(M):
+    E = {m["id"]: m for m in M["teile"]}
+    teile = [i for i in E if (E[i].get("aussen") or i in SICHTBAR_INNEN) and i not in NICHT_AM_GERAET and i not in UMSCHALT_REGEN]
+    return teile, [i for i in UMSCHALT_REGEN if i in E]
+
+
+def geraet_lage(M):
+    """Kameras, Lampen, Status-LED, Achsen: Kipp-Koordinaten (m, Godot X, Y, Z; vorne = −Z)"""
+    q = os.path.join(REPO, "hardware", "gehaeuse", "Quellcode")
+    os.environ["V6_RUNDE"] = "12"
+    for p in (q, os.path.join(q, "v6")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    import v6_entwurf as e                                       # noqa: E402
+    import pantilt as pt                                         # noqa: E402
+    E = {m["id"]: m for m in M["teile"]}
+    org = (e.R3_AX, e.R3_AY, e.R3_PAN_Z0 + pt.AXZ)               # Ursprung des Modells (Koordinaten wie gehaeuse_v6_beta.glb)
+
+    def g(x, y, z):                                              # Modell mm -> Godot m (X = y, Y = z, Z = x)
+        return [(y - org[1]) / 1000.0, (z - org[2]) / 1000.0, (x - org[0]) / 1000.0]
+    pan = E["balls"]["mitte"]                                    # wie werkstatt_kopf.gd: Kugeln = Pan-Achse
+    ax = [E[i]["mitte"] for i in ("bearing", "bearing2", "pin", "tube") if i in E]
+    kipp = [0.0, sum(a[1] for a in ax) / len(ax), sum(a[2] for a in ax) / len(ax)]   # Lager / Stift / Rohr = Kippachse (entlang X)
+    if abs(pan[0]) > 0.0005 or abs(pan[2] - kipp[2]) > 0.0005:
+        sys.exit("v7: Pan-Achse liegt nicht über der Kippachse (%s / %s)" % (pan, kipp))
+    r = lambda v: [round(float(a - b), 4) for a, b in zip(v, kipp)]
+    # Kopf: Linsen von Kamera und Wärmebild übereinander (v6_entwurf R3_LENS_Y, R3_CAM_Z / R3_THERM_LENS_Z, Front pt.HX1 + 0,6 mm),
+    # Kipp-Koordinaten -> Grundstellung (Pan 180°, beta7_teile.kipp_nach_welt): x = AX − kx, y = AY − (ky + 21,45), z = PAN_Z0 + 48 + kz
+    to = (0.0, 21.45, 48.0)                                      # beta7_teile.TILT_O / v6 tilt_o() (Runde 12)
+
+    def kopf(kx, ky, kz):
+        return g(e.R3_AX - (kx + to[0]), e.R3_AY - (ky + to[1]), e.R3_PAN_Z0 + to[2] + kz)
+    cam0 = kopf(pt.HX1 + 0.6, e.R3_LENS_Y, e.R3_CAM_Z)
+    therm = kopf(pt.HX1 + 0.6, e.R3_LENS_Y, e.R3_THERM_LENS_Z)
+    for nm, p, part in (("Kamera", cam0, "cam3"), ("Wärmebild", therm, "therm")):
+        m, s = E[part]["mitte"], E[part]["groesse"]
+        if any(abs(p[k] - m[k]) > s[k] / 2 + 0.006 for k in (0, 1)):
+            sys.exit("v7: %s-Linse %s liegt nicht bei Teil %s %s" % (nm, p, part, m))
+    lens = {}
+    for i in ("lens_w", "lens_ir"):
+        m, s = E[i]["mitte"], E[i]["groesse"]
+        lens[i] = r([m[0], m[1], m[2] - s[2] / 2])               # Mitte der Linse vorne
+    d, ds = E["diff"]["mitte"], E["diff"]["groesse"]
+    led = r([d[0], d[1] + ds[1] / 2, d[2]])                      # Diffusor der Status-LED, oben
+    # Weitwinkel in der Stirnwand (v6_entwurf R3_WC, WC_TILT 12° nach unten, Linse 5 mm vor dem Halter), IR-Modul R3_IRW daneben
+    a = math.radians(e.WC_TILT)
+    wc = g(1.0 - 5.0 * math.cos(a), e.R3_WC[0], e.R3_WC[1] + 5.0 * math.sin(a))
+    irw = g(-0.5, e.R3_IRW[0], e.R3_IRW[1])
+    boden = min(E[i]["mitte"][1] - E[i]["groesse"][1] / 2 for i in ("feet", "tub"))
+    return {"pan_achse": [round(pan[0], 4), round(pan[2], 4)], "kippachse": [round(x, 4) for x in kipp],
+            "kamera": r(cam0), "waermebild": r(therm), "lampe_weiss": lens["lens_w"], "lampe_ir": lens["lens_ir"], "status_led": led,
+            "weitwinkel": r(wc), "weitwinkel_neigung_grad": -float(e.WC_TILT), "ir_weitwinkel": [round(irw[k] - wc[k], 4) for k in range(3)],
+            "kippachse_ueber_boden_m": round(kipp[1] - boden, 4)}
+
+
+def baue_geraet():
+    """gehaeuse_v7_lite.glb (grob) + geraet_v7.json (Teile, Prüfsummen, Lage) für das Gerät in der Szene"""
+    import numpy as np
+    sys.path.insert(0, HIER)
+    import gehaeuse_bauen as gb                                  # nur lesend: normalen, schreibe_glb
+    import gehaeuse_v6_beta as g6                                # nur lesend: lies_glb
+    sys.path.insert(0, os.path.join(REPO, "hardware", "gehaeuse", "Quellcode"))
+    from decimate import cluster_qem                             # noqa: E402
+    M = lade(MODELL)
+    if sha_datei(GLB) != M.get("glb_sha256"):
+        sys.exit("gehaeuse_v7_beta.glb passt nicht zu gehaeuse_v7_beta_modell.json (--modell)")
+    fein, regen = geraet_teile(M)
+    E = {m["id"]: m for m in M["teile"]}
+    teile, tris = [], {}
+    for name, v, n, f, col in g6.lies_glb(GLB):
+        if name not in fein + regen or name in NUR_FEIN:
+            continue
+        gross = max(E[name]["groesse"]) > 0.2
+        c = (LITE_ZELLE_GROSS_MM if gross else LITE_ZELLE_MM) / 1000.0
+        v2, f2 = cluster_qem(np.asarray(v, float), np.asarray(f, np.int64), c)
+        if len(f2) == 0:
+            continue
+        lv, ln, lf = gb.normalen(v2.astype(np.float32), f2)
+        teile.append((name, lv, ln, lf, col))
+        tris[name] = int(len(lf))
+    gb.schreibe_glb(LITE, teile)
+    with open(LITE + ".import", "w") as fh:
+        fh.write('[remap]\n\nimporter="keep"\n')
+    lage = geraet_lage(M)
+    D = {"_hinweis": "Erzeugt von werkzeuge/gehaeuse_v7_beta.py --geraet aus gehaeuse_v7_beta.glb / gehaeuse_v7_beta_modell.json und dem "
+                     "Modell des Besitzers (v6_entwurf.py, Runde 12) – nicht von Hand ändern. Gehäuse v7 Beta-2 am Gerät in der Szene "
+                     "(gehaeuse.gd): fein = gehaeuse_v7_beta.glb, grob = gehaeuse_v7_lite.glb. Lage in Kipp-Koordinaten (m, Ursprung "
+                     "Kippachse auf der Pan-Achse = main.head_pitch, vorne = −Z); «verschiebung» = so weit liegt das Modell (Ursprung) "
+                     "neben der Kippachse.",
+         "fein": {"datei": os.path.basename(GLB), "sha256": M["glb_sha256"]},
+         "grob": {"datei": os.path.basename(LITE), "sha256": sha_datei(LITE), "groesse": os.path.getsize(LITE),
+                  "dreiecke": sum(tris.values()), "zelle_mm": LITE_ZELLE_MM, "zelle_gross_mm": LITE_ZELLE_GROSS_MM},
+         "teile": fein, "regenhaube": regen, "nur_fein": [i for i in NUR_FEIN if i in fein],
+         "dreiecke_fein": sum(E[i]["dreiecke"] for i in fein), "dreiecke_grob": tris,
+         "pan_servo": "ft90m", "verschiebung": [round(-x, 4) + 0.0 for x in lage["kippachse"]]}
+    D.update(lage)
+    schreibe_json(GERAET, D)
+    print("Gerät v7: %d Teile (+ Regenhaube %d), fein %d, grob %d Dreiecke, %s %d KB" % (
+        len(fein), len(regen), D["dreiecke_fein"], D["grob"]["dreiecke"], os.path.basename(LITE), os.path.getsize(LITE) // 1024))
+
+
+def pruefe_geraet(M):
+    p = []
+    if not os.path.isfile(GERAET) or not os.path.isfile(LITE):
+        return ["geraet_v7.json / gehaeuse_v7_lite.glb fehlt (--geraet)"]
+    D = lade(GERAET)
+    if D.get("fein", {}).get("sha256") != M.get("glb_sha256"):
+        p.append("geraet_v7.json: gehört zu einem anderen gehaeuse_v7_beta.glb (--geraet)")
+    if D.get("grob", {}).get("sha256") != sha_datei(LITE):
+        p.append("gehaeuse_v7_lite.glb passt nicht zu geraet_v7.json (--geraet)")
+    if (D.get("teile"), D.get("regenhaube")) != tuple(geraet_teile(M)):
+        p.append("geraet_v7.json: Teile passen nicht zum Modell (--geraet)")
+    return p
 
 
 # ---------------------------------------------------------------------------------------------------------------- Paket + Pin
@@ -343,6 +476,7 @@ def main():
     ap.add_argument("--pin", action="store_true")
     ap.add_argument("--daten", action="store_true")
     ap.add_argument("--pruefen", action="store_true")
+    ap.add_argument("--geraet", action="store_true", help="gehaeuse_v7_lite.glb + geraet_v7.json (Gerät in der Szene, gehaeuse.gd)")
     a = ap.parse_args()
     if a.modell:
         baue_modell()
@@ -352,12 +486,16 @@ def main():
         setze_pin()
     if a.daten:
         schreibe_mw()
+    if a.geraet:
+        baue_geraet()
     if a.pruefen:
         D = lade(DATEN)
         M = lade(MODELL) if os.path.isfile(MODELL) else None
         p = pruefe_daten(D, M)
         if M is None:
             p.append("gehaeuse_v7_beta_modell.json fehlt (--modell)")
+        else:
+            p += pruefe_geraet(M)
         if os.path.isfile(ZIP):
             p += pruefe_zip(D, ZIP)
         else:
@@ -379,7 +517,7 @@ def main():
         print("\n".join(p) if p else "v7 Beta: Daten, Modell, ZIP, Pin und 639vg passen zusammen")
         if p:
             sys.exit(1)
-    if not (a.modell or a.paket or a.pin or a.daten or a.pruefen):
+    if not (a.modell or a.paket or a.pin or a.daten or a.pruefen or a.geraet):
         ap.print_help()
 
 

@@ -1,5 +1,6 @@
 extends SceneTree
-## Test «Echtes Gerät» (sim-echte-kamera, Idee 4): das Gerät in der Szene ist das echte Gehäuse v5.x (gehaeuse.gd) und folgt den
+## Test «Echtes Gerät» (sim-echte-kamera, Idee 4; ab Sim 3.108.0 sim-v7-geraet: Gehäuse v7 Beta-2 statt v5.2 / v5.3): das Gerät in
+## der Szene ist das echte Gehäuse (gehaeuse.gd) und folgt den
 ## Servo-Befehlen von MoveEye (Zustand «servo»: pan_deg / tilt_deg) sichtbar: Drehteller + Gabel drehen (Pan), der Kopf kippt
 ## (Tilt). Dazu: Linse Weisslicht leuchtet, IR-Lampe glimmt nur schwach, Sichtweiten (LOD), Weitwinkel-Modul am Kopf,
 ## Gerät 2 (device.gd) mit dem echten Gehäuse statt des roten Kastens. Ohne Bild.
@@ -94,7 +95,7 @@ func _process(_dt: float) -> bool:
 		var gh = main.gehaeuse
 		_check(gh.wmod != null and gh.wmod.visible, "Weitwinkel «Kopf vorne»: Modul auf dem Kopf zu sehen")
 		if gh.wmod != null:
-			var want: Vector3 = main.head.global_transform * gh.WMOD_FRONT
+			var want: Vector3 = main.head.global_transform * gh.head_mount_pos(false)
 			var d: float = main.cams[1].global_position.distance_to(want)
 			_check(d < 0.02, "Weitwinkel-Kamera sitzt am Modul (%.3f m)" % d)
 		main.weit.mount = str(main.get_meta("geraet_test_mount"))
@@ -103,17 +104,16 @@ func _process(_dt: float) -> bool:
 	elif step == 5 and t - phase_t > 0.5:
 		var gh = main.gehaeuse
 		_check(gh.wmod == null or not gh.wmod.visible, "Weitwinkel zurück: kein Modul am Kopf")
-		var r: Dictionary = main.control({"action": "werkstatt", "do": "variant", "group": "gehaeuse", "value": "v52"})   # Mein Bau: v5.2
-		var t53: Node3D = _find(main.rig, "geh_tub53")
-		var t52: Node3D = _find(main.rig, "geh_tub52")
-		_check(t53 != null and t52 != null and not t53.visible and t52.visible, "Bauen → v5.2: Unterteil v5.2 zu sehen (%s)" % str(r).left(60))
+		# sim-v7-geraet: v5.2 / v5.3 erscheinen am Gerät nicht mehr – die Wahl in «Bauen» ändert das Gerät nicht
 		main.control({"action": "werkstatt", "do": "variant", "group": "gehaeuse", "value": "v53"})
-		_check(t53 != null and t52 != null and t53.visible and not t52.visible, "Bauen → v5.3: Unterteil v5.3 zu sehen")
+		_check(_find(main.rig, "geh_tub53") == null and _find(main.rig, "geh_tub52") == null, "Bauen → v5.3: am Gerät bleibt v7 (kein v5)")
+		var t7: Node3D = _find(main.rig, "geh_tub")
+		_check(t7 != null and t7.visible, "Unterteil v7 zu sehen")
 		var lod_n := 0
-		for n in [_find(main.rig, "geh_tub53_lod"), _find(main.rig, "geh_tub53_schatten")]:
-			if n != null and (n as Node3D).visible == t53.visible:
+		for n in [_find(main.rig, "geh_tub_lod"), _find(main.rig, "geh_tub_schatten")]:
+			if n != null and (n as Node3D).visible:
 				lod_n += 1
-		_check(lod_n == 2 or main.gehaeuse.lite, "grobe Teile (Ferne, Schatten) folgen der Wahl")
+		_check(lod_n == 2 or main.gehaeuse.lite, "grobe Teile (Ferne, Schatten) da")
 		main.dev2.set_on(true)
 		phase_t = t
 		step = 6
@@ -127,9 +127,7 @@ func _process(_dt: float) -> bool:
 		var d2 = main.dev2
 		if bool(d2.case.get("ok", false)):
 			var yoke: Node3D = _find(d2.rig, "geh_yoke")
-			var hd: Node3D = _find(d2.rig, "geh_head52")
-			if hd == null:
-				hd = _find(d2.rig, "geh_head")
+			var hd: Node3D = _find(d2.rig, "geh_head")
 			_check(yoke != null and hd != null, "Gerät 2: Gabel und Kopf gefunden")
 			if yoke != null and hd != null:
 				var yp := _yaw_pitch(yoke, d2.rig)
@@ -148,10 +146,8 @@ func _measure(pan: float, tilt: float) -> void:
 	var rig: Node3D = main.rig
 	var yoke: Node3D = _find(rig, "geh_yoke")
 	var tt: Node3D = _find(rig, "geh_turntable")
-	var hd: Node3D = _find(rig, "geh_head52")
-	var base: Node3D = _find(rig, "geh_tub53")
-	if base == null:
-		base = _find(rig, "geh_tub52")
+	var hd: Node3D = _find(rig, "geh_head")
+	var base: Node3D = _find(rig, "geh_tub")
 	_check(yoke != null and tt != null and hd != null and base != null, "Teile gefunden (Gabel, Drehteller, Kopf, Unterteil)")
 	if yoke == null or tt == null or hd == null or base == null:
 		return
