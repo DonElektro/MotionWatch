@@ -14,6 +14,10 @@ extends RefCounted
 ##     Schwenk-Servos). Die Auswahl zeigt dann diesen Bereich (180° = Standard, 280° = FT90M, sonst «eigener») und ist grau.
 ##     MoveEye schickt keinen Bereich fürs Neigen – dort gilt dann die eigene Wahl (Neigen ist ohnehin ±70° wie eingebaut).
 ## Test: werkzeuge/servo_typ_test.gd.
+## sim-v7-geraet (Sim 3.108.0, Besitzer 19.12.2026 21:39 / 21:40 «Auch die Drehung von 280° will ich umgesetzt haben so wie es bei
+## MoveEye auch ist»): zeigt das Gerät das Gehäuse v7 (FeeTech FT90M für Pan), ist FT90M der Standard fürs Schwenken – solange
+## keine eigene Wahl gespeichert ist («pan_gewaehlt», oder ein anderer Typ als «std» aus früheren Versionen). Neigen bleibt Standard.
+## Ist MoveEye verbunden, gilt wie immer dessen Servo.
 
 const TYPES := ["std", "ft90m", "custom"]
 const NAMES := {"std": "MG90S / SG90 180° (Standard, wie bisher)", "ft90m": "FeeTech FT90M 280° (1000–2000 µs)",
@@ -49,6 +53,8 @@ static func norm(d) -> Dictionary:
 			mx = US_SAFE[1]
 		out[ax + "_servo_min_us"] = int(mn)
 		out[ax + "_servo_max_us"] = int(mx)
+		if bool(d.get(ax + "_gewaehlt", false)) or out[ax + "_servo_type"] != "std":
+			out[ax + "_gewaehlt"] = true          # sim-v7-geraet: an own choice stays (else the case decides the standard)
 	return out
 
 
@@ -61,9 +67,24 @@ static func _num(v, dflt: float) -> float:
 
 
 static func own(main) -> Dictionary:
-	"""the own choice of the simulator (main.servo_typ, saved in the settings)"""
+	"""the own choice of the simulator (main.servo_typ, saved in the settings); sim-v7-geraet: without an own choice the pan servo
+	of the case on the device (v7: FT90M 280°)"""
 	var d = main.get("servo_typ") if main != null else null
-	return norm(d)
+	var out := norm(d)
+	if not bool(out.get("pan_gewaehlt", false)):
+		var t := case_pan(main)
+		if t != "":
+			out["pan_servo_type"] = t
+	return out
+
+
+static func case_pan(main) -> String:
+	"""sim-v7-geraet: the pan servo of the case shown on the device («ft90m» with v7), "" = none (the box: standard)"""
+	var gh = main.get("gehaeuse") if main != null else null
+	if gh == null or not gh.has_method("v7") or not gh.v7():
+		return ""
+	var t := str(gh.G7.get("pan_servo", ""))
+	return t if t in TYPES else ""
 
 
 static func mw_range(main) -> float:
@@ -111,8 +132,13 @@ static func half(main, ax: String) -> float:
 static func set_value(main, key: String, v) -> void:
 	if from_mw(main):
 		return                                 # MoveEye leads (the row is grey)
-	var d := own(main)
+	var d := norm(main.get("servo_typ"))       # sim-v7-geraet: the saved choice (the standard of the case is not saved by itself)
+	if key.begins_with("pan_") and key != "pan_servo_type":
+		d["pan_servo_type"] = own(main)["pan_servo_type"]
 	d[key] = v
+	for ax in ["pan", "tilt"]:
+		if key.begins_with(ax + "_"):
+			d[ax + "_gewaehlt"] = true          # sim-v7-geraet: from now on the own choice counts (also «std»)
 	main.servo_typ = norm(d)
 	main._settings_dirty = true
 	if key.ends_with("_servo_type") and main.has_method("_apply_simple"):

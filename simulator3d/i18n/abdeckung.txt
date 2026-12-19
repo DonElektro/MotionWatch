@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9687 (Stellen: 13470)
+Texte gesamt: 9689 (Stellen: 13472)
 Übersetzt: en 9687, fr 9687, it 9687, rm 9687
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 572 Stellen
 Nicht mehr im Code (noch in texte.json): 521
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36098, schlüssel 28701, keine Wörter 18700, index 12736, technisch 4654, doc 3315, einheit 402, log 239, html 214, englisch 152, stringname 137, pfad 129, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36169, schlüssel 28717, keine Wörter 18734, index 12760, technisch 4660, doc 3332, einheit 402, log 239, html 214, englisch 152, stringname 137, pfad 129, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -40,10 +40,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   toolbar.gd                89     3
   ferienpark.gd             89     0
   mehr.gd                   87    13
+  werkstatt.gd              85     1
   kit_k4_daten.gd           85     0
   maggie_hund.gd            85     0
   abenteuer_action.gd       83     1
-  werkstatt.gd              83     1
   gameplus.gd               83     5
   erkunden_camp.gd          83     4
   kit_k1_daten.gd           82     0
@@ -1496,12 +1496,12 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main_status.gd:33  'Ziel: %s:%d (Port von MoveEye) · '
   main_status.gd:42  'Verbindung · '
   main_status.gd:42  'aus'
-  main_status.gd:46  ' (Port %d war besetzt – sendet auf Port %d; MoveEye findet ihn von selbst, der Tunnel auch.)'
-  main_status.gd:46  'Sendet: MoveEye findet den Simulator im Netz und bekommt die Bilder.'
-  main_status.gd:49  ' – versucht es weiter (gleich auf einem freien Port)'
-  main_status.gd:63  ' · schaut nur zu: '
-  main_status.gd:66  ' · Treffer %d von %d Schüssen, %d Punkte'
-  main_status.gd:67  ' · Update: '
+  main_status.gd:48  ' (Port %d war besetzt – sendet auf Port %d; MoveEye findet ihn von selbst, der Tunnel auch.)'
+  main_status.gd:48  'Sendet: MoveEye findet den Simulator im Netz und bekommt die Bilder.'
+  main_status.gd:51  ' – versucht es weiter (gleich auf einem freien Port)'
+  main_status.gd:65  ' · schaut nur zu: '
+  main_status.gd:68  ' · Treffer %d von %d Schüssen, %d Punkte'
+  main_status.gd:69  ' · Update: '
   mini.gd:212  'aus'
   padmap.gd:64  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:86  'Browser'
@@ -1553,14 +1553,14 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   diagnose.gd:146  ' · Version '
   diagnose.gd:158  'MoveEye: '
   diagnose.gd:217  ' · QR'
-  werkstatt.gd:1305  'keine'
+  werkstatt.gd:1316  'keine'
   werkstatt_einzel.gd:481  ': PETG'
   werkstatt_einzel.gd:485  '  ·  Brim: '
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:485  'keine'
   werkstatt_einzel.gd:679  '&lang='
-  werkstatt_v6.gd:857  'keine'
-  werkstatt_v6.gd:1119  'keine'
+  werkstatt_v6.gd:856  'keine'
+  werkstatt_v6.gd:1118  'keine'
   bergtal_aussicht.gd:485  'von'
   bergtal_aussicht.gd:664  'von'
   bergtal_aussicht.gd:1287  'Abzeichen: '
@@ -1570,7 +1570,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   dataset.gd:319  ' · Vielfalt hoch'
   dataset.gd:434  ' · alte KI-Daten gelöscht: %d (%.0f MB)'
   device.gd:95  ' (Port belegt!)'
-  device.gd:307  ' · Gerät 2'
+  device.gd:315  ' · Gerät 2'
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_sachen.gd:640  'Zu'
   erkunden_figur.gd:18  'Ohne'

@@ -127,7 +127,8 @@ func on_head() -> bool:
 
 func tilt_deg() -> float:
 	if mount == "case":
-		return CASE_TILT
+		var wc = _wide_v7()
+		return float(wc[1]) if wc != null else CASE_TILT
 	return -10.0 if mount == "scene" else tilt
 
 
@@ -143,12 +144,14 @@ func place() -> void:
 		cam.global_transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(-10.0), -deg_to_rad(float(main.cam1_yaw)), 0)), Vector3(-3.0, 2.4, 3.0))
 	elif mount == "case" or mount == "none":
 		var rc: Basis = main.rig.global_transform.basis.orthonormalized()
-		var pc: Vector3 = main.head.global_position + rc * Vector3(0, -CASE_DOWN, -CASE_FWD)
-		cam.global_transform = Transform3D(rc * Basis.from_euler(Vector3(deg_to_rad(CASE_TILT), 0, 0)), pc)
+		var wc = _wide_v7()                             # sim-v7-geraet: the window of the lower part v7 (from the model)
+		var pc: Vector3 = main.head.global_position + rc * (wc[0] if wc != null else Vector3(0, -CASE_DOWN, -CASE_FWD))
+		cam.global_transform = Transform3D(rc * Basis.from_euler(Vector3(deg_to_rad(float(wc[1]) if wc != null else CASE_TILT), 0, 0)), pc)
 	elif mount == "base":
 		# real-gehaeuse-v52: the window of the real lower part v5.2 (like «case»), tilted by the slider (10-15° down planned)
 		var rb: Basis = main.rig.global_transform.basis.orthonormalized()
-		var p: Vector3 = main.head.global_position + rb * Vector3(0, -CASE_DOWN, -CASE_FWD)
+		var wb = _wide_v7()
+		var p: Vector3 = main.head.global_position + rb * (wb[0] if wb != null else Vector3(0, -CASE_DOWN, -CASE_FWD))
 		cam.global_transform = Transform3D(rb * Basis.from_euler(Vector3(deg_to_rad(tilt), 0, 0)), p)
 	else:
 		var hb: Basis = (main.head_pitch.global_transform.basis if tilt_follow else main.head.global_transform.basis).orthonormalized()
@@ -169,7 +172,8 @@ func place() -> void:
 		main.add_child(ir_spot)
 	if mount in ["case", "none", "base"]:
 		var rl: Basis = main.rig.global_transform.basis.orthonormalized()     # the LED sits straight in the wall (not tilted)
-		ir_spot.global_transform = Transform3D(rl, cam.global_position + rl * (CASE_IR if CASE_IR_MODULE else CASE_IR_5MM))
+		var wi = _wide_v7()
+		ir_spot.global_transform = Transform3D(rl, cam.global_position + rl * (wi[2] if wi != null else (CASE_IR if CASE_IR_MODULE else CASE_IR_5MM)))
 		ir_spot.spot_range = 16.0 if CASE_IR_MODULE else CASE_IR_RANGE
 		ir_spot.spot_attenuation = 1.4 if CASE_IR_MODULE else 2.0         # 5 mm LED: inverse square law
 	else:
@@ -177,6 +181,12 @@ func place() -> void:
 		ir_spot.spot_range = 16.0
 		ir_spot.spot_attenuation = 1.4
 	_projection()
+
+
+func _wide_v7():
+	"""sim-v7-geraet: [lens, tilt °, IR module beside it] of the window in the lower part v7 (gehaeuse.gd wide_case), null = v5.2 values"""
+	var gh = main.get("gehaeuse")
+	return gh.wide_case() if gh != null and gh.has_method("wide_case") else null
 
 
 # ---- P9: the lens (equidistant fisheye) ----------------------------------------------------------------------------

@@ -1,8 +1,24 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 13.12.2026 · Version **3.99.0** · MoveEye **4.86.0** · Gehäuse **6.3.6** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 19.12.2026 · Version **3.108.0** · MoveEye **5.9.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.108.0 (sim-v7-geraet, 19.12.2026): Gerät in der Szene = Gehäuse v7 Beta-2 (Besitzer 21:35 / 21:38, Ergänzung 21:39 / 21:40)
+
+- `gehaeuse.gd`: `build()` lädt v7 (fein `gehaeuse_v7_beta.glb`, grob `gehaeuse_v7_lite.glb`, Daten `geraet_v7.json` von
+  `werkzeuge/gehaeuse_v7_beta.py --geraet`); Teile um «verschiebung» verschoben (Kippachse Lager / Stift / Rohr = `main.head_pitch`),
+  Gruppen base / pan / tilt wie `werkstatt_kopf.gd`. Sichtweiten wie v5 (LOD_M 6 m, FAR_M 150 m; Lite nur grob). Nicht am Gerät:
+  Transporthaube 34 + Stopfen 35, Halter 18 / 37. v5.2 / v5.3 am Gerät nicht mehr (`load_parts`, `place_parts`, `show_variant`,
+  `lamp_pivot` … bleiben für Werkstatt 5.4 und Tests).
+- Lage aus dem Modell: `cam_off(0 | 2)` (Kopfkamera / Wärmebild in `main.gd` und `device.gd`), `wide_case()` (Weitwinkel im Fenster
+  der Stirnwand, 12° nach unten, IR-Modul daneben; `weitwinkel.gd`), Lichter in den Linsen am Lampenhalter (am Kopf, kippen mit),
+  Status-LED auf dem Diffusor 14, Mast endet unter den Füssen (`kippachse_ueber_boden_m`). Ohne Gehäuse wie bisher.
+- Regenhaube 42 + U-Teil 45 + Gummiband: `set_regen()`, Werkstatt-Schalter «Regenhaube am Gerät in der Szene (v7)», `/control`
+  `{"action": "werkstatt", "do": "regenhaube", "on": …}`, gespeichert in `user://gehaeuse.json` («regen»), ab Werk aus.
+- `servo_typ.gd`: mit v7 am Gerät ist FT90M (280°, ±140°) der Standard fürs Schwenken, solange keine eigene Wahl gespeichert ist
+  («pan_gewaehlt»); MoveEye verbunden = dessen Servo. Wirkt auch auf die Kopf-Schieber in «Bauen» (Servo des Simulators).
+- Tests: `werkzeuge/geraet_v7_test.gd` (neu), `werkzeuge/geraet_test.gd` auf v7 umgestellt.
 
 ## NEU 3.107.1 (real-v7-vorschau, 16.12.2026): v7-Vorschau feiner (Besitzer 16.12.2026 10:15: 1,2 mm)
 

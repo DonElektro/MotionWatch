@@ -24,6 +24,17 @@ extends Node
 ## eigenen Schatten), dahinter die groben; den Schatten werfen immer die groben (nur Schatten); ab FAR_M nichts. Lite = nur grob.
 ## Weitwinkel «Kopf vorne / hinten»: ein kleines Modul auf dem Kopfdach (weitwinkel.gd setzt die Kamera dorthin, solange das
 ## echte Gehäuse zu sehen ist). Gerät 2 (device.gd) bekommt dasselbe Gehäuse (grob) über build_copy().
+## sim-v7-geraet (Sim 3.108.0, Besitzer 19.12.2026 21:35 / 21:38 «Wie vorgeschlagen, so sei es», Ergänzung 21:39 / 21:40): im Spiel
+## und in allen Szenen zeigt das Gerät jetzt das Gehäuse v7 Beta-2 (gehaeuse_v7_beta.glb fein, gehaeuse_v7_lite.glb grob, Daten
+## geraet_v7.json von werkzeuge/gehaeuse_v7_beta.py --geraet); v5.2 / v5.3 erscheinen am Gerät nicht mehr (Dateien und Funktionen
+## bleiben: Werkstatt 5.4, Tests). Sichtweiten wie bei v5 (Normal: fein bis LOD_M ohne eigenen Schatten, grob dahinter + Schatten,
+## ab FAR_M nichts; Lite = nur grob). Die Teile hängen wie in werkstatt_kopf.gd: base fest, pan an main.head, tilt an main.head_pitch,
+## um «verschiebung» verschoben, damit die Kippachse des Modells (Lager / Stift / Rohr) genau auf main.head_pitch liegt.
+## Kopfkamera, Wärmebild, Weitwinkel (Fenster in der Stirnwand), Lampen und Status-LED sitzen dort, wo sie im v7-Modell sind
+## (cam_off(), wide_case(), Lichter in den Linsen am Kopf: v7 hat den Lampenhalter am Kopf, er kippt von selbst mit).
+## Regenhaube 42 + U-Teil 45 + Gummiband: eigener Schalter, ab Werk aus (Werkstatt «Regenhaube am Gerät in der Szene»,
+## /control {"action": "werkstatt", "do": "regenhaube", "on": …}), gespeichert in user://gehaeuse.json wie «Echtes Gehäuse».
+## Pan-Servo: v7 hat die FeeTech FT90M (280°) – mit v7 am Gerät ist sie der Standard (servo_typ.gd, solange keine eigene Wahl).
 
 const Quality := preload("res://scripts/quality.gd")
 const DIR := "res://inhalte/gehaeuse/"
@@ -50,6 +61,10 @@ const WMOD_REAR := Vector3(0.0, 0.0445, 0.016)
 # eigenen Drehpunkt in ihrer Mitte (lamp_pivot), der jedes Bild so kippt wie main.head_pitch (lamp_follow), und das Licht der
 # Szene (main.white_light / ir_light) sitzt in der Linse und kippt mit. Ohne echtes Gehäuse wie bisher am head_pitch.
 const LAMP_IDS := ["lamp1", "lamp2", "lens_w", "lens_ir"]
+# sim-v7-geraet: das Gerät v7 Beta-2 (Daten von werkzeuge/gehaeuse_v7_beta.py --geraet)
+const GERAET := "geraet_v7.json"
+const MODELL7 := "gehaeuse_v7_beta_modell.json"
+const CAM_ALT := [Vector3(0, 0.0, -0.13), Vector3.ZERO, Vector3(0.12, 0.0, -0.12)]   # ohne Gehäuse: vor dem Kasten (wie bisher)
 
 var main
 var on := true                                 # gespeichert (user://gehaeuse.json)
@@ -72,12 +87,17 @@ var glow_on := {"white": false, "ir": false, "ir_wide": false}
 var wmod: Node3D                               # sim-echte-kamera: Weitwinkel-Modul am Kopf (Halterung «Kopf vorne / hinten»)
 var lamp: Node3D                               # gaeste-licht: Drehpunkt der Lampen (kippt wie main.head_pitch)
 var _light_home := {}                          # gaeste-licht: wo die Lichter ohne Gehäuse hängen {name: [parent, position]}
+var G7 := {}                                   # sim-v7-geraet: geraet_v7.json
+var regen := false                             # Regenhaube 42 + U-Teil 45 + Gummiband am Gerät (gespeichert, ab Werk aus)
+var led_pos := LED_POS                         # Status-LED (v7: auf dem Diffusor 14 am Deckel des Lampenhalters)
 
 
 func _ready() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(FILE)) if FileAccess.file_exists(FILE) else null
 	if typeof(d) == TYPE_DICTIONARY and d.has("on"):
 		on = bool(d["on"])
+	if typeof(d) == TYPE_DICTIONARY and d.has("regen"):
+		regen = bool(d["regen"])
 	call_deferred("build")
 
 
@@ -123,16 +143,19 @@ static func load_parts(file: String) -> Dictionary:
 
 
 func build() -> void:
+	"""sim-v7-geraet: das Gerät v7 Beta-2 (vorher v5.2 / v5.3 mit gehaeuse.glb); fehlt etwas, bleibt der Kasten (main.head_box)"""
 	if main == null or main.head == null or main.head_pitch == null:
 		why = "no_head"
 		return
-	man = manifest()
-	if man.is_empty():
+	G7 = geraet()
+	man = modell7()
+	if G7.is_empty() or man.is_empty():
 		why = "no_manifest"
 		return
 	lite = Quality.lite()
-	var ms := load_parts("gehaeuse_lite.glb" if lite else "gehaeuse.glb")
-	if ms.is_empty():
+	var mg := load_v7(str(G7["grob"]["datei"]), G7)
+	var mf := {} if lite else load_v7(str(G7["fein"]["datei"]), G7)
+	if mg.is_empty() and mf.is_empty():
 		why = "glb_unreadable"
 		return
 	_base = Node3D.new()
@@ -145,33 +168,186 @@ func build() -> void:
 	tilt.name = "GehaeuseTilt"
 	main.head_pitch.add_child(tilt)
 	_nodes = [_base, pan, tilt]
-	mats = materials(man)
-	# sim-echte-kamera: Lite = nur die groben Teile (mit Schatten); Normal = die feinen Teile bis LOD_M (ohne eigene Schatten),
-	# dahinter die groben, und die groben werfen auch in der Nähe den Schatten (nur Schatten) – der Schatten-Durchgang zeichnet
-	# so nie die 140'000 Dreiecke der feinen Teile.
+	mats = materials7(man)
+	# wie v5: Lite = nur die groben Teile (mit Schatten); Normal = die feinen bis LOD_M (ohne eigene Schatten), dahinter die groben,
+	# und die groben werfen auch in der Nähe den Schatten (nur Schatten)
 	var L: Dictionary
-	if lite:
-		L = place_parts(man, ms, _base, pan, tilt, mats, true, 0.0, FAR_M, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+	if lite or mf.is_empty():
+		L = place_v7(G7, man, mg, _base, pan, tilt, mats, true, 0.0, FAR_M, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 	else:
-		L = place_parts(man, ms, _base, pan, tilt, mats, false, 0.0, LOD_M, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-		var ml := load_parts("gehaeuse_lite.glb")
-		if not ml.is_empty():
-			var far := place_parts(man, ml, _base, pan, tilt, mats, true, LOD_M, FAR_M, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
-			var sh := place_parts(man, ml, _base, pan, tilt, mats, true, 0.0, LOD_M, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, true)
+		L = place_v7(G7, man, mf, _base, pan, tilt, mats, false, 0.0, LOD_M, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		if not mg.is_empty():
+			var far := place_v7(G7, man, mg, _base, pan, tilt, mats, true, LOD_M, FAR_M, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+			var sh := place_v7(G7, man, mg, _base, pan, tilt, mats, true, 0.0, LOD_M, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, true)
 			lod = true
-			for k in far:
-				if far[k] is Array:
-					(L[k] as Array).append_array(far[k])
-					(L[k] as Array).append_array(sh[k])
+			for k in ["alle", "regen"]:
+				(L[k] as Array).append_array(far[k])
+				(L[k] as Array).append_array(sh[k])
 			tris_lod = int(far["tris"])
 		else:
-			for mi in L["alle"]:                         # no lite parts: the fine parts cast the shadow themselves
+			for mi in L["alle"]:
 				(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	lists = L
 	tris = int(L["tris"])
-	lamp = lamp_pivot(pan)
+	led_pos = v3(G7.get("status_led"), LED_POS)
+	lamp = null                                    # v7: die Lampen sitzen im Lampenhalter am Kopf (Gruppe tilt) und kippen mit
 	ok = true
 	apply()
+
+
+# ---- sim-v7-geraet ---------------------------------------------------------------------------------------------------------
+static func geraet() -> Dictionary:
+	"""geraet_v7.json (werkzeuge/gehaeuse_v7_beta.py --geraet): Teile, Dateien, Lage von Kameras / Lampen / LED"""
+	var p := DIR + GERAET
+	if not FileAccess.file_exists(p):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(p))
+	return d if typeof(d) == TYPE_DICTIONARY and d.get("grob") is Dictionary and d.get("teile") is Array else {}
+
+
+static func modell7() -> Dictionary:
+	var p := DIR + MODELL7
+	if not FileAccess.file_exists(p):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(p))
+	return d if typeof(d) == TYPE_DICTIONARY else {}
+
+
+static func v3(a, dflt: Vector3) -> Vector3:
+	if a is Array and (a as Array).size() == 3:
+		return Vector3(float(a[0]), float(a[1]), float(a[2]))
+	return dflt
+
+
+static func load_v7(file: String, g: Dictionary) -> Dictionary:
+	"""die Teile eines v7-Modells, um «verschiebung» verschoben (Kippachse des Modells = Ursprung = main.head_pitch)"""
+	var ms := load_parts(file)
+	var sh := v3(g.get("verschiebung"), Vector3.ZERO)
+	for k in ms:
+		(ms[k] as MeshInstance3D).position += sh
+	return ms
+
+
+static func materials7(m: Dictionary) -> Dictionary:
+	"""die Farben aus dem v7-Modell (wie die Werkstatt: «farbe» je Teil) und die leuchtenden Linsen (GLOW)"""
+	var by := {}
+	var out := {"teil": {}, "glow": {}}
+	for e in m.get("teile", []):
+		var id := str(e.get("id", ""))
+		if GLOW.has(id):
+			continue
+		var col := str(e.get("farbe", "#9a9ea3"))
+		if not by.has(col):
+			var sm := StandardMaterial3D.new()
+			sm.albedo_color = Color.from_string(col, PETG)
+			sm.roughness = 0.55
+			sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+			by[col] = sm
+		out["teil"][id] = by[col]
+	for id in GLOW:
+		var gl: Array = GLOW[id]
+		var gm := StandardMaterial3D.new()
+		gm.albedo_color = gl[0]
+		gm.roughness = 0.25
+		gm.emission_enabled = true
+		gm.emission = gl[1]
+		gm.emission_energy_multiplier = 0.0
+		out["glow"][id] = gm
+	return out
+
+
+static func place_v7(g: Dictionary, m: Dictionary, ms: Dictionary, base: Node3D, pan: Node3D, tilt: Node3D, mt: Dictionary,
+		coarse: bool, r0: float, r1: float, shadow: int, copy := false) -> Dictionary:
+	"""die Teile des Geräts (geraet_v7.json «teile» + «regenhaube») an base / pan / tilt; Antwort: {alle, regen, glow, tris}"""
+	var L := {"alle": [], "regen": [], "glow": {}, "tris": 0}
+	var grp := {}
+	var dr := {}
+	for e in m.get("teile", []):
+		grp[str(e.get("id", ""))] = str(e.get("gruppe", "base"))
+		dr[str(e.get("id", ""))] = int(e.get("dreiecke", 0))
+	var dg: Dictionary = g.get("dreiecke_grob", {})
+	var hood: Array = g.get("regenhaube", [])
+	var glow: Dictionary = mt.get("glow", {})
+	for id in (g.get("teile", []) as Array) + hood:
+		if not ms.has(id):
+			continue
+		var mi: MeshInstance3D = ms[id]
+		if copy:
+			var c := MeshInstance3D.new()
+			c.mesh = mi.mesh
+			c.transform = mi.transform
+			mi = c
+		mi.name = ("geh_" + id) + ("_lod" if coarse and r0 > 0.0 else ("_schatten" if copy else ""))
+		mi.layers = 1
+		if glow.has(id):
+			mi.material_override = glow[id]
+			if not copy:
+				L["glow"][id] = glow[id]
+		elif (mt.get("teil", {}) as Dictionary).has(id):
+			mi.material_override = mt["teil"][id]
+		mi.cast_shadow = shadow
+		mi.visibility_range_begin = r0
+		mi.visibility_range_end = r1
+		var gr := str(grp.get(id, "base"))
+		(pan if gr == "pan" else (tilt if gr == "tilt" else base)).add_child(mi)
+		L["regen" if id in hood else "alle"].append(mi)
+		if not id in hood:
+			L["tris"] = int(L["tris"]) + (int(dg.get(id, 0)) if coarse else int(dr.get(id, 0)))
+	if not copy:
+		for k in ms:                                    # what was not used
+			if (ms[k] as MeshInstance3D).get_parent() == null:
+				(ms[k] as MeshInstance3D).free()
+	return L
+
+
+static func show_regen(L: Dictionary, v: bool) -> void:
+	for mi in L.get("regen", []):
+		if is_instance_valid(mi):
+			(mi as Node3D).visible = v
+
+
+func v7() -> bool:
+	"""zeigt das Gerät gerade v7 (statt des Kastens)?"""
+	return on and ok
+
+
+func cam_off(i: int) -> Vector3:
+	"""wo eine Kamera am Kopf sitzt (Kipp-Koordinaten): 0 Kopfkamera, 2 Wärmebild – v7 aus dem Modell, sonst wie bisher"""
+	if v7():
+		if i == 0:
+			return v3(G7.get("kamera"), CAM_ALT[0])
+		if i == 2:
+			return v3(G7.get("waermebild"), CAM_ALT[2])
+	return CAM_ALT[i] if i >= 0 and i < CAM_ALT.size() else Vector3.ZERO
+
+
+static func cam_off_g(g: Dictionary, i: int, real: bool) -> Vector3:
+	"""dasselbe für Gerät 2 (device.gd)"""
+	if real and i == 0:
+		return v3(g.get("kamera"), CAM_ALT[0])
+	if real and i == 2:
+		return v3(g.get("waermebild"), CAM_ALT[2])
+	return CAM_ALT[i]
+
+
+func wide_case():
+	"""Weitwinkel «Im Gehäuse» / «Unterteil vorne»: [Linse (Kipp-Koordinaten ohne Neigung), Neigung °, IR-Modul neben der Linse]
+	aus dem v7-Modell; null = ohne v7 (weitwinkel.gd nimmt dann seine Werte von v5.2)"""
+	if not v7() or not G7.has("weitwinkel"):
+		return null
+	return [v3(G7["weitwinkel"], Vector3.ZERO), float(G7.get("weitwinkel_neigung_grad", -12.0)), v3(G7.get("ir_weitwinkel"), Vector3(-0.026, 0, 0))]
+
+
+func set_regen(v: bool) -> void:
+	regen = v
+	_save()
+	apply()
+
+
+func _save() -> void:
+	var f := FileAccess.open(FILE, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"on": on, "regen": regen}))
 
 
 static func materials(m: Dictionary) -> Dictionary:
@@ -293,11 +469,12 @@ static func set_glow(L: Dictionary, white: bool, ir: bool, ir_wide: bool, dark: 
 
 
 static func build_copy(rig: Node3D, head: Node3D, pitch: Node3D) -> Dictionary:
-	"""sim-echte-kamera: das echte Gehäuse (grobe Teile) an einem weiteren Gerät (device.gd, Gerät 2): {ok, base, nodes, lists, tris}"""
-	var m := manifest()
-	if m.is_empty():
+	"""das Gerät v7 (grobe Teile) an einem weiteren Gerät (device.gd, Gerät 2): {ok, base, nodes, lists, tris, drop, g}"""
+	var g := geraet()
+	var m := modell7()
+	if g.is_empty() or m.is_empty():
 		return {"ok": false, "why": "no_manifest"}
-	var ms := load_parts("gehaeuse_lite.glb")
+	var ms := load_v7(str(g["grob"]["datei"]), g)
 	if ms.is_empty():
 		return {"ok": false, "why": "glb_unreadable"}
 	var b := Node3D.new()
@@ -309,23 +486,21 @@ static func build_copy(rig: Node3D, head: Node3D, pitch: Node3D) -> Dictionary:
 	var tilt := Node3D.new()
 	tilt.name = "GehaeuseTilt"
 	pitch.add_child(tilt)
-	var L := place_parts(m, ms, b, pan, tilt, materials(m), true, 0.0, FAR_M, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
-	show_variant(L, false, true, gewaehlt_v53())       # Gerät 2: ohne Weitwinkel im Gehäuse (Blindstopfen 12)
-	return {"ok": true, "base": b, "nodes": [b, pan, tilt], "lists": L, "tris": int(L["tris"]), "lamp": lamp_pivot(pan),
-			"drop": float(m.get("kippachse_ueber_boden_m", 0.1258)) + float(m.get("fuesse_m", 0.006))}
+	var L := place_v7(g, m, ms, b, pan, tilt, materials7(m), true, 0.0, FAR_M, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+	show_regen(L, false)                               # Gerät 2: ohne Regenhaube
+	return {"ok": true, "base": b, "nodes": [b, pan, tilt], "lists": L, "tris": int(L["tris"]), "lamp": null, "g": g,
+			"drop": float(g.get("kippachse_ueber_boden_m", 0.1623))}
 
 
 func set_on(v: bool) -> void:
 	on = v
-	var f := FileAccess.open(FILE, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify({"on": on}))
+	_save()
 	apply()
 
 
 func drop() -> float:
-	"""Kippachse über der Unterseite der Füsse (m) – so weit unter main.head endet der Mast"""
-	return float(man.get("kippachse_ueber_boden_m", 0.1258)) + float(man.get("fuesse_m", 0.006))
+	"""Kippachse über der Unterseite der Füsse (m) – so weit unter main.head endet der Mast (v7: geraet_v7.json)"""
+	return float(G7.get("kippachse_ueber_boden_m", 0.1623))
 
 
 static func wide_in_case(m) -> bool:
@@ -349,10 +524,10 @@ func apply() -> void:
 	for n in _nodes:
 		if is_instance_valid(n):
 			(n as Node3D).visible = real
-	v52 = true                                      # real-abgleich-v52: v5.2 bleibt v5.2
+	v52 = false                                     # sim-v7-geraet: am Gerät nur noch v7 (v5.2 / v5.3 nicht mehr)
+	v53 = false
 	weit = wide_in_case(main)
-	v53 = gewaehlt_v53()
-	show_variant(lists, weit, v52, v53)
+	show_regen(lists, real and regen)
 	if main.get("head_box") != null:
 		main.head_box.visible = not real
 	if wmod != null and not real:
@@ -366,7 +541,7 @@ func apply() -> void:
 		if real:
 			if _led_keep == null:
 				_led_keep = [rg.position, rg.scale]
-			rg.position = LED_POS
+			rg.position = led_pos
 			rg.scale = Vector3.ONE * LED_SCALE
 		elif _led_keep != null:
 			rg.position = _led_keep[0]
@@ -387,8 +562,6 @@ func _process(_dt: float) -> void:
 	var sl = main.get("statusled")
 	if _led_keep == null and sl != null and sl.get("_rig") != null and is_instance_valid(sl._rig):
 		apply()                                       # the LED is built later than the case
-	elif wide_in_case(main) != weit:
-		apply()                                       # v5.2: the mount of the wide camera changed (lens or plug 12)
 	lamp_follow(lamp, main.head_pitch)
 	_glow_tick()
 	_wmod_tick()
@@ -398,7 +571,7 @@ func _glow_tick() -> void:
 	"""sim-echte-kamera: die Lampen am Kopf leuchten, wenn sie an sind (Weisslicht: das echte Licht der Szene; IR: ir_on())"""
 	var w: bool = main.white_light != null and main.white_light.light_energy > 0.0
 	var ir: bool = main.ir_on()
-	var iw: bool = main.weit != null and main.weit.has_method("ir_wide_on") and main.weit.ir_wide_on() and weit
+	var iw: bool = main.weit != null and main.weit.has_method("ir_wide_on") and main.weit.ir_wide_on() and wide_in_case(main)
 	glow_on = {"white": w, "ir": ir, "ir_wide": iw}
 	set_glow(lists, w, ir, iw, main.is_dark())
 
@@ -472,14 +645,18 @@ func _lights_place(real: bool) -> void:
 		if not _light_home.has(nm):
 			_light_home[nm] = [l.get_parent(), l.position]
 		var id := "lens_w" if nm == "white_light" else "lens_ir"
-		if real and lamp != null and lamp.has_meta(id):
+		var g7 := "lampe_weiss" if nm == "white_light" else "lampe_ir"
+		if real and G7.has(g7):                        # sim-v7-geraet: in der Linse am Lampenhalter (kippt mit dem Kopf)
+			light_to(l, main.head_pitch, v3(G7[g7], Vector3.ZERO) + Vector3(0, 0, -0.01))
+		elif real and lamp != null and lamp.has_meta(id):
 			light_to(l, lamp, lamp.get_meta(id) + Vector3(0, 0, -0.01))
 		elif _light_home[nm][0] != null:
 			light_to(l, _light_home[nm][0], _light_home[nm][1])
 
 
 static func head_mount_pos(rear: bool) -> Vector3:
-	return WMOD_REAR if rear else WMOD_FRONT
+	"""Weitwinkel «Kopf vorne / hinten»: ein Modul auf dem Kopfdach (v7: Dach auf derselben Höhe, über der Kopfkamera x −5 mm)"""
+	return (WMOD_REAR if rear else WMOD_FRONT) + Vector3(-0.005, 0, 0)
 
 
 func _wmod_tick() -> void:
@@ -532,8 +709,9 @@ func _wmod_tick() -> void:
 
 func info() -> Dictionary:
 	var hp: Vector3 = main.head.global_position if main.head != null and main.head.is_inside_tree() else Vector3.ZERO
-	return {"on": on, "ok": ok, "why": why, "lite": lite, "tris": tris, "version": str(man.get("version", "")), "v52": v52, "v53": v53, "weit": weit,
+	return {"on": on, "ok": ok, "why": why, "lite": lite, "tris": tris, "version": "v7-beta-2" if ok else "", "modell": "v7" if ok else "",
+			"regen": regen, "regen_sichtbar": v7() and regen, "drop": snappedf(drop(), 0.0001), "v52": v52, "v53": v53, "weit": weit,
 			"lod": lod, "tris_lod": tris_lod, "glow": glow_on, "wmod": wmod != null and wmod.visible,
 			"lamp_tilt": snappedf(rad_to_deg(lamp.rotation.x), 0.1) if lamp != null else null,
 			"head_pos": [snappedf(hp.x, 0.001), snappedf(hp.y, 0.001), snappedf(hp.z, 0.001)],
-			"quelle_sha256": str(man.get("quelle_sha256", "")).substr(0, 12)}
+			"glb_sha256": str(man.get("glb_sha256", "")).substr(0, 12), "pan_servo": str(G7.get("pan_servo", ""))}
