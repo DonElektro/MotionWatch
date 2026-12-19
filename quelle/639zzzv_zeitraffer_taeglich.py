@@ -169,7 +169,8 @@ def tld_tick(now=None):
     if TLD["night"] == night:
         return "done tonight"
     days = tld_days(now)
-    if not days:
+    pdays = pnr_tl_days(now)                              # 639zzzzzzzzzzzzzf: the panorama / 360° timelapse too
+    if not days and not pdays:
         TLD["night"] = night
         return "nothing to do"
     if batt_save_active():
@@ -184,7 +185,7 @@ def tld_tick(now=None):
     if not _TL_RENDER_LOCK.acquire(blocking=False):
         return "busy"                                     # a video by hand is being made right now
     try:
-        return tld_render(days[0])
+        return tld_render(days[0]) if days else pnr_tl_render(pdays[0][0], pdays[0][1], True)
     finally:
         _TL_RENDER_LOCK.release()
 

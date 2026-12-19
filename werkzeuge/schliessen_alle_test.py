@@ -92,6 +92,8 @@ OVERLAYS = {
     ".sheet": "✕ Schliessen (Morse-Funk 639zzzf)", ".tz-lb": "✕ (Rucksack-Vorschau 639zzc, Ansicht 639zzzzv)",
     ".zoom": "‹ Zurück / ✕ (Almanach-Bild 630)", "#mf-text": "✕ (letzte Antwort des Claude-Gesichts 639zzzzk_claude_zz_gesicht)",
     ".dm-sh": "‹ Zurück / ✕, Esc, daneben antippen (Dateimanager 639zzzzzzzt)", ".wu-solo": "× oben rechts (#wu-solo-x), Esc (Bauen › Unterlagen, nur wenn die Hülle ablehnt, 639we 5.1.0)", "#tz-drop": OVERLAY_OHNE["#tz-drop"], ".tz-drop": OVERLAY_OHNE["#tz-drop"],
+    "#pnr-own": "× oben rechts, daneben antippen (Panorama-Fenster, nur wenn MWFX.panel nicht geht, 639zzzzzzzzzzzzzf)",
+    "#pnv": "× oben rechts (#pnv-x), Esc (⛶ Vollbild-Ansicht Panorama / 360°, 639zzzzzzzzzzzzzf)",
 }
 # Vollbild-Overlays mit Stil im Programmtext (style.cssText) - Anzahl pro Teil; neu = rot, bis eingetragen
 OVERLAYS_INLINE = {

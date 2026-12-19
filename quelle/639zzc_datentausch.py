@@ -419,7 +419,8 @@ def tausch_public(m, who=None):
     mime, kind, risky = tausch_type(m["name"])
     d = {"id": m["id"], "name": m["name"], "area": m["area"], "folder": m.get("folder", ""), "size": m["size"], "t": m.get("t", 0),
          "kind": kind, "ext": tausch_ext(m["name"])[:8], "thumb": m.get("thumb"), "risky": risky,
-         "inline": kind in TZ_INLINE, "svg": tausch_ext(m["name"]) == "svg" and m["size"] <= TZ_SVG_MAX}
+         "inline": kind in TZ_INLINE, "svg": tausch_ext(m["name"]) == "svg" and m["size"] <= TZ_SVG_MAX,
+         "pano": m.get("pano") if m.get("pano") in ("wide", "sphere") else ""}           # 5.10.0: 📸 Panorama / 🌐 360° (639zzzzzzzzzzzzzf)
     if who is not None:
         d.update(by=m.get("owner_name") or m["owner"], mine=m["owner"] == who["key"], dl=tausch_can_down(m, who), rm=tausch_can_del(m, who),
                  edit=kind in ("text", "chat") and tausch_can_edit(m, who))
@@ -1854,7 +1855,7 @@ main{padding:14px 16px 60px;max-width:1100px;margin:0 auto}
     <input type="search" id="tz-q" data-i18n-ph="Search" placeholder="Search" autocomplete="off">
     <select id="tz-kind"><option value="" data-i18n="All types">All types</option><option value="image" data-i18n="Pictures">Pictures</option>
       <option value="video" data-i18n="Videos">Videos</option><option value="audio" data-i18n="Sound">Sound</option><option value="doc" data-i18n="Documents">Documents</option><option value="chat" data-i18n="Chats">Chats</option>
-      <option value="other" data-i18n="Other">Other</option></select>
+      <option value="other" data-i18n="Other">Other</option><option value="pano">📸 Panorama</option><option value="p360">🌐 360°</option></select>
     <select id="tz-sort"><option value="new" data-i18n="Newest first">Newest first</option><option value="old" data-i18n="Oldest first">Oldest first</option>
       <option value="name" data-i18n="Name">Name</option><option value="size" data-i18n="Size">Size</option><option value="by" data-i18n="Uploaded by">Uploaded by</option></select>
     <button type="button" class="sec" id="tz-view" title="">▦</button>
@@ -1869,7 +1870,7 @@ main{padding:14px 16px 60px;max-width:1100px;margin:0 auto}
 Object.assign(I18N.de, /*TZDE*/{});
 /*TZMD*/
 (function () {
-  const S = {area: "all", folder: "", j: null, view: "grid", jobs: [], busy: false, poll: 0};
+  const S = {area: "all", folder: (new URLSearchParams(location.search)).get("ordner") || "", j: null, view: "grid", jobs: [], busy: false, poll: 0};   // 5.10.0: ?ordner= (Panorama)
   try { S.view = localStorage.getItem("tausch-view") || "grid"; } catch (e) {}
   const KIC = {image: "🖼", video: "🎬", audio: "🎵", pdf: "📕", doc: "📄", text: "📝", chat: "💬", archive: "🗜", risky: "⚠️", other: "📦"};
   const num = (x, d) => { let s = x.toFixed(d); if (s.endsWith(".0")) s = s.slice(0, -2); return LANG === "en" ? s : s.replace(".", ","); };
@@ -1916,7 +1917,7 @@ Object.assign(I18N.de, /*TZDE*/{});
     const g = $("#tz-grid"); g.textContent = "";
     const qq = ($("#tz-q").value || "").trim().toLowerCase(), kd = $("#tz-kind").value, so = $("#tz-sort").value;
     let fs = (j.files || []).filter(f => (!qq || f.name.toLowerCase().includes(qq) || (f.by || "").toLowerCase().includes(qq))
-      && (!kd || (kd === "doc" ? ["doc", "pdf", "text"].includes(f.kind) : kd === "other" ? ["other", "archive", "risky"].includes(f.kind) : f.kind === kd)));
+      && (!kd || (kd === "pano" || kd === "p360" ? f.pano === (kd === "pano" ? "wide" : "sphere") : kd === "doc" ? ["doc", "pdf", "text"].includes(f.kind) : kd === "other" ? ["other", "archive", "risky"].includes(f.kind) : f.kind === kd)));
     const cmp = {new: (a, b) => b.t - a.t, old: (a, b) => a.t - b.t, name: (a, b) => a.name.localeCompare(b.name), size: (a, b) => b.size - a.size,
       by: (a, b) => (a.by || "").localeCompare(b.by || "") || b.t - a.t}[so] || ((a, b) => b.t - a.t);
     fs.sort(cmp);
@@ -2117,6 +2118,7 @@ Object.assign(I18N.de, /*TZDE*/{});
     const r = await post("/api/tausch", Object.assign({action: "mkdir", name: n, lang: LANG}, sub ? {parent: S.folder} : {})); if (!r.ok) msg("⚠ " + (r.error || "error"), true); else { msg(""); load(); } };
   ["all", "mine"].forEach(a => { $("#tz-t-" + a).onclick = () => { S.area = a; S.folder = ""; load(); }; });
   ["#tz-q", "#tz-kind", "#tz-sort"].forEach(s => $(s).addEventListener("input", () => S.j && paint()));
+  $("#tz-kind").addEventListener("change", () => { if (/^p(ano|360)$/.test($("#tz-kind").value) && S.area === "all" && S.folder !== "📸 Panorama") { S.folder = "📸 Panorama"; load(); } });   // 5.10.0: the photos are there
   $("#tz-view").onclick = () => { S.view = S.view === "list" ? "grid" : "list"; try { localStorage.setItem("tausch-view", S.view); } catch (e) {} paint(); };
   let dragN = 0;
   const dz = $("#tz-drop"), canDrop = e => has("files_up") && S.j && S.j.on && e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
