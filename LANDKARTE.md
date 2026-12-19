@@ -2667,7 +2667,7 @@ schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveE
 - Themen (CI): pi-claude, programm, rechte
 - Tests: Selbsttest `_devz_selftest`
 
-### `639t_kopf.py` · 650 Zeilen
+### `639t_kopf.py` · 651 Zeilen
 der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihenfolge, seiteneigene Knöpfe im ☰-Menü («Diese Seite»), und die Ein-/Ausblenden-Listen als Chips mit Symbol in Gruppen.
 - Einstieg (Kopf): _pf_kopf() (in PAGE_FILTERS), KOPF_JS / KOPF_CSS (window.MWK), kopf_web_data(), _kopf_tk() (Fenster), _kopf_view_menu()
 - Entscheide (Kopf): ein gemeinsamer Kopf, überall gleiche Knöpfe in fester Reihenfolge (Besitzer 01.11.2026); Häkchen-Listen zweispaltig breit, einspaltig am Handy (01.11.2026) 5.1.0 (Besitzer 16.12.2026, Codewort): Pi-Fenster ☰ ohne «⚙ Einstellungen (Ctrl+B)» (Ctrl+B bleibt); #btn-side weg

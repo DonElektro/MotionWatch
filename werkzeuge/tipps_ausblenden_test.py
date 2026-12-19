@@ -3,14 +3,14 @@
 
 Die Karten «💡 Tipps & Tricks (N)» oben auf den Seiten (Teil 516 paintTT) lassen sich ausblenden:
   * ✕ rechts in der Kopfzeile der Karte (mind. 40 × 40 px, klappt die Karte nicht auf / zu) = Einstellung tips_cards aus
-    (auf dem Pi gespeichert: alle Seiten, alle Geräte), kurze Meldung «Tipps ausgeblendet – zurückholen unter Gerät & Hilfe»
+    (auf dem Pi gespeichert: alle Seiten, alle Geräte), kurze Meldung «Tipps ausgeblendet – zurückholen unter Name, Tipps & Hilfe»
   * «Erklärungen beim ersten Öffnen» = «Aus» (tips_level off) blendet die Karten ebenfalls aus
-  * zurück mit dem Schalter unter Einstellungen → Gerät & Hilfe
+  * zurück mit dem Schalter unter Einstellungen → Name, Tipps & Hilfe
 Startet MoveEye ohne Fenster mit der Demo (eigener Ordner, freier Port) und prüft mit Playwright, Handy 390 × 844 und PC:
   1. /cams: Karte da, Tipp auf den Titel klappt auf / zu, das ✕ ist gross genug und im Bild
   2. ✕ auf /zones: Karte weg, Meldung sichtbar, die Karte klappt dabei nicht auf; auf /cams (andere Seite) und in einem
      zweiten Browser (anderes Gerät) auch weg
-  3. Einstellungen → Gerät & Hilfe: Schalter «Karten «Tipps & Tricks» auf den Seiten» aus; wieder an → die Karten sind da
+  3. Einstellungen → Name, Tipps & Hilfe: Schalter «Karten «Tipps & Tricks» auf den Seiten» aus; wieder an → die Karten sind da
   4. tips_level «off» → keine Karten; zurück auf «normal» → wieder da
   5. Anleitung de / en / fr / it / rm, «?»-Erklärung; keine JavaScript-Fehler
 
@@ -34,7 +34,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 PASSWORT = "Tipps-" + base64.b16encode(os.urandom(5)).decode().lower()
 FEHLER = []
-MELDUNG = "Tipps ausgeblendet – zurückholen unter Gerät & Hilfe"
+MELDUNG = "Tipps ausgeblendet – zurückholen unter Name, Tipps & Hilfe"
 
 
 def pruef(ok, text):
@@ -181,7 +181,7 @@ def main():
         for L, w in (("fr", "Masquer les trucs & astuces"), ("it", "Nascondere consigli e trucchi"), ("rm", "Zuppentar cussegls e trics")):
             pruef(w in get("/i18n/%s.js?h=1" % L), "Anleitung %s: «%s»" % (L, w))
         src = open(datei, encoding="utf-8").read()
-        pruef('"tips_level", "tips_cards"' in src and '"tips_cards": (' in src, "Einstellung tips_cards in «Gerät & Hilfe» (Web und Fenster, 639c) mit «?»-Erklärung (586)")
+        pruef('"tips_level", "tips_cards"' in src and '"tips_cards": (' in src, "Einstellung tips_cards in «Name, Tipps & Hilfe» (Web und Fenster, 639c) mit «?»-Erklärung (586)")
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
             br = pw.chromium.launch(args=["--no-proxy-server"])

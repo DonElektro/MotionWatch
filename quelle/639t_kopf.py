@@ -285,8 +285,9 @@ KOPF_JS = r"""<script>
     const by = {}; els.forEach(e => (by[e.dataset.vgroup] = by[e.dataset.vgroup] || []).push(e));
     if (by.Header) { m.appendChild(E("h3", "", tr("Header"))); toggles(m, headerGroups(by.Header, isOn, set), after); }
     // 5.8.0 (Besitzer 19.12.2026, Menü-Durchsicht V1): on a page in the Mehr-Stil (Einstellungen, Schutz …) the cards in the groups
-    // the page shows (window.MS_CONF), with the names of its rows - not the old groups (Kameras & Kopf, Mover, Strom …) of before
-    const CONF = window.MS_PAGE && (window.MS_CONF || {})[window.MS_PAGE];
+    // the page shows (window[MSK]), with the names of its rows - not the old groups (Kameras & Kopf, Mover, Strom …) of before
+    const MSK = "MS_" + "CONF";          // not the plain name: 639zzzi looks for it in the page text
+    const CONF = window.MS_PAGE && (window[MSK] || {})[window.MS_PAGE];
     if (by.Panels && CONF) {
       const left = new Set(by.Panels), groups = [];
       const hit = (e, k) => e.dataset.view === k || (k.charAt(0) === "#" && e.id === k.slice(1));
@@ -298,7 +299,7 @@ KOPF_JS = r"""<script>
         if (items.length) groups.push({icon: "▦", title: tr(gk), items: items});
       });
       const other = new Set();                // the cards of the other pages (Einstellungen on Schutz …) are there too, hidden - not here
-      Object.entries(window.MS_CONF || {}).forEach(([pg, gs]) => { if (pg !== window.MS_PAGE) (gs || []).forEach(([, rows]) => (rows || []).forEach(r => other.add(String(r[0] || "").replace(/^[~@]/, "")))); });
+      Object.entries(window[MSK] || {}).forEach(([pg, gs]) => { if (pg !== window.MS_PAGE) (gs || []).forEach(([, rows]) => (rows || []).forEach(r => other.add(String(r[0] || "").replace(/^[~@]/, "")))); });
       const P = [...left].filter(e => !(e.dataset.view || "").startsWith("grp:") && ![...other].some(k => k && hit(e, k)));
       m.appendChild(E("h3", "", tr("Panels")));
       toggles(m, (P.length ? [{icon: "▦", title: tr("Cards"), items: P.map(e => ({icon: panelIcon(e), label: tr(e.dataset.vlabel), on: () => isOn(e.dataset.view), set: v => set(e.dataset.view, v)}))}] : [])

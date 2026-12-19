@@ -119,8 +119,8 @@ def teil(pg, base, a, name):
     pg.wait_for_timeout(800)
     m = pg.evaluate("""() => { const f = id => { const a = document.getElementById(id); return a ? [a.closest('.mg') ? a.closest('.mg').querySelector('.mgh').textContent : '',
         a.querySelector('b').textContent, a.querySelector('small').textContent, !!a.getClientRects().length] : null; }; return {tips: f('m-tips'), walk: f('m-walk')}; }""")
-    pruef(m["tips"] == ["Fragen & Assistenten", "Tipps & Tricks", "Kurze Hilfen zur Live-Seite", True], "%s Mehr › Fragen & Assistenten › «Tipps & Tricks» (%s)" % (name, m["tips"]))
-    pruef(m["walk"] == ["Werkzeuge & Gerät", "Gehtest", "→ Einstellungen › Erkennung", True], "%s Mehr › Werkzeuge & Gerät › «Gehtest» (Abkürzung, %s)" % (name, m["walk"]))
+    pruef(m["tips"] == ["Fragen & Hilfe", "Tipps & Tricks", "Kurze Hilfen zur Live-Seite", True], "%s Mehr › Fragen & Hilfe › «Tipps & Tricks» (%s)" % (name, m["tips"]))
+    pruef(m["walk"] == ["Werkzeuge & Info", "Gehtest", "→ Einstellungen › Erkennung", True], "%s Mehr › Werkzeuge & Info › «Gehtest» (Abkürzung, %s)" % (name, m["walk"]))
     if a.bilder:
         pg.screenshot(path=os.path.join(a.bilder, "mehr_%s.png" % name), full_page=True)
     pg.locator("#m-walk").click()
