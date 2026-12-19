@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9689 (Stellen: 13472)
-Übersetzt: en 9687, fr 9687, it 9687, rm 9687
+Texte gesamt: 9711 (Stellen: 13498)
+Übersetzt: en 9711, fr 9711, it 9711, rm 9711
 Unsicher markiert: 967
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 572 Stellen
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 575 Stellen
 Nicht mehr im Code (noch in texte.json): 521
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36169, schlüssel 28717, keine Wörter 18734, index 12760, technisch 4660, doc 3332, einheit 402, log 239, html 214, englisch 152, stringname 137, pfad 129, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36241, schlüssel 28750, keine Wörter 18755, index 12776, technisch 4691, doc 3343, einheit 403, log 244, html 214, englisch 152, stringname 137, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -134,6 +134,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   wetter.gd                 26     0
   umgebung.gd               25     0
   gameshutter.gd            25     5
+  ps5_bruecke.gd            24     3
   werk.gd                   24     0
   figur_paket.gd            24     6
   worlds.gd                 23     0
@@ -1484,12 +1485,12 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main.gd:1735  '  %.0f Mbit/s'
   main.gd:2395  ' (von MoveEye)'
   main.gd:2428  'Der Simulator ist belegt: '
-  main.gd:3300  'aus'
-  main.gd:3300  'ein'
-  main.gd:3377  'Sabotage-Test: '
-  main.gd:3377  'aus'
-  main.gd:3431  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3434  '\n🚨 Bewacht und weg: '
+  main.gd:3304  'aus'
+  main.gd:3304  'ein'
+  main.gd:3381  'Sabotage-Test: '
+  main.gd:3381  'aus'
+  main.gd:3435  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3438  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -1522,6 +1523,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   padmap.gd:529  'Ansicht: '
   padmap.gd:543  'Foto gespeichert: '
   padmap.gd:595  'Zu'
+  ps5_bruecke.gd:393  'aus'
+  ps5_bruecke.gd:401  'aus'
+  ps5_bruecke.gd:401  'aus'
   quick.gd:155  ' · Vorlagen'
   quick.gd:164  'aus'
   statisten.gd:37  'aus'
@@ -1553,7 +1557,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   diagnose.gd:146  ' · Version '
   diagnose.gd:158  'MoveEye: '
   diagnose.gd:217  ' · QR'
-  werkstatt.gd:1316  'keine'
+  werkstatt.gd:1322  'keine'
   werkstatt_einzel.gd:481  ': PETG'
   werkstatt_einzel.gd:485  '  ·  Brim: '
   werkstatt_einzel.gd:485  'keine'
@@ -1730,7 +1734,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   maggie_modell.gd:169  'BackLowerLeg.'
   tier_modell.gd:123  'Modell fehlt: '
   main_menues.gd:324  'Blinde Flecken: '
-  main_menues.gd:880  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
+  main_menues.gd:886  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
   main_start.gd:400  'Autostart: '
   main_start.gd:411  'Autologon: '
   main_steuerung.gd:459  'Dein Platz: '
@@ -1747,7 +1751,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   mwpc.gd:340  'Die Pakete liessen sich nicht installieren: '
   mwpc.gd:365  'Unerwartete Datei in versions.json: '
   symbole.gd:27  'Aus'
-  net.gd:445  '--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n'
+  net.gd:452  '--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n'
   news.gd:258  'MOVEEYE SIM · '
   padroles.gd:129  'Spiel am PC – '
   padtest.gd:44  '  roh %.2f / %.2f'

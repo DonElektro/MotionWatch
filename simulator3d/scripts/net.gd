@@ -264,6 +264,8 @@ func _handle(c: Dictionary, method: String, path: String, query: Dictionary, bod
 			rep["follower"] = true
 			rep["leader"] = main.mw_owner_name
 			rep["mw_cmd"] = null
+			if rep.get("ps5") != null:
+				rep["ps5"] = {"an": false}            # PS5-Brücke: Port und Schlüssel nur an das führende MoveEye
 		elif ab != null:
 			var u: Dictionary = ab.reply()
 			if not u.is_empty():
@@ -404,12 +406,15 @@ func _handle(c: Dictionary, method: String, path: String, query: Dictionary, bod
 				if cam == 1 and wt != null and not wt.installed():
 					_json(c, {"ok": false, "error": "wide camera not installed (blind cover)"}, 404)   # P9
 					return
+				var p5 = main.get("ps5") if cam == 0 else null   # PS5-Brücke («Bild von der PS5»): die Kopfkamera = Bild der Brücke
 				if parts[2] == "snapshot.jpg":
 					main.want_snapshot(cam)
-					_send(c, 200, main.latest_jpg(cam), "image/jpeg")
+					_send(c, 200, p5.jpg if p5 != null and p5.bild_aktiv() else main.latest_jpg(cam), "image/jpeg")
 					return
 				if parts[2] == "video.mjpg":
 					var top: float = main.CAM_FPS[cam]
+					if p5 != null and p5.bild_aktiv():
+						top = maxf(top, float(p5.fps))          # PS5-Brücke: bis zu den fps der Karte (15 / 30)
 					var f := float(query.get("fps", "0"))
 					c["fps"] = min(top, max(1.0, f)) if f > 0 else top
 					c["stream_cam"] = cam
@@ -430,7 +435,9 @@ func _stream_tick(c: Dictionary) -> void:
 		main.view_want_t = main.now()
 		if bool(c.get("dock", false)) and main.padview != null:
 			main.padview.dock_t = main.now()
-	var n: int = main.view_no if cam == 3 else main.frame_no[cam]
+	var p5 = main.get("ps5") if cam == 0 else null          # PS5-Brücke: Bild und Nummer der Brücke statt der 3D-Kopfkamera
+	var von_ps5: bool = p5 != null and p5.bild_aktiv()
+	var n: int = main.view_no if cam == 3 else (p5.bild_key() if von_ps5 else main.frame_no[cam])
 	if n == c["last_frame"]:
 		return
 	if c["out"].size() > MAX_BUFFER:
@@ -439,7 +446,7 @@ func _stream_tick(c: Dictionary) -> void:
 		main.view_mjpg_t = main.now()
 		if main.view_mime != "image/jpeg":
 			return                                   # the next picture comes as JPEG
-	var jpg: PackedByteArray = main.view_jpg if cam == 3 else main.latest_jpg(cam)
+	var jpg: PackedByteArray = main.view_jpg if cam == 3 else (p5.jpg if von_ps5 else main.latest_jpg(cam))
 	if jpg.size() == 0:
 		return
 	var h := "--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n" % [BOUNDARY, jpg.size()]

@@ -4,6 +4,22 @@ Stand: 19.12.2026 · Version **3.108.0** · MoveEye **5.9.0** · Gehäuse **6.3.
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## PS5-Brücke, Simulator-Teil (wt-ps5-sim, 19.12.2026 – Nummer und «NEU IN» setzt der Integrator)
+
+- Vertrag: `docs/PS5_Bruecke_Schnittstelle.md`. `scripts/ps5_bruecke.gd`: startet die Beilage `ps5_bruecke.exe` (gesucht neben der .exe,
+  in `ps5_bruecke/` daneben, in `beilagen/ps5_bruecke/`; Entwicklung `ps5_bruecke.py` mit python3; Tests `MWSIM_PS5_BRUECKE`) mit
+  `--port-bild 8772 --port-steuer 8771 --schluessel <16 hex, je Start neu, nur im Speicher> --breite --hoehe --fps --fenster`,
+  automatisch, wenn MoveEye verbunden ist (`main.connected()`) UND «PS5-Brücke an»; stoppt bei Verbindung weg / Schalter aus /
+  Ende (`POST /ende`, nach 2 s Prozess beenden; `release_ports()` und `_exit_tree` beenden sie auch). `/status` 1 × pro s,
+  `/frame.jpg` mit den fps der Karte nur, solange MoveEye die Kopfkamera holt.
+- world_reply «ps5» (`main.gd`, schnittstelle.json): `{an, bereit, port, k, fenster, fps}`, aus = `{"an": false}`; Zuschauer-MoveEye
+  (`net.gd`) und Gerät 2 (`device.gd`) bekommen nur `{"an": false}`. In `_meta.world_reply`, bis MoveEye «ps5» in `SimLink.tick` /
+  `simvals_take` liest (dann darf es dort raus).
+- «Bild von der PS5»: `net.gd` liefert für `/cam/0/` (Snapshot und MJPEG) das Brückenbild, solange es frisch ist (< 3 s);
+  `main._wanted_fps(0)` rendert die 3D-Kopfkamera dann nicht mehr für MoveEye (lokale Zwecke wie Kopf steuern bleiben).
+- Karte «PS5-Brücke» (Symbol «pad», vor «Tasten»): An / Aus (ab Werk aus), Bild von der PS5 (an), Auflösung (1280 × 720),
+  fps (10), Fenstertitel («chiaki»), Zustand. `user://ps5_bruecke.json` (ohne Schlüssel). Test: `werkzeuge/ps5_bruecke_test.gd`.
+
 ## NEU 3.108.0 (sim-v7-geraet, 19.12.2026): Gerät in der Szene = Gehäuse v7 Beta-2 (Besitzer 21:35 / 21:38, Ergänzung 21:39 / 21:40)
 
 - `gehaeuse.gd`: `build()` lädt v7 (fein `gehaeuse_v7_beta.glb`, grob `gehaeuse_v7_lite.glb`, Daten `geraet_v7.json` von
