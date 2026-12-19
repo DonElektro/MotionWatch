@@ -29,7 +29,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 9 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 8 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
-| Ohne sichere Zuordnung (= alle Tests) | 25 | alle |
+| Ohne sichere Zuordnung (= alle Tests) | 26 | alle |
 
 ## Kern
 
@@ -53,7 +53,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 - `180_ki_tierarten_helfer_tunnel.py` – Tierarten, Alarm-Rückblick, KI-Rechenhilfe, KI-Prüfung, Tunnel, AIDetector. · Einstieg: AIDetector (detect), species_for(), tunnel_start(), helper_server_start()
 - `250_klatschen_bluetooth_ton.py` – Klatschschalter, Bluetooth, Lautsprecher, Sprachausgabe. · Einstieg: siren_alarm(), sound_play(), clap_action(), tts_make()
 - `285_simwerte.py` – Simulator-Werte (Akku, Uhrzeit, Ort, Wetter, Pi-Wärme, Netz-Ausfall) aus dem 3D-Simulator statt vom Pi. · Einstieg: sim_now(), simvals_take(), simval_live()
-- `290_simulator_verbindung.py` – Verbindung zum Simulator. · Einstieg: sim_state(), sim_control()
+- `290_simulator_verbindung.py` – Verbindung zum Simulator. · Einstieg: sim_state(), sim_control(), SIM_REPLY_HOOKS (Liste für Felder der Welt-Antwort)
 - `300_werkzeuge_simulator3d.py` – Werkzeuge, 3D-Simulator für Windows und den Pi, Simulator-Suche. · Einstieg: sim_manifest_take(), sim_vkey(), sim3d_path(), sim3d_ready()
 - `340_spiele_seiten.py` – Extras: Seiten der Spielecke und des Spieleabends. · Einstieg: games_list(), sim_status(), sim_set()
 - `390_protokoll_bedienermodus.py` – Protokoll, Bedienermodus, Pause, Update-Wächter. · Einstieg: update_check(), update_install(), update_restart(), start_guard(), self_test(), make_manifest(), UpdateWatcher
@@ -968,7 +968,7 @@ Teile (38):
 - `146_echt_abgleich.py` – Echt-Abgleich für den Simulator (2.98.6) – das Aussehen der echten Bilder messen und dem Simulator schicken. · Einstieg: real_look(), real_look_stats(), real_look_build()
 - `147_simsperre.py` – Eine Sperre für Simulator-Aufgaben mit dem Simulator zusammen; blinde Flecken, die im Simulator gestartet wurden. · Einstieg: simtask_local(), sim_busy_remote(), simbusy_poll()
 - `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026). · Einstieg: sim_state() (Hülle: Sprache von MoveEye an den Simulator)
-- `350_simulator_link.py` – Verbindung zum Simulator (Schleife). · Einstieg: follow_set(), SimLink
+- `350_simulator_link.py` – Verbindung zum Simulator (Schleife). · Einstieg: follow_set(), SimLink (ruft SIM_REPLY_HOOKS aus 290)
 - `355_simulator_tagebuch.py` – Simulator-Tagebuch (alle Besuche im Simulator, Auswertung). · Einstieg: simdiary_read(), simdiary_poll(), simdiary_days()
 - `360_daten_simulator_python.py` – Ordner des früheren Basis-Simulators (sim_dir), SMS über einen LTE-Stick. 3.23: der alte Python-Simulator «MoveEye Sim · Basis» (SIM_ZIP_B64, Install… · Einstieg: sms_send(), sms_numbers(), sim_dir()
 - `490_daten_simulator_symbole.py` – Daten: Symbole der Simulatoren. · Einstieg: SIM_ICONS_PNG, APP_ICONS_ANIM
@@ -1087,6 +1087,7 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `639wh_sicherheit_klappen.py` – Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit einklappbaren Teilen – gleicher Baustein wie die Werkstatt (639wa: wkFold / w… · Einstieg: WEB_PAGE (WK_JS + WK_CSS aus 639wa, /*WKFOLD*/), _HX_SECF (hx_register); die Klappen selbst: secExtras (530, «sec-conn»…
 - `639zzzzzzzt_tailscale_zert.py` – echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für die sichere Seite (https), in DATA_DIR (0600), selbst erneuert, Rückfall… · Einstieg: _ra_639zzzzzzzt_tailscale_zert() (ROLE_HOOKS), _639zzzzzzzt_tailscale_zert_routes() (ROUTE_HOOKS: /api/ts_cert (POST)),…
 - `639zzzzzzzzw_video_starten.py` – «🎬 Neues Video» – auf der Seite «🎬 Videos von GitHub» ein Video beim Workflow video.yml starten (Reihe Gus / Robi, Thema, Details, Budget), Liste «Be… · Einstieg: vs_reihe_name(), vs_check_input(), vs_can_read()
+- `639zzzzzzzzxp_ps5_durchreichen.py` – «🎮 An PS5 durchreichen» – PS + Options 1 s halten: alle Eingaben des Game-Controllers gehen per UDP an die PS5-Brücke auf dem Laptop (Remote Play), d… · Einstieg: ps5pad_take() (SIM_REPLY_HOOKS), _ps5pad_event() / _ps5pad_tick() / _ps5pad_wait() / _ps5pad_led() / _ps5pad_close() /…
 - `639zzzzzzzzz_menue_zentral.py` – Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten»,… · Einstieg: _639zzzzzzzzz_routes() (ROUTE_HOOKS: /api/zentral (POST)), _pf_mz() (PAGE_FILTERS), mz_items_here(), mz_set(); MZ_JS me…
 - `639zzzzzzzzzzr_ruhemodus.py` – «😴 Ruhemodus» eigenständig und einfach erreichbar (Besitzer 06.12.2026, Auftrag ruhemodus-einfach): wählbare Dauer (30 Min., 1 h, 3 h, bis ich es bee… · Einstieg: _ra_639zzzzzzzzzzr_ruhemodus() (ROLE_HOOKS), _639zzzzzzzzzzr_routes() (ROUTE_HOOKS: /api/rest (POST)), _pf_rest() (PAGE…
 - `639zzzzzzzzzzs_flipper.py` – «🐬 Flipper Zero» als Fernbedienung und Alarm-Pager (Paket 1, Besitzer 12.12.2026): Verbindung über Bluetooth LE (Serial-Dienst der offiziellen Firmwa… · Einstieg: _ra_639zzzzzzzzzzs_flipper() (ROLE_HOOKS), _639zzzzzzzzzzs_routes() (ROUTE_HOOKS: /api/flipper (POST), /api/flipper/app…

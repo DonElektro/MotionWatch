@@ -1,7 +1,8 @@
 #@ MoveEye – Teil 639zzzzzzzzx: «🎮 Game-Controller» – ein PS5-Controller (DualSense) per Bluetooth direkt am Pi (Besitzer 07.12.2026, Auftrag controller-pi): Kopf drehen, Kopf zur Mitte, Licht weiss, Infrarot, Foto, Video, Folgen, Patrouille – ohne Browser, Belegung frei einstellbar (Web + Fenster), Koppeln / Entkoppeln, Akku, Vibration, Lichtleiste. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: hardware, pi-claude, programm
 #@ Einstieg: _ra_639zzzzzzzzx_controller_pi() (ROLE_HOOKS), _639zzzzzzzzx_routes() (ROUTE_HOOKS: /api/padpi (POST)), padpi_btn_ok(), padpi_map(),
-#@    padpi_set_map()
+#@    padpi_set_map(); Haken-Listen PADPI_EVENT_HOOKS / PADPI_TICK_HOOKS / PADPI_WAIT_HOOKS / PADPI_LED_HOOKS / PADPI_CLOSE_HOOKS /
+#@    PADPI_STATE_HOOKS (für 639zzzzzzzzxp «An PS5 durchreichen»)
 #@ Überschreibt: App._build_section (639zzzzzzzzv), rest_tick (390)
 #@ Startet: –
 #@ Tests: werkzeuge/controller_pi_test.py, padpi_selftest
@@ -56,6 +57,7 @@ EV_SYN, EV_KEY, EV_ABS, EV_FF = 0x00, 0x01, 0x03, 0x15
 PADPI_KEYS = {0x130: "a", 0x131: "b", 0x134: "x", 0x133: "y", 0x136: "l1", 0x137: "r1", 0x138: "l2", 0x139: "r2", 0x13a: "select",
               0x13b: "start", 0x13c: "ps", 0x13d: "l3", 0x13e: "r3", 0x220: "up", 0x221: "down", 0x222: "left", 0x223: "right"}
 ABS_X, ABS_Y, ABS_RX, ABS_RY, ABS_HAT0X, ABS_HAT0Y = 0x00, 0x01, 0x03, 0x04, 0x10, 0x11
+ABS_Z, ABS_RZ = 0x02, 0x05                               # L2 / R2 analog (0..255)
 PADPI_EV_FMT = "llHHi"                                   # struct input_event (timeval + type + code + value)
 PADPI_EV_SIZE = _pst.calcsize(PADPI_EV_FMT)
 PADPI_DEAD = 0.12
@@ -65,6 +67,13 @@ PADPI = {"thread": None, "fd": None, "path": "", "name": "", "sys": "", "abs": {
          "stick_on": False, "rep_t": 0.0, "ff": False, "ff_id": -1, "led_ok": None, "led_col": None, "led_t": 0.0, "bat": None,
          "charging": False, "bat_t": 0.0, "err": "", "pairing": False, "msg": "", "msg_err": False, "light_prev": {}, "n": 0,
          "last": ""}
+# hook lists for later parts (lists instead of wrappers; first user: 639zzzzzzzzxp «🎮 An PS5 durchreichen»)
+PADPI_EVENT_HOOKS = []   # fn(etype, code, value) -> None (normal) or the result of padpi_event (the event is taken)
+PADPI_TICK_HOOKS = []    # fn(now) -> True = the head does nothing in this tick (the hook does its own work)
+PADPI_WAIT_HOOKS = []    # fn(moving) -> seconds for select() or None (the shortest counts)
+PADPI_LED_HOOKS = []     # fn() -> key of PADPI_LED_COL or None (after «alarm», before protection on / off)
+PADPI_CLOSE_HOOKS = []   # fn(why) -> None: the controller is gone / closed
+PADPI_STATE_HOOKS = []   # fn(state, L) -> None: add fields to padpi_state (page + window)
 
 
 # ---- force feedback (struct ff_effect of linux/input.h, ctypes keeps the alignment of 32 and 64 bit) ----------------------------------
@@ -347,6 +356,10 @@ def _padpi_press(btn):
 
 def padpi_event(etype, code, value):
     """one input_event; returns the action that was done ("" = none)"""
+    for h in PADPI_EVENT_HOOKS:
+        r = h(etype, code, value)
+        if r is not None:
+            return r
     if etype == EV_KEY and code in PADPI_KEYS:
         b = PADPI_KEYS[code]
         if value == 1:
@@ -397,6 +410,8 @@ def padpi_stick():
 def padpi_tick(now=None):
     """10 times a second while the stick is out: the head moves; held ✚ repeats. Returns True while something moves."""
     now = now or time.time()
+    if any([h(now) for h in PADPI_TICK_HOOKS]):
+        return False
     x, y = padpi_stick()
     moving = False
     if x or y:
@@ -459,7 +474,7 @@ def _padpi_open(found):
     PADPI.update(fd=fd, path=path, name=nm, sys=sysd, ff=ff and _pfc is not None, ff_id=-1, err="", axes={}, down={},
                  hat={"x": 0, "y": 0}, stick_on=False, led_ok=None, led_col=None, led_t=0.0, bat_t=0.0, rest=b"")
     PADPI["abs"] = {}
-    for code in (ABS_X, ABS_Y, ABS_RX, ABS_RY):
+    for code in (ABS_X, ABS_Y, ABS_RX, ABS_RY, ABS_Z, ABS_RZ):
         try:
             buf = bytearray(24)
             _pfc.ioctl(fd, _padpi_eviocgabs(code), buf, True)
@@ -488,6 +503,11 @@ def _padpi_close(why=""):
         except Exception:
             pass
     PADPI.update(fd=None, path="", name="", sys="", stick_on=False, down={}, axes={}, bat=None, charging=False, rest=b"")
+    for h in PADPI_CLOSE_HOOKS:
+        try:
+            h(why)
+        except Exception:
+            pass
 
 
 def padpi_rumble(kind):
@@ -519,6 +539,10 @@ def padpi_led_dir():
 def padpi_led_state():
     if LED.get("alarm"):
         return "alarm"
+    for h in PADPI_LED_HOOKS:
+        k = h()
+        if k in PADPI_LED_COL:
+            return k
     return "armed" if CFG.get("armed") else "off"
 
 
@@ -577,7 +601,12 @@ def _padpi_loop():
                     time.sleep(3.0)
                     continue
             moving = PADPI["stick_on"] or any(b in PADPI["down"] for b in ("up", "down", "left", "right"))
-            r, _w, _x = _psel.select([PADPI["fd"]], [], [], 0.1 if moving else 1.0)
+            wait = 0.1 if moving else 1.0
+            for h in PADPI_WAIT_HOOKS:
+                w_ = h(moving)
+                if w_ is not None:
+                    wait = min(wait, max(0.001, float(w_)))
+            r, _w, _x = _psel.select([PADPI["fd"]], [], [], wait)
             if r:
                 try:
                     data = os.read(PADPI["fd"], PADPI_EV_SIZE * 64)
@@ -727,7 +756,7 @@ def padpi_state(L=None):
     if con and CFG.get("padpi_rumble", True) and not PADPI.get("ff"):
         notes.append(t("Vibration: not available"))
     m = padpi_map()
-    return {"ok": True, "on": bool(CFG.get("padpi_on", True)), "rumble": bool(CFG.get("padpi_rumble", True)), "led": bool(CFG.get("padpi_led", True)),
+    st = {"ok": True, "on": bool(CFG.get("padpi_on", True)), "rumble": bool(CFG.get("padpi_rumble", True)), "led": bool(CFG.get("padpi_led", True)),
             "speed": padpi_speed_name(), "connected": con, "battery": bat, "line": line, "notes": notes, "pairing": bool(PADPI["pairing"]),
             "msg": t(PADPI["msg"]) if PADPI["msg"] else "", "msg_err": bool(PADPI["msg_err"]), "map": m,
             "standard": m == PADPI_DEFAULT_MAP,
@@ -738,6 +767,12 @@ def padpi_state(L=None):
             "t": {k: t(k) for k in ("Game controller", "Pair controller", "Unpair", "pad-what", "pad-guide", "pad-one", "pad-led",
                                      "Use the controller", "Vibrate on actions", "Light bar shows the protection", "Head speed",
                                      "Button mapping", "Back to standard", "The controller never switches the protection on or off.")}}
+    for h in PADPI_STATE_HOOKS:
+        try:
+            h(st, L)
+        except Exception as e:
+            log_event("sys", ("Game controller: state: %s" % e)[:160])
+    return st
 
 
 def padpi_api(d):
@@ -836,6 +871,8 @@ PADPI_JS = r"""
     q(".pp-what").textContent = t["pad-what"];
     q(".pp-line").textContent = "🎮 " + (j.line || "");
     q(".pp-notes").textContent = (j.notes || []).map(x => "⚠ " + x).join("\n");
+    const px = q(".pp-ps5"); px.style.display = j.ps5 ? "" : "none";
+    if (j.ps5) { px.querySelector(".pp-ps5-line").textContent = "🎮 " + j.ps5.line; px.querySelector(".pp-ps5-help").textContent = j.ps5.help; px.className = "pp-box pp-ps5 " + j.ps5.state; }
     q(".pp-pair").textContent = "🎮 " + t["Pair controller"]; q(".pp-pair").disabled = !!j.pairing;
     q(".pp-unpair").textContent = t["Unpair"]; q(".pp-unpair").disabled = !!j.pairing;
     q(".pp-guide").textContent = t["pad-guide"]; q(".pp-one").textContent = t["pad-one"];
@@ -851,7 +888,7 @@ PADPI_JS = r"""
       c2.appendChild(sel(a === "stick" ? j.sticks : j.buttons, j.map[a], v => act({action: "map", act: a, btn: v}))); tr.append(c1, c2); tb.appendChild(tr); });
     q(".pp-reset").textContent = "↺ " + t["Back to standard"]; q(".pp-reset").disabled = !!j.standard;
     q(".pp-never").textContent = "🛡 " + t["The controller never switches the protection on or off."];
-    wake(j.pairing ? 1500 : 4000);
+    wake(j.pairing || (j.ps5 && j.ps5.state === "on") ? 1500 : 4000);
   }
   const load = () => fetch("/api/padpi?lang=" + L(), {cache: "no-store"}).then(r => r.json()).then(show).catch(() => {});
   function wake(ms) { clearTimeout(TM); TM = setTimeout(() => { if (BOX && BOX.offsetParent !== null && !document.hidden) load(); else wake(5000); }, ms); }
@@ -863,11 +900,13 @@ PADPI_JS = r"""
     css.textContent = "#padpipanel .pp-notes,#padpipanel .pp-msg{white-space:pre-wrap;margin:6px 0}#padpipanel .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}" +
       "#padpipanel .btns button{flex:1 1 140px;min-height:44px}#padpipanel label{display:flex;gap:8px;align-items:center;margin-top:8px}" +
       "#padpipanel table{width:100%;border-collapse:collapse;margin-top:4px}#padpipanel td{padding:3px 4px}#padpipanel td select{width:100%}" +
-      "#padpipanel .pp-line{font-weight:600;margin-top:6px}#padpipanel .pp-box{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}";
+      "#padpipanel .pp-line{font-weight:600;margin-top:6px}#padpipanel .pp-box{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}" +
+      "#padpipanel .pp-ps5-line{font-weight:600}#padpipanel .pp-ps5.on{border-color:#3b82f6}";
     BOX.appendChild(css);
     BOX.appendChild(E("div", "mut pp-what"));
     BOX.appendChild(E("div", "pp-line"));
     BOX.appendChild(E("div", "mut pp-notes"));
+    const p5 = E("div", "pp-box pp-ps5"); p5.style.display = "none"; p5.append(E("div", "pp-ps5-line"), E("div", "mut pp-ps5-help")); BOX.appendChild(p5);
     const gb = E("div", "pp-box"); gb.append(E("div", "pp-guide"), E("div", "mut pp-one"));
     const bb = E("div", "btns"), b1 = E("button", "pp-pair"), b2 = E("button", "sec pp-unpair"); b1.type = b2.type = "button";
     b1.onclick = () => act({action: "pair"}); b2.onclick = () => act({action: "unpair"}); bb.append(b1, b2); gb.appendChild(bb);
@@ -918,6 +957,8 @@ def _padpi_tk_panel(app, sbody):
     ttk.Label(sbody, text=t["pad-what"], style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w")
     line = ttk.Label(sbody, text="", wraplength=330, justify="left"); line.pack(anchor="w", pady=(6, 0))
     notes = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=330, justify="left"); notes.pack(anchor="w")
+    p5 = ttk.Label(sbody, text="", wraplength=330, justify="left"); p5.pack(anchor="w", pady=(6, 0))
+    p5h = ttk.Label(sbody, text="", style="Mut.TLabel", wraplength=330, justify="left"); p5h.pack(anchor="w")
     ttk.Label(sbody, text=t["pad-guide"], wraplength=330, justify="left").pack(anchor="w", pady=(6, 0))
     ttk.Label(sbody, text=t["pad-one"], style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w")
     bf = ttk.Frame(sbody); bf.pack(fill="x", pady=(6, 0))
@@ -968,6 +1009,8 @@ def _padpi_tk_panel(app, sbody):
     def paint(j):
         line.config(text="🎮 " + j["line"])
         notes.config(text="\n".join("⚠ " + n for n in j["notes"]))
+        x5 = j.get("ps5") or {}
+        p5.config(text=("🎮 " + x5["line"]) if x5 else ""); p5h.config(text=x5.get("help", ""))
         msg.config(text=(("⏳ " if j["pairing"] else "⚠ " if j["msg_err"] else "✓ ") + j["msg"]) if j["msg"] else "")
         for k in ("on", "rumble", "led"):
             V[k].set(bool(j[k]))
@@ -984,7 +1027,7 @@ def _padpi_tk_panel(app, sbody):
                 return
             j = padpi_state()
             paint(j)
-            app.root.after(1500 if j["pairing"] else 4000, tick)
+            app.root.after(1500 if j["pairing"] or (j.get("ps5") or {}).get("state") == "on" else 4000, tick)
         except Exception:
             pass
     paint(s0)
@@ -1132,6 +1175,24 @@ def padpi_selftest():
         assert HELP_PAGE.count('id="padpi-help"') == 2 and all('id="padpi-help"' in HELP_X.get(L_, 'id="padpi-help"') for L_ in ("fr", "it", "rm"))
         assert "window.padPiPanel) padPiPanel(d)" in WEB_PAGE and PADPI_SECTION in SECTIONS
         assert _pct.sizeof(_PadFFEffect) in (44, 48), "struct ff_effect"
+        # hook lists (639zzzzzzzzxp): an event hook takes the event, a tick hook stops the head
+        g_["servo_blocked"] = lambda: ""
+        hk = lambda t, c, v: "taken"
+        PADPI_EVENT_HOOKS.insert(0, hk)
+        try:
+            CFG["light_white"] = "off"
+            assert padpi_feed(ev(EV_KEY, 0x130, 1)) == ["taken"] and CFG["light_white"] == "off", "event hook takes ✕"
+        finally:
+            PADPI_EVENT_HOOKS.remove(hk)
+        padpi_feed(ev(EV_KEY, 0x130, 0))
+        th = lambda now: True
+        PADPI_TICK_HOOKS.insert(0, th)
+        try:
+            padpi_feed(ev(EV_ABS, ABS_X, 255)); p2 = CFG["pan"]; STICK["t"] = time.time() - 0.1
+            assert padpi_tick() is False and CFG["pan"] == p2, "tick hook: the head stays"
+        finally:
+            PADPI_TICK_HOOKS.remove(th)
+            padpi_feed(ev(EV_ABS, ABS_X, 128)); padpi_tick()
         return "ok"
     finally:
         CFG.update(keep); g_.update(keep_fn); PADPI.update(keep_pad); MANUAL["until"] = keep_man

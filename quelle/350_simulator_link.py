@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 350: Verbindung zum Simulator (Schleife). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, simulator
-#@ Einstieg: follow_set(), SimLink
+#@ Einstieg: follow_set(), SimLink (ruft SIM_REPLY_HOOKS aus 290)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: –
@@ -83,6 +83,11 @@ class SimLink:
                    solar=rep_.get("solar") if isinstance(rep_.get("solar"), dict) else None,   # 2.98.11: solar panel and
                    gps=rep_.get("gps") if isinstance(rep_.get("gps"), dict) else None)         # GPS module of the simulator   # CPU of the PC the simulator runs on (3D-3.24)
         simvals_take(rep_)                                 # Simulator-Werte: battery, clock, place, forecast, Pi heat, network test (285)
+        for h_ in SIM_REPLY_HOOKS:                         # later parts read their own optional fields, e.g. "ps5" (PS5-Brücke, 639zzzzzzzzxp)
+            try:
+                h_(rep_)
+            except Exception as e:
+                log_event("sys", ("Simulation: %s" % e)[:160])
         # 2.98.29: another MoveEye (e.g. the AI helper on the PC, or the Pi) steers the simulator - this one only watches
         SIM["follower"] = bool(rep_.get("follower"))
         SIM["head"] = rep_.get("head_deg") if isinstance(rep_.get("head_deg"), list) else None    # 2.98.35: the simulated head (539 /api/servo)

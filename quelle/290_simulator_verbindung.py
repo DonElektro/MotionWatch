@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 290: Verbindung zum Simulator. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: sim_state(), sim_control()
+#@ Einstieg: sim_state(), sim_control(), SIM_REPLY_HOOKS (Liste für Felder der Welt-Antwort)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: –
@@ -12,6 +12,9 @@
 # ----------------------------------------------------------------------------
 SIM = {"mover": False, "t": 0.0, "ok": False, "msg": "off", "dark": False, "ambient": 15.0, "pressure": 1013.0, "wind": 0.0, "last_event": 0,
        "seen_event": 0, "info": None, "sent": 0, "since": 0.0, "errs": 0, "rtt": 0.0, "events_n": 0, "th_times": deque(maxlen=30)}
+
+
+SIM_REPLY_HOOKS = []   # fn(answer) of later parts, called by SimLink.tick (350) after every good answer (list instead of a wrapper)
 
 
 def sim_base():
