@@ -95,6 +95,8 @@ SIM_REPLY_HOOKS.append(ps5pad_take)
 
 
 def ps5pad_host():
+    if sim_base().startswith("http://127.0.0.1:18765"):    # Tunnel (180): nur TCP, UDP käme nie beim Laptop an -> nicht verfügbar
+        return ""
     try:
         return urllib.parse.urlsplit(sim_base()).hostname or ""
     except ValueError:
@@ -439,6 +441,10 @@ def ps5pad_selftest():
 
         def release():
             padpi_feed(ev(EV_KEY, K[0], 0) + ev(EV_KEY, K[1], 0))
+        _su = CFG.get("sim_url")                         # Tunnel (180): kein UDP-Weg -> kein Ziel
+        CFG["sim_url"] = "http://127.0.0.1:18765"
+        assert ps5pad_host() == "", "tunnel: no UDP target"
+        CFG["sim_url"] = _su
         # no «ps» field -> not available, the combination says «PS5 bridge off» (1 × long)
         ps5pad_take({})
         assert ps5pad_view("de")["state"] == "na" and "nicht verfügbar" in ps5pad_view("de")["line"], "without ps5: not available"
