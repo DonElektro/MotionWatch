@@ -239,8 +239,8 @@ def fenster(datei, pruef):
         cbs = [w for w in new if type(w).__name__ == "Combobox"]
         chk = [w for w in new if type(w).__name__ == "Checkbutton"]
         txt = [w.k.get("text", "") for w in new if type(w).__name__ == "Label"]
-        pruef(len(cbs) == 2 and len(chk) == 2 and any("Bild drehen: weitere Kameras" in t for t in txt),
-              "Pi-Fenster: Kasten mit 2 Kameras (Auswahl + spiegeln) (%d / %d)" % (len(cbs), len(chk)))
+        pruef(len(cbs) == 2 and len(chk) == 4 and any("Bild drehen: weitere Kameras" in t for t in txt),   # 5.8.0: + «⏸ Pause» per camera
+              "Pi-Fenster: Kasten mit 2 Kameras (Auswahl + spiegeln + Pause) (%d / %d)" % (len(cbs), len(chk)))
         cb = cbs[0]
         cb.current = lambda *a: 2                              # «auf den Kopf (180°)»
         cb.binds["<<ComboboxSelected>>"][0]()
