@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-19 20:13",
+ "generated": "2026-12-19 21:27",
  "versions": [
+  {
+   "version": "5.9.0",
+   "file": "webcam_bewegung_5_9_0.py",
+   "url": "",
+   "sha256": "f409c793d9f59ca608993d8171730a070594cc08044e849afd64c37ff561116a",
+   "date": "2026-12-19 21:27",
+   "notes": "Terminal: Befehle auf dem Pi vom Handy aus (Einfügen geht, sudo-Passwort nur für einen Befehl) und als Werkzeug für Claude (nur lesen, Freie Hand 30 Min., Löschen / Herunterfahren / Netzwerk nur mit der Formel)",
+   "size": 3752225,
+   "sig": "2d5b39d0c954239e000c3a18c3f6f0500ef6dcb2cdf5c880f1de9900160d7bc39c2f3cbe4141da6d24ac1d19f7b1ec004a1eaa7da915e3bb00527efd2e7b2a09",
+   "data": {
+    "file": "moveeye_daten_5_9_0.zip",
+    "url": "",
+    "sha256": "98dcf4d78967cd5ade62007fcbbdb6fd87ba28d0cc4b0f29419437b7c39163e4",
+    "size": 27418949,
+    "sig": "ac13fca27e34bab881067cc2103e0695c5949446e5b5a49771c220f727da00109258acf177cb3e835398585bbf43a1c967afbf359850a42bf8ed49c4502cee03"
+   }
+  },
   {
    "version": "5.8.0",
    "file": "webcam_bewegung_5_8_0.py",
