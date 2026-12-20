@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-20 13:30",
+ "generated": "2026-12-20 14:11",
  "versions": [
+  {
+   "version": "5.13.0",
+   "file": "webcam_bewegung_5_13_0.py",
+   "url": "",
+   "sha256": "7d1bdfe813b0f64983523dfeb5090685276be27fc9892b238978aa235df9e62e",
+   "date": "2026-12-20 14:10",
+   "notes": "Simulator-Wahl von Hand bleibt (kein Zurückspringen zum Tunnel), Knopf «Freigeben» beim Tunnel-Simulator, Tunnel-Karte «über den Tunnel», Simulator-Liste im Desktop-Fenster, Textfehler «si-title» behoben",
+   "size": 3819690,
+   "sig": "f256d81faceca56ba139073f35ceb5863ffe78da033fc76a20f0a6af209101fa56f75bbebc32dddf84a52d6d90326ffd2628329b730b37234bd10c920371d30e",
+   "data": {
+    "file": "moveeye_daten_5_13_0.zip",
+    "url": "",
+    "sha256": "a36465bbdcbcb9b41f8f66f4477dcc80ec30a76cbb17c021e2f08a40e2ac6019",
+    "size": 27584641,
+    "sig": "464b0a70628652985178e84879832980b0ec409472e92629883c2355a5424f8959c901164d44dc78a4538657d129ad7c06a0cc8a7e30ae69f2f036b70c131308"
+   }
+  },
   {
    "version": "5.12.0",
    "file": "webcam_bewegung_5_12_0.py",
