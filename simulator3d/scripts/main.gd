@@ -290,6 +290,10 @@ var ex_startpunkte := {}              # ... start points of other games {id: {na
 const MOVER_STEP := 0.2               # m: the mover moves in steps of at most this (fast: never through a wall)
 const MOVER_TURN_V := 2.0             # m/s: the turning rate stays that of this speed (fast mover: the head of MoveEye keeps up)
 var mover_wheels: Array = []
+var fahrwerk := "raupen"              # 20.12.2026: «Fahrwerk» des Movers: «raupen» (wie bisher) | «6rad» (mover_fahrwerk.gd)
+var mover_fw = null                   # mover_fahrwerk.gd (gebaut beim ersten «6rad»)
+var chassis_raupen: Node3D            # die Raupen-Variante (Teil von chassis)
+var mast_foot := 0.0                  # wo die Stange unten endet (über dem Boden): 0 = Boden (Raupen), 6 Räder = oben auf dem Rumpf
 var mover_dist := 0.0
 var _drive_t := 0.0
 var head_pitch: Node3D
@@ -1661,26 +1665,29 @@ func set_mast(h: float) -> void:
 	if head != null:
 		head.position.y = mast_h
 	if mast_pole != null:
-		mast_pole.scale = Vector3(1, mast_h, 1)
-		mast_pole.position = Vector3(0, -mast_h / 2.0, 0)
+		var pl := maxf(0.01, mast_h - mast_foot)
+		mast_pole.scale = Vector3(1, pl, 1)
+		mast_pole.position = Vector3(0, -pl / 2.0, 0)
 
 
 func _build_chassis() -> void:
 	"""the mover: a small tracked vehicle under the pole (only seen when «Mover simulieren» is on)"""
 	chassis = Node3D.new()
 	rig.add_child(chassis)
+	chassis_raupen = Node3D.new()                        # 20.12.2026: Raupen als eigener Teil (Einstellung «Fahrwerk»)
+	chassis.add_child(chassis_raupen)
 	var wheel := CylinderMesh.new()
 	wheel.top_radius = 0.07
 	wheel.bottom_radius = 0.07
 	wheel.height = 0.16
 	wheel.radial_segments = 10
-	add_mesh(chassis, box(0.62, 0.16, 0.78), Vector3(0, 0.2, 0), mat(Color(0.25, 0.27, 0.22)), "caravan")
+	add_mesh(chassis_raupen, box(0.62, 0.16, 0.78), Vector3(0, 0.2, 0), mat(Color(0.25, 0.27, 0.22)), "caravan")
 	for sx in [-1.0, 1.0]:
-		add_mesh(chassis, box(0.14, 0.2, 0.9), Vector3(sx * 0.37, 0.11, 0), mat(Color(0.08, 0.08, 0.08)), "stone")     # track
+		add_mesh(chassis_raupen, box(0.14, 0.2, 0.9), Vector3(sx * 0.37, 0.11, 0), mat(Color(0.08, 0.08, 0.08)), "stone")     # track
 		for k in range(4):
-			var wm: MeshInstance3D = add_mesh(chassis, wheel, Vector3(sx * 0.37, 0.1, -0.3 + k * 0.2), mat(Color(0.45, 0.45, 0.47)), "stone", Vector3(0, 0, PI / 2))
+			var wm: MeshInstance3D = add_mesh(chassis_raupen, wheel, Vector3(sx * 0.37, 0.1, -0.3 + k * 0.2), mat(Color(0.45, 0.45, 0.47)), "stone", Vector3(0, 0, PI / 2))
 			mover_wheels.append(wm)
-	add_mesh(chassis, box(0.3, 0.06, 0.08), Vector3(0, 0.3, -0.36), mat(Color(0.9, 0.55, 0.1)), "tent")       # front mark
+	add_mesh(chassis_raupen, box(0.3, 0.06, 0.08), Vector3(0, 0.3, -0.36), mat(Color(0.9, 0.55, 0.1)), "tent")       # front mark
 	chassis.visible = mover_on
 
 
@@ -1792,6 +1799,35 @@ func set_mover(on: bool) -> void:
 		chassis.visible = on
 	if not on and rig != null:
 		mover_home()
+
+
+func set_fahrwerk(v: String) -> void:
+	"""20.12.2026: Einstellung «Fahrwerk» (Mover): «raupen» | «6rad»"""
+	fahrwerk = "6rad" if v == "6rad" else "raupen"
+	_settings_dirty = true
+	_fahrwerk_tick(0.0)
+
+
+func _fahrwerk_tick(dt: float) -> void:
+	"""das gewählte Fahrwerk zeigen; 6 Räder: Räder / Wippen / Rumpf folgen dem Boden (mover_fahrwerk.gd)"""
+	if chassis_raupen == null:
+		return
+	var six := fahrwerk == "6rad"
+	if chassis_raupen.visible == six:
+		chassis_raupen.visible = not six
+		if six and mover_fw == null:
+			mover_fw = preload("res://scripts/mover_fahrwerk.gd").new(self)
+			mover_fw.build()
+		if mover_fw != null:
+			mover_fw.root.visible = six
+		if not six:
+			mast_foot = 0.0
+			set_mast(mast_h)
+		elif mover_fw != null:
+			mover_fw.tick(0.0, true)
+			return
+	if six and mover_fw != null:
+		mover_fw.tick(dt)
 
 
 var _pad_l := 0.0
@@ -2784,6 +2820,7 @@ func _process(dt: float) -> void:
 	if dataset != null and dataset.servo != null:
 		step *= 8.0                                      # the pictures: no need to wait for the slow servo
 	_drive(dt)
+	_fahrwerk_tick(dt)
 	var y0: float = head.rotation.y
 	var x0: float = head_pitch.rotation.x
 	var sreal: bool = realism != null and realism.servo_real
@@ -4490,7 +4527,7 @@ func restart_args() -> PackedStringArray:
 
 
 const KEEP := ["servo_typ", "pad_auto", "pad_sens", "pad_inv_y", "pad_swap", "pad_rumble", "colors_on", "seasons_on", "pad_dead", "pad_center", "show_laser", "game_max", "tunnel_host", "tunnel_code", "tunnel_on", "cam_fx", "cam_fy", "calendar_on", "ort_env", "ort_hide", "ort_cars", "ort_forest", "ort_camp", "game_rescue", "game_teamgoal", "game_teams", "world_cloth", "world_smoke", "world_fireflies", "lamp_share", "cloud_shadows", "gusts", "look_at_light", "game_goal", "sound_on", "night_gain", "ir_range", "game_mode", "game_lives", "game_items", "game_cones", "game_noise", "game_stones", "game_powers", "game_spectate", "game_photos", "game_fx_laser", "game_fx_paint", "game_fx_flash", "game_tap", "game_learn_miss", "game_learn_report", "game_learn_paths", "game_blind_bonus", "game_hides", "game_decoy", "game_night", "game_events", "game_checkpoints", "game_tasks", "game_autohandicap", "game_random", "lens_noise", "lens_vignette", "lens_drops", "insects_on", "game_minutes", "game_level", "game_quality", "game_guard", "eco_idle", "autostart_min", "autostart_mwpc", "autostart_lock", "last_scene", "fp_spot", "szene_spot", "bt_spot", "bt_bed", "bt_season", "bt_free", "bt_events", "bt_mount", "bt_bag", "bt_stove", "bt_wall", "bt_orient", "bt_marks", "bt_visited", "auto_update", "dev_updates", "news_seen", "news_popup", "show_zones3d", "show_det3d", "fauna_on", "twin", "ui_simple", "ui_icons", "ui_icons_pick", "start_groups", "mine_mig", "auto_visitors", "daily_life", "real_weather", "real_time", "night_weather", "surprise_on", "mix", "visit_rate", "max_visitors", "visitor_speed", "flee_light", "flee_sound", "privat_on", "gaeste_auto",
-		"avoid_on", "grafik_mode", "cam_wippen", "foto_tex", "reduce_motion", "tour_auto", "blinki_on", "quality", "view_scale", "win_fps", "auto_perf", "meadow_on", "season", "mover_on", "mover_max", "ex_speed", "ex_ptempo", "ex_schnell", "ex_figur", "ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_rucksack", "ex_kraft_echt", "ex_ort", "ex_startpunkte", "legende_an", "legende_ort", "mast_h", "patrol_judge", "map_on", "map_size", "map_span", "live_on", "live_cam", "live_size", "ort_lat", "ort_lon", "ort_name", "weather", "wind", "ambient", "moon", "moon_auto", "cam1_yaw", "stream_last", "game_bots", "game_tutorial", "game_daily", "game_ghost", "game_heart", "game_botguard", "kids_on", "kids_ask", "kids_thief", "kids_scary", "kids_laser", "kids_sound", "kids_stars", "dev_area", "news_links"]
+		"avoid_on", "grafik_mode", "cam_wippen", "foto_tex", "reduce_motion", "tour_auto", "blinki_on", "quality", "view_scale", "win_fps", "auto_perf", "meadow_on", "season", "mover_on", "mover_max", "fahrwerk", "ex_speed", "ex_ptempo", "ex_schnell", "ex_figur", "ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_rucksack", "ex_kraft_echt", "ex_ort", "ex_startpunkte", "legende_an", "legende_ort", "mast_h", "patrol_judge", "map_on", "map_size", "map_span", "live_on", "live_cam", "live_size", "ort_lat", "ort_lon", "ort_name", "weather", "wind", "ambient", "moon", "moon_auto", "cam1_yaw", "stream_last", "game_bots", "game_tutorial", "game_daily", "game_ghost", "game_heart", "game_botguard", "kids_on", "kids_ask", "kids_thief", "kids_scary", "kids_laser", "kids_sound", "kids_stars", "dev_area", "news_links"]
 var _settings_dirty := false
 
 

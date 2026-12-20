@@ -389,6 +389,8 @@ func _register_controls() -> void:
 	main.add_control("toggle", "pad_rumble", "Vibration (erwischt, Treffer, Alarm, die Kamera sieht dich)", func(): return main.pad_rumble, func(v): main.pad_rumble = bool(v), "Mover", {"sub": "Controller"})
 	main.add_control("slider", "explore_speed", "Tempo beim Erkunden (Shift / A = schneller)", func(): return main.ex_speed, func(v): if main.explore != null: main.explore.set_speed(v), "Mover", {"min": 0.5, "max": 10.0, "step": 0.1, "unit": "m/s"})   # 13.11.2026: bis 10 m/s, bleibt gespeichert (main.ex_speed)
 	main.add_control("slider", "mover_max", "Höchstgeschwindigkeit des Movers", func(): return main.mover_max, func(v): main.mover_max = v, "Mover", {"min": 0.2, "max": 2.0, "step": 0.1, "unit": "m/s"})
+	main.add_control("select", "fahrwerk", "Fahrwerk des Movers", func(): return main.fahrwerk, func(v): main.set_fahrwerk(str(v)), "Mover",
+			{"options": preload("res://scripts/mover_fahrwerk.gd").optionen()})   # 20.12.2026: Raupen / 6 Räder mit Wippen
 	main.add_control("button", "mover_home", "Mover zurück an den Startplatz", null, func(): main.mover_home(), "Mover")
 	main.add_control("toggle", "door", "Wohnwagentür offen", func(): return main.door_open, func(v): main.set_door(v), "Sensoren")
 	main.add_control("toggle", "gas", "Gas / Rauch", func(): return main.gas_on, func(v): main.set_gas(v), "Sensoren")

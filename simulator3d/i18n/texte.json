@@ -3405,6 +3405,12 @@
   "it": "5.4 (versione precedente)",
   "rm": "5.4 (versiun pli veglia)"
  },
+ "6 Räder mit Wippen (geländegängig)": {
+  "en": "6 wheels on rockers (off-road)",
+  "fr": "6 roues sur balanciers (tout-terrain)",
+  "it": "6 ruote su bilancieri (fuoristrada)",
+  "rm": "6 rodas cun balantschins (per terren grev)"
+ },
  "6 Segmente": {
   "en": "6 segments",
   "fr": "6 segments",
@@ -19787,6 +19793,12 @@
   "fr": "Vue du conducteur",
   "it": "Vista del conducente",
   "rm": "Vista dal manischunz"
+ },
+ "Fahrwerk des Movers": {
+  "en": "Mover chassis",
+  "fr": "Train de roulement du Mover",
+  "it": "Telaio del Mover",
+  "rm": "Mecanissem da rodar dal Mover"
  },
  "Fahrwerk und Befestigung noch nicht festgelegt": {
   "en": "chassis and mounting not decided yet",
@@ -42755,6 +42767,12 @@
   "fr": "Pièce (intérieur)",
   "it": "Stanza (interno)",
   "rm": "Stanza (endadens)"
+ },
+ "Raupen (wie bisher)": {
+  "en": "Tracks (as before)",
+  "fr": "Chenilles (comme avant)",
+  "it": "Cingoli (come finora)",
+  "rm": "Rubas da chadaina (sco fin ussa)"
  },
  "Raupengang": {
   "en": "Caterpillar gait",
