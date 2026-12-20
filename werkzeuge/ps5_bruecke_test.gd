@@ -332,7 +332,7 @@ func _lauf() -> void:
 	ok("installiert: derselbe Knopf heisst «chiaki-ng starten»", bc.text == T.t("chiaki-ng starten") and "\n".join(h3.chiaki_zeilen()).contains(T.t("chiaki-ng: installiert")))
 	bc.pressed.emit()
 	await _warte(func(): return FileAccess.file_exists(dir + "/flatpak_args"), 4.0)
-	ok("starten: flatpak run io.github.streetpea.chiaki-ng", FileAccess.get_file_as_string(dir + "/flatpak_args").strip_edges() == "run io.github.streetpea.chiaki-ng"
+	ok("starten: flatpak run io.github.streetpea.Chiaki4deck", FileAccess.get_file_as_string(dir + "/flatpak_args").strip_edges() == "run io.github.streetpea.Chiaki4deck"
 			and h3.chiaki_pid > 0 and "\n".join(h3.chiaki_zeilen()).contains(T.t("chiaki-ng: läuft")))
 	var cp: int = h3.chiaki_pid
 	bc.pressed.emit()

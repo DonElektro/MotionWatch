@@ -57,7 +57,7 @@ selbst ein (nur aus dem signierten Paket), und in der Karte «PS5-Brücke» inst
 chiaki-ng über Flathub (der Dienst `moveeye-chiaki`, Fortschritt in der Karte); danach startet derselbe Knopf chiaki-ng. Die Karte
 zeigt auch «Controller-Recht: ok / fehlt». Koppeln mit der PS5 dann in chiaki-ng (Maus). Auf anderen Linux-PCs:
 
-1. **chiaki-ng** installieren (Flatpak «io.github.streetpea.chiaki-ng» oder AppImage von GitHub «streetpea/chiaki-ng») und wie
+1. **chiaki-ng** installieren (Flatpak «io.github.streetpea.Chiaki4deck» oder AppImage von GitHub «streetpea/chiaki-ng») und wie
    oben in Abschnitt 1 mit der PS5 koppeln.
 2. **udev-Regel einrichten** (einmal, mit sudo – MoveEye selbst macht das nie). Im Simulator-Ordner:
 
@@ -92,6 +92,6 @@ Prüfung auf dem HP (meldet Sitzungsart, Rechte auf /dev/uinput, Pakete, Bild): 
 - **Touchpad-Klick:** Die eingebaute Zuordnung von SDL (die chiaki-ng nutzt) kennt für diesen Controller keinen Touchpad-Knopf.
   Er kommt als zusätzliche Taste (b13) an; falls chiaki-ng ihn nicht nimmt, chiaki-ng mit dieser Umgebungsvariable starten:
   `SDL_GAMECONTROLLERCONFIG="030000004c050000cc09000011810000,PS4 Controller,a:b0,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b10,leftshoulder:b4,leftstick:b11,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:a5,rightx:a3,righty:a4,start:b9,touchpad:b13,x:b3,y:b2,platform:Linux,"`
-- **chiaki-ng als Flatpak sieht den Controller nicht:** `flatpak override --user --device=all io.github.streetpea.chiaki-ng`.
+- **chiaki-ng als Flatpak sieht den Controller nicht:** `flatpak override --user --device=all io.github.streetpea.Chiaki4deck`.
 - **Fenster auf einer anderen Arbeitsfläche / minimiert:** dann gibt X11 kein Bild – chiaki-ng sichtbar lassen.
 - **Schwarzes Bild:** die Brücke nimmt dann den Bildschirmbereich des Fensters (mss) – das Fenster nicht überdecken.

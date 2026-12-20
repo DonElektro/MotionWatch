@@ -6,7 +6,7 @@
 # und macht immer dasselbe:
 #   1. fehlt «flatpak»: apt-get install flatpak (nur dieses Paket)
 #   2. fehlt der Flathub-Remote (systemweit): flatpak remote-add --system --if-not-exists flathub <feste Adresse>
-#   3. flatpak install --system -y flathub io.github.streetpea.chiaki-ng   (ist es schon da: nichts)
+#   3. flatpak install --system -y flathub io.github.streetpea.Chiaki4deck   (ist es schon da: nichts)
 # Fortschritt: /run/moveeye-chiaki/status.json (gehört root, für alle lesbar; nur feste Wörter) - der Simulator zeigt ihn.
 # Protokoll: Zeilen «chiaki: …» in /var/log/moveeye-hp-update.log (StandardOutput des Dienstes). Koppeln mit der PS5 macht der
 # Besitzer selbst in chiaki-ng. Kein sudo, keine polkit-Regel, kein Passwort. Schutz vor Schleifen wie hp_aus.sh: /run ist
@@ -15,7 +15,7 @@ set -u
 # nur zum Prüfen änderbar (hp_update_test.sh; systemd startet ohne diese Variablen)
 WUNSCH_DIR="${MW_CHIAKI_DIR:-/run/moveeye-spiel}"
 STATUS_DIR="${MW_CHIAKI_STATUS_DIR:-/run/moveeye-chiaki}"
-APP="io.github.streetpea.chiaki-ng"
+APP="io.github.streetpea.Chiaki4deck"
 FLATHUB="https://dl.flathub.org/repo/flathub.flatpakrepo"
 ALT_S=120
 
@@ -63,8 +63,10 @@ if ! flatpak remotes --system --columns=name 2>/dev/null | grep -qx flathub; the
 fi
 status laden 1
 log "flatpak install --system flathub $APP (kann einige Minuten dauern)"
-timeout 2400 flatpak install --system -y --noninteractive flathub "$APP" >/dev/null 2>&1
+AUS=$(timeout 2400 flatpak install --system -y --noninteractive flathub "$APP" 2>&1 | tail -n 5)   # Besitzer 20.12.2026: Fehler ins Protokoll
 if installiert; then
 	log "chiaki-ng installiert"; status fertig 1; exit 0
 fi
-log "FEHLER: chiaki-ng nicht installiert"; status fehler_laden 0; exit 1
+log "FEHLER: chiaki-ng nicht installiert"
+printf '%s\n' "$AUS" | tr -cd '[:print:]\n' | while IFS= read -r z; do [ -n "$z" ] && log "flatpak: ${z:0:200}"; done
+status fehler_laden 0; exit 1

@@ -627,11 +627,11 @@ func _tick_zustand() -> void:
 # (flatpak run …, als Benutzer des Kiosks; Openbox gibt dem neuen Fenster den Fokus). Koppeln mit der PS5 macht der Besitzer in
 # chiaki-ng. Dazu «Controller-Recht»: ist die udev-Regel 60-moveeye-ps5-bruecke.rules eingerichtet (kommt mit dem Update)?
 # Windows: nichts davon. Test: MWSIM_PS5_HP_WURZEL = Ersatz-Wurzel für alle Pfade (werkzeuge/ps5_bruecke_test.gd).
-const CHIAKI_APP := "io.github.streetpea.chiaki-ng"
+const CHIAKI_APP := "io.github.streetpea.Chiaki4deck"
 const ENV_WURZEL := "MWSIM_PS5_HP_WURZEL"
 const CHIAKI_WUNSCH := "/run/moveeye-spiel/chiaki_installieren"
 const CHIAKI_STATUS := "/run/moveeye-chiaki/status.json"
-const CHIAKI_FLATPAK := "/var/lib/flatpak/app/io.github.streetpea.chiaki-ng/current"
+const CHIAKI_FLATPAK := "/var/lib/flatpak/app/io.github.streetpea.Chiaki4deck/current"
 const CHIAKI_NATIV := ["/usr/bin/chiaki-ng", "/usr/local/bin/chiaki-ng", "/usr/bin/chiaki", "/usr/local/bin/chiaki"]
 const FLATPAK_BIN := ["/usr/bin/flatpak", "/usr/local/bin/flatpak"]
 const UINPUT_REGEL := "/etc/udev/rules.d/60-moveeye-ps5-bruecke.rules"

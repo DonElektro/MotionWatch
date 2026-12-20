@@ -1,8 +1,12 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 20.12.2026 · Version **3.111.0** · MoveEye **5.11.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 20.12.2026 · Version **3.112.0** · MoveEye **5.14.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.112.0 (real-sim3112, 20.12.2026): chiaki-ng mit richtigem Flathub-Namen
+
+- Flathub-ID von chiaki-ng ist `io.github.streetpea.Chiaki4deck` (nicht `io.github.streetpea.chiaki-ng`): `hp_chiaki.sh`, `scripts/ps5_bruecke.gd` (CHIAKI_APP, CHIAKI_FLATPAK), LIESMICH, Tests. `hp_chiaki.sh` schreibt bei Fehler die letzten 5 Zeilen von flatpak ins Protokoll (Besitzer 20.12.2026).
 
 ## NEU 3.111.0 (wt-sim-gehaeuse, 20.12.2026): Kopfkamera ohne eigenes Gehäuse, HP richtet PS5-Brücke selbst ein
 

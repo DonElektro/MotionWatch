@@ -225,7 +225,7 @@ cat > "$W/flatpak_ersatz" <<EOF
 #!/bin/bash
 echo "flatpak \$*" >> "$W/caufrufe"
 case "\$1" in
-	info) [ "\$2" = --system ] && [ "\$3" = io.github.streetpea.chiaki-ng ] && [ -e "$CZ/installiert" ] ;;
+	info) [ "\$2" = --system ] && [ "\$3" = io.github.streetpea.Chiaki4deck ] && [ -e "$CZ/installiert" ] ;;
 	remotes) [ -e "$CZ/flathub" ] && echo flathub; exit 0 ;;
 	remote-add) touch "$CZ/flathub" ;;
 	install) [ -e "$CZ/flathub" ] || exit 1; [ -n "\${MW_T_INSTALL_FEHLT:-}" ] || touch "$CZ/installiert" ;;
@@ -254,7 +254,7 @@ echo 'rm -rf / ; flathub boese' > "$W/spiel/chiaki_installieren"; chiaki; rc=$?
 [ $rc -eq 0 ] && [ "$(cst)" = "fertig True" ] && [ ! -e "$W/spiel/chiaki_installieren" ] \
 	&& grep -qx "apt-get install -y -q --no-install-recommends -o DPkg::Lock::Timeout=300 flatpak" "$W/caufrufe" \
 	&& grep -qx "flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo" "$W/caufrufe" \
-	&& grep -qx "flatpak install --system -y --noninteractive flathub io.github.streetpea.chiaki-ng" "$W/caufrufe" \
+	&& grep -qx "flatpak install --system -y --noninteractive flathub io.github.streetpea.Chiaki4deck" "$W/caufrufe" \
 	&& ! grep -q "boese\|rm -rf" "$W/caufrufe" \
 	&& ok "Wunsch: flatpak (apt), Flathub (feste Adresse), chiaki-ng installiert, Status «fertig»; der Inhalt des Wunschs wird nie gelesen" \
 	|| { fehler "Installation"; cat "$W/caufrufe" "$W/chiaki.log"; cat "$CS/status.json"; }

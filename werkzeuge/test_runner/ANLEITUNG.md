@@ -177,7 +177,7 @@ Besitzer 20.12.2026 («Befehle eintippen auf dem HP geht sehr schlecht»). Kommt
 - **Knopf «chiaki-ng installieren»** (Karte «PS5-Brücke» im Simulator): legt nur die leere Wunsch-Datei
   `/run/moveeye-spiel/chiaki_installieren` an. `moveeye-chiaki.path` startet `moveeye-chiaki.service` (root, `hp_chiaki.sh`):
   fehlt `flatpak`, apt-get install flatpak; Flathub systemweit (feste Adresse); `flatpak install --system flathub
-  io.github.streetpea.chiaki-ng`. Immer dasselbe, keine Angaben; es zählt nur der Dateiname (Verknüpfungen / alte Wünsche ohne
+  io.github.streetpea.Chiaki4deck`. Immer dasselbe, keine Angaben; es zählt nur der Dateiname (Verknüpfungen / alte Wünsche ohne
   Wirkung). Fortschritt: `/run/moveeye-chiaki/status.json` (root, für alle lesbar), Protokoll: `/var/log/moveeye-hp-update.log`
   (Zeilen «chiaki: …»). Danach heisst der Knopf «chiaki-ng starten» (flatpak run, als Benutzer des Kiosks). Koppeln mit der PS5
   in chiaki-ng (Maus).

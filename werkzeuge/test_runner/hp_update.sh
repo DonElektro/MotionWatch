@@ -66,7 +66,7 @@
 # geprüft: ausser Kommentaren genau die eine erwartete Zeile - kein RUN, kein MODE, kein GROUP), dazu
 # /etc/modules-load.d/moveeye-uinput.conf, modprobe uinput, udevadm reload + trigger (/dev/uinput für den Benutzer am Bildschirm,
 # uaccess). (b) Knopf «chiaki-ng installieren» im Simulator: hp_chiaki.sh mit moveeye-chiaki.path / .service (leere Wunsch-Datei
-# chiaki_installieren im Ordner des Kiosks -> der Dienst installiert als root flatpak, Flathub und io.github.streetpea.chiaki-ng;
+# chiaki_installieren im Ordner des Kiosks -> der Dienst installiert als root flatpak, Flathub und io.github.streetpea.Chiaki4deck;
 # immer dasselbe, keine Angaben; Fortschritt in /run/moveeye-chiaki/status.json, Protokoll hier). Kein sudo, keine polkit-Regel.
 # Einstellungen: /etc/moveeye-hp-update.conf (SIMULATOR=nein: den Simulator nicht ersetzen). Protokoll: /var/log/moveeye-hp-update.log
 set -u
@@ -701,7 +701,7 @@ chiaki_dienst() {   # HP_FASSUNG 10: Knopf «chiaki-ng installieren» - Pfad-Ein
 	cat > "$tmp" <<EOF
 # MoveEye: chiaki-ng installieren (Knopf «chiaki-ng installieren» in der Karte «PS5-Brücke»; moveeye-hp-update). Startet nur über
 # moveeye-chiaki.path (leere Wunsch-Datei des Kiosks: es zählt nur der Dateiname) oder von Hand; nimmt keine Angaben an und macht
-# immer dasselbe (hp_chiaki.sh: flatpak, Flathub, io.github.streetpea.chiaki-ng). Ohne ProtectSystem: apt / flatpak schreiben
+# immer dasselbe (hp_chiaki.sh: flatpak, Flathub, io.github.streetpea.Chiaki4deck). Ohne ProtectSystem: apt / flatpak schreiben
 # nach /usr, /etc und /var/lib/flatpak. Kein Startlimit: das Skript bremst selbst (1 s pro Lauf).
 [Unit]
 Description=MoveEye: chiaki-ng installieren (Knopf im Simulator)
