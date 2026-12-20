@@ -89,6 +89,7 @@ var _w := {}
 var _person = null
 var _haken_an := false
 var _y0 := 0.0
+var test_eingabe = null                           # tests: (vor, rechts) instead of the figure's input
 
 
 # ---- the frame of the cave (static: also for the test without a scene) ----------------------------------------------------
@@ -155,7 +156,7 @@ func _process(dt: float) -> void:
 	_stein_tick(dt)
 	_figur_tick()
 	if modus == "fahren" and robo != null:
-		robo.eingabe = _person.cmd if _person != null else Vector2.ZERO
+		robo.eingabe = test_eingabe if test_eingabe is Vector2 else (_person.cmd if _person != null else Vector2.ZERO)
 	_hud_tick()
 
 
@@ -242,6 +243,7 @@ func _bauen() -> void:
 	platte_ziel = 0.0
 	_aussen()
 	_clip(true)
+	_ui_basis()
 
 
 func abbauen() -> void:
@@ -1044,6 +1046,7 @@ func _zur_figur(meldung: bool) -> void:
 		robo.ins_labor()
 	modus = ""
 	_flug = {}
+	test_eingabe = null
 	scharf = false
 	_panel_zu()
 	_hud_zu()
@@ -1203,6 +1206,7 @@ func _panel_fuellen() -> void:
 	var gm: GridContainer = _w["modelle"]
 	gm.columns = 3 if klein and s.x > 520 else 2
 	for c in gm.get_children():
+		gm.remove_child(c)                               # (at once: the new buttons keep their names)
 		c.queue_free()
 	for e in RL.modell_liste():
 		var id := str(e[0])
@@ -1222,6 +1226,7 @@ func _panel_fuellen() -> void:
 		gm.add_child(b)
 	var gg: HFlowContainer = _w["gaenge"]
 	for c in gg.get_children():
+		gg.remove_child(c)
 		c.queue_free()
 	if robo != null:
 		for g in robo.gaenge():
@@ -1336,8 +1341,7 @@ func control(d: Dictionary) -> Dictionary:
 		"los":
 			losfahren()
 		"fahren":
-			if robo != null:
-				robo.eingabe = Vector2(float(d.get("v", 0.0)), float(d.get("r", 0.0)))
+			test_eingabe = Vector2(float(d.get("v", 0.0)), float(d.get("r", 0.0))) if d.has("v") else null
 		"zurueck":
 			zurueck()
 	return info()

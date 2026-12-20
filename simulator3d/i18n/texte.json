@@ -13689,6 +13689,12 @@
   "it": "La nicchia nella roccia",
   "rm": "La nischa en il grip"
  },
+ "Die Felsplatte senkt sich wieder": {
+  "en": "The rock slab lowers again",
+  "fr": "La dalle de roche redescend",
+  "it": "La lastra di roccia si abbassa di nuovo",
+  "rm": "La platta da crap sa sbassa puspè"
+ },
  "Die Felswand ist steil. Oben steht ein Steinbock.": {
   "en": "The rock face is steep. An ibex is standing at the top.",
   "fr": "La paroi est raide. Un bouquetin se tient en haut.",
@@ -16529,6 +16535,12 @@
   "it": "Con il binocolo vedi l'asse del pavimento enorme e vicinissima: una fessura sottile che non segue le venature. L'asse si solleva - sotto c'è uno scomparto piatto. Dentro, avvolti in tela cerata come i pezzi di carta: una vecchia moneta e il resto di una pagina di diario. Ci si legge solo: «… leggila con il sole.»",
   "rm": "Tras il binocul vesas ti la platta dal fund gronda e datiers: ina fina fuga che na correspunda betg a las vainas. La platta sa lascha auzar - sutvart in scumpart plat. Lien, envolvì en taila tschirada sco ils tocs da la charta: ina veglia munaida ed il rest d'ina pagina dal diari. Sin el stat mo pli: «… legia ella cun il sulegl.»"
  },
+ "Durch den Felsgang ins Labor …": {
+  "en": "Through the rock tunnel into the lab …",
+  "fr": "Par le couloir rocheux jusqu’au labo …",
+  "it": "Attraverso il cunicolo nella roccia fino al laboratorio …",
+  "rm": "Tras il pass da crap en il labor …"
+ },
  "Durch den Spalt im Fels hast du den See hinter dem Grat schon gesehen.": {
   "en": "Through the gap in the rock you have already seen the lake behind the ridge.",
   "fr": "Par la fente dans la roche, tu as déjà vu le lac derrière l'arête.",
@@ -17351,6 +17363,12 @@
   "it": "Un tronco lungo e dritto – portato dall'acqua e asciutto.",
   "rm": "In bist lung e dretg – sbattì a riva e sitg.",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Ein leises Klicken im Fels … die Felsplatte hebt sich": {
+  "en": "A quiet click in the rock … the rock slab rises",
+  "fr": "Un léger déclic dans la roche … la dalle se soulève",
+  "it": "Un leggero clic nella roccia … la lastra si solleva",
+  "rm": "In clic quiet en il crap … la platta s’auza"
  },
  "Ein Level für alles: Abenteuer, Spielbereich und Entdecken zählen zusammen (%d aus dem Abenteuer).": {
   "en": "One level for everything: adventure, play area and discoveries count together (%d from the adventure).",
@@ -19781,6 +19799,12 @@
   "fr": "Conduire",
   "it": "Guidare",
   "rm": "Manischar"
+ },
+ "Fahren: W A S D / Stick · {taste} = zurück zur Figur": {
+  "en": "Drive: W A S D / stick · {taste} = back to the figure",
+  "fr": "Conduire : W A S D / stick · {taste} = retour au personnage",
+  "it": "Guidare: W A S D / stick · {taste} = torna alla figura",
+  "rm": "Manar: W A S D / stick · {taste} = enavos tar la figura"
  },
  "Fahrersicht": {
   "en": "Driver's view",
@@ -27209,6 +27233,12 @@
   "it": "Sentiero d'alta quota ovest",
   "rm": "Senda d'autezza vest"
  },
+ "Höhle": {
+  "en": "Cave",
+  "fr": "Grotte",
+  "it": "Grotta",
+  "rm": "Cuvel"
+ },
  "höhle": {
   "en": "cave",
   "fr": "grotte",
@@ -34065,6 +34095,12 @@
   "it": "Il telo della tenda allentato e i gagliardetti sventolano al vento (effetto dopo il cambio di scena)",
   "rm": "Tenda lucca e bandierinas sgulatschan en il vent (fa effect suenter la midada da scena)"
  },
+ "Losfahren": {
+  "en": "Drive off",
+  "fr": "Démarrer",
+  "it": "Partire",
+  "rm": "Partir"
+ },
  "Loslassen = zur Mitte": {
   "en": "Release = back to centre",
   "fr": "Relâcher = retour au centre",
@@ -36359,6 +36395,12 @@
   "fr": "Modèle sans squelette / animations / repères",
   "it": "Modello senza scheletro / animazioni / parametri",
   "rm": "Model senza skelet / moviments / cifras"
+ },
+ "Modell wählen, Gangart, losfahren – alles Weitere im grossen Roboter-Labor.": {
+  "en": "Choose a model and gait, drive off – everything else is in the big robot lab.",
+  "fr": "Choisir le modèle, l’allure, démarrer – tout le reste dans le grand labo robot.",
+  "it": "Scegli modello e andatura, parti – tutto il resto nel grande laboratorio robot.",
+  "rm": "Tscherner il model, il pass, partir – tut il rest en il grond labor da robots."
  },
  "Module an den Wänden": {
   "en": "Modules on the walls",
@@ -43412,6 +43454,18 @@
   "it": "Laboratorio robot",
   "rm": "Labor dal robot"
  },
+ "Roboter-Labor in der Höhle": {
+  "en": "Robot lab in the cave",
+  "fr": "Labo robot dans la grotte",
+  "it": "Laboratorio robot nella grotta",
+  "rm": "Labor da robots en il cuvel"
+ },
+ "Roboter-Labor: Modell und Gangart wählen, dann «Losfahren»": {
+  "en": "Robot lab: choose model and gait, then «Drive off»",
+  "fr": "Labo robot : choisir le modèle et l’allure, puis « Démarrer »",
+  "it": "Laboratorio robot: scegli modello e andatura, poi «Partire»",
+  "rm": "Labor da robots: tscherner model e pass, lura «Partir»"
+ },
  "Roboter-Labor: Segment-Roboter mit Physik, Gelenken und Posen (nur am PC)": {
   "en": "Robot lab: segment robot with physics, joints and poses (PC only)",
   "fr": "Labo du robot : robot à segments avec physique, articulations et poses (PC seulement)",
@@ -48364,6 +48418,12 @@
   "fr": "Pierre arrivée à %d m de l'emplacement",
   "it": "Pietra arrivata a %d m dal posto",
   "rm": "Crap fin %d m da la plazza"
+ },
+ "Stein untersuchen": {
+  "en": "Examine the stone",
+  "fr": "Examiner la pierre",
+  "it": "Esamina la pietra",
+  "rm": "Examinar il crap"
  },
  "Steinadler": {
   "en": "Golden eagle",
@@ -55823,6 +55883,12 @@
   "it": "Replay – spazio/P: pausa · R: chiudere",
   "rm": "Repetiziun – spazi/P: pausa · R: serrar"
  },
+ "Wiese": {
+  "en": "Meadow",
+  "fr": "Prairie",
+  "it": "Prato",
+  "rm": "Prà"
+ },
  "Wiese mit Distanzmarken, Busch, Zelt, Auto, Baum – Verfolgen üben": {
   "en": "Meadow with distance markers, bush, tent, car, tree – practise tracking",
   "fr": "Pré avec repères de distance, buisson, tente, voiture, arbre – s’exercer au suivi",
@@ -57973,6 +58039,12 @@
   "it": "Ritorno alle impostazioni di fabbrica:",
   "rm": "Enavos als parameters da fabrica:"
  },
+ "Zurück bei der Figur – der Roboter steht wieder im Labor": {
+  "en": "Back with the figure – the robot is back in the lab",
+  "fr": "De retour au personnage – le robot est de nouveau au labo",
+  "it": "Di nuovo alla figura – il robot è di nuovo nel laboratorio",
+  "rm": "Enavos tar la figura – il robot è puspè en il labor"
+ },
  "Zurück im Mover – als Person gehen geht gerade nicht": {
   "en": "Back in the mover – walking as a person is not possible right now",
   "fr": "De retour dans le Mover – impossible de marcher en personne pour l’instant",
@@ -58051,6 +58123,12 @@
   "fr": "retour au personnage",
   "it": "ritorno al personaggio",
   "rm": "enavos tar la figura"
+ },
+ "Zurück zur Figur ({taste})": {
+  "en": "Back to the figure ({taste})",
+  "fr": "Retour au personnage ({taste})",
+  "it": "Torna alla figura ({taste})",
+  "rm": "Enavos tar la figura ({taste})"
  },
  "zurück zur Person": {
   "en": "back to the person",

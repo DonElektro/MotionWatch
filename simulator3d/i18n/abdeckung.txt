@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9726 (Stellen: 13515)
+Texte gesamt: 9739 (Stellen: 13543)
 Übersetzt: en 9726, fr 9726, it 9726, rm 9726
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 576 Stellen
 Nicht mehr im Code (noch in texte.json): 522
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36250, schlüssel 28759, keine Wörter 18763, index 12779, technisch 4712, doc 3346, einheit 403, log 245, html 214, englisch 153, stringname 137, pfad 130, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36342, schlüssel 28819, keine Wörter 18825, index 12809, technisch 4719, doc 3381, einheit 404, log 245, html 214, englisch 153, stringname 137, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -128,6 +128,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   news.gd                   29     1
   padmap.gd                 28    19
   power.gd                  28    10
+  hoehle_labor.gd           27     0
   devtool_spieltest.gd      27     0
   inhalte.gd                26    13
   main_status.gd            26    12
@@ -1361,8 +1362,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal_horror.gd:53  'offen'
   bergtal_horror.gd:72  'offen'
   bergtal_horror.gd:1294  'Fertig'
-  erkunden_hund.gd:1096  'offen'
-  erkunden_hund.gd:1128  'offen'
+  erkunden_hund.gd:1101  'offen'
+  erkunden_hund.gd:1133  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
   abenteuer_raetsel.gd:889  'Gegenstände: '
   abenteuer_rucksack.gd:218  'keine Wunschliste: '
@@ -1579,13 +1580,13 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_sachen.gd:640  'Zu'
   erkunden_figur.gd:18  'Ohne'
-  explore.gd:959  ' (automatisch von oben)'
-  explore.gd:966  ' (automatisch von oben)'
-  explore.gd:966  ' · schnell'
-  explore.gd:1082  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
+  explore.gd:963  ' (automatisch von oben)'
+  explore.gd:970  ' (automatisch von oben)'
+  explore.gd:970  ' · schnell'
+  explore.gd:1086  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
-  roboter_labor.gd:1461  'nie'
+  roboter_labor.gd:1500  'nie'
   feedback.gd:386  ' · TESTMODUS: geht nur an '
   feedback.gd:402  '\nLetzter Fehler · %s: %s'
   feedback.gd:437  '\n\nPaket: %s (%s) · Preis auf Anfrage'

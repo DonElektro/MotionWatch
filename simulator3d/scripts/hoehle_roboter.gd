@@ -70,7 +70,9 @@ func bauen(bt_, v: String, xf: Transform3D, g: String) -> void:
 	variante = RL.variante_aus(v)
 	holder = Node3D.new()
 	holder.name = "hoehle_roboter"
+	holder.top_level = true                           # the model places its joints in its own frame = the world (like in the lab)
 	bt.tal.add_child(holder)
+	holder.global_transform = Transform3D.IDENTITY
 	var r: Dictionary = RL.roboter_bauen(variante, RL.speicher_lesen(), holder, self, false)
 	model = r["model"]
 	bew = r["bew"]
@@ -129,9 +131,11 @@ func losfahren() -> void:
 	if sp.is_valid():
 		_old_iter = int(PhysicsServer3D.space_get_param(sp, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS))
 		PhysicsServer3D.space_set_param(sp, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS, MODELL.LOESER)
-	_patch_neu(true)
 	_einfrieren(false)
+	model.build(model.root_xf, {})                    # fresh joints (frozen bodies lose theirs in the physics server)
+	bew.apply(bew.pose(last_pose))
 	model.place(true)
+	_patch_neu(true)
 	_last_com = model.com()
 	bew.gang = gang
 
@@ -217,6 +221,39 @@ func _physics_process(dt: float) -> void:
 	bew.step(dt)
 	ki.vorne_neigen()
 	model.step(dt)
+	_boden_pruefen()
+
+
+func _boden_pruefen() -> void:
+	"""every step: the patch must lie under it (a new one at once when it left it); fell it through (a gap at the edge of the
+	patch, a hard jolt), it is put back onto the ground"""
+	var p := tal_pos()
+	if Vector2(p.x, p.z).distance_to(_patch_c) > PATCH_NEU or (hoehle != null and bool(hoehle.roboter_innen(p)) != _patch_innen):
+		_patch_neu(true)
+	if not innen and bt != null and p.y < bt.H(p.x, p.z) - 1.2:
+		versetzen(Transform3D(richtung_basis(), bt.W(Vector3(p.x, bt.H(p.x, p.z), p.z))))
+
+
+func richtung_basis() -> Basis:
+	var f := richtung()
+	return Basis(Vector3.UP, atan2(-f.z, f.x))
+
+
+func versetzen(xf: Transform3D) -> void:
+	"""den Roboter an einen anderen Ort stellen (Welt; die Physik läuft weiter) - der Boden unter ihm kommt gleich mit"""
+	if not gebaut():
+		return
+	var t: Vector3 = bt.V(xf.origin) if bt != null else xf.origin
+	if bt != null and not (hoehle != null and bool(hoehle.roboter_innen(t))):
+		var r := groesse() * 0.6 + 0.2                   # on a slope: the highest ground under it, a little above (no foot in it)
+		var top := -INF
+		for i in range(13):
+			var q := Vector2(t.x, t.z) + (Vector2.from_angle(TAU * float(i) / 12.0) * r if i > 0 else Vector2.ZERO)
+			top = maxf(top, bt.H(q.x, q.y))
+		xf.origin = bt.W(Vector3(t.x, top + 0.05, t.z))
+	model.root_xf = xf
+	model.place(true)
+	_patch_neu(true)
 
 
 func _process(dt: float) -> void:
