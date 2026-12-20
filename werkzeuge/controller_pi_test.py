@@ -13,6 +13,9 @@ nachgemachter /sys-Ordner mit Akku), der echte Lese-Faden (padpi_start) liest es
   5. Koppeln mit nachgemachtem bluetoothctl: gefunden, gekoppelt, vertraut, verbunden; die Adresse nie im Protokoll / in der Antwort;
      Entkoppeln entfernt ihn.
   6. Web-Skript (node --check), Karte in «Anzeigen & Tasten», Fenster-Teil, 5 Sprachen.
+  7. «🎮 An PS5 durchreichen» (Teil 639zzzzzzzzxp): Selbsttest; mit dem echten Lese-Faden PS + Options 1 s halten -> an (UDP-Pakete
+     an einen lokalen Empfänger auf 127.0.0.1: Format, Bitfeld, steigende Nummer, ~20/s, Stick sofort, Kopf still, Kombi nie im
+     Paket, Nummer ab Zeit in ms), nochmals -> aus; ohne «ps5» bleibt es aus; Simulator weg -> aus; Schlüssel nie in /api/padpi oder im Protokoll.
 
   python3 werkzeuge/controller_pi_test.py [--datei webcam_bewegung_X_Y_Z.py]
 """
@@ -81,6 +84,11 @@ def main():
         except Exception as e:
             r = "FEHLER %s: %s" % (type(e).__name__, e)
         ok(r == "ok", "padpi_selftest: " + str(r))
+        try:
+            r = ns["ps5pad_selftest"]()
+        except Exception as e:
+            r = "FEHLER %s: %s" % (type(e).__name__, e)
+        ok(r == "ok", "ps5pad_selftest: " + str(r))
 
         print("2) Lese-Faden mit nachgestelltem Gerät", flush=True)
         if not hasattr(os, "openpty") or ns.get("_pfc") is None:
@@ -161,6 +169,101 @@ def main():
             time.sleep(1.2)
             os.write(wfd, ev(A, ns["ABS_X"], 128) + ev(0, 0, 0)); time.sleep(0.3)
             ok(0.0 <= CFG["pan"] <= 100.0, "Grenzen: pan bleibt 0..100 (%.1f)" % CFG["pan"])
+            # 7a) PS5: the real reader, PS + Options held 1 s
+            import socket
+            PS5 = ns["PS5PAD"]
+            rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); rx.bind(("127.0.0.1", 0)); rx.settimeout(0.3)
+            KEY = "feedc0de12345678"
+            SIMd = ns["SIM"]
+            CFG.update(sim_on=True, sim_url="http://127.0.0.1:8765")
+            alive = {"run": True}
+
+            def sim_alive():                                    # stands in for SimLink.tick: good answers 10 x per second
+                while alive["run"]:
+                    SIMd.update(ok=True, t=time.time())
+                    if alive.get("ps5"):
+                        for h in ns["SIM_REPLY_HOOKS"]:
+                            h({"ps5": alive["ps5"]})
+                    time.sleep(0.1)
+            import threading
+            threading.Thread(target=sim_alive, daemon=True).start()
+
+            def combo():
+                os.write(wfd, ev(K, 0x13c, 1) + ev(K, 0x13b, 1) + ev(0, 0, 0)); time.sleep(1.3)
+                os.write(wfd, ev(K, 0x13c, 0) + ev(K, 0x13b, 0) + ev(0, 0, 0)); time.sleep(0.2)
+
+            def drain():                                        # what is waiting now (never blocks: packets come 20/s)
+                out = []
+                rx.setblocking(False)
+                try:
+                    while True:
+                        out.append(json.loads(rx.recv(600)))
+                except (BlockingIOError, socket.timeout):
+                    pass
+                finally:
+                    rx.settimeout(0.3)
+                return out
+            alive["ps5"] = None
+            for h in ns["SIM_REPLY_HOOKS"]:
+                h({})
+            combo()
+            ok(PS5["on"] is False and ns["padpi_state"]("de")["ps5"]["state"] == "na", "ohne «ps5»: Kombi lässt es aus, «nicht verfügbar»")
+            ok(any("PS5 bridge off" in x for x in logs) and ns["padpi_state"]("de")["msg"] == "PS5-Brücke aus", "Meldung «PS5-Brücke aus»")
+            alive["ps5"] = {"an": True, "bereit": True, "port": rx.getsockname()[1], "k": KEY, "fenster": True, "fps": 9.8}
+            time.sleep(0.3)
+            CFG.update(light_white="off")
+            p0 = (CFG["pan"], CFG["tilt"])
+            t_on = int(time.time() * 1000)
+            combo()
+            ok(PS5["on"] is True, "PS + Options 1 s -> an")
+            first = drain()
+            ok(bool(first) and t_on <= first[0]["n"] <= t_on + 5000, "Nummer beginnt bei der Zeit in ms (%s / %s)" % (first and first[0]["n"], t_on))
+            t0 = time.time(); time.sleep(1.0); pk = drain(); dt = time.time() - t0
+            ok(12 <= len(pk) / dt <= 40, "ohne Änderung ~20 Pakete/s (%.1f/s)" % (len(pk) / dt))
+            ok(all(p.get("v") == 1 and p.get("k") == KEY and set(p) == {"v", "k", "n", "lx", "ly", "rx", "ry", "l2", "r2", "b"} for p in pk),
+               "Paket-Format (v, k, n, Sticks, L2/R2, b)")
+            ok(all(pk[i]["n"] < pk[i + 1]["n"] for i in range(len(pk) - 1)), "laufende Nummer steigt")
+            ok(all(p["b"] == 0 for p in pk), "Kombi geht nicht hinaus (b = 0)")
+            st5 = ns["padpi_state"]("de")["ps5"]
+            ok(st5["state"] == "on" and "Pakete/s" in st5["line"] and st5["pps"] > 10, "Anzeige: " + st5["line"])
+            t1 = time.time()
+            os.write(wfd, ev(A, ns["ABS_RX"], 0) + ev(K, 0x133, 1) + ev(A, ns["ABS_HAT0X"], 1) + ev(A, 0x02, 255) + ev(0, 0, 0))
+            got = None
+            while time.time() - t1 < 1.0 and got is None:
+                try:
+                    q = json.loads(rx.recv(600))
+                    if q["rx"] < -0.9:
+                        got = q, time.time() - t1
+                except socket.timeout:
+                    break
+            ok(got is not None and got[1] < 0.1, "Änderung kommt sofort (%.0f ms)" % ((got[1] if got else 9) * 1000))
+            ok(got is not None and got[0]["b"] == (1 << 3) | (1 << 15) and got[0]["l2"] == 1.0,
+               "Bitfeld △ + → und L2 analog: %s" % (got and got[0]))
+            os.write(wfd, ev(K, 0x130, 1) + ev(K, 0x13d, 1) + ev(A, ns["ABS_X"], 0) + ev(0, 0, 0)); time.sleep(0.5)
+            ok(CFG["light_white"] == "off" and (CFG["pan"], CFG["tilt"]) == p0 and not CFG["track_person"] is None, "an: keine MoveEye-Aktion, Kopf still")
+            os.write(wfd, ev(K, 0x130, 0) + ev(K, 0x13d, 0) + ev(K, 0x133, 0) + ev(A, ns["ABS_X"], 128) + ev(A, ns["ABS_RX"], 128) +
+                     ev(A, ns["ABS_HAT0X"], 0) + ev(A, 0x02, 0) + ev(0, 0, 0))
+            t2 = time.time(); drain()
+            for i in range(60):                                 # stick wiggles fast: at most 125/s
+                os.write(wfd, ev(A, ns["ABS_RY"], 60 + (i % 2) * 120) + ev(0, 0, 0)); time.sleep(0.003)
+            burst = drain(); dtb = time.time() - t2
+            ok(len(burst) / dtb <= 130, "höchstens 125 Pakete/s (%.0f/s)" % (len(burst) / dtb))
+            os.write(wfd, ev(A, ns["ABS_RY"], 128) + ev(0, 0, 0))
+            ok(KEY not in json.dumps(ns["padpi_state"]("de")) and not any(KEY in x for x in logs), "Schlüssel nie im Zustand / Protokoll")
+            combo()
+            ok(PS5["on"] is False, "nochmals 1 s -> aus")
+            drain()
+            os.write(wfd, ev(K, 0x130, 1) + ev(0, 0, 0) + ev(K, 0x130, 0) + ev(0, 0, 0))
+            ok(warte(lambda: CFG["light_white"] == "on"), "aus: ✕ ist wieder Licht")
+            n_alt = PS5["n"]
+            combo(); ok(PS5["on"] is True, "wieder an")
+            again = drain()
+            ok(bool(again) and again[0]["n"] > n_alt and again[0]["n"] >= int(time.time() * 1000) - 3000,
+               "wieder an: Nummer neu ab Zeit in ms, grösser als vorher")
+            alive["run"] = False; SIMd["ok"] = False
+            ok(warte(lambda: PS5["on"] is False, 2.0), "Simulator weg -> selbst aus")
+            CFG["sim_on"] = False
+            rx.close()
             os.close(sfd)
             os.close(wfd)                                      # the controller is gone: the reader gets EIO
             ok(warte(lambda: PADPI["fd"] is None, 4.0), "Gerät weg -> nicht verbunden")
@@ -211,6 +314,19 @@ def main():
            "Familie: 403")
         ok(c.get("/api/padpi").status_code == 401, "ohne Anmeldung: 401")
         jf = (c.get("/api/padpi?lang=fr", headers=HA).get_json() or {}).get("t", {})
+        CFG.update(sim_on=True); ns["SIM"].update(ok=True, t=time.time())
+        for h in ns["SIM_REPLY_HOOKS"]:
+            h({"ps5": {"an": True, "bereit": True, "port": 8771, "k": "0badc0de0badc0de"}})
+        g5 = c.get("/api/padpi?lang=de", headers=HA)
+        j5 = g5.get_json() or {}
+        ok("0badc0de0badc0de" not in g5.get_data(as_text=True) and (j5.get("ps5") or {}).get("state") == "off",
+           "PS5: Zustand «aus» in /api/padpi, Schlüssel nicht in der Antwort")
+        ok("1 s" in (j5.get("ps5") or {}).get("help", ""), "PS5: Hilfe zur Kombi")
+        for h in ns["SIM_REPLY_HOOKS"]:
+            h({})
+        ok(((c.get("/api/padpi?lang=it", headers=HA).get_json() or {}).get("ps5") or {}).get("line") == "Inoltro alla PS5: non disponibile",
+           "PS5: ohne «ps5» nicht verfügbar (it)")
+        CFG.update(sim_on=False)
         ok(jf.get("Pair controller") == "Coupler la manette", "Texte französisch")
 
         print("5) Koppeln (nachgemachtes bluetoothctl)", flush=True)
@@ -270,6 +386,12 @@ def main():
         ok(ns["HELP_PAGE"].count('id="padpi-help"') == 2 and all('id="padpi-help"' in ns["HELP_X"].get(L, "") for L in ("fr", "it", "rm")),
            "Anleitung de / en / fr / it / rm")
         ok("nur ein Gerät" in ns["HELP_PAGE"] and "only" in ns["HELP_PAGE"], "Anleitung: DualSense merkt sich nur ein Gerät")
+        ok(ns["HELP_PAGE"].count('id="ps5pad-help"') == 2 and all('id="ps5pad-help"' in ns["HELP_X"].get(L, "") for L in ("fr", "it", "rm")),
+           "Anleitung PS5 de / en / fr / it / rm")
+        for L, w in (("de", "PS5-Brücke aus"), ("fr", "Pont PS5 désactivé"), ("it", "Ponte PS5 spento"), ("rm", "Punt PS5 deactivà"),
+                     ("en", "PS5 bridge off")):
+            ok(ns["tr"]("PS5 bridge off", L) == w, "PS5-Text %s: %s" % (L, w))
+        ok(".pp-ps5" in ns["PADPI_JS"] and "pp-ps5-line" in ns["PADPI_JS"], "Web: Zeile «Durchreichen an PS5»")
     finally:
         shutil.rmtree(home, ignore_errors=True)
     print("FEHLER: %d" % len(FEHLER) if FEHLER else "Alles ok")
