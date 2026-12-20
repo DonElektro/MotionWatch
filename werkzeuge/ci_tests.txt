@@ -98,6 +98,7 @@ kern | 4 | - | web | python3 werkzeuge/kopf_scroll_test.py | Kopf fährt beim Sc
 kern | 4 | - | web,update | python3 werkzeuge/werkskopie_test.py | Werkseinstellungen - Liste der Kopien mit Datum
 kern | 8 | - | programm,web | python3 werkzeuge/deutsch_luecken_test.py | Deutsche Lücken (keine englischen Texte im deutschen Web, /messages übersetzt)
 kern | 4 | - | web | python3 werkzeuge/durchklicken_laenge_test.py | Rundgang (durchklicken.py) Prüfung (g) «ZU LANG» (Besitzer 15.12.2026): Seite / offenes Fenster auf dem Handy länger als 3 Bildschirme (Grenze in durchklicken_grenzen.json) → «ZU LANG: /pfad x,y Bildschirme» + Block am Schluss, blockiert nicht; kurze Seite kein Fund
+kern | 5 | - | web,fenster | python3 werkzeuge/ruhige_anzeige_test.py | Ruhige Anzeige (5.12.0): Schnellschalter grau an ihrem Platz statt weg (Antippen = Grund), Mikrofon flackert 2 s -> bleibt, 12 s -> weg; Chips oben 10 s halten, kürzerer Text behält 10 s die Breite
 
 # --------------------------------------- kern-2 (Web allgemein: Mehr-Stil, Leiste, Fenster, Favoriten, Live-Bedienung)
 kern-4 | 8 | - | web | python3 werkzeuge/erststart_test.py | Erster Start ruhiger (Teil 639zzs - nie mehr als ein Hinweis gleichzeitig, Reihenfolge, neues Gerät ohne «Neu in dieser Version»)
