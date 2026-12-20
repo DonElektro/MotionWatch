@@ -2,10 +2,10 @@
 #@ Thema: hardware, pi-claude, programm
 #@ Einstieg: _ra_639zzzzzzzzx_controller_pi() (ROLE_HOOKS), _639zzzzzzzzx_routes() (ROUTE_HOOKS: /api/padpi (POST)), padpi_btn_ok(), padpi_map(),
 #@    padpi_set_map(); Haken-Listen PADPI_EVENT_HOOKS / PADPI_TICK_HOOKS / PADPI_WAIT_HOOKS / PADPI_LED_HOOKS / PADPI_CLOSE_HOOKS /
-#@    PADPI_STATE_HOOKS (für 639zzzzzzzzxp «An PS5 durchreichen»)
+#@    PADPI_STATE_HOOKS (für 639zzzzzzzzxp «An PS5 durchreichen»), PADPI_TK_HOOKS (Fenster-Karte, 639zzzzzzzzxq Tastatur an PS5)
 #@ Überschreibt: App._build_section (639zzzzzzzzv), rest_tick (390)
 #@ Startet: –
-#@ Tests: werkzeuge/controller_pi_test.py, padpi_selftest
+#@ Tests: werkzeuge/controller_pi_test.py, werkzeuge/ps5_quellen_test.py, padpi_selftest
 #@ Entscheide: PS5-Controller direkt am Pi, Schutz kommt in keiner Aktion vor (Besitzer 07.12.2026, Auftrag controller-pi)
 # ----------------------------------------------------------------------------
 # * Lesen: /dev/input/eventN des Treibers hid-playstation (Linux, Gruppe «input»), ohne das Paket evdev: struct input_event direkt,
@@ -74,6 +74,7 @@ PADPI_WAIT_HOOKS = []    # fn(moving) -> seconds for select() or None (the short
 PADPI_LED_HOOKS = []     # fn() -> key of PADPI_LED_COL or None (after «alarm», before protection on / off)
 PADPI_CLOSE_HOOKS = []   # fn(why) -> None: the controller is gone / closed
 PADPI_STATE_HOOKS = []   # fn(state, L) -> None: add fields to padpi_state (page + window)
+PADPI_TK_HOOKS = []      # fn(app, sbody) -> None: more rows in the window section «Game controller» (639zzzzzzzzxq: keyboard -> PS5)
 
 
 # ---- force feedback (struct ff_effect of linux/input.h, ctypes keeps the alignment of 32 and 64 bit) ----------------------------------
@@ -1030,6 +1031,11 @@ def _padpi_tk_panel(app, sbody):
             app.root.after(1500 if j["pairing"] or (j.get("ps5") or {}).get("state") == "on" else 4000, tick)
         except Exception:
             pass
+    for h in PADPI_TK_HOOKS:
+        try:
+            h(app, sbody)
+        except Exception as e:
+            log_event("sys", ("Window: game controller section: %s" % e)[:160])
     paint(s0)
     app.root.after(400, tick)
 
