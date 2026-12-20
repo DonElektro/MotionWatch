@@ -1,10 +1,12 @@
 #@ MoveEye – Teil 538: Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: erkennung, hardware, programm, web
-#@ Einstieg: PADVIEW_JS (in WEB_PAGE eingesetzt)
+#@ Einstieg: PADVIEW_JS (in WEB_PAGE eingesetzt); Listen für spätere Teile: window.pvExtra(id, q, first) (Knopf der Leiste), window.pvPadHook(fn)
+#@    (fn() true = gpTick ruht, mwPadOwn true), window.pvBar() (639zzzzzzzzxq «🎮 An PS5»)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: –
-#@ Entscheide: Vollbild-Ansicht für Handy und Tablet, nur Web (Wunsch Besitzer 29.10.2026)
+#@ Tests: werkzeuge/ps5_quellen_test.py
+#@ Entscheide: Vollbild-Ansicht für Handy und Tablet, nur Web (Wunsch Besitzer 29.10.2026); Knopf «🎮 An PS5» + virtueller Controller als einzige
+#@    Ausnahme am Live-Reiter (Besitzer 20.12.2026)
 # ----------------------------------------------------------------------------
 # Wish of Besitzer (29.10.2026): a full-screen view for phones and tablets (web only - the Tk window has its own
 # camera control) with a Bluetooth / USB game controller or the fingers:
@@ -125,6 +127,12 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
     help: {ic: "?", lb: "Help", tip: "Controller and gestures", on: () => !HELP.hidden, go: () => { help(HELP.hidden); return Promise.resolve({ok: true}); }, util: true},
     exit: {ic: "✕", lb: "Exit", tip: "Leave the controller view", on: () => false, go: () => { open(false); return Promise.resolve({ok: true}); }, util: true}};
   const v3swap = () => !!(window.mwView3 && mwView3.canSwap());   // 639zv: without the simulator «Swap» = big / small of the camera views
+  // lists instead of wrappers (639zzzzzzzzxq «🎮 An PS5», Besitzer 20.12.2026): a later part adds a button of the bar with
+  // window.pvExtra(id, {ic, lb, tip, on, ok, go}, first) and takes the controller with window.pvPadHook(fn) (fn() true = gpTick rests)
+  const PV_PAD_HOOKS = [];
+  window.pvPadHook = fn => { PV_PAD_HOOKS.push(fn); };
+  window.pvExtra = (id, q, first) => { EXTRA[id] = q; if (!ORDER.includes(id)) { if (first) ORDER.unshift(id); else ORDER.push(id); } BSIG = ""; paintBar(); };
+  window.pvBar = () => { BSIG = ""; paintBar(); };
   const ORDER = ["white", "ir", "therm", "view", "nv", "marks", "photo", "rec", "track", "center", "patrol", "listen", "mask", "rover", "swap", "help", "exit"];
   const ACT2ID = {light: "white", ir: "ir", photo: "photo", follow: "track"};   // the actions of MWPad (542) -> the buttons of the bar
   const KEYS = () => { const K = {}; ((window.MWPad && MWPad.MAP.modes.view) || []).forEach(e => { if (ACT2ID[e[1]] && /^[abxy]$/.test(e[0])) K[ACT2ID[e[1]]] = e[0].toUpperCase(); }); return K; };
@@ -311,6 +319,11 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
     const L = pads();
     if (GP.mute && !L.some(g => [...g.buttons].some(b => b && b.pressed))) GP.mute = false;   // left with Start held: let go first
     if (!PV.open || !L.length || document.hidden) return;
+    if (PV_PAD_HOOKS.some(f => { try { return !!f(); } catch (e) { return false; } })) {   // 639zzzzzzzzxq «An PS5»: the controller is the PS5's
+      if (!GP.headZero) { GP.headZero = true; post("/api/stick", {x: 0, y: 0, speed: spd()}); }
+      if (!GP.rZero) { GP.rZero = true; post("/api/mover", {v: 0, w: 0}); }
+      GP.R.forEach(R => R && R.read(null)); return;
+    }
     let head = [0, 0], move = [0, 0], orbit = [0, 0]; const fired = [], keys = [];
     L.forEach((g, i) => {
       const R = GP.R[i] || (GP.R[i] = MWPad.Pad("view")); R.read(g, "view");
@@ -348,7 +361,7 @@ body.pv-on #toast{z-index:205;bottom:calc(max(10px,env(safe-area-inset-bottom,0p
     fired.forEach(doAct);
   }
   setInterval(gpTick, 50);
-  window.mwPadOwn = () => (PV.open || GP.mute) && !!pad();
+  window.mwPadOwn = () => ((PV.open || GP.mute) && !!pad()) || PV_PAD_HOOKS.some(f => { try { return !!f(); } catch (e) { return false; } });
   // ---- the chips of the controllers (number + role in its colour) and the mini-map of the simulator ----
   function paintPads() {
     const L = pads(); PADI.hidden = !L.length; if (!L.length) return;

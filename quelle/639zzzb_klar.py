@@ -1,10 +1,11 @@
 #@ MoveEye – Teil 639zzzb: Design «Klar», Etappe 1 (Besitzer 13.11.2026) – Texte der Etappe in fünf Sprachen, «Mehr» in Gruppen (Unterwegs · Spielen · Fragen & Assistenten · Hilfe & Drucken · Werkzeuge & Gerät), Statuszeile im Live-Bild übersetzt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: _HX_KLAR, more_grouped(), MORE_GROUPS, hud_tr()
+#@ Einstieg: _HX_KLAR, more_grouped(), MORE_GROUPS, hud_tr(); «Unterwegs»-Reihenfolge: UNTERWEGS_ORDER, unterwegs_order(), more_travel_sorted() (CFG more_travel_order)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/menue_gruppen_test.py, klar_selftest
-#@ Entscheide: Design «Klar», Etappe 1 (Besitzer 13.11.2026); Menü-Umbau Web: Gruppe «Fragen & Assistenten» in «Mehr» (Besitzer 06.12.2026)
+#@ Tests: werkzeuge/menue_gruppen_test.py, werkzeuge/unterwegs_reihenfolge_test.py, klar_selftest
+#@ Entscheide: Design «Klar», Etappe 1 (Besitzer 13.11.2026); Menü-Umbau Web: Gruppe «Fragen & Assistenten» in «Mehr» (Besitzer 06.12.2026);
+#@    «Unterwegs» ab Werk 1 Rucksack, 2 Karte, 3 Wetter, 4 Claude, 5 Radio, 6 Bauen, 7 Almanach, 8 Morse, 9 Tour-Video, vom Administrator verschiebbar (Besitzer 20.12.2026)
 # ----------------------------------------------------------------------------
 # Besitzer (13.11.2026): «Das Design wirkt auf einigen Seiten sehr unübersichtlich» -> Richtung A «Klar», in Etappen. Etappe 1 =
 # die Schnellgewinne aus dem Vorschlag (scratchpad design/): die Bausteine selbst sind in ihren Teilen geändert (639o Leiste und
@@ -77,14 +78,48 @@ MORE_GROUPS = (
     # 5.8.0 (Besitzer 19.12.2026, Menü-Durchsicht V3, Codewort): «Unterwegs» mit Tour-Video und Rucksack am Schluss («Bauen» und «Chatten
     # mit Claude» bleiben hier - Besitzer); «Fragen & Hilfe» mit Kurzanleitung und QR-Codes; «Bauen & Teilen»; unten «Werkzeuge & Info».
     # Die Kennungen bleiben (travel / play / ask / help / device) - Favoriten und Links nutzen sie.
-    ("travel", "On the go", ('href="/karte"', 'href="/build"', 'href="/almanach"', 'href="/radio"', 'href="/morse"', 'href="/wandern/video"',
-                             'href="/tausch"')),
+    # 5.15 (Besitzer 20.12.2026, Codewort): «Unterwegs» ab Werk Rucksack, Karte, Wetter, Claude, Radio, Bauen, Almanach, Morse, Tour-Video -
+    # die Reihenfolge macht more_travel_sorted() (UNTERWEGS_ORDER / CFG more_travel_order, der Administrator kann sie ändern, 639zzzzzzzzzzzzzu);
+    # die Marken hier ordnen die Einträge nur der Gruppe zu (Claude / Wetter hängen ihre Marke selbst an, 639zzzzk / 639zzzzzzzzzzw).
+    ("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/radio"', 'href="/build"', 'href="/almanach"', 'href="/morse"',
+                             'href="/wandern/video"')),
     ("ask", "Questions & help", ('href="/blinki"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"')),
     ("play", "Play area", ('href="/play"', 'href="/party"')),
     ("help", "Build & share", ('href="/karten"', 'href="/info"', 'href="/hp-selbst"')),
     ("device", "Tools & info", ('href="/tools"', 'id="m-walk"', 'id="m-fb"', 'id="m-about"')),
 )
 MORE_REST = ("other", "More topics")                       # the place of entries without a mark (before 06.12.2026: the end of «Gerät»)
+
+# ---- «Unterwegs»: the order (Besitzer 20.12.2026) -------------------------------------------------------------------------------------
+# ab Werk; a key = the address of the entry (href without # / ?) or else its id. CFG «more_travel_order» = the order the administrator
+# set (one per device, the same for everyone; [] = ab Werk). Keys it does not know (entries that are new later) come at the end.
+UNTERWEGS_ORDER = ("/tausch", "/karte", "/wetter", "/claude", "/radio", "/build", "/almanach", "/morse", "/wandern/video")
+CFG.setdefault("more_travel_order", [])
+if "FACTORY_CFG" in globals():
+    FACTORY_CFG.setdefault("more_travel_order", [])        # 636 took its copy before this part
+_MO_KEY_RE = re.compile(r"^[\w/.#\-]{1,80}$")
+
+
+def more_item_key(head):
+    """the key of an entry of «Mehr» (its opening tag): the address without # / ?, else its id"""
+    m = re.search(r'\bhref="([^"#?]+)', head) or re.search(r'\bid="([^"]+)"', head)
+    return m.group(1) if m else ""
+
+
+def unterwegs_order(saved=None):
+    """the order of «Unterwegs» that counts: the saved keys first (in their order), then the keys ab Werk that are not saved"""
+    s = CFG.get("more_travel_order") if saved is None else saved
+    out = []
+    for k in (s if isinstance(s, (list, tuple)) else ()):
+        if isinstance(k, str) and _MO_KEY_RE.match(k) and k not in out and len(out) < 60:
+            out.append(k)
+    return out + [k for k in UNTERWEGS_ORDER if k not in out]
+
+
+def more_travel_sorted(items):
+    """the entries of «Unterwegs» (html of a.mi / button.mi) in the order of unterwegs_order(); unknown ones at the end (stable)"""
+    pos = {k: i for i, k in enumerate(unterwegs_order())}
+    return sorted(items, key=lambda it: pos.get(more_item_key(it[:it.find(">") + 1]), len(pos)))
 
 
 def more_unplaced(html):
@@ -154,6 +189,8 @@ def more_grouped(html):
                 head = it[:it.find(">") + 1]
                 if n not in used and mk in head:
                     used.add(n); mine.append(it)
+        if gid == "travel":                                # 20.12.2026: the order of «Unterwegs» (ab Werk or set by the administrator)
+            mine = more_travel_sorted(mine)
         if gid == MORE_REST[0]:                            # nothing gets lost: an entry without a mark - under «Weitere» (a test is red then)
             mine += [it for n, it in enumerate(items) if n not in used]
             used.update(range(len(items)))
@@ -209,6 +246,20 @@ def klar_selftest():
     assert not any('href="/homepage"' in ms_ for ms_ in _g.values()), "19.12.2026: «🌐 Homepage» is in Einstellungen › Entwickler, not in «Mehr»"
     assert MORE_PAGE.count('class="mi"') >= 8 and 'id="g2-more"' not in MORE_PAGE, "639zzb: «Mehr» template"
     assert all('"sec:%s"' % s in WEB_PAGE.split("const MN_NO_FINE = [", 1)[1].split("]", 1)[0] for s in MENU_NO_FINE), "639zzzb: MN_NO_FINE (530) = MENU_NO_FINE (639c)"
+    # 20.12.2026 (owner): «Unterwegs» ab Werk, as the administrator set it, unknown / not shown entries keep their place
+    tp = ('<html><head></head><body><main>\n' + "".join('  <a class="mi" href="%s"><b>x</b></a>\n' % h for h in (
+        "/karte", "/build", "/almanach", "/radio", "/wandern/video", "/tausch")) + '</main></body></html>')
+    tk_ = lambda h_: re.findall(r'href="(/[^"]*)"', h_[h_.find("mg-travel"):h_.find("</section>", h_.find("mg-travel"))])
+    keep_o = CFG.get("more_travel_order")
+    try:
+        CFG["more_travel_order"] = []
+        assert tk_(more_grouped(tp)) == ["/tausch", "/karte", "/radio", "/build", "/almanach", "/wandern/video"], tk_(more_grouped(tp))
+        CFG["more_travel_order"] = ["/almanach", "/karte", "bad key!", "/karte"]
+        assert unterwegs_order()[:3] == ["/almanach", "/karte", "/tausch"] and len(unterwegs_order()) == len(UNTERWEGS_ORDER), unterwegs_order()
+        assert tk_(more_grouped(tp))[:3] == ["/almanach", "/karte", "/tausch"], tk_(more_grouped(tp))
+    finally:
+        CFG["more_travel_order"] = keep_o
+    assert more_item_key('<a class="mi" href="/wandern/video?x=1" id="m-tv">') == "/wandern/video" and more_item_key('<button class="mi" id="m-fb">') == "m-fb"
     keep = CFG.get("lang")
     try:
         CFG["lang"] = "de"; _HUD_TR.clear()
@@ -217,7 +268,7 @@ def klar_selftest():
         assert hud_tr("storm") == "tempete" and all(ord(c) < 128 for c in hud_tr("RAIN MODE"))
     finally:
         CFG["lang"] = keep; _HUD_TR.clear()
-    return "texts in 5 languages, «Mehr» in its groups (none under «Weitere»), picture line translated (ASCII)"
+    return "texts in 5 languages, «Mehr» in its groups (none under «Weitere»), «Unterwegs» in its order, picture line translated (ASCII)"
 
 
 SELFTEST_EXTRA.append(("Design «Klar» stage 1 (639zzzb)", klar_selftest))

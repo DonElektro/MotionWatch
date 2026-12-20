@@ -4,11 +4,11 @@ Cloud-Dienst, ohne Internet. Ein eigener Ersatz-Cloud-Dienst (Anthropic Messages
 SVG über das Datei-Werkzeug (backpack_write, input_json_delta in Stücken), ein SVG / HTML als ```-Block und eine lange Antwort.
 
   A) über HTTP: /claude/voll und /claude/voll.webmanifest nur für den Administrator (Gast, Kind, App-Schlüssel: 403); die Seite
-     zeigt auf das eigene Manifest (start_url /claude/voll); Mehr: «Chatten mit Claude» in «Unterwegs» direkt nach «Karte».
+     zeigt auf das eigene Manifest (start_url /claude/voll); Mehr: «Chatten mit Claude» in «Unterwegs» direkt nach «Wetter» (Reihenfolge Besitzer 20.12.2026).
   B) --browser: Handy hoch 390 × 844, Handy quer 844 × 390, PC 1280 × 900: ⛶ blendet Kopf / Menüleisten aus, der Chat füllt den
      Bildschirm (Kopf des Chats oben, Eingabe unten, keine waagrechte Bildlaufleiste), Frage und Antwort gehen im Vollbild,
      × / ⛶ / Esc zurück, Neuladen bleibt im Vollbild; /claude/voll startet im Vollbild, × führt zu /claude; Mehr-Zeile in
-     «Unterwegs» nach «Karte»; keine JS-Fehler. Kein Auto-Blättern: nur das eigene Senden springt ans Ende, «↓ Neue Antwort»
+     «Unterwegs» nach «Wetter»; keine JS-Fehler. Kein Auto-Blättern: nur das eigene Senden springt ans Ende, «↓ Neue Antwort»
      solange unten Neues ist (auch im Vollbild). 👁 Live-Vorschau: das SVG wächst Stück für Stück (Werkzeug und ```svg), am Ende
      das fertige Bild, nur als <img> aus einem Blob (kein Skript), HTML nur im iframe sandbox="", 👁 aus = gemerkt. Eingabe
      (Besitzer 08.12.2026): Textzeile in voller Breite über der Knopfreihe 📎 🎙 🙂 👁 ⛶ … ➤, wächst bis 5 Zeilen, dann blättert sie;
@@ -157,8 +157,8 @@ def teil_a(op, base):
     c, more, _ct = raw(op, base, "/more")
     sec = re.search(r'<section class="mg mg-travel">(.*?)</section>', more, re.S)
     ids = re.findall(r'<a class="mi"[^>]*\bhref="([^"]+)"', sec.group(1)) if sec else []
-    ok("/karte" in ids and "/claude" in ids and ids.index("/claude") == ids.index("/karte") + 1,
-       "Mehr: «Chatten mit Claude» in «Unterwegs» direkt nach «Karte» %s" % ids)
+    ok("/wetter" in ids and "/claude" in ids and ids.index("/claude") == ids.index("/wetter") + 1,   # Besitzer 20.12.2026: neue Reihenfolge
+       "Mehr: «Chatten mit Claude» in «Unterwegs» direkt nach «Wetter» %s" % ids)
     hl = re.search(r'<section class="mg mg-help">(.*?)</section>', more, re.S)
     dv = re.search(r'<section class="mg mg-device">(.*?)</section>', more, re.S)
     ok(hl and dv and 'href="/claude"' not in hl.group(1) and 'href="/claude"' not in dv.group(1), "Mehr: nicht mehr unter «Hilfe & Drucken» / «Gerät»")
@@ -424,8 +424,8 @@ def teil_b(base, cl, bilder):
             r = pg.evaluate("""() => { const e = document.getElementById('m-claude'), g = e.closest('section.mg');
                 const rows = [...g.querySelectorAll('a.mi')].map(a => a.getAttribute('href'));
                 return {g: g.className, rows: rows, hd: g.querySelector('.mgh').textContent}; }""")
-            ok("mg-travel" in r["g"] and r["hd"] == "Unterwegs" and r["rows"].index("/claude") == r["rows"].index("/karte") + 1,
-               "%s: Mehr → Unterwegs → nach «Karte» %s" % (name, r))
+            ok("mg-travel" in r["g"] and r["hd"] == "Unterwegs" and r["rows"].index("/claude") == r["rows"].index("/wetter") + 1,
+               "%s: Mehr → Unterwegs → nach «Wetter» %s" % (name, r))
             K.weg(pg)
             pg.locator("#m-claude").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
             pg.screenshot(path=os.path.join(bilder, "claude_voll_mehr_%s.png" % name))

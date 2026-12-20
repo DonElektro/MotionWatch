@@ -3,7 +3,7 @@
 #@ Einstieg: _639zzzl_routes() (ROUTE_HOOKS: /api/lupe (POST), /api/lupe/crop.jpg, /g/<token>/lupe …), lupe_box(), lupe_head_block()
 #@ Überschreibt: App._build_left (570), App._update_video (639zv), DemoSource.read (210), PiCamSource.read (200)
 #@ Startet: –
-#@ Tests: werkzeuge/lupe_test.py, lupe_selftest
+#@ Tests: werkzeuge/lupe_test.py, werkzeuge/live_flacker_test.py, lupe_selftest
 #@ Entscheide: Lupe nur für das Live-Bild statt die ganze Seite zu zoomen; zwei Finger auf dem Bild öffnen sie (Besitzer 13.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (13.11.2026, entschieden): er kann heute nur die ganze Browser-Seite zoomen, er will nur das Live-Bild.
@@ -884,19 +884,26 @@ LUPE_JS = r"""
   addEventListener("resize", () => { if (S.on) paint(); });
   setInterval(() => { if (S.on) { const c = cam(); if (c !== S.cam) { S.cam = c; S.hi = null; } paint(); } }, 400);
   // 3.89: the toolbar on the picture (#lv-tools, 536) never covers the small picture (#v3-mini 639zv) or the camera tiles
-  // (#kw-row 639zzi) top left: when the room is short it wraps to the right in two rows of smaller buttons (above the joystick)
+  // (#kw-row 639zzi). 5.15 (Besitzer 20.12.2026, Live-Bild flackert): the bar depends ONLY on the room of the picture, the
+  // joystick and the tags at the bottom - never on the tiles. Before, the bar looked at the tiles and the tiles looked at the bar
+  // (639zzi paint): each moved the other, the layout jumped every second. Now: one row top right when it takes at most half the
+  // width, else a column on the right (as few columns of 34 px as the height allows); the tiles (639zzi) go around the bar.
   const vis = e => !!(e && !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== "none");
   function fitTools() {
     const tb = document.getElementById("lv-tools"); if (!tb || getComputedStyle(tb).position === "fixed") return;
     const w = tb.parentNode; if (!w || !w.getBoundingClientRect) return;
-    const wr = w.getBoundingClientRect(), top = tb.offsetTop || 8;
-    const edge = h => { let L = 0; document.querySelectorAll("#v3-mini, #kw-row .kw-t, #kw-row > button").forEach(e => {
-      if (!vis(e) || e.closest("#lv-tools")) return; const r = e.getBoundingClientRect();
-      if (r.top - wr.top < top + h && r.bottom - wr.top > top && r.right > wr.left) L = Math.max(L, r.right - wr.left); }); return L; };
-    const n = [...tb.children].filter(vis).length, room = L => w.clientWidth - 8 - (L ? L + 8 : 8);
-    const wrap = n > 0 && n * 38 + Math.max(0, n - 1) * 6 > room(edge(38));     // one row of 38 px next to what is on the left?
+    const wr = w.getBoundingClientRect(), top = tb.offsetTop || 8, W = w.clientWidth, H = w.clientHeight || 200;
+    const n = [...tb.children].filter(vis).length;
+    const wrap = n > 0 && n * 38 + Math.max(0, n - 1) * 6 > (W - 16) / 2;       // one row of 38 px in the right half?
     tb.classList.toggle("lvt-wrap", wrap);
-    const mw = wrap ? Math.max(76, Math.floor(room(edge(2 * 34 + 4)))) + "px" : "";  // two rows of 34 px: free next to both
+    let mw = "";
+    if (wrap) {
+      let lim = H - 8;                                    // above the joystick and the tags at the bottom on the right side
+      document.querySelectorAll("#lv-joy, .vtag").forEach(e => { if (!vis(e) || !w.contains(e)) return; const r = e.getBoundingClientRect();
+        if (r.right - wr.left > W - 8 - 2 * 38 && r.top - wr.top > top) lim = Math.min(lim, r.top - wr.top - 6); });
+      const rows = Math.max(1, Math.floor((lim - top + 4) / 38)), cols = Math.max(1, Math.ceil(n / rows));
+      mw = Math.min(W - 16, cols * 38) + "px";
+    }
     if (tb.style.maxWidth !== mw) tb.style.maxWidth = mw;
   }
   function tools() {

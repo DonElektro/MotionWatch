@@ -322,7 +322,7 @@ def main():
             r = subprocess.run(["node", "--check", p], capture_output=True, text=True)
             ok(r.returncode == 0, "JavaScript gültig " + r.stderr[:300])
         mg = m.more_grouped(m.MORE_PAGE)
-        ok(mg.find('href="/claude"') < mg.find('href="/wetter"') < mg.find('class="mg mg-play"'), "Mehr › Unterwegs: Wetter nach Claude")
+        ok(mg.find('href="/karte"') < mg.find('href="/wetter"') < mg.find('href="/claude"') < mg.find('class="mg mg-play"'), "Mehr › Unterwegs: Wetter zwischen Karte und Claude (Besitzer 20.12.2026)")
         ok(("⛅", "Weather", m.wx_tk_open) in m.TK_MORE_PAGES, "Fenster: Knopf unter Mehr")
         for L in ("fr", "it", "rm"):
             ok(m.TRX[L].get("Rain radar") and m.TRX[L].get("Temperature at the place") and 'id="wetter"' in m.HELP_X.get(L, "")
