@@ -1,15 +1,15 @@
-#@ MoveEye – Teil 639zzw: «🎒 Packlisten» im Datentausch (/tausch/packlisten) – Listen mit Gewicht, Anzahl, Kategorie, Foto, «gepackt» und «fehlt noch / kaufen», Import aus Text / CSV / Excel / Notizen mit Vorschau, gemeinsam packen
+#@ MoveEye – Teil 639zzw: «📋 Packlisten» (Symbol 📋 ab 20.12.2026, vorher 🎒) im Datentausch (/tausch/packlisten) – Listen mit Gewicht, Anzahl, Kategorie, Foto, «gepackt» und «fehlt noch / kaufen», Import aus Text / CSV / Excel / Notizen mit Vorschau, gemeinsam packen
 #@ Thema: programm, rucksack
 #@ Einstieg: _639zzw_routes() (ROUTE_HOOKS: /tausch/packlisten, /api/tausch/pack (POST), /api/tausch/pack/import (POST) …), pl_load(),
 #@    pl_export_csv(), PLError
 #@ Überschreibt: tausch_guest_html (639zzd), tausch_up_finish (639zzc), tausch_up_start (639zzc)
 #@ Startet: –
-#@ Tests: werkzeuge/packlisten_test.py, werkzeuge/schliessen_alle_test.py, pl_selftest
+#@ Tests: werkzeuge/packlisten_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/unterwegs_reihenfolge_test.py, pl_selftest
 #@ Entscheide: Packlisten im Digitalen Rucksack, nicht im Almanach; Import immer mit Vorschau; Rechte wie der Rucksack,
-#@    kein neues Recht (Besitzer 11.11.2026)
+#@    kein neues Recht (Besitzer 11.11.2026); Symbol 🎒 für den Rucksack, 📋 für die Packlisten (Besitzer 20.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (11.11.2026, Entscheide fest):
-#   * Ort: ein Bereich «🎒 Packlisten» im Datentausch (Kachel auf /tausch, Seite /tausch/packlisten) – nicht im Almanach.
+#   * Ort: ein Bereich «📋 Packlisten» im Datentausch (Kachel auf /tausch, Seite /tausch/packlisten) – nicht im Almanach.
 #   * Import aus Textdateien (ein Gegenstand pro Zeile), Excel (.xlsx), CSV und eingefügtem Text (Notizen-App). Die Formate
 #     sind verschieden: tolerant lesen, IMMER zuerst eine Vorschau (Spalten zuordnen, Zeilen korrigieren, abwählen), nie blind.
 #   * Rechte wie der Datentausch, kein neues Recht: «Dateien: ansehen» (files_view) sieht die Listen, «Dateien: hochladen»
@@ -1985,7 +1985,7 @@ tr.done b{color:#666}.bar{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}.
 .ft{color:#777;font-size:11.5px;margin-top:14px}
 @media print{.bar{display:none}body{padding:0}tr{break-inside:avoid}}
 </style></head><body>
-%(bar)s<h1>🎒 %(name)s</h1><p class="sum">%(sum)s</p>%(note)s
+%(bar)s<h1>📋 %(name)s</h1><p class="sum">%(sum)s</p>%(note)s
 <table>%(rows)s</table><p class="ft">MoveEye · %(date)s</p>
 </body></html>
 """
@@ -2014,7 +2014,7 @@ tr.cat td{font-weight:700;background:#111822;padding-top:10px}tr.cat svg{vertica
 td.w{text-align:right;white-space:nowrap;width:80px}td small{display:block;color:#8b9bb0;font-size:12.5px}
 td img{flex:none;width:44px;height:44px;object-fit:cover;border-radius:8px}.c{display:flex;align-items:center;gap:10px}.c span{min-width:0}tr.done b{color:#8b9bb0;text-decoration:line-through}
 </style></head><body>
-<div class="gtop"><a class="gback back" href="%(back)s">‹ %(backtx)s</a><b class="gtt">🎒 %(name)s</b></div>
+<div class="gtop"><a class="gback back" href="%(back)s">‹ %(backtx)s</a><b class="gtt">📋 %(name)s</b></div>
 <main><p class="mut">%(sum)s</p>%(body)s<p class="mut">%(foot)s</p></main>
 </body></html>
 """
@@ -2278,7 +2278,7 @@ button.pl-ib.on{background:var(--org);color:#16110a;border-color:var(--org)}
   <div class="pl-msg" id="pl-msg" hidden></div>
   <section id="pl-ov">
     <div class="pl-h"><a class="pl-back" href="/tausch">‹ <span data-i18n="File exchange">Digital backpack</span></a></div>
-    <div class="pl-h"><h2>🎒 <span data-i18n="Packing lists">Packing lists</span></h2></div>
+    <div class="pl-h"><h2>📋 <span data-i18n="Packing lists">Packing lists</span></h2></div>
     <div class="pl-bar" id="pl-ovbar" hidden><button type="button" id="pl-new">＋ <span data-i18n="New list">New list</span></button>
       <button type="button" class="sec" id="pl-imp">⬇ <span data-i18n="Import">Import</span></button></div>
     <div class="pl-cards" id="pl-lists"></div><div class="pl-empty" id="pl-none" hidden></div>
@@ -2768,7 +2768,7 @@ def pl_page_html():
 
 # ---- the entry on /tausch and on the guest page ----------------------------------------------------------------------------------
 PL_TILE = ('  <a class="tz-card" id="tz-pack" href="/tausch/packlisten" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-height:56px">'
-           '<span style="font-size:28px">🎒</span><span style="flex:1;min-width:0"><b data-i18n="Packing lists">Packing lists</b><br>'
+           '<span style="font-size:28px">📋</span><span style="flex:1;min-width:0"><b data-i18n="Packing lists">Packing lists</b><br>'
            '<small class="mut" data-i18n="Lists with weight, photos and ticks - pack together">Lists with weight, photos and ticks - pack together</small></span>'
            '<span class="mut" style="font-size:20px">›</span></a>\n')
 _pl_anchor = '  <div class="tz-msg" id="tz-msg" hidden></div>\n'
@@ -2776,7 +2776,7 @@ if 'id="tz-pack"' not in TAUSCH_PAGE and _pl_anchor in TAUSCH_PAGE:
     TAUSCH_PAGE = TAUSCH_PAGE.replace(_pl_anchor, PL_TILE + _pl_anchor, 1)
 _pl_gtop = '<!--GLINKS-->'                             # 3.88: the links of the guests' page are buttons under the one guest bar (520)
 if "__PACK__" not in TAUSCH_GUEST_HTML and _pl_gtop in TAUSCH_GUEST_HTML:
-    TAUSCH_GUEST_HTML = TAUSCH_GUEST_HTML.replace(_pl_gtop, '<a class="gbtn" href="__BASE__/tausch/pack">🎒 __PACK__</a><!--GLINKS-->', 1)
+    TAUSCH_GUEST_HTML = TAUSCH_GUEST_HTML.replace(_pl_gtop, '<a class="gbtn" href="__BASE__/tausch/pack">📋 __PACK__</a><!--GLINKS-->', 1)
 
 _pl_guest_html_base = tausch_guest_html
 
@@ -2997,7 +2997,7 @@ _PL_DE = {_k: DE[_k] for _k in set(re.findall(r'\bt[f]?\(\s*"((?:[^"\\]|\\.)+)"'
 
 # ---- the manual (5 languages) ------------------------------------------------------------------------------------------------------
 _HELP_PL = {
-    "de": ('<section id="packlisten" data-icon="🎒"><h2>Packlisten</h2><p>Unter <i>Mehr → 📁 Digitaler Rucksack → 🎒 Packlisten</i> (oder direkt <code>/tausch/packlisten</code>) '
+    "de": ('<section id="packlisten" data-icon="📋"><h2>Packlisten</h2><p>Unter <i>Mehr → 🎒 Digitaler Rucksack → 📋 Packlisten</i> (oder direkt <code>/tausch/packlisten</code>) '
            'führst du Packlisten mit Gewicht, Anzahl, Kategorie, Foto und Häkchen.</p><ul>'
            '<li><b>Schnell eintragen:</b> unten «Name, Gewicht» tippen, z. B. <code>Stirnlampe 85 g</code>, <code>2x Socken 80 g</code>, <code>Zelt (1.8 kg)</code>. Das Gewicht gilt pro Stück.</li>'
            '<li><b>Importieren:</b> Textdatei (ein Gegenstand pro Zeile), Excel (.xlsx), CSV oder Text aus der Notizen-App einfügen. Du siehst immer zuerst eine Vorschau: Spalten zuordnen, Zeilen ändern oder abwählen; Doppeltes ist markiert. Zeilen, die mit «:» enden oder gross geschrieben sind, werden Kategorien.</li>'
@@ -3008,7 +3008,7 @@ _HELP_PL = {
            '<li><b>Mehr (⋯):</b> Vorlagen (Tagestour, Zeltnacht, Winter), Liste kopieren, alle Häkchen zurücksetzen, drucken, Export als CSV, JSON oder ZIP mit Fotos.</li>'
            '<li><b>Rechte</b> wie der Digitale Rucksack: «Dateien: ansehen» sieht die Listen, «Dateien: hochladen» ändert sie; Gäste mit dem Gast-Link sehen gemeinsame Listen nur an. '
            'Die Listen liegen beim Digitalen Rucksack (Ordner <code>tausch/pack</code>) und sind wie er in keiner Sicherung – nutze den ZIP-Export.</li></ul></section>\n'),
-    "en": ('<section id="packlisten" data-icon="🎒"><h2>Packing lists</h2><p>Under <i>More → 📁 Digital backpack → 🎒 Packing lists</i> (or directly <code>/tausch/packlisten</code>) '
+    "en": ('<section id="packlisten" data-icon="📋"><h2>Packing lists</h2><p>Under <i>More → 🎒 Digital backpack → 📋 Packing lists</i> (or directly <code>/tausch/packlisten</code>) '
            'you keep packing lists with weight, quantity, category, photo and ticks.</p><ul>'
            '<li><b>Quick add:</b> type «name, weight» at the bottom, e.g. <code>Headlamp 85 g</code>, <code>2x Socks 80 g</code>, <code>Tent (1.8 kg)</code>. The weight is per piece.</li>'
            '<li><b>Import:</b> a text file (one item per line), Excel (.xlsx), CSV, or paste text from a notes app. You always see a preview first: choose the columns, change or untick rows; doubles are marked. Lines ending with «:» or written in capitals become categories.</li>'
@@ -3019,7 +3019,7 @@ _HELP_PL = {
            '<li><b>More (⋯):</b> templates (day hike, night in the tent, winter), copy a list, reset all ticks, print, export as CSV, JSON or ZIP with photos.</li>'
            '<li><b>Rights</b> as in the digital backpack: «Files: see» sees the lists, «Files: upload» changes them; guests with the guest link only look at shared lists. '
            'The lists are stored with the digital backpack (folder <code>tausch/pack</code>) and, like it, are in no backup – use the ZIP export.</li></ul></section>\n'),
-    "fr": ('<section id="packlisten" data-icon="🎒"><h2>Listes de bagages</h2><p>Sous <i>Plus → 📁 Sac à dos numérique → 🎒 Listes de bagages</i> (ou <code>/tausch/packlisten</code>) '
+    "fr": ('<section id="packlisten" data-icon="📋"><h2>Listes de bagages</h2><p>Sous <i>Plus → 🎒 Sac à dos numérique → 📋 Listes de bagages</i> (ou <code>/tausch/packlisten</code>) '
            'tu gères des listes avec poids, quantité, catégorie, photo et coches.</p><ul>'
            '<li><b>Ajout rapide :</b> en bas «nom, poids», p. ex. <code>Lampe frontale 85 g</code>, <code>2x Chaussettes 80 g</code>. Le poids vaut par pièce.</li>'
            '<li><b>Importer :</b> fichier texte (un objet par ligne), Excel (.xlsx), CSV ou texte collé. Toujours d’abord un aperçu : colonnes, lignes, doublons marqués.</li>'
@@ -3028,7 +3028,7 @@ _HELP_PL = {
            '<li><b>Ensemble :</b> chacun coche sur son téléphone, tous voient l’état après quelques secondes.</li>'
            '<li><b>Plus (⋯) :</b> modèles, copier, enlever les coches, imprimer, export CSV / JSON / ZIP avec photos.</li>'
            '<li><b>Droits</b> comme le sac à dos numérique : «voir» regarde, «envoyer» modifie ; les invités regardent seulement. Dans aucune sauvegarde – utilise l’export ZIP.</li></ul></section>\n'),
-    "it": ('<section id="packlisten" data-icon="🎒"><h2>Liste di cose da portare</h2><p>In <i>Altro → 📁 Zaino digitale → 🎒 Liste</i> (o <code>/tausch/packlisten</code>) '
+    "it": ('<section id="packlisten" data-icon="📋"><h2>Liste di cose da portare</h2><p>In <i>Altro → 🎒 Zaino digitale → 📋 Liste</i> (o <code>/tausch/packlisten</code>) '
            'tieni liste con peso, quantità, categoria, foto e spunte.</p><ul>'
            '<li><b>Aggiunta rapida:</b> in basso «nome, peso», p. es. <code>Lampada frontale 85 g</code>, <code>2x Calze 80 g</code>. Il peso vale per pezzo.</li>'
            '<li><b>Importare:</b> file di testo (un oggetto per riga), Excel (.xlsx), CSV o testo incollato. Sempre prima un’anteprima: colonne, righe, doppi segnati.</li>'
@@ -3037,7 +3037,7 @@ _HELP_PL = {
            '<li><b>Insieme:</b> ognuno spunta sul proprio telefono, tutti vedono lo stato dopo pochi secondi.</li>'
            '<li><b>Altro (⋯):</b> modelli, copiare, togliere le spunte, stampare, export CSV / JSON / ZIP con foto.</li>'
            '<li><b>Diritti</b> come lo zaino digitale: «vedere» guarda, «caricare» modifica; gli ospiti guardano soltanto. In nessun backup – usa l’export ZIP.</li></ul></section>\n'),
-    "rm": ('<section id="packlisten" data-icon="🎒"><h2>Glistas da pachetar</h2><p>Sut <i>Dapli → 📁 Satgados digital → 🎒 Glistas da pachetar</i> (u <code>/tausch/packlisten</code>) '
+    "rm": ('<section id="packlisten" data-icon="📋"><h2>Glistas da pachetar</h2><p>Sut <i>Dapli → 🎒 Satgados digital → 📋 Glistas da pachetar</i> (u <code>/tausch/packlisten</code>) '
            'has ti glistas cun paisa, quantitad, categoria, foto e crutschs.</p><ul>'
            '<li><b>Agiuntar svelt:</b> giusut «num, paisa», p.ex. <code>Lampa frontala 85 g</code>, <code>2x Chaltschiels 80 g</code>. La paisa vala per toc.</li>'
            '<li><b>Importar:</b> datoteca da text (in object per lingia), Excel (.xlsx), CSV u text encollà. Adina l’emprim ina prevista: colonnas, lingias, dubels marcads.</li>'

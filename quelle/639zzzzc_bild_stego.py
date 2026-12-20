@@ -856,6 +856,7 @@ _STEGO_DE["Share photos, videos and documents - for everyone or only for you"] =
     "Share photos, videos and documents - for everyone or only for you", "")
 
 # ---- Seite /tausch umbauen: Symbol 🎒, Packlisten-Symbol 📋, Modul + Übersicht einbauen ----------------------------
+# (ab 20.12.2026 stehen 🎒 / 📋 schon in 639zzc / 639zzw – die zwei Ersetzungen bleiben als Rückfall und finden dann nichts)
 TAUSCH_PAGE = TAUSCH_PAGE.replace('<h2>\U0001F4C1 <span data-i18n="File exchange">', '<h2>\U0001F392 <span data-i18n="File exchange">', 1)
 TAUSCH_PAGE = TAUSCH_PAGE.replace('<span style="font-size:28px">\U0001F392</span><span style="flex:1;min-width:0"><b data-i18n="Packing lists">',
                                   '<span style="font-size:28px">\U0001F4CB</span><span style="flex:1;min-width:0"><b data-i18n="Packing lists">', 1)
