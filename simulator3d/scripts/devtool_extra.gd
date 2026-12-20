@@ -178,7 +178,7 @@ func photo(sz: Vector2i, xf = null, fov := -1.0) -> Image:
 		_vp.msaa_3d = Viewport.MSAA_DISABLED
 		add_child(_vp)
 		_cam = Camera3D.new()
-		_cam.cull_mask = 1                       # like the cameras of MoveEye: no helper marks, no thermal layer
+		_cam.cull_mask = 1 | main.CASE_LAYERS                       # like the cameras of MoveEye: no helper marks, no thermal layer
 		_vp.add_child(_cam)
 	var src: Camera3D = main.view_cam
 	_vp.size = sz

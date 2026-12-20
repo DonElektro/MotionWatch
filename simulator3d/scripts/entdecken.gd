@@ -292,7 +292,7 @@ func _ready() -> void:
 	_thumb_cam.fov = 55.0
 	_thumb_cam.near = 0.1
 	_thumb_cam.far = 600.0
-	_thumb_cam.cull_mask = 1                    # like the cameras of MoveEye: no helper marks, no thermal layer
+	_thumb_cam.cull_mask = 1 | main.CASE_LAYERS                    # like the cameras of MoveEye: no helper marks, no thermal layer
 	_thumb_cam.attributes = CameraAttributesPractical.new()
 	_thumb_vp.add_child(_thumb_cam)
 	_layer = CanvasLayer.new()

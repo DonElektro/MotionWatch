@@ -945,7 +945,7 @@ func _make_thumbs() -> void:
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		main.add_child(vp)
 		var cam := Camera3D.new()
-		cam.cull_mask = 1
+		cam.cull_mask = 1 | main.CASE_LAYERS
 		cam.fov = 30
 		var e := Environment.new()
 		e.background_mode = Environment.BG_CLEAR_COLOR

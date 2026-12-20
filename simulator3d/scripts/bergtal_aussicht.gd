@@ -761,7 +761,7 @@ func _pano_run(eye: Vector3, look_deg: float, full: bool, vp_id: String, delay: 
 		cam.fov = float(m.CAM_FOV[0])                    # MoveEye's head camera (Camera Module 3 NoIR, 66°)
 		cam.near = 0.1
 		cam.far = 7000.0                                 # (a photo: the far mountains too; MoveEye's own pictures end at 2000 m)
-		cam.cull_mask = 1                                # what MoveEye sees: no helper marks
+		cam.cull_mask = 1 | m.CASE_LAYERS                                # what MoveEye sees: no helper marks
 		_pano_vp.add_child(cam)
 		m.add_child(_pano_vp)
 	var cam: Camera3D = _pano_vp.get_child(0)

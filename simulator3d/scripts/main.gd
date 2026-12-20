@@ -22,6 +22,8 @@ var th_fps := 15.0
 var th_noise := 0.125             # °C noise per pixel (NETD of the module)
 const HEAD_H := 1.6
 const HELPER_LAYER := 128         # 3D-3.64: marks for the operator only - the cameras of MoveEye do not see them
+const CASE_LAYERS := 256 | 512    # sim-gehaeuse-ebene (Sim 3.111.0): Gehäuse Gerät 1 | Gerät 2 (gehaeuse.gd CASE_LAYER / CASE2_LAYER);
+                                  # every camera sees both - only the head camera (cams[0]) leaves out its own case (256)
 
 var Actor = preload("res://scripts/actor.gd")
 var Net = preload("res://scripts/net.gd")
@@ -1862,7 +1864,7 @@ func _build_viewports() -> void:
 		cam.fov = CAM_FOV[i] if i < 2 else TH_FOV
 		cam.near = 0.1
 		cam.far = 2000.0
-		cam.cull_mask = 1 if i < 2 else 2
+		cam.cull_mask = (1 | (512 if i == 0 else CASE_LAYERS)) if i < 2 else 2   # sim-gehaeuse-ebene: head camera without its own case
 		var at := CameraAttributesPractical.new()
 		cam.attributes = at
 		cam_attr.append(at)
@@ -2281,7 +2283,7 @@ func _update_lens() -> void:
 func _build_view_camera() -> void:
 	view_cam = Camera3D.new()
 	view_cam.position = Vector3(6, 7, 9)
-	view_cam.cull_mask = 1 | HELPER_LAYER          # 3D-3.64: helpers (route posts, net map, replay) only for the operator
+	view_cam.cull_mask = 1 | HELPER_LAYER | CASE_LAYERS          # 3D-3.64: helpers (route posts, net map, replay) only for the operator
 	view_cam.fov = 70
 	view_cam.far = 2000.0
 	add_child(view_cam)

@@ -238,7 +238,7 @@ func diag(d := {}) -> Dictionary:
 		c3.position = Vector3(0, 0, 4)
 		if not sv.own_world_3d and cam != null:
 			c3.transform = cam.global_transform
-			c3.cull_mask = 1
+			c3.cull_mask = 1 | 256 | 512
 			if str(d.get("isoenv", "")) == "clear":
 				var e := Environment.new()
 				e.background_mode = Environment.BG_COLOR

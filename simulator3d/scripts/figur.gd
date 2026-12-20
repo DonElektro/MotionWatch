@@ -780,7 +780,7 @@ static func _shot(main, d: Dictionary) -> Dictionary:
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	vp.msaa_3d = Viewport.MSAA_4X if mask & 1 else Viewport.MSAA_DISABLED
 	var cam := Camera3D.new()
-	cam.cull_mask = mask
+	cam.cull_mask = mask | (256 | 512 if mask & 1 else 0)   # sim-gehaeuse-ebene: «1» includes the case of the devices
 	cam.fov = float(d.get("fov", 50.0))
 	cam.near = 0.1
 	cam.far = 2000.0

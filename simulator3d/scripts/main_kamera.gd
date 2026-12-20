@@ -14,7 +14,7 @@ func _build_lens() -> void:
 	for i in range(2):
 		var cam: Camera3D = main.cams[i]
 		var lay := 32 if i == 0 else 64
-		cam.cull_mask = 1 | lay
+		cam.cull_mask = 1 | lay | (512 if i == 0 else main.CASE_LAYERS)   # sim-gehaeuse-ebene: the head camera (0) without its own case (256)
 		var dist := 0.12
 		var w = 2.0 * dist * tan(deg_to_rad(main.CAM_FOV[i]) / 2.0) * 1.04
 		var hgt = w * float(main.CAM_H[i]) / float(main.CAM_W[i]) * 1.04
