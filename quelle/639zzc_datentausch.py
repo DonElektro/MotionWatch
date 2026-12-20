@@ -1,13 +1,13 @@
-#@ MoveEye – Teil 639zzc: «📁 Datentausch» – Dateien teilen unter Mehr und /tausch: «📂 Für alle» (mit Ordnern) und «👤 Meine Dateien», Vorschaubilder, Hochladen in Stücken (fortsetzbar, iPhone), Rechte pro Benutzer, Gäste nur ansehen, Grenzen und freier Speicher, Push gebündelt, Protokoll. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639zzc: «🎒 Datentausch» (am Bildschirm «Digitaler Rucksack», Symbol 🎒 ab 20.12.2026) – Dateien teilen unter Mehr und /tausch: «📂 Für alle» (mit Ordnern) und «👤 Meine Dateien», Vorschaubilder, Hochladen in Stücken (fortsetzbar, iPhone), Rechte pro Benutzer, Gäste nur ansehen, Grenzen und freier Speicher, Push gebündelt, Protokoll. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, rucksack
 #@ Einstieg: tausch_list(), tausch_up_start() / tausch_up_chunk() / tausch_up_finish(), tausch_file(), tausch_can_see(), user_perms(),
 #@   TAUSCH_PAGE (/tausch), _639zzc_routes() (in ROUTE_HOOKS)
 #@ Überschreibt: App._tk_more_bar (639zj), Notifier._dispatch (639zy), Notifier._webpush (060), user_perms (040), users_push_dispatch (041)
 #@ Startet: –
 #@ Tests: werkzeuge/claude_ordner_test.py, werkzeuge/orte_test.py, werkzeuge/rucksack_test.py, werkzeuge/schliessen_alle_test.py,
-#@   werkzeuge/tausch_test.py, tausch_selftest
+#@   werkzeuge/tausch_test.py, werkzeuge/unterwegs_reihenfolge_test.py, tausch_selftest
 #@ Entscheide: Paket «📁 Datentausch» (Besitzer, freigegeben 07.11.2026); Hochladen, das nicht hängen bleibt (08.11.2026);
-#@   am Bildschirm «Digitaler Rucksack», Adressen und Rechte heissen weiter tausch… / files_… (CLAUDE.md)
+#@   am Bildschirm «Digitaler Rucksack», Adressen und Rechte heissen weiter tausch… / files_… (CLAUDE.md); Symbol 🎒 für den Rucksack, 📋 für die Packlisten (Besitzer 20.12.2026)
 # ----------------------------------------------------------------------------
 # Paket des Besitzers «📁 Datentausch» (freigegeben 07.11.2026).
 #   * Ort: Mehr → «📁 Datentausch» (kein Hauptreiter) und direkt /tausch; im Fenster ein Knopf unter «Mehr» (öffnet den Browser).
@@ -1326,7 +1326,7 @@ def tausch_push_user(name, txt, title_key, link):
     u = user_get(name)
     if u is None or not users_push_wants(u["name"], "info"):
         return False
-    title = ("💬 " if title_key == "Chat" else "📁 ") + ((CFG.get("device_name") or "").strip()[:20] or "MoveEye") + ": " + tr(title_key)
+    title = ("💬 " if title_key == "Chat" else "🎒 ") + ((CFG.get("device_name") or "").strip()[:20] or "MoveEye") + ": " + tr(title_key)
     subs = [x for x in webpush_subs() if str(x.get("user", "")).lower() == u["name"].lower()]
     if subs and webpush_supported() and CFG.get("webpush_on"):
         threading.Thread(target=_tz_webpush_to, args=(subs, title, txt, "/tausch"), daemon=True, name="tausch-push-wp").start()
@@ -1398,7 +1398,7 @@ def users_push_dispatch(title, text, cat, click=""):      # + 639zzc: nothing to
     return _users_push_dispatch_tz_base(title, text, cat, click)
 
 
-PK_TITLES.setdefault("File exchange", ("📁", "File exchange", "info", False))
+PK_TITLES.setdefault("File exchange", ("🎒", "File exchange", "info", False))   # 20.12.2026: 🎒 (owner)
 PK_TITLES.setdefault("Chat", ("💬", "Chat", "info", False))
 
 
@@ -1711,10 +1711,10 @@ for _g in TK_GROUPS:
         _g[2].insert(_g[2].index("Updates") if "Updates" in _g[2] else len(_g[2]), _TZS)
 _tz_grp = '{sec: "Updates", ic: "⬆️"}'
 if _tz_grp in WEB_PAGE and '{sec: "File exchange"' not in WEB_PAGE:
-    WEB_PAGE = WEB_PAGE.replace(_tz_grp, '{sec: "File exchange", title: "File exchange", ic: "📁"}, ' + _tz_grp, 1)
+    WEB_PAGE = WEB_PAGE.replace(_tz_grp, '{sec: "File exchange", title: "File exchange", ic: "🎒"}, ' + _tz_grp, 1)
 _tz_perm_ui = '["settings", "⚙", "Settings"]];'
 if _tz_perm_ui in WEB_PAGE:                                # 547: the four rights in the user editor («Own rights»: one by one)
-    WEB_PAGE = WEB_PAGE.replace(_tz_perm_ui, '["settings", "⚙", "Settings"], ["files_view", "📁", "Files: see"], ["files_down", "⬇", "Files: download"],'
+    WEB_PAGE = WEB_PAGE.replace(_tz_perm_ui, '["settings", "⚙", "Settings"], ["files_view", "🎒", "Files: see"], ["files_down", "⬇", "Files: download"],'
                                 ' ["files_up", "⬆", "Files: upload"], ["files_admin", "🗂", "Files: manage all"]];', 1)
 SET_HELP.update({
     "tausch_total_gb": ("All files of the file exchange together. Uploads stop with a clear message when it is full.", ""),
@@ -1722,7 +1722,7 @@ SET_HELP.update({
 })
 
 # ---- «Mehr» (525) and the window (572): one entry ------------------------------------------------------------------------------
-TZ_MORE_ROW = ('  <a class="mi" href="/tausch" id="m-tausch"><i>📁</i><span><b data-i18n="File exchange">Digital backpack</b><small data-i18n="Share photos, videos and documents - for everyone or only for you">'
+TZ_MORE_ROW = ('  <a class="mi" href="/tausch" id="m-tausch"><i>🎒</i><span><b data-i18n="File exchange">Digital backpack</b><small data-i18n="Share photos, videos and documents - for everyone or only for you">'
                'Share photos, videos and documents - for everyone or only for you</small></span><span class="ar">›</span></a>\n')
 _tz_anchor = '  <a class="mi" href="/tools">'
 if 'href="/tausch"' not in MORE_PAGE and _tz_anchor in MORE_PAGE:
@@ -1732,14 +1732,14 @@ if 'href="/tausch"' not in MORE_PAGE and _tz_anchor in MORE_PAGE:
 MORE_DE.update({"File exchange": "Digitaler Rucksack", "Share photos, videos and documents - for everyone or only for you":
                 "Fotos, Videos und Dokumente teilen – für alle oder nur für dich"})
 
-if GUI_OK:                                                # the window: «📁 Digitaler Rucksack» under «Mehr» (opens the browser)
+if GUI_OK:                                                # the window: «🎒 Digitaler Rucksack» under «Mehr» (🎒 since 20.12.2026, owner) (opens the browser)
     _tz_tk_more_base = App._tk_more_bar
 
     def _tz_tk_more_bar(self, parent):
         f = _tz_tk_more_base(self, parent)
         skip = getattr(self, "_fk_more_row", None)       # 639zj: the full-width hint stays below the buttons
         i = len([w for w in f.grid_slaves() if w is not skip])
-        self._fbtn(f, "📁 " + tr("File exchange") + " ↗", lambda: self._open_page("/tausch"),
+        self._fbtn(f, "🎒 " + tr("File exchange") + " ↗", lambda: self._open_page("/tausch"),
                    tip=tr("Opens in the browser: select, move, copy, rename, trash.")).grid(row=i // 3, column=i % 3, sticky="ew", padx=(0, 6), pady=(0, 6))
         return f
 
@@ -1751,8 +1751,8 @@ if GUI_OK:                                                # the window: «📁 D
 GUEST_KEYS = tuple(GUEST_KEYS) + ("Shared files", "Digital backpack")
 _tz_gfoot = '<div class="foot" id="ft"></div>'
 if _tz_gfoot in GUEST_PAGE and "gfiles" not in GUEST_PAGE:
-    # 3.88 (Klar stage 1): a real button «📂 Digitaler Rucksack ›» (before: a small link «Geteilte Dateien» - another name than inside)
-    GUEST_PAGE = GUEST_PAGE.replace(_tz_gfoot, _tz_gfoot + '<div class="foot"><a id="gfiles" class="gbtn" href="__BASE__/tausch" hidden>📂 </a></div>', 1)
+    # 3.88 (Klar stage 1): a real button «🎒 Digitaler Rucksack ›» (📂 until 20.12.2026) (before: a small link «Geteilte Dateien» - another name than inside)
+    GUEST_PAGE = GUEST_PAGE.replace(_tz_gfoot, _tz_gfoot + '<div class="foot"><a id="gfiles" class="gbtn" href="__BASE__/tausch" hidden>🎒 </a></div>', 1)
     GUEST_PAGE = GUEST_PAGE.replace("\nst();\n</script>", '\nst();\nfetch("__BASE__/tausch/list", {cache: "no-store"}).then(r => { if (r.ok) { const a = $("#gfiles"); '
                                     'a.textContent += g_("Digital backpack", "Digitaler Rucksack", "Digital backpack") + " ›"; a.hidden = false; } }).catch(() => {});\n</script>', 1)
 
@@ -1839,7 +1839,7 @@ main{padding:14px 16px 60px;max-width:1100px;margin:0 auto}
   </span>
 </header>
 <main id="tz">
-  <div class="tz-h"><h2>📁 <span data-i18n="File exchange">Digital backpack</span></h2><span class="mut" id="tz-store"></span></div>
+  <div class="tz-h"><h2>🎒 <span data-i18n="File exchange">Digital backpack</span></h2><span class="mut" id="tz-store"></span></div>
   <div class="tz-card tz-q" id="tz-quota"><div class="tz-qt"><span id="tz-qt1">…</span><span class="mut" id="tz-qt2"></span></div><div class="tz-bar" id="tz-qbar"><i></i></div>
     <div class="tz-qt mut" id="tz-qt3" hidden></div></div>
   <div class="tz-msg" id="tz-msg" hidden></div>
@@ -2709,7 +2709,7 @@ _TZ_DE = {_k: _v[0] for _k, _v in _HX_TAUSCH.items()}
 
 # ---- the manual (5 languages) ------------------------------------------------------------------------------------------------------
 _HELP_TZ = {
-    "de": ('<section id="tausch" data-icon="📁"><h2>Digitaler Rucksack</h2><p>Unter <i>Mehr → 📁 Digitaler Rucksack</i> (oder direkt <code>/tausch</code>) '
+    "de": ('<section id="tausch" data-icon="🎒"><h2>Digitaler Rucksack</h2><p>Unter <i>Mehr → 🎒 Digitaler Rucksack</i> (oder direkt <code>/tausch</code>) '
            'teilst du Fotos, Videos und Dokumente mit allen, die Zugang zu MoveEye haben.</p><ul>'
            '<li><b>📂 Für alle</b> sehen alle mit dem Recht «Dateien: ansehen»; wer hochladen darf, kann Ordner anlegen. <b>👤 Meine Dateien</b> sieht nur, wer sie hochgeladen hat (und der Administrator).</li>'
            '<li><b>Hochladen</b> mit dem Knopf oder Dateien auf die Seite ziehen. Grosse Dateien gehen in Stücken; bricht die Verbindung ab, wähle dieselbe Datei nochmals – es geht dort weiter.</li>'
@@ -2719,7 +2719,7 @@ _HELP_TZ = {
            '<li><b>Speicher:</b> liegen die Aufnahmen auf einem USB-Stick / einer SSD, dann dort im Ordner <code>MotionWatch/tausch</code>, sonst auf der Speicherkarte. Die Dateien bleiben bei Updates und Werkseinstellungen; sie sind in <i>keiner</i> Sicherung.</li>'
            '<li>Lädt jemand Dateien hoch, bekommst du eine Push-Nachricht (gebündelt, nur Name und Anzahl).</li>'
            '<li><b>📝 Texte</b> (.txt, .md bis 1 MB) direkt im Browser bearbeiten (.md mit Vorschau). Hat inzwischen jemand anderes gespeichert, zeigt MoveEye «Inzwischen hat … etwas geändert» mit Unterschieden, Überschreiben oder «Meine als Kopie speichern». Die letzten 20 Versionen bleiben (🕘, Wiederherstellen).</li><li><b>💬 Chats</b> («Neuer Chat»): Nachrichten mit Name und Zeit, neue erscheinen bei allen von selbst. Eigene Nachrichten 5 Minuten lang ändern oder löschen. Wer im Chat geschrieben hat, bekommt eine Push-Nachricht («Anna hat 2× geschrieben in «Ferienplanung»») – ohne Inhalt.</li></ul></section>\n'),
-    "en": ('<section id="tausch" data-icon="📁"><h2>Digital backpack</h2><p>Under <i>More → 📁 Digital backpack</i> (or directly <code>/tausch</code>) '
+    "en": ('<section id="tausch" data-icon="🎒"><h2>Digital backpack</h2><p>Under <i>More → 🎒 Digital backpack</i> (or directly <code>/tausch</code>) '
            'you share photos, videos and documents with everybody who has access to MoveEye.</p><ul>'
            '<li><b>📂 For everyone</b> is seen by all with the right «Files: see»; who may upload can create folders. <b>👤 My files</b> are only seen by the person who uploaded them (and the administrator).</li>'
            '<li><b>Upload</b> with the button or drag files onto the page. Big files go in pieces; if the connection breaks, choose the same file again – it continues.</li>'
@@ -2729,7 +2729,7 @@ _HELP_TZ = {
            '<li><b>Storage:</b> when the recordings are on a USB stick / SSD, there in the folder <code>MotionWatch/tausch</code>, else on the memory card. The files stay through updates and factory settings; they are in <i>no</i> backup.</li>'
            '<li>When somebody uploads files you get a push message (bundled, only name and number).</li>'
            '<li><b>📝 Texts</b> (.txt, .md up to 1 MB) are edited right in the browser (.md with preview). If somebody else saved meanwhile, MoveEye says «Meanwhile … has changed something» with the differences, overwrite or «Save mine as a copy». The last 20 versions stay (🕘, restore).</li><li><b>💬 Chats</b> («New chat»): messages with name and time, new ones appear for everybody by themselves. Change or delete your own messages for 5 minutes. Who wrote in a chat gets a push message («Anna wrote 2× in «Holiday plan»») – without the content.</li></ul></section>\n'),
-    "fr": ('<section id="tausch" data-icon="📁"><h2>Sac à dos numérique</h2><p>Sous <i>Plus → 📁 Sac à dos numérique</i> (ou <code>/tausch</code>) '
+    "fr": ('<section id="tausch" data-icon="🎒"><h2>Sac à dos numérique</h2><p>Sous <i>Plus → 🎒 Sac à dos numérique</i> (ou <code>/tausch</code>) '
            'tu partages photos, vidéos et documents avec toutes les personnes ayant accès à MoveEye.</p><ul>'
            '<li><b>📂 Pour tous</b> : visible avec le droit «Fichiers : voir» ; qui peut envoyer peut créer des dossiers. <b>👤 Mes fichiers</b> : seulement pour la personne qui les a envoyés (et l’administrateur).</li>'
            '<li><b>Envoyer</b> avec le bouton ou en glissant des fichiers. Les gros fichiers partent en morceaux ; si la connexion coupe, choisis le même fichier – l’envoi reprend.</li>'
@@ -2738,7 +2738,7 @@ _HELP_TZ = {
            '<li><b>Limites</b> : 5 Go au total, 200 Mo par fichier, 1 Go par utilisateur ; 2 Go restent toujours libres. Programmes et scripts refusés.</li>'
            '<li><b>Stockage :</b> sur la clé USB / SSD des enregistrements (<code>MotionWatch/tausch</code>), sinon sur la carte mémoire ; dans aucune sauvegarde.</li>'
            '<li><b>📝 Textes</b> (.txt, .md) modifiables dans le navigateur, 20 versions gardées ; <b>💬 Chats</b> avec nom et heure, mis à jour tout seuls ; notification sans contenu.</li></ul></section>\n'),
-    "it": ('<section id="tausch" data-icon="📁"><h2>Zaino digitale</h2><p>In <i>Altro → 📁 Zaino digitale</i> (o <code>/tausch</code>) '
+    "it": ('<section id="tausch" data-icon="🎒"><h2>Zaino digitale</h2><p>In <i>Altro → 🎒 Zaino digitale</i> (o <code>/tausch</code>) '
            'condividi foto, video e documenti con tutti quelli che hanno accesso a MoveEye.</p><ul>'
            '<li><b>📂 Per tutti</b>: visibile con il diritto «File: vedere»; chi può caricare può creare cartelle. <b>👤 I miei file</b>: solo per chi li ha caricati (e l’amministratore).</li>'
            '<li><b>Caricare</b> con il pulsante o trascinando i file. I file grandi vanno a pezzi; se la connessione cade, scegli lo stesso file – riprende.</li>'
@@ -2747,7 +2747,7 @@ _HELP_TZ = {
            '<li><b>Limiti</b>: 5 GB in totale, 200 MB per file, 1 GB per utente; 2 GB restano sempre liberi. Programmi e script rifiutati.</li>'
            '<li><b>Memoria:</b> sulla chiavetta USB / SSD delle registrazioni (<code>MotionWatch/tausch</code>), altrimenti sulla scheda; in nessun backup.</li>'
            '<li><b>📝 Testi</b> (.txt, .md) modificabili nel browser, 20 versioni conservate; <b>💬 Chat</b> con nome e ora, aggiornate da sole; notifica senza contenuto.</li></ul></section>\n'),
-    "rm": ('<section id="tausch" data-icon="📁"><h2>Satgados digital</h2><p>Sut <i>Dapli → 📁 Satgados digital</i> (u <code>/tausch</code>) '
+    "rm": ('<section id="tausch" data-icon="🎒"><h2>Satgados digital</h2><p>Sut <i>Dapli → 🎒 Satgados digital</i> (u <code>/tausch</code>) '
            'partas ti fotos, videos e documents cun tuts che han access a MoveEye.</p><ul>'
            '<li><b>📂 Per tuts</b>: visibel cun il dretg «Datotecas: guardar»; tgi che dastga chargiar si po crear ordinaturs. <b>👤 Mias datotecas</b>: mo per tgi che las ha chargià si (e l’administratur).</li>'
            '<li><b>Chargiar si</b> cun il buttun u trair datotecas sin la pagina. Datotecas grondas van en tocs; sche la colliaziun interrumpa, tscherna la medema datoteca – i cuntinuescha.</li>'
