@@ -9,7 +9,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 376 | 14 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 377 | 14 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 133 | 48 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 21 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 80 | 24 |
@@ -26,7 +26,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 8 | 6 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 14 | 12 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 8 | 8 |
-| [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 10 |
+| [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 39 | 11 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 8 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
 | Ohne sichere Zuordnung (= alle Tests) | 27 | alle |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 376 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 377 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -970,7 +970,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema update):
 
 Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern)
 
-Teile (38):
+Teile (39):
 
 - `139_makeover_simzentrale.py` – Makeover – Simulator-Zentrale, Startseiten-Kachel, Kachel-Steuerung fürs Handy. · Einstieg: sim_hub(), sim_hub_do(), simhub_head()
 - `146_echt_abgleich.py` – Echt-Abgleich für den Simulator (2.98.6) – das Aussehen der echten Bilder messen und dem Simulator schicken. · Einstieg: real_look(), real_look_stats(), real_look_build()
@@ -1010,6 +1010,7 @@ Teile (38):
 - `639zv_drei_ansichten.py` – «Drei Kamera-Ansichten» – Knopf «Ansicht» schaltet das Hauptbild 🎯 Kopf → 🌡 Wärmebild → 🔭 Weitwinkel (lang drücken = Auswahl), kleines Übersichtsbild… · Einstieg: view3_info(), view3_frame() (Rahmen im Weitwinkelbild), view3_wide_cam(), VIEW3_JS, VIEW3_ORDER, _v3_tk_update_video()…
 - `639zx_sim_intern.py` – «Simulator intern» – MoveEye Sim abgespeckt direkt auf dem Raspberry Pi 5 (arm64): holen und prüfen wie ein Update, auspacken, starten, mit localhost… · Einstieg: simpi_start(), simpi_stop(), simpi_install(), simpi_state(), simpi_routes() / _639zx_routes() (/api/simintern; in ROUTE…
 - `639zzzzq_sim_push_ruhe.py` – Simulator verbunden / getrennt ist kein Ereignis – keine Push «Stromausfall» / «Strom wieder da», 60 s Ruhe für Gerätemeldungen, Schalter «Während de… · Einstieg: simq_connected(), simq_quiet(), simq_hold()
+- `639zzzzzzzzzzzzzh_sim_wahl.py` – Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» des Tunnel-Simulators (Besitzer 20.12.2026). · Einstieg: sim_pick_set() (550 «use», 639zzzzzzzzzzzzzh Fenster), sim_pick_active() (180 _tun_reclaim / Tunnel-Aufbau, 300 sim_aut…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema simulator):
 
@@ -1018,6 +1019,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema simulator):
 - `werkzeuge/sim_kamera_zurueck_test.py` (Gruppe live) – Simulator aus: genau die Kamera-Liste von vorher, keine zweite «Pi camera 0», Selbstheilung (falsches picamera2, ein Öffnen pro Sensor)
 - `werkzeuge/bergkarte_test.py` (Gruppe daten) – «⛰ Bergtal-Karte» auf /karte (Teil 639zzzzzt, werkzeuge/bergkarte/paket.py - Paket = Eingabe (Orte, Höhen der Kacheln an Stichproben, gleic…
 - `werkzeuge/sim_intern_test.py` (Gruppe daten-3) – Simulator intern (gefälschtes Pi-Paket - holen, prüfen, auspacken, starten, beenden, zurück)
+- `werkzeuge/sim_wahl_test.py` (Gruppe daten-3) – Simulator von Hand gewählt (Teil 639zzzzzzzzzzzzzg – bleibt bei Tunnel-Rückkehr, Tunnel-Aufbau, sim_auto_adopt; 3 Min. weg = alter Weg; «Fr…
 - `werkzeuge/piper_test.py` (Gruppe daten-3) – Piper-Stimme (Tabelle, Ersatz alte Stimme, Laden mit Prüfsumme, Browser «Ton im Browser», Simulator /speech)
 - `werkzeuge/sim_web_speicher_test.py` (Gruppe daten-3) – Simulator im Browser: WebGL-Kontext verloren (WEBGL_lose_context) -> Meldung «Grafikspeicher voll – im Spar-Modus neu laden?» statt alert()…
 - `werkzeuge/smalltv_test.py` (Gruppe simlive) – SmallTV (MoveEye Teil 552 / 553) gegen den virtuellen SmallTV des laufenden Simulators
