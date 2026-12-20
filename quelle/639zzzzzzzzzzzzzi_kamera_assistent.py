@@ -9,7 +9,7 @@
 #@   _ra_639zzzzzzzzzzzzzi (ROLE_HOOKS: Recht «head» wie Kopf steuern), KAS_WEB_JS (Schnellschalter + Antippen + Rahmen im Live-Bild),
 #@   kas_window_go() / kas_window_tick() (Fenster: Schnellschalter in 570 _qs_list, Klick ins Bild, Rahmen über dem Bild), kas_selftest
 #@ Überschreibt: –
-#@ Startet: – (der Faden «kamera-assistent» läuft nur, solange der Assistent ein Ziel hat)
+#@ Startet: –
 #@ Tests: werkzeuge/kamera_assistent_test.py, kas_selftest
 #@ Entscheide: Kamera-Assistent (Besitzer 20.12.2026, Fragebogen + Codewort) – siehe unten wörtlich
 # ----------------------------------------------------------------------------
@@ -29,7 +29,7 @@
 #   * Person: Wiedererkennung aus Spur-Nummer, Position (vorhergesagt, Kopf-Drehung herausgerechnet), Grösse und dem Farb-Histogramm
 #     (HSV) des Oberkörpers – eine zweite Person mit anderen Kleidern übernimmt das Ziel nicht. Dazu ein Bild-Verfolger auf der Person:
 #     steht man still (die Bewegungs-Erkennung sieht einen dann nicht mehr), bleibt das Ziel trotzdem.
-#   * Gegenstand: OpenCV-Bild-Verfolger auf einem verkleinerten Bild (320 px breit): CSRT, sonst KCF, sonst MIL (je nach OpenCV);
+#   * Gegenstand: OpenCV-Bild-Verfolger auf einem verkleinerten Bild (320 px breit): CSRT, sonst MIL, sonst KCF (je nach OpenCV; KCF verlor im Test bewegte Dinge);
 #     geprüft mit dem Farb-Histogramm (kein stilles Abdriften auf den Hintergrund).
 #   * Ziel weg: 0–5 s «Ziel weg – wartet» (Kopf bremst und steht), 5–20 s «sucht» (das ganze Bild: Person nur über Kleiderfarbe,
 #     Gegenstand über das gemerkte Bildstück), nach 20 s aufgegeben (Hinweis, Assistent aus).
@@ -57,7 +57,7 @@ KAS_K = 1.2                         # speed = 1.2 x error (°/s per °)
 KAS_VMAX = (18.0, 10.0)             # °/s pan, tilt
 KAS_AMAX = (30.0, 20.0)             # °/s²
 KAS_HOLD_S = 1.5                    # the «hand» is renewed with every picture
-KAS_TRACKERS = ("TrackerCSRT_create", "TrackerKCF_create", "TrackerMIL_create")
+KAS_TRACKERS = ("TrackerCSRT_create", "TrackerMIL_create", "TrackerKCF_create")   # KCF last: loses moving things easily (measured)
 KAS_STATES = ("follow", "lost", "search")
 for _k, _v in {"kassist_rec": False}.items():
     CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v)
@@ -172,7 +172,7 @@ def kas_hist_d(a, b):
 
 
 def kas_make_tracker():
-    """(tracker, name) - CSRT, else KCF, else MIL, whatever this OpenCV has; (None, "") without any"""
+    """(tracker, name) - CSRT, else MIL, else KCF, whatever this OpenCV has; (None, "") without any"""
     for nm in KAS_TRACKERS:
         for mod in (cv2, getattr(cv2, "legacy", None)):
             f = getattr(mod, nm, None) if mod is not None else None
@@ -189,6 +189,46 @@ def _kas_small(img):
     H, W = img.shape[:2]
     k = min(1.0, KAS_PROC_W / float(W))
     return (cv2.resize(img, (max(1, int(W * k)), max(1, int(H * k))), interpolation=cv2.INTER_AREA) if k < 1.0 else img), k
+
+
+def kas_thing_box(frame, x, y):
+    """the thing under the finger: the area of about the same colour around the tap (flood fill in the small picture) + a margin -
+    a box mostly of background makes the image tracker stick to the background. None = no clear area (then 12 % around the tap)"""
+    sm, _k = _kas_small(frame)
+    H, W = sm.shape[:2]
+    sx, sy = min(W - 1, max(0, int(x * W))), min(H - 1, max(0, int(y * H)))
+    img = cv2.GaussianBlur(sm if sm.ndim == 3 else cv2.cvtColor(sm, cv2.COLOR_GRAY2BGR), (3, 3), 0).copy()
+    def fill(px, py):
+        mk = np.zeros((H + 2, W + 2), np.uint8)
+        try:
+            cv2.floodFill(img, mk, (int(px), int(py)), (0, 0, 0), (16, 16, 16), (16, 16, 16),
+                          4 | cv2.FLOODFILL_FIXED_RANGE | cv2.FLOODFILL_MASK_ONLY | (255 << 8))
+        except cv2.error:
+            return None
+        return mk[1:-1, 1:-1]
+    m = fill(sx, sy)
+    if m is None:
+        return None
+    area = int(np.count_nonzero(m))
+    if 8 <= area < 150:                                   # a small detail (a logo, a button): its surroundings too, if they are small
+        r = max(3.0, 1.6 * math.sqrt(area / math.pi))
+        for ddx, ddy in ((r, 0), (-r, 0), (0, r), (0, -r)):
+            px, py = sx + ddx, sy + ddy
+            if 0 <= px < W and 0 <= py < H and not m[int(py), int(px)]:
+                m2 = fill(px, py)
+                if m2 is not None and np.count_nonzero(m2) < 0.08 * W * H:
+                    m = np.maximum(m, m2)
+        area = int(np.count_nonzero(m))
+    if area < 12 or area > 0.2 * W * H:
+        return None
+    ys, xs = np.nonzero(m)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    if x1 - x0 < 5 or y1 - y0 < 5 or (x1 - x0) > 0.6 * W or (y1 - y0) > 0.7 * H:
+        return None
+    mx, my = 0.15 * (x1 - x0), 0.15 * (y1 - y0)
+    x0, y0 = max(0.0, x0 - mx), max(0.0, y0 - my)
+    x1, y1 = min(float(W), x1 + mx), min(float(H), y1 + my)
+    return (x0 / W, y0 / H, (x1 - x0) / W, (y1 - y0) / H)
 
 
 def _kas_in(box, x, y, m=0.03):
@@ -234,10 +274,12 @@ class KasFollow:
             p = near[0] if near and math.hypot(_kas_c(near[0]["box"])[0] - x, _kas_c(near[0]["box"])[1] - y) < 0.08 else None
         if p is not None:
             return cls("person", p["box"], frame, now, p.get("id"))
-        H, W = frame.shape[:2]
-        w = KAS_OBJ_W; h = w * W / float(H)
-        bx = min(max(0.0, x - w / 2.0), 1.0 - w); by = min(max(0.0, y - h / 2.0), 1.0 - h)
-        return cls("thing", (bx, by, w, h), frame, now)
+        b = kas_thing_box(frame, x, y)
+        if b is None:
+            H, W = frame.shape[:2]
+            w = KAS_OBJ_W; h = w * W / float(H)
+            b = (min(max(0.0, x - w / 2.0), 1.0 - w), min(max(0.0, y - h / 2.0), 1.0 - h), w, h)
+        return cls("thing", b, frame, now)
 
     def _init_tracker(self, frame, box):
         sm, _k = _kas_small(frame)
