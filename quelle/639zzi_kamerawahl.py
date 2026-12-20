@@ -4,7 +4,7 @@
 #@   scan_sources(), KAMWAHL_JS
 #@ Überschreibt: ExtraCam._process (440), ThermalCam.wanted (639zw), cams_status (639zv), scan_sources (210)
 #@ Startet: –
-#@ Tests: werkzeuge/kamerawahl_test.py, werkzeuge/lupe_test.py, kamwahl_selftest
+#@ Tests: werkzeuge/kamerawahl_test.py, werkzeuge/lupe_test.py, werkzeuge/live_flacker_test.py, kamwahl_selftest
 #@ Entscheide: Kamerawahl im Live-Bild (Besitzer 09.11.2026, Entscheid bestätigt); Namen der Kameras in der Seitensprache (10.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (09.11.2026, «Kamerawahl im Live-Bild»): im Simulator-Betrieb zeigt die Live-Seite kleine Bilder
@@ -560,25 +560,38 @@ KAMWAHL_JS = r"""
       return;
     }
     if (ROW.parentNode !== h) h.appendChild(ROW);
-    const W = h.clientWidth || 360, slots = W >= 900 ? 5 : W >= 600 ? 4 : 3;
-    const tw = Math.max(72, Math.min(170, Math.floor((W * 0.8 - 6 * (slots - 1)) / slots)));
-    if (tw !== lastW) { ROW.style.setProperty("--kw-w", tw + "px"); lastW = tw; }
+    const W = h.clientWidth || 360, H = h.clientHeight || 200, slots = W >= 900 ? 5 : W >= 600 ? 4 : 3;
+    let tw = Math.max(72, Math.min(170, Math.floor((W * 0.8 - 6 * (slots - 1)) / slots)));
     const mini = miniKey();
-    if (MB && mini) { MB.style.width = tw + "px"; MB.dataset.kww = "1"; }
-    else if (MB && MB.dataset.kww) { MB.style.width = ""; delete MB.dataset.kww; }
     const big = bigKey();
     const rest = list().filter(x => x.k !== big && x.k !== mini).map((x, i) => [x, i])
       .sort((a, b) => ((b[0].ok ? 1 : 0) - (a[0].ok ? 1 : 0)) || a[1] - b[1]).map(x => x[0]);   // connected first, else as listed
-    const free = slots - (mini ? 1 : 0);
-    const vis = rest.length > free ? rest.slice(0, Math.max(0, free - 1)) : rest, more = rest.length - vis.length;
-    // beside the tool buttons of the picture (536 #lv-tools, top right) when there is room, else in a second line under them
-    const top0 = h.closest && h.closest("#pv") ? 30 : 8, n = vis.length + (more > 0 ? 1 : 0);
-    let left = 8 + (mini ? tw + 6 : 0), top = top0;
-    const tools = document.getElementById("lv-tools"), hr = h.getBoundingClientRect();
-    if (tools && tools.getClientRects().length && h.contains(tools)) {
-      const r = tools.getBoundingClientRect();
-      if (left + n * tw + 6 * Math.max(0, n - 1) > r.left - hr.left - 6) { left = 8; top = Math.max(top0 + (mini ? Math.round(tw * 9 / 16) + 10 : 0), r.bottom - hr.top + 6); }
+    // 5.15 (Besitzer 20.12.2026, Live-Bild flackert): the tiles sit at the BOTTOM left, above «LIVE» / the camera name (.vtag),
+    // whole and never under the tool buttons (536 #lv-tools, a column on the right, 639zzzl fitTools) or the joystick. Only the
+    // tiles follow the buttons - the buttons never follow the tiles (before, both moved each other: the layout jumped).
+    const top0 = h.closest && h.closest("#pv") ? 30 : 8, hr = h.getBoundingClientRect();
+    const vs = e => !!(e && !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== "none");
+    const place = tw => {
+      const th = Math.round(tw * 9 / 16); let bot = H - 8;
+      h.querySelectorAll(".vtag").forEach(e => { if (vs(e)) bot = Math.min(bot, e.getBoundingClientRect().top - hr.top - 6); });
+      const top = Math.max(top0, Math.round(bot - th)); let R = W - 8;
+      [document.getElementById("lv-tools"), document.getElementById("lv-joy")].forEach(e => {
+        if (!vs(e) || !h.contains(e)) return; const r = e.getBoundingClientRect();
+        if (r.top - hr.top < top + th && r.bottom - hr.top > top) R = Math.min(R, r.left - hr.left - 6); });
+      return {top: top, R: R};
+    };
+    let P = place(tw), cap = Math.max(1, Math.floor((P.R - 8 + 6) / (tw + 6)));
+    const need = Math.min(rest.length, slots);
+    if (cap < need) {                                     // smaller tiles (not under 72 px) before fewer tiles
+      const t2 = Math.floor((P.R - 8 - 6 * (need - 1)) / need);
+      if (t2 >= 72) { tw = t2; P = place(tw); cap = need; }
     }
+    if (tw !== lastW) { ROW.style.setProperty("--kw-w", tw + "px"); lastW = tw; }
+    if (MB && mini) { MB.style.width = tw + "px"; MB.dataset.kww = "1"; }
+    else if (MB && MB.dataset.kww) { MB.style.width = ""; delete MB.dataset.kww; }
+    const free = Math.min(slots, cap);
+    const vis = rest.length > free ? rest.slice(0, Math.max(0, free - 1)) : rest, more = rest.length - vis.length;
+    const left = 8, top = P.top;
     ROW.style.left = left + "px"; ROW.style.top = top + "px";
     const want = vis.map(tile);
     if (more > 0) {
@@ -631,11 +644,11 @@ WEB_PAGE = WEB_PAGE.replace("</body>", KAMWAHL_JS.replace("/*KWDE*/{}", json.dum
                             + "</body>", 1)
 
 _HELP_KW = {
-    "de": '<li><b>Alle Kameras als kleine Bilder</b> (am echten Gerät): oben links im Live-Bild je ein kleines Bild für Kopf, Weitwinkel, Wärmebild, USB-, Pi- und Netzwerk-Kameras. Antippen = diese Kamera gross – nur die Anzeige, die Erkennung und die Einstellungen bleiben. Fehlt Kopf, Weitwinkel oder Wärmebild: graue Kachel «nicht angeschlossen» (antippen = wo einrichten). Mehr Kameras als Platz: «⋯ Kameras».</li>',
-    "en": '<li><b>Every camera as a small picture</b> (on the real device): top left in the live picture one small picture each for head, wide angle, thermal, USB, Pi and network cameras. Tap = this camera big – only the view, detection and settings stay. Head, wide angle or thermal missing: grey tile «not connected» (tap = where to set it up). More cameras than room: «⋯ Cameras».</li>',
-    "fr": '<li><b>Toutes les caméras en petites images</b> (sur l’appareil réel) : en haut à gauche de l’image en direct, une petite image pour la tête, le grand angle, l’image thermique, les caméras USB, Pi et réseau. Toucher = cette caméra en grand – seulement l’affichage, la détection et les réglages restent. Tête, grand angle ou thermique manquant : vignette grise « non connectée » (toucher = où la configurer). Plus de caméras que de place : « ⋯ Caméras ».</li>',
-    "it": '<li><b>Tutte le telecamere come immagini piccole</b> (sul dispositivo reale): in alto a sinistra nell’immagine live una piccola immagine per testa, grandangolo, immagine termica, telecamere USB, Pi e di rete. Tocca = questa telecamera grande – solo la vista, rilevamento e impostazioni restano. Testa, grandangolo o termica mancante: riquadro grigio «non collegata» (tocca = dove configurarla). Più telecamere che spazio: «⋯ Telecamere».</li>',
-    "rm": '<li><b>Tut las cameras sco pitschens maletgs</b> (sin l’apparat real): sura a sanestra en il maletg live in pitschen maletg per chau, grond angul, maletg termic, cameras USB, Pi e da rait. Tutgar = questa camera grond – mo la vista, la detecziun ed ils parameters restan. Chau, grond angul u maletg termic manca: plattina grischa «betg colliada» (tutgar = nua configurar). Dapli cameras che plaz: «⋯ Cameras».</li>',
+    "de": '<li><b>Alle Kameras als kleine Bilder</b> (am echten Gerät): unten links im Live-Bild je ein kleines Bild für Kopf, Weitwinkel, Wärmebild, USB-, Pi- und Netzwerk-Kameras. Antippen = diese Kamera gross – nur die Anzeige, die Erkennung und die Einstellungen bleiben. Fehlt Kopf, Weitwinkel oder Wärmebild: graue Kachel «nicht angeschlossen» (antippen = wo einrichten). Mehr Kameras als Platz: «⋯ Kameras».</li>',
+    "en": '<li><b>Every camera as a small picture</b> (on the real device): bottom left in the live picture one small picture each for head, wide angle, thermal, USB, Pi and network cameras. Tap = this camera big – only the view, detection and settings stay. Head, wide angle or thermal missing: grey tile «not connected» (tap = where to set it up). More cameras than room: «⋯ Cameras».</li>',
+    "fr": '<li><b>Toutes les caméras en petites images</b> (sur l’appareil réel) : en bas à gauche de l’image en direct, une petite image pour la tête, le grand angle, l’image thermique, les caméras USB, Pi et réseau. Toucher = cette caméra en grand – seulement l’affichage, la détection et les réglages restent. Tête, grand angle ou thermique manquant : vignette grise « non connectée » (toucher = où la configurer). Plus de caméras que de place : « ⋯ Caméras ».</li>',
+    "it": '<li><b>Tutte le telecamere come immagini piccole</b> (sul dispositivo reale): in basso a sinistra nell’immagine live una piccola immagine per testa, grandangolo, immagine termica, telecamere USB, Pi e di rete. Tocca = questa telecamera grande – solo la vista, rilevamento e impostazioni restano. Testa, grandangolo o termica mancante: riquadro grigio «non collegata» (tocca = dove configurarla). Più telecamere che spazio: «⋯ Telecamere».</li>',
+    "rm": '<li><b>Tut las cameras sco pitschens maletgs</b> (sin l’apparat real): sut a sanestra en il maletg live in pitschen maletg per chau, grond angul, maletg termic, cameras USB, Pi e da rait. Tutgar = questa camera grond – mo la vista, la detecziun ed ils parameters restan. Chau, grond angul u maletg termic manca: plattina grischa «betg colliada» (tutgar = nua configurar). Dapli cameras che plaz: «⋯ Cameras».</li>',
 }
 
 

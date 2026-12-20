@@ -3,7 +3,7 @@
 #@ Einstieg: open_source(), scan_sources(), source_add()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/host_demo_test.py
+#@ Tests: werkzeuge/host_demo_test.py, werkzeuge/netzkamera_loeschen_test.py
 #@ Entscheide: –
 # ----------------------------------------------------------------------------
 # Demo mode (--demo): a drawn camping scene where now and then a person, a dog or a bear walks by - the whole program reacts
@@ -293,9 +293,11 @@ def source_remove(watch, sid):
     s = find_ip_source(sid) if isinstance(sid, str) else None
     if not s:
         return False, "unknown network camera"
+    was_main = CFG["source"] == "url:" + sid
+    ip_cam_forget(sid, save=False, log=False)                # 5.15 (639zzzzzzzzzzzzzn): from EVERY list (extra_cams, names, ...)
     CFG["ip_sources"] = [x for x in CFG["ip_sources"] if x["id"] != sid]
     save_settings(); log_event("sys", f"Network camera removed: {s['name']}")
-    if CFG["source"] == "url:" + sid:
+    if was_main:
         watch.request_source("auto")
     return True, ""
 
