@@ -4966,6 +4966,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `gaesteseite_v2_test.py` – Test «Gästeseite» – ab 19.12.2026 nur noch Version 2 (Besitzer 19.12.2026; vorher zwei Versionen mit Abstimmung, 13.12.2026;
 - `gebaeude_bilder.gd` – Vorher/Nachher-Bilder und Messwerte für «Ort von der Karte» mit den 3D-Gebäuden von swisstopo (3.65.0),
 - `gehaeuse_bauen.py` – Gehäuse v5.1 – eine Quelle (hardware/gehaeuse/) für Druckdateien, Simulator-Modelle, Vorschaubilder und Texte.
+- `gehaeuse_ebene_test.gd` – Test «Eigenes Gehäuse ausblenden» (sim-gehaeuse-ebene, Sim 3.111.0, Besitzer 20.12.2026: «Eigenes Gehäuse ausblenden
 - `gehaeuse_v6_beta.py` – Gehäuse v6 BETA in der Werkstatt «Bauen» (MoveEye /build und Simulator Mehr → Bauen), Auftrag des Besitzers 01.12.2026:
 - `gehaeuse_v7_beta.py` – Gehäuse v7 BETA in der Werkstatt «Bauen» (MoveEye /build und Simulator Mehr → Bauen), Besitzer 14.12.2026 19:16: «… dass alles in
 - `geheimnis_scan.py` – Geheimnis-Scan (Übergaben Nr 15, docs/Uebergaben_Pruefung.md): kein Schlüssel im Repository.

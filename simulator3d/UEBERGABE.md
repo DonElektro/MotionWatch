@@ -1,8 +1,13 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 20.12.2026 · Version **3.110.0** · MoveEye **5.11.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 20.12.2026 · Version **3.111.0** · MoveEye **5.11.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.111.0 (wt-sim-gehaeuse, 20.12.2026): Kopfkamera ohne eigenes Gehäuse, HP richtet PS5-Brücke selbst ein
+
+- Gehäuseteile auf eigener Render-Ebene (Gerät 1: 256, Gerät 2: 512); Kopfkamera Gerät 1 Maske 1|32|512, Gerät 2 1|256; alle anderen Kameras sehen beide Ebenen; Schatten bleiben. Test `werkzeuge/gehaeuse_ebene_test.gd`. Mast nicht auf der Ebene (kann senkrecht nach unten sichtbar sein).
+- HP: `hp_update.sh` HP_FASSUNG 10: `ps5_uinput` (Regel streng geprüft, nur aus signiertem Paket), `chiaki_dienst` (`moveeye-chiaki.path/.service`, `beilagen_linux/hp_chiaki.sh`, Status `/run/moveeye-chiaki/status.json`); Karte: «chiaki-ng installieren / starten», «Controller-Recht».
 
 ## NEU 3.110.0 (wt-ps5-linux, 20.12.2026): PS5-Brücke unter Linux (HP)
 
