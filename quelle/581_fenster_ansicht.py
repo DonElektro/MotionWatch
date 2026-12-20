@@ -56,8 +56,12 @@ def tkv_qs_state(items):
     hid = v["qhide"] if v["qhide"] is not None else list(sh.get("hidden") or [])
     favs = v["favs"] if v["favs"] is not None else (list(sh["favs"]) if sh.get("favs") else list(TKV_FAV))
     favs = [f for f in favs if f not in hid and f in ids][:8]
+    if "photo" in favs and "pano" not in favs and "pano" not in hid and "pano" in ids:   # 5.10.0: 📸 always next to 📷 (Besitzer 19.12.2026)
+        favs.insert(favs.index("photo") + 1, "pano")
     order = v["qorder"] if v["qorder"] is not None else (list(sh.get("order") or []) or list(favs))
     pos = {k: i for i, k in enumerate(order)}
+    if "pano" not in pos and "photo" in pos:
+        pos["pano"] = pos["photo"] + 0.5                  # 5.10.0: a new 📸 comes right after 📷
     ids = [x for _i, x in sorted(enumerate(ids), key=lambda p: pos.get(p[1], len(order) + p[0]))]
     return ids, hid, favs
 
@@ -298,7 +302,9 @@ def _tkv_dialog(self):
     qf = tk.Frame(body, **P); qf.pack(fill="x", padx=12)
 
     def fav(i):
-        F = list(favs)
+        if i == "pano":                                   # 5.10.0: 📸 goes with 📷 (hide it with ✕)
+            messagebox.showinfo("MoveEye", tr("📸 always stands next to 📷 Photo - hide it with ✕")); return
+        F = [x for x in favs if x != "pano"]
         if i in F:
             F.remove(i)
         elif len(F) >= 8:
@@ -309,7 +315,7 @@ def _tkv_dialog(self):
 
     def hide(i):
         H = [x for x in hid if x != i] + ([] if i in hid else [i])
-        tkv_set(qhide=H, favs=[x for x in favs if x not in H], preset=""); redraw()
+        tkv_set(qhide=H, favs=[x for x in favs if x not in H and x != "pano"], preset=""); redraw()
 
     def mv(i, d):
         L = list(ids); a = L.index(i); b = a + d

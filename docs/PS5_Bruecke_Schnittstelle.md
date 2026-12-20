@@ -67,3 +67,8 @@ aus der Karte (ab Werk 1280 × 720, 10 fps).
 - Während «an»: keine MoveEye-Aktion vom Controller (Kopf bleibt still, kein Licht/Foto …), alles geht an die Brücke.
 - Wechselt die Verbindung zum Simulator weg (oder `ps5.an` false), schaltet MoveEye selbst auf «aus» (1 × lang vibrieren).
 - Anzeige im Bereich «🎮 Game-Controller»: Zustand «Durchreichen an PS5: an/aus/nicht verfügbar», Pakete/s. Texte de/fr/it/rm/en.
+
+## Versionen und Reihenfolge (Besitzer 19.12.2026 23:52)
+
+- Sim **3.109.0**, MoveEye **5.11.0**.
+- Vor dem Integrieren origin/main mergen; veröffentlichen erst, wenn MoveEye 5.10.0 (Panorama) durch ist (ca. 00:45).

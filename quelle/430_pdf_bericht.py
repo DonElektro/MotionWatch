@@ -267,6 +267,15 @@ def rec_oldest(files):
     return {"time": best[0].strftime("%Y-%m-%d %H:%M:%S"), "name": best[1]} if best else None
 
 
+REC_PANO_RE = (re.compile(r"^(?:timelapse/)?(?:pano|tlv_pano|tlp)_"), re.compile(r"^(?:timelapse/)?(?:p360|tlv_360|tls)_"))
+
+
+def rec_pano_kind(name):
+    """5.10.0 (639zzzzzzzzzzzzzf): «wide» (📸 Panorama), «sphere» (🌐 360°) or "" - from the name of the file"""
+    n = str(name or "")
+    return "wide" if REC_PANO_RE[0].match(n) else "sphere" if REC_PANO_RE[1].match(n) else ""
+
+
 def list_recordings(args, watch=None):
     """Filtered, sorted, paged list of recordings. Filters: kind, from, to, schedule, source, q, sort, offset, limit."""
     d = rec_dir()
@@ -309,7 +318,7 @@ def list_recordings(args, watch=None):
     if kind_req == "timelapse":
         kind_req = "timelapse_video"
     tl_info = {"videos": 0, "photos": 0, "last_day": ""}
-    if kind_req in ("", "timelapse_video", "timelapse_photo", "video"):
+    if kind_req in ("", "timelapse_video", "timelapse_photo", "video", "pano", "p360"):
         try:
             tl_names = os.listdir(tl_dir())
         except OSError:
@@ -340,6 +349,8 @@ def list_recordings(args, watch=None):
     no_place = sum(1 for it in items if not it.get("gps"))
     if kind_f in ("video", "image"):
         items = [it for it in items if it["kind"] == kind_f]
+    elif kind_f in ("pano", "p360"):                        # 5.10.0: 📸 Panorama / 🌐 360° (photos and their timelapse videos)
+        items = [it for it in items if rec_pano_kind(it["n"]) == ("wide" if kind_f == "pano" else "sphere")]
     elif kind_f in ("timelapse_video", "timelapse_photo"):
         items = [it for it in items if it.get("tl") and it["kind"] == ("video" if kind_f[10] == "v" else "image")]
     if d_from:
@@ -392,7 +403,8 @@ def list_recordings(args, watch=None):
                      "persons": meta.get("persons"), "schedules": [plans[i]["name"] for i in it["sched"]],
                      "playable": (codec in BROWSER_CODECS) if codec else None, "snap": it["snap"], "fav": bool(meta.get("fav")),
                      "recording": it["n"] in live_set, "timelapse": bool(it.get("tl")), "gps": it.get("gps"), "place": it.get("place"),
-                     "false": it["meta"].get("false"), "note": it["meta"].get("note")})   # 639zzp: the note of a QR card
+                     "false": it["meta"].get("false"), "note": it["meta"].get("note"),   # 639zzp: the note of a QR card
+                     "pano": rec_pano_kind(it["n"])})                           # 5.10.0: 📸 Panorama / 🌐 360°
     now = datetime.now()
     points = None
     if args.get("map") == "1":                      # every filtered recording with a location (for the map)
@@ -687,6 +699,11 @@ def rec_thumb(name):
         if img is None:
             return None
         h, w = img.shape[:2]
+        if rec_pano_kind(name) and w > h * 16 // 9:             # 5.10.0: a panorama / 360°: the middle as 16:9, not the whole wide picture
+            pk = rec_pano_kind(name)
+            ch = h // 2 if pk == "sphere" else h
+            cw = min(w, ch * 16 // 9); x0, y0 = (w - cw) // 2, (h - ch) // 2
+            img = img[y0:y0 + ch, x0:x0 + cw]; h, w = img.shape[:2]
         img = cv2.resize(img, (320, max(1, int(h * 320 / w))), interpolation=cv2.INTER_AREA)
         cv2.imwrite(tp, img, [cv2.IMWRITE_JPEG_QUALITY, 72])
         return tp

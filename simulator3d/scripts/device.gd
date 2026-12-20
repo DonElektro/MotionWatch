@@ -350,6 +350,7 @@ func world_reply() -> Dictionary:
 	r["mover"] = false
 	r.erase("mw_cmd")          # 3D-3.98: requests from the buttons here (reference scan …) are for the first MoveEye only
 	r.erase("sound_ev")        # claps / sneezes: at the first device (the second hears the level only)
+	r["ps5"] = {"an": false}   # PS5-Brücke: nur für das erste Gerät (Port und Schlüssel nie an Gerät 2)
 	return r
 
 

@@ -803,7 +803,7 @@ class App:
         self.watch = watch
         self.web = web or WebStream(watch)
         self.root = tk.Tk()
-        self.root.title("MoveEye 5.9.0")
+        self.root.title("MoveEye 5.10.0")
         try:                                             # window / taskbar icon = the app icon
             import base64
             self._icon = tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -1187,7 +1187,7 @@ class App:
             if not small:
                 vl = tk.Label(tl, text=APP_VERSION, bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8), cursor="hand2"); vl.pack(side="left", padx=(8, 0), pady=(5, 0))
                 vl.bind("<Button-1>", self._ver_tap, add="+"); Tip(vl, tr("About MoveEye"))       # 2.98.33: one tap = «About MoveEye» (584)
-            Tip(nm, f"{tr('Build')} 5.9.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+            Tip(nm, f"{tr('Build')} 5.10.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
             self._egg_taps = []
             for w_ in tl.winfo_children():                # little extra
                 w_.bind("<Button-1>", self._egg_tap, add="+")
@@ -1674,6 +1674,8 @@ class App:
                  go=quick_rec, red=True),
             dict(id="photo", ic="⊡", lb=tr("Photo"), tip=tr("Photo into the recordings"), on=lambda: False,
                  go=lambda: quick_photo(self.watch.frame_out), flash=True),
+            dict(id="pano", ic="◠", lb=tr("Panorama"), tip=tr("Panorama / 360° photo: the head turns round step by step and joins the pictures"),
+                 on=lambda: bool(PNR["busy"]), ok=lambda: bool(_pnr_has_head()), go=lambda: pnr_window_go(self)),   # 5.10.0 (639zzzzzzzzzzzzzf)
             dict(id="games", ic="♣", lb=tr("Games"), tip=tr("All games for the phones: game corner, game collection and the simulator game - one QR code"),
                  on=party_on, go=self._games_toggle)]                # 2.98.7
         for i, r in enumerate(RELAYS):

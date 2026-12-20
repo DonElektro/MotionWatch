@@ -2120,6 +2120,7 @@ function qsList(j) {                     // the fixed switches + one per relay (
 function qsArrange(L, c, keepHidden) {        // the order and selection the user chose (new switches come at the end)
   const lay = (typeof window.lvQsLay === "function" && window.lvQsLay(c)) || (c && c.qs_layout) || {}, order = lay.order || [], hid = new Set(lay.hidden || []);   // 2.98.29: per device (536)
   const pos = {}; order.forEach((k, i) => pos[k] = i);
+  L.forEach(q => { if (q.after && pos[q.id] === undefined && pos[q.after] !== undefined) pos[q.id] = pos[q.after] + 0.5; });   // 5.10.0: 📸 right after 📷
   return L.map((q, i) => [q, pos[q.id] !== undefined ? pos[q.id] : order.length + i]).sort((a, b) => a[1] - b[1]).map(x => x[0])
     .filter(q => keepHidden || !hid.has(q.id));
 }

@@ -81,9 +81,21 @@ env:
   PYTHONUNBUFFERED: "1"
 
 jobs:
+  # PS5-Brücke (Besitzer 19.12.2026): ps5_bruecke.exe auf Windows bauen (ps5_bruecke.yml), damit windows_paket.sh sie ins
+  # Windows-Paket legt (MoveEyeSim3D/ps5_bruecke/). Bei einem Stand ohne simulator3d/beilagen/ps5_bruecke/ (älter) wird dieser
+  # Job rot und übergangen: windows_paket.sh packt wie bisher ohne. Hat der Stand die Brücke, aber ihr Bau ist rot -> kein
+  # Windows-Paket (lieber keins als ein falsches); die anderen Pakete laufen weiter.
+  ps5_bruecke:
+    name: PS5-Brücke für das Windows-Paket
+    if: github.repository == 'DonElektro/MotionWatch' && (inputs.testkanal || (inputs.auftrag == '' && inputs.loeschen == '' && !inputs.abruf))
+    uses: ./.github/workflows/ps5_bruecke.yml
+    with:
+      ref: ${{ inputs.ref }}
+
   pi:
     name: Sim-Pakete · ${{ inputs.ver }}${{ inputs.probe && ' (Probe)' || '' }}
-    if: github.repository == 'DonElektro/MotionWatch' && inputs.auftrag == '' && !inputs.testkanal && inputs.loeschen == '' && !inputs.abruf
+    needs: ps5_bruecke
+    if: ${{ !cancelled() && github.repository == 'DonElektro/MotionWatch' && inputs.auftrag == '' && !inputs.testkanal && inputs.loeschen == '' && !inputs.abruf }}
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     steps:
@@ -252,10 +264,20 @@ jobs:
           rm -f "$out/MoveEyeSim3D.x86_64"
           python3 -c 'import sys; sys.path.insert(0, "werkzeuge"); import versionen; f = versionen.paket_inhalt(sys.argv[1], "linux", sys.argv[2]); print("Linux-Paket:", f or "ok"); sys.exit(1 if f else 0)' \
             "$out/MoveEyeSim3D_Linux.zip" "${{ inputs.ver }}"
+      - name: PS5-Brücke holen (ps5_bruecke.exe aus dem Job «PS5-Brücke»)
+        if: needs.ps5_bruecke.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: ps5_bruecke
+          path: ${{ runner.temp }}/ps5_bruecke
       - name: Exportieren «Windows Desktop» und packen
         if: contains(format(',{0},', steps.v.outputs.pakete), ',win,')
         run: |
           set -e
+          if [ -f simulator3d/beilagen/ps5_bruecke/ps5_bruecke.py ]; then
+            export PS5_BRUECKE_EXE="$RUNNER_TEMP/ps5_bruecke/ps5_bruecke.exe"
+            test -s "$PS5_BRUECKE_EXE" || { echo "::error::ps5_bruecke.exe fehlt (Job «PS5-Brücke» rot?)"; exit 1; }
+          fi
           out="$RUNNER_TEMP/build"; mkdir -p "$out/win"
           timeout 1500 "$GODOT_BIN" --headless --path simulator3d --export-release "Windows Desktop" "$out/win/MoveEyeSim3D.exe" 2>&1 | tail -30
           test -s "$out/win/MoveEyeSim3D.exe" || { echo "::error::Export «Windows Desktop» fehlgeschlagen"; exit 1; }
@@ -364,7 +386,8 @@ jobs:
 
   testkanal:
     name: Testkanal sim-test · ${{ inputs.ref }}
-    if: github.repository == 'DonElektro/MotionWatch' && inputs.testkanal
+    needs: ps5_bruecke
+    if: ${{ !cancelled() && github.repository == 'DonElektro/MotionWatch' && inputs.testkanal }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -425,9 +448,19 @@ jobs:
           restore-keys: godot-import-
       - name: Projekt importieren
         run: timeout 900 "$GODOT_BIN" --headless --import --path simulator3d > "$RUNNER_TEMP/import.log" 2>&1 || true
+      - name: PS5-Brücke holen (ps5_bruecke.exe aus dem Job «PS5-Brücke»)
+        if: needs.ps5_bruecke.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: ps5_bruecke
+          path: ${{ runner.temp }}/ps5_bruecke
       - name: Exportieren Windows + Linux und packen
         run: |
           set -e
+          if [ -f simulator3d/beilagen/ps5_bruecke/ps5_bruecke.py ]; then
+            export PS5_BRUECKE_EXE="$RUNNER_TEMP/ps5_bruecke/ps5_bruecke.exe"
+            test -s "$PS5_BRUECKE_EXE" || { echo "::error::ps5_bruecke.exe fehlt (Job «PS5-Brücke» rot?)"; exit 1; }
+          fi
           out="$RUNNER_TEMP/build"; mkdir -p "$out/win"
           timeout 1500 "$GODOT_BIN" --headless --path simulator3d --export-release "Windows Desktop" "$out/win/MoveEyeSim3D.exe" 2>&1 | tail -20
           test -s "$out/win/MoveEyeSim3D.exe" || { echo "::error::Export «Windows Desktop» fehlgeschlagen"; exit 1; }
