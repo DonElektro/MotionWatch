@@ -26,7 +26,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 8 | 6 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 14 | 12 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 8 | 8 |
-| [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 39 | 11 |
+| [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 39 | 12 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 8 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
 | Ohne sichere Zuordnung (= alle Tests) | 27 | alle |
@@ -1028,6 +1028,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema simulator):
 - `werkzeuge/sim_wahl_test.py` (Gruppe daten-3) – Simulator von Hand gewählt (Teil 639zzzzzzzzzzzzzg – bleibt bei Tunnel-Rückkehr, Tunnel-Aufbau, sim_auto_adopt; 3 Min. weg = alter Weg; «Fr…
 - `werkzeuge/piper_test.py` (Gruppe daten-3) – Piper-Stimme (Tabelle, Ersatz alte Stimme, Laden mit Prüfsumme, Browser «Ton im Browser», Simulator /speech)
 - `werkzeuge/sim_web_speicher_test.py` (Gruppe daten-3) – Simulator im Browser: WebGL-Kontext verloren (WEBGL_lose_context) -> Meldung «Grafikspeicher voll – im Spar-Modus neu laden?» statt alert()…
+- `werkzeuge/maggie_fein_test.py` (Gruppe daten-3) – Maggie echter (Sim 3.113.0): Modell mit maggie_fein.py verfeinert (Marke, Maske braun/weiss, Schwanz aufrecht mit weisser Spitze, Tail-Knoc…
 - `werkzeuge/smalltv_test.py` (Gruppe simlive) – SmallTV (MoveEye Teil 552 / 553) gegen den virtuellen SmallTV des laufenden Simulators
 - `werkzeuge/hospiz_test.py` (Gruppe simlive) – «Das Hospiz» live: kein Start ohne Passwort über /control (Test-HOME)
 - `werkzeuge/web_moveeye_test.py` (Gruppe simlive) – Web-Simulator ↔ Demo-MoveEye beim Host: web_moveeye.gd + net.gd über EINE WebSocket-Leitung (MWTUN2) gegen ein nachgemachtes MoveEye: Anmel…

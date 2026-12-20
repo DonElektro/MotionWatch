@@ -5077,8 +5077,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `live_sauber_test.py` – Test «Live-Bild sauber» (Teil 639zzj): Knöpfe und Kamera-Kacheln auf dem Live-Bild erst nach einem Tipp, 4 s.
 - `live_tipps_test.py` – Test «Gehtest & Tipps» weg von Live (Besitzer 30.11.2026).
 - `lupe_test.py` – Test «🔍 Lupe» im Live-Bild (MoveEye Teil 639zzzl) – mit der Demo-Kamera, ohne echte Kamera und ohne echte Servos:
+- `maggie_fein.py` – Maggie echter (Sim 3.113.0, Besitzer 20.12.2026): verfeinert das fertige Modell aus werkzeuge/maggie_modell.py.
+- `maggie_fein_test.py` – Test «Maggie echter» (Sim 3.113.0): das Modell simulator3d/modelle/maggie_hund_glb.bin ist mit werkzeuge/maggie_fein.py
 - `maggie_modell.py` – Maggie (Jack Russell) aus dem freien Hundemodell «ShibaInu» von Quaternius bauen (Simulator, Grafik ab «mittel»).
-- `maggie_fein.py` – Maggie echter (Sim 3.113.0): verfeinert das Modell aus maggie_modell.py (scharfe Flecken als Maske, Schwanz wie auf den Fotos, runde Pfoten, feiner). Test: `maggie_fein_test.py`.
 - `maggie_spiel_bilder.gd` – Bilder «Maggie und der Bergkristall» wie das erste Spiel (Besitzer 29.11.2026): Region Herbst, schlanker Bildschirm,
 - `maggie_spiel_test.gd` – Test «Maggie und der Bergkristall wie das erste Spiel» (Besitzer 29.11.2026, 13:24; maggie_spiel.gd), echte Welt, ohne Bild:
 - `werkzeuge/markier_karte/` (Ordner)
