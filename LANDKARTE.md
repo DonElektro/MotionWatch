@@ -414,7 +414,7 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TEXT_CHOICE_FILTERS` (030, 2 Einträge): 639zzzzu `_tcf_639zzzzu` → 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 19 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt` → 639zzzzzzzzzzv `_tcp_639zzzzzzzzzzv` → 639zzzzzzzzzzzzzf `_tcp_639zzzzzzzzzzzzzf`
 
-## quelle/ – 436 Teile
+## quelle/ – 437 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
@@ -1519,10 +1519,10 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 2 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 4942 Zeilen
+### `530_web_hauptseite.py` · 5009 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
-- Entscheide (Kopf): eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1) 5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs- bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator- Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll (wichtig)» (Protokoll bleibt unter Verlauf › Log), Chip «⛺ Camping / Schutz», Live «⚙ Einstellungen» unter dem Stick (#set-foot); «◫ Ansicht der Live-Seite …» bleibt; «Schnell» nur mit Inhalt
+- Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady), Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1) 5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs- bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator- Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll (wichtig)» (Protokoll bleibt unter Verlauf › Log), Chip «⛺ Camping / Schutz», Live «⚙ Einstellungen» unter dem Stick (#set-foot); «◫ Ansicht der Live-Seite …» bleibt; «Schnell» nur mit Inhalt
 - Themen (CI): programm, web
 - Tests: `werkzeuge/kopf_chip_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/sicherheit_karte_test.py`
 
@@ -1803,7 +1803,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 319 Teilen
+- genutzt von: 320 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -1848,16 +1848,16 @@ die Übungen «Akku leer» und «WLAN / Internet weg» (141) spielen mit den Wer
 - Einstieg (Kopf): _HX_parc (hx_register), Anleitung in HELP_PAGE
 - Themen (CI): erkennung, programm, web
 
-### `570_fenster.py` · 3821 Zeilen
+### `570_fenster.py` · 3860 Zeilen
 Fenster auf dem Pi / PC (Tkinter).
 - Einstieg (Kopf): App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme(), TK_HIDE_IF / TK_REBUILD_KEYS / tk_hidden_by() (Zeilen nur bei Bedarf, 4.89.0)
-- Entscheide (Kopf): ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t) 5.1.0 (Besitzer 16.12.2026, Codewort): Chip «📜 Ereignisprotokoll» und side_open weg; das alte ☰-Menü _view_menu bleibt vorerst (enthält «Symbole» – leiste_test.py verlangt es; Rückfrage an den Besitzer)
+- Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026): Abzeichen erst nach 10 s weg (CHIP_HOLD_S, _sb / _flow), grauer Schnellschalter sagt beim Antippen warum (_qs_why, QS_WHY) – wörtlich in 639zzzzzzzzzzzzzg ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t) 5.1.0 (Besitzer 16.12.2026, Codewort): Chip «📜 Ereignisprotokoll» und side_open weg; das alte ☰-Menü _view_menu bleibt vorerst (enthält «Symbole» – leiste_test.py verlangt es; Rückfrage an den Besitzer)
 - Funktionen: `apply_theme`, `kind_colors`, `tk_hidden_by`, `tk_main_on`, `tk_icons`
-- Klassen: `tk` (0 Methoden), `Toggle` (5 Methoden), `Tip` (4 Methoden), `StickPad` (7 Methoden), `MoverPad` (6 Methoden), `Seg` (3 Methoden), `App` (159 Methoden)
+- Klassen: `tk` (0 Methoden), `Toggle` (5 Methoden), `Tip` (4 Methoden), `StickPad` (7 Methoden), `MoverPad` (6 Methoden), `Seg` (3 Methoden), `App` (160 Methoden)
 - Einstellungen: `mover_speed`, `mover_turn`, `mover_ramp`, `species_conf`, `solar_shunt`, `gps_theft_m`, `storm_drop`, `storm_wind`, `wind_factor`, `tag_missing`, `sms_pause`, `sms_day_max`, `deter_seconds`, `deter_pause`, `tamper_tilt`, `refscan_pan_steps`, `refscan_pan_from`, `refscan_pan_to`, `refscan_tilt_steps`, `refscan_tilt_mid`, `refscan_tilt_span`, `refscan_photos`, `refscan_settle`, `refscan_sens`, `refscan_min_area`, `refscan_every`, `pan`, `tilt`, `track_gain`, `track_motion_min`, `track_motion_hold`, `track_deadzone`, `manual_hold`, `patrol_dwell`, `patrol_speed`, `ai_conf`, `ai_every`, `object_conf`, `web_quality`, `web_width`, `walk_seconds`, `sensitivity`, `shadow_ratio_max`, `shadow_ratio_min`, `min_area`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `car_aspect`, `car_speed`, `rain_threshold`, `wind_threshold`, `wind_boost_max`, `record_tail`, `pre_roll`, `away_after`, `record_max_gb`, `loop_hours`, `loop_fps` … (+191)
 - wird überschrieben von: `App.__init__` → 639zu; `App._build` → 581; `App._build_header` → 639s; `App._build_left` → 639zzzl; `App._build_section` → 571a, 573 … (33 Teile, zuletzt 639zzzzzzzzzzzp); `App._build_sidebar` → 639c, 639d; `App._build_source_box` → 639zzzzzze; `App._fbtn` → 595; `App._qs_list` → 581, 639zv; `App._qs_paint` → 639zv; `App._refresh` → 583, 595, 599f; `App._sb` → 598; `App._status` → 598; `App._sub` → 639c; `App._tabs` → 639zzzi_favoriten; `App._tk_extras` → 639zzzzz_akku_luecken, 639zzzzzzzzl; `App._tk_live_land` → 581; `App._update_cpu` → 598; `App._update_health` → 639u; `App._update_video` → 578, 639zv, 639zzzl; `App._update_wifi` → 598; `App._view_menu` → 639t; `App.toggle_theme` → 578; `apply_theme` → 578
 - nutzt: 110_netz_wlan (_nm_saved, _wpa_saved, local_ip, page_address …); 020_einstellungen (manual_active, move_camera, patrol_status_text, quick_patrol …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 030_zonen_anwesenheit_zeitplaene (days_text, schedule_active, schedule_add, schedule_remove …); 040_speichern_passwort (import_settings, settings_data, settings_status_text, web_pw_active …); 130_scharf_profile_modi (arm, mode_set, mode_state, night_guard …); 210_demo (list_sources, scan_sources, source_add, source_remove …); 390_protokoll_bedienermodus (lock_info, lock_set, pause_program, update_check …) · +55 Teile
-- genutzt von: 94 Teilen
+- genutzt von: 95 Teilen
 - Themen (CI): alle (Kern)
 
 ### `571_alarm_einstellungen.py` · 21 Zeilen
@@ -4840,6 +4840,14 @@ Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen ein
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/panorama_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `pnr_selftest`
 
+### `639zzzzzzzzzzzzzg_ruhige_anzeige.py` · 52 Zeilen
+«Ruhige Anzeige» (Besitzer 20.12.2026) – Schnellschalter behalten ihren Platz (grau statt weg,
+- Einstieg (Kopf): _HX_RUHIG (hx_register), ruhig_selftest()
+- Entscheide (Kopf): Ruhige Anzeige (Besitzer 20.12.2026, Codewort) – siehe unten wörtlich
+- Funktionen: `ruhig_selftest`
+- Themen (CI): alle (keine sichere Zuordnung)
+- Tests: Selbsttest `ruhig_selftest`
+
 ### `640_start.py` · 190 Zeilen
 Start: Befehlszeile, Selbsttest, Programmstart.
 - Einstieg (Kopf): Block «if __name__ == "__main__"»: Befehlszeile (argparse: --headless, --self-test, --make-manifest …), Selbsttest, Programmstart
@@ -5119,6 +5127,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `ruhebild_start_bauen.py` – Ruhebild (MoveEye 639y): das Startbild des Simulators (simulator3d/ruhebild_start.png, project.godot
 - `ruhemodus_test.py` – Test «😴 Ruhemodus» (MoveEye Teil 639zzzzzzzzzzr + 390 rest_tick) – an der gebauten Datei, in einem eigenen Temp-Datenordner.
 - `ruhig_zeigen_test.py` – Test MoveEye 5.1.1: Seiten ruhig zeigen (Teil 639zzzzzzzzzzz, Besitzer 17.12.2026 13:44).
+- `ruhige_anzeige_test.py` – Test «Ruhige Anzeige» (MoveEye 5.12.0, Besitzer 20.12.2026): mit dem Simulator schwankten die Chips oben und die
 - `schach_fern_test.py` – Test «Schach zu zweit mit je einem Handy» (MoveEye Teil 639zzr + games/schach/fern.js).
 - `schliessen_alle_test.py` – Schliessen-Knopf überall (Besitzer 05.12.2026): am Handy läuft MoveEye oft in einem Vollbild-Browser OHNE Zurück-Taste.
 - `schliessen_test.py` – Test «jede Seite hat einen Weg zurück» (Besitzer 15.11.2026: «Fenster, das ich nicht mehr zukriege»).

@@ -10,8 +10,8 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
 | [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 376 | 14 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 133 | 47 |
-| [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 20 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 133 | 48 |
+| [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 21 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 80 | 24 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 45 | 21 |
 | [push](#thema-push) – Meldungen / Push | 16 | 8 |
@@ -29,7 +29,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 10 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 8 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
-| Ohne sichere Zuordnung (= alle Tests) | 26 | alle |
+| Ohne sichere Zuordnung (= alle Tests) | 27 | alle |
 
 ## Kern
 
@@ -245,6 +245,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/werkskopie_test.py` (Gruppe kern) – Werkseinstellungen - Liste der Kopien mit Datum
 - `werkzeuge/deutsch_luecken_test.py` (Gruppe kern) – Deutsche Lücken (keine englischen Texte im deutschen Web, /messages übersetzt)
 - `werkzeuge/durchklicken_laenge_test.py` (Gruppe kern) – Rundgang (durchklicken.py) Prüfung (g) «ZU LANG» (Besitzer 15.12.2026): Seite / offenes Fenster auf dem Handy länger als 3 Bildschirme (Gre…
+- `werkzeuge/ruhige_anzeige_test.py` (Gruppe kern) – Ruhige Anzeige (5.12.0): Schnellschalter grau an ihrem Platz statt weg (Antippen = Grund), Mikrofon flackert 2 s -> bleibt, 12 s -> weg; Ch…
 - `werkzeuge/erststart_test.py` (Gruppe kern-4) – Erster Start ruhiger (Teil 639zzs - nie mehr als ein Hinweis gleichzeitig, Reihenfolge, neues Gerät ohne «Neu in dieser Version»)
 - `werkzeuge/mehrstil_test.py` (Gruppe kern-2) – «Mehr-Stil» (Teil 639zzzg - Zeilen statt Karten auf Einstellungen / Schutz / Kameras / Sim / Verlauf, eine Unterseite pro Thema mit «‹ Zurü…
 - `werkzeuge/live_tipps_test.py` (Gruppe kern-2) – «Gehtest & Tipps» weg von Live (Besitzer 30.11.2026): Live ohne den Block, «?» auf Live = «Hilfe zu dieser Seite» mit den Tipps zuerst + Ru…
@@ -313,6 +314,7 @@ Teile (19):
 
 Tests (`werkzeuge/ci_tests.txt`, Thema fenster):
 
+- `werkzeuge/ruhige_anzeige_test.py` (Gruppe kern) – Ruhige Anzeige (5.12.0): Schnellschalter grau an ihrem Platz statt weg (Antippen = Grund), Mikrofon flackert 2 s -> bleibt, 12 s -> weg; Ch…
 - `werkzeuge/mehrstil_test.py` (Gruppe kern-2) – «Mehr-Stil» (Teil 639zzzg - Zeilen statt Karten auf Einstellungen / Schutz / Kameras / Sim / Verlauf, eine Unterseite pro Thema mit «‹ Zurü…
 - `werkzeuge/live_tipps_test.py` (Gruppe kern-2) – «Gehtest & Tipps» weg von Live (Besitzer 30.11.2026): Live ohne den Block, «?» auf Live = «Hilfe zu dieser Seite» mit den Tipps zuerst + Ru…
 - `werkzeuge/favoriten_test.py` (Gruppe rechte-4) – «★ Favoriten» (Teil 639zzzi - Reiter in 5 Sprachen bei 390 px, leer, «+ Hinzufügen», Kacheln schalten direkt, «Aus» mit PIN, ziehen / ✕, ☆…
@@ -1103,3 +1105,4 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `639zzzzzzzzzzz_ruhig_zeigen.py` – Seiten ruhig zeigen (Besitzer 17.12.2026 13:44) – jede Seite von render_page hält ihren Inhalt (body > main) unsichtbar, bis ihr Umbau fertig ist (Ka… · Einstieg: _pf_rz() (PAGE_FILTERS: als erstes in <head>), RZ_HEAD (window.MWBAU: warte(name[, nach]) / fertig(name) / wartet(name)…
 - `639zzzzzzzzzzzzzd_menue_durchsicht.py` – Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen eindeutigen Namen · Einstieg: _HX_MD (Texte), md_selftest
 - `639zzzzzzzzzzzzze_terminal.py` – «💻 Terminal» (Besitzer 19.12.2026, Fragebogen + Codewort) – Befehle auf dem Pi vom Handy aus: eine Seite · Einstieg: term_run() / term_start() / term_job(), term_kind() (lesen / frei / Rückfrage / nie), term_free_set(), _639zzzzzzzzzzzz…
+- `639zzzzzzzzzzzzzg_ruhige_anzeige.py` – «Ruhige Anzeige» (Besitzer 20.12.2026) – Schnellschalter behalten ihren Platz (grau statt weg, · Einstieg: _HX_RUHIG (hx_register), ruhig_selftest()

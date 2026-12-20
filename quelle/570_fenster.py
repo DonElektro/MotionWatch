@@ -3,8 +3,10 @@
 #@ Einstieg: App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme(), TK_HIDE_IF / TK_REBUILD_KEYS / tk_hidden_by() (Zeilen nur bei Bedarf, 4.89.0)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: –
-#@ Entscheide: ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t)
+#@ Tests: ruhig_selftest (639zzzzzzzzzzzzzg: App._sb hält Abzeichen 10 s)
+#@ Entscheide: 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026): Abzeichen erst nach 10 s weg (CHIP_HOLD_S, _sb / _flow), grauer Schnellschalter
+#@   sagt beim Antippen warum (_qs_why, QS_WHY) – wörtlich in 639zzzzzzzzzzzzzg
+#@   ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t)
 #@   5.1.0 (Besitzer 16.12.2026, Codewort): Chip «📜 Ereignisprotokoll» und side_open weg; das alte ☰-Menü _view_menu bleibt vorerst
 #@   (enthält «Symbole» – leiste_test.py verlangt es; Rückfrage an den Besitzer)
 # ----------------------------------------------------------------------------
@@ -798,6 +800,12 @@ class Seg(tk.Frame):
             l.config(bg=col[m] if m == value else C["field"], fg="#ffffff" if m == value else C["mut"])
 
 
+# 5.12.0 (owner 20.12.2026): a status badge goes only after its reason was away this long (like the web page, 530 CHIP_HOLD_MS)
+CHIP_HOLD_S = 10.0
+# why a grey quick switch does nothing just now (web: 530 QS_WHY); the others: «not connected»
+QS_WHY = {"mask": "the detection is off", "listen": "the microphone delivers no sound just now", "demo": "only while the simulator is connected"}
+
+
 class App:
     def __init__(self, watch, web=None):
         self.watch = watch
@@ -1002,6 +1010,16 @@ class App:
     def _sb(self, key, text, color=None, show=True):
         lbl = self.badges.get(key)
         if lbl is not None:
+            # 5.12.0 (owner 20.12.2026 «Erst nach ca. 10 s weg verschwinden»): a shown badge goes only when its reason was away
+            # CHIP_HOLD_S without a break; appearing at once; the first call after building counts at once
+            now = time.time()
+            if show or not getattr(lbl, "_seen", False):
+                lbl._off_t = 0.0
+            elif getattr(lbl, "_show", True):
+                lbl._off_t = getattr(lbl, "_off_t", 0.0) or now
+                if now - lbl._off_t < CHIP_HOLD_S:
+                    show = True
+            lbl._seen = True
             if getattr(lbl, "_show", True) != show:
                 lbl._show = show; self._flow_due = True
             lbl.config(text=text, fg=color or C["mut"], highlightbackground=color or C["line"],
@@ -1013,13 +1031,17 @@ class App:
         if f is None or not f.winfo_exists():
             return
         W = max(f.winfo_width(), 200); x = y = rowh = 0
+        now = time.time()
         for w in self.badges.values():
             if not getattr(w, "_show", True):
-                w.place_forget(); continue
+                w.place_forget(); w._wmax = 0; continue
             ww, hh = w.winfo_reqwidth(), w.winfo_reqheight()
+            if ww >= getattr(w, "_wmax", 0) or now - getattr(w, "_wt", 0.0) >= CHIP_HOLD_S:   # 5.12.0: a shorter text keeps
+                w._wmax, w._wt = ww, now                                                       # its width 10 s (no jump)
+            ww = w._wmax
             if x and x + ww > W:
                 x = 0; y += rowh + 6; rowh = 0
-            w.place(x=x, y=y); x += ww + 8; rowh = max(rowh, hh)
+            w.place(x=x, y=y, width=ww); x += ww + 8; rowh = max(rowh, hh)
         if int(f.cget("height")) != y + rowh:
             f.configure(height=y + rowh)
 
@@ -1697,6 +1719,7 @@ class App:
 
     def _qs_click(self, q):
         if q.get("ok") and not q["ok"]():
+            self._qs_why(q)                                           # 5.12.0: grey = there, but not just now - a tap says why
             return
         try:
             q["go"]()
@@ -1708,6 +1731,22 @@ class App:
                 w.config(bg=C["acc"])
             self.root.after(350, self._qs_paint)
         self._qs_paint()
+
+    def _qs_why(self, q):
+        """5.12.0: a short note at the bottom of the window why a grey quick switch does nothing (like the toast on the web page)"""
+        try:
+            txt = "⚪ " + q.get("lb", "") + ": " + tr(q.get("why") or QS_WHY.get(q.get("id"), "not connected"))
+            lb = getattr(self, "_qsw_lbl", None)
+            if lb is None or not lb.winfo_exists():
+                lb = tk.Label(self.root, text="", bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 10), padx=14, pady=8,
+                              highlightthickness=1, highlightbackground=C["line"])
+                self._qsw_lbl = lb
+            lb.config(text=txt); lb.place(relx=0.5, rely=1.0, y=-24, anchor="s"); lb.lift()
+            if getattr(self, "_qsw_job", None):
+                self.root.after_cancel(self._qsw_job)
+            self._qsw_job = self.root.after(2600, lambda: lb.winfo_exists() and lb.place_forget())
+        except Exception as e:
+            log_event("sys", f"Quick switch {q.get('id')}: {e}")
 
     def _relay_quick(self, i):
         """On <-> back to the mode from before (mostly automatic) - like the web page."""

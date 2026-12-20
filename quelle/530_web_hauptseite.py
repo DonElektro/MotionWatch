@@ -4,8 +4,10 @@
 #@   Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py
-#@ Entscheide: eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
+#@ Tests: werkzeuge/kopf_chip_test.py, werkzeuge/schliessen_alle_test.py, werkzeuge/sicherheit_karte_test.py, werkzeuge/ruhig_zeigen_test.py, werkzeuge/seiten_tempo_test.py, werkzeuge/ruhige_anzeige_test.py
+#@ Entscheide: 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady),
+#@   Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg
+#@   eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1)
 #@   5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs-
 #@   bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator-
 #@   Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll
@@ -93,6 +95,10 @@ body.mobland #srch{top:0}
 @keyframes apulse{50%{box-shadow:0 0 0 6px rgba(255,59,59,.25)}}
 header .badge.q{display:none}
 header.hx .badge.q:not([hidden]):not(.vh){display:inline-flex}
+/* 5.12.0: a chip whose reason went away stays 10 s (mwchiph), a shorter text keeps its width 10 s (mwchipw); digits all equally wide */
+header .chips .badge{font-variant-numeric:tabular-nums}
+header .badge.mwchiph{display:inline-flex!important}   /* over [hidden]{display:none!important} (450); the folded rows (639o) still win */
+header .badge.mwchipw{justify-content:center}
 #btn-theme{display:none}   /* 639t: DE and ▲ are fixed header buttons again (☰ → «Allgemein»: ◉ Hell / Dunkel / Rotlicht) */
 header{transition:padding .2s}
 @media(max-width:760px){header h1{order:-2}header .hdr-ctl{order:-1}}
@@ -415,6 +421,7 @@ body[data-tab="protect"] main>aside,body[data-tab="settings"] main>aside{display
 body[data-tab="protect"] [data-tab-of="settings"],body[data-tab="settings"] [data-tab-of="protect"],body[data-tab="settings"] #alarm-chain{display:none!important}
 /* 2.98.6: quick switches compact - what is not available is hidden, smaller tiles, more per line: the live picture gets the room */
 .qsw button.na{display:none!important}
+.qsw button.qsdis{opacity:.35;cursor:help}                 /* 5.12.0: there, but not just now - stays in its place, a tap says why */
 @media(max-width:960px){body[data-tab="live"] #ctl-left .ctl-mid{grid-column:1/-1;width:100%}}
 body[data-tab="live"] .qsw,body[data-tab="live"] #ctl-left .qsw,body.mobctl[data-tab="live"] #ctl-left .qsw{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px 5px;max-width:none;width:100%}
 body[data-tab="live"] .qsw button{padding:4px 1px 3px;border-radius:10px;gap:1px;font-size:16px}
@@ -2083,6 +2090,7 @@ const QS = [
   {id: "ir", ic: "🔴", lb: "IR light", tip: "Infrared light on / off", on: (c, s) => !!(s.lights && s.lights.ir), ok: (c, s) => !!(s.light_cfg && s.light_cfg.ir_out),
    go: (c, s) => post("/api/light", {light: "ir", mode: (s.lights && s.lights.ir) ? "off" : "on"})},
   {id: "listen", ic: "🎧", lb: "Listen", tip: "Listen to the microphone", on: () => typeof AU !== "undefined" && AU.on, ok: () => !!window.LISTEN_CAN || (typeof AU !== "undefined" && AU.on),
+   has: (c, s) => !!(s.audio && s.audio.mic) || (typeof AU !== "undefined" && AU.on),   /* 5.12.0: a microphone at all (else hidden after 10 s) */
    go: () => { listenToggle(); return Promise.resolve({ok: true}); }},
   {id: "talk", ic: "🎙", lb: "Talk", tip: "Talk through the loudspeaker: tap once to unlock, then hold the button while you talk",
    on: () => false, ok: (c, s) => !!(s.audio && s.audio.spk) || TK.on, talk: true},
@@ -2133,7 +2141,7 @@ function qsBuild(j) {
   if (sig === QSSIG) return; QSSIG = sig; box.textContent = "";
   L.forEach(q => { const b = el("button", "sec"); b.type = "button"; b.id = "qs-" + q.id; b.append(el("span", "", q.ic), el("small", "", q.raw ? q.lb : t(q.lb))); b.title = t(q.tip);
     if (q.talk) { talkTile(b); box.appendChild(b); return; }
-    b.onclick = async () => { if (!QSJ) return; b.disabled = true; const r = await q.go(QSJ.cfg, QSJ.state); b.disabled = false;
+    b.onclick = async () => { if (!QSJ) return; if (b.classList.contains("qsdis")) { qsWhy(q); return; } b.disabled = true; const r = await q.go(QSJ.cfg, QSJ.state); b.disabled = false;
       if (r && r.ok === false) toast("⚠ " + (r.error || "error"));
       else if (q.flash) { b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 400); toast("📷 " + t("Photo saved")); }
       refresh(); };
@@ -2155,12 +2163,13 @@ function talkTile(b) {
   b.dataset.talk = "1";
   const lock = () => { QTALK.until = 0; clearTimeout(QTALK.timer); talkTilePaint(); };
   b.addEventListener("contextmenu", e => e.preventDefault());
-  b.addEventListener("pointerdown", e => { e.preventDefault(); if (b.disabled) return; QTALK.t0 = Date.now();
+  b.addEventListener("pointerdown", e => { e.preventDefault(); QTALK.t0 = Date.now(); if (b.disabled || b.classList.contains("qsdis")) return;
     if (Date.now() < QTALK.until) { QTALK.down = true; clearTimeout(QTALK.timer); try { b.setPointerCapture(e.pointerId); } catch (x) {}
       Promise.resolve(talkStart()).then(talkTilePaint); talkTilePaint(); } });
   const up = e => { e.preventDefault();
     if (QTALK.down) { QTALK.down = false; talkStop(); lock(); return; }      // after talking it is locked again at once
-    if (e.type !== "pointerup" || b.disabled || Date.now() - (QTALK.t0 || 0) > 600) return;   // only a short tap unlocks
+    if (e.type === "pointerup" && b.classList.contains("qsdis") && Date.now() - (QTALK.t0 || 0) <= 600) { qsWhy(QS.find(q => q.id === "talk") || {id: "talk", lb: "Talk"}); return; }   // 5.12.0
+    if (e.type !== "pointerup" || b.disabled || b.classList.contains("qsdis") || Date.now() - (QTALK.t0 || 0) > 600) return;   // only a short tap unlocks
     QTALK.until = Date.now() + 6000; talkTilePaint(); toast("🎙 " + t("Unlocked - now hold the button while you talk"));
     clearTimeout(QTALK.timer); QTALK.timer = setTimeout(lock, 6000); };
   b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
@@ -2171,11 +2180,33 @@ function qsPaint(j) {
     const on = !!q.on(c, s); b.classList.toggle(q.cls || "on", on);
     if (q.lbf) { const sm = b.querySelector("small"), tx = t(q.lbf(c, s)); if (sm.textContent !== tx) sm.textContent = tx; }
     if (q.icf) { const sp = b.querySelector("span"), ic = q.icf(c, s); if (sp.textContent !== ic) sp.textContent = ic; }
-    const ok = q.ok ? q.ok(c, s) : true; if (!b.dataset.busy) b.disabled = !ok;
-    b.classList.toggle("na", !ok);                          // 2.98.6: not available here (no lamp, no thermal camera ...) = hidden
-    b.title = t(q.tip) + (ok ? "" : " – " + t("not connected")); });
+    // 5.12.0 (owner 20.12.2026 «Grau bleiben, Platz behalten»): only what this device does not have at all is hidden (2.98.6) - and
+    // that judgement changes only after 10 s; what is there but not just now (no sound from the microphone, detection off ...)
+    // stays in its place, grey, a tap says why. Before, «🎧 Mithören» came and went with the simulator and all switches moved.
+    const ok = q.ok ? !!q.ok(c, s) : true; if (!b.dataset.busy) b.disabled = false;
+    const has = qsSteady(q.id, q.has ? !!q.has(c, s) : (QS_GONE.includes(q.id) ? ok : true));
+    b.classList.toggle("na", !has);
+    const dis = has && !ok; b.classList.toggle("qsdis", dis);
+    if (dis) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+    b.title = t(q.tip) + (ok ? "" : " – " + t(qsWhyTx(q))); });
   talkTilePaint();
 }
+// 5.12.0: switches whose ok() = false means «this device has none» (thermal camera, lamp, IR light, loudspeaker, head, second
+// camera) - the others are only «not just now» and stay grey in their place. A part that adds a switch of the first kind: id here.
+const QS_GONE = ["therm", "white", "ir", "talk", "recal", "view", "pano"];
+const QS_WHY = {mask: "the detection is off", listen: "the microphone delivers no sound just now", demo: "only while the simulator is connected"};
+const QS_HOLD = {}, QS_HOLD_MS = 10000;
+function qsSteady(id, has) {                     // shown / hidden changes only when the new state stood 10 s without a break
+  const now = Date.now(), h = QS_HOLD[id];
+  if (!h) { QS_HOLD[id] = {v: has, t: now}; return has; }          // the first look counts at once
+  if (has === h.v) { h.t = now; return h.v; }
+  if (now - h.t >= QS_HOLD_MS) { h.v = has; h.t = now; }
+  return h.v;
+}
+function qsWhyTx(q) { return q.why || QS_WHY[q.id] || "not connected"; }
+function qsWhy(q) { toast("⚪ " + (q.raw ? q.lb : t(q.lb)) + ": " + t(qsWhyTx(q))); }
+Object.assign(I18N.de, {"the detection is off": "die Erkennung ist aus", "the microphone delivers no sound just now": "das Mikrofon liefert gerade keinen Ton",
+  "only while the simulator is connected": "nur wenn der Simulator verbunden ist"});
 // ---- overview: green arrow = main function of this topic is on ----
 const MAINSW = {
   "protect": (c, s) => s.arm_state === "armed" || s.arm_state === "arming", "sec:Camping / protection": (c, s) => !!s.camping,
@@ -2492,7 +2523,7 @@ function paintListen() {
   const sl = $("#stick-listen");
   if (sl) { sl.classList.toggle("lon", AU.on); sl.title = AU.on ? t("Stop listening") : t("Listen"); sl.setAttribute("aria-label", sl.title); }
   const vl = $("#vo-listen"); if (vl) vl.classList.toggle("lon", AU.on);
-  const ql = $("#qs-listen"); if (ql) { ql.classList.toggle("on", AU.on); if (AU.on) ql.disabled = false; }    // the quick switch lights up at once
+  const ql = $("#qs-listen"); if (ql) { ql.classList.toggle("on", AU.on); if (AU.on) { ql.disabled = false; ql.classList.remove("qsdis", "na"); } }    // the quick switch lights up at once
 }
 function listenToggle() { AU.on ? listenStop() : listenStart(); }
 function listenStop() { AU.on = false; try { if (AU.reader) AU.reader.cancel(); } catch (e) {} AU.reader = null; paintListen(); }
@@ -2791,6 +2822,42 @@ function compactHeader(s, c) {
   R.addEventListener("scroll", later, {passive: true}); addEventListener("resize", later);
   new MutationObserver(later).observe(R, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"]});
   later();
+})();
+// 5.12.0 (owner 20.12.2026 «Erst nach ca. 10 s weg verschwinden»): a chip goes only when its reason was away 10 s without a
+// break (appearing: at once); a text that gets shorter (3 → 2 hints) keeps its width 10 s. Only the look: hidden / q stay as the
+// painting code set them (hdrWarnChips, the summary line, the folded status line see the real state). Before, «🎤 –», «N Hinweise»
+// and «1 FPS» came and went with a slow simulator and the other chips jumped (or broke into a second line).
+var CHIP_HOLD_MS = 10000;
+(function () {
+  const R = document.querySelector("header>.chips"), H = document.querySelector("header"); if (!R || !H || !window.MutationObserver) return;
+  const S = new Map(); let hx = null;
+  const own = b => !b.hidden && !b.classList.contains("vh") && !(b.classList.contains("q") && !H.classList.contains("hx"));
+  const userHid = b => b.classList.contains("vh") || (typeof HIDDEN !== "undefined" && HIDDEN.has(b.dataset.view));
+  function pass() {
+    const now = Date.now(), x = H.classList.contains("hx");
+    if (x !== hx) { hx = x; S.clear(); }                // «all values» opened / closed by hand: follow at once
+    const L = [...R.children].filter(b => b.classList && b.classList.contains("badge"));
+    L.forEach(b => { let r = S.get(b); if (!r) { r = {seen: 0, w: 0, wt: 0}; S.set(b, r); }
+      const vis = own(b); if (vis) r.seen = now;
+      const hold = !vis && r.seen > 0 && now - r.seen < CHIP_HOLD_MS && !userHid(b);
+      if (b.classList.contains("mwchiph") !== hold) b.classList.toggle("mwchiph", hold);
+      if (b.style.minWidth) b.style.minWidth = ""; });
+    const W = L.map(b => b.offsetWidth);                // one layout for all chips
+    L.forEach((b, i) => { const r = S.get(b), w = W[i];
+      let keep = false;
+      if (!w) r.w = 0;
+      else if (w >= r.w || now - r.wt >= CHIP_HOLD_MS) { r.w = w; r.wt = now; }
+      else keep = true;
+      if (keep) { const cs = getComputedStyle(b), pad = cs.boxSizing === "border-box" ? 0 : (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)
+          + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+        b.style.minWidth = Math.max(0, r.w - pad) + "px"; }
+      if (b.classList.contains("mwchipw") !== keep) b.classList.toggle("mwchipw", keep); });
+  }
+  const mo = new MutationObserver(() => { pass(); mo.takeRecords(); });     // before the next paint: no flash
+  mo.observe(R, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "class"]});
+  mo.observe(H, {attributes: true, attributeFilter: ["class"]});
+  setInterval(() => { pass(); mo.takeRecords(); }, 1000);
+  window.mwChipPass = pass;                              // tests
 })();
 // 4.78: «one line when scrolled down» is replaced by 639tb (the whole header slides away and back as one block)
 function TL_HOLD_CLS(s) { return /moving|photo saved/.test(s.timelapse || "") ? "yel" : ""; }

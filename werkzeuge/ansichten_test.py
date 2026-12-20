@@ -345,7 +345,7 @@ def lauf(pg, a, base, pruef, gname, voll):
     s = warte(lambda: (x := pg.evaluate(V3)) and x["order"] == ["head"] and x, 8000)
     pruef(bool(s) and s["cur"] == "head", "ohne Weitwinkel: nur Kopf, zurück auf Kopf (%s)" % s)
     pg.wait_for_timeout(1200)
-    st_ = pg.evaluate("() => ({cam: !!document.getElementById('lv-b-cam') && document.getElementById('lv-b-cam').hidden, mini: document.getElementById('v3-mini').hidden, qs: (document.getElementById('qs-view') || {}).disabled})")
+    st_ = pg.evaluate("() => ({cam: !!document.getElementById('lv-b-cam') && document.getElementById('lv-b-cam').hidden, mini: document.getElementById('v3-mini').hidden, qs: (b => !b || b.disabled || b.classList.contains('qsdis') || b.classList.contains('na'))(document.getElementById('qs-view'))})   // 5.12.0: grey in its place (qsdis), after 10 s gone (na)")
     pruef(st_["cam"] and st_["mini"] and st_["qs"] is not False, "nur eine Ansicht: Knopf und kleines Bild weg (%s)" % st_)
     k = keep("#video")
     pruef(k and k["src"] == "/video_feed", "ohne Weitwinkel: grosses Bild /video_feed")
