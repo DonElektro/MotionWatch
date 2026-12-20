@@ -16,7 +16,7 @@ Die wichtigsten Wege durchs Programm, Schritt für Schritt. Hinter jedem Namen d
 
 1. Befehlszeile; Signieren und Selbsttest steigen hier schon aus – `make_manifest` (390), `self_test` (390 → **557**)
 2. Datenordner, Start-Wächter (die Webseite muss kommen) – `set_data_dir` (010), `start_watchdog_arm` (140)
-3. Einstellungsdatei vorbereiten und laden (Umzüge alter Schlüssel: zuerst Teil 040, dann die Liste der späteren Teile statt Hüllen) – `prepare_settings_file` (010 → **639zzzzzzzu**), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `_settings_migrations` (040), `CFG_MIGRATIONS` (040 (13 Einträge aus 13 Teilen, Liste unten))
+3. Einstellungsdatei vorbereiten und laden (Umzüge alter Schlüssel: zuerst Teil 040, dann die Liste der späteren Teile statt Hüllen) – `prepare_settings_file` (010 → **639zzzzzzzu**), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `_settings_migrations` (040), `CFG_MIGRATIONS` (040 (14 Einträge aus 14 Teilen, Liste unten))
 4. erste Hintergrund-Threads: Uhr, Postausgang, Wächter – `clock_guard_loop` (140), `outbox_loop` (060), `guard_watch_loop` (140)
 5. nur eine MoveEye aufs Mal – `instance_lock` (140), `instance_takeover` (140)
 6. nach einem Update: zurück, wenn die neue Version abstürzt; Zusatzdaten (ZIP) da oder nachladen – `start_guard` (390), `zusatz_start` (397), `run_guard_start` (390 → **578**)
@@ -68,7 +68,7 @@ Schema-basiert: Standardwerte, Listen der Schalter / Regler / Texte, Abschnitte.
 3. Auswahl einer Text-Einstellung (enum): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, sonst Teil 030), danach die Filter – `text_choice_pairs` (030), `TEXT_CHOICE_HOOKS` (030 (19 Einträge aus 19 Teilen, Liste unten)), `TEXT_CHOICE_FILTERS` (030 (2 Einträge aus 2 Teilen, Liste unten))
 4. Schema fürs Web (Menü, Gruppen) und gültige Werte – `web_schema` (540 → 639c → **639zzzzzzzzz**), `web_specs` (540)
 5. ändern übers Web (`/api/set`) und Import – `set_cfg` (540 → **639zzp**), `apply_settings` (040)
-6. speichern und laden (Umzüge alter Einstellungen über `CFG_MIGRATIONS`); nur der Administrator / gesperrt – `save_settings` (040 → **639zb**), `save_settings_now` (040), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `CFG_MIGRATIONS` (040 (13 Einträge aus 13 Teilen, Liste unten)), `USER_SETTINGS_DENY` (040), `LOCK_DENY_KEYS` (390)
+6. speichern und laden (Umzüge alter Einstellungen über `CFG_MIGRATIONS`); nur der Administrator / gesperrt – `save_settings` (040 → **639zb**), `save_settings_now` (040), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `CFG_MIGRATIONS` (040 (14 Einträge aus 14 Teilen, Liste unten)), `USER_SETTINGS_DENY` (040), `LOCK_DENY_KEYS` (390)
 7. im Fenster – `App._build_section` (570 → 571a → 573 → 578 → 587 → 588 → 599b → 599c → 639c → 639d → 639zw → 639zz → 639zzp → 639zzzn → 639zzzo → 639zzzt → 639zzzw → 639zzzz → 639zzzzy → 639zzzzz_akku_luecken → 639zzzzz_schlaf_wecken → 639zzzzzg → 639zzzzzx → 639zzzzzzzl → 639zzzzzzzt_entwickler_kopie → 639zzzzzzzt_pi_claude → 639zzzzzzzt_tailscale_zert → 639zzzzzzzu → 639zzzzzzzzv → 639zzzzzzzzx → 639zzzzzzzzzz → 639zzzzzzzzzzs_flipper → 639zzzzzzzzzzu → **639zzzzzzzzzzzp**)
 
 ### Selbsttest
@@ -400,7 +400,7 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern trägt eine eigene Funktion in eine Liste ein (`ROUTE_HOOKS.append(fn)`, `PAGE_FILTERS.append(fn)`, `CFG_MIGRATIONS.append(fn)`, `TEXT_CHOICE_HOOKS.append(fn)`, `TEXT_CHOICE_FILTERS.append(fn)`, `ROLE_HOOKS.append(fn)`). Das Programm ruft die Einträge in dieser Reihenfolge auf (= Bau-Reihenfolge der Teile; Teile im Literal `…_PY` tragen sich ein, wenn `zd_exec` sie an ihrer Stelle ausführt). Ausnahmen `TEXT_CHOICE_HOOKS` und `ROLE_HOOKS`: der zuletzt eingetragene fragt zuerst, die erste Antwort ausser None (bei `ROLE_HOOKS` ausser `ROLE_NEXT`) gilt (wie früher die äusserste Hülle).
 
 - `ANIMAL_HOOKS` (639zz, 1 Einträge): 639zzzzzzzzzzs_flipper `_flp_animal`
-- `CFG_MIGRATIONS` (040, 13 Einträge): 042 `_um_042` → 579a `_um_579a` → 599c `_um_599c` → 620 `_um_620_v2only` → 639q `_um_639q` → 639r `_um_639r` → 639zh `_um_639zh` → 639zzb `_um_639zzb` → 639zzzz `_um_639zzzz` → 639zzzzu `_um_639zzzzu` → 639zzzzzzzzl `_um_639zzzzzzzzl` → 639zzzzzzzzzzv `_um_639zzzzzzzzzzv` → 639zzzzzzzzzzzp `_um_639zzzzzzzzzzzp`
+- `CFG_MIGRATIONS` (040, 14 Einträge): 042 `_um_042` → 579a `_um_579a` → 599c `_um_599c` → 620 `_um_620_v2only` → 639q `_um_639q` → 639r `_um_639r` → 639zh `_um_639zh` → 639zzb `_um_639zzb` → 639zzzz `_um_639zzzz` → 639zzzzu `_um_639zzzzu` → 639zzzzzzzzl `_um_639zzzzzzzzl` → 639zzzzzzzzzzv `_um_639zzzzzzzzzzv` → 639zzzzzzzzzzzp `_um_639zzzzzzzzzzzp` → 639zzzzzzzzzzzzzn `_um_ipcam_wipe`
 - `PADPI_CLOSE_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_close`
 - `PADPI_EVENT_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxp `_ps5pad_event` → 639zzzzzzzzxq `_ps5src_pad_event`
 - `PADPI_LED_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_led`
@@ -416,7 +416,7 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TEXT_CHOICE_FILTERS` (030, 2 Einträge): 639zzzzu `_tcf_639zzzzu` → 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 19 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt` → 639zzzzzzzzzzv `_tcp_639zzzzzzzzzzv` → 639zzzzzzzzzzzzzf `_tcp_639zzzzzzzzzzzzzf`
 
-## quelle/ – 440 Teile
+## quelle/ – 441 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
@@ -458,7 +458,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+427)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 241 Teilen
+- genutzt von: 242 Teilen
 - Themen (CI): alle (Kern)
 
 ### `030_zonen_anwesenheit_zeitplaene.py` · 1130 Zeilen
@@ -481,7 +481,7 @@ Einstellungen speichern, Web-Passwort.
 - Funktionen: `pw_hash`, `pw_check`, `user_perms`, `user_get`, `users_clean`, `user_login`, `_trust_hash`, `trust_find`, `trust_add`, `_user_pw_ok`, `users_action`, `view_get_ok`, `perm_get_ok`, `role_allows`, `_role_allows_040`, `web_pw_active`, `web_pw_set`, `clean_web_ui`, `web_ui_update`, `settings_status_text`, `_read_settings_file`, `load_settings`, `settings_data`, `import_settings`, `apply_settings`, `relay1_migrate`, `_settings_migrations`, `_settings_migrations_run`, `save_settings_now`, `save_settings`, `save_settings_flush`
 - wird überschrieben von: `load_settings` → 557, 639zb, 639zzzzzzzu; `save_settings` → 639zb; `user_perms` → 639zzc; `web_ui_update` → 639zb
 - nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, _clean_zone); 639zzzzzzzzzzx_protokoll_wer (audit_bulk_begin, audit_bulk_end); 020_einstellungen (default_relays); 041_benutzer_zugang (users_push_forget); 076_teach_punkte (wp_clean); 131_konzept_modi (concept_migrate); 135_schutz (protect_siren_sync); 190_relais_wetter_tracker (_clean_relay) · +11 Teile
-- genutzt von: 173 Teilen
+- genutzt von: 174 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/rechte_schutz_test.py`, `werkzeuge/rollen_gleich_test.py`, `werkzeuge/umzuege_gleich_test.py`
 
@@ -923,13 +923,13 @@ Video-Quellen (USB, Pi-Kamera, Netz).
 - genutzt von: 19 Teilen
 - Themen (CI): erkennung, programm
 
-### `210_demo.py` · 302 Zeilen
+### `210_demo.py` · 304 Zeilen
 Demo-Modus.
 - Einstieg (Kopf): open_source(), scan_sources(), source_add()
 - Funktionen: `demo_ai`, `open_source`, `_main_opening`, `_pi_open`, `_v4l_name`, `_is_pi`, `scan_sources`, `list_sources`, `source_info`, `source_select`, `source_add`, `source_remove`
 - Klassen: `DemoSource` (6 Methoden)
 - wird überschrieben von: `DemoSource.__init__` → 639zzzzw_host_demo; `DemoSource.read` → 639zzzl; `DemoSource.set_fps` → 639zzzzw_host_demo; `open_source` → 591, 639zzzzw_host_demo … (4 Teile, zuletzt 639zzzzzzzu); `scan_sources` → 639zzi
-- nutzt: 200_erkennung_videoquellen (PiCamSource, _open_url, _open_usb, _pi_cams …); 440_zusatzkameras (cam_main_sensors, cam_sensor, cams_apply, cams_dedupe …); 290_simulator_verbindung (SimThermalSource, sim_base, sim_cam_fps, sim_eco_now); 080_waermebild_modul (SenxorSource); 639zzzzw_host_demo (host_sim_source)
+- nutzt: 200_erkennung_videoquellen (PiCamSource, _open_url, _open_usb, _pi_cams …); 440_zusatzkameras (cam_main_sensors, cam_sensor, cams_apply, cams_dedupe …); 290_simulator_verbindung (SimThermalSource, sim_base, sim_cam_fps, sim_eco_now); 080_waermebild_modul (SenxorSource); 639zzzzw_host_demo (host_sim_source); 639zzzzzzzzzzzzzn_netzkamera_loeschen (ip_cam_forget)
 - genutzt von: 20 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/host_demo_test.py`
@@ -1407,7 +1407,7 @@ PDF-Bericht.
 - genutzt von: 19 Teilen
 - Themen (CI): medien, programm
 
-### `440_zusatzkameras.py` · 421 Zeilen
+### `440_zusatzkameras.py` · 424 Zeilen
 zusätzliche Kameras.
 - Einstieg (Kopf): ExtraCam, CAMS, cams_apply(), cams_status(), cams_add() / cams_remove(), cams_dedupe(), WATCH_REF, cam_name()
 - Entscheide (Kopf): jede Kamera drehbar / spiegelbar (Besitzer 28.11.2026, 639zzzzzzd); Zusatzkamera pausieren + umbenennen, Pause bleibt nach Neustart (Besitzer 19.12.2026, Codewort; 639zzzzzzzzzzzzzc)
@@ -1415,8 +1415,8 @@ zusätzliche Kameras.
 - Klassen: `ExtraCam` (9 Methoden)
 - wird überschrieben von: `ExtraCam._process` → 639zzi, 639zzzzzzw; `cams_status` → 639zv, 639zzi
 - startet beim Laden: atexit `cams_close_all`
-- nutzt: 200_erkennung_videoquellen (_pi_cams, _v4l_internal, cam_turn_frame, cam_turn_get …); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 163_weitwinkel (weit_cam_turning); 210_demo (open_source); 390_protokoll_bedienermodus (toolmode_on); 420_webzugang_aufnahmen (open_writer); 639zw_weit_wache (weit_ki_frame); 639zzi_kamerawahl (kw_usb_cams)
-- genutzt von: 15 Teilen
+- nutzt: 200_erkennung_videoquellen (_pi_cams, _v4l_internal, cam_turn_frame, cam_turn_get …); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 163_weitwinkel (weit_cam_turning); 210_demo (open_source); 390_protokoll_bedienermodus (toolmode_on); 420_webzugang_aufnahmen (open_writer); 639zw_weit_wache (weit_ki_frame); 639zzi_kamerawahl (kw_usb_cams) · +1 Teile
+- genutzt von: 16 Teilen
 - Themen (CI): programm, wandern
 
 ### `450_web_gemeinsam.py` · 252 Zeilen
@@ -2622,7 +2622,7 @@ Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?
 - Themen (CI): programm, simulator, web
 - Tests: `werkzeuge/trailer_test.gd` · Selbsttest `trl_selftest`
 
-### `639o_bedienleiste.py` · 636 Zeilen
+### `639o_bedienleiste.py` · 639 Zeilen
 Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seite mit Reitern): Kopf – Reiterzeile und Statuszeile einzeln einklappbar (Griff, roter Punkt bei Warnungen, pro Gerät gemerkt); Leiste unter den Reitern – Einfach / Experte · Symbole farbig / schlicht · Beim Start: Nur Gruppen · Alle zuklappen / Meine Ansicht (639r; lange drücken: Nur Gruppen) / Alle aufklappen.
 - Einstieg (Kopf): _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS (paintVw(): «⇕» nur ohne Live und mit Klappkarten, Beobachter für spätere Karten 20.12.2026; Seiten-Tempo 18.12.2026: items() fragt jeden Elternteil nur einmal – shown(x, memo)), MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
 - Entscheide (Kopf): Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026); Statusleiste: ein Klappknopf, zugeklappt mit Zustand, offen ohne Doppel (Besitzer 12.12.2026); «⇕» nicht mehr auf Live (Statuszeile bekommt den Platz, «👁 1» in der ersten Zeile), dafür auf jeder anderen Seite mit Klappkarten, ohne Klappkarten ausgeblendet statt grau – auch wenn Karten später kommen (Besitzer 20.12.2026)
@@ -3150,7 +3150,7 @@ Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Se
 - Themen (CI): blinki, programm, spiele
 - Tests: Selbsttest `gthumb_selftest`
 
-### `639zzi_kamerawahl.py` · 704 Zeilen
+### `639zzi_kamerawahl.py` · 717 Zeilen
 «Kamerawahl» – auf echter Hardware kleine Bilder (Kacheln) aller Videoquellen auf dem Live-Bild (Kopf, Weitwinkel, Wärmebild, USB-, Pi- und Netzwerk-Kameras); antippen = diese Kamera gross, NUR die Anzeige (Erkennung und Einstellungen bleiben); fehlt Kopf / Weitwinkel / Wärmebild, eine graue Kachel «nicht angeschlossen» mit Hinweis; mehr als Platz hat: «⋯ Kameras».
 - Einstieg (Kopf): kw_list(), kw_find(), KwPreview / kw_pv() (/cam_view/…), kw_thumb() (/cam_thumb/…), kw_routes() / _639zzi_routes() (in ROUTE_HOOKS), scan_sources(), KAMWAHL_JS
 - Entscheide (Kopf): Kamerawahl im Live-Bild (Besitzer 09.11.2026, Entscheid bestätigt); Namen der Kameras in der Seitensprache (10.11.2026)
@@ -3163,15 +3163,15 @@ Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Se
 - nutzt: 200_erkennung_videoquellen (CvSource, _pi_cams, _v4l_internal, cam_turn_frame …); 210_demo (_v4l_name, open_source, scan_sources); 230_waermebild (ThermalCam, thermal_absent); 440_zusatzkameras (ExtraCam, cams_status); 090_system_fern_sichtungen (remote_stream); 390_protokoll_bedienermodus (toolmode_on); 639zv_drei_ansichten (view3_wide_cam)
 - genutzt von: 1 Teilen
 - Themen (CI): erkennung, programm
-- Tests: `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/lupe_test.py` · Selbsttest `kamwahl_selftest`
+- Tests: `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_flacker_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/lupe_test.py`, `werkzeuge/netzkamera_loeschen_test.py` · Selbsttest `kamwahl_selftest`
 
-### `639zzj_live_sauber.py` · 205 Zeilen
+### `639zzj_live_sauber.py` · 214 Zeilen
 «Live-Bild sauber» – die Knöpfe auf dem Live-Bild (🎮, 🔍, 📷, Ansicht, Vollbild …) und die Kamera-Kacheln (639zzi, #v3-mini) sind ab Werk versteckt; Antippen des Bildes (PC: Maus darüber, Tastatur: Tab) zeigt sie 4 s, jede Berührung startet die 4 s neu, danach blenden sie weich aus; offene Menüs / Untersuchen / Steuern halten sie sichtbar. Schalter «Knöpfe im Live-Bild immer zeigen» (Einstellungen…
 - Einstieg (Kopf): LVK_JS (Knöpfe auf dem Live-Bild ab Werk versteckt, Antippen zeigt sie), LVK_MS, _help_lvk()
 - Entscheide (Kopf): das Live-Bild ist zu voll: Knöpfe und Kacheln ab Werk versteckt (Besitzer 10.11.2026)
 - Funktionen: `_help_lvk`, `live_sauber_selftest`
 - Themen (CI): erkennung, programm
-- Tests: `werkzeuge/ansichten_test.py`, `werkzeuge/erststart_test.py`, `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/lupe_test.py`, `werkzeuge/untersuchen_test.py`, `werkzeuge/zeitfenster_test.py` · Selbsttest `live_sauber_selftest`
+- Tests: `werkzeuge/ansichten_test.py`, `werkzeuge/erststart_test.py`, `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_flacker_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/lupe_test.py`, `werkzeuge/untersuchen_test.py`, `werkzeuge/zeitfenster_test.py` · Selbsttest `live_sauber_selftest`
 
 ### `639zzk_pin_ueberall.py` · 214 Zeilen
 «PIN überall im Browser» – die PIN-Frage auf jeder Seite für alles, was den Schutz ausschaltet, und der Selbsttest der Korrekturen «Rechte / Schutz» (Prüfung 10.11.2026)
@@ -3512,7 +3512,7 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/favoriten_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `fav_selftest` (639zzzi_favoriten), `mfsk_selftest`
 
-### `639zzzl_lupe.py` · 1436 Zeilen
+### `639zzzl_lupe.py` · 1443 Zeilen
 «🔍 Lupe» im Live-Bild – nur das Bild vergrössern (nicht die Seite): Rahmen ziehen, mit zwei Fingern zoomen, mit einem Finger verschieben, Doppeltipp = ganzes Bild; der vergrösserte Bereich kommt scharf aus der vollen Auflösung der Kamera (Pi-Kamera: Sensor-Standbild), Privatsphäre-Zonen bleiben schwarz; mit Kopf-Recht dreht der Kopf den Bereich in die Mitte, der Ausschnitt folgt dem Ort.
 - Einstieg (Kopf): _639zzzl_routes() (ROUTE_HOOKS: /api/lupe (POST), /api/lupe/crop.jpg, /g/<token>/lupe …), lupe_box(), lupe_head_block()
 - Entscheide (Kopf): Lupe nur für das Live-Bild statt die ganze Seite zu zoomen; zwei Finger auf dem Bild öffnen sie (Besitzer 13.11.2026)
@@ -3525,7 +3525,7 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - nutzt: 072_servo_planer (servo_arrived, servo_blocked, servo_driver_note, servo_goto …); 639zv_drei_ansichten (_v3_wide_img, v3_cur, view3_wide_cam); 162_kopf_auto (kopf_game_hand, kopf_pic_to_pan); 200_erkennung_videoquellen (PiCamSource, cam_orient); 030_zonen_anwesenheit_zeitplaene (apply_privacy); 090_system_fern_sichtungen (guest_ok); 105_akku_sparen (batt_save_active); 141_makeover_uebungen (simtask_busy) · +9 Teile
 - genutzt von: 3 Teilen
 - Themen (CI): erkennung, programm
-- Tests: `werkzeuge/lupe_test.py` · Selbsttest `lupe_selftest`
+- Tests: `werkzeuge/live_flacker_test.py`, `werkzeuge/lupe_test.py` · Selbsttest `lupe_selftest`
 
 ### `639zzzm_kamera_doppelt.py` · 95 Zeilen
 ein Sensor = ein Eintrag – nach Simulator aus kommt genau die Kamera-Liste von vorher zurück, keine zweite «Pi camera 0», Selbstheilung beim Start (Texte und Selbsttest; die Logik steht in 440, 340, 410, 210, 318).
@@ -4887,6 +4887,18 @@ Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» des Tunnel-Simula
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/kamera_assistent_test.py` · Selbsttest `kas_selftest`
 
+### `639zzzzzzzzzzzzzn_netzkamera_loeschen.py` · 160 Zeilen
+Netzwerk-Kamera löschen = überall weg (Besitzer 20.12.2026: gelöschte Netzwerk-Kameras tauchten in «Alle Kameras» weiter auf) – ein Löschen über Einstellungen › Kameras (✕ auf der Karte, 440 cams_remove), über die Kamerawahl in den Einstellungen (530 «Netzwerk-Kamera entfernen», 210 source_remove) oder im Pi-Fenster (570) nimmt die Kamera aus ALLEN Listen (ip_sources, extra_cams, extra_cams_off,…
+- Einstieg (Kopf): ip_cam_forget() (aufgerufen von 210 source_remove und 440 cams_remove), IP_CAM_REFS (spätere Teile hängen (Schlüssel, Art) an), _um_ipcam_wipe (CFG_MIGRATIONS)
+- Entscheide (Kopf): Löschen einer Netzwerk-Kamera nimmt sie aus allen Listen; einmalig alle Netzwerk-Kameras entfernen beim ersten Start der neuen Version (Besitzer 20.12.2026)
+- Funktionen: `ip_cam_forget`, `_um_ipcam_wipe`, `ipcam_forget_selftest`
+- Einstellungen: `ipcam_wipe_515_done`
+- trägt ein: `CFG_MIGRATIONS` ← `_um_ipcam_wipe`
+- nutzt: 440_zusatzkameras (cams_apply)
+- genutzt von: 2 Teilen
+- Themen (CI): alle (keine sichere Zuordnung)
+- Tests: `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/netzkamera_loeschen_test.py`, `werkzeuge/sim_kamera_zurueck_test.py` · Selbsttest `ipcam_forget_selftest`
+
 ### `640_start.py` · 190 Zeilen
 Start: Befehlszeile, Selbsttest, Programmstart.
 - Einstieg (Kopf): Block «if __name__ == "__main__"»: Befehlszeile (argparse: --headless, --self-test, --make-manifest …), Selbsttest, Programmstart
@@ -5088,6 +5100,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `leiste_test.py` – Test «eine Zeile weniger» (Teil 639o, 4.x): keine Leiste mehr unter den Reitern.
 - `licht_pause_test.py` – Test «Licht höchstens N Min. am Stück, dann Abkühlpause» (MoveEye Teil 639zzzzzzzzl) – mit erfundener Uhr und erfundenem PCA9685.
 - `linux_paket.sh` – Paket Linux (Besitzer 01.11.2026): packt den exportierten Linux-Simulator (Preset «Linux», x86_64) in die ZIP für Linux-PCs.
+- `live_flacker_test.py` – Test «Live-Bild flackert nicht» (Besitzer 20.12.2026, Teile 639zzi Kamerawahl, 639zzzl Lupe fitTools, 639zzj Live-Bild sauber).
 - `live_sauber_test.py` – Test «Live-Bild sauber» (Teil 639zzj): Knöpfe und Kamera-Kacheln auf dem Live-Bild erst nach einem Tipp, 4 s.
 - `live_tipps_test.py` – Test «Gehtest & Tipps» weg von Live (Besitzer 30.11.2026).
 - `lupe_test.py` – Test «🔍 Lupe» im Live-Bild (MoveEye Teil 639zzzl) – mit der Demo-Kamera, ohne echte Kamera und ohne echte Servos:
@@ -5108,6 +5121,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkzeuge/musik/` (Ordner)
 - `nachtsicht_test.py` – Test «🌙 Nachtsicht» – die Kachel schaltet die Nachtsicht wirklich aus (Fehler 3.86.1, iPhone, 13.11.2026).
 - `namen_sprache_test.py` – Test Eigennamen in der Spracherkennung (Teil 639zzzzk_blinki_namen) – ohne Netz, mit Ersatz-«whisper-cli».
+- `netzkamera_loeschen_test.py` – Test «Netzwerk-Kamera löschen = überall weg» (Teil 639zzzzzzzzzzzzzn, Besitzer 20.12.2026).
 - `neu_in_test.py` – Test «Neu in …» nach einem Update (Teil 137 + 584, MoveEye 4.97.1, Besitzer 15.12.2026 19:04, Codewort).
 - `novnc_bauen.py` – noVNC für die Seite «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb) – holen, prüfen, zu EINEM Skript bündeln.
 - `ntfy_themen_test.py` – Test ntfy-Themen (MoveEye Teil 635d, 060, 571a, 531a): Pushes nach Themen Alarm / Info / Gerät / Claude.
