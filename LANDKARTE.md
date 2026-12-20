@@ -5067,6 +5067,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `produktbilder_test.py` – Test «🖼 Produktseite: Bilder» (MoveEye Teil 639zzzze) – eigene Fotos statt der Beispielbilder der Gäste-Seite /info/.
 - `protokoll_ruhe_test.py` – Test «ruhiges Protokoll» (Teil 190 / 410): keine Hin-und-her-Zeilen «Auto-tune: walk_frames 9 -> 8 -> 9» und «Wind: …».
 - `protokoll_wer_test.py` – Test Protokoll «wer hat wann was geändert» (MoveEye 4.97.0, Teil 639zzzzzzzzzzx, Besitzer 15.12.2026) – ohne Netz, Temp-Ordner.
+- `ps5_bruecke_test.gd` – Test PS5-Brücke im Simulator (scripts/ps5_bruecke.gd, docs/PS5_Bruecke_Schnittstelle.md) - ohne Bild, ohne PS5, ohne Windows:
+- `ps5_bruecke_test.py` – Test der PS5-Brücke (simulator3d/beilagen/ps5_bruecke/ps5_bruecke.py, Vertrag docs/PS5_Bruecke_Schnittstelle.md).
 - `push_live_test.py` – Test Push-Knopf «📷 Live öffnen» (MoveEye Teil 639zzzzb) – ohne Netz (urlopen / webpush_send ersetzt), ohne Hardware.
 - `push_pause_test.py` – Test «Mitteilungen pausieren» (MoveEye Teil 639zzzzp) – ohne echtes Netz, ohne Hardware, nur mit Temp-Ordnern.
 - `qr_karten_test.py` – Test «▦ QR-Befehls-Karten» (MoveEye Teil 639zzp) – ohne echte Kamera:
@@ -5477,6 +5479,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `privatplatz.gd` – Privatsphäre am eigenen Platz (Wunsch des Besitzers Nr. 2, 07.11.2026): normale Besucher meiden deinen Platz – den
 - `protokoll.gd` – 3D-4.2x «Mehr» → Protokoll (Wunsch des Besitzers 30.10.2026): die letzten Ereignisse und Fehler des Simulators – Start,
 - `pruefstand.gd` – Prüfstand auf diesem PC (3D-3.49): misst die Erkennung von MoveEye mit den festen Testläufen (testrun.gd), hier auf
+- `ps5_bruecke.gd` – PS5-Brücke (Besitzer 19.12.2026, Vertrag docs/PS5_Bruecke_Schnittstelle.md): das Live-Bild eines PS5-Spiels (Remote Play mit
 - `qr.gd` – QR code (byte mode, error correction M) for the join address of the game - after the encoder of MoveEye
 - `quality.gd` – 3D-4.25 «Lite» (Wunsch des Besitzers 31.10.2026): die leichte Grafik-Stufe desselben Simulators, damit er auf einem Raspberry Pi 5
 - `quick.gd` – 3D-3.86: «Schnellzugriff» - ganz oben im Bedienfeld: grosse Kacheln für das, was man oft braucht. Ein Klick tut es oder
