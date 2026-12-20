@@ -61,6 +61,7 @@ def teil_a(datei):
     groesse_plan(ns)
     groesse_zusammensetzen(ns)
     groesse_merken(ns)
+    zusammensetzen_wahl(ns)
     fenster_wahl(ns)
     np, cv2 = ns["np"], ns["cv2"]
     world = ns["_pnr_test_world"]()
@@ -219,6 +220,33 @@ def groesse_merken(ns):
         CFG["pano_width"], CFG["pano_rows"] = keep
 
 
+def zusammensetzen_wahl(ns):
+    """20.12.2026 20:18: «Zusammensetzen» – drei Werte, ab Werk Automatisch, gemerkt, Zeit je Wahl, Hinweis bei vielen Bildern"""
+    CFG = ns["CFG"]
+    keep = (CFG.get("pano_width"), CFG.get("pano_rows"), CFG.get("pano_join"))
+    try:
+        ok(ns["DEFAULTS"].get("pano_join") == "auto" and ns["PNR_JOINS"] == ("auto", "stitch", "angles"), "Zusammensetzen: drei Werte, ab Werk «Automatisch»")
+        m = ns["pnr_join_method"]
+        ok(m("wide", "high", 6, "auto") == "stitch" and m("wide", "high", 10, "auto") == "angles" and m("wide", "fast", 6, "auto") == "angles",
+           "Automatisch wie heute: Stitcher nur bei «Hoch» bis 9 Bilder")
+        ok(m("wide", "fast", 27, "stitch") == "stitch" and m("wide", "high", 6, "angles") == "angles", "Immer Stitcher / Immer eigene Projektion")
+        ok(all(m("sphere", q, 8, j) == "angles" for q in ("fast", "high") for j in ("auto", "stitch", "angles")), "360°: immer eigene Projektion")
+        ns["pnr_choice_save"](180, 2, "stitch")
+        ok(ns["pnr_join_choice"]() == "stitch" and ns["settings_data"]()["cfg"].get("pano_join") == "stitch", "Wahl gemerkt")
+        ok(ns["pnr_join_choice"]("quatsch") == "auto", "ungültig -> Automatisch")
+        for q, wd, r in (("fast", 90, 1), ("high", 180, 2), ("high", 270, 3)):
+            p = ns["pnr_plan"]("wide", q, 50.0, G180, width=wd, rows=r, pan_now=50.0, join="stitch")
+            e = p["eta_j"]
+            ok(e["stitch"] >= e["angles"] and p["eta"] == e["stitch"] and p["slow"] == (p["n"] > 9),
+               "Zeit je Wahl %s %d°×%d (%d Bilder): auto %ss · Stitcher %ss · eigene %ss%s"
+               % (q, wd, r, p["n"], e["auto"], e["stitch"], e["angles"], " · Hinweis «mehrere Minuten»" if p["slow"] else ""))
+        txt, hs, p = ns["pnr_window_info"]("wide", "high", 270, 3, "stitch")
+        ok(any(ns["tr"]("With many pictures the stitcher can take several minutes") in h and str(p["eta"]) in h for h in hs),
+           "Hinweis mit geschätzter Zeit (%s)" % [h for h in hs if "⏳" in h])
+    finally:
+        CFG["pano_width"], CFG["pano_rows"], CFG["pano_join"] = keep
+
+
 def fenster_wahl(ns):
     """das Pi-Fenster: dieselben Auswahlen wie im Web (Ersatz-Widgets, kein Bildschirm)"""
     made = {"btn": [], "forget": 0, "start": None, "labels": []}
@@ -244,13 +272,13 @@ def fenster_wahl(ns):
         Toplevel = Label = Frame = Button = Canvas = _W
     keep = {k: ns.get(k) for k in ("tk", "pnr_start", "pnr_window_progress", "messagebox")}
     CFG = ns["CFG"]
-    kc = (CFG.get("pano_width"), CFG.get("pano_rows"))
+    kc = (CFG.get("pano_width"), CFG.get("pano_rows"), CFG.get("pano_join"))
 
     class _MB:
         @staticmethod
         def showinfo(*a): pass
     ns["tk"], ns["messagebox"] = _TK, _MB
-    ns["pnr_start"] = lambda kind, q, by, who, tl=False, width=None, rows=None: (made.__setitem__("start", (kind, q, width, rows)), (True, ""))[1]
+    ns["pnr_start"] = lambda kind, q, by, who, tl=False, width=None, rows=None, join=None: (made.__setitem__("start", (kind, q, width, rows, join)), (True, ""))[1]
     ns["pnr_window_progress"] = lambda app: None
     try:
         class _App:
@@ -259,7 +287,8 @@ def fenster_wahl(ns):
         txt = lambda b: str(b.k.get("text", ""))
         names = [txt(b) for b in made["btn"]]
         tr = ns["tr"]
-        ok(all(any(n == tr(x) for n in names) for x in ("90°", "180°", "270°", "all round", "1 row", "2 rows", "3 rows"))
+        ok(all(any(n == tr(x) for n in names) for x in ("90°", "180°", "270°", "all round", "1 row", "2 rows", "3 rows", "Automatic",
+                                                         "Always stitcher", "Always own projection"))
            and any(n.startswith("× " + tr("Close")) for n in names) and any(tr("Start") in n for n in names),
            "Pi-Fenster: Breite / Höhe als Knöpfe, ▶ Starten, × Schliessen (%s)" % names)
         info = str(w._pnr_info.k.get("text", ""))
@@ -267,14 +296,18 @@ def fenster_wahl(ns):
         w._pnr_pick("width", 90); w._pnr_pick("rows", 3)
         info2 = str(w._pnr_info.k.get("text", ""))
         ok(info2 != info and (CFG["pano_width"], CFG["pano_rows"]) == (90, 3), "Pi-Fenster: Wahl ändert die Zeile live und wird gemerkt (%s)" % info2)
+        w._pnr_pick("join", "stitch"); w._pnr_pick("width", 270)
+        hint = str(w._pnr_hint.k.get("text", ""))
+        ok(CFG["pano_join"] == "stitch" and "⏳" in hint, "Pi-Fenster: «Immer Stitcher» gemerkt, Hinweis bei vielen Bildern (%s)" % hint.replace("\n", " | "))
+        w._pnr_pick("width", 90)
         f0 = made["forget"]
         w._pnr_pick("kind", "sphere")
-        ok(made["forget"] >= f0 + 2, "Pi-Fenster: beim 360°-Kugelfoto keine Breite / Höhe")
+        ok(made["forget"] >= f0 + 3, "Pi-Fenster: beim 360°-Kugelfoto keine Breite / Höhe / Zusammensetzen")
         w._pnr_pick("kind", "wide")
         w._pnr_go()
-        ok(made["start"] == ("wide", "fast", 90, 3), "Pi-Fenster: Start mit Breite / Höhe (%s)" % (made["start"],))
+        ok(made["start"] == ("wide", "fast", 90, 3, "stitch"), "Pi-Fenster: Start mit Breite / Höhe / Zusammensetzen (%s)" % (made["start"],))
     finally:
-        CFG["pano_width"], CFG["pano_rows"] = kc
+        CFG["pano_width"], CFG["pano_rows"], CFG["pano_join"] = kc
         ns.update({k: v for k, v in keep.items() if v is not None})
 
 
@@ -439,11 +472,16 @@ def teil_b(datei, tmp, browser):
         os.environ.pop("MW_PANO_TEST", None)
 
 
+def _wr(r):
+    c = r.get("choice") or {}
+    return {"width": c.get("width"), "rows": c.get("rows")}
+
+
 def groesse_http(api, warten):
     """20.12.2026: Breite / Höhe über /api/pano – Pläne für jede Wahl, Start mit 90° × 3, gemerkt, Seitenverhältnis wie geplant"""
     c, r = api("/api/pano")
     pl = r.get("plans") or {}
-    ok(r.get("choice") == {"width": 180, "rows": 2} and all("wide_fast_%d_%d" % (w, n) in pl for w in (90, 180, 270, 360) for n in (1, 2, 3)),
+    ok(_wr(r) == {"width": 180, "rows": 2} and all("wide_fast_%d_%d" % (w, n) in pl for w in (90, 180, 270, 360) for n in (1, 2, 3)),
        "ab Werk 180° · 2 Reihen, Pläne für jede Wahl (%s)" % r.get("choice"))
     p = pl.get("wide_fast_90_3") or {}
     c, r = api("/api/pano", {"action": "start", "kind": "wide", "quality": "fast", "width": 90, "rows": 3})
@@ -454,11 +492,30 @@ def groesse_http(api, warten):
         q = res["w"] / float(res["h"])
         ok(p.get("ratio") and abs(q / p["ratio"] - 1.0) <= 0.2, "Seitenverhältnis %.2f wie geplant (%s)" % (q, p.get("rt")))
     c, r = api("/api/pano")
-    ok(r.get("choice") == {"width": 90, "rows": 3}, "Wahl gemerkt (%s)" % r.get("choice"))
+    ok(_wr(r) == {"width": 90, "rows": 3}, "Wahl gemerkt (%s)" % r.get("choice"))
     c, r = api("/api/pano", {"action": "choice", "width": 180, "rows": 2})
-    ok(c == 200 and r.get("choice") == {"width": 180, "rows": 2}, "Wahl ohne Start gemerkt (action «choice»)")
+    ok(c == 200 and _wr(r) == {"width": 180, "rows": 2}, "Wahl ohne Start gemerkt (action «choice»)")
     c, r = api("/api/pano", {"action": "choice", "width": 180, "rows": 2}, "kind", "kind-pw-123")
     ok(c == 403, "Kind darf die Wahl nicht ändern (%d)" % c)
+    # 20.12.2026 20:18: «Zusammensetzen»
+    c, r = api("/api/pano")
+    ok(r.get("choice", {}).get("join") == "auto" and "eta_j" in (r.get("plans") or {}).get("wide_fast_180_2", {}), "Zusammensetzen ab Werk «Automatisch», Zeit je Wahl im Plan")
+    for join, q, wd, rw, want in (("stitch", "fast", 180, 1, ("stitcher", "angles_fallback")), ("angles", "high", 90, 1, ("angles",)),
+                                  ("auto", "high", 90, 1, ("stitcher", "angles_fallback"))):
+        c, r = api("/api/pano", {"action": "start", "kind": "wide", "quality": q, "width": wd, "rows": rw, "join": join})
+        s = warten(r.get("seq", 0))
+        res = s.get("result") or {}
+        ok(s.get("msg") == "done" and res.get("join") == ("angles" if join == "angles" else "stitch") and res.get("method") in want,
+           "Zusammensetzen «%s» %s: %s" % (join, q, res.get("method")))
+    c, r = api("/api/pano")
+    ok(r.get("choice", {}).get("join") == "auto", "Zusammensetzen gemerkt (%s)" % r.get("choice"))
+    api("/api/pano/test", {"stitch_fail": True})
+    c, r = api("/api/pano", {"action": "start", "kind": "wide", "quality": "fast", "width": 180, "rows": 2, "join": "stitch"})
+    s = warten(r.get("seq", 0))
+    api("/api/pano/test", {"stitch_fail": False})
+    res = s.get("result") or {}
+    ok(s.get("msg") == "done" and res.get("method") == "angles_fallback", "Stitcher scheitert -> eigene Projektion springt ein (%s)" % res.get("method"))
+    api("/api/pano", {"action": "choice", "width": 180, "rows": 2, "join": "auto"})
 
 
 def _roh(op, base, path, u="admin", pw=K.PW):
@@ -708,13 +765,27 @@ def groesse_browser(pg, api):
     ok(t1 != t0, "Seitenverhältnis / Zeit live nachgeführt (%s)" % t1)
     if api:
         _c, r = api("/api/pano")
-        ok(r.get("choice") == {"width": 90, "rows": 3}, "Wahl auf dem Gerät gemerkt (%s)" % r.get("choice"))
+        ok(_wr(r) == {"width": 90, "rows": 3}, "Wahl auf dem Gerät gemerkt (%s)" % r.get("choice"))
     m = pg.evaluate("() => { const b = document.getElementById('pnr-box'); const over = [...b.querySelectorAll('button')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent);"
                     " return {sw: document.documentElement.scrollWidth, bx: b.scrollWidth - b.clientWidth, over}; }")
     ok(m["sw"] <= 391 and m["bx"] <= 1 and not m["over"], "Dialog 390 px: kein Überlauf, kein abgeschnittener Knopf (%s)" % m)
     pg.click("#pnr-wd button[data-v='360']"); pg.wait_for_timeout(800)
     lim = pg.evaluate("() => !!document.getElementById('pnr-lim-a') && document.getElementById('pnr-lim-a').textContent")
     ok(lim and "breit" in lim, "rundum am 180°-Servo: Hinweis «%s»" % lim)
+    # 20.12.2026 20:18: «Zusammensetzen» – drei Knöpfe, Hinweis bei vielen Bildern, gemerkt
+    n = pg.evaluate("() => [...document.querySelectorAll('#pnr-jn button')].map(b => [b.dataset.v, b.classList.contains('on')])")
+    ok([x[0] for x in n] == ["auto", "stitch", "angles"] and n[0][1], "Dialog: Zusammensetzen 3 Knöpfe, «Automatisch» gewählt (%s)" % n)
+    pg.click("#pnr-wd button[data-v='270']"); pg.wait_for_timeout(200)
+    pg.click("#pnr-jn button[data-v='stitch']"); pg.wait_for_timeout(800)
+    slow = pg.evaluate("() => (document.getElementById('pnr-slow') || {}).textContent || ''")
+    ok("mehrere Minuten" in slow and " s)" in slow, "«Immer Stitcher» mit vielen Bildern: Hinweis «%s»" % slow)
+    m = pg.evaluate("() => { const b = document.getElementById('pnr-box'); const over = [...b.querySelectorAll('button')].filter(x => x.scrollWidth > x.clientWidth + 1).map(x => x.textContent);"
+                    " return {sw: document.documentElement.scrollWidth, bx: b.scrollWidth - b.clientWidth, over}; }")
+    ok(m["sw"] <= 391 and m["bx"] <= 1 and not m["over"], "Dialog mit Zusammensetzen 390 px: kein Überlauf (%s)" % m)
+    if api:
+        _c, r = api("/api/pano")
+        ok(r.get("choice", {}).get("join") == "stitch", "Zusammensetzen auf dem Gerät gemerkt (%s)" % r.get("choice"))
+    pg.click("#pnr-jn button[data-v='auto']"); pg.wait_for_timeout(200)
     pg.click("#pnr-wd button[data-v='180']"); pg.wait_for_timeout(200)
     pg.click("#pnr-rw button[data-v='2']"); pg.wait_for_timeout(600)
 
