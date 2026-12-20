@@ -46,3 +46,7 @@ Desktop nur wenn MoveEye-Fenster am Bildschirm genutzt wird (im Bericht als Frag
 ## Wie testen
 
 Kein Code-Test nötig. Prüfe am Schluss, dass ausser diesem Ordner nichts geändert wurde (`git status`).
+
+## Ergebnis (MoveEye)
+
+- fertig · Einsendung `einsendung/2026-12-20_auftrag-2026-12-20_pi-schlanker-bericht` · Kosten $1.1579 · 20.12.2026 23:56
