@@ -277,6 +277,8 @@ def pnr_busy_reason():
         return why
     if REFSCAN.get("busy") or PLACE.get("busy"):
         return "the head is busy"
+    if globals().get("KAS", {}).get("on"):
+        return "the camera assistant is running"         # 5.14.0: «🎥 Kamera-Assistent» holds the head (639zzzzzzzzzzzzzi)
     return ""
 
 

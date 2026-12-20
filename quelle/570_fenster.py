@@ -1690,6 +1690,8 @@ class App:
             dict(id="track", ic="◎", lb=tr("Follow"), tip=tr("Keep what is detected in the middle: persons, animals, moving things"),
                  on=lambda: CFG["track_person"] or CFG["track_motion"],
                  go=lambda: follow_set(not (CFG["track_person"] or CFG["track_motion"]), "window")),
+            dict(id="kassist", ic="⌖", lb=tr("Camera assistant"), tip=tr("Camera assistant: tap a person or a thing in the live picture - the camera follows it (to film yourself)"),
+                 on=lambda: kas_window_on(self), ok=lambda: kas_has_head(), go=lambda: kas_window_go(self)),   # 5.14.0 (639zzzzzzzzzzzzzi)
             dict(id="patrol", ic="⇄", lb=tr("Patrol"), tip=tr("Patrol: tap = off → back and forth (1-2-3-2-1) → round trip (1-2-3-1) → off"),
                  on=lambda: CFG["patrol"], go=lambda: quick_patrol("window")),
             dict(id="rec", ic="●", lb=tr("Record"), tip=tr("Record now (max. 10 min) / stop"), on=lambda: time.time() < QUICK["rec_until"],
