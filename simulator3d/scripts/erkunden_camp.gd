@@ -647,9 +647,9 @@ func _moveeye_hin(p: Vector3, yaw: float) -> void:
 	var to: Vector3 = (f - p) if f != Vector3.INF else Vector3(-sin(yaw), 0, -cos(yaw)) * -1.0
 	main.rig.position = p
 	main.rig.rotation.y = atan2(-to.x, -to.z) if f != Vector3.INF else yaw + PI   # looking at the fire (Glut-Wächter), else away from the tripod's back
-	main.set_mast(D.MINI_STATIV)
 	if main.chassis != null:
 		main.chassis.visible = false                                   # on the tripod, not on the mover
+	main.set_mast(D.MINI_STATIV)                                       # (after hiding the mover: 6 wheels = at least 0.5 m, main.mast_min)
 	if not RS.hat(rs(), "powerbank"):
 		sag(T.t("MoveEye steht – ohne Powerbank hält der Akku nicht bis zum Morgen"), 3.5)
 	else:
@@ -661,9 +661,9 @@ func _moveeye_weg() -> void:
 		return
 	main.rig.position = _mw_alt["pos"]
 	main.rig.rotation.y = float(_mw_alt["rot"])
-	main.set_mast(float(_mw_alt["mast"]))
 	if main.chassis != null:
 		main.chassis.visible = bool(_mw_alt["chassis"])
+	main.set_mast(float(_mw_alt["mast"]))
 	_mw_alt = {}
 
 
