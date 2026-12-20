@@ -324,6 +324,7 @@ def helper_tick():
     if (CFG["sim_url"].startswith("http://127.0.0.1:18765") and prev_ and time.time() - (TUN["last"] or START) > 180):
         CFG["sim_url"] = prev_; TUN["prev_url"] = ""; CFG["tunnel_prev_url"] = ""; save_settings()   # 2.95.55: also after a restart      # 2.95.54: the tunnel is gone - the old address again
         log_event("sys", "Tunnel of the simulator gone for 3 minutes - back to the normal address")
+    sim_pick_active()                              # 5.13.0 (639zzzzzzzzzzzzzg): a choice by hand ends after 3 min gone (log)
     _tun_reclaim()
     if CFG.get("sim_on") and not CFG.get("helper_url"):
         hi = None
@@ -684,7 +685,7 @@ def tunnel_start():
                 TUN["last"] = time.time(); TUN["peer"] = addr[0]
                 if not was:
                     log_event("sys", f"Simulator connected through the tunnel from {addr[0]}")
-                    if not CFG["sim_url"].startswith("http://127.0.0.1:18765"):
+                    if not CFG["sim_url"].startswith("http://127.0.0.1:18765") and not sim_pick_active():   # 5.13.0: chosen by hand stays
                         TUN["prev_url"] = CFG["tunnel_prev_url"] = CFG["sim_url"]; CFG["sim_url"] = "http://127.0.0.1:18765"; save_settings()
             except OSError:
                 try:
@@ -724,6 +725,8 @@ def _tun_reclaim():
     does not answer (firewall) - back to the tunnel, otherwise the picture stays black for good"""
     if not tunnel_active() or CFG["sim_url"].startswith("http://127.0.0.1:18765"):
         _TUN_RECLAIM["t"] = 0.0; return
+    if sim_pick_active():
+        _TUN_RECLAIM["t"] = 0.0; return            # 5.13.0 (639zzzzzzzzzzzzzg): chosen by hand - stays until a new choice or 3 min gone
     if SIM["ok"] and time.time() - SIM["t"] < 5:
         _TUN_RECLAIM["t"] = 0.0; return            # the direct address works - leave it
     if not _TUN_RECLAIM["t"]:

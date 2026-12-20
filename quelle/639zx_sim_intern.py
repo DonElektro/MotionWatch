@@ -812,8 +812,10 @@ SIMPI_HTML = ('<details class="sub" id="c-intern" hidden><summary><svg viewBox="
                '<div id="si-box"></div></details>')
 SIMPI_JS = r"""<script>
 Object.assign(I18N.de, /*SIDE*/{});
+I18N.en = I18N.en || {}; Object.assign(I18N.en, {"si-title": "Try the simulator intern (on this Pi)", "si-note": "Slower, only for showing / trying out: MoveEye Sim runs slimmed down (Lite graphics, small window) right on this Pi – on the go without the HP or a PC. The first time the package is fetched and checked like an update. «Stop» brings back the connection before (e.g. the HP). The recognition of MoveEye goes first."});   // 5.13.0: no raw keys in English
 (function () {
   const C = document.getElementById("c-intern"), B = document.getElementById("si-box"); if (!C || !B) return;
+  C.querySelectorAll("[data-i18n]").forEach(e => e.textContent = t(e.dataset.i18n));   // 5.13.0: the page translated before this table was there («si-title»)
   let J = null, busy = false, SIG = "";
   const mb = v => v == null ? "–" : v >= 1000 ? (v / 1024).toFixed(1) + " GB" : v + " MB";
   async function get() {
@@ -990,6 +992,10 @@ _SIMPI_PATTERNS = {
                                                         'memia pauc plaz sin la carta da memoria (%d MB libers)'),
 }
 hx_register(_HX_SIMPI)
+EN_SHOW.setdefault("si-title", "Try the simulator intern (on this Pi)")      # 5.13.0: English of the note keys (window, no raw keys)
+EN_SHOW.setdefault("si-note", "Slower, only for showing / trying out: MoveEye Sim runs slimmed down (Lite graphics, small window) right on this Pi"
+                              " – on the go without the HP or a PC. The first time the package is fetched and checked like an update. «Stop» brings"
+                              " back the connection before (e.g. the HP). The recognition of MoveEye goes first.")
 
 
 def simpi_tr_num(msg, lang=None):

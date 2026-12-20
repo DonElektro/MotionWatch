@@ -675,10 +675,15 @@ class WebStream:
                         TUN["prev_url"] = CFG["tunnel_prev_url"] = f"http://{ip_}:{port_}"; CFG["sim_url"] = "http://127.0.0.1:18765"
                     else:
                         CFG["sim_url"] = f"http://{ip_}:{port_}"
+                    sim_pick_set(CFG["sim_url"], "web")          # 5.13.0 (639zzzzzzzzzzzzzg): chosen by hand - stays
                     save_settings()
                     log_event("sys", f"Simulator address set to {CFG['sim_url']} (web)")
                     if CFG["sim_on"] and WATCH_REF.get("w") is not None and str(CFG["source"]).startswith("sim:"):
                         w_ = WATCH_REF["w"]; w_._open_gen += 1; w_._start_opener(CFG["source"])
+                if act_ == "release":                        # 5.13.0 (639zzzzzzzzzzzzzg): «Freigeben» - the other simulator at once, the tunnel stays open
+                    ok_r, err_r = sim_release("web")
+                    if not ok_r:
+                        return reply({"ok": False, "error": tr_err(err_r, lang)}, 400)
                 if act_ in ("install", "start", "stop"):          # 3.23: the old Python simulator on the Pi is removed (360)
                     return reply({"ok": False, "error": tr_err("not possible", lang)}, 400)
             return reply(dict(sim_status(), ok=True, connected=sim_status()["ok"]))
