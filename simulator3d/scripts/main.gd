@@ -271,6 +271,7 @@ var rig: Node3D                       # from 3D-3.11: the base of MoveEye - stan
 var chassis: Node3D
 const MAST_MIN := 0.4                  # 3D-4.x: the limits of the pole (dock slider toolbar.gd, set_mast, the page of MoveEye)
 const MAST_MAX := 4.0
+const MAST_MIN_6RAD := 0.5             # 20.12.2026 (Besitzer): mit 6 Rädern geht die Stange nur bis 0,5 m (der Kopf steckt sonst im Rumpf)
 var mast_h := HEAD_H                  # 3D-3.57: length of the pole with the camera head (m), adjustable (Mover, Erkunden)
 var mast_pole: MeshInstance3D
 var mover_on := false                 # «Mover simulieren»: a tracked vehicle under MoveEye, driven by its second stick
@@ -290,7 +291,7 @@ var ex_startpunkte := {}              # ... start points of other games {id: {na
 const MOVER_STEP := 0.2               # m: the mover moves in steps of at most this (fast: never through a wall)
 const MOVER_TURN_V := 2.0             # m/s: the turning rate stays that of this speed (fast mover: the head of MoveEye keeps up)
 var mover_wheels: Array = []
-var fahrwerk := "raupen"              # 20.12.2026: «Fahrwerk» des Movers: «raupen» (wie bisher) | «6rad» (mover_fahrwerk.gd)
+var fahrwerk := "6rad"                # 20.12.2026: «Fahrwerk» des Movers: «6rad» (ab Werk, Besitzer 20.12.2026, mover_fahrwerk.gd) | «raupen» (wie bisher)
 var mover_fw = null                   # mover_fahrwerk.gd (gebaut beim ersten «6rad»)
 var chassis_raupen: Node3D            # die Raupen-Variante (Teil von chassis)
 var mast_foot := 0.0                  # wo die Stange unten endet (über dem Boden): 0 = Boden (Raupen), 6 Räder = oben auf dem Rumpf
@@ -1661,13 +1662,20 @@ func _build_head() -> void:
 
 func set_mast(h: float) -> void:
 	"""3D-3.57: the length of the pole (height of the camera head above the ground / the rover)"""
-	mast_h = clampf(h, MAST_MIN, MAST_MAX)
+	mast_h = clampf(h, mast_min(), MAST_MAX)
 	if head != null:
 		head.position.y = mast_h
 	if mast_pole != null:
 		var pl := maxf(0.01, mast_h - mast_foot)
 		mast_pole.scale = Vector3(1, pl, 1)
 		mast_pole.position = Vector3(0, -pl / 2.0, 0)
+
+
+func mast_min() -> float:
+	"""die kleinste Höhe der Stange jetzt: 0,5 m, wenn MoveEye auf dem 6-Rad-Mover steht, sonst MAST_MIN (Raupen, Stativ …)"""
+	if fahrwerk == "6rad" and chassis != null and chassis.is_visible_in_tree():
+		return MAST_MIN_6RAD
+	return MAST_MIN
 
 
 func _build_chassis() -> void:
@@ -1689,6 +1697,7 @@ func _build_chassis() -> void:
 			mover_wheels.append(wm)
 	add_mesh(chassis_raupen, box(0.3, 0.06, 0.08), Vector3(0, 0.3, -0.36), mat(Color(0.9, 0.55, 0.1)), "tent")       # front mark
 	chassis.visible = mover_on
+	_fahrwerk_tick(0.0)                                  # 20.12.2026: gleich das gewählte Fahrwerk (ab Werk 6 Räder)
 
 
 var home_pos := Vector3.ZERO           # 3D-3.44: where MoveEye stands (Aufstell-Planer «Hierhin stellen»)
@@ -1806,6 +1815,7 @@ func set_fahrwerk(v: String) -> void:
 	fahrwerk = "6rad" if v == "6rad" else "raupen"
 	_settings_dirty = true
 	_fahrwerk_tick(0.0)
+	set_mast(mast_h)                                     # 6 Räder: mindestens MAST_MIN_6RAD
 
 
 func _fahrwerk_tick(dt: float) -> void:
@@ -1826,8 +1836,11 @@ func _fahrwerk_tick(dt: float) -> void:
 		elif mover_fw != null:
 			mover_fw.tick(0.0, true)
 			return
-	if six and mover_fw != null:
+	if six and mover_fw != null and chassis.is_visible_in_tree():
 		mover_fw.tick(dt)
+	elif mast_foot != 0.0:                                 # kein Mover zu sehen (aus, Stativ …): die Stange steht wieder am Boden
+		mast_foot = 0.0
+		set_mast(mast_h)
 
 
 var _pad_l := 0.0

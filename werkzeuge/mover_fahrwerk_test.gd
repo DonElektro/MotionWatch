@@ -2,8 +2,8 @@ extends SceneTree
 ## Test «Fahrwerk des Movers» (Wunsch des Besitzers 20.12.2026: geländegängig, 6 Ballonreifen an Wippen), ohne Bild:
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/mover_fahrwerk_test.gd" -- --no-update --no-tour
 ## Prüft:
-##   1. ab Werk «Raupen», unverändert (8 Räder, Stange bis zum Boden), Einstellung «Fahrwerk» unter «Mover»
-##   2. Schalter -> «6 Räder»: Raupen weg, 6 Räder (Ø 30 cm) da, Bodenfreiheit ~20 cm, Stange steht auf dem Rumpf,
+##   1. ab Werk «6 Räder» (gespeicherte Wahl «Raupen» bleibt); Raupen unverändert (8 Räder, Stange bis zum Boden); Einstellung unter «Mover»
+##   2. Schalter -> «6 Räder»: Raupen weg, 6 Räder (Ø 30 cm) da, Bodenfreiheit ~20 cm, Stange steht auf dem Rumpf, mind. 0,5 m,
 ##      Kamerahöhe über dem Boden bleibt main.mast_h
 ##   3. die Räder folgen dem Boden: Stufe unter dem Vorderrad (Hauptwippe dreht, Rumpf nickt), unter dem Mittelrad (Bogie
 ##      dreht, Vorderrad bleibt unten), Stufe rechts (Rumpf rollt), Schräge (Rumpf nickt wie der Hang); Federung schwingt aus
@@ -81,14 +81,15 @@ func _run() -> void:
 	var Fw = load("res://scripts/mover_fahrwerk.gd")
 	# ---- 1. ab Werk: Raupen wie bisher ----
 	var msrc := FileAccess.get_file_as_string("res://scripts/main.gd")
-	ok("ab Werk «raupen» (main.gd)", msrc.find("var fahrwerk := \"raupen\"") >= 0)
-	if main.fahrwerk != "raupen":                          # (ein Test-HOME mit alter Einstellung: hier wie ab Werk beginnen)
-		print("  Hinweis: gespeichert war «%s» - Test beginnt mit Raupen" % main.fahrwerk)
-		main.set_fahrwerk("raupen")
-		main.mover_fw.root.queue_free()
-		main.mover_fw = null
-		await process_frame
-	ok("Raupen sichtbar, kein 6-Rad-Fahrwerk gebaut", main.chassis_raupen.visible and main.mover_fw == null)
+	ok("ab Werk «6rad» (main.gd, Besitzer 20.12.2026)", msrc.find("var fahrwerk := \"6rad\"") >= 0)
+	var gespeichert = JSON.parse_string(FileAccess.get_file_as_string(main.SETTINGS_FILE)) if FileAccess.file_exists(main.SETTINGS_FILE) else null
+	if typeof(gespeichert) != TYPE_DICTIONARY or str(gespeichert.get("fahrwerk", "6rad")) == "6rad":   # (der Start speichert gleich)
+		ok("beim Start (nichts / 6rad gespeichert): 6 Räder", main.fahrwerk == "6rad" and not main.chassis_raupen.visible)
+	else:
+		print("  Hinweis: gespeichert war «%s»" % str(gespeichert["fahrwerk"]))
+	main.set_fahrwerk("raupen")
+	await process_frame
+	ok("Raupen gewählt: Raupen sichtbar, 6 Räder nicht", main.chassis_raupen.visible and (main.mover_fw == null or not main.mover_fw.root.visible))
 	ok("Raupen: 8 Räder wie bisher", main.mover_wheels.size() == 8)
 	var raupen_n := _meshes(main.chassis_raupen)
 	ok("Raupen: Rumpf, 2 Raupen, 8 Räder, Balken (12 Teile)", raupen_n == 12)
@@ -116,6 +117,27 @@ func _run() -> void:
 	ok("Bodenfreiheit ~20 cm", absf(fw.heave - 0.20) < 0.01)
 	ok("Stange steht auf dem Rumpf", absf(main.mast_foot - (fw.heave + Fw.BODY_H)) < 0.002 and absf(_stange_unten() - main.mast_foot) < 0.002)
 	ok("Kamerahöhe über dem Boden unverändert (= mast_h)", absf(main.head.global_position.y - main.ground_y(0, 0) - mh) < 0.001)
+	# Stange: mit 6 Rädern mindestens 0,5 m (Besitzer 20.12.2026), mit Raupen / ohne Mover wie bisher 0,4 m
+	main.set_mast(0.4)
+	ok("6 Räder: Stange mindestens 0,5 m", absf(main.mast_h - 0.5) < 0.001 and absf(main.mast_min() - 0.5) < 0.001)
+	ok("6 Räder: Kopf über dem Rumpf", main.mast_h - 0.09 > main.mast_foot)
+	main.set_fahrwerk("raupen")
+	main.set_mast(0.4)
+	ok("Raupen: Stange wie bisher bis 0,4 m", absf(main.mast_h - 0.4) < 0.001 and absf(main.mast_min() - 0.4) < 0.001)
+	main.set_fahrwerk("6rad")
+	await process_frame
+	ok("zurück auf 6 Räder: Stange auf 0,5 m angehoben", absf(main.mast_h - 0.5) < 0.001)
+	main.set_mover(false)
+	await process_frame
+	await process_frame
+	main.set_mast(0.4)
+	ok("ohne Mover (Stange am Boden): wieder bis 0,4 m, Stange bis zum Boden", absf(main.mast_h - 0.4) < 0.001 and main.mast_foot == 0.0 and absf(_stange_unten()) < 0.002)
+	main.set_mover(true)
+	await process_frame
+	await process_frame
+	ok("Mover wieder an: Stange 0,5 m, steht auf dem Rumpf", absf(main.mast_h - 0.5) < 0.001 and main.mast_foot > 0.3)
+	main.set_mast(mh)
+	main.mover_fw.tick(0.0, true)
 	ok("eben: Rumpf gerade", absf(fw.pitch) < 0.002 and absf(fw.roll) < 0.002)
 	# ---- 3. Räder folgen dem Boden ----
 	_boden(func(_x, z): return 0.12 if z < -0.30 else 0.0)                 # Stufe nur unter den Vorderrädern
@@ -185,6 +207,19 @@ func _run() -> void:
 	main._load_settings()
 	ok("geladen: fahrwerk = 6rad", main.fahrwerk == "6rad")
 	main.set_fahrwerk("raupen")
+	main._save_settings()
+	main.fahrwerk = "6rad"
+	main._load_settings()
+	ok("gespeicherte Wahl «Raupen» bleibt", main.fahrwerk == "raupen")
+	var dd = JSON.parse_string(FileAccess.get_file_as_string(main.SETTINGS_FILE))
+	dd.erase("fahrwerk")                                   # ein älteres HOME ohne gespeicherte Wahl
+	var fa := FileAccess.open(main.SETTINGS_FILE, FileAccess.WRITE)
+	fa.store_string(JSON.stringify(dd))
+	fa.close()
+	main.fahrwerk = "6rad"                                 # = der Wert ab Werk (main.gd)
+	main._load_settings()
+	ok("älteres HOME ohne gespeicherte Wahl: 6 Räder", main.fahrwerk == "6rad")
+	main.set_fahrwerk("6rad")
 	main._save_settings()
 	main.set_mover(false)
 	if errs.is_empty():

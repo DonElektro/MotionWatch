@@ -285,10 +285,10 @@ func _mast_row() -> void:
 	box.add_child(_mast_l)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
-	for tx in ["%.1f" % main.MAST_MIN, "", "%.1f m" % main.MAST_MAX]:
+	for tx in ["%.1f" % main.mast_min(), "", "%.1f m" % main.MAST_MAX]:
 		if tx == "":
 			_mast_sl = HSlider.new()
-			_mast_sl.min_value = main.MAST_MIN
+			_mast_sl.min_value = main.mast_min()                 # 20.12.2026: 0,5 m auf dem 6-Rad-Mover
 			_mast_sl.max_value = main.MAST_MAX
 			_mast_sl.step = 0.05
 			_mast_sl.value = main.mast_h

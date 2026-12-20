@@ -1,6 +1,6 @@
 extends RefCounted
 ## «Fahrwerk» des Movers (Wunsch des Besitzers 20.12.2026: geländegängig, Federung, Ballonreifen):
-##   «raupen» = das Kettenfahrwerk wie bisher (main._build_chassis, unverändert)
+##   «raupen» = das Kettenfahrwerk wie bisher (main._build_chassis, unverändert); ab Werk «6rad» (Besitzer 20.12.2026)
 ##   «6rad»   = 6 Ballonreifen Ø 30 cm an Wippen wie beim Mars-Rover (Rocker-Bogie): je Seite eine Hauptwippe mit dem
 ##              Vorderrad und einem Drehpunkt am Rumpf, hinten daran ein Bogie mit Mittel- und Hinterrad; ein Differential
 ##              über dem Rumpf verbindet die beiden Hauptwippen (der Rumpf nimmt den Mittelwert ihrer Neigung).
