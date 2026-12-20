@@ -64,6 +64,13 @@ const LAMP_IDS := ["lamp1", "lamp2", "lens_w", "lens_ir"]
 # sim-v7-geraet: das Gerät v7 Beta-2 (Daten von werkzeuge/gehaeuse_v7_beta.py --geraet)
 const GERAET := "geraet_v7.json"
 const MODELL7 := "gehaeuse_v7_beta_modell.json"
+# sim-gehaeuse-ebene (Sim 3.111.0, Besitzer 20.12.2026 «Eigenes Gehäuse ausblenden», «Nein, nur Kopfkamera»): die Teile des
+# Gehäuses liegen auf einer eigenen Render-Ebene (nicht mehr Ebene 1). Die Kopfkamera des eigenen Geräts lässt genau diese Ebene
+# weg (sie sah beim Blick nach unten ins Gehäuse hinein); alle anderen Kameras (Weitwinkel, Fenster, Fotos …) sehen beide Ebenen.
+# Schatten wirft das Gehäuse weiter (die Kameramaske blendet nur das Bild aus, nicht den Schatten).
+const CASE_LAYER := 256                        # Gehäuse von Gerät 1 (main.gd: Kopfkamera cams[0] ohne diese Ebene)
+const CASE2_LAYER := 512                       # Gehäuse von Gerät 2 (device.gd: dessen Kopfkamera ohne diese Ebene)
+const CASE_LAYERS := CASE_LAYER | CASE2_LAYER  # = main.CASE_LAYERS: alle anderen Kameras
 const CAM_ALT := [Vector3(0, 0.0, -0.13), Vector3.ZERO, Vector3(0.12, 0.0, -0.12)]   # ohne Gehäuse: vor dem Kasten (wie bisher)
 
 var main
@@ -257,7 +264,7 @@ static func materials7(m: Dictionary) -> Dictionary:
 
 
 static func place_v7(g: Dictionary, m: Dictionary, ms: Dictionary, base: Node3D, pan: Node3D, tilt: Node3D, mt: Dictionary,
-		coarse: bool, r0: float, r1: float, shadow: int, copy := false) -> Dictionary:
+		coarse: bool, r0: float, r1: float, shadow: int, copy := false, lay := CASE_LAYER) -> Dictionary:
 	"""die Teile des Geräts (geraet_v7.json «teile» + «regenhaube») an base / pan / tilt; Antwort: {alle, regen, glow, tris}"""
 	var L := {"alle": [], "regen": [], "glow": {}, "tris": 0}
 	var grp := {}
@@ -278,7 +285,7 @@ static func place_v7(g: Dictionary, m: Dictionary, ms: Dictionary, base: Node3D,
 			c.transform = mi.transform
 			mi = c
 		mi.name = ("geh_" + id) + ("_lod" if coarse and r0 > 0.0 else ("_schatten" if copy else ""))
-		mi.layers = 1
+		mi.layers = lay                                 # sim-gehaeuse-ebene: eigene Ebene (die eigene Kopfkamera sieht sie nicht)
 		if glow.has(id):
 			mi.material_override = glow[id]
 			if not copy:
@@ -486,7 +493,8 @@ static func build_copy(rig: Node3D, head: Node3D, pitch: Node3D) -> Dictionary:
 	var tilt := Node3D.new()
 	tilt.name = "GehaeuseTilt"
 	pitch.add_child(tilt)
-	var L := place_v7(g, m, ms, b, pan, tilt, materials7(m), true, 0.0, FAR_M, GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+	var L := place_v7(g, m, ms, b, pan, tilt, materials7(m), true, 0.0, FAR_M, GeometryInstance3D.SHADOW_CASTING_SETTING_ON,
+			false, CASE2_LAYER)                        # sim-gehaeuse-ebene: Ebene von Gerät 2
 	show_regen(L, false)                               # Gerät 2: ohne Regenhaube
 	return {"ok": true, "base": b, "nodes": [b, pan, tilt], "lists": L, "tris": int(L["tris"]), "lamp": null, "g": g,
 			"drop": float(g.get("kippachse_ueber_boden_m", 0.1623))}
@@ -703,6 +711,7 @@ func _wmod_tick() -> void:
 		wmod.add_child(lens)
 		for c in wmod.get_children():
 			(c as GeometryInstance3D).visibility_range_end = 40.0
+			(c as GeometryInstance3D).layers = CASE_LAYER    # sim-gehaeuse-ebene: gehört zum Gerät (Kopfkamera sieht es nicht)
 	wmod.visible = on and ok
 	wmod.global_transform = main.cams[1].global_transform
 

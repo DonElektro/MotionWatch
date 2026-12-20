@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9713 (Stellen: 13500)
-Übersetzt: en 9713, fr 9713, it 9713, rm 9713
+Texte gesamt: 9726 (Stellen: 13515)
+Übersetzt: en 9726, fr 9726, it 9726, rm 9726
 Unsicher markiert: 967
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 575 Stellen
-Nicht mehr im Code (noch in texte.json): 521
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 576 Stellen
+Nicht mehr im Code (noch in texte.json): 522
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36242, schlüssel 28753, keine Wörter 18756, index 12776, technisch 4697, doc 3343, einheit 403, log 244, html 214, englisch 152, stringname 137, pfad 130, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36250, schlüssel 28759, keine Wörter 18763, index 12779, technisch 4712, doc 3346, einheit 403, log 245, html 214, englisch 153, stringname 137, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -99,6 +99,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_hud.gd                41     0
   localplay.gd              41    13
   inventar.gd               41     4
+  ps5_bruecke.gd            40     4
   gamecompare.gd            40     6
   maggie_welt.gd            40     0
   erkunden_camp_daten.gd    39     8
@@ -130,7 +131,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_spieltest.gd      27     0
   inhalte.gd                26    13
   main_status.gd            26    12
-  ps5_bruecke.gd            26     3
   jahreszeiten.gd           26     1
   wetter.gd                 26     0
   umgebung.gd               25     0
@@ -1279,6 +1279,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   protokoll.gd:92  'ein'
   protokoll.gd:128  'Godot: '
   protokoll.gd:131  'Godot: '
+  ps5_bruecke.gd:404  'aus'
+  ps5_bruecke.gd:412  'aus'
+  ps5_bruecke.gd:412  'aus'
+  ps5_bruecke.gd:679  'fertig'
   spieltest.gd:146  'aus'
   spieltest.gd:271  'aus'
   spieltest.gd:367  'fertig'
@@ -1481,16 +1485,16 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kit_k4.gd:412  'aus'
   kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
-  main.gd:803  ' (Port %d)'
-  main.gd:1737  '  %.0f Mbit/s'
-  main.gd:2397  ' (von MoveEye)'
-  main.gd:2430  'Der Simulator ist belegt: '
-  main.gd:3306  'aus'
-  main.gd:3306  'ein'
-  main.gd:3383  'Sabotage-Test: '
-  main.gd:3383  'aus'
-  main.gd:3437  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3440  '\n🚨 Bewacht und weg: '
+  main.gd:805  ' (Port %d)'
+  main.gd:1739  '  %.0f Mbit/s'
+  main.gd:2399  ' (von MoveEye)'
+  main.gd:2432  'Der Simulator ist belegt: '
+  main.gd:3308  'aus'
+  main.gd:3308  'ein'
+  main.gd:3385  'Sabotage-Test: '
+  main.gd:3385  'aus'
+  main.gd:3439  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3442  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -1523,9 +1527,6 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   padmap.gd:529  'Ansicht: '
   padmap.gd:543  'Foto gespeichert: '
   padmap.gd:595  'Zu'
-  ps5_bruecke.gd:403  'aus'
-  ps5_bruecke.gd:411  'aus'
-  ps5_bruecke.gd:411  'aus'
   quick.gd:155  ' · Vorlagen'
   quick.gd:164  'aus'
   statisten.gd:37  'aus'

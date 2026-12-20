@@ -40,7 +40,7 @@ static func ansicht(parent: Control, col: Color, cull_mask: int, chip_size := 15
 	var cam := Camera3D.new()
 	cam.fov = 70.0
 	cam.near = 0.1
-	cam.cull_mask = cull_mask
+	cam.cull_mask = cull_mask | (256 | 512 if cull_mask & 1 else 0)   # sim-gehaeuse-ebene: the case of the devices too
 	vp.add_child(cam)
 	var chip := Label.new()
 	chip.add_theme_font_size_override("font_size", chip_size)

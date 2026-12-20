@@ -211,7 +211,7 @@ func _build() -> void:
 		cam.fov = main.CAM_FOV[i]
 		cam.near = 0.1
 		cam.far = 2000.0
-		cam.cull_mask = 1
+		cam.cull_mask = 1 | (256 if i == 0 else main.CASE_LAYERS)   # sim-gehaeuse-ebene: its head camera without its own case (512)
 		vp.add_child(cam)
 		vps.append(vp)
 		cams.append(cam)

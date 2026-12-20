@@ -14,6 +14,7 @@ extends Node
 ##   * «Bild von der PS5» (Vertrag 4): net.gd liefert für sim:0 (Kopfkamera) das neueste Bild der Brücke statt der 3D-Welt;
 ##     Weitwinkel und Wärmebild bleiben 3D. Ohne frisches Brückenbild (älter als 3 s): wie bisher die 3D-Welt.
 ##   * Karte «PS5-Brücke» im Bedienfeld (main_menues.gd), Einstellungen in user://ps5_bruecke.json (ohne Schlüssel).
+##   * Linux (Sim 3.111.0): Knopf «chiaki-ng installieren» / «chiaki-ng starten» und «Controller-Recht» (udev-Regel) - unten.
 ## Test: werkzeuge/ps5_bruecke_test.gd (Attrappe der Brücke über MWSIM_PS5_BRUECKE).
 
 const T = preload("res://scripts/i18n.gd")
@@ -534,6 +535,12 @@ func build(box_: VBoxContainer) -> void:
 	le.focus_exited.connect(func(): set_fenster(le.text); le.text = fenster)
 	_zeile(T.t("Fenstertitel"), le)
 	_w["fenster"] = le
+	if hp_linux():                                   # chiaki-ng am Simulator-PC (Sim 3.111.0), Windows unverändert
+		var bc := Button.new()
+		bc.tooltip_text = T.t("Installiert chiaki-ng (Remote Play) am Simulator-PC über den Dienst des Updates – ohne Befehle tippen. Danach startet derselbe Knopf chiaki-ng.")
+		bc.pressed.connect(chiaki_knopf)
+		body.add_child(bc)
+		_w["chiaki"] = bc
 	var zf := UI.sub_fold(body, T.t("Zustand"), true)
 	zf.set_meta("always", true)
 	if main != null and "sub_bodies" in main:
@@ -588,6 +595,7 @@ func zustand_text() -> String:
 			z.append(str(status["fehler"]))
 		if bild and bild_aktiv():
 			z.append(T.t("Kopfkamera an MoveEye: Bild der PS5"))
+	z.append_array(chiaki_zeilen())
 	return "\n".join(z)
 
 
@@ -599,9 +607,139 @@ func _tick_zustand() -> void:
 		var t := zustand_text()
 		if zl.text != t:
 			zl.text = t
+	var bc: Button = _w.get("chiaki")
+	if bc != null and is_instance_valid(bc):
+		var bt := T.t("chiaki-ng starten") if not chiaki_programm().is_empty() else T.t("chiaki-ng installieren")
+		if bc.text != bt:
+			bc.text = bt
 	var st := 0
 	if laeuft():
 		st = 1 if bereit() and not (str(status.get("pad", "")) in ["kein_vigem", "kein_uinput"]) and bool(status.get("fenster", false)) else 2
 	elif an and grund in ["fehlt", "start_fehler", "beendet"]:
 		st = 2
 	UI.fold_active(body, st)
+
+
+# ---- chiaki-ng am Simulator-PC (Linux, Sim 3.111.0, Besitzer 20.12.2026 «ohne Befehle tippen») ---------------------------------
+# Knopf «chiaki-ng installieren»: legt nur die leere Wunsch-Datei /run/moveeye-spiel/chiaki_installieren an; der Dienst
+# moveeye-chiaki (root, moveeye-hp-update HP_FASSUNG 10, hp_chiaki.sh) installiert flatpak, Flathub und chiaki-ng und schreibt
+# den Fortschritt nach /run/moveeye-chiaki/status.json. Ist chiaki-ng da, heisst derselbe Knopf «chiaki-ng starten»
+# (flatpak run …, als Benutzer des Kiosks; Openbox gibt dem neuen Fenster den Fokus). Koppeln mit der PS5 macht der Besitzer in
+# chiaki-ng. Dazu «Controller-Recht»: ist die udev-Regel 60-moveeye-ps5-bruecke.rules eingerichtet (kommt mit dem Update)?
+# Windows: nichts davon. Test: MWSIM_PS5_HP_WURZEL = Ersatz-Wurzel für alle Pfade (werkzeuge/ps5_bruecke_test.gd).
+const CHIAKI_APP := "io.github.streetpea.chiaki-ng"
+const ENV_WURZEL := "MWSIM_PS5_HP_WURZEL"
+const CHIAKI_WUNSCH := "/run/moveeye-spiel/chiaki_installieren"
+const CHIAKI_STATUS := "/run/moveeye-chiaki/status.json"
+const CHIAKI_FLATPAK := "/var/lib/flatpak/app/io.github.streetpea.chiaki-ng/current"
+const CHIAKI_NATIV := ["/usr/bin/chiaki-ng", "/usr/local/bin/chiaki-ng", "/usr/bin/chiaki", "/usr/local/bin/chiaki"]
+const FLATPAK_BIN := ["/usr/bin/flatpak", "/usr/local/bin/flatpak"]
+const UINPUT_REGEL := "/etc/udev/rules.d/60-moveeye-ps5-bruecke.rules"
+var chiaki_pid := -1
+var _chiaki_wunsch_t := 0.0                      # Unix-Zeit des letzten Wunschs (bis der Dienst antwortet: «Wunsch gesendet»)
+var _chiaki_st := {}
+var _chiaki_st_t := -100.0
+
+
+static func _hp(p: String) -> String:
+	var r := OS.get_environment(ENV_WURZEL)
+	return (r.trim_suffix("/") + p) if r != "" else p
+
+
+static func hp_linux() -> bool:
+	return OS.get_name() == "Linux" or OS.get_environment(ENV_WURZEL) != ""
+
+
+static func chiaki_programm() -> Array:
+	"""[Programm, [Argumente]] um chiaki-ng zu starten; [] = nicht installiert"""
+	if DirAccess.dir_exists_absolute(_hp(CHIAKI_FLATPAK)):
+		for f in FLATPAK_BIN:
+			if FileAccess.file_exists(_hp(f)):
+				return [_hp(f), ["run", CHIAKI_APP]]
+	for p in CHIAKI_NATIV:
+		if FileAccess.file_exists(_hp(p)):
+			return [_hp(p), []]
+	return []
+
+
+static func uinput_regel() -> bool:
+	return FileAccess.file_exists(_hp(UINPUT_REGEL))
+
+
+func chiaki_status() -> Dictionary:
+	"""die letzte Meldung des Dienstes {schritt, ok, t} (höchstens alle 2 s gelesen); {} = keine"""
+	var t := uhr()
+	if t - _chiaki_st_t < 2.0:
+		return _chiaki_st
+	_chiaki_st_t = t
+	_chiaki_st = {}
+	var f := FileAccess.open(_hp(CHIAKI_STATUS), FileAccess.READ)
+	if f != null and f.get_length() < 4096:
+		var d = JSON.parse_string(f.get_as_text())
+		if typeof(d) == TYPE_DICTIONARY and str(d.get("schritt", "")) in ["flatpak", "flathub", "laden", "fertig", "fehler_flatpak", "fehler_flathub", "fehler_laden"]:
+			_chiaki_st = {"schritt": str(d["schritt"]), "ok": bool(d.get("ok", false)), "t": float(d.get("t", 0.0))}
+	return _chiaki_st
+
+
+func chiaki_installieren() -> bool:
+	"""nur die leere Wunsch-Datei anlegen - installieren tut der Dienst (root); false = kein Simulator-PC (Ordner fehlt)"""
+	var p := _hp(CHIAKI_WUNSCH)
+	if not DirAccess.dir_exists_absolute(p.get_base_dir()):
+		return false
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.close()
+	_chiaki_wunsch_t = Time.get_unix_time_from_system()
+	_chiaki_st_t = -100.0
+	return true
+
+
+func chiaki_starten() -> bool:
+	if chiaki_pid > 0 and OS.is_process_running(chiaki_pid):
+		return true                                  # läuft schon (das Fenster ist da; Alt+Tab)
+	var pr := chiaki_programm()
+	if pr.is_empty():
+		return false
+	chiaki_pid = OS.create_process(str(pr[0]), PackedStringArray(pr[1]))
+	print("chiaki-ng gestartet (pid %d)" % chiaki_pid)
+	return chiaki_pid > 0
+
+
+func chiaki_knopf() -> void:
+	if not chiaki_programm().is_empty():
+		chiaki_starten()
+	else:
+		chiaki_installieren()
+	_tick_zustand()
+
+
+func chiaki_zeilen() -> PackedStringArray:
+	var z := PackedStringArray()
+	if not hp_linux():
+		return z
+	z.append(T.t("Controller-Recht: ok") if uinput_regel() else T.t("Controller-Recht: fehlt – kommt mit dem nächsten Update"))
+	if not chiaki_programm().is_empty():
+		z.append(T.t("chiaki-ng: läuft") if chiaki_pid > 0 and OS.is_process_running(chiaki_pid) else T.t("chiaki-ng: installiert"))
+		return z
+	var st := chiaki_status()
+	var neu: bool = not st.is_empty() and float(st.get("t", 0.0)) >= _chiaki_wunsch_t - 1.0
+	if _chiaki_wunsch_t > 0.0 and not neu:
+		z.append(T.t("chiaki-ng: Wunsch gesendet – wartet auf den Dienst …"))
+	elif not st.is_empty():
+		match str(st["schritt"]):
+			"flatpak":
+				z.append(T.t("chiaki-ng: flatpak wird installiert …"))
+			"flathub":
+				z.append(T.t("chiaki-ng: Flathub wird eingerichtet …"))
+			"laden":
+				z.append(T.t("chiaki-ng: wird geladen (einige Minuten) …"))
+			"fertig":
+				z.append(T.t("chiaki-ng: installiert"))
+			_:
+				z.append(T.t("chiaki-ng: Installation fehlgeschlagen – Protokoll: /var/log/moveeye-hp-update.log"))
+	elif not DirAccess.dir_exists_absolute(_hp(CHIAKI_WUNSCH).get_base_dir()):
+		z.append(T.t("chiaki-ng: nicht installiert (der Knopf geht nur am Simulator-PC)"))
+	else:
+		z.append(T.t("chiaki-ng: nicht installiert"))
+	return z

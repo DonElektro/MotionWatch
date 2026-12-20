@@ -1,6 +1,7 @@
 # MoveEye PS5-Brücke (Linux): der virtuelle Controller braucht Schreibrecht auf /dev/uinput.
 # Diese Regel gibt es dem Benutzer, der gerade am Bildschirm angemeldet ist (uaccess, wie bei Steam) - niemandem sonst.
-# Einrichten (einmal, mit sudo - macht MoveEye nie selbst):
+# Am Simulator-PC des Projekts richtet moveeye-hp-update sie beim Update selbst ein (HP_FASSUNG 10, nur aus dem signierten Paket).
+# Sonst einrichten (einmal, mit sudo - MoveEye selbst macht das nie):
 #   sudo cp 60-moveeye-ps5-bruecke.rules /etc/udev/rules.d/
 #   echo uinput | sudo tee /etc/modules-load.d/moveeye-uinput.conf
 #   sudo modprobe uinput && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=uinput

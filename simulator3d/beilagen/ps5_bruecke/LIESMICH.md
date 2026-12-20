@@ -52,9 +52,14 @@ ps5_bruecke.exe --port-bild 8772 --port-steuer 8771 --schluessel 0123456789abcde
 Gleiche Funktionen und gleiche Schnittstelle wie unter Windows. Der Simulator startet `ps5_bruecke.x86_64` neben
 `MoveEyeSim3D.x86_64` selbst (Karte «PS5»). Statt ViGEmBus braucht Linux **Schreibrecht auf /dev/uinput**.
 
+**Am Simulator-PC des Projekts (HP, ab Sim 3.111.0) ohne Befehle:** die udev-Regel richtet `moveeye-hp-update` beim Update
+selbst ein (nur aus dem signierten Paket), und in der Karte «PS5-Brücke» installiert der Knopf **«chiaki-ng installieren»**
+chiaki-ng über Flathub (der Dienst `moveeye-chiaki`, Fortschritt in der Karte); danach startet derselbe Knopf chiaki-ng. Die Karte
+zeigt auch «Controller-Recht: ok / fehlt». Koppeln mit der PS5 dann in chiaki-ng (Maus). Auf anderen Linux-PCs:
+
 1. **chiaki-ng** installieren (Flatpak «io.github.streetpea.chiaki-ng» oder AppImage von GitHub «streetpea/chiaki-ng») und wie
    oben in Abschnitt 1 mit der PS5 koppeln.
-2. **udev-Regel einrichten** (einmal, mit sudo – MoveEye macht das nie selbst). Im Simulator-Ordner:
+2. **udev-Regel einrichten** (einmal, mit sudo – MoveEye selbst macht das nie). Im Simulator-Ordner:
 
    ```
    sudo cp 60-moveeye-ps5-bruecke.rules /etc/udev/rules.d/

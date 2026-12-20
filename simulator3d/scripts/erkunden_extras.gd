@@ -110,7 +110,7 @@ func foto() -> String:
 	sv.own_world_3d = false
 	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var cam := Camera3D.new()
-	cam.cull_mask = 1                                     # what MoveEye could see too: no helper marks, no thermal layer
+	cam.cull_mask = 1 | main.CASE_LAYERS                                     # what MoveEye could see too: no helper marks, no thermal layer
 	cam.fov = main.view_cam.fov
 	cam.far = main.view_cam.far
 	sv.add_child(cam)

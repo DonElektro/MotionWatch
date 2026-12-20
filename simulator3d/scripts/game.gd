@@ -949,7 +949,7 @@ func _new_player(slot: int, token: String, name: String, lk := {}) -> Dictionary
 	add_child(vp)
 	var cam := Camera3D.new()
 	cam.fov = 70.0
-	cam.cull_mask = 1 | 16
+	cam.cull_mask = 1 | 16 | main.CASE_LAYERS
 	cam.near = 0.1
 	cam.far = 400.0
 	var ca := CameraAttributesPractical.new()
