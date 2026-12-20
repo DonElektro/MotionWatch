@@ -80,7 +80,14 @@ func _run() -> void:
 	main.mover_home()
 	var Fw = load("res://scripts/mover_fahrwerk.gd")
 	# ---- 1. ab Werk: Raupen wie bisher ----
-	ok("ab Werk «raupen»", main.fahrwerk == "raupen")
+	var msrc := FileAccess.get_file_as_string("res://scripts/main.gd")
+	ok("ab Werk «raupen» (main.gd)", msrc.find("var fahrwerk := \"raupen\"") >= 0)
+	if main.fahrwerk != "raupen":                          # (ein Test-HOME mit alter Einstellung: hier wie ab Werk beginnen)
+		print("  Hinweis: gespeichert war «%s» - Test beginnt mit Raupen" % main.fahrwerk)
+		main.set_fahrwerk("raupen")
+		main.mover_fw.root.queue_free()
+		main.mover_fw = null
+		await process_frame
 	ok("Raupen sichtbar, kein 6-Rad-Fahrwerk gebaut", main.chassis_raupen.visible and main.mover_fw == null)
 	ok("Raupen: 8 Räder wie bisher", main.mover_wheels.size() == 8)
 	var raupen_n := _meshes(main.chassis_raupen)
