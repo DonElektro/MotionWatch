@@ -5,7 +5,7 @@
 #@ Überschreibt: kq_page (639zzq), tausch_guest_html (639zzw)
 #@ Startet: –
 #@ Tests: werkzeuge/bergkarte_test.py, werkzeuge/karten_test.py, werkzeuge/orte_test.py, werkzeuge/touren_test.py, kt_selftest
-#@ Entscheide: Touren auf der Offline-Karte /karte: zeichnen, Höhenprofil, Wanderzeit, GPX / KML (Besitzer 12.11.2026)
+#@ Entscheide: Touren auf der Offline-Karte /karte: zeichnen, Höhenprofil, Wanderzeit, GPX / KML (Besitzer 12.11.2026); Symbol 🎒 für den Rucksack, 📋 für die Packlisten (Besitzer 20.12.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (12.11.2026), auf der Offline-Karte von Teil 639zzq:
 #   * «Mehr» → Kachel «🗺 Karte» öffnet /karte (ganze Schweiz, Suche). Ohne Karte: dort der Lade-Knopf (Admin) bzw. der Hinweis.
@@ -1061,7 +1061,7 @@ def kt_guest_html(token, tid="", lang=None):
 
 
 # ---- the guests' file exchange page: one more link ---------------------------------------------------------------------------------------
-_kt_gtop = '<a class="gbtn" href="__BASE__/tausch/pack">🎒 __PACK__</a>'
+_kt_gtop = '<a class="gbtn" href="__BASE__/tausch/pack">📋 __PACK__</a>'          # 20.12.2026: 📋 = packing lists (639zzw)
 KT_GUEST_LINK = "__TOUREN__" not in TAUSCH_GUEST_HTML and TAUSCH_GUEST_HTML.count(_kt_gtop) == 1
 if KT_GUEST_LINK:
     TAUSCH_GUEST_HTML = TAUSCH_GUEST_HTML.replace(_kt_gtop, _kt_gtop + '<a class="gbtn" href="__BASE__/touren">🥾 __TOUREN__</a>', 1)

@@ -4,7 +4,7 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/mehrstil_test.py, werkzeuge/rucksack_test.py, rucksack_selftest
-#@ Entscheide: «Datentausch» heisst «Digitaler Rucksack» – nur was man liest; Adressen, Schlüssel und Rechte bleiben (Besitzer 12.11.2026)
+#@ Entscheide: «Datentausch» heisst «Digitaler Rucksack» – nur was man liest; Adressen, Schlüssel und Rechte bleiben (Besitzer 12.11.2026); Symbol 🎒 für den Rucksack, 📋 für die Packlisten (Besitzer 20.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (12.11.2026): der Bereich «📁 Datentausch» heisst ab jetzt «Digitaler Rucksack»
 # (de «Digitaler Rucksack» / «im Digitalen Rucksack», en «Digital backpack», fr «Sac à dos numérique», it «Zaino digitale»,
@@ -115,7 +115,7 @@ def rucksack_selftest():
               o("Scambio ", "di file"), o("scambio ", "dati"), o("Barat da ", "datotecas"), o('x data-i18n="Chat">File ', 'exchange<')):
         assert rucksack_alt_in(s), f"not found: {s}"
     for s in ("File exchange", '<b data-i18n="File exchange">Digital backpack</b>', 't("The file exchange is switched off.") + x',
-              '{sec: "File exchange", title: "File exchange", ic: "📁"}', "Akku tauschen", "Austausch der Zellen", o("639zzc_daten", "tausch/TAUSCH_PAGE"),
+              '{sec: "File exchange", title: "File exchange", ic: "🎒"}', "Akku tauschen", "Austausch der Zellen", o("639zzc_daten", "tausch/TAUSCH_PAGE"),
               "im Digitalen Rucksack", 'tr(\\"File exchange\\")'):
         assert not rucksack_alt_in(s), f"wrongly found: {s}"
     # 4. every string of the program (all parts, as put together from quelle/ - also parts that come later)

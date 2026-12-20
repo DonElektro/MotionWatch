@@ -266,7 +266,7 @@ class Lauf:
 
 def grund(sim_url):
     return {"source": "pi:0", "extra_cams": ["url:" + NETZ_ID], "kopf_ov": "", "thermal_source": "", "thermal_on": False,
-            "ip_sources": [{"id": NETZ_ID, "name": "Einfahrt", "url": "rtsp://192.0.2.7:554/stream1"}],
+            "ip_sources": [{"id": NETZ_ID, "name": "Einfahrt", "url": "rtsp://192.0.2.7:554/stream1"}], "ipcam_wipe_515_done": True,   # 5.15: a current device (no one-time clean-up of network cameras, 639zzzzzzzzzzzzzn)
             "sim_on": False, "sim_url": sim_url, "sim_auto": False, "sim_autostart": False, "sim_autostart_v2": False,
             "sim_autoupd": False, "update_url": "", "lang": "de", "desktop_notice": False, "setup_done": True, "https_extra": False}
 

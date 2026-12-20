@@ -3,7 +3,7 @@
 #@ Einstieg: ExtraCam, CAMS, cams_apply(), cams_status(), cams_add() / cams_remove(), cams_dedupe(), WATCH_REF, cam_name()
 #@ Überschreibt: –
 #@ Startet: cams_close_all
-#@ Tests: werkzeuge/sim_kamera_zurueck_test.py
+#@ Tests: werkzeuge/sim_kamera_zurueck_test.py, werkzeuge/netzkamera_loeschen_test.py
 #@ Entscheide: jede Kamera drehbar / spiegelbar (Besitzer 28.11.2026, 639zzzzzzd); Zusatzkamera pausieren + umbenennen, Pause bleibt nach Neustart
 #@    (Besitzer 19.12.2026, Codewort; 639zzzzzzzzzzzzzc)
 # ----------------------------------------------------------------------------
@@ -397,6 +397,9 @@ def cams_add(spec):
 def cams_remove(spec):
     if spec not in CFG["extra_cams"]:
         return False, "unknown source"
+    if isinstance(spec, str) and spec.startswith("url:"):    # 5.15 (Besitzer 20.12.2026): a network camera is deleted everywhere
+        ip_cam_forget(spec)                                  # (ip_sources too - else «Alle Kameras» 639zzi still shows it)
+        return True, ""
     CFG["extra_cams"] = [x for x in CFG["extra_cams"] if x != spec]
     CFG["extra_cams_off"] = [x for x in CFG.get("extra_cams_off") or [] if x != spec]
     CFG["cam_paused"] = [x for x in CFG.get("cam_paused") or [] if x != spec]          # 5.8.0

@@ -1,11 +1,11 @@
 #@ MoveEye – Teil 639zzzi: «★ Favoriten» (Besitzer 2026-11) – ein eigener Reiter mit Kacheln: Seiten, Aktionen, Schalter und Spiele, pro Benutzer gemerkt. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
 #@ Einstieg: _639zzzi_favoriten_routes() (ROUTE_HOOKS: /fav, /api/fav/game (POST), /api/fav (POST)), _pf_639zzzi() (PAGE_FILTERS), fav_user(),
-#@    fav_clean(), fav_get()
+#@    fav_clean(), fav_get(), _um_639zzzi() (CFG_MIGRATIONS: Symbole 🎒 Rucksack / 📋 Packlisten, fav_icon_mig())
 #@ Überschreibt: App._tabs (570), nav_html (639zzzc)
 #@ Startet: –
 #@ Tests: werkzeuge/favoriten_test.py, werkzeuge/funk_test.py, werkzeuge/schliessen_alle_test.py, fav_selftest, mfsk_selftest
-#@ Entscheide: –
+#@ Entscheide: Symbol «Digitaler Rucksack» 🎒 statt 📁, Packlisten 📋 statt 🎒 (Besitzer 20.12.2026)
 # ----------------------------------------------------------------------------
 # Reiter «★» (schmal, nur das Symbol, vor «Live») -> /fav = die Hauptseite mit data-tab="fav" (wie Schutz / Einstellungen): so
 # laufen die Kacheln über DIESELBEN Funktionen wie auf Live / Schutz (QS der Schnellschalter, protectLevel …) – die Rechte prüft der
@@ -63,7 +63,7 @@ CFG.setdefault("ui_fav", {})
 # the pages and games of the catalogue: (key, icon, English title, address)
 FAV_PAGES = [("page:/", "👁", "Live", "/"), ("page:/protect", "🛡", "Protection", "/protect"), ("page:/recordings", "🕘", "History", "/recordings"),
              ("page:/settings", "⚙", "Settings", "/settings"), ("page:/cams", "📷", "Cameras", "/cams"), ("page:/sim", "🧪", "Simulator", "/sim"),
-             ("page:/zones", "🗺", "Zones", "/zones"), ("page:/tausch", "📁", "File " + "ex" "change", "/tausch"), ("page:/karte", "🗺", "Map", "/karte"),
+             ("page:/zones", "🗺", "Zones", "/zones"), ("page:/tausch", "🎒", "File " + "ex" "change", "/tausch"), ("page:/karte", "🗺", "Map", "/karte"),
              ("page:/almanach", "🌦", "Almanac", "/almanach"), ("page:/morse", "📡", "Morse mode", "/morse"), ("page:/help", "📖", "Manual", "/help"),
              ("page:/quick", "📄", "Quick guide (1 page)", "/quick"), ("page:/qr", "▦", "QR codes", "/qr"), ("page:/tools", "🧰", "Tools", "/tools"),
              ("page:/kino", "🎬", "Cinema", "/kino"), ("page:/more", "▦", "More", "/more")]
@@ -424,11 +424,43 @@ def _pf_639zzzi(out, active, page):                                 # + 639zzzi:
 PAGE_FILTERS.append(_pf_639zzzi)
 
 
+# CFG_MIGRATIONS (P8c): 20.12.2026 (owner) the symbol of the «Digitaler Rucksack» is 🎒 (before 📁), the packing lists 📋 (before 🎒) -
+# favourites keep the symbol they were saved with (the Pi window shows it): the saved ones of these two pages get the new symbol once
+def fav_icon_mig(favs):
+    """{user: [{k, l, i}]} -> number of favourites whose symbol changed"""
+    n = 0
+    for lst in (favs.values() if isinstance(favs, dict) else ()):
+        for f in (lst if isinstance(lst, list) else ()):
+            if not isinstance(f, dict):
+                continue
+            k = str(f.get("k") or "")
+            if f.get("i") == "\U0001F392" and "packlist" in k.lower():
+                f["i"] = "\U0001F4CB"; n += 1
+            elif f.get("i") == "\U0001F4C1" and "/tausch" in k and "packlist" not in k.lower():
+                f["i"] = "\U0001F392"; n += 1
+    return n
+
+
+def _um_639zzzi(cfg_in):
+    try:
+        if fav_icon_mig(CFG.get("ui_fav")):
+            log_event("sys", "Favourites: new symbols 🎒 Digitaler Rucksack / 📋 Packlisten")
+    except Exception as e:
+        log_event("sys", f"Settings migration (639zzzi): {e}"[:150])
+
+
+CFG_MIGRATIONS.append(_um_639zzzi)
+
+
 def fav_selftest():
     for k in _HX_FAV:
         assert DE.get(k) and all(TRX[L].get(k) for L in ("fr", "it", "rm")), "639zzzi: text " + k
     assert fav_clean([{"k": "qs:patrol"}, {"k": "qs:patrol"}, {"k": "bad key"}, {"k": "row:settings:sec:Updates", "l": "Updates", "i": "⬆"}]) == [
         {"k": "qs:patrol", "l": "", "i": ""}, {"k": "row:settings:sec:Updates", "l": "Updates", "i": "⬆"}], "639zzzi: clean"
+    _fm = {"admin": [{"k": "page:/tausch", "l": "R", "i": "\U0001F4C1"}, {"k": "row:more:/tausch/packlisten", "l": "P", "i": "\U0001F392"},
+                     {"k": "page:/zones", "l": "Z", "i": "\U0001F4C1"}]}
+    assert fav_icon_mig(_fm) == 2 and [f["i"] for f in _fm["admin"]] == ["\U0001F392", "\U0001F4CB", "\U0001F4C1"] and fav_icon_mig(_fm) == 0, "639zzzi: symbols 🎒 / 📋"
+    assert ("page:/tausch", "\U0001F392") in [(k_, i_) for k_, i_, _e, _h in FAV_PAGES], "639zzzi: 🎒 for the backpack"
     keep = CFG.get("ui_fav")
     try:
         CFG["ui_fav"] = {}

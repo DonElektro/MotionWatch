@@ -125,18 +125,18 @@ header>.chips>#mwbar{order:99}
 #mwbar .mwb-vbtn svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #mwbar .mwb-vbtn .mwb-cv{font-style:normal;font-size:.7rem;color:var(--mut)}
 #mwbar .mwb-vbtn[aria-expanded="true"]{border-color:var(--acc)}
-#mwbar .mwb-vpop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:min(19rem,calc(100vw - 1.5rem));box-sizing:border-box;background:var(--panel);
+#mwb-vpop{position:fixed;right:auto;top:0;left:0;z-index:2147483000;max-height:calc(100dvh - 16px);overflow-y:auto;width:min(19rem,calc(100vw - 1.5rem));box-sizing:border-box;background:var(--panel);
   border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem .8rem;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:.5rem}
-#mwbar .mwb-vpop[hidden]{display:none}
-#mwbar .mwb-vh{font-size:.78rem;color:var(--mut);font-weight:600;margin-top:.2rem}
-#mwbar .mwb-vpop .mwb-seg{align-self:stretch;display:flex}#mwbar .mwb-vpop .mwb-seg button{flex:1;min-height:2.6rem;white-space:normal}
-#mwbar .mwb-fold{display:flex;flex-direction:column;gap:.35rem}
-#mwbar .mwb-fold button{width:100%;min-height:2.75rem;padding:0 .8rem;display:flex;align-items:center;justify-content:flex-start;gap:.7rem;border-radius:.6rem;
+#mwb-vpop[hidden]{display:none}
+#mwb-vpop .mwb-vh{font-size:.78rem;color:var(--mut);font-weight:600;margin-top:.2rem}
+#mwb-vpop .mwb-seg{align-self:stretch;display:flex}#mwb-vpop .mwb-seg button{flex:1;min-height:2.6rem;white-space:normal}
+#mwb-vpop .mwb-fold{display:flex;flex-direction:column;gap:.35rem}
+#mwb-vpop .mwb-fold button{width:100%;min-height:2.75rem;padding:0 .8rem;display:flex;align-items:center;justify-content:flex-start;gap:.7rem;border-radius:.6rem;
   font-size:.88rem;font-weight:600;text-align:left;line-height:1.2}
-#mwbar .mwb-fold button .l{flex:1;min-width:0;overflow-wrap:anywhere}
-#mwbar .mwb-fold button svg{flex:none;width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#mwbar .mwb-fold button.cur{background:var(--acc);color:#fff;border-color:transparent}
-#mwbar .mwb-fold button:disabled{opacity:.4;cursor:default}
+#mwb-vpop .mwb-fold button .l{flex:1;min-width:0;overflow-wrap:anywhere}
+#mwb-vpop .mwb-fold button svg{flex:none;width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#mwb-vpop .mwb-fold button.cur{background:var(--acc);color:#fff;border-color:transparent}
+#mwb-vpop .mwb-fold button:disabled{opacity:.4;cursor:default}
 #mwbar .s{display:none}
 @media(max-width:520px){
   #mwbar{padding:.35rem .6rem;gap:.35rem .45rem}
@@ -328,18 +328,21 @@ MWB_JS = r"""<script>
   vb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>';
   const vp = E("div", "mwb-vpop"); vp.id = "mwb-vpop"; vp.hidden = true; vp.setAttribute("role", "menu");
   vp.append(fd);
-  function closeView() { vp.hidden = true; vb.setAttribute("aria-expanded", "false"); }
-  // owner 20.12.2026 («⇕» moves from Live to the pages with sub-tabs): the sub-tab row scrolls sideways (overflow) and would cut the
-  // menu off - there it is placed «fixed» under the button (the header is its frame: backdrop-filter), inside the screen
+  // 5.15 (Besitzer 20.12.2026, Einst.-Übersicht am iPhone: «⇕» nur blau umrandet, kein Menü): the sub-tab row scrolls sideways
+  // (overflow) and the header has a backdrop-filter - Safari cut the menu off / placed it outside even with «fixed» in there.
+  // Now the open menu lives directly in <body> (fixed, on top of everything, kept inside the screen) and goes back on close.
+  function closeView() { vp.hidden = true; vb.setAttribute("aria-expanded", "false"); if (vp.parentNode !== vw) vw.appendChild(vp); }
   function placeView() {
-    const S = vp.style; S.position = S.top = S.left = S.right = "";
-    if (!bar.parentNode || !bar.parentNode.matches || !bar.parentNode.matches("nav.subnav")) return;
-    S.position = "fixed"; S.top = "0px"; S.left = "0px"; S.right = "auto";
-    const o = vp.getBoundingClientRect(), r = vb.getBoundingClientRect(), w = o.width;
-    S.top = Math.round(r.bottom + 6 - o.top) + "px";
-    S.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) - o.left) + "px";
+    if (vp.parentNode !== document.body) document.body.appendChild(vp);
+    const S = vp.style; S.position = "fixed"; S.right = "auto"; S.top = "0px"; S.left = "0px";
+    const r = vb.getBoundingClientRect(), w = vp.offsetWidth, h = vp.offsetHeight, H = window.innerHeight, W = window.innerWidth;
+    let top = r.bottom + 6;
+    if (top + h > H - 8) top = r.top - h - 6 >= 8 ? r.top - h - 6 : Math.max(8, H - h - 8);
+    S.top = Math.round(top) + "px";
+    S.left = Math.round(Math.max(8, Math.min(W - w - 8, r.right - w))) + "px";
   }
   addEventListener("resize", () => { if (!vp.hidden) placeView(); });
+  addEventListener("scroll", () => { if (!vp.hidden) placeView(); }, true);
   vb.onclick = e => { e.stopPropagation(); const open = vp.hidden; vp.hidden = !open; vb.setAttribute("aria-expanded", open ? "true" : "false"); if (open) { placeView(); state(); } };
   document.addEventListener("click", e => { if (!vp.hidden && !vp.contains(e.target) && !vb.contains(e.target)) closeView(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !vp.hidden) { closeView(); vb.focus(); } });

@@ -14,6 +14,10 @@ Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone 13 u
   6. Anleitung «Tipps & Tricks»: der neue Absatz in Deutsch, Englisch (/help) und Französisch, Italienisch, Rätoromanisch (/i18n/<L>.js?h=1)
   7. Pi-Fenster (Ersatz-tkinter): der Knopf Einfach / Experte statt der Leiste, «Symbole» im Menü ☰
   8. keine JavaScript-Fehler
+  9. Besitzer 20.12.2026 (Einst.-Übersicht am iPhone: «⇕» nur blau umrandet, kein Menü): auf JEDER Seite mit «⇕» (Einstellungen,
+     eine Einstellungs-Unterseite, Schutz, Verlauf, Mehr, Sim) bei 390 und 430 px mit Touch: Tippen öffnet das Menü ganz sichtbar
+     über allem (in <body>, fixed, im Bildschirm), «Alle aufklappen» wirkt und schliesst, langes Drücken auf «Meine Ansicht» =
+     «Nur Gruppen», zweites Tippen auf «⇕» und Tippen daneben schliessen
 
   python3 werkzeuge/leiste_test.py [--datei X.py] [--bilder ORDNER]
 """
@@ -149,6 +153,63 @@ def teil_fenster(datei):
         shutil.rmtree(home, ignore_errors=True)
 
 
+VPOP = """() => { const v = document.getElementById('mwb-vpop'), b = document.getElementById('mwb-fold');
+  const ids = ['all-close', 'all-mine', 'all-open'], vr = v.getBoundingClientRect();
+  const sicht = ids.map(i => { const e = document.getElementById(i), r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    return r.width > 0 && x >= 0 && x <= innerWidth && y >= 0 && y <= innerHeight && e.contains(document.elementFromPoint(x, y)); });
+  return {offen: !v.hidden, sicht: sicht, innen: vr.left >= 0 && vr.top >= 0 && vr.right <= innerWidth + 1 && vr.bottom <= innerHeight + 1,
+    body: v.parentNode === document.body, pos: getComputedStyle(v).position, exp: b.getAttribute('aria-expanded')}; }"""
+
+
+def menue_ueberall(pg, base, name):
+    """«⇕» on every page that has it: tap opens it visibly, an entry works, long press = groups only, tap again / beside closes"""
+    weg = "() => { ['g2-ov','g2-spot','g2-bub','gd-card'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); document.querySelectorAll('.nws').forEach(e => e.remove()); }"
+    mitte = lambda sel: pg.evaluate("s => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", sel)
+    for path in ("/settings", "/settings#unter", "/protect", "/recordings", "/more", "/sim"):
+        pg.goto(base + path.split("#")[0], wait_until="domcontentloaded"); pg.wait_for_timeout(3000); pg.evaluate(weg)
+        if path.endswith("#unter"):                       # a sub-page of Einstellungen (the first group row)
+            r = mitte("#ms-list .mi")
+            if r:
+                pg.touchscreen.tap(*r); pg.wait_for_timeout(1500); pg.evaluate(weg)
+        f = mitte("#mwb-fold")
+        if not f:
+            pruef(path in ("/more", "/sim"), "%s %s: «⇕» da (nur wo es Klappkarten gibt)" % (name, path))
+            continue
+        pg.touchscreen.tap(*mitte("#mwb-fold")); pg.wait_for_timeout(500)
+        v = pg.evaluate(VPOP)
+        pruef(v["offen"] and all(v["sicht"]) and v["innen"] and v["body"] and v["pos"] == "fixed" and v["exp"] == "true",
+              "%s %s: Tippen auf «⇕» öffnet das Menü ganz sichtbar über allem (%s)" % (name, path, v))
+        pg.touchscreen.tap(*mitte("#mwb-fold")); pg.wait_for_timeout(400)
+        pruef(not pg.evaluate(VPOP)["offen"], "%s %s: zweites Tippen auf «⇕» schliesst" % (name, path))
+        pg.touchscreen.tap(*mitte("#mwb-fold")); pg.wait_for_timeout(400)
+        frei = pg.evaluate("""() => { const v = document.getElementById('mwb-vpop'), r = v.getBoundingClientRect();   // beside: a spot with nothing to tap
+          for (let y = innerHeight - 12; y > 40; y -= 23) for (const x of [6, innerWidth - 6, innerWidth / 2]) {
+            if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) continue;
+            const e = document.elementFromPoint(x, y);
+            if (e && !e.closest('button, a, input, select, textarea, summary, label, [onclick], [role=button], #g2-ov, .mi, .card')) return [x, y]; }
+          return [6, innerHeight - 6]; }""")
+        pg.touchscreen.tap(*frei); pg.wait_for_timeout(400); pg.evaluate(weg)
+        pruef(not pg.evaluate(VPOP)["offen"], "%s %s: Tippen daneben schliesst" % (name, path))
+        pg.touchscreen.tap(*mitte("#mwb-fold")); pg.wait_for_timeout(400)
+        a_ = mitte("#all-open")
+        pruef(bool(a_), "%s %s: wieder geöffnet (%s, %s)" % (name, path, pg.url, pg.evaluate(VPOP)))
+        if not a_:
+            continue
+        pg.touchscreen.tap(*a_); pg.wait_for_timeout(600)
+        z = pg.evaluate("() => { const d = " + KARTEN + "; return [d.length, d.filter(x => x.open).length]; }")
+        pruef(not pg.evaluate(VPOP)["offen"] and (z[0] == 0 or z[1] > 0), "%s %s: «Alle aufklappen» wirkt und schliesst das Menü (%s offen von %s)" % (name, path, z[1], z[0]))
+        pg.touchscreen.tap(*mitte("#mwb-fold")); pg.wait_for_timeout(300)                    # «Alle zuklappen» first, then the long press
+        c_ = mitte("#all-close")
+        if c_:
+            pg.touchscreen.tap(*c_); pg.wait_for_timeout(500)
+        pg.touchscreen.tap(*mitte("#mwb-fold")); pg.wait_for_timeout(400)
+        m = mitte("#all-mine")
+        pg.mouse.move(*m); pg.mouse.down(); pg.wait_for_timeout(900); pg.mouse.up(); pg.wait_for_timeout(500)
+        tops = pg.evaluate("() => " + KARTEN + ".filter(d => !d.parentElement.closest('details')).map(d => d.open)")
+        pruef(not tops or all(tops), "%s %s: langes Drücken auf «Meine Ansicht» = Nur Gruppen (die Gruppen offen: %s)" % (name, path, tops))
+        pg.evaluate("() => { const v = document.getElementById('mwb-vpop'); if (!v.hidden) document.getElementById('mwb-fold').click(); MWB.fold('mine'); }")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Eine Zeile weniger")
     ap.add_argument("--datei", default="")
@@ -280,6 +341,16 @@ def main():
                 pg.evaluate("() => document.getElementById('lt-spaet').remove()"); pg.wait_for_timeout(1000)
                 pruef(not pg.evaluate(LAGE)["fold"], "%s Favoriten: Klappkarte wieder weg – «⇕» wieder ausgeblendet" % name)
                 pruef(not jsf, "%s: keine JavaScript-Fehler %s" % (name, jsf[:3]))
+                ctx.close()
+            # 9. «⇕» on every page that has it, phone sizes with touch (owner 20.12.2026)
+            for w_, h_ in ((390, 844), (430, 932)):
+                kw = dict(dev); kw["viewport"] = {"width": w_, "height": h_}; kw["screen"] = {"width": w_, "height": h_}
+                ctx = br.new_context(http_credentials={"username": "admin", "password": PASSWORT}, **kw)
+                ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-icons','color')}catch(e){}")
+                pg = ctx.new_page(); jsf = []
+                pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
+                menue_ueberall(pg, base, "%d px" % w_)
+                pruef(not jsf, "%d px «⇕»: keine JavaScript-Fehler %s" % (w_, jsf[:3]))
                 ctx.close()
             br.close()
         if p.poll() is not None:
