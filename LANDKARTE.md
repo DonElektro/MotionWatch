@@ -5067,6 +5067,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `produktbilder_test.py` – Test «🖼 Produktseite: Bilder» (MoveEye Teil 639zzzze) – eigene Fotos statt der Beispielbilder der Gäste-Seite /info/.
 - `protokoll_ruhe_test.py` – Test «ruhiges Protokoll» (Teil 190 / 410): keine Hin-und-her-Zeilen «Auto-tune: walk_frames 9 -> 8 -> 9» und «Wind: …».
 - `protokoll_wer_test.py` – Test Protokoll «wer hat wann was geändert» (MoveEye 4.97.0, Teil 639zzzzzzzzzzx, Besitzer 15.12.2026) – ohne Netz, Temp-Ordner.
+- `ps5_bruecke_hp_check.py` – PS5-Brücke Linux - Kurzprüfung auf dem echten HP (Sim 3.110.0, Besitzer 20.12.2026).
 - `ps5_bruecke_test.gd` – Test PS5-Brücke im Simulator (scripts/ps5_bruecke.gd, docs/PS5_Bruecke_Schnittstelle.md) - ohne Bild, ohne PS5, ohne Windows:
 - `ps5_bruecke_test.py` – Test der PS5-Brücke (simulator3d/beilagen/ps5_bruecke/ps5_bruecke.py, Vertrag docs/PS5_Bruecke_Schnittstelle.md).
 - `push_live_test.py` – Test Push-Knopf «📷 Live öffnen» (MoveEye Teil 639zzzzb) – ohne Netz (urlopen / webpush_send ersetzt), ohne Hardware.

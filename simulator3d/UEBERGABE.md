@@ -1,8 +1,12 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 20.12.2026 · Version **3.109.0** · MoveEye **5.10.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 20.12.2026 · Version **3.110.0** · MoveEye **5.10.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.110.0 (wt-ps5-linux, 20.12.2026): PS5-Brücke unter Linux (HP)
+
+- `beilagen/ps5_bruecke/ps5_bruecke.py`: Linux-Teile (X11 Fenster + mss, Wayland: XWayland, sonst Portal ScreenCast/PipeWire mit Token in `~/.config/motionwatch/`; Controller über `/dev/uinput` als PS4-Controller 054c:09cc; `pad: kein_uinput` ohne Recht). udev-Regel `60-moveeye-ps5-bruecke.rules`, im Linux-Paket oben als `ps5_bruecke.x86_64` + `ps5_bruecke_LIESMICH.md`. HP-Prüfung: `werkzeuge/ps5_bruecke_hp_check.py`.
 
 ## NEU 3.109.0 (wt-ps5, 20.12.2026): PS5-Brücke, Simulator-Teil
 
