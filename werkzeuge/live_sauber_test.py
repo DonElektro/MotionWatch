@@ -54,7 +54,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="mw_livesauber_")
     cfg = os.path.join(tmp, "mw"); os.makedirs(cfg)
     st = {"source": "demo", "extra_cams": [], "kopf_ov": "", "thermal_source": "", "thermal_on": False,
-          "ip_sources": [{"id": "c0ffee43", "name": "Einfahrt", "url": "rtsp://192.0.2.7:554/stream1"}],
+          "ip_sources": [{"id": "c0ffee43", "name": "Einfahrt", "url": "rtsp://192.0.2.7:554/stream1"}], "ipcam_wipe_515_done": True,   # 5.15: a current device (no one-time clean-up of network cameras, 639zzzzzzzzzzzzzn)
           "sim_on": False, "sim_url": "http://127.0.0.1:9", "sim_auto": False, "sim_autostart": False, "sim_autostart_v2": False,
           "sim_autoupd": False, "update_url": "", "lang": "de", "desktop_notice": False, "setup_done": True, "https_extra": False,
           "ui_simple": False, "tours_auto": False}

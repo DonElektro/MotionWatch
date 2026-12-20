@@ -16,7 +16,7 @@ Die wichtigsten Wege durchs Programm, Schritt für Schritt. Hinter jedem Namen d
 
 1. Befehlszeile; Signieren und Selbsttest steigen hier schon aus – `make_manifest` (390), `self_test` (390 → **557**)
 2. Datenordner, Start-Wächter (die Webseite muss kommen) – `set_data_dir` (010), `start_watchdog_arm` (140)
-3. Einstellungsdatei vorbereiten und laden (Umzüge alter Schlüssel: zuerst Teil 040, dann die Liste der späteren Teile statt Hüllen) – `prepare_settings_file` (010 → **639zzzzzzzu**), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `_settings_migrations` (040), `CFG_MIGRATIONS` (040 (13 Einträge aus 13 Teilen, Liste unten))
+3. Einstellungsdatei vorbereiten und laden (Umzüge alter Schlüssel: zuerst Teil 040, dann die Liste der späteren Teile statt Hüllen) – `prepare_settings_file` (010 → **639zzzzzzzu**), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `_settings_migrations` (040), `CFG_MIGRATIONS` (040 (15 Einträge aus 15 Teilen, Liste unten))
 4. erste Hintergrund-Threads: Uhr, Postausgang, Wächter – `clock_guard_loop` (140), `outbox_loop` (060), `guard_watch_loop` (140)
 5. nur eine MoveEye aufs Mal – `instance_lock` (140), `instance_takeover` (140)
 6. nach einem Update: zurück, wenn die neue Version abstürzt; Zusatzdaten (ZIP) da oder nachladen – `start_guard` (390), `zusatz_start` (397), `run_guard_start` (390 → **578**)
@@ -52,10 +52,10 @@ Neue Version holen, prüfen, wechseln – und zurück, wenn sie nicht läuft.
 Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer eigenen Funktion in die Liste `ROUTE_HOOKS` ein (Phase 2, statt Hüllen um `smalltv_routes`).
 
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
-2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (17 Einträge aus 17 Teilen, Liste unten)), `ROLE_NEXT` (040)
-3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (95 Einträge aus 94 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+90 Teile ändern es)), `HELP_PAGE` (540 (+145 Teile ändern es))
-5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (44 Einträge aus 44 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
+2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (19 Einträge aus 19 Teilen, Liste unten)), `ROLE_NEXT` (040)
+3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (97 Einträge aus 96 Teilen, Liste unten)), `smalltv_routes` (552)
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+91 Teile ändern es)), `HELP_PAGE` (540 (+147 Teile ändern es))
+5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (45 Einträge aus 45 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
 
@@ -68,7 +68,7 @@ Schema-basiert: Standardwerte, Listen der Schalter / Regler / Texte, Abschnitte.
 3. Auswahl einer Text-Einstellung (enum): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, sonst Teil 030), danach die Filter – `text_choice_pairs` (030), `TEXT_CHOICE_HOOKS` (030 (19 Einträge aus 19 Teilen, Liste unten)), `TEXT_CHOICE_FILTERS` (030 (2 Einträge aus 2 Teilen, Liste unten))
 4. Schema fürs Web (Menü, Gruppen) und gültige Werte – `web_schema` (540 → 639c → **639zzzzzzzzz**), `web_specs` (540)
 5. ändern übers Web (`/api/set`) und Import – `set_cfg` (540 → **639zzp**), `apply_settings` (040)
-6. speichern und laden (Umzüge alter Einstellungen über `CFG_MIGRATIONS`); nur der Administrator / gesperrt – `save_settings` (040 → **639zb**), `save_settings_now` (040), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `CFG_MIGRATIONS` (040 (13 Einträge aus 13 Teilen, Liste unten)), `USER_SETTINGS_DENY` (040), `LOCK_DENY_KEYS` (390)
+6. speichern und laden (Umzüge alter Einstellungen über `CFG_MIGRATIONS`); nur der Administrator / gesperrt – `save_settings` (040 → **639zb**), `save_settings_now` (040), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `CFG_MIGRATIONS` (040 (15 Einträge aus 15 Teilen, Liste unten)), `USER_SETTINGS_DENY` (040), `LOCK_DENY_KEYS` (390)
 7. im Fenster – `App._build_section` (570 → 571a → 573 → 578 → 587 → 588 → 599b → 599c → 639c → 639d → 639zw → 639zz → 639zzp → 639zzzn → 639zzzo → 639zzzt → 639zzzw → 639zzzz → 639zzzzy → 639zzzzz_akku_luecken → 639zzzzz_schlaf_wecken → 639zzzzzg → 639zzzzzx → 639zzzzzzzl → 639zzzzzzzt_entwickler_kopie → 639zzzzzzzt_pi_claude → 639zzzzzzzt_tailscale_zert → 639zzzzzzzu → 639zzzzzzzzv → 639zzzzzzzzx → 639zzzzzzzzzz → 639zzzzzzzzzzs_flipper → 639zzzzzzzzzzu → **639zzzzzzzzzzzp**)
 
 ### Selbsttest
@@ -400,27 +400,29 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern trägt eine eigene Funktion in eine Liste ein (`ROUTE_HOOKS.append(fn)`, `PAGE_FILTERS.append(fn)`, `CFG_MIGRATIONS.append(fn)`, `TEXT_CHOICE_HOOKS.append(fn)`, `TEXT_CHOICE_FILTERS.append(fn)`, `ROLE_HOOKS.append(fn)`). Das Programm ruft die Einträge in dieser Reihenfolge auf (= Bau-Reihenfolge der Teile; Teile im Literal `…_PY` tragen sich ein, wenn `zd_exec` sie an ihrer Stelle ausführt). Ausnahmen `TEXT_CHOICE_HOOKS` und `ROLE_HOOKS`: der zuletzt eingetragene fragt zuerst, die erste Antwort ausser None (bei `ROLE_HOOKS` ausser `ROLE_NEXT`) gilt (wie früher die äusserste Hülle).
 
 - `ANIMAL_HOOKS` (639zz, 1 Einträge): 639zzzzzzzzzzs_flipper `_flp_animal`
-- `CFG_MIGRATIONS` (040, 13 Einträge): 042 `_um_042` → 579a `_um_579a` → 599c `_um_599c` → 620 `_um_620_v2only` → 639q `_um_639q` → 639r `_um_639r` → 639zh `_um_639zh` → 639zzb `_um_639zzb` → 639zzzz `_um_639zzzz` → 639zzzzu `_um_639zzzzu` → 639zzzzzzzzl `_um_639zzzzzzzzl` → 639zzzzzzzzzzv `_um_639zzzzzzzzzzv` → 639zzzzzzzzzzzp `_um_639zzzzzzzzzzzp`
+- `CFG_MIGRATIONS` (040, 15 Einträge): 042 `_um_042` → 579a `_um_579a` → 599c `_um_599c` → 620 `_um_620_v2only` → 639q `_um_639q` → 639r `_um_639r` → 639zh `_um_639zh` → 639zzb `_um_639zzb` → 639zzzi_favoriten `_um_639zzzi` → 639zzzz `_um_639zzzz` → 639zzzzu `_um_639zzzzu` → 639zzzzzzzzl `_um_639zzzzzzzzl` → 639zzzzzzzzzzv `_um_639zzzzzzzzzzv` → 639zzzzzzzzzzzp `_um_639zzzzzzzzzzzp` → 639zzzzzzzzzzzzzn `_um_ipcam_wipe`
 - `PADPI_CLOSE_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_close`
-- `PADPI_EVENT_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_event`
+- `PADPI_EVENT_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxp `_ps5pad_event` → 639zzzzzzzzxq `_ps5src_pad_event`
 - `PADPI_LED_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_led`
-- `PADPI_STATE_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_state`
-- `PADPI_TICK_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_tick`
+- `PADPI_STATE_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxp `_ps5pad_state` → 639zzzzzzzzxq `_ps5src_state`
+- `PADPI_TICK_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxp `_ps5pad_tick` → 639zzzzzzzzxq `_ps5src_pad_tick`
+- `PADPI_TK_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxq `_ps5src_tk_rows`
 - `PADPI_WAIT_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_wait`
-- `PAGE_FILTERS` (510, 44 Einträge): 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639t `_pf_kopf` → 639tb `_pf_kopf_scroll` → 639u `_pf_fx` → 639wl `_pf_lk` → 639wm `_pf_km` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest` → 639zzzzzzzzzzw `_pf_wx` → 639zzzzzzzzzzy `_pf_pak` → 639zzzzzzzzzzz `_pf_rz`
-- `ROLE_HOOKS` (040, 17 Einträge): 639zzzzk_blinki_web `_ra_639zzzzk_blinki_web` → 639zzzzk_blinki_y_mehr `_ra_639zzzzk_blinki_y_mehr` → 639zzzzk_claude_chat `_ra_639zzzzk_claude_chat` → 639zzzzzzzp `_ra_639zzzzzzzp_pdf_einrichten` → 639zzzzzzzt_entwickler_kopie `_ra_639zzzzzzzt_entwickler_kopie` → 639zzzzzzzt_pi_claude `_ra_639zzzzzzzt_pi_claude` → 639zzzzzzzt_tailscale_zert `_ra_639zzzzzzzt_tailscale_zert` → 639zzzzzzzu `_ra_639zzzzzzzu_testversion` → 639zzzzzzzzv `_ra_639zzzzzzzzv_videos_holen` → 639zzzzzzzzx `_ra_639zzzzzzzzx_controller_pi` → 639zzzzzzzzzzr `_ra_639zzzzzzzzzzr_ruhemodus` → 639zzzzzzzzzzs_flipper `_ra_639zzzzzzzzzzs_flipper` → 639zzzzzzzzzzu `_ra_639zzzzzzzzzzu_pi_system_updates` → 639zzzzzzzzzzzp `_ra_639zzzzzzzzzzzp_pakete` → 639zzzzzzzzzzzzb `_ra_639zzzzzzzzzzzzb_vnc` → 639zzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzi `_ra_639zzzzzzzzzzzzzi`
-- `ROUTE_HOOKS` (550, 95 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639we `_639we_routes` → 639wf `_639wf_routes` → 639wg `_639wg_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzk_claude_zzzzzzzz_boxmikro `_639zzzzk_claude_zzzzzzzz_boxmikro_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzu `_639zzzzu_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes` → 639zzzzzzzzzzu `_639zzzzzzzzzzu_routes` → 639zzzzzzzzzzw `_639zzzzzzzzzzw_routes` → 639zzzzzzzzzzy `_639zzzzzzzzzzy_routes` → 639zzzzzzzzzzzp `_639zzzzzzzzzzzp_routes` → 639zzzzzzzzzzzzb `_639zzzzzzzzzzzzb_routes` → 639zzzzzzzzzzzzzc `_639zzzzzzzzzzzzzc_routes` → 639zzzzzzzzzzzzze `_639zzzzzzzzzzzzze_routes` → 639zzzzzzzzzzzzzf `_639zzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzi `_639zzzzzzzzzzzzzi_routes`
+- `PAGE_FILTERS` (510, 45 Einträge): 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639t `_pf_kopf` → 639tb `_pf_kopf_scroll` → 639u `_pf_fx` → 639wl `_pf_lk` → 639wm `_pf_km` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest` → 639zzzzzzzzzzw `_pf_wx` → 639zzzzzzzzzzy `_pf_pak` → 639zzzzzzzzzzz `_pf_rz` → 639zzzzzzzzzzzzzu `_pf_mo`
+- `PS5PAD_ON_HOOKS` (639zzzzzzzzxp, 1 Einträge): 639zzzzzzzzxq `_ps5src_pi_on`
+- `ROLE_HOOKS` (040, 19 Einträge): 639zzzzk_blinki_web `_ra_639zzzzk_blinki_web` → 639zzzzk_blinki_y_mehr `_ra_639zzzzk_blinki_y_mehr` → 639zzzzk_claude_chat `_ra_639zzzzk_claude_chat` → 639zzzzzzzp `_ra_639zzzzzzzp_pdf_einrichten` → 639zzzzzzzt_entwickler_kopie `_ra_639zzzzzzzt_entwickler_kopie` → 639zzzzzzzt_pi_claude `_ra_639zzzzzzzt_pi_claude` → 639zzzzzzzt_tailscale_zert `_ra_639zzzzzzzt_tailscale_zert` → 639zzzzzzzu `_ra_639zzzzzzzu_testversion` → 639zzzzzzzzv `_ra_639zzzzzzzzv_videos_holen` → 639zzzzzzzzx `_ra_639zzzzzzzzx_controller_pi` → 639zzzzzzzzxq `_ra_639zzzzzzzzxq_ps5in` → 639zzzzzzzzzzr `_ra_639zzzzzzzzzzr_ruhemodus` → 639zzzzzzzzzzs_flipper `_ra_639zzzzzzzzzzs_flipper` → 639zzzzzzzzzzu `_ra_639zzzzzzzzzzu_pi_system_updates` → 639zzzzzzzzzzzp `_ra_639zzzzzzzzzzzp_pakete` → 639zzzzzzzzzzzzb `_ra_639zzzzzzzzzzzzb_vnc` → 639zzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzi `_ra_639zzzzzzzzzzzzzi` → 639zzzzzzzzzzzzzu `_ra_639zzzzzzzzzzzzzu`
+- `ROUTE_HOOKS` (550, 97 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639we `_639we_routes` → 639wf `_639wf_routes` → 639wg `_639wg_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzk_claude_zzzzzzzz_boxmikro `_639zzzzk_claude_zzzzzzzz_boxmikro_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzu `_639zzzzu_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzxq `_639zzzzzzzzxq_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes` → 639zzzzzzzzzzu `_639zzzzzzzzzzu_routes` → 639zzzzzzzzzzw `_639zzzzzzzzzzw_routes` → 639zzzzzzzzzzy `_639zzzzzzzzzzy_routes` → 639zzzzzzzzzzzp `_639zzzzzzzzzzzp_routes` → 639zzzzzzzzzzzzb `_639zzzzzzzzzzzzb_routes` → 639zzzzzzzzzzzzzc `_639zzzzzzzzzzzzzc_routes` → 639zzzzzzzzzzzzze `_639zzzzzzzzzzzzze_routes` → 639zzzzzzzzzzzzzf `_639zzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzi `_639zzzzzzzzzzzzzi_routes` → 639zzzzzzzzzzzzzu `_639zzzzzzzzzzzzzu_routes`
 - `SIM_REPLY_HOOKS` (290, 1 Einträge): 639zzzzzzzzxp `ps5pad_take`
 - `TEXT_CHOICE_FILTERS` (030, 2 Einträge): 639zzzzu `_tcf_639zzzzu` → 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 19 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt` → 639zzzzzzzzzzv `_tcp_639zzzzzzzzzzv` → 639zzzzzzzzzzzzzf `_tcp_639zzzzzzzzzzzzzf`
 
-## quelle/ – 439 Teile
+## quelle/ – 442 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2011 Zeilen
+### `000_kopf_aenderungen.py` · 2015 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -444,7 +446,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 102 Teilen
+- genutzt von: 103 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -456,7 +458,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+427)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 240 Teilen
+- genutzt von: 242 Teilen
 - Themen (CI): alle (Kern)
 
 ### `030_zonen_anwesenheit_zeitplaene.py` · 1130 Zeilen
@@ -479,7 +481,7 @@ Einstellungen speichern, Web-Passwort.
 - Funktionen: `pw_hash`, `pw_check`, `user_perms`, `user_get`, `users_clean`, `user_login`, `_trust_hash`, `trust_find`, `trust_add`, `_user_pw_ok`, `users_action`, `view_get_ok`, `perm_get_ok`, `role_allows`, `_role_allows_040`, `web_pw_active`, `web_pw_set`, `clean_web_ui`, `web_ui_update`, `settings_status_text`, `_read_settings_file`, `load_settings`, `settings_data`, `import_settings`, `apply_settings`, `relay1_migrate`, `_settings_migrations`, `_settings_migrations_run`, `save_settings_now`, `save_settings`, `save_settings_flush`
 - wird überschrieben von: `load_settings` → 557, 639zb, 639zzzzzzzu; `save_settings` → 639zb; `user_perms` → 639zzc; `web_ui_update` → 639zb
 - nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, _clean_zone); 639zzzzzzzzzzx_protokoll_wer (audit_bulk_begin, audit_bulk_end); 020_einstellungen (default_relays); 041_benutzer_zugang (users_push_forget); 076_teach_punkte (wp_clean); 131_konzept_modi (concept_migrate); 135_schutz (protect_siren_sync); 190_relais_wetter_tracker (_clean_relay) · +11 Teile
-- genutzt von: 172 Teilen
+- genutzt von: 175 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/rechte_schutz_test.py`, `werkzeuge/rollen_gleich_test.py`, `werkzeuge/umzuege_gleich_test.py`
 
@@ -510,7 +512,7 @@ Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - Funktionen: `norm_lang`, `cur_lang`, `msg_defaults`, `msg_template`, `render_msg`, `_hdr`, `_b64u`, `_b64u_dec`, `webpush_supported`, `_wp_file`, `webpush_key`, `webpush_public`, `webpush_subs`, `_webpush_save`, `webpush_add`, `webpush_remove`, `_webpush_encrypt`, `_vapid_header`, `webpush_send`, `webpush_all`, `tailscale_https`, `tailscale_https_url`
 - wird überschrieben von: `cur_lang` → 639c (Ersatz); `tailscale_https` → 556; `tailscale_https_url` → 556
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
-- genutzt von: 155 Teilen
+- genutzt von: 157 Teilen
 - Themen (CI): alle (Kern)
 
 ### `060_sicherung_schutz_klima.py` · 1359 Zeilen
@@ -721,7 +723,7 @@ Autostart.
 - Funktionen: `_is_root`, `_run_user`, `_unit_path`, `_autostart_mode`, `_systemctl`, `instance_lock`, `instance_takeover`, `instance_restart_service`, `autostart_args`, `beat`, `_shift_times`, `clock_guard_loop`, `guard_watch_loop`, `sd_notify`, `watchdog_loop`, `start_watchdog_arm`, `start_watchdog_done`, `start_watchdog_wait_web`, `own_service`, `port_holders`, `port_free_children`, `port_foreign`, `_owner_like_here`, `start_launcher_ensure`, `_file_rec`, `start_pointer_set`, `start_on_trial`, `autostart_unit`, `_systemctl_log`, `_unit_write`, `dienst_selftest`, `desktop_notice`, `autostart_refresh`, `autostart_set`, `autostart_check_boot`, `autostart_follow_version`, `boot_hotspot`
 - wird überschrieben von: `autostart_check_boot` → 639zzzzzzzu; `autostart_follow_version` → 639zzzzzzzu; `autostart_refresh` → 639zzzzzzzu; `boot_hotspot` → 639zzzzzzzu; `desktop_notice` → 639zzzzzzzu
 - nutzt: 120_eigenes_wlan_uhr_ort (health_check, hotspot_set); 110_netz_wlan (_run); 500_web_seitenbau (app_icon_png)
-- genutzt von: 16 Teilen
+- genutzt von: 17 Teilen
 - Themen (CI): pidienst, programm, update
 - Tests: `werkzeuge/pi_dienst_test.py` · Selbsttest `dienst_selftest`
 
@@ -921,13 +923,13 @@ Video-Quellen (USB, Pi-Kamera, Netz).
 - genutzt von: 19 Teilen
 - Themen (CI): erkennung, programm
 
-### `210_demo.py` · 302 Zeilen
+### `210_demo.py` · 304 Zeilen
 Demo-Modus.
 - Einstieg (Kopf): open_source(), scan_sources(), source_add()
 - Funktionen: `demo_ai`, `open_source`, `_main_opening`, `_pi_open`, `_v4l_name`, `_is_pi`, `scan_sources`, `list_sources`, `source_info`, `source_select`, `source_add`, `source_remove`
 - Klassen: `DemoSource` (6 Methoden)
 - wird überschrieben von: `DemoSource.__init__` → 639zzzzw_host_demo; `DemoSource.read` → 639zzzl; `DemoSource.set_fps` → 639zzzzw_host_demo; `open_source` → 591, 639zzzzw_host_demo … (4 Teile, zuletzt 639zzzzzzzu); `scan_sources` → 639zzi
-- nutzt: 200_erkennung_videoquellen (PiCamSource, _open_url, _open_usb, _pi_cams …); 440_zusatzkameras (cam_main_sensors, cam_sensor, cams_apply, cams_dedupe …); 290_simulator_verbindung (SimThermalSource, sim_base, sim_cam_fps, sim_eco_now); 080_waermebild_modul (SenxorSource); 639zzzzw_host_demo (host_sim_source)
+- nutzt: 200_erkennung_videoquellen (PiCamSource, _open_url, _open_usb, _pi_cams …); 440_zusatzkameras (cam_main_sensors, cam_sensor, cams_apply, cams_dedupe …); 290_simulator_verbindung (SimThermalSource, sim_base, sim_cam_fps, sim_eco_now); 080_waermebild_modul (SenxorSource); 639zzzzw_host_demo (host_sim_source); 639zzzzzzzzzzzzzn_netzkamera_loeschen (ip_cam_forget)
 - genutzt von: 20 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/host_demo_test.py`
@@ -1405,7 +1407,7 @@ PDF-Bericht.
 - genutzt von: 19 Teilen
 - Themen (CI): medien, programm
 
-### `440_zusatzkameras.py` · 421 Zeilen
+### `440_zusatzkameras.py` · 424 Zeilen
 zusätzliche Kameras.
 - Einstieg (Kopf): ExtraCam, CAMS, cams_apply(), cams_status(), cams_add() / cams_remove(), cams_dedupe(), WATCH_REF, cam_name()
 - Entscheide (Kopf): jede Kamera drehbar / spiegelbar (Besitzer 28.11.2026, 639zzzzzzd); Zusatzkamera pausieren + umbenennen, Pause bleibt nach Neustart (Besitzer 19.12.2026, Codewort; 639zzzzzzzzzzzzzc)
@@ -1413,8 +1415,8 @@ zusätzliche Kameras.
 - Klassen: `ExtraCam` (9 Methoden)
 - wird überschrieben von: `ExtraCam._process` → 639zzi, 639zzzzzzw; `cams_status` → 639zv, 639zzi
 - startet beim Laden: atexit `cams_close_all`
-- nutzt: 200_erkennung_videoquellen (_pi_cams, _v4l_internal, cam_turn_frame, cam_turn_get …); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 163_weitwinkel (weit_cam_turning); 210_demo (open_source); 390_protokoll_bedienermodus (toolmode_on); 420_webzugang_aufnahmen (open_writer); 639zw_weit_wache (weit_ki_frame); 639zzi_kamerawahl (kw_usb_cams)
-- genutzt von: 15 Teilen
+- nutzt: 200_erkennung_videoquellen (_pi_cams, _v4l_internal, cam_turn_frame, cam_turn_get …); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 163_weitwinkel (weit_cam_turning); 210_demo (open_source); 390_protokoll_bedienermodus (toolmode_on); 420_webzugang_aufnahmen (open_writer); 639zw_weit_wache (weit_ki_frame); 639zzi_kamerawahl (kw_usb_cams) · +1 Teile
+- genutzt von: 16 Teilen
 - Themen (CI): programm, wandern
 
 ### `450_web_gemeinsam.py` · 252 Zeilen
@@ -1455,7 +1457,7 @@ Web: App-Symbol, Seiten zusammensetzen.
 - nutzt: 090_system_fern_sichtungen (is_remote_ip)
 - genutzt von: 13 Teilen
 - Themen (CI): alle (Kern)
-- Tests: Selbsttest `apple_icon_selftest`
+- Tests: Selbsttest `apple_icon_selftest`, `ps5src_selftest` (639zzzzzzzzxq)
 
 ### `510_web_kopf_alarm.py` · 752 Zeilen
 Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript.
@@ -1559,10 +1561,10 @@ Webseite «Platz einrichten» (/place), die Karte auf der Schutz-Seite, das Ange
 - Themen (CI): erkennung, programm, web
 - Tests: Selbsttest `cam_fov_selftest` (318), `place_selftest` (317)
 
-### `538_web_controller_ansicht.py` · 438 Zeilen
+### `538_web_controller_ansicht.py` · 451 Zeilen
 Web: «Controller-Ansicht» der Live-Seite für Handy und Tablet (Live-Bild + Simulator-Bild, Game-Controller, Gesten).
-- Einstieg (Kopf): PADVIEW_JS (in WEB_PAGE eingesetzt)
-- Entscheide (Kopf): Vollbild-Ansicht für Handy und Tablet, nur Web (Wunsch Besitzer 29.10.2026)
+- Einstieg (Kopf): PADVIEW_JS (in WEB_PAGE eingesetzt); Listen für spätere Teile: window.pvExtra(id, q, first) (Knopf der Leiste), window.pvPadHook(fn) (fn() true = gpTick ruht, mwPadOwn true), window.pvBar() (639zzzzzzzzxq «🎮 An PS5»)
+- Entscheide (Kopf): Vollbild-Ansicht für Handy und Tablet, nur Web (Wunsch Besitzer 29.10.2026); Knopf «🎮 An PS5» + virtueller Controller als einzige Ausnahme am Live-Reiter (Besitzer 20.12.2026)
 - Themen (CI): erkennung, hardware, programm, web
 
 ### `539_web_ausloeser.py` · 198 Zeilen
@@ -1803,7 +1805,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 322 Teilen
+- genutzt von: 324 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -1857,7 +1859,7 @@ Fenster auf dem Pi / PC (Tkinter).
 - Einstellungen: `mover_speed`, `mover_turn`, `mover_ramp`, `species_conf`, `solar_shunt`, `gps_theft_m`, `storm_drop`, `storm_wind`, `wind_factor`, `tag_missing`, `sms_pause`, `sms_day_max`, `deter_seconds`, `deter_pause`, `tamper_tilt`, `refscan_pan_steps`, `refscan_pan_from`, `refscan_pan_to`, `refscan_tilt_steps`, `refscan_tilt_mid`, `refscan_tilt_span`, `refscan_photos`, `refscan_settle`, `refscan_sens`, `refscan_min_area`, `refscan_every`, `pan`, `tilt`, `track_gain`, `track_motion_min`, `track_motion_hold`, `track_deadzone`, `manual_hold`, `patrol_dwell`, `patrol_speed`, `ai_conf`, `ai_every`, `object_conf`, `web_quality`, `web_width`, `walk_seconds`, `sensitivity`, `shadow_ratio_max`, `shadow_ratio_min`, `min_area`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `car_aspect`, `car_speed`, `rain_threshold`, `wind_threshold`, `wind_boost_max`, `record_tail`, `pre_roll`, `away_after`, `record_max_gb`, `loop_hours`, `loop_fps` … (+191)
 - wird überschrieben von: `App.__init__` → 639zu; `App._build` → 581; `App._build_header` → 639s; `App._build_left` → 639zzzl; `App._build_section` → 571a, 573 … (33 Teile, zuletzt 639zzzzzzzzzzzp); `App._build_sidebar` → 639c, 639d; `App._build_source_box` → 639zzzzzze; `App._fbtn` → 595; `App._qs_list` → 581, 639zv; `App._qs_paint` → 639zv; `App._refresh` → 583, 595, 599f; `App._sb` → 598; `App._status` → 598; `App._sub` → 639c; `App._tabs` → 639zzzi_favoriten; `App._tk_extras` → 639zzzzz_akku_luecken, 639zzzzzzzzl; `App._tk_live_land` → 581; `App._update_cpu` → 598; `App._update_health` → 639u; `App._update_video` → 578, 639zv, 639zzzl; `App._update_wifi` → 598; `App._view_menu` → 639t; `App.toggle_theme` → 578; `apply_theme` → 578
 - nutzt: 110_netz_wlan (_nm_saved, _wpa_saved, local_ip, page_address …); 020_einstellungen (manual_active, move_camera, patrol_status_text, quick_patrol …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 030_zonen_anwesenheit_zeitplaene (days_text, schedule_active, schedule_add, schedule_remove …); 040_speichern_passwort (import_settings, settings_data, settings_status_text, web_pw_active …); 130_scharf_profile_modi (arm, mode_set, mode_state, night_guard …); 210_demo (list_sources, scan_sources, source_add, source_remove …); 390_protokoll_bedienermodus (lock_info, lock_set, pause_program, update_check …) · +57 Teile
-- genutzt von: 96 Teilen
+- genutzt von: 97 Teilen
 - Themen (CI): alle (Kern)
 
 ### `571_alarm_einstellungen.py` · 21 Zeilen
@@ -2620,7 +2622,7 @@ Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?
 - Themen (CI): programm, simulator, web
 - Tests: `werkzeuge/trailer_test.gd` · Selbsttest `trl_selftest`
 
-### `639o_bedienleiste.py` · 636 Zeilen
+### `639o_bedienleiste.py` · 639 Zeilen
 Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seite mit Reitern): Kopf – Reiterzeile und Statuszeile einzeln einklappbar (Griff, roter Punkt bei Warnungen, pro Gerät gemerkt); Leiste unter den Reitern – Einfach / Experte · Symbole farbig / schlicht · Beim Start: Nur Gruppen · Alle zuklappen / Meine Ansicht (639r; lange drücken: Nur Gruppen) / Alle aufklappen.
 - Einstieg (Kopf): _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS (paintVw(): «⇕» nur ohne Live und mit Klappkarten, Beobachter für spätere Karten 20.12.2026; Seiten-Tempo 18.12.2026: items() fragt jeden Elternteil nur einmal – shown(x, memo)), MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
 - Entscheide (Kopf): Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026); Statusleiste: ein Klappknopf, zugeklappt mit Zustand, offen ohne Doppel (Besitzer 12.12.2026); «⇕» nicht mehr auf Live (Statuszeile bekommt den Platz, «👁 1» in der ersten Zeile), dafür auf jeder anderen Seite mit Klappkarten, ohne Klappkarten ausgeblendet statt grau – auch wenn Karten später kommen (Besitzer 20.12.2026)
@@ -3075,9 +3077,9 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - Tests: `werkzeuge/claude_stimme_test.py`, `werkzeuge/piper_test.py` · Selbsttest `piper_selftest`
 
 ### `639zzc_datentausch.py` · 2858 Zeilen
-«📁 Datentausch» – Dateien teilen unter Mehr und /tausch: «📂 Für alle» (mit Ordnern) und «👤 Meine Dateien», Vorschaubilder, Hochladen in Stücken (fortsetzbar, iPhone), Rechte pro Benutzer, Gäste nur ansehen, Grenzen und freier Speicher, Push gebündelt, Protokoll.
+«🎒 Datentausch» (am Bildschirm «Digitaler Rucksack», Symbol 🎒 ab 20.12.2026) – Dateien teilen unter Mehr und /tausch: «📂 Für alle» (mit Ordnern) und «👤 Meine Dateien», Vorschaubilder, Hochladen in Stücken (fortsetzbar, iPhone), Rechte pro Benutzer, Gäste nur ansehen, Grenzen und freier Speicher, Push gebündelt, Protokoll.
 - Einstieg (Kopf): tausch_list(), tausch_up_start() / tausch_up_chunk() / tausch_up_finish(), tausch_file(), tausch_can_see(), user_perms(), TAUSCH_PAGE (/tausch), _639zzc_routes() (in ROUTE_HOOKS)
-- Entscheide (Kopf): Paket «📁 Datentausch» (Besitzer, freigegeben 07.11.2026); Hochladen, das nicht hängen bleibt (08.11.2026); am Bildschirm «Digitaler Rucksack», Adressen und Rechte heissen weiter tausch… / files_… (CLAUDE.md)
+- Entscheide (Kopf): Paket «📁 Datentausch» (Besitzer, freigegeben 07.11.2026); Hochladen, das nicht hängen bleibt (08.11.2026); am Bildschirm «Digitaler Rucksack», Adressen und Rechte heissen weiter tausch… / files_… (CLAUDE.md); Symbol 🎒 für den Rucksack, 📋 für die Packlisten (Besitzer 20.12.2026)
 - Funktionen: `user_perms`, `tausch_imply`, `tausch_clean_name`, `tausch_ext`, `tausch_blocked`, `tausch_magic_exec`, `tausch_type`, `_tz_drive_ok`, `tausch_root`, `tausch_disk_free`, `_tz_write_json`, `_tz_meta_ok`, `_tz_load`, `_tz_folders_save`, `tausch_who`, `tausch_can_see`, `tausch_can_down`, `tausch_can_del`, `tausch_rate`, `tausch_usage`, `tausch_limits`, `tausch_fmt`, `tausch_room_error`, `tausch_public`, `tausch_list`, `tausch_up_start`, `_tz_up_get`, `tausch_up_chunk`, `tausch_up_finish`, `tausch_up_abort`, `_tz_unique`, `tausch_delete`, `tausch_mkdir`, `tausch_rmdir`, `tausch_file`, `tausch_is_text`, `tausch_can_edit`, `_tz_extra_room`, `_tz_read`, `tausch_text_get`, `tausch_text_save`, `tausch_create`, `_tz_chat`, `tausch_chat_clean`, `tausch_chat_get`, `tausch_chat_wait`, `_tz_chat_changed`, `_tz_chat_rewrite`, `tausch_chat_post`, `tausch_chat_change`, `tausch_img_dims`, `_tz_jpg_write`, `tausch_thumb_make`, `tausch_thumb_queue`, `_tz_thumb_worker`, `tausch_push_note`, `tausch_chat_note`, `_tz_bundle`, `tausch_push_text`, `tausch_chat_text`, `tausch_push_ok`, `tausch_push_tick`, `tausch_push_deliver`, `tausch_push_send`, `tausch_push_user`, `_tz_webpush_to`, `_tz_push_worker`, `_tz_dispatch`, `_tz_webpush`, `users_push_dispatch`, `_tz_send`, `_tz_int`, `tausch_guest_ok`, `tausch_guest_list`, `_639zzc_routes`, `_tz_tk_more_bar`, `tausch_page_html`, `tausch_guest_html`, `_help_tz`, `tausch_selftest`
 - Routen: `/tausch`, `/tausch/`, `/api/tausch (POST)`, `/api/tausch/chunk (POST)`, `/api/tausch/text`, `/api/tausch/chat`, `/tausch/dl/<fid>`, `/tausch/svg/<fid>`, `/tausch/view/<fid>`, `/tausch/thumb/<fid>.jpg`, `/tausch/prev/<fid>.jpg`, `/g/<token>/tausch`, `/g/<token>/tausch/list`, `/g/<token>/tausch/text/<fid>`, `/g/<token>/tausch/chat/<fid>`, `/g/<token>/tausch/t/<fid>.jpg`, `/g/<token>/tausch/p/<fid>.jpg`
 - Einstellungen: `tausch_on`, `tausch_guest`, `tausch_push`, `tausch_block_exec`, `tausch_total_gb`, `tausch_file_mb`, `tausch_user_gb`, `tausch_free_gb`
@@ -3148,7 +3150,7 @@ Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Se
 - Themen (CI): blinki, programm, spiele
 - Tests: Selbsttest `gthumb_selftest`
 
-### `639zzi_kamerawahl.py` · 704 Zeilen
+### `639zzi_kamerawahl.py` · 717 Zeilen
 «Kamerawahl» – auf echter Hardware kleine Bilder (Kacheln) aller Videoquellen auf dem Live-Bild (Kopf, Weitwinkel, Wärmebild, USB-, Pi- und Netzwerk-Kameras); antippen = diese Kamera gross, NUR die Anzeige (Erkennung und Einstellungen bleiben); fehlt Kopf / Weitwinkel / Wärmebild, eine graue Kachel «nicht angeschlossen» mit Hinweis; mehr als Platz hat: «⋯ Kameras».
 - Einstieg (Kopf): kw_list(), kw_find(), KwPreview / kw_pv() (/cam_view/…), kw_thumb() (/cam_thumb/…), kw_routes() / _639zzi_routes() (in ROUTE_HOOKS), scan_sources(), KAMWAHL_JS
 - Entscheide (Kopf): Kamerawahl im Live-Bild (Besitzer 09.11.2026, Entscheid bestätigt); Namen der Kameras in der Seitensprache (10.11.2026)
@@ -3161,15 +3163,15 @@ Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Se
 - nutzt: 200_erkennung_videoquellen (CvSource, _pi_cams, _v4l_internal, cam_turn_frame …); 210_demo (_v4l_name, open_source, scan_sources); 230_waermebild (ThermalCam, thermal_absent); 440_zusatzkameras (ExtraCam, cams_status); 090_system_fern_sichtungen (remote_stream); 390_protokoll_bedienermodus (toolmode_on); 639zv_drei_ansichten (view3_wide_cam)
 - genutzt von: 1 Teilen
 - Themen (CI): erkennung, programm
-- Tests: `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/lupe_test.py` · Selbsttest `kamwahl_selftest`
+- Tests: `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_flacker_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/lupe_test.py`, `werkzeuge/netzkamera_loeschen_test.py` · Selbsttest `kamwahl_selftest`
 
-### `639zzj_live_sauber.py` · 205 Zeilen
+### `639zzj_live_sauber.py` · 214 Zeilen
 «Live-Bild sauber» – die Knöpfe auf dem Live-Bild (🎮, 🔍, 📷, Ansicht, Vollbild …) und die Kamera-Kacheln (639zzi, #v3-mini) sind ab Werk versteckt; Antippen des Bildes (PC: Maus darüber, Tastatur: Tab) zeigt sie 4 s, jede Berührung startet die 4 s neu, danach blenden sie weich aus; offene Menüs / Untersuchen / Steuern halten sie sichtbar. Schalter «Knöpfe im Live-Bild immer zeigen» (Einstellungen…
 - Einstieg (Kopf): LVK_JS (Knöpfe auf dem Live-Bild ab Werk versteckt, Antippen zeigt sie), LVK_MS, _help_lvk()
 - Entscheide (Kopf): das Live-Bild ist zu voll: Knöpfe und Kacheln ab Werk versteckt (Besitzer 10.11.2026)
 - Funktionen: `_help_lvk`, `live_sauber_selftest`
 - Themen (CI): erkennung, programm
-- Tests: `werkzeuge/ansichten_test.py`, `werkzeuge/erststart_test.py`, `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/lupe_test.py`, `werkzeuge/untersuchen_test.py`, `werkzeuge/zeitfenster_test.py` · Selbsttest `live_sauber_selftest`
+- Tests: `werkzeuge/ansichten_test.py`, `werkzeuge/erststart_test.py`, `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_flacker_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/lupe_test.py`, `werkzeuge/untersuchen_test.py`, `werkzeuge/zeitfenster_test.py` · Selbsttest `live_sauber_selftest`
 
 ### `639zzk_pin_ueberall.py` · 214 Zeilen
 «PIN überall im Browser» – die PIN-Frage auf jeder Seite für alles, was den Schutz ausschaltet, und der Selbsttest der Korrekturen «Rechte / Schutz» (Prüfung 10.11.2026)
@@ -3231,7 +3233,7 @@ Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dor
 - wird überschrieben von: `App._build_section` → 639zzzn, 639zzzo … (21 Teile, zuletzt 639zzzzzzzzzzzp); `qrk_exec` → 639zzzzzzw, 639zzzzzzzl; `qrk_make_param` → 639zzzzk_blinki_z_sprache, 639zzzzk_blinki_zzz_steuern … (5 Teile, zuletzt 639zzzzzzzl); `qrk_seen` → 639zzzzm; `qrk_what` → 639zzzzk_blinki_z_sprache, 639zzzzk_blinki_zzz_steuern … (5 Teile, zuletzt 639zzzzzzzl); `walktest_draw` → 639zzz, 639zzzzm
 - trägt ein: `ROUTE_HOOKS` ← `_639zzp_routes`, `PAGE_FILTERS` ← `_pf_qrk`, `TEXT_CHOICE_HOOKS` ← `_tcp_639zzp`
 - nutzt: 076_teach_punkte (teach_goto, wp_name); 110_netz_wlan (qr_matrix, qr_png); 250_klatschen_bluetooth_ton (sound_play, tts_say); 639zz_objekte_profile (prof_def, prof_set); 040_speichern_passwort (save_settings_flush); 070_hardware_servos_licht (light_set); 105_akku_sparen (batt_save_active); 120_eigenes_wlan_uhr_ort (gps_tag_jpg) · +15 Teile
-- genutzt von: 11 Teilen
+- genutzt von: 12 Teilen
 - Themen (CI): karte, programm, rechte
 - Tests: `werkzeuge/qr_karten_test.py` · Selbsttest `qrk_selftest`
 
@@ -3340,9 +3342,9 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Tests: Selbsttest `fqt_selftest`
 
 ### `639zzw_packlisten.py` · 3200 Zeilen
-«🎒 Packlisten» im Datentausch (/tausch/packlisten) – Listen mit Gewicht, Anzahl, Kategorie, Foto, «gepackt» und «fehlt noch / kaufen», Import aus Text / CSV / Excel / Notizen mit Vorschau, gemeinsam packen
+«📋 Packlisten» (Symbol 📋 ab 20.12.2026, vorher 🎒) im Datentausch (/tausch/packlisten) – Listen mit Gewicht, Anzahl, Kategorie, Foto, «gepackt» und «fehlt noch / kaufen», Import aus Text / CSV / Excel / Notizen mit Vorschau, gemeinsam packen
 - Einstieg (Kopf): _639zzw_routes() (ROUTE_HOOKS: /tausch/packlisten, /api/tausch/pack (POST), /api/tausch/pack/import (POST) …), pl_load(), pl_export_csv(), PLError
-- Entscheide (Kopf): Packlisten im Digitalen Rucksack, nicht im Almanach; Import immer mit Vorschau; Rechte wie der Rucksack, kein neues Recht (Besitzer 11.11.2026)
+- Entscheide (Kopf): Packlisten im Digitalen Rucksack, nicht im Almanach; Import immer mit Vorschau; Rechte wie der Rucksack, kein neues Recht (Besitzer 11.11.2026); Symbol 🎒 für den Rucksack, 📋 für die Packlisten (Besitzer 20.12.2026)
 - Funktionen: `pl_text`, `pl_num`, `_pl_grams`, `pl_weight`, `pl_fmt_g`, `pl_cat_key`, `pl_cat_clean`, `pl_cat_guess`, `pl_cat_head`, `pl_cat_icon`, `pl_kind_auto`, `_pl_tidy`, `_pl_fence`, `_pl_end_number`, `pl_parse_line`, `pl_parse_text`, `pl_decode`, `pl_html_text`, `pl_sniff`, `pl_csv_rows`, `_pl_xml`, `pl_xlsx_rows`, `_pl_head_norm`, `_pl_head_field`, `pl_table_guess`, `_pl_unquote`, `pl_table_items`, `pl_import_preview`, `_pl_write`, `_pl_item_ok`, `_pl_list_ok`, `pl_load`, `_pl_save`, `_pl_photo_paths`, `_pl_photo_rm`, `pl_can_see`, `pl_can_edit`, `pl_can_del`, `pl_can_export`, `pl_totals`, `_pl_pub_item`, `_pl_pub_head`, `pl_overview`, `_pl_tl`, `pl_get`, `_pl_ready`, `_pl_bump`, `_pl_new_item`, `pl_dups`, `pl_action`, `_pl_import_into`, `pl_preview_out`, `tausch_up_start`, `tausch_up_finish`, `pl_photo_finish`, `pl_csv_cell`, `_pl_sorted`, `pl_cat_name`, `pl_export_csv`, `pl_export_json`, `pl_export_zip`, `pl_file_name`, `pl_icon_svg`, `_pl_rows_html`, `_pl_sum_html`, `pl_print_html`, `pl_guest_html`, `_639zzw_routes`, `_pl_upload_js`, `pl_page_html`, `tausch_guest_html`, `_help_pl`, `_pl_test_xlsx`, `pl_selftest`
 - Klassen: `PLError` (0 Methoden)
 - Routen: `/tausch/packlisten`, `/api/tausch/pack (POST)`, `/api/tausch/pack/import (POST)`, `/tausch/pack/b/<lid>/<iid>.jpg`, `/tausch/pack/x/<lid>.<ext>`, `/tausch/pack/druck/<lid>`, `/g/<token>/tausch/pack`, `/g/<token>/tausch/pack/b/<lid>/<iid>.jpg`
@@ -3352,12 +3354,12 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - nutzt: 639zzc_datentausch (_tz_int, _tz_jpg_write, _tz_load, _tz_send …); 578_sicher (sx_err, sx_req_lang); 639zzf_bildkopf (img_decode_checked, img_head); 074_servo_diagnose (_h)
 - genutzt von: 1 Teilen
 - Themen (CI): programm, rucksack
-- Tests: `werkzeuge/packlisten_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `pl_selftest`
+- Tests: `werkzeuge/packlisten_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `pl_selftest`
 
 ### `639zzx_karten_touren.py` · 1523 Zeilen
 «🥾 Touren» auf der Offline-Karte (/karte) – Kachel «🗺 Karte» unter «Mehr», Routen zeichnen (Punkte antippen, verschieben, löschen, rückgängig), Distanz, Auf- / Abstieg, Höhenprofil und Wanderzeit (Formel von swisstopo / SchweizMobil), Import von KML und GPX (swisstopo-App), Export GPX / KML, Höhendaten Schweiz als eigenes Paket (Release-Asset, Grösse + sha256), Gäste nur ansehen.
 - Einstieg (Kopf): _639zzx_routes() (ROUTE_HOOKS: /api/touren (POST), /api/touren/profil (POST), /api/touren/import (POST) …), kt_dist(), kt_load(), kt_hike_minutes(), KTError, KhFile
-- Entscheide (Kopf): Touren auf der Offline-Karte /karte: zeichnen, Höhenprofil, Wanderzeit, GPX / KML (Besitzer 12.11.2026)
+- Entscheide (Kopf): Touren auf der Offline-Karte /karte: zeichnen, Höhenprofil, Wanderzeit, GPX / KML (Besitzer 12.11.2026); Symbol 🎒 für den Rucksack, 📋 für die Packlisten (Besitzer 20.12.2026)
 - Funktionen: `kt_hike_minutes`, `kt_round5`, `kt_dist`, `_kt_smooth`, `_kt_updown`, `kt_stats`, `_kt_name`, `_kt_num`, `_kt_coords`, `kt_parse`, `kt_dir`, `kt_load`, `kt_clean`, `kt_write`, `kt_can_see`, `kt_can_del`, `kt_tour_stats`, `_kt_thin`, `kt_row`, `kt_full`, `kt_action`, `kt_import`, `_kt_x`, `kt_gpx`, `kt_kml`, `kt_export_pts`, `kt_file_name`, `kh_path`, `kh_pinned`, `kh_installed`, `kh_lv95`, `kh_file`, `kh_close`, `kh_height`, `kh_line`, `kh_space_ok`, `kh_download`, `kh_delete`, `kh_state`, `_639zzx_routes`, `kt_fmt_min`, `kt_numbers`, `_kt_svg_sketch`, `_kt_svg_profile`, `kt_guest_html`, `tausch_guest_html`, `kt_tx`, `kq_page`, `_help_kt`, `kt_selftest`
 - Klassen: `KTError` (0 Methoden), `KhFile` (5 Methoden)
 - Routen: `/api/touren (POST)`, `/api/touren/profil (POST)`, `/api/touren/import (POST)`, `/touren/x/<tid>.<ext>`, `/g/<token>/touren`
@@ -3372,11 +3374,11 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 ### `639zzy_digitaler_rucksack.py` · 131 Zeilen
 «Digitaler Rucksack» – neuer Name des Bereichs «Datentausch» (nur die Anzeige), Prüfung im Selbsttest.
 - Einstieg (Kopf): rucksack_alt_in(), rucksack_alt_source()
-- Entscheide (Kopf): «Datentausch» heisst «Digitaler Rucksack» – nur was man liest; Adressen, Schlüssel und Rechte bleiben (Besitzer 12.11.2026)
+- Entscheide (Kopf): «Datentausch» heisst «Digitaler Rucksack» – nur was man liest; Adressen, Schlüssel und Rechte bleiben (Besitzer 12.11.2026); Symbol 🎒 für den Rucksack, 📋 für die Packlisten (Besitzer 20.12.2026)
 - Funktionen: `rucksack_alt_in`, `rucksack_alt_source`, `rucksack_selftest`
 - nutzt: 012_zusatzdaten (zd_source); 395_code_pflege (i18n_used_keys); 510_web_kopf_alarm (i18n_loader)
 - Themen (CI): programm, rucksack
-- Tests: `werkzeuge/mehrstil_test.py`, `werkzeuge/rucksack_test.py` · Selbsttest `rucksack_selftest`
+- Tests: `werkzeuge/mehrstil_test.py`, `werkzeuge/rucksack_test.py`, `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `rucksack_selftest`
 
 ### `639zzz_morse.py` · 2312 Zeilen
 «Morse-Modus» – einen Text als Morsezeichen senden (Licht, Relais, IR, Status-LED, Lautsprecher) und ein blinkendes Licht im Kamerabild lesen.
@@ -3395,14 +3397,15 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/morse_fenster_test.py`, `werkzeuge/morse_test.py`, `werkzeuge/nachtsicht_test.py` · Selbsttest `morse_selftest`
 
-### `639zzzb_klar.py` · 223 Zeilen
+### `639zzzb_klar.py` · 274 Zeilen
 Design «Klar», Etappe 1 (Besitzer 13.11.2026) – Texte der Etappe in fünf Sprachen, «Mehr» in Gruppen (Unterwegs · Spielen · Fragen & Assistenten · Hilfe & Drucken · Werkzeuge & Gerät), Statuszeile im Live-Bild übersetzt.
-- Einstieg (Kopf): _HX_KLAR, more_grouped(), MORE_GROUPS, hud_tr()
-- Entscheide (Kopf): Design «Klar», Etappe 1 (Besitzer 13.11.2026); Menü-Umbau Web: Gruppe «Fragen & Assistenten» in «Mehr» (Besitzer 06.12.2026)
-- Funktionen: `more_unplaced`, `more_all_items`, `more_grouped`, `hud_tr`, `klar_selftest`
-- genutzt von: 4 Teilen
+- Einstieg (Kopf): _HX_KLAR, more_grouped(), MORE_GROUPS, hud_tr(); «Unterwegs»-Reihenfolge: UNTERWEGS_ORDER, unterwegs_order(), more_travel_sorted() (CFG more_travel_order)
+- Entscheide (Kopf): Design «Klar», Etappe 1 (Besitzer 13.11.2026); Menü-Umbau Web: Gruppe «Fragen & Assistenten» in «Mehr» (Besitzer 06.12.2026); «Unterwegs» ab Werk 1 Rucksack, 2 Karte, 3 Wetter, 4 Claude, 5 Radio, 6 Bauen, 7 Almanach, 8 Morse, 9 Tour-Video, vom Administrator verschiebbar (Besitzer 20.12.2026)
+- Funktionen: `more_item_key`, `unterwegs_order`, `more_travel_sorted`, `more_unplaced`, `more_all_items`, `more_grouped`, `hud_tr`, `klar_selftest`
+- Einstellungen: `more_travel_order`
+- genutzt von: 5 Teilen
 - Themen (CI): programm, web
-- Tests: `werkzeuge/menue_gruppen_test.py` · Selbsttest `klar_selftest`
+- Tests: `werkzeuge/menue_gruppen_test.py`, `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `klar_selftest`
 
 ### `639zzzc_klar_kopf.py` · 152 Zeilen
 Design «Klar», Etappe 2 – der Kopf (Besitzer 2026-11): Reiter mit einem Linien-Symbol über dem Wort (Handy) bzw. daneben (PC), der aktive Reiter hell hinterlegt; die vier Kopf-Knöpfe als ruhige Linien-Symbole; ein Symbolsatz (SVG, Daten-ZIP) für Web und Fenster.
@@ -3485,14 +3488,15 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - Themen (CI): hardware, programm, web
 - Tests: `werkzeuge/homepage_test.py`, `werkzeuge/hp_nur_text_test.py`, `werkzeuge/mikrofon_info_test.py`, `werkzeuge/roboter_web_browser_test.py` · Selbsttest `homepage_selftest` (639zzzh_homepage), `mic_info_selftest`
 
-### `639zzzi_favoriten.py` · 558 Zeilen
+### `639zzzi_favoriten.py` · 590 Zeilen
 «★ Favoriten» (Besitzer 2026-11) – ein eigener Reiter mit Kacheln: Seiten, Aktionen, Schalter und Spiele, pro Benutzer gemerkt.
-- Einstieg (Kopf): _639zzzi_favoriten_routes() (ROUTE_HOOKS: /fav, /api/fav/game (POST), /api/fav (POST)), _pf_639zzzi() (PAGE_FILTERS), fav_user(), fav_clean(), fav_get()
-- Funktionen: `fav_user`, `fav_clean`, `fav_get`, `fav_set`, `fav_catalog`, `_639zzzi_favoriten_routes`, `fav_game`, `nav_html`, `_pf_639zzzi`, `fav_selftest`, `_fav_tk_tabs`, `_fav_tk_level`, `_fav_tk`, `_fav_tk_on`, `_fav_paint`, `_fav_go`
+- Einstieg (Kopf): _639zzzi_favoriten_routes() (ROUTE_HOOKS: /fav, /api/fav/game (POST), /api/fav (POST)), _pf_639zzzi() (PAGE_FILTERS), fav_user(), fav_clean(), fav_get(), _um_639zzzi() (CFG_MIGRATIONS: Symbole 🎒 Rucksack / 📋 Packlisten, fav_icon_mig())
+- Entscheide (Kopf): Symbol «Digitaler Rucksack» 🎒 statt 📁, Packlisten 📋 statt 🎒 (Besitzer 20.12.2026)
+- Funktionen: `fav_user`, `fav_clean`, `fav_get`, `fav_set`, `fav_catalog`, `_639zzzi_favoriten_routes`, `fav_game`, `nav_html`, `_pf_639zzzi`, `fav_icon_mig`, `_um_639zzzi`, `fav_selftest`, `_fav_tk_tabs`, `_fav_tk_level`, `_fav_tk`, `_fav_tk_on`, `_fav_paint`, `_fav_go`
 - Routen: `/fav`, `/api/fav/game (POST)`, `/api/fav (POST)`
 - Einstellungen: `ui_fav`
 - überschreibt: `App._tabs` (570); `nav_html` (639zzzc)
-- trägt ein: `ROUTE_HOOKS` ← `_639zzzi_favoriten_routes`, `PAGE_FILTERS` ← `_pf_639zzzi`
+- trägt ein: `ROUTE_HOOKS` ← `_639zzzi_favoriten_routes`, `PAGE_FILTERS` ← `_pf_639zzzi`, `CFG_MIGRATIONS` ← `_um_639zzzi`
 - nutzt: 320_spielecke (games_all_open, party_act, party_bump, party_on); 135_schutz (protect_disarm, protect_set, protect_status); 110_netz_wlan (page_address); 470_web_simulatorseite (nav_html); 525_web_mehr_seite (main_tab_page); 639r_meine_ansicht (ansicht_user); 639zzzg_mehr_stil (ms_tx)
 - Themen (CI): programm, web
 - Tests: `werkzeuge/favoriten_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `fav_selftest`, `mfsk_selftest` (639zzzi_mehrton)
@@ -3510,7 +3514,7 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/favoriten_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `fav_selftest` (639zzzi_favoriten), `mfsk_selftest`
 
-### `639zzzl_lupe.py` · 1436 Zeilen
+### `639zzzl_lupe.py` · 1443 Zeilen
 «🔍 Lupe» im Live-Bild – nur das Bild vergrössern (nicht die Seite): Rahmen ziehen, mit zwei Fingern zoomen, mit einem Finger verschieben, Doppeltipp = ganzes Bild; der vergrösserte Bereich kommt scharf aus der vollen Auflösung der Kamera (Pi-Kamera: Sensor-Standbild), Privatsphäre-Zonen bleiben schwarz; mit Kopf-Recht dreht der Kopf den Bereich in die Mitte, der Ausschnitt folgt dem Ort.
 - Einstieg (Kopf): _639zzzl_routes() (ROUTE_HOOKS: /api/lupe (POST), /api/lupe/crop.jpg, /g/<token>/lupe …), lupe_box(), lupe_head_block()
 - Entscheide (Kopf): Lupe nur für das Live-Bild statt die ganze Seite zu zoomen; zwei Finger auf dem Bild öffnen sie (Besitzer 13.11.2026)
@@ -3523,7 +3527,7 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - nutzt: 072_servo_planer (servo_arrived, servo_blocked, servo_driver_note, servo_goto …); 639zv_drei_ansichten (_v3_wide_img, v3_cur, view3_wide_cam); 162_kopf_auto (kopf_game_hand, kopf_pic_to_pan); 200_erkennung_videoquellen (PiCamSource, cam_orient); 030_zonen_anwesenheit_zeitplaene (apply_privacy); 090_system_fern_sichtungen (guest_ok); 105_akku_sparen (batt_save_active); 141_makeover_uebungen (simtask_busy) · +9 Teile
 - genutzt von: 3 Teilen
 - Themen (CI): erkennung, programm
-- Tests: `werkzeuge/lupe_test.py` · Selbsttest `lupe_selftest`
+- Tests: `werkzeuge/live_flacker_test.py`, `werkzeuge/lupe_test.py` · Selbsttest `lupe_selftest`
 
 ### `639zzzm_kamera_doppelt.py` · 95 Zeilen
 ein Sensor = ein Eintrag – nach Simulator aus kommt genau die Kamera-Liste von vorher zurück, keine zweite «Pi camera 0», Selbstheilung beim Start (Texte und Selbsttest; die Logik steht in 440, 340, 410, 210, 318).
@@ -3629,7 +3633,7 @@ Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy,
 - Themen (CI): erkennung, programm, push
 - Tests: `werkzeuge/push_live_test.py` · Selbsttest `push_live_selftest`
 
-### `639zzzzc_bild_stego.py` · 896 Zeilen
+### `639zzzzc_bild_stego.py` · 897 Zeilen
 «🔏 Botschaft im Bild» im «Digitalen Rucksack» – Steganographie: einen geheimen Text in ein Foto legen (verschlüsselt, als LSB in den RGB-Kanälen, Pixel-Reihenfolge vom Schlüssel abhängig). Gleiche Rechnung wie das Modul funk/stego.js.
 - Einstieg (Kopf): bild_capacity(), bild_hide_image(), bild_reveal_image(), BildCapacity
 - Entscheide (Kopf): «Botschaft im Bild» und /tausch als Übersicht mit Zeilen (Besitzer 14.11.2026, erweitert 15.11.2026); alle Untermenüs wie Radio (09.12.2026)
@@ -3985,9 +3989,9 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Tests: `werkzeuge/claude_steuern_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ccs_selftest`
 
 ### `639zzzzk_claude_zzzz_lesen.py` · 662 Zeilen
-«Chatten mit Claude» – Werkzeuge «nur lesen»: 📜 Protokoll / Alarme, 🌦 Almanach / Wetter, 🗺 Karte / Touren / Wanderzeit, 🩺 Selbstdiagnose, 📁 Rucksack «Für alle» (Liste, Text, PDF). Je ein Schalter unter ⚙️ Werkzeuge (ab Werk an).
+«Chatten mit Claude» – Werkzeuge «nur lesen»: 📜 Protokoll / Alarme, 🌦 Almanach / Wetter, 🗺 Karte / Touren / Wanderzeit, 🩺 Selbstdiagnose, 🎒 Rucksack «Für alle» (Liste, Text, PDF). Je ein Schalter unter ⚙️ Werkzeuge (ab Werk an).
 - Einstieg (Kopf): ccl_pack_ok(), ccl_file_text()
-- Entscheide (Kopf): Nur-lesen-Werkzeuge (Protokoll, Almanach …), Auftrag «2026-12-06_nur-lesen-werkzeuge» (freigegeben vom Besitzer)
+- Entscheide (Kopf): Nur-lesen-Werkzeuge (Protokoll, Almanach …), Auftrag «2026-12-06_nur-lesen-werkzeuge» (freigegeben vom Besitzer); Symbol 🎒 für den Rucksack, 📋 für die Packlisten (Besitzer 20.12.2026)
 - Funktionen: `ccl_on`, `ccl_pack_ok`, `ccl_names`, `ccl_clean`, `ccl_int`, `ccl_log_lines`, `ccl_log`, `ccl_alm`, `ccl_map`, `ccl_tour_ok`, `ccl_tours`, `ccl_hike`, `ccl_diag`, `ccl_pack_list`, `ccl_file_text`, `ccl_pack_read`, `ccl_tool_list`, `ccf_tool_defs`, `ccf_run_tool`, `cc_call`, `ccf_view`, `_help_ccl`, `ccl_selftest`
 - Einstellungen: `claude_log_on`, `claude_alm_on`, `claude_map_on`, `claude_diag_on`, `claude_pack_on`
 - überschreibt: `cc_call` (639zzzzk_claude_zzz_steuern); `ccf_run_tool` (639zzzzk_claude_zzz_steuern); `ccf_tool_defs` (639zzzzk_claude_zzz_steuern); `ccf_view` (639zzzzk_claude_zzz_steuern)
@@ -4053,7 +4057,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 ### `639zzzzk_claude_zzzzzzz_rucksack.py` · 1037 Zeilen
 «Chatten mit Claude» – Zugriff auf den GANZEN Digitalen Rucksack: lesen (auflisten, Dateien lesen, suchen – auch private Dateien und die anderer Benutzer, Packlisten) und Schreiben überall erst nach «✅ Ja» des Administrators auf einer Karte im Chat; löschen nie. Schalter «Zugriff auf ganzen Rucksack» (claude_pack_all, ab Werk an).
 - Einstieg (Kopf): _639zzzzk_claude_zzzzzzz_rucksack_routes() (ROUTE_HOOKS: /api/claude/rucksack (POST)), _pf_ccb() (PAGE_FILTERS), ccb_on(), ccb_parse(), ccb_show()
-- Entscheide (Kopf): Claude sieht den ganzen Rucksack, Schalter claude_pack_all ab Werk an, nur Administrator (Besitzer 08.12.2026)
+- Entscheide (Kopf): Claude sieht den ganzen Rucksack, Schalter claude_pack_all ab Werk an, nur Administrator (Besitzer 08.12.2026); Symbol 🎒 für den Rucksack, 📋 für die Packlisten (Besitzer 20.12.2026) – Pfad «📋 Packlisten/…», «🎒 Packlisten/…» gilt weiter
 - Funktionen: `ccb_on`, `ccb_parse`, `ccb_show`, `_ccb_folders`, `ccb_resolve`, `ccb_by_id`, `ccb_pack_lists`, `ccb_pack_name`, `ccb_pack_find`, `ccb_pack_text`, `ccb_secret_values`, `ccb_clean`, `ccb_settings_like`, `_ccb_when`, `_ccb_line`, `ccb_list`, `ccb_text_of`, `ccb_image`, `ccb_read`, `_ccb_words`, `ccb_search`, `ccb_owner_name`, `ccb_plan`, `ccb_propose`, `ccb_do`, `ccb_cards`, `ccb_answer`, `ccf_tool_defs`, `ccl_pack_ok`, `ccf_run_tool`, `cc_call`, `ccf_acts_note`, `ccf_view`, `_639zzzzk_claude_zzzzzzz_rucksack_routes`, `_pf_ccb`, `_help_ccb`, `ccb_selftest`
 - Routen: `/api/claude/rucksack (POST)`
 - Einstellungen: `claude_pack_all`
@@ -4596,9 +4600,9 @@ Licht-Pause – weisses und Infrarot-Licht höchstens light_max_min Minuten am S
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/videos_holen_test.py` · Selbsttest `vs_selftest`
 
-### `639zzzzzzzzx_controller_pi.py` · 1203 Zeilen
+### `639zzzzzzzzx_controller_pi.py` · 1209 Zeilen
 «🎮 Game-Controller» – ein PS5-Controller (DualSense) per Bluetooth direkt am Pi (Besitzer 07.12.2026, Auftrag controller-pi): Kopf drehen, Kopf zur Mitte, Licht weiss, Infrarot, Foto, Video, Folgen, Patrouille – ohne Browser, Belegung frei einstellbar (Web + Fenster), Koppeln / Entkoppeln, Akku, Vibration, Lichtleiste.
-- Einstieg (Kopf): _ra_639zzzzzzzzx_controller_pi() (ROLE_HOOKS), _639zzzzzzzzx_routes() (ROUTE_HOOKS: /api/padpi (POST)), padpi_btn_ok(), padpi_map(), padpi_set_map(); Haken-Listen PADPI_EVENT_HOOKS / PADPI_TICK_HOOKS / PADPI_WAIT_HOOKS / PADPI_LED_HOOKS / PADPI_CLOSE_HOOKS / PADPI_STATE_HOOKS (für 639zzzzzzzzxp «An PS5 durchreichen»)
+- Einstieg (Kopf): _ra_639zzzzzzzzx_controller_pi() (ROLE_HOOKS), _639zzzzzzzzx_routes() (ROUTE_HOOKS: /api/padpi (POST)), padpi_btn_ok(), padpi_map(), padpi_set_map(); Haken-Listen PADPI_EVENT_HOOKS / PADPI_TICK_HOOKS / PADPI_WAIT_HOOKS / PADPI_LED_HOOKS / PADPI_CLOSE_HOOKS / PADPI_STATE_HOOKS (für 639zzzzzzzzxp «An PS5 durchreichen»), PADPI_TK_HOOKS (Fenster-Karte, 639zzzzzzzzxq Tastatur an PS5)
 - Entscheide (Kopf): PS5-Controller direkt am Pi, Schutz kommt in keiner Aktion vor (Besitzer 07.12.2026, Auftrag controller-pi)
 - Funktionen: `_padpi_eviocgabs`, `_padpi_t`, `padpi_btn_ok`, `padpi_map`, `_padpi_map_save`, `padpi_set_map`, `padpi_reset_map`, `padpi_action_of`, `_padpi_light`, `padpi_do`, `_padpi_norm`, `_padpi_press`, `padpi_event`, `padpi_feed`, `padpi_stick`, `padpi_tick`, `padpi_is_pad`, `padpi_find`, `_padpi_open`, `_padpi_close`, `padpi_rumble`, `padpi_led_dir`, `padpi_led_state`, `padpi_led_tick`, `padpi_battery`, `_padpi_loop`, `padpi_start`, `rest_tick`, `_padpi_bt_pads`, `_padpi_msg`, `_padpi_pair_work`, `padpi_pair`, `padpi_unpair`, `padpi_speed_name`, `padpi_state`, `padpi_api`, `_ra_639zzzzzzzzx_controller_pi`, `_639zzzzzzzzx_routes`, `_padpi_tk_build_section`, `_padpi_tk_panel`, `_help_padpi`, `padpi_selftest`
 - Klassen: `_PadFFTrigger` (0 Methoden), `_PadFFReplay` (0 Methoden), `_PadFFEnvelope` (0 Methoden), `_PadFFPeriodic` (0 Methoden), `_PadFFRumble` (0 Methoden), `_PadFFUnion` (0 Methoden), `_PadFFEffect` (0 Methoden)
@@ -4612,15 +4616,27 @@ Licht-Pause – weisses und Infrarot-Licht höchstens light_max_min Minuten am S
 - Themen (CI): hardware, pi-claude, programm
 - Tests: `werkzeuge/controller_pi_test.py` · Selbsttest `padpi_selftest`
 
-### `639zzzzzzzzxp_ps5_durchreichen.py` · 515 Zeilen
+### `639zzzzzzzzxp_ps5_durchreichen.py` · 528 Zeilen
 «🎮 An PS5 durchreichen» – PS + Options 1 s halten: alle Eingaben des Game-Controllers gehen per UDP an die PS5-Brücke auf dem Laptop (Remote Play), der Kopf bleibt still (Besitzer 19.12.2026, Auftrag PS5-Brücke, Vertrag docs/PS5_Bruecke_Schnittstelle.md).
-- Einstieg (Kopf): ps5pad_take() (SIM_REPLY_HOOKS), _ps5pad_event() / _ps5pad_tick() / _ps5pad_wait() / _ps5pad_led() / _ps5pad_close() / _ps5pad_state() (PADPI_…_HOOKS aus 639zzzzzzzzx), ps5pad_toggle(), ps5pad_packet()
+- Einstieg (Kopf): ps5pad_take() (SIM_REPLY_HOOKS), _ps5pad_event() / _ps5pad_tick() / _ps5pad_wait() / _ps5pad_led() / _ps5pad_close() / _ps5pad_state() (PADPI_…_HOOKS aus 639zzzzzzzzx), ps5pad_toggle(), ps5pad_packet(), ps5pad_send() (mit PS5PAD_LOCK), PS5PAD_ON_HOOKS (639zzzzzzzzxq: die anderen Quellen weichen, Besitzer 20.12.2026: nur eine Quelle)
 - Entscheide (Kopf): Umschalten = Tastenkombi am Controller, Kopf bleibt still, eigener schneller Kanal (UDP) zur Brücke (Besitzer 19.12.2026, Fragebogen + Plan)
-- Funktionen: `_ps5pad_t`, `ps5pad_take`, `ps5pad_host`, `ps5pad_avail`, `_ps5pad_rumble_twice`, `_ps5pad_clear_pad`, `ps5pad_set`, `ps5pad_toggle`, `_ps5pad_trig`, `ps5pad_bits`, `ps5pad_fields`, `ps5pad_rest`, `ps5pad_packet`, `ps5pad_send`, `ps5pad_rate`, `_ps5pad_event`, `_ps5pad_combo`, `_ps5pad_tick`, `_ps5pad_wait`, `_ps5pad_led`, `_ps5pad_close`, `ps5pad_view`, `_ps5pad_state`, `_help_ps5pad`, `ps5pad_selftest`
+- Funktionen: `_ps5pad_t`, `ps5pad_take`, `ps5pad_host`, `ps5pad_avail`, `_ps5pad_rumble_twice`, `_ps5pad_clear_pad`, `ps5pad_set`, `ps5pad_toggle`, `_ps5pad_trig`, `ps5pad_bits`, `ps5pad_fields`, `ps5pad_rest`, `ps5pad_packet`, `ps5pad_send`, `_ps5pad_send`, `ps5pad_rate`, `_ps5pad_event`, `_ps5pad_combo`, `_ps5pad_tick`, `_ps5pad_wait`, `_ps5pad_led`, `_ps5pad_close`, `ps5pad_view`, `_ps5pad_state`, `_help_ps5pad`, `ps5pad_selftest`
 - trägt ein: `SIM_REPLY_HOOKS` ← `ps5pad_take`, `PADPI_EVENT_HOOKS` ← `_ps5pad_event`, `PADPI_TICK_HOOKS` ← `_ps5pad_tick`, `PADPI_WAIT_HOOKS` ← `_ps5pad_wait`, `PADPI_LED_HOOKS` ← `_ps5pad_led`, `PADPI_CLOSE_HOOKS` ← `_ps5pad_close`, `PADPI_STATE_HOOKS` ← `_ps5pad_state`
 - nutzt: 639zzzzzzzzx_controller_pi (_padpi_norm, padpi_feed, padpi_led_state, padpi_rumble …); 020_einstellungen (stick_camera); 290_simulator_verbindung (sim_base)
+- genutzt von: 1 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: `werkzeuge/controller_pi_test.py` · Selbsttest `ps5pad_selftest`
+- Tests: `werkzeuge/controller_pi_test.py`, `werkzeuge/ps5_quellen_test.py` · Selbsttest `ps5pad_selftest`
+
+### `639zzzzzzzzxq_ps5_quellen.py` · 817 Zeilen
+«🎮 An PS5» aus dem Browser und dem Pi-Fenster – Game-Controller am Handy / iPad, virtueller Controller (Touch-Knöpfe), Tastatur im PC-Browser und im Pi-Fenster gehen über MoveEye an die PS5-Brücke (gleiches UDP-Paket wie 639zzzzzzzzxp). Immer nur eine Quelle, die zuletzt eingeschaltete gilt.
+- Einstieg (Kopf): _639zzzzzzzzxq_routes() (ROUTE_HOOKS: /api/ps5in GET / POST, before_request für /api/stick · /api/move · /api/mover der aktiven Quelle), _ra_639zzzzzzzzxq_ps5in() (ROLE_HOOKS: Recht «head»), ps5src_on() / ps5src_off() / ps5src_input() / ps5src_view(), _ps5src_loop() (Sender), PS5IN_JS (window.pvExtra / pvPadHook aus 538), _ps5src_tk_rows() (PADPI_TK_HOOKS), _ps5src_pi_on() (PS5PAD_ON_HOOKS), _ps5src_pad_event() / _ps5src_pad_tick() / _ps5src_state() (PADPI_…_HOOKS), PS5KEYS (Tastatur-Belegung Browser + Fenster)
+- Entscheide (Kopf): zusätzliche Quellen an die PS5 (Handy-Gamepad, Touch-Knöpfe / Web-Joystick, Tastatur Browser + Pi-Fenster), Knopf «🎮 An PS5» in der Controller-Ansicht (Ausnahme Live-Reiter nur für diesen Knopf und den virtuellen Controller), PS + Options 1 s am Handy-Controller, bestehender Kanal MoveEye → Brücke, nur eine Quelle (zuletzt eingeschaltete gilt, Ablösung mit Hinweis), nur mit Recht «head», 500 ms ohne Eingabe = Ruhe-Paket, Kopf still, Schutz / Alarm nie (Besitzer 20.12.2026)
+- Funktionen: `_ps5src_t`, `ps5src_clean`, `ps5src_keys_fields`, `ps5src_fields`, `ps5src_active`, `_ps5src_note`, `ps5src_on`, `ps5src_off`, `ps5src_input`, `ps5src_joy`, `_ps5src_push`, `_ps5src_loop`, `ps5src_rate`, `ps5src_view`, `_ps5src_pi_on`, `_ps5src_pad_event`, `_ps5src_pad_tick`, `_ps5src_state`, `_ps5src_mine`, `_639zzzzzzzzxq_routes`, `_ra_639zzzzzzzzxq_ps5in`, `ps5src_tk_key`, `_ps5src_tk_rows`, `_help_ps5src`, `ps5src_selftest`
+- Routen: `/api/ps5in (POST)`
+- trägt ein: `PS5PAD_ON_HOOKS` ← `_ps5src_pi_on`, `PADPI_EVENT_HOOKS` ← `_ps5src_pad_event`, `PADPI_TICK_HOOKS` ← `_ps5src_pad_tick`, `PADPI_STATE_HOOKS` ← `_ps5src_state`, `ROUTE_HOOKS` ← `_639zzzzzzzzxq_routes`, `ROLE_HOOKS` ← `_ra_639zzzzzzzzxq_ps5in`, `PADPI_TK_HOOKS` ← `_ps5src_tk_rows`
+- nutzt: 639zzzzzzzzxp_ps5_durchreichen (_ps5pad_clear_pad, _ps5pad_t, ps5pad_avail, ps5pad_rate …); 140_autostart (beat)
+- Themen (CI): alle (keine sichere Zuordnung)
+- Tests: `werkzeuge/ps5_quellen_test.py` · Selbsttest `ps5src_selftest`
 
 ### `639zzzzzzzzz_menue_zentral.py` · 728 Zeilen
 Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Einstellungen» (neue Gruppen «Fragen & Assistenten» und «Anzeigen & Tasten», Blinki / Claude / Führer / Cloud & Modell / Homepage / Morse & Funk / Fernzugriff / Simulator), klappbare Unterabschnitte «Name ▸» aus EINER Quelle (ui_gemeinsam.json «subs»), Kopf in drei Karten, «⚙ Einstellungen» an den alten Orten.
@@ -4826,11 +4842,11 @@ Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen ein
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/terminal_test.py` · Selbsttest `term_selftest`
 
-### `639zzzzzzzzzzzzzf_panorama.py` · 2255 Zeilen
+### `639zzzzzzzzzzzzzf_panorama.py` · 2701 Zeilen
 «📸 Panorama / 360°-Foto» (Besitzer 19.12.2026, Fragebogen 22:05 + Codewort 22:11) – der Kopf fährt
-- Einstieg (Kopf): pnr_start() / pnr_cancel() / pnr_state(), pnr_plan(), pnr_project() (eigene Projektion aus den Winkeln, pnr_refine), pnr_stitch_cv(), pnr_nadir() (Variante 4 + Abzeichen), pnr_tl_tick() / pnr_tl_render() (aus Timelapse.update / timelapse_render 220, tld_tick 639zzzv), pnr_mp4_spherical(), PNR_VIEW_JS (window.mwPano: Live, REC_PAGE, TAUSCH_PAGE), _tcp_639zzzzzzzzzzzzzf (TEXT_CHOICE_HOOKS: timelapse_kind), (OpenCV-Stitcher), pnr_gpano_jpeg() / pnr_gpano_read() (XMP «GPano»), pnr_alarm(), _639zzzzzzzzzzzzzf_routes() (ROUTE_HOOKS: /api/pano GET / POST, /api/pano/last.jpg, /api/pano/thumb/<n>.jpg), _ra_639zzzzzzzzzzzzzf (ROLE_HOOKS: Recht «arm» wie der Foto-Knopf), PNR_WEB_JS (Live-Reiter); 5.12.0 Mosaik: pnr_grid() / pnr_thumb_put() / pnr_cover() / pnr_rest() / pnr_mosaic() (Stand von /api/pano), pnr_window_progress() (Fenster); «📱 Handy bewegen» im Vollbild: PNR_VIEW_JS (gy / look / onOri / gyroApply, window.mwPano.view() für Tests)
-- Entscheide (Kopf): Panorama / 360°-Foto (Besitzer, Fragebogen 19.12.2026 22:05, Codewort 22:11; Ergänzungen 22:13–22:16, Codewort 22:19; Nadir «4», Codewort 22:23); Mosaik-Vorschau + Restzeit + «📱 Handy bewegen» (Besitzer 20.12.2026, Codewort) – siehe unten wörtlich
-- Funktionen: `pnr_geo`, `_pnr_cols`, `pnr_plan`, `_pnr_plan_ov`, `pnr_alarm_mark`, `pnr_alarm`, `pnr_busy_reason`, `_pnr_sleep`, `_pnr_hires`, `_pnr_ae`, `_pnr_test_world`, `pnr_render_view`, `_pnr_shot`, `_pnr_cam_uv`, `_pnr_out_dirs`, `_pnr_footprint`, `_pnr_weight`, `_pnr_layout`, `pnr_gains`, `pnr_refine`, `pnr_project`, `_pnr_smear`, `pnr_badge_place`, `_pnr_badge_img`, `pnr_nadir`, `_pnr_mem_free_mb`, `_pnr_crop`, `pnr_stitch_cv`, `pnr_gpano_xml`, `pnr_gpano_jpeg`, `pnr_gpano_read`, `pnr_rucksack_put`, `_pnr_save`, `pnr_dir`, `pnr_join_est`, `pnr_grid`, `pnr_thumb_put`, `pnr_cover`, `pnr_rest`, `pnr_mosaic`, `pnr_start`, `pnr_cancel`, `_pnr_run`, `_tcp_639zzzzzzzzzzzzzf`, `pnr_tl_kind`, `pnr_tl_tick`, `pnr_tl_photos`, `pnr_tl_cleanup`, `pnr_tl_days`, `_mp4_boxes`, `_mp4_find`, `pnr_mp4_spherical`, `pnr_mp4_spherical_read`, `pnr_tl_render`, `pnr_tl_render_bg`, `pnr_state`, `_pnr_has_head`, `_639zzzzzzzzzzzzzf_routes`, `_ra_639zzzzzzzzzzzzzf`, `pnr_window_go`, `_pnr_window_start`, `_pnr_window_cancel`, `pnr_window_progress`, `_help_pnr`, `pnr_selftest`
+- Einstieg (Kopf): pnr_start() / pnr_cancel() / pnr_state(), pnr_plan(), pnr_project() (eigene Projektion aus den Winkeln, pnr_refine), pnr_stitch_cv(), pnr_nadir() (Variante 4 + Abzeichen), pnr_tl_tick() / pnr_tl_render() (aus Timelapse.update / timelapse_render 220, tld_tick 639zzzv), pnr_mp4_spherical(), PNR_VIEW_JS (window.mwPano: Live, REC_PAGE, TAUSCH_PAGE), _tcp_639zzzzzzzzzzzzzf (TEXT_CHOICE_HOOKS: timelapse_kind), (OpenCV-Stitcher), pnr_gpano_jpeg() / pnr_gpano_read() (XMP «GPano»), pnr_alarm(), _639zzzzzzzzzzzzzf_routes() (ROUTE_HOOKS: /api/pano GET / POST, /api/pano/last.jpg, /api/pano/thumb/<n>.jpg), _ra_639zzzzzzzzzzzzzf (ROLE_HOOKS: Recht «arm» wie der Foto-Knopf), PNR_WEB_JS (Live-Reiter); 5.12.0 Mosaik: pnr_grid() / pnr_thumb_put() / pnr_cover() / pnr_rest() / pnr_mosaic() (Stand von /api/pano), pnr_window_progress() (Fenster); «📱 Handy bewegen» im Vollbild: PNR_VIEW_JS (gy / look / onOri / gyroApply, window.mwPano.view() für Tests); Breite / Höhe (20.12.2026): pnr_choice() / pnr_choice_save() (CFG pano_width / pano_rows), _pnr_wide_rows(), pnr_wide_geom(), pnr_ratio_est() / pnr_ratio_txt() (Seitenverhältnis vor dem Start), pnr_crop_box() (schwarze Ränder), pnr_fit(), /api/pano POST action «choice», Fenster pnr_window_choose() / pnr_window_info(); «Zusammensetzen» (20.12.2026 20:18): pnr_join_choice(), pnr_join_method(), pnr_join_est(kind, quality, n, method) (CFG pano_join)
+- Entscheide (Kopf): Panorama / 360°-Foto (Besitzer, Fragebogen 19.12.2026 22:05, Codewort 22:11; Ergänzungen 22:13–22:16, Codewort 22:19; Nadir «4», Codewort 22:23); Mosaik-Vorschau + Restzeit + «📱 Handy bewegen» (Besitzer 20.12.2026, Codewort); Breite × Höhe des breiten Panoramas (Besitzer 20.12.2026, «etwas zu breit, dürfte ruhig etwas höher sein»); «Zusammensetzen» einstellbar (20:18, Codewort) – siehe unten
+- Funktionen: `pnr_geo`, `_pnr_cols`, `pnr_choice`, `pnr_join_choice`, `pnr_join_method`, `pnr_choice_save`, `pnr_plan`, `_pnr_span`, `_pnr_wide_rows`, `_pnr_plan_ov`, `pnr_ratio_txt`, `pnr_alarm_mark`, `pnr_alarm`, `pnr_busy_reason`, `_pnr_sleep`, `_pnr_hires`, `_pnr_ae`, `_pnr_test_world`, `pnr_render_view`, `_pnr_shot`, `_pnr_cam_uv`, `_pnr_out_dirs`, `_pnr_footprint`, `_pnr_weight`, `_pnr_layout`, `pnr_wide_geom`, `pnr_ratio_est`, `pnr_gains`, `pnr_refine`, `pnr_project`, `_pnr_smear`, `pnr_badge_place`, `_pnr_badge_img`, `pnr_nadir`, `_pnr_mem_free_mb`, `pnr_crop_box`, `_pnr_crop`, `pnr_fit`, `pnr_stitch_cv`, `pnr_gpano_xml`, `pnr_gpano_jpeg`, `pnr_gpano_read`, `pnr_rucksack_put`, `_pnr_save`, `pnr_dir`, `pnr_join_est`, `pnr_grid`, `pnr_thumb_put`, `pnr_cover`, `pnr_rest`, `pnr_mosaic`, `pnr_start`, `pnr_cancel`, `_pnr_run`, `_tcp_639zzzzzzzzzzzzzf`, `pnr_tl_kind`, `pnr_tl_tick`, `pnr_tl_photos`, `pnr_tl_cleanup`, `pnr_tl_days`, `_mp4_boxes`, `_mp4_find`, `pnr_mp4_spherical`, `pnr_mp4_spherical_read`, `pnr_tl_render`, `pnr_tl_render_bg`, `pnr_state`, `_pnr_has_head`, `_639zzzzzzzzzzzzzf_routes`, `_ra_639zzzzzzzzzzzzzf`, `pnr_window_go`, `pnr_window_info`, `pnr_window_choose`, `_pnr_window_start`, `_pnr_window_cancel`, `pnr_window_progress`, `_help_pnr`, `pnr_selftest`
 - Klassen: `_PnrStop` (0 Methoden)
 - Routen: `/api/pano (POST)`, `/api/pano/test (POST)`, `/api/pano/thumb/<int:n>.jpg`, `/api/pano/last.jpg`
 - Einstellungen: `timelapse_kind`, `pano_badge_place`
@@ -4872,6 +4888,29 @@ Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» des Tunnel-Simula
 - genutzt von: 1 Teilen
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/kamera_assistent_test.py` · Selbsttest `kas_selftest`
+
+### `639zzzzzzzzzzzzzn_netzkamera_loeschen.py` · 160 Zeilen
+Netzwerk-Kamera löschen = überall weg (Besitzer 20.12.2026: gelöschte Netzwerk-Kameras tauchten in «Alle Kameras» weiter auf) – ein Löschen über Einstellungen › Kameras (✕ auf der Karte, 440 cams_remove), über die Kamerawahl in den Einstellungen (530 «Netzwerk-Kamera entfernen», 210 source_remove) oder im Pi-Fenster (570) nimmt die Kamera aus ALLEN Listen (ip_sources, extra_cams, extra_cams_off,…
+- Einstieg (Kopf): ip_cam_forget() (aufgerufen von 210 source_remove und 440 cams_remove), IP_CAM_REFS (spätere Teile hängen (Schlüssel, Art) an), _um_ipcam_wipe (CFG_MIGRATIONS)
+- Entscheide (Kopf): Löschen einer Netzwerk-Kamera nimmt sie aus allen Listen; einmalig alle Netzwerk-Kameras entfernen beim ersten Start der neuen Version (Besitzer 20.12.2026)
+- Funktionen: `ip_cam_forget`, `_um_ipcam_wipe`, `ipcam_forget_selftest`
+- Einstellungen: `ipcam_wipe_515_done`
+- trägt ein: `CFG_MIGRATIONS` ← `_um_ipcam_wipe`
+- nutzt: 440_zusatzkameras (cams_apply)
+- genutzt von: 2 Teilen
+- Themen (CI): alle (keine sichere Zuordnung)
+- Tests: `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/netzkamera_loeschen_test.py`, `werkzeuge/sim_kamera_zurueck_test.py` · Selbsttest `ipcam_forget_selftest`
+
+### `639zzzzzzzzzzzzzu_unterwegs.py` · 271 Zeilen
+«Unterwegs» selbst ordnen (Besitzer 20.12.2026) – unter Mehr › «Unterwegs» der Knopf «✎ Reihenfolge» (nur Administrator): bei jedem Eintrag ↑ ↓, «Fertig» speichert, «Zurücksetzen» stellt ab Werk her, × bricht ab; gespeichert pro Gerät (CFG more_travel_order, für alle gleich).
+- Einstieg (Kopf): unterwegs_merge(), unterwegs_set() (POST /api/more/order, ROUTE_HOOKS), _ra_639zzzzzzzzzzzzzu (ROLE_HOOKS: nur Administrator), _pf_mo() (PAGE_FILTERS: Reiter «more», nur Administrator), MO_JS / MO_CSS; die Reihenfolge selbst: 639zzzb (UNTERWEGS_ORDER, unterwegs_order(), more_travel_sorted())
+- Entscheide (Kopf): (Besitzer 20.12.2026, Codewort) «Unterwegs» ab Werk: 1 Digitaler Rucksack, 2 Karte, 3 Wetter, 4 Chatten mit Claude, 5 Radio, 6 Bauen, 7 Almanach, 8 Morse-Modus, 9 Tour-Video. Neu selbst verschiebbar: Knopf «✎ Reihenfolge» → bei jedem Eintrag ↑ ↓ (kein Ziehen), «Fertig» speichert, «Zurücksetzen» stellt ab Werk her. Gespeichert pro Gerät in CFG (für alle gleich), ändern nur Administrator. Einträge, die nicht sichtbar sind (Rechte / abgeschaltet), bleiben in der Reihenfolge erhalten; neue künftige Einträge kommen ans Ende.
+- Funktionen: `unterwegs_merge`, `unterwegs_set`, `_ra_639zzzzzzzzzzzzzu`, `_639zzzzzzzzzzzzzu_routes`, `_pf_mo`, `_help_mo`, `mo_selftest`
+- Routen: `/api/more/order (POST)`
+- trägt ein: `ROLE_HOOKS` ← `_ra_639zzzzzzzzzzzzzu`, `ROUTE_HOOKS` ← `_639zzzzzzzzzzzzzu_routes`, `PAGE_FILTERS` ← `_pf_mo`
+- nutzt: 639zzp_qr_karten (qrk_admin_ok); 639zzzb_klar (unterwegs_order)
+- Themen (CI): alle (keine sichere Zuordnung)
+- Tests: `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `mo_selftest`
 
 ### `640_start.py` · 190 Zeilen
 Start: Befehlszeile, Selbsttest, Programmstart.
@@ -5074,9 +5113,12 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `leiste_test.py` – Test «eine Zeile weniger» (Teil 639o, 4.x): keine Leiste mehr unter den Reitern.
 - `licht_pause_test.py` – Test «Licht höchstens N Min. am Stück, dann Abkühlpause» (MoveEye Teil 639zzzzzzzzl) – mit erfundener Uhr und erfundenem PCA9685.
 - `linux_paket.sh` – Paket Linux (Besitzer 01.11.2026): packt den exportierten Linux-Simulator (Preset «Linux», x86_64) in die ZIP für Linux-PCs.
+- `live_flacker_test.py` – Test «Live-Bild flackert nicht» (Besitzer 20.12.2026, Teile 639zzi Kamerawahl, 639zzzl Lupe fitTools, 639zzj Live-Bild sauber).
 - `live_sauber_test.py` – Test «Live-Bild sauber» (Teil 639zzj): Knöpfe und Kamera-Kacheln auf dem Live-Bild erst nach einem Tipp, 4 s.
 - `live_tipps_test.py` – Test «Gehtest & Tipps» weg von Live (Besitzer 30.11.2026).
 - `lupe_test.py` – Test «🔍 Lupe» im Live-Bild (MoveEye Teil 639zzzl) – mit der Demo-Kamera, ohne echte Kamera und ohne echte Servos:
+- `maggie_fein.py` – Maggie echter (Sim 3.113.0, Besitzer 20.12.2026): verfeinert das fertige Modell aus werkzeuge/maggie_modell.py.
+- `maggie_fein_test.py` – Test «Maggie echter» (Sim 3.113.0): das Modell simulator3d/modelle/maggie_hund_glb.bin ist mit werkzeuge/maggie_fein.py
 - `maggie_modell.py` – Maggie (Jack Russell) aus dem freien Hundemodell «ShibaInu» von Quaternius bauen (Simulator, Grafik ab «mittel»).
 - `maggie_spiel_bilder.gd` – Bilder «Maggie und der Bergkristall» wie das erste Spiel (Besitzer 29.11.2026): Region Herbst, schlanker Bildschirm,
 - `maggie_spiel_test.gd` – Test «Maggie und der Bergkristall wie das erste Spiel» (Besitzer 29.11.2026, 13:24; maggie_spiel.gd), echte Welt, ohne Bild:
@@ -5094,6 +5136,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `werkzeuge/musik/` (Ordner)
 - `nachtsicht_test.py` – Test «🌙 Nachtsicht» – die Kachel schaltet die Nachtsicht wirklich aus (Fehler 3.86.1, iPhone, 13.11.2026).
 - `namen_sprache_test.py` – Test Eigennamen in der Spracherkennung (Teil 639zzzzk_blinki_namen) – ohne Netz, mit Ersatz-«whisper-cli».
+- `netzkamera_loeschen_test.py` – Test «Netzwerk-Kamera löschen = überall weg» (Teil 639zzzzzzzzzzzzzn, Besitzer 20.12.2026).
 - `neu_in_test.py` – Test «Neu in …» nach einem Update (Teil 137 + 584, MoveEye 4.97.1, Besitzer 15.12.2026 19:04, Codewort).
 - `novnc_bauen.py` – noVNC für die Seite «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb) – holen, prüfen, zu EINEM Skript bündeln.
 - `ntfy_themen_test.py` – Test ntfy-Themen (MoveEye Teil 635d, 060, 571a, 531a): Pushes nach Themen Alarm / Info / Gerät / Claude.
@@ -5123,6 +5166,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `ps5_bruecke_hp_check.py` – PS5-Brücke Linux - Kurzprüfung auf dem echten HP (Sim 3.110.0, Besitzer 20.12.2026).
 - `ps5_bruecke_test.gd` – Test PS5-Brücke im Simulator (scripts/ps5_bruecke.gd, docs/PS5_Bruecke_Schnittstelle.md) - ohne Bild, ohne PS5, ohne Windows:
 - `ps5_bruecke_test.py` – Test der PS5-Brücke (simulator3d/beilagen/ps5_bruecke/ps5_bruecke.py, Vertrag docs/PS5_Bruecke_Schnittstelle.md).
+- `ps5_quellen_test.py` – Test «🎮 An PS5» aus dem Browser und dem Pi-Fenster (MoveEye Teil 639zzzzzzzzxq, Besitzer 20.12.2026) – an der gebauten Datei, im Prozess.
 - `push_live_test.py` – Test Push-Knopf «📷 Live öffnen» (MoveEye Teil 639zzzzb) – ohne Netz (urlopen / webpush_send ersetzt), ohne Hardware.
 - `push_pause_test.py` – Test «Mitteilungen pausieren» (MoveEye Teil 639zzzzp) – ohne echtes Netz, ohne Hardware, nur mit Temp-Ordnern.
 - `qr_karten_test.py` – Test «▦ QR-Befehls-Karten» (MoveEye Teil 639zzp) – ohne echte Kamera:
@@ -5233,6 +5277,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `umzuege_gleich_test.py` – Umzüge gleich (Phase 2, P8c, 11.12.2026): die Umzüge alter Einstellungen über die Liste CFG_MIGRATIONS statt über
 - `untermenues_wie_radio_test.py` – Alle Untermenüs wie Radio (Besitzer 09.12.2026): EINE Hülle für jedes Untermenü im Web.
 - `untersuchen_test.py` – Test «🔍 Untersuchen» (MoveEye Teil 639zze) – ohne Kamera, ohne echte Modelle:
+- `unterwegs_reihenfolge_test.py` – Test «Unterwegs» ordnen und Symbole 🎒 / 📋 (Teil 639zzzzzzzzzzzzzu, 639zzzb; Besitzer 20.12.2026).
 - `update_neustart_test.py` – Update und Neustart: kommt die Webseite nach dem Update wieder? (Besitzer 13.11.2026: «Seit den letzten zwei Updates ist
 - `update_uebergang_test.py` – Übergangs-Test: ein Gerät mit einer alten MoveEye holt die neue Version über eine lokale HTTPS-Update-Quelle
 - `werkzeuge/usb_installer/` (Ordner)

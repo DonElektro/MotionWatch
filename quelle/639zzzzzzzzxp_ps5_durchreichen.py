@@ -1,10 +1,11 @@
 #@ MoveEye – Teil 639zzzzzzzzxp: «🎮 An PS5 durchreichen» – PS + Options 1 s halten: alle Eingaben des Game-Controllers gehen per UDP an die PS5-Brücke auf dem Laptop (Remote Play), der Kopf bleibt still (Besitzer 19.12.2026, Auftrag PS5-Brücke, Vertrag docs/PS5_Bruecke_Schnittstelle.md). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: hardware, simulator, programm
 #@ Einstieg: ps5pad_take() (SIM_REPLY_HOOKS), _ps5pad_event() / _ps5pad_tick() / _ps5pad_wait() / _ps5pad_led() / _ps5pad_close() /
-#@    _ps5pad_state() (PADPI_…_HOOKS aus 639zzzzzzzzx), ps5pad_toggle(), ps5pad_packet()
+#@    _ps5pad_state() (PADPI_…_HOOKS aus 639zzzzzzzzx), ps5pad_toggle(), ps5pad_packet(), ps5pad_send() (mit PS5PAD_LOCK),
+#@    PS5PAD_ON_HOOKS (639zzzzzzzzxq: die anderen Quellen weichen, Besitzer 20.12.2026: nur eine Quelle)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/controller_pi_test.py, ps5pad_selftest
+#@ Tests: werkzeuge/controller_pi_test.py, werkzeuge/ps5_quellen_test.py, ps5pad_selftest
 #@ Entscheide: Umschalten = Tastenkombi am Controller, Kopf bleibt still, eigener schneller Kanal (UDP) zur Brücke (Besitzer 19.12.2026, Fragebogen + Plan)
 # ----------------------------------------------------------------------------
 # * Zugang: Feld «ps5» der Welt-Antwort des Simulators ({an, bereit, port, k, fenster, fps}), gelesen über SIM_REPLY_HOOKS (290/350).
@@ -35,6 +36,8 @@ PS5PAD_BITS = {"a": 0, "b": 1, "x": 2, "y": 3, "l1": 4, "r1": 5, "l3": 6, "r3": 
 PS5PAD = {"on": False, "sim": None, "sim_t": 0.0, "down": {}, "axes": {}, "hat": {"x": 0, "y": 0}, "combo_t": 0.0, "latch": False,
           "masked": False, "pulse": {}, "n": 0, "last": None, "last_t": 0.0, "sent": deque(maxlen=300), "sock": None, "addr": None,
           "addr_key": None, "err": 0}
+PS5PAD_ON_HOOKS = []                 # fn(source) -> None: the controller at the Pi was switched on (639zzzzzzzzxq: the others give way)
+PS5PAD_LOCK = threading.Lock()       # one sender at a time (the number «n» and the socket are shared with 639zzzzzzzzxq)
 PADPI_RUMBLE.setdefault("ps5_short", (0x8000, 0xa000, 110))
 PADPI_RUMBLE.setdefault("ps5_long", (0xb000, 0x8000, 600))
 PADPI_LED_COL.setdefault("ps5", (0, 0, 255))
@@ -143,6 +146,11 @@ def ps5pad_set(on, why="", rumble=True):
         log_event("sys", "Game controller: passing through to the PS5")
         if rumble:
             _ps5pad_rumble_twice()
+        for h in PS5PAD_ON_HOOKS:                            # 639zzzzzzzzxq: the other sources (browser, window) give way
+            try:
+                h("pi")
+            except Exception as e:
+                log_event("sys", ("Game controller: PS5: %s" % e)[:120])
     else:
         try:
             if ps5pad_avail(False):
@@ -224,6 +232,11 @@ def ps5pad_packet(fields):
 
 
 def ps5pad_send(fields):
+    with PS5PAD_LOCK:
+        _ps5pad_send(fields)
+
+
+def _ps5pad_send(fields):
     s = PS5PAD.get("sim") or {}
     key = (ps5pad_host(), s.get("port"))
     if PS5PAD["addr_key"] != key:

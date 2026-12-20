@@ -1,8 +1,14 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 20.12.2026 · Version **3.112.0** · MoveEye **5.14.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 20.12.2026 · Version **3.113.0** · MoveEye **5.14.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.113.0 (real-sim-maggie, 20.12.2026): Maggie echter (nur Aussehen)
+
+- `werkzeuge/maggie_fein.py` verfeinert `modelle/maggie_hund_glb.bin` (nach `maggie_modell.py`, Marke `asset.extras.maggie_fein`, zweiter Lauf abgewiesen): Muster als Maske im Vertex-Alpha (RGB = Braunton), neuer Schwanz (aufrecht, Sichel, weisse Spitze; Tail1–3 neu entlang), runde Pfoten (halbes Ellipsoid), eine Unterteilung mehr + Taubin; Augen/Nase unterteilt. ~14 400 statt ~3 650 Punkte, 1,1 MB.
+- `shaders/maggie_fell.gdshader`: Uniform `kante` (0 = wie bisher, alle anderen Tiere), scharfer, leicht unruhiger Rand. Neu `maggie_glanz.gdshader` (Lichtpunkt Augen/Nase, next_pass), `maggie_fell_schale.gdshader` (3 Fell-Schalen ab «mittel», ohne Schatten, nicht im Wärmebild), `maggie_aus.gdshader`.
+- `maggie_modell.gd`: `materialien()` / `fell_schalen()` (statisch), `RUECKEN` 2.3447. Verhalten unverändert.
 
 ## NEU 3.112.0 (real-sim3112, 20.12.2026): chiaki-ng mit richtigem Flathub-Namen
 

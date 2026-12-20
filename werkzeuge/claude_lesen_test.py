@@ -146,7 +146,7 @@ ok("self-check" in t and "geheimpw" not in t and any(a.get("ic") == "🩺" for a
 j, r, n0 = res("XPLS was liegt im Rucksack?"); t = json.dumps(r, ensure_ascii=False)
 ok("Ferien/ (1)" in t and "Plan.md" in t and "Tagebuch" not in t, "Liste: nur «Für alle» (%s)" % t[:300])
 j, r, n0 = res("XPRD lies den Plan"); t = json.dumps(r, ensure_ascii=False)
-ok("Zelt am See" in t and any(a.get("op") == "pack_rd" and a.get("ic") == "📁" for a in j["acts"]), "Text «Für alle» gelesen + 📁 Zeile")
+ok("Zelt am See" in t and any(a.get("op") == "pack_rd" and a.get("ic") == "🎒" for a in j["acts"]), "Text «Für alle» gelesen + 🎒 Zeile (20.12.2026: 🎒 statt 📁)")
 j, r, n0 = res("XPRP lies das Tagebuch"); t = json.dumps(r, ensure_ascii=False)
 ok(r and r[0].get("is_error") and "streng geheim" not in t, "Datei «Nur für mich» nie gelesen")
 # ---- after reading data no action

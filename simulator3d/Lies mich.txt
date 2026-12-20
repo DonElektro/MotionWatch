@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.113.0
+3.113.0: Maggie sieht echter aus (nur das Aussehen, ihr Verhalten bleibt gleich): Flecken mit scharfen Rändern statt verwaschen, Augen glänzen mit Lichtpunkt, Nase leicht feucht, Schwanz aufrecht und leicht gebogen mit weisser Spitze wie auf den Fotos (statt Ringelschwanz), runde, schmalere Pfoten und weichere Kanten, ab Grafik «mittel» kurzes Fell in der Silhouette.
+So testest du: «Frei erkunden» oder ein Kapitel mit Maggie starten (Grafik «mittel» oder «hoch») → nah an Maggie heran (Maggie steuern mit H) → Flecken scharf, Augen mit Lichtpunkt, Schwanz steht aufrecht mit weisser Spitze, Pfoten rund → Maggie laufen und wedeln lassen: Schwanz und Fell bewegen sich mit.
+
 NEU IN 3.112.0
 3.112.0: HP (Linux): Der Knopf «chiaki-ng installieren» in der Karte «PS5-Brücke» installiert chiaki-ng jetzt wirklich – bisher wurde es unter einem falschen Namen gesucht («Installation fehlgeschlagen»); der richtige Flathub-Name ist io.github.streetpea.Chiaki4deck. Schlägt die Installation trotzdem fehl, steht die Meldung von flatpak im Protokoll /var/log/moveeye-hp-update.log.
 So testest du: Am HP nach dem Update: Einstellungen → «PS5-Brücke» → «chiaki-ng installieren» antippen → einige Minuten warten (rund 250 MB) → der Knopf heisst «chiaki-ng starten» → antippen → chiaki-ng öffnet sich, dort mit der PS5 koppeln.

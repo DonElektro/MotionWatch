@@ -16,6 +16,11 @@ uniform vec3 f_dunkel = vec3(0.02);
 uniform vec3 f_mittel = vec3(0.2);
 uniform vec3 f_hell = vec3(0.7);
 uniform float hell_ref = 0.5;      // Helligkeit, die im Original «hell» ist
+// Sim 3.113.0 «Maggie echter» (werkzeuge/maggie_fein.py): Muster als Maske im Vertex-Alpha (1 = braun, RGB = Braunton),
+// hier mit scharfem, leicht unruhigem Rand. 0 = aus (alle anderen Tiere, Vertex-Farbe wie bisher)
+uniform float kante = 0.0;
+uniform vec3 weiss = vec3(0.9, 0.885, 0.85);
+uniform float kante_unruhe = 0.15; // wie stark der Rand ausfranst
 
 varying vec3 rest;
 
@@ -39,6 +44,14 @@ void vertex() {
 
 void fragment() {
 	vec3 base = COLOR.rgb;           // Godot liefert die Vertex-Farbe des GLB schon linear
+	if (kante > 0.0) {
+		vec3 pr = vec3(UV.x, UV.y, UV2.x);
+		float r = vnoise(pr * 7.0) * 0.6 + vnoise(pr * 19.0 + 3.7) * 0.4;
+		float t = COLOR.a + (r - 0.5) * kante_unruhe;
+		float w = max(fwidth(t) * 0.75, 0.015);
+		float m = smoothstep(0.5 - w, 0.5 + w, t);
+		base = mix(weiss, COLOR.rgb, m);
+	}
 	if (umfaerben > 0.0) {
 		float l = clamp(dot(base, vec3(0.2126, 0.7152, 0.0722)) / hell_ref, 0.0, 1.0);
 		vec3 g = l < 0.5 ? mix(f_dunkel, f_mittel, l * 2.0) : mix(f_mittel, f_hell, l * 2.0 - 1.0);

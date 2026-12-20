@@ -531,7 +531,7 @@ def teil_c(base, gp, bilder, users):
         # two fingers on the normal picture: the magnifier opens and zooms (the page stays)
         pg.wait_for_timeout(500)
         vb = pg.locator("#video").bounding_box()
-        cc = (vb["x"] + vb["width"] * 0.4, vb["y"] + vb["height"] * 0.78)          # (top: the camera tiles 639zzi, right below: the joystick)
+        cc = (vb["x"] + vb["width"] * 0.4, vb["y"] + vb["height"] * 0.45)          # 5.15: the camera tiles (639zzi) are at the bottom, the buttons a column on the right
         hit = pg.evaluate("([y, a, b]) => [a, b].map(x => { const e = document.elementFromPoint(x, y); return e ? (e.id || e.className || e.tagName) : '-'; })",
                           [cc[1], cc[0] - 55, cc[0] + 55])
         ok(hit == ["video", "video"], f"Handy: an diesen Stellen liegt nur das Bild (kein Knopf, keine Kachel) {hit} {vb}")
