@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-20 14:11",
+ "generated": "2026-12-20 17:26",
  "versions": [
+  {
+   "version": "5.14.0",
+   "file": "webcam_bewegung_5_14_0.py",
+   "url": "",
+   "sha256": "24cedc89f9804f6af08c009149288d422cb910d3de2c122b497bddd8b5ba6e3f",
+   "date": "2026-12-20 17:26",
+   "notes": "Kamera-Assistent: Person oder Gegenstand im Livebild antippen, der Kopf folgt (Video von sich selbst drehen), Aufnahme wählbar bis zum Stopp; Knopf ⇕ nicht mehr auf Live, dafür auf den anderen Seiten (👁 passt in die Statuszeile)",
+   "size": 3849391,
+   "sig": "1d4987c740d4da0c0bb6d41de66e3b3098c2fc164a9f91e46441a72c0a591dbddd6e947a0457bdec53ba9797dffe078cec193b4cabcc9ddcff8ba356e2fbba04",
+   "data": {
+    "file": "moveeye_daten_5_14_0.zip",
+    "url": "",
+    "sha256": "e7895dd17a653b8f77ee67da4f45648735a3ab97a5ccc8b0d84659f1e7899c2b",
+    "size": 27641653,
+    "sig": "d6c2dd4abe0dae5530927a5ebe5ea24056d29aae905b1960f3e3cd4723a8954bd2995e8c933b5db7b8c062b4e9349e8a7c1145890b2bd5a2d2eabb946489170e"
+   }
+  },
   {
    "version": "5.13.0",
    "file": "webcam_bewegung_5_13_0.py",
