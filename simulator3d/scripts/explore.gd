@@ -182,6 +182,10 @@ func _ready() -> void:
 	k6.name = "k6_frei"
 	k6.main = main
 	add_child(k6)
+	var hl = preload("res://scripts/hoehle_labor.gd").new()  # 20.12.2026: die geheime Höhle mit Roboter-Labor (nur wer hinläuft)
+	hl.name = "hoehle_labor"
+	hl.main = main
+	add_child(hl)
 
 
 func _add_invite() -> void:

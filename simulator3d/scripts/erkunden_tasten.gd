@@ -75,6 +75,7 @@ var letzte := ""                      # zuletzt ausgelöste Aktion (Tests, Anzei
 var sprint := false                   # L3 (PS5): sprinten an, bis man anhält
 var _still_t := 0.0
 var _l2 := {}                         # L2 (PS5): {t0, stick} - tippen = Feldstecher, halten + rechter Stick = Kopf von MoveEye
+var aktion_haken: Array = []          # [Callable(id) -> bool] (Liste statt Hülle, 20.12.2026 Höhle): true = die Aktion ist dort erledigt
 
 
 func _ready() -> void:
@@ -506,6 +507,9 @@ func aktion(id: String, quelle := "") -> void:
 	letzte = id
 	if quelle != "" and ex != null:
 		ex._set_device(quelle)
+	for hk in aktion_haken:
+		if (hk as Callable).is_valid() and bool((hk as Callable).call(id)):
+			return
 	match id:
 		"wechsel":
 			h.umschalten(not h.steuert)

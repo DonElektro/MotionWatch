@@ -276,49 +276,94 @@ func _build_world() -> void:
 	cam.near = 0.02
 	cam.far = 120.0
 	world.add_child(cam)
-	model = KL_MODELL.new() if klassisch() else MODELL.new()
-	model.name = "laufroboter" if klassisch() else "segmentroboter"
-	if klassisch():
-		model.setze_beine(6 if variante == "k6" else 4)
-	var sp: Dictionary = (_store.get(variante, {}) as Dictionary).get("p", {})
-	for k in sp:
-		if model.p.has(k) and k != "beine":
-			model.p[k] = sp[k]
-	if klassisch():
-		pass
-	elif variante in FEST:
-		model.p["segmente"] = int(variante)
-	elif str(int(model.p["segmente"])) in FEST:
-		model.p["segmente"] = 8
-	last_pose = str((_store.get(variante, {}) as Dictionary).get("pose", "stehen" if klassisch() else "gerade"))
 	var an: Dictionary = (_store.get(variante, {}) as Dictionary).get("ansicht", {})
 	pip = bool(an.get("pip", true))
 	info_on = bool(an.get("info", true))
-	world.add_child(model)
-	bew = KL_BEWEGUNG.new() if klassisch() else BEWEGUNG.new()
+	var r := roboter_bauen(variante, _store, world, self, true)
+	model = r["model"]
+	bew = r["bew"]
+	anz = r["anz"]
+	ki = r["ki"]
+	ki_lernen = r["ki_lernen"]
+	last_pose = str(r["pose"])
+
+
+static func modell_liste() -> Array:
+	"""die Auswahlliste «Modell» [[id, Name, gebaut (bool)], …]: MODELLE in ihrer Reihenfolge, eine Variante, die MODELLE noch
+	nicht kennt, am Ende; gebaut = es gibt sie (VARIANTEN / VARIANTEN_K), sonst grau. Auch die Höhle im Bergtal
+	(hoehle_labor.gd, Besitzer 20.12.2026) liest diese eine Liste - ein neues Modell hier ist dort von selbst dabei."""
+	var ids := (VARIANTEN + VARIANTEN_K).map(func(x): return x[0])
+	var liste := []
+	for mm in MODELLE:
+		liste.append([mm[0], mm[1], mm[0] in ids])
+	for vv in VARIANTEN + VARIANTEN_K:                # a variant that MODELLE does not know yet comes at the end
+		if not MODELLE.any(func(x): return x[0] == vv[0]):
+			liste.append([vv[0], vv[1], true])
+	return liste
+
+
+static func ist_klassisch(v: String) -> bool:
+	return v in ["k4", "k6"]
+
+
+static func speicher_lesen() -> Dictionary:
+	"""user://roboter_labor.json (Form, Gang-Werte, aktive Variante) - nur lesen (die Höhle im Bergtal)"""
+	if FileAccess.file_exists(SPEICHER):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(SPEICHER))
+		if typeof(d) == TYPE_DICTIONARY:
+			return d
+	return {}
+
+
+static func roboter_bauen(v: String, store: Dictionary, ziel: Node3D, labor, mit_lernen := true) -> Dictionary:
+	"""der Roboter der Variante v mit seinen gespeicherten Werten (store = user://roboter_labor.json): Modell und Anzeige
+	unter «ziel», Bewegung, Gang-KI (labor = wer «neu aufstellen» kann), optional Stufe 3 «Lernen». Gebaut (build) wird noch
+	nicht. Das Labor und die Höhle im Bergtal (hoehle_roboter.gd) bauen ihn hier - ein neues Modell braucht nur diese Stelle.
+	-> {model, bew, anz, ki, ki_lernen, pose}"""
+	var kl := ist_klassisch(v)
+	var vs: Dictionary = store.get(v, {}) if store.get(v, {}) is Dictionary else {}
+	var model = KL_MODELL.new() if kl else MODELL.new()
+	model.name = "laufroboter" if kl else "segmentroboter"
+	if kl:
+		model.setze_beine(6 if v == "k6" else 4)
+	var sp: Dictionary = vs.get("p", {})
+	for k in sp:
+		if model.p.has(k) and k != "beine":
+			model.p[k] = sp[k]
+	if kl:
+		pass
+	elif v in FEST:
+		model.p["segmente"] = int(v)
+	elif str(int(model.p["segmente"])) in FEST:
+		model.p["segmente"] = 8
+	var pose := str(vs.get("pose", "stehen" if kl else "gerade"))
+	ziel.add_child(model)
+	var bew = KL_BEWEGUNG.new() if kl else BEWEGUNG.new()
 	bew.m = model
-	var rs0: Dictionary = RUND_START.get(variante, {})
+	var rs0: Dictionary = RUND_START.get(v, {})
 	for k in rs0:
 		bew.set(k, rs0[k])
-	var sb: Dictionary = (_store.get(variante, {}) as Dictionary).get("bew", {})
+	var sb: Dictionary = vs.get("bew", {})
 	for k in BEW_KEYS:
 		if sb.has(k):
 			bew.set(k, sb[k])
-	anz = ANZEIGE.new()
+	var anz = ANZEIGE.new()
 	anz.name = "anzeige"
 	anz.m = model
-	world.add_child(anz)
-	ki = KI.new()
+	ziel.add_child(anz)
+	var ki = KI.new()
 	ki.m = model
 	ki.bew = bew
 	ki.anz = anz
-	ki.labor = self
+	ki.labor = labor
 	bew.ki = ki
-	if ResourceLoader.exists(KI_LERNEN):
-		ki_lernen = load(KI_LERNEN).new()
-		ki_lernen.set("ki", ki)
-		ki_lernen.set("labor", self)
-		ki.lernen = ki_lernen
+	var kl_ = null
+	if mit_lernen and ResourceLoader.exists(KI_LERNEN):
+		kl_ = load(KI_LERNEN).new()
+		kl_.set("ki", ki)
+		kl_.set("labor", labor)
+		ki.lernen = kl_
+	return {"model": model, "bew": bew, "anz": anz, "ki": ki, "ki_lernen": kl_, "pose": pose}
 
 
 func _load_store() -> void:
@@ -881,18 +926,12 @@ func _build_ui() -> void:
 	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ob.custom_minimum_size = Vector2(0, 36)
 	ob.expand_icon = false
-	var ids := (VARIANTEN + VARIANTEN_K).map(func(x): return x[0])
-	var liste := []
-	for mm in MODELLE:
-		liste.append(mm)
-	for vv in VARIANTEN + VARIANTEN_K:                # a variant that MODELLE does not know yet comes at the end
-		if not MODELLE.any(func(x): return x[0] == vv[0]):
-			liste.append(vv)
+	var liste := modell_liste()
 	for i in liste.size():
 		var mid: String = liste[i][0]
 		ob.add_icon_item(modell_bild(mid), T.t(liste[i][1]), i)
 		ob.set_item_metadata(i, mid)
-		ob.set_item_disabled(i, not mid in ids)
+		ob.set_item_disabled(i, not bool(liste[i][2]))
 		if mid == variante:
 			ob.select(i)
 	ob.item_selected.connect(func(i: int): set_variante.call_deferred(str(ob.get_item_metadata(i))))

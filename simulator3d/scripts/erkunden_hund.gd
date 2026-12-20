@@ -41,6 +41,7 @@ const GREIF_R := 0.6                 # m: so weit um die Schnauze sucht er etwas
 const SPIELZEUGE := ["ball", "stock", "seil"]
 
 var person
+var wechsel_haken: Array = []        # [Callable(v: bool) -> bool] (Liste statt Hülle): true = «Person ⇄ Hund» ist dort erledigt
 var main
 var steuert := false                 # true = man steuert den Hund
 const NAH := 25.0                    # m: weiter weg wird der Hund zuerst gerufen (Besitzer 29.11.2026, 17:39)
@@ -160,7 +161,11 @@ func abstand() -> float:
 
 func umschalten(v: bool) -> void:
 	"""Person (false) oder Hund (true) steuern. Zum Hund nur, wenn er höchstens NAH entfernt ist - sonst wird er zuerst
-	gerufen («Maggie kommt …») und es schaltet um, sobald er nah ist (nochmals drücken = Rufen abbrechen)"""
+	gerufen («Maggie kommt …») und es schaltet um, sobald er nah ist (nochmals drücken = Rufen abbrechen).
+	wechsel_haken (20.12.2026, Höhle mit Roboter-Labor): eine liefert true = dieselbe Taste hat dort ihre Aufgabe (zurück zur Figur)"""
+	for h in wechsel_haken:
+		if (h as Callable).is_valid() and bool((h as Callable).call(v)):
+			return
 	if v == steuert:
 		return
 	if v and abstand() > NAH:

@@ -1,0 +1,359 @@
+extends Node
+## Geheime Höhle mit Roboter-Labor im Bergtal (Idee 48, Besitzer 30.11. / 20.12.2026): der Roboter, der aus der Höhle hinaus
+## ins ganze Bergtal fährt. Ein Kind von hoehle_labor.gd (dort: Ort, Platte, Stein, Auswahl, Kamera-Flug).
+##   * Gebaut wird er mit DERSELBEN Stelle wie im grossen Roboter-Labor (roboter_labor.gd roboter_bauen(): Modell, Bewegung,
+##     Gang-KI, gespeicherte Form aus user://roboter_labor.json) - ein neues Modell dort (z. B. ein Fahrzeug mit Rädern) fährt
+##     hier ohne Änderung mit. Die Liste der Modelle ist roboter_labor.gd modell_liste() (MODELLE).
+##   * Physik in der Welt des Bergtals (sie hat sonst keine Körper): solange er fährt 120 Schritte pro Sekunde und 24
+##     Löser-Durchgänge wie im Labor (danach wie vorher). Steht er im Labor, ist er eingefroren (keine Rechnung).
+##   * Boden: ein mitwandernder Ausschnitt der Höhenkarte (HeightMapShape3D, 1 m Raster, PATCH_N × PATCH_N) unter dem Roboter -
+##     «Leistung automatisch anpassen»: Physik und Gang-KI nur nahe am Boden um ihn herum, nichts weit weg. Die Reibung folgt
+##     dem Untergrund (Bt.zone: Wiese, Fels, Geröll, Schnee …), die Gang-KI tastet den Boden wie im Labor ab.
+##     Im Gang / in der Halle (innen) wird die Höhenkarte dort abgesenkt: dann tragen Boden und Wände der Höhle (hoehle_labor.gd).
+##   * Steuerung: die Eingaben der Figur (W A S D / Pfeile / grüner Stick / Controller, explore.command → person.cmd): vor /
+##     zurück und drehen. Kamera hinter dem Roboter (Maus / R1 + Stick drehen, Rad = Abstand).
+## Test: werkzeuge/hoehle_labor_test.gd.
+
+const RL = preload("res://scripts/roboter_labor.gd")
+const MODELL = preload("res://scripts/roboter_modell.gd")
+const Bt = preload("res://scripts/bergtal.gd")
+const Quality = preload("res://scripts/quality.gd")
+
+const TICKS := 120
+const PATCH_N := 33                    # samples (1 m) -> 32 m of ground round the robot
+const PATCH_N_LITE := 25
+const PATCH_NEU := 7.0                 # m from the middle of the patch: a new one
+const REIBUNG := {"rock": 0.9, "scree": 0.55, "snow": 0.35, "glacier": 0.3, "meadow": 0.75, "forest": 0.7, "moor": 0.5,
+		"road": 0.85, "pass": 0.8}
+
+var main
+var hoehle                             # hoehle_labor.gd
+var bt                                 # bergtal.gd
+var holder: Node3D                     # under the valley node (valley coordinates)
+var model = null
+var bew = null
+var anz = null
+var ki = null
+var variante := "8"
+var gang := "ki"
+var last_pose := "gerade"
+var aktiv := false                     # driven: physics on
+var start_xf := Transform3D()          # where it stands in the lab (world)
+var eingabe := Vector2.ZERO            # (vor, rechts) from the figure's input
+var manual := Vector3.ZERO             # (for the Gang-KI: like the lab)
+var innen := true                      # in the cave (gang / hall): the height map is lowered there
+var speed := 0.0
+var _last_com := Vector3.ZERO
+var _anz_t := 0.0
+var _patch: StaticBody3D = null
+var _shape: HeightMapShape3D = null
+var _pm: PhysicsMaterial = null
+var _patch_c := Vector2(INF, INF)
+var _patch_innen := false
+var _old_ticks := 30
+var _old_iter := -1
+var _cam_off := 0.0                    # turned by the player round the robot (rad)
+var _cam_dist := 0.0
+var _cam_p := Vector3.ZERO
+var _cam_ok := false
+var untergrund := ""
+
+
+func gebaut() -> bool:
+	return model != null and is_instance_valid(model) and bool(model.built_ok)
+
+
+func bauen(bt_, v: String, xf: Transform3D, g: String) -> void:
+	"""den Roboter der Variante v im Labor hinstellen (eingefroren), Gangart g"""
+	entfernen()
+	bt = bt_
+	variante = RL.variante_aus(v)
+	holder = Node3D.new()
+	holder.name = "hoehle_roboter"
+	bt.tal.add_child(holder)
+	var r: Dictionary = RL.roboter_bauen(variante, RL.speicher_lesen(), holder, self, false)
+	model = r["model"]
+	bew = r["bew"]
+	anz = r["anz"]
+	ki = r["ki"]
+	last_pose = str(r["pose"])
+	anz.visible = false                               # (the lab's overlays: not in the valley)
+	model.space_rid = holder.get_world_3d().space
+	start_xf = xf
+	model.build(start_xf, {})
+	bew.apply(bew.pose(last_pose))
+	model.place(true)
+	set_gang(g)
+	_einfrieren(true)
+	innen = true
+	_cam_ok = false
+	_cam_off = 0.0
+
+
+func set_gang(g: String) -> void:
+	var ids: Array = gaenge().map(func(x): return str(x[0]))
+	gang = g if g in ids else ("ki" if "ki" in ids else (str(ids[0]) if not ids.is_empty() else "auto"))
+	if bew != null:
+		bew.gang = gang
+		if bew.mode == "gang":
+			bew.start_gang(gang)
+
+
+func gaenge() -> Array:
+	"""the gaits of the robot shown now (like roboter_labor.gd _gaenge())"""
+	if bew == null:
+		return RL.BEWEGUNG.GAENGE
+	return bew.gaenge() if RL.ist_klassisch(variante) else RL.BEWEGUNG.GAENGE
+
+
+func entfernen() -> void:
+	anhalten()
+	if holder != null and is_instance_valid(holder):
+		holder.queue_free()
+	holder = null
+	model = null
+	bew = null
+	anz = null
+	ki = null
+	_patch_weg()
+
+
+func losfahren() -> void:
+	"""Physik an: er fährt, wie man ihn steuert"""
+	if not gebaut() or aktiv:
+		return
+	aktiv = true
+	_old_ticks = Engine.physics_ticks_per_second
+	Engine.physics_ticks_per_second = TICKS
+	var sp: RID = model.space_rid
+	if sp.is_valid():
+		_old_iter = int(PhysicsServer3D.space_get_param(sp, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS))
+		PhysicsServer3D.space_set_param(sp, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS, MODELL.LOESER)
+	_patch_neu(true)
+	_einfrieren(false)
+	model.place(true)
+	_last_com = model.com()
+	bew.gang = gang
+
+
+func anhalten() -> void:
+	"""Physik aus (Zahl der Schritte und Löser wie vorher)"""
+	if not aktiv:
+		return
+	aktiv = false
+	Engine.physics_ticks_per_second = _old_ticks
+	if model != null and is_instance_valid(model) and model.space_rid.is_valid() and _old_iter > 0:
+		PhysicsServer3D.space_set_param(model.space_rid, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS, _old_iter)
+	eingabe = Vector2.ZERO
+	manual = Vector3.ZERO
+
+
+func ins_labor() -> void:
+	"""zurück ins Labor versetzt (Besitzer: er bleibt nicht draussen stehen): an seinen Platz, gerade, eingefroren"""
+	anhalten()
+	if not gebaut():
+		return
+	stop_all()
+	model.root_xf = start_xf
+	bew.apply(bew.pose(last_pose))
+	model.place(true)
+	_einfrieren(true)
+	innen = true
+	_patch_weg()
+	_cam_ok = false
+
+
+func _einfrieren(on: bool) -> void:
+	if model == null:
+		return
+	for b in model.bodies:
+		var rb: RigidBody3D = b["rb"]
+		rb.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+		rb.freeze = on
+		if not on:
+			rb.linear_velocity = Vector3.ZERO
+			rb.angular_velocity = Vector3.ZERO
+
+
+# ---- what the Gang-KI asks its «labor» (roboter_ki_gang.gd: neu aufstellen) ------------------------------------------------
+func stop_all() -> void:
+	if bew != null:
+		bew.stop()
+	manual = Vector3.ZERO
+
+
+func apply_pose(name: String, snap := false) -> void:
+	if bew == null or (name == "ring" and not model.ring_ok()):
+		return
+	last_pose = name if name != "ring" else last_pose
+	bew.mode = ""
+	bew.goal = null
+	bew.apply(bew.pose(name))
+	if snap:
+		model.place(true)
+
+
+func _paint_btn(_b, _on) -> void:
+	pass
+
+
+# ---- every physics step (like roboter_labor.gd _physics_process) ----------------------------------------------------------
+func _physics_process(dt: float) -> void:
+	if not aktiv or not gebaut():
+		return
+	var c := Vector3(0.0, clampf(eingabe.x, -1.0, 1.0), clampf(-eingabe.y, -1.0, 1.0))
+	if absf(c.y) < 0.08 and absf(c.z) < 0.08:
+		c = Vector3.ZERO
+	if c != Vector3.ZERO and bew.mode not in ["gang", "ring"]:
+		if model.latch["state"] == "locked":
+			bew.start_ring()
+		else:
+			bew.start_gang(bew.gang)
+	manual = c
+	bew.cmd = c
+	bew.keys = Vector2(clampf(c.z + c.x, -1.0, 1.0), c.y)
+	ki.setze_befehl(Vector3(c.y, c.x, c.z))
+	ki.step(dt)
+	bew.step(dt)
+	ki.vorne_neigen()
+	model.step(dt)
+
+
+func _process(dt: float) -> void:
+	if not aktiv or not gebaut():
+		return
+	_anz_t -= dt
+	if _anz_t <= 0.0:
+		_anz_t = 0.1
+		anz.goal = null
+		anz.update_all()
+		var cp: Vector3 = model.com()
+		var dv := Vector2(cp.x - _last_com.x, cp.z - _last_com.z).length() / 0.1
+		speed = lerpf(speed, dv, 0.3) if dv < 5.0 else speed
+		_last_com = cp
+		_patch_neu(false)
+
+
+# ---- the ground: a patch of the height map under the robot -----------------------------------------------------------------
+func tal_pos() -> Vector3:
+	"""where the robot is (valley coordinates, centre of mass)"""
+	if not gebaut() or bt == null:
+		return Vector3.ZERO
+	return bt.V(model.com())
+
+
+func _patch_n() -> int:
+	return PATCH_N_LITE if Quality.lite() else PATCH_N
+
+
+func _patch_neu(immer: bool) -> void:
+	if bt == null or not gebaut():
+		return
+	var p := tal_pos()
+	var q := Vector2(p.x, p.z)
+	innen = hoehle != null and bool(hoehle.roboter_innen(p))
+	if not immer and q.distance_to(_patch_c) < PATCH_NEU and innen == _patch_innen and _patch != null:
+		return
+	var n := _patch_n()
+	var c := Vector2(roundf(q.x), roundf(q.y))
+	var half := (n - 1) / 2
+	var data := PackedFloat32Array()
+	data.resize(n * n)
+	var lo := INF
+	var hi := -INF
+	for j in range(n):
+		for i in range(n):
+			var x := c.x + float(i - half)
+			var z := c.y + float(j - half)
+			var h: float = bt.H(x, z)
+			if hoehle != null:
+				h = float(hoehle.boden_fuer_roboter(x, z, h, innen))
+			data[j * n + i] = h
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+	if _patch == null or not is_instance_valid(_patch):
+		_patch = StaticBody3D.new()
+		_patch.name = "hoehle_boden"
+		_patch.collision_layer = MODELL.LAYER_GELAENDE
+		_patch.collision_mask = 0
+		_pm = PhysicsMaterial.new()
+		_pm.friction = 0.75
+		_patch.physics_material_override = _pm
+		var cs := CollisionShape3D.new()
+		_shape = HeightMapShape3D.new()
+		cs.shape = _shape
+		_patch.add_child(cs)
+		bt.tal.add_child(_patch)
+	_shape.map_width = n
+	_shape.map_depth = n
+	_shape.map_data = data
+	_patch.position = Vector3(c.x, 0.0, c.y)
+	_patch_c = c
+	_patch_innen = innen
+	untergrund = "hoehle" if innen else str(Bt.zone(q.x, q.y))
+	_pm.friction = float(REIBUNG.get(untergrund, 0.8 if innen else 0.75))
+
+
+func _patch_weg() -> void:
+	if _patch != null and is_instance_valid(_patch):
+		_patch.queue_free()
+	_patch = null
+	_shape = null
+	_patch_c = Vector2(INF, INF)
+
+
+# ---- the camera behind the robot ---------------------------------------------------------------------------------------------
+func richtung() -> Vector3:
+	"""where the robot looks (world, flat)"""
+	if not gebaut() or model.robot_cam == null or not is_instance_valid(model.robot_cam):
+		return start_xf.basis.x
+	var f: Vector3 = -(model.robot_cam as Node3D).global_transform.basis.z
+	f.y = 0.0
+	return f.normalized() if f.length() > 0.01 else start_xf.basis.x
+
+
+func groesse() -> float:
+	"""about how long the robot is (m)"""
+	if not gebaut():
+		return 1.0
+	var lo := Vector3(INF, INF, INF)
+	var hi := -lo
+	for b in model.bodies:
+		var p: Vector3 = (b["rb"] as RigidBody3D).global_position
+		lo = lo.min(p)
+		hi = hi.max(p)
+	return clampf(Vector2(hi.x - lo.x, hi.z - lo.z).length(), 0.3, 4.0)
+
+
+func kamera(cam: Camera3D, dt: float, d_or: float, d_pi: float, d_di: float, pitch: float, klemmen: Callable) -> void:
+	"""chase camera: behind the robot, a little above; the player turns it (mouse / R1 + stick) and zooms (wheel)"""
+	if not gebaut():
+		return
+	var g := groesse()
+	if _cam_dist <= 0.0:
+		_cam_dist = 1.4 + g * 1.3
+	_cam_dist = clampf(_cam_dist + d_di * 0.6, 0.8, 14.0)
+	_cam_off = wrapf(_cam_off + d_or, -PI, PI)
+	if absf(eingabe.x) > 0.2 and absf(d_or) < 0.0001:
+		_cam_off = lerpf(_cam_off, 0.0, clampf(dt * 0.6, 0.0, 1.0))   # driving: slowly back behind it
+	var ziel: Vector3 = model.com() + Vector3(0, 0.12 + g * 0.12, 0)
+	var fw := richtung().rotated(Vector3.UP, _cam_off)
+	var steil := clampf(pitch + d_pi, 0.12, 1.2)
+	var want := ziel - fw * _cam_dist * cos(steil) + Vector3(0, _cam_dist * sin(steil) + 0.2, 0)
+	if klemmen.is_valid():
+		want = klemmen.call(want, ziel)
+	_cam_p = want if not _cam_ok else _cam_p.lerp(want, clampf(dt * 5.0, 0.0, 1.0))
+	_cam_ok = true
+	main.view_mode = 0
+	cam.fov = 62.0
+	cam.near = 0.03
+	cam.global_position = _cam_p
+	if _cam_p.distance_to(ziel) > 0.05:
+		cam.look_at(ziel, Vector3.UP)
+
+
+func info() -> Dictionary:
+	var p := tal_pos()
+	return {"gebaut": gebaut(), "aktiv": aktiv, "variante": variante, "gang": gang, "innen": innen, "untergrund": untergrund,
+			"tempo": snappedf(speed, 0.01), "x": snappedf(p.x, 0.01), "y": snappedf(p.y, 0.01), "z": snappedf(p.z, 0.01),
+			"ticks": Engine.physics_ticks_per_second, "patch": _patch != null}

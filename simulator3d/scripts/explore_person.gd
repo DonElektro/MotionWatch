@@ -90,6 +90,13 @@ var camp: Node = null                # erkunden_camp.gd: Camp aufstellen, Feuer,
 var ruhe: Node = null                # erkunden_ruhe.gd: ruhiger Bildschirm beim Frei erkunden (Besitzer 22.11.2026)
 var hund: Node = null                # erkunden_hund.gd: den Hund steuern, Tricks, Spielen (Besitzer 29.11.2026)
 var tasten: Node = null              # erkunden_tasten.gd: die eigene Belegung (Tastatur, Controller) beim Erkunden
+# Haken (Listen statt Hüllen, 20.12.2026 Höhle mit Roboter-Labor, hoehle_labor.gd): halte_haken = [Callable() -> bool]: eine
+# liefert true = die Figur bleibt stehen (die Eingaben gehen woanders hin); kamera_haken = [Callable(cam, dt, d_orbit, d_pitch,
+# d_dist) -> bool]: eine liefert true = sie führt die Kamera in diesem Bild (die eigene Ansicht der Figur ruht)
+var halte_haken: Array = []
+var kamera_haken: Array = []
+var raum_haken: Array = []           # [Callable(w: Vector3) -> Vector3]: die Kamera bleibt in einem Raum (Gang, Halle)
+var decke_haken: Array = []          # [Callable(w: Vector3, figur_y) -> float]: die Decke über w (INF = offen)
 var _hang := 1.0                     # the slope factor, smoothed (_hang_k)
 var _abseil := {}                    # rappelling: {von, kante, nach, t, dauer}
 var _y_hoch := -INF                  # the highest point of the last flight (a hard landing, «Echt»)
@@ -593,7 +600,7 @@ func _process(dt: float) -> void:
 		_wunsch = {}
 		ein = hund.person_ein(dt)
 	if (gestalten != null and gestalten.offen) or (sachen != null and sachen.fernglas) or not _abseil.is_empty() \
-			or (extras != null and extras.foto_an):
+			or (extras != null and extras.foto_an) or gehalten():
 		ein["mv"] = Vector2.ZERO                             # designing / binoculars / rappelling: the figure stands
 		ein["sprung"] = false
 		_wunsch = {}
@@ -832,6 +839,9 @@ func _kamera(dt: float, real_dt: float) -> void:
 			regie.hinter_figur()
 		_eye_ok = false
 	var cam: Camera3D = main.view_cam
+	for h in kamera_haken:
+		if (h as Callable).is_valid() and bool((h as Callable).call(cam, dt, d_or, d_pi, d_di)):
+			return
 	if gestalten != null and gestalten.offen:
 		_portrait(cam, dt)
 		return
@@ -924,12 +934,21 @@ func portrait_ende() -> void:
 
 
 func decke_bei(_w: Vector3, _figur_y: float) -> float:
-	"""kit_regie asks the adventure for a ceiling (Kapitel 1: the hut) - free exploring: open sky everywhere"""
-	return INF
+	"""kit_regie asks the adventure for a ceiling (Kapitel 1: the hut) - free exploring: open sky everywhere (ausser ein
+	decke_haken kennt eine, z. B. die Höhle mit Roboter-Labor)"""
+	var d := INF
+	for h in decke_haken:
+		if (h as Callable).is_valid():
+			d = minf(d, float((h as Callable).call(_w, _figur_y)))
+	return d
 
 
 func raum_klemmen(w: Vector3) -> Vector3:
-	"""kit_regie: keep the camera inside a room of the adventure - free exploring has none (walls: main.line_blocker)"""
+	"""kit_regie: keep the camera inside a room of the adventure - free exploring has none (walls: main.line_blocker);
+	raum_haken (Höhle mit Roboter-Labor) halten sie im Gang / in der Halle"""
+	for h in raum_haken:
+		if (h as Callable).is_valid():
+			w = (h as Callable).call(w)
 	return w
 
 
@@ -1004,6 +1023,14 @@ func zeitlupe(f: float, s: float) -> void:
 
 func tal_dir_welt(v: Vector2) -> Vector2:
 	return v
+
+
+func gehalten() -> bool:
+	"""hält ein Haken (halte_haken) die Figur gerade fest?"""
+	for h in halte_haken:
+		if (h as Callable).is_valid() and bool((h as Callable).call()):
+			return true
+	return false
 
 
 func hund_steuert() -> bool:
