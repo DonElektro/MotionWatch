@@ -7,7 +7,7 @@ Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone 13 u
   2. Einstellungen: der Knopf «🎓 Experte» / «Einfach» neben 🔍, aria-pressed, ein Tipp schaltet (dieselbe Speicherung /api/ui_simple)
   3. Seiten mit nur einer Ansicht (Live, Mehr): kein Knopf
   4. Besitzer 20.12.2026: Live ohne «⇕» (die Statuszeile bekommt den Platz: am Handy 390 px mit dem ruhigen Chip-Satz
-     🛡 Aus · Blinki · ✓ · 💰 · 👁 steht «👁 1» in der ersten Zeile; ebenso mit «🛡 Wachsam», dafür 💰 am Handy ohne Balken); auf Seiten mit Klappkarten (Schutz) öffnet «⇕» Alle zuklappen ·
+     🛡 Aus · Blinki · ✓ · 💰 · 👁 steht «👁 1» in der ersten Zeile; mit «🛡 Wachsam» darf es umbrechen, 💰 am Handy ohne Balken); auf Seiten mit Klappkarten (Schutz) öffnet «⇕» Alle zuklappen ·
      Meine Ansicht · Alle aufklappen (Nur Gruppen nicht als Zeile; langes Drücken auf «Meine Ansicht» klappt nur die Gruppen auf);
      Seiten ohne Klappkarten (Favoriten): kein «⇕» (ausgeblendet, nicht grau), kommt eine Klappkarte später dazu: «⇕» erscheint
   5. Einstellungen → Darstellung & Sprache → «Symbole»: Zustand farbig / schlicht, die eigene Seite schaltet (body.icplain)
@@ -106,9 +106,10 @@ def ruhig(pg, base, a):
     # owner 20.12.2026: on the phone the 💰 chip without its mini bar (the number stays) - «👁 1» in line 1 also with «🛡 Wachsam»
     pruef(not r["mb"] and "11" in (r["pct"] or ""), "Handy: 💰-Chip ohne kleinen Balken, Prozentzahl bleibt (%s)" % r)
     r = pg.evaluate(RUHIG, True)
-    pruef("Wachsam" in (r["armTxt"] or "") and r["view"] is not None and r["ck"] is not None and abs(r["view"] - r["arm"]) <= 6
+    # owner 20.12.2026 (later): with «🛡 Wachsam» «👁 1» may wrap to line 2 (fonts differ) - only no side scroll, no bar, all chips there
+    pruef("Wachsam" in (r["armTxt"] or "") and r["view"] is not None and r["ck"] is not None
           and abs(r["ck"] - r["arm"]) <= 6 and not r["mb"] and r["sw"] <= 391,
-          "Handy Live 390 px (🛡 Wachsam · Blinki · ✓ alles ok · 💰 11 %% · 👁 1): «👁 1» in der ersten Zeile (%s)" % r)
+          "Handy Live 390 px (🛡 Wachsam · Blinki · ✓ alles ok · 💰 11 %% · 👁 1): alles sichtbar, kein seitliches Wischen, 👁 darf umbrechen (%s)" % r)
     if a.bilder:
         pg.screenshot(path=os.path.join(a.bilder, "leiste_handy_live_wachsam.png"), clip={"x": 0, "y": 0, "width": 390, "height": 330})
     pg.evaluate("() => { const s = document.getElementById('lt-ruhig'); if (s) s.remove(); localStorage.setItem('mw-hdr-sum', '0'); }")
