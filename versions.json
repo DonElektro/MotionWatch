@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-20 12:00",
+ "generated": "2026-12-20 13:30",
  "versions": [
+  {
+   "version": "5.12.0",
+   "file": "webcam_bewegung_5_12_0.py",
+   "url": "",
+   "sha256": "f75a70225bc7d0130c0df1307e14282e02e4ff6c316b0cf1a6e43fa11e074572",
+   "date": "2026-12-20 13:29",
+   "notes": "Panorama: Mosaik-Vorschau mit Abdeckung und laufend nachgerechneter Restzeit, «📱 Handy bewegen» im Vollbild, bessere Zeitschätzung; ruhige Anzeigen (Knöpfe bleiben grau an ihrem Platz, Anzeigen verschwinden erst nach 10 s); Mikrofon im Simulator flackert nicht mehr; Vorlesen/Karte-Knöpfe im Rucksack fehlen nicht mehr; keine liegengebliebene Ton-Datei beim Löschen",
+   "size": 3811178,
+   "sig": "9e853d2744cc5c946223a3cabbc2adda93f7ae2dc2954b7801b658347c5199fb7680e854cc403cbc9d0151c132c653720543178add00c85567bbe6247c7d1207",
+   "data": {
+    "file": "moveeye_daten_5_12_0.zip",
+    "url": "",
+    "sha256": "26ba343c1e033446be48d2bc6b1a13f3c152558704671f8ee511b19d16c0ac15",
+    "size": 27572838,
+    "sig": "de545fe74231adb348285e75efcae813a698c5ef5c95ccf73974b3faf8479f8e916a3ff3bdc81ea41fee68ada00aa11b4c48fd7fac8c07f5aae9f3649f6bfd03"
+   }
+  },
   {
    "version": "5.11.0",
    "file": "webcam_bewegung_5_11_0.py",
@@ -1035,14 +1052,6 @@
    "size": 48471196,
    "sha256": "fa02a9c4733950a97c7ede0b6c86743118ee3461bd38b9545d6564ba2ac70b45",
    "sig": "3c0d6ad76326d81ce324c8914ca35b61596ef189eb0e83e04238c5088ad5e2954914805461e7194f7648bb37117d49454eb7d207ff54d89893e10667b26ea80a"
-  },
-  "pi": {
-   "ver": "3.111.0",
-   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-   "size": 56629639,
-   "sha256": "5102035ae5ba83bcaf0fb8197325d04617ae65e09a65b32b06094f4b76b7e0c3",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.111.0/MoveEyeSim3D_Pi.zip",
-   "sig": "a4a709ccfce43541546a3757a871acfec188face19dd1dc0a30efe7acebaeb0030870d730440768e49fcfe2338c9045a399dcdfedb4b94b03f561bede77d530d"
   },
   "anhang": {
    "ver": "3.111.0",
