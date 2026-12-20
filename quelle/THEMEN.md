@@ -26,7 +26,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 8 | 6 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 14 | 12 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 8 | 8 |
-| [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 9 |
+| [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 38 | 10 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 8 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
 | Ohne sichere Zuordnung (= alle Tests) | 25 | alle |
@@ -1012,6 +1012,7 @@ Teile (38):
 Tests (`werkzeuge/ci_tests.txt`, Thema simulator):
 
 - `werkzeuge/sim_push_ruhe_test.py` (Gruppe kern-4) – Simulator verbinden / trennen ist kein Stromausfall (4.17.1, Teil 639zzzzq): echter BatteryMonitor.tick + ups_events + Push-Weg - keine Pus…
+- `werkzeuge/ps5_bruecke_test.py` (Gruppe kern-4) – PS5-Brücke (simulator3d/beilagen/ps5_bruecke/, Vertrag docs/PS5_Bruecke_Schnittstelle.md, 19.12.2026) mit Attrappen-Fenster und -Pad, nur 1…
 - `werkzeuge/sim_kamera_zurueck_test.py` (Gruppe live) – Simulator aus: genau die Kamera-Liste von vorher, keine zweite «Pi camera 0», Selbstheilung (falsches picamera2, ein Öffnen pro Sensor)
 - `werkzeuge/bergkarte_test.py` (Gruppe daten) – «⛰ Bergtal-Karte» auf /karte (Teil 639zzzzzt, werkzeuge/bergkarte/paket.py - Paket = Eingabe (Orte, Höhen der Kacheln an Stichproben, gleic…
 - `werkzeuge/sim_intern_test.py` (Gruppe daten-3) – Simulator intern (gefälschtes Pi-Paket - holen, prüfen, auspacken, starten, beenden, zurück)
