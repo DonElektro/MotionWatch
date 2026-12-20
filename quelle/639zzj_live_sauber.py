@@ -3,7 +3,7 @@
 #@ Einstieg: LVK_JS (Knöpfe auf dem Live-Bild ab Werk versteckt, Antippen zeigt sie), LVK_MS, _help_lvk()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/ansichten_test.py, werkzeuge/erststart_test.py, werkzeuge/kamerawahl_test.py, werkzeuge/live_sauber_test.py,
+#@ Tests: werkzeuge/ansichten_test.py, werkzeuge/erststart_test.py, werkzeuge/kamerawahl_test.py, werkzeuge/live_sauber_test.py, werkzeuge/live_flacker_test.py,
 #@   werkzeuge/lupe_test.py, werkzeuge/untersuchen_test.py, werkzeuge/zeitfenster_test.py, live_sauber_selftest
 #@ Entscheide: das Live-Bild ist zu voll: Knöpfe und Kacheln ab Werk versteckt (Besitzer 10.11.2026)
 # ----------------------------------------------------------------------------
@@ -12,7 +12,7 @@
 #     🎯 Ansicht 639zv, ◫ Ansicht 536, ⛶ Vollbild, ☰ im kleinen Fenster) und die Kamera-Kacheln (#kw-row 639zzi, #v3-mini 639zv)
 #     sind unsichtbar. Im Vollbild ebenso ✕ / ⇆ / 🚜 oben rechts (#vo-exit, #vo-side, #vo-mv). «LIVE», «● REC» und der Name der
 #     Kamera unten (.vtag, #v3-tag) bleiben immer sichtbar; der Joystick (#lv-joy, #vo-ctl) bleibt, wie er ist.
-#   * Antippen des Bildes zeigt sie 4 s (LVK_MS); jede Berührung / Bedienung eines Knopfs oder einer Kachel startet die 4 s neu,
+#   * Antippen des Bildes zeigt sie 4 s (LVK_MS; ab 5.15: nochmals Antippen mit dem Finger blendet sie sofort aus, Besitzer 20.12.2026); jede Berührung / Bedienung eines Knopfs oder einer Kachel startet die 4 s neu,
 #     danach weich ausblenden (Opacity). Offen ist ein Menü / eine Liste («⋯ Kameras» #kw-menu, Ansicht #v3-menu / #lv-menu),
 #     «Untersuchen» (#unt-bar: Bereich wählen, läuft, Ergebnis; #unt-up), der Bearbeiten-Modus, die Schublade ☰, die
 #     Controller-Ansicht (body.pv-on) oder der Finger ist auf dem Joystick: nicht ausblenden, erst 4 s nach dem Schliessen / Ende.
@@ -118,7 +118,16 @@ body.lvc-auto #lv-tools :focus-visible,body.lvc-auto #kw-row :focus-visible{outl
     if (!auto) show(true); else if (!shown) holdTiles(true);
   }
   // a tap on the picture (click = after the finger is up: a hidden button at that spot does not get this tap)
-  vw.addEventListener("click", e => { if (!B.classList.contains("lvc-auto")) return; if (!inOv(e.target)) wake("tap"); });
+  // 5.15 (Besitzer 20.12.2026): tapping the picture again hides them at once (toggle) - only a finger / pen, not the mouse (PC: hover),
+  // not on the joystick, not while something is open (pinned)
+  let ptype = "";
+  vw.addEventListener("pointerdown", e => { ptype = e.pointerType || ""; }, true);
+  vw.addEventListener("click", e => {
+    if (!B.classList.contains("lvc-auto") || inOv(e.target)) return;
+    if (e.target.closest && e.target.closest(STICK)) return wake("stick");
+    if (shown && ptype && ptype !== "mouse" && e.detail > 0 && !pinned()) { why = "tap-off"; last = 0; show(false); return; }
+    wake("tap");
+  });
   // a hidden button never takes the first tap (pointer-events: none; this catches the rest, e.g. a click sent while fading)
   document.addEventListener("click", e => {
     if (B.classList.contains("lvc-auto") && !shown && e.isTrusted && e.detail > 0 && inOv(e.target) && !(e.target.closest && e.target.closest("#kw-menu, #v3-menu, #lv-menu"))) {
@@ -156,11 +165,11 @@ WEB_PAGE = WEB_PAGE.replace("</body>", LVK_JS.replace("/*LVKDE*/{}", json.dumps(
                             .replace("/*LVKMS*/4000", str(int(LVK_MS)), 1) + "</body>", 1)
 
 _HELP_LVK = {
-    "de": '<li><b>Sauberes Live-Bild:</b> Die Knöpfe auf dem Bild (🎮, 🔍, 📷, Ansicht, Vollbild) und die kleinen Kamera-Bilder sind versteckt. Bild antippen (PC: Maus darüber, Tastatur: Tab) = sie erscheinen für 4 Sekunden, jede Berührung verlängert; ist ein Menü, «Untersuchen» oder die Steuerung offen, bleiben sie. «LIVE» und der Kamera-Name bleiben immer. Immer zeigen: Einstellungen → Netzwerk &amp; Zugang → Web-Stream → «Knöpfe im Live-Bild immer zeigen» (nur in diesem Browser).</li>',
-    "en": '<li><b>Clean live picture:</b> the buttons on the picture (🎮, 🔍, 📷, view, full screen) and the small camera pictures are hidden. Tap the picture (PC: mouse over it, keyboard: Tab) = they show for 4 seconds, every touch adds time; while a menu, «Examine» or the control is open they stay. «LIVE» and the camera name always stay. Always show: Settings → Network &amp; access → Web stream → «Always show the buttons in the live picture» (only in this browser).</li>',
-    "fr": '<li><b>Image en direct dégagée :</b> les boutons sur l’image (🎮, 🔍, 📷, vue, plein écran) et les petites images des caméras sont masqués. Toucher l’image (PC : souris dessus, clavier : Tab) = ils s’affichent 4 secondes, chaque contact prolonge ; si un menu, « Examiner » ou la commande est ouvert, ils restent. « LIVE » et le nom de la caméra restent toujours. Toujours afficher : Réglages → Réseau &amp; accès → Flux web → « Toujours afficher les boutons dans l’image en direct » (seulement dans ce navigateur).</li>',
-    "it": '<li><b>Immagine dal vivo pulita:</b> i pulsanti sull’immagine (🎮, 🔍, 📷, vista, schermo intero) e le piccole immagini delle telecamere sono nascosti. Tocca l’immagine (PC: mouse sopra, tastiera: Tab) = appaiono per 4 secondi, ogni tocco prolunga; se un menu, «Esaminare» o il comando è aperto, restano. «LIVE» e il nome della telecamera restano sempre. Mostrare sempre: Impostazioni → Rete &amp; accesso → Stream web → «Mostra sempre i pulsanti nell’immagine dal vivo» (solo in questo browser).</li>',
-    "rm": '<li><b>Maletg live net:</b> ils buttuns sin il maletg (🎮, 🔍, 📷, vista, entir visur) e las pitschnas maletgs da las cameras èn zuppads. Tutgar il maletg (PC: mieur sur el, tastatura: Tab) = els cumparan per 4 secundas, mintga tutg prolunghescha; sch’in menu, «Examinar» u la direcziun è avert, restan els. «LIVE» ed il num da la camera restan adina. Adina mussar: Parameters → Rait &amp; access → Stream web → «Adina mussar ils buttuns en il maletg live» (mo en quest navigatur).</li>',
+    "de": '<li><b>Sauberes Live-Bild:</b> Die Knöpfe auf dem Bild (🎮, 🔍, 📷, Ansicht, Vollbild) und die kleinen Kamera-Bilder sind versteckt. Bild antippen (PC: Maus darüber, Tastatur: Tab) = sie erscheinen für 4 Sekunden, jede Berührung verlängert, nochmals ins Bild tippen = sofort weg; ist ein Menü, «Untersuchen» oder die Steuerung offen, bleiben sie. «LIVE» und der Kamera-Name bleiben immer. Immer zeigen: Einstellungen → Netzwerk &amp; Zugang → Web-Stream → «Knöpfe im Live-Bild immer zeigen» (nur in diesem Browser).</li>',
+    "en": '<li><b>Clean live picture:</b> the buttons on the picture (🎮, 🔍, 📷, view, full screen) and the small camera pictures are hidden. Tap the picture (PC: mouse over it, keyboard: Tab) = they show for 4 seconds, every touch adds time, tap the picture again = gone at once; while a menu, «Examine» or the control is open they stay. «LIVE» and the camera name always stay. Always show: Settings → Network &amp; access → Web stream → «Always show the buttons in the live picture» (only in this browser).</li>',
+    "fr": '<li><b>Image en direct dégagée :</b> les boutons sur l’image (🎮, 🔍, 📷, vue, plein écran) et les petites images des caméras sont masqués. Toucher l’image (PC : souris dessus, clavier : Tab) = ils s’affichent 4 secondes, chaque contact prolonge, toucher à nouveau l’image = masqués aussitôt ; si un menu, « Examiner » ou la commande est ouvert, ils restent. « LIVE » et le nom de la caméra restent toujours. Toujours afficher : Réglages → Réseau &amp; accès → Flux web → « Toujours afficher les boutons dans l’image en direct » (seulement dans ce navigateur).</li>',
+    "it": '<li><b>Immagine dal vivo pulita:</b> i pulsanti sull’immagine (🎮, 🔍, 📷, vista, schermo intero) e le piccole immagini delle telecamere sono nascosti. Tocca l’immagine (PC: mouse sopra, tastiera: Tab) = appaiono per 4 secondi, ogni tocco prolunga, toccare di nuovo l’immagine = spariscono subito; se un menu, «Esaminare» o il comando è aperto, restano. «LIVE» e il nome della telecamera restano sempre. Mostrare sempre: Impostazioni → Rete &amp; accesso → Stream web → «Mostra sempre i pulsanti nell’immagine dal vivo» (solo in questo browser).</li>',
+    "rm": '<li><b>Maletg live net:</b> ils buttuns sin il maletg (🎮, 🔍, 📷, vista, entir visur) e las pitschnas maletgs da las cameras èn zuppads. Tutgar il maletg (PC: mieur sur el, tastatura: Tab) = els cumparan per 4 secundas, mintga tutg prolunghescha, tutgar anc ina giada il maletg = davent immediat; sch’in menu, «Examinar» u la direcziun è avert, restan els. «LIVE» ed il num da la camera restan adina. Adina mussar: Parameters → Rait &amp; access → Stream web → «Adina mussar ils buttuns en il maletg live» (mo en quest navigatur).</li>',
 }
 
 
