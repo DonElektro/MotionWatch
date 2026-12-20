@@ -73,13 +73,13 @@ func build() -> void:
 	main.add_mesh(diff_bar, main.box(0.06, 0.05, 0.06), Vector3(0, -0.02, 0), metal, "stone")
 	var tm := _tire_mesh(lite)
 	var hub := CylinderMesh.new()
-	hub.top_radius = 0.075
-	hub.bottom_radius = 0.075
+	hub.top_radius = 0.06
+	hub.bottom_radius = 0.06
 	hub.height = W + 0.01
 	hub.radial_segments = 8 if lite else 14
 	hub.rings = 1
-	var lug: Mesh = main.box(W * 0.92, 0.026, 0.035)
-	var n_lug := 8 if lite else 14
+	var lug: Mesh = main.box(W * 0.8, 0.018, 0.026)
+	var n_lug := 10 if lite else 18
 	for sx in [-1.0, 1.0]:
 		var s := {"sx": sx, "wheels": [], "links": [], "spring": null, "diff": null}
 		for z in [ZF, ZM, ZR]:
@@ -92,7 +92,7 @@ func build() -> void:
 			main.add_mesh(spin, hub, Vector3.ZERO, metal, "stone", Vector3(0, 0, PI / 2))
 			for k in range(n_lug):                                   # Profil: einfache Stollen
 				var a := TAU * k / n_lug
-				main.add_mesh(spin, lug, Vector3(0, cos(a) * (R - 0.006), sin(a) * (R - 0.006)), tire, "stone", Vector3(a, 0, 0))
+				main.add_mesh(spin, lug, Vector3(0, cos(a) * (R - 0.01), sin(a) * (R - 0.01)), tire, "stone", Vector3(a, 0, 0))
 			s["wheels"].append({"node": wn, "spin": spin})
 		for i in range(5):                # Wippe vorne, Wippe hinten, Bogie vorne, Bogie hinten, Achse Bogie
 			s["links"].append(_link(metal, 0.045))
