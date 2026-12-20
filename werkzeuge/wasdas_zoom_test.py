@@ -9,8 +9,8 @@ Startet MoveEye ohne Fenster (Demo-Bild) mit zwei gespeicherten Alarmbildern und
      antippen = gross mit «✕» (Schliessen); ohne das Foto: aus dem gespeicherten Bild.
   B  ein grosser Rahmen (über einem Viertel des Bilds): kein Ausschnitt, die Karte wie bisher (Bild + Knöpfe).
   C  zuklappbar auf Live (Wunsch Besitzer 15.11.2026): ab Werk offen, Pfeil; antippen = zu, nur die Titelzeile mit der Zahl
-     der offenen Alarme; ein neuer Alarm klappt sie nicht auf (Zahl + 1); neu laden: bleibt zu; «⇕» Alle aufklappen / Alle
-     zuklappen / Meine Ansicht wirken auf die Karte (Bildschirmfotos waswar_offen.png / waswar_zu.png).
+     der offenen Alarme; ein neuer Alarm klappt sie nicht auf (Zahl + 1); neu laden: bleibt zu; Alle aufklappen / Alle
+     zuklappen / Meine Ansicht (MWB.fold – der Knopf «⇕» ist ab 20.12.2026 nicht mehr auf Live) wirken auf die Karte (Bildschirmfotos waswar_offen.png / waswar_zu.png).
 
   python3 werkzeuge/wasdas_zoom_test.py [--datei X.py] [--bilder ORDNER]   # Bildschirmfotos wasdas_zoom_*.png
 """
@@ -225,8 +225,8 @@ FALT = """() => { const d = document.querySelector('#alx-what details.aw'); if (
 
 
 def falt_menu(pg, k):
-    pg.locator("#mwb-fold").click(); pg.wait_for_timeout(200)
-    pg.locator("#all-" + k).click(); pg.wait_for_timeout(600)
+    """the fold function of 639o (owner 20.12.2026: no «⇕» on Live any more - MWB.fold stays)"""
+    pg.evaluate("k => MWB.fold(k)", k); pg.wait_for_timeout(600)
     return pg.evaluate(FALT)
 
 
@@ -262,11 +262,11 @@ def pruef_c(br, g, bilder):
     q = pg.evaluate(FALT)
     pruef(q and not q["open"], "C: neu laden – bleibt zu (%s)" % q)
     q = falt_menu(pg, "open")
-    pruef(q and q["open"], "C: «⇕» Alle aufklappen öffnet sie")
+    pruef(q and q["open"], "C: Alle aufklappen öffnet sie")
     q = falt_menu(pg, "close")
-    pruef(q and not q["open"], "C: «⇕» Alle zuklappen schliesst sie")
+    pruef(q and not q["open"], "C: Alle zuklappen schliesst sie")
     q = falt_menu(pg, "mine")
-    pruef(q and not q["open"], "C: «⇕» Meine Ansicht – so wie selbst gelassen (zu)")
+    pruef(q and not q["open"], "C: Meine Ansicht – so wie selbst gelassen (zu)")
     pg.locator("#alx-what summary").click(); pg.wait_for_timeout(1500)   # open again (also kept in «My view»)
     q = pg.evaluate(FALT)
     pruef(q and q["open"] and q["ls"] == "1", "C: wieder auf (%s)" % q)

@@ -6,8 +6,10 @@ Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone 13 u
      Unterreiter-Zeile – ohne Unterreiter rechts in der Statuszeile), kein waagrechtes Scrollen, alles in 390 px
   2. Einstellungen: der Knopf «🎓 Experte» / «Einfach» neben 🔍, aria-pressed, ein Tipp schaltet (dieselbe Speicherung /api/ui_simple)
   3. Seiten mit nur einer Ansicht (Live, Mehr): kein Knopf
-  4. Live: «⇕» öffnet Alle zuklappen · Meine Ansicht · Alle aufklappen (Nur Gruppen nicht als Zeile; langes Drücken auf
-     «Meine Ansicht» klappt nur die Gruppen auf)
+  4. Besitzer 20.12.2026: Live ohne «⇕» (die Statuszeile bekommt den Platz: am Handy 390 px mit dem ruhigen Chip-Satz
+     🛡 Aus · Blinki · ✓ · 💰 · 👁 steht «👁 1» in der ersten Zeile); auf Seiten mit Klappkarten (Schutz) öffnet «⇕» Alle zuklappen ·
+     Meine Ansicht · Alle aufklappen (Nur Gruppen nicht als Zeile; langes Drücken auf «Meine Ansicht» klappt nur die Gruppen auf);
+     Seiten ohne Klappkarten (Favoriten): kein «⇕» (ausgeblendet, nicht grau), kommt eine Klappkarte später dazu: «⇕» erscheint
   5. Einstellungen → Darstellung & Sprache → «Symbole»: Zustand farbig / schlicht, die eigene Seite schaltet (body.icplain)
   6. Anleitung «Tipps & Tricks»: der neue Absatz in Deutsch, Englisch (/help) und Französisch, Italienisch, Rätoromanisch (/i18n/<L>.js?h=1)
   7. Pi-Fenster (Ersatz-tkinter): der Knopf Einfach / Experte statt der Leiste, «Symbole» im Menü ☰
@@ -52,6 +54,55 @@ LAGE = """() => { const b = document.getElementById('mwbar'), m = document.getEl
           row: !!document.querySelector('header + #mwbar, main > #mwbar, body > #mwbar'), mode: vis(m) ? m.innerText.trim() : null, mlabel: m ? m.getAttribute('aria-label') : null, pressed: m ? m.getAttribute('aria-pressed') : null,
           fold: vis(f), find: !!(document.getElementById('ms-find') && document.getElementById('ms-find').parentNode === b),
           inside: !!(r && r.right <= innerWidth + 1 && r.left >= 0), doc: document.documentElement.scrollWidth, oldseg: !!document.querySelector('#mwbar .mwb-mode, #mwb-view')}; }"""
+
+
+# the fold cards that «⇕» folds (639o items(): not .inline, not in help / status cards; without the row groups that LK_AUF of this
+# test keeps open)
+KARTEN = ("[...document.querySelectorAll('main details:not(.inline)')].filter(d => d.getClientRects().length && !d.matches('#ms-list details.lkm')"
+          " && !d.closest('header,#mwbar,.pop,#viewmenu,#lv-menu,[role=dialog],.mwt-ov,#g2-tt,[data-mwb-skip]'))")
+# owner 20.12.2026: the calm chip set of his phone screenshot - 🛡 Aus · Blinki · ✓ · 💰 11 % · 👁 1 (the rest hidden for the test)
+RUHIG = """() => { window.CHIP_HOLD_MS = 0;
+  if (!document.getElementById('lt-ruhig')) { const st = document.createElement('style'); st.id = 'lt-ruhig';
+    st.textContent = 'header>.chips>.badge:not(#b-arm):not(#b-led):not(#b-ok):not(#b-ck):not(#b-view){display:none!important}'; document.head.appendChild(st); }
+  const ok = document.getElementById('b-ok'), v = document.getElementById('b-view'), ck = document.getElementById('b-ck');
+  if (ok) { ok.hidden = false; ok.classList.remove('vh'); if (ok.textContent !== '✓ alles ok') ok.textContent = '✓ alles ok'; }
+  if (v && (v.hidden || v.classList.contains('vh'))) { v.hidden = false; v.classList.remove('vh'); v.textContent = '👁 1'; }   // (the test itself watches: «👁 1» of the page)
+  if (ck) { ck.hidden = false; ck.classList.remove('vh'); }
+  if (ck && !ck.querySelector('.ck-n')) { ck.className = 'badge ck-y'; ck.textContent = '💰';
+    const n = document.createElement('span'), m = document.createElement('i'), f = document.createElement('b');
+    n.className = 'ck-n'; n.textContent = '\u202f11\u202f%'; m.className = 'ck-mb'; f.style.width = '11%'; m.appendChild(f); ck.append(n, m); }
+  if (window.mwChipPass) mwChipPass();
+  const top = id => { const e = document.getElementById(id); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top) : null; };
+  return {arm: top('b-arm'), view: top('b-view'), ck: top('b-ck'), armTxt: (document.getElementById('b-arm') || {}).textContent,
+          bar: !!document.getElementById('mwbar') && getComputedStyle(document.getElementById('mwbar')).display !== 'none',
+          pr: getComputedStyle(document.querySelector('header>.chips')).paddingRight, sw: document.documentElement.scrollWidth}; }"""
+
+
+def ruhig(pg, base, a):
+    """owner 20.12.2026: Live at 390 px, the status chips open, protection off - «👁 1» in the first line (no ⇕ any more)"""
+    pg.on("dialog", lambda d: d.accept())
+    weg = "() => ['g2-ov','g2-spot','g2-bub','gd-card'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); })"
+    aus = lambda: "Aus" in (pg.evaluate("() => (document.getElementById('b-arm') || {}).textContent || ''") or "")
+    geschaltet = False
+    if not aus():
+        pg.evaluate("() => document.getElementById('b-arm').click()"); geschaltet = True
+        for _ in range(20):
+            if aus():
+                break
+            pg.wait_for_timeout(250)
+    pg.evaluate("() => { localStorage.setItem('mw-hdr-chips', '1'); localStorage.setItem('mw-hdr-sum', '1'); }")
+    pg.reload(wait_until="domcontentloaded"); pg.wait_for_timeout(3500); pg.evaluate(weg)
+    r = None
+    for _ in range(4):
+        r = pg.evaluate(RUHIG); pg.wait_for_timeout(300)
+    r = pg.evaluate(RUHIG)
+    pruef("Aus" in (r["armTxt"] or "") and r["view"] is not None and r["ck"] is not None and abs(r["view"] - r["arm"]) <= 6 and abs(r["ck"] - r["arm"]) <= 6 and not r["bar"] and r["sw"] <= 391,
+          "Handy Live 390 px (🛡 Aus · Blinki · ✓ alles ok · 💰 11 %% · 👁 1): «👁 1» in der ersten Zeile, kein ⇕ (%s)" % r)
+    if a.bilder:
+        pg.screenshot(path=os.path.join(a.bilder, "leiste_handy_live_ruhig.png"), clip={"x": 0, "y": 0, "width": 390, "height": 330})
+    pg.evaluate("() => { const s = document.getElementById('lt-ruhig'); if (s) s.remove(); localStorage.setItem('mw-hdr-sum', '0'); }")
+    if geschaltet:                                           # back as before (the protection on again)
+        pg.evaluate("() => document.getElementById('b-arm').click()"); pg.wait_for_timeout(500)
 
 
 def teil_fenster(datei):
@@ -176,24 +227,46 @@ def main():
                 st = pg.evaluate("() => document.querySelector('#ms-list .mi[data-ms=\"#mwb-icons-card\"] .ms-st').textContent")
                 pruef(st == "schlicht", "%s: die Zeile zeigt «schlicht»" % name)
                 pg.evaluate("() => MWB.setIcons('color')")
-                # 4. Live: ⇕
+                # 4. Live: no ⇕ (owner 20.12.2026)
                 pg.goto(base + "/", wait_until="domcontentloaded"); pg.wait_for_timeout(3500)
                 pg.evaluate("() => ['g2-ov','g2-spot','g2-bub','gd-card'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); })")
                 l = pg.evaluate(LAGE)
-                pruef(l["fold"], "%s Live: «⇕» da (%s)" % (name, l))
-                pg.click("#mwb-fold"); pg.wait_for_timeout(400)
-                m = pg.evaluate("() => [...document.querySelectorAll('#mwb-vpop button')].filter(b => !b.hidden).map(b => b.id)")
-                pruef(m == ["all-close", "all-mine", "all-open"], "%s Live: Alle zuklappen · Meine Ansicht · Alle aufklappen (%s)" % (name, m))
+                pruef(not l["fold"] and l["doc"] <= (391 if name == "handy" else 1281), "%s Live: kein «⇕» (Besitzer 20.12.2026) (%s)" % (name, l))
                 if a.bilder:
                     pg.screenshot(path=os.path.join(a.bilder, "leiste_%s_live.png" % name))
+                if name == "handy":
+                    ruhig(pg, base, a)
+                # 4b. a page with fold cards: ⇕ with the fold buttons
+                pg.goto(base + "/protect", wait_until="domcontentloaded"); pg.wait_for_timeout(3500)
+                pg.evaluate("() => ['g2-ov','g2-spot','g2-bub','gd-card'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); })")
+                l = pg.evaluate(LAGE)
+                pruef(l["fold"] and l["inside"], "%s Schutz (Klappkarten): «⇕» da (%s)" % (name, l))
+                pg.click("#mwb-fold"); pg.wait_for_timeout(400)
+                m = pg.evaluate("() => [...document.querySelectorAll('#mwb-vpop button')].filter(b => !b.hidden).map(b => b.id)")
+                pruef(m == ["all-close", "all-mine", "all-open"], "%s Schutz: Alle zuklappen · Meine Ansicht · Alle aufklappen (%s)" % (name, m))
+                sicht = pg.evaluate("""() => ['all-close', 'all-mine', 'all-open'].map(i => { const b = document.getElementById(i), r = b.getBoundingClientRect(),
+                    x = r.left + r.width / 2, y = r.top + r.height / 2; return x >= 0 && x <= innerWidth && y >= 0 && y <= innerHeight && b.contains(document.elementFromPoint(x, y)); })""")
+                pruef(all(sicht), "%s Schutz: das Menü ist ganz zu sehen, nicht von der Unterreiter-Zeile abgeschnitten (%s)" % (name, sicht))
+                if a.bilder:
+                    pg.screenshot(path=os.path.join(a.bilder, "leiste_%s_schutz.png" % name))
                 pg.click("#all-close"); pg.wait_for_timeout(500)
-                op_ = pg.evaluate("() => [...document.querySelectorAll('main details:not(#g2-tt)')].filter(d => d.getClientRects().length).map(d => d.open)")
-                pruef(op_ and not any(op_), "%s Live: «Alle zuklappen» klappt zu (%s)" % (name, op_))
+                op_ = pg.evaluate(KARTEN + ".map(d => d.open)")
+                pruef(op_ and not any(op_), "%s Schutz: «Alle zuklappen» klappt zu (%s)" % (name, op_))
                 pg.click("#mwb-fold"); pg.wait_for_timeout(300)
                 b = pg.locator("#all-mine").bounding_box()
                 pg.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2); pg.mouse.down(); pg.wait_for_timeout(900); pg.mouse.up(); pg.wait_for_timeout(500)
-                tops = pg.evaluate("""() => [...document.querySelectorAll('main details:not(#g2-tt)')].filter(d => d.getClientRects().length && !d.parentElement.closest('details')).map(d => d.open)""")
-                pruef(tops and all(tops), "%s Live: langes Drücken auf «Meine Ansicht» = die Gruppen offen (%s)" % (name, tops))
+                tops = pg.evaluate(KARTEN + ".filter(d => !d.parentElement.closest('details')).map(d => d.open)")
+                pruef(tops and all(tops), "%s Schutz: langes Drücken auf «Meine Ansicht» = die Gruppen offen (%s)" % (name, tops))
+                pg.evaluate("() => MWB.fold('mine')")
+                # 4c. a page without fold cards: no ⇕ (gone, not grey) - and it comes when a fold card comes later (no new load)
+                pg.goto(base + "/fav", wait_until="domcontentloaded"); pg.wait_for_timeout(3000)
+                pruef(not pg.evaluate(LAGE)["fold"], "%s Favoriten (nichts zum Klappen): kein «⇕»" % name)
+                pg.evaluate("""() => { const h = [...document.querySelectorAll('main div')].find(e => e.getClientRects().length && getComputedStyle(e).display === 'block') || document.querySelector('main');
+                    const d = document.createElement('details'); d.id = 'lt-spaet'; d.innerHTML = '<summary>Test</summary>x'; h.appendChild(d); }""")
+                pg.wait_for_timeout(1000)
+                pruef(pg.evaluate(LAGE)["fold"], "%s Favoriten: eine Klappkarte kommt später dazu – «⇕» erscheint" % name)
+                pg.evaluate("() => document.getElementById('lt-spaet').remove()"); pg.wait_for_timeout(1000)
+                pruef(not pg.evaluate(LAGE)["fold"], "%s Favoriten: Klappkarte wieder weg – «⇕» wieder ausgeblendet" % name)
                 pruef(not jsf, "%s: keine JavaScript-Fehler %s" % (name, jsf[:3]))
                 ctx.close()
             br.close()

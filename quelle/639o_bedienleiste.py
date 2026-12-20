@@ -1,10 +1,10 @@
 #@ MoveEye – Teil 639o: Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seite mit Reitern): Kopf – Reiterzeile und Statuszeile einzeln einklappbar (Griff, roter Punkt bei Warnungen, pro Gerät gemerkt); Leiste unter den Reitern – Einfach / Experte · Symbole farbig / schlicht · Beim Start: Nur Gruppen · Alle zuklappen / Meine Ansicht (639r; lange drücken: Nur Gruppen) / Alle aufklappen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS (Seiten-Tempo 18.12.2026: items() fragt jeden Elternteil nur einmal – shown(x, memo)), MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
+#@ Einstieg: _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS (paintVw(): «⇕» nur ohne Live und mit Klappkarten, Beobachter für spätere Karten 20.12.2026; Seiten-Tempo 18.12.2026: items() fragt jeden Elternteil nur einmal – shown(x, memo)), MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/joystick_klappen_test.py, werkzeuge/leiste_test.py, werkzeuge/kopf_chip_test.py, _mwb_selftest, werkzeuge/lange_seiten_klappen_test.py, werkzeuge/seiten_tempo_test.py
-#@ Entscheide: Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026); Statusleiste: ein Klappknopf, zugeklappt mit Zustand, offen ohne Doppel (Besitzer 12.12.2026)
+#@ Tests: werkzeuge/joystick_klappen_test.py, werkzeuge/leiste_test.py, werkzeuge/kopf_chip_test.py, _mwb_selftest, werkzeuge/lange_seiten_klappen_test.py, werkzeuge/seiten_tempo_test.py, werkzeuge/wasdas_zoom_test.py
+#@ Entscheide: Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026); Statusleiste: ein Klappknopf, zugeklappt mit Zustand, offen ohne Doppel (Besitzer 12.12.2026); «⇕» nicht mehr auf Live (Statuszeile bekommt den Platz, «👁 1» in der ersten Zeile), dafür auf jeder anderen Seite mit Klappkarten, ohne Klappkarten ausgeblendet statt grau – auch wenn Karten später kommen (Besitzer 20.12.2026)
 # Besitzer (31.10.2026, Screenshots iPad): «Kopfbereich einklappbar, beide Teile einzeln» und «eine einheitliche Bedienleiste oben auf jeder Seite»
 # (bisher nur in Einstellungen: Suche mit drei Knöpfen, darunter Einfach / Experte, Symbole, Beim Start). Der Baustein kommt über
 # render_page() auf JEDE Seite mit Reitern (nav.nav); die Seite kann ihn über window.MWB_PAGE anpassen:
@@ -12,7 +12,7 @@
 #   simple(on)   -> eigene Umschaltung (sonst: speichern und neu laden)
 #   (3.23: der Schalter «Beim Start: Nur Gruppen» ist entfernt - der Start ist «Meine Ansicht»)
 # Die drei Klapp-Knöpfe wirken auf alle sichtbaren Klappkarten der Seite (<details>, dazu die Karten der Simulator-Steuerung
-# .sc-card / .sc-sub; ohne Hilfe- und Statuskarten: #g2-tt, [data-mwb-skip]); «Nur Gruppen» = oberste Karten offen, die Themen darin zu. Keine Klappkarten: grau. Gleiche Ids wie früher
+# .sc-card / .sc-sub; ohne Hilfe- und Statuskarten: #g2-tt, [data-mwb-skip]); «Nur Gruppen» = oberste Karten offen, die Themen darin zu. Keine Klappkarten: «⇕» ausgeblendet; auf Live nie (Besitzer 20.12.2026). Gleiche Ids wie früher
 # (#all-close, #all-groups, #all-open, #start-groups), damit Hilfe, Rundgang und Bildschirmleser sie weiter finden.
 # Simulator (Godot): derselbe Baustein in scripts/bedienleiste.gd; Pi-Fenster: App._mwbar() in 570.
 
@@ -98,6 +98,8 @@ header>nav.subnav:has(>#mwbar){align-items:center;overflow-x:auto;scrollbar-widt
 header>nav.subnav>#mwbar{position:sticky;right:0;z-index:2;background:var(--hdr,var(--bg));padding-left:.4rem;box-shadow:-10px 0 10px -6px var(--hdr,var(--bg))}#mwbar>.mwb-mt[hidden],#mwbar .mwb-vw[hidden]{display:none}
 #mwbar .mwb-vbtn{min-width:2.4rem;justify-content:center;padding:0 .55rem!important}
 header>.chips>#mwbar{order:99}
+/* owner 20.12.2026: nothing to show in the tools (Live: no «⇕», no toggle) - no empty piece that takes room in the status line */
+#mwbar:not(:has(>:not([hidden]))){display:none}
 #mwbar>.mwb-mt{display:inline-flex;align-items:center;gap:.35rem}#mwbar>.mwb-mt:not(.is) .ic{display:none}
 /* in the header row (no sub-tabs, no status line: Sim) only the symbol - the row has no room for a word */
 .hdr-ctl>#mwbar.inctl{order:-1;margin:0!important;gap:0;padding:0;flex:none}
@@ -166,7 +168,8 @@ header>.chips>#mwbar{order:99}
   .mwb-sum .mws-ch{display:none}                                       /* 4.77: the one fold knob (#mwb-g-chips) - no second arrow */
   /* 4.77 (owner 12.12.2026): open = only the chips, no line on top that repeats them; the knob ▴ first in the same line, ⇕ right of it */
   body.mwb-sum-open header>.chips>.mwb-sum{display:none!important}
-  body.mwb-sum-open header>.chips:has(>.mwb-sum):has(>#mwbar){position:relative;padding-right:calc(var(--mwb-w,2.75rem) + .4rem);box-sizing:border-box}
+  /* owner 20.12.2026: the room on the right only while the tools show something (Live: no «⇕» - the chips get the room, «👁 1» in line 1) */
+  body.mwb-sum-open header>.chips:has(>.mwb-sum):has(>#mwbar:has(>:not([hidden]))){position:relative;padding-right:calc(var(--mwb-w,2.75rem) + .4rem);box-sizing:border-box}
   body.mwb-sum-open header>.chips:has(>.mwb-sum)>#mwbar{position:absolute;right:0;top:0;margin:0}
   /* 4.77: open in ONE line where it fits (calm: 🛡 · Blinki · ✓ · 💰 · 👁 at 390 px) - a bit tighter, wraps only when too narrow */
   body.mwb-sum-open header>.chips:has(>.mwb-sum){column-gap:3px}
@@ -300,7 +303,9 @@ MWB_JS = r"""<script>
     paintSum();
   }
   // ---- 2. the tools at the right end of the sub-tab row (4.x, owner: the bar under the tabs is gone - one row less) ----
-  // Simple / Expert = ONE small toggle (same storage and logic: /api/ui_simple per page); Live: «⇕» with the fold buttons;
+  // Simple / Expert = ONE small toggle (same storage and logic: /api/ui_simple per page); «⇕» with the fold buttons on every page
+  // with fold cards - NOT on Live (owner 20.12.2026: the status line gets the room, «👁 1» stays in the first line) and gone (not grey)
+  // where nothing folds (paintVw, also when cards come later: the observer under state());
   // «Symbols coloured / plain» = a row in Einstellungen → «Darstellung & Sprache» (the card #mwb-icons-card, 639zzzg).
   // Where a page has no sub-tabs: the right end of the status line (the nearest row on top).
   const bar = E("span", "mwb-tools"); bar.id = "mwbar"; bar.setAttribute("role", "toolbar");
@@ -324,7 +329,18 @@ MWB_JS = r"""<script>
   const vp = E("div", "mwb-vpop"); vp.id = "mwb-vpop"; vp.hidden = true; vp.setAttribute("role", "menu");
   vp.append(fd);
   function closeView() { vp.hidden = true; vb.setAttribute("aria-expanded", "false"); }
-  vb.onclick = e => { e.stopPropagation(); const open = vp.hidden; vp.hidden = !open; vb.setAttribute("aria-expanded", open ? "true" : "false"); if (open) state(); };
+  // owner 20.12.2026 («⇕» moves from Live to the pages with sub-tabs): the sub-tab row scrolls sideways (overflow) and would cut the
+  // menu off - there it is placed «fixed» under the button (the header is its frame: backdrop-filter), inside the screen
+  function placeView() {
+    const S = vp.style; S.position = S.top = S.left = S.right = "";
+    if (!bar.parentNode || !bar.parentNode.matches || !bar.parentNode.matches("nav.subnav")) return;
+    S.position = "fixed"; S.top = "0px"; S.left = "0px"; S.right = "auto";
+    const o = vp.getBoundingClientRect(), r = vb.getBoundingClientRect(), w = o.width;
+    S.top = Math.round(r.bottom + 6 - o.top) + "px";
+    S.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) - o.left) + "px";
+  }
+  addEventListener("resize", () => { if (!vp.hidden) placeView(); });
+  vb.onclick = e => { e.stopPropagation(); const open = vp.hidden; vp.hidden = !open; vb.setAttribute("aria-expanded", open ? "true" : "false"); if (open) { placeView(); state(); } };
   document.addEventListener("click", e => { if (!vp.hidden && !vp.contains(e.target) && !vb.contains(e.target)) closeView(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !vp.hidden) { closeView(); vb.focus(); } });
   (function () { const b = FB.mine; let tm = 0;                     // long press (touch / mouse) or right click: «Groups only»
@@ -335,8 +351,13 @@ MWB_JS = r"""<script>
   const vw = E("span", "mwb-vw"); vw.append(vb, vp);
   const isLive = () => (B.dataset.tab || "") === "live" || (window.MWB_SEITE || "") === "live";
   bar.append(mt, vw);
+  let hasFold = false;                                         // state(): the page has fold cards that can be seen
+  function paintVw() {                                         // owner 20.12.2026: «⇕» not on Live; gone where nothing folds
+    const h = isLive() || !hasFold;
+    if (vw.hidden !== h) { vw.hidden = h; if (h) closeView(); }
+  }
   function placeTools() {                                      // the sub-tab row - else the status line; the 🔍 of the page joins (639zzzg)
-    vw.hidden = !isLive();
+    paintVw();
     // no sub-tabs, no status line (Sim): the first button of the header row on top (on a phone only «🎓»)
     const ctl = H.querySelector(":scope > .hdr-ctl.mwk") || [...H.querySelectorAll(":scope > .hdr-ctl")].find(x => x.getClientRects().length), host = H.querySelector(":scope > nav.subnav") || H.querySelector(":scope > .chips");
     if (host) { if (bar.parentNode !== host) host.appendChild(bar); bar.classList.remove("inctl"); return; }
@@ -475,8 +496,17 @@ MWB_JS = r"""<script>
       b.disabled = !its.length; b.title = its.length ? tr(b.dataset.k) : tr("Nothing to fold on this page");
       b.setAttribute("aria-label", tr(b.dataset.k)); });
     if (its.length) paintMine();
+    hasFold = its.length > 0; paintVw();
   }
   const later = () => { if (!stRaf) stRaf = requestAnimationFrame(state); };
+  // owner 20.12.2026: fold cards that come later (a sub page opens without a new load, a page builds its cards late) show «⇕» -
+  // only changes that touch a fold card count (the status texts of the rows change often), bundled 300 ms; Live: no «⇕» at all
+  const FOLDS = "details,.sc-card,.sc-sub"; let foldT = 0;
+  const touchesFold = n => n && n.nodeType === 1 && (n.matches(FOLDS) || !!n.querySelector(FOLDS));
+  new MutationObserver(ms => { if (foldT || isLive()) return;
+    if (ms.some(m => m.type === "attributes" ? touchesFold(m.target) : [...m.addedNodes, ...m.removedNodes].some(touchesFold)))
+      foldT = setTimeout(() => { foldT = 0; later(); }, 300); })
+    .observe(document.querySelector("main") || B, {subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "class", "style"]});
   document.addEventListener("toggle", e => { if (e.target.tagName === "DETAILS") later(); }, true);
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".sc-hd,.sc-sh")) setTimeout(later, 0); }, true);
   new MutationObserver(() => { later(); paintGrips(); paintSimple(); if (pageId() !== MINE.page) mineLoad(); }).observe(B, {attributes: true, attributeFilter: ["data-tab"]});
@@ -508,14 +538,14 @@ MWB_HELP = {
            "zugeklappt → kompakt → offen → zugeklappt, am PC zu ↔ offen. Jedes Gerät merkt sich das selbst. Zugeklappt zeigt die Zeile "
            "trotzdem 🛡 den Schutz-Zustand, einen Punkt (grün alles ok, gelb Hinweis, rot Problem – bei Alarm oder Fehler mit Kurzinfo) und 💰 das Guthaben. Rechts in der Zeile mit "
            "den Unterreitern, neben 🔍, wechselt der Knopf «🎓 Experte» / «Einfach» die Ansicht der Seite (Seiten mit nur einer Ansicht haben "
-           "ihn nicht). Auf Live öffnet «⇕» Alle zuklappen · Meine Ansicht · Alle aufklappen – lange auf «Meine Ansicht» drücken öffnet nur die "
+           "ihn nicht). Auf Seiten mit Klappkarten (nicht auf Live, dort hat die Statuszeile den Platz) öffnet «⇕» Alle zuklappen · Meine Ansicht · Alle aufklappen – lange auf «Meine Ansicht» drücken öffnet nur die "
            "Gruppen. Symbole farbig oder schlicht: Einstellungen → Darstellung &amp; Sprache → Symbole. Auf dem Handy stehen die Status-Chips "
            "in einer Zeile: Schutz-Zustand, das Wichtigste und der Akku – antippen zeigt alle Werte.</p>"),
     "en": ("<p><b>▴ Fold the header, Simple / Expert and the view:</b> fold the tabs with the small "
            "arrow ▴ on the left and open them again with ▾. The status line has one fold knob, always first in its row: on a phone folded → "
            "compact → open → folded, on a PC folded ↔ open. Every device remembers it by itself. Folded, the line still shows 🛡 the protection "
            "state, a dot (green all ok, yellow a hint, red a problem - with a short note on an alarm or error) and 💰 the credit. At the right end of the row with the sub-tabs, next to "
-           "🔍, the button «🎓 Expert» / «Simple» switches the view of the page (pages with only one view do not have it). On Live, «⇕» opens "
+           "🔍, the button «🎓 Expert» / «Simple» switches the view of the page (pages with only one view do not have it). On pages with fold cards (not on Live - there the status line has the room), «⇕» opens "
            "Collapse all · My view · Expand all - a long press on «My view» opens only the groups. Symbols coloured or plain: Settings → "
            "Display &amp; language → Symbols. On a phone the status chips are one line: the protection state, the most important thing and "
            "the battery - a tap shows all values.</p>"),
@@ -524,7 +554,7 @@ MWB_HELP = {
            "repliée → compacte → ouverte → repliée, sur le PC repliée ↔ ouverte. Chaque appareil s’en souvient. Repliée, la ligne montre quand même "
            "🛡 l’état de la protection, un point (vert tout va bien, jaune un avis, rouge un problème – avec une courte info en cas d’alarme ou d’erreur) et 💰 le crédit. À droite de la ligne des "
            "sous-onglets, à côté de 🔍, le bouton «🎓 Expert» / «Simple» change la vue de la page (les pages avec une seule vue ne l’ont pas). "
-           "Sur Direct, «⇕» ouvre Tout replier · Ma vue · Tout déplier – un appui long sur «Ma vue» n’ouvre que les groupes. Symboles en "
+           "Sur les pages avec des cartes repliables (pas sur Direct, où la ligne d’état a la place), «⇕» ouvre Tout replier · Ma vue · Tout déplier – un appui long sur «Ma vue» n’ouvre que les groupes. Symboles en "
            "couleur ou simples : Réglages → Affichage et langue → Symboles. Sur le téléphone, les puces d’état tiennent sur une ligne : l’état "
            "de la protection, l’essentiel et la batterie – toucher montre toutes les valeurs.</p>"),
     "it": ("<p><b>▴ Comprimere l’intestazione, Semplice / Esperto e la vista:</b> comprimi le schede con "
@@ -532,7 +562,7 @@ MWB_HELP = {
            "telefono compressa → compatta → aperta → compressa, sul PC compressa ↔ aperta. Ogni dispositivo se lo ricorda. Compressa, la riga mostra "
            "comunque 🛡 lo stato della protezione, un punto (verde tutto ok, giallo un avviso, rosso un problema – con una breve info in caso di allarme o errore) e 💰 il credito. A destra nella riga "
            "delle sotto-schede, accanto a 🔍, il pulsante «🎓 Esperto» / «Semplice» cambia la vista della pagina (le pagine con una sola vista "
-           "non l’hanno). Su Live, «⇕» apre Comprimi tutto · La mia vista · Espandi tutto – una pressione lunga su «La mia vista» apre solo i "
+           "non l’hanno). Sulle pagine con schede richiudibili (non su Live, dove la riga di stato ha lo spazio), «⇕» apre Comprimi tutto · La mia vista · Espandi tutto – una pressione lunga su «La mia vista» apre solo i "
            "gruppi. Simboli a colori o semplici: Impostazioni → Aspetto e lingua → Simboli. Sul telefono i chip di stato stanno su una riga: "
            "stato della protezione, la cosa più importante e la batteria – toccare mostra tutti i valori.</p>"),
     "rm": ("<p><b>▴ Zuppentar il chau, Simpel / Expert e la vista:</b> zuppenta ils registers cun la "
@@ -541,7 +571,7 @@ MWB_HELP = {
            "Zuppentada mussa la lingia tuttina 🛡 il stadi da la protecziun, in punct (verd tut ok, mellen in avis, cotschen in problem – cun ina curta "
            "infurmaziun tar in alarm u sbagl) e 💰 il credit. A "
            "dretga en la lingia dals sutregisters, sper 🔍, mida il buttun «🎓 Expert» / «Simpel» la vista da la pagina (paginas cun mo ina "
-           "vista n’han betg el). Sin Live avra «⇕» Zuppentar tut · Mia vista · Avrir tut – smatgar ditg sin «Mia vista» avra mo las gruppas. "
+           "vista n’han betg el). Sin paginas cun cartas da zuppentar (betg sin Live, là ha la lingia da status la plazza) avra «⇕» Zuppentar tut · Mia vista · Avrir tut – smatgar ditg sin «Mia vista» avra mo las gruppas. "
            "Simbols colurads u simpels: Parameters → Preschentaziun e lingua → Simbols. Sin il telefonin stattan ils chips da status en ina "
            "lingia: il stadi da la protecziun, il pli impurtant e l’accu – tutgar mussa tut las valurs.</p>"),
 }
@@ -598,6 +628,9 @@ def _mwb_selftest():
     for k in ('id = "mwb-mode"', 'id = "mwb-fold"', 'id = "mwb-vpop"', '"groups", "Groups only"', 'icCard.id = "mwb-icons-card"', 'SUM.id = "mwb-sum"', "mw-hdr-sum",
               'setAttribute("aria-pressed"'):
         assert k in MWB_JS, "639o (4.x, one row less): toggle / ⇕ / symbols card / status line: " + k
+    for k in ("const h = isLive() || !hasFold;", "hasFold = its.length > 0; paintVw();", "#mwbar:not(:has(>:not([hidden]))){display:none}",
+              ":has(>#mwbar:has(>:not([hidden]))){position:relative;padding-right:", "function placeView()"):
+        assert k in MWB_JS + MWB_CSS, "639o (owner 20.12.2026): «⇕» not on Live, gone where nothing folds: " + k
 
 
 SELFTEST_EXTRA.append(("Header folds and bar (639o)", _mwb_selftest))

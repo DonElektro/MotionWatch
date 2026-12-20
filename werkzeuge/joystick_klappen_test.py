@@ -8,8 +8,9 @@ Startet MoveEye ohne Fenster mit der Demo (eigener Datenordner, synthetisches Bi
      «📍＋ Wegpunkt» darin; Schnellschalter und «⚙ Einstellungen» ausserhalb.
   2. Zuklappen: nur die Zeile (mit Pan / Tilt klein), Schnellschalter und «Einstellungen» bleiben sichtbar.
   3. Neu laden: bleibt zu («mw-open:headctl»); Aufklappen: wieder da, nach dem Neuladen offen.
-  4. ⇕ «Alle zuklappen» / «Alle aufklappen» (639o) nehmen die Zeile mit, ohne den eigenen Stand zu ändern; «Meine Ansicht»
-     bringt ihn zurück und bleibt aktiv; der erste Besuch («Nur Gruppen» von 639r) klappt sie nicht zu.
+  4. «Alle zuklappen» / «Alle aufklappen» (639o, per Skript – der Knopf ⇕ ist ab 20.12.2026 nicht mehr auf Live) nehmen die Zeile
+     mit, ohne den eigenen Stand zu ändern; «Meine Ansicht» bringt ihn zurück und bleibt aktiv; der erste Besuch («Nur Gruppen»
+     von 639r) klappt sie nicht zu. Live zeigt keinen Knopf ⇕ (Besitzer 20.12.2026).
   5. PC quer: der Stick im Bild (#lv-joy) bleibt, auch wenn die Zeile zu ist.
   6. Joystick «Nie»: keine Zeile, kein leerer Platz.
   7. Servos (PCA9685 im Zustand vorgetäuscht, Joystick «Automatisch»): die «⏹ Stopp»-Zeile (Teil 541) klappt nie mit ein -
@@ -166,12 +167,16 @@ def foto(pg, a, name):
 
 
 def falten(pg, k):
-    """⇕ menu of 639o: close / mine / open."""
-    pg.evaluate("() => { const b = document.getElementById('mwb-fold'); if (b) b.click(); }")
-    pg.wait_for_timeout(200)
+    """the fold buttons of 639o (close / mine / open) - owner 20.12.2026: «⇕» is not shown on Live any more; the buttons stay in the
+    page (hidden) and a click by script still folds, so 536 (the row «Kopf steuern» follows them) is still tested"""
     ok = pg.evaluate("k => { const b = document.getElementById('all-' + k); if (!b) return false; b.click(); return true; }", k)
     pg.wait_for_timeout(500)
     return ok
+
+
+def kein_knopf(pg):
+    """owner 20.12.2026: Live has no «⇕» (the status line gets the room)"""
+    return pg.evaluate("() => { const v = document.querySelector('#mwbar .mwb-vw'); return !v || v.hidden || !v.getClientRects().length; }")
 
 
 def gemeinsam(pg, base, a, pruef, wo, tippen):
@@ -203,6 +208,7 @@ def gemeinsam(pg, base, a, pruef, wo, tippen):
     z = pg.evaluate(ZUSTAND)
     pruef(z["offen"] and z["gespeichert"] == "1", "%s: nach dem Neuladen offen (%s)" % (wo, z))
     # 639o: «Alle zuklappen» / «Alle aufklappen» / «Meine Ansicht»
+    pruef(kein_knopf(pg), "%s: Live ohne Knopf ⇕ (Besitzer 20.12.2026)" % wo)
     if falten(pg, "close"):
         pg.evaluate("() => { const c = document.querySelector('details[data-view=controls]'); if (c) c.open = true; }"); pg.wait_for_timeout(200)
         z = pg.evaluate(ZUSTAND)
@@ -220,10 +226,10 @@ def gemeinsam(pg, base, a, pruef, wo, tippen):
         pruef(mine and z["da"] and z["offen"], "%s: «Meine Ansicht» geht weiter (%s, aktiv %s)" % (wo, z, mine))
         tippen("#lv-hc > summary"); pg.wait_for_timeout(400)
         z = pg.evaluate(ZUSTAND)
-        pruef(not z["offen"] and z["gespeichert"] == "0", "%s: nach dem ⇕-Menü merkt ein Tipp wieder (%s)" % (wo, z))
+        pruef(not z["offen"] and z["gespeichert"] == "0", "%s: nach «Alle zuklappen / aufklappen» merkt ein Tipp wieder (%s)" % (wo, z))
         tippen("#lv-hc > summary"); pg.wait_for_timeout(400)
     else:
-        pruef(False, "%s: ⇕-Menü «Alle zuklappen» nicht gefunden" % wo)
+        pruef(False, "%s: Knopf «Alle zuklappen» (639o) nicht gefunden" % wo)
     return z
 
 
