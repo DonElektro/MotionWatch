@@ -8,7 +8,7 @@ Netzwerk-Kamera, kein Weitwinkel / Wärmebild = Kacheln wie auf dem Bildschirmfo
   1. Start: Knöpfe (#lv-tools) und Kacheln (#kw-row) unsichtbar und ohne Berührung, «LIVE» sichtbar; versteckte Kacheln holen
      keine Bilder (data-hold).
   2. Tipp genau auf die Stelle des versteckten Vollbild-Knopfs: zeigt nur (kein Vollbild); der zweite Tipp dort wirkt.
-  3. Gezeigt 4 s; ein Tipp auf eine Kachel nach 3 s startet die 4 s neu; nach 5 s Ruhe weg (weich).
+  3. Gezeigt 4 s; ein Tipp auf eine Kachel nach ~2 s startet die 4 s neu; danach weg (weich).
   4. «⋯ Kameras» offen bzw. «🔍 Untersuchen» offen: bleiben sichtbar; der Tipp ins Bild beim Untersuchen wählt den Bereich.
   5. Vollbild: ✕ oben rechts erst nach einem Tipp. Kachel-Name «USB-Kamera: …» auf Deutsch.
   6. PC: Maus über dem Bild zeigt sie, 4 s nach der letzten Bewegung weg; Tab auf einen Knopf zeigt sie.
@@ -81,6 +81,30 @@ def main():
                 op.open(base + "/manifest.webmanifest", timeout=2); break
             except Exception:
                 time.sleep(1)
+        # 20.12.2026 (CI-Wackler «versteckte Kacheln holen keine Bilder (hold [])»): erst prüfen, wenn die Kopf-Kamera läuft
+        # und keine Kamerasuche läuft. Holt eine Kachel vorher ihr Vorschaubild, gibt die Vorschau nach (639zzi KwPreview.busy:
+        # «in use») und die Kachel gilt 15 s als gestört - USB und Netzwerk-Kamera rutschen hinter die nicht verbundenen
+        # Weitwinkel / Wärmebild, die Reihe hat kein Bild (unter Last im CI, lokal fast nie). Die Seite sucht beim ersten Besuch
+        # selbst nach Kameras (530 loadSources) - das macht der Test vorher, danach gilt der Ort als durchsucht
+        auth = urllib.request.HTTPPasswordMgrWithDefaultRealm()
+        auth.add_password(None, base, "admin", PASSWORT)
+        opa = urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPBasicAuthHandler(auth))
+        bereit = None
+        try:                                               # die Kamerasuche des ersten Besuchs (530 loadSources) vorwegnehmen
+            opa.open(urllib.request.Request(base + "/api/sources/scan", data=b"{}", method="POST",
+                                            headers={"Content-Type": "application/json"}), timeout=60).read()
+        except Exception as e:
+            print("  (Kamerasuche vorweg: %s)" % str(e)[:200], flush=True)
+        for _i in range(120):
+            try:
+                bereit = json.loads(opa.open(base + "/api/sources", timeout=5).read().decode())
+                if bereit.get("status") == "connected" and not bereit.get("scanning"):
+                    break
+            except Exception as e:
+                bereit = {"fehler": str(e)[:200]}
+            time.sleep(0.5)
+        else:
+            pruef(False, "Kopf-Kamera bereit (Status %s)" % {k: bereit.get(k) for k in ("status", "scanning", "fehler")})
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
             br = pw.chromium.launch(args=["--no-proxy-server"])
@@ -155,7 +179,7 @@ def laden(pg, base, warte, weg, immer=False):
     pg.evaluate("i => { try { ['mw-kamwahl', 'mw-view3', 'mw-lv-knoepfe'].forEach(k => localStorage.removeItem(k)); if (i) localStorage.setItem('mw-lv-knoepfe', '1'); } catch (e) {} }", immer)
     pg.evaluate("() => fetch('/api/news', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({seen: true})})")
     pg.reload(wait_until="domcontentloaded")
-    warte(lambda: pg.evaluate("() => { const v = document.getElementById('video'); return !!(v && v.naturalWidth > 0 && window.mwKamWahl && mwKamWahl.state().on && mwKamWahl.state().tiles.length >= 3); }"), 30000)
+    warte(lambda: pg.evaluate("() => { const v = document.getElementById('video'); return !!(v && v.naturalWidth > 0 && window.mwKamWahl && mwKamWahl.state().on && mwKamWahl.state().tiles.length >= 3 && mwKamWahl.state().tiles.includes('usb:4')); }"), 30000)
     weg(); pg.wait_for_timeout(400); weg()
 
 
@@ -184,17 +208,25 @@ def handy(pg, base, a, pruef):
     pruef(not any(v["hold"]) and v["keep"] >= 1, "gezeigt: Kacheln holen wieder Bilder (%s, offen %d)" % (v["hold"], v["keep"]))
     foto("2_nach_tippen")
     # shown 4 s; a tile at 3 s starts them again
-    pg.wait_for_timeout(1300)                              # ~3 s after the tap
+    # 20.12.2026 (wackelte unter Last: feste Pausen + langsame Abfragen = der Tipp kam erst nach den 4 s, zeigte nur wieder):
+    # die Kachel antippen, wenn von den 4 s noch ~2 s übrig sind (Restzeit der Seite statt Wanduhr), gleiche Prüfungen
+    warte(lambda: ((pg.evaluate(ST) or {}).get("left") or 0) <= 2000, 4000)
+    s = pg.evaluate(ST)
+    rest = s.get("left") or 0
+    pruef(s["shown"] and rest >= 800, "Kachel noch sichtbar, Restzeit vor dem Tipp ~2 s (%s)" % s)
     t = mitte(pg, "#kw-row .kw-t[data-k='usb:4']")
+    t_k = time.time()
     pg.touchscreen.tap(t[0], t[1])
     big = warte(lambda: (pg.evaluate(KWS) or {}).get("big") == "usb:4", 4000)
-    pruef(bool(big), "Kachel antippen (gezeigt): wirkt (USB gross)")
-    pg.wait_for_timeout(3000)
+    pruef(bool(big), "Kachel antippen (gezeigt): wirkt (USB gross; %s)" % pg.evaluate(KWS))
+    pg.wait_for_timeout(max(0, int((t_k + rest / 1000.0 + 1.5 - time.time()) * 1000)))   # die alten 4 s sind seit 1,5 s um
     s = pg.evaluate(ST)
-    pruef(s["shown"], "3 s nach dem Tipp auf die Kachel (6 s nach dem Bild): noch sichtbar (%s)" % s)
-    pg.wait_for_timeout(1800)
+    pruef(s["shown"], "nach dem Tipp auf die Kachel: die 4 s laufen neu, nach dem alten Ende noch sichtbar (%.1f s nach dem Tipp, %s)" % (time.time() - t_k, s))
+    pg.wait_for_timeout(max(0, int((t_k + 4.6 - time.time()) * 1000)))
+    weg_ = warte(lambda: (not (pg.evaluate(ST) or {}).get("shown")) and pg.evaluate(SICHT)["tools"]["op"] < 0.5,
+                 max(150, int((t_k + 6.5 - time.time()) * 1000)))          # 4 s + weiches Ausblenden; unter Last laufen die Uhren der Seite später
     s, v = pg.evaluate(ST), pg.evaluate(SICHT)
-    pruef(not s["shown"] and v["tools"]["op"] < 0.5, "danach weich weg (%s, opacity %s)" % (s, v["tools"]["op"]))
+    pruef(bool(weg_), "danach weich weg (%.1f s nach dem Tipp, %s, opacity %s)" % (time.time() - t_k, s, v["tools"]["op"]))
     pg.wait_for_timeout(1000)
     foto("3_nach_5s")
     v = pg.evaluate(SICHT)

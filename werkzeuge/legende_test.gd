@@ -66,13 +66,17 @@ func _run() -> void:
 	await create_timer(2.0, true, false, true).timeout
 	var ex = main.explore
 	main._control({"action": "spielbereich", "do": "frei"})
+	# 20.12.2026 (CI-Wackler): Ausgangslage festlegen - ein HOME mit Resten eines früheren Laufs (legende_ort schon
+	# verschoben) liess «Feld verschoben (30 / -10)» rot werden; die Prüfungen messen ab dem Ort ohne Versatz
+	main.legende_ort = {}
+	main.legende_an = true
 	await wait(1.0)
 	ok("Einstellung gespeichert (KEEP: legende_an, legende_ort)", "legende_an" in main.KEEP and "legende_ort" in main.KEEP)
 	ok("Erkunden: Griff am Feld oben", ex._griff != null and ex._griff.is_visible_in_tree())
 	var t0: float = ex.offset_top
 	var l0: float = ex.offset_left
 	Leg.setzen(main, "erkunden", {"x": 80.0, "y": 50.0})
-	await wait(0.3)
+	await _bis(func(): return absf(ex.offset_left - l0 - 80.0) < 1.0 and absf(ex.offset_top - t0 - 50.0) < 1.0)
 	ok("Feld verschoben (%.0f / %.0f)" % [ex.offset_left - l0, ex.offset_top - t0], absf(ex.offset_left - l0 - 80.0) < 1.0 and absf(ex.offset_top - t0 - 50.0) < 1.0)
 	ex._griff._o_von = Leg.versatz(main, "erkunden")
 	ex._griff.ziehen(Vector2(-30, 10))
@@ -85,17 +89,19 @@ func _run() -> void:
 	# padhud (Controller benutzt)
 	var ph = main.padview if main.get("padview") != null else null
 	var hud = main.padmap.hud
-	ok("Controller-Anzeige mit Griff", hud != null and hud.griff != null and hud.griff.visible)
+	# 20.12.2026 (CI-Wackler, unter Last 2 von 4 rot): der Griff folgt im nächsten _process der Anzeige (padhud.gd: zustand()
+	# mit _hat aus dem letzten _draw) - auf den Zustand warten statt einmal lesen
+	ok("Controller-Anzeige mit Griff", hud != null and hud.griff != null and await _bis(func(): return hud.griff.visible))
 	var g0: Vector2 = hud.griff.position
 	Leg.setzen(main, "padhud", {"x": 120.0, "y": -200.0})
-	await wait(0.4)
+	await _bis(func(): return hud.griff.position.distance_to(g0 + Vector2(120, -200)) < 2.0)
 	ok("Controller-Anzeige verschoben (%s → %s)" % [g0, hud.griff.position], hud.griff.position.distance_to(g0 + Vector2(120, -200)) < 2.0)
 	# pro Modus
 	ex.set_person(false)
-	await wait(0.5)
+	await _bis(func(): return Leg.modus(main, "erkunden") == "erkunden:mover")
 	ok("im Mover: eigener Ort (%s)" % str(Leg.versatz(main, "erkunden")), Leg.versatz(main, "erkunden") == Vector2.ZERO and Leg.modus(main, "erkunden") == "erkunden:mover")
 	ex.set_person(true)
-	await wait(0.5)
+	await _bis(func(): return Leg.versatz(main, "erkunden").is_equal_approx(Vector2(50, 60)))
 	ok("zurück als Figur: der Ort von vorher", Leg.versatz(main, "erkunden").is_equal_approx(Vector2(50, 60)))
 	# Einstellung aus
 	main.legende_an = false
