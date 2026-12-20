@@ -216,7 +216,8 @@ def _pnr_plan_ov(kind, quality, tilt_now, geo, ov):
         + (1.5 if CFG.get("sim_on") else 0.0)
     cover_a = 360.0 if geo["wrap"] else min(360.0, 2.0 * geo["pan"] + hf)
     cover_e = min(180.0, (max(els) - min(els)) + vf)
-    return {"pos": pos, "n": len(pos), "eta": round(len(pos) * per + (8 if quality == "high" else 3)), "cover_a": round(cover_a, 1),
+    per = float(PNR_SHOT_SEEN.get((quality, bool(CFG.get("sim_on")))) or per)   # 5.12.0: the last real time per picture (RAM) beats the formula
+    return {"pos": pos, "n": len(pos), "eta": round(len(pos) * per + pnr_join_est(kind, quality)), "cover_a": round(cover_a, 1),
             "cover_e": round(cover_e, 1), "rows": len(els), "geo": geo, "kind": kind, "quality": quality}
 
 
@@ -911,6 +912,7 @@ def pnr_dir(*p):
 #      beim Wiederöffnen sofort vollständig – die kleinen Bilder nur im RAM bis zum Ende der Aufnahme, nie auf die Karte) ----------
 PNR_THUMB_W = 120
 PNR_JOIN_EST = {("wide", "fast"): 3.0, ("wide", "high"): 12.0, ("sphere", "fast"): 14.0, ("sphere", "high"): 50.0}   # Pi 5 (≈ 3–4 × this PC)
+PNR_SHOT_SEEN = {}                                        # 5.12.0: the last real time per picture per quality / simulator (RAM)
 PNR_JOIN_SEEN = {}                                        # the last real joining time per kind / quality (RAM): the next estimate
 
 
@@ -1078,6 +1080,8 @@ def _pnr_run(plan, who, dark, tl=False):
             raise _PnrStop(alarm or PNR["cancel"])
         PNR["phase"] = "join"
         PNR["t_join"] = time.time()
+        if PNR["n"]:                                      # 5.12.0: the real time per picture -> the next estimate before the start (RAM)
+            PNR_SHOT_SEEN[(plan["quality"], bool(CFG.get("sim_on")))] = round(max(0.3, (PNR["t_join"] - float(PNR["t0"])) / max(1, int(PNR["n"]))), 2)
         if not test:
             MANUAL["until"] = time.time() + 2
             _refscan_move(*old)                          # back to where it looked before (no alarm)
