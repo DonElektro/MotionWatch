@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-20 19:37",
+ "generated": "2026-12-20 22:14",
  "versions": [
+  {
+   "version": "5.15.0",
+   "file": "webcam_bewegung_5_15_0.py",
+   "url": "",
+   "sha256": "e8555eaa9f9a961ee3b51e24e3d5a73c3456f1ab4237cfff5550e84e876ae51f",
+   "date": "2026-12-20 22:14",
+   "notes": "PS5-Steuerung auch vom Handy-Controller, Touch-Knöpfen, Web-Joystick und Tastatur; Panorama: Breite × Höhe wählbar (ab Werk 180° · 2 Reihen), Zusammensetzen einstellbar; Live-Bild flackert nicht mehr; gelöschte Netzwerk-Kameras verschwinden überall (einmalige Bereinigung); ⇕-Menü öffnet überall; Unterwegs selbst ordnen, Symbole 🎒 Rucksack / 📋 Packlisten",
+   "size": 3872480,
+   "sig": "9b27ed00a5a16a4a44ceccd2cb723c3a3f570f022939571de318b0e2ff23f7741ed861777d9a63b195e4db65b332abf4fd89c9f009666d1aee9714244ce10e0c",
+   "data": {
+    "file": "moveeye_daten_5_15_0.zip",
+    "url": "",
+    "sha256": "bf9f75330eb19bd85aef24bb8e4b1d62afa45a6923f256e4df092e0623fb9a7a",
+    "size": 27751567,
+    "sig": "2fb51c6fc5858a914c18136064d2b9c2859dd8c5c1c2a33d3372c0db949ee86ef6d1f8ab3c49fc228ef87619eb604a029db98aa6b2df6e3f9d46ded8ee112c08"
+   }
+  },
   {
    "version": "5.14.0",
    "file": "webcam_bewegung_5_14_0.py",
@@ -1086,14 +1103,6 @@
    "size": 48471196,
    "sha256": "fa02a9c4733950a97c7ede0b6c86743118ee3461bd38b9545d6564ba2ac70b45",
    "sig": "3c0d6ad76326d81ce324c8914ca35b61596ef189eb0e83e04238c5088ad5e2954914805461e7194f7648bb37117d49454eb7d207ff54d89893e10667b26ea80a"
-  },
-  "pi": {
-   "ver": "3.112.0",
-   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-   "size": 56630827,
-   "sha256": "a9501fecb2bc5bdbd9afaea1ffdc559b75462f48351bc3bdac46f8bbf743df40",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.112.0/MoveEyeSim3D_Pi.zip",
-   "sig": "fb5faf8543d958f65a9161705cb1fb35708f42630d0ad0ec6bc93bf801ff8cf166e9feaa5a81ccaf5d69f389bce7faf2fa3692ed48691d8dcd8ac9b982cee509"
   },
   "anhang": {
    "ver": "3.112.0",
