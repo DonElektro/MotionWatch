@@ -5,6 +5,8 @@ Welt (ein grosses Bild, die «Kamera» sieht einen Ausschnitt, der Kopf verschie
 A) im eigenen Prozess: Selbsttest; Kopf-Befehle richtungsrichtig, geglättet, Tempo begrenzt; geschlossener Kreis Gegenstand und
    Person (die «Kamera» folgt, das Ziel bleibt nahe der Mitte); zweite Person kommt dazu -> Ziel bleibt bei der gewählten;
    5 s / 20 s mit gestellter Uhr; Alarm beendet sofort, Hand frei; Panorama gesperrt solange er läuft; Fenster-Schalter nach «Folgen»;
+   Aufnahme beim Folgen (Besitzer 20.12.2026): mit gestellter Uhr > 10 Min. läuft weiter, Stopp beendet sie, Speicher knapp -> Aufnahme
+   stoppt, Folgen läuft weiter, ⏺ allein weiter 10 Min.;
    Rechenzeit pro Bild des Gegenstand-Verfolgers (CSRT / KCF / MIL, Bild 1280 × 720 -> 320 px)
 B) über HTTP: Rechte (Gast / Kind 403), Start mit Tipp, Kopf folgt, Folgen pausiert (Hand), Aufnahme-Schalter, Alarm, Sperre bei
    Panorama; mit --browser: iPhone 390 px – Schalter 🎥 gleich nach 🎯, Antippen -> richtige Koordinaten (auch mit schwarzen Rändern
@@ -172,9 +174,63 @@ def teil_a(datei):
         okk, err = ns["kas_start"](0.5, 0.5, "test")
         PNR["busy"] = False
         ok(not okk and err == "a panorama is running", "Assistent gesperrt, solange ein Panorama läuft (%s)" % err)
+        aufnahme_lang(ns)
     finally:
         os.environ.pop("MW_KASSIST_TEST", None)
     rechenzeit(ns)
+
+
+def aufnahme_lang(ns):
+    """Besitzer 20.12.2026: «Aufnahme beim Folgen» läuft so lange wie der Assistent (gestellte Uhr > 10 Min.), Stopp des Assistenten
+    beendet sie, Speicher knapp -> Aufnahme stoppt mit Hinweis, das Folgen läuft weiter; ⏺ allein behält seine 10 Min."""
+    KAS, CFG, QUICK, KT = ns["KAS"], ns["CFG"], ns["QUICK"], ns["KAS_TEST"]
+    keep = {k: CFG.get(k) for k in ("kassist_rec", "sim_on")}
+    try:
+        CFG.update(kassist_rec=True, sim_on=False); QUICK["rec_until"] = 0.0
+        KT.update(scene="object", t0=time.time(), speed=1.0, alarm=False, free_mb=5000.0)
+        _v, _p, c = ns["kas_test_view"]()
+        okk, _e = ns["kas_start"](c[0], c[1], "test")
+        t0 = time.time()
+        ok(okk and KAS["rec_mine"] and QUICK["rec_until"] > t0 and KAS["msg"] == "Recording runs as long as the camera assistant",
+           "Aufnahme beim Folgen gestartet, Hinweis «%s»" % KAS["msg"])
+        for k in range(0, 25 * 60 + 1, 20):                  # gestellte Uhr: 25 Minuten in Schritten von 20 s
+            ns["kas_rec_keep"](t0 + k)
+        ok(KAS["on"] and KAS["rec_mine"] and QUICK["rec_until"] > t0 + 25 * 60,
+           "Uhr +25 Min.: die Aufnahme läuft weiter (bis %.0f s nach dem Start, statt 600 s)" % (QUICK["rec_until"] - t0))
+        ns["kas_stop"]("Camera assistant off", "test")
+        ok(not KAS["on"] and QUICK["rec_until"] == 0.0 and not KAS["rec_mine"], "Assistent aus -> Aufnahme beendet")
+        # Speicher knapp: der Faden des Assistenten stoppt die Aufnahme, das Folgen läuft weiter
+        QUICK["rec_until"] = 0.0
+        okk, _e = ns["kas_start"](c[0], c[1], "test")
+        time.sleep(0.5)
+        KT["free_mb"] = 100.0
+        t1 = time.time()
+        while KAS["rec_mine"] and time.time() - t1 < 8:
+            time.sleep(0.1)
+        ok(okk and KAS["on"] and not KAS["rec_mine"] and QUICK["rec_until"] == 0.0
+           and KAS["msg"] == "Storage almost full - recording stopped, the camera keeps following",
+           "Speicher knapp: Aufnahme gestoppt (%.1f s), Folgen läuft weiter, Hinweis «%s»" % (time.time() - t1, KAS["msg"]))
+        ok(ns["tr"](KAS["msg"], "de") == "Speicher fast voll – Aufnahme gestoppt, die Kamera folgt weiter", "Hinweis auf Deutsch")
+        ns["kas_stop"]("Camera assistant off", "test")
+        # ⏺ von Hand stoppt die Aufnahme des Assistenten -> er startet sie nicht neu
+        KT["free_mb"] = 5000.0; QUICK["rec_until"] = 0.0
+        okk, _e = ns["kas_start"](c[0], c[1], "test")
+        ns["quick_rec"]()                                    # ⏺ = aus
+        time.sleep(0.4)
+        ok(okk and KAS["on"] and QUICK["rec_until"] == 0.0 and not KAS["rec_mine"], "⏺ stoppt die Aufnahme: der Assistent startet sie nicht neu")
+        ns["kas_stop"]("Camera assistant off", "test")
+        # ⏺ allein: weiterhin höchstens 10 Min.
+        QUICK["rec_until"] = 0.0
+        ns["quick_rec"]()
+        d = QUICK["rec_until"] - time.time()
+        ok(595 <= d <= 601, "⏺ allein: weiterhin höchstens 10 Min. (%.0f s)" % d)
+        QUICK["rec_until"] = 0.0
+    finally:
+        KT["free_mb"] = None
+        CFG.update(keep)
+        if KAS["on"]:
+            ns["kas_stop"]("Camera assistant off", "test")
+        QUICK["rec_until"] = 0.0
 
 
 def fenster(ns):
@@ -321,6 +377,19 @@ def teil_b(datei, tmp, browser):
         api("/api/kassist", {"action": "stop"})
         _c, w = api("/api/kassist/test", {})
         ok(w["rec_until"] == 0.0, "Aufnahme endet mit dem Assistenten")
+        # Besitzer 20.12.2026: Speicher knapp -> Aufnahme stoppt mit Hinweis, das Folgen läuft weiter
+        _c, w = api("/api/kassist/test", {"free_mb": 100.0})
+        c, r = api("/api/kassist", {"action": "start", "x": w["true"][0], "y": w["true"][1]})
+        s = r
+        for _i in range(40):
+            time.sleep(0.25)
+            _c, s = api("/api/kassist")
+            if not s.get("rec_mine"):
+                break
+        _c, w = api("/api/kassist/test", {"free_mb": None})
+        ok(s.get("on") and not s.get("rec_mine") and w["rec_until"] == 0.0 and any(x in (s.get("msg") or "") for x in ("Speicher", "Storage")),
+           "HTTP: Speicher knapp -> Aufnahme gestoppt, folgt weiter («%s»)" % s.get("msg"))
+        api("/api/kassist", {"action": "stop"})
         api("/api/kassist", {"action": "set", "rec": False})
         # Alarm
         api("/api/kassist/test", {"scene": "object"})

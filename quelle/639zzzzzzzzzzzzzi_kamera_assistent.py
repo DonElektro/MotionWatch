@@ -7,11 +7,14 @@
 #@ Einstieg: kas_start() / kas_stop() / kas_state(), KasFollow (Person / Gegenstand, step()), KasHead (Totzone, Glättung, Tempo-Grenze),
 #@   kas_busy_reason(), _639zzzzzzzzzzzzzi_routes() (ROUTE_HOOKS: /api/kassist GET / POST start {x, y} · stop · set {rec}),
 #@   _ra_639zzzzzzzzzzzzzi (ROLE_HOOKS: Recht «head» wie Kopf steuern), KAS_WEB_JS (Schnellschalter + Antippen + Rahmen im Live-Bild),
-#@   kas_window_go() / kas_window_tick() (Fenster: Schnellschalter in 570 _qs_list, Klick ins Bild, Rahmen über dem Bild), kas_selftest
+#@   kas_window_go() / kas_window_tick() (Fenster: Schnellschalter in 570 _qs_list, Klick ins Bild, Rahmen über dem Bild),
+#@   kas_rec_keep() / kas_rec_low() (Aufnahme beim Folgen: so lange wie der Assistent, Stopp bei knappem Speicher), kas_selftest
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/kamera_assistent_test.py, kas_selftest
-#@ Entscheide: Kamera-Assistent (Besitzer 20.12.2026, Fragebogen + Codewort) – siehe unten wörtlich
+#@ Entscheide: Kamera-Assistent (Besitzer 20.12.2026, Fragebogen + Codewort) – siehe unten wörtlich; Nachtrag (Besitzer 20.12.2026):
+#@   «Aufnahme beim Folgen» läuft so lange wie der Assistent (statt höchstens 10 Min.), Speicher knapp -> Aufnahme stoppt mit Hinweis,
+#@   das Folgen läuft weiter; ⏺ behält die 10 Min.
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers 20.12.2026 (wörtlich, Codewort bestätigt):
 #   Wunsch: «In der Live Ansicht habe ich wieder einen verfolgen Modus, wo mir die Kameraobjekten folgt die ins Bild laufen. Jetzt möchte
@@ -42,7 +45,12 @@
 #   * Gesperrt mit Hinweis, solange ein Panorama, Referenz-Scan, «Platz einrichten», Gehtest oder die Markier-Karte den Kopf haben;
 #     umgekehrt startet kein Panorama, solange der Assistent läuft (pnr_busy_reason).
 #   * Aufnahme: Schalter «Kamera-Assistent: mit dem Markieren aufnehmen» (kassist_rec, ab Werk aus) = die bestehende Aufnahme
-#     (quick_rec, «⏺ Aufnehmen», höchstens 10 Min.) startet beim Markieren und endet mit dem Assistenten (nur wenn er sie gestartet hat).
+#     (quick_rec, «⏺ Aufnehmen») startet beim Markieren und endet mit dem Assistenten (nur wenn er sie gestartet hat).
+#     Nachtrag Besitzer 20.12.2026: sie läuft so lange wie der Assistent (statt höchstens 10 Min.): kas_rec_keep() schiebt QUICK
+#     «rec_until» bei jeder Runde von kas_loop um KAS_REC_AHEAD (60 s) voraus – hängt der Faden, endet sie spätestens 60 s danach.
+#     Speicher knapp (weniger als 400 MB frei auf dem Laufwerk der Aufnahmen = dieselbe Grenze wie card_full() im Aufräumen 410):
+#     die Aufnahme stoppt mit Hinweis, das Folgen läuft weiter. Stoppt jemand die Aufnahme mit ⏺, startet der Assistent sie nicht
+#     neu. Normale Aufnahmen (⏺) behalten ihre 10 Minuten (quick_rec unverändert).
 #     Nur wer aufnehmen darf (Recht «Schutz» wie der Knopf ⏺); sonst folgt er ohne Aufnahme (Hinweis).
 #   * Rechte: wie Kopf steuern (Recht «head»: /api/follow, /api/move …). Kind / Gast ohne «head»: 403, der Schalter fehlt.
 #   * Web: Schnellschalter gleich nach «🎯 Folgen»; tippen = «Tippe ins Live-Bild»; der Tipp wird auf das sichtbare Bild umgerechnet
@@ -59,12 +67,15 @@ KAS_AMAX = (30.0, 20.0)             # °/s²
 KAS_HOLD_S = 1.5                    # the «hand» is renewed with every picture
 KAS_TRACKERS = ("TrackerCSRT_create", "TrackerMIL_create", "TrackerKCF_create")   # KCF last: loses moving things easily (measured)
 KAS_STATES = ("follow", "lost", "search")
+KAS_REC_AHEAD = 60.0               # s: the recording of the assistant is kept this far ahead (owner 20.12.2026: as long as the assistant)
+KAS_REC_MIN_FREE = 400 * 1024 ** 2  # bytes free on the drive of the recordings - the same limit as card_full() of the cleanup (410)
+KAS_REC_CHECK_S = 5.0              # s between two looks at the free storage
 for _k, _v in {"kassist_rec": False}.items():
     CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v)
 TOGGLES.append(("Camera / Servos", "kassist_rec", "Camera assistant: record with the marking"))
 KAS = {"on": False, "seq": 0, "kind": "", "state": "", "box": None, "by": "", "t0": 0.0, "seen_t": 0.0, "msg": "", "msg_t": 0.0,
-       "tracker": "", "ms": None, "n": 0, "hand": 0.0, "rec_mine": False, "hand_by_user": False, "paused": [], "frame_wh": None}
-KAS_TEST = {"alarm": False, "scene": "", "t0": 0.0, "speed": 1.0}
+       "tracker": "", "ms": None, "n": 0, "hand": 0.0, "rec_mine": False, "rec_chk": 0.0, "hand_by_user": False, "paused": [], "frame_wh": None}
+KAS_TEST = {"alarm": False, "scene": "", "t0": 0.0, "speed": 1.0, "free_mb": None}
 _KAS_LOCK = threading.RLock()
 _KAS_F = {"f": None, "head": None}
 
@@ -102,6 +113,15 @@ _HX_KAS = {
                                                   "Assistent da camera: registrar cun marcar"),
     "Recording runs (at most 10 min)": ("Aufnahme läuft (höchstens 10 Min.)", "Enregistrement en cours (10 min au plus)",
                                         "Registrazione in corso (al massimo 10 min)", "Registraziun en lavur (al pli 10 min)"),
+    "Recording runs as long as the camera assistant": ("Aufnahme läuft, solange der Kamera-Assistent läuft",
+                                                       "Enregistrement en cours tant que l’assistant caméra fonctionne",
+                                                       "Registrazione in corso finché l’assistente camera è attivo",
+                                                       "Registraziun en lavur uscheditg che l’assistent da camera è activ"),
+    "Storage almost full - recording stopped, the camera keeps following": (
+        "Speicher fast voll – Aufnahme gestoppt, die Kamera folgt weiter",
+        "Mémoire presque pleine – enregistrement arrêté, la caméra continue de suivre",
+        "Memoria quasi piena – registrazione fermata, la camera continua a seguire",
+        "Memoria bunamain plaina – registraziun fermada, la camera suonda vinavant"),
     "no right to record - it only follows": ("kein Recht zum Aufnehmen – folgt nur", "pas le droit d’enregistrer – suit seulement",
                                              "nessun diritto di registrare – segue soltanto", "nagin dretg da registrar – suonda mo"),
     "Only in the view of the head camera": ("Nur in der Ansicht der Kopf-Kamera", "Seulement dans la vue de la caméra de tête",
@@ -670,7 +690,8 @@ def kas_start(x, y, by="web", can_rec=True, frame=None, persons=None):
         elif time.time() >= QUICK["rec_until"]:
             if quick_rec():
                 KAS["rec_mine"] = True
-                kas_note("Recording runs (at most 10 min)")
+                KAS["rec_chk"] = 0.0
+                kas_note("Recording runs as long as the camera assistant")
     KAS["hand"] = 0.0
     threading.Thread(target=kas_loop, args=(seq,), daemon=True, name="kamera-assistent").start()
     log_event("servo", f"Camera assistant ON ({f.kind}, tracker {f.tname or '-'}) - {by}"
@@ -695,6 +716,38 @@ def kas_stop(why="Camera assistant off", by="web"):
     kas_note(why)
     log_event("servo", f"Camera assistant OFF: {why} ({by})")
     return True
+
+
+def kas_rec_low():
+    """True = storage almost full on the drive of the recordings (less than 400 MB free, like card_full() of the cleanup 410)"""
+    if KAS_TEST.get("free_mb") is not None:                  # tests (werkzeuge/kamera_assistent_test.py)
+        return float(KAS_TEST["free_mb"]) * 1024 ** 2 < KAS_REC_MIN_FREE
+    try:
+        d = rec_dir()
+        return shutil.disk_usage(d if os.path.isdir(d) else os.path.dirname(d) or "/").free < KAS_REC_MIN_FREE
+    except (OSError, NameError, KeyError, TypeError):
+        return False
+
+
+def kas_rec_keep(now=None):
+    """owner 20.12.2026: the recording the assistant started runs as long as the assistant (not the 10 min of ⏺) - called every
+    round of kas_loop. Storage almost full -> the recording stops with a note, the following goes on. Stopped elsewhere (⏺,
+    simulation) -> not started again."""
+    if not KAS.get("on") or not KAS.get("rec_mine"):
+        return
+    now = time.time() if now is None else float(now)
+    if now >= QUICK["rec_until"]:                            # ended by somebody else - it stays ended
+        KAS["rec_mine"] = False
+        return
+    if now - (KAS.get("rec_chk") or 0.0) >= KAS_REC_CHECK_S or now < (KAS.get("rec_chk") or 0.0):
+        KAS["rec_chk"] = now
+        if kas_rec_low():
+            KAS["rec_mine"] = False
+            QUICK["rec_until"] = 0.0
+            kas_note("Storage almost full - recording stopped, the camera keeps following")
+            log_event("rec", "Camera assistant: storage almost full - recording stopped, following goes on")
+            return
+    QUICK["rec_until"] = max(QUICK["rec_until"], now + KAS_REC_AHEAD)
 
 
 def kas_release():
@@ -792,6 +845,10 @@ def kas_loop(seq):
     while KAS["on"] and KAS["seq"] == seq:
         t0 = time.time()
         try:
+            kas_rec_keep(t0)
+        except Exception:
+            pass
+        try:
             nl = kas_tick(seq, mark, last)
         except Exception as e:
             nl = last
@@ -870,6 +927,8 @@ def _639zzzzzzzzzzzzzi_routes(app, reply, body):              # + /api/kassist (
             KAS_TEST["speed"] = float(d["speed"] or 1.0)
         if "pan" in d:
             CFG["pan"] = float(d["pan"]); CFG["tilt"] = float(d.get("tilt", 50.0))
+        if "free_mb" in d:                                # storage on the drive of the recordings (None = the real one)
+            KAS_TEST["free_mb"] = None if d["free_mb"] is None else float(d["free_mb"])
         if "pano" in d:                                   # a panorama «runs» (lock test)
             PNR["busy"] = bool(d["pano"])
         _v, _p, c = kas_test_view()
@@ -1136,8 +1195,8 @@ HELP_KAS = {
           'wartet der Kopf 5 s, sucht dann im ganzen Bild und gibt nach 20 s auf (Hinweis). Nochmals auf 🎥 tippen = aus; ein neuer Tipp ins '
           'Bild wählt ein neues Ziel. Folgen und Patrouille pausieren so lange und laufen danach von selbst weiter. Ein Alarm geht immer vor: '
           'der Assistent hört sofort auf, der Kopf gehört dem Schutz. Nur in der Ansicht der Kopf-Kamera. <i>Einstellungen › Kamera / Servos › '
-          '«Kamera-Assistent: mit dem Markieren aufnehmen»</i> (ab Werk aus) startet beim Markieren die Aufnahme (wie ⏺, höchstens 10 Min.) und '
-          'beendet sie mit dem Assistenten. Wer den Kopf steuern darf, darf auch den Assistenten. Im Simulator gleich.</p>',
+          '«Kamera-Assistent: mit dem Markieren aufnehmen»</i> (ab Werk aus) startet beim Markieren die Aufnahme; sie läuft so lange wie der '
+          'Assistent (nicht nur 10 Min. wie ⏺) und endet mit ihm. Wird der Speicher knapp, stoppt die Aufnahme mit Hinweis – die Kamera folgt weiter. Wer den Kopf steuern darf, darf auch den Assistenten. Im Simulator gleich.</p>',
     "en": '<p id="kas-help"><b>🎥 Camera assistant:</b> the quick switch 🎥 right after 🎯 Follow (also in the window). Tap it, then tap a '
           'person or a thing in the live picture: a frame shows the target and the head follows it gently (slowly, without jerks – for filming, '
           'e.g. to mark yourself). A person is recognised again by place, size and the colour of the clothes – a second person coming in does '
@@ -1145,7 +1204,7 @@ HELP_KAS = {
           'gives up after 20 s (with a note). Tap 🎥 again = off; a new tap into the picture picks a new target. Following and patrol pause '
           'meanwhile and go on by themselves afterwards. An alarm always comes first: the assistant stops at once, the head belongs to the '
           'protection. Only in the view of the head camera. <i>Settings › Camera / Servos › «Camera assistant: record with the marking»</i> '
-          '(off by default) starts the recording when you mark (like ⏺, at most 10 min) and ends it with the assistant. Whoever may steer the '
+          '(off by default) starts the recording when you mark; it runs as long as the assistant (not only 10 min like ⏺) and ends with it. When the storage gets low, the recording stops with a note – the camera keeps following. Whoever may steer the '
           'head may use the assistant. The same in the simulator.</p>',
     "fr": '<p id="kas-help"><b>🎥 Assistant caméra :</b> l’interrupteur rapide 🎥 juste après 🎯 Suivre (aussi dans la fenêtre). Touchez-le, '
           'puis touchez une personne ou un objet dans l’image en direct : un cadre montre la cible et la tête la suit doucement (lentement, '
@@ -1155,7 +1214,8 @@ HELP_KAS = {
           'choisit une nouvelle cible. Le suivi et la patrouille font une pause et reprennent ensuite d’eux-mêmes. Une alarme passe toujours '
           'avant : l’assistant s’arrête aussitôt, la tête appartient à la protection. Seulement dans la vue de la caméra de tête. '
           '<i>Paramètres › Caméra / Servos › « Assistant caméra : enregistrer dès le marquage »</i> (désactivé par défaut) démarre '
-          'l’enregistrement au marquage (comme ⏺, 10 min au plus) et l’arrête avec l’assistant. Même chose dans le simulateur.</p>',
+          'l’enregistrement au marquage ; il dure aussi longtemps que l’assistant (pas seulement 10 min comme ⏺) et s’arrête avec lui. '
+          'Si la mémoire devient insuffisante, l’enregistrement s’arrête avec un message – la caméra continue de suivre. Même chose dans le simulateur.</p>',
     "it": '<p id="kas-help"><b>🎥 Assistente camera:</b> l’interruttore rapido 🎥 subito dopo 🎯 Segui (anche nella finestra). Toccalo, poi '
           'tocca una persona o un oggetto nell’immagine dal vivo: una cornice mostra l’obiettivo e la testa lo segue dolcemente (lentamente, '
           'senza scatti – per filmare, p. es. te stesso). Una persona viene riconosciuta da posizione, grandezza e colore dei vestiti – una '
@@ -1163,8 +1223,8 @@ HELP_KAS = {
           'poi cerca in tutta l’immagine e rinuncia dopo 20 s (con un avviso). Toccare 🎥 di nuovo = spento; un nuovo tocco nell’immagine sceglie '
           'un nuovo obiettivo. Inseguimento e pattuglia fanno una pausa e poi riprendono da soli. Un allarme ha sempre la precedenza: '
           'l’assistente si ferma subito, la testa appartiene alla protezione. Solo nella vista della camera della testa. <i>Impostazioni › '
-          'Camera / Servi › «Assistente camera: registra dalla marcatura»</i> (spento di fabbrica) avvia la registrazione alla marcatura (come '
-          '⏺, al massimo 10 min) e la ferma con l’assistente. Lo stesso nel simulatore.</p>',
+          'Camera / Servi › «Assistente camera: registra dalla marcatura»</i> (spento di fabbrica) avvia la registrazione alla marcatura; dura quanto '
+          'l’assistente (non solo 10 min come ⏺) e si ferma con lui. Se la memoria scarseggia, la registrazione si ferma con un avviso – la camera continua a seguire. Lo stesso nel simulatore.</p>',
     "rm": '<p id="kas-help"><b>🎥 Assistent da camera:</b> il commutatur svelt 🎥 directamain suenter 🎯 Suandar (er en la fanestra). Tutgar, '
           'lura tutgar ina persuna u in object en il maletg live: in rom mussa la mira ed il chau la suonda plaun (senza stratgas – per '
           'filmar, p. ex. tai sez). Ina persuna vegn renconuschida tenor posiziun, grondezza e colur da la vestgadira – ina segunda persuna na '
@@ -1172,7 +1232,8 @@ HELP_KAS = {
           'maletg e renunzia suenter 20 s (cun in avis). Anc ina giada 🎥 = deactivà; in nov tip en il maletg tscherna ina nova mira. Suandar '
           'e patruglia fan pausa e cuntinueschan lura da sasez. In alarm ha adina la precedenza: l’assistent smetta immediatamain, il chau '
           'tutga a la protecziun. Mo en la vista da la camera dal chau. <i>Parameters › Camera / Servos › «Assistent da camera: registrar cun '
-          'marcar»</i> (deactivà da fabrica) cumenza la registraziun cun marcar (sco ⏺, al pli 10 min) e la terminescha cun l’assistent. Il '
+          'marcar»</i> (deactivà da fabrica) cumenza la registraziun cun marcar; ella dura uschè ditg sco l’assistent (betg mo 10 min sco ⏺) e finescha cun el. '
+          'Sche la memoria daventa stretga, sa ferma la registraziun cun in avis – la camera suonda vinavant. Il '
           'medem en il simulatur.</p>',
 }
 
@@ -1233,10 +1294,23 @@ def kas_selftest():
         assert all(k in DE for k in _HX_KAS) and all(TRX.get(L_, {}).get("Camera assistant") for L_ in ("fr", "it", "rm")), "texts"
         assert 'id: "kassist"' in WEB_PAGE and 'id="kas-help"' in HELP_PAGE and any(t_[1] == "kassist_rec" for t_ in TOGGLES), "page, manual, switch"
         assert CFG.get("kassist_rec") in (False, True) and DEFAULTS.get("kassist_rec") is False, "record: off by default"
+        # owner 20.12.2026: the recording of the assistant runs as long as it does; storage almost full -> it stops, following goes on
+        kq, kk = dict(QUICK), {k: KAS.get(k) for k in ("on", "rec_mine", "rec_chk", "msg", "msg_t")}
+        try:
+            t0 = time.time()
+            KAS.update(on=True, rec_mine=True, rec_chk=0.0); QUICK["rec_until"] = t0 + 600; KAS_TEST["free_mb"] = 5000.0
+            for k in range(0, 1500, 30):                     # 25 min with a set clock
+                kas_rec_keep(t0 + k)
+            assert KAS["rec_mine"] and QUICK["rec_until"] > t0 + 1470, "longer than 10 min"
+            KAS_TEST["free_mb"] = 100.0
+            kas_rec_keep(t0 + 1500)
+            assert not KAS["rec_mine"] and QUICK["rec_until"] == 0.0 and KAS["on"], "storage low: recording stops, following goes on"
+        finally:
+            QUICK.clear(); QUICK.update(kq); KAS.update(kk)
     finally:
         KAS_TEST.clear(); KAS_TEST.update(keep_t)
         CFG.update(keep)
-    return "head direction / smoothing / dead zone, thing + person, 5 / 20 s, rights, texts"
+    return "head direction / smoothing / dead zone, thing + person, 5 / 20 s, rights, texts, recording as long as the assistant"
 
 
 SELFTEST_EXTRA.append(("Camera assistant «🎥 Kamera-Assistent» (639zzzzzzzzzzzzzi)", kas_selftest))

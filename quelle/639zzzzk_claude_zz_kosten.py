@@ -9,7 +9,7 @@
 #@ Startet: –
 #@ Tests: werkzeuge/claude_guthaben_test.py, werkzeuge/claude_kosten_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py,
 #@    bkfrag_selftest, bks_selftest, ck_selftest
-#@ Entscheide: Kosten jeder Antwort zählen (Besitzer 05.12.2026); Guthaben-Anzeige, 100 % = Budget pro Monat (Besitzer 07.12. / 08.12.2026); 5.7.0: bei 0 keine Sperre mehr – «aufgebraucht» anzeigen, weiterrechnen bis der Dienst stoppt, Betrag über dem Budget zeigen (Besitzer 19.12.2026, Codewort)
+#@ Entscheide: Kosten jeder Antwort zählen (Besitzer 05.12.2026); Guthaben-Anzeige, 100 % = Budget pro Monat (Besitzer 07.12. / 08.12.2026); 5.7.0: bei 0 keine Sperre mehr – «aufgebraucht» anzeigen, weiterrechnen bis der Dienst stoppt, Betrag über dem Budget zeigen (Besitzer 19.12.2026, Codewort); Handy (≤ 760 px): 💰-Chip nur mit Prozentzahl, ohne kleinen Balken (Besitzer 20.12.2026)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (05.12.2026, bestätigt):
 #  Kosten     jede Antwort der Cloud liefert «usage»: Anthropic (message_start / message_delta: input_tokens, output_tokens,
@@ -915,9 +915,8 @@ CK_HEAD_JS = """<style>#b-ck{align-items:center;gap:5px;white-space:nowrap}#b-ck
 @media(max-width:760px){header>.chips>#b-ck{order:3}
   body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck:not([hidden]):not(.vh){display:inline-flex!important;min-height:44px;box-sizing:border-box;border-radius:14px;
     padding:0 .45rem;gap:3px;font-size:.75rem}
-  body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck .ck-mb{width:16px}}
-@media(max-width:430px){body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck{padding:0 .4rem;gap:2px}
-  body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck .ck-mb{width:12px}}   /* narrow phone: 4.77 (owner 12.12.2026) «💰 22 %» with the number, a shorter bar */</style>
+  header>.chips>#b-ck .ck-mb{display:none!important}}   /* phone: owner 20.12.2026 «💰 11 %» without the mini bar («👁 1» fits in line 1 also with «🛡 Wachsam») */
+@media(max-width:430px){body:not(.mwb-sum-open) header:not(.hx)>.chips:has(>.mwb-sum)>#b-ck{padding:0 .4rem;gap:2px}}   /* narrow phone: 4.77 (owner 12.12.2026) «💰 22 %» with the number */</style>
 <script>
 (function () {
   try { Object.assign(I18N.de, /*CKHDE*/{}); } catch (e) {}

@@ -1370,7 +1370,7 @@ Web-Zugang, Aufnahmen, Speicher, Bild für andere Programme.
 - wird überschrieben von: `LoopRecorder._clean` → 639zzzzw_host_demo; `ensure_cert` → 639zzzzzzzt_tailscale_zert; `storage_apply` → 639zzzzzzzu
 - startet beim Laden: atexit `rtsp_stop`
 - nutzt: 140_autostart (_unit_path, autostart_unit, beat, start_launcher_ensure …); 110_netz_wlan (page_address); 430_pdf_bericht (parse_stamp); 440_zusatzkameras (_is_live)
-- genutzt von: 32 Teilen
+- genutzt von: 33 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/aufnahme_codec_test.py`
 
@@ -3929,10 +3929,10 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_gesicht_c_test.py`, `werkzeuge/claude_gesicht_test.py`, `werkzeuge/claude_sprechmodus_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ccg_selftest`
 
-### `639zzzzk_claude_zz_kosten.py` · 1216 Zeilen
+### `639zzzzk_claude_zz_kosten.py` · 1215 Zeilen
 Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Schlüssel): Kosten jeder Antwort aus «usage» und einer Preistabelle, Monatsbudget mit Stichtag, Warnung bei 80 %, Sperre bei 0 mit einmaligem Übersteuern durch den Administrator, Seite /claude/kosten.
 - Einstieg (Kopf): _639zzzzk_claude_zz_kosten_routes() (ROUTE_HOOKS: /claude/kosten, /api/cloud/kosten (POST)), _pf_ck() (PAGE_FILTERS), ck_blocked(), ck_out_msg(), ck_load()
-- Entscheide (Kopf): Kosten jeder Antwort zählen (Besitzer 05.12.2026); Guthaben-Anzeige, 100 % = Budget pro Monat (Besitzer 07.12. / 08.12.2026); 5.7.0: bei 0 keine Sperre mehr – «aufgebraucht» anzeigen, weiterrechnen bis der Dienst stoppt, Betrag über dem Budget zeigen (Besitzer 19.12.2026, Codewort)
+- Entscheide (Kopf): Kosten jeder Antwort zählen (Besitzer 05.12.2026); Guthaben-Anzeige, 100 % = Budget pro Monat (Besitzer 07.12. / 08.12.2026); 5.7.0: bei 0 keine Sperre mehr – «aufgebraucht» anzeigen, weiterrechnen bis der Dienst stoppt, Betrag über dem Budget zeigen (Besitzer 19.12.2026, Codewort); Handy (≤ 760 px): 💰-Chip nur mit Prozentzahl, ohne kleinen Balken (Besitzer 20.12.2026)
 - Funktionen: `ck_file`, `ck_load`, `ck_save`, `ck_parse_prices`, `ck_prices`, `ck_price_for`, `ck_cost`, `ck_period`, `ck_sum`, `ck_status`, `ck_blocked`, `ck_ovr_here`, `ck_take_override`, `ck_out_msg`, `ck_date`, `ck_push`, `ck_check_warn`, `ck_record`, `ck_usage_body`, `_ck_more`, `_ck_block`, `_ck_oa`, `_ck_collector`, `_blinki_stream`, `ck_local_confirm`, `cc_ask`, `_cc_on_event`, `_cc_call_once`, `blinki_cloud_ready`, `blinki_ask`, `blinki_job_new`, `blinki_answer`, `bks_cloud`, `blinki_page_state`, `ck_brief`, `ck_gauge`, `ck_history`, `ck_models_unpriced`, `ck_view`, `_ck_num`, `ck_set`, `ck_arm`, `ck_reason_tr`, `_639zzzzk_claude_zz_kosten_routes`, `_pf_ck`, `_ck_tk_more_bar`, `_help_ck`, `ck_selftest`
 - Routen: `/claude/kosten`, `/api/cloud/kosten (POST)`
 - Einstellungen: `cloud_budget_usd`, `cloud_budget_day`, `cloud_chf_rate`, `cloud_prices`, `cloud_ws_usd`, `cloud_cx_usd`
@@ -4859,16 +4859,16 @@ Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» des Tunnel-Simula
 - Themen (CI): programm, simulator
 - Tests: Selbsttest `simwahl_selftest`
 
-### `639zzzzzzzzzzzzzi_kamera_assistent.py` · 1242 Zeilen
+### `639zzzzzzzzzzzzzi_kamera_assistent.py` · 1316 Zeilen
 «🎥 Kamera-Assistent» (Besitzer 20.12.2026, Codewort) – im Live-Bild eine Person oder einen
-- Einstieg (Kopf): kas_start() / kas_stop() / kas_state(), KasFollow (Person / Gegenstand, step()), KasHead (Totzone, Glättung, Tempo-Grenze), kas_busy_reason(), _639zzzzzzzzzzzzzi_routes() (ROUTE_HOOKS: /api/kassist GET / POST start {x, y} · stop · set {rec}), _ra_639zzzzzzzzzzzzzi (ROLE_HOOKS: Recht «head» wie Kopf steuern), KAS_WEB_JS (Schnellschalter + Antippen + Rahmen im Live-Bild), kas_window_go() / kas_window_tick() (Fenster: Schnellschalter in 570 _qs_list, Klick ins Bild, Rahmen über dem Bild), kas_selftest
-- Entscheide (Kopf): Kamera-Assistent (Besitzer 20.12.2026, Fragebogen + Codewort) – siehe unten wörtlich
-- Funktionen: `_kas_px`, `kas_hist`, `kas_hist_d`, `kas_make_tracker`, `_kas_small`, `kas_thing_box`, `_kas_in`, `_kas_c`, `kas_aim`, `_kas_tw`, `kas_test_objects`, `kas_test_view`, `kas_test_on`, `kas_grab`, `kas_has_head`, `kas_alarm_mark`, `kas_alarm`, `kas_block_reason`, `kas_busy_reason`, `kas_note`, `kas_start`, `kas_stop`, `kas_release`, `_kas_head_pos`, `kas_tick`, `kas_loop`, `kas_state`, `_639zzzzzzzzzzzzzi_routes`, `_ra_639zzzzzzzzzzzzzi`, `kas_window_go`, `kas_window_geo`, `kas_window_click`, `kas_window_tick`, `kas_window_on`, `_help_kas`, `kas_selftest`
+- Einstieg (Kopf): kas_start() / kas_stop() / kas_state(), KasFollow (Person / Gegenstand, step()), KasHead (Totzone, Glättung, Tempo-Grenze), kas_busy_reason(), _639zzzzzzzzzzzzzi_routes() (ROUTE_HOOKS: /api/kassist GET / POST start {x, y} · stop · set {rec}), _ra_639zzzzzzzzzzzzzi (ROLE_HOOKS: Recht «head» wie Kopf steuern), KAS_WEB_JS (Schnellschalter + Antippen + Rahmen im Live-Bild), kas_window_go() / kas_window_tick() (Fenster: Schnellschalter in 570 _qs_list, Klick ins Bild, Rahmen über dem Bild), kas_rec_keep() / kas_rec_low() (Aufnahme beim Folgen: so lange wie der Assistent, Stopp bei knappem Speicher), kas_selftest
+- Entscheide (Kopf): Kamera-Assistent (Besitzer 20.12.2026, Fragebogen + Codewort) – siehe unten wörtlich; Nachtrag (Besitzer 20.12.2026): «Aufnahme beim Folgen» läuft so lange wie der Assistent (statt höchstens 10 Min.), Speicher knapp -> Aufnahme stoppt mit Hinweis, das Folgen läuft weiter; ⏺ behält die 10 Min.
+- Funktionen: `_kas_px`, `kas_hist`, `kas_hist_d`, `kas_make_tracker`, `_kas_small`, `kas_thing_box`, `_kas_in`, `_kas_c`, `kas_aim`, `_kas_tw`, `kas_test_objects`, `kas_test_view`, `kas_test_on`, `kas_grab`, `kas_has_head`, `kas_alarm_mark`, `kas_alarm`, `kas_block_reason`, `kas_busy_reason`, `kas_note`, `kas_start`, `kas_stop`, `kas_rec_low`, `kas_rec_keep`, `kas_release`, `_kas_head_pos`, `kas_tick`, `kas_loop`, `kas_state`, `_639zzzzzzzzzzzzzi_routes`, `_ra_639zzzzzzzzzzzzzi`, `kas_window_go`, `kas_window_geo`, `kas_window_click`, `kas_window_tick`, `kas_window_on`, `_help_kas`, `kas_selftest`
 - Klassen: `KasFollow` (8 Methoden), `KasHead` (2 Methoden)
 - Routen: `/api/kassist (POST)`, `/api/kassist/test (POST)`
 - Einstellungen: `kassist_rec`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzzzzzzzzzzi_routes`, `ROLE_HOOKS` ← `_ra_639zzzzzzzzzzzzzi`
-- nutzt: 162_kopf_auto (kopf_pan_add, kopf_pct_per_deg, kopf_tilt_add); 639zzzzzzzzzzzzzf_panorama (pnr_alarm, pnr_alarm_mark, pnr_busy_reason); 072_servo_planer (servo_blocked, servo_pos); 290_simulator_verbindung (cam_fov, servo_half); 020_einstellungen (quick_rec); 041_benutzer_zugang (user_perms_list); 415_entfernung_gehtest (walktest_on); 536_web_live_ansicht (live_has_head) · +1 Teile
+- nutzt: 162_kopf_auto (kopf_pan_add, kopf_pct_per_deg, kopf_tilt_add); 639zzzzzzzzzzzzzf_panorama (pnr_alarm, pnr_alarm_mark, pnr_busy_reason); 072_servo_planer (servo_blocked, servo_pos); 290_simulator_verbindung (cam_fov, servo_half); 020_einstellungen (quick_rec); 041_benutzer_zugang (user_perms_list); 415_entfernung_gehtest (walktest_on); 420_webzugang_aufnahmen (rec_dir) · +2 Teile
 - genutzt von: 1 Teilen
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/kamera_assistent_test.py` · Selbsttest `kas_selftest`

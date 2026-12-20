@@ -7,7 +7,7 @@ Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone 13 u
   2. Einstellungen: der Knopf «🎓 Experte» / «Einfach» neben 🔍, aria-pressed, ein Tipp schaltet (dieselbe Speicherung /api/ui_simple)
   3. Seiten mit nur einer Ansicht (Live, Mehr): kein Knopf
   4. Besitzer 20.12.2026: Live ohne «⇕» (die Statuszeile bekommt den Platz: am Handy 390 px mit dem ruhigen Chip-Satz
-     🛡 Aus · Blinki · ✓ · 💰 · 👁 steht «👁 1» in der ersten Zeile); auf Seiten mit Klappkarten (Schutz) öffnet «⇕» Alle zuklappen ·
+     🛡 Aus · Blinki · ✓ · 💰 · 👁 steht «👁 1» in der ersten Zeile; ebenso mit «🛡 Wachsam», dafür 💰 am Handy ohne Balken); auf Seiten mit Klappkarten (Schutz) öffnet «⇕» Alle zuklappen ·
      Meine Ansicht · Alle aufklappen (Nur Gruppen nicht als Zeile; langes Drücken auf «Meine Ansicht» klappt nur die Gruppen auf);
      Seiten ohne Klappkarten (Favoriten): kein «⇕» (ausgeblendet, nicht grau), kommt eine Klappkarte später dazu: «⇕» erscheint
   5. Einstellungen → Darstellung & Sprache → «Symbole»: Zustand farbig / schlicht, die eigene Seite schaltet (body.icplain)
@@ -61,7 +61,7 @@ LAGE = """() => { const b = document.getElementById('mwbar'), m = document.getEl
 KARTEN = ("[...document.querySelectorAll('main details:not(.inline)')].filter(d => d.getClientRects().length && !d.matches('#ms-list details.lkm')"
           " && !d.closest('header,#mwbar,.pop,#viewmenu,#lv-menu,[role=dialog],.mwt-ov,#g2-tt,[data-mwb-skip]'))")
 # owner 20.12.2026: the calm chip set of his phone screenshot - 🛡 Aus · Blinki · ✓ · 💰 11 % · 👁 1 (the rest hidden for the test)
-RUHIG = """() => { window.CHIP_HOLD_MS = 0;
+RUHIG = """(w) => { window.CHIP_HOLD_MS = 0;
   if (!document.getElementById('lt-ruhig')) { const st = document.createElement('style'); st.id = 'lt-ruhig';
     st.textContent = 'header>.chips>.badge:not(#b-arm):not(#b-led):not(#b-ok):not(#b-ck):not(#b-view){display:none!important}'; document.head.appendChild(st); }
   const ok = document.getElementById('b-ok'), v = document.getElementById('b-view'), ck = document.getElementById('b-ck');
@@ -71,10 +71,13 @@ RUHIG = """() => { window.CHIP_HOLD_MS = 0;
   if (ck && !ck.querySelector('.ck-n')) { ck.className = 'badge ck-y'; ck.textContent = '💰';
     const n = document.createElement('span'), m = document.createElement('i'), f = document.createElement('b');
     n.className = 'ck-n'; n.textContent = '\u202f11\u202f%'; m.className = 'ck-mb'; f.style.width = '11%'; m.appendChild(f); ck.append(n, m); }
+  if (w) { const ab = document.getElementById('b-arm'); if (ab) { ab.textContent = '🛡 Wachsam'; ab.className = 'badge grn guard'; } }   // owner 20.12.2026: «🛡 Wachsam» (as prText(): armed, watchful)
   if (window.mwChipPass) mwChipPass();
+  const ckm = document.querySelector('#b-ck .ck-mb'), ckn = document.querySelector('#b-ck .ck-n');
   const top = id => { const e = document.getElementById(id); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top) : null; };
   return {arm: top('b-arm'), view: top('b-view'), ck: top('b-ck'), armTxt: (document.getElementById('b-arm') || {}).textContent,
           bar: !!document.getElementById('mwbar') && getComputedStyle(document.getElementById('mwbar')).display !== 'none',
+          mb: !!(ckm && ckm.getClientRects().length && getComputedStyle(ckm).display !== 'none'), pct: ckn ? ckn.textContent.trim() : null,
           pr: getComputedStyle(document.querySelector('header>.chips')).paddingRight, sw: document.documentElement.scrollWidth}; }"""
 
 
@@ -94,12 +97,20 @@ def ruhig(pg, base, a):
     pg.reload(wait_until="domcontentloaded"); pg.wait_for_timeout(3500); pg.evaluate(weg)
     r = None
     for _ in range(4):
-        r = pg.evaluate(RUHIG); pg.wait_for_timeout(300)
-    r = pg.evaluate(RUHIG)
+        r = pg.evaluate(RUHIG, False); pg.wait_for_timeout(300)
+    r = pg.evaluate(RUHIG, False)
     pruef("Aus" in (r["armTxt"] or "") and r["view"] is not None and r["ck"] is not None and abs(r["view"] - r["arm"]) <= 6 and abs(r["ck"] - r["arm"]) <= 6 and not r["bar"] and r["sw"] <= 391,
           "Handy Live 390 px (🛡 Aus · Blinki · ✓ alles ok · 💰 11 %% · 👁 1): «👁 1» in der ersten Zeile, kein ⇕ (%s)" % r)
     if a.bilder:
         pg.screenshot(path=os.path.join(a.bilder, "leiste_handy_live_ruhig.png"), clip={"x": 0, "y": 0, "width": 390, "height": 330})
+    # owner 20.12.2026: on the phone the 💰 chip without its mini bar (the number stays) - «👁 1» in line 1 also with «🛡 Wachsam»
+    pruef(not r["mb"] and "11" in (r["pct"] or ""), "Handy: 💰-Chip ohne kleinen Balken, Prozentzahl bleibt (%s)" % r)
+    r = pg.evaluate(RUHIG, True)
+    pruef("Wachsam" in (r["armTxt"] or "") and r["view"] is not None and r["ck"] is not None and abs(r["view"] - r["arm"]) <= 6
+          and abs(r["ck"] - r["arm"]) <= 6 and not r["mb"] and r["sw"] <= 391,
+          "Handy Live 390 px (🛡 Wachsam · Blinki · ✓ alles ok · 💰 11 %% · 👁 1): «👁 1» in der ersten Zeile (%s)" % r)
+    if a.bilder:
+        pg.screenshot(path=os.path.join(a.bilder, "leiste_handy_live_wachsam.png"), clip={"x": 0, "y": 0, "width": 390, "height": 330})
     pg.evaluate("() => { const s = document.getElementById('lt-ruhig'); if (s) s.remove(); localStorage.setItem('mw-hdr-sum', '0'); }")
     if geschaltet:                                           # back as before (the protection on again)
         pg.evaluate("() => document.getElementById('b-arm').click()"); pg.wait_for_timeout(500)
