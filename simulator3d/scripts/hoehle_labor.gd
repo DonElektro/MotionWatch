@@ -33,7 +33,6 @@ const Bt = preload("res://scripts/bergtal.gd")
 const RL = preload("res://scripts/roboter_labor.gd")
 const GEL = preload("res://scripts/roboter_gelaende.gd")
 const Quality = preload("res://scripts/quality.gd")
-const Schlucht = preload("res://scripts/kit_schlucht.gd")
 const Robo = preload("res://scripts/hoehle_roboter.gd")
 
 const MARKE := Vector2(-703.0, -1003.0)           # the owner's mark «Laboreingang» on the map (from his photo, ± 10 m)
@@ -318,10 +317,6 @@ func hoehe_lokal(a: float, b: float) -> float:
 	return Bt.H(v.x, v.y) - _y0
 
 
-func _fels(tint := Color(0.8, 0.86, 0.94)) -> ShaderMaterial:
-	return Schlucht.fels_material(false, tint)
-
-
 func _box(par: Node3D, groesse: Vector3, p: Vector3, mt: Material, rot := Vector3.ZERO, zwilling := false) -> MeshInstance3D:
 	var bm := BoxMesh.new()
 	bm.size = groesse
@@ -392,79 +387,123 @@ func _lampe(par: Node3D, p: Vector3, col: Color, energie: float, reichweite: flo
 # ---- outside: the rock with the plate, the tracks, the stone ----------------------------------------------------------------
 func _aussen() -> void:
 	var lite := _lite()
-	var fels := _fels()
-	var dunkel := _fels(Color(0.55, 0.58, 0.62))
+	var fels: Material = main.mat(Color("7c7a74"))      # the grey gneiss of the boulders of the valley (bib_berg.gd)
+	var fels2: Material = main.mat(Color("6a6862"))
+	var fels3: Material = main.mat(Color("8e8a82"))
 	var hb := OEFF_B * 0.5
-	# the portal rock: left, right, over the opening (deep into the hill, down below the ground)
-	for s in [-1.0, 1.0]:
-		_box(holder, Vector3(7.6, 8.4, 5.6), L(3.2, 1.0, s * (hb + 2.8)), fels, Vector3(0, 0, s * 0.02), true)
-		_kollider(holder, Vector3(7.6, 8.4, 5.6), L(3.2, 1.0, s * (hb + 2.8)))
-	_box(holder, Vector3(7.6, 3.2, OEFF_B + 0.6), L(3.2, OEFF_H + 1.6, 0.0), fels, Vector3.ZERO, true)
-	_kollider(holder, Vector3(7.6, 3.2, OEFF_B + 0.6), L(3.2, OEFF_H + 1.6, 0.0))
-	# break the straight faces: rock pieces sticking out, a crest, rubble at the foot
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4848
-	var n := 7 if lite else 16
-	for i in range(n):
-		var s := -1.0 if i % 2 == 0 else 1.0
-		var b := s * rng.randf_range(hb + 0.5, hb + 5.2)
-		var y := rng.randf_range(-0.2, 4.4)
-		var gr := Vector3(rng.randf_range(1.0, 2.4), rng.randf_range(0.8, 2.2), rng.randf_range(1.0, 2.6))
-		_box(holder, gr, L(-0.35 + rng.randf_range(-0.1, 0.5), y, b), fels if i % 3 else dunkel,
-				Vector3(rng.randf_range(-0.4, 0.4), rng.randf_range(-0.6, 0.6), rng.randf_range(-0.4, 0.4)), i < 6)
-	for i in range(3 if lite else 6):                    # the crest over the plate (not over the opening's edge)
-		_box(holder, Vector3(rng.randf_range(1.6, 2.6), rng.randf_range(1.0, 1.8), rng.randf_range(1.4, 2.4)),
-				L(rng.randf_range(0.2, 3.0), OEFF_H + 2.6 + rng.randf_range(0.0, 0.8), rng.randf_range(-3.0, 3.0)), fels,
-				Vector3(rng.randf_range(-0.5, 0.5), rng.randf_range(-0.8, 0.8), rng.randf_range(-0.5, 0.5)))
-	var geroell := StandardMaterial3D.new()
-	geroell.albedo_color = Color(0.58, 0.57, 0.54)
-	geroell.roughness = 1.0
-	for i in range(6 if lite else 18):                   # rubble at the foot of the rock (not on the tracks)
-		var s := -1.0 if i % 2 == 0 else 1.0
-		var b := s * rng.randf_range(hb + 0.4, hb + 5.0)
-		var a := rng.randf_range(-1.6, -0.5)
-		var r := rng.randf_range(0.12, 0.42)
-		var sm := SphereMesh.new()
-		sm.radius = r
-		sm.height = r * 1.3
-		sm.radial_segments = 7
-		sm.rings = 4
+	var feine := 1 if lite else 2
+	# the portal rock: three rough masses (left, right, over the opening), sunk into the slope - shaped like the boulders
+	# round about, the opening cut out of them; boxes (invisible) for the robot
+	var massen := [[Vector3(2.8, 0.9, -(hb + 2.5)), Vector3(7.0, 4.6, 5.4), fels], [Vector3(2.6, 0.7, hb + 2.4), Vector3(6.6, 4.2, 5.2), fels2],
+			[Vector3(3.4, OEFF_H + 1.45, 0.0), Vector3(7.4, 2.9, 6.6), fels], [Vector3(5.6, OEFF_H + 1.9, -0.5), Vector3(5.5, 3.2, 9.0), fels3]]
+	for i in range(massen.size()):
+		var m: Array = massen[i]
 		var mi := MeshInstance3D.new()
-		mi.mesh = sm
-		mi.material_override = geroell if i % 3 else dunkel
-		mi.position = L(a, hoehe_lokal(a, b) + r * 0.3, b)
-		mi.rotation = Vector3(rng.randf(), rng.randf() * TAU, rng.randf())
+		mi.mesh = _brocken(m[0], m[1], 4848 + i * 17, 10 * feine, 6 * feine)
+		mi.material_override = m[2]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if lite else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		holder.add_child(mi)
+	for s in [-1.0, 1.0]:
+		_kollider(holder, Vector3(6.4, 5.0, 4.8), L(3.0, 0.5, s * (hb + 2.4)))
+	_kollider(holder, Vector3(7.0, 2.6, OEFF_B + 0.4), L(3.4, OEFF_H + 1.3, 0.0))
+	for i in range(4 if lite else 9):                    # boulders round about, like the others on the slope
+		var s := -1.0 if i % 2 == 0 else 1.0
+		var bq := s * rng.randf_range(hb + 4.5, hb + 9.0)
+		var aq := rng.randf_range(-3.0, 4.0)
+		var r := rng.randf_range(0.4, 1.3)
+		var mi2 := MeshInstance3D.new()
+		mi2.mesh = _brocken(L(aq, hoehe_lokal(aq, bq) + r * 0.25, bq), Vector3(r * 2.2, r * 1.4, r * 1.9), 900 + i, 8, 5)
+		mi2.material_override = [fels, fels2, fels3][i % 3]
+		holder.add_child(mi2)
+	var geroell: Material = main.mat(Color("8e8a82"))
+	for i in range(6 if lite else 16):                   # rubble at the foot of the rock (not on the tracks)
+		var s := -1.0 if i % 2 == 0 else 1.0
+		var bq := s * rng.randf_range(hb + 0.5, hb + 5.0)
+		var aq := rng.randf_range(-1.4, -0.3)
+		var r := rng.randf_range(0.1, 0.32)
+		var mi3 := MeshInstance3D.new()
+		mi3.mesh = _brocken(L(aq, hoehe_lokal(aq, bq) + r * 0.2, bq), Vector3(r * 2.0, r * 1.2, r * 1.7), 700 + i, 6, 4)
+		mi3.material_override = geroell if i % 3 else fels2
+		holder.add_child(mi3)
 	# the plate: hinged at its top, opens out and up like a garage door; outside the same rock
 	_pivot = Node3D.new()
 	_pivot.name = "platte"
-	_pivot.position = L(-0.55, OEFF_H + 0.22, 0.0)
+	_pivot.position = L(-0.45, OEFF_H + 0.18, 0.0)
 	holder.add_child(_pivot)
-	var ph := OEFF_H + 0.22 + 0.25                       # down into the gravel a little
-	_box(_pivot, Vector3(0.42, ph, OEFF_B + 0.36), Vector3(0.21, -ph * 0.5, 0.0), fels, Vector3.ZERO, true)
-	for i in range(2 if lite else 5):                    # lumps on its face: no straight edge to see
-		_box(_pivot, Vector3(0.3, rng.randf_range(0.4, 0.9), rng.randf_range(0.5, 1.1)),
-				Vector3(-0.02, -rng.randf_range(0.4, ph - 0.4), rng.randf_range(-1.2, 1.2)), fels if i % 2 else dunkel,
-				Vector3(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.3, 0.3), rng.randf_range(-0.6, 0.6)))
+	var ph := OEFF_H + 0.18 + 0.2                        # down into the gravel a little
+	var pm := MeshInstance3D.new()
+	pm.mesh = _brocken(Vector3(0.12, -ph * 0.5, 0.0), Vector3(0.62, ph + 0.25, OEFF_B + 0.55), 5151, 12 * feine, 8 * feine, true)
+	pm.material_override = fels
+	pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if lite else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_pivot.add_child(pm)
 	_kollider(_pivot, Vector3(0.42, ph, OEFF_B + 0.36), Vector3(0.21, -ph * 0.5, 0.0))
 	# the stone to press: a plain boulder at the foot of the rock, a little apart
 	_stein = Node3D.new()
 	_stein.name = "stein"
 	_stein.position = L(STEIN.x, hoehe_lokal(STEIN.x, STEIN.y), STEIN.y)
 	holder.add_child(_stein)
-	var st := SphereMesh.new()
-	st.radius = 0.36
-	st.height = 0.56
-	st.radial_segments = 9
-	st.rings = 5
-	main.add_mesh(_stein, st, Vector3(0, 0.2, 0), dunkel, "stone", Vector3(0.2, 0.7, 0.1), Vector3(1.25, 1.0, 1.0))
-	main.add_mesh(_stein, st, Vector3(0.38, 0.1, 0.3), fels, "stone", Vector3(0.5, 0.2, 0.3), Vector3(0.6, 0.5, 0.55))
+	var sm := MeshInstance3D.new()
+	sm.mesh = _brocken(Vector3(0, 0.16, 0), Vector3(0.85, 0.55, 0.7), 333, 9, 6)
+	sm.material_override = fels2
+	_stein.add_child(sm)
 	_spuren(rng)
 	# obstacles for the figure (outside): the rock beside and over the opening, the closed plate
 	for s in [-1.0, 1.0]:
 		_ob_aussen.append(_ob_box(L(1.2, 0, s * (hb + 2.8)), 3.8, 5.6))
 	_ob_platte = _ob_box(L(-0.35, 0, 0), 0.6, OEFF_B + 0.3)
 	_ob_sturz = _ob_box(L(3.6, 0, 0), 5.2, OEFF_B)
+
+
+func _brocken(c: Vector3, gr: Vector3, sd: int, seg: int, ringe: int, platte := false) -> ArrayMesh:
+	"""a rough rock: a sphere stretched to gr (whole size) round c (local frame), bumped by noise, with hard facets; the gang
+	is kept free (no corner of it reaches into the opening / the gang behind it). platte: the slab of the door (flat back)"""
+	var fn := FastNoiseLite.new()
+	fn.seed = sd
+	fn.frequency = 0.55
+	var sp := SphereMesh.new()
+	sp.radius = 0.5
+	sp.height = 1.0
+	sp.radial_segments = maxi(6, seg)
+	sp.rings = maxi(3, ringe)
+	var arr: Array = sp.get_mesh_arrays()
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var hb := OEFF_B * 0.5
+	var out := PackedVector3Array()
+	out.resize(vs.size())
+	for i in range(vs.size()):
+		var v: Vector3 = vs[i]
+		var n := v.normalized() if v.length() > 0.001 else Vector3.UP
+		var k := 1.0 + 0.22 * fn.get_noise_3dv(n * 2.2) + 0.08 * fn.get_noise_3dv(n * 6.0 + Vector3(9, 9, 9))
+		var q := Vector3(v.x * gr.x, v.y * gr.y, v.z * gr.z) * k
+		if platte:
+			q.x = minf(q.x, 0.1)                           # the back of the slab is flat (it closes the opening)
+			q.x = maxf(q.x, -0.42)
+		else:
+			q += c
+			if q.x > -1.0 and q.x < GANG_L and q.y < OEFF_H + 0.06 and absf(q.z) < hb + 0.05:   # keep the opening free
+				var dz := hb + 0.05 - absf(q.z)
+				var dy := OEFF_H + 0.06 - q.y
+				if dz < dy or q.y < 0.0:
+					q.z = signf(q.z if q.z != 0.0 else 1.0) * (hb + 0.05)
+				else:
+					q.y = OEFF_H + 0.06
+			q -= c
+		out[i] = q + c
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for t in range(0, idx.size(), 3):                    # hard facets: every triangle its own normal
+		var a: Vector3 = out[idx[t]]
+		var b2: Vector3 = out[idx[t + 1]]
+		var c2: Vector3 = out[idx[t + 2]]
+		var nn := (b2 - a).cross(c2 - a)
+		nn = -nn.normalized() if nn.length() > 1e-6 else Vector3.UP
+		for v3 in [a, b2, c2]:
+			st.set_normal(nn)
+			st.add_vertex(v3)
+	return st.commit()
 
 
 func _spuren(rng: RandomNumberGenerator) -> void:
@@ -603,12 +642,12 @@ func _innen() -> void:
 	innen_n.name = "innen"
 	holder.add_child(innen_n)
 	var hb := OEFF_B * 0.5
-	var fels_dunkel := _fels(Color(0.42, 0.44, 0.47))
+	var fels_dunkel: Material = main.mat(Color("4e4d4a"))
 	var boden := _mat(Color(0.33, 0.32, 0.3))
 	# gang: floor (from the plate), walls and ceiling behind the portal rock, everything for the robot as well
 	_box(innen_n, Vector3(GANG_L + 0.6, 0.5, OEFF_B + 0.2), L(GANG_L * 0.5 - 0.3, -0.25, 0), boden)
 	_kollider(innen_n, Vector3(GANG_L + 1.0, 0.5, OEFF_B + 0.4), L(GANG_L * 0.5 - 0.3, -0.25, 0), Vector3.ZERO, 0.85)
-	var g0 := 6.9                                        # behind the portal rock
+	var g0 := 4.0                                        # (in the portal rock and behind it)
 	for s in [-1.0, 1.0]:
 		_box(innen_n, Vector3(GANG_L - g0 + 0.4, OEFF_H + 0.6, 0.8), L((g0 + GANG_L) * 0.5, OEFF_H * 0.5, s * (hb + 0.4)), fels_dunkel)
 		_kollider(innen_n, Vector3(GANG_L - g0 + 0.4, OEFF_H + 0.6, 0.8), L((g0 + GANG_L) * 0.5, OEFF_H * 0.5, s * (hb + 0.4)))
