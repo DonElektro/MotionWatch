@@ -166,6 +166,25 @@ dafür `MOVEEYE_HP_KIOSK`): **«🎮 Controller koppeln»**, **«🌐 Browser»*
 - **Test:** `bash werkzeuge/test_runner/hp_knoepfe_test.sh` (Ersatz-systemctl, Ersatz-Browser), Godot:
   `werkzeuge/hp_kiosk_test.gd`. Echtes Ausschalten, BIOS-Start, Firefox über Openbox: nur am HP prüfbar.
 
+## PS5-Brücke und chiaki-ng (HP_FASSUNG 10, ohne Befehle)
+
+Besitzer 20.12.2026 («Befehle eintippen auf dem HP geht sehr schlecht»). Kommt mit Sim 3.111.0 auf den HP:
+
+- **Controller-Recht (udev):** enthält das signierte Simulator-Paket `60-moveeye-ps5-bruecke.rules`, legt `moveeye-hp-update` sie
+  nach `/etc/udev/rules.d/` (nur wenn der Inhalt anders ist), dazu `/etc/modules-load.d/moveeye-uinput.conf`, lädt das Modul
+  `uinput` und lädt udev neu. Vorher streng geprüft: ausser Kommentaren genau die eine erwartete Zeile (`uaccess`, kein `RUN`,
+  kein `MODE`, kein `GROUP`), höchstens 4 KB, keine Verknüpfung - sonst nichts und eine FEHLER-Zeile im Protokoll.
+- **Knopf «chiaki-ng installieren»** (Karte «PS5-Brücke» im Simulator): legt nur die leere Wunsch-Datei
+  `/run/moveeye-spiel/chiaki_installieren` an. `moveeye-chiaki.path` startet `moveeye-chiaki.service` (root, `hp_chiaki.sh`):
+  fehlt `flatpak`, apt-get install flatpak; Flathub systemweit (feste Adresse); `flatpak install --system flathub
+  io.github.streetpea.chiaki-ng`. Immer dasselbe, keine Angaben; es zählt nur der Dateiname (Verknüpfungen / alte Wünsche ohne
+  Wirkung). Fortschritt: `/run/moveeye-chiaki/status.json` (root, für alle lesbar), Protokoll: `/var/log/moveeye-hp-update.log`
+  (Zeilen «chiaki: …»). Danach heisst der Knopf «chiaki-ng starten» (flatpak run, als Benutzer des Kiosks). Koppeln mit der PS5
+  in chiaki-ng (Maus).
+- **Nachweis** (HP-Testweg, nur lesen): `python3 werkzeuge/ps5_bruecke_hp_check.py --nach-update`.
+- **Test:** `hp_update_test.sh` (Regel, verfälschte Regeln, Einheiten), `hp_knoepfe_test.sh` Teil 7 (`hp_chiaki.sh` mit
+  Ersatz-apt-get / -flatpak), Godot: `werkzeuge/ps5_bruecke_test.gd` Teil 15. Echtes Flathub / chiaki-ng-Fenster: nur am HP.
+
 ## Pakete für die Tests: ffmpeg, Node.js, Chromium (HP_FASSUNG 9, ohne Befehle)
 
 Der Besitzer tippt dafür nichts (22.11.2026). Es kommt mit dem nächsten Simulator-Release auf den HP:

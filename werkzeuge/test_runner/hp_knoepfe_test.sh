@@ -11,6 +11,8 @@
 #     Browsers weiter; läuft ein Test oder fehlt der Browser: öffnet nicht; beginnt ein Test: Browser zu.
 #  5. hp_wache.py: Marke «browser_offen» -> Spielen-Datei (Grund «browser»), auch während gerechnet wird.
 #  6. browser_leiste.py (Daten-Teil), kiosk_sitzung.sh / openbox.xml (Ctrl+Alt+Z, Rand, Sicherung «nie angehalten bleiben»).
+#  7. hp_chiaki.sh (HP_FASSUNG 10, Dienst «chiaki-ng installieren»): nur der Name der Wunsch-Datei zählt; flatpak (apt), Flathub,
+#     chiaki-ng mit festen Befehlen; schon installiert = nichts; Fehler = Status «fehler_…»; Verknüpfung / alter Wunsch ohne Wirkung.
 # shellcheck disable=SC2015,SC2016  # «A && ok || fehler»: ok gibt immer 0 zurück; Ersatz-Befehle in «…» laufen erst später
 set -u
 HIER="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
@@ -211,6 +213,62 @@ S="$BL/kiosk_sitzung.sh"
 grep -q 'export MOVEEYE_HP_KIOSK="$KNOEPFE"' "$S" && grep -q 'browser_offen || sim_signal CONT' "$S" \
 	&& ok "kiosk_sitzung.sh: sagt dem Simulator, wo die Knöpfe sind; ohne offenen Browser bleibt der Simulator nie angehalten" || fehler "kiosk_sitzung.sh"
 grep -q 'hp_knoepfe.sh hp_aus.sh browser_leiste.py' "$R/werkzeuge/linux_paket.sh" && ok "linux_paket.sh packt die drei neuen Dateien ein" || fehler "linux_paket.sh"
+
+echo "--- 7. hp_chiaki.sh (Dienst «chiaki-ng installieren», hier ohne root mit Ersatz-apt-get / -flatpak)"
+C="$BL/hp_chiaki.sh"
+bash -n "$C" && ok "bash -n hp_chiaki.sh" || fehler "bash -n hp_chiaki.sh"
+if command -v shellcheck >/dev/null 2>&1; then shellcheck -x "$C" && ok "shellcheck hp_chiaki.sh" || fehler "shellcheck hp_chiaki.sh"; fi
+CB="$W/cbin"; CZ="$W/czustand"; CS="$W/cstatus"
+mkdir -p "$CB" "$CZ" "$CS"
+# Ersatz-flatpak: «installiert» / «flathub» sind Marken in $CZ; MW_T_INSTALL_FEHLT=1: install tut so, ohne zu installieren
+cat > "$W/flatpak_ersatz" <<EOF
+#!/bin/bash
+echo "flatpak \$*" >> "$W/caufrufe"
+case "\$1" in
+	info) [ "\$2" = --system ] && [ "\$3" = io.github.streetpea.chiaki-ng ] && [ -e "$CZ/installiert" ] ;;
+	remotes) [ -e "$CZ/flathub" ] && echo flathub; exit 0 ;;
+	remote-add) touch "$CZ/flathub" ;;
+	install) [ -e "$CZ/flathub" ] || exit 1; [ -n "\${MW_T_INSTALL_FEHLT:-}" ] || touch "$CZ/installiert" ;;
+	*) exit 1 ;;
+esac
+EOF
+chmod 755 "$W/flatpak_ersatz"
+printf '#!/bin/bash\necho "apt-get $*" >> "%s/caufrufe"\n[ "${@: -1}" = flatpak ] && cp "%s/flatpak_ersatz" "%s/flatpak"\nexit 0\n' "$W" "$W" "$CB" > "$CB/apt-get"
+chmod 755 "$CB/apt-get"
+mkdir -p "$W/cwerk"                     # nur diese Werkzeuge: ein echtes flatpak / apt-get des Rechners bleibt aussen vor
+for b in date stat rm mkdir chmod mv sleep grep timeout cp touch cat; do
+	for d in /usr/bin /bin; do [ -x "$d/$b" ] && { ln -s "$d/$b" "$W/cwerk/$b"; break; }; done
+done
+chiaki() { PATH="$CB:$W/cwerk" MW_CHIAKI_DIR="$W/spiel" MW_CHIAKI_STATUS_DIR="$CS" "$BASH" "$C" > "$W/chiaki.log" 2>&1; }
+cst() { python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); print(d["schritt"], d["ok"])' "$CS/status.json" 2>/dev/null; }
+: > "$W/caufrufe"; chiaki; rc=$?
+[ $rc -eq 0 ] && [ ! -s "$W/caufrufe" ] && [ ! -e "$CS/status.json" ] && ok "kein Wunsch: nichts (kein apt, kein flatpak)" || fehler "ohne Wunsch etwas getan"
+ln -s /etc/hostname "$W/spiel/chiaki_installieren"; mkdir "$W/spiel/chiaki_x"; touch "$W/spiel/chiaki_x/y" "$W/spiel/chiaki_formatieren" "$W/spiel/controller_koppeln"
+chiaki
+[ ! -s "$W/caufrufe" ] && [ -z "$(find "$W/spiel" -name 'chiaki_*')" ] && [ -e /etc/hostname ] && [ -e "$W/spiel/controller_koppeln" ] \
+	&& ok "Verknüpfung, Ordner, unbekannte Namen: ohne Wirkung, weggeräumt; andere Wünsche des Kiosks bleiben" || { fehler "falsche Wünsche"; cat "$W/caufrufe"; ls -la "$W/spiel"; }
+rm -f "$W/spiel/controller_koppeln"
+touch -d '10 minutes ago' "$W/spiel/chiaki_installieren"; chiaki
+[ ! -s "$W/caufrufe" ] && [ ! -e "$W/spiel/chiaki_installieren" ] && ok "alter Wunsch (10 Min.): ohne Wirkung" || fehler "alter Wunsch"
+echo 'rm -rf / ; flathub boese' > "$W/spiel/chiaki_installieren"; chiaki; rc=$?
+[ $rc -eq 0 ] && [ "$(cst)" = "fertig True" ] && [ ! -e "$W/spiel/chiaki_installieren" ] \
+	&& grep -qx "apt-get install -y -q --no-install-recommends -o DPkg::Lock::Timeout=300 flatpak" "$W/caufrufe" \
+	&& grep -qx "flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo" "$W/caufrufe" \
+	&& grep -qx "flatpak install --system -y --noninteractive flathub io.github.streetpea.chiaki-ng" "$W/caufrufe" \
+	&& ! grep -q "boese\|rm -rf" "$W/caufrufe" \
+	&& ok "Wunsch: flatpak (apt), Flathub (feste Adresse), chiaki-ng installiert, Status «fertig»; der Inhalt des Wunschs wird nie gelesen" \
+	|| { fehler "Installation"; cat "$W/caufrufe" "$W/chiaki.log"; cat "$CS/status.json"; }
+grep -q "chiaki: chiaki-ng installiert" "$W/chiaki.log" && ok "Protokoll: Zeilen «chiaki: …»" || fehler "Protokoll"
+: > "$W/caufrufe"; touch "$W/spiel/chiaki_installieren"; chiaki
+! grep -q "install\|remote-add" "$W/caufrufe" && [ "$(cst)" = "fertig True" ] && ok "schon installiert: nichts mehr installiert, Status «fertig»" || { fehler "zweimal installiert"; cat "$W/caufrufe"; }
+rm -f "$CZ/installiert"; : > "$W/caufrufe"; touch "$W/spiel/chiaki_installieren"
+MW_T_INSTALL_FEHLT=1 chiaki; rc=$?
+[ $rc -ne 0 ] && [ "$(cst)" = "fehler_laden False" ] && ! grep -q "^apt-get\|remote-add" "$W/caufrufe" \
+	&& ok "Laden scheitert: Status «fehler_laden» (ok false), flatpak / Flathub nicht nochmals" || { fehler "Fehlerfall"; cat "$W/caufrufe"; cat "$CS/status.json"; }
+[ "$(stat -c %a "$CS/status.json")" = 644 ] && python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); assert set(d) == {"schritt", "ok", "t"}' "$CS/status.json" \
+	&& ok "Status: für alle lesbar, nur «schritt», «ok», «t»" || fehler "Status-Datei chiaki"
+grep -q 'hp_aus.sh browser_leiste.py hp_chiaki.sh' "$R/werkzeuge/linux_paket.sh" && grep -q '"$W/MoveEyeSim3D/hp_chiaki.sh"' "$R/werkzeuge/linux_paket.sh" \
+	&& ok "linux_paket.sh packt hp_chiaki.sh ein (ausführbar)" || fehler "linux_paket.sh ohne hp_chiaki.sh"
 
 echo
 if [ $F -eq 0 ]; then echo "HP-Knöpfe-Test: OK"; else echo "HP-Knöpfe-Test: $F Fehler"; fi

@@ -61,6 +61,13 @@
 # (ldd auf dessen headless_shell im Zwischenspeicher von mwrunner; nur Pakete aus der festen Liste CHROMIUM_LIBS). Nach JEDER
 # Prüfung (auch «nichts Neues»), aber nie, während gespielt wird oder ein Test läuft (dann eine Zeile höchstens stündlich);
 # apt mit Zeitgrenzen, still, jede Installation eine Zeile im Protokoll. Chromium selbst lädt der HP-Testweg ohne sudo.
+# PS5-Brücke und chiaki-ng (HP_FASSUNG 10, Besitzer 20.12.2026 «von hier aus, ohne Befehle tippen»): (a) enthält die signierte
+# Sim-Fassung 60-moveeye-ps5-bruecke.rules, kommt sie nach /etc/udev/rules.d/ (nur wenn der Inhalt anders ist; vorher streng
+# geprüft: ausser Kommentaren genau die eine erwartete Zeile - kein RUN, kein MODE, kein GROUP), dazu
+# /etc/modules-load.d/moveeye-uinput.conf, modprobe uinput, udevadm reload + trigger (/dev/uinput für den Benutzer am Bildschirm,
+# uaccess). (b) Knopf «chiaki-ng installieren» im Simulator: hp_chiaki.sh mit moveeye-chiaki.path / .service (leere Wunsch-Datei
+# chiaki_installieren im Ordner des Kiosks -> der Dienst installiert als root flatpak, Flathub und io.github.streetpea.chiaki-ng;
+# immer dasselbe, keine Angaben; Fortschritt in /run/moveeye-chiaki/status.json, Protokoll hier). Kein sudo, keine polkit-Regel.
 # Einstellungen: /etc/moveeye-hp-update.conf (SIMULATOR=nein: den Simulator nicht ersetzen). Protokoll: /var/log/moveeye-hp-update.log
 set -u
 REPO_RAW="${MOVEEYE_HP_QUELLE:-https://raw.githubusercontent.com/DonElektro/MotionWatch}"   # nur zum Prüfen änderbar
@@ -81,7 +88,7 @@ PAUSE="/run/moveeye-test/kiosk_pause"
 SPIEL="/run/moveeye-spiel/spielen"
 SPIEL_TMPFILES="/etc/tmpfiles.d/moveeye-spiel.conf"
 KIOSK_TEST="/etc/moveeye-kiosk-test.conf"   # von runner_einrichten.sh (Pause-Datei, TEST_BENUTZER); runner_entfernen.sh nimmt sie weg
-HP_FASSUNG=9                     # 9 = Pakete für die Tests des Runners (ffmpeg, nodejs, fehlende Bibliotheken von Chromium); 8 = Knöpfe des Simulator-PCs (Ausschalten, Browser; moveeye-aus, openbox.xml); 7 = Controller verwalten (Liste, Trennen, Vergessen, udev-Regel, Adapter einstecken genügt); 6 = Zeitplan prüft jedes Mal kurz, Neues wartet höchstens 6 Std. auf eine Pause (Marke «wartet»); 5 = Bildschirm für die Testläufe (TEST_BENUTZER, xhost), 4 = Controller koppeln (Bluetooth), 3 = drei Spuren (Sim aus versions.json «sim»); erhöhen, wenn dieses Skript bei gleicher Version mehr einspielt als die Fassung davor
+HP_FASSUNG=10                    # 10 = PS5-Brücke: udev-Regel für /dev/uinput, Modul uinput; Knopf «chiaki-ng installieren» (moveeye-chiaki); 9 = Pakete für die Tests des Runners (ffmpeg, nodejs, fehlende Bibliotheken von Chromium); 8 = Knöpfe des Simulator-PCs (Ausschalten, Browser; moveeye-aus, openbox.xml); 7 = Controller verwalten (Liste, Trennen, Vergessen, udev-Regel, Adapter einstecken genügt); 6 = Zeitplan prüft jedes Mal kurz, Neues wartet höchstens 6 Std. auf eine Pause (Marke «wartet»); 5 = Bildschirm für die Testläufe (TEST_BENUTZER, xhost), 4 = Controller koppeln (Bluetooth), 3 = drei Spuren (Sim aus versions.json «sim»); erhöhen, wenn dieses Skript bei gleicher Version mehr einspielt als die Fassung davor
 STATUS_PORT=8761
 # Pakete, die Kiosk und Testbild brauchen (nur fehlende werden installiert, nichts wird entfernt)
 PAKETE="python3-tk x11-xserver-utils libxss1 unzip curl bluez rfkill usbutils pciutils"   # bluez, rfkill: Controller per Bluetooth koppeln; usbutils, pciutils: HP-Diagnose (lsusb, lspci)
@@ -94,6 +101,11 @@ KOPPELN_PFAD="/etc/systemd/system/moveeye-controller-koppeln.path"
 UDEV_REGEL="/etc/udev/rules.d/71-moveeye-controller.rules"
 AUS_DIENST="/etc/systemd/system/moveeye-aus.service"
 AUS_PFAD="/etc/systemd/system/moveeye-aus.path"
+PS5_REGEL="/etc/udev/rules.d/60-moveeye-ps5-bruecke.rules"         # HP_FASSUNG 10
+UINPUT_CONF="/etc/modules-load.d/moveeye-uinput.conf"
+PS5_REGEL_ZEILE='KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess"'
+CHIAKI_DIENST="/etc/systemd/system/moveeye-chiaki.service"
+CHIAKI_PFAD="/etc/systemd/system/moveeye-chiaki.path"
 MUSTER='^([^ ]*/)?MoveEyeSim3D\.x86_64( |$)'
 
 MODUS=lauf OHNE_LAUF=0 IMMER=0 PLANLAUF=0
@@ -454,10 +466,13 @@ kiosk() {   # kiosk ORDNER -> setzt KIOSK_NEU
 	einspielen "$d/hp_knoepfe.sh" "$KIOSK_LIB/hp_knoepfe.sh" 755
 	einspielen "$d/hp_aus.sh" "$KIOSK_LIB/hp_aus.sh" 755
 	einspielen "$d/browser_leiste.py" "$KIOSK_LIB/browser_leiste.py" 644
+	einspielen "$d/hp_chiaki.sh" "$KIOSK_LIB/hp_chiaki.sh" 755
 	spiel_ordner
 	koppeln_dienst
 	controller_udev
 	aus_dienst
+	ps5_uinput "$d"
+	chiaki_dienst
 	openbox_taste && KIOSK_NEU=1
 	openbox_browser && KIOSK_NEU=1
 	browser_schutz
@@ -651,6 +666,84 @@ EOF
 		systemctl restart moveeye-aus.path >/dev/null 2>&1
 	elif ! systemctl is-enabled -q moveeye-aus.path 2>/dev/null; then
 		systemctl enable --now moveeye-aus.path >/dev/null 2>&1 || log "FEHLER: moveeye-aus.path nicht eingeschaltet"
+	fi
+	return 0
+}
+
+ps5_uinput() {   # HP_FASSUNG 10: PS5-Brücke - /dev/uinput für den Benutzer am Bildschirm (Regel aus dem signierten Sim-Paket)
+	local src="$1/60-moveeye-ps5-bruecke.rules" tmp neu=0 zeilen
+	{ [ -f "$src" ] && [ ! -L "$src" ]; } || return 0                   # Sim-Fassung ohne Brücke: nichts
+	if [ "$(stat -c %s "$src")" -gt 4096 ]; then log "FEHLER: 60-moveeye-ps5-bruecke.rules zu gross - nicht eingerichtet"; return 0; fi
+	# streng: ausser Kommentaren und Leerzeilen genau die erwartete Zeile (kein RUN+=, MODE, GROUP …), keine Wagenrückläufe
+	zeilen="$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$src")"
+	if [ "$zeilen" != "$PS5_REGEL_ZEILE" ] || grep -q $'\r' "$src"; then
+		log "FEHLER: 60-moveeye-ps5-bruecke.rules hat einen unerwarteten Inhalt - nicht eingerichtet"; return 0
+	fi
+	einspielen "$src" "$PS5_REGEL" 644 "PS5-Brücke: /dev/uinput für den Benutzer am Bildschirm" && neu=1
+	tmp="$(mktemp)"
+	printf '# MoveEye PS5-Brücke (moveeye-hp-update, HP_FASSUNG 10): Modul uinput beim Start laden. Entfernen: diese Datei löschen.\nuinput\n' > "$tmp"
+	einspielen "$tmp" "$UINPUT_CONF" 644 "Modul uinput beim Start" && neu=1
+	rm -f "$tmp"
+	if [ $neu -eq 1 ] || [ ! -e /dev/uinput ]; then
+		modprobe uinput >/dev/null 2>&1 || log "Hinweis: modprobe uinput ging nicht (gilt nach dem nächsten Start)"
+	fi
+	if [ $neu -eq 1 ] && command -v udevadm >/dev/null 2>&1; then
+		udevadm control --reload-rules >/dev/null 2>&1 || log "Hinweis: udev nicht neu geladen (gilt nach dem nächsten Start)"
+		udevadm trigger --name-match=uinput >/dev/null 2>&1 || log "Hinweis: udevadm trigger ging nicht (gilt nach dem nächsten Anmelden)"
+	fi
+	return 0
+}
+
+chiaki_dienst() {   # HP_FASSUNG 10: Knopf «chiaki-ng installieren» - Pfad-Einheit (Wunsch-Datei des Kiosks) startet den Dienst (root)
+	local tmp neu=0
+	[ -f "$KIOSK_LIB/hp_chiaki.sh" ] || return 0
+	tmp="$(mktemp)"
+	cat > "$tmp" <<EOF
+# MoveEye: chiaki-ng installieren (Knopf «chiaki-ng installieren» in der Karte «PS5-Brücke»; moveeye-hp-update). Startet nur über
+# moveeye-chiaki.path (leere Wunsch-Datei des Kiosks: es zählt nur der Dateiname) oder von Hand; nimmt keine Angaben an und macht
+# immer dasselbe (hp_chiaki.sh: flatpak, Flathub, io.github.streetpea.chiaki-ng). Ohne ProtectSystem: apt / flatpak schreiben
+# nach /usr, /etc und /var/lib/flatpak. Kein Startlimit: das Skript bremst selbst (1 s pro Lauf).
+[Unit]
+Description=MoveEye: chiaki-ng installieren (Knopf im Simulator)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=$KIOSK_LIB/hp_chiaki.sh
+TimeoutStartSec=3600
+RuntimeDirectory=moveeye-chiaki
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+StandardOutput=append:$LOG
+StandardError=append:$LOG
+ProtectHome=yes
+PrivateTmp=yes
+EOF
+	neu_ist "$tmp" "$CHIAKI_DIENST" && install -D -m 644 "$tmp" "$CHIAKI_DIENST" && neu=1
+	cat > "$tmp" <<EOF
+# MoveEye: Wunsch «chiaki-ng installieren» vom Kiosk (leere Datei chiaki_installieren) -> moveeye-chiaki.service
+[Unit]
+Description=MoveEye: Wunsch «chiaki-ng installieren» vom Kiosk
+
+[Path]
+PathExistsGlob=$(dirname "$SPIEL")/chiaki_*
+Unit=moveeye-chiaki.service
+
+[Install]
+WantedBy=paths.target
+EOF
+	neu_ist "$tmp" "$CHIAKI_PFAD" && install -D -m 644 "$tmp" "$CHIAKI_PFAD" && neu=1
+	rm -f "$tmp"
+	if [ $neu -eq 1 ]; then
+		log "neu: chiaki-ng installieren aus dem Simulator ($CHIAKI_PFAD, $CHIAKI_DIENST)"
+		GEAENDERT=$((GEAENDERT + 1))
+		systemctl daemon-reload
+		systemctl enable moveeye-chiaki.path >/dev/null 2>&1 || log "FEHLER: moveeye-chiaki.path nicht eingeschaltet"
+		systemctl restart moveeye-chiaki.path >/dev/null 2>&1
+	elif ! systemctl is-enabled -q moveeye-chiaki.path 2>/dev/null; then
+		systemctl enable --now moveeye-chiaki.path >/dev/null 2>&1 || log "FEHLER: moveeye-chiaki.path nicht eingeschaltet"
 	fi
 	return 0
 }

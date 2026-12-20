@@ -18,6 +18,9 @@ Meldet (nur lesen, nichts mit sudo, nichts wird eingerichtet):
 Welche Brücke: --bruecke, sonst ps5_bruecke.x86_64 neben dem Simulator des Kiosks (/etc/moveeye-kiosk.conf SIM=), sonst
 das Skript aus dem Repository mit python3 (braucht Pillow).
 Exit 0 = Brücke startet und liefert ein Bild; 1 = nicht. Die übrigen Punkte sind Hinweise (WARN), kein Fehler.
+Nachweis nach dem Update (Sim 3.111.0, HP_FASSUNG 10; nur lesen):  python3 werkzeuge/ps5_bruecke_hp_check.py --nach-update
+  Regel 60-moveeye-ps5-bruecke.rules = die aus dem Repository, modules-load.d/moveeye-uinput.conf, HP_FASSUNG >= 10,
+  moveeye-chiaki.path eingeschaltet - jedes fehlende Stück ist ein FEHLER (Exit 1); startet keine Brücke.
 """
 
 import argparse
@@ -103,6 +106,33 @@ def uinput():
     if regel and not schreib:
         info("Regel da, aber nicht beschreibbar: uaccess gilt nur für den Benutzer am Bildschirm (Test-Runner = anderer Benutzer?)")
     return schreib
+
+
+def nach_update():
+    """HP_FASSUNG 10: hat moveeye-hp-update Regel, Modul und den Dienst «chiaki-ng installieren» eingerichtet? (nur lesen)"""
+    print("Nach dem Update (HP_FASSUNG 10)")
+    soll = os.path.join(R, "simulator3d", "beilagen", "ps5_bruecke", "60-moveeye-ps5-bruecke.rules")
+    try:
+        gleich = open(REGEL, "rb").read() == open(soll, "rb").read()
+    except OSError:
+        gleich = False
+    zeile("ok" if gleich else "fehler", "udev-Regel %s %s" % (REGEL, "eingerichtet (wie im Repository)" if gleich else "fehlt oder weicht ab"))
+    try:
+        mod = "uinput" in open("/etc/modules-load.d/moveeye-uinput.conf").read().split()
+    except OSError:
+        mod = False
+    zeile("ok" if mod else "fehler", "/etc/modules-load.d/moveeye-uinput.conf %s" % ("da" if mod else "fehlt"))
+    try:
+        fassung = int(open("/var/lib/moveeye-hp-update/fassung").read().strip())
+    except (OSError, ValueError):
+        fassung = 0
+    zeile("ok" if fassung >= 10 else "fehler", "HP_FASSUNG %d (erwartet ab 10)" % fassung)
+    rc, out = lauf(["systemctl", "is-enabled", "moveeye-chiaki.path"])
+    zeile("ok" if rc == 0 else "fehler", "moveeye-chiaki.path %s" % (out.strip() or "fehlt"))
+    rc, out = lauf(["systemctl", "is-active", "moveeye-chiaki.path"])
+    info("moveeye-chiaki.path: %s" % (out.strip() or "?"))
+    info("/dev/uinput: %s" % ("da, für diesen Benutzer beschreibbar" if os.access("/dev/uinput", os.W_OK) else
+                              ("da (Rechte nur für den Benutzer am Bildschirm)" if os.path.exists("/dev/uinput") else "fehlt")))
 
 
 def pakete():
@@ -251,8 +281,15 @@ def main():
     ap.add_argument("--bruecke", help="Pfad zur Brücke (ps5_bruecke.x86_64 oder ps5_bruecke.py)")
     ap.add_argument("--ohne-pad", action="store_true", help="keinen virtuellen Controller anlegen")
     ap.add_argument("--mit-freigabe", action="store_true", help="unter Wayland die Bildschirmfreigabe wirklich anfragen")
+    ap.add_argument("--nach-update", action="store_true", help="nur prüfen, ob das Update Regel, Modul und chiaki-Dienst eingerichtet hat")
     a = ap.parse_args()
     print("PS5-Brücke Linux - HP-Prüfung (%s, %s)" % (os.uname().nodename, time.strftime("%d.%m.%Y %H:%M")))
+    if a.nach_update:
+        nach_update()
+        pakete()
+        print("Ergebnis: %s (%d ok, %d Hinweise, %d Fehler)" % ("Update eingerichtet" if not ERG["fehler"] else "Update NICHT vollständig",
+                                                                 ERG["ok"], ERG["warn"], ERG["fehler"]))
+        return 1 if ERG["fehler"] else 0
     art = sitzung()
     schreib = uinput()
     pakete()

@@ -8,6 +8,8 @@ extends SceneTree
 ## Zustand auf der Karte (fps, Pakete, Hinweis kein ViGEmBus); Bild nur, wenn MoveEye die Kopfkamera holt; Auflösung / fps
 ## = POST /einstellungen; Verbindung weg / Schalter aus / Simulator endet = POST /ende und Prozess weg; Einstellungen gemerkt;
 ## die Felder in schnittstelle.json und in main.gd / net.gd / device.gd; alle Texte in de / en / fr / it / rm.
+## Linux (Sim 3.111.0): Knopf «chiaki-ng installieren» (nur leere Wunsch-Datei) / «chiaki-ng starten» (flatpak run, einmal),
+## Status des Dienstes (nur bekannte Wörter), «Controller-Recht» (udev-Regel) - alles in einer Ersatz-Wurzel (MWSIM_PS5_HP_WURZEL).
 ## Ende: «PS5-Brücke-Test OK» oder «SCRIPT ERROR: PS5-Brücke-Test: …» (Exit-Code 0 / 1).
 
 const T = preload("res://scripts/i18n.gd")
@@ -281,6 +283,63 @@ func _lauf() -> void:
 	var dg := FileAccess.get_file_as_string("res://scripts/device.gd")
 	ok("device.gd: Gerät 2 ohne Schlüssel", dg.contains("r[\"ps5\"] = {\"an\": false}"))
 	ok("kein Schlüssel im Protokoll (print ohne _k)", not FileAccess.get_file_as_string("res://scripts/ps5_bruecke.gd").contains("_k]"))
+
+	# 15. chiaki-ng am Simulator-PC (Linux, Sim 3.111.0): Knopf installieren / starten, Controller-Recht - in einer Ersatz-Wurzel
+	var hw := dir + "/hp"
+	DirAccess.make_dir_recursive_absolute(hw)
+	OS.set_environment(P.ENV_WURZEL, hw)
+	var h3 = P.new()
+	h3.main = m
+	m.add_child(h3)
+	var box3 := VBoxContainer.new()
+	root.add_child(box3)
+	h3.build(box3)
+	var bc: Button = h3._w.get("chiaki")
+	ok("Linux: Knopf «chiaki-ng installieren» in der Karte", bc != null and bc.text == T.t("chiaki-ng installieren"))
+	var zc: String = "\n".join(h3.chiaki_zeilen())
+	ok("Controller-Recht fehlt, chiaki-ng nur am Simulator-PC: " + zc, zc.contains(T.t("Controller-Recht: fehlt – kommt mit dem nächsten Update"))
+			and zc.contains(T.t("chiaki-ng: nicht installiert (der Knopf geht nur am Simulator-PC)")))
+	ok("ohne Ordner des Kiosks: kein Wunsch", not h3.chiaki_installieren() and not FileAccess.file_exists(hw + P.CHIAKI_WUNSCH))
+	DirAccess.make_dir_recursive_absolute(hw + "/run/moveeye-spiel")
+	DirAccess.make_dir_recursive_absolute(hw + "/run/moveeye-chiaki")
+	bc.pressed.emit()
+	var wf := FileAccess.open(hw + P.CHIAKI_WUNSCH, FileAccess.READ)
+	ok("Knopf: nur die leere Wunsch-Datei", wf != null and wf.get_length() == 0)
+	wf = null
+	ok("Zustand: Wunsch gesendet", "\n".join(h3.chiaki_zeilen()).contains(T.t("chiaki-ng: Wunsch gesendet – wartet auf den Dienst …")))
+	var sjs := func(schritt: String, ok_: bool) -> void:
+		var stf := FileAccess.open(hw + P.CHIAKI_STATUS, FileAccess.WRITE)
+		stf.store_string(JSON.stringify({"schritt": schritt, "ok": ok_, "t": int(Time.get_unix_time_from_system()) + 1}))
+		stf.close()
+		h3._chiaki_st_t = -100.0
+	sjs.call("laden", true)
+	ok("Status des Dienstes: wird geladen", "\n".join(h3.chiaki_zeilen()).contains(T.t("chiaki-ng: wird geladen (einige Minuten) …")))
+	sjs.call("fehler_laden", false)
+	ok("Status des Dienstes: fehlgeschlagen + Protokoll", "\n".join(h3.chiaki_zeilen()).contains(T.t("chiaki-ng: Installation fehlgeschlagen – Protokoll: /var/log/moveeye-hp-update.log")))
+	sjs.call("rm -rf /", true)
+	ok("Status mit fremdem Wort: nicht übernommen", h3.chiaki_status().is_empty())
+	DirAccess.make_dir_recursive_absolute(hw + P.UINPUT_REGEL.get_base_dir())
+	var rf := FileAccess.open(hw + P.UINPUT_REGEL, FileAccess.WRITE)
+	rf.close()
+	ok("Controller-Recht: ok, sobald die Regel da ist", "\n".join(h3.chiaki_zeilen()).contains(T.t("Controller-Recht: ok")))
+	DirAccess.make_dir_recursive_absolute(hw + P.CHIAKI_FLATPAK)
+	DirAccess.make_dir_recursive_absolute(hw + "/usr/bin")
+	var ff := FileAccess.open(hw + "/usr/bin/flatpak", FileAccess.WRITE)
+	ff.store_string("#!/bin/sh\necho \"$@\" > \"%s/flatpak_args\"\nsleep 20\n" % dir)
+	ff.close()
+	OS.execute("chmod", ["755", hw + "/usr/bin/flatpak"])
+	h3._tick_zustand()
+	ok("installiert: derselbe Knopf heisst «chiaki-ng starten»", bc.text == T.t("chiaki-ng starten") and "\n".join(h3.chiaki_zeilen()).contains(T.t("chiaki-ng: installiert")))
+	bc.pressed.emit()
+	await _warte(func(): return FileAccess.file_exists(dir + "/flatpak_args"), 4.0)
+	ok("starten: flatpak run io.github.streetpea.chiaki-ng", FileAccess.get_file_as_string(dir + "/flatpak_args").strip_edges() == "run io.github.streetpea.chiaki-ng"
+			and h3.chiaki_pid > 0 and "\n".join(h3.chiaki_zeilen()).contains(T.t("chiaki-ng: läuft")))
+	var cp: int = h3.chiaki_pid
+	bc.pressed.emit()
+	ok("zweimal drücken: kein zweites chiaki-ng", h3.chiaki_pid == cp)
+	OS.kill(cp)
+	OS.set_environment(P.ENV_WURZEL, "")
+	h3.queue_free()
 
 	# 14. alle Texte in allen Sprachen
 	var src := FileAccess.get_file_as_string("res://scripts/ps5_bruecke.gd")

@@ -9904,6 +9904,72 @@
   "it": "Finestra chiaki non trovata",
   "rm": "Fanestra chiaki betg chattada"
  },
+ "chiaki-ng installieren": {
+  "en": "Install chiaki-ng",
+  "fr": "Installer chiaki-ng",
+  "it": "Installare chiaki-ng",
+  "rm": "Installar chiaki-ng"
+ },
+ "chiaki-ng starten": {
+  "en": "Start chiaki-ng",
+  "fr": "Démarrer chiaki-ng",
+  "it": "Avviare chiaki-ng",
+  "rm": "Aviar chiaki-ng"
+ },
+ "chiaki-ng: Flathub wird eingerichtet …": {
+  "en": "chiaki-ng: setting up Flathub …",
+  "fr": "chiaki-ng : configuration de Flathub …",
+  "it": "chiaki-ng: configurazione di Flathub …",
+  "rm": "chiaki-ng: Flathub vegn endrizzà …"
+ },
+ "chiaki-ng: flatpak wird installiert …": {
+  "en": "chiaki-ng: installing flatpak …",
+  "fr": "chiaki-ng : installation de flatpak …",
+  "it": "chiaki-ng: installazione di flatpak …",
+  "rm": "chiaki-ng: flatpak vegn installà …"
+ },
+ "chiaki-ng: Installation fehlgeschlagen – Protokoll: /var/log/moveeye-hp-update.log": {
+  "en": "chiaki-ng: installation failed – log: /var/log/moveeye-hp-update.log",
+  "fr": "chiaki-ng : échec de l'installation – journal : /var/log/moveeye-hp-update.log",
+  "it": "chiaki-ng: installazione non riuscita – protocollo: /var/log/moveeye-hp-update.log",
+  "rm": "chiaki-ng: installaziun n'è betg reussida – protocol: /var/log/moveeye-hp-update.log"
+ },
+ "chiaki-ng: installiert": {
+  "en": "chiaki-ng: installed",
+  "fr": "chiaki-ng : installé",
+  "it": "chiaki-ng: installato",
+  "rm": "chiaki-ng: installà"
+ },
+ "chiaki-ng: läuft": {
+  "en": "chiaki-ng: running",
+  "fr": "chiaki-ng : en marche",
+  "it": "chiaki-ng: in esecuzione",
+  "rm": "chiaki-ng: funcziuna"
+ },
+ "chiaki-ng: nicht installiert": {
+  "en": "chiaki-ng: not installed",
+  "fr": "chiaki-ng : non installé",
+  "it": "chiaki-ng: non installato",
+  "rm": "chiaki-ng: betg installà"
+ },
+ "chiaki-ng: nicht installiert (der Knopf geht nur am Simulator-PC)": {
+  "en": "chiaki-ng: not installed (the button only works on the simulator PC)",
+  "fr": "chiaki-ng : non installé (le bouton ne fonctionne que sur le PC du simulateur)",
+  "it": "chiaki-ng: non installato (il pulsante funziona solo sul PC del simulatore)",
+  "rm": "chiaki-ng: betg installà (il buttun funcziuna mo sin il PC dal simulatur)"
+ },
+ "chiaki-ng: wird geladen (einige Minuten) …": {
+  "en": "chiaki-ng: downloading (a few minutes) …",
+  "fr": "chiaki-ng : téléchargement (quelques minutes) …",
+  "it": "chiaki-ng: download in corso (alcuni minuti) …",
+  "rm": "chiaki-ng: vegn chargià (in pèr minutas) …"
+ },
+ "chiaki-ng: Wunsch gesendet – wartet auf den Dienst …": {
+  "en": "chiaki-ng: request sent – waiting for the service …",
+  "fr": "chiaki-ng : demande envoyée – attend le service …",
+  "it": "chiaki-ng: richiesta inviata – in attesa del servizio …",
+  "rm": "chiaki-ng: giavisch tramess – spetga sin il servetsch …"
+ },
  "Chrüzweid": {
   "en": "Chrüzweid",
   "fr": "Chrüzweid",
@@ -10037,6 +10103,18 @@
   "fr": "Paquets de la manette : %d",
   "it": "Pacchetti del controller: %d",
   "rm": "Pachets dal controller: %d"
+ },
+ "Controller-Recht: fehlt – kommt mit dem nächsten Update": {
+  "en": "Controller access: missing – comes with the next update",
+  "fr": "Accès manette : manquant – arrive avec la prochaine mise à jour",
+  "it": "Accesso controller: manca – arriva con il prossimo aggiornamento",
+  "rm": "Dretg dal controller: manca – vegn cun la proxima actualisaziun"
+ },
+ "Controller-Recht: ok": {
+  "en": "Controller access: ok",
+  "fr": "Accès manette : ok",
+  "it": "Accesso controller: ok",
+  "rm": "Dretg dal controller: ok"
  },
  "Controller-Test (Klick = schliessen)": {
   "en": "Controller test (click = close)",
@@ -28581,6 +28659,12 @@
   "it": "Installazione non riuscita: %s",
   "rm": "L’installaziun n’è betg reussida: %s",
   "?": "rm: Testkanal 21.11.2026 (Korrekturlesen)"
+ },
+ "Installiert chiaki-ng (Remote Play) am Simulator-PC über den Dienst des Updates – ohne Befehle tippen. Danach startet derselbe Knopf chiaki-ng.": {
+  "en": "Installs chiaki-ng (Remote Play) on the simulator PC through the update service – no typing of commands. Afterwards the same button starts chiaki-ng.",
+  "fr": "Installe chiaki-ng (Remote Play) sur le PC du simulateur via le service de mise à jour – sans taper de commandes. Ensuite, le même bouton démarre chiaki-ng.",
+  "it": "Installa chiaki-ng (Remote Play) sul PC del simulatore tramite il servizio di aggiornamento – senza digitare comandi. Poi lo stesso pulsante avvia chiaki-ng.",
+  "rm": "Installescha chiaki-ng (Remote Play) sin il PC dal simulatur cun il servetsch d'actualisaziun – senza tippar cumonds. Suenter avia il medem buttun chiaki-ng."
  },
  "Internet prüfen; später nochmals «Jetzt nach Updates suchen».": {
   "en": "Check the internet; later again «Search for updates now».",

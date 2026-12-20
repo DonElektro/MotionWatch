@@ -13,6 +13,9 @@
 #     xhost +SI:localuser:<Runner> in der laufenden Sitzung als Benutzer des Kiosks (nie «xhost +»), einmal.
 #  4. Controller koppeln (HP_FASSUNG 4): controller_koppeln.sh / controller_fenster.py, Pfad-Einheit + Dienst (nur die
 #     feste Aufgabe, kein sudo / polkit für den Kiosk), Ctrl+Alt+B in openbox.xml (einmal), bluez / rfkill nachinstalliert.
+#  4d. PS5-Brücke / chiaki-ng (HP_FASSUNG 10): Regel 60-moveeye-ps5-bruecke.rules aus dem signierten Paket nach /etc/udev/rules.d,
+#     modules-load.d, modprobe / udevadm; verfälschte Regeln (RUN+=, MODE, CR, zu gross, Verknüpfung) abgelehnt; Dienst und
+#     Pfad-Einheit moveeye-chiaki (feste Aufgabe), das Update selbst ruft nie flatpak. hp_chiaki.sh selbst: hp_knoepfe_test.sh.
 #  7. Pakete für die Tests (HP_FASSUNG 9): ffmpeg / nodejs nur wenn «ffmpeg» / «node» fehlen, Bibliotheken von Chromium nur
 #     wenn ldd am Chromium des Runners etwas vermisst; nie beim Spielen / während eines Tests; ohne Runner nichts; nichts fehlt =
 #     kein apt (apt-get ist ein Ersatz, der nur aufzeichnet).
@@ -140,7 +143,7 @@ sed -n "/^schreibe \"\$LIB\/openbox.xml\" 644 <<'EOF'\$/,/^EOF\$/p" "$R/simulato
 grep -q 'kiosk_sitzung.sh neustart' "$X/usr/local/lib/moveeye-kiosk/openbox.xml" || fehler "Testaufbau: openbox.xml"
 # ldd (HP_FASSUNG 9): meldet eine fehlende Bibliothek nur, wenn MW_T_LDD gesetzt ist
 printf '#!/bin/sh\necho "ldd $*" >> "%s/aufrufe.txt"\n[ -n "${MW_T_LDD:-}" ] && echo "\tlibnss3.so => not found"\nexit 0\n' "$W" > "$B/ldd"; chmod 755 "$B/ldd"
-for b in systemctl apt-get apt-cache systemd-run systemd-tmpfiles modinfo udevadm; do
+for b in systemctl apt-get apt-cache systemd-run systemd-tmpfiles modinfo udevadm modprobe flatpak; do
 	printf '#!/bin/sh\necho "%s $*" >> "%s/aufrufe.txt"\n[ "%s $1 $2" = "systemctl is-active -q" ] && exit 0\n[ "%s $1 $2 $3" = "systemctl is-enabled -q bluetooth.service" ] && exit 1\nexit 0\n' "$b" "$W" "$b" "$b" > "$B/$b"
 	chmod 755 "$B/$b"
 done
@@ -162,7 +165,9 @@ echo "geheim" > "$W/xauth"; chown nobody "$W/xauth"; chmod 600 "$W/xauth"
 export MOVEEYE_HP_XAUTH="$W/xauth"
 # Test-Schlüssel und signierte Ersatz-Version 9.0.0 mit einer Linux-ZIP aus linux_paket.sh
 printf '#!/bin/sh\necho neu\n' > "$W/sim.x86_64"
-bash "$R/werkzeuge/linux_paket.sh" "$W/sim.x86_64" "$W/q/main/simulator3d/MoveEyeSim3D_Linux.zip" > /dev/null || fehler "linux_paket.sh"
+# PS5-Brücke Linux (HP_FASSUNG 10): eine Ersatz-Programmdatei mit dem Kopf einer x86_64-ELF, damit die Regel ins Paket kommt
+{ printf '\x7fELF\x02\x01\x01\x00'; head -c 10 /dev/zero; printf '\x3e\x00'; head -c 44 /dev/zero; } > "$W/ps5_bruecke.x86_64"
+PS5_BRUECKE_LINUX="$W/ps5_bruecke.x86_64" bash "$R/werkzeuge/linux_paket.sh" "$W/sim.x86_64" "$W/q/main/simulator3d/MoveEyeSim3D_Linux.zip" > /dev/null || fehler "linux_paket.sh"
 python3 - "$R/quelle/380_updates.py" "$W" <<'EOF'
 import hashlib, json, os, re, sys
 src, w = sys.argv[1:]
@@ -258,7 +263,7 @@ grep -q "systemctl enable bluetooth.service" "$W/aufrufe.txt" && ! grep -q "syst
 	&& ok "bluetooth.service eingeschaltet, nicht gestartet (startet nur mit Adapter)" || fehler "bluetooth.service"
 if compgen -G '/sys/class/bluetooth/hci*' >/dev/null; then echo "  (dieser Rechner hat einen Bluetooth-Adapter: «ohne Adapter» hier nicht prüfbar)"
 else ! grep -q "systemctl start --no-block moveeye-controller-koppeln.service" "$W/aufrufe.txt" && ok "ohne Bluetooth-Adapter: der Dienst wird nicht gestartet (kein Fehler, keine Wartezeit)" || fehler "Dienst ohne Adapter gestartet"; fi
-grep -q "^HP_FASSUNG=9 " "$U" && [ "$(cat "$X/var/lib/moveeye-hp-update/fassung")" = 9 ] && ok "HP_FASSUNG 9 gemerkt" || fehler "HP_FASSUNG"
+grep -q "^HP_FASSUNG=10 " "$U" && [ "$(cat "$X/var/lib/moveeye-hp-update/fassung")" = 10 ] && ok "HP_FASSUNG 10 gemerkt" || fehler "HP_FASSUNG"
 # 4c. Knöpfe des Simulator-PCs (HP_FASSUNG 8): Ausschalten, Browser
 [ "$(stat -c %U:%a "$KL/hp_knoepfe.sh")" = root:755 ] && [ "$(stat -c %U:%a "$KL/hp_aus.sh")" = root:755 ] && [ "$(stat -c %U:%a "$KL/browser_leiste.py")" = root:644 ] \
 	&& cmp -s "$KL/hp_aus.sh" "$R/simulator3d/beilagen_linux/hp_aus.sh" && cmp -s "$KL/hp_knoepfe.sh" "$R/simulator3d/beilagen_linux/hp_knoepfe.sh" \
@@ -289,6 +294,53 @@ EOF
 grep -q "Browser für den Knopf im Simulator\|kein Browser installiert" "$X/var/log/moveeye-hp-update.log" && ! grep -q "apt-get install .*firefox\|apt-get install .*chromium" "$W/aufrufe.txt" \
 	&& ok "Browser: nur gemeldet, was da ist - nichts installiert" || fehler "Browser-Meldung / Installation"
 [ "$(cat "$X/var/lib/mwrunner/runner/.credentials")" = '{"geheim": "bleibt"}' ] && ok "Anmeldung des Runners weiterhin unberührt" || fehler ".credentials verändert (Fassung 8)"
+# 4d. PS5-Brücke und chiaki-ng (HP_FASSUNG 10): udev-Regel aus dem signierten Paket, Modul uinput; Dienst «chiaki-ng installieren»
+PR="$X/etc/udev/rules.d/60-moveeye-ps5-bruecke.rules"
+cmp -s "$PR" "$R/simulator3d/beilagen/ps5_bruecke/60-moveeye-ps5-bruecke.rules" && [ "$(stat -c %U:%a "$PR")" = root:644 ] \
+	&& ok "PS5-Brücke: Regel aus dem signierten Paket in /etc/udev/rules.d (root, 644, unverändert)" || { fehler "PS5-Regel"; ls -la "$X/etc/udev/rules.d"; }
+[ "$(grep -v '^#' "$X/etc/modules-load.d/moveeye-uinput.conf" 2>/dev/null)" = uinput ] && [ "$(stat -c %U:%a "$X/etc/modules-load.d/moveeye-uinput.conf")" = root:644 ] \
+	&& ok "Modul uinput beim Start (modules-load.d)" || fehler "moveeye-uinput.conf"
+grep -qx "modprobe uinput" "$W/aufrufe.txt" && grep -qx "udevadm control --reload-rules" "$W/aufrufe.txt" && grep -qx "udevadm trigger --name-match=uinput" "$W/aufrufe.txt" \
+	&& ok "modprobe uinput, udevadm reload + trigger" || { fehler "modprobe / udevadm"; grep "modprobe\|udevadm" "$W/aufrufe.txt"; }
+[ "$(stat -c %U:%a "$KL/hp_chiaki.sh")" = root:755 ] && cmp -s "$KL/hp_chiaki.sh" "$R/simulator3d/beilagen_linux/hp_chiaki.sh" \
+	&& ok "hp_chiaki.sh eingespielt (root, 755: der Kiosk kann es nicht ändern)" || fehler "hp_chiaki.sh"
+CD="$X/etc/systemd/system/moveeye-chiaki"
+grep -qx "ExecStart=$KL/hp_chiaki.sh" "$CD.service" && grep -qx "Type=oneshot" "$CD.service" && grep -qx "StartLimitIntervalSec=0" "$CD.service" \
+	&& grep -qx "StandardOutput=append:$X/var/log/moveeye-hp-update.log" "$CD.service" && ! grep -q '%\|\$' "$CD.service" \
+	&& ok "Dienst moveeye-chiaki: feste Aufgabe ohne Angaben (oneshot), Protokoll ins HP-Update-Protokoll" || { fehler "Dienst moveeye-chiaki"; cat "$CD.service"; }
+grep -qx "PathExistsGlob=$X/run/moveeye-spiel/chiaki_\*" "$CD.path" && grep -qx "Unit=moveeye-chiaki.service" "$CD.path" && [ "$(grep -c '^Path' "$CD.path")" = 1 ] \
+	&& grep -q "systemctl enable moveeye-chiaki.path" "$W/aufrufe.txt" && ok "Pfad-Einheit moveeye-chiaki: nur die Wünsche chiaki_* im Ordner des Kiosks; eingeschaltet" || { fehler "Pfad-Einheit moveeye-chiaki"; cat "$CD.path"; }
+! grep -q "flatpak" "$W/aufrufe.txt" && ok "das Update selbst installiert kein flatpak / chiaki-ng (nur auf Knopfdruck)" || fehler "Update ruft flatpak"
+# strenge Prüfung der Regel: die Funktion ps5_uinput der Kopie mit verfälschten Regeln (nichts darf eingespielt werden)
+sed -n '/^PS5_REGEL_ZEILE=/p; /^neu_ist() {/,/^}/p; /^einspielen() {/,/^}/p; /^ps5_uinput() {/,/^}/p' "$T" > "$W/ps5_teil.sh"
+grep -q '^ps5_uinput() {' "$W/ps5_teil.sh" || fehler "Testaufbau: ps5_uinput nicht gefunden"
+ps5_teil() {   # ps5_uinput der Kopie allein, Ziele in $W/pz, Quelle $W/pr
+	PATH="$B:$PATH" bash -c 'log() { echo "$*"; }; GEAENDERT=0; source "$2"; PS5_REGEL="$1/regel"; UINPUT_CONF="$1/uinput.conf"; ps5_uinput "$3"' \
+		_ "$W/pz" "$W/ps5_teil.sh" "$W/pr" > "$W/pz.log" 2>&1
+}
+regel_probe() {   # regel_probe BESCHREIBUNG: $W/pr/60-moveeye-ps5-bruecke.rules wurde vorher geschrieben
+	rm -rf "$W/pz"; mkdir -p "$W/pz"; : > "$W/aufrufe.txt"
+	ps5_teil
+	[ ! -e "$W/pz/regel" ] && [ ! -e "$W/pz/uinput.conf" ] && ! grep -q "udevadm" "$W/aufrufe.txt" && grep -q "FEHLER: 60-moveeye-ps5-bruecke.rules" "$W/pz.log" \
+		&& ok "verfälschte Regel abgelehnt: $1" || { fehler "verfälschte Regel eingespielt: $1"; cat "$W/pz.log"; ls "$W/pz"; }
+}
+mkdir -p "$W/pr"
+cp "$R/simulator3d/beilagen/ps5_bruecke/60-moveeye-ps5-bruecke.rules" "$W/pr/"; rm -rf "$W/pz"; mkdir -p "$W/pz"; : > "$W/aufrufe.txt"; ps5_teil
+cmp -s "$W/pz/regel" "$W/pr/60-moveeye-ps5-bruecke.rules" && grep -qx "udevadm trigger --name-match=uinput" "$W/aufrufe.txt" \
+	&& ok "Gegenprobe: die echte Regel geht durch die Prüfung" || { fehler "Gegenprobe echte Regel"; cat "$W/pz.log"; }
+{ cat "$R/simulator3d/beilagen/ps5_bruecke/60-moveeye-ps5-bruecke.rules"; echo 'KERNEL=="uinput", RUN+="/bin/sh -c id"'; } > "$W/pr/60-moveeye-ps5-bruecke.rules"; regel_probe "zweite Zeile mit RUN+="
+sed 's/TAG+="uaccess"/MODE="0666"/' "$R/simulator3d/beilagen/ps5_bruecke/60-moveeye-ps5-bruecke.rules" > "$W/pr/60-moveeye-ps5-bruecke.rules"; regel_probe "MODE=0666 statt uaccess"
+sed 's/TAG+="uaccess"/TAG+="uaccess", RUN+="\/bin\/true"/' "$R/simulator3d/beilagen/ps5_bruecke/60-moveeye-ps5-bruecke.rules" > "$W/pr/60-moveeye-ps5-bruecke.rules"; regel_probe "RUN+= in derselben Zeile"
+sed 's/$/\r/' "$R/simulator3d/beilagen/ps5_bruecke/60-moveeye-ps5-bruecke.rules" > "$W/pr/60-moveeye-ps5-bruecke.rules"; regel_probe "Windows-Zeilenenden"
+{ cat "$R/simulator3d/beilagen/ps5_bruecke/60-moveeye-ps5-bruecke.rules"; head -c 5000 /dev/zero | tr '\0' '#'; echo; } > "$W/pr/60-moveeye-ps5-bruecke.rules"; regel_probe "zu gross"
+rm -f "$W/pr/60-moveeye-ps5-bruecke.rules"; ln -s "$R/simulator3d/beilagen/ps5_bruecke/60-moveeye-ps5-bruecke.rules" "$W/pr/60-moveeye-ps5-bruecke.rules"
+rm -rf "$W/pz"; mkdir -p "$W/pz"; : > "$W/aufrufe.txt"
+ps5_teil
+[ ! -e "$W/pz/regel" ] && [ ! -s "$W/aufrufe.txt" ] && ok "Regel als Verknüpfung: ohne Wirkung" || fehler "Verknüpfung als Regel eingespielt"
+rm -f "$W/pr/60-moveeye-ps5-bruecke.rules"
+ps5_teil
+[ ! -e "$W/pz/regel" ] && [ ! -s "$W/pz.log" ] && ok "Sim-Fassung ohne PS5-Brücke: nichts, keine Meldung" || fehler "ohne Regel"
+: > "$W/aufrufe.txt"
 # 5. Bildschirm für Tests
 KT="$X/etc/moveeye-kiosk-test.conf"
 [ "$(grep -c '^TEST_BENUTZER=' "$KT")" = 1 ] && grep -qx 'TEST_BENUTZER=daemon' "$KT" && grep -qx 'PAUSE_DATEI=/run/moveeye-test/kiosk_pause' "$KT" \
@@ -566,7 +618,7 @@ laufa a95; grep -q "Sim 9.5.0 eingespielt" "$W/lauf.log" && grep -q "aus: versio
 # ---------------------------------------------------------------- 7. Pakete für die Tests des Runners (HP_FASSUNG 9)
 echo "--- 7. Pakete für die Tests (ffmpeg, nodejs, Bibliotheken von Chromium) - nur was fehlt, nie beim Spielen / Testen"
 T="$W/hp_update_kopie.sh"; kopie "$U" "$T"
-grep -q '^HP_FASSUNG=9 ' "$U" && grep -q '^TEST_PAKETE="ffmpeg:ffmpeg node:nodejs"' "$U" && ok "HP_FASSUNG 9, TEST_PAKETE = ffmpeg, nodejs" || fehler "HP_FASSUNG / TEST_PAKETE"
+grep -qE '^HP_FASSUNG=(9|[1-9][0-9]) ' "$U" && grep -q '^TEST_PAKETE="ffmpeg:ffmpeg node:nodejs"' "$U" && ok "HP_FASSUNG ab 9, TEST_PAKETE = ffmpeg, nodejs" || fehler "HP_FASSUNG / TEST_PAKETE"
 rm -f "$X/run/moveeye-test/kiosk_pause" "$X/run/moveeye-spiel/spielen"
 tp() { : > "$W/aufrufe.txt"; PATH="$B:$PATH" MOVEEYE_HP_QUELLE="file://$W/q" MW_T_PAKETE="mwfehltffmpeg:mw-test-ffmpeg mwfehltnode:mw-test-nodejs" "$@" bash "$T" > "$W/lauf.log" 2>&1; }
 tp
