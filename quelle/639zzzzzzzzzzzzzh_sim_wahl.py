@@ -1,7 +1,7 @@
-#@ MoveEye – Teil 639zzzzzzzzzzzzzg: Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» des Tunnel-Simulators (Besitzer 20.12.2026).
+#@ MoveEye – Teil 639zzzzzzzzzzzzzh: Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» des Tunnel-Simulators (Besitzer 20.12.2026).
 #@   Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: simulator, web, fenster
-#@ Einstieg: sim_pick_set() (550 «use», 639zzzzzzzzzzzzzg Fenster), sim_pick_active() (180 _tun_reclaim / Tunnel-Aufbau, 300 sim_auto_adopt,
+#@ Einstieg: sim_pick_set() (550 «use», 639zzzzzzzzzzzzzh Fenster), sim_pick_active() (180 _tun_reclaim / Tunnel-Aufbau, 300 sim_auto_adopt,
 #@   180 helper_tick), sim_release() (550 «release»), sim_pick_info() (340 sim_status «pick»), simwahl_tk_build() (570 Abschnitt Simulator)
 #@ Überschreibt: –
 #@ Startet: –
@@ -238,4 +238,4 @@ def simwahl_selftest():
     return "Simulator chosen by hand, release, translations, manual"
 
 
-SELFTEST_EXTRA.append(("Simulator chosen by hand / release (639zzzzzzzzzzzzzg)", simwahl_selftest))
+SELFTEST_EXTRA.append(("Simulator chosen by hand / release (639zzzzzzzzzzzzzh)", simwahl_selftest))

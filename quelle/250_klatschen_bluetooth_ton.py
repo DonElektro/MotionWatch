@@ -474,6 +474,9 @@ def soundev_text(which, lang=None):
 SOUNDEV_OBJ = {"o": None}
 
 
+SIM_AUDIO_HOLD = 10.0     # 5.12.0 (Besitzer 20.12.2026): the simulator's sound counts 10 s (was 1.5 s - a slow PC made the microphone flicker)
+
+
 class AudioMonitor:
     """Reads the microphone (arecord), measures the level, raises the noise alarm, feeds the live listeners and the
     sound file of a running recording."""
@@ -504,7 +507,7 @@ class AudioMonitor:
                           "talk": TALK["proc"] is not None, "https_port": STATE.get("https_port")}
 
     def noisy(self):
-        return (self.proc is not None or time.time() - self.sim_t < 1.5) and time.time() < self.noisy_until
+        return (self.proc is not None or time.time() - self.sim_t < SIM_AUDIO_HOLD) and time.time() < self.noisy_until
 
     def feed_sim(self, lvl, mic=None):
         """the sound level (dB) of the simulated world - only when no real microphone runs: noise alarm like with a microphone.
@@ -566,7 +569,7 @@ class AudioMonitor:
     def _loop_once(self):
         want = CFG["audio_in"]
         if not want or not AUDIO_DEV_RE.match(want):
-            if time.time() - self.sim_t < 1.5:           # the simulator supplies the sound
+            if time.time() - self.sim_t < SIM_AUDIO_HOLD:  # the simulator supplies the sound
                 time.sleep(0.5); return
             if self.proc is not None:
                 self._stop(); log_event("sys", "Microphone off")

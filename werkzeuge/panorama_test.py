@@ -27,6 +27,7 @@ import ki_test as K  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FEHLER = K.FEHLER
+MOS_OK = "() => [...document.querySelectorAll('#pnr-mos .pnr-c.ok img')].filter(i => i.complete && i.naturalWidth > 0).length"
 ok = K.ok
 
 
@@ -53,6 +54,7 @@ def teil_a(datei):
     ok(fv.index("pano") == fv.index("photo") + 1, "Fenster: in der Lieblingsreihe neben «Foto» (%s)" % fv)
     ok(any(t[1] == "pano_badge_place" for t in ns["TOGGLES"]) and ns["CFG"]["pano_badge_place"] is False,
        "Schalter «Ort im Abzeichen» (Web + Fenster aus derselben Liste), ab Werk aus")
+    fenster_mosaik(ns)
     np, cv2 = ns["np"], ns["cv2"]
     world = ns["_pnr_test_world"]()
     g360 = dict(hf=66.0, vf=41.0, hp=180.0, ht=90.0, pan=180.0, tilt=60.0, wrap=True)
@@ -85,6 +87,69 @@ def teil_a(datei):
               % (kind, q, pl["n"], res.shape[1], res.shape[0], dt, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, pl["eta"]))
         ok(res.shape[1] <= ns["PNR_Q"][q]["sphw" if kind == "sphere" else "maxw"], "%s %s: Grösse begrenzt (%d px)" % (kind, q, res.shape[1]))
         del sh, res
+
+
+def fenster_mosaik(ns):
+    """5.12.0: das Fenster der laufenden Aufnahme (Tkinter) mit Ersatz-Widgets – hier gibt es kein Tkinter / keinen Bildschirm"""
+    calls = {"img": 0, "rect": 0, "cur": 0, "info": ""}
+
+    class _W:
+        def __init__(self, *a, **k):
+            self.k = k
+        def pack(self, *a, **k): pass
+        def configure(self, **k):
+            if "text" in k and "🧩" in str(k["text"]):
+                calls["info"] = k["text"]
+        config = configure
+        def title(self, *a): pass
+        def winfo_exists(self): return True
+        def lift(self): pass
+        def destroy(self): pass
+        def after(self, *a): pass
+        def delete(self, *a): pass
+        def create_rectangle(self, *a, **k):
+            calls["rect"] += 1
+            if k.get("width") == 3:
+                calls["cur"] += 1
+            return calls["rect"]
+        def create_image(self, *a, **k):
+            calls["img"] += 1
+            return 1
+        def itemconfigure(self, *a, **k): pass
+
+    class _TK:
+        Toplevel = Label = Canvas = Frame = Button = _W
+    try:
+        from PIL import Image as _Img
+    except ImportError:
+        _Img = None
+
+    class _ITk:
+        @staticmethod
+        def PhotoImage(im):
+            return im
+    keep = {k: ns.get(k) for k in ("tk", "Image", "ImageTk")}
+    ns["tk"], ns["ImageTk"] = _TK, _ITk
+    if _Img is not None:
+        ns["Image"] = _Img
+    PNR = ns["PNR"]
+    try:
+        pl = ns["pnr_plan"]("sphere", "fast", 50.0, dict(hf=66.0, vf=41.0, hp=180.0, ht=90.0, pan=180.0, tilt=60.0, wrap=True))
+        PNR.update(busy=True, phase="move", step=4, n=pl["n"], t0=ns["time"].time() - 6, eta=30.0, seq=99, grid=ns["pnr_grid"](pl["pos"]), thumbs={},
+                   join_est=3.0)
+        img = ns["np"].full((270, 480, 3), 120, ns["np"].uint8)
+        for i in range(3):
+            ns["pnr_thumb_put"](i, img)
+
+        class _App:
+            root = _W()
+        ns["pnr_window_progress"](_App())
+        ok(calls["img"] == (3 if _Img is not None else 0) and calls["cur"] == 1 and ("Abdeckung" in calls["info"] or "Coverage" in calls["info"]),
+           "Fenster: Mosaik mit %d kleinen Bildern, aktuelles Feld markiert, «%s»" % (calls["img"], calls["info"]))
+        ok(calls["rect"] >= pl["n"], "Fenster: alle %d Felder gezeichnet (%d)" % (pl["n"], calls["rect"]))
+    finally:
+        PNR.update(busy=False, grid=None, thumbs={})
+        ns.update({k: v for k, v in keep.items() if v is not None})
 
 
 def teil_b(datei, tmp, browser):
@@ -130,6 +195,7 @@ def teil_b(datei, tmp, browser):
             ok(b"GPano:ProjectionType=\"equirectangular\"" in data and b"http://ns.adobe.com/xap/1.0/" in data[:4000], "360°-JPEG mit GPano-XMP")
         else:
             ok(False, "360°-Datei im Verlauf nicht gefunden (%s)" % rp)
+        mosaik_test(api, op, base, warten)                 # 5.12.0 (vor Alarm / Abbruch: danach ist kein Ergebnis offen)
         # Abbruch bei Alarm
         api("/api/pano/test", {"slow": 0.15})
         c, r = api("/api/pano", {"action": "start", "kind": "sphere", "quality": "high"})
@@ -143,6 +209,8 @@ def teil_b(datei, tmp, browser):
         api("/api/pano", {"action": "cancel"})
         s = warten(r.get("seq", 4), 60)
         ok(s.get("msg") == "stopped", "Abbrechen von Hand (%s)" % s.get("msg"))
+        c, r = api("/api/pano/test", {})
+        ok(r.get("thumbs") == 0, "nach Abbruch: kleine Bilder aus dem RAM (%s)" % r.get("thumbs"))
         api("/api/pano/test", {"slow": 0})
         # Zeitraffer: Bildart 360°, 5-Min.-Grenze, Video mit Spherical-Metadaten
         c, r = api("/api/text", {"key": "timelapse_kind", "value": "sphere"})
@@ -160,7 +228,7 @@ def teil_b(datei, tmp, browser):
             print("   (ohne ffmpeg: Zeitraffer-Video übersprungen)")
         api("/api/text", {"key": "timelapse_kind", "value": "photo"})
         if browser:
-            browser_test(base, tmp)
+            browser_test(base, tmp, api)
     finally:
         p.terminate()
         try:
@@ -170,12 +238,81 @@ def teil_b(datei, tmp, browser):
         os.environ.pop("MW_PANO_TEST", None)
 
 
-def browser_test(base, tmp):
+def _roh(op, base, path, u="admin", pw=K.PW):
+    import base64
+    import urllib.error
+    import urllib.request
+    h = {"Authorization": "Basic " + base64.b64encode((u + ":" + pw).encode()).decode()}
+    try:
+        with op.open(urllib.request.Request(base + path, headers=h), timeout=30) as x:
+            return x.status, x.read(), x.headers.get("Content-Type", "")
+    except urllib.error.HTTPError as e:
+        return e.code, b"", ""
+
+
+def mosaik_test(api, op, base, warten):
+    """5.12.0: Mosaik-Raster, Abdeckung, Restzeit, kleine Bilder (nur RAM), Rechte"""
+    api("/api/pano/test", {"slow": 0.35})
+    c, r = api("/api/pano", {"action": "start", "kind": "sphere", "quality": "fast"})
+    seq = r.get("seq", 0)
+    g = r.get("grid") or {}
+    ok(c == 200 and g.get("rows") and len(g.get("cells", [])) == r.get("n"), "Mosaik: Raster beim Start (%s Reihen %s)" % (len(g.get("rows", [])), g.get("rows")))
+    seen, covs, rests = [], [], []
+    t0 = time.time()
+    while time.time() - t0 < 60:
+        c, s = api("/api/pano")
+        if not s.get("busy"):
+            break
+        if s.get("grid") and s.get("phase") in ("move", "shot"):
+            d = len(s["grid"]["done"])
+            seen.append(d); covs.append(s.get("cover", 0)); rests.append((d, s.get("rest"), s.get("elapsed"), s.get("n")))
+        time.sleep(0.5)
+    ok(len(seen) >= 3 and seen[-1] > seen[0] and covs[-1] > covs[0] and all(b >= a for a, b in zip(covs, covs[1:])),
+       "Mosaik: Felder füllen sich, Abdeckung steigt (%s … %s %%)" % (covs[:1], covs[-1:]))
+    mid = [x for x in rests if 2 <= x[0] <= x[3] - 2]
+    if mid:
+        d, rest, el, n = mid[len(mid) // 2]
+        want = (n - d) * (el / max(1, d)) + 14                 # + Zusammensetzen (360° Schnell, Schätzung Pi 5 oder zuletzt gemessen)
+        ok(rest is not None and 0.4 * want - 14 <= rest <= 2.0 * want + 2, "Restzeit nachgerechnet: %s s bei %d/%d Bildern (erwartet ~%.0f s)" % (rest, d, n, want))
+        ok(len({x[1] for x in rests}) > 2, "Restzeit ändert sich laufend (%s)" % [x[1] for x in rests[:8]])
+    else:
+        ok(False, "Restzeit: keine Messung mitten in der Fahrt")
+    s = warten(seq, 60)
+    ok(s.get("msg") == "done" and not s.get("grid"), "Mosaik: nach dem Ende kein Raster mehr im Stand")
+    c, r = api("/api/pano/test", {})
+    ok(r.get("thumbs") == 0, "nach dem Ende: kleine Bilder aus dem RAM (%s)" % r.get("thumbs"))
+    c, _b, _t = _roh(op, base, "/api/pano/thumb/0.jpg?s=%d" % seq)
+    ok(c == 404, "thumb-Route nach dem Ende: 404 (%d)" % c)
+    # während der Fahrt: JPEG + Rechte
+    c, r = api("/api/pano", {"action": "start", "kind": "wide", "quality": "fast"})
+    seq = r.get("seq", 0)
+    jpg = b""
+    for _i in range(80):
+        c, s = api("/api/pano")
+        if s.get("grid", {}).get("done"):
+            i0 = s["grid"]["done"][0]
+            c, jpg, ty = _roh(op, base, "/api/pano/thumb/%d.jpg?s=%d" % (i0, seq))
+            cg, _b, _t = _roh(op, base, "/api/pano/thumb/%d.jpg" % i0, "gast", "gast-pw-123")
+            ck, _b, _t = _roh(op, base, "/api/pano/thumb/%d.jpg" % i0, "kind", "kind-pw-123")
+            ok(c == 200 and jpg[:3] == b"\xff\xd8\xff" and "jpeg" in ty and len(jpg) < 20000,
+               "thumb-Route liefert kleines JPEG (%d, %d Bytes)" % (c, len(jpg)))
+            ok(cg == 403 and ck == 403, "thumb-Route: Gast / Kind 403 wie /api/pano (%d, %d)" % (cg, ck))
+            break
+        time.sleep(0.25)
+    else:
+        ok(False, "thumb-Route: kein Feld fertig")
+    warten(seq, 60)
+    api("/api/pano/test", {"slow": 0})
+
+
+def browser_test(base, tmp, api=None):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw_:
-        br = pw_.chromium.launch(args=["--no-proxy-server", "--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
+        br = pw_.chromium.launch(args=["--no-proxy-server", "--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist",
+                                       "--host-resolver-rules=MAP mw-lan.test 127.0.0.1"])   # 5.12.0: a name that is not «localhost» = no secure context
         ctx = br.new_context(viewport={"width": 390, "height": 844}, http_credentials={"username": "admin", "password": K.PW}, locale="de-CH",
-                             has_touch=True, is_mobile=True, device_scale_factor=2)
+                             has_touch=True, is_mobile=True, device_scale_factor=2,
+                             permissions=["accelerometer", "gyroscope", "magnetometer"])   # 5.12.0: like a phone that allows the sensors
         ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-tours-seen','[\"live\",\"more\",\"guest\"]');"
                             "localStorage.setItem('mw-lv-knoepfe','1')}catch(e){}")
         pg = ctx.new_page(); errs = []
@@ -193,9 +330,27 @@ def browser_test(base, tmp):
         xs = pg.evaluate("() => [...document.querySelectorAll('.fx-bar button, .pnr-x')].filter(b => b.getBoundingClientRect().width > 0).length")
         ok(xs >= 1, "Panorama-Fenster mit sichtbarem «×»")
         pg.screenshot(path=os.path.join(tmp, "p2_wahl.png"))
+        if api:
+            api("/api/pano/test", {"slow": 1.2})            # 5.12.0: langsam genug, um das Mosaik wachsen zu sehen
         pg.click("#pnr-go")
         pg.wait_for_selector(".pnr-bar", timeout=8000)
+        pg.wait_for_selector("#pnr-mos", timeout=8000)
+        pg.wait_for_function("() => document.querySelectorAll('#pnr-mos .pnr-c.ok img').length >= 1", timeout=20000)
+        pg.wait_for_timeout(300)
+        n1 = pg.evaluate(MOS_OK)
+        pg.wait_for_function("(n) => document.querySelectorAll('#pnr-mos .pnr-c.ok img').length > n", arg=n1, timeout=10000)
+        pg.wait_for_timeout(400)
+        n2 = pg.evaluate(MOS_OK)
+        ok(n2 > n1 >= 1, "Mosaik: Felder füllen sich mit den kleinen Bildern (%d -> %d)" % (n1, n2))
+        info = pg.evaluate("() => ({cov: (document.getElementById('pnr-cov') || {}).textContent || '', tm: (document.getElementById('pnr-time') || {}).textContent || '', "
+                           "cur: document.querySelectorAll('#pnr-mos .pnr-c.cur').length, sw: document.documentElement.scrollWidth, "
+                           "bx: (() => { const b = document.getElementById('pnr-box'); return b.scrollWidth - b.clientWidth; })()})")
+        ok("Abdeckung" in info["cov"] and "%" in info["cov"] and "noch ca." in info["tm"], "Abdeckung + Restzeit sichtbar (%s · %s)" % (info["cov"], info["tm"]))
+        ok(info["cur"] <= 1, "höchstens ein Feld hervorgehoben (%d)" % info["cur"])
+        ok(info["sw"] <= 391 and info["bx"] <= 1, "iPhone 390 px: kein seitliches Scrollen (Seite %d, Fenster +%d)" % (info["sw"], info["bx"]))
         pg.screenshot(path=os.path.join(tmp, "p3_fortschritt.png"))
+        if api:
+            api("/api/pano/test", {"slow": 0})
         pg.wait_for_selector("#pnr-full", timeout=90000)
         pg.screenshot(path=os.path.join(tmp, "p4_fertig.png"))
         pg.click("#pnr-full"); pg.wait_for_selector("#pnv canvas", timeout=8000); pg.wait_for_timeout(1500)
@@ -206,6 +361,8 @@ def browser_test(base, tmp):
         ok(pg.is_visible("#pnv-x"), "Vollbild: «×» sichtbar")
         pg.click("#pnv-x"); pg.wait_for_timeout(300)
         ok(pg.locator("#pnv").count() == 0, "Vollbild: × schliesst")
+        if api:
+            mosaik_browser(pg, tmp, base, api)
         # Verlauf › Aufnahmen: Filter 360° + Vollbild als Kugel
         pg.goto(base + "/recordings?kind=p360", wait_until="domcontentloaded"); pg.wait_for_timeout(2500); K.weg(pg)
         n = pg.evaluate("() => document.querySelectorAll('#f-kind button[data-kind=\"p360\"].sel').length")
@@ -220,6 +377,7 @@ def browser_test(base, tmp):
             pg.screenshot(path=os.path.join(tmp, "p6_vollbild_360.png"))
             px = pg.evaluate("() => { const c = document.querySelector('#pnv canvas'); return [c.width, c.height]; }")
             ok(px[0] > 0, "360°-Kugel-Ansicht gezeichnet (%s)" % px)
+            gyro_test(pg, tmp, "sphere")
             pg.click("#pnv-x")
         else:
             ok(False, "Verlauf: keine Karte für 360°")
@@ -235,9 +393,117 @@ def browser_test(base, tmp):
             pg.screenshot(path=os.path.join(tmp, "p8_rucksack_vorschau.png"))
         else:
             ok(False, "Rucksack: Filter «🌐 360°» findet nichts")
+        gyro_unsicher(br, base, tmp)
         ok(not errs, "keine JS-Fehler %s" % errs[:3])
         br.close()
     print("   Bilder: %s/p*.png" % tmp)
+
+
+ORI = "(o) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', {alpha: o[0], beta: o[1], gamma: o[2], absolute: false}))"
+
+
+def _ori(pg, a, b, g, n=12):
+    for _i in range(n):                                   # several events: the view is smoothed
+        pg.evaluate(ORI, [a, b, g]); pg.wait_for_timeout(40)
+    pg.wait_for_timeout(500)
+    return pg.evaluate("() => window.mwPano.view()")
+
+
+def gyro_test(pg, tmp, kind):
+    """5.12.0 «📱 Handy bewegen»: Knopf, simulierte Lage-Ereignisse drehen die Ansicht, der Finger wirkt zusätzlich, aus = wie bisher"""
+    ok(pg.is_visible("#pnv-gyro") and "Handy bewegen" in pg.inner_text("#pnv-gyro"), "Vollbild (%s): Knopf «📱 Handy bewegen»" % kind)
+    v0 = pg.evaluate("() => window.mwPano.view()")
+    ok(v0 and not v0["gyro"], "ab Werk aus")
+    pg.click("#pnv-gyro")
+    a = _ori(pg, 0, 90, 0)                                 # Handy aufrecht: Nullpunkt = die Ansicht von vorher
+    ok(a["gyro"] and a["seen"] and abs(a["yaw"] - v0["yaw"]) < 0.05 and abs(a["pit"] - v0["pit"]) < 0.05,
+       "eingeschaltet: aktuelle Ansicht als Nullpunkt (%.2f/%.2f -> %.2f/%.2f)" % (v0["yaw"], v0["pit"], a["yaw"], a["pit"]))
+    b = _ori(pg, 40, 90, 0)                                # nach links gedreht (alpha +40°)
+    c = _ori(pg, 40, 115, 0)                               # nach oben geneigt (beta +25°)
+    if kind == "sphere":
+        ok(-0.85 < b["yaw"] - a["yaw"] < -0.5, "Handy links gedreht: Ansicht dreht links (Yaw %+.2f, erwartet ≈ −0.70)" % (b["yaw"] - a["yaw"]))
+        ok(0.3 < c["pit"] - b["pit"] < 0.55 and abs(c["yaw"] - b["yaw"]) < 0.1, "Handy nach oben: Ansicht nach oben (Pitch %+.2f, erwartet ≈ +0.44)"
+           % (c["pit"] - b["pit"]))
+    else:
+        ok(b["off"] - a["off"] > 20, "breit: Handy links gedreht verschiebt nach links (%+.0f px)" % (b["off"] - a["off"]))
+    cv = pg.locator("#pnv canvas").bounding_box()
+    pg.mouse.move(cv["x"] + 250, cv["y"] + 400); pg.mouse.down(); pg.mouse.move(cv["x"] + 130, cv["y"] + 400, steps=6); pg.mouse.up()
+    d = _ori(pg, 40, 115, 0, 3)
+    key = "yaw" if kind == "sphere" else "off"
+    ok(abs(d[key] - c[key]) > (0.1 if kind == "sphere" else 20), "Finger verschiebt zusätzlich (%s %+.2f)" % (key, d[key] - c[key]))
+    e = _ori(pg, 70, 115, 0)
+    ok(abs((e[key] - d[key])) > (0.3 if kind == "sphere" else 20), "nach dem Finger folgt die Ansicht weiter dem Handy")
+    pg.screenshot(path=os.path.join(tmp, "p6b_handy_%s.png" % kind))
+    pg.click("#pnv-gyro"); pg.wait_for_timeout(200)
+    f = _ori(pg, 0, 60, 0, 4)
+    ok(not f["gyro"] and abs(f[key] - e[key]) < 0.02, "aus: Lage-Ereignisse wirken nicht mehr")
+
+
+def gyro_unsicher(br, base, tmp):
+    """ohne sicheren Kontext (http über einen Namen statt localhost): Hinweis auf den verschlüsselten Zugang"""
+    host = base.replace("127.0.0.1", "mw-lan.test")
+    ctx = br.new_context(viewport={"width": 390, "height": 844}, http_credentials={"username": "admin", "password": K.PW}, locale="de-CH",
+                         has_touch=True, is_mobile=True, permissions=["accelerometer", "gyroscope", "magnetometer"])
+    ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-tours-seen','[\"live\",\"more\",\"guest\"]')}catch(e){}")
+    pg = ctx.new_page()
+    try:
+        pg.goto(host + "/recordings?kind=pano", wait_until="domcontentloaded"); pg.wait_for_timeout(2000); K.weg(pg)
+        sec = pg.evaluate("() => window.isSecureContext")
+        pg.evaluate("() => window.mwPano.open('/api/pano/last.jpg', 'wide', false)")
+        pg.wait_for_selector("#pnv-gyro", timeout=5000)
+        pg.click("#pnv-gyro"); pg.wait_for_timeout(300)
+        h = pg.evaluate("() => (document.getElementById('pnv-hint') || {}).textContent || ''")
+        v = pg.evaluate("() => window.mwPano.view()")
+        ok(not sec and "verschlüsselten Zugang" in h and "Tailscale" in h and not v["gyro"],
+           "ohne sicheren Kontext: Hinweis statt nichts (%s)" % h[:90])
+        pg.screenshot(path=os.path.join(tmp, "p6c_handy_http.png"))
+        # breites Panorama: nur links / rechts (im sicheren Kontext)
+        pg2 = ctx.new_page()
+        pg2.goto(base + "/recordings?kind=pano", wait_until="domcontentloaded"); pg2.wait_for_timeout(2000); K.weg(pg2)
+        pg2.evaluate("() => window.mwPano.open('/api/pano/last.jpg', 'wide', false)")
+        pg2.wait_for_selector("#pnv canvas", timeout=5000); pg2.wait_for_timeout(800)
+        pg2.evaluate("() => { const c = document.querySelector('#pnv canvas'); c.dispatchEvent(new WheelEvent('wheel', {deltaY: -100, clientX: 195, bubbles: true})); "
+                     "c.dispatchEvent(new WheelEvent('wheel', {deltaY: -100, clientX: 195, bubbles: true})); }")   # zoom in: room to move sideways
+        pg2.wait_for_timeout(300)
+        gyro_test(pg2, tmp, "wide")
+    finally:
+        ctx.close()
+
+
+def mosaik_browser(pg, tmp, base, api):
+    """5.12.0: 360° (mehrere Reihen) auf dem iPhone; Fenster schliessen und wieder öffnen -> sofort alle bisherigen Felder"""
+    pg.evaluate("() => { try { localStorage.setItem('mw-pano-kind', 'sphere'); localStorage.setItem('mw-pano-q', 'fast'); } catch (e) {} }")
+    pg.goto(base + "/", wait_until="domcontentloaded"); pg.wait_for_timeout(2500); K.weg(pg)
+    api("/api/pano/test", {"slow": 0.5})
+    pg.wait_for_selector("#qs-pano", state="attached", timeout=15000)
+    pg.click("#qs-pano"); pg.wait_for_selector("#pnr-go, #pnr-full", timeout=10000)
+    if not pg.is_visible("#pnr-go"):                       # the last result is still shown: «📸 Panorama» = new choice
+        pg.evaluate("() => { const b = [...document.querySelectorAll('#pnr-box .pnr-act button.sec')].find(x => x.textContent.includes('📸')); if (b) b.click(); }")
+        pg.wait_for_selector("#pnr-go", timeout=5000)
+    pg.click("#pnr-go")
+    pg.wait_for_function("() => document.querySelectorAll('#pnr-mos .pnr-c.ok img').length >= 3", timeout=30000)
+    pg.wait_for_timeout(400)
+    cur = pg.evaluate("() => document.querySelectorAll('#pnr-mos .pnr-c.cur').length")
+    ok(cur == 1, "aktuelles Feld hervorgehoben (%d)" % cur)
+    rows = pg.evaluate("() => document.querySelectorAll('#pnr-mos .pnr-row').length")
+    sw = pg.evaluate("() => [document.documentElement.scrollWidth, (() => { const b = document.getElementById('pnr-box'); return b.scrollWidth - b.clientWidth; })()]")
+    ok(rows >= 3 and sw[0] <= 391 and sw[1] <= 1, "360°-Mosaik: %d Reihen, iPhone ohne seitliches Scrollen (%s)" % (rows, sw))
+    pg.screenshot(path=os.path.join(tmp, "p4b_mosaik_360.png"))
+    closed = pg.evaluate("() => { const b = [...document.querySelectorAll('.fx-bar button, .pnr-x')].filter(x => x.getBoundingClientRect().width > 0)"
+                         ".find(x => /[×✕]/.test(x.textContent) || /close|schliess/i.test(x.title + ' ' + (x.getAttribute('aria-label') || ''))); if (b) b.click(); return !!b; }")
+    pg.wait_for_timeout(1500)
+    gone = pg.evaluate("() => !document.getElementById('pnr-box') || !document.getElementById('pnr-box').offsetParent")
+    ok(closed and gone, "Panorama-Fenster während der Fahrt geschlossen")
+    _c, s = api("/api/pano")
+    want = len((s.get("grid") or {}).get("done") or [])
+    pg.click("#qs-pano"); pg.wait_for_selector("#pnr-mos", timeout=5000)
+    pg.wait_for_timeout(700)
+    have = pg.evaluate("() => document.querySelectorAll('#pnr-mos .pnr-c.ok').length")
+    ok(want >= 3 and have >= want, "Wiederöffnen: sofort alle bisherigen Felder (%d von %d)" % (have, want))
+    pg.screenshot(path=os.path.join(tmp, "p4c_wieder_offen.png"))
+    pg.wait_for_selector("#pnr-full", timeout=120000)
+    api("/api/pano/test", {"slow": 0})
+    pg.evaluate("() => { try { localStorage.setItem('mw-pano-kind', 'wide'); } catch (e) {} }")
 
 
 def main():

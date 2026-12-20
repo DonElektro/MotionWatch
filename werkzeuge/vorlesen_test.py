@@ -453,9 +453,17 @@ def teil_b(datei, tmp, bilder):
                 g = ctx.new_page(); g.on("pageerror", lambda e, nm=nm: errs.append(nm + ": " + str(e)[:200]))
                 g.goto(base + "/tausch#dateien"); g.wait_for_selector(".tz-it", timeout=20000); g.wait_for_timeout(1500)
                 _wait(g, "() => document.querySelectorAll('a.vl-chip').length >= 5 && !!document.getElementById('vl-cont')", 20)   # a busy machine: the list comes late
-                ok(g.locator("a.vl-chip").count() == 5, f"{nm}: «🔊 Vorlesen» bei 5 Geschichten ({g.locator('a.vl-chip').count()})")
+                n_chip = g.locator("a.vl-chip").count()
+                ok(n_chip == 5, f"{nm}: «🔊 Vorlesen» bei 5 Geschichten ({n_chip})")
+                if n_chip == 0:                            # 20.12.2026 (CI rot «(0)»): Ursache gleich mitmelden
+                    d = g.evaluate("() => [typeof window.tzCard, document.querySelectorAll('.tz-it:not(.tz-dir)').length]")
+                    if d[0] == "function" and d[1] >= 8:
+                        print(f"    Ursache: {d[1]} Karten gezeichnet, bevor der Haken window.tzCard da war (Programm: 639zzc ruft load()"
+                              " sofort auf, 639zzzzv / 639zzzzo hängen ihre Haken erst vor </body> an - auf einem langsamen Gerät"
+                              " fehlen «🔊 Vorlesen» und «🗺️ auf Karte» bis zum nächsten Laden)", flush=True)
                 ok(g.locator("#vl-cont").count() == 1 and ("Fuchs" if mob else "Bergtal") in g.inner_text("#vl-cont"), f"{nm}: «▶ Weiter» oben (das zuletzt Gelesene)")
-                ok("Kap. 2" in g.inner_text(f'a.vl-chip[data-vl="{F["Fuchs.txt"]}"]'), f"{nm}: Lesezeichen am Knopf")
+                chip = g.locator(f'a.vl-chip[data-vl="{F["Fuchs.txt"]}"]')       # fehlt der Knopf: rot melden statt 30 s warten
+                ok(chip.count() == 1 and "Kap. 2" in chip.inner_text(), f"{nm}: Lesezeichen am Knopf")
                 ok(g.evaluate("document.documentElement.scrollWidth") <= vp["width"], f"{nm}: keine waagrechte Bildlaufleiste (Liste)")
                 g.screenshot(path=os.path.join(bilder, f"1_rucksack_{nm}.png"), full_page=True)
 
@@ -506,8 +514,10 @@ def teil_b(datei, tmp, bilder):
                 g.wait_for_timeout(2500)
                 on = g.evaluate("() => { const P = window.mwReadP; return !!(P && P.S.on); }")
                 ok(on, f"{nm}: andere Seite – liest weiter (Spieler im Hauptfenster)")
-                vis = g.evaluate("() => [document, ...[...document.querySelectorAll('iframe')].map(f => { try { return f.contentDocument; } catch (e) { return null; } })]"
-                                 ".some(d => d && d.querySelector('#mwk-read') && !d.querySelector('#mwk-read').hidden)")
+                # 20.12.2026: auf den Kopf der neuen Seite warten (höchstens 15 s) statt nur fest 2,5 s - ein langsamer Rechner
+                # zeichnet ihn später (gleiche Prüfung)
+                vis = _wait(g, "() => [document, ...[...document.querySelectorAll('iframe')].map(f => { try { return f.contentDocument; } catch (e) { return null; } })]"
+                            ".some(d => d && d.querySelector('#mwk-read') && !d.querySelector('#mwk-read').hidden)", 15)
                 ok(vis, f"{nm}: 📖 im Kopf")
                 g.screenshot(path=os.path.join(bilder, f"3_kopf_buch_{nm}.png"))
                 ok(g.evaluate("document.documentElement.scrollWidth") <= vp["width"], f"{nm}: keine waagrechte Bildlaufleiste")

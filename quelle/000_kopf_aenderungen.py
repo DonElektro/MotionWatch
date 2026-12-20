@@ -656,7 +656,10 @@ Features
     share buttons). 3D simulator 3D-3.32: the mover stick sits next to the control panel instead of under it.
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
-  * 5.12.0: Simulator von Hand gewählt bleibt gewählt, «Freigeben» des Tunnel-Simulators, «si-title» übersetzt
+  * 5.12.0: Panorama: Mosaik-Vorschau mit Abdeckung und laufend nachgerechneter Restzeit, «📱 Handy bewegen» im Vollbild, bessere
+    Zeitschätzung; ruhige Anzeigen (Knöpfe bleiben grau an ihrem Platz, Anzeigen verschwinden erst nach 10 s); Mikrofon im
+    Simulator flackert nicht mehr; Vorlesen/Karte-Knöpfe im Rucksack fehlen nicht mehr; keine liegengebliebene Ton-Datei beim
+    Löschen
   * 5.11.0: PS5-Brücke: den PS5-Controller vom Pi über den Simulator an die PlayStation 5 durchreichen (PS + Options 1 s halten
     = an/aus, Kopf bleibt still; Bild der PS5 als Kopfkamera mit Sim 3.109.0)
   * 5.10.0: Panorama und 360°-Foto: Knopf 📸 neben Foto auf dem Live-Reiter (Web und Fenster), Kopf fährt rundum, Bilder nahtlos

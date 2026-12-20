@@ -912,7 +912,7 @@ function paint() {
     : SC.t ? t("Last search") + ": " + (ago < 60 ? ago + " s" : Math.round(ago / 60) + " min") + " · " + SC.hosts + " " + t("addresses in") + " " + SC.secs + " s · " + SC.found + " " + t("found")
     : t("Simulators announce themselves every 2 s. «Search now» also asks every address of the network.");
   $("#s-search").disabled = !!SC.running;
-  const PK = S.pick || {}, TU = PK.tunnel || "http://127.0.0.1:18765", F = (S.found || []).slice();   // 5.13.0 (639zzzzzzzzzzzzzg): chosen by hand, «Release»
+  const PK = S.pick || {}, TU = PK.tunnel || "http://127.0.0.1:18765", F = (S.found || []).slice();   // 5.13.0 (639zzzzzzzzzzzzzh): chosen by hand, «Release»
   if (S.url === TU && !F.some(x => "http://" + x.ip + ":" + x.port === TU)) F.unshift({ip: "127.0.0.1", port: 18765, name: (S.stats || {}).name || "Simulator", via: "tunnel"});
   const fb = $("#s-found"), sig = JSON.stringify(F.map(x => [x.ip, x.port, x.name, x.host, x.count, x.age > 5, x.pc_cpu, x.sim_cpu])) + S.url + JSON.stringify(PK);
   if (fb.dataset.sig !== sig) { fb.dataset.sig = sig; fb.textContent = "";

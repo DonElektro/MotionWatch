@@ -53,9 +53,9 @@ _tausch_delete_vl = tausch_delete
 def tausch_delete(who, fid, lang=None):                     # + 639zzzzv: the text, page pictures and sound of the file go with it
     r = _tausch_delete_vl(who, fid, lang)
     if tausch_file(fid) is None and "vl_forget" in globals():   # (in the main file: the backpack also without the data zip)
-        vl_forget(fid)
-        if VL["id"] == fid:
+        if VL["id"] == fid:                                 # 5.12.0: stop first, then forget (a sentence in progress left a sound file behind)
             vl_stop("file deleted")
+        vl_forget(fid)
     return r
 
 
@@ -1785,6 +1785,7 @@ Object.assign(I18N.de, /*VLDE*/{});
     V.bd.appendChild(u);
   }
   window.tzOpen = function (f, H) { if (vlOpen(f, H)) return true; return po ? po(f, H) : false; };
+  if (typeof window.tzRepaint === "function") window.tzRepaint();   // 5.12.0: the list may already be painted (slow device) -> again, now with «🔊»
   const vlOpen = function (f, H) {
     if (f.kind === "video" || f.kind === "audio" || f.kind === "chat") return false;
     if (f.kind === "image") return false;                // pictures: the preview of 639zzc (with 🌿 Bestimmen) stays
