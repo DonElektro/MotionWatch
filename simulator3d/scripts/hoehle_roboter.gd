@@ -302,7 +302,7 @@ func _patch_neu(immer: bool) -> void:
 		for i in range(n):
 			var x := c.x + float(i - half)
 			var z := c.y + float(j - half)
-			var h: float = bt.H(x, z)
+			var h: float = hoehle.hoehe_netz(x, z) if hoehle != null else bt.H(x, z)
 			if hoehle != null:
 				h = float(hoehle.boden_fuer_roboter(x, z, h, innen))
 			data[j * n + i] = h

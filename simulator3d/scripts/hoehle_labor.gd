@@ -105,6 +105,27 @@ static func lokal_xz(v: Vector2) -> Vector2:
 	return Vector2(o.dot(RICHTUNG), o.dot(quer()))
 
 
+static func hoehe_netz(x: float, z: float) -> float:
+	"""the ground exactly as the valley draws it (its triangles of 4 m, bergtal.gd chunk_mesh) - Bt.H is bilinear and lies
+	up to some decimetres off on curved slopes: tyre tracks and the robot's ground follow the drawn one"""
+	if Bt._hm.is_empty() or (Bt.aussen_rect.has_point(Vector2(x, z)) and Bt.aussen_fn.is_valid()):
+		return Bt.H(x, z)
+	var fx := clampf((x - Bt.LO) / Bt.STEP, 0.0, Bt.N - 1.001)
+	var fz := clampf((z - Bt.LO) / Bt.STEP, 0.0, Bt.N - 1.001)
+	var i := mini(int(fx), Bt.N - 2)
+	var j := mini(int(fz), Bt.N - 2)
+	var u := fx - i
+	var v := fz - j
+	var k := j * Bt.N + i
+	var h00: float = Bt._hm[k]
+	var h10: float = Bt._hm[k + 1]
+	var h01: float = Bt._hm[k + Bt.N]
+	var h11: float = Bt._hm[k + Bt.N + 1]
+	if u + v <= 1.0:
+		return h00 + u * (h10 - h00) + v * (h01 - h00)
+	return h11 + (1.0 - u) * (h01 - h11) + (1.0 - v) * (h10 - h11)
+
+
 static func boden_y() -> float:
 	"""the floor of the gang and hall (valley height) = the ground at the face"""
 	return Bt.H(EINGANG.x, EINGANG.y)
@@ -314,7 +335,7 @@ func lokal(w: Vector3) -> Vector3:
 func hoehe_lokal(a: float, b: float) -> float:
 	"""the ground of the valley at (a, b) over the floor of the cave"""
 	var v := tal_xz(a, b)
-	return Bt.H(v.x, v.y) - _y0
+	return hoehe_netz(v.x, v.y) - _y0
 
 
 func _box(par: Node3D, groesse: Vector3, p: Vector3, mt: Material, rot := Vector3.ZERO, zwilling := false) -> MeshInstance3D:
@@ -438,6 +459,7 @@ func _aussen() -> void:
 	pm.material_override = fels
 	pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if lite else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_pivot.add_child(pm)
+	_box(_pivot, Vector3(0.22, ph, OEFF_B + 0.34), Vector3(0.3, -ph * 0.5, 0.0), fels2)   # (no gap at the rounded corners)
 	_kollider(_pivot, Vector3(0.42, ph, OEFF_B + 0.36), Vector3(0.21, -ph * 0.5, 0.0))
 	# the stone to press: a plain boulder at the foot of the rock, a little apart
 	_stein = Node3D.new()
@@ -520,21 +542,23 @@ func _spuren(rng: RandomNumberGenerator) -> void:
 			pts.append(p0.lerp(p1, float(j) / float(k)))
 	pts.append(weg[-1])
 	var kies := StandardMaterial3D.new()
-	kies.albedo_color = Color(0.62, 0.6, 0.55, 0.55)
-	kies.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	kies.albedo_color = Color(0.52, 0.5, 0.46, 0.4)
+	kies.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH   # (opaque pass: drawn reliably on the ground)
 	kies.vertex_color_use_as_albedo = true
 	kies.roughness = 1.0
+	kies.cull_mode = BaseMaterial3D.CULL_DISABLED
 	kies.albedo_texture = _kies_tex()
 	kies.uv1_scale = Vector3(1, 1, 1)
 	var reifen := StandardMaterial3D.new()
-	reifen.albedo_color = Color(0.25, 0.22, 0.18, 0.5)
-	reifen.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	reifen.albedo_color = Color(0.15, 0.13, 0.11, 0.72)
+	reifen.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
 	reifen.vertex_color_use_as_albedo = true
 	reifen.roughness = 1.0
+	reifen.cull_mode = BaseMaterial3D.CULL_DISABLED
 	reifen.albedo_texture = _profil_tex()
-	_band(pts, 0.0, 3.4, 0.035, kies, 0.5, 0.4)
+	_band(pts, 0.0, 3.0, 0.05, kies, 0.6, 0.4)
 	for s in [-0.62, 0.62]:
-		_band(pts, s, 0.24, 0.055, reifen, 1.0, 1.0 / 0.6)
+		_band(pts, s, 0.26, 0.07, reifen, 1.0, 1.0 / 0.6)
 	if lite:
 		return
 	var mm := MultiMesh.new()                            # loose gravel round the band
@@ -642,18 +666,18 @@ func _innen() -> void:
 	innen_n.name = "innen"
 	holder.add_child(innen_n)
 	var hb := OEFF_B * 0.5
-	var fels_dunkel: Material = main.mat(Color("4e4d4a"))
-	var boden := _mat(Color(0.33, 0.32, 0.3))
+	var fels_dunkel: Material = main.mat(Color("3a3936"))
+	var boden := _mat(Color(0.22, 0.21, 0.2))
 	# gang: floor (from the plate), walls and ceiling behind the portal rock, everything for the robot as well
-	_box(innen_n, Vector3(GANG_L + 0.6, 0.5, OEFF_B + 0.2), L(GANG_L * 0.5 - 0.3, -0.25, 0), boden)
+	_box(innen_n, Vector3(GANG_L + 0.1, 0.5, OEFF_B + 0.2), L(GANG_L * 0.5 - 0.05, -0.25, 0), boden)
 	_kollider(innen_n, Vector3(GANG_L + 1.0, 0.5, OEFF_B + 0.4), L(GANG_L * 0.5 - 0.3, -0.25, 0), Vector3.ZERO, 0.85)
 	var g0 := 4.0                                        # (in the portal rock and behind it)
 	for s in [-1.0, 1.0]:
 		_box(innen_n, Vector3(GANG_L - g0 + 0.4, OEFF_H + 0.6, 0.8), L((g0 + GANG_L) * 0.5, OEFF_H * 0.5, s * (hb + 0.4)), fels_dunkel)
 		_kollider(innen_n, Vector3(GANG_L - g0 + 0.4, OEFF_H + 0.6, 0.8), L((g0 + GANG_L) * 0.5, OEFF_H * 0.5, s * (hb + 0.4)))
-		for k in range(4 if lite else 9):                # rough walls
-			_box(innen_n, Vector3(0.9, 0.5 + 0.12 * (k % 3), 0.3), L(0.6 + k * 1.45, 0.4 + float((k * 7) % 5) * 0.42, s * (hb - 0.02)),
-					fels_dunkel, Vector3(0.3 * s, 0.2 * k, 0.5))
+		for k in range(3 if lite else 6):                # rough walls
+			_box(innen_n, Vector3(0.9, 0.5 + 0.12 * (k % 3), 0.3), L(4.6 + k * 1.5, 0.4 + float((k * 7) % 5) * 0.42, s * (hb - 0.02)),
+					fels_dunkel, Vector3(0.1 * s, 0.15 * k, 0.2))
 	_box(innen_n, Vector3(GANG_L - g0 + 0.4, 0.5, OEFF_B + 1.6), L((g0 + GANG_L) * 0.5, OEFF_H + 0.25, 0), fels_dunkel)
 	# the last metres become the lab: concrete, a steel frame, a light strip on the floor
 	var beton := _mat(Color(0.7, 0.71, 0.72), 0.8)
