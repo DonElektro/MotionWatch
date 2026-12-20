@@ -924,6 +924,9 @@ func _aktion(id: String) -> bool:
 	if id == "klettern" and modus == "" and am_stein():
 		stein_druecken()
 		return true
+	if id == "wechsel" and modus != "":                  # (also without Maggie: the key of Figur ⇄ Maggie = back to the figure)
+		zurueck()
+		return true
 	return false
 
 
