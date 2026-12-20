@@ -2193,7 +2193,7 @@ function qsPaint(j) {
 }
 // 5.12.0: switches whose ok() = false means «this device has none» (thermal camera, lamp, IR light, loudspeaker, head, second
 // camera) - the others are only «not just now» and stay grey in their place. A part that adds a switch of the first kind: id here.
-const QS_GONE = ["therm", "white", "ir", "talk", "recal", "view", "pano"];
+const QS_GONE = ["therm", "white", "ir", "talk", "recal", "view", "pano", "demo"];   // 5.12.0: «▶ Demo» ohne Simulator ganz weg (Besitzer 20.12.2026)
 const QS_WHY = {mask: "the detection is off", listen: "the microphone delivers no sound just now", demo: "only while the simulator is connected"};
 const QS_HOLD = {}, QS_HOLD_MS = 10000;
 function qsSteady(id, has) {                     // shown / hidden changes only when the new state stood 10 s without a break

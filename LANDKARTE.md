@@ -420,7 +420,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2004 Zeilen
+### `000_kopf_aenderungen.py` · 2007 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -973,7 +973,7 @@ Mikrofon, Geräusch-Alarm.
 - genutzt von: 6 Teilen
 - Themen (CI): medien, programm
 
-### `250_klatschen_bluetooth_ton.py` · 1254 Zeilen
+### `250_klatschen_bluetooth_ton.py` · 1257 Zeilen
 Klatschschalter, Bluetooth, Lautsprecher, Sprachausgabe.
 - Einstieg (Kopf): siren_alarm(), sound_play(), clap_action(), tts_make()
 - Entscheide (Kopf): Code aus der ZIP umhüllt clap_action nicht, nur ein Haken danach (CLAUDE.md «Programmtext in der ZIP»)
@@ -3074,7 +3074,7 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/claude_stimme_test.py`, `werkzeuge/piper_test.py` · Selbsttest `piper_selftest`
 
-### `639zzc_datentausch.py` · 2857 Zeilen
+### `639zzc_datentausch.py` · 2858 Zeilen
 «📁 Datentausch» – Dateien teilen unter Mehr und /tausch: «📂 Für alle» (mit Ordnern) und «👤 Meine Dateien», Vorschaubilder, Hochladen in Stücken (fortsetzbar, iPhone), Rechte pro Benutzer, Gäste nur ansehen, Grenzen und freier Speicher, Push gebündelt, Protokoll.
 - Einstieg (Kopf): tausch_list(), tausch_up_start() / tausch_up_chunk() / tausch_up_finish(), tausch_file(), tausch_can_see(), user_perms(), TAUSCH_PAGE (/tausch), _639zzc_routes() (in ROUTE_HOOKS)
 - Entscheide (Kopf): Paket «📁 Datentausch» (Besitzer, freigegeben 07.11.2026); Hochladen, das nicht hängen bleibt (08.11.2026); am Bildschirm «Digitaler Rucksack», Adressen und Rechte heissen weiter tausch… / files_… (CLAUDE.md)
@@ -3087,7 +3087,7 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - nutzt: 041_benutzer_zugang (_users_ntfy_send, _users_ntfy_url, users_push_dispatch, users_push_wants); 050_meldungen_push (webpush_send, webpush_subs, webpush_supported); 040_speichern_passwort (user_get, user_perms); 420_webzugang_aufnahmen (_dev_kind, _mount_of); 578_sicher (sx_err, sx_req_lang); 060_sicherung_schutz_klima (Notifier); 074_servo_diagnose (_h); 090_system_fern_sichtungen (guest_ok) · +3 Teile
 - genutzt von: 20 Teilen
 - Themen (CI): programm, rucksack
-- Tests: `werkzeuge/claude_ordner_test.py`, `werkzeuge/orte_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/tausch_test.py` · Selbsttest `tausch_selftest`
+- Tests: `werkzeuge/claude_ordner_test.py`, `werkzeuge/orte_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/tausch_test.py`, `werkzeuge/vorlesen_test.py` · Selbsttest `tausch_selftest`
 
 ### `639zzd_bestimmen.py` · 1377 Zeilen
 «🌿 Bestimmen» im Datentausch – die Art auf einem Foto erkennen (Pflanze, Tier, Pilz, Insekt) mit BioCLIP 1 ganz auf dem Pi: die drei wahrscheinlichsten Arten mit deutschem und lateinischem Namen und Prozent, sonst die sichere Gattung / Familie; Modell einmal laden mit fester Prüfsumme, Rechnen in einem eigenen Prozess, Zwischenspeicher pro Datei, auch für Gäste.
@@ -3161,7 +3161,7 @@ Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Se
 - nutzt: 200_erkennung_videoquellen (CvSource, _pi_cams, _v4l_internal, cam_turn_frame …); 210_demo (_v4l_name, open_source, scan_sources); 230_waermebild (ThermalCam, thermal_absent); 440_zusatzkameras (ExtraCam, cams_status); 090_system_fern_sichtungen (remote_stream); 390_protokoll_bedienermodus (toolmode_on); 639zv_drei_ansichten (view3_wide_cam)
 - genutzt von: 1 Teilen
 - Themen (CI): erkennung, programm
-- Tests: `werkzeuge/kamerawahl_test.py`, `werkzeuge/lupe_test.py` · Selbsttest `kamwahl_selftest`
+- Tests: `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/lupe_test.py` · Selbsttest `kamwahl_selftest`
 
 ### `639zzj_live_sauber.py` · 205 Zeilen
 «Live-Bild sauber» – die Knöpfe auf dem Live-Bild (🎮, 🔍, 📷, Ansicht, Vollbild …) und die Kamera-Kacheln (639zzi, #v3-mini) sind ab Werk versteckt; Antippen des Bildes (PC: Maus darüber, Tastatur: Tab) zeigt sie 4 s, jede Berührung startet die 4 s neu, danach blenden sie weich aus; offene Menüs / Untersuchen / Steuern halten sie sichtbar. Schalter «Knöpfe im Live-Bild immer zeigen» (Einstellungen…
@@ -4090,7 +4090,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Themen (CI): erkennung, karte, programm, rechte
 - Tests: `werkzeuge/markier_karte_test.py` · Selbsttest `mk_selftest`
 
-### `639zzzzo_eigene_orte.py` · 1314 Zeilen
+### `639zzzzo_eigene_orte.py` · 1315 Zeilen
 «📌 Eigene Orte» auf der Offline-Karte (/karte) – Orte mit Symbolen setzen, ziehen, bearbeiten, löschen (nur Admin / files_admin), gespeichert als Datei im Digitalen Rucksack («🗺️ Karte/Meine Orte.geojson», Fotos daneben); jede GPX-, KML- und GeoJSON-Datei im Rucksack erscheint als eigene Ebene (ein / aus pro Gerät, Admin blendet für alle aus), Export GPX / KML, Höhe aus dem Höhenpaket.
 - Einstieg (Kopf): _639zzzzo_routes() (ROUTE_HOOKS: /api/karte/orte (POST), /api/karte/orte/hoehe, /karte/orte/foto/<fid>.jpg …), eo_geojson(), eo_read(), eo_is_own(), EOError
 - Entscheide (Kopf): Eigene Orte auf /karte; alle angemeldeten Benutzer sehen sie; kein KMZ (Entscheide 15.11.2026)
@@ -4102,7 +4102,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzo_routes`
 - nutzt: 639zzc_datentausch (_tz_extra_room, _tz_folders_save, _tz_load, _tz_send …); 639zzx_karten_touren (KTError, _kt_name, _kt_x, kh_height …); 639zzq_offline_karten (kq_page)
 - Themen (CI): karte, programm
-- Tests: `werkzeuge/orte_test.py` · Selbsttest `eo_selftest`
+- Tests: `werkzeuge/orte_test.py`, `werkzeuge/vorlesen_test.py` · Selbsttest `eo_selftest`
 
 ### `639zzzzp_push_pause.py` · 1084 Zeilen
 Mitteilungen eine bestimmte Zeit pausieren (15 min · 30 min · 1 h · 2 h · bis morgen früh · bis ich zurück bin · eigene Zeit) – über die Glocke 🔔 im Kopf, auf der Seite Push-Nachrichten («Wann»), im Pi-Fenster und mit dem Knopf «🔕 1 h pausieren» in der Push-Nachricht; endet von selbst mit einer kurzen Nachricht.
@@ -4162,7 +4162,7 @@ Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Ge
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/textpaare_gleich_test.py`, `werkzeuge/x1206_test.py` · Selbsttest `x1206_selftest`
 
-### `639zzzzv_vorlesen.py` · 2063 Zeilen
+### `639zzzzv_vorlesen.py` · 2064 Zeilen
 «📖 Vorlesen» und «👁 Datei-Ansicht» im Digitalen Rucksack – Geschichten (.txt, .md, .epub, .docx, .pdf) mit der Piper-Stimme vorlesen, im Browser oder auf dem Lautsprecher, Lesezeichen pro Person, 📖 im Kopf, Pause bei Alarm; dazu eine Ansicht für fast jede Datei (Text, E-Book, Word, PDF-Seiten, Bilder, Tabellen, JSON, Code).
 - Einstieg (Kopf): _639zzzzv_vorlesen_routes() (ROUTE_HOOKS: /vorlesen, /api/vorlesen (POST), /api/vorlesen/audio …), _pf_vl() (PAGE_FILTERS), vl_saetze(), vl_sentence(), vl_forget(); Programmtext in der ZIP (VL_PY, zd_exec)
 - Entscheide (Kopf): Eigene Seite /vorlesen; Radio und Vorlesen schliessen sich aus; Pause bei jedem Alarm; kein Einschlaf-Timer (Besitzer 15.11.2026); Programmtext in die Zusatz-ZIP («Auslagern», Besitzer 16.12.2026)

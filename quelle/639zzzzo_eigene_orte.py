@@ -1190,6 +1190,7 @@ EO_TZ_JS = r"""<script>
   try {
     Object.defineProperty(window, "tzCard", {configurable: true, get: () => card, set: v => { if (v !== card) oc = typeof v === "function" ? v : null; }});
     Object.defineProperty(window, "tzOpen", {configurable: true, get: () => open, set: v => { if (v !== open) oo = typeof v === "function" ? v : null; }});
+    if (typeof window.tzRepaint === "function") window.tzRepaint();   // 5.12.0: the list may already be painted -> again, now with «🗺️»
   } catch (e) {}
   window.addEventListener("pageshow", () => { info = null; });
 })();

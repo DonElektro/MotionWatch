@@ -1888,6 +1888,7 @@ Object.assign(I18N.de, /*TZDE*/{});
     S.j = j; paint();
     if ((j.files || []).some(f => f.thumb === null)) S.poll = setTimeout(load, 3000);
   }
+  window.tzRepaint = () => { if (S.j) try { paint(); } catch (e) {} };   // 5.12.0: a part that hooks in later (tzCard: Vorlesen, Orte) paints the list again
   function paint() {
     const j = S.j, q = j.quota || {};
     const st = j.store || {};
