@@ -8,12 +8,14 @@
 #@   pnr_nadir() (Variante 4 + Abzeichen), pnr_tl_tick() / pnr_tl_render() (aus Timelapse.update / timelapse_render 220, tld_tick 639zzzv),
 #@   pnr_mp4_spherical(), PNR_VIEW_JS (window.mwPano: Live, REC_PAGE, TAUSCH_PAGE), _tcp_639zzzzzzzzzzzzzf (TEXT_CHOICE_HOOKS: timelapse_kind),
 #@   (OpenCV-Stitcher), pnr_gpano_jpeg() / pnr_gpano_read() (XMP «GPano»), pnr_alarm(), _639zzzzzzzzzzzzzf_routes() (ROUTE_HOOKS:
-#@   /api/pano GET / POST, /api/pano/last.jpg), _ra_639zzzzzzzzzzzzzf (ROLE_HOOKS: Recht «arm» wie der Foto-Knopf), PNR_WEB_JS (Live-Reiter)
+#@   /api/pano GET / POST, /api/pano/last.jpg, /api/pano/thumb/<n>.jpg), _ra_639zzzzzzzzzzzzzf (ROLE_HOOKS: Recht «arm» wie der Foto-Knopf), PNR_WEB_JS (Live-Reiter);
+#@   5.12.0 Mosaik: pnr_grid() / pnr_thumb_put() / pnr_cover() / pnr_rest() / pnr_mosaic() (Stand von /api/pano), pnr_window_progress() (Fenster);
+#@   «📱 Handy bewegen» im Vollbild: PNR_VIEW_JS (gy / look / onOri / gyroApply, window.mwPano.view() für Tests)
 #@ Überschreibt: –
 #@ Startet: – (die Aufnahme läuft auf Knopfdruck in einem eigenen Faden «panorama»)
 #@ Tests: werkzeuge/panorama_test.py, pnr_selftest
 #@ Entscheide: Panorama / 360°-Foto (Besitzer, Fragebogen 19.12.2026 22:05, Codewort 22:11; Ergänzungen 22:13–22:16, Codewort 22:19;
-#@   Nadir «4», Codewort 22:23) – siehe unten wörtlich
+#@   Nadir «4», Codewort 22:23); Mosaik-Vorschau + Restzeit + «📱 Handy bewegen» (Besitzer 20.12.2026, Codewort) – siehe unten wörtlich
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (Fragebogen 19.12.2026 22:05, wörtlich; Codewort 22:11 «Die live an sich darf ausnahmsweise angepasst
 # werden. So sei es»):
@@ -39,6 +41,20 @@
 # Entscheid Nadir (22:22 «4», Codewort 22:23): unterste Bildreihe nach unten verlängern und weich verwischen, darauf ein kleines rundes
 #   Abzeichen mit MoveEye-Logo + Datum (+ Ort); Ort ab Werk AUS (Schalter pano_badge_place, Privatsphäre beim Teilen); gilt auch für
 #   die Bilder im 360°-Zeitraffer; Texte 5 Sprachen, Schalter auch im Desktop-Fenster.
+# Entscheide des Besitzers 20.12.2026 (wörtlich, Plan mit Codewort bestätigt) – Mosaik-Vorschau während der Aufnahme:
+#   Wunsch: «mir ist aufgefallen, dass ich nicht viel Informationen habe wenn ich auf das Bild warte etwas weit unten hätte es noch genug
+#   Platz um eine Vorschau des Bildes zu generieren oder zumindest, dass ich sehe. Wie viel vom Gesamtbild ist schon eingestellt und
+#   vielleicht auch ne kleine Vorschau auf die Bilder, die bereits gemacht wurden»
+#   Vorschau: «Mosaik-Raster (Empfohlen)» · Restzeit: «Ja, laufend nachrechnen (Empfohlen)» · Wiederöffnen: «Ja (Empfohlen)»
+#   Umsetzung: pro Bild ein kleines JPEG (120 px, Q60) NUR im RAM (PNR["thumbs"]), frei am Ende / Abbruch; Raster = geplante Reihen (oben
+#   zuerst) × Spalten nach Azimut; Abdeckung = Anteil der gefüllten Rasterfläche; Restzeit = bisherige Zeit pro Bild × verbleibende +
+#   Anteil Zusammensetzen (Plan: 3 s Schnell / 8 s Hoch). Web: Mosaik im Panorama-Fenster (Live-Reiter selbst unverändert); Fenster: Canvas.
+# Entscheide des Besitzers 20.12.2026 (wörtlich, Codewort) – «📱 Handy bewegen» im Vollbild:
+#   Wunsch: «ich hätte jetzt noch gern im Vollbild die Möglichkeit nicht nur mit dem Finger das Bild zu bewegen, sondern ich möchte noch
+#   einen Knopf, mit dem ich die Orientierung vom Handy übernehmen kann. Und quasi, indem ich das Handy in der Luft bewege, bewegt sich
+#   auch die Ansicht des Bildes» · Start: «Knopf «📱 Handy bewegen» (Empfohlen)» (an / aus, ab Werk aus) · Finger: «Ja, Finger verschiebt
+#   zusätzlich (Empfohlen)» · Wo: «Vollbild im Rucksack und Verlauf (Empfohlen), Auch beim 360°-Zeitraffer-Video» · breites Panorama nur
+#   links / rechts; ohne sicheren Kontext (http) ein Hinweis auf den verschlüsselten Zugang (Tailscale / https).
 # Umsetzung:
 #   * Plan (pnr_plan): Schritte aus dem Bildwinkel der Kopfkamera (cam_fov) und der erlaubten Reichweite = Servo-Typ (servo_half:
 #     MG90S 180°, FT90M 280°) UND Schwenk- / Neige-Grenze (pan_limit / tilt_limit, ab Werk 90° / 60°). Überlappung Hoch 35 %,
@@ -73,7 +89,8 @@ PNR_MAX_SHOTS = 48
 PNR_WIDE_TILT = 25.0              # the row of a wide panorama: at most ±25° up / down (the cylinder gets very tall above that)
 PNR_NADIR_DEG = 14.0             # the round badge at the bottom of a 360° photo (logo + date + place) - variant 4 (22:22)
 PNR = {"busy": False, "phase": "", "step": 0, "n": 0, "t0": 0.0, "eta": 0.0, "kind": "", "quality": "", "by": "", "who": "",
-       "cancel": "", "msg": "", "err": "", "night": False, "result": None, "seq": 0}
+       "cancel": "", "msg": "", "err": "", "night": False, "result": None, "seq": 0,
+       "grid": None, "thumbs": {}, "t_last": 0.0, "t_join": 0.0, "join_est": 0.0}   # 5.12.0: mosaic (small pictures only in RAM)
 PNR_TEST = {"alarm": False}       # tests: an alarm on demand
 _PNR_LOCK = threading.Lock()
 
@@ -129,6 +146,8 @@ _HX_PNR = {
     "image matching": ("Bildabgleich", "correspondance d’images", "corrispondenza immagini", "cumparegliaziun da maletgs"),
     "the head angles": ("den Kopf-Winkeln", "les angles de la tête", "gli angoli della testa", "ils anguls dal chau"),
     "Panorama failed": ("Panorama fehlgeschlagen", "Échec du panorama", "Panorama non riuscito", "Panorama betg reussì"),
+    "Coverage": ("Abdeckung", "Couverture", "Copertura", "Cuvrida"),
+    "left: about": ("noch ca.", "encore env.", "ancora circa", "anc circa"),
     "Only 180° wide with this servo - the rest stays black": ("Mit diesem Servo nur {d}° breit – der Rest bleibt schwarz",
                                                                "Avec ce servo seulement {d}° – le reste reste noir",
                                                                "Con questo servo solo {d}° – il resto resta nero",
@@ -888,6 +907,84 @@ def pnr_dir(*p):
     return os.path.join(DATA_DIR, "panorama", *p)
 
 
+# ---- 5.12.0: the mosaic while it runs (Besitzer 20.12.2026: «Mosaik-Raster», Abdeckung %, Restzeit laufend nachgerechnet,
+#      beim Wiederöffnen sofort vollständig – die kleinen Bilder nur im RAM bis zum Ende der Aufnahme, nie auf die Karte) ----------
+PNR_THUMB_W = 120
+PNR_JOIN_EST = {("wide", "fast"): 3.0, ("wide", "high"): 12.0, ("sphere", "fast"): 14.0, ("sphere", "high"): 50.0}   # Pi 5 (≈ 3–4 × this PC)
+PNR_JOIN_SEEN = {}                                        # the last real joining time per kind / quality (RAM): the next estimate
+
+
+def pnr_join_est(kind, quality):
+    return float(PNR_JOIN_SEEN.get((kind, quality)) or PNR_JOIN_EST.get((kind, quality), 8.0))
+
+
+def pnr_grid(pos):
+    """the raster of a plan: {"rows": [columns per row, top row first], "cells": [[row, column] per picture]} (columns by azimuth)"""
+    els = sorted({round(p[3], 2) for p in pos}, reverse=True)
+    rows, cells = [], [None] * len(pos)
+    for r, e in enumerate(els):
+        idx = sorted((i for i, p in enumerate(pos) if round(p[3], 2) == e), key=lambda i: pos[i][2])
+        rows.append(len(idx))
+        for c, i in enumerate(idx):
+            cells[i] = [r, c]
+    return {"rows": rows, "cells": cells}
+
+
+def pnr_thumb_put(i, img):
+    """one small JPEG (~120 px, Q60) for field i - only in RAM"""
+    try:
+        ih, iw = img.shape[:2]
+        sm = cv2.resize(img, (PNR_THUMB_W, max(8, int(round(ih * PNR_THUMB_W / float(iw))))), interpolation=cv2.INTER_AREA)
+        ok, buf = cv2.imencode(".jpg", sm, [cv2.IMWRITE_JPEG_QUALITY, 60])
+        if ok:
+            th = PNR.get("thumbs")
+            if isinstance(th, dict):
+                th[int(i)] = buf.tobytes()
+    except Exception:
+        pass
+    PNR["t_last"] = time.time()
+
+
+def pnr_cover(grid, done):
+    """the share of the raster that is filled (%): every row is the same height, a field = 1 / (rows × its columns)"""
+    if not grid or not grid.get("rows"):
+        return 0
+    R = len(grid["rows"])
+    a = sum(1.0 / (R * grid["rows"][grid["cells"][i][0]]) for i in done if 0 <= i < len(grid["cells"]) and grid["cells"][i])
+    return int(round(min(1.0, a) * 100))
+
+
+def pnr_rest(now=None):
+    """the time left (s), recomputed: the time per picture so far × the pictures left + a share for joining"""
+    now = now or time.time()
+    if not PNR["busy"]:
+        return 0
+    done = len(PNR.get("thumbs") or {})
+    n, join = max(1, int(PNR["n"])), float(PNR.get("join_est") or 3.0)
+    if PNR["phase"] in ("join", "save"):
+        dt = now - float(PNR.get("t_join") or now)
+        return int(round(max(2.0, join - dt) if dt < join else 2.0 + (dt - join) * 0.2))
+    if done < 1 or not PNR.get("t_last"):
+        return int(round(max(join + 1.0, float(PNR["eta"]) - (now - float(PNR["t0"])))))
+    per = max(0.05, (float(PNR["t_last"]) - float(PNR["t0"])) / done)
+    left = max(0, n - done)
+    since = now - float(PNR["t_last"])
+    return int(round(max(left * per * 0.3, left * per - since) + join))
+
+
+def pnr_mosaic(st):
+    """adds the mosaic to the state of /api/pano (only while it runs)"""
+    g = PNR.get("grid")
+    if not PNR["busy"] or not g:
+        return st
+    done = sorted(int(k) for k in list((PNR.get("thumbs") or {}).keys()))
+    cur = int(PNR["step"]) - 1 if PNR["phase"] in ("move", "shot") else -1
+    st["grid"] = {"rows": g["rows"], "cells": g["cells"], "done": done, "cur": cur if cur not in done else -1}
+    st["cover"] = pnr_cover(g, done)
+    st["rest"] = pnr_rest()
+    return st
+
+
 # ---- the run (own thread) ----------------------------------------------------------------------------------------------------
 def pnr_start(kind="wide", quality="fast", by="web", who=None, tl=False):
     """start a panorama -> (ok, English error). tl = one picture of the panorama timelapse (only into the timelapse folder)"""
@@ -907,7 +1004,8 @@ def pnr_start(kind="wide", quality="fast", by="web", who=None, tl=False):
             pass
         PNR.update(busy=True, phase="move", step=0, n=plan["n"], t0=time.time(), eta=float(plan["eta"]), kind=kind, quality=quality, by=by,
                    who=(who or {}).get("name", "Admin") if isinstance(who, dict) else str(who or "Admin"), cancel="", msg="", err="", night=dark,
-                   seq=PNR["seq"] + 1, tl=bool(tl), plan_info={"rows": plan["rows"], "cover_a": plan["cover_a"], "cover_e": plan["cover_e"]})
+                   seq=PNR["seq"] + 1, tl=bool(tl), plan_info={"rows": plan["rows"], "cover_a": plan["cover_a"], "cover_e": plan["cover_e"]},
+                   grid=pnr_grid(plan["pos"]), thumbs={}, t_last=0.0, t_join=0.0, join_est=pnr_join_est(kind, quality))
         if not tl:
             PNR["result"] = None
     threading.Thread(target=_pnr_run, args=(plan, who, dark, bool(tl)), daemon=True, name="panorama").start()
@@ -975,9 +1073,11 @@ def _pnr_run(plan, who, dark, tl=False):
             if iw > lim:
                 img = cv2.resize(img, (lim, int(round(ih * lim / float(iw)))), interpolation=cv2.INTER_AREA)
             shots.append({"img": img, "az": az, "el": el, "hf": geo["hf"], "vf": geo["vf"], "wrap": geo["wrap"]})
+            pnr_thumb_put(i, img)                        # 5.12.0: the small picture for the mosaic (RAM only)
         if alarm or PNR["cancel"]:
             raise _PnrStop(alarm or PNR["cancel"])
         PNR["phase"] = "join"
+        PNR["t_join"] = time.time()
         if not test:
             MANUAL["until"] = time.time() + 2
             _refscan_move(*old)                          # back to where it looked before (no alarm)
@@ -1005,6 +1105,7 @@ def _pnr_run(plan, who, dark, tl=False):
         del shots[:]
         if dark:
             res = cv2.cvtColor(cv2.cvtColor(res, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
+        PNR_JOIN_SEEN[(plan["kind"], plan["quality"])] = round(max(1.0, time.time() - t_join + 1.0), 1)   # + saving
         PNR["phase"] = "save"
         jpg = pnr_gpano_jpeg(res, 90, plan["kind"] == "sphere")
         secs = round(time.time() - PNR["t0"], 1)
@@ -1054,7 +1155,7 @@ def _pnr_run(plan, who, dark, tl=False):
             except Exception:
                 pass
             MANUAL["until"] = time.time() + 2
-        PNR.update(busy=False, phase="", cancel="")
+        PNR.update(busy=False, phase="", cancel="", grid=None, thumbs={})   # 5.12.0: the small pictures are gone with the run
 
 
 class _PnrStop(Exception):
@@ -1379,7 +1480,7 @@ def pnr_state(lang=None):
             except Exception:
                 pass
     st["plans"] = pl
-    return st
+    return pnr_mosaic(st)
 
 
 def _pnr_has_head():
@@ -1423,6 +1524,7 @@ def _639zzzzzzzzzzzzzf_routes(app, reply, body):              # + /api/pano (GET
             PNR_TEST["alarm"] = bool(d["alarm"])
         if "slow" in d:
             PNR_TEST["slow"] = float(d["slow"] or 0)
+        out["thumbs"] = len(PNR.get("thumbs") or {})          # 5.12.0: the RAM is freed after the run
         if d.get("tl_plan"):
             keep = CFG.get("timelapse_interval")
             CFG["timelapse_interval"] = 1.0
@@ -1453,6 +1555,16 @@ def _639zzzzzzzzzzzzzf_routes(app, reply, body):              # + /api/pano (GET
             out["ok"] = bool(nm)
         return reply(out)
 
+    @app.route("/api/pano/thumb/<int:n>.jpg")
+    def api_pano_thumb(n):                                # 5.12.0: the small picture of field n (RAM, only while it runs)
+        b = (PNR.get("thumbs") or {}).get(int(n)) if PNR["busy"] else None
+        if not b:
+            return reply({"ok": False, "error": "no picture"}, 404)
+        from flask import Response
+        r = Response(b, mimetype="image/jpeg")
+        r.headers["Cache-Control"] = "private, max-age=600"       # the address carries ?s=<seq>: a new run = new addresses
+        return r
+
     @app.route("/api/pano/last.jpg")
     def api_pano_last():
         p = pnr_dir("last.jpg")
@@ -1470,7 +1582,7 @@ ROUTE_HOOKS.append(_639zzzzzzzzzzzzzf_routes)
 
 
 def _ra_639zzzzzzzzzzzzzf(role, path, method, d, perms=None):  # + 639zzzzzzzzzzzzzf: like the photo button (/api/quick: right «arm»)
-    if path not in ("/api/pano", "/api/pano/last.jpg"):
+    if path not in ("/api/pano", "/api/pano/last.jpg") and not str(path).startswith("/api/pano/thumb/"):
         return ROLE_NEXT
     if role == "admin":
         return True
@@ -1489,8 +1601,9 @@ PNR_VIEW_JS = r"""
 #pnv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #pnv .pnv-x{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;width:46px;height:46px;border-radius:50%;border:0;font-size:26px;line-height:46px;
   background:rgba(0,0,0,.55);color:#fff;z-index:2;padding:0}
-#pnv .pnv-fs{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;height:46px;border-radius:23px;border:0;font-size:16px;padding:0 14px;
-  background:rgba(0,0,0,.55);color:#fff;z-index:2}
+#pnv .pnv-tl{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:70px;display:flex;gap:8px;flex-wrap:wrap;z-index:2}
+#pnv .pnv-fs{height:46px;border-radius:23px;border:0;font-size:16px;padding:0 14px;background:rgba(0,0,0,.55);color:#fff;white-space:nowrap}
+#pnv .pnv-fs.on{background:rgba(47,129,247,.85)}
 #pnv .pnv-h{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#ddd;font-size:13px;text-shadow:0 1px 3px #000;
   pointer-events:none;transition:opacity 1s}
 </style>
@@ -1511,9 +1624,15 @@ PNR_VIEW_JS = r"""
     const x = document.createElement("button"); x.className = "pnv-x"; x.type = "button"; x.textContent = "×"; x.title = T("Close"); x.id = "pnv-x";
     const fs = document.createElement("button"); fs.className = "pnv-fs"; fs.type = "button"; fs.textContent = T("⛶ Full screen"); fs.id = "pnv-fs";
     const h = document.createElement("div"); h.className = "pnv-h"; h.textContent = T("Swipe to turn, two fingers or the wheel to zoom");
-    ov.append(x, fs, h); document.body.appendChild(ov);
-    setTimeout(() => { h.style.opacity = "0"; }, 3500);
-    const st = {yaw: 0, pit: 0, fov: 1.4, zoom: 1, off: 0, offy: 0, raf: 0, gone: false, w: 0, h: 0};
+    // 5.12.0 (Besitzer 20.12.2026): «📱 Handy bewegen» – the view follows the phone (on / off, off by default), the finger moves in addition
+    const gy = document.createElement("button"); gy.className = "pnv-fs"; gy.type = "button"; gy.textContent = T("📱 Move the phone"); gy.id = "pnv-gyro";
+    gy.setAttribute("aria-pressed", "false");
+    const tl = document.createElement("div"); tl.className = "pnv-tl"; tl.append(fs, gy);
+    ov.append(x, tl, h); document.body.appendChild(ov);
+    let ht = setTimeout(() => { h.style.opacity = "0"; }, 3500);
+    const hint = txt => { clearTimeout(ht); h.textContent = txt; h.style.opacity = "1"; h.id = "pnv-hint"; ht = setTimeout(() => { h.style.opacity = "0"; }, 6000); };
+    const st = {yaw: 0, pit: 0, fov: 1.4, zoom: 1, off: 0, offy: 0, raf: 0, gone: false, w: 0, h: 0, kind: kind,
+      g: {on: false, seen: false, ty: 0, tp: 0, sy: 0, sp: 0, oy: 0, op: 0, ox: 0, y0: 0, raw: null, uy: 0}};
     let med;
     if (video) { med = document.createElement("video"); med.muted = true; med.loop = true; med.playsInline = true; med.autoplay = true; med.crossOrigin = "anonymous"; med.src = src; med.play().catch(() => {}); }
     else { med = new Image(); med.src = src; }
@@ -1544,6 +1663,7 @@ PNR_VIEW_JS = r"""
       st.off = iw <= st.w ? (st.w - iw) / 2 : Math.max(st.w - iw, Math.min(0, st.off)); st.offy = ih <= st.h ? (st.h - ih) / 2 : Math.max(st.h - ih, Math.min(0, st.offy)); }
     function draw() {
       if (st.gone) return; st.raf = requestAnimationFrame(draw); size();
+      gyroApply();
       if (!ok()) return;
       if (gl) { if (!up || video) upload(); gl.viewport(0, 0, st.w, st.h);
         gl.uniform2f(gl.getUniformLocation(prog, "res"), st.w, st.h); gl.uniform1f(gl.getUniformLocation(prog, "yaw"), st.yaw);
@@ -1560,23 +1680,73 @@ PNR_VIEW_JS = r"""
     cv.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
       if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch > 0) zoomBy(d / pinch, (a[0] + b[0]) / 2); pinch = d; return; }
       const dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY];
+      if (st.g.on && st.g.seen) {                         // «Handy bewegen» on: the finger moves the zero point (in addition)
+        if (gl) { const k = st.fov / ov.clientHeight; st.g.oy -= dx * k; st.g.op = Math.max(-3, Math.min(3, st.g.op + dy * k)); }
+        else { const r = window.devicePixelRatio || 1; st.g.ox += dx * r; st.offy += dy * r; }
+        return; }
       if (gl) { const k = st.fov / ov.clientHeight; st.yaw -= dx * k; st.pit = Math.max(-1.5, Math.min(1.5, st.pit + dy * k)); }
       else { const r = window.devicePixelRatio || 1; st.off += dx * r; st.offy += dy * r; } });
     const end = e => { pts.delete(e.pointerId); pinch = 0; if (pts.size === 1) last = [...pts.values()][0]; };
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
     cv.addEventListener("wheel", e => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX); }, {passive: false});
+    // the phone's orientation -> where the view looks (quaternion from alpha / beta / gamma + the screen's angle, like the W3C
+    // example; no roll - the view stays upright), smoothed; zero point = the view at switching on; wide panorama: only left / right
+    const D2R = Math.PI / 180, wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+    function look(al, be, ga) {
+      const scr = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * D2R;
+      const _x = be * D2R / 2, _y = al * D2R / 2, _z = -ga * D2R / 2;            // Euler YXZ (beta, alpha, -gamma)
+      const c1 = Math.cos(_x), c2 = Math.cos(_y), c3 = Math.cos(_z), s1 = Math.sin(_x), s2 = Math.sin(_y), s3 = Math.sin(_z);
+      let q = [s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 - s1 * s2 * c3, c1 * c2 * c3 + s1 * s2 * s3];
+      const mul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+        a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+      q = mul(q, [-Math.SQRT1_2, 0, 0, Math.SQRT1_2]);                             // the camera looks out of the back of the phone
+      q = mul(q, [0, 0, Math.sin(-scr / 2), Math.cos(-scr / 2)]);                  // the screen turned (landscape)
+      const [x_, y_, z_, w_] = q, f = [-(2 * (x_ * z_ + w_ * y_)), -(2 * (y_ * z_ - w_ * x_)), -(1 - 2 * (x_ * x_ + y_ * y_))];   // q · (0,0,-1)
+      return [Math.atan2(f[0], -f[2]), Math.asin(Math.max(-1, Math.min(1, f[1])))];
+    }
+    function onOri(e) {
+      if (!st.g.on || e.alpha == null || e.beta == null) return;
+      const [yw, pt] = look(+e.alpha, +e.beta, +(e.gamma || 0));
+      if (st.g.raw == null) { st.g.raw = yw; st.g.uy = 0; } else { st.g.uy += wrapA(yw - st.g.raw); st.g.raw = yw; }   // unwrapped
+      st.g.ty = st.g.uy; st.g.tp = pt;
+      if (!st.g.seen) { st.g.seen = true; st.g.sy = st.g.ty; st.g.sp = pt;           // zero point = the view now
+        st.g.oy = st.yaw - st.g.sy; st.g.op = st.pit - st.g.sp; st.g.ox = st.off; st.g.y0 = st.g.sy; }
+    }
+    function gyroApply() {
+      const G = st.g; if (!G.on || !G.seen) return;
+      G.sy += (G.ty - G.sy) * 0.25; G.sp += (G.tp - G.sp) * 0.25;                  // gently smoothed
+      if (gl) { st.yaw = G.oy + G.sy; st.pit = Math.max(-1.5, Math.min(1.5, G.op + G.sp)); }
+      else { const H = mh() || 1, k = st.h / H * st.zoom, pxr = H * k / 0.8;      // a wide panorama: ~46° high -> pixels per radian
+        const want = G.ox - (G.sy - G.y0) * pxr; st.off = want; clampWide(); G.ox += st.off - want; }   // at the edge: no dead zone
+    }
+    function gyroOff() { st.g.on = false; st.g.seen = false; st.g.raw = null; removeEventListener("deviceorientation", onOri);
+      gy.classList.remove("on"); gy.setAttribute("aria-pressed", "false"); clearTimeout(st.g.wait); }
+    gy.onclick = () => {
+      if (st.g.on) { gyroOff(); return; }
+      if (!window.isSecureContext) { hint(T("Moving the phone only works over the encrypted access (Tailscale / https) - open MoveEye there")); return; }
+      if (typeof DeviceOrientationEvent === "undefined") { hint(T("No motion sensor found")); return; }
+      const go = () => { st.g.on = true; st.g.seen = false; st.g.raw = null; addEventListener("deviceorientation", onOri);
+        gy.classList.add("on"); gy.setAttribute("aria-pressed", "true"); hint(T("Move the phone: on - the finger moves in addition"));
+        clearTimeout(st.g.wait); st.g.wait = setTimeout(() => { if (st.g.on && !st.g.seen) { gyroOff(); hint(T("No motion sensor found")); } }, 2500); };
+      if (typeof DeviceOrientationEvent.requestPermission === "function") {          // iOS: only from the tap itself
+        DeviceOrientationEvent.requestPermission().then(r => { if (r === "granted") go(); else hint(T("Access to the motion sensor was refused")); })
+          .catch(() => hint(T("Access to the motion sensor was refused")));
+      } else go();
+    };
     const key = e => { if (e.key === "Escape") close(); };
     addEventListener("keydown", key);
     x.onclick = () => close();
     fs.onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else if (ov.requestFullscreen) ov.requestFullscreen(); else if (ov.webkitRequestFullscreen) ov.webkitRequestFullscreen(); } catch (e) {} };
-    W_ = {ov, st, med, key};
+    W_ = {ov, st, med, key, off: gyroOff};
     draw();
     return ov;
   }
   let W_ = null;
-  function close() { if (!W_) return; const w = W_; W_ = null; w.st.gone = true; cancelAnimationFrame(w.st.raf); removeEventListener("keydown", w.key);
+  function close() { if (!W_) return; const w = W_; W_ = null; w.st.gone = true; try { w.off(); } catch (e) {} cancelAnimationFrame(w.st.raf); removeEventListener("keydown", w.key);
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} try { if (w.med.pause) w.med.pause(); w.med.src = ""; } catch (e) {} w.ov.remove(); }
-  window.mwPano = {open, close};
+  // view(): the current view (tests): yaw / pitch (360°), offset (wide), whether «Handy bewegen» is on
+  const view = () => W_ ? {yaw: W_.st.yaw, pit: W_.st.pit, off: W_.st.off, gyro: W_.st.g.on, seen: W_.st.g.seen, kind: W_.st.kind} : null;
+  window.mwPano = {open, close, view};
   // the digital backpack: the preview of a panorama / 360° file gets «⛶ Vollbild» (watching for the preview - tzOpen is a chain with
   // setters (639zzzzo / 639zzzzv), a further link would cut it)
   if (document.getElementById("tz-kind") && window.MutationObserver) {
@@ -1596,8 +1766,26 @@ PNR_VIEW_JS = r"""
 })();
 </script>
 """
+_HX_PNR_GYRO = {                                                   # 5.12.0: «📱 Handy bewegen» in the viewer
+    "📱 Move the phone": ("📱 Handy bewegen", "📱 Bouger le téléphone", "📱 Muovi il telefono", "📱 Mover il telefonin"),
+    "Move the phone: on - the finger moves in addition": ("Handy bewegen: an – der Finger verschiebt zusätzlich",
+                                                          "Bouger le téléphone : activé – le doigt déplace en plus",
+                                                          "Muovi il telefono: attivo – il dito sposta in più",
+                                                          "Mover il telefonin: activà – il det sposta ultra da quai"),
+    "Moving the phone only works over the encrypted access (Tailscale / https) - open MoveEye there": (
+        "Handy bewegen geht nur über den verschlüsselten Zugang (Tailscale / https) – MoveEye dort öffnen",
+        "Bouger le téléphone ne fonctionne que par l’accès chiffré (Tailscale / https) – ouvrir MoveEye par là",
+        "Muovere il telefono funziona solo tramite l’accesso cifrato (Tailscale / https) – aprire MoveEye da lì",
+        "Mover il telefonin funcziuna mo sur l’access criptà (Tailscale / https) – avrir MoveEye là"),
+    "No motion sensor found": ("Kein Bewegungssensor gefunden", "Aucun capteur de mouvement trouvé", "Nessun sensore di movimento trovato",
+                               "Nagin sensor da moviment chattà"),
+    "Access to the motion sensor was refused": ("Zugriff auf den Bewegungssensor verweigert", "Accès au capteur de mouvement refusé",
+                                                "Accesso al sensore di movimento negato", "Access al sensor da moviment refusà"),
+}
+hx_register(_HX_PNR_GYRO)
+PNR_GYRO_KEYS = tuple(_HX_PNR_GYRO)
 _pnv = PNR_VIEW_JS.replace("/*PNVDE*/{}", json.dumps({k: DE.get(k, k) for k in ("⛶ Full screen", "Swipe to turn, two fingers or the wheel to zoom", "Close",
-                                                                               "Panorama", "Full screen")}, ensure_ascii=False), 1)
+                                                                               "Panorama", "Full screen") + PNR_GYRO_KEYS}, ensure_ascii=False), 1)
 REC_PAGE = REC_PAGE.replace("</body>", _pnv + "</body>", 1)
 TAUSCH_PAGE = TAUSCH_PAGE.replace("</body>", _pnv + "</body>", 1)
 _HX_PNR3 = {"Full screen": ("Vollbild", "Plein écran", "Schermo intero", "Maletg entir")}
@@ -1618,6 +1806,15 @@ PNR_WEB_JS = r"""
 #pnr-box .pnr-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #pnr-box .pnr-act>*{flex:1 1 150px;text-align:center}
 #pnr-box img{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:10px;background:#000;margin-top:8px}
+#pnr-box .pnr-mos{margin:8px 0 4px;display:flex;flex-direction:column;gap:2px;width:100%;max-width:100%;overflow:hidden}
+#pnr-box .pnr-row{display:grid;gap:2px;width:100%}
+#pnr-box .pnr-c{min-width:0;height:var(--pnr-h,34px);border-radius:3px;background:rgba(127,127,127,.13);border:1px dashed rgba(127,127,127,.28);
+  box-sizing:border-box;overflow:hidden;position:relative}
+#pnr-box .pnr-c.ok{border:0;background:#000}
+#pnr-box .pnr-c.cur{border:2px solid var(--acc,#2f81f7);box-shadow:0 0 0 1px var(--acc,#2f81f7);animation:pnrp 1s ease-in-out infinite alternate}
+@keyframes pnrp{from{opacity:.55}to{opacity:1}}
+#pnr-box .pnr-c img{display:block;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;margin:0;background:#000}
+#pnr-box .pnr-cov{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;margin:4px 0 0}
 #pnr-own{position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 #pnr-own>div{background:var(--card,#1c2128);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0}
 #pnr-own .pnr-hd{display:flex;align-items:center;gap:8px;padding:12px 14px 4px;font-weight:700}
@@ -1669,18 +1866,44 @@ PNR_WEB_JS = r"""
       b.onclick = () => { lss(key, v); W.sig = ""; paint(true); }; r.appendChild(b); });
     W.box.appendChild(r);
   }
+  // 5.12.0 (Besitzer 20.12.2026): the mosaic of the running panorama – stays the same element while it runs (no flicker, pictures
+  // stay loaded); on opening during a run all fields at once (the server keeps the small pictures until the end)
+  function mosaic(s) {
+    const g = s.grid; if (!g || !g.rows || !g.rows.length) return null;
+    if (!W.mos || W.mos.seq !== s.seq) {
+      const el = E("div", "pnr-mos"); el.id = "pnr-mos"; const cells = [];
+      const mx = Math.max.apply(null, g.rows);
+      g.rows.forEach(n => { const r = E("div", "pnr-row"); r.style.gridTemplateColumns = "repeat(" + n + ",minmax(0,1fr))"; r._c = [];
+        for (let k = 0; k < n; k++) { const c = E("div", "pnr-c"); r.appendChild(c); r._c.push(c); } el.appendChild(r); cells.push(r._c); });
+      W.mos = {seq: s.seq, el, cells, mx, have: {}};
+    }
+    const M = W.mos, wid = (W.box.clientWidth || 340) - 28;
+    M.el.style.setProperty("--pnr-h", Math.max(14, Math.min(64, Math.round((wid / M.mx) * 0.56))) + "px");
+    (g.cells || []).forEach((rc, i) => { if (!rc) return; const c = (M.cells[rc[0]] || [])[rc[1]]; if (!c) return;
+      if ((g.done || []).includes(i) && !M.have[i]) { M.have[i] = 1; const im = E("img"); im.alt = ""; im.decoding = "async";
+        im.src = "/api/pano/thumb/" + i + ".jpg?s=" + s.seq; c.appendChild(im); c.classList.add("ok"); }
+      c.classList.toggle("cur", i === g.cur); });
+    return M.el;
+  }
+  const coverTxt = s => "🧩 " + T("Coverage") + " " + (s.cover || 0) + " %";
+  const timeTxt = s => "⏱ " + Math.round(s.elapsed || 0) + " s · " + T("left: about") + " " + Math.round(s.rest != null ? s.rest : (s.eta || 0)) + " s";
   function paint(force) {
     if (typeof QSJ !== "undefined" && QSJ && typeof qsPaint === "function") { try { qsPaint(QSJ); } catch (e) {} }
     if (!W || !W.box || !document.body.contains(W.box)) { if (W && W.box && !document.body.contains(W.box)) W = null; return; }
     const s = S || {}, kind = lsg("mw-pano-kind", "wide"), q = lsg("mw-pano-q", "fast");
     const sig = [s.busy, s.phase, s.step, s.msg, s.seq, kind, q, s.dark, s.can, L()].join("|");
-    if (!force && sig === W.sig) { const bar = W.box.querySelector(".pnr-bar i"); if (bar) bar.style.width = (s.pct || 0) + "%"; return; }
+    if (!force && sig === W.sig) { const bar = W.box.querySelector(".pnr-bar i"); if (bar) bar.style.width = (s.pct || 0) + "%";
+      if (s.busy) { const cv = W.box.querySelector("#pnr-cov"), tm = W.box.querySelector("#pnr-time"); if (cv) cv.textContent = coverTxt(s);
+        if (tm) tm.textContent = timeTxt(s); mosaic(s); }
+      return; }
     W.sig = sig; const B = W.box; B.textContent = "";
     if (s.busy) {
       const ph = {move: "Turning and taking pictures", shot: "Turning and taking pictures", join: "Joining the pictures", save: "Saving"}[s.phase] || "Turning and taking pictures";
       B.appendChild(E("p", "", "📸 " + T(ph) + (s.phase === "move" || s.phase === "shot" ? " · " + s.step + " / " + s.n : "")));
       const bar = E("div", "pnr-bar"), bi = E("i"); bi.style.width = (s.pct || 0) + "%"; bar.appendChild(bi); B.appendChild(bar);
-      B.appendChild(E("p", "pnr-note", "⏱ " + Math.round(s.elapsed || 0) + " s / " + T("about") + " " + Math.round(s.eta || 0) + " s"));
+      if (s.grid) { const cl = E("div", "pnr-cov"), cv = E("b", "", coverTxt(s)), tm = E("span", "", timeTxt(s)); cv.id = "pnr-cov"; tm.id = "pnr-time";
+        tm.className = "pnr-note"; tm.style.margin = "0"; cl.append(cv, tm); B.appendChild(cl); const m = mosaic(s); if (m) B.appendChild(m); }
+      else B.appendChild(E("p", "pnr-note", "⏱ " + Math.round(s.elapsed || 0) + " s / " + T("about") + " " + Math.round(s.eta || 0) + " s"));
       if (s.night) B.appendChild(E("p", "pnr-note", "🌙 " + T("Night: infrared, the picture is grey")));
       B.appendChild(E("p", "pnr-note", "🛡 " + T("The detection keeps running - an alarm stops the panorama at once")));
       const a = E("div", "pnr-act"), c = E("button", "", "✋ " + T("Cancel")); c.type = "button"; c.id = "pnr-cancel";
@@ -1730,8 +1953,7 @@ WEB_PAGE = WEB_PAGE.replace("</body>", _pnv + PNR_WEB_JS.replace("/*PNRDE*/{}", 
 def pnr_window_go(app):
     """the window: busy -> cancel; else a small menu (kind x quality) at the mouse"""
     if PNR["busy"]:
-        if messagebox.askyesno("MoveEye", tr("Cancel") + "?\n" + tr("📸 Panorama / 360° photo")):
-            pnr_cancel("window")
+        pnr_window_progress(app)                          # 5.12.0: the window with the mosaic (with «Abbrechen», same question)
         return
     m = tk.Menu(app.root, tearoff=0)
     for k, kt in (("wide", "Wide panorama (one row)"), ("sphere", "360° photo (several rows)")):
@@ -1750,6 +1972,10 @@ def _pnr_window_start(app, kind, quality):
         messagebox.showinfo("MoveEye", tr("Panorama failed") + ": " + tr(err))
         return
     seq = PNR["seq"]
+    try:
+        pnr_window_progress(app)                          # 5.12.0: mosaic + coverage + time left
+    except Exception:
+        pass
 
     def wait():
         if PNR["busy"] and PNR["seq"] == seq:
@@ -1774,6 +2000,98 @@ def _pnr_window_start(app, kind, quality):
     app.root.after(1000, wait)
 
 
+def _pnr_window_cancel():
+    if PNR["busy"] and messagebox.askyesno("MoveEye", tr("Cancel") + "?\n" + tr("📸 Panorama / 360° photo")):
+        pnr_cancel("window")
+
+
+def pnr_window_progress(app):
+    """5.12.0 (Besitzer 20.12.2026): the window of the running panorama – the same mosaic as on the web (Canvas with the small
+    pictures; without PIL coloured fields), «Abdeckung xx %», time left; closes itself at the end"""
+    w = getattr(app, "_pnr_top", None)
+    try:
+        if w is not None and w.winfo_exists():
+            w.lift(); return w
+    except Exception:
+        pass
+    col = globals().get("C") or {}
+    bg, fg, mut = col.get("bg", "#111"), col.get("txt", "#eee"), col.get("mut", "#999")
+    w = app._pnr_top = tk.Toplevel(app.root); w.title("MoveEye – " + tr("📸 Panorama / 360° photo")); w.configure(bg=bg)
+    CW = 520
+    lab = tk.Label(w, text="", bg=bg, fg=fg, font=("DejaVu Sans", 11, "bold"), anchor="w"); lab.pack(fill="x", padx=12, pady=(10, 2))
+    info = tk.Label(w, text="", bg=bg, fg=fg, font=("DejaVu Sans", 10), anchor="w"); info.pack(fill="x", padx=12)
+    cv = tk.Canvas(w, width=CW, height=60, bg=bg, highlightthickness=0); cv.pack(padx=12, pady=8)
+    row = tk.Frame(w, bg=bg); row.pack(fill="x", padx=12, pady=(0, 10))
+    tk.Label(row, text="🛡 " + tr("The detection keeps running - an alarm stops the panorama at once"), bg=bg, fg=mut,
+             font=("DejaVu Sans", 9), wraplength=360, justify="left").pack(side="left", fill="x", expand=True)
+    tk.Button(row, text="✋ " + tr("Cancel"), command=_pnr_window_cancel).pack(side="right")
+    tk.Button(row, text="× " + tr("Close"), command=lambda: w.destroy()).pack(side="right", padx=(0, 6))
+    st = {"seq": None, "imgs": {}, "drawn": set(), "cells": {}, "cur": None}
+
+    def build(g):
+        cv.delete("all"); st["imgs"].clear(); st["drawn"].clear(); st["cells"].clear()
+        R, mx = len(g["rows"]), max(g["rows"])
+        ch = max(16, min(64, int(CW / mx * 0.56)))
+        cv.configure(height=R * (ch + 2))
+        for i, rc in enumerate(g["cells"]):
+            if not rc:
+                continue
+            n = g["rows"][rc[0]]; cw = CW / float(n)
+            x0, y0 = int(rc[1] * cw) + 1, rc[0] * (ch + 2)
+            box = (x0, y0, int((rc[1] + 1) * cw) - 1, y0 + ch)
+            rid = cv.create_rectangle(*box, fill=col.get("panel", "#222"), outline=mut, dash=(2, 2))
+            st["cells"][i] = (box, rid)
+
+    def fill(i, b):
+        box, rid = st["cells"][i]
+        cw, ch = box[2] - box[0], box[3] - box[1]
+        try:
+            import io as _io
+            im = Image.open(_io.BytesIO(b)).convert("RGB")
+            k = max(cw / float(im.width), ch / float(im.height))           # «cover» like the web
+            im = im.resize((max(1, int(im.width * k + 0.5)), max(1, int(im.height * k + 0.5))))
+            l_, t_ = (im.width - cw) // 2, (im.height - ch) // 2
+            ph = ImageTk.PhotoImage(im.crop((l_, t_, l_ + cw, t_ + ch)))
+            st["imgs"][i] = ph
+            cv.create_image(box[0], box[1], image=ph, anchor="nw")
+        except Exception:                                 # no PIL: a coloured field
+            cv.create_rectangle(*box, fill=col.get("grn", "#3fb950"), outline="")
+        cv.itemconfigure(rid, dash=(), outline="")
+
+    def tick():
+        try:
+            if not w.winfo_exists():
+                return
+        except Exception:
+            return
+        if not PNR["busy"]:
+            try:
+                w.destroy()
+            except Exception:
+                pass
+            return
+        S = pnr_mosaic({"elapsed": round(time.time() - PNR["t0"], 1)})
+        g = S.get("grid")
+        ph = {"join": "Joining the pictures", "save": "Saving"}.get(PNR["phase"], "Turning and taking pictures")
+        lab.configure(text="📸 " + tr(ph) + (f" · {PNR['step']} / {PNR['n']}" if PNR["phase"] in ("move", "shot") else ""))
+        info.configure(text=f"🧩 {tr('Coverage')} {S.get('cover', 0)} %    ⏱ {S['elapsed']:.0f} s · {tr('left: about')} {S.get('rest', 0)} s")
+        if g:
+            if st["seq"] != PNR["seq"]:
+                st["seq"] = PNR["seq"]; build(g)
+            th = PNR.get("thumbs") or {}
+            for i in g["done"]:
+                if i not in st["drawn"] and i in st["cells"] and th.get(i):
+                    st["drawn"].add(i); fill(i, th[i])
+            cur = g.get("cur", -1)
+            if st["cur"] is not None:
+                cv.delete(st["cur"]); st["cur"] = None
+            if cur in st["cells"]:
+                st["cur"] = cv.create_rectangle(*st["cells"][cur][0], outline=col.get("acc", "#2f81f7"), width=3)
+        w.after(1000, tick)
+    tick()
+    return w
+
+
 # ---- manual (HELP_PAGE de / en, HELP_X fr / it / rm): section «Die Live-Seite» -----------------------------------------------
 HELP_PNR = {
     "de": '<p id="pnr-help"><b>📸 Panorama / 360°-Foto:</b> der Knopf 📸 neben 📷 Foto auf dem Live-Reiter (auch im Fenster). Wählen: '
@@ -1792,7 +2110,7 @@ HELP_PNR = {
           '<i>Einstellungen › Aufnahme › «360°-Foto: Ort im runden Abzeichen»</i> (ab Werk aus). <b>Zeitraffer aus Panoramas:</b> '
           '<i>Einstellungen › Zeitraffer › Bildart</i> «📸 Panorama» oder «🌐 360°» – im eingestellten Abstand (mindestens alle 5 Min., '
           'Servo-Verschleiss) je ein Panorama «Schnell»; daraus das Video wie gewohnt («Video erstellen» und jede Nacht automatisch), '
-          '360° als 360°-Video, das Handy, YouTube und Facebook drehbar zeigen; im Verlauf und im Rucksack. Ein Alarm geht immer vor.</p>',
+          '360° als 360°-Video, das Handy, YouTube und Facebook drehbar zeigen; im Verlauf und im Rucksack. Ein Alarm geht immer vor. <b>Während der Aufnahme</b> zeigt das Fenster ein Mosaik: jedes Feld füllt sich mit dem kleinen Bild, das aktuelle ist hervorgehoben; darüber «Abdeckung» in % und «noch ca. … s» (laufend aus der bisherigen Zeit pro Bild nachgerechnet). Schliessen und wieder öffnen zeigt sofort alle bisherigen Felder; die kleinen Bilder liegen nur im Speicher und sind nach dem Ende weg. <b>📱 Handy bewegen</b> im Vollbild (Rucksack, Verlauf, auch 360°-Zeitraffer-Video): antippen, dann folgt die Ansicht dem Handy in der Luft (breites Panorama: nur links / rechts), der Finger verschiebt zusätzlich; nochmals antippen = aus. Geht nur über den verschlüsselten Zugang (Tailscale / https); das iPhone fragt beim ersten Mal nach der Erlaubnis.</p>',
     "en": '<p id="pnr-help"><b>📸 Panorama / 360° photo:</b> the button 📸 next to 📷 Photo on the live tab (also in the window). Choose '
           '<i>wide panorama</i> (one row, at the height the head looks now, at most ±25° tilted) or <i>360° photo</i> (several rows, phones and Facebook show it '
           'as a 360° picture), and <i>fast</i> (~20 s, preview quality) or <i>high</i> (~1–2 min, full camera resolution, more pictures). '
@@ -1808,25 +2126,25 @@ HELP_PNR = {
           'with <i>Settings › Recording › «360° photo: the place in the round badge»</i> (off by default). <b>Timelapse of panoramas:</b> '
           '<i>Settings › Timelapse › Picture kind</i> «📸 Panorama» or «🌐 360°» – one fast panorama per interval (at least 5 min, servo '
           'wear); the video as usual («Create video» and every night), 360° as a 360° video that phones, YouTube and Facebook can turn; in '
-          'the history and the backpack. An alarm always comes first.</p>',
+          'the history and the backpack. An alarm always comes first. <b>While it runs</b> the window shows a mosaic: every field fills with its small picture, the current one is highlighted; above it «Coverage» in % and the time left (recomputed from the time per picture so far). Closing and opening it again shows all fields at once; the small pictures are only kept in memory and are gone at the end. <b>📱 Move the phone</b> in full screen (backpack, history, also the 360° timelapse video): tap it and the view follows the phone in the air (wide panorama: only left / right), the finger moves in addition; tap again = off. Only over the encrypted access (Tailscale / https); the iPhone asks for permission the first time.</p>',
     "fr": '<p id="pnr-help"><b>📸 Panorama / photo 360° :</b> le bouton 📸 à côté de 📷 Photo dans l’onglet Live (aussi dans la fenêtre). '
           'Choisir <i>panorama large</i> (une rangée) ou <i>photo 360°</i> (plusieurs rangées, affichée en 360° sur le téléphone et Facebook), '
           'et <i>rapide</i> (~20 s, qualité aperçu) ou <i>haute</i> (~1–2 min, pleine résolution, plus d’images). La tête tourne pas à pas et '
           'assemble les images ; progression et «Annuler» dans la fenêtre, puis l’aperçu et «Voir dans le sac à dos» (dossier «📸 Panorama»). '
           'La portée dépend du servo (MG90S 180°, FT90M 280°) et de la limite de rotation ; ce que la tête ne voit pas reste sombre. La nuit '
-          'avec infrarouge, l’image est grise. La détection continue : une alarme arrête le panorama aussitôt. Même droit que pour les photos. Aussi dans <i>Historique › Enregistrements</i> (type «📸 Panorama» / «🌐 360°») et «⛶ Plein écran». Timelapse : <i>Réglages › Timelapse › Type d’image</i> (au plus toutes les 5 min), vidéo 360° lisible sur téléphone, YouTube et Facebook. En bas de la photo 360° un petit badge rond (logo, date; le lieu seulement si activé).</p>',
+          'avec infrarouge, l’image est grise. La détection continue : une alarme arrête le panorama aussitôt. Même droit que pour les photos. Aussi dans <i>Historique › Enregistrements</i> (type «📸 Panorama» / «🌐 360°») et «⛶ Plein écran». Timelapse : <i>Réglages › Timelapse › Type d’image</i> (au plus toutes les 5 min), vidéo 360° lisible sur téléphone, YouTube et Facebook. En bas de la photo 360° un petit badge rond (logo, date; le lieu seulement si activé). <b>Pendant la prise</b>, la fenêtre montre une mosaïque (chaque case se remplit avec sa petite image), la «Couverture» en % et le temps restant recalculé. <b>📱 Bouger le téléphone</b> en plein écran : la vue suit le téléphone (panorama large : gauche / droite seulement), le doigt déplace en plus ; seulement par l’accès chiffré (Tailscale / https).</p>',
     "it": '<p id="pnr-help"><b>📸 Panorama / foto 360°:</b> il pulsante 📸 accanto a 📷 Foto nella scheda Live (anche nella finestra). '
           'Scegliere <i>panorama largo</i> (una fila) o <i>foto 360°</i> (più file, mostrata a 360° su telefono e Facebook), e <i>veloce</i> '
           '(~20 s, qualità anteprima) o <i>alta</i> (~1–2 min, piena risoluzione, più immagini). La testa gira a passi e unisce le immagini; '
           'avanzamento e «Annulla» nella finestra, poi l’anteprima e «Vedi nello zaino» (cartella «📸 Panorama»). La portata dipende dal servo '
           '(MG90S 180°, FT90M 280°) e dal limite di rotazione; ciò che la testa non vede resta scuro. Di notte con infrarosso, l’immagine è '
-          'grigia. Il rilevamento continua: un allarme interrompe subito il panorama. Stesso diritto delle foto. Anche in <i>Cronologia › Registrazioni</i> (tipo «📸 Panorama» / «🌐 360°») e «⛶ Schermo intero». Timelapse: <i>Impostazioni › Timelapse › Tipo d’immagine</i> (al massimo ogni 5 min), video 360° visibile su telefono, YouTube e Facebook. In basso nella foto 360° un piccolo distintivo rotondo (logo, data; il luogo solo se attivato).</p>',
+          'grigia. Il rilevamento continua: un allarme interrompe subito il panorama. Stesso diritto delle foto. Anche in <i>Cronologia › Registrazioni</i> (tipo «📸 Panorama» / «🌐 360°») e «⛶ Schermo intero». Timelapse: <i>Impostazioni › Timelapse › Tipo d’immagine</i> (al massimo ogni 5 min), video 360° visibile su telefono, YouTube e Facebook. In basso nella foto 360° un piccolo distintivo rotondo (logo, data; il luogo solo se attivato). <b>Durante la ripresa</b> la finestra mostra un mosaico (ogni casella si riempie con la sua piccola immagine), la «Copertura» in % e il tempo restante ricalcolato. <b>📱 Muovi il telefono</b> a schermo intero: la vista segue il telefono (panorama largo: solo sinistra / destra), il dito sposta in più; solo tramite l’accesso cifrato (Tailscale / https).</p>',
     "rm": '<p id="pnr-help"><b>📸 Panorama / foto 360°:</b> il buttun 📸 sper 📷 Foto en il register Live (er en la fanestra). Tscherner '
           '<i>panorama lad</i> (ina rangada) u <i>foto 360°</i> (pliras rangadas, mussada en 360° sin il telefonin e Facebook), e <i>svelt</i> '
           '(~20 s, qualitad da prevista) u <i>auta</i> (~1–2 min, plaina resoluziun, dapli maletgs). Il chau gira pass per pass e metta '
           'ensemen ils maletgs; progress ed «Interrumper» en la fanestra, lura la prevista e «Guardar en il satgados» (ordinatur «📸 Panorama»). '
           'La tschertgira dependa dal servo (MG90S 180°, FT90M 280°) e dal cunfin da rotaziun; tge ch’il chau na vesa betg resta stgir. La '
-          'notg cun infracotschen, il maletg è grisch. L’identificaziun cuntinuescha: in alarm interrumpa immediatamain il panorama. Er en <i>Cronologia › Registraziuns</i> (gener «📸 Panorama» / «🌐 360°») e «⛶ Maletg entir». Timelapse: <i>Parameters › Timelapse › Gener da maletg</i> (al pli mintga 5 min), video 360° visibel sin telefonin, YouTube e Facebook. Giusut en la foto 360° ina pitschna insigna radunda (logo, data; il lieu mo sch’activà).</p>',
+          'notg cun infracotschen, il maletg è grisch. L’identificaziun cuntinuescha: in alarm interrumpa immediatamain il panorama. Er en <i>Cronologia › Registraziuns</i> (gener «📸 Panorama» / «🌐 360°») e «⛶ Maletg entir». Timelapse: <i>Parameters › Timelapse › Gener da maletg</i> (al pli mintga 5 min), video 360° visibel sin telefonin, YouTube e Facebook. Giusut en la foto 360° ina pitschna insigna radunda (logo, data; il lieu mo sch’activà). <b>Durant la registraziun</b> mussa la fanestra in mosaic (mintga champ vegn emplenì cun ses pitschen maletg), la «Cuvrida» en % ed il temp restant recalculà. <b>📱 Mover il telefonin</b> en il maletg entir: la vista suonda il telefonin (panorama lad: mo sanester / dretg), il det sposta ultra da quai; mo sur l’access criptà (Tailscale / https).</p>',
 }
 
 
@@ -1914,11 +2232,18 @@ def pnr_selftest():
         PNR_TEST["alarm"] = False
         assert _ra_639zzzzzzzzzzzzzf("kid", "/api/pano", "POST", {}) is False and _ra_639zzzzzzzzzzzzzf("family", "/api/pano", "POST", {}) is True
         assert _ra_639zzzzzzzzzzzzzf("view", "/api/pano", "GET", {}) is False and _ra_639zzzzzzzzzzzzzf("kid", "/x", "GET", {}) is ROLE_NEXT
+        # 5.12.0: the mosaic raster (rows top first, columns by azimuth), coverage, rights of the thumb route
+        gr = pnr_grid(pnr_plan("sphere", "fast", None, g360)["pos"])
+        assert len(gr["rows"]) >= 3 and all(c for c in gr["cells"]) and sum(gr["rows"]) == len(gr["cells"]), "mosaic raster"
+        assert pnr_cover(gr, []) == 0 and pnr_cover(gr, list(range(len(gr["cells"])))) == 100, "coverage 0 / 100 %"
+        assert _ra_639zzzzzzzzzzzzzf("kid", "/api/pano/thumb/0.jpg", "GET", {}) is False and \
+            _ra_639zzzzzzzzzzzzzf("family", "/api/pano/thumb/0.jpg", "GET", {}) is True, "thumb rights like /api/pano"
+        assert all(k in DE for k in ("Coverage", "left: about")) and all(TRX.get(L_, {}).get("Coverage") for L_ in ("fr", "it", "rm")), "texts"
         assert "id: \"pano\"" in WEB_PAGE and 'id="pnr-help"' in HELP_PAGE and all(k in DE for k in _HX_PNR), "page, manual, texts"
     finally:
         PNR_TEST["alarm"] = False
         CFG.update(keep)
-    return "plan 180° / 280° / 360°, 360° from the angles, GPano XMP, alarm, rights, texts"
+    return "plan 180° / 280° / 360°, 360° from the angles, GPano XMP, alarm, rights, texts, mosaic raster"
 
 
 SELFTEST_EXTRA.append(("Panorama / 360° photo (639zzzzzzzzzzzzzf)", pnr_selftest))
