@@ -355,7 +355,12 @@ def browser_teile(ns, br, base, CFG, SRC, PS5):
         ok(cb is not None and cb["x"] >= 0 and cb["x"] + cb["width"] <= 390, "Ansicht zu: «🎮 PS5 ×» sichtbar")
         pg.evaluate("() => ['g2-ov', 'g2-spot', 'g2-bub', 'g2w', 'gd-card'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); })")   # the guide (586)
         pg.locator("#p5chip button").click(timeout=5000)
-        ok(warte(lambda: SRC["src"] == "", 3.0) and pg.evaluate("() => !window.mwPs5.on"), "× -> aus")
+        aus = warte(lambda: SRC["src"] == "", 3.0)
+        try:                                              # the browser learns «off» with its next answer - wait for it (CI 20.12.2026)
+            pg.wait_for_function("() => !window.mwPs5.on", timeout=4000)
+        except Exception:
+            pass
+        ok(aus and pg.evaluate("() => !window.mwPs5.on"), "× -> aus")
         ok(not errs, "keine JS-Fehler (%s)" % errs[:2])
         ctx.close()
 
