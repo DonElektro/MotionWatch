@@ -63,9 +63,10 @@ bash "$R/werkzeuge/menschen_ins_paket.sh" "$W/MoveEyeSim3D"     # figuren/mensch
 # Bewusst OBEN im Ordner (nicht in ps5_bruecke/ wie unter Windows): moveeye-hp-update spielt nur Dateien der obersten Ebene ein und
 # macht nur *.x86_64 / *.sh ausführbar. Ohne Variable nichts (wie bisher); gesetzt, aber Datei fehlt / keine x86_64-ELF -> Abbruch.
 if [ -n "${PS5_BRUECKE_LINUX:-}" ]; then
-	[ -s "$PS5_BRUECKE_LINUX" ] && head -c 20 "$PS5_BRUECKE_LINUX" | od -An -tx1 | tr -d ' \n' | grep -q '^7f454c460201' &&
-		[ "$(od -An -tx1 -j18 -N2 "$PS5_BRUECKE_LINUX" | tr -d ' \n')" = "3e00" ] ||
-		{ echo "PS5_BRUECKE_LINUX fehlt oder ist keine x86_64-ELF-Datei: $PS5_BRUECKE_LINUX"; exit 1; }
+	if ! { [ -s "$PS5_BRUECKE_LINUX" ] && head -c 20 "$PS5_BRUECKE_LINUX" | od -An -tx1 | tr -d ' \n' | grep -q '^7f454c460201' &&
+			[ "$(od -An -tx1 -j18 -N2 "$PS5_BRUECKE_LINUX" | tr -d ' \n')" = "3e00" ]; }; then
+		echo "PS5_BRUECKE_LINUX fehlt oder ist keine x86_64-ELF-Datei: $PS5_BRUECKE_LINUX"; exit 1
+	fi
 	cp "$PS5_BRUECKE_LINUX" "$W/MoveEyeSim3D/ps5_bruecke.x86_64"
 	cp "$R/simulator3d/beilagen/ps5_bruecke/LIESMICH.md" "$W/MoveEyeSim3D/ps5_bruecke_LIESMICH.md"
 	cp "$R/simulator3d/beilagen/ps5_bruecke/60-moveeye-ps5-bruecke.rules" "$W/MoveEyeSim3D/"
