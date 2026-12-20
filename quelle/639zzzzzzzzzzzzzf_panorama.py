@@ -10,12 +10,17 @@
 #@   (OpenCV-Stitcher), pnr_gpano_jpeg() / pnr_gpano_read() (XMP «GPano»), pnr_alarm(), _639zzzzzzzzzzzzzf_routes() (ROUTE_HOOKS:
 #@   /api/pano GET / POST, /api/pano/last.jpg, /api/pano/thumb/<n>.jpg), _ra_639zzzzzzzzzzzzzf (ROLE_HOOKS: Recht «arm» wie der Foto-Knopf), PNR_WEB_JS (Live-Reiter);
 #@   5.12.0 Mosaik: pnr_grid() / pnr_thumb_put() / pnr_cover() / pnr_rest() / pnr_mosaic() (Stand von /api/pano), pnr_window_progress() (Fenster);
-#@   «📱 Handy bewegen» im Vollbild: PNR_VIEW_JS (gy / look / onOri / gyroApply, window.mwPano.view() für Tests)
+#@   «📱 Handy bewegen» im Vollbild: PNR_VIEW_JS (gy / look / onOri / gyroApply, window.mwPano.view() für Tests);
+#@   Breite / Höhe (20.12.2026): pnr_choice() / pnr_choice_save() (CFG pano_width / pano_rows), _pnr_wide_rows(), pnr_wide_geom(),
+#@   pnr_ratio_est() / pnr_ratio_txt() (Seitenverhältnis vor dem Start), pnr_crop_box() (schwarze Ränder), pnr_fit(),
+#@   /api/pano POST action «choice», Fenster pnr_window_choose() / pnr_window_info(); «Zusammensetzen» (20.12.2026 20:18): pnr_join_choice(),
+#@   pnr_join_method(), pnr_join_est(kind, quality, n, method) (CFG pano_join)
 #@ Überschreibt: –
 #@ Startet: – (die Aufnahme läuft auf Knopfdruck in einem eigenen Faden «panorama»)
 #@ Tests: werkzeuge/panorama_test.py, pnr_selftest
 #@ Entscheide: Panorama / 360°-Foto (Besitzer, Fragebogen 19.12.2026 22:05, Codewort 22:11; Ergänzungen 22:13–22:16, Codewort 22:19;
-#@   Nadir «4», Codewort 22:23); Mosaik-Vorschau + Restzeit + «📱 Handy bewegen» (Besitzer 20.12.2026, Codewort) – siehe unten wörtlich
+#@   Nadir «4», Codewort 22:23); Mosaik-Vorschau + Restzeit + «📱 Handy bewegen» (Besitzer 20.12.2026, Codewort); Breite × Höhe des breiten
+#@   Panoramas (Besitzer 20.12.2026, «etwas zu breit, dürfte ruhig etwas höher sein»); «Zusammensetzen» einstellbar (20:18, Codewort) – siehe unten
 # ----------------------------------------------------------------------------
 # Entscheide des Besitzers (Fragebogen 19.12.2026 22:05, wörtlich; Codewort 22:11 «Die live an sich darf ausnahmsweise angepasst
 # werden. So sei es»):
@@ -55,6 +60,24 @@
 #   auch die Ansicht des Bildes» · Start: «Knopf «📱 Handy bewegen» (Empfohlen)» (an / aus, ab Werk aus) · Finger: «Ja, Finger verschiebt
 #   zusätzlich (Empfohlen)» · Wo: «Vollbild im Rucksack und Verlauf (Empfohlen), Auch beim 360°-Zeitraffer-Video» · breites Panorama nur
 #   links / rechts; ohne sicheren Kontext (http) ein Hinweis auf den verschlüsselten Zugang (Tailscale / https).
+# Entscheid des Besitzers 20.12.2026 (wörtlich bestätigt) – Grösse des breiten Panoramas:
+#   «Aktuell ist es mir etwas zu breit, dürfte ruhig etwas höher sein» -> nur das BREITE Panorama (360°-Kugelfoto bleibt 2:1). Im
+#   Panorama-Fenster (Web und Pi-Fenster) zwei Auswahlen: Breite 90° · 180° · 270° · rundum, Höhe 1 · 2 · 3 Reihen; gemessen ab der
+#   Richtung, in die der Kopf gerade schaut (Mitte = aktuelle Pan- / Neige-Richtung); nie über pan_limit / tilt_limit hinaus – wird es
+#   begrenzt, ein Hinweis. Ab Werk 180° · 2 Reihen, die letzte Wahl gemerkt (CFG, pro Gerät). Darunter Seitenverhältnis («≈ 3 : 1») und
+#   Zeit live. Zusammensetzen: Stitcher zuerst (Hoch, wie bisher), Rückfall eigene Projektion; Grösse wie bisher an der längeren Seite.
+#   Umsetzung: Breite = die äusseren Bilder reichen genau bis an die gewählte Breite; an der Schwenk-Grenze wird abgeschnitten (Mitte
+#   bleibt, Hinweis «Hier nur {d}° breit»). Reihen: 1 Reihe wie bisher (höchstens ±25°); 2 / 3 Reihen um die aktuelle Höhe, an der
+#   Neige-Grenze rückt das Band hinein (die Reihen bleiben), nur wenn der ganze Neige-Bereich zu klein ist, weniger Reihen (Hinweis).
+#   Projektion: Band innerhalb ±50° zylindrisch, sonst äquirektangularer Ausschnitt. Rundum mit 360°-Servo: von der aktuellen Richtung aus.
+#   Zeitraffer: die gemerkte Breite / Höhe, Mitte des Schwenkbereichs (jedes Bild dieselbe Ansicht); andere Grössen im Video mit
+#   schwarzen Rändern eingepasst (nie verzerrt).
+# Entscheid des Besitzers 20.12.2026 20:18 (Codewort): bestätigt – Höhe rückt an der Neige-Grenze hinein, neuer Zuschnitt (auch fürs
+#   bisherige breite Panorama), Text «Breites Panorama». Stitcher NEU einstellbar: «Zusammensetzen» (pro Gerät gemerkt, im Panorama-
+#   Fenster unter Breite / Höhe, Web und Pi-Fenster): «Automatisch» (ab Werk; wie heute: Stitcher nur bei «Hoch», bis 9 Bilder, sonst
+#   eigene Projektion), «Immer Stitcher» (jede Qualität und Bildzahl; viele Bilder: Hinweis «kann mehrere Minuten dauern» mit
+#   geschätzter Zeit; scheitert er, springt die eigene Projektion ein), «Immer eigene Projektion» (mit pnr_refine). Nur breit; 360°
+#   immer eigene Projektion. Zeitschätzung je Wahl (pnr_join_est pro Bild, zuletzt gemessen pro Methode).
 # Umsetzung:
 #   * Plan (pnr_plan): Schritte aus dem Bildwinkel der Kopfkamera (cam_fov) und der erlaubten Reichweite = Servo-Typ (servo_half:
 #     MG90S 180°, FT90M 280°) UND Schwenk- / Neige-Grenze (pan_limit / tilt_limit, ab Werk 90° / 60°). Überlappung Hoch 35 %,
@@ -71,7 +94,7 @@
 #     aus den bekannten Winkeln (Lochkamera, Breit zylindrisch, 360° äquirektangular 2:1), Helligkeits-Ausgleich pro Bild,
 #     weiche Übergänge; in Streifen gerechnet (wenig RAM). 360°: JPEG mit XMP «GPano» (Handy / Facebook zeigen es als 360°),
 #     unten (der Kopf sieht nicht senkrecht hinunter) dunkel mit dezentem «MoveEye».
-#   * Grösse: Breit Hoch höchstens 8000 px, Schnell 3200 px; 360° Hoch höchstens 8000 × 4000, Schnell 4096 × 2048.
+#   * Grösse: Breit Hoch höchstens 8000 px, Schnell 3200 px (an der längeren Seite); 360° Hoch höchstens 8000 × 4000, Schnell 4096 × 2048.
 #   * Nacht (dunkel): IR-Licht an wie beim Platz einrichten, Ergebnis in Graustufen, Hinweis «grau».
 #   * Rucksack: «Für alle», Ordner «📸 Panorama», Name «Panorama 2026-12-19 22-41.jpg» / «360-Foto …» (Simulator: «… Sim …»), Besitzer =
 #     wer gedrückt hat. Rucksack aus / kein Speicher / Karte schreibgeschützt: in die Aufnahmen (Hinweis).
@@ -154,7 +177,31 @@ _HX_PNR = {
                                                                "Cun quest servo mo {d}° – il rest resta nair"),
 }
 hx_register(_HX_PNR)
-PNR_JS_KEYS = tuple(_HX_PNR) + ("📸 always stands next to 📷 Photo - hide it with ✕",)
+_HX_PNR4 = {                                                       # 20.12.2026: width / height of the wide panorama
+    "Wide panorama": ("Breites Panorama", "Panorama large", "Panorama largo", "Panorama lad"),
+    "Width": ("Breite", "Largeur", "Larghezza", "Ladezza"),
+    "Height": ("Höhe", "Hauteur", "Altezza", "Autezza"),
+    "all round": ("rundum", "tout autour", "tutto intorno", "enturn"),
+    "1 row": ("1 Reihe", "1 rangée", "1 fila", "1 rangada"),
+    "2 rows": ("2 Reihen", "2 rangées", "2 file", "2 rangadas"),
+    "3 rows": ("3 Reihen", "3 rangées", "3 file", "3 rangadas"),
+    "Aspect ratio": ("Seitenverhältnis", "Format", "Proporzioni", "Proporziun"),
+    "Middle = where the head looks now": ("Mitte = wohin der Kopf gerade schaut", "Milieu = là où la tête regarde maintenant",
+                                          "Centro = dove guarda ora la testa", "Mez = nua ch’il chau guarda ussa"),
+    "Only {d}° wide here (pan limit)": ("Hier nur {d}° breit (Schwenk-Grenze)", "Ici seulement {d}° de large (limite de rotation)",
+                                        "Qui solo {d}° di larghezza (limite di rotazione)", "Qua mo {d}° lad (cunfin da rotaziun)"),
+    "Joining": ("Zusammensetzen", "Assemblage", "Unione", "Cumposiziun"),
+    "Automatic": ("Automatisch", "Automatique", "Automatico", "Automatic"),
+    "Always stitcher": ("Immer Stitcher", "Toujours le stitcher", "Sempre lo stitcher", "Adina il stitcher"),
+    "Always own projection": ("Immer eigene Projektion", "Toujours la propre projection", "Sempre la propria proiezione", "Adina l’atgna projecziun"),
+    "With many pictures the stitcher can take several minutes": (
+        "Mit vielen Bildern kann der Stitcher mehrere Minuten dauern", "Avec beaucoup d’images, le stitcher peut prendre plusieurs minutes",
+        "Con molte immagini lo stitcher può durare diversi minuti", "Cun blers maletgs po il stitcher durar pliras minutas"),
+    "Only {n} row(s) here (tilt limit)": ("Hier nur {n} Reihe(n) (Neige-Grenze)", "Ici seulement {n} rangée(s) (limite d’inclinaison)",
+                                          "Qui solo {n} fila/e (limite d’inclinazione)", "Qua mo {n} rangada(s) (cunfin d’inclinaziun)"),
+}
+hx_register(_HX_PNR4)
+PNR_JS_KEYS = tuple(_HX_PNR) + tuple(_HX_PNR4) + ("📸 always stands next to 📷 Photo - hide it with ✕",)
 
 
 # ---- the plan: where the head looks for each picture ---------------------------------------------------------------------
@@ -177,48 +224,180 @@ def _pnr_cols(geo, step, eh_extra=1.0):
     return [0.0] if n == 1 else [-eh + 2.0 * eh * i / (n - 1) for i in range(n)]
 
 
-def pnr_plan(kind="wide", quality="fast", tilt_now=None, geo=None):
-    """the directions: {"pos": [(pan %, tilt %, az °, el °), …], "n", "eta", "cover_a", "cover_e", "rows", "geo"}"""
+PNR_WIDTHS = (90, 180, 270, 360)                 # 20.12.2026 (Besitzer): the width of a wide panorama (360 = «rundum»)
+PNR_ROWS = (1, 2, 3)                             # … and its height in rows
+PNR_STITCH_MAX = 9                               # cv2.Stitcher only up to 9 pictures (one row as before; 3 rows x 6 took up to 9 min on a PC)
+PNR_EQUI_EL = 50.0                               # a band reaching higher / lower than ±50°: equirectangular cut (a cylinder gets too tall)
+PNR_JOINS = ("auto", "stitch", "angles")         # 20.12.2026 20:18 (Besitzer): «Zusammensetzen» Automatisch · Immer Stitcher · Immer eigene Projektion
+for _k, _v in {"pano_width": 180, "pano_rows": 2, "pano_join": "auto"}.items():   # ab Werk 180° · 2 Reihen · Automatisch, kept (per device)
+    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v)
+
+
+def pnr_choice(width=None, rows=None):
+    """the width / rows of a wide panorama: given -> checked, else the saved choice (CFG), else ab Werk 180° · 2"""
+    try:
+        w = int(float(CFG.get("pano_width", 180) if width in (None, "") else width))
+    except (TypeError, ValueError):
+        w = 180
+    try:
+        r = int(float(CFG.get("pano_rows", 2) if rows in (None, "") else rows))
+    except (TypeError, ValueError):
+        r = 2
+    return (w if w in PNR_WIDTHS else 180), (r if r in PNR_ROWS else 2)
+
+
+def pnr_join_choice(join=None):
+    """«Zusammensetzen»: given -> checked, else the saved choice, else «auto»"""
+    j = str(CFG.get("pano_join", "auto") if join in (None, "") else join)
+    return j if j in PNR_JOINS else "auto"
+
+
+def pnr_join_method(kind, quality, n, join=None):
+    """how this panorama is joined: «stitch» (cv2.Stitcher first, the own projection if it fails) or «angles» (own projection with
+    the servo correction pnr_refine). 360°: always «angles». Automatisch = as before: the stitcher only with «Hoch», up to 9 pictures"""
+    if kind == "sphere" or n < 2:
+        return "angles"
+    j = pnr_join_choice(join)
+    if j == "auto":
+        return "stitch" if quality == "high" and n <= PNR_STITCH_MAX else "angles"
+    return j
+
+
+def pnr_choice_save(width, rows, join=None):
+    """remember the choice (CFG, saved with the settings) - only when it changed"""
+    w, r = pnr_choice(width, rows)
+    j = pnr_join_choice(join)
+    if (CFG.get("pano_width"), CFG.get("pano_rows"), CFG.get("pano_join")) != (w, r, j):
+        CFG["pano_width"], CFG["pano_rows"], CFG["pano_join"] = w, r, j
+        try:
+            save_settings()
+        except Exception:
+            pass
+    return w, r
+
+
+def pnr_plan(kind="wide", quality="fast", tilt_now=None, geo=None, width=None, rows=None, pan_now=None, join=None):
+    """the directions: {"pos": [(pan %, tilt %, az °, el °), …], "n", "eta", "cover_a", "cover_e", "rows", "geo", "mode", "ratio", …}.
+    Wide (20.12.2026): «width» 90 / 180 / 270 / 360 (rundum) degrees and «rows» 1 / 2 / 3, the middle = where the head looks now
+    (pan_now / tilt_now in %), never past the pan / tilt limit (then «want_a» > «cover_a» or fewer rows: the hint)"""
     geo = geo or pnr_geo()
     q = PNR_Q.get(quality) or PNR_Q["fast"]
     ov = q["ov"]
     while True:                                           # too many pictures (360° servo, «Hoch»): a little less overlap, never under 15 %
-        p = _pnr_plan_ov(kind, quality, tilt_now, geo, ov)
+        p = _pnr_plan_ov(kind, quality, tilt_now, geo, ov, width, rows, pan_now)
         if p["n"] <= PNR_MAX_SHOTS or ov <= 0.15:
             break
         ov = round(ov - 0.03, 3)
     p["ov"] = ov
     p["pos"] = p["pos"][:PNR_MAX_SHOTS]; p["n"] = len(p["pos"])
+    # 20.12.2026 20:18: the joining («Zusammensetzen») and its time; «slow»: the stitcher with many pictures (the hint before the start)
+    p["join"] = pnr_join_method(kind, quality, p["n"], join)
+    p["join_est"] = pnr_join_est(kind, quality, p["n"], p["join"])
+    p["eta"] = round(p["shots_s"] + p["join_est"])
+    p["slow"] = bool(p["join"] == "stitch" and p["n"] > PNR_STITCH_MAX)
+    if kind != "sphere":
+        p["eta_j"] = {j: round(p["shots_s"] + pnr_join_est(kind, quality, p["n"], pnr_join_method(kind, quality, p["n"], j))) for j in PNR_JOINS}
     return p
 
 
-def _pnr_plan_ov(kind, quality, tilt_now, geo, ov):
+def _pnr_span(lo, hi, step):
+    """evenly from lo to hi, at most «step» apart"""
+    if hi - lo <= 0.5:
+        return [(lo + hi) / 2.0]
+    n = int(math.ceil((hi - lo) / step - 1e-6)) + 1
+    return [lo + (hi - lo) * i / (n - 1) for i in range(n)]
+
+
+def _pnr_wide_rows(geo, se, t, rows):
+    """the elevations of the rows of a wide panorama (top row first): one row as before (at the height the head looks, at most
+    ±25°); 2 / 3 rows around that height - near the tilt limit the band moves in (the row centres never past the limit, the rows
+    stay); only when the whole tilt range is smaller than the band, fewer rows (the hint)"""
+    ht, et = geo["ht"], geo["tilt"]
+    e_c = (t - 50.0) / 50.0 * ht
+    if rows <= 1:
+        lim = min(et, PNR_WIDE_TILT)
+        return [max(-lim, min(lim, e_c))]
+    n = min(rows, int(math.floor(2.0 * et / se + 1e-6)) + 1)
+    if n <= 1:
+        return [max(-et, min(et, e_c))]
+    span = (n - 1) * se
+    lo = max(-et, min(et - span, e_c - span / 2.0))
+    return [lo + span - j * se for j in range(n)]
+
+
+def _pnr_plan_ov(kind, quality, tilt_now, geo, ov, width=None, rows=None, pan_now=None):
     q = PNR_Q.get(quality) or PNR_Q["fast"]
     hf, vf, hp, ht = geo["hf"], geo["vf"], geo["hp"], geo["ht"]
     sa, se = hf * (1.0 - ov), vf * (1.0 - ov)
+    full, want_a, want_r, c = geo["wrap"], 360.0, 0, 0.0
     if kind == "sphere":
         et = geo["tilt"]
         nr = max(1, int(math.ceil(2.0 * et / se - 1e-6)) + 1) if et > 0.5 else 1
         els = [0.0] if nr == 1 else [-et + 2.0 * et * j / (nr - 1) for j in range(nr)]
+        span = None
     else:
+        wd, want_r = pnr_choice(width, rows)
+        want_a = float(wd)
         t = float(CFG.get("tilt", 50.0) if tilt_now is None else tilt_now)
-        lim = min(geo["tilt"], PNR_WIDE_TILT)          # a wide panorama: at the height the head looks, but at most ±25° (a band, not the sky)
-        els = [max(-lim, min(lim, (t - 50.0) / 50.0 * ht))]
+        pn = float(CFG.get("pan", 50.0) if pan_now is None else pan_now)
+        c = (pn - 50.0) / 50.0 * hp                       # the middle: where the head looks now
+        els = _pnr_wide_rows(geo, se, t, want_r)
+        full = geo["wrap"] and wd >= 360
+        if full:
+            span = None
+        else:
+            half = max(0.0, (want_a - hf) / 2.0)          # the outer pictures reach exactly to the chosen width
+            lo, hi = c - half, c + half
+            if not geo["wrap"]:
+                lo, hi = max(-geo["pan"], lo), min(geo["pan"], hi)   # never past the pan limit (then narrower: the hint)
+                if hi < lo:
+                    lo = hi = max(-geo["pan"], min(geo["pan"], c))
+            span = (lo, hi)
     pos = []
     for j, el in enumerate(els):
         near = max(0.0, abs(el) - vf / 2.0)               # the edge of the row nearest the horizon: there it is narrowest
-        cols = _pnr_cols(geo, sa / max(0.25, math.cos(math.radians(near))))
+        st = sa / max(0.25, math.cos(math.radians(near)))
+        if span is None:
+            cols = _pnr_cols(geo, st)
+            if kind != "sphere" and full:                 # rundum with a 360° servo: from the direction it looks now
+                cols = sorted(c + a for a in cols)
+        else:
+            cols = _pnr_span(span[0], span[1], st)
+        if geo["wrap"]:
+            cols = sorted(cols, key=lambda a: (a + 180.0) % 360.0)   # the servo order (no turn across its seam in a row)
         if j % 2:
             cols = list(reversed(cols))                   # a snake: short ways
         for az in cols:
-            pos.append((round(50.0 + az / hp * 50.0, 3), round(50.0 + el / ht * 50.0, 3), round(az, 3), round(el, 3)))
+            sv = (az + 180.0) % 360.0 - 180.0 if geo["wrap"] else az   # the servo: -180 … 180
+            pos.append((round(50.0 + sv / hp * 50.0, 3), round(50.0 + el / ht * 50.0, 3), round(az, 3), round(el, 3)))
     per = 0.5 + max(0.3, float(CFG.get("refscan_settle", 1.5))) * q["settle_k"] + (0.6 if quality == "high" else 0.15) \
         + (1.5 if CFG.get("sim_on") else 0.0)
-    cover_a = 360.0 if geo["wrap"] else min(360.0, 2.0 * geo["pan"] + hf)
-    cover_e = min(180.0, (max(els) - min(els)) + vf)
+    if kind == "sphere" or full:
+        cover_a = 360.0 if (full or geo["wrap"]) else min(360.0, 2.0 * geo["pan"] + hf)
+    else:
+        cover_a = min(360.0, span[1] - span[0] + hf)
+    e_lo, e_hi = min(els) - vf / 2.0, max(els) + vf / 2.0
+    cover_e = min(180.0, e_hi - e_lo)
+    if kind == "sphere":
+        mode, ratio = "equi", 2.0
+    else:
+        mode = "cyl" if max(abs(e_lo), abs(e_hi)) <= PNR_EQUI_EL else "equi"
+        ratio = pnr_ratio_est(pos, hf, vf, mode, full, c)    # after cutting the black (wavy) edges, like the real result
     per = float(PNR_SHOT_SEEN.get((quality, bool(CFG.get("sim_on")))) or per)   # 5.12.0: the last real time per picture (RAM) beats the formula
-    return {"pos": pos, "n": len(pos), "eta": round(len(pos) * per + pnr_join_est(kind, quality)), "cover_a": round(cover_a, 1),
-            "cover_e": round(cover_e, 1), "rows": len(els), "geo": geo, "kind": kind, "quality": quality}
+    out = {"pos": pos, "n": len(pos), "shots_s": len(pos) * per, "cover_a": round(cover_a, 1),
+           "cover_e": round(cover_e, 1), "rows": len(els), "geo": geo, "kind": kind, "quality": quality, "mode": mode,
+           "ratio": round(ratio, 2), "full": bool(full and kind != "sphere"), "c_az": round(c, 2)}
+    if kind != "sphere":
+        out.update(width=int(want_a), want_a=want_a, want_rows=want_r,
+                   lim_a=bool(cover_a < min(360.0, want_a) - 1.0), lim_r=bool(len(els) < want_r))
+    return out
+
+
+def pnr_ratio_txt(r):
+    """«≈ 3 : 1» (wider) or «≈ 1 : 1.2» (taller)"""
+    r = float(r or 1.0)
+    f = (lambda x: ("%.1f" % x).rstrip("0").rstrip(".") if x < 10 else "%d" % round(x))
+    return "≈ " + (f(r) + " : 1" if r >= 1.0 else "1 : " + f(1.0 / max(0.01, r)))
 
 
 # ---- is an alarm going on? (then the panorama stops at once) ------------------------------------------------------------
@@ -453,16 +632,52 @@ def _pnr_layout(shots, mode, quality, kind):
         W -= W % 2
         return {"W": W, "H": W // 2, "a0": -180.0, "a1": 180.0, "e0": 90.0, "e1": -90.0}
     hf = max(s["hf"] for s in shots); vf = max(s["vf"] for s in shots)
-    wrap = bool(shots[0].get("wrap"))
-    a0 = -180.0 if wrap else min(s["az"] for s in shots) - hf / 2.0
-    a1 = 180.0 if wrap else max(s["az"] for s in shots) + hf / 2.0
-    el = shots[0]["el"]
-    lo, hi = el - vf / 2.0, el + vf / 2.0
-    e0, e1 = math.tan(math.radians(min(80.0, hi))), math.tan(math.radians(max(-80.0, lo)))
-    ppd = min(ppd, q["maxw"] / (a1 - a0))
-    W = max(64, int(round((a1 - a0) * ppd)))
-    H = max(32, int(round((e0 - e1) * math.degrees(1.0) * ppd)))
-    return {"W": W, "H": H, "a0": a0, "a1": a1, "e0": e0, "e1": e1}
+    g = pnr_wide_geom([s["az"] for s in shots], [s["el"] for s in shots], hf, vf, mode, bool(shots[0].get("wrap")),
+                      float(shots[0].get("c_az", 0.0) or 0.0))
+    ppd = min(ppd, q["maxw"] / max(1.0, g["a1"] - g["a0"], g["hd"]))   # the longer side at most 8000 / 3200 px
+    g["W"] = max(64, int(round((g["a1"] - g["a0"]) * ppd)))
+    g["H"] = max(32, int(round(g["hd"] * ppd)))
+    return g
+
+
+def pnr_wide_geom(azs, els, hf, vf, mode, full=False, c=0.0):
+    """the degrees of a wide panorama (20.12.2026: 1 – 3 rows): a0 / a1, e0 / e1 (cyl: as tan), hd = the height in degrees"""
+    a0 = c - 180.0 if full else min(azs) - hf / 2.0       # rundum (a 360° servo): the whole circle, centred where the head looked
+    a1 = c + 180.0 if full else max(azs) + hf / 2.0
+    lo, hi = min(els) - vf / 2.0, max(els) + vf / 2.0
+    if mode == "cyl":
+        e0, e1 = math.tan(math.radians(min(80.0, hi))), math.tan(math.radians(max(-80.0, lo)))
+        hd = (e0 - e1) * math.degrees(1.0)
+    else:
+        e0, e1 = min(89.9, hi), max(-89.9, lo)
+        hd = e0 - e1
+    return {"a0": a0, "a1": a1, "e0": e0, "e1": e1, "hd": hd, "full": bool(full)}
+
+
+_PNR_RATIO_CACHE = {}
+
+
+def pnr_ratio_est(pos, hf, vf, mode, full=False, c=0.0):
+    """the aspect ratio of the finished wide panorama (after cutting the black edges): the coverage of the planned pictures on a
+    small canvas, cut like the real one (pnr_crop_box) - what «≈ 3 : 1» shows before the start"""
+    key = (tuple((round(p[2], 2), round(p[3], 2)) for p in pos), round(hf, 2), round(vf, 2), mode, bool(full), round(c, 2))
+    if key in _PNR_RATIO_CACHE:
+        return _PNR_RATIO_CACHE[key]
+    g = pnr_wide_geom([p[2] for p in pos], [p[3] for p in pos], hf, vf, mode, full, c)
+    W = 320
+    H = max(8, min(640, int(round(W * g["hd"] / max(1.0, g["a1"] - g["a0"])))))
+    g.update(W=W, H=H)
+    ys, xs = np.mgrid[0:H, 0:W]
+    az, el = _pnr_out_dirs(mode, ys, xs, g)
+    m = np.zeros((H, W), bool)
+    for p in pos:
+        m |= _pnr_cam_uv(az, el, p[2], p[3], hf, vf, 100, 100)[2]
+    y0, y1, x0, x1 = pnr_crop_box(m)
+    r = ((x1 - x0) / float(W) * (g["a1"] - g["a0"])) / max(0.5, (y1 - y0) / float(H) * g["hd"])
+    if len(_PNR_RATIO_CACHE) > 256:
+        _PNR_RATIO_CACHE.clear()
+    _PNR_RATIO_CACHE[key] = r
+    return r
 
 
 def pnr_gains(shots, mode, g):
@@ -568,7 +783,8 @@ def pnr_refine(shots, mode, g, max_deg=3.0):
 
 
 def pnr_project(shots, mode="equi", quality="fast", kind="sphere", strip=128, stop=None, refine=True):
-    """the pictures onto one canvas from their known directions: mode «cyl» (one row) or «equi» (360°, 2:1). Every picture
+    """the pictures onto one canvas from their known directions: mode «cyl» (a wide band) or «equi» (360°, 2:1; a wide
+    panorama with rows higher / lower than ±50°: an equirectangular cut). Every picture
     goes in with its brightness gain and a soft weight (middle strong, edges weak); computed in strips (little memory).
     -> (BGR, coverage mask uint8, layout)"""
     g = _pnr_layout(shots, mode, quality, kind)
@@ -591,7 +807,7 @@ def pnr_project(shots, mode="equi", quality="fast", kind="sphere", strip=128, st
             a, b = max(y0, fy0), min(y1, fy1)
             if b <= a:
                 continue
-            cols = np.arange(fx0, fx1) % W if (fx0 < 0 or fx1 > W) and kind == "sphere" else np.arange(max(0, fx0), min(W, fx1))
+            cols = np.arange(fx0, fx1) % W if (fx0 < 0 or fx1 > W) and (kind == "sphere" or g.get("full")) else np.arange(max(0, fx0), min(W, fx1))
             if not len(cols):
                 continue
             ys, xs = np.meshgrid(np.arange(a, b), cols, indexing="ij")
@@ -748,20 +964,44 @@ def _pnr_mem_free_mb():
     return 4096
 
 
-def _pnr_crop(img):
-    """cut the black edges of a stitched panorama (rows / columns with less than 97 % picture)"""
-    m = (cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) > 2).astype(np.uint8)
+def pnr_crop_box(m, trim=0.12):
+    """the largest picture without black edges in a coverage mask (bool, H x W): the top / bottom edge of a row of pictures is
+    wavy and its ends bend (20.12.2026: a cut in the middle of the waves, at most 12 % trimmed per side) -> (y0, y1, x0, x1)"""
     H, W = m.shape
-    rf, cf = m.mean(1), m.mean(0)
-    rs = np.where(rf > 0.97)[0]; cs = np.where(cf > 0.97)[0]
-    if len(rs) < H * 0.4 or len(cs) < W * 0.4:
-        ys, xs = np.where(m > 0)
-        if not len(ys):
-            return img
-        return img[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    sub = m[rs[0]:rs[-1] + 1]
-    cs = np.where(sub.mean(0) > 0.97)[0]
-    return img[rs[0]:rs[-1] + 1, cs[0]:cs[-1] + 1] if len(cs) else img
+    anyc = m.any(0)
+    top = np.where(anyc, m.argmax(0), H)
+    bot = np.where(anyc, H - m[::-1].argmax(0), 0)
+    st = max(1, W // 300)
+    best, box = -1, (0, H, 0, W)
+    for l in range(0, int(W * trim) + 1, st):
+        for r in range(0, int(W * trim) + 1, st):
+            x1 = W - r
+            if x1 - l < 8:
+                continue
+            t, b_ = int(top[l:x1].max()), int(bot[l:x1].min())
+            a_ = (x1 - l) * max(0, b_ - t)
+            if a_ > best:
+                best, box = a_, (t, b_, l, x1)
+    return box
+
+
+def _pnr_crop(img):
+    """cut the black edges of a joined panorama (pnr_crop_box on «not black»)"""
+    m = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) > 2
+    if not m.any():
+        return img
+    y0, y1, x0, x1 = pnr_crop_box(m)
+    return img[y0:y1, x0:x1] if y1 - y0 >= 8 and x1 - x0 >= 8 else img
+
+
+def pnr_fit(img, maxw):
+    """at most maxw pixels on the longer side (Hoch 8000, Schnell 3200)"""
+    h, w = img.shape[:2]
+    m = max(h, w)
+    if m <= maxw:
+        return img
+    k = maxw / float(m)
+    return cv2.resize(img, (max(1, int(round(w * k))), max(1, int(round(h * k)))), interpolation=cv2.INTER_AREA)
 
 
 def pnr_stitch_cv(imgs, expect_ratio=None):
@@ -783,8 +1023,10 @@ def pnr_stitch_cv(imgs, expect_ratio=None):
         return None
     pano = _pnr_crop(pano)
     h, w = pano.shape[:2]
-    if expect_ratio and not (0.6 * expect_ratio <= w / float(max(1, h)) <= 1.6 * expect_ratio):
+    if expect_ratio and not (0.75 * expect_ratio <= w / float(max(1, h)) <= 1.33 * expect_ratio):
         return None                                      # the stitcher left pictures out or bent the row
+    if float((pano.max(2) < 3).mean()) > 0.02:
+        return None                                      # 20.12.2026: black corners left (several rows) - not seamless
     return pano
 
 
@@ -918,8 +1160,17 @@ PNR_SHOT_SEEN = {}                                        # 5.12.0: the last rea
 PNR_JOIN_SEEN = {}                                        # the last real joining time per kind / quality (RAM): the next estimate
 
 
-def pnr_join_est(kind, quality):
-    return float(PNR_JOIN_SEEN.get((kind, quality)) or PNR_JOIN_EST.get((kind, quality), 8.0))
+def pnr_join_est(kind, quality, n=None, method="angles"):
+    """the joining time (s, Pi 5). 360°: as before. Wide (20.12.2026): per picture, own projection ~0.5 / 1 s, the stitcher grows
+    faster (~0.25 / 0.5 x n^1.5; 18 pictures «Hoch» ≈ 40 s, can be minutes) - the last measured time per picture beats the formula"""
+    if kind == "sphere" or n is None:
+        return float(PNR_JOIN_SEEN.get((kind, quality)) or PNR_JOIN_EST.get((kind, quality), 8.0))
+    n = max(1, int(n))
+    seen = PNR_JOIN_SEEN.get((kind, quality, method))
+    if seen:
+        return round(1.0 + seen * (n ** 1.5 if method == "stitch" else n), 1)
+    k = 1.0 if quality == "high" else 0.5
+    return round(1.0 + (0.5 * k * n ** 1.5 if method == "stitch" else k * n), 1)
 
 
 def pnr_grid(pos):
@@ -990,15 +1241,20 @@ def pnr_mosaic(st):
 
 
 # ---- the run (own thread) ----------------------------------------------------------------------------------------------------
-def pnr_start(kind="wide", quality="fast", by="web", who=None, tl=False):
-    """start a panorama -> (ok, English error). tl = one picture of the panorama timelapse (only into the timelapse folder)"""
+def pnr_start(kind="wide", quality="fast", by="web", who=None, tl=False, width=None, rows=None, join=None):
+    """start a panorama -> (ok, English error). tl = one picture of the panorama timelapse (only into the timelapse folder).
+    width / rows (wide, 20.12.2026): given = remembered for the next time (CFG); none = the saved choice"""
     kind = kind if kind in PNR_KINDS else "wide"
     quality = quality if quality in PNR_QUALITY else "fast"
     with _PNR_LOCK:
         why = pnr_busy_reason()
         if why:
             return False, why
-        plan = pnr_plan(kind, quality)
+        if kind == "wide" and not tl and (width not in (None, "") or rows not in (None, "") or join not in (None, "")):
+            width, rows = pnr_choice_save(width, rows, join)
+            join = pnr_join_choice()
+        # the timelapse: always from the middle of the pan range (every frame the same view, the head may stand elsewhere)
+        plan = pnr_plan(kind, quality, width=width, rows=rows, pan_now=50.0 if tl else None, join=join)
         if plan["n"] < 1:
             return False, "no pan / tilt head"
         dark = False
@@ -1008,13 +1264,15 @@ def pnr_start(kind="wide", quality="fast", by="web", who=None, tl=False):
             pass
         PNR.update(busy=True, phase="move", step=0, n=plan["n"], t0=time.time(), eta=float(plan["eta"]), kind=kind, quality=quality, by=by,
                    who=(who or {}).get("name", "Admin") if isinstance(who, dict) else str(who or "Admin"), cancel="", msg="", err="", night=dark,
-                   seq=PNR["seq"] + 1, tl=bool(tl), plan_info={"rows": plan["rows"], "cover_a": plan["cover_a"], "cover_e": plan["cover_e"]},
-                   grid=pnr_grid(plan["pos"]), thumbs={}, t_last=0.0, t_join=0.0, join_est=pnr_join_est(kind, quality))
+                   seq=PNR["seq"] + 1, tl=bool(tl), plan_info={"rows": plan["rows"], "cover_a": plan["cover_a"], "cover_e": plan["cover_e"],
+                                                             "width": plan.get("width"), "ratio": plan["ratio"]},
+                   grid=pnr_grid(plan["pos"]), thumbs={}, t_last=0.0, t_join=0.0, join_est=plan["join_est"])
         if not tl:
             PNR["result"] = None
     threading.Thread(target=_pnr_run, args=(plan, who, dark, bool(tl)), daemon=True, name="panorama").start()
     log_event("rec", f"Panorama started: {'360° photo' if kind == 'sphere' else 'wide panorama'}, "
-                     f"{'high' if quality == 'high' else 'fast'}, {plan['n']} pictures, {plan['cover_a']:.0f}° ({PNR['who']}, {by})")
+                     f"{'high' if quality == 'high' else 'fast'}, {plan['n']} pictures, {plan['cover_a']:.0f}° x {plan['cover_e']:.0f}°, "
+                     f"{plan['rows']} row(s), joining {plan['join']} ({PNR['who']}, {by})")
     return True, ""
 
 
@@ -1076,7 +1334,8 @@ def _pnr_run(plan, who, dark, tl=False):
             ih, iw = img.shape[:2]
             if iw > lim:
                 img = cv2.resize(img, (lim, int(round(ih * lim / float(iw)))), interpolation=cv2.INTER_AREA)
-            shots.append({"img": img, "az": az, "el": el, "hf": geo["hf"], "vf": geo["vf"], "wrap": geo["wrap"]})
+            shots.append({"img": img, "az": az, "el": el, "hf": geo["hf"], "vf": geo["vf"],
+                          "wrap": geo["wrap"] if plan["kind"] == "sphere" else plan.get("full", False), "c_az": plan.get("c_az", 0.0)})
             pnr_thumb_put(i, img)                        # 5.12.0: the small picture for the mosaic (RAM only)
         if alarm or PNR["cancel"]:
             raise _PnrStop(alarm or PNR["cancel"])
@@ -1088,30 +1347,38 @@ def _pnr_run(plan, who, dark, tl=False):
             MANUAL["until"] = time.time() + 2
             _refscan_move(*old)                          # back to where it looked before (no alarm)
             MANUAL["until"] = time.time() + 2
+        else:
+            CFG["pan"], CFG["tilt"] = old                # tests: the head «stands» where it looked before, like on the device
         t_join = time.time()
         method = "angles"
         res = None
-        if plan["kind"] == "wide" and plan["quality"] == "high" and len(shots) >= 2:
-            ratio = plan["cover_a"] / max(1.0, geo["vf"] * 0.9)
-            res = pnr_stitch_cv([s["img"] for s in shots], ratio)
+        if plan["kind"] == "wide" and plan.get("join") == "stitch" and len(shots) >= 2:   # «Automatisch» / «Immer Stitcher»
+            res = None if PNR_TEST.get("stitch_fail") else pnr_stitch_cv([s["img"] for s in shots], plan["ratio"])
             if res is not None:
                 method = "stitcher"
-                if res.shape[1] > q["maxw"]:
-                    res = cv2.resize(res, (q["maxw"], int(round(res.shape[0] * q["maxw"] / float(res.shape[1])))), interpolation=cv2.INTER_AREA)
+                res = pnr_fit(res, q["maxw"])
         if stop():
             raise _PnrStop(alarm or PNR["cancel"])
         if res is None:
-            res, cov, _g = pnr_project(shots, "equi" if plan["kind"] == "sphere" else "cyl", plan["quality"], plan["kind"], stop=stop)
+            res, cov, _g = pnr_project(shots, plan.get("mode") or ("equi" if plan["kind"] == "sphere" else "cyl"), plan["quality"], plan["kind"], stop=stop)
             if res is None:
                 raise _PnrStop(alarm or PNR["cancel"] or "stopped")
+            if plan.get("join") == "stitch":
+                method = "angles_fallback"                # the stitcher failed: the own projection stepped in
             if plan["kind"] == "sphere":
                 res = pnr_nadir(res, cov)
             else:
-                res = _pnr_crop(res)
+                res = pnr_fit(_pnr_crop(res), q["maxw"])
         del shots[:]
         if dark:
             res = cv2.cvtColor(cv2.cvtColor(res, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
-        PNR_JOIN_SEEN[(plan["kind"], plan["quality"])] = round(max(1.0, time.time() - t_join + 1.0), 1)   # + saving
+        dt_join = max(1.0, time.time() - t_join + 1.0)  # + saving
+        if plan["kind"] == "sphere":
+            PNR_JOIN_SEEN[(plan["kind"], plan["quality"])] = round(dt_join, 1)
+        else:                                            # 20.12.2026: per picture (stitcher: per n^1.5), per method
+            nn = max(1, len(plan["pos"]))
+            PNR_JOIN_SEEN[(plan["kind"], plan["quality"], plan.get("join", "angles"))] = \
+                round(max(0.01, dt_join - 1.0) / (nn ** 1.5 if plan.get("join") == "stitch" else nn), 4)
         PNR["phase"] = "save"
         jpg = pnr_gpano_jpeg(res, 90, plan["kind"] == "sphere")
         secs = round(time.time() - PNR["t0"], 1)
@@ -1132,8 +1399,8 @@ def _pnr_run(plan, who, dark, tl=False):
         pv = res if res.shape[1] <= 2048 else cv2.resize(res, (2048, int(round(res.shape[0] * 2048.0 / res.shape[1]))), interpolation=cv2.INTER_AREA)
         cv2.imwrite(pnr_dir("last.jpg"), pv, [cv2.IMWRITE_JPEG_QUALITY, 85])
         PNR["result"] = {"name": sv["name"], "fid": sv["fid"], "rec": sv["rec"], "where": "rucksack" if sv["fid"] else "rec",
-                         "w": int(res.shape[1]), "h": int(res.shape[0]), "method": method,
-                         "kind": plan["kind"], "quality": plan["quality"], "secs": secs, "join_s": round(time.time() - t_join, 1),
+                         "w": int(res.shape[1]), "h": int(res.shape[0]), "method": method, "join": plan.get("join", "angles"),
+                         "kind": plan["kind"], "quality": plan["quality"], "secs": secs, "width": plan.get("width"), "rows": plan["rows"], "join_s": round(time.time() - t_join, 1),
                          "night": bool(dark), "src": sorted(how), "bytes": len(jpg), "t": int(time.time()), "seq": PNR["seq"]}
         PNR["msg"] = "done"
         log_event("rec", f"Panorama saved: {sv['name']} ({res.shape[1]} x {res.shape[0]}, {method}, {secs:.0f} s, recordings {sv['rec']}"
@@ -1382,7 +1649,8 @@ def pnr_tl_render(pre, day, auto=False, fps=None):
     ff = shutil.which("ffmpeg")
     if not ff:
         return "no ffmpeg"
-    first = cv2.imread(os.path.join(d, files[-1]))
+    first = cv2.imread(os.path.join(d, files[-1]))      # the newest picture gives the size; others (another width / rows) keep their
+    #                                                     shape, scaled in with black bars (20.12.2026: never stretched)
     if first is None:
         return "first photo unreadable"
     h, w = first.shape[:2]
@@ -1398,7 +1666,7 @@ def pnr_tl_render(pre, day, auto=False, fps=None):
     part = os.path.join(d, "." + name + ".part.mp4")
     pat = f"{pre}_{day}_*.jpg" if day else f"{pre}_*.jpg"
     cmd = [ff, "-y", "-nostdin", "-loglevel", "error", "-framerate", f"{fps:.2f}", "-pattern_type", "glob", "-i", pat, "-an",
-           "-vf", f"scale={w}:{h},format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-threads", "2",
+           "-vf", f"scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "25", "-threads", "2",
            "-movflags", "+faststart", "-f", "mp4", part]
     if shutil.which("ionice"):
         cmd = ["ionice", "-c3"] + cmd
@@ -1478,14 +1746,27 @@ def pnr_state(lang=None):
         st["dark"] = False
     st["err_text"] = tr(PNR["err"], lang) if PNR["err"] else ""
     pl = {}
-    for k in PNR_KINDS:
+    if not PNR["busy"]:                                   # the choice: every width x rows (wide), live under the choices
         for q in PNR_QUALITY:
             try:
-                p = pnr_plan(k, q)
-                pl[k + "_" + q] = {"n": p["n"], "eta": p["eta"], "cover": p["cover_a"]}
+                p = pnr_plan("sphere", q)
+                pl["sphere_" + q] = {"n": p["n"], "eta": p["eta"], "cover": p["cover_a"], "ratio": p["ratio"], "rt": pnr_ratio_txt(p["ratio"])}
             except Exception:
                 pass
+            for wd in PNR_WIDTHS:
+                for r in PNR_ROWS:
+                    try:
+                        p = pnr_plan("wide", q, width=wd, rows=r)
+                        e = {"n": p["n"], "eta": p["eta"], "cover": p["cover_a"], "cover_e": p["cover_e"], "rows": p["rows"],
+                             "ratio": p["ratio"], "rt": pnr_ratio_txt(p["ratio"]), "lim_a": p["lim_a"], "lim_r": p["lim_r"],
+                             "eta_j": p["eta_j"], "slow_n": p["n"] > PNR_STITCH_MAX}   # «Immer Stitcher» + many pictures: the hint
+                        pl["wide_%s_%d_%d" % (q, wd, r)] = e
+                        if (wd, r) == pnr_choice():
+                            pl["wide_" + q] = e           # as before: the plan of the saved choice
+                    except Exception:
+                        pass
     st["plans"] = pl
+    st["choice"] = dict(zip(("width", "rows"), pnr_choice()), join=pnr_join_choice())
     return pnr_mosaic(st)
 
 
@@ -1512,9 +1793,11 @@ def _639zzzzzzzzzzzzzf_routes(app, reply, body):              # + /api/pano (GET
                     who = tausch_who(g)
                 except Exception:
                     who = None
-                ok, err = pnr_start(d.get("kind"), d.get("quality"), "web", who)
+                ok, err = pnr_start(d.get("kind"), d.get("quality"), "web", who, width=d.get("width"), rows=d.get("rows"), join=d.get("join"))
                 if not ok:
                     return reply(dict(pnr_state(L), ok=False, error=tr(err, L)), 409)
+            elif a == "choice":                           # 20.12.2026: width / rows tapped -> remembered at once (per device)
+                pnr_choice_save(d.get("width"), d.get("rows"), d.get("join"))
             elif a == "cancel":
                 pnr_cancel("web " + str(getattr(g, "user", "") or "admin"))
             else:
@@ -1530,6 +1813,8 @@ def _639zzzzzzzzzzzzzf_routes(app, reply, body):              # + /api/pano (GET
             PNR_TEST["alarm"] = bool(d["alarm"])
         if "slow" in d:
             PNR_TEST["slow"] = float(d["slow"] or 0)
+        if "stitch_fail" in d:                            # 20.12.2026: the stitcher «fails» -> the own projection steps in
+            PNR_TEST["stitch_fail"] = bool(d["stitch_fail"])
         out["thumbs"] = len(PNR.get("thumbs") or {})          # 5.12.0: the RAM is freed after the run
         if d.get("tl_plan"):
             keep = CFG.get("timelapse_interval")
@@ -1804,6 +2089,8 @@ PNR_WEB_JS = r"""
 #pnr-box{padding:4px 14px 14px}
 #pnr-box .pnr-seg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
 #pnr-box .pnr-seg button{flex:1 1 140px;padding:9px 6px;font-size:14px;text-align:center}
+#pnr-box .pnr-seg.sm button{flex:1 1 0;min-width:0;padding:9px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pnr-box .pnr-seg.jn button{flex:1 1 90px;min-width:0;padding:9px 4px;white-space:normal}
 #pnr-box .pnr-seg button.on{background:rgba(63,185,80,.18);border-color:var(--grn,#3fb950);color:var(--grn,#3fb950)}
 #pnr-box h4{margin:8px 0 2px;font-size:13px;color:var(--mut,#999)}
 #pnr-box .pnr-note{font-size:13px;color:var(--mut,#999);margin:6px 0}
@@ -1872,6 +2159,19 @@ PNR_WEB_JS = r"""
       b.onclick = () => { lss(key, v); W.sig = ""; paint(true); }; r.appendChild(b); });
     W.box.appendChild(r);
   }
+  // 20.12.2026 (Besitzer): width / height of the wide panorama - the choice is remembered on the device (server, CFG)
+  function segv(h, id, opts, cur, fn, cls) {
+    W.box.appendChild(E("h4", "", T(h)));
+    const r = E("div", "pnr-seg " + (cls || "sm")); r.id = id;
+    opts.forEach(([v, tx]) => { const b = E("button", "sec" + (v === cur ? " on" : ""), T(tx)); b.type = "button"; b.dataset.v = v;
+      b.onclick = () => fn(v); r.appendChild(b); });
+    W.box.appendChild(r);
+  }
+  function choose(wd, rw, jn) {
+    if (!S) S = {}; S.choice = {width: wd, rows: rw, join: jn}; W.sig = ""; paint(true);
+    post("/api/pano", {action: "choice", width: wd, rows: rw, join: jn, lang: L()});
+  }
+  const choice = s => { const c = (s && s.choice) || {}; return {width: c.width || 180, rows: c.rows || 2, join: c.join || "auto"}; };
   // 5.12.0 (Besitzer 20.12.2026): the mosaic of the running panorama – stays the same element while it runs (no flicker, pictures
   // stay loaded); on opening during a run all fields at once (the server keeps the small pictures until the end)
   function mosaic(s) {
@@ -1897,7 +2197,7 @@ PNR_WEB_JS = r"""
     if (typeof QSJ !== "undefined" && QSJ && typeof qsPaint === "function") { try { qsPaint(QSJ); } catch (e) {} }
     if (!W || !W.box || !document.body.contains(W.box)) { if (W && W.box && !document.body.contains(W.box)) W = null; return; }
     const s = S || {}, kind = lsg("mw-pano-kind", "wide"), q = lsg("mw-pano-q", "fast");
-    const sig = [s.busy, s.phase, s.step, s.msg, s.seq, kind, q, s.dark, s.can, L()].join("|");
+    const ch = choice(s), sig = [s.busy, s.phase, s.step, s.msg, s.seq, kind, q, s.dark, s.can, L(), ch.width, ch.rows, ch.join, JSON.stringify(s.plans || {})].join("|");
     if (!force && sig === W.sig) { const bar = W.box.querySelector(".pnr-bar i"); if (bar) bar.style.width = (s.pct || 0) + "%";
       if (s.busy) { const cv = W.box.querySelector("#pnr-cov"), tm = W.box.querySelector("#pnr-time"); if (cv) cv.textContent = coverTxt(s);
         if (tm) tm.textContent = timeTxt(s); mosaic(s); }
@@ -1933,15 +2233,32 @@ PNR_WEB_JS = r"""
     if (s.msg === "alarm" || s.msg === "stopped" || s.msg === "error") {
       if (s.seq > seen) B.appendChild(E("p", "pnr-note", (s.msg === "alarm" ? "🚨 " + T("Stopped by an alarm - the head belongs to the alarm") : s.msg === "error" ? "⚠ " + T("Panorama failed") + ": " + (s.err_text || s.err) : "✋ " + T("Stopped"))));
     }
-    seg("Kind", "mw-pano-kind", [["wide", "Wide panorama (one row)"], ["sphere", "360° photo (several rows)"]], kind);
+    seg("Kind", "mw-pano-kind", [["wide", "Wide panorama"], ["sphere", "360° photo (several rows)"]], kind);
     seg("Quality", "mw-pano-q", [["fast", "Fast (~20 s, preview quality)"], ["high", "High (~1–2 min, full camera resolution, more pictures)"]], q);
-    const p = (s.plans || {})[kind + "_" + q];
-    if (p) B.appendChild(E("p", "pnr-note", "📷 " + p.n + " " + T("pictures") + " · " + Math.round(p.cover) + "° · " + T("about") + " " + p.eta + " s"));
+    if (kind === "wide") {
+      segv("Width", "pnr-wd", [[90, "90°"], [180, "180°"], [270, "270°"], [360, "all round"]], ch.width, v => choose(v, ch.rows, ch.join));
+      segv("Height", "pnr-rw", [[1, "1 row"], [2, "2 rows"], [3, "3 rows"]], ch.rows, v => choose(ch.width, v, ch.join));
+      segv("Joining", "pnr-jn", [["auto", "Automatic"], ["stitch", "Always stitcher"], ["angles", "Always own projection"]], ch.join,
+        v => choose(ch.width, ch.rows, v), "jn");
+    }
+    const p = (s.plans || {})[kind === "wide" ? "wide_" + q + "_" + ch.width + "_" + ch.rows : kind + "_" + q];
+    if (p) {
+      const n = E("p", "pnr-note"); n.id = "pnr-plan";
+      const eta = kind === "wide" && p.eta_j ? p.eta_j[ch.join] : p.eta;
+      n.textContent = "📐 " + T("Aspect ratio") + " " + p.rt + " · ⏱ " + T("about") + " " + eta + " s · 📷 " + p.n + " " + T("pictures") + " · " + Math.round(p.cover) + "°";
+      B.appendChild(n);
+      if (kind === "wide") {
+        B.appendChild(E("p", "pnr-note", "🎯 " + T("Middle = where the head looks now")));
+        if (p.lim_a) { const h = E("p", "pnr-note", "⚠ " + T("Only {d}° wide here (pan limit)").replace("{d}", Math.round(p.cover))); h.id = "pnr-lim-a"; B.appendChild(h); }
+        if (p.lim_r) { const h = E("p", "pnr-note", "⚠ " + T("Only {n} row(s) here (tilt limit)").replace("{n}", p.rows)); h.id = "pnr-lim-r"; B.appendChild(h); }
+        if (ch.join === "stitch" && p.slow_n) { const h = E("p", "pnr-note", "⏳ " + T("With many pictures the stitcher can take several minutes") + " (" + T("about") + " " + eta + " s)"); h.id = "pnr-slow"; B.appendChild(h); }
+      }
+    }
     if (s.dark) B.appendChild(E("p", "pnr-note", "🌙 " + T("Night: infrared, the picture is grey")));
     B.appendChild(E("p", "pnr-note", "🛡 " + T("The detection keeps running - an alarm stops the panorama at once")));
     if (s.can) B.appendChild(E("p", "pnr-note", "⚠ " + s.can));
     const a = E("div", "pnr-act"), go = E("button", "", "▶ " + T("Start")); go.type = "button"; go.id = "pnr-go"; go.disabled = !!s.can;
-    go.onclick = async () => { go.disabled = true; const j = await post("/api/pano", {action: "start", kind: kind, quality: q, lang: L()});
+    go.onclick = async () => { go.disabled = true; const j = await post("/api/pano", Object.assign({action: "start", kind: kind, quality: q, lang: L()}, kind === "wide" ? ch : {}));   // width, rows, join
       if (j && j.ok === false) { if (typeof toast === "function") toast("⚠ " + (j.error || "error")); }
       if (j && typeof j.busy !== "undefined") { S = j; seen = S.seq - 1; } W.sig = ""; paint(true); tick(); };
     a.appendChild(go); B.appendChild(a);
@@ -1955,25 +2272,111 @@ WEB_PAGE = WEB_PAGE.replace("</body>", _pnv + PNR_WEB_JS.replace("/*PNRDE*/{}", 
                                                                                        ensure_ascii=False), 1) + "</body>", 1)
 
 
-# ---- window (Tkinter): the same button next to «Foto» (570 _qs_list) - a menu with the four choices ---------------------------
+# ---- window (Tkinter): the same button next to «Foto» (570 _qs_list) - a small window with the same choices as on the web -------
 def pnr_window_go(app):
-    """the window: busy -> cancel; else a small menu (kind x quality) at the mouse"""
+    """the window: busy -> the progress (mosaic, «Abbrechen»); else the choice (kind, quality, width, height)"""
     if PNR["busy"]:
         pnr_window_progress(app)                          # 5.12.0: the window with the mosaic (with «Abbrechen», same question)
         return
-    m = tk.Menu(app.root, tearoff=0)
-    for k, kt in (("wide", "Wide panorama (one row)"), ("sphere", "360° photo (several rows)")):
-        for q, qt in (("fast", "Fast (~20 s, preview quality)"), ("high", "High (~1–2 min, full camera resolution, more pictures)")):
-            m.add_command(label=f"{tr(kt)} · {tr(qt)}", command=lambda k=k, q=q: _pnr_window_start(app, k, q))
+    return pnr_window_choose(app)
+
+
+def pnr_window_info(kind, quality, width=None, rows=None, join=None):
+    """the line under the choices (aspect ratio, time, pictures) and the hints (limits, slow stitcher) -> (text, [hints], plan)"""
+    p = pnr_plan(kind, quality, width=width, rows=rows, join=join) if kind == "wide" else pnr_plan(kind, quality)
+    txt = (f"📐 {tr('Aspect ratio')} {pnr_ratio_txt(p['ratio'])} · ⏱ {tr('about')} {p['eta']} s · 📷 {p['n']} {tr('pictures')}"
+           f" · {p['cover_a']:.0f}°")
+    hints = []
+    if kind == "wide":
+        hints.append("🎯 " + tr("Middle = where the head looks now"))
+        if p.get("lim_a"):
+            hints.append("⚠ " + tr("Only {d}° wide here (pan limit)").replace("{d}", "%d" % round(p["cover_a"])))
+        if p.get("lim_r"):
+            hints.append("⚠ " + tr("Only {n} row(s) here (tilt limit)").replace("{n}", str(p["rows"])))
+        if p.get("slow"):
+            hints.append("⏳ " + tr("With many pictures the stitcher can take several minutes") + f" ({tr('about')} {p['eta']} s)")
+    return txt, hints, p
+
+
+def pnr_window_choose(app):
+    """20.12.2026 (Besitzer): the choice in the Pi window like the web dialog: kind · quality · width (90° / 180° / 270° / rundum) ·
+    height (1 / 2 / 3 rows, only wide), below the aspect ratio and the time (live), hints at a limit; ▶ Starten, × Schliessen"""
+    old = getattr(app, "_pnr_dlg", None)
     try:
-        x, y = app.root.winfo_pointerxy()
-        m.tk_popup(x, y)
-    finally:
-        m.grab_release()
+        if old is not None and old.winfo_exists():
+            old.lift(); return old
+    except Exception:
+        pass
+    col = globals().get("C") or {}
+    bg, fg, mut = col.get("bg", "#111"), col.get("txt", "#eee"), col.get("mut", "#999")
+    last = getattr(app, "_pnr_last", None) or {"kind": "wide", "quality": "fast"}
+    wd, rw = pnr_choice()
+    st = {"kind": last.get("kind", "wide"), "quality": last.get("quality", "fast"), "width": wd, "rows": rw, "join": pnr_join_choice()}
+    w = app._pnr_dlg = tk.Toplevel(app.root); w.title("MoveEye – " + tr("📸 Panorama / 360° photo")); w.configure(bg=bg)
+    btns = {}
+
+    def group(title, key, opts):
+        fr = tk.Frame(w, bg=bg)
+        tk.Label(fr, text=tr(title), bg=bg, fg=mut, font=("DejaVu Sans", 9), anchor="w").pack(fill="x")
+        row = tk.Frame(fr, bg=bg); row.pack(fill="x")
+        for v, tx in opts:
+            b = tk.Button(row, text=tr(tx), relief="flat", command=lambda k=key, v=v: pick(k, v))
+            b.pack(side="left", fill="x", expand=True, padx=1)
+            btns[(key, v)] = b
+        fr.pack(fill="x", padx=12, pady=(6, 0))
+        return fr
+    group("Kind", "kind", (("wide", "Wide panorama"), ("sphere", "360° photo (several rows)")))
+    group("Quality", "quality", (("fast", "Fast (~20 s, preview quality)"), ("high", "High (~1–2 min, full camera resolution, more pictures)")))
+    gw = group("Width", "width", ((90, "90°"), (180, "180°"), (270, "270°"), (360, "all round")))
+    gr = group("Height", "rows", ((1, "1 row"), (2, "2 rows"), (3, "3 rows")))
+    gj = group("Joining", "join", (("auto", "Automatic"), ("stitch", "Always stitcher"), ("angles", "Always own projection")))
+    info = tk.Label(w, text="", bg=bg, fg=fg, font=("DejaVu Sans", 10), anchor="w", justify="left", wraplength=480)
+    info.pack(fill="x", padx=12, pady=(8, 0))
+    hint = tk.Label(w, text="", bg=bg, fg=mut, font=("DejaVu Sans", 9), anchor="w", justify="left", wraplength=480)
+    hint.pack(fill="x", padx=12)
+    act = tk.Frame(w, bg=bg); act.pack(fill="x", padx=12, pady=10)
+    tk.Button(act, text="▶ " + tr("Start"), command=lambda: go()).pack(side="right")
+    tk.Button(act, text="× " + tr("Close"), command=lambda: w.destroy()).pack(side="right", padx=(0, 6))
+    w._pnr_st, w._pnr_info, w._pnr_hint, w._pnr_btns = st, info, hint, btns   # tests
+
+    def paint():
+        for (k, v), b in btns.items():
+            on = st[k] == v
+            b.configure(bg=col.get("grn", "#3fb950") if on else col.get("panel", "#333"), fg="#000" if on else fg)
+        wide = st["kind"] == "wide"
+        for g_ in (gw, gr, gj):                           # width / height / joining only for the wide panorama
+            if wide:
+                g_.pack(fill="x", padx=12, pady=(6, 0), before=info)
+            else:
+                g_.pack_forget()
+        try:
+            txt, hs, _p = pnr_window_info(st["kind"], st["quality"], st["width"], st["rows"], st["join"])
+        except Exception as e:                            # noqa: BLE001
+            txt, hs = str(e)[:80], []
+        info.configure(text=txt); hint.configure(text="\n".join(hs))
+
+    def pick(k, v):
+        st[k] = v
+        if k in ("width", "rows", "join"):
+            st["width"], st["rows"] = pnr_choice_save(st["width"], st["rows"], st["join"])
+        app._pnr_last = {"kind": st["kind"], "quality": st["quality"]}
+        paint()
+
+    def go():
+        try:
+            w.destroy()
+        except Exception:
+            pass
+        wide = st["kind"] == "wide"
+        _pnr_window_start(app, st["kind"], st["quality"], st["width"] if wide else None, st["rows"] if wide else None,
+                          st["join"] if wide else None)
+    w._pnr_pick, w._pnr_go = pick, go
+    paint()
+    return w
 
 
-def _pnr_window_start(app, kind, quality):
-    ok, err = pnr_start(kind, quality, "window", {"key": "admin", "name": "Admin", "admin": True})
+def _pnr_window_start(app, kind, quality, width=None, rows=None, join=None):
+    ok, err = pnr_start(kind, quality, "window", {"key": "admin", "name": "Admin", "admin": True}, width=width, rows=rows, join=join)
     if not ok:
         messagebox.showinfo("MoveEye", tr("Panorama failed") + ": " + tr(err))
         return
@@ -2101,7 +2504,12 @@ def pnr_window_progress(app):
 # ---- manual (HELP_PAGE de / en, HELP_X fr / it / rm): section «Die Live-Seite» -----------------------------------------------
 HELP_PNR = {
     "de": '<p id="pnr-help"><b>📸 Panorama / 360°-Foto:</b> der Knopf 📸 neben 📷 Foto auf dem Live-Reiter (auch im Fenster). Wählen: '
-          '<i>Breites Panorama</i> (eine Reihe, auf der Höhe, wo der Kopf gerade hinschaut, höchstens ±25° geneigt) oder <i>360°-Kugelfoto</i> (mehrere Reihen, '
+          '<i>Breites Panorama</i> (<i>Breite</i> 90° · 180° · 270° · rundum und <i>Höhe</i> 1 · 2 · 3 Reihen, ab Werk 180° · 2 Reihen; die Mitte ist dort, '
+          'wo der Kopf gerade hinschaut; nie über die Schwenk- / Neige-Grenze hinaus – dann ein Hinweis «Hier nur … breit»; die letzte Wahl bleibt '
+          'gemerkt; darunter stehen Seitenverhältnis, z. B. «≈ 2.4 : 1», und die geschätzte Zeit; <i>Zusammensetzen</i>: «Automatisch» (ab Werk: '
+          'bei «Hoch» bis 9 Bilder mit Bildabgleich, sonst aus den Kopf-Winkeln), «Immer Stitcher» (Bildabgleich bei jeder Qualität; mit vielen Bildern '
+          'kann das mehrere Minuten dauern – Hinweis mit Zeit; scheitert er, setzt MoveEye aus den Kopf-Winkeln zusammen) oder «Immer eigene '
+          'Projektion» (aus den Kopf-Winkeln, mit Feinkorrektur aus den Überlappungen); das 360°-Kugelfoto immer aus den Kopf-Winkeln) oder <i>360°-Kugelfoto</i> (mehrere Reihen, '
           'Handy und Facebook zeigen es als 360°-Bild), dazu <i>Schnell</i> (~20 s, Vorschau-Qualität) oder <i>Hoch</i> (~1–2 Min., volle '
           'Kameraauflösung, mehr Bilder). Der Kopf fährt in Schritten rundum, wartet jedes Mal kurz und setzt die Bilder nahtlos zusammen; '
           'Fortschritt und «Abbrechen» im Fenster, danach die Vorschau und «Im Rucksack ansehen» (Digitaler Rucksack, Ordner «📸 Panorama», '
@@ -2116,9 +2524,15 @@ HELP_PNR = {
           '<i>Einstellungen › Aufnahme › «360°-Foto: Ort im runden Abzeichen»</i> (ab Werk aus). <b>Zeitraffer aus Panoramas:</b> '
           '<i>Einstellungen › Zeitraffer › Bildart</i> «📸 Panorama» oder «🌐 360°» – im eingestellten Abstand (mindestens alle 5 Min., '
           'Servo-Verschleiss) je ein Panorama «Schnell»; daraus das Video wie gewohnt («Video erstellen» und jede Nacht automatisch), '
-          '360° als 360°-Video, das Handy, YouTube und Facebook drehbar zeigen; im Verlauf und im Rucksack. Ein Alarm geht immer vor. <b>Während der Aufnahme</b> zeigt das Fenster ein Mosaik: jedes Feld füllt sich mit dem kleinen Bild, das aktuelle ist hervorgehoben; darüber «Abdeckung» in % und «noch ca. … s» (laufend aus der bisherigen Zeit pro Bild nachgerechnet). Schliessen und wieder öffnen zeigt sofort alle bisherigen Felder; die kleinen Bilder liegen nur im Speicher und sind nach dem Ende weg. <b>📱 Handy bewegen</b> im Vollbild (Rucksack, Verlauf, auch 360°-Zeitraffer-Video): antippen, dann folgt die Ansicht dem Handy in der Luft (breites Panorama: nur links / rechts), der Finger verschiebt zusätzlich; nochmals antippen = aus. Geht nur über den verschlüsselten Zugang (Tailscale / https); das iPhone fragt beim ersten Mal nach der Erlaubnis.</p>',
+          '360° als 360°-Video, das Handy, YouTube und Facebook drehbar zeigen; im Verlauf und im Rucksack. Breite Panoramas im Zeitraffer: mit der '
+          'gemerkten Breite / Höhe, immer von der Mitte des Schwenkbereichs aus; ein Bild anderer Grösse wird mit schwarzen Rändern eingepasst, nie verzerrt. Ein Alarm geht immer vor. <b>Während der Aufnahme</b> zeigt das Fenster ein Mosaik: jedes Feld füllt sich mit dem kleinen Bild, das aktuelle ist hervorgehoben; darüber «Abdeckung» in % und «noch ca. … s» (laufend aus der bisherigen Zeit pro Bild nachgerechnet). Schliessen und wieder öffnen zeigt sofort alle bisherigen Felder; die kleinen Bilder liegen nur im Speicher und sind nach dem Ende weg. <b>📱 Handy bewegen</b> im Vollbild (Rucksack, Verlauf, auch 360°-Zeitraffer-Video): antippen, dann folgt die Ansicht dem Handy in der Luft (breites Panorama: nur links / rechts), der Finger verschiebt zusätzlich; nochmals antippen = aus. Geht nur über den verschlüsselten Zugang (Tailscale / https); das iPhone fragt beim ersten Mal nach der Erlaubnis.</p>',
     "en": '<p id="pnr-help"><b>📸 Panorama / 360° photo:</b> the button 📸 next to 📷 Photo on the live tab (also in the window). Choose '
-          '<i>wide panorama</i> (one row, at the height the head looks now, at most ±25° tilted) or <i>360° photo</i> (several rows, phones and Facebook show it '
+          '<i>wide panorama</i> (<i>width</i> 90° · 180° · 270° · all round and <i>height</i> 1 · 2 · 3 rows, by default 180° · 2 rows; the middle is '
+          'where the head looks now; never past the pan / tilt limit – then a hint «Only … wide here»; the last choice is kept; below it the '
+          'aspect ratio, e.g. «≈ 2.4 : 1», and the estimated time; <i>Joining</i>: «Automatic» (default: with «High» up to 9 pictures by image '
+          'matching, else from the head angles), «Always stitcher» (image matching at any quality; with many pictures it can take several '
+          'minutes – a hint with the time; if it fails, MoveEye joins from the head angles) or «Always own projection» (from the head angles, '
+          'fine-corrected from the overlaps); the 360° photo always from the head angles) or <i>360° photo</i> (several rows, phones and Facebook show it '
           'as a 360° picture), and <i>fast</i> (~20 s, preview quality) or <i>high</i> (~1–2 min, full camera resolution, more pictures). '
           'The head turns round step by step, waits a moment each time and joins the pictures seamlessly; progress and «Cancel» in the '
           'window, then the preview and «Show in the digital backpack» (folder «📸 Panorama», with the date). How far it goes depends on the '
@@ -2132,21 +2546,31 @@ HELP_PNR = {
           'with <i>Settings › Recording › «360° photo: the place in the round badge»</i> (off by default). <b>Timelapse of panoramas:</b> '
           '<i>Settings › Timelapse › Picture kind</i> «📸 Panorama» or «🌐 360°» – one fast panorama per interval (at least 5 min, servo '
           'wear); the video as usual («Create video» and every night), 360° as a 360° video that phones, YouTube and Facebook can turn; in '
-          'the history and the backpack. An alarm always comes first. <b>While it runs</b> the window shows a mosaic: every field fills with its small picture, the current one is highlighted; above it «Coverage» in % and the time left (recomputed from the time per picture so far). Closing and opening it again shows all fields at once; the small pictures are only kept in memory and are gone at the end. <b>📱 Move the phone</b> in full screen (backpack, history, also the 360° timelapse video): tap it and the view follows the phone in the air (wide panorama: only left / right), the finger moves in addition; tap again = off. Only over the encrypted access (Tailscale / https); the iPhone asks for permission the first time.</p>',
+          'the history and the backpack. Wide panoramas in the timelapse: with the kept width / height, always from the middle of the pan range; '
+          'a picture of another size is fitted in with black bars, never stretched. An alarm always comes first. <b>While it runs</b> the window shows a mosaic: every field fills with its small picture, the current one is highlighted; above it «Coverage» in % and the time left (recomputed from the time per picture so far). Closing and opening it again shows all fields at once; the small pictures are only kept in memory and are gone at the end. <b>📱 Move the phone</b> in full screen (backpack, history, also the 360° timelapse video): tap it and the view follows the phone in the air (wide panorama: only left / right), the finger moves in addition; tap again = off. Only over the encrypted access (Tailscale / https); the iPhone asks for permission the first time.</p>',
     "fr": '<p id="pnr-help"><b>📸 Panorama / photo 360° :</b> le bouton 📸 à côté de 📷 Photo dans l’onglet Live (aussi dans la fenêtre). '
-          'Choisir <i>panorama large</i> (une rangée) ou <i>photo 360°</i> (plusieurs rangées, affichée en 360° sur le téléphone et Facebook), '
+          'Choisir <i>panorama large</i> (largeur 90° · 180° · 270° · tout autour, hauteur 1 · 2 · 3 rangées, d’usine 180° · 2 rangées ; le milieu = '
+          'là où la tête regarde ; jamais au-delà des limites, sinon une remarque ; le dernier choix est gardé ; dessous le format et le temps ; '
+          '<i>Assemblage</i> : «Automatique», «Toujours le stitcher» (avec beaucoup d’images plusieurs minutes possibles ; en cas d’échec la '
+          'propre projection) ou «Toujours la propre projection» ; la photo 360° toujours par la propre projection) ou <i>photo 360°</i> (plusieurs rangées, affichée en 360° sur le téléphone et Facebook), '
           'et <i>rapide</i> (~20 s, qualité aperçu) ou <i>haute</i> (~1–2 min, pleine résolution, plus d’images). La tête tourne pas à pas et '
           'assemble les images ; progression et «Annuler» dans la fenêtre, puis l’aperçu et «Voir dans le sac à dos» (dossier «📸 Panorama»). '
           'La portée dépend du servo (MG90S 180°, FT90M 280°) et de la limite de rotation ; ce que la tête ne voit pas reste sombre. La nuit '
           'avec infrarouge, l’image est grise. La détection continue : une alarme arrête le panorama aussitôt. Même droit que pour les photos. Aussi dans <i>Historique › Enregistrements</i> (type «📸 Panorama» / «🌐 360°») et «⛶ Plein écran». Timelapse : <i>Réglages › Timelapse › Type d’image</i> (au plus toutes les 5 min), vidéo 360° lisible sur téléphone, YouTube et Facebook. En bas de la photo 360° un petit badge rond (logo, date; le lieu seulement si activé). <b>Pendant la prise</b>, la fenêtre montre une mosaïque (chaque case se remplit avec sa petite image), la «Couverture» en % et le temps restant recalculé. <b>📱 Bouger le téléphone</b> en plein écran : la vue suit le téléphone (panorama large : gauche / droite seulement), le doigt déplace en plus ; seulement par l’accès chiffré (Tailscale / https).</p>',
     "it": '<p id="pnr-help"><b>📸 Panorama / foto 360°:</b> il pulsante 📸 accanto a 📷 Foto nella scheda Live (anche nella finestra). '
-          'Scegliere <i>panorama largo</i> (una fila) o <i>foto 360°</i> (più file, mostrata a 360° su telefono e Facebook), e <i>veloce</i> '
+          'Scegliere <i>panorama largo</i> (larghezza 90° · 180° · 270° · tutto intorno, altezza 1 · 2 · 3 file, di fabbrica 180° · 2 file; il centro = '
+          'dove guarda la testa; mai oltre i limiti, altrimenti un avviso; l’ultima scelta resta memorizzata; sotto le proporzioni e il tempo; '
+          '<i>Unione</i>: «Automatico», «Sempre lo stitcher» (con molte immagini possibili diversi minuti; se fallisce, la propria proiezione) '
+          'o «Sempre la propria proiezione»; la foto 360° sempre con la propria proiezione) o <i>foto 360°</i> (più file, mostrata a 360° su telefono e Facebook), e <i>veloce</i> '
           '(~20 s, qualità anteprima) o <i>alta</i> (~1–2 min, piena risoluzione, più immagini). La testa gira a passi e unisce le immagini; '
           'avanzamento e «Annulla» nella finestra, poi l’anteprima e «Vedi nello zaino» (cartella «📸 Panorama»). La portata dipende dal servo '
           '(MG90S 180°, FT90M 280°) e dal limite di rotazione; ciò che la testa non vede resta scuro. Di notte con infrarosso, l’immagine è '
           'grigia. Il rilevamento continua: un allarme interrompe subito il panorama. Stesso diritto delle foto. Anche in <i>Cronologia › Registrazioni</i> (tipo «📸 Panorama» / «🌐 360°») e «⛶ Schermo intero». Timelapse: <i>Impostazioni › Timelapse › Tipo d’immagine</i> (al massimo ogni 5 min), video 360° visibile su telefono, YouTube e Facebook. In basso nella foto 360° un piccolo distintivo rotondo (logo, data; il luogo solo se attivato). <b>Durante la ripresa</b> la finestra mostra un mosaico (ogni casella si riempie con la sua piccola immagine), la «Copertura» in % e il tempo restante ricalcolato. <b>📱 Muovi il telefono</b> a schermo intero: la vista segue il telefono (panorama largo: solo sinistra / destra), il dito sposta in più; solo tramite l’accesso cifrato (Tailscale / https).</p>',
     "rm": '<p id="pnr-help"><b>📸 Panorama / foto 360°:</b> il buttun 📸 sper 📷 Foto en il register Live (er en la fanestra). Tscherner '
-          '<i>panorama lad</i> (ina rangada) u <i>foto 360°</i> (pliras rangadas, mussada en 360° sin il telefonin e Facebook), e <i>svelt</i> '
+          '<i>panorama lad</i> (ladezza 90° · 180° · 270° · enturn, autezza 1 · 2 · 3 rangadas, da fabrica 180° · 2 rangadas; il mez = nua ch’il '
+          'chau guarda; mai sur ils cunfins ora, uschiglio in avis; l’ultima tscherna resta memorisada; sutvart la proporziun ed il temp; '
+          '<i>Cumposiziun</i>: «Automatic», «Adina il stitcher» (cun blers maletgs pliras minutas pussaivlas; sch’el na reussescha betg, '
+          'l’atgna projecziun) u «Adina l’atgna projecziun»; la foto 360° adina cun l’atgna projecziun) u <i>foto 360°</i> (pliras rangadas, mussada en 360° sin il telefonin e Facebook), e <i>svelt</i> '
           '(~20 s, qualitad da prevista) u <i>auta</i> (~1–2 min, plaina resoluziun, dapli maletgs). Il chau gira pass per pass e metta '
           'ensemen ils maletgs; progress ed «Interrumper» en la fanestra, lura la prevista e «Guardar en il satgados» (ordinatur «📸 Panorama»). '
           'La tschertgira dependa dal servo (MG90S 180°, FT90M 280°) e dal cunfin da rotaziun; tge ch’il chau na vesa betg resta stgir. La '
@@ -2175,7 +2599,8 @@ for _L in ("fr", "it", "rm"):
 # ---- self-test -------------------------------------------------------------------------------------------------------------------
 def pnr_selftest():
     import copy
-    keep = {k: copy.deepcopy(CFG.get(k)) for k in ("pan_limit", "tilt_limit", "pan_servo_type", "pan_servo_deg", "sim_on", "tilt")}
+    keep = {k: copy.deepcopy(CFG.get(k)) for k in ("pan_limit", "tilt_limit", "pan_servo_type", "pan_servo_deg", "sim_on", "tilt", "pan",
+                                                    "pano_width", "pano_rows")}
     try:
         CFG.update(sim_on=False, tilt=50.0)
         g180 = dict(hf=66.0, vf=41.0, hp=90.0, ht=90.0, pan=90.0, tilt=60.0, wrap=False)
@@ -2183,7 +2608,7 @@ def pnr_selftest():
         g360 = dict(g180, hp=180.0, pan=180.0, wrap=True)
         for g_, cov in ((g180, 246.0), (g280, 346.0), (g360, 360.0)):
             for q in PNR_QUALITY:
-                p = pnr_plan("wide", q, 50.0, g_)
+                p = pnr_plan("wide", q, 50.0, g_, width=360, rows=1, pan_now=50.0)      # «rundum», 1 row = the old wide panorama
                 az = sorted(x[2] for x in p["pos"])
                 gaps = [b - a for a, b in zip(az, az[1:])] + ([az[0] + 360 - az[-1]] if g_["wrap"] else [])
                 need = g_["hf"] * (1.0 - p["ov"]) + 1e-6
@@ -2194,6 +2619,27 @@ def pnr_selftest():
             els = sorted({x[3] for x in s["pos"]})
             assert els[0] == -60.0 and els[-1] == 60.0 and s["rows"] >= 5 and s["n"] <= PNR_MAX_SHOTS, f"rows {els}"
         assert pnr_plan("sphere", "fast", None, g180)["n"] < pnr_plan("sphere", "high", None, g180)["n"], "high = more pictures"
+        # 20.12.2026: width x height of the wide panorama, the middle = where the head looks, never past the limits
+        for wd in PNR_WIDTHS:
+            for r in PNR_ROWS:
+                p = pnr_plan("wide", "fast", 50.0, g360, width=wd, rows=r, pan_now=50.0)
+                assert abs(p["cover_a"] - wd) < 1.0 and p["rows"] == r and not p["lim_a"] and not p["lim_r"], f"{wd}° x {r}: {p['cover_a']} {p['rows']}"
+                az = [x[2] for x in p["pos"]]
+                assert wd >= 360 or abs((min(az) + max(az)) / 2.0) < 0.5, "the middle"
+        p = pnr_plan("wide", "fast", 50.0, g180, width=180, rows=2, pan_now=80.0)      # head at +54°: right side cut at the pan limit
+        assert p["lim_a"] and max(x[2] for x in p["pos"]) <= 90.0 + 1e-6 and abs(min(x[2] for x in p["pos"]) + 3.0) < 0.5, "pan limit"
+        p = pnr_plan("wide", "fast", 100.0, g180, width=180, rows=3)                     # head looks up to the tilt limit: the band moves in
+        assert abs(max(x[3] for x in p["pos"]) - 60.0) < 1e-6 and p["rows"] == 3 and not p["lim_r"], "tilt limit"
+        p = pnr_plan("wide", "fast", 50.0, dict(g180, tilt=10.0), width=180, rows=3)     # a small tilt range: fewer rows + hint
+        assert p["rows"] == 1 and p["lim_r"] and max(abs(x[3]) for x in p["pos"]) <= 10.0, "fewer rows"
+        assert pnr_plan("wide", "fast", 50.0, g180, width=180, rows=2)["ratio"] < pnr_plan("wide", "fast", 50.0, g180, width=180, rows=1)["ratio"], "2 rows = higher"
+        assert pnr_ratio_txt(3.04) == "≈ 3 : 1" and pnr_ratio_txt(0.8) == "≈ 1 : 1.2", "aspect ratio text"
+        # 20.12.2026 20:18: «Zusammensetzen» – Automatisch = as before (stitcher only «Hoch» up to 9 pictures), 360° always own projection
+        assert pnr_join_method("wide", "high", 8, "auto") == "stitch" and pnr_join_method("wide", "high", 12, "auto") == "angles" \
+            and pnr_join_method("wide", "fast", 4, "auto") == "angles" and pnr_join_method("wide", "fast", 20, "stitch") == "stitch" \
+            and pnr_join_method("wide", "high", 4, "angles") == "angles" and pnr_join_method("sphere", "high", 8, "stitch") == "angles", "joining"
+        p = pnr_plan("wide", "fast", 50.0, g180, width=270, rows=3, join="stitch")
+        assert p["slow"] and p["eta_j"]["stitch"] > p["eta_j"]["angles"] and not pnr_plan("wide", "fast", 50.0, g180, width=90, rows=1, join="stitch")["slow"], "slow hint"
         # joining from the angles: rendered views of a known world -> the world again
         world = _pnr_test_world()
         p = pnr_plan("sphere", "fast", None, g360)
@@ -2249,7 +2695,7 @@ def pnr_selftest():
     finally:
         PNR_TEST["alarm"] = False
         CFG.update(keep)
-    return "plan 180° / 280° / 360°, 360° from the angles, GPano XMP, alarm, rights, texts, mosaic raster"
+    return "plan 180° / 280° / 360°, width x rows, 360° from the angles, GPano XMP, alarm, rights, texts, mosaic raster"
 
 
 SELFTEST_EXTRA.append(("Panorama / 360° photo (639zzzzzzzzzzzzzf)", pnr_selftest))
