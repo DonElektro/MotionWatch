@@ -12,9 +12,12 @@ extends Node
 ## die Kippohren wippen beim Laufen und Schütteln.
 ## Fell: shaders/maggie_fell.gdshader (kurze Haarstruktur als Rauschen über die Normale, leichtes Randlicht).
 ## Wärmebild: ein Zwilling auf Ebene 2 mit derselben Haut (wie figur.gd).
+## Sim 3.113.0 «Maggie echter» (Besitzer 20.12.2026, nur Aussehen, Verhalten gleich): Modell zusätzlich mit
+## werkzeuge/maggie_fein.py verfeinert (scharfe Flecken, Schwanz wie auf den Fotos, runde Pfoten, weichere Kanten);
+## Augen und Nase glänzen (shaders/maggie_glanz.gdshader), Fell in der Silhouette mit 3 Schalen ab «mittel».
 
 const DATEI := "res://modelle/maggie_hund_glb.bin"
-const RUECKEN := 2.3424             # Modell-Einheiten: höchster Punkt des Rückens (werkzeuge/maggie_modell.py gibt ihn aus)
+const RUECKEN := 2.3447             # Modell-Einheiten: höchster Punkt des Rückens (werkzeuge/maggie_fein.py gibt ihn aus)
 const RUECKEN_M := 0.31             # m: Maggies Rückenhöhe (Schulterhöhe ≈ 31 cm, wie die Grundformen)
 const PFOTE_H := 0.0112             # m: wie maggie_hund.gd (die Marken der Pfoten liegen so hoch über der Sohle)
 
@@ -60,6 +63,74 @@ static func _szene() -> Node3D:
 	return doc.generate_scene(st) as Node3D
 
 
+static func materialien(mi: MeshInstance3D, lite: bool) -> StandardMaterial3D:
+	"""Fell, Nase, Augen (Sim 3.113.0 «Maggie echter»): scharfe Flecken im Fell-Shader (Modell aus maggie_fein.py),
+	Augen glänzend mit Lichtpunkt, Nase leicht feucht. Gibt das Augen-Material zurück (leuchtet nachts: a.lights)."""
+	var fm := ShaderMaterial.new()
+	fm.shader = load("res://shaders/maggie_fell.gdshader")
+	fm.set_shader_parameter("fein", 0.0 if lite else 1.0)
+	fm.set_shader_parameter("kante", 1.0 if _verfeinert() else 0.0)
+	mi.set_surface_override_material(0, fm)
+	var nm := StandardMaterial3D.new()
+	nm.vertex_color_use_as_albedo = true
+	nm.roughness = 0.24
+	nm.metallic_specular = 0.7
+	mi.set_surface_override_material(1, nm)
+	var em := StandardMaterial3D.new()
+	em.vertex_color_use_as_albedo = true
+	em.roughness = 0.04
+	em.metallic_specular = 1.0
+	em.emission_enabled = true
+	em.emission = Color(0.9, 0.95, 0.8)
+	em.emission_energy_multiplier = 0.0
+	mi.set_surface_override_material(2, em)
+	if not lite:
+		var gl := ShaderMaterial.new()                       # Lichtpunkt (Spiegelung des Himmels), unabhängig vom Licht
+		gl.shader = load("res://shaders/maggie_glanz.gdshader")
+		gl.set_shader_parameter("staerke", 1.0)
+		em.next_pass = gl
+		var gn := ShaderMaterial.new()
+		gn.shader = gl.shader
+		gn.set_shader_parameter("staerke", 0.35)
+		gn.set_shader_parameter("schaerfe", 40.0)
+		nm.next_pass = gn
+	return em
+
+
+static func _verfeinert() -> bool:
+	"""Modell aus werkzeuge/maggie_fein.py? (Maske im Vertex-Alpha; ältere Modelle: Farbe wie bisher)"""
+	return _bytes.size() > 20 and _bytes.slice(20, mini(_bytes.size(), 4096)).get_string_from_ascii().contains("maggie_fein")
+
+
+static func fell_schalen(mi: MeshInstance3D, sk: Skeleton3D) -> Array:
+	"""Fell in der Silhouette (Sim 3.113.0, ab Grafik «mittel»): 3 Schalen über der Haut (dieselbe Haut, dieselben
+	Knochen), nur kurze Haare, in der Ferne ausgeblendet. Ohne Schatten, nicht im Wärmebild (Ebene 1)."""
+	var out: Array = []
+	if not _verfeinert():
+		return out
+	var sh := load("res://shaders/maggie_fell_schale.gdshader")
+	var aus := ShaderMaterial.new()
+	aus.shader = load("res://shaders/maggie_aus.gdshader")
+	for i in range(3):
+		var m := MeshInstance3D.new()
+		m.name = "fell_schale_%d" % i
+		m.mesh = mi.mesh
+		m.skin = mi.skin
+		mi.get_parent().add_child(m)
+		m.skeleton = m.get_path_to(sk)
+		m.transform = mi.transform
+		m.layers = 1
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var sm := ShaderMaterial.new()
+		sm.shader = sh
+		sm.set_shader_parameter("schicht", float(i + 1) / 3.0)
+		m.set_surface_override_material(0, sm)
+		for s in range(1, mi.mesh.get_surface_count()):
+			m.set_surface_override_material(s, aus)
+		out.append(m)
+	return out
+
+
 static func bauen(h, act, k: Node3D) -> Node:
 	"""Maggie mit Skelett in «maggie_koerper» (Raum in Metern, Boden y = 0, vorne = -z) bauen. h = maggie_hund.gd.
 	Gibt den Knoten zurück oder null (dann baut maggie_hund.gd die Grundformen)."""
@@ -95,22 +166,10 @@ func _aufbauen(h, act, k: Node3D, sc: Node3D) -> bool:
 	holder.add_child(sc)
 	_hr = Basis(Vector3.UP, PI)
 	# ---- Materialien: Fell (eigener Shader), Nase, Augen (leuchten nachts wie bei den anderen Tieren: a.lights) ----
-	var fm := ShaderMaterial.new()
-	fm.shader = load("res://shaders/maggie_fell.gdshader")
-	fm.set_shader_parameter("fein", 0.0 if bool(h.lite) else 1.0)
-	mi.set_surface_override_material(0, fm)
-	var nm := StandardMaterial3D.new()
-	nm.vertex_color_use_as_albedo = true
-	nm.roughness = 0.32
-	mi.set_surface_override_material(1, nm)
-	var em := StandardMaterial3D.new()
-	em.vertex_color_use_as_albedo = true
-	em.roughness = 0.12
-	em.emission_enabled = true
-	em.emission = Color(0.9, 0.95, 0.8)
-	em.emission_energy_multiplier = 0.0
-	mi.set_surface_override_material(2, em)
+	var em := materialien(mi, bool(h.lite))
 	a.lights.append(em)
+	if not bool(h.lite):
+		fell_schalen(mi, sk)
 	mi.layers = 1
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if bool(h.lite) else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	var th := MeshInstance3D.new()                           # Wärmebild: dieselbe Haut, Fell ≈ 30 °C

@@ -18,6 +18,7 @@ Was das Werkzeug macht (alles fest im Code, keine Handarbeit in Blender):
      importiert und es roh in den Export kommt – geladen mit GLTFDocument.append_from_buffer).
 
 Aufruf: python3 werkzeuge/maggie_modell.py PFAD/ShibaInu.gltf [AUSGABE]
+Danach (ab Sim 3.113.0): python3 werkzeuge/maggie_fein.py (scharfe Flecken, Schwanz, Pfoten, feiner).
 """
 import base64
 import hashlib
