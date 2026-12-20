@@ -15,51 +15,51 @@
  },
  "pi": {
   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-  "ver": "3.111.0",
-  "size": 56629639,
-  "sha256": "5102035ae5ba83bcaf0fb8197325d04617ae65e09a65b32b06094f4b76b7e0c3",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.111.0/MoveEyeSim3D_Pi.zip"
+  "ver": "3.112.0",
+  "size": 56630827,
+  "sha256": "a9501fecb2bc5bdbd9afaea1ffdc559b75462f48351bc3bdac46f8bbf743df40",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.112.0/MoveEyeSim3D_Pi.zip"
  },
  "anhang": {
-  "ver": "3.111.0",
-  "version": "3D-5.111.0",
-  "name": "MoveEye Sim 3.111.0",
-  "notes": "Kopfkamera ohne eigenes Gehäuse (360°-Foto unten sauber); HP: Update-Dienst richtet das Controller-Recht für die PS5-Brücke selbst ein, Knopf «chiaki-ng installieren / starten» in der Karte «PS5-Brücke».",
+  "ver": "3.112.0",
+  "version": "3D-5.112.0",
+  "name": "MoveEye Sim 3.112.0",
+  "notes": "chiaki-ng wird am HP mit dem richtigen Flathub-Namen installiert; Fehler von flatpak im Protokoll",
   "mw_min": "3.55.0",
   "win": {
    "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-   "ver": "3.111.0",
-   "size": 95915222,
-   "sha256": "07376f60167fdb09b426a7fa45de2cbe3be7c2ab0e9ed5480e08858cc08a5c75",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.111.0/MotionWatch3D_Simulator.zip"
+   "ver": "3.112.0",
+   "size": 95916562,
+   "sha256": "a091b79df89d659d588dbaafd785bc06dcf642eaeb4b41677e1e711031628048",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.112.0/MotionWatch3D_Simulator.zip"
   },
   "linux": {
    "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-   "ver": "3.111.0",
-   "size": 103522720,
-   "sha256": "9c5371cfc9ac2c85f7b527457ce2b1073671e12ff28222a4e39d60712f84a8be",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.111.0/MoveEyeSim3D_Linux.zip"
+   "ver": "3.112.0",
+   "size": 103522098,
+   "sha256": "da234816fbd0aab2de4365e3ea207650928a4a035ccae495dd5812a5a0851da6",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.112.0/MoveEyeSim3D_Linux.zip"
   },
   "web": {
    "file": "simulator3d/anhang/sim-web.zip",
-   "ver": "3.111.0",
-   "size": 105243877,
-   "sha256": "64e334aada82125478085b54589af20cecc886eb0f5b2b52acd6888c2019d351",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.111.0/sim-web.zip"
+   "ver": "3.112.0",
+   "size": 105243612,
+   "sha256": "baff63279196ba5dd5002a0dc70f1b295c3f89c052d18b3b60031f65169f42e5",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.112.0/sim-web.zip"
   },
   "roboter": {
    "file": "simulator3d/anhang/roboter-web.zip",
-   "ver": "3.111.0",
-   "size": 11206282,
-   "sha256": "ef2c860310423fbba62bee6ed240d9c688225a1f492238e82d7480b5fbbeb543",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.111.0/roboter-web.zip"
+   "ver": "3.112.0",
+   "size": 11206568,
+   "sha256": "a70102a29919a1a68701c2be7f921b29cbc9a2c9de3626ee5998b46a58aa27f7",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.112.0/roboter-web.zip"
   },
   "grossvater": {
    "file": "simulator3d/anhang/grossvater-web.zip",
-   "ver": "3.111.0",
-   "size": 96200294,
-   "sha256": "4040e59371551e293acee8e4f32b008495855fd7681b391bb9c0b0b5b0962a19",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.111.0/grossvater-web.zip"
+   "ver": "3.112.0",
+   "size": 96200441,
+   "sha256": "d601978e8b5a44c1f69ed37e71c105f65c4128bac81204233da8e19f2926583a",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.112.0/grossvater-web.zip"
   }
  }
 }
