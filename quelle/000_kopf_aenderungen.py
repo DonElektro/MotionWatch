@@ -657,7 +657,12 @@ Features
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
   * 5.18.0: Spielen aufgeräumt: oben die Kachel Spielecke, darunter die Kachel Simulator-Spiele (Stufe, Weiterspielen,
-    Geschichten, Entdecken auf eigener Seite /play/sim; Besitzer 21.12.2026, nur Webseite)
+    Geschichten, Entdecken auf eigener Seite /play/sim; Besitzer 21.12.2026, nur Webseite). Menüs aufgeräumt (Fragebogen
+    21.12.2026): neue Gruppe «⏺ Aufnahme», «Bedienung & Anzeigen» (+ QR-/Markier-Karten), Mover zu Zusatzgeräte, Pi-System /
+    Warnungen / Ort & Uhr zu System & Updates, «Darstellung»; Simulator-Einstellungen nur noch im Reiter Sim; Mehr: Claude und
+    Bauen zusätzlich in Fragen & Hilfe / Bauen & Teilen, Verweis Gehtest weg; Schutz-Werkzeuge ohne 4 Verweise; Sicherheits-Check
+    zeigt auf Passwort & Benutzer. Pi-Bildschirm (VNC): mit Handy-Tastatur eine schmale Zeile, Sondertasten halbdurchsichtig über
+    dem Bild, Zoom folgt dem Zeiger (gemerkt; quer füllt das Bild die Breite). Gästeseite in der Hülle ohne Einblenden (iPad).
   * 5.17.0: Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt
     und Blinkmuster
   * 5.16.0: Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf

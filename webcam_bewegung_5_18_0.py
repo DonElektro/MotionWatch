@@ -24,7 +24,12 @@ Features
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 5.18.0: Spielen aufgeräumt: oben die Kachel Spielecke, darunter die Kachel Simulator-Spiele (Stufe, Weiterspielen,
-    Geschichten, Entdecken auf eigener Seite /play/sim; Besitzer 21.12.2026, nur Webseite)
+    Geschichten, Entdecken auf eigener Seite /play/sim; Besitzer 21.12.2026, nur Webseite). Menüs aufgeräumt (Fragebogen
+    21.12.2026): neue Gruppe «⏺ Aufnahme», «Bedienung & Anzeigen» (+ QR-/Markier-Karten), Mover zu Zusatzgeräte, Pi-System /
+    Warnungen / Ort & Uhr zu System & Updates, «Darstellung»; Simulator-Einstellungen nur noch im Reiter Sim; Mehr: Claude und
+    Bauen zusätzlich in Fragen & Hilfe / Bauen & Teilen, Verweis Gehtest weg; Schutz-Werkzeuge ohne 4 Verweise; Sicherheits-Check
+    zeigt auf Passwort & Benutzer. Pi-Bildschirm (VNC): mit Handy-Tastatur eine schmale Zeile, Sondertasten halbdurchsichtig über
+    dem Bild, Zoom folgt dem Zeiger (gemerkt; quer füllt das Bild die Breite). Gästeseite in der Hülle ohne Einblenden (iPad).
   * 5.17.0: Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt
     und Blinkmuster
   * 5.16.0: Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf
@@ -291,7 +296,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "95c9fd25adcb30d63194d1547efdb189b9e4615e11f207c8988cfb5ce15be041"
+ZD_SHA256 = "179ef2efdc920aedbee813944c77e066f6f03359f6057b3ea19cee1d7fdae930"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -72629,8 +72634,7 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Storm warning",
     "sec:GPS module",
     "sec:Flipper Zero",
-    "grp:mover",
-    "sec:Simulator"
+    "grp:mover"
    ]
   },
   {
@@ -87892,7 +87896,7 @@ PERM_GET["live"] = tuple(PERM_GET.get("live", ())) + ("/cam_thumb/", "/cam_view/
 
 KW_TRIO_HINT = {"head": "Check the camera under Settings → Camera & head → Video source.",
 				"wide": "Add the wide-angle camera under Settings → Camera & head (extra camera as overview).",
-				"thermal": "Choose the thermal camera under Settings → Camera & head → Thermal camera."}
+				"thermal": "Choose the thermal camera under Settings → Detection → Thermal camera."}
 
 
 def kw_usb_cams():
@@ -88271,7 +88275,7 @@ _HX_KW = _zd('639zzi_kamerawahl/HX_KW', _zd_hx_en((
 	'No picture right now',
 	'Check the camera under Settings → Camera & head → Video source.',
 	'Add the wide-angle camera under Settings → Camera & head (extra camera as overview).',
-	'Choose the thermal camera under Settings → Camera & head → Thermal camera.',
+	'Choose the thermal camera under Settings → Detection → Thermal camera.',
 )))
 hx_register(_HX_KW)
 
@@ -109401,7 +109405,8 @@ for _s in ("Buttons", "Guide", "Morse & radio", "Remote access"):
 		SECTIONS.append(_s)
 SIMPLE_SECTIONS.update({"Buttons"})
 MENU_TITLES.update({"Buttons": "Buttons", "Guide": "Guide"})
-SECTIONS_ON_SIM_PAGE = ()
+SECTIONS_ON_SIM_PAGE = ("Simulator",)
+
 TK_SUB_ICONS.update({"Buttons": "◉", "Guide": "?", "Morse & radio": "≋", "Remote access": "⇄"})
 _MZ_TK = {"lightsound": (("Buttons", "Charge LED"), ("Morse & radio", None)), "sys": (("Guide", "Device & help"),), "net": (("Remote access", None),)}
 for _g in TK_GROUPS:
@@ -109418,7 +109423,6 @@ _MZ_GRP = (
 	 '{sec: "Status LED", title: "Status LED & buttons", ic: "🔴"}, {sec: "Buttons", title: "Buttons", ic: "🔘"}, {sec: "Morse & radio", title: "Morse & radio", ic: "📡"}, '),
 	('{sec: "Device & help", title: "Device & help", ic: "🧭"}, ', '{sec: "Device & help", title: "Device & help", ic: "🧭"}, {sec: "Guide", title: "Guide", ic: "🧑‍🏫"}, '),
 	('{card: "wifi", sec: "Wi-Fi / hotspot", ic: "📶"}, ', '{card: "wifi", sec: "Wi-Fi / hotspot", ic: "📶"}, {sec: "Remote access", title: "Remote access", ic: "🌐"}, '),
-	('{sec: "GPS module", ic: "🛰️"}, ', '{sec: "GPS module", ic: "🛰️"}, {sec: "Simulator", title: "Simulator", ic: "🧪"}, '),
 )
 for _a, _b in _MZ_GRP:
 	if _a in WEB_PAGE and _b not in WEB_PAGE:

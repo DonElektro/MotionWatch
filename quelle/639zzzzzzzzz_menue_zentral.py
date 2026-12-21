@@ -55,7 +55,8 @@ for _s in ("Buttons", "Guide", "Morse & radio", "Remote access"):
         SECTIONS.append(_s)
 SIMPLE_SECTIONS.update({"Buttons"})
 MENU_TITLES.update({"Buttons": "Buttons", "Guide": "Guide"})
-SECTIONS_ON_SIM_PAGE = ()                                  # 06.12.2026 (owner): the section «Simulator» also under Einstellungen › Zusatzgeräte
+SECTIONS_ON_SIM_PAGE = ("Simulator",)                      # 21.12.2026 (owner, Fragebogen Runde 6 «In den Reiter Sim»): only on the page Simulator
+                                                           # (06.12. – 21.12.2026 it was also under Einstellungen › Zusatzgeräte)
 TK_SUB_ICONS.update({"Buttons": "◉", "Guide": "?", "Morse & radio": "≋", "Remote access": "⇄"})
 _MZ_TK = {"lightsound": (("Buttons", "Charge LED"), ("Morse & radio", None)), "sys": (("Guide", "Device & help"),), "net": (("Remote access", None),)}
 for _g in TK_GROUPS:                                       # the window: the new sections in its groups (the window follows later, task «menue-fenster»)
@@ -72,7 +73,6 @@ _MZ_GRP = (
      '{sec: "Status LED", title: "Status LED & buttons", ic: "🔴"}, {sec: "Buttons", title: "Buttons", ic: "🔘"}, {sec: "Morse & radio", title: "Morse & radio", ic: "📡"}, '),
     ('{sec: "Device & help", title: "Device & help", ic: "🧭"}, ', '{sec: "Device & help", title: "Device & help", ic: "🧭"}, {sec: "Guide", title: "Guide", ic: "🧑‍🏫"}, '),
     ('{card: "wifi", sec: "Wi-Fi / hotspot", ic: "📶"}, ', '{card: "wifi", sec: "Wi-Fi / hotspot", ic: "📶"}, {sec: "Remote access", title: "Remote access", ic: "🌐"}, '),
-    ('{sec: "GPS module", ic: "🛰️"}, ', '{sec: "GPS module", ic: "🛰️"}, {sec: "Simulator", title: "Simulator", ic: "🧪"}, '),
 )
 for _a, _b in _MZ_GRP:
     if _a in WEB_PAGE and _b not in WEB_PAGE:

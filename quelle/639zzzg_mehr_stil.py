@@ -1675,11 +1675,6 @@ MS_TEXT_JS = r"""{
 "grp:mover",
 "d:mover",
 "mover"
-],
-[
-"sec:Simulator",
-"d:sim",
-"simconn"
 ]
 ]
 ],

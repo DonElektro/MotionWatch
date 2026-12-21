@@ -2040,8 +2040,7 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Storm warning",
     "sec:GPS module",
     "sec:Flipper Zero",
-    "grp:mover",
-    "sec:Simulator"
+    "grp:mover"
    ]
   },
   {
