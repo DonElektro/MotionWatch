@@ -143,16 +143,20 @@ html.mw-apple .ms-list section.mg.lkc{border:0;border-radius:12px;margin-top:10p
 html.mw-apple .ms-list .lkc .mgl{border-radius:0;background:transparent}
 html.mw-apple .ms-list .lkc details.lkm[open]>summary{border-bottom:.5px solid var(--line)}
 html.mw-apple .mgh{color:var(--txt)}
+html.mw-apple :is(.ms-list section.mg.lkc:has(>details.lkm[open]),.kmc:has(>details[open]),body[data-tab=settings] #hcard.lkc[open]){border-color:transparent!important;box-shadow:none!important}
+html.mw-apple :is(.ms-list .lkc details.lkm[open]>.mgl,.kmc>details[open]>.kmb,body[data-tab=settings] #hcard.lkc[open]>.kmb){margin:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+html.mw-apple :is(.ms-list .lkc details.lkm[open]>summary .lkt>.mgh,.kmc>details[open]>summary .mgh){color:var(--txt)!important}
 html.mw-apple section.mg>h2.mgh{font-size:20px;font-weight:700;letter-spacing:-.02em}
+html.mw-apple .mgl>.mi:not([hidden])~.mi{border-top:0!important}
 html.mw-apple .mgl>.mi{position:relative;border:0!important;background:transparent;min-height:50px;gap:14px;padding:8px 14px 8px 16px}
 html.mw-apple .mgl>.mi:not([hidden])~.mi:not([hidden])::before{content:"";position:absolute;top:0;right:0;left:60px;border-top:.5px solid var(--line);pointer-events:none}
 html.mw-apple .mgl>.mi:hover{background:rgba(127,127,135,.1)}html.mw-apple .mgl>.mi:active{background:rgba(127,127,135,.2)}
 html.mw-apple .mi b{font-weight:500;font-size:16px;letter-spacing:-.015em}
-html.mw-apple .mi small{color:var(--mut);font-size:13px}
-html.mw-apple .mi .ms-st{color:var(--mut);font-size:15px}
+html.mw-apple .mi small{color:var(--mut);font-size:13px;font-weight:400}
+html.mw-apple .mi .ms-st{color:var(--mut);font-size:14px;font-weight:400}
 html.mw-apple .mi .ms-st.on{color:var(--mut)}
 html.mw-apple .mi>.ar,html.mw-apple .mi .ar{color:var(--ap-chev);font-size:22px;font-weight:600}
-html.mw-apple :is(details.lkm,details.wk,details.g2-tt)>summary::after{content:"›"!important;color:var(--ap-chev);font-size:22px;font-weight:600;line-height:1;
+html.mw-apple :is(details.lkm,details.wk,details.g2-tt)>summary::after{content:"›"!important;color:var(--ap-chev)!important;font-size:22px;font-weight:600;line-height:1;
   display:inline-block;transition:transform .2s}
 html.mw-apple :is(details.lkm,details.wk,details.g2-tt)[open]>summary::after{transform:rotate(90deg)}
 /* 6. the symbols: today's emojis on a calm grey square, all the same size and aligned (variant «B») */
@@ -317,7 +321,14 @@ def st_selftest():
         "639zzzzzzzzzzzzzv: a page with its own style stays classic"
     css = re.sub(r"/\*.*?\*/", "", ST_CSS.split("\n", 1)[1].rsplit("</style>", 1)[0], flags=re.S)
     for rule in re.findall(r"([^{}]+)\{[^{}]*\}", css):
-        for s in [x.strip() for x in re.split(r",(?![^()]*\))", rule) if x.strip()]:
+        parts, depth, cur = [], 0, ""
+        for ch in rule:                                        # split at the commas outside of :is( … ) / :has( … )
+            depth += (ch == "(") - (ch == ")")
+            if ch == "," and depth == 0:
+                parts.append(cur); cur = ""
+            else:
+                cur += ch
+        for s in [x.strip() for x in parts + [cur] if x.strip()]:
             assert s.startswith("html.mw-apple") or s.startswith("#st-card") or s == ".ap-lt", "639zzzzzzzzzzzzzv: a rule for Classic: " + s
     assert "mw-stil" not in WEB_UI_LOCAL, "639zzzzzzzzzzzzzv: the style is for every device (web_ui)"
     assert any(it[0] == "#st-card" for _g, its in MS_PAGES.get("settings", []) for it in its), "639zzzzzzzzzzzzzv: row «Stil»"
