@@ -855,6 +855,24 @@ def ccf_clean_msgs(msgs):
     return n
 
 
+def ccf_think_bound(body):
+    """Claude 5.6 (21.12.2026): 400 «… bound to a different conversation» - system text, tools or an earlier message changed before a
+    thinking block that goes back (e.g. another tool version, a repaired history)"""
+    return "bound to a different conversation" in str(body or "").lower()
+
+
+def ccf_drop_think(msgs):
+    """ALL thinking blocks out of the history (never a part) -> how many; the answer goes on without the earlier reasoning"""
+    n = 0
+    for m in msgs:
+        if m.get("role") == "assistant" and isinstance(m.get("content"), list):
+            c2 = [b for b in m["content"] if not (isinstance(b, dict) and b.get("type") in ("thinking", "redacted_thinking"))]
+            if len(c2) != len(m["content"]):
+                n += len(m["content"]) - len(c2)
+                m["content"] = c2 or [{"type": "text", "text": "…"}]
+    return n
+
+
 # ---- pairs: every server tool call with its result in the SAME message, every tool_use with its tool_result next ------------------------
 CCX_FAMILY = {"code_execution": "code_execution", "bash_code_execution": "code_execution", "text_editor_code_execution": "code_execution",
               "web_search": "web_search", "web_fetch": "web_fetch"}
@@ -1094,6 +1112,9 @@ def _ccf_round(j, fmt):
             body = str(e.body or "")
             bm = j.get("body_more") or {}
             if e.status == 400 and not j["stop"]:
+                if fmt == "anthropic" and ccf_think_bound(body) and ccf_drop_think(j["messages"][fmt]):   # 5.6: once more without the
+                    log_event("sys", "Chat with Claude: earlier thinking no longer fits the conversation - left out, once more")   # old thinking
+                    continue
                 if ccx_missing_pair(body):                     # the history, not the tool: repair once (all code steps as text), again
                     if fixed:
                         raise RuntimeError(blinki_cloud_err(e.status, e.body, j.get("lang")))

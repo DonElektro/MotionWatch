@@ -82,6 +82,8 @@ SCRIPT = {   # keyword in the first user message -> rounds; a round = [("text", 
               [("srvres", {"type": "bash_code_execution_result", "stdout": "Woerter: 12", "stderr": "", "return_code": 0, "content": []}),
                ("tool", "backpack_list", {"path": ""})],
               [("text", "Fertig: plan.md hat 3 Zeilen und 12 Wörter.")]],
+    # Claude 5.6 (21.12.2026): 400 «bound to a different conversation» zu einem thinking-Block -> alle weg, noch einmal, Antwort kommt
+    "GEBUNDEN": [[("think",), ("tool", "backpack_read", {"path": "notizen/plan.md"})], [("text", "Gelesen trotz neuer Prüfung.")]],
 }
 
 
@@ -108,6 +110,7 @@ class Cloud:
     def __init__(self):
         self.reqs, self.files, self.deleted, self.uploads, self.pair_errors = [], {}, [], [], []
         self.refuse_new = False
+        self.bound = 0
         me = self
 
         class H(http.server.BaseHTTPRequestHandler):
@@ -160,6 +163,10 @@ class Cloud:
                 if pe:
                     me.pair_errors.append(pe)
                     return self.send_json(400, {"type": "error", "error": {"type": "invalid_request_error", "message": pe}})
+                if anth and "GEBUNDEN" in str(q) and any(x.get("type") == "thinking" for m in msgs if isinstance(m.get("content"), list) for x in m["content"]):
+                    me.bound += 1
+                    return self.send_json(400, {"type": "error", "error": {"type": "invalid_request_error",
+                                                "message": "messages.1.content.0: this thinking block is bound to a different conversation"}})
                 opened = [x for x in (msgs[-1].get("content") if msgs and msgs[-1].get("role") == "assistant" and isinstance(msgs[-1].get("content"), list) else [])
                           if x.get("type") == "server_tool_use"]
                 items = plan[min(rnd, len(plan) - 1)]
@@ -179,6 +186,10 @@ class Cloud:
                             ev({"type": "content_block_start", "index": i, "content_block": {"type": "text", "text": ""}})
                             for k in range(0, len(it[1]), 6):
                                 ev({"type": "content_block_delta", "index": i, "delta": {"type": "text_delta", "text": it[1][k:k + 6]}})
+                            ev({"type": "content_block_stop", "index": i}); i += 1
+                        elif it[0] == "think":
+                            ev({"type": "content_block_start", "index": i, "content_block": {"type": "thinking", "thinking": "", "signature": ""}})
+                            ev({"type": "content_block_delta", "index": i, "delta": {"type": "signature_delta", "signature": "sig56"}})
                             ev({"type": "content_block_stop", "index": i}); i += 1
                         elif it[0] in ("tool", "srv"):
                             tid = ("toolu_%d_%d" if it[0] == "tool" else "srvtoolu_%d_%d") % (rnd, i)
@@ -357,6 +368,12 @@ ok(cl.deleted == ["file_up1"], "eigener Upload nach der Antwort gelöscht: %s" %
 #      Vorher: Fortsetzung als zweite Assistenten-Nachricht = 400 «messages.N: `bash_code_execution` tool use … without a corresponding …»,
 #      MoveEye hielt das für «Code geht mit diesem Modell nicht», fiel zurück und brach mit dem 400 ab.
 ok(ns["ccf_write"]("notizen/plan.md", "# Plan\nZelt aufstellen\nFeuer machen\n")[0], "plan.md im Ordner")
+n0 = len(cl.reqs)
+j, e = ask("GEBUNDEN: lies plan.md")
+rq = [r for r in cl.reqs[n0:] if r["path"].endswith("/messages")]
+ok(j is not None and j["state"] == "done" and "Gelesen trotz neuer Prüfung" in j["text"] and not j["err"], "5.6: Antwort trotz «bound to a different conversation»: %r" % ((j or {}).get("err"),))
+ok(cl.bound == 1 and len(rq) == 3 and any(t.get("type") == "code_execution_20260521" for t in rq[-1]["body"].get("tools") or []),
+   "5.6: genau ein neuer Versuch ohne alte Denk-Blöcke, Werkzeuge bleiben: %d / %d" % (cl.bound, len(rq)))
 n0 = len(cl.reqs); cl.pair_errors.clear(); cl.deleted.clear()
 j, e = ask("PAARE: lies plan.md und zähle in der Sandbox")
 rq = [r for r in cl.reqs[n0:] if r["path"].endswith("/messages")]
