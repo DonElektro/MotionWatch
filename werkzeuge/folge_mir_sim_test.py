@@ -16,6 +16,8 @@ Last kommen wie im Betrieb aus «mover_pose».
   4. Last: 80 kg mit dem heutigen Motor – an einer Steigung steht er («stall» -> Halt); mit dem starken Motor fährt er.
      (Kommt der Weg an keiner Steigung vorbei, steht im Bericht «Steigung nicht getroffen» – die Rechnung selbst prüft
      werkzeuge/folge_mir_test.gd.)
+  5. die echte Kette in diesem Prozess: fm_start, _fm_loop, mover_drive, MoverControl (Rampe, Totmann), SimLink – nur das
+     Kamerabild (Personen-Erkennung) ist durch die Wahrheit ersetzt
 
   python3 werkzeuge/folge_mir_sim_test.py --sim http://127.0.0.1:9461 [--datei webcam_bewegung_X_Y_Z.py]
 """
@@ -231,12 +233,48 @@ def main():
         print("  Neigung:", [round(float(e["mp"].get("pitch") or 0)) for e in log5][::5])
         print(f"  Steigung nicht getroffen (grösste Neigung {max(pitches) if pitches else 0:.1f}°) – Rechnung: folge_mir_test.gd")
     S.ctl({"action": "folge_test", "do": "last", "kg": 0, "motor": "heute"})
+
+    print("5. die echte Kette: fm_start -> _fm_loop -> mover_drive -> MoverControl -> SimLink -> Simulator -> mover_pose")
+    S.ctl({"action": "set", "id": "mover_on", "value": False})
+    S.ctl({"action": "set", "id": "mover_on", "value": True})
+    S.ctl({"action": "folge_test", "do": "weg"})
+    CFG, FM = ns["CFG"], ns["FM"]
+    CFG.update(sim_on=True, sim_url=a.sim, detection_on=True, ai_enabled=True, fm_dist=3.0, fm_vehicle="mover", fm_night=False, mover_mode="auto",
+               servo_estop=False, armed=True)
+    ns["save_settings"] = lambda *x, **k: None
+    ns["MOVERCTL"] = ns["MoverControl"]()
+    ns["SimLink"]()
+    t0 = time.time()
+    while time.time() - t0 < 60 and not (ns["SIM"].get("ok") and ns["MOVER"].get("avail") and ns["SIM"].get("mover_pose")):
+        time.sleep(0.3)
+    ok(ns["MOVER"].get("avail"), f"MoveEye ist mit dem Simulator verbunden und kennt den Mover ({ns['SIM'].get('msg')})")
+    way = [list(p_) for p_ in VARIANTEN[vi][:3]]
+    S.ctl({"action": "folge_test", "do": "gehe", "pts": way, "v": 1.0})
+    st, err = ns["fm_start"]("Test")
+    ok(st, f"fm_start ({err})")
+    t0, you, rov, w = time.time(), [], [], {}
+    while time.time() - t0 < 120:
+        w = S.ctl({"action": "folge_test", "do": "wahr"})
+        if w.get("rel"):                                 # (instead of the picture: what _fm_frame would set)
+            FM["obs"], FM["obs_t"] = tuple(w["rel"]), time.time()
+            you.append(tuple(w["you"])); rov.append((w["pose"]["x"], w["pose"]["y"]))
+        if w.get("walk_done") and FM["state"] == "wait":
+            break
+        time.sleep(0.1)
+    gap = (w.get("rel") or [0, 99])[1]
+    far = max(seg_dist(q, [(0.0, 0.0)] + you) for q in rov)
+    ok(FM["state"] == "wait" and 2.0 <= gap <= 4.5, f"der Rover ist nachgefahren und wartet ({FM['state']}, {gap} m)")
+    ok(far < 1.5, f"auf deiner Spur ({far:.2f} m daneben)")
+    ok(w.get("follow", {}).get("on") is True, "der Simulator bekommt «follow»")
+    ns["fm_stop"]("Test")
+    CFG["sim_on"] = False
     S.ctl({"action": "set", "id": "mover_on", "value": False})
     print()
     if FEHLER:
-        print("FEHLER (%d): %s" % (len(FEHLER), " | ".join(FEHLER)))
-        sys.exit(1)
-    print("Folge-mir-Simulator-Test OK")
+        print("FEHLER (%d): %s" % (len(FEHLER), " | ".join(FEHLER)), flush=True)
+        os._exit(1)
+    print("Folge-mir-Simulator-Test OK", flush=True)
+    os._exit(0)                                          # (threads of the program in this process)
 
 
 if __name__ == "__main__":
