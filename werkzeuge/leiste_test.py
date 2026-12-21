@@ -277,14 +277,14 @@ def main():
                 # 2. the toggle
                 pg.goto(base + "/settings", wait_until="domcontentloaded"); pg.wait_for_timeout(2500)
                 l = pg.evaluate(LAGE)
-                pruef(l["host"] == "subnav" and l["find"] and l["mode"] and "Experte" in l["mode"] and l["pressed"] == "true",
+                pruef(l["host"] == "subnav" and l["find"] and l["mode"] and l["mlabel"] == "Experte: an" and l["pressed"] == "true",   # 5.17: only 🎓 shows, the state in aria-label
                       "%s Einstellungen: «🎓 Experte» neben 🔍, aria-pressed=true (%s)" % (name, l))
                 with pg.expect_navigation(timeout=20000):
                     pg.click("#mwb-mode")
                 pg.wait_for_timeout(2500)
                 l = pg.evaluate(LAGE)
                 sv = json.loads(get("/api/ui_simple?page=settings")).get("on")
-                pruef(l["mode"] == "Einfach" and l["pressed"] == "false" and sv is True, "%s: ein Tipp = «Einfach» (gespeichert: %s)" % (name, sv))
+                pruef(l["mlabel"] == "Experte: aus" and l["pressed"] == "false" and sv is True, "%s: ein Tipp = «Einfach» (gespeichert: %s)" % (name, sv))
                 with pg.expect_navigation(timeout=20000):
                     pg.click("#mwb-mode")
                 pg.wait_for_timeout(2500)

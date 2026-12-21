@@ -107,6 +107,12 @@ header>.chips>#mwbar{order:99}
 .hdr-ctl>#mwbar.inctl>.mwb-mt{min-width:44px;width:44px;height:44px;min-height:44px!important;margin:0;justify-content:center;padding:0;font-size:1.05rem;box-sizing:border-box}
 .hdr-ctl>#mwbar.inctl>.mwb-mt:not(.is){opacity:.55}
 #mwbar #ms-find{margin-left:0}
+/* 5.17 (Besitzer 21.12.2026, Variante A): the tools compact everywhere - 🎓 without the word (strong + blue ring = Expert on, faint = off),
+   «⇕» and «🔍» the same small round buttons; the sub-tabs get the room */
+#mwbar>.mwb-mt .l{display:none}#mwbar>.mwb-mt .ic{display:inline!important}
+#mwbar>.mwb-mt,#mwbar .mwb-vbtn,#mwbar>#ms-find{min-width:2.4rem;width:2.4rem;height:2.4rem;min-height:2.4rem;padding:0!important;border-radius:99px;justify-content:center;display:inline-flex;align-items:center;font-size:1.05rem;box-sizing:border-box}
+#mwbar>.mwb-mt.is{border:2px solid var(--acc)!important;background:color-mix(in srgb,var(--acc) 22%,transparent)}
+#mwbar>.mwb-mt:not(.is) .ic{opacity:.45}
 .mwb-icons .mwb-seg{display:flex;border:1px solid var(--line);border-radius:.6rem;overflow:hidden;background:var(--field);margin:.4rem 0}
 .mwb-icons .mwb-seg button{flex:1;min-height:2.75rem;background:none;color:var(--mut);border:0;border-radius:0;font-weight:600}
 .mwb-icons .mwb-seg button+button{border-left:1px solid var(--line)}.mwb-icons .mwb-seg button.on{background:var(--acc);color:#fff}
@@ -146,6 +152,7 @@ header>.chips>#mwbar{order:99}
 /* touch screens: every button of the bar and the header grips at least 44 px high (Klar stage 1) */
 @media(pointer:coarse),(max-width:760px){
   #mwbar>.mwb-mt,#mwbar .mwb-vbtn{min-height:44px}
+  #mwbar>.mwb-mt,#mwbar .mwb-vbtn,#mwbar>#ms-find{width:44px;min-width:44px;height:44px}
   .mwb-grip{min-height:44px;min-width:40px;justify-content:center}
 }
 /* the phone: the tabs 44 px high, text in the middle */
@@ -389,7 +396,8 @@ MWB_JS = r"""<script>
   function setSimple(v) { if (!pageKey() || v === SIMPLE) return; SIMPLE = v; paintSimple(); const p = P();
     if (typeof p.simple === "function") return p.simple(v);
     post("/api/ui_simple", {on: v, page: pageKey()}).then(() => location.reload()); }
-  mt.onclick = () => setSimple(!SIMPLE);
+  mt.onclick = () => { setSimple(!SIMPLE);   // 5.17: only the symbol is left - say briefly what happened
+    try { if (typeof toast === "function") toast(tr("Expert") + " " + (SIMPLE ? tr("off") : tr("on"))); } catch (e) {} };
   // symbols coloured / plain (per device, like before: mw-icons + body.icplain)
   function paintIc() { const pl = lsg("mw-icons", "color") === "plain"; bC.classList.toggle("on", !pl); bP.classList.toggle("on", pl); B.classList.toggle("icplain", pl);
     bC.setAttribute("aria-pressed", pl ? "false" : "true"); bP.setAttribute("aria-pressed", pl ? "true" : "false"); }

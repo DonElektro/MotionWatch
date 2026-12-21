@@ -9,11 +9,11 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 380 | 14 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 134 | 53 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 381 | 14 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 134 | 54 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 24 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 81 | 27 |
-| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 46 | 23 |
+| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 47 | 24 |
 | [push](#thema-push) – Meldungen / Push | 16 | 8 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 17 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 380 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 381 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -291,6 +291,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/ruhig_zeigen_test.py` (Gruppe rechte) – MoveEye 5.1.1 Seiten ruhig zeigen (Teil 639zzzzzzzzzzz, Besitzer 17.12.2026 13:44): <style id=mw-bau-css> zuerst in <head>; /settings /prot…
 - `werkzeuge/seiten_tempo_test.py` (Gruppe rechte) – Seiten-Tempo (Besitzer 18.12.2026 19:10; Teile 530 / 540 / 639o / 639zzzg / 639zzze): /api/schema im Mittel unter 120 ms (web_texts einmal…
 - `werkzeuge/ueber_moveeye_test.py` (Gruppe rechte) – «Über MoveEye» (Teil 584 / 622, MoveEye 4.97.1, Besitzer 15.12.2026 18:36): Kachel «Versionen in der Änderungsliste» = verschiedene Version…
+- `werkzeuge/led_punkte_test.py` (Gruppe kern-6) – LED-Farbpunkte (Teil 639zzzzzzzzzzzzzw, Besitzer 21.12.2026): 21 Farbauswahlen mit Punkt + Blinkmuster, «aus» = Ring; Leiste kompakt (🎓 ohn…
 
 ## Thema fenster
 
@@ -467,7 +468,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema erkennung):
 
 Akku, Servos, Licht, LEDs, Netz, Transport
 
-Teile (46):
+Teile (47):
 
 - `042_geraete_fernzugriff.py` – Vertrauenswürdige Geräte aufräumen (umbenennen, Doppelte zusammenfassen nach Bestätigung – ab 4.97.1 eine Vorschlags-Karte pro Benutzer + Geräteart,… · Einstieg: trust_api() (Route /api/trusted in 550; merge / nomerge mit «ids» ab 4.97.1), trust_suggestions(), remote_seen_req() (b…
 - `074_servo_diagnose.py` – Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstunden, gefahrene Grad und Bewegungen pro Achse, Wartungshinweise, Expo… · Einstieg: servo_diag_clear_faults(), servo_diag_service_done(), servo_diag_state()
@@ -515,6 +516,7 @@ Teile (46):
 - `639zzzzzzzzzzv_servo_typ.py` – Servo-Typ pro Achse (Besitzer 13.12.2026) – Vorlagen «MG90S / SG90 180°» (Standard, wie bisher), «FeeTech FT90M 280°» (1000–2000 µs) und «eigener» (D… · Einstieg: servo_spec() / servo_half() (290, die Umrechnung), Hardware._us() (080), _tcp_639zzzzzzzzzzv() (TEXT_CHOICE_HOOKS), _um…
 - `639zzzzzzzzzzw_wetter.py` – «⛅ Wetter» (Besitzer 13.12.2026) – Wetterkarten (Regenradar, Satellit / Wolken, Wind animiert, Vorhersage als Grafik) mit Zeitleiste und Vorschaubild… · Einstieg: _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST, ?wind= / ?temp=), /wetter/bild/<key>/<kind>/<nam…
 - `639zzzzzzzzzzzzzv_stil_apple.py` – wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte · Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung & Sprac…
+- `639zzzzzzzzzzzzzw_led_punkte.py` – Farbauswahl der LEDs mit Farbpunkt und Blinkmuster (Besitzer 21.12.2026, Variante B) – in den · Einstieg: _pf_ledpunkte() (PAGE_FILTERS), LPK_JS, LPK_MUSTER, lpk_tx()
 
 Tests (`werkzeuge/ci_tests.txt`, Thema hardware):
 
@@ -541,6 +543,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema hardware):
 - `werkzeuge/rucksack_smb_test.py` (Gruppe daten-3) – Digitaler Rucksack im Netzwerk (SMB): ab Werk aus, nur Admin, Passwort nie in Protokoll / Einstellungen / Export, Samba-Datei (kein Gast, S…
 - `werkzeuge/apple_home_test.py` (Gruppe daten-3) – Apple Home (Homebridge): ab Werk aus, nur Admin sieht Code / QR, config.json (RTSP, Bewegung nur lokal, keine PIN, 600 über stdin), Schlüss…
 - `werkzeuge/kamera_assistent_test.py` (Gruppe live-3) – «🎥 Kamera-Assistent» (Teil 639zzzzzzzzzzzzzi) mit künstlicher Welt (MW_KASSIST_TEST): Kopf richtungsrichtig, geglättet, Tempo-Grenze, Totzo…
+- `werkzeuge/led_punkte_test.py` (Gruppe kern-6) – LED-Farbpunkte (Teil 639zzzzzzzzzzzzzw, Besitzer 21.12.2026): 21 Farbauswahlen mit Punkt + Blinkmuster, «aus» = Ring; Leiste kompakt (🎓 ohn…
 
 ## Thema push
 
