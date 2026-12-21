@@ -1518,13 +1518,13 @@ Web-Seite «Zeitleiste» (Reiter Verlauf) – eine Nacht auf einer Zeitachse, da
 ### `525_web_mehr_seite.py` · 112 Zeilen
 Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, Almanach, Rückmeldung.
 - Einstieg (Kopf): MORE_PAGE, more_page(), main_tab_page()
-- Entscheide (Kopf): «Tipps & Tricks» und «Gehtest» weg von Live (Besitzer 30.11.2026); «Einrichtung» und «Werkseinstellungen» nach Einstellungen → System & Updates (Besitzer, 3.88 Klar Stufe 1)
+- Entscheide (Kopf): «Tipps & Tricks» und «Gehtest» weg von Live (Besitzer 30.11.2026); Verweis «Gehtest» weg aus Mehr (Besitzer 21.12.2026, nur noch Einst. › Erkennung); «Einrichtung» und «Werkseinstellungen» nach Einstellungen → System & Updates (Besitzer, 3.88 Klar Stufe 1)
 - Funktionen: `more_page`, `main_tab_page`
 - nutzt: 639zzzb_klar (more_grouped)
 - genutzt von: 2 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 5009 Zeilen
+### `530_web_hauptseite.py` · 5011 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady), Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1) 5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs- bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator- Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll (wichtig)» (Protokoll bleibt unter Verlauf › Log), Chip «⛺ Camping / Schutz», Live «⚙ Einstellungen» unter dem Stick (#set-foot); «◫ Ansicht der Live-Seite …» bleibt; «Schnell» nur mit Inhalt
@@ -3400,7 +3400,7 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/morse_fenster_test.py`, `werkzeuge/morse_test.py`, `werkzeuge/nachtsicht_test.py` · Selbsttest `morse_selftest`
 
-### `639zzzb_klar.py` · 274 Zeilen
+### `639zzzb_klar.py` · 276 Zeilen
 Design «Klar», Etappe 1 (Besitzer 13.11.2026) – Texte der Etappe in fünf Sprachen, «Mehr» in Gruppen (Unterwegs · Spielen · Fragen & Assistenten · Hilfe & Drucken · Werkzeuge & Gerät), Statuszeile im Live-Bild übersetzt.
 - Einstieg (Kopf): _HX_KLAR, more_grouped(), MORE_GROUPS, hud_tr(); «Unterwegs»-Reihenfolge: UNTERWEGS_ORDER, unterwegs_order(), more_travel_sorted() (CFG more_travel_order)
 - Entscheide (Kopf): Design «Klar», Etappe 1 (Besitzer 13.11.2026); Menü-Umbau Web: Gruppe «Fragen & Assistenten» in «Mehr» (Besitzer 06.12.2026); «Unterwegs» ab Werk 1 Rucksack, 2 Karte, 3 Wetter, 4 Claude, 5 Radio, 6 Bauen, 7 Almanach, 8 Morse, 9 Tour-Video, vom Administrator verschiebbar (Besitzer 20.12.2026)
@@ -3456,10 +3456,10 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `funk_selftest`
 
-### `639zzzg_mehr_stil.py` · 2803 Zeilen
+### `639zzzg_mehr_stil.py` · 2778 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
 - Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: paint() liest erst alle Zeilen, schreibt dann); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
-- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
+- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen) Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026)
 - Funktionen: `ms_tx`, `_sk_tv_de`, `_pf_639zzzg`, `ms_selftest`, `_mst`, `_ms_tk_servo`, `_ms_tk_batt`, `_ms_tk_updates`, `_ms_tk_push`, `ms_tk_title`, `ms_tk_state`, `_ms_tk_rows`, `_ms_fill`, `_ms_paint`, `_ms_tick`, `_ms_go`, `_ms_tk_search`, `_ms_tk_tab`
 - trägt ein: `PAGE_FILTERS` ← `_pf_639zzzg`
 - nutzt: 130_scharf_profile_modi (simple_hidden); 570_fenster (tk_icons)
@@ -3491,7 +3491,7 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - Themen (CI): hardware, programm, web
 - Tests: `werkzeuge/homepage_test.py`, `werkzeuge/hp_nur_text_test.py`, `werkzeuge/mikrofon_info_test.py`, `werkzeuge/roboter_web_browser_test.py` · Selbsttest `homepage_selftest` (639zzzh_homepage), `mic_info_selftest`
 
-### `639zzzi_favoriten.py` · 590 Zeilen
+### `639zzzi_favoriten.py` · 598 Zeilen
 «★ Favoriten» (Besitzer 2026-11) – ein eigener Reiter mit Kacheln: Seiten, Aktionen, Schalter und Spiele, pro Benutzer gemerkt.
 - Einstieg (Kopf): _639zzzi_favoriten_routes() (ROUTE_HOOKS: /fav, /api/fav/game (POST), /api/fav (POST)), _pf_639zzzi() (PAGE_FILTERS), fav_user(), fav_clean(), fav_get(), _um_639zzzi() (CFG_MIGRATIONS: Symbole 🎒 Rucksack / 📋 Packlisten, fav_icon_mig())
 - Entscheide (Kopf): Symbol «Digitaler Rucksack» 🎒 statt 📁, Packlisten 📋 statt 🎒 (Besitzer 20.12.2026)
@@ -3502,7 +3502,7 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzi_favoriten_routes`, `PAGE_FILTERS` ← `_pf_639zzzi`, `CFG_MIGRATIONS` ← `_um_639zzzi`
 - nutzt: 320_spielecke (games_all_open, party_act, party_bump, party_on); 135_schutz (protect_disarm, protect_set, protect_status); 110_netz_wlan (page_address); 470_web_simulatorseite (nav_html); 525_web_mehr_seite (main_tab_page); 639r_meine_ansicht (ansicht_user); 639zzzg_mehr_stil (ms_tx)
 - Themen (CI): programm, web
-- Tests: `werkzeuge/favoriten_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `fav_selftest`, `mfsk_selftest` (639zzzi_mehrton)
+- Tests: `werkzeuge/favoriten_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `fav_selftest`, `mfsk_selftest` (639zzzi_mehrton)
 
 ### `639zzzi_mehrton.py` · 860 Zeilen
 «Mehrton» (MFSK) als dritter Weg neben Morse und «Eigenes Protokoll (2 Töne)» – nur über den Ton: Vorlagen 4 / 8 / 16 Töne und ein Baukasten, Rahmen (Vorspann, Kopf, Nutzdaten, CRC-16), Fehlerkorrektur aus / leicht / stark (Faltungscode K=7 mit Viterbi, weiche Entscheidungen, Verschachtelung), Schlüssel wie V2 auf Bytes; dieselbe Rechnung auf der Seite «Handy-Funkgerät» (Block MFSK in FUNK_PAGE).
@@ -3515,7 +3515,7 @@ kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 202
 - nutzt: 639zzz_morse (morse_beep_chunks, morse_do, morse_may, morse_on …); 639zzzf_funk (funk_audio_pcm, funk_audio_read, funk_file_msg, funk_help_add …)
 - genutzt von: 2 Teilen
 - Themen (CI): medien, programm
-- Tests: `werkzeuge/favoriten_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `fav_selftest` (639zzzi_favoriten), `mfsk_selftest`
+- Tests: `werkzeuge/favoriten_test.py`, `werkzeuge/funk_test.py`, `werkzeuge/menue_gruppen_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `fav_selftest` (639zzzi_favoriten), `mfsk_selftest`
 
 ### `639zzzl_lupe.py` · 1443 Zeilen
 «🔍 Lupe» im Live-Bild – nur das Bild vergrössern (nicht die Seite): Rahmen ziehen, mit zwei Fingern zoomen, mit einem Finger verschieben, Doppeltipp = ganzes Bild; der vergrösserte Bereich kommt scharf aus der vollen Auflösung der Kamera (Pi-Kamera: Sensor-Standbild), Privatsphäre-Zonen bleiben schwarz; mit Kopf-Recht dreht der Kopf den Bereich in die Mitte, der Ausschnitt folgt dem Ort.
@@ -4915,14 +4915,14 @@ Netzwerk-Kamera löschen = überall weg (Besitzer 20.12.2026: gelöschte Netzwer
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/kamerawahl_test.py`, `werkzeuge/live_sauber_test.py`, `werkzeuge/netzkamera_loeschen_test.py`, `werkzeuge/sim_kamera_zurueck_test.py` · Selbsttest `ipcam_forget_selftest`
 
-### `639zzzzzzzzzzzzzu_unterwegs.py` · 271 Zeilen
+### `639zzzzzzzzzzzzzu_unterwegs.py` · 305 Zeilen
 «Unterwegs» selbst ordnen (Besitzer 20.12.2026) – unter Mehr › «Unterwegs» der Knopf «✎ Reihenfolge» (nur Administrator): bei jedem Eintrag ↑ ↓, «Fertig» speichert, «Zurücksetzen» stellt ab Werk her, × bricht ab; gespeichert pro Gerät (CFG more_travel_order, für alle gleich).
-- Einstieg (Kopf): unterwegs_merge(), unterwegs_set() (POST /api/more/order, ROUTE_HOOKS), _ra_639zzzzzzzzzzzzzu (ROLE_HOOKS: nur Administrator), _pf_mo() (PAGE_FILTERS: Reiter «more», nur Administrator), MO_JS / MO_CSS; die Reihenfolge selbst: 639zzzb (UNTERWEGS_ORDER, unterwegs_order(), more_travel_sorted())
-- Entscheide (Kopf): (Besitzer 20.12.2026, Codewort) «Unterwegs» ab Werk: 1 Digitaler Rucksack, 2 Karte, 3 Wetter, 4 Chatten mit Claude, 5 Radio, 6 Bauen, 7 Almanach, 8 Morse-Modus, 9 Tour-Video. Neu selbst verschiebbar: Knopf «✎ Reihenfolge» → bei jedem Eintrag ↑ ↓ (kein Ziehen), «Fertig» speichert, «Zurücksetzen» stellt ab Werk her. Gespeichert pro Gerät in CFG (für alle gleich), ändern nur Administrator. Einträge, die nicht sichtbar sind (Rechte / abgeschaltet), bleiben in der Reihenfolge erhalten; neue künftige Einträge kommen ans Ende.
-- Funktionen: `unterwegs_merge`, `unterwegs_set`, `_ra_639zzzzzzzzzzzzzu`, `_639zzzzzzzzzzzzzu_routes`, `_pf_mo`, `_help_mo`, `mo_selftest`
+- Einstieg (Kopf): unterwegs_merge(), unterwegs_set() (POST /api/more/order, ROUTE_HOOKS), _ra_639zzzzzzzzzzzzzu (ROLE_HOOKS: nur Administrator), _pf_mo() (PAGE_FILTERS: Reiter «more», nur Administrator), MO_JS / MO_CSS; zweite Einträge CC2_MORE_ROW / GEH2_MORE_ROW (5.18.0); die Reihenfolge selbst: 639zzzb (UNTERWEGS_ORDER, unterwegs_order(), more_travel_sorted())
+- Entscheide (Kopf): (Besitzer 20.12.2026, Codewort) «Unterwegs» ab Werk: 1 Digitaler Rucksack, 2 Karte, 3 Wetter, 4 Chatten mit Claude, 5 Radio, 6 Bauen, 7 Almanach, 8 Morse-Modus, 9 Tour-Video. Neu selbst verschiebbar: Knopf «✎ Reihenfolge» → bei jedem Eintrag ↑ ↓ (kein Ziehen), «Fertig» speichert, «Zurücksetzen» stellt ab Werk her. Gespeichert pro Gerät in CFG (für alle gleich), ändern nur Administrator. Einträge, die nicht sichtbar sind (Rechte / abgeschaltet), bleiben in der Reihenfolge erhalten; neue künftige Einträge kommen ans Ende. (Besitzer 21.12.2026, 18:08) «Chatten mit Claude» und «Bauen» bleiben in «Unterwegs»; je ein zweiter Eintrag (Link) in «Fragen & Hilfe» bzw. «Bauen & Teilen» (eigene id, Adresse mit «?von=…», nicht in «✎ Reihenfolge»).
+- Funktionen: `unterwegs_merge`, `unterwegs_set`, `_ra_639zzzzzzzzzzzzzu`, `_639zzzzzzzzzzzzzu_routes`, `_mo_second`, `_pf_mo`, `_help_mo`, `mo_selftest`
 - Routen: `/api/more/order (POST)`
 - trägt ein: `ROLE_HOOKS` ← `_ra_639zzzzzzzzzzzzzu`, `ROUTE_HOOKS` ← `_639zzzzzzzzzzzzzu_routes`, `PAGE_FILTERS` ← `_pf_mo`
-- nutzt: 639zzp_qr_karten (qrk_admin_ok); 639zzzb_klar (unterwegs_order)
+- nutzt: 639zzzb_klar (more_grouped, more_item_key, unterwegs_order); 639zzp_qr_karten (qrk_admin_ok)
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `mo_selftest`
 

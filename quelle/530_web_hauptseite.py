@@ -4360,9 +4360,11 @@ async function healthLoad() {
     if (x.link) { const a = el("a", "", "📖 " + t("Manual")); a.href = x.link; a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "display:inline-block;margin-top:4px;font-size:13px"; b.appendChild(a); }
     r.append(d, b); L.appendChild(r); });
 }
-function healthOpen() { const c = $("#hcard"); if (!c) return; let p = c; while (p) { if (p.tagName === "DETAILS") p.open = true; p = p.parentElement; }
+// 5.18.0: on Schutz the card is put aside (639zzzg #ms-hide, no row there since 21.12.2026) - 🩺 opens it in Einstellungen
+function healthOpen() { const c = $("#hcard"); if (!c) return; if (c.closest("#ms-hide") && document.body.dataset.tab !== "settings") { location.href = "/settings?health=1"; return; } let p = c; while (p) { if (p.tagName === "DETAILS") p.open = true; p = p.parentElement; }
   healthLoad(); c.scrollIntoView({behavior: "smooth", block: "start"}); }
 (function () { const c = document.getElementById("hcard"); if (!c) return;
+  if (/[?&]health=1\b/.test(location.search)) setTimeout(healthOpen, 1200);              // 5.18.0: from 🩺 on Schutz / an old favourite
   c.addEventListener("toggle", () => { if (c.open) healthLoad(); });
   setInterval(() => { if (c.open && !document.hidden) healthLoad(); }, 15000); })();
 async function prAutostart(on) {

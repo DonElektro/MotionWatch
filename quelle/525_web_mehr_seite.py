@@ -4,7 +4,7 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: –
-#@ Entscheide: «Tipps & Tricks» und «Gehtest» weg von Live (Besitzer 30.11.2026); «Einrichtung» und «Werkseinstellungen» nach Einstellungen → System & Updates (Besitzer,
+#@ Entscheide: «Tipps & Tricks» und «Gehtest» weg von Live (Besitzer 30.11.2026); Verweis «Gehtest» weg aus Mehr (Besitzer 21.12.2026, nur noch Einst. › Erkennung); «Einrichtung» und «Werkseinstellungen» nach Einstellungen → System & Updates (Besitzer,
 #@   3.88 Klar Stufe 1)
 # ----------------------------------------------------------------------------
 # 2.98.0: the sixth tab. Everything that is not live picture, protection, history, settings or simulator - one tap away.
@@ -37,7 +37,7 @@ main{padding:16px;max-width:720px;margin:0 auto}
   <a class="mi" href="/help"><i>📖</i><span><b data-i18n="Manual">Manual</b><small data-i18n="Everything explained, with search">Everything explained, with search</small></span><span class="ar">›</span></a>
   <!-- 30.11.2026 (owner): «Tipps & Tricks» and «Gehtest» moved from the bottom of Live: the tips under the «?» of Live, the walk test under Einstellungen › Erkennung -->
   <a class="mi" href="/?tips=1" id="m-tips"><i>💡</i><span><b data-i18n="Tips & tricks">Tips & tricks</b><small data-i18n="Short help for the live page">Short help for the live page</small></span><span class="ar">›</span></a>
-  <a class="mi" href="/settings#s=%23wt-card" id="m-walk"><i>🚶</i><span><b data-i18n="Walk test">Walk test</b><small data-i18n="→ Settings › Detection">→ Settings › Detection</small></span><span class="ar">›</span></a>
+  <!-- 5.18.0 (Besitzer 21.12.2026): der Verweis «Gehtest» ist weg - der Gehtest selbst steht unter Einstellungen › Erkennung -->
   <a class="mi" href="/quick"><i>📄</i><span><b data-i18n="Quick guide (1 page)">Quick guide (1 page)</b><small data-i18n="to print, with the QR codes">to print, with the QR codes</small></span><span class="ar">›</span></a>
   <a class="mi" href="/party"><i>🎲</i><span><b data-i18n="Game corner">Game corner</b><small data-i18n="Quiz, werewolf, connect four … for the campfire">Quiz, werewolf, connect four … for the campfire</small></span><span class="ar">›</span></a>
   <a class="mi" href="/tools"><i>🧰</i><span><b data-i18n="Tools">Tools</b><small data-i18n="Network test, diagnosis and more">Network test, diagnosis and more</small></span><span class="ar">›</span></a>
