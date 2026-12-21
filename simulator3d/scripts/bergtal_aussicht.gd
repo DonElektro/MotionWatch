@@ -155,8 +155,10 @@ static func labor_sprung(main, schon_geladen := false) -> bool:
 		return false
 	if not ex.person_on() and not ex.frei_erkunden():
 		return false
-	var HL = preload("res://scripts/hoehle_labor.gd")
-	var vor: Vector2 = HL.EINGANG - HL.RICHTUNG * 8.0          # 8 m vor der Platte, auf dem Vorplatz
+	var hl = ex.get_node_or_null("hoehle_labor")                # (kein preload: das Web-Paket «Grossvater» kennt die Höhle nicht)
+	if hl == null:
+		return false
+	var vor: Vector2 = hl.tal_xz(-8.0, 0.0)                    # 8 m vor der Platte, auf dem Vorplatz
 	ex.person.place(bt.WG(vor.x, vor.y, 0.0))
 	main.start_info = T.t("Sprung: %s") % T.t("Laboreingang")
 	return true
