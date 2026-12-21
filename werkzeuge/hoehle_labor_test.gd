@@ -20,6 +20,8 @@ extends SceneTree
 ##  10. Anzeige: solange der Roboter gesteuert wird, sind die Leiste oben («Erkunden») und der Stick «Mover fahren» weg (auf
 ##      Touch bleibt der Stick: er lenkt den Roboter), danach wieder wie vorher; das Auswahl-Fenster verdeckt «Camp» nicht.
 ##  11. Reifenspuren: nur aus der Nähe gezeichnet (SPUR_SICHT ≤ 15 m), schwach (kein heller Kiesweg).
+##  12. (21.12.2026) Fels am Eingang dunkler (wie der Hang) und rauer; beim Roboter-Steuern auch Kompass, «Nicht im Bild von
+##      MoveEye» und «Hund steuern» ausgeblendet, danach wie vorher.
 ## Ende: «Höhle-Labor-Test OK» oder «SCRIPT ERROR: Höhle-Labor-Test: …» (Exit-Code 0 / 1).
 
 const Bt = preload("res://scripts/bergtal.gd")
@@ -29,6 +31,7 @@ const HL = preload("res://scripts/hoehle_labor.gd")
 
 var main
 var errs := []
+var vorher := {}
 var n_ok := 0
 
 
@@ -154,6 +157,31 @@ func _camp_frei(hl, p) -> bool:
 	return frei
 
 
+func _anzeigen(p) -> Dictionary:
+	"""compass, «Nicht im Bild» (eye), «Hund steuern»: visible now?"""
+	var d := {}
+	if p.get("sachen") != null and p.sachen.get("_kompass") != null:
+		d["kompass"] = (p.sachen._kompass as Control).visible
+	if p.get("begleiter") != null and p.begleiter.get("auge") != null:
+		d["auge"] = (p.begleiter.auge as Control).visible
+	if p.get("hund") != null and p.hund.get("_bar") != null:
+		d["hund"] = (p.hund._bar as Control).visible
+	return d
+
+
+func _fels_pruefen(hl) -> void:
+	"""12. the rock of the entrance: darker than the old grey gneiss, like the slope"""
+	var n := 0
+	var hell := 0
+	for c in hl.holder.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).material_override is StandardMaterial3D and (c as MeshInstance3D).mesh is ArrayMesh:
+			var col: Color = ((c as MeshInstance3D).material_override as StandardMaterial3D).albedo_color
+			n += 1
+			if col.get_luminance() >= Color("7c7a74").get_luminance() - 0.05:
+				hell += 1
+	ok("Fels am Eingang dunkler wie der Hang (%d Brocken, %d zu hell)" % [n, hell], n >= 6 and hell == 0)
+
+
 func _spuren_pruefen(hl) -> void:
 	"""11. the tyre tracks: drawn only from close, faint"""
 	ok("Reifenspuren: nur bis %.0f m gezeichnet" % HL.SPUR_SICHT, HL.SPUR_SICHT <= 15.0)
@@ -200,6 +228,10 @@ func _run() -> void:
 	ok("nah: Felsriegel gebaut", await _bis(func(): return bool(hl.info()["gebaut"]), 10.0))
 	ok("Platte zu, Figur draussen", float(hl.platte) == 0.0 and not hl.figur_drin)
 	_spuren_pruefen(hl)
+	_fels_pruefen(hl)
+	await wait(0.4)
+	vorher = _anzeigen(p)
+	print("  Anzeigen vorher: ", vorher)
 	# heading into the hill
 	var into: Vector3 = b.W(Vector3(HL.EINGANG.x + HL.RICHTUNG.x, y0, HL.EINGANG.y + HL.RICHTUNG.y)) - b.W(Vector3(HL.EINGANG.x, y0, HL.EINGANG.y))
 	var hd := atan2(-into.x, -into.z)
@@ -275,6 +307,8 @@ func _run() -> void:
 	var pad = main.get("rover_pad")
 	ok("Leiste oben («Erkunden») ausgeblendet", not ex.visible)
 	ok("Stick «Mover fahren» ausgeblendet", pad == null or not pad.visible)
+	var jetzt := _anzeigen(p)
+	ok("Kompass, «Nicht im Bild», «Hund steuern» ausgeblendet (%s)" % str(jetzt), not jetzt.values().has(true) and jetzt.size() >= 2)
 	ok("Roboter-Leiste sichtbar mit Regler 1 … 10", hl._hud != null and hl._hud.visible and hl._w.has("tempo") and (hl._w["tempo"] as HSlider).min_value == 1.0 \
 			and (hl._w["tempo"] as HSlider).max_value == 10.0 and (hl._w["tempo"] as HSlider).is_visible_in_tree())
 	hl.test_touch = 1
@@ -337,6 +371,8 @@ func _run() -> void:
 	await wait(0.3)
 	ok("danach: Leiste oben wieder da", ex.visible)
 	ok("danach: Stick «Mover fahren» wie vorher", pad == null or pad.visible == bool(main.mover_on))
+	var nachher := _anzeigen(p)
+	ok("danach: Kompass, «Nicht im Bild», «Hund steuern» wie vorher (%s / %s)" % [str(vorher), str(nachher)], nachher == vorher and vorher.values().has(true))
 	await wait(1.0)
 	ok("Kamera wieder bei der Figur (%.1f m)" % cam.global_position.distance_to(p.actor.global_position), cam.global_position.distance_to(p.actor.global_position) < 12.0)
 	# 8. out again

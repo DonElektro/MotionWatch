@@ -268,7 +268,7 @@ func _process(dt: float) -> void:
 	_layout()
 	var ruhig: bool = (person.sachen != null and person.sachen.fernglas) or (person.extras != null and person.extras.foto_an) \
 			or (person.gestalten != null and person.gestalten.offen)
-	auge.visible = bool(main.get("ex_auge")) and not ruhig
+	auge.visible = bool(main.get("ex_auge")) and not ruhig and not person.leisten_aus("auge")   # (21.12.2026: Roboter der Höhle)
 	var z := "off" if not bool(main.get("ex_mw_sieht")) else ("open" if sieht else "shut")
 	if auge.zustand != z or auge.get_node("text").text == "":
 		auge.zustand = z

@@ -56,6 +56,7 @@ const STEIN_R := 1.9
 const AUSLOESER := Vector2(1.6, 4.0)              # a from … to: the figure stops in the entrance
 const PLATTE_S := 3.6                             # s to open / close
 const FLUG_S := 3.4
+const FELS_FARBE := [Color("4d4f47"), Color("45473f"), Color("575950")]   # 21.12.2026: like the slope there (was 7c7a74 …)
 const SPUR_SICHT := 15.0                          # m: farther away the tyre tracks are not drawn (Besitzer 21.12.2026: getarnt)
 const SPUR_KIES := 0.08                           # how much the darker gravel / the tracks darken the ground (0 … 1)
 const SPUR_REIFEN := 0.18
@@ -419,9 +420,11 @@ func _lampe(par: Node3D, p: Vector3, col: Color, energie: float, reichweite: flo
 # ---- outside: the rock with the plate, the tracks, the stone ----------------------------------------------------------------
 func _aussen() -> void:
 	var lite := _lite()
-	var fels: Material = main.mat(Color("7c7a74"))      # the grey gneiss of the boulders of the valley (bib_berg.gd)
-	var fels2: Material = main.mat(Color("6a6862"))
-	var fels3: Material = main.mat(Color("8e8a82"))
+	# Besitzer 21.12.2026 «Dunkler + rauer»: the rock of the entrance in the colour of the slope round it (measured on the
+	# picture: the old grey gneiss 7c7a74 looked lighter and smoother than the ground there) and with a rougher surface
+	var fels: Material = _fels_mat(FELS_FARBE[0])
+	var fels2: Material = _fels_mat(FELS_FARBE[1])
+	var fels3: Material = _fels_mat(FELS_FARBE[2])
 	var hb := OEFF_B * 0.5
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4848
@@ -433,7 +436,7 @@ func _aussen() -> void:
 	for i in range(massen.size()):
 		var m: Array = massen[i]
 		var mi := MeshInstance3D.new()
-		mi.mesh = _brocken(m[0], m[1], 4848 + i * 17, 10 * feine, 6 * feine)
+		mi.mesh = _brocken(m[0], m[1], 4848 + i * 17, 14 * feine, 9 * feine)
 		mi.material_override = m[2]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if lite else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		holder.add_child(mi)
@@ -449,7 +452,7 @@ func _aussen() -> void:
 		mi2.mesh = _brocken(L(aq, hoehe_lokal(aq, bq) + r * 0.25, bq), Vector3(r * 2.2, r * 1.4, r * 1.9), 900 + i, 8, 5)
 		mi2.material_override = [fels, fels2, fels3][i % 3]
 		holder.add_child(mi2)
-	var geroell: Material = main.mat(Color("8e8a82"))
+	var geroell: Material = _fels_mat(FELS_FARBE[2])
 	for i in range(6 if lite else 16):                   # rubble at the foot of the rock (not on the tracks)
 		var s := -1.0 if i % 2 == 0 else 1.0
 		var bq := s * rng.randf_range(hb + 0.5, hb + 5.0)
@@ -468,7 +471,7 @@ func _aussen() -> void:
 	var pm := MeshInstance3D.new()
 	# 21.12.2026 (getarnt): wider and a little higher than before - through the seams between the plate and the rock masses one
 	# saw the lit gang (a warm glow) and the bright hall; now the plate overlaps the rock round the opening
-	pm.mesh = _brocken(Vector3(0.12, -ph * 0.5 + 0.15, 0.0), Vector3(0.62, ph + 0.6, OEFF_B + 1.15), 5151, 12 * feine, 8 * feine, true)
+	pm.mesh = _brocken(Vector3(0.12, -ph * 0.5 + 0.15, 0.0), Vector3(0.62, ph + 0.6, OEFF_B + 1.15), 5151, 16 * feine, 10 * feine, true)
 	pm.material_override = fels
 	pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if lite else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_pivot.add_child(pm)
@@ -494,6 +497,16 @@ func _aussen() -> void:
 	_ob_sturz = _ob_box(L(3.6, 0, 0), 5.2, OEFF_B)
 
 
+func _fels_mat(c: Color) -> Material:
+	"""rock of the entrance: the plain material of main (with its fine structure), rougher: stronger bumps, finer"""
+	var m: StandardMaterial3D = (main.mat(c) as StandardMaterial3D).duplicate()
+	m.roughness = 1.0
+	if m.normal_enabled:
+		m.normal_scale = 1.0
+		m.uv1_scale = Vector3(2.4, 2.4, 2.4)
+	return m
+
+
 func _brocken(c: Vector3, gr: Vector3, sd: int, seg: int, ringe: int, platte := false) -> ArrayMesh:
 	"""a rough rock: a sphere stretched to gr (whole size) round c (local frame), bumped by noise, with hard facets; the gang
 	is kept free (no corner of it reaches into the opening / the gang behind it). platte: the slab of the door (flat back)"""
@@ -514,7 +527,8 @@ func _brocken(c: Vector3, gr: Vector3, sd: int, seg: int, ringe: int, platte := 
 	for i in range(vs.size()):
 		var v: Vector3 = vs[i]
 		var n := v.normalized() if v.length() > 0.001 else Vector3.UP
-		var k := 1.0 + 0.22 * fn.get_noise_3dv(n * 2.2) + 0.08 * fn.get_noise_3dv(n * 6.0 + Vector3(9, 9, 9))
+		var k := 1.0 + 0.22 * fn.get_noise_3dv(n * 2.2) + 0.08 * fn.get_noise_3dv(n * 6.0 + Vector3(9, 9, 9)) \
+				+ 0.05 * fn.get_noise_3dv(n * 13.0 + Vector3(3, 7, 1))           # (21.12.2026: rougher)
 		var q := Vector3(v.x * gr.x, v.y * gr.y, v.z * gr.z) * k
 		if platte:
 			q.x = minf(q.x, 0.1)                           # the back of the slab is flat (it closes the opening)
@@ -956,8 +970,8 @@ func _aktion(id: String) -> bool:
 
 
 func _leisten(was: String) -> bool:
-	"""Besitzer 21.12.2026 «Ausblenden»: solange der Roboter gesteuert wird (Flug, Auswahl, Fahren) sind die Leiste oben und
-	der Stick «Mover fahren» weg - nur die Roboter-Leiste bleibt. Ausnahme: auf Handy / iPad (Touch) bleibt der grüne Stick,
+	"""Besitzer 21.12.2026 «Ausblenden»: solange der Roboter gesteuert wird (Flug, Auswahl, Fahren) sind die Leiste oben, der
+	Stick «Mover fahren», der Kompass, «Nicht im Bild von MoveEye» und «Hund steuern» weg - nur die Roboter-Leiste bleibt. Ausnahme: auf Handy / iPad (Touch) bleibt der grüne Stick,
 	er lenkt dort den Roboter (ohne ihn ginge Fahren nicht)"""
 	if modus == "":
 		return false

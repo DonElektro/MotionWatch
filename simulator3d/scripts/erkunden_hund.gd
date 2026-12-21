@@ -284,7 +284,7 @@ func _process(dt: float) -> void:
 		return
 	_anbinden()
 	_ziele_tick()
-	_bar.visible = not person.ruhig() and not (person.gestalten != null and person.gestalten.offen)
+	_bar.visible = not person.ruhig() and not (person.gestalten != null and person.gestalten.offen) and not person.leisten_aus("hund")   # (21.12.2026)
 	var sig := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [steuert, person_folgt, spielzeug_art(), gang.trick if bereit() else "", beissen.is_empty(),
 			hund_gewuenscht(), bool(_bar.get_meta("zu", false)), get_viewport().get_visible_rect().size, T.version]
 	if sig != _sig:                                         # (nur wenn sich etwas geändert hat: Leistung auf dem Pi)

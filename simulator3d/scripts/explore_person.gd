@@ -99,7 +99,8 @@ var raum_haken: Array = []           # [Callable(w: Vector3) -> Vector3]: die Ka
 var decke_haken: Array = []          # [Callable(w: Vector3, figur_y) -> float]: die Decke über w (INF = offen)
 var leisten_haken: Array = []        # [Callable(was) -> bool] (Liste statt Hülle, Höhle 21.12.2026): eine liefert true = das
                                      # ist ausgeblendet: was = "leiste" (oben: Mover, Rennen, Figur …) | "stick" («Mover
-                                     # fahren») - z. B. solange der Roboter der Höhle gesteuert wird; danach wie vorher
+                                     # fahren») | "kompass" (Band oben) | "auge" («MoveEye sieht dich / Nicht im Bild»)
+                                     # | "hund" (Leiste «Hund steuern») - z. B. solange der Roboter der Höhle gesteuert wird
 var _hang := 1.0                     # the slope factor, smoothed (_hang_k)
 var _abseil := {}                    # rappelling: {von, kante, nach, t, dauer}
 var _y_hoch := -INF                  # the highest point of the last flight (a hard landing, «Echt»)

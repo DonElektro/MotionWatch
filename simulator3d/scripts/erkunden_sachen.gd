@@ -683,7 +683,7 @@ func _process(dt: float) -> void:
 		var ar: Rect2 = person.begleiter.auge.get_global_rect()
 		oben = ar.position.y + ar.size.y + 6.0 if person.begleiter.auge.visible else ar.position.y
 	var kw := minf(360.0, s.x - 90.0)
-	_kompass.visible = hat("kompass") and not fernglas
+	_kompass.visible = hat("kompass") and not fernglas and not person.leisten_aus("kompass")   # (21.12.2026: Roboter der Höhle)
 	_kompass.position = Vector2((s.x - kw) * 0.5 + (20.0 if s.x < 768.0 else 0.0), oben)
 	_kompass.size = Vector2(kw, 30)
 	_kompass.queue_redraw()
