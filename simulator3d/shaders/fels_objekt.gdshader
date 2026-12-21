@@ -1,0 +1,47 @@
+// Grafik Schritt 4 «Streuobjekte» (boden_streu.gd): Felsbrocken, Kalkblöcke und Geröll im Bergtal. Kalkfels von ambientCG
+// (texturen/boden_fels*.jpg) von drei Seiten in Weltkoordinaten (jeder Stein sieht anders aus), getönt mit der Farbe des
+// Gesteins (tint), Flechten und Moos oben, dunkler Fuss (Erde, Feuchte; Vertex-Farbe r), Schnee oben im Winter, nass im Regen.
+shader_type spatial;
+render_mode cull_back;
+
+#include "res://shaders/boden_relief.gdshaderinc"
+uniform vec4 tint : source_color = vec4(0.55, 0.54, 0.5, 1.0);
+uniform sampler2D noise_tex : repeat_enable;
+uniform float snow = 0.0;
+uniform float wet = 0.0;
+
+varying vec3 wp;
+varying vec3 wn;
+varying float foot;
+
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	foot = COLOR.r;
+}
+
+void fragment() {
+	vec3 n = normalize(wn);
+	vec3 px = dFdx(wp);
+	vec3 py = dFdy(wp);
+	float nz = texture(noise_tex, wp.xz * 0.31 + wp.y * 0.07).r;
+	float nz2 = texture(noise_tex, wp.xz * 1.7 + wp.y * 0.5).r;
+	vec3 dk;
+	float hk;
+	vec3 col = rf_rock(wp, px, py, n, 2.2, nz, tint.rgb * (0.85 + 0.3 * nz), dk, hk);
+	// lichen (grey-green, yellow) in spots on the sides, moss on the top
+	float lich = smoothstep(0.58, 0.72, nz2 + 0.2 * hk) * (1.0 - snow);
+	col = mix(col, mix(vec3(0.46, 0.47, 0.36), vec3(0.55, 0.5, 0.22), smoothstep(0.4, 0.7, nz)) * (0.8 + 0.4 * hk), lich * 0.45);
+	float up = smoothstep(0.55, 0.9, n.y + (hk - 0.5) * 0.5 + (nz - 0.5) * 0.6) * (1.0 - snow);
+	col = mix(col, vec3(0.16, 0.2, 0.08) * (0.7 + 0.6 * nz2), up * 0.55);
+	// the foot: earth, damp, in the shade of the grass
+	col *= mix(0.45, 1.0, smoothstep(0.0, 1.0, foot));
+	col = mix(col, vec3(0.13, 0.11, 0.08), (1.0 - smoothstep(0.0, 0.5, foot)) * 0.4);
+	// snow on the top
+	float sk = snow * smoothstep(0.35, 0.7, n.y + (nz - 0.5) * 0.3);
+	col = mix(col, vec3(0.9, 0.92, 0.95), sk);
+	vec3 nw = normalize(n + dk * 1.4 * (1.0 - sk));
+	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+	ALBEDO = clamp(col, 0.0, 1.0) * (1.0 - 0.4 * wet);
+	ROUGHNESS = mix(0.92, 0.45, wet) - 0.1 * sk;
+}

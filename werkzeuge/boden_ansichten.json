@@ -1,0 +1,7 @@
+[{"name": "tal_tag", "pos": [100, 60, 2.5], "look": [20, -200, -15], "hour": 13, "fov": 65},
+ {"name": "boden_nah_tag", "pos": [100, 60, 1.6], "look": [104, 70, -1.0], "hour": 13, "fov": 65},
+ {"name": "hang_tag", "pos": [-200, 300, 2.0], "look": [-340, 300, 12], "hour": 13, "fov": 65},
+ {"name": "bach_tag", "pos": [140, 150, 1.8], "look": [105, 95, -2], "hour": 13, "fov": 65},
+ {"name": "tal_abend", "pos": [100, 60, 2.5], "look": [20, -200, -15], "hour": 19.3, "fov": 65},
+ {"name": "hang_abend", "pos": [-200, 300, 2.0], "look": [-340, 300, 12], "hour": 19.3, "fov": 65},
+ {"name": "bach_abend", "pos": [140, 150, 1.8], "look": [105, 95, -2], "hour": 19.3, "fov": 65}]

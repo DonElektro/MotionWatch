@@ -25,6 +25,17 @@ Quellen trotzdem gerne.
 
 «ambientCG» = <https://ambientcg.com> (Lennart Demes, CC0). «Poly Haven» = <https://polyhaven.com> (CC0).
 
+## Bergtal: Boden und Felsen (Grafik Schritt 3 + 4, 21.12.2026)
+
+Diese Texturen sind **im Simulator-ZIP** (`texturen/boden_*.jpg`, verkleinert mit `werkzeuge/boden_texturen.py`), alle CC0:
+
+| Inhalt | Verwendet für | Quelle | Asset | Auflösung | Seite |
+|---|---|---|---|---|---|
+| Kalkfels | Felswände, steile Hänge, Felsbrocken, Kalkblöcke, Geröll | ambientCG | Rock026 | 1024 px + Normale/Höhe 512 px | <https://ambientcg.com/view?id=Rock026> |
+| Geröll | Schutthalden, Ufer | ambientCG | Gravel020 | 1024 px + 512 px | <https://ambientcg.com/view?id=Gravel020> |
+| Erde | Fuss der Felsen | ambientCG | Ground085 | 1024 px + 512 px | <https://ambientcg.com/view?id=Ground085> |
+| Lückiges Gras | Weideflecken auf den Wiesen | ambientCG | Ground037 | 1024 px + 512 px | <https://ambientcg.com/view?id=Ground037> |
+
 ## Woher die Dateien beim Bau des ersten Pakets kamen (31.10.2026)
 
 Von der Arbeitsumgebung aus waren polyhaven.com und ambientcg.com gesperrt. Darum stammen die Dateien des ersten Pakets aus

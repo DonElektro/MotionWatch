@@ -27,3 +27,12 @@ Hinweise:
 - Ordner vorschau_2x2: Kontrollbilder (Textur 2x2 gekachelt).
 - wasser_*, wald_*, weg_kies, wiese_ampfer: aus kleinen Bildausschnitten hochskaliert, eher unscharf.
 - Schnee fehlt (kein brauchbares Foto).
+
+Grafik Schritt 3 «Boden» (21.12.2026) - CC0-Materialien von ambientCG (https://ambientcg.com, Lizenz CC0 1.0,
+https://docs.ambientcg.com/license/), verkleinert mit werkzeuge/boden_texturen.py aus <Asset>_1K-JPG.zip:
+Datei | Asset | Seite | Inhalt
+boden_fels.jpg, boden_fels_nh.jpg | Rock026 | https://ambientcg.com/view?id=Rock026 | heller Kalkfels (Wände, Felsbrocken, Geröll-Steine)
+boden_geroell.jpg, boden_geroell_nh.jpg | Gravel020 | https://ambientcg.com/view?id=Gravel020 | graues, kantiges Geröll (Schutthalden, Ufer)
+boden_erde.jpg, boden_erde_nh.jpg | Ground085 | https://ambientcg.com/view?id=Ground085 | Erde mit Steinchen (Fuss der Felsen)
+boden_rasen.jpg, boden_rasen_nh.jpg | Ground037 | https://ambientcg.com/view?id=Ground037 | lückiges Gras mit Erde (Weideflecken)
+*.jpg = Farbe 1024 px; *_nh.jpg = 512 px, R/G = Normale (OpenGL), B = Höhe (Displacement).

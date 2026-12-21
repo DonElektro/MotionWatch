@@ -28,6 +28,7 @@ const Waerme = preload("res://scripts/waerme.gd")              # Paket A1: Fell-
 const Ziele = preload("res://scripts/bergtal_ziele.gd")        # real-berg-orte: Tuffwasserfall, Chalchstock (Gipfel mit Antenne)
 const Wegweiser = preload("res://scripts/bergtal_wegweiser.gd") # real-berg-orte: gelbe Wegweiser, Zeiten aus dem Weg
 const Wege = preload("res://scripts/wege.gd")                  # «Wege und Strassen» Schritt 2: Wanderwege (Normal / Hoch)
+const Streu = preload("res://scripts/boden_streu.gd")           # Grafik Schritt 4: Streuobjekte (nur mit Boden-Relief)
 
 const ALT0 := 1500.0                 # metres above sea level at the north end (height 0)
 const LO := -1024.0                  # the height map: from LO to -LO in both directions
@@ -1860,6 +1861,8 @@ func _vegetation() -> void:
 		trees_far["spruce_dead"] = []
 		landschaft.add_trees(trees, trees_far, near_r)       # «wie auf den Fotos»: single spruces, dead ones, mountain pines
 	_veg_rest(trees, trees_far, rocks)
+	if not lite and Streu.on(m):
+		info.merge(Streu.build(self), true)                  # Grafik Schritt 4: Geröll, Totholz, Blumen (boden_streu.gd)
 	if not lite and landschaft != null:
 		landschaft.build()                                  # karst blocks, scree, rock teeth, dwarf shrubs, narrow paths
 		info["landschaft"] = landschaft.info

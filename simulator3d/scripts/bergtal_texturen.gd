@@ -50,6 +50,7 @@ static func _lin(c: Color) -> Vector3:
 
 static func ground(main, mt: ShaderMaterial) -> bool:
 	"""der Boden des Bergtals: die Texturen setzen (photo = 1) oder aus lassen"""
+	mt.set_shader_parameter("relief", 0.0)
 	if not on(main):
 		mt.set_shader_parameter("photo", 0.0)
 		return false
@@ -61,7 +62,34 @@ static func ground(main, mt: ShaderMaterial) -> bool:
 		mt.set_shader_parameter("t_" + k, t)
 		mt.set_shader_parameter("avg_" + k, _lin(AVG[GROUND[k]]))
 	mt.set_shader_parameter("photo", 1.0)
+	relief(main, mt)
 	return true
+
+
+# Grafik Schritt 3 «Boden» (Besitzer 21.12.2026): CC0-Materialien von ambientCG mit Relief (boden_relief.gdshaderinc,
+# werkzeuge/boden_texturen.py, Quellen texturen/QUELLEN.txt). Nur mit den Foto-Texturen und ab Qualität «mittel»
+# (Lite / Web / «einfach»: wie vorher, keine dieser Texturen wird gelesen).
+const RELIEF := {"kalk": "boden_fels", "schutt": "boden_geroell", "erde": "boden_erde", "rasen": "boden_rasen"}
+
+
+static func relief_on(main) -> bool:
+	return on(main) and str(main.get("quality")) != "simple" and ResourceLoader.exists(DIR + "boden_fels.jpg")
+
+
+static func relief(main, mt: ShaderMaterial) -> void:
+	"""die Relief-Materialien setzen (relief = 1) oder aus lassen; auch beim Wechsel der Qualität (main_start._apply_quality)"""
+	if not relief_on(main):
+		mt.set_shader_parameter("relief", 0.0)
+		return
+	for k in RELIEF:
+		var a := tex(RELIEF[k])
+		var n := tex(RELIEF[k] + "_nh")
+		if a == null or n == null:
+			mt.set_shader_parameter("relief", 0.0)
+			return
+		mt.set_shader_parameter("t_" + k, a)
+		mt.set_shader_parameter("t_" + k + "_nh", n)
+	mt.set_shader_parameter("relief", 1.0)
 
 
 static func lake(main, mt: ShaderMaterial) -> void:

@@ -15,6 +15,7 @@ uniform float snow_cover = 0.0;       // season: 1 = everything white (winter), 
 uniform vec3 grass_tint = vec3(1.0);  // season: spring fresh, summer, autumn brown-yellow
 uniform float detail = 1.0;
 #include "res://shaders/gras_boden.gdshaderinc"
+#include "res://shaders/boden_relief.gdshaderinc"
 // K3 (31.10.2026): rooms in the hill (bunker, cave - bergtal_orte.gd): the ground is not drawn inside them. Only in a copy
 // of this shader with «#define CLIPS» (bergtal.gd clip_ground) on the few chunks with such a room (discard costs a little).
 // clip_a = (centre x, centre z, half x, half z), clip_b = (cos, sin of the turn, floor y, ceiling y), all in valley coordinates
@@ -122,6 +123,12 @@ void fragment() {
 		mid = mix(mid, texture(noise_tex, wuv * 0.06).r, ws);
 	}
 	float big = texture(noise_tex, lpos.xz * 0.0045).r;
+	// Grafik Schritt 3 (boden_relief.gdshaderinc): relief offsets of the normal (valley coordinates), derivatives outside branches
+	vec3 dn = vec3(0.0);
+	vec3 dpx = dFdx(lpos);
+	vec3 dpy = dFdy(lpos);
+	float dcam = length(wpos - CAMERA_POSITION_WORLD);
+	float rnear = relief * (1.0 - smoothstep(180.0, 420.0, dcam));    // the new materials only near (far: as before)
 	// grass: the season
 	float green = smoothstep(0.0, 0.05, c.g - max(c.r, c.b) * 0.98);
 	float pk = 0.0;                                 // Foto-Texturen: how much photo here (for the fine noise below)
@@ -147,6 +154,16 @@ void fragment() {
 			vec3 wb = tex_var(t_wiese2, lpos.xz / 6.5 + 0.21, gx / 6.5, gy / 6.5, k2 * 1.7, 1.0);
 			float lush = smoothstep(0.38, 0.62, k2 + 0.25 * (mid - 0.5));
 			vec3 gm = mix(on_photo(c, wa, mean_of(t_wiese), 0.9, 0.25), on_photo(c, wb, mean_of(t_wiese2), 0.85, 0.2), lush * 0.6);
+			if (rnear > 0.01) {
+				// Schritt 3: grazed / dry patches with soil between the tufts (more on steeper, higher ground), and the
+				// relief of the meadow everywhere (light)
+				vec3 dr;
+				float hr;
+				vec3 ra = rf_flat(t_rasen, t_rasen_nh, lpos.xz, gx, gy, 2.6, k1 * 1.2, c * 1.05, 0.35, dr, hr);
+				float pat = smoothstep(0.5, 0.72, rn * 0.55 + fine * 0.2 + slope * 0.9 + 0.25 * (k2 - 0.5) + 0.15 * (hr - 0.5));
+				gm = mix(gm, ra, pat * 0.9 * rnear);
+				dn += dr * (0.35 + 0.45 * pat) * grassy * rnear;
+			}
 			// high up: the stony alpine meadow
 			float hi = smoothstep(300.0, 560.0, lpos.y + 90.0 * (big - 0.5));
 			if (hi > 0.01) {
@@ -166,7 +183,18 @@ void fragment() {
 		if (stony > 0.01) {
 			vec3 st = tex_var(t_geroell, lpos.xz / 4.2 + 0.77, gx / 4.2, gy / 4.2, k1 * 1.1, 1.0)
 					* big_scale(t_geroell, lpos.xz / 4.2, gx / 4.2, gy / 4.2, mean_of(t_geroell), 0.4);
-			g = mix(g, on_photo(c, st, mean_of(t_geroell), 0.95, 0.2), stony);
+			vec3 sg = on_photo(c, st, mean_of(t_geroell), 0.95, 0.2);
+			if (rnear > 0.01) {
+				// Schritt 3: real scree (grey angular stones with relief); the owner's photo (grass in the scree) where it is
+				// less stony, decided by the height of the stones
+				vec3 ds;
+				float hs;
+				vec3 sc = rf_flat(t_schutt, t_schutt_nh, lpos.xz, gx, gy, 2.2, k1 * 1.1, c * 1.1, 0.3, ds, hs);
+				float sw = rf_hb(clamp(stony * 1.2 - 0.25 * (mid - 0.5), 0.0, 1.0), 0.5, hs, 0.12) * rnear;
+				sg = mix(sg, sc, sw);
+				dn += ds * 1.2 * stony * rnear;
+			}
+			g = mix(g, sg, stony);
 		}
 		if (forest > 0.01) {                              // the forest seen from far (above): crowns, gaps
 			vec3 fw = textureGrad(t_wald, lpos.xz / 95.0, gx / 95.0, gy / 95.0).rgb;
@@ -209,6 +237,7 @@ void fragment() {
 		vec2 rx = dFdx(ruv);
 		vec2 ry = dFdy(ruv);
 		float k3 = texture(noise_tex, ruv * 0.013 + 0.5).r;
+		vec3 rock0 = rock;                          // the procedural colour (Schritt 3 tints its own photo with it)
 		if (rk > 0.01) {
 			vec3 fa = tex_var(t_fels, ruv / 9.0, rx / 9.0, ry / 9.0, k3, 0.0);
 			vec3 fb = textureGrad(t_fels, ruv / 31.0 + 0.3, rx / 31.0, ry / 31.0).rgb;   // second scale: big structure
@@ -219,6 +248,30 @@ void fragment() {
 				fr = mix(fr, on_photo(rock, fp, mean_of(t_fels2), 0.9, 0.3), hl);
 			}
 			rock = mix(rock, fr, 1.0 - smoothstep(350.0, 900.0, length(wpos - CAMERA_POSITION_WORLD)) * 0.6);
+			pk = max(pk, rk);
+		}
+		if (rk > 0.01 && rnear > 0.01) {
+			// Schritt 3: limestone with relief from three sides (no stretching on the walls); the procedural colours (bands,
+			// rust, serpentine) stay the tint; the owner's rock photo stays the big structure (31 m); its height decides the edge
+			vec3 dk;
+			float hk;
+			vec3 fk = rf_rock(lpos, dpx, dpy, normalize(lnrm), 6.5, k3, rock0 * 1.05, dk, hk);
+			vec3 fb = textureGrad(t_fels, ruv / 31.0 + 0.3, rx / 31.0, ry / 31.0).rgb;
+			fk *= mix(vec3(1.0), fb / max(mean_of(t_fels), vec3(0.01)), 0.3);
+			float rkh = clamp(rk + (hk - 0.5) * 1.4 * rk * (1.0 - rk) * 4.0, 0.0, 1.0);
+			// earth and small stones at the foot of the rock (the band between meadow and wall)
+			float foot = smoothstep(0.15, 0.6, 4.0 * rk * (1.0 - rk)) * (1.0 - smoothstep(0.3, 0.6, rkh));
+			if (foot > 0.01) {
+				vec3 de;
+				float he;
+				vec3 ea = rf_flat(t_erde, t_erde_nh, lpos.xz, dpx.xz, dpy.xz, 2.0, k3 * 1.3, c * 0.9 + rock * 0.25, 0.45, de, he);
+				float fw = rf_hb(foot * 0.85, 0.5, he, 0.15) * rnear;
+				c = mix(c, ea, fw);
+				dn = mix(dn, de, fw);
+			}
+			rock = mix(rock, fk, rnear);
+			rk = mix(rk, rkh, rnear);
+			dn = mix(dn, dk * 1.3, rk * rnear);
 			pk = max(pk, rk);
 		}
 	}
@@ -235,6 +288,12 @@ void fragment() {
 	// near the camera a fine pattern
 	c *= 1.0 + detail * (0.22 * (fine - 0.5) * (1.0 - 0.7 * pk) + 0.18 * (mid - 0.5)) * (1.0 - 0.7 * sk);
 	float pd = puddle * smoothstep(0.30, 0.22, texture(noise_tex, lpos.xz * 0.012).r + 0.15 * (mid - 0.5)) * (1.0 - green * 0.6) * (1.0 - smoothstep(0.05, 0.12, slope));
+	if (relief > 0.5) {
+		// Schritt 3: the relief of the materials (fades with distance and under snow and puddles)
+		float nf = (1.0 - smoothstep(90.0, 300.0, dcam)) * (1.0 - 0.85 * clamp(sk, 0.0, 1.0)) * (1.0 - pd);
+		vec3 nl = normalize(normalize(lnrm) + dn * nf);
+		NORMAL = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(nl, 0.0))).xyz);
+	}
 	ALBEDO = mix(clamp(c, 0.0, 1.0) * (1.0 - 0.35 * wet * (1.0 - sk)), vec3(0.05, 0.055, 0.06), pd);
 	ROUGHNESS = mix(mix(0.95, 0.4, wet), 0.04, pd) * (1.0 - 0.15 * sk);
 	SPECULAR = mix(0.5, 0.9, pd);

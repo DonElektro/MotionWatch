@@ -1,0 +1,163 @@
+extends SceneTree
+## Test Grafik Schritt 3 «Boden» + Schritt 4 «Streuobjekte» im Bergtal (Besitzer 21.12.2026), ohne Bild:
+##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/boden_streu_test.gd" -- --no-update --no-inhalte
+## Prüft:
+##   1. Qualität «mittel», Foto-Texturen an: der Boden hat relief = 1 und alle Relief-Texturen (Farbe + Normale/Höhe)
+##   2. Felsblöcke / Kalkblöcke als echte Felsformen (fels_objekt.gdshader) mit Wärme-Zwilling; gleich viele Hindernisse wie ohne
+##   3. Geröll, Totholz, Blumen da (Sommer), mit Sichtweite; Blumen im Winter nicht
+##   4. Netze: jedes Dreieck zeigt mit der Vorderseite (im Uhrzeigersinn) nach aussen (sonst wären die Felsen unsichtbar)
+##   5. Qualität «einfach» und Lite: relief = 0, keine Streuobjekte, Felsblöcke wie vorher (alte Formen)
+## Ende: «Boden-Streu-Test OK» oder «SCRIPT ERROR: Boden-Streu-Test: …» (Exit-Code 0 / 1).
+
+const Streu = preload("res://scripts/boden_streu.gd")
+
+var main
+var errs := []
+var n_ok := 0
+
+
+func ok(what: String, cond: bool) -> void:
+	if cond:
+		n_ok += 1
+		print("  ok ", what)
+	else:
+		errs.append(what)
+		print("  FEHLER ", what)
+
+
+func _initialize() -> void:
+	main = load("res://main.tscn").instantiate()
+	root.add_child(main)
+	current_scene = main
+	_run.call_deferred()
+
+
+func wait(s: float) -> void:
+	await create_timer(s, true, false, true).timeout
+
+
+func _count(shader_end: String) -> Array:
+	"""[MultiMeshInstance3D with a material whose shader ends with shader_end, instances]"""
+	var bt = main.scenes.data.get("bergtal", null)
+	var n := 0
+	var inst := 0
+	var vis_ok := true
+	for c in bt.tal.find_children("*", "MultiMeshInstance3D", true, false):
+		var mt = (c as MultiMeshInstance3D).material_override
+		if mt is ShaderMaterial and (mt as ShaderMaterial).shader != null and (mt as ShaderMaterial).shader.resource_path.ends_with(shader_end):
+			n += 1
+			inst += (c as MultiMeshInstance3D).multimesh.instance_count
+			if (c as MultiMeshInstance3D).visibility_range_end <= 0.0:
+				vis_ok = false
+	return [n, inst, vis_ok]
+
+
+func _winding(mesh: ArrayMesh) -> int:
+	"""triangles whose clockwise front does not face along their normals"""
+	var bad := 0
+	var a: Array = mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nr: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	var n := idx.size() if idx.size() > 0 else v.size()
+	for t in range(0, n, 3):
+		var i0 := idx[t] if idx.size() > 0 else t
+		var i1 := idx[t + 1] if idx.size() > 0 else t + 1
+		var i2 := idx[t + 2] if idx.size() > 0 else t + 2
+		var fn := (v[i1] - v[i0]).cross(v[i2] - v[i0])
+		if fn.length() < 1e-9:
+			continue
+		var nn := nr[i0] + nr[i1] + nr[i2]
+		if fn.dot(nn) > 0.0:                     # counter-clockwise seen from the normal = back face in Godot
+			bad += 1
+	return bad
+
+
+func _f(v) -> float:
+	return 0.0 if v == null else float(v)
+
+
+func _scene(season: String) -> void:
+	main.bt_season = season
+	main.bt_spot = "felsnische"
+	main.set_scene("bergtal")
+	await wait(1.0)
+
+
+func _run() -> void:
+	await wait(2.0)
+	main.foto_tex = true
+	main._set_quality("medium")
+	await _scene("sommer")
+	var bt = main.scenes.data.get("bergtal", null)
+	ok("Bergtal geladen", bt != null)
+	if bt == null:
+		_end()
+		return
+	# 1
+	var gm: ShaderMaterial = bt._gm
+	ok("Boden: photo = 1", float(gm.get_shader_parameter("photo")) > 0.5)
+	ok("Boden: relief = 1 (mittel)", _f(gm.get_shader_parameter("relief")) > 0.5)
+	for k in ["kalk", "schutt", "erde", "rasen"]:
+		ok("Boden: Textur %s + Normale" % k, gm.get_shader_parameter("t_" + k) is Texture2D and gm.get_shader_parameter("t_" + k + "_nh") is Texture2D)
+	# 2
+	var r := _count("fels_objekt.gdshader")
+	ok("echte Felsformen: %d Gruppen, %d Steine/Blöcke/Geröll" % [r[0], r[1]], int(r[0]) > 10 and int(r[1]) > 500)
+	ok("Felsblöcke haben Wärme-Zwilling", bt.tal.find_children("*", "MultiMeshInstance3D", true, false).any(
+			func(c): return c.layers == 2 and c.multimesh.mesh == Streu.rock_mesh("round")))
+	ok("Hindernisse da (%d)" % main.obstacles.size(), main.obstacles.size() > 20)
+	var obst_med: int = main.obstacles.size()
+	Streu.test_aus = true
+	await _scene("sommer")
+	var obst_alt: int = main.obstacles.size()
+	Streu.test_aus = false
+	ok("gleich viele Hindernisse wie mit den alten Formen (%d / %d)" % [obst_med, obst_alt], obst_med == obst_alt)
+	await _scene("sommer")
+	bt = main.scenes.data.get("bergtal", null)
+	# 3
+	ok("Streu: Geröll %s, Totholz %s, Blumen %s" % [bt.info.get("geroell"), bt.info.get("totholz"), bt.info.get("blumen")],
+			int(bt.info.get("geroell", 0)) > 1000 and int(bt.info.get("totholz", 0)) > 200 and int(bt.info.get("blumen", 0)) > 1000)
+	var w := _count("totholz.gdshader")
+	var f := _count("blumen_streu.gdshader")
+	ok("Totholz / Blumen mit Sichtweite", int(w[0]) > 0 and int(f[0]) > 0 and bool(w[2]) and bool(f[2]))
+	print("  Listen: %s ms" % bt.info.get("streu_ms"))
+	# 4
+	var bad := 0
+	for k in ["round", "slab", "block", "karst0", "karst1", "karst2", "karst3"]:
+		bad += _winding(Streu.rock_mesh(k))
+	for v in range(3):
+		bad += _winding(Streu.stones_mesh(v))
+	for k in ["log0", "log1", "stump", "sticks"]:
+		bad += _winding(Streu.wood_mesh(k))
+	ok("alle Dreiecke zeigen nach aussen (falsch: %d)" % bad, bad == 0)
+	# winter: no flowers, rocks with snow
+	await _scene("winter")
+	bt = main.scenes.data.get("bergtal", null)
+	ok("Winter: keine Blumen", int(bt.info.get("blumen", -1)) == 0 and int(_count("blumen_streu.gdshader")[0]) == 0)
+	# 5
+	main._set_quality("simple")
+	await _scene("sommer")
+	bt = main.scenes.data.get("bergtal", null)
+	ok("«einfach»: relief = 0", _f(bt._gm.get_shader_parameter("relief")) < 0.5)
+	ok("«einfach»: keine Streuobjekte, alte Felsformen", int(_count("fels_objekt.gdshader")[0]) == 0 and not bt.info.has("geroell"))
+	main._set_quality("medium")
+	await wait(0.2)
+	ok("Wechsel auf «mittel» schaltet das Relief ein", _f(bt._gm.get_shader_parameter("relief")) > 0.5)
+	main.set_grafik_mode("lite")
+	await wait(0.5)
+	await _scene("sommer")
+	bt = main.scenes.data.get("bergtal", null)
+	ok("Lite: photo = 0, relief = 0", _f(bt._gm.get_shader_parameter("photo")) < 0.5 and _f(bt._gm.get_shader_parameter("relief")) < 0.5)
+	ok("Lite: keine Streuobjekte", int(_count("fels_objekt.gdshader")[0]) == 0 and not bt.info.has("geroell"))
+	main.set_grafik_mode("normal")
+	_end()
+
+
+func _end() -> void:
+	if errs.is_empty():
+		print("Boden-Streu-Test OK (%d Punkte)" % n_ok)
+		quit(0)
+	else:
+		push_error("Boden-Streu-Test: " + ", ".join(errs))
+		print("SCRIPT ERROR: Boden-Streu-Test: ", ", ".join(errs))
+		quit(1)
