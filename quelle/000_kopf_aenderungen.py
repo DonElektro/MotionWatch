@@ -665,7 +665,8 @@ Features
     dem Bild, Zoom folgt dem Zeiger (gemerkt; quer füllt das Bild die Breite). Gästeseite in der Hülle ohne Einblenden (iPad).
     Pi-Fenster zieht nach: Werkzeuge kompakt (🎓 und 🔍 rund, Ring wenn Experte an), LED-Farbauswahl mit blinkendem Punkt und
     Muster, Stil «Apple» im Fenster (Farben, System-Schrift, Blöcke, iPhone-Schalter; Wahl auch im ☰); Live-Bild im Fenster blieb
-    schwarz (Fehler _v3_cam) behoben.
+    schwarz (Fehler _v3_cam) behoben; Fenster «Neu in dieser Version» erscheint wieder; Reiter Mehr im Fenster: Knöpfe wieder
+    3 pro Zeile, Hinweis «Fertig bestellen» darunter statt darüber.
   * 5.17.0: Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt
     und Blinkmuster
   * 5.16.0: Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf

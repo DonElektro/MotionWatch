@@ -32,7 +32,8 @@ Features
     dem Bild, Zoom folgt dem Zeiger (gemerkt; quer füllt das Bild die Breite). Gästeseite in der Hülle ohne Einblenden (iPad).
     Pi-Fenster zieht nach: Werkzeuge kompakt (🎓 und 🔍 rund, Ring wenn Experte an), LED-Farbauswahl mit blinkendem Punkt und
     Muster, Stil «Apple» im Fenster (Farben, System-Schrift, Blöcke, iPhone-Schalter; Wahl auch im ☰); Live-Bild im Fenster blieb
-    schwarz (Fehler _v3_cam) behoben.
+    schwarz (Fehler _v3_cam) behoben; Fenster «Neu in dieser Version» erscheint wieder; Reiter Mehr im Fenster: Knöpfe wieder
+    3 pro Zeile, Hinweis «Fertig bestellen» darunter statt darüber.
   * 5.17.0: Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt
     und Blinkmuster
   * 5.16.0: Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf
@@ -299,7 +300,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "c231da0d77b2f00b9dc936a7ec0fb279c06cdaa687fca076e91dc70e6c370443"
+ZD_SHA256 = "502ba76b03cd2e1fb3d83774dd962c49b04ccbd57b2b3cb79c94aaf5a9c81d2f"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -52395,20 +52396,20 @@ class App:
 			if not(st["show"]or force):
 				return
 			top=tk.Toplevel(self.root);top.title("MoveEye "+st["version"]);top.configure(bg=C["panel"]);top.transient(self.root)
-			tk.Label(top,text="✨ "+tr("New in this version"),bg=C["panel"],fg=C["fg"],font=("TkDefaultFont",13,"bold")).pack(anchor="w",padx=16,pady=(14,6))
+			tk.Label(top,text="✨ "+tr("New in this version"),bg=C["panel"],fg=C["txt"],font=("TkDefaultFont",13,"bold")).pack(anchor="w",padx=16,pady=(14,6))
 			for it in st["items"]or[{"v":st["version"],"t":tr("No changes noted.")}]:
-				tk.Label(top,text=it["v"]+"  "+it["t"],bg=C["panel"],fg=C["fg"],wraplength=520,justify="left").pack(anchor="w",padx=16,pady=2)
+				tk.Label(top,text=it["v"]+"  "+it["t"],bg=C["panel"],fg=C["txt"],wraplength=520,justify="left").pack(anchor="w",padx=16,pady=2)
 				if it.get("href"):
 					ln=tk.Label(top,text=st["lt"]["go"],bg=C["panel"],fg=C.get("acc","#3b8cff"),cursor="hand2")
 					ln.pack(anchor="w",padx=72)
 					ln.bind("<Button-1>",lambda _e,h=it["href"]:(news_seen("tk"),top.destroy(),self._open_page(h)))
 				elif it.get("where")=="sim":
-					tk.Label(top,text="("+st["lt"]["sim"]+")",bg=C["panel"],fg=C.get("mut",C["fg"])).pack(anchor="w",padx=72)
+					tk.Label(top,text="("+st["lt"]["sim"]+")",bg=C["panel"],fg=C.get("mut",C["txt"])).pack(anchor="w",padx=72)
 			if st["next"]:
-				tk.Label(top,text="🔜 %s (%d/%d)"%(tr("Next in the makeover"),st["done"],st["total"]),bg=C["panel"],fg=C["fg"],
+				tk.Label(top,text="🔜 %s (%d/%d)"%(tr("Next in the makeover"),st["done"],st["total"]),bg=C["panel"],fg=C["txt"],
 						 font=("TkDefaultFont",11,"bold")).pack(anchor="w",padx=16,pady=(10,2))
 				for x in st["next"]:
-					tk.Label(top,text="%d. %s"%(x["n"],x["t"]),bg=C["panel"],fg=C.get("mut",C["fg"]),justify="left").pack(anchor="w",padx=24)
+					tk.Label(top,text="%d. %s"%(x["n"],x["t"]),bg=C["panel"],fg=C.get("mut",C["txt"]),justify="left").pack(anchor="w",padx=24)
 			bf=tk.Frame(top,bg=C["panel"]);bf.pack(fill="x",padx=16,pady=12)
 			def close(off):
 				if off:
@@ -79045,6 +79046,19 @@ if GUI_OK and FERTIG.get("texts"):
 				 font=("DejaVu Sans",9),wraplength=480,justify="left",anchor="w").pack(side="left",fill="x",expand=True,padx=8,pady=6)
 		self._fbtn(row,fertig_text("button",fl),lambda:self._feedback("order",FERTIG.get("standard",""))).pack(side="right",padx=8,pady=6)
 		self._fk_more_row=row
+
+		def bottom():
+			try:
+				if not row.winfo_exists():
+					return
+
+				bs=sorted([w for w in f.grid_slaves()if w is not row],key=lambda w:(int(w.grid_info().get("row",0)),int(w.grid_info().get("column",0))))
+				for i,w in enumerate(bs):
+					w.grid_configure(row=i//3,column=i%3)
+				row.grid_configure(row=(len(bs)+2)//3)
+			except Exception:
+				pass
+		f.after_idle(bottom)
 		return f
 
 

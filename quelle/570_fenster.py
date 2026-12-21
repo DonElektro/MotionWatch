@@ -11,6 +11,7 @@
 #@   (enthält «Symbole» – leiste_test.py verlangt es; Rückfrage an den Besitzer)
 #@   5.18.0 (Auftrag Besitzer 21.12.2026): Listen THEME_HOOKS / TK_STYLE_HOOKS / TK_ENUM_HOOKS, tk_apple(); 🎓 / 🔍 rund (_rbtn); Apple-Zweige in
 #@   Toggle, Seg, _panel, _card, _paint_tabs (Klassisch unverändert) – Stil «Apple» in 639zzzzzzzzzzzzzy
+#@   5.18.0: _news nutzte die Farbe C["fg"], die es nicht gibt – das Fenster «Neu in dieser Version» erschien nie (jetzt C["txt"])
 # ----------------------------------------------------------------------------
 # Desktop GUI (Tkinter) - optional, so --headless works without Tkinter/Pillow
 # ----------------------------------------------------------------------------
@@ -885,20 +886,20 @@ class App:
             if not (st["show"] or force):
                 return
             top = tk.Toplevel(self.root); top.title("MoveEye " + st["version"]); top.configure(bg=C["panel"]); top.transient(self.root)
-            tk.Label(top, text="✨ " + tr("New in this version"), bg=C["panel"], fg=C["fg"], font=("TkDefaultFont", 13, "bold")).pack(anchor="w", padx=16, pady=(14, 6))
+            tk.Label(top, text="✨ " + tr("New in this version"), bg=C["panel"], fg=C["txt"], font=("TkDefaultFont", 13, "bold")).pack(anchor="w", padx=16, pady=(14, 6))
             for it in st["items"] or [{"v": st["version"], "t": tr("No changes noted.")}]:
-                tk.Label(top, text=it["v"] + "  " + it["t"], bg=C["panel"], fg=C["fg"], wraplength=520, justify="left").pack(anchor="w", padx=16, pady=2)
+                tk.Label(top, text=it["v"] + "  " + it["t"], bg=C["panel"], fg=C["txt"], wraplength=520, justify="left").pack(anchor="w", padx=16, pady=2)
                 if it.get("href"):                         # Links zu Neuerungen (137): opens the page in the browser
                     ln = tk.Label(top, text=st["lt"]["go"], bg=C["panel"], fg=C.get("acc", "#3b8cff"), cursor="hand2")
                     ln.pack(anchor="w", padx=72)
                     ln.bind("<Button-1>", lambda _e, h=it["href"]: (news_seen("tk"), top.destroy(), self._open_page(h)))
                 elif it.get("where") == "sim":
-                    tk.Label(top, text="(" + st["lt"]["sim"] + ")", bg=C["panel"], fg=C.get("mut", C["fg"])).pack(anchor="w", padx=72)
+                    tk.Label(top, text="(" + st["lt"]["sim"] + ")", bg=C["panel"], fg=C.get("mut", C["txt"])).pack(anchor="w", padx=72)
             if st["next"]:
-                tk.Label(top, text="🔜 %s (%d/%d)" % (tr("Next in the makeover"), st["done"], st["total"]), bg=C["panel"], fg=C["fg"],
+                tk.Label(top, text="🔜 %s (%d/%d)" % (tr("Next in the makeover"), st["done"], st["total"]), bg=C["panel"], fg=C["txt"],
                          font=("TkDefaultFont", 11, "bold")).pack(anchor="w", padx=16, pady=(10, 2))
                 for x in st["next"]:
-                    tk.Label(top, text="%d. %s" % (x["n"], x["t"]), bg=C["panel"], fg=C.get("mut", C["fg"]), justify="left").pack(anchor="w", padx=24)
+                    tk.Label(top, text="%d. %s" % (x["n"], x["t"]), bg=C["panel"], fg=C.get("mut", C["txt"]), justify="left").pack(anchor="w", padx=24)
             bf = tk.Frame(top, bg=C["panel"]); bf.pack(fill="x", padx=16, pady=12)
             def close(off):
                 if off:
