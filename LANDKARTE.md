@@ -2835,7 +2835,7 @@ Gehäuse v7 BETA (Beta-2, ungetestet) in «Bauen» (/build, 639w / 639wd): dritt
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/werkstatt_v7_test.gd`, `werkzeuge/werkstatt_v7_test.py` · Selbsttest `geh7_selftest`
 
-### `639wh_sicherheit_klappen.py` · 80 Zeilen
+### `639wh_sicherheit_klappen.py` · 81 Zeilen
 Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit einklappbaren Teilen – gleicher Baustein wie die Werkstatt (639wa: wkFold / wkBind / wkTitle, Titel mit Anzahl, ▸ / ▾, der Browser merkt sich auf / zu in localStorage «mwbau-zu», beim Drucken / PDF alles offen) jetzt auch auf der Hauptseite (WEB_PAGE).
 - Einstieg (Kopf): WEB_PAGE (WK_JS + WK_CSS aus 639wa, /*WKFOLD*/), _HX_SECF (hx_register); die Klappen selbst: secExtras (530, «sec-conn»), secPanel (573: «sec-pw», «sec-users», «sec-trust», «sec-keys», «sec-check»), Titel mit Anzahl in usersLoad (547), trustLoad (530), akLoad (573); Programmtext in der ZIP (WH_PY, zd_exec)
 - Entscheide (Kopf): «Das neue Benutzermenü ist viel zu lange, bitte die einzelnen Unterteile einklappbar machen» (Besitzer 15.12.2026 09:49); Plan mit Codewort 09:51: jeder Unterteil einklappbar wie in der Werkstatt, Titel mit Anzahl, ab Werk alles zu, der Browser merkt sich auf / zu (Neuzeichnen, Neuladen, «Meine Ansicht»), beim Drucken / PDF alles offen; Simulator hat keine solche Seite

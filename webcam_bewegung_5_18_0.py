@@ -296,7 +296,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "5e820a1032fe1a17e7e1afc64d4c132963ac672031dba692e7478b317e82d62b"
+ZD_SHA256 = "78e526feeadc25170a602575e034cb171a6405440fbd69a52baa4678207df714"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -76923,6 +76923,7 @@ VIEW_GET = VIEW_GET + ("/api/v7beta",)
 
 GEH7_PY = _zd('639wg_gehaeuse_v7_beta/GEH7_PY', "")
 zd_exec(GEH7_PY and "\n" * 23 + GEH7_PY, "639wg_gehaeuse_v7_beta.py")
+
 
 
 

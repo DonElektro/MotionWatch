@@ -20,6 +20,7 @@
 #   * Hier nur: der Baustein von 639wa auf der Hauptseite (Skript im Kopf, CSS), der neue Text «Encrypted connection» und ein
 #     Satz in der Anleitung (Kapitel «Benutzer und Handys», alle 5 Sprachen). Ohne ZIP fehlt wkFold – die Teile stehen dann wie
 #     früher offen untereinander (573 / 530 prüfen window.wkFold).
+#   5.18.0: war der Titel «Verbindung» schon gezeichnet, bevor der deutsche Text da war, wird er beim Laden nachübersetzt (Wettlauf, CI rot).
 # ----------------------------------------------------------------------------
 WH_PY = r'''
 _HX_SECF = {
@@ -35,7 +36,7 @@ if "/*WKFOLD*/" not in WEB_PAGE and "WK_JS" in globals():
     WEB_PAGE = WEB_PAGE.replace("</style>", WK_CSS + WK_CSS_PRINT + WH_CSS + "</style>", 1)
     # the German text: I18N (530) comes later in the page - added once the page is read (before the settings are drawn from /api/state)
     WEB_PAGE = WEB_PAGE.replace("</head>", "<script>/*WKFOLD*/" + WK_JS + "\naddEventListener('DOMContentLoaded',()=>{try{Object.assign(I18N.de,"
-                                + json.dumps({k: v[0] for k, v in _HX_SECF.items()}, ensure_ascii=False) + ")}catch(e){}});</script>\n</head>", 1)
+                                + json.dumps({k: v[0] for k, v in _HX_SECF.items()}, ensure_ascii=False) + ");if(typeof t=='function')document.querySelectorAll('details.wk summary').forEach(function(m){if(m.textContent.indexOf('Encrypted connection')>=0)(function f(n){if(n.nodeType===3)n.nodeValue=n.nodeValue.replace('Encrypted connection',t('Encrypted connection'));else n.childNodes.forEach(f)})(m)})}catch(e){}});</script>\n</head>", 1)
 
 # the manual (HELP_PAGE 540 + HELP_X, chapter «users» from 611): one sentence, all 5 languages
 _HELP_SECF = {
