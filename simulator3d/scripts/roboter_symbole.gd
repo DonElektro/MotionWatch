@@ -258,6 +258,12 @@ static func _modell(id: String) -> String:
 		var h := p1 + dir * 2.0
 		out += "<circle cx=\"%.2f\" cy=\"%.2f\" r=\"1.1\" F/>" % [h.x, h.y]
 		return out
+	if id in ["q4", "mover"]:                          # vehicles (Besitzer 21.12.2026 Nr. 46): body, head, 4 / 6 wheels
+		out += "<rect x=\"5\" y=\"8\" width=\"14\" height=\"8\" rx=\"1.5\" F/><rect x=\"17\" y=\"10.2\" width=\"3.4\" height=\"3.6\" rx=\"1\"/>"
+		var xs := [5.5, 12.0, 18.5] if id == "mover" else [7.0, 17.0]
+		for x in xs:
+			out += "<rect x=\"%.1f\" y=\"3\" width=\"4.6\" height=\"3.6\" rx=\"1\" F/><rect x=\"%.1f\" y=\"17.4\" width=\"4.6\" height=\"3.6\" rx=\"1\" F/>" % [x - 2.3, x - 2.3]
+		return out
 	var legs := 3 if id in ["k6", "sechs"] else 2
 	out += "<rect x=\"4\" y=\"9\" width=\"13\" height=\"6\" rx=\"2\" F/><rect x=\"17.5\" y=\"9.8\" width=\"4\" height=\"4.4\" rx=\"1.2\"/>"
 	for i in legs:

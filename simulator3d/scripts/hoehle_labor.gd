@@ -39,6 +39,7 @@ const RL = preload("res://scripts/roboter_labor.gd")
 const GEL = preload("res://scripts/roboter_gelaende.gd")
 const Quality = preload("res://scripts/quality.gd")
 const Robo = preload("res://scripts/hoehle_roboter.gd")
+const FZG = preload("res://scripts/roboter_fahrzeug_gelaende.gd")
 
 const MARKE := Vector2(-703.0, -1003.0)           # the owner's mark «Laboreingang» on the map (from his photo, ± 10 m)
 const EINGANG := Vector2(-716.0, -988.0)          # the outer face of the plate, middle (valley x, z)
@@ -711,6 +712,13 @@ func _innen() -> void:
 	# gang: floor (from the plate), walls and ceiling behind the portal rock, everything for the robot as well
 	_box(innen_n, Vector3(GANG_L + 0.1, 0.5, OEFF_B + 0.2), L(GANG_L * 0.5 - 0.05, -0.25, 0), boden)
 	_kollider(innen_n, Vector3(GANG_L + 1.0, 0.5, OEFF_B + 0.4), L(GANG_L * 0.5 - 0.3, -0.25, 0), Vector3.ZERO, 0.85)
+	# Fahrzeuge (Besitzer 21.12.2026 Nr. 46, Quad / Mover mit echter Fahrdynamik): vom Ende des Gangbodens (a = −0.8) eine
+	# Kies-Rampe auf den Hang hinaus - sonst fallen die Räder über eine Kante von ~30 cm (Laufroboter steigen darüber)
+	var a_e := -2.8
+	var ve := tal_xz(a_e, 0.0)
+	var te := hoehe_netz(ve.x, ve.y) - _y0
+	if te < -0.1:
+		FZG._keil(innen_n, L(a_e, te, -(hb + 0.2)), -0.8 - a_e, -te, OEFF_B + 0.4, false, boden, "kies")
 	var g0 := 4.0                                        # (in the portal rock and behind it)
 	for s in [-1.0, 1.0]:
 		_box(innen_n, Vector3(GANG_L - g0 + 0.4, OEFF_H + 0.6, 0.8), L((g0 + GANG_L) * 0.5, OEFF_H * 0.5, s * (hb + 0.4)), fels_dunkel)
@@ -1207,7 +1215,7 @@ func boden_fuer_roboter(x: float, z: float, h: float, innen: bool) -> float:
 	if not innen:
 		return h
 	var q := lokal_xz(Vector2(x, z))
-	if q.x >= 0.6 and q.x <= GANG_L + 0.6 and absf(q.y) < OEFF_B * 0.5 + 1.2:
+	if q.x >= -0.8 and q.x <= GANG_L + 0.6 and absf(q.y) < OEFF_B * 0.5 + 1.2:   # (whole floor of the gang: no hillside sill at the plate)
 		return _y0 - 3.0
 	if q.x > GANG_L - 0.6 and q.x < GANG_L + HALLE_L + 1.5 and absf(q.y) < HALLE_B * 0.5 + 1.5:
 		return _y0 - 3.0
@@ -1471,6 +1479,8 @@ func _hud_tick() -> void:
 	_hud_lbl.text = "%s · %s · %s · %.2f m/s · × %d" % [name, gname, T.t(str(UNTERGRUND.get(str(robo.untergrund), "Gelände"))), float(robo.speed),
 			int(robo.faktor())]
 	(_w["tempo_text"] as Label).text = T.t("Tempo draussen: {f} ×", {"f": int(robo.tempo_draussen)}) + ("" if not bool(robo.innen) else "  (" + T.t("im Labor 1 ×") + ")")
+	if robo.has_method("ist_fahrzeug") and robo.ist_fahrzeug():      # Quad / Mover: echte Fahrdynamik, kein Schub
+		(_w["tempo_text"] as Label).text = T.t("Fahrzeug: echte Fahrdynamik, immer 1 ×")
 	var s2: Vector2 = get_viewport().get_visible_rect().size
 	_hud.size = Vector2(0, 0)
 	var ms := _hud.get_combined_minimum_size()

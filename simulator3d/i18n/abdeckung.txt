@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9745 (Stellen: 13550)
-Übersetzt: en 9745, fr 9745, it 9745, rm 9745
+Texte gesamt: 9834 (Stellen: 13685)
+Übersetzt: en 9834, fr 9834, it 9834, rm 9834
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 576 Stellen
-Nicht mehr im Code (noch in texte.json): 522
-HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36396, schlüssel 28845, keine Wörter 18849, index 12840, technisch 4721, doc 3404, einheit 404, log 245, html 214, englisch 153, stringname 137, pfad 130, klasse 57, shader 6
+Nicht mehr im Code (noch in texte.json): 527
+HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 216 Stellen in roboter_symbole.gd 147, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
+Übersprungen (Grund: Anzahl): kennung 36721, schlüssel 29104, keine Wörter 18991, index 13085, technisch 4778, doc 3441, einheit 412, log 245, html 216, englisch 154, stringname 137, pfad 132, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -18,15 +18,15 @@ Pro Datei (Texte / davon dynamische Stellen):
   main.gd                  215    10
   game.gd                  211    32
   bergtal_abenteuer_daten.gd   197     0
+  roboter_labor.gd         191     1
   bergtal.gd               190     5
-  roboter_labor.gd         182     1
   bergtal_horror.gd        160     3
   kit_k5_daten.gd          148     0
   abenteuer_raetsel.gd     145     2
   maggie_story.gd          114     2
+  roboter_steuerung.gd     114     0
   zwei_bausteine.gd        113     2
   abenteuer_moveeye.gd     110    14
-  roboter_steuerung.gd     110     0
   bergtal_orte.gd          108     0
   bib_objekte.gd           108     0
   kit_k2_daten.gd          107     0
@@ -51,6 +51,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   objekte_neu.gd            80     0
   maggie_gefahr.gd          79     0
   maggie_zwei.gd            78     0
+  roboter_fahrzeug_seiten.gd    78     0
   werkstatt_v6.gd           76     2
   diagnose.gd               76    10
   kids.gd                   74     1
@@ -119,9 +120,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_notizen.gd        34     1
   gametools.gd              33     2
   tour.gd                   31     1
+  hoehle_labor.gd           31     0
   horror_spiel.gd           30     0
   bergtal_wegweiser.gd      30     0
-  hoehle_labor.gd           30     0
   b3d.gd                    29     5
   zwilling.gd               29     3
   roboter_ki_lernen.gd      29     0
@@ -132,6 +133,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_spieltest.gd      27     0
   inhalte.gd                26    13
   main_status.gd            26    12
+  roboter_fahrzeug_modell.gd    26     0
   jahreszeiten.gd           26     1
   wetter.gd                 26     0
   umgebung.gd               25     0
@@ -212,6 +214,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   padroles.gd                9     1
   gamekiwaechter.gd          8     4
   realism.gd                 8     0
+  roboter_fahrzeug_gelaende.gd     8     0
   camphys.gd                 8     1
   maggie_helfer.gd           8     0
   web_moveeye.gd             7     5
@@ -1587,7 +1590,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   explore.gd:1087  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
-  roboter_labor.gd:1500  'nie'
+  roboter_labor.gd:1612  'nie'
   feedback.gd:386  ' · TESTMODUS: geht nur an '
   feedback.gd:402  '\nLetzter Fehler · %s: %s'
   feedback.gd:437  '\n\nPaket: %s (%s) · Preis auf Anfrage'

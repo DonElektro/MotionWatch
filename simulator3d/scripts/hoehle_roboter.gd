@@ -96,8 +96,15 @@ func set_tempo(f: float, speichern := true) -> void:
 
 
 func faktor() -> float:
-	"""wie viel mal so schnell wie im Labor er gerade fährt: im Gang / in der Halle 1, draussen der Regler"""
+	"""wie viel mal so schnell wie im Labor er gerade fährt: im Gang / in der Halle 1, draussen der Regler. Fahrzeuge (Quad,
+	Mover; Besitzer 21.12.2026 Nr. 46: echte Fahrdynamik) immer 1 × - sie fahren selbst schnell genug, ohne Schub"""
+	if ist_fahrzeug():
+		return 1.0
 	return 1.0 if innen else tempo_draussen
+
+
+func ist_fahrzeug() -> bool:
+	return model != null and is_instance_valid(model) and model.get("fahrzeug") == true
 
 
 func gebaut() -> bool:
@@ -146,7 +153,7 @@ func gaenge() -> Array:
 	"""the gaits of the robot shown now (like roboter_labor.gd _gaenge())"""
 	if bew == null:
 		return RL.BEWEGUNG.GAENGE
-	return bew.gaenge() if RL.ist_klassisch(variante) else RL.BEWEGUNG.GAENGE
+	return bew.gaenge() if RL.ist_klassisch(variante) or RL.ist_fahrzeug(variante) else RL.BEWEGUNG.GAENGE
 
 
 func entfernen() -> void:
@@ -399,6 +406,7 @@ func _patch_neu(immer: bool) -> void:
 	_patch_innen = innen
 	untergrund = "hoehle" if innen else str(Bt.zone(q.x, q.y))
 	_pm.friction = float(REIBUNG.get(untergrund, 0.8 if innen else 0.75))
+	_patch.set_meta("boden", untergrund)               # Fahrzeuge: Haftung, Rollwiderstand, Einsinken je Boden (roboter_fahrzeug_modell.gd)
 
 
 func _patch_weg() -> void:
