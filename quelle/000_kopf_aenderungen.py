@@ -665,6 +665,8 @@ Features
     dem Bild, Zoom folgt dem Zeiger (gemerkt; quer füllt das Bild die Breite). Gästeseite in der Hülle ohne Einblenden (iPad).
     Stille Fehler aufgeräumt: rund 60 wichtige Stellen (Servo/Kopf, Simulator, Tunnel, Alarm/Schutz, Push, Aufnahme, Kamera,
     Akku, Updates, Einstellungen) schreiben einen Fehler jetzt gedrosselt ins Protokoll (log_quiet: einmal pro Ort, dann höchstens alle 10 min).
+    Chatten mit Claude: Werkzeug «📚 Wissen nachschlagen» – Claude schlägt in «MoveEye-Wissen» nach (aus dieser Version erzeugt:
+    alle Funktionen, Menüs Webseite und Pi-Fenster, Anleitung, Neuerungen, Hardware und Pins, Bau, Fehlerkatalog; ab Werk an).
   * 5.17.0: Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt
     und Blinkmuster
   * 5.16.0: Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf

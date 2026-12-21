@@ -1,6 +1,7 @@
 #@ MoveEye – Teil 639zzzzk_claude_werkzeuge: «Chatten mit Claude» – Werkzeuge NUR für den Rucksack-Ordner «🤖 Claude» (auflisten, lesen, NEUE Dateien anlegen; überschreiben nur nach «So sei es», löschen nie) und Code-Ausführung in der Sandbox von Anthropic (nie auf dem Pi; Dateien hin über die Files API, Ergebnisse als neue Dateien in den Ordner). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: blinki, programm
-#@ Einstieg: _639zzzzk_claude_werkzeuge_routes() (ROUTE_HOOKS: /api/claude/tools (POST)), ccf_tool_defs(), ccf_view(), ccf_view_all() + Haken-Liste CC_VIEW_HOOKS, ccf_act()
+#@ Einstieg: _639zzzzk_claude_werkzeuge_routes() (ROUTE_HOOKS: /api/claude/tools (POST)), ccf_tool_defs(), ccf_view(), ccf_view_all() + Haken-Liste CC_VIEW_HOOKS, ccf_act(),
+#@    Haken-Liste CC_TOOL_HOOKS (weitere Werkzeuge: ccf_hook_tools(), Ausführung am Ende von ccf_run_tool)
 #@ Überschreibt: _cc_call_once (639zzzzk_claude_chat), cc_ask (639zzzzk_claude_chat), cc_call (639zzzzk_claude_chat),
 #@    cc_delete (639zzzzk_claude_chat), cc_load (639zzzzk_claude_chat), cc_messages (639zzzzk_claude_chat), cc_state (639zzzzk_claude_sprache),
 #@    tausch_list (639zzzn), tausch_mkdir (639zzc), tausch_rmdir (639zzc)
@@ -634,10 +635,29 @@ CCX_UP_TOOL = ("backpack_to_sandbox", "Load a file of the folder «🤖 Claude»
                {"path": {"type": "string"}}, ["path"])
 
 
+# Haken-Liste statt Hülle (21.12.2026, Auftrag «MoveEye-Wissen»): CC_TOOL_HOOKS = [{"tool": (name, description, properties, required),
+# "on": f() -> bool, "run": f(j, args, fmt) -> (content, is_error)}] - weitere Werkzeuge ohne neue Hülle um ccf_tool_defs / ccf_run_tool.
+# Ein Fehler in einem Haken bricht die Antwort nie ab (nur Protokoll, «The tool failed»).
+CC_TOOL_HOOKS = []
+
+
+def ccf_hook_tools():
+    """the tools of CC_TOOL_HOOKS that are switched on: [(name, description, properties, required)]"""
+    out = []
+    for h in CC_TOOL_HOOKS:
+        try:
+            if h["on"]():
+                out.append(tuple(h["tool"]))
+        except Exception as e:
+            log_event("sys", "Chat with Claude: tool hook %s (%s)" % (str((h.get("tool") or ("?",))[0])[:40], type(e).__name__))
+    return out
+
+
 def ccf_tool_defs(fmt):
     lst = (list(CCF_TOOLS) + [CCF_MKDIR_TOOL, CCF_MOVE_TOOL, CCF_DEL_TOOL]) if ccf_on() else []
     if ccf_on() and fmt == "anthropic" and ccx_on():
         lst += [CCX_UP_TOOL, CCX_OUT_TOOL]
+    lst += ccf_hook_tools()                                    # CC_TOOL_HOOKS (z. B. 📚 knowledge_search, 639zzzzk_claude_zzzzzzzzzz_nachschlagen)
     if fmt == "anthropic":
         return [{"name": n, "description": d, "input_schema": {"type": "object", "properties": p, "required": r}} for n, d, p, r in lst]
     return [{"type": "function", "function": {"name": n, "description": d, "parameters": {"type": "object", "properties": p, "required": r}}} for n, d, p, r in lst]
@@ -733,6 +753,16 @@ def ccf_run_tool(j, name, args, fmt):
         log_event("web", "Chat with Claude: «%s/%s» loaded into the sandbox" % (CCF_ROOT, ccf_show(r[0], r[1])))
         ccf_act(j, k="file", op="upload", path=ccf_show(r[0], r[1]), ok=True, msg="")
         return "MoveEye attached «%s» to this turn as a container upload; find it in the sandbox (e.g. find / -name '%s' 2>/dev/null)." % (m["name"], m["name"]), False
+    for h in CC_TOOL_HOOKS:                                    # Haken-Liste (21.12.2026): weitere Werkzeuge
+        if (h.get("tool") or ("",))[0] != name:
+            continue
+        try:
+            if not h["on"]():
+                return "REFUSED: switched off.", True
+            return h["run"](j, args, fmt)
+        except Exception as e:
+            log_event("sys", "Chat with Claude: tool %s %s" % (name[:40], type(e).__name__))
+            return "The tool failed (%s)." % type(e).__name__, True
     return "This tool does not exist.", True
 
 
@@ -1114,7 +1144,8 @@ _cc_call_ccf = cc_call
 
 # wraps: cc_call (639zzzzk_claude_chat)
 def cc_call(j):                                                # + 639zzzzk_claude_werkzeuge: tools of the folder «🤖 Claude», code in the sandbox
-    fmt = blinki_cloud_fmt()
+    cc_system_hooks(j)                                         # 21.12.2026: CC_SYSTEM_HOOKS also with tools (the rounds below call _cc_call_once directly,
+    fmt = blinki_cloud_fmt()                                   # without the base cc_call - «📚 Projektwissen» was missing as soon as a tool was on)
     tools = ccf_tool_defs(fmt)
     if fmt == "anthropic" and ccx_on():
         tools.append({"type": CCX_TOOL_TYPES[0], "name": "code_execution"})

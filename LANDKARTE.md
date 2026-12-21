@@ -54,7 +54,7 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (19 Einträge aus 19 Teilen, Liste unten)), `ROLE_NEXT` (040)
 3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (98 Einträge aus 97 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+92 Teile ändern es)), `HELP_PAGE` (540 (+150 Teile ändern es))
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+92 Teile ändern es)), `HELP_PAGE` (540 (+151 Teile ändern es))
 5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (48 Einträge aus 48 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
@@ -400,9 +400,10 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern trägt eine eigene Funktion in eine Liste ein (`ROUTE_HOOKS.append(fn)`, `PAGE_FILTERS.append(fn)`, `CFG_MIGRATIONS.append(fn)`, `TEXT_CHOICE_HOOKS.append(fn)`, `TEXT_CHOICE_FILTERS.append(fn)`, `ROLE_HOOKS.append(fn)`). Das Programm ruft die Einträge in dieser Reihenfolge auf (= Bau-Reihenfolge der Teile; Teile im Literal `…_PY` tragen sich ein, wenn `zd_exec` sie an ihrer Stelle ausführt). Ausnahmen `TEXT_CHOICE_HOOKS` und `ROLE_HOOKS`: der zuletzt eingetragene fragt zuerst, die erste Antwort ausser None (bei `ROLE_HOOKS` ausser `ROLE_NEXT`) gilt (wie früher die äusserste Hülle).
 
 - `ANIMAL_HOOKS` (639zz, 1 Einträge): 639zzzzzzzzzzs_flipper `_flp_animal`
-- `CC_SYSTEM_HOOKS` (639zzzzk_claude_chat, 1 Einträge): 639zzzzk_claude_zzzzzzzzz_wissen `_cck_sys_hook`
+- `CC_SYSTEM_HOOKS` (639zzzzk_claude_chat, 2 Einträge): 639zzzzk_claude_zzzzzzzzz_wissen `_cck_sys_hook` → 639zzzzk_claude_zzzzzzzzzz_nachschlagen `_ckn_sys_hook`
 - `CC_TK_MORE_HOOKS` (639zzzzk_claude_chat, 1 Einträge): 639zzzzk_claude_zzzzzzzzz_wissen `(lambda: '🌐 ' + tr('Open claude.ai'), lambda: __import__('webbrowser').open(CCK_URL))`
-- `CC_VIEW_HOOKS` (639zzzzk_claude_werkzeuge, 1 Einträge): 639zzzzk_claude_zzzzzzzzz_wissen `_cck_view_hook`
+- `CC_TOOL_HOOKS` (639zzzzk_claude_werkzeuge, 1 Einträge): 639zzzzk_claude_zzzzzzzzzz_nachschlagen `CKN_HOOK`
+- `CC_VIEW_HOOKS` (639zzzzk_claude_werkzeuge, 2 Einträge): 639zzzzk_claude_zzzzzzzzz_wissen `_cck_view_hook` → 639zzzzk_claude_zzzzzzzzzz_nachschlagen `_ckn_view_hook`
 - `CFG_MIGRATIONS` (040, 15 Einträge): 042 `_um_042` → 579a `_um_579a` → 599c `_um_599c` → 620 `_um_620_v2only` → 639q `_um_639q` → 639r `_um_639r` → 639zh `_um_639zh` → 639zzb `_um_639zzb` → 639zzzi_favoriten `_um_639zzzi` → 639zzzz `_um_639zzzz` → 639zzzzu `_um_639zzzzu` → 639zzzzzzzzl `_um_639zzzzzzzzl` → 639zzzzzzzzzzv `_um_639zzzzzzzzzzv` → 639zzzzzzzzzzzp `_um_639zzzzzzzzzzzp` → 639zzzzzzzzzzzzzn `_um_ipcam_wipe`
 - `PADPI_CLOSE_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_close`
 - `PADPI_EVENT_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxp `_ps5pad_event` → 639zzzzzzzzxq `_ps5src_pad_event`
@@ -419,13 +420,13 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TEXT_CHOICE_FILTERS` (030, 2 Einträge): 639zzzzu `_tcf_639zzzzu` → 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 19 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt` → 639zzzzzzzzzzv `_tcp_639zzzzzzzzzzv` → 639zzzzzzzzzzzzzf `_tcp_639zzzzzzzzzzzzzf`
 
-## quelle/ – 446 Teile
+## quelle/ – 447 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2028 Zeilen
+### `000_kopf_aenderungen.py` · 2030 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -449,7 +450,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 105 Teilen
+- genutzt von: 106 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -461,7 +462,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+427)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 245 Teilen
+- genutzt von: 246 Teilen
 - Themen (CI): alle (Kern)
 - Tests: Selbsttest `log_quiet_selftest` (395)
 
@@ -516,7 +517,7 @@ Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - Funktionen: `norm_lang`, `cur_lang`, `msg_defaults`, `msg_template`, `render_msg`, `_hdr`, `_b64u`, `_b64u_dec`, `webpush_supported`, `_wp_file`, `webpush_key`, `webpush_public`, `webpush_subs`, `_webpush_save`, `webpush_add`, `webpush_remove`, `_webpush_encrypt`, `_vapid_header`, `webpush_send`, `webpush_all`, `tailscale_https`, `tailscale_https_url`
 - wird überschrieben von: `cur_lang` → 639c (Ersatz); `tailscale_https` → 556; `tailscale_https_url` → 556
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
-- genutzt von: 158 Teilen
+- genutzt von: 159 Teilen
 - Themen (CI): alle (Kern)
 
 ### `060_sicherung_schutz_klima.py` · 1359 Zeilen
@@ -1809,7 +1810,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 327 Teilen
+- genutzt von: 328 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -3871,18 +3872,18 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Themen (CI): blinki, programm, web
 - Tests: `werkzeuge/claude_sprache_test.py`, `werkzeuge/claude_sprechmodus_test.py`, `werkzeuge/claude_stimme_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ccv_selftest`
 
-### `639zzzzk_claude_werkzeuge.py` · 1706 Zeilen
+### `639zzzzk_claude_werkzeuge.py` · 1737 Zeilen
 «Chatten mit Claude» – Werkzeuge NUR für den Rucksack-Ordner «🤖 Claude» (auflisten, lesen, NEUE Dateien anlegen; überschreiben nur nach «So sei es», löschen nie) und Code-Ausführung in der Sandbox von Anthropic (nie auf dem Pi; Dateien hin über die Files API, Ergebnisse als neue Dateien in den Ordner).
-- Einstieg (Kopf): _639zzzzk_claude_werkzeuge_routes() (ROUTE_HOOKS: /api/claude/tools (POST)), ccf_tool_defs(), ccf_view(), ccf_view_all() + Haken-Liste CC_VIEW_HOOKS, ccf_act()
+- Einstieg (Kopf): _639zzzzk_claude_werkzeuge_routes() (ROUTE_HOOKS: /api/claude/tools (POST)), ccf_tool_defs(), ccf_view(), ccf_view_all() + Haken-Liste CC_VIEW_HOOKS, ccf_act(), Haken-Liste CC_TOOL_HOOKS (weitere Werkzeuge: ccf_hook_tools(), Ausführung am Ende von ccf_run_tool)
 - Entscheide (Kopf): Ordner «🤖 Claude» im Rucksack und Werkzeuge für den Chat, nur Administrator (Besitzer 03.12.2026, Stufen 5 und 6)
-- Funktionen: `ccf_on`, `ccx_on`, `ccf_mb`, `ccf_is_mine`, `ccf_folder`, `ccf_split`, `ccf_ensure`, `_ccf_mkdirs`, `ccf_mkdir`, `ccf_plan_move`, `ccf_do_move`, `ccf_plan_delete`, `ccf_do_delete`, `ccf_ask`, `ccf_ask_say`, `ccf_find`, `ccf_bin`, `ccf_usage`, `ccf_room`, `ccf_show`, `ccf_list`, `ccf_read`, `ccf_write`, `ccf_save_bytes`, `ccx_api`, `ccx_upload`, `ccx_delete`, `ccx_download`, `ccf_tool_defs`, `ccf_act`, `ccf_run_tool`, `_ccf_collector`, `ccf_think_ok`, `ccf_clean_blocks`, `ccf_clean_msgs`, `_ccx_fam`, `_ccx_is_res`, `_ccx_text`, `ccx_fix_msgs`, `ccx_fix_blocks`, `_ccx_add_assistant`, `_ccx_fams`, `ccx_missing_pair`, `ccx_refuses`, `_cc_call_once`, `cc_load`, `_ccf_code_acts`, `_ccf_fetch`, `_ccf_round`, `_ccf_unfinished`, `cc_call`, `ccf_acts_note`, `cc_messages`, `ccf_phrase_ok`, `ccf_local`, `ccf_confirm`, `cc_ask`, `cc_delete`, `tausch_list`, `_ccf_has_subs`, `ccf_nest`, `tausch_mkdir`, `tausch_rmdir`, `ccf_view`, `ccf_view_all`, `cc_state`, `_639zzzzk_claude_werkzeuge_routes`, `_help_ccf`, `ccf_selftest`
+- Funktionen: `ccf_on`, `ccx_on`, `ccf_mb`, `ccf_is_mine`, `ccf_folder`, `ccf_split`, `ccf_ensure`, `_ccf_mkdirs`, `ccf_mkdir`, `ccf_plan_move`, `ccf_do_move`, `ccf_plan_delete`, `ccf_do_delete`, `ccf_ask`, `ccf_ask_say`, `ccf_find`, `ccf_bin`, `ccf_usage`, `ccf_room`, `ccf_show`, `ccf_list`, `ccf_read`, `ccf_write`, `ccf_save_bytes`, `ccx_api`, `ccx_upload`, `ccx_delete`, `ccx_download`, `ccf_hook_tools`, `ccf_tool_defs`, `ccf_act`, `ccf_run_tool`, `_ccf_collector`, `ccf_think_ok`, `ccf_clean_blocks`, `ccf_clean_msgs`, `_ccx_fam`, `_ccx_is_res`, `_ccx_text`, `ccx_fix_msgs`, `ccx_fix_blocks`, `_ccx_add_assistant`, `_ccx_fams`, `ccx_missing_pair`, `ccx_refuses`, `_cc_call_once`, `cc_load`, `_ccf_code_acts`, `_ccf_fetch`, `_ccf_round`, `_ccf_unfinished`, `cc_call`, `ccf_acts_note`, `cc_messages`, `ccf_phrase_ok`, `ccf_local`, `ccf_confirm`, `cc_ask`, `cc_delete`, `tausch_list`, `_ccf_has_subs`, `ccf_nest`, `tausch_mkdir`, `tausch_rmdir`, `ccf_view`, `ccf_view_all`, `cc_state`, `_639zzzzk_claude_werkzeuge_routes`, `_help_ccf`, `ccf_selftest`
 - Routen: `/api/claude/tools (POST)`
 - Einstellungen: `claude_files_on`, `claude_files_mb`, `claude_file_mb`, `claude_code_on`
 - überschreibt: `_cc_call_once` (639zzzzk_claude_chat); `cc_ask` (639zzzzk_claude_chat); `cc_call` (639zzzzk_claude_chat); `cc_delete` (639zzzzk_claude_chat); `cc_load` (639zzzzk_claude_chat); `cc_messages` (639zzzzk_claude_chat); `cc_state` (639zzzzk_claude_sprache); `tausch_list` (639zzzn); `tausch_mkdir` (639zzc); `tausch_rmdir` (639zzc)
 - wird überschrieben von: `_cc_call_once` → 639zzzzk_claude_y_internet, 639zzzzk_claude_zz_kosten; `_ccf_code_acts` → 639zzzzk_claude_y_internet; `_ccf_collector` → 639zzzzk_claude_y_internet; `cc_ask` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zz_gesicht … (7 Teile, zuletzt 639zzzzk_claude_zzzzzzz_profile); `cc_call` → 639zzzzk_claude_y_internet, 639zzzzk_claude_z_regeln … (10 Teile, zuletzt 639zzzzzzzzzzzzze); `cc_delete` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_video; `cc_messages` → 639zzzzk_claude_zz_gesicht; `cc_state` → 639zzzzk_claude_zz_gesicht, 639zzzzk_claude_zzz_modelle … (4 Teile, zuletzt 639zzzzzzzp); `ccf_acts_note` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack; `ccf_ensure` → 639zzzzk_claude_z_regeln; `ccf_run_tool` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zzz_steuern … (7 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_y_internet, 639zzzzk_claude_z_regeln … (8 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_y_internet, 639zzzzk_claude_z_regeln … (7 Teile, zuletzt 639zzzzk_claude_zzzzzzz_rucksack); `tausch_list` → 639zzzzzzzt_dateimanager; `tausch_mkdir` → 639zzzzzzzt_dateimanager; `tausch_rmdir` → 639zzzzzzzt_dateimanager
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzk_claude_werkzeuge_routes`
 - nutzt: 639zzc_datentausch (_tz_extra_room, _tz_folders_save, _tz_load, _tz_unique …); 639zzzzk_claude_chat (_cc_call_once, cc_ask, cc_call, cc_delete …); 639zzzzk_blinki_y_cloud (blinki_cloud_err, blinki_cloud_fmt, blinki_cloud_reason, blinki_cloud_refused …); 639zzzzk_blinki_zzz_steuern (bks_confirm_ok, bks_phrase_say); 639zzzzzzzp_pdf_einrichten (pdf_missing_note, pdf_which); 639zzzzk_blinki_kern (BlinkiEngineError); 639zzzzk_claude_sprache (ccv_norm); 639zzzzk_claude_y_internet (ccw_domains)
-- genutzt von: 15 Teilen
+- genutzt von: 16 Teilen
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_ordner_test.py`, `werkzeuge/claude_regeln_test.py`, `werkzeuge/claude_vorschau_test.py`, `werkzeuge/claude_werkzeuge_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ccf_selftest`
 
@@ -3921,7 +3922,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - überschreibt: `cc_ask` (639zzzzk_claude_werkzeuge); `cc_call` (639zzzzk_claude_y_internet); `cc_delete` (639zzzzk_claude_werkzeuge); `ccf_ensure` (639zzzzk_claude_werkzeuge); `ccf_run_tool` (639zzzzk_claude_werkzeuge); `ccf_tool_defs` (639zzzzk_claude_y_internet); `ccf_view` (639zzzzk_claude_y_internet)
 - wird überschrieben von: `cc_ask` → 639zzzzk_claude_zz_gesicht, 639zzzzk_claude_zz_kosten … (6 Teile, zuletzt 639zzzzk_claude_zzzzzzz_profile); `cc_call` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_lesen … (8 Teile, zuletzt 639zzzzzzzzzzzzze); `cc_delete` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_video; `ccf_run_tool` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_lesen … (6 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_lesen … (6 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_lesen … (5 Teile, zuletzt 639zzzzk_claude_zzzzzzz_rucksack); `ccm_collect` → 639zzzzk_claude_zzzzzzz_profile
 - nutzt: 639zzzzk_claude_werkzeuge (_ccf_mkdirs, ccf_act, ccf_bin, ccf_confirm …); 639zzc_datentausch (_tz_load, tausch_clean_name, tausch_delete, tausch_ext); 639zzzzk_claude_chat (cc_ask, cc_call, cc_delete); 639zzzzk_blinki_zzz_steuern (bks_phrase_say)
-- genutzt von: 1 Teilen
+- genutzt von: 2 Teilen
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_regeln_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ccm_selftest`
 
@@ -3988,7 +3989,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - wird überschrieben von: `cc_ask` → 639zzzzk_claude_zzzz_video, 639zzzzk_claude_zzzzzz_roboter, 639zzzzk_claude_zzzzzzz_profile; `cc_call` → 639zzzzk_claude_zzzz_lesen, 639zzzzk_claude_zzzz_video … (7 Teile, zuletzt 639zzzzzzzzzzzzze); `cc_delete` → 639zzzzk_claude_zzzz_video; `ccf_acts_note` → 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack; `ccf_run_tool` → 639zzzzk_claude_zzzz_lesen, 639zzzzk_claude_zzzz_video … (5 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_zzzz_lesen, 639zzzzk_claude_zzzz_video … (5 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_zzzz_lesen, 639zzzzk_claude_zzzz_video … (4 Teile, zuletzt 639zzzzk_claude_zzzzzzz_rucksack); `ccs_confirm` → 639zzzzzzzzzzzzze
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzk_claude_zzz_steuern_routes`
 - nutzt: 639zzzzk_claude_werkzeuge (ccf_act, ccf_acts_note, ccf_confirm, ccf_local …); 639zzzzk_blinki_zzz_steuern (bks_aid, bks_alarm, bks_phrase_say, bks_right …); 639zzzzd_radio (radio_list, radio_play, radio_station, radio_stop); 639zzzzk_claude_chat (cc_ask, cc_call, cc_delete, cc_load); 639zzzzk_blinki_y_cloud (blinki_cloud_fmt, blinki_cloud_image, blinki_scrub); 390_protokoll_bedienermodus (log_dir, log_lines); 430_pdf_bericht (list_recordings, rec_path); 090_system_fern_sichtungen (sight_load) · +4 Teile
-- genutzt von: 3 Teilen
+- genutzt von: 4 Teilen
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_steuern_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ccs_selftest`
 
@@ -4091,8 +4092,20 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Einstellungen: `claude_wissen_on`
 - trägt ein: `CC_SYSTEM_HOOKS` ← `_cck_sys_hook`, `CC_VIEW_HOOKS` ← `_cck_view_hook`, `CC_TK_MORE_HOOKS` ← `(lambda: '🌐 ' + tr('Open claude.ai'), lambda: __import__('webbrowser').open(CCK_URL))`, `PAGE_FILTERS` ← `_pf_cck`
 - nutzt: 639zzzzk_blinki_y_cloud (blinki_scrub); 639zzzzk_claude_werkzeuge (ccf_view_all); 639zzzzzzzt_entwickler_kopie (dk_check_dir)
+- genutzt von: 1 Teilen
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_chat_wissen_test.py`, `werkzeuge/claude_steuern_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `cck_selftest`
+
+### `639zzzzk_claude_zzzzzzzzzz_nachschlagen.py` · 643 Zeilen
+«Chatten mit Claude» – «MoveEye-Wissen» (eine Markdown-Datei in Kapiteln, zur Laufzeit aus den Daten der laufenden Version erzeugt: alle Funktionen, Menüs Webseite und Pi-Fenster, Anleitung, Neuerungen, Hardware und Pins, Bau, Fehlerkatalog; geschwärzt) und das Werkzeug «📚 Wissen nachschlagen» (knowledge_search: Kapitelverzeichnis, Suche, Kapitel seitenweise, höchstens ~8000 Zeichen pro Aufruf).
+- Einstieg (Kopf): ckn_doc() (die Wissensdatei als Markdown), ckn_sections(), ckn_search(), ckn_run(), _ckn_sys_hook (CC_SYSTEM_HOOKS), _ckn_view_hook (CC_VIEW_HOOKS), CKN_HOOK (CC_TOOL_HOOKS)
+- Entscheide (Kopf): Claude im MoveEye-Chat soll MoveEye in- und auswendig kennen: Wissensdatei aus vorhandenen Quellen, Werkzeug «📚 Wissen nachschlagen» ab Werk an (Auftrag des Besitzers 21.12.2026, freigegeben)
+- Funktionen: `ckn_on`, `ckn_fold`, `_ckn_de`, `_ckn_shift`, `_ckn_features`, `_ckn_set_labels`, `_ckn_card_lines`, `_ckn_web_menus`, `_ckn_help`, `_ckn_vkey`, `_ckn_news`, `_ckn_claude_md_hw`, `_ckn_hardware`, `_ckn_build`, `_ckn_errors`, `_ckn_build_doc`, `ckn_doc`, `ckn_sections`, `_ckn_cut`, `_ckn_name`, `ckn_toc`, `ckn_search`, `ckn_chapter`, `_ckn_pages`, `ckn_run`, `_ckn_sys_hook`, `_ckn_view_hook`, `_help_ckn`, `ckn_selftest`
+- Einstellungen: `claude_knowledge_on`
+- trägt ein: `CC_TOOL_HOOKS` ← `CKN_HOOK`, `CC_SYSTEM_HOOKS` ← `_ckn_sys_hook`, `CC_VIEW_HOOKS` ← `_ckn_view_hook`
+- nutzt: 639zzzzk_claude_z_regeln (_cci_build, _cci_hardware, _cci_help, _cci_l …); 639zzzzk_claude_werkzeuge (ccf_act, ccf_run_tool, ccf_tool_defs); 639zzzzk_claude_zzzzzzzzz_wissen (_cck_read, cck_root, cck_scrub); 012_zusatzdaten (zd_source); 639zzzzk_claude_zzz_steuern (ccs_act); 639zzzzzzzzzzt_tasten_frei_hardware (gpio_belegt)
+- Themen (CI): blinki, programm
+- Tests: `werkzeuge/claude_nachschlagen_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ckn_selftest`
 
 ### `639zzzzm_markier_karte.py` · 960 Zeilen
 «📍 Markier-Karte» (experimentell, ab Werk aus) – eine gedruckte Karte mit einem grossen ArUco-Marker vor die Kopf-Kamera halten: MoveEye piepst, folgt der Karte mit dem Kopf, und «Karte kurz umdrehen und wieder zeigen» speichert die Kopfstellung als Teach-in-Punkt «Punkt 1», «Punkt 2» … (mit geschätztem Abstand, gleich in der Runde). Nur bei Schutz «Aus», nur Marker dieses Geräts.
@@ -4722,7 +4735,7 @@ Weitere Tasten (Besitzer 12.12.2026) – bis zu 4 Zusatztasten frei belegbar (ku
 - überschreibt: `health_check` (639zzzzzzzp)
 - trägt ein: `TEXT_CHOICE_HOOKS` ← `_tcp_639zzzzzzzzzzt`
 - nutzt: 163a_status_led (LedButton, led_btn_params, led_flash, led_level …); 639zzzzd_radio (radio_list, radio_play, radio_station, radio_stop); 020_einstellungen (move_camera, quick_photo); 070_hardware_servos_licht (light_set, thermal_gpios); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs); 080_waermebild_modul (senxor_pins); 100_akku (ups_x12_pins); 120_eigenes_wlan_uhr_ort (health_check) · +4 Teile
-- genutzt von: 2 Teilen
+- genutzt von: 3 Teilen
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/tasten_frei_test.py` · Selbsttest `xbtn_selftest`
 
@@ -5019,6 +5032,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `claude_lesen_test.py` – Test «Chatten mit Claude»: Werkzeuge «nur lesen» (Teil 639zzzzk_claude_zzzz_lesen) – Ersatz-Cloud, nie das echte Internet.
 - `claude_md_test.py` – CLAUDE.md bleibt kurz und stimmt (Besitzer 12.12.2026): Kurzfassung oben, Einzelheiten in docs/regeln/.
 - `claude_modelle_test.py` – Test «Chatten mit Claude»: Modell aus einer Liste wählen (Teil 639zzzzk_claude_zzz_modelle) – mit Ersatz-Cloud, nie das echte Internet.
+- `claude_nachschlagen_test.py` – Test «Chatten mit Claude»: «MoveEye-Wissen» und Werkzeug «📚 Wissen nachschlagen» (Teil 639zzzzk_claude_zzzzzzzzzz_nachschlagen) –
 - `claude_ordner_test.py` – Test Unterordner in «🤖 Claude» (Teil 639zzzzk_claude_werkzeuge + 639zzc): Claude legt Unterordner an (backpack_mkdir), listet,
 - `claude_profile_test.py` – Test «Chatten mit Claude»: Kopfzeile aufgeräumt, oberer Bereich einklappbar, Profile (Teil 639zzzzk_claude_zzzzzzz_profile) – Ersatz-Cloud.
 - `claude_regeln_test.py` – Test «Chatten mit Claude»: Regeln, Erinnerungen und MoveEye-Beschreibung (Teil 639zzzzk_claude_z_regeln) – Ersatz-Cloud, nie das echte Internet.

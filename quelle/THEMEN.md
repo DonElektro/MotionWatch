@@ -9,7 +9,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 382 | 14 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 383 | 14 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 134 | 54 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 24 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 81 | 27 |
@@ -22,7 +22,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 12 | 10 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 15 | 22 |
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 10 | 11 |
-| [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 38 | 31 |
+| [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 39 | 32 |
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 8 | 6 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 14 | 12 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 8 | 8 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 382 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 383 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -829,7 +829,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema homepage):
 
 Blinki, Chatten mit Claude, Claude-Führer
 
-Teile (38):
+Teile (39):
 
 - `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026). · Einstieg: sim_state() (Hülle: Sprache von MoveEye an den Simulator)
 - `589_blinki.py` – «Blinki», die kleine Figur aus dem MoveEye-Logo (Auge, Füsse; ohne Sichtfächer, Stimmung kurz in einer Sprechblase) für die Einrichtung und die Rundg… · Einstieg: BLINKI_SVG, blinki_js(), g2_js (mit Blinki), blinki_tk_label(), blinki_tk_say()
@@ -867,6 +867,7 @@ Teile (38):
 - `639zzzzk_claude_zzzzzzz_rucksack.py` – «Chatten mit Claude» – Zugriff auf den GANZEN Digitalen Rucksack: lesen (auflisten, Dateien lesen, suchen – auch private Dateien und die anderer Benu… · Einstieg: _639zzzzk_claude_zzzzzzz_rucksack_routes() (ROUTE_HOOKS: /api/claude/rucksack (POST)), _pf_ccb() (PAGE_FILTERS), ccb_on…
 - `639zzzzk_claude_zzzzzzzz_boxmikro.py` – «Chatten mit Claude» – Mikrofon am Gerät: geht das Vorlesen über den MoveEye-Lautsprecher (Bluetooth-Box oder Lautsprecher am Pi), nimmt 🎙 das Mikrof… · Einstieg: _639zzzzk_claude_zzzzzzzz_boxmikro_routes() (ROUTE_HOOKS: /api/claude/boxmic (POST)), ccbm_start(), ccbm_stop(), ccbm_c…
 - `639zzzzk_claude_zzzzzzzzz_wissen.py` – «Chatten mit Claude» – Knopf «↗ claude.ai» oben im Chat (öffnet claude.ai mit den Chats des Besitzers in einem neuen Tab bzw. in der Claude-App; Pi-F… · Einstieg: cck_on(), cck_collect(), cck_block(), _pf_cck() (PAGE_FILTERS), _cck_sys_hook (CC_SYSTEM_HOOKS), _cck_view_hook (CC_VIE…
+- `639zzzzk_claude_zzzzzzzzzz_nachschlagen.py` – «Chatten mit Claude» – «MoveEye-Wissen» (eine Markdown-Datei in Kapiteln, zur Laufzeit aus den Daten der laufenden Version erzeugt: alle Funktionen,… · Einstieg: ckn_doc() (die Wissensdatei als Markdown), ckn_sections(), ckn_search(), ckn_run(), _ckn_sys_hook (CC_SYSTEM_HOOKS), _c…
 - `639zzzzzzzp_pdf_einrichten.py` – «PDF lesen einrichten» – pdftotext (Paket poppler-utils) für Claude (Rucksack-Ordner «🤖 Claude») und das Vorlesen: Zeile in der Selbstdiagnose, Knopf… · Einstieg: _ra_639zzzzzzzp_pdf_einrichten() (ROLE_HOOKS), _639zzzzzzzp_routes() (ROUTE_HOOKS: /api/pdf_tools (POST)), pdf_which(),…
 - `639zzzzzzzt_pi_claude.py` – «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-… · Einstieg: _ra_639zzzzzzzt_pi_claude() (ROLE_HOOKS), _639zzzzzzzt_pi_claude_routes() (ROUTE_HOOKS: /api/piclaude (POST)), pc_paths…
 
@@ -901,6 +902,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema blinki):
 - `werkzeuge/claude_sprechmodus_test.py` (Gruppe kern-7) – «Chatten mit Claude» 4.80.0 (Besitzer 12.12.2026, Teile 639zzzzk_claude_zz_gesicht / _zzzzzz_roboter / _sprache / _chat / _zzzzzzzz_boxmikr…
 - `werkzeuge/claude_vollbild_zurueck_test.py` (Gruppe kern-7) – Chat aus dem Vollbild zurück ins Fenster von «Mehr» (639zzzzk_claude_chat_seite, 639zzzzx, 4.66.0): Mehr → Chat im Fenster (Titel + rundes…
 - `werkzeuge/claude_chat_wissen_test.py` (Gruppe kern-7) – «Chatten mit Claude»: Link «↗ claude.ai» oben (neuer Tab / Claude-App, auch im Vollbild) und Schalter «📚 Projektwissen» (Teil 639zzzzk_clau…
+- `werkzeuge/claude_nachschlagen_test.py` (Gruppe kern-7) – «Chatten mit Claude»: «MoveEye-Wissen» + Werkzeug «📚 Wissen nachschlagen» (Teil 639zzzzk_claude_zzzzzzzzzz_nachschlagen): alle Kapitel (Fun…
 - `werkzeuge/terminal_test.py` (Gruppe kern-4) – Terminal (Teil 639zzzzzzzzzzzzze): nur Admin, Befehl + Ausgabe, einer aufs Mal, Stopp, sudo-Passwort nirgends gespeichert, Freie Hand, Seit…
 - `werkzeuge/videos_holen_test.py` (Gruppe kern-5) – «🎬 Videos von GitHub» (Teil 639zzzzzzzzv): nachgestellte GitHub-API (Läufe video.yml, Artefakte, ZIP über Weiterleitung ohne Schlüssel); ke…
 
