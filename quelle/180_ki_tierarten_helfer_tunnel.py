@@ -325,6 +325,7 @@ def helper_tick():
         CFG["sim_url"] = prev_; TUN["prev_url"] = ""; CFG["tunnel_prev_url"] = ""; save_settings()   # 2.95.55: also after a restart      # 2.95.54: the tunnel is gone - the old address again
         log_event("sys", "Tunnel of the simulator gone for 3 minutes - back to the normal address")
     sim_pick_active()                              # 5.13.0 (639zzzzzzzzzzzzzh): a choice by hand ends after 3 min gone (log)
+    sim_pick_route()                               # 5.18.0 (639zzzzzzzzzzzzzh): chosen by hand - the way (direct / tunnel) by itself
     _tun_reclaim()
     if CFG.get("sim_on") and not CFG.get("helper_url"):
         hi = None
