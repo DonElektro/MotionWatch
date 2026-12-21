@@ -1,8 +1,12 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 20.12.2026 · Version **3.114.0** · MoveEye **5.14.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 20.12.2026 · Version **3.115.0** · MoveEye **5.14.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.115.0 (real-sim-hoehle, 21.12.2026): Geheime Höhle mit Roboter-Labor (Idee 48)
+
+- `scripts/hoehle_labor.gd`, `scripts/hoehle_roboter.gd`, `shaders/hoehle_spur.gdshader`: Eingang Tal (x, z) = (−716, −988), ~2205 m, nur «Frei erkunden», nie Karte/Suche/Paket. Felsplatte klappt hoch (Stein drücken), Öffnung 3,0 × 2,6 m, Felsgang → Labor ohne Laden, Auswahl Modell (roboter_labor.gd `modell_liste()`) / Gangart / Losfahren, draussen Tempo 1–10× (ab Werk 10×, Füsse gleiten), zurück mit «wechsel» (H). Anzeigen beim Steuern über Haken-Liste `leisten_haken` (explore_person.gd). Test `werkzeuge/hoehle_labor_test.gd`.
 
 ## NEU 3.114.0 (real-sim-mover, 21.12.2026): Mover geländegängig
 
