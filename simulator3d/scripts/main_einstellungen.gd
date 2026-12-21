@@ -548,7 +548,7 @@ func _register_controls() -> void:
 	# F1 (Konzept-Wunsch): EINE Wahl «Grafik-Modus» Automatisch / Lite / Normal / Hoch; die Feinheiten (Grafik-Details,
 	# «Automatisch leichter», Tiefenschärfe) nur unter «Experte»
 	main.add_control("select", "grafik_mode", "Grafik-Modus", func(): return main.grafik_mode, func(v): main.set_grafik_mode(str(v)), "Grafik",
-			{"options": preload("res://scripts/grafik_hoch.gd").modes(), "tip": "Hoch: Licht prallt von Flächen ab, Dunst, weiche Schatten, Spiegelungen auf Wasser und nassen Flächen, bessere Oberflächen. Braucht eine gute Grafikkarte (Vulkan); der Simulator startet dafür einmal neu."})
+			{"options": preload("res://scripts/grafik_hoch.gd").modes(), "tip": "Hoch: Licht prallt von Flächen ab, Dunst, weiche Schatten, Spiegelungen auf Wasser und nassen Flächen, bessere Oberflächen. Braucht eine gute Grafikkarte (Vulkan); der Simulator startet dafür einmal neu. Ultra: dazu volle globale Beleuchtung, beste Schatten, feiner Volumen-Nebel und weite Sicht – nur für starke PCs."})
 	# Menü-Umbau 4/4 (07.12.2026): Hell / Dunkel / Rotlicht here (like MoveEye: Einstellungen › Darstellung), in «Mehr» only «→ System › Grafik»;
 	# the order of MoveEye (Hell → Rotlicht → Dunkel); saved by mehr.gd (ui_theme), stays on this PC (ui_gemeinsam.json «local»)
 	main.add_control("select", "ui_theme", "Hell / Dunkel / Rotlicht", func(): return main.mehr.theme_name if main.mehr != null else "dark",

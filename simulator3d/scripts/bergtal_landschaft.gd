@@ -22,6 +22,7 @@ extends RefCounted
 ## um den Standort von MoveEye (Blöcke 20 m, Bäume 35 m, Felszähne 50 m: die Sicht der Kameras bleibt frei).
 
 const AD = preload("res://scripts/bergtal_abenteuer_daten.gd")
+const Natur = preload("res://scripts/grafik_natur.gd")
 
 # Fundstellen, Rastplätze, Tore, Ziele der Geschichten (Grossvater / Abenteuer, Maggie, Geschichten, Horror, Erlebnisse,
 # Orte): alle festen Tal-Koordinaten aus den Skripten (Stand 31.10.2026), je 10 m frei. Neue Geschichten-Orte hier ergänzen.
@@ -480,6 +481,11 @@ func lake_material(lk: Array) -> ShaderMaterial:
 	mt.set_shader_parameter("horizon", _horizon(lk, wl))
 	mt.set_shader_parameter("spring", 1.0 if bt.season == "fruehling" else 0.0)
 	preload("res://scripts/bergtal_texturen.gd").lake(m, mt)   # 3.30 Foto-Texturen: Seegrund am Ufer (aus/Lite: wie vorher)
+	if Natur.stufe(m) > 0:                                     # «5 Wasser» (grafik_natur.gd): Wellen im Wind, Glitzern
+		mt.set_shader_parameter("wellen", Natur.tex("wellen"))
+		mt.set_shader_parameter("wellen_k", 1.0)
+		mt.set_shader_parameter("wind_k", clampf(float(m.wind) / 40.0, 0.05, 1.0))
+		Natur.wasser_merken(mt)
 	return mt
 
 

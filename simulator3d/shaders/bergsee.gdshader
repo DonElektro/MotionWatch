@@ -15,6 +15,15 @@ uniform float spring = 0.0;          // Schmelzwasser: etwas milchiger
 uniform float photo = 0.0;
 uniform sampler2D t_grund : source_color, repeat_enable, filter_linear_mipmap_anisotropic;    // wasser_seegrund_flach_01
 uniform vec3 avg_grund = vec3(0.5);
+// «5 Wasser» (grafik_natur.gd, 21.12.2026): feine Wellen im Wind, Glitzern in der Sonne, die Spiegelung zittert leicht.
+// wellen_k = 0: still wie bisher (Lite).
+uniform sampler2D wellen : hint_normal, repeat_enable, filter_linear_mipmap;
+uniform float wellen_k = 0.0;
+uniform float wind_k = 0.3;           // 0 still … 1 starker Wind
+// Himmel im Spiegel selbst gerechnet (Normal / OpenGL: dort spiegelt die Fläche den Himmel kaum); Hoch / Ultra: 0 (SSR, Himmel-Licht)
+uniform float spiegel = 0.0;
+uniform vec3 sky_top : source_color = vec3(0.25, 0.45, 0.8);
+uniform vec3 sky_hor : source_color = vec3(0.7, 0.78, 0.88);
 
 varying vec3 lpos;
 varying vec3 lcam;
@@ -31,6 +40,20 @@ void fragment() {
 	float cosv = clamp(v.y, 0.0, 1.0);
 	float rn = texture(noise_tex, lpos.xz * 0.35).r - 0.5;
 	float rn2 = texture(noise_tex, lpos.xz * 0.09 + vec2(0.3)).r - 0.5;
+	vec3 wn = vec3(0.5, 0.5, 1.0);
+	if (wellen_k > 0.001) {
+		vec2 dr = vec2(0.8, 0.35) * (0.25 + wind_k);
+		vec3 a = texture(wellen, lpos.xz * 0.11 + TIME * dr * 0.05).rgb;
+		vec3 b = texture(wellen, lpos.xz * 0.37 - TIME * dr.yx * 0.08 + vec2(0.4)).rgb;
+		vec3 c = texture(wellen, lpos.xz * 0.023 + TIME * dr * 0.012 + vec2(0.7)).rgb;
+		wn = normalize((a + b * 0.7 + c * 0.6) / 2.3 * 2.0 - 1.0);
+		// Windflecken: Stellen mit mehr Kräuselung, dazwischen glatt
+		float gust = smoothstep(0.35, 0.75, texture(noise_tex, lpos.xz * 0.006 + TIME * dr * 0.002).r);
+		float k = wellen_k * (0.35 + 0.65 * gust) * (0.4 + wind_k) * 0.25;   // flache Wellen (wenige Grad)
+		rn += wn.x * 0.9 * k;
+		rn2 += wn.y * 0.9 * k;
+		wn = normalize(mix(vec3(0.0, 0.0, 1.0), wn, k)) * 0.5 + 0.5;
+	}
 	// the mirror: the reflected ray, a little wobbly (small waves, standing still)
 	vec3 r = vec3(-v.x, v.y, -v.z);
 	r.xz += vec2(rn, rn2) * 0.035;
@@ -59,11 +82,36 @@ void fragment() {
 	body = mix(body, bed * vec3(0.55, 0.75, 0.6), see * 0.85);
 	body = mix(body, vec3(0.1, 0.22, 0.06), smoothstep(0.94, 1.0, e) * 0.35);        // green rim (algae, grass under water)
 	// how much mirror (Fresnel), stronger at a flat view - like the photos: forest and rock mirrored in the lake
-	float F = 0.03 + 0.97 * pow(1.0 - cosv, 5.0);
+	float cosw = cosv;
+	if (wellen_k > 0.001) {
+		vec3 nw0 = normalize(vec3((wn.x - 0.5) * 2.0, 1.0, (wn.y - 0.5) * 2.0));
+		cosw = clamp(dot(nw0, v), 0.0, 1.0);
+	}
+	float F = 0.03 + 0.97 * pow(1.0 - cosw, 5.0);
 	F = clamp(F * 1.15 + 0.08, 0.0, 1.0);
 	vec3 lc = pow(hz.rgb, vec3(2.2)) * 0.65;
-	ALBEDO = mix(body, lc, F * land);
+	float ml = 1.0;                                            // wie stark das Ufer-Profil spiegelt
+	if (wellen_k > 0.001) {
+		// «5 Wasser»: im Spiegel oben heller Fels (die Gipfel), unten am Ufer dunkel (Wald), dazwischen Dunst
+		float up = clamp(el / max(hz.a, 0.02), 0.0, 1.0);
+		lc = mix(lc * 0.75, mix(lc, vec3(0.4, 0.4, 0.38), 0.65), smoothstep(0.3, 0.95, up));
+		lc = mix(lc, sky_hor * 0.7, 0.18);
+		if (spiegel < 0.5) {
+			ml = 0.35;                                     // Hoch / Ultra: die echten Berge kommen aus den Bildschirm-Spiegelungen (SSR)
+		}
+	}
+	ALBEDO = mix(body, lc, F * land * ml);
 	ROUGHNESS = 0.03 + 0.03 * abs(rn);
+	if (wellen_k > 0.001) {
+		vec3 nw = normalize(vec3((wn.x - 0.5) * 2.0, 1.0, (wn.y - 0.5) * 2.0));     // (Fläche ohne Tangenten: Normale direkt)
+		NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(nw, 0.0)).xyz);
+		ROUGHNESS = 0.02;
+	}
 	METALLIC = 0.0;
-	SPECULAR = 0.5 * (1.0 - land);                           // where the land is in the mirror: no sky in it
+	SPECULAR = 0.5 * (1.0 - land * ml);                      // where the land is in the mirror: no sky in it
+	if (spiegel > 0.001) {
+		vec3 skc = mix(sky_hor, sky_top, pow(clamp(r.y, 0.0, 1.0), 0.45));
+		EMISSION = skc * F * (1.0 - land) * spiegel * 0.9;
+		ALBEDO *= 1.0 - F * (1.0 - land) * spiegel * 0.8;
+	}
 }

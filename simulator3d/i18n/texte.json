@@ -26489,6 +26489,48 @@
   "it": "Alta: la luce rimbalza sulle superfici, foschia, ombre morbide, riflessi sull'acqua e sulle superfici bagnate, superfici migliori. Richiede una buona scheda grafica (Vulkan); il simulatore si riavvia una volta.",
   "rm": "Aut: la glisch dat enavos da las surfatschas, tschajera, sumbrivas lommas, reflexs sin l'aua e sin surfatschas bletschas, meglras surfatschas. Dovra ina buna carta grafica (Vulkan); il simulatur startescha ina giada da nov."
  },
+ "Hoch: Licht prallt von Flächen ab, Dunst, weiche Schatten, Spiegelungen auf Wasser und nassen Flächen, bessere Oberflächen. Braucht eine gute Grafikkarte (Vulkan); der Simulator startet dafür einmal neu. Ultra: dazu volle globale Beleuchtung, beste Schatten, feiner Volumen-Nebel und weite Sicht – nur für starke PCs.": {
+  "en": "High: light bounces off surfaces, haze, soft shadows, reflections on water and wet surfaces, better surfaces. Needs a good graphics card (Vulkan); the simulator restarts once for it. Ultra: in addition full global illumination, best shadows, fine volumetric fog and a far view – only for powerful PCs.",
+  "fr": "Élevé : la lumière rebondit sur les surfaces, brume, ombres douces, reflets sur l'eau et les surfaces mouillées, meilleures surfaces. Nécessite une bonne carte graphique (Vulkan) ; le simulateur redémarre une fois. Ultra : en plus éclairage global complet, meilleures ombres, brouillard volumétrique fin et vue lointaine – seulement pour les PC puissants.",
+  "it": "Alta: la luce rimbalza sulle superfici, foschia, ombre morbide, riflessi sull'acqua e sulle superfici bagnate, superfici migliori. Richiede una buona scheda grafica (Vulkan); il simulatore si riavvia una volta. Ultra: in più illuminazione globale completa, ombre migliori, nebbia volumetrica fine e vista lontana – solo per PC potenti.",
+  "rm": "Aut: la glisch dat enavos da las surfatschas, tschajera, sumbrivas lommas, reflexs sin l'aua e sin surfatschas bletschas, meglras surfatschas. Dovra ina buna carta grafica (Vulkan); il simulatur startescha ina giada da nov. Ultra: plinavant illuminaziun globala cumpletta, las meglras sumbrivas, tschajera volumetrica fina e vista lontana – mo per PCs ferms."
+ },
+ "Ultra (globale Beleuchtung, beste Schatten, Volumen-Nebel, weite Sicht – nur für starke PCs)": {
+  "en": "Ultra (global illumination, best shadows, volumetric fog, far view – only for powerful PCs)",
+  "fr": "Ultra (éclairage global, meilleures ombres, brouillard volumétrique, vue lointaine – seulement pour les PC puissants)",
+  "it": "Ultra (illuminazione globale, ombre migliori, nebbia volumetrica, vista lontana – solo per PC potenti)",
+  "rm": "Ultra (illuminaziun globala, las meglras sumbrivas, tschajera volumetrica, vista lontana – mo per PCs ferms)"
+ },
+ "Ultra – auf diesem Rechner nicht möglich (keine Grafikkarte mit Vulkan)": {
+  "en": "Ultra – not possible on this computer (no graphics card with Vulkan)",
+  "fr": "Ultra – impossible sur cet ordinateur (pas de carte graphique avec Vulkan)",
+  "it": "Ultra – non possibile su questo computer (nessuna scheda grafica con Vulkan)",
+  "rm": "Ultra – betg pussaivel sin quest computer (nagina carta grafica cun Vulkan)"
+ },
+ "Grafik «Ultra» geht nicht zusammen mit «Lite».": {
+  "en": "Graphics «Ultra» does not work together with «Lite».",
+  "fr": "Le graphisme «Ultra» ne fonctionne pas avec «Lite».",
+  "it": "La grafica «Ultra» non funziona insieme a «Lite».",
+  "rm": "La grafica «Ultra» na funcziuna betg ensemen cun «Lite»."
+ },
+ "Grafik «Ultra»: der Simulator startet jetzt mit Vulkan neu (braucht eine sehr gute Grafikkarte) …": {
+  "en": "Graphics «Ultra»: the simulator now restarts with Vulkan (needs a very good graphics card) …",
+  "fr": "Graphisme «Ultra» : le simulateur redémarre maintenant avec Vulkan (nécessite une très bonne carte graphique) …",
+  "it": "Grafica «Ultra»: il simulatore si riavvia ora con Vulkan (richiede un'ottima scheda grafica) …",
+  "rm": "Grafica «Ultra»: il simulatur startescha ussa da nov cun Vulkan (dovra ina fitg buna carta grafica) …"
+ },
+ "Ultra aktiv (Forward+ / Vulkan)": {
+  "en": "Ultra active (Forward+ / Vulkan)",
+  "fr": "Ultra actif (Forward+ / Vulkan)",
+  "it": "Ultra attiva (Forward+ / Vulkan)",
+  "rm": "Ultra activ (Forward+ / Vulkan)"
+ },
+ "Ultra gewählt, aber aus: ": {
+  "en": "Ultra chosen, but off: ",
+  "fr": "Ultra choisi, mais désactivé : ",
+  "it": "Ultra scelta, ma disattivata: ",
+  "rm": "Ultra tschernì, ma deactivà: "
+ },
  "Hoch: Tiefenschärfe in der freien Ansicht (die Kamerabilder für MoveEye bleiben scharf)": {
   "en": "High: depth of field in the free view (the camera pictures for MoveEye stay sharp)",
   "fr": "Élevé : profondeur de champ dans la vue libre (les images des caméras pour MoveEye restent nettes)",

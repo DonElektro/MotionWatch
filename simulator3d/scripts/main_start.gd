@@ -144,8 +144,9 @@ func set_grafik_mode(v: String) -> void:
 	main.grafik_mode = Quality.mode_id(v)
 	main._grafik_keep = ""                                     # von Hand gewählt: das gilt (auch nach --grafik)
 	main.lite_update()
-	if main.hoch != null and (main.grafik_mode == "hoch") != (main.hoch.stufe == "hoch"):
-		main.hoch.set_stufe(main.grafik_mode)                       # F1: Hoch = Neustart mit Forward+; jede andere Wahl = wieder normal
+	var hs: String = main.grafik_mode if main.grafik_mode in ["hoch", "ultra"] else "normal"
+	if main.hoch != null and hs != main.hoch.stufe:
+		main.hoch.set_stufe(hs)                                     # F1: Hoch / Ultra = Neustart mit Forward+; jede andere Wahl = wieder normal
 	main._settings_dirty = true
 
 

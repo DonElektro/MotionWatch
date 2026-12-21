@@ -79,6 +79,109 @@ vec3 hdri_at(sampler2D t, vec3 d, float rot, float gain, float cap) {
 	return min(c, vec3(cap));
 }
 
+
+// «Grafik Himmel» (grafik_natur.gd, 21.12.2026; 0 = genau wie bisher, Lite und alle alten Werte): echte Wolken (Lichtweg durch
+// eine Wolkenschicht 1,5 … 2,5 km über dem Auge, Schatten in der Wolke, Silberrand im Gegenlicht, Morgen- und Abendrot auf den
+// Unterseiten), Himmelsfarbe nach dem Sonnenstand (Glühen über der Sonne, Gegendämmerung mit Erdschatten auf der anderen Seite),
+// Dunst am Horizont. wolken_q: 0 = die bisherigen flachen Wolken, 1 = Normal (wenige Schritte), 2 = Hoch, 3 = Ultra.
+uniform float atmo = 0.0;              // 0 … 1 die neue Himmelsfarbe
+uniform float wolken_q = 0.0;
+uniform sampler3D wolken_tex : repeat_enable, filter_linear;      // Rauschen 3D (Quellformen), gekachelt
+uniform sampler2D wolken_karte : repeat_enable, filter_linear;    // Rauschen 2D: wo Wolken sind (gross)
+uniform vec3 sonne_dir = vec3(0.0, 1.0, 0.0);   // Richtung zur Sonne (auch knapp unter dem Horizont)
+uniform vec3 sonne_licht : source_color = vec3(1.0);              // Farbe der Sonne oben in der Luft (rot am Abend), mal Stärke
+uniform vec3 himmel_licht : source_color = vec3(0.5, 0.6, 0.8);   // Licht des Himmels auf den Wolken (von oben)
+uniform vec3 boden_licht : source_color = vec3(0.3, 0.3, 0.3);    // Licht vom Boden / Dunst auf den Unterseiten
+uniform vec2 wolken_weg = vec2(0.0);   // Verschiebung der Wolken (m, wächst mit dem Wind)
+uniform float wolken_dicht = 1.0;      // Dichte (Regen / Schnee: dunkler, dicker)
+uniform float dunst = 0.3;             // Dunst am Horizont (0 … 1)
+
+float wk_dens(vec3 p, float cov, float q, float tm) {
+	// p: Meter vom Auge (y = über dem Auge), Schicht 1500 … 2500 m; flache Basis, runde Köpfe, grössere Wolken höher
+	float hy = (p.y - 1500.0) / 1000.0;
+	vec2 wp = (p.xz + wolken_weg) * 0.00006;
+	float m = textureLod(wolken_karte, wp, 0.0).r * 0.65 + textureLod(wolken_karte, wp * 2.7 + vec2(0.37, 0.71), 0.0).r * 0.35;
+	m = clamp((m - 0.25) / 0.5, 0.0, 1.0);
+	float thr = 1.0 - cov;
+	float shape = smoothstep(thr - 0.1, thr + 0.25, m);
+	float top = 0.15 + 0.85 * shape;
+	float prof = smoothstep(0.0, 0.05, hy) * (1.0 - smoothstep(top * 0.5, top, hy));
+	float base = shape * prof;
+	if (base < 0.02) {
+		return 0.0;
+	}
+	vec3 tp = vec3(p.x + wolken_weg.x, p.y, p.z + wolken_weg.y);
+	float n = textureLod(wolken_tex, tp * 0.0016, 0.0).r;
+	float d = base - (1.0 - n) * (0.42 - 0.2 * cov) * (0.6 + 0.6 * hy);   // oben mehr Blumenkohl, unten flach
+	if (q > 1.5 && d > -0.1 && d < 0.35) {
+		float n2 = textureLod(wolken_tex, tp * 0.0047 + vec3(0.0, tm * 0.003, 0.0), 0.0).r;
+		d -= (1.0 - n2) * 0.13;                            // feine, ausgefranste Ränder
+	}
+	return clamp(d * 2.2, 0.0, 1.0) * wolken_dicht;
+}
+
+float hg(float c, float g) {
+	float g2 = g * g;
+	return (1.0 - g2) / (12.566 * pow(max(1.0 + g2 - 2.0 * g * c, 1e-4), 1.5));
+}
+
+// die Wolken entlang der Blickrichtung d (nur nach oben): rgb = Licht, a = wie viel vom Himmel dahinter durchkommt
+vec4 wolken(vec3 d, float cov, float q, float tm) {
+	if (d.y < 0.02) {
+		return vec4(0.0, 0.0, 0.0, 1.0);
+	}
+	float t0 = 1500.0 / d.y;
+	float t1 = 2500.0 / d.y;
+	t1 = min(t1, t0 + 5000.0);
+	if (t0 > 60000.0) {
+		return vec4(0.0, 0.0, 0.0, 1.0);
+	}
+	// flach zum Horizont ist der Weg durch die Schicht lang: dort mehr Schritte (sonst «Scheiben»)
+	float lo = 1.0 - smoothstep(0.05, 0.5, d.y);
+	int n = int(q > 2.5 ? mix(40.0, 72.0, lo) : (q > 1.5 ? mix(24.0, 48.0, lo) : (q > 0.9 ? mix(14.0, 30.0, lo) : 6.0)));
+	int nl = q > 2.5 ? 4 : (q > 1.5 ? 3 : (q > 0.9 ? 2 : 1));
+	float dt = (t1 - t0) / float(n);
+	float jit = fract(sin(dot(d.xz * 731.0 + d.y * 37.0, vec2(12.9898, 78.233))) * 43758.5453);
+	vec3 L = normalize(sonne_dir + vec3(0.0, 0.02, 0.0));
+	float c = dot(d, L);
+	float ph = mix(hg(c, 0.62), hg(c, -0.18), 0.3) * 6.0 + 0.25;     // hell zur Sonne hin (Silberrand), etwas zurück
+	float T = 1.0;
+	vec3 acc = vec3(0.0);
+	float sig = 0.0095;                                     // Dichte -> Auslöschung pro m
+	for (int i = 0; i < 72; i++) {
+		if (i >= n || T < 0.02) {
+			break;
+		}
+		float t = t0 + (float(i) + jit) * dt;
+		vec3 p = d * t;
+		float de = wk_dens(p, cov, q, tm);
+		if (de > 0.003) {
+			// zur Sonne: wie viel Wolke liegt dazwischen
+			float od = 0.0;
+			float ls = nl < 3 ? (nl < 2 ? 250.0 : 140.0) : 70.0;
+			for (int k = 0; k < 5; k++) {
+				if (k >= nl) {
+					break;
+				}
+				od += wk_dens(p + L * ls * (float(k) + 0.5), cov, 1.0, tm) * ls;
+				ls *= nl < 3 ? 2.6 : 1.8;
+			}
+			float ts = exp(-od * sig * 0.6);
+			float tm2 = 0.3 * exp(-od * sig * 0.15);              // Licht, das in der Wolke mehrfach gestreut wird (ohne Vorwärts-Glanz)
+			float powder = 1.0 - exp(-de * 7.0);
+			float hy = clamp((p.y - 1500.0) / 1000.0, 0.0, 1.0);
+			vec3 amb = mix(boden_licht, himmel_licht, 0.2 + 0.8 * hy) * (0.45 + 0.55 * hy) * (0.55 + 0.45 * exp(-de * 2.5));
+			vec3 Li = sonne_licht * (ts * ph + tm2 * 0.55) * mix(0.5, 1.0, powder) + amb;
+			float a = 1.0 - exp(-de * sig * dt);
+			acc += T * a * Li;
+			T *= 1.0 - a;
+		}
+	}
+	// weit weg: im Dunst verschwinden
+	float far = exp(-t0 * 0.00006) * smoothstep(0.02, 0.08, d.y);
+	return vec4(acc * far, mix(1.0, T, far));
+}
+
 void sky() {
 	vec3 d = normalize(EYEDIR);
 	float h = d.y;
@@ -93,6 +196,42 @@ void sky() {
 		float toward = LIGHT0_ENABLED ? 0.55 + 0.45 * max(dot(normalize(d.xz + vec2(1e-4)), normalize(LIGHT0_DIRECTION.xz + vec2(1e-4))), 0.0) : 0.7;
 		vec3 dusk = mix(vec3(1.0, 0.78, 0.4) * (0.55 + 0.45 * toward), vec3(0.36, 0.43, 0.54), smoothstep(0.0, 0.4, max(h, 0.0)));
 		col = mix(col, dusk * max(energy, 0.25) * 0.9, dusk_band * 0.85 * step(-0.02, h));
+	}
+	vec3 atmo_add = vec3(0.0);                               // (nach «energy» dazu: Glühen, blaue Stunde)
+	if (atmo > 0.001) {
+		// Himmelsfarbe nach dem Sonnenstand: tagsüber am Horizont heller Dunst, um die Sonne Glanz (Mie); in der Dämmerung über
+		// der Sonne Gelb-Orange-Rot, gegenüber der rosa Gürtel über dem blaugrauen Erdschatten
+		vec3 sd3 = normalize(sonne_dir);
+		float se = sd3.y;
+		float hp = max(h, 0.0);
+		float toward = 0.5 + 0.5 * dot(normalize(d.xz + vec2(1e-5)), normalize(sd3.xz + vec2(1e-5)));
+		float tw = smoothstep(0.3, 0.02, se) * smoothstep(-0.2, -0.03, se);           // Dämmerung (Sonne ~ -11° … 17°)
+		float dayk = smoothstep(-0.1, 0.15, se);
+		vec3 a0 = col;
+		vec3 g0 = vec3(0.0);
+		// Dunst am Horizont (tagsüber weisslich, abends warm)
+		vec3 haze = mix(vec3(0.78, 0.84, 0.9), vec3(1.0, 0.72, 0.45), tw) * dayk * max(energy, 0.2);
+		a0 = mix(a0, haze, dunst * exp(-hp * 9.0) * 0.55 * (1.0 - cloud_cover * 0.6));
+		// Glühen über der Sonne: unten rot, darüber orange, gelb
+		float low = exp(-hp * mix(9.0, 4.0, toward));
+		vec3 glow = mix(vec3(0.95, 0.28, 0.08), vec3(1.0, 0.62, 0.25), smoothstep(0.0, 0.12, hp));
+		glow = mix(glow, vec3(1.0, 0.85, 0.55), smoothstep(0.1, 0.35, hp));
+		g0 += glow * tw * pow(toward, 2.5) * low * 0.75 * (1.0 - cloud_cover * 0.75) * smoothstep(-0.2, -0.08, se) * step(-0.02, h);
+		// blaue Stunde: der Himmel oben bleibt nach Sonnenuntergang noch tiefblau
+		g0 += vec3(0.04, 0.08, 0.19) * smoothstep(-0.2, -0.03, se) * smoothstep(0.12, -0.02, se) * (0.5 + 0.5 * hp) * (1.0 - cloud_cover * 0.6) * step(-0.02, h);
+		// Gegendämmerung: rosa Gürtel (Venusgürtel) über dem Erdschatten, nur knapp vor / nach dem Sonnenuntergang
+		float anti = pow(1.0 - toward, 2.0);
+		float belt_h = 0.05 + 0.25 * clamp(-se * 3.0, 0.0, 0.6);
+		float belt = smoothstep(belt_h - 0.06, belt_h, hp) * (1.0 - smoothstep(belt_h + 0.02, belt_h + 0.2, hp));
+		float shade = 1.0 - smoothstep(0.0, belt_h - 0.03, hp);
+		float tw2 = smoothstep(0.12, 0.0, se) * smoothstep(-0.16, -0.01, se);
+		g0 += vec3(0.32, 0.17, 0.22) * belt * anti * tw2 * 0.8 * (1.0 - cloud_cover * 0.7);
+		a0 = mix(a0, vec3(0.2, 0.24, 0.36) * max(energy, 0.3), shade * anti * tw2 * 0.45 * (1.0 - cloud_cover * 0.7));
+		// Glanz um die Sonne (auch tagsüber, Dunst)
+		float sdot = max(dot(d, sd3), 0.0);
+		a0 += sonne_licht * (pow(sdot, 12.0) * 0.12 + pow(sdot, 90.0) * 0.18) * dunst * (1.0 - cloud_cover * 0.8) * step(-0.05, h);
+		col = mix(col, a0, atmo);
+		atmo_add = g0 * atmo;
 	}
 	float hs = 0.0;                                          // how much of the photo sky
 	float wa = hdri_mix_a * smoothstep(hdri_low_a, hdri_low_a + 0.18, h);
@@ -130,6 +269,7 @@ void sky() {
 		}
 	}
 	col *= energy;
+	col += atmo_add;
 	col += vec3(0.010, 0.016, 0.034) * night * (0.4 + 0.6 * clamp(h * 2.0, 0.0, 1.0)) * (1.0 - cloud_cover * 0.5);   // the night sky is deep blue, not black
 	bool own_moon = moon_vis >= 0.0;
 	vec3 mdir = own_moon ? normalize(moon_dir) : LIGHT1_DIRECTION;
@@ -170,6 +310,13 @@ void sky() {
 			float mk = milky * night * (1.0 - cloud_cover) * smoothstep(0.02, 0.25, h);
 			col += (vec3(0.55, 0.6, 0.75) * band * cloud * (1.0 - 0.6 * lane) * 0.05 + vec3(0.85, 0.9, 1.0) * fs * band * 1.4) * mk;
 		}
+		if (wolken_q > 0.5) {
+			// echte Wolken (Licht durch die Schicht); im Licht-Abbild des Himmels (Cubemap) mit wenigen Schritten
+			float q = AT_CUBEMAP_PASS ? 0.5 : wolken_q;          // Licht-Abbild (Cubemap): 6 Schritte genügen
+			vec4 wk = wolken(d, clamp(0.17 + 0.83 * pow(cloud_cover, 2.5), 0.0, 1.0), q, TIME);
+			float hold = 1.0 - hs * 0.9;
+			col = col * mix(1.0, wk.a, hold) + wk.rgb * hold;
+		}
 		// clouds: noise on a high plane, moving with the wind
 		vec2 uv = d.xz / (h + 0.06) * 0.55 + wind * TIME;
 		float n = fbm(uv * 1.3);
@@ -179,8 +326,10 @@ void sky() {
 		vec3 cc = mix(cloud_shadow, cloud_light, clamp(0.55 + (n - shade) * 3.0, 0.0, 1.0));
 		cc += sun_col * sun_vis * 0.25 * pow(max(dot(d, LIGHT0_DIRECTION), 0.0), 8.0);
 		float fade = smoothstep(0.0, 0.12, h);
-		col = mix(col, cc * energy, c * fade * (0.55 + 0.45 * cov) * (1.0 - hs * 0.9));
-		if (cumulus > 0.001) {
+		if (wolken_q <= 0.5) {
+			col = mix(col, cc * energy, c * fade * (0.55 + 0.45 * cov) * (1.0 - hs * 0.9));
+		}
+		if (cumulus > 0.001 && wolken_q <= 0.5) {
 			// cumulus: separate puffs, lower in the sky, bright tops and grey flat bases
 			vec2 uq = d.xz / (h + 0.06) * 0.42 + wind * TIME * 0.6 + vec2(3.7, 1.9);   // a high layer (small near the horizon)
 			float base = fbm(uq * 3.0) + 0.05 * (vnoise(uq * 22.0) - 0.5);   // cauliflower edges
