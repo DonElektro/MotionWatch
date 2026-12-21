@@ -4091,7 +4091,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - trägt ein: `CC_SYSTEM_HOOKS` ← `_cck_sys_hook`, `CC_VIEW_HOOKS` ← `_cck_view_hook`, `CC_TK_MORE_HOOKS` ← `(lambda: '🌐 ' + tr('Open claude.ai'), lambda: __import__('webbrowser').open(CCK_URL))`, `PAGE_FILTERS` ← `_pf_cck`
 - nutzt: 639zzzzk_blinki_y_cloud (blinki_scrub); 639zzzzk_claude_werkzeuge (ccf_view_all); 639zzzzzzzt_entwickler_kopie (dk_check_dir)
 - Themen (CI): blinki, programm
-- Tests: `werkzeuge/claude_chat_wissen_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `cck_selftest`
+- Tests: `werkzeuge/claude_chat_wissen_test.py`, `werkzeuge/claude_steuern_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `cck_selftest`
 
 ### `639zzzzm_markier_karte.py` · 960 Zeilen
 «📍 Markier-Karte» (experimentell, ab Werk aus) – eine gedruckte Karte mit einem grossen ArUco-Marker vor die Kopf-Kamera halten: MoveEye piepst, folgt der Karte mit dem Kopf, und «Karte kurz umdrehen und wieder zeigen» speichert die Kopfstellung als Teach-in-Punkt «Punkt 1», «Punkt 2» … (mit geschätztem Abstand, gleich in der Runde). Nur bei Schutz «Aus», nur Marker dieses Geräts.

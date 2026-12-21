@@ -101,6 +101,11 @@ def main():
                     pg.wait_for_function("() => document.querySelector('#wk-sec-users') && /\\(\\d+\\)/.test(document.querySelector('#wk-sec-users > summary').textContent)"
                                          " && document.querySelector('#wk-sec-keys') && /\\(\\d+\\)/.test(document.querySelector('#wk-sec-keys > summary').textContent)"
                                          " && document.querySelector('#wk-sec-trust') && !document.querySelector('#wk-sec-trust').hidden", timeout=20000)
+                    try:   # 21.12.2026: the German titles come in after the counts (slow CI) - wait for them, the check below stays
+                        pg.wait_for_function("() => ['conn', 'pw', 'check'].every(i => { const d = document.querySelector('#wk-sec-' + i + ' > summary');"
+                                             " return d && /Verbindung|Web-Passwort|Sicherheits-Check/.test(d.textContent); })", timeout=10000)
+                    except Exception:
+                        pass
                     pg.wait_for_timeout(500)
 
                 def zustand():
@@ -118,7 +123,7 @@ def main():
                 ok("Vertrauenswürdige Geräte (%d)" % ntr in tt["sec-trust"], "Titel «%s» mit Anzahl %d" % (tt["sec-trust"], ntr))
                 ok("App-Schlüssel (%d)" % nkeys in tt["sec-keys"], "Titel «%s» mit Anzahl %d" % (tt["sec-keys"], nkeys))
                 ok("Verschlüsselte Verbindung" in tt["sec-conn"] and "Web-Passwort" in tt["sec-pw"] and "Sicherheits-Check" in tt["sec-check"],
-                   "Titel Verbindung / Web-Passwort / Sicherheits-Check auf Deutsch")
+                   "Titel Verbindung / Web-Passwort / Sicherheits-Check auf Deutsch %s" % [tt.get(k) for k in ("sec-conn", "sec-pw", "sec-check")])
                 pf = pg.evaluate("() => getComputedStyle(document.querySelector('#wk-sec-users > summary'), '::after').content")
                 ok("▸" in pf, "zu: ▸ am Titel")
                 # nothing removed: the contents are still there (closed)
