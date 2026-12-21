@@ -27,7 +27,8 @@ var _sky_ready := false
 var _weg := Vector2.ZERO               # wie weit die Wolken schon gezogen sind (m)
 var _haze_vol: FogVolume               # Ultra im Bergtal: Dunst über dem Tal (Volumen-Nebel)
 var _haze_on := false
-var _aerial_set := false
+var _dunst: MeshInstance3D              # Dunst über dem Tal (Fläche vor der grossen Ansicht, taldunst.gdshader)
+var _dunst_mat: ShaderMaterial
 static var _tex := {}
 
 
@@ -131,6 +132,8 @@ func _process(dt: float) -> void:
 	if _weg.length() > 1.0e6:
 		_weg = Vector2.ZERO
 	main.sky_mat.set_shader_parameter("wolken_weg", _weg)
+	if _haze_on and _dunst_mat != null:
+		_dunst_mat.set_shader_parameter("weg", _weg * 0.15)
 
 
 static func sonne_farbe(el_deg: float) -> Color:
@@ -205,17 +208,15 @@ func sky_tick() -> void:
 			wm.set_shader_parameter("spiegel", 1.0 if st == 1 else 0.0)
 			wm.set_shader_parameter("sky_top", top)
 			wm.set_shader_parameter("sky_hor", hor)
-	_haze(str(main.scene) == "bergtal" and w in ["clear", "cloudy"], st)
+	_haze(str(main.scene) == "bergtal" and w in ["clear", "cloudy"] and el > -8.0, st, top, hor, sl, to_sun)
 
 
-func _haze(on: bool, st := 0) -> void:
-	"""Dunst über dem Bergtal: Höhennebel unter ~150 m über dem See (morgens dichter), ferne Berge nehmen die Farbe des
-	Himmels an; Ultra: dazu ein Volumen-Nebel über dem Talboden (Licht der Sonne darin). Wer selbst Höhennebel braucht
-	(Nebelmeer, Bodennebel, Wetter), bekommt mindestens seinen Wert."""
-	var env: Environment = main.env
+func _haze(on: bool, st := 0, top := Color.BLACK, hor := Color.BLACK, sl := Color.BLACK, to_sun := Vector3.UP) -> void:
+	"""Dunst über dem Bergtal: unten dicht, oben klar, morgens am meisten, abends etwas (taldunst.gdshader, nur die grosse
+	Ansicht). Die Kameras von MoveEye behalten ihren Nebel aus dem Wetter: ihre Bilder werden nicht milchig."""
 	if not on:
-		if _aerial_set:
-			_aerial_set = false                             # colors.gd setzt die Luftperspektive beim nächsten Mal wieder
+		if _dunst != null:
+			_dunst.visible = false
 		if _haze_vol != null:
 			_haze_vol.visible = false
 		_haze_on = false
@@ -227,13 +228,28 @@ func _haze(on: bool, st := 0) -> void:
 	var morgen := smoothstep(4.5, 6.5, h) * (1.0 - smoothstep(8.5, 11.0, h))
 	var abend := smoothstep(18.0, 20.5, h) * (1.0 - smoothstep(21.5, 23.0, h))
 	var see_y: float = bt.W(Vector3(-60.0, bt.H(-60.0, -390.0), -390.0)).y
-	if env.fog_height_density < 0.003:
-		env.fog_height = see_y + 150.0 + 60.0 * morgen
-		env.fog_height_density = 0.0016 + 0.006 * morgen + 0.002 * abend
-	env.fog_aerial_perspective = 0.8
-	env.fog_sky_affect = maxf(env.fog_sky_affect, 0.0)
-	_aerial_set = true
+	main.env.fog_aerial_perspective = 0.8                   # ferne Berge nehmen die Farbe des Himmels an (colors.gd setzt sonst 0,35)
 	_haze_on = true
+	if _dunst == null:
+		_dunst = MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		_dunst.mesh = qm
+		_dunst_mat = ShaderMaterial.new()
+		_dunst_mat.shader = load("res://shaders/taldunst.gdshader")
+		_dunst_mat.set_shader_parameter("noise_tex", main.noise_tex)
+		_dunst_mat.render_priority = 100
+		_dunst.material_override = _dunst_mat
+		_dunst.layers = main.HELPER_LAYER
+		_dunst.custom_aabb = AABB(Vector3.ONE * -1.0e5, Vector3.ONE * 2.0e5)
+		_dunst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		main.add_child(_dunst)
+	_dunst.visible = true
+	_dunst_mat.set_shader_parameter("dichte", 0.0004 + 0.0026 * morgen + 0.0008 * abend)
+	_dunst_mat.set_shader_parameter("boden_y", see_y)
+	_dunst_mat.set_shader_parameter("hoehe", 60.0 + 25.0 * morgen)
+	_dunst_mat.set_shader_parameter("farbe", (hor * 0.8 + top * 0.2) * 0.92)
+	_dunst_mat.set_shader_parameter("sonne", sl * 0.28 * (morgen + abend * 0.8 + 0.15))
+	_dunst_mat.set_shader_parameter("sonne_dir", to_sun)
 	if st >= 3:
 		if _haze_vol == null:
 			_haze_vol = FogVolume.new()
@@ -248,7 +264,7 @@ func _haze(on: bool, st := 0) -> void:
 		_haze_vol.size = Vector3(2600.0, 320.0, 2600.0)
 		var c: Vector3 = bt.W(Vector3(0.0, 0.0, -200.0))
 		_haze_vol.global_position = Vector3(c.x, see_y + 120.0, c.z)
-		(_haze_vol.material as FogMaterial).density = 0.0015 + 0.008 * morgen + 0.003 * abend
+		(_haze_vol.material as FogMaterial).density = 0.0003 + 0.0015 * morgen + 0.0006 * abend
 	elif _haze_vol != null:
 		_haze_vol.visible = false
 
@@ -278,7 +294,7 @@ static func bach_material(m, winter: bool) -> ShaderMaterial:
 	return mt
 
 
-static func fall_material(m, breite: float, hoehe: float, winter: bool) -> ShaderMaterial:
+static func fall_material(m, breite: float, hoehe: float, winter: bool, meter := false) -> ShaderMaterial:
 	"""Wasserfall auf einer QuadMesh (UV 0 … 1, oben v = 0): Wasserfäden fallen, Schleier, unten Gischt"""
 	if _fall_sh == null:
 		_fall_sh = load("res://shaders/wasserfall.gdshader")
@@ -287,6 +303,7 @@ static func fall_material(m, breite: float, hoehe: float, winter: bool) -> Shade
 	mt.set_shader_parameter("faden_tex", tex("fall"))
 	mt.set_shader_parameter("noise_tex", m.noise_tex)
 	mt.set_shader_parameter("groesse", Vector2(breite, hoehe))
+	mt.set_shader_parameter("v_meter", 1.0 if meter else 0.0)    # Tuffwasserfall: v schon in m
 	mt.set_shader_parameter("winter", 1.0 if winter else 0.0)
 	return mt
 

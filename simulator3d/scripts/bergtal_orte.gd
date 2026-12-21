@@ -23,6 +23,7 @@ extends RefCounted
 ## Pflastersteine. Zentrale Frage wie bib_berg.gd: Bib.lite() (Engine-Meta «lite»; der Koordinator verbindet es mit Quality.lite()).
 ## Steuerung: {"action": "bergtal", "do": "orte", "what": "info | where | goto (place) | door (name, deg) | light (name, on)"}.
 
+const Natur = preload("res://scripts/grafik_natur.gd")       # «5 Wasser»: Wasserfäden (nicht Lite)
 const Bib = preload("res://scripts/bib_berg.gd")
 const T = preload("res://scripts/i18n.gd")
 
@@ -1336,7 +1337,8 @@ func _cave() -> void:
 	var qm := QuadMesh.new()
 	qm.size = Vector2(3.4 if season != "herbst" else 2.2, 6.0)
 	var cp := _V(b, 0.0, 3.0, 0.9)
-	var mi: MeshInstance3D = m.add_mesh(bt.tal, qm, cp, wm, "pond", Vector3(0, float(b["rot"]), 0))
+	var mi: MeshInstance3D = m.add_mesh(bt.tal, qm, cp, Natur.fall_material(m, qm.size.x, qm.size.y, false) if not winter and not bt.lite and Natur.stufe(m) > 0 else wm,
+			"pond", Vector3(0, float(b["rot"]), 0))
 	mi.visibility_range_end = 900.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var pq := _lx(b, 0.0, 3.2)

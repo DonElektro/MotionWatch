@@ -22,6 +22,12 @@ void fragment() {
 	vec2 p = UV;
 	float mid = 1.0 - abs(rs.x);                           // 0 Ufer … 1 Mitte
 	float steil = rs.y;
+	// natürliches Ufer: ausgefranster Rand statt gerader Kante (das Band ist dafür etwas breiter)
+	float ufer = texture(noise_tex, p * 0.21 + vec2(0.17)).r * 0.34 + texture(noise_tex, p * 0.9).r * 0.12;
+	if (mid < ufer - 0.06) {
+		discard;
+	}
+	mid = clamp((mid - ufer + 0.06) * 1.35, 0.0, 1.0);
 	if (winter > 0.5) {
 		float n = texture(noise_tex, p * 0.3).r;
 		ALBEDO = mix(vec3(0.62, 0.67, 0.7), vec3(0.86, 0.9, 0.93), smoothstep(0.3, 0.7, n));

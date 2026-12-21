@@ -1498,6 +1498,9 @@ func _water() -> void:
 	for si in range(STREAMS.size()):
 		var pts: Array = STREAMS[si][0]
 		var w := float(STREAMS[si][1]) * (0.5 if season == "winter" else (1.3 if season == "fruehling" else 1.0))
+		if flow:
+			w *= 1.35                                               # der Rand wird im Shader ausgefranst
+		var sw := 1.5 if flow else 3.0                              # Schritt längs (m)
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var prev := []
@@ -1521,16 +1524,20 @@ func _water() -> void:
 				for lk in LAKES:
 					if _ell(p, lk) < 1.0:
 						inl = true
+				if flow:
+					y += 0.08
+					if prev_y < INF and absf(y - prev_y) < 1.0:
+						y = lerpf(prev_y, y, 0.7)                          # ruhiger Spiegel statt Zacken
 				var l := Vector3(p.x - nn.x * w * 0.5, y + 0.12, p.y - nn.y * w * 0.5)
 				var r := Vector3(p.x + nn.x * w * 0.5, y + 0.12, p.y + nn.y * w * 0.5)
 				var stl := 0.0
 				if flow:
-					stl = clampf((absf(y - prev_y) / 3.0 - 0.06) * 2.5, 0.0, 1.0) if prev_y < INF else 0.0   # Gefälle -> Schaum
-					stl = maxf(stl, prev_st * 0.6)                   # Schaum zieht nach einer Stufe noch etwas weiter
+					stl = clampf((absf(y - prev_y) / sw - 0.06) * 2.5, 0.0, 1.0) if prev_y < INF else 0.0   # Gefälle -> Schaum
+					stl = maxf(stl, prev_st * 0.8)                   # Schaum zieht nach einer Stufe noch etwas weiter
 				if not prev.is_empty() and not inl:
 					var vs := [prev[0], prev[1], l, prev[1], r, l]
-					var uvs := [Vector2(-w * 0.5, along - 3.0), Vector2(w * 0.5, along - 3.0), Vector2(-w * 0.5, along),
-							Vector2(w * 0.5, along - 3.0), Vector2(w * 0.5, along), Vector2(-w * 0.5, along)]
+					var uvs := [Vector2(-w * 0.5, along - sw), Vector2(w * 0.5, along - sw), Vector2(-w * 0.5, along),
+							Vector2(w * 0.5, along - sw), Vector2(w * 0.5, along), Vector2(-w * 0.5, along)]
 					var sts := [prev_st, prev_st, stl, prev_st, stl, stl]
 					for vi in range(6):
 						st.set_normal(Vector3.UP)
@@ -1542,8 +1549,8 @@ func _water() -> void:
 				prev = [l, r] if not inl else []
 				prev_y = y
 				prev_st = stl
-				along += 3.0
-				t += 3.0
+				along += sw
+				t += sw
 		if cnt > 0:
 			var mi: MeshInstance3D = m.add_mesh(tal, st.commit(), Vector3.ZERO, cmat, "pond")
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

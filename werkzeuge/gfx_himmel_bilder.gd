@@ -3,7 +3,7 @@ extends SceneTree
 ## (Bedienung ausgeblendet). Unter Xvfb, Normal (OpenGL) oder Hoch / Ultra (Forward+, Vulkan – headless mit lavapipe):
 ##   cd simulator3d && HOME=<test-home> xvfb-run -a -s "-screen 0 1280x720x24" <godot> [--rendering-method forward_plus] --path . \
 ##       -s "$PWD/../werkzeuge/gfx_himmel_bilder.gd" -- --no-update --no-tour --aus <ordner/prefix_> [--stufe normal|hoch|ultra]
-##       [--nur bach,fall,see,morgen,abend,dunst] [--perf]
+##       [--nur bach,fall,tuff,gumpi,see,morgen,abend,dunst] [--perf]
 ## --perf: je Stelle zusätzlich 3 s die Bildzeit messen (ms pro Bild, Mittel) und als «PERF <stelle> <ms>» ausgeben.
 
 var main
@@ -126,6 +126,17 @@ func _run() -> void:
 		_look(bt, Vector3(39.0, b2 + 7.0, -122.0), Vector3(42.0, (top + bot) * 0.5 - 2.0, -92.0))
 		await wait(2.0)
 		await _bild("fall")
+	# 2b. der Tuffwasserfall im Schattwald, 2c. der Gumpifall am See (nah)
+	if want.call("tuff"):
+		main.set_hour(13.0)
+		_look(bt, bt.P(-184.0, -606.0, 2.0), bt.P(-203.0, -600.0, 6.0))
+		await wait(2.0)
+		await _bild("tuff")
+	if want.call("gumpi"):
+		main.set_hour(14.0)
+		_look(bt, bt.P(190.0, -322.0, 2.0), bt.P(214.0, -330.0, 5.0))
+		await wait(2.0)
+		await _bild("gumpi")
 	# 3. der Gumpisee vom Ufer, mit dem Wasserfall in der Ostwand
 	if want.call("see"):
 		main.set_hour(15.0)
