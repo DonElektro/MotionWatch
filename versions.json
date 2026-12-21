@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-21 10:38",
+ "generated": "2026-12-21 13:40",
  "versions": [
+  {
+   "version": "5.16.0",
+   "file": "webcam_bewegung_5_16_0.py",
+   "url": "",
+   "sha256": "57adda896b67b6a18e1c8ffb23615464ef944319b2a89213ed114ebc0e36c0fc",
+   "date": "2026-12-21 13:40",
+   "notes": "Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf und Projektwissen; Korrektur Selbsttest PS5-Quellen",
+   "size": 3875675,
+   "sig": "1e4c7fed3a81aa62af944cbae4ca5098f037e6a303436dac7be092d10c839b87eb283e227c716cafb957fbb08dfad547d40253dd18dd8028eed70046dfa9340e",
+   "data": {
+    "file": "moveeye_daten_5_16_0.zip",
+    "url": "",
+    "sha256": "40c91b31293ccb8409081d4517673f39659afe177511bfcbcb2bff087ec4292e",
+    "size": 27817486,
+    "sig": "8bb137648a4a4b7e6a2eb2ae60d1512b9b262f89ea6e40c2c6b5cd21dc0120a01a8ec820e6cef6d4d7e83ac9d6fd3e0b83e155a1da13765c092207aa5adee107"
+   }
+  },
   {
    "version": "5.15.0",
    "file": "webcam_bewegung_5_15_0.py",
