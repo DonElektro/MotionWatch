@@ -54,8 +54,8 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (19 Einträge aus 19 Teilen, Liste unten)), `ROLE_NEXT` (040)
 3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (97 Einträge aus 96 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+91 Teile ändern es)), `HELP_PAGE` (540 (+147 Teile ändern es))
-5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (45 Einträge aus 45 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+91 Teile ändern es)), `HELP_PAGE` (540 (+148 Teile ändern es))
+5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (46 Einträge aus 46 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
 
@@ -137,7 +137,7 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 - `App._tabs`: 570 → **639zzzi_favoriten**
 - `App._tk_extras`: 570 → 639zzzzz_akku_luecken → **639zzzzzzzzl**
 - `App._tk_live_land`: 570 → **581**
-- `App._tk_more_bar`: 639w → 639zj → 639zzc → 639zze → 639zzz → 639zzzzd → 639zzzzk_blinki_web → 639zzzzk_blinki_zzz_steuern → 639zzzzk_claude_chat → 639zzzzk_claude_zz_kosten → 639zzzzk_claude_zzz_fuehrer → 639zzzzv_vorlesen → 639zzzzzzf → **639zzzzzzx**
+- `App._tk_more_bar`: 639w → 639zj → 639zzc → 639zze → 639zzz → 639zzzzd → 639zzzzk_blinki_web → 639zzzzk_blinki_zzz_steuern → 639zzzzk_claude_chat → 639zzzzk_claude_zz_kosten → 639zzzzk_claude_zzz_fuehrer → 639zzzzk_claude_zzzzzzzzz_wissen → 639zzzzv_vorlesen → 639zzzzzzf → **639zzzzzzx**
 - `App._update_cpu`: 570 → **598**
 - `App._update_health`: 570 → **639u**
 - `App._update_video`: 570 → 578 → 639zv → **639zzzl**
@@ -168,7 +168,7 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 - `cam_fov_hv`: 318 → **639zzzzzzd**
 - `cams_status`: 440 → 639zv → **639zzi**
 - `cc_ask`: 639zzzzk_claude_chat → 639zzzzk_claude_werkzeuge → 639zzzzk_claude_z_regeln → 639zzzzk_claude_zz_gesicht → 639zzzzk_claude_zz_kosten → 639zzzzk_claude_zzz_steuern → 639zzzzk_claude_zzzz_video → 639zzzzk_claude_zzzzzz_roboter → **639zzzzk_claude_zzzzzzz_profile**
-- `cc_call`: 639zzzzk_claude_chat → 639zzzzk_claude_werkzeuge → 639zzzzk_claude_y_internet → 639zzzzk_claude_z_regeln → 639zzzzk_claude_zzz_steuern → 639zzzzk_claude_zzzz_lesen → 639zzzzk_claude_zzzz_video → 639zzzzk_claude_zzzzz_zeigen → 639zzzzk_claude_zzzzzz_roboter → 639zzzzk_claude_zzzzzzz_profile → 639zzzzk_claude_zzzzzzz_rucksack → **639zzzzzzzzzzzzze**
+- `cc_call`: 639zzzzk_claude_chat → 639zzzzk_claude_werkzeuge → 639zzzzk_claude_y_internet → 639zzzzk_claude_z_regeln → 639zzzzk_claude_zzz_steuern → 639zzzzk_claude_zzzz_lesen → 639zzzzk_claude_zzzz_video → 639zzzzk_claude_zzzzz_zeigen → 639zzzzk_claude_zzzzzz_roboter → 639zzzzk_claude_zzzzzzz_profile → 639zzzzk_claude_zzzzzzz_rucksack → 639zzzzk_claude_zzzzzzzzz_wissen → **639zzzzzzzzzzzzze**
 - `cc_conv_view`: 639zzzzk_claude_chat → 639zzzzk_claude_x_vorschau → 639zzzzk_claude_zz_gesicht → **639zzzzk_claude_zzzzzzz_profile**
 - `cc_delete`: 639zzzzk_claude_chat → 639zzzzk_claude_werkzeuge → 639zzzzk_claude_z_regeln → 639zzzzk_claude_zzz_steuern → **639zzzzk_claude_zzzz_video**
 - `cc_job_view`: 639zzzzk_claude_chat → 639zzzzk_claude_zz_gesicht → **639zzzzk_claude_zzzzzz_roboter**
@@ -180,7 +180,7 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 - `ccf_ensure`: 639zzzzk_claude_werkzeuge → **639zzzzk_claude_z_regeln**
 - `ccf_run_tool`: 639zzzzk_claude_werkzeuge → 639zzzzk_claude_z_regeln → 639zzzzk_claude_zzz_steuern → 639zzzzk_claude_zzzz_lesen → 639zzzzk_claude_zzzz_video → 639zzzzk_claude_zzzzz_zeigen → 639zzzzk_claude_zzzzzzz_rucksack → **639zzzzzzzzzzzzze**
 - `ccf_tool_defs`: 639zzzzk_claude_werkzeuge → 639zzzzk_claude_y_internet → 639zzzzk_claude_z_regeln → 639zzzzk_claude_zzz_steuern → 639zzzzk_claude_zzzz_lesen → 639zzzzk_claude_zzzz_video → 639zzzzk_claude_zzzzz_zeigen → 639zzzzk_claude_zzzzzzz_rucksack → **639zzzzzzzzzzzzze**
-- `ccf_view`: 639zzzzk_claude_werkzeuge → 639zzzzk_claude_y_internet → 639zzzzk_claude_z_regeln → 639zzzzk_claude_zzz_steuern → 639zzzzk_claude_zzzz_lesen → 639zzzzk_claude_zzzz_video → 639zzzzk_claude_zzzzz_zeigen → **639zzzzk_claude_zzzzzzz_rucksack**
+- `ccf_view`: 639zzzzk_claude_werkzeuge → 639zzzzk_claude_y_internet → 639zzzzk_claude_z_regeln → 639zzzzk_claude_zzz_steuern → 639zzzzk_claude_zzzz_lesen → 639zzzzk_claude_zzzz_video → 639zzzzk_claude_zzzzz_zeigen → 639zzzzk_claude_zzzzzzz_rucksack → **639zzzzk_claude_zzzzzzzzz_wissen**
 - `ccl_pack_ok`: 639zzzzk_claude_zzzz_lesen → **639zzzzk_claude_zzzzzzz_rucksack**
 - `ccm_collect`: 639zzzzk_claude_z_regeln → **639zzzzk_claude_zzzzzzz_profile**
 - `ccs_confirm`: 639zzzzk_claude_zzz_steuern → **639zzzzzzzzzzzzze**
@@ -408,7 +408,7 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `PADPI_TICK_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxp `_ps5pad_tick` → 639zzzzzzzzxq `_ps5src_pad_tick`
 - `PADPI_TK_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxq `_ps5src_tk_rows`
 - `PADPI_WAIT_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_wait`
-- `PAGE_FILTERS` (510, 45 Einträge): 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639t `_pf_kopf` → 639tb `_pf_kopf_scroll` → 639u `_pf_fx` → 639wl `_pf_lk` → 639wm `_pf_km` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest` → 639zzzzzzzzzzw `_pf_wx` → 639zzzzzzzzzzy `_pf_pak` → 639zzzzzzzzzzz `_pf_rz` → 639zzzzzzzzzzzzzu `_pf_mo`
+- `PAGE_FILTERS` (510, 46 Einträge): 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639t `_pf_kopf` → 639tb `_pf_kopf_scroll` → 639u `_pf_fx` → 639wl `_pf_lk` → 639wm `_pf_km` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzk_claude_zzzzzzzzz_wissen `_pf_cck` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest` → 639zzzzzzzzzzw `_pf_wx` → 639zzzzzzzzzzy `_pf_pak` → 639zzzzzzzzzzz `_pf_rz` → 639zzzzzzzzzzzzzu `_pf_mo`
 - `PS5PAD_ON_HOOKS` (639zzzzzzzzxp, 1 Einträge): 639zzzzzzzzxq `_ps5src_pi_on`
 - `ROLE_HOOKS` (040, 19 Einträge): 639zzzzk_blinki_web `_ra_639zzzzk_blinki_web` → 639zzzzk_blinki_y_mehr `_ra_639zzzzk_blinki_y_mehr` → 639zzzzk_claude_chat `_ra_639zzzzk_claude_chat` → 639zzzzzzzp `_ra_639zzzzzzzp_pdf_einrichten` → 639zzzzzzzt_entwickler_kopie `_ra_639zzzzzzzt_entwickler_kopie` → 639zzzzzzzt_pi_claude `_ra_639zzzzzzzt_pi_claude` → 639zzzzzzzt_tailscale_zert `_ra_639zzzzzzzt_tailscale_zert` → 639zzzzzzzu `_ra_639zzzzzzzu_testversion` → 639zzzzzzzzv `_ra_639zzzzzzzzv_videos_holen` → 639zzzzzzzzx `_ra_639zzzzzzzzx_controller_pi` → 639zzzzzzzzxq `_ra_639zzzzzzzzxq_ps5in` → 639zzzzzzzzzzr `_ra_639zzzzzzzzzzr_ruhemodus` → 639zzzzzzzzzzs_flipper `_ra_639zzzzzzzzzzs_flipper` → 639zzzzzzzzzzu `_ra_639zzzzzzzzzzu_pi_system_updates` → 639zzzzzzzzzzzp `_ra_639zzzzzzzzzzzp_pakete` → 639zzzzzzzzzzzzb `_ra_639zzzzzzzzzzzzb_vnc` → 639zzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzi `_ra_639zzzzzzzzzzzzzi` → 639zzzzzzzzzzzzzu `_ra_639zzzzzzzzzzzzzu`
 - `ROUTE_HOOKS` (550, 97 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639we `_639we_routes` → 639wf `_639wf_routes` → 639wg `_639wg_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzk_claude_zzzzzzzz_boxmikro `_639zzzzk_claude_zzzzzzzz_boxmikro_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzu `_639zzzzu_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzxq `_639zzzzzzzzxq_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes` → 639zzzzzzzzzzu `_639zzzzzzzzzzu_routes` → 639zzzzzzzzzzw `_639zzzzzzzzzzw_routes` → 639zzzzzzzzzzy `_639zzzzzzzzzzy_routes` → 639zzzzzzzzzzzp `_639zzzzzzzzzzzp_routes` → 639zzzzzzzzzzzzb `_639zzzzzzzzzzzzb_routes` → 639zzzzzzzzzzzzzc `_639zzzzzzzzzzzzzc_routes` → 639zzzzzzzzzzzzze `_639zzzzzzzzzzzzze_routes` → 639zzzzzzzzzzzzzf `_639zzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzi `_639zzzzzzzzzzzzzi_routes` → 639zzzzzzzzzzzzzu `_639zzzzzzzzzzzzzu_routes`
@@ -416,13 +416,13 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TEXT_CHOICE_FILTERS` (030, 2 Einträge): 639zzzzu `_tcf_639zzzzu` → 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 19 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt` → 639zzzzzzzzzzv `_tcp_639zzzzzzzzzzv` → 639zzzzzzzzzzzzzf `_tcp_639zzzzzzzzzzzzzf`
 
-## quelle/ – 442 Teile
+## quelle/ – 443 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2015 Zeilen
+### `000_kopf_aenderungen.py` · 2016 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -446,7 +446,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 103 Teilen
+- genutzt von: 104 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -458,7 +458,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+427)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 242 Teilen
+- genutzt von: 243 Teilen
 - Themen (CI): alle (Kern)
 
 ### `030_zonen_anwesenheit_zeitplaene.py` · 1130 Zeilen
@@ -512,7 +512,7 @@ Meldungen (ntfy, Telegram, Webhook), Web-Push.
 - Funktionen: `norm_lang`, `cur_lang`, `msg_defaults`, `msg_template`, `render_msg`, `_hdr`, `_b64u`, `_b64u_dec`, `webpush_supported`, `_wp_file`, `webpush_key`, `webpush_public`, `webpush_subs`, `_webpush_save`, `webpush_add`, `webpush_remove`, `_webpush_encrypt`, `_vapid_header`, `webpush_send`, `webpush_all`, `tailscale_https`, `tailscale_https_url`
 - wird überschrieben von: `cur_lang` → 639c (Ersatz); `tailscale_https` → 556; `tailscale_https_url` → 556
 - nutzt: 041_benutzer_zugang (push_cat, push_sub_wants); 639zzzzb_push_live (push_live_kind, push_live_label); 090_system_fern_sichtungen (tailscale_status); 110_netz_wlan (_run)
-- genutzt von: 157 Teilen
+- genutzt von: 158 Teilen
 - Themen (CI): alle (Kern)
 
 ### `060_sicherung_schutz_klima.py` · 1359 Zeilen
@@ -1805,7 +1805,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 324 Teilen
+- genutzt von: 325 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -1859,7 +1859,7 @@ Fenster auf dem Pi / PC (Tkinter).
 - Einstellungen: `mover_speed`, `mover_turn`, `mover_ramp`, `species_conf`, `solar_shunt`, `gps_theft_m`, `storm_drop`, `storm_wind`, `wind_factor`, `tag_missing`, `sms_pause`, `sms_day_max`, `deter_seconds`, `deter_pause`, `tamper_tilt`, `refscan_pan_steps`, `refscan_pan_from`, `refscan_pan_to`, `refscan_tilt_steps`, `refscan_tilt_mid`, `refscan_tilt_span`, `refscan_photos`, `refscan_settle`, `refscan_sens`, `refscan_min_area`, `refscan_every`, `pan`, `tilt`, `track_gain`, `track_motion_min`, `track_motion_hold`, `track_deadzone`, `manual_hold`, `patrol_dwell`, `patrol_speed`, `ai_conf`, `ai_every`, `object_conf`, `web_quality`, `web_width`, `walk_seconds`, `sensitivity`, `shadow_ratio_max`, `shadow_ratio_min`, `min_area`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `car_aspect`, `car_speed`, `rain_threshold`, `wind_threshold`, `wind_boost_max`, `record_tail`, `pre_roll`, `away_after`, `record_max_gb`, `loop_hours`, `loop_fps` … (+191)
 - wird überschrieben von: `App.__init__` → 639zu; `App._build` → 581; `App._build_header` → 639s; `App._build_left` → 639zzzl; `App._build_section` → 571a, 573 … (33 Teile, zuletzt 639zzzzzzzzzzzp); `App._build_sidebar` → 639c, 639d; `App._build_source_box` → 639zzzzzze; `App._fbtn` → 595; `App._qs_list` → 581, 639zv; `App._qs_paint` → 639zv; `App._refresh` → 583, 595, 599f; `App._sb` → 598; `App._status` → 598; `App._sub` → 639c; `App._tabs` → 639zzzi_favoriten; `App._tk_extras` → 639zzzzz_akku_luecken, 639zzzzzzzzl; `App._tk_live_land` → 581; `App._update_cpu` → 598; `App._update_health` → 639u; `App._update_video` → 578, 639zv, 639zzzl; `App._update_wifi` → 598; `App._view_menu` → 639t; `App.toggle_theme` → 578; `apply_theme` → 578
 - nutzt: 110_netz_wlan (_nm_saved, _wpa_saved, local_ip, page_address …); 020_einstellungen (manual_active, move_camera, patrol_status_text, quick_patrol …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 030_zonen_anwesenheit_zeitplaene (days_text, schedule_active, schedule_add, schedule_remove …); 040_speichern_passwort (import_settings, settings_data, settings_status_text, web_pw_active …); 130_scharf_profile_modi (arm, mode_set, mode_state, night_guard …); 210_demo (list_sources, scan_sources, source_add, source_remove …); 390_protokoll_bedienermodus (lock_info, lock_set, pause_program, update_check …) · +57 Teile
-- genutzt von: 97 Teilen
+- genutzt von: 98 Teilen
 - Themen (CI): alle (Kern)
 
 ### `571_alarm_einstellungen.py` · 21 Zeilen
@@ -2750,7 +2750,7 @@ Seite «Bauen» (/build, Mehr → Bauen; früher «Gehäuse & Bau» /case, leite
 - Funktionen: `geh_fk`, `geh_m3`, `geh_page`, `geh_render_off`, `geh_offline_html`, `geh_do`, `bau_var_clean`, `bau_mein_get`, `bau_mein_set`, `geh_preview`, `geh_druck_dir`, `geh_druck_namen`, `geh_transport_namen`, `geh_cache_dir`, `geh_cache_file`, `_geh_meta`, `geh_base_name`, `geh_druck_holen`, `geh_var_namen`, `geh_var_std`, `geh_zip_name`, `_gx_py`, `geh_liesmich`, `_geh_bg_fetch`, `geh_transport_liesmich`, `geh_alle_zip`, `geh_dl_page`, `bau3d_bytes`, `_639w_routes`, `_help_geh`, `_geh_tk_more_bar`, `geh_quelle_sha`, `geh_check`, `bau_infos_veraltet`, `geh_selftest`, `geh_dl_selftest`
 - Routen: `/build`, `/case`, `/case/preview.png`, `/build/preview.png`, `/bau3d/<path:p>`, `/build/gehaeuse.glb`, `/build/gehaeuse_transport.glb`, `/build/qr.svg`, `/build/datei/<path:name>`, `/build/transport.zip`, `/build/alle.zip`, `/api/bau (POST)`, `/api/case (POST)`
 - Einstellungen: `bau_mein`
-- wird überschrieben von: `App._tk_more_bar` → 639zj, 639zzc … (13 Teile, zuletzt 639zzzzzzx); `geh_page` → 639wc, 639wd
+- wird überschrieben von: `App._tk_more_bar` → 639zj, 639zzc … (14 Teile, zuletzt 639zzzzzzx); `geh_page` → 639wc, 639wd
 - ergänzt: `App._tk_more_bar`
 - trägt ein: `ROUTE_HOOKS` ← `_639w_routes`
 - nutzt: 074_servo_diagnose (_h); 110_netz_wlan (qr_svg); 390_protokoll_bedienermodus (_upd_request); 500_web_seitenbau (app_icon_png); 639p_ui_gemeinsam (ui_gem_tr); 639r_meine_ansicht (ansicht_user); 639zj_fertig_kaufen (fertig_js)
@@ -2951,7 +2951,7 @@ Lade-LED an GPIO 13 (Pin 33; ältere Geräte GPIO 6 = Pin 31; Einstellung «char
 - Entscheide (Kopf): auf der Bastel- / Werkstatt-Seite sieht jeder, dass es MoveEye fixfertig gibt; derselbe Hinweis im Pi-Fenster (Besitzer 01.11.2026)
 - Funktionen: `_fk_l5`, `fertig_text`, `fertig_paket`, `_fk_tk_more_bar`, `fertig_js`, `fertig_selftest`
 - überschreibt: `App._tk_more_bar` (639w)
-- wird überschrieben von: `App._tk_more_bar` → 639zzc, 639zze … (12 Teile, zuletzt 639zzzzzzx)
+- wird überschrieben von: `App._tk_more_bar` → 639zzc, 639zze … (13 Teile, zuletzt 639zzzzzzx)
 - nutzt: 370_rueckmeldung_teilen_abschreckung (feedback_send); 584_info_rueckmeldung (fbx_ui_js); 639w_gehaeuse (geh_page)
 - genutzt von: 3 Teilen
 - Themen (CI): gehaeuse, programm
@@ -3084,7 +3084,7 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - Routen: `/tausch`, `/tausch/`, `/api/tausch (POST)`, `/api/tausch/chunk (POST)`, `/api/tausch/text`, `/api/tausch/chat`, `/tausch/dl/<fid>`, `/tausch/svg/<fid>`, `/tausch/view/<fid>`, `/tausch/thumb/<fid>.jpg`, `/tausch/prev/<fid>.jpg`, `/g/<token>/tausch`, `/g/<token>/tausch/list`, `/g/<token>/tausch/text/<fid>`, `/g/<token>/tausch/chat/<fid>`, `/g/<token>/tausch/t/<fid>.jpg`, `/g/<token>/tausch/p/<fid>.jpg`
 - Einstellungen: `tausch_on`, `tausch_guest`, `tausch_push`, `tausch_block_exec`, `tausch_total_gb`, `tausch_file_mb`, `tausch_user_gb`, `tausch_free_gb`
 - überschreibt: `App._tk_more_bar` (639zj); `Notifier._dispatch` (639zy); `Notifier._webpush` (060); `user_perms` (040); `users_push_dispatch` (041)
-- wird überschrieben von: `App._tk_more_bar` → 639zze, 639zzz … (11 Teile, zuletzt 639zzzzzzx); `Notifier._dispatch` → 639zzzzp, 639zzzzq; `tausch_delete` → 639zzzzv_vorlesen, 639zzzzzzzt_dateimanager; `tausch_guest_html` → 639zzd, 639zzw, 639zzx; `tausch_guest_list` → 639zzd; `tausch_list` → 639zzd, 639zzzn … (4 Teile, zuletzt 639zzzzzzzt_dateimanager); `tausch_mkdir` → 639zzzzk_claude_werkzeuge, 639zzzzzzzt_dateimanager; `tausch_page_html` → 639zzd, 639zzzzo … (4 Teile, zuletzt 639zzzzzzzt_dateimanager); `tausch_rmdir` → 639zzzzk_claude_werkzeuge, 639zzzzzzzt_dateimanager; `tausch_up_finish` → 639zzw; `tausch_up_start` → 639zzw; `tausch_usage` → 639zzzzzzzt_dateimanager; `users_push_dispatch` → 639zzzzp
+- wird überschrieben von: `App._tk_more_bar` → 639zze, 639zzz … (12 Teile, zuletzt 639zzzzzzx); `Notifier._dispatch` → 639zzzzp, 639zzzzq; `tausch_delete` → 639zzzzv_vorlesen, 639zzzzzzzt_dateimanager; `tausch_guest_html` → 639zzd, 639zzw, 639zzx; `tausch_guest_list` → 639zzd; `tausch_list` → 639zzd, 639zzzn … (4 Teile, zuletzt 639zzzzzzzt_dateimanager); `tausch_mkdir` → 639zzzzk_claude_werkzeuge, 639zzzzzzzt_dateimanager; `tausch_page_html` → 639zzd, 639zzzzo … (4 Teile, zuletzt 639zzzzzzzt_dateimanager); `tausch_rmdir` → 639zzzzk_claude_werkzeuge, 639zzzzzzzt_dateimanager; `tausch_up_finish` → 639zzw; `tausch_up_start` → 639zzw; `tausch_usage` → 639zzzzzzzt_dateimanager; `users_push_dispatch` → 639zzzzp
 - trägt ein: `ROUTE_HOOKS` ← `_639zzc_routes`
 - nutzt: 041_benutzer_zugang (_users_ntfy_send, _users_ntfy_url, users_push_dispatch, users_push_wants); 050_meldungen_push (webpush_send, webpush_subs, webpush_supported); 040_speichern_passwort (user_get, user_perms); 420_webzugang_aufnahmen (_dev_kind, _mount_of); 578_sicher (sx_err, sx_req_lang); 060_sicherung_schutz_klima (Notifier); 074_servo_diagnose (_h); 090_system_fern_sichtungen (guest_ok) · +3 Teile
 - genutzt von: 20 Teilen
@@ -3112,7 +3112,7 @@ Piper-Stimme – natürliche Offline-Stimme (neuronales TTS) für Ansagen, Test 
 - Funktionen: `unt_perms`, `unt_box`, `unt_cams`, `unt_frame`, `unt_aim`, `unt_kind`, `unt_detect`, `unt_bio`, `unt_save`, `unt_start`, `unt_result_json`, `unt_state`, `unt_text`, `unt_image`, `_639zze_routes`, `unt_live_html`, `_pf_639zze`, `unt_guest_js`, `_639zze_routes_2`, `_unt_tk_more_bar`, `_help_unt`, `unt_selftest`
 - Routen: `/api/untersuchen (POST)`, `/api/untersuchen/upload (POST)`, `/api/untersuchen/img/<jid>.jpg`, `/g/<token>/untersuchen (POST)`
 - überschreibt: `App._tk_more_bar` (639zzc)
-- wird überschrieben von: `App._tk_more_bar` → 639zzz, 639zzzzd … (10 Teile, zuletzt 639zzzzzzx)
+- wird überschrieben von: `App._tk_more_bar` → 639zzz, 639zzzzd … (11 Teile, zuletzt 639zzzzzzx)
 - trägt ein: `ROUTE_HOOKS` ← `_639zze_routes`, `PAGE_FILTERS` ← `_pf_639zze`, `ROUTE_HOOKS` ← `_639zze_routes_2`
 - nutzt: 639zzd_bestimmen (bio_cache_get, bio_cache_put, bio_download, bio_format …); 639zzc_datentausch (_tz_folders_save, _tz_load, _tz_unique, _tz_write_json …); 040_speichern_passwort (user_get, user_perms); 072_servo_planer (servo_goto, servo_pos_deg); 290_simulator_verbindung (cam_fov, servo_half); 090_system_fern_sichtungen (guest_ok); 120_eigenes_wlan_uhr_ort (gps_now); 210_demo (demo_ai) · +3 Teile
 - genutzt von: 2 Teilen
@@ -3389,7 +3389,7 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Routen: `/api/morse (POST)`, `/morse`
 - Einstellungen: `morse_minutes`, `morse_wpm`, `morse_fw`, `morse_outs`, `morse_ssr`, `morse_rx`, `morse_rx_live`, `morse_rx_hist`, `morse_rx_push`, `morse_rx_say`, `morse_rx_sound`
 - überschreibt: `AIDetector.detect` (639zz); `App._tk_more_bar` (639zze); `AudioMonitor._chunk` (250); `Hardware._lights` (639zi); `LensCheck.feed` (060); `MotionWatch._eco` (410); `MotionWatch._lowlight_decide` (639zzt); `MotionWatch.foreground` (639zzt); `TamperGuard.feed` (639zzt); `batt_save_pace` (105); `fog_twi_frame` (411); `is_armed` (130); `kopf_claims` (162); `led_frame` (163a); `lights_tick` (639zzt); `protect_label` (135); `protect_status` (135); `walktest_draw` (639zzp); `web_disarms` (135)
-- wird überschrieben von: `App._tk_more_bar` → 639zzzzd, 639zzzzk_blinki_web … (9 Teile, zuletzt 639zzzzzzx); `AudioMonitor._chunk` → 639zzzf; `Hardware._lights` → 639zzzzzzzl; `is_armed` → 639zzzt; `kopf_claims` → 639zzzzm, 639zzzzzg; `lights_tick` → 639zzzzzg, 639zzzzzzzzl; `morse_beep_chunks` → 639zzzf, 639zzzi_mehrton; `morse_do` → 639zzzf, 639zzzi_mehrton; `morse_end` → 639zzzf; `morse_plan` → 639zzzf, 639zzzi_mehrton; `morse_state` → 639zzzf, 639zzzi_mehrton; `protect_label` → 639zzzt; `walktest_draw` → 639zzzzm; `web_disarms` → 639zzzt
+- wird überschrieben von: `App._tk_more_bar` → 639zzzzd, 639zzzzk_blinki_web … (10 Teile, zuletzt 639zzzzzzx); `AudioMonitor._chunk` → 639zzzf; `Hardware._lights` → 639zzzzzzzl; `is_armed` → 639zzzt; `kopf_claims` → 639zzzzm, 639zzzzzg; `lights_tick` → 639zzzzzg, 639zzzzzzzzl; `morse_beep_chunks` → 639zzzf, 639zzzi_mehrton; `morse_do` → 639zzzf, 639zzzi_mehrton; `morse_end` → 639zzzf; `morse_plan` → 639zzzf, 639zzzi_mehrton; `morse_state` → 639zzzf, 639zzzi_mehrton; `protect_label` → 639zzzt; `walktest_draw` → 639zzzzm; `web_disarms` → 639zzzt
 - ergänzt: `App._morse_win`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzz_routes`, `PAGE_FILTERS` ← `_pf_morse`
 - nutzt: 135_schutz (protect_cancel_escalation, protect_label, protect_level, protect_pin_check …); 250_klatschen_bluetooth_ton (AudioMonitor, out_cmd, out_selected, sound_stop …); 060_sicherung_schutz_klima (LensCheck, TamperGuard); 163a_status_led (_led_int, led_frame); 390_protokoll_bedienermodus (_pin_hash, toolmode_on); 639zzp_qr_karten (_qrk_label_img, qrk_admin_ok); 070_hardware_servos_licht (lights_tick); 080_waermebild_modul (Hardware) · +12 Teile
@@ -3651,7 +3651,7 @@ Knopf «📷 Live öffnen» in den Alarm-, Personen- und Bewegungs-Pushes (ntfy,
 - Routen: `/api/radio (POST)`, `/radio/stream/<sid>`, `/radio`
 - Einstellungen: `radio_stations`, `radio_volume`, `radio_last`
 - überschreibt: `App._tk_more_bar` (639zzz)
-- wird überschrieben von: `App._tk_more_bar` → 639zzzzk_blinki_web, 639zzzzk_blinki_zzz_steuern … (8 Teile, zuletzt 639zzzzzzx); `radio_bplay` → 639zzzzv_vorlesen; `radio_play` → 639zzzzv_vorlesen; `radio_yield` → 639zzzzv_vorlesen
+- wird überschrieben von: `App._tk_more_bar` → 639zzzzk_blinki_web, 639zzzzk_blinki_zzz_steuern … (9 Teile, zuletzt 639zzzzzzx); `radio_bplay` → 639zzzzv_vorlesen; `radio_play` → 639zzzzv_vorlesen; `radio_yield` → 639zzzzv_vorlesen
 - ergänzt: `App._radio_win`
 - startet beim Laden: atexit `radio_stop`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzd_routes`, `PAGE_FILTERS` ← `_pf_radio`
@@ -3739,7 +3739,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Funktionen: `blinki_mode_ok`, `_ra_639zzzzk_blinki_web`, `blinki_modes`, `blinki_page_state`, `blinki_set`, `blinki_plain_text`, `blinki_pieces`, `blinki_say`, `_639zzzzk_blinki_web_routes`, `_pf_blinki`, `_blinki_tk_win`, `_blinki_tk_more_bar`
 - Routen: `/blinki`, `/api/ki/state`, `/api/ki/job/<jid>`, `/api/ki/voice/<name>`, `/api/ki/ask (POST)`, `/api/ki/stop (POST)`, `/api/ki/say (POST)`, `/api/ki/fix (POST)`, `/api/ki/model (POST)`, `/api/ki/set (POST)`
 - überschreibt: `App._tk_more_bar` (639zzzzd)
-- wird überschrieben von: `App._blinki_win` → 639zzzzzzzzzz; `App._tk_more_bar` → 639zzzzk_blinki_zzz_steuern, 639zzzzk_claude_chat … (7 Teile, zuletzt 639zzzzzzx); `blinki_page_state` → 639zzzzk_claude_zz_kosten
+- wird überschrieben von: `App._blinki_win` → 639zzzzzzzzzz; `App._tk_more_bar` → 639zzzzk_blinki_zzz_steuern, 639zzzzk_claude_chat … (8 Teile, zuletzt 639zzzzzzx); `blinki_page_state` → 639zzzzk_claude_zz_kosten
 - ergänzt: `App._blinki_win`
 - trägt ein: `ROLE_HOOKS` ← `_ra_639zzzzk_blinki_web`, `ROUTE_HOOKS` ← `_639zzzzk_blinki_web_routes`, `PAGE_FILTERS` ← `_pf_blinki`
 - nutzt: 639zzzzk_blinki_kern (blinki_delete, blinki_dir, blinki_download, blinki_install …); 639zzzzk_blinki_wissen (blinki_ask, blinki_fix, blinki_offline_ok); 250_klatschen_bluetooth_ton (tts_make, tts_say); 589_blinki (blinki_js, blinki_tk_label); 041_benutzer_zugang (user_req_perms); 639zzb_piper_stimme (piper_cache_path)
@@ -3767,7 +3767,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - überschreibt: `blinki_answer` (639zzzzk_blinki_kern); `blinki_ask` (639zzzzk_blinki_wissen); `blinki_engine_for` (639zzzzk_blinki_wissen); `blinki_state` (639zzzzk_blinki_kern)
 - wird überschrieben von: `blinki_answer` → 639zzzzk_blinki_zz_plaudern, 639zzzzk_blinki_zzz_steuern, 639zzzzk_claude_zz_kosten; `blinki_ask` → 639zzzzk_blinki_y_mehr, 639zzzzk_blinki_zz_plaudern … (4 Teile, zuletzt 639zzzzk_claude_zz_kosten); `blinki_cloud_ready` → 639zzzzk_claude_zz_kosten; `blinki_state` → 639zzzzk_blinki_y_mehr, 639zzzzk_blinki_z_sprache … (4 Teile, zuletzt 639zzzzk_blinki_zzz_steuern)
 - nutzt: 639zzzzk_blinki_kern (BlinkiEngineError, _blinki_stream, blinki_answer, blinki_state); 639zzzzk_blinki_wissen (blinki_ask, blinki_engine_for, blinki_offline_ok)
-- genutzt von: 15 Teilen
+- genutzt von: 16 Teilen
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern)
 
@@ -3824,7 +3824,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Routen: `/api/ki/session (POST)`, `/api/ki/steuern (POST)`, `/blinki/steuern`, `/blinki/kann`
 - Einstellungen: `blinki_rights`, `blinki_tools_text`, `blinki_tools_guide`, `blinki_ses_idle`, `blinki_confirm`
 - überschreibt: `App._tk_more_bar` (639zzzzk_blinki_web); `blinki_answer` (639zzzzk_blinki_zz_plaudern); `blinki_ask` (639zzzzk_blinki_zz_plaudern); `blinki_job_view` (639zzzzk_blinki_zz_plaudern); `blinki_messages_more` (639zzzzk_blinki_zz_plaudern); `blinki_state` (639zzzzk_blinki_zz_plaudern); `qrk_make_param` (639zzzzk_blinki_z_sprache); `qrk_what` (639zzzzk_blinki_z_sprache)
-- wird überschrieben von: `App._tk_more_bar` → 639zzzzk_claude_chat, 639zzzzk_claude_zz_kosten … (6 Teile, zuletzt 639zzzzzzx); `bks_cloud` → 639zzzzk_claude_zz_kosten; `blinki_answer` → 639zzzzk_claude_zz_kosten; `blinki_ask` → 639zzzzk_claude_zz_kosten; `blinki_session_start` → 639zzzzk_claude_sprache; `qrk_make_param` → 639zzzzk_claude_sprache, 639zzzzzzw, 639zzzzzzzl; `qrk_what` → 639zzzzk_claude_sprache, 639zzzzzzw, 639zzzzzzzl
+- wird überschrieben von: `App._tk_more_bar` → 639zzzzk_claude_chat, 639zzzzk_claude_zz_kosten … (7 Teile, zuletzt 639zzzzzzx); `bks_cloud` → 639zzzzk_claude_zz_kosten; `blinki_answer` → 639zzzzk_claude_zz_kosten; `blinki_ask` → 639zzzzk_claude_zz_kosten; `blinki_session_start` → 639zzzzk_claude_sprache; `qrk_make_param` → 639zzzzk_claude_sprache, 639zzzzzzw, 639zzzzzzzl; `qrk_what` → 639zzzzk_claude_sprache, 639zzzzzzw, 639zzzzzzzl
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzk_blinki_zzz_steuern_routes`, `PAGE_FILTERS` ← `_pf_steuern`
 - nutzt: 135_schutz (protect_cancel_escalation, protect_disarm, protect_label, protect_level …); 639zzzzk_blinki_y_cloud (blinki_cloud_err, blinki_cloud_fmt, blinki_cloud_image, blinki_cloud_ready …); 639zzzzk_blinki_kern (blinki_answer, blinki_job_new, blinki_job_view, blinki_state); 639zzp_qr_karten (qrk_make_param, qrk_secret_hit, qrk_what); 639zzzzk_blinki_wissen (blinki_ask, blinki_messages, blinki_offline_ok); 639zzzzk_blinki_z_sprache (blinki_listen, blinki_listen_block, blinki_stt_engine); 020_einstellungen (move_camera, quick_photo); 030_zonen_anwesenheit_zeitplaene (set_text, text_choice_pairs) · +16 Teile
 - genutzt von: 11 Teilen
@@ -3838,10 +3838,10 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Funktionen: `cc_dir`, `_cc_write`, `_cc_index`, `_cc_meta`, `_cc_index_put`, `cc_list`, `cc_load`, `_cc_trim_pictures`, `cc_save`, `cc_clean_title`, `cc_new`, `cc_rename`, `cc_set_model`, `cc_delete`, `_cc_thumb`, `cc_files`, `_cc_user_parts`, `_cc_size`, `cc_messages`, `cc_cloud_ok`, `_cc_live_new`, `_cc_live_add`, `_cc_live`, `_cc_on_event`, `_cc_call_once`, `cc_call`, `_cc_run`, `cc_ask`, `cc_job_view`, `cc_conv_view`, `cc_state`, `_ra_639zzzzk_claude_chat`, `_639zzzzk_claude_chat_routes`, `cc_full_page`, `cc_full_manifest_json`, `_pf_cc`, `_help_cc`, `_cc_tk_more_bar`, `cc_selftest`
 - Routen: `/claude`, `/claude/voll`, `/claude/voll.webmanifest`, `/api/claude/state`, `/api/claude/job`, `/api/claude/ask (POST)`, `/api/claude/stop (POST)`, `/api/claude/conv (POST)`
 - überschreibt: `App._tk_more_bar` (639zzzzk_blinki_zzz_steuern)
-- wird überschrieben von: `App._tk_more_bar` → 639zzzzk_claude_zz_kosten, 639zzzzk_claude_zzz_fuehrer … (5 Teile, zuletzt 639zzzzzzx); `_cc_call_once` → 639zzzzk_claude_werkzeuge, 639zzzzk_claude_y_internet, 639zzzzk_claude_zz_kosten; `_cc_on_event` → 639zzzzk_claude_zz_kosten; `cc_ask` → 639zzzzk_claude_werkzeuge, 639zzzzk_claude_z_regeln … (8 Teile, zuletzt 639zzzzk_claude_zzzzzzz_profile); `cc_call` → 639zzzzk_claude_werkzeuge, 639zzzzk_claude_y_internet … (11 Teile, zuletzt 639zzzzzzzzzzzzze); `cc_conv_view` → 639zzzzk_claude_x_vorschau, 639zzzzk_claude_zz_gesicht, 639zzzzk_claude_zzzzzzz_profile; `cc_delete` → 639zzzzk_claude_werkzeuge, 639zzzzk_claude_z_regeln … (4 Teile, zuletzt 639zzzzk_claude_zzzz_video); `cc_job_view` → 639zzzzk_claude_zz_gesicht, 639zzzzk_claude_zzzzzz_roboter; `cc_load` → 639zzzzk_claude_werkzeuge; `cc_messages` → 639zzzzk_claude_werkzeuge, 639zzzzk_claude_zz_gesicht; `cc_new` → 639zzzzk_claude_zzzzzzz_profile; `cc_state` → 639zzzzk_claude_sprache, 639zzzzk_claude_werkzeuge … (6 Teile, zuletzt 639zzzzzzzp)
+- wird überschrieben von: `App._tk_more_bar` → 639zzzzk_claude_zz_kosten, 639zzzzk_claude_zzz_fuehrer … (6 Teile, zuletzt 639zzzzzzx); `_cc_call_once` → 639zzzzk_claude_werkzeuge, 639zzzzk_claude_y_internet, 639zzzzk_claude_zz_kosten; `_cc_on_event` → 639zzzzk_claude_zz_kosten; `cc_ask` → 639zzzzk_claude_werkzeuge, 639zzzzk_claude_z_regeln … (8 Teile, zuletzt 639zzzzk_claude_zzzzzzz_profile); `cc_call` → 639zzzzk_claude_werkzeuge, 639zzzzk_claude_y_internet … (12 Teile, zuletzt 639zzzzzzzzzzzzze); `cc_conv_view` → 639zzzzk_claude_x_vorschau, 639zzzzk_claude_zz_gesicht, 639zzzzk_claude_zzzzzzz_profile; `cc_delete` → 639zzzzk_claude_werkzeuge, 639zzzzk_claude_z_regeln … (4 Teile, zuletzt 639zzzzk_claude_zzzz_video); `cc_job_view` → 639zzzzk_claude_zz_gesicht, 639zzzzk_claude_zzzzzz_roboter; `cc_load` → 639zzzzk_claude_werkzeuge; `cc_messages` → 639zzzzk_claude_werkzeuge, 639zzzzk_claude_zz_gesicht; `cc_new` → 639zzzzk_claude_zzzzzzz_profile; `cc_state` → 639zzzzk_claude_sprache, 639zzzzk_claude_werkzeuge … (6 Teile, zuletzt 639zzzzzzzp)
 - trägt ein: `ROLE_HOOKS` ← `_ra_639zzzzk_claude_chat`, `ROUTE_HOOKS` ← `_639zzzzk_claude_chat_routes`, `PAGE_FILTERS` ← `_pf_cc`
 - nutzt: 639zzzzk_blinki_y_cloud (_bk_cfg_model, blinki_cloud_err, blinki_cloud_fmt, blinki_cloud_reason …); 500_web_seitenbau (app_manifest, app_title, host_variant); 639zzzzk_blinki_kern (BlinkiEngineError, _blinki_stream); 639zzzb_klar (more_grouped)
-- genutzt von: 20 Teilen
+- genutzt von: 21 Teilen
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_chat_test.py`, `werkzeuge/claude_sprechmodus_test.py`, `werkzeuge/claude_vollbild_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `cc_selftest`
 
@@ -3875,10 +3875,10 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Routen: `/api/claude/tools (POST)`
 - Einstellungen: `claude_files_on`, `claude_files_mb`, `claude_file_mb`, `claude_code_on`
 - überschreibt: `_cc_call_once` (639zzzzk_claude_chat); `cc_ask` (639zzzzk_claude_chat); `cc_call` (639zzzzk_claude_chat); `cc_delete` (639zzzzk_claude_chat); `cc_load` (639zzzzk_claude_chat); `cc_messages` (639zzzzk_claude_chat); `cc_state` (639zzzzk_claude_sprache); `tausch_list` (639zzzn); `tausch_mkdir` (639zzc); `tausch_rmdir` (639zzc)
-- wird überschrieben von: `_cc_call_once` → 639zzzzk_claude_y_internet, 639zzzzk_claude_zz_kosten; `_ccf_code_acts` → 639zzzzk_claude_y_internet; `_ccf_collector` → 639zzzzk_claude_y_internet; `cc_ask` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zz_gesicht … (7 Teile, zuletzt 639zzzzk_claude_zzzzzzz_profile); `cc_call` → 639zzzzk_claude_y_internet, 639zzzzk_claude_z_regeln … (10 Teile, zuletzt 639zzzzzzzzzzzzze); `cc_delete` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_video; `cc_messages` → 639zzzzk_claude_zz_gesicht; `cc_state` → 639zzzzk_claude_zz_gesicht, 639zzzzk_claude_zzz_modelle … (4 Teile, zuletzt 639zzzzzzzp); `ccf_acts_note` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack; `ccf_ensure` → 639zzzzk_claude_z_regeln; `ccf_run_tool` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zzz_steuern … (7 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_y_internet, 639zzzzk_claude_z_regeln … (8 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_y_internet, 639zzzzk_claude_z_regeln … (7 Teile, zuletzt 639zzzzk_claude_zzzzzzz_rucksack); `tausch_list` → 639zzzzzzzt_dateimanager; `tausch_mkdir` → 639zzzzzzzt_dateimanager; `tausch_rmdir` → 639zzzzzzzt_dateimanager
+- wird überschrieben von: `_cc_call_once` → 639zzzzk_claude_y_internet, 639zzzzk_claude_zz_kosten; `_ccf_code_acts` → 639zzzzk_claude_y_internet; `_ccf_collector` → 639zzzzk_claude_y_internet; `cc_ask` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zz_gesicht … (7 Teile, zuletzt 639zzzzk_claude_zzzzzzz_profile); `cc_call` → 639zzzzk_claude_y_internet, 639zzzzk_claude_z_regeln … (11 Teile, zuletzt 639zzzzzzzzzzzzze); `cc_delete` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_video; `cc_messages` → 639zzzzk_claude_zz_gesicht; `cc_state` → 639zzzzk_claude_zz_gesicht, 639zzzzk_claude_zzz_modelle … (4 Teile, zuletzt 639zzzzzzzp); `ccf_acts_note` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack; `ccf_ensure` → 639zzzzk_claude_z_regeln; `ccf_run_tool` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zzz_steuern … (7 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_y_internet, 639zzzzk_claude_z_regeln … (8 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_y_internet, 639zzzzk_claude_z_regeln … (8 Teile, zuletzt 639zzzzk_claude_zzzzzzzzz_wissen); `tausch_list` → 639zzzzzzzt_dateimanager; `tausch_mkdir` → 639zzzzzzzt_dateimanager; `tausch_rmdir` → 639zzzzzzzt_dateimanager
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzk_claude_werkzeuge_routes`
 - nutzt: 639zzc_datentausch (_tz_extra_room, _tz_folders_save, _tz_load, _tz_unique …); 639zzzzk_claude_chat (_cc_call_once, cc_ask, cc_call, cc_delete …); 639zzzzk_blinki_y_cloud (blinki_cloud_err, blinki_cloud_fmt, blinki_cloud_reason, blinki_cloud_refused …); 639zzzzk_blinki_zzz_steuern (bks_confirm_ok, bks_phrase_say); 639zzzzzzzp_pdf_einrichten (pdf_missing_note, pdf_which); 639zzzzk_blinki_kern (BlinkiEngineError); 639zzzzk_claude_sprache (ccv_norm); 639zzzzk_claude_y_internet (ccw_domains)
-- genutzt von: 14 Teilen
+- genutzt von: 15 Teilen
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_ordner_test.py`, `werkzeuge/claude_regeln_test.py`, `werkzeuge/claude_vorschau_test.py`, `werkzeuge/claude_werkzeuge_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ccf_selftest`
 
@@ -3902,7 +3902,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Funktionen: `ccw_on`, `ccw_max`, `ccw_domains`, `ccw_blocked`, `ccw_tools`, `ccf_tool_defs`, `cc_call`, `_ccw_step`, `_cc_call_once`, `_ccf_collector`, `ccw_url_ok`, `_ccw_src`, `ccw_web_acts`, `_ccf_code_acts`, `ccf_view`, `_help_ccw`, `ccw_selftest`
 - Einstellungen: `claude_web_on`, `claude_web_max`, `claude_web_block`
 - überschreibt: `_cc_call_once` (639zzzzk_claude_werkzeuge); `_ccf_code_acts` (639zzzzk_claude_werkzeuge); `_ccf_collector` (639zzzzk_claude_werkzeuge); `cc_call` (639zzzzk_claude_werkzeuge); `ccf_tool_defs` (639zzzzk_claude_werkzeuge); `ccf_view` (639zzzzk_claude_werkzeuge)
-- wird überschrieben von: `_cc_call_once` → 639zzzzk_claude_zz_kosten; `cc_call` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zzz_steuern … (9 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zzz_steuern … (7 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zzz_steuern … (6 Teile, zuletzt 639zzzzk_claude_zzzzzzz_rucksack)
+- wird überschrieben von: `_cc_call_once` → 639zzzzk_claude_zz_kosten; `cc_call` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zzz_steuern … (10 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zzz_steuern … (7 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_z_regeln, 639zzzzk_claude_zzz_steuern … (7 Teile, zuletzt 639zzzzk_claude_zzzzzzzzz_wissen)
 - nutzt: 639zzzzk_claude_werkzeuge (_ccf_code_acts, _ccf_collector, ccf_act, ccf_tool_defs …); 639zzzzk_claude_chat (_cc_call_once, cc_call); 639zzzzk_blinki_kern (BlinkiEngineError); 639zzzzk_blinki_y_cloud (blinki_cloud_fmt)
 - genutzt von: 1 Teilen
 - Themen (CI): blinki, programm
@@ -3915,7 +3915,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Funktionen: `ccm_on`, `cci_on`, `ccm_ensure_dirs`, `ccm_names_rule`, `ccf_ensure`, `ccm_files`, `ccm_collect`, `_ccm_esc`, `ccm_system`, `ccm_view`, `ccm_target`, `ccm_ask`, `ccm_run`, `cci_lang`, `cci_md`, `_cci_help`, `_cci_tr`, `_cci_menus`, `_cci_settings`, `_cci_l`, `_cci_hardware`, `_cci_build`, `cci_doc`, `cci_run`, `ccf_tool_defs`, `ccf_run_tool`, `cc_call`, `cc_ask`, `cc_delete`, `ccf_view`, `_help_ccm`, `ccm_selftest`
 - Einstellungen: `claude_mem_on`, `claude_info_on`
 - überschreibt: `cc_ask` (639zzzzk_claude_werkzeuge); `cc_call` (639zzzzk_claude_y_internet); `cc_delete` (639zzzzk_claude_werkzeuge); `ccf_ensure` (639zzzzk_claude_werkzeuge); `ccf_run_tool` (639zzzzk_claude_werkzeuge); `ccf_tool_defs` (639zzzzk_claude_y_internet); `ccf_view` (639zzzzk_claude_y_internet)
-- wird überschrieben von: `cc_ask` → 639zzzzk_claude_zz_gesicht, 639zzzzk_claude_zz_kosten … (6 Teile, zuletzt 639zzzzk_claude_zzzzzzz_profile); `cc_call` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_lesen … (8 Teile, zuletzt 639zzzzzzzzzzzzze); `cc_delete` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_video; `ccf_run_tool` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_lesen … (6 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_lesen … (6 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_lesen … (5 Teile, zuletzt 639zzzzk_claude_zzzzzzz_rucksack); `ccm_collect` → 639zzzzk_claude_zzzzzzz_profile
+- wird überschrieben von: `cc_ask` → 639zzzzk_claude_zz_gesicht, 639zzzzk_claude_zz_kosten … (6 Teile, zuletzt 639zzzzk_claude_zzzzzzz_profile); `cc_call` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_lesen … (9 Teile, zuletzt 639zzzzzzzzzzzzze); `cc_delete` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_video; `ccf_run_tool` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_lesen … (6 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_lesen … (6 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_lesen … (6 Teile, zuletzt 639zzzzk_claude_zzzzzzzzz_wissen); `ccm_collect` → 639zzzzk_claude_zzzzzzz_profile
 - nutzt: 639zzzzk_claude_werkzeuge (_ccf_mkdirs, ccf_act, ccf_bin, ccf_confirm …); 639zzc_datentausch (_tz_load, tausch_clean_name, tausch_delete, tausch_ext); 639zzzzk_claude_chat (cc_ask, cc_call, cc_delete); 639zzzzk_blinki_zzz_steuern (bks_phrase_say)
 - genutzt von: 1 Teilen
 - Themen (CI): blinki, programm
@@ -3941,7 +3941,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Routen: `/claude/kosten`, `/api/cloud/kosten (POST)`
 - Einstellungen: `cloud_budget_usd`, `cloud_budget_day`, `cloud_chf_rate`, `cloud_prices`, `cloud_ws_usd`, `cloud_cx_usd`
 - überschreibt: `App._tk_more_bar` (639zzzzk_claude_chat); `_blinki_stream` (639zzzzk_blinki_kern); `_cc_call_once` (639zzzzk_claude_y_internet); `_cc_on_event` (639zzzzk_claude_chat); `bks_cloud` (639zzzzk_blinki_zzz_steuern); `blinki_answer` (639zzzzk_blinki_zzz_steuern); `blinki_ask` (639zzzzk_blinki_zzz_steuern); `blinki_cloud_ready` (639zzzzk_blinki_y_cloud); `blinki_job_new` (639zzzzk_blinki_kern); `blinki_page_state` (639zzzzk_blinki_web); `cc_ask` (639zzzzk_claude_zz_gesicht)
-- wird überschrieben von: `App._tk_more_bar` → 639zzzzk_claude_zzz_fuehrer, 639zzzzv_vorlesen … (4 Teile, zuletzt 639zzzzzzx); `cc_ask` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_video … (4 Teile, zuletzt 639zzzzk_claude_zzzzzzz_profile)
+- wird überschrieben von: `App._tk_more_bar` → 639zzzzk_claude_zzz_fuehrer, 639zzzzk_claude_zzzzzzzzz_wissen … (5 Teile, zuletzt 639zzzzzzx); `cc_ask` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_video … (4 Teile, zuletzt 639zzzzk_claude_zzzzzzz_profile)
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzk_claude_zz_kosten_routes`, `PAGE_FILTERS` ← `_pf_ck`
 - nutzt: 639zzzzk_blinki_kern (BlinkiEngineError, _blinki_stream, blinki_answer, blinki_job_new); 639zzzzk_claude_chat (_cc_call_once, _cc_on_event, cc_ask, cc_cloud_ok); 130_scharf_profile_modi (arm); 639zzzzk_blinki_web (blinki_page_state); 639zzzzk_blinki_wissen (blinki_ask); 639zzzzk_blinki_y_cloud (blinki_cloud_ready); 639zzzzk_blinki_zzz_steuern (bks_cloud); 639zzzzk_claude_werkzeuge (ccf_phrase_ok)
 - genutzt von: 6 Teilen
@@ -3956,7 +3956,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Routen: `/fuehrer/ui.js`, `/api/fuehrer/state`, `/api/fuehrer/ask (POST)`, `/api/fuehrer/job`, `/api/fuehrer/stop (POST)`, `/api/fuehrer/hide (POST)`, `/api/fuehrer/show (POST)`
 - Einstellungen: `fuehrer_on`, `fuehrer_model`
 - überschreibt: `App._tk_more_bar` (639zzzzk_claude_zz_kosten)
-- wird überschrieben von: `App._tk_more_bar` → 639zzzzv_vorlesen, 639zzzzzzf, 639zzzzzzx
+- wird überschrieben von: `App._tk_more_bar` → 639zzzzk_claude_zzzzzzzzz_wissen, 639zzzzv_vorlesen … (4 Teile, zuletzt 639zzzzzzx)
 - trägt ein: `PAGE_FILTERS` ← `_pf_fue`, `ROUTE_HOOKS` ← `_639zzzzk_claude_zzz_fuehrer_routes`
 - nutzt: 639zzzzk_blinki_zzz_steuern (_bks_b, bks_choices, bks_confirm_ok, bks_norm …); 639zzzzk_blinki_y_cloud (blinki_cloud_err, blinki_cloud_fmt, blinki_cloud_refused, blinki_scrub); 639zzzzk_claude_chat (_cc_call_once, _cc_on_event, cc_cloud_ok); 639zzzzk_claude_werkzeuge (_ccf_collector, ccf_clean_blocks); 639zzzzk_claude_zz_kosten (ck_blocked, ck_out_msg); 030_zonen_anwesenheit_zeitplaene (set_text); 540_web_anleitung_aufnahmen (set_cfg); 639zzzzk_blinki_kern (BlinkiEngineError) · +1 Teile
 - Themen (CI): blinki, programm
@@ -3981,7 +3981,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Routen: `/api/claude/pin (POST)`
 - Einstellungen: `claude_cam_on`, `claude_rec_on`, `claude_rec_pics`, `claude_remind_on`, `claude_radio_on`, `claude_ctl_on`
 - überschreibt: `cc_ask` (639zzzzk_claude_zz_kosten); `cc_call` (639zzzzk_claude_z_regeln); `cc_delete` (639zzzzk_claude_z_regeln); `ccf_acts_note` (639zzzzk_claude_werkzeuge); `ccf_run_tool` (639zzzzk_claude_z_regeln); `ccf_tool_defs` (639zzzzk_claude_z_regeln); `ccf_view` (639zzzzk_claude_z_regeln)
-- wird überschrieben von: `cc_ask` → 639zzzzk_claude_zzzz_video, 639zzzzk_claude_zzzzzz_roboter, 639zzzzk_claude_zzzzzzz_profile; `cc_call` → 639zzzzk_claude_zzzz_lesen, 639zzzzk_claude_zzzz_video … (7 Teile, zuletzt 639zzzzzzzzzzzzze); `cc_delete` → 639zzzzk_claude_zzzz_video; `ccf_acts_note` → 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack; `ccf_run_tool` → 639zzzzk_claude_zzzz_lesen, 639zzzzk_claude_zzzz_video … (5 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_zzzz_lesen, 639zzzzk_claude_zzzz_video … (5 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_zzzz_lesen, 639zzzzk_claude_zzzz_video … (4 Teile, zuletzt 639zzzzk_claude_zzzzzzz_rucksack); `ccs_confirm` → 639zzzzzzzzzzzzze
+- wird überschrieben von: `cc_ask` → 639zzzzk_claude_zzzz_video, 639zzzzk_claude_zzzzzz_roboter, 639zzzzk_claude_zzzzzzz_profile; `cc_call` → 639zzzzk_claude_zzzz_lesen, 639zzzzk_claude_zzzz_video … (8 Teile, zuletzt 639zzzzzzzzzzzzze); `cc_delete` → 639zzzzk_claude_zzzz_video; `ccf_acts_note` → 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack; `ccf_run_tool` → 639zzzzk_claude_zzzz_lesen, 639zzzzk_claude_zzzz_video … (5 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_zzzz_lesen, 639zzzzk_claude_zzzz_video … (5 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_zzzz_lesen, 639zzzzk_claude_zzzz_video … (5 Teile, zuletzt 639zzzzk_claude_zzzzzzzzz_wissen); `ccs_confirm` → 639zzzzzzzzzzzzze
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzk_claude_zzz_steuern_routes`
 - nutzt: 639zzzzk_claude_werkzeuge (ccf_act, ccf_acts_note, ccf_confirm, ccf_local …); 639zzzzk_blinki_zzz_steuern (bks_aid, bks_alarm, bks_phrase_say, bks_right …); 639zzzzd_radio (radio_list, radio_play, radio_station, radio_stop); 639zzzzk_claude_chat (cc_ask, cc_call, cc_delete, cc_load); 639zzzzk_blinki_y_cloud (blinki_cloud_fmt, blinki_cloud_image, blinki_scrub); 390_protokoll_bedienermodus (log_dir, log_lines); 430_pdf_bericht (list_recordings, rec_path); 090_system_fern_sichtungen (sight_load) · +4 Teile
 - genutzt von: 3 Teilen
@@ -3995,7 +3995,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Funktionen: `ccl_on`, `ccl_pack_ok`, `ccl_names`, `ccl_clean`, `ccl_int`, `ccl_log_lines`, `ccl_log`, `ccl_alm`, `ccl_map`, `ccl_tour_ok`, `ccl_tours`, `ccl_hike`, `ccl_diag`, `ccl_pack_list`, `ccl_file_text`, `ccl_pack_read`, `ccl_tool_list`, `ccf_tool_defs`, `ccf_run_tool`, `cc_call`, `ccf_view`, `_help_ccl`, `ccl_selftest`
 - Einstellungen: `claude_log_on`, `claude_alm_on`, `claude_map_on`, `claude_diag_on`, `claude_pack_on`
 - überschreibt: `cc_call` (639zzzzk_claude_zzz_steuern); `ccf_run_tool` (639zzzzk_claude_zzz_steuern); `ccf_tool_defs` (639zzzzk_claude_zzz_steuern); `ccf_view` (639zzzzk_claude_zzz_steuern)
-- wird überschrieben von: `cc_call` → 639zzzzk_claude_zzzz_video, 639zzzzk_claude_zzzzz_zeigen … (6 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_run_tool` → 639zzzzk_claude_zzzz_video, 639zzzzk_claude_zzzzz_zeigen … (4 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_zzzz_video, 639zzzzk_claude_zzzzz_zeigen … (4 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_zzzz_video, 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack; `ccl_pack_ok` → 639zzzzk_claude_zzzzzzz_rucksack
+- wird überschrieben von: `cc_call` → 639zzzzk_claude_zzzz_video, 639zzzzk_claude_zzzzz_zeigen … (7 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_run_tool` → 639zzzzk_claude_zzzz_video, 639zzzzk_claude_zzzzz_zeigen … (4 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_tool_defs` → 639zzzzk_claude_zzzz_video, 639zzzzk_claude_zzzzz_zeigen … (4 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_view` → 639zzzzk_claude_zzzz_video, 639zzzzk_claude_zzzzz_zeigen … (4 Teile, zuletzt 639zzzzk_claude_zzzzzzzzz_wissen); `ccl_pack_ok` → 639zzzzk_claude_zzzzzzz_rucksack
 - nutzt: 639zzx_karten_touren (kt_fmt_min, kt_hike_minutes, kt_load, kt_round5 …); 639zzzzk_claude_werkzeuge (ccf_bin, ccf_run_tool, ccf_tool_defs, ccf_view); 060_sicherung_schutz_klima (moon_phase, weather_day, wmo_text); 639zzt_almanach_plus (_alm_hm, alm_nacht, alm_wetter); 390_protokoll_bedienermodus (log_dir, log_lines); 639zzc_datentausch (_tz_load, tausch_ext); 639zzq_offline_karten (kq_on, kq_search); 639zzzzk_claude_zzz_steuern (ccs_act, ccs_dt) · +7 Teile
 - genutzt von: 1 Teilen
 - Themen (CI): blinki, programm
@@ -4008,7 +4008,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Funktionen: `ccvs_on`, `ccvs_ready`, `ccvs_act`, `ccvs_why`, `ccvs_budget`, `ccvs_what`, `ccvs_phrase`, `ccvs_run`, `ccf_tool_defs`, `ccf_run_tool`, `cc_call`, `cc_ask`, `cc_delete`, `ccf_view`, `_help_ccvs`, `ccvs_selftest`
 - Einstellungen: `claude_video_on`
 - überschreibt: `cc_ask` (639zzzzk_claude_zzz_steuern); `cc_call` (639zzzzk_claude_zzzz_lesen); `cc_delete` (639zzzzk_claude_zzz_steuern); `ccf_run_tool` (639zzzzk_claude_zzzz_lesen); `ccf_tool_defs` (639zzzzk_claude_zzzz_lesen); `ccf_view` (639zzzzk_claude_zzzz_lesen)
-- wird überschrieben von: `cc_ask` → 639zzzzk_claude_zzzzzz_roboter, 639zzzzk_claude_zzzzzzz_profile; `cc_call` → 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzz_roboter … (5 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_run_tool` → 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzzzzzzzzzze; `ccf_tool_defs` → 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzzzzzzzzzze; `ccf_view` → 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack
+- wird überschrieben von: `cc_ask` → 639zzzzk_claude_zzzzzz_roboter, 639zzzzk_claude_zzzzzzz_profile; `cc_call` → 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzz_roboter … (6 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_run_tool` → 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzzzzzzzzzze; `ccf_tool_defs` → 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzzzzzzzzzze; `ccf_view` → 639zzzzk_claude_zzzzz_zeigen, 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzk_claude_zzzzzzzzz_wissen
 - nutzt: 639zzzzzzzzw_video_starten (vs_can_read, vs_can_start, vs_check_input, vs_list_get …); 639zzzzk_claude_werkzeuge (ccf_act, ccf_local, ccf_phrase_ok, ccf_run_tool …); 639zzzzk_claude_chat (cc_ask, cc_call, cc_delete); 639zzzzzzzzv_videos_holen (_vh_t, vh_repo); 639zzzzk_blinki_zzz_steuern (bks_phrase_say)
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_steuern_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ccvs_selftest`
@@ -4021,7 +4021,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Routen: `/api/claude/form (POST)`
 - Einstellungen: `claude_show_on`, `claude_form_on`
 - überschreibt: `cc_call` (639zzzzk_claude_zzzz_video); `ccf_acts_note` (639zzzzk_claude_zzz_steuern); `ccf_run_tool` (639zzzzk_claude_zzzz_video); `ccf_tool_defs` (639zzzzk_claude_zzzz_video); `ccf_view` (639zzzzk_claude_zzzz_video)
-- wird überschrieben von: `cc_call` → 639zzzzk_claude_zzzzzz_roboter, 639zzzzk_claude_zzzzzzz_profile … (4 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_acts_note` → 639zzzzk_claude_zzzzzzz_rucksack; `ccf_run_tool` → 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzzzzzzzzzze; `ccf_tool_defs` → 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzzzzzzzzzze; `ccf_view` → 639zzzzk_claude_zzzzzzz_rucksack
+- wird überschrieben von: `cc_call` → 639zzzzk_claude_zzzzzz_roboter, 639zzzzk_claude_zzzzzzz_profile … (5 Teile, zuletzt 639zzzzzzzzzzzzze); `ccf_acts_note` → 639zzzzk_claude_zzzzzzz_rucksack; `ccf_run_tool` → 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzzzzzzzzzze; `ccf_tool_defs` → 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzzzzzzzzzze; `ccf_view` → 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzk_claude_zzzzzzzzz_wissen
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzk_claude_zzzzz_zeigen_routes`, `PAGE_FILTERS` ← `_pf_ccz`
 - nutzt: 639zzzzk_claude_chat (cc_ask, cc_call, cc_job_view, cc_list …); 639zzzzk_claude_werkzeuge (ccf_act, ccf_acts_note, ccf_run_tool, ccf_tool_defs …); 639zzc_datentausch (_tz_load, tausch_ext, tausch_type); 430_pdf_bericht (list_recordings, rec_path)
 - genutzt von: 1 Teilen
@@ -4034,7 +4034,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Entscheide (Kopf): Bilder im Gesicht-Modus zeigen (Besitzer, Fragebogen 07.12.2026); Anordnung C immer, keine eigene 🎙 (Besitzer 09.12.2026); Untertitel aus: Kopf gross, mit Bild halb-halb (Besitzer 12.12.2026)
 - Funktionen: `ccr_norm`, `_ccr_nums`, `ccr_pick`, `ccr_segments`, `ccr_round`, `ccr_go`, `ccr_final`, `ccr_answer`, `ccr_why_text`, `_ccr_dot`, `ccr_speech`, `ccr_face_job`, `ccr_job_speech`, `ccr_open_card`, `ccr_req`, `ccr_unmark`, `ccr_voice`, `cc_ask`, `cc_call`, `cc_job_view`, `ccv_text_of`, `ccv_say_job`, `_pf_ccr`, `_help_ccr`, `ccr_selftest`
 - überschreibt: `cc_ask` (639zzzzk_claude_zzzz_video); `cc_call` (639zzzzk_claude_zzzzz_zeigen); `cc_job_view` (639zzzzk_claude_zz_gesicht); `ccv_say_job` (639zzzzk_claude_sprache); `ccv_text_of` (639zzzzk_claude_sprache)
-- wird überschrieben von: `cc_ask` → 639zzzzk_claude_zzzzzzz_profile; `cc_call` → 639zzzzk_claude_zzzzzzz_profile, 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzzzzzzzzzze
+- wird überschrieben von: `cc_ask` → 639zzzzk_claude_zzzzzzz_profile; `cc_call` → 639zzzzk_claude_zzzzzzz_profile, 639zzzzk_claude_zzzzzzz_rucksack … (4 Teile, zuletzt 639zzzzzzzzzzzzze)
 - trägt ein: `PAGE_FILTERS` ← `_pf_ccr`
 - nutzt: 639zzzzk_claude_chat (cc_ask, cc_call, cc_job_view, cc_load …); 639zzzzk_claude_zzzzz_zeigen (_ccz_clean, ccq_answer, ccq_forms, ccq_mark …); 639zzzzk_claude_sprache (ccv_block, ccv_say_job, ccv_text_of); 639zzzzk_claude_werkzeuge (ccf_local)
 - Themen (CI): blinki, programm
@@ -4048,7 +4048,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Routen: `/api/claude/profile (POST)`
 - Einstellungen: `modell`, `model`, `modello`, `stimme`, `voice`, `voix`, `voce`, `vusch`, `vorlesen`, `tempo`, `speed`, `vitesse`, `sveltezza`
 - überschreibt: `cc_ask` (639zzzzk_claude_zzzzzz_roboter); `cc_call` (639zzzzk_claude_zzzzzz_roboter); `cc_conv_view` (639zzzzk_claude_zz_gesicht); `cc_new` (639zzzzk_claude_chat); `cc_state` (639zzzzk_claude_zzz_modelle); `ccm_collect` (639zzzzk_claude_z_regeln)
-- wird überschrieben von: `cc_call` → 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzzzzzzzzzze; `cc_state` → 639zzzzzzzp
+- wird überschrieben von: `cc_call` → 639zzzzk_claude_zzzzzzz_rucksack, 639zzzzk_claude_zzzzzzzzz_wissen, 639zzzzzzzzzzzzze; `cc_state` → 639zzzzzzzp
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzk_claude_zzzzzzz_profile_routes`
 - nutzt: 639zzzzk_claude_chat (cc_ask, cc_call, cc_conv_view, cc_load …); 639zzzzk_claude_werkzeuge (ccf_bin, ccf_ensure, ccf_folder, ccf_on …); 639zzc_datentausch (_tz_load, tausch_ext); 639zzzzk_claude_z_regeln (ccm_collect, ccm_on); 639zzzzk_blinki_y_cloud (_bk_cfg_model)
 - Themen (CI): blinki, programm
@@ -4062,7 +4062,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - Routen: `/api/claude/rucksack (POST)`
 - Einstellungen: `claude_pack_all`
 - überschreibt: `cc_call` (639zzzzk_claude_zzzzzzz_profile); `ccf_acts_note` (639zzzzk_claude_zzzzz_zeigen); `ccf_run_tool` (639zzzzk_claude_zzzzz_zeigen); `ccf_tool_defs` (639zzzzk_claude_zzzzz_zeigen); `ccf_view` (639zzzzk_claude_zzzzz_zeigen); `ccl_pack_ok` (639zzzzk_claude_zzzz_lesen)
-- wird überschrieben von: `cc_call` → 639zzzzzzzzzzzzze; `ccf_run_tool` → 639zzzzzzzzzzzzze; `ccf_tool_defs` → 639zzzzzzzzzzzzze
+- wird überschrieben von: `cc_call` → 639zzzzk_claude_zzzzzzzzz_wissen, 639zzzzzzzzzzzzze; `ccf_run_tool` → 639zzzzzzzzzzzzze; `ccf_tool_defs` → 639zzzzzzzzzzzzze; `ccf_view` → 639zzzzk_claude_zzzzzzzzz_wissen
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzk_claude_zzzzzzz_rucksack_routes`, `PAGE_FILTERS` ← `_pf_ccb`
 - nutzt: 639zzc_datentausch (_tz_extra_room, _tz_load, _tz_write_json, tausch_blocked …); 639zzzzk_claude_werkzeuge (ccf_act, ccf_acts_note, ccf_bin, ccf_is_mine …); 639zzzzk_claude_chat (cc_call, cc_load, cc_save); 639zzw_packlisten (pl_export_csv, pl_load); 639zzzzk_claude_zzzz_lesen (ccl_file_text, ccl_pack_ok); 040_speichern_passwort (user_get); 300_werkzeuge_simulator3d (_scrub_text); 639zzf_bildkopf (img_head_ok) · +2 Teile
 - Themen (CI): blinki, programm, rucksack
@@ -4078,6 +4078,19 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - nutzt: 639zzzzk_blinki_z_sprache (blinki_listen_block, blinki_stt_pcm); 639zzzzk_claude_sprache (ccv_stt_ok, claude_voice_cut); 110_netz_wlan (_run)
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_sprechmodus_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ccbm_selftest`
+
+### `639zzzzk_claude_zzzzzzzzz_wissen.py` · 426 Zeilen
+«Chatten mit Claude» – Knopf «↗ claude.ai» oben im Chat (öffnet claude.ai mit den Chats des Besitzers in einem neuen Tab bzw. in der Claude-App; Pi-Fenster: Browser) und Schalter «📚 Projektwissen» (ab Werk aus, nur Administrator: Regeln CLAUDE.md, Versionsnummern und letzte Übergabe als Daten im Systemtext, höchstens ~6000 Zeichen).
+- Einstieg (Kopf): cck_on(), cck_collect(), cck_block(), _pf_cck() (PAGE_FILTERS)
+- Entscheide (Kopf): claude.ai-Chat weiterführen + MoveEye-Chat klüger, beides im «Chatten mit Claude», vor allem Handy (Besitzer, Fragebogen 21.12.2026 00:51, Codewort 00:55)
+- Funktionen: `_cck_tk_more_bar`, `cck_on`, `cck_scrub`, `_cck_read`, `_cck_mtime`, `_cck_head`, `cck_root`, `_cck_vkey`, `cck_versions`, `_cck_sections`, `_cck_cut`, `cck_handover`, `cck_rules`, `cck_collect`, `cck_block`, `cc_call`, `ccf_view`, `_pf_cck`, `_help_cck`, `cck_selftest`
+- Einstellungen: `claude_wissen_on`
+- überschreibt: `App._tk_more_bar` (639zzzzk_claude_zzz_fuehrer); `cc_call` (639zzzzk_claude_zzzzzzz_rucksack); `ccf_view` (639zzzzk_claude_zzzzzzz_rucksack)
+- wird überschrieben von: `App._tk_more_bar` → 639zzzzv_vorlesen, 639zzzzzzf, 639zzzzzzx; `cc_call` → 639zzzzzzzzzzzzze
+- trägt ein: `PAGE_FILTERS` ← `_pf_cck`
+- nutzt: 639zzzzk_blinki_y_cloud (blinki_scrub); 639zzzzk_claude_chat (cc_call); 639zzzzk_claude_werkzeuge (ccf_view); 639zzzzzzzt_entwickler_kopie (dk_check_dir)
+- Themen (CI): blinki, programm
+- Tests: `werkzeuge/claude_chat_wissen_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `cck_selftest`
 
 ### `639zzzzm_markier_karte.py` · 960 Zeilen
 «📍 Markier-Karte» (experimentell, ab Werk aus) – eine gedruckte Karte mit einem grossen ArUco-Marker vor die Kopf-Kamera halten: MoveEye piepst, folgt der Karte mit dem Kopf, und «Karte kurz umdrehen und wieder zeigen» speichert die Kopfstellung als Teach-in-Punkt «Punkt 1», «Punkt 2» … (mit geschätztem Abstand, gleich in der Runde). Nur bei Schutz «Aus», nur Marker dieses Geräts.
@@ -4173,7 +4186,7 @@ Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Ge
 - Funktionen: `tausch_delete`, `radio_yield`, `push_alert`, `vl_saetze`, `vl_decode`, `vl_from_text`, `_vl_tag`, `vl_from_epub`, `vl_from_docx`, `_vl_pdf_absatz`, `vl_tool`, `vl_from_pdf`, `vl_lang_guess`, `vl_root`, `vl_sig`, `vl_book`, `_vl_keep`, `vl_sentence`, `vl_prune`, `vl_forget`, `vl_pdf_pages`, `vl_pdf_page`, `vl_poppler_install`, `vl_view`, `vl_voice`, `vl_synth`, `vl_ton`, `vl_ton_trim`, `vl_next`, `vl_ahead`, `vl_bms`, `vl_bm_save`, `vl_bm_get`, `vl_bm_list`, `vl_held`, `radio_play`, `radio_bplay`, `vl_stop`, `vl_pi_play`, `_vl_wav`, `_vl_session`, `vl_pi_may`, `vl_pi_state`, `vl_get`, `vl_do`, `_639zzzzv_vorlesen_routes`, `tausch_page_html`, `vl_sym`, `_pf_vl`, `_vl_tk_win`, `_vl_tk_more_bar`, `_help_vl`, `vorlesen_selftest`
 - Klassen: `_VlHtml` (5 Methoden), `_VlZip` (2 Methoden)
 - Routen: `/vorlesen`, `/api/vorlesen (POST)`, `/api/vorlesen/audio`, `/api/tausch/ansicht`, `/tausch/seite/<fid>/<int:n>.jpg`
-- überschreibt: `App._tk_more_bar` (639zzzzk_claude_zzz_fuehrer); `push_alert` (163a); `radio_bplay` (639zzzzd); `radio_play` (639zzzzd); `radio_yield` (639zzzzd); `tausch_delete` (639zzc); `tausch_page_html` (639zzzzo)
+- überschreibt: `App._tk_more_bar` (639zzzzk_claude_zzzzzzzzz_wissen); `push_alert` (163a); `radio_bplay` (639zzzzd); `radio_play` (639zzzzd); `radio_yield` (639zzzzd); `tausch_delete` (639zzc); `tausch_page_html` (639zzzzo)
 - wird überschrieben von: `App._tk_more_bar` → 639zzzzzzf, 639zzzzzzx; `push_alert` → 639zzzzzg; `tausch_delete` → 639zzzzzzzt_dateimanager; `tausch_page_html` → 639zzzzzzzt_dateimanager
 - ergänzt: `App._vl_win`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzv_vorlesen_routes`, `PAGE_FILTERS` ← `_pf_vl`
@@ -4514,7 +4527,7 @@ Dateimanager im Digitalen Rucksack – Auswählen (Antippen, am PC Shift / Strg)
 - wird überschrieben von: `App._build_section` → 639zzzzzzzt_pi_claude, 639zzzzzzzt_tailscale_zert … (9 Teile, zuletzt 639zzzzzzzzzzzp)
 - trägt ein: `ROLE_HOOKS` ← `_ra_639zzzzzzzt_entwickler_kopie`, `ROUTE_HOOKS` ← `_639zzzzzzzt_entwickler_kopie_routes`
 - nutzt: 639zzc_datentausch (tausch_fmt, tausch_limits); 210_demo (_is_pi); 639zzzh_homepage (hp_quiet)
-- genutzt von: 2 Teilen
+- genutzt von: 3 Teilen
 - Themen (CI): pi-claude, programm
 - Tests: `werkzeuge/claude_ordner_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/rollen_gleich_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `dk_selftest`, `dm_selftest` (639zzzzzzzt_dateimanager)
 
@@ -4836,7 +4849,7 @@ Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen ein
 - Funktionen: `term_guard`, `term_free_left`, `term_free_set`, `term_kind`, `term_who`, `_term_cmdline`, `term_start`, `term_kill`, `term_job`, `term_run`, `term_state`, `_639zzzzzzzzzzzzze_routes`, `term_page`, `_help_term`, `term_selftest`, `term_claude_ready`, `ccf_tool_defs`, `term_claude`, `ccf_run_tool`, `ccs_confirm`, `cc_call`
 - Klassen: `_TermNoZip` (0 Methoden)
 - Routen: `/terminal`, `/api/terminal (POST)`
-- überschreibt: `cc_call` (639zzzzk_claude_zzzzzzz_rucksack); `ccf_run_tool` (639zzzzk_claude_zzzzzzz_rucksack); `ccf_tool_defs` (639zzzzk_claude_zzzzzzz_rucksack); `ccs_confirm` (639zzzzk_claude_zzz_steuern)
+- überschreibt: `cc_call` (639zzzzk_claude_zzzzzzzzz_wissen); `ccf_run_tool` (639zzzzk_claude_zzzzzzz_rucksack); `ccf_tool_defs` (639zzzzk_claude_zzzzzzz_rucksack); `ccs_confirm` (639zzzzk_claude_zzz_steuern)
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzzzzzzzzzze_routes`
 - nutzt: 639zzzzk_claude_zzz_steuern (ccs_act, ccs_confirm, ccs_tainted); 639zzzzk_claude_werkzeuge (ccf_run_tool, ccf_tool_defs); 040_speichern_passwort (web_pw_active); 639zzzzk_blinki_y_cloud (blinki_scrub); 639zzzzk_blinki_zzz_steuern (bks_phrase_say); 639zzzzk_claude_chat (cc_call)
 - Themen (CI): alle (keine sichere Zuordnung)
@@ -4965,6 +4978,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `ci_spur.sh` – Spuren im CI-Job (18.12.2026, Besitzer: «volles CI schneller, ohne weniger zu prüfen»): ein Job auf GitHub hat 4 Kerne, die
 - `ci_status.sh` – CI-Stand (GitHub Actions, Workflow «CI») für einen Zweig oder Commit – statt lokal zu rechnen auf das CI warten.
 - `claude_chat_test.py` – Test «Chatten mit Claude» (Teil 639zzzzk_claude_chat) und «⚙️ Blinki einstellen» einklappbar – ohne echten Cloud-Dienst, ohne Internet.
+- `claude_chat_wissen_test.py` – Test «Chatten mit Claude»: Knopf «↗ claude.ai» und Schalter «📚 Projektwissen» (Teil 639zzzzk_claude_zzzzzzzzz_wissen) –
 - `claude_fuehrer_test.py` – Test «Claude-Führer» 🤖 (Teil 639zzzzk_claude_zzz_fuehrer) – ohne echten Cloud-Dienst, ohne Internet. Eine Ersatz-Cloud (Anthropic
 - `claude_gesicht_c_test.py` – Test «Roboter-Gespräch: Anordnung C» (Teil 639zzzzk_claude_zzzzzz_roboter, Gesicht v3 aus 639zzzzk_claude_zz_gesicht) – Ersatz-Cloud
 - `claude_gesicht_test.py` – Test «Claude als Gesicht» (Teil 639zzzzk_claude_zz_gesicht) – Ersatz-Cloud, nie das echte Internet, Browser Handy 390 × 844.
