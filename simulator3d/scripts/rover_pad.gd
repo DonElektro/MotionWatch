@@ -92,6 +92,8 @@ func _process(dt: float) -> void:
 	if visible and ex0 != null and ex0.person != null and ex0.person.gestalten != null and (bool(ex0.person.gestalten.offen) or ex0.person.ruhig()
 			or (ex0.person.tasten != null and ex0.person.tasten.fenster_offen())):
 		visible = false                                   # «Figur gestalten» open: the window needs the room (explore_person.gd)
+	if visible and ex0 != null and ex0.person != null and ex0.person.has_method("leisten_aus") and ex0.person.leisten_aus("stick"):
+		visible = false                                   # 21.12.2026: the robot of the cave is driven (leisten_haken)
 	var clean: bool = main.now() - main.view_clean_t < 3.0     # 3D-3.67: the browser shows full screen: not drawn, but still drives
 	modulate.a = 0.0 if clean else 1.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE if clean else Control.MOUSE_FILTER_STOP

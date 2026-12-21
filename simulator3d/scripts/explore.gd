@@ -873,6 +873,7 @@ func _process(dt: float) -> void:
 	main.view_mode = 0
 	_invite_tick()
 	var ruhig: bool = person_on() and ((person.sachen != null and person.sachen.fernglas) or (person.extras != null and person.extras.foto_an))
+	ruhig = ruhig or (person_on() and person.leisten_aus("leiste"))   # 21.12.2026: the robot of the cave is driven (leisten_haken)
 	visible = not info_hidden and not ruhig                # binoculars / photo mode: the picture without the bar
 	if main.spectate:                                    # the spectator moves the view
 		_info.text = "Erkunden · Beobachter: %s\nC / X = zurück zur eigenen Ansicht · J / Steuerkreuz → = Mitspieler einladen" % main.spec_label

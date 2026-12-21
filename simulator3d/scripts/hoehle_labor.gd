@@ -24,7 +24,11 @@ extends Node
 ## Haken (Listen statt Hüllen): explore_person.gd halte_haken / kamera_haken / raum_haken / decke_haken, erkunden_hund.gd
 ## wechsel_haken, erkunden_tasten.gd aktion_haken; Böden der Höhle als bt.decks, Wände als Hindernisse von main - beides nur,
 ## solange die Figur drin ist (sonst stünde, wer oben auf dem Plateau geht, plötzlich in der Halle).
-## Für Tests: control({"do": "info | hin | stein | wahl (modell, gang) | los | fahren (v, r) | zurueck"}) dieses Knotens
+##   * Besitzer 21.12.2026: draussen fährt der Roboter schneller (ab Werk 10 ×, Regler «Tempo draussen» 1 × … 10 × in der
+##     Roboter-Leiste; im Labor immer 1 ×, hoehle_roboter.gd); solange er gesteuert wird, sind die Leiste oben und der Stick
+##     «Mover fahren» ausgeblendet (explore_person.gd leisten_haken; auf Touch bleibt der Stick: er lenkt den Roboter);
+##     die Reifenspuren sind nur noch ein feines Detail (von weit nicht zu sehen).
+## Für Tests: control({"do": "info | hin | stein | wahl (modell, gang) | los | fahren (v, r) | tempo (f) | zurueck"}) dieses Knotens
 ## (main.explore.get_node("hoehle_labor")); Test: werkzeuge/hoehle_labor_test.gd.
 
 const T = preload("res://scripts/i18n.gd")
@@ -52,6 +56,10 @@ const STEIN_R := 1.9
 const AUSLOESER := Vector2(1.6, 4.0)              # a from … to: the figure stops in the entrance
 const PLATTE_S := 3.6                             # s to open / close
 const FLUG_S := 3.4
+const SPUR_SICHT := 15.0                          # m: farther away the tyre tracks are not drawn (Besitzer 21.12.2026: getarnt)
+const SPUR_KIES := 0.08                           # how much the darker gravel / the tracks darken the ground (0 … 1)
+const SPUR_REIFEN := 0.18
+const SPUR_SHADER := preload("res://shaders/hoehle_spur.gdshader")
 const ROBO_START := Vector2(16.6, 0.0)            # where the robot stands in the hall (a, b), looking out
 
 var main
@@ -89,6 +97,7 @@ var _person = null
 var _haken_an := false
 var _y0 := 0.0
 var test_eingabe = null                           # tests: (vor, rechts) instead of the figure's input
+var test_touch := -1                              # tests: 1 = touch screen, 0 = none, -1 = ask the device
 
 
 # ---- the frame of the cave (static: also for the test without a scene) ----------------------------------------------------
@@ -236,6 +245,8 @@ func _haken(on: bool) -> void:
 		lists.append([_person.tasten.aktion_haken, Callable(self, "_aktion")])
 	if _person.hund != null:
 		lists.append([_person.hund.wechsel_haken, Callable(self, "_wechsel")])
+	if _person.get("leisten_haken") != null:
+		lists.append([_person.leisten_haken, Callable(self, "_leisten")])
 	for l in lists:
 		var arr: Array = l[0]
 		var cb: Callable = l[1]
@@ -455,12 +466,17 @@ func _aussen() -> void:
 	holder.add_child(_pivot)
 	var ph := OEFF_H + 0.18 + 0.2                        # down into the gravel a little
 	var pm := MeshInstance3D.new()
-	pm.mesh = _brocken(Vector3(0.12, -ph * 0.5, 0.0), Vector3(0.62, ph + 0.25, OEFF_B + 0.55), 5151, 12 * feine, 8 * feine, true)
+	# 21.12.2026 (getarnt): wider and a little higher than before - through the seams between the plate and the rock masses one
+	# saw the lit gang (a warm glow) and the bright hall; now the plate overlaps the rock round the opening
+	pm.mesh = _brocken(Vector3(0.12, -ph * 0.5 + 0.15, 0.0), Vector3(0.62, ph + 0.6, OEFF_B + 1.15), 5151, 12 * feine, 8 * feine, true)
 	pm.material_override = fels
 	pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if lite else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_pivot.add_child(pm)
-	_box(_pivot, Vector3(0.22, ph, OEFF_B + 0.34), Vector3(0.3, -ph * 0.5, 0.0), fels2)   # (no gap at the rounded corners)
+	_box(_pivot, Vector3(0.22, ph + 0.2, OEFF_B + 0.9), Vector3(0.3, -ph * 0.5 + 0.1, 0.0), fels2)   # (no gap at the rounded corners)
 	_kollider(_pivot, Vector3(0.42, ph, OEFF_B + 0.36), Vector3(0.21, -ph * 0.5, 0.0))
+	# Tarnung (Besitzer 21.12.2026: von weit darf nichts auffallen): a sill of gravel under the front of the plate - there the
+	# ground of the valley is cut out (clip), one saw through it at the corners. (The plate itself is wider now, see above.)
+	_box(holder, Vector3(0.6, 0.4, OEFF_B + 0.24), L(-0.36, -0.28, 0.0), main.mat(Color(0.22, 0.22, 0.2)))
 	# the stone to press: a plain boulder at the foot of the rock, a little apart
 	_stein = Node3D.new()
 	_stein.name = "stein"
@@ -529,7 +545,10 @@ func _brocken(c: Vector3, gr: Vector3, sd: int, seg: int, ringe: int, platte := 
 
 
 func _spuren(rng: RandomNumberGenerator) -> void:
-	"""«Reifenspuren im Kies»: a faint gravel band, two tyre tracks on it from the plate to the flat ground, they fade out"""
+	"""«Reifenspuren im Kies» - Besitzer 21.12.2026: der Eingang soll getarnt sein, die Spuren nur ein feines Detail. Kein
+	heller Kiesweg und keine zwei durchgehenden schwarzen Linien mehr: nur leicht dunklerer, verwischter Kies, die zwei
+	Reifenspuren darin schwach und immer wieder unterbrochen. Von weit (> SPUR_SICHT m) nicht zu sehen (blenden aus), von nah nur
+	bei genauem Hinschauen"""
 	var lite := _lite()
 	var weg := [Vector2(-0.4, -0.2), Vector2(-3.0, -0.1), Vector2(-6.0, 0.9), Vector2(-9.0, 3.2), Vector2(-11.2, 6.6), Vector2(-12.6, 10.5),
 			Vector2(-13.2, 15.0)]
@@ -541,27 +560,14 @@ func _spuren(rng: RandomNumberGenerator) -> void:
 		for j in range(k):
 			pts.append(p0.lerp(p1, float(j) / float(k)))
 	pts.append(weg[-1])
-	var kies := StandardMaterial3D.new()
-	kies.albedo_color = Color(0.52, 0.5, 0.46, 0.4)
-	kies.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH   # (opaque pass: drawn reliably on the ground)
-	kies.vertex_color_use_as_albedo = true
-	kies.roughness = 1.0
-	kies.cull_mode = BaseMaterial3D.CULL_DISABLED
-	kies.albedo_texture = _kies_tex()
-	kies.uv1_scale = Vector3(1, 1, 1)
-	var reifen := StandardMaterial3D.new()
-	reifen.albedo_color = Color(0.15, 0.13, 0.11, 0.72)
-	reifen.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
-	reifen.vertex_color_use_as_albedo = true
-	reifen.roughness = 1.0
-	reifen.cull_mode = BaseMaterial3D.CULL_DISABLED
-	reifen.albedo_texture = _profil_tex()
-	_band(pts, 0.0, 3.0, 0.05, kies, 0.6, 0.4)
+	var kies := _spur_mat(Color(0.17, 0.165, 0.15), _kies_tex(), SPUR_KIES)
+	var reifen := _spur_mat(Color(0.13, 0.125, 0.11), _profil_tex(), SPUR_REIFEN)
+	_band(pts, 0.0, 2.2, 0.04, kies, 1.0, 0.4, 0.0)
 	for s in [-0.62, 0.62]:
-		_band(pts, s, 0.26, 0.07, reifen, 1.0, 1.0 / 0.6)
+		_band(pts, s, 0.28, 0.05, reifen, 1.0, 1.0 / 0.6, 0.45 if s < 0.0 else 0.6)
 	if lite:
 		return
-	var mm := MultiMesh.new()                            # loose gravel round the band
+	var mm := MultiMesh.new()                            # loose gravel round the way (small, only seen from close)
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	var sm := SphereMesh.new()
@@ -570,17 +576,17 @@ func _spuren(rng: RandomNumberGenerator) -> void:
 	sm.radial_segments = 5
 	sm.rings = 3
 	mm.mesh = sm
-	var n := 260
+	var n := 160
 	mm.instance_count = n
 	for i in range(n):
 		var p: Vector2 = pts[rng.randi() % pts.size()]
 		var q := p + Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-2.0, 2.0))
 		if absf(absf(q.y - p.y) - 0.62) < 0.2:
 			q.y += 0.35                                  # not on the tracks themselves
-		var r := rng.randf_range(0.02, 0.06)
+		var r := rng.randf_range(0.02, 0.05)
 		mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf() * TAU, 0)).scaled(Vector3(r * 2, r * 1.2, r * 1.7)),
 				L(q.x, hoehe_lokal(q.x, q.y) + r * 0.3, q.y)))
-		var g := rng.randf_range(0.45, 0.7)
+		var g := rng.randf_range(0.36, 0.52)
 		mm.set_instance_color(i, Color(g, g * 0.97, g * 0.9))
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
@@ -589,12 +595,29 @@ func _spuren(rng: RandomNumberGenerator) -> void:
 	gm.roughness = 1.0
 	mmi.material_override = gm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.visibility_range_end = 70.0
+	mmi.visibility_range_end = SPUR_SICHT
 	holder.add_child(mmi)
 
 
-func _band(pts: PackedVector2Array, ab: float, breite: float, lift: float, mt: Material, alpha0: float, v_m: float) -> void:
-	"""a ribbon on the ground along pts (a, b), ab = beside the line, fading out at the far end"""
+func _spur_mat(c: Color, tex: Texture2D, staerke: float) -> ShaderMaterial:
+	"""a faint darkening of the ground: single dark grains (shaders/hoehle_spur.gdshader) - fewer with the distance, none
+	beyond SPUR_SICHT"""
+	var m := ShaderMaterial.new()
+	m.shader = SPUR_SHADER
+	m.set_shader_parameter("farbe", c)
+	m.set_shader_parameter("muster", tex)
+	m.set_shader_parameter("staerke", staerke)
+	m.set_shader_parameter("sicht_nah", 3.0)
+	m.set_shader_parameter("sicht_fern", SPUR_SICHT - 3.0)
+	return m
+
+
+func _band(pts: PackedVector2Array, ab: float, breite: float, lift: float, mt: Material, alpha0: float, v_m: float, luecken := 0.0) -> void:
+	"""a ribbon on the ground along pts (a, b), ab = beside the line, fading out at the far end; luecken > 0: broken (the
+	gravel covers the track again here and there)"""
+	var fn := FastNoiseLite.new()
+	fn.seed = 4811 + int(ab * 100.0)
+	fn.frequency = 0.35
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var v := 0.0
@@ -614,7 +637,9 @@ func _band(pts: PackedVector2Array, ab: float, breite: float, lift: float, mt: M
 			v += mid.distance_to(prev)
 		prev = mid
 		var f := float(i) / float(pts.size() - 1)
-		var al := alpha0 * (1.0 - smoothstep(0.55, 1.0, f)) * (0.75 + 0.25 * sin(v * 1.7 + ab * 3.0))
+		var al := alpha0 * (1.0 - smoothstep(0.45, 1.0, f)) * (1.0 - 0.6 * smoothstep(0.0, 0.08, 0.08 - f)) * (0.7 + 0.3 * sin(v * 1.7 + ab * 3.0))
+		if luecken > 0.0:
+			al *= smoothstep(luecken - 0.2, luecken + 0.25, 0.5 + 0.5 * fn.get_noise_1d(v * 4.0))
 		rows.append([row, v, al])
 	for i in range(rows.size() - 1):
 		var r0: Array = rows[i]
@@ -630,7 +655,7 @@ func _band(pts: PackedVector2Array, ab: float, breite: float, lift: float, mt: M
 	mi.mesh = st.commit()
 	mi.material_override = mt
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = 120.0
+	mi.visibility_range_end = SPUR_SICHT
 	holder.add_child(mi)
 
 
@@ -928,6 +953,27 @@ func _aktion(id: String) -> bool:
 		zurueck()
 		return true
 	return false
+
+
+func _leisten(was: String) -> bool:
+	"""Besitzer 21.12.2026 «Ausblenden»: solange der Roboter gesteuert wird (Flug, Auswahl, Fahren) sind die Leiste oben und
+	der Stick «Mover fahren» weg - nur die Roboter-Leiste bleibt. Ausnahme: auf Handy / iPad (Touch) bleibt der grüne Stick,
+	er lenkt dort den Roboter (ohne ihn ginge Fahren nicht)"""
+	if modus == "":
+		return false
+	if was == "stick":
+		return not touch()
+	return true
+
+
+func touch() -> bool:
+	"""Handy / iPad: gesteuert wird mit dem grünen Stick (wie erkunden_touch.gd zeigen())"""
+	if test_touch >= 0:
+		return test_touch == 1
+	if DisplayServer.is_touchscreen_available():
+		return true
+	var ex = main.get("explore") if main != null else null
+	return ex != null and str(ex.get("device")) == "touch"
 
 
 func _wechsel(_v: bool) -> bool:
@@ -1266,8 +1312,8 @@ func _panel_fuellen() -> void:
 		_panel.position = Vector2(8, s.y * 0.42)
 		_panel.size = Vector2(s.x - 16, s.y * 0.58 - 8)
 	else:
-		_panel.position = Vector2(s.x - 392, 70)
-		_panel.size = Vector2(380, minf(620.0, s.y - 90))
+		_panel.position = Vector2(s.x - 392, 124)          # (under «☰ Menü» and «Camp» at the top right: never over them)
+		_panel.size = Vector2(380, minf(600.0, s.y - 140))
 	_panel.custom_minimum_size = _panel.size
 	var gm: GridContainer = _w["modelle"]
 	gm.columns = 3 if klein and s.x > 520 else 2
@@ -1321,9 +1367,12 @@ func _hud_zeigen() -> void:
 		pc.name = "fahren"
 		pc.add_theme_stylebox_override("panel", UI.box(Color(0.08, 0.1, 0.13, 0.85), Color(0.94, 0.62, 0.15, 0.6), 10, 8, 1))
 		(_w["root"] as Control).add_child(pc)
+		var vb := VBoxContainer.new()
+		vb.add_theme_constant_override("separation", 4)
+		pc.add_child(vb)
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 10)
-		pc.add_child(hb)
+		vb.add_child(hb)
 		_hud_lbl = Label.new()
 		_hud_lbl.name = "zeile"
 		_hud_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1341,8 +1390,34 @@ func _hud_zeigen() -> void:
 		zb.pressed.connect(zurueck)
 		hb.add_child(zb)
 		_w["hud_zurueck"] = zb
+		# Besitzer 21.12.2026: draussen schneller, Regler 1 × … 10 × (ab Werk 10 ×), im Labor immer 1 ×
+		var tr := HBoxContainer.new()
+		tr.add_theme_constant_override("separation", 8)
+		vb.add_child(tr)
+		var tl := Label.new()
+		tl.name = "tempo_text"
+		tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		tr.add_child(tl)
+		_w["tempo_text"] = tl
+		var sl := HSlider.new()
+		sl.name = "tempo"
+		sl.min_value = Robo.TEMPO_MIN
+		sl.max_value = Robo.TEMPO_MAX
+		sl.step = 1.0
+		sl.focus_mode = Control.FOCUS_NONE
+		sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sl.custom_minimum_size = Vector2(160, 30)
+		sl.tooltip_text = T.t("Wie viel mal so schnell der Roboter draussen fährt wie im Labor (im Labor immer 1 ×)")
+		sl.value_changed.connect(func(x: float):
+			if robo != null:
+				robo.set_tempo(x))
+		tr.add_child(sl)
+		_w["tempo"] = sl
 		_hud = pc
 	_hud.visible = true
+	if robo != null:
+		(_w["tempo"] as HSlider).set_value_no_signal(float(robo.tempo_draussen))
 	(_w["hud_zurueck"] as Button).text = T.t("Zurück zur Figur ({taste})", {"taste": _taste_text()})
 
 
@@ -1377,11 +1452,19 @@ func _hud_tick() -> void:
 	for g in robo.gaenge():
 		if str(g[0]) == gangart:
 			gname = T.t(str(g[1]))
-	_hud_lbl.text = "%s · %s · %s · %.2f m/s" % [name, gname, T.t(str(UNTERGRUND.get(str(robo.untergrund), "Gelände"))), float(robo.speed)]
+	_hud_lbl.text = "%s · %s · %s · %.2f m/s · × %d" % [name, gname, T.t(str(UNTERGRUND.get(str(robo.untergrund), "Gelände"))), float(robo.speed),
+			int(robo.faktor())]
+	(_w["tempo_text"] as Label).text = T.t("Tempo draussen: {f} ×", {"f": int(robo.tempo_draussen)}) + ("" if not bool(robo.innen) else "  (" + T.t("im Labor 1 ×") + ")")
 	var s2: Vector2 = get_viewport().get_visible_rect().size
 	_hud.size = Vector2(0, 0)
 	var ms := _hud.get_combined_minimum_size()
-	_hud.position = Vector2(s2.x * 0.5 - ms.x * 0.5, s2.y - ms.y - (150.0 if _klein() else 70.0))
+	var hx := s2.x * 0.5 - ms.x * 0.5
+	if _panel != null and is_instance_valid(_panel) and _panel.visible and not _klein():
+		hx = maxf(8.0, minf(hx, _panel.position.x - ms.x - 10.0))   # (beside the open choice, not under it)
+	var hy := s2.y - ms.y - (150.0 if _klein() else 70.0)
+	if _panel != null and is_instance_valid(_panel) and _panel.visible and _klein():
+		hy = maxf(4.0, _panel.position.y - ms.y - 6.0)           # (phone: the choice fills the bottom - above it)
+	_hud.position = Vector2(hx, hy)
 
 
 # ---- state, control --------------------------------------------------------------------------------------------------------------
@@ -1410,4 +1493,9 @@ func control(d: Dictionary) -> Dictionary:
 			test_eingabe = Vector2(float(d.get("v", 0.0)), float(d.get("r", 0.0))) if d.has("v") else null
 		"zurueck":
 			zurueck()
+		"tempo":
+			if robo != null:
+				robo.set_tempo(float(d.get("f", Robo.TEMPO_WERK)), bool(d.get("speichern", true)))
+				if _w.has("tempo") and is_instance_valid(_w["tempo"]):
+					(_w["tempo"] as HSlider).set_value_no_signal(float(robo.tempo_draussen))
 	return info()

@@ -15,6 +15,11 @@ extends SceneTree
 ##   7. Dieselbe Taste wie Figur ⇄ Maggie (Aktion «wechsel», H) = zurück zur Figur: der Roboter steht wieder im Labor
 ##      (Platz, eingefroren), Physik wie vorher, Maggie wird nicht gesteuert, die Figur geht wieder.
 ##   8. Figur geht hinaus: die Böden / Wände der Höhle sind wieder weg; Erkunden aus: nichts mehr da.
+##   9. (Besitzer 21.12.2026) Tempo: ab Werk draussen 10 ×, im Labor 1 ×; Regler 1 × … 10 × (Roboter-Leiste); draussen mit
+##      10 × deutlich weiter als mit 1 × in gleich vielen Physik-Schritten, und er bleibt dabei aufrecht auf dem Boden.
+##  10. Anzeige: solange der Roboter gesteuert wird, sind die Leiste oben («Erkunden») und der Stick «Mover fahren» weg (auf
+##      Touch bleibt der Stick: er lenkt den Roboter), danach wieder wie vorher; das Auswahl-Fenster verdeckt «Camp» nicht.
+##  11. Reifenspuren: nur aus der Nähe gezeichnet (SPUR_SICHT ≤ 15 m), schwach (kein heller Kiesweg).
 ## Ende: «Höhle-Labor-Test OK» oder «SCRIPT ERROR: Höhle-Labor-Test: …» (Exit-Code 0 / 1).
 
 const Bt = preload("res://scripts/bergtal.gd")
@@ -65,6 +70,35 @@ func _ende() -> void:
 		quit(1)
 
 
+func _schritte(n: int) -> void:
+	for i in range(n):
+		await physics_frame
+
+
+func _hoehe_ok(robo) -> bool:
+	var tv: Vector3 = robo.bt.V(robo.model.com())
+	var gh: float = Bt.H(tv.x, tv.z)
+	return tv.y > gh - 0.1 and tv.y < gh + 1.0
+
+
+func _strecke(robo, n: int) -> float:
+	"""how far the robot goes in n physics steps (flat, m); checks every 30 steps that it stays on the ground"""
+	var a: Vector3 = robo.model.com()
+	var w := 0.0
+	var ok_boden := true
+	for i in range(n):
+		await physics_frame
+		if i % 30 == 29:
+			var b: Vector3 = robo.model.com()
+			w += Vector2(b.x - a.x, b.z - a.z).length()
+			a = b
+			if not _hoehe_ok(robo):
+				ok_boden = false
+	if not ok_boden:
+		return -1.0
+	return w
+
+
 func _ort() -> void:
 	"""1. the place - without a scene"""
 	Bt.generate()
@@ -105,6 +139,42 @@ func _ort() -> void:
 	ok("Kartenpaket (bergkarte.gd / export.gd) kennt die Höhle nicht", not erw)
 
 
+func _camp_frei(hl, p) -> bool:
+	"""the choice window (open) and the «Camp» button do not overlap"""
+	hl._panel_zeigen()
+	await wait(0.3)
+	var k = p.camp.knopf if p.get("camp") != null and p.camp.get("knopf") != null else null
+	var frei := true
+	if k != null and (k as Control).is_visible_in_tree():
+		print("  Camp ", (k as Control).get_global_rect(), " Auswahl ", hl._panel.get_global_rect())
+		frei = not (k as Control).get_global_rect().intersects(hl._panel.get_global_rect())
+	else:
+		print("  (Camp-Knopf nicht sichtbar)")
+	hl._panel_zu()
+	return frei
+
+
+func _spuren_pruefen(hl) -> void:
+	"""11. the tyre tracks: drawn only from close, faint"""
+	ok("Reifenspuren: nur bis %.0f m gezeichnet" % HL.SPUR_SICHT, HL.SPUR_SICHT <= 15.0)
+	var n := 0
+	var zu_weit := false
+	var zu_stark := false
+	for c in hl.holder.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).material_override is ShaderMaterial \
+				and ((c as MeshInstance3D).material_override as ShaderMaterial).shader == HL.SPUR_SHADER:
+			var m: ShaderMaterial = (c as MeshInstance3D).material_override
+			n += 1
+			if (c as MeshInstance3D).visibility_range_end <= 0.0 or (c as MeshInstance3D).visibility_range_end > HL.SPUR_SICHT + 0.01:
+				zu_weit = true
+			if float(m.get_shader_parameter("sicht_fern")) > HL.SPUR_SICHT:
+				zu_weit = true
+			if float(m.get_shader_parameter("staerke")) > 0.4:
+				zu_stark = true
+	ok("Reifenspuren: %d Bänder, blenden mit der Entfernung aus" % n, n >= 3 and not zu_weit)
+	ok("Reifenspuren schwach (Kies %.2f, Reifen %.2f)" % [HL.SPUR_KIES, HL.SPUR_REIFEN], HL.SPUR_KIES <= 0.3 and HL.SPUR_REIFEN <= 0.4 and not zu_stark)
+
+
 func _run() -> void:
 	_ort()
 	main.set_scene("bergtal")
@@ -129,6 +199,7 @@ func _run() -> void:
 	p.place(b.W(Vector3(vor.x, Bt.H(vor.x, vor.y), vor.y)))
 	ok("nah: Felsriegel gebaut", await _bis(func(): return bool(hl.info()["gebaut"]), 10.0))
 	ok("Platte zu, Figur draussen", float(hl.platte) == 0.0 and not hl.figur_drin)
+	_spuren_pruefen(hl)
 	# heading into the hill
 	var into: Vector3 = b.W(Vector3(HL.EINGANG.x + HL.RICHTUNG.x, y0, HL.EINGANG.y + HL.RICHTUNG.y)) - b.W(Vector3(HL.EINGANG.x, y0, HL.EINGANG.y))
 	var hd := atan2(-into.x, -into.z)
@@ -193,6 +264,24 @@ func _run() -> void:
 	var start: Vector3 = hl.robo.model.com()
 	hl.control({"do": "los"})
 	ok("Losfahren: Physik an (120/s)", hl.robo.aktiv and Engine.physics_ticks_per_second == 120 and str(hl.modus) == "fahren")
+	# 9. the speed: ab Werk 10 × outside (the test HOME has no own choice), 1 × in the lab
+	ok("Tempo draussen ab Werk 10 × (%s)" % str(hl.robo.tempo_draussen), HL.Robo.TEMPO_WERK == 10.0 and HL.Robo.TEMPO_MAX == 10.0 and HL.Robo.TEMPO_MIN == 1.0 \
+			and (FileAccess.file_exists(HL.Robo.TEMPO_DATEI) or float(hl.robo.tempo_draussen) == 10.0))
+	hl.control({"do": "tempo", "f": 10.0, "speichern": false})
+	ok("im Labor: 1 × (auch mit Regler 10 ×)", float(hl.robo.faktor()) == 1.0 and hl.robo.innen)
+	# 10. the screen while the robot is driven: no bar at the top, no stick «Mover fahren» (not touch), the robot's bar
+	hl.test_touch = 0
+	await wait(0.3)
+	var pad = main.get("rover_pad")
+	ok("Leiste oben («Erkunden») ausgeblendet", not ex.visible)
+	ok("Stick «Mover fahren» ausgeblendet", pad == null or not pad.visible)
+	ok("Roboter-Leiste sichtbar mit Regler 1 … 10", hl._hud != null and hl._hud.visible and hl._w.has("tempo") and (hl._w["tempo"] as HSlider).min_value == 1.0 \
+			and (hl._w["tempo"] as HSlider).max_value == 10.0 and (hl._w["tempo"] as HSlider).is_visible_in_tree())
+	hl.test_touch = 1
+	await wait(0.3)
+	ok("Touch: der grüne Stick bleibt (er lenkt den Roboter), die Leiste oben nicht", (pad == null or pad.visible == bool(main.mover_on)) and not ex.visible)
+	hl.test_touch = 0
+	await wait(0.2)
 	hl.control({"do": "fahren", "v": 1.0, "r": 0.0})
 	await wait(6.0)
 	var weg := Vector2(hl.robo.model.com().x - start.x, hl.robo.model.com().z - start.z).length()
@@ -213,6 +302,29 @@ func _run() -> void:
 	ok("draussen: der Boden trägt ihn (Schwerpunkt über dem Gelände)", tv.y > gh - 0.05 and tv.y < gh + 1.0)
 	ok("draussen: nicht mehr «innen», Untergrund bekannt (%s)" % str(hl.robo.untergrund), not hl.robo.innen and str(hl.robo.untergrund) not in ["", "hoehle"])
 	ok("draussen: fährt weiter (%.2f m)" % Vector2(e2.x - s2.x, e2.z - s2.z).length(), Vector2(e2.x - s2.x, e2.z - s2.z).length() > 0.05)
+	# 9. outside: 1 × against 10 × in the same number of physics steps (2 s of the robot's time each), straight on
+	ok("draussen: Faktor = Regler (10 ×)", float(hl.robo.faktor()) == 10.0)
+	hl.control({"do": "tempo", "f": 1.0, "speichern": false})
+	ok("Regler 1 ×: draussen 1 ×", float(hl.robo.faktor()) == 1.0 and is_equal_approx((hl._w["tempo"] as HSlider).value, 1.0))
+	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis, aw))
+	await _schritte(60)
+	var w1: float = await _strecke(hl.robo, 240)
+	hl.control({"do": "tempo", "f": 10.0, "speichern": false})
+	hl.robo.versetzen(Transform3D(hl.robo.start_xf.basis, aw))
+	await _schritte(60)
+	var w10: float = await _strecke(hl.robo, 240)
+	print("  240 Schritte draussen: 1 × %.2f m, 10 × %.2f m (%s)" % [w1, w10, hl.robo.info()])
+	ok("1 ×: fährt und bleibt auf dem Boden (%.2f m)" % w1, w1 > 0.01)
+	ok("10 ×: bleibt auf dem Boden, deutlich weiter (%.2f m = %.1f × von 1 ×)" % [w10, w10 / maxf(w1, 0.001)], w10 > 0.0 and w10 > w1 * 5.0 and w10 < w1 * 15.0)
+	# long drive with 10 × and curves: stays on the ground, the Gang-KI keeps going
+	hl.control({"do": "fahren", "v": 1.0, "r": 0.35})
+	var wl: float = await _strecke(hl.robo, 600)
+	hl.control({"do": "fahren", "v": 1.0, "r": -0.3})
+	var wl2: float = await _strecke(hl.robo, 600)
+	print("  10 × mit Kurven: %.2f m + %.2f m, %s" % [wl, wl2, hl.robo.info()])
+	ok("10 × mit Kurven (1200 Schritte): bleibt auf dem Boden und fährt (%.1f m)" % (wl + wl2), wl > 0.5 and wl2 > 0.5)
+	hl.control({"do": "fahren", "v": 1.0, "r": 0.0})
+	ok("Auswahl während der Fahrt: verdeckt «Camp» nicht", await _camp_frei(hl, p))
 	# 7. back with the key of Figur ⇄ Maggie
 	p.tasten.aktion("wechsel")
 	await wait(0.4)
@@ -222,6 +334,9 @@ func _run() -> void:
 			and HL.raum_bei(hl.lokal(hl.robo.model.com()).x, hl.lokal(hl.robo.model.com()).z) == "halle")
 	ok("Roboter eingefroren, Physik wie vorher (%d/s)" % Engine.physics_ticks_per_second, not hl.robo.aktiv and Engine.physics_ticks_per_second == t_vor and Engine.physics_ticks_per_second != 120)
 	ok("Figur nicht mehr festgehalten", not p.gehalten())
+	await wait(0.3)
+	ok("danach: Leiste oben wieder da", ex.visible)
+	ok("danach: Stick «Mover fahren» wie vorher", pad == null or pad.visible == bool(main.mover_on))
 	await wait(1.0)
 	ok("Kamera wieder bei der Figur (%.1f m)" % cam.global_position.distance_to(p.actor.global_position), cam.global_position.distance_to(p.actor.global_position) < 12.0)
 	# 8. out again

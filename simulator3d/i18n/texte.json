@@ -27799,6 +27799,12 @@
   "it": "Di giorno nella gabbia nell'angolo vicino all'entrata c'è molto movimento.",
   "rm": "Di è bler moviment en la chabgia en il chantun sper l'entrada."
  },
+ "im Labor 1 ×": {
+  "en": "in the lab 1 ×",
+  "fr": "au labo 1 ×",
+  "it": "in laboratorio 1 ×",
+  "rm": "en il labor 1 ×"
+ },
  "Im Licht des Kristalls siehst du Bilder der Zukunft …": {
   "en": "In the light of the crystal you see pictures of the future …",
   "fr": "Dans la lumière du cristal, tu vois des images de l’avenir …",
@@ -50363,6 +50369,12 @@
   "it": "Velocità del Mover: %s m/s",
   "rm": "Tempo dal Mover: %s m/s"
  },
+ "Tempo draussen: {f} ×": {
+  "en": "Speed outside: {f} ×",
+  "fr": "Vitesse dehors : {f} ×",
+  "it": "Velocità fuori: {f} ×",
+  "rm": "Sveltezza dadora: {f} ×"
+ },
  "Tempo und Schritt": {
   "en": "Speed and step",
   "fr": "Vitesse et pas",
@@ -55792,6 +55804,12 @@
   "fr": "Combien font %d × %d ?",
   "it": "Quanto fa %d × %d?",
   "rm": "Quant fa %d × %d?"
+ },
+ "Wie viel mal so schnell der Roboter draussen fährt wie im Labor (im Labor immer 1 ×)": {
+  "en": "How many times as fast the robot drives outside as in the lab (in the lab always 1 ×)",
+  "fr": "Combien de fois plus vite le robot roule dehors qu’au labo (au labo toujours 1 ×)",
+  "it": "Quante volte più veloce il robot va fuori rispetto al laboratorio (in laboratorio sempre 1 ×)",
+  "rm": "Quantas giadas pli svelt ch’il robot va dadora che en il labor (en il labor adina 1 ×)"
  },
  "Wie viele spielen?": {
   "en": "How many are playing?",

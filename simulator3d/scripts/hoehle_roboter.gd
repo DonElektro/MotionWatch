@@ -12,6 +12,11 @@ extends Node
 ##     Im Gang / in der Halle (innen) wird die Höhenkarte dort abgesenkt: dann tragen Boden und Wände der Höhle (hoehle_labor.gd).
 ##   * Steuerung: die Eingaben der Figur (W A S D / Pfeile / grüner Stick / Controller, explore.command → person.cmd): vor /
 ##     zurück und drehen. Kamera hinter dem Roboter (Maus / R1 + Stick drehen, Rad = Abstand).
+##   * Tempo draussen (Besitzer 21.12.2026): ausserhalb der Höhle fährt er schneller, ab Werk 10 × so schnell wie im Labor,
+##     Regler 1 × … 10 × (TEMPO_MIN / TEMPO_MAX, gespeichert in user://hoehle_roboter.json); im Gang / in der Halle immer 1 ×.
+##     Die Gang-KI und die Physik rechnen dabei genau wie im Labor (gleiche Schritte, gleiche Kräfte); was sie in einem
+##     Physik-Schritt vorwärts schaffen, schiebt «Schub» den ganzen Roboter zusätzlich (faktor − 1) × weiter, entlang seiner
+##     Blickrichtung und dem Boden nach (alle Körper gleich: die Gelenke bleiben, wie sie sind). Folge: die Füsse gleiten etwas.
 ## Test: werkzeuge/hoehle_labor_test.gd.
 
 const RL = preload("res://scripts/roboter_labor.gd")
@@ -23,6 +28,11 @@ const TICKS := 120
 const PATCH_N := 33                    # samples (1 m) -> 32 m of ground round the robot
 const PATCH_N_LITE := 25
 const PATCH_NEU := 7.0                 # m from the middle of the patch: a new one
+const TEMPO_MIN := 1.0                 # Besitzer 21.12.2026: draussen 1 × … 10 × so schnell wie im Labor, ab Werk 10 ×
+const TEMPO_MAX := 10.0
+const TEMPO_WERK := 10.0
+const TEMPO_DATEI := "user://hoehle_roboter.json"
+const SCHUB_MAX := 0.05                # m per physics step the robot itself may move forward (more: a jolt, no push)
 const REIBUNG := {"rock": 0.9, "scree": 0.55, "snow": 0.35, "glacier": 0.3, "meadow": 0.75, "forest": 0.7, "moor": 0.5,
 		"road": 0.85, "pass": 0.8}
 
@@ -57,6 +67,37 @@ var _cam_dist := 0.0
 var _cam_p := Vector3.ZERO
 var _cam_ok := false
 var untergrund := ""
+var tempo_draussen := TEMPO_WERK       # the owner's choice (Regler), 1 … 10
+var _schub_com := Vector3.ZERO
+var _schub_ok := false
+var schub_summe := 0.0                 # m pushed so far (tests)
+
+
+func _ready() -> void:
+	tempo_draussen = tempo_lesen()
+
+
+static func tempo_lesen() -> float:
+	if not FileAccess.file_exists(TEMPO_DATEI):
+		return TEMPO_WERK
+	var d = JSON.parse_string(FileAccess.get_file_as_string(TEMPO_DATEI))
+	if d is Dictionary and d.has("tempo_draussen"):
+		return clampf(float(d["tempo_draussen"]), TEMPO_MIN, TEMPO_MAX)
+	return TEMPO_WERK
+
+
+func set_tempo(f: float, speichern := true) -> void:
+	"""Regler «Tempo draussen» (1 × … 10 ×, ganze Schritte)"""
+	tempo_draussen = clampf(roundf(f), TEMPO_MIN, TEMPO_MAX)
+	if speichern:
+		var fa := FileAccess.open(TEMPO_DATEI, FileAccess.WRITE)
+		if fa != null:
+			fa.store_string(JSON.stringify({"tempo_draussen": tempo_draussen}))
+
+
+func faktor() -> float:
+	"""wie viel mal so schnell wie im Labor er gerade fährt: im Gang / in der Halle 1, draussen der Regler"""
+	return 1.0 if innen else tempo_draussen
 
 
 func gebaut() -> bool:
@@ -137,6 +178,7 @@ func losfahren() -> void:
 	model.place(true)
 	_patch_neu(true)
 	_last_com = model.com()
+	_schub_ok = false
 	bew.gang = gang
 
 
@@ -213,6 +255,7 @@ func _physics_process(dt: float) -> void:
 			bew.start_ring()
 		else:
 			bew.start_gang(bew.gang)
+	_schub(c != Vector3.ZERO)
 	manual = c
 	bew.cmd = c
 	bew.keys = Vector2(clampf(c.z + c.x, -1.0, 1.0), c.y)
@@ -222,6 +265,32 @@ func _physics_process(dt: float) -> void:
 	ki.vorne_neigen()
 	model.step(dt)
 	_boden_pruefen()
+
+
+func _schub(an: bool) -> void:
+	"""draussen (faktor > 1): was er seit dem letzten Schritt selbst vorwärts gekommen ist, (faktor − 1) × dazu - alle Körper
+	gleich verschoben (die Gelenke bleiben), dem Boden nach (bergauf höher, bergab tiefer). Nur beim Fahren, nicht rückwärts
+	aufschaukeln: nur der Anteil in Fahrtrichtung, nie ein Ruck (> SCHUB_MAX)"""
+	var cp: Vector3 = model.com()
+	var f := faktor()
+	if an and _schub_ok and f > 1.01 and bt != null:
+		var d := cp - _schub_com
+		var fw := richtung()
+		var vor := Vector3(d.x, 0.0, d.z).dot(fw)
+		if absf(vor) < SCHUB_MAX and absf(vor) > 0.0:
+			var s := fw * vor * (f - 1.0)
+			var t0: Vector3 = bt.V(cp)
+			var t1: Vector3 = bt.V(cp + s)
+			var dy: float = (hoehle.hoehe_netz(t1.x, t1.z) - hoehle.hoehe_netz(t0.x, t0.z)) if hoehle != null else (bt.H(t1.x, t1.z) - bt.H(t0.x, t0.z))
+			if hoehle == null or not bool(hoehle.roboter_innen(t1)):
+				s.y = dy
+				for b in model.bodies:
+					var rb: RigidBody3D = b["rb"]
+					rb.global_position += s
+				cp += s
+				schub_summe += Vector2(s.x, s.z).length()
+	_schub_com = cp
+	_schub_ok = true
 
 
 func _boden_pruefen() -> void:
@@ -254,6 +323,7 @@ func versetzen(xf: Transform3D) -> void:
 	model.root_xf = xf
 	model.place(true)
 	_patch_neu(true)
+	_schub_ok = false
 
 
 func _process(dt: float) -> void:
@@ -391,6 +461,6 @@ func kamera(cam: Camera3D, dt: float, d_or: float, d_pi: float, d_di: float, pit
 
 func info() -> Dictionary:
 	var p := tal_pos()
-	return {"gebaut": gebaut(), "aktiv": aktiv, "variante": variante, "gang": gang, "innen": innen, "untergrund": untergrund,
+	return {"gebaut": gebaut(), "aktiv": aktiv, "faktor": faktor(), "tempo_draussen": tempo_draussen, "variante": variante, "gang": gang, "innen": innen, "untergrund": untergrund,
 			"tempo": snappedf(speed, 0.01), "x": snappedf(p.x, 0.01), "y": snappedf(p.y, 0.01), "z": snappedf(p.z, 0.01),
 			"ticks": Engine.physics_ticks_per_second, "patch": _patch != null}

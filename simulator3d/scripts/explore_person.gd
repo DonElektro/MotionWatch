@@ -97,6 +97,9 @@ var halte_haken: Array = []
 var kamera_haken: Array = []
 var raum_haken: Array = []           # [Callable(w: Vector3) -> Vector3]: die Kamera bleibt in einem Raum (Gang, Halle)
 var decke_haken: Array = []          # [Callable(w: Vector3, figur_y) -> float]: die Decke über w (INF = offen)
+var leisten_haken: Array = []        # [Callable(was) -> bool] (Liste statt Hülle, Höhle 21.12.2026): eine liefert true = das
+                                     # ist ausgeblendet: was = "leiste" (oben: Mover, Rennen, Figur …) | "stick" («Mover
+                                     # fahren») - z. B. solange der Roboter der Höhle gesteuert wird; danach wie vorher
 var _hang := 1.0                     # the slope factor, smoothed (_hang_k)
 var _abseil := {}                    # rappelling: {von, kante, nach, t, dauer}
 var _y_hoch := -INF                  # the highest point of the last flight (a hard landing, «Echt»)
@@ -491,6 +494,14 @@ func wunsch(k: String) -> void:
 func ruhig() -> bool:
 	"""binoculars or the photo mode: the picture alone (no stick, no edge buttons, no bar)"""
 	return (sachen != null and sachen.fernglas) or (extras != null and extras.foto_an)
+
+
+func leisten_aus(was := "leiste") -> bool:
+	"""die Leiste oben (was = "leiste") / der Stick «Mover fahren» ("stick") ausgeblendet (leisten_haken)"""
+	for h in leisten_haken:
+		if (h as Callable).is_valid() and bool((h as Callable).call(was)):
+			return true
+	return false
 
 
 func touch_tipp(id: String) -> void:
