@@ -4,8 +4,8 @@ extends SceneTree
 ##    ein 3D-Bild (texturen/baum_imp_<art>.webp + _n.webp, Rahmen in IMP)
 ##  - ein Baum der Szenen (Normal): kein Kugel-Kern (die alten Kronen-Teile nur noch Schatten), Karten mit Foto (foto = 1),
 ##    Ferne als 3D-Bild (imp = 1), weicher Übergang (fade_band = FADE) bei Karten, Rinde und Ferne
-##  - Bergtal (bib_berg.gd many): ein Baum nah beim Schlafplatz (Äste + 3D-Bild für die Ferne) und einer weit weg (nur 3D-Bild,
-##    «immer», w ≥ 32); die Kegel werfen nur noch Schatten, Hindernisse / Wärmebild unverändert
+##  - Bergtal (bib_berg.gd many): zwei Bäume, einer nah beim Schlafplatz, einer 360 m weg: beide mit Ästen (gemeinsames Netz) und
+##    3D-Bild; die Lärche im Winter kahl; die Kegel werfen nur noch Schatten, Hindernisse / Wärmebild unverändert
 ##  - Baeume.gfx = false: alles wie vorher (Kern, gezeichnete Zweige, flaches Ferne-Bild); Lite: keine neuen Teile
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/baeume_gfx_test.gd"   (absoluter Pfad nötig)
 ## Ende: «BaeumeGfx OK» oder «SCRIPT ERROR: BaeumeGfx: …» (Exit-Code 0 / 1).
@@ -111,15 +111,13 @@ func _process(_dt: float) -> bool:
 		# Bergtal
 		var fern2 := _teile(holder2, "baum_fern")
 		var n_imp := 0
-		var n_always := 0
 		for f in fern2:
 			var mm: MultiMesh = (f as MultiMeshInstance3D).multimesh
 			for i in range(mm.instance_count):
 				n_imp += 1
-				if mm.get_instance_custom_data(i).a > 31.5:
-					n_always += 1
-		_check(n_imp == 2 and n_always == 1, "Bergtal: 2 Fichten mit 3D-Bild, 1 davon ohne Äste (immer) (%d / %d)" % [n_imp, n_always])
-		_check(not _teile(holder2, "baum_karten").is_empty(), "Bergtal: die nahe Fichte hat Nadel-Karten")
+		_check(n_imp == 2, "Bergtal: 2 Fichten mit 3D-Bild (%d)" % n_imp)
+		var nk := _teile(holder2, "baum_karten")
+		_check(nk.size() == 2 and _teile(holder2, "rinde").size() == 2 and _param(nk[0], "netz") == 1.0, "Bergtal: beide Fichten nah mit Ästen und Nadeln (%d)" % nk.size())
 		var cones_vis := 0
 		var cones_th := 0
 		for n in holder2.get_children():

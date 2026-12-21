@@ -30,6 +30,22 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+var nur: Array = []
+
+
+func i_opts(args: PackedStringArray) -> void:
+	"""--nur a,b = nur diese Ansichten · --breite 960 = Bildgrösse (16:9) · --ohne-kameras = MoveEye-Kameras aus (schneller)"""
+	var i := args.find("--nur")
+	if i >= 0:
+		nur = Array(args[i + 1].split(","))
+	i = args.find("--breite")
+	if i >= 0:
+		vp.size = Vector2i(int(args[i + 1]), int(args[i + 1]) * 9 / 16)
+	if "--ohne-kameras" in args:
+		for x in main.find_children("*", "SubViewport", true, false):
+			(x as SubViewport).render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+
 func wait(s: float) -> void:
 	await create_timer(s).timeout
 
@@ -84,8 +100,11 @@ func _run() -> void:
 	cam.far = 2000.0
 	vp.add_child(cam)
 	cam.current = true
+	i_opts(args)
 	var cur_scene := ""
 	for v in views:
+		if not nur.is_empty() and not str(v["name"]) in nur:
+			continue
 		var sc := str(v.get("scene", "camping"))
 		var spot := str(v.get("spot", ""))
 		if sc + "|" + spot != cur_scene:

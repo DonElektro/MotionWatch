@@ -27,7 +27,7 @@ varying float v_rad;
 varying float v_fade;
 
 void vertex() {
-	vec3 cw = CUSTOM0.xyz;
+	vec3 cw = (MODEL_MATRIX * vec4(CUSTOM0.xyz, 1.0)).xyz;      // (scenes: the mesh is in world space; Bergtal: one tree, placed)
 	float up = clamp(CUSTOM0.w, 0.0, 2.0);
 	float wgt = UV2.x;
 	v_rad = UV2.y;

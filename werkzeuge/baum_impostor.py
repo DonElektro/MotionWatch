@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """3D-Bilder der Bäume packen (Grafik «Bäume fern», 21.12.2026): aus den Rohbildern von werkzeuge/baum_impostor.gd
-(<roh>/<art>_{alles,blatt,rinde,normal}.png, <roh>/info.json) werden
+(<roh>/<art>_{alles,blatt,rinde,normal}.png, <roh>/<art>.json) werden
 
   simulator3d/texturen/baum_imp_<art>.webp     R = Helligkeit der Blätter (zur Kronenfarbe, /2.1), G = 1 Blätter
                                                vorne, B = Helligkeit der Rinde (/1.8), A = Deckung
   simulator3d/texturen/baum_imp_<art>_n.webp   Normale im Rahmen (x rechts, y oben, z zur Kamera) * 0.5 + 0.5
-  simulator3d/texturen/baum_imp.json           Rahmen je Art (Liste; die ausgegebene Zeile «const IMP» gehört nach
-                                               scripts/baeume.gd - JSON aus texturen/ käme nicht ins exportierte Paket)
+  simulator3d/texturen/baum_imp.json           Rahmen je Art (Liste; die Zeile «const IMP» wird in
+                                               scripts/baeume.gd eingetragen - JSON aus texturen/ käme nicht ins exportierte Paket)
 
     python3 werkzeuge/baum_impostor.py /tmp/baum_imp [--aus simulator3d/texturen] [--qualitaet 88]
 """
@@ -14,6 +14,7 @@ import argparse
 import json
 import math
 import os
+import re
 
 import numpy as np
 from PIL import Image
@@ -38,13 +39,22 @@ def ausbluten(a):
     return out
 
 
+def importdatei(p):
+    """Godot-Import: WebP mit Verlust (klein im Paket), mit Mipmaps, nie als VRAM-Textur"""
+    if not os.path.exists(p + ".import"):
+        open(p + ".import", "w").write(
+            '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://texturen/%s"\n\n[params]\n\n'
+            'compress/mode=1\ncompress/lossy_quality=0.85\nmipmaps/generate=true\ndetect_3d/compress_to=0\n' % os.path.basename(p))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("roh")
     ap.add_argument("--aus", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "simulator3d", "texturen"))
     ap.add_argument("--qualitaet", type=int, default=88)
     args = ap.parse_args()
-    info = json.load(open(os.path.join(args.roh, "info.json")))
+    info = {n[:-5]: json.load(open(os.path.join(args.roh, n))) for n in sorted(os.listdir(args.roh))
+            if n.endswith(".json") and n != "info.json"}
     jpath = os.path.join(args.aus, "baum_imp.json")
     alt = json.load(open(jpath)) if os.path.exists(jpath) else {}
     total = 0
@@ -99,15 +109,23 @@ def main():
         p2 = os.path.join(args.aus, "baum_imp_%s_n.webp" % art)
         Image.fromarray(o8, "RGBA").save(p1, "WEBP", quality=args.qualitaet, alpha_quality=100, method=6)
         Image.fromarray(n8[..., :3], "RGB").save(p2, "WEBP", quality=args.qualitaet, method=6)
+        for p in (p1, p2):
+            importdatei(p)
         sz = os.path.getsize(p1) + os.path.getsize(p2)
         total += sz
         alt[art] = {k: i[k] for k in ("w", "h", "mid", "baum_h", "px")}
         print("%-16s %4d x %4d  %6.1f KB  (Normalen %s)" % (art, W, H, sz / 1024.0, "sRGB" if cand[0][1] is not None and cand[0][0] == cand[0][0] else "?"))
     json.dump(alt, open(jpath, "w"), indent=1, sort_keys=True)
     print("zusammen %.1f KB -> %s" % (total / 1024.0, jpath))
-    print("für scripts/baeume.gd:")
-    print("const IMP := {" + ", ".join('"%s": {"w": %.3f, "h": %.3f, "mid": %.3f, "baum_h": %.3f, "px": %d}' % (
+    zeile = ("const IMP := {" + ", ".join('"%s": {"w": %.3f, "h": %.3f, "mid": %.3f, "baum_h": %.3f, "px": %d}' % (
         k, v["w"], v["h"], v["mid"], v["baum_h"], v["px"]) for k, v in sorted(alt.items())) + "}")
+    gd = os.path.join(args.aus, "..", "scripts", "baeume.gd")
+    if os.path.exists(gd):                                   # the frames belong into the script (json in texturen/ is not exported)
+        t = re.sub(r"^const IMP := \{.*\}$", lambda m: zeile, open(gd).read(), count=1, flags=re.M)
+        open(gd, "w").write(t)
+        print("scripts/baeume.gd: const IMP eingetragen (%d Arten)" % len(alt))
+    else:
+        print(zeile)
 
 
 if __name__ == "__main__":

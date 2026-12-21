@@ -6,6 +6,8 @@
 // werkzeuge/baum_fototexturen.py); recoloured by crown colour / season with foto_ref (its mean leaf colour); red-dominant
 // pixels (twigs, berries, flowers) keep their own colour. Branch sway (baum_wind.gdshaderinc, the same as the bark), and a
 // dithered cross-fade with the far picture (fade_band m before near_d) instead of a hard switch.
+// netz = 1: whole trees as one mesh (Bergtal, baeume.gd _netz): CUSTOM0 = centre of the crown + height, CUSTOM1 = centre of the
+// card (space of the tree), INSTANCE_CUSTOM.x = index of the crown material.
 // Season per crown material: states[k].x bare, .y blossom. schnee: snow on the upper side (Bergtal winter).
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
@@ -33,6 +35,7 @@ uniform float backlight_k = 0.15;
 uniform vec4 bluete_col : source_color = vec4(0.8, 0.8, 0.8, 1.0);   // image B = 1: flowers / berries (alpine rose, elder)
 uniform float bluete_an = 1.0;
 uniform float schnee = 0.0;
+uniform float netz = 0.0;
 uniform float bake_normal = 0.0;     // werkzeuge/baum_impostor.gd: write the normal (world) as emission
 
 varying vec3 wpos;
@@ -43,10 +46,11 @@ varying float v_bl;
 varying float v_fade;
 
 void vertex() {
-	vec3 cardw = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-	vec3 cw = cardw + INSTANCE_CUSTOM.xyz;
-	float kf = floor(INSTANCE_CUSTOM.w / 4.0);
-	float up = INSTANCE_CUSTOM.w - kf * 4.0;
+	bool nz = netz > 0.5;
+	vec3 cardw = (MODEL_MATRIX * vec4(nz ? CUSTOM1.xyz : vec3(0.0), 1.0)).xyz;
+	vec3 cw = nz ? (MODEL_MATRIX * vec4(CUSTOM0.xyz, 1.0)).xyz : cardw + INSTANCE_CUSTOM.xyz;
+	float kf = nz ? INSTANCE_CUSTOM.x : floor(INSTANCE_CUSTOM.w / 4.0);
+	float up = nz ? CUSTOM0.w : INSTANCE_CUSTOM.w - kf * 4.0;
 	int k = clamp(int(kf + 0.5), 0, 15);
 	float bare = states[k].x;
 	v_bl = states[k].y;

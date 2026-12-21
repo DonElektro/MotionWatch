@@ -6,8 +6,7 @@
 // it with the baked normals (sun side bright, shadow side dark).
 // Picture: R = brightness of the leaves (to the colour of the crown, /2), G = 1 leaves in front, B = brightness of the bark (/2),
 // A = cover. Normal picture: normal in the frame (x right, y up, z to the camera) * 0.5 + 0.5.
-// INSTANCE_CUSTOM.xyz = from the foot to the centre of the crown (near / far switch like the cards), .w = crown material index
-// (+ 32: this tree has no near tree - the picture is shown at every distance, Bergtal outside the ring with branches).
+// INSTANCE_CUSTOM.xyz = from the foot to the centre of the crown (near / far switch like the cards), .w = crown material index.
 // Instance: rotation round y (direction of the tree) and scale (x = size, y = height factor; negative x = mirrored, imp = 0).
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
@@ -50,16 +49,14 @@ void vertex() {
 	float sx = length(MODEL_MATRIX[0].xyz);
 	float flip = sign(dot(MODEL_MATRIX[0].xyz, vec3(1.0, 0.0, 0.0)) + 1e-4);
 	float sy = length(MODEL_MATRIX[1].xyz);
-	float kw = INSTANCE_CUSTOM.w;
-	bool always = kw > 31.5;
-	int k = clamp(int(mod(kw, 32.0) + 0.5), 0, 15);
+	int k = clamp(int(INSTANCE_CUSTOM.w + 0.5), 0, 15);
 	v_col = cols[k].rgb;
 	v_bare = states[k].x;
 	v_bl = states[k].y;
 	v_hue = fract(sin(dot(foot.xz, vec2(12.9898, 78.233))) * 43758.5453);
 	vec3 cw = foot + INSTANCE_CUSTOM.xyz;
 	float dcam = length(cw - CAMERA_POSITION_WORLD);
-	v_fade = always ? 1.0 : (fade_band > 0.0 ? smoothstep(near_d - fade_band, near_d, dcam) : step(near_d, dcam));
+	v_fade = fade_band > 0.0 ? smoothstep(near_d - fade_band, near_d, dcam) : step(near_d, dcam);
 	float a = wind / 60.0;
 	vec3 w;
 	if (imp > 0.5) {

@@ -198,10 +198,10 @@ def _dir(pts, u):
 # ---- Laub: ein Zweig mit Seitenzweigen, Fotoblätter wechsel- / gegenständig ---------------------------------------------
 LAUB = {
     #          Blätter,                      Länge, Seitenzw., je Zweig, Winkel, gegenständig, Zweig-Farbe,   hängend
-    "buche": (["i1", "i4", "i3", "i7", "e8", "e9"], 74, 5, 7, 62, False, (92, 78, 62), 0.0),
-    "hasel": (["s0", "s11", "s22", "s23", "h2", "h14"], 96, 3, 5, 58, False, (110, 88, 64), 0.0),
-    "birke": (["h19", "h31", "s37", "h2", "s11"], 50, 5, 8, 50, False, (70, 52, 40), 0.0),
-    "obst": (["e7", "e8", "e9", "i3", "i4"], 66, 4, 6, 55, False, (80, 64, 52), 0.0),
+    "buche": (["i1", "i4", "i3", "i7", "e8", "e9"], 74, 7, 8, 62, False, (92, 78, 62), 0.0),
+    "hasel": (["s0", "s11", "s22", "s23", "h2", "h14"], 92, 5, 5, 58, False, (110, 88, 64), 0.0),
+    "birke": (["h19", "h31", "s37", "h2", "s11"], 52, 7, 8, 50, False, (70, 52, 40), 0.0),
+    "obst": (["e7", "e8", "e9", "i3", "i4"], 66, 6, 7, 55, False, (80, 64, 52), 0.0),
     "liguster": (["e7", "e8", "e9", "e2"], 52, 5, 9, 55, True, (96, 82, 60), 0.0),
 }
 
@@ -213,7 +213,7 @@ def laub(at, art: str, rnd: random.Random) -> Image.Image:
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     sprites = [teil(at, b) for b in blaetter]
     base = (S / 2, S - 4 * SS)
-    tip = (S / 2 + rnd.uniform(-0.08, 0.08) * S, S * 0.06)
+    tip = (S / 2 + rnd.uniform(-0.08, 0.08) * S, S * 0.06 + L * 1.1)     # the last leaf stays inside the picture
     main = _bogen(base, tip, (rnd.uniform(-0.06, 0.06) * S, 0))
     twigs = [(main, 3.2 * SS, 1.2 * SS)]
     for i in range(nside):
@@ -221,7 +221,7 @@ def laub(at, art: str, rnd: random.Random) -> Image.Image:
         p = _at(main, u)
         sd = -1 if i % 2 == 0 else 1
         a = math.radians(_dir(main, u) + sd * rnd.uniform(38, 62))
-        ln = S * (0.55 - 0.35 * u) * rnd.uniform(0.85, 1.1)
+        ln = S * (0.44 - 0.24 * u) * rnd.uniform(0.85, 1.1)
         q = (p[0] + math.sin(a) * ln, p[1] - math.cos(a) * ln)
         twigs.append((_bogen(p, q, (0, -ln * 0.12)), 2.0 * SS, 0.8 * SS))
     lv = []
@@ -270,14 +270,14 @@ def eiche(at, rnd):
     lv = []
     for t in range(4):
         a = math.radians(-42 + t * 28 + rnd.uniform(-8, 8))
-        ln = S * rnd.uniform(0.55, 0.8)
+        ln = S * rnd.uniform(0.5, 0.72)
         q = (base[0] + math.sin(a) * ln, base[1] - math.cos(a) * ln)
         pts = _bogen(base, q, (rnd.uniform(-1, 1) * 0.05 * S, 0))
         # gnarled: a kink
         pts = [(x + rnd.uniform(-1, 1) * 0.01 * S, y) for (x, y) in pts]
         zweig(dr, pts, 3.0 * SS, 1.4 * SS, (78, 62, 48, 255))
-        for j in range(7):
-            u = 0.55 + 0.45 * j / 6
+        for j in range(12):
+            u = 0.3 + 0.7 * j / 11
             p = _at(pts, u)
             ang = _dir(pts, u) + rnd.uniform(-75, 75)
             lv.append((rnd.random(), p, ang, 78 * SS * rnd.uniform(0.8, 1.1), rnd.randrange(len(lob)), rnd.random() < 0.5))
@@ -315,7 +315,7 @@ def ahorn(at, rnd):
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     dr = ImageDraw.Draw(img)
     base = (S / 2, S - 4 * SS)
-    tip = (S / 2 + rnd.uniform(-0.05, 0.05) * S, S * 0.12)
+    tip = (S / 2 + rnd.uniform(-0.05, 0.05) * S, S * 0.27)
     main = _bogen(base, tip, (0, 0))
     zweig(dr, main, 3.4 * SS, 1.6 * SS, (96, 84, 66, 255))
     lv = []
@@ -328,6 +328,7 @@ def ahorn(at, rnd):
             q = (p[0] + math.sin(a) * st, p[1] - math.cos(a) * st)
             zweig(dr, [p, q], 1.3 * SS, 1.0 * SS, (150, 120, 70, 255))
             lv.append((rnd.random(), q, math.degrees(a) * 0.8, 0.27 * S * rnd.uniform(0.85, 1.1) * (1.0 - 0.3 * u), rnd.randrange(len(palms))))
+    lv.append((0.9, tip, rnd.uniform(-10, 10), 0.22 * S, 0))          # the leaf at the tip
     lv.sort(key=lambda x: x[0])
     for depth, p, ang, ln, si in lv:
         stempel(img, palms[si], p, ang, ln, 0.6 + 0.45 * depth, rnd.random() < 0.5)

@@ -2,7 +2,7 @@ extends SceneTree
 ## 3D-Bilder (Impostor) der Bäume für den MoveEye Sim (Grafik «Bäume fern», 21.12.2026): baut je Art einen Baum mit genau dem
 ## Code des Simulators (Stufe Hoch, Foto-Zweige) und fotografiert ihn orthogonal aus 8 Richtungen und 2 Höhen (0°, 40°), je in
 ## vier Durchgängen (alles / nur Blätter / nur Rinde / Normalen, nur Umgebungslicht). Schreibt Rohbilder nach <aus>/<art>_{alles,
-## blatt,rinde,normal}.png und <aus>/info.json; werkzeuge/baum_impostor.py macht daraus texturen/baum_imp_<art>.webp,
+## blatt,rinde,normal}.png und <aus>/<art>.json; werkzeuge/baum_impostor.py macht daraus texturen/baum_imp_<art>.webp,
 ## baum_imp_<art>_n.webp und texturen/baum_imp.json (Rahmen für scripts/baeume.gd).
 ##   cd simulator3d && HOME=<test-home> xvfb-run -a -s "-screen 0 1280x720x24" <godot> --rendering-driver opengl3 --path . \
 ##       -s "$PWD/../werkzeuge/baum_impostor.gd" -- --no-update --grafik lite [--aus /tmp/baum_imp] [--arten fichte,berg_fichte]
@@ -228,13 +228,13 @@ func _run() -> void:
 				"px": PX_H, "fw": fw, "na": NA, "ne": NE, "elev": ELEV, "crown": [crown_col.r, crown_col.g, crown_col.b],
 				"bark": [bc.r, bc.g, bc.b]}
 		print("IMP ", art, " ", info[art])
+		var fi := FileAccess.open(out + "%s.json" % art, FileAccess.WRITE)      # per species: a stopped run keeps what is done
+		fi.store_string(JSON.stringify(info[art]))
+		fi.close()
 		for ch in holder.get_children():
 			ch.free()
 		vp.queue_free()
 		await _frames(2)
 	sc.root = old_root
-	var f := FileAccess.open(out + "info.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify(info, " "))
-	f.close()
 	print("IMP fertig")
 	quit(0)

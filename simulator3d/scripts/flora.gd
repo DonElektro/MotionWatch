@@ -297,11 +297,12 @@ static func bib(b, kind: String, list: Array, q: Dictionary, mmis := []) -> void
 		crown.set_shader_parameter("color", Color("#" + col))
 		crown.set_shader_parameter("noise_tex", b.m.noise_tex)
 		crown.set_meta("broad", false)
+		crown.set_meta("kahl", kind == "larch" and str(q.get("season", "")) == "winter")   # no needles: only the branches
 		_bib_crowns[ck] = crown
 	if not b.m.foliage_mats.has(crown):
 		b.m.foliage_mats.append(crown)                        # wind like the other crowns
 	Baeume.bib(_job(sc), st, kind, list, d, _rel(b.root, sc.root) if b.root != sc.root else Transform3D(), crown, str(q.get("season", "sommer")),
-			bool(q.get("noob", false)), mmis)
+			mmis, b.make(kind, {"season": "sommer"}))
 
 
 static func dress(sc, plant: Node3D, art := "") -> void:
