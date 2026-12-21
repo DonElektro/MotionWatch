@@ -1,7 +1,7 @@
 #@ MoveEye – Teil 639zzzzzzzzzzzzzu: «Unterwegs» selbst ordnen (Besitzer 20.12.2026) – unter Mehr › «Unterwegs» der Knopf «✎ Reihenfolge» (nur Administrator): bei jedem Eintrag ↑ ↓, «Fertig» speichert, «Zurücksetzen» stellt ab Werk her, × bricht ab; gespeichert pro Gerät (CFG more_travel_order, für alle gleich). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: web, programm
 #@ Einstieg: unterwegs_merge(), unterwegs_set() (POST /api/more/order, ROUTE_HOOKS), _ra_639zzzzzzzzzzzzzu (ROLE_HOOKS: nur Administrator),
-#@   _pf_mo() (PAGE_FILTERS: Reiter «more», nur Administrator), MO_JS / MO_CSS; die Reihenfolge selbst: 639zzzb (UNTERWEGS_ORDER, unterwegs_order(), more_travel_sorted())
+#@   _pf_mo() (PAGE_FILTERS: Reiter «more», nur Administrator), MO_JS / MO_CSS; zweite Einträge CC2_MORE_ROW / GEH2_MORE_ROW (5.18.0); die Reihenfolge selbst: 639zzzb (UNTERWEGS_ORDER, unterwegs_order(), more_travel_sorted())
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/unterwegs_reihenfolge_test.py, mo_selftest
@@ -9,6 +9,8 @@
 #@   6 Bauen, 7 Almanach, 8 Morse-Modus, 9 Tour-Video. Neu selbst verschiebbar: Knopf «✎ Reihenfolge» → bei jedem Eintrag ↑ ↓ (kein Ziehen),
 #@   «Fertig» speichert, «Zurücksetzen» stellt ab Werk her. Gespeichert pro Gerät in CFG (für alle gleich), ändern nur Administrator.
 #@   Einträge, die nicht sichtbar sind (Rechte / abgeschaltet), bleiben in der Reihenfolge erhalten; neue künftige Einträge kommen ans Ende.
+#@   (Besitzer 21.12.2026, 18:08) «Chatten mit Claude» und «Bauen» bleiben in «Unterwegs»; je ein zweiter Eintrag (Link) in «Fragen & Hilfe»
+#@   bzw. «Bauen & Teilen» (eigene id, Adresse mit «?von=…», nicht in «✎ Reihenfolge»).
 # ----------------------------------------------------------------------------
 # Wie es geht:
 #   * Die Seite «Mehr» ordnet «Unterwegs» schon auf dem Server (639zzzb more_grouped → more_travel_sorted): ab Werk UNTERWEGS_ORDER,
@@ -176,6 +178,27 @@ MO_JS = r"""
 """
 
 
+# ---- 5.18.0 (Besitzer 21.12.2026, 18:08): «Chatten mit Claude» und «Bauen» BLEIBEN in «Unterwegs»; dazu je ein zweiter Eintrag (Link):
+# «Chatten mit Claude» in «Fragen & Hilfe», «Bauen» in «Bauen & Teilen» (Marken id m-claude-ask / m-build-share in MORE_GROUPS, 639zzzb).
+# Eigene id (keine id doppelt) und eine Adresse mit «?von=…»: die Marken von «Unterwegs» (href="/claude" / href="/build") greifen so nur
+# den ersten Eintrag; «✎ Reihenfolge» ordnet nur die Einträge in section.mg-travel - die zweiten Einträge stören sie nicht.
+# Ohne Zusatz-ZIP gibt es «Bauen» nicht (GEH_PY) - dann auch keinen zweiten Eintrag.
+def _mo_second(row, href, href2, id_, id2):
+    """the second entry of a row of «Unterwegs»: same symbol and texts, own id, own address"""
+    if not isinstance(row, str) or ('href="%s"' % href) not in row or ('id="%s"' % id_) not in row:
+        return ""
+    return row.replace('href="%s"' % href, 'href="%s"' % href2, 1).replace('id="%s"' % id_, 'id="%s"' % id2, 1)
+
+
+CC2_MORE_ROW = _mo_second(globals().get("CC_MORE_ROW"), "/claude", "/claude?von=hilfe", "m-claude", "m-claude-ask")
+GEH2_MORE_ROW = _mo_second(globals().get("GEH_MORE_ROW"), "/build", "/build?von=teilen", "m-build", "m-build-share")
+_MO_CC_SHOW = 'const e = document.getElementById("m-claude"); if (e) e.hidden = false;'
+for _r2, _base in ((CC2_MORE_ROW, 'id="m-claude"'), (GEH2_MORE_ROW, 'id="m-build"')):
+    if _r2 and _base in MORE_PAGE and _r2.split(">", 1)[0] not in MORE_PAGE and MORE_PAGE.count("</main>") == 1:
+        MORE_PAGE = MORE_PAGE.replace("</main>", _r2 + "</main>", 1)
+if 'id="m-claude-ask"' in MORE_PAGE and MORE_PAGE.count(_MO_CC_SHOW) == 1:   # only the administrator sees it - like the row in «Unterwegs»
+    MORE_PAGE = MORE_PAGE.replace(_MO_CC_SHOW, '["m-claude", "m-claude-ask"].forEach(i_ => { const e = document.getElementById(i_); if (e) e.hidden = false; });', 1)
+
 # PAGE_FILTERS (P8b): the button and its script on «Mehr» - only for the administrator (no app key, not in operator mode)
 def _pf_mo(out, active, page):
     if active != "more" or "MWUnterwegs" in out or "</body>" not in out:
@@ -265,7 +288,18 @@ def mo_selftest():
     if MO_JS:                                               # (without the extra file the big literals are empty)
         for s_ in ('"mo-ed"', '"mo-done"', '"mo-reset"', '"mo-x"', "/api/more/order", "}, true);"):
             assert s_ in MO_JS, s_
-    return "«Unterwegs»: order ab Werk / set, merge keeps hidden entries, only the administrator, 5 languages, manual"
+    # 5. 5.18.0 (owner 21.12.2026): «Chatten mit Claude» / «Bauen» stay in «Unterwegs», a second entry in «Fragen & Hilfe» / «Bauen & Teilen»
+    if 'id="m-claude"' in MORE_PAGE and 'id="m-build"' in MORE_PAGE:
+        g_ = more_grouped(MORE_PAGE)
+        sec_ = lambda gid: g_[g_.find('class="mg mg-%s"' % gid):g_.find("</section>", g_.find('class="mg mg-%s"' % gid))]
+        tr_, ask_, bs_ = sec_("travel"), sec_("ask"), sec_("help")
+        assert 'id="m-claude"' in tr_ and 'id="m-build"' in tr_ and 'm-claude-ask' not in tr_ and 'm-build-share' not in tr_, "639zzzzzzzzzzzzzu: «Unterwegs»"
+        assert 'id="m-claude-ask"' in ask_ and 'href="/claude?von=hilfe"' in ask_ and 'id="m-build-share"' in bs_ and 'href="/build?von=teilen"' in bs_, "second entries"
+        assert all(MORE_PAGE.count('id="%s"' % i_) == 1 for i_ in ("m-claude", "m-claude-ask", "m-build", "m-build-share")), "an id twice"
+        assert 'id="m-claude-ask" hidden' in MORE_PAGE and '"m-claude-ask"].forEach' in MORE_PAGE, "Claude: only the administrator"
+        assert [more_item_key(h_) for h_ in re.findall(r'<a class="mi"[^>]*>', tr_)].count("/claude") == 1, "«Unterwegs»: /claude once"
+    assert 'id="m-walk"' not in MORE_PAGE, "5.18.0: the shortcut «Gehtest» is gone from «Mehr» (the walk test: Einstellungen › Erkennung)"
+    return "«Unterwegs»: order ab Werk / set, merge keeps hidden entries, only the administrator, 5 languages, manual, second entries Claude / Bauen"
 
 
 SELFTEST_EXTRA.append(("«Unterwegs» order (639zzzzzzzzzzzzzu)", mo_selftest))

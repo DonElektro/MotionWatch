@@ -83,10 +83,12 @@ MORE_GROUPS = (
     # die Marken hier ordnen die Einträge nur der Gruppe zu (Claude / Wetter hängen ihre Marke selbst an, 639zzzzk / 639zzzzzzzzzzw).
     ("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/radio"', 'href="/build"', 'href="/almanach"', 'href="/morse"',
                              'href="/wandern/video"')),
-    ("ask", "Questions & help", ('href="/blinki"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"')),
+    ("ask", "Questions & help", ('href="/blinki"', 'id="m-claude-ask"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"')),
     ("play", "Play area", ('href="/play"', 'href="/party"')),
-    ("help", "Build & share", ('href="/karten"', 'href="/info"', 'href="/hp-selbst"')),
-    ("device", "Tools & info", ('href="/tools"', 'id="m-walk"', 'id="m-fb"', 'id="m-about"')),
+    ("help", "Build & share", ('id="m-build-share"', 'href="/karten"', 'href="/info"', 'href="/hp-selbst"')),
+    # 5.18.0 (Besitzer 21.12.2026): der Verweis «Gehtest» (id m-walk) ist weg; «Chatten mit Claude» und «Bauen» bleiben in «Unterwegs» und
+    # haben je einen zweiten Eintrag in «Fragen & Hilfe» / «Bauen & Teilen» (639zzzzzzzzzzzzzu: id m-claude-ask / m-build-share)
+    ("device", "Tools & info", ('href="/tools"', 'id="m-fb"', 'id="m-about"')),
 )
 MORE_REST = ("other", "More topics")                       # the place of entries without a mark (before 06.12.2026: the end of «Gerät»)
 

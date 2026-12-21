@@ -11,6 +11,7 @@
 #@    (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
 #@    Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung &
 #@    Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung»
+#@    Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026)
 # ----------------------------------------------------------------------------
 # Nichts wird entfernt: die Karten / Gruppen der Seite bleiben, wie sie sind (ids, Schalter, Hüllen anderer Teile). Diese Schicht
 # zeigt sie im Browser als Liste; ein Tipp hängt die Karte in die Unterseite (#ms-page) und beim Zurück an ihren Platz zurück.
@@ -1975,34 +1976,6 @@ MS_TEXT_JS = r"""{
 "",
 "🔒",
 "Device: tamper and backup"
-],
-[
-"@#pr-wt",
-"d:to:walktest",
-"",
-"🚶",
-"Walk test",
-"/settings#s=%23wt-card"
-],
-[
-"@#pl-card",
-"d:to:place",
-"",
-"📍",
-"Set up the place",
-"/place"
-],
-[
-"#sk-v-where",
-"d:where",
-"",
-"🕐",
-"Time, place, temperature"
-],
-[
-"#hcard",
-"d:health",
-"health"
 ]
 ]
 ]
@@ -2448,6 +2421,8 @@ MS_JS = r"""<script>
       probs = E("div"); probs.id = "sk-probs"; probs.hidden = get("probs") !== "1";
       stl.onclick = () => { if (!/bad|hint/.test(stl.className)) return; probs.hidden = !probs.hidden; put("probs", probs.hidden ? "0" : "1"); stl.dataset.k = ""; skPaint(); };
       mode = E("div", "card sk-card"); mode.id = "sk-mode";
+      // 5.18.0 (owner 21.12.2026): «Schutz-Werkzeuge» without the shortcuts Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur and
+      // Selbstdiagnose (main places: Einst. › Erkennung, sub tab «Platz einrichten», Einst. › Ort & Uhr, Einstellungen / 🩺) - «where» has no row now
       ["tools", "siren", "dev", "where"].forEach(k => { const v = E("div", "card"); v.id = "sk-v-" + k; v.style.padding = "12px 14px"; hideBox.appendChild(v); virt[k] = v; });
       const q = $("#ms-q"); (q || list).before(top, mode); }
     const keep = (box, el) => { if (el && el.parentNode !== box) box.appendChild(el); };

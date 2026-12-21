@@ -2,7 +2,7 @@
 """Test «Gehtest & Tipps» weg von Live (Besitzer 30.11.2026).
 
 Der Block «Gehtest & Tipps» (Zeilen «Gehtest» und «Tipps & Tricks» unten auf Live) ist umgezogen:
-  * Gehtest -> Einstellungen › Erkennung › «Gehtest» (Unterseite) und Mehr › Gerät › «Gehtest»
+  * Gehtest -> Einstellungen › Erkennung › «Gehtest» (Unterseite); der Verweis unter Mehr ist ab 5.18.0 weg (Besitzer 21.12.2026)
   * Tipps & Tricks der Live-Seite -> das «?» oben auf Live («Hilfe zu dieser Seite»: zuerst die Tipps, darunter Rundgang und
     Anleitung) und Mehr › Hilfe & Drucken › «Tipps & Tricks» (/?tips=1)
 Startet MoveEye ohne Fenster mit der Demo (eigener Ordner, freier Port) und prüft mit Playwright, Handy 390 × 844 und PC:
@@ -10,7 +10,7 @@ Startet MoveEye ohne Fenster mit der Demo (eigener Ordner, freier Port) und prü
   2. «?» auf Live: «Hilfe zu dieser Seite» mit «Tipps zu dieser Seite» (die Tipps), «Rundgang» startet den Rundgang, Esc / ✕ schliesst
   3. /?tips=1 öffnet die Hilfe (der Zusatz verschwindet aus der Adresse); Französisch
   4. Einstellungen: «Gehtest» unter «Erkennung», die Unterseite mit Start-Knopf; Gehtest starten und beenden
-  5. Mehr: «Tipps & Tricks» unter «Hilfe & Drucken», «Gehtest» unter «Gerät»; beide führen hin; der Knopf «Gehtest» der
+  5. Mehr: «Tipps & Tricks» unter «Fragen & Hilfe» führt hin, kein Verweis «Gehtest» mehr (5.18.0); der Knopf «Gehtest» der
      Karte «Einrichten» auf Live führt zu Einstellungen › Gehtest
   6. Anleitung in fünf Sprachen nennt die neuen Orte; das Pi-Fenster hat den Gehtest-Knopf bei «Erkennung»
   7. keine JavaScript-Fehler
@@ -115,17 +115,15 @@ def teil(pg, base, a, name):
         ok = warte(pg, "() => /Gehtest starten/.test((document.querySelector('#ms-page #wt-body') || {}).textContent || '')", 10)
         pruef(ok, "Gehtest beendet")
     # 5. Mehr
-    pg.goto(base + "/more", wait_until="domcontentloaded"); warte(pg, "() => !!document.getElementById('m-walk')")
+    pg.goto(base + "/more", wait_until="domcontentloaded"); warte(pg, "() => !!document.getElementById('m-tips')")
     pg.wait_for_timeout(800)
     m = pg.evaluate("""() => { const f = id => { const a = document.getElementById(id); return a ? [a.closest('.mg') ? a.closest('.mg').querySelector('.mgh').textContent : '',
         a.querySelector('b').textContent, a.querySelector('small').textContent, !!a.getClientRects().length] : null; }; return {tips: f('m-tips'), walk: f('m-walk')}; }""")
     pruef(m["tips"] == ["Fragen & Hilfe", "Tipps & Tricks", "Kurze Hilfen zur Live-Seite", True], "%s Mehr › Fragen & Hilfe › «Tipps & Tricks» (%s)" % (name, m["tips"]))
-    pruef(m["walk"] == ["Werkzeuge & Info", "Gehtest", "→ Einstellungen › Erkennung", True], "%s Mehr › Werkzeuge & Info › «Gehtest» (Abkürzung, %s)" % (name, m["walk"]))
+    # 5.18.0 (Besitzer 21.12.2026): der Verweis «Gehtest» unter Mehr ist weg (der Gehtest: Einstellungen › Erkennung, oben geprüft)
+    pruef(m["walk"] is None, "%s Mehr: kein Verweis «Gehtest» mehr (%s)" % (name, m["walk"]))
     if a.bilder:
         pg.screenshot(path=os.path.join(a.bilder, "mehr_%s.png" % name), full_page=True)
-    pg.locator("#m-walk").click()
-    ok = warte(pg, "() => location.pathname === '/settings' && !!document.querySelector('#ms-page #wt-card') && document.body.classList.contains('ms-sub')", 12)
-    pruef(ok, "%s Mehr › Gehtest öffnet Einstellungen › Gehtest" % name)
     pg.goto(base + "/more", wait_until="domcontentloaded"); warte(pg, "() => !!document.getElementById('m-tips')"); pg.wait_for_timeout(500)
     pg.locator("#m-tips").click()
     ok = warte(pg, "() => location.pathname === '/' && !!document.getElementById('g2-hs')", 12)
@@ -211,9 +209,9 @@ def main():
             pg.goto(base + "/?tips=1", wait_until="domcontentloaded"); warte(pg, "() => !!document.getElementById('g2-hs')", 12)
             h = pg.evaluate(SHEET)
             pruef(bool(h) and "Aide pour cette page" in h["title"] and "Astuces pour cette page" in h["h3"], "Français: «Aide pour cette page» / «Astuces pour cette page» (%s)" % h)
-            pg.goto(base + "/more", wait_until="domcontentloaded"); warte(pg, "() => !!document.getElementById('m-walk')"); pg.wait_for_timeout(1500)
-            m = pg.evaluate("() => [document.querySelector('#m-tips small').textContent, document.querySelector('#m-walk small').textContent]")
-            pruef(m == ["Petites aides pour la page Direct", "→ Réglages › Détection"], "Français: Mehr-Einträge übersetzt (%s)" % m)
+            pg.goto(base + "/more", wait_until="domcontentloaded"); warte(pg, "() => !!document.getElementById('m-tips')"); pg.wait_for_timeout(1500)
+            m = pg.evaluate("() => [document.querySelector('#m-tips small').textContent]")      # 5.18.0: no «Gehtest» under Mehr any more
+            pruef(m == ["Petites aides pour la page Direct"], "Français: Mehr-Einträge übersetzt (%s)" % m)
             pg.evaluate("() => langSet('de')"); pg.wait_for_timeout(2000)
             ctx.close()
             pruef(not jsf, "keine JavaScript-Fehler %s" % jsf[:3])

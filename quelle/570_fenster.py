@@ -2304,7 +2304,7 @@ class App:
                 ttk.Button(sbody, text="🥾 " + tr("Tour …"), command=lambda: wandern_tk_dialog(self)).pack(fill="x", pady=(8, 0))
             ttk.Button(sbody, text="☾ " + tr("Guard tonight"), command=self._night).pack(fill="x", pady=(8, 0))
             ttk.Button(sbody, text="📍 " + tr("Set up the place"), command=self._place).pack(fill="x", pady=(6, 0))     # 2.98.30 (317, 582)
-            ttk.Button(sbody, text="🚶 " + tr("Walk test"), command=self._walktest).pack(fill="x", pady=(6, 0))     # 2.98.13 (415, 575)
+            # 5.18.0 (owner 21.12.2026): no «Gehtest» here any more - it is in Erkennung (below), like the web page (Einst. › Erkennung)
         if sec == "Detection":                                                      # 30.11.2026: the walk test also here (web: Einstellungen › Erkennung)
             ttk.Button(sbody, text="🚶 " + tr("Walk test") + " – " + tr("How far does MoveEye see you?"), command=self._walktest).pack(fill="x", pady=(6, 0))
         if sec == "Camera / Servos":

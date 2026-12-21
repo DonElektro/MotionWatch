@@ -291,7 +291,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "0d5f01c9e88a7e498428bb69bf4e1f5136a8df4a8d11800f125914c84d65f6f9"
+ZD_SHA256 = "95c9fd25adcb30d63194d1547efdb189b9e4615e11f207c8988cfb5ce15be041"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -53810,7 +53810,7 @@ class App:
 				ttk.Button(sbody,text="🥾 "+tr("Tour …"),command=lambda:wandern_tk_dialog(self)).pack(fill="x",pady=(8,0))
 			ttk.Button(sbody,text="☾ "+tr("Guard tonight"),command=self._night).pack(fill="x",pady=(8,0))
 			ttk.Button(sbody,text="📍 "+tr("Set up the place"),command=self._place).pack(fill="x",pady=(6,0))
-			ttk.Button(sbody,text="🚶 "+tr("Walk test"),command=self._walktest).pack(fill="x",pady=(6,0))
+
 		if sec=="Detection":
 			ttk.Button(sbody,text="🚶 "+tr("Walk test")+" – "+tr("How far does MoveEye see you?"),command=self._walktest).pack(fill="x",pady=(6,0))
 		if sec=="Camera / Servos":
@@ -66234,7 +66234,7 @@ _HX_sicher3 = _zd('621_uebersetzungen_sicher3/HX_sicher3', _zd_hx({
 	'💾 Settings file': '💾 Einstellungsdatei',
 	'🔐 Password, users and app keys: Settings → Security': '🔐 Passwort, Benutzer und App-Schlüssel: Einstellungen → Sicherheit',
 	'Password, users and app keys: Settings → Security': 'Passwort, Benutzer und App-Schlüssel: Einstellungen → Sicherheit',
-	'now in Settings → Security': 'jetzt unter Einstellungen → Sicherheit',
+	'now in Settings → Network & access → Password & users': 'jetzt unter Einstellungen → Netz & Zugang → Passwort & Benutzer',
 	'Web password set': 'Web-Passwort gesetzt',
 	'Web password missing': 'Web-Passwort fehlt',
 	'Everybody in the network can operate MoveEye': 'Jeder im Netz kann MoveEye bedienen',
@@ -93893,10 +93893,12 @@ MORE_GROUPS = (
 
 	("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/radio"', 'href="/build"', 'href="/almanach"', 'href="/morse"',
 							 'href="/wandern/video"')),
-	("ask", "Questions & help", ('href="/blinki"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"')),
+	("ask", "Questions & help", ('href="/blinki"', 'id="m-claude-ask"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"')),
 	("play", "Play area", ('href="/play"', 'href="/party"')),
-	("help", "Build & share", ('href="/karten"', 'href="/info"', 'href="/hp-selbst"')),
-	("device", "Tools & info", ('href="/tools"', 'id="m-walk"', 'id="m-fb"', 'id="m-about"')),
+	("help", "Build & share", ('id="m-build-share"', 'href="/karten"', 'href="/info"', 'href="/hp-selbst"')),
+
+
+	("device", "Tools & info", ('href="/tools"', 'id="m-fb"', 'id="m-about"')),
 )
 MORE_REST = ("other", "More topics")
 
@@ -116311,6 +116313,27 @@ MO_JS = _zd('639zzzzzzzzzzzzzu_unterwegs/MO_JS', "")
 
 
 
+
+
+
+
+def _mo_second(row, href, href2, id_, id2):
+	""
+	if not isinstance(row,str)or('href="%s"'%href)not in row or('id="%s"'%id_)not in row:
+		return ""
+	return row.replace('href="%s"'%href,'href="%s"'%href2,1).replace('id="%s"'%id_,'id="%s"'%id2,1)
+
+
+CC2_MORE_ROW = _mo_second(globals().get("CC_MORE_ROW"), "/claude", "/claude?von=hilfe", "m-claude", "m-claude-ask")
+GEH2_MORE_ROW = _mo_second(globals().get("GEH_MORE_ROW"), "/build", "/build?von=teilen", "m-build", "m-build-share")
+_MO_CC_SHOW = 'const e = document.getElementById("m-claude"); if (e) e.hidden = false;'
+for _r2, _base in ((CC2_MORE_ROW, 'id="m-claude"'), (GEH2_MORE_ROW, 'id="m-build"')):
+	if _r2 and _base in MORE_PAGE and _r2.split(">",1)[0]not in MORE_PAGE and MORE_PAGE.count("</main>")==1:
+		MORE_PAGE=MORE_PAGE.replace("</main>",_r2+"</main>",1)
+if 'id="m-claude-ask"' in MORE_PAGE and MORE_PAGE.count(_MO_CC_SHOW) == 1:
+	MORE_PAGE=MORE_PAGE.replace(_MO_CC_SHOW,'["m-claude", "m-claude-ask"].forEach(i_ => { const e = document.getElementById(i_); if (e) e.hidden = false; });',1)
+
+
 def _pf_mo(out, active, page):
 	if active!="more"or "MWUnterwegs"in out or "</body>"not in out:
 		return out
@@ -116370,6 +116393,17 @@ for _L in ("fr", "it", "rm"):
 
 
 mo_selftest = _zd_fn('639zzzzzzzzzzzzzu_unterwegs/mo_selftest()')
+
+
+
+
+
+
+
+
+
+
+
 
 
 
