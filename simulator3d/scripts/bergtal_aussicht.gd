@@ -110,6 +110,8 @@ static func add_controls(main) -> void:
 	main.add_control("button", "bt_aus_scope", "Durchs Fernrohr schauen (Bergtal: an einem Aussichtspunkt)", null, func(): _do(main, "scope"), "Szene")
 	main.add_control("button", "bt_aus_sprung", "Zur schönsten Aussicht springen (Chanzle über dem Gumpisee)", null,
 			func(): jump(main, "vp_kanzel"), "Entwickler", {"expert": true, "devwin": true})   # Besitzer 22.11.2026
+	main.add_control("button", "bt_labor_sprung", "Zum Laboreingang springen (Frei erkunden im Bergtal)", null,
+			func(): labor_sprung(main), "Entwickler", {"expert": true, "devwin": true})   # Besitzer 21.12.2026: nur hier, nicht Karte / Liste / Suche
 	main.add_control("button", "bt_aus_pano", "Panoramafoto mit MoveEyes Kamera (Bergtal)", null, func(): _do(main, "pano"), "Szene")
 	main.add_control("button", "bt_aus_observe", "Andere beobachten (Bergtal: vom Aussichtspunkt aus)", null, func(): _do(main, "observe"), "Szene", {"expert": true})
 	main.add_control("toggle", "bt_aus_cone", "MoveEye-Reichweite auf der Landschaft zeigen (Bergtal)", func(): return bool(state()["cone"]),
@@ -136,6 +138,28 @@ static func jump(main, id: String) -> void:
 	if not main.set_scene("bergtal"):
 		return
 	main.get_tree().create_timer(1.0).timeout.connect(func(): _do(main, "visit", id))
+
+
+static func labor_sprung(main, schon_geladen := false) -> bool:
+	"""Entwickler-Fenster (Besitzer 21.12.2026): die Figur direkt vor die Felsplatte der geheimen Höhle (hoehle_labor.gd) setzen -
+	«Frei erkunden» im Bergtal (lädt das Bergtal nötigenfalls, startet Frei erkunden). Die Höhle bleibt versteckt: kein Ort in
+	der Liste, nicht auf der Karte, nicht in der Suche - nur dieser Knopf im Entwickler-Fenster."""
+	if str(main.scene) != "bergtal":
+		if schon_geladen or not main.set_scene("bergtal"):
+			return false
+		main.get_tree().create_timer(1.5).timeout.connect(func(): labor_sprung(main, true))
+		return true
+	var ex = main.explore
+	var bt = main.scenes.data.get("bergtal", null) if main.scenes != null else null
+	if ex == null or bt == null:
+		return false
+	if not ex.person_on() and not ex.frei_erkunden():
+		return false
+	var HL = preload("res://scripts/hoehle_labor.gd")
+	var vor: Vector2 = HL.EINGANG - HL.RICHTUNG * 8.0          # 8 m vor der Platte, auf dem Vorplatz
+	ex.person.place(bt.WG(vor.x, vor.y, 0.0))
+	main.start_info = T.t("Sprung: %s") % T.t("Laboreingang")
+	return true
 
 
 static func _do(main, what: String, value = null) -> Dictionary:

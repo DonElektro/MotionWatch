@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9745 (Stellen: 13550)
+Texte gesamt: 9747 (Stellen: 13554)
 Übersetzt: en 9745, fr 9745, it 9745, rm 9745
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 576 Stellen
 Nicht mehr im Code (noch in texte.json): 522
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36396, schlüssel 28845, keine Wörter 18849, index 12840, technisch 4721, doc 3404, einheit 404, log 245, html 214, englisch 153, stringname 137, pfad 130, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36403, schlüssel 28848, keine Wörter 18850, index 12840, technisch 4722, doc 3406, einheit 404, log 245, html 214, englisch 153, stringname 137, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -33,8 +33,8 @@ Pro Datei (Texte / davon dynamische Stellen):
   main_menues.gd           106     2
   einbruch.gd              102     0
   spieltest.gd              99    20
+  bergtal_aussicht.gd       99     4
   kit_k3_daten.gd           96     0
-  bergtal_aussicht.gd       96     4
   testrun.gd                94     3
   templates.gd              94     6
   toolbar.gd                89     3
@@ -1568,10 +1568,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   werkstatt_einzel.gd:679  '&lang='
   werkstatt_v6.gd:856  'keine'
   werkstatt_v6.gd:1118  'keine'
-  bergtal_aussicht.gd:485  'von'
-  bergtal_aussicht.gd:664  'von'
-  bergtal_aussicht.gd:1287  'Abzeichen: '
-  bergtal_aussicht.gd:1288  'von'
+  bergtal_aussicht.gd:509  'von'
+  bergtal_aussicht.gd:688  'von'
+  bergtal_aussicht.gd:1311  'Abzeichen: '
+  bergtal_aussicht.gd:1312  'von'
   camphys.gd:153  ' · %.1f Blenden zu dunkel'
   dataset.gd:54  'Spiel: '
   dataset.gd:319  ' · Vielfalt hoch'
