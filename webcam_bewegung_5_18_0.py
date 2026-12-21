@@ -296,7 +296,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "179ef2efdc920aedbee813944c77e066f6f03359f6057b3ea19cee1d7fdae930"
+ZD_SHA256 = "693a623016f65ad88ce88010720ab2027138bd5112f216061d19bb933d46e15b"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -19072,6 +19072,7 @@ def helper_tick():
 		CFG["sim_url"]=prev_;TUN["prev_url"]="";CFG["tunnel_prev_url"]="";save_settings()
 		log_event("sys","Tunnel of the simulator gone for 3 minutes - back to the normal address")
 	sim_pick_active()
+	sim_pick_route()
 	_tun_reclaim()
 	if CFG.get("sim_on")and not CFG.get("helper_url"):
 		hi=None
@@ -44273,11 +44274,8 @@ class WebStream:
 					ip_,port_=str(d.get("ip")or ""),int(d.get("port")or 8765)
 					if not re.fullmatch(r"[0-9.]{7,15}",ip_)or not(1<=port_<=65535):
 						return reply({"ok":False,"error":"bad address"},400)
-					if tunnel_active()and ip_==TUN.get("peer"):
-						TUN["prev_url"]=CFG["tunnel_prev_url"]=f"http://{ip_}:{port_}";CFG["sim_url"]="http://127.0.0.1:18765"
-					else:
-						CFG["sim_url"]=f"http://{ip_}:{port_}"
-					sim_pick_set(CFG["sim_url"],"web")
+					sim_pick_use(ip_,port_,"web")
+
 					save_settings()
 					log_event("sys",f"Simulator address set to {CFG['sim_url']} (web)")
 					if CFG["sim_on"]and WATCH_REF.get("w")is not None and str(CFG["source"]).startswith("sim:"):
@@ -114758,16 +114756,23 @@ SIMPICK = {"seen": START}
 CFG.setdefault("sim_pick_url", "")
 CFG.setdefault("sim_pick_t", 0.0)
 CFG.setdefault("sim_pick_direct", "")
+CFG.setdefault("sim_pick_home", "")
+SIMROUTE = {"fail": 0.0, "okn": 0}
+SIMREACH = {}
+TUNID = {"t": 0.0}
 
 
 def _sim_url_norm(u):
 	return str(u or "").strip().rstrip("/")
 
 
-def sim_pick_set(url, who="web"):
-	""
+def sim_pick_set(url, who="web", home=None):
+	"""
+"""
 	u=_sim_url_norm(url)
 	CFG["sim_pick_url"]=u;CFG["sim_pick_t"]=time.time();SIMPICK["seen"]=time.time()
+	CFG["sim_pick_home"]=_sim_url_norm(home if home is not None else(""if u==SIM_TUN_URL else u))
+	SIMROUTE.update(fail=0.0,okn=0)
 	if u and u!=SIM_TUN_URL:
 		CFG["sim_pick_direct"]=u
 	log_event("sys",f"Simulator chosen by hand: {u} ({who}) - it stays until a new choice or it is gone for 3 minutes")
@@ -114778,8 +114783,16 @@ def _sim_pick_seen(u):
 	now=time.time()
 	if SIM.get("ok")and now-float(SIM.get("t")or 0)<5 and _sim_url_norm(sim_base())==u:
 		return True
+	h_=_sim_pick_home()
+	if h_ and h_!=u and tunnel_active()and _tun_match_url(h_):
+		return True
 	if u==SIM_TUN_URL:
-		return bool(tunnel_active())
+		return bool(tunnel_active())or(bool(h_)and _sim_found_recent(h_))
+	return _sim_found_recent(u)
+
+
+def _sim_found_recent(u):
+	now=time.time()
 	try:
 		p_=urllib.parse.urlsplit(u)
 		e_=SIMFOUND.get(f"{'127.0.0.1' if str(p_.hostname).startswith('127.') else p_.hostname}:{p_.port or 8765}")or{}
@@ -114806,13 +114819,222 @@ def sim_pick_active():
 	return True
 
 
-def sim_release_targets():
+def _sim_pick_home():
+	""
+	h_=_sim_url_norm(CFG.get("sim_pick_home"))
+	if h_:
+		return h_
+	u=_sim_url_norm(CFG.get("sim_pick_url"))
+	return u if u and u!=SIM_TUN_URL else ""
+
+
+def _url_hp(u):
+	try:
+		p_=urllib.parse.urlsplit(u);h=str(p_.hostname or "")
+		return("127.0.0.1"if h.startswith("127.")else h),int(p_.port or 8765)
+	except ValueError:
+		return "",0
+
+
+def _sim_u(x):
+	return f"http://{x['ip']}:{x['port']}"
+
+
+def _tun_ident():
 	"""
 """
-	peer=TUN.get("peer")or ""
-	out=[x for x in sim_found()if f"http://{x['ip']}:{x['port']}"!=SIM_TUN_URL and not(peer and x["ip"]==peer)]
+	if not tunnel_active():
+		return{}
+	i_=SIM.get("info")or{}
+	if(_sim_url_norm(sim_base())==SIM_TUN_URL and SIM.get("ok")and time.time()-float(SIM.get("t")or 0)<5
+			and isinstance(i_,dict)and i_.get("name")):
+		TUNID.update(t=time.time(),name=str(i_.get("name")or "")[:60],host=str(i_.get("host")or "")[:40],
+					 version=str(i_.get("version")or "")[:20],peer=TUN.get("peer")or "")
+	return TUNID if time.time()-TUNID["t"]<300 and TUNID.get("peer")==(TUN.get("peer")or "")else{}
+
+
+def _tun_entry():
+	"""
+"""
+	if not tunnel_active():
+		return None
+	peer=TUN.get("peer")or "";ti=_tun_ident()
+	F=[x for x in sim_found()if _sim_u(x)!=SIM_TUN_URL]
+	c_=[x for x in F if peer and x["ip"]==peer]
+	if not c_ and ti.get("host"):
+		h_=_host_clean(ti["host"]).lower()
+		c_=[x for x in F if h_ and _host_clean(x.get("host_told")).lower()==h_]
+	if not c_:
+		return None
+	return sorted(c_,key=lambda x:(x.get("name")!=ti.get("name"),x["port"]!=8765,-float(x.get("t")or 0)))[0]
+
+
+def _tun_match_url(u):
+	""
+	if not tunnel_active():
+		return False
+	u=_sim_url_norm(u);e_=_tun_entry()
+	if e_:
+		return u==_sim_u(e_)
+	ip,_p=_url_hp(u)
+	return bool(ip)and ip==(TUN.get("peer")or "")
+
+
+SIM_REACH_OK = 45.0
+_REACH = {"t": 0.0, "busy": False}
+
+
+def _sim_info_get(u, timeout=1.2):
+	try:
+		with _SIM_OPENER.open(urllib.request.Request(u+"/info",headers={"User-Agent":"MotionWatch"}),timeout=timeout)as r:
+			d=json.loads(r.read(65536))
+		return d if isinstance(d,dict)and "cameras"in d else None
+	except Exception:
+		return None
+
+
+def sim_direct_ok(u):
+	"""
+"""
+	u=_sim_url_norm(u);now=time.time()
+	if not u or u==SIM_TUN_URL:
+		return False
+	if _sim_url_norm(sim_base())==u and SIM.get("ok")and now-float(SIM.get("t")or 0)<5:
+		return True
+	r_=SIMREACH.get(u)
+	return bool(r_ and r_["ok"]and now-r_["t"]<SIM_REACH_OK)
+
+
+def sim_reach_kick(force=False):
+	"""
+"""
+	if DEMO.get("on")or _REACH["busy"]or(not force and time.time()-_REACH["t"]<12):
+		return False
+	_REACH.update(t=time.time(),busy=True)
+	urls=[_sim_u(x)for x in sim_found()if _sim_u(x)!=SIM_TUN_URL][:10]
+	h_=_sim_pick_home()
+	if h_ and h_ not in urls:
+		urls.append(h_)
+	ask_tun=tunnel_active()and _sim_url_norm(sim_base())!=SIM_TUN_URL and time.time()-TUNID["t"]>60
+
+	def run():
+		try:
+			for u in urls:
+				SIMREACH[u]={"t":time.time(),"ok":_sim_info_get(u)is not None}
+			if ask_tun:
+				d=_sim_info_get(SIM_TUN_URL,2.5)
+				if d:
+					TUNID.update(t=time.time(),name=str(d.get("name")or "")[:60],host=str(d.get("host")or "")[:40],
+								 version=str(d.get("version")or "")[:20],peer=TUN.get("peer")or "")
+			for k in[k for k,v in SIMREACH.items()if time.time()-v["t"]>900]:
+				SIMREACH.pop(k,None)
+		finally:
+			_REACH["busy"]=False
+	threading.Thread(target=run,daemon=True,name="simreach").start()
+	return True
+
+
+def sim_pick_way(ip, port):
+	"""
+"""
+	u=_sim_url_norm(f"http://{ip}:{port}")
+	if u==SIM_TUN_URL:
+		e_=_tun_entry()
+		return SIM_TUN_URL,(_sim_u(e_)if e_ else "")
+	if tunnel_active()and _tun_match_url(u):
+		r_=SIMREACH.get(u)
+		if not r_ or time.time()-r_["t"]>SIM_REACH_OK:
+			SIMREACH[u]={"t":time.time(),"ok":_sim_info_get(u)is not None}
+		if not sim_direct_ok(u):
+			return SIM_TUN_URL,u
+	return u,u
+
+
+def sim_pick_use(ip, port, who="web"):
+	""
+	u,h_=sim_pick_way(ip,port)
+	if u==SIM_TUN_URL and h_:
+		TUN["prev_url"]=CFG["tunnel_prev_url"]=h_
+	CFG["sim_url"]=u
+	sim_pick_set(u,who,h_)
+	return u
+
+
+SIM_ROUTE_FAIL = 8.0
+
+
+def _sim_route_to(url, home, why):
+	now=time.time()
+	if url==SIM_TUN_URL:
+		TUN["prev_url"]=CFG["tunnel_prev_url"]=home
+		if now-SIMROUTE.get("direct_t",0.0)<120:
+			SIMROUTE["block"]=now+600
+	else:
+		SIMROUTE["direct_t"]=now
+	CFG["sim_url"]=url;CFG["sim_pick_url"]=url;CFG["sim_pick_home"]=home
+	SIMPICK["seen"]=now;SIMROUTE.update(fail=0.0,okn=0,rt=now)
+	SIM.update(t=0.0,ok=False,msg="connecting …")
+	save_settings()
+	log_event("sys",f"Simulator chosen by hand: {why} ({url}) - the choice stays")
+	_sim_reopen()
+	return url
+
+
+def sim_pick_route():
+	"""
+
+
+"""
+	if not sim_pick_active():
+		SIMROUTE.update(fail=0.0,okn=0);return ""
+	h_=_sim_pick_home()
+	if not h_:
+		return ""
+	sim_reach_kick()
+	cur=_sim_url_norm(CFG.get("sim_url"));now=time.time()
+	if cur==h_:
+		if CFG.get("sim_on"):
+			ok_=bool(SIM.get("ok"))and now-float(SIM.get("t")or 0)<5
+		else:
+			r_=SIMREACH.get(h_)
+			ok_=not r_ or bool(r_["ok"])or now-r_["t"]>SIM_REACH_OK
+		if ok_ or not(tunnel_active()and _tun_match_url(h_)):
+			SIMROUTE["fail"]=0.0;return ""
+		if not SIMROUTE["fail"]:
+			SIMROUTE["fail"]=now;return ""
+		if now-SIMROUTE["fail"]<SIM_ROUTE_FAIL:
+			return ""
+		return _sim_route_to(SIM_TUN_URL,h_,"the direct address does not answer, the same simulator is at the tunnel - through the tunnel")
+	if cur==SIM_TUN_URL:
+		if not tunnel_active():
+			return _sim_route_to(h_,h_,"the tunnel is gone - directly")
+		if now<SIMROUTE.get("block",0.0):
+			return ""
+		r_=SIMREACH.get(h_)or{}
+		if r_.get("t",0.0)>SIMROUTE.get("rt",0.0):
+			SIMROUTE["rt"]=r_["t"];SIMROUTE["okn"]=SIMROUTE["okn"]+1 if r_.get("ok")else 0
+		if SIMROUTE["okn"]>=2:
+			return _sim_route_to(h_,h_,"the direct address answers again - directly")
+	return ""
+
+
+def _sim_cur_is_tun():
+	cur=_sim_url_norm(sim_base())
+	return cur==SIM_TUN_URL or(tunnel_active()and _tun_match_url(cur))
+
+
+def sim_release_targets():
+	"""
+
+"""
+	cur=_sim_url_norm(sim_base());peer=TUN.get("peer")or "";ct=_sim_cur_is_tun()
+	te=_tun_entry();tu_=_sim_u(te)if te else ""
+	out=[x for x in sim_found()if _sim_u(x)!=SIM_TUN_URL and _sim_u(x)!=cur
+		   and not(ct and((peer and x["ip"]==peer)or _sim_u(x)==tu_))]
+	if not ct and tunnel_active()and not te:
+		out.append({"ip":"127.0.0.1","port":18765,"name":_tun_ident().get("name")or "Simulator","t":TUN.get("last")or 0.0})
 	last=_sim_url_norm(CFG.get("sim_pick_direct"))
-	return sorted(out,key=lambda x:(f"http://{x['ip']}:{x['port']}"!=last,-float(x.get("t")or 0)))
+	return sorted(out,key=lambda x:(_sim_u(x)!=last,-float(x.get("t")or 0)))
 
 
 def _sim_reopen():
@@ -114823,26 +115045,64 @@ def _sim_reopen():
 
 def sim_release(who="web"):
 	""
-	if _sim_url_norm(CFG.get("sim_url"))!=SIM_TUN_URL:
+	if not _sim_url_norm(CFG.get("sim_url")):
 		return False,"not possible"
+	was=_sim_url_norm(sim_base())
 	t_=sim_release_targets()
 	if not t_:
 		return False,"no other simulator found"
-	u=f"http://{t_[0]['ip']}:{t_[0]['port']}"
-	CFG["sim_url"]=u;SIM.update(t=0.0,ok=False,msg="connecting …")
+	u=sim_pick_use(t_[0]["ip"],t_[0]["port"],who+", released "+("the tunnel"if was==SIM_TUN_URL else was))
+	SIM.update(t=0.0,ok=False,msg="connecting …")
 	_TUN_RECLAIM["t"]=0.0
-	sim_pick_set(u,who+", released the tunnel");save_settings()
-	log_event("sys",f"Simulator of the tunnel released - {t_[0].get('name', '')} {u} taken over (the tunnel stays open)")
+	save_settings()
+	log_event("sys",f"Simulator {was} released - {t_[0].get('name', '')} {u} taken over (the tunnel stays open)")
 	_sim_reopen()
 	return True,""
 
 
-def sim_pick_info():
+def sim_pick_rows():
+	"""
+"""
+	now=time.time();cur=_sim_url_norm(sim_base());tun_on=bool(tunnel_active())
+	te=_tun_entry();tu_=_sim_u(te)if te else "";ti=_tun_ident()
+	pu=_sim_url_norm(CFG.get("sim_pick_url"))if sim_pick_active()else ""
+	run_ok=bool(CFG.get("sim_on"))and bool(SIM.get("ok"))and now-float(SIM.get("t")or 0)<5
+	rows=[]
+	for x in sim_found():
+		u=_sim_u(x)
+		if u==SIM_TUN_URL:
+			continue
+		rows.append({"ip":x["ip"],"port":x["port"],"name":x.get("name")or "Simulator","host":x.get("host")or "",
+					 "version":x.get("version")or "","direct":u,"tunnel":tun_on and u==tu_})
+	if tun_on and not te:
+		rows.append({"ip":"127.0.0.1","port":18765,"name":ti.get("name")or "Simulator","host":_host_clean(ti.get("host"))or TUN.get("peer")or "",
+					 "version":ti.get("version")or "","direct":"","tunnel":True})
+	if _sim_url_norm(CFG.get("sim_url"))and not any(r["direct"]==cur or(cur==SIM_TUN_URL and r["tunnel"])for r in rows):
+		ip,port=_url_hp(cur);i_=SIM.get("info")or{}
+		rows.append({"ip":ip,"port":port,"name":(i_.get("name")if run_ok and isinstance(i_,dict)else "")or "Simulator","host":"",
+					 "version":"","direct":""if cur==SIM_TUN_URL else cur,"tunnel":cur==SIM_TUN_URL,"addr":True})
+	for r in rows:
+		r["cur"]=bool(cur)and(cur==r["direct"]or(cur==SIM_TUN_URL and r["tunnel"]))
+		r["way"]=("tunnel"if cur==SIM_TUN_URL else "direct")if r["cur"]else ""
+		r["pick"]=r["cur"]and bool(pu)
+		q_=SIMREACH.get(r["direct"])if r["direct"]else None
+		r["state"]=("run"if r["cur"]and run_ok else "ok"if r["direct"]and sim_direct_ok(r["direct"])else
+					  "tunnel"if r["tunnel"]and tun_on else
+					  "check"if r["direct"]and not r["cur"]and(not q_ or now-q_["t"]>SIM_REACH_OK)else "off")
+	order={"run":0,"ok":1,"tunnel":2,"check":3,"off":4}
+	return sorted(rows,key=lambda r:(not r["cur"],order[r["state"]],str(r["name"]).lower(),r["ip"],r["port"]))
+
+
+def sim_pick_info(rows=True):
 	""
 	a_=sim_pick_active()
-	return{"url":_sim_url_norm(CFG.get("sim_pick_url"))if a_ else "","tunnel":SIM_TUN_URL,
-			"tunnel_active":bool(tunnel_active()),"peer":TUN.get("peer")or "",
-			"can_release":_sim_url_norm(CFG.get("sim_url"))==SIM_TUN_URL and bool(sim_release_targets())}
+	d={"url":_sim_url_norm(CFG.get("sim_pick_url"))if a_ else "","tunnel":SIM_TUN_URL,
+		 "tunnel_active":bool(tunnel_active()),"peer":TUN.get("peer")or "",
+		 "can_release":bool(_sim_url_norm(CFG.get("sim_url")))and bool(sim_release_targets())}
+	if rows:
+		sim_reach_kick()
+		d["rows"]=sim_pick_rows()
+	return d
 
 
 
@@ -114853,11 +115113,7 @@ def simwahl_tk_build(app, parent):
 
 	def use(x):
 		def go():
-			if tunnel_active()and x["ip"]==TUN.get("peer"):
-				TUN["prev_url"]=CFG["tunnel_prev_url"]=f"http://{x['ip']}:{x['port']}";CFG["sim_url"]=SIM_TUN_URL
-			else:
-				CFG["sim_url"]=f"http://{x['ip']}:{x['port']}"
-			sim_pick_set(CFG["sim_url"],"window");save_settings()
+			sim_pick_use(x["ip"],x["port"],"window");save_settings()
 			log_event("sys",f"Simulator address set to {CFG['sim_url']} (window)")
 			_sim_reopen()
 		threading.Thread(target=go,daemon=True).start();SIG["s"]=None
@@ -114873,7 +115129,7 @@ def simwahl_tk_build(app, parent):
 		try:
 			if not box.winfo_exists():
 				return
-			F=sim_found();P=sim_pick_info();cur_=_sim_url_norm(sim_base())
+			F=sim_found();P=sim_pick_info(False);cur_=_sim_url_norm(sim_base())
 			if cur_==SIM_TUN_URL and not any(f"http://{x['ip']}:{x['port']}"==SIM_TUN_URL for x in F):
 				F=[{"ip":"127.0.0.1","port":18765,"name":(SIM.get("info")or{}).get("name")or "Simulator"}]+F
 			sig=json.dumps([[x["ip"],x["port"],x.get("name")]for x in F]+[cur_,P["url"],P["can_release"],P["tunnel_active"]])
@@ -114949,7 +115205,86 @@ for _L in ("fr", "it", "rm"):
 		HELP_X[_L]=_help_simwahl(HELP_X[_L],_L)
 
 
+
+
+
+
+
+
+
+
+_HX_SIMPOP = _zd('639zzzzzzzzzzzzzh_sim_wahl/HX_SIMPOP', _zd_hx_en((
+	'sp-title',
+	'sp-tap',
+	'sp-used',
+	'sp-direct',
+	'sp-run',
+	'sp-ok',
+	'sp-tun',
+	'sp-check',
+	'sp-off',
+	'sp-all',
+)))
+_EN_SIMPOP = {'sp-title': 'Choose the simulator', 'sp-tap': 'Tap a simulator to use it.', 'sp-used': 'in use', 'sp-direct': 'direct',
+			  'sp-run': 'running', 'sp-ok': 'reachable', 'sp-tun': 'only through the tunnel', 'sp-check': 'checking …',
+			  'sp-off': 'not reachable', 'sp-all': 'All connection settings ›'}
+hx_register(_HX_SIMPOP)
+for _k, _v in _EN_SIMPOP.items():
+	EN_SHOW.setdefault(_k,_v)
+
+SIMPOP_JS = _zd('639zzzzzzzzzzzzzh_sim_wahl/SIMPOP_JS', "")
+if "</body>" in SIM_PAGE and "mwSimPick" not in SIM_PAGE:
+	SIM_PAGE=SIM_PAGE.replace("</body>",SIMPOP_JS.replace("/*SPDE*/{}",json.dumps({k:v[0]for k,v in _HX_SIMPOP.items()},ensure_ascii=False))
+								.replace("/*SPEN*/{}",json.dumps(_EN_SIMPOP,ensure_ascii=False))+"</body>",1)
+
+_HELP_SIMPOP = {
+	"de": '<li><b>🖥 Simulator wählen (ab MoveEye 5.18.0):</b> Reiter Sim → «Verbindung» öffnet zuerst ein kleines Fenster mit allen gefundenen '
+		  'Simulatoren (Name, PC, Version, Zustand: läuft / erreichbar / nur über Tunnel / nicht erreichbar). Antippen = verwenden, beim '
+		  'gewählten «Freigeben»; unten «Alle Verbindungs-Einstellungen ›». Kommt ein Simulator direkt und über den Tunnel, ist er eine Zeile. '
+		  'Den Weg wählt MoveEye selbst: direkt, wenn er dort antwortet, sonst über den Tunnel – der gewählte Simulator bleibt.</li>',
+	"en": '<li><b>🖥 Choose the simulator (from MoveEye 5.18.0):</b> tab Sim → «Connection» first opens a small window with all simulators found '
+		  '(name, PC, version, state: running / reachable / only through the tunnel / not reachable). Tap = use, on the chosen one «Release»; '
+		  'below «All connection settings ›». A simulator that comes directly and through the tunnel is one row. MoveEye picks the way itself: '
+		  'directly when it answers there, else through the tunnel – the chosen simulator stays.</li>',
+	"fr": '<li><b>🖥 Choisir le simulateur (dès MoveEye 5.18.0) :</b> onglet Sim → « Connexion » ouvre d’abord une petite fenêtre avec tous les '
+		  'simulateurs trouvés (nom, PC, version, état : en marche / joignable / seulement par le tunnel / injoignable). Toucher = utiliser, sur '
+		  'celui choisi « Libérer » ; en bas « Tous les réglages de connexion › ». Un simulateur qui vient en direct et par le tunnel est une '
+		  'seule ligne. MoveEye choisit lui-même le chemin : en direct s’il y répond, sinon par le tunnel – le simulateur choisi reste.</li>',
+	"it": '<li><b>🖥 Scegli il simulatore (da MoveEye 5.18.0):</b> scheda Sim → «Connessione» apre prima una piccola finestra con tutti i '
+		  'simulatori trovati (nome, PC, versione, stato: in funzione / raggiungibile / solo tramite tunnel / non raggiungibile). Tocca = usa, '
+		  'su quello scelto «Rilascia»; in basso «Tutte le impostazioni di connessione ›». Un simulatore che arriva diretto e tramite il tunnel '
+		  'è una sola riga. MoveEye sceglie da sé la via: diretta se lì risponde, altrimenti tramite il tunnel – il simulatore scelto resta.</li>',
+	"rm": '<li><b>🖥 Tscherner il simulatur (a partir da MoveEye 5.18.0):</b> register Sim → «Connexiun» avra l’emprim ina pitschna fanestra cun '
+		  'tut ils simulaturs chattads (num, PC, versiun, stadi: en funcziun / cuntanschibel / mo tras il tunnel / betg cuntanschibel). Tutgar = '
+		  'duvrar, sin quel tschernì «Liberar»; giudim «Tut ils parameters da la connexiun ›». In simulatur che vegn direct e tras il tunnel è '
+		  'ina suletta lingia. MoveEye tscherna sez la via: direct, sch’el respunda là, uschiglio tras il tunnel – il simulatur tschernì resta.</li>',
+}
+
+
+def _help_simpop(doc, lang):
+	i=doc.find('<section id="simview"')
+	if i<0 or _HELP_SIMPOP[lang][:40]in doc:
+		return doc
+	j=doc.find("</ul></section>",i)
+	return doc[:j]+_HELP_SIMPOP[lang]+doc[j:]if j>0 else doc
+
+
+_hp_en_simpop = HELP_PAGE.find('<div lang="en">')
+if _hp_en_simpop > 0:
+	HELP_PAGE=_help_simpop(HELP_PAGE[:_hp_en_simpop],"de")+_help_simpop(HELP_PAGE[_hp_en_simpop:],"en")
+for _L in ("fr", "it", "rm"):
+	if HELP_X.get(_L):
+		HELP_X[_L]=_help_simpop(HELP_X[_L],_L)
+
+
 simwahl_selftest = _zd_fn('639zzzzzzzzzzzzzh_sim_wahl/simwahl_selftest()')
+
+
+
+
+
+
+
 
 
 

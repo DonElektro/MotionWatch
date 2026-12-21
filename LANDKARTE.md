@@ -867,13 +867,13 @@ KI-Modell laden und herunterladen.
 - genutzt von: 9 Teilen
 - Themen (CI): erkennung, programm
 
-### `180_ki_tierarten_helfer_tunnel.py` · 1065 Zeilen
+### `180_ki_tierarten_helfer_tunnel.py` · 1066 Zeilen
 Tierarten, Alarm-Rückblick, KI-Rechenhilfe, KI-Prüfung, Tunnel, AIDetector.
 - Einstieg (Kopf): AIDetector (detect), species_for(), tunnel_start(), helper_server_start()
 - Funktionen: `species_dir`, `species_models`, `species_load`, `species_classify`, `species_update`, `species_for`, `species_install`, `_atr_file`, `alarm_tracks_load`, `_atr_save`, `alarm_track_sample`, `alarm_track_begin`, `alarm_tracks_list`, `helper_target`, `helper_ready`, `_helper_post`, `helper_detect`, `helper_tick`, `helper_state`, `_iou`, `_dset_detect`, `dset_run`, `dset_zip`, `dset_state`, `tunnel_code`, `tunnel_active`, `_tun_pipe`, `_tun_take`, `_tun_instance_ok`, `tunnel_flush`, `tunnel_start`, `_tun_reclaim`, `tunnel_state`, `_tun_direct_port`, `_helper_own_key`, `_helper_net`, `helper_model_name`, `helper_run`, `helper_server_start`
 - Klassen: `AIDetector` (3 Methoden)
 - wird überschrieben von: `AIDetector.detect` → 639zz, 639zzz; `AIDetector.infer` → 639zw; `helper_server_start` → 639zzzzzzzu; `species_update` → 552; `tunnel_start` → 639zzzzzzzu
-- nutzt: 195_ki_eigenes_modell (own_ai_detect, own_ai_load, own_ai_name, own_ai_paths …); 290_simulator_verbindung (_sim_get, servo_half, sim_base, sim_eco_now); 170_ki_personen (_short_net_err, ai_model_download, ai_model_paths); 418z_ki_zoom_weit (ai_unscale, ai_view, ai_zoom_run); 105_akku_sparen (batt_save_ai_k); 190_relais_wetter_tracker (iou); 210_demo (demo_ai); 411_nebel_daemmerung (fog_ai_input) · +2 Teile
+- nutzt: 195_ki_eigenes_modell (own_ai_detect, own_ai_load, own_ai_name, own_ai_paths …); 290_simulator_verbindung (_sim_get, servo_half, sim_base, sim_eco_now); 170_ki_personen (_short_net_err, ai_model_download, ai_model_paths); 418z_ki_zoom_weit (ai_unscale, ai_view, ai_zoom_run); 639zzzzzzzzzzzzzh_sim_wahl (sim_pick_active, sim_pick_route); 105_akku_sparen (batt_save_ai_k); 190_relais_wetter_tracker (iou); 210_demo (demo_ai) · +2 Teile
 - genutzt von: 22 Teilen
 - Themen (CI): alle (Kern)
 - Tests: Selbsttest `kopf_selftest` (583), `servo_typ_selftest` (639zzzzzzzzzzv)
@@ -1669,7 +1669,7 @@ Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, 
 - Entscheide (Kopf): Sim-Kompakt (Wunsch Besitzer 30.10.2026); Bild im Bild, Variante C des Besitzers (2.98.53)
 - Themen (CI): programm, simulator, web
 
-### `550_web_server.py` · 3428 Zeilen
+### `550_web_server.py` · 3425 Zeilen
 Web: der Server (alle Adressen).
 - Einstieg (Kopf): WebStream.start() (alle Adressen), ROUTE_HOOKS (spätere Teile hängen ihre Routen ein), web_serve(), web_make_server()
 - Entscheide (Kopf): Web-Wächter (Besitzer 01.12.2026, «zwei- bis dreimal nicht erreichbar»); Routen über die Liste ROUTE_HOOKS statt Hüllen (Phase 2, P8a)
@@ -4878,13 +4878,13 @@ Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen ein
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/sim_wahl_test.py` · Selbsttest `ruhig_selftest`
 
-### `639zzzzzzzzzzzzzh_sim_wahl.py` · 241 Zeilen
-Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» des Tunnel-Simulators (Besitzer 20.12.2026).
-- Einstieg (Kopf): sim_pick_set() (550 «use», 639zzzzzzzzzzzzzh Fenster), sim_pick_active() (180 _tun_reclaim / Tunnel-Aufbau, 300 sim_auto_adopt, 180 helper_tick), sim_release() (550 «release»), sim_pick_info() (340 sim_status «pick»), simwahl_tk_build() (570 Abschnitt Simulator)
-- Entscheide (Kopf): Wahl bleibt «Bis ich neu wähle oder er ~3 Min. ganz weg ist», «Freigeben = MoveEye nimmt sofort den anderen», Tunnel bleibt offen (Besitzer 20.12.2026, Codewort) – siehe unten wörtlich
-- Funktionen: `_sim_url_norm`, `sim_pick_set`, `_sim_pick_seen`, `sim_pick_active`, `sim_release_targets`, `_sim_reopen`, `sim_release`, `sim_pick_info`, `simwahl_tk_build`, `_help_simwahl`, `simwahl_selftest`
-- Einstellungen: `sim_pick_url`, `sim_pick_t`, `sim_pick_direct`
-- nutzt: 180_ki_tierarten_helfer_tunnel (tunnel_active); 290_simulator_verbindung (sim_base); 300_werkzeuge_simulator3d (sim_found)
+### `639zzzzzzzzzzzzzh_sim_wahl.py` · 667 Zeilen
+Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» (Besitzer 20.12.2026); Pop-up «Simulator wählen»,
+- Einstieg (Kopf): sim_pick_use() / sim_pick_way() (550 «use», Fenster, Freigeben), sim_pick_set(), sim_pick_active() (180 _tun_reclaim / Tunnel-Aufbau, 300 sim_auto_adopt, 180 helper_tick), sim_pick_route() (180 helper_tick, alle 10 s), sim_release() (550 «release»), sim_pick_info() / sim_pick_rows() (340 sim_status «pick»), simwahl_tk_build() (570 Abschnitt Simulator), SIMPOP_JS (Seite Sim, Pop-up), sim_reach_kick() (Faden «simreach» bei Bedarf: /info der gefundenen Simulatoren, höchstens alle 12 s)
+- Entscheide (Kopf): Wahl bleibt «Bis ich neu wähle oder er ~3 Min. ganz weg ist», «Freigeben = MoveEye nimmt sofort den anderen», Tunnel bleibt offen (Besitzer 20.12.2026, Codewort); Pop-up «Simulator wählen», nur Webseite, Weg automatisch (Besitzer 21.12.2026, Codewort 21:00) – siehe unten wörtlich
+- Funktionen: `_sim_url_norm`, `sim_pick_set`, `_sim_pick_seen`, `_sim_found_recent`, `sim_pick_active`, `_sim_pick_home`, `_url_hp`, `_sim_u`, `_tun_ident`, `_tun_entry`, `_tun_match_url`, `_sim_info_get`, `sim_direct_ok`, `sim_reach_kick`, `sim_pick_way`, `sim_pick_use`, `_sim_route_to`, `sim_pick_route`, `_sim_cur_is_tun`, `sim_release_targets`, `_sim_reopen`, `sim_release`, `sim_pick_rows`, `sim_pick_info`, `simwahl_tk_build`, `_help_simwahl`, `_help_simpop`, `simwahl_selftest`
+- Einstellungen: `sim_pick_url`, `sim_pick_t`, `sim_pick_direct`, `sim_pick_home`
+- nutzt: 300_werkzeuge_simulator3d (_host_clean, sim_found); 180_ki_tierarten_helfer_tunnel (tunnel_active); 290_simulator_verbindung (sim_base)
 - genutzt von: 5 Teilen
 - Themen (CI): programm, simulator
 - Tests: Selbsttest `simwahl_selftest`
