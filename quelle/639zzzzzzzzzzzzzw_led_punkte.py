@@ -1,7 +1,7 @@
 #@ MoveEye – Teil 639zzzzzzzzzzzzzw: Farbauswahl der LEDs mit Farbpunkt und Blinkmuster (Besitzer 21.12.2026, Variante B) – in den
 #@   21 Auswahlen «Farbe …» der Status-LED (led_col_*) und der Lade-LED (cled_col_*) steht vor dem Namen ein Punkt in der LED-Farbe
 #@   (LED_HEX), der so blinkt wie die echte LED in diesem Zustand, und daneben das Muster in Worten («1 Blitz alle 10 s», «atmet» …) –
-#@   auch wer Farben schlecht unterscheidet, sieht, was die LED tut. Nur Webseite (Pi-Fenster / Sim bleiben, Besitzer 14:23).
+#@   auch wer Farben schlecht unterscheidet, sieht, was die LED tut. Zuerst nur Webseite (Besitzer 14:23); ab 5.18.0 auch im Pi-Fenster (Teil 639zzzzzzzzzzzzzy, Auftrag 21.12.2026), Sim bleibt.
 #@   Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: web, hardware
 #@ Einstieg: _pf_ledpunkte() (PAGE_FILTERS), LPK_JS, LPK_MUSTER, lpk_tx()

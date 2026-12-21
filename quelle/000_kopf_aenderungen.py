@@ -663,6 +663,9 @@ Features
     Bauen zusätzlich in Fragen & Hilfe / Bauen & Teilen, Verweis Gehtest weg; Schutz-Werkzeuge ohne 4 Verweise; Sicherheits-Check
     zeigt auf Passwort & Benutzer. Pi-Bildschirm (VNC): mit Handy-Tastatur eine schmale Zeile, Sondertasten halbdurchsichtig über
     dem Bild, Zoom folgt dem Zeiger (gemerkt; quer füllt das Bild die Breite). Gästeseite in der Hülle ohne Einblenden (iPad).
+    Pi-Fenster zieht nach: Werkzeuge kompakt (🎓 und 🔍 rund, Ring wenn Experte an), LED-Farbauswahl mit blinkendem Punkt und
+    Muster, Stil «Apple» im Fenster (Farben, System-Schrift, Blöcke, iPhone-Schalter; Wahl auch im ☰); Live-Bild im Fenster blieb
+    schwarz (Fehler _v3_cam) behoben.
   * 5.17.0: Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt
     und Blinkmuster
   * 5.16.0: Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf

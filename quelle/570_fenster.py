@@ -9,6 +9,8 @@
 #@   ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t)
 #@   5.1.0 (Besitzer 16.12.2026, Codewort): Chip «📜 Ereignisprotokoll» und side_open weg; das alte ☰-Menü _view_menu bleibt vorerst
 #@   (enthält «Symbole» – leiste_test.py verlangt es; Rückfrage an den Besitzer)
+#@   5.18.0 (Auftrag Besitzer 21.12.2026): Listen THEME_HOOKS / TK_STYLE_HOOKS / TK_ENUM_HOOKS, tk_apple(); 🎓 / 🔍 rund (_rbtn); Apple-Zweige in
+#@   Toggle, Seg, _panel, _card, _paint_tabs (Klassisch unverändert) – Stil «Apple» in 639zzzzzzzzzzzzzy
 # ----------------------------------------------------------------------------
 # Desktop GUI (Tkinter) - optional, so --headless works without Tkinter/Pillow
 # ----------------------------------------------------------------------------
@@ -25,10 +27,17 @@ except ImportError as _e:
         Canvas = object
 
 C = dict(THEMES["dark"])
+# 5.18.0 (owner 21.12.2026): later parts change the colours of the window here (list, not a wrapper) - fn(), after the theme is set,
+# before 578 puts the red light on top (639zzzzzzzzzzzzzy: the style «Apple»)
+THEME_HOOKS = []
+TK_STYLE_HOOKS = []      # fn(app, ttk_style) - at the end of App._style (every build of the window)
+TK_ENUM_HOOKS = []       # fn(app, row, key, combobox) - after a choice (TEXTS «enum») is built; the row holds the combobox (pack side left / right)
 
 
 def apply_theme():
     C.clear(); C.update(THEMES.get(CFG.get("theme", "dark"), THEMES["dark"]))
+    for h in THEME_HOOKS:
+        h()
 
 
 def kind_colors():
@@ -551,6 +560,12 @@ def tk_icons():
     return "plain" if str(CFG.get("web_ui", {}).get("mw-icons", "")) == "plain" else "color"
 
 
+def tk_apple():
+    """5.18.0: the style «Apple» (web_ui mw-stil, the switch Einstellungen › Darstellung › Stil of the web pages, 639zzzzzzzzzzzzzv) -
+    the window follows it (639zzzzzzzzzzzzzy); «classic» = exactly as before"""
+    return str((CFG.get("web_ui") or {}).get("mw-stil", "")) == "apple"
+
+
 class Toggle(tk.Frame):
     """Clear on/off switch: blue pill with the knob on the right = ON, grey with knob left = OFF."""
     def __init__(self, parent, text, value, command):
@@ -567,6 +582,16 @@ class Toggle(tk.Frame):
 
     def _draw(self):
         c = self.cv; c.delete("all")
+        if tk_apple():                                    # 5.18.0 style «Apple»: the switch of the iPhone (green, 51 × 31, knob with a shadow)
+            col = C["grn"] if self.value else C["knob_off"]
+            c.config(width=51, height=31)
+            c.create_oval(0, 0, 31, 31, fill=col, outline=col); c.create_oval(20, 0, 51, 31, fill=col, outline=col)
+            c.create_rectangle(15, 0, 36, 31, fill=col, outline=col)
+            x = 35.5 if self.value else 15.5
+            c.create_oval(x - 13.5, 3.5, x + 13.5, 30.5, fill=App._mix(col, "#000000", 0.35), outline="")     # the shadow
+            c.create_oval(x - 13.5, 2, x + 13.5, 29, fill="#ffffff", outline="#ffffff")
+            self.lbl.config(fg=C["txt"])                  # (Apple: the label stays black / white, the switch says on / off)
+            return
         col = C["acc"] if self.value else C["knob_off"]
         c.create_oval(2, 2, 22, 22, fill=col, outline=col); c.create_oval(22, 2, 42, 22, fill=col, outline=col)
         c.create_rectangle(12, 2, 32, 22, fill=col, outline=col)
@@ -796,6 +821,11 @@ class Seg(tk.Frame):
             return
         self.value = value
         col = {"off": C["mut"], "on": C["grn"], "auto": C["acc"]}
+        if tk_apple():                                    # 5.18.0 style «Apple»: one segmented control - grey track, the chosen one lighter
+            self.config(bg=C["field"])
+            for m, l in self.btn.items():
+                l.config(bg=C.get("ap_sel", C["panel"]) if m == value else C["field"], fg=C["txt"] if m == value else C["mut"])
+            return
         for m, l in self.btn.items():
             l.config(bg=col[m] if m == value else C["field"], fg="#ffffff" if m == value else C["mut"])
 
@@ -1002,6 +1032,8 @@ class App:
         for opt, val in (("background", C["field"]), ("foreground", C["txt"]),
                          ("selectBackground", C["acc"]), ("selectForeground", "#ffffff")):
             self.root.option_add(f"*TCombobox*Listbox.{opt}", val)
+        for h in TK_STYLE_HOOKS:                         # 5.18.0: e.g. the style «Apple» (639zzzzzzzzzzzzzy)
+            h(self, s)
 
     def _badge(self, parent, text):
         return tk.Label(parent, text=text, bg=C["field"], fg=C["mut"], font=("DejaVu Sans", 9, "bold"),
@@ -1046,6 +1078,8 @@ class App:
             f.configure(height=y + rowh)
 
     def _panel(self, parent):
+        if tk_apple():                                    # 5.18.0 style «Apple»: a plain surface, no frame, more room
+            return tk.Frame(parent, bg=C["panel"], highlightthickness=0, padx=16, pady=12)
         return tk.Frame(parent, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"], padx=12, pady=10)
 
     def _tk_live_land(self, w=None, h=None):
@@ -1147,7 +1181,8 @@ class App:
         return b
 
     def _card(self, parent, title=None):
-        f = tk.Frame(parent, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"], padx=12, pady=10)
+        ap = tk_apple()                                   # 5.18.0 style «Apple»: a plain surface, no frame, more room
+        f = tk.Frame(parent, bg=C["panel"], highlightthickness=0 if ap else 1, highlightbackground=C["line"], padx=16 if ap else 12, pady=12 if ap else 10)
         if title:
             tk.Label(f, text=title.upper(), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 8, "bold"), anchor="w").pack(fill="x", pady=(0, 6))
         return f
@@ -1407,10 +1442,16 @@ class App:
         twinkle()
 
     def _paint_tabs(self):
+        ap = tk_apple()                                   # 5.18.0 style «Apple»: no filled box - the chosen tab in blue, the others grey
         for tid, b in getattr(self, "tab_btns", {}).items():
             on = tid == self.tab
-            b.config(bg=C["acc"] if on else C["panel"], fg="#ffffff" if on else C["txt"])
-            im = tk_icon(tid, "#ffffff" if on else C["txt"])     # 639zzzc: the same symbols as the web page (alpha masks, 639zzzd)
+            if ap:
+                fg = C["acc"] if on else C["mut"]
+                b.config(bg=b.master.cget("bg"), fg=fg)
+            else:
+                fg = "#ffffff" if on else C["txt"]
+                b.config(bg=C["acc"] if on else C["panel"], fg=fg)
+            im = tk_icon(tid, fg)     # 639zzzc: the same symbols as the web page (alpha masks, 639zzzd)
             if im is not None:
                 b.config(image=im)
 
@@ -1868,8 +1909,11 @@ class App:
         if tg is not None:
             tg.pack(side="right")
         sf = tk.Frame(bar, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"]); sf.pack(side="left", fill="x", expand=True, padx=(0, 8))
-        tk.Label(sf, text="⚲", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 11)).pack(side="left", padx=(8, 0))
         self.search_var = tk.StringVar()
+        # 5.18.0 (like the web page 5.17.0): 🔍 in a small round button (the field stays: the window has the room); a tap = into the field,
+        # with a word in it: empty it again
+        self._rbtn(sf, "🔍", lambda: (self.search_var.set("") if self.search_var.get() else None, se.focus_set()), tr("Search all settings"),
+                   size=28).pack(side="left", padx=(4, 0), pady=2)
         se = tk.Entry(sf, textvariable=self.search_var, bg=C["panel"], fg=C["txt"], insertbackground=C["txt"], relief="flat",
                       highlightthickness=0, font=("DejaVu Sans", 10))
         se.pack(side="left", fill="x", expand=True, padx=(6, 8), pady=6)
@@ -2547,9 +2591,16 @@ class App:
             ttk.Label(parent, text=tr(label) + std, style="Mut.TLabel", wraplength=330, justify="left").pack(anchor="w", pady=(8, 0))
             if kind == "enum":
                 pairs = text_choice_pairs(key); lab = dict(pairs); back = {l: c for c, l in pairs}
-                cb = ttk.Combobox(parent, values=[l for _c, l in pairs], state="readonly"); cb.set(lab.get(CFG[key], CFG[key])); cb.pack(fill="x", pady=(2, 0))
+                erow = tk.Frame(parent, bg=C["panel"]); erow.pack(fill="x", pady=(2, 0))      # 5.18.0: a row (TK_ENUM_HOOKS may add beside it)
+                cb = ttk.Combobox(erow, values=[l for _c, l in pairs], state="readonly"); cb.set(lab.get(CFG[key], CFG[key]))
                 cb.bind("<<ComboboxSelected>>", lambda e, k=key, c=cb, bk=back: (self.root.focus_set(), self._text_set(k, bk.get(c.get(), c.get()), err),
                                                                     self._schedule_rebuild() if k in TK_REBUILD_KEYS else None))
+                for h in TK_ENUM_HOOKS:                  # e.g. the LED colour dot + pattern (639zzzzzzzzzzzzzy)
+                    try:
+                        h(self, erow, key, cb)
+                    except Exception as e_:
+                        print("TK_ENUM_HOOKS:", e_)
+                cb.pack(side="left", fill="x", expand=True)
                 continue
             var = tk.StringVar(value="" if kind == "secret" else str(text_value(key)))
             row = ttk.Frame(parent); row.pack(fill="x", pady=(2, 0))
@@ -3178,12 +3229,29 @@ class App:
         if tab == "sim":                                    # the tab Simulator has only one view
             return None
         simple = page_simple(tab)
-        b = tk.Label(parent, text=tr("Simple") if simple else "🎓 " + tr("Expert"), font=("DejaVu Sans", 9, "bold"), padx=10, pady=5, cursor="hand2",
-                     bg=C["field"] if simple else C["acc"], fg=C["txt"] if simple else "#ffffff", highlightthickness=1, highlightbackground=C["line"])
-        b.bind("<Button-1>", lambda e: self._set_simple(not simple))
-        Tip(b, tr("Simple: only the important settings. «Expert» shows all of them."))
+        # 5.18.0 (like the web page 5.17.0, owner 21.12.2026 «Leiste kompakt»): only 🎓 in a small round button - strong with a blue
+        # ring = Expert on, faint = off (Simple); the state in the tip
+        b = self._rbtn(parent, "🎓", lambda: self._set_simple(not simple), tr("Expert") + ": " + (tr("off") if simple else tr("on")) + " – "
+                       + tr("Simple: only the important settings. «Expert» shows all of them."), on=not simple)
+        b._mw_text = tr("Expert") + ": " + (tr("off") if simple else tr("on"))       # (tests: the state in words, like aria-label on the web)
         self._mwbar_btn = b
         return b
+
+    def _rbtn(self, parent, text, cmd, tip, on=None, size=34):
+        """5.18.0: a small round symbol button (like the tools of the web page: 🎓, 🔍): on=True blue ring, on=False faint, None plain"""
+        try:
+            bg = parent.cget("bg") or C["bg"]
+        except Exception:
+            bg = C["bg"]
+        cv = tk.Canvas(parent, width=size, height=size, bg=bg, bd=0, highlightthickness=0, cursor="hand2")
+        fill = self._mix(C["panel"], C["acc"], 0.22) if on else (C["field"] if not tk_apple() else self._mix(C["panel"], C["txt"], 0.12))
+        ring, rw = (C["acc"], 2) if on else (C["line"], 0 if tk_apple() else 1)
+        cv.create_oval(1, 1, size - 2, size - 2, fill=fill, outline=ring if rw else fill, width=max(rw, 1))
+        cv.create_text(size / 2, size / 2, text=text, fill=C["mut"] if on is False else C["txt"], font=("DejaVu Sans", 12))
+        cv.bind("<Button-1>", lambda e: cmd())
+        Tip(cv, tip)
+        cv._mw_on = on
+        return cv
 
     def _set_icons(self, v):
         """639o: symbols «color» | «plain» - the same value as the web pages (web_ui mw-icons, so every device and the window agree)"""

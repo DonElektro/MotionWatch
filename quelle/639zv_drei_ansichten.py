@@ -6,6 +6,7 @@
 #@ Tests: werkzeuge/ansichten_test.py, werkzeuge/lupe_test.py, view3_selftest
 #@ Entscheide: Drei Kamera-Ansichten Kopf → Wärmebild → Weitwinkel mit Bild im Bild (Besitzer 07.11.2026); langes Drücken: das Loslassen
 #@   zählt nie als Klick, egal wie lange (Frist erst beim Loslassen, 4.90.0; Besitzer 14.12.2026 «Ja»)
+#@   5.18.0: Fehler behoben – ohne Weitwinkel-Kamera fehlte self._v3_cam, das Live-Bild im Fenster blieb schwarz (getattr)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (07.11.2026, «Drei Kamera-Ansichten»):
 #   * Ein Knopf «Ansicht» (Bild-Werkzeug auf der Live-Seite + Schnellschalter «view») schaltet das grosse Bild der Reihe nach:
@@ -516,7 +517,7 @@ def _v3_tk_update_video(self):
         if self.video is not None and self.video.winfo_exists():
             cam = view3_wide_cam(); cur = v3_cur(); pip = tkv()["pip3"] and cam is not None
             _v3_lease(self, cam if cam is not None and (cur == "wide" or pip) else None)
-            wide = _v3_wide_img(self, cam) if self._v3_cam is not None else None
+            wide = _v3_wide_img(self, cam) if getattr(self, "_v3_cam", None) is not None else None   # 5.18.0: before the first lease (no wide camera) the name was missing - the picture stayed black
             big, small = (wide if wide is not None else frame, frame) if cur == "wide" else (frame, wide)
             if not pip:
                 small = None

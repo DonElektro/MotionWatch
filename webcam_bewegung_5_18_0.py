@@ -30,6 +30,9 @@ Features
     Bauen zusätzlich in Fragen & Hilfe / Bauen & Teilen, Verweis Gehtest weg; Schutz-Werkzeuge ohne 4 Verweise; Sicherheits-Check
     zeigt auf Passwort & Benutzer. Pi-Bildschirm (VNC): mit Handy-Tastatur eine schmale Zeile, Sondertasten halbdurchsichtig über
     dem Bild, Zoom folgt dem Zeiger (gemerkt; quer füllt das Bild die Breite). Gästeseite in der Hülle ohne Einblenden (iPad).
+    Pi-Fenster zieht nach: Werkzeuge kompakt (🎓 und 🔍 rund, Ring wenn Experte an), LED-Farbauswahl mit blinkendem Punkt und
+    Muster, Stil «Apple» im Fenster (Farben, System-Schrift, Blöcke, iPhone-Schalter; Wahl auch im ☰); Live-Bild im Fenster blieb
+    schwarz (Fehler _v3_cam) behoben.
   * 5.17.0: Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt
     und Blinkmuster
   * 5.16.0: Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf
@@ -296,7 +299,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "5e820a1032fe1a17e7e1afc64d4c132963ac672031dba692e7478b317e82d62b"
+ZD_SHA256 = "c231da0d77b2f00b9dc936a7ec0fb279c06cdaa687fca076e91dc70e6c370443"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -51536,8 +51539,15 @@ except ImportError as _e:
 C = dict(THEMES["dark"])
 
 
+THEME_HOOKS = []
+TK_STYLE_HOOKS = []
+TK_ENUM_HOOKS = []
+
+
 def apply_theme():
 	C.clear();C.update(THEMES.get(CFG.get("theme","dark"),THEMES["dark"]))
+	for h in THEME_HOOKS:
+		h()
 
 
 def kind_colors():
@@ -52060,6 +52070,12 @@ def tk_icons():
 	return "plain"if str(CFG.get("web_ui",{}).get("mw-icons",""))=="plain"else "color"
 
 
+def tk_apple():
+	"""
+"""
+	return str((CFG.get("web_ui")or{}).get("mw-stil",""))=="apple"
+
+
 class Toggle(tk.Frame):
 	""
 	def __init__(self,parent,text,value,command):
@@ -52076,6 +52092,16 @@ class Toggle(tk.Frame):
 
 	def _draw(self):
 		c=self.cv;c.delete("all")
+		if tk_apple():
+			col=C["grn"]if self.value else C["knob_off"]
+			c.config(width=51,height=31)
+			c.create_oval(0,0,31,31,fill=col,outline=col);c.create_oval(20,0,51,31,fill=col,outline=col)
+			c.create_rectangle(15,0,36,31,fill=col,outline=col)
+			x=35.5 if self.value else 15.5
+			c.create_oval(x-13.5,3.5,x+13.5,30.5,fill=App._mix(col,"#000000",0.35),outline="")
+			c.create_oval(x-13.5,2,x+13.5,29,fill="#ffffff",outline="#ffffff")
+			self.lbl.config(fg=C["txt"])
+			return
 		col=C["acc"]if self.value else C["knob_off"]
 		c.create_oval(2,2,22,22,fill=col,outline=col);c.create_oval(22,2,42,22,fill=col,outline=col)
 		c.create_rectangle(12,2,32,22,fill=col,outline=col)
@@ -52305,6 +52331,11 @@ class Seg(tk.Frame):
 			return
 		self.value=value
 		col={"off":C["mut"],"on":C["grn"],"auto":C["acc"]}
+		if tk_apple():
+			self.config(bg=C["field"])
+			for m,l in self.btn.items():
+				l.config(bg=C.get("ap_sel",C["panel"])if m==value else C["field"],fg=C["txt"]if m==value else C["mut"])
+			return
 		for m,l in self.btn.items():
 			l.config(bg=col[m]if m==value else C["field"],fg="#ffffff"if m==value else C["mut"])
 
@@ -52511,6 +52542,8 @@ class App:
 		for opt,val in(("background",C["field"]),("foreground",C["txt"]),
 						 ("selectBackground",C["acc"]),("selectForeground","#ffffff")):
 			self.root.option_add(f"*TCombobox*Listbox.{opt}",val)
+		for h in TK_STYLE_HOOKS:
+			h(self,s)
 
 	def _badge(self,parent,text):
 		return tk.Label(parent,text=text,bg=C["field"],fg=C["mut"],font=("DejaVu Sans",9,"bold"),
@@ -52555,6 +52588,8 @@ class App:
 			f.configure(height=y+rowh)
 
 	def _panel(self,parent):
+		if tk_apple():
+			return tk.Frame(parent,bg=C["panel"],highlightthickness=0,padx=16,pady=12)
 		return tk.Frame(parent,bg=C["panel"],highlightthickness=1,highlightbackground=C["line"],padx=12,pady=10)
 
 	def _tk_live_land(self,w=None,h=None):
@@ -52656,7 +52691,8 @@ class App:
 		return b
 
 	def _card(self,parent,title=None):
-		f=tk.Frame(parent,bg=C["panel"],highlightthickness=1,highlightbackground=C["line"],padx=12,pady=10)
+		ap=tk_apple()
+		f=tk.Frame(parent,bg=C["panel"],highlightthickness=0 if ap else 1,highlightbackground=C["line"],padx=16 if ap else 12,pady=12 if ap else 10)
 		if title:
 			tk.Label(f,text=title.upper(),bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",8,"bold"),anchor="w").pack(fill="x",pady=(0,6))
 		return f
@@ -52916,10 +52952,16 @@ class App:
 		twinkle()
 
 	def _paint_tabs(self):
+		ap=tk_apple()
 		for tid,b in getattr(self,"tab_btns",{}).items():
 			on=tid==self.tab
-			b.config(bg=C["acc"]if on else C["panel"],fg="#ffffff"if on else C["txt"])
-			im=tk_icon(tid,"#ffffff"if on else C["txt"])
+			if ap:
+				fg=C["acc"]if on else C["mut"]
+				b.config(bg=b.master.cget("bg"),fg=fg)
+			else:
+				fg="#ffffff"if on else C["txt"]
+				b.config(bg=C["acc"]if on else C["panel"],fg=fg)
+			im=tk_icon(tid,fg)
 			if im is not None:
 				b.config(image=im)
 
@@ -53377,8 +53419,11 @@ class App:
 		if tg is not None:
 			tg.pack(side="right")
 		sf=tk.Frame(bar,bg=C["panel"],highlightthickness=1,highlightbackground=C["line"]);sf.pack(side="left",fill="x",expand=True,padx=(0,8))
-		tk.Label(sf,text="⚲",bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",11)).pack(side="left",padx=(8,0))
 		self.search_var=tk.StringVar()
+
+
+		self._rbtn(sf,"🔍",lambda:(self.search_var.set("")if self.search_var.get()else None,se.focus_set()),tr("Search all settings"),
+				   size=28).pack(side="left",padx=(4,0),pady=2)
 		se=tk.Entry(sf,textvariable=self.search_var,bg=C["panel"],fg=C["txt"],insertbackground=C["txt"],relief="flat",
 					  highlightthickness=0,font=("DejaVu Sans",10))
 		se.pack(side="left",fill="x",expand=True,padx=(6,8),pady=6)
@@ -54056,9 +54101,16 @@ class App:
 			ttk.Label(parent,text=tr(label)+std,style="Mut.TLabel",wraplength=330,justify="left").pack(anchor="w",pady=(8,0))
 			if kind=="enum":
 				pairs=text_choice_pairs(key);lab=dict(pairs);back={l:c for c,l in pairs}
-				cb=ttk.Combobox(parent,values=[l for _c,l in pairs],state="readonly");cb.set(lab.get(CFG[key],CFG[key]));cb.pack(fill="x",pady=(2,0))
+				erow=tk.Frame(parent,bg=C["panel"]);erow.pack(fill="x",pady=(2,0))
+				cb=ttk.Combobox(erow,values=[l for _c,l in pairs],state="readonly");cb.set(lab.get(CFG[key],CFG[key]))
 				cb.bind("<<ComboboxSelected>>",lambda e,k=key,c=cb,bk=back:(self.root.focus_set(),self._text_set(k,bk.get(c.get(),c.get()),err),
 																	self._schedule_rebuild()if k in TK_REBUILD_KEYS else None))
+				for h in TK_ENUM_HOOKS:
+					try:
+						h(self,erow,key,cb)
+					except Exception as e_:
+						print("TK_ENUM_HOOKS:",e_)
+				cb.pack(side="left",fill="x",expand=True)
 				continue
 			var=tk.StringVar(value=""if kind=="secret"else str(text_value(key)))
 			row=ttk.Frame(parent);row.pack(fill="x",pady=(2,0))
@@ -54687,12 +54739,29 @@ class App:
 		if tab=="sim":
 			return None
 		simple=page_simple(tab)
-		b=tk.Label(parent,text=tr("Simple")if simple else "🎓 "+tr("Expert"),font=("DejaVu Sans",9,"bold"),padx=10,pady=5,cursor="hand2",
-					 bg=C["field"]if simple else C["acc"],fg=C["txt"]if simple else "#ffffff",highlightthickness=1,highlightbackground=C["line"])
-		b.bind("<Button-1>",lambda e:self._set_simple(not simple))
-		Tip(b,tr("Simple: only the important settings. «Expert» shows all of them."))
+
+
+		b=self._rbtn(parent,"🎓",lambda:self._set_simple(not simple),tr("Expert")+": "+(tr("off")if simple else tr("on"))+" – "
+					   +tr("Simple: only the important settings. «Expert» shows all of them."),on=not simple)
+		b._mw_text=tr("Expert")+": "+(tr("off")if simple else tr("on"))
 		self._mwbar_btn=b
 		return b
+
+	def _rbtn(self,parent,text,cmd,tip,on=None,size=34):
+		""
+		try:
+			bg=parent.cget("bg")or C["bg"]
+		except Exception:
+			bg=C["bg"]
+		cv=tk.Canvas(parent,width=size,height=size,bg=bg,bd=0,highlightthickness=0,cursor="hand2")
+		fill=self._mix(C["panel"],C["acc"],0.22)if on else(C["field"]if not tk_apple()else self._mix(C["panel"],C["txt"],0.12))
+		ring,rw=(C["acc"],2)if on else(C["line"],0 if tk_apple()else 1)
+		cv.create_oval(1,1,size-2,size-2,fill=fill,outline=ring if rw else fill,width=max(rw,1))
+		cv.create_text(size/2,size/2,text=text,fill=C["mut"]if on is False else C["txt"],font=("DejaVu Sans",12))
+		cv.bind("<Button-1>",lambda e:cmd())
+		Tip(cv,tip)
+		cv._mw_on=on
+		return cv
 
 	def _set_icons(self,v):
 		""
@@ -73490,6 +73559,7 @@ KOPF_CHIPS = {
 	"b-relay": ("🔌", "other"), "b-health": ("🩺", "other"), "b-update": ("⬆", "other"),
 }
 KOPF_CHIP_ALIAS = {"b_objects": "b-obj", "b_patrol": "b-pat", "b_relays": "b-relay"}
+KOPF_GEN_HOOKS = []
 KOPF_PANELS = {
 	"controls": "🎮", "simctl": "🧪", "sidebar": "⚙", "protect": "⛺", "tune": "🎯", "health": "🩺", "system": "🖥", "log": "📜",
 	"wifi": "📶", "source": "🎞", "schedule": "🗓", "relayset": "🔌", "report": "🌙", "guest": "👋", "batt": "🔋", "walktest": "🚶",
@@ -73795,6 +73865,11 @@ def _kopf_view_menu(self, x=None, y=None):
 		page.append(("◫",tr("View of the live page …"),self._tkv_dialog))
 	h3(mn["page"]);rows(page)
 	gen=[("◐",tr("Light / dark / red light"),self.toggle_theme),("◉",tr("Show all"),self.show_all)]
+	for h_ in KOPF_GEN_HOOKS:
+		try:
+			gen.append(h_(self))
+		except Exception as e_:
+			print("KOPF_GEN_HOOKS:",e_)
 	if callable(getattr(self,"_rest_row",None)):
 		try:
 			gen.append(self._rest_row())
@@ -79987,7 +80062,7 @@ def _v3_tk_update_video(self):
 		if self.video is not None and self.video.winfo_exists():
 			cam=view3_wide_cam();cur=v3_cur();pip=tkv()["pip3"]and cam is not None
 			_v3_lease(self,cam if cam is not None and(cur=="wide"or pip)else None)
-			wide=_v3_wide_img(self,cam)if self._v3_cam is not None else None
+			wide=_v3_wide_img(self,cam)if getattr(self,"_v3_cam",None)is not None else None
 			big,small=(wide if wide is not None else frame,frame)if cur=="wide"else(frame,wide)
 			if not pip:
 				small=None
@@ -94740,6 +94815,11 @@ def _ms_tk_rows(self, inner, tab, groups):
 		return True
 	self._ms_cur=None
 	self._ms_groups=allg
+	self._ms_tab=tab
+	if tk_apple()and tab!="sim":
+		lab={k:l for k,_h,l,_s in NAV_ITEMS}.get(tab,"")
+		if lab:
+			tk.Label(inner,text=tr(lab),bg=C["bg"],fg=C["txt"],font=("DejaVu Sans",22,"bold"),anchor="w").pack(fill="x",padx=4,pady=(0,4))
 	self._ms_box=tk.Frame(inner,bg=C["bg"]);self._ms_box.pack(fill="x")
 	self._ms_fill("")
 	self._ms_tick()
@@ -94753,6 +94833,11 @@ def _ms_fill(self, q):
 		w.destroy()
 	self._ms_rows=[]
 	q=(q or "").strip().lower()
+
+
+	ap=tk_apple()
+	brk=(globals().get("ST_BREAKS")or{}).get(getattr(self,"_ms_tab","settings"),[])if ap else[]
+	nblk=0
 	for gid,name,secs in self._ms_groups:
 		hit=[]
 		for sec in secs:
@@ -94763,23 +94848,42 @@ def _ms_fill(self, q):
 			continue
 
 
-		card=tk.Frame(box,bg=C["panel"],highlightthickness=1,highlightbackground=C["line"]);card.pack(fill="x",pady=(6,0))
-		hd=tk.Frame(card,bg=C["panel"],padx=10,pady=6);hd.pack(fill="x")
-		tk.Label(hd,text=MS_TK_GIC.get(gid)or TK_GROUP_ICONS.get(gid,"•"),bg=C["panel"],fg=C["mut"]if tk_icons()=="plain"else C["acc"],font=("DejaVu Sans",13),
-				 width=2).pack(side="left")
-		tx=tk.Frame(hd,bg=C["panel"]);tx.pack(side="left",fill="x",expand=True,padx=(6,0))
-		tk.Label(tx,text=tr(name),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",11,"bold"),anchor="w").pack(fill="x")
+		if ap:
+			new=nblk==0 or name in brk or tr(name)in[tr(x)for x in brk]
+			if not new:
+				hl=tk.Frame(box,bg=C["panel"]);hl.pack(fill="x")
+				tk.Frame(hl,bg=C["line"],height=1).pack(fill="x",padx=(58,0))
+			card=tk.Frame(box,bg=C["panel"],highlightthickness=0);card.pack(fill="x",pady=((4 if nblk==0 else 22)if new else 0,0))
+			nblk+=1
+		else:
+			card=tk.Frame(box,bg=C["panel"],highlightthickness=1,highlightbackground=C["line"]);card.pack(fill="x",pady=(6,0))
+		hd=tk.Frame(card,bg=C["panel"],padx=12 if ap else 10,pady=9 if ap else 6);hd.pack(fill="x")
+		gsym=MS_TK_GIC.get(gid)or TK_GROUP_ICONS.get(gid,"•")
+		if ap:
+			tk.Label(hd,text=gsym,bg=C.get("ap_ic",C["field"]),fg=C["mut"]if tk_icons()=="plain"else C["acc"],font=("DejaVu Sans",13),
+					 width=2,padx=3,pady=2).pack(side="left")
+		else:
+			tk.Label(hd,text=gsym,bg=C["panel"],fg=C["mut"]if tk_icons()=="plain"else C["acc"],font=("DejaVu Sans",13),
+					 width=2).pack(side="left")
+		tx=tk.Frame(hd,bg=C["panel"]);tx.pack(side="left",fill="x",expand=True,padx=(12 if ap else 6,0))
+		tk.Label(tx,text=tr(name),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",12)if ap else("DejaVu Sans",11,"bold"),anchor="w").pack(fill="x")
 		first=[ms_tk_title(x)for x in secs[:3]]
-		tk.Label(tx,text=", ".join(first)+(" …"if len(secs)>3 else ""),bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",8),
+		tk.Label(tx,text=", ".join(first)+(" …"if len(secs)>3 else ""),bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",9 if ap else 8),
 				 anchor="w").pack(fill="x")
 		for n,sec in enumerate(hit):
-			tk.Frame(card,bg=C["line"],height=1).pack(fill="x")
-			r=tk.Frame(card,bg=C["panel"],cursor="hand2",padx=10,pady=8);r.pack(fill="x")
-			ic=tk.Label(r,text=TK_SUB_ICONS.get(sec,"•"),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",12),width=2,cursor="hand2")
-			ar=tk.Label(r,text="›",bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",13),cursor="hand2")
-			st=tk.Label(r,text="",bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",9),cursor="hand2")
-			tl=tk.Label(r,text=ms_tk_title(sec),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",10,"bold"),anchor="w",cursor="hand2")
-			ic.pack(side="left");ar.pack(side="right");st.pack(side="right",padx=(6,6));tl.pack(side="left",fill="x",expand=True,padx=(6,0))
+			tk.Frame(card,bg=C["line"],height=1).pack(fill="x",padx=(58,0)if ap else 0)
+			r=tk.Frame(card,bg=C["panel"],cursor="hand2",padx=12 if ap else 10,pady=7 if ap else 8);r.pack(fill="x",padx=(24,0)if ap else 0)
+			if ap:
+				ic=tk.Label(r,text=TK_SUB_ICONS.get(sec,"•"),bg=C.get("ap_ic",C["field"]),fg=C["txt"],font=("DejaVu Sans",11),width=2,padx=2,
+							  pady=1,cursor="hand2")
+				ar=tk.Label(r,text="›",bg=C["panel"],fg=C.get("ap_chev",C["mut"]),font=("DejaVu Sans",16,"bold"),cursor="hand2")
+			else:
+				ic=tk.Label(r,text=TK_SUB_ICONS.get(sec,"•"),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",12),width=2,cursor="hand2")
+				ar=tk.Label(r,text="›",bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",13),cursor="hand2")
+			st=tk.Label(r,text="",bg=C["panel"],fg=C["mut"],font=("DejaVu Sans",10 if ap else 9),cursor="hand2")
+			tl=tk.Label(r,text=ms_tk_title(sec),bg=C["panel"],fg=C["txt"],font=("DejaVu Sans",11)if ap else("DejaVu Sans",10,"bold"),anchor="w",
+						  cursor="hand2")
+			ic.pack(side="left");ar.pack(side="right");st.pack(side="right",padx=(6,6));tl.pack(side="left",fill="x",expand=True,padx=(12 if ap else 6,0))
 			for w_ in(r,ic,ar,st,tl):
 				w_.bind("<Button-1>",lambda e,s=sec:self._ms_go(s))
 			self._ms_rows.append((sec,st))
@@ -94794,7 +94898,7 @@ def _ms_paint(self):
 			if not st.winfo_exists():
 				continue
 			txt,lv=ms_tk_state(sec)
-			col={"on":C["grn"],"warn":C["yel"],"bad":C["red"]}.get(lv,C["mut"])
+			col={"on":C["mut"]if tk_apple()else C["grn"],"warn":C["yel"],"bad":C["red"]}.get(lv,C["mut"])
 			if st.cget("text")!=txt or st.cget("fg")!=col:
 				st.config(text=txt,fg=col)
 		except Exception:
@@ -116802,6 +116906,7 @@ SELFTEST_EXTRA.append(("«Unterwegs» order (639zzzzzzzzzzzzzu)", mo_selftest))
 
 
 
+
 ST_PAGES = ("WEB_PAGE", "MORE_PAGE", "REC_PAGE", "TL_PAGE", "DIARY_PAGE", "MSG_PAGE", "LOG_PAGE", "CAMS_PAGE", "ZONES_PAGE", "SIM_PAGE",
 			"TOOLS_PAGE")
 
@@ -117019,6 +117124,245 @@ SELFTEST_EXTRA.append(("LED colour dots (639zzzzzzzzzzzzzw)", lpk_selftest))
 
 SPS_PY = _zd('639zzzzzzzzzzzzzx_spielen_sim/SPS_PY', "")
 zd_exec(SPS_PY and "\n" * 25 + SPS_PY, "639zzzzzzzzzzzzzx_spielen_sim.py")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TK_AP = {
+	"dark": {"bg": "#000000", "panel": "#1c1c1e", "line": "#38383a", "txt": "#ffffff", "mut": "#8e8e93", "acc": "#0a84ff", "red": "#ff453a",
+			 "grn": "#30d158", "yel": "#ffd60a", "blu": "#0a84ff", "org": "#ff9f0a", "pur": "#bf5af2", "field": "#2c2c2e", "knob_off": "#39393d",
+			 "badge_red_bg": "#2a1512", "ap_ic": "#2c2c2e", "ap_chev": "#5b5b60", "ap_sel": "#636366"},
+	"light": {"bg": "#f2f2f7", "panel": "#ffffff", "line": "#c6c6c8", "txt": "#000000", "mut": "#6c6c70", "acc": "#007aff", "red": "#ff3b30",
+			  "grn": "#34c759", "yel": "#a37700", "blu": "#007aff", "org": "#c96a00", "pur": "#af52de", "field": "#e9e9eb", "knob_off": "#e9e9ea",
+			  "badge_red_bg": "#ffecec", "ap_ic": "#e5e5ea", "ap_chev": "#c4c4c7", "ap_sel": "#ffffff"},
+}
+
+TK_AP_FONTS = ("SF Pro Text", "SF Pro Display", "Inter", "Piboto", "PibotoLt", "Roboto", "Noto Sans", "Cantarell", "Ubuntu", "Helvetica Neue",
+			   "Helvetica", "Arial", "Liberation Sans")
+_AP = {"fam": None}
+
+
+def _ap_theme():
+	""
+	if tk_apple():
+		C.update(TK_AP["light"if CFG.get("theme")=="light"else "dark"])
+
+
+THEME_HOOKS.append(_ap_theme)
+
+
+def _ap_family(root):
+	if _AP["fam"]is None:
+		fam="DejaVu Sans"
+		try:
+			from tkinter import font as _tkf
+			have={f.lower():f for f in _tkf.families(root)}
+			fam=next((have[f.lower()]for f in TK_AP_FONTS if f.lower()in have),"DejaVu Sans")
+		except Exception:
+			pass
+		_AP["fam"]=fam
+	return _AP["fam"]
+
+
+def _ap_font(root, spec):
+	""
+	try:
+		parts=list(root.tk.splitlist(spec))if isinstance(spec,str)else list(spec)
+	except Exception:
+		return None
+	if not parts or str(parts[0])!="DejaVu Sans":
+		return None
+	fam=_ap_family(root)
+	if fam=="DejaVu Sans":
+		return None
+	return tuple([fam]+parts[1:])
+
+
+def _ap_map(e):
+	""
+	w=e.widget
+	if not isinstance(w,tk.Misc)or getattr(w,"_ap_done",False)or not tk_apple():
+		return
+	try:
+		w._ap_done=True
+		keys=w.keys()
+		if "font"in keys and w.winfo_class()not in("TLabel","TButton","TEntry","TCombobox","TCheckbutton","TRadiobutton"):
+			f=_ap_font(w,w.cget("font"))
+			if f:
+				w.config(font=f)
+		if "highlightthickness"in keys and w.winfo_class()in("Frame","Label","Canvas")and str(w.cget("highlightthickness"))=="1" \
+				and str(w.cget("highlightbackground")).lower()==str(C["line"]).lower():
+			w.config(highlightthickness=0)
+	except(tk.TclError,AttributeError):
+		pass
+
+
+def _ap_style(app, s):
+	""
+	on=tk_apple()
+	app._ap_last=on
+	if not getattr(app,"_ap_watch",False):
+		app._ap_watch=True
+
+		def watch():
+			try:
+				if tk_apple()!=getattr(app,"_ap_last",None):
+					app._schedule_rebuild()
+				app.root.after(2000,watch)
+			except Exception:
+				pass
+		app.root.after(2000,watch)
+	if not getattr(app.root,"_ap_bound",False):
+		app.root._ap_bound=True
+		app.root.bind_all("<Map>",_ap_map,add="+")
+	if not on:
+		return
+	fam=_ap_family(app.root)
+	s.configure(".",font=(fam,10))
+	for st,spec in(("Mut.TLabel",(fam,9)),("Head.TLabel",(fam,9,"bold")),("Bold.TLabel",(fam,12,"bold")),("Title.TLabel",(fam,16,"bold")),
+					 ("Sub.TLabel",(fam,9)),("Stat.TLabel",(fam,17,"bold"))):
+		s.configure(st,font=spec)
+	flat=lambda bg:dict(bordercolor=bg,lightcolor=bg,darkcolor=bg)
+	s.configure("TButton",background=C["acc"],foreground="#ffffff",font=(fam,10,"bold"),padding=(14,7),relief="flat",**flat(C["acc"]))
+	s.map("TButton",background=[("active",App._mix(C["acc"],"#ffffff",0.12))])
+	s.configure("Sec.TButton",background=C["field"],foreground=C["acc"],**flat(C["field"]))
+	s.map("Sec.TButton",background=[("active",App._mix(C["field"],C["txt"],0.08))])
+	s.configure("TCombobox",padding=(8,5),arrowcolor=C["mut"],background=C["field"],**flat(C["field"]))
+	s.configure("Vertical.TScrollbar",background=C["field"],troughcolor=C["bg"],arrowcolor=C["mut"],relief="flat",**flat(C["field"]))
+	s.configure("TProgressbar",troughcolor=C["field"],thickness=5,**flat(C["field"]))
+	for nm in("Wind.Horizontal.TProgressbar","CpuG.Horizontal.TProgressbar","CpuY.Horizontal.TProgressbar","CpuR.Horizontal.TProgressbar"):
+		s.configure(nm,troughcolor=C["field"],**flat(C["field"]))
+	s.configure("Horizontal.TScale",troughcolor=C["field"],**flat(C["field"]))
+
+
+TK_STYLE_HOOKS.append(_ap_style)
+
+
+
+def _ap_kopf_row(app):
+	""
+	def flip():
+		web_ui_update({"mw-stil":"classic"if tk_apple()else "apple"})
+		app._schedule_rebuild()
+	return("✨",tr("Style")+": "+tr("Apple"if tk_apple()else "Classic")+"  →  "+tr("Classic"if tk_apple()else "Apple"),flip)
+
+
+KOPF_GEN_HOOKS.append(_ap_kopf_row)
+
+
+
+def lpk_level(mu, t):
+	""
+	if mu=="breathe":
+		return 1-0.65*(1-math.cos(2*math.pi*((t%2.4)/2.4)))/2
+	per,on={"flash1_10":(10.0,((0,.03),)),"flash2":(3.0,((0,.05),(.10,.15))),"flash2_10":(10.0,((0,.05),(.10,.15))),
+			   "dot3":(3.0,((0,.04),)),"fast":(0.33,((0,.5),)),"alt":(1.0,((0,.5),))}.get(mu,(0,()))
+	if not per:
+		return 1.0
+	p=(t%per)/per
+	return 1.0 if any(a<=p<b for a,b in on)else(0.15 if mu in("fast","alt")else 0.45)
+
+
+def _lpk_tx(m):
+	v=LPK_TX.get(m)or[m]
+	i=("en","de","fr","it","rm").index(cur_lang())if cur_lang()in("en","de","fr","it","rm")else 0
+	return v[i]if i<len(v)and v[i]else v[0]
+
+
+def _lpk_tk_enum(app, row, key, cb):
+	""
+	mu=LPK_MUSTER.get(key)
+	if not mu:
+		return
+	bg=row.cget("bg")
+	cv=tk.Canvas(row,width=20,height=20,bg=bg,bd=0,highlightthickness=0)
+	cv.pack(side="left",padx=(0,8))
+	lab=tk.Label(row,text="",bg=bg,fg=C["mut"],font=("DejaVu Sans",9))
+	lab.pack(side="right",padx=(8,0))
+	back={l:c for c,l in text_choice_pairs(key)}
+	d={"cv":cv,"lab":lab,"mu":mu,"hex":"#888888","off":True,"last":None,"bg":bg}
+
+	def paint(_e=None):
+		v=back.get(cb.get(),CFG.get(key))
+		d["off"]=v=="off";d["hex"]=LED_HEX.get(v,"#888888");d["last"]=None
+		cv.delete("all")
+		if d["off"]:
+			cv.create_oval(3,3,17,17,outline=C["mut"],width=1.5)
+		else:
+			d["oval"]=cv.create_oval(2,2,18,18,fill=d["hex"],outline=App._mix(d["hex"],"#000000",0.4))
+		lab.config(text=""if d["off"]else "· "+_lpk_tx(mu))
+	paint()
+	cb.bind("<<ComboboxSelected>>",paint,add="+")
+	dots=app.__dict__.setdefault("_lpk_dots",[])
+	dots.append(d)
+	if not getattr(app,"_lpk_job",None):
+		def tick():
+			app._lpk_job=None
+			now=time.time()
+			for x in list(dots):
+				try:
+					if not x["cv"].winfo_exists():
+						dots.remove(x);continue
+					if x["off"]:
+						continue
+					col=App._mix(x["bg"],x["hex"],max(0.0,min(1.0,lpk_level(x["mu"],now))))
+					if col!=x["last"]:
+						x["cv"].itemconfig(x["oval"],fill=col);x["last"]=col
+				except(tk.TclError,KeyError):
+					dots.remove(x)
+			if dots:
+				app._lpk_job=app.root.after(60,tick)
+		app._lpk_job=app.root.after(60,tick)
+
+
+TK_ENUM_HOOKS.append(_lpk_tk_enum)
+
+
+tkap_selftest = _zd_fn('639zzzzzzzzzzzzzy_fenster_nachzug/tkap_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Pi window: style Apple, LED dots (639zzzzzzzzzzzzzy)", tkap_selftest))
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")
