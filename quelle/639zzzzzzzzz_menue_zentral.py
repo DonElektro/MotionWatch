@@ -484,8 +484,8 @@ ROUTE_HOOKS.append(_639zzzzzzzzz_routes)                  # Phase 2 (P8a): the w
 
 # ---- the settings page: the sub-sections, the cards; the «⚙ Einstellungen» link on the old pages -------------------------------------
 MZ_OLD_PAGES = {"/blinki": "#s=z%3Ablinki", "/blinki/steuern": "#s=z%3Absteuern", "/claude": "#s=z%3Aclaude", "/claude/kosten": "#s=z%3Acloud",
-                "/homepage": "#s=z%3Ahomepage", "/hp-selbst": "#s=z%3Ahomepage", "/morse": "#s=sec%3AMorse%20%26%20radio", "/radio": "?setting=radio_volume",
-                "/nacht": "#s=sec%3ASimulator", "/sim": "#s=sec%3ASimulator"}
+                "/homepage": "#s=z%3Ahomepage", "/hp-selbst": "#s=z%3Ahomepage", "/morse": "#s=sec%3AMorse%20%26%20radio", "/radio": "?setting=radio_volume"}
+# 21.12.2026 (owner, Runde 6): the settings «Simulator» are on the page Simulator only again - «/nacht» and «/sim» no longer link to Einstellungen
 
 
 # PAGE_FILTERS (P8b): früher Hülle um render_page

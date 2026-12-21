@@ -32,6 +32,10 @@ try:
                 pg.goto(base + "/settings#st-card", wait_until="domcontentloaded"); time.sleep(2.5)
                 pg.click("#st-card .fx-pick button[data-v=apple]"); time.sleep(1.5)
             pg.goto(base + "/settings", wait_until="domcontentloaded"); time.sleep(3)
+            try:                                               # 21.12.2026: im CI unter Last kamen die Punkte im Apple-Stil später (0 nach 3 s)
+                pg.wait_for_function("() => document.querySelectorAll('.lp-w > select[data-key]').length >= 21", timeout=20000)
+            except Exception:
+                pass
             n = pg.evaluate("() => document.querySelectorAll('.lp-w > select[data-key]').length")
             ok(n == 21, "%s: 21 Farbauswahlen mit Punkt (%d)" % (stil, n))
             z = pg.evaluate("""() => { const s = document.querySelector('select[data-key="cled_col_hi"]'), w = s.parentElement;
