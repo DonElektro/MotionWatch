@@ -9,11 +9,11 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 378 | 14 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 133 | 52 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 379 | 14 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 134 | 53 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 24 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 81 | 27 |
-| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 45 | 23 |
+| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 46 | 23 |
 | [push](#thema-push) – Meldungen / Push | 16 | 8 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 17 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 378 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 379 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -99,7 +99,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 
 Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen
 
-Teile (133):
+Teile (134):
 
 - `137_neuigkeiten.py` – «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster). · Einstieg: news_state(), news_seen(), news_href(), changes_doc() (die Änderungsliste, auch für 584)
 - `138_makeover_design.py` – Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole. · Einstieg: ev_icon(), makeover_head()
@@ -234,6 +234,7 @@ Teile (133):
 - `639zzzzz_akku_luecken.py` – Akku-Lücken Geekworm X1206 (Besitzer 21.11.2026) – Kälteschutz beim Laden (GPIO 16), «Trotzdem laden», Notladen unter 10 %, «Akku schonen» (80 %), ge… · Einstieg: _tcp_639zzzzz_akl() (TEXT_CHOICE_HOOKS), akl_release_nozip(), akl_now(), akl_load()
 - `639zzzzzzzzzzzza_vnc_web_novnc.py` – noVNC 1.7.0 als EIN Skript (VNC_NOVNC_JS) für die Seite «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb). · Einstieg: VNC_NOVNC_JS (Literal, kommt beim Bauen in die Zusatz-ZIP), VNC_NOVNC_SHA256, VNC_NOVNC_VER
 - `639zzzzzzzzzzzzb_vnc_web_rechte.py` – «🖥 Pi-Bildschirm (VNC)» – der Desktop des Pi im Browser (noVNC aus Teil 639zzzzzzzzzzzza) über eine WebSocket-Weiterleitung durch MoveEye zum lokalen… · Einstieg: _ra_639zzzzzzzzzzzzb_vnc() (ROLE_HOOKS), Programmtext in der ZIP (VNC_PY, zd_exec): _639zzzzzzzzzzzzb_routes() (ROUTE_H…
+- `639zzzzzzzzzzzzzv_stil_apple.py` – wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte · Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung & Sprac…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema web):
 
@@ -259,6 +260,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/animation_test.py` (Gruppe kern-2) – Animationen und CPU-Chip (Teil 639zzze - Chip im Live-Bild alle 2 s, auf nichts anderem, Kompass, atmender Punkt, Auge, aus bei «Bewegung r…
 - `werkzeuge/joystick_klappen_test.py` (Gruppe kern-2) – «🕹 Kopf steuern» in «Bedienung» für sich einklappbar (Teil 536 – Standard offen, gemerkt «mw-open:headctl», Schnellschalter / «Einstellunge…
 - `werkzeuge/schliessen_alle_test.py` (Gruppe kern-6) – Schliessen-Knopf überall (Besitzer 05.12.2026, Vollbild-Browser ohne Zurück; Teil 341): jede Adresse aus der App als Seite (Dateien in der…
+- `werkzeuge/stil_apple_test.py` (Gruppe kern-6) – Stil Klassisch / Apple (Teil 639zzzzzzzzzzzzzv, Besitzer 21.12.2026): nur Hauptseiten mit Reitern (Karte, Gästeseite klassisch), Klasse im…
 - `werkzeuge/claude_fuehrer_test.py` (Gruppe kern-7) – «Claude-Führer» 🤖 (Teil 639zzzzk_claude_zzz_fuehrer): Ersatz-Cloud (Anthropic, tool_use), nie das echte Internet: Lader / API nur Administr…
 - `werkzeuge/ruhemodus_test.py` (Gruppe kern-3) – «😴 Ruhemodus» (Teil 639zzzzzzzzzzr + 390 rest_tick): /api/rest 30 Min. / bis ich es beende / aus / ungültig, nur Administrator (Familie, oh…
 - `werkzeuge/controller_pi_test.py` (Gruppe kern-3) – «🎮 Game-Controller direkt am Pi» (Teil 639zzzzzzzzx) + «An PS5 durchreichen» (639zzzzzzzzxp: Kombi, UDP an lokalen Empfänger, Nummer ab ms,…
@@ -465,7 +467,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema erkennung):
 
 Akku, Servos, Licht, LEDs, Netz, Transport
 
-Teile (45):
+Teile (46):
 
 - `042_geraete_fernzugriff.py` – Vertrauenswürdige Geräte aufräumen (umbenennen, Doppelte zusammenfassen nach Bestätigung – ab 4.97.1 eine Vorschlags-Karte pro Benutzer + Geräteart,… · Einstieg: trust_api() (Route /api/trusted in 550; merge / nomerge mit «ids» ab 4.97.1), trust_suggestions(), remote_seen_req() (b…
 - `074_servo_diagnose.py` – Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstunden, gefahrene Grad und Bewegungen pro Achse, Wartungshinweise, Expo… · Einstieg: servo_diag_clear_faults(), servo_diag_service_done(), servo_diag_state()
@@ -512,6 +514,7 @@ Teile (45):
 - `639zzzzzzzzzzt_tasten_frei_hardware.py` – Weitere Tasten (Besitzer 12.12.2026) – bis zu 4 Zusatztasten frei belegbar (kurz · lang · doppelt), je an / aus, Name, GPIO (nur freie Pins), Aufgabe… · Einstieg: gpio_belegt(), gpio_konflikte(), xbtn_event(), xbtn_do(), XBtnPress, xbtn_start(), xbtn_sim(), _tcp_639zzzzzzzzzzt() (T…
 - `639zzzzzzzzzzv_servo_typ.py` – Servo-Typ pro Achse (Besitzer 13.12.2026) – Vorlagen «MG90S / SG90 180°» (Standard, wie bisher), «FeeTech FT90M 280°» (1000–2000 µs) und «eigener» (D… · Einstieg: servo_spec() / servo_half() (290, die Umrechnung), Hardware._us() (080), _tcp_639zzzzzzzzzzv() (TEXT_CHOICE_HOOKS), _um…
 - `639zzzzzzzzzzw_wetter.py` – «⛅ Wetter» (Besitzer 13.12.2026) – Wetterkarten (Regenradar, Satellit / Wolken, Wind animiert, Vorhersage als Grafik) mit Zeitleiste und Vorschaubild… · Einstieg: _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST, ?wind= / ?temp=), /wetter/bild/<key>/<kind>/<nam…
+- `639zzzzzzzzzzzzzv_stil_apple.py` – wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte · Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung & Sprac…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema hardware):
 
