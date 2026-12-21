@@ -137,6 +137,11 @@ func rad_zahl() -> int:
 	return 6 if art == "mover" else 4
 
 
+func rad_namen() -> Array:
+	"""Kennungen der Räder in der Reihenfolge von «raeder» (auch vor dem Aufbau: das Bedienfeld entsteht zuerst)"""
+	return ["vl", "vr", "ml", "mr", "hl", "hr"] if art == "mover" else ["vl", "vr", "hl", "hr"]
+
+
 # ---- what the lab / the cave ask every robot -------------------------------------------------------------------------------
 func n() -> int:
 	return 2                            # «Achsen» (the camera of the lab sizes the view with n() × pitch_len())

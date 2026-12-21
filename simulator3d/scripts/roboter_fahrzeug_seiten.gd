@@ -130,9 +130,9 @@ func _je_rad_fuellen() -> void:
 		b.remove_child(c)
 		c.queue_free()
 	var m = lab.model
-	for rad in m.raeder:
-		var i: int = rad["i"]
-		var nm := T.t(str(FM.SEITEN.get(str(rad["key"]), rad["key"])))
+	var namen: Array = m.rad_namen()
+	for i in namen.size():
+		var nm := T.t(str(FM.SEITEN[namen[i]]))
 		var gf: Array = FM.GRENZEN_F["feder"]
 		var gd: Array = FM.GRENZEN_F["daempfer"]
 		lab._w["form_feder_%d" % i] = lab._slider(b, nm + " · " + T.t("Feder"), gf[0], gf[1], 0.05, float(m.p["feder_rad"][i]), "N/mm",
@@ -144,8 +144,7 @@ func _je_rad_fuellen() -> void:
 func je_rad_nachziehen() -> void:
 	"""after «alle Räder»: the single sliders show the new values"""
 	var m = lab.model
-	for rad in m.raeder:
-		var i: int = rad["i"]
+	for i in m.rad_zahl():
 		for k in ["feder", "daempfer"]:
 			var d: Dictionary = lab._w.get("form_%s_%d" % [k, i], {})
 			if not d.is_empty():
@@ -228,9 +227,9 @@ func _anzeige(pg: VBoxContainer) -> void:
 	gr.add_theme_constant_override("h_separation", 6)
 	pg.add_child(gr)
 	var rows := []
-	for rad in lab.model.raeder:
+	for rk in lab.model.rad_namen():
 		var nm := Label.new()
-		nm.text = T.t(str(FM.SEITEN.get(str(rad["key"]), rad["key"])))
+		nm.text = T.t(str(FM.SEITEN[rk]))
 		nm.add_theme_font_size_override("font_size", 12)
 		nm.custom_minimum_size = Vector2(96, 0)
 		gr.add_child(nm)

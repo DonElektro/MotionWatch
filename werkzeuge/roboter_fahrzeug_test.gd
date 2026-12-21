@@ -138,6 +138,8 @@ func _fahrzeug(v: String) -> void:
 	var gruppen: Array = lab._gruppen.keys()
 	ok(nm + ": Bedienfeld mit den Fahrzeug-Gruppen", gruppen.has("fz_lenkung") and gruppen.has("fz_federn") and gruppen.has("fz_gelaende")
 			and gruppen.has("fz_anzeige") and gruppen.has("ansicht") and not gruppen.has("posen") and not gruppen.has("ring"), str(gruppen))
+	ok(nm + ": Last je Rad im Feld «Fahrdaten», Feder und Dämpfer je Rad einstellbar", (lab._w.get("fz_raeder", []) as Array).size() == nr
+			and lab._w.has("form_feder_%d" % (nr - 1)) and lab._w.has("form_daempfer_%d" % (nr - 1)) and m().raeder.map(func(e): return e["key"]) == m().rad_namen())
 	var reiter := {}
 	for id in gruppen:
 		reiter[lab.gruppe_reiter(id)] = true
