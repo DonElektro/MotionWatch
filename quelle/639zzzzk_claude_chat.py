@@ -1,7 +1,7 @@
 #@ MoveEye – Teil 639zzzzk_claude_chat: «Chatten mit Claude» – ein normaler Chat mit dem Cloud-Dienst von Blinki (Adresse, Schlüssel, Format), getrennt von Blinki: ohne Werkzeuge, ohne MoveEye-Daten, mehrere Gespräche auf dem Gerät, nur Administrator. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: blinki, programm
 #@ Einstieg: _ra_639zzzzk_claude_chat() (ROLE_HOOKS), _639zzzzk_claude_chat_routes() (ROUTE_HOOKS: /claude, /claude/voll, /claude/voll.webmanifest …),
-#@    _pf_cc() (PAGE_FILTERS), cc_call(), cc_ask(), cc_load()
+#@    _pf_cc() (PAGE_FILTERS), cc_call(), cc_ask(), cc_load(), Haken-Listen CC_SYSTEM_HOOKS (Zusatz-Systemtext) und CC_TK_MORE_HOOKS (Knöpfe im Pi-Fenster)
 #@ Überschreibt: App._tk_more_bar (639zzzzk_blinki_zzz_steuern)
 #@ Startet: –
 #@ Tests: werkzeuge/claude_chat_test.py, werkzeuge/claude_sprechmodus_test.py, werkzeuge/claude_vollbild_test.py, werkzeuge/dateimanager_test.py,
@@ -442,8 +442,24 @@ def _cc_call_once(j, drop):
     _blinki_stream(j, u.hostname, port, path or "/", hdr, msgs, tls=tls, body_extra=extra)
 
 
+# Haken-Liste statt Hülle (Besitzer 21.12.2026 02:02): CC_SYSTEM_HOOKS = [f(j) -> Zusatz-Text für den Systemtext oder ""]. Läuft hier
+# im Grund-cc_call, also nach allen älteren Hüllen; ein Fehler in einem Haken bricht die Antwort nie ab (nur Protokoll).
+CC_SYSTEM_HOOKS = []
+
+
+def cc_system_hooks(j):
+    for h in CC_SYSTEM_HOOKS:
+        try:
+            add = h(j) or ""
+            if add and add not in j["system"]:
+                j["system"] = j["system"] + add
+        except Exception as e:
+            log_event("sys", "Chat with Claude: system text %s (%s)" % (getattr(h, "__name__", "?"), type(e).__name__))
+
+
 def cc_call(j):
     """one answer of the cloud (stream); a parameter the service refuses (newer OpenAI models: max_completion_tokens): once more"""
+    cc_system_hooks(j)
     drop = {}
     for _n in range(3):
         try:
@@ -969,6 +985,7 @@ for _L in ("fr", "it", "rm"):
 
 
 # ---- the window (Tk): Mehr → «🤖 Chat with Claude» opens the page in the browser --------------------------------------------------
+CC_TK_MORE_HOOKS = []                    # [(label() -> text, action())]: more buttons below «🤖 Chat with Claude» (Haken-Liste statt Hülle)
 if GUI_OK:
     _cc_tk_more_base = App._tk_more_bar
 
@@ -976,6 +993,9 @@ if GUI_OK:
         f = _cc_tk_more_base(self, parent)
         row = max([int(x.grid_info().get("row", 0)) for x in f.grid_slaves()] + [-1]) + 1
         self._fbtn(f, "🤖 " + tr("Chat with Claude"), lambda: self._open_page("/claude")).grid(row=row, column=0, sticky="ew", padx=(0, 6), pady=(0, 6))
+        for lab, act in CC_TK_MORE_HOOKS:                       # Haken-Liste (21.12.2026): weitere Knöpfe darunter, z. B. «🌐 claude.ai öffnen»
+            row += 1
+            self._fbtn(f, lab(), act).grid(row=row, column=0, sticky="ew", padx=(0, 6), pady=(0, 6))
         return f
 
     # wraps: App._tk_more_bar (after 639zzzzk_blinki_web)

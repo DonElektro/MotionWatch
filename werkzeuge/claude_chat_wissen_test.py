@@ -82,11 +82,19 @@ ok("…" in b and "ENDE-DER-LANGEN-DATEI" not in b, "lange CLAUDE.md gekürzt")
 ok(s.index("helpful assistant") < s.index("PROJECT KNOWLEDGE"), "die schlichte Grundanweisung bleibt vorne")
 s2 = sysx()
 ok(s2.count("<project_knowledge") == 1, "genau einmal pro Anfrage")
-v = ns["ccf_view"]()
+v = ns["ccf_view_all"]()
 e = [x for x in v.get("more") or [] if x.get("key") == "claude_wissen_on"]
 ok(e and e[0]["on"] is True and "Zeichen" in e[0]["extra"] and "Token" in e[0]["extra"] and "abc1234" in e[0]["extra"] and e[0]["label"] == "Project knowledge",
    "⚙️ Werkzeuge: Schalter mit Grösse, Token und Quelle (%s)" % (e[0]["extra"] if e else "-"))
 ok(ns["CCF_SET"].get("claude_wissen_on") == ("bool",), "Schalter setzbar über /api/claude/tools")
+import webbrowser
+opened = []
+webbrowser.open = lambda u, *a, **k: opened.append(u)
+hs = [h for h in ns["CC_TK_MORE_HOOKS"] if "claude.ai" in h[0]()]
+if hs:
+    hs[0][1]()
+ok(len(hs) == 1 and hs[0][0]() == "🌐 claude.ai öffnen" and opened == ["https://claude.ai/"], "Pi-Fenster: Knopf «🌐 claude.ai öffnen» öffnet den Browser (%s)" % opened)
+ok("_cck_sys_hook" in [h.__name__ for h in ns["CC_SYSTEM_HOOKS"]] and "_cck_view_hook" in [h.__name__ for h in ns["CC_VIEW_HOOKS"]], "über die Haken-Listen eingehängt (keine Hülle)")
 # fallback: no developer copy -> the program folder (with CLAUDE.md) or only the numbers of the device
 C["devcopy_dir"] = "~/Desktop/fehlt"; ns["CCK"]["prog"] = dev; ns["CCK"]["val"] = None
 s = sysx()
@@ -94,7 +102,7 @@ ok('source="program folder"' in s and "REGEL-EINS" in s, "ohne Entwickler-Kopie:
 ns["CCK"]["prog"] = leer; ns["CCK"]["val"] = None
 s = sysx()
 ok('source="this device only"' in s and "Running on this device: MoveEye " + ns["APP_VERSION"] in s and "<rules" not in s, "ohne beides: nur die Nummern des Geräts")
-e = [x for x in ns["ccf_view"]().get("more") or [] if x.get("key") == "claude_wissen_on"]
+e = [x for x in ns["ccf_view_all"]().get("more") or [] if x.get("key") == "claude_wissen_on"]
 ok(e and "Entwickler-Kopie" in e[0]["extra"] and "Keine" in e[0]["extra"], "Hinweis «Keine Entwickler-Kopie»")
 C["claude_wissen_on"] = False
 s = sysx()

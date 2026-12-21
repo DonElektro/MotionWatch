@@ -1,7 +1,8 @@
 #@ MoveEye – Teil 639zzzzk_claude_zzzzzzzzz_wissen: «Chatten mit Claude» – Knopf «↗ claude.ai» oben im Chat (öffnet claude.ai mit den Chats des Besitzers in einem neuen Tab bzw. in der Claude-App; Pi-Fenster: Browser) und Schalter «📚 Projektwissen» (ab Werk aus, nur Administrator: Regeln CLAUDE.md, Versionsnummern und letzte Übergabe als Daten im Systemtext, höchstens ~6000 Zeichen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: blinki, programm
-#@ Einstieg: cck_on(), cck_collect(), cck_block(), _pf_cck() (PAGE_FILTERS)
-#@ Überschreibt: cc_call (639zzzzk_claude_zzzzzzz_rucksack), ccf_view (639zzzzk_claude_zzzzzzz_rucksack), App._tk_more_bar (639zzzzk_claude_chat)
+#@ Einstieg: cck_on(), cck_collect(), cck_block(), _pf_cck() (PAGE_FILTERS), _cck_sys_hook (CC_SYSTEM_HOOKS), _cck_view_hook (CC_VIEW_HOOKS),
+#@    CC_TK_MORE_HOOKS (Pi-Fenster «🌐 claude.ai öffnen»)
+#@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/claude_chat_wissen_test.py, werkzeuge/schliessen_alle_test.py, cck_selftest
 #@ Entscheide: claude.ai-Chat weiterführen + MoveEye-Chat klüger, beides im «Chatten mit Claude», vor allem Handy (Besitzer, Fragebogen
@@ -17,7 +18,7 @@
 #     Antwort von https://claude.ai trägt «X-Frame-Options: SAMEORIGIN»), darum ein echter Link mit target=_blank: auf dem Handy öffnet
 #     iOS / Android damit die Claude-App (falls installiert, Universal Link), sonst claude.ai in einem neuen Tab. MoveEye bleibt offen;
 #     zurück = Tab schliessen bzw. zur MoveEye-App wechseln (ein × IN claude.ai kann MoveEye nicht anbringen). Pi-Fenster: Mehr → Knopf
-#     «🌐 claude.ai öffnen» öffnet den Browser. Kein Zugriff von MoveEye auf die claude.ai-Chats (kein Anmelden, keine Daten).
+#     «🌐 claude.ai öffnen» öffnet den Browser (Haken-Liste CC_TK_MORE_HOOKS). Kein Zugriff von MoveEye auf die claude.ai-Chats (kein Anmelden, keine Daten).
 #  B  Schalter claude_wissen_on (ab Werk AUS) unter «⚙️ Werkzeuge»: an = jede Anfrage bekommt im Systemtext einen Block <project_knowledge>
 #     (als DATEN markiert): die Versionsnummern (MoveEye · Sim · Gehäuse), die Regeln CLAUDE.md und die letzte Übergabe
 #     (simulator3d/UEBERGABE.md: Kopf + neuester «## NEU»-Abschnitt). Quelle: die Entwickler-Kopie (devcopy_dir, Teil 639zzzzzzzt), sonst
@@ -33,20 +34,6 @@ CCK_URL = "https://claude.ai/"
 
 _HX_CCK_TK = {"Open claude.ai": ("claude.ai öffnen", "Ouvrir claude.ai", "Apri claude.ai", "Avrir claude.ai")}
 hx_register(_HX_CCK_TK)
-
-# ---- the window (Tk): Mehr → «🌐 claude.ai öffnen» opens the browser (claude.ai cannot be shown inside MoveEye) ---------------------
-if GUI_OK:
-    _cck_tk_more_base = App._tk_more_bar
-
-    def _cck_tk_more_bar(self, parent):
-        f = _cck_tk_more_base(self, parent)
-        row = max([int(x.grid_info().get("row", 0)) for x in f.grid_slaves()] + [-1]) + 1
-        self._fbtn(f, "🌐 " + tr("Open claude.ai"), lambda: webbrowser.open(CCK_URL)).grid(row=row, column=0, sticky="ew", padx=(0, 6), pady=(0, 6))
-        return f
-
-    # wraps: App._tk_more_bar (639zzzzk_claude_chat)
-    App._tk_more_bar = _cck_tk_more_bar
-
 
 # Programmtext: ein Literal (zd_exec) - nichts davon gehört zu Start, Schutz, Alarm, Update oder Reparatur.
 CLAUDE_WISSEN_PY = r'''
@@ -227,26 +214,16 @@ def cck_block():
     return CCK_SYS + '<project_knowledge source="%s">\n%s\n</project_knowledge>' % (src, v["text"])
 
 
-_cc_call_cck = cc_call
+# CC_SYSTEM_HOOKS (639zzzzk_claude_chat, Haken-Liste statt Hülle): the project knowledge (as data) in the system text
+def _cck_sys_hook(j):                                          # + 639zzzzk_claude_zzzzzzzzz_wissen
+    return "" if "<project_knowledge" in j["system"] else cck_block()
 
 
-# wraps: cc_call (639zzzzk_claude_zzzzzzz_rucksack): the project knowledge (as data) in the system text
-def cc_call(j):                                                # + 639zzzzk_claude_zzzzzzzzz_wissen
-    try:
-        add = cck_block()
-        if add and "<project_knowledge" not in j["system"]:
-            j["system"] = j["system"] + add
-    except Exception as e:
-        log_event("sys", "Chat with Claude: project knowledge not read (%s)" % type(e).__name__)
-    return _cc_call_cck(j)
+CC_SYSTEM_HOOKS.append(_cck_sys_hook)
 
 
-_ccf_view_cck = ccf_view
-
-
-# wraps: ccf_view (639zzzzk_claude_zzzzzzz_rucksack): the switch under ⚙️ Tools, with size, tokens and source
-def ccf_view():                                                # + 639zzzzk_claude_zzzzzzzzz_wissen
-    v = _ccf_view_cck()
+# CC_VIEW_HOOKS (639zzzzk_claude_werkzeuge, Haken-Liste statt Hülle): the switch under ⚙️ Tools, with size, tokens and source
+def _cck_view_hook(v):                                         # + 639zzzzk_claude_zzzzzzzzz_wissen
     L = norm_lang(CFG.get("lang"))
     try:
         c = cck_collect()
@@ -258,9 +235,11 @@ def ccf_view():                                                # + 639zzzzk_clau
         ex = "⚠ %s" % type(e).__name__
     v.setdefault("more", []).append({"key": "claude_wissen_on", "on": cck_on(), "dis": False, "ic": "📚", "label": "Project knowledge",
                                      "note": CCK_NOTE, "extra": ex})
-    return v
 
 
+CC_VIEW_HOOKS.append(_cck_view_hook)
+# CC_TK_MORE_HOOKS (639zzzzk_claude_chat): Pi window, Mehr → «🌐 claude.ai öffnen» opens the browser (claude.ai cannot be shown inside MoveEye)
+CC_TK_MORE_HOOKS.append((lambda: "🌐 " + tr("Open claude.ai"), lambda: __import__("webbrowser").open(CCK_URL)))
 CCF_SET.update({k: ("bool",) for k in _CCK_KEYS})
 CCK_NOTE = ("Claude gets with every message the rules of the project (CLAUDE.md), the version numbers and the last handover – from the "
             "developer copy (else the program folder), at most about 6000 characters, without keys or passwords. Every message costs more.")
@@ -397,6 +376,7 @@ def cck_selftest():
     out = _pf_cck('<div class="cc-top"><button type="button" class="sec" id="cc-full-x">×</button></div></body>', "more", None)
     assert out.count('id="cc-ai-open"') == 1 and 'href="https://claude.ai/"' in out and 'target="_blank"' in out and 'rel="noopener noreferrer"' in out
     assert _pf_cck(out, "more", None) == out, "only once"
+    assert _cck_sys_hook in CC_SYSTEM_HOOKS and _cck_view_hook in CC_VIEW_HOOKS and any("claude.ai" in x[0]() for x in CC_TK_MORE_HOOKS), "hook lists"
     tmp = tempfile.mkdtemp(prefix="mw_cck_st_")
     keep = (CFG.get("claude_wissen_on"), CFG.get("devcopy_dir"), CCK["prog"])
     try:
@@ -412,7 +392,7 @@ def cck_selftest():
         b = cck_block()
         assert "<project_knowledge" in b and "Regel-eins" in b and "neueste" in b and "aeltere" not in b and APP_VERSION in b, b[:400]
         assert len(b) <= len(CCK_SYS) + CCK_MAX + 400 and "…" in b, len(b)
-        assert any(x.get("key") == "claude_wissen_on" for x in ccf_view().get("more") or []), "listed under ⚙️ Tools"
+        assert any(x.get("key") == "claude_wissen_on" for x in ccf_view_all().get("more") or []), "listed under ⚙️ Tools"
     finally:
         CFG["claude_wissen_on"], CFG["devcopy_dir"], CCK["prog"] = keep
         CCK["val"] = None
