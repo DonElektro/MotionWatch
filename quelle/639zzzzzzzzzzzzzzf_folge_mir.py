@@ -288,12 +288,9 @@ def fm_tracks(v, w, full=0.8, track=0.74):
 
 
 def fm_cmd(v, w, full=0.8, track=0.74):
-    """m/s + rad/s -> the stick of mover_drive (v forward, w right; 070 mixes them with «Höchstgeschwindigkeit» / «Drehgeschwindigkeit»)"""
-    sp = max(0.1, float(CFG.get("mover_speed") or 70) / 100.0); tu = max(0.1, float(CFG.get("mover_turn") or 50) / 100.0)
+    """m/s + rad/s -> the stick of mover_drive (v forward, w right; 070 takes them unscaled for «follow»: the top speed is fm_vmax)"""
     l, r = fm_tracks(v, w, full, track)
-    vc, wc = (l + r) / 2.0 / sp, (l - r) / 2.0 / tu
-    m = max(1.0, abs(vc), abs(wc))
-    return max(-1.0, min(1.0, vc / m)), max(-1.0, min(1.0, wc / m))
+    return (l + r) / 2.0, (l - r) / 2.0
 
 
 # ---- the running mode ------------------------------------------------------------------------------------------------------------
@@ -346,7 +343,7 @@ def _fm_pose(now):
     om = (l - r) / veh["track"] * min(veh["full"], 2.0)
     dr[2] += math.degrees(om * dt)
     dr[0] += v * dt * math.sin(math.radians(dr[2])); dr[1] += v * dt * math.cos(math.radians(dr[2])); dr[3] += abs(v) * dt
-    return tuple(dr), {}, "counted"
+    return tuple(dr), {"pitch": _fm_tilt(time.time())}, "counted"
 
 
 def _fm_pan_deg(pan_pct):
@@ -368,12 +365,14 @@ def _fm_pick(cands, kern, pose):
         for c in cands:
             if c["id"] == FM["tid"]:
                 return c
+        if kern is None or kern.tgt is None:
+            return None                                    # you were chosen but are not in the picture: never take somebody else
     if kern is not None and kern.tgt is not None and pose is not None:
-        lost = kern.tgt_t is None or time.time() - kern.tgt_t > FM_LOST_S
-        best = min(cands, key=lambda c: math.dist(kern.world(pose, c["obs"]), kern.tgt))
-        if math.dist(kern.world(pose, best["obs"]), kern.tgt) <= (5.0 if lost else 2.5):
-            FM["tid"] = best["id"]
-            return best
+        allow = min(12.0, 2.5 + 1.8 * max(0.0, time.time() - (kern.tgt_t or 0.0)))   # you may have walked on meanwhile
+        near = [c for c in cands if math.dist(kern.world(pose, c["obs"]), kern.tgt) <= allow]
+        if len(near) == 1:                                 # two possible persons: rather wait (tap or show the card) than follow a stranger
+            FM["tid"] = near[0]["id"]
+            return near[0]
         return None
     best = min(cands, key=lambda c: c["obs"][1])
     FM["tid"] = best["id"]
@@ -412,6 +411,13 @@ def _fm_frame(persons, ai_boxes, pw, ph, t0):
         return
     kern = FM["kern"]
     me = _fm_pick(cands, kern, FM.get("pose"))
+    FM["cam_obst"] = _fm_cam_obst(cands, me, pw, ph, pan_pct); FM["cam_obst_t"] = time.time()
+    card = _fm_card_obs(pan_pct) if me is None else None
+    if card is not None:                                   # the marker card is seen, the person not (far, dark, covered): the card is you
+        FM["obs"], FM["obs_t"], FM["src"], FM["last_b"] = card[0], time.time(), "card", card[0][0]
+        _fm_aim(card[1], card[2])
+        FM["others"] = sum(1 for c in cands if c["d"] < FM_OTHER_M)
+        return
     if me is None:
         th = ERK.get("thermal")                            # night: a warm body of the thermal camera (232) when the camera sees nobody
         if th and t0 - th[2] < 0.6 and CFG.get("fm_night", True):
@@ -425,6 +431,53 @@ def _fm_frame(persons, ai_boxes, pw, ph, t0):
     FM["others"] = sum(1 for c in cands if c["id"] != me["id"] and c["d"] < FM_OTHER_M)
     b = me["box"]
     _fm_aim((b[0] + b[2] / 2.0) / pw, (b[1] + b[3] * 0.4) / ph)
+
+
+FM_OBJ_H = {"dog": 0.5, "cat": 0.25, "sheep": 0.8, "cow": 1.4, "horse": 1.6, "bicycle": 1.0, "motorcycle": 1.1, "car": 1.5, "truck": 2.5,
+            "bus": 3.0, "bench": 0.9, "chair": 0.9}   # m: about how tall (distance from the size); no backpack - you carry it
+
+
+def _fm_cam_obst(cands, me, pw, ph, pan_pct):
+    """obstacle seen by the camera (owner: «Kamera vorne»): another person or a thing the AI knows, straight ahead of the rover
+    (±20°) -> free metres in front of it, or None. A stone or a branch the AI does not know: only the distance sensors"""
+    ds = [c["d"] for c in cands if (me is None or c["id"] != me["id"]) and abs(c["obs"][0]) < 20.0]
+    w = WATCH_REF.get("w")
+    for o in list(getattr(getattr(w, "ai", None), "objects", None) or []):
+        try:
+            h = FM_OBJ_H.get(COCO_LABELS.get(o[5]))
+            d = person_dist_m(o[3], ph) if h else None
+            if d is not None and abs(_fm_box_obs(o[:4], pw, ph, d, pan_pct)[0]) < 20.0:
+                ds.append(d * h / PERSON_H_M)
+        except (TypeError, IndexError, ValueError):
+            pass
+    return round(max(0.0, min(ds) - 0.4), 2) if ds else None
+
+
+def _fm_card_obs(pan_pct):
+    """the marker card in the picture (639zzzzm) -> ((bearing°, m), cx, cy) or None"""
+    s = MK.get("ses") if "MK" in globals() else None
+    lo = (s or {}).get("last_obs")
+    if not lo or time.time() - float(lo.get("t") or 0) > 0.6:
+        return None
+    return (_fm_pan_deg(pan_pct) + (lo["cx"] - 0.5) * cam_fov()[0], mk_dist(lo, s["card"])), lo["cx"], lo["cy"]
+
+
+def _fm_tilt(now):
+    """tilt of the real rover against the start (MPU-6050 of the sabotage check, 060), degrees or None"""
+    gv = getattr(TAMPER, "grav", None) if TAMPER is not None else None
+    if not gv or now - gv[0] > 3.0:
+        return None
+    if FM.get("grav0") is None:
+        FM["grav0"] = gv[1]
+    c = sum(a * b for a, b in zip(gv[1], FM["grav0"]))
+    return math.degrees(math.acos(max(-1.0, min(1.0, c))))
+
+
+def _fm_night():
+    """infrared light on when it is dark (also when it gets dark on the way)"""
+    if CFG.get("fm_night", True) and FM["ir_was"] is None and is_dark() and CFG.get("light_ir") != "on":
+        FM["ir_was"] = CFG.get("light_ir") or "auto"
+        light_set("ir", "on")
 
 
 def _fm_aim(cx, cy):
@@ -466,8 +519,7 @@ def _fm_card_pick(cands, pw, ph):
     if not FM["on"] and CFG.get("fm_card", True) and time.time() - FM["stop_t"] > 20.0 and time.time() - float(s.get("t0") or 0) < 3.0 \
             and not s.get("fm_seen"):
         s["fm_seen"] = True
-        ok, _e = fm_vehicle_ok()
-        if ok:
+        if MOVER.get("avail") and not MOVER.get("test") and not CFG.get("servo_estop"):   # (a card never switches the mover of the simulator on)
             fm_start("marker card")
 
 
@@ -509,19 +561,22 @@ def fm_start(who="web", tid=None):
     ok, err = fm_vehicle_ok()
     if not ok:
         return False, err
+    if not (CFG.get("detection_on") and CFG.get("ai_enabled")):
+        return False, "the person detection (AI) is off - Follow me cannot see you"
     with FM["lock"]:
         if FM["on"]:
             return True, ""
         FM.update(on=True, by=str(who)[:60], t0=time.time(), state="search", why="", obs=None, obs_t=0.0, batt_warned=False,
                   dr=[0.0, 0.0, 0.0, 0.0], dr_t=0.0, search_t=0.0, msg="")
+        FM["grav0"] = FM["cam_obst"] = None
         if tid is not None:
             FM["tid"] = tid
+        elif not any(p_["id"] == FM["tid"] for p_ in FM["persons"]):
+            FM["tid"] = None                               # an old choice from before
         FM["kern"] = FmKern(CFG.get("fm_dist", 3.0), CFG.get("fm_warn", 15), CFG.get("fm_vmax", 1.4), CFG.get("fm_others", "slow"))
         FM["seq"] += 1
         seq = FM["seq"]
-    if CFG.get("fm_night", True) and is_dark() and CFG.get("light_ir") != "on":
-        FM["ir_was"] = CFG.get("light_ir")
-        light_set("ir", "on")                              # night: infrared light while following (owner: «mit IR-Licht und Wärmebild»)
+    _fm_night()                                            # night: infrared light while following (owner: «mit IR-Licht und Wärmebild»)
     if CFG.get("sim_on"):
         mover_sim_wake()
     threading.Thread(target=_fm_loop, args=(seq,), daemon=True, name="folge-mir").start()
@@ -600,6 +655,11 @@ def _fm_loop(seq):
             kern.dist, kern.warn, kern.others = float(CFG.get("fm_dist", 3.0)), float(CFG.get("fm_warn", 15)), str(CFG.get("fm_others", "slow"))
             kern.vmax = min(FM_VMAX_MAX, float(CFG.get("fm_vmax", 1.4)))
             obs = FM["obs"] if FM["obs"] is not None and t0 - FM["obs_t"] < 0.5 else None
+            if FM.get("cam_obst") is not None and t0 - float(FM.get("cam_obst_t") or 0) < 1.0:
+                sens["obst"] = [x for x in (sens.get("obst") or []) if x is not None] + [FM["cam_obst"]]
+            if t0 - float(FM.get("night_t") or 0) > 10.0:
+                FM["night_t"] = t0
+                _fm_night()
             v, w = kern.step(t0, pose, obs, sens, FM["others"] if obs is not None else 0)
             for e in kern.events:
                 _fm_event(e)
@@ -621,11 +681,8 @@ def _fm_loop(seq):
             time.sleep(max(0.02, 0.1 - (time.time() - t0)))
     except Exception as e:
         log_event("sys", f"Follow me: error - stopped: {type(e).__name__}: {e}"[:200])
-        try:
-            mover_drive(0.0, 0.0, "follow")
-        except Exception:
-            pass
-        FM.update(on=False, state="off", stop_t=time.time())
+        fm_stop("error")                                   # stands still, light and protection as before
+        _fm_push("Stopped")
 
 
 def fm_sim_state():
@@ -640,6 +697,9 @@ FM_STATE_TEXT = {"off": "off", "search": "looking for you", "follow": "follows y
                  "lost": "lost - follows your trail", "halt": "stopped"}
 
 
+FM_EV_TEXT = {"resume": "drives on", "lost": "lost - follows your trail", "found": "sees you", "far": "you are too far away"}
+
+
 def fm_state(lang=None):
     L = norm_lang(lang)
     k = FM["kern"]
@@ -652,8 +712,9 @@ def fm_state(lang=None):
             "trail": len(k.trail) if FM["on"] and k is not None else 0, "v": round(float(FM["v"]), 2), "tid": FM["tid"],
             "persons": FM["persons"] if time.time() - float(FM.get("pt") or 0) < 2.0 else [], "src": FM["src"],
             "vehicle": "quad" if CFG.get("fm_vehicle") == "quad" else "mover", "vehicle_ok": ok, "vehicle_err": tr(err, L) if err else "",
+            "slow": round(fm_vehicle()[1]["full"] * 3.6, 1) if fm_vehicle()[1]["full"] < 1.2 else None,
             "set": {k_: CFG.get(k_) for k_ in FM_DEF}, "by": FM["by"],
-            "events": [dict(e, txt=tr(FM_HALT_TEXT.get(e["why"], e["k"]), L) if e["k"] == "halt" else e["k"]) for e in list(FM["events"])[:5]]}
+            "events": [dict(e, txt=tr(FM_HALT_TEXT.get(e["why"], e["k"]), L) if e["k"] == "halt" else tr(FM_EV_TEXT.get(e["k"], e["k"]), L)) for e in list(FM["events"])[:5]]}
 
 
 ARM_PAUSE_HOOKS.append(fm_active)                                   # 130: no alarms while following (owner: «Wachen: Nein, nur folgen»)
@@ -820,13 +881,14 @@ if (window.MWBAU) MWBAU.warte("seite");
   function paint() {
     if (!S) return;
     $i("fm-ic").textContent = IC[S.state] || "🎒";
-    let st = S.on ? t(S.state_txt || S.state) : t("off");
+    let st = S.state_txt;
     if (S.on && S.why_txt) st += " – " + S.why_txt;
     $i("fm-st").textContent = st;
     const sub = [];
     if (S.on && S.dist != null) sub.push(t("distance") + " " + S.dist + " m");
     if (S.on && S.v) sub.push(Math.round(S.v * 36) / 10 + " km/h");
     sub.push((S.vehicle === "quad" ? "🛻 " + t("Quad (four wheels)") : "🚜 " + t("Mover (tracked vehicle)")));
+    if (S.vehicle_ok && S.slow) sub.push(t("drives at most") + " " + S.slow + " km/h – " + t("walk slowly"));
     if (!S.vehicle_ok && S.vehicle_err) sub.push("⚠ " + S.vehicle_err);
     $i("fm-sub").textContent = sub.join(" · "); $i("fm-sub").classList.toggle("warn", !S.vehicle_ok);
     const go = $i("fm-go"); go.textContent = S.on ? "■ " + t("Stop") : "▶ " + t("Start"); go.classList.toggle("on", !!S.on);
@@ -836,7 +898,7 @@ if (window.MWBAU) MWBAU.warte("seite");
       b.style.left = (p.box[0] * 100) + "%"; b.style.top = (p.box[1] * 100) + "%"; b.style.width = (p.box[2] * 100) + "%"; b.style.height = (p.box[3] * 100) + "%";
       const l = document.createElement("b"); l.textContent = (p.id === S.tid ? "🎒 " : "") + "~" + p.d + " m"; b.appendChild(l); pic.appendChild(b); });
     const ev = $i("fm-ev"); ev.textContent = "";
-    (S.events || []).forEach(e => { const li = document.createElement("li"); li.textContent = e.t + " · " + t(e.txt); ev.appendChild(li); });
+    (S.events || []).forEach(e => { const li = document.createElement("li"); li.textContent = e.t + " · " + e.txt; ev.appendChild(li); });
   }
   async function load() {
     try { const j = await (await fetch("/api/folge?lang=" + LANG, {cache: "no-store"})).json(); if (j && j.ok) { S = j; paint(); } } catch (e) {}
@@ -938,6 +1000,14 @@ _HX_FM = {
     "follows you": ("folgt dir", "te suit", "ti segue", "ta suonda"),
     "waits at the distance": ("wartet im Abstand", "attend à distance", "aspetta alla distanza", "spetga en la distanza"),
     "lost - follows your trail": ("verloren – folgt deiner Spur", "perdu – suit ta trace", "perso – segue la tua traccia", "pers – suonda tes fastizs"),
+    "drives on": ("fährt weiter", "repart", "riparte", "va vinavant"),
+    "sees you": ("sieht dich", "te voit", "ti vede", "ta vesa"),
+    "you are too far away": ("du bist zu weit weg", "tu es trop loin", "sei troppo lontano", "ti es memia lunsch davent"),
+    "drives at most": ("fährt höchstens", "roule au plus à", "va al massimo a", "va maximalmain"),
+    "walk slowly": ("geh langsam", "marche lentement", "cammina piano", "va plaun"),
+    "the person detection (AI) is off - Follow me cannot see you": (
+        "die Personen-Erkennung (KI) ist aus – Folge mir sieht dich nicht", "la détection des personnes (IA) est désactivée – Suis-moi ne te voit pas",
+        "il rilevamento delle persone (IA) è spento – Seguimi non ti vede", "l’identificaziun da persunas (IA) è deactivada – Suonda mai na ta vesa betg"),
     "stopped": ("angehalten", "arrêté", "fermo", "fermà"),
     "I lost you - stopped": ("Ich habe dich verloren – angehalten", "Je t’ai perdu – arrêté", "Ti ho perso – fermo", "Jau t’hai pers – fermà"),
     "Obstacle ahead - stopped": ("Hindernis vorne – angehalten", "Obstacle devant – arrêté", "Ostacolo davanti – fermo", "Impediment davant – fermà"),
@@ -999,8 +1069,8 @@ _HELP_FM = {
            '<li><b>Wer bist du?</b> Im Live-Bild auf dich tippen (grüner Rahmen). Wer die Markier-Karte hält, ist das Ziel. Ohne Wahl nimmt MoveEye die nächste Person.</li>'
            '<li><b>Fahren:</b> MoveEye merkt sich deine Spur und fährt genau dort, wo du gegangen bist – keine Abkürzung über Kurven. Abstand ab Werk 3 m (2–6 m). '
            'Bleibst du stehen, wartet er im Abstand. Nie schneller als Schritttempo (ab Werk 1,4 m/s); steil oder nahe an einem Hindernis langsamer; andere Leute in der Nähe: ab Werk langsam weiterfahren (wählbar: anhalten / normal).</li>'
-           '<li><b>Anhalten (Push + Ton):</b> Hindernis vorne (Abstandssensoren), zu steil oder kippt seitlich, zu schwer für die Steigung, verloren. Verloren: er fährt langsam '
-           'höchstens 20 m deiner Spur weiter (z. B. um eine Kurve), der Kopf sucht dich; findet er dich nicht, hält er an. Siehst du ihn wieder, geht es von selbst weiter.</li>'
+           '<li><b>Anhalten (Push + Ton):</b> Hindernis vorne (Kamera: Personen, Tiere, Fahrzeuge; Abstandssensoren: alles), zu steil oder kippt seitlich, zu schwer für die Steigung, verloren. Verloren: er fährt langsam '
+           'höchstens 20 m deiner Spur weiter (z. B. um eine Kurve), der Kopf sucht dich; findet er dich nicht, hält er an. Sieht er dich wieder, geht es von selbst weiter; sind zwei Personen da, wartet er – tippe dich an oder zeige die Karte. Steht er zu steil, fahre ihn mit dem Mover-Stick weg (Hand geht immer vor).</li>'
            '<li><b>Warnungen:</b> bist du weiter weg als 15 m (einstellbar), kommt ein Push. Akku tief: Push.</li>'
            '<li><b>Nacht:</b> das IR-Licht geht an, das Wärmebild hilft dich zu finden.</li>'
            '<li><b>Sicherheit:</b> ohne neuen Befehl hält der Rover nach 0,6 s von selbst an; Not-Aus hält ihn sofort. Hardware (Abstandssensoren, stärkerer Motortreiber für über 40 kg) kommt später – '
@@ -1013,8 +1083,8 @@ _HELP_FM = {
            '<li><b>Who are you?</b> Tap on yourself in the live picture (green frame). Whoever holds the marker card is the target. Without a choice MoveEye takes the nearest person.</li>'
            '<li><b>Driving:</b> MoveEye remembers your trail and drives exactly where you walked – no short cuts over bends. Distance 3 m by default (2–6 m). '
            'When you stand, it waits at the distance. Never faster than walking pace (1.4 m/s by default); slower when steep or near an obstacle; other people near: slowly on by default (or stop / normal).</li>'
-           '<li><b>Stops (push + sound):</b> obstacle ahead (distance sensors), too steep or tilting, too heavy for the slope, lost. Lost: it drives on slowly along your trail for '
-           'at most 20 m (e.g. round a bend), the head searches; if it does not find you, it stops. When it sees you again, it goes on by itself.</li>'
+           '<li><b>Stops (push + sound):</b> obstacle ahead (camera: persons, animals, vehicles; distance sensors: everything), too steep or tilting, too heavy for the slope, lost. Lost: it drives on slowly along your trail for '
+           'at most 20 m (e.g. round a bend), the head searches; if it does not find you, it stops. When it sees you again, it goes on by itself; with two persons it waits - tap on yourself or show the card. If it stands too steep, drive it away with the mover stick (the hand always goes first).</li>'
            '<li><b>Warnings:</b> a push when you are further than 15 m away (adjustable), and when the battery is low.</li>'
            '<li><b>Night:</b> the infrared light goes on, the thermal camera helps to find you.</li>'
            '<li><b>Safety:</b> without a new command the rover stops by itself after 0.6 s; the emergency stop stops it at once. Hardware (distance sensors, a stronger motor driver for over 40 kg) comes later – '
@@ -1027,8 +1097,8 @@ _HELP_FM = {
            '<li><b>Qui es-tu ?</b> Touche-toi dans l’image en direct (cadre vert). Celui qui tient la carte de repère est la cible. Sans choix, MoveEye prend la personne la plus proche.</li>'
            '<li><b>Rouler :</b> MoveEye retient ta trace et roule exactement là où tu as marché – sans couper les virages. Distance 3 m par défaut (2–6 m). '
            'Si tu t’arrêtes, il attend à distance. Jamais plus vite que le pas (1,4 m/s par défaut) ; plus lent en pente ou près d’un obstacle ; d’autres personnes proches : lentement par défaut (ou s’arrêter / normal).</li>'
-           '<li><b>Arrêts (push + son) :</b> obstacle devant (capteurs de distance), trop raide ou bascule, trop lourd pour la pente, perdu. Perdu : il continue lentement sur ta trace '
-           '20 m au plus (p. ex. dans un virage), la tête te cherche ; s’il ne te trouve pas, il s’arrête. S’il te revoit, il repart tout seul.</li>'
+           '<li><b>Arrêts (push + son) :</b> obstacle devant (caméra : personnes, animaux, véhicules ; capteurs de distance : tout), trop raide ou bascule, trop lourd pour la pente, perdu. Perdu : il continue lentement sur ta trace '
+           '20 m au plus (p. ex. dans un virage), la tête te cherche ; s’il ne te trouve pas, il s’arrête. S’il te revoit, il repart tout seul ; s’il y a deux personnes, il attend – touche-toi ou montre la carte. S’il est arrêté en pente trop raide, déplace-le avec le stick du mover (la main est toujours prioritaire).</li>'
            '<li><b>Alertes :</b> un push si tu es à plus de 15 m (réglable) et si la batterie est faible.</li>'
            '<li><b>Nuit :</b> la lumière infrarouge s’allume, la caméra thermique aide à te trouver.</li>'
            '<li><b>Sécurité :</b> sans nouvelle commande le rover s’arrête seul après 0,6 s ; l’arrêt d’urgence l’arrête aussitôt. Le matériel (capteurs de distance, pilote moteur plus fort pour plus de 40 kg) viendra plus tard – '
@@ -1041,8 +1111,8 @@ _HELP_FM = {
            '<li><b>Chi sei?</b> Tocca te stesso nell’immagine dal vivo (riquadro verde). Chi tiene la carta segnaposto è l’obiettivo. Senza scelta MoveEye prende la persona più vicina.</li>'
            '<li><b>Guida:</b> MoveEye ricorda la tua traccia e passa esattamente dove hai camminato – senza tagliare le curve. Distanza 3 m di fabbrica (2–6 m). '
            'Se ti fermi, aspetta alla distanza. Mai più veloce del passo (1,4 m/s di fabbrica); più lento in salita o vicino a un ostacolo; altre persone vicine: piano di fabbrica (o fermarsi / normale).</li>'
-           '<li><b>Si ferma (push + suono):</b> ostacolo davanti (sensori di distanza), troppo ripido o si inclina, troppo pesante per la salita, perso. Perso: prosegue piano sulla tua traccia '
-           'al massimo 20 m (p. es. dietro una curva), la testa ti cerca; se non ti trova, si ferma. Quando ti rivede, riparte da solo.</li>'
+           '<li><b>Si ferma (push + suono):</b> ostacolo davanti (telecamera: persone, animali, veicoli; sensori di distanza: tutto), troppo ripido o si inclina, troppo pesante per la salita, perso. Perso: prosegue piano sulla tua traccia '
+           'al massimo 20 m (p. es. dietro una curva), la testa ti cerca; se non ti trova, si ferma. Quando ti rivede, riparte da solo; con due persone aspetta – tocca te stesso o mostra la carta. Se è fermo su un tratto troppo ripido, spostalo con lo stick del mover (la mano ha sempre la precedenza).</li>'
            '<li><b>Avvisi:</b> un push se sei a più di 15 m (regolabile) e se la batteria è scarica.</li>'
            '<li><b>Notte:</b> la luce infrarossa si accende, la termocamera aiuta a trovarti.</li>'
            '<li><b>Sicurezza:</b> senza nuovo comando il rover si ferma da solo dopo 0,6 s; l’arresto d’emergenza lo ferma subito. L’hardware (sensori di distanza, driver motore più forte per oltre 40 kg) arriverà più tardi – '
@@ -1055,8 +1125,8 @@ _HELP_FM = {
            '<li><b>Tgi es ti?</b> Tutga tai en il maletg live (rom verd). Tgi che tegna la carta da marcaziun è la finamira. Senza tscherna prenda MoveEye la persuna la pli datiers.</li>'
            '<li><b>Ir:</b> MoveEye sa regorda da tes fastizs ed ida exactamain nua che ti es ì – senza scursanidas sur las curvas. Distanza 3 m da fabrica (2–6 m). '
            'Sche ti stas, spetga el en la distanza. Mai pli svelt che il pass (1,4 m/s da fabrica); pli plaun sch’igl è stip u datiers d’in impediment; autras persunas datiers: plaun da fabrica (u fermar / normal).</li>'
-           '<li><b>Ferma (push + tun):</b> impediment davant (sensurs da distanza), memia stip u sa sbassa, memia grev per la stippa, pers. Pers: el cuntinuescha plaun sin tes fastizs '
-           'maximalmain 20 m (p. ex. enturn ina curva), il chau ta tschertga; sch’el na ta chatta betg, ferma el. Sch’el ta vesa puspè, cuntinuescha el sez.</li>'
+           '<li><b>Ferma (push + tun):</b> impediment davant (camera: persunas, animals, vehichels; sensurs da distanza: tut), memia stip u sa sbassa, memia grev per la stippa, pers. Pers: el cuntinuescha plaun sin tes fastizs '
+           'maximalmain 20 m (p. ex. enturn ina curva), il chau ta tschertga; sch’el na ta chatta betg, ferma el. Sch’el ta vesa puspè, cuntinuescha el sez; cun duas persunas spetga el – tutga tai u mussa la carta. Sch’el stat memia stip, al mova cun il stick dal mover (il maun va adina ordavant).</li>'
            '<li><b>Avertiments:</b> in push sche ti es pli che 15 m davent (reglabel) e sche l’accu è bass.</li>'
            '<li><b>Notg:</b> la glisch infracotschna s’envida, la camera termica gida da ta chattar.</li>'
            '<li><b>Segirezza:</b> senza nov cumond ferma il rover sez suenter 0,6 s; il stop d’urgenza al ferma immediat. La hardware (sensurs da distanza, driver da motor pli ferm per sur 40 kg) vegn pli tard – '

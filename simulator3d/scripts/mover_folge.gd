@@ -29,6 +29,7 @@ var odo := 0.0
 var blocked := false
 var stall := false
 var _hinweis_t := 0.0
+var _quad_t := -99.0
 
 
 func _init(m) -> void:
@@ -105,6 +106,9 @@ func folgen() -> Dictionary:
 	var f = main.mw.get("follow", null)
 	if typeof(f) != TYPE_DICTIONARY or main.now() - main.mw_t > 2.5:
 		return {"on": false}
+	if bool(f.get("on", false)) and str(f.get("vehicle", "")) == "quad" and not main.quad_hook.is_valid() and main.now() - _quad_t > 20.0:
+		_quad_t = main.now()
+		main.start_info = "🎒 " + main.T.t("Folge mir: der Quad ist hier noch nicht da – der Mover fährt")
 	return f
 
 

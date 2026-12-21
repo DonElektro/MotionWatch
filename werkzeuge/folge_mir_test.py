@@ -117,12 +117,14 @@ def teil_a(datei):
     print("3. Betrieb mit nachgemachtem Rover")
     FM, CFG, MOVER = g["FM"], g["CFG"], g["MOVER"]
     drives, beeps, pushes = [], [], []
+    echt_drive = g["mover_drive"]
     g["mover_drive"] = lambda v, w, who="web": (drives.append((round(v, 3), round(w, 3), who)), True)[1]
     g["sound_play"] = lambda *a, **k: (beeps.append(a[0] if a else ""), (True, ""))[1]
     g["_fm_push"] = lambda txt, **kw: pushes.append(txt)
     g["save_settings"] = lambda *a, **k: None
     g["light_set"] = lambda *a, **k: (True, "")
     MOVER.update(avail=False, test=False)
+    CFG["detection_on"] = CFG["ai_enabled"] = True
     CFG["sim_on"] = False
     ok(g["fm_start"]("test") == (False, "no vehicle: no motor driver found (Settings › Mover) and no simulator"), "ohne Fahrzeug: kein Start")
     MOVER.update(avail=True, test=False)
@@ -154,6 +156,21 @@ def teil_a(datei):
     import time as _t
     _t.sleep(0.5)
     ok(any(d[2] == "follow" for d in drives), "die Schleife fährt (mover_drive «follow»)")
+    # camera: somebody close straight ahead = obstacle; the chosen one gone = never somebody else; two possible = wait; card = you
+    near = Tr(11, (305, 60, 30, 300), 0.9)
+    g["_fm_frame"]([a_, near], [], pw, ph, 0.0)
+    ok(FM["cam_obst"] is not None and FM["cam_obst"] < 0.7, f"Kamera: fremde Person dicht vor dem Rover = Hindernis ({FM['cam_obst']} m)")
+    k_ = FmKern(); FM["tid"] = 99
+    c_ = [{"id": 1, "obs": (0.0, 5.0)}, {"id": 2, "obs": (10.0, 5.0)}]
+    ok(g["_fm_pick"](c_, k_, (0, 0, 0)) is None, "gewählte Person nicht im Bild: nie eine fremde nehmen")
+    k_.tgt, k_.tgt_t = (0.0, 5.0), _t.time() - 1.0
+    ok(g["_fm_pick"](c_, k_, (0, 0, 0)) is None, "zwei mögliche Personen: warten statt raten")
+    ok(g["_fm_pick"](c_[:1], k_, (0, 0, 0)) == c_[0], "nur eine am erwarteten Ort: das bist du")
+    g["MK"]["ses"] = {"card": {"size": "a4"}, "t0": 0, "last_obs": {"t": _t.time(), "cx": 0.5, "cy": 0.5, "side": 60.0, "w": 1280}}
+    FM["tid"] = 99; FM["kern"].tgt = None
+    g["_fm_frame"]([], [], pw, ph, 0.0)
+    ok(FM["src"] == "card" and abs(FM["obs"][0]) < 0.1 and 1.0 < FM["obs"][1] < 6.0, f"Markier-Karte allein: Richtung + Abstand ({FM['obs']})")
+    g["MK"]["ses"] = None
     # halt -> push + low sound
     beeps.clear(); pushes.clear()
     g["_fm_event"]({"k": "halt", "why": "obstacle"})
@@ -173,6 +190,10 @@ def teil_a(datei):
     ok(g["QRK_CMDS"].get("M") and "M" in g["QRK_CMD_ORDER"] and g["qrk_make_param"]("M", {}) == ("", "") and "Follow me" in g["qrk_what"]({"cmd": "M", "p": ""}, "en"),
        "QR-Karten-Werkstatt kennt «🎒 Folge mir an / aus»")
     CFG["armed"] = False
+    md = echt_drive
+    MOVER.update(avail=True, hand_t=0.0)
+    ok(md(0.5, 0.0, "follow") and md(0.3, 0.0, "web") and not md(0.5, 0.0, "follow"), "von Hand fahren (Stick) geht vor «Folge mir»")
+    MOVER["hand_t"] = 0.0
     print("4. Rechte und Pi-Fenster")
     ra = g["_ra_639zzzzzzzzzzzzzzf"]
     ok(ra("family", "/api/folge", "POST", {}) is True and ra("kid", "/api/folge", "POST", {}) is False and ra("view", "/folge", "GET", {}) is False

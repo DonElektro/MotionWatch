@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9751 (Stellen: 13560)
-Übersetzt: en 9751, fr 9751, it 9751, rm 9751
+Texte gesamt: 9752 (Stellen: 13561)
+Übersetzt: en 9752, fr 9752, it 9752, rm 9752
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
 Nicht mehr im Code (noch in texte.json): 522
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36418, schlüssel 28877, keine Wörter 18866, index 12844, technisch 4725, doc 3411, einheit 404, log 245, html 214, englisch 153, stringname 137, pfad 130, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36426, schlüssel 28887, keine Wörter 18875, index 12850, technisch 4725, doc 3413, einheit 404, log 245, html 214, englisch 154, stringname 137, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -251,6 +251,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal_ei.gd              3     0
   hund_beissziele.gd         3     0
   erkunden_ruhe.gd           3     0
+  mover_folge.gd             3     1
   ui_style.gd                3     0
   padtest.gd                 3     1
   roboter_start.gd           3     0
@@ -260,7 +261,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   anim_mensch.gd             2     0
   figur_haltung.gd           2     0
   kidaten.gd                 2     0
-  mover_folge.gd             2     1
   versionen.gd               2     0
   mover_fahrwerk.gd          2     0
   grossvater_web.gd          1     0
@@ -1492,14 +1492,14 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main.gd:301  'heute'
   main.gd:814  ' (Port %d)'
   main.gd:1759  '  %.0f Mbit/s'
-  main.gd:2465  ' (von MoveEye)'
-  main.gd:2498  'Der Simulator ist belegt: '
-  main.gd:3376  'aus'
-  main.gd:3376  'ein'
-  main.gd:3453  'Sabotage-Test: '
-  main.gd:3453  'aus'
-  main.gd:3507  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3510  '\n🚨 Bewacht und weg: '
+  main.gd:2467  ' (von MoveEye)'
+  main.gd:2500  'Der Simulator ist belegt: '
+  main.gd:3378  'aus'
+  main.gd:3378  'ein'
+  main.gd:3455  'Sabotage-Test: '
+  main.gd:3455  'aus'
+  main.gd:3509  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3512  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -1739,7 +1739,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   maggie_modell.gd:227  'BackUpperLeg.'
   maggie_modell.gd:228  'BackLowerLeg.'
   tier_modell.gd:123  'Modell fehlt: '
-  mover_folge.gd:140  'heute'
+  mover_folge.gd:186  'heute'
   main_menues.gd:324  'Blinde Flecken: '
   main_menues.gd:886  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
   main_start.gd:400  'Autostart: '
