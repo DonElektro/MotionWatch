@@ -17,7 +17,7 @@ Wayland-Sitzung ist ein Unix-Socket in einem Test-Ordner (MW_TEST_VNC_RUNTIME), 
      klebendes Ctrl), Handy-Eingabefeld (ä als Keysym), Zwischenablage in beide Richtungen (mit und ohne Clipboard-API), Vollbild
      (echt und Pseudo-Vollbild wie auf dem iPhone, × immer sichtbar), keine JS-Fehler, keine waagrechte Bildlaufleiste.
      Tastatur offen auf Handy / iPad (Besitzer 21.12.2026): eine schmale Zeile (⌨, Ganz, …, Trennen, ×), Sondertasten halbdurchsichtig
-     über dem unteren Bildrand, Zoom 2× beim ersten Mal auf die Stelle des Zeigers, gemerkte Stufe, hoch und quer, Tastatur zu = wie vorher.
+     über dem unteren Bildrand, Zoom 2× beim ersten Mal auf die Stelle des Zeigers (quer: Breite füllen, Besitzer 21.12.2026 20:09), gemerkte Stufe, hoch und quer, Tastatur zu = wie vorher.
 
   python3 werkzeuge/vnc_bildschirm_test.py [--datei X.py] [--ohne-browser] [--bilder ORDNER]
 """
@@ -309,7 +309,7 @@ KB_LAYOUT_JS = r"""() => { const q = s => { const r = document.querySelector(s).
   return {kb: document.getElementById('vnc-wrap').classList.contains('vnc-kb'), bar: document.querySelector('.vnc-bar').getBoundingClientRect().height,
     vis: Array.from(document.querySelectorAll('.vnc-bar > *')).filter(e => e.offsetParent !== null && e.getBoundingClientRect().width > 0).map(e => e.id),
     keys: q('#vnc-keys'), view: q('#vnc-view'), wrap: q('#vnc-wrap'), alpha: a, fg: getComputedStyle(kb).color, Z: V.Z,
-    ptr: [c.left + V.ux * c.width, c.top + V.uy * c.height]}; }"""
+    ptr: [c.left + V.ux * c.width, c.top + V.uy * c.height], cw: c.width}; }"""
 
 TOUCH_JS = r"""
 window.__tp = function (type, pts) {
@@ -568,8 +568,10 @@ def teil_c(base, b, bilder, logf):
         pg.set_viewport_size({"width": 844, "height": 390}); pg.wait_for_timeout(300)
         pg.click("#vnc-kbd"); pg.set_viewport_size({"width": 844, "height": 190}); pg.wait_for_timeout(500)
         L = pg.evaluate(KB_LAYOUT_JS)
-        ok(L["kb"] and L["bar"] <= 44 and L["view"][3] - L["view"][1] >= 140 and L["view"][1] - 1 <= L["ptr"][1] <= L["keys"][1] + 1 and abs(L["Z"] - 2) < 0.01,
-           "quer mit Tastatur: eine Zeile, Bild %.0f px hoch, Zeiger über den Sondertasten (%s)" % (L["view"][3] - L["view"][1], L["ptr"]))
+        ok(L["kb"] and L["bar"] <= 44 and L["view"][3] - L["view"][1] >= 140 and L["view"][1] - 1 <= L["ptr"][1] <= L["keys"][1] + 1
+           and abs(L["cw"] - (L["view"][2] - L["view"][0])) < 6 and 1 <= L["Z"] <= 5,
+           "quer mit Tastatur: eine Zeile, Bild %.0f px hoch, beim ersten Mal füllt es die Breite (%.0f / %.0f px, %.2f×), Zeiger über den Sondertasten (%s)"
+           % (L["view"][3] - L["view"][1], L["cw"], L["view"][2] - L["view"][0], L["Z"], L["ptr"]))
         pg.screenshot(path=os.path.join(bilder, "vnc_handy_tastatur_quer.png"))
         pg.click("#vnc-kbd"); pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(400)
         ok(pg.evaluate("() => [MWVNC.Z, MWVNC.tx, MWVNC.ty]") == z_before, "quer: Tastatur zu = Ansicht wie vorher")

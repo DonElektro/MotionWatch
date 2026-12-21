@@ -9,7 +9,7 @@
 #@ Entscheide: Pi-Bildschirm (VNC) im Browser, Entwicklerbereich + Mehr › Werkzeuge, Vollbild, Tastatur mit Sondertasten, Maus-Gesten,
 #@    nur Admin, ab Werk aus; Pi-Fenster (Tk) bewusst nicht (Besitzer 18.12.2026 21:15); Zwischenablage in beide Richtungen, Inhalt nie
 #@    ins Protokoll (Besitzer 18.12.2026 21:20); Tastatur offen auf Handy / iPad: eine schmale Zeile, Sondertasten halbdurchsichtig über dem
-#@    Bild, Zoom folgt dem Zeiger, Stufe pro Gerät gemerkt (mw-vnc-kbzoom, erstes Mal 2×, max. 5×), Tastatur zu = wie vorher (Besitzer 21.12.2026 19:42)
+#@    Bild, Zoom folgt dem Zeiger, Stufe pro Gerät gemerkt (mw-vnc-kbzoom, erstes Mal 2× – quer: Breite füllen (Besitzer 20:09) –, max. 5×), Tastatur zu = wie vorher (Besitzer 21.12.2026 19:42)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (18.12.2026 21:15, Zusatz 21:20):
 #   * Seite «🖥 Pi-Bildschirm (VNC)» an zwei Orten (gleiche Seite /vnc): Mehr › Werkzeuge und Einstellungen › Entwickler (devExtras, 530).
@@ -793,7 +793,7 @@ initAppearance().then(() => { document.querySelectorAll("[data-i18n-t]").forEach
 VNC_PAGE_JS = r"""
 // 639zzzzzzzzzzzzb: Pi screen (VNC) - noVNC (window.MWRFB from /vnc/novnc.js) + own gestures, keyboard and clipboard
 const V = {s: null, rfb: null, Z: 1, tx: 0, ty: 0, mode: "direct", kbd: false, clip: "", ctrl: false, alt: false, cx: 0, cy: 0, poll: null,
-  ux: 0.5, uy: 0.5, atx: 0, aty: 0, kbc: false, kbPad: 0, kbPrev: null, kbT: 0};   // ux/uy: the Pi pointer (share of the picture); kbc: keyboard open on a touch device
+  ux: 0.5, uy: 0.5, atx: 0, aty: 0, kbc: false, kbPad: 0, kbPrev: null, kbT: 0, kbFill: false};   // ux/uy: the Pi pointer (share of the picture); kbc: keyboard open on a touch device
 const KS = {esc: 0xff1b, tab: 0xff09, left: 0xff51, up: 0xff52, right: 0xff53, down: 0xff54, enter: 0xff0d, bksp: 0xff08, del: 0xffff,
   home: 0xff50, end: 0xff57, pgup: 0xff55, pgdn: 0xff56, ctrl: 0xffe3, alt: 0xffe9, shift: 0xffe1, meta: 0xffeb};
 const KEYMAP = {Escape: "esc", Tab: "tab", ArrowLeft: "left", ArrowUp: "up", ArrowRight: "right", ArrowDown: "down", Enter: "enter",
@@ -878,7 +878,9 @@ function zoomAt(px, py, z) { const c = canvas(); if (!c) return; z = Math.max(1,
 function zoomTo(z) { V.Z = z; V.tx = V.ty = 0; applyZ(); }
 // ---- keyboard open on a phone / iPad: one thin bar, keys over the picture, the picture zooms and follows the pointer of the Pi ----
 function kbVis() { const r = viewRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom - (V.kbc ? V.kbPad : 0)}; }
-function kbZoom() { let z = NaN; try { z = parseFloat(localStorage.getItem("mw-vnc-kbzoom")); } catch (e) {} return z >= 1 && z <= 5 ? z : 2; }
+function kbZoom() { let z = NaN; try { z = parseFloat(localStorage.getItem("mw-vnc-kbzoom")); } catch (e) {}
+  V.kbFill = !(z >= 1 && z <= 5) && innerWidth > innerHeight;   // 21.12.2026 20:09: first time across = fill the width (instead of 2×)
+  return z >= 1 && z <= 5 ? z : 2; }
 function kbSave() { if (!V.kbc) return; try { localStorage.setItem("mw-vnc-kbzoom", String(Math.round(V.Z * 10) / 10)); } catch (e) {} }
 function syncCur() { const c = canvas(); if (V.mode !== "touchpad" || !c) return; const r = c.getBoundingClientRect();
   V.cx = r.left + V.ux * r.width; V.cy = r.top + V.uy * r.height; paintCur(); }
@@ -892,7 +894,9 @@ function kbFollow(center) {                            // the pointer of the Pi 
   V.tx += dx; V.ty += dy; clampT(); applyZ(); syncCur(); }
 function kbLayout() { const w = $("#vnc-wrap"); if (!V.kbc) return;
   w.style.setProperty("--vnc-kbb", Math.max(0, w.getBoundingClientRect().bottom - viewRect().bottom) + "px");
-  V.kbPad = $("#vnc-keys").offsetHeight || 0; kbFollow(Date.now() < V.kbT); }
+  V.kbPad = $("#vnc-keys").offsetHeight || 0; const c = canvas();
+  if (V.kbFill && Date.now() < V.kbT && c && c.offsetWidth) V.Z = Math.max(1, Math.min(5, viewRect().width / c.offsetWidth));
+  kbFollow(Date.now() < V.kbT); }
 // ---- mouse to noVNC: synthetic events on its canvas (coordinates corrected for the zoom) ----
 function mev(type, x, y, buttons, button) { const c = canvas(); if (!c || !V.rfb) return; const r = c.getBoundingClientRect();
   const ev = new MouseEvent(type, {clientX: r.left + (x - r.left) / V.Z, clientY: r.top + (y - r.top) / V.Z, button: button || 0, buttons: buttons, bubbles: true, cancelable: true, view: window});
