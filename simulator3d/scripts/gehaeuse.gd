@@ -564,7 +564,7 @@ func _process(_dt: float) -> void:
 		_base.position = main.head.position             # the lower part does not pan: in the rig, at the height of the head
 	var pole: MeshInstance3D = main.mast_pole
 	if pole != null:
-		var L := maxf(0.01, main.mast_h - drop())
+		var L := maxf(0.01, main.mast_h - drop() - float(main.mast_foot))   # 20.12.2026: 6 Räder - die Stange steht auf dem Rumpf
 		pole.scale = Vector3(1, L, 1)
 		pole.position = Vector3(0, -drop() - L / 2.0, 0)
 	var sl = main.get("statusled")

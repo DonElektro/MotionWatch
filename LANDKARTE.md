@@ -5134,6 +5134,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `mikrofon_info_test.py` – Test «Kein Mikrofon eingesteckt» (Teil 639zzzh): fehlt das Mikrofon, ist es ein grauer Hinweis, kein rotes Problem.
 - `morse_fenster_test.py` – Test «Morse-Modus» im Pi-Fenster (Teil 639zzz, Schritt 2) - mit einem nachgebauten tkinter, läuft also auch ohne Bildschirm
 - `morse_test.py` – Test und Prüfstand «Morse-Modus» (MoveEye Teil 639zzz) – ohne echte Kamera, ohne echte Lampe.
+- `mover_fahrwerk_test.gd` – Test «Fahrwerk des Movers» (Wunsch des Besitzers 20.12.2026: geländegängig, 6 Ballonreifen an Wippen), ohne Bild:
 - `werkzeuge/musik/` (Ordner)
 - `nachtsicht_test.py` – Test «🌙 Nachtsicht» – die Kachel schaltet die Nachtsicht wirklich aus (Fehler 3.86.1, iPhone, 13.11.2026).
 - `namen_sprache_test.py` – Test Eigennamen in der Spracherkennung (Teil 639zzzzk_blinki_namen) – ohne Netz, mit Ersatz-«whisper-cli».
@@ -5559,6 +5560,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `mikrofon_klang.gd` – Erzeugte Klänge der Umgebungsgeräusche (mikrofon.gd, am PC hören): kurze Schleifen, alle etwa gleich laut (RMS −20 dBFS),
 - `mini.gd` – Mini window: when the simulator window is minimized, it becomes a small box in the corner of the screen instead
 - `minimap.gd` – Overview map in the corner of the view (from 3D-3.12): north up, MoveEye in the middle, what the cameras see (cones),
+- `mover_fahrwerk.gd` – «Fahrwerk» des Movers (Wunsch des Besitzers 20.12.2026: geländegängig, Federung, Ballonreifen):
 - `mw_logo.gd` – 3D-3.62: the orange MoveEye symbol (like «Classic» in MoveEye) at the top left of the panel.
 - `mwpc.gd` – «MoveEye auf diesem PC» (from 3D-1.9): runs the real MoveEye next to the simulator, without a Raspberry Pi, so that
 - `nachtlauf.gd` – Nacht-Testlauf (Paket «Nacht-Testlauf», Besitzer 31.10.2026): MoveEye (Seite «Sim», nur der Besitzer) startet eine ganze

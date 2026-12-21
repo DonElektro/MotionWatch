@@ -1,16 +1,16 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9742 (Stellen: 13546)
-Übersetzt: en 9742, fr 9742, it 9742, rm 9742
+Texte gesamt: 9745 (Stellen: 13550)
+Übersetzt: en 9745, fr 9745, it 9745, rm 9745
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 576 Stellen
 Nicht mehr im Code (noch in texte.json): 522
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36374, schlüssel 28824, keine Wörter 18834, index 12817, technisch 4721, doc 3393, einheit 404, log 245, html 214, englisch 153, stringname 137, pfad 130, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36396, schlüssel 28845, keine Wörter 18849, index 12840, technisch 4721, doc 3404, einheit 404, log 245, html 214, englisch 153, stringname 137, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
-  main_einstellungen.gd    414    25
+  main_einstellungen.gd    415    25
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
   kit_k6_daten.gd          253     0
@@ -261,6 +261,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   figur_haltung.gd           2     0
   kidaten.gd                 2     0
   versionen.gd               2     0
+  mover_fahrwerk.gd          2     0
   grossvater_web.gd          1     0
   spielstand.gd              1     0
   blindmap.gd                1     0
@@ -1410,31 +1411,31 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inhalte.gd:901  'an'
   kopf.gd:120  'an'
   kopf.gd:120  'aus'
-  main_einstellungen.gd:400  'an'
-  main_einstellungen.gd:400  'an'
-  main_einstellungen.gd:400  'aus'
-  main_einstellungen.gd:400  'aus'
-  main_einstellungen.gd:403  'an'
-  main_einstellungen.gd:403  'aus'
-  main_einstellungen.gd:404  'an'
-  main_einstellungen.gd:404  'aus'
-  main_einstellungen.gd:422  'an'
-  main_einstellungen.gd:422  'aus'
-  main_einstellungen.gd:507  'keine'
-  main_einstellungen.gd:533  'Wächter an MoveEye: '
-  main_einstellungen.gd:602  'immer'
-  main_einstellungen.gd:604  'aus'
-  main_einstellungen.gd:611  'aus'
-  main_einstellungen.gd:611  'aus'
-  main_einstellungen.gd:612  'immer'
-  main_einstellungen.gd:617  'aus'
-  main_einstellungen.gd:621  'aus'
-  main_einstellungen.gd:621  'aus'
-  main_einstellungen.gd:628  'ohne'
+  main_einstellungen.gd:402  'an'
+  main_einstellungen.gd:402  'an'
+  main_einstellungen.gd:402  'aus'
+  main_einstellungen.gd:402  'aus'
+  main_einstellungen.gd:405  'an'
+  main_einstellungen.gd:405  'aus'
+  main_einstellungen.gd:406  'an'
+  main_einstellungen.gd:406  'aus'
+  main_einstellungen.gd:424  'an'
+  main_einstellungen.gd:424  'aus'
+  main_einstellungen.gd:509  'keine'
+  main_einstellungen.gd:535  'Wächter an MoveEye: '
+  main_einstellungen.gd:604  'immer'
+  main_einstellungen.gd:606  'aus'
+  main_einstellungen.gd:613  'aus'
+  main_einstellungen.gd:613  'aus'
+  main_einstellungen.gd:614  'immer'
+  main_einstellungen.gd:619  'aus'
+  main_einstellungen.gd:623  'aus'
+  main_einstellungen.gd:623  'aus'
   main_einstellungen.gd:630  'ohne'
-  main_einstellungen.gd:647  'aus'
-  main_einstellungen.gd:651  'aus'
-  main_einstellungen.gd:823  'Karte öffnen: '
+  main_einstellungen.gd:632  'ohne'
+  main_einstellungen.gd:649  'aus'
+  main_einstellungen.gd:653  'aus'
+  main_einstellungen.gd:825  'Karte öffnen: '
   mehr.gd:257  ' · Leistung: %d Bilder/s, Lite %s'
   mehr.gd:257  'an'
   mehr.gd:257  'aus'
@@ -1486,16 +1487,16 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kit_k4.gd:412  'aus'
   kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
-  main.gd:805  ' (Port %d)'
-  main.gd:1739  '  %.0f Mbit/s'
-  main.gd:2399  ' (von MoveEye)'
-  main.gd:2432  'Der Simulator ist belegt: '
-  main.gd:3308  'aus'
-  main.gd:3308  'ein'
-  main.gd:3385  'Sabotage-Test: '
-  main.gd:3385  'aus'
-  main.gd:3439  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3442  '\n🚨 Bewacht und weg: '
+  main.gd:810  ' (Port %d)'
+  main.gd:1755  '  %.0f Mbit/s'
+  main.gd:2448  ' (von MoveEye)'
+  main.gd:2481  'Der Simulator ist belegt: '
+  main.gd:3358  'aus'
+  main.gd:3358  'ein'
+  main.gd:3435  'Sabotage-Test: '
+  main.gd:3435  'aus'
+  main.gd:3489  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3492  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'

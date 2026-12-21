@@ -376,7 +376,7 @@ func _register_controls() -> void:
 	main.add_control("select", "patrol_judge", "Spiel «Patrouille»: wer erwischt", func(): return main.patrol_judge, func(v): main.patrol_judge = str(v), "Mover",
 			{"options": [["mw", "die echte Erkennung von MoveEye"], ["sim", "der Wächter des Simulators (geht ohne Pi)"]]})
 	main.add_control("button", "rover_place", "📍 Mover versetzen – danach in die Welt klicken (beim Erkunden: Strg + Klick)", null, func(): main.place_kind = "rover", "Mover")
-	main.add_control("slider", "mast_h", "Höhe der Kamera (Stange; beim Erkunden Bild auf / ab oder Steuerkreuz)", func(): return main.mast_h, func(v): main.set_mast(float(v)), "Mover", {"min": main.MAST_MIN, "max": main.MAST_MAX, "step": 0.05, "unit": "m", "live": true})
+	main.add_control("slider", "mast_h", "Höhe der Kamera (Stange; beim Erkunden Bild auf / ab oder Steuerkreuz)", func(): return main.mast_h, func(v): main.set_mast(float(v)), "Mover", {"min": main.mast_min(), "max": main.MAST_MAX, "step": 0.05, "unit": "m", "live": true})
 	main.add_control("button", "pad_roles", "🎮 Controller zuteilen (mehrere Controller: Wächter, Schleicher, Mover)", null, func(): main.padmap.open_roles(), "Mover", {"sub": "Controller"})
 	main.add_control("button", "pad_test", "🎮 Controller testen (zeigt Stick roh und nach der Drift-Korrektur)", null, func(): main._pad_test(), "Mover", {"sub": "Controller"})
 	main.add_control("toggle", "pad_auto", "Stick-Drift selbst lernen (ein Stick, der 3 s genau gleich steht, gilt als Ruhelage)", func(): return main.pad_auto, func(v): main.pad_auto = v; main._settings_dirty = true, "Mover", {"sub": "Controller"})
@@ -389,6 +389,8 @@ func _register_controls() -> void:
 	main.add_control("toggle", "pad_rumble", "Vibration (erwischt, Treffer, Alarm, die Kamera sieht dich)", func(): return main.pad_rumble, func(v): main.pad_rumble = bool(v), "Mover", {"sub": "Controller"})
 	main.add_control("slider", "explore_speed", "Tempo beim Erkunden (Shift / A = schneller)", func(): return main.ex_speed, func(v): if main.explore != null: main.explore.set_speed(v), "Mover", {"min": 0.5, "max": 10.0, "step": 0.1, "unit": "m/s"})   # 13.11.2026: bis 10 m/s, bleibt gespeichert (main.ex_speed)
 	main.add_control("slider", "mover_max", "Höchstgeschwindigkeit des Movers", func(): return main.mover_max, func(v): main.mover_max = v, "Mover", {"min": 0.2, "max": 2.0, "step": 0.1, "unit": "m/s"})
+	main.add_control("select", "fahrwerk", "Fahrwerk des Movers", func(): return main.fahrwerk, func(v): main.set_fahrwerk(str(v)), "Mover",
+			{"options": preload("res://scripts/mover_fahrwerk.gd").optionen()})   # 20.12.2026: Raupen / 6 Räder mit Wippen
 	main.add_control("button", "mover_home", "Mover zurück an den Startplatz", null, func(): main.mover_home(), "Mover")
 	main.add_control("toggle", "door", "Wohnwagentür offen", func(): return main.door_open, func(v): main.set_door(v), "Sensoren")
 	main.add_control("toggle", "gas", "Gas / Rauch", func(): return main.gas_on, func(v): main.set_gas(v), "Sensoren")

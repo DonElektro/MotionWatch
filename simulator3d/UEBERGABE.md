@@ -1,8 +1,12 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 20.12.2026 · Version **3.113.0** · MoveEye **5.14.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 20.12.2026 · Version **3.114.0** · MoveEye **5.14.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.114.0 (real-sim-mover, 21.12.2026): Mover geländegängig
+
+- `scripts/mover_fahrwerk.gd`: Fahrwerk «6 Räder mit Wippen» (Rocker-Bogie, Ballonreifen Ø 30 cm, Federbeine, Bodenfreiheit 20 cm, Räder folgen `ground_y`, Rumpf nickt/rollt); Raupen unverändert in `chassis_raupen`. Einstellung «Fahrwerk des Movers», ab Werk 6 Räder. Stange mit 6 Rädern mindestens 0,5 m (`mast_foot`). `_drive()` unverändert. `erkunden_camp.gd`: Mover zuerst ausblenden, dann Stange setzen. Test `werkzeuge/mover_fahrwerk_test.gd`.
 
 ## NEU 3.113.0 (real-sim-maggie, 20.12.2026): Maggie echter (nur Aussehen)
 
