@@ -19,6 +19,7 @@ Grenzwerte (grosszügig, mit Kommentar): werkzeuge/durchklicken_grenzen.json. Wa
   python3 werkzeuge/durchklicken.py                               # alle Seiten (Reiter, Unterreiter, Links in «Mehr» / Werkzeuge)
   python3 werkzeuge/durchklicken.py --html vorlage.html           # eine Vorlage von aussen (ohne MoveEye, ohne Hülle)
   weitere: --datei X.py (sonst die neueste webcam_bewegung_*.py) · --geraete handy,ipad,ipadquer · --ohne-huelle · --bilder ORDNER
+           · --stil classic|apple (Stil der Webseite)
 """
 import argparse
 import base64
@@ -292,6 +293,7 @@ def main():
     ap.add_argument("--ohne-huelle", action="store_true")
     ap.add_argument("--ohne-karten", action="store_true", help="(a) auslassen (schneller)")
     ap.add_argument("--bilder", default="/tmp/durchklicken")
+    ap.add_argument("--stil", default="", choices=["", "classic", "apple"], help="Stil der Webseite (Teil 639zzzzzzzzzzzzzv; leer = ab Werk)")
     ap.add_argument("--grenzen", default=os.path.join(HIER, "durchklicken_grenzen.json"))
     a = ap.parse_args()
     G = {k: v for k, v in json.load(open(a.grenzen, encoding="utf-8")).items() if not k.startswith("_")}
@@ -325,6 +327,7 @@ def main():
                 ctx = br.new_context(viewport={"width": v["width"], "height": v["height"]}, is_mobile=v["mobil"], has_touch=True,
                                      http_credentials=auth, locale="de-CH", color_scheme="dark")
                 ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-sheet','full');"
+                                    + ("localStorage.setItem('mw-stil','%s');" % a.stil if a.stil else "") +
                                     "localStorage.setItem('mw-tours-seen','[\"live\",\"protect\",\"history\",\"settings\",\"sim\",\"more\",\"cams\",\"tools\",\"play\"]')}catch(e){}"
                                     "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');"
                                     "s.textContent='#g2-ov,#g2-spot,#g2-bub,#gd-card,.g2-tt,[class*=g2-tt]{display:none!important}';document.head.appendChild(s);});")

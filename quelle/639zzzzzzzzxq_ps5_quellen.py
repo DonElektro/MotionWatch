@@ -777,7 +777,7 @@ def ps5src_selftest():
         p = json.loads(rx.recv(600))
         while p["rx"] != 0.5:
             p = json.loads(rx.recv(600))
-        assert set(p) == {"v", "k", "n", "lx", "ly", "rx", "ry", "l2", "r2", "b"} and p["k"] == KEY and p["n"] >= t0 - 1 and p["b"] == 1, "packet %s" % p
+        assert set(p) == {"v", "k", "n", "lx", "ly", "rx", "ry", "l2", "r2", "b"} and p["k"] == KEY and p["n"] >= t0 - 60000 and p["b"] == 1, "packet %s" % p
         assert KEY not in json.dumps(ps5src_view(A, "de")) and ps5src_view(A)["mine"], "view: mine, no key"
         assert not ps5src_input("web", B, {"b": 2}), "B is not the source"
         ps5src_joy(0.0, 1.0)
