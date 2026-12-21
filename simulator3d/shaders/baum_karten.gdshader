@@ -1,11 +1,22 @@
 // «Flora und Fauna» Paket 1 (scripts/baeume.gd): tufts of leaf / needle cards at the ends of the branches. Alpha test.
 // INSTANCE_CUSTOM.xyz = from the card to the centre of the crown (the same for the whole tree: same sway as the bark, same
 // near / far switch), .w = height in the crown part + 1 (0..2) + 4 * index of the crown material (cols / states).
-// Image: R = brightness, G = 1 leaf / 0 twig, B = 1 flower / berry, A = cover. Season per crown material: states[k].x bare, .y blossom.
+// Drawn image (foto = 0): R = brightness, G = 1 leaf / 0 twig, B = 1 flower / berry, A = cover.
+// Grafik «Bäume nah» (21.12.2026): foto = 1 -> foto_tex = photo twig (texturen/baum_<art>.webp, sRGB colour + cover, from
+// werkzeuge/baum_fototexturen.py); recoloured by crown colour / season with foto_ref (its mean leaf colour); red-dominant
+// pixels (twigs, berries, flowers) keep their own colour. Branch sway (baum_wind.gdshaderinc, the same as the bark), and a
+// dithered cross-fade with the far picture (fade_band m before near_d) instead of a hard switch.
+// Season per crown material: states[k].x bare, .y blossom. schnee: snow on the upper side (Bergtal winter).
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
+#include "res://shaders/baum_wind.gdshaderinc"
+
 uniform sampler2D leaf_tex : filter_linear_mipmap, repeat_disable;
+uniform sampler2D foto_tex : source_color, filter_linear_mipmap, repeat_disable;
+uniform float foto = 0.0;
+uniform vec4 foto_ref : source_color = vec4(0.35, 0.4, 0.19, 1.0);   // sRGB like cols: the same colour space in every renderer
+uniform float foto_gain = 0.8;
 uniform sampler2D noise_tex;
 uniform vec4 cols[16] : source_color;
 uniform vec4 states[16];
@@ -17,15 +28,19 @@ uniform vec2 dir = vec2(0.8, 0.6);
 uniform float cloud_amt = 0.0;
 uniform vec2 cloud_off = vec2(0.0);
 uniform float near_d = 45.0;
+uniform float fade_band = 0.0;
 uniform float backlight_k = 0.15;
 uniform vec4 bluete_col : source_color = vec4(0.8, 0.8, 0.8, 1.0);   // image B = 1: flowers / berries (alpine rose, elder)
 uniform float bluete_an = 1.0;
+uniform float schnee = 0.0;
+uniform float bake_normal = 0.0;     // werkzeuge/baum_impostor.gd: write the normal (world) as emission
 
 varying vec3 wpos;
 varying vec3 outn;
 varying float hue;
 varying vec3 v_col;
 varying float v_bl;
+varying float v_fade;
 
 void vertex() {
 	vec3 cardw = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -38,7 +53,9 @@ void vertex() {
 	v_col = cols[k].rgb;
 	hue = fract(sin(dot(cw.xz, vec2(12.9898, 78.233))) * 43758.5453);
 	float drop = fract(sin(dot(cardw.xz + cardw.y, vec2(39.346, 11.135))) * 24634.634);
-	if (length(cw - CAMERA_POSITION_WORLD) > near_d || drop < bare * 1.02) {
+	float dcam = length(cw - CAMERA_POSITION_WORLD);
+	v_fade = fade_band > 0.0 ? smoothstep(near_d - fade_band, near_d, dcam) : 0.0;
+	if (dcam > near_d || drop < bare * 1.02) {
 		VERTEX = vec3(0.0);                        // far away: the far picture; in autumn / winter the tufts fall one by one
 		wpos = cardw;
 	} else {
@@ -53,38 +70,82 @@ void vertex() {
 			float lean = (0.3 + 1.1 * g) * a + sin(TIME * (1.6 + a) + cw.x * 0.5) * 0.25 * a * g;
 			sway += vec3(dir.x, 0.0, dir.y) * lean * 0.3 * up * gust_amt;
 		}
-		float flutter = sin(TIME * (6.0 + 6.0 * a) + vw.x * 5.0 + vw.y * 4.0 + vw.z * 6.0) * 0.025 * min(a * 2.0 + 0.15, 1.2) * (1.0 - conifer * 0.7);
-		vw += sway + vec3(flutter, flutter * 0.6, -flutter);
+		// the branch the card sits on (continuous in space: the bark tube under it moves the same way)
+		sway += ast_sway(cardw, cw, a, dir, TIME);
+		// leaves flutter about their own twig (broad leaves much more than needles); gusts make it stronger
+		float fl_amp = 0.035 * min(a * 2.0 + 0.12, 1.3) * (1.0 - conifer * 0.75);
+		vec3 rel = vw0 - cardw;
+		float ph = drop * 6.2831 + TIME * (5.5 + 7.0 * a);
+		vec3 flutter = vec3(sin(ph), 0.6 * sin(ph * 1.37 + 1.0), -sin(ph * 0.83 + 2.0)) * fl_amp * (0.4 + length(rel));
+		vw += sway + flutter;
 		VERTEX += inverse(mat3(MODEL_MATRIX)) * (vw - vw0);
 		wpos = vw;
 	}
 	outn = normalize(wpos - cw + vec3(0.0, 0.6, 0.0));
 }
 
+float dither(vec2 p) {
+	return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
 void fragment() {
-	vec4 t = texture(leaf_tex, UV);
-	if (t.a < 0.5) {
-		discard;
+	if (v_fade > 0.0 && dither(FRAGCOORD.xy) < v_fade) {
+		discard;                                   // cross-fade: the far picture takes over these pixels
 	}
-	float n = texture(noise_tex, wpos.xz * 0.15 + wpos.y * 0.1).r;
-	vec3 leaf = v_col * (0.65 + 0.6 * n) * (0.35 + 0.7 * t.r);
-	leaf *= mix(vec3(0.92, 1.0, 0.9), vec3(1.08, 1.02, 0.86), hue);
-	vec3 col = mix(twig_col.rgb * (0.6 + 0.6 * t.r), leaf, step(0.5, t.g));
-	if (t.b > 0.5 && t.g > 0.5) {
-		col = bluete_an > 0.5 ? bluete_col.rgb * (0.55 + 0.6 * t.r) : leaf;
+	vec3 col;
+	float leafy = 1.0;
+	if (foto > 0.5) {
+		vec4 p = texture(foto_tex, UV);
+		// alpha test that holds up in the small mipmaps (leaves would melt away in the distance)
+		vec2 ts = UV * 512.0;
+		float lodv = log2(max(max(length(dFdx(ts)), length(dFdy(ts))), 1.0));
+		if (p.a < mix(0.5, 0.22, clamp(lodv / 4.0, 0.0, 1.0))) {
+			discard;
+		}
+		float redish = smoothstep(1.12, 1.6, p.r / max(p.g, 0.002));
+		leafy = 1.0 - redish;
+		vec3 tint = v_col / max(foto_ref.rgb, vec3(0.004));
+		col = p.rgb * mix(tint * foto_gain, vec3(0.85), redish);
+		if (bluete_an < 0.5 && p.r > p.g * 2.0) {
+			col = v_col * foto_gain * 0.8;          // alpine rose out of flower: leaves where the flowers were
+		}
+		float n = texture(noise_tex, wpos.xz * 0.15 + wpos.y * 0.1).r;
+		col *= (0.82 + 0.36 * n) * mix(vec3(0.95, 1.0, 0.94), vec3(1.05, 1.02, 0.9), hue);
+	} else {
+		vec4 t = texture(leaf_tex, UV);
+		if (t.a < 0.5) {
+			discard;
+		}
+		float n = texture(noise_tex, wpos.xz * 0.15 + wpos.y * 0.1).r;
+		vec3 leaf = v_col * (0.65 + 0.6 * n) * (0.35 + 0.7 * t.r);
+		leaf *= mix(vec3(0.92, 1.0, 0.9), vec3(1.08, 1.02, 0.86), hue);
+		col = mix(twig_col.rgb * (0.6 + 0.6 * t.r), leaf, step(0.5, t.g));
+		leafy = step(0.5, t.g);
+		if (t.b > 0.5 && t.g > 0.5) {
+			col = bluete_an > 0.5 ? bluete_col.rgb * (0.55 + 0.6 * t.r) : leaf;
+		}
 	}
-	if (v_bl > 0.0 && t.g > 0.5 && texture(noise_tex, wpos.xz * 1.7 + vec2(wpos.y * 1.3)).r > 1.0 - 0.45 * v_bl) {
-		col = mix(vec3(0.86, 0.84, 0.82), vec3(0.88, 0.7, 0.76), n);
+	float n2 = texture(noise_tex, wpos.xz * 0.15 + wpos.y * 0.1).r;
+	if (v_bl > 0.0 && leafy > 0.5 && texture(noise_tex, wpos.xz * 1.7 + vec2(wpos.y * 1.3)).r > 1.0 - 0.45 * v_bl) {
+		col = mix(vec3(0.86, 0.84, 0.82), vec3(0.88, 0.7, 0.76), n2);
 	}
 	// lit like a crown (normal out of the crown) with a bit of the card's own face: single sprays catch the light
 	vec3 cn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz) * (FRONT_FACING ? 1.0 : -1.0);
-	vec3 nw = normalize(outn * 0.7 + cn * 0.3);
+	vec3 nw = normalize(outn * (foto > 0.5 ? 0.6 : 0.7) + cn * (foto > 0.5 ? 0.4 : 0.3));
+	if (schnee > 0.0) {
+		col = mix(col, vec3(0.86, 0.88, 0.92), schnee * smoothstep(0.25, 0.65, nw.y) * smoothstep(0.35, 0.6, n2 + 0.2));
+	}
 	float inner = clamp(dot(outn, normalize(CAMERA_POSITION_WORLD - wpos)), 0.0, 1.0);
 	col *= 0.78 + 0.25 * inner;
 	col *= 1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (wpos.xz + cloud_off) * 0.0035).r);
-	ALBEDO = col;
-	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
-	ROUGHNESS = conifer > 0.5 ? 0.8 : 0.7;
-	SPECULAR = conifer > 0.5 ? 0.2 : 0.35;
-	BACKLIGHT = col * backlight_k * (1.0 - conifer * 0.6);
+	if (bake_normal > 0.5) {
+		ALBEDO = vec3(0.0);
+		EMISSION = nw * 0.5 + 0.5;
+	} else {
+		ALBEDO = col;
+		NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+		ROUGHNESS = conifer > 0.5 ? 0.8 : 0.62;
+		SPECULAR = conifer > 0.5 ? 0.2 : 0.4;
+		BACKLIGHT = col * backlight_k * (1.0 - conifer * 0.6);
+	}
 }

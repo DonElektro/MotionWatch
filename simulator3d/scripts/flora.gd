@@ -269,9 +269,10 @@ static func hedge(sc, n: Node3D, L: float, h: float, thick: float, kind: String,
 static var _bib_crowns := {}
 
 
-static func bib(b, kind: String, list: Array, q: Dictionary) -> void:
+static func bib(b, kind: String, list: Array, q: Dictionary, mmis := []) -> void:
 	"""Paket 1: Bäume der Bergtal-Bibliothek (bib_berg.gd many): Gerüst + Büschel für die nahen; die MultiMesh-Bäume
-	(Kegel / Kugeln, Wärmebild, Hindernisse) bleiben ganz"""
+	(Kegel / Kugeln, Wärmebild, Hindernisse) bleiben ganz. Grafik «Bäume fern» (21.12.2026): auch die fernen (q.noob) bekommen
+	ein 3D-Bild; mmis = die eben gebauten MultiMeshes der Art (sichtbar: nur noch Schatten, baeume.gd bib)"""
 	var sc = b.s
 	if sc == null or sc.root == null or b.m == null:
 		return
@@ -299,7 +300,8 @@ static func bib(b, kind: String, list: Array, q: Dictionary) -> void:
 		_bib_crowns[ck] = crown
 	if not b.m.foliage_mats.has(crown):
 		b.m.foliage_mats.append(crown)                        # wind like the other crowns
-	Baeume.bib(_job(sc), st, kind, list, d, _rel(b.root, sc.root) if b.root != sc.root else Transform3D(), crown, str(q.get("season", "sommer")))
+	Baeume.bib(_job(sc), st, kind, list, d, _rel(b.root, sc.root) if b.root != sc.root else Transform3D(), crown, str(q.get("season", "sommer")),
+			bool(q.get("noob", false)), mmis)
 
 
 static func dress(sc, plant: Node3D, art := "") -> void:

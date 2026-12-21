@@ -107,6 +107,29 @@ Buche, Ahorn, Esche, Eiche, Birke, Obstbaum, Hasel, Holunder, Alpenrose, Blätte
 ~1.2 MB) sind mit `werkzeuge/flora_fernbilder.gd` aus genau diesen Bäumen gerendert.
 Keine fremde Datei.
 
+### Foto-Zweige und 3D-Bilder der Bäume (Grafik «Bäume nah / fern», 21.12.2026)
+
+`texturen/baum_<art>.webp` (14 Zweigbilder 512 × 512: Fichte, Tanne, Kiefer – auch Arve und Legföhre –, Lärche, Buche, Hasel,
+Birke, Obstbaum, Liguster, Eiche, Ahorn, Esche, Holunder, Alpenrose) sind mit `werkzeuge/baum_fototexturen.py` aus Ausschnitten
+der folgenden Fotos zusammengesetzt (Blätter / Nadelzweige mit ihrer Alpha-Maske ausgeschnitten, gedreht, verkleinert;
+Zweige, Beeren, Blüten, Lärchen-Nadeln und die Ahorn- / Eichen-Umrisse gezeichnet). Alle von **Poly Haven**
+(<https://polyhaven.com>, **CC0 1.0 Universal**), geladen von `dl.polyhaven.org/file/ph-assets/Models/png/1k/…`
+(polyhaven.com selbst und ambientcg-Downloads waren aus der Arbeitsumgebung gesperrt), SHA-256 im Werkzeug:
+
+| Asset (Poly Haven) | Dateien | Verwendet für |
+|---|---|---|
+| fir_tree_01 | `fir_tree_01_twig_diff_1k.png`, `…_twig_alpha_1k.png` | Fichte, Tanne, Farben der Lärchen-Nadeln |
+| pine_tree_01 | `pine_tree_01_twig_diff_1k.png`, `…_twig_alpha_1k.png` | Kiefer, Arve, Legföhre |
+| shrub_01 | `shrub_01_diff_1k.png`, `shrub_01_alpha_1k.png` | Hasel, Birke, Holunder, Ahorn (Fläche) |
+| shrub_02 | `shrub_02_diff_1k.png`, `shrub_02_alpha_1k.png` | Esche, Alpenrose |
+| shrub_03 | `shrub_03_diff_1k.png`, `shrub_03_alpha_1k.png` | Hasel, Birke, Ahorn (Fläche) |
+| shrub_04 | `shrub_04_diff_1k.png`, `shrub_04_alpha_1k.png` | Buche, Obstbaum, Liguster, Esche, Alpenrose |
+| island_tree_01 | `island_tree_01_leaves_diff_1k.png` | Buche, Obstbaum, Eiche (Fläche) |
+
+Die 3D-Bilder für die Ferne `texturen/baum_imp_<art>.webp` und `…_n.webp` (Normalen) sind mit `werkzeuge/baum_impostor.gd`
+(Rendern) und `werkzeuge/baum_impostor.py` (Packen) aus genau den Bäumen des Simulators mit diesen Foto-Zweigen gerendert –
+abgeleitet von denselben CC0-Fotos, sonst keine fremde Datei.
+
 Wege und Strassen («Wege und Strassen», Zweig sim-wege: Asphalt mit Rissen, Flicken, Markierung, Schachtdeckeln, Bankett,
 Randsteine, Feldwege mit Fahrspuren und Steinen – `scripts/wege.gd`, `shaders/strasse.gdshader`, `shaders/feldweg.gdshader`):
 **selbst gebaut**, alles Muster im Shader aus dem Ort gerechnet. Die Asphalt-Struktur nutzt das eigene Foto von Elektro

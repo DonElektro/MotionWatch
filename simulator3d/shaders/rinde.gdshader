@@ -2,7 +2,11 @@
 // COLOR.a = (species + 0.5) / 16: colour bark_cols, pattern bark_p (0 scales, 1 smooth, 2 pores, 3 pine, 4 birch, 5 furrows). UV.x = around, UV.y = along (m), UV2 = (wind weight, radius m).
 // CUSTOM0 = (centre of the crown xyz, height in the crown part + 1): the same sway as the leaf cards (baum_karten.gdshader).
 // Beyond near_d (per tree, from the centre of the crown) the tree is drawn as a far picture: the bark collapses.
+// Grafik «Bäume nah» (21.12.2026): branch sway (baum_wind.gdshaderinc, like the cards), dithered cross-fade (fade_band),
+// bake_normal for werkzeuge/baum_impostor.gd.
 shader_type spatial;
+
+#include "res://shaders/baum_wind.gdshaderinc"
 
 uniform sampler2D noise_tex;
 uniform float wind = 0.0;
@@ -11,6 +15,8 @@ uniform vec2 dir = vec2(0.8, 0.6);
 uniform float cloud_amt = 0.0;
 uniform vec2 cloud_off = vec2(0.0);
 uniform float near_d = 45.0;
+uniform float fade_band = 0.0;
+uniform float bake_normal = 0.0;
 uniform float fine = 0.0;          // Hoch: bumpier bark
 uniform vec4 bark_cols[16] : source_color;  // per species (baeume.gd RINDE, RINDE_ARTEN)
 uniform vec4 bark_p[16];                     // pattern, scale x, scale y, relief (baeume.gd RINDE_P)
@@ -18,6 +24,7 @@ uniform vec4 bark_p[16];                     // pattern, scale x, scale y, relie
 varying vec3 wpos;
 varying float v_pat;
 varying float v_rad;
+varying float v_fade;
 
 void vertex() {
 	vec3 cw = CUSTOM0.xyz;
@@ -25,7 +32,9 @@ void vertex() {
 	float wgt = UV2.x;
 	v_rad = UV2.y;
 	v_pat = COLOR.a;
-	if (length(cw - CAMERA_POSITION_WORLD) > near_d) {
+	float dcam = length(cw - CAMERA_POSITION_WORLD);
+	v_fade = fade_band > 0.0 ? smoothstep(near_d - fade_band, near_d, dcam) : 0.0;
+	if (dcam > near_d) {
 		VERTEX = vec3(0.0);
 	} else {
 		float a = wind / 60.0;
@@ -37,12 +46,20 @@ void vertex() {
 			float lean = (0.3 + 1.1 * g) * a + sin(TIME * (1.6 + a) + cw.x * 0.5) * 0.25 * a * g;
 			sway += vec3(dir.x, 0.0, dir.y) * lean * 0.3 * up * gust_amt;
 		}
-		VERTEX += inverse(mat3(MODEL_MATRIX)) * (sway * wgt);
+		vec3 vw = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		VERTEX += inverse(mat3(MODEL_MATRIX)) * (sway * wgt + ast_sway(vw, cw, a, dir, TIME));
 	}
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+float dither(vec2 p) {
+	return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
 void fragment() {
+	if (v_fade > 0.0 && dither(FRAGCOORD.xy) < v_fade) {
+		discard;
+	}
 	// coordinates on the bark: around in m (radius * angle), along in m
 	vec2 bc = vec2(UV.x * 6.2832 * max(v_rad, 0.01), UV.y);
 	float n1 = texture(noise_tex, bc * vec2(1.6, 0.45) + vec2(wpos.x * 0.07, 0.0)).r;
@@ -97,7 +114,12 @@ void fragment() {
 	vec3 grad = sign(det) * (hx * r1 + hy * r2);
 	NORMAL = normalize(abs(det) * NORMAL - grad * (0.25 + 0.35 * fine) * bump);
 	col *= 1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (wpos.xz + cloud_off) * 0.0035).r);
-	ALBEDO = col;
-	ROUGHNESS = 0.92;
-	SPECULAR = 0.2;
+	if (bake_normal > 0.5) {
+		ALBEDO = vec3(0.0);
+		EMISSION = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz) * 0.5 + 0.5;
+	} else {
+		ALBEDO = col;
+		ROUGHNESS = 0.92;
+		SPECULAR = 0.2;
+	}
 }
