@@ -296,7 +296,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "78e526feeadc25170a602575e034cb171a6405440fbd69a52baa4678207df714"
+ZD_SHA256 = "1a1ea7372708ae296ff1d443440ed5d11ca1c488d7af5c84878640cea5fdffaa"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -90256,6 +90256,20 @@ SELFTEST_EXTRA.append(("QR command cards «▦ Karten-Werkstatt» (639zzp)", qrk
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import struct as _kq_struct
 from bisect import bisect_right as _kq_bisect
 from collections import OrderedDict as _KqOD
@@ -90286,8 +90300,29 @@ KQ_STYLES = ("style.json", "style_dark.json", "style_topo.json", "style_topo_dar
 KQ_LEAF_CACHE = 48
 KQ_DL = {"running": False, "got": 0, "total": 0, "msg": "", "stop": False, "done": False, "phase": ""}
 KQ_RT = {"pm": {}, "db": None, "lock": threading.Lock(), "ok_t": 0.0, "have": {}}
-for _k, _v in {"map_topo": True}.items():
+for _k, _v in {"map_topo": True, "map_swisstopo": False}.items():
 	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v);FACTORY_CFG.setdefault(_k,_v)
+
+
+KS_TAG = "swisstopo-1"
+KS_FILES = {
+	"swweb": {"name": "swisstopo-web-1.zip", "size": 0, "sha256": "", "unpacked": 0},
+	"swbase": {"name": "swisstopo-ch-1.pmtiles", "size": 0, "sha256": "", "unpacked": 0},
+	"swrelief": {"name": "swissrelief-ch-1.pmtiles", "size": 0, "sha256": "", "unpacked": 0},
+}
+KS_MAX = {"swweb": 60 * 1000 * 1000, "swbase": 2147 * 1000 * 1000, "swrelief": 2147 * 1000 * 1000}
+KS_NAME_RE = {"swweb": r"swisstopo-web-\d{1,3}\.zip", "swbase": r"swisstopo-ch-\d{1,3}\.pmtiles", "swrelief": r"swissrelief-ch-\d{1,3}\.pmtiles"}
+KS_DISK = {"swweb": "web", "swbase": "base.pmtiles", "swrelief": "relief.pmtiles"}
+KS_LAYER = {"swt": "swbase", "swr": "swrelief"}
+KS_ORDER = ("swweb", "swrelief", "swbase")
+KS_DL = {"running": False, "got": 0, "total": 0, "msg": "", "stop": False, "done": False, "phase": ""}
+KS_RT = {"pm": {}, "lock": threading.Lock(), "ok_t": 0.0, "have": {}}
+
+
+def ks_allowed():
+	"""
+"""
+	return not bool((globals().get("UI_GEMEINSAM")or{}).get("projekt_veroeffentlicht"))
 
 
 
@@ -90297,7 +90332,7 @@ for _k, _v in {"map_topo": True}.items():
 
 
 KQ_PY = _zd('639zzq_offline_karten/KQ_PY', "")
-zd_exec(KQ_PY and "\n" * 90 + KQ_PY, "639zzq_offline_karten.py")
+zd_exec(KQ_PY and "\n" * 125 + KQ_PY, "639zzq_offline_karten.py")
 
 
 
