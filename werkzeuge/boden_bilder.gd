@@ -1,6 +1,6 @@
 extends SceneTree
 ## Vorher/Nachher-Bilder «Boden und Streuobjekte» im Bergtal (Grafik Schritt 3 + 4), ohne Fenster unter Xvfb:
-##   cd simulator3d && HOME=<test-home> xvfb-run -s "-screen 0 1280x720x24" <godot> --path . -s "$PWD/../werkzeuge/boden_bilder.gd" \
+##   cd simulator3d && HOME=<test-home> flock /tmp/godot_render.lock xvfb-run -s "-screen 0 1280x720x24" <godot> --path . -s "$PWD/../werkzeuge/boden_bilder.gd" \
 ##       -- --no-update --grafik normal --ansichten ../werkzeuge/boden_ansichten.json --aus <ordner/prefix_>
 ## Ansichten in TAL-Koordinaten (bergtal.gd: x = Osten, z = Süden): {"name", "pos": [x, z, Höhe über Boden], "look": [x, z, dy],
 ## "hour", "fov", "spot", "season" (sommer), "fps_s"}. Schreibt <prefix><name>.png und <prefix>fps.json (Bilder/s, Draw Calls je Ansicht).
@@ -41,7 +41,10 @@ func _run() -> void:
 	var Q = load("res://scripts/quality.gd")
 	print("BODEN lite=", Q.lite(), " quality=", main.quality, " grafik=", main.grafik_mode, " renderer=", Q.renderer())
 	vp = SubViewport.new()
-	vp.size = Vector2i(1280, 720)
+	vp.size = Vector2i(800, 450)
+	var gi := args.find("--groesse")          # z. B. --groesse 1280x720
+	if gi >= 0:
+		vp.size = Vector2i(int(args[gi + 1].get_slice("x", 0)), int(args[gi + 1].get_slice("x", 1)))
 	vp.world_3d = root.world_3d
 	vp.msaa_3d = Viewport.MSAA_2X
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -67,6 +70,8 @@ func _run() -> void:
 					and main.bt_spot == spot.get_slice("|", 0)
 			main.bt_season = str(v.get("season", "sommer"))
 			main.bt_spot = spot.get_slice("|", 0)
+			main.season = main.BT_MONTH[main.bt_season]      # Sonnenbahn passend zur Jahreszeit (sonst das heutige Datum)
+			main._sun_cache = [-1.0, Vector2.ZERO]
 			if not same:                          # schon so geladen (Einstellungen): nicht zweimal bauen (Speicher)
 				main.set_scene("bergtal")
 			cur = spot
@@ -91,7 +96,7 @@ func _run() -> void:
 		main.view_cam.fov = cam.fov
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		await wait(2.0)
-		var fs := float(v.get("fps_s", 4.0))
+		var fs := float(v.get("fps_s", 3.0))
 		var f0 := Engine.get_frames_drawn()
 		var t0 := Time.get_ticks_msec()
 		await wait(fs)
