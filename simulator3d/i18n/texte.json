@@ -6143,6 +6143,12 @@
   "rm": "Apoteca",
   "?": "rm: Kapitel 1 21.11.2026 (Korrekturlesen)"
  },
+ "Apple": {
+  "en": "Apple",
+  "fr": "Apple",
+  "it": "Apple",
+  "rm": "Apple"
+ },
  "April": {
   "en": "April",
   "fr": "Avril",
@@ -31341,11 +31347,23 @@
   "it": "Notte limpida, cielo ampio – la Via Lattea sopra la valle.",
   "rm": "Notg clera, tschiel lad – la Via lattea sur la val."
  },
+ "Klassisch": {
+  "en": "Classic",
+  "fr": "Classique",
+  "it": "Classico",
+  "rm": "Classic"
+ },
  "Klassisch (bisher)": {
   "en": "Classic (previous)",
   "fr": "Classique (précédent)",
   "it": "Classico (precedente)",
   "rm": "Classic (fin qua)"
+ },
+ "Klassisch ist das gewohnte Aussehen. «Apple» ist ruhiger und sieht aus wie die Einstellungen eines iPhones: Karten ohne Rahmen, runde Ecken, halbtransparente Flächen, die Symbole auf einem grauen Quadrat, Schalter wie am iPhone. Die Menüs bleiben gleich und am selben Ort.": {
+  "en": "Classic is the familiar look. «Apple» is calmer and looks like the settings of an iPhone: cards without a frame, round corners, translucent surfaces, the symbols on a grey square, switches like on the iPhone. The menus stay the same and in the same places.",
+  "fr": "Classique est l’aspect habituel. «Apple» est plus calme et ressemble aux réglages d’un iPhone : cartes sans cadre, coins arrondis, surfaces translucides, symboles sur un carré gris, interrupteurs comme sur l’iPhone. Les menus restent les mêmes et au même endroit.",
+  "it": "Classico è l’aspetto abituale. «Apple» è più calmo e assomiglia alle impostazioni di un iPhone: schede senza cornice, angoli arrotondati, superfici semitrasparenti, simboli su un quadrato grigio, interruttori come sull’iPhone. I menu restano uguali e allo stesso posto.",
+  "rm": "Classic è l’aspect usità. «Apple» è pli quiet e para sco ils parameters d’in iPhone: cartas senza rom, chantuns radunds, surfatschas mez transparentas, ils simbols sin in quadrat grisch, interruptures sco sin l’iPhone. Ils menus restan ils medems ed al medem lieu."
  },
  "Klatschen": {
   "en": "Clapping",

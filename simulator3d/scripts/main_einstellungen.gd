@@ -22,7 +22,7 @@ const SIM_SUBS := {"lamp_share": "Menschen", "look_at_light": "Menschen", "m_rea
 		"pan_servo_max_us": "Servo-Typ", "tilt_servo_deg": "Servo-Typ", "tilt_servo_min_us": "Servo-Typ", "tilt_servo_max_us": "Servo-Typ"}
 const SIM_SUB_BERGTAL := "Bergtal"
 # Menü-Umbau 4/4: also in «Einfach» (was always visible in «Mehr»)
-const SIMPLE_MORE := ["ui_theme"]
+const SIMPLE_MORE := ["ui_theme", "ui_stil"]
 var _ug_map := {}                     # sim control id -> {id, name, x} of a sub-section of ui_gemeinsam.json «subs»
 var _ug_ready := false
 
@@ -555,6 +555,11 @@ func _register_controls() -> void:
 			func(v): if main.mehr != null: main.mehr.set_theme(str(v)), "System",
 			{"sub": "Grafik", "options": [["light", "Hell"], ["red", "Rotlicht"], ["dark", "Dunkel"]],
 			"tip": "Für das Bedienfeld und die Fenster – die 3D-Ansicht bleibt. Auch mit ◐ in der Leiste unten."})
+	# Sim 3.118.0 (Besitzer 21.12.2026): Stil «Klassisch / Apple» like MoveEye (Einstellungen › Darstellung › Stil, right after Hell / Dunkel);
+	# its own switch on this PC - MoveEye does not send its style to the simulator (yet)
+	main.add_control("select", "ui_stil", "Stil", func(): return main.ui_stil, func(v): main.set_stil(str(v)), "System",
+			{"sub": "Grafik", "options": [["classic", "Klassisch"], ["apple", "Apple"]],
+			"tip": "Klassisch ist das gewohnte Aussehen. «Apple» ist ruhiger und sieht aus wie die Einstellungen eines iPhones: Karten ohne Rahmen, runde Ecken, halbtransparente Flächen, die Symbole auf einem grauen Quadrat, Schalter wie am iPhone. Die Menüs bleiben gleich und am selben Ort."})
 	main.add_control("select", "quality", "Grafik-Details (Schatten, Leuchten, Wolken)", func(): return main.quality, func(v): main._set_quality(v), "Grafik",
 			{"expert": true, "options": [["simple", "einfach (schnell)"], ["medium", "mittel"], ["nice", "schön (Schatten, Leuchten, Wolken)"],
 						 ["ultra", "ultra (für starke Grafikkarten; mit Vulkan noch mehr Effekte)"]]})

@@ -6,11 +6,13 @@ extends Object
 var main                              # main.gd
 const TestrunS := preload("res://scripts/testrun.gd")
 const T := preload("res://scripts/i18n.gd")
+const StilApple := preload("res://scripts/stil_apple.gd")
 
 
 func _build_ui() -> void:
 	"""the window: phone on the left, on the right the panel in the look of the web page of MoveEye (ui_style.gd):
 	toolbar (hide, search, groups only, expand all, collapse all), cards, at the bottom «Einfach | Experte»"""
+	main.UI.apple = StilApple.norm(main.ui_stil) == "apple"     # Sim 3.118.0: Stil «Klassisch / Apple» before anything is built
 	var layer := CanvasLayer.new()
 	main.add_child(layer)
 	main.ui_layer = layer
@@ -638,6 +640,8 @@ func _build_ui() -> void:
 	box_.add_child(main.kids)
 	box_.move_child(main.kids, 0)
 	main._apply_kids()
+	if main.UI.apple:                                        # Sim 3.118.0: the colours set by hand (labels, lines) in the Apple look too
+		StilApple.apply(main.get_tree().root, "apple")
 
 
 func _build_view_bar(layer: CanvasLayer, th: Theme) -> void:

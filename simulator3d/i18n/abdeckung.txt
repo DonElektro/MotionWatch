@@ -1,16 +1,16 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9747 (Stellen: 13554)
-Übersetzt: en 9745, fr 9745, it 9745, rm 9745
+Texte gesamt: 9750 (Stellen: 13562)
+Übersetzt: en 9750, fr 9750, it 9750, rm 9750
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 576 Stellen
 Nicht mehr im Code (noch in texte.json): 522
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36403, schlüssel 28848, keine Wörter 18850, index 12840, technisch 4722, doc 3406, einheit 404, log 245, html 214, englisch 153, stringname 137, pfad 130, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36507, schlüssel 28890, keine Wörter 18864, index 12871, technisch 4762, doc 3415, einheit 404, log 245, html 214, englisch 153, stringname 148, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
-  main_einstellungen.gd    415    25
+  main_einstellungen.gd    419    25
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
   kit_k6_daten.gd          253     0
@@ -260,6 +260,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   anim_mensch.gd             2     0
   figur_haltung.gd           2     0
   kidaten.gd                 2     0
+  stil_apple.gd              2     0
   versionen.gd               2     0
   mover_fahrwerk.gd          2     0
   grossvater_web.gd          1     0
@@ -1423,19 +1424,19 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main_einstellungen.gd:424  'aus'
   main_einstellungen.gd:509  'keine'
   main_einstellungen.gd:535  'Wächter an MoveEye: '
-  main_einstellungen.gd:604  'immer'
-  main_einstellungen.gd:606  'aus'
-  main_einstellungen.gd:613  'aus'
-  main_einstellungen.gd:613  'aus'
-  main_einstellungen.gd:614  'immer'
-  main_einstellungen.gd:619  'aus'
-  main_einstellungen.gd:623  'aus'
-  main_einstellungen.gd:623  'aus'
-  main_einstellungen.gd:630  'ohne'
-  main_einstellungen.gd:632  'ohne'
-  main_einstellungen.gd:649  'aus'
-  main_einstellungen.gd:653  'aus'
-  main_einstellungen.gd:825  'Karte öffnen: '
+  main_einstellungen.gd:609  'immer'
+  main_einstellungen.gd:611  'aus'
+  main_einstellungen.gd:618  'aus'
+  main_einstellungen.gd:618  'aus'
+  main_einstellungen.gd:619  'immer'
+  main_einstellungen.gd:624  'aus'
+  main_einstellungen.gd:628  'aus'
+  main_einstellungen.gd:628  'aus'
+  main_einstellungen.gd:635  'ohne'
+  main_einstellungen.gd:637  'ohne'
+  main_einstellungen.gd:654  'aus'
+  main_einstellungen.gd:658  'aus'
+  main_einstellungen.gd:830  'Karte öffnen: '
   mehr.gd:257  ' · Leistung: %d Bilder/s, Lite %s'
   mehr.gd:257  'an'
   mehr.gd:257  'aus'
@@ -1568,10 +1569,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   werkstatt_einzel.gd:679  '&lang='
   werkstatt_v6.gd:856  'keine'
   werkstatt_v6.gd:1118  'keine'
-  bergtal_aussicht.gd:509  'von'
-  bergtal_aussicht.gd:688  'von'
-  bergtal_aussicht.gd:1311  'Abzeichen: '
-  bergtal_aussicht.gd:1312  'von'
+  bergtal_aussicht.gd:511  'von'
+  bergtal_aussicht.gd:690  'von'
+  bergtal_aussicht.gd:1313  'Abzeichen: '
+  bergtal_aussicht.gd:1314  'von'
   camphys.gd:153  ' · %.1f Blenden zu dunkel'
   dataset.gd:54  'Spiel: '
   dataset.gd:319  ' · Vielfalt hoch'
@@ -1736,8 +1737,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   maggie_modell.gd:227  'BackUpperLeg.'
   maggie_modell.gd:228  'BackLowerLeg.'
   tier_modell.gd:123  'Modell fehlt: '
-  main_menues.gd:324  'Blinde Flecken: '
-  main_menues.gd:886  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
+  main_menues.gd:326  'Blinde Flecken: '
+  main_menues.gd:890  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
   main_start.gd:400  'Autostart: '
   main_start.gd:411  'Autologon: '
   main_steuerung.gd:459  'Dein Platz: '

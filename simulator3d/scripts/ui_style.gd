@@ -23,6 +23,115 @@ static var icons_plain := false              # 3.23: «Symbole farbig» is the s
 const ICON_COL := {"link": Color("#3b8cff"), "keys": Color("#b38cff")}
 
 
+# ---- Sim 3.118.0 (wie MoveEye Teil 639zzzzzzzzzzzzzv, Besitzer 21.12.2026): Stil «Klassisch / Apple» -------------------------------
+# Klassisch = die Werte oben, genau wie bisher. Apple = die Farben von MoveEye «html.mw-apple» (iOS dunkel): ruhiges Grau-Schwarz,
+# Karten ohne Rahmen, runder (12 px), halbtransparente Flächen, Systemschrift, iPhone-Schalter (grün), Segment-Auswahl, Symbole auf
+# einem grauen Quadrat. box() / theme() bauen im Stil, der gerade gilt; stil_apple.gd färbt beim Umschalten das offene Fenster um.
+static var apple := false
+const AP := {"bg": Color("#161618"), "panel": Color("#1c1c1e"), "line": Color("#38383a"), "txt": Color("#ffffff"), "mut": Color("#8e8e93"),
+		"acc": Color("#0a84ff"), "grn": Color("#30d158"), "org": Color("#ff9f0a"), "red": Color("#ff453a"),
+		"fill": Color(0.463, 0.463, 0.502, 0.24), "ic": Color("#2c2c2e"), "chev": Color("#5b5b60"), "sel": Color("#636366"), "sw": Color("#39393d")}
+const AP_BG_A := 0.88                  # the panel over the 3D view: translucent (like the header of the web page)
+const AP_PANEL_A := 0.94               # cards: a little translucent
+const CL := {"bg": BG, "panel": PANEL, "panel2": PANEL2, "line": LINE, "txt": TXT, "mut": MUT, "acc": ACC, "grn": GRN, "org": ORG,
+		"red": RED, "field": FIELD, "btn2": BTN2}
+
+
+static func farbe(k: String) -> Color:
+	"""a colour of the style in use: bg panel panel2 line txt mut acc grn org red field btn2 (+ Apple only: fill ic chev sel sw)"""
+	if apple:
+		match k:
+			"bg":
+				return Color(AP["bg"], AP_BG_A)
+			"panel", "panel2":
+				return Color(AP["panel"], AP_PANEL_A)
+			"field", "btn2":
+				return AP["fill"]
+		return AP.get(k, CL.get(k, TXT))
+	return CL.get(k, {"fill": FIELD, "ic": BTN2, "chev": MUT, "sel": ACC, "sw": Color("#2a3542")}.get(k, TXT))
+
+
+static func _same(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) < 0.004 and absf(a.g - b.g) < 0.004 and absf(a.b - b.b) < 0.004
+
+
+static func ap(c: Color) -> Color:
+	"""a colour of the classic look -> the same role in the Apple look (alpha kept); any other colour stays"""
+	for k in ["bg", "panel", "panel2", "line", "txt", "mut", "acc", "grn", "org", "red", "field", "btn2"]:
+		if _same(c, CL[k]):
+			var m: Color
+			match k:
+				"bg":
+					m = Color(AP["bg"], AP_BG_A)
+				"panel", "panel2":
+					m = Color(AP["panel"], AP_PANEL_A)
+				"field", "btn2":
+					m = AP["fill"]
+				_:
+					m = AP[k]
+			m.a *= c.a
+			return m
+	if _same(c, Color("#2a3542")):                   # the old switch (off)
+		return Color(AP["sw"], c.a)
+	return c
+
+
+static func to_apple(s: StyleBoxFlat) -> void:
+	"""a box of the classic look in the Apple look (keeps the classic values in the box, to_classic brings them back)"""
+	if s == null or s.has_meta("ap"):
+		return
+	s.set_meta("ui_cl", [s.bg_color, s.border_color, [s.border_width_left, s.border_width_top, s.border_width_right, s.border_width_bottom],
+			[s.corner_radius_top_left, s.corner_radius_top_right, s.corner_radius_bottom_right, s.corner_radius_bottom_left]])
+	s.set_meta("ap", true)
+	var frame := _same(s.border_color, LINE) or _same(s.border_color, LINE.lightened(0.25))
+	s.bg_color = ap(s.bg_color)
+	s.border_color = ap(s.border_color)
+	if frame:                                          # Apple: surfaces without a frame (hairlines only between rows)
+		s.set_border_width_all(0)
+	for i in 4:
+		var r := s.get_corner_radius(i)
+		if r >= 12:
+			s.set_corner_radius(i, 12)
+		elif r >= 8:
+			s.set_corner_radius(i, 10)
+
+
+static func to_classic(s: StyleBoxFlat) -> void:
+	if s == null or not s.has_meta("ap"):
+		return
+	var o: Array = s.get_meta("ui_cl")
+	s.bg_color = o[0]
+	s.border_color = o[1]
+	s.border_width_left = o[2][0]
+	s.border_width_top = o[2][1]
+	s.border_width_right = o[2][2]
+	s.border_width_bottom = o[2][3]
+	for i in 4:
+		s.set_corner_radius(i, o[3][i])
+	s.remove_meta("ap")
+	s.remove_meta("ui_cl")
+
+
+static var _font: Font = null
+
+
+static func apple_font() -> Font:
+	"""the font of the Apple look: the system font (San Francisco on a Mac, Segoe UI on Windows, else a clean sans), the font of the
+	simulator as fallback for every sign it has not"""
+	if _font == null:
+		var f := SystemFont.new()
+		f.font_names = PackedStringArray([&"SF Pro Text", &"SF Pro Display", &".AppleSystemUIFont", &"Helvetica Neue", &"Segoe UI", &"Inter",
+				&"Roboto", &"Noto Sans", &"Cantarell", &"DejaVu Sans", &"Arial"])   # (&: names, no texts to translate - sim_texte.py)
+		f.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+		f.fallbacks = [ThemeDB.fallback_font]
+		_font = f
+	return _font
+
+
+static func base_font() -> Font:
+	return apple_font() if apple else ThemeDB.fallback_font
+
+
 static func box(bg: Color, border := LINE, r := 10, pad := 8, bw := 1) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
@@ -34,10 +143,29 @@ static func box(bg: Color, border := LINE, r := 10, pad := 8, bw := 1) -> StyleB
 	s.content_margin_top = pad - 2
 	s.content_margin_bottom = pad - 2
 	s.anti_aliasing = true
+	if apple:
+		to_apple(s)
 	return s
 
 
 static func _buttons(t: Theme, kind: String) -> void:
+	if apple:                                          # Apple: grey filled, no frame, pressed / chosen = blue
+		var fill: Color = AP["fill"]
+		t.set_stylebox("normal", kind, box(BTN2))
+		t.set_stylebox("hover", kind, box(Color(fill, 0.36), Color(0, 0, 0, 0), 10, 8, 0))
+		t.set_stylebox("pressed", kind, box(AP["acc"], AP["acc"], 10, 8, 0))
+		t.set_stylebox("hover_pressed", kind, box(Color(AP["acc"]).lightened(0.1), AP["acc"], 10, 8, 0))
+		t.set_stylebox("disabled", kind, box(Color(fill, 0.12), Color(0, 0, 0, 0), 10, 8, 0))
+		var fa := box(Color(0, 0, 0, 0), Color(AP["acc"], 0.6), 10, 8, 2)
+		fa.draw_center = false
+		t.set_stylebox("focus", kind, fa)
+		t.set_color("font_color", kind, AP["txt"])
+		t.set_color("font_hover_color", kind, Color.WHITE)
+		t.set_color("font_pressed_color", kind, Color.WHITE)
+		t.set_color("font_hover_pressed_color", kind, Color.WHITE)
+		t.set_color("font_focus_color", kind, AP["txt"])
+		t.set_color("font_disabled_color", kind, Color(AP["mut"], 0.6))
+		return
 	t.set_stylebox("normal", kind, box(BTN2))
 	t.set_stylebox("hover", kind, box(BTN2.lightened(0.07), LINE.lightened(0.25)))
 	t.set_stylebox("pressed", kind, box(ACC.darkened(0.25), ACC))
@@ -56,7 +184,16 @@ static func _buttons(t: Theme, kind: String) -> void:
 
 static func theme() -> Theme:
 	var t := Theme.new()
+	t.set_meta("ui_th", true)                          # Sim 3.118.0: stil_apple.gd fills it again when the style changes
+	fill_theme(t)
+	return t
+
+
+static func fill_theme(t: Theme) -> void:
+	"""the content of theme() in the style in use (Sim 3.118.0: also to fill a theme again after «Stil» changed)"""
+	t.clear()
 	t.default_font_size = 14
+	t.default_font = apple_font() if apple else null
 	_buttons(t, "Button")
 	_buttons(t, "OptionButton")
 	for kind in ["CheckBox", "CheckButton"]:
@@ -65,19 +202,19 @@ static func theme() -> Theme:
 		e.content_margin_bottom = 3
 		for st in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 			t.set_stylebox(st, kind, e)
-		t.set_color("font_color", kind, TXT)
+		t.set_color("font_color", kind, farbe("txt"))
 		t.set_color("font_hover_color", kind, Color.WHITE)
-		t.set_color("font_pressed_color", kind, TXT)
+		t.set_color("font_pressed_color", kind, farbe("txt"))
 		t.set_color("font_hover_pressed_color", kind, Color.WHITE)
-		t.set_color("font_focus_color", kind, TXT)
+		t.set_color("font_focus_color", kind, farbe("txt"))
 	# 3D-4.21 (Menü 2): switches like MoveEye (.sw): on = blue pill, knob right; off = grey pill, knob left
 	for st in [["checked", true, 1.0], ["unchecked", false, 1.0], ["checked_disabled", true, 0.45], ["unchecked_disabled", false, 0.45]]:
 		t.set_icon(st[0], "CheckButton", switch_tex(st[1], st[2]))
-	t.set_color("font_color", "Label", TXT)
+	t.set_color("font_color", "Label", farbe("txt"))
 	t.set_stylebox("normal", "LineEdit", box(FIELD, LINE, 8))
-	t.set_stylebox("focus", "LineEdit", box(FIELD, ACC, 8))
-	t.set_color("font_color", "LineEdit", TXT)
-	t.set_color("font_placeholder_color", "LineEdit", MUT.darkened(0.2))
+	t.set_stylebox("focus", "LineEdit", box(FIELD, ACC, 8, 8, 2 if apple else 1))
+	t.set_color("font_color", "LineEdit", farbe("txt"))
+	t.set_color("font_placeholder_color", "LineEdit", farbe("mut") if apple else MUT.darkened(0.2))
 	var track := box(LINE, LINE, 3, 2, 0)
 	track.content_margin_top = 2
 	track.content_margin_bottom = 2
@@ -88,8 +225,11 @@ static func theme() -> Theme:
 	t.set_stylebox("grabber_area", "HSlider", fill)
 	t.set_stylebox("grabber_area_highlight", "HSlider", fill)
 	t.set_stylebox("panel", "PopupMenu", box(PANEL2, LINE, 10, 6))
-	t.set_stylebox("hover", "PopupMenu", box(ACC.darkened(0.3), ACC.darkened(0.3), 6, 4, 0))
-	t.set_color("font_color", "PopupMenu", TXT)
+	t.set_stylebox("hover", "PopupMenu", box(ACC if apple else ACC.darkened(0.3), ACC.darkened(0.3), 6, 4, 0))
+	t.set_color("font_color", "PopupMenu", farbe("txt"))
+	if apple:                                          # Apple: the menu a little translucent, round, hairlines
+		t.set_color("font_separator_color", "PopupMenu", farbe("mut"))
+		t.set_constant("v_separation", "PopupMenu", 8)
 	t.set_color("font_hover_color", "PopupMenu", Color.WHITE)
 	t.set_stylebox("panel", "PanelContainer", box(PANEL2, LINE, 14, 12))
 	# tasten.gd (Touchpad ohne Mausrad): the scroll bars are visible and wide enough to drag with the mouse (were 4 px, #1f2b3a
@@ -97,10 +237,9 @@ static func theme() -> Theme:
 	for kind in ["VScrollBar", "HScrollBar"]:
 		t.set_stylebox("scroll", kind, scroll_box(Color(1, 1, 1, 0.05), kind == "VScrollBar"))
 		t.set_stylebox("scroll_focus", kind, scroll_box(Color(1, 1, 1, 0.05), kind == "VScrollBar"))
-		t.set_stylebox("grabber", kind, scroll_box(MUT.darkened(0.3), kind == "VScrollBar"))
-		t.set_stylebox("grabber_highlight", kind, scroll_box(MUT, kind == "VScrollBar"))
-		t.set_stylebox("grabber_pressed", kind, scroll_box(ACC, kind == "VScrollBar"))
-	return t
+		t.set_stylebox("grabber", kind, scroll_box(Color(AP["mut"], 0.55) if apple else MUT.darkened(0.3), kind == "VScrollBar"))
+		t.set_stylebox("grabber_highlight", kind, scroll_box(farbe("mut"), kind == "VScrollBar"))
+		t.set_stylebox("grabber_pressed", kind, scroll_box(farbe("acc"), kind == "VScrollBar"))
 
 
 static func scroll_box(col: Color, vertical: bool) -> StyleBoxFlat:
@@ -117,28 +256,35 @@ static func scroll_box(col: Color, vertical: bool) -> StyleBoxFlat:
 
 
 static func switch_tex(on: bool, alpha := 1.0) -> ImageTexture:
-	"""a drawn switch 44 × 24 (no font, the same on every PC) - the colours of MoveEye"""
-	var w := 44
-	var h := 24
+	"""a drawn switch 44 × 24 (no font, the same on every PC) - the colours of MoveEye; Apple (Sim 3.118.0): like on the iPhone,
+	46 × 28, green when on, knob white"""
+	var w := 46 if apple else 44
+	var h := 28 if apple else 24
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	var bg: Color = ACC if on else Color("#2a3542")
-	var r := 11.0
-	var kx := 32.0 if on else 12.0
+	if apple:
+		bg = AP["grn"] if on else AP["sw"]
+	var r := h / 2.0 - 1.0
+	var cy := h / 2.0
+	var kr := r - 2.0 if apple else 8.5
+	var kx := (w - 1.0 - r) if on else (1.0 + r)
+	if not apple:
+		kx = 32.0 if on else 12.0
 	for y in range(h):
 		for x in range(w):
 			var px := x + 0.5
 			var py := y + 0.5
 			var cx := clampf(px, 1.0 + r, w - 1.0 - r)
-			var d := Vector2(px - cx, py - 12.0).length()
+			var d := Vector2(px - cx, py - cy).length()
 			var a_bg := clampf(r + 0.5 - d, 0.0, 1.0)
-			var dk := Vector2(px - kx, py - 12.0).length()
-			var a_k := clampf(8.5 - dk, 0.0, 1.0)
+			var dk := Vector2(px - kx, py - cy).length()
+			var a_k := clampf(kr - dk, 0.0, 1.0)
 			if a_bg <= 0.0:
 				continue
-			var col := bg.lerp(Color.WHITE, a_k)
-			col.a = a_bg * alpha
-			img.set_pixel(x, y, col)
+			var c := bg.lerp(Color.WHITE, a_k)
+			c.a = a_bg * alpha
+			img.set_pixel(x, y, c)
 	return ImageTexture.create_from_image(img)
 
 
@@ -156,18 +302,19 @@ static func short(label: String) -> Array:
 
 static func primary(b: Button) -> void:
 	"""the blue main button of a card (like «Simulation ausschalten» on the page)"""
+	var a := farbe("acc")
 	b.add_theme_stylebox_override("normal", box(ACC, ACC))
-	b.add_theme_stylebox_override("hover", box(ACC.lightened(0.12), ACC.lightened(0.12)))
-	b.add_theme_stylebox_override("pressed", box(ACC.darkened(0.2), ACC))
-	b.add_theme_stylebox_override("disabled", box(ACC.darkened(0.5), ACC.darkened(0.5)))
+	b.add_theme_stylebox_override("hover", box(a.lightened(0.12), a.lightened(0.12)))
+	b.add_theme_stylebox_override("pressed", box(a.darkened(0.2), ACC))
+	b.add_theme_stylebox_override("disabled", box(a.darkened(0.5), a.darkened(0.5)))
 	b.add_theme_color_override("font_color", Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.6))
 
 
 static func heading_font() -> FontVariation:
 	var fv := FontVariation.new()
-	fv.base_font = ThemeDB.fallback_font
-	fv.variation_embolden = 0.7
+	fv.base_font = base_font()                         # Sim 3.118.0: Apple = the system font
+	fv.variation_embolden = 0.4 if apple else 0.7
 	fv.spacing_glyph = 1
 	return fv
 
@@ -283,18 +430,46 @@ static func fold_card(parent: Control, title: String, open: bool, icon := "") ->
 		sbb = box(FIELD, ACC, 10, 0, 0)
 		sbb.border_width_left = 3
 		body.draw.connect(func():
-			if body.visible and sbb != null:
+			if body.visible and sbb != null and not apple:   # Sim 3.118.0: Apple = the rows right on the card (no own area)
 				body.draw_style_box(sbb, Rect2(Vector2(-KO_PAD, -KO_TOP), body.size + Vector2(KO_PAD * 2 - 2, KO_TOP + KO_BOT))))
 		body.resized.connect(func(): body.queue_redraw())
 	var paint := func():
 		arrow.text = "▾" if body.visible else "▸"
 		# 3D-3.50: the arrow is green while the function of the card is on (not when it is open), orange = to watch
 		arrow.add_theme_color_override("font_color", [MUT, GRN, ORG][clampi(int(body.get_meta("act", 0)), 0, 2)])
+		chevron(arrow, false, Color.TRANSPARENT, false)
 		if line != null:
 			line.visible = body.visible
 		if sbk != null:
 			sbk.content_margin_bottom = 10 if body.visible else 5
+		if apple:
+			# Sim 3.118.0 Stil «Apple» (wie MoveEye html.mw-apple): grauer Pfeil › rechts, offen gedreht und blau; Karte ohne Rahmen,
+			# Titel bleibt weiss, eine feine Linie unter dem Kopf; die Zeilen direkt auf der Karte (kein eigener Bereich)
+			var op2 := body.visible
+			var st2 := clampi(int(body.get_meta("act", 0)), 0, 2)
+			chevron(arrow, op2, AP["acc"] if op2 else [AP["chev"], AP["grn"], AP["org"]][st2])
+			if karte:
+				sbk.bg_color = farbe("panel2")
+				sbk.set_border_width_all(0)
+				sbk.set_corner_radius_all(12)
+				sbk.content_margin_left = 12
+				sbk.content_margin_right = 10
+				sbk.content_margin_bottom = 10 if op2 else 5
+				row.offset_left = 0
+				row.offset_right = 0
+				line.color = farbe("line")
+				line.offset_left = -12
+				line.offset_right = 10
+				line.offset_bottom = 4.5 if op2 else 5
+				v.add_theme_constant_override("separation", 12 if op2 else 8)
+				h.add_theme_color_override("font_color", AP["txt"])
+				body.queue_redraw()
+			return
+		if line != null:
+			line.color = LINE
 		if karte:
+			sbk.bg_color = PANEL2
+			sbk.set_corner_radius_all(14)
 			# Sim 3.107.0 (owner 15.12.2026, «Variante A + C», like MoveEye): open = 2 px frame in the accent blue, title and ▾ blue,
 			# the rows on a darker area (FIELD) 8 px from the edge of the card, rounded, 3 px blue line on the left; closed as in 3.106.0
 			var op := body.visible
@@ -338,9 +513,37 @@ const KO_BOT := 5
 static func card_font() -> FontVariation:
 	"""Sim 3.106.0: the bold title of a card (like MoveEye: bold, no extra spacing, not in capitals)"""
 	var fv := FontVariation.new()
-	fv.base_font = ThemeDB.fallback_font
-	fv.variation_embolden = 0.8
+	fv.base_font = base_font()
+	fv.variation_embolden = 0.5 if apple else 0.8
 	return fv
+
+
+static func chevron(l: Label, down: bool, c: Color, on := true) -> void:
+	"""Sim 3.118.0 Stil «Apple»: the arrow of a card / part drawn as a chevron (› closed, ⌄ open; no font needed - a container
+	would undo a rotation); on = false: the label shows its text again (Klassisch)"""
+	if not l.has_meta("chev_hook"):
+		l.set_meta("chev_hook", true)
+		l.draw.connect(func():
+			var k := str(l.get_meta("chev", ""))
+			if k == "":
+				return
+			var m := l.size / 2.0
+			var cc: Color = l.get_meta("chev_col", AP["chev"])
+			var pts := PackedVector2Array([m + Vector2(-3, -6), m + Vector2(3, 0), m + Vector2(-3, 6)]) if k == "r" else \
+					PackedVector2Array([m + Vector2(-6, -3), m + Vector2(0, 3), m + Vector2(6, -3)])
+			l.draw_polyline(pts, cc, 2.2, true))
+	if on:
+		if l.has_meta("chev_txt") == false:
+			l.set_meta("chev_txt", true)
+		l.text = ""
+		l.custom_minimum_size = Vector2(16, 18)
+		l.set_meta("chev", "d" if down else "r")
+		l.set_meta("chev_col", c)
+	elif l.has_meta("chev_txt"):
+		l.remove_meta("chev_txt")
+		l.set_meta("chev", "")
+		l.custom_minimum_size = Vector2.ZERO
+	l.queue_redraw()
 
 
 static func set_card_sub(body: Control, text: String) -> void:
@@ -408,6 +611,11 @@ static func sub_fold(parent: Control, title: String, open: bool) -> VBoxContaine
 		arr.text = "▾" if mc.visible else "▸"
 		hdr.add_theme_color_override("font_color", TXT if mc.visible else MUT)
 		arr.add_theme_color_override("font_color", TXT if mc.visible else MUT)
+		chevron(arr, false, Color.TRANSPARENT, false)
+		sep.color = farbe("line")
+		if apple:                                     # Sim 3.118.0 Stil «Apple»: Name weiss, › grau, offen ⌄ blau
+			hdr.add_theme_color_override("font_color", AP["txt"])
+			chevron(arr, mc.visible, AP["acc"] if mc.visible else AP["chev"])
 	mc.visible = open
 	paint.call()
 	hdr.pressed.connect(func():
@@ -437,6 +645,12 @@ static func group_icon(kind: String) -> Control:
 
 static func _draw_group_icon(d: Control, kind: String) -> void:
 	var c := Vector2(10, 10)
+	if apple:                                           # Sim 3.118.0 Stil «Apple»: the symbol on a calm grey square (MoveEye «B», 7 px round)
+		var sq := StyleBoxFlat.new()
+		sq.bg_color = AP["ic"]
+		sq.set_corner_radius_all(7)
+		sq.anti_aliasing = true
+		d.draw_style_box(sq, Rect2(Vector2(-4, -4), Vector2(28, 28)))
 	var col: Color = d.get_meta("col", ACC)             # a symbol can change its colour (connection: green)
 	if not icons_plain:                                 # «farbig»: own colour, the state as a dot in the corner
 		if col == GRN or col == ORG:
@@ -682,6 +896,10 @@ static func segment(left: String, right: String, right_on: bool, on_change: Call
 	var paint := func(r_on: bool):
 		var on_box := box(ACC, ACC, 10)
 		var off_box := box(FIELD, LINE, 10)
+		if apple:                                       # Sim 3.118.0 Stil «Apple»: segmented control - the chosen one light grey
+			on_box.bg_color = AP["sel"]
+			on_box.set_border_width_all(0)
+			off_box.bg_color = AP["fill"]
 		if compact:
 			for bx in [on_box, off_box]:
 				bx.content_margin_top = 2
