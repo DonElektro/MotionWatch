@@ -304,7 +304,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "1ff2c741dfb133733916c918e98d5b6fcdba0690e5bdbf77b690c26cd5fee6c2"
+ZD_SHA256 = "30f02c55062ad761e2119c25ae0ead1a986023f450ee93833fdbd27d07fdcbbc"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -4285,6 +4285,7 @@ class TamperGuard:
 	def check_motion(self,a):
 		armed=is_armed()
 		n=math.sqrt(sum(x*x for x in a))or 1.0
+		self.grav=(time.time(),tuple(x/n for x in a))
 		if self.base is None or not armed or self.armed_was is False:
 			self.base=[x/n for x in a];self.armed_was=armed;self.n_tilt=0;return
 		self.armed_was=armed
@@ -6693,6 +6694,11 @@ def mover_drive(v, w, who="web"):
 		return False
 	if CFG.get("servo_estop"):
 		return False
+	if who=="follow":
+		if time.monotonic()-float(MOVER.get("hand_t")or 0.0)<1.5:
+			return False
+	elif abs(v)>0.05 or abs(w)>0.05:
+		MOVER["hand_t"]=time.monotonic()
 	MOVER.update(v=v,w=w,cmd_t=time.monotonic(),by=who)
 	if abs(v)>0.05 or abs(w)>0.05:
 		MOVER["move_t"]=time.time()
@@ -6849,6 +6855,8 @@ class MoverControl:
 			tv=MOVER["v"]if fresh and MOVER["avail"]else 0.0
 			tw=MOVER["w"]if fresh and MOVER["avail"]else 0.0
 			sp=float(CFG["mover_speed"])/100.0;tu=float(CFG["mover_turn"])/100.0
+			if MOVER.get("by")=="follow":
+				sp=tu=1.0
 			tl,trr=tv*sp+tw*tu,tv*sp-tw*tu
 			m=max(1.0,abs(tl),abs(trr));tl/=m;trr/=m
 			ramp=float(CFG["mover_ramp"])
