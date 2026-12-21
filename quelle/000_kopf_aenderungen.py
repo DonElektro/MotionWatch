@@ -665,8 +665,9 @@ Features
     dem Bild, Zoom folgt dem Zeiger (gemerkt; quer füllt das Bild die Breite). Gästeseite in der Hülle ohne Einblenden (iPad).
     Stille Fehler aufgeräumt: rund 60 wichtige Stellen (Servo/Kopf, Simulator, Tunnel, Alarm/Schutz, Push, Aufnahme, Kamera,
     Akku, Updates, Einstellungen) schreiben einen Fehler jetzt gedrosselt ins Protokoll (log_quiet: einmal pro Ort, dann höchstens alle 10 min).
-    Chatten mit Claude: Werkzeug «📚 Wissen nachschlagen» – Claude schlägt in «MoveEye-Wissen» nach (aus dieser Version erzeugt:
-    alle Funktionen, Menüs Webseite und Pi-Fenster, Anleitung, Neuerungen, Hardware und Pins, Bau, Fehlerkatalog; ab Werk an).
+    Chatten mit Claude: Werkzeug «🔎 Wissen nachschlagen» – Claude schlägt in «MoveEye-Wissen» nach (aus dieser Version erzeugt:
+    alle Funktionen, Menüs Webseite und Pi-Fenster, Anleitung, Neuerungen, Hardware und Pins, Bau, Fehlerkatalog; ab Werk an); die
+    frühere «📖 MoveEye-Beschreibung» (moveeye_info) ist darin aufgegangen (gleicher Schalter, Inhalt bleibt).
     Pi-Fenster zieht nach: Werkzeuge kompakt (🎓 und 🔍 rund, Ring wenn Experte an), LED-Farbauswahl mit blinkendem Punkt und
     Muster, Stil «Apple» im Fenster (Farben, System-Schrift, Blöcke, iPhone-Schalter; Wahl auch im ☰); Live-Bild im Fenster blieb
     schwarz (Fehler _v3_cam) behoben; Fenster «Neu in dieser Version» erscheint wieder; Reiter Mehr im Fenster: Knöpfe wieder

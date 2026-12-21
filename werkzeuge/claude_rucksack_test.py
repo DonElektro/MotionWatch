@@ -80,7 +80,7 @@ cl = T.Cloud()
 C.update(lang="de", blinki_cloud_url=cl.url, blinki_cloud_key=T.KEY, blinki_cloud_model="claude-sonnet-5-5", blinki_cloud_fmt="anthropic", tausch_on=True,
          claude_web_on=False, claude_code_on=False, claude_files_on=True, claude_mem_on=False, claude_info_on=False, claude_cam_on=False,
          claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=False, claude_log_on=False, claude_alm_on=False,
-         claude_map_on=False, claude_diag_on=False, claude_show_on=False, claude_form_on=False, claude_term_on=False, claude_knowledge_on=False, ntfy_topic="geheim-thema-4711")
+         claude_map_on=False, claude_diag_on=False, claude_show_on=False, claude_form_on=False, claude_term_on=False, ntfy_topic="geheim-thema-4711")
 ns["CC"]["dir"] = os.path.join(os.environ["KI_TMP"], "cc")
 logs = []
 _le = ns["log_event"]

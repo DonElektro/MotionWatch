@@ -47,7 +47,7 @@ ok(ns["tausch_mkdir"](admin, "Familie", "de")[0] and ns["tausch_create"](admin, 
 j = {"cid": "t1", "lang": "de"}
 run = lambda n, a: ns["ccf_run_tool"](j, n, a, "anthropic")
 tn = [t["name"] for t in ns["ccf_tool_defs"]("anthropic")]
-ok("backpack_mkdir" in tn and "backpack_output_folder" in tn and "backpack_move" in tn and "backpack_delete" in tn and not any("empty" in x for x in tn) and "moveeye_info" in tn, "Werkzeuge: mkdir, Ausgabe-Ordner, verschieben, löschen (kein Leeren), moveeye_info: %s" % tn)
+ok("backpack_mkdir" in tn and "backpack_output_folder" in tn and "backpack_move" in tn and "backpack_delete" in tn and not any("empty" in x for x in tn) and "knowledge_search" in tn and "moveeye_info" not in tn, "Werkzeuge: mkdir, Ausgabe-Ordner, verschieben, löschen (kein Leeren), knowledge_search (früher moveeye_info): %s" % tn)
 out, err = run("backpack_mkdir", {"path": "projekte/2026/januar"})
 ok(not err and R + S + "projekte" + S + "2026" + S + "januar" in names(), "Claude legt «projekte/2026/januar» an (mit Eltern): %s" % out)
 ok(j["acts"][-1]["op"] == "mkdir" and j["acts"][-1]["ok"], "Zeile im Chat (mkdir)")

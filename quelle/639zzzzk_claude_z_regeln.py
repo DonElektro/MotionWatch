@@ -1,4 +1,4 @@
-#@ MoveEye – Teil 639zzzzk_claude_z_regeln: «Chatten mit Claude» – Regeln und Erinnerungen (Ordner «🤖 Claude/📏 Regeln» und «🤖 Claude/🧠 Erinnerungen» im Rucksack, jedem Chat im Systemtext mitgegeben, als Daten markiert) und die MoveEye-Beschreibung für Claude (Werkzeug moveeye_info, aus vorhandenen Quellen erzeugt, kommt mit jeder Version mit). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639zzzzk_claude_z_regeln: «Chatten mit Claude» – Regeln und Erinnerungen (Ordner «🤖 Claude/📏 Regeln» und «🤖 Claude/🧠 Erinnerungen» im Rucksack, jedem Chat im Systemtext mitgegeben, als Daten markiert) und die MoveEye-Beschreibung (cci_doc, aus vorhandenen Quellen erzeugt; ab 21.12.2026 gelesen über «🔎 Wissen nachschlagen», knowledge_search mit section). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: blinki, programm
 #@ Einstieg: ccm_on(), ccm_collect()
 #@ Überschreibt: cc_ask (639zzzzk_claude_werkzeuge), cc_call (639zzzzk_claude_y_internet), cc_delete (639zzzzk_claude_werkzeuge),
@@ -7,7 +7,8 @@
 #@ Startet: –
 #@ Tests: werkzeuge/claude_regeln_test.py, werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest,
 #@    ccm_selftest
-#@ Entscheide: Ordner «📏 Regeln» und «🧠 Erinnerungen» gehen als Daten in jede Anfrage (Besitzer, Fragebogen 04.12.2026)
+#@ Entscheide: Ordner «📏 Regeln» und «🧠 Erinnerungen» gehen als Daten in jede Anfrage (Besitzer, Fragebogen 04.12.2026); Werkzeug moveeye_info
+#@    in «🔎 Wissen nachschlagen» (knowledge_search) aufgegangen, Inhalt bleibt (Besitzer 21.12.2026 «1a2ja»)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (Fragebogen 04.12.2026 23:40):
 #  Ablage     zwei Unterordner von «🤖 Claude» (Teil 639zzzzk_claude_werkzeuge): «📏 Regeln» und «🧠 Erinnerungen», je .md (auch .txt),
@@ -20,13 +21,13 @@
 #             NÄCHSTE Nachricht die Formel ist (blinki_confirm, ab Werk «So sei es» – im Code geprüft, nie von der Cloud). Ein
 #             backpack_write nach «📏 Regeln» geht denselben Weg, Sandbox-Ergebnisse / Unterordner dort lehnt MoveEye ab.
 #             Erinnerungen: memory_save legt sofort eine NEUE Datei an («merk dir …»); ändern / löschen (memory_change) nur nach der Formel.
-#  Beschreibung moveeye_info(section): Übersicht (Version, was MoveEye ist, Liste der Abschnitte), «menus» (Leiste, Unterseiten, Mehr),
+#  Beschreibung (bis 21.12.2026 Werkzeug moveeye_info, jetzt knowledge_search mit section, Teil 639zzzzk_claude_zzzzzzzzzz_nachschlagen): Übersicht (Version, was MoveEye ist, Liste der Abschnitte), «menus» (Leiste, Unterseiten, Mehr),
 #             «settings» (Gruppen und Bezeichnungen der Einstellungen, nie Werte), «hardware» (Text + Masse + Materialliste aus GEH_BAU),
 #             «build» (Bauschritte, Verkabelung, Inbetriebnahme aus GEH_BAU), «help:<id>» (Abschnitte der Anleitung als Markdown, ohne
 #             «Probleme lösen»). Deutsch (de / rm) oder Englisch. Wird zur Laufzeit aus HELP_PAGE, NAV_*, MORE_*, TK_GROUPS, TOGGLES /
 #             SLIDERS / TEXTS und GEH_BAU erzeugt: so immer zur Version passend (claude_regeln_test.py prüft die Version darin).
 #             Keine Geheimnisse, kein Ort, keine Kontakte (nur Bezeichnungen, keine Einstellungswerte, keine Gerätedaten).
-#  Schalter   «⚙️ Werkzeuge» im Chat: claude_mem_on (Regeln und Erinnerungen) und claude_info_on (MoveEye-Beschreibung), ab Werk an.
+#  Schalter   «⚙️ Werkzeuge» im Chat: claude_mem_on (Regeln und Erinnerungen) und claude_info_on (MoveEye-Beschreibung, ab 21.12.2026 «🔎 Wissen nachschlagen»), ab Werk an.
 # Test: werkzeuge/claude_regeln_test.py (Ersatz-Cloud).
 # ----------------------------------------------------------------------------
 _CCM_KEYS = {"claude_mem_on": True, "claude_info_on": True}
@@ -56,12 +57,9 @@ CCM_TOOLS = (
                     "changes now: MoveEye asks the user to confirm with a phrase in the next message.",
      {"file": {"type": "string"}, "text": {"type": "string"}}, ["file", "text"]),
 )
-CCI_TOOL = ("moveeye_info", "The description of MoveEye, the camera guard (Raspberry Pi) and program this chat runs in: operation and menus, "
-            "functions and settings, hardware and building. Call it only for questions about MoveEye, not for other topics. Without section: "
-            "the overview with the list of sections; then ask for one section by its id (e.g. «menus», «settings», «hardware», «build», «help:alarm»).",
-            {"section": {"type": "string"}}, [])
-CCI_SYS = (" This chat runs inside MoveEye %s (a camera guard on a Raspberry Pi for camping, house and garden). For questions about MoveEye "
-           "(operation, menus, functions, settings, hardware, building) read its description with the tool moveeye_info - do not guess.")
+# 21.12.2026 (Besitzer «1a2ja»): moveeye_info und «Wissen nachschlagen» sind EIN Werkzeug: knowledge_search (Teil
+# 639zzzzk_claude_zzzzzzzzzz_nachschlagen, Parameter section = die Abschnitte von hier, gleicher Schalter claude_info_on). Der Satz im
+# Systemtext steht dort (CKN_SYS). Die Beschreibung (cci_doc) bleibt hier.
 CCI_MAX = 60000
 CCI = {"cache": {}}
 
@@ -305,7 +303,7 @@ CCI_TXT = {
                "- Gehäuse: 3D-gedruckt (PETG), parametrisches Modell; Anleitung, Materialliste und Druckdateien unter Mehr → Bauen und in der "
                "Werkstatt des Simulators\n"),
         "over": "Übersicht", "menus": "Bedienung und Menüs", "settings": "Funktionen und Einstellungen", "hardware": "Hardware",
-        "build": "Bau, Verkabelung, Inbetriebnahme", "secs": "Abschnitte (moveeye_info mit section = id)", "bar": "Leiste unten / oben",
+        "build": "Bau, Verkabelung, Inbetriebnahme", "secs": "Abschnitte (knowledge_search mit section = id)", "bar": "Leiste unten / oben",
         "more": "Seite «Mehr»", "other": "Weitere", "set_note": "Gruppen der Einstellungen (Web: Einstellungen, Pi-Fenster: gleiche Gruppen). Nur die "
         "Bezeichnungen, keine Werte. Im Modus «Einfach» sind die Feineinstellungen zugeklappt.", "dev": "nur mit Entwickler-Bereich",
         "size": "Masse", "bom": "Materialliste", "steps": "Bauschritte", "wire": "Verkabelung", "start": "Inbetriebnahme", "help": "Anleitung",
@@ -327,7 +325,7 @@ CCI_TXT = {
                "- Network: Wi-Fi / own hotspot, remote access with Tailscale, push with ntfy\n"
                "- Case: 3D printed (PETG), parametric model; guide, parts list and print files under More → Build and in the simulator's workshop\n"),
         "over": "Overview", "menus": "Operation and menus", "settings": "Functions and settings", "hardware": "Hardware",
-        "build": "Building, wiring, first start", "secs": "Sections (moveeye_info with section = id)", "bar": "Bar at the bottom / top",
+        "build": "Building, wiring, first start", "secs": "Sections (knowledge_search with section = id)", "bar": "Bar at the bottom / top",
         "more": "Page «More»", "other": "Other", "set_note": "Groups of the settings (web: Settings, Pi window: the same groups). Only the names, "
         "no values. In the mode «Simple» the fine-tuning is folded.", "dev": "only with the developer area",
         "size": "Size", "bom": "Parts list", "steps": "Building steps", "wire": "Wiring", "start": "First start", "help": "Manual",
@@ -513,30 +511,14 @@ def cci_doc(L):
     return d
 
 
-def cci_run(j, args):
-    sec = str(args.get("section") or "overview").strip().strip("`").lower()
-    d = cci_doc(j.get("lang"))
-    if sec.startswith("help:") is False and ("help:" + sec) in d and sec not in d:
-        sec = "help:" + sec
-    hit = d.get(sec)
-    if hit is None:
-        txt = CCI_TXT[cci_lang(j.get("lang"))]["unknown"] + "\n\n" + d["overview"][1]
-        title = d["overview"][0]
-    else:
-        title, txt = hit
-    ccf_act(j, k="info", title=title[:80], sec=sec[:40] if hit is not None else "overview")
-    log_event("web", "Chat with Claude: MoveEye description read (%s)" % (sec[:40] if hit is not None else "overview"))
-    return txt[:CCI_MAX], False
-
-
 # ---- wrappers -----------------------------------------------------------------------------------------------------------------------
 _ccf_tool_defs_ccm = ccf_tool_defs
 
 
 # wraps: ccf_tool_defs (639zzzzk_claude_y_internet)
-def ccf_tool_defs(fmt):                                        # + 639zzzzk_claude_z_regeln: memory_save, memory_change, rule_change, moveeye_info
+def ccf_tool_defs(fmt):                                        # + 639zzzzk_claude_z_regeln: memory_save, memory_change, rule_change
     lst = _ccf_tool_defs_ccm(fmt)
-    add = (list(CCM_TOOLS) if ccm_on() else []) + ([CCI_TOOL] if cci_on() else [])
+    add = list(CCM_TOOLS) if ccm_on() else []                  # the description: knowledge_search (CC_TOOL_HOOKS, 639zzzzk_claude_zzzzzzzzzz_nachschlagen)
     if fmt == "anthropic":
         return lst + [{"name": n, "description": d, "input_schema": {"type": "object", "properties": p, "required": r}} for n, d, p, r in add]
     return lst + [{"type": "function", "function": {"name": n, "description": d, "parameters": {"type": "object", "properties": p, "required": r}}}
@@ -551,8 +533,6 @@ def ccf_run_tool(j, name, args, fmt):                          # + 639zzzzk_clau
     args = args if isinstance(args, dict) else {}
     if name in CCM_TOOL_NAMES and ccm_on():
         return ccm_run(j, name, args)
-    if name == "moveeye_info" and cci_on():
-        return cci_run(j, args)
     if ccm_on() and name == "backpack_move":                        # rules only with rule_change (not moved in from elsewhere)
         r = ccf_split(args.get("to"), want_file=True)[0]
         if r is not None and r[0] and r[0][0] == CCM_RULES:
@@ -571,7 +551,7 @@ def ccf_run_tool(j, name, args, fmt):                          # + 639zzzzk_clau
 _cc_call_ccm = cc_call
 
 
-# wraps: cc_call (639zzzzk_claude_y_internet): rules and memories (as data) and the hint to the description in the system text
+# wraps: cc_call (639zzzzk_claude_y_internet): rules and memories (as data) in the system text
 def cc_call(j):                                                # + 639zzzzk_claude_z_regeln
     add = ""
     try:
@@ -581,8 +561,6 @@ def cc_call(j):                                                # + 639zzzzk_clau
             if left:
                 ccf_act(j, k="note", msg=CCM_OVER)
                 log_event("web", "Chat with Claude: rules / memories over %d KB - %d oldest files not sent" % (CCM_MAX // 1000, len(left)))
-        if cci_on():
-            add += CCI_SYS % APP_VERSION
     except Exception as e:
         log_event("sys", "Chat with Claude: rules / memories not read (%s)" % type(e).__name__)
     if add and add not in j["system"]:
@@ -709,36 +687,22 @@ _HELP_CCM = {
            'deine Daten markiert) – im Text-Chat und per Sprache. <b>Regeln</b> schreibst du selbst im Rucksack; Claude legt eine Regel nur an oder '
            'ändert sie, wenn deine nächste Nachricht die Formel ist («So sei es»). <b>Erinnerungen</b>: sagst du «Merk dir …», legt Claude sofort eine '
            'neue Datei an; ändern oder löschen nur nach der Formel. Grenze: zusammen 20 KB – darüber gehen die ältesten Dateien (nach Datum) nicht '
-           'mit, der Chat zeigt dann einen Hinweis. Jede Änderung steht als Zeile im Chat und im Protokoll.</li>'
-           '<li><b>MoveEye-Beschreibung</b> (ab Werk an): fragst du Claude etwas zu MoveEye (Bedienung und Menüs, Funktionen und Einstellungen, '
-           'Hardware und Bau), liest Claude die Beschreibung dieser Version mit dem Werkzeug «moveeye_info» – nur dann, nicht bei jeder Nachricht. '
-           'Sie entsteht aus der Anleitung, den Menüs, den Einstellungen und den Bau-Infos und kommt mit jedem Update mit. Ohne Fehlerhilfe, '
-           'ohne deine Daten (keine Einstellungswerte, kein Ort, keine Kontakte). Im Chat steht «📖 MoveEye-Beschreibung gelesen».</li>'),
+           'mit, der Chat zeigt dann einen Hinweis. Jede Änderung steht als Zeile im Chat und im Protokoll.</li>'),
     "en": ('<li><b>Rules and memories</b> (on by default): the folder «🤖 Claude» has the subfolders «📏 Regeln» (rules) and «🧠 Erinnerungen» '
            '(memories), made automatically, with .md files. Their content goes to Claude with every message (rules first, then memories, marked as '
            'your data) – in the text chat and by voice. You write the <b>rules</b> yourself in the backpack; Claude creates or changes a rule only if '
            'your next message is the phrase («So sei es»). <b>Memories</b>: say «Remember …» and Claude saves a new file at once; changing or deleting '
            'only after the phrase. Limit: 20 KB together – above it the oldest files (by date) are not sent and the chat shows a note. Every change is '
-           'a line in the chat and in the log.</li>'
-           '<li><b>MoveEye description</b> (on by default): when you ask Claude about MoveEye (operation and menus, functions and settings, hardware '
-           'and building), Claude reads the description of this version with the tool «moveeye_info» – only then, not with every message. It is made '
-           'from the manual, the menus, the settings and the building information and comes with every update. No troubleshooting, none of your '
-           'data (no setting values, no place, no contacts). The chat shows «📖 MoveEye description read».</li>'),
+           'a line in the chat and in the log.</li>'),
     "fr": ('<li>Règles et souvenirs (activé par défaut) : sous-dossiers «📏 Regeln» et «🧠 Erinnerungen» dans «🤖 Claude» (créés automatiquement), '
            'envoyés avec chaque message (règles d’abord, comme tes données). «Retiens …» crée un nouveau souvenir ; modifier une règle ou un souvenir '
-           'seulement après la formule («So sei es»). 20 Ko au total, sinon les plus anciens ne sont pas envoyés (remarque dans la discussion).</li>'
-           '<li>Description de MoveEye (activé par défaut) : pour les questions sur MoveEye, Claude lit la description de cette version (outil '
-           '«moveeye_info») – menus, fonctions, réglages, matériel, construction ; sans tes données, à jour avec chaque mise à jour.</li>'),
+           'seulement après la formule («So sei es»). 20 Ko au total, sinon les plus anciens ne sont pas envoyés (remarque dans la discussion).</li>'),
     "it": ('<li>Regole e ricordi (attivo di serie): sottocartelle «📏 Regeln» e «🧠 Erinnerungen» in «🤖 Claude» (create automaticamente), inviate '
            'con ogni messaggio (prima le regole, come tuoi dati). «Ricorda …» crea un nuovo ricordo; modificare una regola o un ricordo solo dopo la '
-           'formula («So sei es»). 20 KB in totale, oltre i più vecchi non vengono inviati (nota nella chat).</li>'
-           '<li>Descrizione di MoveEye (attivo di serie): per domande su MoveEye, Claude legge la descrizione di questa versione (strumento '
-           '«moveeye_info») – menu, funzioni, impostazioni, hardware, costruzione; senza i tuoi dati, aggiornata con ogni aggiornamento.</li>'),
+           'formula («So sei es»). 20 KB in totale, oltre i più vecchi non vengono inviati (nota nella chat).</li>'),
     "rm": ('<li>Reglas e regordientschas (activà da fabrica): sutordinaturs «📏 Regeln» e «🧠 Erinnerungen» en «🤖 Claude» (creads automaticamain), '
            'tramess cun mintga messadi (l’emprim las reglas, sco tias datas). «Ta regorda …» crea ina nova regordientscha; midar ina regla u '
-           'regordientscha mo suenter la formla («So sei es»). 20 KB total, uschiglio na vegnan las pli veglias betg tramessas (remartga en il chat).</li>'
-           '<li>Descripziun da MoveEye (activà da fabrica): per dumondas davart MoveEye legia Claude la descripziun da questa versiun (utensil '
-           '«moveeye_info») – menus, funcziuns, parameters, hardware, construcziun; senza tias datas, actuala cun mintga actualisaziun.</li>'),
+           'regordientscha mo suenter la formla («So sei es»). 20 KB total, uschiglio na vegnan las pli veglias betg tramessas (remartga en il chat).</li>'),
 }
 
 
@@ -772,7 +736,7 @@ def ccm_selftest():
     d = cci_doc("de")
     assert ("MoveEye %s" % APP_VERSION) in d["overview"][1] and "help:faq" not in d and all(k in d for k in ("menus", "settings", "hardware", "build"))
     assert cci_doc("en")["overview"][1].startswith("# MoveEye " + APP_VERSION)
-    assert 'id="claude-werkzeuge"' in HELP_PAGE and "moveeye_info" in HELP_PAGE
+    assert 'id="claude-werkzeuge"' in HELP_PAGE and "Regeln und Erinnerungen" in HELP_PAGE
     return "rules and memories (data, 20 KB, phrase), description with the version %s, texts" % APP_VERSION
 
 
