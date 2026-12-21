@@ -291,7 +291,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "af3e72bf4771ef3f69a1282361af6c1b4ee1d7772d52faa2685c0c1a00f37794"
+ZD_SHA256 = "9bb19fbc5ab45d1a6e169ac2ab498c85b9ed4775d094bd12d3facf4785749e88"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -111888,6 +111888,7 @@ AUDIT_SECRET_KEYS.add("vnc_pw_hash")
 APPKEY_DENY_PATHS.update(VNC_PATHS)
 LOCK_DENY_PATHS.add("/api/vnc")
 WEB_UI_LOCAL.add("mw-vnc-mode")
+WEB_UI_LOCAL.add("mw-vnc-kbzoom")
 
 
 def _ra_639zzzzzzzzzzzzb_vnc(role, path, method, d, perms=None):
