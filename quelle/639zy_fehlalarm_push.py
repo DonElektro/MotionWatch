@@ -471,8 +471,8 @@ def _fp_wind(self, fg_mask, person_boxes):
     r = _fp_wind_before(self, fg_mask, person_boxes)
     try:
         wg_feed(fg_mask, person_boxes)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.wind_feed", _qe)
     return r
 
 
@@ -587,8 +587,8 @@ def _fp_person(self, count, snapshot_path=None, frame=None):
         if count and CFG.get("push_bundle", True) and is_armed() and CFG["notify_on"] and self.configured() \
                 and time.time() - self.last < CFG["notify_cooldown"] and push_allowed("person")[0]:
             fp_bundle_add(frame)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("push.bundle_add", _qe)
     return _fp_person_before(self, count, snapshot_path, frame)
 
 
@@ -643,8 +643,8 @@ def push_short(p):                                        # + 639zy: zone name i
             extra.append("🏠 " + tr("picture at home"))
         if extra:
             r["text"] = pk_line(" · ".join(x for x in [r["text"]] + extra if x))
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("push.short_text", _qe)
     return r
 
 
@@ -663,8 +663,8 @@ def push_long(p):                                         # + 639zy (e-mail)
             t_ += " " + trf("(+{n} more detections in {m} min)", n=int(p["more"]), m=int(p["more_min"]))
         if p.get("home_id") and p.get("link"):
             t_ += " · 🏠 " + tr("picture at home") + ": " + p["link"]
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("push.long_text", _qe)
     return t_
 
 
@@ -945,8 +945,8 @@ _alarm_gate_639zy = alarm_gate
 def alarm_gate(w, frame, persons, now):                   # + 639zy (the camera loop calls it for every picture, 410)
     try:
         fp_clip_feed(frame, now)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.clip_feed", _qe)
     try:
         persons = wind_guard_filter(w, persons, now)
     except Exception as e:
@@ -956,8 +956,8 @@ def alarm_gate(w, frame, persons, now):                   # + 639zy (the camera 
     out = _alarm_gate_639zy(w, frame, persons, now)
     try:
         fp_bundle_tick(w, now)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.bundle_tick", _qe)
     return out
 
 

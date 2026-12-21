@@ -423,9 +423,9 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
-Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
+Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2026 Zeilen
+### `000_kopf_aenderungen.py` · 2028 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -453,16 +453,17 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
-### `020_einstellungen.py` · 524 Zeilen
+### `020_einstellungen.py` · 566 Zeilen
 CFG: alle Einstellungen mit Standardwerten.
 - Einstieg (Kopf): CFG, STATE, DEFAULTS, push_alert(), log_event(), ALERTS
 - Entscheide (Kopf): Relais ab Werk aus (Besitzer 01.11.2026, GPIO 22)
-- Funktionen: `wp_text`, `wp_add`, `default_relays`, `quick_rec`, `quick_photo`, `patrol_status_text`, `quick_patrol`, `manual_active`, `move_camera`, `stick_camera`, `push_alert`, `log_important`, `log_event`
+- Funktionen: `wp_text`, `wp_add`, `default_relays`, `quick_rec`, `quick_photo`, `patrol_status_text`, `quick_patrol`, `manual_active`, `move_camera`, `stick_camera`, `push_alert`, `log_important`, `log_event`, `quiet_text`, `log_quiet`
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+427)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 242 Teilen
+- genutzt von: 245 Teilen
 - Themen (CI): alle (Kern)
+- Tests: Selbsttest `log_quiet_selftest` (395)
 
 ### `030_zonen_anwesenheit_zeitplaene.py` · 1130 Zeilen
 Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne.
@@ -867,7 +868,7 @@ KI-Modell laden und herunterladen.
 - genutzt von: 9 Teilen
 - Themen (CI): erkennung, programm
 
-### `180_ki_tierarten_helfer_tunnel.py` · 1066 Zeilen
+### `180_ki_tierarten_helfer_tunnel.py` · 1067 Zeilen
 Tierarten, Alarm-Rückblick, KI-Rechenhilfe, KI-Prüfung, Tunnel, AIDetector.
 - Einstieg (Kopf): AIDetector (detect), species_for(), tunnel_start(), helper_server_start()
 - Funktionen: `species_dir`, `species_models`, `species_load`, `species_classify`, `species_update`, `species_for`, `species_install`, `_atr_file`, `alarm_tracks_load`, `_atr_save`, `alarm_track_sample`, `alarm_track_begin`, `alarm_tracks_list`, `helper_target`, `helper_ready`, `_helper_post`, `helper_detect`, `helper_tick`, `helper_state`, `_iou`, `_dset_detect`, `dset_run`, `dset_zip`, `dset_state`, `tunnel_code`, `tunnel_active`, `_tun_pipe`, `_tun_take`, `_tun_instance_ok`, `tunnel_flush`, `tunnel_start`, `_tun_reclaim`, `tunnel_state`, `_tun_direct_port`, `_helper_own_key`, `_helper_net`, `helper_model_name`, `helper_run`, `helper_server_start`
@@ -1043,7 +1044,7 @@ Simulator-Werte (Akku, Uhrzeit, Ort, Wetter, Pi-Wärme, Netz-Ausfall) aus dem 3D
 - genutzt von: 29 Teilen
 - Themen (CI): alle (Kern)
 
-### `290_simulator_verbindung.py` · 406 Zeilen
+### `290_simulator_verbindung.py` · 407 Zeilen
 Verbindung zum Simulator.
 - Einstieg (Kopf): sim_state(), sim_control(), SIM_REPLY_HOOKS (Liste für Felder der Welt-Antwort)
 - Funktionen: `sim_base`, `_sim_get`, `cam_fov`, `_servo_num`, `servo_spec`, `servo_half`, `_sim_refscan_info`, `_simtask_now`, `sim_state`, `viewers_now`, `qs_layout_clean`, `qs_layout_set`, `_dir_mb`, `project_info`, `_project_scan`, `sim_control`, `sim_upload`, `sim_eco_now`, `sim_cam_fps`
@@ -1243,15 +1244,15 @@ Protokoll, Bedienermodus, Pause, Update-Wächter.
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/pi_claude_test.py`, `werkzeuge/uebergabe_test.py`
 
-### `395_code_pflege.py` · 93 Zeilen
+### `395_code_pflege.py` · 123 Zeilen
 Code-Pflege im Selbsttest – fehlende Übersetzungen (fr / it / rm), alte Einstellungen nur zum Übernehmen (MIGRATE_ONLY).
 - Einstieg (Kopf): SELFTEST_EXTRA (jeder Teil hängt seine …_selftest an), i18n_missing()
 - Entscheide (Kopf): Selbsttest bricht ab, wenn ein benutzter Text in fr / it / rm fehlt
-- Funktionen: `i18n_used_keys`, `i18n_missing`, `i18n_selftest`, `migrate_only_selftest`
-- nutzt: 012_zusatzdaten (zd_source); 040_speichern_passwort (settings_data); 140_autostart (dienst_selftest); 577_nachlauf_konzept (nachlauf_migrate)
+- Funktionen: `i18n_used_keys`, `i18n_missing`, `i18n_selftest`, `migrate_only_selftest`, `log_quiet_selftest`
+- nutzt: 012_zusatzdaten (zd_source); 020_einstellungen (quiet_text); 040_speichern_passwort (settings_data); 140_autostart (dienst_selftest); 577_nachlauf_konzept (nachlauf_migrate)
 - genutzt von: 1 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: Selbsttest `dienst_selftest` (140), `i18n_selftest`, `migrate_only_selftest`
+- Tests: Selbsttest `dienst_selftest` (140), `i18n_selftest`, `log_quiet_selftest`, `migrate_only_selftest`
 
 ### `396_kopf_abschrecken_zielen.py` · 137 Zeilen
 Abschrecken mit Ziel – beim Abschrecken (Licht, Blitzlicht, Sirene) dreht der Kopf Licht und Sirene zur Person oder zum Zelt (über den Kopf-Koordinator 162).

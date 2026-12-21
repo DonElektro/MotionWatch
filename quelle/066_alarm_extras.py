@@ -495,8 +495,8 @@ def alx_label(lid, label, who="web"):
         try:
             if CFG.get("fa_learn_auto", True) and names and names[0].endswith(".mp4") and sim_ready():
                 falearn_start(names[0], "other")         # re-enacted in the simulator (143)
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("alarm.label_learn", _qe)
     elif was == "nothing" and names:
         rec_set_false(names, "", w)                      # changed the mind: real again
     log_event("person", f"Alarm {lid}: «what was it?» = {label} ({who})")
@@ -586,8 +586,8 @@ def arm_announce_text(lang=None):
         for x in health_check(L)["items"]:
             if x["level"] == "bad" and x["id"] not in ("cam", "lens", "net", "push", "batt"):
                 bad.append(x["title"] + " " + T("not ok"))
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("arm.announce_health", _qe)
     out = ", ".join(parts)
     if bad:
         out = (out + ". " if out else "") + T("Attention") + ": " + ", ".join(bad[:3])
@@ -652,8 +652,8 @@ def alarm_gate(w, frame, persons, now):
         log_event("person", "Person not confirmed yet (double confirmation) - only a pre-alarm")
     try:
         w.notifier.prealarm(frame)                       # with its own cooldown; only when the pre-alarm push is on
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.prealarm_push", _qe)
     return []
 
 

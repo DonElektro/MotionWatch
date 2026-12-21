@@ -663,6 +663,8 @@ Features
     Bauen zusätzlich in Fragen & Hilfe / Bauen & Teilen, Verweis Gehtest weg; Schutz-Werkzeuge ohne 4 Verweise; Sicherheits-Check
     zeigt auf Passwort & Benutzer. Pi-Bildschirm (VNC): mit Handy-Tastatur eine schmale Zeile, Sondertasten halbdurchsichtig über
     dem Bild, Zoom folgt dem Zeiger (gemerkt; quer füllt das Bild die Breite). Gästeseite in der Hülle ohne Einblenden (iPad).
+    Stille Fehler aufgeräumt: rund 60 wichtige Stellen (Servo/Kopf, Simulator, Tunnel, Alarm/Schutz, Push, Aufnahme, Kamera,
+    Akku, Updates, Einstellungen) schreiben einen Fehler jetzt gedrosselt ins Protokoll (log_quiet: einmal pro Ort, dann höchstens alle 10 min).
   * 5.17.0: Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt
     und Blinkmuster
   * 5.16.0: Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf

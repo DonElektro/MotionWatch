@@ -121,8 +121,8 @@ class CvSource:
             if self.full_fps is None:
                 self.full_fps = float(self.cap.get(cv2.CAP_PROP_FPS) or 0) or 30.0
             self.cap.set(cv2.CAP_PROP_FPS, float(fps or self.full_fps))
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("camera.cv_fps", _qe)
 
     def release(self):
         try:
@@ -149,8 +149,8 @@ class PiCamSource:
     def set_fps(self, fps):
         try:
             self.cam.set_controls({"FrameRate": float(fps or 30.0)})
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("camera.pi_fps", _qe)
 
     def release(self):
         for fn in ("stop", "close"):

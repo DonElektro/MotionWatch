@@ -62,8 +62,8 @@ def _batt_save_set(on, pct, why):
             try:
                 w.notifier.info(trf("Battery {pct} %: the battery saver is on - fewer pictures per second, the AI less often. Back to normal when charging.", pct=pct),
                                 title="{name}: " + tr("battery saver"))
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("battery.saver_push", _qe)
     else:
         if CFG.get("batt_save_eco"):
             CFG["batt_save_eco"] = False

@@ -433,8 +433,8 @@ def servo_estop(by="web"):
         MOVER.update(v=0.0, w=0.0, cmd_t=0.0)              # the mover stops too
         if MOVERCTL is not None:
             MOVERCTL.stop_now()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("servo.estop_mover", _qe)
     if first:
         log_event("servo", f"EMERGENCY STOP ({by}): all movement stopped - «Release» needed")
         servo_diag_fault("estop", "warn", f"Emergency stop ({by})")
@@ -487,8 +487,8 @@ def _servo_push_once(text):
     if w is not None and not CFG.get("sim_on"):
         try:
             w.notifier.info(text, title="{name}: " + tr("Servos"))
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("servo.push", _qe)
 
 
 def servo_io_error(e):
@@ -567,8 +567,8 @@ def _servo_watchdog():
                     SRV["wd_log"] = time.time()
                     log_event("servo", "Watchdog: the servo loop hung - the move is not continued")
                     servo_diag_fault("wd_loop", "warn", f"{time.monotonic() - b:.1f} s")
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("servo.watchdog", _qe)
 
 
 def servo_watchdog_start():

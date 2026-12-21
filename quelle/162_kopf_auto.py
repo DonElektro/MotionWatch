@@ -670,8 +670,8 @@ def _kopf_val_alarm(w, v, img):
     push_alert("refscan", txt)
     try:
         w.notifier.alert("{name}: " + tr("Quick look at the valuables"), txt, img)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("head.valuables_push", _qe)
 
 
 # ---- sabotage: covered or turned? (060 TamperGuard.alarm) ------------------------------------------------------------

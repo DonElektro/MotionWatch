@@ -774,8 +774,8 @@ def sim_auto_update_check():
         SIM_AUTOUPD[key] = time.time()
         sim_control({"action": "press", "id": "update_now"})
         log_event("sys", f"Simulator: update {v['current']} -> {v['latest']} started by itself")
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("sim.auto_update", _qe, net_ok=True)
 
 
 def sim_versions():
@@ -955,8 +955,8 @@ def sim_manifest_refresh(base, max_age=600):
         with urllib.request.urlopen(req, timeout=15) as r:
             data = json.loads(r.read(1024 * 1024 + 1)[:1024 * 1024].decode("utf-8"))
         sim_manifest_take(data.get("sim") if isinstance(data, dict) else None)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("sim.manifest", _qe, net_ok=True)
 
 
 def sim3d_path(pkg=None):
@@ -1092,8 +1092,8 @@ class SimDiscovery:
             try:
                 sim_auto_adopt()
                 sim_autostart_tick()
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("sim.adopt_loop", _qe, net_ok=True)
 
 
 SIMSCAN = {"running": False, "t": 0.0, "hosts": 0, "found": 0, "secs": 0.0, "net": "", "done": 0}
@@ -1243,8 +1243,8 @@ def sim_autostart_tick():
             CFG["sim_auto_on"] = True; save_settings()
             try:
                 WATCH_REF["w"].notifier.info(tr("Simulation switched on automatically (a simulator is online)") + f": {f[0].get('name', '')} {f[0].get('ip', '')}")
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("sim.autostart_push", _qe)
         _SIMGONE["t"] = 0.0
     elif CFG["sim_on"] and CFG.get("sim_auto_on"):
         if f or (SIM["ok"] and time.time() - SIM["t"] < 5):

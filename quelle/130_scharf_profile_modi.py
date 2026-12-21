@@ -103,12 +103,12 @@ def arm_tick():
         push_alert("armed", "armed")
         try:
             rehearsal_on_arm()                             # 2.96.8: night rehearsal in the simulation (makeover 23)
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("arm.rehearsal", _qe)
         try:
             refscan_on_armed()                         # 2.95.97: compare with the reference scan (if wanted)
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("arm.refscan", _qe)
 
 
 # ----------------------------------------------------------------------------
@@ -464,8 +464,8 @@ def mode_tick():
         if w is not None:
             try:
                 w.notifier.info(tr(txt), title="{name}: " + tr("Mode"))
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("mode.push", _qe)
     if m == "fire":
         b = STATE.get("battery") or {}
         until = str(CFG.get("mode_fire_until") or "")
