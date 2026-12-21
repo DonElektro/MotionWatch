@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-21 13:40",
+ "generated": "2026-12-21 15:41",
  "versions": [
+  {
+   "version": "5.17.0",
+   "file": "webcam_bewegung_5_17_0.py",
+   "url": "",
+   "sha256": "41e7ca6d3dbb90b17aaa82956c44900cc3fc5b62c288178c72e96eef53e0b2a4",
+   "date": "2026-12-21 15:41",
+   "notes": "Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt und Blinkmuster",
+   "size": 3878236,
+   "sig": "4a66a4bcf1bed774866344dce2e1010594ef2fcb9258f2c7e46c9c68ecf1b60ee4b6e9efa2c909cf955b29d100d899d1eab1f889f5c36a44668682aeb448ed09",
+   "data": {
+    "file": "moveeye_daten_5_17_0.zip",
+    "url": "",
+    "sha256": "ee4d7f5baee6e949964b74c093e50c09b093fc1912bcf2855aa8e478000bc900",
+    "size": 27825159,
+    "sig": "676a824e1ceec019ae5ba7b1054d20dc3f374bb955cbd62f64f7f2b8752c5940b8a7385533a81a42d569677bd968d4e87bc5c6b5f3853236d29fc7bd18f27301"
+   }
+  },
   {
    "version": "5.16.0",
    "file": "webcam_bewegung_5_16_0.py",
