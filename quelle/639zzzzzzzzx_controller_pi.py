@@ -842,7 +842,7 @@ SIMPLE_SECTIONS.add(PADPI_SECTION)
 _PADPI_ROW = ("d:padpi", ("PS5-Controller direkt am Pi: Kopf, Licht, Foto, Video", "Manette PS5 directement sur le Pi : tête, lumière, photo, vidéo",
                           "Controller PS5 direttamente sul Pi: testa, luce, foto, video", "Controller PS5 directamain al Pi: chau, glisch, foto, video"),
               "PS5 controller directly on the Pi: head, light, photo, video")
-try:                                                     # 639zzzg «Mehr-Stil»: the row in «Anzeigen & Tasten» after «Tasten»
+try:                                                     # 639zzzg «Mehr-Stil»: the row in «Bedienung & Anzeigen» after «Tasten»
     _DX_MS.setdefault(_PADPI_ROW[0], _PADPI_ROW[1]); _DX_EN.setdefault(_PADPI_ROW[0], _PADPI_ROW[2])
     DE.setdefault(_PADPI_ROW[0], _PADPI_ROW[1][0])
     for _i, _L in enumerate(("fr", "it", "rm")):
@@ -938,7 +938,7 @@ for _L in ("fr", "it", "rm"):
 WEB_PAGE = WEB_PAGE.replace("</body>", PADPI_JS.replace("/*PADPIDE*/{}", "/*PADPIDE*/" + json.dumps(_PADPI_DE, ensure_ascii=False), 1) + "</body>", 1)
 
 
-# ---- window (Tkinter): the same under Einstellungen → Anzeigen & Tasten → Game-Controller ------------------------------------------------
+# ---- window (Tkinter): the same under Einstellungen → Bedienung & Anzeigen → Game-Controller ------------------------------------------------
 _padpi_tk_build_section_base = App._build_section
 
 
@@ -1046,7 +1046,7 @@ App._build_section = _padpi_tk_build_section
 
 # ---- the manual: one paragraph at the end of «Kamera & Kopf» ----------------------------------------------------------------------
 HELP_PADPI = {
-    "de": '<p id="padpi-help"><b>🎮 Game-Controller direkt am Pi (Einstellungen → Anzeigen & Tasten → Game-Controller, nur Administrator):</b> '
+    "de": '<p id="padpi-help"><b>🎮 Game-Controller direkt am Pi (Einstellungen → Bedienung & Anzeigen → Game-Controller, nur Administrator):</b> '
           'Einen PS5-Controller (DualSense) per Bluetooth direkt mit MoveEye koppeln – er steuert ohne Browser, auch wenn keine Seite offen ist. '
           '<b>Koppeln:</b> PS + Create gedrückt halten, bis die Leiste schnell blinkt, dann «🎮 Controller koppeln» (Web oder Fenster); MoveEye sucht, '
           'koppelt und vertraut ihm – danach genügt die PS-Taste. «Entkoppeln» löst ihn wieder. Angezeigt werden «verbunden» und der Akku in %. '
@@ -1057,7 +1057,7 @@ HELP_PADPI = {
           'ein oder aus.</b> Bei Aktionen vibriert er kurz; die Leiste zeigt grün = Schutz an, rot = Alarm, blau = Schutz aus (braucht Schreibrechte '
           'auf die Leiste – sonst meldet MoveEye das). Ohne Controller tut MoveEye nichts damit. <b>Hinweis:</b> Der DualSense merkt sich nur ein Gerät – '
           'zum Spielen an der PS5 dort neu koppeln (mit dem Kabel an die PS5).</p>',
-    "en": '<p id="padpi-help"><b>🎮 Game controller directly on the Pi (Settings → Displays & buttons → Game controller, administrator only):</b> '
+    "en": '<p id="padpi-help"><b>🎮 Game controller directly on the Pi (Settings → Controls & displays → Game controller, administrator only):</b> '
           'pair a PS5 controller (DualSense) by Bluetooth directly with MoveEye – it steers without a browser, also when no page is open. '
           '<b>Pairing:</b> hold PS + Create until the light bar blinks quickly, then «🎮 Pair controller» (web or window); MoveEye searches, pairs and '
           'trusts it – afterwards the PS button is enough. «Unpair» removes it again. It shows «connected» and the battery in %. '
@@ -1068,7 +1068,7 @@ HELP_PADPI = {
           'off.</b> It vibrates briefly on actions; the light bar shows green = protection on, red = alarm, blue = protection off (needs write access '
           'to the light bar – otherwise MoveEye says so). Without a controller MoveEye does nothing with it. <b>Note:</b> the DualSense remembers only '
           'one device – to play on the PS5 again, pair it there again (with the cable on the PS5).</p>',
-    "fr": '<p id="padpi-help"><b>🎮 Manette de jeu directement sur le Pi (Réglages → Affichages et touches → Manette de jeu, administrateur seulement) :</b> '
+    "fr": '<p id="padpi-help"><b>🎮 Manette de jeu directement sur le Pi (Réglages → Commandes et affichages → Manette de jeu, administrateur seulement) :</b> '
           'coupler une manette PS5 (DualSense) en Bluetooth directement avec MoveEye – elle commande sans navigateur, même si aucune page n’est ouverte. '
           '<b>Coupler :</b> maintiens PS + Create jusqu’à ce que la barre lumineuse clignote rapidement, puis « 🎮 Coupler la manette » (web ou fenêtre) ; '
           'MoveEye cherche, couple et lui fait confiance – ensuite la touche PS suffit. « Découpler » la retire. On voit « connectée » et la batterie en %. '
@@ -1079,7 +1079,7 @@ HELP_PADPI = {
           'jamais la protection.</b> Elle vibre brièvement lors des actions ; la barre montre vert = protection activée, rouge = alarme, bleu = protection '
           'désactivée (il faut le droit d’écrire sur la barre – sinon MoveEye le signale). Sans manette, MoveEye n’en fait rien. <b>Remarque :</b> la '
           'DualSense ne retient qu’un seul appareil – pour rejouer sur la PS5, recouple-la là-bas (avec le câble sur la PS5).</p>',
-    "it": '<p id="padpi-help"><b>🎮 Controller di gioco direttamente sul Pi (Impostazioni → Indicatori e tasti → Controller di gioco, solo amministratore):</b> '
+    "it": '<p id="padpi-help"><b>🎮 Controller di gioco direttamente sul Pi (Impostazioni → Comandi e indicatori → Controller di gioco, solo amministratore):</b> '
           'accoppiare un controller PS5 (DualSense) via Bluetooth direttamente con MoveEye – comanda senza browser, anche se nessuna pagina è aperta. '
           '<b>Accoppiare:</b> tieni premuti PS + Create finché la barra luminosa lampeggia veloce, poi «🎮 Accoppiare il controller» (web o finestra); '
           'MoveEye cerca, accoppia e lo considera affidabile – poi basta il tasto PS. «Disaccoppiare» lo rimuove. Si vedono «connesso» e la batteria in %. '
@@ -1090,7 +1090,7 @@ HELP_PADPI = {
           'mai la protezione.</b> Vibra brevemente alle azioni; la barra mostra verde = protezione attiva, rosso = allarme, blu = protezione spenta '
           '(serve il permesso di scrivere sulla barra – altrimenti MoveEye lo segnala). Senza controller MoveEye non fa nulla. <b>Nota:</b> il DualSense '
           'ricorda un solo dispositivo – per giocare di nuovo sulla PS5, riaccoppialo lì (con il cavo alla PS5).</p>',
-    "rm": '<p id="padpi-help"><b>🎮 Controller da gieu directamain al Pi (Parameters → Indicaturs e tastas → Controller da gieu, mo administratur):</b> '
+    "rm": '<p id="padpi-help"><b>🎮 Controller da gieu directamain al Pi (Parameters → Commonds ed indicaturs → Controller da gieu, mo administratur):</b> '
           'colliar in controller PS5 (DualSense) per Bluetooth directamain cun MoveEye – el cumonda senza navigatur, er sche nagina pagina n’è averta. '
           '<b>Colliar:</b> tegna smatgà PS + Create, fin che la trav da glisch cligna svelt, lura «🎮 Colliar il controller» (web u fanestra); MoveEye '
           'tschertga, collia e al fida – suenter basta la tasta PS. «Decolliar» al allontanescha puspè. Ins vesa «collià» e l’accu en %. '

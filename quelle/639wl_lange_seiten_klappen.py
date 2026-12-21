@@ -74,7 +74,7 @@ function bindStatic() { if (!window.wkBind) return;
 // «die ersten zwei Bereiche, den Schutz und den Modus belassen und erst ab bei Alarm klappbar machen»; until then «/protect bleibt wie es ist»)
 // 4.97.1 (owner's sketch 15.12.2026): every group is a card - symbol (follows «Symbole: farbig / einfach»: icSpan of 530), title, a grey
 // line with its first topics (the titles of the rows, so in every language), ▸ / ▾; «Selbstdiagnose» gets the same look
-const GIC = {"Camera & head": "📷", "Detection": "🎯", "Light & sound": "💡", "Displays & buttons": "🖥", "Extra devices": "🔌",
+const GIC = {"Camera & head": "📷", "Recording": "⏺", "Controls & displays": "🖥", "Display": "🎨", "Detection": "🎯", "Light & sound": "💡", "Displays & buttons": "🖥", "Extra devices": "🔌",
   "Device & battery": "🔋", "Network & access": "📶", "Questions & assistants": "💬", "Display & language": "🎨", "System & updates": "⚙",
   "More topics": "📂",
   // 4.99.0 (owner 15.12.2026 20:59): the groups of the tab «Schutz» from «Bei Alarm» on («Schutz» and «Modus» on top stay as they are)
@@ -95,6 +95,8 @@ function gIcon(sec) {
   const s = document.createElement("span"); s.className = "gi"; const i = r && r.querySelector(":scope > i"); if (i) [...i.childNodes].forEach(n => s.appendChild(n.cloneNode(true)));
   return s;
 }
+// 21.12.2026 (owner, Gruppen-Umbau): new group (fold id of its first row) -> the group its rows came from («Aufnahme» from «Kamera & Kopf»)
+const LK_FROM = {"ms-sec:Recording": "ms-source"};
 function msFold() {
   // 4.99.0 (owner 15.12.2026 20:59): also the tab «Schutz» - its list #ms-list starts with «Bei Alarm»; «Schutz» and «Modus» (#sk-top)
   // stand above the list and stay open as they are
@@ -108,7 +110,9 @@ function msFold() {
     tt.className = "lkt"; sub.className = "lks"; tt.append(h, sub);
     d.className = "lkm"; d.dataset.wkq = "1"; sm.append(gIcon(sec), tt); d.append(sm, b); sec.appendChild(d); sec.classList.add("lkc");
     // a stable id in every language: the first row of the group (its data-ms)
-    wkBind(d, "ms-" + String((r && r.dataset.ms) || h.textContent).slice(0, 60), false); neu = true; });
+    // 21.12.2026 (Gruppen-Umbau): a new group starts as open / closed as the group its rows came from (LK_FROM), then its own memory
+    const wid = "ms-" + String((r && r.dataset.ms) || h.textContent).slice(0, 60), st0 = window.wkState ? wkState() : {};
+    wkBind(d, wid, LK_FROM[wid] ? !!st0[LK_FROM[wid]] : false); neu = true; });
   // the grey line: the first three topics the page shows (Einfach / Experte, rights), «…» when there are more
   Q(":scope > section.lkc", L).forEach(sec => { const sub = sec.querySelector(".lks"); if (!sub) return;
     const ns = Q(".mgl > .mi", sec).filter(m => !m.hidden).map(m => ((m.querySelector(":scope > span > b") || {}).textContent || "").trim()).filter(Boolean);
@@ -129,7 +133,8 @@ function msFold() {
 // 🔍 of the settings: while something stands in the field every group is open (not remembered), then again as remembered
 function msq() {
   const qi = document.getElementById("ms-qi"), on = !!(qi && qi.value.trim()), st = window.wkState ? wkState() : {};
-  Q("#ms-list details.lkm").forEach(d => { const w = on || !!st[d.dataset.wk]; if (d.open !== w) d.open = w; });
+  Q("#ms-list details.lkm").forEach(d => { const k = d.dataset.wk, v = k in st ? st[k] : (LK_FROM[k] ? st[LK_FROM[k]] : false);   // 21.12.2026: LK_FROM
+    const w = on || !!v; if (d.open !== w) d.open = w; });
 }
 document.addEventListener("input", e => { if (e.target && e.target.id === "ms-qi") setTimeout(msq, 0); }, true);
 document.addEventListener("click", e => { if (e.target && e.target.closest && e.target.closest("#ms-find")) setTimeout(msq, 0); }, true);

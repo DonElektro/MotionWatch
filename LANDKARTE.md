@@ -2635,7 +2635,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 2317 Zeilen
+### `639p_ui_gemeinsam.py` · 2331 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -2843,7 +2843,7 @@ Einstellungen › «Passwort & Benutzer» (Sicherheit, 573 / 547 / 530) mit eink
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/fenster_test.py`, `werkzeuge/fernzugriff_geraete_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/sicherheit_klappen_test.py`
 
-### `639wl_lange_seiten_klappen.py` · 223 Zeilen
+### `639wl_lange_seiten_klappen.py` · 228 Zeilen
 lange Seiten einklappbar (Besitzer 15.12.2026) – Anleitung (/help: Kapitel + Inhalt, Suchfeld öffnet Treffer, Sprünge #… öffnen das Ziel), Blinki (/blinki/steuern: Karten + Gruppen der Rechte-Liste), Einstellungen (/settings: die Gruppen der Zeilen, nicht «Schutz»; ab 4.97.1 jede Gruppe eine Karte mit Symbol, Titel, grauer Zeile und ▸ / ▾, «Selbstdiagnose» gleich), Morse (/morse: Karten) und Baue…
 - Einstieg (Kopf): _pf_lk() (PAGE_FILTERS: Seiten mit <details data-lk> = Anleitung 540, Morse 639zzz, Blinki 639zzzzk_blinki_zzz_steuern; Einstellungen = active «settings», Karten 4.97.1: gIcon() / GIC, icSpan + MWIC aus 530), LK_JS (window.LKFOLD; 5.1.1 meldet MWBAU «lk», 639zzzzzzzzzzz), LK_CSS; Programmtext in der ZIP (WL_PY, zd_exec)
 - Entscheide (Kopf): «zu lange Seiten einklappbar machen: /help, /info (auch /info/), /blinki/steuern, /settings, /morse, /build; /karten und /protect bleiben wie sie sind» (Besitzer 15.12.2026, Codewort 12:18); Vorbild «Passwort & Benutzer» 4.94.0 (▸ / ▾, Zustand im Browser gemerkt, Druck / PDF alles offen, Zähler nur bei Listen); beim ersten Aufruf alle Bereiche zu; Anleitung: Suchfeld oben öffnet passende Kapitel und markiert Treffer (Ctrl+F findet zugeklappte Kapitel nicht), Anker-Links (#…) öffnen das Ziel-Kapitel; 4.97.1 (Besitzer 15.12.2026, Codewort 17:39–17:40): /info wieder wie in 4.95.1 (bewusst über 3 Bildschirme); Einstellungen: Gruppen-Köpfe als Karten wie in der bestätigten Skizze (Symbol links nach «Symbole: farbig / einfach», Titel fett, graue Zeile mit den ersten Einträgen, ▸ / ▾ rechts, offen = Karte umrahmt Kopf + Zeilen, «Selbstdiagnose» gleich, weniger Abstand); 4.99.0 (Besitzer 15.12.2026 20:59, Codewort): Reiter «Schutz» ebenso – «Schutz» und «Modus» oben bleiben offen wie bisher, Karten ab «Bei Alarm»
@@ -3225,7 +3225,7 @@ Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dor
 - Themen (CI): programm, spiele
 - Tests: `werkzeuge/spiele_ordnen_test.py` · Selbsttest `spiele_ordnen_selftest`
 
-### `639zzp_qr_karten.py` · 1807 Zeilen
+### `639zzp_qr_karten.py` · 1808 Zeilen
 «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEye liest den Code und führt den Befehl darin aus. Nur eigene Karten gelten (Prüfnummer HMAC mit einem Schlüssel dieses Geräts), Karten sperren, «Karten-Werkstatt» im Web.
 - Einstieg (Kopf): qrk_start() / qrk_loop() / qrk_tick() (Kamera lesen), qrk_parse(), qrk_exec(), qrk_create(), QRK_PAGE (/karten), _639zzp_routes() (in ROUTE_HOOKS), _pf_qrk() (in PAGE_FILTERS), _tcp_639zzp() (in TEXT_CHOICE_HOOKS)
 - Entscheide (Kopf): Idee 13 QR-Befehls-Karten (Besitzer, Entscheide 10.11.2026, fest); zwei Formen pro Karte wählbar (11.11.2026)
@@ -3456,10 +3456,10 @@ Animationen (Besitzer 2026-11, leicht, nur CSS / wenige Zeilen) und der CPU-Chip
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/stego_test.py`, `werkzeuge/zusatzdaten_test.py` · Selbsttest `funk_selftest`
 
-### `639zzzg_mehr_stil.py` · 2803 Zeilen
+### `639zzzg_mehr_stil.py` · 2836 Zeilen
 «Mehr-Stil» auf allen Seiten (Besitzer 2026-11) – Gruppen-Titel ausserhalb der Karten, Zeilen mit Symbol, Titel, einer kurzen Zeile darunter, dem Zustand und ›; ein Tipp öffnet die eigene Unterseite mit «‹ Zurück». Dazu «Schutz klar» (oben Aus / Wachsam / Voll mit einer Statuszeile, Modus-Kacheln).
 - Einstieg (Kopf): _pf_639zzzg() (PAGE_FILTERS), ms_tx() (5.1.1: meldet MWBAU «ms», baut gleich nach «seite», 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: paint() liest erst alle Zeilen, schreibt dann); Fenster: App._ms_fill (4.97.1: jede Gruppe eine Karte mit Symbol MS_TK_GIC, Titel, grauer Zeile)
-- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
+- Entscheide (Kopf): Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung, nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen) Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung & Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung»
 - Funktionen: `ms_tx`, `_sk_tv_de`, `_pf_639zzzg`, `ms_selftest`, `_mst`, `_ms_tk_servo`, `_ms_tk_batt`, `_ms_tk_updates`, `_ms_tk_push`, `ms_tk_title`, `ms_tk_state`, `_ms_tk_rows`, `_ms_fill`, `_ms_paint`, `_ms_tick`, `_ms_go`, `_ms_tk_search`, `_ms_tk_tab`
 - trägt ein: `PAGE_FILTERS` ← `_pf_639zzzg`
 - nutzt: 130_scharf_profile_modi (simple_hidden); 570_fenster (tk_icons)
@@ -4245,7 +4245,7 @@ Feedback aus dem Roboter-Labor im Browser (Roboter/ auf der Homepage) über die 
 - Tests: `werkzeuge/demo_start_test.py`, `werkzeuge/host_demo_test.py`, `werkzeuge/labor_feedback_test.py`, `werkzeuge/web_moveeye_test.py`
 
 ### `639zzzzx_fenster.py` · 618 Zeilen
-Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung & Sprache → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt.
+Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darstellung → Unterseiten, pro Gerät, ab Werk «Mitte»); gilt für Einstellungen, Schutz, Verlauf und Mehr, Live bleibt.
 - Einstieg (Kopf): _pf_uf() (PAGE_FILTERS), _if_fx_keep() (INFO_FILTERS, 620: die Gästeseite behält im Rahmen ihren <header>), uf_tx(), uf_help(); 18.12.2026: Karte «Unterseiten» (#fx-card) gleich nach MWBAU «seite» zurück in #settings (vor den Zeilen von 639zzzg)
 - Entscheide (Kopf): Unterseiten als Fenster, Stil wählbar (Besitzer 15.11.2026); ab Werk «Ganze Seite» (09.12.2026); eine Hülle für jedes Untermenü (09.12.2026); Gästeseite im Rahmen mit Titelbild (13.12.2026)
 - Funktionen: `uf_tx`, `uf_help`, `_pf_uf`, `_if_fx_keep`, `_uf_selftest`
@@ -4665,7 +4665,7 @@ Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Ein
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/videos_holen_test.py` · Selbsttest `mz_selftest`
 
-### `639zzzzzzzzzz_menue_fenster.py` · 347 Zeilen
+### `639zzzzzzzzzz_menue_fenster.py` · 349 Zeilen
 Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fenster zeigt unter «Einstellungen» dieselben Gruppen, Reihenfolge, Namen und Zeilen wie die Web-Seite, aus EINER Quelle (simulator3d/ui_gemeinsam.json «einstellungen» / «subs»); «Fragen & Assistenten» (Blinki, Blinki steuern, Claude, Cloud & Modell) und Homepage mit den Setzern von /api/zentral, «Darstellung & Sprache», Web…
 - Einstieg (Kopf): mf_groups(), mf_open_row()
 - Entscheide (Kopf): Pi-Fenster zeigt dieselben Gruppen, Reihenfolge und Namen wie das Web (Besitzer 06.12.2026, Auftrag menue-fenster)
@@ -4928,7 +4928,7 @@ Netzwerk-Kamera löschen = überall weg (Besitzer 20.12.2026: gelöschte Netzwer
 
 ### `639zzzzzzzzzzzzzv_stil_apple.py` · 414 Zeilen
 wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte
-- Einstieg (Kopf): _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung & Sprache (MS_PAGES «settings», Karte #st-card nach #fx-card); Wert «mw-stil» in web_ui (wie «mw-icons» / «mw-theme»: für alle Geräte)
+- Einstieg (Kopf): _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung (MS_PAGES «settings», Karte #st-card nach #fx-card); Wert «mw-stil» in web_ui (wie «mw-icons» / «mw-theme»: für alle Geräte)
 - Entscheide (Kopf): Stil wählbar Klassisch / Apple, ab Werk Klassisch, nur Web zuerst (Besitzer 21.12.2026, Codewort 01:56) – siehe unten wörtlich
 - Funktionen: `st_tx`, `_pf_stil`, `st_help`, `st_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_stil`

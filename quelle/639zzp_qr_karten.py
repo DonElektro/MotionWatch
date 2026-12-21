@@ -1171,13 +1171,13 @@ details.card>summary{cursor:pointer;font-weight:600}
   }
   function paintState() {
     const s = J.state, b = $i("qk-st"); b.textContent = ""; b.classList.toggle("on", s.on && !s.pause);
-    // 06.12.2026 (owner, menu rebuild): one place per setting - the switch is under Einstellungen › Kamera & Kopf › QR-Befehls-Karten; here «→ …»
+    // 06.12.2026 (owner, menu rebuild): one place per setting - the switch is under Einstellungen › Bedienung & Anzeigen › QR-Befehls-Karten; here «→ …»
     const lab = E("div", "qk-sw"); lab.append(E("span", "", t("Read QR cards (experimental)") + ": " + (s.on ? t("on") : t("off")) + " "));
     const go = E("a", "btn sec", t("→ Settings")); go.id = "qk-on"; go.href = "/settings?setting=qrk_on"; go.style.textDecoration = "none"; lab.appendChild(go); b.appendChild(lab);
     b.appendChild(E("b", "", s.on ? (s.pause ? "⏸ " + t("Pause") + ": " + s.pause_t : "▶ " + t("Looking for cards") + " · " + (s.cams || []).map(c => t(c === "head" ? "Head view" : "Wide view")).join(" + ")) : t("Off – nothing is read.")));
     const m = [t("Decoder") + ": " + s.dec + (s.ms != null ? " (" + Math.round(s.ms) + " ms)" : "")];
     if (s.last) m.push(t("Last card") + ": «" + s.last.name + "» " + (s.last.ok ? "✓" : "✕ " + (s.last.msg_t || "")));
-    m.push(t("Settings → Camera & head → QR command cards"));
+    m.push(t("Settings → Controls & displays → QR command cards"));
     b.appendChild(E("div", "mut", m.join(" · ")));
   }
   function paintCmds() {
@@ -1316,7 +1316,7 @@ def _pf_qrk(out, active, page):                               # + 639zzp: the Ge
 PAGE_FILTERS.append(_pf_qrk)
 
 
-# ---- the settings: Einstellungen → Kamera & Kopf → «QR-Befehls-Karten» (web and window read the same lists) ---------------------
+# ---- the settings: Einstellungen → Bedienung & Anzeigen → «QR-Befehls-Karten» (web and window read the same lists) ---------------------
 TOGGLES.extend([
     (QRK_SECTION, "qrk_on", "Read QR cards (experimental)"),
     (QRK_SECTION, "qrk_cam_head", "with the head camera"),
@@ -1378,7 +1378,7 @@ if _QRK_SEC in WEB_PAGE:
 
 QRK_PANEL_JS = r"""<script>
 Object.assign(I18N.de, /*QRKPDE*/{});
-window.qrkPanel = function (d) {                       // 639zzp: Einstellungen → Kamera & Kopf → QR-Befehls-Karten
+window.qrkPanel = function (d) {                       // 639zzp: Einstellungen → Bedienung & Anzeigen → QR-Befehls-Karten
   if (!d || d.querySelector(".qrk-p")) return;
   const box = el("div", "qrk-p"); box.style.cssText = "margin:4px 0 10px;display:flex;flex-direction:column;gap:6px";
   const st = el("div", "mut"); st.style.fontSize = "13px";
@@ -1504,8 +1504,9 @@ _HX_QRK = {
     "Decoder": ("Decoder", "Décodeur", "Decodificatore", "Decoder"),
     "Last card": ("Letzte Karte", "Dernière carte", "Ultima carta", "Ultima carta"),
     "Last uses": ("Letzte Benutzungen", "Dernières utilisations", "Ultimi usi", "Ultimas utilisaziuns"),
-    "Settings → Camera & head → QR command cards": ("Einstellungen → Kamera & Kopf → QR-Befehls-Karten", "Réglages → Caméra et tête → Cartes de commande QR",
-                                                    "Impostazioni → Camera e testa → Carte di comando QR", "Configuraziuns → Camera e chau → Cartas da cumond QR"),
+    "Settings → Controls & displays → QR command cards": ("Einstellungen → Bedienung & Anzeigen → QR-Befehls-Karten",   # 21.12.2026: Gruppen-Umbau
+        "Réglages → Commandes et affichages → Cartes de commande QR", "Impostazioni → Comandi e indicatori → Carte di comando QR",
+        "Configuraziuns → Commonds ed indicaturs → Cartas da cumond QR"),
     "Open the card workshop": ("Karten-Werkstatt öffnen", "Ouvrir l’atelier des cartes", "Aprire il laboratorio delle carte", "Avrir l’ufficina da cartas"),
     "cards": ("Karten", "cartes", "carte", "cartas"),
     "Push message": ("Push-Nachricht", "Message push", "Messaggio push", "Messadi push"),
@@ -1656,7 +1657,7 @@ _HELP_QRK = {
            '<li><b>Was:</b> eine gedruckte Karte (oder ein Handy-Bildschirm) mit QR-Code vor die Kamera halten – MoveEye macht, was darauf steht: '
            'Push-Nachricht (Text aus der Karte, auf Wunsch mit Foto), Text vorlesen, Notiz mit Foto im Verlauf, Aufnahme starten, Licht oder Relais ein / aus, '
            'Kopf auf eine gespeicherte Position, Profil wechseln. Den Schutz ausschalten kann eine Karte nie.</li>'
-           '<li><b>Einschalten:</b> Einstellungen → Kameras &amp; Kopf → «QR-Befehls-Karten» (ab Werk aus, nur der Administrator). Gelesen wird mit der Kopf- und / oder '
+           '<li><b>Einschalten:</b> Einstellungen → Bedienung &amp; Anzeigen → «QR-Befehls-Karten» (ab Werk aus, nur der Administrator). Gelesen wird mit der Kopf- und / oder '
            'der Weitwinkel-Kamera (nie mit dem Wärmebild), etwa einmal pro Sekunde; bei viel Arbeit des Pi, im Akku-Sparen und in der Simulation macht es Pause.</li>'
            '<li><b>Karten-Werkstatt:</b> Mehr → «▦ Karten-Werkstatt»: Befehl wählen, Text eingeben, Karte drucken (Postkarte 10 × 15 cm, A5 oder A4 – mit der '
            'Druckfunktion des Browsers, 100 %) oder als PNG / SVG speichern. Die Liste zeigt Name, Befehl, erstellt, zuletzt benutzt; Karten sperren, freigeben, löschen, ausprobieren.</li>'
@@ -1672,7 +1673,7 @@ _HELP_QRK = {
            '<li><b>What:</b> hold a printed card (or a phone screen) with a QR code in front of the camera – MoveEye does what is on it: push message (text from the card, '
            'optionally with a photo), read a text aloud, a note with a photo in the history, start a recording, light or relay on / off, head to a saved position, switch profile. '
            'A card can never switch the protection off.</li>'
-           '<li><b>Switch on:</b> Settings → Cameras &amp; head → «QR command cards» (off by default, administrator only). Head and / or wide-angle camera (never thermal), '
+           '<li><b>Switch on:</b> Settings → Controls &amp; displays → «QR command cards» (off by default, administrator only). Head and / or wide-angle camera (never thermal), '
            'about once a second; it pauses when the Pi is busy, in battery saving and in the simulation.</li>'
            '<li><b>Card workshop:</b> More → «▦ Card workshop»: choose the command, type the text, print the card (postcard 10 × 15 cm, A5 or A4 – with the browser’s print, 100 %) '
            'or save it as PNG / SVG. The list shows name, command, made, last used; revoke, allow again, delete, try out.</li>'
@@ -1686,15 +1687,15 @@ _HELP_QRK = {
            'Shorter at night with infrared; a phone screen often reflects in infrared.</li></ul></section>\n'),
     "fr": ('<section id="qrkarten" data-icon="▦"><h2>Cartes de commande QR (expérimental)</h2><ul><li>Tenir une carte avec un code QR devant la caméra : MoveEye exécute '
            'la commande (push, lecture à voix haute, note avec photo, enregistrement, lumière / relais, position de la tête, profil). Jamais désactiver la protection. '
-           'Activer : Réglages → Caméra et tête. Créer et imprimer : Plus → Atelier des cartes. Seules les cartes de ce MoveEye comptent ; une nouvelle clé invalide toutes les cartes. '
+           'Activer : Réglages → Commandes et affichages. Créer et imprimer : Plus → Atelier des cartes. Seules les cartes de ce MoveEye comptent ; une nouvelle clé invalide toutes les cartes. '
            'Distance (simulation) : carte postale env. 0,8 m, A4 env. le double ; «texte dans le code» : plus court, texte non modifiable sans réimprimer.</li></ul></section>\n'),
     "it": ('<section id="qrkarten" data-icon="▦"><h2>Carte di comando QR (sperimentale)</h2><ul><li>Tenere una carta con un codice QR davanti alla telecamera: MoveEye esegue '
            'il comando (push, lettura ad alta voce, nota con foto, registrazione, luce / relè, posizione della testa, profilo). Mai spegnere la protezione. '
-           'Attivare: Impostazioni → Camera e testa. Creare e stampare: Altro → Laboratorio delle carte. Valgono solo le carte di questo MoveEye; una nuova chiave invalida tutte le carte. '
+           'Attivare: Impostazioni → Comandi e indicatori. Creare e stampare: Altro → Laboratorio delle carte. Valgono solo le carte di questo MoveEye; una nuova chiave invalida tutte le carte. '
            'Distanza (simulazione): cartolina circa 0,8 m, A4 circa il doppio; «testo nel codice»: più corta, testo non modificabile senza ristampare.</li></ul></section>\n'),
     "rm": ('<section id="qrkarten" data-icon="▦"><h2>Cartas da cumond QR (experimental)</h2><ul><li>Tegnair ina carta cun code QR davant la camera: MoveEye exequescha '
            'il cumond (push, leger ad aulta vusch, notizia cun foto, registraziun, glisch / relais, posiziun dal chau, profil). Mai stizzar la protecziun. '
-           'Activar: Configuraziuns → Cameras e chau. Crear e stampar: Dapli → Ufficina da cartas. I valan mo cartas da quest MoveEye; ina nova clav fa nunvalaivlas tut las cartas. '
+           'Activar: Configuraziuns → Commonds ed indicaturs. Crear e stampar: Dapli → Ufficina da cartas. I valan mo cartas da quest MoveEye; ina nova clav fa nunvalaivlas tut las cartas. '
            'Distanza (simulaziun): carta postala circa 0,8 m, A4 circa il dubel; «text en il code»: pli curta, text betg midabel senza stampar danovamain.</li></ul></section>\n'),
 }
 

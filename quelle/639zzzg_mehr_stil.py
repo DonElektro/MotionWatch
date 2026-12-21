@@ -9,11 +9,13 @@
 #@ Entscheide: Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung,
 #@    nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite
 #@    (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
+#@    Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung &
+#@    Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung»
 # ----------------------------------------------------------------------------
 # Nichts wird entfernt: die Karten / Gruppen der Seite bleiben, wie sie sind (ids, Schalter, Hüllen anderer Teile). Diese Schicht
 # zeigt sie im Browser als Liste; ein Tipp hängt die Karte in die Unterseite (#ms-page) und beim Zurück an ihren Platz zurück.
-# Seiten: Einstellungen (#settings, Gruppen neu: Kamera & Kopf, Erkennung, Licht & Ton, Zusatzgeräte, Gerät & Akku, Netz & Zugang,
-# Darstellung, Daten & Updates), Schutz (oben die grosse Karte, dann Zeilen), Sim (die Karten der Seite), Verlauf (Statistik, Filter
+# Seiten: Einstellungen (#settings, Gruppen neu: Kamera & Kopf, Aufnahme, Erkennung, Licht & Ton, Bedienung & Anzeigen, Zusatzgeräte, Akku & Strom,
+# Netz & Zugang, Fragen & Assistenten, Darstellung, System & Updates – Umbau 21.12.2026), Schutz (oben die grosse Karte, dann Zeilen), Sim (die Karten der Seite), Verlauf (Statistik, Filter
 # … als Zeilen über den Aufnahmen). Der Zustand jeder Zeile kommt aus EINER Funktion (MS_ST) aus Einstellung und Laufzeit-Zustand.
 # Alte Links (?open=…) öffnen die passende Unterseite; die Unterseite steht in der Adresse (#s=…), «Zurück» des Browsers geht.
 # 🔍 oben rechts sucht in allen Zeilen (auch in den Texten der Unterseiten) und öffnet die gefundene.
@@ -573,6 +575,30 @@ MS_TEXT_JS = r"""{
 "Sécurité",
 "Sicurezza",
 "Segirezza"
+],
+"Recording": [
+"Aufnahme",
+"Enregistrement",
+"Registrazione",
+"Registraziun"
+],
+"Controls & displays": [
+"Bedienung & Anzeigen",
+"Commandes et affichages",
+"Comandi e indicatori",
+"Commonds ed indicaturs"
+],
+"Display": [
+"Darstellung",
+"Affichage",
+"Visualizzazione",
+"Preschentaziun"
+],
+"Pi system": [
+"Pi-System",
+"Système du Pi",
+"Sistema del Pi",
+"Sistem dal Pi"
 ]
 },
 "dx": {
@@ -1237,10 +1263,10 @@ MS_TEXT_JS = r"""{
 "→ Parameters › Identificaziun"
 ],
 "d:to:rec": [
-"→ Einstellungen › Kamera & Kopf",
-"→ Réglages › Caméra et tête",
-"→ Impostazioni › Camera e testa",
-"→ Parameters › Camera e chau"
+"→ Einstellungen › Aufnahme",
+"→ Réglages › Enregistrement",
+"→ Impostazioni › Registrazione",
+"→ Parameters › Registraziun"
 ],
 "d:to:place": [
 "→ Schutz › Platz einrichten",
@@ -1267,10 +1293,10 @@ MS_TEXT_JS = r"""{
 "→ Istorgia › Protocol"
 ],
 "d:to:setup": [
-"→ Gerät & Akku › Ort & Uhr",
-"→ Appareil et batterie › Lieu et heure",
-"→ Dispositivo e batteria › Luogo e ora",
-"→ Apparat ed accu › Lieu ed ura"
+"→ System & Updates › Ort & Uhr",
+"→ Système et mises à jour › Lieu & heure",
+"→ Sistema e aggiornamenti › Luogo & ora",
+"→ Sistem ed actualisaziuns › Lieu & ura"
 ]
 },
 "en": {
@@ -1384,12 +1410,12 @@ MS_TEXT_JS = r"""{
 "d:homepage": "Web space, what goes up, automatically",
 "d:dev": "Developer tools, servo driver, homepage",
 "d:to:walktest": "→ Settings › Detection",
-"d:to:rec": "→ Settings › Camera & head",
+"d:to:rec": "→ Settings › Recording",
 "d:to:place": "→ Protection › Set up the place",
 "d:to:zones": "→ Protection › Zones",
 "d:to:cams": "→ Settings › Cameras",
 "d:to:log": "→ History › Log",
-"d:to:setup": "→ Device & battery › Place & clock"
+"d:to:setup": "→ System & updates › Place & clock"
 },
 "pages": {
 "settings": [
@@ -1436,9 +1462,19 @@ MS_TEXT_JS = r"""{
 "patrol"
 ],
 [
-"grp:mover",
-"d:mover",
-"mover"
+"~grp:camera",
+"d:camfine",
+""
+]
+]
+],
+[
+"Recording",
+[
+[
+"sec:Recording",
+"d:rec",
+"rec"
 ],
 [
 "sec:Timelapse",
@@ -1446,29 +1482,9 @@ MS_TEXT_JS = r"""{
 "timelapse"
 ],
 [
-"sec:Recording",
-"d:rec",
-"rec"
-],
-[
 "sec:Window to the past",
 "d:zf",
 "zf"
-],
-[
-"sec:QR command cards",
-"d:qr",
-""
-],
-[
-"sec:Marker cards",
-"d:marker",
-""
-],
-[
-"~grp:camera",
-"d:camfine",
-""
 ]
 ]
 ],
@@ -1590,7 +1606,7 @@ MS_TEXT_JS = r"""{
 ]
 ],
 [
-"Displays & buttons",
+"Controls & displays",
 [
 [
 "sec:Status LED",
@@ -1617,6 +1633,16 @@ MS_TEXT_JS = r"""{
 [
 "sec:Morse & radio",
 "d:morse",
+""
+],
+[
+"sec:QR command cards",
+"d:qr",
+""
+],
+[
+"sec:Marker cards",
+"d:marker",
 ""
 ]
 ]
@@ -1645,6 +1671,11 @@ MS_TEXT_JS = r"""{
 "gps"
 ],
 [
+"grp:mover",
+"d:mover",
+"mover"
+],
+[
 "sec:Simulator",
 "d:sim",
 "simconn"
@@ -1668,23 +1699,6 @@ MS_TEXT_JS = r"""{
 "sec:Solar panel",
 "d:solar",
 "solar"
-],
-[
-"system",
-"d:system",
-"system"
-],
-[
-"sec:Device warnings",
-"d:warn",
-"",
-"🌡",
-"Warnings"
-],
-[
-"sec:Setup",
-"d:setup",
-"setup"
 ]
 ]
 ],
@@ -1761,7 +1775,7 @@ MS_TEXT_JS = r"""{
 ]
 ],
 [
-"Display & language",
+"Display",
 [
 [
 "#mwb-icons-card",
@@ -1791,6 +1805,25 @@ MS_TEXT_JS = r"""{
 "sec:Device & help",
 "d:devhelp",
 ""
+],
+[
+"system",
+"d:system",
+"system",
+"",
+"Pi system"
+],
+[
+"sec:Device warnings",
+"d:warn",
+"",
+"🌡",
+"Warnings"
+],
+[
+"sec:Setup",
+"d:setup",
+"setup"
 ],
 [
 "sec:Updates",
@@ -2387,7 +2420,7 @@ MS_JS = r"""<script>
   window.msOpen = v => openId(v, true);
   window.msFind = v => !!rowFor(v);
   const tabOf = d => { if (d && d.closest("#ms-page")) return document.body.dataset.tab;   // already on this page's subpage
-    if (d && (PAGE === "settings" || PAGE === "protect") && rowOf([d])) return document.body.dataset.tab;   // 07.12.2026: a row of this page shows it (Aufnahme: Einstellungen › Kamera & Kopf)
+    if (d && (PAGE === "settings" || PAGE === "protect") && rowOf([d])) return document.body.dataset.tab;   // 07.12.2026: a row of this page shows it (Aufnahme: Einstellungen › Aufnahme)
     const g = d && (d.closest(".grp") || d); return g ? (g.dataset.tabOf || "settings") : ""; };
   if (typeof tabOpen === "function") { const o = tabOpen; tabOpen = function (v) {
     const d = viewEls(v).find(e => e.closest("#settings, #ms-page"));
@@ -2651,7 +2684,7 @@ MS_TK_ST = {
 
 # 4.97.1: the symbol of a group card in the window (ids of ui_gemeinsam.json «einstellungen»); simple signs like TK_GROUP_ICONS,
 # coloured (accent) or plain (grey) after «Symbole: farbig / einfach» (tk_icons)
-MS_TK_GIC = {"camhead": "▣", "detect": "◎", "lightsound": "☀", "display": "▤", "extras": "◉", "device": "⚡", "net": "📶",
+MS_TK_GIC = {"camhead": "▣", "record": "●", "detect": "◎", "lightsound": "☀", "display": "▤", "extras": "◉", "device": "⚡", "net": "📶",
              "assist": "?", "look": "◐", "system": "⚙"}
 
 

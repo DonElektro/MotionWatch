@@ -10,7 +10,7 @@ Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone 13 u
      🛡 Aus · Blinki · ✓ · 💰 · 👁 steht «👁 1» in der ersten Zeile; mit «🛡 Wachsam» darf es umbrechen, 💰 am Handy ohne Balken); auf Seiten mit Klappkarten (Schutz) öffnet «⇕» Alle zuklappen ·
      Meine Ansicht · Alle aufklappen (Nur Gruppen nicht als Zeile; langes Drücken auf «Meine Ansicht» klappt nur die Gruppen auf);
      Seiten ohne Klappkarten (Favoriten): kein «⇕» (ausgeblendet, nicht grau), kommt eine Klappkarte später dazu: «⇕» erscheint
-  5. Einstellungen → Darstellung & Sprache → «Symbole»: Zustand farbig / schlicht, die eigene Seite schaltet (body.icplain)
+  5. Einstellungen → Darstellung → «Symbole»: Zustand farbig / schlicht, die eigene Seite schaltet (body.icplain)
   6. Anleitung «Tipps & Tricks»: der neue Absatz in Deutsch, Englisch (/help) und Französisch, Italienisch, Rätoromanisch (/i18n/<L>.js?h=1)
   7. Pi-Fenster (Ersatz-tkinter): der Knopf Einfach / Experte statt der Leiste, «Symbole» im Menü ☰
   8. keine JavaScript-Fehler
@@ -249,7 +249,7 @@ def main():
                 time.sleep(1)
         # 6. the manual in five languages
         h = get("/help")
-        pruef(h.count("🎓 Experte") == 1 and "🎓 Expert»" in h and "Darstellung &amp; Sprache → Symbole" in h, "Anleitung Deutsch / Englisch: der neue Absatz")
+        pruef(h.count("🎓 Experte") == 1 and "🎓 Expert»" in h and "Darstellung → Symbole" in h, "Anleitung Deutsch / Englisch: der neue Absatz")
         pruef("Menü «Darstellung» mit Symbole" not in h, "Anleitung: der alte Absatz («Menü Darstellung») ist weg")
         for L, w in (("fr", "Ma vue"), ("it", "La mia vista"), ("rm", "Mia vista")):
             js = get("/i18n/%s.js?h=1" % L)
@@ -292,7 +292,7 @@ def main():
                 # 5. the symbols row
                 pg.wait_for_selector("#ms-list .mi[data-ms='#mwb-icons-card']", timeout=15000)
                 st = pg.evaluate("() => { const r = document.querySelector('#ms-list .mi[data-ms=\"#mwb-icons-card\"]'); return [r.closest('.mg').querySelector('.mgh').textContent, r.querySelector('.ms-st').textContent]; }")
-                pruef(st == ["Darstellung & Sprache", "farbig"], "%s: Zeile «Symbole» unter Darstellung & Sprache, Zustand farbig (%s)" % (name, st))
+                pruef(st == ["Darstellung", "farbig"], "%s: Zeile «Symbole» unter Darstellung, Zustand farbig (%s)" % (name, st))
                 pg.locator("#ms-list .mi[data-ms='#mwb-icons-card']").click(); pg.wait_for_timeout(600)
                 pg.locator("#mwb-icons-card .mwb-seg button").last.click(); pg.wait_for_timeout(400)
                 pruef(pg.evaluate("() => document.body.classList.contains('icplain')"), "%s: «schlicht» gewählt (body.icplain)" % name)

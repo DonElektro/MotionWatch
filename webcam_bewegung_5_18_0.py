@@ -291,7 +291,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "cc06bf20f28287317eadef107a6b7394de1e0044267d80c41a1abeb1736fe8ac"
+ZD_SHA256 = "af3e72bf4771ef3f69a1282361af6c1b4ee1d7772d52faa2685c0c1a00f37794"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -72531,13 +72531,22 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Automatic head movement",
     "sec:Servo motion & safety",
     "sec:Patrol",
-    "grp:mover",
-    "sec:Timelapse",
-    "sec:Recording",
-    "sec:Window to the past",
-    "sec:QR command cards",
-    "sec:Marker cards",
     "~grp:camera"
+   ]
+  },
+  {
+   "id": "record",
+   "names": {
+    "de": "Aufnahme",
+    "en": "Recording",
+    "fr": "Enregistrement",
+    "it": "Registrazione",
+    "rm": "Registraziun"
+   },
+   "cards": [
+    "sec:Recording",
+    "sec:Timelapse",
+    "sec:Window to the past"
    ]
   },
   {
@@ -72588,11 +72597,11 @@ UI_GEMEINSAM = json.loads(r"""{
   {
    "id": "display",
    "names": {
-    "de": "Anzeigen & Tasten",
-    "en": "Displays & buttons",
-    "fr": "Affichages et touches",
-    "it": "Indicatori e tasti",
-    "rm": "Indicaturs e tastas"
+    "de": "Bedienung & Anzeigen",
+    "en": "Controls & displays",
+    "fr": "Commandes et affichages",
+    "it": "Comandi e indicatori",
+    "rm": "Commonds ed indicaturs"
    },
    "cards": [
     "sec:Status LED",
@@ -72600,7 +72609,9 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Extra display",
     "sec:Buttons",
     "sec:Game controller",
-    "sec:Morse & radio"
+    "sec:Morse & radio",
+    "sec:QR command cards",
+    "sec:Marker cards"
    ]
   },
   {
@@ -72617,6 +72628,8 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Extra sensors",
     "sec:Storm warning",
     "sec:GPS module",
+    "sec:Flipper Zero",
+    "grp:mover",
     "sec:Simulator"
    ]
   },
@@ -72632,10 +72645,7 @@ UI_GEMEINSAM = json.loads(r"""{
    "cards": [
     "batt",
     "sec:Power saving",
-    "sec:Solar panel",
-    "system",
-    "sec:Device warnings",
-    "sec:Setup"
+    "sec:Solar panel"
    ]
   },
   {
@@ -72677,11 +72687,11 @@ UI_GEMEINSAM = json.loads(r"""{
   {
    "id": "look",
    "names": {
-    "de": "Darstellung & Sprache",
-    "en": "Display & language",
-    "fr": "Affichage et langue",
-    "it": "Aspetto e lingua",
-    "rm": "Preschentaziun e lingua"
+    "de": "Darstellung",
+    "en": "Display",
+    "fr": "Affichage",
+    "it": "Visualizzazione",
+    "rm": "Preschentaziun"
    },
    "cards": [
     "#mwb-icons-card",
@@ -72702,8 +72712,12 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Device & help",
     "sec:Developer copy",
     "sec:Videos from GitHub",
+    "system",
+    "sec:Device warnings",
+    "sec:Setup",
     "sec:Updates",
     "sec:Pi system update",
+    "sec:Packages",
     "sec:File exchange",
     "@log",
     "g2:setup",
@@ -89983,7 +89997,7 @@ _HX_QRK = _zd('639zzp_qr_karten/HX_QRK', _zd_hx_en((
 	'Decoder',
 	'Last card',
 	'Last uses',
-	'Settings → Camera & head → QR command cards',
+	'Settings → Controls & displays → QR command cards',
 	'Open the card workshop',
 	'cards',
 	'Push message',
@@ -94682,7 +94696,7 @@ MS_TK_ST = {
 
 
 
-MS_TK_GIC = {"camhead": "▣", "detect": "◎", "lightsound": "☀", "display": "▤", "extras": "◉", "device": "⚡", "net": "📶",
+MS_TK_GIC = {"camhead": "▣", "record": "●", "detect": "◎", "lightsound": "☀", "display": "▤", "extras": "◉", "device": "⚡", "net": "📶",
 			 "assist": "?", "look": "◐", "system": "⚙"}
 
 
@@ -109453,6 +109467,8 @@ for _gk, _its in (globals().get("MS_PAGES") or {}).get("settings") or []:
 				TK_ROW_TITLES[_t[4:]]=_r[4]
 			elif _t.startswith("grp:")and len(_mf_tkg.get(_t[4:],[]))==1:
 				TK_ROW_TITLES[_mf_tkg[_t[4:]][0]]=_r[4]
+			elif _t in MF_CARD and MF_CARD[_t].startswith("_"):
+				TK_ROW_TITLES[MF_CARD[_t]]=_r[4]
 TK_SUB_ICONS.setdefault("Automatic head movement", "✱"); TK_SUB_ICONS.setdefault("Servo motion & safety", "⚠")
 for _it in globals().get("MZ_ITEMS") or []:
 	TK_ROW_WORDS.setdefault("z:"+_it["card"],[]).append(_it["label"])
@@ -116421,7 +116437,7 @@ ST_PAGES = ("WEB_PAGE", "MORE_PAGE", "REC_PAGE", "TL_PAGE", "DIARY_PAGE", "MSG_P
 
 
 
-ST_BREAKS = {"settings": ["Displays & buttons", "Device & battery", "Questions & assistants", "System & updates"]}
+ST_BREAKS = {"settings": ["Controls & displays", "Device & battery", "Questions & assistants", "System & updates"]}
 
 
 ST_TX_JS = _zd('639zzzzzzzzzzzzzv_stil_apple/ST_TX_JS', "")

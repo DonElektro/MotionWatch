@@ -7,7 +7,7 @@ Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone 13, 
   2. schliessen mit ✕, Tipp auf den Hintergrund, Zurück des Browsers (vorwärts öffnet wieder)
   3. Wischen: «Von unten» Titelzeile nach unten = zu, im Inhalt nicht; «Von der Seite» nach rechts = zu; «Mitte» am Titel nach unten
   4. tabOpen bei offenem Fenster: der Inhalt wechselt, kein zweites Fenster (kein neuer Eintrag im Verlauf, Zurück = zu)
-  5. die Wahl: Einstellungen → Darstellung & Sprache → «Unterseiten» (Zustand, vier Knöpfe, gemerkt pro Gerät, das offene Fenster
+  5. die Wahl: Einstellungen → Darstellung → «Unterseiten» (Zustand, vier Knöpfe, gemerkt pro Gerät, das offene Fenster
      wechselt sofort); «Ganze Seite» = über den ganzen Bildschirm wie das Radio (Besitzer 09.12.2026, «alle Untermenüs wie Radio»;
      jedes Untermenü prüft werkzeuge/untermenues_wie_radio_test.py)
   6. Schutz und Verlauf: Fenster; Live: keine Zeilen (Gehtest unter Einstellungen → Erkennung: Fenster)
@@ -232,7 +232,7 @@ def main():
             # 5. the choice
             st = pg.evaluate("""() => { const r = document.querySelector('#ms-list .mi[data-ms="#fx-card"]');
                 return r ? [r.closest('.mg').querySelector('.mgh').textContent, r.querySelector('b').textContent, r.querySelector('.ms-st').textContent] : null; }""")
-            pruef(st == ["Darstellung & Sprache", "Unterseiten", "Mitte"], "Zeile «Unterseiten» unter Darstellung & Sprache, Zustand «Mitte» (%s)" % st)
+            pruef(st == ["Darstellung", "Unterseiten", "Mitte"], "Zeile «Unterseiten» unter Darstellung, Zustand «Mitte» (%s)" % st)
             zeile("#fx-card")
             k = pg.evaluate("() => [...document.querySelectorAll('#fx-card .fx-pick button')].map(b => b.textContent + (b.getAttribute('aria-checked') === 'true' ? '*' : ''))")
             pruef(k == ["Ganze Seite", "Von unten", "Mitte*", "Von der Seite"], "vier Knöpfe, «Mitte» gewählt (%s)" % k)
