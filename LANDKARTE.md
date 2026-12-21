@@ -4887,7 +4887,7 @@ Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» (Besitzer 20.12.2
 - nutzt: 300_werkzeuge_simulator3d (_host_clean, sim_found); 180_ki_tierarten_helfer_tunnel (tunnel_active); 290_simulator_verbindung (sim_base)
 - genutzt von: 5 Teilen
 - Themen (CI): programm, simulator
-- Tests: Selbsttest `simwahl_selftest`
+- Tests: `werkzeuge/schliessen_alle_test.py` · Selbsttest `simwahl_selftest`
 
 ### `639zzzzzzzzzzzzzi_kamera_assistent.py` · 1316 Zeilen
 «🎥 Kamera-Assistent» (Besitzer 20.12.2026, Codewort) – im Live-Bild eine Person oder einen
