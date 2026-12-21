@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.117.0
+3.117.0: Entwickler-Fenster: neuer Knopf «Zum Laboreingang springen» (Reiter «Schalter») – setzt die Figur bei «Frei erkunden» im Bergtal direkt vor die Felsplatte der geheimen Höhle (lädt das Bergtal und startet Frei erkunden, wenn nötig). Die Höhle bleibt sonst versteckt: nicht in der Ortsliste, nicht auf der Karte, nicht in der Suche.
+So testest du: Entwickler-Fenster öffnen → Reiter «Schalter» → «Zum Laboreingang springen» → die Figur steht vor dem Fels mit den Reifenspuren → Stein suchen, «Untersuchen» (E / □) → Platte klappt hoch.
+
 NEU IN 3.116.0
 3.116.0: Geheime Höhle: Beim Steuern des Roboters verschwinden jetzt auch die Uhr und das Blinki-Auge – es bleiben nur die Roboter-Leiste und «Camp».
 So testest du: In der geheimen Höhle einen Roboter wählen und «Losfahren» → oben keine Uhr, links kein Blinki → H drücken: zurück bei der Figur, Uhr und Blinki sind wieder da.

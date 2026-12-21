@@ -32591,6 +32591,12 @@
   "it": "L ◉ (controller) · girare la testa di MoveEye, luce accesa / spenta",
   "rm": "L ◉ (controller) · volver il chau da MoveEye, glisch en / or"
  },
+ "Laboreingang": {
+  "en": "Lab entrance",
+  "fr": "Entrée du labo",
+  "it": "Ingresso del laboratorio",
+  "rm": "Entrada dal labor"
+ },
  "Labor|Bauen": {
   "en": "Build",
   "fr": "Construire",
@@ -57932,6 +57938,12 @@
   "fr": "Vers la tête",
   "it": "Alla testa",
   "rm": "Tar il chau"
+ },
+ "Zum Laboreingang springen (Frei erkunden im Bergtal)": {
+  "en": "Jump to the lab entrance (free exploring in the Bergtal)",
+  "fr": "Aller à l’entrée du labo (exploration libre dans le Bergtal)",
+  "it": "Vai all’ingresso del laboratorio (esplorazione libera nel Bergtal)",
+  "rm": "Siglir a l’entrada dal labor (explorar liber en il Bergtal)"
  },
  "Zum Lager": {
   "en": "To the camp",

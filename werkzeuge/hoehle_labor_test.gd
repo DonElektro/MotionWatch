@@ -24,6 +24,8 @@ extends SceneTree
 ##      MoveEye» und «Hund steuern» ausgeblendet, danach wie vorher.
 ##  13. (Besitzer 21.12.2026 08:53) beim Roboter-Steuern auch die Uhr «◷ 10:30» und Blinki (links, mit Sprechblase) weg,
 ##      danach wieder wie vorher.
+##  14. (Besitzer 21.12.2026) Entwickler-Fenster «Zum Laboreingang springen» (bergtal_aussicht.gd labor_sprung): startet
+##      Frei erkunden, setzt die Figur vor die Platte (< 14 m), der Felsriegel wird gebaut; die Höhle bleibt aus Karte / Liste.
 ## Ende: «Höhle-Labor-Test OK» oder «SCRIPT ERROR: Höhle-Labor-Test: …» (Exit-Code 0 / 1).
 
 const Bt = preload("res://scripts/bergtal.gd")
@@ -392,4 +394,16 @@ func _run() -> void:
 	ex.set_on(false)
 	await wait(0.8)
 	ok("Erkunden aus: nichts mehr gebaut", not bool(hl.info()["gebaut"]) and hl.robo == null)
+	# 14. (Besitzer 21.12.2026) Entwickler-Fenster «Zum Laboreingang springen»: startet Frei erkunden, Figur vor der Platte
+	var BA = preload("res://scripts/bergtal_aussicht.gd")
+	ok("Knopf «Zum Laboreingang springen» im Entwickler-Fenster", main.controls.any(func(c): return str(c.get("id", "")) == "bt_labor_sprung" and bool(c.get("extra", {}).get("devwin", false))))
+	ok("Sprung zum Laboreingang", BA.labor_sprung(main))
+	await wait(0.8)
+	var pv: Vector3 = b.V(p.actor.global_position)
+	var dv := Vector2(pv.x, pv.z).distance_to(HL.EINGANG)
+	ok("Sprung: Frei erkunden an, Figur vor der Platte (%.1f m)" % dv, ex.on and ex.person_on() and dv < 14.0)
+	ok("Sprung: Felsriegel gebaut", await _bis(func(): return bool(hl.info()["gebaut"]), 10.0))
+	ok("Sprung: kein Ort in der Liste / Karte (bergkarte.gd kennt die Höhle weiter nicht)", not FileAccess.get_file_as_string("res://scripts/bergkarte.gd").contains("Laboreingang"))
+	ex.set_on(false)
+	await wait(0.5)
 	_ende()
