@@ -30,6 +30,8 @@ Features
     Bauen zusätzlich in Fragen & Hilfe / Bauen & Teilen, Verweis Gehtest weg; Schutz-Werkzeuge ohne 4 Verweise; Sicherheits-Check
     zeigt auf Passwort & Benutzer. Pi-Bildschirm (VNC): mit Handy-Tastatur eine schmale Zeile, Sondertasten halbdurchsichtig über
     dem Bild, Zoom folgt dem Zeiger (gemerkt; quer füllt das Bild die Breite). Gästeseite in der Hülle ohne Einblenden (iPad).
+    Chatten mit Claude: Werkzeug «📚 Wissen nachschlagen» – Claude schlägt in «MoveEye-Wissen» nach (aus dieser Version erzeugt:
+    alle Funktionen, Menüs Webseite und Pi-Fenster, Anleitung, Neuerungen, Hardware und Pins, Bau, Fehlerkatalog; ab Werk an).
   * 5.17.0: Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt
     und Blinkmuster
   * 5.16.0: Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf
@@ -296,7 +298,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "5e820a1032fe1a17e7e1afc64d4c132963ac672031dba692e7478b317e82d62b"
+ZD_SHA256 = "3e211fca58a02dce2aa8a8385e58442bee3e066c76c2bfc058aab16ee197aaa7"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -100357,6 +100359,38 @@ hx_register(_HX_CCK_TK)
 
 CLAUDE_WISSEN_PY = _zd('639zzzzk_claude_zzzzzzzzz_wissen/CLAUDE_WISSEN_PY', "")
 zd_exec(CLAUDE_WISSEN_PY, '639zzzzk_claude_zzzzzzzzz_wissen.py')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_CKN_KEYS = {"claude_knowledge_on": True}
+USER_SETTINGS_DENY.update(_CKN_KEYS); APPKEY_DENY_KEYS.update(_CKN_KEYS); LOCK_DENY_KEYS.update(_CKN_KEYS)
+
+CLAUDE_NACHSCHLAGEN_PY = _zd('639zzzzk_claude_zzzzzzzzzz_nachschlagen/CLAUDE_NACHSCHLAGEN_PY', "")
+zd_exec(CLAUDE_NACHSCHLAGEN_PY, '639zzzzk_claude_zzzzzzzzzz_nachschlagen.py')
 
 
 
