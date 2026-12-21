@@ -4933,7 +4933,7 @@ wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) �
 - Funktionen: `st_tx`, `_pf_stil`, `st_help`, `st_selftest`
 - trägt ein: `PAGE_FILTERS` ← `_pf_stil`
 - Themen (CI): hardware, programm, web
-- Tests: `werkzeuge/stil_apple_test.py` · Selbsttest `st_selftest`
+- Tests: `werkzeuge/sim_stil_test.gd`, `werkzeuge/stil_apple_test.py` · Selbsttest `st_selftest`
 
 ### `639zzzzzzzzzzzzzw_led_punkte.py` · 142 Zeilen
 Farbauswahl der LEDs mit Farbpunkt und Blinkmuster (Besitzer 21.12.2026, Variante B) – in den
@@ -5262,6 +5262,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_push_ruhe_test.py` – Test «Simulator verbinden ist kein Stromausfall» (4.17.1, Teil 639zzzzq + 100 BatteryMonitor.tick).
 - `sim_servo_typ_test.gd` – Test «Servo-Typ pro Achse» im Simulator (Sim 3.101.0, wie MoveEye 4.89.0 Teil 639zzzzzzzzzzv) – ohne Bild, mit Ersatz-Hauptszene.
 - `sim_sprache_test.gd` – Test der Simulator-Sprachen (i18n.gd): Übersetzungen, Fallbacks, Platzhalter, Wahl / MoveEye-Sprache.
+- `sim_stil_test.gd` – Sim 3.118.0: Stil «Klassisch / Apple» im Simulator (wie MoveEye Teil 639zzzzzzzzzzzzzv, Besitzer 21.12.2026).
 - `sim_texte.py` – Sim-Texte: die sichtbaren deutschen Texte des 3D-Simulators für die Übersetzung sammeln (Sprachen Phase 1, 30.10.2026).
 - `sim_wahl_test.py` – Test «Simulator von Hand gewählt» und «Freigeben» (MoveEye Teil 639zzzzzzzzzzzzzg, Besitzer 20.12.2026) – ohne echten Simulator.
 - `sim_web_handy_test.py` – Test «Browser-Demo auf dem Handy» (Besitzer 15.11.2026): ein fertiger Godot-Web-Export des Simulators in Chromium
@@ -5657,6 +5658,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `spieltest.gd` – Spieltest-Assistent (Besitzer 31.10.2026, Paket «Spieltest-Assistent»): beobachtet die Spielmodi, notiert, was passiert, und
 - `statisten.gd` – Paket «Statisten (Hintergrund-Figuren)» (Zweig real-statisten, 31.10.2026): die Leute im Hintergrund ohne Story-Rolle –
 - `statusled.gd` – Status-LED und Tasten des Geräts (Entscheide des Besitzers 30.10.2026 21:55, MoveEye Teil 163a / 599c):
+- `stil_apple.gd` – Sim 3.118.0 (Besitzer 21.12.2026, wie MoveEye Teil 639zzzzzzzzzzzzzv): Stil «Klassisch / Apple» für das Bedienfeld und die Fenster.
 - `surprise.gd` – 3D-3.75: «Überraschungsnacht» - during the night, now and then something unexpected happens: a power cut (all lamps
 - `symbole.gd` – 3D-4.22 (Angleichen, Besitzer 30.10.2026): gezeichnete Symbole statt fehlender Emoji.
 - `szenenplus.gd` – 3D-4.x «Neue Szenen» (Besitzer, 30.10.2026): three scenes that train weak points of MoveEye,

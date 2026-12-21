@@ -1,8 +1,14 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 21.12.2026 · Version **3.117.0** · MoveEye **5.17.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 21.12.2026 · Version **3.118.0** · MoveEye **5.17.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.118.0 (wip-simapple, 21.12.2026): Stil «Klassisch / Apple» wie MoveEye (Teil 639zzzzzzzzzzzzzv)
+
+- `scripts/ui_style.gd`: `static var apple`, Werte `AP` (iOS dunkel wie `html.mw-apple`), `farbe(k)`, `ap(c)` (Klassisch-Farbe -> gleiche Rolle in Apple), `to_apple()` / `to_classic()` (StyleBoxFlat, Klassisch-Werte als Meta «ui_cl», genau zurück), `apple_font()` (SystemFont SF Pro / Segoe UI / Inter …, Rückfall Godot-Schrift), `fill_theme()` (theme() füllt sich neu, Marke «ui_th»), `chevron()` (Pfeil › / ⌄ gezeichnet – Container setzen `rotation` zurück). box() / theme() / fold_card / sub_fold / segment / switch_tex (46 × 28 grün) / group_icon (graues Quadrat) / primary bauen im gewählten Stil; Klassisch unverändert.
+- `scripts/stil_apple.gd`: `apply(root, stil)` färbt Offenes um (Theme-Neufüllung, theme_override_styles, -colors, ColorRect), solange Apple gilt auch neue Bedienelemente (`node_added`). `main.set_stil()` (ruft danach paint der Karten / Teile, Leiste, Kinder-Segment, Mehr).
+- Wahl `ui_stil` (classic | apple, ab Werk classic) unter System › Grafik gleich nach `ui_theme`, auch in «Einfach» (SIMPLE_MORE), gespeichert (KEEP). Eigener Schalter pro PC: MoveEye schickt «mw-stil» (web_ui) nicht im Abgleich (639zb `ui_values`, ui_gemeinsam.json «sync») – Übernahme bräuchte ein MoveEye-Release. Test `werkzeuge/sim_stil_test.gd` (mit `--bilder DIR` unter xvfb Bilder).
 
 ## NEU 3.116.0 (real-sim-hoehle2, 21.12.2026): Höhle – Uhr und Blinki beim Steuern aus
 
