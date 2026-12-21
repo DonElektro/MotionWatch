@@ -8,7 +8,7 @@ Ohne --echt: ein Stil wie der von swisstopo (Quellen base / relief / terrain, Fr
 swisstopo.py das Paket (Quellen umbenannt, terrain + seine Ebene weg, Schriften Noto Sans, Symbole relativ, karte.json,
 LIZENZEN.txt) und zwei kleine PMTiles um Seon. A) im Prozess: Selbsttest, ohne Pins «kommt mit einem Update», ohne
 Offline-Karte «zuerst die Offline-Karte», falsche Datei abgelehnt, Laden mit Prüfsumme, Kacheln / Stil / Symbole über den
-Server, nur der Admin lädt / entfernt, Vorgabe «map_swisstopo», Verkauf (projekt_veroeffentlicht) = alles aus, Entfernen
+Server, nur der Admin lädt / entfernt, Vorgabe «map_swisstopo», veröffentlicht (projekt_veroeffentlicht) = bleibt sichtbar, Entfernen
 der Offline-Karte nimmt die swisstopo-Karte mit. B) im Browser (eigener Prozess, Laden über HTTP): /karte in iPhone- und
 iPad-Breite mit Schalter «Standard | Topo | swisstopo», Quellenangabe «© swisstopo», Kacheln von /karte/s/, Wechsel hin
 und zurück, Vorgabe aus den Einstellungen ohne gemerkte Wahl, Kasten in Einstellungen → Standort, keine Anfrage nach aussen.
@@ -201,12 +201,13 @@ def teil_a(datei, kq_rel, kq_pins, sw_aus, sw_pins):
        "Symbole und Lizenz ja, karte.json / ausserhalb nein")
     ok("swisstopo" in c.get("/karte/sw/LIZENZEN.txt", headers=H).data.decode() and "Noto Sans" in c.get("/karte/sw/LIZENZEN.txt", headers=H).data.decode(), "LIZENZEN.txt nennt swisstopo und Noto Sans")
     ok(c.post("/api/karte", json={"action": "sw_delete"}, headers=HA).status_code == 403, "Benutzer darf die swisstopo-Karte nicht entfernen")
-    # sale: projekt_veroeffentlicht -> everything off
+    # published (owner 21.12.2026: published, but free of charge): everything stays visible
     U = ns["UI_GEMEINSAM"]; keep = U.get("projekt_veroeffentlicht")
     U["projekt_veroeffentlicht"] = True; ns["KS_RT"]["ok_t"] = 0
     st2 = ns["kq_state"]()
-    ok(not st2["sw"] and not st2["sw_ok"] and st2["sw_layers"] == {} and c.get(f"/karte/s/{lay['key']}/swt/{z}/{x}/{y}.mvt", headers=H).status_code == 404
-       and ns["ks_download"]()[0] is False and '"swok": false' in ns["kq_head"](), "Verkauf (projekt_veroeffentlicht): Wahl, Kacheln, Laden aus")
+    ok(st2["sw"] and set(st2["sw_layers"]) == {"swt", "swr"} and c.get(f"/karte/s/{lay['key']}/swt/{z}/{x}/{y}.mvt", headers=H).status_code == 200
+       and ns["ks_download"]()[0] is True and '"sw": true' in ns["kq_head"]() and ("Setup", "map_swisstopo", ns["_KQ_SW_LABEL"]) in ns["TOGGLES"],
+       "veröffentlicht (projekt_veroeffentlicht): Wahl, Einstellung, Kacheln, Laden bleiben sichtbar")
     U["projekt_veroeffentlicht"] = keep
     ns["KS_RT"]["ok_t"] = 0
     j = c.post("/api/karte", json={"action": "sw_delete"}, headers=H).get_json()

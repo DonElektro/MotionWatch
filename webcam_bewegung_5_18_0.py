@@ -296,7 +296,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "1a1ea7372708ae296ff1d443440ed5d11ca1c488d7af5c84878640cea5fdffaa"
+ZD_SHA256 = "8924a4db690686e1a671b9e8ac7d6690bac7987d20b8d41cdd32147897ae50b7"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -90319,11 +90319,6 @@ KS_DL = {"running": False, "got": 0, "total": 0, "msg": "", "stop": False, "done
 KS_RT = {"pm": {}, "lock": threading.Lock(), "ok_t": 0.0, "have": {}}
 
 
-def ks_allowed():
-	"""
-"""
-	return not bool((globals().get("UI_GEMEINSAM")or{}).get("projekt_veroeffentlicht"))
-
 
 
 
@@ -90332,7 +90327,7 @@ def ks_allowed():
 
 
 KQ_PY = _zd('639zzq_offline_karten/KQ_PY', "")
-zd_exec(KQ_PY and "\n" * 125 + KQ_PY, "639zzq_offline_karten.py")
+zd_exec(KQ_PY and "\n" * 120 + KQ_PY, "639zzq_offline_karten.py")
 
 
 

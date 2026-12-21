@@ -65,8 +65,8 @@
 #     Schalter «Standard | Topo | swisstopo» auf /karte (mw-kq-style), Vorgabe für alle Karten «map_swisstopo» (Einstellungen →
 #     Standort, Web und Fenster). Hell und dunkel: derselbe (helle) swisstopo-Stil. Quellenangabe «© swisstopo» (+ OSM, wenn
 #     die Daten es verlangen: karte.json «osm»).
-#   * Verkauf: swisstopo erlaubt kommerzielle Nutzung nur mit Erlaubnis – mit «projekt_veroeffentlicht» (ui_gemeinsam.json)
-#     verschwinden Wahl, Schalter, Einstellung und Kasten (ks_allowed()).
+#   * Veröffentlichen (Besitzer 21.12.2026, 23:35: «Ich möchte es zwar veröffentlichen, werde aber kein Geld dafür verlangen.»):
+#     die swisstopo-Karte bleibt immer sichtbar, keine Kopplung an «projekt_veroeffentlicht», kein Verkaufs-Schalter.
 # Selbsttest kq_selftest; Tests werkzeuge/karten_test.py (Laden gut / falsch, Platz, Byte-Bereiche, Seiten im Browser in
 # iPhone-Breite ohne Anfrage nach aussen, Suche, Standort per Tipp, Quellenangabe, Rechte, Stile, Ergänzen von karten-1;
 # --echt mit den Release-Dateien).
@@ -119,11 +119,6 @@ KS_ORDER = ("swweb", "swrelief", "swbase")
 KS_DL = {"running": False, "got": 0, "total": 0, "msg": "", "stop": False, "done": False, "phase": ""}
 KS_RT = {"pm": {}, "lock": threading.Lock(), "ok_t": 0.0, "have": {}}
 
-
-def ks_allowed():
-    """swisstopo erlaubt die kommerzielle Nutzung nur mit Erlaubnis: im veröffentlichten (verkauften) Projekt bleibt die Wahl
-    aus, bis es diese Erlaubnis gibt (Projektschalter «projekt_veroeffentlicht» in simulator3d/ui_gemeinsam.json, Teil 639p)"""
-    return not bool((globals().get("UI_GEMEINSAM") or {}).get("projekt_veroeffentlicht"))
 
 # Programmtext in der ZIP (Hauptdatei kleiner, 22.11.2026; Muster 639zzzzk / 639zzzzm): ab Zeile 105 steht der Teil in EINEM
 # Literal KQ_PY - bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie
@@ -648,7 +643,7 @@ def kq_delete():
 
 # ---- «swisstopo-Karte» (Idee 32): its own package (style + sprites, base map, relief) next to the offline map -------------------------
 #   Own folder DATA_DIR/karte_swisstopo (a new install of the offline map never touches it), own marker swisstopo.ok, own state
-#   KS_DL. Shown only when the offline map is on (MapLibre, fonts and the place search come from there) and ks_allowed().
+#   KS_DL. Shown only when the offline map is on (MapLibre, fonts and the place search come from there).
 def ks_dir():
     return os.path.join(DATA_DIR, "karte_swisstopo")
 
@@ -706,8 +701,8 @@ def ks_installed():
 
 
 def ks_on():
-    """the swisstopo map can be chosen: allowed, installed, and the offline map (MapLibre, fonts) is there"""
-    return bool(ks_allowed() and kq_on() and ks_installed())
+    """the swisstopo map can be chosen: installed, and the offline map (MapLibre, fonts) is there"""
+    return bool(kq_on() and ks_installed())
 
 
 def ks_total():
@@ -773,8 +768,6 @@ def ks_layers():
 
 def ks_download(wait=False):
     """load the swisstopo package, check it, switch it on (background); (ok, error)"""
-    if not ks_allowed():
-        return False, "not allowed for your user"
     if not ks_pinned():
         return False, "comes with an update"
     if not kq_on():
@@ -907,8 +900,8 @@ def kq_state():
             "def": "swt" if (CFG.get("map_swisstopo") and ks_on()) else ("topo" if CFG.get("map_topo", True) else "std"),
             "size": kq_total(), "disk": kq_need_disk(), "free": kq_free(), "free_need": bio_free_need(), "space_ok": True if full else kq_space_ok(),
             "dl": {k: KQ_DL[k] for k in ("running", "got", "total", "msg", "done", "phase")},
-            # swisstopo-Karte (Idee 32): only where allowed (sale: off until swisstopo gives its permission)
-            "sw": ks_on(), "sw_ok": ks_allowed(), "sw_pinned": ks_pinned(), "sw_full": ks_installed(), "sw_size": ks_total(),
+            # swisstopo-Karte (Idee 32): always shown, also when the project is published (owner 21.12.2026)
+            "sw": ks_on(), "sw_pinned": ks_pinned(), "sw_full": ks_installed(), "sw_size": ks_total(),
             "sw_disk": ks_need_disk(), "sw_space_ok": True if ks_installed() else ks_space_ok(), "sw_layers": ks_layers(),
             "sw_osm": bool(ks_meta().get("osm")) if ks_on() else False,
             "sw_dl": {k: KS_DL[k] for k in ("running", "got", "total", "msg", "done", "phase")}}
@@ -1178,8 +1171,7 @@ hx_register(_HX_KQ)
 # the setting «Topo-Karte» (Settings → Location, web and window): the style of every map unless the browser chose one on /karte
 _kq_i = max([i for i, x in enumerate(TOGGLES) if x[1] == "map_online"] or [len(TOGGLES) - 1])
 TOGGLES.insert(_kq_i + 1, ("Setup", "map_topo", _KQ_TOPO_LABEL))
-if ks_allowed():                                          # swisstopo-Karte: the default for every map (web and window); not in the sale
-    TOGGLES.insert(_kq_i + 2, ("Setup", "map_swisstopo", _KQ_SW_LABEL))
+TOGGLES.insert(_kq_i + 2, ("Setup", "map_swisstopo", _KQ_SW_LABEL))   # swisstopo-Karte: the default for every map (web and window)
 
 
 def kq_tx():
@@ -1381,7 +1373,7 @@ KQ_HEAD_JS = r"""<script>
     get().then(paint).catch(() => {});
     return w;
   };
-  // swisstopo-Karte (Idee 32): its own box under the offline map (administrator; not in the sale: K.swok)
+  // swisstopo-Karte (Idee 32): its own box under the offline map (administrator)
   window.ksInstallBox = function () {
     const w = document.createElement("div"); w.className = "ks-inst"; let tm = 0;
     const MB = n => Math.max(1, Math.round((n || 0) / 1e6));
@@ -1389,7 +1381,7 @@ KQ_HEAD_JS = r"""<script>
     const act = a => fetch("/api/karte", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action: a, lang: L()})})
       .then(r => r.json()).then(S => { paint(S); return S; }).catch(() => {});
     function paint(S) {
-      clearTimeout(tm); w.textContent = ""; if (!S || !S.sw_ok) { w.hidden = true; return; } w.hidden = false;
+      clearTimeout(tm); w.textContent = ""; if (!S) return;
       const h = document.createElement("b"); h.textContent = "🇨🇭 " + T("swisstopo map"); w.appendChild(h);
       const tx = document.createElement("div"); tx.className = "mut"; tx.textContent = T("The map in the look of the swisstopo app (base map and relief © swisstopo), loaded once from GitHub (fixed checksum)."); w.appendChild(tx);
       const row = document.createElement("div"); row.className = "kq-row"; const D = S.sw_dl || {};
@@ -1439,7 +1431,7 @@ KQ_HEAD_JS = r"""<script>
     }
     if (K.admin) {                                           // only when it is seen (no request while the settings stay closed)
       const slot = document.createElement("div"); slot.style.minHeight = "1px"; w.appendChild(slot);
-      const go = () => { if (!slot.firstChild) { slot.appendChild(kqInstallBox()); if (K.swok) slot.appendChild(ksInstallBox()); } };
+      const go = () => { if (!slot.firstChild) { slot.appendChild(kqInstallBox()); slot.appendChild(ksInstallBox()); } };
       if (window.IntersectionObserver) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }); io.observe(slot); } else go();
     }
     box.appendChild(w);
@@ -1473,7 +1465,7 @@ KQ_HEAD_JS = r"""<script>
 def kq_head():
     s_ = kq_state()
     st = {k: s_[k] for k in ("on", "full", "topo", "tag", "maxzoom", "pinned", "admin", "sim", "styles", "layers", "def")}
-    st.update(sw=s_["sw"], swl=s_["sw_layers"], swosm=s_["sw_osm"], swok=s_["sw_ok"])          # swisstopo-Karte (Idee 32)
+    st.update(sw=s_["sw"], swl=s_["sw_layers"], swosm=s_["sw_osm"])          # swisstopo-Karte (Idee 32)
     return (KQ_HEAD_JS.replace("/*KQSTATE*/{}", json.dumps(st), 1)
             .replace("/*KQTX*/{}", json.dumps(kq_tx(), ensure_ascii=False).replace("</", "<\\/"), 1))
 
@@ -1746,7 +1738,7 @@ def kq_selftest():
     for frag in ("swisstopo.admin.ch", "K.switchUI", "K.legend", "K.restyle", "mw-kq-style", "transformStyle", "MutationObserver"):
         assert frag in KQ_HEAD_JS, frag
     assert "K.switchUI($(\"#kq-map\"))" in KQ_PAGE and "K.legend()" in KQ_PAGE
-    # swisstopo-Karte (Idee 32): own package, pins all or none, the choice only where allowed (sale), texts, the third button
+    # swisstopo-Karte (Idee 32): own package, pins all or none, the choice always (also when published), texts, the third button
     assert set(KS_FILES) == set(KS_MAX) == set(KS_NAME_RE) == set(KS_DISK) == set(KS_ORDER) and set(KS_LAYER.values()) == {"swbase", "swrelief"}
     assert re.fullmatch(r"swisstopo-\d{1,3}", KS_TAG) and not set(KS_FILES) & set(KQ_FILES)
     for r_, f in KS_FILES.items():
@@ -1754,12 +1746,12 @@ def kq_selftest():
         assert ks_url(r_) == KQ_BASE["url"] + KS_TAG + "/" + f["name"]
     kp = [bool(f["size"]) for f in KS_FILES.values()]
     assert all(kp) == ks_pinned() and (all(kp) or not any(kp)), "either all pins of " + KS_TAG + " or none"
-    assert (("Setup", "map_swisstopo", _KQ_SW_LABEL) in TOGGLES) == ks_allowed() and CFG.get("map_swisstopo") in (True, False)
+    assert ("Setup", "map_swisstopo", _KQ_SW_LABEL) in TOGGLES and CFG.get("map_swisstopo") in (True, False)
     assert _KQ_SW_LABEL in DE and all(_KQ_SW_LABEL in TRX[L_] for L_ in ("fr", "it", "rm"))
     assert all(tx[L_][k] for L_ in ("de", "fr", "it", "rm") for k in ("swisstopo map", "ks-ask", "ks-del", "Download the swisstopo map",
                                                                        "first load the offline map of Switzerland"))
     assert tx["en"]["ks-ask"] and tx["en"]["ks-del"]
-    for frag in ("K.isSwt", '"/karte/sw/style.json"', '"/karte/s/"', '["swt", "swisstopo"]', "ksInstallBox", "K.swok"):
+    for frag in ("K.isSwt", '"/karte/sw/style.json"', '"/karte/s/"', '["swt", "swisstopo"]', "ksInstallBox"):
         assert frag in KQ_HEAD_JS, frag
     for p in ("/karte/s/0123456789ab/swt/8/133/90.mvt", "/karte/sw/style.json"):
         assert role_allows("view", p, "GET", {}, []), p
@@ -1771,4 +1763,4 @@ def kq_selftest():
 
 SELFTEST_EXTRA.append(("Offline map of Switzerland (639zzq)", kq_selftest))
 '''
-zd_exec(KQ_PY and "\n" * 125 + KQ_PY, "639zzq_offline_karten.py")   # without the 10 #@ lines (removed by bauen.py) the literal starts at line 125: the line numbers are those of the built file
+zd_exec(KQ_PY and "\n" * 120 + KQ_PY, "639zzq_offline_karten.py")   # without the 10 #@ lines (removed by bauen.py) the literal starts at line 120: the line numbers are those of the built file

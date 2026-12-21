@@ -14,7 +14,7 @@ Three release assets at the tag «swisstopo-N» (never in the Git repository), w
 A file that would be 2 GiB or larger (GitHub's limit per release file) is cut to Switzerland (`pmtiles extract --region
 schweiz.geojson`) and, if still too large, to a lower zoom level (14, 13, 12) - every step is written to swisstopo.json and the
 pins (INFO lines). Licence: swisstopo geodata are free to use with the source named («© swisstopo»); commercial use only with
-the permission of swisstopo - MoveEye hides the choice in the sale (ks_allowed, «projekt_veroeffentlicht»).
+the permission of swisstopo (MoveEye is published free of charge - owner 21.12.2026).
 
   python3 -I werkzeuge/karten/swisstopo.py --holen --aus OUT                       # style, sprites, the two MBTiles (internet)
   python3 -I werkzeuge/karten/swisstopo.py --umwandeln --aus OUT --pmtiles BIN [--maxzoom auto|14|13|12]
@@ -165,7 +165,7 @@ def stil_umbauen(stil):
         sprites = [("sprite", s["sprite"])]
         s["sprite"] = "sprites/sprite"
     info = {"umbenannt": umbenannt, "entfernt": entfernt, "ebenen_weg": weg, "ebenen": len(layers), "osm": osm,
-            "schriften": sorted({f for l in layers for f in _namen((l.get("layout") or {}).get("text-font", []))})}
+            "schriften": sorted({f for l in layers for f in _namen((l.get("layout") or {}).get("text-font", [])) if f in FONTS})}
     return s, info, sprites
 
 
@@ -193,11 +193,22 @@ def schritt_holen(aus):
     for r, (_ts, u) in MBTILES.items():
         z = os.path.join(roh, r + ".mbtiles")
         log("hole", u)
-        mess[r] = {"quelle": u, "datum": holen_gross(u, z), "mbtiles": os.path.getsize(z)}
+        mess[r] = {"quelle": u, "datum": holen_gross(u, z), "mbtiles": os.path.getsize(z), "attribution": mbtiles_attr(z)}
         log("  %s: %.1f MB (Stand %s)" % (r, mess[r]["mbtiles"] / 1e6, mess[r]["datum"]))
     with open(os.path.join(aus, "swisstopo.json"), "w") as f:
         json.dump(mess, f, indent=1, sort_keys=True)
     return mess
+
+
+def mbtiles_attr(p):
+    """the attribution in the metadata of an MBTiles file («© swisstopo»)"""
+    import sqlite3
+    c = sqlite3.connect("file:" + p + "?mode=ro", uri=True)
+    try:
+        r = c.execute("SELECT value FROM metadata WHERE name = 'attribution'").fetchone()
+        return r[0] if r else ""
+    finally:
+        c.close()
 
 
 def header_json(tool, p):
@@ -250,7 +261,7 @@ Stil, Symbole und Kartendaten: © swisstopo (Bundesamt für Landestopografie)
   Daten:   {daten}
   Stand:   {stand}
 Die Geodaten von swisstopo sind frei nutzbar, die Quelle muss angegeben werden («© swisstopo»). Kommerzielle Nutzung
-nur nach den Bedingungen von swisstopo (Erlaubnis) – in einem verkauften MoveEye ist die swisstopo-Karte deshalb aus.
+nur nach den Bedingungen von swisstopo (Erlaubnis); MoveEye wird kostenlos veröffentlicht.
 {osm}
 Für MoveEye angepasst (werkzeuge/karten/swisstopo.py): Quellen umbenannt, nicht enthaltene Quellen und ihre Ebenen
 weggelassen ({entfernt}), Schriften durch Noto Sans ersetzt (SIL Open Font License 1.1, aus dem Web-Paket der
@@ -265,7 +276,9 @@ def schritt_web(aus):
     mj = os.path.join(aus, "swisstopo.json")
     mess = json.load(open(mj)) if os.path.isfile(mj) else {}
     stand = ", ".join("%s %s" % (MBTILES[r][0], (mess.get(r) or {}).get("datum", "?")) for r in ("swbase", "swrelief"))
-    man = {"tag": TAG, "stil": STIL_URL, "daten": {r: MBTILES[r][1] for r in MBTILES}, "stand": stand, "osm": info["osm"],
+    osm = info["osm"] or any("openstreetmap" in str((mess.get(r) or {}).get("attribution", "")).lower() for r in MBTILES)
+    info["osm"] = osm
+    man = {"tag": TAG, "stil": STIL_URL, "daten": {r: MBTILES[r][1] for r in MBTILES}, "stand": stand, "osm": osm,
            "entfernt": info["entfernt"], "ebenen_weg": len(info["ebenen_weg"]), "schriften": info["schriften"]}
     dateien = {"style.json": json.dumps(neu, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode(),
                "karte.json": json.dumps(man, ensure_ascii=False, indent=1, sort_keys=True).encode(),
