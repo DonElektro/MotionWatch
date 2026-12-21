@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 639zzzzk_claude_werkzeuge: «Chatten mit Claude» – Werkzeuge NUR für den Rucksack-Ordner «🤖 Claude» (auflisten, lesen, NEUE Dateien anlegen; überschreiben nur nach «So sei es», löschen nie) und Code-Ausführung in der Sandbox von Anthropic (nie auf dem Pi; Dateien hin über die Files API, Ergebnisse als neue Dateien in den Ordner). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: blinki, programm
-#@ Einstieg: _639zzzzk_claude_werkzeuge_routes() (ROUTE_HOOKS: /api/claude/tools (POST)), ccf_tool_defs(), ccf_view(), ccf_act()
+#@ Einstieg: _639zzzzk_claude_werkzeuge_routes() (ROUTE_HOOKS: /api/claude/tools (POST)), ccf_tool_defs(), ccf_view(), ccf_view_all() + Haken-Liste CC_VIEW_HOOKS, ccf_act()
 #@ Überschreibt: _cc_call_once (639zzzzk_claude_chat), cc_ask (639zzzzk_claude_chat), cc_call (639zzzzk_claude_chat),
 #@    cc_delete (639zzzzk_claude_chat), cc_load (639zzzzk_claude_chat), cc_messages (639zzzzk_claude_chat), cc_state (639zzzzk_claude_sprache),
 #@    tausch_list (639zzzn), tausch_mkdir (639zzc), tausch_rmdir (639zzc)
@@ -1408,13 +1408,28 @@ def ccf_view():
             "code_on": bool(CFG.get("claude_code_on", True)), "code_ok": blinki_cloud_fmt() == "anthropic", "price": CCX_PRICE_URL}
 
 
+# Haken-Liste statt Hülle (Besitzer 21.12.2026 02:02): CC_VIEW_HOOKS = [f(v)] ergänzen die fertige Sicht von «⚙️ Werkzeuge» (nach allen
+# Hüllen um ccf_view, z. B. einen Eintrag in v["more"]); ein Fehler in einem Haken fällt weg (nur Protokoll).
+CC_VIEW_HOOKS = []
+
+
+def ccf_view_all():
+    v = ccf_view()
+    for h in CC_VIEW_HOOKS:
+        try:
+            h(v)
+        except Exception as e:
+            log_event("sys", "Chat with Claude: tools view %s (%s)" % (getattr(h, "__name__", "?"), type(e).__name__))
+    return v
+
+
 _cc_state_ccf = cc_state
 
 
 # wraps: cc_state
 def cc_state():                                                # + 639zzzzk_claude_werkzeuge
     st = _cc_state_ccf()
-    st["tools"] = ccf_view()
+    st["tools"] = ccf_view_all()
     return st
 
 
@@ -1454,7 +1469,7 @@ def _639zzzzk_claude_werkzeuge_routes(app, reply, body):       # + 639zzzzk_clau
             if ok_:
                 save_settings()
                 log_event("sys", "Chat with Claude: setting %s = %s" % (k, CFG[k]))
-        return reply({"ok": ok_, "error": tr_err(err, L) if err else None, "tools": ccf_view()}, 200 if ok_ else 400)
+        return reply({"ok": ok_, "error": tr_err(err, L) if err else None, "tools": ccf_view_all()}, 200 if ok_ else 400)
 
 
 ROUTE_HOOKS.append(_639zzzzk_claude_werkzeuge_routes)     # Phase 2 (P8a): the web routes of this part, in part order (550)
