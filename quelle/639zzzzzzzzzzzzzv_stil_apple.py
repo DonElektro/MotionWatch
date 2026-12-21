@@ -1,6 +1,8 @@
 #@ MoveEye – Teil 639zzzzzzzzzzzzzv: wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte
 #@   (Farben, Schrift, Rundungen, Abstände), den der Schalter umstellt; Listen gruppiert mit feinen Trennlinien und grauem Pfeil,
-#@   Emojis auf einem ruhigen grauen Quadrat, iOS-Schalter, Segment-Auswahl, grosser Seitentitel, Tipp-Karten zurückhaltender.
+#@   Emojis auf einem ruhigen grauen Quadrat; die Gruppen von Einstellungen in Blöcken wie die Vorschau «A» (ST_BREAKS, 09:20),
+#@   aufgeklappt an Ort und Stelle, nächste Ebene (Fenster einer Zeile) im selben Stil; iOS-Schalter, Segment-Auswahl, grosser
+#@   Seitentitel, Tipp-Karten zurückhaltender.
 #@   Aufbau und Orte der Menüs bleiben gleich. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: web, programm
 #@ Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung & Sprache
@@ -37,6 +39,14 @@
 # the main pages with tabs that follow the style (template names; looked up at call time - later parts may rebuild a template)
 ST_PAGES = ("WEB_PAGE", "MORE_PAGE", "REC_PAGE", "TL_PAGE", "DIARY_PAGE", "MSG_PAGE", "LOG_PAGE", "CAMS_PAGE", "ZONES_PAGE", "SIM_PAGE",
             "TOOLS_PAGE")
+
+# grouped lists (owner 21.12.2026, Codewort 01:56, «Ja, gruppiert» 08:45; 09:06 «gleiche Position, gleicher Aufbau»; 09:20 «Stil A»,
+# 09:21 «Ja» to the open view; 09:22 «Denk an die aufgeklappten Menüs!»): the groups of Einstellungen in today's order, in blocks like
+# the preview «A», no headings: [Kamera & Kopf, Erkennung, Licht & Ton] [Anzeigen & Tasten, Zusatzgeräte] [Akku & Strom, Netz & Zugang]
+# [Fragen & Assistenten, Darstellung & Sprache] [System & Updates + «Selbstdiagnose» below it, at its place]. A new block starts before
+# each group named here (names of MS_PAGES); a tab not named here is one block. An open group stays in its block (rows indented, symbol
+# 26 px); the next level (the window of a row: switches, sliders, folds «Name ▸») in the same look.
+ST_BREAKS = {"settings": ["Displays & buttons", "Device & battery", "Questions & assistants", "System & updates"]}
 
 # texts: [en, de, fr, it, rm] (one JSON literal: werkzeuge/bauen.py puts it into the data zip)
 ST_TX_JS = r"""{
@@ -139,7 +149,46 @@ html.mw-apple details.card>summary::after{content:"›"!important;color:var(--ap
 html.mw-apple details.card[open]>summary::after{transform:rotate(90deg)!important}
 /* 5. lists: grouped, fine separators (from the text on), grey › on the right */
 html.mw-apple .ms-list .mgl,html.mw-apple .mgl{border:0;border-radius:12px;background:var(--panel)}
-html.mw-apple .ms-list section.mg.lkc{border:0;border-radius:12px;margin-top:10px}
+html.mw-apple .ms-list section.mg.lkc{position:relative;border:0;border-radius:0;margin-top:0}
+/* 5a. the groups of Einstellungen / Schutz as one grouped iOS list (owner 21.12.2026 08:45 «Ja, gruppiert»): the rows of a block touch,
+   a hairline between them from the text on, the first / last row of a block rounded; a new block where the page starts one (ST_BREAKS) */
+html.mw-apple .ms-list section.mg.lkc.ap-bs{border-top-left-radius:12px;border-top-right-radius:12px;margin-top:22px}
+html.mw-apple .ms-list section.mg.lkc.ap-bs.ap-b0{margin-top:4px}
+html.mw-apple .ms-list section.mg.lkc.ap-be{border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+html.mw-apple .ms-list section.mg.lkc:not(.ap-bs)::before{content:"";position:absolute;top:0;right:0;left:54px;border-top:.5px solid var(--line);pointer-events:none;z-index:1}
+html.mw-apple body[data-tab=settings] #hcard.lkc{margin-top:22px;border:0;border-radius:12px}
+html.mw-apple body[data-tab=settings] #hcard.lkc.ap-join{position:relative;margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+html.mw-apple body[data-tab=settings] #hcard.lkc.ap-join::before{content:"";position:absolute;top:0;right:0;left:54px;border-top:.5px solid var(--line);pointer-events:none;z-index:1}
+/* 5b. an open group: in place in its block (as today), ⌄ blue, the rows a little indented (symbol 26 px), on the right the state grey,
+   ☆ and ›; hairlines from the text on, also between the last row and the next group */
+html.mw-apple .ms-list .lkc details.lkm[open]>summary{border-bottom:0!important;background:linear-gradient(var(--line),var(--line)) no-repeat 54px 100%/calc(100% - 54px) .5px!important}
+html.mw-apple .ms-list .lkc details.lkm[open]>.mgl{background:rgba(44,44,46,.2)!important}
+html.mw-apple .ms-list .lkc details.lkm[open]>summary::after{color:var(--acc)!important}
+html.mw-apple .ms-list .lkc details.lkm[open]>.mgl>.mi{padding:9px 12px 9px 24px!important;gap:12px;min-height:0}   /* (over 639wm «A + C») */
+html.mw-apple .ms-list .lkc .mgl>.mi>i{width:26px!important;height:26px!important;min-width:26px;font-size:15px!important}
+html.mw-apple .ms-list .lkc .mgl>.mi:not([hidden])~.mi:not([hidden])::before{left:62px}
+html.mw-apple .ms-list .lkc .mgl>.mi b{font-weight:400}
+html.mw-apple .ms-list .lkc .mgl>.mi .fv-star{color:var(--ap-chev)}
+/* 5c. the next level: the window of a row (#ms-page) - one block, a hairline between the settings, folds «Name ▸» as rows */
+html.mw-apple #ms-page>.ms-body>details.sub>summary .mst{color:var(--mut)}
+html.mw-apple #ms-page :is(.blk,details.ffold)>:is(label.row,div.sl,details.sub,div.row)+:is(label.row,div.sl,details.sub,div.row){border-top:.5px solid var(--line);margin-top:0;padding-top:10px}
+html.mw-apple #ms-page :is(.blk,details.ffold)>:is(label.row,div.sl,details.sub,div.row){padding-bottom:10px;margin-bottom:0}
+html.mw-apple #ms-page :is(.blk,details.ffold)>label.row.tg{min-height:31px;align-items:center}
+html.mw-apple #ms-page details.sub.ffold{border-top:.5px solid var(--line)}
+html.mw-apple #ms-page details.sub.ffold>summary{color:var(--txt);font-size:16px;font-weight:400;display:flex;align-items:center;min-height:31px}
+html.mw-apple #ms-page details.sub.ffold>summary::after{content:"›"!important;margin-left:auto;color:var(--ap-chev)!important;font-size:22px;font-weight:600;line-height:1;
+  transform:none!important;transition:transform .2s}
+html.mw-apple #ms-page details.sub.ffold[open]>summary::after{transform:rotate(90deg)!important;color:var(--acc)!important}
+html.mw-apple #ms-page .auxbox{border:0!important;border-radius:10px;background:var(--ap-fill)}
+html.mw-apple #ms-page .row .val,html.mw-apple #ms-page .sl .val{color:var(--mut)}
+html.mw-apple body[data-tab=settings] #hcard.lkc>summary{padding:9px 12px;gap:12px}
+html.mw-apple body[data-tab=settings] #hcard.lkc .lkt>span:first-child{font-size:16px;font-weight:400;line-height:1.25;letter-spacing:-.015em}
+html.mw-apple body[data-tab=settings] #hcard.lkc #h-sum{font-size:13px;color:var(--mut);line-height:1.25}
+html.mw-apple body[data-tab=settings] #hcard.lkc>summary::after{content:"›"!important;color:var(--ap-chev)!important;font-size:22px;font-weight:600;line-height:1;margin-left:auto;margin-right:4px}
+html.mw-apple body[data-tab=settings] #hcard.lkc[open]>summary::after{transform:rotate(90deg)}
+html.mw-apple .ms-list .lkc details.lkm>summary{padding:9px 12px;gap:12px;min-height:0}
+html.mw-apple .ms-list .lkc .lkt>.mgh{font-size:16px;font-weight:400;line-height:1.25;letter-spacing:-.015em}
+html.mw-apple .ms-list .lkc .lks{font-size:13px;color:var(--mut);line-height:1.25}
 html.mw-apple .ms-list .lkc .mgl{border-radius:0;background:transparent}
 html.mw-apple .ms-list .lkc details.lkm[open]>summary{border-bottom:.5px solid var(--line)}
 html.mw-apple .mgh{color:var(--txt)}
@@ -230,7 +279,28 @@ ST_JS = r"""<script>
     if (lt.textContent !== t) lt.textContent = t;
     if (lt.parentNode !== main || main.firstElementChild !== lt) main.prepend(lt);
   }
-  function apply() { D.classList.toggle("mw-apple", get() === "apple"); title(); }
+  // grouped lists (owner 21.12.2026 08:45): the groups of #ms-list (Einstellungen, Schutz) in blocks - ap-bs = first, ap-be = last row of a
+  // block (only what is shown: 🔍 Suchen, Einfach / Experte); a new block before the groups of ST_BREAKS (else one block for the page)
+  const BREAKS = /*STBR*/{};   // (ST_BREAKS)
+  const tog = (el, c, on) => { if (el.classList.contains(c) !== on) el.classList.toggle(c, on); };
+  function blocks() {
+    const L = document.getElementById("ms-list"); if (!L) return;
+    const C = (window.MS_CONF || {})[window.MS_PAGE] || [], br = BREAKS[window.MS_PAGE] || [];
+    const all = [...L.querySelectorAll(":scope > section.mg.lkc")], vis = all.filter(s => !s.hidden && !s.classList.contains("ms-none") && s.getClientRects().length);
+    all.forEach(s => { if (!vis.includes(s)) ["ap-bs", "ap-be", "ap-b0"].forEach(c => tog(s, c, false)); });
+    vis.forEach((s, i) => { const r = s.querySelector(".mi"), id = r && r.dataset.ms, g = id ? C.find(x => (x[1] || []).some(it => it[0] === id)) : null;
+      const st = i === 0 || !!(g && br.includes(g[0]));
+      tog(s, "ap-bs", st); tog(s, "ap-b0", i === 0); tog(s, "ap-be", i === vis.length - 1); if (i) tog(vis[i - 1], "ap-be", st); });
+    // «Selbstdiagnose» (#hcard, below the list, at its place) closes the last block of Einstellungen (preview «A»: with System & Updates)
+    const h = document.getElementById("hcard"), join = window.MS_PAGE === "settings" && !!h && h.classList.contains("lkc") && !!h.getClientRects().length && vis.length > 0;
+    if (h) tog(h, "ap-join", join);
+    if (join) tog(vis[vis.length - 1], "ap-be", false);
+  }
+  let mo = null, moL = null, moT = 0;
+  function watch() { const L = document.getElementById("ms-list"); if (!L || L === moL) return; moL = L; if (mo) mo.disconnect();
+    mo = new MutationObserver(() => { if (!moT) moT = requestAnimationFrame(() => { moT = 0; blocks(); }); });
+    mo.observe(L, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "open"]}); }
+  function apply() { D.classList.toggle("mw-apple", get() === "apple"); title(); blocks(); watch(); }
   let card = null;
   function paintCard() {
     if (!card) return; const st = (el, v) => { if (el.textContent !== v) el.textContent = v; };
@@ -271,6 +341,7 @@ def _pf_stil(out, active, page):
     out = out.replace("</head>", ST_HEAD_JS + "</head>", 1)
     i = out.rfind("</body>")
     js = ST_JS.replace("/*STTX*/{}", json.dumps(st_tx(), ensure_ascii=False).replace("</", "<\\/"), 1)
+    js = js.replace("/*STBR*/{}", json.dumps(ST_BREAKS), 1)
     return out[:i] + ST_CSS + js + out[i:]
 
 
@@ -317,6 +388,7 @@ def st_selftest():
     p = render_page(WEB_PAGE, "settings")
     assert p.count('id="st-css"') == 1 and p.count("window.MWST = {get") == 1 and "/*STTX*/" not in p, "639zzzzzzzzzzzzzv: style script missing / twice"
     assert p.index("localStorage.getItem('mw-stil')") < p.index("</head>"), "639zzzzzzzzzzzzzv: the class before the page paints"
+    assert "/*STBR*/" not in p and '"System & updates"' in p.split("const BREAKS =", 1)[1][:200], "639zzzzzzzzzzzzzv: grouped lists: the blocks of Einstellungen"
     assert "st-css" not in render_page("<html><head></head><body><header><!--NAV--></header><main></main></body></html>", "more"), \
         "639zzzzzzzzzzzzzv: a page with its own style stays classic"
     css = re.sub(r"/\*.*?\*/", "", ST_CSS.split("\n", 1)[1].rsplit("</style>", 1)[0], flags=re.S)
