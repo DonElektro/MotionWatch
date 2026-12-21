@@ -291,7 +291,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "a5dc16ffa0fdf3e13d2af08474ca5096d4ae2f3a0166c4ea26326a718e7b4cee"
+ZD_SHA256 = "cc06bf20f28287317eadef107a6b7394de1e0044267d80c41a1abeb1736fe8ac"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -116626,92 +116626,9 @@ SELFTEST_EXTRA.append(("LED colour dots (639zzzzzzzzzzzzzw)", lpk_selftest))
 
 
 
-SPS_TITLE = "Simulator games"
-SPS_SUB = "Level, continue playing, stories, discover"
-_HX_SPS = _zd_hxk('639zzzzzzzzzzzzzx_spielen_sim/HX_SPS', [
-	(SPS_TITLE, 'Simulator-Spiele'),
-	(SPS_SUB, 'Stufe, Weiterspielen, Geschichten, Entdecken'),
-])
-hx_register(_HX_SPS)
 
-
-_SPS_AFTER = '<span class="ar">›</span></a>\n  <div class="pl-card" id="pl-lv" hidden></div>'
-_SPS_TILE = ('<span class="ar">›</span></a>\n'
-			 '  <a class="pl-party" id="pl-simt" href="/play/sim"><i>🖥</i><span><b data-i18n="' + SPS_TITLE + '">' + SPS_TITLE + '</b>'
-			 '<small data-i18n="' + SPS_SUB + '">' + SPS_SUB + '</small></span><span class="ar">›</span></a>\n'
-			 '  <div class="pl-card" id="pl-lv" hidden></div>')
-
-_SPS_CSS = ("html:not([data-plv=sim]) main>:not(.pl-party){display:none!important}"
-			"html[data-plv=sim] main>.pl-party{display:none!important}\n")
-SPS_OK = (PLAY_PAGE.count(_SPS_AFTER) == 1 and PLAY_PAGE.count("</style></head><body>") == 1 and 'id="pl-simt"' not in PLAY_PAGE
-		  and PLAY_PAGE.count('<html lang="en">') == 1 and PLAY_PAGE.count("\nconst ST = ") == 1)
-if SPS_OK:
-	PLAY_PAGE=(PLAY_PAGE.replace(_SPS_AFTER,_SPS_TILE,1).replace("</style></head><body>",_SPS_CSS+"</style></head><body>",1)
-				 .replace("\nconst ST = ","\nObject.assign(I18N.de, "+json.dumps({k:v[0]for k,v in _HX_SPS.items()},ensure_ascii=False)
-						  +");\nconst ST = ",1))
-
-
-_SPS_SIMV_A = '() => { location.href = "/play"; });'
-if WEB_PAGE.count(_SPS_SIMV_A) == 1:
-	WEB_PAGE=WEB_PAGE.replace(_SPS_SIMV_A,'() => { location.href = "/play/sim"; });',1)
-
-
-def sps_page(sim):
-	""
-	h_=play_page()
-	if sim:
-		h_=h_.replace('<html lang="','<html data-plv="sim" lang="',1)
-	return h_
-
-
-def _639zzzzzzzzzzzzzx_routes(app, reply, body):
-	from flask import Response
-
-	@app.route("/play/sim")
-	def play_sim_page_():
-		return Response(sps_page(True),mimetype="text/html")
-
-
-ROUTE_HOOKS.append(_639zzzzzzzzzzzzzx_routes)
-
-
-
-def _sps_help(doc, lang):
-	if not doc:
-		return doc
-	old={"de":"Mehr → Spielen → bei","en":"More → Play area → at","fr":"Plus → Jouer → pour","it":"Altro → Giocare → per",
-		   "rm":"Dapli → Giugar → tar"}.get(lang)
-	new_=old.replace(" → bei"," → "+_HX_SPS[SPS_TITLE][0]+" → bei")if lang=="de"else None
-	if lang!="de"and old:
-		L_={"fr":1,"it":2,"rm":3}.get(lang)
-		t_=_HX_SPS[SPS_TITLE][L_]if L_ else SPS_TITLE
-		a_,b_=old.rsplit(" → ",1)
-		new_=a_+" → "+t_+" → "+b_
-	return doc.replace(old,new_,1)if old and old in doc else doc
-
-
-_hp_en_sps = HELP_PAGE.find('<div lang="en">')
-if _hp_en_sps > 0:
-	HELP_PAGE=_sps_help(HELP_PAGE[:_hp_en_sps],"de")+_sps_help(HELP_PAGE[_hp_en_sps:],"en")
-for _L in ("fr", "it", "rm"):
-	if HELP_X.get(_L):
-		HELP_X[_L]=_sps_help(HELP_X[_L],_L)
-
-
-sps_selftest = _zd_fn('639zzzzzzzzzzzzzx_spielen_sim/sps_selftest()')
-
-
-
-
-
-
-
-
-
-
-
-
-SELFTEST_EXTRA.append(("Play area: tiles «Spielecke» + «Simulator-Spiele», /play/sim (639zzzzzzzzzzzzzx)", sps_selftest))
+SPS_PY = _zd('639zzzzzzzzzzzzzx_spielen_sim/SPS_PY', "")
+zd_exec(SPS_PY and "\n" * 25 + SPS_PY, "639zzzzzzzzzzzzzx_spielen_sim.py")
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

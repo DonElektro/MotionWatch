@@ -3,7 +3,7 @@
 #@   zeigt den bisherigen Inhalt unverändert (Stufe, Weiterspielen, Geschichten, Entdecken). Nur Webseite (Pi-Fenster / Sim bleiben).
 #@   Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: web, spiele
-#@ Einstieg: _639zzzzzzzzzzzzzx_routes() (ROUTE_HOOKS, /play/sim), PLAY_PAGE (Kachel + Ansicht), sps_selftest
+#@ Einstieg: _639zzzzzzzzzzzzzx_routes() (ROUTE_HOOKS, /play/sim), PLAY_PAGE (Kachel + Ansicht), sps_selftest; Programmtext in der ZIP (SPS_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: sps_selftest, werkzeuge/spiele_ordnen_test.py (Kachel Spielecke auf /play)
@@ -22,6 +22,8 @@
 #     und Orte», 639zt) führt direkt nach /play/sim. Die Anleitung nennt den Weg «Mehr → Spielen → Simulator-Spiele».
 # ----------------------------------------------------------------------------
 
+# Programmtext in der ZIP (Muster 639zzo): PLAY_PAGE (639i) steht selbst in der ZIP - ohne ZIP fehlt dieser Teil einfach.
+SPS_PY = r'''
 SPS_TITLE = "Simulator games"
 SPS_SUB = "Level, continue playing, stories, discover"
 _HX_SPS = {SPS_TITLE: ("Simulator-Spiele", "Jeux du simulateur", "Giochi del simulatore", "Gieus dal simulatur"),
@@ -107,3 +109,5 @@ def sps_selftest():
 
 
 SELFTEST_EXTRA.append(("Play area: tiles «Spielecke» + «Simulator-Spiele», /play/sim (639zzzzzzzzzzzzzx)", sps_selftest))
+'''
+zd_exec(SPS_PY and "\n" * 25 + SPS_PY, "639zzzzzzzzzzzzzx_spielen_sim.py")   # same line numbers as this file

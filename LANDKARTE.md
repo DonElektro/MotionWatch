@@ -449,7 +449,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 104 Teilen
+- genutzt von: 105 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -4944,9 +4944,9 @@ Farbauswahl der LEDs mit Farbpunkt und Blinkmuster (Besitzer 21.12.2026, Variant
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/led_punkte_test.py` · Selbsttest `lpk_selftest`
 
-### `639zzzzzzzzzzzzzx_spielen_sim.py` · 109 Zeilen
+### `639zzzzzzzzzzzzzx_spielen_sim.py` · 113 Zeilen
 Seite «Spielen» aufgeräumt (Besitzer 21.12.2026, Variante A) – auf /play stehen nur noch zwei
-- Einstieg (Kopf): _639zzzzzzzzzzzzzx_routes() (ROUTE_HOOKS, /play/sim), PLAY_PAGE (Kachel + Ansicht), sps_selftest
+- Einstieg (Kopf): _639zzzzzzzzzzzzzx_routes() (ROUTE_HOOKS, /play/sim), PLAY_PAGE (Kachel + Ansicht), sps_selftest; Programmtext in der ZIP (SPS_PY, zd_exec)
 - Entscheide (Kopf): Variante A, Link im gleichen Stil wie die Spielecke, nur Webseite (Besitzer 21.12.2026, Codewort 17:43) – unten wörtlich
 - Funktionen: `sps_page`, `_639zzzzzzzzzzzzzx_routes`, `_sps_help`, `sps_selftest`
 - Routen: `/play/sim`
