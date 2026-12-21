@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Test «Chatten mit Claude»: «MoveEye-Wissen» und Werkzeug «📚 Wissen nachschlagen» (Teil 639zzzzk_claude_zzzzzzzzzz_nachschlagen) –
+"""Test «Chatten mit Claude»: «MoveEye-Wissen» und Werkzeug «🔎 Wissen nachschlagen» (Teil 639zzzzk_claude_zzzzzzzzzz_nachschlagen) –
 Ersatz-Cloud, nie das echte Internet.
 
   A) im eigenen Prozess: Wissensdatei mit allen Kapiteln (Funktionen, Menüs, Pi-Fenster, Anleitung, Neuerungen, Hardware / Pins, Bau,
      Fehlerkatalog), Version stimmt, geschwärzt; Kapitelverzeichnis, Suche, Kapitel seitenweise, Abschnitt, Grenze ~8000 Zeichen;
      ab Werk an, nur Administrator; Werkzeug über die Haken-Liste CC_TOOL_HOOKS (keine Hülle); ein Gespräch mit der Ersatz-Cloud:
-     Satz im Systemtext, Werkzeug angeboten, Aufruf -> Ergebnis zurück an die Cloud, Zeile «📚» im Chat; aus = nicht angeboten.
+     Satz im Systemtext, Werkzeug angeboten, Aufruf -> Ergebnis zurück an die Cloud, Zeile «🔎» im Chat; aus = nicht angeboten.
   B) über HTTP: Gast gesperrt, Administrator schaltet aus und an (⚙️ Werkzeuge).
 
   python3 werkzeuge/claude_nachschlagen_test.py [--datei X.py]
@@ -42,8 +42,8 @@ exec(compile(src[:i], sys.argv[1], "exec"), ns)
 ok = K.ok
 C = ns["CFG"]
 V = ns["APP_VERSION"]
-ok(ns["DEFAULTS"].get("claude_knowledge_on") is True and C.get("claude_knowledge_on") is True, "ab Werk an")
-ok(all("claude_knowledge_on" in ns[x] for x in ("USER_SETTINGS_DENY", "APPKEY_DENY_KEYS", "LOCK_DENY_KEYS")), "nur Administrator")
+ok(ns["DEFAULTS"].get("claude_info_on") is True and C.get("claude_info_on") is True, "ab Werk an (ein Schalter mit der früheren MoveEye-Beschreibung)")
+ok(all("claude_info_on" in ns[x] for x in ("USER_SETTINGS_DENY", "APPKEY_DENY_KEYS")), "nur Administrator")
 ok(ns["CKN_HOOK"] in ns["CC_TOOL_HOOKS"] and "_ckn_sys_hook" in [h.__name__ for h in ns["CC_SYSTEM_HOOKS"]]
    and "_ckn_view_hook" in [h.__name__ for h in ns["CC_VIEW_HOOKS"]], "über die Haken-Listen eingehängt (keine Hülle)")
 t0 = time.time()
@@ -69,7 +69,7 @@ ok(ns["cck_scrub"]("token: geheim1234567890") == "token: •••", "Schwärz-F
 j = {"lang": "de", "cid": "t", "acts": []}
 toc, e = ns["ckn_run"](j, {})
 ok(not e and toc.count("\n## ") >= 9 and len(toc) <= ns["CKN_MAX"], "ohne Eingabe: Kapitelverzeichnis (%d Zeichen)" % len(toc))
-ok(j["acts"] and j["acts"][-1].get("ic") == "📚", "Zeile «📚» im Chat")
+ok(j["acts"] and j["acts"][-1].get("ic") == "🔎", "Zeile «🔎» im Chat")
 for q in ("Akku Stromsparen", "GPIO 12", "Kein Kamerabild", "Wo stelle ich die Sirene ein", "Rucksack"):
     r, e = ns["ckn_run"](j, {"query": q})
     ok(not e and "### " in r and len(r) <= ns["CKN_MAX"], "Suche «%s»: %d Zeichen, erster Treffer %s" % (q, len(r), (re.search(r"(?m)^### (.*)$", r) or [None, "-"])[1][:70]))
@@ -84,11 +84,27 @@ r, e = ns["ckn_run"](j, {"chapter": "Fehlerkatalog › CAM_NONE: Kein Kamerabild
 ok(r.startswith("### Fehlerkatalog › CAM_NONE"), "einzelner Abschnitt (%s)" % r[:50])
 r, e = ns["ckn_run"](j, {"chapter": "gibtsnicht-xyz"})
 ok("Kein Kapitel" in r and "## Anleitung" in r and len(r) <= ns["CKN_MAX"], "unbekanntes Kapitel: Hinweis + Verzeichnis")
+# section = the former moveeye_info (same texts, in pages)
+for L_, sec in (("de", "overview"), ("en", "overview"), ("de", "menus"), ("de", "settings"), ("de", "hardware"), ("de", "build"), ("de", "help:alarm"), ("de", "alarm")):
+    ja = {"lang": L_, "cid": "t", "acts": []}
+    r, e = ns["ckn_run"](ja, {"section": sec})
+    full = ns["cci_doc"](L_).get(sec if sec in ns["cci_doc"](L_) else "help:" + sec)[1]
+    pages = [r]; p_ = 2
+    while "weiter mit page=" in pages[-1] and p_ < 60:
+        pages.append(ns["ckn_run"](ja, {"section": sec, "page": p_})[0]); p_ += 1
+    joined = "\n".join(re.sub(r"\n\n\(Seite \d+ von \d+ von «[^»]*»[^)]*\)$", "", x) for x in pages)
+    ok(not e and all(len(x) <= ns["CKN_MAX"] for x in pages) and re.sub(r"\s+", "", joined) == re.sub(r"\s+", "", full),
+       "section «%s» (%s): ganzer Text der früheren Beschreibung in %d Seite(n)" % (sec, L_, len(pages)))
+    ok(ja["acts"] and ja["acts"][-1].get("k") == "info", "section «%s»: Zeile «🔎 Wissen nachgeschlagen» im Chat" % sec)
+r, e = ns["ckn_run"]({"lang": "de", "cid": "t", "acts": []}, {"section": "help:faq"})
+ok("Diesen Abschnitt gibt es nicht" in r, "section «help:faq»: wie früher ohne «Probleme lösen»")
+ok("## Anleitung" in doc and "### Probleme lösen" not in doc and "## Fehlerkatalog" in doc,
+   "Wissen: Abschnitt «Probleme lösen» der Anleitung wie früher nicht dabei (Besitzer-Entscheid CCI_SKIP_HELP), Fehlerkatalog schon")
 # a conversation with the stand-in cloud
 T.SCRIPT["WISSEN"] = [[("text", "Ich schaue nach."), ("tool", "knowledge_search", {"query": "Akku Stromsparen"})], [("text", "Unter Einstellungen › Akku & Strom.")]]
 cl = T.Cloud()
 C.update(lang="de", blinki_cloud_url=cl.url, blinki_cloud_key=T.KEY, blinki_cloud_model="claude-sonnet-5-5", blinki_cloud_fmt="anthropic", tausch_on=False)
-for k_ in [k for k in C if k.startswith("claude_") and k.endswith("_on") and k != "claude_knowledge_on"]:
+for k_ in [k for k in C if k.startswith("claude_") and k.endswith("_on") and k != "claude_info_on"]:
     C[k_] = False
 ns["CC"]["dir"] = os.path.join(os.environ["KI_TMP"], "cc")
 def ask(q):
@@ -103,12 +119,14 @@ ok(j2 and j2["state"] == "done", "Antwort fertig (%s)" % (e2 or (j2 or {}).get("
 rq = [r["body"] for r in cl.reqs[n0:]]
 ok(rq and "knowledge_search" in rq[0].get("system", "") and "FIRST look it up" in rq[0].get("system", ""), "Satz im Systemtext")
 ok(rq and any(t.get("name") == "knowledge_search" for t in rq[0].get("tools") or []), "Werkzeug angeboten")
+ok(rq and not any(t.get("name") == "moveeye_info" for t in rq[0].get("tools") or []) and "moveeye_info" not in rq[0].get("system", ""), "nur EIN Werkzeug: moveeye_info ist aufgegangen")
+ok(rq and ("MoveEye " + V) in rq[0].get("system", ""), "Systemtext nennt die Version")
 res = [b for b in (rq[-1].get("messages") or [])[-1].get("content") or [] if isinstance(b, dict) and b.get("type") == "tool_result"] if len(rq) > 1 else []
 txt = json.dumps(res, ensure_ascii=False)
 ok(res and "Akku & Strom" in txt and not res[0].get("is_error"), "Ergebnis zurück an die Cloud (%d Zeichen)" % len(txt))
-ok(any(a.get("ic") == "📚" for a in j2.get("acts") or []), "Zeile «📚 Wissen nachgeschlagen» im Chat")
+ok(any(a.get("ic") == "🔎" for a in j2.get("acts") or []), "Zeile «🔎 Wissen nachgeschlagen» im Chat")
 ok("Unter Einstellungen" in (j2.get("text") or json.dumps(j2.get("msgs", ""), ensure_ascii=False) or ""), "Antwort nach dem Werkzeug")
-C["claude_knowledge_on"] = False
+C["claude_info_on"] = False
 n0 = len(cl.reqs)
 ask("Hallo")
 b = cl.reqs[n0]["body"] if len(cl.reqs) > n0 else {}
@@ -136,12 +154,13 @@ def teil_b(datei, tmp):
     p, base, op = K.start_mw(datei, tmp, "bcfg", cfg, model=False)
     try:
         api = lambda path, d=None, u="admin", pw=K.PW: K.http_api(op, base, path, d, u, pw)
-        c, r = api("/api/claude/tools", {"action": "set", "key": "claude_knowledge_on", "value": False}, "gast", "gast-pw-123")
+        c, r = api("/api/claude/tools", {"action": "set", "key": "claude_info_on", "value": False}, "gast", "gast-pw-123")
         ok(c == 403, "Gast: Schalter gesperrt (%d)" % c)
         for val in (False, True):
-            c, r = api("/api/claude/tools", {"action": "set", "key": "claude_knowledge_on", "value": val})
-            e = [x for x in (r.get("tools") or {}).get("more") or [] if x.get("key") == "claude_knowledge_on"] if c == 200 else []
-            ok(c == 200 and e and e[0]["on"] is val and e[0]["ic"] == "📚" and e[0]["label"] == "Look up knowledge", "Administrator: Schalter %s (%d)" % (val, c))
+            c, r = api("/api/claude/tools", {"action": "set", "key": "claude_info_on", "value": val})
+            tl = r.get("tools") or {}
+            ok(c == 200 and tl.get("info_on") is val and "ckn_extra" in tl and not any(x.get("key") == "claude_knowledge_on" for x in tl.get("more") or []),
+               "Administrator: Schalter %s (%d), ein Schalter" % (val, c))
     finally:
         p.terminate()
         try:

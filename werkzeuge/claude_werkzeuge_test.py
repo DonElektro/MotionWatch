@@ -234,7 +234,7 @@ exec(compile(src[:i], sys.argv[1], "exec"), ns)
 ok = K.ok
 C, TZ = ns["CFG"], ns["TZ"]
 cl = T.Cloud()
-C.update(lang="de", blinki_cloud_url=cl.url, blinki_cloud_key=T.KEY, blinki_cloud_model="claude-test-1", blinki_cloud_fmt="anthropic", tausch_on=True, claude_cam_on=False, claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=False, claude_log_on=False, claude_alm_on=False, claude_map_on=False, claude_diag_on=False, claude_pack_on=False, claude_show_on=False, claude_form_on=False, claude_term_on=False, claude_knowledge_on=False)
+C.update(lang="de", blinki_cloud_url=cl.url, blinki_cloud_key=T.KEY, blinki_cloud_model="claude-test-1", blinki_cloud_fmt="anthropic", tausch_on=True, claude_cam_on=False, claude_rec_on=False, claude_remind_on=False, claude_radio_on=False, claude_ctl_on=False, claude_log_on=False, claude_alm_on=False, claude_map_on=False, claude_diag_on=False, claude_pack_on=False, claude_show_on=False, claude_form_on=False, claude_term_on=False)
 ns["CC"]["dir"] = os.path.join(os.environ["KI_TMP"], "cc")
 logs = []
 _lg = ns["log_event"]
@@ -447,7 +447,7 @@ C.update(claude_files_on=True, claude_code_on=True, claude_web_on=True, claude_i
 C["blinki_cloud_fmt"] = "openai"; n0 = len(cl.reqs)
 j, e = ask("LISTE im OpenAI-Format")
 b1 = cl.reqs[n0]["body"]
-ok([t["function"]["name"] for t in b1.get("tools") or []] == ["backpack_list", "backpack_read", "backpack_write", "backpack_mkdir", "backpack_move", "backpack_delete", "memory_save", "memory_change", "rule_change", "moveeye_info"], "OpenAI: Ordner-Werkzeuge (+ Regeln / Beschreibung), kein Code")
+ok([t["function"]["name"] for t in b1.get("tools") or []] == ["backpack_list", "backpack_read", "backpack_write", "backpack_mkdir", "backpack_move", "backpack_delete", "knowledge_search", "memory_save", "memory_change", "rule_change"], "OpenAI: Ordner-Werkzeuge (+ Regeln / Beschreibung), kein Code")
 ok(cl.reqs[-1]["body"]["messages"][-1]["role"] == "tool" and "notizen/" in cl.reqs[-1]["body"]["messages"][-1]["content"], "OpenAI: tool_calls → Ergebnis")
 C["blinki_cloud_fmt"] = "anthropic"
 # ---- by voice the same tools

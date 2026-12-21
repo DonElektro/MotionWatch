@@ -709,7 +709,7 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
         const txt = a.op === "search" ? "🌐 " + t("Searched") + ": «" + (a.q || "") + "»" + (a.err ? "" : " · " + (a.n || 0) + " " + t("results"))
           : "🌐 " + t("Page read") + (host ? ": " + host : "");
         b.ab.appendChild(E("div", "cc-xf" + (a.err ? " bad" : ""), txt + (a.err ? " · ⚠ " + t(WERR[a.err] || a.err) : "")));
-      } else if (a.k === "info") { b.ab.appendChild(E("div", "cc-xf", "📖 " + t("MoveEye description read") + (a.title ? ": " + a.title : "")));
+      } else if (a.k === "info") { b.ab.appendChild(E("div", "cc-xf", "🔎 " + t("Knowledge looked up") + (a.title ? ": " + a.title : "")));
       } else if (a.k === "dev") {                          // 639zzzzk_claude_zzz_steuern: camera, recordings, reminders, radio, control (text made by MoveEye)
         const r = E("div", "cc-xf" + (a.ok ? "" : " bad"), (a.ok ? (a.ic || "🔦") + " " : "⚠ " + (a.ic || "") + " ") + String(a.t || "") + (a.msg ? " · " + t(a.msg) : ""));
         if (a.op === "ask_pin" && a.ok) { const pi = E("input"); pi.type = "password"; pi.inputMode = "numeric"; pi.autocomplete = "off"; pi.placeholder = t("Protection PIN"); pi.className = "cc-pin";
@@ -1032,7 +1032,7 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
     if ("mem_on" in T) {                                   // 639zzzzk_claude_z_regeln: rules and memories, the MoveEye description
       tg("claude_mem_on", T.mem_on && T.files_on, "📏 " + t("Rules and memories"), T.files_on ? t("Claude gets your rules («📏 Regeln») and memories («🧠 Erinnerungen») in the folder «🤖 Claude» with every message. «Remember …» saves a new memory; changing a rule or memory only after your phrase.")
         + " · " + (T.mem_n || 0) + " " + t("files") + ", " + Math.round((T.mem_used || 0) / 100) / 10 + " / " + Math.round((T.mem_max || 20000) / 1000) + " KB " + t("sent with every message") : t("Needs the folder «🤖 Claude»."), !T.files_on);
-      tg("claude_info_on", T.info_on, "📖 " + t("MoveEye description"), t("For questions about MoveEye, Claude reads the description of this version (menus, functions, settings, hardware, building) - without your data."));
+      tg("claude_info_on", T.info_on, "🔎 " + t("Look up knowledge"), t("Claude looks things up in «MoveEye-Wissen»: all features, the menus, the manual, what is new, hardware and pins, the error catalogue – made from this version, without keys or passwords. Only when needed, at most about 8000 characters each time.") + (T.ckn_extra ? " " + T.ckn_extra : ""));   // 21.12.2026: «📖 MoveEye description» + knowledge = one tool (639zzzzk_claude_zzzzzzzzzz_nachschlagen)
     }
     (T.more || []).forEach(x => { tg(x.key, x.on, x.ic + " " + t(x.label), t(x.note) + (x.extra ? " " + x.extra : ""), x.dis).dataset.ccs = x.key;   // 639zzzzk_claude_zzz_steuern
       if (x.href) { const a = E("a", "", t(x.link) + " ›"); a.href = x.href; const d = E("div", "mut"); d.appendChild(a); box.appendChild(d); } });

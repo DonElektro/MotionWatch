@@ -32,8 +32,9 @@ Features
     dem Bild, Zoom folgt dem Zeiger (gemerkt; quer füllt das Bild die Breite). Gästeseite in der Hülle ohne Einblenden (iPad).
     Stille Fehler aufgeräumt: rund 60 wichtige Stellen (Servo/Kopf, Simulator, Tunnel, Alarm/Schutz, Push, Aufnahme, Kamera,
     Akku, Updates, Einstellungen) schreiben einen Fehler jetzt gedrosselt ins Protokoll (log_quiet: einmal pro Ort, dann höchstens alle 10 min).
-    Chatten mit Claude: Werkzeug «📚 Wissen nachschlagen» – Claude schlägt in «MoveEye-Wissen» nach (aus dieser Version erzeugt:
-    alle Funktionen, Menüs Webseite und Pi-Fenster, Anleitung, Neuerungen, Hardware und Pins, Bau, Fehlerkatalog; ab Werk an).
+    Chatten mit Claude: Werkzeug «🔎 Wissen nachschlagen» – Claude schlägt in «MoveEye-Wissen» nach (aus dieser Version erzeugt:
+    alle Funktionen, Menüs Webseite und Pi-Fenster, Anleitung, Neuerungen, Hardware und Pins, Bau, Fehlerkatalog; ab Werk an); die
+    frühere «📖 MoveEye-Beschreibung» (moveeye_info) ist darin aufgegangen (gleicher Schalter, Inhalt bleibt).
   * 5.17.0: Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt
     und Blinkmuster
   * 5.16.0: Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf
@@ -300,7 +301,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "0030c3cb567d0d48651586282636e9a475405a26d0c3d4921967587e4cc622f2"
+ZD_SHA256 = "ae90c689bed13c160d28714e6b18c155ad7ebb8639caebbcdbebf0f9c66712bf"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -100463,8 +100464,8 @@ zd_exec(CLAUDE_WISSEN_PY, '639zzzzk_claude_zzzzzzzzz_wissen.py')
 
 
 
-_CKN_KEYS = {"claude_knowledge_on": True}
-USER_SETTINGS_DENY.update(_CKN_KEYS); APPKEY_DENY_KEYS.update(_CKN_KEYS); LOCK_DENY_KEYS.update(_CKN_KEYS)
+
+
 
 CLAUDE_NACHSCHLAGEN_PY = _zd('639zzzzk_claude_zzzzzzzzzz_nachschlagen/CLAUDE_NACHSCHLAGEN_PY', "")
 zd_exec(CLAUDE_NACHSCHLAGEN_PY, '639zzzzk_claude_zzzzzzzzzz_nachschlagen.py')

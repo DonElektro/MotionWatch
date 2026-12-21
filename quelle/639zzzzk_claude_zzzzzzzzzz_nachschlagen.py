@@ -1,12 +1,12 @@
-#@ MoveEye – Teil 639zzzzk_claude_zzzzzzzzzz_nachschlagen: «Chatten mit Claude» – «MoveEye-Wissen» (eine Markdown-Datei in Kapiteln, zur Laufzeit aus den Daten der laufenden Version erzeugt: alle Funktionen, Menüs Webseite und Pi-Fenster, Anleitung, Neuerungen, Hardware und Pins, Bau, Fehlerkatalog; geschwärzt) und das Werkzeug «📚 Wissen nachschlagen» (knowledge_search: Kapitelverzeichnis, Suche, Kapitel seitenweise, höchstens ~8000 Zeichen pro Aufruf). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639zzzzk_claude_zzzzzzzzzz_nachschlagen: «Chatten mit Claude» – «MoveEye-Wissen» (eine Markdown-Datei in Kapiteln, zur Laufzeit aus den Daten der laufenden Version erzeugt: alle Funktionen, Menüs Webseite und Pi-Fenster, Anleitung, Neuerungen, Hardware und Pins, Bau, Fehlerkatalog; geschwärzt) und das Werkzeug «🔎 Wissen nachschlagen» (knowledge_search: Kapitelverzeichnis, Suche, Kapitel seitenweise, höchstens ~8000 Zeichen pro Aufruf). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: blinki, programm
 #@ Einstieg: ckn_doc() (die Wissensdatei als Markdown), ckn_sections(), ckn_search(), ckn_run(), _ckn_sys_hook (CC_SYSTEM_HOOKS),
 #@    _ckn_view_hook (CC_VIEW_HOOKS), CKN_HOOK (CC_TOOL_HOOKS)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/claude_nachschlagen_test.py, werkzeuge/schliessen_alle_test.py, ckn_selftest
-#@ Entscheide: Claude im MoveEye-Chat soll MoveEye in- und auswendig kennen: Wissensdatei aus vorhandenen Quellen, Werkzeug «📚 Wissen
-#@    nachschlagen» ab Werk an (Auftrag des Besitzers 21.12.2026, freigegeben)
+#@ Tests: werkzeuge/claude_nachschlagen_test.py, werkzeuge/claude_regeln_test.py, werkzeuge/schliessen_alle_test.py, ckn_selftest
+#@ Entscheide: Claude im MoveEye-Chat soll MoveEye in- und auswendig kennen: Wissensdatei aus vorhandenen Quellen, Werkzeug «🔎 Wissen
+#@    nachschlagen» ab Werk an (Auftrag des Besitzers 21.12.2026, freigegeben); moveeye_info darin aufgegangen, ein Schalter claude_info_on (Besitzer 21.12.2026 «1a2ja»)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (21.12.2026, freigegeben): «Claude» im MoveEye-Chat soll MoveEye in- und auswendig kennen.
 #  Wissensdatei  «MoveEye-Wissen», Markdown in Kapiteln («## …», Abschnitte «### …»). Erzeugt ZUR LAUFZEIT aus den Daten der laufenden
@@ -17,7 +17,8 @@
 #                                   Einstellungen und Unterseiten aus MS_PAGES (639zzzg, = ui_gemeinsam.json «einstellungen») mit den
 #                                   Karten, ihren Beschreibungen und den Einstellungen (TOGGLES / SLIDERS / TEXTS, MZ_ITEMS, Schlüssel)
 #                  Pi-Fenster       Einstellungs-Gruppen TK_GROUPS (_cci_settings)
-#                  Anleitung        HELP_PAGE, deutscher Teil, alle Abschnitte (auch «Probleme lösen»)
+#                  Anleitung        HELP_PAGE, deutscher Teil, alle Abschnitte ausser «Probleme lösen» (faq: früherer Entscheid des
+#                                   Besitzers, CCI_SKIP_HELP in 639zzzzk_claude_z_regeln – Fehlerhilfe kommt aus dem Fehlerkatalog)
 #                  Neuerungen       Änderungsliste (Kopf der Programmdatei über zd_source(), neueste zuerst, CKN_NEWS Versionen, gekürzt)
 #                  Hardware / Pins  gpio_belegt(), Hardware-Einstellungen (Adressen, Kanäle – keine Zugangsdaten), Abschnitt «## Hardware»
 #                                   aus CLAUDE.md (nur wenn eine Entwickler-Kopie / der Programm-Ordner sie hat, cck_root), Masse und
@@ -27,21 +28,16 @@
 #                Hex-Ketten, private claude.ai-Links).
 #  Werkzeug      knowledge_search (Haken-Liste CC_TOOL_HOOKS, Teil 639zzzzk_claude_werkzeuge): ohne Eingabe das Kapitelverzeichnis;
 #                query = Suchbegriffe (Abschnitte nach Treffern, die besten zuerst); chapter = Kapitel oder Abschnitt (Kapitel seitenweise,
-#                page). Höchstens CKN_MAX Zeichen pro Aufruf. Schalter claude_knowledge_on (ab Werk AN, nur Administrator) unter
+#                page; section = die frühere MoveEye-Beschreibung cci_doc in der Sprache des Benutzers). Höchstens CKN_MAX Zeichen pro Aufruf.
+#                Schalter claude_info_on (der frühere «📖 MoveEye-Beschreibung», ab Werk AN, nur Administrator) unter
 #                «⚙️ Werkzeuge»; ein Satz im Systemtext (CC_SYSTEM_HOOKS): bei Fragen zu MoveEye zuerst nachschlagen. Nur lesen, keine
 #                Gerätedaten (ausser den Pins / Adressen der Hardware-Einstellungen), keine Einstellungswerte sonst.
-#  Verhältnis    Das ältere Werkzeug moveeye_info (Teil 639zzzzk_claude_z_regeln) bleibt (nichts entfernen); seine Erzeuger werden hier
-#                wiederverwendet.
+#  Zusammengelegt (Besitzer 21.12.2026, «1a2ja»): das ältere Werkzeug moveeye_info (Teil 639zzzzk_claude_z_regeln) ist in diesem
+#                aufgegangen – seine Abschnitte über section (gleiche Texte, seitenweise), sein Schalter claude_info_on, Symbol 🔎.
+#                «Probleme lösen» (faq) fehlt wie bisher überall (CCI_SKIP_HELP, früherer Entscheid des Besitzers); der Fehlerkatalog ist dabei.
 # Test: werkzeuge/claude_nachschlagen_test.py (im eigenen Prozess, ohne Cloud).
 # ----------------------------------------------------------------------------
-_CKN_KEYS = {"claude_knowledge_on": True}
-USER_SETTINGS_DENY.update(_CKN_KEYS); APPKEY_DENY_KEYS.update(_CKN_KEYS); LOCK_DENY_KEYS.update(_CKN_KEYS)
-
 CLAUDE_NACHSCHLAGEN_PY = r'''import unicodedata as _cknud
-for _k, _v in _CKN_KEYS.items():
-    CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v)
-    if "FACTORY_CFG" in globals():
-        FACTORY_CFG.setdefault(_k, _v)
 CKN_MAX = 8000                  # characters given to Claude per call at most
 CKN_NEWS = 40                   # versions of the change list (newest first)
 CKN_NEWS_CHARS = 700            # characters of one version in the change list
@@ -50,17 +46,21 @@ CKN_MORE = 12                   # further hits named by title only
 CKN = {"lock": threading.Lock(), "doc": None, "ver": None, "secs": None, "t": 0.0, "ms": 0}
 CKN_TITLE = "MoveEye-Wissen"
 CKN_TOOL = ("knowledge_search",
-            "Look things up in «MoveEye-Wissen», the knowledge file of MoveEye (the camera guard on a Raspberry Pi this chat runs in), "
-            "made from this very version: all features, the menus of the web page and the Pi window (where each setting is), the "
-            "manual, what is new, hardware and GPIO pins, building and wiring, the error catalogue. Without input: the list of chapters. "
-            "query: search words (German works best, e.g. «Akku Stromsparen» or «GPIO 12»), gives the best matching sections. "
-            "chapter: a chapter or section name from the list (a long chapter comes in pages: page 1, 2 …). At most about %d "
-            "characters per call. German text." % CKN_MAX,
+            "Look things up about MoveEye (the camera guard on a Raspberry Pi this chat runs in), made from this very version. Call it "
+            "only for questions about MoveEye, not for other topics. Two sources: "
+            "(1) «MoveEye-Wissen», the knowledge file (German): all features, the menus of the web page and the Pi window (where each "
+            "setting is), the manual, what is new, hardware and GPIO pins, building and wiring, the error catalogue. Without input: the "
+            "list of chapters. query: search words (German works best, e.g. «Akku Stromsparen» or «GPIO 12») gives the best matching "
+            "sections. chapter: a chapter or section name from the list. "
+            "(2) section: the description of MoveEye in the user's language (German or English): «overview» (what MoveEye is and the "
+            "list of sections), «menus», «settings», «hardware», «build» or «help:<id>» (a part of the manual, e.g. «help:alarm»). "
+            "Long texts come in pages (page 1, 2 …), at most about %d characters per call." % CKN_MAX,
             {"query": {"type": "string", "maxLength": 200}, "chapter": {"type": "string", "maxLength": 120},
-             "page": {"type": "integer", "minimum": 1, "maximum": 200}}, [])
-CKN_SYS = (" For every question about MoveEye itself (features, where something is in the menus, settings, manual, what is new, hardware, "
-           "pins, building, error messages) FIRST look it up with knowledge_search - do not guess; then answer in the user's language and "
-           "name the menu path.")
+             "section": {"type": "string", "maxLength": 60}, "page": {"type": "integer", "minimum": 1, "maximum": 200}}, [])
+CKN_SYS = (" This chat runs inside MoveEye %s (a camera guard on a Raspberry Pi for camping, house and garden). For every question about "
+           "MoveEye itself (operation, features, where something is in the menus, settings, manual, what is new, hardware, pins, building, "
+           "error messages) FIRST look it up with the tool knowledge_search - do not guess; then answer in the user's language and name "
+           "the menu path.")
 CKN_PAGES = (("settings", "Einstellungen", "/settings"), ("protect", "Schutz", "/protect"), ("history", "Verlauf", "/history"),
              ("cams", "Kameras", "/cams"), ("sim", "Simulator", "/sim"))
 CKN_HW_KEYS = ("servo_driver", "pca_address", "pca_pan_ch", "pca_tilt_ch", "light_white_out", "light_ir_out", "charge_led_on", "charge_led_gpio",
@@ -68,7 +68,8 @@ CKN_HW_KEYS = ("servo_driver", "pca_address", "pca_pan_ch", "pca_tilt_ch", "ligh
 
 
 def ckn_on():
-    return bool(CFG.get("claude_knowledge_on", True))
+    """one switch for the description and the knowledge: claude_info_on (639zzzzk_claude_z_regeln, «⚙️ Werkzeuge» and Settings › Claude)"""
+    return bool(CFG.get("claude_info_on", True))
 
 
 def ckn_fold(s):
@@ -474,6 +475,9 @@ def ckn_run(j, args, fmt=None):
     except (TypeError, ValueError):
         page = 1
     L = j.get("lang") if isinstance(j, dict) else None
+    sec = str(args.get("section") or "").strip().strip("`").lower()[:60]
+    if sec and "cci_doc" in globals():
+        return _ckn_section(j, sec, page)
     if ch:
         out = ckn_chapter(ch, page)
         what = ch
@@ -487,11 +491,28 @@ def ckn_run(j, args, fmt=None):
     if isinstance(j, dict):
         lab = trf("Knowledge looked up: «{q}»", L, q=what[:60]) if what else tr("Knowledge: list of chapters", L)
         if "ccs_act" in globals():
-            ccs_act(j, "📚", "know", lab, True, "", "looked up knowledge «%s»" % what[:60])
+            ccs_act(j, "🔎", "know", lab, True, "", "looked up knowledge «%s»" % what[:60])
         else:
-            ccf_act(j, k="dev", ic="📚", op="know", t=lab, ok=True, msg="", en=lab)
+            ccf_act(j, k="dev", ic="🔎", op="know", t=lab, ok=True, msg="", en=lab)
     log_event("web", "Chat with Claude: knowledge looked up (%s)" % (what[:60] or "chapters"))
     return out, False
+
+
+def _ckn_section(j, sec, page):
+    """section = the description of MoveEye in the user's language (before 21.12.2026 the tool moveeye_info): overview, menus, settings,
+    hardware, build, help:<id> - the same texts, in pages of CKN_MAX"""
+    d = cci_doc(j.get("lang") if isinstance(j, dict) else None)
+    if not sec.startswith("help:") and ("help:" + sec) in d and sec not in d:
+        sec = "help:" + sec
+    hit = d.get(sec)
+    if hit is None:
+        title, txt = d["overview"][0], CCI_TXT[cci_lang(j.get("lang") if isinstance(j, dict) else None)]["unknown"] + "\n\n" + d["overview"][1]
+    else:
+        title, txt = hit
+    if isinstance(j, dict):
+        ccf_act(j, k="info", title=title[:80], sec=sec[:40] if hit is not None else "overview")
+    log_event("web", "Chat with Claude: MoveEye description read (%s)" % (sec[:40] if hit is not None else "overview"))
+    return _ckn_pages(txt, page, title), False
 
 
 CKN_HOOK = {"tool": CKN_TOOL, "on": ckn_on, "run": ckn_run}
@@ -500,24 +521,22 @@ CC_TOOL_HOOKS.append(CKN_HOOK)                               # Haken-Liste (639z
 
 # CC_SYSTEM_HOOKS (639zzzzk_claude_chat): one sentence - look it up first
 def _ckn_sys_hook(j):                                          # + 639zzzzk_claude_zzzzzzzzzz_nachschlagen
-    return CKN_SYS if ckn_on() and "knowledge_search" not in j["system"] else ""
+    return CKN_SYS % APP_VERSION if ckn_on() and "knowledge_search" not in j["system"] else ""
 
 
 CC_SYSTEM_HOOKS.append(_ckn_sys_hook)
 
 
-# CC_VIEW_HOOKS (639zzzzk_claude_werkzeuge): the switch under ⚙️ Tools (size only when the file is made - opening the page makes nothing)
+# CC_VIEW_HOOKS (639zzzzk_claude_werkzeuge): the size of the knowledge file for the switch «🔎 Look up knowledge» (claude_info_on, its row on
+# the chat page, 639zzzzk_claude_chat_seite) - opening the page makes nothing
 def _ckn_view_hook(v):                                         # + 639zzzzk_claude_zzzzzzzzzz_nachschlagen
     L = norm_lang(CFG.get("lang"))
     d = CKN.get("doc")
-    ex = trf("Knowledge file {v}: {n} characters, at most {m} per look-up", L, v=APP_VERSION, n=len(d), m=CKN_MAX) if d else \
+    v["ckn_extra"] = trf("Knowledge file {v}: {n} characters, at most {m} per look-up", L, v=APP_VERSION, n=len(d), m=CKN_MAX) if d else \
         tr("The knowledge file is made at the first look-up (from the data of this version).", L)
-    v.setdefault("more", []).append({"key": "claude_knowledge_on", "on": ckn_on(), "dis": False, "ic": "📚", "label": "Look up knowledge",
-                                     "note": CKN_NOTE, "extra": ex})
 
 
 CC_VIEW_HOOKS.append(_ckn_view_hook)
-CCF_SET.update({k: ("bool",) for k in _CKN_KEYS})
 CKN_NOTE = ("Claude looks things up in «MoveEye-Wissen»: all features, the menus, the manual, what is new, hardware and pins, the error "
             "catalogue – made from this version, without keys or passwords. Only when needed, at most about 8000 characters each time.")
 
@@ -543,36 +562,44 @@ CKN_TX = {
         "La datoteca da savida vegn fatga a la emprima consultaziun (da las datas da questa versiun)."),
     "Knowledge looked up: «{q}»": ("Wissen nachgeschlagen: «{q}»", "Connaissances consultées : «{q}»", "Conoscenze consultate: «{q}»",
                                    "Savida consultada: «{q}»"),
+    "Knowledge looked up": ("Wissen nachgeschlagen", "Connaissances consultées", "Conoscenze consultate", "Savida consultada"),
     "Knowledge: list of chapters": ("Wissen: Kapitelverzeichnis", "Connaissances : liste des chapitres", "Conoscenze: elenco dei capitoli",
                                     "Savida: register dals chapitels"),
 }
 hx_register(CKN_TX)
 _CC_DE.update({_k: DE.get(_k, _k) for _k in CKN_TX})
 
-# ---- manual: «📚 Wissen nachschlagen» in the list of the tools ----------------------------------------------------------------------
+# ---- manual: «🔎 Wissen nachschlagen» in the list of the tools ----------------------------------------------------------------------
 _HELP_CKN = {
-    "de": ('<li id="ckn-help"><b>📚 Wissen nachschlagen</b> (ab Werk an): Claude kennt MoveEye aus der Wissensdatei «MoveEye-Wissen», die '
+    "de": ('<li id="ckn-help"><b>🔎 Wissen nachschlagen</b> (ab Werk an): Claude kennt MoveEye aus der Wissensdatei «MoveEye-Wissen», die '
            'MoveEye aus den Daten der laufenden Version selbst erzeugt – alle Funktionen, die Menüs der Webseite und des Pi-Fensters (wo welche '
            'Einstellung steht), die Anleitung, die Neuerungen, Hardware und Pins, Bau und Verkabelung und den Fehlerkatalog, ohne Schlüssel und '
            'Passwörter. Bei Fragen zu MoveEye schlägt Claude dort zuerst nach (Suchwörter oder ein Kapitel, jedes Mal höchstens etwa 8000 '
-           'Zeichen) und nennt dir den Weg im Menü. Im Chat steht dann «📚 Wissen nachgeschlagen». Ausschalten unter «⚙️ Werkzeuge».</li>'),
-    "en": ('<li id="ckn-help"><b>📚 Look up knowledge</b> (on by default): Claude knows MoveEye from the knowledge file «MoveEye-Wissen» that '
+           'Zeichen) und nennt dir den Weg im Menü. Im Chat steht dann «🔎 Wissen nachgeschlagen». Darin aufgegangen ist die frühere «MoveEye-Beschreibung» (Werkzeug moveeye_info: '
+           'Übersicht, Bedienung und Menüs, Einstellungen, Hardware, Bau, Teile der Anleitung – auf Deutsch oder Englisch). Ausschalten unter '
+           '«⚙️ Werkzeuge» oder Einstellungen › Fragen &amp; Assistenten › Claude.</li>'),
+    "en": ('<li id="ckn-help"><b>🔎 Look up knowledge</b> (on by default): Claude knows MoveEye from the knowledge file «MoveEye-Wissen» that '
            'MoveEye makes itself from the data of the running version – all features, the menus of the web page and the Pi window (where each '
            'setting is), the manual, what is new, hardware and pins, building and wiring and the error catalogue, without keys or passwords. For '
            'questions about MoveEye Claude looks it up there first (search words or a chapter, at most about 8000 characters each time) and tells '
-           'you the way in the menu. The chat then shows «📚 Knowledge looked up». Switch it off under «⚙️ Tools».</li>'),
-    "fr": ('<li id="ckn-help"><b>📚 Consulter les connaissances</b> (activé) : Claude connaît MoveEye grâce au fichier «MoveEye-Wissen», que MoveEye '
+           'you the way in the menu. The chat then shows «🔎 Knowledge looked up». The former «MoveEye description» (tool moveeye_info: overview, operation and menus, '
+           'settings, hardware, building, parts of the manual – in German or English) is part of it now. Switch it off under «⚙️ Tools» or '
+           'Settings › Questions &amp; assistants › Claude.</li>'),
+    "fr": ('<li id="ckn-help"><b>🔎 Consulter les connaissances</b> (activé) : Claude connaît MoveEye grâce au fichier «MoveEye-Wissen», que MoveEye '
            'crée lui-même à partir de la version en cours – fonctions, menus du site et de la fenêtre du Pi, mode d’emploi, nouveautés, matériel et '
            'broches, montage et câblage, catalogue d’erreurs, sans clés ni mots de passe. Pour les questions sur MoveEye, Claude y regarde d’abord '
-           '(au plus environ 8000 caractères à chaque fois). Désactiver sous «⚙️ Outils».</li>'),
-    "it": ('<li id="ckn-help"><b>📚 Consultare le conoscenze</b> (attivo): Claude conosce MoveEye grazie al file «MoveEye-Wissen», che MoveEye crea '
+           '(au plus environ 8000 caractères à chaque fois). Remplace l’ancienne «Description de MoveEye» (outil moveeye_info), dont le contenu est repris. '
+           'Désactiver sous «⚙️ Outils».</li>'),
+    "it": ('<li id="ckn-help"><b>🔎 Consultare le conoscenze</b> (attivo): Claude conosce MoveEye grazie al file «MoveEye-Wissen», che MoveEye crea '
            'da sé dai dati della versione in uso – funzioni, menu del sito e della finestra del Pi, istruzioni, novità, hardware e pin, montaggio e '
            'cablaggio, catalogo degli errori, senza chiavi né password. Per le domande su MoveEye Claude guarda prima lì (al massimo circa 8000 '
-           'caratteri ogni volta). Disattivare in «⚙️ Strumenti».</li>'),
-    "rm": ('<li id="ckn-help"><b>📚 Consultar la savida</b> (activà): Claude enconuscha MoveEye da la datoteca «MoveEye-Wissen», che MoveEye fa sez '
+           'caratteri ogni volta). Sostituisce la precedente «Descrizione di MoveEye» (strumento moveeye_info), il cui contenuto '
+           'è ripreso. Disattivare in «⚙️ Strumenti».</li>'),
+    "rm": ('<li id="ckn-help"><b>🔎 Consultar la savida</b> (activà): Claude enconuscha MoveEye da la datoteca «MoveEye-Wissen», che MoveEye fa sez '
            'da las datas da la versiun actuala – funcziuns, menus da la pagina e da la fanestra dal Pi, instrucziun, novitads, hardware e pins, '
            'construcziun e cabels, catalog dals sbagls, senza clavs e pleds-clav. Per dumondas davart MoveEye guarda Claude l’emprim là (al pli var '
-           '8000 caracters mintga giada). Deactivar sut «⚙️ Utensils».</li>'),
+           '8000 caracters mintga giada). Remplazza la pli veglia «Descripziun da MoveEye» (utensil moveeye_info), ses cuntegn è '
+           'integrà. Deactivar sut «⚙️ Utensils».</li>'),
 }
 
 
@@ -595,21 +622,21 @@ for _L in ("fr", "it", "rm"):
 def ckn_selftest():
     assert all(DE.get(k) and all(TRX[L].get(k) for L in ("fr", "it", "rm")) for k in CKN_TX), "texts in 5 languages"
     assert not any("ß" in x for v in CKN_TX.values() for x in v) and not any("ß" in v for v in _HELP_CKN.values()), "Swiss German: no ß"
-    assert DEFAULTS.get("claude_knowledge_on") is True, "on by default"
-    assert all(k in USER_SETTINGS_DENY and k in APPKEY_DENY_KEYS and k in LOCK_DENY_KEYS for k in _CKN_KEYS), "only the administrator"
-    assert CCF_SET.get("claude_knowledge_on") == ("bool",), "switch under ⚙️ Tools"
+    assert DEFAULTS.get("claude_info_on") is True, "on by default (one switch with the former description)"
+    assert "claude_info_on" in USER_SETTINGS_DENY and "claude_info_on" in APPKEY_DENY_KEYS, "only the administrator"
+    assert CCF_SET.get("claude_info_on") == ("bool",), "switch under ⚙️ Tools"
     assert CKN_HOOK in CC_TOOL_HOOKS and _ckn_sys_hook in CC_SYSTEM_HOOKS and _ckn_view_hook in CC_VIEW_HOOKS, "hook lists"
-    keep = CFG.get("claude_knowledge_on")
+    keep = CFG.get("claude_info_on")
     try:
-        CFG["claude_knowledge_on"] = True
+        CFG["claude_info_on"] = True
         names = [t.get("name") for t in ccf_tool_defs("anthropic")]
-        assert "knowledge_search" in names, names
+        assert "knowledge_search" in names and "moveeye_info" not in names, names
         assert any((t.get("function") or {}).get("name") == "knowledge_search" for t in ccf_tool_defs("openai")), "OpenAI format"
-        CFG["claude_knowledge_on"] = False
+        CFG["claude_info_on"] = False
         assert "knowledge_search" not in [t.get("name") for t in ccf_tool_defs("anthropic")], "off: not offered"
         assert ccf_run_tool({"lang": "de", "cid": "st"}, "knowledge_search", {}, "anthropic")[1] is True, "off: refused"
     finally:
-        CFG["claude_knowledge_on"] = keep
+        CFG["claude_info_on"] = keep
     doc = ckn_doc()
     for ch in ("## Überblick", "## Funktionen (alle ", "## Menü Webseite: Leiste und Mehr", "## Menü Webseite: Einstellungen und Unterseiten",
                "## Menü Pi-Fenster", "## Anleitung", "## Neuerungen", "## Hardware und Pins", "## Bau und Verkabelung", "## Fehlerkatalog"):
@@ -632,12 +659,16 @@ def ckn_selftest():
     assert "knowledge_search" in _ckn_sys_hook(j), "system text"
     v = {}
     _ckn_view_hook(v)
-    assert v["more"][0]["key"] == "claude_knowledge_on" and str(len(doc)) in v["more"][0]["extra"], v
+    assert str(len(doc)) in v["ckn_extra"], v
+    ov, _e = ckn_run({"lang": "en", "cid": "st", "acts": []}, {"section": "overview"})
+    assert ov.startswith("# MoveEye " + APP_VERSION) and "knowledge_search" in ov, ov[:200]
+    mn, _e = ckn_run({"lang": "de", "cid": "st", "acts": []}, {"section": "alarm"})
+    assert len(mn) <= CKN_MAX and "Schutz" in mn, mn[:200]
     assert 'id="ckn-help"' in HELP_PAGE and all('id="ckn-help"' in (HELP_X.get(L) or 'id="ckn-help"') for L in ("fr", "it", "rm")), "manual"
     return "knowledge file %s: %d characters in %d sections (%d ms), tool knowledge_search, switch on by default, texts, manual" % (
         APP_VERSION, len(doc), len(ckn_sections()), CKN["ms"])
 
 
-SELFTEST_EXTRA.append(("Chat with Claude: «MoveEye-Wissen» and «📚 Look up knowledge» (639zzzzk_claude_zzzzzzzzzz_nachschlagen)", ckn_selftest))
+SELFTEST_EXTRA.append(("Chat with Claude: «MoveEye-Wissen» and «🔎 Look up knowledge» (639zzzzk_claude_zzzzzzzzzz_nachschlagen)", ckn_selftest))
 '''
 zd_exec(CLAUDE_NACHSCHLAGEN_PY, '639zzzzk_claude_zzzzzzzzzz_nachschlagen.py')
