@@ -22,6 +22,8 @@ extends SceneTree
 ##  11. Reifenspuren: nur aus der Nähe gezeichnet (SPUR_SICHT ≤ 15 m), schwach (kein heller Kiesweg).
 ##  12. (21.12.2026) Fels am Eingang dunkler (wie der Hang) und rauer; beim Roboter-Steuern auch Kompass, «Nicht im Bild von
 ##      MoveEye» und «Hund steuern» ausgeblendet, danach wie vorher.
+##  13. (Besitzer 21.12.2026 08:53) beim Roboter-Steuern auch die Uhr «◷ 10:30» und Blinki (links, mit Sprechblase) weg,
+##      danach wieder wie vorher.
 ## Ende: «Höhle-Labor-Test OK» oder «SCRIPT ERROR: Höhle-Labor-Test: …» (Exit-Code 0 / 1).
 
 const Bt = preload("res://scripts/bergtal.gd")
@@ -166,6 +168,10 @@ func _anzeigen(p) -> Dictionary:
 		d["auge"] = (p.begleiter.auge as Control).visible
 	if p.get("hund") != null and p.hund.get("_bar") != null:
 		d["hund"] = (p.hund._bar as Control).visible
+	if p.get("sachen") != null and p.sachen.get("_uhr") != null:
+		d["uhr"] = (p.sachen._uhr as Control).visible
+	if p.get("begleiter") != null and p.begleiter.get("blinki") != null:
+		d["blinki"] = (p.begleiter.blinki as Control).visible
 	return d
 
 
@@ -308,7 +314,10 @@ func _run() -> void:
 	ok("Leiste oben («Erkunden») ausgeblendet", not ex.visible)
 	ok("Stick «Mover fahren» ausgeblendet", pad == null or not pad.visible)
 	var jetzt := _anzeigen(p)
-	ok("Kompass, «Nicht im Bild», «Hund steuern» ausgeblendet (%s)" % str(jetzt), not jetzt.values().has(true) and jetzt.size() >= 2)
+	ok("Kompass, «Nicht im Bild», «Hund steuern», Uhr, Blinki ausgeblendet (%s)" % str(jetzt), not jetzt.values().has(true) and jetzt.size() >= 2)
+	ok("13. Blinkis Sprechblase weg", p.get("begleiter") == null or not (p.begleiter._bl_box as Control).visible)
+	ok("13. Uhr «◷» und Blinki geprüft (Blinki vorher da: %s, Uhr vorher: %s)" % [str(vorher.get("blinki")), str(vorher.get("uhr"))],
+			jetzt.has("uhr") and jetzt.has("blinki") and bool(vorher.get("blinki", false)) == bool(main.get("ex_blinki")))
 	ok("Roboter-Leiste sichtbar mit Regler 1 … 10", hl._hud != null and hl._hud.visible and hl._w.has("tempo") and (hl._w["tempo"] as HSlider).min_value == 1.0 \
 			and (hl._w["tempo"] as HSlider).max_value == 10.0 and (hl._w["tempo"] as HSlider).is_visible_in_tree())
 	hl.test_touch = 1
@@ -372,7 +381,7 @@ func _run() -> void:
 	ok("danach: Leiste oben wieder da", ex.visible)
 	ok("danach: Stick «Mover fahren» wie vorher", pad == null or pad.visible == bool(main.mover_on))
 	var nachher := _anzeigen(p)
-	ok("danach: Kompass, «Nicht im Bild», «Hund steuern» wie vorher (%s / %s)" % [str(vorher), str(nachher)], nachher == vorher and vorher.values().has(true))
+	ok("danach: Kompass, «Nicht im Bild», «Hund steuern», Uhr, Blinki wie vorher (%s / %s)" % [str(vorher), str(nachher)], nachher == vorher and vorher.values().has(true))
 	await wait(1.0)
 	ok("Kamera wieder bei der Figur (%.1f m)" % cam.global_position.distance_to(p.actor.global_position), cam.global_position.distance_to(p.actor.global_position) < 12.0)
 	# 8. out again

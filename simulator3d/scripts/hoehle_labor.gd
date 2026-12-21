@@ -26,7 +26,8 @@ extends Node
 ## solange die Figur drin ist (sonst stünde, wer oben auf dem Plateau geht, plötzlich in der Halle).
 ##   * Besitzer 21.12.2026: draussen fährt der Roboter schneller (ab Werk 10 ×, Regler «Tempo draussen» 1 × … 10 × in der
 ##     Roboter-Leiste; im Labor immer 1 ×, hoehle_roboter.gd); solange er gesteuert wird, sind die Leiste oben und der Stick
-##     «Mover fahren» ausgeblendet (explore_person.gd leisten_haken; auf Touch bleibt der Stick: er lenkt den Roboter);
+##     «Mover fahren» ausgeblendet (explore_person.gd leisten_haken; auf Touch bleibt der Stick: er lenkt den Roboter); ebenso
+##     Kompass, «Nicht im Bild», «Hund steuern», die Uhr «◷» und Blinki links (Besitzer 08:53) - es bleiben Roboter-Leiste und «Camp»;
 ##     die Reifenspuren sind nur noch ein feines Detail (von weit nicht zu sehen).
 ## Für Tests: control({"do": "info | hin | stein | wahl (modell, gang) | los | fahren (v, r) | tempo (f) | zurueck"}) dieses Knotens
 ## (main.explore.get_node("hoehle_labor")); Test: werkzeuge/hoehle_labor_test.gd.
@@ -971,7 +972,8 @@ func _aktion(id: String) -> bool:
 
 func _leisten(was: String) -> bool:
 	"""Besitzer 21.12.2026 «Ausblenden»: solange der Roboter gesteuert wird (Flug, Auswahl, Fahren) sind die Leiste oben, der
-	Stick «Mover fahren», der Kompass, «Nicht im Bild von MoveEye» und «Hund steuern» weg - nur die Roboter-Leiste bleibt. Ausnahme: auf Handy / iPad (Touch) bleibt der grüne Stick,
+	Stick «Mover fahren», der Kompass, «Nicht im Bild von MoveEye», «Hund steuern», die Uhr «◷» und Blinki (links, 08:53) weg - nur
+	die Roboter-Leiste und «Camp» bleiben. Ausnahme: auf Handy / iPad (Touch) bleibt der grüne Stick,
 	er lenkt dort den Roboter (ohne ihn ginge Fahren nicht)"""
 	if modus == "":
 		return false

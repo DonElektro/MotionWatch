@@ -687,7 +687,7 @@ func _process(dt: float) -> void:
 	_kompass.position = Vector2((s.x - kw) * 0.5 + (20.0 if s.x < 768.0 else 0.0), oben)
 	_kompass.size = Vector2(kw, 30)
 	_kompass.queue_redraw()
-	_uhr.visible = hat("taschenuhr") and not fernglas
+	_uhr.visible = hat("taschenuhr") and not fernglas and not person.leisten_aus("uhr")   # (21.12.2026: Roboter der Höhle)
 	_uhr.text = "◷ " + _zeit()
 	_uhr.position = Vector2(_kompass.position.x + kw - 64.0, oben + (34.0 if _kompass.visible else 0.0))
 	_bars.visible = echt() and not fernglas
