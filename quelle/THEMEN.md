@@ -9,9 +9,9 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 383 | 14 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 384 | 14 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 134 | 54 |
-| [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 24 |
+| [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 20 | 24 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 81 | 27 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 47 | 24 |
 | [push](#thema-push) – Meldungen / Push | 16 | 8 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 383 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 384 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -297,7 +297,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 
 Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft
 
-Teile (19):
+Teile (20):
 
 - `571a_fenster_push.py` – Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert), gleich aufgebaut wie die Web-Seite (531a). · Einstieg: _px_tk_build_section() (App._build_section), _px_tk_panel(), _px_tk_card()
 - `572_fenster_reiter.py` – Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung verbessern» im Fenster. · Einstieg: _tk_history_bar(), _tk_more_bar() (+ TK_MORE_PAGES), _tk_sim_head(), _tune_win() (an App gehängt)
@@ -318,6 +318,7 @@ Teile (19):
 - `639zzzd_daten_symbole_tk.py` – Daten – die Linien-Symbole des Kopfs für das Pi-Fenster (Alpha-Masken 20 × 20, erzeugt mit werkzeuge/symbole_tk.py aus MWI in 639zzzc). · Einstieg: MWI_TK (erzeugt mit werkzeuge/symbole_tk.py aus MWI in 639zzzc)
 - `639zzzzx_fenster.py` – Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darst… · Einstieg: _pf_uf() (PAGE_FILTERS), _if_fx_keep() (INFO_FILTERS, 620: die Gästeseite behält im Rahmen ihren <header>), uf_tx(), uf…
 - `639zzzzzzzzzz_menue_fenster.py` – Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fenster zeigt unter «Einstellungen» dieselben Gruppen, Reihenfolge, Namen un… · Einstieg: mf_groups(), mf_open_row()
+- `639zzzzzzzzzzzzzy_fenster_nachzug.py` – das Pi-Fenster (Tk) zieht die Neuerungen der Webseite nach (Besitzer 21.12.2026, freigegeben) – · Einstieg: TK_AP (Farben), _ap_theme() (THEME_HOOKS), _ap_style() (TK_STYLE_HOOKS: ttk-Stile, Schrift, <Map>-Durchgang _ap_map), _…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema fenster):
 

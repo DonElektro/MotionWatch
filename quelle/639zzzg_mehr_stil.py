@@ -12,6 +12,7 @@
 #@    Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung &
 #@    Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung»
 #@    Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026)
+#@   5.18.0: im Stil «Apple» (tk_apple) die Zeilen des Fensters in Blöcken wie ST_BREAKS, Symbole auf grauem Quadrat, grosser Seitentitel (639zzzzzzzzzzzzzy)
 # ----------------------------------------------------------------------------
 # Nichts wird entfernt: die Karten / Gruppen der Seite bleiben, wie sie sind (ids, Schalter, Hüllen anderer Teile). Diese Schicht
 # zeigt sie im Browser als Liste; ein Tipp hängt die Karte in die Unterseite (#ms-page) und beim Zurück an ihren Platz zurück.
@@ -2694,6 +2695,11 @@ def _ms_tk_rows(self, inner, tab, groups):
         return True
     self._ms_cur = None
     self._ms_groups = allg
+    self._ms_tab = tab
+    if tk_apple() and tab != "sim":                           # 5.18.0 style «Apple» (like the web page): the large title of the page
+        lab = {k: l for k, _h, l, _s in NAV_ITEMS}.get(tab, "")
+        if lab:
+            tk.Label(inner, text=tr(lab), bg=C["bg"], fg=C["txt"], font=("DejaVu Sans", 22, "bold"), anchor="w").pack(fill="x", padx=4, pady=(0, 4))
     self._ms_box = tk.Frame(inner, bg=C["bg"]); self._ms_box.pack(fill="x")
     self._ms_fill("")
     self._ms_tick()
@@ -2707,6 +2713,11 @@ def _ms_fill(self, q):
         w.destroy()
     self._ms_rows = []
     q = (q or "").strip().lower()
+    # 5.18.0 style «Apple» (like the web page, 639zzzzzzzzzzzzzv ST_BREAKS): the groups in blocks - inside a block the groups touch with a
+    # fine line between them, a new block starts with a gap; the symbols on a calm grey square, rows in normal weight, a grey › on the right
+    ap = tk_apple()
+    brk = (globals().get("ST_BREAKS") or {}).get(getattr(self, "_ms_tab", "settings"), []) if ap else []
+    nblk = 0
     for gid, name, secs in self._ms_groups:
         hit = []
         for sec in secs:
@@ -2717,23 +2728,42 @@ def _ms_fill(self, q):
             continue
         # 4.97.1 (owner's sketch 15.12.2026, like the web page): the group is a card - symbol, title, a grey line with its first topics,
         # then the rows (the window has no folding here: every group stays open, no ▸ / ▾)
-        card = tk.Frame(box, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"]); card.pack(fill="x", pady=(6, 0))
-        hd = tk.Frame(card, bg=C["panel"], padx=10, pady=6); hd.pack(fill="x")
-        tk.Label(hd, text=MS_TK_GIC.get(gid) or TK_GROUP_ICONS.get(gid, "•"), bg=C["panel"], fg=C["mut"] if tk_icons() == "plain" else C["acc"], font=("DejaVu Sans", 13),
-                 width=2).pack(side="left")
-        tx = tk.Frame(hd, bg=C["panel"]); tx.pack(side="left", fill="x", expand=True, padx=(6, 0))
-        tk.Label(tx, text=tr(name), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11, "bold"), anchor="w").pack(fill="x")
+        if ap:
+            new = nblk == 0 or name in brk or tr(name) in [tr(x) for x in brk]   # (the window may name a group in other English words)
+            if not new:                                       # the fine line between two groups of one block (from the text on)
+                hl = tk.Frame(box, bg=C["panel"]); hl.pack(fill="x")
+                tk.Frame(hl, bg=C["line"], height=1).pack(fill="x", padx=(58, 0))
+            card = tk.Frame(box, bg=C["panel"], highlightthickness=0); card.pack(fill="x", pady=((4 if nblk == 0 else 22) if new else 0, 0))
+            nblk += 1
+        else:
+            card = tk.Frame(box, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"]); card.pack(fill="x", pady=(6, 0))
+        hd = tk.Frame(card, bg=C["panel"], padx=12 if ap else 10, pady=9 if ap else 6); hd.pack(fill="x")
+        gsym = MS_TK_GIC.get(gid) or TK_GROUP_ICONS.get(gid, "•")
+        if ap:                                                # the symbol on a calm grey square (variant «B» of the web page)
+            tk.Label(hd, text=gsym, bg=C.get("ap_ic", C["field"]), fg=C["mut"] if tk_icons() == "plain" else C["acc"], font=("DejaVu Sans", 13),
+                     width=2, padx=3, pady=2).pack(side="left")
+        else:
+            tk.Label(hd, text=gsym, bg=C["panel"], fg=C["mut"] if tk_icons() == "plain" else C["acc"], font=("DejaVu Sans", 13),
+                     width=2).pack(side="left")
+        tx = tk.Frame(hd, bg=C["panel"]); tx.pack(side="left", fill="x", expand=True, padx=(12 if ap else 6, 0))
+        tk.Label(tx, text=tr(name), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 12) if ap else ("DejaVu Sans", 11, "bold"), anchor="w").pack(fill="x")
         first = [ms_tk_title(x) for x in secs[:3]]
-        tk.Label(tx, text=", ".join(first) + (" …" if len(secs) > 3 else ""), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 8),
+        tk.Label(tx, text=", ".join(first) + (" …" if len(secs) > 3 else ""), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 9 if ap else 8),
                  anchor="w").pack(fill="x")
         for n, sec in enumerate(hit):
-            tk.Frame(card, bg=C["line"], height=1).pack(fill="x")
-            r = tk.Frame(card, bg=C["panel"], cursor="hand2", padx=10, pady=8); r.pack(fill="x")
-            ic = tk.Label(r, text=TK_SUB_ICONS.get(sec, "•"), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 12), width=2, cursor="hand2")
-            ar = tk.Label(r, text="›", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 13), cursor="hand2")
-            st = tk.Label(r, text="", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 9), cursor="hand2")
-            tl = tk.Label(r, text=ms_tk_title(sec), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 10, "bold"), anchor="w", cursor="hand2")
-            ic.pack(side="left"); ar.pack(side="right"); st.pack(side="right", padx=(6, 6)); tl.pack(side="left", fill="x", expand=True, padx=(6, 0))
+            tk.Frame(card, bg=C["line"], height=1).pack(fill="x", padx=(58, 0) if ap else 0)
+            r = tk.Frame(card, bg=C["panel"], cursor="hand2", padx=12 if ap else 10, pady=7 if ap else 8); r.pack(fill="x", padx=(24, 0) if ap else 0)
+            if ap:
+                ic = tk.Label(r, text=TK_SUB_ICONS.get(sec, "•"), bg=C.get("ap_ic", C["field"]), fg=C["txt"], font=("DejaVu Sans", 11), width=2, padx=2,
+                              pady=1, cursor="hand2")
+                ar = tk.Label(r, text="›", bg=C["panel"], fg=C.get("ap_chev", C["mut"]), font=("DejaVu Sans", 16, "bold"), cursor="hand2")
+            else:
+                ic = tk.Label(r, text=TK_SUB_ICONS.get(sec, "•"), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 12), width=2, cursor="hand2")
+                ar = tk.Label(r, text="›", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 13), cursor="hand2")
+            st = tk.Label(r, text="", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 10 if ap else 9), cursor="hand2")
+            tl = tk.Label(r, text=ms_tk_title(sec), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11) if ap else ("DejaVu Sans", 10, "bold"), anchor="w",
+                          cursor="hand2")
+            ic.pack(side="left"); ar.pack(side="right"); st.pack(side="right", padx=(6, 6)); tl.pack(side="left", fill="x", expand=True, padx=(12 if ap else 6, 0))
             for w_ in (r, ic, ar, st, tl):
                 w_.bind("<Button-1>", lambda e, s=sec: self._ms_go(s))
             self._ms_rows.append((sec, st))
@@ -2748,7 +2778,7 @@ def _ms_paint(self):
             if not st.winfo_exists():
                 continue
             txt, lv = ms_tk_state(sec)
-            col = {"on": C["grn"], "warn": C["yel"], "bad": C["red"]}.get(lv, C["mut"])
+            col = {"on": C["mut"] if tk_apple() else C["grn"], "warn": C["yel"], "bad": C["red"]}.get(lv, C["mut"])   # 5.18.0 Apple: «an» grey (web)
             if st.cget("text") != txt or st.cget("fg") != col:
                 st.config(text=txt, fg=col)
         except Exception:

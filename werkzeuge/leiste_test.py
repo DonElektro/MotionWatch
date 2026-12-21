@@ -12,7 +12,7 @@ Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone 13 u
      Seiten ohne Klappkarten (Favoriten): kein «⇕» (ausgeblendet, nicht grau), kommt eine Klappkarte später dazu: «⇕» erscheint
   5. Einstellungen → Darstellung → «Symbole»: Zustand farbig / schlicht, die eigene Seite schaltet (body.icplain)
   6. Anleitung «Tipps & Tricks»: der neue Absatz in Deutsch, Englisch (/help) und Französisch, Italienisch, Rätoromanisch (/i18n/<L>.js?h=1)
-  7. Pi-Fenster (Ersatz-tkinter): der Knopf Einfach / Experte statt der Leiste, «Symbole» im Menü ☰
+  7. Pi-Fenster (Ersatz-tkinter): der runde Knopf 🎓 Einfach / Experte statt der Leiste (5.18.0), «Symbole» im Menü ☰
   8. keine JavaScript-Fehler
   9. Besitzer 20.12.2026 (Einst.-Übersicht am iPhone: «⇕» nur blau umrandet, kein Menü): auf JEDER Seite mit «⇕» (Einstellungen,
      eine Einstellungs-Unterseite, Schutz, Verlauf, Mehr, Sim) bei 390 und 430 px mit Touch: Tippen öffnet das Menü ganz sichtbar
@@ -137,8 +137,8 @@ def teil_fenster(datei):
         a._set_simple = lambda v: called.append(v)
         b = a._mwbar(tkm.Frame(), "settings")
         CFG["ui_simple"] = False
-        pruef(b is not None and ("Expert" in b.cget("text") or "Experte" in b.cget("text") or "Einfach" in b.cget("text") or "Simple" in b.cget("text")),
-              "Fenster: ein Knopf Einfach / Experte statt der Leiste («%s»)" % (b.cget("text") if b else None))
+        mt = getattr(b, "_mw_text", "") if b is not None else ""      # 5.18.0: only 🎓 in a round button, the state in words (like aria-label)
+        pruef(b is not None and ("Expert" in mt or "Experte" in mt), "Fenster: ein runder Knopf 🎓 Einfach / Experte statt der Leiste («%s»)" % mt)
         for fn in b.binds.get("<Button-1>", []):
             fn(None)
         pruef(len(called) == 1, "Fenster: ein Klick schaltet die Ansicht (%s)" % called)
