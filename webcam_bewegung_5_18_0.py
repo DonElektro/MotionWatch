@@ -30,6 +30,8 @@ Features
     Bauen zusätzlich in Fragen & Hilfe / Bauen & Teilen, Verweis Gehtest weg; Schutz-Werkzeuge ohne 4 Verweise; Sicherheits-Check
     zeigt auf Passwort & Benutzer. Pi-Bildschirm (VNC): mit Handy-Tastatur eine schmale Zeile, Sondertasten halbdurchsichtig über
     dem Bild, Zoom folgt dem Zeiger (gemerkt; quer füllt das Bild die Breite). Gästeseite in der Hülle ohne Einblenden (iPad).
+    Stille Fehler aufgeräumt: rund 60 wichtige Stellen (Servo/Kopf, Simulator, Tunnel, Alarm/Schutz, Push, Aufnahme, Kamera,
+    Akku, Updates, Einstellungen) schreiben einen Fehler jetzt gedrosselt ins Protokoll (log_quiet: einmal pro Ort, dann höchstens alle 10 min).
   * 5.17.0: Einstellungen: Werkzeuge der Leiste kompakt (🎓 nur Symbol mit Ring, ⇕, 🔍); LED-Farbauswahl mit blinkendem Farbpunkt
     und Blinkmuster
   * 5.16.0: Menüs wahlweise im Apple-Stil (Einstellungen › Darstellung & Sprache › Stil); Chatten mit Claude: claude.ai-Knopf
@@ -296,7 +298,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "78e526feeadc25170a602575e034cb171a6405440fbd69a52baa4678207df714"
+ZD_SHA256 = "311773b4ab79c98bb8ecbc9109eda058452d2878ed2016fc111d8ddc4f23e425"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -1002,8 +1004,8 @@ def log_event(kind, text):
 		_LOGDAY["d"]=today
 		try:
 			log_rotate()
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("log.rotate",_qe)
 	try:
 		if CFG.get("sim_on"):
 			drill_note(kind,text)
@@ -1018,6 +1020,48 @@ def log_event(kind, text):
 			f.write(f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}  [{kind}]  {text}\n")
 	except OSError:
 		pass
+
+
+
+
+
+
+QUIET_EVERY = 600.0
+_QUIET = {"lock": threading.Lock(), "seen": {}}
+_QUIET_MASK_RX = re.compile(r"(?i)(://)[^/\s@]+@|\b((?:access_?)?(?:token|key|pass(?:word)?|pw|secret|auth|pin|sig(?:nature)?)\w*\s*[=:]\s*)[^&\s,;'\"]+")
+
+
+def quiet_text(exc, n=140):
+	""
+	try:
+		msg=" ".join(str(exc).split())
+	except Exception:
+		msg="?"
+	msg=_QUIET_MASK_RX.sub(lambda m:(m.group(1)+"***@")if m.group(1)else(m.group(2)+"***"),msg)
+	txt=type(exc).__name__+(": "+msg if msg else "")
+	return txt if len(txt)<=n else txt[:n-1]+"…"
+
+
+def log_quiet(where, exc, kind="sys", net_ok=False):
+	"""
+"""
+	try:
+		if net_ok and isinstance(exc,OSError):
+			return False
+		now=time.monotonic()
+		with _QUIET["lock"]:
+			seen=_QUIET["seen"];s=seen.get(where)
+			if s is not None and now-s[0]<QUIET_EVERY:
+				s[1]+=1
+				return False
+			skipped=s[1]if s is not None else 0
+			if s is None and len(seen)>=500:
+				seen.clear()
+			seen[where]=[now,0]
+		log_event(kind,f"Quiet error ({where}): {quiet_text(exc)}"+(f" (+{skipped}x since the last line)"if skipped else ""))
+		return True
+	except Exception:
+		return False
 
 
 
@@ -2580,8 +2624,8 @@ def load_settings():
 		bad=SETTINGS_FILE+".bad-"+datetime.now().strftime("%Y%m%d-%H%M%S")
 		try:
 			shutil.copy2(SETTINGS_FILE,bad)
-		except OSError:
-			pass
+		except OSError as _qe:
+			log_quiet("settings.bad_copy",_qe)
 		try:
 			data=_read_settings_file(os.path.join(DATA_DIR,"motionwatch_settings.backup.json"))
 			STATE["settings_restored"]=bad;STATE["settings_from_backup"]=True
@@ -2612,8 +2656,8 @@ def import_settings(data):
 		return False,"not a MoveEye settings file"
 	try:
 		shutil.copy2(SETTINGS_FILE,os.path.join(DATA_DIR,"motionwatch_settings.before_import.json"))
-	except OSError:
-		pass
+	except OSError as _qe:
+		log_quiet("settings.import_backup",_qe)
 	data=dict(data);data["cfg"]={k:v for k,v in data["cfg"].items()if k not in("record_dir",)}
 	_asnap=audit_bulk_begin()
 	try:
@@ -2800,8 +2844,8 @@ def save_settings_now():
 				f.write(txt);f.flush();os.fsync(f.fileno())
 			try:
 				os.chmod(tmp,0o600)
-			except OSError:
-				pass
+			except OSError as _qe:
+				log_quiet("settings.chmod",_qe)
 			os.replace(tmp,SETTINGS_FILE)
 			try:
 				dfd=os.open(os.path.dirname(os.path.abspath(SETTINGS_FILE)),os.O_RDONLY)
@@ -5327,8 +5371,8 @@ def msglog_add(title, text, ev, jpg=None, status="sent", where=""):
 						with open(os.path.join(d,it["id"]+".jpg"),"wb")as f:
 							f.write(buf.tobytes())
 						it["img"]=True
-			except Exception:
-				pass
+			except Exception as _qe:
+				log_quiet("push.msglog_img",_qe)
 		with MSGLOG["lock"]:
 			items=_msglog_load()
 			items.append(it)
@@ -5901,8 +5945,8 @@ def alx_label(lid, label, who="web"):
 		try:
 			if CFG.get("fa_learn_auto",True)and names and names[0].endswith(".mp4")and sim_ready():
 				falearn_start(names[0],"other")
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("alarm.label_learn",_qe)
 	elif was=="nothing"and names:
 		rec_set_false(names,"",w)
 	log_event("person",f"Alarm {lid}: «what was it?» = {label} ({who})")
@@ -5992,8 +6036,8 @@ def arm_announce_text(lang=None):
 		for x in health_check(L)["items"]:
 			if x["level"]=="bad"and x["id"]not in("cam","lens","net","push","batt"):
 				bad.append(x["title"]+" "+T("not ok"))
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("arm.announce_health",_qe)
 	out=", ".join(parts)
 	if bad:
 		out=(out+". "if out else "")+T("Attention")+": "+", ".join(bad[:3])
@@ -6058,8 +6102,8 @@ def alarm_gate(w, frame, persons, now):
 		log_event("person","Person not confirmed yet (double confirmation) - only a pre-alarm")
 	try:
 		w.notifier.prealarm(frame)
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("alarm.prealarm_push",_qe)
 	return[]
 
 
@@ -6681,8 +6725,8 @@ def mover_sim_wake():
 			if any(c.get("id")=="mover_on"for c in(d.get("controls")or[])):
 				sim_control({"action":"set","id":"mover_on","value":True})
 				log_event("sys","Simulation: vehicle switched on in the simulator (driven with the second stick)")
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("sim.mover_wake",_qe,net_ok=True)
 	threading.Thread(target=work,daemon=True,name="mover-wake").start()
 
 
@@ -6750,8 +6794,8 @@ class MoverControl:
 			try:
 				pins=MOVER_MAP.get(CFG["mover_driver"],MOVER_MAP["adafruit"])
 				self._motor(pins[0],0.0);self._motor(pins[1],0.0)
-			except Exception:
-				pass
+			except Exception as _qe:
+				log_quiet("servo.mover_stop",_qe)
 
 	def loop(self):
 		atexit.register(self.stop_now)
@@ -7389,8 +7433,8 @@ def servo_estop(by="web"):
 		MOVER.update(v=0.0,w=0.0,cmd_t=0.0)
 		if MOVERCTL is not None:
 			MOVERCTL.stop_now()
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("servo.estop_mover",_qe)
 	if first:
 		log_event("servo",f"EMERGENCY STOP ({by}): all movement stopped - «Release» needed")
 		servo_diag_fault("estop","warn",f"Emergency stop ({by})")
@@ -7443,8 +7487,8 @@ def _servo_push_once(text):
 	if w is not None and not CFG.get("sim_on"):
 		try:
 			w.notifier.info(text,title="{name}: "+tr("Servos"))
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("servo.push",_qe)
 
 
 def servo_io_error(e):
@@ -7523,8 +7567,8 @@ def _servo_watchdog():
 					SRV["wd_log"]=time.time()
 					log_event("servo","Watchdog: the servo loop hung - the move is not continued")
 					servo_diag_fault("wd_loop","warn",f"{time.monotonic() - b:.1f} s")
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("servo.watchdog",_qe)
 
 
 def servo_watchdog_start():
@@ -8513,8 +8557,8 @@ class Hardware:
 				ent["dev"].off();ent["dev"].close()
 			elif self.io=="pigpio":
 				self.pi.write(gpio,1 if ent["al"]else 0)
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("servo.relay_release",_qe)
 
 	@staticmethod
 	def limits():
@@ -8535,8 +8579,8 @@ class Hardware:
 			if prev and prev[0]!=out and self.pca is not None:
 				try:
 					self.pca.switch(int(prev[0][4:]),False)
-				except Exception:
-					pass
+				except Exception as _qe:
+					log_quiet("servo.light_off_old",_qe)
 				self._pca_lights.pop(n,None);prev=None
 			if out.startswith("pca:"):
 				pct=light_pct(n)if on else 0.0
@@ -9924,8 +9968,8 @@ def _batt_save_set(on, pct, why):
 			try:
 				w.notifier.info(trf("Battery {pct} %: the battery saver is on - fewer pictures per second, the AI less often. Back to normal when charging.",pct=pct),
 								title="{name}: "+tr("battery saver"))
-			except Exception:
-				pass
+			except Exception as _qe:
+				log_quiet("battery.saver_push",_qe)
 	else:
 		if CFG.get("batt_save_eco"):
 			CFG["batt_save_eco"]=False
@@ -11645,12 +11689,12 @@ def arm_tick():
 		push_alert("armed","armed")
 		try:
 			rehearsal_on_arm()
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("arm.rehearsal",_qe)
 		try:
 			refscan_on_armed()
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("arm.refscan",_qe)
 
 
 
@@ -12006,8 +12050,8 @@ def mode_tick():
 		if w is not None:
 			try:
 				w.notifier.info(tr(txt),title="{name}: "+tr("Mode"))
-			except Exception:
-				pass
+			except Exception as _qe:
+				log_quiet("mode.push",_qe)
 	if m=="fire":
 		b=STATE.get("battery")or{}
 		until=str(CFG.get("mode_fire_until")or "")
@@ -12295,8 +12339,8 @@ def _protect_status(L):
 		for x in h["items"]:
 			if x["level"]=="bad":
 				items.append({"id":"h_"+str(x["id"]),"ok":False,"text":x["title"]+": "+x["text"],"fix":""})
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("protect.health",_qe)
 	if not CFG.get("notify_on"):
 		items.append({"id":"push","ok":False,"text":T("Push messages are off"),"fix":"push"})
 	if lv=="full"or CFG.get("protect_level")=="full":
@@ -12430,8 +12474,8 @@ def protect_pin_check(pin, source="web"):
 			try:
 				if w is not None:
 					w.notifier.tamper(tr("Somebody tries to disarm with a wrong PIN"),w.frame_out)
-			except Exception:
-				pass
+			except Exception as _qe:
+				log_quiet("protect.pin_push",_qe)
 			siren_alarm("tamper")
 		return False,"wrong PIN"
 	PROTECT["pin_fails"]=[]
@@ -13130,8 +13174,8 @@ def clock_guard_loop():
 					if o is not None:
 						try:
 							_shift_times(o,d,ref)
-						except Exception:
-							pass
+						except Exception as _qe:
+							log_quiet("clock.shift_times",_qe)
 				log_event("sys",f"System clock jumped {d:+.0f} s - running timers adjusted")
 			w0,m0=w,m
 		except Exception:
@@ -17504,8 +17548,8 @@ def _kopf_val_alarm(w, v, img):
 	push_alert("refscan",txt)
 	try:
 		w.notifier.alert("{name}: "+tr("Quick look at the valuables"),txt,img)
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("head.valuables_push",_qe)
 
 
 
@@ -19445,7 +19489,8 @@ def tunnel_start():
 		srv=_socket.socket(_socket.AF_INET,_socket.SOCK_STREAM);srv.setsockopt(_socket.SOL_SOCKET,_socket.SO_REUSEADDR,1)
 		try:
 			srv.bind(("127.0.0.1",lport));srv.listen(32)
-		except OSError:
+		except OSError as _qe:
+			log_quiet("tunnel.door_bind",_qe)
 			return
 		while True:
 			cl,_a=srv.accept()
@@ -20981,8 +21026,8 @@ class CvSource:
 			if self.full_fps is None:
 				self.full_fps=float(self.cap.get(cv2.CAP_PROP_FPS)or 0)or 30.0
 			self.cap.set(cv2.CAP_PROP_FPS,float(fps or self.full_fps))
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("camera.cv_fps",_qe)
 
 	def release(self):
 		try:
@@ -21009,8 +21054,8 @@ class PiCamSource:
 	def set_fps(self,fps):
 		try:
 			self.cam.set_controls({"FrameRate":float(fps or 30.0)})
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("camera.pi_fps",_qe)
 
 	def release(self):
 		for fn in("stop","close"):
@@ -26254,7 +26299,8 @@ class SimThermalSource:
 			a=np.frombuffer(data,dtype="<f4").reshape(int(hd["X-Height"]),int(hd["X-Width"])).copy()
 			self.size=(a.shape[1],a.shape[0]);SIM["th_times"].append(time.time())
 			return True,a
-		except Exception:
+		except Exception as _qe:
+			log_quiet("sim.thermal_read",_qe,net_ok=True)
 			return False,None
 
 	def set_fps(self,fps):
@@ -27330,8 +27376,8 @@ def sim_auto_update_check():
 		SIM_AUTOUPD[key]=time.time()
 		sim_control({"action":"press","id":"update_now"})
 		log_event("sys",f"Simulator: update {v['current']} -> {v['latest']} started by itself")
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("sim.auto_update",_qe,net_ok=True)
 
 
 def sim_versions():
@@ -27511,8 +27557,8 @@ def sim_manifest_refresh(base, max_age=600):
 		with urllib.request.urlopen(req,timeout=15)as r:
 			data=json.loads(r.read(1024*1024+1)[:1024*1024].decode("utf-8"))
 		sim_manifest_take(data.get("sim")if isinstance(data,dict)else None)
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("sim.manifest",_qe,net_ok=True)
 
 
 def sim3d_path(pkg=None):
@@ -27648,8 +27694,8 @@ class SimDiscovery:
 			try:
 				sim_auto_adopt()
 				sim_autostart_tick()
-			except Exception:
-				pass
+			except Exception as _qe:
+				log_quiet("sim.adopt_loop",_qe,net_ok=True)
 
 
 SIMSCAN = {"running": False, "t": 0.0, "hosts": 0, "found": 0, "secs": 0.0, "net": "", "done": 0}
@@ -27799,8 +27845,8 @@ def sim_autostart_tick():
 			CFG["sim_auto_on"]=True;save_settings()
 			try:
 				WATCH_REF["w"].notifier.info(tr("Simulation switched on automatically (a simulator is online)")+f": {f[0].get('name', '')} {f[0].get('ip', '')}")
-			except Exception:
-				pass
+			except Exception as _qe:
+				log_quiet("sim.autostart_push",_qe)
 		_SIMGONE["t"]=0.0
 	elif CFG["sim_on"]and CFG.get("sim_auto_on"):
 		if f or(SIM["ok"]and time.time()-SIM["t"]<5):
@@ -32087,8 +32133,8 @@ class SimLink:
 					f_=SIMFOUND.get(f"{u_.hostname}:{u_.port or 8765}")or{}
 					if f_ and time.time()-float(f_.get("t")or 0)<15 and not str(u_.hostname).startswith("127."):
 						msg_="announces itself but does not answer - its firewall or security software blocks MoveEye: use the tunnel"
-				except Exception:
-					pass
+				except Exception as _qe:
+					log_quiet("simlink.firewall_hint",_qe)
 				SIM.update(ok=False,msg=msg_,errs=SIM["errs"]+1,since=0.0)
 				if SIM["errs"]in(2,6)and CFG["sim_url"].startswith("http://127.0.0.1:18765"):
 					tunnel_flush()
@@ -32109,13 +32155,13 @@ class SimLink:
 		if rep_.get("sound_db")is not None and AUDIO is not None:
 			try:
 				AUDIO.feed_sim(float(rep_["sound_db"]),rep_.get("mic"))
-			except Exception:
-				pass
+			except Exception as _qe:
+				log_quiet("simlink.sound_db",_qe)
 		if rep_.get("sound_ev")is not None and AUDIO is not None:
 			try:
 				sim_sound_events(rep_["sound_ev"],int(rep_.get("sound_ev_last")or 0),first or int(rep_.get("pid")or 0)!=SIM.get("pid_seen"))
-			except Exception:
-				pass
+			except Exception as _qe:
+				log_quiet("simlink.sound_ev",_qe)
 		if first or int(rep_.get("pid")or 0)!=SIM.get("pid_seen"):
 			SIM["pid"]=SIM["pid_seen"]=int(rep_.get("pid")or 0)
 		SIM.update(t=time.time(),ok=True,dark=bool(rep_.get("dark")),ambient=float(rep_.get("ambient_c",15.0)),
@@ -35081,6 +35127,36 @@ SELFTEST_EXTRA.append(("Translations fr / it / rm (texts in use)", i18n_selftest
 SELFTEST_EXTRA.append(("Autostart: one unit for user and system service, starter moveeye_start.py (140)", dienst_selftest))
 
 
+log_quiet_selftest = _zd_fn('395_code_pflege/log_quiet_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Quiet errors into the log, throttled (020 log_quiet)", log_quiet_selftest))
+
+
 
 
 
@@ -35368,8 +35444,8 @@ def _zd_entry_urls(src):
 				if re.match(r"^https://[^\s]{4,400}$",u)and u.rsplit("/",1)[0]!=src.rsplit("/",1)[0]and u not in out:
 					out.append(u)
 			break
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("update.zd_urls",_qe,net_ok=True)
 	return out[:2]
 
 
@@ -35761,8 +35837,8 @@ class MotionWatch:
 			img=calm_frame()if "calm_frame"in globals()else None
 			if img is not None:
 				return img
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("camera.calm_frame",_qe)
 		img=np.zeros((360,640,3),np.uint8)
 		busy=STATE["source_status"].startswith(("connecting","connection lost"))
 		ascii_=lambda s:str(s).encode("ascii","replace").decode()
@@ -36131,8 +36207,8 @@ class MotionWatch:
 				self.notifier.person(len(persons),snap,frame)
 				try:
 					alarm_track_begin("person",stamp,snap)
-				except Exception:
-					pass
+				except Exception as _qe:
+					log_quiet("rec.alarm_track_begin",_qe)
 				push_alert("person","person",count=len(persons),source=STATE["source_label"])
 				siren_alarm("person")
 		man_rec=now<QUICK["rec_until"]
@@ -36211,12 +36287,12 @@ class MotionWatch:
 				"schedules":info["schedules"]}
 		try:
 			meta["situ"]=whatif_situ_now(info)
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("rec.meta_situ",_qe)
 		try:
 			meta["origin"]=event_origin()
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("rec.meta_origin",_qe)
 		g=gps_now()if CFG["gps_tag"]else None
 		if g:
 			meta["gps"]={"lat":g[0],"lon":g[1],"src":g[2]}
@@ -36289,14 +36365,14 @@ class MotionWatch:
 				log_event("sys",f"Camera loop error (restarted): {type(e).__name__}: {e}"[:200]+" | "+" / ".join(x.strip()for x in tb[-3:])[:300])
 				try:
 					self._reset_models()
-				except Exception:
-					pass
+				except Exception as _qe:
+					log_quiet("camera.reset_models",_qe)
 				recent=[x for x in errs if now-x<300]
 				if len(recent)==5 and is_armed():
 					try:
 						self.notifier.alert("{name}: "+tr("Camera loop disturbed"),tr("The detection had 5 errors in 5 minutes and keeps restarting - please check the log."),None)
-					except Exception:
-						pass
+					except Exception as _qe:
+						log_quiet("camera.loop_alert_push",_qe)
 				time.sleep(min(10.0,0.5*len(recent)))
 
 	def _reset_models(self):
@@ -36325,8 +36401,8 @@ class MotionWatch:
 						self.cap=None
 					try:
 						self.reset_scene()
-					except Exception:
-						pass
+					except Exception as _qe:
+						log_quiet("camera.reset_scene",_qe)
 					self.relays.update(set());STATE["present"]=[];STATE["persons"]=0;STATE["tracking"]=False
 					STATE["source_status"]="tool mode"
 					self.frame_out=self.toolmode_frame()
@@ -36371,15 +36447,15 @@ class MotionWatch:
 					if self.writer is not None:
 						try:
 							self.writer.release()
-						except Exception:
-							pass
+						except Exception as _qe:
+							log_quiet("rec.writer_release",_qe)
 						self.writer=None;self._finish_recording()
 					if is_armed()and not CFG["sim_on"]and time.time()-getattr(self,"_lost_alert",0)>600:
 						self._lost_alert=time.time()
 						try:
 							self.notifier.alert("{name}: "+tr("Camera lost"),tr("The camera stopped delivering pictures - reconnecting."),self.frame_out)
-						except Exception:
-							pass
+						except Exception as _qe:
+							log_quiet("camera.lost_push",_qe)
 					self.cap.release()
 					self.cap=None;self.read_failures=0;self._retry_at=time.time()+2.0
 				time.sleep(0.05);continue
@@ -36500,8 +36576,8 @@ class MotionWatch:
 				tracks=self.tracker.update(boxes)
 				try:
 					size_learn(tracks,ai_boxes,pw,ph)
-				except Exception:
-					pass
+				except Exception as _qe:
+					log_quiet("camera.size_learn",_qe)
 
 				self.ai.hints=[t.box for t in tracks if not t.lost and len(t.speeds)>=2 and t.box[3]<0.4*ph
 								 and t.box[2]*t.box[3]<0.08*pw*ph and not any(iou(t.box,b)>0.2 for b in ai_boxes)]
@@ -36532,8 +36608,8 @@ class MotionWatch:
 					log_event("sys",f"Distance / walk test: {e}"[:160])
 				try:
 					alarm_track_sample(persons,rec_animals,pw,ph)
-				except Exception:
-					pass
+				except Exception as _qe:
+					log_quiet("rec.alarm_track_sample",_qe)
 				if person_boxes or ai_boxes:
 					present.add("person")
 				try:
@@ -39668,8 +39744,8 @@ def open_writer(path, fps, size):
 					_rec_enc_chosen("ffmpeg h264_v4l2m2m (hardware)"if hw else "ffmpeg x264",failed)
 					return w,"h264"
 				w.release()
-			except Exception:
-				pass
+			except Exception as _qe:
+				log_quiet("rec.ffmpeg_writer",_qe)
 			failed.append("ffmpeg h264_v4l2m2m"if hw else "ffmpeg x264")
 			try:
 				os.remove(path)
@@ -81900,8 +81976,8 @@ def _fp_wind(self, fg_mask, person_boxes):
 	r=_fp_wind_before(self,fg_mask,person_boxes)
 	try:
 		wg_feed(fg_mask,person_boxes)
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("alarm.wind_feed",_qe)
 	return r
 
 
@@ -82016,8 +82092,8 @@ def _fp_person(self, count, snapshot_path=None, frame=None):
 		if count and CFG.get("push_bundle",True)and is_armed()and CFG["notify_on"]and self.configured() \
 				and time.time()-self.last<CFG["notify_cooldown"]and push_allowed("person")[0]:
 			fp_bundle_add(frame)
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("push.bundle_add",_qe)
 	return _fp_person_before(self,count,snapshot_path,frame)
 
 
@@ -82072,8 +82148,8 @@ def push_short(p):
 			extra.append("🏠 "+tr("picture at home"))
 		if extra:
 			r["text"]=pk_line(" · ".join(x for x in[r["text"]]+extra if x))
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("push.short_text",_qe)
 	return r
 
 
@@ -82092,8 +82168,8 @@ def push_long(p):
 			t_+=" "+trf("(+{n} more detections in {m} min)",n=int(p["more"]),m=int(p["more_min"]))
 		if p.get("home_id")and p.get("link"):
 			t_+=" · 🏠 "+tr("picture at home")+": "+p["link"]
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("push.long_text",_qe)
 	return t_
 
 
@@ -82374,8 +82450,8 @@ _alarm_gate_639zy = alarm_gate
 def alarm_gate(w, frame, persons, now):
 	try:
 		fp_clip_feed(frame,now)
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("alarm.clip_feed",_qe)
 	try:
 		persons=wind_guard_filter(w,persons,now)
 	except Exception as e:
@@ -82385,8 +82461,8 @@ def alarm_gate(w, frame, persons, now):
 	out=_alarm_gate_639zy(w,frame,persons,now)
 	try:
 		fp_bundle_tick(w,now)
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("alarm.bundle_tick",_qe)
 	return out
 
 
@@ -88225,8 +88301,8 @@ def kw_routes(app):
 			last=None
 			try:
 				remote_stream(rip,+1)
-			except Exception:
-				pass
+			except Exception as _qe:
+				log_quiet("camera.remote_stream_on",_qe)
 			try:
 				while True:
 					t0=time.time()
@@ -88242,8 +88318,8 @@ def kw_routes(app):
 			finally:
 				try:
 					remote_stream(rip,-1)
-				except Exception:
-					pass
+				except Exception as _qe:
+					log_quiet("camera.remote_stream_off",_qe)
 		return Response(gen(),mimetype="multipart/x-mixed-replace; boundary=frame",headers={"Cache-Control":"no-store"})
 
 
@@ -100770,8 +100846,8 @@ def _pp_count(scope, ev):
 		PP["logt"][scope]=t
 		try:
 			save_settings()
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("push.pause_save",_qe)
 
 
 _pp_dispatch_before = Notifier._dispatch
@@ -100786,8 +100862,8 @@ def _pp_dispatch(self, p, jpg, fname):
 		STATE["notify_status"]="paused (push pause)"
 		try:
 			msglog_add(self._title(p),push_with_map(self._text(p),p," · "),ev,jpg,"none","🔕 Pause")
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("push.pause_msglog",_qe)
 		_pp_log(f"No push message (push pause): {ev}")
 		return None
 	_PP_TL.exempt=ex
@@ -101393,8 +101469,8 @@ def _simq_dispatch(self, p, jpg, fname):
 		return _simq_dispatch_before(self,p,jpg,fname)
 	try:
 		msglog_add(self._title(p),push_with_map(self._text(p),p," · "),self._event(p),jpg,"none","🎮 Simulator")
-	except Exception:
-		pass
+	except Exception as _qe:
+		log_quiet("push.sim_quiet_msglog",_qe)
 	log_event("sys",f"No push ({why}): {self._title(p)}"[:200])
 
 
@@ -101853,8 +101929,8 @@ def x12_pins_fix(reason=None):
 		log_event("sys",f"Geekworm X1206 ({reason}): GPIO 6 / 16 belong to the board - "+"; ".join(did))
 		try:
 			save_settings()
-		except Exception:
-			pass
+		except Exception as _qe:
+			log_quiet("battery.x12_pins_save",_qe)
 	return did
 
 

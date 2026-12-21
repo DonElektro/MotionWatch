@@ -504,8 +504,8 @@ def log_event(kind, text):
         _LOGDAY["d"] = today
         try:
             log_rotate()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("log.rotate", _qe)
     try:
         if CFG.get("sim_on"):
             drill_note(kind, text)                       # 2.96.6: what MoveEye does during a drill (141)
@@ -520,5 +520,47 @@ def log_event(kind, text):
             f.write(f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}  [{kind}]  {text}\n")
     except OSError:
         pass
+
+
+# 5.18.0 «Stille Fehler aufräumen»: important places that used to swallow an error with «except Exception: pass» now
+# write one short line - once per place, then at most every QUIET_EVERY seconds (the count of the skipped ones is added).
+# Behaviour stays the same: log_quiet never raises. No secrets: user:password@ in addresses and token=/key=/pass= values
+# are masked, the text is cut short.
+QUIET_EVERY = 600.0
+_QUIET = {"lock": threading.Lock(), "seen": {}}        # where -> [monotonic time of the last line, skipped since]
+_QUIET_MASK_RX = re.compile(r"(?i)(://)[^/\s@]+@|\b((?:access_?)?(?:token|key|pass(?:word)?|pw|secret|auth|pin|sig(?:nature)?)\w*\s*[=:]\s*)[^&\s,;'\"]+")
+
+
+def quiet_text(exc, n=140):
+    """«TypeName: message» of an exception, one line, secrets masked, at most n characters."""
+    try:
+        msg = " ".join(str(exc).split())
+    except Exception:
+        msg = "?"
+    msg = _QUIET_MASK_RX.sub(lambda m: (m.group(1) + "***@") if m.group(1) else (m.group(2) + "***"), msg)
+    txt = type(exc).__name__ + (": " + msg if msg else "")
+    return txt if len(txt) <= n else txt[:n - 1] + "…"
+
+
+def log_quiet(where, exc, kind="sys", net_ok=False):
+    """A swallowed error into the event log, throttled per place (where). net_ok=True: network errors (OSError,
+    e.g. no internet in the camp) are expected there and stay silent. Returns True when a line was written."""
+    try:
+        if net_ok and isinstance(exc, OSError):
+            return False
+        now = time.monotonic()
+        with _QUIET["lock"]:
+            seen = _QUIET["seen"]; s = seen.get(where)
+            if s is not None and now - s[0] < QUIET_EVERY:
+                s[1] += 1
+                return False
+            skipped = s[1] if s is not None else 0
+            if s is None and len(seen) >= 500:
+                seen.clear()
+            seen[where] = [now, 0]
+        log_event(kind, f"Quiet error ({where}): {quiet_text(exc)}" + (f" (+{skipped}x since the last line)" if skipped else ""))
+        return True
+    except Exception:
+        return False
 
 

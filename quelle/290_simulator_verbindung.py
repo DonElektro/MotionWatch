@@ -53,7 +53,8 @@ class SimThermalSource:
             a = np.frombuffer(data, dtype="<f4").reshape(int(hd["X-Height"]), int(hd["X-Width"])).copy()
             self.size = (a.shape[1], a.shape[0]); SIM["th_times"].append(time.time())
             return True, a
-        except Exception:
+        except Exception as _qe:
+            log_quiet("sim.thermal_read", _qe, net_ok=True)
             return False, None
 
     def set_fps(self, fps):

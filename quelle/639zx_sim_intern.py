@@ -320,8 +320,8 @@ def _simpi_url_set(url):
     if CFG.get("sim_on") and w is not None and str(CFG.get("source", "")).startswith("sim:"):
         try:
             w._open_gen += 1; w._start_opener(CFG["source"])
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("simpi.url_set", _qe)
 
 
 def _simpi_launch(exe, who):
@@ -551,8 +551,8 @@ def _simpi_watch():
                 why = "too hot (%.0f °C)" % r["temp"] if hot else "too little free memory (%d MB)" % r["ram_free"]
                 simpi_stop("guard", why)
                 log_event("sys", "Simulator intern: stopped by the guard - " + why + " (MoveEye's detection goes first)")
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("simpi.guard", _qe)
 
 
 def _simpi_watch_start():

@@ -164,8 +164,8 @@ def _zd_entry_urls(src):
                 if re.match(r"^https://[^\s]{4,400}$", u) and u.rsplit("/", 1)[0] != src.rsplit("/", 1)[0] and u not in out:
                     out.append(u)
             break
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("update.zd_urls", _qe, net_ok=True)
     return out[:2]
 
 

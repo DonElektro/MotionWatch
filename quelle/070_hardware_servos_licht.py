@@ -168,8 +168,8 @@ def mover_sim_wake():
             if any(c.get("id") == "mover_on" for c in (d.get("controls") or [])):
                 sim_control({"action": "set", "id": "mover_on", "value": True})
                 log_event("sys", "Simulation: vehicle switched on in the simulator (driven with the second stick)")
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("sim.mover_wake", _qe, net_ok=True)
     threading.Thread(target=work, daemon=True, name="mover-wake").start()
 
 
@@ -237,8 +237,8 @@ class MoverControl:
             try:
                 pins = MOVER_MAP.get(CFG["mover_driver"], MOVER_MAP["adafruit"])
                 self._motor(pins[0], 0.0); self._motor(pins[1], 0.0)
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("servo.mover_stop", _qe)
 
     def loop(self):
         atexit.register(self.stop_now)

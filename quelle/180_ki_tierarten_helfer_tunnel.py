@@ -698,7 +698,8 @@ def tunnel_start():
         srv = _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM); srv.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 1)
         try:
             srv.bind(("127.0.0.1", lport)); srv.listen(32)
-        except OSError:
+        except OSError as _qe:
+            log_quiet("tunnel.door_bind", _qe)
             return
         while True:
             cl, _a = srv.accept()

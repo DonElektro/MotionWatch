@@ -3,7 +3,7 @@
 #@ Einstieg: SELFTEST_EXTRA (jeder Teil hängt seine …_selftest an), i18n_missing()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: dienst_selftest, i18n_selftest, migrate_only_selftest
+#@ Tests: dienst_selftest, i18n_selftest, migrate_only_selftest, log_quiet_selftest
 #@ Entscheide: Selbsttest bricht ab, wenn ein benutzter Text in fr / it / rm fehlt
 # ----------------------------------------------------------------------------
 # 2.98.18 (Wunsch Besitzer, Code-Pflege):
@@ -91,3 +91,33 @@ def migrate_only_selftest():
 SELFTEST_EXTRA.append(("Old settings only for taking over (MIGRATE_ONLY)", migrate_only_selftest))
 SELFTEST_EXTRA.append(("Translations fr / it / rm (texts in use)", i18n_selftest))
 SELFTEST_EXTRA.append(("Autostart: one unit for user and system service, starter moveeye_start.py (140)", dienst_selftest))
+
+
+def log_quiet_selftest():
+    """5.18.0 «Stille Fehler aufräumen» (020): one line per place, then quiet for QUIET_EVERY, secrets masked, never raises."""
+    lines = []
+    _lg = globals()["log_event"]; keep = dict(_QUIET["seen"])
+    globals()["log_event"] = lambda k, t: lines.append((k, t))
+    try:
+        _QUIET["seen"].clear()
+        e = ValueError("no answer from https://user:geheim@host.example/x?token=abc123&a=1")
+        assert log_quiet("selftest.a", e) is True and len(lines) == 1, lines
+        assert "geheim" not in lines[0][1] and "abc123" not in lines[0][1] and "***" in lines[0][1], lines[0][1]
+        assert lines[0][0] == "sys" and "Quiet error (selftest.a): ValueError" in lines[0][1]
+        for _ in range(50):
+            assert log_quiet("selftest.a", e) is False                   # the throttle: the same place stays quiet
+        assert len(lines) == 1 and _QUIET["seen"]["selftest.a"][1] == 50
+        assert log_quiet("selftest.b", KeyError("x")) is True and len(lines) == 2   # another place: its own line
+        assert log_quiet("selftest.n", OSError("down"), net_ok=True) is False and len(lines) == 2   # network expected
+        _QUIET["seen"]["selftest.a"][0] -= QUIET_EVERY + 1                 # 10 min later: one line with the count
+        assert log_quiet("selftest.a", e) is True and "+50x" in lines[-1][1], lines[-1]
+        assert len(quiet_text(RuntimeError("y" * 500))) <= 140
+        globals()["log_event"] = lambda k, t: 1 / 0                        # even a broken log does not raise
+        assert log_quiet("selftest.c", e) is False
+        return "once per place, then quiet for 10 min (+count), net_ok, secrets masked, never raises"
+    finally:
+        globals()["log_event"] = _lg
+        _QUIET["seen"].clear(); _QUIET["seen"].update(keep)
+
+
+SELFTEST_EXTRA.append(("Quiet errors into the log, throttled (020 log_quiet)", log_quiet_selftest))

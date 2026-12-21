@@ -54,8 +54,8 @@ def x12_pins_fix(reason=None):
         log_event("sys", f"Geekworm X1206 ({reason}): GPIO 6 / 16 belong to the board - " + "; ".join(did))
         try:
             save_settings()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("battery.x12_pins_save", _qe)
     return did
 
 

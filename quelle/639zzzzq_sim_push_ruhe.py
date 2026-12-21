@@ -67,8 +67,8 @@ def _simq_dispatch(self, p, jpg, fname):
         return _simq_dispatch_before(self, p, jpg, fname)
     try:
         msglog_add(self._title(p), push_with_map(self._text(p), p, " · "), self._event(p), jpg, "none", "🎮 Simulator")
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("push.sim_quiet_msglog", _qe)
     log_event("sys", f"No push ({why}): {self._title(p)}"[:200])
 
 

@@ -42,8 +42,8 @@ class SimLink:
                     f_ = SIMFOUND.get(f"{u_.hostname}:{u_.port or 8765}") or {}
                     if f_ and time.time() - float(f_.get("t") or 0) < 15 and not str(u_.hostname).startswith("127."):
                         msg_ = "announces itself but does not answer - its firewall or security software blocks MoveEye: use the tunnel"
-                except Exception:
-                    pass
+                except Exception as _qe:
+                    log_quiet("simlink.firewall_hint", _qe)
                 SIM.update(ok=False, msg=msg_, errs=SIM["errs"] + 1, since=0.0)
                 if SIM["errs"] in (2, 6) and CFG["sim_url"].startswith("http://127.0.0.1:18765"):
                     tunnel_flush()                           # 2.98.11: lines of a simulator that was just updated - only fresh ones
@@ -64,13 +64,13 @@ class SimLink:
         if rep_.get("sound_db") is not None and AUDIO is not None:
             try:
                 AUDIO.feed_sim(float(rep_["sound_db"]), rep_.get("mic"))   # the sound of the simulated world for the noise alarm (+ «mic»: listening, 558p)
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("simlink.sound_db", _qe)
         if rep_.get("sound_ev") is not None and AUDIO is not None:   # 2.98.11: claps, sneezes, voices of the simulated world
             try:
                 sim_sound_events(rep_["sound_ev"], int(rep_.get("sound_ev_last") or 0), first or int(rep_.get("pid") or 0) != SIM.get("pid_seen"))
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("simlink.sound_ev", _qe)
         if first or int(rep_.get("pid") or 0) != SIM.get("pid_seen"):
             SIM["pid"] = SIM["pid_seen"] = int(rep_.get("pid") or 0)  # its process number: CPU share if it runs on this computer
         SIM.update(t=time.time(), ok=True, dark=bool(rep_.get("dark")), ambient=float(rep_.get("ambient_c", 15.0)),

@@ -442,8 +442,8 @@ def load_settings():
         bad = SETTINGS_FILE + ".bad-" + datetime.now().strftime("%Y%m%d-%H%M%S")
         try:
             shutil.copy2(SETTINGS_FILE, bad)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("settings.bad_copy", _qe)
         try:
             data = _read_settings_file(os.path.join(DATA_DIR, "motionwatch_settings.backup.json"))
             STATE["settings_restored"] = bad; STATE["settings_from_backup"] = True
@@ -474,8 +474,8 @@ def import_settings(data):
         return False, "not a MoveEye settings file"
     try:
         shutil.copy2(SETTINGS_FILE, os.path.join(DATA_DIR, "motionwatch_settings.before_import.json"))
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("settings.import_backup", _qe)
     data = dict(data); data["cfg"] = {k: v for k, v in data["cfg"].items() if k not in ("record_dir",)}   # 2.95.34
     _asnap = audit_bulk_begin()                     # 4.97.0: one line «<who>: N settings changed (backup restored)» (639zzzzzzzzzzx)
     try:
@@ -662,8 +662,8 @@ def save_settings_now():
                 f.write(txt); f.flush(); os.fsync(f.fileno())
             try:
                 os.chmod(tmp, 0o600)
-            except OSError:
-                pass
+            except OSError as _qe:
+                log_quiet("settings.chmod", _qe)
             os.replace(tmp, SETTINGS_FILE)
             try:
                 dfd = os.open(os.path.dirname(os.path.abspath(SETTINGS_FILE)), os.O_RDONLY)

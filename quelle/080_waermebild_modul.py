@@ -461,8 +461,8 @@ class Hardware:
                 ent["dev"].off(); ent["dev"].close()
             elif self.io == "pigpio":
                 self.pi.write(gpio, 1 if ent["al"] else 0)          # inactive level
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("servo.relay_release", _qe)
 
     @staticmethod
     def limits():
@@ -483,8 +483,8 @@ class Hardware:
             if prev and prev[0] != out and self.pca is not None:          # output changed: switch the old channel off
                 try:
                     self.pca.switch(int(prev[0][4:]), False)
-                except Exception:
-                    pass
+                except Exception as _qe:
+                    log_quiet("servo.light_off_old", _qe)
                 self._pca_lights.pop(n, None); prev = None
             if out.startswith("pca:"):
                 pct = light_pct(n) if on else 0.0                 # 639zzzzz: dimmed as a percentage (100 % = on as before)

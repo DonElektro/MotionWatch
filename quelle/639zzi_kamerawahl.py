@@ -385,8 +385,8 @@ def kw_routes(app):
             last = None
             try:
                 remote_stream(rip, +1)
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("camera.remote_stream_on", _qe)
             try:
                 while True:
                     t0 = time.time()
@@ -402,8 +402,8 @@ def kw_routes(app):
             finally:
                 try:
                     remote_stream(rip, -1)
-                except Exception:
-                    pass
+                except Exception as _qe:
+                    log_quiet("camera.remote_stream_off", _qe)
         return Response(gen(), mimetype="multipart/x-mixed-replace; boundary=frame", headers={"Cache-Control": "no-store"})
 
 

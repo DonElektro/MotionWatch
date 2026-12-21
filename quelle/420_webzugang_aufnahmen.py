@@ -234,8 +234,8 @@ def open_writer(path, fps, size):
                     _rec_enc_chosen("ffmpeg h264_v4l2m2m (hardware)" if hw else "ffmpeg x264", failed)
                     return w, "h264"
                 w.release()
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("rec.ffmpeg_writer", _qe)
             failed.append("ffmpeg h264_v4l2m2m" if hw else "ffmpeg x264")
             try:
                 os.remove(path)
