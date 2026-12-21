@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.116.0
+3.116.0: Geheime Höhle: Beim Steuern des Roboters verschwinden jetzt auch die Uhr und das Blinki-Auge – es bleiben nur die Roboter-Leiste und «Camp».
+So testest du: In der geheimen Höhle einen Roboter wählen und «Losfahren» → oben keine Uhr, links kein Blinki → H drücken: zurück bei der Figur, Uhr und Blinki sind wieder da.
+
 NEU IN 3.115.0
 3.115.0: Geheime Höhle mit Roboter-Labor im Bergtal (nur bei «Frei erkunden», nie auf der Karte): oben auf dem Gipfelplateau, nordwestlich vom Schwarzseeli, gut getarnt – nur feine Spuren im Kies verraten sie. Einen Stein drücken: eine Felsplatte klappt hoch, ein Felsgang führt ins Labor. Dort ein Roboter-Modell und eine Gangart wählen und losfahren – frei im ganzen Bergtal, draussen bis 10× schneller (Regler). Mit derselben Taste wie beim Maggie-Wechsel (H) zurück zur Figur, der Roboter kehrt ins Labor zurück.
 So testest du: «Frei erkunden» im Bergtal starten → zum Gipfelplateau oberhalb vom Schwarzseeli gehen (deine Markierung «Laboreingang») → beim Fels den unauffälligen Stein suchen → «Untersuchen» (E / □) → Platte klappt hoch → hineingehen → Modell wählen → «Losfahren» → draussen herumfahren, Tempo-Regler ausprobieren → H drücken: zurück bei der Figur.
