@@ -5,7 +5,7 @@
 shader_type spatial;
 render_mode cull_disabled, shadows_disabled;
 
-uniform vec4 farbe : source_color = vec4(0.05, 0.045, 0.04, 1.0);
+uniform vec4 farbe : source_color = vec4(0.3, 0.29, 0.27, 1.0);   // (sRGB: wenig dunkler als der Boden)
 uniform sampler2D muster : source_color, filter_linear_mipmap, repeat_enable;
 uniform float staerke = 0.25;
 uniform float sicht_nah = 5.0;

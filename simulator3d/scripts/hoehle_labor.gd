@@ -560,8 +560,8 @@ func _spuren(rng: RandomNumberGenerator) -> void:
 		for j in range(k):
 			pts.append(p0.lerp(p1, float(j) / float(k)))
 	pts.append(weg[-1])
-	var kies := _spur_mat(Color(0.17, 0.165, 0.15), _kies_tex(), SPUR_KIES)
-	var reifen := _spur_mat(Color(0.13, 0.125, 0.11), _profil_tex(), SPUR_REIFEN)
+	var kies := _spur_mat(Color(0.3, 0.29, 0.27), _kies_tex(), SPUR_KIES)
+	var reifen := _spur_mat(Color(0.25, 0.24, 0.22), _profil_tex(), SPUR_REIFEN)
 	_band(pts, 0.0, 2.2, 0.04, kies, 1.0, 0.4, 0.0)
 	for s in [-0.62, 0.62]:
 		_band(pts, s, 0.28, 0.05, reifen, 1.0, 1.0 / 0.6, 0.45 if s < 0.0 else 0.6)
