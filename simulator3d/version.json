@@ -15,51 +15,51 @@
  },
  "pi": {
   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-  "ver": "3.113.0",
-  "size": 57229606,
-  "sha256": "21ef77999ff32ef13771c299a1e173672fb8b28f1aa53d8e5244e7a24b725ce7",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.113.0/MoveEyeSim3D_Pi.zip"
+  "ver": "3.114.0",
+  "size": 57237528,
+  "sha256": "c30db8c046abb7aead912d7beecc1b4582fdbc4d3bbd17ec1e38703070cfb44f",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.114.0/MoveEyeSim3D_Pi.zip"
  },
  "anhang": {
-  "ver": "3.113.0",
-  "version": "3D-5.113.0",
-  "name": "MoveEye Sim 3.113.0",
-  "notes": "Maggie echter: scharfe Flecken, Glanz in Augen und Nase, Schwanz wie auf den Fotos, runde Pfoten, Fell in der Silhouette",
+  "ver": "3.114.0",
+  "version": "3D-5.114.0",
+  "name": "MoveEye Sim 3.114.0",
+  "notes": "Mover geländegängig: 6 Räder mit Wippen",
   "mw_min": "3.55.0",
   "win": {
    "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-   "ver": "3.113.0",
-   "size": 96514600,
-   "sha256": "7ce2c0935c9245459594c0eec5c2f9ada22727b125dde2089dd2b492c58aeb01",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.113.0/MotionWatch3D_Simulator.zip"
+   "ver": "3.114.0",
+   "size": 96527933,
+   "sha256": "323fb40b57f6a5c2b54c08bb6bed1a3ccefdbe9dcbbdfa52165dad9267fdbd6d",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.114.0/MotionWatch3D_Simulator.zip"
   },
   "linux": {
    "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-   "ver": "3.113.0",
-   "size": 104120732,
-   "sha256": "54a409ba6c8411790a7cad85922ff250a12919344d22d0dd772a6a089481971d",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.113.0/MoveEyeSim3D_Linux.zip"
+   "ver": "3.114.0",
+   "size": 104129519,
+   "sha256": "23fb73a238a983c941a42e53edd73b8c93e53c721b598524f57a9951ceb36dea",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.114.0/MoveEyeSim3D_Linux.zip"
   },
   "web": {
    "file": "simulator3d/anhang/sim-web.zip",
-   "ver": "3.113.0",
-   "size": 106436668,
-   "sha256": "0358ba46e6658e0c1df3c40b1157958db50ecdad3fb21e8da84ab12014946cdc",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.113.0/sim-web.zip"
+   "ver": "3.114.0",
+   "size": 106452030,
+   "sha256": "28e95d7c9bf4848837fc937864494e4ecf5f8df22610de6d1cb8aa1b9af81dab",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.114.0/sim-web.zip"
   },
   "roboter": {
    "file": "simulator3d/anhang/roboter-web.zip",
-   "ver": "3.113.0",
-   "size": 11206362,
-   "sha256": "216653ebeac825c70cce771c2c033a57a3c45c589ea7e5aa7e1373cd66989e79",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.113.0/roboter-web.zip"
+   "ver": "3.114.0",
+   "size": 11206747,
+   "sha256": "b36c762f4614ff5f5b48f62f10a9a84c23137d6b8d5c1739aac1575b3df19cd7",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.114.0/roboter-web.zip"
   },
   "grossvater": {
    "file": "simulator3d/anhang/grossvater-web.zip",
-   "ver": "3.113.0",
-   "size": 97398052,
-   "sha256": "2a10505c7a9d979accac0176e6591532a54abdca90cdd65b60f7d77f6ab89084",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.113.0/grossvater-web.zip"
+   "ver": "3.114.0",
+   "size": 97418332,
+   "sha256": "b9cb303a23b034fd84698afe19d54c05798c501c57e6db530318fc180a02cec4",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.114.0/grossvater-web.zip"
   }
  }
 }
