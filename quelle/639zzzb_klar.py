@@ -82,7 +82,7 @@ MORE_GROUPS = (
     # die Reihenfolge macht more_travel_sorted() (UNTERWEGS_ORDER / CFG more_travel_order, der Administrator kann sie ändern, 639zzzzzzzzzzzzzu);
     # die Marken hier ordnen die Einträge nur der Gruppe zu (Claude / Wetter hängen ihre Marke selbst an, 639zzzzk / 639zzzzzzzzzzw).
     ("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/radio"', 'href="/build"', 'href="/almanach"', 'href="/morse"',
-                             'href="/wandern/video"')),
+                             'href="/wandern/video"', 'href="/folge"')),   # /folge: «🎒 Folge mir» (639zzzzzzzzzzzzzzf, at the end of «Unterwegs»)
     ("ask", "Questions & help", ('href="/blinki"', 'id="m-claude-ask"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"')),
     ("play", "Play area", ('href="/play"', 'href="/party"')),
     ("help", "Build & share", ('id="m-build-share"', 'href="/karten"', 'href="/info"', 'href="/hp-selbst"')),

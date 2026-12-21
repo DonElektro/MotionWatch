@@ -188,6 +188,9 @@ def sim_state():
                     "pushes": msglog_recent(4)},             # after 2.98.17: the test bench counts real pushes (068)
             # the tracks of the mover: -1 … 1 each (from 2.94.0)
             "drive": {"l": MOVER["l"], "r": MOVER["r"]},
+            # «🎒 Folge mir» (639zzzzzzzzzzzzzzf): on, vehicle (mover | quad), the command v (m/s) / w (rad/s, + = right), state -
+            # the simulator drives the chosen vehicle with it (the Quad of the robot lab gets the same v / w); None without the zip
+            "follow": fm_sim_state() if "fm_sim_state" in globals() else None,
             # 2.96.5 (makeover 9 / 10): the twin - zones (0..1 of the picture), patrol points (degrees), the place
             "zones": [{"name": z.get("name", ""), "mode": z.get("mode", "ignore"), "points": z.get("points", [])} for z in ZONES[:12]],
             "waypoints": [[round((float(w[0]) - 50) / 50 * hp, 1), round((float(w[1]) - 50) / 50 * ht, 1)] for w in WAYPOINTS[:12]

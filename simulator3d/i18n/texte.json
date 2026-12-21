@@ -25676,6 +25676,12 @@
   "it": "Balle di fieno, rimorchi, cataste di legna, compost, capanni, siepi",
   "rm": "Balas da fain, chars, mantuns da laina, compost, clavads, saivs"
  },
+ "heute": {
+  "en": "today",
+  "fr": "actuel",
+  "it": "attuale",
+  "rm": "actual"
+ },
  "Heute gegen %d Uhr beisst beim Angler etwas Grosses an. Vom Bootssteg aus mit MoveEyes Kamera ein Foto machen.": {
   "en": "Today at about %d o’clock something big bites at the angler’s line. Take a photo with MoveEye’s camera from the jetty.",
   "fr": "Aujourd’hui vers %d h, quelque chose de gros mord à la ligne du pêcheur. Prends une photo avec la caméra de MoveEye depuis le ponton.",
@@ -25699,6 +25705,12 @@
   "fr": "En route aujourd'hui : %s et %s.",
   "it": "In giro oggi: %s e %s.",
   "rm": "Oz en viadi: %s e %s."
+ },
+ "heutiger Motortreiber (schwach)": {
+  "en": "today's motor driver (weak)",
+  "fr": "pilote moteur actuel (faible)",
+  "it": "driver motore attuale (debole)",
+  "rm": "driver da motor actual (flaivel)"
  },
  "HH:MM": {
   "en": "HH:MM",
@@ -33015,6 +33027,12 @@
   "it": "Lasciare e proseguire",
   "rm": "Laschar e ir vinavant"
  },
+ "Last auf dem Mover": {
+  "en": "Load on the mover",
+  "fr": "Charge sur le mover",
+  "it": "Carico sul mover",
+  "rm": "Chargia sin il mover"
+ },
  "Lastwagen": {
   "en": "Lorry",
   "fr": "Camion",
@@ -36735,6 +36753,12 @@
   "it": "Incollare i moduli MOSFET (luce bianca, IR, modulo IR 120°) sulla parete di ventilazione sotto il PCA9685, senza batteria lo step-down sulla parete frontale a sinistra del PIR, il driver della lampada sul campo sotto (2 × M2,5). Incollare il relè sopra il ripiano dell'hub. Hub USB sul ripiano con 2 fascette, scheda audio nell'hub, MPU-6050 piatto sul fondo.",
   "rm": "Tatgar ils moduls MOSFET (glisch alva, IR, modul IR 120°) vi da la paraid da ventilaziun sut il PCA9685, senza accu il step-down vi da la paraid davant a sanestra dal PIR, il driver da la lampa sin il champ sutvart (2 × M2,5). Tatgar il relais sur la deposita dal hub. Hub USB cun 2 ligiaments sin la deposita, carta da tun en il hub, MPU-6050 plat sin il fund."
  },
+ "Motor des Movers": {
+  "en": "Motor of the mover",
+  "fr": "Moteur du mover",
+  "it": "Motore del mover",
+  "rm": "Motor dal mover"
+ },
  "Motor HAT": {
   "en": "Motor HAT",
   "fr": "Motor HAT",
@@ -37986,6 +38010,12 @@
   "fr": "Mover : la patrouille continue",
   "it": "Mover: la pattuglia continua",
   "rm": "Mover: la patrulla cuntinuescha"
+ },
+ "Mover: zu schwer für diese Steigung – der Motor schafft es nicht": {
+  "en": "Mover: too heavy for this slope – the motor cannot make it",
+  "fr": "Mover : trop lourd pour cette pente – le moteur n’y arrive pas",
+  "it": "Mover: troppo pesante per questa salita – il motore non ce la fa",
+  "rm": "Mover: memia grev per questa stippa – il motor na la fa betg"
  },
  "MPPT Solar Laderegler Modul": {
   "en": "MPPT Solar Laderegler Modul",
@@ -49219,6 +49249,12 @@
   "it": "A prova di tempesta",
   "rm": "Franc da tempesta",
   "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+ },
+ "stärkerer Motor (für über 40 kg)": {
+  "en": "stronger motor (for over 40 kg)",
+  "fr": "moteur plus fort (pour plus de 40 kg)",
+  "it": "motore più forte (per oltre 40 kg)",
+  "rm": "motor pli ferm (per sur 40 kg)"
  },
  "Stöberer": {
   "en": "Rummager",

@@ -279,7 +279,12 @@ Der Mover ist ein Kettenfahrzeug, auf dem der ganze Kamerakopf sitzt (Kopfkamera
 | Feld | Pflicht? | Inhalt |
 |---|---|---|
 | `"mover": true` | ja, wenn der Mover an ist | Motion Watch zeigt dann den zweiten Knüppel und schickt `drive`. Ohne Mover das Feld weglassen. |
-| `"mover_pose"` | freiwillig (ab 2.95.43) | `{"x": 3.2, "y": -1.5, "yaw": 35.0, "odo": 12.4, "blocked": false}`: Position in Metern ab dem Startpunkt (x = rechts, y = vorwärts in Startrichtung), `yaw` in Grad (0 = Startrichtung, + = nach rechts gedreht), `odo` = gefahrene Meter, `blocked` = steht an einem Hindernis. Motion Watch zeigt es in `/api/state` (`mover.pose`) und braucht es später für selbst geplante Rundgänge. |
+| `"mover_pose"` | freiwillig (ab 2.95.43) | `{"x": 3.2, "y": -1.5, "yaw": 35.0, "odo": 12.4, "blocked": false}`: Position in Metern ab dem Startpunkt (x = rechts, y = vorwärts in Startrichtung), `yaw` in Grad (0 = Startrichtung, + = nach rechts gedreht), `odo` = gefahrene Meter, `blocked` = steht an einem Hindernis. Motion Watch zeigt es in `/api/state` (`mover.pose`) und braucht es später für selbst geplante Rundgänge. Für «🎒 Folge mir» (MoveEye 5.19.0) freiwillig dazu: `"pitch"` / `"roll"` (Grad, + = Nase hoch / rechte Seite hoch), `"obst": [links, Mitte, rechts]` (freie Meter vor dem Rover, Abstandssensoren ±30°, höchstens 4 m), `"load_kg"`, `"stall"` (der Motor schafft die Last am Hang nicht), `"vmax"` (m/s bei vollen Ketten), `"track"` (Spurbreite in m). Fehlt ein Feld, rechnet MoveEye ohne (z. B. ohne Sensoren keine Hindernis-Halte). |
+
+**Motion Watch → Simulator, «🎒 Folge mir»** (ab MoveEye 5.19.0, im `POST /state`): `"follow": {"on": true, "vehicle": "mover", "v": 0.9, "w": -0.2, "st": "follow"}`
+– `v` in m/s (vorwärts), `w` in rad/s (+ = nach rechts), `vehicle` = `mover` oder `quad`, `st` = search | follow | wait | lost | halt.
+Für den Mover gelten weiter die Ketten in `drive` (dieselben Befehle); ein anderes Fahrzeug (der Quad des Roboter-Labors) nimmt `v` / `w`
+(3D-Simulator: `main.quad_hook = Callable(v, w)` – dann steht der Mover). Ohne «Folge mir»: `{"on": false}`; MoveEye ohne Zusatzdatei: `null`.
 
 **Fernsteuerung** (CONTROL-Protokoll, Gruppe `"Mover"`):
 

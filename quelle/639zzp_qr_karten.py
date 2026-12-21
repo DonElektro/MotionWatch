@@ -243,6 +243,8 @@ def qrk_modes():
 
 def qrk_make_param(cmd, d):
     """(param, "") from the fields of the workshop, or ("", English error)"""
+    if cmd == "M":                                          # «🎒 Folge mir» on / off (639zzzzzzzzzzzzzzf): no parameter
+        return "", ""
     if cmd in "PSN":
         txt = re.sub(r"[\x00-\x1f\x7f]", " ", str(d.get("text") or "")).strip()
         if not txt:
@@ -293,6 +295,8 @@ def qrk_what(card, lang=None, icon=True):
     L = norm_lang(lang)
     cmd, p = card["cmd"], card["p"]
     ic = QRK_CMDS[cmd][1] if icon else ""
+    if cmd == "M":                                          # 639zzzzzzzzzzzzzzf
+        return ic + " " + tr("Follow me on / off", L)
     if cmd == "P":
         return ic + " " + tr("Push", L) + (" + " + tr("photo", L) if p[:1] == "1" else "") + ": «" + p[1:] + "»"
     if cmd in "SN":
@@ -670,6 +674,8 @@ def qrk_exec(card, img, who="QR card"):
         return blinki_session_qr(card) if "blinki_session_qr" in globals() else (False, "unknown command")
     if cmd == "C":                                          # 639zzzzk_claude_sprache: «🤖 Gespräch mit Claude» (only with the zip)
         return claude_voice_qr(card) if "claude_voice_qr" in globals() else (False, "unknown command")
+    if cmd == "M":                                          # 639zzzzzzzzzzzzzzf: «🎒 Folge mir» on / off (only with the zip)
+        return fm_qr(card, who) if "fm_qr" in globals() else (False, "unknown command")
     if cmd == "P":
         w = WATCH_REF.get("w")
         n = getattr(w, "notifier", None) if w is not None else None

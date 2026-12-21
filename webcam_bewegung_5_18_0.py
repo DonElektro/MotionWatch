@@ -304,7 +304,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "dac16fe8427be6eb6a9100fdd1702ee7ff07af34551c033fe067c33e600ce0f1"
+ZD_SHA256 = "1ff2c741dfb133733916c918e98d5b6fcdba0690e5bdbf77b690c26cd5fee6c2"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -6696,7 +6696,8 @@ def mover_drive(v, w, who="web"):
 	MOVER.update(v=v,w=w,cmd_t=time.monotonic(),by=who)
 	if abs(v)>0.05 or abs(w)>0.05:
 		MOVER["move_t"]=time.time()
-		MANUAL["until"]=time.time()+CFG["manual_hold"]
+		if who!="follow":
+			MANUAL["until"]=time.time()+CFG["manual_hold"]
 		mover_sim_wake()
 	return True
 
@@ -6706,15 +6707,23 @@ _MOVER_WAKE = {"t": 0.0}
 
 def _mover_pose(p):
 	"""
+
+
+
 """
 	if not isinstance(p,dict):
 		return None
 	try:
-		out={k:round(float(p[k]),2)for k in("x","y","yaw","odo")if k in p and math.isfinite(float(p[k]))}
+		out={k:round(float(p[k]),2)for k in("x","y","yaw","odo","pitch","roll","load_kg","vmax","track")
+			   if k in p and p[k]is not None and math.isfinite(float(p[k]))}
+		ob=p.get("obst")
+		if isinstance(ob,(list,tuple))and 1<=len(ob)<=5:
+			out["obst"]=[round(max(0.0,min(9.9,float(x))),2)for x in ob if x is not None and math.isfinite(float(x))]
 	except(TypeError,ValueError):
 		return None
-	if "blocked"in p:
-		out["blocked"]=bool(p.get("blocked"))
+	for k in("blocked","stall"):
+		if k in p:
+			out[k]=bool(p.get(k))
 	return out or None
 
 
@@ -11604,8 +11613,24 @@ def sync_time_from_client(ms, tz="", admin=True):
 ARM = {"at": 0.0, "announced": True, "n": 0}
 
 
+ARM_PAUSE_HOOKS = []
+
+
+def arm_paused():
+	""
+	for h_ in ARM_PAUSE_HOOKS:
+		try:
+			if h_():
+				return True
+		except Exception:
+			pass
+	return False
+
+
 def is_armed():
 	if WALK["on"]:
+		return False
+	if arm_paused():
 		return False
 	return bool(CFG["armed"])and time.time()>=ARM["at"]
 
@@ -16916,7 +16941,9 @@ KOPF = {"started": False, "home": None, "home_t": 0.0, "home_pos": None, "back":
 		"turn_t": 0.0, "glance": "", "glance_next": 0.0, "glance_last": None, "round_on": False, "tamper": False,
 		"armed_was": None, "noise_was": False, "noise_log": 0.0, "track_was": False, "wl_n": 0, "wild_photo_t": 0.0,
 		"wild_photos": 0, "status": "", "val_cool": {}, "save_why": ""}
-KOPF_PRIO = ("manual", "alarm", "walktest", "glance", "round", "park")
+KOPF_PRIO = ("manual", "follow", "alarm", "walktest", "glance", "round", "park")
+KOPF_CLAIM_HOOKS = []
+KOPF_BLOCK_HOOKS = []
 KOPF_WEIGHT = {"tent": 3.0, "access": 3.0, "valuable": 2.0, "public_path": 1.0, "ignore": 0.05}
 
 
@@ -17072,6 +17099,12 @@ def kopf_game_hand():
 def kopf_track_blocked():
 	"""
 """
+	for h_ in KOPF_BLOCK_HOOKS:
+		try:
+			if h_():
+				return True
+		except Exception:
+			pass
 	return(bool(CFG.get("kopf_parked"))and bool(CFG.get("kopf_park"))and bool(CFG.get("kopf_on")))or(kopf_game_hand()and not kihilfe_follow())
 
 
@@ -17093,6 +17126,13 @@ def kopf_claims():
 		c.add("round")
 	if CFG.get("kopf_parked"):
 		c.add("park")
+	for h_ in KOPF_CLAIM_HOOKS:
+		try:
+			n_=h_()
+			if n_:
+				c.add(n_)
+		except Exception:
+			pass
 	return c
 
 
@@ -22554,7 +22594,7 @@ def thermal_person_feed(warm_boxes, person_boxes, present, frame, pw, ph, W, H, 
 			pass
 	present.add("person")
 	best=min(found,key=lambda x:x[1])
-	erk_note_thermal(best[1],t0)
+	erk_note_thermal(best[1],t0,best[0])
 	if t0-TPERS["seen"]>10.0:
 		STATE["detections_total"]=STATE.get("detections_total",0)+1
 		log_event("person",f"Person in the thermal picture, about {dist_round(best[1])} m (the normal camera sees nobody)")
@@ -26440,6 +26480,9 @@ def sim_state():
 					"pushes":msglog_recent(4)},
 
 			"drive":{"l":MOVER["l"],"r":MOVER["r"]},
+
+
+			"follow":fm_sim_state()if "fm_sim_state"in globals()else None,
 
 			"zones":[{"name":z.get("name",""),"mode":z.get("mode","ignore"),"points":z.get("points",[])}for z in ZONES[:12]],
 			"waypoints":[[round((float(w[0])-50)/50*hp,1),round((float(w[1])-50)/50*ht,1)]for w in WAYPOINTS[:12]
@@ -37399,7 +37442,8 @@ SELFTEST_EXTRA.append(("Fog mode (contrast, no «camera turned»), dusk / wind: 
 
 PERSON_H_M = 1.7
 WALKTEST_S = 180
-ERK = {"tracks": {}, "best": None, "t": 0.0}
+ERK = {"tracks": {}, "best": None, "t": 0.0, "thermal": None}
+ERK_FRAME_HOOKS = []
 WALK = {"on": False, "t0": 0.0, "until": 0.0, "by": "", "hits": [], "motion": [], "ref": None, "last": {}, "beep_t": 0.0,
 		"n": 0, "seq": 0, "result": None, "loaded": False}
 
@@ -37484,10 +37528,17 @@ def erk_frame(persons, candidates, ai_boxes, pw, ph, t0, small):
 		ERK["best"]=best;ERK["t"]=t0
 	STATE["person_dist"]=sorted(out,key=lambda o:o["m"])[:6]
 	walktest_feed(persons,candidates,pw,ph,t0,small)
+	for h_ in ERK_FRAME_HOOKS:
+		try:
+			h_(persons,ai_boxes,pw,ph,t0)
+		except Exception as e:
+			log_quiet("erk.hook",e)
 
 
-def erk_note_thermal(d, t0):
+def erk_note_thermal(d, t0, box=None):
 	""
+	if box is not None:
+		ERK["thermal"]=(tuple(float(v)for v in box[:4]),float(d),t0)
 	h_=ERK["tracks"].setdefault("th",deque(maxlen=40));h_.append((t0,d))
 	o={"id":"th","m":dist_round(d),"trend":_trend(h_,t0),"src":"thermal"}
 	if not ERK["best"]or t0-ERK["t"]>1.0 or ERK["best"].get("src")=="thermal":
@@ -72663,6 +72714,23 @@ UI_GEMEINSAM = json.loads(r"""{
     "cloud_cx_usd",
     "cloud_prices"
    ]
+  },
+  "folgemir": {
+   "order": 290,
+   "names": {
+    "de": "Folge mir",
+    "en": "Follow me",
+    "fr": "Suis-moi",
+    "it": "Seguimi",
+    "rm": "Suonda mai"
+   },
+   "keys": [
+    "fm_*"
+   ],
+   "sim": [
+    "mover_last",
+    "mover_motor"
+   ]
   }
  },
  "einstellungen": [
@@ -89174,6 +89242,8 @@ def qrk_modes():
 
 def qrk_make_param(cmd, d):
 	""
+	if cmd=="M":
+		return "",""
 	if cmd in "PSN":
 		txt=re.sub(r"[\x00-\x1f\x7f]"," ",str(d.get("text")or "")).strip()
 		if not txt:
@@ -89224,6 +89294,8 @@ def qrk_what(card, lang=None, icon=True):
 	L=norm_lang(lang)
 	cmd,p=card["cmd"],card["p"]
 	ic=QRK_CMDS[cmd][1]if icon else ""
+	if cmd=="M":
+		return ic+" "+tr("Follow me on / off",L)
 	if cmd=="P":
 		return ic+" "+tr("Push",L)+(" + "+tr("photo",L)if p[:1]=="1"else "")+": «"+p[1:]+"»"
 	if cmd in "SN":
@@ -89601,6 +89673,8 @@ def qrk_exec(card, img, who="QR card"):
 		return blinki_session_qr(card)if "blinki_session_qr"in globals()else(False,"unknown command")
 	if cmd=="C":
 		return claude_voice_qr(card)if "claude_voice_qr"in globals()else(False,"unknown command")
+	if cmd=="M":
+		return fm_qr(card,who)if "fm_qr"in globals()else(False,"unknown command")
 	if cmd=="P":
 		w=WATCH_REF.get("w")
 		n=getattr(w,"notifier",None)if w is not None else None
@@ -94062,7 +94136,7 @@ MORE_GROUPS = (
 
 
 	("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/radio"', 'href="/build"', 'href="/almanach"', 'href="/morse"',
-							 'href="/wandern/video"')),
+							 'href="/wandern/video"', 'href="/folge"')),
 	("ask", "Questions & help", ('href="/blinki"', 'id="m-claude-ask"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"')),
 	("play", "Play area", ('href="/play"', 'href="/party"')),
 	("help", "Build & share", ('id="m-build-share"', 'href="/karten"', 'href="/info"', 'href="/hp-selbst"')),
@@ -117488,6 +117562,29 @@ tkap_selftest = _zd_fn('639zzzzzzzzzzzzzy_fenster_nachzug/tkap_selftest()')
 
 
 SELFTEST_EXTRA.append(("Pi window: style Apple, LED dots (639zzzzzzzzzzzzzy)", tkap_selftest))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FM_PY = _zd('639zzzzzzzzzzzzzzf_folge_mir/FM_PY', "")
+zd_exec(FM_PY and "\n" * 36 + FM_PY, "639zzzzzzzzzzzzzzf_folge_mir.py")
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

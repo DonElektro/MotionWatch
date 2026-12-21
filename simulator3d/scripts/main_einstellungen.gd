@@ -391,6 +391,10 @@ func _register_controls() -> void:
 	main.add_control("slider", "mover_max", "Höchstgeschwindigkeit des Movers", func(): return main.mover_max, func(v): main.mover_max = v, "Mover", {"min": 0.2, "max": 2.0, "step": 0.1, "unit": "m/s"})
 	main.add_control("select", "fahrwerk", "Fahrwerk des Movers", func(): return main.fahrwerk, func(v): main.set_fahrwerk(str(v)), "Mover",
 			{"options": preload("res://scripts/mover_fahrwerk.gd").optionen()})   # 20.12.2026: Raupen / 6 Räder mit Wippen
+	main.add_control("slider", "mover_last", "Last auf dem Mover", func(): return main.mover_last, func(v): main.mover_last = v, "Mover",
+			{"min": 0.0, "max": 80.0, "step": 5.0, "unit": "kg"})   # «🎒 Folge mir» (21.12.2026): Gepäck - der Motor muss es den Hang hinauf schaffen
+	main.add_control("select", "mover_motor", "Motor des Movers", func(): return main.mover_motor, func(v): main.mover_motor = str(v), "Mover",
+			{"options": [["heute", "heutiger Motortreiber (schwach)"], ["stark", "stärkerer Motor (für über 40 kg)"]]})
 	main.add_control("button", "mover_home", "Mover zurück an den Startplatz", null, func(): main.mover_home(), "Mover")
 	main.add_control("toggle", "door", "Wohnwagentür offen", func(): return main.door_open, func(v): main.set_door(v), "Sensoren")
 	main.add_control("toggle", "gas", "Gas / Rauch", func(): return main.gas_on, func(v): main.set_gas(v), "Sensoren")

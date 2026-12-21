@@ -133,7 +133,8 @@ def mover_drive(v, w, who="web"):
     MOVER.update(v=v, w=w, cmd_t=time.monotonic(), by=who)
     if abs(v) > 0.05 or abs(w) > 0.05:
         MOVER["move_t"] = time.time()                             # 3.44.3: own drive (060 motion sensor / picture check)
-        MANUAL["until"] = time.time() + CFG["manual_hold"]          # driving pauses tracking and patrol like the camera stick
+        if who != "follow":                                       # «🎒 Folge mir» (639zzzzzzzzzzzzzzf): the head keeps following you
+            MANUAL["until"] = time.time() + CFG["manual_hold"]      # driving pauses tracking and patrol like the camera stick
         mover_sim_wake()
     return True
 
@@ -143,15 +144,23 @@ _MOVER_WAKE = {"t": 0.0}
 
 def _mover_pose(p):
     """optional answer field of a simulator with a mover (2.95.43): {"x", "y" in m, "yaw" in degrees (0 = start direction,
-    + = turned right), "odo" = metres driven, "blocked" = it stands at an obstacle}; anything else -> None"""
+    + = turned right), "odo" = metres driven, "blocked" = it stands at an obstacle}; anything else -> None.
+    «🎒 Folge mir» (639zzzzzzzzzzzzzzf, Sim 21.12.2026): also "pitch" / "roll" (degrees, + = nose up / right side up),
+    "obst" = [left, middle, right] free metres ahead (distance sensors, at most 4 m), "load_kg", "stall" (the motors are too
+    weak for the load on this slope), "vmax" (m/s at full track), "track" (m between the wheels)"""
     if not isinstance(p, dict):
         return None
     try:
-        out = {k: round(float(p[k]), 2) for k in ("x", "y", "yaw", "odo") if k in p and math.isfinite(float(p[k]))}
+        out = {k: round(float(p[k]), 2) for k in ("x", "y", "yaw", "odo", "pitch", "roll", "load_kg", "vmax", "track")
+               if k in p and p[k] is not None and math.isfinite(float(p[k]))}
+        ob = p.get("obst")
+        if isinstance(ob, (list, tuple)) and 1 <= len(ob) <= 5:
+            out["obst"] = [round(max(0.0, min(9.9, float(x))), 2) for x in ob if x is not None and math.isfinite(float(x))]
     except (TypeError, ValueError):
         return None
-    if "blocked" in p:
-        out["blocked"] = bool(p.get("blocked"))
+    for k in ("blocked", "stall"):
+        if k in p:
+            out[k] = bool(p.get(k))
     return out or None
 
 
