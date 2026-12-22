@@ -4,9 +4,10 @@
 #@   _pf_639zzq() (in PAGE_FILTERS); Programmtext in der ZIP (KQ_PY, zd_exec)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/bergkarte_test.py, werkzeuge/karte_vollbild_test.py, werkzeuge/karten_test.py, werkzeuge/orte_test.py,
+#@ Tests: werkzeuge/bergkarte_test.py, werkzeuge/karte_vollbild_test.py, werkzeuge/karten_test.py, werkzeuge/orte_test.py, werkzeuge/swisstopo_karte_test.py,
 #@   werkzeuge/schliessen_alle_test.py, werkzeuge/touren_test.py, werkzeuge/trinkwasser_test.py, werkzeuge/wildcamp_test.py, kq_selftest
-#@ Entscheide: Idee 12 «Offline-Karten Schweiz» (Besitzer 09.11.2026); Topo-Karte, Option c (15.11.2026); Vollbild der Karten (22.11.2026)
+#@ Entscheide: Idee 12 «Offline-Karten Schweiz» (Besitzer 09.11.2026); Topo-Karte, Option c (15.11.2026); Vollbild der Karten (22.11.2026);
+#@   Idee 32 «Karte im echten swisstopo-App-Look» – «Umsetzen», wählbar auf allen Karten (21.12.2026)
 # ----------------------------------------------------------------------------
 # Idee 12 des Besitzers «Offline-Karten Schweiz» (09.11.2026): Karten ohne Internet für MoveEye und den Simulator.
 #   * Drei Dateien an einem Release «KQ_TAG» (nie «latest», nie im Git), gebaut vom Workflow «Offline-Karten»
@@ -52,6 +53,20 @@
 #     (Klasse «light» am body); ein Wechsel stellt jede Karte der Seite um und behält eigene Ebenen (Touren 639zzx).
 #   * Quellenangabe der Topo-Karte «© OpenStreetMap-Mitwirkende · © swisstopo»; unter der grossen Karte die Farben der Wege und
 #     «aus OpenStreetMap – nicht das offizielle Netz».
+# «🇨🇭 swisstopo-Karte» (Idee 32 des Besitzers «Karte im echten swisstopo-App-Look», 21.12.2026: «Umsetzen», wählbar auf «Alle Karten»):
+#   * Eigenes Paket am Release «KS_TAG» (swisstopo-N, gebaut vom Workflow «swisstopo-Karte», werkzeuge/karten/swisstopo.py):
+#     swisstopo-web-N.zip (Stil ch.swisstopo.basemap.vt, Quellen umbenannt in «swisstopo» / «swissrelief», Schriften auf Noto Sans
+#     des Web-Pakets der Offline-Karte umgestellt – Frutiger ist nicht frei –, Symbole (Sprites), LIZENZEN.txt, karte.json),
+#     swisstopo-ch-N.pmtiles (ch.swisstopo.base.vt, MBTiles -> PMTiles) und swissrelief-ch-N.pmtiles (ch.swisstopo.relief.vt).
+#     Grösse + sha256 in KS_FILES (signiert); size 0 = «kommt mit einem Update». Laden / Entfernen nur der Admin (Einstellungen →
+#     Standort, eigener Kasten unter der Offline-Karte), Ordner DATA_DIR/karte_swisstopo (Marke swisstopo.ok); braucht die
+#     Offline-Karte (MapLibre, Schriften, Ortssuche). «🗑 Entfernen» der Offline-Karte löscht auch die swisstopo-Karte.
+#   * Kacheln /karte/s/<sha12>/<swt|swr>/<z>/<x>/<y>.mvt, Stil / Symbole / Lizenz /karte/sw/…; im Browser dritte Wahl «swt»:
+#     Schalter «Standard | Topo | swisstopo» auf /karte (mw-kq-style), Vorgabe für alle Karten «map_swisstopo» (Einstellungen →
+#     Standort, Web und Fenster). Hell und dunkel: derselbe (helle) swisstopo-Stil. Quellenangabe «© swisstopo» (+ OSM, wenn
+#     die Daten es verlangen: karte.json «osm»).
+#   * Veröffentlichen (Besitzer 21.12.2026, 23:35: «Ich möchte es zwar veröffentlichen, werde aber kein Geld dafür verlangen.»):
+#     die swisstopo-Karte bleibt immer sichtbar, keine Kopplung an «projekt_veroeffentlicht», kein Verkaufs-Schalter.
 # Selbsttest kq_selftest; Tests werkzeuge/karten_test.py (Laden gut / falsch, Platz, Byte-Bereiche, Seiten im Browser in
 # iPhone-Breite ohne Anfrage nach aussen, Suche, Standort per Tipp, Quellenangabe, Rechte, Stile, Ergänzen von karten-1;
 # --echt mit den Release-Dateien).
@@ -86,8 +101,24 @@ KQ_STYLES = ("style.json", "style_dark.json", "style_topo.json", "style_topo_dar
 KQ_LEAF_CACHE = 48
 KQ_DL = {"running": False, "got": 0, "total": 0, "msg": "", "stop": False, "done": False, "phase": ""}
 KQ_RT = {"pm": {}, "db": None, "lock": threading.Lock(), "ok_t": 0.0, "have": {}}
-for _k, _v in {"map_topo": True}.items():
+for _k, _v in {"map_topo": True, "map_swisstopo": False}.items():
     CFG.setdefault(_k, _v); DEFAULTS.setdefault(_k, _v); FACTORY_CFG.setdefault(_k, _v)   # 636 took its copy before this part
+# «swisstopo-Karte» (Idee 32, 5.19.0): ein eigenes, ladbares Paket an einem eigenen Release «KS_TAG» (werkzeuge/karten/swisstopo.py,
+# Workflow «swisstopo-Karte»); size 0 = noch nicht freigegeben («kommt mit einem Update»). Pins: `swisstopo.py --eintragen pins.txt`.
+KS_TAG = "swisstopo-1"
+KS_FILES = {
+    "swweb": {"name": "swisstopo-web-1.zip", "size": 0, "sha256": "", "unpacked": 0},
+    "swbase": {"name": "swisstopo-ch-1.pmtiles", "size": 0, "sha256": "", "unpacked": 0},
+    "swrelief": {"name": "swissrelief-ch-1.pmtiles", "size": 0, "sha256": "", "unpacked": 0},
+}
+KS_MAX = {"swweb": 60 * 1000 * 1000, "swbase": 2147 * 1000 * 1000, "swrelief": 2147 * 1000 * 1000}   # GitHub: unter 2 GiB pro Datei
+KS_NAME_RE = {"swweb": r"swisstopo-web-\d{1,3}\.zip", "swbase": r"swisstopo-ch-\d{1,3}\.pmtiles", "swrelief": r"swissrelief-ch-\d{1,3}\.pmtiles"}
+KS_DISK = {"swweb": "web", "swbase": "base.pmtiles", "swrelief": "relief.pmtiles"}       # in DATA_DIR/karte_swisstopo
+KS_LAYER = {"swt": "swbase", "swr": "swrelief"}                     # /karte/s/<key>/<schicht>/… -> Datei
+KS_ORDER = ("swweb", "swrelief", "swbase")
+KS_DL = {"running": False, "got": 0, "total": 0, "msg": "", "stop": False, "done": False, "phase": ""}
+KS_RT = {"pm": {}, "lock": threading.Lock(), "ok_t": 0.0, "have": {}}
+
 
 # Programmtext in der ZIP (Hauptdatei kleiner, 22.11.2026; Muster 639zzzzk / 639zzzzm): ab Zeile 105 steht der Teil in EINEM
 # Literal KQ_PY - bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie
@@ -500,6 +531,8 @@ def kq_download(wait=False):
         return False, "comes with an update"
     if KQ_DL["running"]:
         return True, ""
+    if KS_DL["running"]:
+        return False, "busy right now - try again in a moment"
     if kq_installed():
         return True, ""
     if not kq_space_ok():
@@ -598,10 +631,225 @@ def kq_delete():
     if KQ_DL["running"]:
         return False, "busy right now - try again in a moment"
     kq_close()
-    for p in (kq_dir(), kq_dir() + ".new", kq_dl_dir()):
+    if KS_DL["running"]:
+        return False, "busy right now - try again in a moment"
+    ks_close()
+    for p in (kq_dir(), kq_dir() + ".new", kq_dl_dir(), ks_dir(), ks_dir() + ".new", ks_dl_dir()):   # also the swisstopo map
         shutil.rmtree(p, ignore_errors=True)
-    KQ_RT["ok_t"] = 0.0
+    KQ_RT["ok_t"] = KS_RT["ok_t"] = 0.0
     log_event("sys", "Offline map of Switzerland deleted")
+    return True, ""
+
+
+# ---- «swisstopo-Karte» (Idee 32): its own package (style + sprites, base map, relief) next to the offline map -------------------------
+#   Own folder DATA_DIR/karte_swisstopo (a new install of the offline map never touches it), own marker swisstopo.ok, own state
+#   KS_DL. Shown only when the offline map is on (MapLibre, fonts and the place search come from there).
+def ks_dir():
+    return os.path.join(DATA_DIR, "karte_swisstopo")
+
+
+def ks_dl_dir():
+    return os.path.join(DATA_DIR, "karte_swisstopo_dl")
+
+
+def ks_url(r_):
+    return KQ_BASE["url"] + KS_TAG + "/" + KS_FILES[r_]["name"]
+
+
+def ks_key(r_):
+    return (KS_FILES[r_].get("sha256") or "0" * 12)[:12]
+
+
+def ks_pinned():
+    """all three files with exact size, sha256 and name of KS_TAG"""
+    n_ = KS_TAG.split("-")[1]
+    for r_, f in KS_FILES.items():
+        if not (isinstance(f.get("size"), int) and 0 < f["size"] <= KS_MAX[r_] and re.fullmatch(r"[0-9a-f]{64}", str(f.get("sha256") or ""))
+                and isinstance(f.get("unpacked"), int) and 0 <= f["unpacked"] <= KS_MAX[r_] and re.fullmatch(KS_NAME_RE[r_], f.get("name") or "")
+                and f["name"].split("-")[-1].split(".")[0] == n_):
+            return False
+    return KS_FILES["swweb"]["unpacked"] > 0 and bool(re.fullmatch(r"swisstopo-\d{1,3}", KS_TAG))
+
+
+def ks_have():
+    """{role: True} for every swisstopo file installed with the pinned checksum (marker swisstopo.ok) - at most every 2 s"""
+    now = time.time()
+    if now - KS_RT["ok_t"] < 2.0:
+        return KS_RT["have"]
+    have = {}
+    d_ = ks_dir()
+    try:
+        with open(os.path.join(d_, "swisstopo.ok"), encoding="utf-8") as fh:
+            m = json.load(fh)
+        sh = m.get("sha256") if isinstance(m, dict) else None
+        sh = sh if isinstance(sh, dict) else {}
+        for r_, f in KS_FILES.items():
+            if not f.get("sha256") or sh.get(r_) != f["sha256"]:
+                continue
+            p_ = os.path.join(d_, KS_DISK[r_])
+            ok = (os.path.isfile(os.path.join(p_, "style.json")) if r_ == "swweb" else os.path.isfile(p_) and os.path.getsize(p_) == f["size"])
+            if ok:
+                have[r_] = True
+    except (OSError, ValueError):
+        have = {}
+    KS_RT["have"], KS_RT["ok_t"] = have, now
+    return have
+
+
+def ks_installed():
+    return ks_pinned() and all(ks_have().get(r_) for r_ in KS_FILES)
+
+
+def ks_on():
+    """the swisstopo map can be chosen: installed, and the offline map (MapLibre, fonts) is there"""
+    return bool(kq_on() and ks_installed())
+
+
+def ks_total():
+    h_ = ks_have()
+    return sum(f["size"] for r_, f in KS_FILES.items() if not h_.get(r_))
+
+
+def ks_need_disk():
+    return KS_FILES["swbase"]["size"] + KS_FILES["swrelief"]["size"] + KS_FILES["swweb"]["unpacked"]
+
+
+def ks_space_ok():
+    got = 0
+    for f in KS_FILES.values():
+        for p in (os.path.join(ks_dl_dir(), f["name"]), os.path.join(ks_dl_dir(), f["name"]) + ".part"):
+            if os.path.isfile(p):
+                got += os.path.getsize(p)
+    return kq_free() - (ks_total() - got + KS_FILES["swweb"]["unpacked"]) >= bio_free_need()
+
+
+def ks_close():
+    with KS_RT["lock"]:
+        pms, KS_RT["pm"] = KS_RT["pm"], {}
+    for o in pms.values():
+        try:
+            o.close()
+        except Exception:
+            pass
+    KS_RT["ok_t"] = 0.0
+
+
+def ks_pm(r_):
+    with KS_RT["lock"]:
+        pm = KS_RT["pm"].get(r_)
+        if pm is None:
+            pm = KS_RT["pm"][r_] = KqPMTiles(os.path.join(ks_dir(), KS_DISK[r_]))
+        return pm
+
+
+def ks_meta():
+    """karte.json of the swisstopo web package: {tag, osm (the data also credit OpenStreetMap), …}"""
+    try:
+        with open(os.path.join(ks_dir(), "web", "karte.json"), encoding="utf-8") as fh:
+            m = json.load(fh)
+        return m if isinstance(m, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def ks_layers():
+    out = {}
+    if not ks_on():
+        return out
+    for sch, r_ in KS_LAYER.items():
+        try:
+            pm = ks_pm(r_)
+            out[sch] = {"key": ks_key(r_), "z": [int(pm.minz), int(pm.maxz)], "bounds": [round(v, 5) for v in pm.bounds],
+                        "ext": KQ_EXT.get(pm.ttype, "mvt")}
+        except (OSError, ValueError):
+            pass
+    return out
+
+
+def ks_download(wait=False):
+    """load the swisstopo package, check it, switch it on (background); (ok, error)"""
+    if not ks_pinned():
+        return False, "comes with an update"
+    if not kq_on():
+        return False, "first load the offline map of Switzerland"
+    if KS_DL["running"]:
+        return True, ""
+    if KQ_DL["running"]:
+        return False, "busy right now - try again in a moment"
+    if ks_installed():
+        return True, ""
+    if not ks_space_ok():
+        return False, "not enough free space on the memory card"
+    KS_DL.update(running=True, got=0, total=ks_total(), msg="", stop=False, done=False, phase="load")
+
+    def work():
+        dd, tmp, old = ks_dl_dir(), ks_dir() + ".new", ks_dir()
+        try:
+            os.makedirs(dd, exist_ok=True)
+            for r_ in KS_ORDER:
+                f = KS_FILES[r_]
+                dest = os.path.join(dd, f["name"])
+                if os.path.isfile(dest) and piper_check_file(dest, f)[0]:
+                    KS_DL["got"] += f["size"]
+                else:
+                    bio_fetch(ks_url(r_), dest, f, KS_DL)         # 639zzd: resume, exact size + sha256 before use
+            KS_DL["phase"] = "unpack"
+            shutil.rmtree(tmp, ignore_errors=True)
+            os.makedirs(os.path.join(tmp, "web"))
+            _kq_unzip(os.path.join(dd, KS_FILES["swweb"]["name"]), os.path.join(tmp, "web"), KS_FILES["swweb"]["unpacked"])
+            with open(os.path.join(tmp, "web", "karte.json"), encoding="utf-8") as fh:
+                man = json.load(fh)
+            with open(os.path.join(tmp, "web", "style.json"), encoding="utf-8") as fh:
+                sty = json.load(fh)
+            if man.get("tag") != KS_TAG or not isinstance(sty.get("layers"), list) or "swisstopo" not in (sty.get("sources") or {}):
+                raise ValueError("the package is not " + KS_TAG)
+            for r_ in ("swbase", "swrelief"):
+                dst = os.path.join(tmp, KS_DISK[r_])
+                os.replace(os.path.join(dd, KS_FILES[r_]["name"]), dst)
+                pm = KqPMTiles(dst)                              # a real PMTiles v3 file with vector tiles
+                try:
+                    if pm.ttype != 1:
+                        raise ValueError("%s: wrong tile type %d" % (KS_FILES[r_]["name"], pm.ttype))
+                finally:
+                    pm.close()
+            with open(os.path.join(tmp, "swisstopo.ok"), "w", encoding="utf-8") as fh:
+                json.dump({"tag": KS_TAG, "sha256": {r_: f["sha256"] for r_, f in KS_FILES.items()}}, fh)
+            ks_close()
+            shutil.rmtree(old, ignore_errors=True)
+            os.replace(tmp, old)
+            shutil.rmtree(dd, ignore_errors=True)
+            KS_DL["done"] = True
+            log_event("sys", f"swisstopo map installed ({KS_TAG}, {round(ks_need_disk() / 1e6)} MB)")
+        except InterruptedError:
+            KS_DL["msg"] = "cancelled"
+        except Exception as e:
+            KS_DL["msg"] = str(getattr(e, "reason", "") or e)[:160] or e.__class__.__name__
+            log_event("sys", f"swisstopo map not installed: {KS_DL['msg']}")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+            KS_RT["ok_t"] = 0.0
+            KS_DL.update(running=False, phase="")
+    if wait:
+        work()
+        return (not KS_DL["msg"]), KS_DL["msg"]
+    threading.Thread(target=work, daemon=True, name="swisstopo-dl").start()
+    return True, ""
+
+
+def ks_cancel():
+    if KS_DL["running"]:
+        KS_DL["stop"] = True
+    return True, ""
+
+
+def ks_delete():
+    if KS_DL["running"]:
+        return False, "busy right now - try again in a moment"
+    ks_close()
+    for p in (ks_dir(), ks_dir() + ".new", ks_dl_dir()):
+        shutil.rmtree(p, ignore_errors=True)
+    KS_RT["ok_t"] = 0.0
+    log_event("sys", "swisstopo map deleted")
     return True, ""
 
 
@@ -648,9 +896,15 @@ def kq_state():
     on, full = kq_on(), kq_installed()
     return {"on": on, "full": full, "topo": kq_topo_on(), "add": bool(on and not full and kq_pinned()), "tag": KQ_TAG,
             "maxzoom": kq_maxzoom(), "pinned": kq_pinned(), "admin": kq_role() == "admin", "sim": kq_sim_ok(),
-            "styles": kq_styles(), "layers": kq_layers(), "def": "topo" if CFG.get("map_topo", True) else "std",
+            "styles": kq_styles(), "layers": kq_layers(),
+            "def": "swt" if (CFG.get("map_swisstopo") and ks_on()) else ("topo" if CFG.get("map_topo", True) else "std"),
             "size": kq_total(), "disk": kq_need_disk(), "free": kq_free(), "free_need": bio_free_need(), "space_ok": True if full else kq_space_ok(),
-            "dl": {k: KQ_DL[k] for k in ("running", "got", "total", "msg", "done", "phase")}}
+            "dl": {k: KQ_DL[k] for k in ("running", "got", "total", "msg", "done", "phase")},
+            # swisstopo-Karte (Idee 32): always shown, also when the project is published (owner 21.12.2026)
+            "sw": ks_on(), "sw_pinned": ks_pinned(), "sw_full": ks_installed(), "sw_size": ks_total(),
+            "sw_disk": ks_need_disk(), "sw_space_ok": True if ks_installed() else ks_space_ok(), "sw_layers": ks_layers(),
+            "sw_osm": bool(ks_meta().get("osm")) if ks_on() else False,
+            "sw_dl": {k: KS_DL[k] for k in ("running", "got", "total", "msg", "done", "phase")}}
 
 
 # ---- web: tiles, fonts, the package, search, state, the page /karte --------------------------------------------------------------
@@ -689,6 +943,36 @@ def _639zzq_routes(app, reply, body):                     # + 639zzq: /karte, /k
         if not r_ or not kq_on() or key != kq_key(r_) or not kq_have().get(r_) or (r_ != "tiles" and not kq_topo_on()):
             return nope()
         return tile_reply(r_, z, x, y)
+
+    @app.route("/karte/s/<key>/<sch>/<int:z>/<int:x>/<int:y>.<ext>")
+    def ks_tile_(key, sch, z, x, y, ext):                   # swisstopo-Karte: base map / relief
+        r_ = KS_LAYER.get(sch)
+        if not r_ or not ks_on() or key != ks_key(r_):
+            return nope()
+        try:
+            pm = ks_pm(r_)
+            b_ = pm.tile(z, x, y)
+        except (ValueError, OSError):
+            return nope()
+        if b_ is None:
+            return Response(b"", status=204, headers={"Cache-Control": "public, max-age=2592000"})
+        h_ = {"Cache-Control": "public, max-age=2592000, immutable"}
+        if pm.tcomp == 2:
+            h_["Content-Encoding"] = "gzip"
+        return Response(b_, mimetype=KQ_MIME.get(pm.ttype, "application/octet-stream"), headers=h_)
+
+    @app.route("/karte/sw/<path:fp>")
+    def ks_web_(fp):                                        # swisstopo-Karte: style, sprites, licence (nothing else)
+        if not ks_on() or not re.fullmatch(r"[A-Za-z0-9._@/-]{1,120}", fp) or fp == "karte.json":
+            return nope()
+        base = os.path.realpath(os.path.join(ks_dir(), "web"))
+        p_ = os.path.realpath(os.path.join(base, fp))
+        mt = {".json": "application/json", ".png": "image/png", ".txt": "text/plain; charset=utf-8"}
+        ext = os.path.splitext(p_)[1]
+        if not p_.startswith(base + os.sep) or not os.path.isfile(p_) or ext not in mt:
+            return nope()
+        with open(p_, "rb") as fh:
+            return Response(fh.read(), mimetype=mt[ext], headers={"Cache-Control": "public, max-age=86400"})
 
     @app.route("/karte/fonts/<path:fp>")
     def kq_font_(fp):
@@ -748,6 +1032,12 @@ def _639zzq_routes(app, reply, body):                     # + 639zzq: /karte, /k
             ok, err = kq_cancel()
         elif a == "delete":
             ok, err = kq_delete()
+        elif a == "sw_install":
+            ok, err = ks_download()
+        elif a == "sw_cancel":
+            ok, err = ks_cancel()
+        elif a == "sw_delete":
+            ok, err = ks_delete()
         else:
             ok, err = False, "unknown action"
         return reply(dict(kq_state(), ok=ok, error=tr(err, lang) if err else ""), 200 if ok else 400)
@@ -762,6 +1052,7 @@ VIEW_GET = tuple(VIEW_GET) + tuple(p for p in ("/karte", "/karte/", "/api/karte"
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) -------------------------------------------------------------------
 _KQ_TOPO_LABEL = "Offline map: topo map (contour lines, relief, hiking paths) instead of the standard map"
+_KQ_SW_LABEL = "Offline map: swisstopo map (if loaded) instead of standard / topo"
 _HX_KQ = {
     "OpenStreetMap contributors": ("OpenStreetMap-Mitwirkende", "contributeurs d’OpenStreetMap", "contributori di OpenStreetMap", "contribuents d’OpenStreetMap"),
     "Offline map of Switzerland": ("Offline-Karte Schweiz", "Carte hors ligne de la Suisse", "Mappa offline della Svizzera", "Charta offline da la Svizra"),
@@ -844,6 +1135,26 @@ _HX_KQ = {
                      "Carte hors ligne : carte topo (courbes de niveau, relief, sentiers) au lieu de la carte standard",
                      "Mappa offline: mappa topo (curve di livello, rilievo, sentieri) invece di quella standard",
                      "Charta offline: charta topo (lingias d’autezza, relief, sendas) empè da la charta standard"),
+    # swisstopo-Karte (Idee 32, 5.19.0)
+    "swisstopo map": ("swisstopo-Karte", "Carte swisstopo", "Mappa swisstopo", "Charta swisstopo"),
+    "The map in the look of the swisstopo app (base map and relief © swisstopo), loaded once from GitHub (fixed checksum).": (
+        "Die Karte im Look der swisstopo-App (Basiskarte und Relief © swisstopo), einmal von GitHub laden (feste Prüfsumme).",
+        "La carte dans le style de l’app swisstopo (carte de base et relief © swisstopo), chargée une fois depuis GitHub (somme de contrôle fixe).",
+        "La mappa nello stile dell’app swisstopo (mappa di base e rilievo © swisstopo), caricata una volta da GitHub (somma di controllo fissa).",
+        "La charta en il stil da l’app swisstopo (charta da basa e relief © swisstopo), chargiada ina giada da GitHub (summa da controlla fixa)."),
+    "Download the swisstopo map": ("swisstopo-Karte laden", "Charger la carte swisstopo", "Scarica la mappa swisstopo", "Chargiar la charta swisstopo"),
+    "first load the offline map of Switzerland": ("zuerst die Offline-Karte Schweiz laden", "charger d’abord la carte hors ligne de la Suisse",
+                                                  "prima caricare la mappa offline della Svizzera", "chargiar l’emprim la charta offline da la Svizra"),
+    "ks-ask": ("swisstopo-Karte jetzt laden? %s MB von GitHub (danach %s MB auf der Speicherkarte, %s GB bleiben frei). Standard und Topo bleiben.",
+               "Charger maintenant la carte swisstopo ? %s Mo depuis GitHub (ensuite %s Mo sur la carte, %s Go restent libres). Standard et Topo restent.",
+               "Caricare adesso la mappa swisstopo? %s MB da GitHub (poi %s MB sulla scheda, %s GB restano liberi). Standard e Topo restano.",
+               "Chargiar uss la charta swisstopo? %s MB da GitHub (lura %s MB sin la carta, %s GB restan libers). Standard e Topo restan."),
+    "ks-del": ("swisstopo-Karte entfernen? Standard und Topo bleiben.", "Supprimer la carte swisstopo ? Standard et Topo restent.",
+               "Rimuovere la mappa swisstopo? Standard e Topo restano.", "Allontanar la charta swisstopo? Standard e Topo restan."),
+    _KQ_SW_LABEL: ("Offline-Karte: swisstopo-Karte (wenn geladen) statt Standard / Topo",
+                   "Carte hors ligne : carte swisstopo (si chargée) au lieu de Standard / Topo",
+                   "Mappa offline: mappa swisstopo (se caricata) invece di Standard / Topo",
+                   "Charta offline: charta swisstopo (sche chargiada) empè da Standard / Topo"),
 }
 _KQ_EN = {"kq-ask": "Load the offline map of Switzerland now? %s MB from GitHub (then %s MB on the memory card, %s GB stay free).",
           "kq-ask-topo": "Add the topo map now? %s MB from GitHub (then %s MB on the memory card, %s GB stay free). The map stays on meanwhile.",
@@ -852,12 +1163,15 @@ _KQ_EN = {"kq-ask": "Load the offline map of Switzerland now? %s MB from GitHub 
           "kind-neighbourhood": "quarter", "kind-hamlet": "hamlet", "kind-locality": "locality", "kind-isolated_dwelling": "farmstead",
           "kind-farm": "farm", "kind-island": "island", "kind-islet": "islet", "kind-peak": "peak", "kind-volcano": "peak",
           "kind-saddle": "saddle", "kind-pass": "pass", "kind-lake": "lake", "kind-reservoir": "reservoir", "kind-glacier": "glacier",
-          "kind-street": "street"}
+          "kind-street": "street",
+          "ks-ask": "Load the swisstopo map now? %s MB from GitHub (then %s MB on the memory card, %s GB stay free). Standard and Topo stay.",
+          "ks-del": "Remove the swisstopo map? Standard and Topo stay."}
 hx_register(_HX_KQ)
 
 # the setting «Topo-Karte» (Settings → Location, web and window): the style of every map unless the browser chose one on /karte
 _kq_i = max([i for i, x in enumerate(TOGGLES) if x[1] == "map_online"] or [len(TOGGLES) - 1])
 TOGGLES.insert(_kq_i + 1, ("Setup", "map_topo", _KQ_TOPO_LABEL))
+TOGGLES.insert(_kq_i + 2, ("Setup", "map_swisstopo", _KQ_SW_LABEL))   # swisstopo-Karte: the default for every map (web and window)
 
 
 def kq_tx():
@@ -877,12 +1191,17 @@ KQ_HEAD_JS = r"""<script>
   const T = window.kqT = k => (TX[L()] || {})[k] || (TX.en || {})[k] || k;
   const OSM = () => '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">' + T("OpenStreetMap contributors") + "</a>";
   // 639zzq Topo: «Standard» or «Topo» (this browser: mw-kq-style, else the setting map_topo), light / dark like the page
-  K.pref = () => { try { const v = localStorage.getItem("mw-kq-style"); if (v === "topo" || v === "std") return v; } catch (e) {} return K.def || "topo"; };
+  // swisstopo-Karte (Idee 32): a third choice «swt» when the package is there (K.sw), its own style /karte/sw/style.json
+  K.pref = () => { try { const v = localStorage.getItem("mw-kq-style"); if (v === "topo" || v === "std" || (v === "swt" && K.sw)) return v; } catch (e) {}
+    return K.def === "swt" && !K.sw ? "topo" : (K.def || "topo"); };
   K.isTopo = () => !!K.topo && K.pref() === "topo";
+  K.isSwt = () => !!K.sw && K.pref() === "swt";
+  K.cur = () => K.isSwt() ? "swt" : (K.isTopo() ? "topo" : "std");
+  const SWF = "sw/style.json";
   K.dark = () => !(document.body && document.body.classList.contains("light"));
-  K.file = () => { const st = K.styles || ["style.json"], f = (K.isTopo() ? "style_topo" : "style") + (K.dark() ? "_dark" : "") + ".json";
+  K.file = () => { if (K.isSwt()) return SWF; const st = K.styles || ["style.json"], f = (K.isTopo() ? "style_topo" : "style") + (K.dark() ? "_dark" : "") + ".json";
     return st.indexOf(f) >= 0 ? f : (K.isTopo() && st.indexOf("style_topo.json") >= 0 ? "style_topo.json" : "style.json"); };
-  K.attr = () => OSM() + (K.isTopo() ? ' · © <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>' : "");
+  K.attr = () => K.isSwt() ? '© <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>' + (K.swosm ? " · " + OSM() : "") : OSM() + (K.isTopo() ? ' · © <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>' : "");
   let libP = null; const SP = {};
   K.maps = [];
   K.lib = () => libP || (libP = new Promise((ok, no) => {
@@ -890,8 +1209,16 @@ KQ_HEAD_JS = r"""<script>
     const s = document.createElement("script"); s.src = "/karte/web/maplibre-gl.js"; s.onload = () => ok(window.maplibregl); s.onerror = () => { libP = null; no(new Error("maplibre")); };
     document.head.appendChild(s); }));
   const LY = K.layers || {}, tilesOf = (sch, ext) => location.origin + "/karte/t/" + LY[sch].key + "/" + sch + "/{z}/{x}/{y}." + ext;
-  K.styleOf = f => SP[f] || (SP[f] = fetch("/karte/web/" + f).then(r => r.json()).then(s => {
-    const o = location.origin, src = s.sources.protomaps;
+  K.styleOf = f => SP[f] || (SP[f] = fetch(f === SWF ? "/karte/sw/style.json" : "/karte/web/" + f).then(r => r.json()).then(s => {
+    const o = location.origin;
+    if (f === SWF) { const SL = K.swl || {}, fx = u => o + "/karte/sw/" + String(u).replace(/^\/+/, "");
+      [["swisstopo", "swt"], ["swissrelief", "swr"]].forEach(([n, sch]) => { const q = s.sources[n]; if (!q) return; const L_ = SL[sch]; delete q.url; delete q.attribution;
+        if (!L_) { q.tiles = []; return; }
+        q.tiles = [o + "/karte/s/" + L_.key + "/" + sch + "/{z}/{x}/{y}." + L_.ext]; q.minzoom = L_.z[0]; q.maxzoom = L_.z[1]; q.bounds = L_.bounds; });
+      s.glyphs = o + "/karte/fonts/{fontstack}/{range}.pbf";
+      if (Array.isArray(s.sprite)) s.sprite = s.sprite.map(x => ({id: x.id, url: fx(x.url)})); else if (s.sprite) s.sprite = fx(s.sprite); else delete s.sprite;
+      return s; }
+    const src = s.sources.protomaps;
     src.tiles = LY.ch ? [tilesOf("ch", "mvt")] : [o + "/karte/t/" + K.tag + "/{z}/{x}/{y}.mvt"]; src.maxzoom = K.maxzoom || 15; delete src.attribution;
     [["topo", "mvt"], ["relief", ""]].forEach(([n, ext]) => { const q = s.sources[n]; if (!q) return; const L_ = LY[n]; delete q.attribution;
       if (!L_) { q.tiles = []; return; }
@@ -921,9 +1248,9 @@ KQ_HEAD_JS = r"""<script>
   };
   K.setPref = v => { try { localStorage.setItem("mw-kq-style", v); } catch (e) {} K.restyle(); };
   // the switch «Standard | Topo» (on the big map)
-  K.paintSwitch = w => { w.querySelectorAll("button").forEach(b => { const on = (b.dataset.v === "topo") === K.isTopo(); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }); };
-  K.switchUI = host => { if (!K.topo) return null; const w = document.createElement("div"); w.className = "kq-sw"; w.setAttribute("role", "group"); w.setAttribute("aria-label", T("Map style"));
-    [["std", "Standard"], ["topo", "Topo"]].forEach(([v, n]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = T(n);
+  K.paintSwitch = w => { const c = K.cur(); w.querySelectorAll("button").forEach(b => { const on = b.dataset.v === c; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }); };
+  K.switchUI = host => { if (!K.topo && !K.sw) return null; const w = document.createElement("div"); w.className = "kq-sw"; w.setAttribute("role", "group"); w.setAttribute("aria-label", T("Map style"));
+    [["std", "Standard"]].concat(K.topo ? [["topo", "Topo"]] : [], K.sw ? [["swt", "swisstopo"]] : []).forEach(([v, n]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = T(n);
       b.onclick = e => { e.stopPropagation(); K.setPref(v); }; w.appendChild(b); });
     K.paintSwitch(w); host.appendChild(w); return w; };
   // the colours of the hiking paths and where they come from (under the big map, only with Topo)
@@ -1046,6 +1373,47 @@ KQ_HEAD_JS = r"""<script>
     get().then(paint).catch(() => {});
     return w;
   };
+  // swisstopo-Karte (Idee 32): its own box under the offline map (administrator)
+  window.ksInstallBox = function () {
+    const w = document.createElement("div"); w.className = "ks-inst"; let tm = 0;
+    const MB = n => Math.max(1, Math.round((n || 0) / 1e6));
+    const get = () => fetch("/api/karte", {cache: "no-store"}).then(r => r.json());
+    const act = a => fetch("/api/karte", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({action: a, lang: L()})})
+      .then(r => r.json()).then(S => { paint(S); return S; }).catch(() => {});
+    function paint(S) {
+      clearTimeout(tm); w.textContent = ""; if (!S) return;
+      const h = document.createElement("b"); h.textContent = "🇨🇭 " + T("swisstopo map"); w.appendChild(h);
+      const tx = document.createElement("div"); tx.className = "mut"; tx.textContent = T("The map in the look of the swisstopo app (base map and relief © swisstopo), loaded once from GitHub (fixed checksum)."); w.appendChild(tx);
+      const row = document.createElement("div"); row.className = "kq-row"; const D = S.sw_dl || {};
+      if (D.running) {
+        const p = document.createElement("progress"); p.max = D.total || 1; p.value = D.phase === "unpack" ? (D.total || 1) : (D.got || 0);
+        const sp = document.createElement("span"); sp.textContent = D.phase === "unpack" ? "⏳ " + T("checking and unpacking …") : "⏳ " + MB(D.got) + " / " + MB(D.total) + " MB";
+        const cb = document.createElement("button"); cb.type = "button"; cb.className = "sec"; cb.textContent = T("Cancel"); cb.onclick = () => act("sw_cancel");
+        row.append(sp, p, cb);
+        tm = setTimeout(() => get().then(S2 => { if (S2.sw && !K.sw) location.reload(); else paint(S2); }).catch(() => {}), 1500);
+      } else if (S.sw_full) {
+        const ok = document.createElement("span"); ok.textContent = "✓ " + T("installed") + " · " + MB(S.sw_disk) + " MB";
+        const db = document.createElement("button"); db.type = "button"; db.className = "sec ks-del"; db.textContent = "🗑 " + T("Remove");
+        db.onclick = () => { if (confirm(T("ks-del"))) act("sw_delete").then(() => location.reload()); };
+        row.append(ok, db);
+        if (S.sw && !K.sw) setTimeout(() => location.reload(), 300);
+      } else if (!S.sw_pinned) {
+        const m = document.createElement("span"); m.className = "mut"; m.textContent = T("comes with an update"); row.appendChild(m);
+      } else if (!S.on) {
+        const m = document.createElement("span"); m.className = "mut"; m.textContent = T("first load the offline map of Switzerland"); row.appendChild(m);
+      } else {
+        const ib = document.createElement("button"); ib.type = "button"; ib.className = "ks-install"; ib.textContent = "⬇ " + T("Download the swisstopo map") + " (" + MB(S.sw_size) + " MB)";
+        ib.disabled = !S.sw_space_ok;
+        ib.onclick = () => { if (confirm(T("ks-ask").replace("%s", MB(S.sw_size)).replace("%s", MB(S.sw_disk)).replace("%s", Math.round(S.free_need / 1e9)))) act("sw_install"); };
+        row.appendChild(ib);
+        if (!S.sw_space_ok) { const n = document.createElement("span"); n.className = "kq-warn"; n.textContent = "⚠ " + T("not enough free space on the memory card"); row.appendChild(n); }
+      }
+      w.appendChild(row);
+      const e = S.error || (!D.running && D.msg ? T(D.msg) : ""); if (e) { const n = document.createElement("div"); n.className = "kq-warn kq-err"; n.textContent = "⚠ " + e; w.appendChild(n); }
+    }
+    get().then(paint).catch(() => {});
+    return w;
+  };
   // Settings -> location: the big map, «Im Simulator öffnen», the install box (administrator)
   window.kqLocExtra = function (box, getG) {
     const w = document.createElement("div"); w.className = "kq-loc";
@@ -1063,7 +1431,7 @@ KQ_HEAD_JS = r"""<script>
     }
     if (K.admin) {                                           // only when it is seen (no request while the settings stay closed)
       const slot = document.createElement("div"); slot.style.minHeight = "1px"; w.appendChild(slot);
-      const go = () => { if (!slot.firstChild) slot.appendChild(kqInstallBox()); };
+      const go = () => { if (!slot.firstChild) { slot.appendChild(kqInstallBox()); slot.appendChild(ksInstallBox()); } };
       if (window.IntersectionObserver) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }); io.observe(slot); } else go();
     }
     box.appendChild(w);
@@ -1079,7 +1447,7 @@ KQ_HEAD_JS = r"""<script>
   st.textContent = ".kq-attr{position:absolute;right:0;bottom:0;z-index:4;font:11px/1.4 system-ui,sans-serif;color:#222;background:rgba(255,255,255,.8);padding:1px 6px;border-top-left-radius:6px}"
     + ".kq-attr a{color:#222}.kq-res{display:flex;flex-direction:column;gap:4px;margin:4px 0}.kq-hit{text-align:left;display:block;width:100%}"
     + ".kq-hit .mut{font-size:12px}.kq-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.kq-row progress{flex:1 1 120px}"
-    + ".kq-inst{margin-top:10px;padding:10px 12px;border:1px solid var(--line,#334);border-radius:12px}.kq-warn{color:var(--warn,#e9a23b);font-weight:600}"
+    + ".kq-inst,.ks-inst{margin-top:10px;padding:10px 12px;border:1px solid var(--line,#334);border-radius:12px}.kq-warn{color:var(--warn,#e9a23b);font-weight:600}"
     + ".kq-big{position:absolute;left:6px;top:6px;z-index:4;background:rgba(255,255,255,.9);color:#123;border-radius:8px;padding:3px 8px;font-size:13px;text-decoration:none}"
     + ".kq-sw{position:absolute;left:8px;top:8px;z-index:4;display:flex;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.35)}"
     + ".kq-sw button{all:unset;cursor:pointer;min-height:36px;min-width:44px;padding:0 12px;font:600 13px/36px system-ui,sans-serif;text-align:center;background:rgba(255,255,255,.92);color:#123}"
@@ -1097,6 +1465,7 @@ KQ_HEAD_JS = r"""<script>
 def kq_head():
     s_ = kq_state()
     st = {k: s_[k] for k in ("on", "full", "topo", "tag", "maxzoom", "pinned", "admin", "sim", "styles", "layers", "def")}
+    st.update(sw=s_["sw"], swl=s_["sw_layers"], swosm=s_["sw_osm"])          # swisstopo-Karte (Idee 32)
     return (KQ_HEAD_JS.replace("/*KQSTATE*/{}", json.dumps(st), 1)
             .replace("/*KQTX*/{}", json.dumps(kq_tx(), ensure_ascii=False).replace("</", "<\\/"), 1))
 
@@ -1246,6 +1615,8 @@ window.kqFull = (m, box) => {
   if (!K.on) { const n = $("#kq-none"); n.hidden = false; const b = document.createElement("b"); b.textContent = "🗺 " + T("The offline map is not installed.");
     n.appendChild(b); if (K.admin) { n.appendChild(document.createElement("br")); n.append(T("Install it under Settings → Location.")); n.appendChild(kqInstallBox()); } return; }
   $("#kq-wrap").hidden = false; $("#kq-q").placeholder = T("Search a place …"); $("#kq-lic").textContent = "ⓘ " + T("Sources and licences");
+  if (K.sw) { const a = document.createElement("a"); a.className = "mut kq-lic"; a.id = "ks-lic"; a.href = "/karte/sw/LIZENZEN.txt"; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = " · " + T("swisstopo map"); $("#kq-lic").after(a); }
   $("#kq-set span").textContent = T("Set as location of MoveEye"); $("#kq-sim span").textContent = T("Open in the simulator");
   $("#kq-set").hidden = !K.admin; $("#kq-sim").hidden = !K.sim;
   K.at($("#kq-at")); K.switchUI($("#kq-map"));
@@ -1292,11 +1663,11 @@ def kq_page():
 
 # ---- the manual: one point in the section about the settings / location (5 languages) ---------------------------------------------
 _HELP_KQ = {
-    "de": ("🗺 Offline-Karte Schweiz", "(Einstellungen → Standort, nur der Admin): Karte und Ortssuche der ganzen Schweiz einmal von GitHub laden (feste Prüfsumme; vorher wird der freie Platz auf der Speicherkarte geprüft), danach ohne Internet: Standort auf der Karte antippen oder suchen («Zurich» findet Zürich), Orte der Aufnahmen, grosse Karte /karte, «🎮 Im Simulator öffnen» und «Ort von der Karte» im Simulator. «🗑 Entfernen» löscht sie wieder. Daten © OpenStreetMap-Mitwirkende (ODbL). Topo-Karte (Vorgabe, Schalter «Standard / Topo» auf /karte): Höhenlinien und Relief aus swissALTI3D (© swisstopo), Wanderwege gelb / rot / blau aus OpenStreetMap (nicht das offizielle Netz); hell oder dunkel wie die Seite."),
-    "en": ("🗺 Offline map of Switzerland", "(Settings → Location, administrator only): load the map and the place search of all of Switzerland once from GitHub (fixed checksum; the free space on the memory card is checked first), then without internet: tap or search the location (“Zurich” finds Zürich), the places of the recordings, the big map /karte, “🎮 Open in the simulator” and “Place from the map” in the simulator. “🗑 Remove” deletes it again. Data © OpenStreetMap contributors (ODbL). Topo map (default, switch “Standard / Topo” on /karte): contour lines and relief from swissALTI3D (© swisstopo), hiking paths yellow / red / blue from OpenStreetMap (not the official network); light or dark like the page."),
-    "fr": ("🗺 Carte hors ligne de la Suisse", "(Réglages → Emplacement, administrateur seulement) : charger une fois depuis GitHub la carte et la recherche de lieux de toute la Suisse (somme de contrôle fixe ; l’espace libre sur la carte mémoire est vérifié d’abord), ensuite sans Internet : toucher ou chercher l’emplacement (« Zurich » trouve Zürich), les lieux des enregistrements, la grande carte /karte, « 🎮 Ouvrir dans le simulateur » et « Lieu sur la carte » dans le simulateur. « 🗑 Supprimer » l’efface. Données © contributeurs d’OpenStreetMap (ODbL). Carte topo (par défaut, bouton « Standard / Topo » sur /karte) : courbes de niveau et relief de swissALTI3D (© swisstopo), sentiers jaunes / rouges / bleus d’OpenStreetMap (pas le réseau officiel) ; claire ou sombre comme la page."),
-    "it": ("🗺 Mappa offline della Svizzera", "(Impostazioni → Posizione, solo l’amministratore): caricare una volta da GitHub la mappa e la ricerca di luoghi di tutta la Svizzera (somma di controllo fissa; prima viene controllato lo spazio libero sulla scheda di memoria), poi senza Internet: toccare o cercare la posizione («Zurich» trova Zürich), i luoghi delle registrazioni, la mappa grande /karte, «🎮 Apri nel simulatore» e «Luogo dalla mappa» nel simulatore. «🗑 Rimuovi» la cancella. Dati © contributori di OpenStreetMap (ODbL). Mappa topo (predefinita, interruttore «Standard / Topo» su /karte): curve di livello e rilievo da swissALTI3D (© swisstopo), sentieri gialli / rossi / blu da OpenStreetMap (non la rete ufficiale); chiara o scura come la pagina."),
-    "rm": ("🗺 Charta offline da la Svizra", "(Parameters → Lieu, mo l’administratur): chargiar ina giada da GitHub la charta e la tschertga da lieus da tut la Svizra (summa da controlla fixa; avant vegn controllà il spazi liber sin la carta da memoria), lura senza internet: tutgar u tschertgar il lieu («Zurich» chatta Zürich), ils lieus da las registraziuns, la charta gronda /karte, «🎮 Avrir en il simulatur» e «Lieu da la charta» en il simulatur. «🗑 Allontanar» la stizza. Datas © contribuents d’OpenStreetMap (ODbL). Charta topo (predefinida, cumutatur «Standard / Topo» sin /karte): lingias d’autezza e relief da swissALTI3D (© swisstopo), sendas melnas / cotschnas / blauas da OpenStreetMap (betg la rait uffiziala); clera u stgira sco la pagina."),
+    "de": ("🗺 Offline-Karte Schweiz", "(Einstellungen → Standort, nur der Admin): Karte und Ortssuche der ganzen Schweiz einmal von GitHub laden (feste Prüfsumme; vorher wird der freie Platz auf der Speicherkarte geprüft), danach ohne Internet: Standort auf der Karte antippen oder suchen («Zurich» findet Zürich), Orte der Aufnahmen, grosse Karte /karte, «🎮 Im Simulator öffnen» und «Ort von der Karte» im Simulator. «🗑 Entfernen» löscht sie wieder. Daten © OpenStreetMap-Mitwirkende (ODbL). Topo-Karte (Vorgabe, Schalter «Standard / Topo» auf /karte): Höhenlinien und Relief aus swissALTI3D (© swisstopo), Wanderwege gelb / rot / blau aus OpenStreetMap (nicht das offizielle Netz); hell oder dunkel wie die Seite. swisstopo-Karte (Schalter «swisstopo» auf /karte, Vorgabe in Einstellungen → Standort): die Karte im Look der swisstopo-App (Basiskarte und Relief © swisstopo), ein eigenes Paket, das der Admin unter Einstellungen → Standort einmal von GitHub lädt (feste Prüfsumme) und wieder entfernen kann; Schrift Noto Sans statt der swisstopo-Schrift."),
+    "en": ("🗺 Offline map of Switzerland", "(Settings → Location, administrator only): load the map and the place search of all of Switzerland once from GitHub (fixed checksum; the free space on the memory card is checked first), then without internet: tap or search the location (“Zurich” finds Zürich), the places of the recordings, the big map /karte, “🎮 Open in the simulator” and “Place from the map” in the simulator. “🗑 Remove” deletes it again. Data © OpenStreetMap contributors (ODbL). Topo map (default, switch “Standard / Topo” on /karte): contour lines and relief from swissALTI3D (© swisstopo), hiking paths yellow / red / blue from OpenStreetMap (not the official network); light or dark like the page. swisstopo map (switch “swisstopo” on /karte, default in Settings → Location): the map in the look of the swisstopo app (base map and relief © swisstopo), its own package that the administrator loads once from GitHub under Settings → Location (fixed checksum) and can remove again; font Noto Sans instead of the swisstopo font."),
+    "fr": ("🗺 Carte hors ligne de la Suisse", "(Réglages → Emplacement, administrateur seulement) : charger une fois depuis GitHub la carte et la recherche de lieux de toute la Suisse (somme de contrôle fixe ; l’espace libre sur la carte mémoire est vérifié d’abord), ensuite sans Internet : toucher ou chercher l’emplacement (« Zurich » trouve Zürich), les lieux des enregistrements, la grande carte /karte, « 🎮 Ouvrir dans le simulateur » et « Lieu sur la carte » dans le simulateur. « 🗑 Supprimer » l’efface. Données © contributeurs d’OpenStreetMap (ODbL). Carte topo (par défaut, bouton « Standard / Topo » sur /karte) : courbes de niveau et relief de swissALTI3D (© swisstopo), sentiers jaunes / rouges / bleus d’OpenStreetMap (pas le réseau officiel) ; claire ou sombre comme la page. Carte swisstopo (bouton « swisstopo » sur /karte, par défaut dans Réglages → Emplacement) : la carte dans le style de l’app swisstopo (carte de base et relief © swisstopo), un paquet à part que l’administrateur charge une fois depuis GitHub sous Réglages → Emplacement (somme de contrôle fixe) et peut supprimer ; police Noto Sans au lieu de celle de swisstopo."),
+    "it": ("🗺 Mappa offline della Svizzera", "(Impostazioni → Posizione, solo l’amministratore): caricare una volta da GitHub la mappa e la ricerca di luoghi di tutta la Svizzera (somma di controllo fissa; prima viene controllato lo spazio libero sulla scheda di memoria), poi senza Internet: toccare o cercare la posizione («Zurich» trova Zürich), i luoghi delle registrazioni, la mappa grande /karte, «🎮 Apri nel simulatore» e «Luogo dalla mappa» nel simulatore. «🗑 Rimuovi» la cancella. Dati © contributori di OpenStreetMap (ODbL). Mappa topo (predefinita, interruttore «Standard / Topo» su /karte): curve di livello e rilievo da swissALTI3D (© swisstopo), sentieri gialli / rossi / blu da OpenStreetMap (non la rete ufficiale); chiara o scura come la pagina. Mappa swisstopo (interruttore «swisstopo» su /karte, predefinita in Impostazioni → Posizione): la mappa nello stile dell’app swisstopo (mappa di base e rilievo © swisstopo), un pacchetto a parte che l’amministratore carica una volta da GitHub in Impostazioni → Posizione (somma di controllo fissa) e può rimuovere; carattere Noto Sans invece di quello di swisstopo."),
+    "rm": ("🗺 Charta offline da la Svizra", "(Parameters → Lieu, mo l’administratur): chargiar ina giada da GitHub la charta e la tschertga da lieus da tut la Svizra (summa da controlla fixa; avant vegn controllà il spazi liber sin la carta da memoria), lura senza internet: tutgar u tschertgar il lieu («Zurich» chatta Zürich), ils lieus da las registraziuns, la charta gronda /karte, «🎮 Avrir en il simulatur» e «Lieu da la charta» en il simulatur. «🗑 Allontanar» la stizza. Datas © contribuents d’OpenStreetMap (ODbL). Charta topo (predefinida, cumutatur «Standard / Topo» sin /karte): lingias d’autezza e relief da swissALTI3D (© swisstopo), sendas melnas / cotschnas / blauas da OpenStreetMap (betg la rait uffiziala); clera u stgira sco la pagina. Charta swisstopo (cumutatur «swisstopo» sin /karte, predefinida en Parameters → Lieu): la charta en il stil da l’app swisstopo (charta da basa e relief © swisstopo), in agen pachet che l’administratur chargia ina giada da GitHub sut Parameters → Lieu (summa da controlla fixa) e po allontanar; scrittira Noto Sans empè da quella da swisstopo."),
 }
 
 
@@ -1367,9 +1738,29 @@ def kq_selftest():
     for frag in ("swisstopo.admin.ch", "K.switchUI", "K.legend", "K.restyle", "mw-kq-style", "transformStyle", "MutationObserver"):
         assert frag in KQ_HEAD_JS, frag
     assert "K.switchUI($(\"#kq-map\"))" in KQ_PAGE and "K.legend()" in KQ_PAGE
+    # swisstopo-Karte (Idee 32): own package, pins all or none, the choice always (also when published), texts, the third button
+    assert set(KS_FILES) == set(KS_MAX) == set(KS_NAME_RE) == set(KS_DISK) == set(KS_ORDER) and set(KS_LAYER.values()) == {"swbase", "swrelief"}
+    assert re.fullmatch(r"swisstopo-\d{1,3}", KS_TAG) and not set(KS_FILES) & set(KQ_FILES)
+    for r_, f in KS_FILES.items():
+        assert re.fullmatch(KS_NAME_RE[r_], f["name"]) and f["name"].split("-")[-1].split(".")[0] == KS_TAG.split("-")[1], (r_, f["name"])
+        assert ks_url(r_) == KQ_BASE["url"] + KS_TAG + "/" + f["name"]
+    kp = [bool(f["size"]) for f in KS_FILES.values()]
+    assert all(kp) == ks_pinned() and (all(kp) or not any(kp)), "either all pins of " + KS_TAG + " or none"
+    assert ("Setup", "map_swisstopo", _KQ_SW_LABEL) in TOGGLES and CFG.get("map_swisstopo") in (True, False)
+    assert _KQ_SW_LABEL in DE and all(_KQ_SW_LABEL in TRX[L_] for L_ in ("fr", "it", "rm"))
+    assert all(tx[L_][k] for L_ in ("de", "fr", "it", "rm") for k in ("swisstopo map", "ks-ask", "ks-del", "Download the swisstopo map",
+                                                                       "first load the offline map of Switzerland"))
+    assert tx["en"]["ks-ask"] and tx["en"]["ks-del"]
+    for frag in ("K.isSwt", '"/karte/sw/style.json"', '"/karte/s/"', '["swt", "swisstopo"]', "ksInstallBox"):
+        assert frag in KQ_HEAD_JS, frag
+    for p in ("/karte/s/0123456789ab/swt/8/133/90.mvt", "/karte/sw/style.json"):
+        assert role_allows("view", p, "GET", {}, []), p
+    assert "swisstopo" in _HELP_KQ["de"][1] and all("swisstopo" in _HELP_KQ[L_][1] for L_ in _HELP_KQ)
+    if not ks_on():
+        assert kq_state()["sw_layers"] == {} and '"sw": false' in kq_head()
     return True
 
 
 SELFTEST_EXTRA.append(("Offline map of Switzerland (639zzq)", kq_selftest))
 '''
-zd_exec(KQ_PY and "\n" * 90 + KQ_PY, "639zzq_offline_karten.py")   # line 91 of KQ_PY = line 91: the line numbers are those of this file
+zd_exec(KQ_PY and "\n" * 120 + KQ_PY, "639zzq_offline_karten.py")   # without the 10 #@ lines (removed by bauen.py) the literal starts at line 120: the line numbers are those of the built file

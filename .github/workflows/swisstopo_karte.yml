@@ -1,0 +1,168 @@
+# swisstopo-Karte (MoveEye, Idee 32, Teil 639zzq): baut das Paket der «swisstopo-Karte» mit werkzeuge/karten/swisstopo.py –
+#   swisstopo-web-N.zip (Stil ch.swisstopo.basemap.vt umgebaut, Symbole, Lizenz), swisstopo-ch-N.pmtiles (ch.swisstopo.base.vt)
+#   und swissrelief-ch-N.pmtiles (ch.swisstopo.relief.vt) aus den MBTiles von swisstopo –, misst die Grössen (jede Datei unter
+#   2 GiB, sonst auf die Schweiz / tieferen Zoom zugeschnitten, steht in pins.txt), testet sie (swisstopo_karte_test.py --echt
+#   im Browser) und legt auf Wunsch ein Release an. Assets an «swisstopo-N» (nie «latest»), Probe an «swisstopoprobe-<Lauf>».
+#   Nur bauen + messen:  gh api -X POST repos/DonElektro/MotionWatch/actions/workflows/swisstopo_karte.yml/dispatches -f ref=<zweig>
+#   Probe-Release:       … -f 'inputs[release]=probe'
+#   Echt:                … -f ref=main -f 'inputs[release]=echt'
+#   Probe wegräumen:     … -f 'inputs[loeschen]=swisstopoprobe-N'
+# Die Pins kommen danach mit `python3 werkzeuge/karten/swisstopo.py --eintragen pins.txt` in quelle/639zzq (KS_FILES).
+# Ein Release wird nie überschrieben. Keine Geheimnisse: nur GITHUB_TOKEN.
+name: swisstopo-Karte
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "keins · probe (Vorabversion swisstopoprobe-<Lauf>) · echt (Release swisstopo-N, nur von main)"
+        type: choice
+        options: [keins, probe, echt]
+        default: keins
+      maxzoom:
+        description: "auto (ganz; nur wenn über 2 GiB: Schweiz, dann z14 / 13 / 12) · sonst Schweiz bis zu dieser Zoomstufe"
+        type: choice
+        options: [auto, "14", "13", "12"]
+        default: auto
+      loeschen:
+        description: "Statt bauen: Probe-Release + Tag löschen (nur swisstopoprobe-N, nur Vorabversion)"
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: swisstopo-karte
+  cancel-in-progress: false
+env:
+  PYTHONUNBUFFERED: "1"
+  REL: ${{ inputs.release || 'keins' }}
+
+jobs:
+  bauen:
+    name: swisstopo-Karte · ${{ inputs.release || 'keins' }}
+    if: github.repository == 'DonElektro/MotionWatch' && inputs.loeschen == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Prüfen (Tag, Zweig, Release noch nicht da)
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          sha=$(git rev-parse HEAD)
+          ptag=$(sed -n 's/^TAG = "\(swisstopo-[0-9]*\)"$/\1/p' werkzeuge/karten/swisstopo.py)
+          qtag=$(sed -n 's/^KS_TAG = "\(swisstopo-[0-9]*\)"$/\1/p' quelle/639zzq_offline_karten.py)
+          [ -n "$ptag" ] && [ "$ptag" = "$qtag" ] || { echo "::error::TAG in swisstopo.py ($ptag) und KS_TAG in quelle/639zzq ($qtag) passen nicht"; exit 1; }
+          if [ "$REL" = "echt" ]; then
+            msha=$(git ls-remote origin refs/heads/main | cut -f1)
+            [ "$GITHUB_REF_NAME" = "main" ] && [ "$sha" = "$msha" ] || { echo "::error::echt nur vom aktuellen main"; exit 1; }
+            tag="$ptag"
+          else
+            tag="swisstopoprobe-$GITHUB_RUN_NUMBER"
+          fi
+          if [ "$REL" != "keins" ] && gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $tag gibt es schon - nie überschreiben"; exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"; echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Platz (grosse Zwischendateien)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          if [ "$(df -Pm /mnt 2>/dev/null | awk 'NR==2 {print $4}')" -gt "$(df -Pm "$RUNNER_TEMP" | awk 'NR==2 {print $4}')" ] 2>/dev/null; then
+            sudo mkdir -p /mnt/sw && sudo chown "$(id -u):$(id -g)" /mnt/sw && W=/mnt/sw
+          else
+            W="$RUNNER_TEMP/w"; mkdir -p "$W"
+          fi
+          echo "W=$W" >> "$GITHUB_ENV"; df -h / "$W"
+      - name: Werkzeug pmtiles
+        run: |
+          go install github.com/protomaps/go-pmtiles@v1.31.2
+          ln -sf "$(go env GOPATH)/bin/go-pmtiles" "$RUNNER_TEMP/pmtiles"
+      - name: Holen (Stil, Symbole, MBTiles von vectortiles.geo.admin.ch)
+        timeout-minutes: 90
+        run: python3 -I werkzeuge/karten/swisstopo.py --holen --aus "$W"
+      - name: Umwandeln (MBTiles -> PMTiles, unter 2 GiB) + Web-Paket + Pins
+        timeout-minutes: 60
+        run: |
+          set -e
+          python3 -I werkzeuge/karten/swisstopo.py --umwandeln --web --pins --aus "$W" --pmtiles "$RUNNER_TEMP/pmtiles" --maxzoom "${{ inputs.maxzoom || 'auto' }}"
+          rm -f "$W"/roh/*.mbtiles "$W"/roh/*.pmtiles
+          for f in "$W"/*.pmtiles "$W"/*.zip; do [ "$(stat -c %s "$f")" -lt 2147483648 ] || { echo "::error::$f ist 2 GiB oder grösser"; exit 1; }; done
+          while read -r l; do echo "::notice title=swisstopo-Karte::$l"; done < "$W/pins.txt"
+          echo "::notice title=swisstopo-Karte Summe::$(du -cb "$W"/*.pmtiles "$W"/*.zip | tail -1 | cut -f1) Bytes"
+      - name: MoveEye bauen und die echten Dateien testen (swisstopo_karte_test.py --echt, Browser)
+        run: |
+          set -e
+          pip install -q "opencv-python-headless>=4.8,<5" flask cryptography numpy playwright==1.49.1
+          python3 -m playwright install --with-deps chromium > /dev/null
+          python3 werkzeuge/bauen.py | tail -2
+          mkdir -p "$RUNNER_TEMP/bilder"
+          python3 -W ignore werkzeuge/swisstopo_karte_test.py --echt "$W" --bilder "$RUNNER_TEMP/bilder"
+      - name: Bilder, Pins und Messung als Artefakt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: swisstopo-karte-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/bilder
+            ${{ env.W }}/pins.txt
+            ${{ env.W }}/swisstopo.json
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          { echo "### swisstopo-Karte"; echo '```'; cat "$W/pins.txt" "$W/swisstopo.json" 2>/dev/null || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Release anlegen, Assets hochladen, zurücklesen
+        if: env.REL == 'probe' || env.REL == 'echt'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+          SHA: ${{ steps.v.outputs.sha }}
+        run: |
+          set -e
+          unzip -p "$W"/swisstopo-web-*.zip LIZENZEN.txt > "$W/LIZENZEN.txt"
+          {
+            if [ "$REL" = "probe" ]; then echo "PROBELAUF (Vorabversion) - nicht für Geräte, wird wieder gelöscht."; echo; fi
+            echo "swisstopo-Karte für MoveEye (Teil 639zzq): Stil, Basiskarte und Relief von swisstopo als PMTiles."
+            echo "© swisstopo – frei nutzbar mit Quellenangabe; kommerzielle Nutzung nur mit Erlaubnis von swisstopo. Quellen: LIZENZEN.txt; gebaut mit"
+            echo "https://github.com/$GITHUB_REPOSITORY/blob/$SHA/werkzeuge/karten/swisstopo.py"
+            echo; sed 's/^PIN /pin: /; s/^INFO /info: /' "$W/pins.txt"
+            echo "commit: $SHA"; echo "lauf: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > notes.md
+          A="$W/pins.txt $W/LIZENZEN.txt $(ls "$W"/*.pmtiles "$W"/*.zip | tr '\n' ' ')"
+          if [ "$REL" = "probe" ]; then
+            gh release create "$TAG" $A -R "$GITHUB_REPOSITORY" --target "$SHA" --title "Probe · swisstopo-Karte" --notes-file notes.md --prerelease --latest=false
+          else
+            gh release create "$TAG" $A -R "$GITHUB_REPOSITORY" --target "$SHA" --title "swisstopo-Karte" --notes-file notes.md --latest=false
+          fi
+          mkdir -p "$RUNNER_TEMP/zurueck"
+          for f in "$W"/*.pmtiles "$W"/*.zip; do
+            n=$(basename "$f"); gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$n" -D "$RUNNER_TEMP/zurueck"
+            s=$(grep " name=$n " "$W/pins.txt" | sed 's/.*sha256=\([0-9a-f]*\).*/\1/'); echo "$s  $RUNNER_TEMP/zurueck/$n" | sha256sum -c -
+          done
+
+  weg:
+    name: Probe löschen · ${{ inputs.loeschen }}
+    if: github.repository == 'DonElektro/MotionWatch' && inputs.loeschen != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Probe-Release und Tag löschen (nur swisstopoprobe-N, nur Vorabversion)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.loeschen }}
+        run: |
+          set -e
+          echo "$TAG" | grep -Eq '^swisstopoprobe-[0-9]+$' || { echo "::error::nur swisstopoprobe-N, nicht $TAG"; exit 1; }
+          [ "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq .prerelease)" = "true" ] || { echo "::error::keine Vorabversion"; exit 1; }
+          gh release delete "$TAG" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag
