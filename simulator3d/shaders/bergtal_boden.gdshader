@@ -166,6 +166,7 @@ void fragment() {
 	float pk = 0.0;                                 // Foto-Texturen: how much photo here (for the fine noise below)
 	vec3 czone = c;                                 // Schritt 4: the colour of the zone (the grass tufts of boden_nah.gd have it)
 	float dry_v = 0.5;
+	float grassy_v = 0.0;
 	float forest_v = 0.0;                           // Schritt 3: forest here (steep forest ground: earth, not bare rock)
 	if (photo > 0.5) {
 		// zones from the vertex colour (sRGB): grass (meadow, alp, golden slopes), stones (scree, shore), forest floor
@@ -177,6 +178,7 @@ void fragment() {
 		float stony = smoothstep(mix(0.085, 0.17, relief), mix(0.035, 0.09, relief), sat) * smoothstep(0.38, 0.5, s0.r);
 		grassy *= 1.0 - forest;
 		forest_v = forest * rnear;
+		grassy_v = grassy;
 		float k1 = texture(noise_tex, lpos.xz * 0.011).r;            // index of the patches (repetition)
 		float k2 = texture(noise_tex, lpos.xz * 0.0031 + 0.37).r;    // macro: lush or dry meadow
 		float dist = length(wpos - CAMERA_POSITION_WORLD);
@@ -196,9 +198,9 @@ void fragment() {
 				// relief of the meadow everywhere (light)
 				vec3 dr;
 				float hr;
-				vec3 ra = rf_flat(t_rasen, t_rasen_nh, lpos.xz, gx, gy, 2.6, k1 * 1.2, c * 1.05, 0.35, dr, hr);
+				vec3 ra = rf_flat(t_rasen, t_rasen_nh, lpos.xz, gx, gy, 2.6, k1 * 1.2, c * 1.05, 0.08, dr, hr);
 				float pat = smoothstep(0.5, 0.72, rn * 0.55 + fine * 0.2 + slope * 0.9 + 0.25 * (k2 - 0.5) + 0.15 * (hr - 0.5));
-				gm = mix(gm, ra, pat * 0.9 * rnear);
+				gm = mix(gm, ra, pat * 0.4 * rnear);       // (0.9 with much of the photo's own soil colour: grey slabs between the tufts)
 				dn += dr * (0.35 + 0.45 * pat) * grassy * rnear;
 			}
 			if (relief > 0.5) {
@@ -280,7 +282,7 @@ void fragment() {
 	if (relief > 0.5) {
 		// Schritt 4: where the grass tufts stand (near the camera, boden_nah.gd) the ground between them is the shade at
 		// their feet - the same green, darker. Before, the light, greyish photo showed through as bare patches.
-		float nk = (1.0 - smoothstep(20.0, 42.0, dcam)) * green * (1.0 - smoothstep(0.2, 0.3, slope));
+		float nk = (1.0 - smoothstep(20.0, 42.0, dcam)) * max(green, grassy_v) * (1.0 - smoothstep(0.2, 0.3, slope));
 		vec3 under = czone * grass_tint * mix(vec3(0.78, 0.9, 0.78), vec3(1.2, 1.08, 0.72), dry_v) * 0.8;
 		// (keeps the structure of the photo: its brightness relative to the zone colour)
 		float lum = clamp(dot(c, vec3(0.3, 0.55, 0.15)) / max(dot(czone, vec3(0.3, 0.55, 0.15)), 0.01), 0.6, 1.5);
