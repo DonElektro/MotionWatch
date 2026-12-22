@@ -24,6 +24,9 @@ const STATIONEN := [
 	{"id": "k1_huettentuer", "kap": 1, "szene": "s02_ofen", "start": [-6.6, -2.2],
 		"weg": [[-3.0, -2.0], [-1.0, 0.0], [1.4, 1.8], [-1.0, 0.0], [-2.7, -2.0], [-6.6, -2.2], [-9.0, -1.0]],
 		"orte": [[-3.6, -2.0], [-2.6, -1.9], [-4.1, -0.6], [1.9, 2.4]], "grenzen_rundum": {"nah_anteil": 0.45}},
+	{"id": "k1_dachboden", "kap": 1, "szene": "s03_dachboden", "ebene": true, "start": [0.9, 1.6],
+		"weg": [[1.1, -1.2], [0.3, -3.1], [2.4, -0.8], [-1.3, 0.8], [0.9, 1.6]],
+		"orte": [[0.9, 1.6], [2.4, 0.0], [0.3, -3.2]], "punkte_min": 3, "grenzen": {"nah_anteil": 0.35}, "grenzen_rundum": {"nah_anteil": 0.45}},
 	{"id": "k2_riegelwand", "kap": 2, "szene": "s03_maggie_riegel", "start": [34.0, -0.2],
 		"weg": [[35.0, -0.7], [35.6, -2.6], [36.7, -3.0], [35.4, -1.6], [34.4, 0.0], [35.3, -2.0]],
 		"orte": [[35.4, -1.8], [35.0, -0.7], [36.7, -3.0]], "hand": true},
@@ -241,7 +244,7 @@ func _station(st: Dictionary) -> void:
 		c({"do": "skip"})
 		await _bilder(20)
 	if int(st["kap"]) == 1:
-		k._ebene("dach", false)
+		k._ebene("dach", bool(st.get("ebene", false)))
 	var sa: Array = st["start"]
 	if sa.size() >= 2:
 		c({"do": "setzen", "s": float(sa[0]), "q": float(sa[1])})

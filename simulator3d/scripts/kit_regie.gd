@@ -299,6 +299,7 @@ func _fegen(tp: Vector3, dir: Vector3, L: float) -> Vector2:
 	var steuer := art == "folge"
 	var fy: float = kit.figur.pos().y
 	var mit_decke := steuer and not _decken_liste().is_empty()
+	var mitte := 0.55 if _raum.is_empty() else 0.2         # (in a room: a bunk, a sloping floor - the arm is flat there anyway)
 	var weich := -1.0
 	var frei := 0.0
 	for i in range(1, n + 1):
@@ -310,7 +311,7 @@ func _fegen(tp: Vector3, dir: Vector3, L: float) -> Vector2:
 		if s >= 0.7:                                       # (right at the figure - a step, the log it stands on - does not count)
 			# clearance: 0.35 m at the ends, up to 0.9 m in the middle - a wall top just under the line filled the lower half of
 			# the picture (21.11., bridge head: the top of the waterfall wall 0.6 m under the camera's line of sight)
-			zu = g + 0.35 + 0.55 * sin(f * PI) > q.y
+			zu = g + 0.35 + mitte * sin(f * PI) > q.y
 			if not zu:
 				for k in ks:
 					if q.distance_to(k[0]) < float(k[1]) + KUGEL_R:
@@ -325,7 +326,9 @@ func _fegen(tp: Vector3, dir: Vector3, L: float) -> Vector2:
 				if float(main._ob_closest(o, q2)[1]) < float(rr[j]):
 					zu = true
 					break
-		if not zu and mit_decke and q.y > _decke(q, fy) - 0.2:
+		# (never lower than the head itself: on the ladder it goes through the ceiling, on a bunk of the attic it is just under the
+		# roof - there the arm was cut to nothing, 72 of 110 pictures nearer than 1.4 m)
+		if not zu and mit_decke and q.y > maxf(_decke(q, fy) - 0.2, tp.y + 0.05):
 			zu = true
 		if zu:
 			break
@@ -396,7 +399,7 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 			decke = minf(decke, _decke(_tp + _richtung(yaw, _pit_ist) * _d, fy))
 	var pit_decke := INF
 	if decke < INF:
-		pit_decke = asin(clampf((decke - 0.25 - _tp.y) / (clampf(_d, 1.5, maxf(d0, 1.5)) if _d_ok else maxf(d0, 1.5)), -0.2, 0.9))
+		pit_decke = asin(clampf((decke - 0.25 - _tp.y) / (clampf(_d, 1.5, maxf(d0, 1.5)) if _d_ok else maxf(d0, 1.5)), -0.3, 0.9))
 		pit = minf(pit, pit_decke)
 	# in a room / at a wall: when the arm behind the figure is short, turn it to where there is room (gently, and it keeps its
 	# side); the hand goes first
