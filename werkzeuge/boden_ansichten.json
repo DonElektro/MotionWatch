@@ -7,5 +7,6 @@
  {"name": "nah_bach", "pos": [112, 100, 1.6], "look": [100, 60, -3], "hour": 13, "fov": 60},
  {"name": "nah_wiese", "pos": [-20, 90, 1.6], "look": [-40, 115, -4.5], "hour": 10.5, "fov": 60},
  {"name": "nah_geroell", "pos": [-200, 300, 1.5], "look": [-215, 300, -2.0], "hour": 10.5, "fov": 60},
- {"name": "wald_totholz", "pos": [-250, 120, 1.6], "look": [-260, 130, -1.5], "hour": 13, "fov": 60, "auto": "totholz", "dist": 7},
- {"name": "bach_abend", "pos": [140, 150, 1.8], "look": [105, 95, -2], "hour": 18.8, "fov": 65}]
+ {"name": "wald_totholz", "pos": [-151.9, 72.2, 1.5], "look": [-156.1, 76.4, 0.3], "hour": 13, "fov": 60},
+ {"name": "bach_abend", "pos": [140, 150, 1.8], "look": [105, 95, -2], "hour": 18.8, "fov": 65},
+ {"name": "oben_wiese", "pos": [-30, 100, 30], "look": [-31, 104, 0], "hour": 13, "fov": 60}]
