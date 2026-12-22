@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-22 12:52",
+ "generated": "2026-12-22 13:59",
  "versions": [
+  {
+   "version": "5.20.0",
+   "file": "webcam_bewegung_5_20_0.py",
+   "url": "",
+   "sha256": "5ec1ba2c833fed3c850d7d98b9caba07bd275c3f86d232c362ffbad37508007f",
+   "date": "2026-12-22 13:58",
+   "notes": "🎒 Folge mir (im Simulator): Der Rover fährt deiner Spur nach und trägt dein Gepäck – dich im Live-Bild antippen oder Karte zeigen, Abstand 2–6 m; er hält mit Push und Ton bei Hindernis, zu steil oder wenn er dich verliert, Fahren von Hand pausiert bis «Weiter» (Mehr › Unterwegs › «Folge mir», braucht Simulator ab 3.119.0). Am echten Rover gesperrt, bis Abstandssensoren und Wegmessung da sind · «Gipfeltreffen» ausgebaut: drei Levels, allein, an einem Gerät oder mit zwei Handys (QR-Code oder Code mit 4 Zeichen; vorerst nur Deutsch), Angaben vom anderen Handy werden geprüft (Spielesammlung GS-1.2",
+   "size": 3913604,
+   "sig": "54b3bc832f1d4245cde08278e066a5b517368c91ff4b9b9f2297c19361e55c44307dbd7b8c3ffcd7964b365f2ea69ab6d8e269295e229bde16ca4cd328232302",
+   "data": {
+    "file": "moveeye_daten_5_20_0.zip",
+    "url": "",
+    "sha256": "d7b04f51660cca8100a1a13c06f34a83e047432791353e0d7ab0c8bdd1749f0b",
+    "size": 28111307,
+    "sig": "76bfa26d3267977a8eb52d1e1f7e305b53b5013ec91db278b909cfcb7840e0b7f03f18736a35bc7512c7a85cdc6d18d3f8ac545fc2e2e39880d37b2881bc5904"
+   }
+  },
   {
    "version": "5.19.1",
    "file": "webcam_bewegung_5_19_1.py",
