@@ -261,7 +261,8 @@ func _haze(on: bool, st := 0, top := Color.BLACK, hor := Color.BLACK, sl := Colo
 		_dunst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		main.add_child(_dunst)
 	_dunst.visible = true
-	_dunst_mat.set_shader_parameter("dichte", 0.0004 + 0.0026 * morgen + 0.0008 * abend)
+	# Ultra hat dazu den Volumen-Nebel (unten): die Fläche dort nur noch schwach, sonst wird das Tal weiss
+	_dunst_mat.set_shader_parameter("dichte", (0.0004 + 0.0026 * morgen + 0.0008 * abend) * (0.35 if st >= 3 else 1.0))
 	_dunst_mat.set_shader_parameter("gl", 0.0 if fwd() else 1.0)
 	_dunst_mat.set_shader_parameter("boden_y", see_y)
 	_dunst_mat.set_shader_parameter("hoehe", 60.0 + 25.0 * morgen)
@@ -282,7 +283,7 @@ func _haze(on: bool, st := 0, top := Color.BLACK, hor := Color.BLACK, sl := Colo
 		_haze_vol.size = Vector3(2600.0, 320.0, 2600.0)
 		var c: Vector3 = bt.W(Vector3(0.0, 0.0, -200.0))
 		_haze_vol.global_position = Vector3(c.x, see_y + 120.0, c.z)
-		(_haze_vol.material as FogMaterial).density = 0.0003 + 0.0015 * morgen + 0.0006 * abend
+		(_haze_vol.material as FogMaterial).density = 0.00012 + 0.0006 * morgen + 0.00025 * abend
 	elif _haze_vol != null:
 		_haze_vol.visible = false
 

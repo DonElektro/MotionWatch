@@ -68,7 +68,8 @@ static func remove(_h) -> void:
 
 static func tick(h, env: Environment, twilight: float, gf: float, weather_fog: float) -> void:
 	"""alle 0,5 s nach Hoch: etwas mehr Luft (Lichtstrahlen in der Dämmerung); neue Szene = Sichtweite neu"""
-	env.volumetric_fog_density = 0.0018 + 0.006 * twilight + weather_fog * 0.3 + 0.004 * gf
+	# der Nebel reicht 400 m statt 120 m: pro Meter dünner, sonst ist schon mittags die halbe Ferne weiss (Bild 22.12.2026)
+	env.volumetric_fog_density = 0.0005 + 0.002 * twilight + weather_fog * 0.3 + 0.004 * gf
 	if str(h.main.scene) != _scene:
 		_weiter(h.main)
 
