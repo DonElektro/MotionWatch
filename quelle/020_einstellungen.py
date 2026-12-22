@@ -478,6 +478,8 @@ def push_alert(kind, text="", **extra):
 
 
 _LOGDAY = {"d": ""}
+_LOG_LATE = deque(maxlen=300)                             # lines on the way into STATE["events"]
+LOG_LOCK_S = 2.0
 # what the overview shows ("important"): alarms, persons, animals, arming, problems, remote access, restarts ...
 # everything else (auto-tune, camera moves, status lines, patrol, weather, AI details ...) is only in the full log / archive
 _IMP = {
@@ -511,10 +513,14 @@ def log_event(kind, text):
             drill_note(kind, text)                       # 2.96.6: what MoveEye does during a drill (141)
     except NameError:
         pass                                             # quiet: later part (141) not loaded yet
-    with LOCK:
-        STATE["events"].insert(0, {"t": datetime.now().strftime("%H:%M:%S"), "kind": kind, "text": text,
-                                   "imp": log_important(kind, text)})
-        del STATE["events"][300:]
+    _LOG_LATE.append({"t": datetime.now().strftime("%H:%M:%S"), "kind": kind, "text": text, "imp": log_important(kind, text)})
+    if LOCK.acquire(timeout=LOG_LOCK_S):                  # 5.23.0: never waits for good (a caller that holds LOCK itself): the
+        try:                                              # line then comes into the overview with the next one, the file has it now
+            while _LOG_LATE:
+                STATE["events"].insert(0, _LOG_LATE.popleft())
+            del STATE["events"][300:]
+        finally:
+            LOCK.release()
     try:
         with open(LOG_FILE, "a") as f:
             f.write(f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}  [{kind}]  {text}\n")
@@ -554,8 +560,8 @@ def quiet_text(exc, n=140):
 def log_quiet(where, exc, kind="sys", net_ok=False, gone_ok=False):
     """A swallowed error into the event log, throttled per place (where). net_ok=True: network errors (OSError,
     e.g. no internet in the camp) are expected there and stay silent. gone_ok=True (5.23.0): «file not found» is normal
-    there (nothing saved yet, already deleted). Returns True when a line was written. Never call it while LOCK is held (also
-    not in functions that /api/state calls under LOCK): log_event takes LOCK (werkzeuge/stille_fehler_test.py checks it)."""
+    there (nothing saved yet, already deleted). Returns True when a line was written. Never call it while LOCK is held:
+    log_event takes LOCK (werkzeuge/stille_fehler_test.py checks it)."""
     try:
         if (net_ok and isinstance(exc, OSError)) or (gone_ok and isinstance(exc, FileNotFoundError)):
             return False

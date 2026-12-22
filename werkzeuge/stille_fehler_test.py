@@ -11,8 +11,9 @@ Wer eine Stelle bewusst still lässt, schreibt den Grund dazu: `pass  # quiet: t
 1. Je Bereich (erstes «#@ Thema» im Kopf des Teils) nicht mehr stille Stellen ohne Grund als in stille_fehler_grenzen.json.
 2. Teile von Alarm / Push / Speichern (STRENG): 0 stille Stellen ohne Grund.
 3. Jeder Ort log_quiet("…") kommt nur einmal vor (die Drossel gilt pro Ort).
-4. Verklemmung: log_quiet schreibt mit log_event, das LOCK (020) nimmt (kein RLock). Darum kein log_quiet in Funktionen,
-   die unter «with LOCK:» laufen - vor allem alles, was /api/state aufruft. Aufrufe nur nach Namen (keine Methoden).
+4. Verklemmung: log_event nimmt LOCK (020, kein RLock). Darum unter «with LOCK:» kein log_event / log_quiet und kein zweites
+   «with LOCK:», auch nicht in einer gerufenen Funktion. Aufrufe nur nach Namen (keine Methoden). Der echte Ablauf über
+   /api/state: werkzeuge/state_haenger_test.py.
 """
 import ast
 import collections
@@ -26,8 +27,6 @@ WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GRENZEN = os.path.join(WURZEL, "werkzeuge", "stille_fehler_grenzen.json")
 STRENG = ("020", "040", "050", "060", "065", "066", "067", "100", "105", "130", "135", "163a", "410", "635b", "635d", "639zy",
           "639zzzzp", "639zzzzq", "639zzzzu", "639zzzzz")
-# schon vor 5.23.0 so und gemeldet (Bericht «Stille Fehler»): nicht erweitern
-BEKANNT_UNTER_LOCK = {"_protect_status", "save_settings_now", "log_event"}
 
 
 def programmteile():
@@ -84,13 +83,16 @@ class Netz:
             if isinstance(n, ast.FunctionDef):
                 self.ruft[n.name] |= self.namen(n.body)
                 for c in ast.walk(n):
-                    if isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id == "log_quiet":
+                    if isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id in ("log_quiet", "log_event"):
                         self.log[n.name].append(f"{name}:{c.lineno + ab}")
+                    if isinstance(c, ast.With) and any(ast.unparse(i.context_expr) == "LOCK" for i in c.items):
+                        self.log[n.name].append(f"{name}:{c.lineno + ab} (with LOCK)")
+        proben = {id(x) for n in baum.body if isinstance(n, ast.FunctionDef) and n.name.endswith("_selftest") for x in ast.walk(n)}
         for n in ast.walk(baum):
             if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "append"
                     and isinstance(n.func.value, ast.Name) and n.args and isinstance(n.args[0], ast.Name)):
                 self.haken[n.func.value.id].add(n.args[0].id)
-            if isinstance(n, ast.With) and any(ast.unparse(i.context_expr) == "LOCK" for i in n.items):
+            if isinstance(n, ast.With) and id(n) not in proben and any(ast.unparse(i.context_expr) == "LOCK" for i in n.items):
                 self.start.append((f"{name}:{n.lineno + ab}", self.namen(n.body)))
 
     def unter_lock(self):
@@ -98,7 +100,7 @@ class Netz:
         da = set(self.ruft) | set(self.heisst); von = {}; offen = []
         for wo, namen in self.start:
             for x in namen:
-                if (x in da or x == "log_quiet") and x not in von:
+                if x in da and x not in von:
                     von[x] = wo; offen.append(x)
         while offen:
             x = offen.pop(); weiter = set(self.heisst.get(x, ()))
@@ -138,12 +140,10 @@ def main():
         if len(w) > 1:
             rot.append(f"Ort «{k}» doppelt: {', '.join(w)}")
     von = netz.unter_lock()
-    assert "health_check" in von and "protect_status" in von, "Aufrufnetz leer? /api/state (550) nicht gefunden"
+    assert len(netz.start) > 15 and len(netz.ruft) > 5000 and "fa_ring_note" in von, "Aufrufnetz leer?"
     for fn, wo in sorted(netz.log.items()):
-        if fn in von and fn not in BEKANNT_UNTER_LOCK:
-            rot.append(f"{', '.join(wo)}: log_quiet unter LOCK (Verklemmung): {netz.weg(von, fn)}")
-    if "log_quiet" in von and von["log_quiet"] not in BEKANNT_UNTER_LOCK and ":" in von["log_quiet"]:
-        rot.append(f"log_quiet direkt unter «with LOCK»: {von['log_quiet']}")
+        if fn in von:
+            rot.append(f"{', '.join(wo)}: Protokoll / LOCK unter LOCK (Verklemmung): {netz.weg(von, fn)}")
     if "--neu" in sys.argv:
         with open(GRENZEN, "w", encoding="utf-8") as f:
             json.dump(dict(sorted(zahl.items())), f, ensure_ascii=False, indent=1); f.write("\n")

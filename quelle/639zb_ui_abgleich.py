@@ -412,8 +412,8 @@ _save_settings_639zb = save_settings
 def save_settings(*a, **k):                               # + 639zb: after a change of CFG lang the web follows (one language)
     try:
         ui_lang_unify()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("settings.lang_unify", _qe)
     return _save_settings_639zb(*a, **k)
 
 

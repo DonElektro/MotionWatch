@@ -978,8 +978,8 @@ def wandern_gopro_abschnitt(tour_id, cam, t0, t1, ziel=None):
 def _wd_store(t):
     try:
         _wd_write_json(os.path.join(wandern_dir(t["id"]), "tour.json"), t)
-    except OSError:
-        pass                                             # quiet: runs under WD["lock"], /api/state takes it under LOCK
+    except OSError as _qe:
+        log_quiet("rec.tour_save", _qe)
 
 
 def _wd_gp_start(tour_id, g):
@@ -1278,8 +1278,8 @@ def _wd_clip_close(tour, wr):
     if wr.get("thumb") is not None:
         try:
             cv2.imwrite(p[:-4] + ".jpg", wr["thumb"], [cv2.IMWRITE_JPEG_QUALITY, 80])
-        except Exception:                                    # noqa: BLE001
-            pass                                             # quiet: runs under WD["lock"], /api/state takes it under LOCK
+        except Exception as _qe:                             # noqa: BLE001
+            log_quiet("rec.tour_thumb", _qe)
     if not os.path.isfile(p) or not wr.get("n"):
         c["fehlt"] = True
     WD["dirty"] = True

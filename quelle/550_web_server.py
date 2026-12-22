@@ -1739,14 +1739,10 @@ class WebStream:
 
         @app.route("/api/state")
         def api_state():
+            # 5.23.0: LOCK only for the copies. The functions below write into the log (Morse time over, a game round begins, a
+            # broken self-check), and log_event takes LOCK itself - called inside, /api/state and then everything hung for good
             with LOCK:
                 st = {k: v for k, v in STATE.items() if k != "events"}
-                st["viewers"] = viewers_now()
-                st["project"] = project_info()
-                st["gps"] = gps_state()
-                st["gpsmod"] = {"status": GPSMOD["status"], "via": GPSMOD["via"], "sats": GPSMOD["sats"], "lat": GPSMOD["lat"], "lon": GPSMOD["lon"],
-                                "age": int(time.time() - GPSMOD["t"]) if GPSMOD["t"] else None, "anchor": bool(GPSMOD["anchor"]), "dist": GPSMOD.get("dist"),
-                                "theft": bool(GPSMOD["alarm_t"])}
                 imp = [dict(e) for e in STATE["events"] if e.get("imp")][:25]
                 if len(imp) < 10:                      # at least 10 lines: fill up with the newest other entries (shown pale)
                     ids = {id(e) for e in STATE["events"] if e.get("imp")}
@@ -1759,52 +1755,58 @@ class WebStream:
                 events = imp
                 relays = [dict(r) for r in RELAYS]
                 schedules = [dict(x) for x in SCHEDULES]
-                st["extra"] = cams_status()
-                st["camping"] = bool(CFG["camping"]); st["net_mode"] = CFG["net_mode"]; st["power_msg"] = POWER["msg"]
-                st["pw_set"] = web_pw_active(); st["pw_cli"] = bool(CFG["web_password"]); st["version"] = APP_VERSION
-                st["seclogin"] = {k: v for k, v in seclogin_info(request).items() if k in ("mode", "plain", "url", "secure")}
-                try:
-                    st["health"] = health_check()["count"]
-                except Exception:
-                    st["health"] = None
-                st["mqtt"] = {"status": MQTT["status"], "topic": (CFG["mqtt_prefix"].strip().strip("/") or "motionwatch") + "/" + device_uid() if CFG["mqtt_on"] else ""}
-                st["web_open"] = not st["pw_set"] and WEB_OPTS["bind"] not in ("127.0.0.1", "localhost", "::1")
-                st["guest"] = guest_info(); st["report_on"] = bool(CFG["report_on"]); st["lock"] = lock_info()
-                st["me"] = {"name": getattr(g, "user", ""), "role": getattr(g, "role", "admin"), "users": len(CFG["users"]),
-                            "perms": user_perms_list(getattr(g, "user", ""), getattr(g, "role", "admin"))}
-                st["pending"] = RESTART["pending"]
-                st["quick_rec"] = time.time() < QUICK["rec_until"]
-                st["games"] = {"on": party_on(), "n": len(PARTY["players"])}           # 2.98.7: quick switch «Spiele»
-                st["settings_status_txt"] = settings_status_text(norm_lang(request.args.get("lang") or CFG["lang"]))
-                st["autostart_msg"] = tr_err(AUTOSTART["msg"], norm_lang(request.args.get("lang") or CFG["lang"])) if AUTOSTART["msg"] else ""
-                lang_ = norm_lang(request.args.get("lang") or CFG["lang"])
-                st["light_cfg"] = {k: CFG["light_" + k] for k in ("white", "ir", "white_out", "ir_out")}
-                if CFG["sim_on"]:                          # the simulation has its own lamps
-                    st["light_cfg"]["white_out"] = st["light_cfg"]["white_out"] or "sim"; st["light_cfg"]["ir_out"] = st["light_cfg"]["ir_out"] or "sim"
-                st["sim"] = sim_status()
-                st["simwait"] = simwait_info(lang_) if "simwait_info" in globals() else None   # 639y: calm picture over the live view
-                st["turbo"] = turbo_state()
-                st["mode"] = mode_state()
-                st["tv"] = tv_state()
-                st["disco"] = disco_state()
-                st["protect"] = protect_status(lang_)          # 2.95.105
-                st["tunnel"] = tunnel_state()
-                st["helper"] = helper_state()
-                st["alarm_tracks"] = alarm_tracks_list()[:12]
-                st["mover"] = {"avail": MOVER["avail"], "sim": MOVER["sim"], "test": MOVER["test"], "hw": MOVER["hw"], "l": MOVER["l"], "r": MOVER["r"],
-                               "msg": tr(MOVER["msg"], lang_), "mode": CFG["mover_mode"],
-                               "pose": SIM.get("mover_pose") if MOVER["sim"] else None}
-                st["soundev"] = soundev_state()
-                st["servo"] = servo_client_state(request, lang_)      # 2.98.35: Not-Aus, who steers the head (539)
-                st["wake"] = dict(wake_state(), text=wake_text(norm_lang(request.args.get("lang") or CFG["lang"])))   # 2.98.7
-                st["light_cfg"].update({n + "_auto_label": dict(text_choice_pairs("light_white_auto")).get(CFG[f"light_{n}_auto"], "")
-                                        for n in ("white", "ir")})
-                st["tether"] = STATE.get("tether") or {"on": False}
-                st["hotspot_cfg"] = {"ssid": CFG["hotspot_ssid"], "password": CFG["hotspot_password"] if getattr(g, "role", "admin") == "admin" else "",
-                                     "address": page_address("10.42.0.1")}
-                if getattr(g, "role", "admin") != "admin":
-                    st["guest"] = {}
-                    st["tunnel"] = tunnel_hide_codes(st["tunnel"])   # fix 6: the code of the remote access only for the administrator
+            st["viewers"] = viewers_now()
+            st["project"] = project_info()
+            st["gps"] = gps_state()
+            st["gpsmod"] = {"status": GPSMOD["status"], "via": GPSMOD["via"], "sats": GPSMOD["sats"], "lat": GPSMOD["lat"], "lon": GPSMOD["lon"],
+                            "age": int(time.time() - GPSMOD["t"]) if GPSMOD["t"] else None, "anchor": bool(GPSMOD["anchor"]), "dist": GPSMOD.get("dist"),
+                            "theft": bool(GPSMOD["alarm_t"])}
+            st["extra"] = cams_status()
+            st["camping"] = bool(CFG["camping"]); st["net_mode"] = CFG["net_mode"]; st["power_msg"] = POWER["msg"]
+            st["pw_set"] = web_pw_active(); st["pw_cli"] = bool(CFG["web_password"]); st["version"] = APP_VERSION
+            st["seclogin"] = {k: v for k, v in seclogin_info(request).items() if k in ("mode", "plain", "url", "secure")}
+            try:
+                st["health"] = health_check()["count"]
+            except Exception:
+                st["health"] = None
+            st["mqtt"] = {"status": MQTT["status"], "topic": (CFG["mqtt_prefix"].strip().strip("/") or "motionwatch") + "/" + device_uid() if CFG["mqtt_on"] else ""}
+            st["web_open"] = not st["pw_set"] and WEB_OPTS["bind"] not in ("127.0.0.1", "localhost", "::1")
+            st["guest"] = guest_info(); st["report_on"] = bool(CFG["report_on"]); st["lock"] = lock_info()
+            st["me"] = {"name": getattr(g, "user", ""), "role": getattr(g, "role", "admin"), "users": len(CFG["users"]),
+                        "perms": user_perms_list(getattr(g, "user", ""), getattr(g, "role", "admin"))}
+            st["pending"] = RESTART["pending"]
+            st["quick_rec"] = time.time() < QUICK["rec_until"]
+            st["games"] = {"on": party_on(), "n": len(PARTY["players"])}           # 2.98.7: quick switch «Spiele»
+            st["settings_status_txt"] = settings_status_text(norm_lang(request.args.get("lang") or CFG["lang"]))
+            st["autostart_msg"] = tr_err(AUTOSTART["msg"], norm_lang(request.args.get("lang") or CFG["lang"])) if AUTOSTART["msg"] else ""
+            lang_ = norm_lang(request.args.get("lang") or CFG["lang"])
+            st["light_cfg"] = {k: CFG["light_" + k] for k in ("white", "ir", "white_out", "ir_out")}
+            if CFG["sim_on"]:                          # the simulation has its own lamps
+                st["light_cfg"]["white_out"] = st["light_cfg"]["white_out"] or "sim"; st["light_cfg"]["ir_out"] = st["light_cfg"]["ir_out"] or "sim"
+            st["sim"] = sim_status()
+            st["simwait"] = simwait_info(lang_) if "simwait_info" in globals() else None   # 639y: calm picture over the live view
+            st["turbo"] = turbo_state()
+            st["mode"] = mode_state()
+            st["tv"] = tv_state()
+            st["disco"] = disco_state()
+            st["protect"] = protect_status(lang_)          # 2.95.105
+            st["tunnel"] = tunnel_state()
+            st["helper"] = helper_state()
+            st["alarm_tracks"] = alarm_tracks_list()[:12]
+            st["mover"] = {"avail": MOVER["avail"], "sim": MOVER["sim"], "test": MOVER["test"], "hw": MOVER["hw"], "l": MOVER["l"], "r": MOVER["r"],
+                           "msg": tr(MOVER["msg"], lang_), "mode": CFG["mover_mode"],
+                           "pose": SIM.get("mover_pose") if MOVER["sim"] else None}
+            st["soundev"] = soundev_state()
+            st["servo"] = servo_client_state(request, lang_)      # 2.98.35: Not-Aus, who steers the head (539)
+            st["wake"] = dict(wake_state(), text=wake_text(norm_lang(request.args.get("lang") or CFG["lang"])))   # 2.98.7
+            st["light_cfg"].update({n + "_auto_label": dict(text_choice_pairs("light_white_auto")).get(CFG[f"light_{n}_auto"], "")
+                                    for n in ("white", "ir")})
+            st["tether"] = STATE.get("tether") or {"on": False}
+            st["hotspot_cfg"] = {"ssid": CFG["hotspot_ssid"], "password": CFG["hotspot_password"] if getattr(g, "role", "admin") == "admin" else "",
+                                 "address": page_address("10.42.0.1")}
+            if getattr(g, "role", "admin") != "admin":
+                st["guest"] = {}
+                st["tunnel"] = tunnel_hide_codes(st["tunnel"])   # fix 6: the code of the remote access only for the administrator
             cfg = {k: CFG[k] for k in web_specs()}
             cfg.update({k: CFG[k] for k in ("thermal_source", "deter_person_act", "deter_big_act", "deter_small_act", "deter_warm_act", "backup_type", "audio_in", "patrol_mode",
                                             "siren_on", "web_stream", "sensors", "qs_layout")})        # for the green arrows (overview)
@@ -1860,7 +1862,8 @@ class WebStream:
             ok, err = feedback_send(d.get("kind"), d.get("text"), str(d.get("contact") or "").strip(), bool(d.get("diag")), d.get("stars"),
                                     d.get("page"), fbx_web_shot(False) if d.get("shot") else None, "web",      # 2.98.33: stars, page, picture (584)
                                     str(d.get("pkg") or ""))                                                    # «Fertig kaufen» (639zj)
-            return reply({"ok": ok, "error": tr_err(err, lang) if err else None}, 200 if ok else 400)
+            return reply({"ok": ok, "error": tr_err(err, lang) if err else None,
+                          "note": fbx_shot_note(lang) if ok and d.get("shot") else ""}, 200 if ok else 400)
 
         @app.route("/api/quick", methods=["POST"])
         def api_quick():
@@ -2713,7 +2716,9 @@ class WebStream:
 
         @app.route("/api/rec/delete", methods=["POST"])
         def api_rec_delete():
-            return reply({"ok": True, "deleted": rec_delete(body().get("names"), watch)})
+            d = body(); n, bad = rec_delete(d.get("names"), watch)
+            return reply({"ok": not bad, "deleted": n, "failed": bad,
+                          "error": trf("{n} recording(s) could not be deleted (details in the log)", norm_lang(d.get("lang") or CFG["lang"]), n=bad) if bad else None})
 
         # ---- more cameras ----
         @app.route("/api/cams")
@@ -2991,6 +2996,8 @@ class WebStream:
                 return Response("not found", 404)
             if request.args.get("share"):
                 data = share_jpg(data, str(request.args.get("cap") or "")[:60])
+                if data is None:
+                    return Response(tr_err(str(BlurError()), norm_lang(request.args.get("lang") or CFG["lang"])), 500, mimetype="text/plain")
                 return Response(data, mimetype="image/jpeg", headers={"Cache-Control": "no-store"})
             return Response(data, mimetype="image/jpeg", headers={"Cache-Control": "max-age=3600"})
 
@@ -3004,10 +3011,13 @@ class WebStream:
             if ext != ".mp4":
                 with open(p, "rb") as f:
                     data = f.read()
-                return Response(share_jpg(data, cap), mimetype="image/jpeg", headers={"Cache-Control": "no-store"})
+                data = share_jpg(data, cap)
+                if data is None:
+                    return Response(tr_err(str(BlurError()), norm_lang(request.args.get("lang") or CFG["lang"])), 500, mimetype="text/plain")
+                return Response(data, mimetype="image/jpeg", headers={"Cache-Control": "no-store"})
             out, err = share_video(p, cap)
             if not out:
-                return Response(err or "error", 500)
+                return Response(tr_err(err or "error", norm_lang(request.args.get("lang") or CFG["lang"])), 500, mimetype="text/plain")
             return send_file(out, mimetype="video/mp4", conditional=True)
 
         @app.route("/api/report")

@@ -174,8 +174,8 @@ def alarm_tracks_load():
             for t in json.load(f)[-30:]:
                 if isinstance(t, dict) and isinstance(t.get("samples"), list):
                     ALARM_TRACKS.append(t)
-    except (OSError, ValueError):
-        pass
+    except (OSError, ValueError) as _qe:
+        log_quiet("alarm.tracks_load", _qe, gone_ok=True)
 
 
 def _atr_save():
