@@ -39,6 +39,10 @@ const FZ_BEWEGUNG = preload("res://scripts/roboter_fahrzeug_bewegung.gd")
 const FZ_ANZEIGE = preload("res://scripts/roboter_fahrzeug_anzeige.gd")
 const FZ_GELAENDE = preload("res://scripts/roboter_fahrzeug_gelaende.gd")
 const FZ_SEITEN = preload("res://scripts/roboter_fahrzeug_seiten.gd")
+# Wanderwagen (Besitzer 22.12.2026): eigene Klassen, die von denen oben erben
+const FZ_WAGEN = preload("res://scripts/roboter_fahrzeug_wagen.gd")
+const FZ_WAGEN_BEWEGUNG = preload("res://scripts/roboter_fahrzeug_wagen_bewegung.gd")
+const FZ_WAGEN_SEITEN = preload("res://scripts/roboter_fahrzeug_wagen_seiten.gd")
 const Quality = preload("res://scripts/quality.gd")
 const TICKS := 120
 # Zwei Varianten (Besitzer 22.11.2026 21:33): «8 Segmente» (Ring 8 × 45°) und «4 Segmente» (Ring 4 × 90°, die 45°-Schrägen
@@ -51,7 +55,7 @@ const FEST := ["6", "4", "3", "2"]     # Varianten mit fester Segmentzahl (alle 
 const RING_HINWEIS := "Ring braucht mindestens 4 Segmente"
 # klassische Laufroboter (Besitzer 28.11.2026 14:40): ein Körper mit 4 / 6 Beinen (roboter_klassisch_modell.gd), kein Ring
 const VARIANTEN_K := [["k4", "Vierbeiner"], ["k6", "Sechsbeiner"]]
-const VARIANTEN_F := [["q4", "Quad (4 Räder)"], ["mover", "Mover (6 Räder)"]]   # Fahrzeuge (roboter_fahrzeug_modell.gd)
+const VARIANTEN_F := [["q4", "Quad (4 Räder)"], ["mover", "Mover (6 Räder)"], ["wagen", "Wanderwagen"]]   # Fahrzeuge (roboter_fahrzeug_modell.gd)
 const SPEICHER := "user://roboter_labor.json"
 const BEW_KEYS := ["hoehe", "spreiz", "tempo", "schritt_laenge", "schritt_hoehe", "anpassen", "ring_methode", "ring_hoehe", "spur_rollen"]
 # Start-Werte fürs Rollen je Variante (gemessen 22.11.2026, je 3 Versuche über eine ganze Drehung, Median):
@@ -85,7 +89,7 @@ const GRUPPEN := [["gang", "Gangart", "fahren"], ["richtung", "Richtung", "fahre
 		["anzeigen", "Anzeigen", "messen"], ["rund", "Rund rollen", "messen"]]
 # Auswahlliste «Modell»: die Reihenfolge; was (noch) nicht in VARIANTEN steht, ist grau
 const MODELLE := [["8", "8 Segmente"], ["6", "6 Segmente"], ["4", "4 Segmente"], ["3", "3 Segmente"], ["2", "2 Segmente"],
-		["k4", "Vierbeiner"], ["k6", "Sechsbeiner"], ["q4", "Quad (4 Räder)"], ["mover", "Mover (6 Räder)"]]
+		["k4", "Vierbeiner"], ["k6", "Sechsbeiner"], ["q4", "Quad (4 Räder)"], ["mover", "Mover (6 Räder)"], ["wagen", "Wanderwagen"]]
 const AKZENT := Color("#ef9f27")       # Kopf und Logo: Orange wie die Kupplung (roboter_modell.gd FARBE["kupplung"])
 const VIEWS := [["frei", "Frei"], ["seite", "Seite"], ["oben", "Oben"], ["roboter", "Roboter-Kamera"]]
 const FORM := [   # [key, name, unit, step]
@@ -175,7 +179,7 @@ func is_open() -> bool:
 
 static func variante_aus(v) -> String:
 	"""«6» / «4» / «3» / «2» → so viele Segmente, «k4» / «vierbeiner», «k6» / «sechsbeiner» → Laufroboter, «q4» / «quad»,
-	«mover» / «rover» → Fahrzeuge, sonst 8 Segmente"""
+	«mover» / «rover», «wagen» / «wanderwagen» → Fahrzeuge, sonst 8 Segmente"""
 	var t := str(v).strip_edges().to_lower()
 	if t in ["k4", "vierbeiner"]:
 		return "k4"
@@ -185,6 +189,8 @@ static func variante_aus(v) -> String:
 		return "q4"
 	if t in ["mover", "rover"]:
 		return "mover"
+	if t in ["wagen", "wanderwagen"]:
+		return "wagen"
 	return t if t in FEST else "8"
 
 
@@ -403,7 +409,8 @@ static func roboter_bauen(v: String, store: Dictionary, ziel: Node3D, labor, mit
 static func fahrzeug_bauen(v: String, store: Dictionary, ziel: Node3D) -> Dictionary:
 	"""Quad / Mover (roboter_fahrzeug_*.gd) mit den gespeicherten Werten; keine Gang-KI (KiAus: dieselben Aufrufe ohne Wirkung)"""
 	var vs: Dictionary = store.get(v, {}) if store.get(v, {}) is Dictionary else {}
-	var model = FZ_MODELL.new()
+	var wagen := v == "wagen"
+	var model = FZ_WAGEN.new() if wagen else FZ_MODELL.new()
 	model.name = "fahrzeug"
 	model.setze_art(v)
 	var sp: Dictionary = vs.get("p", {})
@@ -414,8 +421,10 @@ static func fahrzeug_bauen(v: String, store: Dictionary, ziel: Node3D) -> Dictio
 					model.p[k] = (sp[k] as Array).map(func(x): return float(x))
 			else:
 				model.p[k] = float(sp[k])
+	if wagen:
+		model.soc = float(model.p["akku_stand"])
 	ziel.add_child(model)
-	var bew = FZ_BEWEGUNG.new()
+	var bew = FZ_WAGEN_BEWEGUNG.new() if wagen else FZ_BEWEGUNG.new()
 	bew.m = model
 	var sb = vs.get("bew", {})
 	bew.laden(sb if sb is Dictionary else {})
@@ -499,7 +508,7 @@ func _start_physics() -> void:
 func _rebuild(new_pose: bool) -> void:
 	"""after a change of the shape: build again, the robot stands at the start in the last pose"""
 	if fahrzeug():
-		model.build(starts.get(fz_ort, starts.get("fz_start", Transform3D())), {})
+		model.build(_fz_start(fz_ort), {})
 		if fz_seiten != null:
 			fz_seiten.je_rad_nachziehen()
 		return
@@ -512,6 +521,12 @@ func _rebuild(new_pose: bool) -> void:
 	model.place(true)
 	_fill_servo_sliders()
 	_paint_ring()
+
+
+func _fz_start(ort: String) -> Transform3D:
+	"""where the vehicle is placed for this lane (the Wanderwagen needs room in front of it: the hiker)"""
+	var xf: Transform3D = starts.get(ort, starts.get("fz_start", Transform3D()))
+	return model.start_anpassen(ort, xf) if model.has_method("start_anpassen") else xf
 
 
 func _physics_process(dt: float) -> void:
@@ -1007,7 +1022,8 @@ func _build_ui() -> void:
 	akz.color = AKZENT
 	akz.custom_minimum_size = Vector2(0, 2)
 	pv.add_child(akz)
-	var sub := UI.small(T.t("Fahrzeug mit Rädern – Lenkung, Federung und Fahrdynamik ausprobieren") if fahrzeug()
+	var sub := UI.small(T.t("Gepäckwagen, den eine Figur zieht – Hilfe, Bremsen und Akku ausprobieren") if variante == "wagen"
+			else T.t("Fahrzeug mit Rädern – Lenkung, Federung und Fahrdynamik ausprobieren") if fahrzeug()
 			else (T.t("Laufroboter – Form, Gelenke und Physik ausprobieren") if klassisch() else T.t("Segment-Roboter – Form, Gelenke und Physik ausprobieren")))
 	pv.add_child(sub)
 	# Modell: one list with a small picture of each model (before: 3 buttons)
@@ -1101,11 +1117,14 @@ func _build_ui() -> void:
 		_w["page_" + tb[0]] = v
 	_gruppen = {}
 	if fahrzeug():                                    # Quad / Mover: their own groups in the same 5 tabs (roboter_fahrzeug_seiten.gd)
-		fz_seiten = FZ_SEITEN.new()
+		fz_seiten = FZ_WAGEN_SEITEN.new() if variante == "wagen" else FZ_SEITEN.new()
 		fz_seiten.bauen(self)
 		for tb in TABS:
 			(_w["page_" + tb[0]] as Control).visible = true
 		_panel_w = maxf(PANEL_W, panel.get_combined_minimum_size().x)
+		if variante == "wagen":
+			pv.add_child(UI.small(T.t("W / S gehen · Q / E abbiegen · Leertaste Stopp · G Gehen · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen")))
+			return
 		pv.add_child(UI.small(T.t("W / S vor / zurück · Q / E lenken · A / D seitwärts (Allrad) · Leertaste Stopp · G Fahren · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen")))
 		return
 	fz_seiten = null
@@ -1363,6 +1382,13 @@ static func modell_bild(id: String) -> ImageTexture:
 	img.fill(Color(0, 0, 0, 0))
 	var seg := Color("#ef9f27")
 	var leg := Color("#8a9bb0")
+	if id == "wagen":                                 # Wanderwagen: box, two wheels, drawbar, hiker
+		img.fill_rect(Rect2i(3, 6, 18, 10), seg)
+		for y in [1, h - 6]:
+			img.fill_rect(Rect2i(5, y, 9, 5), Color("#2c2c2a"))
+		img.fill_rect(Rect2i(21, 10, 14, 2), leg)
+		img.fill_rect(Rect2i(35, 8, 6, 6), leg)
+		return ImageTexture.create_from_image(img)
 	if id in ["q4", "mover"]:                         # vehicles: body and 4 / 6 wheels
 		var wl := Color("#2c2c2a")
 		img.fill_rect(Rect2i(9, 6, 26, 10), seg)
@@ -2628,6 +2654,8 @@ func _refresh_fz() -> void:
 			T.t("Lenkung: %s") % gang_name(m.lenkung) + " · " + T.t("%d von %d Rädern am Boden") % [m.kontakte, m.rad_zahl()],
 			T.t("Schlupf %.0f %% · Neigung %.0f° / %.0f° · Leistung %.0f W") % [m.schlupf_mittel() * 100.0, m.neigung.x, m.neigung.y, m.leistung_jetzt],
 			(T.t("ÜBERSCHLAGEN") + " · " if m.gekippt else (T.t("KIPPGEFAHR") + " · " if m.kipp_warnung else "")) + T.t("Kipp-Reserve %.0f°") % m.kipp_winkel + " · " + _move_text()]
+	if fz_seiten != null and not fz_seiten.status_zeilen().is_empty():
+		lines = fz_seiten.status_zeilen()
 	(_w["status"] as Label).text = "\n".join(lines)
 	var tlb: CheckButton = _w.get("t_leiste")
 	if tlb != null and steu != null and tlb.button_pressed != bool(steu.leiste):
@@ -2645,6 +2673,15 @@ func set_lenkung(g: String) -> void:
 		steu.refresh()
 
 
+func wagen_loslassen(los: bool) -> void:
+	"""Wanderwagen: die Figur lässt die Deichsel los (oder stürzt) bzw. kuppelt wieder an"""
+	stop_all()
+	if los:
+		model.loslassen()
+	else:
+		model.ankuppeln()
+
+
 func fz_hinstellen(ort: String) -> void:
 	"""Fahrzeuge: an den Anfang einer Bahn (fels, schlamm, schnee, gras, kies, hang) oder «hang_quer» (quer am Hang)"""
 	var k := "fz_" + ort
@@ -2654,7 +2691,7 @@ func fz_hinstellen(ort: String) -> void:
 		return
 	fz_ort = k
 	stop_all()
-	model.root_xf = starts[k]
+	model.root_xf = _fz_start(k)
 	model.place(true)
 	follow = true
 	target = model.com()
@@ -2732,6 +2769,7 @@ func _dir_text(c: Vector3) -> String:
 
 # ---- /control «roboter», Fahrzeuge: {"do": "lenkung", "name"} · {"do": "hinstellen", "ort"} · {"do": "hang", "grad", "boden"} ·
 #      {"do": "fahren" | "gang", "drive", "turn", "strafe" (−1 … 1), "name" (Lenkart)} · {"do": "antrieb", "name": "2wd" | "4wd"};
+#      Wanderwagen: "lenkung" = Hilfe-Stufe (h0 … h4), "loslassen", "ankuppeln", "feststellbremse" / "deckel" {"on"}, "zaehler";
 #      param / goal / stop / reset wie sonst --------------------------------------------------------------------------------------
 func _control_fz(do: String, d: Dictionary) -> Dictionary:
 	match do:
@@ -2739,6 +2777,23 @@ func _control_fz(do: String, d: Dictionary) -> Dictionary:
 			set_lenkung(str(d.get("name", "auto")))
 		"antrieb":                                     # «2wd» (Heck) | «4wd» (Allrad)
 			set_shape("allrad", 0.0 if str(d.get("name", "4wd")).to_lower() == "2wd" else 1.0)
+		"loslassen", "ankuppeln", "feststellbremse", "deckel", "zaehler":   # only the Wanderwagen
+			if variante != "wagen":
+				var rw := info()
+				rw["ok"] = false
+				rw["error"] = "only for the Wanderwagen"
+				return rw
+			match do:
+				"loslassen":
+					wagen_loslassen(true)
+				"ankuppeln":
+					wagen_loslassen(false)
+				"feststellbremse":
+					model.set_feststell(bool(d.get("on", true)))
+				"deckel":
+					model.set_deckel(bool(d.get("on", true)))
+				"zaehler":
+					model.zaehler_null()
 		"hinstellen":
 			fz_hinstellen(str(d.get("ort", "fels")))
 		"hang":
@@ -2801,7 +2856,7 @@ func control(d: Dictionary) -> Dictionary:
 		return info()
 	if not is_open():
 		return info() if do == "info" else {"ok": false, "error": "not open"}
-	if fahrzeug() and do in ["lenkung", "antrieb", "hinstellen", "hang", "fahren", "gang", "pose", "oeffnen", "set", "ring", "rund", "ablauf", "anpassen", "ki", "gelaende", "koerper"]:
+	if fahrzeug() and do in ["loslassen", "ankuppeln", "feststellbremse", "deckel", "zaehler", "lenkung", "antrieb", "hinstellen", "hang", "fahren", "gang", "pose", "oeffnen", "set", "ring", "rund", "ablauf", "anpassen", "ki", "gelaende", "koerper"]:
 		return _control_fz(do, d)
 	match do:
 		"pose":

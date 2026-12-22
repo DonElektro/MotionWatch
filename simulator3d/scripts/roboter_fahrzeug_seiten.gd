@@ -60,7 +60,7 @@ func bauen(l) -> void:
 
 func _regler(pg: Control, f: Array) -> void:
 	var key: String = f[0]
-	var g: Array = FM.GRENZEN_F[key]
+	var g: Array = lab.model.grenzen()[key]
 	var d: Dictionary = lab._slider(pg, T.t(f[1]), g[0], g[1], f[3], float(lab.model.p[key]), f[2], func(x: float): lab.set_shape(key, x))
 	lab._w["form_" + key] = d
 
@@ -151,8 +151,8 @@ func _je_rad_fuellen() -> void:
 	var namen: Array = m.rad_namen()
 	for i in namen.size():
 		var nm := T.t(str(FM.SEITEN[namen[i]]))
-		var gf: Array = FM.GRENZEN_F["feder"]
-		var gd: Array = FM.GRENZEN_F["daempfer"]
+		var gf: Array = lab.model.grenzen()["feder"]
+		var gd: Array = lab.model.grenzen()["daempfer"]
 		lab._w["form_feder_%d" % i] = lab._slider(b, nm + " · " + T.t("Feder"), gf[0], gf[1], 0.05, float(m.p["feder_rad"][i]), "N/mm",
 				func(x: float): lab.set_shape("feder_%d" % i, x))
 		lab._w["form_daempfer_%d" % i] = lab._slider(b, nm + " · " + T.t("Dämpfer"), gd[0], gd[1], 1.0, float(m.p["daempfer_rad"][i]), "N·s/m",
@@ -276,6 +276,11 @@ func _anzeige(pg: VBoxContainer) -> void:
 func _anzeigen(pg: VBoxContainer) -> void:
 	lab._toggle(pg, T.t("Last je Rad als Balken (Farbe = Schlupf)"), lab.anz.show_load, func(on: bool): lab.anz.show_load = on)
 	lab._toggle(pg, T.t("Schwerpunkt und Stützfläche"), lab.anz.show_support, func(on: bool): lab.anz.show_support = on)
+
+
+func status_zeilen() -> Array:
+	"""eigene Zeilen im Info-Feld oben links (leer = die üblichen, roboter_labor.gd _refresh_fz)"""
+	return []
 
 
 # ---- auffrischen (5 × pro Sekunde, nur was sichtbar ist) -----------------------------------------------------------------

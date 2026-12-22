@@ -14,7 +14,7 @@ var ki = null
 var mode := ""                         # "" (steht) | "gang" (fährt)
 var gang := "auto":                    # = Lenkart
 	set(v):
-		gang = v if v in MODELL.LENKARTEN.map(func(x): return x[0]) else "auto"
+		gang = _gang_pruefen(v)
 		if m != null:
 			m.lenkung = gang
 var gang_now := "auto"
@@ -39,6 +39,10 @@ var tempo: float:                      # «Tempo» der Leiste = Höchsttempo des
 	set(v):
 		if m != null:
 			m.set_param("tempo_max", v)
+
+
+func _gang_pruefen(v: String) -> String:
+	return v if v in gaenge().map(func(x): return x[0]) else "auto"
 
 
 func gaenge() -> Array:

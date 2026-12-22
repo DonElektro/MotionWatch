@@ -258,6 +258,9 @@ static func _modell(id: String) -> String:
 		var h := p1 + dir * 2.0
 		out += "<circle cx=\"%.2f\" cy=\"%.2f\" r=\"1.1\" F/>" % [h.x, h.y]
 		return out
+	if id == "wagen":                                   # Wanderwagen (22.12.2026), from the side: box, wheel, drawbar, hiker
+		return "<rect x=\"1.5\" y=\"11\" width=\"10.5\" height=\"5\" rx=\"1\" F/><circle cx=\"5.2\" cy=\"17.6\" r=\"3\"/><path d=\"M12 12.5L19 9.5\" stroke-width=\"1.4\"/>" \
+				+ "<circle cx=\"19.8\" cy=\"4.2\" r=\"1.6\" F/><path d=\"M19.8 6.5V13L17.8 20.5M19.8 13L21.8 20.5\"/>"
 	if id in ["q4", "mover"]:                          # vehicles (Besitzer 21.12.2026 Nr. 46): body, head, 4 / 6 wheels
 		out += "<rect x=\"5\" y=\"8\" width=\"14\" height=\"8\" rx=\"1.5\" F/><rect x=\"17\" y=\"10.2\" width=\"3.4\" height=\"3.6\" rx=\"1\"/>"
 		var xs := [5.5, 12.0, 18.5] if id == "mover" else [7.0, 17.0]

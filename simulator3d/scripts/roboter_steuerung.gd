@@ -619,7 +619,7 @@ func set_gang(g: String) -> void:
 	var bew = lab.bew
 	if _fz():
 		lab.set_lenkung(g)
-		_melde(T.t("Lenkung: %s") % T.t(str(_gaenge().filter(func(x): return x[0] == g)[0][1])))
+		_melde(("%s" if lab.variante == "wagen" else T.t("Lenkung: %s")) % T.t(str(_gaenge().filter(func(x): return x[0] == g)[0][1])))
 		lab._paint_gang()
 		refresh()
 		return
