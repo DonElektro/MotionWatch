@@ -304,7 +304,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "30f02c55062ad761e2119c25ae0ead1a986023f450ee93833fdbd27d07fdcbbc"
+ZD_SHA256 = "aeced4c432c582059a5924631bb50de752e7bec078bfd66ed02e9cc75cea395d"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -94157,7 +94157,8 @@ MORE_REST = ("other", "More topics")
 
 
 
-UNTERWEGS_ORDER = ("/tausch", "/karte", "/wetter", "/claude", "/radio", "/build", "/almanach", "/morse", "/wandern/video")
+UNTERWEGS_ORDER = ("/tausch", "/karte", "/wetter", "/claude", "/radio", "/build", "/almanach", "/morse", "/wandern/video",
+				   "/folge")
 CFG.setdefault("more_travel_order", [])
 if "FACTORY_CFG" in globals():
 	FACTORY_CFG.setdefault("more_travel_order",[])

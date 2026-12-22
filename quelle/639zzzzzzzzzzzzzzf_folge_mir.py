@@ -884,7 +884,7 @@ if (window.MWBAU) MWBAU.warte("seite");
     if (!S) return;
     $i("fm-ic").textContent = IC[S.state] || "🎒";
     let st = S.state_txt;
-    if (S.on && S.why_txt) st += " – " + S.why_txt;
+    if (S.on && S.why_txt) st = S.why_txt;
     $i("fm-st").textContent = st;
     const sub = [];
     if (S.on && S.dist != null) sub.push(t("distance") + " " + S.dist + " m");
@@ -958,7 +958,7 @@ def fm_tk_open(app):
             if not w.winfo_exists():
                 return
             s = fm_state()
-            lab.config(text=("🎒 " if s["on"] else "⏸ ") + s["state_txt"] + (" – " + s["why_txt"] if s["why_txt"] else ""))
+            lab.config(text=("🎒 " if s["on"] else "⏸ ") + (s["why_txt"] or s["state_txt"]))
             sub.config(text=" · ".join(x for x in ((tr("distance") + f" {s['dist']} m") if s["dist"] is not None else "",
                                                      s["vehicle_err"]) if x))
             go.config(text=("■ " + tr("Stop")) if s["on"] else ("▶ " + tr("Start")))

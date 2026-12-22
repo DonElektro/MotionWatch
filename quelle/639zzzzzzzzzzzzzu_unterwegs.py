@@ -272,7 +272,7 @@ def mo_selftest():
         globals()["save_settings"] = lambda: None
         assert unterwegs_set({"order": list(UNTERWEGS_ORDER)}) == (True, "") and CFG["more_travel_order"] == []
         assert unterwegs_set({"order": ["/radio", "/tausch"]})[0] and unterwegs_order()[:2] == ["/radio", "/karte"], unterwegs_order()
-        assert unterwegs_order(["/radio"])[-1] == "/wandern/video" and unterwegs_order(["/radio", "/neu"])[1] == "/neu"
+        assert unterwegs_order(["/radio"])[-1] == UNTERWEGS_ORDER[-1] and unterwegs_order(["/radio", "/neu"])[1] == "/neu"
         assert unterwegs_set({"order": "x"})[0] is False and unterwegs_set({"reset": True}) == (True, "") and CFG["more_travel_order"] == []
     finally:
         globals()["save_settings"] = _ss

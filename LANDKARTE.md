@@ -3410,7 +3410,7 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): funk, programm
 - Tests: `werkzeuge/funk_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/morse_fenster_test.py`, `werkzeuge/morse_test.py`, `werkzeuge/nachtsicht_test.py` · Selbsttest `morse_selftest`
 
-### `639zzzb_klar.py` · 276 Zeilen
+### `639zzzb_klar.py` · 277 Zeilen
 Design «Klar», Etappe 1 (Besitzer 13.11.2026) – Texte der Etappe in fünf Sprachen, «Mehr» in Gruppen (Unterwegs · Spielen · Fragen & Assistenten · Hilfe & Drucken · Werkzeuge & Gerät), Statuszeile im Live-Bild übersetzt.
 - Einstieg (Kopf): _HX_KLAR, more_grouped(), MORE_GROUPS, hud_tr(); «Unterwegs»-Reihenfolge: UNTERWEGS_ORDER, unterwegs_order(), more_travel_sorted() (CFG more_travel_order)
 - Entscheide (Kopf): Design «Klar», Etappe 1 (Besitzer 13.11.2026); Menü-Umbau Web: Gruppe «Fragen & Assistenten» in «Mehr» (Besitzer 06.12.2026); «Unterwegs» ab Werk 1 Rucksack, 2 Karte, 3 Wetter, 4 Claude, 5 Radio, 6 Bauen, 7 Almanach, 8 Morse, 9 Tour-Video, vom Administrator verschiebbar (Besitzer 20.12.2026)
@@ -4684,7 +4684,7 @@ Menü-Umbau Web (Besitzer 06.12.2026) – alle Einstellungen zentral unter «Ein
 - überschreibt: `web_schema` (639c)
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzzzzzz_routes`, `PAGE_FILTERS` ← `_pf_mz`
 - nutzt: 540_web_anleitung_aufnahmen (web_schema); 574_anmelden_verschluesselt (seclogin_plain); 586_guide2 (ui_simple_now); 639zzzh_homepage (hp_action); 639zzzzea_produktseite_abstimmung (info_v1_set); 639zzzzk_blinki_web (blinki_set); 639zzzzk_blinki_zzz_steuern (bks_set_texts); 639zzzzk_claude_zz_kosten (ck_set)
-- genutzt von: 3 Teilen
+- genutzt von: 4 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/videos_holen_test.py` · Selbsttest `mz_selftest`
 
@@ -4988,7 +4988,7 @@ das Pi-Fenster (Tk) zieht die Neuerungen der Webseite nach (Besitzer 21.12.2026,
 - Themen (CI): fenster, programm
 - Tests: Selbsttest `tkap_selftest`
 
-### `639zzzzzzzzzzzzzzf_folge_mir.py` · 1250 Zeilen
+### `639zzzzzzzzzzzzzzf_folge_mir.py` · 1252 Zeilen
 «🎒 Folge mir» (Besitzer 21.12.2026, Grill-me 22:54–23:00, Codewort 23:00) – MoveEye erkennt dich (im Live-Bild antippen oder Markier-Karte zeigen), merkt sich deine Spur und lässt den Rover (Mover oder Quad) genau deiner Spur nach im eingestellten Abstand hinter dir herfahren: Transportfahrzeug für Gepäck und Ausrüstung. Anhalten + Push + Ton bei Verlust / Hindernis / zu steil / zu schwer, der Ko…
 - Einstieg (Kopf): FmKern (Spur merken und ihr folgen, ohne Hardware – der Test fährt damit), fm_start() / fm_stop() / fm_select() / fm_state(), _fm_frame() (ERK_FRAME_HOOKS, 415), _fm_loop() (10 × pro Sekunde: Lage, Sensoren, Befehl an mover_drive(v, w, "follow")), fm_tracks() / fm_cmd() (m/s + rad/s -> Ketten / Stick), fm_sim_state() (Zustand «follow» an den Simulator, 290), fm_qr() (QR-Karte «M», 639zzp), fm_card_flip() (Markier-Karte umdrehen = Stopp, 639zzzzm), _639zzzzzzzzzzzzzzf_routes() (ROUTE_HOOKS: /folge, /api/folge GET / POST), _ra_639zzzzzzzzzzzzzzf (ROLE_HOOKS: Recht «head»), _pf_fm() (PAGE_FILTERS), fm_tk_open() (TK_MORE_PAGES), Hooks ARM_PAUSE_HOOKS (130) / KOPF_CLAIM_HOOKS / KOPF_BLOCK_HOOKS (162)
 - Entscheide (Kopf): (Besitzer 21.12.2026, Grill-me, Codewort) Erkennung: Antippen im Live-Bild + Markier-Karte · Abstand einstellbar 2–6 m, ab Werk 3 m · Verloren / Hindernis: Anhalten + Push, Kopf sucht dich, Tempo begrenzt, Ton bei Halt · Fahrzeug: Mover und Quad wählbar · Last über 40 kg (heutiger Motortreiber zu schwach; im Simulator gerechnet) · Start / Stopp: Knopf im Handy, QR- oder Markier-Karte · genau deiner Spur nach · du stehst: im Abstand warten · Hindernisse: Kamera vorne, Abstandssensoren, Neigung und Kippen · andere Leute: wählbar, ab Werk langsam weiterfahren · Software + Simulator, Hardware später · Nacht: IR-Licht und Wärmebild · Akku: Warnung aufs Handy · Wachen: nein, nur folgen · Kurve: deiner Spur weiter folgen, höchstens ca. 20 m, sonst Halt + Push · zu weit: einstellbar, ab Werk 15 m
@@ -4997,7 +4997,7 @@ das Pi-Fenster (Tk) zieht die Neuerungen der Webseite nach (Besitzer 21.12.2026,
 - Routen: `/folge`, `/api/folge (POST)`
 - Einstellungen: `fm_dist`, `fm_warn`, `fm_vmax`, `fm_others`, `fm_vehicle`, `fm_night`, `fm_card`
 - trägt ein: `ARM_PAUSE_HOOKS` ← `fm_active`, `KOPF_CLAIM_HOOKS` ← `lambda: 'follow' if FM['on'] else ''`, `KOPF_BLOCK_HOOKS` ← `fm_active`, `ERK_FRAME_HOOKS` ← `_fm_frame`, `TEXT_CHOICE_HOOKS` ← `_tcp_639zzzzzzzzzzzzzzf`, `ROUTE_HOOKS` ← `_639zzzzzzzzzzzzzzf_routes`, `ROLE_HOOKS` ← `_ra_639zzzzzzzzzzzzzzf`, `PAGE_FILTERS` ← `_pf_fm`
-- nutzt: 070_hardware_servos_licht (is_dark, light_set, mover_drive, mover_sim_wake); 072_servo_planer (servo_blocked, servo_pos); 162_kopf_auto (kopf_may, kopf_pic_to_pan); 290_simulator_verbindung (cam_fov, servo_half); 020_einstellungen (manual_active); 250_klatschen_bluetooth_ton (sound_play); 415_entfernung_gehtest (person_dist_m); 639zzzzm_markier_karte (mk_dist)
+- nutzt: 070_hardware_servos_licht (is_dark, light_set, mover_drive, mover_sim_wake); 072_servo_planer (servo_blocked, servo_pos); 162_kopf_auto (kopf_may, kopf_pic_to_pan); 290_simulator_verbindung (cam_fov, servo_half); 020_einstellungen (manual_active); 250_klatschen_bluetooth_ton (sound_play); 415_entfernung_gehtest (person_dist_m); 639zzzzm_markier_karte (mk_dist) · +1 Teile
 - genutzt von: 3 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/folge_mir_sim_test.py`, `werkzeuge/folge_mir_test.gd`, `werkzeuge/folge_mir_test.py` · Selbsttest `fm_selftest`
