@@ -26,6 +26,7 @@ Exit-Codes (Grund in fehler.txt im --aus-Ordner, das Dauerrechnen zeigt ihn im J
   kennt die Start-Optionen nicht) - das Dauerrechnen versucht ihn nicht noch einmal
 """
 import argparse
+import http.client
 import json
 import os
 import re
@@ -34,7 +35,9 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+import urllib.error
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
@@ -274,11 +277,20 @@ def fehler_schreiben(aus, text):
         pass
 
 
-def plan_rechnen(schritte, schritt_rechnen, tote, neustart, log=print, nachsehen_s=6.0):
+def verbindungsfehler(e):
+    """war das eine abgerissene / verweigerte Verbindung (auch Zeitüberschreitung)? HTTP-Antworten mit Fehlercode zählen nicht"""
+    if isinstance(e, urllib.error.HTTPError):
+        return False
+    return isinstance(e, (OSError, http.client.HTTPException))      # URLError, ConnectionError, TimeoutError, RemoteDisconnected
+
+
+def plan_rechnen(schritte, schritt_rechnen, tote, neustart, log=print, nachsehen_s=6.0, stumm=None, stumm_s=30.0):
     """alle Schritte rechnen und Abstürze überstehen. schritt_rechnen(schritt) rechnet einen Schritt (überspringt Gemessenes);
     tote() -> [(Name, Code-Text)] der beendeten Programme; neustart(tote, n) -> "" (wieder verbunden) oder Grund.
     Stürzt etwas ab: neu starten und den Schritt wiederholen (beim selben Fall weiter); derselbe Fall ABSTURZ_FALL-mal ->
-    übersprungen (F.ueberspringen); ABSTURZ_MAX Abstürze -> Schluss. -> (rc, Grund, [Schritt-Fehler])"""
+    übersprungen (F.ueberspringen); ABSTURZ_MAX Abstürze -> Schluss. -> (rc, Grund, [Schritt-Fehler])
+    stumm() -> [(Name, Text)] der Programme, die laufen, aber nicht antworten: nach einem Verbindungsfehler bis stumm_s s Geduld,
+    dann zählen sie wie abgestürzt (neustart beendet sie zuerst); antwortet alles wieder, wird der Schritt nur wiederholt."""
     n_abst, pro_fall, fehler = 0, {}, []
     for schritt in schritte:
         while True:
@@ -295,6 +307,18 @@ def plan_rechnen(schritte, schritt_rechnen, tote, neustart, log=print, nachsehen
             while not t and err is not None and time.time() < t_bis:   # Verbindung weg: beendet er sich gerade?
                 time.sleep(0.5)
                 t = tote()
+            kurz_weg = False
+            if not t and stumm is not None and err is not None and verbindungsfehler(err):
+                t_weg = time.time()
+                s = stumm()
+                while s and not t and time.time() - t_weg < stumm_s:   # beendet er sich langsam oder kommt er wieder?
+                    time.sleep(1.0)
+                    t = tote()
+                    s = stumm()
+                t = t or s
+                if not t:
+                    kurz_weg = True
+                    t = [("Verbindung", "kurz weg (%r), alles antwortet wieder" % (err,))]
             if not t:
                 if err is not None:
                     log("Schritt", schritt[:2], "Fehler:", repr(err))
@@ -311,10 +335,35 @@ def plan_rechnen(schritte, schritt_rechnen, tote, neustart, log=print, nachsehen
                     log("Fall", fall, "übersprungen (%d-mal abgestürzt)" % pro_fall[fall])
             if n_abst >= ABSTURZ_MAX:
                 return RC_ABSTURZ, "%d-mal abgestürzt, zuletzt %s%s" % (n_abst, was, (" beim Fall " + fall) if fall else ""), fehler
-            g = neustart(t, n_abst)
+            g = "" if kurz_weg else neustart(t, n_abst)
             if g:
                 return RC_ABSTURZ, "Neustart nach Absturz (%s%s) gescheitert: %s" % (was, (" beim Fall " + fall) if fall else "", g), fehler
     return 0, "", fehler
+
+
+def proz_info(pid):
+    """(Zustand, MB im Speicher, Fäden) eines Prozesses aus /proc; ("", 0, 0), wenn weg"""
+    try:
+        d = dict(ln.split(":", 1) for ln in open("/proc/%d/status" % pid) if ":" in ln)
+        return d.get("State", "").strip(), int(d.get("VmRSS", "0 kB").split()[0]) // 1024, int(d.get("Threads", "0"))
+    except (OSError, ValueError, IndexError):
+        return "", 0, 0
+
+
+def speicher_zeile(P):
+    """«15:48:10 frei 812 MB, Auslagerung frei 0 MB · Simulator 900 MB S · MoveEye 700 MB S»"""
+    m = {}
+    try:
+        m = {ln.split(":")[0]: int(ln.split()[1]) // 1024 for ln in open("/proc/meminfo") if ln.startswith(("MemAvailable", "SwapFree"))}
+    except (OSError, ValueError, IndexError):
+        pass
+    z = "%s frei %s MB, Auslagerung frei %s MB" % (time.strftime("%H:%M:%S"), m.get("MemAvailable", "?"), m.get("SwapFree", "?"))
+    for n in ("Simulator", "MoveEye"):
+        pr = P.letzter(n)
+        if pr is not None:
+            zu, mb, _f = proz_info(pr.pid)
+            z += " · %s %s" % (n, "%d MB %s" % (mb, zu[:1]) if zu else "weg")
+    return z
 
 
 def ende_protokoll(pfad, ziel, max_bytes=2_000_000):
@@ -420,6 +469,7 @@ def main():
             "stand": a.stand, "commit": a.commit, "rechner": a.rechner or ("%s, %d Kerne" % (cpu_modell(), os.cpu_count() or 0)),
             "anzeige": a.anzeige, "grafik": a.grafik, "ki": bool(a.ki_ordner), "start": time.strftime("%Y-%m-%d %H:%M:%S")}
     P = Prozesse()
+    ende = threading.Event()
     env = dict(os.environ)
     fehler = ""
     fs = None
@@ -465,7 +515,9 @@ def main():
         log("Simulator:", os.path.basename(scmd[0]), simver)
 
         def sim_start():
-            P.start("Simulator", scmd, senv, os.path.join(tmp, "simulator.log"))
+            # stdbuf: Godot schreibt gepuffert - ohne das fehlten nach einem Absturz gerade die letzten Zeilen
+            zeilenweise = [shutil.which("stdbuf"), "-oL", "-eL"] if shutil.which("stdbuf") else []
+            P.start("Simulator", zeilenweise + scmd, senv, os.path.join(tmp, "simulator.log"))
         sim_start()
         # --- MoveEye: leere Einstellungen, Simulation an, keine Updates, keine automatische Simulator-Suche
         cfg = os.path.join(tmp, "mw")
@@ -552,16 +604,50 @@ def main():
                 for w in schritt[1].split(","):
                     F.EXTRAS[w](done)
 
+        def speicher_faden():                           # alle 10 s eine Zeile nach speicher.log (bei einem Absturz die letzten zeigen)
+            while not ende.wait(10):
+                try:
+                    with open(os.path.join(aus, "speicher.log"), "a", encoding="utf-8") as fh:
+                        fh.write(speicher_zeile(P) + "\n")
+                except OSError:
+                    pass
+        threading.Thread(target=speicher_faden, daemon=True).start()
+
+        def stumm():
+            """Programme, die laufen, aber auf ihrem Port nicht antworten"""
+            out = []
+            for name, f, port in (("Simulator", lambda: http_json(sim + "/control", {"action": "get"}, timeout=8), a.sim_port),
+                                  ("MoveEye", lambda: http_json(web + "/api/state", timeout=8), a.mw_port)):
+                try:
+                    f()
+                except Exception as e:
+                    if verbindungsfehler(e):
+                        pr = P.letzter(name)
+                        out.append((name, "läuft (%s), antwortet aber nicht auf Port %d: %r" % (proz_info(pr.pid)[0] if pr else "?", port, e)))
+            return out
+
         def tote():
             return [(n, P.code(n)) for n in ("Xvfb", "Simulator", "MoveEye") if P.letzter(n) is not None and not P.laeuft(n)]
 
         def neustart(t, n):
             """Protokolle sichern (<name>_absturz_N.log, ins Artefakt), Beendetes neu starten, wieder verbinden"""
             namen = [x[0] for x in t]
+            with open(os.path.join(aus, "abstuerze.jsonl"), "a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"t": time.strftime("%H:%M:%S"), "was": ["%s %s" % x for x in t], "programme": namen,
+                                     "fall": F.ST.get("fall", ""), "ki": F.ST.get("ki", "")}, ensure_ascii=False) + "\n")
+            if F.ST.get("ki"):
+                log("  KI-Modell beim Absturz:", F.ST["ki"])
+            for ln in letzte_zeilen(os.path.join(aus, "speicher.log"), 6) + [speicher_zeile(P)]:
+                log("  [Speicher]", ln)
+            for name in ("Simulator", "MoveEye"):           # das andere Programm auch zeigen: oft steht dort der Anlass
+                if name not in namen:
+                    for ln in letzte_zeilen(os.path.join(tmp, protokolle[name]), 10):
+                        log("  [%s, läuft] %s" % (protokolle[name], ln[:300]))
             for name in namen:
+                P.stoppe(name)                              # läuft er noch (stumm), zuerst beenden - sonst ist der Port besetzt
                 q = os.path.join(tmp, protokolle[name])
                 ende_protokoll(q, os.path.join(aus, protokolle[name].replace(".log", "_absturz_%d.log" % n)), 500_000)
-                for ln in letzte_zeilen(q, 12):
+                for ln in letzte_zeilen(q, 40):
                     log("  [%s] %s" % (protokolle[name], ln[:300]))
             if "Xvfb" in namen:
                 return "Xvfb beendet (virtueller Bildschirm)"
@@ -589,7 +675,7 @@ def main():
         for p in plaene:
             schritte += PLAENE[p][1]
         log("Plan", lauf["plan"], "–", " + ".join(PLAENE[p][0] for p in plaene)[:200])
-        rc, grund, sfehler = plan_rechnen(schritte, schritt_rechnen, tote, neustart, log)
+        rc, grund, sfehler = plan_rechnen(schritte, schritt_rechnen, tote, neustart, log, stumm=stumm)
         if sfehler:
             fehler = "; ".join(sfehler)
         if rc:
@@ -606,6 +692,7 @@ def main():
     finally:
         if fs:
             fs.fertig("fertig" if not fehler else "fehler")
+        ende.set()
         P.stop()
         lauf["dauer_min"] = round((time.time() - t_start) / 60.0)
         if fehler:
@@ -615,6 +702,9 @@ def main():
             ueb = F.uebersprungene(aus)
         except Exception:
             ueb = []
+        lauf["abstuerze"] = B.lesen(os.path.join(aus, "abstuerze.jsonl"))
+        if ki_plan:
+            lauf["paare_soll"] = sum(len(F.paar_liste(s[1], s[2]["runde"])) for p in plaene for s in PLAENE[p][1] if s[0] == "paare")
         if ueb:
             lauf["uebersprungen"] = ueb
             lauf["hinweis"] = (lauf.get("hinweis", "") + " · " if lauf.get("hinweis") else "") + \

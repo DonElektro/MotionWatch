@@ -160,7 +160,7 @@ def ki_zeilen(R):
 def protokoll(R, meta=None):
     """wie _protokoll; beim KI-Vergleich je Modell ein Block («SUMME|alt|…», «SUMME|neu|…», nur vollständige Paare) und die Paare"""
     if not any(r.get("ki") for r in R):
-        return _protokoll(R, meta)
+        return _protokoll(R, meta) + absturz_zeilen(meta)
     P = ki_paare(R)
     out = ["", "ZUSAMMENFASSUNG (KI-Vergleich alt gegen neu)"]
     for ki in ("alt", "neu"):
@@ -168,7 +168,21 @@ def protokoll(R, meta=None):
         out += [z.replace("SUMME|", "SUMME|%s|" % ki, 1) for z in _protokoll(x, meta)[2:]]
         ms = [(r.get("extra") or {}).get("ai_ms") for r in x if (r.get("extra") or {}).get("ai_ms")]
         out.append("SUMME|%s|ki_ms -> mittel %s" % (ki, round(sum(ms) / len(ms)) if ms else "–"))
-    return out + ki_zeilen(R)
+    if (meta or {}).get("paare_soll"):
+        out.append("SUMME|paare|vollstaendig -> %d/%d" % (len(P), meta["paare_soll"]))
+    return out + ki_zeilen(R) + absturz_zeilen(meta)
+
+
+def absturz_zeilen(meta):
+    """Neustarts während des Laufs: welches Programm, bei welchem Fall, mit welchem KI-Modell"""
+    ab = (meta or {}).get("abstuerze") or []
+    out = []
+    if ab:
+        out.append("SUMME|abstuerze -> %d (Simulator %d MoveEye %d; Modell alt %d neu %d)" % (
+            len(ab), sum(1 for x in ab if "Simulator" in x.get("programme", [])), sum(1 for x in ab if "MoveEye" in x.get("programme", [])),
+            sum(1 for x in ab if x.get("ki") == "alt"), sum(1 for x in ab if x.get("ki") == "neu")))
+        out += ["SUMME|absturz|%d -> %s %s bei %s" % (i + 1, x.get("t"), "; ".join(x.get("was") or [])[:200], x.get("fall")) for i, x in enumerate(ab[:8])]
+    return out
 
 
 def _protokoll(R, meta=None):
