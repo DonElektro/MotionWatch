@@ -1605,7 +1605,7 @@ BS_JS_KEYS = sorted(set(re.findall(r'(?<![A-Za-z_.])t\("((?:[^"\\]|\\.)*)"\)', B
 # ---- manual: section «Die Live-Seite» ------------------------------------------------------------------------------------------------
 HELP_BS = {
     "de": '<div id="blatt-help"><p><b>📄 Blatt-Scanner</b> (nur Administrator): MoveEye neben ein Blatt auf den Tisch stellen, den Kopf von Hand grob aufs Blatt richten, dann im Live-Bild '
-          'auf das Scan-Symbol tippen (Pi-Fenster: Mehr → «📄 Blatt scannen») – oder im Claude-Chat schreiben «Scanne das Blatt»; Claude scannt nie von sich aus.</p><ul>'
+          'auf das Scan-Symbol tippen (hat das Bild am Handy zu viele Knöpfe, steht «📄 Blatt scannen» darunter bei den Schnellschaltern; Pi-Fenster: Mehr → «📄 Blatt scannen») – oder im Claude-Chat schreiben «Scanne das Blatt»; Claude scannt nie von sich aus.</p><ul>'
           '<li><b>Ecken:</b> MoveEye macht ein scharfes Foto und setzt die vier Ecken selbst. Stimmt eine nicht, zieh sie mit dem Finger: neben dem Finger zeigt ein Lupenfenster den genauen Punkt '
           '(4-fach, Kreuz in der Mitte); langsam gezogen bewegt sich die Ecke nur halb so weit.</li>'
           '<li><b>Prüfen:</b> Das Blatt wird ausgeschnitten, gerade gerechnet und richtig gedreht (⟳ dreht um 90°). Mit «⬛ Schwärzen» ziehst du Rechtecke über Namen usw.; sie werden fest ins Bild '
@@ -1616,7 +1616,7 @@ HELP_BS = {
           '<li><b>Wartet:</b> bei Alarm, Aufnahme, Folgen oder bewegtem Kopf, und wenn der Schutz scharf ist und jemand im Bild steht. Privatzonen und Schlafplätze bleiben schwarz. Scans liegen nur im '
           'Arbeitsspeicher und verfallen nach 10 Minuten. Tipp: gutes Licht, das Blatt möglichst gross im Bild.</li></ul></div>',
     "en": '<div id="blatt-help"><p><b>📄 Sheet scanner</b> (administrator only): put MoveEye next to a sheet on the table, point the head roughly at it by hand, then tap the scan symbol on the live '
-          'picture (Pi window: More → «📄 Scan a sheet») – or write «Scan the sheet» in the chat with Claude; Claude never scans on its own.</p><ul>'
+          'picture (when the picture on the phone has too many buttons, «📄 Scan a sheet» is below it with the quick switches; Pi window: More → «📄 Scan a sheet») – or write «Scan the sheet» in the chat with Claude; Claude never scans on its own.</p><ul>'
           '<li><b>Corners:</b> MoveEye takes a sharp photo and sets the four corners itself. If one is wrong, drag it: a magnifier window beside your finger shows the exact point (4 times, cross in the '
           'middle); dragged slowly, the corner moves only half as far.</li>'
           '<li><b>Check:</b> the sheet is cut out, straightened and turned the right way (⟳ turns by 90°). «⬛ Black out»: drag rectangles over names etc.; they are written into the picture itself (↶ takes the last one back, '
