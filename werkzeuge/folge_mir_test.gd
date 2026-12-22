@@ -7,7 +7,9 @@ extends SceneTree
 ##   3. Abstandssensoren: frei = 4 m, ein Hindernis 2 m vor der Mitte (r 0,5) = Mitte ~1,1 m, seitlich nur links / rechts
 ##   4. Fahren: x / y / yaw / odo stimmen (vorwärts, nach rechts drehen = yaw +)
 ##   5. Last: 60 kg mit dem heutigen Motor an 15° = steht («stall»), mit dem starken Motor fährt er; 0 kg flach wie bisher
-##   6. Fahrzeug: «follow» vehicle quad + angemeldeter Quad (quad_hook) -> er bekommt v / w, der Mover steht; ohne Quad / «mover» fährt der Mover
+##   6. Fahrzeug: «follow» vehicle quad + angemeldeter Quad (quad_hook) -> er bekommt v / w, der Mover steht; «mover» fährt der Mover;
+##      Quad gewählt, keiner angemeldet: der Mover bleibt stehen (Prüfung G8, 22.12.2026); mover_pose hand / quad
+##   6b. Tempo: solange «Folge mir» fährt, gilt «full» (fm_vmax, höchstens 1,4 m/s) als Tempo bei vollen Ketten, danach der alte Wert
 ##   7. Test-Steuerung «folge_test» (last, hindernis, weg, wahr) und die Einstellungen «Last auf dem Mover» / «Motor des Movers» (gespeichert)
 ## Ende: «Folge-mir-Test OK» oder «SCRIPT ERROR: Folge-mir-Test: …» (Exit-Code 0 / 1).
 
@@ -156,7 +158,40 @@ func _run() -> void:
 	main.quad_hook = Callable()
 	main.mover_home()
 	await _fahre(1.0, 1.0, 0.5, {"on": true, "vehicle": "quad", "v": 0.7, "w": 0.0, "st": "follow"})
-	ok("Quad gewählt, aber keiner angemeldet: der Mover fährt", main.rig.position.length() > 0.2)
+	ok("Quad gewählt, aber keiner angemeldet: der Mover bleibt stehen (Prüfung G8)", main.rig.position.length() < 0.02)
+	p = main.mfolge.pose()
+	ok("mover_pose: hand = false, quad = false", p.has_all(["hand", "quad"]) and p["hand"] == false and p["quad"] == false)
+	main.quad_hook = func(_v: float, _w: float): pass
+	ok("Quad angemeldet: mover_pose quad = true", main.mfolge.pose()["quad"] == true)
+	main.quad_hook = Callable()
+	main.pad_on = true
+	ok("im Simulator selbst gefahren: mover_pose hand = true (MoveEye pausiert «Folge mir»)", main.mfolge.pose()["hand"] == true)
+	main.pad_on = false
+	# ---- 6b. Tempo: solange «Folge mir» fährt, gilt sein Höchsttempo («full»), danach wieder der eingestellte Wert ----
+	main.mover_max = 0.8
+	var fo := {"on": true, "vehicle": "mover", "v": 1.0, "w": 0.0, "st": "follow", "full": 1.4}
+	main.mw["follow"] = fo
+	main.mw_t = main.now()
+	ok("«Folge mir» fährt: Tempo bei vollen Ketten = 1,4 m/s (mover_pose vmax)", absf(main.mover_speed() - 1.4) < 0.001 and absf(float(main.mfolge.pose()["vmax"]) - 1.4) < 0.011)
+	fo["full"] = 0.5
+	ok("fm_vmax 0,5: Tempo 0,5", absf(main.mover_speed() - 0.5) < 0.001)
+	fo["full"] = 9.0
+	ok("nie über Schritttempo (9 -> 1,4)", absf(main.mover_speed() - 1.4) < 0.001)
+	fo["st"] = "paused"
+	ok("pausiert (von Hand): der eingestellte Wert", absf(main.mover_speed() - 0.8) < 0.001)
+	fo["st"] = "follow"
+	main.pad_on = true
+	ok("im Simulator selbst gefahren: der eingestellte Wert", absf(main.mover_speed() - 0.8) < 0.001)
+	main.pad_on = false
+	fo["on"] = false
+	ok("«Folge mir» aus: wieder der eingestellte Wert (0,8), nichts umgestellt", absf(main.mover_speed() - 0.8) < 0.001 and main.mover_max == 0.8)
+	main.mover_home()
+	await _fahre(1.0, 1.0, 1.0, {"on": true, "vehicle": "mover", "v": 1.4, "w": 0.0, "st": "follow", "full": 1.4})
+	print("  1 s volle Ketten mit «Folge mir»: ", main.rig.position.length(), " m")
+	ok("1 s volle Ketten mit «Folge mir»: ~1,4 m (mehr als 0,8, nie mehr als Schritttempo)", main.rig.position.length() > 1.0 and main.rig.position.length() < 1.75)
+	main.mover_home()
+	await _fahre(1.0, 1.0, 1.0)
+	ok("danach ohne «Folge mir»: wieder ~0,8 m", main.rig.position.length() > 0.6 and main.rig.position.length() < 1.1)
 	# ---- 7. Steuerung + Einstellungen ----
 	r = main._control({"action": "folge_test", "do": "last", "kg": 45, "motor": "stark"})
 	ok("folge_test last", r.get("ok", false) and main.mover_last == 45.0 and main.mover_motor == "stark")
