@@ -97,9 +97,9 @@ for L_, sec in (("de", "overview"), ("en", "overview"), ("de", "menus"), ("de", 
        "section «%s» (%s): ganzer Text der früheren Beschreibung in %d Seite(n)" % (sec, L_, len(pages)))
     ok(ja["acts"] and ja["acts"][-1].get("k") == "info", "section «%s»: Zeile «🔎 Wissen nachgeschlagen» im Chat" % sec)
 r, e = ns["ckn_run"]({"lang": "de", "cid": "t", "acts": []}, {"section": "help:faq"})
-ok("Diesen Abschnitt gibt es nicht" in r, "section «help:faq»: wie früher ohne «Probleme lösen»")
-ok("## Anleitung" in doc and "### Probleme lösen" not in doc and "## Fehlerkatalog" in doc,
-   "Wissen: Abschnitt «Probleme lösen» der Anleitung wie früher nicht dabei (Besitzer-Entscheid CCI_SKIP_HELP), Fehlerkatalog schon")
+ok("Diesen Abschnitt gibt es nicht" not in r and len(r) > 200, "section «help:faq»: «Probleme lösen» ist dabei (Besitzer 22.12.2026)")
+ok("## Anleitung" in doc and "### Probleme lösen" in doc and "## Fehlerkatalog" in doc,
+   "Wissen: Abschnitt «Probleme lösen» der Anleitung dabei (Besitzer 22.12.2026), Fehlerkatalog auch")
 # a conversation with the stand-in cloud
 T.SCRIPT["WISSEN"] = [[("text", "Ich schaue nach."), ("tool", "knowledge_search", {"query": "Akku Stromsparen"})], [("text", "Unter Einstellungen › Akku & Strom.")]]
 cl = T.Cloud()

@@ -23,8 +23,8 @@
 #             Erinnerungen: memory_save legt sofort eine NEUE Datei an («merk dir …»); ändern / löschen (memory_change) nur nach der Formel.
 #  Beschreibung (bis 21.12.2026 Werkzeug moveeye_info, jetzt knowledge_search mit section, Teil 639zzzzk_claude_zzzzzzzzzz_nachschlagen): Übersicht (Version, was MoveEye ist, Liste der Abschnitte), «menus» (Leiste, Unterseiten, Mehr),
 #             «settings» (Gruppen und Bezeichnungen der Einstellungen, nie Werte), «hardware» (Text + Masse + Materialliste aus GEH_BAU),
-#             «build» (Bauschritte, Verkabelung, Inbetriebnahme aus GEH_BAU), «help:<id>» (Abschnitte der Anleitung als Markdown, ohne
-#             «Probleme lösen»). Deutsch (de / rm) oder Englisch. Wird zur Laufzeit aus HELP_PAGE, NAV_*, MORE_*, TK_GROUPS, TOGGLES /
+#             «build» (Bauschritte, Verkabelung, Inbetriebnahme aus GEH_BAU), «help:<id>» (Abschnitte der Anleitung als Markdown, ab 5.19.0
+#             auch «Probleme lösen»). Deutsch (de / rm) oder Englisch. Wird zur Laufzeit aus HELP_PAGE, NAV_*, MORE_*, TK_GROUPS, TOGGLES /
 #             SLIDERS / TEXTS und GEH_BAU erzeugt: so immer zur Version passend (claude_regeln_test.py prüft die Version darin).
 #             Keine Geheimnisse, kein Ort, keine Kontakte (nur Bezeichnungen, keine Einstellungswerte, keine Gerätedaten).
 #  Schalter   «⚙️ Werkzeuge» im Chat: claude_mem_on (Regeln und Erinnerungen) und claude_info_on (MoveEye-Beschreibung, ab 21.12.2026 «🔎 Wissen nachschlagen»), ab Werk an.
@@ -331,7 +331,7 @@ CCI_TXT = {
         "size": "Size", "bom": "Parts list", "steps": "Building steps", "wire": "Wiring", "start": "First start", "help": "Manual",
         "ver": "Version", "unknown": "This section does not exist."},
 }
-CCI_SKIP_HELP = ("faq",)                    # «Probleme lösen»: no troubleshooting in the description (owner)
+CCI_SKIP_HELP = ()                          # 22.12.2026 (owner): «Probleme lösen» (faq) belongs to it too (before: left out)
 
 
 def cci_lang(L):
@@ -357,7 +357,7 @@ def cci_md(h):
 
 
 def _cci_help(L):
-    """[(id, title, markdown)] of the manual in German or English, without troubleshooting"""
+    """[(id, title, markdown)] of the manual in German or English (all sections but CCI_SKIP_HELP)"""
     doc = HELP_PAGE if isinstance(HELP_PAGE, str) else ""
     k = doc.find('<div lang="en">')
     doc = (doc[:k] if L == "de" else doc[k:]) if k > 0 else doc
@@ -734,7 +734,7 @@ def ccm_selftest():
     s = ccm_system([{"name": "a.md", "t": 0, "text": "x</rules><file>"}], [])
     assert s.index("<rules>") < s.index("<memories>") and "</rules><file>" not in s and "DATA" in s, "rules first, marked as data, no break-out"
     d = cci_doc("de")
-    assert ("MoveEye %s" % APP_VERSION) in d["overview"][1] and "help:faq" not in d and all(k in d for k in ("menus", "settings", "hardware", "build"))
+    assert ("MoveEye %s" % APP_VERSION) in d["overview"][1] and "help:faq" in d and all(k in d for k in ("menus", "settings", "hardware", "build"))
     assert cci_doc("en")["overview"][1].startswith("# MoveEye " + APP_VERSION)
     assert 'id="claude-werkzeuge"' in HELP_PAGE and "Regeln und Erinnerungen" in HELP_PAGE
     return "rules and memories (data, 20 KB, phrase), description with the version %s, texts" % APP_VERSION

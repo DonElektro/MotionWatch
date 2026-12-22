@@ -54,7 +54,7 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (19 Einträge aus 19 Teilen, Liste unten)), `ROLE_NEXT` (040)
 3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (98 Einträge aus 97 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+92 Teile ändern es)), `HELP_PAGE` (540 (+151 Teile ändern es))
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+93 Teile ändern es)), `HELP_PAGE` (540 (+151 Teile ändern es))
 5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (48 Einträge aus 48 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
@@ -607,18 +607,18 @@ Teach-in: Positionen mit dem Joystick anfahren und mit Namen speichern («Zelt»
 - genutzt von: 14 Teilen
 - Themen (CI): hardware, programm
 
-### `080_waermebild_modul.py` · 637 Zeilen
+### `080_waermebild_modul.py` · 652 Zeilen
 Treiber Wärmebild-Modul, Klasse Hardware.
 - Einstieg (Kopf): Hardware (Servos, Licht, Wärmebild-Modul), senxor_pins()
 - Entscheide (Kopf): ohne PCA9685 Servos auf GPIO 17 / 27 (Besitzer 01.11.2026)
 - Funktionen: `senxor_pins`, `senxor_driver_path`, `senxor_explain`, `_senxor_data_to_frame`, `_thx_res`, `thermal_status_tr`, `thermal_tx_tick`, `servo_gpio_fallback`
-- Klassen: `SenxorSource` (3 Methoden), `Hardware` (13 Methoden)
+- Klassen: `SenxorSource` (3 Methoden), `Hardware` (15 Methoden)
 - Einstellungen: `senxor_cs`, `senxor_rst`, `senxor_drdy`
 - wird überschrieben von: `Hardware._lights` → 163, 163a … (5 Teile, zuletzt 639zzzzzzzl)
 - nutzt: 072_servo_planer (servo_detached, servo_fault, servo_io_error, servo_io_ok …); 070_hardware_servos_licht (PCA9685, light_pct, lights_tick, pca_present); 100_akku (ups_x12_pin_warn, ups_x12_pins); 290_simulator_verbindung (servo_half, servo_spec)
-- genutzt von: 17 Teilen
+- genutzt von: 18 Teilen
 - Themen (CI): erkennung, programm
-- Tests: `werkzeuge/waermebild_pruefen_test.py`
+- Tests: `werkzeuge/waermebild_pruefen_test.py` · Selbsttest `hardware_loop_selftest` (395)
 
 ### `090_system_fern_sichtungen.py` · 528 Zeilen
 System, Fernzugriff, Sichtungen, Nachtbericht, Gast-Zugang.
@@ -1249,15 +1249,15 @@ Protokoll, Bedienermodus, Pause, Update-Wächter.
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/pi_claude_test.py`, `werkzeuge/uebergabe_test.py`
 
-### `395_code_pflege.py` · 123 Zeilen
+### `395_code_pflege.py` · 160 Zeilen
 Code-Pflege im Selbsttest – fehlende Übersetzungen (fr / it / rm), alte Einstellungen nur zum Übernehmen (MIGRATE_ONLY).
 - Einstieg (Kopf): SELFTEST_EXTRA (jeder Teil hängt seine …_selftest an), i18n_missing()
 - Entscheide (Kopf): Selbsttest bricht ab, wenn ein benutzter Text in fr / it / rm fehlt
-- Funktionen: `i18n_used_keys`, `i18n_missing`, `i18n_selftest`, `migrate_only_selftest`, `log_quiet_selftest`
-- nutzt: 012_zusatzdaten (zd_source); 020_einstellungen (quiet_text); 040_speichern_passwort (settings_data); 140_autostart (dienst_selftest); 577_nachlauf_konzept (nachlauf_migrate)
+- Funktionen: `i18n_used_keys`, `i18n_missing`, `i18n_selftest`, `migrate_only_selftest`, `log_quiet_selftest`, `hardware_loop_selftest`
+- nutzt: 012_zusatzdaten (zd_source); 020_einstellungen (quiet_text); 040_speichern_passwort (settings_data); 080_waermebild_modul (Hardware); 140_autostart (dienst_selftest); 577_nachlauf_konzept (nachlauf_migrate)
 - genutzt von: 1 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: Selbsttest `dienst_selftest` (140), `i18n_selftest`, `log_quiet_selftest`, `migrate_only_selftest`
+- Tests: Selbsttest `dienst_selftest` (140), `hardware_loop_selftest`, `i18n_selftest`, `log_quiet_selftest`, `migrate_only_selftest`
 
 ### `396_kopf_abschrecken_zielen.py` · 137 Zeilen
 Abschrecken mit Ziel – beim Abschrecken (Licht, Blitzlicht, Sirene) dreht der Kopf Licht und Sirene zur Person oder zum Zelt (über den Kopf-Koordinator 162).
@@ -3876,11 +3876,11 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Themen (CI): blinki, programm, web
 - Tests: `werkzeuge/claude_sprache_test.py`, `werkzeuge/claude_sprechmodus_test.py`, `werkzeuge/claude_stimme_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ccv_selftest`
 
-### `639zzzzk_claude_werkzeuge.py` · 1737 Zeilen
+### `639zzzzk_claude_werkzeuge.py` · 1758 Zeilen
 «Chatten mit Claude» – Werkzeuge NUR für den Rucksack-Ordner «🤖 Claude» (auflisten, lesen, NEUE Dateien anlegen; überschreiben nur nach «So sei es», löschen nie) und Code-Ausführung in der Sandbox von Anthropic (nie auf dem Pi; Dateien hin über die Files API, Ergebnisse als neue Dateien in den Ordner).
 - Einstieg (Kopf): _639zzzzk_claude_werkzeuge_routes() (ROUTE_HOOKS: /api/claude/tools (POST)), ccf_tool_defs(), ccf_view(), ccf_view_all() + Haken-Liste CC_VIEW_HOOKS, ccf_act(), Haken-Liste CC_TOOL_HOOKS (weitere Werkzeuge: ccf_hook_tools(), Ausführung am Ende von ccf_run_tool)
 - Entscheide (Kopf): Ordner «🤖 Claude» im Rucksack und Werkzeuge für den Chat, nur Administrator (Besitzer 03.12.2026, Stufen 5 und 6)
-- Funktionen: `ccf_on`, `ccx_on`, `ccf_mb`, `ccf_is_mine`, `ccf_folder`, `ccf_split`, `ccf_ensure`, `_ccf_mkdirs`, `ccf_mkdir`, `ccf_plan_move`, `ccf_do_move`, `ccf_plan_delete`, `ccf_do_delete`, `ccf_ask`, `ccf_ask_say`, `ccf_find`, `ccf_bin`, `ccf_usage`, `ccf_room`, `ccf_show`, `ccf_list`, `ccf_read`, `ccf_write`, `ccf_save_bytes`, `ccx_api`, `ccx_upload`, `ccx_delete`, `ccx_download`, `ccf_hook_tools`, `ccf_tool_defs`, `ccf_act`, `ccf_run_tool`, `_ccf_collector`, `ccf_think_ok`, `ccf_clean_blocks`, `ccf_clean_msgs`, `_ccx_fam`, `_ccx_is_res`, `_ccx_text`, `ccx_fix_msgs`, `ccx_fix_blocks`, `_ccx_add_assistant`, `_ccx_fams`, `ccx_missing_pair`, `ccx_refuses`, `_cc_call_once`, `cc_load`, `_ccf_code_acts`, `_ccf_fetch`, `_ccf_round`, `_ccf_unfinished`, `cc_call`, `ccf_acts_note`, `cc_messages`, `ccf_phrase_ok`, `ccf_local`, `ccf_confirm`, `cc_ask`, `cc_delete`, `tausch_list`, `_ccf_has_subs`, `ccf_nest`, `tausch_mkdir`, `tausch_rmdir`, `ccf_view`, `ccf_view_all`, `cc_state`, `_639zzzzk_claude_werkzeuge_routes`, `_help_ccf`, `ccf_selftest`
+- Funktionen: `ccf_on`, `ccx_on`, `ccf_mb`, `ccf_is_mine`, `ccf_folder`, `ccf_split`, `ccf_ensure`, `_ccf_mkdirs`, `ccf_mkdir`, `ccf_plan_move`, `ccf_do_move`, `ccf_plan_delete`, `ccf_do_delete`, `ccf_ask`, `ccf_ask_say`, `ccf_find`, `ccf_bin`, `ccf_usage`, `ccf_room`, `ccf_show`, `ccf_list`, `ccf_read`, `ccf_write`, `ccf_save_bytes`, `ccx_api`, `ccx_upload`, `ccx_delete`, `ccx_download`, `ccf_hook_tools`, `ccf_tool_defs`, `ccf_act`, `ccf_run_tool`, `_ccf_collector`, `ccf_think_ok`, `ccf_clean_blocks`, `ccf_clean_msgs`, `ccf_think_bound`, `ccf_drop_think`, `_ccx_fam`, `_ccx_is_res`, `_ccx_text`, `ccx_fix_msgs`, `ccx_fix_blocks`, `_ccx_add_assistant`, `_ccx_fams`, `ccx_missing_pair`, `ccx_refuses`, `_cc_call_once`, `cc_load`, `_ccf_code_acts`, `_ccf_fetch`, `_ccf_round`, `_ccf_unfinished`, `cc_call`, `ccf_acts_note`, `cc_messages`, `ccf_phrase_ok`, `ccf_local`, `ccf_confirm`, `cc_ask`, `cc_delete`, `tausch_list`, `_ccf_has_subs`, `ccf_nest`, `tausch_mkdir`, `tausch_rmdir`, `ccf_view`, `ccf_view_all`, `cc_state`, `_639zzzzk_claude_werkzeuge_routes`, `_help_ccf`, `ccf_selftest`
 - Routen: `/api/claude/tools (POST)`
 - Einstellungen: `claude_files_on`, `claude_files_mb`, `claude_file_mb`, `claude_code_on`
 - überschreibt: `_cc_call_once` (639zzzzk_claude_chat); `cc_ask` (639zzzzk_claude_chat); `cc_call` (639zzzzk_claude_chat); `cc_delete` (639zzzzk_claude_chat); `cc_load` (639zzzzk_claude_chat); `cc_messages` (639zzzzk_claude_chat); `cc_state` (639zzzzk_claude_sprache); `tausch_list` (639zzzn); `tausch_mkdir` (639zzc); `tausch_rmdir` (639zzc)
@@ -3942,7 +3942,7 @@ Eigennamen in der Spracherkennung – Hinweis an whisper.cpp / Cloud (MoveEye, B
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_gesicht_c_test.py`, `werkzeuge/claude_gesicht_test.py`, `werkzeuge/claude_sprechmodus_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ccg_selftest`
 
-### `639zzzzk_claude_zz_kosten.py` · 1215 Zeilen
+### `639zzzzk_claude_zz_kosten.py` · 1218 Zeilen
 Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Schlüssel): Kosten jeder Antwort aus «usage» und einer Preistabelle, Monatsbudget mit Stichtag, Warnung bei 80 %, Sperre bei 0 mit einmaligem Übersteuern durch den Administrator, Seite /claude/kosten.
 - Einstieg (Kopf): _639zzzzk_claude_zz_kosten_routes() (ROUTE_HOOKS: /claude/kosten, /api/cloud/kosten (POST)), _pf_ck() (PAGE_FILTERS), ck_blocked(), ck_out_msg(), ck_load()
 - Entscheide (Kopf): Kosten jeder Antwort zählen (Besitzer 05.12.2026); Guthaben-Anzeige, 100 % = Budget pro Monat (Besitzer 07.12. / 08.12.2026); 5.7.0: bei 0 keine Sperre mehr – «aufgebraucht» anzeigen, weiterrechnen bis der Dienst stoppt, Betrag über dem Budget zeigen (Besitzer 19.12.2026, Codewort); Handy (≤ 760 px): 💰-Chip nur mit Prozentzahl, ohne kleinen Balken (Besitzer 20.12.2026)
@@ -4895,13 +4895,13 @@ Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen ein
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/sim_wahl_test.py` · Selbsttest `ruhig_selftest`
 
-### `639zzzzzzzzzzzzzh_sim_wahl.py` · 667 Zeilen
+### `639zzzzzzzzzzzzzh_sim_wahl.py` · 713 Zeilen
 Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» (Besitzer 20.12.2026); Pop-up «Simulator wählen»,
 - Einstieg (Kopf): sim_pick_use() / sim_pick_way() (550 «use», Fenster, Freigeben), sim_pick_set(), sim_pick_active() (180 _tun_reclaim / Tunnel-Aufbau, 300 sim_auto_adopt, 180 helper_tick), sim_pick_route() (180 helper_tick, alle 10 s), sim_release() (550 «release»), sim_pick_info() / sim_pick_rows() (340 sim_status «pick»), simwahl_tk_build() (570 Abschnitt Simulator), SIMPOP_JS (Seite Sim, Pop-up), sim_reach_kick() (Faden «simreach» bei Bedarf: /info der gefundenen Simulatoren, höchstens alle 12 s)
 - Entscheide (Kopf): Wahl bleibt «Bis ich neu wähle oder er ~3 Min. ganz weg ist», «Freigeben = MoveEye nimmt sofort den anderen», Tunnel bleibt offen (Besitzer 20.12.2026, Codewort); Pop-up «Simulator wählen», nur Webseite, Weg automatisch (Besitzer 21.12.2026, Codewort 21:00) – siehe unten wörtlich
 - Funktionen: `_sim_url_norm`, `sim_pick_set`, `_sim_pick_seen`, `_sim_found_recent`, `sim_pick_active`, `_sim_pick_home`, `_url_hp`, `_sim_u`, `_tun_ident`, `_tun_entry`, `_tun_match_url`, `_sim_info_get`, `sim_direct_ok`, `sim_reach_kick`, `sim_pick_way`, `sim_pick_use`, `_sim_route_to`, `sim_pick_route`, `_sim_cur_is_tun`, `sim_release_targets`, `_sim_reopen`, `sim_release`, `sim_pick_rows`, `sim_pick_info`, `simwahl_tk_build`, `_help_simwahl`, `_help_simpop`, `simwahl_selftest`
 - Einstellungen: `sim_pick_url`, `sim_pick_t`, `sim_pick_direct`, `sim_pick_home`
-- nutzt: 300_werkzeuge_simulator3d (_host_clean, sim_found); 180_ki_tierarten_helfer_tunnel (tunnel_active); 290_simulator_verbindung (sim_base)
+- nutzt: 180_ki_tierarten_helfer_tunnel (tunnel_active, tunnel_state); 300_werkzeuge_simulator3d (_host_clean, sim_found); 290_simulator_verbindung (sim_base)
 - genutzt von: 5 Teilen
 - Themen (CI): programm, simulator
 - Tests: `werkzeuge/schliessen_alle_test.py` · Selbsttest `simwahl_selftest`

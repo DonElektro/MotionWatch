@@ -45,10 +45,12 @@ CC_PATHS = tuple(CC_PATHS) + CK_PATHS                     # the rights of 639zzz
 APPKEY_DENY_PATHS.update(CK_PATHS)
 LOCK_DENY_PATHS.add("/api/cloud/kosten")
 # USD per 1 million tokens: input, output, cache write (5 min), cache read; optional «>N» and the 4 prices above N input tokens.
-# 1 h cache write = 2 × input. Source: platform.claude.com/docs/en/about-claude/pricing (05.12.2026) - the owner checks them.
+# 1 h cache write = 2 × input. Source: platform.claude.com/docs/en/about-claude/pricing (05.12.2026; Opus 5.6 / Sonnet 5.6: 21.12.2026) - the owner checks them.
 CK_PRICES_DEFAULT = """# model  input  output  cache-write  cache-read   (USD per 1 million tokens)
 claude-fable-5-2   8  40  10  0.20
 claude-mythos-5-2  8  40  10  0.20
+claude-opus-5-6    4  20  5  0.20
+claude-sonnet-5-6  2  10  2.50  0.10
 claude-opus-5-5    4  20  5  0.20
 claude-sonnet-5-5  2  10  2.50  0.10
 claude-haiku-5-5   0.10  0.50  0.125  0.01  >100000  0.50  2.50  0.625  0.05
@@ -1195,6 +1197,7 @@ def ck_selftest():
         usd, _n, _t = ck_cost("claude-opus-5-5-20261201", {"seen": True, "input_tokens": 100000, "output_tokens": 10000, "cache_read_input_tokens": 1000000,
                                                         "web_search_requests": 2})
         assert abs(usd - (0.4 + 0.2 + 0.2 + 0.02)) < 1e-9, usd
+        assert ck_price_for("claude-opus-5-6") and ck_price_for("claude-sonnet-5-6"), "5.6 has its own prices"
         assert ck_cost("claude-opus-5-9", {"seen": True, "input_tokens": 10})[0] is None, "new model: unknown, never a guess"
         assert ck_period(_ckdate(2026, 12, 14)) == (_ckdate(2026, 11, 15), _ckdate(2026, 12, 15)) and ck_period(_ckdate(2026, 1, 15))[0] == _ckdate(2026, 1, 15)
         ck_record("chat", "claude-opus-5-5", {"seen": True, "input_tokens": 200000})

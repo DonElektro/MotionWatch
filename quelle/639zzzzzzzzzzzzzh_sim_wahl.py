@@ -1,5 +1,5 @@
 #@ MoveEye – Teil 639zzzzzzzzzzzzzh: Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» (Besitzer 20.12.2026); Pop-up «Simulator wählen»,
-#@   eine Zeile je Simulator (direkt + Tunnel), Weg automatisch (Besitzer 21.12.2026, 5.18.0).
+#@   eine Zeile je Simulator (direkt + Tunnel), Weg automatisch (Besitzer 21.12.2026, 5.18.0); Warnung «zwei Simulatoren» (5.19.0).
 #@   Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: simulator, web, fenster
 #@ Einstieg: sim_pick_use() / sim_pick_way() (550 «use», Fenster, Freigeben), sim_pick_set(), sim_pick_active() (180 _tun_reclaim /
@@ -647,6 +647,39 @@ for _L in ("fr", "it", "rm"):
         HELP_X[_L] = _help_simpop(HELP_X[_L], _L)
 
 
+# ---- 5.19.0 (Besitzer 22.12.2026, Codewort 00:42): zweites Simulator-Fenster deutlich melden ----------------------------------------------
+# Kopf-Problem 21.12.2026: Am Laptop liefen zwei Simulator-Fenster. Über den Tunnel gilt nur das zuletzt gestartete (180 _tun_instance_ok);
+# im anderen bewegt sich der Kopf nicht, und MoveEye schrieb es nur ins Protokoll. Jetzt: Streifen unten auf der Hauptseite und der Seite
+# Sim (alle 20 s /api/tunnel, nur bei sichtbarer Seite), mit × (10 Min. Ruhe). Der Simulator erfährt den Grund über «NO OLD».
+_HX_SIMDUP = {
+    "sim-dupe": ("Zwei Simulatoren wollen sich gleichzeitig verbinden. MoveEye steuert nur den zuletzt gestarteten – schliesse den anderen.",
+                 "Deux simulateurs veulent se connecter en même temps. MoveEye ne commande que le dernier démarré – ferme l’autre.",
+                 "Due simulatori vogliono collegarsi insieme. MoveEye comanda solo l’ultimo avviato – chiudi l’altro.",
+                 "Dus simulaturs vulan sa colliar a medem temp. MoveEye maina mo quel ch’è vegnì avià il davos – serra l’auter."),
+}
+_EN_SIMDUP = {"sim-dupe": "Two simulators want to connect at the same time. MoveEye steers only the one started last – close the other one."}
+hx_register(_HX_SIMDUP)
+for _k, _v in _EN_SIMDUP.items():
+    EN_SHOW.setdefault(_k, _v)
+SIMDUP_JS = r"""<style>#mw-dupe{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:8500;max-width:640px;margin:0 auto;display:flex;
+gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#4a2f05;color:#ffe2ad;border:1px solid #e0a526;font-size:14px;line-height:1.4}
+#mw-dupe span{flex:1;min-width:0}#mw-dupe button{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:#7a5312;color:#fff;font-size:18px;line-height:1;padding:0;cursor:pointer}</style>
+<script>/*mwSimDupe*/(function(){let quiet=0;const TX=/*SDTX*/{};
+  async function look(){ if(document.hidden)return; let T=null;
+    try{const r=await fetch("/api/tunnel",{cache:"no-store"});if(r.ok)T=(await r.json()).tunnel;}catch(e){}
+    const old=document.getElementById("mw-dupe"); if(!T||!T.dupe||Date.now()<quiet){if(old)old.remove();return;} if(old)return;
+    const L=(typeof LANG==="string"&&LANG)||document.documentElement.lang||"de",b=document.createElement("div"),s=document.createElement("span"),x=document.createElement("button");
+    b.id="mw-dupe";b.setAttribute("role","alert");s.textContent="\u26a0 "+(TX[L]||TX.de)+(T.dupe_peer?" ("+T.dupe_peer+")":"");
+    x.type="button";x.textContent="\u00d7";x.title="\u00d7";x.onclick=()=>{quiet=Date.now()+600000;b.remove();};b.append(s,x);document.body.appendChild(b);}
+  window.mwSimDupe=look;setTimeout(look,4000);setInterval(look,20000);})();</script>
+"""
+_simdup_html = SIMDUP_JS.replace("/*SDTX*/{}", json.dumps(dict(zip(("de", "fr", "it", "rm"), _HX_SIMDUP["sim-dupe"]), en=_EN_SIMDUP["sim-dupe"]), ensure_ascii=False))
+if "</body>" in SIM_PAGE and "/*mwSimDupe*/" not in SIM_PAGE:
+    SIM_PAGE = SIM_PAGE.replace("</body>", _simdup_html + "</body>", 1)
+if "</body>" in WEB_PAGE and "/*mwSimDupe*/" not in WEB_PAGE:
+    WEB_PAGE = WEB_PAGE.replace("</body>", _simdup_html + "</body>", 1)
+
+
 def simwahl_selftest():
     for k in _HX_SIMWAHL:
         assert all(_HX_SIMWAHL[k]), "translation " + k
@@ -661,6 +694,19 @@ def simwahl_selftest():
     assert SIM_PAGE.count("mwSimPick") == 1 and '"sp-title": "Simulator wählen"' in SIM_PAGE and "Choose the simulator" in SIM_PAGE, "page Simulator: pop-up"
     assert HELP_PAGE.count("🖥 Simulator wählen") == 1 and HELP_PAGE.count("🖥 Choose the simulator") == 1, "manual pop-up de / en"
     assert all(_HELP_SIMPOP[L_][:40] in HELP_X.get(L_, _HELP_SIMPOP[L_]) for L_ in ("fr", "it", "rm")), "manual pop-up fr / it / rm"
+    assert SIM_PAGE.count("/*mwSimDupe*/") == 1 and WEB_PAGE.count("/*mwSimDupe*/") == 1 and "Zwei Simulatoren" in WEB_PAGE, "second simulator window: warning on both pages"
+    _dk = TUN.get("dupe")
+    try:
+        TUN["dupe"] = {"t": time.time(), "peer": "10.0.0.9"}
+        _ds = tunnel_state()
+        assert _ds["dupe"] and _ds["dupe_peer"] == "10.0.0.9", _ds
+        TUN["dupe"] = {"t": time.time() - 60, "peer": "10.0.0.9"}
+        assert not tunnel_state()["dupe"], "old: no warning"
+    finally:
+        if _dk is None:
+            TUN.pop("dupe", None)
+        else:
+            TUN["dupe"] = _dk
     return "Simulator chosen by hand, release, pop-up «Choose the simulator», way by itself, translations, manual"
 
 

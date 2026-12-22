@@ -3,7 +3,7 @@
 #@ Einstieg: SELFTEST_EXTRA (jeder Teil hängt seine …_selftest an), i18n_missing()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: dienst_selftest, i18n_selftest, migrate_only_selftest, log_quiet_selftest
+#@ Tests: dienst_selftest, i18n_selftest, migrate_only_selftest, log_quiet_selftest, hardware_loop_selftest
 #@ Entscheide: Selbsttest bricht ab, wenn ein benutzter Text in fr / it / rm fehlt
 # ----------------------------------------------------------------------------
 # 2.98.18 (Wunsch Besitzer, Code-Pflege):
@@ -121,3 +121,40 @@ def log_quiet_selftest():
 
 
 SELFTEST_EXTRA.append(("Quiet errors into the log, throttled (020 log_quiet)", log_quiet_selftest))
+
+
+def hardware_loop_selftest():
+    """5.19.0 (080): an unexpected error in one round does not end the hardware thread; «Light error» at most once a minute"""
+    lines, n = [], {"k": 0}
+    _lg, _lq, _sl = globals()["log_event"], globals()["log_quiet"], time.sleep
+    hw = Hardware.__new__(Hardware)
+
+    class _Stop(BaseException):
+        pass
+
+    def once():
+        n["k"] += 1
+        if n["k"] >= 3:
+            raise _Stop()
+        raise RuntimeError("selftest")
+    hw._loop_once = once
+    globals()["log_event"] = lambda k, t: lines.append(t)
+    globals()["log_quiet"] = lambda *a, **k: True
+    wd = SRV.get("wd_started"); SRV["wd_started"] = True          # no watchdog thread for the test
+    try:
+        time.sleep = lambda s: None
+        try:
+            hw.loop()
+        except _Stop:
+            pass
+        assert n["k"] == 3, n
+        for _k in range(50):
+            hw._light_err("x")
+        assert lines == ["Light error: x"], lines[:3]
+    finally:
+        time.sleep = _sl
+        globals()["log_event"], globals()["log_quiet"] = _lg, _lq
+        SRV["wd_started"] = wd
+
+
+SELFTEST_EXTRA.append(("Hardware thread goes on after an error, light error throttled (080)", hardware_loop_selftest))

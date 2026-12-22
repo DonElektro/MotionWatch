@@ -17,8 +17,8 @@
 #                                   Einstellungen und Unterseiten aus MS_PAGES (639zzzg, = ui_gemeinsam.json «einstellungen») mit den
 #                                   Karten, ihren Beschreibungen und den Einstellungen (TOGGLES / SLIDERS / TEXTS, MZ_ITEMS, Schlüssel)
 #                  Pi-Fenster       Einstellungs-Gruppen TK_GROUPS (_cci_settings)
-#                  Anleitung        HELP_PAGE, deutscher Teil, alle Abschnitte ausser «Probleme lösen» (faq: früherer Entscheid des
-#                                   Besitzers, CCI_SKIP_HELP in 639zzzzk_claude_z_regeln – Fehlerhilfe kommt aus dem Fehlerkatalog)
+#                  Anleitung        HELP_PAGE, deutscher Teil, alle Abschnitte, ab 5.19.0 auch «Probleme lösen» (faq; Entscheid des
+#                                   Besitzers 22.12.2026, CCI_SKIP_HELP in 639zzzzk_claude_z_regeln), dazu der Fehlerkatalog
 #                  Neuerungen       Änderungsliste (Kopf der Programmdatei über zd_source(), neueste zuerst, CKN_NEWS Versionen, gekürzt)
 #                  Hardware / Pins  gpio_belegt(), Hardware-Einstellungen (Adressen, Kanäle – keine Zugangsdaten), Abschnitt «## Hardware»
 #                                   aus CLAUDE.md (nur wenn eine Entwickler-Kopie / der Programm-Ordner sie hat, cck_root), Masse und
@@ -34,7 +34,7 @@
 #                Gerätedaten (ausser den Pins / Adressen der Hardware-Einstellungen), keine Einstellungswerte sonst.
 #  Zusammengelegt (Besitzer 21.12.2026, «1a2ja»): das ältere Werkzeug moveeye_info (Teil 639zzzzk_claude_z_regeln) ist in diesem
 #                aufgegangen – seine Abschnitte über section (gleiche Texte, seitenweise), sein Schalter claude_info_on, Symbol 🔎.
-#                «Probleme lösen» (faq) fehlt wie bisher überall (CCI_SKIP_HELP, früherer Entscheid des Besitzers); der Fehlerkatalog ist dabei.
+#                «Probleme lösen» (faq) ist ab 5.19.0 dabei (Besitzer 22.12.2026), ebenso der Fehlerkatalog.
 # Test: werkzeuge/claude_nachschlagen_test.py (im eigenen Prozess, ohne Cloud).
 # ----------------------------------------------------------------------------
 CLAUDE_NACHSCHLAGEN_PY = r'''import unicodedata as _cknud
