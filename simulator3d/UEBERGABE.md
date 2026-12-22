@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 21.12.2026 · Version **3.118.1** · MoveEye **5.17.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 21.12.2026 · Version **3.119.0** · MoveEye **5.17.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NEU (noch ohne Nummer; Zweig wip-quad, 22.12.2026): Fahrzeuge im Roboter-Labor – Quad und Mover mit echter Fahrdynamik (Idee 46)
+## NEU 3.119.0 (real-folge-quad, 22.12.2026): Fahrzeuge im Roboter-Labor – Quad und Mover mit echter Fahrdynamik (Idee 46)
 
 - **Was:** zwei Modelle mit Rädern im Roboter-Labor (Modell-Liste, auch in der geheimen Höhle): «Quad (4 Räder)» – jedes Rad einzeln gefedert – und «Mover (6 Räder)» als Labor-Modell mit Wippen (Rocker-Bogie, Differential). Beide mit Mast und MoveEye-Kopf (Gehäuse v7 grob; im Web-Labor ebenfalls, Vorlage «Roboter-Labor Web» nimmt `gehaeuse.gd`, `geraet_v7.json`, `gehaeuse_v7_beta_modell.json`, `gehaeuse_v7_lite.glb` mit: +0,9 MB, gepackt +0,6 MB). Der Mover der Szenen (`mover_fahrwerk.gd`, `main._drive`) ist unverändert.
 - **Dateien:** `scripts/roboter_fahrzeug_modell.gd` (Physik), `…_bewegung.gd` (Fahrbefehl → Räder, gleiche Schnittstelle wie `roboter_bewegung.gd`), `…_seiten.gd` (Bedienfeld: gleiche 5 Reiter, eigene Gruppen, eingeklappte «Anleitung: Fahrzeuge» in der Gruppe «Fahren»), `…_gelaende.gd` (Bahnen Fels mit Stufen 10 / 20 cm, Schlamm, Schnee, Gras, Kies, Hang 5–45°), `…_anzeige.gd` (Last je Rad, Schwerpunkt, Stützfläche). Tests `werkzeuge/roboter_fahrzeug_test.gd`, `roboter_fahrzeug_hoehle_test.gd`; Bilder `roboter_fahrzeug_bilder.gd`.
