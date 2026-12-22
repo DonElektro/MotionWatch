@@ -3602,11 +3602,11 @@
   "it": "Sera, crepuscolo",
   "rm": "Saira, crepuscul"
  },
- "Abend. Gras, ein Felsdach, das letzte warme Licht.": {
-  "en": "Evening. Grass, a roof of rock, the last warm light.",
-  "fr": "Le soir. De l'herbe, un toit de roche, la dernière lumière chaude.",
-  "it": "Sera. Erba, un tetto di roccia, l'ultima luce calda.",
-  "rm": "Saira. Erva, in tetg da grip, l'ultima glisch chauda.",
+ "Abend. Weiches Gras, eine kleine Quelle, das letzte warme Licht.": {
+  "en": "Evening. Soft grass, a little spring, the last warm light.",
+  "fr": "Le soir. De l'herbe douce, une petite source, la dernière lumière chaude.",
+  "it": "Sera. Erba morbida, una piccola sorgente, l'ultima luce calda.",
+  "rm": "Saira. Erva lomma, ina pitschna funtauna, l'ultima glisch chauda.",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
  "Abendrot": {
@@ -11631,13 +11631,6 @@
   "it": "Decide la valle: una delle due mete viene sorteggiata.",
   "rm": "La val decida: ina da las duas finamiras vegn sorteggiada."
  },
- "Das Tal wird eng. Nur ein Felsband führt weiter, breit genug und warm von der Sonne.": {
-  "en": "The valley narrows. Only a ledge leads on, wide enough and warm from the sun.",
-  "fr": "La vallée se resserre. Seule une vire continue, assez large et chauffée par le soleil.",
-  "it": "La valle si stringe. Solo una cengia prosegue, abbastanza larga e calda di sole.",
-  "rm": "La val daventa stretga. Mo ina cengia maina vinavant, avunda largia e chauda dal sulegl.",
-  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
- },
  "Das Talende": {
   "en": "The end of the valley",
   "fr": "Le fond de la vallée",
@@ -12569,6 +12562,13 @@
   "rm": "Qua dovra l'aual la mesa val per sai. Mo in pèr craps radunds guardan ora.",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
+ "Der Bach fliesst mit uns. Er scheint den Weg zu kennen.": {
+  "en": "The stream is flowing with us. It seems to know the way.",
+  "fr": "Le ruisseau coule avec nous. Il a l'air de connaître le chemin.",
+  "it": "Il ruscello scorre con noi. Sembra conoscere la strada.",
+  "rm": "L'aual curra cun nus. El para d'enconuscher la via.",
+  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
+ },
  "Der Bach fällt zweimal - und der Steinmann zeigt zum Wasser. Wohin?": {
   "en": "The stream falls twice - and the cairn points to the water. Where to?",
   "fr": "Le ruisseau tombe deux fois - et le cairn montre l'eau. Où aller ?",
@@ -12592,13 +12592,6 @@
   "fr": "Le ruisseau est gelé - sans réchaud on ne peut pas faire fondre la neige.",
   "it": "Il ruscello è gelato - senza fornello non si può sciogliere la neve.",
   "rm": "L'ual è dschelà - senza cuschinader na pon ins betg luentar naiv."
- },
- "Der Bach kommt von weiter oben. Wir gehen dorthin, wo er herkommt.": {
-  "en": "The stream comes from further up. We're going where it comes from.",
-  "fr": "Le ruisseau vient de plus haut. Nous allons là d'où il vient.",
-  "it": "Il ruscello viene da più in alto. Noi andiamo là da dove viene.",
-  "rm": "L'aual vegn da pli ensi. Nus giain là, danunder ch'el vegn.",
-  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
  "Der Bartgeier lässt seinen Knochen auf die Felsplatte fallen, damit er zerbricht – genau neben dem Wanderer, der gerade isst.": {
   "en": "The bearded vulture drops its bone onto the rock slab so that it breaks – right next to the hiker who is eating.",
@@ -13015,6 +13008,20 @@
   "fr": "La vanne de gauche est baissée - %d secondes, puis elle retombe !",
   "it": "La paratoia sinistra è giù - %d secondi, poi ricade!",
   "rm": "La porta sanestra è giu - %d secundas, lura croda ella enavos!"
+ },
+ "Der lose Stein muss nach links, dann stehen alle drei in einer Linie.": {
+  "en": "The loose stone has to go left, then all three stand in one line.",
+  "fr": "La pierre mobile doit aller à gauche, alors les trois seront alignées.",
+  "it": "La pietra mobile deve andare a sinistra, poi sono tutte e tre in fila.",
+  "rm": "Il crap lucker sto ir a sanestra, lura stattan tuts trais en ina lingia.",
+  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
+ },
+ "Der lose Stein muss nach rechts, dann stehen alle drei in einer Linie.": {
+  "en": "The loose stone has to go right, then all three stand in one line.",
+  "fr": "La pierre mobile doit aller à droite, alors les trois seront alignées.",
+  "it": "La pietra mobile deve andare a destra, poi sono tutte e tre in fila.",
+  "rm": "Il crap lucker sto ir a dretga, lura stattan tuts trais en ina lingia.",
+  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
  "Der Luchs (Wildkamera am Wildwechsel, nachts)": {
   "en": "The lynx (camera trap at the game trail, at night)",
@@ -17045,13 +17052,6 @@
   "it": "Angoli dell’immagine scuri",
   "rm": "Chantuns stgirs dal maletg"
  },
- "Durch den Durchgang zurück ins Tal": {
-  "en": "Through the gap back into the valley",
-  "fr": "Par le passage, retourne dans la vallée",
-  "it": "Attraverso il varco di nuovo nella valle",
-  "rm": "Tras il passadi enavos en la val",
-  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
- },
  "Durch den Efeu hindurch. Er beisst nicht.": {
   "en": "Straight through the ivy. It doesn't bite.",
   "fr": "À travers le lierre. Il ne mord pas.",
@@ -18060,6 +18060,13 @@
   "it": "Un luogo che nessuno conosce appartiene agli animali. Se lo tradisco, arrivano i sentieri. Poi le panchine. Poi la gente. Poi gli animali se ne vanno. Quindi taccio – e guardo.",
   "rm": "In lieu che nagin na enconuscha, tutga a las bestgas. Sche jau al tradesch, vegnan vias. Lura bancs. Lura glieud. Lura van las bestgas. Uschia tasch jau – e guard.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
+ },
+ "Ein paar Schritte zurück, dann geht das Tal weiter.": {
+  "en": "A few steps back, then the valley goes on.",
+  "fr": "Quelques pas en arrière, puis la vallée continue.",
+  "it": "Qualche passo indietro, poi la valle prosegue.",
+  "rm": "In pèr pass enavos, lura va la val vinavant.",
+  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
  "Ein Pferd trabt vorbei.": {
   "en": "A horse trots past.",
@@ -21882,11 +21889,11 @@
   "it": "Segui Maggie! Ha fiutato qualcosa – là dove brilla la luce.",
   "rm": "Suonda Maggie! Ella ha savurà insatge – là nua che la glisch glischa."
  },
- "Folge Maggies Bellen – sie ist unter dir im Fels": {
-  "en": "Follow Maggie's barking – she's in the rock below you",
-  "fr": "Suis les aboiements de Maggie – elle est sous toi, dans la roche",
-  "it": "Segui l'abbaiare di Maggie – è sotto di te, nella roccia",
-  "rm": "Suonda il giaplar da Maggie – ella è sut tai en il grip",
+ "Folge Maggies Bellen – oben herum, über den Fels": {
+  "en": "Follow Maggie's barking – round the top, over the rock",
+  "fr": "Suis les aboiements de Maggie – par le haut, sur le rocher",
+  "it": "Segui l'abbaiare di Maggie – passando in alto, sopra la roccia",
+  "rm": "Suonda il giaplar da Maggie – sisum enturn, sur il grip",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
  "Folge Maggies Nase: von Duftwolke zu Duftwolke": {
@@ -26866,6 +26873,13 @@
   "fr": "Ici, tu diriges déjà Maggie pour la tâche",
   "it": "Qui guidi già Maggie per il compito",
   "rm": "Qua manizzas ti gia Maggie per l'incumbensa"
+ },
+ "Hier unten ist Schluss. Zurück zur Gabelung und oben herum. Wo Maggie bellt, siehst du Ringe am Boden.": {
+  "en": "It ends down here. Back to the fork and round the top. Where Maggie barks, you see rings on the ground.",
+  "fr": "Ici en bas, c'est fini. Retour à la bifurcation, puis par le haut. Là où Maggie aboie, tu vois des cercles au sol.",
+  "it": "Quaggiù è finita. Torna al bivio e passa in alto. Dove Maggie abbaia, vedi degli anelli per terra.",
+  "rm": "Qua giudim è fin. Enavos tar la bifurcaziun e sisum enturn. Nua che Maggie giapla, vesas ti rintgs per terra.",
+  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
  "Hier wartet ein Teamrätsel – aber zuerst kommt etwas anderes. Folgt dem Pfeil!": {
   "en": "A team puzzle waits here – but something else comes first. Follow the arrow!",
@@ -35121,6 +35135,13 @@
   "rm": "A sanester en la paraid – la pitschna fora!",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Links oder rechts? Sag an, ich schiebe!": {
+  "en": "Left or right? You call it, I'll push!",
+  "fr": "À gauche ou à droite ? Dis-moi, je pousse !",
+  "it": "A sinistra o a destra? Dimmelo tu, io spingo!",
+  "rm": "A sanestra u a dretga? Di ti, jau stusch!",
+  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
+ },
  "links von dir": {
   "en": "to your left",
   "fr": "à ta gauche",
@@ -42334,6 +42355,13 @@
   "it": "senza erba e fiori",
   "rm": "senza erva e flurs"
  },
+ "Ohne ihr Bellen hätten wir den Durchgang nie gefunden.": {
+  "en": "Without her barking we'd never have found the passage.",
+  "fr": "Sans ses aboiements, on n'aurait jamais trouvé le passage.",
+  "it": "Senza il suo abbaiare non avremmo mai trovato il passaggio.",
+  "rm": "Senza ses giaplar n'avessan nus mai chattà il passadi.",
+  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
+ },
  "Ohne Isomatte zog die Kälte des Bodens in den Schlafsack.": {
   "en": "Without a sleeping mat the cold of the ground crept into the sleeping bag.",
   "fr": "Sans matelas, le froid du sol est entré dans le sac de couchage.",
@@ -46278,13 +46306,6 @@
   "fr": "Chercheuse de trésors",
   "it": "Cercatrice di tesori",
   "rm": "Tschertgadra da scazis"
- },
- "Schau auf den Boden: Wo Maggie bellt, siehst du Ringe. Es geht auch ohne Ton.": {
-  "en": "Look at the ground: where Maggie barks, you see rings. It works without sound too.",
-  "fr": "Regarde le sol : là où Maggie aboie, tu vois des cercles. Ça marche aussi sans le son.",
-  "it": "Guarda per terra: dove Maggie abbaia, vedi degli anelli. Funziona anche senza audio.",
-  "rm": "Guarda il terren: nua che Maggie giapla, vesas ti rintgs. I va er senza tun.",
-  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
  "Schau auf den Kompass: die gelbe Marke zeigt zum Ziel.": {
   "en": "Look at the compass: the yellow mark points to the goal.",
@@ -53767,13 +53788,6 @@
   "rm": "Ed là stat el. Alv sco naiv. El na fugia betg.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
- "Und daneben geht es weiter. Das hätten wir nie gesehen.": {
-  "en": "And right beside it the way goes on. We'd never have seen that.",
-  "fr": "Et juste à côté, ça continue. On ne l'aurait jamais vu.",
-  "it": "E lì accanto si prosegue. Non l'avremmo mai visto.",
-  "rm": "E dasperas vai vinavant. Quai n'avessan nus mai vis.",
-  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
- },
  "Und dann kommt das Licht.": {
   "en": "And then the light comes.",
   "fr": "Et puis la lumière arrive.",
@@ -55558,11 +55572,11 @@
   "it": "Guardare il posto dall’alto",
   "rm": "Guardar il plaz da survart"
  },
- "Von Ring zu Ring. Beim letzten kommt sie heraus.": {
-  "en": "From ring to ring. She comes out at the last one.",
-  "fr": "De cercle en cercle. Elle sort au dernier.",
-  "it": "Da un anello all'altro. All'ultimo esce fuori.",
-  "rm": "Da rintg a rintg. Tar l'ultim vegn ella ora.",
+ "Von Ring zu Ring, auch ohne Ton. Dort, wo der Efeu hängt, geht es durch.": {
+  "en": "From ring to ring, even without sound. Where the ivy hangs, there's a way through.",
+  "fr": "De cercle en cercle, même sans le son. Là où pend le lierre, on peut passer.",
+  "it": "Da un anello all'altro, anche senza audio. Dove pende l'edera, si passa.",
+  "rm": "Da rintg a rintg, er senza tun. Là nua che l'edera penda, vai atras.",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
  "Von selbst": {
@@ -58020,6 +58034,13 @@
   "it": "Di nuovo al centro, dimensione originale",
   "rm": "Puspè en il center, grondezza originala"
  },
+ "Wieder steht Fels quer im Tal. Diesmal mit breiten Absätzen, warm von der Sonne.": {
+  "en": "Once again there's rock across the valley. This time with wide ledges, warm from the sun.",
+  "fr": "Encore du rocher en travers de la vallée. Cette fois avec de larges paliers, chauffés par le soleil.",
+  "it": "Di nuovo roccia di traverso nella valle. Stavolta con ampi ripiani, caldi di sole.",
+  "rm": "Puspè stat grip a travers la val. Questa giada cun terrassas largias, chaudas dal sulegl.",
+  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
+ },
  "Wiedergabe": {
   "en": "Playback",
   "fr": "Lecture",
@@ -60232,6 +60253,13 @@
   "it": "Torna all’inizio",
   "rm": "Enavos a l’entschatta"
  },
+ "Zurück auf den Weg": {
+  "en": "Back to the path",
+  "fr": "Retourne sur le chemin",
+  "it": "Torna sul sentiero",
+  "rm": "Enavos sin la via",
+  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
+ },
  "Zurück auf der Alp": {
   "en": "Back at the alp",
   "fr": "De retour à l'alpage",
@@ -60629,13 +60657,6 @@
   "fr": "Entre le palonnier du servo de rotation (FT90M, 280°) et le plateau tournant : compense 2,5 mm de hauteur ; le palonnier se loge dans la poche dessous, le tenon du dessus entre dans la cuvette du plateau. Prendre une vis de palonnier plus longue.",
   "it": "Tra la squadretta del servo di rotazione (FT90M, 280°) e il piatto girevole: compensa 2,5 mm di altezza; la squadretta sta nella tasca sotto, il perno sopra entra nella conca del piatto. Usare una vite della squadretta più lunga.",
   "rm": "Tranter il bratsch dal servo da rotaziun (FT90M, 280°) ed il plat rotant: cumpensescha 2,5 mm autezza; il bratsch è en la tastga sut, il tschep sura va en la fossa dal plat rotant. Prender ina strubla pli lunga."
- },
- "Zwischen den beiden Felsen hindurch, Maggie nach.": {
-  "en": "Between the two rocks, after Maggie.",
-  "fr": "Entre les deux rochers, derrière Maggie.",
-  "it": "Tra le due rocce, dietro a Maggie.",
-  "rm": "Tranter ils dus grips atras, suenter Maggie.",
-  "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
  "Zwischen den Steinmännern steht eine Kuh mit einem weissen Fleck auf der Stirn und schaut dich an. Die Bless!": {
   "en": "Among the cairns stands a cow with a white spot on her forehead, looking at you. Bless!",
@@ -61408,11 +61429,11 @@
   "it": "Un velo sottile copre la valle. Da qualche parte fischia una marmotta - poi silenzio.",
   "rm": "Sur la val è in vel satigl. Insanua tschivla ina muntanella - lura èsi quiet."
  },
- "Über dem Tal wird der Himmel golden und dann langsam blau. Unten rauscht der Bach, als wäre nie jemand hier gewesen.": {
-  "en": "Above the valley the sky turns golden and then slowly blue. Below, the stream murmurs as if nobody had ever been here.",
-  "fr": "Au-dessus de la vallée, le ciel devient doré, puis lentement bleu. En bas, le ruisseau murmure comme si personne n'était jamais venu ici.",
-  "it": "Sopra la valle il cielo diventa dorato e poi piano piano blu. Giù il ruscello mormora come se qui non fosse mai stato nessuno.",
-  "rm": "Sur la val daventa il tschiel dad aur e lura plaunsieu blau. Giudim ramura l'aual, sco sche nagin n'avess mai stà qua.",
+ "Über dem Tal wird der Himmel golden und dann langsam blau. Nebenan murmelt die Quelle, als wäre nie jemand hier gewesen.": {
+  "en": "Above the valley the sky turns golden and then slowly blue. Close by the spring murmurs as if nobody had ever been here.",
+  "fr": "Au-dessus de la vallée, le ciel devient doré, puis lentement bleu. Tout près, la source murmure comme si personne n'était jamais venu ici.",
+  "it": "Sopra la valle il cielo diventa dorato e poi piano piano blu. Lì accanto la sorgente mormora come se qui non fosse mai stato nessuno.",
+  "rm": "Sur la val daventa il tschiel dad aur e lura plaunsieu blau. Dasperas murmegna la funtauna, sco sche nagin n'avess mai stà qua.",
   "?": "rm: Kapitel 7 22.12.2026 (Korrekturlesen)"
  },
  "Über den Blockschutt zum letzten Steinmannli vor der Wand": {

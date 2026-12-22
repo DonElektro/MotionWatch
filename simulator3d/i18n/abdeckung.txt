@@ -4,9 +4,9 @@ Texte gesamt: 10071 (Stellen: 13998)
 Übersetzt: en 10071, fr 10071, it 10071, rm 10071
 Unsicher markiert: 1113
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
-Nicht mehr im Code (noch in texte.json): 543
+Nicht mehr im Code (noch in texte.json): 546
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 37947, schlüssel 30070, keine Wörter 19647, index 13589, technisch 4977, doc 3647, einheit 418, log 247, html 218, englisch 156, stringname 148, pfad 132, klasse 58, shader 9
+Übersprungen (Grund: Anzahl): kennung 37989, schlüssel 30302, keine Wörter 19724, index 13590, technisch 4993, doc 3653, einheit 418, log 248, html 218, englisch 156, stringname 148, pfad 132, klasse 58, shader 9
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -1216,7 +1216,7 @@ Unsicher:
   'Riechst du das? Thymian. Und nasser Stein.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Die hohe Stufe': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Weiter das Tal hinauf': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
-  'Der Bach kommt von weiter oben. Wir gehen dorthin, wo er herkommt.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Der Bach fliesst mit uns. Er scheint den Weg zu kennen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Eine Stufe aus Fels, quer durch das ganze Tal. Kein Griff, kein Tritt, nur Moos.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Höhe: zwei Meter sechzig. Allein: nein. Zu zweit: vielleicht. Mit Hund: interessant.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Räuberleiter. Du zuerst, dann Maggie, dann ich.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
@@ -1275,18 +1275,18 @@ Unsicher:
   'Maggie, geh du voraus. Und bell, damit wir dich finden.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Schick Maggie in den Gang': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Am Loch: Aktion. Den Rest macht Maggie.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
-  'Folge Maggies Bellen – sie ist unter dir im Fels': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
-  'Schau auf den Boden: Wo Maggie bellt, siehst du Ringe. Es geht auch ohne Ton.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
-  'Von Ring zu Ring. Beim letzten kommt sie heraus.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Folge Maggies Bellen – oben herum, über den Fels': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Hier unten ist Schluss. Zurück zur Gabelung und oben herum. Wo Maggie bellt, siehst du Ringe am Boden.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Von Ring zu Ring, auch ohne Ton. Dort, wo der Efeu hängt, geht es durch.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Zwischen zwei Felsen kommt eine staubige Nase hervor. Dann der ganze Hund.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
-  'Und daneben geht es weiter. Das hätten wir nie gesehen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ohne ihr Bellen hätten wir den Durchgang nie gefunden.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Maggie eins, Technik null.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
-  'Durch den Durchgang zurück ins Tal': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
-  'Zwischen den beiden Felsen hindurch, Maggie nach.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Zurück auf den Weg': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ein paar Schritte zurück, dann geht das Tal weiter.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Am Felsband': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Weiter, im warmen Abendlicht': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Wer jetzt noch eine Nische findet, darf sie behalten. Als Bild.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
-  'Das Tal wird eng. Nur ein Felsband führt weiter, breit genug und warm von der Sonne.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Wieder steht Fels quer im Tal. Diesmal mit breiten Absätzen, warm von der Sonne.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Kein Wind heute. Wir haben Zeit.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Über das Felsband hinauf': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Die hellen Kanten kann man greifen. Davor: Aktion.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
@@ -1296,7 +1296,7 @@ Unsicher:
   'Der Rastplatz am Abend': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Such einen Platz für die Nacht': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Flach, trocken, windstill. Dort vorne wäre so ein Platz.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
-  'Abend. Gras, ein Felsdach, das letzte warme Licht.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Abend. Weiches Gras, eine kleine Quelle, das letzte warme Licht.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Hier bleiben wir. Ich gehe heute keinen Schritt mehr.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   '(Maggie bleibt vor dem Felsen stehen und schaut hinauf.)': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Lia. Einen Schritt noch.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
@@ -1307,7 +1307,7 @@ Unsicher:
   '«Vielleicht verstehst du es», hat mein {bezug} geschrieben. Noch nicht.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   'Morgen. Nach Norden.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   '(Maggie dreht sich dreimal im Kreis und schläft ein.)': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
-  'Über dem Tal wird der Himmel golden und dann langsam blau. Unten rauscht der Bach, als wäre nie jemand hier gewesen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Über dem Tal wird der Himmel golden und dann langsam blau. Nebenan murmelt die Quelle, als wäre nie jemand hier gewesen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   '<%d Bytes %s>': technisch (Log)
   'request %d': technisch (Log)
   'KI-Trainingsdaten': GitHub-Release-Titel – nicht umhüllen
