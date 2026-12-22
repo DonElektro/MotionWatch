@@ -32,9 +32,11 @@ extends "res://scripts/roboter_modell.gd"
 ##   · Vereinfacht: die Räder haben keine eigene Hubmasse (sie sind in der Masse des Rumpfs), die Federachse steht senkrecht im
 ##     Rumpf (Schwinge nur als Bild). Lite (schwache Geräte): gleiche Rechnung, nur gröber (60 statt 120 Schritte / s im Labor,
 ##     einfachere Räder) - die Steifigkeiten passen sich der Schrittweite an (nie instabil).
+## Aussehen von Quad und Mover (22.12.2026): roboter_fahrzeug_form.gd, nur Bild.
 ## Koordinaten wie die Laufroboter: X nach vorne, Y nach oben, Z nach rechts; Seite −1 links, +1 rechts. Kennung «q4» / «mover».
 
 const Quality = preload("res://scripts/quality.gd")
+const BILD = preload("res://scripts/roboter_fahrzeug_form.gd")   # Aussehen von Quad und Mover (22.12.2026), nur Bild
 const GEH_PFAD := "res://scripts/gehaeuse.gd"      # (load, not preload: the lab on its own in the browser has no device model -> a box)
 
 # Böden: mu = Haftwert, gleit = Gleitwert, roll = Rollwiderstand, v0 = Schlupf (m/s) bis zum Haftwert, sinken = Einsinken (m)
@@ -140,6 +142,8 @@ var _acc := Vector3.ZERO
 var _v_alt := Vector3.ZERO
 var _kopf_basis: Node3D = null
 var _mat_cache := {}
+var _netze := {}                       # (roboter_fahrzeug_form.gd: Netze, die sich die Räder teilen)
+var wippen_knoten := []                # Mover: [[Hauptwippe, Bogie] links, rechts]
 
 
 func _init() -> void:
@@ -352,6 +356,8 @@ func clear() -> void:
 	chassis = null
 	raeder = []
 	_kopf_basis = null
+	_netze = {}
+	wippen_knoten = []
 	built_ok = false
 
 
@@ -505,81 +511,14 @@ func _mi(parent: Node3D, mesh: Mesh, xf: Transform3D, mat: Material) -> MeshInst
 
 
 func _bild_rumpf(rb: RigidBody3D, rm: Vector3) -> void:
-	var dunkel := _mat(Color(0.25, 0.27, 0.22))          # wie der Rumpf des Movers (mover_fahrwerk.gd)
-	var bm := BoxMesh.new()
-	bm.size = rm
-	_mi(rb, bm, Transform3D(), dunkel)
-	var ob := BoxMesh.new()                               # vorne: oranger Balken wie beim Mover
-	ob.size = Vector3(0.05, 0.05, rm.z * 0.45)
-	_mi(rb, ob, Transform3D(Basis(), Vector3(rm.x * 0.5 - 0.02, RUMPF_H * 0.5 - 0.005, 0)), _mat(Color(0.9, 0.55, 0.1)))
-	var deck := BoxMesh.new()
-	deck.size = Vector3(rm.x * 0.6, 0.006, rm.z * 0.7)
-	_mi(rb, deck, Transform3D(Basis(), Vector3(-rm.x * 0.1, RUMPF_H * 0.5 + 0.003, 0)), _mat(Color(0.18, 0.19, 0.17)))
-	if tab["wippen"]:                                    # das Differential oben auf dem Rumpf
-		var db := BoxMesh.new()
-		db.size = Vector3(0.04, 0.03, float(bp["spur"]) * 0.82)
-		var d := _mi(rb, db, Transform3D(Basis(), Vector3(-0.12 * float(bp["radstand"]) / 0.82, RUMPF_H * 0.5 + 0.03, 0)), _mat(Color(0.45, 0.45, 0.47), 0.5, 0.4))
-		d.name = "differential"
+	"""Karosserie, Ablage, Stossstange; Mover: dazu die Wippen (roboter_fahrzeug_form.gd, nur Bild)"""
+	BILD.rumpf(self, rb, rm)
+	if tab["wippen"]:
+		BILD.wippen(self, rb)
 
 
 func _bild_rad(rb: RigidBody3D, i: int) -> void:
-	var w: Dictionary = raeder[i]
-	var rr := r()
-	var lite := vereinfacht
-	var reifen := _mat(Color(0.08, 0.08, 0.08), 0.95)
-	var felge := _mat(Color(0.55, 0.56, 0.58), 0.4, 0.5)
-	var k := Node3D.new()                               # position = wheel centre (follows the spring)
-	k.name = "rad_" + str(w["key"])
-	rb.add_child(k)
-	var lenk := Node3D.new()                            # steering (about Y)
-	k.add_child(lenk)
-	var dreh := Node3D.new()                            # spinning (about Z)
-	lenk.add_child(dreh)
-	var cy := CylinderMesh.new()
-	cy.top_radius = rr
-	cy.bottom_radius = rr
-	cy.height = rad_b()
-	cy.radial_segments = 14 if lite else 28
-	cy.rings = 1
-	_mi(dreh, cy, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO), reifen)
-	var hub := CylinderMesh.new()
-	hub.top_radius = rr * 0.45
-	hub.bottom_radius = rr * 0.45
-	hub.height = rad_b() + 0.006
-	hub.radial_segments = 10 if lite else 16
-	_mi(dreh, hub, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO), felge)
-	if not lite:                                         # Stollen: zeigen, dass sich das Rad dreht
-		var st := BoxMesh.new()
-		st.size = Vector3(rr * 0.16, rr * 0.08, rad_b() * 0.96)
-		for j in 12:
-			var a := TAU * j / 12.0
-			_mi(dreh, st, Transform3D(Basis(Vector3.BACK, a), Vector3(cos(a + PI * 0.5), sin(a + PI * 0.5), 0) * rr * 0.99), reifen)
-	var sp := BoxMesh.new()                             # one spoke in colour: the turning is visible also without lugs
-	sp.size = Vector3(rr * 0.9, rr * 0.12, rad_b() + 0.01)
-	_mi(dreh, sp, Transform3D(), _mat(Color(0.9, 0.55, 0.1)))
-	w["knoten"] = k
-	w["lenk"] = lenk
-	w["dreh"] = dreh
-	if not tab["einzeln"]:
-		return
-	# Quad: swing arm (Schwinge) from the body to the hub, with a spring
-	var arm := MeshInstance3D.new()
-	var am := BoxMesh.new()
-	am.size = Vector3(1, 0.035, 0.035)
-	arm.mesh = am
-	arm.material_override = _mat(Color(0.45, 0.45, 0.47), 0.5, 0.4)
-	rb.add_child(arm)
-	w["arm"] = arm
-	var fe := MeshInstance3D.new()
-	var fm := CylinderMesh.new()
-	fm.top_radius = 0.018
-	fm.bottom_radius = 0.018
-	fm.height = 1.0
-	fm.radial_segments = 8
-	fe.mesh = fm
-	fe.material_override = _mat(Color(0.85, 0.75, 0.15), 0.6)
-	rb.add_child(fe)
-	w["feder"] = fe
+	BILD.rad(self, rb, i)
 
 
 func _bild_kopf(rb: RigidBody3D) -> void:
@@ -1516,55 +1455,10 @@ func _bild_raeder() -> void:
 		k.position = m
 		(w["lenk"] as Node3D).rotation = Vector3(0, float(w["phi"]), 0)
 		(w["dreh"] as Node3D).rotation = Vector3(0, 0, -float(w["spin"]))
-		var arm: MeshInstance3D = w["arm"]
-		if arm != null:                                  # Quad: swing arm from the body side to the hub, spring on top
-			var s := float(w["s"])
-			var rm := rumpf_mass()
-			var piv := Vector3(float(w["x"]) - signf(float(w["x"])) * minf(0.22, float(bp["radstand"]) * 0.3), oben.y + 0.02, s * rm.z * 0.5)
-			var hub := Vector3(m.x, m.y, s * (float(bp["spur"]) * 0.5 - rad_b() * 0.5 - 0.01))
-			var dv := hub - piv
-			var ln := dv.length()
-			if ln > 0.01:
-				var bx := dv / ln
-				var by := Vector3.UP.cross(bx).cross(bx).normalized() * -1.0
-				var bz := bx.cross(by).normalized()
-				arm.transform = Transform3D(Basis(bx * ln, by, bz), (piv + hub) * 0.5)
-			var fe: MeshInstance3D = w["feder"]
-			var unten := piv.lerp(hub, 0.6) + Vector3(0, 0.02, 0)
-			var o2 := Vector3(unten.x - signf(float(w["x"])) * 0.02, RUMPF_H * 0.5 + 0.04, s * rm.z * 0.42)
-			var fd := o2 - unten
-			var fl := fd.length()
-			if fl > 0.01:
-				var yb := fd / fl
-				var xb := yb.cross(Vector3.BACK if absf(yb.z) < 0.9 else Vector3.RIGHT).normalized()
-				var zb := xb.cross(yb).normalized()
-				fe.transform = Transform3D(Basis(xb, yb * fl, zb), (o2 + unten) * 0.5)
+		if w["arm"] != null:                             # Quad: swing arm and spring follow the wheel
+			BILD.quad_rad(self, w, m)
 	if tab["wippen"]:
-		_bild_wippen()
-
-
-func _bild_wippen() -> void:
-	"""Mover: Hauptwippen und Bogies als Balken (aus den Winkeln von jetzt)"""
-	if chassis == null:
-		return
-	for s in [-1, 1]:
-		var name_r := "wippe_%d" % s
-		var name_b := "bogie_%d" % s
-		var g := _wippen_geo(s)
-		var rho := wippe * (1.0 if s < 0 else -1.0)
-		var be: float = bogie[0 if s < 0 else 1]
-		var piv: Vector2 = g["piv"]
-		var front: Vector2 = piv + _dreh(g["f"], rho)
-		var bpv: Vector2 = piv + _dreh(g["b"], rho)
-		var mid: Vector2 = bpv + _dreh(g["m"], rho + be)
-		var rear: Vector2 = bpv + _dreh(g["h"], rho + be)
-		var z: float = s * (float(bp["spur"]) * 0.5 - rad_b() * 0.5 - 0.035)
-		var fw := float(bp["federweg"]) * (1.0 - RUHE_ANTEIL)
-		_balken(name_r + "a", Vector3(front.x, front.y + fw, z), Vector3(piv.x, piv.y, z), 0.04)
-		_balken(name_r + "b", Vector3(piv.x, piv.y, z), Vector3(bpv.x, bpv.y, z), 0.04)
-		_balken(name_b + "a", Vector3(mid.x, mid.y + fw, z), Vector3(bpv.x, bpv.y, z), 0.035)
-		_balken(name_b + "b", Vector3(bpv.x, bpv.y, z), Vector3(rear.x, rear.y + fw, z), 0.035)
-		_balken(name_r + "c", Vector3(piv.x, piv.y, z), Vector3(piv.x, piv.y, s * rumpf_mass().z * 0.5), 0.03)
+		BILD.wippen_stellen(self)
 
 
 func _balken(nm: String, a: Vector3, b: Vector3, dick: float) -> void:

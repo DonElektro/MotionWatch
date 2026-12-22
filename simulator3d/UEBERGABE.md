@@ -17,6 +17,13 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **Fehler von 3.116.0 behoben:** am PC lenkte in der Höhle **keine** Taste und kein Stick den Roboter (auch Laufroboter): mit dem ausgeblendeten grünen Stick schrieb `rover_pad.gd` den Befehl der Figur nicht mehr. `hoehle_labor.gd _befehl()` fragt jetzt direkt.
 - Test: `werkzeuge/roboter_fahrzeug_steuerung_test.gd`; dazu Controller-Prüfungen in `roboter_fahrzeug_hoehle_test.gd`.
 
+### Aussehen (Stil «Expedition», Vorlage Skizze 2)
+
+- **Datei:** `scripts/roboter_fahrzeug_form.gd` (neu, im Export «labor»), nur Bild. Masse der Skizze in `FORM`, gemeinsame Zahlen in `masse()`. Test `roboter_fahrzeug_aussehen_test.gd` (Physik = 3.124.0 mit festen Sollwerten, nichts ragt durch ein Rad, Kopf-Kamera frei, Grenzwerte), Bilder `roboter_fahrzeug_aussehen_bilder.gd` («seite» im Massstab der Skizze).
+- **Netze:** was sich zusammen bewegt, ist ein Netz mit zwei Materialien und Farben in den Punkten (Lite: ein Material).
+- **Platz der Räder:** bei der Allradlenkung schlagen alle Räder bis 90° ein. Darum ist die Karosserie neben den Rädern schmal (Kollision unverändert der alte Kasten), Schwingen und Wippen enden innen vor dem Schwenkkreis, und ein **Bügel** führt über den Reifen zum Lenkzapfen (nicht in der Skizze). Kotflügel hängen am Radträger (federn und lenken mit).
+- **Grenzwerte:** bei sehr schmaler Spur oder sehr grossen Rädern (`masse()["platz"]` = false) reicht der Platz nur für gerade Räder; bei kurzem Radstand mit grossen Rädern überlappen sich die Räder des Movers schon selbst (wie vorher).
+
 ## NEU 3.124.0 (wip-gfx-camping2, 22.12.2026): Grafik «Campingplatz» Paket 1 + 2
 
 Wohnwagen, Firstzelt, Velo, Kleinteile, Boden, kurzes Gras, Berge in der Szene «camping»; Wohnwagen, Velo, Fahne, Wäsche und Wohnwagen der Nachbarn in allen Szenen. Worauf andere Arbeiten achten müssen (Gras-Shader, Netze, `flat_nodes`): `docs/UEBERGABE_campingplatz_grafik.md`. Test `camping_schoen_test.gd`, `camping_schoen_welten_test.gd`, Bilder `camping_bilder.gd`, `camping_welten_bilder.gd`.
