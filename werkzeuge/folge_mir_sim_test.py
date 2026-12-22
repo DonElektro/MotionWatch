@@ -152,6 +152,7 @@ def main():
         path = [list(p_) for p_ in var]
         r = S.ctl({"action": "folge_test", "do": "gehe", "pts": path, "v": 1.1})
         ok(r.get("ok"), f"die Figur geht los ({r.get('error', '')})")
+        vor = float((S.state(0, 0).get("mover_pose") or {}).get("vmax") or 0)     # the top speed without «Folge mir» (the figure walks = exploring)
         kern = FmKern(dist=3.0, warn=15.0, vmax=1.4, others="slow", strict=True)   # strict wie im Betrieb: fehlende Felder = Halt
         log = []
         run(150, kern, log=log, stop_when=lambda e: e["done"] and e["st"] == "wait")
@@ -179,12 +180,14 @@ def main():
     vm = [float(e["mp"].get("vmax") or 0) for e in log[5:]]
     ok(vm and abs(max(vm) - 1.4) < 0.02 and abs(min(vm) - 1.4) < 0.02, f"der Simulator fährt mit dem Tempo von «Folge mir» (vmax {min(vm) if vm else '?'} … {max(vm) if vm else '?'}), obwohl der Mover auf 0,8 m/s steht")
     odo = [(e["t"], float(e["mp"].get("odo") or 0)) for e in log]
-    vmax_ist = max(((b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(odo, odo[20:]) if b[0] - a[0] > 1.0), default=0.0)
-    ok(vmax_ist <= 1.55, f"gemessen über je ~2 s: nie schneller als Schritttempo ({vmax_ist:.2f} m/s)")
+    # (the simulator without a picture saves frames: the metres come in jumps - so over ~8 s, not over 2 s)
+    vmax_ist = max(((b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(odo, odo[80:]) if b[0] - a[0] > 6.0), default=0.0)
+    ok(0.3 < vmax_ist <= 1.5, f"gemessen im Simulator über je ~8 s: nie schneller als Schritttempo ({vmax_ist:.2f} m/s)")
     rep = S.state(0, 0, {"on": False})
     time.sleep(0.3)
     rep = S.state(0, 0, {"on": False})
-    ok(abs(float((rep.get("mover_pose") or {}).get("vmax") or 0) - 0.8) < 0.02, "ohne «Folge mir»: wieder das eingestellte Tempo (0,8 m/s)")
+    nach = float((rep.get("mover_pose") or {}).get("vmax") or 0)
+    ok(abs(nach - vor) < 0.02, f"ohne «Folge mir»: wieder das Tempo von vorher ({vor} m/s vorher, {nach} m/s danach; solange die Figur geht, gilt das Erkunden-Tempo)")
 
     def weiter(m):
         """from where you stand m metres further in the direction of your last leg"""
@@ -267,9 +270,11 @@ def main():
     ns["MOVERCTL"] = ns["MoverControl"]()
     ns["SimLink"]()
     t0 = time.time()
-    while time.time() - t0 < 60 and not (ns["SIM"].get("ok") and ns["MOVER"].get("avail") and ns["SIM"].get("mover_pose")):
+    # (the test itself steered the simulator until now: it gives the lead to this MoveEye after 4 s of silence - main.gd _mw_lead;
+    #  «Folge mir» does not start while another MoveEye steers)
+    while time.time() - t0 < 60 and not (ns["SIM"].get("ok") and ns["MOVER"].get("avail") and ns["SIM"].get("mover_pose") and not ns["SIM"].get("follower")):
         time.sleep(0.3)
-    ok(ns["MOVER"].get("avail"), f"MoveEye ist mit dem Simulator verbunden und kennt den Mover ({ns['SIM'].get('msg')})")
+    ok(ns["MOVER"].get("avail") and not ns["SIM"].get("follower"), f"MoveEye ist mit dem Simulator verbunden, steuert ihn und kennt den Mover ({ns['SIM'].get('msg')})")
     way = [list(p_) for p_ in VARIANTEN[vi][:3]]
     S.ctl({"action": "folge_test", "do": "gehe", "pts": way, "v": 1.0})
     st, err = ns["fm_start"]("Test")
