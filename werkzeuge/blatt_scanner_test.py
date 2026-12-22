@@ -524,6 +524,16 @@ def browser_teil(base, api, cl, bilder, img):
             ok(r[0] >= 32 and r[1] >= 32 and r[2], "%s: Scan-Knopf im Live-Bild sichtbar und frei %s" % (name, r))
             pg.screenshot(path=os.path.join(bilder, "live_%s.png" % name))
             n0 = len(cl.reqs)
+            if name == "handy":                                   # wide-angle and thermal camera: more buttons on a small picture
+                pg.evaluate("() => { const tb = document.getElementById('lv-tools'); for (let i = 0; i < 2; i++) { const b = document.createElement('button'); b.className = 'tst'; b.textContent = 'x'; tb.appendChild(b); } mwLupe.fit(); }")
+                pg.wait_for_timeout(300); pg.locator("#qsw").scroll_into_view_if_needed()
+                pg.wait_for_function("() => { const q = document.getElementById('qs-blatt'); return q && !q.classList.contains('na'); }", timeout=40000)
+                r = pg.evaluate("() => { const q = document.getElementById('qs-blatt'), b = [...document.querySelectorAll('#lv-tools button')].filter(x => x.getClientRects().length); "
+                                "return [getComputedStyle(document.getElementById('lv-b-blatt')).display, new Set(b.map(x => Math.round(x.getBoundingClientRect().left))).size, q.textContent]; }")
+                ok(r[0] == "none" and r[1] <= 2 and "Blatt scannen" in r[2], "handy: zu viele Knöpfe im kleinen Bild -> Schnellschalter unter dem Bild, höchstens zwei Spalten (%s)" % r)
+                pg.evaluate("() => document.getElementById('qs-blatt').click()"); pg.wait_for_selector("#blt-photo .blt-c", timeout=40000)
+                pg.click(".fx-win .fx-x"); pg.wait_for_function("() => !document.querySelector('.blt')", timeout=8000)
+                pg.evaluate("() => { document.querySelectorAll('#lv-tools .tst').forEach(x => x.remove()); mwLupe.fit(); }")
             pg.evaluate("() => document.getElementById('lv-b-blatt').click()")
             pg.wait_for_selector("#blt-photo .blt-c", timeout=40000); pg.wait_for_timeout(1200)
             pg.screenshot(path=os.path.join(bilder, "ecken_%s.png" % name))

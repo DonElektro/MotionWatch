@@ -913,17 +913,19 @@ LUPE_JS = r"""
     const tb = document.getElementById("lv-tools"); if (!tb || getComputedStyle(tb).position === "fixed") return;
     const w = tb.parentNode; if (!w || !w.getBoundingClientRect) return;
     const wr = w.getBoundingClientRect(), top = tb.offsetTop || 8, W = w.clientWidth, H = w.clientHeight || 200;
-    const n = [...tb.children].filter(vis).length;
-    const wrap = n > 0 && n * 38 + Math.max(0, n - 1) * 6 > (W - 16) / 2;       // one row of 38 px in the right half?
-    tb.classList.toggle("lvt-wrap", wrap);
-    let mw = "";
-    if (wrap) {
-      let lim = H - 8;                                    // above the joystick and the tags at the bottom on the right side
-      document.querySelectorAll("#lv-joy, .vtag").forEach(e => { if (!vis(e) || !w.contains(e)) return; const r = e.getBoundingClientRect();
-        if (r.right - wr.left > W - 8 - 2 * 38 && r.top - wr.top > top) lim = Math.min(lim, r.top - wr.top - 6); });
-      const rows = Math.max(1, Math.floor((lim - top + 4) / 38)), cols = Math.max(1, Math.ceil(n / rows));
-      mw = Math.min(W - 16, cols * 38) + "px";
+    const opt = tb.querySelector(":scope > [data-opt]");   // a button that may leave the picture (📄 scan a sheet: then a quick switch)
+    let n = [...tb.children].filter(e => e !== opt && vis(e)).length;
+    const wraps = k => k > 0 && k * 38 + Math.max(0, k - 1) * 6 > (W - 16) / 2;       // one row of 38 px in the right half?
+    let lim = H - 8;                                      // above the joystick and the tags at the bottom on the right side
+    document.querySelectorAll("#lv-joy, .vtag").forEach(e => { if (!vis(e) || !w.contains(e)) return; const r = e.getBoundingClientRect();
+      if (r.right - wr.left > W - 8 - 2 * 38 && r.top - wr.top > top) lim = Math.min(lim, r.top - wr.top - 6); });
+    const rows = Math.max(1, Math.floor((lim - top + 4) / 38)), cols = k => Math.max(1, Math.ceil(k / rows));
+    if (opt) {                                            // never a further column because of it once there are two
+      const off = wraps(n + 1) && cols(n + 1) > 2 && cols(n + 1) > cols(n), d = off ? "none" : "";
+      if (opt.style.display !== d) opt.style.display = d; if (!off) n++;
     }
+    const wrap = wraps(n), mw = wrap ? Math.min(W - 16, cols(n) * 38) + "px" : "";
+    tb.classList.toggle("lvt-wrap", wrap);
     if (tb.style.maxWidth !== mw) tb.style.maxWidth = mw;
   }
   function tools() {

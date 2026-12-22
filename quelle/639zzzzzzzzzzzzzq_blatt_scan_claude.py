@@ -588,11 +588,15 @@ BLATT_LADEN_JS = r"""<script>
     if (!document.getElementById("video") || document.body.dataset.tab !== "live") return;                 // only the page with the live picture
     const tb = document.getElementById("lv-tools"); if (!tb) { if (n++ < 60) setTimeout(btn, 400); return; }
     if (document.getElementById("lv-b-blatt")) return;
-    const b = document.createElement("button"); b.type = "button"; b.id = "lv-b-blatt"; b.title = t("Scan a sheet"); b.setAttribute("aria-label", b.title);
+    const b = document.createElement("button"); b.type = "button"; b.id = "lv-b-blatt"; b.dataset.opt = "1"; b.title = t("Scan a sheet"); b.setAttribute("aria-label", b.title);
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9h8M8 12h8M8 15h5"/></svg>';
     b.onclick = e => { e.stopPropagation(); open({ret: b}); }; b.addEventListener("dblclick", e => e.stopPropagation());
     tb.insertBefore(b, document.getElementById("lv-b-view") || null);
     if (window.mwLupe && mwLupe.fit) mwLupe.fit();
+    // a small picture with many buttons (phone with wide-angle and thermal camera): 639zzzl fitTools takes the button off the picture
+    // (never a third column) - then it is a quick switch below the picture («… more») instead
+    try { if (typeof QS !== "undefined" && Array.isArray(QS) && !QS.some(q => q.id === "blatt")) QS.push({id: "blatt", ic: "📄", lb: t("Scan a sheet"), raw: true, tip: t("Scan a sheet"),
+      on: () => false, has: () => b.style.display === "none", go: () => { open({}); return Promise.resolve({ok: true}); }}); } catch (e) {}
     if (/[?&]blatt=1/.test(location.search)) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} open({ret: b}); }
   })();
 })();
@@ -607,8 +611,8 @@ BLATT_JS = r"""// 639zzzzzzzzzzzzzq «📄 Blatt-Scanner»: photo -> corners (dr
   const LENS = 132, ZOOM = 4, GAP = 38;                        // px: the window, how much bigger than on the page, distance from the finger
   const SIDE = "(max-height:520px) and (min-width:600px)";
   const CSS = ".blt{display:flex;flex-direction:column;gap:10px;align-items:center;padding:4px 0 8px;-webkit-user-select:none;user-select:none;color:var(--txt,#e6ebf4)}" +
-    ".blt.own{position:fixed;inset:0;z-index:300;background:var(--bg,#0a0e14);overflow:auto;padding:8px 14px calc(14px + env(safe-area-inset-bottom,0px))}" +
-    ".blt.lvl{position:fixed;inset:0;z-index:300;background:var(--bg,#0a0e14);overflow:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px))}" +
+    ".blt.blt-own{position:fixed;inset:0;z-index:300;background:var(--bg,#0a0e14);overflow:auto;padding:8px 14px calc(14px + env(safe-area-inset-bottom,0px))}" +
+    ".blt.blt-lvl{position:fixed;inset:0;z-index:300;background:var(--bg,#0a0e14);overflow:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px))}" +
     ".blt-bar{display:flex;align-items:center;gap:10px;width:100%;min-height:48px}.blt-bar b{flex:1;font-size:17px}.blt-bar button{width:44px;height:44px;border-radius:50%;padding:0}" +
     ".blt-h{width:100%;max-width:760px;font-size:15px;line-height:1.35;text-align:center;min-height:20px;overflow-wrap:anywhere}.blt-h.warn{color:#ffb74d;font-weight:600}.blt-h.err{color:#ff8a80;font-weight:600}" +
     ".blt-st{position:relative;flex:none;touch-action:none;-webkit-touch-callout:none;background:#000;border-radius:8px}.blt-st.pan{touch-action:pan-y}" +
@@ -647,17 +651,17 @@ BLATT_JS = r"""// 639zzzzzzzzzzzzzq «📄 Blatt-Scanner»: photo -> corners (dr
     const closed = () => { if (S.dead) return; S.dead = true; CUR = null; clearTimeout(S.tm); float(false); removeEventListener("resize", relay); removeEventListener("keydown", esc, true);
       if (S.job) api({action: "stop", job: S.job});
       if (S.s && !S.keep && !S.o.cx) api({action: "drop", id: S.s.id});              // a scan of the chat stays for its card (10 minutes)
-      if (root && root.isConnected && (root.classList.contains("own") || root.classList.contains("lvl"))) root.remove(); };
+      if (root && root.isConnected && (root.classList.contains("blt-own") || root.classList.contains("blt-lvl"))) root.remove(); };
     const close = () => { const sh = shell; closed(); if (sh && sh.close) { try { sh.close(); } catch (e) {} } };
-    const esc = e => { if (e.key === "Escape" && root.classList.contains("own")) { e.preventDefault(); e.stopPropagation(); close(); } };
+    const esc = e => { if (e.key === "Escape" && root.classList.contains("blt-own")) { e.preventDefault(); e.stopPropagation(); close(); } };
     try { shell = F && !F.frame ? F.panel({ic: "📄", title: title, ret: o.ret, back: closed}) : null; } catch (e) { shell = null; }
     if (shell && shell.body) { root = E("div", "blt"); shell.body.appendChild(root); }
     else {
-      root = E("div", "blt lvl"); document.body.appendChild(root);
+      root = E("div", "blt blt-lvl"); document.body.appendChild(root);
       try { shell = F && F.frame ? F.level(root, {ic: "📄", title: title, back: closed}) : null; } catch (e) { shell = null; }
-      if (!shell) { root.className = "blt own"; }
+      if (!shell) { root.className = "blt blt-own"; }
     }
-    const head = root.classList.contains("own") ? E("div", "blt-bar") : null;
+    const head = root.classList.contains("blt-own") ? E("div", "blt-bar") : null;
     if (head) { const x = E("button", "sec", "✕"); x.type = "button"; x.setAttribute("aria-label", t("Close")); x.title = t("Close"); x.onclick = close; head.append(E("span", "", "📄"), E("b", "", title), x); }
     const btn = (cls, txt, fn, id) => { const b = E("button", cls, txt); b.type = "button"; if (id) b.id = id; b.onclick = fn; return b; };
     function paint(...kids) { root.replaceChildren(...(head ? [head] : []), ...kids); }
@@ -667,7 +671,7 @@ BLATT_JS = r"""// 639zzzzzzzzzzzzzq «📄 Blatt-Scanner»: photo -> corners (dr
     addEventListener("resize", relay); addEventListener("keydown", esc, true);
     function size(w, h, below) {                               // the picture as big as it fits with the buttons below (phone sideways: beside)
       if (matchMedia(SIDE).matches) { const k = Math.min((root.clientWidth - 28) * .6 / w, Math.max(200, innerHeight - (head ? 78 : 88)) / h); ST.style.width = Math.round(w * k) + "px"; ST.style.height = Math.round(h * k) + "px"; return; }
-      const mw = Math.min(root.clientWidth - (shell && root.classList.contains("lvl") || head ? 28 : 0), 1100), top = 110 + below, mh = Math.max(innerHeight < 520 ? 170 : 240, innerHeight - top), k = Math.min(mw / w, mh / h);
+      const mw = Math.min(root.clientWidth - (shell && root.classList.contains("blt-lvl") || head ? 28 : 0), 1100), top = 110 + below, mh = Math.max(innerHeight < 520 ? 170 : 240, innerHeight - top), k = Math.min(mw / w, mh / h);
       ST.style.width = Math.round(w * k) + "px"; ST.style.height = Math.round(h * k) + "px"; }
     // ---- 1 the photo
     async function shoot() {
