@@ -62,6 +62,20 @@ func _run() -> void:
 	for f in ["res://scripts/roboter_ki_lernen.gd", "res://schrift/symbole.ttf"]:   # (nur mit load() geholt)
 		if not files.has(f):
 			return _fail("Vorlage «Roboter-Labor Web»: %s fehlt" % f)
+	# Fahrzeuge (Quad, Mover): der MoveEye-Kopf auf dem Mast als echtes Modell (Gehäuse v7 grob, 0.9 MB) statt eines Kastens -
+	# das Skript und seine drei Dateien müssen im Paket sein (roboter_fahrzeug_modell.gd lädt sie nur, wenn sie da sind)
+	if not files.has("res://scripts/gehaeuse.gd"):
+		return _fail("Vorlage «Roboter-Labor Web»: gehaeuse.gd fehlt (Kopf der Fahrzeuge wäre nur ein Kasten)")
+	var cfg2 := FileAccess.get_file_as_string("res://export_presets.cfg")
+	var ab := cfg2.find("name=\"Roboter-Labor Web\"")
+	var filt := cfg2.substr(ab, cfg2.find("[preset.4.options]", ab) - ab)
+	for f in ["inhalte/gehaeuse/geraet_v7.json", "inhalte/gehaeuse/gehaeuse_v7_beta_modell.json", "inhalte/gehaeuse/gehaeuse_v7_lite.glb"]:
+		if filt.find(f) < 0 or not FileAccess.file_exists("res://" + f):
+			return _fail("Vorlage «Roboter-Labor Web»: %s fehlt im include_filter (Kopf der Fahrzeuge)" % f)
+	var GEH = load("res://scripts/gehaeuse.gd")
+	var g7: Dictionary = GEH.geraet()
+	if g7.is_empty() or str(g7["grob"]["datei"]) != "gehaeuse_v7_lite.glb" or GEH.modell7().is_empty() or GEH.load_v7(str(g7["grob"]["datei"]), g7).is_empty():
+		return _fail("Gehäuse v7 grob lässt sich nicht mit genau den Dateien des Pakets laden")
 	if files.has("res://scripts/main.gd") or _preloads("res://scripts/labor_web.gd").has("res://scripts/main.gd"):
 		return _fail("die Labor-Seite darf main.gd (die ganze Welt) nicht mitnehmen")
 	if str(ProjectSettings.get_setting("application/run/main_scene.labor", "")) != "res://labor.tscn":
