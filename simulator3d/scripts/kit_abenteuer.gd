@@ -860,7 +860,7 @@ func _ueber_da(u: Array) -> bool:
 		return false
 	if u.size() > 3:
 		var w: Vector3 = par.welt(float(u[0]), float(u[1]))
-		return absf(figur.pos().y - w.y) < float(u[3])
+		return absf(figur.pos().y - float(main.ground_y(w.x, w.z))) < float(u[3])
 	return true
 
 
