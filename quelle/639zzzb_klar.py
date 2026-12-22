@@ -95,7 +95,8 @@ MORE_REST = ("other", "More topics")                       # the place of entrie
 # ---- «Unterwegs»: the order (Besitzer 20.12.2026) -------------------------------------------------------------------------------------
 # ab Werk; a key = the address of the entry (href without # / ?) or else its id. CFG «more_travel_order» = the order the administrator
 # set (one per device, the same for everyone; [] = ab Werk). Keys it does not know (entries that are new later) come at the end.
-UNTERWEGS_ORDER = ("/tausch", "/karte", "/wetter", "/claude", "/radio", "/build", "/almanach", "/morse", "/wandern/video")
+UNTERWEGS_ORDER = ("/tausch", "/karte", "/wetter", "/claude", "/radio", "/build", "/almanach", "/morse", "/wandern/video",
+                   "/folge")                            # 22.12.2026: «🎒 Folge mir», new = at the end
 CFG.setdefault("more_travel_order", [])
 if "FACTORY_CFG" in globals():
     FACTORY_CFG.setdefault("more_travel_order", [])        # 636 took its copy before this part

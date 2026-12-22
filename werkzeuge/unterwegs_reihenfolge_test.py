@@ -33,7 +33,7 @@ REPO = os.path.dirname(HIER)
 PASSWORT = "Uw-" + base64.b16encode(os.urandom(5)).decode().lower()
 GAST_PW = "Gast-" + base64.b16encode(os.urandom(4)).decode().lower()
 FEHLER = []
-AB_WERK = ["/tausch", "/karte", "/wetter", "/claude", "/radio", "/build", "/almanach", "/morse", "/wandern/video"]
+AB_WERK = ["/tausch", "/karte", "/wetter", "/claude", "/radio", "/build", "/almanach", "/morse", "/wandern/video", "/folge"]   # /folge: 22.12.2026 «🎒 Folge mir», neu = ans Ende (Entscheid 20.12.2026)
 R, F, P = "\U0001F392", "\U0001F4C1", "\U0001F4CB"     # 🎒 Rucksack, 📁 Ordner (alt), 📋 Packlisten
 
 
@@ -214,7 +214,7 @@ def teil_browser(datei, port, bilder):
             pg.click("#mo-done")
             ok_ = warte(lambda: pg.locator("#mo-bar").is_hidden(), 8)
             srv = req("/api/more/order")[1]
-            soll = ["/radio", "/tausch", "/karte", "/wetter", "/claude", "/almanach", "/build", "/morse", "/wandern/video"]
+            soll = ["/radio", "/tausch", "/karte", "/wetter", "/claude", "/almanach", "/build", "/morse", "/wandern/video", "/folge"]
             pruef(bool(ok_) and up_off and neu == [k for k in soll if k in ks] and [k for k in srv.get("order") or [] if k in ks] == neu
                   and srv.get("factory") is False, "↑ ↓ + «Fertig»: gespeichert %s (Server %s)" % (neu, srv.get("order")))
             pruef(neu.index("/karte") < neu.index("/wetter") < neu.index("/claude"), "ausgeblendet («Wetter») behält seinen Platz: %s" % neu)

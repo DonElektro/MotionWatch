@@ -741,6 +741,8 @@ TOGGLES.extend([
 ])
 for _k in ("fm_others", "fm_vehicle"):
     TEXT_SPECS[_k] = ("enum", _k)
+if "mz_fill_sub" in globals():
+    mz_fill_sub()                                                   # the sub-section «Folge mir ▸» for the new settings (639zzzzzzzzz)
 
 
 def _tcp_639zzzzzzzzzzzzzzf(key):
