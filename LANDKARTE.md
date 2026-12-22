@@ -5224,7 +5224,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `release_skript_test.py` – Test für werkzeuge/release.py (Veröffentlichen nur über das Release-Skript, Besitzer 09.12.2026 17:30) – ohne Netz.
 - `roboter23_test.gd` – Test «Roboter-Labor, 3 und 2 Segmente» (Besitzer 28.11.2026 14:40): 6 bzw. 4 Beine, gleiche Masse wie der 8er. Ohne Bild.
 - `roboter4_test.gd` – Test «Roboter-Labor, 4 Segmente» (Besitzer 22.11.2026 21:33): die zweite Variante neben der mit 8 Segmenten. Ohne Bild.
-- `roboter_fahrzeug_bilder.gd` – Bilder der Fahrzeuge im Roboter-Labor (Quad, Mover; Besitzer 21.12.2026 Nr. 46) und Bilder / s - mit Bild (Xvfb):
+- `roboter_fahrzeug_bilder.gd` – Bilder der Fahrzeuge im Roboter-Labor (Quad, Mover; Besitzer 21.12.2026 Nr. 46) und Rechenzeit je Bild - mit Bild (Xvfb), nur
 - `roboter_fahrzeug_hoehle_test.gd` – Test «Fahrzeuge aus der Höhle hinaus» (Besitzer 21.12.2026 Nr. 46): Quad und Mover fahren in der geheimen Höhle im Bergtal
 - `roboter_fahrzeug_test.gd` – Test «Roboter-Labor, Fahrzeuge» (Besitzer 21.12.2026 Nr. 46): Quad (4 Räder, Einzelradfederung) und Mover als Modell
 - `roboter_feedback_test.gd` – Test «Feedback im Roboter-Labor» (Besitzer 29.11.2026, roboter_feedback.gd): die eigene Labor-Seite (labor.tscn) mit dem

@@ -24,6 +24,17 @@ const LENK_TEXT := {"panzer": "Räder links und rechts verschieden schnell – d
 const ORTE := [["fels", "Fels"], ["schlamm", "Schlamm"], ["schnee", "Schnee"], ["gras", "Gras"], ["kies", "Kies"], ["hang", "Hang (unten)"],
 		["hang_quer", "Quer am Hang"]]
 
+# Anleitung der Fahrzeuge (Gruppe «Fahren», eingeklappt) - jede Zeile ein Text in 5 Sprachen
+const ANLEITUNG := [
+	"Quad: 4 Räder, jedes einzeln gefedert. Mover: 6 Räder an Wippen (wie ein Mars-Rover), er steigt über höhere Stufen. Beide tragen den MoveEye-Kopf auf dem Mast.",
+	"Lenkung: Panzerlenkung dreht an Ort; «wie ein Auto» lenkt mit den Vorderrädern (der Regler «Lenkwinkel» gilt für die Mitte der Achse, das kurveninnere Rad schlägt mehr ein); Allradlenkung fährt auch seitwärts.",
+	"Antrieb: Allrad oder nur Heck (2WD, wie ein Modellauto). Die Schlupfregelung vergleicht nur Raddrehzahl und Tempo – den Boden kennt sie nicht.",
+	"Gelände: Fels mit Stufen 10 und 20 cm, Schlamm, Schnee, Gras, Kies und ein Hang von 5 bis 45°. Jeder Boden hat seine eigene Haftung, seinen Rollwiderstand und sein Einsinken.",
+	"Am Hang: ohne Fahrbefehl hält die Bremse. Das Fahrzeug steht, solange die Haftung reicht (Fels bis etwa 42°, Gras 37°, Schnee 19°) – darüber rutscht es.",
+	"Messen: Die Kipp-Reserve sagt, wie viele Grad bis zum Kippen über die nächste Radkante fehlen (Warnung unter 10°). Dazu Last und Schlupf je Rad, Leistung und Strom – ein Motor, der am Hang hält, zieht Strom.",
+	"Bauen: Grösse, Massen, Federn, Dämpfer, Motoren und Bremsen über Regler. Beim Hinstellen federt das Fahrzeug gleich richtig ein – mit weicher Feder sitzt es tiefer.",
+]
+
 var lab
 var w := {}
 
@@ -82,6 +93,13 @@ func _fahren(pg: VBoxContainer) -> void:
 	var gi := UI.small("", UI.TXT)
 	pg.add_child(gi)
 	lab._w["gang_info"] = gi
+	# the manual of the vehicles, where one drives (Regel 10: Anleitung ergänzen; 5 Sprachen über T.t)
+	var an := UI.sub_fold(pg, T.t("Anleitung: Fahrzeuge (Quad, Mover)"), false)
+	for zeile in ANLEITUNG:
+		var al := UI.small("· " + T.t(zeile), UI.TXT)
+		al.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		an.add_child(al)
+	w["anleitung"] = an
 
 
 func _steuerung(pg: VBoxContainer) -> void:

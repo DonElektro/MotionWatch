@@ -5271,6 +5271,12 @@
   "rm": "Tar il crutsch: acziun = taccar en. Lura tar la ur: acziun = raiver si.",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
  },
+ "Am Hang: ohne Fahrbefehl hält die Bremse. Das Fahrzeug steht, solange die Haftung reicht (Fels bis etwa 42°, Gras 37°, Schnee 19°) – darüber rutscht es.": {
+  "en": "On the slope: without a drive command the brake holds. The vehicle stands as long as the grip is enough (rock up to about 42°, grass 37°, snow 19°) – above that it slides.",
+  "fr": "Dans la pente : sans commande, le frein tient. Le véhicule reste en place tant que l’adhérence suffit (roche jusqu’à environ 42°, herbe 37°, neige 19°) – au-delà il glisse.",
+  "it": "Sul pendio: senza comando tiene il freno. Il veicolo resta fermo finché l’aderenza basta (roccia fino a circa 42°, erba 37°, neve 19°) – oltre scivola.",
+  "rm": "Sin la spunda: senza cumond tegna il frain. Il vehichel stat airi uschè ditg che l’aderenza tanscha (grip fin circa 42°, pastg 37°, naiv 19°) – sur quai sglischa el."
+ },
  "Am Höhenweg West rastet ein Wanderer bei einer Felsplatte. Über ihm kreist etwas Grosses.": {
   "en": "On the western high trail a hiker rests by a rock slab. Something big is circling above him.",
   "fr": "Sur le sentier d'altitude ouest, un randonneur se repose près d'une dalle. Au-dessus de lui tourne quelque chose de grand.",
@@ -5944,6 +5950,12 @@
   "it": "Istruzioni, distinta e file di stampa: MoveEye → Altro → «Custodia e costruzione» (hardware/gehaeuse/ nel repository).",
   "rm": "Instrucziun, glista da material e datotecas da stampa: MoveEye → Dapli → «Chascha e construcziun» (hardware/gehaeuse/ en il repositori)."
  },
+ "Anleitung: Fahrzeuge (Quad, Mover)": {
+  "en": "Manual: vehicles (Quad, Mover)",
+  "fr": "Mode d’emploi : véhicules (Quad, Mover)",
+  "it": "Istruzioni: veicoli (Quad, Mover)",
+  "rm": "Instrucziun: vehichels (Quad, Mover)"
+ },
  "Anna wartet auf einen Laib Käse für die Hütte. Nimmst du ihn mit, wenn du sie siehst?": {
   "en": "Anna is waiting for a wheel of cheese for the hut. Will you take it along when you see her?",
   "fr": "Anna attend une meule de fromage pour la cabane. Tu la prends pour elle si tu la vois ?",
@@ -6105,6 +6117,12 @@
   "fr": "Transmission",
   "it": "Trazione",
   "rm": "Tracziun"
+ },
+ "Antrieb: Allrad oder nur Heck (2WD, wie ein Modellauto). Die Schlupfregelung vergleicht nur Raddrehzahl und Tempo – den Boden kennt sie nicht.": {
+  "en": "Drive: all wheels or rear only (2WD, like a model car). Traction control only compares wheel speed and vehicle speed – it does not know the ground.",
+  "fr": "Traction : toutes les roues ou seulement l’arrière (2WD, comme une voiture modèle réduit). L’antipatinage ne compare que la vitesse des roues et celle du véhicule – il ne connaît pas le sol.",
+  "it": "Trazione: integrale o solo posteriore (2WD, come un automodello). Il controllo di trazione confronta solo i giri delle ruote e la velocità – non conosce il terreno.",
+  "rm": "Propulsiun: tut las rodas u mo davos (2WD, sco in auto da model). La regulaziun da sglischar cumpareglia mo las rotaziuns da las rodas ed il tempo – il terren n’enconuscha ella betg."
  },
  "Antwort": {
   "en": "Answer",
@@ -7584,6 +7602,12 @@
   "fr": "Construire – boîtier v7 bêta (non testé)",
   "it": "Costruire – custodia v7 beta (non testata)",
   "rm": "Construir – chascha v7 beta (betg testada)"
+ },
+ "Bauen: Grösse, Massen, Federn, Dämpfer, Motoren und Bremsen über Regler. Beim Hinstellen federt das Fahrzeug gleich richtig ein – mit weicher Feder sitzt es tiefer.": {
+  "en": "Building: size, masses, springs, dampers, motors and brakes with sliders. When placed, the vehicle settles on its springs right away – with a soft spring it sits lower.",
+  "fr": "Construire : taille, masses, ressorts, amortisseurs, moteurs et freins par réglages. Une fois posé, le véhicule s’enfonce tout de suite correctement sur ses ressorts – avec un ressort souple il est plus bas.",
+  "it": "Costruire: dimensioni, masse, molle, ammortizzatori, motori e freni con i regolatori. Quando viene posato, il veicolo si assesta subito sulle molle – con una molla morbida sta più basso.",
+  "rm": "Construir: grondezza, massas, plimas, amortisaders, motors e frains cun reguladers. Cur ch’el vegn mess giu, sa tschenta il vehichel immediat endretg sin las plimas – cun ina plima lomma stat el pli bass."
  },
  "Bauer mäht mit dem Traktor": {
   "en": "Farmer mows with the tractor",
@@ -23169,6 +23193,12 @@
   "it": "Test del terreno: il robot parte davanti al percorso di prova e lo attraversa con l’andatura automatica (o rotola ad anello). Riuscito = l’ultimo segmento è passato. «Automatica» alza i piedi e il corpo quando non avanza.",
   "rm": "Test dal terren: il robot partescha davant la stretga da test e la traversa cun la moda da chaminar automatica (u rulla en il rintg). Reussì = l’ultim segment è passà. «Automatic» auza ils pes ed il corp, sch’el na vegn betg enavant."
  },
+ "Gelände: Fels mit Stufen 10 und 20 cm, Schlamm, Schnee, Gras, Kies und ein Hang von 5 bis 45°. Jeder Boden hat seine eigene Haftung, seinen Rollwiderstand und sein Einsinken.": {
+  "en": "Terrain: rock with steps of 10 and 20 cm, mud, snow, grass, gravel and a slope from 5 to 45°. Every ground has its own grip, rolling resistance and sinking.",
+  "fr": "Terrain : roche avec marches de 10 et 20 cm, boue, neige, herbe, gravier et une pente de 5 à 45°. Chaque sol a sa propre adhérence, sa résistance au roulement et son enfoncement.",
+  "it": "Terreno: roccia con gradini di 10 e 20 cm, fango, neve, erba, ghiaia e un pendio da 5 a 45°. Ogni fondo ha la propria aderenza, resistenza al rotolamento e affondamento.",
+  "rm": "Terren: grip cun stgalims da 10 e 20 cm, lozza, naiv, pastg, gera ed ina spunda da 5 fin 45°. Mintga terren ha sia atgna aderenza, sia resistenza da rudlar e ses sfundrar."
+ },
  "Gelände: leichte Hügel und Senken statt flachem Boden (Camping-Platz; baut die Szene neu)": {
   "en": "Terrain: gentle hills and hollows instead of flat ground (camping site; rebuilds the scene)",
   "fr": "Terrain : légères collines et creux au lieu d’un sol plat (camping ; reconstruit la scène)",
@@ -33694,6 +33724,12 @@
   "it": "Sterzo: %s",
   "rm": "Manischar: %s"
  },
+ "Lenkung: Panzerlenkung dreht an Ort; «wie ein Auto» lenkt mit den Vorderrädern (der Regler «Lenkwinkel» gilt für die Mitte der Achse, das kurveninnere Rad schlägt mehr ein); Allradlenkung fährt auch seitwärts.": {
+  "en": "Steering: skid steering turns on the spot; “like a car” steers with the front wheels (the slider “steering angle” applies to the middle of the axle, the inner wheel turns further); all-wheel steering also drives sideways.",
+  "fr": "Direction : la direction par chenilles tourne sur place ; « comme une voiture » braque les roues avant (le réglage « angle de braquage » vaut pour le milieu de l’essieu, la roue intérieure braque davantage) ; le braquage intégral roule aussi en crabe.",
+  "it": "Sterzo: lo sterzo differenziale gira sul posto; «come un’auto» sterza con le ruote anteriori (il regolatore «angolo di sterzo» vale per il centro dell’assale, la ruota interna sterza di più); lo sterzo integrale va anche di lato.",
+  "rm": "Manischar: sco in tanc sa volva el al lieu; «sco in auto» manischa cun las rodas davant (il regulader «angul da manischar» vala per il mez da l’axa, la roda interna sa volva dapli); cun tut las rodas va el er da la vart."
+ },
  "Lenkwinkel (Auto)": {
   "en": "Steering angle (car)",
   "fr": "Angle de braquage (voiture)",
@@ -36002,6 +36038,12 @@
   "fr": "Mesurer (cette méthode)",
   "it": "Misurare (questo metodo)",
   "rm": "Mesirar (questa metoda)"
+ },
+ "Messen: Die Kipp-Reserve sagt, wie viele Grad bis zum Kippen über die nächste Radkante fehlen (Warnung unter 10°). Dazu Last und Schlupf je Rad, Leistung und Strom – ein Motor, der am Hang hält, zieht Strom.": {
+  "en": "Measuring: the tip reserve tells how many degrees are left until it tips over the nearest wheel edge (warning below 10°). Plus load and slip per wheel, power and current – a motor that holds on a slope draws current.",
+  "fr": "Mesurer : la réserve de basculement indique combien de degrés il reste avant de basculer par-dessus l’arête de roues la plus proche (alerte sous 10°). En plus : charge et patinage par roue, puissance et courant – un moteur qui retient dans la pente consomme du courant.",
+  "it": "Misurare: la riserva di ribaltamento dice quanti gradi mancano al ribaltamento sopra il bordo delle ruote più vicino (avviso sotto 10°). Inoltre carico e slittamento per ruota, potenza e corrente – un motore che tiene sul pendio assorbe corrente.",
+  "rm": "Mesirar: la reserva da derschida di quants grads che mancan fin ch’el dat enturn sur l’ur da rodas il pli datiers (avertiment sut 10°). Latiers chargia e sglischar per roda, prestaziun ed electricitad – in motor che tegna sin la spunda dovra electricitad."
  },
  "Messer": {
   "en": "Knife",
@@ -43005,6 +43047,12 @@
   "it": "Quad (4 ruote)",
   "rm": "Quad (4 rodas)"
  },
+ "Quad: 4 Räder, jedes einzeln gefedert. Mover: 6 Räder an Wippen (wie ein Mars-Rover), er steigt über höhere Stufen. Beide tragen den MoveEye-Kopf auf dem Mast.": {
+  "en": "Quad: 4 wheels, each with its own spring. Mover: 6 wheels on rockers (like a Mars rover), it climbs higher steps. Both carry the MoveEye head on the mast.",
+  "fr": "Quad : 4 roues, chacune avec son propre ressort. Mover : 6 roues sur balanciers (comme un rover martien), il franchit des marches plus hautes. Les deux portent la tête MoveEye sur le mât.",
+  "it": "Quad: 4 ruote, ognuna con la propria molla. Mover: 6 ruote su bilancieri (come un rover marziano), supera gradini più alti. Entrambi portano la testa MoveEye sull’asta.",
+  "rm": "Quad: 4 rodas, mintgina cun sia atgna plima. Mover: 6 rodas vi da balantschas (sco in rover da Mars), el va sur stgalims pli auts. Tuts dus portan il chau MoveEye sin la pitga."
+ },
  "Quaternius": {
   "en": "Quaternius",
   "fr": "Quaternius",
@@ -43939,6 +43987,12 @@
   "fr": "Labo du robot : robot à segments avec physique, articulations et poses (PC seulement)",
   "it": "Laboratorio robot: robot a segmenti con fisica, giunti e pose (solo PC)",
   "rm": "Labor dal robot: robot da segments cun fisica, artitgels e posas (mo al PC)"
+ },
+ "Roboter-Labor: Segment-Roboter, Laufroboter und Fahrzeuge (Quad, Mover) mit echter Physik (nur am PC)": {
+  "en": "Robot lab: segment robot, walking robots and vehicles (Quad, Mover) with real physics (PC only)",
+  "fr": "Labo du robot : robot à segments, robots marcheurs et véhicules (Quad, Mover) avec une vraie physique (PC seulement)",
+  "it": "Laboratorio robot: robot a segmenti, robot camminatori e veicoli (Quad, Mover) con fisica reale (solo PC)",
+  "rm": "Labor dal robot: robot da segments, robots che chaminan e vehichels (Quad, Mover) cun fisica reala (mo al PC)"
  },
  "Rohdaten (eine JSON-Datei pro Runde) und der Bericht mit den Vorschlägen (Markdown) in einer ZIP-Datei": {
   "en": "Raw data (one JSON file per round) and the report with the suggestions (Markdown) in one ZIP file",

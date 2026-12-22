@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9835 (Stellen: 13686)
-Übersetzt: en 9835, fr 9835, it 9835, rm 9835
+Texte gesamt: 9843 (Stellen: 13694)
+Übersetzt: en 9843, fr 9843, it 9843, rm 9843
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 576 Stellen
-Nicht mehr im Code (noch in texte.json): 527
+Nicht mehr im Code (noch in texte.json): 528
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 216 Stellen in roboter_symbole.gd 147, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36737, schlüssel 29107, keine Wörter 19002, index 13100, technisch 4779, doc 3448, einheit 412, log 245, html 216, englisch 154, stringname 137, pfad 132, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36744, schlüssel 29134, keine Wörter 19058, index 13226, technisch 4779, doc 3449, einheit 412, log 245, html 216, englisch 154, stringname 137, pfad 132, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -40,6 +40,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   toolbar.gd                89     3
   ferienpark.gd             89     0
   mehr.gd                   87    13
+  roboter_fahrzeug_seiten.gd    87     0
   werkstatt.gd              85     1
   kit_k4_daten.gd           85     0
   maggie_hund.gd            85     0
@@ -49,7 +50,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k1_daten.gd           82     0
   objects.gd                81     0
   objekte_neu.gd            80     0
-  roboter_fahrzeug_seiten.gd    79     0
   maggie_gefahr.gd          79     0
   maggie_zwei.gd            78     0
   werkstatt_v6.gd           76     2
