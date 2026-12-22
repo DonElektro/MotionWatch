@@ -30,6 +30,10 @@ const WANNE := Vector3(0.96, 0.26, 0.30)
 const DEICHSEL_L := 1.50
 const DEICHSEL_H := 0.58               # Ansatz an der Front über Boden
 const KUPPLUNGEN := [["Hüftgurt", 1.00, 0.16], ["Rucksack", 1.15, 0.38]]   # [Name, Höhe der Kugel über dem Boden, hinter der Figur] m
+const PUFFER := 0.06                   # m: Gummi-Kufe unter dem Bug (losgelassen setzt der Wagen dort auf), Einfederung
+const PUFFER_K := 12000.0              # N/m je Seite
+const PUFFER_C := 700.0                # N·s/m je Seite
+const PUFFER_MU := 0.3
 const M_DEICHSEL := 3.0                # kg
 const M_KLAPPRAD := 2.0
 const M_ELEKTRONIK := 2.67              # kg (ohne Zellen)
@@ -257,11 +261,16 @@ func _massen() -> void:
 	chassis.center_of_mass = c
 	chassis.inertia = I
 	total_mass = M
+	# at the contact far below the centre of mass the wagon gives way by rolling: less inertia there than its mass
+	# (with the full mass the tyre damper was too strong for the step size - the standing wagon swayed and crept)
+	var h := c.y + h_mitte
+	haft_masse = 1.0 / (1.0 + M * h * h / I.x)
 
 
 func _kollision(rb: RigidBody3D, rm: Vector3) -> CollisionShape3D:
 	var main_cs: CollisionShape3D = null
-	for e in [[Vector3(LAENGE, rm.y - 0.035, WANNE.z), Vector3(0, -0.0175, 0)], [Vector3(LAENGE, 0.035, BREITE), Vector3(0, rm.y * 0.5 - 0.0175, 0)]]:
+	var hu := rm.y - 0.035
+	for e in [[Vector3(0.80, hu, WANNE.z), Vector3(-0.10, -0.0175, 0)], [Vector3(0.20, hu - PUFFER, WANNE.z), Vector3(0.40, -0.0175 + PUFFER * 0.5, 0)], [Vector3(LAENGE, 0.035, BREITE), Vector3(0, rm.y * 0.5 - 0.0175, 0)]]:
 		var cs := CollisionShape3D.new()
 		var b := BoxShape3D.new()
 		b.size = e[0]
@@ -432,6 +441,7 @@ func step(dt: float) -> void:
 		loslassen()                                    # overturned: the hiker cannot hold it - like a fall
 	_figur_step(dt)
 	_deichsel_step(dt)
+	_puffer_step()
 	_antrieb_step(dt)
 	bremsen = feststell or not angekuppelt
 	super.step(dt)
@@ -462,6 +472,10 @@ func _figur_step(dt: float) -> void:
 	if not angekuppelt or wird_angehoben():
 		vt = 0.0
 		wt = 0.0
+	if wird_angehoben():                               # she walks along under the ball while the drawbar comes up
+		var z := chassis.global_transform * kup_lokal() + _vor() * kup_hinten()
+		var d2 := Vector2(z.x - fig_pos.x, z.z - fig_pos.z).limit_length(1.0 * dt)
+		fig_pos += Vector3(d2.x, 0, d2.y)
 	# she pulls (or holds back) at most ZUG_MAX: beyond that she stops
 	if vt > 0.0:
 		vt *= clampf((ZUG_MAX - zug_roh) / 80.0, 0.0, 1.0)
@@ -542,6 +556,28 @@ func _deichsel_step(dt: float) -> void:
 	zug = lerpf(zug, F.x, a)
 	stuetzlast = lerpf(stuetzlast, F.y, a)
 	querkraft = lerpf(querkraft, F.z, a)
+
+
+func _puffer_step() -> void:
+	"""die Gummi-Kufe unter dem Bug: trägt den losgelassenen Wagen weich, gleitet auf dem Boden"""
+	var st := PhysicsServer3D.space_get_direct_state(space_rid) if space_rid.is_valid() else null
+	if st == null:
+		return
+	var xf := chassis.global_transform
+	var c_w := xf * chassis.center_of_mass
+	for s in [-1.0, 1.0]:
+		var o: Vector3 = xf * Vector3(LAENGE * 0.5 - 0.02, -rumpf_mass().y * 0.5 + PUFFER, s * 0.13)
+		_ray.from = o
+		_ray.to = o - xf.basis.y * PUFFER
+		var h := st.intersect_ray(_ray)
+		if h.is_empty():
+			continue
+		var pc: Vector3 = h["position"]
+		var nrm: Vector3 = h["normal"]
+		var v := chassis.linear_velocity + chassis.angular_velocity.cross(pc - c_w)
+		var n := clampf(PUFFER_K * (PUFFER - o.distance_to(pc)) - PUFFER_C * v.dot(nrm), 0.0, 3000.0)
+		var vt := v - nrm * v.dot(nrm)
+		chassis.apply_force(nrm * n - vt.limit_length(0.05) / 0.05 * (PUFFER_MU * n), pc - xf.origin)
 
 
 func _antrieb_step(dt: float) -> void:
@@ -762,6 +798,8 @@ func _bild_rumpf(rb: RigidBody3D, rm: Vector3) -> void:
 	_torus(rb, 0.09, 0.15, kr, _mat(Color(0.08, 0.08, 0.08), 0.95))
 	_zyl(rb, 0.095, 0.03, kr, alu)
 	_kasten(rb, Vector3(0.03, 0.08, 0.05), Vector3(0.485, h_lokal(0.31), 0), alu)
+	for s in [-1, 1]:                                  # rubber skids under the front
+		_kasten(rb, Vector3(0.06, PUFFER, 0.04), Vector3(LAENGE * 0.5 - 0.03, h_lokal(FREI + PUFFER * 0.5), s * 0.13), dunkel)
 	# luggage in the tub and on the lid
 	var lad := ladung()
 	var farben := [Color("#b5462f"), Color("#3f6b8c"), Color("#7a8f3a")]

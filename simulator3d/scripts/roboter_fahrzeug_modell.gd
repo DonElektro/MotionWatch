@@ -116,6 +116,7 @@ var lenkung := "auto"                  # panzer | auto | allrad (bew.gang)
 var befehl := Vector3.ZERO             # (vx m/s, vz m/s (+ rechts), wz rad/s (+ links)) - set by roboter_fahrzeug_bewegung.gd
 var bremsen := true                    # no drive command: hold
 var vereinfacht := false               # Lite
+var haft_masse := 1.0                  # Anteil der Radmasse, der am Berührpunkt träge ist (hoher Schwerpunkt: weniger, siehe Wanderwagen)
 var kipp_reserve := 0.0                # m (Lot des Schwerpunkts zum Rand der Stützfläche; innen +)
 var kipp_winkel := 0.0                 # ° bis zum Kippen (aus Reserve und Schwerpunkthöhe)
 var kipp_warnung := false
@@ -1060,11 +1061,12 @@ func step(dt: float) -> void:
 			var vy := vc.dot(lt)
 			var mu := float(bd["mu"]) * haft
 			var m_eff := maxf(fg, 1.0) / gl                     # the share of the mass on this contact
-			var k := minf(mu * fg / ANKER_WEG, 0.3 * m_eff / (dt * dt))   # stable at every step size
+			var m_t := m_eff * haft_masse
+			var k := minf(mu * fg / ANKER_WEG, 0.3 * m_t / (dt * dt))   # stable at every step size
 			k = maxf(k, 1.0)
 			var sigma := maxf(mu * fg / k / float(bd["v0"]), 0.01)   # grip reached at the slip «v0» of this ground
 			var lam := absf(om_w * r_eff) * dt / sigma         # (only a rolling tyre brings fresh tread: a locked one keeps its anchor)
-			var cd := minf(1.2 * sqrt(k * m_eff), 0.3 * m_eff / dt) / (1.0 + maxf(absf(vx), absf(om_w * r_eff)) / 0.3)   # (damps the standing vehicle on its tyres)
+			var cd := minf(1.2 * sqrt(k * m_t), 0.3 * m_t / dt) / (1.0 + maxf(absf(vx), absf(om_w * r_eff)) / 0.3)   # (damps the standing vehicle on its tyres)
 			var e: Vector2 = (w["e"] as Array)[int(c["slot"])]
 			c["ft"] = ft
 			c["lt"] = lt
@@ -1097,6 +1099,11 @@ func step(dt: float) -> void:
 		if absf(tq2) > t_lim:
 			tq2 = signf(tq2) * t_lim
 			wn2 = (antr + tq2 + sAv) / (a + sA)
+		if tab.get("moment_regler", false) and tq2 * wt > 0.0:   # a brake never drives the wheel
+			kp = 0.0
+			t_lim = 0.0
+			tq2 = 0.0
+			wn2 = (antr + sAv) / (a + sA)
 		# grip circle of every contact: along + across together at most μ · N; μ falls from the grip value (sticking) to
 		# the sliding value with the sliding speed (Stribeck) - below the limit nothing creeps
 		var s_fest := 0.0

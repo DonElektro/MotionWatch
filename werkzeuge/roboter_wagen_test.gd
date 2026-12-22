@@ -73,6 +73,13 @@ func rad_x() -> float:
 	return (m().raeder[0]["mitte"].x + m().raeder[1]["mitte"].x) * 0.5
 
 
+func achs_v() -> float:
+	"""speed of the middle of the axle along the wagon (m/s)"""
+	var c: RigidBody3D = m().chassis
+	var p: Vector3 = (m().raeder[0]["mitte"] + m().raeder[1]["mitte"]) * 0.5
+	return (c.linear_velocity + c.angular_velocity.cross(p - m().com())).dot(c.global_transform.basis.x)
+
+
 func strecke(x0: float, x1: float, max_s := 25.0) -> Dictionary:
 	"""the hiker walks straight on (+X); means while the axle is between x0 and x1 -> zug, last, motor, scheibe (N), v, wh, hm"""
 	do({"do": "fahren", "drive": 1.0})
@@ -257,12 +264,12 @@ func _los() -> void:
 		var a_max := 0.0
 		var motor := 0.0
 		var t := 0.0
-		var v_alt: float = v0
+		var v_alt := achs_v()
 		while t < 6.0 and absf(m().tempo) > 0.03:
 			await _sek(0.1)
 			t += 0.1
-			a_max = maxf(a_max, absf(m().tempo - v_alt) / 0.1)
-			v_alt = m().tempo
+			a_max = maxf(a_max, absf(achs_v() - v_alt) / 0.1)   # (the axle: the body also turns nose down)
+			v_alt = achs_v()
 			motor = maxf(motor, absf(m().motorkraft))
 		var weg: float = m().com().distance_to(p0)
 		await _sek(1.5)
@@ -270,9 +277,11 @@ func _los() -> void:
 		await _sek(8.0)
 		var kriecht: float = m().com().distance_to(p1)
 		var nm := "hinunter" if ab else "hinauf"
-		print("  Loslassen %s bei %.2f m/s: steht nach %.1f s und %.2f m, stärkstes Bremsen %.1f m/s², danach %.1f mm in 8 s, Neigung %.1f°" % [nm, v0, t, weg, a_max, kriecht * 1000.0, m().neigung.x])
+		print("  Loslassen %s bei %.2f m/s: steht nach %.1f s und %.2f m, im Mittel %.2f m/s² gebremst, Ruck beim Aufsetzen des Bugs %.1f m/s² (0.1 s), danach %.1f mm in 8 s, Neigung %.1f°" % [nm, v0, t, weg, v0 / t, a_max, kriecht * 1000.0, m().neigung.x])
 		ok("Loslassen %s: Motoren aus, steht nach %.1f s / %.2f m" % [nm, t, weg], motor == 0.0 and t < 3.0 and weg < 1.5 and not m().gekippt)
-		ok("… sanft (höchstens %.1f m/s²) und bleibt stehen (%.1f mm)" % [a_max, kriecht * 1000.0], a_max < 3.5 and kriecht < 0.01)
+		# two things: the brake itself is gentle (SANFT = 1 m/s²); when the front comes down on its skids there is a short jolt
+		ok("… bremst sanft (im Mittel %.2f m/s², Vorgabe 1) und bleibt stehen (%.1f mm)" % [v0 / t, kriecht * 1000.0], v0 / t < 1.3 and kriecht < 0.01)
+		ok("… Ruck beim Aufsetzen begrenzt (%.1f m/s²), Räder am Boden (%d)" % [a_max, m().kontakte], a_max < 10.0 and m().kontakte == 2)
 	do({"do": "ankuppeln"})
 	await _sek(4.0)
 	ok("wieder ankuppeln: die Figur hebt die Deichsel an", m().angekuppelt and not m().wird_angehoben() and m().stuetzlast > 20.0, "%.1f kg" % (m().stuetzlast / G))
