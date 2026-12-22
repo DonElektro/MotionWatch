@@ -265,6 +265,9 @@ func build(actor, p: Dictionary) -> void:
 	var v: String = a.variant
 	var kid: bool = v == "child"
 	sex = "f" if randf() < (0.45 if not v in ["police", "burglar", "courier"] else 0.25) else "m"
+	var fest: bool = bool(p.get("fest", false))                    # the hero of the story (kit_figur.gd): not by chance
+	if fest:
+		sex = str(p["sex"])
 	var hooded: bool = v == "burglar"                              # the hood of the ranger only for the burglar
 	var warm: bool = str(p.get("stufe", "")) == "warm"                   # Winter: the ranger (jacket, belts) more often
 	var kl := "ranger" if (hooded or (v in ["", "elderly"] and randf() < (0.5 if warm else 0.25))) else "peasant"
@@ -284,6 +287,8 @@ func build(actor, p: Dictionary) -> void:
 		for h in man["haare"]:
 			if str(man["haare"][h].get("sex", "m")) == sex and (h != "haar_bart" or randf() < 0.3):
 				hs.append(h)
+		if fest and man["haare"].has("haar_" + str(p.get("haar", ""))):
+			hs = ["haar_" + str(p["haar"])]
 		if not hs.is_empty():
 			_take(str(man["haare"][hs[randi() % hs.size()]]["file"]), true)
 	if kl == "ranger" and not hooded:

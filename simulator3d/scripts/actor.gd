@@ -376,6 +376,12 @@ func _build_person() -> void:
 			jacket = Figur.LOOK_COLS[lc]
 		tall = float(Figur.LOOK_SIZE.get(str(look.get("size", "")), 1.0))
 		wide = float(Figur.LOOK_BUILD.get(str(look.get("build", "")), 1.0))
+	var ro: Dictionary = look.get("rolle", {}) if controlled else {}
+	if not ro.is_empty():                                                  # «Die Karte des Grossvaters»: who the hero is (kit_figur.gd LOOKS)
+		sex = str(ro["sex"])
+		hair = Color.html(str(ro["haarfarbe"]))
+		skin = Color.html(str(ro["haut"]))
+		stil = {"bau": str(ro["bau"])}
 	var fd: Dictionary = look.get("figur", {}) if controlled else {}
 	if not fd.is_empty():                                                  # «Frei erkunden» Etappe 2: the own figure (erkunden_figur.gd)
 		var EF = preload("res://scripts/erkunden_figur.gd")
@@ -442,6 +448,8 @@ func _build_person() -> void:
 	if controlled and not look.is_empty():                                  # a player chose
 		hooded = look.get("hat", "") == "hood"
 		style = 3 if look.get("hat", "") == "cap" else 0
+	if not ro.is_empty() and style < 3 and str(ro["haar"]) == "lang":       # the hero of the story: long hair (shapes)
+		style = 1
 	if not fd.is_empty():                                                  # the own figure: hair style and head
 		style = {"kurz": 0, "kurz2": 0, "lang": 1, "dutt": 2}.get(str(fd["haar"]), 0)
 		style = {"muetze": 3, "hut": 4, "cap": 5}.get(str(fd["hut"]), style)
@@ -730,6 +738,15 @@ func _figure_body(jacket: Color, shirt: Color, trousers: Color, skin: Color, hai
 		p["haar"] = str(fd2["haar"])
 		p["sh"] = 1.0
 		p["hp"] = 1.0
+	var ro2: Dictionary = look.get("rolle", {}) if controlled else {}
+	if not ro2.is_empty():                                                # the hero of the story: hair and build never by chance
+		p["haar"] = str(ro2["haar"])
+		p["fest"] = true                                                  # (figur_paket.gd: sex and hair from p)
+		p["sh"] = 1.0
+		p["hp"] = 1.0
+		p["lt"] = 1.0
+		p["bl"] = 0.0
+		p["ch"] = 0.0
 	var nl2: Dictionary = npc_look if not controlled and not preview else {}
 	if nl2.has("haar"):                                                   # a story figure: its hair style (figur_mensch.gd)
 		p["haar"] = str(nl2["haar"])
