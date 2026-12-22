@@ -5035,9 +5035,16 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `aufnahme_8gb_test.py` – Test «Aufnahmeordner 8 GB» (4.18.1, Teil 639zzzzs, Wunsch des Besitzers, Karte 32 GB):
 - `aufnahme_codec_test.py` – Test: Aufnahme mit Ersatz-Encoder (MoveEye 4.14.1, Teil 420 open_writer) – nie ohne Aufnahme, wenn ein Encoder fehlt.
 - `b3d_test.gd` – Test des Draco-Entpackers (scripts/draco.gd) und des glb-Lesers der 3D-Gebäude (scripts/b3d.gd), ohne Internet:
+- `baeume_bilder.gd` – Vorher/Nachher-Bilder der Bäume (Grafik «Bäume nah / fern», 21.12.2026) – wie flora_bilder.gd, dazu pro Ansicht
+- `baeume_gfx_test.gd` – Test Grafik «Bäume nah / fern» (21.12.2026, scripts/baeume.gd, flora.gd, bib_berg.gd): ohne Bild (headless) geprüft:
 - `bau_pruefen.py` – Bau-Infos prüfen (real-bauen, Regel des Besitzers 01.11.2026): passen die Infos zum Selberbauen (hardware/gehaeuse/bau.json →
 - `bauen.py` – Setzt Motion Watch aus den Teilen in quelle/ zu der einen Datei webcam_bewegung_X_Y_Z.py zusammen.
 - `bauen_test.gd` – Test «Bauen» im Simulator (ohne Bild, real-bauen 01.11.2026): die Daten aus werkstatt_daten.gd (erzeugt aus
+- `baum_fototexturen.py` – Foto-Zweigbilder für die Bäume des MoveEye Sim (Grafik «Bäume nah», 21.12.2026).
+- `baum_impostor.gd` – 3D-Bilder (Impostor) der Bäume für den MoveEye Sim (Grafik «Bäume fern», 21.12.2026): baut je Art einen Baum mit genau dem
+- `baum_impostor.py` – 3D-Bilder der Bäume packen (Grafik «Bäume fern», 21.12.2026): aus den Rohbildern von werkzeuge/baum_impostor.gd
+- `baum_rinde.py` – Foto-Rinde für die Bäume des MoveEye Sim (Grafik «Bäume nah», 22.12.2026).
+- `baum_studio.gd` – Baum-Studio (Grafik «Bäume nah / fern», 22.12.2026): ein paar Bäume auf einer leeren Fläche mit Sonne und Schatten – schnell
 - `bausatz.py` – MoveEye-Selbstbau-Paket (Bausatz) aus den Daten im Repository erzeugen.
 - `werkzeuge/bergkarte/` (Ordner)
 - `bergkarte_test.gd` – Test ohne Bild: das Kartenpaket «Bergtal» (MoveEye 639zzzzzt) passt zu den Daten des Simulators.

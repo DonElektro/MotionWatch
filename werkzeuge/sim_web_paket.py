@@ -35,7 +35,15 @@ Hauptszene grossvater.tscn) - grossvater-web.zip, auf dem Webspace im Ordner Gro
 Regeln, Titel «Die Karte des Grossvaters · MoveEye» und dieselbe Startoption --sim-version=X.Y.Z (Nachweis der Sim-Nummer).
   python3 werkzeuge/sim_web_paket.py packen-grossvater EXPORTORDNER ZIEL.zip [X.Y.Z]
   python3 werkzeuge/sim_web_paket.py pruefen-grossvater PAKET.zip   # auch für versionen.paket_inhalt «grossvater»
+
+Baum-Texturen im Browser (Grafik «Bäume nah / fern», 22.12.2026; Entscheid des Besitzers offen, ab Werk «alle»):
+  python3 werkzeuge/sim_web_paket.py baeume alle|lite    # schreibt simulator3d/export_presets.cfg (Vorlagen «Web», «Grossvater Web»)
+«alle»: alle texturen/baum_*.webp im Paket (rund +4,4 MB): Normal im Browser mit Foto-Zweigen, Foto-Rinde, 3D-Bildern.
+«lite»: nur die drei Ferne-Bilder, die Lite im Bergtal zeigt (Fichte, Lärche, Arve; rund +0,2 MB); wählt jemand im Browser
+von Hand «Normal», sieht er gezeichnete Zweige / Rinde wie früher und einfache Ferne-Bilder. Vor dem Export aufrufen und die
+geänderte export_presets.cfg committen (der Workflow exportiert, was dort steht). Zweimal aufrufen ändert nichts.
 """
+import glob
 import hashlib
 import os
 import re
@@ -243,7 +251,43 @@ def pruefen_eigen(pfad, art):
     return f
 
 
+BAEUME_VORLAGEN = ("Web", "Grossvater Web")
+BAEUME_LITE = ("baum_imp_berg_fichte.webp", "baum_imp_berg_laerche.webp", "baum_imp_berg_arve.webp")
+
+
+def baeume(art, cfg=None, tex=None):
+    """exclude_filter der Web-Vorlagen: «alle» = keine Baum-Textur ausgeschlossen, «lite» = alle ausser BAEUME_LITE"""
+    if art not in ("alle", "lite"):
+        print("baeume: alle oder lite")
+        return 2
+    hier = os.path.dirname(os.path.abspath(__file__))
+    cfg = cfg or os.path.join(hier, "..", "simulator3d", "export_presets.cfg")
+    tex = tex or os.path.join(hier, "..", "simulator3d", "texturen")
+    weg = [] if art == "alle" else sorted("texturen/" + os.path.basename(f) for f in glob.glob(os.path.join(tex, "baum_*.webp"))
+                                          if os.path.basename(f) not in BAEUME_LITE)
+    zeilen = open(cfg, encoding="utf-8").read().split("\n")
+    name = ""
+    n = 0
+    for i, z in enumerate(zeilen):
+        m = re.match(r'^name="(.*)"$', z)
+        if m:
+            name = m.group(1)
+        m = re.match(r'^exclude_filter="(.*)"$', z)
+        if m and name in BAEUME_VORLAGEN:
+            teile = [t.strip() for t in m.group(1).split(",") if t.strip() and not t.strip().startswith("texturen/baum_")]
+            zeilen[i] = 'exclude_filter="%s"' % ", ".join(teile + weg)
+            n += 1
+    if n != len(BAEUME_VORLAGEN):
+        print("baeume: %d von %d Vorlagen gefunden - nichts geschrieben" % (n, len(BAEUME_VORLAGEN)))
+        return 1
+    open(cfg, "w", encoding="utf-8").write("\n".join(zeilen))
+    print("baeume %s: %d Baum-Texturen ausgeschlossen in %s" % (art, len(weg), ", ".join(BAEUME_VORLAGEN)))
+    return 0
+
+
 def main(a):
+    if len(a) == 2 and a[0] == "baeume":
+        return baeume(a[1])
     if len(a) == 3 and a[0] == "packen":
         return packen(a[1], a[2])
     if len(a) in (3, 4) and a[0] == "packen-labor":
