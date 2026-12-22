@@ -304,17 +304,18 @@ func _kurve() -> void:
 	var kmin := 99.0
 	var gier := 0.0
 	var f0: Vector3 = m().body_xf().basis.x
-	for i in range(100):
+	for i in range(170):
 		await _sek(0.1)
 		if i > 10:
 			kmin = minf(kmin, m().kipp_winkel)
 		var f1: Vector3 = m().body_xf().basis.x
 		gier += rad_to_deg(Vector2(f0.x, -f0.z).angle_to(Vector2(f1.x, -f1.z)))
 		f0 = f1
-	ok("enge Kurve im Gehtempo: %.0f° gedreht, kippt nicht (kleinste Kipp-Reserve %.0f°)" % [gier, kmin], gier > 270.0 and kmin > 10.0 and not m().gekippt)
-	do({"do": "fahren", "drive": -1.0, "turn": 0.0})
+	ok("enge Kurve im Gehtempo: %.0f° gedreht, kippt nicht (kleinste Kipp-Reserve %.0f°)" % [gier, kmin], gier > 360.0 and kmin > 10.0 and not m().gekippt)
+	await hin("kies")
+	do({"do": "fahren", "drive": -1.0})
 	await _sek(3.0)
-	ok("rückwärts stossen (%.2f m/s), nichts kippt" % m().tempo, not m().gekippt and m().tempo < 0.1)
+	ok("gerade rückwärts stossen (%.2f m/s, Knick %.0f°), nichts kippt" % [m().tempo, rad_to_deg(m().knick())], not m().gekippt and m().tempo < -0.4)
 	do({"do": "hang", "grad": 10.0, "boden": "gras"})
 	await hin("hang_quer")
 	await _sek(3.0)
@@ -382,7 +383,7 @@ func _rest() -> void:
 	await par("kupplung", 0.0)
 	await par("last", 70.0)
 	# extreme sliders
-	for e in [{"last": 0.0, "masse": 6.0, "masse_rad": 2.0, "feder": 40.0, "daempfer": 2000.0}, {"last": 70.0, "feder": 4.0, "daempfer": 50.0, "moment": 90.0, "leistung": 750.0, "tempo_max": 1.8}]:
+	for e in [{"last": 0.0, "masse": 6.0, "masse_rad": 2.0, "feder": 30.0, "daempfer": 1200.0}, {"last": 70.0, "feder": 4.0, "daempfer": 50.0, "moment": 90.0, "leistung": 750.0, "tempo_max": 1.8}]:
 		for k in e:
 			do({"do": "param", "key": k, "value": e[k]})
 		await _sek(0.7)
@@ -392,7 +393,7 @@ func _rest() -> void:
 		for i in 60:
 			await _sek(0.1)
 			vm = maxf(vm, m().chassis.linear_velocity.length())
-		ok("stabil mit %s (max. %.1f m/s)" % [str(e), vm], is_finite(vm) and vm < 5.0)
+		ok("stabil mit %s (max. %.1f m/s)" % [str(e), vm], is_finite(vm) and vm < 3.0)
 	var sw: Dictionary = m().start_werte("wagen")
 	for k in sw:
 		if not (sw[k] is Array):

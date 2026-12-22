@@ -15,8 +15,7 @@ extends "res://scripts/roboter_fahrzeug_modell.gd"
 ##   · Loslassen / Sturz (auch wenn der Wagen umkippt): Motoren aus, die Scheiben bremsen mit SANFT m/s² bis zum Halt und halten.
 ##   · Energie: Radleistung + Wärme in der Wicklung (VERLUST) + Leerlauf je Motor, durch die Wirkungsgrade von Regler und Akku,
 ##     dazu die Elektronik. Zähler und Hochrechnung auf 1000 Höhenmeter.
-## Vereinfacht: die Figur ist eine geführte Bewegung (kein eigener Körper, der umfallen kann), ihre Hüfte wippt nicht; die
-## Deichsel stösst nirgends an; Gepäck fest verzurrt; Akku ohne Kälte und Alterung.
+## Vereinfacht: die Figur ist eine geführte Bewegung (kein eigener Körper, der umfallen kann), ihre Hüfte wippt nicht; Gepäck fest verzurrt; Akku ohne Kälte und Alterung.
 ## Schritt 2 (Mitfahren, Zugbügel, Zelt, Licht, Mast) ist NICHT gebaut; das Klapprad liegt eingeklappt vorne unter der Wanne.
 ## Koordinaten: X nach vorne (zur Figur), Ursprung = Mitte des Kastens (1.00 × 0.42 × 0.60 m, Unterkante 20 cm über Boden).
 
@@ -69,7 +68,7 @@ const START_W := {
 const GRENZEN_W := {
 	"rad_d": [0.40, 0.56], "spur": [0.40, 0.80], "radstand": [1.0, 1.0], "federweg": [0.03, 0.12], "achse": [0.25, 0.55], "last": [0.0, 70.0],
 	"kupplung": [0.0, 1.0], "masse": [6.0, 25.0], "masse_rad": [2.0, 9.0], "sp_hoehe": [-0.15, 0.5], "sp_vor": [-0.4, 0.4],
-	"feder": [4.0, 40.0], "daempfer": [50.0, 2000.0], "moment": [5.0, 90.0], "leistung": [50.0, 750.0], "bremse": [10.0, 150.0],
+	"feder": [4.0, 30.0], "daempfer": [50.0, 1200.0], "moment": [5.0, 90.0], "leistung": [50.0, 750.0], "bremse": [10.0, 150.0],
 	"tempo_max": [0.3, 1.8], "lenkwinkel": [10.0, 45.0], "haftung": [0.3, 1.5], "allrad": [0.0, 1.0], "asr": [0.0, 1.0],
 	"akku_wh": [200.0, 1000.0], "akku_stand": [0.0, 100.0],
 }
@@ -271,6 +270,17 @@ func _kollision(rb: RigidBody3D, rm: Vector3) -> CollisionShape3D:
 		rb.add_child(cs)
 		if main_cs == null:
 			main_cs = cs
+	# the drawbar hits the ground too (let go: the front goes down, the 1.5 m bar keeps the wagon from turning over)
+	var a := Vector3(LAENGE * 0.5 + 0.05, h_lokal(DEICHSEL_H), 0)
+	var b2 := kup_lokal()
+	var ds := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.03
+	cap.height = a.distance_to(b2)
+	ds.shape = cap
+	var y := (b2 - a).normalized()
+	ds.transform = Transform3D(Basis(y.cross(Vector3(0, 0, 1)).normalized(), y, Vector3(0, 0, 1)), (a + b2) * 0.5)
+	rb.add_child(ds)
 	return main_cs
 
 

@@ -164,7 +164,7 @@ func _warnung() -> String:
 
 func status_zeilen() -> Array:
 	var m = lab.model
-	return [T.t("Roboter-Labor") + " · " + (T.t("Physik angehalten") if lab.paused else T.t("Physik läuft")) + (" · " + T.t("festgehalten") if m.hold else "")
+	return [T.t("Roboter-Labor") + " · " + (T.t("Physik angehalten") if lab.paused else T.t("Physik läuft")) + (" · " + T.t("Rumpf festgehalten") if m.hold else "")
 			+ (" · " + T.t("Feststellbremse") if m.feststell else ""), _deichsel_text(), _akku_kurz() + " · " + T.t("Neigung %.0f°") % m.neigung.x,
 			_warnung() + T.t("Kipp-Reserve %.0f°") % m.kipp_winkel + " · " + lab._move_text()]
 
