@@ -1373,7 +1373,7 @@ hx_register({HOST_BACK: ("Zurück zur Homepage", "Retour à la page d’accueil"
 
 
 def _pf_host_party(out, active, page):
-    if not (HOST["on"] and HOST["prefix"] and active == "party"):
+    if not (HOST.get("on") and HOST.get("prefix") and active == "party"):
         return out
     btn = '<p style="margin:0 0 10px"><a class="btn sec" id="hp-back" href="../" onclick="window.__mwHome=1" style="display:inline-block">✕ <span data-i18n="%s">%s</span></a></p>' % (HOST_BACK, HOST_BACK)
     out = out.replace("Object.assign(I18N.de, {", "Object.assign(I18N.de, {" + json.dumps(HOST_BACK) + ": " + json.dumps(DE[HOST_BACK], ensure_ascii=False) + ", ", 1)
