@@ -253,6 +253,7 @@ func _station(st: Dictionary) -> void:
 	var da: int = await _gehen(s, weg, bool(st.get("rennen", false)))
 	var o := _schluss(s)
 	o["punkte"] = "%d/%d" % [da, weg.size()]
+	o["rechnen_us"] = _rechnen()
 	erg[id] = o
 	print("     %s: %s" % [id, JSON.stringify(o)])
 	if st.has("orte"):
@@ -273,6 +274,14 @@ func _station(st: Dictionary) -> void:
 			pruef(float(erg[id + "_rundum"][key]) <= float(gr[key]) + 0.0001, "%s rundum: %s %s (Grenze %s)" % [id, key, str(erg[id + "_rundum"][key]), str(gr[key])])
 	for key in g.keys():
 		pruef(float(o[key]) <= float(g[key]) + 0.0001, "%s: %s %s (Grenze %s)" % [id, key, str(o[key]), str(g[key])])
+
+
+func _rechnen() -> int:
+	"""what the follow camera costs per picture here (microseconds, only a number to compare - the machine decides)"""
+	var t0 := Time.get_ticks_usec()
+	for i in range(100):
+		k.regie._folge_xform(k.regie.ziel_figur(), k.regie.dist, 0.0001, float(k.figur.a.heading))
+	return int((Time.get_ticks_usec() - t0) / 100.0)
 
 
 func _rundum(st: Dictionary) -> void:
