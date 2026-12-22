@@ -334,6 +334,14 @@ func state_text() -> String:
 	return "Normal"
 
 
+const DAEMMER_ISO := 100.0             # höchste Empfindlichkeit der Belichtungs-Automatik in der Dämmerung (Tag / Nacht: 400)
+
+
+static func belichtung_daemmerung(el: float) -> float:
+	"""0 = Tag oder Nacht (Automatik wie bisher), 1 = Sonne tief (-6° … 6°)"""
+	return smoothstep(14.0, 6.0, el) * smoothstep(-12.0, -6.0, el)
+
+
 # ---- ein / aus ----------------------------------------------------------------------------------------------------------
 func after_quality() -> void:
 	"""am Ende von main._apply_quality(): Hoch auf die gewählte Stufe obendrauf (oder wieder weg)"""
@@ -572,6 +580,9 @@ func _tick() -> void:
 		var free: bool = main.view_mode == 0
 		_view_attr.dof_blur_far_enabled = dof_free and free
 		_view_attr.auto_exposure_enabled = free
+		# Morgen / Abend (Sonne -10° … 12°): die Automatik darf nicht aufhellen, sonst wird das Abendrot zum hellen Tag
+		# (Bild 22.12.2026). Am Tag stellt sie ohnehin tiefer ein (unverändert), in der Nacht bleibt es bei 400 wie bisher.
+		_view_attr.auto_exposure_max_sensitivity = lerpf(400.0, DAEMMER_ISO, belichtung_daemmerung(el))
 
 
 func _perf() -> void:
