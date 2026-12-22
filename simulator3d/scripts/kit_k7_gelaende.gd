@@ -64,14 +64,16 @@ const SPUREN := [
 	{"id": 3, "p": [[-1342.0, 203.0, 6.0, 0.0, 17.0], [-1346.0, 221.0, 6.0, 0.0, 16.0], [-1354.0, 235.0, 5.5, 0.0, 17.0]]},     # from its other end back to the axis
 	{"id": 4, "p": [[-1375.0, 214.0, 5.0, 0.0, 16.0], [-1378.0, 201.0, 3.0, 0.2, 16.0], [-1371.0, 191.0, 3.8, 0.3, 15.0]]}]      # the blind end of the plateau
 # steps in the rock across a lane: [name, lane, x, z, direction x, z, height] (the ground jumps up there, going in the direction)
-const STUFEN := [["stufe", 0, -1554.5, 831.0, -0.52, -0.854, 2.6], ["band", 0, -1286.0, 78.5, 1.0, 0.0, 4.5],
-		["gabel1_a", 1, -1526.0, 587.5, 1.0, 0.0, 1.5], ["gabel1_b", 1, -1520.0, 587.0, 1.0, 0.0, 1.5]]
+const STUFEN := [["stufe", 0, -1554.5, 831.0, -0.52, -0.854, 2.6], ["band", 0, -1286.5, 78.5, 1.0, 0.0, 4.5],
+		["gabel1_a", 1, -1526.5, 587.5, 1.0, 0.0, 1.5], ["gabel1_b", 1, -1520.5, 587.0, 1.0, 0.0, 1.5]]
 # ledges to climb by: [x0, z0, x1, z1, top (absolute)] - at the band
 const ABSAETZE := [[-1292.5, 70.0, -1286.0, 79.0, 688.35], [-1289.2, 65.0, -1286.0, 73.6, 689.9]]
 # a low ridge between two lanes (a window: view from the upper lane down to the stream): [x, z, r, top (absolute)]
 const FENSTER := [[-1557.5, 529.0, 8.5, 686.9]]
 # natural slabs over the stream: [x, z, r]
 const PLATTEN := [[-1582.5, 596.3, 1.8], [-1418.6, 237.2, 1.9], [-1483.8, 329.6, 1.7], [-1301.6, 81.6, 1.7]]
+# a hollow in the ground for a still pool: [x, z, r, depth] - the spring of side place 3
+const BECKEN := [[-1614.6, 579.2, 1.9, 0.75]]
 # hidden passages the game may close (G.sperren[name] = true → nobody gets through; kit_k7_welt.gd draws the ivy): [x, z, r]
 const SPERREN := {"durchgang5": [-1479.2, 353.0, 1.9], "durchgang6": [-1365.0, 212.4, 1.9]}
 # rock noses and free blocks: [x, z, r] or a chain of them (taken out of the free ground)
@@ -414,6 +416,9 @@ static func _boden(p: Vector2, D: float, y: float, s: float) -> float:
 				k = maxf(k, 1.0 - smoothstep(float(pl[2]) - 0.2, float(pl[2]) + 0.7, p.distance_to(Vector2(pl[0], pl[1]))))
 				h = lerpf(h, y + 0.1, k)
 		h = lerpf(minf(h, bett), h, k)
+	for bk in BECKEN:
+		if absf(p.x - bk[0]) < 4.0 and absf(p.y - bk[1]) < 4.0:
+			h -= float(bk[3]) * (1.0 - smoothstep(float(bk[2]) * 0.55, float(bk[2]) + 0.5, p.distance_to(Vector2(bk[0], bk[1]))))
 	if p.x > -1300.0 and s > 1500.0:
 		for a in ABSAETZE:
 			if p.x >= a[0] and p.x <= a[2] and p.y >= a[1] and p.y <= a[3]:
@@ -456,6 +461,8 @@ static func _werte(p: Vector2) -> Array:
 		var weg := (p - (f[4] as Vector2)).normalized()
 		h += _n1.get_noise_2d(p.x * 0.55, p.y * 0.55 + 300.0) * 7.0
 		h -= 7.0 * maxf(0.0, weg.dot(SONNE.normalized())) * smoothstep(40.0, 60.0, float(f[3])) * smoothstep(-22.0, -10.0, D)
+		if float(f[3]) > 1640.0:                              # the resting place: open to the evening sun
+			h -= 11.0 * maxf(0.0, weg.dot(Vector2(-1.0, -0.12)))
 	h *= lerpf(1.0, WAND_K, smoothstep(SPALT_S - 6.0, SPALT_S + 16.0, float(f[3])))   # sky over the walls also from the follow camera
 	h = maxf(8.0, h)
 	for w in FENSTER:

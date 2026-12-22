@@ -22,6 +22,21 @@ const VIEWS := [
 	["zurueck", [50.0, 1.0], [27.0, 0.0]],
 	["gang", [15.0, 0.0], [24.0, 0.0]],
 	["oben", [], []]]
+# the places of the chapter: name, [figure x, z], [looking at x, z] (names of kit_k7_orte.gd or numbers), hour (0 = as it is), look up (deg)
+const ORTE := [
+	["o_stufe", [-1545.5, 842.0], "stufe"], ["o_stufe_oben", "stufe_oben", [-1557.0, 806.0]], ["o_stufe_zurueck", [-1557.5, 822.0], "stufe_unten"],
+	["o_lichtung", [-1534.0, 780.0], [-1540.0, 752.0]], ["o_nische2", [-1509.5, 768.0], [-1498.0, 774.0]], ["o_bogen", [-1572.0, 753.5], [-1595.0, 746.0]],
+	["o_steine", [-1614.0, 716.0], "steine_4"], ["o_steine2", "steine_ufer2", [-1614.0, 681.0]], ["o_nische3", [-1610.2, 587.0], [-1614.6, 578.0]],
+	["o_platte1", [-1589.5, 604.0], [-1574.0, 591.0]], ["o_gabel1", [-1553.0, 597.0], [-1536.0, 584.0]], ["o_band1", [-1532.5, 588.0], [-1520.0, 587.0]],
+	["o_unten1", [-1549.0, 568.0], [-1569.0, 548.0]], ["o_unten2", [-1575.0, 513.0], [-1589.0, 492.0]], ["o_aussicht1", "aussicht1", "aussicht1_blick"],
+	["o_gabel1_ende", [-1579.0, 446.0], [-1586.0, 424.0]], ["o_nische4", [-1541.5, 419.5], "arve"], ["o_blumen", [-1545.0, 400.5], [-1516.0, 410.0]],
+	["o_ring", [-1488.0, 402.5], [-1483.4, 392.0]], ["o_ring2", [-1486.4, 389.0], "stein_c"], ["o_durchgang5", [-1479.6, 363.0], "durchgang5"],
+	["o_nische5", [-1500.5, 321.5], "geissen"], ["o_golden", [-1453.0, 303.0], [-1457.0, 283.0]], ["o_golden2", [-1476.0, 262.0], [-1470.0, 241.0]],
+	["o_gabel2", [-1424.0, 235.0], [-1404.0, 238.0]], ["o_gang", [-1385.5, 246.5], "gang_ein"], ["o_gang_aus", [-1349.5, 227.0], "gang_aus"],
+	["o_hoch", [-1393.0, 212.5], [-1370.0, 213.0]], ["o_durchgang6", [-1373.0, 213.4], "durchgang6"], ["o_gabel2_ende", [-1343.0, 199.0], [-1339.0, 180.0]],
+	["o_wasserfall", [-1319.0, 152.0], [-1309.0, 142.0]], ["o_nische6", [-1300.5, 98.5], [-1293.0, 107.0]], ["o_band", [-1305.0, 74.0], [-1286.0, 77.0]],
+	["o_band_oben", [-1280.5, 76.0], [-1300.0, 77.0]], ["o_abend", [-1238.0, 46.0], [-1224.0, 24.0], 18.8], ["o_zeichen", [-1226.0, 27.5], "zeichen", 18.8],
+	["o_rast", [-1222.0, 24.0], [-1238.0, 44.0], 18.8], ["o_uralt", [-1449.5, 872.6], [-1442.0, 872.6]]]
 const K6 := [["k6_urwald", [-1155, 432], [-1168, 458]], ["k6_schlucht", [-1202.5, 532.3], [-1210.8, 550.5]], ["k6_wiese", [-1292, 705], [-1330, 755]],
 	["k6_talende", [-1388, 818], [-1404, 880]], ["k6_band", [-1024, 430], [-1075, 400]]]
 
@@ -45,6 +60,10 @@ func _arg(k: String, d := "") -> String:
 	var a := OS.get_cmdline_user_args()
 	var i := a.find(k)
 	return a[i + 1] if i >= 0 and i + 1 < a.size() else d
+
+
+func _ort(a) -> Vector2:
+	return load("res://scripts/kit_k7_orte.gd").ort(a) if a is String else Vector2(a[0], a[1])
 
 
 func _cpu() -> float:
@@ -108,7 +127,7 @@ func _lauf() -> void:
 	# ohne «flora_licht» (Farbstimmung): deren Ebene liest das Bild im eigenen SubViewport hier als schwarz; sie ändert nur ~3 % Farbton
 	var nur := _arg("--nur")
 	var kit = m.kit
-	for v in (K6 if k6 else VIEWS):
+	for v in (K6 if k6 else VIEWS + ORTE):
 		var nm := str(v[0])
 		if nur != "" and not nm in nur.split(","):
 			continue
@@ -125,6 +144,10 @@ func _lauf() -> void:
 				zu += (zu - at).orthogonal().normalized() * 1.6     # the crystals beside the figure, not behind it
 			else:
 				zu = Vector2(L[1][0], L[1][1])
+		elif nm.begins_with("o_"):
+			at = _ort(v[1])
+			zu = _ort(v[2])
+			m.set_hour(float(v[3]) if v.size() > 3 else 9.7)
 		elif nm != "oben":
 			at = G.punkt(v[1][0], v[1][1])
 			zu = G.punkt(v[2][0], v[2][1])

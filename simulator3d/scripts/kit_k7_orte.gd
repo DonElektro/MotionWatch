@@ -20,7 +20,7 @@ const ANKER := {
 	"stufe_oben": [-1554.0, 827.0],         # oben, wo man sie nachzieht
 	"schluckloch": [-1563.6, 837.4],        # hier verschwindet das Wasser im Fels (unten, links)
 	"nische2": [-1504.0, 771.4],            # Fels voller Ammoniten
-	# 3 Trittsteine über den Bach (Wasser 678.28, Oberkanten 678.52; Abstand je 1,7 m)
+	# 3 Trittsteine über den Bach (Wasser 678.28, Oberkanten 678.62; Abstand je 1,7 m)
 	"steine": [-1623.1, 705.6],             # Mitte der Furt
 	"steine_ufer1": [-1618.6, 711.3],       # hier springt man ab
 	"steine_1": [-1621.1, 708.3], "steine_2": [-1622.1, 707.0], "steine_3": [-1623.1, 705.6], "steine_4": [-1624.05, 704.2], "steine_5": [-1624.9, 702.7],
@@ -30,8 +30,8 @@ const ANKER := {
 	# 4 erste Gabelung
 	"gabel1": [-1541.0, 588.0],             # hier trennt es sich: links unten dem Bach nach, geradeaus über das Band
 	"gabel1_unten": [-1552.0, 565.0],       # ein Stück im unteren Weg
-	"band1_1": [-1527.6, 587.5],            # unten vor der ersten Kante des oberen Wegs (KANTEN.band1_1)
-	"band1_2": [-1521.6, 587.2],            # auf dem ersten Absatz vor der zweiten Kante (KANTEN.band1_2)
+	"band1_1": [-1527.9, 587.5],            # unten vor der ersten Kante des oberen Wegs (KANTEN.band1_1)
+	"band1_2": [-1521.9, 587.2],            # auf dem ersten Absatz vor der zweiten Kante (KANTEN.band1_2)
 	"band1_oben": [-1516.0, 586.0],         # oben
 	"aussicht1": [-1549.6, 530.4],          # oberer Weg: niedriger Rücken, Blick hinunter auf den Bach
 	"aussicht1_blick": [-1566.0, 525.0],    # wohin man schaut
@@ -65,10 +65,10 @@ const ANKER := {
 	"nische6": [-1295.6, 102.8],            # Mauerrest mit Feuerstelle
 	"platte_4": [-1301.6, 81.6],            # Felsplatte vor Nische 6
 	# 7 das Felsband (4,8 m, quer durchs ganze Tal; drei Kanten)
-	"band": [-1286.0, 78.5],                # Mitte der Felskante
+	"band": [-1286.5, 78.5],                # Mitte der Felskante
 	"band_1": [-1293.4, 76.5],              # unten vor der ersten Kante
-	"band_2": [-1290.2, 72.0],              # auf dem ersten Absatz vor der zweiten
-	"band_3": [-1287.2, 71.0],              # auf dem zweiten Absatz vor der dritten
+	"band_2": [-1290.5, 72.0],              # auf dem ersten Absatz vor der zweiten
+	"band_3": [-1287.7, 71.0],              # auf dem zweiten Absatz vor der dritten
 	"band_oben": [-1283.6, 72.5],           # oben
 	"band_blick": [-1283.4, 77.0],          # Aussicht zurück ins Tal (nach Westen)
 	"band_maggie": [-1295.0, 79.0],         # Maggie wartet unten
@@ -81,13 +81,13 @@ const ANKER := {
 ## Kletterkanten, alle in Richtung +x: x der Kante, z von … bis, Boden unten / oben (absolut). Für den Parcours z. B.
 ## {"art": "block", "kante": true, "s": x + ls, "q": Mitte z, "ls": 0.8, "lq": halbe Breite, "top": oben - G.boden(vor der Kante)}
 const KANTEN := {
-	"band1_1": {"x": -1526.0, "z": [584.5, 590.0], "unten": 680.65, "oben": 681.85},
-	"band1_2": {"x": -1520.0, "z": [584.5, 590.0], "unten": 681.95, "oben": 683.5},
+	"band1_1": {"x": -1526.5, "z": [584.5, 590.0], "unten": 680.65, "oben": 681.85},
+	"band1_2": {"x": -1520.5, "z": [584.5, 590.0], "unten": 681.95, "oben": 683.5},
 	"band_1": {"x": -1292.5, "z": [74.0, 79.0], "unten": 686.7, "oben": 688.35},
-	"band_2": {"x": -1289.2, "z": [70.5, 73.6], "unten": 688.35, "oben": 689.9},
-	"band_3": {"x": -1286.0, "z": [69.5, 73.4], "unten": 689.9, "oben": 691.7}}
+	"band_2": {"x": -1289.5, "z": [70.5, 73.6], "unten": 688.35, "oben": 689.9},
+	"band_3": {"x": -1286.5, "z": [69.5, 73.4], "unten": 689.9, "oben": 691.7}}
 
-const HOEHEN := {"stufe": 2.6, "wasser_steine": 678.28, "steine": 678.52, "ring_loch": 1.45, "gang": 0.9}
+const HOEHEN := {"stufe": 2.6, "wasser_steine": 678.28, "steine": 678.62, "ring_loch": 1.45, "gang": 0.9}
 
 
 static func ort(name: String) -> Vector2:
