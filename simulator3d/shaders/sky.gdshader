@@ -178,7 +178,7 @@ vec4 wolken(vec3 d, float cov, float q, float tm) {
 			float tm2 = 0.3 * exp(-od * sig * 0.15);              // Licht, das in der Wolke mehrfach gestreut wird (ohne Vorwärts-Glanz)
 			float powder = 1.0 - exp(-de * 7.0);
 			float hy = clamp((p.y - 1500.0) / 1000.0, 0.0, 1.0);
-			vec3 amb = mix(boden_licht, himmel_licht, 0.2 + 0.8 * hy) * (0.32 + 0.68 * hy) * (0.5 + 0.5 * exp(-de * 2.5));
+			vec3 amb = mix(boden_licht, himmel_licht, 0.2 + 0.8 * hy) * (0.42 + 0.58 * hy) * (0.5 + 0.5 * exp(-de * 2.5));
 			vec3 Li = sonne_licht * (ts * ph + tm2 * 0.55) * mix(0.5, 1.0, powder) + amb;
 			float a = 1.0 - exp(-de * sig * dt);
 			acc += T * a * Li;
@@ -209,8 +209,8 @@ vec4 wolken_flach(vec3 d, float cov) {
 		return vec4(0.0, 0.0, 0.0, 1.0);
 	}
 	float n = textureLod(wolken_tex, vec3(p.x, 420.0, p.y) * 0.0016, 0.0).r;
-	float n2 = textureLod(wolken_tex, vec3(p.x, 150.0, p.y) * 0.0051, 0.0).r;        // feine Fransen am Rand
-	de = clamp((de - (1.0 - n) * (0.62 - 0.25 * cov) - (1.0 - n2) * 0.16) * 1.5, 0.0, 1.0) * min(wolken_dicht, 1.4);
+	float n2 = textureLod(wolken_tex, vec3(p.x, 150.0, p.y) * 0.0034, 0.0).r;        // feine Fransen am Rand
+	de = clamp((de - (1.0 - n) * (0.62 - 0.25 * cov) - (1.0 - n2) * 0.12) * 1.5, 0.0, 1.0) * min(wolken_dicht, 1.4);
 	if (de <= 0.003) {
 		return vec4(0.0, 0.0, 0.0, 1.0);
 	}

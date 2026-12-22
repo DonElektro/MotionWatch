@@ -186,7 +186,7 @@ func sky_tick() -> void:
 	var day := clampf((el + 6.0) / 18.0, 0.0, 1.0)
 	var sc := sonne_farbe(el)
 	var dull := 1.0 - 0.55 * smoothstep(0.5, 1.0, cl)            # bedeckt: weniger direkte Sonne auf den Wolken
-	var sl := sc * 1.75 * dull * (0.72 + 0.28 * smoothstep(-2.0, 4.0, el))     # nach Sonnenuntergang glühen die Wolken schwächer
+	var sl := sc * 1.75 * dull * (0.55 + 0.45 * smoothstep(-2.0, 6.0, el))     # nach Sonnenuntergang glühen die Wolken schwächer
 	var top: Color = sm.get_shader_parameter("top_color")
 	var hor: Color = sm.get_shader_parameter("horizon_color")
 	if w == "cloudy" and day > 0.3:
@@ -205,8 +205,8 @@ func sky_tick() -> void:
 		hl = hl * 0.62
 		bl = bl * 0.55
 	sm.set_shader_parameter("atmo", 1.0)
-	# Regen / Schnee / Nebel in Normal: die bisherige geschlossene Decke (die eine Schicht hätte dort helle Flecken)
-	sm.set_shader_parameter("wolken_q", 0.0 if st == 1 and w in ["rain", "snow", "fog"] else float(st))
+	# Regen / Schnee / Nebel (alle Stufen): die bisherige geschlossene graue Decke – einzelne Wolken wirken dort falsch
+	sm.set_shader_parameter("wolken_q", 0.0 if w in ["rain", "snow", "fog"] else float(st))
 	sm.set_shader_parameter("sonne_dir", to_sun)
 	sm.set_shader_parameter("sonne_licht", sl)
 	sm.set_shader_parameter("himmel_licht", hl)

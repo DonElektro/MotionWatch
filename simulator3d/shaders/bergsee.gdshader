@@ -129,11 +129,11 @@ void fragment() {
 		float up = clamp(el2 / max(hz2.a, 0.02), 0.0, 1.0);
 		vec3 l2 = pow(hz2.rgb, vec3(2.2));
 		// im Spiegel: unten am Ufer dunkler Wald, darüber heller Fels, ganz oben Dunst der Ferne
-		l2 = mix(l2 * 0.6, mix(l2, vec3(0.55, 0.55, 0.52), 0.78), smoothstep(0.18, 0.7, up));
+		l2 = mix(l2 * 0.7, mix(l2, vec3(0.7, 0.7, 0.67), 0.85), smoothstep(0.1, 0.5, up));
 		l2 *= 0.75 + 0.5 * texture(noise_tex, vec2(az2 * 5.0, el2 * 14.0)).r;        // Bänder im Fels, Waldflecken
 		vec3 licht = sky_hor * 0.6 + sky_top * 0.25 + sonne_licht * 0.5;             // Tageslicht auf dem Land gegenüber
 		vec3 fern = mix(l2 * licht, sky_hor * 0.8, 0.22 + 0.2 * up);                 // etwas Luft dazwischen
-		F = clamp(0.02 + 0.98 * pow(1.0 - cosw, 5.0), 0.0, 1.0);
+		F = clamp(0.02 + 0.98 * pow(1.0 - mix(cosv, cosw, 0.5), 5.0), 0.0, 1.0);   // (halbe Wellenstärke: keine Flecken im Spiegel)
 		// das Wasser selbst: klar und grünblau, im Tiefen dunkel; es nimmt das Licht des Himmels an (nicht giftgrün, nicht schwarz)
 		vec3 tief = mix(vec3(0.015, 0.075, 0.095), vec3(0.04, 0.19, 0.2), smoothstep(0.3, 0.9, e));    // Bergsee: blaugrün
 		tief = mix(tief, vec3(0.08, 0.22, 0.21), spring * 0.5);
