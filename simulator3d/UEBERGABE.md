@@ -4,6 +4,25 @@ Stand: 20.12.2026 · Version **3.116.0** · MoveEye **5.14.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-gfx-himmel, 22.12.2026): Grafik Wasser, Himmel, Stufe «Ultra»
+
+- `scripts/grafik_natur.gd` (main.natur; `stufe()`: 0 = Lite / Qualität «einfach» = alles wie bisher, 1 = Normal, 2 = Hoch, 3 = Ultra;
+  `sky_tick()` am Schluss von `main._update_sky`). Alles Rauschen entsteht im Programm (keine Dateien, keine Lizenz).
+- Himmel (`shaders/sky.gdshader`, `atmo`, `wolken_q`; 0 = alter Weg): Morgen- / Abendrot, Gegendämmerung, blaue Stunde ab Normal.
+  Wolken: Normal = EINE Schicht (`wolken_flach`, 5 Textur-Zugriffe, billiger als die alten gerechneten Wolken), Hoch / Ultra =
+  Lichtweg durch die Wolkenschicht (`wolken`, 28 … 72 Schritte). Regen / Schnee / Nebel: in allen Stufen die alte geschlossene Decke.
+- Dunst über dem Tal (`shaders/taldunst.gdshader`, liest das Tiefenbild, ganze Bildfläche, HELPER_LAYER): erst ab Hoch
+  (`dunst_ab`); Ultra dazu ein FogVolume. Unter Vulkan ist w nach INV_PROJECTION negativ: nie mit max() kappen.
+- Wasser (Bergtal, ab Normal): `shaders/bach.gdshader` (Band mit UV längs / quer, UV2 = Ufer / Gefälle; Strömung bachab, Schaum
+  über Stufen, Grund im Flachen), `shaders/wasserfall.gdshader` + `fall_band()` + `gischt()`, `shaders/bergsee.gdshader`
+  (`wellen_k` > 0: Wellen, Spiegel aus dem Ufer-Profil + Himmel der Umgebung; Hoch / Ultra: SSR von Godot). KEINE Bild- / Tiefen-
+  Textur in See und Bach (in OpenGL teuer und war schwarz). Für die Kameras von MoveEye stehen See und Bach still
+  (`CAMERA_VISIBLE_LAYERS` & `helfer_ebene`): keine künstliche Bewegung im Bild.
+- «Ultra» (`scripts/grafik_ultra.gd`, Menü «Grafik-Modus» nach «Hoch», `--grafik ultra`): Hoch + SDFGI voll (6 Kaskaden),
+  Schatten 8192 bis 400 m, Volumen-Nebel 160 × 128 bis 400 m, SSAO / SSIL Ultra, SSR 128, Sichtweite × 1,6, MSAA 4×. Ohne Vulkan /
+  in Lite: wie Hoch zurück auf Normal (gleicher Schutz, `FWD_STUFEN`).
+- Bilder: `werkzeuge/gfx_himmel_bilder.gd` (Stellen, `--perf`, `--natur-stufe`, `kamera` = Stillstand-Probe). Test: `werkzeuge/grafik_natur_test.gd`.
+
 ## NEU 3.116.0 (real-sim-hoehle2, 21.12.2026): Höhle – Uhr und Blinki beim Steuern aus
 
 - `leisten_haken` kennt neu «uhr» (erkunden_sachen.gd) und «blinki» (erkunden_begleiter.gd); hoehle_labor.gd blendet sie beim Roboter-Steuern aus. Test hoehle_labor_test.gd Punkt 13.
