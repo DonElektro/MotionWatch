@@ -114,7 +114,9 @@ func _maggie_xform(dt: float) -> Transform3D:
 	var to: Vector3 = (z as Vector3) - hp
 	to.y = 0.0
 	var dir := to.normalized() if to.length() > 0.3 else Vector3(-sin(kit.hund_heading()), 0, -cos(kit.hund_heading()))
-	var mid := hp.lerp(z, 0.35)
+	# (a goal far away - Maggie steered freely on the meadow of Kapitel 6: the point lay 24 m ahead, and «no rock between the
+	# camera and what it looks at» pulled the camera 16 m away from her; goals of the scenes are nearer than 8 m: unchanged)
+	var mid: Vector3 = hp + ((z as Vector3) - hp).limit_length(8.0) * 0.35
 	var want := hp - dir * 3.2 + Vector3(0, 2.0, 0)
 	want = frei_ziehen(want, mid)
 	var tr := Transform3D(Basis.IDENTITY, want).looking_at(mid, Vector3.UP)
