@@ -32,9 +32,9 @@ void fragment() {
 	float hk;
 	// (the sun at noon is strong here: stone brighter than about 0.3 burns out to white - so the tint is kept dark and the
 	// contrast of the photo, of which a small stone sees only one light or dark spot, is halved)
-	vec3 tn = tint.rgb * (0.5 + 0.2 * nz);
+	vec3 tn = tint.rgb * (0.64 + 0.2 * nz);
 	vec3 col = rf_rock(wp, px, py, n, 2.2, nz, tn, dk, hk);
-	col = min(tn * pow(max(col / tn, vec3(0.001)), vec3(0.55)), vec3(0.3));
+	col = min(tn * pow(max(col / tn, vec3(0.001)), vec3(0.55)), vec3(0.36));
 	// lichen (grey-green, yellow) in spots on the sides, moss on the top
 	float lich = smoothstep(0.58, 0.72, nz2 + 0.2 * hk) * (1.0 - snow);
 	col = mix(col, mix(vec3(0.46, 0.47, 0.38), vec3(0.5, 0.48, 0.3), smoothstep(0.4, 0.7, nz)) * (0.8 + 0.4 * hk), lich * 0.3);
@@ -42,9 +42,9 @@ void fragment() {
 	float up = smoothstep(0.55, 0.9, n.y * 0.7 - n.z * 0.5 + (hk - 0.5) * 0.5) * smoothstep(0.5, 0.68, nz) * (1.0 - snow);
 	col = mix(col, vec3(0.16, 0.2, 0.08) * (0.7 + 0.6 * nz2), up * moss_k);
 	// the foot: earth, damp, in the shade of the grass
-	col *= mix(0.55, 1.0, smoothstep(0.0, 1.0, foot));
+	col *= mix(0.68, 1.0, smoothstep(0.0, 1.0, foot));
 	col = mix(col, vec3(0.13, 0.11, 0.08), (1.0 - smoothstep(0.0, 0.5, foot)) * 0.3);
-	col *= mix(0.6, 1.1, smoothstep(0.15, 0.8, hk));                          // dark in the cracks
+	col *= mix(0.72, 1.08, smoothstep(0.15, 0.8, hk));                        // dark in the cracks
 	// snow on the top
 	float sk = max(snow, snow_amount) * smoothstep(0.35, 0.7, n.y + (nz - 0.5) * 0.3);
 	col = mix(col, vec3(0.9, 0.92, 0.95), sk);

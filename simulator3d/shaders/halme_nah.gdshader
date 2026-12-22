@@ -22,6 +22,7 @@ varying float hk;
 varying float dry;
 varying float v_gust;
 varying float rnd;
+varying float far_k;
 
 void vertex() {
 	vec3 o = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -30,6 +31,7 @@ void vertex() {
 	// near every tuft stands; from 10 m on they thin out (about a third at 24 m), the last ones shrink away at fade_far
 	float cd = length(o - CAMERA_POSITION_WORLD);
 	float th = 0.5 * smoothstep(12.0, 26.0, cd) + 0.5 * smoothstep(fade_far - 12.0, fade_far, cd);
+	far_k = smoothstep(8.0, 26.0, cd);
 	float big = 1.0 + 0.5 * smoothstep(10.0, 24.0, cd);                          // the ones that stay: wider (same cover)
 	VERTEX *= smoothstep(th * 1.25 - 0.2, th * 1.25 + 0.0001, rnd * 0.95 + 0.05) * vec3(big, 1.0, big);
 	// wind: the tips sway, gusts lean them (the same wave as gras_halme.gdshader / foliage)
@@ -52,13 +54,15 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 t = texture(t_halme, UV, -0.7);
+	// (thin blades: in the small mip levels their alpha melts to about 0.3 - with a high threshold whole tufts fell away
+	// to a few spikes a few metres off; a low threshold keeps the tuft full, from afar it reads as a soft bush of grass)
+	vec4 t = texture(t_halme, UV, -1.0);
 	float h = 1.0 - UV.y;                                                        // height in the tuft
 	vec3 c = pow(COLOR.rgb, vec3(2.2)) * grass_tint;
 	c *= mix(vec3(0.78, 0.9, 0.78), vec3(1.2, 1.08, 0.72), dry);
 	c *= t.rgb / vec3(0.55, 0.56, 0.36);                                         // (÷ the mean of the blades: only their differences)
-	c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.0, 1.03, 0.76), 0.42) * 0.64;   // meadow green is greyish (like the photos on the ground)
-	c *= mix(0.6, 1.2, smoothstep(0.0, 0.8, h));                                 // dark between the blades, light tips
+	c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.0, 1.04, 0.72), 0.32) * 0.86;   // meadow green is greyish (like the photos on the ground)
+	c *= mix(mix(0.62, 0.95, far_k), mix(1.2, 1.05, far_k), smoothstep(0.0, 0.8, h));   // dark between the blades, light tips (from afar: even, like the ground)
 	c = mix(c, c * vec3(1.25, 1.14, 0.72), h * h * (0.25 + 0.4 * dry) + 0.3 * (rnd - 0.5) * h);   // dry, yellowish tips
 	c *= 1.0 + 0.12 * v_gust * h;
 	c = mix(c, vec3(0.9, 0.92, 0.95), snow_amount * smoothstep(0.1, 0.6, h + 0.3));
@@ -67,7 +71,7 @@ void fragment() {
 	}
 	ALBEDO = clamp(c, 0.0, 1.0) * (1.0 - 0.25 * wet);
 	ALPHA = t.a;
-	ALPHA_SCISSOR_THRESHOLD = 0.33;
+	ALPHA_SCISSOR_THRESHOLD = 0.13;
 	ROUGHNESS = mix(0.8, 0.45, wet);
 	SPECULAR = 0.2;
 }

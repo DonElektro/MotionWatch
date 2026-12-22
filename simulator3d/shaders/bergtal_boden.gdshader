@@ -164,6 +164,7 @@ void fragment() {
 	// grass: the season
 	float green = smoothstep(0.0, 0.05, c.g - max(c.r, c.b) * 0.98);
 	float pk = 0.0;                                 // Foto-Texturen: how much photo here (for the fine noise below)
+	float forest_v = 0.0;                           // Schritt 3: forest here (steep forest ground: earth, not bare rock)
 	if (photo > 0.5) {
 		// zones from the vertex colour (sRGB): grass (meadow, alp, golden slopes), stones (scree, shore), forest floor
 		vec3 s0 = COLOR.rgb;
@@ -173,6 +174,7 @@ void fragment() {
 		// (with the relief also the half-stony zones: boulder field, shore, the high alp - they had no material at all)
 		float stony = smoothstep(mix(0.085, 0.17, relief), mix(0.035, 0.09, relief), sat) * smoothstep(0.38, 0.5, s0.r);
 		grassy *= 1.0 - forest;
+		forest_v = forest * rnear;
 		float k1 = texture(noise_tex, lpos.xz * 0.011).r;            // index of the patches (repetition)
 		float k2 = texture(noise_tex, lpos.xz * 0.0031 + 0.37).r;    // macro: lush or dry meadow
 		float dist = length(wpos - CAMERA_POSITION_WORLD);
@@ -323,19 +325,20 @@ void fragment() {
 			// rust, serpentine) stay the tint; the owner's rock photo stays the big structure (31 m); its height decides the edge
 			vec3 dk;
 			float hk;
-			vec3 fk = rf_rock(lpos, dpx, dpy, nrm, 6.5, k3, rock0 * 0.9, dk, hk);
+			// (rock0 × 0.72: the light limestone burned out to white in the noon sun, and no relief was left to see)
+			vec3 fk = rf_rock(lpos, dpx, dpy, nrm, 6.5, k3, rock0 * 0.72, dk, hk);
 			float far3 = smoothstep(25.0, 90.0, dcam) * 0.7;
 			if (far3 > 0.01) {
 				// from afar the same rock bigger (ledges and cracks of metres instead of a fine grain)
 				vec3 dk2;
 				float hk2;
-				vec3 fk2 = rf_rock(lpos + 11.0, dpx, dpy, nrm, 27.0, k3 + 0.5, rock0 * 0.9, dk2, hk2);
+				vec3 fk2 = rf_rock(lpos + 11.0, dpx, dpy, nrm, 27.0, k3 + 0.5, rock0 * 0.72, dk2, hk2);
 				fk = mix(fk, fk2, far3);
 				dk = mix(dk, dk2, far3);
 				hk = mix(hk, hk2, far3);
 			}
 			fk *= mix(0.6, 1.1, smoothstep(0.15, 0.8, hk));                   // dark in the cracks
-			if (bank > 0.01) {
+			if (bank > 0.01 || forest_v > 0.01) {
 				// a bank in the meadow (stream, step, path cut): thin grass with soil, bare earth with stones where it is
 				// steepest - from three sides, not a cliff
 				vec3 db;
@@ -344,11 +347,11 @@ void fragment() {
 				vec3 dg;
 				float hg;
 				vec3 gb = rf_tri(t_rasen, t_rasen_nh, lpos, dpx, dpy, nrm, 2.9, k3 * 0.9 + 0.2, c * 1.05, dg, hg);
-				float ew = rf_hb(clamp((sg - 0.42) * 3.0 + (mid - 0.5) * 0.9 + 0.35, 0.0, 1.0), hg, hb, 0.2);
+				float ew = max(rf_hb(clamp((sg - 0.42) * 3.0 + (mid - 0.5) * 0.9 + 0.35, 0.0, 1.0), hg, hb, 0.2), forest_v);
 				eb = mix(gb, eb, ew);
 				db = mix(dg, db, ew);
 				hb = mix(hg, hb, ew);
-				float bw = bank * 0.92;
+				float bw = max(bank * 0.92, forest_v * 0.88 * (1.0 - smoothstep(0.5, 0.7, slope)));   // (real cliffs in the forest stay rock)
 				fk = mix(fk, eb, bw);
 				dk = mix(dk, db, bw);
 				hk = mix(hk, hb, bw);
