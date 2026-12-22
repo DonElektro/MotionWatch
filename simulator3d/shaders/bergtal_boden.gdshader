@@ -164,6 +164,8 @@ void fragment() {
 	// grass: the season
 	float green = smoothstep(0.0, 0.05, c.g - max(c.r, c.b) * 0.98);
 	float pk = 0.0;                                 // Foto-Texturen: how much photo here (for the fine noise below)
+	vec3 czone = c;                                 // Schritt 4: the colour of the zone (the grass tufts of boden_nah.gd have it)
+	float dry_v = 0.5;
 	float forest_v = 0.0;                           // Schritt 3: forest here (steep forest ground: earth, not bare rock)
 	if (photo > 0.5) {
 		// zones from the vertex colour (sRGB): grass (meadow, alp, golden slopes), stones (scree, shore), forest floor
@@ -204,6 +206,7 @@ void fragment() {
 				// (knolls, thin soil), in big soft patches with a finer edge; all distances (no line where rnear ends)
 				float dry = smoothstep(0.32, 0.7, rn * 0.55 + k2 * 0.45 + 0.35 * (mid - 0.5) + 0.5 * vslope);
 				gm *= mix(vec3(0.78, 0.9, 0.78), vec3(1.2, 1.08, 0.72), dry);
+				dry_v = dry;
 			}
 			// high up: the stony alpine meadow
 			float hi = smoothstep(300.0, 560.0, lpos.y + 90.0 * (big - 0.5));
@@ -274,6 +277,13 @@ void fragment() {
 		c = mix(c, g, near);
 	}
 	c = mix(c, c * grass_tint, green);
+	if (relief > 0.5) {
+		// Schritt 4: where the grass tufts stand (near the camera, boden_nah.gd) the ground between them is the shade at
+		// their feet - the same green, darker. Before, the light, greyish photo showed through as bare patches.
+		float nk = (1.0 - smoothstep(20.0, 42.0, dcam)) * green * (1.0 - smoothstep(0.2, 0.3, slope));
+		vec3 under = czone * grass_tint * mix(vec3(0.78, 0.9, 0.78), vec3(1.2, 1.08, 0.72), dry_v) * 0.55;
+		c = mix(c, under * (0.75 + 0.5 * fine), nk * 0.8);
+	}
 	// rock on steep ground («wie auf den Fotos», Stockhorn): mostly light grey limestone in oblique layers (darker grey
 	// bands between), a little rusty iron and dark serpentine (big noise); same cost as before
 	vec3 gneis = vec3(0.24, 0.235, 0.22);
