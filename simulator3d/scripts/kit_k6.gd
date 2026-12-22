@@ -549,6 +549,12 @@ func _fotos_bauen() -> void:
 
 
 # ---- the animals ----------------------------------------------------------------------------------------------------------
+func gang_decke_welt(v: Vector2) -> float:
+	"""kit_regie.gd: the real roof of the passage over [s, q] (= valley x, z here), world height; INF outside"""
+	var h := G.gang_decke(v.x, v.y)
+	return par.y_welt(h) if h < INF else INF
+
+
 func kugeln_welt() -> Array:
 	return []
 

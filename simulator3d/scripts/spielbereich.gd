@@ -332,15 +332,17 @@ func _paint() -> void:
 		return
 	for c in _body.get_children():
 		c.queue_free()
-	var W := 620.0
+	var vw: float = get_viewport().get_visible_rect().size.x
+	var schmal := vw < 540.0                               # a phone held upright (22.12.2026): one column in the full width - the
+	var W := 620.0 if not schmal else vw - 56.0           # window was made half as big to fit (buttons 20 points high)
 	var kid := bool(main.get("kids_on"))
 	var fz := 1.25 if kid else 1.0
 	var vh: float = get_viewport().get_visible_rect().size.y
 	var SS = preload("res://scripts/spielstand.gd")
 	# the head line: level, Spielstand, «Spielstand wechseln»
 	var lv := level()
-	var lh := HBoxContainer.new()
-	lh.add_theme_constant_override("separation", 10)
+	var lh: Container = HFlowContainer.new() if schmal else HBoxContainer.new()
+	lh.add_theme_constant_override("h_separation" if schmal else "separation", 10)
 	_body.add_child(lh)
 	var ll := Label.new()
 	ll.text = T.t("⭐ Stufe %d", [int(lv.lv)])
@@ -349,6 +351,8 @@ func _paint() -> void:
 	lh.add_child(ll)
 	var lx := UI.small(T.t("%d Punkte · noch %d bis Stufe %d", [int(lv.xp), int(lv.to) - int(lv.xp), int(lv.lv) + 1]))
 	lx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if schmal:
+		lx.custom_minimum_size.x = W - 110.0
 	lx.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	lx.tooltip_text = T.t("Entdeckung +%d · Abzeichen +%d · Ort ganz entdeckt +%d · Ort besucht +%d", [XP_DISC, XP_BADGE, XP_DONE, XP_VISIT]) \
 			+ "\n" + T.t("Dazu die Erfahrung aus «Die Karte des Grossvaters» (%d) – eine Stufe für alles, pro Spielstand.", [int(lv.ab_xp)])
@@ -377,6 +381,8 @@ func _paint() -> void:
 		var rb := Button.new()
 		rb.text = "▶  " + str(rs["text"])
 		rb.custom_minimum_size = Vector2(W, 46 if not kid else 54)
+		if schmal:
+			rb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rb.add_theme_font_size_override("font_size", int(15 * fz))
 		UI.primary(rb)
 		var rid: String = rs["id"]
@@ -433,9 +439,14 @@ func _paint() -> void:
 	for c in chapters():
 		list.add_child(_chapter_row(c, W))
 	# the buttons
-	var bt := HBoxContainer.new()
-	bt.add_theme_constant_override("separation", 8)
-	bt.alignment = BoxContainer.ALIGNMENT_END
+	var bt: Container = HFlowContainer.new() if schmal else HBoxContainer.new()
+	if schmal:
+		bt.add_theme_constant_override("h_separation", 8)
+		bt.add_theme_constant_override("v_separation", 8)
+		_hoehe_einpassen(sc)
+	else:
+		bt.add_theme_constant_override("separation", 8)
+		(bt as HBoxContainer).alignment = BoxContainer.ALIGNMENT_END
 	_body.add_child(bt)
 	var gw := Button.new()
 	gw.text = T.t("Spiel-Assistent")
@@ -456,6 +467,19 @@ func _paint() -> void:
 	cl.text = T.t("Schliessen")
 	cl.pressed.connect(close)
 	bt.add_child(cl)
+
+
+func _hoehe_einpassen(sc: ScrollContainer) -> void:
+	"""a phone held upright: the list is as high as the free room allows (else fenster_waechter.gd makes the window smaller)"""
+	for i in range(2):
+		await get_tree().process_frame                   # (the wrapped lines know their height only after a frame)
+		if not is_instance_valid(sc) or main.mehr == null or main.mehr.win == null or not is_instance_valid(main.mehr.win):
+			return
+		var h = main.get("handy")
+		var frei: float = h.free_rect().size.y if h != null and h.on else get_viewport().get_visible_rect().size.y
+		var rest: float = frei - 34.0 - ((main.mehr.win as Control).get_combined_minimum_size().y - sc.custom_minimum_size.y)
+		sc.custom_minimum_size.y = clampf(rest, 160.0, 720.0)
+	main.mehr._place_win()
 
 
 func _frei_knopf(W: float, fz: float) -> Control:
@@ -532,6 +556,8 @@ func badge_grid(W: float) -> Control:
 
 func _chapter_row(c: Dictionary, W: float) -> Control:
 	var p := PanelContainer.new()
+	var schmal := W < 480.0                                # (a phone held upright: the button under the text)
+	var rand := 74.0 if schmal else 230.0
 	var cur: bool = c.current
 	p.add_theme_stylebox_override("panel", UI.box(UI.PANEL2 if c.state != "locked" and c.state != "soon" else UI.FIELD, UI.ACC if cur else UI.LINE, 12, 8, 1))
 	p.custom_minimum_size = Vector2(W, 0)
@@ -571,7 +597,7 @@ func _chapter_row(c: Dictionary, W: float) -> Control:
 		ch.add_theme_font_size_override("font_size", 11)
 		tl.add_child(ch)
 	var sh := UI.small(str(c.short), UI.MUT)
-	sh.custom_minimum_size = Vector2(W - 230.0, 0)
+	sh.custom_minimum_size = Vector2(W - rand, 0)
 	v.add_child(sh)
 	var prog := ""
 	if c.state == "soon":
@@ -588,7 +614,7 @@ func _chapter_row(c: Dictionary, W: float) -> Control:
 	ph.add_theme_constant_override("separation", 8)
 	v.add_child(ph)
 	var pl := UI.small(prog, UI.TXT if int(c.total) > 0 else UI.MUT)
-	pl.custom_minimum_size = Vector2(W - 230.0 - (130.0 if int(c.total) > 0 else 0.0), 0)
+	pl.custom_minimum_size = Vector2(W - rand - (130.0 if int(c.total) > 0 else 0.0), 0)
 	ph.add_child(pl)
 	if int(c.total) > 0:
 		var bar := ProgressBar.new()
@@ -610,7 +636,7 @@ func _chapter_row(c: Dictionary, W: float) -> Control:
 			UI.primary(b)
 		var id: String = c.id
 		b.pressed.connect(func(): start_adventure(id))
-	h.add_child(b)
+	(v if schmal else h).add_child(b)
 	return p
 
 

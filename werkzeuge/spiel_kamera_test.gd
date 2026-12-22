@@ -44,6 +44,12 @@ const STATIONEN := [
 	{"id": "k6_kammer", "kap": 6, "szene": "s02_risse", "start": [],
 		"weg": [[-855.0, 489.7], [-852.0, 491.6], [-849.4, 488.6], [-854.6, 488.6], [-850.0, 491.4], [-855.2, 489.8]],
 		"orte": [[-850.0, 489.6], [-852.9, 489.7], [-855.2, 489.7]], "grenzen": {"nah_anteil": 0.05, "dreh_grad": 12.0}, "grenzen_rundum": {"nah_anteil": 0.12}},
+	# 22.12.2026: «Maggie zuerst» (the camera stood in front of her in the rock), the passage crawling, the Gemsband with Maggie
+	{"id": "k6_maggie_zuerst", "kap": 6, "szene": "s03_maggie", "start": [], "hund": true, "gang": [0, 7]},
+	{"id": "k6_kriechgang", "kap": 6, "szene": "s04_gang", "start": [], "gang": [1, 8], "kriechen": true, "weg": [],
+		"grenzen": {"nah_anteil": 0.6, "sprung_m": 1.0, "dreh_grad": 14.0}},
+	{"id": "k6_gemsband", "kap": 6, "szene": "s09_gemsband", "start": [], "hund": true,
+		"weg": [[-1060.0, 409.0], [-1064.0, 407.0], [-1060.0, 409.0], [-1056.0, 411.0]]},
 	{"id": "k6_vorhang", "kap": 6, "szene": "s16_vorhang", "start": [-1235.4, 616.0],
 		"weg": [[-1238.5, 620.8], [-1241.9, 620.5], [-1238.5, 620.8], [-1236.4, 617.6], [-1238.9, 621.0]],
 		"orte": [[-1238.45, 620.77, -1241.9, 620.5], [-1237.7, 619.6]], "punkte_min": 1,
@@ -143,7 +149,11 @@ func _in_geometrie(cp: Vector3) -> String:
 	for kg in k.regie._kugeln_nah(k.regie.ziel_figur(), cp):
 		if cp.distance_to(kg[0]) < float(kg[1]) + 0.05:
 			return "fels"
-	if cp.y > float(k.decke_bei(cp, k.figur.pos().y)) - 0.05:
+	var dk := float(k.decke_bei(cp, k.figur.pos().y))
+	if k.k3 != null and k.k3.has_method("gang_decke_welt"):   # Kapitel 6: the real roof of the passage (decke_bei knows one height
+		var gd: float = k.k3.gang_decke_welt(k.par.sq_von(cp))   # for the whole sloping passage)
+		dk = gd if gd < INF else maxf(dk, g + 1.25)
+	if cp.y > dk - 0.05:
 		return "decke"
 	return ""
 
@@ -262,14 +272,26 @@ func _station(st: Dictionary) -> void:
 		await _bilder(20)
 	if int(st["kap"]) == 1:
 		k._ebene("dach", bool(st.get("ebene", false)))
+	if bool(st.get("kriechen", false)):
+		k.funde["seite1"] = true                          # (the passage is open)
 	var sa: Array = st["start"]
 	if sa.size() >= 2:
 		c({"do": "setzen", "s": float(sa[0]), "q": float(sa[1])})
 	else:
 		k.regie.hinter_figur()
 	await _bilder(30)
+	if bool(st.get("kriechen", false)):
+		c({"do": "haltung", "setzen": "geduckt"})
+		await _bilder(10)
+		c({"do": "haltung", "setzen": "kriechen"})
+		await _bilder(20)
 	var s := _neu(id)
-	var weg: Array = st["weg"]
+	var weg: Array = st.get("weg", [])
+	if st.has("gang"):
+		weg = Array(k.k3.gang_weg().slice(int(st["gang"][0]), int(st["gang"][1]))).map(func(v): return [v.x, v.y])
+	if bool(st.get("hund", false)):
+		await _hund_weg(st, s, weg)
+		return
 	var da: int = await _gehen(s, weg, bool(st.get("rennen", false)))
 	var o := _schluss(s)
 	o["punkte"] = "%d/%d" % [da, weg.size()]
@@ -294,6 +316,52 @@ func _station(st: Dictionary) -> void:
 			pruef(float(erg[id + "_rundum"][key]) <= float(gr[key]) + 0.0001, "%s rundum: %s %s (Grenze %s)" % [id, key, str(erg[id + "_rundum"][key]), str(gr[key])])
 	for key in g.keys():
 		pruef(float(o[key]) <= float(g[key]) + 0.0001, "%s: %s %s (Grenze %s)" % [id, key, str(o[key]), str(g[key])])
+
+
+func _hund_weg(st: Dictionary, s: Dictionary, weg: Array) -> void:
+	"""a player steers Maggie along the way (the stick relative to the camera): she is in the picture, in front of the camera,
+	not hidden, and at a sensible distance"""
+	var id := str(st["id"])
+	c({"do": "k3", "was": "hund", "an": true})
+	await _bilder(36)                                     # (the change over: 1.1 s)
+	var da := 0
+	var weg_bild := 0
+	var weit := 0.0
+	for p in weg:
+		var w: Vector3 = k.par.welt(float(p[0]), float(p[1]))
+		var t0: float = k.uhr
+		while float(k.uhr) - t0 < 9.0:
+			var hp: Vector3 = k.hund_pos()
+			var d := Vector3(w.x - hp.x, 0, w.z - hp.z)
+			if d.length() < 0.6:
+				da += 1
+				break
+			d = d.normalized()
+			var fw: Vector3 = -m.view_cam.global_transform.basis.z
+			fw.y = 0.0
+			fw = fw.normalized()
+			c({"do": "eingabe", "mv": [d.dot(fw), d.dot(fw.cross(Vector3.UP).normalized())], "s": 0.1})
+			var u0: float = k.uhr
+			await process_frame
+			_bild(s, float(k.uhr) - u0)
+			var kopf: Vector3 = k.hund_pos() + Vector3(0, 0.3, 0)
+			weg_bild += int(not m.view_cam.is_position_in_frustum(kopf))
+			weit = maxf(weit, m.view_cam.global_position.distance_to(kopf))
+	c({"do": "k3", "was": "hund", "an": false})
+	await _bilder(36)
+	var o := _schluss(s)
+	o["punkte"] = "%d/%d" % [da, weg.size()]
+	o["maggie_weg_anteil"] = snappedf(float(weg_bild) / maxi(1, int(s["n"])), 0.001)
+	o["maggie_weit"] = snappedf(weit, 0.01)
+	erg[id] = o
+	print("     %s: %s" % [id, JSON.stringify(o)])
+	if messen != "":
+		return
+	pruef(da >= weg.size() - 1, "%s: Maggie läuft den Weg ab (%s Punkte)" % [id, o["punkte"]])
+	pruef(float(o["maggie_weg_anteil"]) <= 0.02, "%s: Maggie im Bild (weg in %s der Bilder)" % [id, str(o["maggie_weg_anteil"])])
+	pruef(float(o["verdeckt_anteil"]) <= 0.05, "%s: Maggie nicht verdeckt (%s)" % [id, str(o["verdeckt_anteil"])])
+	pruef(weit < 5.5 and float(o["min_d"]) > 0.3, "%s: Abstand zu Maggie %s bis %s m" % [id, str(o["min_d"]), str(o["maggie_weit"])])
+	pruef(float(o["sprung_m"]) <= 1.0 and float(o["dreh_grad"]) <= 14.0, "%s: kein Sprung (%s m, %s°)" % [id, str(o["sprung_m"]), str(o["dreh_grad"])])
 
 
 func _rechnen() -> int:

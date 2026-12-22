@@ -320,10 +320,11 @@ func pic_bytes(id: String, only_check := false) -> PackedByteArray:
 # ---- the shelf (painted into the window «Spielen» by spielbereich.gd) ---------------------------------------------------
 func shelf(W: float) -> Control:
 	var g := GridContainer.new()
-	g.columns = 2
+	var eine := W < 480.0                                 # a phone held upright (22.12.2026): one card below the other
+	g.columns = 1 if eine else 2
 	g.add_theme_constant_override("h_separation", 10)
 	g.add_theme_constant_override("v_separation", 10)
-	var cw := floorf((W - 10.0) / 2.0)
+	var cw := W if eine else floorf((W - 10.0) / 2.0)
 	for s in stories():
 		g.add_child(card(s, cw))
 	return g

@@ -71,7 +71,7 @@ func tick(dt: float, real_dt: float, ein: Dictionary) -> void:
 		return
 	AnimKamera.weg(cam)
 	main.view_mode = 0
-	cam.fov = float(_shot.get("fov", 62.0)) if art == "shot" else (_fov_ist if art == "folge" else 62.0)
+	cam.fov = float(_shot.get("fov", 62.0)) if art == "shot" else (_fov_ist if _wie_folge() else 62.0)
 	cam.far = 7000.0
 	_zeitlupe_tick(real_dt)
 	balken = move_toward(balken, balken_ziel, real_dt * 2.5)
@@ -106,11 +106,29 @@ func tick(dt: float, real_dt: float, ein: Dictionary) -> void:
 
 
 func _maggie_xform(dt: float) -> Transform3D:
-	"""steering Maggie: the camera behind her, looking past her to the next target (window, then bolt) - both in the picture"""
+	"""steering Maggie: the camera behind her, looking past her to the next target (window, then bolt) - both in the picture.
+	22.12.2026 («Maggie zuerst», Kapitel 6): it is pulled towards HER when rock is in the way (it was pulled to the point 2.8 m
+	ahead of her and stood in front of her), and under a ceiling (the chamber, the crawling passage) it is the follow camera of
+	the figure, near behind her"""
 	var hp: Vector3 = kit.hund_pos() + Vector3(0, 0.35, 0)
 	var z = kit.ziel_welt()
-	if not (z is Vector3):
-		return _folge_xform(hp, 2.6, dt, kit.hund_heading())
+	var dach := not _raum_bei(kit.hund_pos()).is_empty()
+	if dach != _m_dach:
+		_m_dach = dach
+		if _blend <= 0.0:                                  # softly from one to the other
+			_von = cam.global_transform
+			_blend = 0.8
+			_rueck = 0.0
+		if dach:
+			var fd := Vector3(-sin(kit.hund_heading()), 0, -cos(kit.hund_heading()))
+			if _m_dir != Vector3.ZERO and kit.uhr - _m_uhr < 0.5:
+				fd = _m_dir                                 # the way the camera looks already
+			elif z is Vector3 and Vector2(z.x - hp.x, z.z - hp.z).length() > 0.3:
+				fd = z - hp
+			yaw = atan2(-fd.x, -fd.z)
+			_tp_ok = false
+	if dach or not (z is Vector3):
+		return _folge_xform(hp, 1.7 if dach else 2.6, dt, kit.hund_heading())
 	var to: Vector3 = (z as Vector3) - hp
 	to.y = 0.0
 	var dir := to.normalized() if to.length() > 0.3 else Vector3(-sin(kit.hund_heading()), 0, -cos(kit.hund_heading()))
@@ -125,9 +143,11 @@ func _maggie_xform(dt: float) -> Transform3D:
 	# (a goal far away - Maggie steered freely on the meadow of Kapitel 6: the point lay 24 m ahead, and «no rock between the
 	# camera and what it looks at» pulled the camera 16 m away from her; goals of the scenes are nearer than 8 m: unchanged)
 	var mid: Vector3 = hp + ((z as Vector3) - hp).limit_length(8.0) * 0.35
-	var want := hp - dir * 3.2 + Vector3(0, 2.0, 0)
-	want = frei_ziehen(want, mid)
-	var tr := Transform3D(Basis.IDENTITY, want).looking_at(mid, Vector3.UP)
+	var want := frei_ziehen(hp - dir * 3.2 + Vector3(0, 2.0, 0), hp)
+	want = hp + (want - hp).limit_length(4.2)              # (lifted over a rock: along the free line, not far up)
+	# (pulled near to her: it looks at her, not past her - else she is under the lower edge of the picture)
+	var lk := hp.lerp(mid, clampf((want.distance_to(hp) - 1.2) / 2.0, 0.0, 1.0))
+	var tr := Transform3D(Basis.IDENTITY, want).looking_at(lk, Vector3.UP)
 	return cam.global_transform.interpolate_with(tr, clampf(dt * 4.0, 0.0, 1.0)) if _blend <= 0.0 else tr
 
 
@@ -236,6 +256,7 @@ var _um_ks: Array = []                # what is round the figure in this picture
 var _um_obs: Array = []
 var _um_dk: Array = []                # [s, q, ls, lq, height] of the ceilings
 var _m_uhr := -100.0
+var _m_dach := false                  # steering Maggie under a ceiling: the follow camera behind her
 var _m_dir := Vector3.ZERO            # steering Maggie: the direction the camera looks along
 
 
@@ -247,13 +268,21 @@ func _decken_liste() -> Array:
 	return _decken
 
 
+func _wie_folge() -> bool:
+	"""rooms and ceilings count: the figure - and Maggie under a ceiling while one steers her"""
+	return art == "folge" or (art == "maggie" and _m_dach)
+
+
 func _decke(sq: Vector2, g: float) -> float:
 	"""the ceiling over a point ([s, q], g = the ground there) for the camera (kit_abenteuer.decke_bei), but never lower than
 	1.25 m over the ground there: the floor of a room is measured once in its middle - in the sloping passage of Kapitel 6 that
 	«ceiling» lay 3 m under the floor of the chamber (the camera of the game check stood in the rock for 523 pictures)"""
 	for dc in _um_dk:
 		if absf(sq.x - float(dc[0])) < float(dc[2]) and absf(sq.y - float(dc[1])) < float(dc[3]):
-			return maxf(float(dc[4]), g + 1.25)
+			var h := maxf(float(dc[4]), g + 1.25)
+			if art == "maggie" and kit.get("k3") != null and kit.k3.has_method("gang_decke_welt"):
+				h = minf(h, kit.k3.gang_decke_welt(sq))      # low behind her: the real roof of the passage
+			return h
 	return INF
 
 
@@ -262,10 +291,14 @@ func _decke_ueber(w: Vector3) -> float:
 
 
 func _raum_der_figur() -> Dictionary:
+	return _raum_bei(kit.hund_pos() if art == "maggie" else kit.figur.pos())
+
+
+func _raum_bei(w: Vector3) -> Dictionary:
 	var L := _decken_liste()
 	if L.is_empty() or kit.par == null:
 		return {}
-	var fs: Vector2 = kit.par.sq_von(kit.figur.pos())
+	var fs: Vector2 = kit.par.sq_von(w)
 	for dc in L:
 		if absf(fs.x - float(dc["s"])) < float(dc["ls"]) and absf(fs.y - float(dc["q"])) < float(dc["lq"]):
 			return dc
@@ -292,8 +325,8 @@ func _umgebung(tp: Vector3, r: float) -> void:
 						continue                           # thin things (trunks, poles) hide nobody: the camera slides round them
 					if float(main._ob_closest(o, tp2)[1]) < r:
 						_um_obs.append(o)
-	if art == "folge" and not _decken_liste().is_empty() and kit.par != null:
-		var fy: float = kit.figur.pos().y
+	if _wie_folge() and not _decken_liste().is_empty() and kit.par != null:
+		var fy: float = kit.hund_pos().y if art == "maggie" else kit.figur.pos().y
 		for dc in _decken_liste():                         # (kit.decke_bei: the same height everywhere under one ceiling)
 			var h: float = kit.decke_bei(kit.par.welt(float(dc["s"]), float(dc["q"])), fy)
 			_um_dk.append([float(dc["s"]), float(dc["q"]), float(dc["ls"]), float(dc["lq"]), h])
@@ -317,7 +350,7 @@ func _fegen(tp: Vector3, dir: Vector3, L: float) -> Vector2:
 			obs.append(o)                                  # the figure at a wall: the ball may be as near to it as the head is
 			rr.append(clampf(float(main._ob_closest(o, tp2)[1]) - 0.05, 0.12, WAND_R))
 	var mit_decke := not _um_dk.is_empty()
-	var mit_raum := art == "folge" and not _raum.is_empty()
+	var mit_raum := _wie_folge() and not _raum.is_empty()
 	var mitte := 0.55 if _raum.is_empty() else 0.2         # (in a room: a bunk, a sloping floor - the arm is flat there anyway)
 	var weich := -1.0
 	var frei := 0.0
@@ -441,7 +474,8 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 	elif steuer and zst == "balance":
 		pit = maxf(pitch, 0.45)
 	# under a ceiling (over the figure, or over the camera where it stands now): the arm flatter, so that it fits under it
-	_raum = _raum_der_figur() if steuer else {}
+	var wie := _wie_folge()
+	_raum = _raum_der_figur() if wie else {}
 	_umgebung(_tp, d0 + 1.8)
 	var decke := _decke_ueber(_tp)
 	if _d_ok and not _um_dk.is_empty():
@@ -453,7 +487,7 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 	# in a room / at a wall: when the arm behind the figure is short, turn it to where there is room (gently, and it keeps its
 	# side); the hand goes first
 	var spur := 0.0                                        # where the figure came from is free (through a door: the camera comes after it)
-	if moving and steuer:
+	if moving and wie:
 		spur = wrapf(heading - yaw, -PI, PI)
 	# in a room only the way inside it counts (out of the door in front of the figure is no place for the camera: it was squeezed
 	# in the frame when the figure went out) - but not while the figure comes in and the camera follows it through the door
@@ -477,7 +511,7 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 		var best := kurz
 		var best_off := 0.0
 		var offs := [0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3]
-		if moving and steuer:
+		if moving and wie:
 			if absf(spur) > 2.0 and _schwenk != 0.0 and signf(spur) != _schwenk:
 				spur += TAU * _schwenk                      # (walking towards the camera - out of the hut: half round, and always on
 			if absf(spur) > 0.25:                          # the same side; it changed its mind with every picture)
@@ -565,7 +599,7 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 		at.x = a2.x
 		at.z = a2.y
 	# very near (a narrow room): a wider picture angle
-	_fov_ist = lerpf(_fov_ist, 62.0 + 12.0 * clampf((2.4 - _d) / 1.4, 0.0, 1.0) if steuer else 62.0, clampf(dt * 4.0, 0.0, 1.0))
+	_fov_ist = lerpf(_fov_ist, 62.0 + 12.0 * clampf((2.4 - _d) / 1.4, 0.0, 1.0) if wie else 62.0, clampf(dt * 4.0, 0.0, 1.0))
 	cam.near = 0.05
 	var tr := Transform3D(Basis.IDENTITY, at).looking_at(_tp, Vector3.UP)
 	return tr
@@ -611,6 +645,8 @@ func zu_maggie(on: bool) -> void:
 	_blend = 1.1                                           # (often half round: 0.6 s was 14° a picture)
 	_rueck = 0.0
 	art = "maggie" if on else "folge"
+	_m_dach = false
+	_m_dir = Vector3.ZERO
 
 
 # ---- shots ----------------------------------------------------------------------------------------------------------------

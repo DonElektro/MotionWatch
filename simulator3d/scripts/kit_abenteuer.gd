@@ -226,6 +226,8 @@ func start(o := {}) -> void:
 	daten = load("res://scripts/kit_k%d_daten.gd" % kapitel)
 	if not o.has("name") and not bool(o.get("figur_test", false)):
 		var w: Dictionary = await _start_karte(str(o.get("rolle", "tochter")), "Nina")   # the owner: «Nina» as the default name
+		if w.is_empty():
+			return                                          # («✕» on the card: no game)
 		o = o.duplicate()
 		o["rolle"] = w["rolle"]
 		o["name"] = w["name"]
@@ -367,7 +369,19 @@ func _start_karte(rolle0: String, name0: String) -> Dictionary:
 	t.add_theme_font_size_override("font_size", 22)
 	t.add_theme_color_override("font_color", Color(1, 0.88, 0.6))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART         # 22.12.2026: phone upright - the «✕» lay on the number of the chapter
+	t.custom_minimum_size.x = clampf(get_viewport().get_visible_rect().size.x - 130.0, 180.0, 390.0)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var kopf := HBoxContainer.new()
+	v.add_child(kopf)
+	kopf.add_child(t)
+	var weg_x := Button.new()                               # its own «✕» beside the title: back, nothing starts (the ✕ of
+	weg_x.name = "zu"                                       # fenster_waechter.gd only hid the card, the screen stayed dark)
+	weg_x.text = "✕"
+	weg_x.tooltip_text = T.t("Schliessen")
+	weg_x.custom_minimum_size = Vector2(44, 44)
+	weg_x.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	kopf.add_child(weg_x)
 	var l := Label.new()
 	l.text = T.t("Wer bist du? (14–16 Jahre)")
 	v.add_child(l)
@@ -402,6 +416,9 @@ func _start_karte(rolle0: String, name0: String) -> Dictionary:
 	los.custom_minimum_size = Vector2(300, 50)
 	UI.primary(los)
 	los.pressed.connect(func(): start_gewaehlt.emit())
+	weg_x.pressed.connect(func():
+		wahl["zu"] = true
+		start_gewaehlt.emit())
 	le.text_submitted.connect(func(_t): start_gewaehlt.emit())
 	v.add_child(los)
 	var place := func():
@@ -409,9 +426,14 @@ func _start_karte(rolle0: String, name0: String) -> Dictionary:
 		pc.size = Vector2.ZERO
 		pc.position = (s - pc.get_combined_minimum_size()) * 0.5
 	place.call_deferred()
+	get_tree().process_frame.connect(func(): if is_instance_valid(pc): place.call(), CONNECT_ONE_SHOT)   # (the wrapped title)
 	_start_karte_offen = true
 	await start_gewaehlt
 	_start_karte_offen = false
+	if wahl.has("zu"):
+		_sk_layer.queue_free()
+		_sk_layer = null
+		return {}
 	wahl["name"] = le.text.strip_edges() if le.text.strip_edges() != "" else name0
 	_sk_layer.queue_free()
 	_sk_layer = null
@@ -467,6 +489,8 @@ func grossvater(o := {}) -> void:
 			daten = load("res://scripts/kit_k1_daten.gd")
 			kapitel = 1
 			var w: Dictionary = await _start_karte(str(o.get("rolle", "tochter")), "Nina")
+			if w.is_empty():
+				return
 			held_speichern(str(w["rolle"]), str(w["name"]))
 		waehler(o)
 		return
