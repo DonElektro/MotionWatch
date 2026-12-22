@@ -1107,6 +1107,7 @@ def spielecke_check(base, px, data, bilder):
             b.wait_for_function("() => window.GT && GT.netz() && GT.netz().da", timeout=20000); a.wait_for_function("() => GT.netz().da", timeout=20000); zwei = True
         except Exception:
             zwei = False
+        ok("/demo/demo/" not in (a.get_attribute("#fQr", "src") or "") and a.evaluate("piBasis()") == "/demo/gipfelfern", "Vermittlung unter /demo/gipfelfern (Vorsilbe nur einmal)")
         ok(zwei, "zwei Handys über den Host: Raum mit QR-Code, das zweite tritt bei")
         c2.close(); a.tap("#fWeg"); a.wait_for_timeout(300)
         a.tap("#backT"); a.wait_for_timeout(1500)

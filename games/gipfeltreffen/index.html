@@ -1231,7 +1231,7 @@ function bestLies() {             // Bestwerte aus dem Speicher (frühere Fassun
 }
 
 /* ---------- Leitung 1: über den Pi (gleiche Adresse wie die Spielseite, Muster: Schach mit zwei Handys) ---------- */
-const piBasis = () => { const m = location.pathname.match(/^(.*?)\/(?:g|games)\/gipfeltreffen\//); return m ? m[1] + "/gipfelfern" : null; };
+const piBasis = () => { const m = location.pathname.match(/^(.*?)\/(?:g|games)\/gipfeltreffen\//); return m ? [m[1], "gipfelfern"].join("/") : null; };      // ohne feste Texte wie «/xyz»: MoveEye beim Host setzt davor sonst «/demo» ein zweites Mal
 const seite = () => location.origin + location.pathname.replace(/index\.html$/, "");
 async function piFrage(methode, op, daten, signal) {
   const o = {method: methode, cache: "no-store", credentials: "same-origin", signal}; let u = piBasis() + "/" + op;
@@ -1545,7 +1545,7 @@ function lobbyMalen() {
   const w = netz.rolle === "wirt", da = partnerDa(), L = netz.lob, ich = w ? L.h : (netz.bef.filter(b => b.a === "figur").pop() || {id: L.g}).id, er = w ? L.g : L.h;
   $("#fCode").textContent = netz.L.code;
   $("#fStatus").textContent = da ? "✅ Verbunden – wählt eure Figuren." : w ? "Auf dem zweiten Handy: «Raum beitreten» und diesen Code eingeben." : "Suche den Raum …"; $("#fStatus").classList.toggle("ok", !!da);
-  const q = $("#fQr"), qr = w && !da && netz.L.art === "pi"; if (qr && !q.src) { q.onerror = () => { q.hidden = true; }; q.src = piBasis() + "/qr?" + new URLSearchParams({code: netz.L.code, token: netz.L.token, u: seite()}); } q.hidden = !qr;
+  const q = $("#fQr"), qr = w && !da && netz.L.art === "pi"; if (qr && !q.src) { q.onerror = () => { q.hidden = true; }; q.src = [piBasis(), "qr?"].join("/") + new URLSearchParams({code: netz.L.code, token: netz.L.token, u: seite()}); } q.hidden = !qr;
   const F = $("#fFigs"); F.innerHTML = "";
   for (const c of CH) F.appendChild(figurKnopf(c, c.id === ich, () => { if (w) { L.h = c.id; lager.schreib("gipfel-figur", c.id); } else netz.befehl({a: "figur", id: c.id}); lobbyMalen(); }, c.id === er ? "vom Partner gewählt" : ""));
   $("#fTeam").innerHTML = L.h && L.g ? "<b>Euer Team</b> – jeder kann 3 Dinge:" + teamText(verteile([L.h, L.g])) : "Sobald der Partner da ist, seht ihr hier, wer was kann.";
