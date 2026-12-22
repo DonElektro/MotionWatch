@@ -121,7 +121,7 @@ THEMA_WORT = {
     "simulator": "sim simulator simulator3d simwerte simzentrale simsperre simstopp simdopp simkompakt nopisim smalltv smalltv2 "
                  "wechsel schnittstelle linse rechnet drei intern ei horror nachspielen uebungen echt stoerungen tagebuch link "
                  "python trailer",
-    "spiele": "spiel spiel2 spielA spielB spiele spielecke spieltest spielbereich game fotaq iostest fertigspiele schach ordnen "
+    "spiele": "spiel spiel2 spielA spielB spiele spielecke spieltest spielbereich game fotaq iostest fertigspiele schach gipfeltreffen ordnen "
               "online vergleich",
 }
 WORT_THEMEN = {}

@@ -283,6 +283,9 @@ def sicherheit_pruefen(neue_seite, api):
     except Exception:
         gut = False
     ok(gut, "nach lauter Unsinn: die nächste brauchbare Nachricht gilt (Level 3)")
+    # die Uhr des Gasts liegt hinter der des Wirts: Wirkungen «aus der Zukunft» brachen in der Übergabe-Fassung das Zeichnen ab (Handy eingefroren)
+    g.evaluate("() => { now -= .35; for (const k of ['ring', 'staub', 'glanz']) effekte.push({k, t: now + .35, d: .6, x: 4, y: 20}); }"); n0 = g.evaluate("now"); g.wait_for_timeout(600)
+    ok(g.evaluate("now") > n0 and not g.fehler, "Uhr des Gasts etwas zurück: es wird weiter gezeichnet, keine Fehler")
     rein(g, "Unsinn in Level, Figuren, Listen und Status")
     g.context.close()
     # veränderter Gast -> Wirt
