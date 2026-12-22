@@ -86,7 +86,7 @@ func _run() -> void:
 	pm.size = Vector2(600, 600)
 	gm.mesh = pm
 	var gmat := StandardMaterial3D.new()
-	gmat.albedo_color = Color(0.13, 0.2, 0.08) if saison != "winter" else Color(0.85, 0.87, 0.9)
+	gmat.albedo_color = Color(0.13, 0.2, 0.08) if saison != "winter" else Color(0.6, 0.62, 0.66)
 	gmat.roughness = 1.0
 	gm.material_override = gmat
 	vp.add_child(gm)

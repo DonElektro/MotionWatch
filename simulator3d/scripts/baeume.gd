@@ -765,6 +765,8 @@ static func bib(bm_job: Dictionary, st: String, kind: String, items: Array, d: D
 
 # ---- gemeinsame Baum-Netze (Bergtal: Tausende Bäume, je Art NETZ_V verschiedene) -----------------------------------------
 const NETZ_V := 3
+const FALTE := 0.42                  # tan of the fold of a spray (about 23°)
+static var falten := OS.get_environment("MW_BAEUME_FALTEN") != "0"   # (0 = flat cards, to compare the cost)
 const NETZ_CELL := 64.0
 static var _netze := {}              # "art|st|v" -> [Rinde ArrayMesh, Karten ArrayMesh]
 
@@ -797,6 +799,21 @@ static func _netz(art: String, st: String, v: int, d: Dictionary) -> Array:
 		var o: Vector3 = t.origin
 		var cu: Color = c[1]
 		var b0 := V.size()
+		if gfx and falten:
+			# round 2 («ganz nah»): a spray is folded along its axis, both sides drooping (two quads) - no flat boards
+			var nz := t.basis.z.normalized()
+			var xh := t.basis.x.normalized()
+			var dn := -nz if nz.y > 0.15 else (nz if nz.y < -0.15 else nz * (1.0 if b0 % 16 < 8 else -1.0))
+			var amt := t.basis.x.length() * 0.5 * FALTE
+			for q in [Vector2(-0.5, 0.5), Vector2(0.0, 0.5), Vector2(0.5, 0.5), Vector2(-0.5, -0.5), Vector2(0.0, -0.5), Vector2(0.5, -0.5)]:
+				var side := signf(q.x)
+				V.append(o + t.basis.x * q.x + t.basis.y * q.y + dn * amt * absf(side))
+				N.append((nz + xh * side * FALTE * nz.dot(-dn)).normalized())
+				U.append(Vector2(q.x + 0.5, 0.5 - q.y))
+				C0.append_array([o.x + cu.r, o.y + cu.g, o.z + cu.b, cu.a])
+				C1.append_array([o.x, o.y, o.z, 0.0])
+			I.append_array([b0, b0 + 1, b0 + 4, b0, b0 + 4, b0 + 3, b0 + 1, b0 + 2, b0 + 5, b0 + 1, b0 + 5, b0 + 4])
+			continue
 		for q in [Vector2(-0.5, 0.5), Vector2(0.5, 0.5), Vector2(0.5, -0.5), Vector2(-0.5, -0.5)]:
 			V.append(o + t.basis.x * q.x + t.basis.y * q.y)
 			N.append(t.basis.z.normalized())
