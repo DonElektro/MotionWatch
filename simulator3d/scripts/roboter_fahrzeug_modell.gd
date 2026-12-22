@@ -576,13 +576,62 @@ func _bild_kopf(rb: RigidBody3D) -> void:
 
 
 # ---- an seinen Platz ------------------------------------------------------------------------------------------------------
+func rad_last_ruhe() -> Array:
+	"""N je Rad im Stand auf ebenem Boden, aus Masse und Schwerpunkt (Quad: vorne / hinten nach dem Hebel; Mover: Vorderrad
+	und Bogie nach dem Hebel, der Bogie teilt auf Mittel- und Hinterrad)"""
+	var gl := 9.81
+	if space_rid.is_valid():
+		gl = float(PhysicsServer3D.area_get_param(space_rid, PhysicsServer3D.AREA_PARAM_GRAVITY))
+	var W := total_mass * gl
+	var xs: Array = _rad_x()
+	var anteil := {"v": 0.5, "m": 0.0, "h": 0.5}
+	if art == "mover":
+		var g := _wippen_geo(-1)
+		var xb: float = (g["bog"] as Vector2).x
+		var av := clampf((com_lokal.x - xb) / maxf(float(xs[0]) - xb, 0.05), 0.0, 1.0)
+		var lm := absf((g["m"] as Vector2).x)
+		var lh := absf((g["h"] as Vector2).x)
+		anteil = {"v": av, "m": (1.0 - av) * lh / maxf(lm + lh, 0.01), "h": (1.0 - av) * lm / maxf(lm + lh, 0.01)}
+	else:
+		var av2 := clampf((com_lokal.x - float(xs[1])) / maxf(float(xs[0]) - float(xs[1]), 0.05), 0.0, 1.0)
+		anteil = {"v": av2, "m": 0.0, "h": 1.0 - av2}
+	var out := []
+	for w in raeder:
+		out.append(W * float(anteil[str(w["achse"])]) * 0.5)
+	return out
+
+
+func ruhe_einfederung() -> Array:
+	"""Einfederung je Rad im Stand (m): Last / Federrate, höchstens der Federweg (dann steht es auf dem Anschlag)"""
+	var last := rad_last_ruhe()
+	var out := []
+	for i in raeder.size():
+		var k := float(bp["feder_rad"][i]) * 1000.0 if bp.has("feder_rad") else float(bp["feder"]) * 1000.0
+		out.append(clampf(float(last[i]) / maxf(k, 1.0), 0.0, float(bp["federweg"])))
+	return out
+
+
 func place(_snap_cmd := true) -> void:
-	"""steht im Stand an root_xf (Räder auf dem Boden, keine Geschwindigkeit)"""
+	"""steht im Stand an root_xf: Räder auf dem Boden, keine Geschwindigkeit, die Federn so weit eingefedert, wie Masse und
+	Federrate es verlangen (kein Sprung, auch mit harter oder weicher Feder)"""
 	if chassis == null:
 		return
 	wippe = 0.0
 	bogie = [0.0, 0.0]
-	var xf := root_xf * Transform3D(Basis(), Vector3(0, h_mitte + 0.01, 0))
+	var ein := ruhe_einfederung()
+	var fw := float(bp["federweg"])
+	var mittel := 0.0
+	var vorne := 0.0
+	var hinten := 0.0
+	for i in raeder.size():
+		mittel += float(ein[i]) / float(raeder.size())
+		if str(raeder[i]["achse"]) == "v":
+			vorne += float(ein[i]) * 0.5
+		elif str(raeder[i]["achse"]) == "h":
+			hinten += float(ein[i]) * 0.5
+	# (rest position of the wheels = RUHE_ANTEIL of the stroke: more compression = the body sits lower)
+	var nick := atan2(hinten - vorne, float(bp["radstand"])) if art != "mover" else 0.0
+	var xf := root_xf * Transform3D(Basis(Vector3(0, 0, 1), nick), Vector3(0, h_mitte - (mittel - fw * RUHE_ANTEIL) + 0.001, 0))
 	xf.basis = xf.basis.orthonormalized()
 	chassis.global_transform = xf
 	chassis.linear_velocity = Vector3.ZERO
@@ -593,9 +642,13 @@ func place(_snap_cmd := true) -> void:
 		PhysicsServer3D.body_set_state(chassis.get_rid(), PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3.ZERO)
 	for w in raeder:
 		w["w"] = 0.0
-		w["ex"] = 0.0
-		w["ey"] = 0.0
-		w["comp"] = float(bp["federweg"]) * RUHE_ANTEIL
+		w["e"] = [Vector2.ZERO, Vector2.ZERO]
+		w["kraefte"] = []
+		w["fax"] = 0.0
+		w["zug"] = 0.0
+		w["steil"] = false
+		w["am_boden"] = true
+		w["comp"] = float(ein[int(w["i"])])
 		w["comp_alt"] = w["comp"]
 		w["oy"] = feder_oben_lokal(int(w["i"])).y
 		w["phi"] = 0.0
