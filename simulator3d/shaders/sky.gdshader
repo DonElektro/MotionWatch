@@ -209,7 +209,8 @@ vec4 wolken_flach(vec3 d, float cov) {
 		return vec4(0.0, 0.0, 0.0, 1.0);
 	}
 	float n = textureLod(wolken_tex, vec3(p.x, 420.0, p.y) * 0.0016, 0.0).r;
-	de = clamp((de - (1.0 - n) * (0.62 - 0.25 * cov)) * 2.4, 0.0, 1.0) * min(wolken_dicht, 1.4);
+	float n2 = textureLod(wolken_tex, vec3(p.x, 150.0, p.y) * 0.0051, 0.0).r;        // feine Fransen am Rand
+	de = clamp((de - (1.0 - n) * (0.62 - 0.25 * cov) - (1.0 - n2) * 0.16) * 1.5, 0.0, 1.0) * min(wolken_dicht, 1.4);
 	if (de <= 0.003) {
 		return vec4(0.0, 0.0, 0.0, 1.0);
 	}
@@ -219,10 +220,10 @@ vec4 wolken_flach(vec3 d, float cov) {
 	float d2 = clamp((m2 - thr + 0.1) * 3.2 - 0.25, 0.0, 1.0);
 	float c = dot(d, L);
 	float ph = min(mix(hg(c, 0.62), hg(c, -0.18), 0.3) * 6.0 + 0.25, 1.7);
-	float ts = exp(-d2 * 2.4 - de * 0.5);
+	float ts = exp(-d2 * 1.7 - de * 0.35);
 	vec3 amb = mix(boden_licht, himmel_licht, 0.45) * (0.5 + 0.3 * (1.0 - de));
-	vec3 Li = sonne_licht * (ts * ph + 0.14) + amb;
-	float al = 1.0 - exp(-de * 3.5);
+	vec3 Li = (sonne_licht * (ts * ph + 0.14) + amb) * (0.78 + 0.4 * n * n2);         // Buckel und Mulden: nicht eine graue Fläche
+	float al = 1.0 - exp(-de * 4.5);
 	float far = exp(-t0 * 0.00006) * smoothstep(0.02, 0.08, d.y);
 	return vec4(Li * al * far, 1.0 - al * far);
 }

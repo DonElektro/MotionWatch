@@ -50,7 +50,7 @@ void fragment() {
 		vec3 n1 = mix(texture(wellen, (p + o1) * vec2(0.62, 0.2)).rgb, texture(wellen, (p + o2) * vec2(0.62, 0.2)).rgb, wa);
 		vec3 n2 = mix(texture(wellen, (p * 2.3 + o1 * 2.3) * vec2(0.55, 0.32) + 0.31).rgb, texture(wellen, (p * 2.3 + o2 * 2.3) * vec2(0.55, 0.32) + 0.31).rgb, wa);
 		vec3 nm = normalize(mix(n1, n2, 0.45) * 2.0 - 1.0);
-		float nk = 0.3 + 0.75 * steil;                       // (Band ohne Tangenten: Normale direkt, liegt flach)
+		float nk = 0.24 + 0.6 * steil;                       // (Band ohne Tangenten: Normale direkt, liegt flach)
 		vec3 nw = normalize(vec3(nm.x * nk, 1.0, nm.y * nk));
 		NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(nw, 0.0)).xyz);
 		// der Grund: Steine und Kies, durch die Wellen leicht verschoben (Brechung); nasser Stein ist dunkler und satter
@@ -65,12 +65,12 @@ void fragment() {
 		float f = mix(texture(noise_tex, (p + o1 * 1.15) * vec2(1.6, 0.11)).r, texture(noise_tex, (p + o2 * 1.15) * vec2(1.6, 0.11)).r, wa);
 		float f2 = mix(texture(noise_tex, (p * 1.4 + o1 * 1.4 + vec2(0.5, 0.0)) * vec2(1.1, 0.16)).r, texture(noise_tex, (p * 1.4 + o2 * 1.4 + vec2(0.5, 0.0)) * vec2(1.1, 0.16)).r, wa);
 		float ff = f * 0.6 + f2 * 0.4;
-		float foam = smoothstep(0.62 - 0.24 * steil, 0.8 - 0.22 * steil, ff) * smoothstep(0.08, 0.55, steil) * 0.9;
+		float foam = smoothstep(0.64 - 0.14 * steil, 0.84 - 0.12 * steil, ff) * smoothstep(0.08, 0.55, steil) * 0.8;
 		foam += smoothstep(0.14, 0.0, mid) * smoothstep(0.52, 0.72, f2) * 0.45;             // am Ufer
 		foam += smoothstep(0.71, 0.78, st) * smoothstep(0.5, 0.7, f) * 0.4 * (1.0 - deep * 0.5);   // hinter Steinen
 		foam = clamp(foam, 0.0, 1.0);
 		ALBEDO = mix(w, vec3(0.86, 0.89, 0.9), foam);
-		ROUGHNESS = mix(0.07, 0.6, foam);
+		ROUGHNESS = mix(0.12, 0.6, foam);
 		SPECULAR = 0.5;                                        // der Himmel im Spiegel kommt von der Umgebung (flach gesehen hell)
 		// etwas Himmelslicht im Wasser selbst (nicht schwarz im Schatten)
 		EMISSION = w * (sky_hor * 0.3 + sky_top * 0.2) * 0.4 * (1.0 - foam);

@@ -129,18 +129,20 @@ void fragment() {
 		float up = clamp(el2 / max(hz2.a, 0.02), 0.0, 1.0);
 		vec3 l2 = pow(hz2.rgb, vec3(2.2));
 		// im Spiegel: unten am Ufer dunkler Wald, darüber heller Fels, ganz oben Dunst der Ferne
-		l2 = mix(l2 * 0.55, mix(l2, vec3(0.42, 0.42, 0.4), 0.6), smoothstep(0.25, 0.9, up));
+		l2 = mix(l2 * 0.6, mix(l2, vec3(0.55, 0.55, 0.52), 0.78), smoothstep(0.18, 0.7, up));
 		l2 *= 0.75 + 0.5 * texture(noise_tex, vec2(az2 * 5.0, el2 * 14.0)).r;        // Bänder im Fels, Waldflecken
 		vec3 licht = sky_hor * 0.6 + sky_top * 0.25 + sonne_licht * 0.5;             // Tageslicht auf dem Land gegenüber
 		vec3 fern = mix(l2 * licht, sky_hor * 0.8, 0.22 + 0.2 * up);                 // etwas Luft dazwischen
 		F = clamp(0.02 + 0.98 * pow(1.0 - cosw, 5.0), 0.0, 1.0);
 		// das Wasser selbst: klar und grünblau, im Tiefen dunkel; es nimmt das Licht des Himmels an (nicht giftgrün, nicht schwarz)
-		vec3 tief = mix(vec3(0.012, 0.05, 0.055), vec3(0.03, 0.13, 0.125), smoothstep(0.3, 0.9, e));
-		tief = mix(tief, vec3(0.07, 0.2, 0.19), spring * 0.5);
-		vec3 wasser = mix(tief, bed * vec3(0.5, 0.72, 0.6), see * 0.85);
-		wasser = mix(wasser, vec3(0.1, 0.2, 0.07), smoothstep(0.94, 1.0, e) * 0.3);
+		vec3 tief = mix(vec3(0.015, 0.075, 0.095), vec3(0.04, 0.19, 0.2), smoothstep(0.3, 0.9, e));    // Bergsee: blaugrün
+		tief = mix(tief, vec3(0.08, 0.22, 0.21), spring * 0.5);
+		float bg = dot(bed, vec3(0.33));
+		vec3 grund = mix(bed, vec3(bg), 0.45) * vec3(0.66, 0.8, 0.76);                // Steine am Grund, leicht türkis getönt
+		vec3 wasser = mix(tief, grund, see * 0.8);
+		wasser = mix(wasser, vec3(0.1, 0.17, 0.09), smoothstep(0.95, 1.0, e) * 0.2);
 		ALBEDO = wasser * (1.0 - F);
-		EMISSION = fern * F * land2 * spiegel + wasser * (sky_hor * 0.35 + sky_top * 0.25) * (1.0 - F) * 0.6;
+		EMISSION = fern * F * land2 * spiegel + wasser * (sky_hor * 0.4 + sky_top * 0.35) * (1.0 - F) * 0.8;
 		ROUGHNESS = 0.035 + 0.05 * gust;
 		SPECULAR = 0.5 * (1.0 - land2 * spiegel);            // wo Land im Spiegel steht: kein Himmel darin
 	}

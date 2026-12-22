@@ -175,7 +175,7 @@ func _run() -> void:
 		await _bild("see")
 	if want.call("see2"):
 		_wetter("clear", 15.0)
-		_look(bt, bt.P(-160.0, -420.0, 1.7), bt.P(70.0, -350.0, 12.0))
+		_look(bt, bt.P(-190.0, -392.0, 9.0), bt.P(70.0, -350.0, 12.0))
 		await wait(2.0)
 		await _bild("see2")
 	if want.call("see3"):
@@ -232,7 +232,7 @@ func _run() -> void:
 		print("BILD ", out + "kamera.png")
 		var sum := 0.0
 		var cnt := 0
-		for y in range(180, 360, 3):                         # untere Hälfte: See und Ufer
+		for y in range(210, 360, 3):                         # unten: See und Ufer (oben ziehen die Wolken)
 			for x in range(0, 640, 3):
 				var a := i1.get_pixel(x, y)
 				var b := i2.get_pixel(x, y)

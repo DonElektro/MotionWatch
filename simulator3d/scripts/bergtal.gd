@@ -1532,7 +1532,7 @@ func _water() -> void:
 				var r := Vector3(p.x + nn.x * w * 0.5, y + 0.12, p.y + nn.y * w * 0.5)
 				var stl := 0.0
 				if flow:
-					stl = clampf((absf(y - prev_y) / sw - 0.06) * 2.5, 0.0, 1.0) if prev_y < INF else 0.0   # Gefälle -> Schaum
+					stl = clampf((absf(y - prev_y) / sw - 0.1) * 1.5, 0.0, 1.0) if prev_y < INF else 0.0   # Gefälle (ab 10 %, voll bei ~75 %) -> Schaum
 					stl = maxf(stl, prev_st * 0.8)                   # Schaum zieht nach einer Stufe noch etwas weiter
 				if not prev.is_empty() and not inl:
 					var vs := [prev[0], prev[1], l, prev[1], r, l]
