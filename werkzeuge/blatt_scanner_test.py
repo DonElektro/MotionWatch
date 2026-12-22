@@ -419,6 +419,7 @@ def teil_b(datei, tmp, browser, bilder):
             cs = [api("/api/blatt", {"action": "shot"}, u, pw)[0], api("/api/blatt", None, u, pw)[0], raw(op, base + "/api/blatt/foto.jpg?id=" + sid, u, pw)[0], raw(op, base + "/blatt.js", u, pw)[0]]
             ok(all(x in (401, 403) for x in cs), "%s: alles gesperrt %s" % (u, cs))
             ok(b"window.MWBLT = " not in raw(op, base + "/", u, pw)[1], "%s: kein Scan-Knopf auf der Seite" % u)
+        ok(b"window.MWBLT = " in raw(op, base + "/")[1], "Administrator: Scan-Knopf auf der Seite")
         c, r = api("/api/blatt", {"action": "cut", "id": sid, "corners": r["scan"]["corners"]})
         sha = r["scan"]["out"]["sha"]
         st, b = raw(op, base + "/api/blatt/bild.jpg?id=%s&v=%s" % (sid, sha))

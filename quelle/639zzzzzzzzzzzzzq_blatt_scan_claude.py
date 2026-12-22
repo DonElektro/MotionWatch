@@ -585,7 +585,7 @@ BLATT_LADEN_JS = r"""<script>
   window.MWBLT = {open: open, acts: acts};
   let n = 0;
   (function btn() {
-    if (!document.getElementById("v")) return;                 // only the page with the live picture
+    if (!document.getElementById("video") || document.body.dataset.tab !== "live") return;                 // only the page with the live picture
     const tb = document.getElementById("lv-tools"); if (!tb) { if (n++ < 60) setTimeout(btn, 400); return; }
     if (document.getElementById("lv-b-blatt")) return;
     const b = document.createElement("button"); b.type = "button"; b.id = "lv-b-blatt"; b.title = t("Scan a sheet"); b.setAttribute("aria-label", b.title);
@@ -1480,7 +1480,7 @@ def bs_loader():
 
 def _pf_blatt(out, active, page):                              # PAGE_FILTERS: the button on the live picture, the card in the chat - only for the administrator
     live, chat = 'TB.id = "lv-tools"' in out, "window.MWCCX" in out
-    if (live or chat) and "window.MWBLT" not in out and schema_for_admin():
+    if (live or chat) and "window.MWBLT = {" not in out and schema_for_admin():
         i = out.rfind("</body>")
         if i > 0:
             out = out[:i] + bs_loader() + out[i:]
@@ -1678,7 +1678,7 @@ def bs_selftest():
     assert bs_approve(s, s["sha"]) and s["img"] is None and not s["boxes"], "after the release the photo is forgotten"
     assert bs_corners([[0, 0], [1, 1], [1, 0], [0, 1]]) is None and bs_corners([[0, 0], ["x", 0], [1, 1], [0, 1]]) is None and bs_corners([[0.1, 0.1], [0.9, 0.1], [0.9, 0.9], [0.1, 0.9]]) is not None
     p = render_page(WEB_PAGE, "live")
-    assert "window.MWBLT" in p and "window.MWBLT = {" in render_page(CLAUDE_CHAT_PAGE, "more") and "/*BLTL*/" not in p and "/*BLTX*/" not in bs_js_text("de"), "pages"
+    assert "window.MWBLT = {" in p and "window.MWBLT = {" in render_page(CLAUDE_CHAT_PAGE, "more") and "/*BLTL*/" not in p and "/*BLTX*/" not in bs_js_text("de"), "pages"
     assert 'id="blatt-help"' in HELP_PAGE and all('id="blatt-help"' in (HELP_X.get(L) or 'id="blatt-help"') for L in ("fr", "it", "rm")), "manual"
     return "corners, perspective, black rectangles in the picture, release, only when asked (5 languages), administrator only, texts, manual"
 
