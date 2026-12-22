@@ -927,8 +927,8 @@ def sim_manifest_take(blk, save=True):
                 os.makedirs(d_, exist_ok=True)
                 with open(os.path.join(d_, SIMMAN_FILE), "w", encoding="utf-8") as f:
                     json.dump(ok, f)
-            except (OSError, TypeError, ValueError):
-                pass
+            except (OSError, TypeError, ValueError) as _qe:
+                log_quiet("update.sim_manifest_save", _qe)
     return changed
 
 
@@ -940,8 +940,8 @@ def sim_manifest_load():
     try:
         with open(os.path.join(DATA_DIR, "sim3d", SIMMAN_FILE), encoding="utf-8") as f:
             sim_manifest_take(json.load(f), save=False)
-    except (OSError, ValueError, TypeError, AttributeError):
-        pass
+    except (OSError, ValueError, TypeError, AttributeError) as _qe:
+        log_quiet("update.sim_manifest_load", _qe, gone_ok=True)
 
 
 def sim_manifest_refresh(base, max_age=600):

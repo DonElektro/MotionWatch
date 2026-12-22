@@ -846,8 +846,8 @@ def kas_loop(seq):
         t0 = time.time()
         try:
             kas_rec_keep(t0)
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("rec.camera_assist", _qe)
         try:
             nl = kas_tick(seq, mark, last)
         except Exception as e:

@@ -185,7 +185,7 @@ def _protect_status(L):
             hm = datetime.now().replace(hour=int(tl[:2]), minute=int(tl[3:5]), second=0)
             recent = 0 <= (datetime.now() - hm).total_seconds() < 600
         except ValueError:
-            pass
+            pass                                         # quiet: no valid time
     if recent:
         items.append({"id": "tamper", "ok": False, "text": T("Sabotage") + ": " + str(tam.get("last")), "fix": ""})
     bad = [x for x in items if not x.get("minor")]

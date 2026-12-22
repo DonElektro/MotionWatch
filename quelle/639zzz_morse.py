@@ -745,8 +745,8 @@ def morse_start(minutes, who="web", more=False):
         MORSE.update(until=now + m * 60.0, t0=now, by=str(who)[:40], live=None, last=None)
     try:
         protect_cancel_escalation()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("protect.morse_stop", _qe)
     log_event("sys", f"Morse mode on ({who}) for {m} min - the protection is PAUSED until "
                      f"{datetime.fromtimestamp(MORSE['until']).strftime('%H:%M:%S')} (was: {protect_level_cfg()})"[:200])
     return True, ""

@@ -215,8 +215,8 @@ def qrk_secret_hit(text):
         vals.append(url.rsplit("/", 1)[-1])                  # the ntfy topic
     try:
         vals += push_ssids()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("qr.secret_ssids", _qe)
     hs = str(CFG.get("hotspot_ssid") or "").strip()
     if hs and hs.lower() != "moveeye":
         vals.append(hs)

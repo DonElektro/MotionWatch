@@ -183,8 +183,8 @@ class ExtraCam:
                     "persons": 0, "motion": True, "source": self.label, "source_id": self.spec, "schedules": info["schedules"]}
             with open(os.path.join(CFG["record_dir"], os.path.splitext(name)[0] + ".json"), "w") as f:
                 json.dump(meta, f)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("rec.extracam_meta", _qe)
         LIVE_RECS.discard(name); self.rec_name = ""
         log_event("rec", f"Recording stopped: {name}")
 

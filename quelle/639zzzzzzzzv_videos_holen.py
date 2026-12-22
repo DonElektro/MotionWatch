@@ -126,8 +126,8 @@ def vh_mem_set(**kw):
         with open(_vh_file() + ".tmp", "w", encoding="utf-8") as f:
             json.dump(d, f)
         os.replace(_vh_file() + ".tmp", _vh_file())
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("settings.videos_state", _qe)
     return d
 
 
@@ -611,8 +611,8 @@ def vh_set_repo(raw):
         CFG["video_fetch_on"] = False
     try:
         save_settings()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("settings.videos_a", _qe)
     log_event("sys", "Videos from GitHub: repository set to " + r)
     return True, ""
 
@@ -626,8 +626,8 @@ def vh_token_set(tok):
         CFG["video_fetch_on"] = False
     try:
         save_settings()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("settings.videos_b", _qe)
     log_event("sys", "Videos from GitHub: own GitHub key " + ("saved" if tok else "deleted"))
     return True, "Key saved - now «Check access»." if tok else "Key deleted."
 
@@ -640,8 +640,8 @@ def vh_switch(on):
     CFG["video_fetch_on"] = bool(on)
     try:
         save_settings()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("settings.videos_c", _qe)
     log_event("sys", "Videos from GitHub: automatic fetching " + ("on" if on else "off"))
     return True, ""
 

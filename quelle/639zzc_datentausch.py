@@ -269,8 +269,8 @@ def _tz_load():
             try:
                 with open(os.path.join(root, "f", nm), encoding="utf-8") as f:
                     m = json.load(f)
-            except (OSError, ValueError):
-                continue
+            except (OSError, ValueError) as _qe:
+                log_quiet("backpack.load", _qe, gone_ok=True); continue
             if _tz_meta_ok(m) and m["id"] == nm[:-5] and os.path.isfile(os.path.join(root, "f", m["id"] + ".bin")):
                 files[m["id"]] = m
         try:
@@ -674,8 +674,8 @@ def tausch_delete(who, fid, lang=None):
               os.path.join(root, "t", fid + "_p.jpg")):
         try:
             os.remove(p)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("backpack.delete", _qe, gone_ok=True)
     shutil.rmtree(os.path.join(root, "h", fid), ignore_errors=True)
     with TZ["lock"]:
         TZ["chats"].pop(fid, None)
@@ -925,8 +925,8 @@ def _tz_chat(m):
                         continue
                     if isinstance(x, dict) and isinstance(x.get("n"), int) and isinstance(x.get("x"), str):
                         posts.append(x)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("backpack.chat_read", _qe, gone_ok=True)
         ch = TZ["chats"][m["id"]] = {"posts": posts, "rev": len(posts), "erev": 0}
         return ch
 
@@ -1037,8 +1037,8 @@ def tausch_chat_post(who, fid, text, lang=None):
         m["ed_t"] = x["t"]
         try:
             _tz_write_json(os.path.join(TZ["root"], "f", fid + ".json"), m)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("backpack.chat_meta", _qe)
     _tz_chat_changed()
     tausch_chat_note(m, who)
     return True, "", {"n": n, "rev": ch["rev"]}
@@ -1194,8 +1194,8 @@ def _tz_thumb_worker():
                     m["thumb"] = bool(ok)
                     try:
                         _tz_write_json(os.path.join(root, "f", fid + ".json"), m)
-                    except OSError:
-                        pass
+                    except OSError as _qe:
+                        log_quiet("backpack.thumb_meta", _qe, gone_ok=True)
     except Exception:
         with TZ["lock"]:
             TZ["thumb_run"] = False
@@ -1342,8 +1342,8 @@ def _tz_webpush_to(subs, title, text, url):
         try:
             code = webpush_send(sb, {"title": title[:120], "body": text[:400], "url": url, "tag": "mw-info", "urgent": False}, urgent=False)
             n += 200 <= code < 300
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("push.backpack", _qe, net_ok=True)
     return n
 
 

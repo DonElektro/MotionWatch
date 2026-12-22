@@ -130,7 +130,7 @@ def sandbox_add(title, text, jpg=None, ev=""):
             it["img"] = n
             fs = sorted(os.listdir(d))
             for x in fs[:-20]:
-                os.remove(os.path.join(d, x))
+                cleanup_rm(os.path.join(d, x), "push.testinbox")
         except OSError:
             pass
     SANDBOX["items"].insert(0, it)

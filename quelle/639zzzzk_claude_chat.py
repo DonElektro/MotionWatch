@@ -87,8 +87,8 @@ def _cc_index():
             d = json.load(f)
         if isinstance(d, dict):
             return {k: v for k, v in d.items() if _CC_ID.match(k) and isinstance(v, dict) and os.path.isfile(os.path.join(cc_dir(), k + ".json"))}
-    except (OSError, ValueError):
-        pass
+    except (OSError, ValueError) as _qe:
+        log_quiet("claude.chat_load", _qe, gone_ok=True)
     d = {}
     for n in os.listdir(cc_dir()):
         if n.endswith(".json") and _CC_ID.match(n[:-5]):

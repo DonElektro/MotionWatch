@@ -204,8 +204,8 @@ def shortcut_migrate(cfg_in):
     CFG["app_keys"] = lst
     try:
         save_settings()                               # the plain key is gone from the file with the next save (MIGRATE_ONLY)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("settings.app_keys", _qe)
     return ["shortcut key -> app key «" + name + "» (only the shortcut addresses /k/, stored as hash)"]
 
 

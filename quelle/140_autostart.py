@@ -110,8 +110,8 @@ def instance_restart_service():
         try:
             subprocess.Popen(["systemctl"] + (["--user"] if INSTANCE["stopped"] == "user" else []) + ["start", "--no-block", SERVICE_NAME],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("start.service_restart", _qe)
 
 
 def autostart_args():

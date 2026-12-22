@@ -66,13 +66,15 @@ def tl_cleanup():
     except OSError:
         return
     files.sort()
-    total = sum(sz for _n, sz in files); removed = 0
+    total = sum(sz for _n, sz in files); removed = stuck = 0
     while total > limit and len(files) > 1:
         n, sz = files.pop(0)
-        try:
-            os.remove(os.path.join(tl_dir(), n)); total -= sz; removed += 1
-        except OSError:
-            break
+        total -= sz                                          # (one that cannot be deleted: skipped and not counted, 067)
+        if cleanup_rm(os.path.join(tl_dir(), n), "storage.timelapse"):
+            removed += 1
+        else:
+            stuck += 1
+    cleanup_report("timelapse", stuck)
     if removed:
         log_event("servo", f"Cleanup: {removed} old photo(s) deleted")
 

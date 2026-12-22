@@ -64,15 +64,15 @@ def _opt_trial_mark(cfg):
     try:
         with open(_opt_trial_file(), "w") as f:
             json.dump({"cfg": cfg, "t": time.time(), "sim": bool(CFG.get("sim_on"))}, f)
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("settings.trial_mark", _qe)
 
 
 def _opt_trial_end():
     try:
         os.remove(_opt_trial_file())
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("settings.trial_end", _qe, gone_ok=True)
 
 
 def testopt_recover():
@@ -100,12 +100,12 @@ def testopt_load():
         TESTOPT["undo"] = d.get("undo") if isinstance(d.get("undo"), dict) else None
         if TESTOPT["runs"]:
             TESTOPT["sugg"] = opt_suggest(_clean_report(TESTOPT["runs"][-1].get("report") or {}))
-    except Exception:                                   # a damaged file must not stop the program
-        pass
+    except Exception as _qe:                                   # a damaged file must not stop the program
+        log_quiet("settings.testruns_load", _qe, gone_ok=True)
     try:
         testopt_recover()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("settings.trial_recover", _qe)
 
 
 def testopt_save():
@@ -122,8 +122,8 @@ def testopt_save():
         with open(tmp, "w") as f:
             json.dump({"runs": TESTOPT["runs"][-30:], "undo": TESTOPT["undo"]}, f)
         os.replace(tmp, dst)
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("settings.testruns_save", _qe)
 
 
 def opt_snapshot():
@@ -425,8 +425,8 @@ def _testopt_thread(kind, plan, tries=4):
         log_event("sys", f"Optimization stopped by an error: {type(e).__name__}: {e}"[:200])
         try:
             testopt_recover()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("settings.trial_recover_run", _qe)
     finally:
         TESTOPT["busy"] = ""
 

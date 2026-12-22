@@ -174,8 +174,8 @@ def walktest_start(by="web"):
         save_settings()
     try:
         protect_cancel_escalation()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("walk.protect_stop", _qe)
     log_event("sys", f"Walk test started ({by}) - walk past the camera; no alarms for {WALKTEST_S // 60} minutes")
     return True, ""
 

@@ -30,9 +30,9 @@ def _msglog_load():
                 try:
                     items.append(json.loads(ln))
                 except ValueError:
-                    pass
-    except OSError:
-        pass
+                    pass                                 # quiet: one damaged line, the rest stays
+    except OSError as _qe:
+        log_quiet("push.msglog_load", _qe, gone_ok=True)
     MSGLOG["items"] = items[-MSGLOG_MAX:]
     return MSGLOG["items"]
 
@@ -70,7 +70,7 @@ def msglog_add(title, text, ev, jpg=None, status="sent", where=""):
                 try:
                     os.remove(os.path.join(d, x))
                 except OSError:
-                    pass
+                    pass                                 # quiet: old pictures, limit
     except Exception as e:
         log_event("sys", f"Message list: {e}"[:160])
 
@@ -101,8 +101,8 @@ def msglog_clear():
         try:
             for f in os.listdir(d):
                 os.remove(os.path.join(d, f))
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("push.msglog_clear", _qe, gone_ok=True)
     log_event("web", "Message list cleared")
 
 
@@ -125,7 +125,7 @@ def ntfy_server_messages(since="24h"):
         try:
             m = json.loads(ln)
         except ValueError:
-            continue
+            continue                                     # quiet: no message line (keep-alive)
         if m.get("event") != "message":
             continue
         att = m.get("attachment") or {}

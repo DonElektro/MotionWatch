@@ -353,14 +353,14 @@ def _refscan_do_compare(w, reason, kind=None):
         try:
             img = cv2.imread(os.path.join(rd, f"cur_{int([x for x in rep['watch'] if x['gone']][0]['pos']):02d}.jpg"))
             w.notifier.alert("{name}: " + tr("Reference scan"), txt, img)
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("push.refscan_img", _qe)
     if n and CFG.get("refscan_push", True) and (rep["missing"] or CFG.get("refscan_push_all", False)) and w is not None:
         try:
             w.notifier.info(trf("Reference scan: {m} missing, {n} new, {c} changed - see the report", m=rep["missing"], n=rep["new"], c=rep["changed"]),
                             title="{name}: " + tr("Reference scan"))
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("push.refscan", _qe)
 
 
 def _refscan_trim(keep=20):
@@ -446,8 +446,8 @@ def _refscan_loop():
         time.sleep(20)
         try:
             refscan_tick()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("refscan.loop", _qe)
 
 
 if not SELFTEST_MODE:                                   # 4.71.0: never with --self-test / --make-manifest (010)

@@ -557,8 +557,8 @@ class AudioMonitor:
     def run(self):
         try:
             audio_scan()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("audio.scan", _qe)
         while True:
             try:
                 self._loop_once()
@@ -762,8 +762,8 @@ def audio_mux(video, wav, frames, fps):
             meta.update(audio=True, duration=round(vdur * scale, 1))
             with open(side, "w") as f:
                 json.dump(meta, f)
-        except (OSError, ValueError):
-            pass
+        except (OSError, ValueError) as _qe:
+            log_quiet("rec.audio_meta", _qe)
         stem = os.path.splitext(name)[0]
         for p in (os.path.join(os.path.dirname(video), ".cache", stem + ".h264.mp4"),):
             try:
@@ -932,8 +932,8 @@ def bt_keeper():
                     warned = True; log_event("sys", "Bluetooth loudspeaker not reachable - trying again every minute")
                 elif ok:
                     warned = False
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("audio.bt_keeper", _qe)
 
 
 def _bt_sink(mac):

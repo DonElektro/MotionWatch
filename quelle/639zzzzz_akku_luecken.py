@@ -102,8 +102,8 @@ def akl_load():
         for k in AKL_KEEP:
             if k in d:
                 AKL[k] = d[k]
-    except (OSError, ValueError, TypeError, AttributeError):
-        pass
+    except (OSError, ValueError, TypeError, AttributeError) as _qe:
+        log_quiet("battery.gaps_load", _qe, gone_ok=True)
 
 
 def akl_save(force=False):
@@ -117,8 +117,8 @@ def akl_save(force=False):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump({k: AKL[k] for k in AKL_KEEP}, f)
         os.replace(tmp, os.path.join(DATA_DIR, AKL_FILE))
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("battery.gaps_save", _qe)
 
 
 def akl_gpio16(block):
