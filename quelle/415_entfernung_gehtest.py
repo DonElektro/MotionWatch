@@ -104,6 +104,7 @@ def erk_frame(persons, candidates, ai_boxes, pw, ph, t0, small):
         ERK["best"] = best; ERK["t"] = t0
     STATE["person_dist"] = sorted(out, key=lambda o: o["m"])[:6]
     walktest_feed(persons, candidates, pw, ph, t0, small)
+    ERK["small"] = small                                       # the picture of this frame (pw × ph) for the hooks («🎒 Folge mir»: clothes)
     for h_ in ERK_FRAME_HOOKS:                                 # later parts: every picture with its persons (e.g. 🎒 Folge mir)
         try:
             h_(persons, ai_boxes, pw, ph, t0)

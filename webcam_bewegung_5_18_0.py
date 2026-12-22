@@ -304,7 +304,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "aeced4c432c582059a5924631bb50de752e7bec078bfd66ed02e9cc75cea395d"
+ZD_SHA256 = "c104aaa6a89dfb55358a0fac920a376cbfdb7dfefeb4b291689a428a88ec55da"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -6699,6 +6699,11 @@ def mover_drive(v, w, who="web"):
 			return False
 	elif abs(v)>0.05 or abs(w)>0.05:
 		MOVER["hand_t"]=time.monotonic()
+		for h_ in MOVER_HAND_HOOKS:
+			try:
+				h_(who)
+			except Exception as _qe:
+				log_quiet("mover.hand_hook",_qe)
 	MOVER.update(v=v,w=w,cmd_t=time.monotonic(),by=who)
 	if abs(v)>0.05 or abs(w)>0.05:
 		MOVER["move_t"]=time.time()
@@ -6709,6 +6714,17 @@ def mover_drive(v, w, who="web"):
 
 
 _MOVER_WAKE = {"t": 0.0}
+MOVER_HAND_HOOKS = []
+
+
+def _mover_num(x, lim=None):
+	""
+	if isinstance(x,bool)or not isinstance(x,(int,float)):
+		return None
+	x=float(x)
+	if not math.isfinite(x)or(lim is not None and abs(x)>lim):
+		return None
+	return x
 
 
 def _mover_pose(p):
@@ -6716,20 +6732,30 @@ def _mover_pose(p):
 
 
 
+
 """
 	if not isinstance(p,dict):
 		return None
-	try:
-		out={k:round(float(p[k]),2)for k in("x","y","yaw","odo","pitch","roll","load_kg","vmax","track")
-			   if k in p and p[k]is not None and math.isfinite(float(p[k]))}
+
+
+	out={}
+	for k in("x","y","yaw","odo"):
+		v=_mover_num(p.get(k),1e7)
+		if v is not None:
+			out[k]=round(v,2)
+	for k,lim in(("pitch",90.0),("roll",90.0),("load_kg",1000.0),("vmax",50.0),("track",10.0)):
+		if k in p:
+			v=_mover_num(p[k],lim)
+			out[k]=round(v,2)if v is not None else None
+	if "obst"in p:
 		ob=p.get("obst")
 		if isinstance(ob,(list,tuple))and 1<=len(ob)<=5:
-			out["obst"]=[round(max(0.0,min(9.9,float(x))),2)for x in ob if x is not None and math.isfinite(float(x))]
-	except(TypeError,ValueError):
-		return None
-	for k in("blocked","stall"):
+			out["obst"]=[(round(min(9.9,v),2)if v is not None and v>=0.0 else None)for v in(_mover_num(x)for x in ob)]
+		else:
+			out["obst"]=None
+	for k in("blocked","stall","hand","quad"):
 		if k in p:
-			out[k]=bool(p.get(k))
+			out[k]=bool(p.get(k))if isinstance(p.get(k),(bool,int))else None
 	return out or None
 
 
@@ -37536,6 +37562,7 @@ def erk_frame(persons, candidates, ai_boxes, pw, ph, t0, small):
 		ERK["best"]=best;ERK["t"]=t0
 	STATE["person_dist"]=sorted(out,key=lambda o:o["m"])[:6]
 	walktest_feed(persons,candidates,pw,ph,t0,small)
+	ERK["small"]=small
 	for h_ in ERK_FRAME_HOOKS:
 		try:
 			h_(persons,ai_boxes,pw,ph,t0)
@@ -117592,8 +117619,11 @@ SELFTEST_EXTRA.append(("Pi window: style Apple, LED dots (639zzzzzzzzzzzzzy)", t
 
 
 
+
+
+
 FM_PY = _zd('639zzzzzzzzzzzzzzf_folge_mir/FM_PY', "")
-zd_exec(FM_PY and "\n" * 36 + FM_PY, "639zzzzzzzzzzzzzzf_folge_mir.py")
+zd_exec(FM_PY and "\n" * 44 + FM_PY, "639zzzzzzzzzzzzzzf_folge_mir.py")
 if __name__ == "__main__":
 	ap=argparse.ArgumentParser()
 	ap.add_argument("--cam",type=int,default=None,help="USB camera number (same as --source usb:N)")

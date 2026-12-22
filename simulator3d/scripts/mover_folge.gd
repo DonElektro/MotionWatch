@@ -9,8 +9,10 @@ extends RefCounted
 ##     Hang m·g·(sin θ + c_rr·cos θ); mehr als der Motor kann = steht (stall), sonst Tempo höchstens Leistung / Kraft.
 ##   * Fahrzeug: MoveEye schickt im Zustand «follow» {on, vehicle (mover | quad), v (m/s), w (rad/s, + = rechts), st}. Ist «quad»
 ##     gewählt und hat sich der Quad des Roboter-Labors mit main.quad_hook = Callable(v: float, w: float) angemeldet, bekommt ER
-##     die Befehle und der Mover steht; ohne Quad fährt weiter der Mover (Hinweis in der Statuszeile). Schnittstelle für den Quad:
-##     gleiche Fahrbefehle v / w wie der Mover.
+##     die Befehle und der Mover steht; ohne angebundenen Quad steht der Mover auch (Prüfung G8, 22.12.2026: nie still der Mover an seiner
+##     Stelle; Hinweis in der Statuszeile, MoveEye sperrt «Quad» bis mover_pose «quad» = true). Schnittstelle für den Quad: gleiche
+##     Fahrbefehle v / w wie der Mover. «full» im Zustand = Höchsttempo von «Folge mir»: tempo() -> main.mover_speed().
+##     mover_pose dazu: hand (im Simulator selbst gefahren – MoveEye pausiert «Folge mir»), quad (der Quad ist angebunden).
 ##   * Test-Steuerung {"action": "folge_test", "do": "wahr" | "gehe" | "hindernis" | "last" | "weg"} (main_steuerung.gd) für
 ##     werkzeuge/folge_mir_sim_test.py: wo die eigene Figur relativ zum Rover ist, die Figur einen Weg gehen lassen (gleichmässig,
 ##     um Hindernisse herum wie eine Person: main.keep_out), ein Hindernis vor den Rover, Last / Motor.
@@ -98,7 +100,19 @@ func pose():
 	return {"x": snappedf(d.dot(_right(hy)), 0.01), "y": snappedf(d.dot(_fwd(hy)), 0.01),
 			"yaw": snappedf(wrapf(rad_to_deg(hy - main.rig.rotation.y), -180.0, 180.0), 0.1), "odo": snappedf(odo, 0.01),
 			"blocked": blocked, "pitch": snappedf(n.x, 0.1), "roll": snappedf(n.y, 0.1), "obst": sensoren(),
-			"load_kg": snappedf(float(main.mover_last), 0.1), "stall": stall, "vmax": snappedf(float(main.mover_speed()), 0.01), "track": 0.74}
+			"load_kg": snappedf(float(main.mover_last), 0.1), "stall": stall, "vmax": snappedf(float(main.mover_speed()), 0.01), "track": 0.74,
+			"hand": bool(main.pad_on), "quad": main.quad_hook.is_valid()}
+
+
+func tempo() -> float:
+	"""«🎒 Folge mir» fährt (frisch, nicht pausiert): sein Höchsttempo in m/s (MoveEye «full» = fm_vmax, 0,3 … 1,4 = höchstens
+	Schritttempo) – main.mover_speed() nimmt es als Tempo bei vollen Ketten; sonst 0 = der eingestellte Wert gilt"""
+	var f = main.mw.get("follow", null)
+	if typeof(f) != TYPE_DICTIONARY or main.now() - main.mw_t > 2.5 or not bool(f.get("on", false)):
+		return 0.0
+	if str(f.get("st", "")) == "paused" or not f.has("full"):
+		return 0.0
+	return clampf(float(f.get("full", 0.0)), 0.3, 1.4)
 
 
 func folgen() -> Dictionary:
@@ -108,7 +122,7 @@ func folgen() -> Dictionary:
 		return {"on": false}
 	if bool(f.get("on", false)) and str(f.get("vehicle", "")) == "quad" and not main.quad_hook.is_valid() and main.now() - _quad_t > 20.0:
 		_quad_t = main.now()
-		main.start_info = "🎒 " + main.T.t("Folge mir: der Quad ist hier noch nicht da – der Mover fährt")
+		main.start_info = "🎒 " + main.T.t("Folge mir: der Quad folgt im Roboter-Labor – er ist noch nicht angebunden, der Mover bleibt stehen")
 	return f
 
 

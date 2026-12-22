@@ -1783,6 +1783,10 @@ func mover_home() -> void:
 
 func mover_speed() -> float:
 	"""the top speed of the mover now: exploring = the chosen speed (explore.drive_speed), otherwise mover_max"""
+	if not pad_on and mfolge != null:                      # «🎒 Folge mir» fährt: sein Höchsttempo (MoveEye fm_vmax, höchstens Schritttempo) gilt als
+		var ff: float = mfolge.tempo()                     # Tempo bei vollen Ketten – niemand muss den Mover umstellen; danach wieder der alte Wert
+		if ff > 0.0:
+			return ff
 	if explore != null and explore.on and not explore.fly:
 		return float(explore.drive_speed())
 	return mover_max
@@ -1881,10 +1885,11 @@ func _drive(dt: float) -> void:
 	if mfolge == null:
 		mfolge = preload("res://scripts/mover_folge.gd").new(self)
 	var fo: Dictionary = mfolge.folgen()                   # «🎒 Folge mir»: Quad gewählt und angemeldet -> er fährt, der Mover steht
-	if not pad_on and bool(fo.get("on", false)) and str(fo.get("vehicle", "")) == "quad" and quad_hook.is_valid():
-		quad_hook.call(float(fo.get("v", 0.0)), float(fo.get("w", 0.0)))
-		l = 0.0
-		r = 0.0
+	if not pad_on and bool(fo.get("on", false)) and str(fo.get("vehicle", "")) == "quad":
+		if quad_hook.is_valid():
+			quad_hook.call(float(fo.get("v", 0.0)), float(fo.get("w", 0.0)))
+		l = 0.0                                            # Prüfung G8 (22.12.2026): Quad gewählt = der Mover steht, auch solange der Quad
+		r = 0.0                                            # noch nicht angebunden ist (vorher fuhr still der Mover)
 	var v := (l + r) / 2.0 * vmax
 	if not pad_on:                                         # MoveEye drives: the load on the slope (mover_folge.gd)
 		v = mfolge.limit(v, dt)

@@ -21163,6 +21163,12 @@
   "rm": "Suonda il fastitg da Maggie",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Folge mir: der Quad folgt im Roboter-Labor – er ist noch nicht angebunden, der Mover bleibt stehen": {
+  "en": "Follow me: the quad follows in the robot lab – it is not connected yet, the mover stays where it is",
+  "fr": "Suis-moi : le quad suivra dans le labo de robots – il n’est pas encore relié, le mover reste sur place",
+  "it": "Seguimi: il quad seguirà nel laboratorio dei robot – non è ancora collegato, il mover resta fermo",
+  "rm": "Suonda mai: il quad suonda en il labor da robots – el n’è anc betg collià, il mover resta en ses lieu"
+ },
  "Folge mir: der Quad ist hier noch nicht da – der Mover fährt": {
   "en": "Follow me: the quad is not here yet – the mover drives",
   "fr": "Suis-moi : le quad n’est pas encore là – le mover roule",

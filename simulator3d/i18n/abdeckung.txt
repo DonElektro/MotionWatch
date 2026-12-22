@@ -4,9 +4,9 @@ Texte gesamt: 9752 (Stellen: 13561)
 Übersetzt: en 9752, fr 9752, it 9752, rm 9752
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
-Nicht mehr im Code (noch in texte.json): 522
+Nicht mehr im Code (noch in texte.json): 523
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36426, schlüssel 28887, keine Wörter 18875, index 12850, technisch 4725, doc 3413, einheit 404, log 245, html 214, englisch 154, stringname 137, pfad 130, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36431, schlüssel 28890, keine Wörter 18876, index 12850, technisch 4725, doc 3414, einheit 404, log 245, html 214, englisch 154, stringname 137, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -1492,14 +1492,14 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main.gd:301  'heute'
   main.gd:814  ' (Port %d)'
   main.gd:1759  '  %.0f Mbit/s'
-  main.gd:2467  ' (von MoveEye)'
-  main.gd:2500  'Der Simulator ist belegt: '
-  main.gd:3378  'aus'
-  main.gd:3378  'ein'
-  main.gd:3455  'Sabotage-Test: '
-  main.gd:3455  'aus'
-  main.gd:3509  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3512  '\n🚨 Bewacht und weg: '
+  main.gd:2472  ' (von MoveEye)'
+  main.gd:2505  'Der Simulator ist belegt: '
+  main.gd:3383  'aus'
+  main.gd:3383  'ein'
+  main.gd:3460  'Sabotage-Test: '
+  main.gd:3460  'aus'
+  main.gd:3514  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3517  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -1739,7 +1739,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   maggie_modell.gd:227  'BackUpperLeg.'
   maggie_modell.gd:228  'BackLowerLeg.'
   tier_modell.gd:123  'Modell fehlt: '
-  mover_folge.gd:186  'heute'
+  mover_folge.gd:200  'heute'
   main_menues.gd:324  'Blinde Flecken: '
   main_menues.gd:886  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
   main_start.gd:400  'Autostart: '

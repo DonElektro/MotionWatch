@@ -410,6 +410,7 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `KOPF_BLOCK_HOOKS` (162, 1 Einträge): 639zzzzzzzzzzzzzzf `fm_active`
 - `KOPF_CLAIM_HOOKS` (162, 1 Einträge): 639zzzzzzzzzzzzzzf `lambda: 'follow' if FM['on'] else ''`
 - `KOPF_GEN_HOOKS` (639t, 1 Einträge): 639zzzzzzzzzzzzzy `_ap_kopf_row`
+- `MOVER_HAND_HOOKS` (070, 1 Einträge): 639zzzzzzzzzzzzzzf `lambda who: fm_pause(who)`
 - `PADPI_CLOSE_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_close`
 - `PADPI_EVENT_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxp `_ps5pad_event` → 639zzzzzzzzxq `_ps5src_pad_event`
 - `PADPI_LED_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_led`
@@ -574,11 +575,11 @@ Prüfstand – die letzten Push-Nachrichten für den 3D-Simulator (er zählt ech
 - genutzt von: 1 Teilen
 - Themen (CI): programm, push
 
-### `070_hardware_servos_licht.py` · 466 Zeilen
+### `070_hardware_servos_licht.py` · 492 Zeilen
 Servos, PCA9685, Mover, Licht, Disco-Licht.
 - Einstieg (Kopf): PCA9685, MoverControl, light_set(), lights_tick(), light_alarm()
 - Entscheide (Kopf): Licht weiss / IR als Prozent (PWM) auf PCA9685 Kanal 2 / 3 (Besitzer 21.11.2026)
-- Funktionen: `pca_present`, `mover_own_motion`, `mover_drive`, `_mover_pose`, `mover_sim_wake`, `mover_choice_pairs`, `disco_set`, `_disco_white`, `disco_state`, `is_dark`, `light_alarm`, `light_pct`, `lights_tick`, `light_set`, `light_out_pairs`, `thermal_gpios`
+- Funktionen: `pca_present`, `mover_own_motion`, `mover_drive`, `_mover_num`, `_mover_pose`, `mover_sim_wake`, `mover_choice_pairs`, `disco_set`, `_disco_white`, `disco_state`, `is_dark`, `light_alarm`, `light_pct`, `lights_tick`, `light_set`, `light_out_pairs`, `thermal_gpios`
 - Klassen: `PCA9685` (9 Methoden), `MoverControl` (7 Methoden)
 - wird überschrieben von: `light_alarm` → 162, 396, 639zzzzzg; `light_out_pairs` → 163, 163a; `light_pct` → 639zzzzzg; `lights_tick` → 163, 639zzt … (5 Teile, zuletzt 639zzzzzzzzl)
 - nutzt: 030_zonen_anwesenheit_zeitplaene (sun_times); 080_waermebild_modul (senxor_pins)
@@ -681,7 +682,7 @@ Schutz ein / aus, Camping-Profil, einfache Einstellungen, Modi.
 - Funktionen: `arm_paused`, `is_armed`, `arm`, `arm_level_sync`, `arm_by_schedule`, `disarm`, `demo_start_arm`, `arm_tick`, `use_case_set`, `simple_hidden`, `night_end_ts`, `night_guard_tick`, `night_guard`, `_governor`, `_ovl_handover`, `turbo_set`, `mode_power`, `_mode_keys`, `_mode_leave`, `mode_set`, `mode_tick`, `mode_state`, `turbo_state`, `camping_set`, `_camping_overlay`
 - wird überschrieben von: `is_armed` → 639zzz, 639zzzt; `mode_set` → 639zzzzzzw; `mode_state` → 639zzzw, 639zzzzzzw; `mode_tick` → 639zzzw; `simple_hidden` → 639c
 - nutzt: 320_spielecke (games_all_close, games_all_open, party_on); 120_eigenes_wlan_uhr_ort (health_check, hotspot_switch_later); 135_schutz (protect_cancel_escalation, protect_siren_sync); 150_zweites_wlan_tv_netzcheck (_tv_browser, tv_show); 390_protokoll_bedienermodus (toolmode_on, toolmode_set); 020_einstellungen (push_alert); 030_zonen_anwesenheit_zeitplaene (sched_user_changed); 040_speichern_passwort (save_settings_flush) · +7 Teile
-- genutzt von: 59 Teilen
+- genutzt von: 60 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/nachtsicht_test.py` · Selbsttest `arm_once_selftest` (635b)
 
@@ -1314,7 +1315,7 @@ Nebel-Modus (Kontrast vor der KI anheben, Wärmebild zählt mehr, kein Sabotage-
 - Themen (CI): erkennung, programm
 - Tests: Selbsttest `fog_selftest`
 
-### `415_entfernung_gehtest.py` · 414 Zeilen
+### `415_entfernung_gehtest.py` · 415 Zeilen
 Entfernung und Richtung einer Person, Gehtest beim Einrichten.
 - Einstieg (Kopf): walktest_start() / walktest_stop() / walktest_state(), walktest_feed(), person_dist_m(), person_dist_text(), erk_frame()
 - Entscheide (Kopf): Entfernung und Gehtest beim Einrichten (Wunsch Besitzer, 2.98.13)
@@ -4988,16 +4989,16 @@ das Pi-Fenster (Tk) zieht die Neuerungen der Webseite nach (Besitzer 21.12.2026,
 - Themen (CI): fenster, programm
 - Tests: Selbsttest `tkap_selftest`
 
-### `639zzzzzzzzzzzzzzf_folge_mir.py` · 1252 Zeilen
+### `639zzzzzzzzzzzzzzf_folge_mir.py` · 1674 Zeilen
 «🎒 Folge mir» (Besitzer 21.12.2026, Grill-me 22:54–23:00, Codewort 23:00) – MoveEye erkennt dich (im Live-Bild antippen oder Markier-Karte zeigen), merkt sich deine Spur und lässt den Rover (Mover oder Quad) genau deiner Spur nach im eingestellten Abstand hinter dir herfahren: Transportfahrzeug für Gepäck und Ausrüstung. Anhalten + Push + Ton bei Verlust / Hindernis / zu steil / zu schwer, der Ko…
-- Einstieg (Kopf): FmKern (Spur merken und ihr folgen, ohne Hardware – der Test fährt damit), fm_start() / fm_stop() / fm_select() / fm_state(), _fm_frame() (ERK_FRAME_HOOKS, 415), _fm_loop() (10 × pro Sekunde: Lage, Sensoren, Befehl an mover_drive(v, w, "follow")), fm_tracks() / fm_cmd() (m/s + rad/s -> Ketten / Stick), fm_sim_state() (Zustand «follow» an den Simulator, 290), fm_qr() (QR-Karte «M», 639zzp), fm_card_flip() (Markier-Karte umdrehen = Stopp, 639zzzzm), _639zzzzzzzzzzzzzzf_routes() (ROUTE_HOOKS: /folge, /api/folge GET / POST), _ra_639zzzzzzzzzzzzzzf (ROLE_HOOKS: Recht «head»), _pf_fm() (PAGE_FILTERS), fm_tk_open() (TK_MORE_PAGES), Hooks ARM_PAUSE_HOOKS (130) / KOPF_CLAIM_HOOKS / KOPF_BLOCK_HOOKS (162)
-- Entscheide (Kopf): (Besitzer 21.12.2026, Grill-me, Codewort) Erkennung: Antippen im Live-Bild + Markier-Karte · Abstand einstellbar 2–6 m, ab Werk 3 m · Verloren / Hindernis: Anhalten + Push, Kopf sucht dich, Tempo begrenzt, Ton bei Halt · Fahrzeug: Mover und Quad wählbar · Last über 40 kg (heutiger Motortreiber zu schwach; im Simulator gerechnet) · Start / Stopp: Knopf im Handy, QR- oder Markier-Karte · genau deiner Spur nach · du stehst: im Abstand warten · Hindernisse: Kamera vorne, Abstandssensoren, Neigung und Kippen · andere Leute: wählbar, ab Werk langsam weiterfahren · Software + Simulator, Hardware später · Nacht: IR-Licht und Wärmebild · Akku: Warnung aufs Handy · Wachen: nein, nur folgen · Kurve: deiner Spur weiter folgen, höchstens ca. 20 m, sonst Halt + Push · zu weit: einstellbar, ab Werk 15 m
-- Funktionen: `_fm_ang`, `fm_tracks`, `fm_cmd`, `fm_active`, `fm_vehicle`, `fm_vehicle_ok`, `_fm_pose`, `_fm_pan_deg`, `_fm_box_obs`, `_fm_pick`, `_fm_frame`, `_fm_cam_obst`, `_fm_card_obs`, `_fm_tilt`, `_fm_night`, `_fm_aim`, `_fm_search`, `_fm_card_pick`, `fm_card_flip`, `fm_qr`, `_fm_beep`, `_fm_push`, `fm_start`, `fm_stop`, `fm_select`, `_fm_event`, `_fm_loop`, `fm_sim_state`, `fm_state`, `_tcp_639zzzzzzzzzzzzzzf`, `_fm_can`, `_639zzzzzzzzzzzzzzf_routes`, `_ra_639zzzzzzzzzzzzzzf`, `_pf_fm`, `fm_tk_open`, `_help_fm`, `fm_drive_world`, `_fm_seg_dist`, `fm_selftest`
-- Klassen: `FmKern` (10 Methoden)
+- Einstieg (Kopf): FmKern (Spur merken und ihr folgen, ohne Hardware – der Test fährt damit), fm_block() (nur Simulation mit Fahrzeug; Not-Aus / Störung / Transport), fm_start() / fm_stop() / fm_pause() / fm_resume() / fm_select() / fm_state(), _fm_frame() (ERK_FRAME_HOOKS, 415), _fm_loop() (10 × pro Sekunde: Lage, Sensoren, Befehl an mover_drive(v, w, "follow")), fm_tracks() / fm_cmd() (m/s + rad/s -> Ketten / Stick), fm_sim_state() (Zustand «follow» an den Simulator, 290), fm_qr() (QR-Karte «M», 639zzp), fm_card_flip() (Markier-Karte umdrehen = Stopp, 639zzzzm), _639zzzzzzzzzzzzzzf_routes() (ROUTE_HOOKS: /folge, /api/folge GET / POST), _ra_639zzzzzzzzzzzzzzf (ROLE_HOOKS: Recht «head»), _pf_fm() (PAGE_FILTERS), fm_tk_open() (TK_MORE_PAGES), Hooks ARM_PAUSE_HOOKS (130) / KOPF_CLAIM_HOOKS / KOPF_BLOCK_HOOKS (162) / MOVER_HAND_HOOKS (070: Hand-Fahrt pausiert)
+- Entscheide (Kopf): (Besitzer 21.12.2026, Grill-me, Codewort) Erkennung: Antippen im Live-Bild + Markier-Karte · Abstand einstellbar 2–6 m, ab Werk 3 m · Verloren / Hindernis: Anhalten + Push, Kopf sucht dich, Tempo begrenzt, Ton bei Halt · Fahrzeug: Mover und Quad wählbar · Last über 40 kg (heutiger Motortreiber zu schwach; im Simulator gerechnet) · Start / Stopp: Knopf im Handy, QR- oder Markier-Karte · genau deiner Spur nach · du stehst: im Abstand warten · Hindernisse: Kamera vorne, Abstandssensoren, Neigung und Kippen · andere Leute: wählbar, ab Werk langsam weiterfahren · Software + Simulator, Hardware später · Nacht: IR-Licht und Wärmebild · Akku: Warnung aufs Handy · Wachen: nein, nur folgen · Kurve: deiner Spur weiter folgen, höchstens ca. 20 m, sonst Halt + Push · zu weit: einstellbar, ab Werk 15 m Prüfung 22.12.2026 (im Zweifel hält er, das Fahrzeug trägt über 40 kg): R1 Start nur in der Simulation mit gemeldetem Mover (kein Schalter daran vorbei) · R2 Not-Aus / Störung / Transportmodus beenden ganz, nach «Freigeben» nur ein neuer Start · G1 kein Bild / Fehler im Bild-Haken = Halt · G2 kaputte oder fehlende Sensorwerte = Halt · G3 verloren: nie näher als der Abstand an den letzten Ort · G4 nach «verloren» niemand still übernommen (3 m + Kleidung, nachts nie) · G5 Schutz danach mit Countdown · G7 Hand-Fahrt pausiert bis «Weiter» · G8 Quad gesperrt, bis angebunden · G9 eine Sperre im Kern · Tempo: der Simulator nimmt fm_vmax, solange «Folge mir» fährt
+- Funktionen: `_fm_ang`, `fm_tracks`, `fm_cmd`, `fm_active`, `fm_vehicle`, `fm_block`, `fm_vehicle_ok`, `_fm_pose`, `_fm_pan_deg`, `_fm_box_obs`, `_fm_sig`, `_fm_sig_ok`, `_fm_pick`, `_fm_frame`, `_fm_frame_do`, `_fm_choose`, `_fm_cam_obst`, `_fm_card_obs`, `_fm_tilt`, `_fm_night`, `_fm_aim`, `_fm_search`, `_fm_card_pick`, `fm_card_flip`, `fm_qr`, `_fm_beep`, `_fm_push`, `fm_start`, `fm_stop`, `_fm_end`, `fm_pause`, `fm_resume`, `fm_select`, `_fm_event`, `_fm_loop`, `fm_sim_state`, `_fm_ev_txt`, `fm_state`, `_tcp_639zzzzzzzzzzzzzzf`, `_fm_can`, `_639zzzzzzzzzzzzzzf_routes`, `_ra_639zzzzzzzzzzzzzzf`, `_pf_fm`, `fm_tk_open`, `_help_fm`, `fm_drive_world`, `_fm_seg_dist`, `fm_selftest`
+- Klassen: `FmKern` (13 Methoden)
 - Routen: `/folge`, `/api/folge (POST)`
 - Einstellungen: `fm_dist`, `fm_warn`, `fm_vmax`, `fm_others`, `fm_vehicle`, `fm_night`, `fm_card`
-- trägt ein: `ARM_PAUSE_HOOKS` ← `fm_active`, `KOPF_CLAIM_HOOKS` ← `lambda: 'follow' if FM['on'] else ''`, `KOPF_BLOCK_HOOKS` ← `fm_active`, `ERK_FRAME_HOOKS` ← `_fm_frame`, `TEXT_CHOICE_HOOKS` ← `_tcp_639zzzzzzzzzzzzzzf`, `ROUTE_HOOKS` ← `_639zzzzzzzzzzzzzzf_routes`, `ROLE_HOOKS` ← `_ra_639zzzzzzzzzzzzzzf`, `PAGE_FILTERS` ← `_pf_fm`
-- nutzt: 070_hardware_servos_licht (is_dark, light_set, mover_drive, mover_sim_wake); 072_servo_planer (servo_blocked, servo_pos); 162_kopf_auto (kopf_may, kopf_pic_to_pan); 290_simulator_verbindung (cam_fov, servo_half); 020_einstellungen (manual_active); 250_klatschen_bluetooth_ton (sound_play); 415_entfernung_gehtest (person_dist_m); 639zzzzm_markier_karte (mk_dist) · +1 Teile
+- trägt ein: `MOVER_HAND_HOOKS` ← `lambda who: fm_pause(who)`, `ARM_PAUSE_HOOKS` ← `fm_active`, `KOPF_CLAIM_HOOKS` ← `lambda: 'follow' if FM['on'] else ''`, `KOPF_BLOCK_HOOKS` ← `fm_active`, `ERK_FRAME_HOOKS` ← `_fm_frame`, `TEXT_CHOICE_HOOKS` ← `_tcp_639zzzzzzzzzzzzzzf`, `ROUTE_HOOKS` ← `_639zzzzzzzzzzzzzzf_routes`, `ROLE_HOOKS` ← `_ra_639zzzzzzzzzzzzzzf`, `PAGE_FILTERS` ← `_pf_fm`
+- nutzt: 070_hardware_servos_licht (_mover_num, is_dark, light_set, mover_drive …); 072_servo_planer (servo_blocked, servo_pos); 162_kopf_auto (kopf_may, kopf_pic_to_pan); 290_simulator_verbindung (cam_fov, servo_half); 020_einstellungen (manual_active); 130_scharf_profile_modi (arm_tick); 250_klatschen_bluetooth_ton (sound_play); 415_entfernung_gehtest (person_dist_m) · +2 Teile
 - genutzt von: 3 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/folge_mir_sim_test.py`, `werkzeuge/folge_mir_test.gd`, `werkzeuge/folge_mir_test.py` · Selbsttest `fm_selftest`
