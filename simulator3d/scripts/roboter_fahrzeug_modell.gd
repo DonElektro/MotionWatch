@@ -72,6 +72,7 @@ const RUMPF_H := 0.16                  # Höhe des Rumpfs (m)
 const RAD_B_ANTEIL := 0.42             # Reifenbreite = Anteil des Durchmessers
 const RUHE_ANTEIL := 0.35              # Einfederung im Stand (Anteil des Federwegs) mit den Startwerten
 const KA := 2500.0                     # N/m: Haft-Feder am Berührpunkt (ruhende Räder haften)
+const KIPP_WARNUNG := 10.0             # °: darunter «Kippgefahr»
 const LENK_TEMPO := 360.0              # °/s: Lenk-Servo
 const U_AKKU := 14.8                   # V (4 Zellen): Strom = Leistung / Spannung
 const SEITEN := {"vl": "vorne links", "vr": "vorne rechts", "ml": "Mitte links", "mr": "Mitte rechts", "hl": "hinten links", "hr": "hinten rechts"}
@@ -1038,45 +1039,87 @@ func _wippen_step(dt: float) -> void:
 
 
 func _kippen(c_w: Vector3, g: Vector3) -> void:
-	"""Kipp-Reserve: Lot des Schwerpunkts (Schwerkraft minus Beschleunigung) auf die Stützfläche der Räder mit Kontakt"""
-	var pts := PackedVector2Array()
-	var hy := 0.0
+	"""Kipp-Reserve. Winkel (°): um wie viel sich die Richtung der Schwerkraft (minus Beschleunigung, also auch in schnellen
+	Kurven) noch drehen darf, bis ihre Linie durch den Schwerpunkt über die nächste Kante der Stützfläche (Linie zwischen
+	zwei Rad-Berührpunkten) hinausgeht - um jede Kante einzeln gerechnet, mit der Höhe des Schwerpunkts über genau dieser
+	Kante (am Hang liegt die talseitige Kante tiefer; früher: über der mittleren Höhe aller Räder = am Hang zu gross).
+	Handrechnung Quad ab Werk (Spur 0.70 m, Schwerpunkt 0.279 m hoch): eben arctan(0.35 / 0.279) = 51.4°; quer am Hang
+	20°: 51.4° − 20° = 31.4° (minus das Wanken auf den Federn, rund 1 - 2°).
+	Reserve (m): Abstand des Lots vom Rand der Stützfläche im Grundriss (innen +)."""
+	var P: Array = []
+	var nsum := Vector3.ZERO
 	for w in raeder:
 		if bool(w["kontakt"]):
-			var pc: Vector3 = w["pc"]
-			pts.append(Vector2(pc.x, pc.z))
-			hy += pc.y
+			P.append(w["pc"])
+			nsum += w["nrm"] as Vector3
 	var d := g - _acc
 	if d.y > -0.5:
 		d.y = -0.5
-	if pts.size() == 0:
+	if P.is_empty():
 		stuetz = PackedVector2Array()
 		kipp_reserve = -0.1
 		kipp_winkel = 0.0
 		kipp_warnung = not hold
 		lot = c_w
 		return
-	hy /= float(pts.size())
-	var t := (hy - c_w.y) / d.y
-	lot = c_w + d * t
+	var mid := Vector3.ZERO
+	var pts := PackedVector2Array()
+	for q in P:
+		mid += q as Vector3
+		pts.append(Vector2((q as Vector3).x, (q as Vector3).z))
+	mid /= float(P.size())
+	var nb := nsum.normalized() if nsum.length() > 0.01 else Vector3.UP
+	var den := d.dot(nb)
+	lot = c_w + d * ((mid - c_w).dot(nb) / den) if absf(den) > 1.0e-4 else c_w
 	var hull := Geometry2D.convex_hull(pts) if pts.size() >= 3 else pts
 	stuetz = hull
-	var q := Vector2(lot.x, lot.z)
+	var q2 := Vector2(lot.x, lot.z)
 	var res := INF
+	var win := INF
 	if hull.size() >= 4:                                 # closed hull (first point repeated)
-		var inside := Geometry2D.is_point_in_polygon(q, hull)
+		var inside := Geometry2D.is_point_in_polygon(q2, hull)
+		var dn := d.normalized()
 		for i in range(hull.size() - 1):
-			var cp := Geometry2D.get_closest_point_to_segment(q, hull[i], hull[i + 1])
-			res = minf(res, cp.distance_to(q))
+			var cp := Geometry2D.get_closest_point_to_segment(q2, hull[i], hull[i + 1])
+			res = minf(res, cp.distance_to(q2))
+			var pa := _punkt3(P, hull[i])
+			var ax := _punkt3(P, hull[i + 1]) - pa
+			if ax.length() < 1.0e-4:
+				continue
+			ax = ax.normalized()
+			var rp := c_w - pa                               # from the edge to the centre of mass, square to the edge
+			rp -= ax * ax.dot(rp)
+			var dp := dn - ax * ax.dot(dn)                   # the pull of gravity, square to the edge
+			var mp := mid - pa
+			mp -= ax * ax.dot(mp)
+			if rp.length() < 1.0e-4 or dp.length() < 1.0e-4:
+				continue
+			var np := ax.cross(dp)                           # the plane through the edge along the pull: inside = the side of the wheels
+			var ang := (-rp).angle_to(dp)
+			win = minf(win, ang if rp.dot(np) * mp.dot(np) > 0.0 else -ang)
 		res = res if inside else -res
 	else:
 		res = -0.05
 		if hull.size() == 2:
-			res = -Geometry2D.get_closest_point_to_segment(q, hull[0], hull[1]).distance_to(q)
+			res = -Geometry2D.get_closest_point_to_segment(q2, hull[0], hull[1]).distance_to(q2)
 	kipp_reserve = res
-	var hc := maxf(0.05, c_w.y - hy)
-	kipp_winkel = rad_to_deg(atan2(res, hc))
-	kipp_warnung = (kipp_winkel < 10.0 or kontakte < 3) and not hold
+	if win == INF:
+		win = atan2(res, maxf(0.05, c_w.y - mid.y))
+	kipp_winkel = rad_to_deg(win)
+	kipp_warnung = (kipp_winkel < KIPP_WARNUNG or kontakte < 3) and not hold
+
+
+static func _punkt3(P: Array, q: Vector2) -> Vector3:
+	"""the contact point (world) that belongs to a corner of the support polygon (ground plan)"""
+	var best := Vector3.ZERO
+	var dd := INF
+	for e in P:
+		var v3: Vector3 = e
+		var l := Vector2(v3.x, v3.z).distance_squared_to(q)
+		if l < dd:
+			dd = l
+			best = v3
+	return best
 
 
 func _bild_raeder() -> void:
