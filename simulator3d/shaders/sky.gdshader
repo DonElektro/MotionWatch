@@ -208,10 +208,9 @@ vec4 wolken_flach(vec3 d, float cov) {
 	if (de <= 0.0) {
 		return vec4(0.0, 0.0, 0.0, 1.0);
 	}
-	// (mit Mip-Stufe nach der Entfernung: keine körnigen Ränder am Horizont)
-	float lod = clamp(log2(t0 / 2500.0), 0.0, 3.0);
-	float n = textureLod(wolken_tex, vec3(p.x, 420.0, p.y) * 0.0016, lod).r;
-	float n2 = textureLod(wolken_tex, vec3(p.x, 150.0, p.y) * 0.0034, lod + 0.5).r;  // weiche Fransen am Rand
+	float grob = 1.0 / (1.0 + clamp(t0 / 9000.0 - 0.3, 0.0, 2.0));    // weit weg gröber (das Rauschen hat keine Mip-Stufen)
+	float n = textureLod(wolken_tex, vec3(p.x, 420.0, p.y) * 0.0016 * grob, 0.0).r;
+	float n2 = textureLod(wolken_tex, vec3(p.x, 150.0, p.y) * 0.0034 * grob, 0.0).r;  // weiche Fransen am Rand
 	de = clamp((de - (1.0 - n) * (0.62 - 0.25 * cov) - (1.0 - n2) * 0.08) * 1.05, 0.0, 1.0) * min(wolken_dicht, 1.4);
 	if (de <= 0.003) {
 		return vec4(0.0, 0.0, 0.0, 1.0);

@@ -68,6 +68,12 @@ func _init() -> void:
 	ok("See ohne Bild- / Tiefen-Textur (Normal bleibt billig)", not see.contains("hint_screen_texture") and not see.contains("hint_depth_texture"))
 	ok("Bach ohne Bild- / Tiefen-Textur", not bach.contains("hint_screen_texture") and not bach.contains("hint_depth_texture"))
 	ok("Helfer-Ebene = 128", int(load("res://scripts/main.gd").HELPER_LAYER) == 128)
+	# 6c. Belichtungs-Automatik von Hoch / Ultra: nur in der Dämmerung begrenzt, Tag und Nacht wie bisher
+	ok("Belichtung Tag unverändert", is_zero_approx(H.belichtung_daemmerung(40.0)) and is_zero_approx(H.belichtung_daemmerung(14.0)))
+	ok("Belichtung Nacht unverändert", is_zero_approx(H.belichtung_daemmerung(-20.0)))
+	ok("Belichtung Dämmerung begrenzt", H.belichtung_daemmerung(2.0) > 0.99 and H.DAEMMER_ISO < 400.0)
+	ok("feine Wellen", N.tex("wellen_fein") is NoiseTexture2D)
+	ok("See: Land-Bild für den Spiegel", see.contains("uniform sampler2D horizon2"))
 	# 7. Gischt: weiche Teilchen, kein Schatten
 	var gi: CPUParticles3D = N.gischt(20, Vector3.ONE, 2.0)
 	ok("Gischt", gi.amount == 20 and gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and gi.mesh is QuadMesh)
