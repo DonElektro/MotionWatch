@@ -7,7 +7,7 @@ extends Node
 ##     keine Höhenkarte, darum nichts gestreckt; Material shaders/k7_fels.gdshader (Moos); Pflanzen auf den Absätzen
 ##   * das Dach des dunklen Gangs, Bach, drei Wasserfälle, Blumen, Gras, Blöcke, helle Steine am Pfad, die Nische (Kristalle)
 ##   * Licht: warme, tiefe Morgensonne, leichter Dunst; im Gang dunkel. Der Steinbock steht einmal vorne am Weg.
-## «einfach» / Lite / Web: gleiches Tal, gleiche Wände (gröber), weniger Pflanzen, keine Schwebeteilchen, keine Gischt.
+## «einfach» / Lite / Web: gleiches Tal, gleiche Wände (gröber), wenig Gras und Blumen (nur bis 20 m), keine Schwebeteilchen, keine Gischt.
 
 const G = preload("res://scripts/kit_k7_gelaende.gd")
 const Bt = preload("res://scripts/bergtal.gd")
@@ -598,7 +598,7 @@ func _fall(von: Vector2, d: Vector2, breite: float, wasser_mt: Material, neu: bo
 		fm = Natur.fall_material(m, breite, h, false)
 	else:
 		var wm := StandardMaterial3D.new()
-		wm.albedo_color = Color(0.9, 0.93, 0.96, 0.62)
+		wm.albedo_color = Color(0.86, 0.91, 0.95, 0.85)
 		wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		wm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		fm = wm
@@ -766,7 +766,7 @@ func _steine() -> void:
 			hell.append(Transform3D(Basis(Vector3.UP, a).scaled(Vector3(0.42, 0.3, 0.38) * rng.randf_range(0.7, 1.25)), Vector3(p.x, G.boden(p.x, p.y) + 0.02, p.y)))
 		a += rng.randf_range(6.0, 10.0)
 	var mt := StandardMaterial3D.new()
-	mt.albedo_color = Color(0.72, 0.68, 0.58)
+	mt.albedo_color = Color(0.45, 0.4, 0.31)
 	mt.roughness = 0.9
 	_mm(Streu.rock_mesh("round"), hell, mt if lite else Streu.rock_mat(m, Color(0.66, 0.58, 0.45), false), 90.0, true)
 	info_d["steine"] = (gr[0] as Array).size() + (gr[1] as Array).size() + (gr[2] as Array).size() + kl.size()
@@ -774,15 +774,14 @@ func _steine() -> void:
 
 func _bloecke(formen: Array, listen: Array, weit: float) -> void:
 	"""rocks in the warm colour of the walls (the library paints them blue-grey: they look strange in this light)"""
-	if lite:
-		for v in range(formen.size()):
-			if str(formen[v]).begins_with("karst"):
-				bib.many("karst", listen[v], {"c": 0, "v": int(str(formen[v]).right(1)), "noob": true})
-			else:
-				bib.many("boulder", listen[v], {"rock": "kalk", "v": v})
-		return
-	var mat := Streu.rock_mat(m, FELS_TON, false)
-	Streu.weather_mats(m, [mat], false)
+	var mat: Material
+	if lite:                                                 # the same shapes, a plain colour (the library's are white in this light)
+		mat = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.37, 0.33, 0.255)
+		mat.roughness = 0.95
+	else:
+		mat = Streu.rock_mat(m, FELS_TON, false)
+		Streu.weather_mats(m, [mat], false)
 	for v in range(formen.size()):
 		var xs := []
 		var d: Dictionary = bib.make("boulder", {"rock": "kalk", "v": v}) if not str(formen[v]).begins_with("karst") else {}
@@ -826,18 +825,7 @@ func _wiese() -> void:
 	"""grass and flowers (the tufts and flowers of the Bergtal: boden_nah.gd, boden_streu.gd)"""
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7720
-	if lite:
-		var bl := []
-		for k in range(1500):
-			var p: Vector2 = G.punkt(rng.randf_range(38.0, G.laenge()), rng.randf_range(-17.0, 17.0))
-			if G.abstand(p.x, p.y) < 1.0 or not _frei(p, 1.0, 1.7) or rng.randf() > _blumen_k(p):
-				continue
-			bl.append([Vector3(p.x, G.boden(p.x, p.y), p.y), rng.randf() * TAU, rng.randf_range(0.7, 1.3)])
-		bib.many("flowers", bl, {"season": "sommer"})
-		bib.finish()
-		info_d["blumen"] = bl.size()
-		return
-	var weit := 42.0 if str(m.quality) == "medium" else 60.0
+	var weit := 20.0 if lite else (42.0 if str(m.quality) == "medium" else 60.0)
 	var gm := ShaderMaterial.new()
 	gm.shader = load("res://shaders/halme_nah.gdshader")
 	gm.set_shader_parameter("noise_tex", m.noise_tex)
@@ -852,7 +840,7 @@ func _wiese() -> void:
 	var kurz := []
 	var kc := []
 	var bl := [[], [], []]
-	var dichte := 3.4 if str(m.quality) == "medium" else 5.0
+	var dichte := 1.3 if lite else (3.4 if str(m.quality) == "medium" else 5.0)
 	var R: Rect2i = G.bereich()
 	for kz in range(R.position.y, R.end.y):
 		for kx in range(R.position.x, R.end.x):
@@ -894,7 +882,7 @@ func _wiese() -> void:
 					bl[v].append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * rng.randf_range(0.95, 1.6)), Vector3(x + 0.2, G.boden(x + 0.2, z) - 0.02, z)))
 	# grass and flowers on the ledges of the walls
 	for a in _absaetze:
-		if rng.randf() < (0.55 if not a[3] else 0.8):
+		if not lite and rng.randf() < (0.55 if not a[3] else 0.8):
 			var no: Vector3 = a[1]
 			var rot := rng.randf() * TAU
 			var bx := Vector3(cos(rot), 0, sin(rot))
