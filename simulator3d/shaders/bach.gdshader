@@ -55,9 +55,9 @@ void fragment() {
 		NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(nw, 0.0)).xyz);
 		// der Grund: Steine und Kies, durch die Wellen leicht verschoben (Brechung); nasser Stein ist dunkler und satter
 		vec2 pg = p + nm.xy * 0.12;
-		float st = texture(noise_tex, pg * 0.42).r;
-		float st2 = texture(noise_tex, pg * 1.9 + vec2(0.3)).r;
-		vec3 bed = mix(vec3(0.085, 0.075, 0.06), vec3(0.36, 0.33, 0.27), smoothstep(0.38, 0.7, st)) * (0.6 + 0.7 * st2);
+		float st = texture(noise_tex, pg * 1.15).r;            // Steine ~ 20 … 40 cm (grosse helle Flecken wirkten wie Tarnmuster)
+		float st2 = texture(noise_tex, pg * 4.3 + vec2(0.3)).r;
+		vec3 bed = mix(vec3(0.1, 0.09, 0.075), vec3(0.27, 0.25, 0.21), smoothstep(0.4, 0.68, st)) * (0.7 + 0.5 * st2);
 		float deep = smoothstep(0.1, 0.9, mid);
 		// klares Bergwasser: im Flachen sieht man den Grund, in der Mitte wird es grünlich und dunkler (nie schwarz)
 		vec3 w = mix(bed * vec3(0.8, 0.9, 0.82), vec3(0.05, 0.1, 0.085), deep * 0.62);
