@@ -22,26 +22,29 @@ const GRENZEN := {"sprung_m": 0.6, "dreh_grad": 9.0, "geometrie": 0, "verdeckt_a
 # s / q of the chapter (Kapitel 6: valley x / z). «start»: [] = the start of the scene
 const STATIONEN := [
 	{"id": "k1_huettentuer", "kap": 1, "szene": "s02_ofen", "start": [-6.6, -2.2],
-		"weg": [[-3.0, -2.0], [-1.0, 0.0], [1.4, 1.8], [-1.0, 0.0], [-2.7, -2.0], [-6.6, -2.2], [-9.0, -1.0]]},
+		"weg": [[-3.0, -2.0], [-1.0, 0.0], [1.4, 1.8], [-1.0, 0.0], [-2.7, -2.0], [-6.6, -2.2], [-9.0, -1.0]],
+		"orte": [[-3.6, -2.0], [-2.6, -1.9], [-4.1, -0.6], [1.9, 2.4]], "grenzen_rundum": {"nah_anteil": 0.45}},
 	{"id": "k2_riegelwand", "kap": 2, "szene": "s03_maggie_riegel", "start": [34.0, -0.2],
 		"weg": [[35.0, -0.7], [35.6, -2.6], [36.7, -3.0], [35.4, -1.6], [34.4, 0.0], [35.3, -2.0]],
-		"hand": true},
+		"orte": [[35.4, -1.8], [35.0, -0.7], [36.7, -3.0]], "hand": true},
 	{"id": "k3_seeblock", "kap": 3, "szene": "s07_kiste", "start": [],
-		"weg": [[42.1, 33.9], [44.4, 34.6], [42.1, 33.9], [39.6, 34.6], [42.8, 35.2], [41.0, 34.0]]},
+		"weg": [[42.1, 33.9], [44.4, 34.6], [42.1, 33.9], [39.6, 34.6], [42.8, 35.2], [41.0, 34.0]],
+		"orte": [[42.1, 33.9], [42.9, 34.66]]},
 	{"id": "k5_kristallkluft", "kap": 5, "szene": "s11_schatz", "start": [],
 		"weg": [[149.6, -19.6], [150.0, -24.6], [151.4, -21.0], [148.8, -23.6], [150.2, -19.4]],
-		"grenzen": {"nah_anteil": 0.12}},
+		"orte": [[150.0, -24.5], [150.3, -25.2], [149.0, -19.5]], "grenzen": {"nah_anteil": 0.12}, "grenzen_rundum": {"nah_anteil": 0.45}},
 	{"id": "k6_kammer", "kap": 6, "szene": "s02_risse", "start": [],
 		"weg": [[-855.0, 489.7], [-852.0, 491.6], [-849.4, 488.6], [-854.6, 488.6], [-850.0, 491.4], [-855.2, 489.8]],
-		"grenzen": {"nah_anteil": 0.12}},
+		"orte": [[-850.0, 489.6], [-852.9, 489.7], [-855.2, 489.7]], "grenzen": {"nah_anteil": 0.12}, "grenzen_rundum": {"nah_anteil": 0.45}},
 	{"id": "k6_vorhang", "kap": 6, "szene": "s16_vorhang", "start": [-1235.4, 616.0],
-		"weg": [[-1238.5, 620.8], [-1241.9, 620.5], [-1238.5, 620.8], [-1236.4, 617.6], [-1238.9, 621.0]]},
+		"weg": [[-1238.5, 620.8], [-1241.9, 620.5], [-1238.5, 620.8], [-1236.4, 617.6], [-1238.9, 621.0]],
+		"orte": [[-1238.45, 620.77, -1241.9, 620.5], [-1237.7, 619.6]], "punkte_min": 1},
 	{"id": "k6_offen", "kap": 6, "szene": "s17_wiese", "start": [], "rennen": true,
 		"weg": [[-1262.0, 655.0], [-1272.0, 668.0], [-1262.0, 676.0], [-1250.0, 664.0], [-1256.0, 648.0]],
-		"hand": true, "maggie": true, "grenzen": {"verzug_m": 1.6}},
+		"orte": [[-1262.0, 655.0]], "hand": true, "maggie": true, "grenzen": {"verzug_m": 1.6}},
 	{"id": "k6_wald", "kap": 6, "szene": "s10_urwald", "start": [], "rennen": true,
 		"weg": [[-1104.0, 396.0], [-1114.0, 400.0], [-1122.0, 404.0], [-1112.0, 399.0], [-1100.0, 394.0]],
-		"grenzen": {"verzug_m": 1.6, "verdeckt_anteil": 0.05}},
+		"orte": [[-1114.0, 400.0]], "grenzen": {"verzug_m": 1.6, "verdeckt_anteil": 0.05}},
 ]
 
 var errs: Array = []
@@ -252,6 +255,8 @@ func _station(st: Dictionary) -> void:
 	o["punkte"] = "%d/%d" % [da, weg.size()]
 	erg[id] = o
 	print("     %s: %s" % [id, JSON.stringify(o)])
+	if st.has("orte"):
+		await _rundum(st)
 	if bool(st.get("hand", false)):
 		await _hand(id)
 	if bool(st.get("maggie", false)):
@@ -260,9 +265,42 @@ func _station(st: Dictionary) -> void:
 		return
 	var g: Dictionary = GRENZEN.duplicate()
 	g.merge(st.get("grenzen", {}), true)
-	pruef(da >= weg.size() - 1, "%s: die Figur läuft den Weg ab (%s Punkte)" % [id, o["punkte"]])
+	pruef(da >= int(st.get("punkte_min", weg.size() - 1)), "%s: die Figur läuft den Weg ab (%s Punkte)" % [id, o["punkte"]])
+	if erg.has(id + "_rundum"):
+		var gr: Dictionary = GRENZEN.duplicate()
+		gr.merge(st.get("grenzen_rundum", {}), true)
+		for key in gr.keys():
+			pruef(float(erg[id + "_rundum"][key]) <= float(gr[key]) + 0.0001, "%s rundum: %s %s (Grenze %s)" % [id, key, str(erg[id + "_rundum"][key]), str(gr[key])])
 	for key in g.keys():
 		pruef(float(o[key]) <= float(g[key]) + 0.0001, "%s: %s %s (Grenze %s)" % [id, key, str(o[key]), str(g[key])])
+
+
+func _rundum(st: Dictionary) -> void:
+	"""the figure stands at a place (or pushes on towards a point: [s, q, to s, to q]) and the camera is put at 12 headings
+	round it, one after the other (a cut each time; 0.2 s to settle, then 0.5 s are measured) - at a wall it changed between
+	two places with every picture, whatever the heading"""
+	var s := _neu(str(st["id"]) + "_rundum")
+	for o in st["orte"]:
+		c({"do": "setzen", "s": float(o[0]), "q": float(o[1])})
+		await _bilder(8)
+		for i in range(12):
+			k.regie.yaw = TAU * i / 12.0
+			k.regie.drag_t = k.uhr + 100.0                 # (nobody walks the camera round: it stays at this heading)
+			_alt = {}
+			for j in range(21):
+				if (o as Array).size() >= 4:
+					var w: Vector3 = k.par.welt(float(o[2]), float(o[3]))
+					c({"do": "eingabe", "ziel": [w.x, w.z], "s": 0.2})
+				var u0: float = k.uhr
+				await process_frame
+				if j < 6 or str(k.phase) != "spiel" or str(k.figur.zustand) in ["zurueck", "film"]:
+					_alt = {}
+					continue
+				_bild(s, float(k.uhr) - u0)
+	k.regie.drag_t = k.uhr - 10.0
+	var e := _schluss(s)
+	erg[str(st["id"]) + "_rundum"] = e
+	print("     %s_rundum: %s" % [str(st["id"]), JSON.stringify(e)])
 
 
 func _hand(id: String) -> void:
