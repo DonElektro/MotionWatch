@@ -1311,7 +1311,7 @@ def bs_tool_on():
     return ccs_on("claude_cam_on") and cc_cloud_ok()
 
 
-def bs_tool_run(j, a):
+def bs_tool_run(j, a, fmt=""):
     L = j.get("lang")
     if not bs_asked(ccs_question(j)):
         ccf_act(j, k="dev", ic="📄", op="scan_no", t=tr("Scan a sheet", L), ok=False, msg="Only when you ask for it in your message.", en="scan refused")
