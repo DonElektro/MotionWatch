@@ -1617,6 +1617,7 @@ def ui_seed_script():
     # nurgruppen: the switch «On start: groups only» for the page code (main page 530, simulator page 470) before it builds
     return ("<script>window.MW_SG=false;"                    # 3.23: the switch «On start: groups only» is gone - the start is «My view»
             "(function(){var S=" + data + ";try{for(var k in S)localStorage.setItem(k,S[k]);}catch(e){}"
+            "try{localStorage.removeItem('mw-stego-key');}catch(e){}"     # 22.12.2026: copy of the picture key from before (639zzzzc)
             "var P={},T=null,L=" + json.dumps(sorted(WEB_UI_LOCAL)) + ";"
             "function send(){var b=P;P={};T=null;try{fetch('/api/ui',{method:'POST',headers:{'Content-Type':'application/json'},"
             "body:JSON.stringify({set:b}),keepalive:true}).catch(function(){});}catch(e){}}"

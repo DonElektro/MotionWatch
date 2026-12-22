@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-22 15:42",
+ "generated": "2026-12-22 16:21",
  "versions": [
+  {
+   "version": "5.21.0",
+   "file": "webcam_bewegung_5_21_0.py",
+   "url": "",
+   "sha256": "d586b15be48124bcc6f2f28daaab195f2a42c4c3de58344beaed065c3a260298",
+   "date": "2026-12-22 16:20",
+   "notes": "🔏 «Verstecktes im Kanal» im Digitalen Rucksack (nur Administrator): zeigt deinen ntfy-Kanal und liest unsichtbar versteckte Orte gleich mit, mit Punkt auf der Karte; auch kopierte Nachrichten lesen und selbst Verstecktes senden. Kanal und geheime Zahlen bleiben nur in deinem Browser · «Botschaft im Bild»: der gemerkte Schlüssel bleibt jetzt wirklich nur in deinem Browser, alte Kopien werden gelöscht (einmal neu eintragen)",
+   "size": 3926562,
+   "sig": "0236f0a57c13d7167aaca56f703e88dc89932a8182232a734094588c7c09ec48d0811c17b26bb33c0fa3c3a63d1d7f235881c21ef2f29bc7ad8a52723833be05",
+   "data": {
+    "file": "moveeye_daten_5_21_0.zip",
+    "url": "",
+    "sha256": "ce09f0ca8b8db3efaacabd1e8298fbe89f44f1bdf6217fe1a60247dd6f08f57f",
+    "size": 28159035,
+    "sig": "190d1236da5a94d23015ac51c7815f716bcfceac94858ff31575d4c2c4a301b30df26e2f1da500a3ebcba25ef06246f16254ebb64ffecbef07fd2c255e2f9303"
+   }
+  },
   {
    "version": "5.20.0",
    "file": "webcam_bewegung_5_20_0.py",
