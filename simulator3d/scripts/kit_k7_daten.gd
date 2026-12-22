@@ -276,7 +276,7 @@ const SZENEN := [
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},
 			{"t": 0.0, "k": "zeit", "h": 16.0},
-			{"t": 0.0, "k": "shot", "art": "fix", "tal": [-1383.6, 247.4], "h": 1.2, "blick_tal": [-1376.4, 245.4, 0.4], "d": 15.3, "blende": 0.8},
+			{"t": 0.0, "k": "shot", "art": "fix", "tal": [-1383.6, 247.4], "h": 1.2, "blick_tal": [-1378.4, 245.5, 0.5], "d": 15.3, "blende": 0.8},
 			{"t": 0.6, "k": "sag", "wer": "lia", "text": "Ein Gang. Viel zu niedrig für uns."},
 			{"t": 4.1, "k": "sag", "wer": "blinki", "text": "Höhe: vierzig Zentimeter. Luftzug: ja. Er führt also irgendwohin."},
 			{"t": 9.3, "k": "sag", "wer": "figur", "text": "Maggie, geh du voraus. Und bell, damit wir dich finden."},
