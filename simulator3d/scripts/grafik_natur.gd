@@ -34,6 +34,9 @@ static var _tex := {}
 
 # ---- Stufe ----------------------------------------------------------------------------------------------------------------
 static var test_stufe := -1            # nur für Bild-Werkzeuge (gfx_himmel_bilder.gd): Stufe 2 / 3 auch unter OpenGL ansehen
+static var dunst_msaa2 := false        # Forward+ mit MSAA 2× (= «Hoch»): das Tiefenbild kam im Test (Software-Vulkan, 22.12.2026) falsch
+                                       # zurück, die ganze untere Bildhälfte lag im Nebel; 4× (Ultra) und ohne MSAA stimmen. Bis
+                                       # das auf einer echten Grafikkarte geprüft ist: dort kein Taldunst (true = trotzdem)
 static var dunst_ab := 2               # Dunst über dem Tal (ganze Bildfläche, liest das Tiefenbild): erst ab «Hoch»
 
 
@@ -223,7 +226,8 @@ func sky_tick() -> void:
 			wm.set_shader_parameter("sonne_licht", sl * (1.0 - float(main.sun_behind_hills())) * smoothstep(-0.5, 2.0, el) * (1.0 - 0.8 * cl))
 			wm.set_shader_parameter("sky_top", top)
 			wm.set_shader_parameter("sky_hor", hor)
-	_haze(st >= dunst_ab and str(main.scene) == "bergtal" and w in ["clear", "cloudy"] and el > -8.0, st, top, hor, sl, to_sun)
+	var d_ok: bool = st >= dunst_ab and (dunst_msaa2 or not (fwd() and main.get_viewport().msaa_3d == Viewport.MSAA_2X))
+	_haze(d_ok and str(main.scene) == "bergtal" and w in ["clear", "cloudy"] and el > -8.0, st, top, hor, sl, to_sun)
 
 
 func _haze(on: bool, st := 0, top := Color.BLACK, hor := Color.BLACK, sl := Color.BLACK, to_sun := Vector3.UP) -> void:
