@@ -525,7 +525,7 @@ def browser_teil(base, api, cl, bilder, img):
             pg.screenshot(path=os.path.join(bilder, "live_%s.png" % name))
             n0 = len(cl.reqs)
             if name == "handy":                                   # wide-angle and thermal camera: more buttons on a small picture
-                pg.evaluate("() => { const tb = document.getElementById('lv-tools'); for (let i = 0; i < 2; i++) { const b = document.createElement('button'); b.className = 'tst'; b.textContent = 'x'; tb.appendChild(b); } mwLupe.fit(); }")
+                pg.evaluate("() => { const tb = document.getElementById('lv-tools'); { const b = document.createElement('button'); b.className = 'tst'; b.textContent = 'x'; tb.appendChild(b); } mwLupe.fit(); }")
                 pg.wait_for_timeout(300); pg.locator("#qsw").scroll_into_view_if_needed()
                 pg.wait_for_function("() => { const q = document.getElementById('qs-blatt'); return q && !q.classList.contains('na'); }", timeout=40000)
                 r = pg.evaluate("() => { const q = document.getElementById('qs-blatt'), b = [...document.querySelectorAll('#lv-tools button')].filter(x => x.getClientRects().length); "
