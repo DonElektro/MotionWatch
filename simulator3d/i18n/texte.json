@@ -17449,6 +17449,12 @@
   "rm": "Ina muntanella. Maggie, quai n’è nagin lader.",
   "?": "rm: Kapitel 1 21.11.2026 (Korrekturlesen)"
  },
+ "Ein neueres Simulator-Fenster ist verbunden – dieses hier bitte schliessen": {
+  "en": "A newer simulator window is connected – please close this one",
+  "fr": "Une fenêtre plus récente du simulateur est connectée – ferme celle-ci",
+  "it": "È collegata una finestra più recente del simulatore – chiudi questa",
+  "rm": "Ina fanestra pli nova dal simulatur è colliada – serra per plaschair questa"
+ },
  "ein Ort": {
   "en": "a place",
   "fr": "un lieu",
@@ -51567,6 +51573,12 @@
   "fr": "Cascade de tuf dans le Schattwald",
   "it": "Cascata di tufo nello Schattwald",
   "rm": "Cascada da tuf en il Schattwald"
+ },
+ "Tunnel offen, aber MoveEye steuert diesen Simulator nicht – in MoveEye die Simulation einschalten und diesen Simulator wählen": {
+  "en": "Tunnel open, but MoveEye does not steer this simulator – switch on the simulation in MoveEye and choose this simulator",
+  "fr": "Tunnel ouvert, mais MoveEye ne commande pas ce simulateur – active la simulation dans MoveEye et choisis ce simulateur",
+  "it": "Tunnel aperto, ma MoveEye non comanda questo simulatore – attiva la simulazione in MoveEye e scegli questo simulatore",
+  "rm": "Tunnel avert, ma MoveEye na maina betg quest simulatur – activescha la simulaziun en MoveEye e tscherna quest simulatur"
  },
  "Tunnel verwenden": {
   "en": "Use tunnel",

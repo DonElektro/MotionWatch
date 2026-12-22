@@ -21,6 +21,8 @@ var _next := 0.0
 var inst := "%d-%d" % [int(Time.get_unix_time_from_system()), OS.get_process_id()]   # 3D-4.8: which simulator (MoveEye takes only the newest)
 var _fails := 0                     # 3D-3.75: failed tries in a row - wait longer each time (3 s … 15 s)
 const RECYCLE := 40.0               # 3D-3.75: an idle connection is renewed after 40-55 s (routers forget quiet connections)
+const ALT := "Ein neueres Simulator-Fenster ist verbunden – dieses hier bitte schliessen"      # MoveEye ab 5.19.0: «NO OLD»
+const KOPF_S := 5.0                 # so lange ohne Kopf-Daten (POST /state) von MoveEye: nicht mehr «verbunden»
 const PIPE_IDLE := 180.0            # 3D-3.75: a pipe without any byte for 3 minutes is closed
 
 
@@ -37,8 +39,20 @@ func set_on(v: bool) -> void:
 		msg = "aus" if not v else "Adresse und Code fehlen"
 
 
+func steuert() -> bool:
+	"""MoveEye really steers this simulator: head data (POST /state) within the last KOPF_S seconds (Besitzer 22.12.2026)"""
+	return main != null and main.now() - float(main.mw_t) < KOPF_S
+
+
+func anzeige() -> String:
+	"""the text for the card «Verbindung»: «verbunden» only when head data arrive - an open tunnel alone is not enough"""
+	if on and msg.begins_with("verbunden") and not steuert():
+		return "Tunnel offen, aber MoveEye steuert diesen Simulator nicht – in MoveEye die Simulation einschalten und diesen Simulator wählen"
+	return msg
+
+
 func state() -> Dictionary:
-	return {"on": on, "host": host, "ok": Time.get_ticks_msec() / 1000.0 - ok_t < 30.0, "msg": msg, "pipes": conns.filter(func(c): return c["st"] == "pipe").size(), "mb": snappedf(bytes / 1e6, 0.1)}
+	return {"on": on, "host": host, "ok": Time.get_ticks_msec() / 1000.0 - ok_t < 30.0 and steuert(), "msg": anzeige(), "pipes": conns.filter(func(c): return c["st"] == "pipe").size(), "mb": snappedf(bytes / 1e6, 0.1)}
 
 
 func _fail(now: float, text: String) -> void:
@@ -116,7 +130,7 @@ func _step(c: Dictionary, now: float) -> void:
 						_fails = 0
 						msg = "verbunden mit MoveEye (%s:%d)" % [host, PORT]
 					else:
-						_fail(now, "Code falsch – auf der Seite von MoveEye nachsehen")
+						_fail(now, ALT if line == "NO OLD" else "Code falsch – auf der Seite von MoveEye nachsehen")
 						_close(c)
 						return
 				elif line.begins_with("GO "):

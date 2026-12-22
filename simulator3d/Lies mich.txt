@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.118.1
+3.118.1: Verbindung ehrlicher angezeigt: Die Karte «Verbindung» meldet beim Tunnel «verbunden» (grün) erst, wenn MoveEye diesen Simulator wirklich steuert (Kopf-Daten in den letzten 5 Sekunden). Sonst steht dort, dass nur der Tunnel offen ist und was zu tun ist. Sind zwei Simulator-Fenster offen, sagt das ältere «Ein neueres Simulator-Fenster ist verbunden – dieses hier bitte schliessen» statt «Code falsch» (mit MoveEye ab 5.19.0).
+So testest du: Bedienfeld → Verbindung → Tunnel zu MoveEye einschalten → in MoveEye die Simulation ausschalten → nach 5 Sekunden wird der Text orange → Simulation wieder einschalten → grün «verbunden».
+
 NEU IN 3.118.0
 3.118.0: Stil «Klassisch / Apple» wie in MoveEye: Unter System › Grafik, gleich nach «Hell / Dunkel / Rotlicht», wählst du das Aussehen des Bedienfelds und der Fenster. «Klassisch» (ab Werk) bleibt genau wie bisher. «Apple» ist ruhiger, wie die Einstellungen eines iPhones: Karten ohne Rahmen mit runden Ecken (12 px), halbtransparente Flächen, Systemschrift (Mac: San Francisco, Windows: Segoe UI), Symbole auf einem grauen Quadrat, grauer Pfeil › rechts (offen ⌄ blau), Schalter wie am iPhone (grün), «Einfach | Experte» und «Kinder | Erwachsene» als Segment-Auswahl. Gilt sofort, ohne Neustart, und bleibt gespeichert. Die Menüs bleiben gleich und am selben Ort, die 3D-Ansicht bleibt, Hell / Rotlicht wirkt weiter. Die Wahl gilt nur für diesen PC (MoveEye meldet seinen Stil dem Simulator noch nicht).
 So testest du: Bedienfeld → System → Grafik → «Stil» auf «Apple» → Bedienfeld und Karten werden schwarz-grau ohne Rahmen, Pfeile › grau, Symbole auf grauen Quadraten; eine Karte öffnen → Pfeil ⌄ blau, Schalter grün → Mehr → «Über» öffnen: Fenster im selben Stil → Simulator neu starten: «Apple» bleibt → «Stil» zurück auf «Klassisch» → alles wie vorher.

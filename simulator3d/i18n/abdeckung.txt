@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9750 (Stellen: 13562)
-Übersetzt: en 9750, fr 9750, it 9750, rm 9750
+Texte gesamt: 9752 (Stellen: 13564)
+Übersetzt: en 9752, fr 9752, it 9752, rm 9752
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 576 Stellen
 Nicht mehr im Code (noch in texte.json): 522
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36507, schlüssel 28890, keine Wörter 18864, index 12871, technisch 4762, doc 3415, einheit 404, log 245, html 214, englisch 153, stringname 148, pfad 130, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36509, schlüssel 28890, keine Wörter 18864, index 12871, technisch 4762, doc 3417, einheit 404, log 245, html 214, englisch 153, stringname 148, pfad 130, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -205,6 +205,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   schnittstelle.gd          10     7
   hund_tricks.gd            10     0
   headpad.gd                10     2
+  tunnel.gd                  9     2
   kit_k6_bib.gd              9     0
   fassaden.gd                9     0
   tier_modell.gd             9     1
@@ -216,7 +217,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   maggie_helfer.gd           8     0
   web_moveeye.gd             7     5
   abgleich.gd                7     4
-  tunnel.gd                  7     2
   servo.gd                   7     0
   erkunden_begleiter.gd      7     0
   tiere.gd                   7     0
@@ -1540,7 +1540,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   statisten.gd:111  'aus'
   statisten.gd:111  'keine'
   tunnel.gd:17  'aus'
-  tunnel.gd:37  'aus'
+  tunnel.gd:39  'aus'
   b3d.gd:66  '3D-Gebäude: '
   b3d.gd:127  'Kacheln nicht geladen ('
   b3d.gd:128  'Kacheln nicht lesbar'
