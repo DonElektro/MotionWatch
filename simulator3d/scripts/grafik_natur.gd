@@ -106,6 +106,22 @@ static func tex(key: String) -> Texture:
 			nw.generate_mipmaps = true
 			nw.noise = fw
 			t = nw
+		"wellen_fein":                                      # feine, unregelmässige Kräusel (Bach, See): mehr Oktaven, weich
+			var fw2 := FastNoiseLite.new()
+			fw2.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+			fw2.frequency = 0.018
+			fw2.fractal_type = FastNoiseLite.FRACTAL_FBM
+			fw2.fractal_octaves = 5
+			fw2.fractal_gain = 0.55
+			var nw2 := NoiseTexture2D.new()
+			nw2.width = 512
+			nw2.height = 512
+			nw2.seamless = true
+			nw2.as_normal_map = true
+			nw2.bump_strength = 3.0
+			nw2.generate_mipmaps = true
+			nw2.noise = fw2
+			t = nw2
 		"fall":                                             # Wasserfäden (in einer Richtung lang gezogen)
 			var ff := FastNoiseLite.new()
 			ff.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
@@ -312,7 +328,7 @@ static func bach_material(m, winter: bool) -> ShaderMaterial:
 	var mt := ShaderMaterial.new()
 	mt.shader = _bach_sh
 	mt.set_shader_parameter("noise_tex", m.noise_tex)
-	mt.set_shader_parameter("wellen", tex("wellen"))
+	mt.set_shader_parameter("wellen", tex("wellen_fein"))
 	mt.set_shader_parameter("winter", 1.0 if winter else 0.0)
 	wasser_merken(mt)
 	return mt
