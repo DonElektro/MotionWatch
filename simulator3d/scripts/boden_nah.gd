@@ -273,8 +273,10 @@ func _build(key: Vector2i) -> void:
 		var hz0 := y - _h(x, z - 4.0)
 		var s_mesh := 1.0 - Vector3(-(hx1 + hx0), 8.0, -(hz1 + hz0)).normalized().y
 		var s_steep := 1.0 - Vector3(-(hx1 if absf(hx1) > absf(hx0) else hx0), 4.0, -(hz1 if absf(hz1) > absf(hz0) else hz0)).normalized().y
-		var slope := lerpf(s_mesh, maxf(s_mesh, s_steep), 0.7)
-		if slope > 0.17 + 0.06 * r2 or s_steep - s_mesh > 0.12:
+		var sg := maxf(s_mesh, s_steep)
+		var steep_k := smoothstep(0.24, 0.42, sg)
+		var slope := lerpf(s_mesh, sg, 0.75 * steep_k)
+		if slope > 0.2 + 0.08 * r2 or smoothstep(0.2, 0.4, sg - s_mesh) * steep_k > 0.35:
 			continue
 		if bt._near_way(x, z, 1.1):
 			continue
@@ -309,7 +311,7 @@ func _build(key: Vector2i) -> void:
 		if sd.x < 12.0:
 			sd = Streu._stream_d(BT, x, z)
 			if sd.x < sd.y + 2.5:
-				sp = maxf(sp, 0.9 if sd.x < sd.y else 0.6)
+				sp = maxf(sp, 0.5 if sd.x < sd.y else 0.25)
 				wet = sd.x < sd.y
 		if r1 > sp or bt._near_way(x, z, 1.0):
 			continue

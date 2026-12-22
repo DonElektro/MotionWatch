@@ -393,9 +393,9 @@ static func weather_mats(main, mats: Array, sways: bool) -> void:
 
 
 # ---- the rocks of bib_berg.gd (boulder, karst) ----------------------------------------------------------------------------
-const ROCK_TINT := {"gneis": Color(0.56, 0.55, 0.52), "kalk": Color(0.72, 0.70, 0.64), "serpentin": Color(0.38, 0.42, 0.36),
-		"rost": Color(0.58, 0.46, 0.36)}
-const GEROELL_TINT := Color(0.68, 0.67, 0.63)            # the small stones: light limestone like the scree they lie on
+const ROCK_TINT := {"gneis": Color(0.54, 0.53, 0.5), "kalk": Color(0.64, 0.62, 0.57), "serpentin": Color(0.38, 0.42, 0.36),
+		"rost": Color(0.56, 0.45, 0.36)}
+const GEROELL_TINT := Color(0.6, 0.59, 0.55)            # the small stones: light limestone like the scree they lie on
 const KARST_TINT := [Color(0.62, 0.61, 0.57), Color(0.56, 0.55, 0.51)]
 
 

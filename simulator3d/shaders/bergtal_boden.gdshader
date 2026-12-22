@@ -131,9 +131,18 @@ void fragment() {
 	if (relief > 0.5) {
 		vec3 ng = vec3(steep_n.x, sqrt(max(1.0 - dot(steep_n, steep_n), 0.0)), steep_n.y);
 		sg = max(slope, 1.0 - ng.y);
-		bank = smoothstep(0.1, 0.3, sg - slope) * rnear;
-		nrm = normalize(mix(nrm, ng, 0.8 * rnear * smoothstep(0.0, 0.06, sg - slope)));
-		slope = mix(slope, sg, 0.7 * rnear);
+		// (only where it is really steep, from about 40°: the small bumps of the meadows stay meadow)
+		float steep_k = smoothstep(0.24, 0.42, sg) * rnear;
+		bank = smoothstep(0.2, 0.4, sg - slope) * steep_k;
+		slope = mix(slope, sg, 0.75 * steep_k);
+		// the sides of the three-sided materials: the face itself (its normal from the derivatives - exact, so nothing is
+		// stretched; only the weights jump a little from triangle to triangle)
+		vec3 gn = cross(dpx, dpy);
+		float gl = length(gn);
+		if (gl > 1e-14) {
+			gn = gn / gl * (gn.y < 0.0 ? -1.0 : 1.0);
+			nrm = normalize(mix(nrm, gn, rnear));
+		}
 	}
 	float fine = texture(noise_tex, lpos.xz * 0.7).r;
 	float mid = texture(noise_tex, lpos.xz * 0.06).r;
@@ -219,13 +228,13 @@ void fragment() {
 				// less stony, decided by the height of the stones
 				vec3 ds;
 				float hs;
-				vec3 sc = rf_flat(t_schutt, t_schutt_nh, lpos.xz, gx, gy, 2.2, k1 * 1.1, c * 0.8, 0.3, ds, hs);
+				vec3 sc = rf_flat(t_schutt, t_schutt_nh, lpos.xz, gx, gy, 2.2, k1 * 1.1, c * 0.62, 0.3, ds, hs);
 				float far2 = smoothstep(5.0, 22.0, dcam) * 0.75;
 				if (far2 > 0.01) {
 					// from a few metres on the small stones melt into one grey: the same scree bigger (blocks of 30–60 cm)
 					vec3 ds2;
 					float hs2;
-					vec3 sc2 = rf_flat(t_schutt, t_schutt_nh, lpos.xz + 3.7, gx, gy, 9.5, k1 * 0.7 + 0.4, c * 0.8, 0.3, ds2, hs2);
+					vec3 sc2 = rf_flat(t_schutt, t_schutt_nh, lpos.xz + 3.7, gx, gy, 9.5, k1 * 0.7 + 0.4, c * 0.62, 0.3, ds2, hs2);
 					sc = mix(sc, sc2, far2);
 					ds = mix(ds, ds2, far2);
 					hs = mix(hs, hs2, far2);

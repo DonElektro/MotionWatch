@@ -30,7 +30,11 @@ void fragment() {
 	float nz2 = texture(noise_tex, wp.xz * 1.7 + wp.y * 0.5).r;
 	vec3 dk;
 	float hk;
-	vec3 col = rf_rock(wp, px, py, n, 2.2, nz, tint.rgb * (0.85 + 0.3 * nz), dk, hk);
+	// (the sun at noon is strong here: stone brighter than about 0.3 burns out to white - so the tint is kept dark and the
+	// contrast of the photo, of which a small stone sees only one light or dark spot, is halved)
+	vec3 tn = tint.rgb * (0.5 + 0.2 * nz);
+	vec3 col = rf_rock(wp, px, py, n, 2.2, nz, tn, dk, hk);
+	col = min(tn * pow(max(col / tn, vec3(0.001)), vec3(0.55)), vec3(0.3));
 	// lichen (grey-green, yellow) in spots on the sides, moss on the top
 	float lich = smoothstep(0.58, 0.72, nz2 + 0.2 * hk) * (1.0 - snow);
 	col = mix(col, mix(vec3(0.46, 0.47, 0.38), vec3(0.5, 0.48, 0.3), smoothstep(0.4, 0.7, nz)) * (0.8 + 0.4 * hk), lich * 0.3);

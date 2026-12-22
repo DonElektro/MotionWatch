@@ -28,14 +28,14 @@ void fragment() {
 	float fib = texture(noise_tex, vec2(along * 0.25, around * 1.3)).r;
 	float fib2 = texture(noise_tex, vec2(along * 1.1, around * 4.0) + 0.3).r;
 	float blot = texture(noise_tex, wp.xz * 0.4).r;
-	vec3 grey = vec3(0.27, 0.25, 0.22);
-	vec3 brown = vec3(0.16, 0.115, 0.075);
+	vec3 grey = vec3(0.15, 0.14, 0.125);
+	vec3 brown = vec3(0.085, 0.06, 0.04);
 	vec3 col = mix(grey, brown, smoothstep(0.35, 0.7, blot));
 	col *= 0.7 + 0.45 * fib + 0.25 * (fib2 - 0.5);
 	col *= 1.0 - 0.45 * smoothstep(0.6, 0.75, fib2);            // cracks
 	// cut ends: light wood with rings
 	float rings = sin(length(lp.yz) * 90.0 + fib * 6.0) * 0.5 + 0.5;
-	col = mix(col, vec3(0.36, 0.28, 0.18) * (0.75 + 0.3 * rings), vc.y);
+	col = mix(col, vec3(0.24, 0.18, 0.11) * (0.75 + 0.3 * rings), vc.y);
 	// moss on the top, dark near the ground
 	float up = smoothstep(0.5, 0.9, n.y + (blot - 0.5) * 0.6) * (1.0 - snow) * (1.0 - vc.y);
 	col = mix(col, vec3(0.07, 0.11, 0.03) * (0.7 + 0.6 * fib2), up * 0.6);

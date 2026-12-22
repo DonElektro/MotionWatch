@@ -29,7 +29,7 @@ void vertex() {
 	rnd = fract(sin(dot(o.xz, vec2(12.9898, 78.233))) * 43758.5453);
 	// near every tuft stands; from 10 m on they thin out (about a third at 24 m), the last ones shrink away at fade_far
 	float cd = length(o - CAMERA_POSITION_WORLD);
-	float th = 0.62 * smoothstep(10.0, 24.0, cd) + 0.38 * smoothstep(fade_far - 12.0, fade_far, cd);
+	float th = 0.5 * smoothstep(12.0, 26.0, cd) + 0.5 * smoothstep(fade_far - 12.0, fade_far, cd);
 	float big = 1.0 + 0.5 * smoothstep(10.0, 24.0, cd);                          // the ones that stay: wider (same cover)
 	VERTEX *= smoothstep(th * 1.25 - 0.2, th * 1.25 + 0.0001, rnd * 0.95 + 0.05) * vec3(big, 1.0, big);
 	// wind: the tips sway, gusts lean them (the same wave as gras_halme.gdshader / foliage)
@@ -57,7 +57,8 @@ void fragment() {
 	vec3 c = pow(COLOR.rgb, vec3(2.2)) * grass_tint;
 	c *= mix(vec3(0.78, 0.9, 0.78), vec3(1.2, 1.08, 0.72), dry);
 	c *= t.rgb / vec3(0.55, 0.56, 0.36);                                         // (÷ the mean of the blades: only their differences)
-	c *= mix(0.62, 1.32, smoothstep(0.0, 0.8, h));                               // dark between the blades, light tips
+	c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.0, 1.03, 0.76), 0.42) * 0.64;   // meadow green is greyish (like the photos on the ground)
+	c *= mix(0.6, 1.2, smoothstep(0.0, 0.8, h));                                 // dark between the blades, light tips
 	c = mix(c, c * vec3(1.25, 1.14, 0.72), h * h * (0.25 + 0.4 * dry) + 0.3 * (rnd - 0.5) * h);   // dry, yellowish tips
 	c *= 1.0 + 0.12 * v_gust * h;
 	c = mix(c, vec3(0.9, 0.92, 0.95), snow_amount * smoothstep(0.1, 0.6, h + 0.3));
