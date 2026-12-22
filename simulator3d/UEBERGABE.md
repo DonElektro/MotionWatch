@@ -30,6 +30,8 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **B4 «Maggie, such!» (K1):** Aktion mit `ab_szene` + `zone` (kit_parcours.gd aktion_bei) – erst ab Szene 8, nur draussen.
 - **B5:** «Abschnitt springen» setzt bei der Leiter auf den Dachboden (Schritt-Feld `sprung`); Sperr-Meldungen in Kapitel 6
   kommen nach 6 s Anrennen wieder (`SPERRE_WIEDER_S`); kein Toast «alle_funde» in Kapitel 1; 8 fehlende Wörter übersetzt.
+- **Nebenbei behoben:** `bergtal_aussicht.gd _pano_run` – wird das Tal während des Panoramafotos verlassen, bricht es sauber ab
+  (vorher Skript-Fehler, danach ging kein Panorama mehr); gefunden im `kit_stand_test`.
 - **Offen (nicht billig):** Tastennamen in ~20 Ziel- / Hinweistexten der Kapitel 3, 5, 6 («Leertaste», «C», «A / D», «H») – brauchen
   Platzhalter wie `{sitz_taste}` + 4 Übersetzungen je Text; Startpunkte an Kanten (W2: K3 Blockfeld, K6 Steg) nicht verschoben;
   Gleiten an Kanten (G1), Maggie-Gabelungen (M2), Maggie-Texte nur Tastatur (M3) nicht in den Paketen.
