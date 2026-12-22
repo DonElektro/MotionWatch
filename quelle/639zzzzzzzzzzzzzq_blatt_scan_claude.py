@@ -618,12 +618,14 @@ BLATT_JS = r"""// 639zzzzzzzzzzzzzq «📄 Blatt-Scanner»: photo -> corners (dr
     ".blt-lens{position:absolute;width:" + LENS + "px;height:" + LENS + "px;border-radius:14px;border:2px solid #ffd34d;box-shadow:0 6px 22px rgba(0,0,0,.6);z-index:5;pointer-events:none;background:#000}.blt-lens[hidden]{display:none}" +
     ".blt-box{position:absolute;background:rgba(0,0,0,.75);outline:2px dashed #ffd34d;pointer-events:none}" +
     ".blt-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;max-width:760px}.blt-row button{min-height:46px;border-radius:12px;padding:0 14px;font-size:15px;font-weight:600}" +
-    ".blt-row button.on{outline:3px solid #ffd34d;outline-offset:1px}.blt-go{min-width:170px}" +
+    ".blt-row.n3{flex-wrap:nowrap}.blt-row.n3 button{flex:1 1 0;min-width:0;padding:0 6px;font-size:14px;white-space:nowrap;max-width:200px}.blt-row button.on{outline:3px solid #ffd34d;outline-offset:1px}.blt-go{min-width:170px}" +
     ".blt-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:760px}.blt-3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:76px;border-radius:14px;padding:8px 4px;font-size:15px;font-weight:600;line-height:1.2}" +
     ".blt-3 small{font-size:11px;font-weight:400;opacity:.85;line-height:1.25}" +
     ".blt textarea{width:100%;max-width:760px;box-sizing:border-box;min-height:220px;font:16px/1.4 system-ui,sans-serif;background:var(--field,#172134);color:inherit;border:1px solid var(--line,#27324a);border-radius:12px;padding:10px 12px;-webkit-user-select:text;user-select:text}" +
     ".blt-spin{padding:70px 10px;text-align:center;font-size:17px}@media(max-height:520px){.blt{gap:6px}.blt-h{font-size:13px}.blt-row button{min-height:42px}}";
   function css() { if (document.getElementById("blt-css")) return; const s = E("style"); s.id = "blt-css"; s.textContent = CSS; document.head.appendChild(s); }
+  // the floating 🤖 (639zzzzk_claude_zzz_fuehrer) would cover corners and buttons: away while the scanner is open, also around the frame of «Mehr»
+  function float(on) { [window, window.parent].forEach((w, i) => { if (i && w === window) return; try { const b = w.document.getElementById("cgd-btn"); if (b) b.style.visibility = on ? "hidden" : ""; } catch (e) {} }); }
   async function api(d) {
     try { const r = await fetch("/api/blatt", {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "same-origin", cache: "no-store", body: JSON.stringify(Object.assign({lang: LANG_()}, d))});
       return await r.json(); } catch (e) { return {ok: false, error: t("No connection to MoveEye.")}; }
@@ -636,10 +638,10 @@ BLATT_JS = r"""// 639zzzzzzzzzzzzzq «📄 Blatt-Scanner»: photo -> corners (dr
   let CUR = null;
   function open(o) {
     if (CUR) return; css();
-    const S = {o: o, s: null, q: null, step: "", dead: false, job: "", black: false, big: null, tm: 0}; CUR = S;
+    const S = {o: o, s: null, q: null, step: "", dead: false, job: "", black: false, big: null, tm: 0}; CUR = S; float(true);
     let root, shell = null;
     const title = t("Scan a sheet"), F = window.MWFX;
-    const closed = () => { if (S.dead) return; S.dead = true; CUR = null; clearTimeout(S.tm); removeEventListener("resize", relay); removeEventListener("keydown", esc, true);
+    const closed = () => { if (S.dead) return; S.dead = true; CUR = null; clearTimeout(S.tm); float(false); removeEventListener("resize", relay); removeEventListener("keydown", esc, true);
       if (S.job) api({action: "stop", job: S.job});
       if (S.s && !S.keep && !S.o.cx) api({action: "drop", id: S.s.id});              // a scan of the chat stays for its card (10 minutes)
       if (root && root.isConnected && (root.classList.contains("own") || root.classList.contains("lvl"))) root.remove(); };
@@ -754,7 +756,7 @@ BLATT_JS = r"""// 639zzzzzzzzzzzzzq «📄 Blatt-Scanner»: photo -> corners (dr
       const bk = btn("sec" + (S.black ? " on" : ""), "⬛ " + t("Black out"), () => { S.black = !S.black; bk.classList.toggle("on", S.black); bk.setAttribute("aria-pressed", S.black); ST.classList.toggle("pan", !S.black); hint(); }, "blt-black");
       bk.setAttribute("aria-pressed", S.black);
       const un = btn("sec", "↶ " + t("Undo"), () => run({action: "undo"}), "blt-undo"); un.disabled = !o_.n;
-      const r1 = E("div", "blt-row"), r2 = E("div", "blt-row");
+      const r1 = E("div", "blt-row n3"), r2 = E("div", "blt-row");
       r1.append(btn("sec", "⟳ " + t("Turn"), () => run({action: "rot"}), "blt-rot"), bk, un);
       const ap = btn("blt-go", "✓ " + t("Release this picture"), async () => { ap.disabled = true; const j = await api({action: "approve", id: S.s.id, sha: o_.sha}); if (S.dead) return; if (j.scan) S.s = j.scan;
         if (!j.ok) { if (j.gone) fail(j); else check(j.error); return; } done(); }, "blt-ok");
