@@ -1113,9 +1113,10 @@ def spielecke_check(base, px, data, bilder):
         a.tap("#backT"); pg.wait_for_timeout(2000)              # (the game has its own tab: «Zurück» closes it)
         ok(a.is_closed() or a.url.endswith("/demo/party"), "«Zurück» im Spiel: wieder in der Spielecke" + ("" if a.is_closed() else " (" + a.url.split("/", 3)[-1] + ")"))
         pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(bilder, "22_spielecke_oben.png"))
-        print("   Zurück / × auf der Spielecke:", pg.evaluate("() => [...document.querySelectorAll('a, button')].filter(e => e.getClientRects().length && /[×✕‹]|Zurück/.test(e.textContent + (e.getAttribute('aria-label') || ''))).map(e => e.outerHTML.slice(0, 160)).slice(0, 6)"))
-        pg.go_back(); pg.wait_for_timeout(500)
-        ok(pg.url == home, "zurück zur Homepage")
+        z = pg.locator("#hp-back")
+        ok(z.is_visible() and "Zurück zur Homepage" in z.inner_text(), "Spielecke beim Host: sichtbarer Knopf «✕ Zurück zur Homepage»")
+        z.tap(); pg.wait_for_timeout(800)
+        ok(pg.url == home, f"er führt zur Startseite der Homepage ({pg.url})")
         ok(not errs, f"keine JS-Fehler, keine Fehler-Antworten {errs[:3]}")
         br.close()
     px.home = b""

@@ -1365,6 +1365,21 @@ class _HostPrefix:
         return [new] if environ.get("REQUEST_METHOD") != "HEAD" else [b""]
 
 
+# 22.12.2026 (Besitzer): the tile «🎲 Spielecke» of the homepage opens /demo/party directly - a visible way back to the homepage
+# (full-screen browsers have no back button); «../» is relative: /demo/party -> the start page of the homepage
+HOST_BACK = "Back to the homepage"
+hx_register({HOST_BACK: ("Zurück zur Homepage", "Retour à la page d’accueil", "Torna alla homepage", "Enavos a la pagina principala")})
+
+
+def _pf_host_party(out, active):
+    if not (HOST["on"] and HOST["prefix"] and active == "party"):
+        return out
+    btn = '<p style="margin:0 0 10px"><a class="btn sec" id="hp-back" href="../" style="display:inline-block">✕ <span data-i18n="%s">%s</span></a></p>' % (HOST_BACK, HOST_BACK)
+    out = out.replace("Object.assign(I18N.de, {", "Object.assign(I18N.de, {" + json.dumps(HOST_BACK) + ": " + json.dumps(DE[HOST_BACK], ensure_ascii=False) + ", ", 1)
+    return out.replace('<main class="tools solo">', '<main class="tools solo">' + btn, 1)
+
+
+PAGE_FILTERS.append(_pf_host_party)
 _WebStream_serve_base = WebStream._serve
 
 
