@@ -48,7 +48,9 @@ void fragment() {
 	// snow on the top
 	float sk = max(snow, snow_amount) * smoothstep(0.35, 0.7, n.y + (nz - 0.5) * 0.3);
 	col = mix(col, vec3(0.9, 0.92, 0.95), sk);
-	vec3 nw = normalize(n + dk * 1.4 * (1.0 - sk));
+	// (the normal bent a little upwards: the sides get some of the light of the sky and of the bright ground around - with
+	// the sun high and little ambient light the stones stood black on the light scree)
+	vec3 nw = normalize(n + vec3(0.0, 0.4, 0.0) + dk * 1.4 * (1.0 - sk));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	ALBEDO = clamp(col, 0.0, 1.0) * (1.0 - 0.4 * wet);
 	ROUGHNESS = mix(0.92, 0.45, wet) - 0.1 * sk;

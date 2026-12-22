@@ -137,6 +137,13 @@ func _run() -> void:
 		print("  Nahfeld: %d Felder, %d Büschel, %d Blumen-Gruppen, %d ms (%.1f ms je Feld)" % [n1, g[1], f[1], ms, ms / maxf(1.0, n1)])
 		ok("Nahfeld: Grasbüschel (%d) und Blumen (%d) um die Kamera, mit Sichtweite" % [g[1], f[1]],
 				int(g[1]) > 3000 and int(f[1]) > 100 and bool(g[2]) and bool(f[2]))
+		print("  Nahfeld Blumenmatte, Gründe: ", nah.stat)
+		nah.stat = {}
+		for k in nah._wanted(Vector2(-30, 105), 14.0):       # (die Wiese der Ansicht nah_wiese)
+			if not nah.cells.has(k):
+				nah._build(k)
+		print("  Nahfeld Wiese (-30, 105), Gründe: ", nah.stat, " Zone ", BT.zone(-30.0, 105.0), " Wald ", snappedf(bt.forest_k(-30.0, 105.0, BT.H(-30.0, 105.0)), 0.01),
+				" Farbe ", nah._col(-30.0, 105.0), " Hütte ", snappedf(Vector2(-30, 105).distance_to(BT.HUT), 1.0), " m")
 		main.view_cam.global_position = bt.WG(fl.x + 300.0, fl.y, 1.7)
 		nah.fill_now()
 		await wait(0.3)

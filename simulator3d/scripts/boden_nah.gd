@@ -30,6 +30,7 @@ var _flowers := true
 var n_tufts := 0
 var n_flowers := 0
 var n_stones := 0
+var stat := {}                   # Tests: warum Büschel wegfallen (Zählung je Grund)
 var _mat_s: ShaderMaterial
 var focus_cam: Camera3D = null   # Bildwerkzeuge: diese Kamera statt der des Fensters
 
@@ -248,21 +249,25 @@ func _build(key: Vector2i) -> void:
 		var rot := rng.randf() * TAU
 		var info: Dictionary = kind[mini(int((z - z0) / ss), SUB - 1) * SUB + mini(int((x - x0) / ss), SUB - 1)]
 		if not info["grass"] or info["busy"]:
+			stat["zone_busy"] = int(stat.get("zone_busy", 0)) + 1
 			continue
 		var fk: float = info["fk"]
 		var sd: Vector2 = info["sd"]
 		if sd.x < 9.0:
 			sd = Streu._stream_d(BT, x, z)
 			if sd.x < sd.y + 0.5:
+				stat["bach"] = int(stat.get("bach", 0)) + 1
 				continue
 		# fewer under the trees, high up and in the boulder field
 		var keep := (1.0 - 0.75 * smoothstep(0.25, 0.7, fk)) * (1.0 - 0.6 * smoothstep(520.0, 700.0, float(info["h"])))
 		if info["zn"] == "boulders":
 			keep *= 0.45
 		if r1 > keep:
+			stat["wald_hoch"] = int(stat.get("wald_hoch", 0)) + 1
 			continue
 		var c := _col(x, z)
 		if c.g - c.b < 0.13 or c.a < 0.5:                           # not green there (scree cone, shore, rock band)
+			stat["farbe"] = int(stat.get("farbe", 0)) + 1
 			continue
 		# not where the shader draws rock or a bank (the same steepness: the smoothed normal of the mesh over 8 m and the
 		# steeper one-sided slope over 4 m, bergtal_boden.gdshader «slope»); the small bumps of the meadow keep their grass
@@ -277,9 +282,12 @@ func _build(key: Vector2i) -> void:
 		var steep_k := smoothstep(0.24, 0.42, sg)
 		var slope := lerpf(s_mesh, sg, 0.75 * steep_k)
 		if slope > 0.2 + 0.08 * r2 or smoothstep(0.2, 0.4, sg - s_mesh) * steep_k > 0.35:
+			stat["steil"] = int(stat.get("steil", 0)) + 1
 			continue
 		if bt._near_way(x, z, 1.1):
+			stat["weg"] = int(stat.get("weg", 0)) + 1
 			continue
+		stat["ok"] = int(stat.get("ok", 0)) + 1
 		# the tuft stands on the slope (its «up» = the ground: lit like the ground under it)
 		var e := 0.6
 		var nrm := Vector3(_h(x - e, z) - _h(x + e, z), 2.0 * e, _h(x, z - e) - _h(x, z + e)).normalized()
