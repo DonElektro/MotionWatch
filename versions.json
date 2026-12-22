@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-22 05:41",
+ "generated": "2026-12-22 08:35",
  "versions": [
   {
-   "version": "5.19.0",
-   "file": "webcam_bewegung_5_19_0.py",
+   "version": "5.19.1",
+   "file": "webcam_bewegung_5_19_1.py",
    "url": "",
-   "sha256": "99ddc16f968e464182b72930ed0aae41b6421ee5bffc29a0d2cad0fe05db7b27",
-   "date": "2026-12-22 05:41",
-   "notes": "🗺️ swisstopo-Karte: dritte Kartenart neben Standard und Topo (Offline-Paket, nur CH/FL, «© swisstopo») · Claude in MoveEye: Modelle Opus 5.6 und Sonnet 5.6 mit Preisen, Abbruch «bound to a different conversation» wird von selbst behoben, «🔎 Wissen nachschlagen» kennt jetzt auch «Probleme lösen» · Simulator: Hinweis, wenn ein zweites, älteres Simulator-Fenster verbunden ist · Hardware-Schleife gegen Absturz geschützt, Licht-Fehler höchstens einmal pro Minute im Protokoll",
-   "size": 3910651,
-   "sig": "83bd99edfa88e6b62c993934fe484e60ff618763586e36e59f83811788ff637cd901124ac6bc4085dc8fab3d8dfdea6479574156a57f7f24424cf72812f9e60d",
+   "sha256": "d6a3a19720a05ba26a881f5a61f107af195653d8f66676389694c9183cc5819e",
+   "date": "2026-12-22 08:35",
+   "notes": "🗺️ swisstopo-Karte: das Offline-Paket ist da (rund 2,5 GB, unter Karte oder Einstellungen › 📦 Pakete laden; braucht die Offline-Karte der Schweiz)",
+   "size": 3910225,
+   "sig": "95d83756258bbc4d6f0e08b9e3804c8c12b9c207a67aaa2471db4a7a60e5d00c3281e70e32e9fcec21b0ebeb93ed11676dd196fe69a39c92003e7f52b1ad6c02",
    "data": {
-    "file": "moveeye_daten_5_19_0.zip",
+    "file": "moveeye_daten_5_19_1.zip",
     "url": "",
-    "sha256": "c9ee2be61b1a3dcb5ca3485f89466f782c6f080a17f6351c5caff17f928a2969",
-    "size": 27966564,
-    "sig": "c2a6acb4534831f5c6f2f8a05fde4a70468dfcb5b92df25ded9aa2690f3c4bbe7a95fccfeac78334dc1e455c043cebbe05171c8f945d374fc06287eb9d8e4404"
+    "sha256": "33428719aa9c9a64c23d5bdf4310c1e622ba4e9a199e7d8696479b4b2a8186ed",
+    "size": 27966085,
+    "sig": "b93257d80fb5827d38bf603ff0e5435c2b9b3d859b4fd1c695c290a56d8833fdfb3ee70984bfdbddeb841fbf527b632c5799c5d0114f91e6231b6c2503282502"
    }
   },
   {
