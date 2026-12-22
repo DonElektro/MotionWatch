@@ -168,6 +168,11 @@ func _antrieb(pg: VBoxContainer) -> void:
 	b4.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lab._w["antrieb_2"] = b2
 	lab._w["antrieb_4"] = b4
+	# Panzerlenkung lenkt über die Drehzahl links / rechts und braucht dazu alle Räder: «Heck (2WD)» ist dort gesperrt
+	var ah := UI.small(T.t("Panzerlenkung treibt immer alle Räder an – «Heck (2WD)» gilt bei «wie ein Auto» und bei der Allradlenkung."), UI.TXT)
+	ah.visible = false
+	pg.add_child(ah)
+	w["antrieb_hinweis"] = ah
 	var mb: Button = lab._button(pg, T.t("Wie ein Modellauto: vorne lenken, hinten Gas"), func():
 		lab.set_lenkung("auto")
 		lab.set_shape("allrad", 0.0))
@@ -262,11 +267,18 @@ func auffrischen() -> void:
 		var b: Button = lab._w.get("gang_" + e[0])
 		if b != null:
 			lab._paint_btn(b, m.lenkung == e[0])
-	var a4: bool = float(m.p["allrad"]) >= 0.5
+	var panzer: bool = m.lenkung == "panzer"
+	var a4: bool = float(m.p["allrad"]) >= 0.5 or panzer
 	for e in [["antrieb_2", not a4], ["antrieb_4", a4]]:
 		var ba: Button = lab._w.get(e[0])
 		if ba != null:
 			lab._paint_btn(ba, bool(e[1]))
+	var b2w: Button = lab._w.get("antrieb_2")
+	if b2w != null:
+		b2w.disabled = panzer
+	var ahw: Label = w.get("antrieb_hinweis")
+	if ahw != null:
+		ahw.visible = panzer
 	for k in ["fels", "gras", "kies", "schnee", "schlamm"]:
 		var b2: Button = lab._w.get("hang_boden_" + k)
 		if b2 != null:

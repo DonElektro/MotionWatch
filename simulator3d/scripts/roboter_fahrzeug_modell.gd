@@ -1303,7 +1303,7 @@ func info_fz() -> Dictionary:
 			"schwerpunkt_hoehe": snappedf(com_lokal.y + h_mitte, 0.001), "traegheit": [snappedf(traegheit().x, 0.001), snappedf(traegheit().y, 0.001), snappedf(traegheit().z, 0.001)],
 			"tempo": snappedf(tempo, 0.001), "neigung": [snappedf(neigung.x, 0.1), snappedf(neigung.y, 0.1)], "kipp_reserve": snappedf(kipp_reserve, 0.001),
 			"kipp_winkel": snappedf(kipp_winkel, 0.1), "kipp_warnung": kipp_warnung, "gekippt": gekippt, "kontakte": kontakte,
-			"leistung": snappedf(leistung_jetzt, 0.1), "antrieb": "4wd" if float(bp["allrad"]) >= 0.5 else "2wd", "strom": snappedf(total_current, 0.01), "wippe": snappedf(rad_to_deg(wippe), 0.1),
+			"leistung": snappedf(leistung_jetzt, 0.1), "antrieb": "4wd" if (float(bp["allrad"]) >= 0.5 or lenkung == "panzer") else "2wd", "antrieb_wahl": "4wd" if float(bp["allrad"]) >= 0.5 else "2wd", "strom": snappedf(total_current, 0.01), "wippe": snappedf(rad_to_deg(wippe), 0.1),
 			"bogie": [snappedf(rad_to_deg(float(bogie[0])), 0.1), snappedf(rad_to_deg(float(bogie[1])), 0.1)], "rumpf": [rm.x, rm.y, rm.z],
 			"bodenfreiheit": snappedf(bodenfreiheit(), 0.001), "vereinfacht": vereinfacht, "raeder_info": rad_info()}
 

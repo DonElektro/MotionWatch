@@ -41643,6 +41643,12 @@
   "it": "Sterzo differenziale (cingolato)",
   "rm": "Manischar sco in tanc"
  },
+ "Panzerlenkung treibt immer alle Räder an – «Heck (2WD)» gilt bei «wie ein Auto» und bei der Allradlenkung.": {
+  "en": "Skid steering always drives all wheels – “Rear (2WD)” applies to “like a car” and to all-wheel steering.",
+  "fr": "La direction par chenilles entraîne toujours toutes les roues – « Propulsion (2WD) » vaut pour « comme une voiture » et pour le braquage intégral.",
+  "it": "Lo sterzo differenziale aziona sempre tutte le ruote – «Posteriore (2WD)» vale per «come un’auto» e per lo sterzo integrale.",
+  "rm": "Manischar sco in tanc mova adina tut las rodas – «Davos (2WD)» vala per «sco in auto» e per manischar cun tut las rodas."
+ },
  "Parcours fehlt": {
   "en": "Course missing",
   "fr": "Parcours manquant",

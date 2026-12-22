@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9834 (Stellen: 13685)
-Übersetzt: en 9834, fr 9834, it 9834, rm 9834
+Texte gesamt: 9835 (Stellen: 13686)
+Übersetzt: en 9835, fr 9835, it 9835, rm 9835
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 576 Stellen
 Nicht mehr im Code (noch in texte.json): 527
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 216 Stellen in roboter_symbole.gd 147, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36721, schlüssel 29104, keine Wörter 18991, index 13085, technisch 4778, doc 3441, einheit 412, log 245, html 216, englisch 154, stringname 137, pfad 132, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 36737, schlüssel 29107, keine Wörter 19002, index 13100, technisch 4779, doc 3448, einheit 412, log 245, html 216, englisch 154, stringname 137, pfad 132, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -49,9 +49,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   kit_k1_daten.gd           82     0
   objects.gd                81     0
   objekte_neu.gd            80     0
+  roboter_fahrzeug_seiten.gd    79     0
   maggie_gefahr.gd          79     0
   maggie_zwei.gd            78     0
-  roboter_fahrzeug_seiten.gd    78     0
   werkstatt_v6.gd           76     2
   diagnose.gd               76    10
   kids.gd                   74     1
@@ -1590,7 +1590,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   explore.gd:1087  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
-  roboter_labor.gd:1612  'nie'
+  roboter_labor.gd:1614  'nie'
   feedback.gd:386  ' · TESTMODUS: geht nur an '
   feedback.gd:402  '\nLetzter Fehler · %s: %s'
   feedback.gd:437  '\n\nPaket: %s (%s) · Preis auf Anfrage'
