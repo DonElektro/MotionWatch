@@ -88,7 +88,7 @@ APPKEY_DENY_PATHS.update({"/api/homepage", "/homepage"})
 LOCK_DENY_PATHS.add("/api/homepage")
 
 # the games of the homepage (werkzeuge/spiele_web_paket.py writes this line)
-HP_SPIELE_PKG = {"file": "games/MoveEye_Spiele_Web.zip", "size": 8239921, "sha256": "86d48cd0c486d0ae7ede29cb936bbf37a71c635d5c5f60e284cefe03391952fd"}
+HP_SPIELE_PKG = {"file": "games/MoveEye_Spiele_Web.zip", "size": 8306342, "sha256": "f812cdd570e5371a83189842cc61a50efabc736b4fc23080fe04535f5a6d696f"}
 
 # Programmtext in der ZIP (Hauptdatei kleiner, 22.11.2026; Muster 639zzzzk / 639zzzzm): ab «HP_PY» steht der Teil in EINEM
 # Literal HP_PY - bauen.py legt es in die Zusatz-ZIP (über ZD_SHA256 mit signiert), zd_exec führt es hier aus (Zeilennummern wie

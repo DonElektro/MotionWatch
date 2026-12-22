@@ -174,6 +174,7 @@ class Webspace:
                 self._send(200, b'{"ok":true}')
 
         self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.srv.handle_error = lambda *a: None                         # der Leser hört früher auf (Prüfung, Browser): kein Fehler
         self.port = self.srv.server_address[1]
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
 

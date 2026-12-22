@@ -309,6 +309,7 @@ spiele-1 | 5 | - | spiele | python3 werkzeuge/spiele_test.py --kacheln-https | S
 spiele-1 | 4 | - | spiele | python3 werkzeuge/fertigspiele_test.py | Fertige Spiele zum Nachladen (nur der Admin lädt, Prüfsumme, Platz, Entpacken, Kachel, Spiele-Port, Entfernen - mit Ersatz-Paketen)
 spiele-1 | 5 | - | spiele | python3 werkzeuge/fotaq_iostest.py --datei "$MW" | «Queen – iPhone-Test» (Teil 639zzv - Laden nur Admin, Pins, veränderte Datei, kein Eintrag ohne das Spiel, keine Kachel, Spiele-Port in Stücken «Range», Entfernen - mit Ersatz-Paket)
 spiele-1 | 5 | - | spiele | python3 werkzeuge/spiele_ordnen_test.py | Spiele unter «Mehr» - ein Einstieg «Spielen», Kachel «Spielecke», Freigeben von der Spielecke aus
+spiele-1 | 12 | 1x | spiele,homepage | python3 werkzeuge/spiele_web_test.py | Spiele auf der Homepage (Spiele/): Paket passt zur Sammlung und zu HP_SPIELE_PKG, alle Spiele vom falschen Webspace (Umbenennung) am Handy hoch / quer und in der Sandbox – keine Fehler, keine fremden Anfragen, erste Eingabe wirkt, Weg zurück, 5 Sprachen
 
 # ------------------------------------------- spiele-3 (Spielesammlung ohne «Was nun?», Teil 2 von 2 – ab 13.12.2026)
 spiele-3 | 10 | 1x | spiele | python3 werkzeuge/spiele_test.py --ohne wasnun --teil 2/2 | Spielesammlung (Paket, GAMES_PKG, jedes neue Spiel am Handy und PC ohne Internet; «Wobbly Truck», «Gipfeltreffen», «A Dark Room») – ohne «Was nun?», Teil 2 von 2

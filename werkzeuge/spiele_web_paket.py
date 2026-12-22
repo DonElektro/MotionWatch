@@ -212,16 +212,17 @@ def p_adarkroom(b):
 .mw-schmal div.button{width:92px;padding:7px 5px}
 .mw-schmal div#craftBtns{left:117px}.mw-schmal div#buyBtns{left:234px}
 .mw-schmal div#stores,.mw-schmal div#weapons{width:112px;padding:5px 6px;font-size:14px}.mw-schmal div#stores div.storeRow div.tooltip{width:110px}
-.mw-schmal div#village{width:140px;padding:5px 6px;font-size:14px}.mw-schmal div#workers{left:122px;width:172px}
+.mw-schmal div#village{width:140px;padding:5px 6px;font-size:14px}.mw-schmal div#workers{left:138px;width:166px}
 .mw-schmal div#outfitting{width:190px}.mw-schmal div#perks{width:180px}.mw-schmal #pathScroller{width:320px}.mw-schmal #pathScroller div#perks{position:relative;margin-bottom:20px}
 .mw-schmal div#blueprints{width:110px;right:136px}
 .mw-schmal #worldOuter{zoom:.7}.mw-schmal #spacePanel{zoom:.685;width:700px;height:1022px;top:-1022px}
 .mw-schmal .eventPanel{left:50px;top:70px}.mw-schmal .eventPanel:before{left:-60px;width:520px;height:900px}
-.mw-schmal .menu{right:8px;left:110px;bottom:6px;font-size:15px;background:rgba(255,255,255,.9)}.mw-schmal .menu span{margin-left:14px;line-height:28px}.mw-schmal .menu span.customSelectOptions{position:relative;width:70px;height:28px}.mw-schmal .customSelectOptions>ul{width:110px;background:#fff;text-align:right;max-height:24px}
+.mw-schmal .menu{right:8px;left:110px;bottom:6px;font-size:15px;background:rgba(255,255,255,.9)}.mw-schmal .menu span{margin-left:14px;line-height:28px}.mw-schmal .menu span.customSelectOptions{position:relative;width:70px;height:28px}.mw-schmal .customSelectOptions>ul{width:70px;text-align:right;max-height:24px}.mw-schmal .customSelectOptions>ul:hover{width:130px;background:#fff}
 .mw-schmal a.logo{display:none}
 @media (max-width:719px){.mw-schmal div#wrapper{padding:122px 0 110px}.mw-schmal div#notifications{top:8px;height:104px;width:480px}
 .mw-schmal div#notifications div.notification{margin-bottom:5px}}
 """)
+    b.ers("script/mw_pad.js", '["div.menu", "a.logo", "#mw-back"]', '["div.menu", "a.logo", "#mw-back", "#mw-zur"]')
     for d, n in (("script/engine.js", 4), ("script/path.js", 1)):
         b.ers_re(d, r"(?<=[ *'-])700(?=\)|px)", "MW_B" if d.endswith("engine.js") else "' + MW_B + '", n)
     b.ers("index.html", "\t\t// if a language different than english requested",
@@ -386,7 +387,7 @@ p{margin:0;color:var(--mut);font-size:15px}
 CSS_IX = """.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (min-width:640px){.g{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}@media (min-width:1000px){.g{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .k{display:flex;flex-direction:column;min-width:0;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line);color:var(--fg);text-decoration:none}
-.k:hover{border-color:#4a5563}.k img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;background:#0b0e12}
+.k:hover{border-color:#4a5563}.k img{display:block;width:100%;height:auto;aspect-ratio:7/4;object-fit:cover;background:#0b0e12}
 .k .t{padding:9px 11px 12px}.k b{display:block;font-size:16px;line-height:1.25;overflow-wrap:break-word;hyphens:auto}.k small{display:block;margin-top:3px;color:var(--mut);font-size:13.5px;line-height:1.3}
 .f{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}.f a{display:inline-flex;align-items:center;min-height:44px;color:var(--acc)}
 """
@@ -413,7 +414,7 @@ def index_html(info, bilder):
                 T[L]["g%d" % n] = tit[i]
         for g in ids:
             nm, ds = info[g]
-            o.append('<a class="k" href="%s/"><img src="bilder/%s" alt="" width="320" height="160" loading="lazy" decoding="async"><span class="t"><b data-t="n.%s">%s</b>'
+            o.append('<a class="k" href="%s/"><img src="bilder/%s" alt="" width="320" height="183" loading="lazy" decoding="async"><span class="t"><b data-t="n.%s">%s</b>'
                      '<small data-t="d.%s">%s</small></span></a>' % (g, bilder[g], g, e(nm[0]), g, e(ds[0])))
             for i, L in enumerate(SPRACHEN):
                 if i:
@@ -427,8 +428,8 @@ def index_html(info, bilder):
 def lizenzen_html(info, alle):
     e = html.escape
     T = {L: {"liz_zurueck": TX["liz_zurueck"][i], "liz": TX["liz"][i], "titel": TX["liz"][i]} for i, L in enumerate(SPRACHEN) if i}
-    o = ['<a class="zur" href="./" data-t="liz_zurueck">‹ Spiele</a><h1 data-t="liz">%s</h1><p>Angepasst für MoveEye, 22.12.2026. Die Quelltexte liegen offen bei den genannten Adressen; '
-         'was hier läuft, ist unverändert lesbarer Quelltext, die Anpassungen macht <code>werkzeuge/spiele_web_paket.py</code> im MoveEye-Projekt (%s).</p>' % (e(TX["liz"][0]), MW)]
+    o = ['<a class="zur" href="./" data-t="liz_zurueck">‹ Spiele</a><h1 data-t="liz">%s</h1><p>Alle Spiele sind für diese Seite angepasst (22.12.2026); was geändert ist, steht bei jedem Spiel. Die Quelltexte der freien Spiele stehen unter «Quelle», '
+         'die Anpassungen im MoveEye-Projekt (%s, werkzeuge/spiele_web_paket.py).</p>' % (e(TX["liz"][0]), MW)]
     for g in IDS:
         wer, liz, qu, dateien, neu = LIZENZ[g]
         o.append('<section><h2>%s</h2><p>%s<br>Lizenz: %s%s%s</p>' % (e(info[g][0][0]), e(wer), e(liz), "<br>Quelle: " + e(qu) if qu else "", "<br>Geändert: " + e(neu) if neu else ""))

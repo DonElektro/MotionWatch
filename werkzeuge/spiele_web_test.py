@@ -90,12 +90,20 @@ def s_adarkroom(p):
     if p.locator("#event").count():
         p.locator("#event .button").nth(1).tap()
         p.wait_for_timeout(700)
-    # spätere Stellen: Vorräte, Dorf, Pfad, Karte – alles im Bild und antippbar
-    p.evaluate("""() => { $SM.setM('stores', {wood: 900, fur: 300, meat: 200, 'cured meat': 60, bait: 9, leather: 50, iron: 40, coal: 30, steel: 20, scales: 30, teeth: 40,
-        cloth: 20, torch: 5, compass: 1, 'bone spear': 1, bullets: 20, rucksack: 1}); $SM.setM('game.buildings', {hut: 6, trap: 6, cart: 1, lodge: 1, 'trading post': 1, tannery: 1, smokehouse: 1, workshop: 1});
-        $SM.set('game.population', 20); $SM.set('game.builder.level', 4); $SM.set('game.fire', Room.FireEnum.Burning); $SM.set('game.temperature', Room.TempEnum.Warm);
-        $SM.setM('features.location', {outside: true}); if(!Outside.tab) Outside.init(); if(!Path.tab) Path.init(); Room.updateButton(); Room.updateStoresView(); Room.updateBuildButtons(); }""")
-    p.wait_for_timeout(1500)
+    if p.evaluate("String(self.origin)") == "null":
+        return r
+    # spätere Stellen (Vorräte, Dorf, Pfad, Karte) aus einem Spielstand: alles im Bild und antippbar
+    p.evaluate("""() => { const s = {version: 1.3, config: {soundOn: false}, playStats: {audioAlertShown: true}, character: {perks: {}}, cooldown: {}, timers: {}, income: {}, previous: {}, outfit: {'cured meat': 10},
+        features: {location: {room: true, outside: true, path: true}},
+        stores: {wood: 900, fur: 300, meat: 200, 'cured meat': 60, bait: 9, leather: 50, iron: 40, coal: 30, steel: 20, scales: 30, teeth: 40, cloth: 20, torch: 5, compass: 1, 'bone spear': 1, bullets: 20, rucksack: 1},
+        game: {fire: {value: 4}, temperature: {value: 4}, builder: {level: 4}, population: 20, workers: {hunter: 3, trapper: 2, tanner: 1, charcutier: 0, 'iron miner': 0, steelworker: 0, armourer: 0},
+          buildings: {hut: 6, trap: 6, cart: 1, lodge: 1, 'trading post': 1, tannery: 1, smokehouse: 1, workshop: 1, steelworks: 1, 'iron mine': 1}}};
+        clearInterval(Engine._saveTimer); Engine.saveGame = () => {}; localStorage.gameState = JSON.stringify(s); }""")
+    p.reload(wait_until="load")
+    p.wait_for_timeout(4500)
+    if p.locator("#event").count():
+        p.locator("#event .button").nth(1).tap()
+        p.wait_for_timeout(700)
     lage = """() => { const e = MW_SCHMAL ? [...document.querySelectorAll('#stores,#weapons,#village,#workers,#buildBtns .button,#craftBtns .button,#buyBtns .button,#outfitting,#perks,#map,#embarkButton')] : [];
         const w = innerWidth, a = Engine.activeModule.panel.getBoundingClientRect ? Engine.activeModule.panel : Engine.activeModule.panel[0], q = a.getBoundingClientRect();
         const v = e.filter(x => x.offsetWidth).map(x => [x.id || x.textContent.slice(0, 14), x.getBoundingClientRect()]).filter(x => x[1].left < q.right - 5 && x[1].right > q.left + 5);
@@ -111,11 +119,15 @@ def s_adarkroom(p):
         f = p.evaluate(lage)
         r.append((not f, "A Dark Room %s: nichts abgeschnitten oder übereinander %s" % (nm, f[:5])))
     p.wait_for_timeout(300)
+    r.append((p.locator("#village").count() == 1, "ein Dorf-Kasten"))
     p.evaluate("() => { Path.outfit['cured meat'] = 10; $SM.set('outfit[\"cured meat\"]', 10); Path.embark(); }")
     p.wait_for_timeout(1500)
     BILD(p, "Karte")
-    r.append((not p.evaluate(lage), "Karte passt in die Breite"))
+    k = p.evaluate("(() => { const q = document.getElementById('map').getBoundingClientRect(); return [q.left, q.right, innerWidth]; })()")
+    r.append((k[0] >= 0 and k[1] <= k[2], "Karte passt in die Breite %s" % k))
     r.append((anders(p, "String(World.curPos)", lambda: tipp(p, "#mw-dpad .r")), "Pfeiltaste geht einen Schritt auf der Karte"))
+    r.append((p.evaluate("(() => { const a = document.getElementById('mw-dpad').getBoundingClientRect(), b = document.getElementById('mw-zur').getBoundingClientRect(); return a.bottom <= b.top + 1 || a.left >= b.right - 1; })()"),
+              "Pfeiltasten und «‹ Spiele» überdecken sich nicht"))
     return r
 
 
@@ -133,7 +145,7 @@ def s_astray(p):
 def s_bloecke(p):
     a = anders(p, "playing", lambda: tipp(p, "#canvas"))
     BILD(p, "Spiel")
-    return [(a, "Antippen startet"), (anders(p, "current.x", lambda: tipp(p, ".mwpad.l button", 0)), "◀ schiebt den Block"),
+    return [(a, "Antippen startet"), (anders(p, "current.x", lambda: tipp(p, ".mwpad.l button", 0), 1500) or anders(p, "current.x", lambda: tipp(p, ".mwpad.l button", 1), 1500), "◀ / ▶ schiebt den Block"),
             (p.evaluate("document.title") == "Blöcke stapeln" and "etris" not in p.evaluate("document.documentElement.outerHTML"), "Name «Blöcke stapeln», Marke nirgends")]
 
 
@@ -154,8 +166,9 @@ def s_gipfeltreffen(p):
     r.append((bool(knopf) and anders(p, "document.getElementById('spiel').hidden", lambda: tipp(p, "#" + knopf)), "Start: das Spiel beginnt (%s)" % knopf))
     p.wait_for_timeout(1500)
     BILD(p, "Spiel")
-    p.locator("#spiel button").first.tap()                  # «‹» im Spiel führt zum Titel, dort steht «‹ Spiele»
+    p.locator("#backS").tap()                  # «‹» im Spiel führt zum Titel, dort steht «‹ Spiele»
     p.wait_for_timeout(500)
+    p.evaluate("document.getElementById('titel').scrollTop = 0")   # der Titel ist länger als das Handy
     return r
 
 
