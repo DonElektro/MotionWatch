@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-22 04:01",
+ "generated": "2026-12-22 05:41",
  "versions": [
+  {
+   "version": "5.19.0",
+   "file": "webcam_bewegung_5_19_0.py",
+   "url": "",
+   "sha256": "99ddc16f968e464182b72930ed0aae41b6421ee5bffc29a0d2cad0fe05db7b27",
+   "date": "2026-12-22 05:41",
+   "notes": "🗺️ swisstopo-Karte: dritte Kartenart neben Standard und Topo (Offline-Paket, nur CH/FL, «© swisstopo») · Claude in MoveEye: Modelle Opus 5.6 und Sonnet 5.6 mit Preisen, Abbruch «bound to a different conversation» wird von selbst behoben, «🔎 Wissen nachschlagen» kennt jetzt auch «Probleme lösen» · Simulator: Hinweis, wenn ein zweites, älteres Simulator-Fenster verbunden ist · Hardware-Schleife gegen Absturz geschützt, Licht-Fehler höchstens einmal pro Minute im Protokoll",
+   "size": 3910651,
+   "sig": "83bd99edfa88e6b62c993934fe484e60ff618763586e36e59f83811788ff637cd901124ac6bc4085dc8fab3d8dfdea6479574156a57f7f24424cf72812f9e60d",
+   "data": {
+    "file": "moveeye_daten_5_19_0.zip",
+    "url": "",
+    "sha256": "c9ee2be61b1a3dcb5ca3485f89466f782c6f080a17f6351c5caff17f928a2969",
+    "size": 27966564,
+    "sig": "c2a6acb4534831f5c6f2f8a05fde4a70468dfcb5b92df25ded9aa2690f3c4bbe7a95fccfeac78334dc1e455c043cebbe05171c8f945d374fc06287eb9d8e4404"
+   }
+  },
   {
    "version": "5.18.0",
    "file": "webcam_bewegung_5_18_0.py",
