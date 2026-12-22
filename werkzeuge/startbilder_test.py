@@ -96,6 +96,8 @@ VOLL = {}                                                   # the full start pag
 def lauf(datei):
     from PIL import Image
     ns = HT.laden(datei)
+    ns["CFG"]["hp_spiele_on"] = 0                            # 22.12.2026: die Spiele prüft homepage_test.py / spiele_web_test.py – hier nur ihre Kachel
+    ns["hp_spiele_tile"] = lambda: True
     VOLL.update(main=ns["hp_links_html"]("de", [1, 2, 3, 4], True), main5=ns["hp_links_html"]("de", [1, 2, 3, 4], False), plain6=ns["hp_index_html"]([1, 2, 3, 4], True),
                 plain5=ns["hp_index_html"]([], False))
     CFG, HP = ns["CFG"], ns["HP"]
@@ -216,7 +218,7 @@ def lauf(datei):
     ok(idx.index('href="Funk/"') < idx.index('href="Sim/"') < idx.index('id="sc"') < idx.index('class="strip"'), "B: Titelbild, Knöpfe, Panorama, Leiste")
     ok("📡 Handy-Funkgerät" in idx and "Mein Lager, mein Wächter." in idx and "object-position:82.0% 70.0%" in idx, "📡, eigene Titelzeile, Fokuspunkt")
     def links_ok(h_):
-        pos_ = [h_.find('href="%s"' % x) for x in ("demo/", "Sim/?grossvater=1", "demo/party", "Funk/", "Sim/", "Info/")]
+        pos_ = [h_.find('href="%s"' % x) for x in ("demo/", "Sim/?grossvater=1", "Spiele/", "Funk/", "Sim/", "Info/")]
         return min(pos_) >= 0 and pos_ == sorted(pos_) and "📷 MoveEye" in h_ and "🗺️ Die Karte des Grossvaters" in h_ and "ℹ️ Besucherseite" in h_ \
             and '"btn.i": "ℹ️ Visitor page"' in h_ and '"gv.all": "▶ Jeu complet"' in h_ and h_.count('class="tile t-') == 6 \
             and "La carte du grand-père" in h_ and "La charta dal tat" in h_ and 'class="mweye"' in h_ and "mws-b" in h_ and 'class="mws-p"' in h_
@@ -418,7 +420,7 @@ def browser(datei, bilder, fotos):
                                  "Math.max(...[...document.querySelectorAll('main a')].map(a => a.getBoundingClientRect().right))]; }")
                 ok(ey and ey[1] >= ey[2] * 0.9 and ey[1] <= ey[2] * 1.5 and ey[3] < 80 and ey[4] == "mws-b",
                    "Vorschau %s: bewegtes Auge oben links beim Titel (B × H %s, Schrift %s px)" % (v, ey and [round(ey[0]), round(ey[1])], ey and ey[2]))
-                ok(ey and ey[5] == ["demo/", "Sim/?grossvater=1", "demo/party", "Funk/", "Sim/", "Info/"] and ey[6] <= 390,
+                ok(ey and ey[5] == ["demo/", "Sim/?grossvater=1", "Spiele/", "Funk/", "Sim/", "Info/"] and ey[6] <= 390,
                    "Vorschau %s 390 px: 6 Kacheln in der Reihenfolge, nichts ragt hinaus %s" % (v, ey and ey[5]))
                 # 22.11.2026 (Besitzer, «Symbol-Animation»): die rote Person geht in den Ecken, Fächer und Pupille gehen mit
                 sy = p2.evaluate(SYM_JS)
