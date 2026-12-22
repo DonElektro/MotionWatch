@@ -26,6 +26,9 @@
 # Tests: werkzeuge/stego_test.py (Python↔node, mehrere Grössen, Grenze, falscher Schlüssel, geänderter Bereich,
 #   JPEG→PNG, Original unverändert, nichts Geheimes im Protokoll, Browser-Test der Seite bei 390 px). Selbsttest unten.
 # ----------------------------------------------------------------------------
+# 22.12.2026 (Besitzer, Codewort): «Auf diesem Gerät merken» hiess im Browser «mw-stego-key» – alles mit «mw-» gleicht MoveEye mit dem Pi
+#   und den anderen Geräten ab, der Schlüssel wurde also kopiert. Jetzt «stego-key» (bleibt im Browser); die alten Kopien werden auf dem
+#   Pi (WEB_UI_LOCAL + bild_key_migrate) und in jedem Browser (ui_seed_script, Teil 470) gelöscht.
 import hashlib as _bild_hashlib
 import hmac as _bild_hmac
 import struct as _bild_struct
@@ -679,8 +682,8 @@ STEGO_UI = r"""
   function dims(file) { return new Promise(function (res) { var u = URL.createObjectURL(file), im = new Image();
     im.onload = function () { res([im.naturalWidth, im.naturalHeight]); URL.revokeObjectURL(u); };
     im.onerror = function () { res([0, 0]); URL.revokeObjectURL(u); }; im.src = u; }); }
-  function remember(k) { try { return localStorage.getItem("mw-stego-key") || ""; } catch (e) { return ""; } }
-  function setRemember(on, v) { try { if (on && v) localStorage.setItem("mw-stego-key", v); else localStorage.removeItem("mw-stego-key"); } catch (e) {} }
+  function remember(k) { try { return localStorage.getItem("stego-key") || ""; } catch (e) { return ""; } }
+  function setRemember(on, v) { try { if (on && v) localStorage.setItem("stego-key", v); else localStorage.removeItem("stego-key"); } catch (e) {} }
 
   function buildHide() {
     var c = document.createElement("div"); c.className = "sg-card";
@@ -868,7 +871,25 @@ if "MWStego" not in TAUSCH_PAGE:
     TAUSCH_PAGE = TAUSCH_PAGE.replace("</script>\n</body></html>", "</script>\n" + _STEGO_BLOCK + "\n</body></html>", 1)
 
 
+def bild_key_migrate(cfg_in):
+    """den früher kopierten Schlüssel aus den gespeicherten Einstellungen nehmen (cfg_in kann None sein); hält das Laden nie an"""
+    try:
+        if "mw-stego-key" in ((cfg_in or {}).get("web_ui") or {}) or "mw-stego-key" in (CFG.get("web_ui") or {}):
+            CFG["web_ui"] = clean_web_ui(CFG.get("web_ui"))
+            save_settings()
+    except Exception as e:
+        log_event("sys", f"Settings migration (639zzzzc): {type(e).__name__}")
+
+
+if "WEB_UI_LOCAL" in globals():                            # (der Test werkzeuge/stego_test.py lädt nur diesen Teil)
+    WEB_UI_LOCAL.add("mw-stego-key")
+    CFG_MIGRATIONS.append(bild_key_migrate)
+
+
 def bild_selftest():
+    # 0. der gemerkte Schlüssel bleibt im Browser: nie zum Pi, alte Kopien weg
+    assert clean_web_ui({"mw-stego-key": "x", "mw-theme": "dark"}) == {"mw-theme": "dark"}, "stego key must never reach the Pi"
+    assert "mw-stego-key" not in STEGO_UI and "removeItem('mw-stego-key')" in ui_seed_script(), "stego key: old copies are removed in every browser"
     # 1. die Zahlen und ein Rundlauf (Python-Kern, bitgleich zum Browser-Modul)
     assert _BILD_OVERHEAD == 65
     assert bild_capacity(200, 150) == 200 * 150 * 3 // 8 - 65
