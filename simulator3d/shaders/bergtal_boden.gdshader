@@ -280,7 +280,12 @@ void fragment() {
 		float streak = texture(noise_tex, vec2(dot(lpos.xz, t2) * 0.11, lpos.y * 0.004)).r;
 		rock *= 1.0 - mix(0.35, 0.16, relief) * smoothstep(0.58, 0.75, streak);   // (with the rock photo of Schritt 3: fainter)
 	}
-	float rk = smoothstep(0.2, 0.36, slope + 0.08 * (mid - 0.5)) * rockable;
+	// (Schritt 3, far away: the edge between meadow and rock softer and less regular - on the coarse far mesh the sharp
+	// edge drew zigzag rows across the mountains; the far rock a little darker, the haze lightens it again)
+	float far_k = relief * smoothstep(250.0, 800.0, dcam);
+	float rk = smoothstep(0.2 - 0.05 * far_k, 0.36 + 0.12 * far_k, slope + 0.08 * (mid - 0.5)
+			+ 0.12 * far_k * (texture(noise_tex, lpos.xz * 0.009 + 0.71).r - 0.5)) * rockable;
+	rock *= 1.0 - 0.18 * far_k;
 	if (photo > 0.5) {                              // (uniform: in Lite nothing of this runs)
 		// Foto-Texturen: limestone wall along the wall (like the noise above), light slabs high up; the colours of the
 		// procedural rock (bands, rust, serpentine) stay as the colour, the photo gives cracks, ledges and shadows

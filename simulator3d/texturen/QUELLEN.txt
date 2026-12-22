@@ -36,3 +36,4 @@ boden_geroell.jpg, boden_geroell_nh.jpg | Gravel020 | https://ambientcg.com/view
 boden_erde.jpg, boden_erde_nh.jpg | Ground085 | https://ambientcg.com/view?id=Ground085 | Erde mit Steinchen (Fuss der Felsen)
 boden_rasen.jpg, boden_rasen_nh.jpg | Ground037 | https://ambientcg.com/view?id=Ground037 | lückiges Gras mit Erde (Weideflecken)
 *.jpg = Farbe 1024 px; *_nh.jpg = 512 px, R/G = Normale (OpenGL), B = Höhe (Displacement).
+boden_halme.png | selbst gezeichnet (werkzeuge/boden_halme.py, fester Zufall) | - | Halme der Grasbüschel im Nahfeld (scripts/boden_nah.gd), 512 x 256 mit Alpha

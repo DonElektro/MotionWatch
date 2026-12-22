@@ -34,7 +34,11 @@ Diese Texturen sind **im Simulator-ZIP** (`texturen/boden_*.jpg`, verkleinert mi
 | Kalkfels | Felswände, steile Hänge, Felsbrocken, Kalkblöcke, Geröll | ambientCG | Rock026 | 1024 px + Normale/Höhe 512 px | <https://ambientcg.com/view?id=Rock026> |
 | Geröll | Schutthalden, Ufer | ambientCG | Gravel020 | 1024 px + 512 px | <https://ambientcg.com/view?id=Gravel020> |
 | Erde | Fuss der Felsen | ambientCG | Ground085 | 1024 px + 512 px | <https://ambientcg.com/view?id=Ground085> |
-| Lückiges Gras | Weideflecken auf den Wiesen | ambientCG | Ground037 | 1024 px + 512 px | <https://ambientcg.com/view?id=Ground037> |
+| Lückiges Gras | Weideflecken auf den Wiesen, Böschungen | ambientCG | Ground037 | 1024 px + 512 px | <https://ambientcg.com/view?id=Ground037> |
+
+Lizenz aller vier: CC0 1.0 (<https://docs.ambientcg.com/license/>). Erde auch für Böschungen und den Waldboden.
+`texturen/boden_halme.png` (Halme der Grasbüschel im Nahfeld) ist **selbst gezeichnet** (`werkzeuge/boden_halme.py`, kein
+fremdes Bild). Felsbrocken, Steine, Totholz, Blumen und Grasbüschel sind per Code erzeugte Netze (keine fremden Modelle).
 
 ## Woher die Dateien beim Bau des ersten Pakets kamen (31.10.2026)
 
