@@ -421,7 +421,7 @@ def free_port():
 class Proxy:
     """like the web host: only /demo/… goes to MoveEye (without «/demo»); everything else is «the homepage» (404, counted)"""
     def __init__(self, port, up):
-        self.port, self.up = port, up; self.escaped = []; self.n = 0
+        self.port, self.up = port, up; self.escaped = []; self.n = 0; self.home = b""
         self.srv = socket.socket(); self.srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.srv.bind(("127.0.0.1", port)); self.srv.listen(64)
         threading.Thread(target=self.loop, daemon=True).start()
@@ -448,6 +448,8 @@ class Proxy:
             self.n += 1
             if path == "/demo":
                 c.sendall(b"HTTP/1.1 301 Moved\r\nLocation: /demo/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); c.close(); return
+            if path == "/" and self.home:                          # the start page of the homepage (spielecke_check)
+                c.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % len(self.home) + self.home); c.close(); return
             if not path.startswith("/demo/"):
                 self.escaped.append(path)
                 c.sendall(b"HTTP/1.1 404 Not Found\r\nContent-Type: text/plain\r\nContent-Length: 8\r\nConnection: close\r\n\r\nhomepage"); c.close(); return
@@ -855,6 +857,7 @@ def run(a):
             os.makedirs(bilder, exist_ok=True); cv2.imwrite(os.path.join(bilder, "00_websim_kamerabild.jpg"), img)
         if a.browser:
             browser_check(base, bilder)
+            spielecke_check(base, px, data, bilder)
         if a.ram:
             ram_measure(pr.pid, base, a.ram, rss0)          # 4.15.0: with the web simulator connected (its camera is the picture)
         sim.close()
@@ -1053,6 +1056,68 @@ def browser_check(base, bilder):
                 ok(pg.url.endswith("/demo/protect"), f"Klick auf «Schutz» bleibt unter /demo ({pg.url})")
             pg.close()
         br.close()
+
+
+def spielecke_check(base, px, data, bilder):
+    """22.12.2026 (Besitzer): the tile «🎲 Spielecke» of the homepage -> the game corner of the MoveEye on the host: without the
+    collection a hint and the button to load it, with it the tiles; a game opens, two phones play through the host, × and back"""
+    print("E. Kachel «🎲 Spielecke» (390 px)")
+    from playwright.sync_api import sync_playwright
+    src = open(os.path.join(ROOT, "quelle", "639zzzh_homepage.py"), encoding="utf-8").read()
+    m = re.search(r'\("([^"]+)", "p", \("([^"]+)"', src)
+    if not ok(bool(m), "Kachel «p» in HP_LINKS"):
+        return
+    px.home = ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><a id="k" href="%s">%s</a>' % m.groups()).encode()
+    home = base[:-len("demo")]
+    gd = os.path.join(data, "games"); shutil.rmtree(gd, ignore_errors=True)
+    with sync_playwright() as p:
+        br = p.chromium.launch(); errs = []
+
+        def kontext():
+            c = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="de-CH")
+            c.on("page", lambda q: (q.on("pageerror", lambda e: errs.append(str(e)[:200])),
+                                    q.on("response", lambda r: errs.append(f"{r.status} {r.url}") if r.status >= 400 and "gipfel" in r.url else None)))
+            return c
+        ctx = kontext(); pg = ctx.new_page()
+        pg.goto(home); pg.tap("#k"); pg.wait_for_url("**/demo/party", timeout=30000)
+        try:
+            pg.wait_for_function("() => /von GitHub geladen/.test((document.querySelector('#party-box') || {}).innerText || '')", timeout=30000); leer = True
+        except Exception:
+            leer = False
+        ib = pg.locator("#party-box button", has_text="Installieren /")
+        ok(leer and ib.count() == 1 and ib.is_visible() and ib.is_enabled(), "ohne Sammlung: Hinweis «… einmal von GitHub geladen» und der Knopf «Installieren», keine leere Seite")
+        ok(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Spielecke ragt am Handy nicht seitlich hinaus")
+        pg.screenshot(path=os.path.join(bilder, "20_spielecke_leer.png"))
+        q = os.path.join(ROOT, "games", "gipfeltreffen"); shutil.copytree(q, os.path.join(gd, "gipfeltreffen"), ignore=shutil.ignore_patterns("kachel.json"))
+        k = json.load(open(os.path.join(q, "kachel.json"), encoding="utf-8")); k.pop("lizenz", None)
+        json.dump({"version": "test", "games": [k]}, open(os.path.join(gd, "games.json"), "w"))
+        pg.goto(home); pg.tap("#k"); pg.wait_for_url("**/demo/party", timeout=30000)
+        kachel = pg.locator('.mwg a.c[href="/demo/games/gipfeltreffen/"]'); kachel.wait_for(state="visible", timeout=30000)
+        pg.wait_for_timeout(800); kachel.scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(bilder, "21_spielecke.png"))
+        oben = kachel.evaluate("e => { const r = e.getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!x && e.contains(x); }")
+        ok(oben, "die Spiel-Kachel ist sichtbar und nicht verdeckt (kein Fenster vom ersten Start darüber)")
+        with ctx.expect_page() as neu:
+            kachel.tap()
+        a = neu.value; a.wait_for_function("() => window.GT", timeout=30000)
+        ok("/demo/games/gipfeltreffen/" in a.url, "Antippen öffnet das Spiel unter /demo/")
+        a.tap('#modi [data-m="fern"]'); a.tap("#fNeu"); a.wait_for_function("() => GT.netz()", timeout=15000); code = a.evaluate("GT.netz().code")
+        a.wait_for_function("() => { const q = document.querySelector('#fQr'); return !q.hidden && q.complete && q.naturalWidth > 0; }", timeout=15000)
+        c2 = kontext(); b = c2.new_page(); b.goto(base + "/games/gipfeltreffen/?fern=" + code)
+        try:
+            b.wait_for_function("() => window.GT && GT.netz() && GT.netz().da", timeout=20000); a.wait_for_function("() => GT.netz().da", timeout=20000); zwei = True
+        except Exception:
+            zwei = False
+        ok(zwei, "zwei Handys über den Host: Raum mit QR-Code, das zweite tritt bei")
+        c2.close(); a.tap("#fWeg"); a.wait_for_timeout(300)
+        a.tap("#backT"); a.wait_for_timeout(1500)
+        ok(a.is_closed() or a.url.endswith("/demo/party"), "«Zurück» im Spiel: wieder in der Spielecke" + ("" if a.is_closed() else " (" + a.url.split("/", 3)[-1] + ")"))
+        pg.evaluate("scrollTo(0, 0)"); pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(bilder, "22_spielecke_oben.png"))
+        print("   Zurück / × auf der Spielecke:", pg.evaluate("() => [...document.querySelectorAll('a, button')].filter(e => e.getClientRects().length && /[×✕‹]|Zurück/.test(e.textContent + (e.getAttribute('aria-label') || ''))).map(e => e.outerHTML.slice(0, 160)).slice(0, 6)"))
+        pg.go_back(); pg.wait_for_timeout(500)
+        ok(pg.url == home, "zurück zur Homepage")
+        ok(not errs, f"keine JS-Fehler, keine Fehler-Antworten {errs[:3]}")
+        br.close()
+    px.home = b""
 
 
 def ram_measure(pid, base, secs, rss0):

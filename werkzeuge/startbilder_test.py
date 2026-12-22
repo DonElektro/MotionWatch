@@ -14,7 +14,7 @@ Geprüft (MoveEye im selben Python, Flask-Test-Client):
     weder hochgeladen noch gelöscht.
   * --browser: echte MoveEye (--headless --demo) und Chromium bei 390 px: /startbilder (keine waagrechte Bildlaufleiste, keine
     JS-Fehler, Knopf in der Karte «Homepage»), Vorschau A und B; die erste Ansicht (Titel, Satz, 5 Kacheln) passt ohne Scrollen
-    bei 1366 × 768, 1536 × 864, 1280 × 720, 1280 × 650, 820 × 1180 und 390 × 844 (22.11.2026; auch mit 6 Kacheln = «🤖 Roboter-Labor»
+    bei 1366 × 768, 1536 × 864, 1280 × 720, 1280 × 650, 820 × 1180 und 390 × 844 (22.11.2026; auch mit 7 Kacheln = «🤖 Roboter-Labor»
     und Kapiteln 1–4, Variante A / B und schlichte Seite); Kapitel-Knöpfe nur mit Sim ≥ HP_GV_KAPITEL; --bilder ORDNER: Bildschirmfotos; --fotos ORDNER: dort die
     Bilder nach Platz-Namen (titel.jpg, pano.jpg, …) hochladen statt erzeugter (z. B. die Fotos des Besitzers, nur lokal).
 
@@ -216,11 +216,11 @@ def lauf(datei):
     ok(idx.index('href="Funk/"') < idx.index('href="Sim/"') < idx.index('id="sc"') < idx.index('class="strip"'), "B: Titelbild, Knöpfe, Panorama, Leiste")
     ok("📡 Handy-Funkgerät" in idx and "Mein Lager, mein Wächter." in idx and "object-position:82.0% 70.0%" in idx, "📡, eigene Titelzeile, Fokuspunkt")
     def links_ok(h_):
-        pos_ = [h_.find('href="%s"' % x) for x in ("demo/", "Sim/?grossvater=1", "Funk/", "Sim/", "Info/")]
+        pos_ = [h_.find('href="%s"' % x) for x in ("demo/", "Sim/?grossvater=1", "demo/party", "Funk/", "Sim/", "Info/")]
         return min(pos_) >= 0 and pos_ == sorted(pos_) and "📷 MoveEye" in h_ and "🗺️ Die Karte des Grossvaters" in h_ and "ℹ️ Besucherseite" in h_ \
-            and '"btn.i": "ℹ️ Visitor page"' in h_ and '"gv.all": "▶ Jeu complet"' in h_ and h_.count('class="tile t-') == 5 \
+            and '"btn.i": "ℹ️ Visitor page"' in h_ and '"gv.all": "▶ Jeu complet"' in h_ and h_.count('class="tile t-') == 6 \
             and "La carte du grand-père" in h_ and "La charta dal tat" in h_ and 'class="mweye"' in h_ and "mws-b" in h_ and 'class="mws-p"' in h_
-    ok(links_ok(idx), "4.19.1 B: alle Links (MoveEye · Karte des Grossvaters · Funkgerät · Simulator · Besucherseite, 5 Sprachen) und das bewegte Auge")
+    ok(links_ok(idx), "4.19.1 B: alle Links (MoveEye · Karte des Grossvaters · Spielecke · Funkgerät · Simulator · Besucherseite, 5 Sprachen) und das bewegte Auge")
     ok("kapitel=" not in idx and 'data-t="gv.all"' in idx, "ohne veröffentlichten Browser-Simulator: nur «▶ Ganzes Spiel»")
     m_ = ns["sb_meta"]()
     for ver, want in (("3.77.0", []), ("3.78.0", [1, 2, 3, 4])):
@@ -228,7 +228,7 @@ def lauf(datei):
         got = [int(x) for x in re.findall(r'href="Sim/\?grossvater=1&amp;kapitel=(\d+)"', hk)]
         ok(got == want and (not want or hk.count('class="chip"') == len(want)), "A mit Sim %s: Kapitel-Knöpfe %s" % (ver, got))
     for v_ in ("A", "B"):
-        for rob, n in ((False, 5), (True, 6)):
+        for rob, n in ((False, 6), (True, 7)):
             hk = ns["sb_page_html"](v_, lambda s_, k_: "x.webp", m_, [1, 2, 3, 4], rob)
             ok(hk.count('class="tile t-') == n and ('href="Sim/?roboter=1"' in hk) == rob and 'class="tiles n%d v-t"' % n in hk,
                "%s %s Kachel «🤖 Roboter-Labor»: %d Kacheln" % (v_, "mit" if rob else "ohne", n))
@@ -239,8 +239,8 @@ def lauf(datei):
     ok("roboter=1" not in ns["hp_fixed_items"]()[0]["get"]().read().decode(), "SIM3D_WEB 3.78.0: keine Kachel «Roboter-Labor»")
     ns["SIM3D_WEB"].update(version=ns["HP_ROBOTER_SIM"])
     hr = ns["hp_fixed_items"]()[0]["get"]().read().decode()
-    ok('href="Sim/?roboter=1"' in hr and hr.count('class="tile t-') == 6,
-       "SIM3D_WEB %s: Kachel «🤖 Roboter-Labor» → Sim/?roboter=1 auf der Startseite (6 Kacheln)" % ns["HP_ROBOTER_SIM"])
+    ok('href="Sim/?roboter=1"' in hr and hr.count('class="tile t-') == 7,
+       "SIM3D_WEB %s: Kachel «🤖 Roboter-Labor» → Sim/?roboter=1 auf der Startseite (7 Kacheln)" % ns["HP_ROBOTER_SIM"])
     sg = dict(ns["SIM3D_GROSSVATER"])                     # 29.11.2026: das Spiel als eigene Seite (grossvater-web.zip) veröffentlicht
     ns["SIM3D_GROSSVATER"].update(version="3.95.0", size=1, sha256="0" * 64)
     hg = ns["hp_fixed_items"]()[0]["get"]().read().decode()
@@ -280,7 +280,7 @@ def lauf(datei):
     idx = W.files["index.html"].decode()
     ok(idx.index('href="Funk/"') < idx.index('id="story"') and idx.count('class="band') == 4 and 'media="(orientation:portrait)"' in idx,
        "A: Knöpfe unter dem Titelbild, 4 Kapitel, Hochformat fürs Handy")
-    ok(links_ok(idx), "4.19.1 A «Bildgeschichte»: alle Links (MoveEye · Karte des Grossvaters · Funkgerät · Simulator · Besucherseite, 5 Sprachen) und das bewegte Auge")
+    ok(links_ok(idx), "4.19.1 A «Bildgeschichte»: alle Links (MoveEye · Karte des Grossvaters · Spielecke · Funkgerät · Simulator · Besucherseite, 5 Sprachen) und das bewegte Auge")
     ok("prefers-reduced-motion" in idx and all(x in idx for x in ("Über den Grat", "Lagerplatz", "Abend", "Nacht", "Du schläfst. MoveEye wacht.")), "A: Kapitel und Bewegung nur auf Wunsch")
     ok('"titel.line"' not in idx.split("var T=", 1)[1].split(",l=", 1)[0] and '"grat.say"' in idx, "eigener Text in allen Sprachen, andere übersetzt")
     old = [p for p in sa if p.startswith("Startbilder/lager-") and "-k-" not in p][0]
@@ -418,8 +418,8 @@ def browser(datei, bilder, fotos):
                                  "Math.max(...[...document.querySelectorAll('main a')].map(a => a.getBoundingClientRect().right))]; }")
                 ok(ey and ey[1] >= ey[2] * 0.9 and ey[1] <= ey[2] * 1.5 and ey[3] < 80 and ey[4] == "mws-b",
                    "Vorschau %s: bewegtes Auge oben links beim Titel (B × H %s, Schrift %s px)" % (v, ey and [round(ey[0]), round(ey[1])], ey and ey[2]))
-                ok(ey and ey[5] == ["demo/", "Sim/?grossvater=1", "Funk/", "Sim/", "Info/"] and ey[6] <= 390,
-                   "Vorschau %s 390 px: 5 Kacheln in der Reihenfolge, nichts ragt hinaus %s" % (v, ey and ey[5]))
+                ok(ey and ey[5] == ["demo/", "Sim/?grossvater=1", "demo/party", "Funk/", "Sim/", "Info/"] and ey[6] <= 390,
+                   "Vorschau %s 390 px: 6 Kacheln in der Reihenfolge, nichts ragt hinaus %s" % (v, ey and ey[5]))
                 # 22.11.2026 (Besitzer, «Symbol-Animation»): die rote Person geht in den Ecken, Fächer und Pupille gehen mit
                 sy = p2.evaluate(SYM_JS)
                 ok(sy and sy[0] == ["mws-w", "mws-f", "mws-e", "mws-s", "mws-s", "mws-b"] and sy[1] == "rgb(224, 36, 43)" and sy[2] > 0 and sy[3] != sy[4],
@@ -444,7 +444,7 @@ def browser(datei, bilder, fotos):
                                     http_credentials={"username": "admin", "password": ADMIN_PW}, locale="de-CH")
                 pf = cf.new_page()
                 pf.route("**/startbilder/vorschau*", voll)
-                for v, n, kap in (("A", 5, ""), ("B", 5, ""), ("A", 5, "main5"), ("B", 5, "main5"), ("A", 6, "main"), ("B", 6, "main")):
+                for v, n, kap in (("A", 6, ""), ("B", 6, ""), ("A", 6, "main5"), ("B", 6, "main5"), ("A", 7, "main"), ("B", 7, "main")):
                     VOLL["jetzt"] = kap
                     pf.goto(base + "/startbilder/vorschau?v=" + v, wait_until="load"); pf.wait_for_timeout(800)
                     pf.evaluate("() => { const b = document.querySelector('.mw-back, #mw-back'); if (b) b.remove(); }")
@@ -454,11 +454,11 @@ def browser(datei, bilder, fotos):
                        % (v, w, h, f[0], n, f[1], f[2]))
                     if kap:
                         ok(pf.evaluate("() => [...document.querySelectorAll('main a')].every(a => a.getBoundingClientRect().right <= innerWidth + 0.5)"),
-                           "Vorschau %s %d × %d mit Kapiteln 1–4%s: nichts ragt seitlich hinaus" % (v, w, h, " und «🤖 Roboter-Labor»" if n == 6 else ""))
+                           "Vorschau %s %d × %d mit Kapiteln 1–4%s: nichts ragt seitlich hinaus" % (v, w, h, " und «🤖 Roboter-Labor»" if n == 7 else ""))
                     if bilder:
                         pf.screenshot(path=os.path.join(bilder, "passt_%s%s_%dx%d.png" % (v, {"": "", "main5": "_kap", "main": "_6"}[kap], w, h)))
                 pf.unroute("**/startbilder/vorschau*")
-                for nm, n in (("plain5", 5), ("plain6", 6)):    # the simple page (no own pictures)
+                for nm, n in (("plain5", 6), ("plain6", 7)):    # the simple page (no own pictures)
                     pf.set_content(VOLL[nm]); pf.wait_for_timeout(300)
                     f = pf.evaluate("() => { const r = e => e.getBoundingClientRect(), h = r(document.querySelector('h1')), t = [...document.querySelectorAll('main .tile')].map(r); "
                                     "return [Math.round(h.top), Math.round(Math.max(...t.map(x => x.bottom))), innerHeight, document.documentElement.scrollWidth, innerWidth, t.length, "
@@ -466,7 +466,7 @@ def browser(datei, bilder, fotos):
                     ok(f[0] >= 0 and f[1] <= f[2] and f[3] <= f[4] and f[5] == n and f[6] <= f[4],
                        "schlichte Startseite %d × %d: Titel und alle %d Kacheln im Bild (unten %d ≤ %d)" % (w, h, n, f[1], f[2]))
                     if bilder:
-                        pf.screenshot(path=os.path.join(bilder, "passt_schlicht%s_%dx%d.png" % ("_6" if n == 6 else "", w, h)))
+                        pf.screenshot(path=os.path.join(bilder, "passt_schlicht%s_%dx%d.png" % ("_6" if n == 7 else "", w, h)))
                 cf.close()
             # 28.11.2026 (Fragebogen des Besitzers): jede Kachel hat ein Symbol (Bewegungs-Skizze), Schalter «Text / Symbol + Text /
             # Nur Symbol» wirkt, bleibt nach dem Neuladen (localStorage), ohne Speicher (set_content) ab Werk «Symbol + Text», keine JS-Fehler
@@ -489,7 +489,7 @@ def browser(datei, bilder, fotos):
                 VOLL["jetzt"] = "main"
                 ps.goto(base + "/startbilder/vorschau?v=A", wait_until="load"); ps.wait_for_timeout(500)
                 s0 = ps.evaluate(sym_js)
-                ok(s0["n"] == 6 and not any(s0["sym"]) and "v-t" in s0["cls"].split() and s0["pressed"] == ["t"] and s0["tt"][0] == "📷 MoveEye"
+                ok(s0["n"] == 7 and not any(s0["sym"]) and "v-t" in s0["cls"].split() and s0["pressed"] == ["t"] and s0["tt"][0] == "📷 MoveEye"
                    and ps.locator(".vsw").is_visible(),
                    "Symbole %d × %d: ab Werk «Text» (keine Symbole, Emoji da), Schalter in der Vorschau sichtbar %s" % (w, h, s0["tt"]))
                 for v_ in ("s", "t", "st"):
@@ -497,9 +497,9 @@ def browser(datei, bilder, fotos):
                     ps.locator('.vsw button[data-v="%s"]' % v_).click(timeout=10000); ps.wait_for_timeout(150)
                     ps.reload(wait_until="load"); ps.wait_for_timeout(400)
                     s_ = ps.evaluate(sym_js)
-                    base_ok = s_["cls"].endswith("v-" + v_) and s_["pressed"] == [v_] and s_["n"] == 6 and s_["bottom"] <= s_["h"] and s_["sw"] <= s_["w"]
+                    base_ok = s_["cls"].endswith("v-" + v_) and s_["pressed"] == [v_] and s_["n"] == 7 and s_["bottom"] <= s_["h"] and s_["sw"] <= s_["w"]
                     if v_ == "s":
-                        good = base_ok and all(s_["sym"]) and not any(s_["ttv"]) and s_["tip"] == s_["tt"] and all(s_["tip"]) and len(s_["aria"]) == 5 and all(s_["aria"])
+                        good = base_ok and all(s_["sym"]) and not any(s_["ttv"]) and s_["tip"] == s_["tt"] and all(s_["tip"]) and len(s_["aria"]) == 6 and all(s_["aria"])
                     elif v_ == "t":
                         good = base_ok and not any(s_["sym"]) and all(s_["ttv"]) and not any(s_["tip"]) and s_["tt"][0] == "📷 MoveEye"
                     else:
@@ -512,7 +512,7 @@ def browser(datei, bilder, fotos):
                 ps.goto("about:blank")                                    # 30.11.2026: set_content keeps the address - away from the preview
                 ps.set_content(VOLL["plain6"]); ps.wait_for_timeout(300)  # about:blank: localStorage throws -> default, no error
                 s_ = ps.evaluate(sym_js)
-                ok("v-t" in s_["cls"].split() and not any(s_["sym"]) and s_["n"] == 6 and not ps.locator(".vsw").is_visible(),
+                ok("v-t" in s_["cls"].split() and not any(s_["sym"]) and s_["n"] == 7 and not ps.locator(".vsw").is_visible(),
                    "Symbole schlichte Seite ohne Speicher: «Text», Schalter ausgeblendet %s" % s_["cls"])
                 ps.evaluate("() => document.querySelector('.vsw button[data-v=\"s\"]').click()"); ps.wait_for_timeout(150)
                 ok("v-s" in ps.evaluate("() => document.querySelector('main').className.split(' ')"), "ohne Speicher: Schalter wirkt trotzdem")
