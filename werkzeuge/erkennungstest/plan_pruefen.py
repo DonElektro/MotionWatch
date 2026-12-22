@@ -8,6 +8,7 @@
 import os
 import sys
 import tempfile
+import urllib.error
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
@@ -139,6 +140,48 @@ def main():
             "SUMME|paare|falsches_modell -> 0 "]
     pruefe(all(x in kz for x in soll) and abs(B.vorzeichentest(2, 10) - 0.0386) < 0.001 and "nur_neu 1" in B.markdown(kr, {}),
            "kivergleich: Zusammenfassung je Modell und Paare, halbe Paare zählen nicht (fehlt: %s)" % [x for x in soll if x not in kz])
+
+    # Absturz mitten im Paar: Neustart, das ganze Paar noch einmal; Programm läuft, antwortet aber nicht -> beenden und neu starten
+    aus = tempfile.mkdtemp(prefix="erkpaar_")
+    alt_ = (F._run_case, F.goto_place, F.set_cond, F.wait_ok, F.time.sleep, F.log)
+    F.goto_place = F.set_cond = lambda *x: None
+    F.wait_ok, F.time.sleep, F.log = (lambda: 0), (lambda s: None), (lambda *x: None)
+    F.konfig(out=aus, shots=aus)
+    welt = {"n": 0, "weg": False, "neu": [], "folge": []}
+
+    def fall(place, ck, ev, done, sfx, wind, ruhe, ki):
+        k = "%s|%s|%s%s@%s" % (place, ck, ev, sfx, ki)
+        if k in done:
+            return
+        F.ST["fall"] = k
+        welt["n"] += 1
+        if welt["n"] == 4:                                  # zweite Hälfte des zweiten Paars
+            welt["weg"] = True
+            raise urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
+        welt["folge"].append(k)
+        F.save({"key": k, "ki": ki, "event": ev, "place": place, "cond": ck})
+    F._run_case = fall
+
+    def neu(t, n):
+        welt["weg"] = False
+        welt["neu"].append(t)
+        return ""
+    try:
+        rc, grund, fe = E.plan_rechnen(E.PLAENE["kiprobe"][1], lambda s: F.paare(s[1], F.done_keys(), **s[2]), lambda: [], neu, lambda *x: None,
+                                       nachsehen_s=0, stumm=lambda: [("Simulator", "antwortet nicht")] if welt["weg"] else [], stumm_s=0)
+    finally:
+        F._run_case, F.goto_place, F.set_cond, F.wait_ok, F.time.sleep, F.log = alt_
+    R_ = B.lesen(os.path.join(aus, "results.jsonl"))
+    f_ = welt["folge"]
+    pruefe(rc == 0 and not fe and len(R_) == 20 and len({r["key"] for r in R_}) == 20 and len(B.ki_paare(R_)) == 10,
+           "Absturz im Paar: Neustart, am Schluss alle 10 Paare vollständig")
+    pruefe(welt["neu"] == [[("Simulator", "antwortet nicht")]] and f_[2] == f_[3] and len(f_) == 21 and len(B.lesen(os.path.join(aus, "verworfen.jsonl"))) == 1,
+           "Absturz im Paar: das angefangene Paar wird ganz wiederholt, die halbe Messung verworfen")
+    pruefe(E.verbindungsfehler(ConnectionResetError()) and E.verbindungsfehler(TimeoutError()) and not E.verbindungsfehler(RuntimeError("x"))
+           and not E.verbindungsfehler(urllib.error.HTTPError("x", 400, "x", {}, None)), "nur Verbindungsfehler lösen die Nachfrage aus")
+    zz = B.protokoll(kr, {"paare_soll": 10, "abstuerze": [{"t": "15:48:22", "was": ["Simulator x"], "programme": ["Simulator"], "fall": "a", "ki": "alt"}]})
+    pruefe("SUMME|abstuerze -> 1 (Simulator 1 MoveEye 0; Modell alt 1 neu 0)" in zz and "SUMME|paare|vollstaendig -> 3/10" in zz,
+           "Abstürze und Zahl der vollständigen Paare in der Zusammenfassung")
 
     w3, r3 = ablauf("test3")
     wr, rr = ablauf("test3ruhig")

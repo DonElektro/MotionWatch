@@ -315,6 +315,7 @@ def observe(secs, tag, want, t_spawn, base, stop=None):
         try:
             s = mw_state()
         except Exception:
+            extra["ausfall"] = extra.get("ausfall", 0) + 1     # MoveEye hat nicht geantwortet
             time.sleep(0.5)
             continue
         t = round(time.time() - t_spawn, 1)
@@ -495,6 +496,8 @@ def _run_case(place, ck, ev, done, sfx="", leerwind=55, ruhe=False, ki=""):
                 "spawn_ok": bool(r.get("ok", False)), "secs": secs, "t": time.strftime("%H:%M:%S"), "load": load(),
                 "load_start": round(load_at_start, 2), "waited": waited})
     rec.update(ruhe_rec)
+    if ki and (rec["extra"].get("ausfall", 0) > 3 or not mw_antwortet()):   # sonst zählte ein Absturz von MoveEye als «nicht erkannt»
+        raise ConnectionError("MoveEye antwortete während des Falls nicht (%d-mal)" % rec["extra"].get("ausfall", 0))
     if ki:
         rec.update({"ki": ki, "ki_ok": ki_ist() == ki, "pan": round(pan_deg(), 1)})
     if ev == "tier":
@@ -506,6 +509,14 @@ def _run_case(place, ck, ev, done, sfx="", leerwind=55, ruhe=False, ki=""):
     save(rec)
     log(key, "->", rec.get("detected", rec.get("false_person_eps")), rec.get("as", ""), rec.get("t_detect", ""),
         "fps", rec["fps"], "pushes", len(rec["pushes"]))
+
+
+def mw_antwortet():
+    try:
+        mw_state()
+        return True
+    except Exception:
+        return False
 
 
 def ki_ist():
@@ -523,6 +534,7 @@ def ki_ist():
 def ki_setzen(ki):
     """MoveEye auf das alte / neue Modell umschalten und warten, bis es rechnet; geht das nicht: Abbruch (sonst mässe man zweimal
     dasselbe Modell)"""
+    ST["ki"] = ki                                       # für die Absturz-Meldung: mit welchem Modell
     if ki_ist() == ki:
         return
     r = mw_set("ai_model", "ssd" if ki == "alt" else "own", "/api/text")
@@ -556,13 +568,42 @@ def paar_liste(spec, runde):
     return out
 
 
+def halbe_paare_verwerfen():
+    """Messungen «…@alt» / «…@neu», deren Gegenstück fehlt, aus results.jsonl nehmen (sie kommen nach verworfen.jsonl): die beiden
+    Hälften eines Paars sollen direkt nacheinander im selben Lauf gemessen sein -> verworfene Schlüssel"""
+    if not os.path.exists(res_path()):
+        return set()
+    with open(res_path(), encoding="utf-8") as f:
+        zeilen = [ln for ln in f if ln.strip()]
+    keys = []
+    for ln in zeilen:
+        try:
+            keys.append(str(json.loads(ln).get("key")))
+        except ValueError:
+            keys.append("")
+    da = set(keys)
+    weg = {k for k in da if (k.endswith("@alt") and k[:-4] + "@neu" not in da) or (k.endswith("@neu") and k[:-4] + "@alt" not in da)}
+    if weg:
+        with open(os.path.join(K["out"], "verworfen.jsonl"), "a", encoding="utf-8") as f:
+            f.writelines(ln for ln, k in zip(zeilen, keys) if k in weg)
+        with open(res_path() + ".neu", "w", encoding="utf-8") as f:
+            f.writelines(ln for ln, k in zip(zeilen, keys) if k not in weg)
+        os.replace(res_path() + ".neu", res_path())
+    return weg
+
+
 def paare(spec, done, runde=1, frist_min=0):
     """Plan «kivergleich». frist_min: nach so vielen Minuten seit dem ersten Paar kein neues Paar mehr (0 = keine Grenze)"""
     ST.setdefault("paare_t", time.time())
+    weg = halbe_paare_verwerfen()                       # nach einem Absturz / einer Spielpause: das angefangene Paar ganz neu
+    if weg:
+        done = done - weg
+        log("angefangenes Paar wird wiederholt:", ", ".join(sorted(weg)))
+    ueb = {str(u.get("key")).split("@")[0] for u in uebersprungene()}
     ort = bed = ""
     for place, ck, ev, sfx, reihe, ani in paar_liste(spec, runde):
         keys = ["%s|%s|%s%s@%s" % (place, ck, ev, sfx, ki) for ki in reihe]
-        if all(k in done for k in keys) or "ort|" + place in done or "%s|%s|*" % (place, ck) in done:
+        if all(k in done for k in keys) or keys[0].split("@")[0] in ueb or "ort|" + place in done or "%s|%s|*" % (place, ck) in done:
             continue
         if frist_min and time.time() - ST["paare_t"] > frist_min * 60:
             log("Zeitgrenze %d Min. erreicht – keine weiteren Paare (Runde %d ab %s|%s|%s)" % (frist_min, runde, place, ck, ev))
