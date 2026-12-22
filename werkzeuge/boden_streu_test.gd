@@ -195,6 +195,9 @@ func _run() -> void:
 	ok("Lite: keine Streuobjekte, kein Nahfeld", int(_count("fels_objekt.gdshader")[0]) == 0 and not bt.info.has("geroell")
 			and bt.tal.get_node_or_null("boden_nah") == null)
 	main.set_grafik_mode("normal")
+	var T = load("res://scripts/bergtal_texturen.gd")
+	ok("Browser und ANGLE (nur 16 Textur-Plätze): kein Relief, sonst schon", T.plaetze_knapp(true, "WebKit WebGL")
+			and T.plaetze_knapp(false, "ANGLE (VMware, Direct3D11)") and not T.plaetze_knapp(false, "Mesa Intel(R) HD Graphics 4600 (HSW GT2)"))
 	_end()
 
 

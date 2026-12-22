@@ -72,7 +72,15 @@ static func ground(main, mt: ShaderMaterial) -> bool:
 const RELIEF := {"kalk": "boden_fels", "schutt": "boden_geroell", "erde": "boden_erde", "rasen": "boden_rasen"}
 
 
+static func plaetze_knapp(web: bool, adapter: String) -> bool:
+	"""nur 16 Textur-Plätze je Shader (WebGL 2 im Browser, ANGLE über Direct3D 11 in virtuellen Maschinen)? Der Boden mit
+	Relief braucht 17 eigene und die von Godot (Schatten, Himmel): der Shader ginge dort nicht, der Boden wäre weg"""
+	return web or adapter.to_lower().contains("angle")
+
+
 static func relief_on(main) -> bool:
+	if plaetze_knapp(OS.has_feature("web"), RenderingServer.get_video_adapter_name()):
+		return false
 	return on(main) and str(main.get("quality")) != "simple" and ResourceLoader.exists(DIR + "boden_fels.jpg")
 
 
