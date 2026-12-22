@@ -208,9 +208,11 @@ vec4 wolken_flach(vec3 d, float cov) {
 	if (de <= 0.0) {
 		return vec4(0.0, 0.0, 0.0, 1.0);
 	}
-	float n = textureLod(wolken_tex, vec3(p.x, 420.0, p.y) * 0.0016, 0.0).r;
-	float n2 = textureLod(wolken_tex, vec3(p.x, 150.0, p.y) * 0.0034, 0.0).r;        // feine Fransen am Rand
-	de = clamp((de - (1.0 - n) * (0.62 - 0.25 * cov) - (1.0 - n2) * 0.12) * 1.5, 0.0, 1.0) * min(wolken_dicht, 1.4);
+	// (mit Mip-Stufe nach der Entfernung: keine körnigen Ränder am Horizont)
+	float lod = clamp(log2(t0 / 2500.0), 0.0, 3.0);
+	float n = textureLod(wolken_tex, vec3(p.x, 420.0, p.y) * 0.0016, lod).r;
+	float n2 = textureLod(wolken_tex, vec3(p.x, 150.0, p.y) * 0.0034, lod + 0.5).r;  // weiche Fransen am Rand
+	de = clamp((de - (1.0 - n) * (0.62 - 0.25 * cov) - (1.0 - n2) * 0.08) * 1.05, 0.0, 1.0) * min(wolken_dicht, 1.4);
 	if (de <= 0.003) {
 		return vec4(0.0, 0.0, 0.0, 1.0);
 	}
@@ -221,9 +223,14 @@ vec4 wolken_flach(vec3 d, float cov) {
 	float c = dot(d, L);
 	float ph = min(mix(hg(c, 0.62), hg(c, -0.18), 0.3) * 6.0 + 0.25, 1.7);
 	float ts = exp(-d2 * 1.7 - de * 0.35);
-	vec3 amb = mix(boden_licht, himmel_licht, 0.45) * (0.5 + 0.3 * (1.0 - de));
-	vec3 Li = (sonne_licht * (ts * ph + 0.14) + amb) * (0.78 + 0.4 * n * n2);         // Buckel und Mulden: nicht eine graue Fläche
-	float al = 1.0 - exp(-de * 4.5);
+	// von unten gesehen: der dicke Kern ist die graue Unterseite, die dünnen Ränder leuchten; die Farbe der tiefen Sonne sitzt
+	// im Kern (Unterseite), die Ränder und alles Dünne nehmen das Licht des Himmels an (entsättigt, nicht «aufgeklebt»)
+	float kern = smoothstep(0.25, 0.95, de);
+	float sg = dot(sonne_licht, vec3(0.3, 0.5, 0.2));
+	vec3 sl2 = mix(mix(sonne_licht, vec3(sg), 0.45), sonne_licht, kern);
+	vec3 amb = mix(boden_licht, himmel_licht, 0.45) * (0.55 + 0.3 * (1.0 - de));
+	vec3 Li = (sl2 * (ts * ph + 0.14) * (1.0 - 0.42 * kern) + amb * (1.0 - 0.25 * kern)) * (0.84 + 0.3 * n * n2);
+	float al = 1.0 - exp(-de * 2.6);                        // weicher Rand
 	float far = exp(-t0 * 0.00006) * smoothstep(0.02, 0.08, d.y);
 	return vec4(Li * al * far, 1.0 - al * far);
 }
