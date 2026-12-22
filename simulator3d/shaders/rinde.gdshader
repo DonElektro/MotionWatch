@@ -83,7 +83,7 @@ void fragment() {
 		vec2 tuv = vec2(abs(UV.x * 2.0 - 1.0) * 3.1416 * max(v_rad, 0.012), UV.y) / foto_m;
 		vec3 ph = texture(foto_tex, vec3(tuv, lage)).rgb;
 		vec3 rf = max(foto_ref[int(lage + 0.5)].rgb, vec3(0.02));
-		float lr = dot(ph, vec3(0.2126, 0.7152, 0.0722)) / dot(rf, vec3(0.2126, 0.7152, 0.0722));
+		float lr = min(dot(ph, vec3(0.2126, 0.7152, 0.0722)) / dot(rf, vec3(0.2126, 0.7152, 0.0722)), 1.45) * 0.88;
 		h = clamp(lr * 0.5, 0.0, 1.0);
 		float duenn = smoothstep(0.06, 0.015, v_rad);          // thin twigs: darker and calm (no white specks between the needles)
 		col *= mix(mix(vec3(lr), ph / rf, 0.7), vec3(0.62), duenn) * (0.9 + 0.2 * n1);

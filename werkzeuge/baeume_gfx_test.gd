@@ -6,7 +6,10 @@ extends SceneTree
 ##    Ferne als 3D-Bild (imp = 1), weicher Übergang (fade_band = FADE) bei Karten, Rinde und Ferne
 ##  - Bergtal (bib_berg.gd many): zwei Bäume, einer nah beim Schlafplatz, einer 360 m weg: beide mit Ästen (gemeinsames Netz) und
 ##    3D-Bild; die Lärche im Winter kahl; die Kegel werfen nur noch Schatten, Hindernisse / Wärmebild unverändert
-##  - Baeume.gfx = false: alles wie vorher (Kern, gezeichnete Zweige, flaches Ferne-Bild); Lite: keine neuen Teile
+##  - Baeume.gfx = false: alles wie vorher (Kern, gezeichnete Zweige, flaches Ferne-Bild); Lite: Szenen-Bäume ohne neue Teile
+##  - 22.12.2026: Foto-Rinde (vier Lagen, texturen/baum_rinde.webp), die Schatten-Kegel mit kleinerem Material
+##    (baum_schatten.gdshader), Lite im Bergtal (Variante A): nur das 3D-Bild (einfach = 1, ohne Normalen-Bild, Kegel weg,
+##    keine Äste), mit Baeume.lite_bilder = false Kegel wie vorher
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/baeume_gfx_test.gd"   (absoluter Pfad nötig)
 ## Ende: «BaeumeGfx OK» oder «SCRIPT ERROR: BaeumeGfx: …» (Exit-Code 0 / 1).
 
@@ -80,9 +83,11 @@ func _process(_dt: float) -> bool:
 		_build_tree(holder, "buche")
 		holder2 = Node3D.new()
 		main.add_child(holder2)
+		main.scenes.root = holder2
 		var bib = BibBerg.new(main, main.scenes, holder2, Transform3D())
 		bib.many("spruce", [[Vector3(4, 0, 3), 0.3, 1.0], [Vector3(300, 0, -200), 1.2, 1.1]], {"season": "sommer"})
 		bib.finish()
+		main.scenes.root = old_root
 		phase_t = t
 		step = 1
 	elif step == 1 and t - phase_t > 0.5:
@@ -106,6 +111,11 @@ func _process(_dt: float) -> bool:
 		_check(not karten.is_empty() and _param(karten[0], "fade_band") == Baeume.FADE, "Buche: Karten weicher Übergang")
 		var rinde := _teile(holder, "rinde")
 		_check(not rinde.is_empty() and _param(rinde[0], "fade_band") == Baeume.FADE, "Buche: Rinde weicher Übergang")
+		var rt = Baeume.rinde_tex()
+		_check(rt != null and rt.get_layers() == Baeume.RINDE_REF.size(), "Foto-Rinde: Textur mit %d Lagen" % Baeume.RINDE_REF.size())
+		_check(not rinde.is_empty() and _param(rinde[0], "foto") == 1.0, "Buche: Rinde mit Foto")
+		for a in Baeume.RINDE_ARTEN:
+			_check(Baeume.RINDE_LAGE.has(a) and int(Baeume.RINDE_LAGE[a]) < Baeume.RINDE_REF.size(), "Foto-Rinde: Lage für %s" % a)
 		var fern := _teile(holder, "baum_fern")
 		_check(not fern.is_empty() and _param(fern[0], "imp") == 1.0, "Buche: Ferne als 3D-Bild")
 		# Bergtal
@@ -127,6 +137,12 @@ func _process(_dt: float) -> bool:
 				if n.layers == 2:
 					cones_th += 1
 		_check(cones_vis == 0, "Bergtal: Kegel nur noch Schatten (%d sichtbar)" % cones_vis)
+		var klein := 0
+		for n in holder2.get_children():
+			if n is MultiMeshInstance3D and not n.has_meta("flora_teil") and n.layers == 1 and n.visible:
+				if n.material_override == Baeume.schatten_mat():
+					klein += 1
+		_check(klein > 0, "Bergtal: Schatten-Kegel mit kleinerem Material (%d)" % klein)
 		_check(cones_th > 0, "Bergtal: Wärmebild-Zwilling der Kegel bleibt (%d)" % cones_th)
 		holder.free()
 		holder2.free()
@@ -160,8 +176,54 @@ func _process(_dt: float) -> bool:
 		phase_t = t
 		step = 3
 	elif step == 3 and t - phase_t > 0.5:
-		_check(_teile(holder, "baum_karten").is_empty() and _teile(holder, "baum_fern").is_empty(), "Lite: keine neuen Teile")
+		_check(_teile(holder, "baum_karten").is_empty() and _teile(holder, "baum_fern").is_empty(), "Lite: Szenen-Baum ohne neue Teile")
 		holder.free()
+		# 5) Lite in the Bergtal (Variante A): only the 3D picture
+		holder2 = Node3D.new()
+		main.add_child(holder2)
+		main.scenes.root = holder2
+		var bib = BibBerg.new(main, main.scenes, holder2, Transform3D())
+		bib.many("spruce", [[Vector3(4, 0, 3), 0.3, 1.0], [Vector3(300, 0, -200), 1.2, 1.1]], {"season": "sommer"})
+		bib.many("pine_shrub", [[Vector3(8, 0, 3), 0.3, 1.0]], {"season": "sommer"})
+		bib.finish()
+		main.scenes.root = old_root
+		phase_t = t
+		step = 4
+	elif step == 4 and t - phase_t > 0.5:
+		var fern := _teile(holder2, "baum_fern")
+		_check(fern.size() == 2 and _param(fern[0], "einfach") == 1.0 and _param(fern[0], "imp") == 1.0, "Lite Bergtal: 2 Fichten als einfaches 3D-Bild (%d)" % fern.size())
+		_check(not fern.is_empty() and (fern[0].material_override as ShaderMaterial).get_shader_parameter("imp_nrm") == null, "Lite Bergtal: ohne Normalen-Bild")
+		_check(not fern.is_empty() and _param(fern[0], "near_d") == 0.0, "Lite Bergtal: Bild in jeder Entfernung")
+		_check(_teile(holder2, "baum_karten").is_empty() and _teile(holder2, "rinde").is_empty(), "Lite Bergtal: keine Äste / Nadel-Karten")
+		var sichtbar := 0
+		var waerme := 0
+		for n in holder2.get_children():
+			if n is MultiMeshInstance3D and not n.has_meta("flora_teil"):
+				if n.layers == 1 and n.visible:
+					sichtbar += 1
+				if n.layers == 2:
+					waerme += 1
+		_check(sichtbar == 1, "Lite Bergtal: Fichten-Kegel weg, Legföhre bleibt (%d sichtbar)" % sichtbar)
+		_check(waerme > 0, "Lite Bergtal: Wärmebild-Zwilling bleibt (%d)" % waerme)
+		holder2.free()
+		Baeume.lite_bilder = false
+		holder2 = Node3D.new()
+		main.add_child(holder2)
+		main.scenes.root = holder2
+		var bib2 = BibBerg.new(main, main.scenes, holder2, Transform3D())
+		bib2.many("spruce", [[Vector3(4, 0, 3), 0.3, 1.0]], {"season": "sommer"})
+		bib2.finish()
+		main.scenes.root = old_root
+		phase_t = t
+		step = 5
+	elif step == 5 and t - phase_t > 0.5:
+		var sichtbar := 0
+		for n in holder2.get_children():
+			if n is MultiMeshInstance3D and not n.has_meta("flora_teil") and n.layers == 1 and n.visible:
+				sichtbar += 1
+		_check(_teile(holder2, "baum_fern").is_empty() and sichtbar > 0, "Lite aus (lite_bilder = false): Kegel wie vorher")
+		holder2.free()
+		Baeume.lite_bilder = true
 		Flora.modus = ""
 		return _end()
 	return false
