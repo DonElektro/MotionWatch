@@ -366,6 +366,16 @@ def speicher_zeile(P):
     return z
 
 
+def speicher_kurz(pfad):
+    """aus speicher.log: kleinster freier Speicher, grösster Bedarf von Simulator und MoveEye (MB)"""
+    try:
+        t = open(pfad, encoding="utf-8").read()
+    except OSError:
+        return ""
+    w = [[int(x) for x in re.findall(m, t)] for m in (r" frei (\d+) MB, Aus", r"Simulator (\d+) MB", r"MoveEye (\d+) MB")]
+    return "frei_kleinster %s simulator_groesster %s moveeye_groesster %s MB" % (min(w[0]), max(w[1]), max(w[2])) if all(w) else ""
+
+
 def ende_protokoll(pfad, ziel, max_bytes=2_000_000):
     """die letzten max_bytes eines Protokolls in den Ergebnis-Ordner"""
     try:
@@ -537,6 +547,10 @@ def main():
                 shutil.copy(os.path.join(a.ki_neu, fn), os.path.join(cfg, "models", fn))
         menv = dict(env, HOME=os.path.join(tmp, "mw_home"))
         os.makedirs(menv["HOME"], exist_ok=True)
+        if ki_plan:
+            # jeder Modellwechsel lädt das Netz in einem neuen Faden: ohne diese Grenze behält glibc je Wechsel rund 25 MB
+            # (gemessen 22.12.2026: 24 Wechsel 566 -> 1157 MB, mit Grenze 667 MB und stabil) - bei 121 Wechseln zu viel für den HP
+            menv["MALLOC_ARENA_MAX"] = "2"
         log("MoveEye:", os.path.basename(mw))
 
         def mw_start():
@@ -704,6 +718,7 @@ def main():
         except Exception:
             ueb = []
         lauf["abstuerze"] = B.lesen(os.path.join(aus, "abstuerze.jsonl"))
+        lauf["speicher"] = speicher_kurz(os.path.join(aus, "speicher.log"))
         if ki_plan:
             lauf["paare_soll"] = sum(len(F.paar_liste(s[1], s[2]["runde"])) for p in plaene for s in PLAENE[p][1] if s[0] == "paare")
         if ueb:
