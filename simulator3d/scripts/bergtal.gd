@@ -1569,7 +1569,11 @@ func _water() -> void:
 	wf.size = Vector2(3.2 if season == "fruehling" else 2.2, sqrt(fall * fall + 32.0 * 32.0))
 	var wp := Vector3(GORGE_HEAD.x, bot + fall * 0.5 + 0.4, GORGE_HEAD.y)
 	var neu: bool = not lite and season != "winter" and Natur.stufe(m) > 0    # «5 Wasser»: fallende Wasserfäden, Gischt-Wolke
-	m.add_mesh(tal, wf, wp, Natur.fall_material(m, wf.size.x, wf.size.y, false) if neu else wm, "pond", Vector3(atan2(32.0, fall), deg_to_rad(10.0), 0))
+	if neu:                                                      # das Band folgt dem Bachbett über die Stufe
+		m.add_mesh(tal, Natur.fall_band(self, _bed_xz(0, GORGE_HEAD.y + 14.0), _bed_xz(0, GORGE_HEAD.y - 16.0), wf.size.x * 1.3), Vector3.ZERO,
+				Natur.fall_material(m, wf.size.x * 1.5, wf.size.y, false), "pond").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		m.add_mesh(tal, wf, wp, wm, "pond", Vector3(atan2(32.0, fall), deg_to_rad(10.0), 0))
 	if neu and W(wp).length() < 400.0:
 		var gi := Natur.gischt(48, Vector3(2.5, 0.4, 2.0), 2.6)
 		gi.position = Vector3(wp.x, bot + 0.6, wp.z - 12.0)
@@ -1601,6 +1605,17 @@ func _water() -> void:
 	if W(wp).length() < 500.0 and season != "winter":
 		m.add_sound(-6.0, W(wp), 1.0e7)                     # the noise of the waterfall (≈ 85 dB at a few metres)
 	info["waterfall_m"] = snappedf(fall, 0.1)
+
+
+func _bed_xz(si: int, z: float) -> Vector2:
+	"""the point of stream si where it crosses z"""
+	var pts: Array = STREAMS[si][0]
+	for k in range(pts.size() - 1):
+		var a: Vector2 = pts[k]
+		var b: Vector2 = pts[k + 1]
+		if (z - a.y) * (z - b.y) <= 0.0 and a.y != b.y:
+			return a.lerp(b, (z - a.y) / (b.y - a.y))
+	return Vector2(GORGE_HEAD.x, z)
 
 
 func _bed_at(si: int, z: float) -> float:
@@ -2151,8 +2166,11 @@ func _waterfall(top: Vector2, bot: Vector2, w: float) -> void:
 	var d := (bot - top).normalized()
 	var pos := Vector3(mid.x, hb + fall * 0.5 + 0.5, mid.y)
 	var neu: bool = not lite and season != "winter" and Natur.stufe(m) > 0    # «5 Wasser»: fallende Wasserfäden, Gischt
-	var mi: MeshInstance3D = m.add_mesh(tal, qm, pos, Natur.fall_material(m, qm.size.x, qm.size.y, false) if neu else wm, "pond",
-			Vector3(-atan2(fall, top.distance_to(bot)) + PI / 2.0, atan2(d.x, d.y), 0))
+	var mi: MeshInstance3D
+	if neu:
+		mi = m.add_mesh(tal, Natur.fall_band(self, top, bot, qm.size.x), Vector3.ZERO, Natur.fall_material(m, qm.size.x * 1.3, fall * 1.1, false), "pond")
+	else:
+		mi = m.add_mesh(tal, qm, pos, wm, "pond", Vector3(-atan2(fall, top.distance_to(bot)) + PI / 2.0, atan2(d.x, d.y), 0))
 	mi.visibility_range_end = 1500.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if neu and W(pos).length() < 700.0:

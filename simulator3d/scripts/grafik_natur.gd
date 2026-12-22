@@ -206,6 +206,9 @@ func sky_tick() -> void:
 		var wm = wr.get_ref()
 		if wm != null:
 			wm.set_shader_parameter("spiegel", 1.0 if st == 1 else 0.0)
+			wm.set_shader_parameter("gl", 1.0 if st == 1 else 0.0)
+			wm.set_shader_parameter("sonne_dir", to_sun)
+			wm.set_shader_parameter("sonne_licht", sl * (1.0 - float(main.sun_behind_hills())) * smoothstep(-0.5, 2.0, el) * (1.0 - 0.8 * cl))
 			wm.set_shader_parameter("sky_top", top)
 			wm.set_shader_parameter("sky_hor", hor)
 	_haze(str(main.scene) == "bergtal" and w in ["clear", "cloudy"] and el > -8.0, st, top, hor, sl, to_sun)
@@ -245,6 +248,7 @@ func _haze(on: bool, st := 0, top := Color.BLACK, hor := Color.BLACK, sl := Colo
 		main.add_child(_dunst)
 	_dunst.visible = true
 	_dunst_mat.set_shader_parameter("dichte", 0.0004 + 0.0026 * morgen + 0.0008 * abend)
+	_dunst_mat.set_shader_parameter("gl", 1.0 if st == 1 else 0.0)
 	_dunst_mat.set_shader_parameter("boden_y", see_y)
 	_dunst_mat.set_shader_parameter("hoehe", 60.0 + 25.0 * morgen)
 	_dunst_mat.set_shader_parameter("farbe", (hor * 0.8 + top * 0.2) * 0.92)
@@ -306,6 +310,40 @@ static func fall_material(m, breite: float, hoehe: float, winter: bool, meter :=
 	mt.set_shader_parameter("v_meter", 1.0 if meter else 0.0)    # Tuffwasserfall: v schon in m
 	mt.set_shader_parameter("winter", 1.0 if winter else 0.0)
 	return mt
+
+
+static func fall_band(bt, top: Vector2, bot: Vector2, breite: float, ab := 0.35) -> ArrayMesh:
+	"""Wasserfall-Band, das der Wand folgt (Tal-Koordinaten): nie über der Kante in der Luft, unten etwas breiter;
+	UV wie eine QuadMesh (v = 0 oben)"""
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var d := (bot - top).normalized()
+	var q := Vector2(-d.y, d.x)
+	var n := maxi(6, int(top.distance_to(bot) / 1.5))
+	var pts := []
+	var len := 0.0
+	for i in range(n + 1):
+		var c := top.lerp(bot, float(i) / n)
+		var y := -INF
+		for o in [-0.5, 0.0, 0.5]:
+			y = maxf(y, bt.H(c.x + q.x * breite * o, c.y + q.y * breite * o))
+		if i > 0:
+			y = minf(y, float(pts[i - 1][1].y) - 0.02)              # Wasser fällt immer
+			len += Vector2(c.distance_to(pts[i - 1][0]), y - float(pts[i - 1][1].y)).length()
+		pts.append([c, Vector3(c.x + d.x * ab, y + ab, c.y + d.y * ab), len])
+	for i in range(n):
+		var quad := []
+		for e in [[i, -1.0], [i, 1.0], [i + 1, 1.0], [i + 1, -1.0]]:
+			var pt: Array = pts[e[0]]
+			var v: float = float(pt[2]) / maxf(len, 0.1)
+			var hw: float = breite * 0.5 * (1.0 + 0.5 * v) * float(e[1])
+			quad.append([pt[1] + Vector3(q.x * hw, 0, q.y * hw), Vector2(0.5 + 0.5 * float(e[1]), v)])
+		var nm := Vector3(d.x, 0.35, d.y).normalized()
+		for k in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(nm)
+			st.set_uv(quad[k][1])
+			st.add_vertex(quad[k][0])
+	return st.commit()
 
 
 static func gischt(amount: int, box: Vector3, groesse: float) -> CPUParticles3D:

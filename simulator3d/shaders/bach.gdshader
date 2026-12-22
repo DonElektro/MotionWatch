@@ -51,11 +51,11 @@ void fragment() {
 		float st2 = texture(noise_tex, p * 1.9 + vec2(0.3)).r;
 		vec3 bed = mix(vec3(0.09, 0.085, 0.07), vec3(0.4, 0.38, 0.32), smoothstep(0.4, 0.68, st)) * (0.65 + 0.6 * st2);
 		float deep = smoothstep(0.15, 0.95, mid);
-		vec3 w = mix(bed * vec3(0.72, 0.86, 0.82), vec3(0.02, 0.075, 0.07), deep * 0.8);
+		vec3 w = mix(bed * vec3(0.72, 0.86, 0.82), vec3(0.035, 0.062, 0.05), deep * 0.75);
 		// Schaum: über Stufen (steil) in Fäden, die mitziehen; etwas am Ufer und um Steine
 		// (Fäden: quer fein, längs lang gezogen)
 		float f = texture(noise_tex, (p + vec2(0.0, -TIME * v * 1.15)) * vec2(1.6, 0.09)).r;
-		float f2 = texture(noise_tex, (p * 2.3 + vec2(0.5, -TIME * v * 2.0)) * vec2(1.4, 0.14)).r;
+		float f2 = texture(noise_tex, (p * 1.4 + vec2(0.5, -TIME * v * 1.4)) * vec2(1.1, 0.12)).r;
 		float ff = f * 0.6 + f2 * 0.4;
 		float foam = smoothstep(0.66 - 0.22 * steil, 0.8 - 0.2 * steil, ff) * smoothstep(0.1, 0.6, steil) * 0.85;
 		foam += smoothstep(0.18, 0.0, mid) * smoothstep(0.6, 0.78, f2) * 0.35;             // am Ufer
@@ -63,7 +63,7 @@ void fragment() {
 		foam = clamp(foam, 0.0, 1.0);
 		ALBEDO = mix(w, vec3(0.88, 0.91, 0.93), foam);
 		ROUGHNESS = mix(0.03, 0.55, foam);
-		SPECULAR = 0.5;
+		SPECULAR = 0.5 * (1.0 - 0.75 * spiegel);
 		if (spiegel > 0.001) {
 			vec3 vv = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 			vec3 nwW = normalize((MODEL_MATRIX * vec4(nw, 0.0)).xyz);

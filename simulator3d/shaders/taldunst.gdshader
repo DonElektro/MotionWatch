@@ -13,6 +13,7 @@ uniform vec3 farbe : source_color = vec3(0.7, 0.78, 0.88);
 uniform vec3 sonne : source_color = vec3(0.0);           // Farbe im Gegenlicht
 uniform vec3 sonne_dir = vec3(0.0, 1.0, 0.0);
 uniform vec2 weg = vec2(0.0);
+uniform float gl = 1.0;                                  // 1 = OpenGL (Tiefe -1 … 1), 0 = Vulkan (0 … 1)
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
@@ -20,11 +21,7 @@ void vertex() {
 
 void fragment() {
 	float z = texture(tiefe, SCREEN_UV).r;
-#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-	vec3 ndc = vec3(SCREEN_UV, z) * 2.0 - 1.0;
-#else
-	vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, z);
-#endif
+	vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, gl > 0.5 ? z * 2.0 - 1.0 : z);
 	vec4 vp = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
 	vec3 pv = vp.xyz / max(vp.w, 1e-7);
 	float len = min(length(pv), 5000.0);

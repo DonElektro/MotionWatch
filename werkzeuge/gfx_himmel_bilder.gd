@@ -129,7 +129,7 @@ func _run() -> void:
 	# 2b. der Tuffwasserfall im Schattwald, 2c. der Gumpifall am See (nah)
 	if want.call("tuff"):
 		main.set_hour(13.0)
-		_look(bt, bt.P(-184.0, -606.0, 2.0), bt.P(-203.0, -600.0, 6.0))
+		_look(bt, bt.P(-188.0, -601.0, 2.0), bt.P(-203.0, -600.0, 6.0))
 		await wait(2.0)
 		await _bild("tuff")
 	if want.call("gumpi"):
@@ -144,7 +144,7 @@ func _run() -> void:
 		await wait(2.0)
 		await _bild("see")
 	# 4. Himmel am Morgen / Abend: Blick seitlich an der Sonne vorbei, leicht nach oben; 5. Talblick mit Dunst
-	for k in [["morgen", 6.1], ["abend", 21.05], ["dunst", 8.0]]:
+	for k in [["morgen", 6.4], ["abend", 20.9], ["dunst", 8.0]]:
 		if not want.call(k[0]):
 			continue
 		main.set_hour(float(k[1]))

@@ -113,7 +113,7 @@ float wk_dens(vec3 p, float cov, float q, float tm) {
 	vec3 tp = vec3(p.x + wolken_weg.x, p.y, p.z + wolken_weg.y);
 	float n = textureLod(wolken_tex, tp * 0.0016, 0.0).r;
 	float d = base - (1.0 - n) * (0.42 - 0.2 * cov) * (0.6 + 0.6 * hy);   // oben mehr Blumenkohl, unten flach
-	if (q > 1.5 && d > -0.1 && d < 0.35) {
+	if (q > 1.2 && d > -0.1 && d < 0.35) {
 		float n2 = textureLod(wolken_tex, tp * 0.0047 + vec3(0.0, tm * 0.003, 0.0), 0.0).r;
 		d -= (1.0 - n2) * 0.13;                            // feine, ausgefranste Ränder
 	}
@@ -138,13 +138,15 @@ vec4 wolken(vec3 d, float cov, float q, float tm) {
 	}
 	// flach zum Horizont ist der Weg durch die Schicht lang: dort mehr Schritte (sonst «Scheiben»)
 	float lo = 1.0 - smoothstep(0.05, 0.5, d.y);
-	int n = int(q > 2.5 ? mix(40.0, 72.0, lo) : (q > 1.5 ? mix(24.0, 48.0, lo) : (q > 0.9 ? mix(14.0, 30.0, lo) : 6.0)));
+	int n = int(q > 2.5 ? mix(40.0, 72.0, lo) : (q > 1.5 ? mix(24.0, 48.0, lo) : (q > 0.9 ? mix(16.0, 30.0, lo) : 6.0)));
 	int nl = q > 2.5 ? 4 : (q > 1.5 ? 3 : (q > 0.9 ? 2 : 1));
 	float dt = (t1 - t0) / float(n);
 	float jit = fract(sin(dot(d.xz * 731.0 + d.y * 37.0, vec2(12.9898, 78.233))) * 43758.5453);
 	vec3 L = normalize(sonne_dir + vec3(0.0, 0.02, 0.0));
 	float c = dot(d, L);
 	float ph = mix(hg(c, 0.62), hg(c, -0.18), 0.3) * 6.0 + 0.25;     // hell zur Sonne hin (Silberrand), etwas zurück
+	jit = 0.5 + (jit - 0.5) * mix(0.35, 0.9, lo);          // oben weniger Körnung
+	ph = min(ph, 1.7);                                     // kein ausgebrannter Fleck neben der Sonne
 	float T = 1.0;
 	vec3 acc = vec3(0.0);
 	float sig = 0.0095;                                     // Dichte -> Auslöschung pro m
@@ -154,7 +156,7 @@ vec4 wolken(vec3 d, float cov, float q, float tm) {
 		}
 		float t = t0 + (float(i) + jit) * dt;
 		vec3 p = d * t;
-		float de = wk_dens(p, cov, q, tm);
+		float de = wk_dens(p, cov, q > 0.9 ? 2.0 : 0.0, tm);
 		if (de > 0.003) {
 			// zur Sonne: wie viel Wolke liegt dazwischen
 			float od = 0.0;

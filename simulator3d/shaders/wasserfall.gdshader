@@ -34,9 +34,6 @@ void fragment() {
 	}
 	ALBEDO = c;
 	ALPHA = clamp(a, 0.0, 1.0);
-	// Wölbung der Fäden: Licht von der Seite
-	float dx = texture(faden_tex, vec2(p.x * 0.38 + 0.02, y1)).r - s1;
-	NORMAL_MAP = normalize(vec3(-dx * 6.0, 0.0, 1.0)) * 0.5 + 0.5;
 	ROUGHNESS = 0.35;
 	SPECULAR = 0.4;
 }
