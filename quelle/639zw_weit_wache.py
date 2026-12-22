@@ -568,8 +568,8 @@ def fus_sample(now):
         hf, vf = cam_fov()
         for b in sp[:16]:
             HEAT.append((t,) + fus_box_dir(b, pan, tilt, hf, vf))
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("thermal.fusion", _qe)
 
 
 def fus_decide(on, thermal_ok, night, heats):

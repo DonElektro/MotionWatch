@@ -373,8 +373,8 @@ def alarm_ctx_note(w, stamp, snap, frame, persons):       # + 639zy: the head di
         if ctx and ctx.get("id") == lid:
             pan, tilt = servo_pos()
             ctx.update(pan=round(float(pan), 1), tilt=round(float(tilt), 1), srv=SRV.get("pos") is not None)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.context", _qe)
     return lid
 
 
@@ -417,7 +417,7 @@ def wg_wind():
         if v is not None and float(v) >= lim * 0.6:
             return f"wind {float(v):.0f} km/h"
     except (TypeError, ValueError):
-        pass
+        pass                                             # quiet: no wind value
     if STATE.get("wind_level") in ("strong", "storm"):
         return "picture: " + str(STATE.get("wind_level"))
     return ""
@@ -691,7 +691,7 @@ def pb_prune():
             if f_.split(".")[0] in drop or os.path.getmtime(os.path.join(d, f_)) < old:
                 os.remove(os.path.join(d, f_))
         except OSError:
-            pass
+            pass                                         # quiet: old pictures, next time
 
 
 def pb_store(data, ext, pid=None):
@@ -887,7 +887,7 @@ def fp_clip_job(notifier, p, t0):
             st["sent"] = "test inbox"
             return st
     except NameError:
-        pass
+        pass                                             # quiet: part 141 missing
     if sim_net_down() or not ch or not CFG.get("notify_on"):
         st["sent"] = "no channel"
         return st

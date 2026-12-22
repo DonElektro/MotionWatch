@@ -159,8 +159,8 @@ if __name__ == "__main__":
     try:
         if not nosys:
             autostart_follow_version(); autostart_check_boot(); autostart_refresh()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("start.autostart", _qe)
     if not a.no_web or a.headless:                                 # the web page is on from the start (1.6.3)
         CFG["web_stream"] = True
         WEB.start()

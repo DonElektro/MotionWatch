@@ -133,8 +133,8 @@ def _fbx_jpg(img, maxw=1024):
     img = img.copy()
     try:
         faces_blur_image(img)                            # (in place)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("privacy.feedback_blur", _qe)
     h, w = img.shape[:2]
     if w > maxw:
         img = cv2.resize(img, (maxw, max(1, int(h * maxw / w))), interpolation=cv2.INTER_AREA)

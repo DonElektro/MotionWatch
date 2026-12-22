@@ -358,8 +358,8 @@ def kt_load():
                     with open(os.path.join(kt_dir(), nm), encoding="utf-8") as f:
                         d = json.load(f)
                     t = kt_clean(d, nm[:-5])
-                except (OSError, ValueError, KTError):
-                    continue
+                except (OSError, ValueError, KTError) as _qe:
+                    log_quiet("maps.tour_load", _qe, gone_ok=True); continue
                 T[t["id"]] = t
             KT.update(tours=T, stats={}, dir=kt_dir())
         return KT["tours"]

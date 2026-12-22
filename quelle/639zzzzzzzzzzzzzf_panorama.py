@@ -271,8 +271,8 @@ def pnr_choice_save(width, rows, join=None):
         CFG["pano_width"], CFG["pano_rows"], CFG["pano_join"] = w, r, j
         try:
             save_settings()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("settings.pano_choice", _qe)
     return w, r
 
 
@@ -1143,8 +1143,8 @@ def _pnr_save(jpg, name, who, pano):
     try:
         with open(os.path.join(CFG["record_dir"], fn[:-4] + ".json"), "w") as f:
             json.dump({"source": "Panorama" if pano == "wide" else "360°", "pano": pano, "rucksack": fid}, f)
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("rec.pano_meta", _qe)
     return {"fid": fid, "name": nm if fid else fn, "rec": fn, "rk_err": "" if fid else nm}
 
 
@@ -1425,8 +1425,8 @@ def _pnr_run(plan, who, dark, tl=False):
         if PNR["msg"] in ("stopped", "error") and not alarm and not test:
             try:
                 _refscan_move(*old)
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("head.pano_back", _qe)
             MANUAL["until"] = time.time() + 2
         PNR.update(busy=False, phase="", cancel="", grid=None, thumbs={})   # 5.12.0: the small pictures are gone with the run
 
@@ -1706,8 +1706,8 @@ def pnr_tl_render(pre, day, auto=False, fps=None):
         fid, _nm = pnr_rucksack_put(data, ("Zeitraffer 360 " if sphere else "Zeitraffer Panorama ") + dd + ".mp4", None,
                                     "sphere" if sphere else "wide")
         del data
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("backpack.pano_timelapse", _qe)
     return "made " + name
 
 

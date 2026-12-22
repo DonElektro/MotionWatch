@@ -179,8 +179,8 @@ def simsich_restore(name, who="web"):
     if r.get("vorher_b64") and _SIMSICH_RE.match(before):
         try:
             simsich_store(before, base64.b64decode(str(r["vorher_b64"])), "before restore")
-        except ValueError:
-            pass
+        except ValueError as _qe:
+            log_quiet("sim.backup_before", _qe)
     log_event("sys", f"Simulator restored from {os.path.basename(p)} ({who}); its state before: {before or '-'}")
     SIMSICH.update(status=f"✓ {datetime.now().strftime('%H:%M')} " + tr("Simulator restored - it restarts"), t=time.time())
     return True, "", before

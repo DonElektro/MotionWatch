@@ -89,8 +89,8 @@ def ccpf_memo_set(**kw):
             with os.fdopen(fd, "w", encoding="utf-8") as f:
                 json.dump(d, f, ensure_ascii=False)
             os.replace(tmp, p)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("claude.profiles_save", _qe)
         return d
 
 

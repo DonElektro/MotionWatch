@@ -130,8 +130,8 @@ def hp_state():
             d = json.load(f)
         if isinstance(d, dict):
             return d
-    except (OSError, ValueError):
-        pass
+    except (OSError, ValueError) as _qe:
+        log_quiet("homepage.state_load", _qe, gone_ok=True)
     return {}
 
 
@@ -141,8 +141,8 @@ def hp_save(st):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(st, f)
         os.replace(tmp, _hp_file())
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("homepage.state_save", _qe)
 
 
 def _hp_clean(t):

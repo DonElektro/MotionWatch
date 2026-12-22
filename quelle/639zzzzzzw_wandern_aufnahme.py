@@ -979,7 +979,7 @@ def _wd_store(t):
     try:
         _wd_write_json(os.path.join(wandern_dir(t["id"]), "tour.json"), t)
     except OSError:
-        pass
+        pass                                             # quiet: runs under WD["lock"], /api/state takes it under LOCK
 
 
 def _wd_gp_start(tour_id, g):
@@ -1279,7 +1279,7 @@ def _wd_clip_close(tour, wr):
         try:
             cv2.imwrite(p[:-4] + ".jpg", wr["thumb"], [cv2.IMWRITE_JPEG_QUALITY, 80])
         except Exception:                                    # noqa: BLE001
-            pass
+            pass                                             # quiet: runs under WD["lock"], /api/state takes it under LOCK
     if not os.path.isfile(p) or not wr.get("n"):
         c["fehlt"] = True
     WD["dirty"] = True
@@ -1391,8 +1391,8 @@ def _wd_loop():
             WD["spur_t"] = now
             try:
                 _wd_spur_tick(now)
-            except Exception:                                # noqa: BLE001
-                pass
+            except Exception as _qe:                         # noqa: BLE001
+                log_quiet("rec.tour_track", _qe)
         if now - WD["frei_t"] >= WD_FREI_S:
             WD["frei_t"] = now
             with WD["lock"]:

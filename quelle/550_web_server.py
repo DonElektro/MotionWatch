@@ -126,8 +126,8 @@ class WebStream:
                         self.watch.notifier.info(trf("The web page could not start: port {port} is used by another program ({prog}). "
                                                      "MoveEye keeps guarding and tries again; the page comes as soon as the port is free.",
                                                      port=port, prog=prog), title="{name}: " + tr("Web page"))
-                    except Exception:
-                        pass
+                    except Exception as _qe:
+                        log_quiet("push.web_down", _qe)
             if not took and shutil.which("systemctl") and not me:
                 took = True
                 for mode in ("user", "system"):
@@ -956,8 +956,8 @@ class WebStream:
             log_event("sys", f"Question from the product page: {m['name'] or ip} - {m['topic']}")
             try:
                 watch.notifier.info((m["name"] or ip) + " (" + m["topic"] + "):\n" + m["msg"], title="{name}: " + tr("question from the product page"))
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("push.info_ask", _qe)
             return reply({"ok": True})
 
         @app.route("/api/info", methods=["GET", "POST"])

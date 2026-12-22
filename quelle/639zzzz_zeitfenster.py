@@ -443,8 +443,8 @@ def zf_thin(now=None, cap_gb=None):
                 else:
                     os.remove(p)
                     os.rmdir(os.path.join(zf_dir(), day))
-            except OSError:
-                pass
+            except OSError as _qe:
+                log_quiet("storage.timewindow", _qe, gone_ok=True)
         ZF["items"] = sorted(keep + [it for it in (ZF["items"] or []) if it[3] not in snap], key=lambda it: it[0])   # + saved meanwhile
     ZF["cache"].clear()
     log_event("sys", f"Window to the past: {len(gone)} old stills thinned out, {total / 1024 ** 2:.0f} MB left")

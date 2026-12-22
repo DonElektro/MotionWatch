@@ -61,8 +61,8 @@ def ccml_save(d):
             with os.fdopen(fd, "w", encoding="utf-8") as f:
                 json.dump(d, f, ensure_ascii=False)
             os.replace(tmp, p)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("claude.models_save", _qe)
 
 
 def ccml_fetch():

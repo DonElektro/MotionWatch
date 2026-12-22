@@ -93,12 +93,12 @@ def sx_off_check(pin="", pw="", source="push button"):
             try:
                 if w is not None:
                     w.notifier.tamper(tr("Somebody tries to disarm with a wrong PIN"), w.frame_out)
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("push.pin_tamper", _qe)
             try:
                 siren_alarm("tamper")
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("alarm.pin_siren", _qe)
         return False, "wrong PIN"
     with SX["lock"]:
         SX["pw_fails"] = [t for t in SX["pw_fails"] if now - t < 600]
@@ -325,12 +325,12 @@ def _sx_remove(stem, fs):
     for f in fs:
         try:
             os.remove(f)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("rec.delete_old", _qe, gone_ok=True)
     try:
         rec_purge_extras(stem)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("rec.delete_extras", _qe)
 
 
 def sx_rec_prune(days=None, now=None):
@@ -372,8 +372,8 @@ def sx_rec_wipe(with_favs=False, who="web"):
             if rel != cur and fn.lower().endswith((".mp4", ".jpg", ".json")):
                 try:
                     os.remove(os.path.join(root, fn))
-                except OSError:
-                    pass
+                except OSError as _qe:
+                    log_quiet("rec.wipe", _qe, gone_ok=True)
         if root != base:
             try:
                 os.rmdir(root)

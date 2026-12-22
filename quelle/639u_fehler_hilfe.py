@@ -2513,8 +2513,8 @@ def _fx_alert(self, title, text, frame=None, topic=""):
         e = fx_for_text(title, text)
         if e is not None:
             text = str(text or "") + fx_push_line(e)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("push.fault_link", _qe)
     return _alert_before_fx(self, title, text, frame, topic=topic)         # 635d: the ntfy topic goes along
 
 
@@ -2524,8 +2524,8 @@ def _fx_info(self, text, link="", title="", jpg=None, fname="info.jpg", topic=""
         if e is not None:
             text = str(text or "") + fx_push_line(e)
             link = link or fx_url(e["id"])
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("push.fault_link_info", _qe)
     return _info_before_fx(self, text, link, title, jpg, fname, topic=topic)
 
 

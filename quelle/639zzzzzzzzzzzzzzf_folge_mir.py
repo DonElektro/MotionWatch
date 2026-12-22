@@ -775,8 +775,8 @@ def fm_stop(who="web", why=""):
         FM["seq"] += 1
     try:
         mover_drive(0.0, 0.0, "follow")
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("servo.follow_stop", _qe)
     if FM.get("ir_was") is not None:
         light_set("ir", FM["ir_was"]); FM["ir_was"] = None
     if CFG.get("armed"):                                   # Prüfung G5: the protection comes back as it was - with the usual countdown

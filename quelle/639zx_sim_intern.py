@@ -89,8 +89,8 @@ def _simpi_write(d):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(d, f)
         os.replace(tmp, simpi_state_file())
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("simpi.state_save", _qe)
 
 
 def _simpi_pid_alive(pid, exe=""):
