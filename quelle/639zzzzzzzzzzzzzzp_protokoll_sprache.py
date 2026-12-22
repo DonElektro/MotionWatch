@@ -897,11 +897,21 @@ de Bluetooth-Lautsprecher {a}: {0}
 fr Haut-parleur Bluetooth {a} : {0}
 it Altoparlante Bluetooth {a}: {0}
 rm Autpledader Bluetooth {a}: {0}
+= Blur faces when sharing: this OpenCV has no face or person detector - pictures and videos are not shared
+de Gesichter unkenntlich beim Teilen: dieses OpenCV erkennt keine Gesichter oder Personen – Bilder und Videos werden nicht geteilt
+fr Flouter les visages au partage : cet OpenCV ne détecte ni visages ni personnes – images et vidéos ne sont pas partagées
+it Sfocare i volti alla condivisione: questo OpenCV non rileva volti né persone – immagini e video non vengono condivisi
+rm Render nunenconuschibels ils vischs: quest OpenCV na renconuscha ni vischs ni persunas – maletgs e videos na vegnan betg partids
 = Blur faces when sharing: this OpenCV has no face or person detector - pictures are shared without blurring
 de Gesichter unkenntlich beim Teilen: dieses OpenCV erkennt keine Gesichter oder Personen – Bilder werden ohne Verwischen geteilt
 fr Flouter les visages au partage : cet OpenCV ne détecte ni visages ni personnes – images partagées sans floutage
 it Sfocare i volti alla condivisione: questo OpenCV non rileva volti né persone – immagini condivise senza sfocatura
 rm Render nunenconuschibels ils vischs: quest OpenCV na renconuscha ni vischs ni persunas – maletgs partids senza sfumar
+= Blur faces: failed, the picture is not shared ({0})
+de Gesichter unkenntlich machen: fehlgeschlagen, das Bild wird nicht geteilt ({0})
+fr Flouter les visages : échec, l’image n’est pas partagée ({0})
+it Sfocare i volti: non riuscito, l’immagine non viene condivisa ({0})
+rm Render nunenconuschibels ils vischs: betg reussì, il maletg na vegn betg partì ({0})
 = Blur faces: {0}
 de Gesichter unkenntlich machen: {0}
 fr Flouter les visages : {0}
@@ -1877,6 +1887,11 @@ de Claude: {0}
 fr Claude: {0}
 it Claude: {0}
 rm Claude: {0}
+= Cleanup ({a}): {0} old file(s) could NOT be deleted - skipped, the others are deleted
+de Aufräumen ({a}): {0} alte Datei(en) liessen sich NICHT löschen – übersprungen, die anderen werden gelöscht
+fr Nettoyage ({a}) : {0} ancien(s) fichier(s) n’ont PAS pu être supprimés – ignorés, les autres sont supprimés
+it Pulizia ({a}): {0} vecchio/i file NON eliminabile/i – saltato/i, gli altri vengono eliminati
+rm Rumir si ({a}): {0} datoteca(s) veglia(s) n’han BETG pudì vegnir stizzadas – sursiglidas, las autras vegnan stizzadas
 = Cleanup by age failed: {0}
 de Aufräumen nach Alter fehlgeschlagen: {0}
 fr Échec du nettoyage par âge : {0}
@@ -1892,6 +1907,11 @@ de Aufräumen: {0} alte Aufnahme(n) gelöscht, Ordner jetzt {1} MB
 fr Nettoyage : {0} ancien(s) enregistrement(s) supprimé(s), dossier maintenant {1} Mo
 it Pulizia: {0} registrazione/i vecchia/e eliminata/e, cartella ora {1} MB
 rm Rumir si: {0} registraziun(s) veglia(s) stizzada(s), ordinatur ussa {1} MB
+= Cleanup: {0} recording(s) older than {a} days could NOT be deleted
+de Aufräumen: {0} Aufnahme(n) älter als {a} Tage liessen sich NICHT löschen
+fr Nettoyage : {0} enregistrement(s) de plus de {a} jours n’ont PAS pu être supprimés
+it Pulizia: {0} registrazione/i più vecchia/e di {a} giorni NON eliminabile/i
+rm Rumir si: {0} registraziun(s) pli veglia(s) che {a} dis n’han BETG pudì vegnir stizzadas
 = Cleanup: {0} recording(s) older than {a} days deleted
 de Aufräumen: {0} Aufnahme(n) älter als {a} Tage gelöscht
 fr Nettoyage : {0} enregistrement(s) de plus de {a} jours supprimé(s)
@@ -2772,6 +2792,11 @@ de Rückmeldung geschrieben – sie geht an den Entwickler (auch später, wenn I
 fr Retour écrit – il part au développeur (aussi plus tard, dès qu'il y a Internet)
 it Feedback scritto – va allo sviluppatore (anche più tardi, quando c'è Internet)
 rm Resun scrit – el va al sviluppader (era pli tard, cura ch'i dat internet)
+= Feedback: sent without the picture - the faces could not be made unrecognisable ({0})
+de Rückmeldung: ohne Bild gesendet – die Gesichter liessen sich nicht unkenntlich machen ({0})
+fr Retour : envoyé sans l’image – les visages n’ont pas pu être rendus méconnaissables ({0})
+it Feedback: inviato senza l’immagine – non è stato possibile rendere irriconoscibili i volti ({0})
+rm Resun: tramess senza il maletg – ils vischs n’han betg pudì vegnir fatgs nunenconuschibels ({0})
 = Feedback: {0} refused ({a}) - tried again later
 de Rückmeldung: {0} abgelehnt ({a}) – später nochmals
 fr Retour : {0} refusé ({a}) – nouvel essai plus tard
@@ -3452,6 +3477,11 @@ de Ferien vorbei: {0} Aufnahme(n) gelöscht, {1} behalten{a} ({b})
 fr Vacances finies : {0} enregistrement(s) supprimé(s), {1} gardé(s){a} ({b})
 it Vacanze finite: {0} registrazione/i eliminata/e, {1} tenute{a} ({b})
 rm Vacanzas passadas: {0} registraziun(s) stizzada(s), {1} tegnidas{a} ({b})
+= Holiday over: {0} recording(s) deleted, {1} kept{a}{b} ({c})
+de Ferien vorbei: {0} Aufnahme(n) gelöscht, {1} behalten{a}{b} ({c})
+fr Vacances finies : {0} enregistrement(s) supprimé(s), {1} gardé(s){a}{b} ({c})
+it Vacanze finite: {0} registrazione/i eliminata/e, {1} tenute{a}{b} ({c})
+rm Vacanzas passadas: {0} registraziun(s) stizzada(s), {1} tegnidas{a}{b} ({c})
 = Homepage (host): choice of the folder undone - searching again
 de Homepage (Webspace): Wahl des Ordners aufgehoben – sucht neu
 fr Site web (hébergeur) : choix du dossier annulé – nouvelle recherche
@@ -7747,6 +7777,11 @@ de Was wäre wenn: {0} im Simulator nachgespielt ({a}, {1} h)
 fr Et si : {0} rejoué dans le simulateur ({a}, {1} h)
 it Cosa se: {0} rifatto nel simulatore ({a}, {1} h)
 rm Tge fiss sche: {0} suenterfatg en il simulatur ({a}, {1} h)
+= Why no alarm window: {0}
+de Fenster «Warum kein Alarm?»: {0}
+fr Fenêtre «Pourquoi pas d’alarme ?» : {0}
+it Finestra «Perché nessun allarme?»: {0}
+rm Fanestra «Pertge nagin alarm?»: {0}
 = Wi-Fi guard error (restarted): {0}: {1}
 de Fehler im WLAN-Wächter (neu gestartet): {0}: {1}
 fr Erreur du gardien Wi-Fi (redémarré) : {0} : {1}
@@ -8207,6 +8242,11 @@ de {0} Punkte aus «Platz einrichten» übernommen ({a})
 fr {0} points repris de «Platz einrichten» ({a})
 it {0} punti ripresi da «Platz einrichten» ({a})
 rm {0} puncts surpigliads da «Platz einrichten» ({a})
+= {0} recording(s) could NOT be deleted from the preview page
+de {0} Aufnahme(n) liessen sich auf der Vorschau-Seite NICHT löschen
+fr {0} enregistrement(s) n’ont PAS pu être supprimés depuis la page d’aperçu
+it {0} registrazione/i NON eliminabile/i dalla pagina di anteprima
+rm {0} registraziun(s) n’han BETG pudì vegnir stizzadas sin la pagina da prevista
 = {0} recording(s) deleted from the preview page
 de {0} Aufnahme(n) auf der Vorschau-Seite gelöscht
 fr {0} enregistrement(s) supprimé(s) depuis la page d'aperçu
@@ -8552,6 +8592,11 @@ de , {0} Änderung(en) zurückgestellt: {1}{a}
 fr , {0} modification(s) annulée(s) : {1}{a}
 it , {0} modifica/he ripristinata/e: {1}{a}
 rm , {0} midada(s) messa(s) enavos: {1}{a}
++ , {0} could NOT be deleted
+de , {0} liessen sich NICHT löschen
+fr , {0} n’ont PAS pu être supprimés
+it , {0} NON eliminabili
+rm , {0} n’han BETG pudì vegnir stizzadas
 + , {0} favourites
 de , {0} Favoriten
 fr , {0} favoris
@@ -9417,6 +9462,11 @@ de nach einem Neustart fortgesetzt: {0}
 fr continué après un redémarrage : {0}
 it continuato dopo un riavvio: {0}
 rm cuntinuà suenter in restart: {0}
++ continuous recording
+de Daueraufnahme
+fr enregistrement continu
+it registrazione continua
+rm registraziun cuntinuada
 + controller
 de Controller
 fr manette
@@ -11087,6 +11137,11 @@ de Aufnahme → {a}
 fr Enregistrement → {a}
 it Registrazione → {a}
 rm Registraziun → {a}
++ recordings
+de Aufnahmen
+fr enregistrements
+it registrazioni
+rm registraziuns
 + recordings folder 2 GB -> 8 GB (drive {0} GB)
 de Aufnahme-Ordner 2 GB → 8 GB (Laufwerk {0} GB)
 fr dossier des enregistrements 2 Go → 8 Go (disque {0} Go)
@@ -11857,6 +11912,11 @@ de Zeitraffer
 fr timelapse
 it timelapse
 rm timelapse
++ timelapse panorama
+de Zeitraffer-Panorama
+fr panorama timelapse
+it panorama timelapse
+rm panorama da timelapse
 + timelapse: one video per day switched on
 de Zeitraffer: ein Video pro Tag eingeschaltet
 fr timelapse : une vidéo par jour activée
@@ -12117,6 +12177,11 @@ de Fenster Morse
 fr fenêtre Morse
 it finestra Morse
 rm fanestra Morse
++ window to the past
+de Zeitfenster
+fr fenêtre sur le passé
+it finestra sul passato
+rm fanestra en il passà
 + with
 de mit
 fr avec

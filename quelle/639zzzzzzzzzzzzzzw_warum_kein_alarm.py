@@ -451,8 +451,8 @@ try:
         _ix = [n for n, it in enumerate(_items) if it and it[0] == "#alarm-chain"]
         if _ix and not any(it and it[0] == "@warum" for it in _items):
             _items.insert(_ix[0] + 1, ["@warum", "d:warum", "", "❓", "Why no alarm?", "/protect/warum"])
-except (NameError, KeyError):
-    pass
+except (NameError, KeyError) as _qe:
+    log_quiet("start.warum_menu", _qe)
 
 
 def _pf_wr(out, active, page):                                 # PAGE_FILTERS: the German texts of the page
