@@ -2124,10 +2124,10 @@
   "?": "Entwickler-Meldung (Log) – nicht umhüllen"
  },
  "%sPC %s · Sim %s": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": "%sPC %s · Sim %s",
+  "fr": "%sPC %s · Sim %s",
+  "it": "%sPC %s · Sim %s",
+  "rm": "%sPC %s · Sim %s"
  },
  "&lang=": {
   "en": "&lang=",

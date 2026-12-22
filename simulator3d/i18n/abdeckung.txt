@@ -1,7 +1,7 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
 Texte gesamt: 9922 (Stellen: 13828)
-Übersetzt: en 9921, fr 9921, it 9921, rm 9921
+Übersetzt: en 9922, fr 9922, it 9922, rm 9922
 Unsicher markiert: 969
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
 Nicht mehr im Code (noch in texte.json): 542
