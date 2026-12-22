@@ -126,4 +126,5 @@ func _ende() -> void:
 	else:
 		for e in errs:
 			push_error("Maggie-Zaun-Test: " + str(e))
+		print("SCRIPT ERROR: Maggie-Zaun-Test: %d Fehler" % errs.size())
 		quit(1)

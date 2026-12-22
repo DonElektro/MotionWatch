@@ -295,4 +295,5 @@ func _ende() -> void:
 	else:
 		for e in errs:
 			push_error("Spielprüfung-Test: " + str(e))
+		print("SCRIPT ERROR: Spielprüfung-Test: %d Fehler" % errs.size())
 		quit(1)

@@ -213,4 +213,5 @@ func _ende() -> void:
 	else:
 		for e in errs:
 			push_error("Stand-Test: " + str(e))
+		print("SCRIPT ERROR: Stand-Test: %d Fehler" % errs.size())
 		quit(1)
