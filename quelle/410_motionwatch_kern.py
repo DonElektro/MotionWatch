@@ -231,8 +231,8 @@ class MotionWatch:
             img = calm_frame() if "calm_frame" in globals() else None
             if img is not None:
                 return img
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("camera.calm_frame", _qe)
         img = np.zeros((360, 640, 3), np.uint8)
         busy = STATE["source_status"].startswith(("connecting", "connection lost"))
         ascii_ = lambda s: str(s).encode("ascii", "replace").decode()
@@ -601,8 +601,8 @@ class MotionWatch:
                 self.notifier.person(len(persons), snap, frame)
                 try:
                     alarm_track_begin("person", stamp, snap)
-                except Exception:
-                    pass
+                except Exception as _qe:
+                    log_quiet("rec.alarm_track_begin", _qe)
                 push_alert("person", "person", count=len(persons), source=STATE["source_label"])
                 siren_alarm("person")
         man_rec = now < QUICK["rec_until"]
@@ -681,12 +681,12 @@ class MotionWatch:
                 "schedules": info["schedules"]}
         try:                                               # 2.96.5: the situation, for «Was wäre wenn …?» (139_makeover_simzentrale)
             meta["situ"] = whatif_situ_now(info)
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("rec.meta_situ", _qe)
         try:                                               # 2.97.0: where it came from - real / simulation / game / drill
             meta["origin"] = event_origin()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("rec.meta_origin", _qe)
         g = gps_now() if CFG["gps_tag"] else None
         if g:
             meta["gps"] = {"lat": g[0], "lon": g[1], "src": g[2]}
@@ -759,14 +759,14 @@ class MotionWatch:
                 log_event("sys", f"Camera loop error (restarted): {type(e).__name__}: {e}"[:200] + " | " + " / ".join(x.strip() for x in tb[-3:])[:300])
                 try:
                     self._reset_models()
-                except Exception:
-                    pass
+                except Exception as _qe:
+                    log_quiet("camera.reset_models", _qe)
                 recent = [x for x in errs if now - x < 300]
                 if len(recent) == 5 and is_armed():
                     try:
                         self.notifier.alert("{name}: " + tr("Camera loop disturbed"), tr("The detection had 5 errors in 5 minutes and keeps restarting - please check the log."), None)
-                    except Exception:
-                        pass
+                    except Exception as _qe:
+                        log_quiet("camera.loop_alert_push", _qe)
                 time.sleep(min(10.0, 0.5 * len(recent)))
 
     def _reset_models(self):
@@ -795,8 +795,8 @@ class MotionWatch:
                         self.cap = None
                     try:
                         self.reset_scene()                # a running recording is finished, the scene is learnt again later
-                    except Exception:
-                        pass
+                    except Exception as _qe:
+                        log_quiet("camera.reset_scene", _qe)
                     self.relays.update(set()); STATE["present"] = []; STATE["persons"] = 0; STATE["tracking"] = False
                     STATE["source_status"] = "tool mode"
                     self.frame_out = self.toolmode_frame()
@@ -841,15 +841,15 @@ class MotionWatch:
                     if self.writer is not None:          # 2.95.33: the recording up to now is kept and backed up
                         try:
                             self.writer.release()
-                        except Exception:
-                            pass
+                        except Exception as _qe:
+                            log_quiet("rec.writer_release", _qe)
                         self.writer = None; self._finish_recording()
                     if is_armed() and not CFG["sim_on"] and time.time() - getattr(self, "_lost_alert", 0) > 600:
                         self._lost_alert = time.time()
                         try:
                             self.notifier.alert("{name}: " + tr("Camera lost"), tr("The camera stopped delivering pictures - reconnecting."), self.frame_out)
-                        except Exception:
-                            pass
+                        except Exception as _qe:
+                            log_quiet("camera.lost_push", _qe)
                     self.cap.release()
                     self.cap = None; self.read_failures = 0; self._retry_at = time.time() + 2.0
                 time.sleep(0.05); continue
@@ -970,8 +970,8 @@ class MotionWatch:
                 tracks = self.tracker.update(boxes)
                 try:
                     size_learn(tracks, ai_boxes, pw, ph)        # 2.98.16: how big a person is at which place (417)
-                except Exception:
-                    pass
+                except Exception as _qe:
+                    log_quiet("camera.size_learn", _qe)
                 # 2.98.13: small moving things the AI has not confirmed - the «KI-Lupe» looks at the biggest of them next time
                 self.ai.hints = [t.box for t in tracks if not t.lost and len(t.speeds) >= 2 and t.box[3] < 0.4 * ph
                                  and t.box[2] * t.box[3] < 0.08 * pw * ph and not any(iou(t.box, b) > 0.2 for b in ai_boxes)]
@@ -1002,8 +1002,8 @@ class MotionWatch:
                     log_event("sys", f"Distance / walk test: {e}"[:160])
                 try:
                     alarm_track_sample(persons, rec_animals, pw, ph)       # 2.95.53: for the Alarm-Rückblick in 3D
-                except Exception:
-                    pass
+                except Exception as _qe:
+                    log_quiet("rec.alarm_track_sample", _qe)
                 if person_boxes or ai_boxes:
                     present.add("person")
                 try:

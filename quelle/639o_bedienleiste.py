@@ -313,7 +313,7 @@ MWB_JS = r"""<script>
   // Simple / Expert = ONE small toggle (same storage and logic: /api/ui_simple per page); «⇕» with the fold buttons on every page
   // with fold cards - NOT on Live (owner 20.12.2026: the status line gets the room, «👁 1» stays in the first line) and gone (not grey)
   // where nothing folds (paintVw, also when cards come later: the observer under state());
-  // «Symbols coloured / plain» = a row in Einstellungen → «Darstellung & Sprache» (the card #mwb-icons-card, 639zzzg).
+  // «Symbols coloured / plain» = a row in Einstellungen → «Darstellung» (the card #mwb-icons-card, 639zzzg).
   // Where a page has no sub-tabs: the right end of the status line (the nearest row on top).
   const bar = E("span", "mwb-tools"); bar.id = "mwbar"; bar.setAttribute("role", "toolbar");
   const seg = (cls, a, b) => { const s = E("div", "mwb-seg " + cls), x = E("button"), y = E("button"); x.type = y.type = "button";
@@ -375,7 +375,7 @@ MWB_JS = r"""<script>
     if (!bar.parentNode) H.appendChild(bar);
   }
   placeTools();
-  // the card «Symbols» for the row in Einstellungen → «Darstellung & Sprache» (639zzzg opens it as its own page)
+  // the card «Symbols» for the row in Einstellungen → «Darstellung» (639zzzg opens it as its own page)
   const icCard = E("section", "card mwb-icons"); icCard.id = "mwb-icons-card";
   const icH = E("h3"), icN = E("p", "mut"); icCard.append(icH, si, icN);
   function placeIcons() { const S = document.getElementById("settings"); if (S && !icCard.parentNode && (B.dataset.tab || "settings") === "settings") S.appendChild(icCard); }
@@ -550,7 +550,7 @@ MWB_HELP = {
            "trotzdem 🛡 den Schutz-Zustand, einen Punkt (grün alles ok, gelb Hinweis, rot Problem – bei Alarm oder Fehler mit Kurzinfo) und 💰 das Guthaben. Rechts in der Zeile mit "
            "den Unterreitern, neben 🔍, wechselt der Knopf «🎓 Experte» / «Einfach» die Ansicht der Seite (Seiten mit nur einer Ansicht haben "
            "ihn nicht). Auf Seiten mit Klappkarten (nicht auf Live, dort hat die Statuszeile den Platz) öffnet «⇕» Alle zuklappen · Meine Ansicht · Alle aufklappen – lange auf «Meine Ansicht» drücken öffnet nur die "
-           "Gruppen. Symbole farbig oder schlicht: Einstellungen → Darstellung &amp; Sprache → Symbole. Auf dem Handy stehen die Status-Chips "
+           "Gruppen. Symbole farbig oder schlicht: Einstellungen → Darstellung → Symbole. Auf dem Handy stehen die Status-Chips "
            "in einer Zeile: Schutz-Zustand, das Wichtigste und der Akku – antippen zeigt alle Werte.</p>"),
     "en": ("<p><b>▴ Fold the header, Simple / Expert and the view:</b> fold the tabs with the small "
            "arrow ▴ on the left and open them again with ▾. The status line has one fold knob, always first in its row: on a phone folded → "
@@ -558,7 +558,7 @@ MWB_HELP = {
            "state, a dot (green all ok, yellow a hint, red a problem - with a short note on an alarm or error) and 💰 the credit. At the right end of the row with the sub-tabs, next to "
            "🔍, the button «🎓 Expert» / «Simple» switches the view of the page (pages with only one view do not have it). On pages with fold cards (not on Live - there the status line has the room), «⇕» opens "
            "Collapse all · My view · Expand all - a long press on «My view» opens only the groups. Symbols coloured or plain: Settings → "
-           "Display &amp; language → Symbols. On a phone the status chips are one line: the protection state, the most important thing and "
+           "Display → Symbols. On a phone the status chips are one line: the protection state, the most important thing and "
            "the battery - a tap shows all values.</p>"),
     "fr": ("<p><b>▴ Replier l’en-tête, Simple / Expert et la vue :</b> replie les onglets avec la petite "
            "flèche ▴ à gauche et rouvre-les avec ▾. La ligne d’état a un seul bouton, toujours au début de sa ligne : sur le téléphone "
@@ -566,7 +566,7 @@ MWB_HELP = {
            "🛡 l’état de la protection, un point (vert tout va bien, jaune un avis, rouge un problème – avec une courte info en cas d’alarme ou d’erreur) et 💰 le crédit. À droite de la ligne des "
            "sous-onglets, à côté de 🔍, le bouton «🎓 Expert» / «Simple» change la vue de la page (les pages avec une seule vue ne l’ont pas). "
            "Sur les pages avec des cartes repliables (pas sur Direct, où la ligne d’état a la place), «⇕» ouvre Tout replier · Ma vue · Tout déplier – un appui long sur «Ma vue» n’ouvre que les groupes. Symboles en "
-           "couleur ou simples : Réglages → Affichage et langue → Symboles. Sur le téléphone, les puces d’état tiennent sur une ligne : l’état "
+           "couleur ou simples : Réglages → Affichage → Symboles. Sur le téléphone, les puces d’état tiennent sur une ligne : l’état "
            "de la protection, l’essentiel et la batterie – toucher montre toutes les valeurs.</p>"),
     "it": ("<p><b>▴ Comprimere l’intestazione, Semplice / Esperto e la vista:</b> comprimi le schede con "
            "la piccola freccia ▴ a sinistra e riaprile con ▾. La riga di stato ha un solo pulsante, sempre all’inizio della sua riga: sul "
@@ -574,7 +574,7 @@ MWB_HELP = {
            "comunque 🛡 lo stato della protezione, un punto (verde tutto ok, giallo un avviso, rosso un problema – con una breve info in caso di allarme o errore) e 💰 il credito. A destra nella riga "
            "delle sotto-schede, accanto a 🔍, il pulsante «🎓 Esperto» / «Semplice» cambia la vista della pagina (le pagine con una sola vista "
            "non l’hanno). Sulle pagine con schede richiudibili (non su Live, dove la riga di stato ha lo spazio), «⇕» apre Comprimi tutto · La mia vista · Espandi tutto – una pressione lunga su «La mia vista» apre solo i "
-           "gruppi. Simboli a colori o semplici: Impostazioni → Aspetto e lingua → Simboli. Sul telefono i chip di stato stanno su una riga: "
+           "gruppi. Simboli a colori o semplici: Impostazioni → Visualizzazione → Simboli. Sul telefono i chip di stato stanno su una riga: "
            "stato della protezione, la cosa più importante e la batteria – toccare mostra tutti i valori.</p>"),
     "rm": ("<p><b>▴ Zuppentar il chau, Simpel / Expert e la vista:</b> zuppenta ils registers cun la "
            "pitschna frizza ▴ a sanestra e avra els puspè cun ▾. La lingia da status ha in sulet buttun, adina al cumenzament da sia lingia: "
@@ -583,7 +583,7 @@ MWB_HELP = {
            "infurmaziun tar in alarm u sbagl) e 💰 il credit. A "
            "dretga en la lingia dals sutregisters, sper 🔍, mida il buttun «🎓 Expert» / «Simpel» la vista da la pagina (paginas cun mo ina "
            "vista n’han betg el). Sin paginas cun cartas da zuppentar (betg sin Live, là ha la lingia da status la plazza) avra «⇕» Zuppentar tut · Mia vista · Avrir tut – smatgar ditg sin «Mia vista» avra mo las gruppas. "
-           "Simbols colurads u simpels: Parameters → Preschentaziun e lingua → Simbols. Sin il telefonin stattan ils chips da status en ina "
+           "Simbols colurads u simpels: Parameters → Preschentaziun → Simbols. Sin il telefonin stattan ils chips da status en ina "
            "lingia: il stadi da la protecziun, il pli impurtant e l’accu – tutgar mussa tut las valurs.</p>"),
 }
 

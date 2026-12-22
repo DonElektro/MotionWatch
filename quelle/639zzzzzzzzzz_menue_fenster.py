@@ -42,6 +42,8 @@ for _gk, _its in (globals().get("MS_PAGES") or {}).get("settings") or []:
                 TK_ROW_TITLES[_t[4:]] = _r[4]
             elif _t.startswith("grp:") and len(_mf_tkg.get(_t[4:], [])) == 1:
                 TK_ROW_TITLES[_mf_tkg[_t[4:]][0]] = _r[4]
+            elif _t in MF_CARD and MF_CARD[_t].startswith("_"):   # 21.12.2026: a web card with its own row title (card «system» = «Pi-System»)
+                TK_ROW_TITLES[MF_CARD[_t]] = _r[4]
 TK_SUB_ICONS.setdefault("Automatic head movement", "✱"); TK_SUB_ICONS.setdefault("Servo motion & safety", "⚠")
 for _it in globals().get("MZ_ITEMS") or []:                # 🔍: the settings of a card are found in the window too
     TK_ROW_WORDS.setdefault("z:" + _it["card"], []).append(_it["label"])
@@ -245,7 +247,7 @@ if GUI_OK:
             _mf_tk_browser(self, sbody, p_, tr(t_))
 
     def _mf_tk_look(self, sbody):
-        """«Darstellung & Sprache»: what the window has (light / dark, language, symbols) - the same values as the web pages"""
+        """«Darstellung» (bis 21.12.2026 «Darstellung & Sprache»): what the window has (light / dark, language, symbols) - the same values as the web pages"""
         ttk.Label(sbody, text=tr("Theme")).pack(anchor="w", pady=(2, 2))
         bf = ttk.Frame(sbody); bf.pack(fill="x")
         for i_, (v_, l_) in enumerate((("dark", "Dark"), ("light", "Light"))):

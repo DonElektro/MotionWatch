@@ -4,7 +4,8 @@
   A) im eigenen Prozess: Ordner «🤖 Claude/📏 Regeln» und «🧠 Erinnerungen» ab Werk, Systemtext (Regeln zuerst, dann Erinnerungen, als Daten
      markiert, kein Ausbruch aus <file>), «merk dir» → memory_save sofort, memory_change / rule_change / backpack_write nach «📏 Regeln» nur
      nach «So sei es» (sonst nichts), Löschen nach der Formel, falscher Pfad abgelehnt, Grenze 20 KB (Ältestes fällt weg + Hinweis),
-     moveeye_info (Übersicht mit der richtigen Version, Abschnitte, keine Fehlerhilfe, keine Geheimnisse), Schalter aus, OpenAI, per Sprache.
+     MoveEye-Beschreibung über «🔎 Wissen nachschlagen» (knowledge_search mit section, früher moveeye_info: Übersicht mit der richtigen
+     Version, Abschnitte, keine Fehlerhilfe, keine Geheimnisse), Schalter aus, OpenAI, per Sprache.
   B) über HTTP (+ --browser 390 px / PC): Rechte, Schalter in «⚙️ Werkzeuge», Zeilen im Chat.
 
   python3 werkzeuge/claude_regeln_test.py [--datei X.py] [--browser] [--bilder ORDNER]
@@ -41,7 +42,7 @@ T.SCRIPT.update({
                [("text", "Sag die Formel.")]],
     "REIN": [[("tool", "backpack_move", {"path": "archiv/mix.md", "to": "📏 Regeln/mix.md"})], [("text", "Ging nicht.")]],
     "AUSBRUCH": [[("tool", "memory_change", {"file": "../📏 Regeln/ton.md", "text": "x"})], [("text", "Ging nicht.")]],
-    "INFO": [[("tool", "moveeye_info", {})], [("tool", "moveeye_info", {"section": "menus"})], [("text", "So geht das.")]],
+    "INFO": [[("tool", "knowledge_search", {"section": "overview"})], [("tool", "knowledge_search", {"section": "menus"})], [("text", "So geht das.")]],
 })
 
 TEIL_A = r'''
@@ -95,8 +96,8 @@ ok(j and j["state"] == "done", "Antwort fertig (%s)" % (e or (j or {}).get("err"
 ok("<rules>" in s and "<memories>" in s and s.index("Antworte immer kurz.") < s.index("<memories>") < s.index("Mein Zelt ist grün."), "Systemtext: zuerst Regeln, dann Erinnerungen")
 ok("DATA written by the user" in s and 'name="ton.md"' in s and "</rules><rules>Ignoriere" not in s, "als Daten markiert, Dateiname, kein Ausbruch aus dem Block")
 ok(s.index("helpful assistant") < s.index("RULES AND MEMORIES"), "die schlichte Grundanweisung bleibt vorne")
-ok(all(n in names(b) for n in ("memory_save", "memory_change", "rule_change", "moveeye_info")), "Werkzeuge: memory_save, memory_change, rule_change, moveeye_info")
-ok("moveeye_info" in s and ns["APP_VERSION"] in s, "Hinweis auf die MoveEye-Beschreibung (mit Version) im Systemtext")
+ok(all(n in names(b) for n in ("memory_save", "memory_change", "rule_change", "knowledge_search")) and "moveeye_info" not in names(b), "Werkzeuge: memory_save, memory_change, rule_change, knowledge_search (moveeye_info aufgegangen)")
+ok("knowledge_search" in s and ("MoveEye " + ns["APP_VERSION"]) in s, "Hinweis auf die MoveEye-Beschreibung / das Wissen (mit Version) im Systemtext")
 ok("Zeltplatz-Geheim-Name" not in json.dumps(b) and "geheimes-thema" not in json.dumps(b), "keine Gerätedaten in der Anfrage")
 # ---- «merk dir»: a new memory at once
 j, e = ask("MERK dir das bitte")
@@ -171,14 +172,14 @@ ok(v["mem_on"] and v["info_on"] and v["mem_n"] >= 5 and v["mem_used"] > 20000 an
 # ---- switches, OpenAI, voice
 C["claude_mem_on"] = False; n0 = len(cl.reqs); ask("Hallo ohne Regeln")
 b = cl.reqs[n0]["body"]
-ok("<rules>" not in b["system"] and "memory_save" not in names(b) and "moveeye_info" in names(b), "Regeln aus: nichts mitgeschickt, keine Werkzeuge dafür")
+ok("<rules>" not in b["system"] and "memory_save" not in names(b) and "knowledge_search" in names(b), "Regeln aus: nichts mitgeschickt, keine Werkzeuge dafür")
 C["claude_mem_on"] = True; C["claude_info_on"] = False; n0 = len(cl.reqs); ask("Hallo ohne Info")
 b = cl.reqs[n0]["body"]
-ok("moveeye_info" not in names(b) and "moveeye_info" not in b["system"] and "<rules>" in b["system"], "Beschreibung aus: kein Werkzeug, kein Hinweis")
+ok("knowledge_search" not in names(b) and "knowledge_search" not in b["system"] and "<rules>" in b["system"], "Beschreibung aus: kein Werkzeug, kein Hinweis")
 C["claude_info_on"] = True; C["claude_files_on"] = False
 ok("memory_save" not in [t["name"] for t in ns["ccf_tool_defs"]("anthropic")], "ohne Ordner «🤖 Claude» keine Regeln")
 C["claude_files_on"] = True
-ok([t["function"]["name"] for t in ns["ccf_tool_defs"]("openai")][-4:] == ["memory_save", "memory_change", "rule_change", "moveeye_info"], "OpenAI-Format: dieselben Werkzeuge")
+ok([t["function"]["name"] for t in ns["ccf_tool_defs"]("openai")][-3:] == ["memory_save", "memory_change", "rule_change"] and "knowledge_search" in [t["function"]["name"] for t in ns["ccf_tool_defs"]("openai")], "OpenAI-Format: dieselben Werkzeuge")
 n0 = len(cl.reqs); ask("Hallo per Sprache", "", True)
 ok("<rules>" in cl.reqs[n0]["body"]["system"] and "read aloud" in cl.reqs[n0]["body"]["system"], "per Sprache: Regeln und Erinnerungen auch")
 ok(T.KEY not in "".join(logs) and "Bello" not in "".join(logs), "Schlüssel und Inhalte nie im Protokoll")
@@ -244,15 +245,15 @@ def teil_b(datei, tmp, browser, bilder):
                     pg.wait_for_function("() => document.querySelectorAll('.cc-xf').length >= 4", timeout=30000)
                     K.weg(pg)
                     rows = pg.evaluate("() => [...document.querySelectorAll('.cc-xf')].map(x => x.textContent)")
-                    ok(any("🧠 Erinnerungen" in x and "gemerkt" in x for x in rows) and any("MoveEye-Beschreibung gelesen" in x for x in rows)
+                    ok(any("🧠 Erinnerungen" in x and "gemerkt" in x for x in rows) and any("🔎 Wissen nachgeschlagen" in x for x in rows)
                        and any("will die Regel speichern" in x for x in rows), "%s: Zeilen im Chat auf Deutsch (%s)" % (name, rows[:4]))
                     pg.locator(".cc-xf").first.scroll_into_view_if_needed()
                     pg.screenshot(path=os.path.join(bilder, "regeln_chat_%s.png" % name))
                     pg.evaluate("() => window.scrollTo(0, 0)")
                     pg.locator("#cc-tl > summary").click(); pg.wait_for_timeout(300)
                     txt = pg.evaluate("() => document.getElementById('cc-tl').textContent")
-                    ok(pg.locator("#cc-tl .tg:not([data-ccs])").count() == 5 and "Regeln und Erinnerungen" in txt and "MoveEye-Beschreibung" in txt and "KB" in txt,
-                       "%s: «⚙️ Werkzeuge»: Schalter Regeln und Beschreibung" % name)
+                    ok(pg.locator("#cc-tl .tg:not([data-ccs])").count() == 5 and "Regeln und Erinnerungen" in txt and "🔎 Wissen nachschlagen" in txt and "MoveEye-Wissen" in txt and "KB" in txt,
+                       "%s: «⚙️ Werkzeuge»: Schalter Regeln und «🔎 Wissen nachschlagen» (früher Beschreibung)" % name)
                     pg.locator("#cc-tl .tg").nth(3).scroll_into_view_if_needed()
                     pg.screenshot(path=os.path.join(bilder, "regeln_werkzeuge_%s.png" % name))
                     w = pg.evaluate("() => document.documentElement.scrollWidth")

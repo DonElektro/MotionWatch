@@ -55,7 +55,7 @@ PERM_GET["live"] = tuple(PERM_GET.get("live", ())) + ("/cam_thumb/", "/cam_view/
 
 KW_TRIO_HINT = {"head": "Check the camera under Settings → Camera & head → Video source.",
                 "wide": "Add the wide-angle camera under Settings → Camera & head (extra camera as overview).",
-                "thermal": "Choose the thermal camera under Settings → Camera & head → Thermal camera."}
+                "thermal": "Choose the thermal camera under Settings → Detection → Thermal camera."}
 
 
 def kw_usb_cams():
@@ -385,8 +385,8 @@ def kw_routes(app):
             last = None
             try:
                 remote_stream(rip, +1)
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("camera.remote_stream_on", _qe)
             try:
                 while True:
                     t0 = time.time()
@@ -402,8 +402,8 @@ def kw_routes(app):
             finally:
                 try:
                     remote_stream(rip, -1)
-                except Exception:
-                    pass
+                except Exception as _qe:
+                    log_quiet("camera.remote_stream_off", _qe)
         return Response(gen(), mimetype="multipart/x-mixed-replace; boundary=frame", headers={"Cache-Control": "no-store"})
 
 
@@ -446,11 +446,11 @@ _HX_KW = {   # English (key): Deutsch, Français, Italiano, Rumantsch
         "Ajouter la caméra grand angle sous Réglages → Caméras & tête (caméra supplémentaire comme vue d’ensemble).",
         "Aggiungi la telecamera grandangolare in Impostazioni → Telecamere & testa (telecamera aggiuntiva come panoramica).",
         "Agiuntar la camera da grond angul sut Parameters → Cameras & chau (camera supplementara sco survista)."),
-    "Choose the thermal camera under Settings → Camera & head → Thermal camera.": (
-        "Wärmebildkamera wählen unter Einstellungen → Kamera & Kopf → Wärmebild.",
-        "Choisir la caméra thermique sous Réglages → Caméras & tête → Caméra thermique.",
-        "Scegli la termocamera in Impostazioni → Telecamere & testa → Termocamera.",
-        "Tscherner la camera termica sut Parameters → Cameras & chau → Camera termica."),
+    "Choose the thermal camera under Settings → Detection → Thermal camera.": (
+        "Wärmebildkamera wählen unter Einstellungen → Erkennung → Wärmebildkamera.",
+        "Choisir la caméra thermique sous Réglages → Détection → Caméra thermique.",
+        "Scegli la termocamera in Impostazioni → Rilevamento → Termocamera.",
+        "Tscherner la camera termica sut Parameters → Identificaziun → Camera termica."),
 }
 hx_register(_HX_KW)
 

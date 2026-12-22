@@ -8,7 +8,8 @@
 #@ Tests: werkzeuge/vnc_bildschirm_test.py, werkzeuge/rollen_gleich_test.py, vnc_selftest
 #@ Entscheide: Pi-Bildschirm (VNC) im Browser, Entwicklerbereich + Mehr › Werkzeuge, Vollbild, Tastatur mit Sondertasten, Maus-Gesten,
 #@    nur Admin, ab Werk aus; Pi-Fenster (Tk) bewusst nicht (Besitzer 18.12.2026 21:15); Zwischenablage in beide Richtungen, Inhalt nie
-#@    ins Protokoll (Besitzer 18.12.2026 21:20)
+#@    ins Protokoll (Besitzer 18.12.2026 21:20); Tastatur offen auf Handy / iPad: eine schmale Zeile, Sondertasten halbdurchsichtig über dem
+#@    Bild, Zoom folgt dem Zeiger, Stufe pro Gerät gemerkt (mw-vnc-kbzoom, erstes Mal 2× – quer: Breite füllen (Besitzer 20:09) –, max. 5×), Tastatur zu = wie vorher (Besitzer 21.12.2026 19:42)
 # ----------------------------------------------------------------------------
 # Auftrag des Besitzers (18.12.2026 21:15, Zusatz 21:20):
 #   * Seite «🖥 Pi-Bildschirm (VNC)» an zwei Orten (gleiche Seite /vnc): Mehr › Werkzeuge und Einstellungen › Entwickler (devExtras, 530).
@@ -41,6 +42,7 @@ AUDIT_SECRET_KEYS.add("vnc_pw_hash")
 APPKEY_DENY_PATHS.update(VNC_PATHS)                     # an app key (programs) never sees the Pi screen
 LOCK_DENY_PATHS.add("/api/vnc")                         # operator mode (390)
 WEB_UI_LOCAL.add("mw-vnc-mode")                         # «Direkt / Touchpad» per device (phone ≠ PC)
+WEB_UI_LOCAL.add("mw-vnc-kbzoom")                       # zoom while the phone keyboard is open, per device (Besitzer 21.12.2026)
 
 
 def _ra_639zzzzzzzzzzzzb_vnc(role, path, method, d, perms=None):     # + 639zzzzzzzzzzzzb: only the administrator (also without the ZIP)
@@ -702,6 +704,22 @@ body.vnc-full>header,body.vnc-full main>*:not(#vnc-wrap){display:none!important}
 body.vnc-full #vnc-wrap,#vnc-wrap.vnc-fs{position:fixed;left:0;top:0;width:100vw;height:var(--vnc-h,100dvh);margin:0;border-radius:0;z-index:2147483000;
   padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);box-sizing:border-box}
 body.vnc-full #vnc-view,#vnc-wrap.vnc-fs #vnc-view{flex:1;height:auto;min-height:0}
+.vnc-kbonly{display:none!important}
+html body #vnc-wrap.vnc-kb{position:fixed;left:0;top:0;width:100vw;height:var(--vnc-h,100dvh);margin:0;border-radius:0;z-index:2147483000;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0);box-sizing:border-box}
+#vnc-wrap.vnc-kb #vnc-view{flex:1;height:auto;min-height:0}
+#vnc-wrap.vnc-kb .vnc-kbonly{display:inline-block!important}
+#vnc-wrap.vnc-kb .vnc-bar{flex-wrap:nowrap;gap:4px;padding:3px 4px}
+#vnc-wrap.vnc-kb .vnc-bar button{min-height:30px;min-width:32px;padding:2px 8px;font-size:13px}
+#vnc-wrap.vnc-kb .vnc-bar .vnc-x{min-width:30px!important;font-size:17px!important}
+#vnc-wrap.vnc-kb #vnc-more{margin-left:auto}
+#vnc-wrap.vnc-kb #vnc-z1,#vnc-wrap.vnc-kb:not(.vnc-more) #vnc-full,#vnc-wrap.vnc-kb:not(.vnc-more) #vnc-mode,#vnc-wrap.vnc-kb:not(.vnc-more) #vnc-cs{display:none}
+#vnc-wrap.vnc-kb.vnc-more .vnc-bar{flex-wrap:wrap}#vnc-wrap.vnc-kb.vnc-more #vnc-more{background:var(--acc);color:#fff;border-color:var(--acc)}
+#vnc-wrap.vnc-kb .vnc-keys{position:absolute;left:0;right:0;bottom:var(--vnc-kbb,0px);z-index:5;background:rgba(0,0,0,.38);border-top:0;padding:4px 5px;gap:4px;scrollbar-width:none}
+#vnc-wrap.vnc-kb .vnc-keys::-webkit-scrollbar{display:none}
+#vnc-wrap.vnc-kb .vnc-keys button{min-height:34px;min-width:36px;padding:3px 9px;font-size:14px;background:rgba(16,16,16,.62);color:#fff;
+  border:1px solid rgba(255,255,255,.38);text-shadow:0 1px 1px #000}
+#vnc-wrap.vnc-kb .vnc-keys button.on{background:var(--acc);border-color:#fff}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -737,9 +755,11 @@ body.vnc-full #vnc-view,#vnc-wrap.vnc-fs #vnc-view{flex:1;height:auto;min-height
     <div class="vnc-bar">
       <button type="button" id="vnc-full" class="sec" data-i18n-t="Full screen" title="Full screen" aria-label="Full screen">⛶</button>
       <button type="button" id="vnc-kbd" class="sec" data-i18n-t="Keyboard" title="Keyboard" aria-label="Keyboard">⌨</button>
+      <button type="button" id="vnc-zfit" class="sec vnc-kbonly" data-i18n-t="Whole picture (1×)" title="Whole picture (1×)">⤢ <span data-i18n="Whole">Whole</span></button>
       <button type="button" id="vnc-mode" class="sec">🖱 <span id="vnc-mode-t"></span></button>
       <button type="button" id="vnc-z1" class="sec" hidden>1:1</button>
       <span class="grow mut" id="vnc-cs"></span>
+      <button type="button" id="vnc-more" class="sec vnc-kbonly" data-i18n-t="More" title="More" aria-label="More">…</button>
       <button type="button" id="vnc-disc" class="sec" data-i18n="Disconnect">Disconnect</button>
       <button type="button" id="vnc-x" class="sec vnc-x" data-i18n-t="Close" title="Close" aria-label="Close">×</button>
     </div>
@@ -772,7 +792,8 @@ initAppearance().then(() => { document.querySelectorAll("[data-i18n-t]").forEach
 
 VNC_PAGE_JS = r"""
 // 639zzzzzzzzzzzzb: Pi screen (VNC) - noVNC (window.MWRFB from /vnc/novnc.js) + own gestures, keyboard and clipboard
-const V = {s: null, rfb: null, Z: 1, tx: 0, ty: 0, mode: "direct", kbd: false, clip: "", ctrl: false, alt: false, cx: 0, cy: 0, poll: null};
+const V = {s: null, rfb: null, Z: 1, tx: 0, ty: 0, mode: "direct", kbd: false, clip: "", ctrl: false, alt: false, cx: 0, cy: 0, poll: null,
+  ux: 0.5, uy: 0.5, atx: 0, aty: 0, kbc: false, kbPad: 0, kbPrev: null, kbT: 0, kbFill: false};   // ux/uy: the Pi pointer (share of the picture); kbc: keyboard open on a touch device
 const KS = {esc: 0xff1b, tab: 0xff09, left: 0xff51, up: 0xff52, right: 0xff53, down: 0xff54, enter: 0xff0d, bksp: 0xff08, del: 0xffff,
   home: 0xff50, end: 0xff57, pgup: 0xff55, pgdn: 0xff56, ctrl: 0xffe3, alt: 0xffe9, shift: 0xffe1, meta: 0xffeb};
 const KEYMAP = {Escape: "esc", Tab: "tab", ArrowLeft: "left", ArrowUp: "up", ArrowRight: "right", ArrowDown: "down", Enter: "enter",
@@ -833,9 +854,10 @@ async function connect() {
   $("#vnc-wrap").hidden = false; $("#vnc-conn-row").hidden = true;
   const rfb = new RFB($("#vnc-screen"), url, {wsProtocols: ["binary"]});
   V.rfb = rfb; rfb.scaleViewport = true; rfb.resizeSession = false; rfb.focusOnClick = false; rfb.showDotCursor = false;
-  rfb.addEventListener("connect", () => { say(""); $("#vnc-cs").textContent = "● " + t("connected"); zoomTo(1); centerCur(); if (!V.kbd) rfb.focus({preventScroll: true}); });
+  rfb.addEventListener("connect", () => { say(""); $("#vnc-cs").textContent = "● " + t("connected"); zoomTo(1); centerCur(); if (!V.kbd) rfb.focus({preventScroll: true});
+    const c = canvas(); if (c && window.ResizeObserver) { if (V.ro) V.ro.disconnect(); V.ro = new ResizeObserver(() => { if (V.kbc) kbLayout(); }); V.ro.observe(c); } });  // noVNC scales the picture after a resize
   rfb.addEventListener("disconnect", e => { const clean = e.detail && e.detail.clean; V.rfb = null; $("#vnc-screen").textContent = "";
-    $("#vnc-cs").textContent = ""; leaveFull(); $("#vnc-wrap").hidden = true; say(clean ? t("Disconnected.") : "⚠ " + t("The connection was lost."), clean ? "" : "warn"); refresh(); });
+    $("#vnc-cs").textContent = ""; if (V.kbc) kbdOn(false); leaveFull(); $("#vnc-wrap").hidden = true; say(clean ? t("Disconnected.") : "⚠ " + t("The connection was lost."), clean ? "" : "warn"); refresh(); });
   rfb.addEventListener("clipboard", e => { V.clip = (e.detail && e.detail.text) || ""; });     // only kept in this page, never sent anywhere else
   rfb.addEventListener("credentialsrequired", () => { rfb.disconnect(); say("⚠ " + t("The VNC service asks for its own password. Switch VNC off and on again."), "warn"); });
   rfb.addEventListener("securityfailure", () => say("⚠ " + t("The VNC service refused the connection."), "bad"));
@@ -843,19 +865,47 @@ async function connect() {
 }
 function disconnect() { if (V.rfb) V.rfb.disconnect(); }
 // ---- zoom of the view (only here, the Pi does not notice) ----
-function applyZ() { const c = canvas(); if (!c) return; c.style.transform = V.Z === 1 ? "" : "translate(" + V.tx + "px," + V.ty + "px) scale(" + V.Z + ")"; $("#vnc-z1").hidden = V.Z === 1; }
+function applyZ() { const c = canvas(); if (!c) return; const no = V.Z === 1 && !V.tx && !V.ty;
+  c.style.transform = no ? "" : "translate(" + V.tx + "px," + V.ty + "px) scale(" + V.Z + ")"; V.atx = no ? 0 : V.tx; V.aty = no ? 0 : V.ty; $("#vnc-z1").hidden = V.Z === 1; }
 function clampT() { const c = canvas(); if (!c) return; const w = c.offsetWidth, h = c.offsetHeight;
+  if (V.kbc) {                                         // keyboard open: the whole view counts (not only the box of the picture), minus the key overlay
+    const r = c.getBoundingClientRect(), v = kbVis(), lx = r.left - V.atx, ly = r.top - V.aty, W = w * V.Z, H = h * V.Z;
+    V.tx = W <= v.r - v.l ? (v.l + v.r - W) / 2 - lx : Math.min(v.l - lx, Math.max(v.r - W - lx, V.tx));
+    V.ty = H <= v.b - v.t ? (v.t + v.b - H) / 2 - ly : Math.min(v.t - ly, Math.max(v.b - H - ly, V.ty)); return; }
   V.tx = Math.min(0, Math.max((1 - V.Z) * w, V.tx)); V.ty = Math.min(0, Math.max((1 - V.Z) * h, V.ty)); }
 function zoomAt(px, py, z) { const c = canvas(); if (!c) return; z = Math.max(1, Math.min(5, z)); const r = c.getBoundingClientRect();
   V.tx += (px - r.left) * (1 - z / V.Z); V.ty += (py - r.top) * (1 - z / V.Z); V.Z = z; clampT(); applyZ(); }
 function zoomTo(z) { V.Z = z; V.tx = V.ty = 0; applyZ(); }
+// ---- keyboard open on a phone / iPad: one thin bar, keys over the picture, the picture zooms and follows the pointer of the Pi ----
+function kbVis() { const r = viewRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom - (V.kbc ? V.kbPad : 0)}; }
+function kbZoom() { let z = NaN; try { z = parseFloat(localStorage.getItem("mw-vnc-kbzoom")); } catch (e) {}
+  V.kbFill = !(z >= 1 && z <= 5) && innerWidth > innerHeight;   // 21.12.2026 20:09: first time across = fill the width (instead of 2×)
+  return z >= 1 && z <= 5 ? z : 2; }
+function kbSave() { if (!V.kbc) return; try { localStorage.setItem("mw-vnc-kbzoom", String(Math.round(V.Z * 10) / 10)); } catch (e) {} }
+function syncCur() { const c = canvas(); if (V.mode !== "touchpad" || !c) return; const r = c.getBoundingClientRect();
+  V.cx = r.left + V.ux * r.width; V.cy = r.top + V.uy * r.height; paintCur(); }
+function kbFollow(center) {                            // the pointer of the Pi stays in the visible part (above keys and keyboard)
+  const c = canvas(); if (!V.kbc || !c) return; const r = c.getBoundingClientRect(), v = kbVis();
+  const x = r.left - V.atx + V.tx + V.ux * c.offsetWidth * V.Z, y = r.top - V.aty + V.ty + V.uy * c.offsetHeight * V.Z;
+  const mx = Math.min(60, (v.r - v.l) / 4), my = Math.min(40, (v.b - v.t) / 4); let dx = 0, dy = 0;
+  if (center) { dx = (v.l + v.r) / 2 - x; dy = (v.t + v.b) / 2 - y; }
+  else { if (x < v.l + mx) dx = v.l + mx - x; else if (x > v.r - mx) dx = v.r - mx - x;
+    if (y < v.t + my) dy = v.t + my - y; else if (y > v.b - my) dy = v.b - my - y; }
+  V.tx += dx; V.ty += dy; clampT(); applyZ(); syncCur(); }
+function kbLayout() { const w = $("#vnc-wrap"); if (!V.kbc) return;
+  w.style.setProperty("--vnc-kbb", Math.max(0, w.getBoundingClientRect().bottom - viewRect().bottom) + "px");
+  V.kbPad = $("#vnc-keys").offsetHeight || 0; const c = canvas();
+  if (V.kbFill && Date.now() < V.kbT && c && c.offsetWidth) V.Z = Math.max(1, Math.min(5, viewRect().width / c.offsetWidth));
+  kbFollow(Date.now() < V.kbT); }
 // ---- mouse to noVNC: synthetic events on its canvas (coordinates corrected for the zoom) ----
 function mev(type, x, y, buttons, button) { const c = canvas(); if (!c || !V.rfb) return; const r = c.getBoundingClientRect();
   const ev = new MouseEvent(type, {clientX: r.left + (x - r.left) / V.Z, clientY: r.top + (y - r.top) / V.Z, button: button || 0, buttons: buttons, bubbles: true, cancelable: true, view: window});
+  if (type !== "mouseup" && r.width && r.height) { V.ux = Math.max(0, Math.min(1, (x - r.left) / r.width)); V.uy = Math.max(0, Math.min(1, (y - r.top) / r.height)); }
   // noVNC catches the mouse after a press (a layer over the page, «noVNC_mouse_capture_elem») and lets it go only when that layer
   // sees the release - a release sent straight to the canvas would leave the layer lying over the page (touch and buttons dead)
   const cap = document.getElementById("noVNC_mouse_capture_elem");
-  if (type === "mouseup" && cap && cap.style.display !== "none" && document.captureElement === c) cap.dispatchEvent(ev); else c.dispatchEvent(ev); }
+  if (type === "mouseup" && cap && cap.style.display !== "none" && document.captureElement === c) cap.dispatchEvent(ev); else c.dispatchEvent(ev);
+  if (V.kbc && V.mode === "touchpad" && type === "mousemove") kbFollow(false); }
 function wev(x, y, dx, dy) { const c = canvas(); if (!c || !V.rfb) return; const r = c.getBoundingClientRect();
   c.dispatchEvent(new WheelEvent("wheel", {clientX: r.left + (x - r.left) / V.Z, clientY: r.top + (y - r.top) / V.Z, deltaX: dx, deltaY: dy, deltaMode: 0, bubbles: true, cancelable: true})); }
 function click(x, y, right) { mev("mousemove", x, y, 0); mev("mousedown", x, y, right ? 2 : 1, right ? 2 : 0); mev("mouseup", x, y, 0, right ? 2 : 0); }
@@ -865,7 +915,8 @@ function viewRect() { return $("#vnc-view").getBoundingClientRect(); }
 function centerCur() { const r = viewRect(); V.cx = r.left + r.width / 2; V.cy = r.top + r.height / 2; paintCur(); }
 function paintCur() { const cu = $("#vnc-cur"); cu.hidden = V.mode !== "touchpad" || !V.rfb; if (cu.hidden) return; const r = viewRect();
   const c = canvas(), cr = c ? c.getBoundingClientRect() : r;
-  V.cx = Math.max(Math.max(r.left, cr.left), Math.min(Math.min(r.right, cr.right) - 1, V.cx)); V.cy = Math.max(Math.max(r.top, cr.top), Math.min(Math.min(r.bottom, cr.bottom) - 1, V.cy));
+  V.cx = Math.max(Math.max(r.left, cr.left), Math.min(Math.min(r.right, cr.right) - 1, V.cx));
+  V.cy = Math.max(Math.max(r.top, cr.top), Math.min(Math.min(r.bottom - (V.kbc ? V.kbPad : 0), cr.bottom) - 1, V.cy));
   cu.style.left = (V.cx - r.left) + "px"; cu.style.top = (V.cy - r.top) + "px"; }
 function paintMode() { $("#vnc-mode-t").textContent = t(V.mode === "touchpad" ? "Touchpad" : "Direct"); paintCur(); }
 // ---- gestures: tap = left click, two fingers tap = right click, long press + move = drag, two fingers move = scroll, spread = zoom ----
@@ -895,7 +946,7 @@ function tMove(e) { e.preventDefault(); const p = pts(e);
     else if (T.kind === "scroll") { const [x, y] = at(m.x, m.y); wev(x, y, -(m.x - T.x) * 2, -(m.y - T.y) * 2); T.x = m.x; T.y = m.y; } } }
 function tEnd(e) { e.preventDefault(); const left = e.touches.length; clearTimeout(G.lp);
   if (left === 0) {
-    if (G.two) { if (!G.two.kind && G.max === 2 && Date.now() - G.two.t0 < 400) { const [x, y] = at(G.two.x, G.two.y); click(x, y, true); } }
+    if (G.two) { if (G.two.kind === "zoom") kbSave(); if (!G.two.kind && G.max === 2 && Date.now() - G.two.t0 < 400) { const [x, y] = at(G.two.x, G.two.y); click(x, y, true); } }
     else if (G.drag) { const [x, y] = at(G.lx, G.ly); mev("mouseup", x, y, 0, 0); }
     else if (!G.moved && Date.now() - G.t0 < 450) { const [x, y] = at(G.x0, G.y0); click(x, y, false); }
     G.n = 0; G.two = null; G.drag = false; G.max = 0; keepFocus(); return; }
@@ -908,8 +959,12 @@ function mouse(e) { if (e.pointerType === "touch" || e.sourceCapabilities && e.s
   mev(ty, e.clientX, e.clientY, e.buttons, e.button); }
 // ---- keyboard of the phone: a hidden field ----
 function kbdOn(on) { V.kbd = on; $("#vnc-keys").hidden = !on; $("#vnc-kbd").classList.toggle("on", on); const i = $("#vnc-in");
+  const w = $("#vnc-wrap"), cmp = on && matchMedia("(pointer:coarse)").matches;       // the PC keeps its two bars
+  if (cmp && !V.kbc) { V.kbPrev = {Z: V.Z, tx: V.tx, ty: V.ty}; V.kbc = true; w.classList.add("vnc-kb"); V.Z = kbZoom(); V.kbT = Date.now() + 1500; }
+  else if (!cmp && V.kbc) { kbSave(); V.kbc = false; V.kbPad = 0; w.classList.remove("vnc-kb", "vnc-more"); w.style.removeProperty("--vnc-kbb");
+    const p = V.kbPrev || {Z: 1, tx: 0, ty: 0}; V.Z = p.Z; V.tx = p.tx; V.ty = p.ty; applyZ(); }
   if (on) { i.value = SENT; if (matchMedia("(pointer:coarse)").matches) { i.focus({preventScroll: true}); try { i.setSelectionRange(2, 2); } catch (x) {} } }
-  else { i.blur(); if (V.rfb) V.rfb.focus({preventScroll: true}); } fitFull(); }
+  else { i.blur(); if (V.rfb) V.rfb.focus({preventScroll: true}); } fitFull(); if (!on) syncCur(); }
 function inBefore(e) { const ty = e.inputType || "";
   if (ty === "insertText" || ty === "insertReplacementText" || ty === "insertFromPaste" || ty === "insertCompositionText" && !e.isComposing) {
     const d = e.data || (e.dataTransfer && e.dataTransfer.getData("text")) || ""; if (!d) return; e.preventDefault(); typeText(d); }
@@ -942,12 +997,13 @@ async function copyFromPi() {
 // ---- full screen: the real one (iPad, PC) or the pseudo one (iPhone: everything except the Pi picture hidden) ----
 function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("vnc-full")); }
 function fitFull() { const vv = window.visualViewport; document.documentElement.style.setProperty("--vnc-h", vv ? vv.height + "px" : "100dvh");
-  if (document.body.classList.contains("vnc-full") && vv) $("#vnc-wrap").style.top = vv.offsetTop + "px"; else $("#vnc-wrap").style.top = ""; }
+  if ((document.body.classList.contains("vnc-full") || V.kbc) && vv) $("#vnc-wrap").style.top = vv.offsetTop + "px"; else $("#vnc-wrap").style.top = "";
+  kbLayout(); }
 function enterFull() { const w = $("#vnc-wrap"), rq = w.requestFullscreen || w.webkitRequestFullscreen;
   const pseudo = () => { document.body.classList.add("vnc-full"); window.scrollTo(0, 0); fitFull(); };
   if (rq && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) { try { const p = rq.call(w); if (p && p.catch) p.catch(pseudo); } catch (e) { pseudo(); } }
   else pseudo(); }
-function leaveFull() { document.body.classList.remove("vnc-full"); $("#vnc-wrap").style.top = "";
+function leaveFull() { document.body.classList.remove("vnc-full"); $("#vnc-wrap").style.top = ""; if (V.kbc) setTimeout(fitFull, 50);
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); }
 function fsChange() { $("#vnc-wrap").classList.toggle("vnc-fs", !!(document.fullscreenElement || document.webkitFullscreenElement)); $("#vnc-full").classList.toggle("on", isFull()); }
@@ -969,6 +1025,9 @@ function vncInit() {
   $("#vnc-full").onclick = () => isFull() ? leaveFull() : enterFull();
   $("#vnc-kbd").onclick = () => kbdOn(!V.kbd);
   $("#vnc-z1").onclick = () => zoomTo(1);
+  $("#vnc-zfit").onclick = () => { V.Z = 1; V.tx = V.ty = 0; clampT(); applyZ(); kbSave(); syncCur(); };
+  $("#vnc-more").onclick = () => { $("#vnc-wrap").classList.toggle("vnc-more"); fitFull(); };
+  document.querySelectorAll(".vnc-bar button").forEach(b => b.addEventListener("pointerdown", e => { if (V.kbc) e.preventDefault(); }));   // the phone keyboard stays open
   $("#vnc-mode").onclick = () => { V.mode = V.mode === "direct" ? "touchpad" : "direct"; try { localStorage.setItem("mw-vnc-mode", V.mode); } catch (e) {} if (V.mode === "touchpad") centerCur(); paintMode(); };
   document.querySelectorAll("#vnc-keys [data-k]").forEach(b => { b.addEventListener("pointerdown", e => e.preventDefault());   // keeps the phone keyboard open
     b.onclick = () => { const k = b.dataset.k;
@@ -990,7 +1049,7 @@ function vncInit() {
   i.addEventListener("blur", () => { if (V.kbd && !matchMedia("(pointer:coarse)").matches) return; });
   document.addEventListener("fullscreenchange", fsChange); document.addEventListener("webkitfullscreenchange", fsChange);
   if (window.visualViewport) { visualViewport.addEventListener("resize", fitFull); visualViewport.addEventListener("scroll", fitFull); }
-  window.addEventListener("resize", () => { if (V.Z !== 1) { clampT(); applyZ(); } paintCur(); });
+  window.addEventListener("resize", () => { if (V.kbc) { fitFull(); return; } if (V.Z !== 1) { clampT(); applyZ(); } paintCur(); });
   refresh(); V.poll = setInterval(() => { if (!document.hidden) refresh(); }, 3000);
   window.MWVNC = V;                                    // for the test (state only)
 }
@@ -1020,11 +1079,11 @@ if _VNC_DEV in WEB_PAGE and '"/vnc"]' not in WEB_PAGE:
 
 # ---- the manual: one paragraph at the end of «System & network» ---------------------------------------------------------------
 HELP_VNC = {
-    "de": '<p id="vnc-help"><b>🖥 Pi-Bildschirm (VNC) (Mehr → Werkzeuge oder Einstellungen → Entwickler, nur Administrator):</b> zeigt den Desktop des Pi im Browser und bedient ihn mit Finger, Maus und Tastatur. Schalter «VNC ein» (ab Werk aus): MoveEye startet einen eigenen VNC-Dienst (wayvnc unter Wayland, x11vnc unter X11) nur auf dem Pi selbst (127.0.0.1) – der Weg geht immer über MoveEye und dessen Anmeldung, kein Port ist offen. Braucht ein Web-Passwort; ein eigenes VNC-Passwort kann dazu (nur ein Hash wird gespeichert). Fehlt das Programm, installiert es ein Knopf (mit Rückfrage); läuft kein Desktop (Raspberry Pi OS Lite, Konsole), sagt die Seite, was zu tun ist. Ist der Pi-eigene VNC-Dienst (raspi-config) offen im Netz, kommt ein Hinweis – für MoveEye braucht es ihn nicht. <b>Bedienen:</b> Tippen = Linksklick, zwei Finger tippen = Rechtsklick, lange drücken und ziehen = Ziehen / Markieren, zwei Finger wischen = Scrollen, zwei Finger spreizen = Zoomen (1:1 zurück). «🖱 Direkt / Touchpad»: im Touchpad-Modus bewegt der Finger einen Zeiger (genauer auf dem iPhone). ⌨ öffnet die Tastatur mit Sondertasten (Esc, Tab, Ctrl, Alt, Pfeile, Enter, Ctrl+C, Ctrl+V). <b>Zwischenablage:</b> «📋 Einfügen» gibt den Text der Handy-Zwischenablage auf dem Pi ein, «📋 Vom Pi» kopiert die Zwischenablage des Pi aufs Handy (nur Text; geht das nicht – z. B. ohne https –, erscheint ein Feld zum Hineinkleben / Kopieren). ⛶ Vollbild (iPhone: alles ausser dem Pi-Bild verschwindet; als App auf dem Home-Bildschirm randlos), × beendet es. Im Protokoll steht, wer VNC ein- und ausschaltet und sich verbindet – nie ein Passwort, nie die Zwischenablage. Im Pi-Fenster gibt es das bewusst nicht (dort sitzt man schon am Pi). Anzeige: noVNC (MPL-2.0).</p>',
-    "en": '<p id="vnc-help"><b>🖥 Pi screen (VNC) (More → Tools or Settings → Developer, administrator only):</b> shows the desktop of the Pi in the browser and lets you use it with finger, mouse and keyboard. Switch «VNC on» (off by default): MoveEye starts its own VNC service (wayvnc under Wayland, x11vnc under X11) only on the Pi itself (127.0.0.1) – the way always goes through MoveEye and its login, no port is open. Needs a web password; an own VNC password can be added (only a hash is stored). If the program is missing, a button installs it (with a question); if no desktop runs (Raspberry Pi OS Lite, console), the page says what to do. If the Pi\'s own VNC service (raspi-config) is open in the network, a hint appears – MoveEye does not need it. <b>Use:</b> tap = left click, tap with two fingers = right click, long press and drag = drag / select, swipe with two fingers = scroll, spread two fingers = zoom (1:1 back). «🖱 Direct / Touchpad»: in touchpad mode the finger moves a pointer (more precise on the iPhone). ⌨ opens the keyboard with special keys (Esc, Tab, Ctrl, Alt, arrows, Enter, Ctrl+C, Ctrl+V). <b>Clipboard:</b> «📋 Paste» types the text of the phone\'s clipboard on the Pi, «📋 From the Pi» copies the Pi\'s clipboard to the phone (text only; if that is not possible – e.g. without https – a field to paste into / copy from appears). ⛶ full screen (iPhone: everything except the Pi picture disappears; borderless as an app on the home screen), × ends it. The log shows who switches VNC on and off and connects – never a password, never the clipboard. The Pi window has none of this on purpose (there you already sit at the Pi). Viewer: noVNC (MPL-2.0).</p>',
-    "fr": '<p id="vnc-help"><b>🖥 Écran du Pi (VNC) (Plus → Outils ou Réglages → Développeur, administrateur seulement) :</b> montre le bureau du Pi dans le navigateur et permet de l’utiliser au doigt, à la souris et au clavier. Interrupteur «VNC activé» (désactivé par défaut) : MoveEye démarre son propre service VNC (wayvnc sous Wayland, x11vnc sous X11) seulement sur le Pi lui-même (127.0.0.1) – le chemin passe toujours par MoveEye et sa connexion, aucun port n’est ouvert. Nécessite un mot de passe web ; un mot de passe VNC propre peut s’y ajouter (seul un hachage est enregistré). Si le programme manque, un bouton l’installe (avec confirmation) ; si aucun bureau ne tourne (Raspberry Pi OS Lite, console), la page dit quoi faire. Si le service VNC propre du Pi (raspi-config) est ouvert dans le réseau, un avis apparaît – MoveEye n’en a pas besoin. <b>Utilisation :</b> toucher = clic gauche, toucher à deux doigts = clic droit, appui long et glisser = glisser / sélectionner, glisser à deux doigts = défiler, écarter deux doigts = zoomer (1:1 pour revenir). «🖱 Direct / Pavé tactile» : en mode pavé tactile, le doigt déplace un pointeur (plus précis sur l’iPhone). ⌨ ouvre le clavier avec des touches spéciales (Échap, Tab, Ctrl, Alt, flèches, Entrée, Ctrl+C, Ctrl+V). <b>Presse-papiers :</b> «📋 Coller» tape le texte du presse-papiers du portable sur le Pi, «📋 Du Pi» copie le presse-papiers du Pi sur le portable (texte seulement ; si ce n’est pas possible – p. ex. sans https –, un champ pour coller / copier apparaît). ⛶ plein écran (iPhone : tout sauf l’image du Pi disparaît ; sans bord comme app sur l’écran d’accueil), × le termine. Le journal indique qui active et désactive VNC et se connecte – jamais un mot de passe, jamais le presse-papiers. La fenêtre sur le Pi n’a volontairement pas cela (on est déjà devant le Pi). Affichage : noVNC (MPL-2.0).</p>',
-    "it": '<p id="vnc-help"><b>🖥 Schermo del Pi (VNC) (Altro → Strumenti o Impostazioni → Sviluppatore, solo amministratore):</b> mostra il desktop del Pi nel browser e permette di usarlo con dito, mouse e tastiera. Interruttore «VNC attivo» (disattivato di fabbrica): MoveEye avvia un proprio servizio VNC (wayvnc con Wayland, x11vnc con X11) solo sul Pi stesso (127.0.0.1) – la via passa sempre da MoveEye e dal suo accesso, nessuna porta è aperta. Serve una password web; si può aggiungere una propria password VNC (si salva solo un hash). Se il programma manca, un pulsante lo installa (con conferma); se non gira nessun desktop (Raspberry Pi OS Lite, console), la pagina dice cosa fare. Se il servizio VNC proprio del Pi (raspi-config) è aperto nella rete, appare un avviso – a MoveEye non serve. <b>Uso:</b> toccare = clic sinistro, toccare con due dita = clic destro, premere a lungo e trascinare = trascinare / selezionare, scorrere con due dita = scorrere, allargare due dita = zoom (1:1 per tornare). «🖱 Diretto / Touchpad»: in modalità touchpad il dito muove un puntatore (più preciso sull’iPhone). ⌨ apre la tastiera con tasti speciali (Esc, Tab, Ctrl, Alt, frecce, Invio, Ctrl+C, Ctrl+V). <b>Appunti:</b> «📋 Incolla» digita sul Pi il testo degli appunti del telefono, «📋 Dal Pi» copia gli appunti del Pi sul telefono (solo testo; se non è possibile – p. es. senza https – appare un campo per incollare / copiare). ⛶ schermo intero (iPhone: tutto tranne l’immagine del Pi scompare; senza bordi come app sulla schermata Home), × lo termina. Il registro mostra chi attiva e disattiva VNC e si collega – mai una password, mai gli appunti. La finestra sul Pi di proposito non ha questo (lì si è già davanti al Pi). Visualizzazione: noVNC (MPL-2.0).</p>',
-    "rm": '<p id="vnc-help"><b>🖥 Visur dal Pi (VNC) (Dapli → Utensils u Parameters → Sviluppader, mo administratur):</b> mussa il desktop dal Pi en il navigatur e lascha duvrar el cun il det, la mieur e la tastatura. Cuntact «VNC activà» (da fabrica deactivà): MoveEye avia in agen servetsch VNC (wayvnc sut Wayland, x11vnc sut X11) mo sin il Pi sez (127.0.0.1) – la via va adina tras MoveEye e ses login, nagin port è avert. Dovra in pled-clav web; in agen pled-clav VNC po vegnir tiers (mo in hash vegn memorisà). Sch’il program manca, l’installescha in buttun (cun dumonda); sche nagin desktop na lavura (Raspberry Pi OS Lite, consola), di la pagina tge far. Sch’il servetsch VNC dal Pi (raspi-config) è avert en la rait, cumpara in avis – MoveEye na dovra betg el. <b>Duvrar:</b> tutgar = clic sanester, tutgar cun dus dets = clic dretg, smatgar ditg e trair = trair / marcar, stritgar cun dus dets = rullar, derasar dus dets = zoom (1:1 enavos). «🖱 Direct / Touchpad»: en il modus touchpad mova il det in mussader (pli exact sin l’iPhone). ⌨ avra la tastatura cun tastas spezialas (Esc, Tab, Ctrl, Alt, frizzas, Enter, Ctrl+C, Ctrl+V). <b>Memoria intermediara:</b> «📋 Encollar» tippa il text da la memoria intermediara dal telefonin sin il Pi, «📋 Dal Pi» copiescha la memoria intermediara dal Pi sin il telefonin (mo text; sch’quai na va betg – p. ex. senza https –, cumpara in champ per encollar / copiar). ⛶ visur entir (iPhone: tut auter ch’il maletg dal Pi svanescha; senza ur sco app sin il visur da partenza), × al terminescha. En il protocol stat tgi che activescha e deactivescha VNC e sa collia – mai in pled-clav, mai la memoria intermediara. La fanestra sin il Pi n’ha apposta betg quai (là è ins gia tar il Pi). Visualisaziun: noVNC (MPL-2.0).</p>',
+    "de": '<p id="vnc-help"><b>🖥 Pi-Bildschirm (VNC) (Mehr → Werkzeuge oder Einstellungen → Entwickler, nur Administrator):</b> zeigt den Desktop des Pi im Browser und bedient ihn mit Finger, Maus und Tastatur. Schalter «VNC ein» (ab Werk aus): MoveEye startet einen eigenen VNC-Dienst (wayvnc unter Wayland, x11vnc unter X11) nur auf dem Pi selbst (127.0.0.1) – der Weg geht immer über MoveEye und dessen Anmeldung, kein Port ist offen. Braucht ein Web-Passwort; ein eigenes VNC-Passwort kann dazu (nur ein Hash wird gespeichert). Fehlt das Programm, installiert es ein Knopf (mit Rückfrage); läuft kein Desktop (Raspberry Pi OS Lite, Konsole), sagt die Seite, was zu tun ist. Ist der Pi-eigene VNC-Dienst (raspi-config) offen im Netz, kommt ein Hinweis – für MoveEye braucht es ihn nicht. <b>Bedienen:</b> Tippen = Linksklick, zwei Finger tippen = Rechtsklick, lange drücken und ziehen = Ziehen / Markieren, zwei Finger wischen = Scrollen, zwei Finger spreizen = Zoomen (1:1 zurück). «🖱 Direkt / Touchpad»: im Touchpad-Modus bewegt der Finger einen Zeiger (genauer auf dem iPhone). ⌨ öffnet die Tastatur mit Sondertasten (Esc, Tab, Ctrl, Alt, Pfeile, Enter, Ctrl+C, Ctrl+V). Ist die Tastatur auf Handy oder iPad offen, werden die Leisten zu einer schmalen Zeile (⌨, «⤢ Ganz» = ganzes Bild 1×, «…» für Vollbild und Direkt / Touchpad, Trennen, ×), die Sondertasten liegen halbdurchsichtig über dem unteren Bildrand, und das Bild zoomt auf die Stelle des Zeigers und folgt ihm (beim ersten Mal 2×, danach die zuletzt gewählte Stufe – pro Gerät gemerkt, ändern mit zwei Fingern, höchstens 5×). Tastatur zu = Ansicht wie vorher. <b>Zwischenablage:</b> «📋 Einfügen» gibt den Text der Handy-Zwischenablage auf dem Pi ein, «📋 Vom Pi» kopiert die Zwischenablage des Pi aufs Handy (nur Text; geht das nicht – z. B. ohne https –, erscheint ein Feld zum Hineinkleben / Kopieren). ⛶ Vollbild (iPhone: alles ausser dem Pi-Bild verschwindet; als App auf dem Home-Bildschirm randlos), × beendet es. Im Protokoll steht, wer VNC ein- und ausschaltet und sich verbindet – nie ein Passwort, nie die Zwischenablage. Im Pi-Fenster gibt es das bewusst nicht (dort sitzt man schon am Pi). Anzeige: noVNC (MPL-2.0).</p>',
+    "en": '<p id="vnc-help"><b>🖥 Pi screen (VNC) (More → Tools or Settings → Developer, administrator only):</b> shows the desktop of the Pi in the browser and lets you use it with finger, mouse and keyboard. Switch «VNC on» (off by default): MoveEye starts its own VNC service (wayvnc under Wayland, x11vnc under X11) only on the Pi itself (127.0.0.1) – the way always goes through MoveEye and its login, no port is open. Needs a web password; an own VNC password can be added (only a hash is stored). If the program is missing, a button installs it (with a question); if no desktop runs (Raspberry Pi OS Lite, console), the page says what to do. If the Pi\'s own VNC service (raspi-config) is open in the network, a hint appears – MoveEye does not need it. <b>Use:</b> tap = left click, tap with two fingers = right click, long press and drag = drag / select, swipe with two fingers = scroll, spread two fingers = zoom (1:1 back). «🖱 Direct / Touchpad»: in touchpad mode the finger moves a pointer (more precise on the iPhone). ⌨ opens the keyboard with special keys (Esc, Tab, Ctrl, Alt, arrows, Enter, Ctrl+C, Ctrl+V). While the keyboard is open on a phone or iPad, the bars become one thin line (⌨, «⤢ Whole» = whole picture 1×, «…» for full screen and Direct / Touchpad, Disconnect, ×), the special keys lie half-transparent over the bottom edge of the picture, and the picture zooms to the place of the pointer and follows it (2× the first time, then the last level chosen – remembered per device, change it with two fingers, at most 5×). Keyboard closed = the view as before. <b>Clipboard:</b> «📋 Paste» types the text of the phone\'s clipboard on the Pi, «📋 From the Pi» copies the Pi\'s clipboard to the phone (text only; if that is not possible – e.g. without https – a field to paste into / copy from appears). ⛶ full screen (iPhone: everything except the Pi picture disappears; borderless as an app on the home screen), × ends it. The log shows who switches VNC on and off and connects – never a password, never the clipboard. The Pi window has none of this on purpose (there you already sit at the Pi). Viewer: noVNC (MPL-2.0).</p>',
+    "fr": '<p id="vnc-help"><b>🖥 Écran du Pi (VNC) (Plus → Outils ou Réglages → Développeur, administrateur seulement) :</b> montre le bureau du Pi dans le navigateur et permet de l’utiliser au doigt, à la souris et au clavier. Interrupteur «VNC activé» (désactivé par défaut) : MoveEye démarre son propre service VNC (wayvnc sous Wayland, x11vnc sous X11) seulement sur le Pi lui-même (127.0.0.1) – le chemin passe toujours par MoveEye et sa connexion, aucun port n’est ouvert. Nécessite un mot de passe web ; un mot de passe VNC propre peut s’y ajouter (seul un hachage est enregistré). Si le programme manque, un bouton l’installe (avec confirmation) ; si aucun bureau ne tourne (Raspberry Pi OS Lite, console), la page dit quoi faire. Si le service VNC propre du Pi (raspi-config) est ouvert dans le réseau, un avis apparaît – MoveEye n’en a pas besoin. <b>Utilisation :</b> toucher = clic gauche, toucher à deux doigts = clic droit, appui long et glisser = glisser / sélectionner, glisser à deux doigts = défiler, écarter deux doigts = zoomer (1:1 pour revenir). «🖱 Direct / Pavé tactile» : en mode pavé tactile, le doigt déplace un pointeur (plus précis sur l’iPhone). ⌨ ouvre le clavier avec des touches spéciales (Échap, Tab, Ctrl, Alt, flèches, Entrée, Ctrl+C, Ctrl+V). Quand le clavier est ouvert sur le portable ou l’iPad, les barres deviennent une seule ligne étroite (⌨, «⤢ Tout» = image entière 1×, «…» pour le plein écran et Direct / Pavé tactile, Déconnecter, ×), les touches spéciales sont semi-transparentes sur le bord inférieur de l’image, et l’image zoome sur l’endroit du pointeur et le suit (2× la première fois, ensuite le dernier niveau choisi – mémorisé par appareil, à changer avec deux doigts, au plus 5×). Clavier fermé = la vue d’avant. <b>Presse-papiers :</b> «📋 Coller» tape le texte du presse-papiers du portable sur le Pi, «📋 Du Pi» copie le presse-papiers du Pi sur le portable (texte seulement ; si ce n’est pas possible – p. ex. sans https –, un champ pour coller / copier apparaît). ⛶ plein écran (iPhone : tout sauf l’image du Pi disparaît ; sans bord comme app sur l’écran d’accueil), × le termine. Le journal indique qui active et désactive VNC et se connecte – jamais un mot de passe, jamais le presse-papiers. La fenêtre sur le Pi n’a volontairement pas cela (on est déjà devant le Pi). Affichage : noVNC (MPL-2.0).</p>',
+    "it": '<p id="vnc-help"><b>🖥 Schermo del Pi (VNC) (Altro → Strumenti o Impostazioni → Sviluppatore, solo amministratore):</b> mostra il desktop del Pi nel browser e permette di usarlo con dito, mouse e tastiera. Interruttore «VNC attivo» (disattivato di fabbrica): MoveEye avvia un proprio servizio VNC (wayvnc con Wayland, x11vnc con X11) solo sul Pi stesso (127.0.0.1) – la via passa sempre da MoveEye e dal suo accesso, nessuna porta è aperta. Serve una password web; si può aggiungere una propria password VNC (si salva solo un hash). Se il programma manca, un pulsante lo installa (con conferma); se non gira nessun desktop (Raspberry Pi OS Lite, console), la pagina dice cosa fare. Se il servizio VNC proprio del Pi (raspi-config) è aperto nella rete, appare un avviso – a MoveEye non serve. <b>Uso:</b> toccare = clic sinistro, toccare con due dita = clic destro, premere a lungo e trascinare = trascinare / selezionare, scorrere con due dita = scorrere, allargare due dita = zoom (1:1 per tornare). «🖱 Diretto / Touchpad»: in modalità touchpad il dito muove un puntatore (più preciso sull’iPhone). ⌨ apre la tastiera con tasti speciali (Esc, Tab, Ctrl, Alt, frecce, Invio, Ctrl+C, Ctrl+V). Con la tastiera aperta su telefono o iPad, le barre diventano una sola riga sottile (⌨, «⤢ Tutto» = immagine intera 1×, «…» per lo schermo intero e Diretto / Touchpad, Scollegare, ×), i tasti speciali stanno semitrasparenti sul bordo inferiore dell’immagine, e l’immagine si ingrandisce sul punto del puntatore e lo segue (2× la prima volta, poi l’ultimo livello scelto – memorizzato per dispositivo, da cambiare con due dita, al massimo 5×). Tastiera chiusa = la vista di prima. <b>Appunti:</b> «📋 Incolla» digita sul Pi il testo degli appunti del telefono, «📋 Dal Pi» copia gli appunti del Pi sul telefono (solo testo; se non è possibile – p. es. senza https – appare un campo per incollare / copiare). ⛶ schermo intero (iPhone: tutto tranne l’immagine del Pi scompare; senza bordi come app sulla schermata Home), × lo termina. Il registro mostra chi attiva e disattiva VNC e si collega – mai una password, mai gli appunti. La finestra sul Pi di proposito non ha questo (lì si è già davanti al Pi). Visualizzazione: noVNC (MPL-2.0).</p>',
+    "rm": '<p id="vnc-help"><b>🖥 Visur dal Pi (VNC) (Dapli → Utensils u Parameters → Sviluppader, mo administratur):</b> mussa il desktop dal Pi en il navigatur e lascha duvrar el cun il det, la mieur e la tastatura. Cuntact «VNC activà» (da fabrica deactivà): MoveEye avia in agen servetsch VNC (wayvnc sut Wayland, x11vnc sut X11) mo sin il Pi sez (127.0.0.1) – la via va adina tras MoveEye e ses login, nagin port è avert. Dovra in pled-clav web; in agen pled-clav VNC po vegnir tiers (mo in hash vegn memorisà). Sch’il program manca, l’installescha in buttun (cun dumonda); sche nagin desktop na lavura (Raspberry Pi OS Lite, consola), di la pagina tge far. Sch’il servetsch VNC dal Pi (raspi-config) è avert en la rait, cumpara in avis – MoveEye na dovra betg el. <b>Duvrar:</b> tutgar = clic sanester, tutgar cun dus dets = clic dretg, smatgar ditg e trair = trair / marcar, stritgar cun dus dets = rullar, derasar dus dets = zoom (1:1 enavos). «🖱 Direct / Touchpad»: en il modus touchpad mova il det in mussader (pli exact sin l’iPhone). ⌨ avra la tastatura cun tastas spezialas (Esc, Tab, Ctrl, Alt, frizzas, Enter, Ctrl+C, Ctrl+V). Sche la tastatura è averta sin il telefonin u l’iPad, daventan las strivlas ina suletta lingia stretga (⌨, «⤢ Tut» = maletg entir 1×, «…» per il visur entir e Direct / Touchpad, Separar, ×), las tastas spezialas èn mez transparentas sur l’ur sut dal maletg, ed il maletg zooma sin il lieu dal mussader e suonda el (2× l’emprima giada, lura il davos stgalim tschernì – memorisà per apparat, midar cun dus dets, maximalmain 5×). Tastatura serrada = la vista sco avant. <b>Memoria intermediara:</b> «📋 Encollar» tippa il text da la memoria intermediara dal telefonin sin il Pi, «📋 Dal Pi» copiescha la memoria intermediara dal Pi sin il telefonin (mo text; sch’quai na va betg – p. ex. senza https –, cumpara in champ per encollar / copiar). ⛶ visur entir (iPhone: tut auter ch’il maletg dal Pi svanescha; senza ur sco app sin il visur da partenza), × al terminescha. En il protocol stat tgi che activescha e deactivescha VNC e sa collia – mai in pled-clav, mai la memoria intermediara. La fanestra sin il Pi n’ha apposta betg quai (là è ins gia tar il Pi). Visualisaziun: noVNC (MPL-2.0).</p>',
 }
 
 
@@ -1098,6 +1157,9 @@ _HX_VNC = {
     "Close": ("Schliessen", "Fermer", "Chiudi", "Serrar"),
     "Direct": ("Direkt", "Direct", "Diretto", "Direct"),
     "Touchpad": ("Touchpad", "Pavé tactile", "Touchpad", "Touchpad"),
+    "Whole": ("Ganz", "Tout", "Tutto", "Tut"),
+    "Whole picture (1×)": ("Ganzes Bild (1×)", "Image entière (1×)", "Immagine intera (1×)", "Maletg entir (1×)"),
+    "More": ("Mehr", "Plus", "Altro", "Dapli"),
     "Paste": ("Einfügen", "Coller", "Incolla", "Encollar"),
     "From the Pi": ("Vom Pi", "Du Pi", "Dal Pi", "Dal Pi"),
     "Type it on the Pi": ("Auf dem Pi eingeben", "Taper sur le Pi", "Digitare sul Pi", "Tippar sin il Pi"),
@@ -1180,6 +1242,7 @@ def vnc_selftest():
     assert 'id="vnc-help"' in HELP_PAGE, "VNC: manual"
     pg = vnc_page()
     assert 'id="vnc-x"' in pg and "vnc-full" in pg and 'data-k="paste"' in pg and 'data-k="fromPi"' in pg, "VNC: page with ×, full screen, clipboard"
+    assert 'id="vnc-zfit"' in pg and 'id="vnc-more"' in pg and "mw-vnc-kbzoom" in pg and "mw-vnc-kbzoom" in WEB_UI_LOCAL, "VNC: keyboard bar (one line, zoom remembered per device)"
 
 
 SELFTEST_EXTRA.append(("Pi screen (VNC): rights, frames, service command, page (639zzzzzzzzzzzzb)", vnc_selftest))

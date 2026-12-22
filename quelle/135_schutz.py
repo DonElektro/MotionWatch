@@ -162,8 +162,8 @@ def _protect_status(L):
         for x in h["items"]:
             if x["level"] == "bad":
                 items.append({"id": "h_" + str(x["id"]), "ok": False, "text": x["title"] + ": " + x["text"], "fix": ""})
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("protect.health", _qe)
     if not CFG.get("notify_on"):
         items.append({"id": "push", "ok": False, "text": T("Push messages are off"), "fix": "push"})
     if lv == "full" or CFG.get("protect_level") == "full":
@@ -297,8 +297,8 @@ def protect_pin_check(pin, source="web"):
             try:
                 if w is not None:
                     w.notifier.tamper(tr("Somebody tries to disarm with a wrong PIN"), w.frame_out)
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("protect.pin_push", _qe)
             siren_alarm("tamper")
         return False, "wrong PIN"
     PROTECT["pin_fails"] = []

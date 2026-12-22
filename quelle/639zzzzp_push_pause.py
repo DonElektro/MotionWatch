@@ -361,8 +361,8 @@ def _pp_count(scope, ev):
         PP["logt"][scope] = t
         try:
             save_settings()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("push.pause_save", _qe)
 
 
 _pp_dispatch_before = Notifier._dispatch
@@ -377,8 +377,8 @@ def _pp_dispatch(self, p, jpg, fname):
         STATE["notify_status"] = "paused (push pause)"
         try:
             msglog_add(self._title(p), push_with_map(self._text(p), p, " · "), ev, jpg, "none", "🔕 Pause")
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("push.pause_msglog", _qe)
         _pp_log(f"No push message (push pause): {ev}")
         return None
     _PP_TL.exempt = ex

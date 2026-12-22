@@ -5,6 +5,7 @@
 #@ Startet: –
 #@ Tests: werkzeuge/bauen_test.gd, fertig_selftest
 #@ Entscheide: auf der Bastel- / Werkstatt-Seite sieht jeder, dass es MoveEye fixfertig gibt; derselbe Hinweis im Pi-Fenster (Besitzer 01.11.2026)
+#@   5.18.0: im Fenster legt sich der Hinweis nicht mehr über spätere Knöpfe – nach dem Aufbau (after_idle) alle Knöpfe 3 pro Zeile, Hinweis zuletzt
 # ----------------------------------------------------------------------------
 # Wunsch Besitzer (01.11.2026): auf der Bastel- bzw. Werkstatt-Seite soll jeder sehen, dass man MoveEye auch fixfertig kaufen kann.
 #   * Eine Quelle: simulator3d/ui_gemeinsam.json «fertig» (kind, emoji, draw, standard, texts {hint, button, topic, price,
@@ -68,6 +69,19 @@ if GUI_OK and FERTIG.get("texts"):                    # the window: the same hin
                  font=("DejaVu Sans", 9), wraplength=480, justify="left", anchor="w").pack(side="left", fill="x", expand=True, padx=8, pady=6)
         self._fbtn(row, fertig_text("button", fl), lambda: self._feedback("order", FERTIG.get("standard", ""))).pack(side="right", padx=8, pady=6)
         self._fk_more_row = row
+
+        def bottom():                                  # 5.18.0: later parts add their buttons after this one (639zzc, 639zze, Morse,
+            try:                                       # Radio, Blinki, Claude …) and landed on the row of the hint - the hint goes last
+                if not row.winfo_exists():
+                    return
+                # the buttons again 3 per row in their order (later parts put some one under the other in column 0), the hint below
+                bs = sorted([w for w in f.grid_slaves() if w is not row], key=lambda w: (int(w.grid_info().get("row", 0)), int(w.grid_info().get("column", 0))))
+                for i, w in enumerate(bs):
+                    w.grid_configure(row=i // 3, column=i % 3)
+                row.grid_configure(row=(len(bs) + 2) // 3)
+            except Exception:
+                pass
+        f.after_idle(bottom)
         return f
 
     # wraps: App._tk_more_bar (572, after 639w «Bauen»)

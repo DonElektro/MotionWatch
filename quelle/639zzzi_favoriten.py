@@ -287,7 +287,15 @@ FAV_JS = r"""<script>
   }
   function find(k) { for (const g of catalog()) for (const x of g.items) if (x.k === k) return x;
     // 06.12.2026 (menu rebuild): a row that became a shortcut «→ …» has the id «@<old id>» (log, #pr-wt, sec:Recording) - old favourites find it
-    const m = /^row:(\w+):([^@].*)$/.exec(k); return m ? find("row:" + m[1] + ":@" + m[2]) : null; }
+    const m = /^row:(\w+):([^@].*)$/.exec(k); const r = m ? find("row:" + m[1] + ":@" + m[2]) : null; if (r) return r;
+    // 5.18.0 (owner 21.12.2026): the shortcuts in Schutz › «Schutz-Werkzeuge» are gone - an old favourite opens the main place
+    const mv = MOVED[k]; if (!mv) return null;          // (an old «row:protect:#pr-wt» comes here as «…:@#pr-wt», see above)
+    if (typeof mv === "string") { const y = find(mv); if (y) return Object.assign({}, y, {k}); }
+    const z = typeof mv === "string" ? MOVED[mv] : mv; if (!z) return null;
+    return {k, i: z[0], l: ((window.MS_TX && (MS_TX[L()] || {})[z[1]]) || tt(z[1])).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, ""), h: z[2]}; }
+  const MOVED = {"row:protect:@#pr-wt": "row:settings:#wt-card", "row:protect:#sk-v-where": ["🕐", "Time, place, temperature", "/settings#s=sec%3ASetup"],
+                 "row:protect:@#pl-card": ["📍", "Set up the place", "/place"], "row:protect:#hcard": ["🩺", "🩺 Self-check", "/settings?health=1"],
+                 "row:settings:#wt-card": ["🚶", "Walk test", "/settings#s=%23wt-card"]};
   // ---- protection: the same calls as the tab Schutz; «Off» with a PIN asks for it -------------------------------------------
   async function prLevel(k) {
     const P = (window.__lastState || {}).protect || {};

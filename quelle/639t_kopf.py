@@ -7,6 +7,7 @@
 #@ Entscheide: ein gemeinsamer Kopf, überall gleiche Knöpfe in fester Reihenfolge (Besitzer 01.11.2026); Häkchen-Listen zweispaltig breit,
 #@   einspaltig am Handy (01.11.2026)
 #@   5.1.0 (Besitzer 16.12.2026, Codewort): Pi-Fenster ☰ ohne «⚙ Einstellungen (Ctrl+B)» (Ctrl+B bleibt); #btn-side weg
+#@   5.18.0: Liste KOPF_GEN_HOOKS – weitere Zeilen unter ☰ «Allgemein» im Fenster (✨ Stil, 639zzzzzzzzzzzzzy)
 # Besitzer (01.11.2026, Screenshot): «oben rechts im Kopf stehen je nach Reiter andere Knöpfe in anderer Reihenfolge» -> Entscheid: ein
 # gemeinsamer Kopf, überall gleich. Die Liste der Knöpfe steht in simulator3d/ui_gemeinsam.json («kopf», eingebettet als UI_GEMEINSAM, 639p):
 #   ? Hilfe (Rundgang der Seite 516, sonst die Anleitung) · 🔔 Ton (Alarmton 510) · ↻ zuerst Live, dann neu laden (510, jetzt immer da)
@@ -37,6 +38,7 @@ KOPF_CHIPS = {
     "b-relay": ("🔌", "other"), "b-health": ("🩺", "other"), "b-update": ("⬆", "other"),
 }
 KOPF_CHIP_ALIAS = {"b_objects": "b-obj", "b_patrol": "b-pat", "b_relays": "b-relay"}   # Pi window keys that differ
+KOPF_GEN_HOOKS = []   # 5.18.0: fn(app) -> (symbol, text, command) - one more row under «Allgemein» of ☰ in the window (list, not a wrapper)
 KOPF_PANELS = {      # the cards / panels (☰ «Bereiche», ◫ Ansicht → Karten, Pi window «Panels»)
     "controls": "🎮", "simctl": "🧪", "sidebar": "⚙", "protect": "⛺", "tune": "🎯", "health": "🩺", "system": "🖥", "log": "📜",
     "wifi": "📶", "source": "🎞", "schedule": "🗓", "relayset": "🔌", "report": "🌙", "guest": "👋", "batt": "🔋", "walktest": "🚶",
@@ -543,6 +545,11 @@ def _kopf_view_menu(self, x=None, y=None):
         page.append(("◫", tr("View of the live page …"), self._tkv_dialog))
     h3(mn["page"]); rows(page)
     gen = [("◐", tr("Light / dark / red light"), self.toggle_theme), ("◉", tr("Show all"), self.show_all)]
+    for h_ in KOPF_GEN_HOOKS:                                   # 5.18.0: later parts add rows here (e.g. ✨ Stil, 639zzzzzzzzzzzzzy)
+        try:
+            gen.append(h_(self))
+        except Exception as e_:
+            print("KOPF_GEN_HOOKS:", e_)
     if callable(getattr(self, "_rest_row", None)):              # 639zzzzzzzzzzr: 😴 Ruhemodus / 👁 Wieder überwachen
         try:
             gen.append(self._rest_row())

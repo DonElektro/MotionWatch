@@ -184,8 +184,8 @@ def clock_guard_loop():
                     if o is not None:
                         try:
                             _shift_times(o, d, ref)
-                        except Exception:
-                            pass
+                        except Exception as _qe:
+                            log_quiet("clock.shift_times", _qe)
                 log_event("sys", f"System clock jumped {d:+.0f} s - running timers adjusted")
             w0, m0 = w, m
         except Exception:

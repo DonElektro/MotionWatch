@@ -55,8 +55,8 @@ def msglog_add(title, text, ev, jpg=None, status="sent", where=""):
                         with open(os.path.join(d, it["id"] + ".jpg"), "wb") as f:
                             f.write(buf.tobytes())
                         it["img"] = True
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("push.msglog_img", _qe)
         with MSGLOG["lock"]:
             items = _msglog_load()
             items.append(it)

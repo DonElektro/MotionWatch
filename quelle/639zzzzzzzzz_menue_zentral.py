@@ -55,7 +55,8 @@ for _s in ("Buttons", "Guide", "Morse & radio", "Remote access"):
         SECTIONS.append(_s)
 SIMPLE_SECTIONS.update({"Buttons"})
 MENU_TITLES.update({"Buttons": "Buttons", "Guide": "Guide"})
-SECTIONS_ON_SIM_PAGE = ()                                  # 06.12.2026 (owner): the section «Simulator» also under Einstellungen › Zusatzgeräte
+SECTIONS_ON_SIM_PAGE = ("Simulator",)                      # 21.12.2026 (owner, Fragebogen Runde 6 «In den Reiter Sim»): only on the page Simulator
+                                                           # (06.12. – 21.12.2026 it was also under Einstellungen › Zusatzgeräte)
 TK_SUB_ICONS.update({"Buttons": "◉", "Guide": "?", "Morse & radio": "≋", "Remote access": "⇄"})
 _MZ_TK = {"lightsound": (("Buttons", "Charge LED"), ("Morse & radio", None)), "sys": (("Guide", "Device & help"),), "net": (("Remote access", None),)}
 for _g in TK_GROUPS:                                       # the window: the new sections in its groups (the window follows later, task «menue-fenster»)
@@ -72,7 +73,6 @@ _MZ_GRP = (
      '{sec: "Status LED", title: "Status LED & buttons", ic: "🔴"}, {sec: "Buttons", title: "Buttons", ic: "🔘"}, {sec: "Morse & radio", title: "Morse & radio", ic: "📡"}, '),
     ('{sec: "Device & help", title: "Device & help", ic: "🧭"}, ', '{sec: "Device & help", title: "Device & help", ic: "🧭"}, {sec: "Guide", title: "Guide", ic: "🧑‍🏫"}, '),
     ('{card: "wifi", sec: "Wi-Fi / hotspot", ic: "📶"}, ', '{card: "wifi", sec: "Wi-Fi / hotspot", ic: "📶"}, {sec: "Remote access", title: "Remote access", ic: "🌐"}, '),
-    ('{sec: "GPS module", ic: "🛰️"}, ', '{sec: "GPS module", ic: "🛰️"}, {sec: "Simulator", title: "Simulator", ic: "🧪"}, '),
 )
 for _a, _b in _MZ_GRP:
     if _a in WEB_PAGE and _b not in WEB_PAGE:
@@ -371,7 +371,7 @@ MZ_ITEMS = [dict(zip(("key", "card", "kind", "label", "extra", "simple", "set", 
     ("claude_web_on", "claude", "bool", "Search the internet", None, False, _mz_ccf("claude_web_on"), "files"),
     ("claude_web_max", "claude", "num", "Internet: pages per question", (1, 20, 1), False, _mz_ccf("claude_web_max"), "files"),
     ("claude_mem_on", "claude", "bool", "Memory", None, False, _mz_ccf("claude_mem_on"), "tools"),
-    ("claude_info_on", "claude", "bool", "Information about the device", None, False, _mz_ccf("claude_info_on"), "tools"),
+    ("claude_info_on", "claude", "bool", "Look up knowledge", None, False, _mz_ccf("claude_info_on"), "tools"),
     ("claude_cam_on", "claude", "bool", "Camera pictures", None, False, _mz_ccf("claude_cam_on"), "tools"),
     ("claude_rec_on", "claude", "bool", "Recordings", None, False, _mz_ccf("claude_rec_on"), "tools"),
     ("claude_rec_pics", "claude", "bool", "Pictures of recordings", None, False, _mz_ccf("claude_rec_pics"), "tools"),
@@ -484,8 +484,8 @@ ROUTE_HOOKS.append(_639zzzzzzzzz_routes)                  # Phase 2 (P8a): the w
 
 # ---- the settings page: the sub-sections, the cards; the «⚙ Einstellungen» link on the old pages -------------------------------------
 MZ_OLD_PAGES = {"/blinki": "#s=z%3Ablinki", "/blinki/steuern": "#s=z%3Absteuern", "/claude": "#s=z%3Aclaude", "/claude/kosten": "#s=z%3Acloud",
-                "/homepage": "#s=z%3Ahomepage", "/hp-selbst": "#s=z%3Ahomepage", "/morse": "#s=sec%3AMorse%20%26%20radio", "/radio": "?setting=radio_volume",
-                "/nacht": "#s=sec%3ASimulator", "/sim": "#s=sec%3ASimulator"}
+                "/homepage": "#s=z%3Ahomepage", "/hp-selbst": "#s=z%3Ahomepage", "/morse": "#s=sec%3AMorse%20%26%20radio", "/radio": "?setting=radio_volume"}
+# 21.12.2026 (owner, Runde 6): the settings «Simulator» are on the page Simulator only again - «/nacht» and «/sim» no longer link to Einstellungen
 
 
 # PAGE_FILTERS (P8b): früher Hülle um render_page
@@ -514,9 +514,9 @@ PAGE_FILTERS.append(_pf_mz)
 # ---- the manual: one chapter «Einstellungen: alles an einem Ort» (de / en in HELP_PAGE, fr / it / rm in HELP_X) ----------------------
 _HELP_MZ = {
     "de": ('<section id="einstellungen-ort" data-icon="⚙"><h2>Einstellungen: alles an einem Ort</h2><ul>'
-           '<li><b>Gruppen:</b> Kamera &amp; Kopf · Erkennung · Licht &amp; Ton · Anzeigen &amp; Tasten (Status-LED, Tasten, Lade-LED, Zusatz-Bildschirm, Morse &amp; Funk) · '
-           'Zusatzgeräte (mit «Simulator») · Gerät &amp; Akku · Netz &amp; Zugang (mit «Fernzugriff» und «Passwort &amp; Benutzer») · Fragen &amp; Assistenten (Blinki, Claude, Führer, '
-           'Cloud &amp; Modell) · Darstellung &amp; Sprache · System &amp; Updates (Gerät &amp; Hilfe, Updates, Entwickler mit Homepage). Der Reiter «Schutz» bleibt, wie er ist.</li>'
+           '<li><b>Gruppen:</b> Kamera &amp; Kopf · ⏺ Aufnahme (Aufnahme, Zeitraffer, Zeitfenster) · Erkennung · Licht &amp; Ton · Bedienung &amp; Anzeigen (Status-LED, Lade-LED, Zusatz-Bildschirm, Tasten, Game-Controller, Morse &amp; Funk, QR-Befehls-Karten, Markier-Karten) · '
+           'Zusatzgeräte (mit «Mover» und «Simulator») · Akku &amp; Strom · Netz &amp; Zugang (mit «Fernzugriff» und «Passwort &amp; Benutzer») · Fragen &amp; Assistenten (Blinki, Claude, Führer, '
+           'Cloud &amp; Modell) · Darstellung · System &amp; Updates (Gerät &amp; Hilfe, Pi-System, Warnungen, Ort &amp; Uhr, Updates, Digitaler Rucksack, Protokoll, Entwickler mit Homepage). Der Reiter «Schutz» bleibt, wie er ist.</li>'
            '<li><b>Unterabschnitte «Name ▸»:</b> lange Karten sind geteilt, z. B. Status-LED «Farben ▸», «Signale ▸», «Kanäle &amp; Anschluss ▸» (nur Experte), Akku «Laden &amp; Kälte ▸», '
            '«USV ▸», KI «KI-Modell ▸», «Tierart ▸», Wärmebild «Ausrichtung ▸», «Schwellen ▸», Kopf «Nachführen ▸», «Grenzen &amp; Richtung ▸». Antippen klappt auf. '
            'Die Suche 🔍 und Links mit einer Einstellung öffnen den passenden Unterabschnitt.</li>'
@@ -524,9 +524,9 @@ _HELP_MZ = {
            '<li><b>Ein Ort pro Einstellung:</b> steht eine Einstellung noch an einem zweiten Ort (Werkzeug Referenz-Scan, Karten-Werkstatt, Zeitfenster auf Live, Glocke 🔔), steht dort '
            '«→ Einstellungen …» – antippen springt zur Einstellung. Seiten wie Blinki, Claude, Homepage oder Morse haben oben «⚙ Einstellungen ›».</li></ul></section>\n'),
     "en": ('<section id="einstellungen-ort" data-icon="⚙"><h2>Settings: everything in one place</h2><ul>'
-           '<li><b>Groups:</b> Camera &amp; head · Detection · Light &amp; sound · Displays &amp; buttons (status LED, buttons, charge LED, extra display, Morse &amp; radio) · '
-           'Extra devices (with «Simulator») · Device &amp; battery · Network &amp; access (with «Remote access» and «Password &amp; users») · Questions &amp; assistants (Blinki, Claude, guide, '
-           'cloud &amp; model) · Display &amp; language · System &amp; updates (device &amp; help, updates, developer with homepage). The tab «Protection» stays as it is.</li>'
+           '<li><b>Groups:</b> Camera &amp; head · ⏺ Recording (recording, timelapse, window to the past) · Detection · Light &amp; sound · Controls &amp; displays (status LED, charge LED, extra display, buttons, game controller, Morse &amp; radio, QR command cards, marker cards) · '
+           'Extra devices (with «Mover» and «Simulator») · Battery &amp; power · Network &amp; access (with «Remote access» and «Password &amp; users») · Questions &amp; assistants (Blinki, Claude, guide, '
+           'cloud &amp; model) · Display · System &amp; updates (device &amp; help, Pi system, warnings, place &amp; clock, updates, digital backpack, log, developer with homepage). The tab «Protection» stays as it is.</li>'
            '<li><b>Sub-sections «Name ▸»:</b> long cards are split, e.g. status LED «Colours ▸», «Signals ▸», «Channels &amp; connection ▸» (Expert only), battery «Charging &amp; cold ▸», '
            '«UPS ▸», AI «AI model ▸», «Species ▸», thermal camera «Alignment ▸», «Thresholds ▸», head «Following ▸», «Limits &amp; direction ▸». Tap to open. '
            'The search 🔍 and links to a setting open the right sub-section.</li>'
@@ -534,22 +534,22 @@ _HELP_MZ = {
            '<li><b>One place per setting:</b> where a setting still shows up a second time (tool reference scan, card workshop, window to the past on Live, the bell 🔔), it says '
            '«→ Settings …» – tap it to jump to the setting. Pages like Blinki, Claude, homepage or Morse have «⚙ Settings ›» at the top.</li></ul></section>\n'),
     "fr": ('<section id="einstellungen-ort" data-icon="⚙"><h2>Réglages : tout au même endroit</h2><ul>'
-           '<li><b>Groupes :</b> Caméra et tête · Détection · Lumière et son · Affichages et touches · Appareils supplémentaires · Appareil et batterie · Réseau et accès · '
-           'Questions et assistants (Blinki, Claude, guide, cloud et modèle) · Affichage et langue · Système et mises à jour. L’onglet «Protection» reste comme avant.</li>'
+           '<li><b>Groupes :</b> Caméra et tête · ⏺ Enregistrement (enregistrement, timelapse, fenêtre sur le passé) · Détection · Lumière et son · Commandes et affichages (aussi cartes de commande QR et cartes de marquage) · Appareils supplémentaires (aussi Mover) · Batterie et alimentation · Réseau et accès · '
+           'Questions et assistants (Blinki, Claude, guide, cloud et modèle) · Affichage · Système et mises à jour (aussi système du Pi, avertissements, lieu et heure). L’onglet «Protection» reste comme avant.</li>'
            '<li><b>Sous-sections «Nom ▸» :</b> les longues cartes sont divisées (p. ex. LED d’état «Couleurs ▸», «Signaux ▸» ; batterie «Charge et froid ▸», «ASI ▸» ; IA «Modèle IA ▸», '
            '«Espèce ▸» ; caméra thermique «Alignement ▸», «Seuils ▸» ; tête «Suivi ▸», «Limites et sens ▸»). La recherche 🔍 et les liens vers un réglage ouvrent la bonne sous-section.</li>'
            '<li><b>Push :</b> chaque service est une sous-section ; seuls les services activés sont ouverts.</li>'
            '<li><b>Un endroit par réglage :</b> ailleurs, «→ Réglages …» mène au réglage ; les pages Blinki, Claude, site web ou Morse ont «⚙ Réglages ›» en haut.</li></ul></section>\n'),
     "it": ('<section id="einstellungen-ort" data-icon="⚙"><h2>Impostazioni: tutto in un posto</h2><ul>'
-           '<li><b>Gruppi:</b> Camera e testa · Rilevamento · Luce e suono · Indicatori e tasti · Dispositivi aggiuntivi · Dispositivo e batteria · Rete e accesso · '
-           'Domande e assistenti (Blinki, Claude, guida, cloud e modello) · Aspetto e lingua · Sistema e aggiornamenti. La scheda «Protezione» resta com’è.</li>'
+           '<li><b>Gruppi:</b> Camera e testa · ⏺ Registrazione (registrazione, timelapse, finestra sul passato) · Rilevamento · Luce e suono · Comandi e indicatori (anche carte di comando QR e carte di marcatura) · Dispositivi aggiuntivi (anche Mover) · Batteria e alimentazione · Rete e accesso · '
+           'Domande e assistenti (Blinki, Claude, guida, cloud e modello) · Visualizzazione · Sistema e aggiornamenti (anche sistema del Pi, avvisi, luogo e ora). La scheda «Protezione» resta com’è.</li>'
            '<li><b>Sottosezioni «Nome ▸»:</b> le schede lunghe sono divise (p. es. LED di stato «Colori ▸», «Segnali ▸»; batteria «Carica e freddo ▸», «UPS ▸»; IA «Modello IA ▸», '
            '«Specie ▸»; termocamera «Allineamento ▸», «Soglie ▸»; testa «Inseguimento ▸», «Limiti e direzione ▸»). La ricerca 🔍 e i link a un’impostazione aprono la sottosezione giusta.</li>'
            '<li><b>Push:</b> ogni servizio è una sottosezione; sono aperti solo i servizi attivi.</li>'
            '<li><b>Un posto per impostazione:</b> altrove «→ Impostazioni …» porta all’impostazione; le pagine Blinki, Claude, sito web o Morse hanno «⚙ Impostazioni ›» in alto.</li></ul></section>\n'),
     "rm": ('<section id="einstellungen-ort" data-icon="⚙"><h2>Parameters: tut en in lieu</h2><ul>'
-           '<li><b>Gruppas:</b> Camera e chau · Identificaziun · Glisch e tun · Indicaturs e tastas · Apparats supplementars · Apparat ed accu · Rait ed access · '
-           'Dumondas ed assistents (Blinki, Claude, guid, cloud e model) · Preschentaziun e lingua · Sistem ed actualisaziuns. Il tab «Protecziun» resta sco ch’el è.</li>'
+           '<li><b>Gruppas:</b> Camera e chau · ⏺ Registraziun (registraziun, timelapse, fanestra en il passà) · Identificaziun · Glisch e tun · Commonds ed indicaturs (er cartas da cumond QR e cartas da marcar) · Apparats supplementars (er Mover) · Accu e current · Rait ed access · '
+           'Dumondas ed assistents (Blinki, Claude, guid, cloud e model) · Preschentaziun · Sistem ed actualisaziuns (er sistem dal Pi, avertiments, lieu ed ura). Il tab «Protecziun» resta sco ch’el è.</li>'
            '<li><b>Sutsecziuns «Num ▸»:</b> las cartas lungas èn divididas (p. ex. LED da status «Colurs ▸», «Signals ▸»; accu «Chargiar e fraid ▸», «UPS ▸»; IA «Model IA ▸», '
            '«Spezia ▸»; camera termica «Orientaziun ▸», «Limitas ▸»; chau «Suandar ▸», «Limits e direcziun ▸»). La tschertga 🔍 e links tar in parameter avran la dretga sutsecziun.</li>'
            '<li><b>Push:</b> mintga servetsch è ina sutsecziun; mo ils servetschs activads èn averts.</li>'

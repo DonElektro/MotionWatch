@@ -65,7 +65,7 @@ FLIPS = [
     ("settings", "sec:Storm warning", "set", "storm_on", [(False, r"^aus$"), (True, r"^(an|kein Fühler)$")]),
     ("settings", "sec:Updates", "text", "update_mode", [("auto", r"^automatisch( · keine Quelle)?$"), ("off", r"^von Hand( · keine Quelle)?$"),
                                                          ("dev", r"^Entwickler( · keine Quelle)?$")]),
-    # Menü-Umbau 06.12.2026: Hauptort der Aufnahme = Einstellungen › Kamera & Kopf (Schutz: nur «→ …», Zeile @sec:Recording, Prüfung unten)
+    # Menü-Umbau 06.12.2026: Hauptort der Aufnahme = Einstellungen › Aufnahme (bis 21.12.2026 Kamera & Kopf) (Schutz: nur «→ …», Zeile @sec:Recording, Prüfung unten)
     ("settings", "sec:Recording", "set", "record", [(False, r"^aus$"), (True, r"^an$")]),
     ("protect", "report", "set", "report_on", [(False, r"^aus$"), (True, r"^an$")]),
     ("protect", "sec:Theft protection", "set", "tamper_on", [(False, r"^aus$"), (True, r"^an$")]),

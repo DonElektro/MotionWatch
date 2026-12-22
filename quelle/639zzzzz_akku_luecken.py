@@ -194,8 +194,8 @@ def akl_push(key, text_en, **kw):
     if w is not None and CFG.get("ups_push", True):
         try:
             w.notifier.info(trf(text_en, **kw), title="{name}: " + tr("Battery"))
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("battery.push", _qe)
 
 
 def akl_apply(block, why, pct):
@@ -397,8 +397,8 @@ def akl_override(on=True, who="web"):
             try:
                 w.notifier.info(trf("Charge anyway for {h} h (cold protection off) – charging below 0 °C harms the cells.", h=f"{h:g}"),
                                 title="{name}: " + tr("Battery"))
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("battery.override_push", _qe)
     else:
         AKL["override_until"] = 0.0
         log_event("sys", f"Charge anyway ended ({who})")

@@ -8,7 +8,8 @@
 #@ Tests: werkzeuge/gaesteseite_v2_test.py, werkzeuge/homepage_test.py, produktseite_abstimmung_selftest
 #@ Entscheide: Nur noch Version 2, kein Umschalter, Abstimmung ausgebaut (gespeicherte Stimmen bleiben liegen, werden nicht mehr
 #@    gelesen); v1 bleibt im Programm, Schalter «Besucherseite: Version 1 verwenden» im Entwickler, gilt für /info/ und Homepage
-#@    (Besitzer 19.12.2026); breite Bildschirme (iPad, PC) nutzen die Breite, Karten als Raster, Handy wie bisher (Besitzer 13.12.2026, 4.85.1)
+#@    (Besitzer 19.12.2026); breite Bildschirme (iPad, PC) nutzen die Breite, Karten als Raster, Handy wie bisher (Besitzer 13.12.2026, 4.85.1);
+#@    in der Hülle von MoveEye alles sofort ohne Einblenden (iPad blieb leer, Besitzer 21.12.2026, Codewort 20:05)
 # ----------------------------------------------------------------------------
 # Entscheid des Besitzers (19.12.2026): «Ich möchte die Auswahl zwischen Version 1 und Version 2 nicht mehr. Ich möchte nur noch
 # die Version 2 laufen haben, die Version eins aber nicht löschen … das selbe auf der Homepage.» Abstimmung: «Ausbauen».
@@ -560,7 +561,10 @@ INFO2_BREIT_CSS = """@media (min-width:700px){
   html body .wrap{max-width:min(1320px,calc(100vw - 64px));padding:0 24px}
   html body .rail{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-html.mw-fenster #close2{display:none!important}   /* 4.86.1: in the window of «Mehr» (639zzzzx) only its × - no second ✕ */"""
+html.mw-fenster #close2{display:none!important}   /* 4.86.1: in the window of «Mehr» (639zzzzx) only its × - no second ✕ */
+/* 5.18.0 (Besitzer 21.12.2026): in der Hülle von MoveEye alles sofort zeigen – das Einblenden beim Scrollen (IntersectionObserver)
+   meldet im Rahmen auf dem iPad nichts, Kacheln und Bilder blieben leer. Direkt im Browser bleibt das Einblenden. */
+html.mw-fenster .rv{opacity:1!important;transform:none!important;transition:none!important}"""
 
 
 def _if_v2_breit(h, ver):                                     # INFO_FILTERS (620): v2 only
@@ -719,6 +723,7 @@ for _L in ("fr", "it", "rm"):
 def produktseite_abstimmung_selftest():
     assert _if_v2_breit in INFO_FILTERS and _if_v2_breit("<head></head>", 2).count('id="v2-breit"') == 1 \
         and _if_v2_breit("<head></head>", 1) == "<head></head>", "639zzzzea: v2 breit (nur v2, einmal)"
+    assert "html.mw-fenster .rv{opacity:1!important" in _if_v2_breit("<head></head>", 2), "v2: in der Hülle alles sofort (21.12.2026)"
     assert all(len(v) == 4 and all(v) for v in INFO2_TX.values()), "v2: every text in fr, it, rm, en"
     for k in re.findall(r'T\("([^"]+)"\)', V2_ASK_JS):
         assert k in INFO2_TX, "v2 enquiry: text without translation: " + k

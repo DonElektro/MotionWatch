@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-21 23:29",
+ "generated": "2026-12-22 01:48",
  "versions": [
+  {
+   "version": "5.18.0",
+   "file": "webcam_bewegung_5_18_0.py",
+   "url": "",
+   "sha256": "56a988e093f9e5b8081b078b00761292693d5efc06f5cf43d13b580bb4235b78",
+   "date": "2026-12-22 01:47",
+   "notes": "Spielen aufgeräumt: oben die Kachel Spielecke, darunter die Kachel Simulator-Spiele (Stufe, Weiterspielen, Geschichten, Entdecken auf eigener Seite /play/sim; Besitzer 21.12.2026, nur Webseite). Menüs aufgeräumt (Fragebogen 21.12.2026): neue Gruppe «⏺ Aufnahme», «Bedienung & Anzeigen» (+ QR-/Markier-Karten), Mover zu Zusatzgeräte, Pi-System / Warnungen / Ort & Uhr zu System & Updates, «Darstellung»; Simulator-Einstellungen nur noch im Reiter Sim; Mehr: Claude und Bauen zusätzlich in Fragen & Hilfe / Bauen & Teilen, Verweis Gehtest weg; Schutz-Werkzeuge ohne 4 Verweise; Sicherheits-Check zeigt ",
+   "size": 3908144,
+   "sig": "b5096e208e39536b76bb6fb12a74919d0b168410b914ae661bb5bd633b362f9028602e6c159bc731b8f425a7918d6cdf7e66a767955cac641dbbf3fefea8c801",
+   "data": {
+    "file": "moveeye_daten_5_18_0.zip",
+    "url": "",
+    "sha256": "1360e7fcf609e57f2e69554012e63c8a15043e190af7b0685299042d00fda8e5",
+    "size": 27931419,
+    "sig": "2c6f4ce282eda6f15a0820f5e49faf5046d995ccba6910dc54491e4cc6ddd85c3c824fc3afc75e4edd4a8fd56282cdcbbd8d5c5af96b492b308e59f83c35270a"
+   }
+  },
   {
    "version": "5.17.0",
    "file": "webcam_bewegung_5_17_0.py",

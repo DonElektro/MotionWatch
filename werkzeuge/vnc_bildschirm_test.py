@@ -16,6 +16,8 @@ Wayland-Sitzung ist ein Unix-Socket in einem Test-Ordner (MW_TEST_VNC_RUNTIME), 
      drücken + ziehen, zwei Finger wischen = Rad, spreizen = Zoom + 1:1), Touchpad-Modus (relativ), Tastaturleiste (Esc, Ctrl+C,
      klebendes Ctrl), Handy-Eingabefeld (ä als Keysym), Zwischenablage in beide Richtungen (mit und ohne Clipboard-API), Vollbild
      (echt und Pseudo-Vollbild wie auf dem iPhone, × immer sichtbar), keine JS-Fehler, keine waagrechte Bildlaufleiste.
+     Tastatur offen auf Handy / iPad (Besitzer 21.12.2026): eine schmale Zeile (⌨, Ganz, …, Trennen, ×), Sondertasten halbdurchsichtig
+     über dem unteren Bildrand, Zoom 2× beim ersten Mal auf die Stelle des Zeigers (quer: Breite füllen, Besitzer 21.12.2026 20:09), gemerkte Stufe, hoch und quer, Tastatur zu = wie vorher.
 
   python3 werkzeuge/vnc_bildschirm_test.py [--datei X.py] [--ohne-browser] [--bilder ORDNER]
 """
@@ -301,6 +303,14 @@ def wait_ev(b, f, s=8):
     return events(b)
 
 
+KB_LAYOUT_JS = r"""() => { const q = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+  const c = document.querySelector('#vnc-screen canvas').getBoundingClientRect(), V = MWVNC, kb = document.querySelector('#vnc-keys button');
+  const bg = getComputedStyle(kb).backgroundColor, m = bg.match(/rgba?\(([^)]+)\)/), a = m && m[1].split(',').length > 3 ? parseFloat(m[1].split(',')[3]) : 1;
+  return {kb: document.getElementById('vnc-wrap').classList.contains('vnc-kb'), bar: document.querySelector('.vnc-bar').getBoundingClientRect().height,
+    vis: Array.from(document.querySelectorAll('.vnc-bar > *')).filter(e => e.offsetParent !== null && e.getBoundingClientRect().width > 0).map(e => e.id),
+    keys: q('#vnc-keys'), view: q('#vnc-view'), wrap: q('#vnc-wrap'), alpha: a, fg: getComputedStyle(kb).color, Z: V.Z,
+    ptr: [c.left + V.ux * c.width, c.top + V.uy * c.height], cw: c.width}; }"""
+
 TOUCH_JS = r"""
 window.__tp = function (type, pts) {
   const el = document.getElementById("vnc-touch");
@@ -483,8 +493,28 @@ def teil_c(base, b, bilder, logf):
         expx = (c1[0] - box[0]) / box[2] * 640
         ok(abs((c1[0] - c0[0]) - 64) < 2 and dn and abs(dn[0]["x"] - expx) <= 6, "Touchpad: Finger 40 px -> Zeiger 64 px, Tippen klickt beim Zeiger (%s)" % dn[:1])
         pg.click("#vnc-mode")
-        # keyboard bar
-        pg.click("#vnc-kbd")
+        # keyboard open on a phone (Besitzer 21.12.2026, Variante C): one thin bar, keys over the picture, zoom 2× on the pointer
+        pg.evaluate("() => localStorage.removeItem('mw-vnc-kbzoom')")
+        r0 = pg.evaluate("() => { const r = document.querySelector('#vnc-screen canvas').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+        pg.evaluate("([x, y]) => { __tp('touchstart', [[x, y]]); __tp('touchend', [[x, y]]); }", [r0[0] + r0[2] * 0.85, r0[1] + r0[3] * 0.85])
+        pg.wait_for_timeout(200)
+        bar0 = pg.evaluate("() => document.querySelector('.vnc-bar').getBoundingClientRect().height")
+        z_before = pg.evaluate("() => [MWVNC.Z, MWVNC.tx, MWVNC.ty]")
+        pg.click("#vnc-kbd"); pg.set_viewport_size({"width": 390, "height": 500}); pg.wait_for_timeout(500)   # the phone keyboard takes the rest
+        L = pg.evaluate(KB_LAYOUT_JS)
+        ok(L["kb"] and L["bar"] <= 44 and L["bar"] < bar0 and L["vis"] == ["vnc-kbd", "vnc-zfit", "vnc-more", "vnc-disc", "vnc-x"],
+           "Tastatur offen: eine schmale Zeile (%.0f statt %.0f px) mit ⌨, Ganz, …, Trennen, × (%s)" % (L["bar"], bar0, L["vis"]))
+        ok(abs(L["keys"][3] - L["view"][3]) <= 2 and L["keys"][1] > L["view"][1] + 40 and L["alpha"] < 0.9 and L["fg"] == "rgb(255, 255, 255)",
+           "Sondertasten halbdurchsichtig über dem unteren Bildrand (Tasten %s, Bild %s, Deckkraft %.2f)" % (L["keys"], L["view"], L["alpha"]))
+        ok(L["wrap"][3] <= 501 and L["view"][3] - L["view"][1] > 300, "Tastatur offen: Bild füllt die sichtbare Höhe (%s)" % L["view"])
+        ok(abs(L["Z"] - 2) < 0.01 and L["view"][0] - 1 <= L["ptr"][0] <= L["view"][2] + 1 and L["view"][1] - 1 <= L["ptr"][1] <= L["keys"][1] + 1,
+           "Tastatur offen: beim ersten Mal 2×, die Stelle des Zeigers bleibt über den Sondertasten sichtbar (Zeiger %s)" % L["ptr"])
+        pg.screenshot(path=os.path.join(bilder, "vnc_handy_tastatur_hoch.png"))
+        n0 = len(events(b))
+        pg.evaluate("([x, y]) => { __tp('touchstart', [[x, y]]); __tp('touchend', [[x, y]]); }", L["ptr"])
+        ev = wait_ev(b, lambda e: any(x["t"] == "ptr" and x["m"] == 1 for x in e[n0:]))
+        dn = [x for x in ev[n0:] if x["t"] == "ptr" and x["m"] == 1]
+        ok(dn and abs(dn[0]["x"] - 0.85 * 640) <= 8 and abs(dn[0]["y"] - 0.85 * 400) <= 8, "Tastatur offen, 2×: Tippen trifft weiter die richtige Stelle (%s)" % dn[:1])
         ok(pg.is_visible("#vnc-keys") and all(pg.locator('#vnc-keys [data-k="%s"]' % k).count() == 1
                                                 for k in ("esc", "tab", "ctrl", "alt", "left", "up", "down", "right", "enter", "ctrlc", "ctrlv", "paste", "fromPi")),
            "⌨: Sondertasten Esc, Tab, Ctrl, Alt, Pfeile, Enter, Ctrl+C, Ctrl+V, 📋 Einfügen, 📋 Vom Pi")
@@ -513,6 +543,38 @@ def teil_c(base, b, bilder, logf):
         pg.wait_for_function("() => MWVNC.clip === 'vom Pi: äöü 42'", timeout=15000)
         pg.click('#vnc-keys [data-k="fromPi"]'); pg.wait_for_timeout(400)
         ok(pg.evaluate("() => navigator.clipboard.readText()") == "vom Pi: äöü 42", "📋 Vom Pi: Text auf dem Handy in der Zwischenablage")
+        # zoom level remembered per device, «Ganz», keyboard closed = as before
+        pg.evaluate("""() => { const r = document.getElementById('vnc-view').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 3;
+          __tp('touchstart', [[x - 20, y]]); __tp('touchstart', [[x - 20, y], [x + 20, y]]);
+          for (let i = 1; i <= 8; i++) __tp('touchmove', [[x - 20 - 2 * i, y], [x + 20 + 2 * i, y]]); __tp('touchend', [[x - 36, y], [x + 36, y]]); }""")
+        z_kb = pg.evaluate("() => MWVNC.Z")
+        pg.click("#vnc-more"); pg.wait_for_timeout(150)
+        ok(pg.is_visible("#vnc-full") and pg.is_visible("#vnc-mode"), "«…»: Vollbild und Direkt / Touchpad erreichbar")
+        pg.click("#vnc-more")
+        pg.click("#vnc-kbd"); pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(400)
+        bar1 = pg.evaluate("() => document.querySelector('.vnc-bar').getBoundingClientRect().height")
+        ok(not pg.evaluate("() => document.getElementById('vnc-wrap').classList.contains('vnc-kb')") and not pg.is_visible("#vnc-keys")
+           and abs(bar1 - bar0) < 1 and pg.evaluate("() => [MWVNC.Z, MWVNC.tx, MWVNC.ty]") == z_before and pg.is_visible("#vnc-full"),
+           "Tastatur zu: zwei Leisten und Ansicht wie vorher (%s)" % pg.evaluate("() => [MWVNC.Z, MWVNC.tx, MWVNC.ty]"))
+        saved = pg.evaluate("() => parseFloat(localStorage.getItem('mw-vnc-kbzoom'))")
+        ok(z_kb > 2.3 and abs(saved - z_kb) < 0.06, "Zoom-Stufe gemerkt (%.2f -> %s)" % (z_kb, saved))
+        pg.click("#vnc-kbd"); pg.set_viewport_size({"width": 390, "height": 500}); pg.wait_for_timeout(400)
+        ok(abs(pg.evaluate("() => MWVNC.Z") - saved) < 0.01, "Tastatur wieder offen: die gemerkte Stufe (%s)" % pg.evaluate("() => MWVNC.Z"))
+        pg.click("#vnc-zfit"); pg.wait_for_timeout(100)
+        ok(pg.evaluate("() => MWVNC.Z") == 1 and pg.evaluate("() => localStorage.getItem('mw-vnc-kbzoom')") == "1", "«Ganz»: zurück auf 1× (gemerkt)")
+        pg.click("#vnc-kbd"); pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(300)
+        pg.evaluate("() => localStorage.removeItem('mw-vnc-kbzoom')")
+        # landscape with the keyboard (844 × 390, keyboard leaves about 190 px)
+        pg.set_viewport_size({"width": 844, "height": 390}); pg.wait_for_timeout(300)
+        pg.click("#vnc-kbd"); pg.set_viewport_size({"width": 844, "height": 190}); pg.wait_for_timeout(500)
+        L = pg.evaluate(KB_LAYOUT_JS)
+        ok(L["kb"] and L["bar"] <= 44 and L["view"][3] - L["view"][1] >= 140 and L["view"][1] - 1 <= L["ptr"][1] <= L["keys"][1] + 1
+           and abs(L["cw"] - (L["view"][2] - L["view"][0])) < 6 and 1 <= L["Z"] <= 5,
+           "quer mit Tastatur: eine Zeile, Bild %.0f px hoch, beim ersten Mal füllt es die Breite (%.0f / %.0f px, %.2f×), Zeiger über den Sondertasten (%s)"
+           % (L["view"][3] - L["view"][1], L["cw"], L["view"][2] - L["view"][0], L["Z"], L["ptr"]))
+        pg.screenshot(path=os.path.join(bilder, "vnc_handy_tastatur_quer.png"))
+        pg.click("#vnc-kbd"); pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(400)
+        ok(pg.evaluate("() => [MWVNC.Z, MWVNC.tx, MWVNC.ty]") == z_before, "quer: Tastatur zu = Ansicht wie vorher")
         # pseudo full screen (no Fullscreen API like the iPhone): everything else hidden, × visible and goes back
         pg.click("#vnc-full"); pg.wait_for_timeout(300)
         bx = pg.locator("#vnc-x").bounding_box()
@@ -556,14 +618,20 @@ def teil_c(base, b, bilder, logf):
         pg.wait_for_function("() => MWVNC.clip === 'Pi-Text'", timeout=15000)
         pg.click('#vnc-keys [data-k="fromPi"]'); pg.wait_for_timeout(200)
         ok(pg.is_visible("#vnc-clipbox") and pg.input_value("#vnc-clip-ta") == "Pi-Text" and not pg.is_visible("#vnc-clip-send"), "ohne Clipboard-API: Pi-Text markiert zum Kopieren")
+        kb_ = pg.locator("#vnc-keys").bounding_box(); cb_ = pg.locator("#vnc-clipbox").bounding_box()
         pg.click("#vnc-clip-close")
-        pg.click("#vnc-full"); pg.wait_for_timeout(500)
+        ok(pg.evaluate("() => document.getElementById('vnc-wrap').classList.contains('vnc-kb')") and kb_ and cb_ and kb_["y"] + kb_["height"] <= cb_["y"] + 2,
+           "iPad, Tastatur offen: eine Zeile, Sondertasten über dem Feld der Zwischenablage (%s / %s)" % (kb_, cb_))
+        pg.screenshot(path=os.path.join(bilder, "vnc_ipad_tastatur.png"))
+        pg.click("#vnc-more"); pg.click("#vnc-full"); pg.wait_for_timeout(500)
         real = pg.evaluate("() => !!document.fullscreenElement")
         bx = pg.locator("#vnc-x").bounding_box()
         ok((real or pg.evaluate("() => document.body.classList.contains('vnc-full')")) and bx and bx["y"] >= 0, "iPad: ⛶ Vollbild (%s), × sichtbar" % ("echt" if real else "Pseudo"))
         pg.screenshot(path=os.path.join(bilder, "vnc_ipad_vollbild.png"))
         pg.click("#vnc-x"); pg.wait_for_timeout(300)
         ok(not pg.evaluate("() => !!document.fullscreenElement || document.body.classList.contains('vnc-full')"), "iPad: × beendet das Vollbild")
+        pg.click("#vnc-kbd"); pg.wait_for_timeout(200)
+        ok(not pg.evaluate("() => document.getElementById('vnc-wrap').classList.contains('vnc-kb')") and pg.is_visible("#vnc-full"), "iPad: Tastatur zu = zwei Leisten wie vorher")
         pg.click("#vnc-disc"); pg.wait_for_function("() => !MWVNC.rfb", timeout=10000)
         # in the MoveEye shell (MWFX frame from Mehr › Werkzeuge)
         pg.goto(base + "/tools", wait_until="domcontentloaded"); K.weg(pg)

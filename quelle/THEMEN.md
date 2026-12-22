@@ -9,9 +9,9 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 381 | 14 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 384 | 14 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 134 | 54 |
-| [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 19 | 24 |
+| [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 20 | 24 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 81 | 27 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 47 | 24 |
 | [push](#thema-push) – Meldungen / Push | 16 | 8 |
@@ -22,11 +22,11 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 12 | 10 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 15 | 22 |
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 10 | 11 |
-| [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 38 | 31 |
+| [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 39 | 32 |
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 8 | 6 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 14 | 12 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 8 | 8 |
-| [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 39 | 13 |
+| [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 40 | 13 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 8 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
 | Ohne sichere Zuordnung (= alle Tests) | 30 | alle |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 381 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 384 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -234,7 +234,7 @@ Teile (134):
 - `639zzzzz_akku_luecken.py` – Akku-Lücken Geekworm X1206 (Besitzer 21.11.2026) – Kälteschutz beim Laden (GPIO 16), «Trotzdem laden», Notladen unter 10 %, «Akku schonen» (80 %), ge… · Einstieg: _tcp_639zzzzz_akl() (TEXT_CHOICE_HOOKS), akl_release_nozip(), akl_now(), akl_load()
 - `639zzzzzzzzzzzza_vnc_web_novnc.py` – noVNC 1.7.0 als EIN Skript (VNC_NOVNC_JS) für die Seite «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb). · Einstieg: VNC_NOVNC_JS (Literal, kommt beim Bauen in die Zusatz-ZIP), VNC_NOVNC_SHA256, VNC_NOVNC_VER
 - `639zzzzzzzzzzzzb_vnc_web_rechte.py` – «🖥 Pi-Bildschirm (VNC)» – der Desktop des Pi im Browser (noVNC aus Teil 639zzzzzzzzzzzza) über eine WebSocket-Weiterleitung durch MoveEye zum lokalen… · Einstieg: _ra_639zzzzzzzzzzzzb_vnc() (ROLE_HOOKS), Programmtext in der ZIP (VNC_PY, zd_exec): _639zzzzzzzzzzzzb_routes() (ROUTE_H…
-- `639zzzzzzzzzzzzzv_stil_apple.py` – wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte · Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung & Sprac…
+- `639zzzzzzzzzzzzzv_stil_apple.py` – wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte · Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung (MS_PAG…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema web):
 
@@ -297,7 +297,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 
 Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft
 
-Teile (19):
+Teile (20):
 
 - `571a_fenster_push.py` – Fenster «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert), gleich aufgebaut wie die Web-Seite (531a). · Einstieg: _px_tk_build_section() (App._build_section), _px_tk_panel(), _px_tk_card()
 - `572_fenster_reiter.py` – Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung verbessern» im Fenster. · Einstieg: _tk_history_bar(), _tk_more_bar() (+ TK_MORE_PAGES), _tk_sim_head(), _tune_win() (an App gehängt)
@@ -318,6 +318,7 @@ Teile (19):
 - `639zzzd_daten_symbole_tk.py` – Daten – die Linien-Symbole des Kopfs für das Pi-Fenster (Alpha-Masken 20 × 20, erzeugt mit werkzeuge/symbole_tk.py aus MWI in 639zzzc). · Einstieg: MWI_TK (erzeugt mit werkzeuge/symbole_tk.py aus MWI in 639zzzc)
 - `639zzzzx_fenster.py` – Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mitte / Von der Seite oder «Ganze Seite» wie bisher (Einstellungen → Darst… · Einstieg: _pf_uf() (PAGE_FILTERS), _if_fx_keep() (INFO_FILTERS, 620: die Gästeseite behält im Rahmen ihren <header>), uf_tx(), uf…
 - `639zzzzzzzzzz_menue_fenster.py` – Menü-Umbau Fenster (Besitzer 06.12.2026, Auftrag menue-fenster) – das Pi-Fenster zeigt unter «Einstellungen» dieselben Gruppen, Reihenfolge, Namen un… · Einstieg: mf_groups(), mf_open_row()
+- `639zzzzzzzzzzzzzy_fenster_nachzug.py` – das Pi-Fenster (Tk) zieht die Neuerungen der Webseite nach (Besitzer 21.12.2026, freigegeben) – · Einstieg: TK_AP (Farben), _ap_theme() (THEME_HOOKS), _ap_style() (TK_STYLE_HOOKS: ttk-Stile, Schrift, <Map>-Durchgang _ap_map), _…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema fenster):
 
@@ -515,7 +516,7 @@ Teile (47):
 - `639zzzzzzzzzzt_tasten_frei_hardware.py` – Weitere Tasten (Besitzer 12.12.2026) – bis zu 4 Zusatztasten frei belegbar (kurz · lang · doppelt), je an / aus, Name, GPIO (nur freie Pins), Aufgabe… · Einstieg: gpio_belegt(), gpio_konflikte(), xbtn_event(), xbtn_do(), XBtnPress, xbtn_start(), xbtn_sim(), _tcp_639zzzzzzzzzzt() (T…
 - `639zzzzzzzzzzv_servo_typ.py` – Servo-Typ pro Achse (Besitzer 13.12.2026) – Vorlagen «MG90S / SG90 180°» (Standard, wie bisher), «FeeTech FT90M 280°» (1000–2000 µs) und «eigener» (D… · Einstieg: servo_spec() / servo_half() (290, die Umrechnung), Hardware._us() (080), _tcp_639zzzzzzzzzzv() (TEXT_CHOICE_HOOKS), _um…
 - `639zzzzzzzzzzw_wetter.py` – «⛅ Wetter» (Besitzer 13.12.2026) – Wetterkarten (Regenradar, Satellit / Wolken, Wind animiert, Vorhersage als Grafik) mit Zeitleiste und Vorschaubild… · Einstieg: _639zzzzzzzzzzw_routes() (ROUTE_HOOKS: /wetter, /api/wetter (GET/POST, ?wind= / ?temp=), /wetter/bild/<key>/<kind>/<nam…
-- `639zzzzzzzzzzzzzv_stil_apple.py` – wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte · Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung & Sprac…
+- `639zzzzzzzzzzzzzv_stil_apple.py` – wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte · Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung (MS_PAG…
 - `639zzzzzzzzzzzzzw_led_punkte.py` – Farbauswahl der LEDs mit Farbpunkt und Blinkmuster (Besitzer 21.12.2026, Variante B) – in den · Einstieg: _pf_ledpunkte() (PAGE_FILTERS), LPK_JS, LPK_MUSTER, lpk_tx()
 
 Tests (`werkzeuge/ci_tests.txt`, Thema hardware):
@@ -829,7 +830,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema homepage):
 
 Blinki, Chatten mit Claude, Claude-Führer
 
-Teile (38):
+Teile (39):
 
 - `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026). · Einstieg: sim_state() (Hülle: Sprache von MoveEye an den Simulator)
 - `589_blinki.py` – «Blinki», die kleine Figur aus dem MoveEye-Logo (Auge, Füsse; ohne Sichtfächer, Stimmung kurz in einer Sprechblase) für die Einrichtung und die Rundg… · Einstieg: BLINKI_SVG, blinki_js(), g2_js (mit Blinki), blinki_tk_label(), blinki_tk_say()
@@ -867,6 +868,7 @@ Teile (38):
 - `639zzzzk_claude_zzzzzzz_rucksack.py` – «Chatten mit Claude» – Zugriff auf den GANZEN Digitalen Rucksack: lesen (auflisten, Dateien lesen, suchen – auch private Dateien und die anderer Benu… · Einstieg: _639zzzzk_claude_zzzzzzz_rucksack_routes() (ROUTE_HOOKS: /api/claude/rucksack (POST)), _pf_ccb() (PAGE_FILTERS), ccb_on…
 - `639zzzzk_claude_zzzzzzzz_boxmikro.py` – «Chatten mit Claude» – Mikrofon am Gerät: geht das Vorlesen über den MoveEye-Lautsprecher (Bluetooth-Box oder Lautsprecher am Pi), nimmt 🎙 das Mikrof… · Einstieg: _639zzzzk_claude_zzzzzzzz_boxmikro_routes() (ROUTE_HOOKS: /api/claude/boxmic (POST)), ccbm_start(), ccbm_stop(), ccbm_c…
 - `639zzzzk_claude_zzzzzzzzz_wissen.py` – «Chatten mit Claude» – Knopf «↗ claude.ai» oben im Chat (öffnet claude.ai mit den Chats des Besitzers in einem neuen Tab bzw. in der Claude-App; Pi-F… · Einstieg: cck_on(), cck_collect(), cck_block(), _pf_cck() (PAGE_FILTERS), _cck_sys_hook (CC_SYSTEM_HOOKS), _cck_view_hook (CC_VIE…
+- `639zzzzk_claude_zzzzzzzzzz_nachschlagen.py` – «Chatten mit Claude» – «MoveEye-Wissen» (eine Markdown-Datei in Kapiteln, zur Laufzeit aus den Daten der laufenden Version erzeugt: alle Funktionen,… · Einstieg: ckn_doc() (die Wissensdatei als Markdown), ckn_sections(), ckn_search(), ckn_run(), _ckn_sys_hook (CC_SYSTEM_HOOKS), _c…
 - `639zzzzzzzp_pdf_einrichten.py` – «PDF lesen einrichten» – pdftotext (Paket poppler-utils) für Claude (Rucksack-Ordner «🤖 Claude») und das Vorlesen: Zeile in der Selbstdiagnose, Knopf… · Einstieg: _ra_639zzzzzzzp_pdf_einrichten() (ROLE_HOOKS), _639zzzzzzzp_routes() (ROUTE_HOOKS: /api/pdf_tools (POST)), pdf_which(),…
 - `639zzzzzzzt_pi_claude.py` – «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-… · Einstieg: _ra_639zzzzzzzt_pi_claude() (ROLE_HOOKS), _639zzzzzzzt_pi_claude_routes() (ROUTE_HOOKS: /api/piclaude (POST)), pc_paths…
 
@@ -901,6 +903,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema blinki):
 - `werkzeuge/claude_sprechmodus_test.py` (Gruppe kern-7) – «Chatten mit Claude» 4.80.0 (Besitzer 12.12.2026, Teile 639zzzzk_claude_zz_gesicht / _zzzzzz_roboter / _sprache / _chat / _zzzzzzzz_boxmikr…
 - `werkzeuge/claude_vollbild_zurueck_test.py` (Gruppe kern-7) – Chat aus dem Vollbild zurück ins Fenster von «Mehr» (639zzzzk_claude_chat_seite, 639zzzzx, 4.66.0): Mehr → Chat im Fenster (Titel + rundes…
 - `werkzeuge/claude_chat_wissen_test.py` (Gruppe kern-7) – «Chatten mit Claude»: Link «↗ claude.ai» oben (neuer Tab / Claude-App, auch im Vollbild) und Schalter «📚 Projektwissen» (Teil 639zzzzk_clau…
+- `werkzeuge/claude_nachschlagen_test.py` (Gruppe kern-2) – «Chatten mit Claude»: «MoveEye-Wissen» + Werkzeug «🔎 Wissen nachschlagen» (Teil 639zzzzk_claude_zzzzzzzzzz_nachschlagen, moveeye_info darin…
 - `werkzeuge/terminal_test.py` (Gruppe kern-4) – Terminal (Teil 639zzzzzzzzzzzzze): nur Admin, Befehl + Ausgabe, einer aufs Mal, Stopp, sudo-Passwort nirgends gespeichert, Freie Hand, Seit…
 - `werkzeuge/videos_holen_test.py` (Gruppe kern-5) – «🎬 Videos von GitHub» (Teil 639zzzzzzzzv): nachgestellte GitHub-API (Läufe video.yml, Artefakte, ZIP über Weiterleitung ohne Schlüssel); ke…
 
@@ -994,7 +997,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema update):
 
 Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern)
 
-Teile (39):
+Teile (40):
 
 - `139_makeover_simzentrale.py` – Makeover – Simulator-Zentrale, Startseiten-Kachel, Kachel-Steuerung fürs Handy. · Einstieg: sim_hub(), sim_hub_do(), simhub_head()
 - `146_echt_abgleich.py` – Echt-Abgleich für den Simulator (2.98.6) – das Aussehen der echten Bilder messen und dem Simulator schicken. · Einstieg: real_look(), real_look_stats(), real_look_build()
@@ -1034,7 +1037,8 @@ Teile (39):
 - `639zv_drei_ansichten.py` – «Drei Kamera-Ansichten» – Knopf «Ansicht» schaltet das Hauptbild 🎯 Kopf → 🌡 Wärmebild → 🔭 Weitwinkel (lang drücken = Auswahl), kleines Übersichtsbild… · Einstieg: view3_info(), view3_frame() (Rahmen im Weitwinkelbild), view3_wide_cam(), VIEW3_JS, VIEW3_ORDER, _v3_tk_update_video()…
 - `639zx_sim_intern.py` – «Simulator intern» – MoveEye Sim abgespeckt direkt auf dem Raspberry Pi 5 (arm64): holen und prüfen wie ein Update, auspacken, starten, mit localhost… · Einstieg: simpi_start(), simpi_stop(), simpi_install(), simpi_state(), simpi_routes() / _639zx_routes() (/api/simintern; in ROUTE…
 - `639zzzzq_sim_push_ruhe.py` – Simulator verbunden / getrennt ist kein Ereignis – keine Push «Stromausfall» / «Strom wieder da», 60 s Ruhe für Gerätemeldungen, Schalter «Während de… · Einstieg: simq_connected(), simq_quiet(), simq_hold()
-- `639zzzzzzzzzzzzzh_sim_wahl.py` – Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» des Tunnel-Simulators (Besitzer 20.12.2026). · Einstieg: sim_pick_set() (550 «use», 639zzzzzzzzzzzzzh Fenster), sim_pick_active() (180 _tun_reclaim / Tunnel-Aufbau, 300 sim_aut…
+- `639zzzzzzzzzzzzzh_sim_wahl.py` – Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» (Besitzer 20.12.2026); Pop-up «Simulator wählen», · Einstieg: sim_pick_use() / sim_pick_way() (550 «use», Fenster, Freigeben), sim_pick_set(), sim_pick_active() (180 _tun_reclaim /…
+- `639zzzzzzzzzzzzzx_spielen_sim.py` – Seite «Spielen» aufgeräumt (Besitzer 21.12.2026, Variante A) – auf /play stehen nur noch zwei · Einstieg: _639zzzzzzzzzzzzzx_routes() (ROUTE_HOOKS, /play/sim), PLAY_PAGE (Kachel + Ansicht), sps_selftest; Programmtext in der Z…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema simulator):
 

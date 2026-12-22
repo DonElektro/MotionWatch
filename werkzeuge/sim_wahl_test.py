@@ -9,6 +9,11 @@ Lädt die gebaute MoveEye-Datei (ohne sie zu starten), täuscht einen Tunnel-Sim
      kein anderer da -> abgelehnt, can_release falsch
   5. Tunnel-Simulator «Verwenden» = Wahl von Hand (Tunnel); sim_auto_adopt nimmt dann keinen anderen
   6. «si-title» und die neuen Texte in de / fr / it / rm / en; Seite hat «Freigeben»
+  7. (5.18.0) Pop-up «Simulator wählen» auf der Seite Sim (Zeile «Verbindung»), /api/sim liefert die Zeilen
+  8. (5.18.0) derselbe Simulator direkt UND über den Tunnel = EINE Zeile (gleiche Adresse wie der Tunnel-PC, sonst gleicher Rechnername)
+  9. (5.18.0) Weg automatisch bei Wahl von Hand (Fehler Elektro): direkt antwortet nicht + Tunnel desselben -> Tunnel, Wahl bleibt;
+     direkt antwortet zweimal -> wieder direkt; gleich wieder stumm -> Tunnel und 10 Min. dort; Tunnel weg -> direkt;
+     ein anderer Simulator am Tunnel -> kein Wechsel. Zustände der Zeilen (läuft / erreichbar / nur über Tunnel / geprüft / nicht erreichbar)
 
   python3 werkzeuge/sim_wahl_test.py [--datei webcam_bewegung_X_Y_Z.py]
 Ende: «Sim-Wahl-Test OK» (Exit 0) oder die Fehler (Exit 1).
@@ -54,6 +59,7 @@ def main():
     ns["log_event"] = lambda kind, text: logs.append(str(text))
     ns["save_settings"] = lambda *x, **k: None
     CFG.update(lang="de", sim_on=False, sim_auto=True, tunnel_on=True, sim_pick_url="", sim_pick_t=0.0, sim_pick_direct="")
+    ns["_REACH"]["t"] = time.time() + 1e6             # 5.18.0: keine echten /info-Abfragen im Hintergrund (sim_reach_kick)
     assert ns["web_pw_set"](PW)[0]
     auth = {"Authorization": "Basic " + base64.b64encode(f"Don:{PW}".encode()).decode()}
     ws = ns["WebStream"](None); ws._serve = lambda app, ctx: None; ws.start()
@@ -140,6 +146,84 @@ def main():
     ok('action: "release"' in page and '"si-title": "Try the simulator intern' in page, "Seite: Freigeben + si-title (en)")
     r = c.get("/sim", headers=auth, environ_base={"REMOTE_ADDR": "127.0.0.1"})
     ok(r.status_code == 200 and b"chosen by hand" in r.data, f"/sim ausgeliefert ({r.status_code})")
+    # 7. Pop-up «Simulator wählen»
+    ok("mwSimPick" in page and '#ms-list button.mi[data-ms="#c-conn"]' in page and '"sp-all": "Alle Verbindungs-Einstellungen ›"' in page
+       and "Choose the simulator" in page, "Seite Sim: Pop-up an der Zeile «Verbindung», Link «Alle Verbindungs-Einstellungen ›»")
+    j = c.get("/api/sim", headers=auth, environ_base={"REMOTE_ADDR": "127.0.0.1"}).get_json() or {}
+    ok(isinstance((j.get("pick") or {}).get("rows"), list), "/api/sim: pick.rows für das Pop-up")
+    for L in ("de", "fr", "it", "rm", "en"):
+        ok(all(tr(k, L) != k for k in ("sp-title", "sp-run", "sp-ok", "sp-tun", "sp-off", "sp-all")), f"Pop-up-Texte {L}: {tr('sp-title', L)}")
+    # 8. eine Zeile für direkt + Tunnel
+    rows = ns["sim_pick_rows"]
+    SIMFOUND.clear(); CFG["sim_pick_url"] = ""; tunnel(True); CFG["sim_url"] = TU
+    found(HP); found(LAPTOP)
+    R = rows()
+    hp = [r for r in R if r["ip"] == HP]
+    ok(len(R) == 2 and len(hp) == 1 and hp[0]["tunnel"] and hp[0]["cur"] and hp[0]["way"] == "tunnel" and not any(r["port"] == 18765 for r in R),
+       f"HP direkt + Tunnel = eine Zeile, in Gebrauch über den Tunnel ({[(r['ip'], r['tunnel'], r['cur']) for r in R]})")
+    TUN["peer"] = "192.168.1.51"                       # der HP verbindet den Tunnel über eine andere Adresse (zweites Netz)
+    SIMFOUND[f"{HP}:8765"]["host_told"] = "HP-PC"
+    ns["TUNID"].update(t=time.time(), name="MoveEye Sim 3.111.0", host="HP-PC", version="3.111.0", peer="192.168.1.51")
+    R = rows(); hp = [r for r in R if r["ip"] == HP]
+    ok(len(R) == 2 and len(hp) == 1 and hp[0]["tunnel"], f"andere Adresse, gleicher Rechnername: eine Zeile ({[(r['ip'], r['tunnel']) for r in R]})")
+    SIMFOUND.clear(); R = rows()
+    ok(len(R) == 1 and R[0]["tunnel"] and R[0]["state"] == "tunnel" and R[0]["port"] == 18765 and R[0]["host"] == "HP-PC",
+       f"nur über den Tunnel: eine Zeile «nur über Tunnel» ({R})")
+    TUN["peer"] = HP; ns["TUNID"]["t"] = 0.0
+    # 9. Weg automatisch (Elektro: von Hand direkt gewählt, Firewall blockt eingehend, Tunnel verbunden)
+    log = []
+    ns["log_event"] = lambda kind, text: log.append(str(text))
+    SIMREACH, ROUTE, route = ns["SIMREACH"], ns["SIMROUTE"], ns["sim_pick_route"]
+    LU = f"http://{LAPTOP}:8765"
+    SIMFOUND.clear(); found(LAPTOP); CFG["sim_url"] = TU; CFG["sim_pick_url"] = ""
+    TUN["peer"] = LAPTOP; tunnel(True); TUN["peer"] = LAPTOP; CFG["sim_on"] = True
+    SIMREACH[LU] = {"t": time.time(), "ok": True}       # beim Wählen antwortete die direkte Adresse noch
+    st, j = post({"action": "use", "ip": LAPTOP, "port": 8765, "lang": "de"})
+    ok(CFG["sim_url"] == LU and CFG["sim_pick_url"] == LU and CFG["sim_pick_home"] == LU, f"von Hand direkt gewählt ({CFG['sim_url']})")
+    silent(); SIMREACH[LU] = {"t": time.time(), "ok": False}
+    route()
+    ok(CFG["sim_url"] == LU, "direkt stumm: erst nach 8 s wechseln")
+    ROUTE["fail"] = time.time() - 9
+    route()
+    ok(CFG["sim_url"] == TU and CFG["sim_pick_url"] == TU and CFG["sim_pick_home"] == LU and TUN["prev_url"] == LU,
+       f"direkt antwortet nicht, derselbe am Tunnel -> Tunnel ({CFG['sim_url']})")
+    ok(ns["sim_pick_active"]() and (ns["sim_pick_info"](False) or {}).get("url") == TU and any("through the tunnel" in x for x in log),
+       "die Wahl bleibt (von Hand gewählt), Log-Eintrag")
+    R = rows(); lp = [r for r in R if r["ip"] == LAPTOP]
+    ok(len(R) == 1 and lp and lp[0]["cur"] and lp[0]["pick"] and lp[0]["way"] == "tunnel", f"Pop-up: eine Zeile, über den Tunnel, von Hand gewählt ({R})")
+    ns["sim_auto_adopt"](); ns["_tun_reclaim"]()
+    ok(CFG["sim_url"] == TU, "sim_auto_adopt / _tun_reclaim ändern nichts")
+    SIMREACH[LU] = {"t": time.time() + 1, "ok": True}; route()
+    ok(CFG["sim_url"] == TU, "direkt antwortet einmal: noch beim Tunnel")
+    SIMREACH[LU] = {"t": time.time() + 2, "ok": True}; route()
+    ok(CFG["sim_url"] == LU and CFG["sim_pick_url"] == LU, "direkt antwortet zweimal: wieder direkt, Wahl bleibt")
+    silent(); ROUTE["fail"] = time.time() - 9; route()
+    ok(CFG["sim_url"] == TU and ROUTE.get("block", 0) > time.time() + 500, "gleich wieder stumm: Tunnel, 10 Min. dort (kein Hin und Her)")
+    SIMREACH[LU] = {"t": time.time() + 3, "ok": True}; route(); SIMREACH[LU] = {"t": time.time() + 4, "ok": True}; route()
+    ok(CFG["sim_url"] == TU, "während der 10 Min.: beim Tunnel")
+    ROUTE["block"] = 0.0; tunnel(False); route()
+    ok(CFG["sim_url"] == LU and CFG["sim_pick_url"] == LU, "Tunnel weg: direkt (die Wahl bleibt)")
+    # ein anderer Simulator (HP) am Tunnel: der von Hand gewählte Laptop bleibt direkt, auch wenn er stumm ist (Entscheid 20.12.)
+    tunnel(True); TUN["peer"] = HP; found(HP); silent(); ROUTE["fail"] = time.time() - 30; route(); route()
+    ok(CFG["sim_url"] == LU, "anderer Simulator am Tunnel: kein Wechsel")
+    # «Verwenden» desselben (direkt + Tunnel): direkt, wenn er antwortet, sonst der Tunnel
+    SIMREACH[f"http://{HP}:8765"] = {"t": time.time(), "ok": False}
+    post({"action": "use", "ip": HP, "port": 8765, "lang": "de"})
+    ok(CFG["sim_url"] == TU and CFG["sim_pick_home"] == f"http://{HP}:8765", "Verwenden HP, direkt stumm: über den Tunnel")
+    SIMREACH[f"http://{HP}:8765"] = {"t": time.time(), "ok": True}
+    post({"action": "use", "ip": HP, "port": 8765, "lang": "de"})
+    ok(CFG["sim_url"] == f"http://{HP}:8765", "Verwenden HP, direkt antwortet: direkt")
+    # Zustände der Zeilen
+    SIM.update(ok=True, t=time.time()); SIMREACH[LU] = {"t": time.time(), "ok": False}
+    found(NEU); SIMREACH.pop(f"http://{NEU}:8765", None)
+    st_ = {r["ip"]: r["state"] for r in rows()}
+    ok(st_ == {HP: "run", LAPTOP: "off", NEU: "check"}, f"Zustände läuft / nicht erreichbar / wird geprüft ({st_})")
+    SIMREACH[LU] = {"t": time.time(), "ok": True}; st_ = {r["ip"]: r["state"] for r in rows()}
+    ok(st_[LAPTOP] == "ok", "Zustand erreichbar")
+    # Freigeben beim direkt gewählten (Pop-up): sofort ein anderer
+    st, j = post({"action": "release", "lang": "de"})
+    ok(st == 200 and CFG["sim_url"] in (LU, f"http://{NEU}:8765") and ns["tunnel_active"](), f"Freigeben beim direkten: ein anderer ({CFG['sim_url']})")
+    CFG["sim_on"] = False
     s_.close()
     print("Sim-Wahl-Test OK" if not FEHLER else "FEHLER:\n  " + "\n  ".join(FEHLER), flush=True)
     sys.exit(1 if FEHLER else 0)

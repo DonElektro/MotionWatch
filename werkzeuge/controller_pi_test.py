@@ -12,7 +12,7 @@ nachgemachter /sys-Ordner mit Akku), der echte Lese-Faden (padpi_start) liest es
   4. /api/padpi über den echten Web-Server: GET, POST map / reset / speed / on, ungültig 400, «arm» 400, Familie 403, ohne Anmeldung 401.
   5. Koppeln mit nachgemachtem bluetoothctl: gefunden, gekoppelt, vertraut, verbunden; die Adresse nie im Protokoll / in der Antwort;
      Entkoppeln entfernt ihn.
-  6. Web-Skript (node --check), Karte in «Anzeigen & Tasten», Fenster-Teil, 5 Sprachen.
+  6. Web-Skript (node --check), Karte in «Bedienung & Anzeigen», Fenster-Teil, 5 Sprachen.
   7. «🎮 An PS5 durchreichen» (Teil 639zzzzzzzzxp): Selbsttest; mit dem echten Lese-Faden PS + Options 1 s halten -> an (UDP-Pakete
      an einen lokalen Empfänger auf 127.0.0.1: Format, Bitfeld, steigende Nummer, ~20/s, Stick sofort, Kopf still, Kombi nie im
      Paket, Nummer ab Zeit in ms), nochmals -> aus; ohne «ps5» bleibt es aus; Simulator weg -> aus; Schlüssel nie in /api/padpi oder im Protokoll.
@@ -369,7 +369,7 @@ def main():
         rows = [it[0] for grp, items in (ns.get("MS_PAGES") or {}).get("settings", []) for it in items if it]
         ok("sec:Game controller" in rows, "Mehr-Stil: Zeile in den Einstellungen")
         ug = [g for g in ns["UI_GEMEINSAM"]["einstellungen"] if g["id"] == "display"]
-        ok(ug and "sec:Game controller" in ug[0]["cards"], "ui_gemeinsam.json: «Anzeigen & Tasten» (Fenster)")
+        ok(ug and "sec:Game controller" in ug[0]["cards"], "ui_gemeinsam.json: «Bedienung & Anzeigen» (Fenster)")
         js = ns["PADPI_JS"].split("<script>", 1)[1].rsplit("</script>", 1)[0]
         node = shutil.which("node")
         if node:

@@ -10,7 +10,7 @@
     4. Antippen: Taste «Alarm quittieren» ohne Alarm (ab Werk), mit Alarm quittiert sie nur; eigene Taste; Klatschen; QR-Karte;
        ohne RGB-Lade-LED zeigt die Status-LED; während einer Wanderung die Tour-Marke.
     5. Kanäle: Servos 0 / 1, Licht 2 / 3, Weitwinkel-IR 4, Status-LED 5-7, Lade-LED 8-10 – Konflikte gemeldet, Licht-Auswahl ohne 8-10.
-  Teil B (--browser): MoveEye (Demo, eigener Datenordner) – Einstellungen → Anzeigen & Tasten → «Status-LED» und «Lade-LED» (Unterabschnitte «Name ▸» aufgeklappt),
+  Teil B (--browser): MoveEye (Demo, eigener Datenordner) – Einstellungen → Bedienung & Anzeigen → «Status-LED» und «Lade-LED» (Unterabschnitte «Name ▸» aufgeklappt),
     Handy 390 px und PC 1280 px, keine JS-Fehler, keine waagrechte Bildlaufleiste, Knöpfe «Akkustand zeigen» / «Lade-LED testen»,
     5 Sprachen; Bilder nach --bilder.
   Teil C (Pi-Fenster mit Tkinter-Ersatz, nur Rauchtest): Abschnitt «Lade-LED» baut, Knöpfe da.

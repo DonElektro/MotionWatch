@@ -5,7 +5,7 @@
 #@   Seitentitel, Tipp-Karten zurückhaltender.
 #@   Aufbau und Orte der Menüs bleiben gleich. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: web, programm
-#@ Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung & Sprache
+#@ Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung
 #@   (MS_PAGES «settings», Karte #st-card nach #fx-card); Wert «mw-stil» in web_ui (wie «mw-icons» / «mw-theme»: für alle Geräte)
 #@ Überschreibt: –
 #@ Startet: –
@@ -33,7 +33,8 @@
 #     erkannt (ST_PAGES). Unterseiten aus «Mehr» mit eigenem Stil (Karte, Spiele, Radio …) und die Gästeseite bleiben klassisch.
 #   * Grosser Seitentitel: der Name des Reiters (bzw. des Unter-Reiters) oben in der Seite, nicht auf Live (dort zuerst das Bild) und
 #     nicht in einem Rahmen der Hülle (dort steht der Titel in der Titelzeile).
-#   * Pi-Fenster (Tk) und Simulator: unverändert (Entscheid «Nur Web zuerst»).
+#   * Simulator: ab Sim 3.118.0 eigener Schalter System › Grafik › Stil (pro PC, nicht von MoveEye übernommen). Pi-Fenster (Tk): ab 5.18.0 sinngemäss nachgezogen (Auftrag Besitzer 21.12.2026,
+#     Teil 639zzzzzzzzzzzzzy – Farben, Schrift, Blöcke, Schalter; Wahl auch im ☰ des Fensters).
 # ----------------------------------------------------------------------------
 
 # the main pages with tabs that follow the style (template names; looked up at call time - later parts may rebuild a template)
@@ -42,11 +43,11 @@ ST_PAGES = ("WEB_PAGE", "MORE_PAGE", "REC_PAGE", "TL_PAGE", "DIARY_PAGE", "MSG_P
 
 # grouped lists (owner 21.12.2026, Codewort 01:56, «Ja, gruppiert» 08:45; 09:06 «gleiche Position, gleicher Aufbau»; 09:20 «Stil A»,
 # 09:21 «Ja» to the open view; 09:22 «Denk an die aufgeklappten Menüs!»): the groups of Einstellungen in today's order, in blocks like
-# the preview «A», no headings: [Kamera & Kopf, Erkennung, Licht & Ton] [Anzeigen & Tasten, Zusatzgeräte] [Akku & Strom, Netz & Zugang]
-# [Fragen & Assistenten, Darstellung & Sprache] [System & Updates + «Selbstdiagnose» below it, at its place]. A new block starts before
+# the preview «A», no headings: [Kamera & Kopf, Aufnahme, Erkennung, Licht & Ton] [Bedienung & Anzeigen, Zusatzgeräte] [Akku & Strom, Netz & Zugang]
+# [Fragen & Assistenten, Darstellung] [System & Updates + «Selbstdiagnose» below it, at its place]. A new block starts before
 # each group named here (names of MS_PAGES); a tab not named here is one block. An open group stays in its block (rows indented, symbol
 # 26 px); the next level (the window of a row: switches, sliders, folds «Name ▸») in the same look.
-ST_BREAKS = {"settings": ["Displays & buttons", "Device & battery", "Questions & assistants", "System & updates"]}
+ST_BREAKS = {"settings": ["Controls & displays", "Device & battery", "Questions & assistants", "System & updates"]}   # 21.12.2026: «Anzeigen & Tasten» heisst «Bedienung & Anzeigen»
 
 # texts: [en, de, fr, it, rm] (one JSON literal: werkzeuge/bauen.py puts it into the data zip)
 ST_TX_JS = r"""{
@@ -97,7 +98,7 @@ def st_tx():
     return {L: {k: v[i] for k, v in ST_TX.items()} for i, L in enumerate(("en", "de", "fr", "it", "rm"))}
 
 
-# the row under Einstellungen › Darstellung & Sprache, right after «Unterseiten» (639zzzg MS_PAGES; list, not a wrapper)
+# the row under Einstellungen › Darstellung, right after «Unterseiten» (639zzzg MS_PAGES; list, not a wrapper)
 try:
     _HX_MS.setdefault("Style", ST_TX["Style"][1:])
     _DX_MS.setdefault("d:stil", ST_TX["d:stil"][1:]); _DX_EN.setdefault("d:stil", ST_TX["d:stil"][0])
@@ -251,7 +252,7 @@ html.mw-apple .fx-win{border:0;background:var(--bg)}
 html.mw-apple .fx-win>.fx-bar,html.mw-apple .fx-win>#ms-bar{border-bottom:.5px solid var(--line)}
 html.mw-apple .fx-win .fx-x{background:var(--ap-fill);color:var(--mut)}
 html.mw-apple #ms-page>.ms-body>details.sub,html.mw-apple #ms-page>.ms-body>details.grp{border:0;border-radius:12px}
-/* 12. the choice in Einstellungen › Darstellung & Sprache › Stil */
+/* 12. the choice in Einstellungen › Darstellung › Stil */
 #st-card h3{margin:0 0 .3rem}
 #st-card .fx-pick button{justify-content:center}
 </style>"""
@@ -350,11 +351,11 @@ PAGE_FILTERS.append(_pf_stil)
 
 # the manual: one paragraph in «Tipps & Tricks» (HELP_PAGE de / en of 540, HELP_X fr / it / rm of 600) - one JSON literal (data zip)
 ST_HELP_JS = r"""{
-"de": "<p><b>✨ Stil Klassisch / Apple:</b> In Einstellungen → Darstellung &amp; Sprache → Stil wählst du das Aussehen der Webseite: «Klassisch» (ab Werk, wie bisher) oder «Apple» – ruhiger, wie die Einstellungen eines iPhones: gruppierte Listen mit feinen Linien, die Symbole auf einem grauen Quadrat, iPhone-Schalter, Aus / Wachsam / Voll als Segment-Auswahl und oben ein grosser Seitentitel. Die Menüs bleiben gleich und am selben Ort. Die Wahl gilt für alle Geräte. Das Pi-Fenster, der Simulator und Seiten mit eigenem Stil (Karte, Spiele, Gästeseite) bleiben vorerst klassisch.</p>",
-"en": "<p><b>✨ Style Classic / Apple:</b> in Settings → Display &amp; language → Style you choose the look of the web page: «Classic» (default, as before) or «Apple» – calmer, like the settings of an iPhone: grouped lists with fine lines, the symbols on a grey square, iPhone switches, Off / Alert / Full as a segmented choice and a large page title on top. The menus stay the same and in the same places. The choice applies to every device. The Pi window, the simulator and pages with their own style (map, games, guest page) stay classic for now.</p>",
-"fr": "<p><b>✨ Style Classique / Apple :</b> dans Réglages → Affichage et langue → Style, tu choisis l’aspect de la page web : «Classique» (par défaut, comme avant) ou «Apple» – plus calme, comme les réglages d’un iPhone : listes groupées avec des lignes fines, les symboles sur un carré gris, interrupteurs iPhone, Arrêt / Vigilant / Complet en choix segmenté et un grand titre en haut. Les menus restent les mêmes et au même endroit. Le choix vaut pour tous les appareils. La fenêtre du Pi, le simulateur et les pages avec leur propre style (carte, jeux, page invités) restent classiques pour l’instant.</p>",
-"it": "<p><b>✨ Stile Classico / Apple:</b> in Impostazioni → Aspetto e lingua → Stile scegli l’aspetto della pagina web: «Classico» (predefinito, come prima) o «Apple» – più calmo, come le impostazioni di un iPhone: elenchi raggruppati con linee sottili, i simboli su un quadrato grigio, interruttori iPhone, Spento / Vigile / Completo come scelta segmentata e un grande titolo in alto. I menu restano uguali e allo stesso posto. La scelta vale per tutti i dispositivi. La finestra del Pi, il simulatore e le pagine con uno stile proprio (mappa, giochi, pagina ospiti) restano classiche per ora.</p>",
-"rm": "<p><b>✨ Stil Classic / Apple:</b> En Parameters → Preschentaziun e lingua → Stil tschernas ti l’aspect da la pagina web: «Classic» (da fabrica, sco fin ussa) u «Apple» – pli quiet, sco ils parameters d’in iPhone: glistas gruppadas cun lingias finas, ils simbols sin in quadrat grisch, interruptures dad iPhone, Ora / Attent / Cumplet sco tscherna segmentada e sura in grond titel. Ils menus restan ils medems ed al medem lieu. La tscherna vala per tut ils apparats. La fanestra dal Pi, il simulatur e paginas cun agen stil (charta, gieus, pagina per giasts) restan per ussa classicas.</p>"
+"de": "<p><b>✨ Stil Klassisch / Apple:</b> In Einstellungen → Darstellung → Stil wählst du das Aussehen der Webseite: «Klassisch» (ab Werk, wie bisher) oder «Apple» – ruhiger, wie die Einstellungen eines iPhones: gruppierte Listen mit feinen Linien, die Symbole auf einem grauen Quadrat, iPhone-Schalter, Aus / Wachsam / Voll als Segment-Auswahl und oben ein grosser Seitentitel. Die Menüs bleiben gleich und am selben Ort. Die Wahl gilt für alle Geräte. Das Pi-Fenster folgt der Wahl sinngemäss (Farben, Schrift, Blöcke, Schalter; dort auch im Menü ☰ → Allgemein → Stil). Der Simulator hat einen eigenen Schalter (System › Grafik › Stil, gilt pro PC). Karte, Spiele und Gästeseite bleiben vorerst klassisch.</p>",
+"en": "<p><b>✨ Style Classic / Apple:</b> in Settings → Display → Style you choose the look of the web page: «Classic» (default, as before) or «Apple» – calmer, like the settings of an iPhone: grouped lists with fine lines, the symbols on a grey square, iPhone switches, Off / Alert / Full as a segmented choice and a large page title on top. The menus stay the same and in the same places. The choice applies to every device. The Pi window follows the choice as far as it can (colours, font, blocks, switches; there also in the menu ☰ → General → Style). The simulator has its own switch (System › Graphics › Style, per PC). Map, games and guest page stay classic for now.</p>",
+"fr": "<p><b>✨ Style Classique / Apple :</b> dans Réglages → Affichage → Style, tu choisis l’aspect de la page web : «Classique» (par défaut, comme avant) ou «Apple» – plus calme, comme les réglages d’un iPhone : listes groupées avec des lignes fines, les symboles sur un carré gris, interrupteurs iPhone, Arrêt / Vigilant / Complet en choix segmenté et un grand titre en haut. Les menus restent les mêmes et au même endroit. Le choix vaut pour tous les appareils. La fenêtre du Pi suit le choix autant que possible (couleurs, police, blocs, interrupteurs ; là aussi dans le menu ☰ → Général → Style). Le simulateur a son propre interrupteur (Système › Graphisme › Style, par PC). La carte, les jeux et la page invités restent classiques pour l’instant.</p>",
+"it": "<p><b>✨ Stile Classico / Apple:</b> in Impostazioni → Visualizzazione → Stile scegli l’aspetto della pagina web: «Classico» (predefinito, come prima) o «Apple» – più calmo, come le impostazioni di un iPhone: elenchi raggruppati con linee sottili, i simboli su un quadrato grigio, interruttori iPhone, Spento / Vigile / Completo come scelta segmentata e un grande titolo in alto. I menu restano uguali e allo stesso posto. La scelta vale per tutti i dispositivi. La finestra del Pi segue la scelta per quanto possibile (colori, carattere, blocchi, interruttori; lì anche nel menu ☰ → Generale → Stile). Il simulatore ha un proprio interruttore (Sistema › Grafica › Stile, per PC). Mappa, giochi e pagina ospiti restano classici per ora.</p>",
+"rm": "<p><b>✨ Stil Classic / Apple:</b> En Parameters → Preschentaziun → Stil tschernas ti l’aspect da la pagina web: «Classic» (da fabrica, sco fin ussa) u «Apple» – pli quiet, sco ils parameters d’in iPhone: glistas gruppadas cun lingias finas, ils simbols sin in quadrat grisch, interruptures dad iPhone, Ora / Attent / Cumplet sco tscherna segmentada e sura in grond titel. Ils menus restan ils medems ed al medem lieu. La tscherna vala per tut ils apparats. La fanestra dal Pi suonda la tscherna uschè bain sco pussaivel (colurs, scrittira, blocs, interruptures; là er en il menu ☰ → General → Stil). Il simulatur ha agen interruptur (Sistem › Grafica › Stil, per PC). Charta, gieus e pagina per giasts restan per ussa classics.</p>"
 }"""
 try:
     ST_HELP = json.loads(ST_HELP_JS)
@@ -408,7 +409,7 @@ def st_selftest():
         assert len(v) == 5 and all(v), "639zzzzzzzzzzzzzv: text " + k
     for L in ("de", "en", "fr", "it", "rm"):
         assert "✨" in ST_HELP.get(L, ""), "639zzzzzzzzzzzzzv: manual " + L
-    return "Classic unchanged, Apple under html.mw-apple, switch under Darstellung & Sprache"
+    return "Classic unchanged, Apple under html.mw-apple, switch under Darstellung"
 
 
 SELFTEST_EXTRA.append(("Style Classic / Apple (639zzzzzzzzzzzzzv)", st_selftest))

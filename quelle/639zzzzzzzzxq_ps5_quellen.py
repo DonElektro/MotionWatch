@@ -592,7 +592,7 @@ WEB_PAGE = WEB_PAGE.replace("</body>", PS5IN_JS.replace("/*P5DE*/{}", json.dumps
                             .replace("/*P5KEYS*/{}", json.dumps(PS5KEYS, separators=(",", ":")), 1) + "</body>", 1)
 
 
-# ---- window (Tkinter): «⌨ Keyboard to the PS5» in Einstellungen → Anzeigen & Tasten → Game-Controller (PADPI_TK_HOOKS) ------------------
+# ---- window (Tkinter): «⌨ Keyboard to the PS5» in Einstellungen → Bedienung & Anzeigen → Game-Controller (PADPI_TK_HOOKS) ------------------
 PS5SRC_TK = {"down": {}, "bound": set()}
 
 
@@ -688,7 +688,7 @@ HELP_PS5SRC = {
           'iPad (alle Tasten und Sticks; auch hier PS + Options 1 s halten = an / aus), den <b>virtuellen Controller</b> auf dem Bildschirm (✕ ○ □ △, L1 / R1 / '
           'L2 / R2, Steuerkreuz, zwei Sticks, Options, PS – er erscheint, wenn kein Controller verbunden ist), die <b>Tastatur</b> im PC-Browser und den '
           'Joystick «Kopf steuern» der Live-Seite als linken Stick. Ist die Controller-Ansicht zu, zeigt oben «🎮 PS5 ×» – × schaltet aus. Im Pi-Fenster: '
-          'Einstellungen → Anzeigen &amp; Tasten → Game-Controller → «⌨ Tastatur an die PS5». Immer gilt nur eine Quelle: die zuletzt eingeschaltete '
+          'Einstellungen → Bedienung &amp; Anzeigen → Game-Controller → «⌨ Tastatur an die PS5». Immer gilt nur eine Quelle: die zuletzt eingeschaltete '
           '(auch gegenüber dem Controller am Pi); die andere bekommt einen Hinweis. Der Kopf bleibt still, Schutz und Alarm bleiben unberührt. Nur wer den '
           'Kopf steuern darf, kann das. Kommt 0,5 s nichts mehr vom Gerät, lässt MoveEye an der PS5 alles los; nach 10 s schaltet es aus. '
           + _PS5SRC_KEYS_HTML["de"] + '.</p>',
@@ -697,7 +697,7 @@ HELP_PS5SRC = {
           'phone / iPad (all buttons and sticks; here too hold PS + Options 1 s = on / off), the <b>virtual controller</b> on the screen (✕ ○ □ △, L1 / R1 / '
           'L2 / R2, D-pad, two sticks, Options, PS – it shows when no controller is connected), the <b>keyboard</b> in a PC browser and the joystick '
           '«Steer the head» of the live page as the left stick. With the controller view closed «🎮 PS5 ×» shows at the top – × switches off. In the Pi '
-          'window: Settings → Displays &amp; buttons → Game controller → «⌨ Keyboard to the PS5». Only one source counts: the one switched on last (also '
+          'window: Settings → Controls &amp; displays → Game controller → «⌨ Keyboard to the PS5». Only one source counts: the one switched on last (also '
           'against the controller at the Pi); the other gets a note. The head stays still, protection and alarm stay untouched. Only who may steer the head '
           'can do this. If nothing comes from the device for 0.5 s, MoveEye releases everything at the PS5; after 10 s it switches off. '
           + _PS5SRC_KEYS_HTML["en"] + '.</p>',
@@ -706,7 +706,7 @@ HELP_PS5SRC = {
           'téléphone / l’iPad (toutes les touches et sticks ; ici aussi PS + Options 1 s = activé / désactivé), la <b>manette virtuelle</b> à l’écran (✕ ○ □ △, '
           'L1 / R1 / L2 / R2, croix, deux sticks, Options, PS – elle apparaît sans manette connectée), le <b>clavier</b> d’un navigateur sur PC et le joystick '
           '« Diriger la tête » de la page en direct comme stick gauche. Vue manette fermée, « 🎮 PS5 × » s’affiche en haut – × désactive. Dans la fenêtre du '
-          'Pi : Réglages → Affichages et touches → Manette de jeu → « ⌨ Clavier vers la PS5 ». Une seule source compte : la dernière activée (aussi face à la '
+          'Pi : Réglages → Commandes et affichages → Manette de jeu → « ⌨ Clavier vers la PS5 ». Une seule source compte : la dernière activée (aussi face à la '
           'manette du Pi) ; l’autre reçoit un avis. La tête reste immobile, protection et alarme restent intactes. Seul qui peut diriger la tête peut le '
           'faire. Si rien ne vient de l’appareil pendant 0,5 s, MoveEye relâche tout sur la PS5 ; après 10 s il désactive. ' + _PS5SRC_KEYS_HTML["fr"] + '.</p>',
     "it": '<p id="ps5src-help"><b>🎮 Alla PS5 da telefono, iPad, PC o finestra del Pi:</b> la vista controller (🎮 sull’immagine live) ha il pulsante '

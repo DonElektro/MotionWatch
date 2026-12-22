@@ -1942,13 +1942,22 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Automatic head movement",
     "sec:Servo motion & safety",
     "sec:Patrol",
-    "grp:mover",
-    "sec:Timelapse",
-    "sec:Recording",
-    "sec:Window to the past",
-    "sec:QR command cards",
-    "sec:Marker cards",
     "~grp:camera"
+   ]
+  },
+  {
+   "id": "record",
+   "names": {
+    "de": "Aufnahme",
+    "en": "Recording",
+    "fr": "Enregistrement",
+    "it": "Registrazione",
+    "rm": "Registraziun"
+   },
+   "cards": [
+    "sec:Recording",
+    "sec:Timelapse",
+    "sec:Window to the past"
    ]
   },
   {
@@ -1999,11 +2008,11 @@ UI_GEMEINSAM = json.loads(r"""{
   {
    "id": "display",
    "names": {
-    "de": "Anzeigen & Tasten",
-    "en": "Displays & buttons",
-    "fr": "Affichages et touches",
-    "it": "Indicatori e tasti",
-    "rm": "Indicaturs e tastas"
+    "de": "Bedienung & Anzeigen",
+    "en": "Controls & displays",
+    "fr": "Commandes et affichages",
+    "it": "Comandi e indicatori",
+    "rm": "Commonds ed indicaturs"
    },
    "cards": [
     "sec:Status LED",
@@ -2011,7 +2020,9 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Extra display",
     "sec:Buttons",
     "sec:Game controller",
-    "sec:Morse & radio"
+    "sec:Morse & radio",
+    "sec:QR command cards",
+    "sec:Marker cards"
    ]
   },
   {
@@ -2028,7 +2039,8 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Extra sensors",
     "sec:Storm warning",
     "sec:GPS module",
-    "sec:Simulator"
+    "sec:Flipper Zero",
+    "grp:mover"
    ]
   },
   {
@@ -2043,10 +2055,7 @@ UI_GEMEINSAM = json.loads(r"""{
    "cards": [
     "batt",
     "sec:Power saving",
-    "sec:Solar panel",
-    "system",
-    "sec:Device warnings",
-    "sec:Setup"
+    "sec:Solar panel"
    ]
   },
   {
@@ -2088,11 +2097,11 @@ UI_GEMEINSAM = json.loads(r"""{
   {
    "id": "look",
    "names": {
-    "de": "Darstellung & Sprache",
-    "en": "Display & language",
-    "fr": "Affichage et langue",
-    "it": "Aspetto e lingua",
-    "rm": "Preschentaziun e lingua"
+    "de": "Darstellung",
+    "en": "Display",
+    "fr": "Affichage",
+    "it": "Visualizzazione",
+    "rm": "Preschentaziun"
    },
    "cards": [
     "#mwb-icons-card",
@@ -2113,8 +2122,12 @@ UI_GEMEINSAM = json.loads(r"""{
     "sec:Device & help",
     "sec:Developer copy",
     "sec:Videos from GitHub",
+    "system",
+    "sec:Device warnings",
+    "sec:Setup",
     "sec:Updates",
     "sec:Pi system update",
+    "sec:Packages",
     "sec:File exchange",
     "@log",
     "g2:setup",

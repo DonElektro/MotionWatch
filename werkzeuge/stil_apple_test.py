@@ -4,7 +4,7 @@
 Startet MoveEye ohne Fenster mit der Demo (wie werkzeuge/durchklicken.py) und prüft mit Playwright (dunkel):
   1. ohne Browser: der Stil kommt nur auf die Hauptseiten mit Reitern (Seiten mit eigenem Stil – Karte, Gästeseite – bleiben
      klassisch), das Skript für die Klasse steht im <head> (kein Aufblitzen)
-  2. ab Werk «Klassisch»: keine Klasse mw-apple, kein Seitentitel; der Schalter unter Einstellungen › Darstellung & Sprache › Stil
+  2. ab Werk «Klassisch»: keine Klasse mw-apple, kein Seitentitel; der Schalter unter Einstellungen › Darstellung › Stil
      (Zeile «Stil» in der Liste, zwei Knöpfe, «Klassisch» gewählt, ✕ sichtbar)
   3. «Apple» antippen: die Seite wechselt sofort, der Wert geht an den Pi (web_ui «mw-stil») und gilt damit für ein anderes Gerät
   4. beide Stile × Handy 390 px und iPad 820 px × Seiten /, /more, /settings, /protect, /recordings: kein seitliches Scrollen, keine
@@ -17,7 +17,7 @@ Startet MoveEye ohne Fenster mit der Demo (wie werkzeuge/durchklicken.py) und pr
      Stelle darunter schliesst den 5. Block (mit System & Updates); in einem Block Abstand 0 px, zwischen Blöcken 22 px, #1c1c1e,
      Rundung 12 px nur aussen, Trennlinie 0,5 px #38383a bündig mit dem Text (nicht über der ersten Zeile eines Blocks), alle
      Emoji-Quadrate genau untereinander, Titel 16 px, Untertitel #8e8e93, ›
-  8. aufgeklappt: «Kamera & Kopf», «Akku & Strom», «Darstellung & Sprache» klappen an Ort und Stelle im Block auf: ⌄ blau, Zeilen
+  8. aufgeklappt: «Kamera & Kopf», «Akku & Strom», «Darstellung» klappen an Ort und Stelle im Block auf: ⌄ blau, Zeilen
      eingerückt (Symbol 26 px), Trennlinien ab dem Text, auch zwischen der letzten Zeile und dem nächsten Bereich; nächste Ebene
      (Fenster «Kopf», Unterabschnitte «Name ▸» offen): Trennlinien zwischen den Einstellungen, › / ⌄ blau, ✕, kein seitliches Scrollen
 
@@ -169,7 +169,7 @@ def main():
             z = pg.evaluate(ZUSTAND)
             pruef(not z["apple"] and not z["titel"], "ab Werk: keine Klasse mw-apple, kein Seitentitel")
             pruef(pg.evaluate("() => [...document.querySelectorAll('#ms-list .mi')].some(r => r.dataset.ms === '#st-card')"),
-                  "Zeile «Stil» unter Darstellung & Sprache")
+                  "Zeile «Stil» unter Darstellung")
             laden(pg, "/settings#s=%23st-card", 3.5)
             k = pg.evaluate(KARTE)
             pruef(bool(k) and k["h"] == "Stil" and [b[0] for b in k["b"]] == ["Klassisch", "Apple"] and k["b"][0][1] == "true",
@@ -238,12 +238,12 @@ def main():
                     b = pg.evaluate(BLOCK)
                     n = "%s %s" % (L, g)
                     print("  ", n, b and b["namen"])
-                    pruef(bool(b) and b["n"] == 10, n + ": 10 Bereiche (%s)" % (b and b["n"]))
+                    pruef(bool(b) and b["n"] == 11, n + ": 11 Bereiche (%s)" % (b and b["n"]))   # 21.12.2026: + «Aufnahme»
                     if not b or not b["n"]:
                         ctx.close(); continue
                     bl = [i for i in range(b["n"]) if i == 0 or b["luecken"][i - 1] > 1]          # the first row of each block
                     groesse = [(bl + [b["n"]])[k + 1] - bl[k] for k in range(len(bl))]
-                    pruef(groesse == [3, 2, 2, 2, 1], n + ": Blöcke 3 / 2 / 2 / 2 / 1 + Selbstdiagnose im letzten %s" % groesse)
+                    pruef(groesse == [4, 2, 2, 2, 1], n + ": Blöcke 4 / 2 / 2 / 2 / 1 + Selbstdiagnose im letzten %s" % groesse)
                     pruef(all(b["luecken"][i - 1] == 0 for i in range(1, b["n"]) if i not in bl), n + ": Abstand in einem Block 0 px %s" % b["luecken"])
                     pruef(all(21 <= b["luecken"][i - 1] <= 23 for i in bl[1:]), n + ": Abstand zwischen Blöcken 22 px %s" % [b["luecken"][i - 1] for i in bl[1:]])
                     pruef(set(b["bg"]) == {"rgb(28, 28, 30)"}, n + ": Hintergrund #1c1c1e %s" % set(b["bg"]))

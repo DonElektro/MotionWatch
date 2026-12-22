@@ -47,7 +47,7 @@ _HX_sicher3 = {
     '💾 Settings file': ('💾 Einstellungsdatei', '💾 Fichier de réglages', '💾 File delle impostazioni', '💾 Datoteca da parameters'),
     '🔐 Password, users and app keys: Settings → Security': ('🔐 Passwort, Benutzer und App-Schlüssel: Einstellungen → Sicherheit', '🔐 Mot de passe, utilisateurs et clés d’app : Réglages → Sécurité', '🔐 Password, utenti e chiavi app: Impostazioni → Sicurezza', '🔐 Pled-clav, utilisaders e clavs d’app: Parameters → Segirezza'),
     'Password, users and app keys: Settings → Security': ('Passwort, Benutzer und App-Schlüssel: Einstellungen → Sicherheit', 'Mot de passe, utilisateurs et clés d’app : Réglages → Sécurité', 'Password, utenti e chiavi app: Impostazioni → Sicurezza', 'Pled-clav, utilisaders e clavs d’app: Parameters → Segirezza'),
-    'now in Settings → Security': ('jetzt unter Einstellungen → Sicherheit', 'maintenant dans Réglages → Sécurité', 'ora in Impostazioni → Sicurezza', 'ussa sut Parameters → Segirezza'),
+    'now in Settings → Network & access → Password & users': ('jetzt unter Einstellungen → Netz & Zugang → Passwort & Benutzer', 'maintenant dans Réglages → Réseau et accès → Mot de passe et utilisateurs', 'ora in Impostazioni → Rete e accesso → Password e utenti', 'ussa sut Parameters → Rait ed access → Pled-clav ed utilisaders'),   # 5.18.0: the group «Netz & Zugang» (there is no group «Sicherheit»)
     # the lines of the security check (300) - before only in the tools page (German)
     'Web password set': ('Web-Passwort gesetzt', 'Mot de passe web défini', 'Password web impostata', 'Pled-clav web fixà'),
     'Web password missing': ('Web-Passwort fehlt', 'Mot de passe web manquant', 'Manca la password web', 'Il pled-clav web manca'),

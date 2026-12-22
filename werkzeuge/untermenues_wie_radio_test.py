@@ -4,7 +4,7 @@
 Entscheide (wörtlich): «Alle Untermenüs öffnen wie Radio (ganzer Bildschirm, Symbol + Titel oben links, rundes × oben rechts),
 ohne Ausnahme; ein Test prüft jedes Untermenü.» und «Vollbild nur wenn Untermenüs so eingestellt sind!» – die Hülle ist die von
 Teil 639zzzzx (MWFX: Fenster für Mehr-Seiten im Rahmen, #ms-page der Einstellungen, MWFX.level für Bereiche in einer Seite,
-MWFX.panel für Inhalte auf Abruf); der Stil folgt Einstellungen → Darstellung & Sprache → «Unterseiten» (mw-sheet):
+MWFX.panel für Inhalte auf Abruf); der Stil folgt Einstellungen → Darstellung → «Unterseiten» (mw-sheet):
 «Ganze Seite» = der ganze Bildschirm über den Leisten, sonst Von unten / Mitte / Von der Seite.
 
 Das Inventar wird NICHT fest verdrahtet: der Test liest die Reiter und die Unterreiter (Übersicht / Spielen / Anleitung /

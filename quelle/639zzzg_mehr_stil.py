@@ -9,11 +9,15 @@
 #@ Entscheide: Nichts entfernen, Karten als Zeilen mit Unterseite #ms-page; Gehtest unter Einstellungen › Erkennung,
 #@    nicht mehr auf Live (Besitzer 30.11.2026); alle Untermenüs wie Radio (Besitzer 09.12.2026); Gruppen als Karten wie die Web-Seite
 #@    (Besitzer 15.12.2026, Skizze, 4.97.1; im Fenster ohne Einklappen)
+#@    Gruppen-Umbau (Besitzer 21.12.2026, Codewort 18:38): neue Gruppe «⏺ Aufnahme» nach Kamera & Kopf; QR-/Markier-Karten zu «Bedienung &
+#@    Anzeigen» (früher «Anzeigen & Tasten»); Mover zu Zusatzgeräte; Pi-System, Warnungen, Ort & Uhr zu System & Updates; «Darstellung»
+#@    Schutz › «Schutz-Werkzeuge» ohne die Verweise Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur, Selbstdiagnose (Besitzer 21.12.2026)
+#@   5.18.0: im Stil «Apple» (tk_apple) die Zeilen des Fensters in Blöcken wie ST_BREAKS, Symbole auf grauem Quadrat, grosser Seitentitel (639zzzzzzzzzzzzzy)
 # ----------------------------------------------------------------------------
 # Nichts wird entfernt: die Karten / Gruppen der Seite bleiben, wie sie sind (ids, Schalter, Hüllen anderer Teile). Diese Schicht
 # zeigt sie im Browser als Liste; ein Tipp hängt die Karte in die Unterseite (#ms-page) und beim Zurück an ihren Platz zurück.
-# Seiten: Einstellungen (#settings, Gruppen neu: Kamera & Kopf, Erkennung, Licht & Ton, Zusatzgeräte, Gerät & Akku, Netz & Zugang,
-# Darstellung, Daten & Updates), Schutz (oben die grosse Karte, dann Zeilen), Sim (die Karten der Seite), Verlauf (Statistik, Filter
+# Seiten: Einstellungen (#settings, Gruppen neu: Kamera & Kopf, Aufnahme, Erkennung, Licht & Ton, Bedienung & Anzeigen, Zusatzgeräte, Akku & Strom,
+# Netz & Zugang, Fragen & Assistenten, Darstellung, System & Updates – Umbau 21.12.2026), Schutz (oben die grosse Karte, dann Zeilen), Sim (die Karten der Seite), Verlauf (Statistik, Filter
 # … als Zeilen über den Aufnahmen). Der Zustand jeder Zeile kommt aus EINER Funktion (MS_ST) aus Einstellung und Laufzeit-Zustand.
 # Alte Links (?open=…) öffnen die passende Unterseite; die Unterseite steht in der Adresse (#s=…), «Zurück» des Browsers geht.
 # 🔍 oben rechts sucht in allen Zeilen (auch in den Texten der Unterseiten) und öffnet die gefundene.
@@ -573,6 +577,30 @@ MS_TEXT_JS = r"""{
 "Sécurité",
 "Sicurezza",
 "Segirezza"
+],
+"Recording": [
+"Aufnahme",
+"Enregistrement",
+"Registrazione",
+"Registraziun"
+],
+"Controls & displays": [
+"Bedienung & Anzeigen",
+"Commandes et affichages",
+"Comandi e indicatori",
+"Commonds ed indicaturs"
+],
+"Display": [
+"Darstellung",
+"Affichage",
+"Visualizzazione",
+"Preschentaziun"
+],
+"Pi system": [
+"Pi-System",
+"Système du Pi",
+"Sistema del Pi",
+"Sistem dal Pi"
 ]
 },
 "dx": {
@@ -1237,10 +1265,10 @@ MS_TEXT_JS = r"""{
 "→ Parameters › Identificaziun"
 ],
 "d:to:rec": [
-"→ Einstellungen › Kamera & Kopf",
-"→ Réglages › Caméra et tête",
-"→ Impostazioni › Camera e testa",
-"→ Parameters › Camera e chau"
+"→ Einstellungen › Aufnahme",
+"→ Réglages › Enregistrement",
+"→ Impostazioni › Registrazione",
+"→ Parameters › Registraziun"
 ],
 "d:to:place": [
 "→ Schutz › Platz einrichten",
@@ -1267,10 +1295,10 @@ MS_TEXT_JS = r"""{
 "→ Istorgia › Protocol"
 ],
 "d:to:setup": [
-"→ Gerät & Akku › Ort & Uhr",
-"→ Appareil et batterie › Lieu et heure",
-"→ Dispositivo e batteria › Luogo e ora",
-"→ Apparat ed accu › Lieu ed ura"
+"→ System & Updates › Ort & Uhr",
+"→ Système et mises à jour › Lieu & heure",
+"→ Sistema e aggiornamenti › Luogo & ora",
+"→ Sistem ed actualisaziuns › Lieu & ura"
 ]
 },
 "en": {
@@ -1384,12 +1412,12 @@ MS_TEXT_JS = r"""{
 "d:homepage": "Web space, what goes up, automatically",
 "d:dev": "Developer tools, servo driver, homepage",
 "d:to:walktest": "→ Settings › Detection",
-"d:to:rec": "→ Settings › Camera & head",
+"d:to:rec": "→ Settings › Recording",
 "d:to:place": "→ Protection › Set up the place",
 "d:to:zones": "→ Protection › Zones",
 "d:to:cams": "→ Settings › Cameras",
 "d:to:log": "→ History › Log",
-"d:to:setup": "→ Device & battery › Place & clock"
+"d:to:setup": "→ System & updates › Place & clock"
 },
 "pages": {
 "settings": [
@@ -1436,9 +1464,19 @@ MS_TEXT_JS = r"""{
 "patrol"
 ],
 [
-"grp:mover",
-"d:mover",
-"mover"
+"~grp:camera",
+"d:camfine",
+""
+]
+]
+],
+[
+"Recording",
+[
+[
+"sec:Recording",
+"d:rec",
+"rec"
 ],
 [
 "sec:Timelapse",
@@ -1446,29 +1484,9 @@ MS_TEXT_JS = r"""{
 "timelapse"
 ],
 [
-"sec:Recording",
-"d:rec",
-"rec"
-],
-[
 "sec:Window to the past",
 "d:zf",
 "zf"
-],
-[
-"sec:QR command cards",
-"d:qr",
-""
-],
-[
-"sec:Marker cards",
-"d:marker",
-""
-],
-[
-"~grp:camera",
-"d:camfine",
-""
 ]
 ]
 ],
@@ -1590,7 +1608,7 @@ MS_TEXT_JS = r"""{
 ]
 ],
 [
-"Displays & buttons",
+"Controls & displays",
 [
 [
 "sec:Status LED",
@@ -1617,6 +1635,16 @@ MS_TEXT_JS = r"""{
 [
 "sec:Morse & radio",
 "d:morse",
+""
+],
+[
+"sec:QR command cards",
+"d:qr",
+""
+],
+[
+"sec:Marker cards",
+"d:marker",
 ""
 ]
 ]
@@ -1645,9 +1673,9 @@ MS_TEXT_JS = r"""{
 "gps"
 ],
 [
-"sec:Simulator",
-"d:sim",
-"simconn"
+"grp:mover",
+"d:mover",
+"mover"
 ]
 ]
 ],
@@ -1668,23 +1696,6 @@ MS_TEXT_JS = r"""{
 "sec:Solar panel",
 "d:solar",
 "solar"
-],
-[
-"system",
-"d:system",
-"system"
-],
-[
-"sec:Device warnings",
-"d:warn",
-"",
-"🌡",
-"Warnings"
-],
-[
-"sec:Setup",
-"d:setup",
-"setup"
 ]
 ]
 ],
@@ -1761,7 +1772,7 @@ MS_TEXT_JS = r"""{
 ]
 ],
 [
-"Display & language",
+"Display",
 [
 [
 "#mwb-icons-card",
@@ -1791,6 +1802,25 @@ MS_TEXT_JS = r"""{
 "sec:Device & help",
 "d:devhelp",
 ""
+],
+[
+"system",
+"d:system",
+"system",
+"",
+"Pi system"
+],
+[
+"sec:Device warnings",
+"d:warn",
+"",
+"🌡",
+"Warnings"
+],
+[
+"sec:Setup",
+"d:setup",
+"setup"
 ],
 [
 "sec:Updates",
@@ -1942,34 +1972,6 @@ MS_TEXT_JS = r"""{
 "",
 "🔒",
 "Device: tamper and backup"
-],
-[
-"@#pr-wt",
-"d:to:walktest",
-"",
-"🚶",
-"Walk test",
-"/settings#s=%23wt-card"
-],
-[
-"@#pl-card",
-"d:to:place",
-"",
-"📍",
-"Set up the place",
-"/place"
-],
-[
-"#sk-v-where",
-"d:where",
-"",
-"🕐",
-"Time, place, temperature"
-],
-[
-"#hcard",
-"d:health",
-"health"
 ]
 ]
 ]
@@ -2387,7 +2389,7 @@ MS_JS = r"""<script>
   window.msOpen = v => openId(v, true);
   window.msFind = v => !!rowFor(v);
   const tabOf = d => { if (d && d.closest("#ms-page")) return document.body.dataset.tab;   // already on this page's subpage
-    if (d && (PAGE === "settings" || PAGE === "protect") && rowOf([d])) return document.body.dataset.tab;   // 07.12.2026: a row of this page shows it (Aufnahme: Einstellungen › Kamera & Kopf)
+    if (d && (PAGE === "settings" || PAGE === "protect") && rowOf([d])) return document.body.dataset.tab;   // 07.12.2026: a row of this page shows it (Aufnahme: Einstellungen › Aufnahme)
     const g = d && (d.closest(".grp") || d); return g ? (g.dataset.tabOf || "settings") : ""; };
   if (typeof tabOpen === "function") { const o = tabOpen; tabOpen = function (v) {
     const d = viewEls(v).find(e => e.closest("#settings, #ms-page"));
@@ -2415,6 +2417,8 @@ MS_JS = r"""<script>
       probs = E("div"); probs.id = "sk-probs"; probs.hidden = get("probs") !== "1";
       stl.onclick = () => { if (!/bad|hint/.test(stl.className)) return; probs.hidden = !probs.hidden; put("probs", probs.hidden ? "0" : "1"); stl.dataset.k = ""; skPaint(); };
       mode = E("div", "card sk-card"); mode.id = "sk-mode";
+      // 5.18.0 (owner 21.12.2026): «Schutz-Werkzeuge» without the shortcuts Gehtest, Platz einrichten, Uhrzeit/Standort/Temperatur and
+      // Selbstdiagnose (main places: Einst. › Erkennung, sub tab «Platz einrichten», Einst. › Ort & Uhr, Einstellungen / 🩺) - «where» has no row now
       ["tools", "siren", "dev", "where"].forEach(k => { const v = E("div", "card"); v.id = "sk-v-" + k; v.style.padding = "12px 14px"; hideBox.appendChild(v); virt[k] = v; });
       const q = $("#ms-q"); (q || list).before(top, mode); }
     const keep = (box, el) => { if (el && el.parentNode !== box) box.appendChild(el); };
@@ -2651,7 +2655,7 @@ MS_TK_ST = {
 
 # 4.97.1: the symbol of a group card in the window (ids of ui_gemeinsam.json «einstellungen»); simple signs like TK_GROUP_ICONS,
 # coloured (accent) or plain (grey) after «Symbole: farbig / einfach» (tk_icons)
-MS_TK_GIC = {"camhead": "▣", "detect": "◎", "lightsound": "☀", "display": "▤", "extras": "◉", "device": "⚡", "net": "📶",
+MS_TK_GIC = {"camhead": "▣", "record": "●", "detect": "◎", "lightsound": "☀", "display": "▤", "extras": "◉", "device": "⚡", "net": "📶",
              "assist": "?", "look": "◐", "system": "⚙"}
 
 
@@ -2691,6 +2695,11 @@ def _ms_tk_rows(self, inner, tab, groups):
         return True
     self._ms_cur = None
     self._ms_groups = allg
+    self._ms_tab = tab
+    if tk_apple() and tab != "sim":                           # 5.18.0 style «Apple» (like the web page): the large title of the page
+        lab = {k: l for k, _h, l, _s in NAV_ITEMS}.get(tab, "")
+        if lab:
+            tk.Label(inner, text=tr(lab), bg=C["bg"], fg=C["txt"], font=("DejaVu Sans", 22, "bold"), anchor="w").pack(fill="x", padx=4, pady=(0, 4))
     self._ms_box = tk.Frame(inner, bg=C["bg"]); self._ms_box.pack(fill="x")
     self._ms_fill("")
     self._ms_tick()
@@ -2704,6 +2713,11 @@ def _ms_fill(self, q):
         w.destroy()
     self._ms_rows = []
     q = (q or "").strip().lower()
+    # 5.18.0 style «Apple» (like the web page, 639zzzzzzzzzzzzzv ST_BREAKS): the groups in blocks - inside a block the groups touch with a
+    # fine line between them, a new block starts with a gap; the symbols on a calm grey square, rows in normal weight, a grey › on the right
+    ap = tk_apple()
+    brk = (globals().get("ST_BREAKS") or {}).get(getattr(self, "_ms_tab", "settings"), []) if ap else []
+    nblk = 0
     for gid, name, secs in self._ms_groups:
         hit = []
         for sec in secs:
@@ -2714,23 +2728,42 @@ def _ms_fill(self, q):
             continue
         # 4.97.1 (owner's sketch 15.12.2026, like the web page): the group is a card - symbol, title, a grey line with its first topics,
         # then the rows (the window has no folding here: every group stays open, no ▸ / ▾)
-        card = tk.Frame(box, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"]); card.pack(fill="x", pady=(6, 0))
-        hd = tk.Frame(card, bg=C["panel"], padx=10, pady=6); hd.pack(fill="x")
-        tk.Label(hd, text=MS_TK_GIC.get(gid) or TK_GROUP_ICONS.get(gid, "•"), bg=C["panel"], fg=C["mut"] if tk_icons() == "plain" else C["acc"], font=("DejaVu Sans", 13),
-                 width=2).pack(side="left")
-        tx = tk.Frame(hd, bg=C["panel"]); tx.pack(side="left", fill="x", expand=True, padx=(6, 0))
-        tk.Label(tx, text=tr(name), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11, "bold"), anchor="w").pack(fill="x")
+        if ap:
+            new = nblk == 0 or name in brk or tr(name) in [tr(x) for x in brk]   # (the window may name a group in other English words)
+            if not new:                                       # the fine line between two groups of one block (from the text on)
+                hl = tk.Frame(box, bg=C["panel"]); hl.pack(fill="x")
+                tk.Frame(hl, bg=C["line"], height=1).pack(fill="x", padx=(58, 0))
+            card = tk.Frame(box, bg=C["panel"], highlightthickness=0); card.pack(fill="x", pady=((4 if nblk == 0 else 22) if new else 0, 0))
+            nblk += 1
+        else:
+            card = tk.Frame(box, bg=C["panel"], highlightthickness=1, highlightbackground=C["line"]); card.pack(fill="x", pady=(6, 0))
+        hd = tk.Frame(card, bg=C["panel"], padx=12 if ap else 10, pady=9 if ap else 6); hd.pack(fill="x")
+        gsym = MS_TK_GIC.get(gid) or TK_GROUP_ICONS.get(gid, "•")
+        if ap:                                                # the symbol on a calm grey square (variant «B» of the web page)
+            tk.Label(hd, text=gsym, bg=C.get("ap_ic", C["field"]), fg=C["mut"] if tk_icons() == "plain" else C["acc"], font=("DejaVu Sans", 13),
+                     width=2, padx=3, pady=2).pack(side="left")
+        else:
+            tk.Label(hd, text=gsym, bg=C["panel"], fg=C["mut"] if tk_icons() == "plain" else C["acc"], font=("DejaVu Sans", 13),
+                     width=2).pack(side="left")
+        tx = tk.Frame(hd, bg=C["panel"]); tx.pack(side="left", fill="x", expand=True, padx=(12 if ap else 6, 0))
+        tk.Label(tx, text=tr(name), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 12) if ap else ("DejaVu Sans", 11, "bold"), anchor="w").pack(fill="x")
         first = [ms_tk_title(x) for x in secs[:3]]
-        tk.Label(tx, text=", ".join(first) + (" …" if len(secs) > 3 else ""), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 8),
+        tk.Label(tx, text=", ".join(first) + (" …" if len(secs) > 3 else ""), bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 9 if ap else 8),
                  anchor="w").pack(fill="x")
         for n, sec in enumerate(hit):
-            tk.Frame(card, bg=C["line"], height=1).pack(fill="x")
-            r = tk.Frame(card, bg=C["panel"], cursor="hand2", padx=10, pady=8); r.pack(fill="x")
-            ic = tk.Label(r, text=TK_SUB_ICONS.get(sec, "•"), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 12), width=2, cursor="hand2")
-            ar = tk.Label(r, text="›", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 13), cursor="hand2")
-            st = tk.Label(r, text="", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 9), cursor="hand2")
-            tl = tk.Label(r, text=ms_tk_title(sec), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 10, "bold"), anchor="w", cursor="hand2")
-            ic.pack(side="left"); ar.pack(side="right"); st.pack(side="right", padx=(6, 6)); tl.pack(side="left", fill="x", expand=True, padx=(6, 0))
+            tk.Frame(card, bg=C["line"], height=1).pack(fill="x", padx=(58, 0) if ap else 0)
+            r = tk.Frame(card, bg=C["panel"], cursor="hand2", padx=12 if ap else 10, pady=7 if ap else 8); r.pack(fill="x", padx=(24, 0) if ap else 0)
+            if ap:
+                ic = tk.Label(r, text=TK_SUB_ICONS.get(sec, "•"), bg=C.get("ap_ic", C["field"]), fg=C["txt"], font=("DejaVu Sans", 11), width=2, padx=2,
+                              pady=1, cursor="hand2")
+                ar = tk.Label(r, text="›", bg=C["panel"], fg=C.get("ap_chev", C["mut"]), font=("DejaVu Sans", 16, "bold"), cursor="hand2")
+            else:
+                ic = tk.Label(r, text=TK_SUB_ICONS.get(sec, "•"), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 12), width=2, cursor="hand2")
+                ar = tk.Label(r, text="›", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 13), cursor="hand2")
+            st = tk.Label(r, text="", bg=C["panel"], fg=C["mut"], font=("DejaVu Sans", 10 if ap else 9), cursor="hand2")
+            tl = tk.Label(r, text=ms_tk_title(sec), bg=C["panel"], fg=C["txt"], font=("DejaVu Sans", 11) if ap else ("DejaVu Sans", 10, "bold"), anchor="w",
+                          cursor="hand2")
+            ic.pack(side="left"); ar.pack(side="right"); st.pack(side="right", padx=(6, 6)); tl.pack(side="left", fill="x", expand=True, padx=(12 if ap else 6, 0))
             for w_ in (r, ic, ar, st, tl):
                 w_.bind("<Button-1>", lambda e, s=sec: self._ms_go(s))
             self._ms_rows.append((sec, st))
@@ -2745,7 +2778,7 @@ def _ms_paint(self):
             if not st.winfo_exists():
                 continue
             txt, lv = ms_tk_state(sec)
-            col = {"on": C["grn"], "warn": C["yel"], "bad": C["red"]}.get(lv, C["mut"])
+            col = {"on": C["mut"] if tk_apple() else C["grn"], "warn": C["yel"], "bad": C["red"]}.get(lv, C["mut"])   # 5.18.0 Apple: «an» grey (web)
             if st.cget("text") != txt or st.cget("fg") != col:
                 st.config(text=txt, fg=col)
         except Exception:

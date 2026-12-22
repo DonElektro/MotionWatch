@@ -38,8 +38,10 @@ ALT_ZEILEN = {
                  "sec:Updates", "log", "g2:setup"],
     "protect": ["#alarm-chain", "sec:Notifications", "sec:Deterrence", "sec:Recording", "report", "sec:Theft protection", "sec:Reference scan",
                 "sec:Backup", "@zones", "schedule", "sec:Night time", "sec:Presence", "sec:Camping / protection", "#sk-v-tools", "#sk-v-siren",
-                "#sk-v-dev", "#pr-wt", "#pl-card", "#sk-v-where", "#hcard"],
+                "#sk-v-dev"],
 }
+# 5.18.0 (Besitzer 21.12.2026): Schutz › «Schutz-Werkzeuge» ohne diese Verweise - alte Favoriten führen zum Hauptort (639zzzi MOVED)
+ALT_WEG = {"protect": ["@#pr-wt", "@#pl-card", "#sk-v-where", "#hcard"]}
 MAX_KARTEN = 6
 # Karten, die die Seite selbst in eine andere legt (dann deckt deren Zeile sie) oder nie als Zeile zeigt (None)
 INNEN = {"sec:Messages": "sec:Notifications", "sec:SMS (LTE stick)": "sec:Notifications",   # 531a: in der Karte «Push-Nachrichten»
@@ -107,12 +109,17 @@ def main():
     pruef('class="mg mg-other"' not in html, "die Seite «Mehr» zeigt keine Gruppe «Weitere»")
     g = {gid: ms for gid, _t, ms in m.MORE_GROUPS}
     titel = {gid: t for gid, t, _ms in m.MORE_GROUPS}
-    pruef(titel.get("ask") == "Questions & help" and g.get("ask", ()) == ('href="/blinki"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"'),
-          "«Fragen & Hilfe» (5.8.0): Blinki fragen, Anleitung, Tipps, Kurzanleitung, QR-Codes %s" % (g.get("ask"),))
+    pruef(titel.get("ask") == "Questions & help" and g.get("ask", ()) == ('href="/blinki"', 'id="m-claude-ask"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"'),
+          "«Fragen & Hilfe» (5.8.0, 5.18.0): Blinki fragen, Chatten mit Claude (zweiter Eintrag), Anleitung, Tipps, Kurzanleitung, QR-Codes %s" % (g.get("ask"),))
+    # 5.18.0 (Besitzer 21.12.2026, 18:08): «Chatten mit Claude» / «Bauen» bleiben in «Unterwegs», je ein zweiter Eintrag (eigene id, «?von=…»)
+    sec_ = lambda gid: html[html.find('class="mg mg-%s"' % gid):html.find("</section>", html.find('class="mg mg-%s"' % gid))]
+    pruef('href="/claude?von=hilfe" id="m-claude-ask"' in sec_("ask") and 'href="/build?von=teilen" id="m-build-share"' in sec_("help")
+          and 'id="m-claude"' in sec_("travel") and 'id="m-build"' in sec_("travel") and 'id="m-walk"' not in html,
+          "5.18.0: zweiter Eintrag Claude in «Fragen & Hilfe», Bauen in «Bauen & Teilen», beide bleiben in «Unterwegs»; Verweis «Gehtest» weg")
     pruef(all(x in g.get("travel", ()) for x in ('href="/build"', 'href="/claude"', 'href="/wetter"', 'href="/wandern/video"', 'href="/tausch"')),
           "«Unterwegs» (5.8.0): Bauen und Chatten mit Claude bleiben, Tour-Video und Rucksack dabei")
     pruef('href="/claude"' in g.get("travel", ()) and not any('href="/claude"' in ms for k, ms in g.items() if k != "travel"),
-          "«Chatten mit Claude» bleibt in «Unterwegs»")
+          "«Chatten mit Claude» bleibt in «Unterwegs» (der zweite Eintrag hat eine eigene Marke)")
     pruef(titel.get("help") == "Build & share" and 'href="/hp-selbst"' in g.get("help", ()) and titel.get("device") == "Tools & info",
           "«Bauen & Teilen» mit der Zeile «Homepage (Host)», unten «Werkzeuge & Info» (5.8.0)")
     pruef(not any('href="/homepage"' in ms for ms in g.values()) and 'href="/homepage"' not in html,
@@ -159,6 +166,11 @@ def main():
         weg = [x for x in alt if x not in rs and "@" + x not in rs]
         pruef(not weg, "%s: Zeilen von 4.44.0 gibt es noch (Favoriten, #s=…) %s" % (pg, weg))
     pruef('find("row:" + m[1] + ":@" + m[2])' in getattr(m, "FAV_JS", ""), "Favoriten: alte Zeile findet die Abkürzung «@…»")
+    for pg, weg in ALT_WEG.items():
+        rs = {r[0] for _gk, items in m.MS_PAGES.get(pg, []) for r in items}
+        fj = getattr(m, "FAV_JS", "")
+        pruef(not (set(weg) & rs) and all('"row:%s:%s"' % (pg, x) in fj for x in weg),
+              "%s: Verweise weg %s, alte Favoriten führen zum Hauptort (MOVED)" % (pg, weg))
     with open(datei, encoding="utf-8") as f:
         text = f.read()
     keys = set(m.CFG) | {x[1] for x in m.TOGGLES + m.SLIDERS + m.TEXTS}

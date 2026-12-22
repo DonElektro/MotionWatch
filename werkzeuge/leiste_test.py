@@ -10,9 +10,9 @@ Startet MoveEye ohne Fenster mit der Demo und prüft mit Playwright (iPhone 13 u
      🛡 Aus · Blinki · ✓ · 💰 · 👁 steht «👁 1» in der ersten Zeile; mit «🛡 Wachsam» darf es umbrechen, 💰 am Handy ohne Balken); auf Seiten mit Klappkarten (Schutz) öffnet «⇕» Alle zuklappen ·
      Meine Ansicht · Alle aufklappen (Nur Gruppen nicht als Zeile; langes Drücken auf «Meine Ansicht» klappt nur die Gruppen auf);
      Seiten ohne Klappkarten (Favoriten): kein «⇕» (ausgeblendet, nicht grau), kommt eine Klappkarte später dazu: «⇕» erscheint
-  5. Einstellungen → Darstellung & Sprache → «Symbole»: Zustand farbig / schlicht, die eigene Seite schaltet (body.icplain)
+  5. Einstellungen → Darstellung → «Symbole»: Zustand farbig / schlicht, die eigene Seite schaltet (body.icplain)
   6. Anleitung «Tipps & Tricks»: der neue Absatz in Deutsch, Englisch (/help) und Französisch, Italienisch, Rätoromanisch (/i18n/<L>.js?h=1)
-  7. Pi-Fenster (Ersatz-tkinter): der Knopf Einfach / Experte statt der Leiste, «Symbole» im Menü ☰
+  7. Pi-Fenster (Ersatz-tkinter): der runde Knopf 🎓 Einfach / Experte statt der Leiste (5.18.0), «Symbole» im Menü ☰
   8. keine JavaScript-Fehler
   9. Besitzer 20.12.2026 (Einst.-Übersicht am iPhone: «⇕» nur blau umrandet, kein Menü): auf JEDER Seite mit «⇕» (Einstellungen,
      eine Einstellungs-Unterseite, Schutz, Verlauf, Mehr, Sim) bei 390 und 430 px mit Touch: Tippen öffnet das Menü ganz sichtbar
@@ -137,8 +137,8 @@ def teil_fenster(datei):
         a._set_simple = lambda v: called.append(v)
         b = a._mwbar(tkm.Frame(), "settings")
         CFG["ui_simple"] = False
-        pruef(b is not None and ("Expert" in b.cget("text") or "Experte" in b.cget("text") or "Einfach" in b.cget("text") or "Simple" in b.cget("text")),
-              "Fenster: ein Knopf Einfach / Experte statt der Leiste («%s»)" % (b.cget("text") if b else None))
+        mt = getattr(b, "_mw_text", "") if b is not None else ""      # 5.18.0: only 🎓 in a round button, the state in words (like aria-label)
+        pruef(b is not None and ("Expert" in mt or "Experte" in mt), "Fenster: ein runder Knopf 🎓 Einfach / Experte statt der Leiste («%s»)" % mt)
         for fn in b.binds.get("<Button-1>", []):
             fn(None)
         pruef(len(called) == 1, "Fenster: ein Klick schaltet die Ansicht (%s)" % called)
@@ -249,7 +249,7 @@ def main():
                 time.sleep(1)
         # 6. the manual in five languages
         h = get("/help")
-        pruef(h.count("🎓 Experte") == 1 and "🎓 Expert»" in h and "Darstellung &amp; Sprache → Symbole" in h, "Anleitung Deutsch / Englisch: der neue Absatz")
+        pruef(h.count("🎓 Experte") == 1 and "🎓 Expert»" in h and "Darstellung → Symbole" in h, "Anleitung Deutsch / Englisch: der neue Absatz")
         pruef("Menü «Darstellung» mit Symbole" not in h, "Anleitung: der alte Absatz («Menü Darstellung») ist weg")
         for L, w in (("fr", "Ma vue"), ("it", "La mia vista"), ("rm", "Mia vista")):
             js = get("/i18n/%s.js?h=1" % L)
@@ -292,7 +292,7 @@ def main():
                 # 5. the symbols row
                 pg.wait_for_selector("#ms-list .mi[data-ms='#mwb-icons-card']", timeout=15000)
                 st = pg.evaluate("() => { const r = document.querySelector('#ms-list .mi[data-ms=\"#mwb-icons-card\"]'); return [r.closest('.mg').querySelector('.mgh').textContent, r.querySelector('.ms-st').textContent]; }")
-                pruef(st == ["Darstellung & Sprache", "farbig"], "%s: Zeile «Symbole» unter Darstellung & Sprache, Zustand farbig (%s)" % (name, st))
+                pruef(st == ["Darstellung", "farbig"], "%s: Zeile «Symbole» unter Darstellung, Zustand farbig (%s)" % (name, st))
                 pg.locator("#ms-list .mi[data-ms='#mwb-icons-card']").click(); pg.wait_for_timeout(600)
                 pg.locator("#mwb-icons-card .mwb-seg button").last.click(); pg.wait_for_timeout(400)
                 pruef(pg.evaluate("() => document.body.classList.contains('icplain')"), "%s: «schlicht» gewählt (body.icplain)" % name)
