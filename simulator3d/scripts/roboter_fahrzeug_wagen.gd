@@ -807,6 +807,7 @@ func _bild_rumpf(rb: RigidBody3D, rm: Vector3) -> void:
 	_kasten(rb, Vector3(0.03, 0.08, 0.05), Vector3(0.485, h_lokal(0.31), 0), alu)
 	for s in [-1, 1]:                                  # rubber skids under the front
 		_kasten(rb, Vector3(0.06, PUFFER, 0.04), Vector3(LAENGE * 0.5 - 0.03, h_lokal(FREI + PUFFER * 0.5), s * 0.13), dunkel)
+		_kasten(rb, Vector3(0.03, 0.10, 0.025), Vector3(LAENGE * 0.5 - 0.03, h_lokal(FREI + PUFFER + 0.045), s * 0.13), alu)
 	# luggage in the tub and on the lid
 	var lad := ladung()
 	var farben := [Color("#b5462f"), Color("#3f6b8c"), Color("#7a8f3a")]
