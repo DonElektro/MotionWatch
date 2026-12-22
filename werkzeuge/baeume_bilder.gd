@@ -123,7 +123,8 @@ func _run() -> void:
 			continue
 		var sc := str(v.get("scene", "camping"))
 		var spot := str(v.get("spot", ""))
-		if sc + "|" + spot != cur_scene:
+		var sais := str(v.get("bt_season", ""))
+		if sc + "|" + spot + "|" + sais != cur_scene:
 			if spot != "":
 				main.set("bt_spot", spot)
 			if v.has("bt_season"):
@@ -131,7 +132,7 @@ func _run() -> void:
 				if main.BT_MONTH.has(str(v["bt_season"])):
 					main.season = main.BT_MONTH[str(v["bt_season"])]
 			main.set_scene(sc)
-			cur_scene = sc + "|" + spot
+			cur_scene = sc + "|" + spot + "|" + sais          # (a new season needs a new scene too)
 			await wait(float(v.get("load_s", 6.0)))
 		_quiet()
 		await wait(0.3)

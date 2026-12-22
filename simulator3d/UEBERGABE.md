@@ -4,6 +4,14 @@ Stand: 20.12.2026 · Version **3.116.0** · MoveEye **5.14.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU (noch ohne Nummer, wip-gfx-baeume, 22.12.2026): Grafik «Bäume nah / fern»
+
+- `scripts/baeume.gd` (Kopf lesen): Foto-Zweige `texturen/baum_<art>.webp`, Foto-Rinde `texturen/baum_rinde.webp` (4 Lagen, `rinde_tex`), kein Kugel-Kern (alte Kronen-Teile nur Schatten, kleiner: `shaders/baum_schatten.gdshader`), Wind pro Ast (`baum_wind.gdshaderinc`), Ferne = 3D-Bild (`texturen/baum_imp_<art>[_n].webp`, `const IMP`, `shaders/baum_fern.gdshader`), Übergang über `FADE` 8 m (das Bild steht ganz da, der nahe Baum davor dünnt gerastert aus). Bergtal: alle Bäume mit Ästen als gemeinsame Netze (`_netz`, Zweige gefaltet: `FALTE`, Normal jeder zweite), Winter = Schnee oben auf den Zweigen. Licht: Schatten in der Krone dämpft nur das direkte Licht (`light()` in `baum_karten` / `baum_fern`).
+- Lite (Besitzer 22.12.2026): im Bergtal Fichte / Lärche / Arve als einfaches 3D-Bild statt Kegel (`lite_bilder`, `LITE_WEIT`), keine Äste; Pi-Paket ohne `texturen/` = Kegel wie bisher. Web-Pakete: alle Baum-Texturen (Besitzer: «Längeres erstes laden»); `werkzeuge/sim_web_paket.py baeume alle|lite` stellt die Vorlagen um (ab Werk «alle»).
+- Schalter zum Vergleichen: `MW_BAEUME=alt`, `MW_BAEUME_LITE=0`, `MW_BAEUME_FALTEN=0`.
+- Werkzeuge: `baum_fototexturen.py` (Zweigbilder, trägt `FOTO_REF` ein), `baum_rinde.py`, `baum_impostor.gd` + `baum_impostor.py` (3D-Bilder backen / packen, trägt `IMP` ein; nach jeder Änderung an Zweigen / Kronen neu backen, in Stücken), `baum_studio.gd` (Bäume auf leerer Fläche, 30 s), `baeume_bilder.gd` (Ansichten im Bergtal). Test `werkzeuge/baeume_gfx_test.gd`.
+- Später: ganz nah noch kartenhaft, Abend dunkel, Szenen-Nadelbäume (Lärche) licht, Laub fern heller als nah, heller Fleck am Arven-Stamm, Wind nur in Standbildern geprüft.
+
 ## NEU 3.116.0 (real-sim-hoehle2, 21.12.2026): Höhle – Uhr und Blinki beim Steuern aus
 
 - `leisten_haken` kennt neu «uhr» (erkunden_sachen.gd) und «blinki» (erkunden_begleiter.gd); hoehle_labor.gd blendet sie beim Roboter-Steuern aus. Test hoehle_labor_test.gd Punkt 13.
