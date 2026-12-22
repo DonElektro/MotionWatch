@@ -5090,6 +5090,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `boden_texturen.py` – Boden-Texturen (Grafik Schritt 3, 21.12.2026): CC0-Materialien von ambientCG klein machen für simulator3d/texturen/.
 - `camping_bilder.gd` – Bilder und Messung der Szene «Camping-Platz» (Grafik), ohne Fenster unter Xvfb:
 - `camping_schoen_test.gd` – Test Grafik «Campingplatz» (Besitzer 22.12.2026), ohne Bild:
+- `camping_schoen_welten_test.gd` – Test Grafik «Campingplatz» Paket 2 (Freigabe 22.12.2026), ohne Bild: Wohnwagen, Velo, Fahne, Wäscheleine in allen Szenen und die
+- `camping_welten_bilder.gd` – Vorher/Nachher-Bilder Grafik «Campingplatz» Paket 2 (Wohnwagen, Velo, Fahne, Wäsche in anderen Szenen, Nachbarn), unter Xvfb:
 - `ci_auswahl.py` – CI-Auswahl: welche Teile des CI für einen Stand laufen müssen - und der Torwächter am Schluss.
 - `ci_chromium.sh` – CI (Jobs «MoveEye · Web · <Gruppe>», .github/workflows/ci.yml): Chromium für Playwright und seine Systempakete - ohne dass
 - `ci_godot.py` – CI: die Godot-Tests eines Pakets (Job «Simulator · <Paket>» in .github/workflows/ci.yml), wie bisher die Schleife in ci.yml.

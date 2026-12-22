@@ -4,9 +4,9 @@ Stand: 22.12.2026 · Version **3.124.0** · MoveEye **5.22.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NEU 3.124.0 (wip-gfx-camping, 22.12.2026): Grafik «Campingplatz» Paket 1
+## NEU 3.124.0 (wip-gfx-camping2, 22.12.2026): Grafik «Campingplatz» Paket 1 + 2
 
-Wohnwagen, Firstzelt, Velo, Kleinteile, Boden, kurzes Gras, Berge – nur Szene «camping». Worauf andere Arbeiten achten müssen (Gras-Shader, Netze, `flat_nodes`): `docs/UEBERGABE_campingplatz_grafik.md`. Test `camping_schoen_test.gd`, Bilder `camping_bilder.gd`.
+Wohnwagen, Firstzelt, Velo, Kleinteile, Boden, kurzes Gras, Berge in der Szene «camping»; Wohnwagen, Velo, Fahne, Wäsche und Wohnwagen der Nachbarn in allen Szenen. Worauf andere Arbeiten achten müssen (Gras-Shader, Netze, `flat_nodes`): `docs/UEBERGABE_campingplatz_grafik.md`. Test `camping_schoen_test.gd`, `camping_schoen_welten_test.gd`, Bilder `camping_bilder.gd`, `camping_welten_bilder.gd`.
 
 ## NEU 3.123.0 (wip-spiel-kamera, 22.12.2026): Folgekamera der Spielfigur ruhiger (Paket C)
 
