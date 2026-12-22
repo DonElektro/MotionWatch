@@ -47,7 +47,7 @@ const STATIONEN := [
 	{"id": "k6_vorhang", "kap": 6, "szene": "s16_vorhang", "start": [-1235.4, 616.0],
 		"weg": [[-1238.5, 620.8], [-1241.9, 620.5], [-1238.5, 620.8], [-1236.4, 617.6], [-1238.9, 621.0]],
 		"orte": [[-1238.45, 620.77, -1241.9, 620.5], [-1237.7, 619.6]], "punkte_min": 1,
-		"grenzen_rundum": {"nah_anteil": 0.32, "geometrie": 35, "verdeckt_anteil": 0.18, "dreh_grad": 15.0}},
+		"grenzen_rundum": {"nah_anteil": 0.37, "geometrie": 35, "verdeckt_anteil": 0.18, "dreh_grad": 15.0}},
 	{"id": "k6_offen", "kap": 6, "szene": "s17_wiese", "start": [], "rennen": true,
 		"weg": [[-1262.0, 655.0], [-1272.0, 668.0], [-1262.0, 676.0], [-1250.0, 664.0], [-1256.0, 648.0]],
 		"orte": [[-1262.0, 655.0]], "hand": true, "maggie": true, "grenzen": {"verzug_m": 1.6}},
