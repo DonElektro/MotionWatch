@@ -114,6 +114,14 @@ func _maggie_xform(dt: float) -> Transform3D:
 	var to: Vector3 = (z as Vector3) - hp
 	to.y = 0.0
 	var dir := to.normalized() if to.length() > 0.3 else Vector3(-sin(kit.hund_heading()), 0, -cos(kit.hund_heading()))
+	# (right at the goal the direction to it means nothing: when she ran past it the camera went half round her, 14° a picture)
+	if kit.uhr - _m_uhr > 0.5 or _m_dir == Vector3.ZERO:
+		_m_dir = dir
+	elif to.length() > 1.6:
+		var dw := wrapf(atan2(dir.x, dir.z) - atan2(_m_dir.x, _m_dir.z), -PI, PI)
+		_m_dir = _m_dir.rotated(Vector3.UP, clampf(dw, -2.5 * dt, 2.5 * dt))
+	_m_uhr = kit.uhr
+	dir = _m_dir
 	# (a goal far away - Maggie steered freely on the meadow of Kapitel 6: the point lay 24 m ahead, and «no rock between the
 	# camera and what it looks at» pulled the camera 16 m away from her; goals of the scenes are nearer than 8 m: unchanged)
 	var mid: Vector3 = hp + ((z as Vector3) - hp).limit_length(8.0) * 0.35
@@ -191,15 +199,6 @@ func _kugeln_nah(tp: Vector3, want: Vector3) -> Array:
 	return out
 
 
-func _arm_frei(tp: Vector3, want: Vector3) -> float:
-	"""how much of the arm from tp to want is free of ground, rock, rock details, walls and ceilings (1 = all) - 21.11.: the
-	camera went into a boulder at the bridge head (the lower half of the picture blurred grey-green)"""
-	var L := tp.distance_to(want)
-	if L < 0.01:
-		return 1.0
-	return clampf(_fegen(tp, (want - tp) / L, L).x / L, 0.1, 1.0)
-
-
 # ---- 22.12.2026 (Besitzer, Paket C: «Kein Springen an der Tür, kein Flackern an Wänden, mehr Abstand in engen Räumen») ------
 # Before: the arm was measured along a line, and afterwards the finished position was pushed about - on to the ground + 0.4 m,
 # into the room of the figure, under its ceiling, out of walls and boulders. Each of these pushes jumps at an edge: at the door
@@ -211,6 +210,7 @@ func _arm_frei(tp: Vector3, want: Vector3) -> float:
 #     figure (the camera comes in through the door behind it), a shorter arm of the state, and what is about to come into the
 #     arm (the same sweep 0.25 s ahead: round a corner the arm is already short when the wall arrives)
 #   * out: only after the way was free for 0.35 s, slowly (no change between two lengths)
+#   * in a room it leans to the side (_raum_schub), so that its end slides along the walls: as long as the room allows
 #   * under a ceiling the arm is flatter (it fits under it) instead of the camera being pressed down afterwards
 #   * at a wall: «from above» is a state with its own clock (not a question of every picture); turning to where there is room
 #     keeps its side; neither works against the hand (mouse / right stick / swipe: 1 s of peace after the last movement)
@@ -218,8 +218,8 @@ func _arm_frei(tp: Vector3, want: Vector3) -> float:
 const KUGEL_R := 0.35                 # the ball of the camera: near plane 0.05 m + reserve (ground, rock details)
 const WAND_R := 0.22                  # … at walls (main's obstacles): a door of 1 m stays a way through for the arm
 const FUEHLER := 0.14                 # rad: two feelers beside the arm (what comes in from the side shortens it softly)
-const D_MIN := 0.45
-const RAUM_MIN := 1.6                 # the room of the figure never asks for a shorter arm than this (it stands in the door)
+const D_MIN := 0.2
+const RAUM_MIN := 2.0                 # the room of the figure never asks for a shorter arm than this (it stands in the door)
 const HAND_RUHE := 1.0                # s after the hand turned the camera: no turning / lifting by itself
 var _d := 4.2                         # the length of the arm now (m)
 var _d_ok := false
@@ -229,6 +229,12 @@ var _fov_ist := 62.0
 var _decken: Array = []
 var _decken_ok := false
 var _raum := {}                       # the room (DECKEN) the figure is in
+var _schub := 0.0                     # in a room: the arm leans to the side (rad), sliding along the walls
+var _um_ks: Array = []                # what is round the figure in this picture (_umgebung)
+var _um_obs: Array = []
+var _um_dk: Array = []                # [s, q, ls, lq, height] of the ceilings
+var _m_uhr := -100.0
+var _m_dir := Vector3.ZERO            # steering Maggie: the direction the camera looks along
 
 
 func _decken_liste() -> Array:
@@ -239,19 +245,18 @@ func _decken_liste() -> Array:
 	return _decken
 
 
-func _decke(w: Vector3, figur_y: float) -> float:
-	"""the ceiling over a point for the camera (kit_abenteuer.decke_bei), but never lower than 1.25 m over the ground there:
-	the floor of a room is measured once in its middle - in the sloping passage of Kapitel 6 that «ceiling» lay 3 m under the
-	floor of the chamber (the camera of the game check stood in the rock for 523 pictures)"""
-	var L := _decken_liste()
-	if L.is_empty() or kit.par == null:
-		return INF
-	var sq: Vector2 = kit.par.sq_von(w)
-	for i in range(L.size()):
-		var dc: Dictionary = L[i]
-		if absf(sq.x - float(dc["s"])) < float(dc["ls"]) and absf(sq.y - float(dc["q"])) < float(dc["lq"]):
-			return maxf(float(kit.decke_bei(w, figur_y)), float(main.ground_y(w.x, w.z)) + 1.25)
+func _decke(sq: Vector2, g: float) -> float:
+	"""the ceiling over a point ([s, q], g = the ground there) for the camera (kit_abenteuer.decke_bei), but never lower than
+	1.25 m over the ground there: the floor of a room is measured once in its middle - in the sloping passage of Kapitel 6 that
+	«ceiling» lay 3 m under the floor of the chamber (the camera of the game check stood in the rock for 523 pictures)"""
+	for dc in _um_dk:
+		if absf(sq.x - float(dc[0])) < float(dc[2]) and absf(sq.y - float(dc[1])) < float(dc[3]):
+			return maxf(float(dc[4]), g + 1.25)
 	return INF
+
+
+func _decke_ueber(w: Vector3) -> float:
+	return INF if _um_dk.is_empty() else _decke(kit.par.sq_von(w), main.ground_y(w.x, w.z))
 
 
 func _raum_der_figur() -> Dictionary:
@@ -265,40 +270,52 @@ func _raum_der_figur() -> Dictionary:
 	return {}
 
 
-func _hindernisse(tp: Vector3, want: Vector3) -> Array:
-	"""main's obstacles near the arm (walls, boards, fences … - like main.line_blocker)"""
-	var out := []
-	if not main.has_method("_ob_near"):
-		return out
-	var seen := {}
-	var a2 := Vector2(tp.x, tp.z)
-	var seg := Vector2(want.x, want.z) - a2
-	var n := int(ceil(seg.length() / 2.0))
-	for i in range(n + 1):
-		for o in main._ob_near(a2 + seg * (float(i) / float(maxi(1, n)))):
-			if seen.has(o["id"]):
-				continue
-			seen[o["id"]] = true
-			if o.has("r") and float(o["r"]) < 0.45:
-				continue                                   # thin things (trunks, poles) hide nobody: the camera slides round them
-			out.append(o)
-	return out
+func _umgebung(tp: Vector3, r: float) -> void:
+	"""once per picture: everything the arm could meet within r (rock details, main's obstacles, ceilings) - the sweeps of this
+	picture (up to a dozen) only look at these lists"""
+	_um_ks = _kugeln_nah(tp - Vector3(r, 0, 0), tp + Vector3(r, 0, 0))
+	_um_obs = []
+	_um_dk = []
+	var tp2 := Vector2(tp.x, tp.z)
+	if main.has_method("_ob_near"):
+		var c: float = main.OB_CELL
+		var seen := {}
+		for x in range(int(floor((tp2.x - r) / c)) - 1, int(floor((tp2.x + r) / c)) + 2):
+			for z in range(int(floor((tp2.y - r) / c)) - 1, int(floor((tp2.y + r) / c)) + 2):
+				for o in main.ob_grid.get(Vector2i(x, z), []):
+					if seen.has(o["id"]):
+						continue
+					seen[o["id"]] = true
+					if o.has("r") and float(o["r"]) < 0.45:
+						continue                           # thin things (trunks, poles) hide nobody: the camera slides round them
+					if float(main._ob_closest(o, tp2)[1]) < r:
+						_um_obs.append(o)
+	if art == "folge" and not _decken_liste().is_empty() and kit.par != null:
+		var fy: float = kit.figur.pos().y
+		for dc in _decken_liste():                         # (kit.decke_bei: the same height everywhere under one ceiling)
+			var h: float = kit.decke_bei(kit.par.welt(float(dc["s"]), float(dc["q"])), fy)
+			_um_dk.append([float(dc["s"]), float(dc["q"]), float(dc["ls"]), float(dc["lq"]), h])
 
 
 func _fegen(tp: Vector3, dir: Vector3, L: float) -> Vector2:
 	"""the ball of the camera swept from tp along dir: x = how far it is free of ground, rock details, walls and ceilings (m,
 	up to L), y = how far it stays in the room of the figure (m, up to x)"""
 	var n := clampi(int(ceil(L / (0.3 if Quality.lite() else 0.2))), 6, 30)   # thin walls (0.6 m) are not jumped over
-	var want := tp + dir * L
-	var ks := _kugeln_nah(tp, want)
-	var obs := _hindernisse(tp, want)
+	var mid := tp + dir * (L * 0.5)
+	var mid2 := Vector2(mid.x, mid.z)
 	var tp2 := Vector2(tp.x, tp.z)
+	var ks := []
+	for k in _um_ks:
+		if (k[0] as Vector3).distance_to(mid) < L * 0.5 + float(k[1]) + KUGEL_R:
+			ks.append(k)
+	var obs := []
 	var rr := []
-	for o in obs:                                          # the figure at a wall: the ball may be as near to it as the head is
-		rr.append(clampf(float(main._ob_closest(o, tp2)[1]) - 0.05, 0.12, WAND_R))
-	var steuer := art == "folge"
-	var fy: float = kit.figur.pos().y
-	var mit_decke := steuer and not _decken_liste().is_empty()
+	for o in _um_obs:
+		if float(main._ob_closest(o, mid2)[1]) < L * 0.5 + WAND_R:
+			obs.append(o)                                  # the figure at a wall: the ball may be as near to it as the head is
+			rr.append(clampf(float(main._ob_closest(o, tp2)[1]) - 0.05, 0.12, WAND_R))
+	var mit_decke := not _um_dk.is_empty()
+	var mit_raum := art == "folge" and not _raum.is_empty()
 	var mitte := 0.55 if _raum.is_empty() else 0.2         # (in a room: a bunk, a sloping floor - the arm is flat there anyway)
 	var weich := -1.0
 	var frei := 0.0
@@ -317,6 +334,8 @@ func _fegen(tp: Vector3, dir: Vector3, L: float) -> Vector2:
 					if q.distance_to(k[0]) < float(k[1]) + KUGEL_R:
 						zu = true
 						break
+		elif g > maxf(q.y, tp.y - 0.2):                    # … but a rock wall as high as the head does
+			zu = true
 		if not zu and s >= 0.25:
 			var q2 := Vector2(q.x, q.z)
 			for j in range(obs.size()):
@@ -326,18 +345,50 @@ func _fegen(tp: Vector3, dir: Vector3, L: float) -> Vector2:
 				if float(main._ob_closest(o, q2)[1]) < float(rr[j]):
 					zu = true
 					break
+		var sq := Vector2.ZERO
+		if mit_decke:
+			sq = kit.par.sq_von(q)
 		# (never lower than the head itself: on the ladder it goes through the ceiling, on a bunk of the attic it is just under the
 		# roof - there the arm was cut to nothing, 72 of 110 pictures nearer than 1.4 m)
-		if not zu and mit_decke and q.y > maxf(_decke(q, fy) - 0.2, tp.y + 0.05):
+		if not zu and mit_decke and q.y > maxf(_decke(sq, g) - 0.2, tp.y + 0.05):
 			zu = true
 		if zu:
 			break
-		if weich < 0.0 and steuer and not _raum.is_empty():
-			var sq: Vector2 = kit.par.sq_von(q)
+		if weich < 0.0 and mit_raum:
 			if absf(sq.x - float(_raum["s"])) > float(_raum["ls"]) - 0.5 or absf(sq.y - float(_raum["q"])) > float(_raum["lq"]) - 0.5:
 				weich = frei
 		frei = s
 	return Vector2(frei, frei if weich < 0.0 else minf(frei, weich))
+
+
+func _raum_schub(tp: Vector3, dir: Vector3, L: float) -> float:
+	"""in a room: how far the arm leans to the side (rad), so that its end slides along the walls instead of ending at them -
+	the longest arm a small room allows (continuous: the point is only clamped into the room)"""
+	if _raum.is_empty() or kit.par == null:
+		return 0.0
+	var s0 := float(_raum["s"])
+	var q0 := float(_raum["q"])
+	var ls := float(_raum["ls"]) - 0.6
+	var lq := float(_raum["lq"]) - 0.6
+	var sq: Vector2 = kit.par.sq_von(tp + dir * L)
+	var w: Vector3 = kit.par.welt(clampf(sq.x, s0 - ls, s0 + ls), clampf(sq.y, q0 - lq, q0 + lq))
+	var v := Vector2(w.x - tp.x, w.z - tp.z)
+	return clampf(wrapf(atan2(v.x, v.y) - atan2(dir.x, dir.z), -PI, PI), -0.8, 0.8) * smoothstep(0.5, 1.3, v.length())
+
+
+func _steckt(at: Vector3) -> bool:
+	"""is this place for the camera inside something (not only near it)?"""
+	var g: float = main.ground_y(at.x, at.z)
+	if at.y < g + 0.18:
+		return true
+	for k in _um_ks:
+		if at.distance_to(k[0]) < float(k[1]) + 0.1:
+			return true
+	var a2 := Vector2(at.x, at.z)
+	for o in _um_obs:
+		if float(main._ob_closest(o, a2)[1]) < 0.2 and at.y - g < float(o.get("ht", 1.2 if o["po"] else 3.0)):
+			return true
+	return not _um_dk.is_empty() and at.y > _decke(kit.par.sq_von(at), g) - 0.06
 
 
 func _richtung(y: float, p: float) -> Vector3:
@@ -391,19 +442,25 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 		pit = maxf(pitch, 0.45)
 	# under a ceiling (over the figure, or over the camera where it stands now): the arm flatter, so that it fits under it
 	_raum = _raum_der_figur() if steuer else {}
-	var fy: float = kit.figur.pos().y
-	var decke := INF
-	if steuer and not _decken_liste().is_empty():
-		decke = _decke(_tp, fy)
-		if _d_ok:
-			decke = minf(decke, _decke(_tp + _richtung(yaw, _pit_ist) * _d, fy))
+	_umgebung(_tp, d0 + 1.8)
+	var decke := _decke_ueber(_tp)
+	if _d_ok and not _um_dk.is_empty():
+		decke = minf(decke, _decke_ueber(_tp + _richtung(yaw + _schub, _pit_ist) * _d))
 	var pit_decke := INF
 	if decke < INF:
 		pit_decke = asin(clampf((decke - 0.25 - _tp.y) / (clampf(_d, 1.5, maxf(d0, 1.5)) if _d_ok else maxf(d0, 1.5)), -0.3, 0.9))
 		pit = minf(pit, pit_decke)
 	# in a room / at a wall: when the arm behind the figure is short, turn it to where there is room (gently, and it keeps its
 	# side); the hand goes first
-	var fn := _fegen(_tp, _richtung(yaw, pit), d0)
+	# (it leans only where the straight arm is short, and only if that makes it longer - not in the frame of a door)
+	var schub := 0.0
+	if not _raum.is_empty():
+		var gerade := _fegen(_tp, _richtung(yaw, pit), d0)
+		var sch := _raum_schub(_tp, _richtung(yaw, minf(pit, 0.5)), d0)
+		var schraeg := _fegen(_tp, _richtung(yaw + sch, pit), d0).x
+		schub = sch * smoothstep(0.1, 0.7, schraeg - gerade.y) * (1.0 - smoothstep(2.6, 3.4, gerade.y))
+	_schub = move_toward(_schub, lerpf(_schub, schub, clampf(dt * 6.0, 0.0, 1.0)), 2.5 * dt) if _d_ok else schub
+	var fn := _fegen(_tp, _richtung(yaw + _schub, pit), d0)
 	if fn.x < (2.4 if not _raum.is_empty() else 1.6) and not hand:
 		var best := fn.x
 		var best_off := 0.0
@@ -411,12 +468,14 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 		var spur := 0.0                                    # where the figure came from is free (through a door: the camera comes after it)
 		if moving and steuer:
 			spur = wrapf(heading - yaw, -PI, PI)
-			if absf(spur) > 0.25:
+			if absf(spur) > 2.0 and _schwenk != 0.0 and signf(spur) != _schwenk:
+				spur += TAU * _schwenk                      # (walking towards the camera - out of the hut: half round, and always on
+			if absf(spur) > 0.25:                          # the same side; it changed its mind with every picture)
 				offs.push_front(spur)
 			else:
 				spur = 0.0
 		for off in offs:
-			var f2 := _fegen(_tp, _richtung(yaw + off, pit), d0).x
+			var f2 := _fegen(_tp, _richtung(yaw + _schub + off, pit), d0).x
 			if spur != 0.0 and off == spur:
 				f2 += 0.5
 			elif signf(off) != signf(_schwenk) and _schwenk != 0.0:
@@ -426,13 +485,13 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 				best_off = off
 		if best_off != 0.0:
 			_schwenk = signf(best_off)
-			yaw = wrapf(yaw + signf(best_off) * minf(absf(best_off) * clampf(dt * 2.5, 0.0, 1.0), 4.0 * dt), -PI, PI)
-			fn = _fegen(_tp, _richtung(yaw, pit), d0)
+			yaw = wrapf(yaw + signf(best_off) * minf(absf(best_off) * clampf(dt * 2.5, 0.0, 1.0), 3.0 * dt), -PI, PI)
+			fn = _fegen(_tp, _richtung(yaw + _schub, pit), d0)
 	elif fn.x > 2.6:
 		_schwenk = 0.0
 	# very close to a wall behind the figure under the open sky: from higher up instead (over the wall) - a state with a clock
 	if decke == INF and not hand and fn.x < 0.45 * d0:
-		if _fegen(_tp, _richtung(yaw, maxf(pit, 1.0)), d0).x > fn.x + 0.2 * d0:
+		if _fegen(_tp, _richtung(yaw + _schub, maxf(pit, 1.0)), d0).x > fn.x + 0.2 * d0:
 			_hoch_t = 0.8
 	if _hoch_t > 0.0:
 		_hoch_t -= dt
@@ -442,24 +501,26 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 	if _pit_ist > pit_decke:
 		_pit_ist = lerpf(_pit_ist, pit_decke, clampf(dt * 8.0, 0.0, 1.0))
 	# the length of the arm
-	var dir := _richtung(yaw, _pit_ist)
+	var dir := _richtung(yaw + _schub, _pit_ist)
 	var fl := fn if absf(_pit_ist - pit) < 0.005 else _fegen(_tp, dir, d0)
 	var hart := maxf(fl.x, D_MIN)
 	var weich := minf(hart, maxf(fl.y, RAUM_MIN))
 	if _tp_v.length() > 0.3 or absf(_yaw_v) > 0.1:         # what comes into the arm in the next quarter second
-		var vor := _fegen(_tp + (_tp_v * 0.25).limit_length(1.2), _richtung(yaw + _yaw_v * 0.25, _pit_ist), d0).x
-		weich = minf(weich, maxf(vor, D_MIN))
-	if hart > 1.2:                                         # the feelers: an edge beside the arm (the arm turns slowly into it)
+		var vor := _fegen(_tp + (_tp_v * 0.25).limit_length(1.2), _richtung(yaw + _schub + _yaw_v * 0.25, _pit_ist), d0).x
+		weich = minf(weich, maxf(vor, minf(hart, 1.2)))
+	if hart > 1.8:                                         # the feelers: an edge beside the arm (the arm turns slowly into it)
 		for fo in [FUEHLER, -FUEHLER]:
-			var fu := _fegen(_tp, _richtung(yaw + fo, _pit_ist), d0).x
+			var fu := _fegen(_tp, _richtung(yaw + _schub + fo, _pit_ist), d0).x
 			if fu < hart:
-				weich = minf(weich, maxf(fu, 1.2))
+				weich = minf(weich, maxf(fu, 1.8))
 	if not _d_ok:
 		_d = weich
 		_d_ok = true
 		_arm_frei_t = 0.0
 	if _d > hart and fl.x < d0 - 0.001:
-		_d = hart                                          # something in the arm: in front of it at once (never in geometry)
+		# something in the arm: in front of it - quickly (12 m/s) where it is only near, at once when the camera would be in it
+		var d_neu := maxf(hart, _d - 12.0 * dt)
+		_d = hart if d_neu > hart and _steckt(_tp + dir * d_neu) else d_neu
 		_arm_frei_t = 0.0
 	elif _d > weich + 0.02:
 		_d = maxf(weich, lerpf(_d, weich, clampf(dt * 10.0, 0.0, 1.0)))
@@ -472,8 +533,8 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 	dist_ist = _d
 	_arm = clampf(_d / maxf(d0, 0.1), 0.0, 1.0)
 	var at := _tp + dir * _d
-	at.y = maxf(at.y, main.ground_y(at.x, at.z) + 0.3)
-	if main.has_method("_ob_near"):                         # thin things (trunks, poles): the camera slides round them
+	at.y = clampf(main.ground_y(at.x, at.z) + 0.3, at.y, at.y + minf(0.4, _d * 0.15))   # (not up on to a wall that begins right behind the head)
+	if _d > 0.9 and main.has_method("_ob_near"):            # thin things (trunks, poles): the camera slides round them
 		var a2 := Vector2(at.x, at.z)
 		for o in main._ob_near(a2):
 			if o.has("r") and float(o["r"]) < 0.45 and at.y - main.ground_y(at.x, at.z) < float(o.get("ht", 1.2 if o["po"] else 3.0)):
@@ -503,6 +564,7 @@ func hinter_figur() -> void:
 	_d_ok = false
 	_hoch_t = 0.0
 	_schwenk = 0.0
+	_schub = 0.0
 	_fov_ist = 62.0
 	_yaw_v = 0.0
 	_vor = Vector3.ZERO
@@ -525,7 +587,7 @@ func zur_folge(blend := 0.8) -> void:
 
 func zu_maggie(on: bool) -> void:
 	_von = main.view_cam.global_transform
-	_blend = 0.6
+	_blend = 1.1                                           # (often half round: 0.6 s was 14° a picture)
 	_rueck = 0.0
 	art = "maggie" if on else "folge"
 
