@@ -18,6 +18,9 @@ const Streu = preload("res://scripts/boden_streu.gd")
 const Nah = preload("res://scripts/boden_nah.gd")
 const Natur = preload("res://scripts/grafik_natur.gd")
 
+const Kulissen = preload("res://scripts/kit_k7_kulissen.gd")
+const O = preload("res://scripts/kit_k7_orte.gd")
+
 const TIEF := 430.0                    # the meshes with the ground material lie in a node lifted by this: the shader of the
                                        # Bergtal draws lush meadow only below ~300 m (valley height), this valley is at 680
 const FELS_TON := Color(0.44, 0.375, 0.275)
@@ -41,6 +44,10 @@ var _faelle: Array = []
 var _motten: CPUParticles3D = null
 var _amb := -1.0
 var _wand: Array = []                  # per line: {n, m, p: PackedVector3Array} - the grid of the wall (falls, tests)
+var teile := {}                        # name -> Node3D the game may move or ask for (kit_k7_kulissen.gd)
+var kronen: Array = []                 # [place, turn, size] of arolla pines the scenery wants
+var decks: Array = []                  # what we added to bt.decks (the ledge of the ibex goats)
+var tiere: Array = []
 var _nz: FastNoiseLite
 var _nz2: FastNoiseLite
 var _zell: FastNoiseLite
@@ -95,14 +102,18 @@ func bauen(bt_, lite_ := false) -> void:
 	_baeume()
 	_steine()
 	_nische()
+	Kulissen.new(self).bauen()
+	if not kronen.is_empty():
+		bib.many("arve", kronen, {"col": "33522c"})
 	bib.finish()
+	var t3 := Time.get_ticks_msec()
 	_wiese()
 	_steinbock_bauen()
 	if not lite:
 		_gang()
 		_schweben()
 	_fertig = true
-	info_d = {"ms": Time.get_ticks_msec() - t0, "netze_ms": t1 - t0, "waende_ms": t2 - t1, "lite": lite}.merged(info_d)
+	info_d = {"ms": Time.get_ticks_msec() - t0, "netze_ms": t1 - t0, "waende_ms": t2 - t1, "dinge_ms": t3 - t2, "wiese_ms": Time.get_ticks_msec() - t3, "lite": lite}.merged(info_d)
 	print("K7-Welt: ", info_d)
 
 
@@ -138,6 +149,16 @@ func aufraeumen() -> void:
 	if steinbock != null and is_instance_valid(steinbock):
 		steinbock.queue_free()
 	steinbock = null
+	for a in tiere:
+		if is_instance_valid(a):
+			a.queue_free()
+	tiere.clear()
+	if bt != null:
+		for dk in decks:
+			bt.decks.erase(dk)
+	decks.clear()
+	teile.clear()
+	G.sperren.clear()
 	if holder != null and is_instance_valid(holder):
 		holder.queue_free()
 	if m != null and m.env != null:
@@ -158,6 +179,17 @@ func _exit_tree() -> void:
 
 func info() -> Dictionary:
 	return info_d
+
+
+func efeu_auf(durchgang: String, sekunden := 2.5) -> void:
+	"""the ivy before a hidden passage («durchgang5», «durchgang6») moves to both sides; opens the passage for everybody (G.sperren)"""
+	G.sperren[durchgang] = false
+	var n = teile.get("efeu_" + durchgang)
+	if n == null or not is_instance_valid(n):
+		return
+	for h in (n as Node3D).get_children():
+		var tw := (h as Node3D).create_tween().set_trans(Tween.TRANS_SINE)
+		tw.tween_property(h, "scale", Vector3(0.24, 1.0, 1.0), maxf(sekunden, 0.05))
 
 
 func kugeln_welt() -> Array:
@@ -185,7 +217,7 @@ func _farbe(x: float, z: float, D: float, s: float) -> Color:
 	var p := Vector2(x, z)
 	var n := _nz.get_noise_2d(x * 0.6, z * 0.6)
 	var n2 := _nz2.get_noise_2d(x, z)
-	var c := C_WIESE.lerp(C_GOLD, clampf(0.45 + n * 1.3, 0.0, 1.0) * 0.8)
+	var c := C_WIESE.lerp(C_GOLD, clampf(0.45 + n * 1.3 + float(_abschnitt(s + n * 14.0)[2]), 0.0, 1.0) * 0.8)
 	var b: Vector2 = G.bach_bei(p)
 	c = c.lerp(C_SAFTIG, 1.0 - smoothstep(2.0, 6.0, b.x))
 	c = c.lerp(C_MOOS, (1.0 - smoothstep(0.6, 3.6, D + n * 2.0)) * 0.85)
@@ -514,37 +546,57 @@ func _wasser() -> void:
 	var mt: Material = Natur.bach_material(m, false) if neu else bt._water_mat(false)
 	if neu:
 		(mt as ShaderMaterial).set_shader_parameter("tiefe_farbe", Vector3(0.03, 0.19, 0.175))
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n: int = G.bach.size()
-	var acc := 0.0
-	var rei := []
-	for i in range(n):
-		var a: Vector2 = G.bach[maxi(i - 1, 0)]
-		var b: Vector2 = G.bach[mini(i + 1, n - 1)]
-		var d := (b - a).normalized()
-		var q := Vector2(-d.y, d.x)
-		if i > 0:
-			acc += G.bach[i].distance_to(G.bach[i - 1])
-		var steil := clampf((G.bach_y[maxi(i - 1, 0)] - G.bach_y[mini(i + 1, n - 1)]) / 2.0 * 6.0 + 0.12, 0.0, 1.0)
-		var w: float = G.BACH_W + 0.55 + 0.35 * sin(acc * 0.31)
-		rei.append([G.bach[i], q * w, G.bach_y[i], acc, steil, w])
-	for i in range(n - 1):
-		for t in [[0, -1], [1, -1], [0, 1], [0, 1], [1, -1], [1, 1]]:
-			var e: Array = rei[i + t[0]]
-			var p: Vector2 = e[0] + e[1] * float(t[1])
-			st.set_normal(Vector3.UP)
-			st.set_uv(Vector2(float(t[1]) * e[5], e[3]))
-			st.set_uv2(Vector2(float(t[1]), e[4]))
-			st.add_vertex(Vector3(p.x, e[2], p.y))
-	var mi: MeshInstance3D = m.add_mesh(holder, st.commit(), Vector3.ZERO, mt, "pond")
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_bach_band(0, G.bach_2, mt, 1.0)
+	_bach_band(G.bach_2, G.bach.size(), mt, -1.0)
 	# the falls: [from, direction, width] - the first is what one sees out of the cleft; the wall behind each is wet
 	var q0: Vector2 = G.bach[0]
 	_fall(Vector2(-1420.0, 920.0), Vector2(-0.90, 0.44), 1.9, mt, neu)
 	_fall(Vector2(-1478.0, 887.0), Vector2(-0.35, -0.94), 1.1, mt, neu)
 	_fall(Vector2(-1543.0, 934.0), Vector2(-0.45, 0.9), 1.3, mt, neu)
-	info_d["bach_m"] = snappedf(acc, 0.1)
+	_fall(Vector2(-1560.0, 803.0), Vector2(-1.0, 0.1), 1.0, mt, neu)
+	_fall(Vector2(-1314.0, 146.0), Vector2(1.0, 0.0), 1.2, mt, neu)
+	_fall(Vector2(-1479.0, 266.0), Vector2(-1.0, 0.15), 0.9, mt, neu)
+	_fall(O.ort("quelle"), Vector2(0.93, -0.25), 1.7, mt, neu)       # the spring of the second stream
+	info_d["bach_m"] = G.bach.size()
+
+
+func _bach_band(i0: int, i1: int, mt: Material, richtung: float) -> void:
+	"""the water of one stream, in pieces (sight); richtung −1: the points go against the flow"""
+	var acc := 0.0
+	var rei := []
+	for i in range(i0, i1):
+		var a: Vector2 = G.bach[maxi(i - 1, i0)]
+		var b: Vector2 = G.bach[mini(i + 1, i1 - 1)]
+		var d := (b - a).normalized()
+		var q := Vector2(-d.y, d.x)
+		if i > i0:
+			acc += G.bach[i].distance_to(G.bach[i - 1])
+		var dy: float = absf(G.bach_y[maxi(i - 1, i0)] - G.bach_y[mini(i + 1, i1 - 1)])
+		var steil := clampf((dy if dy < 1.0 else 0.0) / 2.0 * 6.0 + 0.12, 0.0, 1.0)
+		var w: float = G.bach_w[i] + 0.55 + 0.35 * sin(acc * 0.31)
+		rei.append([G.bach[i], q * w * richtung, G.bach_y[i], acc * richtung, steil, w])
+	var n := rei.size()
+	var k := 0
+	while k < n - 1:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var leer := true
+		for i in range(k, mini(k + 48, n - 1)):
+			if absf(float(rei[i][2]) - float(rei[i + 1][2])) > 0.8:       # over a step: the sheet of kit_k7_kulissen.gd
+				continue
+			leer = false
+			for t in [[0, -1], [1, -1], [0, 1], [0, 1], [1, -1], [1, 1]]:
+				var e: Array = rei[i + t[0]]
+				var p: Vector2 = e[0] + e[1] * float(t[1])
+				st.set_normal(Vector3.UP)
+				st.set_uv(Vector2(float(t[1]) * e[5], e[3]))
+				st.set_uv2(Vector2(float(t[1]), e[4]))
+				st.add_vertex(Vector3(p.x, e[2], p.y))
+		if not leer:
+			var mi: MeshInstance3D = m.add_mesh(holder, st.commit(), Vector3.ZERO, mt, "pond")
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = SICHT
+		k += 48
 
 
 func _fall(von: Vector2, d: Vector2, breite: float, wasser_mt: Material, neu: bool) -> void:
@@ -603,6 +655,7 @@ func _fall(von: Vector2, d: Vector2, breite: float, wasser_mt: Material, neu: bo
 		wm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		fm = wm
 	var mi: MeshInstance3D = m.add_mesh(holder, st.commit(), Vector3.ZERO, fm, "pond")
+	mi.visibility_range_end = SICHT
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# the pool at its foot and a rill to the stream
 	var u: Vector3 = linie[-1][0] + vor * 0.9
@@ -641,6 +694,7 @@ func _fall(von: Vector2, d: Vector2, breite: float, wasser_mt: Material, neu: bo
 			st.set_uv2(Vector2(float(t[1]), 0.5))
 			st.add_vertex(Vector3(p.x, e[1], p.y))
 	mi = m.add_mesh(holder, st.commit(), Vector3.ZERO, wasser_mt, "pond")
+	mi.visibility_range_end = 90.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if neu:
 		var gi := Natur.gischt(int(14 + breite * 10), Vector3(breite * 0.5, 0.2, breite * 0.4), 0.7 + breite * 0.5)
@@ -662,7 +716,50 @@ func _fall(von: Vector2, d: Vector2, breite: float, wasser_mt: Material, neu: bo
 # plants, rocks
 # =======================================================================================================================
 func _frei(p: Vector2, pfad_r: float, bach_r: float) -> bool:
-	return G.pfad_d(p) > pfad_r and G.bach_bei(p).x > bach_r
+	return G.pfad_d(p) > pfad_r and G.bach_bei(p).x > bach_r and _ort_d(p) > 2.6 and G.s_bei(p) < G.laenge() - 0.5
+
+
+var _orte_l := PackedVector2Array()
+
+
+func _ort_d(p: Vector2) -> float:
+	"""distance to the nearest place of the chapter (and to the second lanes): nothing big stands there"""
+	if _orte_l.is_empty():
+		for n in O.ANKER:
+			if str(n) != "nische1":
+				_orte_l.append(O.ort(n))
+		for i in range(8):                                     # the line of the three stones
+			_orte_l.append(O.ort("ring_blick").lerp(O.ort("durchgang5"), i / 8.0))
+		for S in G.SPUREN:
+			for e in G._linie(S["p"], 3.0):
+				_orte_l.append(Vector2(e[0], e[1]))
+		for L in G.NISCHEN.slice(1):
+			for e in G._linie(L, 2.0):
+				_orte_l.append(Vector2(e[0], e[1]))
+	var bd := INF
+	for q in _orte_l:
+		bd = minf(bd, p.distance_squared_to(q))
+	return sqrt(bd)
+
+# the character of each piece of the valley: [up to s, the trees, flowers (added), gold of the meadow (added)]
+const ABSCHNITTE := [[306.0, ["larch", "arve", "pine_shrub", "spruce"], 0.0, 0.0],        # as built first
+		[470.0, ["larch", "larch", "pine_shrub", "larch"], 0.15, 0.25],                     # light larches over the step
+		[640.0, ["pine_shrub", "arve", "spruce", "pine_shrub"], 0.3, -0.2],                 # the ford: lush, wet
+		[740.0, ["arve", "larch", "arve", "pine_shrub"], 0.1, 0.1],
+		[910.0, ["spruce", "spruce", "arve", "spruce"], -0.25, -0.35],                       # the lower way: dark spruces, moss
+		[1040.0, ["larch", "arve", "larch", "pine_shrub"], 0.55, 0.3],                      # a sea of flowers
+		[1100.0, ["arve", "arve", "pine_shrub", "arve"], -0.1, -0.1],                        # the place of the stones: quiet
+		[1290.0, ["larch", "spruce", "larch", "arve"], 0.35, 0.35],                         # golden larches
+		[1400.0, ["pine_shrub", "pine_shrub", "arve", "pine_shrub"], 0.1, 0.45],            # the height: dry and warm
+		[1560.0, ["larch", "arve", "spruce", "larch"], 0.45, 0.0],
+		[9999.0, ["arve", "larch", "arve", "larch"], 0.3, 0.4]]                             # over the band: the evening meadow
+
+
+func _abschnitt(s: float) -> Array:
+	for a in ABSCHNITTE:
+		if s < float(a[0]):
+			return a.slice(1)
+	return ABSCHNITTE[-1].slice(1)
 
 
 func _baeume() -> void:
@@ -685,12 +782,13 @@ func _baeume() -> void:
 				continue
 			var y := hang_y(q.x, q.y, D)
 			var r := rng.randf()
-			var art := "spruce" if r < 0.42 else ("larch" if r < 0.68 else ("arve" if r < 0.84 else "pine_shrub"))
+			var ab: Array = _abschnitt(G.wert(p.x, p.y, 3))[0]
+			var art: String = ab[rng.randi() % 4] if G.wert(p.x, p.y, 3) > 306.0 and r < 0.7 else "spruce" if r < 0.42 else ("larch" if r < 0.68 else ("arve" if r < 0.84 else "pine_shrub"))
 			(L[art] as Array).append([Vector3(q.x, y - 0.3, q.y), rng.randf() * TAU, rng.randf_range(0.55, 1.05)])
 	# a few in the valley, at the foot of the walls: larches and dwarf pines (they also break the long views)
 	var n := 0
 	var tries := 0
-	while n < (12 if lite else 20) and tries < 900:
+	while n < (44 if lite else 100) and tries < 5000:
 		tries += 1
 		var s := rng.randf_range(42.0, G.laenge() - 6.0)
 		var p: Vector2 = G.punkt(s, rng.randf_range(-15.0, 15.0))
@@ -704,14 +802,14 @@ func _baeume() -> void:
 					nah = true
 		if nah:
 			continue
-		var art: String = ["larch", "arve", "pine_shrub", "spruce"][n % 4]
+		var art: String = _abschnitt(s)[0][n % 4]
 		(L[art] as Array).append([Vector3(p.x, G.boden(p.x, p.y) - 0.15, p.y), rng.randf() * TAU, rng.randf_range(0.4, 0.75) if art != "pine_shrub" else rng.randf_range(0.6, 1.0)])
 		n += 1
 	# bushes on the ledges and at the foot
 	for a in _absaetze:
 		if a[3] and rng.randf() < (0.012 if lite else 0.02) and float(a[2]) > 2.0 and (a[1] as Vector3).y > 0.85:
 			(L["pine_shrub"] as Array).append([a[0] - Vector3(0, 0.15, 0), rng.randf() * TAU, rng.randf_range(0.3, 0.55)])
-	for k in range(60 if lite else 170):
+	for k in range(300 if lite else 900):
 		var s := rng.randf_range(36.0, G.laenge())
 		var p: Vector2 = G.punkt(s, rng.randf_range(-16.0, 16.0))
 		var D: float = G.abstand(p.x, p.y)
@@ -877,7 +975,7 @@ func _wiese() -> void:
 				else:
 					kurz.append(xf)
 					kc.append(c)
-				if rng.randf() < _blumen_k(p) * (0.42 if pf > 1.1 else 0.1):
+				if rng.randf() < _blumen_k(p, s) * (0.42 if pf > 1.1 else 0.1):
 					var v := 0 if _nz2.get_noise_2dv(p * 0.25) > 0.05 else (1 if _nz.get_noise_2dv(p * 0.9) > 0.0 else 2)
 					bl[v].append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * rng.randf_range(0.95, 1.6)), Vector3(x + 0.2, G.boden(x + 0.2, z) - 0.02, z)))
 	# grass and flowers on the ledges of the walls
@@ -898,15 +996,15 @@ func _wiese() -> void:
 	info_d["blumen"] = bl[0].size() + bl[1].size() + bl[2].size()
 
 
-func _blumen_k(p: Vector2) -> float:
+func _blumen_k(p: Vector2, s: float) -> float:
 	"""0 … 1: how many flowers here - patches everywhere, a sea of them in the clearing"""
 	var w := 1.0 - smoothstep(12.0, 21.0, p.distance_to(G.WIESE_C))
 	var f := smoothstep(0.0, 0.4, _nz.get_noise_2d(p.x * 0.8 + 40.0, p.y * 0.8))
-	return clampf(0.1 + 0.6 * f + w * 0.8, 0.0, 1.0)
+	return clampf(0.1 + 0.6 * f + w * 0.8 + float(_abschnitt(s)[1]) * (0.35 + 0.65 * f), 0.0, 1.0)
 
 
 func _nische() -> void:
-	"""the little side place: round a corner, a crystal pocket in the rock at its end, an old cairn beside it"""
+	"""the little side place: round a corner, a crystal pocket in the rock at its end (the old traces beside it: kit_k7_kulissen.gd)"""
 	var L: Array = G.NISCHEN[0]
 	var e: Array = L[-1]
 	var c := Vector2(e[0], e[1])
@@ -954,8 +1052,6 @@ func _nische() -> void:
 		bl.append([Vector3(q.x, G.boden(q.x, q.y) - 0.1, q.y), k * 2.1, 0.3 + 0.12 * (k % 3)])
 	_bloecke(["karst2"], [bl], 60.0)
 	_licht_punkt(Vector3(p.x, G.boden(p.x, p.y) + 1.3, p.y) - Vector3(d.x, 0, d.y) * 1.2, Color(0.5, 0.9, 1.0), 1.1, 5.5)
-	var sm := c - d * 1.0 + Vector2(-d.y, d.x) * 2.2
-	bib.add("steinmannli_g", Vector3(sm.x, G.boden(sm.x, sm.y), sm.y), 0.8)
 	info_d["nische"] = [snappedf(c.x, 0.1), snappedf(c.y, 0.1)]
 
 
@@ -1053,14 +1149,18 @@ func _process(dt: float) -> void:
 		du = _dunkel(G.wert(v.x, v.z, 3))
 	_amb = du if _amb < 0.0 or blick_cam != null else move_toward(_amb, du, dt * 0.7)   # the eyes get used to the light: 1.5 s
 	# a warm, low morning sun, the shade cool and clear (kit_abenteuer._licht runs before: absolute values, nothing adds up)
-	m.sun.light_color = Color(1.0, 0.86, 0.62)
-	m.sun.light_energy = 1.7
-	m.env.ambient_light_color = Color(0.74, 0.79, 0.82).lerp(Color(0.62, 0.62, 0.64), _amb)
-	m.env.ambient_light_energy = lerpf(1.95, 1.5, _amb)
+	# towards the evening (the chapter sets the hour) deeper and more golden; after sunset the light of main counts
+	var sp: Vector2 = m.sun_pos() if m.has_method("sun_pos") else Vector2(40, 100)
+	var ab := (1.0 - smoothstep(8.0, 34.0, sp.x)) if sp.y > 180.0 else 0.0
+	var tag := smoothstep(-3.0, 5.0, sp.x)
+	m.sun.light_color = Color(1.0, 0.86, 0.62).lerp(Color(1.0, 0.66, 0.36), ab)
+	m.sun.light_energy = lerpf(1.7, 1.9, ab) * tag
+	m.env.ambient_light_color = Color(0.74, 0.79, 0.82).lerp(Color(0.80, 0.73, 0.76), ab).lerp(Color(0.62, 0.62, 0.64), _amb)
+	m.env.ambient_light_energy = lerpf(lerpf(1.95, 1.55, ab), 1.5, _amb) * lerpf(0.4, 1.0, tag)
 	m.env.tonemap_exposure = lerpf(1.06, 1.25, _amb)
 	m.env.fog_enabled = true
 	m.env.fog_density = 0.0022
-	m.env.fog_light_color = Color(0.86, 0.85, 0.76)
+	m.env.fog_light_color = Color(0.86, 0.85, 0.76).lerp(Color(0.95, 0.76, 0.55), ab) * lerpf(0.25, 1.0, tag)
 	m.env.fog_sky_affect = 0.05
 	m.env.fog_aerial_perspective = 0.3
 	m.env.fog_height_density = 0.0
