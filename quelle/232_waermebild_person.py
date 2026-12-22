@@ -479,8 +479,8 @@ def thermal_person_feed(warm_boxes, person_boxes, present, frame, pw, ph, W, H, 
         cv2.putText(frame, f"PERSON (THERMAL) ~{dist_round(d)}m", (p1[0], max(18, p1[1] - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (60, 0, 255), 2)
         try:
             walktest_hit(bx + bw / 2.0, by + bh, d, "thermal", "th", t0)
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("thermal.walktest_hit", _qe)
     present.add("person")
     best = min(found, key=lambda x: x[1])
     erk_note_thermal(best[1], t0, best[0])

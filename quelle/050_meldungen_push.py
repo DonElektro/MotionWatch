@@ -137,8 +137,8 @@ def webpush_key():
             fd = os.open(p_, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
             with os.fdopen(fd, "wb") as f:
                 f.write(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("push.webpush_key", _qe)
     WEBPUSH["key"] = key
     return key
 
@@ -167,8 +167,8 @@ def _webpush_save(subs):
             with open(tmp, "w") as f:
                 json.dump(WEBPUSH["subs"], f)
             os.replace(tmp, _wp_file("webpush_subs.json"))
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("push.webpush_subs", _qe)
 
 
 _WP_HOST = re.compile(r"^https://[A-Za-z0-9.\-]+(:\d+)?/[^\s]{1,900}$")

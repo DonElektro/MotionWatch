@@ -155,8 +155,8 @@ class LogKeeper:
         try:
             log_rotate()                                  # a log from an earlier day (e.g. after the Pi was off)
             preload_events()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("log.start", _qe)
         threading.Thread(target=self.loop, daemon=True).start()
 
     def loop(self):
@@ -243,8 +243,8 @@ def lock_restore():
         if k in CFG:
             try:
                 sched_user_changed(k)
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("protect.lock_restore", _qe)
     HW_REINIT["want"] = True; SETTINGS_GEN["n"] += 1                 # servos / lights / window follow the old values
     return back
 
@@ -393,14 +393,14 @@ def update_check():
                     data2 = _get_list(src)
                     if str(data2.get("generated") or "") > str(data.get("generated") or ""):
                         data = data2
-                except Exception:
-                    pass
+                except Exception as _qe:
+                    log_quiet("update.list_branch", _qe, net_ok=True)
             UPD["list_time"] = str(data.get("generated") or "")[:16]
             base = src.rsplit("/", 1)[0] + "/"
             try:                                         # 3 tracks: the newest signed simulator for /sim (300 sim_manifest_take)
                 sim_manifest_take(data.get("sim"))
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("update.sim_manifest", _qe)
             for e in (data.get("versions") or [])[:200]:
                 v, fn = str(e.get("version", "")), str(e.get("file", ""))
                 url = str(e.get("url") or (base + fn))
@@ -666,8 +666,8 @@ def rest_tick():
                 log_event("sys", "Rest mode because of a task: camera and detection pause until the task is done")
                 try:
                     WATCH_REF["w"].notifier.info("😴 " + tr("Rest mode because of a task: camera and detection pause until the task is done.", cur_lang()), title="MoveEye", topic="claude")   # 635d
-                except Exception:
-                    pass
+                except Exception as _qe:
+                    log_quiet("push.rest", _qe)
         elif not runs and REST_RT["batch"]:
             REST_RT["batch"] = False
             if toolmode_on() and TOOLMODE.get("auto"):
@@ -834,8 +834,8 @@ def _run_write(d):
         with open(tmp, "w") as f:
             json.dump(d, f)
         os.replace(tmp, _run_file())
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("update.run_state", _qe)
 
 
 def run_guard_start():
@@ -921,12 +921,12 @@ def start_guard():
             try:
                 with open(os.path.join(DATA_DIR, "update_bad.json"), "w") as f:
                     json.dump({"version": g["new"]}, f)
-            except OSError:
-                pass
+            except OSError as _qe:
+                log_quiet("update.bad_mark", _qe)
         try:
             os.remove(p)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("update.guard_clear", _qe, gone_ok=True)
         return
     g["tries"] = int(g.get("tries", 0)) + 1
     old = g.get("old_path", "")
@@ -935,24 +935,24 @@ def start_guard():
         try:
             with open(os.path.join(DATA_DIR, "update_bad.json"), "w") as f:
                 json.dump({"version": APP_VERSION}, f)    # the automatic update will not try this version again
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("update.bad_mark_self", _qe)
         try:
             os.remove(p)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("update.guard_clear_back", _qe, gone_ok=True)
         try:                                              # the autostart starter (140) starts the old file from now on too - an
             if os.path.isfile(os.path.join(HERE, START_FILE)):      # old version does not know the starter and would leave
                 start_pointer_set(old, good=False)                    # it on this one
-        except (OSError, NameError):
-            pass
+        except (OSError, NameError) as _qe:
+            log_quiet("update.start_pointer", _qe)
         _close_fds_on_exec()
         os.execv(sys.executable, [sys.executable, old] + _base_args())
     try:
         with open(p, "w") as f:
             json.dump(g, f)
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("update.guard_tries", _qe)
 
     def ok_later():
         time.sleep(90)
@@ -961,8 +961,8 @@ def start_guard():
             log_event("sys", f"Version {APP_VERSION} runs fine (update finished)")
             if os.path.isfile(os.path.join(HERE, START_FILE)):
                 start_pointer_set(good=True)              # 140: now one of the «last good» versions of the starter
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("update.guard_done", _qe, gone_ok=True)
     threading.Thread(target=ok_later, daemon=True).start()
 
 
@@ -987,8 +987,8 @@ def update_restart(path, version):
             try:                                          # start guard: the new version must prove it starts
                 with open(_guard_file(), "w") as f:
                     json.dump({"old": APP_VERSION, "old_path": os.path.abspath(__file__), "new": version, "tries": 0}, f)
-            except OSError:
-                pass
+            except OSError as _qe:
+                log_quiet("update.guard_write", _qe)
             _close_fds_on_exec()
             os.execv(sys.executable, [sys.executable, path] + _base_args())
         except Exception as e:
@@ -1083,8 +1083,8 @@ class UpdateWatcher:
             with open(os.path.join(DATA_DIR, "update_bad.json")) as f:
                 if json.load(f).get("version") == v:
                     return                                   # this version was rolled back once: only by hand
-        except (OSError, ValueError, AttributeError):
-            pass
+        except (OSError, ValueError, AttributeError) as _qe:
+            log_quiet("update.bad_read", _qe, gone_ok=True)
         if getattr(self, "_tried", {}).get(v, 0) >= 2:
             return                                           # failed twice already: leave it to a person
         self._tried = getattr(self, "_tried", {}); self._tried[v] = self._tried.get(v, 0) + 1

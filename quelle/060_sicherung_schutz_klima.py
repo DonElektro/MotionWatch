@@ -49,8 +49,8 @@ class Backup:
     def _retry(self, path, meta, tries):
         try:
             self.q.put_nowait((path, meta, tries))
-        except queue.Full:
-            pass
+        except queue.Full as _qe:
+            log_quiet("backup.retry", _qe)
 
     @staticmethod
     def _wait_ready(path, limit=240):
@@ -97,11 +97,11 @@ def _shrink_video(path):
         if r.returncode == 0 and os.path.isfile(dst) and 0 < os.path.getsize(dst) < 49 * 1024 * 1024:
             return dst
     except (OSError, subprocess.SubprocessError):
-        pass
+        pass                                             # quiet: no smaller copy: the original is used
     try:
         os.remove(dst)
     except OSError:
-        pass
+        pass                                             # quiet: temp file
     return None
 
 
@@ -176,7 +176,7 @@ def backup_copy(path, meta=None, test=False):
                         try:
                             os.remove(small)
                         except OSError:
-                            pass
+                            pass                         # quiet: temp file
                 field, ctype, ep = ("photo", "image/jpeg", "/sendPhoto") if is_pic else ("video", "video/mp4", "/sendVideo")
                 parts = [f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
                          for k, v in (("chat_id", CFG["telegram_chat"]), ("caption", cap), ("supports_streaming", "true"))]
@@ -308,7 +308,7 @@ class TamperGuard:
                 try:
                     os.close(fd)
                 except OSError:
-                    pass
+                    pass                                 # quiet: closing
                 fd = None; continue
             self.check_motion(a)
 
@@ -521,7 +521,7 @@ class EnvSensor:
                 log_event("sys", f"Climate sensor {'BMP280' if self.bmp else 'BME280'} found (I2C 0x{addr:02x})")
                 return True
             except OSError:
-                continue
+                continue                                 # quiet: no such sensor at this address
         os.close(fd)
         return False
 
@@ -562,7 +562,7 @@ class EnvSensor:
                     if -55 < v < 125 and v != 85.0:                   # 85.0 = the power-on value, not a measurement
                         out.append(round(v, 2))
             except (OSError, ValueError):
-                continue
+                continue                                 # quiet: sensor not readable: the next one
         return out
 
     def read(self):
@@ -580,7 +580,7 @@ class EnvSensor:
                 try:
                     os.close(self.fd)
                 except OSError:
-                    pass
+                    pass                                 # quiet: closing
                 self.fd = None
         ds = self._ds18b20()
         if t is None and ds:
@@ -629,8 +629,8 @@ def climate_log(env):
         for p_ in glob.glob(os.path.join(climate_dir(), "*.json")):
             if os.path.basename(p_)[:10] < cut:
                 os.remove(p_)
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("climate.save", _qe)
 
 
 def climate_day(day):
@@ -752,11 +752,11 @@ def day_summary(day, lang="en"):
                         with open(os.path.join(rec_dir(), n[:-4] + ".json")) as f:
                             alarm_recs += 1 if json.load(f).get("persons") else 0
                     except (OSError, ValueError):
-                        pass
+                        pass                             # quiet: only the count in the day report
                 elif n.endswith(".jpg"):
                     photos += 1
     except OSError:
-        pass
+        pass                                             # quiet: only the count in the day report
     g = next((e["gps"] for e in ev if e.get("gps")), None)
     if g is None:
         gg = gps_now(); g = [gg[0], gg[1]] if gg else None
@@ -883,7 +883,7 @@ def outbox_add(p, jpg, fname):
                 try:
                     os.remove(os.path.join(d, f[:-5] + e))
                 except OSError:
-                    pass
+                    pass                                 # quiet: oldest waiting ones, limit 50
         k = f"{time.time():.3f}"
         meta = {"p": {x: v for x, v in p.items() if isinstance(v, (str, int, float, bool, type(None)))}, "fname": fname, "t": time.time(), "tries": 0}
         if jpg:
@@ -924,8 +924,8 @@ def outbox_loop():
                         for x in (pj, pi):
                             try:
                                 os.remove(x)
-                            except OSError:
-                                pass
+                            except OSError as _qe:
+                                log_quiet("push.outbox_drop", _qe, gone_ok=True)
                         continue
                     jpg = None
                     if os.path.isfile(pi):
@@ -939,8 +939,8 @@ def outbox_loop():
                         for x in (pj, pi):
                             try:
                                 os.remove(x)
-                            except OSError:
-                                pass
+                            except OSError as _qe:
+                                log_quiet("push.outbox_drop_test", _qe, gone_ok=True)
                         continue
                     if not real_ok:
                         continue
@@ -950,8 +950,8 @@ def outbox_loop():
                         for x in (pj, pi):
                             try:
                                 os.remove(x)
-                            except OSError:
-                                pass
+                            except OSError as _qe:
+                                log_quiet("push.outbox_sent", _qe, gone_ok=True)
                     except Exception:
                         break                            # still not possible - next round
             beat("outbox", 600, "Message outbox")
@@ -984,7 +984,7 @@ class Notifier:
             if sandbox_active():                         # 2.96.6: the test inbox counts as a channel (141)
                 return True
         except NameError:
-            pass
+            pass                                         # quiet: part 141 missing
         return (Notifier.main_configured() or bool(CFG["webpush_on"] and webpush_subs()) or bool(CFG["sms_on"] and sms_numbers())
                 or pushover_ready() or email_ready())
 
@@ -1172,7 +1172,7 @@ class Notifier:
                 try:
                     WATCH_REF["w"].netmon.recheck = True
                 except Exception:
-                    pass
+                    pass                                 # quiet: only an earlier look at the network
                 if k_ + 1 < tries:
                     time.sleep(5 if k_ == 0 else 10)
         msglog_add(self._title(p), push_with_map(self._text(p), p, " · "), ev, jpg, "failed", kind)

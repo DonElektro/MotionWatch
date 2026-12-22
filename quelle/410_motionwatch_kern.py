@@ -108,7 +108,7 @@ class MotionWatch:
             try:
                 items.append((max(os.path.getmtime(f) for f in fs), sum(os.path.getsize(f) for f in fs), stem, fs))
             except OSError:
-                pass
+                pass                                     # quiet: deleted meanwhile
         items.sort(key=lambda g: g[0])
         total = sum(g[1] for g in items)
         removable = [g for g in items if not _read_sidecar(g[2] + ".json").get("fav")]
@@ -693,8 +693,8 @@ class MotionWatch:
         try:
             with open(os.path.join(CFG["record_dir"], os.path.splitext(name)[0] + ".json"), "w") as f:
                 json.dump(meta, f)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("rec.meta_save", _qe)
         if info.get("audio") and AUDIO is not None:
             AUDIO.rec_stop(info["audio"], info["frames"], info["fps"])       # joins the sound with the video (background)
         elif g:
@@ -791,7 +791,7 @@ class MotionWatch:
                         try:
                             self.cap.release()
                         except Exception:
-                            pass
+                            pass                         # quiet: closing
                         self.cap = None
                     try:
                         self.reset_scene()                # a running recording is finished, the scene is learnt again later
@@ -995,7 +995,7 @@ class MotionWatch:
                                                  "boxes": [list(map(int, b)) for b in boxes], "tr": [[t.id, list(map(int, t.box)), len(t.speeds), round(t.speed(), 1),
                                                  round(t.steadiness(), 2), t.lost, t.is_person, t.ai_confirmed, t.is_vehicle] for t in tracks]}) + "\n")
                     except Exception:
-                        pass
+                        pass                             # quiet: only the debug file
                 try:
                     erk_frame(persons, candidates, ai_boxes, pw, ph, t0, small)   # 2.98.13: distance / direction, walk test (415)
                 except Exception as e:

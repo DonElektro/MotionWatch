@@ -32,8 +32,8 @@ def ensure_cert():
                 os.chmod(key, 0o600)
                 log_event("web", "Self-signed certificate created (browsers will show a warning once; import the .pem to remove it)")
                 return cert, key
-        except (OSError, subprocess.SubprocessError):
-            pass
+        except (OSError, subprocess.SubprocessError) as _qe:
+            log_quiet("web.cert", _qe)
     return _cert_python(cert, key, host)
 
 
@@ -392,8 +392,8 @@ def storage_set(path, move=True):
                         continue
                     try:
                         shutil.move(src, dst); n += 1
-                    except (OSError, shutil.Error):
-                        pass
+                    except (OSError, shutil.Error) as _qe:
+                        log_quiet("storage.move", _qe)
                 STORE["msg"] = f"{n} files moved"
                 log_event("sys", f"Storage: {n} files moved to {new}")
             finally:
@@ -432,8 +432,8 @@ class LoopRecorder:
         if self.wr is not None:
             try:
                 self.wr.release()
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("rec.loop_close", _qe)
             LIVE_RECS.discard(self.cur)
         self.wr = None; self.cur = ""
 
@@ -505,8 +505,8 @@ class LoopRecorder:
                         os.remove(p)
                 if not os.listdir(dp) and not self.cur.startswith(f"loop/{d}/"):
                     os.rmdir(dp)
-            except OSError:
-                pass
+            except OSError as _qe:
+                log_quiet("rec.loop_clean", _qe, gone_ok=True)
         try:                                                      # memory almost full: the oldest pieces go first
             while shutil.disk_usage(base).free < 1024 ** 3:
                 files = sorted(glob.glob(os.path.join(base, "*", "*.mp4")))
@@ -514,8 +514,8 @@ class LoopRecorder:
                 if not files:
                     break
                 os.remove(files[0])
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("rec.loop_space", _qe, gone_ok=True)
 
 
 LOOPREC = None

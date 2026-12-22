@@ -90,8 +90,8 @@ def hotspot_switch_later(on, delay=1.5):
             WIFI["hs_busy"] = False
             try:
                 hotspot_refresh()
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("net.hotspot_switch", _qe)
     threading.Thread(target=work, daemon=True).start()
 
 
@@ -218,8 +218,8 @@ def gps_tag_jpg(path):
         with open(tmp, "wb") as f:
             f.write(data[:2] + exif_gps(g[0], g[1]) + data[2:])
         os.replace(tmp, path)
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("rec.gps_jpg", _qe, gone_ok=True)
 
 
 def gps_iso6709(g):
@@ -239,8 +239,8 @@ def gps_tag_video(path):
                            "-movflags", "+faststart", tmp], capture_output=True, timeout=600)
         if r.returncode == 0 and os.path.isfile(tmp) and os.path.getsize(tmp) > 1000:
             os.replace(tmp, path)
-    except (OSError, subprocess.SubprocessError):
-        pass
+    except (OSError, subprocess.SubprocessError) as _qe:
+        log_quiet("rec.gps_video", _qe)
     finally:
         LIVE_RECS.discard(name)
         try:
@@ -650,8 +650,8 @@ def places_save():
         with open(tmp, "w") as f:
             json.dump(PLACES["names"] or {}, f, ensure_ascii=False)
         os.replace(tmp, places_file())
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("settings.places_save", _qe)
 
 
 def place_rename(pid, name):

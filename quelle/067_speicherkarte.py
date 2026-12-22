@@ -84,12 +84,12 @@ def _sd_mounts():
                     ov = x[2] == "overlay" or ov
                     ro = (x[2] != "overlay" and "ro" in x[3].split(","))
     except OSError:
-        pass
+        pass                                             # quiet: no /proc (not a Pi)
     try:
         with open("/proc/cmdline") as f:
             ov = ov or "overlayroot=tmpfs" in f.read()
     except OSError:
-        pass
+        pass                                             # quiet: no /proc (not a Pi)
     return ov, ro
 
 
@@ -124,8 +124,8 @@ def _sd_load():
             if d.get("boot") == SDCARD["boot"] and isinstance(d.get("sec"), int):
                 SDCARD["last_sec"] = d["sec"]           # same start of the computer: go on counting from there
             SDCARD["first_t"] = float(d.get("first") or 0.0)
-    except (OSError, ValueError, TypeError):
-        pass
+    except (OSError, ValueError, TypeError) as _qe:
+        log_quiet("storage.sd_load", _qe, gone_ok=True)
 
 
 def _sd_save():
@@ -138,8 +138,8 @@ def _sd_save():
                        "first": SDCARD["first_t"]}, f)
         os.replace(tmp, _sd_file())
         SDCARD["saved_t"] = time.time()
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("storage.sd_save", _qe)
 
 
 def sdcard_tick(force=False):
@@ -165,12 +165,12 @@ def sdcard_tick(force=False):
                         with open(f"/sys/block/{b}/device/{nm}") as f:
                             v = f.read().split()
                     except OSError:
-                        pass
+                        pass                             # quiet: card without this value
                     if v and nm == "life_time":
                         try:
                             SDCARD["life"] = max(int(x, 16) for x in v)   # 0x01 = 0-10 % used … 0x0B = worn out
                         except ValueError:
-                            pass
+                            pass                         # quiet: card without this value
         SDCARD["overlay"], SDCARD["root_ro"] = _sd_mounts()
         b = SDCARD["base"]
         if b:

@@ -114,8 +114,8 @@ def _zd_restart_ok():
     try:
         with open(p, "w") as f:
             json.dump({"version": APP_VERSION, "t": time.time()}, f)
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("update.zd_restart_mark", _qe)
     return True
 
 

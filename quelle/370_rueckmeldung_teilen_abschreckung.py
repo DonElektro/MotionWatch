@@ -100,8 +100,8 @@ def _fb_save(box):
     try:
         with open(_fb_file(), "w") as f:
             json.dump(box, f)
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("feedback.save", _qe)
 
 
 def _fb_urls():
@@ -201,8 +201,8 @@ def feedback_loop():
         time.sleep(600)
         try:
             feedback_flush()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("feedback.flush", _qe, net_ok=True)
 
 # ----------------------------------------------------------------------------
 # Sharing with a small logo: pictures (animal diary, snapshots, night report) and videos (recordings, timelapse) get a

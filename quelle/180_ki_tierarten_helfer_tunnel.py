@@ -184,8 +184,8 @@ def _atr_save():
         with open(tmp, "w") as f:
             json.dump(list(ALARM_TRACKS), f)
         os.replace(tmp, _atr_file())
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("alarm.tracks_save", _qe)
 
 
 def alarm_track_sample(persons, animals, pw, ph):

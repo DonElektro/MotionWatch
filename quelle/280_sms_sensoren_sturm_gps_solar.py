@@ -419,8 +419,8 @@ class SensorHub:
             try:
                 md = adv.manufacturer_data or {}
                 ble_message(dev.address, adv.local_name or getattr(dev, "name", "") or "", md.get(0x0499), getattr(adv, "rssi", None))
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("sensor.ble", _qe)
         sc = BleakScanner(detection_callback=cb)
         await sc.start(); SENS["ble"] = "listening"
         try:
@@ -807,8 +807,8 @@ def night_warned_get():
         try:
             with open(os.path.join(DATA_DIR, NIGHT_WARNED_FILE), encoding="utf-8") as f:
                 SOLAR["warned"] = str(json.load(f).get("day") or "")
-        except (OSError, ValueError, AttributeError):
-            pass
+        except (OSError, ValueError, AttributeError) as _qe:
+            log_quiet("battery.night_warned_load", _qe, gone_ok=True)
     return SOLAR["warned"]
 
 
@@ -820,8 +820,8 @@ def night_warned_set(day):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump({"day": day}, f)
         os.replace(tmp, os.path.join(DATA_DIR, NIGHT_WARNED_FILE))
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("battery.night_warned_save", _qe)
 
 
 def night_warn_reason(nf, b, day, hour, dark):

@@ -47,21 +47,21 @@ def _faceblur_init():
                         if not c.empty():
                             FACEBLUR[key] = c
                             break
-                    except cv2.error:
-                        pass
+                    except cv2.error as _qe:
+                        log_quiet("privacy.blur_cascade", _qe)
     if getattr(cv2, "HOGDescriptor", None) is not None:
         try:
             h = cv2.HOGDescriptor()
             h.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
             FACEBLUR["hog"] = h
-        except (cv2.error, AttributeError):
-            pass
+        except (cv2.error, AttributeError) as _qe:
+            log_quiet("privacy.blur_hog", _qe)
     try:
         pb, pbtxt = ai_model_paths()
         if pb:
             FACEBLUR["net"] = cv2.dnn.readNetFromTensorflow(pb, pbtxt)    # an own copy: the detection keeps its own net
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("privacy.blur_net", _qe)
     FACEBLUR["how"] = ("faces" if FACEBLUR["casc"] is not None else "") + \
                       ("+persons" if (FACEBLUR["hog"] is not None or FACEBLUR["net"] is not None) else "")
     if not FACEBLUR["how"]:
@@ -82,8 +82,8 @@ def _persons_find(img):
                     x1, y1, x2, y2 = (det[0, 0, i, 3:7] * np.array([w, h, w, h])).astype(int)
                     if x2 > x1 and y2 > y1:
                         out.append((max(0, x1), max(0, y1), x2 - x1, y2 - y1))
-        except cv2.error:
-            pass
+        except cv2.error as _qe:
+            log_quiet("privacy.blur_find_net", _qe)
     if not out and FACEBLUR["hog"] is not None:
         try:
             s = min(1.0, 800.0 / max(1, w))
@@ -94,8 +94,8 @@ def _persons_find(img):
             if small.shape[0] >= 128 and small.shape[1] >= 64:
                 rects, _ = FACEBLUR["hog"].detectMultiScale(small, winStride=(8, 8), padding=(8, 8), scale=1.05)
                 out = [(int(x / s), int(y / s), int(rw / s), int(rh / s)) for (x, y, rw, rh) in rects]
-        except cv2.error:
-            pass
+        except cv2.error as _qe:
+            log_quiet("privacy.blur_find_hog", _qe)
     return out
 
 
@@ -118,8 +118,8 @@ def faces_find(img):
                 src = cv2.flip(g, 1) if flip else g
                 try:
                     r = c.detectMultiScale(src, scaleFactor=1.1, minNeighbors=5, minSize=(mn, mn))
-                except cv2.error:
-                    continue
+                except cv2.error as _qe:
+                    log_quiet("privacy.blur_find_face", _qe); continue
                 for (x, y, w, h) in (r if len(r) else []):
                     if flip:
                         x = g.shape[1] - x - w

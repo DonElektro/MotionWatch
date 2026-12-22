@@ -790,8 +790,8 @@ def rec_delete(names, watch=None):
         for ext in ((".mp4", ".jpg", ".json") if name.lower().endswith(".mp4") else (os.path.splitext(name)[1].lower(),)):
             try:
                 os.remove(os.path.join(rec_dir(), stem + ext))
-            except OSError:
-                pass
+            except OSError as _qe:
+                log_quiet("rec.delete", _qe, gone_ok=True)
         rec_purge_extras(stem)
         n_ok += 1
     if n_ok:
