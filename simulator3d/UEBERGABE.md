@@ -8,6 +8,8 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 
 Wohnwagen, Firstzelt, Velo, Kleinteile, Boden, kurzes Gras, Berge in der Szene «camping»; Wohnwagen, Velo, Fahne, Wäsche und Wohnwagen der Nachbarn in allen Szenen. Worauf andere Arbeiten achten müssen (Gras-Shader, Netze, `flat_nodes`): `docs/UEBERGABE_campingplatz_grafik.md`. Test `camping_schoen_test.gd`, `camping_schoen_welten_test.gd`, Bilder `camping_bilder.gd`, `camping_welten_bilder.gd`.
 
+Dazu (wip-rollen-aussehen): die eigene Spielfigur in der Karte des Grossvaters hat je Rolle eine feste Person (`kit_figur.gd`, `actor.gd`, `figur_paket.gd`); Test `werkzeuge/kit_rollen_test.gd`.
+
 ## NEU 3.123.0 (wip-spiel-kamera, 22.12.2026): Folgekamera der Spielfigur ruhiger (Paket C)
 
 - `scripts/kit_regie.gd` `_folge_xform`: Die Kamera ist eine Kugel am Arm, alles ist eine Armlänge (`_fegen`: Boden, Felsbrocken, Hindernisse, Decken); nichts wird nachträglich verschoben. `_umgebung` sammelt einmal pro Bild, was in Reichweite ist.
