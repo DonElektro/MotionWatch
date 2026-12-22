@@ -82,7 +82,7 @@ static func check(main) -> Array:
 	if not main.tunnel_on or tn == null:
 		add.call("tunnel", "route", "Tunnel zu MoveEye", "off", "aus – nur nötig, wenn MoveEye in einem anderen Netz ist")
 	elif main.now() - float(tn.ok_t) < 30.0:
-		add.call("tunnel", "route", "Tunnel zu MoveEye", "ok", "%s · %s:%d" % [str(tn.msg), str(main.tunnel_host), int(tn.PORT)])
+		add.call("tunnel", "route", "Tunnel zu MoveEye", "ok", "%s · %s:%d" % [str(tn.anzeige()), str(main.tunnel_host), int(tn.PORT)])
 	else:
 		add.call("tunnel", "route", "Tunnel zu MoveEye", "warn", "%s · %s:%d" % [str(tn.msg), str(main.tunnel_host), int(tn.PORT)],
 				"Adresse und Code in der Karte Verbindung → Tunnel mit MoveEye (Reiter Simulator) vergleichen; MoveEye muss laufen.")

@@ -118,6 +118,9 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **Tests:** `roboter_fahrzeug_test.gd` (~5 min) prüft u. a. Stand ruhig, Hinstellen ohne Sprung, drei Lenkarten, Wendekreis = Rechnung, Hang 20° / 42°, abgestellt am Hang 20 / 25 / 30° < 1 cm in 10 s, Freilauf rollt, Strom beim Halten, quer am Hang + Kipp-Reserve = Handrechnung, Schlamm / Fels, Stufen, 2WD / 4WD, Lite.
 
 ## NEU 3.118.1 (real-sim-verbunden, 22.12.2026): «verbunden» erst mit Kopf-Daten
+- Zwei Linien (Besitzer 22.12.2026): MoveEye hat am Tunnel zwei Linien mit eigenem Code, benutzt aber nur eine. Karte «Verbindung»
+  (`main.conn_use`): «MoveEye benutzt diesen Simulator» (grün, `tunnel.steuert()` = Kopf-Daten in 5 s) oder «verbunden, wartet – in MoveEye
+  antippen» (orange, `tunnel.steht()`); gleich mit älterem MoveEye. Neue Antwort «NO BUSY» = Linie von einem anderen Computer belegt (`BESETZT`).
 - Kopf-Problem 21.12.2026: zwei Simulator-Fenster am Laptop, beide sagten etwas Falsches. tunnel.gd steuert() (POST /state in den letzten
   KOPF_S = 5 s), anzeige() = Text der Karte «Verbindung» (state()["msg"], state()["ok"]), Symbol der Karte grün nur mit steuert().
   Antwort «NO OLD» von MoveEye ab 5.19.0 (180 _tun_instance_ok) = Text ALT statt «Code falsch». Test werkzeuge/tunnel_anzeige_test.gd.

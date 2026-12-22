@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9865 (Stellen: 13735)
-Übersetzt: en 9865, fr 9865, it 9865, rm 9865
+Texte gesamt: 9868 (Stellen: 13737)
+Übersetzt: en 9868, fr 9868, it 9868, rm 9868
 Unsicher markiert: 969
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
-Nicht mehr im Code (noch in texte.json): 539
+Nicht mehr im Code (noch in texte.json): 543
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 216 Stellen in roboter_symbole.gd 147, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 37259, schlüssel 29464, keine Wörter 19200, index 13409, technisch 4862, doc 3540, einheit 413, log 245, html 216, englisch 155, stringname 148, pfad 132, klasse 58, shader 8
+Übersprungen (Grund: Anzahl): kennung 37259, schlüssel 29460, keine Wörter 19215, index 13410, technisch 4862, doc 3543, einheit 413, log 245, html 216, englisch 155, stringname 148, pfad 132, klasse 58, shader 8
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -30,7 +30,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal_orte.gd          108     0
   bib_objekte.gd           108     0
   kit_k2_daten.gd          107     0
-  main_menues.gd           106     2
+  main_menues.gd           105     2
   einbruch.gd              102     0
   spieltest.gd              99    20
   bergtal_aussicht.gd       99     4
@@ -115,10 +115,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamemore.gd               36     1
   maggie_vorfuehrung.gd     35     7
   erkunden_hund.gd          35     2
-  fenster.gd                34     0
   gameziele.gd              34     0
   devtool_notizen.gd        34     1
   gametools.gd              33     2
+  fenster.gd                32     0
   tour.gd                   31     1
   hoehle_labor.gd           31     0
   horror_spiel.gd           30     0
@@ -129,10 +129,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamemission.gd            29     0
   news.gd                   29     1
   padmap.gd                 28    19
+  main_status.gd            28    12
   power.gd                  28    10
   devtool_spieltest.gd      27     0
   inhalte.gd                26    13
-  main_status.gd            26    12
   roboter_fahrzeug_modell.gd    26     0
   jahreszeiten.gd           26     1
   wetter.gd                 26     0
@@ -194,6 +194,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   explore_person.gd         13     0
   gamekihilfe.gd            13     4
   gameturm.gd               13     0
+  tunnel.gd                 12     2
   devtool_kontakt.gd        12     0
   maggie_modell.gd          12     3
   geschichten_faden.gd      12     0
@@ -207,7 +208,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   schnittstelle.gd          10     7
   hund_tricks.gd            10     0
   headpad.gd                10     2
-  tunnel.gd                  9     2
   kit_k6_bib.gd              9     0
   fassaden.gd                9     0
   tier_modell.gd             9     1
@@ -1498,27 +1498,27 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   licht.gd:42  'aus'
   main.gd:302  'heute'
   main.gd:820  ' (Port %d)'
-  main.gd:1765  '  %.0f Mbit/s'
-  main.gd:2478  ' (von MoveEye)'
-  main.gd:2511  'Der Simulator ist belegt: '
-  main.gd:3391  'aus'
-  main.gd:3391  'ein'
-  main.gd:3468  'Sabotage-Test: '
-  main.gd:3468  'aus'
-  main.gd:3522  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3525  '\n🚨 Bewacht und weg: '
+  main.gd:1766  '  %.0f Mbit/s'
+  main.gd:2479  ' (von MoveEye)'
+  main.gd:2512  'Der Simulator ist belegt: '
+  main.gd:3392  'aus'
+  main.gd:3392  'ein'
+  main.gd:3469  'Sabotage-Test: '
+  main.gd:3469  'aus'
+  main.gd:3523  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3526  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
   main_status.gd:33  'Ziel: %s:%d (Port von MoveEye) · '
-  main_status.gd:42  'Verbindung · '
-  main_status.gd:42  'aus'
-  main_status.gd:48  ' (Port %d war besetzt – sendet auf Port %d; MoveEye findet ihn von selbst, der Tunnel auch.)'
-  main_status.gd:48  'Sendet: MoveEye findet den Simulator im Netz und bekommt die Bilder.'
-  main_status.gd:51  ' – versucht es weiter (gleich auf einem freien Port)'
-  main_status.gd:65  ' · schaut nur zu: '
-  main_status.gd:68  ' · Treffer %d von %d Schüssen, %d Punkte'
-  main_status.gd:69  ' · Update: '
+  main_status.gd:49  'Verbindung · '
+  main_status.gd:49  'aus'
+  main_status.gd:55  ' (Port %d war besetzt – sendet auf Port %d; MoveEye findet ihn von selbst, der Tunnel auch.)'
+  main_status.gd:55  'Sendet: MoveEye findet den Simulator im Netz und bekommt die Bilder.'
+  main_status.gd:58  ' – versucht es weiter (gleich auf einem freien Port)'
+  main_status.gd:72  ' · schaut nur zu: '
+  main_status.gd:75  ' · Treffer %d von %d Schüssen, %d Punkte'
+  main_status.gd:76  ' · Update: '
   mini.gd:212  'aus'
   padmap.gd:64  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:86  'Browser'
@@ -1549,7 +1549,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   statisten.gd:111  'aus'
   statisten.gd:111  'keine'
   tunnel.gd:17  'aus'
-  tunnel.gd:39  'aus'
+  tunnel.gd:43  'aus'
   b3d.gd:66  '3D-Gebäude: '
   b3d.gd:127  'Kacheln nicht geladen ('
   b3d.gd:128  'Kacheln nicht lesbar'
@@ -1748,8 +1748,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   maggie_modell.gd:228  'BackLowerLeg.'
   tier_modell.gd:123  'Modell fehlt: '
   mover_folge.gd:200  'heute'
-  main_menues.gd:326  'Blinde Flecken: '
-  main_menues.gd:890  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
+  main_menues.gd:333  'Blinde Flecken: '
+  main_menues.gd:897  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
   main_start.gd:406  'Autostart: '
   main_start.gd:417  'Autologon: '
   main_steuerung.gd:459  'Dein Platz: '

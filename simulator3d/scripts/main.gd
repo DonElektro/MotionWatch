@@ -1722,6 +1722,7 @@ var tunnel_host := ""
 var tunnel_code := ""
 var tunnel_on := false
 var tunnel_label: Label
+var conn_use: Label                    # card «Verbindung»: «MoveEye benutzt diesen Simulator» / «verbunden, wartet …»
 
 
 var netmap_node: Node3D = null

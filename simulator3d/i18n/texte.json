@@ -2123,6 +2123,12 @@
   "rm": "%s: «%s» vegn tramess, ma n’è betg en schnittstelle.json",
   "?": "Entwickler-Meldung (Log) – nicht umhüllen"
  },
+ "%sPC %s · Sim %s": {
+  "en": "%sPC %s · Sim %s",
+  "fr": "%sPC %s · Sim %s",
+  "it": "%sPC %s · Sim %s",
+  "rm": "%sPC %s · Sim %s"
+ },
  "&lang=": {
   "en": "&lang=",
   "fr": "&lang=",
@@ -15274,6 +15280,12 @@
   "fr": "Celle-ci commence par une lettre.",
   "it": "Questa comincia con una lettera.",
   "rm": "Quella cumenza cun ina brev."
+ },
+ "Diese Linie ist besetzt – hier den Code der anderen Linie eintragen": {
+  "en": "This line is taken – enter the code of the other line here",
+  "fr": "Cette ligne est occupée – saisis ici le code de l’autre ligne",
+  "it": "Questa linea è occupata – inserisci qui il codice dell’altra linea",
+  "rm": "Questa lingia è occupada – endatescha qua il code da l’autra lingia"
  },
  "Diese Sicherung stammt aus einer neueren Version ({v}). Sie wird trotzdem geladen – Neues kennt dieser Simulator vielleicht nicht.": {
   "en": "This backup comes from a newer version ({v}). It is loaded anyway – this simulator may not know everything new in it.",
@@ -28739,6 +28751,12 @@
   "it": "tra circa",
   "rm": "en var"
  },
+ "in Gebrauch": {
+  "en": "in use",
+  "fr": "utilisé",
+  "it": "in uso",
+  "rm": "en diever"
+ },
  "IN GPIO 22 (Pin 15) · VCC 5 V · GND": {
   "en": "IN GPIO 22 (pin 15) · VCC 5 V · GND",
   "fr": "IN GPIO 22 (broche 15) · VCC 5 V · GND",
@@ -34751,6 +34769,12 @@
   "it": "Se il firewall di questo PC non lascia entrare MoveEye, il simulatore si collega da solo a MoveEye. Indirizzo e codice si trovano sulla pagina di MoveEye sotto Simulatore → «Simulatore dietro un firewall».",
   "rm": "Sch’il firewall da quest PC na lascha betg entrar MoveEye, sa collia il simulatur sez cun MoveEye. Adressa e code stattan sin la pagina da MoveEye sut Simulatur → «Simulatur davos in firewall»."
  },
+ "Lässt die Firewall dieses PCs MoveEye nicht herein, verbindet sich der Simulator selbst zu MoveEye. Adresse und Code stehen auf der Seite von MoveEye unter Simulator → «Simulator hinter einer Firewall». Zwei Simulatoren: jeder braucht einen anderen Code (Linie 1 oder 2).": {
+  "en": "If this PC’s firewall does not let MoveEye in, the simulator connects to MoveEye itself. Address and code are on MoveEye’s page under Simulator → «Simulator behind a firewall». Two simulators: each needs a different code (line 1 or 2).",
+  "fr": "Si le pare-feu de ce PC ne laisse pas entrer MoveEye, le simulateur se connecte lui-même à MoveEye. Adresse et code se trouvent sur la page de MoveEye sous Simulateur → «Simulateur derrière un pare-feu». Deux simulateurs : chacun a besoin d’un autre code (ligne 1 ou 2).",
+  "it": "Se il firewall di questo PC non lascia entrare MoveEye, il simulatore si collega da solo a MoveEye. Indirizzo e codice si trovano sulla pagina di MoveEye sotto Simulatore → «Simulatore dietro un firewall». Due simulatori: ognuno ha bisogno di un codice diverso (linea 1 o 2).",
+  "rm": "Sch’il firewall da quest PC na lascha betg entrar MoveEye, sa collia il simulatur sez cun MoveEye. Adressa e code stattan sin la pagina da MoveEye sut Simulatur → «Simulatur davos in firewall». Dus simulaturs: mintgin dovra in auter code (lingia 1 u 2)."
+ },
  "Läufer höchstens (mehr Spieler schauen zu)": {
   "en": "Runners at most (more players watch)",
   "fr": "Coureurs au maximum (les autres regardent)",
@@ -37398,6 +37422,12 @@
   "fr": "MoveEye reçoit comme caméra de tête l’image de la PS5 au lieu du monde 3D. Le grand angle et l’image thermique restent.",
   "it": "MoveEye riceve come telecamera della testa l’immagine della PS5 invece del mondo 3D. Grandangolo e immagine termica restano.",
   "rm": "MoveEye survegn sco camera dal chau il maletg da la PS5 empè dal mund 3D. Il grond angul ed il maletg termic restan."
+ },
+ "MoveEye benutzt diesen Simulator": {
+  "en": "MoveEye uses this simulator",
+  "fr": "MoveEye utilise ce simulateur",
+  "it": "MoveEye usa questo simulatore",
+  "rm": "MoveEye dovra quest simulatur"
  },
  "MoveEye bewacht das Lager. Die ganze Nacht läuft im Zeitraffer (%d Minuten); am Morgen siehst du, was passiert ist.": {
   "en": "MoveEye guards the camp. The whole night runs in time-lapse (%d minutes); in the morning you see what happened.",
@@ -53641,6 +53671,18 @@
   "fr": "Pansé – ça va mieux",
   "it": "Fasciato – va di nuovo",
   "rm": "Bandagià – i va puspè"
+ },
+ "verbunden, wartet": {
+  "en": "connected, waiting",
+  "fr": "connecté, en attente",
+  "it": "collegato, in attesa",
+  "rm": "collià, spetga"
+ },
+ "verbunden, wartet – in MoveEye antippen": {
+  "en": "connected, waiting – tap it in MoveEye",
+  "fr": "connecté, en attente – touche-le dans MoveEye",
+  "it": "collegato, in attesa – toccalo in MoveEye",
+  "rm": "collià, spetga – tutga el en MoveEye"
  },
  "Verbunden: %s": {
   "en": "Connected: %s",
