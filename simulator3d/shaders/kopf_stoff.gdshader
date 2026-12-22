@@ -57,6 +57,7 @@ void fragment() {
 	vec3 r1 = cross(dy, NORMAL), r2 = cross(NORMAL, dx);
 	float det = dot(dx, r1);
 	NORMAL = normalize(abs(det) * NORMAL - sign(det) * (hx * r1 + hy * r2));
+	if (art == 5 && h0 < 0.35 && fern < 0.7) discard;         // Netz
 	vec3 c = farbe;
 	if (art == 1) {
 		vec2 z = floor(k * vec2(1.0, 1.0));

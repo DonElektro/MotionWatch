@@ -228,7 +228,11 @@ func build(actor, p: Dictionary) -> void:
 	_thermal(p)
 	if kopf_neu != null:
 		kopf_neu.bauen(self, body_key, hair_key, kopf_hut, p)
+	var nur := meshes                                             # der Kasten der Haltung braucht auch Kopf und Kleider
+	if kopf_neu != null:
+		meshes = nur + kopf_neu.koerper()
 	_bone_boxes()
+	meshes = nur
 	_play("Idle_Loop", 0.0, 1.0)
 	ap.seek(randf() * 2.0, true)
 	sync(0.0)
@@ -255,7 +259,7 @@ func _compose() -> Mesh:
 	use["bare_leg"] = _short[0]
 	var im := ImporterMesh.new()
 	for g in GROUPS:
-		if ohne_kopf and g[0] in ["skin", "hair", "eye"]:                # figur_kopf.gd baut sie
+		if ohne_kopf and g[0] != "skin_hand":                             # figur_kopf.gd baut Kopf, Kleider und Schuhe
 			continue
 		var arrs := []
 		for pn in g[1]:
@@ -434,7 +438,10 @@ func mimik(form: String, wert: float) -> void:
 
 
 func _attach() -> void:
-	"""neuer Kopf: Haare und Kopfbedeckung aus Formen (actor.gd _hair_and_hat) weg - alles am Kopf bis zur Stirnlampe"""
+	"""neue Figur: Haare und Kopfbedeckung aus Formen (actor.gd _hair_and_hat) weg - alles am Kopf bis zur Stirnlampe; ebenso der
+	Rucksack aus Formen (add_backpack) und der Mantel aus einem Zylinder (Kälte) - die Jacke hier ist schon eine Jacke"""
+	if kopf_neu != null:
+		_formen_weg()
 	if kopf_neu != null and a.head != null:
 		for c in a.head.get_children():
 			if c is SpotLight3D:
@@ -443,6 +450,28 @@ func _attach() -> void:
 				a.head.remove_child(c)
 				c.queue_free()
 	super._attach()
+
+
+func _formen_weg() -> void:
+	var weg := []
+	if a.torso != null and kopf_neu.sack:
+		var kids: Array = a.torso.get_children().filter(func(c): return c is MeshInstance3D)
+		var n := 0
+		for c in kids:                                                 # die Teile von add_backpack kommen zuerst, je mit Zwilling
+			if n == 0 and not (c.mesh is CapsuleMesh and absf((c.mesh as CapsuleMesh).radius - 0.15) < 0.001):
+				continue
+			if n < 14:
+				weg.append(c)
+			n += 1
+	if a.hips != null:
+		var mantel := false
+		for c in a.hips.get_children():
+			if c is MeshInstance3D and (mantel or (c.mesh is CylinderMesh and absf((c.mesh as CylinderMesh).height - 0.62) < 0.001)):
+				weg.append(c)
+				mantel = not mantel
+	for c in weg:
+		c.get_parent().remove_child(c)
+		c.queue_free()
 
 
 func hood(on: bool) -> void:
@@ -577,6 +606,8 @@ func _dress(p: Dictionary) -> void:
 
 
 func recolour(jacket, trousers) -> void:
+	if kopf_neu != null:
+		kopf_neu.recolour(jacket, trousers)
 	if jacket != null:
 		for mt in _mats.get("jacket", []):
 			var c: Color = jacket

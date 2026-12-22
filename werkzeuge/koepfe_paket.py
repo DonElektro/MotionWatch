@@ -204,8 +204,12 @@ class Kopf:
         self.wimpern()
         self.brauen()
         self.zaehne()
-        self.kragen()
         self.haare_und_huete()
+        import koepfe_kleider as KL
+        for n_, d in KL.Kleider(self).bauen().items():
+            self.out["Kleid_" + n_] = d
+        bn = c["bones"]
+        self.masse = [round(float(x), 4) for x in (bn["spine_03"]["head"][1] + .052 * self.k, bn["calf_l"]["head"][1], bn["calf_l"]["head"][2])]
         for d in self.out.values():
             d.setdefault("UV2", None)
         return self.out
@@ -559,7 +563,7 @@ class Kopf:
     def zaehne(self):
         c, V = self.c, self.V
         Ps, Ns, Ts, Cs, vis, o = [], [], [], [], [], 0
-        for h, col in (("helper-upper-teeth", (.80, .76, .68)), ("helper-lower-teeth", (.74, .70, .62)), ("helper-tongue", (.62, .26, .25))):
+        for h, col in (("helper-upper-teeth", (.62, .50, .36)), ("helper-lower-teeth", (.34, .25, .17)), ("helper-tongue", (.34, .10, .08))):
             fl = [c["faces"][i][1] for i in c["groups"][h]]
             vi = sorted({v for f in fl for v, _ in f})
             ix = {v: i for i, v in enumerate(vi)}
@@ -569,57 +573,10 @@ class Kopf:
             o += len(P)
         P = np.vstack(Ps)
         cc = np.ones((len(P), 4))
-        cc[:, :3] = np.vstack(Cs) * (.45 + .55 * ss(self.eye["l"][2] - .02, self.eye["l"][2] + .02, P[:, 2]))[:, None]
+        cc[:, :3] = np.vstack(Cs) * .72 * (.30 + .70 * ss(self.eye["l"][2] - .02, self.eye["l"][2] + .02, P[:, 2]))[:, None]
         vis = np.array(vis)
         self.out["Zaehne"] = self.starr(P, np.vstack(Ns), np.vstack(Ts), C=cc, mat="kopf_mund",
                                         formen={g: (D[vis], np.zeros((len(P), 3))) for g, D in self.D.items()})
-
-    def kragen(self):
-        """weicher Stehkragen: deckt den gezackten Rand der Jacke am Hals (Farbe der Jacke)"""
-        c = self.c
-        k = self.k
-        n0, h0 = c["bones"]["neck_01"]["head"], c["bones"]["Head"]["head"]
-        ax = norm(h0 - n0)
-        X = np.array([1., 0, 0])
-        Z = norm(np.cross(X, ax))
-        nc = 73
-        t = np.linspace(0, 2 * np.pi, nc)
-        d = np.sin(t)[:, None] * X + np.cos(t)[:, None] * Z
-        if Z[2] < 0:
-            d = np.sin(t)[:, None] * X - np.cos(t)[:, None] * Z
-        A = np.stack([np.ones_like(t)] + [f(i * t) for i in (1, 2, 3) for f in (np.cos, np.sin)], 1)
-
-        def r(h):
-            o = n0 + ax * h
-            q = .25 - strahlen(self.t9, o + d * .25, -d, .25)
-            q = np.clip(q, .03, .105)
-            return A @ np.linalg.lstsq(A, q, rcond=None)[0]
-        vo = np.cos(t)
-        rm = r(.020 * k)
-        hoch = (.046 - .022 * np.clip(vo, 0, 1) ** 2) * k                  # vorn etwas tiefer
-        fuss = (-.020 - .022 * np.clip(vo, 0, 1)) * k
-        R, U_, s = [], [], [(0., .046, 0), (.22, .026, 0), (.45, .0125, 0), (.75, .0115, 0), (.95, .0118, 0), (1.03, .0098, 0), (1.0, .0072, 0), (.8, .0060, 0), (.4, .0050, 0)]
-        for a, w, _ in s:
-            h = fuss + (hoch - fuss) * a
-            R.append(n0 + ax * h[:, None] + d * (rm + w * k)[:, None])
-        R = np.array(R)
-        i = np.arange(R.shape[0] * nc).reshape(-1, nc)
-        T = np.vstack([np.stack([i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel()], 1), np.stack([i[:-1, :-1].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel()], 1)])
-        P = R.reshape(-1, 3)
-        N = M.normals(P, T)
-        q = N[i[:, 0]] + N[i[:, -1]]
-        N[i[:, 0]] = N[i[:, -1]] = norm(q)
-        if ((N * np.tile(d, (len(s), 1)))[:nc * 4].sum(1)).mean() < 0:
-            N, T = -N, T[:, ::-1]
-        weg = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(R, axis=0), axis=2).mean(1))])
-        UV = np.stack(np.broadcast_arrays((t * rm.mean())[None], weg[:, None]), -1).reshape(-1, 2)
-        C = np.ones((len(P), 4))
-        C[:, :3] = np.repeat([.72, .9, .97, 1, 1, .95, .7, .5, .3], nc)[:, None]
-        naht = np.abs(np.tile(vo, len(s))) > .9985
-        C[naht & (np.tile(vo, len(s)) > 0), :3] *= .55                      # Reissverschluss vorn
-        wk = np.repeat([0, .1, .3, .45, .55, .55, .55, .45, .3], nc)
-        self.out["Kragen"] = self.starr(P, N, T, uv=UV, C=C, mat="kragen", J=np.tile([self.jn, self.js, 0, 0], (len(P), 1)),
-                                        W=np.stack([wk, 1 - wk, wk * 0, wk * 0], 1))
 
     # ---- Kopfbedeckungen und Haare (koepfe_huete.py, koepfe_haare.py)
     def haare_und_huete(self):
@@ -685,7 +642,7 @@ def auge_bild(n=512):
 def ein_kopf(data, key, base, rig, wts, masks, qr):
     K = Kopf(data, key)
     glb, _ = M.build_body(data, key, M.BODIES[key], base, rig, wts, masks, qr, K)
-    return glb, types.SimpleNamespace(info=K.info, out={n: {"T": d["T"]} for n, d in K.out.items()}, bilder=K.bilder)
+    return glb, types.SimpleNamespace(info=K.info, masse=K.masse, out={n: {"T": d["T"]} for n, d in K.out.items()}, bilder=K.bilder)
 
 
 def main():
@@ -712,7 +669,7 @@ def main():
             fertig = pool.starmap(ein_kopf, [(data, key, base, rig, wts, masks, qr) for key in PROBE])
         for key, (glb, K) in zip(PROBE, fertig):
             rein("kopf_%s.glb" % key, glb)
-            man["koepfe"][key] = {"file": "kopf_%s.glb" % key, "haare": PROBE[key]["haar"], "huete": K.info, "formen": list(FORMEN),
+            man["koepfe"][key] = {"file": "kopf_%s.glb" % key, "haare": PROBE[key]["haar"], "huete": K.info, "formen": list(FORMEN), "kleider": True, "masse": K.masse,
                                   "teile": {n: len(d["T"]) for n, d in K.out.items()}}
             bilder.update(K.bilder)
             print(key, {n: len(d["T"]) for n, d in K.out.items()}, "%d KB" % (len(glb) // 1024))

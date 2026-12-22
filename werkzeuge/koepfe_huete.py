@@ -60,7 +60,21 @@ def bilder():
             e = abs(r - 12)
             if d + e == 5 or d + e == 4 or d + e <= 1 or (d == 6 and e <= 1):
                 m[r, i] = 1
-    return {"strick": g(strick * .9 + fas + r1 * .03), "rippe": g(rippe * .9 + r1 * .03), "canvas": g(.25 + .6 * w + r1 * .06),
+    # Knitter: grosse, weiche Falten (kachelt)
+    N = 256
+    q = np.random.default_rng(8)
+    kn = np.zeros((N, N))
+    for sx, sy, g_ in ((22, 9, 1.0), (10, 20, .8), (7, 5, .35)):
+        z = ndimage.gaussian_filter(q.standard_normal((N, N)), (sy, sx), mode="wrap")
+        z /= z.std()
+        kn += g_ * (1 - np.abs(np.tanh(z * 1.1)))              # Grate
+    kn = ndimage.gaussian_filter(kn, 1.6, mode="wrap")
+    kn = (kn - kn.min()) / np.ptp(kn)
+    f2 = 12
+    rip = np.where((np.floor(x * f2) + np.floor(y * f2)) % 2 == 0, .50, .55) + np.maximum(ss(.10, .02, np.abs(x - .5)), ss(.10, .02, np.abs(y - .5))) * .22
+    ne = np.maximum(ss(.16, .06, np.abs((x * 2) % 1 - .5)), ss(.16, .06, np.abs((y * 2) % 1 - .5)))
+    return {"knitter": Image.fromarray((np.clip(kn, 0, 1) * 255).astype(np.uint8), "L").convert("RGB"), "ripstop": g(rip + r1 * .02), "netz": g(ne),
+            "strick": g(strick * .9 + fas + r1 * .03), "rippe": g(rippe * .9 + r1 * .03), "canvas": g(.25 + .6 * w + r1 * .06),
             "filz": g(.5 + .13 * filz / filz.std()), "leder": g(.55 + .16 * led / led.std() + r1 * .02),
             "muster": Image.fromarray((m[::-1] * 255).astype(np.uint8), "L").convert("RGB")}
 

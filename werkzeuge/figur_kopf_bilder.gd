@@ -117,6 +117,18 @@ func _fall(f: Dictionary) -> void:
 		return
 	for n in range(12):
 		fig.sync(0.05)
+	if f.has("aktion"):                                               # Handlung aus anim_mensch.gd (klettern, haengen, winken ...)
+		for n in range(40):
+			a.aktion(str(f["aktion"]), 1.0)
+			a._process(0.05)
+			fig.sync(0.05)
+	if f.has("clip"):                                                 # Haltung prüfen: Bewegung und Zeit (s)
+		if str(f["clip"][0]) == "?":
+			print("KOPF Clips ", fig.ap.get_animation_list())
+		else:
+			fig.ap.play(str(f["clip"][0]), 0.0)
+			fig.ap.seek(float(f["clip"][1]), true)
+			fig._nach_clip()
 	if fig.has_method("mimik"):
 		for k in f.get("mimik", {}):
 			fig.mimik(k, float(f["mimik"][k]))
@@ -146,6 +158,22 @@ func _fall(f: Dictionary) -> void:
 		elif an == "augen":
 			cam.fov = 8.0
 			ziel = ko + Vector3(0, 0.07, 0) + vorne * 0.09
+		elif an.begins_with("g_"):                                    # ganze Figur, Rucksack, Schuhe
+			d = 3.4
+			cam.fov = 32.0
+			ziel = Vector3(0, 0.95, 0)
+			h = 0.3
+			w = {"g_vorn": 15.0, "g_seite": 90.0, "g_hinten": 200.0, "g_schuh": 30.0, "g_sack": 205.0, "g_brust": 20.0}[an]
+			if an == "g_schuh":
+				d = 1.4
+				cam.fov = 20.0
+				ziel = Vector3(0, 0.16, 0)
+				h = 0.45
+			elif an in ["g_sack", "g_brust"]:
+				d = 1.9
+				cam.fov = 24.0
+				ziel = Vector3(0, 1.3, 0)
+				h = 0.15
 		var dir := vorne.rotated(Vector3.UP, deg_to_rad(w))
 		cam.global_position = ziel + dir * d + Vector3(0, h, 0)
 		cam.look_at(ziel, Vector3.UP)
