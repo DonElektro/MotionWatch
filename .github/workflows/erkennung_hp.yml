@@ -19,9 +19,9 @@ on:
         description: "Zweig oder Commit (MoveEye + Simulator von diesem Stand)"
         default: "main"
       plan:
-        description: "Plan: test3 (Test 3), test3ruhig (wie Test 3, aber kein Besuch im Nachlauf des Wind-Leerlaufs, + etwa 25 Min.), alle, wind, tier, kriechen, nacht, ursache, real (echte Situationen), kurz (5 Min., zum Prüfen)"
+        description: "Plan: test3 (Test 3), test3ruhig (wie Test 3, aber kein Besuch im Nachlauf des Wind-Leerlaufs, + etwa 25 Min.), alle, wind, tier, kriechen, nacht, ursache, real (echte Situationen), kurz (5 Min., zum Prüfen), kivergleich (altes gegen neues KI-Modell, rund 2 bis 3 Std.), kiprobe (dasselbe kurz, 15 Min.)"
         type: choice
-        options: [test3, test3ruhig, alle, wind, tier, kriechen, nacht, ursache, real, kurz]
+        options: [test3, test3ruhig, alle, wind, tier, kriechen, nacht, ursache, real, kurz, kivergleich, kiprobe]
         default: test3
       laeufe:
         description: "Läufe pro Fall (Personenfälle, 1–5)"
@@ -91,7 +91,7 @@ jobs:
           ANZ="${IN_ANZ:-xvfb}"; WARTEN="${IN_WARTEN:-15}"; VARIANTE="${IN_VARIANTE:-standard}"
           if [ "$EVENT" = "schedule" ]; then STAND=main; PLAN=test3; LAEUFE=1; SIM=paket; ANZ=xvfb; WARTEN=20; VARIANTE=standard; fi
           fehler() { echo "::error::$*"; exit 1; }
-          case "$PLAN" in test3|test3ruhig|alle|wind|tier|kriechen|nacht|ursache|real|kurz) ;; *) fehler "Plan «$PLAN» unbekannt" ;; esac
+          case "$PLAN" in test3|test3ruhig|alle|wind|tier|kriechen|nacht|ursache|real|kurz|kivergleich|kiprobe) ;; *) fehler "Plan «$PLAN» unbekannt" ;; esac
           [[ "$LAEUFE" =~ ^[1-5]$ ]] || fehler "Läufe pro Fall: 1 bis 5"
           case "$VARIANTE" in standard|bestaetigung2|bestaetigung2_aus|windschutz_aus) ;; *) fehler "Variante «$VARIANTE» unbekannt" ;; esac
           if ! [[ "$WARTEN" =~ ^[0-9]{1,3}$ ]] || [ "$WARTEN" -lt 1 ] || [ "$WARTEN" -gt 360 ]; then fehler "warten: 1 bis 360 Minuten"; fi
@@ -174,6 +174,15 @@ jobs:
           fi
           ls -la "$K"
           echo "KI=$K" >> "$GITHUB_ENV"
+      - name: Neues KI-Modell und Testbau (nur Pläne kivergleich / kiprobe)
+        if: startsWith(needs.vorpruefung.outputs.plan, 'ki')
+        run: |
+          # offizielle Release-Datei mit fester Prüfsumme; das Programm wird aus quelle/ des Stands gebaut (nur für diesen Lauf)
+          python3 werkzeug/werkzeuge/erkennungstest/ki_modell.py holen "$CACHE/ki_neu"
+          python3 werkzeug/werkzeuge/erkennungstest/ki_modell.py testbau "$RUNNER_TEMP/testbau" --repo stand > "$RUNNER_TEMP/testbau.txt"
+          MW="$(tail -n 1 "$RUNNER_TEMP/testbau.txt")"
+          [ -s "$MW" ] || { cat "$RUNNER_TEMP/testbau.txt"; echo "::error::Testbau fehlt"; exit 1; }
+          echo "KIOPT=--ki-neu $CACHE/ki_neu --mw $MW" >> "$GITHUB_ENV"
       - name: Simulator bereitstellen
         run: |
           if [ "$SIMQ" = "godot" ]; then
@@ -211,7 +220,7 @@ jobs:
           [ -d "$FD" ] && [ -w "$FD" ] && FO="$FD/fortschritt.json"
           "$PY" werkzeug/werkzeuge/test_runner/dauer.py halten --warten-max 21600 -- \
           "$PY" werkzeug/werkzeuge/erkennungstest/erkennungstest.py --repo stand --plan "$PLAN" --laeufe "$LAEUFE" --variante "$VARIANTE" \
-            "$SIMOPT" "$SIMPFAD" --ki-ordner "$KI" --anzeige "$D" --grafik lite --aus "$RUNNER_TEMP/erkennung" \
+            "$SIMOPT" "$SIMPFAD" --ki-ordner "$KI" $KIOPT --anzeige "$D" --grafik lite --aus "$RUNNER_TEMP/erkennung" \
             --rechner "HP EliteDesk 800 G1 ($(nproc) Kerne)" --stand "$STAND" --commit "$SHA" --fortschritt "$FO"
       - name: Bericht
         if: always()

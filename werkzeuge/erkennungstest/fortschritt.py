@@ -26,6 +26,9 @@ def faelle_zaehlen(plaene, schritte_von, laeufe):
     n = 0
     for p in plaene:
         for schritt in schritte_von(p):
+            if schritt[0] == "paare":
+                n += 2 * len(F.paar_liste(schritt[1], schritt[2]["runde"]))
+                continue
             if schritt[0] != "orte":
                 n += sum(EXTRA_FAELLE.get(w, 0) * (laeufe if w in EXTRA_JE_LAUF else 1) for w in schritt[1].split(","))
                 continue
