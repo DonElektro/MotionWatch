@@ -280,8 +280,8 @@ func _decke(sq: Vector2, g: float) -> float:
 	for dc in _um_dk:
 		if absf(sq.x - float(dc[0])) < float(dc[2]) and absf(sq.y - float(dc[1])) < float(dc[3]):
 			var h := maxf(float(dc[4]), g + 1.25)
-			if art == "maggie" and kit.get("k3") != null and kit.k3.has_method("gang_decke_welt"):
-				h = minf(h, kit.k3.gang_decke_welt(sq))      # low behind her: the real roof of the passage
+			if kit.get("k3") != null and kit.k3.has_method("gang_decke_welt"):
+				h = minf(h, kit.k3.gang_decke_welt(sq))      # low behind her / the crawling figure: the real roof of the passage
 			return h
 	return INF
 

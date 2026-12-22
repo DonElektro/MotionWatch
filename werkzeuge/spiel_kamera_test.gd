@@ -47,7 +47,7 @@ const STATIONEN := [
 	# 22.12.2026: «Maggie zuerst» (the camera stood in front of her in the rock), the passage crawling, the Gemsband with Maggie
 	{"id": "k6_maggie_zuerst", "kap": 6, "szene": "s03_maggie", "start": [], "hund": true, "gang": [0, 7]},
 	{"id": "k6_kriechgang", "kap": 6, "szene": "s04_gang", "start": [], "gang": [1, 8], "kriechen": true, "weg": [],
-		"grenzen": {"nah_anteil": 0.6, "sprung_m": 1.0, "dreh_grad": 14.0}},
+		"grenzen": {"nah_anteil": 0.9, "sprung_m": 1.0, "dreh_grad": 14.0}},   # (the roof is 1 m high: 0.7 m behind is all there is)
 	{"id": "k6_gemsband", "kap": 6, "szene": "s09_gemsband", "start": [], "hund": true,
 		"weg": [[-1060.0, 409.0], [-1064.0, 407.0], [-1060.0, 409.0], [-1056.0, 411.0]]},
 	{"id": "k6_vorhang", "kap": 6, "szene": "s16_vorhang", "start": [-1235.4, 616.0],
@@ -241,13 +241,13 @@ func _schluss(s: Dictionary) -> Dictionary:
 # =============================================================================================================================
 # the stations
 # =============================================================================================================================
-func _gehen(s: Dictionary, weg: Array, rennen: bool) -> int:
+func _gehen(s: Dictionary, weg: Array, rennen: bool, frist := 7.0) -> int:
 	"""the figure walks the way like a player (stick towards the next point); -> how many points it reached"""
 	var da := 0
 	for p in weg:
 		var w: Vector3 = k.par.welt(float(p[0]), float(p[1]))
 		var t0: float = k.uhr
-		while float(k.uhr) - t0 < 7.0:
+		while float(k.uhr) - t0 < frist:
 			var fp: Vector3 = k.figur.pos()
 			if Vector2(fp.x, fp.z).distance_to(Vector2(w.x, w.z)) < 0.5:
 				da += 1
@@ -292,7 +292,7 @@ func _station(st: Dictionary) -> void:
 	if bool(st.get("hund", false)):
 		await _hund_weg(st, s, weg)
 		return
-	var da: int = await _gehen(s, weg, bool(st.get("rennen", false)))
+	var da: int = await _gehen(s, weg, bool(st.get("rennen", false)), 20.0 if bool(st.get("kriechen", false)) else 7.0)   # (crawling: 0.44 m/s)
 	var o := _schluss(s)
 	o["punkte"] = "%d/%d" % [da, weg.size()]
 	o["rechnen_us"] = _rechnen()
