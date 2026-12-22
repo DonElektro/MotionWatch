@@ -598,9 +598,18 @@ func aktion(akt: String) -> void:
 	refresh()
 
 
+func _fz() -> bool:
+	"""das Labor zeigt ein Fahrzeug (Quad / Mover): «Gangart» = Lenkart, kein Ring, kein Körper verschieben"""
+	return lab != null and lab.has_method("fahrzeug") and bool(lab.fahrzeug())
+
+
+func _gaenge() -> Array:
+	return lab.bew.gaenge() if _fz() and lab.bew != null else _bew().GAENGE
+
+
 func gang_wechseln(dirn: int) -> void:
 	var bew = lab.bew
-	var ids: Array = _bew().GAENGE.map(func(x): return x[0])
+	var ids: Array = _gaenge().map(func(x): return x[0])
 	var i := ids.find(bew.gang)
 	var g: String = ids[posmod(i + dirn, ids.size())]
 	set_gang(g)
@@ -608,6 +617,12 @@ func gang_wechseln(dirn: int) -> void:
 
 func set_gang(g: String) -> void:
 	var bew = lab.bew
+	if _fz():
+		lab.set_lenkung(g)
+		_melde(T.t("Lenkung: %s") % T.t(str(_gaenge().filter(func(x): return x[0] == g)[0][1])))
+		lab._paint_gang()
+		refresh()
+		return
 	bew.gang = g
 	if bew.mode == "gang":
 		bew.start_gang(g)
@@ -651,6 +666,9 @@ func ring_oeffnen() -> void:
 # ==== Körper verschieben =====================================================================================================
 func koerper_an() -> bool:
 	if lab.model == null or not lab.model.built_ok:
+		return false
+	if _fz():
+		_melde(T.t("Körper verschieben gibt es nur bei den Laufrobotern"))
 		return false
 	if lab.model.latch["state"] == "locked" or lab.bew.mode == "ring":
 		_melde(T.t("Körper verschieben geht nur auf den Beinen – zuerst den Ring öffnen"))
@@ -899,14 +917,18 @@ func build(area: Control) -> void:
 	var ga := _gruppe(fl, T.t("Gangart"))
 	var ob := OptionButton.new()
 	ob.focus_mode = Control.FOCUS_NONE
-	for g in _bew().GAENGE:
+	for g in _gaenge():
 		ob.add_item(T.t(g[1]))
-	ob.item_selected.connect(func(i: int): set_gang(_bew().GAENGE[i][0]))
+	ob.item_selected.connect(func(i: int): set_gang(_gaenge()[i][0]))
 	ob.tooltip_text = T.t("Gangart wechseln (N, Schultertasten LB / RB)")
 	ga.add_child(ob)
 	_ui["gang"] = ob
 	# Tempo, Höhe, Spurbreite (Neigen nur beim Körper verschieben)
-	_ui["s_tempo"] = _regler(fl, T.t("Tempo"), 0.01, 0.25, 0.01, func(x: float):
+	if _fz():                                              # Quad / Mover: the steering instead of the gait, km/h-sized speeds
+		(ga.get_child(0) as Label).text = T.t("Lenkung")
+		ob.tooltip_text = T.t("Lenkung wechseln (N, Schultertasten LB / RB)")
+		mo.visible = false
+	_ui["s_tempo"] = _regler(fl, T.t("Tempo"), 0.2 if _fz() else 0.01, 6.0 if _fz() else 0.25, 0.1 if _fz() else 0.01, func(x: float):
 		lab.bew.tempo = x
 		lab.mark_dirty())
 	_ui["s_hoehe"] = _regler(fl, T.t("Höhe"), 0.0, 1.0, 0.01, func(x: float): _set_hoehe_anteil(x))
@@ -1017,7 +1039,7 @@ func symbole(modus: String, k: int) -> void:
 	var S = lab.SYMBOLE
 	ob.add_theme_constant_override("icon_max_width", 18)
 	for i in ob.item_count:
-		var tex: Texture2D = S.textur(_bew().GAENGE[i][0], 18 * k, "#" + UI.TXT.to_html(false))
+		var tex: Texture2D = S.textur(_gaenge()[i][0], 18 * k, "#" + UI.TXT.to_html(false))
 		ob.set_item_icon(i, tex if modus != "text" else null)
 		if ob.get_popup().has_method("set_item_icon_max_width"):
 			ob.get_popup().set_item_icon_max_width(i, 18)
@@ -1114,7 +1136,7 @@ func refresh() -> void:
 	if chip != null:
 		lab._paint_btn(chip, leiste)
 	var ob: OptionButton = _ui["gang"]
-	var gi: int = _bew().GAENGE.map(func(x): return x[0]).find(bew.gang)
+	var gi: int = _gaenge().map(func(x): return x[0]).find(bew.gang)
 	if ob.selected != gi:
 		ob.select(gi)
 	(_ui["s_tempo"]["sl"] as HSlider).set_value_no_signal(bew.tempo)
@@ -1126,6 +1148,9 @@ func refresh() -> void:
 	(_ui["s_neigen"]["sl"] as HSlider).set_value_no_signal(neigen)
 	(_ui["s_neigen"]["box"] as Control).visible = koerper
 	(_ui["zur_mitte"] as CheckButton).visible = koerper
+	if _fz():                                              # vehicles: no height / track of legs
+		(_ui["s_hoehe"]["box"] as Control).visible = false
+		(_ui["s_spur"]["box"] as Control).visible = false
 	(_ui["zur_mitte"] as CheckButton).set_pressed_no_signal(zur_mitte)
 	_regler_texte()
 	var pads := []

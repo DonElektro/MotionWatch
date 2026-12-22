@@ -1,32 +1,32 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9752 (Stellen: 13564)
-Übersetzt: en 9752, fr 9752, it 9752, rm 9752
+Texte gesamt: 9857 (Stellen: 13719)
+Übersetzt: en 9857, fr 9857, it 9857, rm 9857
 Unsicher markiert: 967
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 576 Stellen
-Nicht mehr im Code (noch in texte.json): 522
-HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 214 Stellen in roboter_symbole.gd 145, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36509, schlüssel 28890, keine Wörter 18864, index 12871, technisch 4762, doc 3417, einheit 404, log 245, html 214, englisch 153, stringname 148, pfad 130, klasse 57, shader 6
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
+Nicht mehr im Code (noch in texte.json): 529
+HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 216 Stellen in roboter_symbole.gd 147, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
+Übersprungen (Grund: Anzahl): kennung 36886, schlüssel 29230, keine Wörter 19100, index 13267, technisch 4824, doc 3470, einheit 412, log 245, html 216, englisch 155, stringname 148, pfad 132, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
-  main_einstellungen.gd    419    25
+  main_einstellungen.gd    424    26
   bergtal_abenteuer.gd     285     7
   gamewiz.gd               254    15
   kit_k6_daten.gd          253     0
   abenteuer_figuren_daten.gd   238     0
-  main.gd                  215    10
+  main.gd                  216    11
   game.gd                  211    32
   bergtal_abenteuer_daten.gd   197     0
+  roboter_labor.gd         191     1
   bergtal.gd               190     5
-  roboter_labor.gd         182     1
   bergtal_horror.gd        160     3
   kit_k5_daten.gd          148     0
   abenteuer_raetsel.gd     145     2
   maggie_story.gd          114     2
+  roboter_steuerung.gd     114     0
   zwei_bausteine.gd        113     2
   abenteuer_moveeye.gd     110    14
-  roboter_steuerung.gd     110     0
   bergtal_orte.gd          108     0
   bib_objekte.gd           108     0
   kit_k2_daten.gd          107     0
@@ -40,6 +40,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   toolbar.gd                89     3
   ferienpark.gd             89     0
   mehr.gd                   87    13
+  roboter_fahrzeug_seiten.gd    87     0
   werkstatt.gd              85     1
   kit_k4_daten.gd           85     0
   maggie_hund.gd            85     0
@@ -119,9 +120,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_notizen.gd        34     1
   gametools.gd              33     2
   tour.gd                   31     1
+  hoehle_labor.gd           31     0
   horror_spiel.gd           30     0
   bergtal_wegweiser.gd      30     0
-  hoehle_labor.gd           30     0
   b3d.gd                    29     5
   zwilling.gd               29     3
   roboter_ki_lernen.gd      29     0
@@ -132,6 +133,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_spieltest.gd      27     0
   inhalte.gd                26    13
   main_status.gd            26    12
+  roboter_fahrzeug_modell.gd    26     0
   jahreszeiten.gd           26     1
   wetter.gd                 26     0
   umgebung.gd               25     0
@@ -213,6 +215,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   padroles.gd                9     1
   gamekiwaechter.gd          8     4
   realism.gd                 8     0
+  roboter_fahrzeug_gelaende.gd     8     0
   camphys.gd                 8     1
   maggie_helfer.gd           8     0
   web_moveeye.gd             7     5
@@ -251,6 +254,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal_ei.gd              3     0
   hund_beissziele.gd         3     0
   erkunden_ruhe.gd           3     0
+  mover_folge.gd             3     1
   ui_style.gd                3     0
   padtest.gd                 3     1
   roboter_start.gd           3     0
@@ -1412,31 +1416,32 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inhalte.gd:901  'an'
   kopf.gd:120  'an'
   kopf.gd:120  'aus'
-  main_einstellungen.gd:402  'an'
-  main_einstellungen.gd:402  'an'
-  main_einstellungen.gd:402  'aus'
-  main_einstellungen.gd:402  'aus'
-  main_einstellungen.gd:405  'an'
-  main_einstellungen.gd:405  'aus'
+  main_einstellungen.gd:397  'heute'
+  main_einstellungen.gd:406  'an'
   main_einstellungen.gd:406  'an'
   main_einstellungen.gd:406  'aus'
-  main_einstellungen.gd:424  'an'
-  main_einstellungen.gd:424  'aus'
-  main_einstellungen.gd:509  'keine'
-  main_einstellungen.gd:535  'Wächter an MoveEye: '
-  main_einstellungen.gd:609  'immer'
-  main_einstellungen.gd:611  'aus'
-  main_einstellungen.gd:618  'aus'
-  main_einstellungen.gd:618  'aus'
-  main_einstellungen.gd:619  'immer'
-  main_einstellungen.gd:624  'aus'
+  main_einstellungen.gd:406  'aus'
+  main_einstellungen.gd:409  'an'
+  main_einstellungen.gd:409  'aus'
+  main_einstellungen.gd:410  'an'
+  main_einstellungen.gd:410  'aus'
+  main_einstellungen.gd:428  'an'
+  main_einstellungen.gd:428  'aus'
+  main_einstellungen.gd:513  'keine'
+  main_einstellungen.gd:539  'Wächter an MoveEye: '
+  main_einstellungen.gd:613  'immer'
+  main_einstellungen.gd:615  'aus'
+  main_einstellungen.gd:622  'aus'
+  main_einstellungen.gd:622  'aus'
+  main_einstellungen.gd:623  'immer'
   main_einstellungen.gd:628  'aus'
-  main_einstellungen.gd:628  'aus'
-  main_einstellungen.gd:635  'ohne'
-  main_einstellungen.gd:637  'ohne'
-  main_einstellungen.gd:654  'aus'
+  main_einstellungen.gd:632  'aus'
+  main_einstellungen.gd:632  'aus'
+  main_einstellungen.gd:639  'ohne'
+  main_einstellungen.gd:641  'ohne'
   main_einstellungen.gd:658  'aus'
-  main_einstellungen.gd:830  'Karte öffnen: '
+  main_einstellungen.gd:662  'aus'
+  main_einstellungen.gd:834  'Karte öffnen: '
   mehr.gd:257  ' · Leistung: %d Bilder/s, Lite %s'
   mehr.gd:257  'an'
   mehr.gd:257  'aus'
@@ -1488,16 +1493,17 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kit_k4.gd:412  'aus'
   kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
-  main.gd:810  ' (Port %d)'
-  main.gd:1755  '  %.0f Mbit/s'
-  main.gd:2448  ' (von MoveEye)'
-  main.gd:2481  'Der Simulator ist belegt: '
-  main.gd:3358  'aus'
-  main.gd:3358  'ein'
-  main.gd:3435  'Sabotage-Test: '
-  main.gd:3435  'aus'
-  main.gd:3489  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3492  '\n🚨 Bewacht und weg: '
+  main.gd:301  'heute'
+  main.gd:814  ' (Port %d)'
+  main.gd:1759  '  %.0f Mbit/s'
+  main.gd:2472  ' (von MoveEye)'
+  main.gd:2505  'Der Simulator ist belegt: '
+  main.gd:3383  'aus'
+  main.gd:3383  'ein'
+  main.gd:3460  'Sabotage-Test: '
+  main.gd:3460  'aus'
+  main.gd:3514  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3517  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -1588,7 +1594,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   explore.gd:1087  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
-  roboter_labor.gd:1500  'nie'
+  roboter_labor.gd:1614  'nie'
   feedback.gd:386  ' · TESTMODUS: geht nur an '
   feedback.gd:402  '\nLetzter Fehler · %s: %s'
   feedback.gd:437  '\n\nPaket: %s (%s) · Preis auf Anfrage'
@@ -1737,6 +1743,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   maggie_modell.gd:227  'BackUpperLeg.'
   maggie_modell.gd:228  'BackLowerLeg.'
   tier_modell.gd:123  'Modell fehlt: '
+  mover_folge.gd:200  'heute'
   main_menues.gd:326  'Blinde Flecken: '
   main_menues.gd:890  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
   main_start.gd:400  'Autostart: '

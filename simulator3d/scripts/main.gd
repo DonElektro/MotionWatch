@@ -3,7 +3,7 @@ extends Node3D
 ## The world, the cameras for MoveEye (head camera on the pan / tilt head, fixed camera, thermal camera),
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
-const VERSION := "3.118.1"
+const VERSION := "3.119.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -297,6 +297,10 @@ var chassis_raupen: Node3D            # die Raupen-Variante (Teil von chassis)
 var mast_foot := 0.0                  # wo die Stange unten endet (über dem Boden): 0 = Boden (Raupen), 6 Räder = oben auf dem Rumpf
 var mover_dist := 0.0
 var _drive_t := 0.0
+var mover_last := 0.0                 # «🎒 Folge mir» (MoveEye 639zzzzzzzzzzzzzzf, 21.12.2026): Last auf dem Mover in kg (mover_folge.gd rechnet die Kraft am Hang)
+var mover_motor := "heute"            # ... Motor des Movers: «heute» (heutiger Motortreiber, zu schwach für über 40 kg) | «stark»
+var mfolge = null                     # mover_folge.gd: mover_pose (Lage, Neigung, Abstandssensoren, Last), Last rechnen, Fahrzeug wählen
+var quad_hook := Callable()           # der Quad des Roboter-Labors meldet sich hier an: quad_hook.call(v m/s, w rad/s + = rechts) - dann steht der Mover
 var head_pitch: Node3D
 var white_light: SpotLight3D
 var ir_light: SpotLight3D
@@ -1779,6 +1783,10 @@ func mover_home() -> void:
 
 func mover_speed() -> float:
 	"""the top speed of the mover now: exploring = the chosen speed (explore.drive_speed), otherwise mover_max"""
+	if not pad_on and mfolge != null:                      # «🎒 Folge mir» fährt: sein Höchsttempo (MoveEye fm_vmax, höchstens Schritttempo) gilt als
+		var ff: float = mfolge.tempo()                     # Tempo bei vollen Ketten – niemand muss den Mover umstellen; danach wieder der alte Wert
+		if ff > 0.0:
+			return ff
 	if explore != null and explore.on and not explore.fly:
 		return float(explore.drive_speed())
 	return mover_max
@@ -1803,6 +1811,8 @@ func walker_kind() -> String:
 
 
 func set_mover(on: bool) -> void:
+	if on and not mover_on and mfolge != null:
+		mfolge.reset()                                   # «🎒 Folge mir»: odo from 0 again
 	mover_on = on
 	if chassis != null:
 		chassis.visible = on
@@ -1872,8 +1882,20 @@ func _drive(dt: float) -> void:
 	else:
 		_pad_l = 0.0
 		_pad_r = 0.0
+	if mfolge == null:
+		mfolge = preload("res://scripts/mover_folge.gd").new(self)
+	var fo: Dictionary = mfolge.folgen()                   # «🎒 Folge mir»: Quad gewählt und angemeldet -> er fährt, der Mover steht
+	if not pad_on and bool(fo.get("on", false)) and str(fo.get("vehicle", "")) == "quad":
+		if quad_hook.is_valid():
+			quad_hook.call(float(fo.get("v", 0.0)), float(fo.get("w", 0.0)))
+		l = 0.0                                            # Prüfung G8 (22.12.2026): Quad gewählt = der Mover steht, auch solange der Quad
+		r = 0.0                                            # noch nicht angebunden ist (vorher fuhr still der Mover)
 	var v := (l + r) / 2.0 * vmax
+	if not pad_on:                                         # MoveEye drives: the load on the slope (mover_folge.gd)
+		v = mfolge.limit(v, dt)
 	var om := (l - r) / 0.74 * minf(vmax, MOVER_TURN_V)    # track distance 0.74 m: left faster = turns right (fast: turns as at 2 m/s)
+	mfolge.blocked = false
+	var p_alt := rig.position
 	var n := maxi(1, int(ceil(absf(v) * dt / MOVER_STEP)))   # 13.11.2026: in steps of ≤ 0.2 m - at 10 m/s never through a wall
 	var sdt := dt / float(n)
 	for k in range(n):
@@ -1887,6 +1909,7 @@ func _drive(dt: float) -> void:
 				var rr: Array = _ob_closest(o, q)
 				if float(rr[1]) < 0.55 and float(_ob_closest(o, cur)[1]) >= 0.5:   # (something it already stands in may be left)
 					q = (rr[0] as Vector2) + (rr[2] as Vector2) * 0.55
+					mfolge.blocked = true
 			np.x = q.x
 			np.z = q.y
 		np.x = clampf(np.x, -180.0, 180.0)
@@ -1894,6 +1917,7 @@ func _drive(dt: float) -> void:
 		np.y = ground_y(np.x, np.z)
 		rig.position = np
 	mover_dist += (abs(l) + abs(r)) * vmax * dt
+	mfolge.odo += Vector2(rig.position.x - p_alt.x, rig.position.z - p_alt.z).length()   # «🎒 Folge mir»: gefahrene Meter (mover_pose odo)
 	for w in mover_wheels:
 		w.rotation.x = mover_dist * 4.0
 
@@ -3261,6 +3285,7 @@ func world_reply() -> Dictionary:
 			"mic": mikro.reply() if mikro != null and mikro.real_on and sound_on else null,   # real-pir-ton: level, background, sources -> MoveEye 558p (listening)
 			"solar": solar_reading(), "gps": gps_reading(),
 			"humidity": snappedf(humidity, 1.0), "mover": mover_on,   # humidity: MoveEye's climate sensor (060, field h)
+			"mover_pose": mfolge.pose() if mfolge != null else null,   # «🎒 Folge mir»: Lage, Neigung, Abstandssensoren, Last (mover_folge.gd) -> MoveEye 350 / 639zzzzzzzzzzzzzzf
 			"pc_cpu": snappedf(mini_box.own["pc"], 0.1) if mini_box != null and float(mini_box.own["pc"]) >= 0.0 else null,
 			"sim_cpu_own": snappedf(mini_box.own["sim"], 0.1) if mini_box != null and float(mini_box.own["sim"]) >= 0.0 else null,
 			"cores": OS.get_processor_count(), "mw_cmd": mw_cmd if not mw_cmd.is_empty() else null,
@@ -4559,7 +4584,7 @@ func restart_args() -> PackedStringArray:
 
 
 const KEEP := ["servo_typ", "pad_auto", "pad_sens", "pad_inv_y", "pad_swap", "pad_rumble", "colors_on", "seasons_on", "pad_dead", "pad_center", "show_laser", "game_max", "tunnel_host", "tunnel_code", "tunnel_on", "cam_fx", "cam_fy", "calendar_on", "ort_env", "ort_hide", "ort_cars", "ort_forest", "ort_camp", "game_rescue", "game_teamgoal", "game_teams", "world_cloth", "world_smoke", "world_fireflies", "lamp_share", "cloud_shadows", "gusts", "look_at_light", "game_goal", "sound_on", "night_gain", "ir_range", "game_mode", "game_lives", "game_items", "game_cones", "game_noise", "game_stones", "game_powers", "game_spectate", "game_photos", "game_fx_laser", "game_fx_paint", "game_fx_flash", "game_tap", "game_learn_miss", "game_learn_report", "game_learn_paths", "game_blind_bonus", "game_hides", "game_decoy", "game_night", "game_events", "game_checkpoints", "game_tasks", "game_autohandicap", "game_random", "lens_noise", "lens_vignette", "lens_drops", "insects_on", "game_minutes", "game_level", "game_quality", "game_guard", "eco_idle", "autostart_min", "autostart_mwpc", "autostart_lock", "last_scene", "fp_spot", "szene_spot", "bt_spot", "bt_bed", "bt_season", "bt_free", "bt_events", "bt_mount", "bt_bag", "bt_stove", "bt_wall", "bt_orient", "bt_marks", "bt_visited", "auto_update", "dev_updates", "news_seen", "news_popup", "show_zones3d", "show_det3d", "fauna_on", "twin", "ui_simple", "ui_icons", "ui_icons_pick", "ui_stil", "start_groups", "mine_mig", "auto_visitors", "daily_life", "real_weather", "real_time", "night_weather", "surprise_on", "mix", "visit_rate", "max_visitors", "visitor_speed", "flee_light", "flee_sound", "privat_on", "gaeste_auto",
-		"avoid_on", "grafik_mode", "cam_wippen", "foto_tex", "reduce_motion", "tour_auto", "blinki_on", "quality", "view_scale", "win_fps", "auto_perf", "meadow_on", "season", "mover_on", "mover_max", "fahrwerk", "ex_speed", "ex_ptempo", "ex_schnell", "ex_figur", "ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_rucksack", "ex_kraft_echt", "ex_ort", "ex_startpunkte", "legende_an", "legende_ort", "mast_h", "patrol_judge", "map_on", "map_size", "map_span", "live_on", "live_cam", "live_size", "ort_lat", "ort_lon", "ort_name", "weather", "wind", "ambient", "moon", "moon_auto", "cam1_yaw", "stream_last", "game_bots", "game_tutorial", "game_daily", "game_ghost", "game_heart", "game_botguard", "kids_on", "kids_ask", "kids_thief", "kids_scary", "kids_laser", "kids_sound", "kids_stars", "dev_area", "news_links"]
+		"avoid_on", "grafik_mode", "cam_wippen", "foto_tex", "reduce_motion", "tour_auto", "blinki_on", "quality", "view_scale", "win_fps", "auto_perf", "meadow_on", "season", "mover_on", "mover_max", "fahrwerk", "mover_last", "mover_motor", "ex_speed", "ex_ptempo", "ex_schnell", "ex_figur", "ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_rucksack", "ex_kraft_echt", "ex_ort", "ex_startpunkte", "legende_an", "legende_ort", "mast_h", "patrol_judge", "map_on", "map_size", "map_span", "live_on", "live_cam", "live_size", "ort_lat", "ort_lon", "ort_name", "weather", "wind", "ambient", "moon", "moon_auto", "cam1_yaw", "stream_last", "game_bots", "game_tutorial", "game_daily", "game_ghost", "game_heart", "game_botguard", "kids_on", "kids_ask", "kids_thief", "kids_scary", "kids_laser", "kids_sound", "kids_stars", "dev_area", "news_links"]
 var _settings_dirty := false
 
 
