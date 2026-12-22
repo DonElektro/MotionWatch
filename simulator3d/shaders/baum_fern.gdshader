@@ -46,6 +46,7 @@ varying vec3 v_v;
 varying vec2 v_fr;                   // frame position: direction (0..na), height (0..ne-1)
 varying float v_fade;
 varying float v_hue;
+varying float f_dir;                 // direct light: back to the baked shade (the sky light gets the lift)
 
 void vertex() {
 	vec3 foot = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
@@ -184,9 +185,18 @@ void fragment() {
 		col = mix(col, vec3(0.86, 0.88, 0.92), schnee * sn);
 	}
 	col *= 1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (wpos.xz + cloud_off) * 0.0035).r);
+	// Round 2: the baked shade of the crown dims the direct light in full, the light of the sky less (dusk: not black)
+	float lift = imp > 0.5 ? mix(1.0, clamp(0.5 / max(t.r, 0.12), 1.0, 2.4), 0.55) * 1.2 : 1.0;
+	f_dir = 1.0 / lift;
+	col *= lift;
 	ALBEDO = col;
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;
 	BACKLIGHT = col * (imp > 0.5 ? 0.18 : 0.1) * leaf;
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	DIFFUSE_LIGHT += (vec3(max(ndl, 0.0)) + BACKLIGHT * max(-ndl, 0.0)) * f_dir * ATTENUATION * LIGHT_COLOR / PI;
 }

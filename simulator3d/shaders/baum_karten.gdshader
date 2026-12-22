@@ -172,7 +172,8 @@ void fragment() {
 	}
 	// Round 2: the shade inside the crown dims the DIRECT light (light()), the light of the sky only a little - in the
 	// evening / under clouds the forest was nearly black. Baking the far pictures: all of it in the colour.
-	float occ_a = bake_occ > 0.5 || foto < 0.5 ? occ : mix(1.0, occ, 0.4);
+	// (and the light of the sky counts 1.3 times: needles in the shade / at dusk are dark green, not black)
+	float occ_a = bake_occ > 0.5 || foto < 0.5 ? occ : mix(1.0, occ, 0.4) * 1.3;
 	f_dir = occ / occ_a;
 	col *= occ_a;
 	if (schnee > 0.0) {
