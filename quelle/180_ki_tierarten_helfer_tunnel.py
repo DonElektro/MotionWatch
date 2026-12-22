@@ -1020,7 +1020,7 @@ class AIDetector:
             # NMS keeps every strong box: only a stronger box can suppress one)
             need = own_ai_thresholds(self.meta, float(CFG["ai_conf"]), 0.5)[self.meta["classes"].index("person")] \
                 if self.kind == "yolo" and "person" in (self.meta or {}).get("classes", []) else float(CFG["ai_conf"])
-            low = (0.5 + (WEAK_AI_MIN - float(self.meta["conf"].get("person", 0.35)))) if self.kind == "yolo" else WEAK_AI_MIN
+            low = (0.5 + (own_ai_weak_min(self.meta) - own_ai_base(self.meta, "person"))) if self.kind == "yolo" else WEAK_AI_MIN
             img_, k_ = ai_view(self, frame)                 # real-erk-e3: the own YOLO model sees the camera picture (418z)
             boxes, objects = self.infer(img_, min(float(CFG["ai_conf"]), low), CFG["object_conf"])
             boxes, objects = ai_unscale(boxes, k_), ai_unscale(objects, k_)

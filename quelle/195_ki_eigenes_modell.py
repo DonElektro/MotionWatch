@@ -160,11 +160,27 @@ def own_ai_decode(out, nc, thr, r, dx, dy, w, h, nms_iou=0.45):
     return sorted(res, key=lambda b: -b[4])
 
 
+# Besitzer 22.12.2026: «Es muss sich sicherer sein, bevor es ‹Person› meldet» - only for NanoDet-Plus, on the 0..1 scale of «score» (0.2..0.8
+# raw): a person counts from 0.5 (= raw 0.50, before 0.40), a flat «Person?» with movement (232) from 0.333 (= raw 0.40, before 0.29 = noise of
+# this model). Measured with ki_training/pruefsatz (21 animals): best «person» on an animal raw 0.44, 13 of 21 above 0.29. Other classes as before.
+OWN_AI_MIN = {"nanodet": {"person": 0.5, "weak": 0.333}}
+
+
+def own_ai_base(meta, nm):
+    """threshold of a class at the slider value 0.5: «conf» of the manifest, for NanoDet at least OWN_AI_MIN"""
+    return max(float(meta["conf"].get(nm, 0.35)), OWN_AI_MIN.get(meta.get("decode") or "", {}).get(nm, 0.0))
+
+
+def own_ai_weak_min(meta):
+    """from which score a weak person box may become «Person?» (232 weak_person_feed)"""
+    return max(WEAK_AI_MIN, OWN_AI_MIN.get(meta.get("decode") or "", {}).get("weak", 0.0))
+
+
 def own_ai_thresholds(meta, conf_p, conf_o):
     """the sliders keep their meaning: 0.5 = the best threshold found at the training («conf» of the manifest), higher = stricter"""
     th = []
     for nm in meta["classes"]:
-        base = float(meta["conf"].get(nm, 0.35))
+        base = own_ai_base(meta, nm)
         th.append(round(min(0.95, max(0.05, base + (float(conf_p if nm == "person" else conf_o) - 0.5))), 3))
     return th
 
@@ -387,6 +403,8 @@ def own_ai_selftest():
     got = own_ai_decode(own_ai_nanodet(q, 3, 416, (0.2, 0.8)), 3, [0.5] * 3, 1.0, 0, 0, 416, 416)
     assert len(got) == 1 and got[0][:4] == (144, 48, 32, 80) and abs(got[0][4] - 2 / 3.0) < 1e-3 and got[0][5] == 0, f"nanodet {got}"
     assert own_ai_check_manifest(dict(m, decode="nanodet", score=[0.2, 0.8]))["decode"] == "nanodet"
+    mn = own_ai_check_manifest(dict(m, decode="nanodet", conf={"person": 0.333, "animal": 0.333}))
+    assert own_ai_thresholds(mn, 0.5, 0.5) == [0.5, 0.333, 0.35] and own_ai_weak_min(mn) == 0.333 and own_ai_weak_min(m) == WEAK_AI_MIN, "NanoDet: surer before «person»"
     try:
         own_ai_check_manifest(dict(m, decode="xyz")); raise AssertionError("unknown model type not found")
     except ValueError:

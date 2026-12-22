@@ -23,7 +23,8 @@ KLASSEN = ("person,bicycle,car,motorcycle,airplane,bus,train,truck,boat,traffic 
            "toilet,tv,laptop,mouse,remote,keyboard,cell phone,microwave,oven,toaster,sink,refrigerator,book,clock,vase,scissors,"
            "teddy bear,hair drier,toothbrush").split(",")
 SCORE = [0.2, 0.8]            # NanoDet: Rauschen 0.2–0.4, sichere Funde ab etwa 0.6 -> auf 0..1 gestreckt
-SCHWELLE = 0.333              # = roh 0.40 bei Regler 0.5 (Prüfsatz: gleich viele Fehlalarme wie SSD)
+SCHWELLE = 0.333              # = roh 0.40 bei Regler 0.5 (Prüfsatz: gleich viele Fehlalarme wie SSD);
+                              # «Person» braucht mehr: Teil 195 OWN_AI_MIN (0.5 = roh 0.50)
 
 
 def beschreibung():
