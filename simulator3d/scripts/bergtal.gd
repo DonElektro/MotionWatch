@@ -988,9 +988,11 @@ static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
+	var steep := PackedVector2Array()                  # Grafik Schritt 3: (x, z) of the STEEPEST normal at the point (UV, see below)
 	verts.resize(n * n)
 	norms.resize(n * n)
 	cols.resize(n * n)
+	steep.resize(n * n)
 	for b in range(n):
 		for a in range(n):
 			var i := mini(ci * per + a * step_i, N - 1)
@@ -1004,6 +1006,15 @@ static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:
 			verts[b * n + a] = Vector3(LO + i * STEP, _hm[k] - skirt, LO + j * STEP)
 			norms[b * n + a] = Vector3(-hx, 2.0 * STEP, -hz).normalized()
 			cols[b * n + a] = col_at(i, j)
+			# Grafik Schritt 3 (bergtal_boden.gdshader, only with the relief): the normal above is smoothed over 8 m - a stream
+			# bank or a step of 3 m counts as gentle there and everything drawn from above was pulled into long streaks on it.
+			# The steeper of the two one-sided slopes per direction says how steep the faces at this point really are.
+			var x1 := _hm[j * N + mini(i + 1, N - 1)] - _hm[k]
+			var x0 := _hm[k] - _hm[j * N + maxi(i - 1, 0)]
+			var z1 := _hm[mini(j + 1, N - 1) * N + i] - _hm[k]
+			var z0 := _hm[k] - _hm[maxi(j - 1, 0) * N + i]
+			var sn := Vector3(-(x1 if absf(x1) > absf(x0) else x0), STEP, -(z1 if absf(z1) > absf(z0) else z0)).normalized()
+			steep[b * n + a] = Vector2(sn.x, sn.z)
 	var idx := PackedInt32Array()
 	for b in range(n - 1):
 		for a in range(n - 1):
@@ -1031,6 +1042,7 @@ static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:
 			verts.append(verts[k] - Vector3(0, hi - lo + 2.0, 0))
 			norms.append(norms[k])
 			cols.append(cols[k])
+			steep.append(steep[k])
 		for t in range(n - 1):
 			var q0 := base + t
 			idx.append_array([top[t], top[t + 1], q0, top[t + 1], q0 + 1, q0, top[t], q0, top[t + 1], top[t + 1], q0, q0 + 1])
@@ -1039,6 +1051,7 @@ static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:
 	arr[Mesh.ARRAY_VERTEX] = verts
 	arr[Mesh.ARRAY_NORMAL] = norms
 	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_TEX_UV] = steep
 	arr[Mesh.ARRAY_INDEX] = idx
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)

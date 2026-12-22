@@ -34,6 +34,7 @@ func wait(s: float) -> void:
 func _run() -> void:
 	await wait(3.0)
 	main.eco_idle = false
+	main.auto_perf = false                    # sonst schaltet die Auto-Grafik unter llvmpipe mitten im Lauf auf «einfach»
 	var args := OS.get_cmdline_user_args()
 	var qi := args.find("--qual")
 	if qi >= 0:
@@ -61,7 +62,13 @@ func _run() -> void:
 	vp.add_child(cam)
 	cam.current = true
 	var cur := ""
+	var nur := ""
+	var ni := args.find("--nur")              # z. B. --nur tal_tag,nah_fels
+	if ni >= 0:
+		nur = "," + args[ni + 1] + ","
 	for v in views:
+		if nur != "" and not nur.contains("," + str(v["name"]) + ","):
+			continue
 		if FileAccess.file_exists(out + str(v["name"]) + ".png") and not "--neu" in args:
 			continue                              # schon da (Neustart nach Abbruch: weiter bei der nächsten Ansicht)
 		var spot := str(v.get("spot", "huette")) + "|" + str(v.get("season", "sommer"))
@@ -88,12 +95,31 @@ func _run() -> void:
 		main.set_hour(float(v.get("hour", 13.0)))
 		var p: Array = v["pos"]
 		var l: Array = v["look"]
+		if v.has("auto"):
+			# «auto»: das Streuobjekt dieser Art, das pos am nächsten liegt - Kamera «dist» m davor (Richtung wie pos -> look)
+			var L: Dictionary = load("res://scripts/boden_streu.gd").lists(bt)
+			var best := Vector2.ZERO
+			var bd := 1e9
+			for e in L.get(str(v["auto"]), []):
+				var q := Vector2(float(e[1]), float(e[2]))
+				var dd := q.distance_to(Vector2(float(p[0]), float(p[1])))
+				if dd < bd:
+					bd = dd
+					best = q
+			var dir := (Vector2(float(l[0]), float(l[1])) - Vector2(float(p[0]), float(p[1]))).normalized()
+			var c0 := best - dir * float(v.get("dist", 5.0))
+			print("BODEN auto ", v["auto"], " bei ", best, " (", snappedf(bd, 0.1), " m von pos)")
+			p = [c0.x, c0.y, p[2]]
+			l = [best.x, best.y, float(l[2])]
 		var pos: Vector3 = bt.WG(float(p[0]), float(p[1]), float(p[2]))
 		var look: Vector3 = bt.WG(float(l[0]), float(l[1]), float(l[2]))
 		cam.fov = float(v.get("fov", 60.0))
 		cam.look_at_from_position(pos, look, Vector3.UP)
 		main.view_cam.global_transform = cam.global_transform
 		main.view_cam.fov = cam.fov
+		var nah = bt.tal.get_node_or_null("boden_nah")       # das Nahfeld (Grasbüschel, Blumen) sofort um diese Kamera bauen
+		if nah != null:
+			nah.fill_now()
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		await wait(2.0)
 		var fs := float(v.get("fps_s", 3.0))

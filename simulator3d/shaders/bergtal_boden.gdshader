@@ -50,6 +50,7 @@ uniform vec3 avg_wald = vec3(0.5);
 varying vec3 lpos;
 varying vec3 lnrm;
 varying vec3 wpos;
+varying vec2 steep_n;      // (x, z) of the steepest normal at the point (bergtal.gd chunk_mesh, UV; 0 = no such data)
 
 // one photo without visible repetition: two copies with an offset per patch (index from the noise), blended softly
 // (I. Quilez «texture repetition» 3). textureGrad with the derivatives of the plain uv: no seams at the patch borders.
@@ -97,6 +98,7 @@ void vertex() {
 	lpos = VERTEX;
 	lnrm = NORMAL;
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	steep_n = UV;
 }
 
 void fragment() {
@@ -112,6 +114,27 @@ void fragment() {
 	vec3 c = pow(COLOR.rgb, vec3(2.2));            // vertex colours are sRGB
 	float rockable = COLOR.a;
 	float slope = 1.0 - clamp(lnrm.y, 0.0, 1.0);
+	// Grafik Schritt 3 (boden_relief.gdshaderinc): relief offsets of the normal (valley coordinates), derivatives outside branches
+	vec3 dn = vec3(0.0);
+	vec3 dpx = dFdx(lpos);
+	vec3 dpy = dFdy(lpos);
+	float dcam = length(wpos - CAMERA_POSITION_WORLD);
+	float rnear = relief * (1.0 - smoothstep(180.0, 420.0, dcam));    // the new materials only near (far: as before)
+	// the real steepness here (steep_n: the steeper one-sided slope at each point of the mesh, bergtal.gd chunk_mesh). The
+	// normals of the mesh are smoothed over 8 m: a stream bank or a step of 3 m counts as gentle there, and everything
+	// projected from above was drawn out into long streaks on it. nrm decides the sides of the three-sided materials;
+	// bank = much steeper than the smoothed ground (a bank: earth and thin grass instead of meadow or cliff)
+	vec3 nrm = normalize(lnrm);
+	float bank = 0.0;
+	float vslope = slope;
+	float sg = slope;
+	if (relief > 0.5) {
+		vec3 ng = vec3(steep_n.x, sqrt(max(1.0 - dot(steep_n, steep_n), 0.0)), steep_n.y);
+		sg = max(slope, 1.0 - ng.y);
+		bank = smoothstep(0.1, 0.3, sg - slope) * rnear;
+		nrm = normalize(mix(nrm, ng, 0.8 * rnear * smoothstep(0.0, 0.06, sg - slope)));
+		slope = mix(slope, sg, 0.7 * rnear);
+	}
 	float fine = texture(noise_tex, lpos.xz * 0.7).r;
 	float mid = texture(noise_tex, lpos.xz * 0.06).r;
 	// K3: steep walls (gorge, cliffs) - the pattern along the wall instead of from above (no long streaks); Lite: off
@@ -123,12 +146,12 @@ void fragment() {
 		mid = mix(mid, texture(noise_tex, wuv * 0.06).r, ws);
 	}
 	float big = texture(noise_tex, lpos.xz * 0.0045).r;
-	// Grafik Schritt 3 (boden_relief.gdshaderinc): relief offsets of the normal (valley coordinates), derivatives outside branches
-	vec3 dn = vec3(0.0);
-	vec3 dpx = dFdx(lpos);
-	vec3 dpy = dFdy(lpos);
-	float dcam = length(wpos - CAMERA_POSITION_WORLD);
-	float rnear = relief * (1.0 - smoothstep(180.0, 420.0, dcam));    // the new materials only near (far: as before)
+	if (relief > 0.5) {
+		// the fine pattern from the side on steep faces (no streaks)
+		vec2 suv = abs(nrm.x) > abs(nrm.z) ? lpos.zy : lpos.xy;
+		fine = mix(fine, textureLod(noise_tex, suv * 0.7, 0.0).r, smoothstep(0.3, 0.55, slope) * rnear);
+	}
+	float ndv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 	// grass: the season
 	float green = smoothstep(0.0, 0.05, c.g - max(c.r, c.b) * 0.98);
 	float pk = 0.0;                                 // Foto-Texturen: how much photo here (for the fine noise below)
@@ -138,7 +161,8 @@ void fragment() {
 		float sat = max(s0.r, max(s0.g, s0.b)) - min(s0.r, min(s0.g, s0.b));
 		float grassy = smoothstep(0.1, 0.2, s0.g - s0.b);
 		float forest = smoothstep(0.34, 0.27, s0.r) * smoothstep(0.31, 0.26, s0.g) * smoothstep(0.05, 0.09, s0.g - s0.b);
-		float stony = smoothstep(0.085, 0.035, sat) * smoothstep(0.38, 0.5, s0.r);
+		// (with the relief also the half-stony zones: boulder field, shore, the high alp - they had no material at all)
+		float stony = smoothstep(mix(0.085, 0.17, relief), mix(0.035, 0.09, relief), sat) * smoothstep(0.38, 0.5, s0.r);
 		grassy *= 1.0 - forest;
 		float k1 = texture(noise_tex, lpos.xz * 0.011).r;            // index of the patches (repetition)
 		float k2 = texture(noise_tex, lpos.xz * 0.0031 + 0.37).r;    // macro: lush or dry meadow
@@ -163,6 +187,12 @@ void fragment() {
 				float pat = smoothstep(0.5, 0.72, rn * 0.55 + fine * 0.2 + slope * 0.9 + 0.25 * (k2 - 0.5) + 0.15 * (hr - 0.5));
 				gm = mix(gm, ra, pat * 0.9 * rnear);
 				dn += dr * (0.35 + 0.45 * pat) * grassy * rnear;
+			}
+			if (relief > 0.5) {
+				// Schritt 3: a meadow is never one green - lush dark patches (hollows, dung) and dry, yellowish ones
+				// (knolls, thin soil), in big soft patches with a finer edge; all distances (no line where rnear ends)
+				float dry = smoothstep(0.32, 0.7, rn * 0.55 + k2 * 0.45 + 0.35 * (mid - 0.5) + 0.5 * vslope);
+				gm *= mix(vec3(0.78, 0.9, 0.78), vec3(1.2, 1.08, 0.72), dry);
 			}
 			// high up: the stony alpine meadow
 			float hi = smoothstep(300.0, 560.0, lpos.y + 90.0 * (big - 0.5));
@@ -189,7 +219,8 @@ void fragment() {
 				// less stony, decided by the height of the stones
 				vec3 ds;
 				float hs;
-				vec3 sc = rf_flat(t_schutt, t_schutt_nh, lpos.xz, gx, gy, 2.2, k1 * 1.1, c * 1.1, 0.3, ds, hs);
+				vec3 sc = rf_flat(t_schutt, t_schutt_nh, lpos.xz, gx, gy, 2.2, k1 * 1.1, c * 0.8, 0.3, ds, hs);
+				sc *= mix(0.55, 1.1, smoothstep(0.1, 0.75, hs));              // dark between the stones
 				float sw = rf_hb(clamp(stony * 1.2 - 0.25 * (mid - 0.5), 0.0, 1.0), 0.5, hs, 0.12) * rnear;
 				sg = mix(sg, sc, sw);
 				dn += ds * 1.2 * stony * rnear;
@@ -238,7 +269,7 @@ void fragment() {
 		vec2 ry = dFdy(ruv);
 		float k3 = texture(noise_tex, ruv * 0.013 + 0.5).r;
 		vec3 rock0 = rock;                          // the procedural colour (Schritt 3 tints its own photo with it)
-		if (rk > 0.01) {
+		if (rk > 0.01 && rnear < 0.99) {
 			vec3 fa = tex_var(t_fels, ruv / 9.0, rx / 9.0, ry / 9.0, k3, 0.0);
 			vec3 fb = textureGrad(t_fels, ruv / 31.0 + 0.3, rx / 31.0, ry / 31.0).rgb;   // second scale: big structure
 			vec3 fr = on_photo(rock, fa, mean_of(t_fels), 0.85, 0.05) * mix(vec3(1.0), fb / max(mean_of(t_fels), vec3(0.01)), 0.35);
@@ -255,9 +286,26 @@ void fragment() {
 			// rust, serpentine) stay the tint; the owner's rock photo stays the big structure (31 m); its height decides the edge
 			vec3 dk;
 			float hk;
-			vec3 fk = rf_rock(lpos, dpx, dpy, normalize(lnrm), 6.5, k3, rock0 * 1.05, dk, hk);
-			vec3 fb = textureGrad(t_fels, ruv / 31.0 + 0.3, rx / 31.0, ry / 31.0).rgb;
-			fk *= mix(vec3(1.0), fb / max(mean_of(t_fels), vec3(0.01)), 0.3);
+			vec3 fk = rf_rock(lpos, dpx, dpy, nrm, 6.5, k3, rock0 * 0.9, dk, hk);
+			fk *= mix(0.6, 1.1, smoothstep(0.15, 0.8, hk));                   // dark in the cracks
+			if (bank > 0.01) {
+				// a bank in the meadow (stream, step, path cut): thin grass with soil, bare earth with stones where it is
+				// steepest - from three sides, not a cliff
+				vec3 db;
+				float hb;
+				vec3 eb = rf_tri(t_erde, t_erde_nh, lpos, dpx, dpy, nrm, 2.6, k3 * 1.3, vec3(0.2, 0.155, 0.11) * (0.8 + 0.4 * mid), db, hb);
+				vec3 dg;
+				float hg;
+				vec3 gb = rf_tri(t_rasen, t_rasen_nh, lpos, dpx, dpy, nrm, 2.9, k3 * 0.9 + 0.2, c * 1.05, dg, hg);
+				float ew = rf_hb(clamp((sg - 0.42) * 3.0 + (mid - 0.5) * 0.9 + 0.35, 0.0, 1.0), hg, hb, 0.2);
+				eb = mix(gb, eb, ew);
+				db = mix(dg, db, ew);
+				hb = mix(hg, hb, ew);
+				float bw = bank * 0.92;
+				fk = mix(fk, eb, bw);
+				dk = mix(dk, db, bw);
+				hk = mix(hk, hb, bw);
+			}
 			float rkh = clamp(rk + (hk - 0.5) * 1.4 * rk * (1.0 - rk) * 4.0, 0.0, 1.0);
 			// earth and small stones at the foot of the rock (the band between meadow and wall)
 			float foot = smoothstep(0.15, 0.6, 4.0 * rk * (1.0 - rk)) * (1.0 - smoothstep(0.3, 0.6, rkh));
@@ -274,6 +322,13 @@ void fragment() {
 			dn = mix(dn, dk * 1.3, rk * rnear);
 			pk = max(pk, rk);
 		}
+	}
+	if (relief > 0.5) {
+		// seen flat (far over the meadow) grass shows the sides of its blades: lighter, a little yellow; straight down
+		// one looks between the tufts (darker)
+		float gz = pow(1.0 - ndv, 3.0);
+		c = mix(c, c * vec3(1.3, 1.24, 1.0) + vec3(0.012, 0.012, 0.0), gz * 0.6 * green);
+		c *= mix(1.0, 0.88, green * ndv * ndv);
 	}
 	c = mix(c, rock, rk);
 	c = p2_boden(c, wpos.xz, length(wpos - CAMERA_POSITION_WORLD), green * (1.0 - rk), 0.0, noise_tex);   // Paket 2 (own photos: no near photo)

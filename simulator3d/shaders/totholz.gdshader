@@ -4,7 +4,8 @@ shader_type spatial;
 render_mode cull_back;
 
 uniform sampler2D noise_tex : repeat_enable;
-uniform float snow = 0.0;
+uniform float snow = 0.0;          // season (winter)
+uniform float snow_amount = 0.0;   // weather (main.ground_mats)
 uniform float wet = 0.0;
 
 varying vec3 lp;
@@ -39,7 +40,7 @@ void fragment() {
 	float up = smoothstep(0.5, 0.9, n.y + (blot - 0.5) * 0.6) * (1.0 - snow) * (1.0 - vc.y);
 	col = mix(col, vec3(0.17, 0.22, 0.08) * (0.7 + 0.6 * fib2), up * 0.6);
 	col *= mix(0.5, 1.0, vc.x);
-	float sk = snow * smoothstep(0.4, 0.7, n.y);
+	float sk = max(snow, snow_amount) * smoothstep(0.4, 0.7, n.y);
 	col = mix(col, vec3(0.9, 0.92, 0.95), sk);
 	ALBEDO = col * (1.0 - 0.35 * wet);
 	ROUGHNESS = mix(0.9, 0.5, wet);

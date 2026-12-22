@@ -7,7 +7,8 @@ render_mode cull_back;
 #include "res://shaders/boden_relief.gdshaderinc"
 uniform vec4 tint : source_color = vec4(0.55, 0.54, 0.5, 1.0);
 uniform sampler2D noise_tex : repeat_enable;
-uniform float snow = 0.0;
+uniform float snow = 0.0;          // season (winter)
+uniform float snow_amount = 0.0;   // weather (main.ground_mats)
 uniform float wet = 0.0;
 
 varying vec3 wp;
@@ -38,7 +39,7 @@ void fragment() {
 	col *= mix(0.45, 1.0, smoothstep(0.0, 1.0, foot));
 	col = mix(col, vec3(0.13, 0.11, 0.08), (1.0 - smoothstep(0.0, 0.5, foot)) * 0.4);
 	// snow on the top
-	float sk = snow * smoothstep(0.35, 0.7, n.y + (nz - 0.5) * 0.3);
+	float sk = max(snow, snow_amount) * smoothstep(0.35, 0.7, n.y + (nz - 0.5) * 0.3);
 	col = mix(col, vec3(0.9, 0.92, 0.95), sk);
 	vec3 nw = normalize(n + dk * 1.4 * (1.0 - sk));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);

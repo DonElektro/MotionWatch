@@ -1,0 +1,69 @@
+// Grafik Schritt 4 «Streuobjekte», Nahfeld (boden_nah.gd): Grasbüschel um die Kamera im Bergtal - gekreuzte Flächen mit der
+// Halm-Textur (texturen/boden_halme.png, selbst gezeichnet: werkzeuge/boden_halme.py; nur Helligkeit und Form). Farbe = Farbe
+// des Bodens an der Stelle (Farbe der Instanz = Zonen-Farbe, sRGB) × Jahreszeit × dieselben Flecken wie
+// bergtal_boden.gdshader (üppig / trocken), unten dunkel (zwischen den Halmen), Spitzen heller und trockener. Ecken-Farbe:
+// rgb = Helligkeit, a = Höhe im Büschel. Beleuchtet wie der Boden darunter (Normale = Boden, beide Seiten gleich). Am Rand
+// der Sichtweite werden die Büschel einzeln kleiner (kein Strich).
+shader_type spatial;
+render_mode cull_disabled;
+
+uniform sampler2D noise_tex : repeat_enable;
+uniform sampler2D t_halme : source_color, filter_linear_mipmap, repeat_disable;
+uniform mat4 tal_inv;                   // Welt -> Tal-Koordinaten (das Flecken-Muster des Bodens)
+uniform vec3 grass_tint = vec3(1.0);
+uniform float fade_far = 40.0;
+uniform float wind = 3.0;               // km/h
+uniform float gust_amt = 0.0;
+uniform vec2 dir = vec2(0.8, 0.6);
+uniform float snow_amount = 0.0;
+uniform float wet = 0.0;
+
+varying float hk;
+varying float dry;
+varying float v_gust;
+varying float rnd;
+
+void vertex() {
+	vec3 o = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	hk = COLOR.a;
+	rnd = fract(sin(dot(o.xz, vec2(12.9898, 78.233))) * 43758.5453);
+	float th = smoothstep(fade_far - 18.0, fade_far, length(o - CAMERA_POSITION_WORLD));
+	VERTEX *= smoothstep(th * 1.25 - 0.2, th * 1.25 + 0.0001, rnd * 0.95 + 0.05);
+	// wind: the tips sway, gusts lean them (the same wave as gras_halme.gdshader / foliage)
+	float s = sin(TIME * (1.6 + wind / 30.0) + o.x * 0.45 + o.z * 0.3) + 0.35 * sin(TIME * 4.1 + o.x * 2.0);
+	vec3 bend = vec3(s * 0.09, 0.0, s * 0.04) * (0.1 + wind / 45.0) * hk;
+	v_gust = 0.0;
+	if (gust_amt > 0.0) {
+		float g = smoothstep(0.3, 0.8, textureLod(noise_tex, (o.xz - dir * TIME * (0.6 + wind * 0.03)) * 0.02, 0.0).r);
+		bend = bend * (1.0 - 0.4 * gust_amt) + vec3(dir.x, 0.0, dir.y) * (0.25 + 1.2 * g) * (0.08 + wind / 40.0) * 0.12 * hk * gust_amt;
+		v_gust = g * gust_amt * clamp(wind / 25.0, 0.0, 1.0);
+	}
+	mat3 mb = mat3(MODEL_MATRIX);
+	VERTEX += (transpose(mb) * bend) / max(dot(mb[0], mb[0]), 0.0001);
+	// the patches of the meadow (bergtal_boden.gdshader «dry»)
+	vec2 vx = (tal_inv * vec4(o, 1.0)).xz;
+	float rn = textureLod(noise_tex, vx * 0.009 + 0.71, 0.0).r;
+	float k2 = textureLod(noise_tex, vx * 0.0031 + 0.37, 0.0).r;
+	float mid = textureLod(noise_tex, vx * 0.06, 0.0).r;
+	dry = smoothstep(0.32, 0.7, rn * 0.55 + k2 * 0.45 + 0.35 * (mid - 0.5));
+}
+
+void fragment() {
+	vec4 t = texture(t_halme, UV, -0.7);
+	float h = 1.0 - UV.y;                                                        // height in the tuft
+	vec3 c = pow(COLOR.rgb, vec3(2.2)) * grass_tint;
+	c *= mix(vec3(0.78, 0.9, 0.78), vec3(1.2, 1.08, 0.72), dry);
+	c *= t.rgb * 1.45;                                                           // (the mean of the texture is about 0.7)
+	c *= mix(0.45, 1.15, smoothstep(0.0, 0.75, h));                              // dark between the blades, light tips
+	c = mix(c, c * vec3(1.25, 1.14, 0.72), h * h * (0.25 + 0.4 * dry) + 0.3 * (rnd - 0.5) * h);   // dry, yellowish tips
+	c *= 1.0 + 0.12 * v_gust * h;
+	c = mix(c, vec3(0.9, 0.92, 0.95), snow_amount * smoothstep(0.1, 0.6, h + 0.3));
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;                                                        // both sides lit like the ground
+	}
+	ALBEDO = clamp(c, 0.0, 1.0) * (1.0 - 0.25 * wet);
+	ALPHA = t.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.33;
+	ROUGHNESS = mix(0.8, 0.45, wet);
+	SPECULAR = 0.2;
+}

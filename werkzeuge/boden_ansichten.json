@@ -3,4 +3,9 @@
  {"name": "bach_tag", "pos": [140, 150, 1.8], "look": [105, 95, -2], "hour": 13, "fov": 65},
  {"name": "wiese_tag", "pos": [0, 60, 1.7], "look": [-90, 170, 0], "hour": 13, "fov": 65},
  {"name": "hang_abend", "pos": [-200, 300, 2.0], "look": [-340, 300, 12], "hour": 18.8, "fov": 65},
- {"name": "wiese_abend", "pos": [0, 60, 1.7], "look": [-90, 170, 0], "hour": 18.8, "fov": 65}]
+ {"name": "wiese_abend", "pos": [0, 60, 1.7], "look": [-90, 170, 0], "hour": 18.8, "fov": 65},
+ {"name": "nah_bach", "pos": [112, 100, 1.6], "look": [100, 60, -3], "hour": 13, "fov": 60},
+ {"name": "nah_wiese", "pos": [-20, 90, 1.6], "look": [-40, 115, -4.5], "hour": 10.5, "fov": 60},
+ {"name": "nah_geroell", "pos": [-200, 300, 1.5], "look": [-215, 300, -2.0], "hour": 10.5, "fov": 60},
+ {"name": "wald_totholz", "pos": [-250, 120, 1.6], "look": [-260, 130, -1.5], "hour": 13, "fov": 60, "auto": "totholz", "dist": 7},
+ {"name": "bach_abend", "pos": [140, 150, 1.8], "look": [105, 95, -2], "hour": 18.8, "fov": 65}]

@@ -8,8 +8,9 @@ extends RefCounted
 ##   wie vorher (bib_objekte.gd _extras, tmat «stone»).
 ## - Geröll: Gruppen kleiner Steine auf Schutthalden, im Blockfeld, an Ufern, im und am Bach, unter steilen Hängen, wenig auf Weiden.
 ## - Totholz: liegende Stämme, Strünke und Astbündel im Wald und am Waldrand.
-## - Blumen: Büschel aus Alpenblumen auf den Wiesen (Frühling, Sommer; im Herbst wenige späte), in Flecken.
-## Alles als MultiMesh in 64-m-Gruppen mit kurzer Sichtweite (Geröll 110 m, Totholz 130 m, Blumen 60 m), Listen einmal je
+## - Blumen: Büschel aus Alpenblumen auf den Wiesen (Frühling, Sommer; im Herbst wenige späte), in Flecken (boden_nah.gd).
+## - Grasbüschel: wie die Blumen im Nahfeld um die Kamera und den Lagerplatz (boden_nah.gd) - die Wiese ist kein Teppich mehr.
+## Geröll und Totholz als MultiMesh in 64-m-Gruppen mit kurzer Sichtweite (Geröll 110 m, Totholz 130 m), Listen einmal je
 ## Jahreszeit berechnet (statisch gemerkt). Nur mit den Foto-Texturen ab Qualität «mittel» (bergtal_texturen.gd relief_on):
 ## Lite (Raspberry Pi), Web und «einfach» bleiben wie vorher.
 
@@ -18,7 +19,7 @@ const Quality = preload("res://scripts/quality.gd")
 
 const GROUP := 128.0                  # the rocks of bib_berg.gd (as before)
 const GROUP_S := 64.0                 # Geröll, Totholz, Blumen: smaller groups (the range counts from the middle of a group)
-const VIS := {"geroell": 110.0, "totholz": 130.0, "blumen": 60.0}   # (+ half the diagonal of a group, see _multimesh)
+const VIS := {"geroell": 110.0, "totholz": 130.0}   # (+ half the diagonal of a group, see _multimesh)
 
 static var _meshes := {}
 static var _mats := {}
@@ -112,10 +113,10 @@ static func _add_tris(st: SurfaceTool, pts: Array, tris: Array, xf: Transform3D,
 		_tri(st, a, b, c, fn, ns, cs)
 
 
-static func _foot_col(base: float) -> Callable:
-	"""vertex colour: r = light near the ground (0 = in the earth, 1 = free), g = 1 (rock)"""
+static func _foot_col(base: float, span := 0.4) -> Callable:
+	"""vertex colour: r = light near the ground (0 = in the earth, 1 = free; span = how high the dark foot reaches), g = 1 (rock)"""
 	return func(p: Vector3) -> Color:
-		return Color(clampf((p.y - base) / 0.5, 0.0, 1.0), 1.0, 0.0)
+		return Color(clampf((p.y - base) / span, 0.0, 1.0), 1.0, 0.0)
 
 
 static func rock_mesh(kind: String) -> ArrayMesh:
@@ -169,7 +170,7 @@ static func stones_mesh(v: int) -> ArrayMesh:
 		var s := rng.randf_range(0.05, 0.16) if i > 1 else rng.randf_range(0.2, 0.38)
 		var r := _rock_pts(rng, 1, Vector3(s * rng.randf_range(0.9, 1.4), s * rng.randf_range(0.5, 0.9), s), 5, 0.15)
 		var o := Vector3(rng.randf_range(-1.0, 1.0), s * 0.25, rng.randf_range(-1.0, 1.0)) * Vector3(1, 1, 1)
-		_add_tris(st, r[0], r[1], Transform3D(Basis(Vector3.UP, rng.randf() * TAU), o), _foot_col(o.y - s * 0.3), true)
+		_add_tris(st, r[0], r[1], Transform3D(Basis(Vector3.UP, rng.randf() * TAU), o), _foot_col(o.y - s * 0.3, s * 0.45), true)
 	var m := st.commit()
 	_meshes[key] = m
 	return m
@@ -356,6 +357,21 @@ static func flower_mat(main) -> ShaderMaterial:
 	return mt
 
 
+static func weather_mats(main, mats: Array, sways: bool) -> void:
+	"""Schnee und Nässe des Wetters wie der Boden (main.ground_mats: snow_amount, wet); sways: Wind und Böen wie Gras und Laub"""
+	for mt in mats:
+		if mt == null:
+			continue
+		if not main.ground_mats.has(mt):
+			main.ground_mats.append(mt)
+		if sways:
+			if main.get("wind_fx") != null and not main.wind_fx.blade_mats.has(mt):
+				main.wind_fx.blade_mats.append(mt)
+			if main.get("foliage_mats") != null and not main.foliage_mats.has(mt):
+				main.foliage_mats.append(mt)
+			(mt as ShaderMaterial).set_shader_parameter("wind", float(main.wind))
+
+
 # ---- the rocks of bib_berg.gd (boulder, karst) ----------------------------------------------------------------------------
 const ROCK_TINT := {"gneis": Color(0.50, 0.49, 0.46), "kalk": Color(0.70, 0.67, 0.60), "serpentin": Color(0.33, 0.37, 0.32),
 		"rost": Color(0.55, 0.43, 0.34)}
@@ -379,6 +395,7 @@ static func rocks(bib, kind: String, list: Array, q: Dictionary) -> void:
 		mesh = rock_mesh(["round", "slab", "block"][v % 3])
 		tint = ROCK_TINT.get(str(q.get("rock", "gneis")), ROCK_TINT["gneis"])
 	var mat := rock_mat(bib.m, tint, bool(q.get("snow", false)))
+	weather_mats(bib.m, [mat], false)
 	var lod := str(d.get("lod", "rock"))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = kind.hash() + v * 7 + list.size()
@@ -464,7 +481,8 @@ static func _stream_d(BT, x: float, z: float) -> Vector2:
 
 
 static func lists(bt) -> Dictionary:
-	"""where Geröll, Totholz and Blumen lie (valley coordinates) - the same for every spot, once per season"""
+	"""where Geröll and Totholz lie (valley coordinates) - the same for every spot, once per season. Grass tufts and flowers
+	are too many for a list: boden_nah.gd builds them around the camera."""
 	var key: String = bt.season
 	if _lists.has(key):
 		return _lists[key]
@@ -475,8 +493,7 @@ static func lists(bt) -> Dictionary:
 	var nz := FastNoiseLite.new()
 	nz.seed = 77
 	nz.frequency = 1.0 / 45.0
-	var out := {"geroell": [], "totholz": [], "blumen": []}
-	var flowers_on: bool = bt.season in ["fruehling", "sommer", "herbst"]
+	var out := {"geroell": [], "totholz": []}
 	var busy0: Array = bt._busy_pts
 	bt._busy_pts = busy0.filter(func(b): return (b[0] as Vector2) != bt.spot_xz and (b[0] as Vector2) != bt.place_c)   # cached for all spots
 	var sp := 5.0
@@ -526,16 +543,6 @@ static func lists(bt) -> Dictionary:
 				var u := rng.randf()
 				out["totholz"].append([kinds[0 if u < 0.3 else (1 if u < 0.5 else (2 if u < 0.75 else 3))], px, pz, rng.randf() * TAU, rng.randf_range(0.8, 1.2)])
 				continue
-			# Blumen (meadows, in patches)
-			if flowers_on and zn in ["meadow", "pasture", "flowers"] and h < 720.0 and sl < 32.0 and fk < 0.3:
-				var fp := 0.55 * smoothstep(-0.05, 0.45, patch) + (0.6 if zn == "flowers" else 0.0)
-				if bt.season == "herbst":
-					fp *= 0.25
-				if r2 < fp and not bt._near_way(px, pz, 0.8) and not bt._busy(px, pz):
-					var v := 3 if bt.season == "herbst" else (0 if patch > 0.25 else (1 if h < 300.0 else 2))
-					for k in range(2):
-						var o := Vector2(rng.randf_range(-2.0, 2.0), rng.randf_range(-2.0, 2.0))
-						out["blumen"].append([v, px + o.x, pz + o.y, rng.randf() * TAU, rng.randf_range(0.8, 1.3)])
 		z += sp
 	bt._busy_pts = busy0
 	out["ms"] = Time.get_ticks_msec() - t0
@@ -591,22 +598,13 @@ static func build(bt) -> Dictionary:
 		g += _multimesh(bt.tal, wood_mesh(k), by[k], wood_mat(m, snowy), m.tmat("tree"), Callable(), bt.tal.transform, true, VIS["totholz"])
 		n += (by[k] as Array).size()
 	info["totholz"] = n
-	# Blumen
-	by = {}
+	weather_mats(m, [rock_mat(m, Color(0.55, 0.54, 0.5), snowy), wood_mat(m, snowy)], false)
+	# Grasbüschel und Blumen: das Nahfeld um die Kamera und den Lagerplatz (boden_nah.gd)
 	if not snowy:
-		for e in L["blumen"]:
-			var q := Vector2(e[1], e[2])
-			if not ok.call(q, 2.0):
-				continue
-			var k := int(e[0])
-			if not by.has(k):
-				by[k] = []
-			var sc := float(e[4])
-			by[k].append(Transform3D(Basis(Vector3.UP, float(e[3])).scaled(Vector3.ONE * sc), bt.P(q.x, q.y, -0.02)))
-	n = 0
-	for k in by:
-		g += _multimesh(bt.tal, flowers_mesh(k), by[k], flower_mat(m), null, Callable(), bt.tal.transform, false, VIS["blumen"])
-		n += (by[k] as Array).size()
-	info["blumen"] = n
+		var nah: Node3D = load("res://scripts/boden_nah.gd").new()
+		bt.tal.add_child(nah)
+		nah.setup(bt)
+		info["nah_bueschel"] = nah.n_tufts
+		info["nah_blumen"] = nah.n_flowers
 	info["streu_gruppen"] = g
 	return info
