@@ -113,7 +113,7 @@ var _gew := 0.0                        # N, gewogen (Federn + Stützlast)
 var _rest := 0.0
 var _v_los := 0.0
 var _hueft_alt := Vector3.ZERO
-var _fig_neu := true
+var _fig_neu := 3                      # so viele Schritte lang wird der Boden unter der Figur neu gesucht (ein eben gebauter Hang ist erst im nächsten Schritt da)
 var _y_ref := INF
 var _deckel: Node3D = null
 var _weg_bild := 0.0
@@ -230,7 +230,7 @@ func masse_teile() -> Array:
 	var out := [
 		[float(bp["masse"]), Vector3(0, h_lokal(0.45), 0), Vector3(LAENGE, 0.34, BREITE)],
 		[M_ELEKTRONIK + float(bp["akku_wh"]) / WH_JE_KG, Vector3(-0.25, h_lokal(0.30), 0), Vector3(0.46, 0.12, 0.28)],
-		[M_KLAPPRAD, Vector3(0.32, h_lokal(0.28), 0), Vector3(0.30, 0.08, 0.30)],
+		[M_KLAPPRAD, Vector3(0.32, h_lokal(0.30), 0), Vector3(0.30, 0.08, 0.30)],
 		[M_DEICHSEL, (kl + an) * 0.5, Vector3(DEICHSEL_L, 0.05, 0.05)],
 		[float(lad[0]), Vector3(0, h_lokal(wy + float(lad[1]) * 0.5), 0), Vector3(0.9, float(lad[1]), 0.28)],
 		[float(lad[2]), Vector3(0, h_lokal(DECKEL_H + float(lad[3]) * 0.5), 0), Vector3(0.8, float(lad[3]), 0.45)],
@@ -267,10 +267,17 @@ func _massen() -> void:
 	haft_masse = 1.0 / (1.0 + M * h * h / I.x)
 
 
-func _kollision(rb: RigidBody3D, rm: Vector3) -> CollisionShape3D:
+func _kollision(rb: RigidBody3D, _rm: Vector3) -> CollisionShape3D:
 	var main_cs: CollisionShape3D = null
-	var hu := rm.y - 0.035
-	for e in [[Vector3(0.80, hu, WANNE.z), Vector3(-0.10, -0.0175, 0)], [Vector3(0.20, hu - PUFFER, WANNE.z), Vector3(0.40, -0.0175 + PUFFER * 0.5, 0)], [Vector3(LAENGE, 0.035, BREITE), Vector3(0, rm.y * 0.5 - 0.0175, 0)]]:
+	# [x from, x to, bottom, top (above the ground), width]: tub · lid · battery behind · folded wheel in front (between the two
+	# there is the recess: the wagon gets over an edge) · luggage on the lid
+	var teile := [[-0.5, 0.5, 0.34, 0.585, WANNE.z], [-0.5, 0.5, 0.585, DECKEL_H, BREITE], [-0.5, 0.05, FREI, 0.34, WANNE.z], [0.17, 0.49, FREI + PUFFER, 0.34, WANNE.z]]
+	var lad := ladung()
+	if float(lad[3]) > 0.02:
+		teile.append([-0.39, 0.39, DECKEL_H, DECKEL_H + float(lad[3]), 0.44])
+	for t in teile:
+		var gr := Vector3(float(t[1]) - float(t[0]), float(t[3]) - float(t[2]), float(t[4]))
+		var e := [gr, Vector3((float(t[0]) + float(t[1])) * 0.5, h_lokal((float(t[2]) + float(t[3])) * 0.5), 0)]
 		var cs := CollisionShape3D.new()
 		var b := BoxShape3D.new()
 		b.size = e[0]
@@ -362,7 +369,7 @@ func _figur_an_kugel() -> void:
 	var k := chassis.global_transform * kup_lokal()
 	fig_pos = k + _vor() * kup_hinten() - Vector3(0, huefte_h, 0)
 	_hueft_alt = k
-	_fig_neu = true
+	_fig_neu = 3
 	_figur_bild()
 
 
@@ -455,7 +462,7 @@ func _boden_unter(q: Vector3, hoch: float) -> Variant:
 	if st == null:
 		return null
 	_ray.from = q + Vector3(0, hoch, 0)
-	_ray.to = q - Vector3(0, 3.0, 0)
+	_ray.to = q - Vector3(0, 6.0, 0)
 	var h := st.intersect_ray(_ray)
 	return null if h.is_empty() else (h["position"] as Vector3).y
 
@@ -499,12 +506,12 @@ func _figur_step(dt: float) -> void:
 	fig_yaw = wrapf(fig_yaw + fig_wz * dt, -PI, PI)
 	fig_pos += _vor() * fig_v * dt
 	_weg_bild += fig_v * dt
-	var y = _boden_unter(fig_pos, 0.6 if not _fig_neu else 1.5)
+	var y = _boden_unter(fig_pos, 0.6 if _fig_neu <= 0 else huefte_h + 0.5)
 	if y != null:
-		if _fig_neu:
-			huefte_h = clampf(huefte_h + fig_pos.y - float(y), 0.05, 1.4)   # (the ball stays where it is, the hip then goes to its height)
+		if _fig_neu > 0:
+			huefte_h = clampf(huefte_h + fig_pos.y - float(y), 0.05, 6.0)   # (the ball stays where it is, the hip then goes to its height)
 			fig_pos.y = float(y)
-			_fig_neu = false
+			_fig_neu -= 1
 		else:
 			var lim := (0.5 + absf(fig_v) * 1.3) * dt
 			fig_pos.y += clampf(float(y) - fig_pos.y, -lim, lim)
@@ -794,7 +801,7 @@ func _bild_rumpf(rb: RigidBody3D, rm: Vector3) -> void:
 	# battery and electronics below, at the back; in front the recess with the folded wheel (step 2)
 	_kasten(rb, Vector3(0.52, 0.12, 0.28), Vector3(-0.22, h_lokal(0.27), 0), dunkel)
 	_kasten(rb, Vector3(0.012, 0.03, 0.12), Vector3(-0.485, h_lokal(0.27), 0), orange)
-	var kr := Transform3D(Basis(), Vector3(0.32, h_lokal(0.27), 0))
+	var kr := Transform3D(Basis(), Vector3(0.32, h_lokal(0.31), 0))
 	_torus(rb, 0.09, 0.15, kr, _mat(Color(0.08, 0.08, 0.08), 0.95))
 	_zyl(rb, 0.095, 0.03, kr, alu)
 	_kasten(rb, Vector3(0.03, 0.08, 0.05), Vector3(0.485, h_lokal(0.31), 0), alu)

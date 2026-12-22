@@ -331,14 +331,21 @@ func _kurve() -> void:
 	var roll := absf(m().neigung.y)
 	print("  quer 10°: Rollen %.1f°, Kipp-Reserve %.1f° (eben gerechnet %.1f°)" % [roll, m().kipp_winkel, _kipp_rechnung()])
 	ok("quer am Hang 10° steht er (Reserve %.0f°, Rechnung %.0f°)" % [m().kipp_winkel, _kipp_rechnung() - roll], not m().gekippt and absf(m().kipp_winkel - (_kipp_rechnung() - roll)) < 2.5)
+	ok("… und der Wagen liegt dabei nicht schief nach vorne (nicken %.1f°)" % m().neigung.x, absf(m().neigung.x) < 4.0)
+	do({"do": "hang", "grad": 20.0, "boden": "gras"})
+	await hin("hang_quer")
+	await _sek(3.0)
+	print("  quer 20°: Rollen %.1f°, Kipp-Reserve %.1f°, gekippt %s, Warnung %s" % [m().neigung.y, m().kipp_winkel, m().gekippt, m().kipp_warnung])
 	do({"do": "hang", "grad": 30.0, "boden": "gras"})
 	do({"do": "stop"})
 	do({"do": "hinstellen", "ort": "hang_quer"})
 	var warn := false
+	var kipp := false
 	for i in 40:
 		await _sek(0.1)
 		warn = warn or m().kipp_warnung
-	ok("quer am Hang 30° mit 70 kg kippt er um, mit Warnung; die Figur lässt los", m().gekippt and warn and not m().angekuppelt)
+		kipp = kipp or m().gekippt                       # (it can roll on down the slope and end up on its wheels again)
+	ok("quer am Hang 30° mit 70 kg kippt er um, mit Warnung; die Figur lässt los", kipp and warn and not m().angekuppelt)
 
 
 func _achse() -> void:
