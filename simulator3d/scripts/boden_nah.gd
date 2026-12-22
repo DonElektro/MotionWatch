@@ -30,6 +30,7 @@ var _flowers := true
 var n_tufts := 0
 var n_flowers := 0
 var n_stones := 0
+var _wind := -1.0
 var stat := {}                   # Tests: warum Büschel wegfallen (Zählung je Grund)
 var _mat_s: ShaderMaterial
 var focus_cam: Camera3D = null   # Bildwerkzeuge: diese Kamera statt der des Fensters
@@ -40,7 +41,7 @@ static var _tuft: Array = []
 static func tuft_mesh(v: int) -> ArrayMesh:
 	"""ein Grasbüschel: drei gekreuzte und zwei kleinere, oben geneigte Flächen mit der Halm-Textur (texturen/boden_halme.png,
 	je rund 100 Halme - dicht wie eine Wiese bei nur 10 Dreiecken). Ecken-Farbe: rgb = Helligkeit, a = Höhe (0 Fuss, 1 oben:
-	Wind, Farbe). v = 0 hoch (Wiese, 0,34 m), 1 kurz (Weide, Alp, 0,17 m)"""
+	Wind, Farbe). v = 0 hoch (Wiese, 0,34 m), 1 kurz (Weide, Alp, 0,22 m)"""
 	if _tuft.size() > v and _tuft[v] != null:
 		return _tuft[v]
 	_tuft.resize(maxi(_tuft.size(), v + 1))
@@ -50,7 +51,7 @@ static func tuft_mesh(v: int) -> ArrayMesh:
 	var nn := PackedVector3Array()
 	var cc := PackedColorArray()
 	var uv := PackedVector2Array()
-	var hh := 0.34 if v == 0 else 0.17
+	var hh := 0.34 if v == 0 else 0.22
 	for q in range(5):
 		# three big ones crossed, two smaller ones beside them at other angles (seen from above: no neat star)
 		var a := PI * q / 3.0 + r.randf_range(-0.25, 0.25) if q < 3 else r.randf() * PI
@@ -58,7 +59,7 @@ static func tuft_mesh(v: int) -> ArrayMesh:
 		var nrm := Vector3(-sin(a), 0, cos(a))
 		var w := r.randf_range(0.34, 0.42) if q < 3 else r.randf_range(0.2, 0.27)
 		var c := nrm * r.randf_range(-0.06, 0.06) if q < 3 else Vector3(r.randf_range(-0.3, 0.3), 0, r.randf_range(-0.3, 0.3))
-		var lean := nrm * (r.randf_range(0.12, 0.3) * (1.0 if r.randf() < 0.5 else -1.0)) * hh / 0.34 + d * r.randf_range(-0.05, 0.05)
+		var lean := nrm * (r.randf_range(0.08, 0.2) * (1.0 if r.randf() < 0.5 else -1.0)) * hh / 0.34 + d * r.randf_range(-0.05, 0.05)
 		var h := hh * r.randf_range(0.85, 1.1) * (1.0 if q < 3 else 0.75)
 		var sh := r.randf_range(0.9, 1.08)
 		var u0 := 0.0 if q % 2 == 0 else 1.0                          # every second one mirrored
@@ -139,6 +140,10 @@ func _process(_dt: float) -> void:
 		cam = m.view_cam
 	if cam == null:
 		return
+	if absf(float(m.wind) - _wind) > 0.5:                # wind for the tufts and flowers (gusts: wind_fx.gd blade_mats)
+		_wind = float(m.wind)
+		_mat_g.set_shader_parameter("wind", _wind)
+		Streu.flower_mat(m).set_shader_parameter("wind", _wind)
 	var lp: Vector3 = bt.tal.global_transform.affine_inverse() * cam.global_position
 	var c := Vector2(lp.x, lp.z)
 	if c.distance_to(_last) > 2.0:
@@ -291,7 +296,7 @@ func _build(key: Vector2i) -> void:
 		# the tuft stands on the slope (its «up» = the ground: lit like the ground under it)
 		var e := 0.6
 		var nrm := Vector3(_h(x - e, z) - _h(x + e, z), 2.0 * e, _h(x, z - e) - _h(x, z + e)).normalized()
-		var short: bool = info["zn"] == "pasture" or float(info["h"]) > 430.0 or r2 < 0.25
+		var short: bool = float(info["h"]) > 430.0 or r2 < (0.6 if info["zn"] == "pasture" else 0.25)
 		var patch := _nz.get_noise_2d(x * 3.1, z * 3.1)             # taller in patches (~15 m)
 		var sc := rng.randf_range(0.75, 1.25) * (1.0 + 0.3 * patch)
 		var bx := Vector3(cos(rot), 0, sin(rot))
@@ -299,7 +304,7 @@ func _build(key: Vector2i) -> void:
 		var bz := bx.cross(nrm).normalized()
 		var bs := Basis(bx * sc, nrm * sc * rng.randf_range(0.8, 1.25), bz * sc)
 		var v := 1 if short else 0
-		tufts[v].append(Transform3D(bs, Vector3(x, y - 0.02, z)))
+		tufts[v].append(Transform3D(bs, Vector3(x, maxf(y, BT.H(x, z)) - 0.015, z)))
 		cols[v].append(Color(c.r, c.g, c.b, 1.0))
 	# small stones: on scree, in the boulder field, on shores, below the walls, in and along the streams
 	var stones := {}

@@ -138,6 +138,18 @@ func _run() -> void:
 		ok("Nahfeld: Grasbüschel (%d) und Blumen (%d) um die Kamera, mit Sichtweite" % [g[1], f[1]],
 				int(g[1]) > 3000 and int(f[1]) > 100 and bool(g[2]) and bool(f[2]))
 		print("  Nahfeld Blumenmatte, Gründe: ", nah.stat)
+		var dmax := 0.0
+		var dsum := 0.0
+		var gmax := 0.0
+		for qi in range(400):                                # Höhe des Nahfelds gegen H() (bilinear) und main.ground_y
+			var qx := -44.0 + (qi % 20) * 1.37
+			var qz := 91.0 + (qi / 20) * 1.37
+			var dd: float = absf(nah._h(qx, qz) - BT.H(qx, qz))
+			dmax = maxf(dmax, dd)
+			dsum += dd
+			var wp: Vector3 = bt.WG(qx, qz)
+			gmax = maxf(gmax, absf(float(main.ground_y(wp.x, wp.z)) - wp.y))
+		print("  Höhe Nahfeld gegen H(): max %.3f m, Mittel %.3f m; main.ground_y gegen H(): max %.3f m" % [dmax, dsum / 400.0, gmax])
 		nah.stat = {}
 		for k in nah._wanted(Vector2(-30, 105), 14.0):       # (die Wiese der Ansicht nah_wiese)
 			if not nah.cells.has(k):

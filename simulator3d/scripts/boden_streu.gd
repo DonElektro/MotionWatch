@@ -387,8 +387,7 @@ static func weather_mats(main, mats: Array, sways: bool) -> void:
 		if sways:
 			if main.get("wind_fx") != null and not main.wind_fx.blade_mats.has(mt):
 				main.wind_fx.blade_mats.append(mt)
-			if main.get("foliage_mats") != null and not main.foliage_mats.has(mt):
-				main.foliage_mats.append(mt)
+			# (not main.foliage_mats: colors.gd / jahreszeiten.gd expect crowns there - the wind comes from boden_nah.gd)
 			(mt as ShaderMaterial).set_shader_parameter("wind", float(main.wind))
 
 
