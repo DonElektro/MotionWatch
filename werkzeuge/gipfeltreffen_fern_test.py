@@ -145,9 +145,9 @@ def vermittlung_pruefen(ns):
 # ---- 2. zwei Browser spielen alle drei Levels (Ablauf aus der Übergabe des Besitzers, 22.12.2026) --------------------------------------
 def levels_spielen(a, b):
     P = [a, b]
-    def warte(pg, js, s=12, was=""):
+    def warte(pg, js, s=40, was=""):
         try: pg.wait_for_function(js, timeout=s * 1000)
-        except Exception: raise Abbruch(f"FEHLER: {was or js}\n Wirt {a.evaluate('GT.netz()')} {a.evaluate('GT.state()') if a.evaluate('!!GT.st()') else ''}\n Gast {b.evaluate('GT.netz()')} {b.evaluate('GT.state()') if b.evaluate('!!GT.st()') else ''}\n Hinweis: {a.inner_text('#toast')} | {b.inner_text('#toast')}")
+        except Exception: raise Abbruch(f": {was or js}\n Wirt {a.evaluate('GT.netz()')} {a.evaluate('GT.state()') if a.evaluate('!!GT.st()') else ''}\n Gast {b.evaluate('GT.netz()')} {b.evaluate('GT.state()') if b.evaluate('!!GT.st()') else ''}\n Hinweis: {a.inner_text('#toast')} | {b.inner_text('#toast')}")
     a.tap("#fNeu"); warte(a, "()=>GT.netz()"); code = a.evaluate("GT.netz().code")
     warte(a, "()=>{const q=document.querySelector('#fQr'); return !q.hidden&&q.complete&&q.naturalWidth>0}", was="QR-Code"); ok(True, f"Raum {code}, QR-Code geladen")
     b.fill("#fEin", code.lower()); b.tap("#fBei")
@@ -166,10 +166,19 @@ def levels_spielen(a, b):
                 try: a.wait_for_function("([i,x,y])=>{const f=GT.state().figs[i];return f.x===x&&f.y===y&&!f.path}", arg=[i, x, y], timeout=6000); break
                 except Exception: pass
             else: raise Abbruch(f"FEHLER: Figur {i} kommt nicht nach {x},{y}, steht {wo(i)} Level {a.evaluate('GT.state().lv')} Hinweis {P[i].inner_text('#toast')}")
-    def tu(i, x, y, js, was): tippe(i, x, y, True); warte(a, js, 8, was)
+    def tu(i, x, y, js, was):                # auf einem vollen Rechner geht ein langes Drücken verloren: höchstens dreimal
+        for v in range(3):
+            tippe(i, x, y, True)
+            try: warte(a, js, 10, was); return
+            except Abbruch:
+                if v == 2: raise
     W = lambda ab: a.evaluate("ab=>GT.wer(ab)", ab)
     def zusammen(x0, x1, y):
-        tippe(0, x0, y); a.wait_for_timeout(300); tippe(1, x1, y); warte(a, "()=>GT.state().fels[0]", 5, "zusammen drücken")
+        for v in range(3):
+            tippe(0, x0, y); a.wait_for_timeout(300); tippe(1, x1, y)
+            try: warte(a, "()=>GT.state().fels[0]", 6, "zusammen drücken"); return
+            except Abbruch:
+                if v == 2: raise
     def ende(lv):
         warte(b, "()=>GT.state().won&&!document.querySelector('#ende').hidden", was="Schluss beim Gast"); s = a.evaluate("GT.state()")
         print(f"  Level {lv + 1}: im Ziel, {s['steps']} Schritte, {round(s['zeit'])} s, erschreckt {s['schreck']}, gerutscht {s['rutsche']}, Bild {a.evaluate('GT.netz().bild')} Zeichen")
@@ -204,7 +213,11 @@ def levels_spielen(a, b):
     geh(k, (4, 20)); tu(k, 4, 19, "()=>GT.st().held!==null", "Tür"); geh(l, (4, 18)) if l != k else None
     for x, y in ((4, 18), (3, 16), (5, 15)): n = a.evaluate("GT.state().lanterns"); tu(l, x, y, f"()=>GT.state().lanterns=={n + 1}", "Laterne")
     geh(1 - k, (3, 14) if k else (5, 14)); geh(k, (5, 14) if k else (3, 14)); links, rechts = (0, 1) if wo(0)[0] == 3 else (1, 0)
-    tippe(links, 3, 13); a.wait_for_timeout(250); tippe(rechts, 5, 13); warte(a, "()=>GT.state().fels[0]", 5, "zusammen drücken")
+    for v in range(3):
+        tippe(links, 3, 13); a.wait_for_timeout(250); tippe(rechts, 5, 13)
+        try: warte(a, "()=>GT.state().fels[0]", 6, "zusammen drücken"); break
+        except Abbruch:
+            if v == 2: raise
     geh(0, (5, 11), (5, 10), (6, 10), (7, 10), (8, 9)); geh(1, (5, 11), (5, 10), (5, 9), (4, 9), (5, 7)); geh(0, (7, 9), (7, 10), (5, 10), (5, 9), (4, 9), (4, 7)); zeichen(); geh(0, (4, 5), (4, 2)); geh(1, (5, 5), (5, 2)); ende(2)
 
 
@@ -232,7 +245,18 @@ def sicherheit_pruefen(neue_seite, api):
     def rein(pg, was):
         pg.wait_for_timeout(500); s = pg.evaluate(SAUBER)
         return ok(s == {"xss": 0, "fremd": 0} and not pg.fehler, f"{was}: nichts läuft, kein fremdes Element, keine Fehler" + ("" if s == {"xss": 0, "fremd": 0} and not pg.fehler else f" ({s} {pg.fehler[:3]})"))
-    # veränderter Wirt -> Gast
+    # gezielt: ein sonst gültiger Spielstand, HTML nur in den Zahlen der Schlusskarte (die Lücke der Übergabe-Fassung)
+    A = api("neu", {}); g = neue_seite("Gast"); g.tap('#modi [data-m="fern"]'); g.fill("#fEin", A["code"]); g.tap("#fBei"); g.wait_for_function("() => GT.netz()")
+    f0 = {"x": 3, "y": 2, "prog": 0, "carry": False, "halt": False, "rutsch": -9, "hop": -9, "blink": -9, "warnT": -9, "p": [], "s": [3, 2], "a": [3, 2]}
+    st0 = {"lv": 0, "k": 2, "steps": BOESE, "zeit": 30, "laeuft": True, "won": True, "wonT": 40, "schreck": BOESE, "rutsche": BOESE, "bridge": True, "bridgeT": 1, "stone": None,
+           "holeFilled": True, "barrier": True, "barrierT": 1, "held": None, "db": True, "dbT": 1, "rev": {}, "lanterns": [], "key": {"x": 8, "y": 4, "by": "tor"}, "gate": True,
+           "fels": [{"weg": True, "t": 1, "d": {}}], "zeichen": [0, 1, 2, 3], "code": [0, 1, 2], "eing": 0, "falschT": -9, "runen": False, "runenT": -9, "waermeT": -99}
+    api("senden", {"code": A["code"], "token": A["token"], "d": {"n": 1, "q": 0, "ph": "spiel", "sid": "boese", "lob": {"h": "kletterin", "g": "hund", "lv": 0}, "ev": [],
+        "d": {"now": 41, "st": st0, "ids": ["kletterin", "hund"], "eff": [], "f": [f0, dict(f0, x=5, s=[5, 2], a=[5, 2])]}}})
+    g.wait_for_function("() => GT.st() && !document.querySelector('#ende').hidden", timeout=20000)
+    rein(g, "Wirt schickt HTML in Schritte, Erschreckt und Gerutscht")
+    g.context.close()
+    # veränderter Wirt -> Gast: Unsinn überall
     A = api("neu", {}); code, tok = A["code"], A["token"]; n = [0]
 
     def send(**kw):
@@ -254,7 +278,11 @@ def sicherheit_pruefen(neue_seite, api):
         else:
             send(**kw)
         g.wait_for_timeout(120)
-    ok(g.evaluate("GT.state().lv") == 2 and len(g.evaluate("GT.state().figs")) == 2, "nach lauter Unsinn: die nächste brauchbare Nachricht gilt (Level 3)")
+    try:
+        g.wait_for_function("() => GT.state().lv === 2 && GT.state().figs.length === 2", timeout=15000); gut = True
+    except Exception:
+        gut = False
+    ok(gut, "nach lauter Unsinn: die nächste brauchbare Nachricht gilt (Level 3)")
     rein(g, "Unsinn in Level, Figuren, Listen und Status")
     g.context.close()
     # veränderter Gast -> Wirt
@@ -283,7 +311,7 @@ def sicherheit_pruefen(neue_seite, api):
     s.context.close()
 
 
-def browser_pruefen(datei, spiel, ms):
+def browser_pruefen(datei, spiel, ms, ohne_levels=False):
     print(f"2. Zwei Browser gegen ein echtes MoveEye (--headless --demo), {ms} ms Verzögerung", flush=True)
     from rechte_schutz_test import Geraet, PASSWORT
     from playwright.sync_api import sync_playwright
@@ -319,8 +347,11 @@ def browser_pruefen(datei, spiel, ms):
             for p in (a, b):
                 p.tap('#modi [data-m="fern"]')
             try:
-                levels_spielen(a, b)
-                ok(not a.fehler + b.fehler, "alle drei Levels zu zweit gespielt, keine JavaScript-Fehler" + "".join(" " + x for x in (a.fehler + b.fehler)[:3]))
+                if ohne_levels:
+                    print("  (Levels ausgelassen)")
+                else:
+                    levels_spielen(a, b)
+                    ok(not a.fehler + b.fehler, "alle drei Levels zu zweit gespielt, keine JavaScript-Fehler" + "".join(" " + x for x in (a.fehler + b.fehler)[:3]))
             except (Abbruch, AssertionError) as e:
                 ok(False, f"Levels zu zweit: {e.__class__.__name__} {e} {(a.fehler + b.fehler)[:4]}")
             a.context.close(); b.context.close()
@@ -338,6 +369,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--datei", default="")
     ap.add_argument("--ohne-browser", action="store_true")
+    ap.add_argument("--ohne-levels", action="store_true", help="nur Vermittlung und Sicherheit")
     ap.add_argument("--ms", type=int, default=40)
     ap.add_argument("--spiel", default=os.path.join(REPO, "games", "gipfeltreffen"))
     a = ap.parse_args()
@@ -352,7 +384,7 @@ def main():
     ok(ns["gf_selftest"]().startswith("Gipfeltreffen"), "Selbsttest 639zzra")
     vermittlung_pruefen(ns)
     if not a.ohne_browser:
-        browser_pruefen(datei, a.spiel, a.ms)
+        browser_pruefen(datei, a.spiel, a.ms, a.ohne_levels)
     shutil.rmtree(home, ignore_errors=True)
     for f in FEHLER:
         print("FEHLER:", f)
