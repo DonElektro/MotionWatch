@@ -5120,6 +5120,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `flipper_vorschau.py` – Vorschau der Flipper-App MoveEye als PNG (128 × 64 px, ×4 vergrössert, Flipper-Orange).
 - `flora_bilder.gd` – Vorher/Nachher-Bilder für «Flora und Fauna» (Idee Nr. 5, Phase 1), ohne Fenster unter Xvfb aus dem Quelltext:
 - `flora_fernbilder.gd` – Ferne-Bilder für «Flora und Fauna» Paket 1 (simulator3d/scripts/baeume.gd): baut je Art einen Baum mit genau dem Code
+- `folge_mir_bild_test.py` – Test «🎒 Folge mir» – die GANZE Kette mit Bild (Prüfung 22.12.2026: «das Kamerabild, die Personen-Erkennung, die Wahl der Person
 - `folge_mir_sim_test.py` – Test «🎒 Folge mir» im laufenden Simulator, im Bergtal (MoveEye Teil 639zzzzzzzzzzzzzzf + Sim mover_folge.gd, Besitzer 21.12.2026).
 - `folge_mir_test.gd` – Test «🎒 Folge mir» im Simulator (mover_folge.gd, MoveEye Teil 639zzzzzzzzzzzzzzf, Besitzer 21.12.2026), ohne Bild:
 - `folge_mir_test.py` – Test «🎒 Folge mir» (MoveEye Teil 639zzzzzzzzzzzzzzf, Besitzer 21.12.2026) – ohne Simulator, ohne Kamera:
