@@ -25,9 +25,8 @@ void vertex() {
 
 void fragment() {
 	vec3 c = pow(COLOR.rgb, vec3(2.2));
-	if (!FRONT_FACING) {
-		NORMAL = -NORMAL;                 // both sides lit like the ground
-	}
+	// (no flip of NORMAL for the back side: it points up for both sides - a flipped one looked down and the back of every
+	// card was a flat grey slab lit only by the sky)
 	ALBEDO = mix(c, vec3(0.9, 0.92, 0.95), snow_amount * 0.8) * (1.0 - 0.2 * wet);
 	ROUGHNESS = 0.75;
 }
