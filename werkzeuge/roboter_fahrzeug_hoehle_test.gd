@@ -95,9 +95,11 @@ func _pad(ax: Array, gedrueckt := {}) -> void:
 
 
 func _pad_sek(s: float, ax: Array, gedrueckt := {}) -> void:
-	for i in int(s * 60.0):
+	var t := 0.0                                      # (game time: the same with and without a fixed frame rate)
+	while t < s:
 		_pad(ax, gedrueckt)
 		await process_frame
+		t += root.get_process_delta_time()
 
 
 func _trigger(robo, hl) -> void:
