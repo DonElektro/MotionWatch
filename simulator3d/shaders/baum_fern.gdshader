@@ -167,7 +167,7 @@ void fragment() {
 		}
 		col *= imp > 0.5 ? mix(vec3(0.86, 0.9, 0.9), vec3(1.14, 1.1, 0.88), v_hue) : mix(vec3(0.95, 1.0, 0.94), vec3(1.05, 1.02, 0.9), v_hue);
 	} else {
-		col = bark_col.rgb * max(t.b, 0.2) * 1.8;
+		col = bark_col.rgb * max(t.b, 0.2) * (imp > 0.5 ? 1.45 : 1.8);
 	}
 	vec3 nw;
 	if (imp > 0.5) {

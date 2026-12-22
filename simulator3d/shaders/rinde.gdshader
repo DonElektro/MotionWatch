@@ -84,6 +84,7 @@ void fragment() {
 		vec3 ph = texture(foto_tex, vec3(tuv, lage)).rgb;
 		vec3 rf = max(foto_ref[int(lage + 0.5)].rgb, vec3(0.02));
 		float lr = min(dot(ph, vec3(0.2126, 0.7152, 0.0722)) / dot(rf, vec3(0.2126, 0.7152, 0.0722)), 1.45) * 0.88;
+		lr = mix(0.95, lr, 0.7);                               // calmer: no black / white specks on the trunk
 		h = clamp(lr * 0.5, 0.0, 1.0);
 		float duenn = smoothstep(0.06, 0.015, v_rad);          // thin twigs: darker and calm (no white specks between the needles)
 		col *= mix(mix(vec3(lr), ph / rf, 0.7), vec3(0.62), duenn) * (0.9 + 0.2 * n1);
@@ -93,7 +94,7 @@ void fragment() {
 		// moss / lichen low on the trunk, on the weather side
 		float mo = smoothstep(0.55, 0.75, texture(noise_tex, wpos.xz * 0.35 + wpos.y * 0.12).r) * smoothstep(0.06, 0.14, v_rad);
 		col = mix(col, vec3(0.2, 0.25, 0.1) * (0.6 + 0.8 * lr), mo * 0.35);
-		bump *= 1.6;
+		bump *= 0.8;
 	} else if (pid == 0) {                           // small scales / plates (spruce, maple, fruit tree, stone pine)
 		float sc = texture(noise_tex, bc * bpar.yz).r;
 		h = smoothstep(0.35, 0.65, sc) * 0.7 + n1 * 0.3;
