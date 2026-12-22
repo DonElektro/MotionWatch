@@ -816,7 +816,7 @@ BLATT_JS = r"""// 639zzzzzzzzzzzzzq «📄 Blatt-Scanner»: photo -> corners (dr
 BLATT_SCAN_PY = r'''import base64 as _bsb64
 import hashlib as _bshash
 
-BS_MAX = 3                                   # scans in memory
+BS_MAX = 2                                   # scans in memory
 BS_TTL = 600.0                               # s without use: forgotten
 BS_WAIT_S = 6.0                              # s: the request waits for the still of the camera loop
 BS_JPG_MAX = 3 * 1024 * 1024                 # bytes of the finished sheet (limit of a picture in the chat)
