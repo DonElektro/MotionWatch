@@ -62626,5 +62626,629 @@
   "fr": "🪨 Lance une pierre : «Lancer» (PC : F) – la caméra regarde vers le bruit, pas vers toi",
   "it": "🪨 Lancia un sasso: «Lanciare» (PC: F) – la telecamera guarda verso il rumore, non verso di te",
   "rm": "🪨 Bitta in crap: «Bittar» (PC: F) – la camera guarda vers la canera, betg vers tai"
+ },
+ "%.2f m/s": {
+  "en": "%.2f m/s",
+  "fr": "%.2f m/s",
+  "it": "%.2f m/s",
+  "rm": "%.2f m/s"
+ },
+ "%d von %d Rädern am Boden": {
+  "en": "%d of %d wheels on the ground",
+  "fr": "%d roues sur %d au sol",
+  "it": "%d ruote su %d a terra",
+  "rm": "%d da %d rodas sin il terren"
+ },
+ "Alle Räder lenken: enge Kurven, an Ort drehen und seitwärts (A / D)": {
+  "en": "All wheels steer: tight curves, turning on the spot and sideways (A / D)",
+  "fr": "Toutes les roues braquent : virages serrés, rotation sur place et en crabe (A / D)",
+  "it": "Tutte le ruote sterzano: curve strette, rotazione sul posto e di lato (A / D)",
+  "rm": "Tut las rodas manischan: curvas stretgas, sa volver sin il lieu e da la vart (A / D)"
+ },
+ "Allrad (4WD)": {
+  "en": "All-wheel (4WD)",
+  "fr": "Intégrale (4WD)",
+  "it": "Integrale (4WD)",
+  "rm": "Tut las rodas (4WD)"
+ },
+ "Allrad (alle 6)": {
+  "en": "All-wheel (all 6)",
+  "fr": "Intégrale (les 6)",
+  "it": "Integrale (tutte e 6)",
+  "rm": "Tut las rodas (tut las 6)"
+ },
+ "Allradlenkung (auch seitwärts)": {
+  "en": "All-wheel steering (also sideways)",
+  "fr": "Braquage intégral (aussi en crabe)",
+  "it": "Sterzo integrale (anche di lato)",
+  "rm": "Manischar cun tut las rodas (er da la vart)"
+ },
+ "Am Hang: ohne Fahrbefehl hält die Bremse. Das Fahrzeug steht, solange die Haftung reicht (Fels bis etwa 42°, Gras 37°, Schnee 19°) – darüber rutscht es.": {
+  "en": "On the slope: without a drive command the brake holds. The vehicle stands as long as the grip is enough (rock up to about 42°, grass 37°, snow 19°) – above that it slides.",
+  "fr": "Dans la pente : sans commande, le frein tient. Le véhicule reste en place tant que l’adhérence suffit (roche jusqu’à environ 42°, herbe 37°, neige 19°) – au-delà il glisse.",
+  "it": "Sul pendio: senza comando tiene il freno. Il veicolo resta fermo finché l’aderenza basta (roccia fino a circa 42°, erba 37°, neve 19°) – oltre scivola.",
+  "rm": "Sin la spunda: senza cumond tegna il frain. Il vehichel stat airi uschè ditg che l’aderenza tanscha (grip fin circa 42°, pastg 37°, naiv 19°) – sur quai sglischa el."
+ },
+ "An Ort drehen links": {
+  "en": "Turn on the spot left",
+  "fr": "Tourner sur place à gauche",
+  "it": "Ruotare sul posto a sinistra",
+  "rm": "Sa volver sin il lieu a sanestra"
+ },
+ "An Ort drehen rechts": {
+  "en": "Turn on the spot right",
+  "fr": "Tourner sur place à droite",
+  "it": "Ruotare sul posto a destra",
+  "rm": "Sa volver sin il lieu a dretga"
+ },
+ "Anleitung: Fahrzeuge (Quad, Mover)": {
+  "en": "Manual: vehicles (Quad, Mover)",
+  "fr": "Mode d’emploi : véhicules (Quad, Mover)",
+  "it": "Istruzioni: veicoli (Quad, Mover)",
+  "rm": "Instrucziun: vehichels (Quad, Mover)"
+ },
+ "Antrieb": {
+  "en": "Drive",
+  "fr": "Transmission",
+  "it": "Trazione",
+  "rm": "Tracziun"
+ },
+ "Antrieb: Allrad oder nur Heck (2WD, wie ein Modellauto). Die Schlupfregelung vergleicht nur Raddrehzahl und Tempo – den Boden kennt sie nicht.": {
+  "en": "Drive: all wheels or rear only (2WD, like a model car). Traction control only compares wheel speed and vehicle speed – it does not know the ground.",
+  "fr": "Traction : toutes les roues ou seulement l’arrière (2WD, comme une voiture modèle réduit). L’antipatinage ne compare que la vitesse des roues et celle du véhicule – il ne connaît pas le sol.",
+  "it": "Trazione: integrale o solo posteriore (2WD, come un automodello). Il controllo di trazione confronta solo i giri delle ruote e la velocità – non conosce il terreno.",
+  "rm": "Propulsiun: tut las rodas u mo davos (2WD, sco in auto da model). La regulaziun da sglischar cumpareglia mo las rotaziuns da las rodas ed il tempo – il terren n’enconuscha ella betg."
+ },
+ "Aus: volles Moment – auf Schlamm, Schnee und am steilen Hang drehen die Räder durch.": {
+  "en": "Off: full torque – on mud, snow and steep slopes the wheels spin.",
+  "fr": "Désactivé : couple maximal – sur la boue, la neige et en forte pente les roues patinent.",
+  "it": "Spento: coppia piena – su fango, neve e pendii ripidi le ruote slittano.",
+  "rm": "Deactivà: moment cumplain – sin lozza, naiv ed en spundas stippas giran las rodas a vid."
+ },
+ "Bahnen mit Fels (Stufen 10 / 20 cm, Brocken), Schlamm, Schnee, Gras, Kies und einem Hang. Hinstellen = an den Anfang der Bahn.": {
+  "en": "Lanes with rock (steps 10 / 20 cm, boulders), mud, snow, grass, gravel and a slope. Place = at the start of the lane.",
+  "fr": "Pistes avec rocher (marches 10 / 20 cm, blocs), boue, neige, herbe, gravier et une pente. Placer = au début de la piste.",
+  "it": "Piste con roccia (gradini 10 / 20 cm, massi), fango, neve, erba, ghiaia e un pendio. Posizionare = all’inizio della pista.",
+  "rm": "Pistas cun grip (stgalims 10 / 20 cm, crappa), lozza, naiv, erba, glera ed ina spunda. Plazzar = al cumenzament da la pista."
+ },
+ "Balken = Last je Rad (1 × = Last im Stand auf ebenem Boden); Schlupf: grün bis 10 %, orange bis 40 %, rot = dreht durch / rutscht.": {
+  "en": "Bar = load per wheel (1 × = load at rest on level ground); slip: green up to 10 %, orange up to 40 %, red = spinning / sliding.",
+  "fr": "Barre = charge par roue (1 × = charge à l’arrêt sur sol plat) ; patinage : vert jusqu’à 10 %, orange jusqu’à 40 %, rouge = patine / glisse.",
+  "it": "Barra = carico per ruota (1 × = carico da fermo su terreno piano); slittamento: verde fino al 10 %, arancione fino al 40 %, rosso = pattina / scivola.",
+  "rm": "Trav = chargia per roda (1 × = chargia en ruaus sin terren plat); slizzar: verd fin 10 %, oransch fin 40 %, cotschen = gira a vid / sglischa."
+ },
+ "Bauen: Grösse, Massen, Federn, Dämpfer, Motoren und Bremsen über Regler. Beim Hinstellen federt das Fahrzeug gleich richtig ein – mit weicher Feder sitzt es tiefer.": {
+  "en": "Building: size, masses, springs, dampers, motors and brakes with sliders. When placed, the vehicle settles on its springs right away – with a soft spring it sits lower.",
+  "fr": "Construire : taille, masses, ressorts, amortisseurs, moteurs et freins par réglages. Une fois posé, le véhicule s’enfonce tout de suite correctement sur ses ressorts – avec un ressort souple il est plus bas.",
+  "it": "Costruire: dimensioni, masse, molle, ammortizzatori, motori e freni con i regolatori. Quando viene posato, il veicolo si assesta subito sulle molle – con una molla morbida sta più basso.",
+  "rm": "Construir: grondezza, massas, plimas, amortisaders, motors e frains cun reguladers. Cur ch’el vegn mess giu, sa tschenta il vehichel immediat endretg sin las plimas – cun ina plima lomma stat el pli bass."
+ },
+ "Bremsmoment je Rad": {
+  "en": "Braking torque per wheel",
+  "fr": "Couple de freinage par roue",
+  "it": "Coppia frenante per ruota",
+  "rm": "Moment da frenar per roda"
+ },
+ "Der Schwerpunkt kommt aus Rumpf, Kopf mit Mast und Rädern; hier zusätzlich verschieben (z. B. Ladung oben). Höher = kippt früher.": {
+  "en": "The centre of mass comes from body, head with mast and wheels; shift it here as well (e.g. load on top). Higher = tips earlier.",
+  "fr": "Le centre de gravité vient du châssis, de la tête avec mât et des roues ; le déplacer ici en plus (p. ex. charge en haut). Plus haut = bascule plus tôt.",
+  "it": "Il baricentro deriva da scocca, testa con palo e ruote; qui spostarlo in più (p. es. carico in alto). Più alto = si ribalta prima.",
+  "rm": "Il center da gravitad vegn dal corp, dal chau cun pitga e da las rodas; qua anc spustar (p. ex. chargia sisum). Pli aut = sa sturna pli baud."
+ },
+ "Die Vorderräder lenken (wie ein Auto) – Kurven nur beim Fahren": {
+  "en": "The front wheels steer (like a car) – curves only while driving",
+  "fr": "Les roues avant braquent (comme une voiture) – virages seulement en roulant",
+  "it": "Sterzano le ruote anteriori (come un’auto) – curve solo in marcia",
+  "rm": "Las rodas davant manischan (sco in auto) – curvas mo cun ir"
+ },
+ "Drehmoment je Motor": {
+  "en": "Torque per motor",
+  "fr": "Couple par moteur",
+  "it": "Coppia per motore",
+  "rm": "Moment da rotaziun per motor"
+ },
+ "Dämpfer": {
+  "en": "Damper",
+  "fr": "Amortisseur",
+  "it": "Ammortizzatore",
+  "rm": "Amortisader"
+ },
+ "Dämpfer (alle Räder)": {
+  "en": "Damper (all wheels)",
+  "fr": "Amortisseur (toutes les roues)",
+  "it": "Ammortizzatore (tutte le ruote)",
+  "rm": "Amortisader (tut las rodas)"
+ },
+ "Einfederung jetzt: %s (Federweg %.0f mm)": {
+  "en": "Compression now: %s (travel %.0f mm)",
+  "fr": "Enfoncement actuel : %s (débattement %.0f mm)",
+  "it": "Compressione ora: %s (escursione %.0f mm)",
+  "rm": "Cumpressiun ussa: %s (via da la sutga %.0f mm)"
+ },
+ "Fahrdaten": {
+  "en": "Driving data",
+  "fr": "Données de conduite",
+  "it": "Dati di guida",
+  "rm": "Datas da viadi"
+ },
+ "Fahrzeug mit Rädern – Lenkung, Federung und Fahrdynamik ausprobieren": {
+  "en": "Vehicle with wheels – try steering, suspension and driving dynamics",
+  "fr": "Véhicule à roues – essayer direction, suspension et dynamique",
+  "it": "Veicolo a ruote – provare sterzo, sospensioni e dinamica di guida",
+  "rm": "Vehichel cun rodas – empruvar manischar, suspensiun e dinamica da viadi"
+ },
+ "Fahrzeug: echte Fahrdynamik, immer 1 ×": {
+  "en": "Vehicle: real driving dynamics, always 1 ×",
+  "fr": "Véhicule : vraie dynamique, toujours 1 ×",
+  "it": "Veicolo: dinamica reale, sempre 1 ×",
+  "rm": "Vehichel: dinamica vaira, adina 1 ×"
+ },
+ "Feder": {
+  "en": "Spring",
+  "fr": "Ressort",
+  "it": "Molla",
+  "rm": "Suga"
+ },
+ "Feder (alle Räder)": {
+  "en": "Spring (all wheels)",
+  "fr": "Ressort (toutes les roues)",
+  "it": "Molla (tutte le ruote)",
+  "rm": "Suga (tut las rodas)"
+ },
+ "Feder (N/mm) und Dämpfer (N·s/m) – für alle Räder gleich oder je Rad einzeln. Weicher = mehr Einfederung im Stand.": {
+  "en": "Spring (N/mm) and damper (N·s/m) – the same for all wheels or each wheel on its own. Softer = more compression at rest.",
+  "fr": "Ressort (N/mm) et amortisseur (N·s/m) – identiques pour toutes les roues ou réglés par roue. Plus souple = plus d’enfoncement à l’arrêt.",
+  "it": "Molla (N/mm) e ammortizzatore (N·s/m) – uguali per tutte le ruote o per ogni ruota. Più morbida = più compressione da fermo.",
+  "rm": "Suga (N/mm) ed amortisader (N·s/m) – tuttina per tut las rodas u per mintga roda. Pli lom = dapli cumpressiun en ruaus."
+ },
+ "Federn und Dämpfer": {
+  "en": "Springs and dampers",
+  "fr": "Ressorts et amortisseurs",
+  "it": "Molle e ammortizzatori",
+  "rm": "Sugas ed amortisaders"
+ },
+ "Federweg": {
+  "en": "Suspension travel",
+  "fr": "Débattement",
+  "it": "Escursione sospensione",
+  "rm": "Via da la suspensiun"
+ },
+ "Festhalten: Rumpf in der Luft (F)": {
+  "en": "Hold: body in the air (F)",
+  "fr": "Tenir : châssis en l’air (F)",
+  "it": "Tenere: scocca in aria (F)",
+  "rm": "Tegnair: corp en l’aria (F)"
+ },
+ "Gelände: Fels mit Stufen 10 und 20 cm, Schlamm, Schnee, Gras, Kies und ein Hang von 5 bis 45°. Jeder Boden hat seine eigene Haftung, seinen Rollwiderstand und sein Einsinken.": {
+  "en": "Terrain: rock with steps of 10 and 20 cm, mud, snow, grass, gravel and a slope from 5 to 45°. Every ground has its own grip, rolling resistance and sinking.",
+  "fr": "Terrain : roche avec marches de 10 et 20 cm, boue, neige, herbe, gravier et une pente de 5 à 45°. Chaque sol a sa propre adhérence, sa résistance au roulement et son enfoncement.",
+  "it": "Terreno: roccia con gradini di 10 e 20 cm, fango, neve, erba, ghiaia e un pendio da 5 a 45°. Ogni fondo ha la propria aderenza, resistenza al rotolamento e affondamento.",
+  "rm": "Terren: grip cun stgalims da 10 e 20 cm, lozza, naiv, pastg, gera ed ina spunda da 5 fin 45°. Mintga terren ha sia atgna aderenza, sia resistenza da rudlar e ses sfundrar."
+ },
+ "Gras": {
+  "en": "Grass",
+  "fr": "Herbe",
+  "it": "Erba",
+  "rm": "Erba"
+ },
+ "Grösse und Massen": {
+  "en": "Size and masses",
+  "fr": "Taille et masses",
+  "it": "Dimensioni e masse",
+  "rm": "Grondezza e massas"
+ },
+ "Hang": {
+  "en": "Slope",
+  "fr": "Pente",
+  "it": "Pendio",
+  "rm": "Spunda"
+ },
+ "Hang %d°": {
+  "en": "Slope %d°",
+  "fr": "Pente %d°",
+  "it": "Pendio %d°",
+  "rm": "Spunda %d°"
+ },
+ "Hang (unten)": {
+  "en": "Slope (bottom)",
+  "fr": "Pente (en bas)",
+  "it": "Pendio (in basso)",
+  "rm": "Spunda (giusut)"
+ },
+ "Heck (2WD)": {
+  "en": "Rear (2WD)",
+  "fr": "Propulsion (2WD)",
+  "it": "Posteriore (2WD)",
+  "rm": "Davos (2WD)"
+ },
+ "hinten links": {
+  "en": "rear left",
+  "fr": "arrière gauche",
+  "it": "dietro sinistra",
+  "rm": "davos sanester"
+ },
+ "hinten rechts": {
+  "en": "rear right",
+  "fr": "arrière droite",
+  "it": "dietro destra",
+  "rm": "davos dretg"
+ },
+ "Höchsttempo": {
+  "en": "Top speed",
+  "fr": "Vitesse maximale",
+  "it": "Velocità massima",
+  "rm": "Sveltezza maximala"
+ },
+ "in der Luft": {
+  "en": "in the air",
+  "fr": "en l’air",
+  "it": "in aria",
+  "rm": "en l’aria"
+ },
+ "Je Rad ein Motor (Nabenmotor). Mehr Moment als die Haftung trägt = das Rad dreht durch.": {
+  "en": "One motor per wheel (hub motor). More torque than the grip carries = the wheel spins.",
+  "fr": "Un moteur par roue (moteur-moyeu). Plus de couple que l’adhérence ne supporte = la roue patine.",
+  "it": "Un motore per ruota (motore nel mozzo). Più coppia di quanta l’aderenza regga = la ruota slitta.",
+  "rm": "In motor per roda (motor en il bischun). Dapli moment che l’aderenza tegna = la roda gira a vid."
+ },
+ "Je Rad einzeln": {
+  "en": "Each wheel on its own",
+  "fr": "Roue par roue",
+  "it": "Ruota per ruota",
+  "rm": "Mintga roda per sai"
+ },
+ "Kipp-Reserve %.0f°": {
+  "en": "Tip margin %.0f°",
+  "fr": "Réserve de basculement %.0f°",
+  "it": "Margine di ribaltamento %.0f°",
+  "rm": "Reserva da sturnar %.0f°"
+ },
+ "Körper verschieben gibt es nur bei den Laufrobotern": {
+  "en": "Moving the body is only for the walking robots",
+  "fr": "Déplacer le corps n’existe que pour les robots marcheurs",
+  "it": "Spostare il corpo esiste solo per i robot camminatori",
+  "rm": "Spustar il corp datti mo tar ils robots che van"
+ },
+ "Laborboden": {
+  "en": "Lab floor",
+  "fr": "Sol du labo",
+  "it": "Pavimento del laboratorio",
+  "rm": "Fund dal labor"
+ },
+ "Last je Rad als Balken (Farbe = Schlupf)": {
+  "en": "Load per wheel as bars (colour = slip)",
+  "fr": "Charge par roue en barres (couleur = patinage)",
+  "it": "Carico per ruota come barre (colore = slittamento)",
+  "rm": "Chargia per roda sco travs (colur = slizzar)"
+ },
+ "Leistung %.0f W · Strom ca. %.1f A · %d Räder am Boden": {
+  "en": "Power %.0f W · current approx. %.1f A · %d wheels on the ground",
+  "fr": "Puissance %.0f W · courant env. %.1f A · %d roues au sol",
+  "it": "Potenza %.0f W · corrente ca. %.1f A · %d ruote a terra",
+  "rm": "Prestaziun %.0f W · current ca. %.1f A · %d rodas sin il terren"
+ },
+ "Leistung je Motor": {
+  "en": "Power per motor",
+  "fr": "Puissance par moteur",
+  "it": "Potenza per motore",
+  "rm": "Prestaziun per motor"
+ },
+ "Lenkung": {
+  "en": "Steering",
+  "fr": "Direction",
+  "it": "Sterzo",
+  "rm": "Manischar"
+ },
+ "Lenkung wechseln (N, Schultertasten LB / RB)": {
+  "en": "Change steering (N, shoulder buttons LB / RB)",
+  "fr": "Changer la direction (N, gâchettes LB / RB)",
+  "it": "Cambiare sterzo (N, tasti dorsali LB / RB)",
+  "rm": "Midar il manischar (N, buttuns LB / RB)"
+ },
+ "Lenkung «wie ein Auto» und Heckantrieb (2WD) in einem Schritt": {
+  "en": "Steering «like a car» and rear-wheel drive (2WD) in one step",
+  "fr": "Direction «comme une voiture» et propulsion (2WD) en une fois",
+  "it": "Sterzo «come un’auto» e trazione posteriore (2WD) in un passo",
+  "rm": "Manischar «sco in auto» e tracziun davos (2WD) en in pass"
+ },
+ "Lenkung: %s": {
+  "en": "Steering: %s",
+  "fr": "Direction : %s",
+  "it": "Sterzo: %s",
+  "rm": "Manischar: %s"
+ },
+ "Lenkung: Panzerlenkung dreht an Ort; «wie ein Auto» lenkt mit den Vorderrädern (der Regler «Lenkwinkel» gilt für die Mitte der Achse, das kurveninnere Rad schlägt mehr ein); Allradlenkung fährt auch seitwärts.": {
+  "en": "Steering: skid steering turns on the spot; “like a car” steers with the front wheels (the slider “steering angle” applies to the middle of the axle, the inner wheel turns further); all-wheel steering also drives sideways.",
+  "fr": "Direction : la direction par chenilles tourne sur place ; « comme une voiture » braque les roues avant (le réglage « angle de braquage » vaut pour le milieu de l’essieu, la roue intérieure braque davantage) ; le braquage intégral roule aussi en crabe.",
+  "it": "Sterzo: lo sterzo differenziale gira sul posto; «come un’auto» sterza con le ruote anteriori (il regolatore «angolo di sterzo» vale per il centro dell’assale, la ruota interna sterza di più); lo sterzo integrale va anche di lato.",
+  "rm": "Manischar: sco in tanc sa volva el al lieu; «sco in auto» manischa cun las rodas davant (il regulader «angul da manischar» vala per il mez da l’axa, la roda interna sa volva dapli); cun tut las rodas va el er da la vart."
+ },
+ "Lenkwinkel (Auto)": {
+  "en": "Steering angle (car)",
+  "fr": "Angle de braquage (voiture)",
+  "it": "Angolo di sterzata (auto)",
+  "rm": "Angul da manischar (auto)"
+ },
+ "Masse %.1f kg · Rumpf %.2f × %.2f m · Bodenfreiheit %.0f cm · %d Antriebe": {
+  "en": "Mass %.1f kg · body %.2f × %.2f m · ground clearance %.0f cm · %d drives",
+  "fr": "Masse %.1f kg · châssis %.2f × %.2f m · garde au sol %.0f cm · %d entraînements",
+  "it": "Massa %.1f kg · scocca %.2f × %.2f m · altezza da terra %.0f cm · %d attuatori",
+  "rm": "Massa %.1f kg · corp %.2f × %.2f m · distanza dal terren %.0f cm · %d motors"
+ },
+ "Masse %.1f kg · Schwerpunkt %.0f cm über dem Boden · Strom ca. %.1f A": {
+  "en": "Mass %.1f kg · centre of mass %.0f cm above the ground · current approx. %.1f A",
+  "fr": "Masse %.1f kg · centre de gravité à %.0f cm du sol · courant env. %.1f A",
+  "it": "Massa %.1f kg · baricentro a %.0f cm da terra · corrente ca. %.1f A",
+  "rm": "Massa %.1f kg · center da gravitad %.0f cm sur il terren · current ca. %.1f A"
+ },
+ "Masse des Rumpfs": {
+  "en": "Mass of the body",
+  "fr": "Masse du châssis",
+  "it": "Massa della scocca",
+  "rm": "Massa dal corp"
+ },
+ "Masse je Rad": {
+  "en": "Mass per wheel",
+  "fr": "Masse par roue",
+  "it": "Massa per ruota",
+  "rm": "Massa per roda"
+ },
+ "Masse Kopf mit Mast": {
+  "en": "Mass of head with mast",
+  "fr": "Masse tête avec mât",
+  "it": "Massa testa con palo",
+  "rm": "Massa chau cun pitga"
+ },
+ "Masse, Schwerpunkt und Trägheit aus den Teilen; Haftung und Rollwiderstand je Boden. Mehr Haftung = Reifen mit Profil.": {
+  "en": "Mass, centre of mass and inertia from the parts; grip and rolling resistance per ground. More grip = tyres with tread.",
+  "fr": "Masse, centre de gravité et inertie à partir des pièces ; adhérence et résistance au roulement selon le sol. Plus d’adhérence = pneus à profil.",
+  "it": "Massa, baricentro e inerzia dalle parti; aderenza e resistenza al rotolamento per terreno. Più aderenza = pneumatici con battistrada.",
+  "rm": "Massa, center da gravitad ed inerzia da las parts; aderenza e resistenza da rullar tenor terren. Dapli aderenza = pneus cun profil."
+ },
+ "Mast des Kopfs": {
+  "en": "Mast of the head",
+  "fr": "Mât de la tête",
+  "it": "Palo della testa",
+  "rm": "Pitga dal chau"
+ },
+ "Messen: Die Kipp-Reserve sagt, wie viele Grad bis zum Kippen über die nächste Radkante fehlen (Warnung unter 10°). Dazu Last und Schlupf je Rad, Leistung und Strom – ein Motor, der am Hang hält, zieht Strom.": {
+  "en": "Measuring: the tip reserve tells how many degrees are left until it tips over the nearest wheel edge (warning below 10°). Plus load and slip per wheel, power and current – a motor that holds on a slope draws current.",
+  "fr": "Mesurer : la réserve de basculement indique combien de degrés il reste avant de basculer par-dessus l’arête de roues la plus proche (alerte sous 10°). En plus : charge et patinage par roue, puissance et courant – un moteur qui retient dans la pente consomme du courant.",
+  "it": "Misurare: la riserva di ribaltamento dice quanti gradi mancano al ribaltamento sopra il bordo delle ruote più vicino (avviso sotto 10°). Inoltre carico e slittamento per ruota, potenza e corrente – un motore che tiene sul pendio assorbe corrente.",
+  "rm": "Mesirar: la reserva da derschida di quants grads che mancan fin ch’el dat enturn sur l’ur da rodas il pli datiers (avertiment sut 10°). Latiers chargia e sglischar per roda, prestaziun ed electricitad – in motor che tegna sin la spunda dovra electricitad."
+ },
+ "Mit Heckantrieb ziehen nur die hinteren Räder: im Schlamm und am Hang kommt es weniger weit als mit Allrad.": {
+  "en": "With rear-wheel drive only the rear wheels pull: in mud and on slopes it gets less far than with all-wheel drive.",
+  "fr": "En propulsion seules les roues arrière tirent : dans la boue et en pente il va moins loin qu’en intégrale.",
+  "it": "Con la trazione posteriore tirano solo le ruote dietro: nel fango e in pendio arriva meno lontano che con l’integrale.",
+  "rm": "Cun tracziun davos tiran mo las rodas davos: en la lozza ed en la spunda vegn el main lunsch che cun tut las rodas."
+ },
+ "Mitte links": {
+  "en": "middle left",
+  "fr": "milieu gauche",
+  "it": "centro sinistra",
+  "rm": "amez sanester"
+ },
+ "Mitte rechts": {
+  "en": "middle right",
+  "fr": "milieu droite",
+  "it": "centro destra",
+  "rm": "amez dretg"
+ },
+ "Motoren und Bremsen": {
+  "en": "Motors and brakes",
+  "fr": "Moteurs et freins",
+  "it": "Motori e freni",
+  "rm": "Motors e frains"
+ },
+ "Mover (6 Räder)": {
+  "en": "Mover (6 wheels)",
+  "fr": "Mover (6 roues)",
+  "it": "Mover (6 ruote)",
+  "rm": "Mover (6 rodas)"
+ },
+ "Nach einer Änderung baut das Labor das Fahrzeug neu auf (am gleichen Startplatz).": {
+  "en": "After a change the lab rebuilds the vehicle (at the same starting place).",
+  "fr": "Après une modification, le labo reconstruit le véhicule (à la même place de départ).",
+  "it": "Dopo una modifica il laboratorio ricostruisce il veicolo (allo stesso posto di partenza).",
+  "rm": "Suenter ina midada construescha il labor il vehichel da nov (al medem lieu da partenza)."
+ },
+ "Neigung: nicken %.1f° · rollen %.1f°": {
+  "en": "Tilt: pitch %.1f° · roll %.1f°",
+  "fr": "Inclinaison : tangage %.1f° · roulis %.1f°",
+  "it": "Inclinazione: beccheggio %.1f° · rollio %.1f°",
+  "rm": "Inclinaziun: nicar %.1f° · rullar %.1f°"
+ },
+ "Neu hinstellen (R)": {
+  "en": "Place again (R)",
+  "fr": "Replacer (R)",
+  "it": "Riposizionare (R)",
+  "rm": "Plazzar da nov (R)"
+ },
+ "Ohne Vorderräder (4 von 6)": {
+  "en": "Without front wheels (4 of 6)",
+  "fr": "Sans roues avant (4 sur 6)",
+  "it": "Senza ruote anteriori (4 su 6)",
+  "rm": "Senza rodas davant (4 da 6)"
+ },
+ "Panzerlenkung": {
+  "en": "Skid steering",
+  "fr": "Direction par chenilles (différentielle)",
+  "it": "Sterzo differenziale (cingolato)",
+  "rm": "Manischar sco in tanc"
+ },
+ "Panzerlenkung treibt immer alle Räder an – «Heck (2WD)» gilt bei «wie ein Auto» und bei der Allradlenkung.": {
+  "en": "Skid steering always drives all wheels – “Rear (2WD)” applies to “like a car” and to all-wheel steering.",
+  "fr": "La direction par chenilles entraîne toujours toutes les roues – « Propulsion (2WD) » vaut pour « comme une voiture » et pour le braquage intégral.",
+  "it": "Lo sterzo differenziale aziona sempre tutte le ruote – «Posteriore (2WD)» vale per «come un’auto» e per lo sterzo integrale.",
+  "rm": "Manischar sco in tanc mova adina tut las rodas – «Davos (2WD)» vala per «sco in auto» e per manischar cun tut las rodas."
+ },
+ "Quad (4 Räder)": {
+  "en": "Quad (4 wheels)",
+  "fr": "Quad (4 roues)",
+  "it": "Quad (4 ruote)",
+  "rm": "Quad (4 rodas)"
+ },
+ "Quad: 4 Räder, jedes einzeln gefedert. Mover: 6 Räder an Wippen (wie ein Mars-Rover), er steigt über höhere Stufen. Beide tragen den MoveEye-Kopf auf dem Mast.": {
+  "en": "Quad: 4 wheels, each with its own spring. Mover: 6 wheels on rockers (like a Mars rover), it climbs higher steps. Both carry the MoveEye head on the mast.",
+  "fr": "Quad : 4 roues, chacune avec son propre ressort. Mover : 6 roues sur balanciers (comme un rover martien), il franchit des marches plus hautes. Les deux portent la tête MoveEye sur le mât.",
+  "it": "Quad: 4 ruote, ognuna con la propria molla. Mover: 6 ruote su bilancieri (come un rover marziano), supera gradini più alti. Entrambi portano la testa MoveEye sull’asta.",
+  "rm": "Quad: 4 rodas, mintgina cun sia atgna plima. Mover: 6 rodas vi da balantschas (sco in rover da Mars), el va sur stgalims pli auts. Tuts dus portan il chau MoveEye sin la pitga."
+ },
+ "Quer am Hang": {
+  "en": "Across the slope",
+  "fr": "En travers de la pente",
+  "it": "Di traverso sul pendio",
+  "rm": "Da traviers en la spunda"
+ },
+ "Radgrösse (Durchmesser)": {
+  "en": "Wheel size (diameter)",
+  "fr": "Taille de roue (diamètre)",
+  "it": "Dimensione ruota (diametro)",
+  "rm": "Grondezza da la roda (diameter)"
+ },
+ "Radstand": {
+  "en": "Wheelbase",
+  "fr": "Empattement",
+  "it": "Passo",
+  "rm": "Distanza tranter las axas"
+ },
+ "Reifenhaftung (Profil)": {
+  "en": "Tyre grip (tread)",
+  "fr": "Adhérence des pneus (profil)",
+  "it": "Aderenza pneumatici (battistrada)",
+  "rm": "Aderenza dals pneus (profil)"
+ },
+ "Roboter-Labor: Segment-Roboter, Laufroboter und Fahrzeuge (Quad, Mover) mit echter Physik (nur am PC)": {
+  "en": "Robot lab: segment robot, walking robots and vehicles (Quad, Mover) with real physics (PC only)",
+  "fr": "Labo du robot : robot à segments, robots marcheurs et véhicules (Quad, Mover) avec une vraie physique (PC seulement)",
+  "it": "Laboratorio robot: robot a segmenti, robot camminatori e veicoli (Quad, Mover) con fisica reale (solo PC)",
+  "rm": "Labor dal robot: robot da segments, robots che chaminan e vehichels (Quad, Mover) cun fisica reala (mo al PC)"
+ },
+ "Räder links und rechts verschieden schnell – dreht auch an Ort": {
+  "en": "Left and right wheels at different speeds – also turns on the spot",
+  "fr": "Roues gauches et droites à vitesses différentes – tourne aussi sur place",
+  "it": "Ruote sinistre e destre a velocità diverse – ruota anche sul posto",
+  "rm": "Rodas a sanestra ed a dretga cun differenta sveltezza – sa volva er sin il lieu"
+ },
+ "Schlamm": {
+  "en": "Mud",
+  "fr": "Boue",
+  "it": "Fango",
+  "rm": "Lozza"
+ },
+ "Schlupf %.0f %% · Neigung %.0f° / %.0f° · Leistung %.0f W": {
+  "en": "Slip %.0f %% · tilt %.0f° / %.0f° · power %.0f W",
+  "fr": "Patinage %.0f %% · inclinaison %.0f° / %.0f° · puissance %.0f W",
+  "it": "Slittamento %.0f %% · inclinazione %.0f° / %.0f° · potenza %.0f W",
+  "rm": "Slizzar %.0f %% · inclinaziun %.0f° / %.0f° · prestaziun %.0f W"
+ },
+ "Schlupfregelung (Räder drehen nicht durch)": {
+  "en": "Traction control (wheels do not spin)",
+  "fr": "Antipatinage (les roues ne patinent pas)",
+  "it": "Controllo di trazione (le ruote non slittano)",
+  "rm": "Reglaziun da slizzar (las rodas na giran betg a vid)"
+ },
+ "Schwerpunkt": {
+  "en": "Centre of mass",
+  "fr": "Centre de gravité",
+  "it": "Baricentro",
+  "rm": "Center da gravitad"
+ },
+ "Schwerpunkt %.0f cm über dem Boden, %.0f cm vor der Mitte · Trägheit %.2f / %.2f / %.2f kg·m² (rollen / gieren / nicken)": {
+  "en": "Centre of mass %.0f cm above the ground, %.0f cm ahead of the middle · inertia %.2f / %.2f / %.2f kg·m² (roll / yaw / pitch)",
+  "fr": "Centre de gravité à %.0f cm du sol, %.0f cm devant le milieu · inertie %.2f / %.2f / %.2f kg·m² (roulis / lacet / tangage)",
+  "it": "Baricentro a %.0f cm da terra, %.0f cm davanti al centro · inerzia %.2f / %.2f / %.2f kg·m² (rollio / imbardata / beccheggio)",
+  "rm": "Center da gravitad %.0f cm sur il terren, %.0f cm davant il center · inerzia %.2f / %.2f / %.2f kg·m² (rullar / girar / nicar)"
+ },
+ "Schwerpunkt höher / tiefer": {
+  "en": "Centre of mass higher / lower",
+  "fr": "Centre de gravité plus haut / plus bas",
+  "it": "Baricentro più alto / più basso",
+  "rm": "Center da gravitad pli aut / pli bass"
+ },
+ "Schwerpunkt vor / zurück": {
+  "en": "Centre of mass forward / back",
+  "fr": "Centre de gravité avant / arrière",
+  "it": "Baricentro avanti / indietro",
+  "rm": "Center da gravitad enavant / enavos"
+ },
+ "Seitwärts links": {
+  "en": "Sideways left",
+  "fr": "En crabe à gauche",
+  "it": "Di lato a sinistra",
+  "rm": "Da la vart a sanestra"
+ },
+ "Seitwärts rechts": {
+  "en": "Sideways right",
+  "fr": "En crabe à droite",
+  "it": "Di lato a destra",
+  "rm": "Da la vart a dretga"
+ },
+ "Steigung des Hangs": {
+  "en": "Gradient of the slope",
+  "fr": "Inclinaison de la pente",
+  "it": "Pendenza del pendio",
+  "rm": "Pendenza da la spunda"
+ },
+ "Tempo %.2f m/s (%.1f km/h) · Schlupf %.0f %%": {
+  "en": "Speed %.2f m/s (%.1f km/h) · slip %.0f %%",
+  "fr": "Vitesse %.2f m/s (%.1f km/h) · patinage %.0f %%",
+  "it": "Velocità %.2f m/s (%.1f km/h) · slittamento %.0f %%",
+  "rm": "Sveltezza %.2f m/s (%.1f km/h) · slizzar %.0f %%"
+ },
+ "Untergrund des Hangs": {
+  "en": "Ground of the slope",
+  "fr": "Sol de la pente",
+  "it": "Fondo del pendio",
+  "rm": "Terren da la spunda"
+ },
+ "vorne links": {
+  "en": "front left",
+  "fr": "avant gauche",
+  "it": "davanti sinistra",
+  "rm": "davant sanester"
+ },
+ "vorne rechts": {
+  "en": "front right",
+  "fr": "avant droite",
+  "it": "davanti destra",
+  "rm": "davant dretg"
+ },
+ "W / S vor / zurück · Q / E lenken · A / D seitwärts (Allrad) · Leertaste Stopp · G Fahren · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen": {
+  "en": "W / S forward / back · Q / E steer · A / D sideways (all-wheel) · Space stop · G drive · 1 – 4 view · R place again · P pause · F hold · K camera picture · I info · H panel · Esc close",
+  "fr": "W / S avant / arrière · Q / E braquer · A / D en crabe (intégral) · Espace stop · G rouler · 1 – 4 vue · R replacer · P pause · F tenir · K image caméra · I info · H panneau · Échap fermer",
+  "it": "W / S avanti / indietro · Q / E sterzare · A / D di lato (integrale) · Spazio stop · G guidare · 1 – 4 vista · R riposizionare · P pausa · F tenere · K immagine camera · I info · H pannello · Esc chiudere",
+  "rm": "W / S enavant / enavos · Q / E manischar · A / D da la vart (tut las rodas) · Spazi stop · G ir · 1 – 4 vista · R plazzar da nov · P pausa · F tegnair · K maletg da la camera · I info · H panel · Esc serrar"
+ },
+ "W / S vor / zurück · Q / E lenken · A / D seitwärts (Allrad) · Leertaste Stopp. Klick in die Welt = dorthin fahren.": {
+  "en": "W / S forward / back · Q / E steer · A / D sideways (all-wheel) · Space stop. Click into the world = drive there.",
+  "fr": "W / S avant / arrière · Q / E braquer · A / D en crabe (intégral) · Espace stop. Clic dans le monde = y aller.",
+  "it": "W / S avanti / indietro · Q / E sterzare · A / D di lato (integrale) · Spazio stop. Clic nel mondo = andarci.",
+  "rm": "W / S enavant / enavos · Q / E manischar · A / D da la vart (tut las rodas) · Spazi stop. Clic en il mund = ir là."
+ },
+ "Wie das Fahrzeug lenkt – jederzeit umschalten (auch mit «Nächste Gangart» der Steuerung).": {
+  "en": "How the vehicle steers – switch at any time (also with «Next gait» of the controls).",
+  "fr": "Comment le véhicule braque – changer à tout moment (aussi avec «Allure suivante» des commandes).",
+  "it": "Come sterza il veicolo – cambiare in ogni momento (anche con «Andatura successiva» dei comandi).",
+  "rm": "Co il vehichel manischa – midar adina (er cun «Proxima moda da chaminar» dal manischar)."
+ },
+ "Wie ein Auto (Vorderräder)": {
+  "en": "Like a car (front wheels)",
+  "fr": "Comme une voiture (roues avant)",
+  "it": "Come un’auto (ruote anteriori)",
+  "rm": "Sco in auto (rodas davant)"
+ },
+ "Wie ein Modellauto: vorne lenken, hinten Gas": {
+  "en": "Like a model car: steer at the front, throttle at the rear",
+  "fr": "Comme une voiture RC : direction à l’avant, gaz à l’arrière",
+  "it": "Come un’auto RC: sterzo davanti, gas dietro",
+  "rm": "Sco in auto da model: manischar davant, gas davos"
+ },
+ "ÜBERSCHLAGEN": {
+  "en": "ROLLED OVER",
+  "fr": "RENVERSÉ",
+  "it": "RIBALTATO",
+  "rm": "SURSTURNÀ"
  }
 }

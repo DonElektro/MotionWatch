@@ -48,7 +48,7 @@ const ITEMS := [["werkstatt", "wrench", "Bauen", "Alles zum Selberbauen: 3D, Tei
 		["log", "log", "Protokoll", "die letzten Ereignisse und Fehler – Filter, Kopieren"],
 		["updates", "update", "Updates", ""],                       # Menü-Umbau 4/4 (07.12.2026): only a shortcut «→ System › Updates» (one place for Updates)
 		["theme", "theme", "Hell / Dunkel / Rotlicht", "→ System › Grafik"],   # Menü-Umbau 4/4: the choice is in System › Grafik (like MoveEye «Darstellung»), here the shortcut
-		["roboter", "robot", "Roboter", "Roboter-Labor: Segment-Roboter mit Physik, Gelenken und Posen (nur am PC)"],   # Besitzer 22.11.2026 (roboter_labor.gd; nur im Simulator)
+		["roboter", "robot", "Roboter", "Roboter-Labor: Segment-Roboter, Laufroboter und Fahrzeuge (Quad, Mover) mit echter Physik (nur am PC)"],   # Besitzer 22.11.2026 (roboter_labor.gd; nur im Simulator)
 		["feedback", "chat", "Rückmeldung an den Entwickler", "Fehler, Wünsche, Lob, Fragen – anonym"],
 		["dev", "bug", "Entwickler", "Karte aller Orte, Flugkamera, Prüfstand, Störungen, Spieltest – nur für den Besitzer"],
 		["about", "info", "Über den Simulator", "Version und Status, Geschichte, Entwickler"],

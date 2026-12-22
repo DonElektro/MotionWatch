@@ -1,0 +1,194 @@
+extends RefCounted
+## Roboter-Labor: Fahren der Fahrzeuge (roboter_fahrzeug_modell.gd, Besitzer 21.12.2026 Nr. 46). Gleiche Schnittstelle wie die
+## Bewegung der Laufroboter (roboter_bewegung.gd), damit Labor, Steuerung und Höhle sie ohne Sonderweg brauchen:
+##   cmd = (x seitwärts + links, y vor / zurück, z drehen + links), −1 … 1 - von Tastatur, Controller, Stick oder /control.
+##   «Gangart» = Lenkart (gaenge(): Panzerlenkung · wie ein Auto · Allradlenkung inkl. seitwärts), wählbar wie die Gangart.
+##   Ziel (Klick in die Welt): hinfahren (zuerst hindrehen, wo die Lenkart das kann), auf 0.3 m anhalten.
+## Kein Befehl = die Bremsen halten (ein Fahrzeug rollt nicht von selbst den Hang hinunter).
+
+const MODELL = preload("res://scripts/roboter_fahrzeug_modell.gd")
+const SPEICHER_KEYS := ["gang"]
+
+var m                                  # roboter_fahrzeug_modell.gd
+var ki = null
+var mode := ""                         # "" (steht) | "gang" (fährt)
+var gang := "auto":                    # = Lenkart
+	set(v):
+		gang = v if v in MODELL.LENKARTEN.map(func(x): return x[0]) else "auto"
+		if m != null:
+			m.lenkung = gang
+var gang_now := "auto"
+var cmd := Vector3.ZERO
+var keys := Vector2.ZERO
+var goal = null
+var goal_reached := false
+var plan := ""
+var anpassen := true
+var angepasst := false
+var seq_name := ""
+var ring_lean := 0.0
+var latch_wait := false
+var hoehe := 0.9                       # (Laufroboter-Regler der Leiste: hier ohne Wirkung)
+var ring_hoehe := 0.0
+var ring_methode := ""
+var spur_rollen := 0.0
+var stuetz_fuesse := 0
+var tempo: float:                      # «Tempo» der Leiste = Höchsttempo des Fahrzeugs (m/s)
+	get:
+		return float(m.p["tempo_max"]) if m != null else 1.0
+	set(v):
+		if m != null:
+			m.set_param("tempo_max", v)
+
+
+func gaenge() -> Array:
+	return MODELL.LENKARTEN
+
+
+func posen() -> Array:
+	return []
+
+
+func ablaeufe() -> Array:
+	return []
+
+
+func werte() -> Dictionary:
+	return {"gang": gang}
+
+
+func laden(d: Dictionary) -> void:
+	if d.has("gang"):
+		gang = str(d["gang"])
+
+
+func pose(_name: String) -> Dictionary:
+	return {}
+
+
+func apply(_d: Dictionary) -> void:
+	pass
+
+
+func start_gang(g: String) -> void:
+	gang = g
+	gang_now = gang
+	mode = "gang"
+
+
+func stop() -> void:
+	mode = ""
+	cmd = Vector3.ZERO
+	goal = null
+	goal_reached = false
+	plan = ""
+
+
+func set_goal(p: Vector3) -> void:
+	goal = p
+	goal_reached = false
+	mode = "gang"
+
+
+func start_ring() -> void:
+	pass
+
+
+func start_ablauf(_name: String) -> void:
+	pass
+
+
+func start_oeffnen(_to := "gerade") -> void:
+	pass
+
+
+func latch_restore() -> void:
+	pass
+
+
+func ring_state() -> Dictionary:
+	return {}
+
+
+func ring_height_max() -> float:
+	return 0.0
+
+
+func spur_gehen() -> float:
+	return float(m.p["spur"]) if m != null else 0.7
+
+
+func set_spur_gehen(_v: float) -> void:
+	pass
+
+
+func _ziel_befehl() -> Vector3:
+	"""zum Ziel: Richtung im Rumpf, dann vorwärts mit Lenkung (Panzer / Allrad: grosse Winkel zuerst an Ort drehen)"""
+	var xf: Transform3D = m.body_xf()
+	var d: Vector3 = (goal as Vector3) - xf.origin
+	d.y = 0.0
+	var dist := d.length()
+	if dist < 0.3:
+		goal_reached = true
+		plan = "angekommen"
+		return Vector3.ZERO
+	var fw: Vector3 = xf.basis.x
+	fw.y = 0.0
+	var a := fw.normalized().signed_angle_to(d.normalized(), Vector3.UP)   # + = links
+	var vor := clampf(dist, 0.35, 1.0)
+	if gang != "auto" and absf(a) > 0.6:
+		plan = "drehen"
+		return Vector3(0, 0, clampf(a * 1.2, -1.0, 1.0))
+	plan = "kurve"
+	return Vector3(0, vor * clampf(1.2 - absf(a), 0.3, 1.0), clampf(a * 2.0, -1.0, 1.0))
+
+
+func step(_dt: float) -> void:
+	if m == null or not m.built_ok:
+		return
+	m.lenkung = gang
+	var c := cmd
+	if goal != null and c == Vector3.ZERO and not goal_reached:
+		c = _ziel_befehl()
+	var fahrt := c.length() > 0.02
+	if fahrt:
+		mode = "gang"
+	gang_now = gang
+	m.bremsen = not fahrt
+	var vmax := float(m.p["tempo_max"])
+	var vx := c.y * vmax
+	var vz := -c.x * vmax if gang == "allrad" else 0.0
+	var wz := 0.0
+	var spur := float(m.p["spur"])
+	var rs := float(m.p["radstand"])
+	match gang:
+		"panzer":
+			wz = c.z * vmax / (spur * 0.5) * 0.7
+		"auto":
+			wz = vx * c.z / maxf(float(m.wende_radius()), 0.1)    # voller Einschlag = Wendekreis des Modells (Ackermann)
+		_:
+			wz = c.z * vmax / Vector2(rs * 0.5, spur * 0.5).length() * 0.8
+	m.befehl = Vector3(vx, vz, wz)
+
+
+class KiAus:
+	## Fahrzeuge haben keine Gang-KI: dieselben Aufrufe wie roboter_ki_gang.gd, ohne Wirkung
+	var lernen = null
+
+	func setze_befehl(_c: Vector3) -> void:
+		pass
+
+	func step(_dt: float) -> void:
+		pass
+
+	func vorne_neigen() -> void:
+		pass
+
+	func info() -> Dictionary:
+		return {"aus": true}
+
+	func auffrischen() -> void:
+		pass
+
+	func steuern(_d: Dictionary) -> void:
+		pass

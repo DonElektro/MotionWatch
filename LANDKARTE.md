@@ -5252,6 +5252,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `release_skript_test.py` – Test für werkzeuge/release.py (Veröffentlichen nur über das Release-Skript, Besitzer 09.12.2026 17:30) – ohne Netz.
 - `roboter23_test.gd` – Test «Roboter-Labor, 3 und 2 Segmente» (Besitzer 28.11.2026 14:40): 6 bzw. 4 Beine, gleiche Masse wie der 8er. Ohne Bild.
 - `roboter4_test.gd` – Test «Roboter-Labor, 4 Segmente» (Besitzer 22.11.2026 21:33): die zweite Variante neben der mit 8 Segmenten. Ohne Bild.
+- `roboter_fahrzeug_bilder.gd` – Bilder der Fahrzeuge im Roboter-Labor (Quad, Mover; Besitzer 21.12.2026 Nr. 46) und Rechenzeit je Bild - mit Bild (Xvfb), nur
+- `roboter_fahrzeug_hoehle_test.gd` – Test «Fahrzeuge aus der Höhle hinaus» (Besitzer 21.12.2026 Nr. 46): Quad und Mover fahren in der geheimen Höhle im Bergtal
+- `roboter_fahrzeug_test.gd` – Test «Roboter-Labor, Fahrzeuge» (Besitzer 21.12.2026 Nr. 46): Quad (4 Räder, Einzelradfederung) und Mover als Modell
 - `roboter_feedback_test.gd` – Test «Feedback im Roboter-Labor» (Besitzer 29.11.2026, roboter_feedback.gd): die eigene Labor-Seite (labor.tscn) mit dem
 - `roboter_ki_gang_basis.gd` – Gemeinsamer Teil der Tests «Gang-KI» im Roboter-Labor (roboter_ki_gang.gd: Stufe 1 Sehen + Stufe 2 Setzen). Ohne Bild.
 - `roboter_ki_gang_strecken_test.gd` – Test «Gang-KI» – der 8er auf Rampe 15° und Kies (gemeinsamer Teil: roboter_ki_gang_basis.gd, dort die ganze Liste). Ohne Bild.
@@ -5671,6 +5674,11 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `replay.gd` – Alarm-Rückblick in 3D (3D-3.44): MoveEye sends what its camera saw around an alarm - where its head looked and where in
 - `roboter_anzeige.gd` – Roboter-Labor: Physik-Anzeigen in der 3D-Welt (Besitzer 22.11.2026)
 - `roboter_bewegung.gd` – Roboter-Labor: Bewegungen des Segment-Roboters (roboter_modell.gd) - Bein-Rechnung (inverse Kinematik), fertige Posen.
+- `roboter_fahrzeug_anzeige.gd` – Roboter-Labor, Fahrzeuge: Anzeigen in der 3D-Welt (Besitzer 21.12.2026 Nr. 46) - gleiche Schnittstelle wie roboter_anzeige.gd
+- `roboter_fahrzeug_bewegung.gd` – Roboter-Labor: Fahren der Fahrzeuge (roboter_fahrzeug_modell.gd, Besitzer 21.12.2026 Nr. 46). Gleiche Schnittstelle wie die
+- `roboter_fahrzeug_gelaende.gd` – Roboter-Labor: Gelände für die Fahrzeuge (Besitzer 21.12.2026 Nr. 46: «Schlamm, Schnee, Fels, Hang», Hang mit einstellbarer
+- `roboter_fahrzeug_modell.gd` – Roboter-Labor: Fahrzeuge mit Rädern (Besitzer 21.12.2026, Nr. 46): «Quad» (4 Räder, jedes Rad einzeln an einer Schwinge mit
+- `roboter_fahrzeug_seiten.gd` – Roboter-Labor: das Bedienfeld der Fahrzeuge (Quad, Mover; Besitzer 21.12.2026 Nr. 46). Gleiche Reiter und aufklappbare
 - `roboter_feedback.gd` – «Feedback» im Roboter-Labor im Browser (Besitzer, Fragebogen 29.11.2026 00:25): Art Fehler / Wunsch / Lob / Frage,
 - `roboter_gelaende.gd` – Roboter-Labor: der Boden mit Raster und die Prüfstrecken (Besitzer 22.11.2026: Rampe, Stufe, Kies, Graben).
 - `roboter_ki_gang.gd` – Roboter-Labor: Gang-KI Stufe 1 «Sehen» + Stufe 2 «Setzen» (Besitzer 28.11.2026 14:36; Schnittstelle mit Helfer B:
