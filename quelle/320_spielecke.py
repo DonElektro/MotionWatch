@@ -10,7 +10,7 @@
 # The phones join with a QR code (a room key in the address, no password); the room closes by itself after some hours.
 PARTY = {"key": "", "until": 0.0, "game": "lobby", "seq": 0, "players": {}, "host": "", "g": {}, "tools": {}}
 PARTY_COND = threading.Condition()
-GAMES_PKG = {"version": "GS-1.26", "file": "games/MotionWatch_Spiele.zip", "size": 16065113, "sha256": "3f2cf59bf12afb6c5267dba83da11689825f0662fe54e1e6f09307ba30e485e4"}
+GAMES_PKG = {"version": "GS-1.26", "file": "games/MotionWatch_Spiele.zip", "size": 16065191, "sha256": "6dbc3f4ababb6024a77da8d49e6b7bc5202e1eef2fc2bab56d29e40e7c5be1d3"}
 GAMES_DL = {"running": False, "msg": "", "got": 0}
 
 QUIZ = [("Wie heisst der höchste Berg der Schweiz?", "Dufourspitze (4634 m)"), ("Wie viele Kantone hat die Schweiz?", "26"),
