@@ -5172,6 +5172,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_kette_test.gd` – «Die Karte des Grossvaters»: Kapitel um Kapitel (22.11.2026), mit der echten Welt, ohne Bild:
 - `kit_maggie_frei_test.gd` – Test «Kapitel: jederzeit Maggie steuern» (Besitzer 29.11.2026, 11:51), Kapitel 2, echte Welt, ohne Bild:
 - `kit_sicht_test.gd` – Sichtmodus im Spiel «Die Karte des Grossvaters» (30.11.2026, Besitzer: «ab dem Spalt in der Kammer bleibt alles grün»):
+- `kit_spielpruefung_k6_test.gd` – Funde der Spielprüfung vom 22.12.2026, Kapitel 6 «Das versteckte Tal» – der leuchtende Punkt führt den Weg entlang:
+- `kit_spielpruefung_test.gd` – Funde der Spielprüfung vom 22.12.2026 («Die Karte des Grossvaters», Kapitel 1, 2, 3 und 5) – je Fund eine Prüfung, die vorher
+- `kit_stand_test.gd` – Fortschritt der 6 Kapitel von «Die Karte des Grossvaters» (kit_stand.gd, Spielprüfung 22.12.2026, Fund P1):
 - `kit_weg_test.gd` – Erreichbarkeit des ganzen Parcours (Grossvater-Neubau, Besitzer 21.11.2026: in Szene 6 kam er nicht zum Brückenkopf - ein
 - `klang_alt_export.gd` – Die alten, im Code erzeugten Trailer-Klänge (trailer_ton.gd synth) als WAV-Dateien – für werkzeuge/klang_bauen.py
 - `klang_bauen.py` – Trailer-Klänge bauen (Besitzer 01.11.2026: «Musik und Geräusche im Trailer klingen furchtbar»).
@@ -5197,6 +5200,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `maggie_modell.py` – Maggie (Jack Russell) aus dem freien Hundemodell «ShibaInu» von Quaternius bauen (Simulator, Grafik ab «mittel»).
 - `maggie_spiel_bilder.gd` – Bilder «Maggie und der Bergkristall» wie das erste Spiel (Besitzer 29.11.2026): Region Herbst, schlanker Bildschirm,
 - `maggie_spiel_test.gd` – Test «Maggie und der Bergkristall wie das erste Spiel» (Besitzer 29.11.2026, 13:24; maggie_spiel.gd), echte Welt, ohne Bild:
+- `maggie_zaun_test.gd` – «Maggie und der Bergkristall», Einstieg (Spielprüfung 22.12.2026, Fund M1): zwischen dem Start bei der Alp Tschuggen und
 - `werkzeuge/markier_karte/` (Ordner)
 - `markier_karte_test.py` – Test «📍 Markier-Karte» (MoveEye Teil 639zzzzm) – ohne echte Kamera:
 - `mehrstil_test.py` – Test «Mehr-Stil» (Teil 639zzzg): Zeilen statt Karten, eine Unterseite pro Thema, richtige Zustände.
@@ -5595,6 +5599,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `kit_regie.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): die Kamera-Regie. Baut auf der Kamera-Mathematik der Trailer-Bühne
 - `kit_schlucht.gd` – Abenteuer-Kit (Besitzer 21.11.2026, «Beides» – 1): eine eigene, von Hand gebaute Schlucht für Kapitel 2 – ein lokales
 - `kit_spaet.gd` – Abenteuer-Kit: läuft nach den Figuren (process_priority 95) – Höhe, Wände, Aktionen, Kamera, Bildschirm (kit_abenteuer.gd spaet()).
+- `kit_stand.gd` – Fortschritt von «Die Karte des Grossvaters» im neuen Modus (6 Kapitel, kit_abenteuer.gd) – Spielprüfung 22.12.2026, Fund P1:
 - `kitrain.gd` – «KI trainieren» (3D-4.x, Wunsch des Besitzers): ein Knopf in der Karte «Testen» → «Trainingsbilder für eine eigene KI».
 - `klang.gd` – Spielton (Besitzer 01.11.2026, Paket «Ton in den Spielen»): echte Geräusche, kurze Musik-Momente, Spannung, Überraschung,
 - `kleidung.gd` – «Kleidung nach Jahreszeit» (Zweig real-kleidung, 31.10.2026, Entscheid des Besitzers): EINE Stelle, die sagt, was die Menschen

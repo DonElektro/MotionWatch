@@ -68,7 +68,8 @@ var _nass_alt := 0
 var _skizze_hilfe := false
 var _uhr_ziel := -1.0
 var _sitzt_t := -1.0
-var _riss_meldung := {}
+var _riss_meldung := {}                # text -> kit.uhr when it was said last
+const SPERRE_WIEDER_S := 6.0
 var _luft_vorher := false
 
 
@@ -585,6 +586,54 @@ func schritt_start(st: Dictionary) -> void:
 	_riss_meldung = {}
 	if str(st.get("bis", "")) == "aktion:skizze":
 		_skizze_hilfe = false
+	_wegweisung(st)
+
+
+const UEBER_ABSTAND := 6.0             # m: so dicht stehen die Zwischenziele auf einem Band (der Punkt ist immer nah)
+
+
+func _wegweisung(st: Dictionary) -> void:
+	"""22.12.2026 (Spielprüfung Z1 / Z2): the marker and the compass lead along the way instead of pointing at the end goal
+	through the wall. «weg_schlucht» [s from, s to] = the points of kit_k6_gelaende.WEG_SCHLUCHT between them (the ledge
+	beside the first fall, the ledge to the curtain, the gully), filled up to one every UEBER_ABSTAND m; «weg_bruch» = the
+	edge of the broken band, then the far side; «punkt_schlucht» [s, q] = the place of a goal without one (the gap, where
+	Maggie fetches the board). kit_abenteuer.gd does the rest (schritt «ueber» [x, z, r, height] / «punkt»)."""
+	var U: Array = []
+	if st.has("weg_schlucht"):
+		var von := float(st["weg_schlucht"][0])
+		var bis := float(st["weg_schlucht"][1])
+		var W: Array = G.WEG_SCHLUCHT
+		for i in range(W.size() - 1):                       # each piece of the way, cut to [von, bis] along s
+			var p0 := Vector2(float(W[i][0]), float(W[i][1]))
+			var p1 := Vector2(float(W[i + 1][0]), float(W[i + 1][1]))
+			if p1.x < von or p0.x > bis:
+				continue
+			var ds := p1.x - p0.x
+			var a := p0 if ds <= 0.001 else p0.lerp(p1, clampf((von - p0.x) / ds, 0.0, 1.0))
+			var b := p1 if ds <= 0.001 else p0.lerp(p1, clampf((bis - p0.x) / ds, 0.0, 1.0))
+			if U.is_empty():
+				U.append(a)
+			var n := maxi(1, int(ceil(a.distance_to(b) / UEBER_ABSTAND)))
+			for j in range(1, n + 1):
+				var z: Vector2 = a.lerp(b, float(j) / float(n))
+				if z.distance_to(U[U.size() - 1]) > 0.3:
+					U.append(z)
+		for i in range(U.size()):
+			var t: Vector2 = _gs((U[i] as Vector2).x, (U[i] as Vector2).y)
+			U[i] = [t.x, t.y, 1.5, 1.2]
+	elif bool(st.get("weg_bruch", false)):
+		var B: Dictionary = daten.BRUCH
+		var vorher: Vector2 = (B["c"] as Vector2) - (B["richtung"] as Vector2) * (float(B["halb"]) + 0.9)
+		var drueben: Vector2 = (B["c"] as Vector2) + (B["richtung"] as Vector2) * (float(B["halb"]) + 1.1)
+		U = [[vorher.x, vorher.y, 1.1, 1.2], [drueben.x, drueben.y, 1.2, 1.2]]
+	if st.has("punkt_schlucht"):
+		var pk: Vector2 = _gs(float(st["punkt_schlucht"][0]), float(st["punkt_schlucht"][1]))
+		st["punkt"] = [pk.x, pk.y]
+	if not U.is_empty():
+		st["ueber"] = U
+		st["_ueber_i"] = 0
+	if not U.is_empty() or st.has("punkt"):
+		kit._ueber_ziel()
 
 
 func ziel():
@@ -794,8 +843,8 @@ func _sperren(ein: Dictionary) -> Dictionary:
 			_nass("Brrr! Da ist der Vorhang dick. Klatschnass – zurück.")
 			return ein
 	if stop != "":
-		if not bool(_riss_meldung.get(stop, false)):
-			_riss_meldung[stop] = true
+		if kit.uhr - float(_riss_meldung.get(stop, -100.0)) > SPERRE_WIEDER_S:   # 22.12.2026: again while one keeps pushing (it came
+			_riss_meldung[stop] = kit.uhr                                         # only once, then it was a silent invisible wall)
 			kit.sag(kit.tx(stop), "blinki")
 		kit.figur.a.position.x = _ok_pos.x
 		kit.figur.a.position.z = _ok_pos.z

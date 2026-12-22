@@ -65,7 +65,10 @@ const AKTIONEN := [
 	{"id": "skischuh_nehmen", "art": "fund", "s": 1.1, "q": -1.2, "r": 1.1, "ding": "skischuh", "ebene": "dach"},
 	{"id": "maeusenest_nehmen", "art": "fund", "s": -1.3, "q": 1.6, "r": 1.1, "ding": "maeusenest", "ebene": "dach"},
 	{"id": "moveeye", "art": "moveeye", "tal": [44.5, -5.2], "r": 1.8},
-	{"id": "maggie_such", "art": "maggie_such", "s": 0.5, "q": 4.6, "r": 2.2, "ding": "kartenecke", "ziel": [0.5, 6.3]},
+	# «Maggie, such!» (22.12.2026): only from scene 8 on and only outside (q > 4.45 = beyond the wall of the hut) - it
+	# went off in the parlour through the wall, the corner of the map was found before the map, scene 8 fell away
+	{"id": "maggie_such", "art": "maggie_such", "s": 0.5, "q": 5.4, "r": 2.2, "ding": "kartenecke", "ziel": [0.5, 6.3],
+		"ab_szene": "s08_holzstapel", "zone": [-3.0, 4.0, 4.45, 9.0]},
 ]
 
 # ceilings for the camera (kit_regie.gd): inside the hut it stays under the ceiling of the floor the figure is on
@@ -121,7 +124,8 @@ const SZENEN := [
 		{"checkpoint": "stube"},
 		{"sag": "Der {bezug} hat erzählt, auf dem Dachboden liege noch etwas von ihm.", "wer": "figur"}]},
 	{"id": "s03_dachboden", "titel": "Der Dachboden", "start": [-1.0, 1.0], "schritte": [
-		{"ziel": "Steig die Leiter auf den Dachboden", "bis": "aktion:dach_hoch_oben",
+		{"ziel": "Steig die Leiter auf den Dachboden", "bis": "aktion:dach_hoch_oben", "punkt": [-0.15, 3.6],
+			"sprung": {"ebene": "dach", "ort": [0.9, 1.6]},
 			"hinweise": [[12.0, "Die Leiter steht hinten rechts, neben dem Ofen.", "blinki"]]},
 		{"checkpoint": "dach"},
 		{"sag": "Stockdunkel hier oben.", "wer": "figur"},

@@ -27,6 +27,7 @@ var _decks: Array = []               # what we added to bt.decks
 var _wf: Array = []                  # waterfall materials (time)
 var _glanz: Array = []               # [node, base y] of finds
 var schlucht = null                  # kit_schlucht.gd: the own gorge (its ground wins over bergtal.H)
+var ab_szene := Callable()            # kit_abenteuer.gd: (scene id) -> bool, has the story reached this scene («ab_szene»)
 var _bedingung := Callable()          # Kapitel 6: (action) -> bool, may it be offered now (kit_k6.gd)
 var boden = null                     # Kapitel 6: an own ground (k6_boden.gd - the hidden valley, daten.BODEN), wins over bergtal.H
 var _nur_ir: Array = []              # things only seen with the IR light
@@ -873,6 +874,13 @@ func aktion_bei(w: Vector3, nur_offen := true) -> Dictionary:
 			continue                                       # Kapitel 6: an action of the chapter that is done once
 		if (a["d"] as Dictionary).has("bedingung") and _bedingung.is_valid() and not bool(_bedingung.call(a)):
 			continue                                       # Kapitel 6: only when the story is there (the chapter module says)
+		if (a["d"] as Dictionary).has("ab_szene") and ab_szene.is_valid() and not bool(ab_szene.call(str(a["d"]["ab_szene"]))):
+			continue                                       # Kapitel 1 (22.12.2026): «Maggie, such!» only when the story is there
+		if (a["d"] as Dictionary).has("zone"):               # … and only standing in [s0, s1, q0, q1] (outside, not through the wall)
+			var zn: Array = a["d"]["zone"]
+			var vs: Vector2 = sq(v)
+			if vs.x < float(zn[0]) or vs.x > float(zn[1]) or vs.y < float(zn[2]) or vs.y > float(zn[3]):
+				continue
 		if (a["d"] as Dictionary).has("ebene") and not bool(ebene_an.get(str(a["d"]["ebene"]), false)):
 			continue                                       # Kapitel 1: an action of the attic only up there
 		if str(a["art"]) == "leiter" and bool(ebene_an.get("dach", false)) and str(a["d"].get("ding", "")) == "dachleiter":

@@ -224,7 +224,7 @@ const SZENEN := [
 			{"t": 0.6, "k": "sag", "wer": "erzaehler", "text": "Wo der Bach zum ersten Mal fällt."},
 			{"t": 3.5, "k": "sag", "wer": "maggie", "text": "Wuff!"}]},
 		{"musik": "spannung"},
-		{"ziel": "Balanciere über den Baumstamm", "bis": "ort:43.4,2.4,1.6"},
+		{"ziel": "Balanciere über den Baumstamm", "bis": "ort:43.4,2.4,1.6", "ueber": [[39.4, 2.4, 1.3]]},
 		{"checkpoint": "wand"},
 		{"ziel": "Klettere über den Absatz und die Leiter hoch", "bis": "ort:45.6,-4.6,1.8"},
 		{"checkpoint": "oben"},

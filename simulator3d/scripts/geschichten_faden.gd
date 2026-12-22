@@ -32,6 +32,7 @@ extends Node
 
 const T = preload("res://scripts/i18n.gd")
 const SS = preload("res://scripts/spielstand.gd")
+const KStand = preload("res://scripts/kit_stand.gd")       # 22.12.2026: die Karte im neuen Modus (6 Kapitel) zählt auch
 
 const MAGGIE_SAVE := "user://maggie/spielstand.json"     # (= maggie_story.gd SAVE_FILE)
 const KAPELLE := Vector2(-832, 512)                       # Bergkapelle (= maggie_welt.gd CHAPEL, Tal-Koordinaten)
@@ -103,11 +104,12 @@ static func _P(main) -> Dictionary:
 
 static func karte_begonnen(main) -> bool:
 	var p := _P(main)
-	return not (p.get("runs", []) as Array).is_empty() or int(p.get("chapter", 1)) > 1 or bool(p.get("finale", false))
+	return not (p.get("runs", []) as Array).is_empty() or int(p.get("chapter", 1)) > 1 or bool(p.get("finale", false)) or KStand.begonnen()
 
 
 static func karte_fertig(main) -> bool:
-	return bool(_P(main).get("finale", false))
+	"""the old flow's finale - or all six chapters of the new mode (22.12.2026: the badge could not be reached with them)"""
+	return bool(_P(main).get("finale", false)) or KStand.alle_fertig()
 
 
 static func info(main) -> Dictionary:

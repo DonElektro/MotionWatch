@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.120.0
+3.120.0: Geschichten: Schwierige Stellen sind behoben (Baumstamm, Gipfel am Handy, Zaun bei Maggie), der leuchtende Punkt zeigt den Weg besser, und «Weiterspielen» merkt sich die 6 Kapitel.
+So testest du: Geschichten → «Die Karte des Grossvaters» → Kapitel 2 starten und eine Weile spielen → Spiel verlassen → Karte zeigt das Kapitel → «Weiterspielen» setzt am Anfang des letzten Abschnitts fort.
+
 NEU IN 3.119.0
 3.119.0: Roboter-Labor: neue Fahrzeuge mit Rädern und echter Fahrdynamik – «Quad» (4 Räder, jedes einzeln gefedert) und «Mover» (6 Räder an Wippen wie ein Mars-Rover), beide mit dem MoveEye-Kopf auf dem Mast. Lenkung wählbar (Panzerlenkung, wie ein Auto, Allradlenkung auch seitwärts), Antrieb Allrad oder nur Heck wie bei einem Modellauto. Eigenes Gelände: Fels mit Stufen, Schlamm, Schnee, Gras, Kies und ein Hang von 5 bis 45°. Alles über Regler, Anzeigen für Kipp-Reserve, Last und Schlupf je Rad, Leistung und Strom. Beide fahren auch aus der geheimen Höhle hinaus. Dazu «Folge mir» (mit MoveEye ab 5.20.0): Der Mover der Szenen meldet Lage, Neigung, Hindernisse und Last und fährt deiner Spur nach; neu «Last auf dem Mover» und «Motor des Movers».
 So testest du: am PC Mehr → Roboter → Modell «Quad (4 Räder)» wählen → mit W / S und Q / E fahren → Welt → Gelände → «Hang (unten)», hochfahren und loslassen – es bleibt stehen → Steigung auf 40° – es kommt nicht mehr hoch.
