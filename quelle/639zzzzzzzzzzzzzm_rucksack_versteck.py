@@ -4,7 +4,8 @@
 #@   fester Text), geheimer Text mit Passwort; dazu «🔑 Geheimen Text lesen» (/tausch/geheim) für die Familie. Wird von werkzeuge/bauen.py mit den anderen Teilen zusammengesetzt.
 #@ Thema: rucksack, programm
 #@ Einstieg: _639zzzzzzzzzzzzzm_routes() (ROUTE_HOOKS: /tausch/versteck, /tausch/geheim, /api/versteck (POST)), _ra_639zzzzzzzzzzzzzm() (ROLE_HOOKS),
-#@   _pf_639zzzzzzzzzzzzzm() (PAGE_FILTERS: Zeile im Rucksack), VK_CORE_JS (window.VK: lesen / verstecken), VK_SECRET_JS (window.VKS: geheimer Text), vk_relay()
+#@   _pf_639zzzzzzzzzzzzzm() (PAGE_FILTERS: Zeile im Rucksack), VK_CORE_JS (window.VK: lesen / verstecken), VK_SECRET_JS (window.VKS: geheimer Text), vk_relay(),
+#@   vk_topic() (die vier Push-Themen aus 635d, nur lesen), VK_CSS (Aussehen nach der Vorlage)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/versteck_test.py, werkzeuge/schliessen_test.py, vk_selftest
@@ -12,6 +13,11 @@
 #@   nichts; nur Administrator; Ort auf der Karte, kopierte Nachricht einfügen, selbst senden (Ort: Karte, MoveEye-Gerät, Handy nur mit https)
 #@   · Besitzer 22.12.2026 17:17 (Codewort): eigene Knöpfe (ein Tipp sendet, ohne Nachfrage), freier Text mit Vorschau, Antwort 2 Min. abwarten,
 #@   Akkustand / eigene feste Texte als Antwort, geheimer Text (Passwort nur im Browser), Lese-Seite für die Familie ohne Kanal und Orte
+#@   · Besitzer 22.12.2026 22:03 (Codewort, freigegebene Vorlage): fünf Kanäle oben (Mein Kanal, Alarm, Info, Gerät, Claude), der gewählte
+#@   leuchtet blau; Knöpfe und Gruppen Senden / Lesen / Einrichten nur bei «Mein Kanal»; Mehr / Weniger zeigen; einzelne Nachrichten
+#@   ausblenden statt löschen; Karte unter ihrer Nachricht, nur eine offen; Aussehen folgt dem Stil Klassisch / Apple – unten wörtlich
+#@   · Besitzer 22.12.2026 23:05 (Codewort): auch die Lese-Seite /tausch/geheim im gleichen Aussehen; Statuszeile, graue Zusatzzeilen und
+#@   «Weniger zeigen» nur am Listenende bleiben so
 # ----------------------------------------------------------------------------
 # Format (genau wie der Kurzbefehl des Besitzers): (Breite + geheime Zahl A) × 10000 und (Länge + geheime Zahl B) × 10000, je gerundet,
 #   zusammen 12 Ziffern; jede Ziffer 4 Bit; 0 = U+200B, 1 = U+200C; die 48 Zeichen stehen mitten in einem gewöhnlichen Satz.
@@ -35,6 +41,18 @@
 # Weiterleitung sicher: nur https, Port 443, nur ntfy-Server (push_url_is_ntfy), jede Adresse des Namens muss öffentlich sein,
 #   verbunden wird mit genau der geprüften Adresse (kein DNS-Wechsel dazwischen), keine Umleitungen, höchstens VK_MAX Bytes.
 # Fremde Nachrichten sind fremde Eingabe: nur textContent.
+# Umbau nach der Vorlage (Besitzer 22.12.2026, wörtlich, gekürzt):
+#   21:49 «dass alle alten Nachrichten zu sehen sind … Es geht aber keine Tasten, um das Ganze zuschliessen … auch die anderen vier Konten»
+#   21:53 «dass ich von den anderen vier Kanälen nur eine einfache Ansicht brauche … auf dem Handy gut und übersichtlicher aussieht.
+#          Gegebenenfalls halt noch Gruppen machen die dann zusätzlich zugeklappt werden können»
+#   21:55 «alle löschen das brauch ich nicht. Ich will nur einzelne Nachrichten ausblenden lassen können. … Wo bist du und Akku nur wenn mein
+#          Kanal angewählt ist» · 21:57 «den jeweiligen Kanal, den ich angewählt. Habe blau leuchten im Stil vom Rest»
+#   21:58 «Mache es so wie dein Apple Stil» · 22:00 «auf mein kanal auch noch Bilder von der Karte» · 22:02 «wirklich so umgesetzt … wie ich
+#          es jetzt hier gesehen habe. Natürlich darf farbliche Nuancen noch an den Stil vom Rest angepasst werden» · 22:03 Codewort
+# Die vier Push-Themen (635d): der Browser nennt nur alarm / info / geraet / claude, MoveEye kennt den Namen und holt die Texte mit denselben
+#   Prüfungen (vk_request); der Name steht nie in Seite, Antwort oder Protokoll. Nur lesen, gesendet wird dort nie.
+# Ausblenden: nur in MoveEye und nur in diesem Browser («versteck-ausgeblendet»: je Kanal höchstens 300 Kennungen mit Zeitpunkt; was der
+#   Server nicht mehr hat, fällt nach 7 Tagen weg). Der ntfy-Server erfährt nichts, 6 Sekunden «Rückgängig».
 # ----------------------------------------------------------------------------
 import http.client as _vk_http
 import ipaddress as _vk_ipaddress
@@ -169,9 +187,22 @@ def vk_messages(raw):
     return out[:VK_SHOW]
 
 
+def vk_topic(cat):
+    """(server, topic) of one of the four push topics of MoveEye (635d) or VkError; the name stays here: not in the answer, not in the log"""
+    if cat not in NT_CATS:
+        raise VkError("invalid value")
+    if ntfy_base() is None or not (CFG.get("notify_type") == "ntfy" or push_url_is_ntfy(str(CFG.get("notify_url") or ""))):
+        raise VkError("Push messages over ntfy are not set up.")
+    if not ntfy_topics_active():
+        raise VkError("The push topics are switched off (Protection → Push messages).")
+    return ntfy_base()[0], ntfy_topic_name(cat)
+
+
 def vk_relay(d):
-    """{"action": "poll" | "send", "server", "topic", "text", "since" (seconds, only newer ones)} -> the answer for the page"""
+    """{"action": "topic", "k": "alarm" | "info" | "geraet" | "claude"} -> the messages of a push topic (only reading), or {"action": "poll" | "send", "server", "topic", "text", "since" (seconds, only newer ones)} -> the answer for the page"""
     a = d.get("action")
+    if a == "topic":                                         # (the page only knows «alarm» / «info» / «geraet» / «claude»)
+        return {"ok": True, "messages": vk_messages(vk_request(*vk_topic(d.get("k"))))}
     if a == "poll":
         n = d.get("since")
         n = n if isinstance(n, int) and not isinstance(n, bool) and 0 < n < 1 << 40 else 0
@@ -417,6 +448,50 @@ VK_CORE_JS = r"""
 })(typeof window !== "undefined" ? window : globalThis);
 """
 
+# the look of the approved draft (owner 22.12.2026 22:02): sizes and distances from it; colours «Classic» = the ones of MoveEye, «Apple» = ST_CSS
+VK_CSS = r"""
+#vk{--s:var(--panel);--ic:var(--btn2);--ch:var(--mut);--fill:var(--panel);--in:color-mix(in srgb,var(--field) 45%,transparent);--un:var(--btn2);--bw:1px;font-size:16px;letter-spacing:-.01em}
+html.mw-apple #vk{--ic:var(--ap-ic);--ch:var(--ap-chev);--fill:var(--ap-fill);--in:rgba(44,44,46,.25);--un:#2c2c2e;--bw:0px}
+html.mw-apple body.light #vk{--in:rgba(118,118,128,.06);--un:#fff}
+html.mw-fenster #vk>.vk-back{display:none}
+#vk h2{display:flex;align-items:center;gap:12px;font-weight:500;font-size:19px;margin:6px 0 0}
+#vk .bl{background:var(--s);border:var(--bw) solid var(--line);border-radius:12px;overflow:hidden}
+#vk .ic{width:30px;height:30px;flex:none;border-radius:7px;background:var(--ic);display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
+#vk :where(.ks button,.bu,.vk-k,.mw){all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#vk :is(button,summary,a):focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#vk .rw{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 12px;position:relative;font-size:16px;line-height:1.25;font-weight:400;color:var(--txt);text-decoration:none;list-style:none}
+#vk summary.rw{cursor:pointer}#vk summary.rw::-webkit-details-marker{display:none}
+#vk :is(summary.rw,a.rw)::after{content:"›";margin-left:auto;color:var(--ch);font-size:22px;font-weight:500;line-height:1;transition:transform .2s}
+#vk .vl{margin-left:auto;color:var(--mut);font-size:15px}#vk .vl+*{margin-left:0}#vk .gr>summary.rw::after{margin-left:0}
+#vk details[open]>summary.rw::after{transform:rotate(90deg);color:var(--acc)}
+#vk .gr+.gr>.rw::before,#vk .bd>.rw::before,#vk .it>.rw::before{content:"";position:absolute;top:0;right:0;left:54px;border-top:.5px solid var(--line)}
+#vk .bd{background:var(--in)}#vk .bd .rw{padding-left:24px}#vk .bd .ic{width:26px;height:26px;font-size:15px}
+#vk .in{padding:2px 12px 14px;font-size:14px;letter-spacing:0}
+#vk .in :is(input:not([type=checkbox]),textarea){background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;width:100%;box-sizing:border-box}
+#vk .in textarea{min-height:76px;resize:vertical}html.mw-apple #vk .in :is(input:not([type=checkbox]),textarea){background:var(--ap-fill);border:0}
+#vk .ks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px;background:var(--fill);border:var(--bw) solid var(--line);border-radius:14px;padding:4px}
+#vk h2:not(.fx-hide)+.ks{margin-top:16px}
+#vk .ks button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;border-radius:11px;font-size:11px;line-height:normal;text-align:center;color:color-mix(in srgb,var(--txt) 82%,var(--bg))}
+#vk .ks span{font-size:20px;line-height:1.1}
+#vk .ks button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:500;box-shadow:0 0 14px 2px color-mix(in srgb,var(--acc) 60%,transparent)}
+#vk .vk-ks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}#vk .vk-ks:empty{display:none}
+#vk .vk-k{min-height:50px;padding:6px 8px;border:var(--bw) solid var(--line);border-radius:12px;background:var(--s);color:var(--acc);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:500;line-height:1.25}
+#vk .vk-k:disabled{opacity:.5}#vk .vk-k small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+#vk .vk-pad{padding:12px;margin-top:16px}
+#vk .ub{display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.3;color:var(--mut);margin:14px 12px 0;min-height:40px}#vk .ub>span{min-width:0}#vk .ub small{display:block;font-size:11px}
+#vk .ub .bu{margin-left:auto;font-size:14px}
+#vk .bu{color:var(--acc);font-size:15px;line-height:18px;padding:12px 0;white-space:nowrap;flex:none}#vk .bu:disabled{opacity:.5}
+#vk .rw>.bu{margin-left:auto}#vk #vk-un .bl{margin-top:10px;background:var(--un)}#vk #vk-un .bu{font-weight:500}
+#vk .nw>.rw{min-height:64px;padding:10px 12px}#vk .nw+.nw,#vk .mw{border-top:.5px solid var(--line)}#vk .mw{color:var(--acc);display:flex;justify-content:center;min-height:52px;align-items:center;font-size:16px;width:100%}
+#vk .tx{min-width:0;flex:1}#vk .tx small{display:block;color:var(--mut);font-size:13px;line-height:1.25}#vk .tx .vk-t{margin:0}#vk .tx .vk-bad{font-size:13px}
+#vk .kk{margin-left:auto;display:flex;gap:14px;flex:none}#vk .vk-no{color:var(--mut)}
+#vk .kt,#vk .vk-sq{padding:0 12px 12px}#vk .kt .vk-map{height:180px;min-height:0;margin:0;border:0;border-radius:10px}
+#vk .vk-sq{font-size:14px}#vk .vk-sq input{background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;min-width:0}
+#vk #vk-ksm:not(:empty){margin-top:8px;font-size:14px}
+#vk #vk-gp{margin-top:22px}
+#vk .vg-bl{margin-top:6px}#vk h2:not(.fx-hide)+.vg-bl{margin-top:16px}#vk .vg-bl .in{padding:12px}#vk .vg-n{margin:10px 12px 0}
+"""
+
 VK_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -435,20 +510,14 @@ main{padding:12px;max-width:980px;margin:0 auto}
 .vk-c textarea{min-height:76px;resize:vertical}
 .vk-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.vk-b button{min-height:44px}.vk-b button.on{background:var(--acc);color:#fff}
 .vk-n{font-size:12.5px;color:var(--mut);line-height:1.45;margin:8px 0 0}
-.vk-top{display:flex;align-items:center;gap:10px}.vk-top>span{flex:1;min-width:0;color:var(--mut);font-size:13px}.vk-top button{min-height:44px;flex:none}
-.vk-m{border-top:1px solid var(--line);padding:10px 0}.vk-m:first-child{border-top:0}
-.vk-m small{color:var(--mut)}.vk-t{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0}
+.vk-t{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0}
 .vk-p{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.vk-p b{font-variant-numeric:tabular-nums;-webkit-user-select:all;user-select:all}.vk-p button{min-height:44px}
 .vk-bad{color:var(--red);font-size:13.5px}.vk-ok{color:var(--grn);font-size:13.5px}
 .vk-map{position:relative;height:min(46vh,420px);min-height:240px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#e2dfd6;margin:10px 0 0;touch-action:none}
 body:not(.light) .vk-map{background:#1d2125}.vk-map>div:first-child{position:absolute;inset:0}
 .vk-pre{border:1px solid var(--acc);border-radius:12px;padding:10px 12px;margin-top:10px}
-.vk-new,.vk-new:first-child{margin:8px 0;border-top:0;background:color-mix(in srgb,var(--grn) 14%,transparent);border-radius:10px;padding:10px}
+.vk-new{background:color-mix(in srgb,var(--grn) 14%,transparent)}
 .vk-tag{background:var(--grn);color:#fff;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:700;margin-left:6px}
-#vk-ksm:not(:empty){margin-top:8px}
-.vk-ks{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:8px}
-.vk-k{min-height:56px;display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;min-width:0}.vk-k i{font-style:normal;font-size:22px;flex:none}
-.vk-k span{min-width:0;overflow-wrap:anywhere;line-height:1.2}.vk-k small{display:block;opacity:.8;font-weight:400}
 .vk-w{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}.vk-w span{flex:1;min-width:0}.vk-w button{min-height:44px;flex:none}
 .vk-warn{color:var(--yel);font-size:13.5px;line-height:1.4;margin-top:8px}
 .vk-r{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:6px 0}.vk-r>span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
@@ -458,7 +527,7 @@ body:not(.light) .vk-map{background:#1d2125}.vk-map>div:first-child{position:abs
 .vk-gd ol{margin:0 0 10px;padding-left:22px;line-height:1.45;font-size:14px}.vk-gd li{margin:6px 0}
 .vk-bub{background:var(--field);border-radius:14px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 [hidden]{display:none!important}
-</style></head><body>
+/*VKNEW*/</style></head><body>
 <header>
   <h1>MoveEye</h1>
   <!--NAV-->
@@ -469,22 +538,23 @@ body:not(.light) .vk-map{background:#1d2125}.vk-map>div:first-child{position:abs
 </header>
 <main id="vk" data-mwb-skip><!-- (data-mwb-skip: «My view» 639o neither opens nor remembers these folds) -->
   <a class="vk-back" href="/tausch">‹ <span data-i18n="File exchange">Digital backpack</span></a>
-  <h2>🔏 <span data-i18n="Hidden in the channel">Hidden in the channel</span></h2>
-  <section class="vk-c" id="vk-quick">
+  <h2><span class="ic">🔏</span> <span data-i18n="Hidden in the channel">Hidden in the channel</span></h2>
+  <div class="ks" id="vk-ch"></div>
+  <section id="vk-quick">
     <div class="vk-ks" id="vk-ks"></div>
-    <div id="vk-none" hidden><p class="vk-n" style="margin-top:0" data-i18n="vk-note-none"></p>
-      <div class="vk-b"><button type="button" id="vk-ex"></button></div></div>
+    <div class="bl vk-pad" id="vk-none" hidden><p class="vk-n" style="margin-top:0" data-i18n="vk-note-none"></p>
+      <div class="vk-b"><button type="button" class="sec" id="vk-ex"></button></div></div>
     <div class="vk-w" id="vk-w" hidden><span id="vk-ws" role="status"></span><button type="button" class="sec" id="vk-wx"></button></div>
     <div id="vk-ksm" role="status"></div>
     <div id="vk-loop" role="status"></div>
   </section>
-  <details class="vk-c" id="vk-msg" open><summary>📨 <span data-i18n="Messages">Messages</span></summary>
-    <div class="vk-top"><span id="vk-st" role="status"></span><button type="button" class="sec" id="vk-re"></button></div>
-    <div class="vk-map" id="vk-map" hidden></div>
-    <div id="vk-list"></div>
-    <div class="vk-b" id="vk-moreb" hidden><button type="button" class="sec" id="vk-more"></button></div>
-  </details>
-  <details class="vk-c" id="vk-send"><summary>✍️ <span data-i18n="Write a message">Write a message</span></summary>
+  <div class="ub"><span><span id="vk-ub"></span><small id="vk-st" role="status"></small></span><button type="button" class="bu" id="vk-re"></button></div>
+  <div class="bl ms" id="vk-msg"><div id="vk-list"></div><button type="button" class="rw mw" id="vk-more" hidden></button></div>
+  <div id="vk-un" role="status"></div>
+  <div hidden id="vk-park"><div class="vk-map" id="vk-map"></div></div>
+  <div class="bl" id="vk-gp">
+  <details class="gr"><summary class="rw"><span class="ic">✍️</span><span data-i18n="Send">Send</span><span class="vl">3</span></summary><div class="bd">
+    <details class="it" id="vk-send"><summary class="rw"><span class="ic">✍️</span><span data-i18n="Write a message">Write a message</span></summary><div class="in">
     <label class="vk-f" style="margin-top:8px"><span data-i18n="Visible text">Visible text</span><textarea id="vk-txt" maxlength="800"></textarea></label>
     <div class="vk-f" style="margin-top:8px"><span data-i18n="Hide in it">Hide in it</span></div>
     <div class="vk-b" id="vk-mode"></div>
@@ -505,8 +575,8 @@ body:not(.light) .vk-map{background:#1d2125}.vk-map>div:first-child{position:abs
     <div class="vk-b"><button type="button" id="vk-look"></button></div>
     <div class="vk-pre" id="vk-pre" hidden></div>
     <div id="vk-smg" role="status" style="margin-top:8px"></div>
-  </details>
-  <details class="vk-c" id="vk-edit"><summary>⚡ <span data-i18n="Edit the buttons">Edit the buttons</span></summary>
+    </div></details>
+    <details class="it" id="vk-edit"><summary class="rw"><span class="ic">⚡</span><span data-i18n="Edit the buttons">Edit the buttons</span></summary><div class="in">
     <div id="vk-kl"></div>
     <div class="vk-b"><button type="button" id="vk-kn"></button><button type="button" class="sec" id="vk-io"></button></div>
     <div class="vk-pre" id="vk-kf" hidden>
@@ -527,29 +597,33 @@ body:not(.light) .vk-map{background:#1d2125}.vk-map>div:first-child{position:abs
       <div class="vk-b"><button type="button" class="sec" id="vk-ioc"></button><button type="button" id="vk-ioi"></button></div>
       <div id="vk-iom" role="status"></div>
     </div>
-  </details>
-  <details class="vk-c" id="vk-fix"><summary>💬 <span data-i18n="Fixed answers of the iPhones">Fixed answers of the iPhones</span></summary>
+    </div></details>
+    <details class="it" id="vk-fix"><summary class="rw"><span class="ic">💬</span><span data-i18n="Fixed answers of the iPhones">Fixed answers of the iPhones</span></summary><div class="in">
     <p class="vk-n" data-i18n="vk-note-fix"></p>
     <label class="vk-f" style="margin:8px 0"><span data-i18n="Visible sentence around it">Visible sentence around it</span><input id="vk-fc" type="text" maxlength="200" autocomplete="off"></label>
     <div id="vk-fl"></div>
     <label class="vk-f" style="margin-top:8px"><span data-i18n="New answer">New answer</span><input id="vk-ft" type="text" maxlength="200" autocomplete="off"></label>
     <div class="vk-b"><button type="button" id="vk-fa"></button></div>
     <div id="vk-fm" role="status"></div>
-  </details>
-  <details class="vk-c" id="vk-paste"><summary>📋 <span data-i18n="Paste a copied message">Paste a copied message</span></summary>
+    </div></details>
+  </div></details>
+  <details class="gr"><summary class="rw"><span class="ic">🔑</span><span data-i18n="Read">Read</span><span class="vl">2</span></summary><div class="bd">
+    <details class="it" id="vk-paste"><summary class="rw"><span class="ic">📋</span><span data-i18n="Paste a copied message">Paste a copied message</span></summary><div class="in">
     <textarea id="vk-in" style="margin-top:8px"></textarea>
     <div class="vk-b"><button type="button" id="vk-go"></button></div>
     <div id="vk-out" role="status" style="margin-top:8px"></div>
     <div class="vk-map" id="vk-map3" hidden></div>
-  </details>
-  <details class="vk-c vk-gd" id="vk-guide"><summary>📱 <span data-i18n="Set up on the iPhone">Set up on the iPhone</span></summary>
+    </div></details>
+    <a class="rw" href="/tausch/geheim" id="vk-read"><span class="ic">🔑</span><span data-i18n="Read a secret text">Read a secret text</span></a>
+  </div></details>
+  <details class="gr"><summary class="rw"><span class="ic">⚙️</span><span data-i18n="Set up">Set up</span><span class="vl">2</span></summary><div class="bd">
+    <details class="it vk-gd" id="vk-guide"><summary class="rw"><span class="ic">📱</span><span data-i18n="Set up on the iPhone">Set up on the iPhone</span></summary><div class="in">
     <p class="vk-n" data-i18n="vk-g-intro"></p>
     <div id="vk-gl" style="margin-top:8px"></div>
     <div id="vk-gm" role="status"></div>
     <p class="vk-warn" data-i18n="vk-g-lock"></p>
-  </details>
-  <a class="vk-c" href="/tausch/geheim" id="vk-read" style="display:flex;align-items:center;gap:8px;min-height:32px;font-weight:700;color:inherit;text-decoration:none">🔑 <span data-i18n="Read a secret text">Read a secret text</span><span style="margin-left:auto;color:var(--mut);font-size:20px">›</span></a>
-  <details class="vk-c" id="vk-set"><summary>⚙️ <span data-i18n="Channel and secret numbers">Channel and secret numbers</span></summary>
+    </div></details>
+    <details class="it" id="vk-set"><summary class="rw"><span class="ic">⚙️</span><span data-i18n="Channel and secret numbers">Channel and secret numbers</span></summary><div class="in">
     <div class="vk-g">
       <label class="vk-f"><span data-i18n="Server">Server</span><input id="vk-srv" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ntfy-me.com"></label>
       <label class="vk-f"><span data-i18n="Channel">Channel</span><input id="vk-top" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
@@ -559,8 +633,10 @@ body:not(.light) .vk-map{background:#1d2125}.vk-map>div:first-child{position:abs
     <div class="vk-b"><button type="button" id="vk-save"></button><button type="button" class="sec" id="vk-del"></button></div>
     <div id="vk-smsg" role="status"></div>
     <p class="vk-n" data-i18n="vk-note-store"></p>
-  </details>
-  <p class="vk-n" data-i18n="vk-note-weak"></p>
+    <p class="vk-n" data-i18n="vk-note-weak"></p>
+    </div></details>
+  </div></details>
+  </div>
 </main>
 <script>
 /*COMMON*/
@@ -576,7 +652,7 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
   const say = (n, s, bad) => { const e = id(n); e.textContent = s || ""; e.className = !s ? "" : bad ? "vk-bad" : "vk-ok"; };
   const fmt = p => p.la.toFixed(4) + ", " + p.lo.toFixed(4);
   document.title = "MoveEye – " + t("Hidden in the channel");
-  set("vk-save", t("Save")); set("vk-del", "🗑 " + t("Delete from this browser")); set("vk-re", "↻ " + t("Refresh")); set("vk-more", t("Show more"));
+  set("vk-save", t("Save")); set("vk-del", "🗑 " + t("Delete from this browser")); set("vk-re", t("Refresh"));
   set("vk-go", "🔎 " + t("Read")); set("vk-look", "👁 " + t("Preview")); id("vk-txt").value = t("All good here, see you later!");
   id("vk-q").placeholder = t("Search a place …");
   set("vk-ex", "✨ " + t("Insert examples")); set("vk-wx", t("Stop waiting")); set("vk-kn", "＋ " + t("New button")); set("vk-io", "⇅ " + t("List as text"));
@@ -596,7 +672,9 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
   const load = () => { try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; } };
   const ready = () => !!(S.server && S.topic), A = () => VK.num(S.a), B = () => VK.num(S.b);
   const fill = () => { id("vk-srv").value = S.server || "https://ntfy-me.com"; id("vk-top").value = S.topic || ""; id("vk-a").value = S.a || ""; id("vk-b").value = S.b || ""; };
-  load(); fill(); id("vk-set").open = !ready(); if (!ready()) id("vk-quick").before(id("vk-set"));   // the first time at the top
+  load(); fill();
+  // a section in its group: opened from elsewhere on the page
+  const openIt = n => { const d = id(n); document.querySelectorAll("#vk-gp .it").forEach(x => { x.open = x === d; }); d.closest(".gr").open = true; d.scrollIntoView({block: "nearest"}); };
   // buttons and fixed answers: their own entry, only in this browser as well
   const KEY2 = "versteck-knoepfe", KEY3 = "versteck-passwort";
   let D = VK.clean({}), PW = "";
@@ -605,6 +683,7 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
   loadD();
   id("vk-save").onclick = () => {
     let sv = id("vk-srv").value.trim().replace(/\/+$/, ""), tp = id("vk-top").value.trim();
+    const first = !ready();
     const m = /^(https:\/\/[^/\s]+)\/([A-Za-z0-9_-]+)\/?$/.exec(tp) || /^(https:\/\/[^/\s]+)\/([A-Za-z0-9_-]+)$/.exec(sv);   // the whole address of the channel in one field
     if (m) { sv = m[1]; tp = m[2]; }
     if (sv && !/^[a-z]+:\/\//i.test(sv)) sv = "https://" + sv;
@@ -612,18 +691,18 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(tp)) return say("vk-smsg", t("The name of the channel is not valid."), true);
     const a = id("vk-a").value.trim(), b = id("vk-b").value.trim();
     if ((a || b) && !(isFinite(VK.num(a)) && isFinite(VK.num(b)))) return say("vk-smsg", t("Both secret numbers are needed, for example 3.1234."), true);
-    S = {server: sv, topic: tp, a, b}; WAY = ""; MSG = []; stopWait(); closePre();
+    S = {server: sv, topic: tp, a, b}; WAY = ""; MSG = []; NEWEST = MO = null; stopWait(); closePre(); quick();
     let kept = true; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { kept = false; }
     fill(); say("vk-smsg", kept ? "✓ " + t("Saved in this browser") : t("This browser saves nothing - it works until you close the page."), !kept);
-    if (kept) id("vk-set").open = false; refresh();
+    if (kept) id("vk-set").open = false; if (first) scrollTo(0, 0); refresh("mein");
   };
-  id("vk-del").onclick = () => { try { [KEY, KEY3].forEach(k => localStorage.removeItem(k)); } catch (e) {} S = {}; PW = ""; id("vk-pw").value = ""; id("vk-rem").checked = false; stopWait(); WAY = ""; MSG = []; TURN++; closePre(); fill(); paint(); say("vk-out", ""); id("vk-map3").hidden = true;
+  id("vk-del").onclick = () => { try { [KEY, KEY3].forEach(k => localStorage.removeItem(k)); } catch (e) {} S = {}; PW = ""; id("vk-pw").value = ""; id("vk-rem").checked = false; stopWait(); WAY = ""; MSG = []; TURN.mein++; LOAD.delete("mein"); STAT.mein = ""; NEWEST = MO = null; keepHid("mein", () => []); closePre(); fill(); quick(); paint(); say("vk-out", ""); id("vk-map3").hidden = true;
     say("vk-smsg", "✓ " + t("Deleted from this browser")); if (D.k.length || Object.keys(D.a).length) id("vk-smsg").append(el("br"), btn("sec", "🗑 " + t("Also delete the buttons and answers"), "",
       () => { try { localStorage.removeItem(KEY2); } catch (e) {} D = VK.clean({}); quick(); edit(); fixed(); say("vk-smsg", "✓ " + t("Deleted from this browser")); }));
-    set("vk-st", t("Enter the channel first.")); id("vk-re").disabled = false; };
+    };
 
   // ---- the way to the server: directly from this browser, otherwise MoveEye fetches it ----
-  const FIRST = 4, OWN = new Set(), OPEN = {}; let WAY = "", MSG = [], SHOW = FIRST, TURN = 0, NEW = new Set();
+  const FIRST = 3, OWN = new Set(), OPEN = {}; let WAY = "", MSG = [], NEW = new Set();
   async function direct(path, opt) {
     const c = new AbortController(), tm = setTimeout(() => c.abort(), 12000);
     try { const r = await fetch(S.server + "/" + S.topic + path, Object.assign({cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", signal: c.signal}, opt || {}));
@@ -645,17 +724,54 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
     if (!j.ok) { WAY = ""; return {error: j.error === "connection" ? t("No connection") : j.error || t("The server cannot be reached.")}; }
     WAY = "pi"; return {list: j.messages || []};
   }
-  const state = () => set("vk-st", (MSG.length ? t("{n} messages").replace("{n}", MSG.length) : t("No messages on the server right now.")) + " · "
-    + new Date().toLocaleTimeString("de-CH", {hour: "2-digit", minute: "2-digit"}) + " · " + (WAY === "pi" ? t("fetched by MoveEye") : t("directly from the server")));
-  async function refresh() {
-    if (!ready()) { set("vk-st", t("Enter the channel first.")); paint(); return; }
-    const n = ++TURN; id("vk-re").disabled = true; set("vk-st", "… " + t("Loading"));
-    const r = await poll(); if (n !== TURN) return; id("vk-re").disabled = false;
-    if (r.error) { set("vk-st", "⚠ " + r.error); return; }
-    MSG = r.list; SHOW = FIRST; paint();
-    state();
+  // ---- which channel: the own one, or one of the four push topics (MoveEye fetches those: this browser never learns their names) ----
+  const CHS = [["mein", "🔏", t("My channel")]].concat(/*VKCH*/[].map(([k, ic, n]) => [k, ic, n[LANG] || n.en]));
+  const LIST = {}, TURN = {}, STAT = {}, LOAD = new Set(); let CH = "mein", ALL = false;
+  const msgs = c => c === "mein" ? MSG : LIST[c] || [];
+  const now = () => new Date().toLocaleTimeString("de-CH", {hour: "2-digit", minute: "2-digit"});
+  const state = () => { STAT.mein = now() + " · " + (WAY === "pi" ? t("fetched by MoveEye") : t("directly from the server")); headline(); };
+  CHS.forEach(([k, ic, n]) => { const b = el("button"); b.type = "button"; b.dataset.k = k; b.append(el("span", "", ic), n); b.onclick = () => pick(k); id("vk-ch").append(b); });
+  function pick(c) {
+    if (c !== CH) { CH = c; ALL = false; noUndo(); }
+    document.querySelectorAll("#vk-ch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === c ? "true" : "false"));
+    id("vk-quick").hidden = id("vk-gp").hidden = c !== "mein"; paint();
+    if (c !== "mein" && !LOAD.has(c)) refresh(c);
   }
-  id("vk-re").onclick = refresh; id("vk-more").onclick = () => { SHOW += 15; paint(); };
+  function headline() {                                            // the line above the messages
+    const c = CHS.find(x => x[0] === CH), n = seen(CH).length, has = CH === "mein" ? ready() && STAT.mein : LIST[CH];
+    set("vk-ub", t("Messages") + ": " + c[2] + (has ? " (" + n + ")" : "")); id("vk-re").disabled = LOAD.has(CH);
+    set("vk-st", LOAD.has(CH) ? "… " + t("Loading") : STAT[CH] || "");
+  }
+  async function refresh(c) {                                 // (every channel has its own turn: switching in between loses nothing)
+    if (c === "mein" && !ready()) { STAT.mein = ""; paint(); return; }
+    const n = TURN[c] = (TURN[c] || 0) + 1; LOAD.add(c); headline();
+    let r; if (c === "mein") r = await poll(); else { const j = await post("/api/versteck", {action: "topic", k: c, lang: LANG});
+      r = j.ok ? {list: j.messages || []} : {error: (j.error === "connection" ? t("No connection") : j.error || t("The server cannot be reached.")) + (j.status ? " (" + j.status + ")" : "")}; }
+    if (n !== TURN[c]) return; LOAD.delete(c);
+    if (r.error) { STAT[c] = "⚠ " + r.error; if (c === CH) paint(); return; }
+    prune(c, r.list); if (c === "mein") { MSG = r.list; newest(); state(); } else { LIST[c] = r.list; STAT[c] = now() + " · " + t("fetched by MoveEye"); }
+    if (c === CH) paint();
+  }
+  id("vk-re").onclick = () => refresh(CH);
+  id("vk-more").onclick = () => { ALL = !ALL; paint(); if (!ALL) id("vk-ub").scrollIntoView({block: "nearest"}); };
+
+  // ---- hide single messages: only here in MoveEye and only in this browser (their ids; nothing is sent to the server) ----
+  const KEY4 = "versteck-ausgeblendet", WEEK = 7 * 86400; let HID = {}, UT = 0;   // {channel: [[id, hidden at (s)], …]}
+  const loadHid = () => { try { const x = JSON.parse(localStorage.getItem(KEY4) || "{}"); HID = {}; CHS.forEach(([k]) => { if (x && Array.isArray(x[k])) HID[k] = x[k].filter(e => Array.isArray(e) && typeof e[0] === "string" && isFinite(e[1])); }); } catch (e) {} };
+  function keepHid(c, fn) { loadHid(); HID[c] = fn(HID[c] || []).slice(-300); try { localStorage.setItem(KEY4, JSON.stringify(HID)); } catch (e) {} }
+  const seen = c => { const h = new Set((HID[c] || []).map(e => e[0])); return msgs(c).filter(m => !h.has(m.id)); };
+  function prune(c, list) {                                   // what the server no longer has is forgotten after a week
+    const there = new Set(list.map(m => m.id)), old = Date.now() / 1000 - WEEK, h = HID[c] || [];
+    if (h.some(e => !there.has(e[0]) && e[1] < old)) keepHid(c, l => l.filter(e => there.has(e[0]) || e[1] >= old));
+  }
+  function noUndo() { clearTimeout(UT); id("vk-un").textContent = ""; }
+  function hideMsg(m) {
+    const c = CH; keepHid(c, l => l.filter(e => e[0] !== m.id).concat([[m.id, Math.round(Date.now() / 1000)]])); paint(); noUndo();
+    const b = el("div", "bl"), r = el("div", "rw", t("Message hidden")); b.append(r); id("vk-un").append(b);
+    r.append(btn("bu", t("Undo"), "", () => { noUndo(); keepHid(c, l => l.filter(e => e[0] !== m.id)); paint(); }));
+    UT = setTimeout(noUndo, 6000);
+  }
+  loadHid();
 
   // ---- send (one way for buttons and free text), then wait for the answer ----
   let BUSY = false, W = null;
@@ -683,8 +799,7 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
       }
       if (me.id) OWN.add(String(me.id));
       if (ok) say(out, "✓ " + t("Sent")); else say(out, why || t("Not sure if it arrived - look at the messages before you send again."), true);
-      if (ok) id("vk-msg").open = true;
-      if (ok && wait) startWait(tx, me); else refresh();
+      if (ok && wait) startWait(tx, me); else refresh("mein");
       return ok;
     } finally { BUSY = false; }
   }
@@ -704,7 +819,7 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
         if (!w.id) { const m = r.list.find(m => !w.old.has(m.id) && same(m)); if (m) { w.id = m.id; w.time = m.time; OWN.add(m.id); } }
         const have = new Set(MSG.map(m => m.id)), add = r.list.filter(m => !have.has(m.id));
         add.forEach(m => { if (!OWN.has(m.id) && !w.old.has(m.id) && m.time >= w.time) NEW.add(m.id); });
-        if (add.length) { MSG = add.concat(MSG).sort((x, y) => y.time - x.time).slice(0, 300); paint(); state(); }
+        if (add.length) { MSG = add.concat(MSG).sort((x, y) => y.time - x.time).slice(0, 300); newest(); state(); if (CH === "mein") paint(); }
       }
       if (!left) return stopWait(NEW.size ? "✓ " + t("New answers: {n}").replace("{n}", NEW.size) : t("No answer came within 2 minutes."));
     }
@@ -714,13 +829,13 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
 
   // ---- the buttons: one tap sends at once ----
   function quick() {
-    const B0 = id("vk-ks"); B0.textContent = ""; id("vk-none").hidden = D.k.length > 0;
-    D.k.forEach(b => { const x = el("button", "sec vk-k"), s = el("span", "", b.n); x.type = "button"; x.append(el("i", "", b.i), s); if (b.to) s.append(el("small", "", "→ " + b.to)); x.onclick = () => press(b); B0.append(x); });
+    const B0 = id("vk-ks"); B0.textContent = ""; id("vk-none").hidden = D.k.length > 0 || !ready();
+    D.k.forEach(b => { const x = el("button", "vk-k"), s = el("span", "", b.i + " " + b.n); x.type = "button"; x.append(s); if (b.to) s.append(el("small", "", "→ " + b.to)); x.onclick = () => press(b); B0.append(x); });
     warn();
   }
   async function press(b) {
     if (id("vk-ks").classList.contains("off")) return;
-    if (!ready()) { id("vk-set").open = true; id("vk-set").scrollIntoView({block: "nearest"}); return say("vk-ksm", t("Enter the channel first."), true); }
+    if (!ready()) { openIt("vk-set"); return say("vk-ksm", t("Enter the channel first."), true); }
     const lock = on => { id("vk-ks").classList.toggle("off", on); id("vk-ks").querySelectorAll("button").forEach(x => { x.disabled = on; }); };
     lock(true); const t0 = Date.now(); try { await deliver(VK.sentence(b), b.w, "vk-ksm"); } finally { setTimeout(() => lock(false), Math.max(0, 2000 - (Date.now() - t0))); }
   }
@@ -781,9 +896,9 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
     cp.forEach(([n, f]) => { const w = el("div", "vk-b"); w.style.marginBottom = "12px"; w.append(btn("sec", "📋 " + t(n), "", x => copy(f(), x))); d.append(w); }); id("vk-gl").append(d); });
 
   // ---- maps: the offline map of MoveEye ----
-  const MAPS = {};
+  const MAPS = {}, MAPEL = id("vk-map");                      // (one map for the list: it moves under the message that is open)
   function mapIn(box) {                                         // -> Promise of the map, or null without the offline map
-    box = id(box); box.hidden = false;
+    box = box === "vk-map" ? MAPEL : id(box); box.hidden = false;
     if (!K || !K.on) { if (!box.childNodes.length) { box.style.cssText = "height:auto;min-height:0;padding:12px"; box.textContent = "🗺 " + kqT("The offline map is not installed.") + " " + kqT("Install it under Settings → Location."); } return null; }
     if (!MAPS[box.id]) { const c = el("div"); box.appendChild(c); box.appendChild(K.at(el("div")));
       MAPS[box.id] = K.make(c, {center: [8.23, 46.8], zoom: 6.5, minZoom: 5, maxZoom: 19, maxBounds: BOX}).then(m => { m.addControl(new maplibregl.NavigationControl({showCompass: false}), "top-right"); return m; });
@@ -823,15 +938,30 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
     i.type = "password"; i.autocomplete = "off"; i.placeholder = t("Password"); i.setAttribute("aria-label", t("Password")); i.value = PW; i.hidden = !!PW; i.style.flex = "1 1 150px"; i.style.width = "auto";
     p.append(el("b", "", "🔐 " + t("Secret text")), i, go); d.append(p, m); return d;
   }
+  let MO = null, NEWEST = null, MAPFOR = null;                // the message with the open map (only one); the newest place opens by itself
+  const placeOf = m => { const r = VK.read(m.message, A(), B()); return r.la !== undefined && inBox(r) ? r : null; };
+  function newest() { const m = seen("mein").find(placeOf); if (m && m.id !== NEWEST) MO = NEWEST = m.id; }
+  function row(m, mine) {
+    const w = el("div", "nw"), r = el("div", "rw"), x = el("div", "tx"), k = el("div", "kk"), s = el("small", "", when(m.time)); w.dataset.id = m.id;
+    if (mine && NEW.has(m.id)) { w.classList.add("vk-new"); s.append(el("span", "vk-tag", t("new"))); }
+    const v = mine ? VK.read(m.message, A(), B()) : {none: true}, p = mine ? placeOf(m) : null; let big = m.title || m.message, sub = m.title ? [m.message] : [], bad = null;
+    const vis = VKS.strip(m.message);                          // (read already: without the signs, they would break the line inside a word)
+    if (v.err) bad = line(v);
+    else if (v.la !== undefined) { big = "📍 " + t("Place found"); sub = [fmt(v) + (p ? "" : " · " + t("outside the map of Switzerland")), m.title, vis]; }
+    else if (v.n !== undefined) { big = v.n <= 100 ? "🔋 " + t("Battery") + " " + v.n + " %" : v.n < 200 && D.a[v.n] ? "💬 " + D.a[v.n] : "❔ " + t("unknown") + " (" + v.n + ")"; sub = [m.title, vis]; }
+    x.append(s, el("div", "vk-t", big)); sub.filter(Boolean).forEach(y => x.append(el("small", "vk-t", y))); if (bad) x.append(bad); r.append(x, k); w.append(r);
+    if (p) k.append(btn("bu", MO === m.id ? t("Close map") : t("Map"), "", () => { MO = MO === m.id ? null : m.id; paint(); if (MO) MAPEL.scrollIntoView({block: "nearest", behavior: "smooth"}); }));
+    if (m.id) k.append(btn("bu", t("Hide message"), "", () => hideMsg(m)));
+    const q = mine && secretLine(m.message, m.id); if (q) { const z = el("div", "vk-sq"); z.append(q); w.append(z); }
+    if (p && MO === m.id) { const z = el("div", "kt"); z.append(MAPEL); w.append(z); if (MAPFOR !== m.id + fmt(p)) { MAPFOR = m.id + fmt(p); mark("vk-map", p); } }
+    return w;
+  }
   function paint() {
-    const L = id("vk-list"); L.textContent = ""; let first = true;
-    MSG.slice(0, SHOW).forEach(m => {
-      const r = VK.read(m.message, A(), B()), c = el("div", "vk-m" + (NEW.has(m.id) ? " vk-new" : "")); c.append(el("small", "", when(m.time))); if (NEW.has(m.id)) c.append(el("span", "vk-tag", t("new")));
-      if (m.title) c.append(el("div", "", m.title)); c.append(el("div", "vk-t", m.message));
-      const l = line(r, "vk-map", first && r.la !== undefined && inBox(r)); if (l) { c.append(l); if (r.la !== undefined && inBox(r)) first = false; }
-      const q = secretLine(m.message, m.id); if (q) c.append(q); L.append(c); });
-    if (first) id("vk-map").hidden = true;
-    id("vk-moreb").hidden = MSG.length <= SHOW; warn();
+    const L = id("vk-list"), mine = CH === "mein", a = seen(CH); id("vk-park").append(MAPEL); L.textContent = "";
+    (ALL ? a : a.slice(0, FIRST)).forEach(m => L.append(row(m, mine)));
+    if (mine && !ready()) { const r = el("div", "rw", t("Enter the channel first.")); r.append(btn("bu", t("Set up"), "", () => openIt("vk-set"))); L.append(r); }
+    else if (!a.length) L.append(el("div", "rw vk-no", LOAD.has(CH) || (mine && !STAT.mein) ? "… " + t("Loading") : (STAT[CH] || "").startsWith("⚠") ? STAT[CH] : t("No messages")));
+    id("vk-more").hidden = a.length <= FIRST; set("vk-more", ALL ? t("Show less") : t("Show more")); headline(); warn();
   }
 
   // ---- a copied message ----
@@ -839,7 +969,7 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
   id("vk-go").onclick = () => { const r = VK.read(id("vk-in").value, A(), B()), o = id("vk-out"); o.className = ""; o.textContent = ""; id("vk-map3").hidden = true;
     const l = line(r, "vk-map3", r.la !== undefined && inBox(r)); const q = secretLine(id("vk-in").value, "paste"); if (q) o.append(q);
     if (l) o.append(l); else if (!q) say("vk-out", t("Nothing hidden found."), true);
-    if (r.err === "secret") id("vk-set").open = true; };
+    if (r.err === "secret") { const n = id("vk-set"); n.closest(".gr").open = true; } };
 
   // ---- write a message: nothing, a place or a secret text in it; always with a preview ----
   let P = null, HOW = "", OUT = "", MODE = "none", PT = 0;
@@ -880,7 +1010,7 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
   id("vk-txt").oninput = () => { closePre(); left(); };
   id("vk-look").onclick = async () => {
     closePre(); say("vk-smg", ""); const n = PT, vis = id("vk-txt").value;
-    if (!ready() || (MODE === "place" && !(isFinite(A()) && isFinite(B())))) { id("vk-set").open = true; return say("vk-smg", t(MODE === "place" ? "Enter the channel and the two secret numbers first." : "Enter the channel first."), true); }
+    if (!ready() || (MODE === "place" && !(isFinite(A()) && isFinite(B())))) { id("vk-set").closest(".gr").open = true; return say("vk-smg", t(MODE === "place" ? "Enter the channel and the two secret numbers first." : "Enter the channel first."), true); }
     let h, what;
     if (MODE === "place") { if (!P) return say("vk-smg", t("Choose a place first."), true); h = VK.hide(vis, P.la, P.lo, A(), B()); if (h.text) what = "📍 " + fmt(VK.read(h.text, A(), B())); }
     else if (MODE === "secret") { const pw = id("vk-pw").value, x = id("vk-geh").value.trim(); if (!x) return say("vk-smg", t("Write the secret text."), true); if (!pw) return say("vk-smg", t("Enter the password."), true);
@@ -894,12 +1024,13 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
     b.hidden = false; b.scrollIntoView({block: "nearest", behavior: "smooth"});
   };
   async function send() { const tx = OUT; if (!tx || BUSY) return; closePre(); if (await deliver(tx, id("vk-wt").checked, "vk-smg") && MODE === "secret") { id("vk-geh").value = ""; left(); } }
-  // one section open at a time, so the page stays short on the phone; closing it brings the messages back
-  document.querySelectorAll("#vk > details > summary").forEach(q => { q.addEventListener("click", () => { const d = q.parentNode, was = d.open;
-    document.querySelectorAll("#vk > details").forEach(x => { if (x !== d) x.open = was && x.id === "vk-msg"; });
+  // one section open at a time, so the page stays short on the phone (the groups open and close on their own)
+  document.querySelectorAll("#vk-gp .it > summary").forEach(q => { q.addEventListener("click", () => { const d = q.parentNode, was = d.open;
+    document.querySelectorAll("#vk-gp .it").forEach(x => { if (x !== d) x.open = false; });
     setTimeout(() => { if (!was && q.getBoundingClientRect().top < 0) d.scrollIntoView({block: "center"}); }, 0); }); });
+  addEventListener("storage", e => { if (e.key === "mw-stil") document.documentElement.classList.toggle("mw-apple", e.newValue === "apple"); if (e.key === KEY4) { loadHid(); paint(); } });
   mode("none"); quick(); edit(); fixed();
-  refresh();
+  pick("mein"); refresh("mein");
 })();
 </script>
 </body></html>
@@ -909,15 +1040,15 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
 # is not even mentioned; the page asks MoveEye nothing --------------------------------------------------------------------------------------
 VK_READ_PAGE = VK_PAGE if '<main id="vk"' not in VK_PAGE else (VK_PAGE.partition('<main id="vk"')[0] + r"""<main id="vk" data-mwb-skip>
   <a class="vk-back" id="vg-back" href="/tausch">‹ <span data-i18n="File exchange">Digital backpack</span></a>
-  <h2>🔑 <span data-i18n="Read a secret text">Read a secret text</span></h2>
-  <section class="vk-c">
+  <h2><span class="ic">🔑</span> <span data-i18n="Read a secret text">Read a secret text</span></h2>
+  <section class="bl vg-bl"><div class="in">
     <label class="vk-f"><span data-i18n="Paste the whole message">Paste the whole message</span><textarea id="vg-in" style="min-height:120px"></textarea></label>
     <label class="vk-f" style="margin-top:8px"><span data-i18n="Password">Password</span><input id="vg-pw" type="password" autocomplete="off"></label>
     <label class="vk-x"><input type="checkbox" id="vg-rem"><span data-i18n="Remember in this browser">Remember in this browser</span></label>
     <div class="vk-b"><button type="button" id="vg-go"></button><button type="button" class="sec" id="vg-x"></button></div>
     <div id="vg-out" role="status" style="margin-top:10px"></div>
-  </section>
-  <p class="vk-n" data-i18n="vk-note-read"></p>
+  </div></section>
+  <p class="vk-n vg-n" data-i18n="vk-note-read"></p>
 </main>
 <script>
 /*COMMON*/
@@ -935,6 +1066,7 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
   id("vg-rem").onchange = id("vg-pw").onchange = keep; let N = 0;
   id("vg-in").oninput = id("vg-pw").oninput = () => { N++; out(""); };
   id("vg-x").onclick = () => { N++; id("vg-in").value = ""; out(""); };
+  addEventListener("storage", e => { if (e.key === "mw-stil") document.documentElement.classList.toggle("mw-apple", e.newValue === "apple"); });
   id("vg-go").onclick = async () => {
     const f = VKS.find(id("vg-in").value), n = ++N;
     if (f.none) return out(t("No secret text found - copy the whole message."), "vk-bad");
@@ -1286,6 +1418,24 @@ _HX_VK = {
         "Era qua «Mussar avis», per vesair tge ch’è capità.",
     ),
 }
+_HX_VK3 = {                                                    # 22.12.2026: five channels, groups, hiding
+    "My channel": ("Mein Kanal", "Mon canal", "Il mio canale", "Mes chanal"),
+    "Place found": ("Ort gefunden", "Lieu trouvé", "Luogo trovato", "Chattà in lieu"),
+    "Close map": ("Karte zu", "Fermer la carte", "Chiudi mappa", "Serrar charta"),
+    "Hide message": ("Ausblenden", "Masquer", "Nascondi", "Zuppentar"),
+    "Message hidden": ("Ausgeblendet", "Masqué", "Nascosto", "Zuppentà"),
+    "No messages": ("Keine Nachrichten", "Pas de messages", "Nessun messaggio", "Nagins messadis"),
+    "Show less": ("Weniger zeigen", "Afficher moins", "Mostra meno", "Mussar damain"),
+    "Undo": ("Rückgängig", "Annuler l’action", "Annulla l’ultima", "Revocar"),
+    "Map": ("Karte", "Carte", "Mappa", "Charta"), "Battery": ("Akku", "Batterie", "Batteria", "Accu"),
+    "Send": ("Senden", "Envoyer", "Invia", "Trametter"), "Set up": ("Einrichten", "Configurer", "Configurare", "Configurar"),
+    "Push messages over ntfy are not set up.": ("Push über ntfy ist nicht eingerichtet.", "Le push par ntfy n’est pas configuré.", "Il push tramite ntfy non è configurato.",
+                                                "Il push sur ntfy n’è betg endrizzà."),
+    "The push topics are switched off (Protection → Push messages).": (
+        "Die Push-Themen sind ausgeschaltet (Schutz → Push-Nachrichten).", "Les sujets push sont désactivés (Protection → Messages push).",
+        "I temi push sono disattivati (Protezione → Messaggi push).", "Ils temas push èn deactivads (Protecziun → Messadis push)."),
+}
+hx_register(_HX_VK3)
 _VK_EN = {"vk-note-store": "Channel and numbers stay in this browser only - enter them once on every device. MoveEye stores none of it.",
           "vk-note-weak": "Places are well hidden, but not strongly encrypted: whoever knows the trick and has enough messages can find out the place.",
           "vk-note-pw": "The password stays in the browser, MoveEye never sees it. Take a long one (12 characters or more) and do not give it to the family over the channel.",
@@ -1339,19 +1489,30 @@ hx_register(_HX_VK2)
 
 
 def _vk_fill(page):
-    de = {k: v[0] for tab in (_HX_VK, _HX_VK2) for k, v in tab.items()}
+    de = {k: v[0] for tab in (_HX_VK, _HX_VK2, _HX_VK3) for k, v in tab.items()}
     de["File exchange"] = tr("File exchange", "de")
     js = lambda x: json.dumps(x, ensure_ascii=False).replace("</", "<\\/")
     return (render_page(page, "more").replace("/*VKSECRET*/", VK_SECRET_JS, 1).replace("/*VKCORE*/", VK_CORE_JS, 1)
             .replace("/*VKDE*/{}", js(de), 1).replace("/*VKEN*/{}", js(_VK_EN), 1))
 
 
+def _vk_look(out):
+    """both pages: the look of the draft and the style «Apple» (639zzzzzzzzzzzzzv: its values and its class); Classic: the usual colours"""
+    out = out.replace("/*VKNEW*/", VK_CSS, 1)
+    if "</head>" in out:
+        i = out.rfind("</body>")
+        out = out[:i] + ST_CSS + out[i:]
+        out = out.replace("</head>", ST_HEAD_JS + "</head>", 1)
+    return out
+
+
 def vk_page():
-    return _vk_fill(VK_PAGE)
+    ch = [[c, NT_ICON[c], NT_NAMES[c]] for c in NT_CATS]     # the four push topics: only kind, symbol and label, never the name of a topic
+    return _vk_look(_vk_fill(VK_PAGE).replace("/*VKCH*/[]", json.dumps(ch, ensure_ascii=False), 1))
 
 
 def vk_read_page(bag=True):                                  # bag False: a child without the backpack goes back to «More»
-    return _vk_fill(VK_READ_PAGE).replace("/*VKBAG*/true", "true" if bag else "false", 1)
+    return _vk_look(_vk_fill(VK_READ_PAGE).replace("/*VKBAG*/true", "true" if bag else "false", 1))
 
 
 # ---- the row in the digital backpack (after «Message in a picture», only for the administrator; «Read a secret text» for the family) ---
@@ -1390,11 +1551,11 @@ PAGE_FILTERS.append(_pf_639zzzzzzzzzzzzzm)
 
 # ---- the manual: one point in the section «Digital backpack» (5 languages) -------------------------------------------------------------
 _HELP_VK = {
-    "de": ("🔏 Verstecktes im Kanal", "(Mehr → 🎒 Digitaler Rucksack, nur der Administrator): zeigt die Nachrichten eines ntfy-Kanals, die der Server noch hat (meist etwa 12 Stunden), und liest den Ort, den der iPhone-Kurzbefehl unsichtbar im Satz versteckt – mit Punkt auf der Offline-Karte. «📋 Kopierte Nachricht einfügen» liest auch ohne Kanal. Eigene Knöpfe schicken mit einem Tipp ihren Satz und starten damit eine Automation auf dem iPhone; MoveEye wartet etwa 2 Minuten auf die Antwort (Ort, 🔋 Akkustand oder 💬 fester Text). «✍️ Nachricht schreiben»: Satz mit Ort (Karte, Standort von MoveEye, über https auch das Handy) oder geheimem Text (Passwort, stark verschlüsselt), immer mit Vorschau. «📱 Am iPhone einrichten» zeigt die Schritte. Türschlösser nie so schalten: Wer den Kanal kennt, kann auslösen. Kanal, Zahlen, Knöpfe und Passwort stehen nur in diesem Browser: auf jedem Gerät einmal eintragen. Der Ort ist gut versteckt, aber keine starke Verschlüsselung."),
-    "en": ("🔏 Hidden in the channel", "(More → 🎒 Digital backpack, administrator only): shows the messages of an ntfy channel that the server still has (mostly about 12 hours) and reads the place that the iPhone shortcut hides invisibly in the sentence – with a point on the offline map. “📋 Paste a copied message” reads without a channel too. Your own buttons send their sentence with one tap and so start an automation on the iPhone; MoveEye waits about 2 minutes for the answer (place, 🔋 battery level or 💬 fixed text). “✍️ Write a message”: a sentence with a place (map, location of MoveEye, over https also the phone) or a secret text (password, strongly encrypted), always with a preview. “📱 Set up on the iPhone” shows the steps. Never switch door locks this way: whoever knows the channel can set it off. Channel, numbers, buttons and password are only in this browser: enter them once on every device. The place is well hidden, but no strong encryption."),
-    "fr": ("🔏 Caché dans le canal", "(Plus → 🎒 Sac à dos numérique, administrateur seulement) : montre les messages d’un canal ntfy que le serveur a encore (en général environ 12 heures) et lit le lieu que le raccourci iPhone cache de façon invisible dans la phrase – avec un point sur la carte hors ligne. « 📋 Coller un message copié » lit aussi sans canal. Tes propres boutons envoient leur phrase d’une seule touche et lancent ainsi une automatisation sur l’iPhone ; MoveEye attend la réponse environ 2 minutes (lieu, 🔋 batterie ou 💬 texte fixe). « ✍️ Écrire un message » : une phrase avec un lieu (carte, emplacement de MoveEye, en https aussi le téléphone) ou un texte secret (mot de passe, chiffrement fort), toujours avec aperçu. « 📱 Configurer sur l’iPhone » montre les étapes. Ne jamais commander ainsi des serrures : qui connaît le canal peut déclencher. Le canal, les nombres, les boutons et le mot de passe sont seulement dans ce navigateur : à saisir une fois sur chaque appareil. Le lieu est bien caché, mais pas un chiffrement fort."),
-    "it": ("🔏 Nascosto nel canale", "(Altro → 🎒 Zaino digitale, solo l’amministratore): mostra i messaggi di un canale ntfy che il server ha ancora (di solito circa 12 ore) e legge il luogo che il comando rapido dell’iPhone nasconde in modo invisibile nella frase – con un punto sulla mappa offline. «📋 Incollare un messaggio copiato» legge anche senza canale. I tuoi pulsanti inviano la loro frase con un tocco e avviano così un’automazione sull’iPhone; MoveEye attende la risposta circa 2 minuti (luogo, 🔋 batteria o 💬 testo fisso). «✍️ Scrivere un messaggio»: una frase con un luogo (mappa, posizione di MoveEye, con https anche il telefono) o un testo segreto (password, cifratura forte), sempre con anteprima. «📱 Configurare sull’iPhone» mostra i passi. Mai comandare così le serrature: chi conosce il canale può attivare. Canale, numeri, pulsanti e password sono solo in questo browser: da inserire una volta su ogni dispositivo. Il luogo è ben nascosto, ma non è una cifratura forte."),
-    "rm": ("🔏 Zuppà en il chanal", "(Dapli → 🎒 Satgados digital, mo l’administratur): mussa ils messadis d’in chanal ntfy ch’il server ha anc (per ordinari var 12 uras) e legia il lieu ch’il cumond curt da l’iPhone zuppa nunvisiblamain en la frasa – cun in punct sin la charta offline. «📋 Encollar in messadi copià» legia era senza chanal. Tes agens buttuns tramettan lur frasa cun in tutg e lantschan uschia in’automatisaziun sin l’iPhone; MoveEye spetga la resposta var 2 minutas (lieu, 🔋 accu u 💬 text fix). «✍️ Scriver in messadi»: ina frasa cun in lieu (charta, lieu da MoveEye, cun https era il telefonin) u in text secret (pled-clav, criptadi ferma), adina cun prevista. «📱 Endrizzar sin l’iPhone» mussa ils pass. Mai cumandar uschia serras: tgi che enconuscha il chanal po lantschar. Il chanal, ils numers, ils buttuns ed il pled-clav èn mo en quest navigatur: endatar ina giada sin mintga apparat. Il lieu è bain zuppà, ma betg ina criptadi ferma."),
+    "de": ("🔏 Verstecktes im Kanal", "(Mehr → 🎒 Digitaler Rucksack, nur der Administrator): zeigt die Nachrichten eines ntfy-Kanals, die der Server noch hat (meist etwa 12 Stunden), und liest den Ort, den der iPhone-Kurzbefehl unsichtbar im Satz versteckt – mit Punkt auf der Offline-Karte. «📋 Kopierte Nachricht einfügen» liest auch ohne Kanal. Eigene Knöpfe schicken mit einem Tipp ihren Satz und starten damit eine Automation auf dem iPhone; MoveEye wartet etwa 2 Minuten auf die Antwort (Ort, 🔋 Akkustand oder 💬 fester Text). «✍️ Nachricht schreiben»: Satz mit Ort (Karte, Standort von MoveEye, über https auch das Handy) oder geheimem Text (Passwort, stark verschlüsselt), immer mit Vorschau. «📱 Am iPhone einrichten» zeigt die Schritte. Türschlösser nie so schalten: Wer den Kanal kennt, kann auslösen. Kanal, Zahlen, Knöpfe und Passwort stehen nur in diesem Browser: auf jedem Gerät einmal eintragen. Der Ort ist gut versteckt, aber keine starke Verschlüsselung. Oben wählst du den Kanal: «Mein Kanal» oder die vier Push-Themen 🚨 Alarm, ℹ️ Info, 🔋 Gerät und 🛠 Claude (nur ansehen, MoveEye holt sie). Zuerst stehen die drei neusten Nachrichten da, «Mehr zeigen» / «Weniger zeigen» öffnet und schliesst den Rest. «Ausblenden» nimmt eine einzelne Nachricht aus der Liste – nur in MoveEye und nur auf diesem Gerät, auf dem Server bleibt sie; 6 Sekunden lang geht «Rückgängig». Alles Weitere steckt in den Gruppen Senden, Lesen und Einrichten."),
+    "en": ("🔏 Hidden in the channel", "(More → 🎒 Digital backpack, administrator only): shows the messages of an ntfy channel that the server still has (mostly about 12 hours) and reads the place that the iPhone shortcut hides invisibly in the sentence – with a point on the offline map. “📋 Paste a copied message” reads without a channel too. Your own buttons send their sentence with one tap and so start an automation on the iPhone; MoveEye waits about 2 minutes for the answer (place, 🔋 battery level or 💬 fixed text). “✍️ Write a message”: a sentence with a place (map, location of MoveEye, over https also the phone) or a secret text (password, strongly encrypted), always with a preview. “📱 Set up on the iPhone” shows the steps. Never switch door locks this way: whoever knows the channel can set it off. Channel, numbers, buttons and password are only in this browser: enter them once on every device. The place is well hidden, but no strong encryption. At the top you choose the channel: “My channel” or the four push topics 🚨 Alarm, ℹ️ Info, 🔋 Device and 🛠 Claude (only to look at, MoveEye fetches them). First you see the three newest messages, “Show more” / “Show less” opens and closes the rest. “Hide message” takes a single message off the list – only in MoveEye and only on this device, it stays on the server; for 6 seconds you can “Undo”. Everything else is in the groups Send, Read and Set up."),
+    "fr": ("🔏 Caché dans le canal", "(Plus → 🎒 Sac à dos numérique, administrateur seulement) : montre les messages d’un canal ntfy que le serveur a encore (en général environ 12 heures) et lit le lieu que le raccourci iPhone cache de façon invisible dans la phrase – avec un point sur la carte hors ligne. « 📋 Coller un message copié » lit aussi sans canal. Tes propres boutons envoient leur phrase d’une seule touche et lancent ainsi une automatisation sur l’iPhone ; MoveEye attend la réponse environ 2 minutes (lieu, 🔋 batterie ou 💬 texte fixe). « ✍️ Écrire un message » : une phrase avec un lieu (carte, emplacement de MoveEye, en https aussi le téléphone) ou un texte secret (mot de passe, chiffrement fort), toujours avec aperçu. « 📱 Configurer sur l’iPhone » montre les étapes. Ne jamais commander ainsi des serrures : qui connaît le canal peut déclencher. Le canal, les nombres, les boutons et le mot de passe sont seulement dans ce navigateur : à saisir une fois sur chaque appareil. Le lieu est bien caché, mais pas un chiffrement fort. En haut, tu choisis le canal : « Mon canal » ou les quatre sujets push 🚨 Alarme, ℹ️ Info, 🔋 Appareil et 🛠 Claude (seulement à regarder, MoveEye les récupère). D’abord les trois messages les plus récents, « Afficher plus » / « Afficher moins » ouvre et ferme le reste. « Masquer » retire un seul message de la liste – seulement dans MoveEye et sur cet appareil, il reste sur le serveur ; on peut annuler pendant 6 secondes. Tout le reste est dans les groupes Envoyer, Lire et Configurer."),
+    "it": ("🔏 Nascosto nel canale", "(Altro → 🎒 Zaino digitale, solo l’amministratore): mostra i messaggi di un canale ntfy che il server ha ancora (di solito circa 12 ore) e legge il luogo che il comando rapido dell’iPhone nasconde in modo invisibile nella frase – con un punto sulla mappa offline. «📋 Incollare un messaggio copiato» legge anche senza canale. I tuoi pulsanti inviano la loro frase con un tocco e avviano così un’automazione sull’iPhone; MoveEye attende la risposta circa 2 minuti (luogo, 🔋 batteria o 💬 testo fisso). «✍️ Scrivere un messaggio»: una frase con un luogo (mappa, posizione di MoveEye, con https anche il telefono) o un testo segreto (password, cifratura forte), sempre con anteprima. «📱 Configurare sull’iPhone» mostra i passi. Mai comandare così le serrature: chi conosce il canale può attivare. Canale, numeri, pulsanti e password sono solo in questo browser: da inserire una volta su ogni dispositivo. Il luogo è ben nascosto, ma non è una cifratura forte. In alto scegli il canale: «Il mio canale» o i quattro temi push 🚨 Allarme, ℹ️ Info, 🔋 Dispositivo e 🛠 Claude (solo da guardare, li preleva MoveEye). Prima vedi i tre messaggi più recenti, «Mostra altro» / «Mostra meno» apre e chiude il resto. «Nascondi» toglie un singolo messaggio dall’elenco – solo in MoveEye e solo su questo dispositivo, sul server resta; per 6 secondi si può annullare. Tutto il resto è nei gruppi Invia, Leggi e Configurare."),
+    "rm": ("🔏 Zuppà en il chanal", "(Dapli → 🎒 Satgados digital, mo l’administratur): mussa ils messadis d’in chanal ntfy ch’il server ha anc (per ordinari var 12 uras) e legia il lieu ch’il cumond curt da l’iPhone zuppa nunvisiblamain en la frasa – cun in punct sin la charta offline. «📋 Encollar in messadi copià» legia era senza chanal. Tes agens buttuns tramettan lur frasa cun in tutg e lantschan uschia in’automatisaziun sin l’iPhone; MoveEye spetga la resposta var 2 minutas (lieu, 🔋 accu u 💬 text fix). «✍️ Scriver in messadi»: ina frasa cun in lieu (charta, lieu da MoveEye, cun https era il telefonin) u in text secret (pled-clav, criptadi ferma), adina cun prevista. «📱 Endrizzar sin l’iPhone» mussa ils pass. Mai cumandar uschia serras: tgi che enconuscha il chanal po lantschar. Il chanal, ils numers, ils buttuns ed il pled-clav èn mo en quest navigatur: endatar ina giada sin mintga apparat. Il lieu è bain zuppà, ma betg ina criptadi ferma. Sura tschernas ti il chanal: «Mes chanal» u ils quatter temas push 🚨 Alarm, ℹ️ Info, 🔋 Apparat e 🛠 Claude (mo per guardar, MoveEye als retira). L’emprim vesas ti ils trais messadis ils pli novs, «Mussar dapli» / «Mussar damain» avra e serra il rest. «Zuppentar» prenda in singul messadi or da la glista – mo en MoveEye e mo sin quest apparat, sin il server resta el; durant 6 secundas pos ti revocar. Tut l’auter è en las gruppas Trametter, Leger e Configurar."),
 }
 _HELP_VK_READ = {
     "de": ("🔑 Geheimen Text lesen", "(Mehr → 🎒 Digitaler Rucksack, Administrator und Familie): die ganze Nachricht einfügen, Passwort eingeben, lesen. Ohne Kanal und ohne Orte; Text und Passwort bleiben auf dem Gerät."),
@@ -1442,9 +1603,23 @@ def vk_selftest():
         raise AssertionError("server accepted: %r" % (bad,))
     m = vk_messages(b'{"event":"open"}\nx\n[1]\n{"event":"message","id":"a","time":5,"message":"alt"}\n{"event":"message","id":"b","time":9,"title":"T","message":"neu"}\n')
     assert [x["message"] for x in m] == ["neu", "alt"] and m[0]["title"] == "T", m
+    alt = {k: CFG.get(k) for k in ("notify_url", "notify_type", "ntfy_topics_on")}
+    try:                                                     # the push topics: short reasons, only the four kinds
+        for url_, typ_, on_, k_, why in (("", "ntfy", True, "alarm", "not set up"), ("https://ntfy.beispiel.example/test-abc", "ntfy", False, "info", "switched off"),
+                                         ("https://ntfy.beispiel.example/test-abc", "ntfy", True, "feedback", "invalid"), ("https://ntfy.beispiel.example/test-abc", "ntfy", True, None, "invalid")):
+            CFG.update(notify_url=url_, notify_type=typ_, ntfy_topics_on=on_)
+            try:
+                vk_topic(k_)
+            except VkError as e:
+                assert why in str(e) and "test-abc" not in str(e), str(e)
+                continue
+            raise AssertionError("topic accepted: %r" % (k_,))
+        assert vk_topic("geraet") == ("https://ntfy.beispiel.example", "test-abc-geraet")
+    finally:
+        CFG.update(alt)
     if VK_PAGE:                                              # (without the extra ZIP the big literals are empty)
         ks = re.findall(r'KEY\d? = "([^"]+)"', VK_PAGE + VK_READ_PAGE)
-        assert len(ks) == 4 and not any(WEB_UI_KEY.match(k) or k.startswith("mw-") for k in ks), "the secrets would be copied to the Pi"
+        assert len(ks) == 5 and not any(WEB_UI_KEY.match(k) or k.startswith("mw-") for k in ks), "the secrets would be copied to the Pi"
         rp = vk_read_page()
         assert "VKS.unseal" in rp and not any(w in VK_READ_PAGE for w in ("api/versteck", "VK.read", "fetch(", "innerHTML", "console.")) and "root.VK =" not in rp, "the reading page knows no channel and no places"
         assert "innerHTML" not in VK_PAGE and "innerHTML" not in VK_ROW_JS and "console." not in VK_PAGE, "foreign text only as text"
