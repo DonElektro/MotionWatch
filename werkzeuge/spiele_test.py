@@ -1827,9 +1827,9 @@ def verschollen_pruefen(br, pw, base, fehler, bilder, balance=None):
 
 # «Gipfeltreffen» (GS-1.23, Quelle games/gipfeltreffen/, Test-Haken window.GT, siehe Ende von index.html)
 def gipfeltreffen_pruefen(br, base, fehler, bilder):
-    """Koop-Spiel, vorerst ein Level: am iPhone (Touch) und am PC Titel ohne Überbreite, «Jedes am eigenen Handy» ist
-    «kommt bald» und startet nichts (auch kein Solo), «Los» startet allein, Antippen lässt laufen, lange Drücken spannt
-    das Seil; der Test-Spieler (GT.bot) schafft das Level mit 2, 3 und 6 Figuren allein und zusammen an einem Gerät;
+    """Koop-Spiel, drei Levels: am iPhone (Touch) und am PC Titel ohne Überbreite, «Zwei Handys» zeigt «Raum eröffnen»
+    und startet kein Solo-Spiel, «Los» startet allein, Antippen lässt laufen, lange Drücken spannt
+    das Seil; der Test-Spieler (GT.bot) schafft jedes Level mit 2, 3 und 6 Figuren allein und zusammen an einem Gerät;
     keine Anfrage nach aussen, keine JavaScript-Fehler"""
     d = "gipfeltreffen"
     url = f"{base}/g/{d}/index.html"
@@ -1854,22 +1854,15 @@ def gipfeltreffen_pruefen(br, base, fehler, bilder):
         if klein:
             f(name, f"{klein} Knöpfe im Titel kleiner als 44 px")
         tippe = pg.tap if mobil else pg.click
-        tippe('.modus[data-m="party"]', force=True)   # aria-disabled: «kommt bald»
-        if pg.evaluate("document.querySelector('.modus[data-m=party]').getAttribute('aria-pressed')") != "false" or pg.is_hidden("#partyInfo"):
-            f(name, "«Jedes am eigenen Handy» ist wählbar oder zeigt keinen Hinweis «kommt bald»")
-        tippe("#los")
-        if pg.is_hidden("#spiel"):
-            f(name, "«Los» startet das Spiel nicht (Modus Allein)")
-        pg.evaluate("() => { document.querySelector('#backS').click(); }")
-        tippe('.modus[data-m="party"]', force=True)   # aria-disabled: «kommt bald»
-        tippe("#los")
-        if not pg.is_hidden("#spiel") and pg.evaluate("document.querySelector('.modus[data-m=solo]').getAttribute('aria-pressed')") != "true":
-            f(name, "nach «Jedes am eigenen Handy» startet ein Spiel")
-        pg.evaluate("() => { document.querySelector('#backS').click(); }")
-        tippe('.modus[data-m="solo"]'); tippe("#los")
+        tippe('#modi [data-m="fern"]')
+        if pg.is_hidden("#fNeu") or not pg.is_hidden("#los") or not pg.is_hidden("#spiel"):
+            f(name, "«Zwei Handys» zeigt «Raum eröffnen» nicht oder startet ein Spiel")
+        if pg.evaluate("[...document.querySelectorAll('#fern *')].some(e => e.getBoundingClientRect().right > innerWidth + 1)"):
+            f(name, "«Zwei Handys» breiter als der Bildschirm")
+        tippe('#modi [data-m="solo"]'); tippe("#los")
         pg.wait_for_timeout(300)
         pg.evaluate("GT.pause(true)")
-        x, y = pg.evaluate("GT.screen(4, 29)")
+        x, y = pg.evaluate("GT.screen(4, 31)")
         if mobil:
             pg.touchscreen.tap(x, y)
         else:
@@ -1877,7 +1870,7 @@ def gipfeltreffen_pruefen(br, base, fehler, bilder):
         if not pg.evaluate("GT.state().figs[0].path"):
             f(name, "Antippen einer Stelle lässt die Figur nicht laufen")
         pg.evaluate("GT.run(3)")
-        x, y = pg.evaluate("GT.screen(4, 28)")
+        x, y = pg.evaluate("GT.screen(4, 30)")
         pg.mouse.move(x, y); pg.mouse.down(); pg.wait_for_timeout(650); pg.mouse.up()
         pg.evaluate("GT.run(2)")
         if not pg.evaluate("GT.state().bridge"):
@@ -1885,9 +1878,10 @@ def gipfeltreffen_pruefen(br, base, fehler, bilder):
         pg.evaluate("GT.pause(false)")
         for ids in (["kletterin", "hund"], ["traeger", "lampe", "funker"], ["kletterin", "traeger", "lampe", "spaeherin", "funker", "hund"]):
             for modus in ("solo", "multi"):
-                s_ = pg.evaluate("([i, m]) => { GT.start(i, m); return GT.bot(); }", [ids, modus])
-                if not s_.get("won"):
-                    f(name, f"Test-Spieler kommt mit {len(ids)} Figuren ({modus}) nicht ins Ziel")
+                for lv in range(3):
+                    s_ = pg.evaluate("([i, m, l]) => { GT.start(i, m, l); return GT.bot(); }", [ids, modus, lv])
+                    if not s_.get("won") or s_.get("schreck") or s_.get("rutsche"):
+                        f(name, f"Level {lv + 1}: Test-Spieler kommt mit {len(ids)} Figuren ({modus}) nicht sauber ins Ziel")
         if pg.is_hidden("#ende"):
             f(name, "kein Bild «Alle im Ziel!»")
         if bilder:
@@ -3647,7 +3641,7 @@ def main():
                 if any(g["dir"] == "schach" for g in spiele):
                     schach_pruefen(br, pw, base, fehler, a.bilder)
                 if any(g["dir"] == "gipfeltreffen" for g in spiele):
-                    gipfeltreffen_pruefen(br, base, fehler, a.bilder)      # GS-1.23: Koop-Spiel, vorerst ein Level
+                    gipfeltreffen_pruefen(br, base, fehler, a.bilder)      # GS-1.26: Koop-Spiel, drei Levels, auch mit zwei Handys
                 if any(g["dir"] == "adarkroom" for g in gj["games"]) and (not nur or "adarkroom" in nur) and "adarkroom" not in ohne \
                         and (not teil or teil[0] == teil[1]):
                     adarkroom_pruefen(pw, base, fehler, a.bilder)      # GS-1.17: am iPhone mit Pfeiltasten (eigener Browser: WebKit, wenn da)

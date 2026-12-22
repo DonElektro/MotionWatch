@@ -1248,7 +1248,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==="attributes
 document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a)fixEl(a);},true);
 document.addEventListener("submit",function(e){fixEl(e.target);},true);
 if(window.navigation&&navigation.addEventListener)navigation.addEventListener("navigate",function(e){try{var u=new URL(e.destination.url);
- if(u.origin===location.origin&&!has(u.pathname)&&e.cancelable&&!e.hashChange&&!e.downloadRequest&&!e.formData){e.preventDefault();location.href=P+u.pathname+u.search+u.hash;}}catch(x){}});
+ if(!window.__mwHome&&u.origin===location.origin&&!has(u.pathname)&&e.cancelable&&!e.hashChange&&!e.downloadRequest&&!e.formData){e.preventDefault();location.href=P+u.pathname+u.search+u.hash;}}catch(x){}});
 try{if(navigator.serviceWorker){navigator.serviceWorker.register=function(){return Promise.reject(new Error("no service worker in the demo"));};
  navigator.serviceWorker.getRegistrations&&navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{if(!has(new URL(r.scope).pathname))return;r.unregister();}catch(x){}});});}}catch(x){}
 })();"""
@@ -1365,6 +1365,22 @@ class _HostPrefix:
         return [new] if environ.get("REQUEST_METHOD") != "HEAD" else [b""]
 
 
+# 22.12.2026 (Besitzer): the tile «🎲 Spielecke» of the homepage opens /demo/party directly - a visible way back to the homepage
+# (full-screen browsers have no back button); «../» is relative: /demo/party -> the start page of the homepage; __mwHome tells the
+# page script (HOST_SHIM_JS, navigate) that this one address really means the homepage, not MoveEye below the prefix
+HOST_BACK = "Back to the homepage"
+hx_register({HOST_BACK: ("Zurück zur Homepage", "Retour à la page d’accueil", "Torna alla homepage", "Enavos a la pagina principala")})
+
+
+def _pf_host_party(out, active, page):
+    if not (HOST["on"] and HOST["prefix"] and active == "party"):
+        return out
+    btn = '<p style="margin:0 0 10px"><a class="btn sec" id="hp-back" href="../" onclick="window.__mwHome=1" style="display:inline-block">✕ <span data-i18n="%s">%s</span></a></p>' % (HOST_BACK, HOST_BACK)
+    out = out.replace("Object.assign(I18N.de, {", "Object.assign(I18N.de, {" + json.dumps(HOST_BACK) + ": " + json.dumps(DE[HOST_BACK], ensure_ascii=False) + ", ", 1)
+    return out.replace('<main class="tools solo">', '<main class="tools solo">' + btn, 1)
+
+
+PAGE_FILTERS.append(_pf_host_party)
 _WebStream_serve_base = WebStream._serve
 
 

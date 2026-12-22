@@ -27,6 +27,9 @@ Features
     Karte zeigen, Abstand 2–6 m; er hält mit Push und Ton bei Hindernis, zu steil oder wenn er dich verliert, Fahren von Hand
     pausiert bis «Weiter» (Mehr › Unterwegs › «Folge mir», braucht Simulator ab 3.119.0). Am echten Rover gesperrt, bis
     Abstandssensoren und Wegmessung da sind
+    · «Gipfeltreffen» ausgebaut: drei Levels, allein, an einem Gerät oder mit zwei Handys (QR-Code oder Code mit 4 Zeichen; vorerst nur Deutsch),
+    Angaben vom anderen Handy werden geprüft (Spielesammlung GS-1.26: in der Spielecke einmal «Installieren / aktualisieren») · Homepage: neue
+    Kachel «🎲 Spielecke» öffnet die Spielecke der MoveEye beim Host
   * 5.19.1: 🗺️ swisstopo-Karte: das Offline-Paket ist da (rund 2,5 GB, unter Karte oder Einstellungen › 📦 Pakete laden; braucht
     die Offline-Karte der Schweiz)
   * 5.19.0: 🗺️ swisstopo-Karte: dritte Kartenart neben Standard und Topo (Offline-Paket, nur CH/FL, «© swisstopo») · Claude in
@@ -303,7 +306,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_20_0.zip"
-ZD_SHA256 = "825bd0c16eb0afa70da3bd34b9b20911fcd259ed4a6212ee2544e38540eb6c17"
+ZD_SHA256 = "a6ad04a275ea291ef8054f1ce46fff412d3304639916fd281321033c94eae63b"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -30420,7 +30423,7 @@ if not SELFTEST_MODE:
 
 PARTY = {"key": "", "until": 0.0, "game": "lobby", "seq": 0, "players": {}, "host": "", "g": {}, "tools": {}}
 PARTY_COND = threading.Condition()
-GAMES_PKG = {"version": "GS-1.25", "file": "games/MotionWatch_Spiele.zip", "size": 16051119, "sha256": "73119101c6bd711ad3b41cd8ebf570d3127c507981001dd1a3e9ade46926fc4f"}
+GAMES_PKG = {"version": "GS-1.26", "file": "games/MotionWatch_Spiele.zip", "size": 16065113, "sha256": "3f2cf59bf12afb6c5267dba83da11689825f0662fe54e1e6f09307ba30e485e4"}
 GAMES_DL = {"running": False, "msg": "", "got": 0}
 
 QUIZ = [("Wie heisst der höchste Berg der Schweiz?", "Dufourspitze (4634 m)"), ("Wie viele Kantone hat die Schweiz?", "26"),
@@ -90683,6 +90686,28 @@ if SCHACHF_PY:
 	import linecache as _sflc
 	_sflc.cache["639zzr_schach_fern.py"]=(len(SCHACHF_PY),None,SCHACHF_PY.splitlines(True),"639zzr_schach_fern.py")
 	exec(compile(SCHACHF_PY,"639zzr_schach_fern.py","exec"),globals())
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+GIPFELF_PY = _zd('639zzra_gipfeltreffen_fern/GIPFELF_PY', "")
+if GIPFELF_PY and "_sf_antwort" in globals():
+	import linecache as _gflc
+	_gflc.cache["639zzra_gipfeltreffen_fern.py"]=(len(GIPFELF_PY),None,GIPFELF_PY.splitlines(True),"639zzra_gipfeltreffen_fern.py")
+	exec(compile(GIPFELF_PY,"639zzra_gipfeltreffen_fern.py","exec"),globals())
 
 
 

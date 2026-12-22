@@ -121,7 +121,7 @@ THEMA_WORT = {
     "simulator": "sim simulator simulator3d simwerte simzentrale simsperre simstopp simdopp simkompakt nopisim smalltv smalltv2 "
                  "wechsel schnittstelle linse rechnet drei intern ei horror nachspielen uebungen echt stoerungen tagebuch link "
                  "python trailer",
-    "spiele": "spiel spiel2 spielA spielB spiele spielecke spieltest spielbereich game fotaq iostest fertigspiele schach ordnen "
+    "spiele": "spiel spiel2 spielA spielB spiele spielecke spieltest spielbereich game fotaq iostest fertigspiele schach gipfeltreffen ordnen "
               "online vergleich",
 }
 WORT_THEMEN = {}
@@ -247,10 +247,10 @@ def gd_tests():
 # ---- the old rules (before 06.12.2026) - only for the comparison «vorher» in --simulieren / --integration ----------------
 USB = ["werkzeuge/usb_installer/*"]
 SPIELE_REIN = ["games/*", "werkzeuge/spiele_test.py", "werkzeuge/spiele_ordnen_test.py", "werkzeuge/spiel_einbauen.py",
-               "werkzeuge/schach_fern_test.py", "werkzeuge/fertigspiele*", ".github/workflows/fertigspiele.yml",
+               "werkzeuge/schach_fern_test.py", "werkzeuge/gipfeltreffen_fern_test.py", "werkzeuge/fertigspiele*", ".github/workflows/fertigspiele.yml",
                ".github/workflows/fotaq.yml", "werkzeuge/fotaq*"]
 PIDIENST_REIN = ["werkzeuge/pi_dienst_test.py", "werkzeuge/pakete_bookworm.txt"]
-SPIELE_QUELLE = [r"quelle/(32\d|33\d|34[0-3])[a-z]*_", r"quelle/639zz[ghnor]_", r"quelle/[^/]*(spiele|fertigspiele|fotaq|schach|wasnun)[^/]*$"]
+SPIELE_QUELLE = [r"quelle/(32\d|33\d|34[0-3])[a-z]*_", r"quelle/639zz[ghnor]_", r"quelle/[^/]*(spiele|fertigspiele|fotaq|schach|gipfeltreffen|wasnun)[^/]*$"]
 NICHTS_ALT = ["pruefstand/VERLAUF.md", "pruefstand/ergebnisse/*", "feedback/*", "eingang/*", "auftraege/*", "CLAUDE_PI.md",
               "ki_training/*", "README.md", ".github/workflows/*"]
 
@@ -1124,9 +1124,9 @@ def selbsttest():
         f.append("Fenster-Teil: Themen %s" % e["themen"])
     t("Spiel", E("games/wasnun/spiel.js", "games/MotionWatch_Spiele.zip"), web=False, spiele=True, sim=False, hp=False, usb=False, pidienst=False)
     for q in ("quelle/320_spielecke.py", "quelle/343_spiel_vergleich_online.py", "quelle/639zzn_fertigspiele.py",
-              "quelle/639zzo_spiele_ordnen.py", "quelle/639zzr_schach_fern.py", "quelle/639zzg_fotaq.py"):
+              "quelle/639zzo_spiele_ordnen.py", "quelle/639zzr_schach_fern.py", "quelle/639zzra_gipfeltreffen_fern.py", "quelle/639zzg_fotaq.py"):
         t(q, E(q), spiele=True, sim=False, usb=False)
-    for q in ("werkzeuge/spiele_test.py", "werkzeuge/spiel_einbauen.py", "werkzeuge/schach_fern_test.py", "werkzeuge/fertigspiele/paket.py",
+    for q in ("werkzeuge/spiele_test.py", "werkzeuge/spiel_einbauen.py", "werkzeuge/schach_fern_test.py", "werkzeuge/gipfeltreffen_fern_test.py", "werkzeuge/fertigspiele/paket.py",
               "werkzeuge/fertigspiele_test.py", "games/schach/kachel.json"):
         t(q, E(q), web=False, spiele=True, sim=False)
     for q in ("quelle/140_autostart.py", "quelle/397_zusatzdaten_nachladen.py", "quelle/145_selbstheilung.py", "quelle/380_updates.py"):
