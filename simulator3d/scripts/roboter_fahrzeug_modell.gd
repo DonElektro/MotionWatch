@@ -115,6 +115,7 @@ var raeder: Array = []                 # see _rad()
 var lenkung := "auto"                  # panzer | auto | allrad (bew.gang)
 var befehl := Vector3.ZERO             # (vx m/s, vz m/s (+ rechts), wz rad/s (+ links)) - set by roboter_fahrzeug_bewegung.gd
 var bremsen := true                    # no drive command: hold
+var brems_anteil := 1.0                # Anteil des Bremsmoments beim Bremsen (L2 stufenlos; 1 = die Bremse hält ganz)
 var vereinfacht := false               # Lite
 var haft_masse := 1.0                  # Anteil der Radmasse, der am Berührpunkt träge ist (hoher Schwerpunkt: weniger, siehe Wanderwagen)
 var kipp_reserve := 0.0                # m (Lot des Schwerpunkts zum Rand der Stützfläche; innen +)
@@ -1005,7 +1006,7 @@ func step(dt: float) -> void:
 		var kp := t_lim * 4.0
 		if bremsen:
 			wt = 0.0
-			t_lim = 0.0 if freilauf else tb
+			t_lim = 0.0 if freilauf else tb * brems_anteil
 			kp = 0.0 if freilauf else 1.0e6                    # (rigid up to the brake torque: it holds, it does not creep)
 		var om_w := float(w["w"])
 		var tc := 0.0                                      # a given motor torque (Wanderwagen: torque control instead of a speed)

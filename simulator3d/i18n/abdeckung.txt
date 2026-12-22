@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9927 (Stellen: 13834)
-Übersetzt: en 9927, fr 9927, it 9927, rm 9927
+Texte gesamt: 9944 (Stellen: 13857)
+Übersetzt: en 9944, fr 9944, it 9944, rm 9944
 Unsicher markiert: 969
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
-Nicht mehr im Code (noch in texte.json): 543
+Nicht mehr im Code (noch in texte.json): 547
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 37605, schlüssel 29591, keine Wörter 19308, index 13569, technisch 4917, doc 3615, einheit 418, log 246, html 218, englisch 156, stringname 148, pfad 132, klasse 58, shader 9
+Übersprungen (Grund: Anzahl): kennung 37678, schlüssel 29635, keine Wörter 19338, index 13635, technisch 4926, doc 3642, einheit 419, log 246, html 218, englisch 156, stringname 148, pfad 132, klasse 58, shader 9
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -23,7 +23,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal_horror.gd        160     3
   kit_k5_daten.gd          148     0
   abenteuer_raetsel.gd     145     2
-  roboter_steuerung.gd     115     0
+  roboter_steuerung.gd     129     0
   maggie_story.gd          114     2
   zwei_bausteine.gd        113     2
   abenteuer_moveeye.gd     110    14
@@ -38,9 +38,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   testrun.gd                94     3
   templates.gd              94     6
   toolbar.gd                89     3
+  roboter_fahrzeug_seiten.gd    89     0
   ferienpark.gd             89     0
   mehr.gd                   87    13
-  roboter_fahrzeug_seiten.gd    87     0
   werkstatt.gd              85     1
   kit_k4_daten.gd           85     0
   maggie_hund.gd            85     0
@@ -56,8 +56,8 @@ Pro Datei (Texte / davon dynamische Stellen):
   diagnose.gd               76    10
   kids.gd                   74     1
   explore.gd                73     4
+  roboter_fahrzeug_wagen_seiten.gd    73     0
   pruefstand.gd             72     8
-  roboter_fahrzeug_wagen_seiten.gd    72     0
   feedback.gd               69    18
   geschichten.gd            68     0
   abenteuer_zweit.gd        66     0
@@ -1599,7 +1599,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   explore.gd:1087  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
-  roboter_labor.gd:1640  'nie'
+  roboter_labor.gd:1643  'nie'
   feedback.gd:386  ' · TESTMODUS: geht nur an '
   feedback.gd:402  '\nLetzter Fehler · %s: %s'
   feedback.gd:437  '\n\nPaket: %s (%s) · Preis auf Anfrage'

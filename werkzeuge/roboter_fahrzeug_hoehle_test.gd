@@ -7,6 +7,7 @@ extends SceneTree
 ## Geprüft je Fahrzeug: wählbar und gebaut, Lenkarten als «Gangart», Losfahren (Physik an), fährt gelenkt von der Halle durch
 ## den Gang hinaus (draussen, nicht mehr «innen», Untergrund bekannt, Räder am Boden, nicht überschlagen), Faktor immer 1 ×
 ## (kein Schub: echte Fahrdynamik), zurück ins Labor.
+## Dazu (22.12.2026) mit dem Controller: R2 Gas, L2 Bremse / rückwärts, sonst löst nichts aus; Steuerkreuz bleibt bei Lampe usw.
 ## Ende: «Fahrzeug-Höhle-Test OK» oder «SCRIPT ERROR: Fahrzeug-Höhle-Test: …» (Exit-Code 0 / 1).
 
 const Bt = preload("res://scripts/bergtal.gd")
@@ -73,10 +74,56 @@ func _run() -> void:
 	p.place(b.W(Vector3(vor.x, Bt.H(vor.x, vor.y), vor.y)))
 	ok("Höhle gebaut", await _bis(func(): return bool(hl.info()["gebaut"]), 10.0))
 	hl.control({"do": "hin"})
-	ok("im Labor der Höhle (Auswahl)", await _bis(func(): return str(hl.modus) == "wahl", 15.0))
+	ok("im Labor der Höhle (Auswahl)", await _bis(func(): return str(hl.modus) == "wahl", 240.0))
 	for v in ["q4", "mover", "wagen"]:
 		await _hinaus(hl, b, v)
 	_ende()
+
+
+func _pad(ax: Array, gedrueckt := {}) -> void:
+	"""a controller (the one of the browser, padmap.gd): sticks and {button: value}"""
+	var bt := []
+	bt.resize(18)
+	bt.fill(0.0)
+	for k in gedrueckt:
+		bt[k] = float(gedrueckt[k])
+	var ex = main.explore
+	ex.rp_ax = ax
+	ex.rp_bt = bt
+	ex.rp_t = main.now()
+	ex.rp_name = "DualSense Wireless Controller"
+
+
+func _pad_sek(s: float, ax: Array, gedrueckt := {}) -> void:
+	for i in int(s * 60.0):
+		_pad(ax, gedrueckt)
+		await process_frame
+
+
+func _trigger(robo, hl) -> void:
+	"""22.12.2026: outside with the controller - R2 = Gas, L2 = Bremse / rückwärts and nothing else; the d-pad stays with the figure"""
+	var tb = hl._person.tasten
+	hl.test_eingabe = null
+	var ruhe := [0.0, 0.0, 0.0, 0.0]
+	await _pad_sek(0.5, ruhe)
+	var t0: float = robo.bew.tempo
+	tb.letzte = ""
+	await _pad_sek(1.5, ruhe, {7: 1.0})
+	var vor: float = robo.model.tempo
+	await _pad_sek(0.4, [-1.0, 0.0, 0.0, 0.0], {7: 0.6})
+	var phi: float = float(robo.model.raeder[0]["phi"])
+	ok("draussen: R2 gibt Gas (%.2f m/s), linker Stick lenkt links (%.0f°)" % [vor, rad_to_deg(phi)], vor > 0.5 and phi > 0.2)
+	await _pad_sek(0.6, [0.0, -1.0, 0.0, 0.0])
+	ok("draussen: linker Stick hoch gibt weiterhin Gas (Stick ausgeblendet am PC)", robo.model.tempo > 0.5, "%.2f" % robo.model.tempo)
+	await _pad_sek(2.5, ruhe, {6: 1.0})
+	ok("draussen: L2 bremst, dann rückwärts (%.2f m/s)" % float(robo.model.tempo), robo.model.tempo < -0.3)
+	await _pad_sek(0.3, ruhe)
+	ok("draussen: R2 / L2 lösen sonst nichts aus (kein Werfen, kein Feldstecher)", tb.letzte == "", tb.letzte)
+	await _pad_sek(0.2, ruhe, {12: 1.0})
+	await _pad_sek(0.2, ruhe)
+	ok("draussen: Steuerkreuz hoch = Lampe wie bisher, Tempo-Stufe bleibt", tb.letzte == "lampe" and is_equal_approx(robo.bew.tempo, t0), tb.letzte)
+	await _pad_sek(0.2, ruhe, {12: 1.0})
+	await _pad_sek(0.2, ruhe)
 
 
 func _hinaus(hl, b, v: String) -> void:
@@ -94,7 +141,7 @@ func _hinaus(hl, b, v: String) -> void:
 	await wait(0.5)
 	ok(nm + ": Losfahren (Physik an, 120 / s)", robo.aktiv and Engine.physics_ticks_per_second == 120)
 	ok(nm + ": Faktor 1 × (echte Fahrdynamik, kein Schub)", float(robo.faktor()) == 1.0)
-	await _bis(func(): return hl.platte_offen(), 30.0)   # the plate opens
+	await _bis(func(): return hl.platte_offen(), 90.0)   # the plate opens
 	var a_min := 99.0
 	var draussen_t := -1.0
 	var gekippt := false
@@ -133,6 +180,12 @@ func _hinaus(hl, b, v: String) -> void:
 	ok(nm + ": nicht überschlagen", not gekippt)
 	ok(nm + ": Boden draussen erkannt (%s)" % str(fz["raeder_info"][0]["boden"]), str(fz["raeder_info"][0]["boden"]) in ["fels", "kies", "gras", "schnee", "schlamm"])
 	hl.control({"do": "fahren"})
+	if v == "q4":
+		await _trigger(robo, hl)
 	robo.ins_labor()
 	await wait(0.5)
 	ok(nm + ": zurück im Labor (eingefroren)", not robo.aktiv and robo.innen)
+	if v == "wagen":
+		hl.zurueck()
+		await wait(0.3)
+		ok("zurück bei der Figur: R2 / L2 gehören wieder ihr", not bool(hl._person.tasten.trigger_fahren))

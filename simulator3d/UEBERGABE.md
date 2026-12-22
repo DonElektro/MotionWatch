@@ -4,6 +4,19 @@ Stand: 22.12.2026 · Version **3.124.0** · MoveEye **5.22.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU (ohne Nummer): Quad / Mover Steuerung und Aussehen (22.12.2026)
+
+### Steuerung (Besitzer 20:04 «Lenkung + Trigger»)
+
+- **Ursache:** im Profil lag «lenken» nur auf dem rechten Stick; der linke Stick links / rechts war «seitwärts» und wirkte nur bei der Allradlenkung (R1 / L1).
+- **Jetzt:** eigene Belegung der Fahrzeuge (`roboter_steuerung.gd`: `AKTIONEN_FZ`, `standard_fz()`, `fahrzeug_belegung()`, Datei `user://fahrzeug_steuerung.json`), die Laufroboter behalten ihre. Linker Stick / A D lenkt bei «wie ein Auto» und Panzerlenkung (`lenken()`), bei Allradlenkung seitwärts; rechter Stick / Q E dreht immer. R2 Gas, L2 Bremse, nach dem Stillstand rückwärts, beide stufenlos. Steuerkreuz hoch / runter = Tempo-Stufe je Druck (0,5 m/s, Wanderwagen 0,1). Shift / Ctrl (halten) bleiben auf der Tastatur.
+- **Alte eigene Profile** werden beim ersten Mal übernommen (`fz_aus_alt()`): eigene Änderungen bleiben, der Rest wird neuer Standard; liegt etwas Eigenes schon auf einem neuen Knopf, bleibt die neue Aktion leer.
+- **Bremse:** `bew.bremse` (0 … 1) → `m.brems_anteil` = Anteil des Bremsmoments. «Wie ein Auto»: die Vorderräder folgen dem Stick auch im Stand und beim Bremsen und stellen sich beim Loslassen gerade (vorher blieben sie stehen).
+- **Name der Lenkart** (und die Tempo-Stufe) steht kurz gross am Bildschirm (`schild()`), auch ohne untere Leiste.
+- **Höhle / Bergtal:** Stick lenkt bei jeder Lenkart, R2 / L2 wie im Labor. Solange ein Fahrzeug fährt, lösen R2 / L2 dort sonst nichts aus (`erkunden_tasten.gd trigger_fahren`: kein Werfen, kein Feldstecher, kein Kopf von MoveEye). Das Steuerkreuz bleibt dort bei Lampe / Nacht / Rucksack / Ort, eine Tempo-Stufe gibt es dort nicht; R1 / L1 wechseln dort die Lenkart nicht (Auswahl vor dem Losfahren).
+- **Fehler von 3.116.0 behoben:** am PC lenkte in der Höhle **keine** Taste und kein Stick den Roboter (auch Laufroboter): mit dem ausgeblendeten grünen Stick schrieb `rover_pad.gd` den Befehl der Figur nicht mehr. `hoehle_labor.gd _befehl()` fragt jetzt direkt.
+- Test: `werkzeuge/roboter_fahrzeug_steuerung_test.gd`; dazu Controller-Prüfungen in `roboter_fahrzeug_hoehle_test.gd`.
+
 ## NEU 3.124.0 (wip-gfx-camping2, 22.12.2026): Grafik «Campingplatz» Paket 1 + 2
 
 Wohnwagen, Firstzelt, Velo, Kleinteile, Boden, kurzes Gras, Berge in der Szene «camping»; Wohnwagen, Velo, Fahne, Wäsche und Wohnwagen der Nachbarn in allen Szenen. Worauf andere Arbeiten achten müssen (Gras-Shader, Netze, `flat_nodes`): `docs/UEBERGABE_campingplatz_grafik.md`. Test `camping_schoen_test.gd`, `camping_schoen_welten_test.gd`, Bilder `camping_bilder.gd`, `camping_welten_bilder.gd`.
