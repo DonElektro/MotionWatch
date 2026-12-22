@@ -442,7 +442,7 @@ Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
 - Themen (CI): programm
-- Tests: `werkzeuge/neu_in_test.py`, `werkzeuge/ueber_moveeye_test.py`
+- Tests: `werkzeuge/claude_nachschlagen_test.py`, `werkzeuge/neu_in_test.py`, `werkzeuge/ueber_moveeye_test.py`
 
 ### `010_grundlagen.py` · 175 Zeilen
 Importe, Version (APP_VERSION), Ordner für Einstellungen.

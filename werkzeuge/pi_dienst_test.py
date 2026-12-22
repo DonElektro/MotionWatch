@@ -941,9 +941,13 @@ def fall_g(L):
             S.sctl("start", UNIT)
             tr_ = warte(lambda: "going back to " + L.ver["alt"] in L.log()[n0:], 150, 1.0)
             ok(tr_ is not None, "g/r: %s startet 3-mal nicht -> zurück zu %s (Start-Wächter 390, %s s)" % (L.ver["neu"], L.ver["alt"], tr_))
-            j = S.journal(t1) or ""
-            n_ex = len(re.findall(r"motionwatch\.service: Main process exited, code=exited, status=1", j))
+            enden = lambda: re.findall(r"motionwatch\.service: Main process exited, (code=\w+, status=\S+)", S.journal(t1) or "")
+            warte(lambda: len([x for x in enden() if x.startswith("code=exited, status=1")]) >= 2, 10, 1.0)      # das Journal schreibt nach
+            alle = enden(); n_ex = len([x for x in alle if x.startswith("code=exited, status=1")])
             ok(n_ex >= 2, "g/r: Start-Wächter am System-Dienst - «Main process exited, status=1/FAILURE» %d-mal, systemd startet neu" % n_ex)
+            if n_ex < 2:                                              # 5.23.0: sonst sieht man nicht, WIE der andere Start endete
+                print("  (alle Enden: %s)" % (" · ".join(alle) or "keine"))
+                L.zeigen("g/r")
             ok(any(os.path.exists(os.path.join(L.b.daten, x)) for x in ("start_hang.txt", "start_hang.txt.old")),
                "g/r: start_hang.txt geschrieben (Threads des hängenden Starts)")
             if tr_ is None:
