@@ -218,7 +218,7 @@ func _kugeln_nah(tp: Vector3, want: Vector3) -> Array:
 const KUGEL_R := 0.35                 # the ball of the camera: near plane 0.05 m + reserve (ground, rock details)
 const WAND_R := 0.22                  # … at walls (main's obstacles): a door of 1 m stays a way through for the arm
 const FUEHLER := 0.14                 # rad: two feelers beside the arm (what comes in from the side shortens it softly)
-const D_MIN := 0.2
+const D_MIN := 0.35
 const RAUM_MIN := 2.0                 # the room of the figure never asks for a shorter arm than this (it stands in the door)
 const HAND_RUHE := 1.0                # s after the hand turned the camera: no turning / lifting by itself
 var _d := 4.2                         # the length of the arm now (m)
@@ -229,6 +229,7 @@ var _fov_ist := 62.0
 var _decken: Array = []
 var _decken_ok := false
 var _raum := {}                       # the room (DECKEN) the figure is in
+var _heb := 0.0                       # the camera lifted out of the ground (m)
 var _schub := 0.0                     # in a room: the arm leans to the side (rad), sliding along the walls
 var _um_ks: Array = []                # what is round the figure in this picture (_umgebung)
 var _um_obs: Array = []
@@ -334,8 +335,6 @@ func _fegen(tp: Vector3, dir: Vector3, L: float) -> Vector2:
 					if q.distance_to(k[0]) < float(k[1]) + KUGEL_R:
 						zu = true
 						break
-		elif g > maxf(q.y, tp.y - 0.2):                    # … but a rock wall as high as the head does
-			zu = true
 		if not zu and s >= 0.25:
 			var q2 := Vector2(q.x, q.z)
 			for j in range(obs.size()):
@@ -452,22 +451,29 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 		pit = minf(pit, pit_decke)
 	# in a room / at a wall: when the arm behind the figure is short, turn it to where there is room (gently, and it keeps its
 	# side); the hand goes first
+	var spur := 0.0                                        # where the figure came from is free (through a door: the camera comes after it)
+	if moving and steuer:
+		spur = wrapf(heading - yaw, -PI, PI)
+	# in a room only the way inside it counts (out of the door in front of the figure is no place for the camera: it was squeezed
+	# in the frame when the figure went out) - but not while the figure comes in and the camera follows it through the door
+	var innen := not _raum.is_empty()
+	var folgt := moving and absf(spur) < 0.7
 	# (it leans only where the straight arm is short, and only if that makes it longer - not in the frame of a door)
 	var schub := 0.0
-	if not _raum.is_empty():
-		var gerade := _fegen(_tp, _richtung(yaw, pit), d0)
+	if innen:
+		var ge := _fegen(_tp, _richtung(yaw, pit), d0)
+		var gerade := ge.x if folgt else ge.y
 		var sch := _raum_schub(_tp, _richtung(yaw, minf(pit, 0.5)), d0)
 		var schraeg := _fegen(_tp, _richtung(yaw + sch, pit), d0).x
-		schub = sch * smoothstep(0.1, 0.7, schraeg - gerade.y) * (1.0 - smoothstep(2.6, 3.4, gerade.y))
+		schub = sch * smoothstep(0.1, 0.7, schraeg - gerade) * (1.0 - smoothstep(2.6, 3.4, gerade))
 	_schub = move_toward(_schub, lerpf(_schub, schub, clampf(dt * 6.0, 0.0, 1.0)), 2.5 * dt) if _d_ok else schub
 	var fn := _fegen(_tp, _richtung(yaw + _schub, pit), d0)
-	if fn.x < (2.4 if not _raum.is_empty() else 1.6) and not hand:
-		var best := fn.x
+	var kurz := fn.y if innen and not folgt else fn.x
+	if kurz < (2.4 if innen else 1.6) and not hand:
+		var best := kurz
 		var best_off := 0.0
 		var offs := [0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3]
-		var spur := 0.0                                    # where the figure came from is free (through a door: the camera comes after it)
 		if moving and steuer:
-			spur = wrapf(heading - yaw, -PI, PI)
 			if absf(spur) > 2.0 and _schwenk != 0.0 and signf(spur) != _schwenk:
 				spur += TAU * _schwenk                      # (walking towards the camera - out of the hut: half round, and always on
 			if absf(spur) > 0.25:                          # the same side; it changed its mind with every picture)
@@ -475,7 +481,8 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 			else:
 				spur = 0.0
 		for off in offs:
-			var f2 := _fegen(_tp, _richtung(yaw + _schub + off, pit), d0).x
+			var fw := _fegen(_tp, _richtung(yaw + _schub + off, pit), d0)
+			var f2 := fw.y if innen else fw.x
 			if spur != 0.0 and off == spur:
 				f2 += 0.5
 			elif signf(off) != signf(_schwenk) and _schwenk != 0.0:
@@ -487,7 +494,7 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 			_schwenk = signf(best_off)
 			yaw = wrapf(yaw + signf(best_off) * minf(absf(best_off) * clampf(dt * 2.5, 0.0, 1.0), 3.0 * dt), -PI, PI)
 			fn = _fegen(_tp, _richtung(yaw + _schub, pit), d0)
-	elif fn.x > 2.6:
+	elif kurz > 2.6:
 		_schwenk = 0.0
 	# very close to a wall behind the figure under the open sky: from higher up instead (over the wall) - a state with a clock
 	if decke == INF and not hand and fn.x < 0.45 * d0:
@@ -507,7 +514,7 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 	var weich := minf(hart, maxf(fl.y, RAUM_MIN))
 	if _tp_v.length() > 0.3 or absf(_yaw_v) > 0.1:         # what comes into the arm in the next quarter second
 		var vor := _fegen(_tp + (_tp_v * 0.25).limit_length(1.2), _richtung(yaw + _schub + _yaw_v * 0.25, _pit_ist), d0).x
-		weich = minf(weich, maxf(vor, minf(hart, 1.2)))
+		weich = minf(weich, maxf(vor, minf(hart, 1.6)))
 	if hart > 1.8:                                         # the feelers: an edge beside the arm (the arm turns slowly into it)
 		for fo in [FUEHLER, -FUEHLER]:
 			var fu := _fegen(_tp, _richtung(yaw + _schub + fo, _pit_ist), d0).x
@@ -533,7 +540,9 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 	dist_ist = _d
 	_arm = clampf(_d / maxf(d0, 0.1), 0.0, 1.0)
 	var at := _tp + dir * _d
-	at.y = clampf(main.ground_y(at.x, at.z) + 0.3, at.y, at.y + minf(0.4, _d * 0.15))   # (not up on to a wall that begins right behind the head)
+	# (right at the head the arm does not count the ground: up on to a rock that begins there, but not in one picture)
+	_heb = move_toward(_heb, maxf(0.0, main.ground_y(at.x, at.z) + 0.3 - at.y), 5.0 * dt)
+	at.y += _heb
 	if _d > 0.9 and main.has_method("_ob_near"):            # thin things (trunks, poles): the camera slides round them
 		var a2 := Vector2(at.x, at.z)
 		for o in main._ob_near(a2):
@@ -565,6 +574,7 @@ func hinter_figur() -> void:
 	_hoch_t = 0.0
 	_schwenk = 0.0
 	_schub = 0.0
+	_heb = 0.0
 	_fov_ist = 62.0
 	_yaw_v = 0.0
 	_vor = Vector3.ZERO
