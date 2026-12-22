@@ -3751,7 +3751,7 @@ class App:
                      + (f" · {tr('memory')} {pj_['ram_mb']} MB" if pj_.get("ram_mb") else ""))
         self._status("Auto-tune", f"{st['auto_status']} · {st['auto_changes']} {tr('automatic changes')}")
         self._status("Security", seclogin_text())
-        self._status("Notifications", f"{tr('status')}: {st['notify_status']}")
+        self._status("Notifications", f"{tr('status')}: {log_text_show(st['notify_status'])}")
         hs = st["hotspot"] or {}
         a_st = st["arm_state"]
         fc_ = arm_forecast_text()                      # 2.98.13: battery forecast (066)
@@ -3801,7 +3801,7 @@ class App:
                 self.log.config(state="normal"); self.log.delete("1.0", "end")
                 for e in events:
                     self.log.insert("end", e["t"] + "  ", "t")
-                    self.log.insert("end", (LOG_ICON.get(e["kind"], "·") + " " if CFG.get("msg_icons", True) else "") + e["text"] + "\n", e["kind"])   # 2.96.4
+                    self.log.insert("end", (LOG_ICON.get(e["kind"], "·") + " " if CFG.get("msg_icons", True) else "") + log_text_show(e["text"]) + "\n", e["kind"])   # 2.96.4
                 self.log.config(state="disabled")
 
     def _update_wifi(self):

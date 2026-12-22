@@ -73,8 +73,26 @@ def log_archive():
     return {"current": {"name": "motionwatch.log", "size": cur}, "files": out, "keep_days": int(CFG["log_keep_days"])}
 
 
-def log_lines(name="", limit=300, kind="", q=""):
-    """The newest lines of today's log (or of an archive day), newest first, filtered by kind / words."""
+LOG_TEXT_HOOKS = []                      # fn(text, lang) -> the line in the language or None (639zzzzzzzzzzzzzzp); only for showing
+
+
+def log_text_show(text, lang=None):
+    """an entry of the log (or STATE["notify_status"]) for the eye, in the language; unknown = as it is. Never for storing or testing."""
+    lang = norm_lang(lang or CFG.get("lang"))
+    for fn in LOG_TEXT_HOOKS:
+        try:
+            r = fn(text, lang)
+            if r:
+                return r
+        except Exception as e:                            # a line that cannot be translated: the original
+            log_quiet("log.text_show", e)
+    return text
+
+
+def log_lines(name="", limit=300, kind="", q="", show=None):
+    """The newest lines of today's log (or of an archive day), newest first, filtered by kind / words.
+    show = fn(text) -> the text as the page shows it: the words are then looked for in both, and a line that is shown
+    differently has it in «tr» (text = always the original)."""
     import gzip
     path = LOG_FILE if not name or name == "motionwatch.log" else (os.path.join(log_dir(), name) if LOG_NAME_RE.match(name) else "")
     if not path or not os.path.isfile(path):
@@ -100,9 +118,14 @@ def log_lines(name="", limit=300, kind="", q=""):
                 continue
         elif kind and m.group(3) != kind:
             continue
-        if words and not all(w in ln.lower() for w in words):
-            continue
+        tx = show(m.group(4)) if show else ""
+        if words:
+            low = ln.lower() + (" " + tx.lower() if tx else "")
+            if not all(w in low for w in words):
+                continue
         out.append({"d": m.group(1), "t": m.group(2), "kind": m.group(3), "text": m.group(4)})
+        if tx and tx != m.group(4):
+            out[-1]["tr"] = tx
         if len(out) >= limit:
             break
     return out

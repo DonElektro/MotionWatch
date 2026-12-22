@@ -755,6 +755,7 @@ main{padding:16px;max-width:1400px;margin:0 auto;display:grid;grid-template-colu
 #lines .ln{padding:3px 0;border-bottom:1px solid var(--line)}
 #lines .tm{color:var(--mut)}#lines .k{display:inline-block;min-width:62px;font-weight:700;margin:0 6px}
 .k-person{color:var(--red)}.k-sys{color:var(--blu)}.k-web{color:var(--pur)}.k-rec{color:var(--org)}.k-status{color:var(--grn)}.k-servo,.k-patrol,.k-relay{color:var(--yel)}
+#lines .ueb{cursor:pointer}#lines .orig{display:block;color:var(--mut);padding:2px 0 2px 14px}#lines .orig[hidden]{display:none}
 #arch a{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--txt);text-decoration:none}
 #arch a:hover{color:var(--acc2)}#arch .on{color:var(--acc2);font-weight:700}
 </style></head><body>
@@ -790,21 +791,31 @@ main{padding:16px;max-width:1400px;margin:0 auto;display:grid;grid-template-colu
 /*COMMON*/
 Object.assign(I18N.de, {"← Back to the live picture": "← Zurück zum Live-Bild", "Event log": "Ereignisprotokoll", "Archive": "Archiv", "Today (running)": "Heute (laufend)", "All kinds": "Alle Arten",
   "Search …": "Suchen …", "⬇ Download": "⬇ Herunterladen", "Important only": "Nur Wichtiges", "entries": "Einträge", "no entries": "keine Einträge",
+  "Tap an entry: original (English), as in the file": "Eintrag antippen: Original (Englisch), wie in der Datei",
   "Each day is saved as its own file and kept for": "Jeder Tag wird als eigene Datei gespeichert und aufbewahrt:", "days": "Tage",
   "person": "Person", "sys": "System", "web": "Web", "rec": "Aufnahme", "status": "Status", "servo": "Kamera", "patrol": "Patrouille",
   "sched": "Zeitplan", "auto": "Auto", "ai": "KI", "wind": "Wind", "rain": "Regen", "relay": "Relais", "car": "Fahrzeug"});
 const KINDS = ["person", "status", "sys", "web", "rec", "servo", "patrol", "sched", "auto", "ai", "relay", "rain", "wind", "car"];
 let file = "", timer = null;
+const offen = new Set();                                         // entries whose original is open (the list is drawn again every 10 s)
 const fmtS = b => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(0) + " KB" : (b / 1048576).toFixed(1) + " MB";
 async function load() {
-  const p = new URLSearchParams({limit: $("#lim").value, kind: $("#kind").value, q: $("#q").value}); if (file) p.set("file", file);
+  const p = new URLSearchParams({limit: $("#lim").value, kind: $("#kind").value, q: $("#q").value, lang: LANG}); if (file) p.set("file", file);
   let j; try { j = await (await fetch("/api/log?" + p)).json(); } catch (e) { return; }
   const L = $("#lines"); L.textContent = "";
   j.lines.forEach(x => {
-    const d = el("div", "ln"); d.append(el("span", "tm", (file ? x.d.slice(8) + "." + x.d.slice(5, 7) + ". " : "") + x.t), el("span", "k k-" + x.kind, t(x.kind)), document.createTextNode(x.text));
+    const d = el("div", "ln"); d.append(el("span", "tm", (file ? x.d.slice(8) + "." + x.d.slice(5, 7) + ". " : "") + x.t), el("span", "k k-" + x.kind, t(x.kind)));
+    const s = el("span", "tx", x.tr || x.text); d.append(s);      // always as text, never as HTML
+    if (x.tr) {                                                   // 5.23.0: shown in your language; a tap shows the original (as in the file)
+      const id = x.d + x.t + x.text; s.title = x.text; s.tabIndex = 0; s.setAttribute("role", "button"); s.classList.add("ueb");
+      const o = el("span", "orig", x.text); o.hidden = !offen.has(id); s.setAttribute("aria-expanded", String(!o.hidden));
+      const um = () => { if (String(getSelection())) return; o.hidden = !o.hidden; o.hidden ? offen.delete(id) : offen.add(id); s.setAttribute("aria-expanded", String(!o.hidden)); };
+      s.onclick = um; s.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); um(); } }; d.append(o);
+    }
     L.appendChild(d);
   });
-  $("#cnt").textContent = j.lines.length ? j.lines.length + " " + t("entries") : t("no entries");
+  $("#cnt").textContent = (j.lines.length ? j.lines.length + " " + t("entries") : t("no entries"))
+    + (j.lines.some(x => x.tr) ? " · " + t("Tap an entry: original (English), as in the file") : "");
   $("#ttl").textContent = t("Event log") + " · " + (file ? file.slice(12, 22) : t("Today (running)"));
   const A = $("#arch"); A.textContent = "";
   const add = (name, label, size) => { const a = el("a"); a.href = "#"; a.append(el("span", (file === name || (!file && !name)) ? "on" : "", label), el("span", "mut", fmtS(size)));

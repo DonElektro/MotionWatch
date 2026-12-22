@@ -46,6 +46,12 @@ geht unverändert hinaus, nie «erlaubt»). Am Ende immer `return ROLE_NEXT` sch
 **Was ohne ZIP gelten muss** (nur der Administrator, Verbote, Sperren) wird **ausserhalb** eines `…_PY`-Literals eingetragen; im
 Literal nur Regeln, deren Adressen es ohne ZIP gar nicht gibt. `werkzeuge/rollen_gleich_test.py` ist rot bei einer neuen Hülle.
 
+**Protokoll in der gewählten Sprache** (ab 5.23.0): `log_event(…)` schreibt weiter englischen Text – gespeichert, exportiert und
+ausgewertet wird nur dieses Original. Übersetzt wird beim Anzeigen mit `log_text_show(text, lang)` (Teil 390, Liste `LOG_TEXT_HOOKS`)
+aus der Tabelle `PRT_TAB` (Teil 639zzzzzzzzzzzzzzp). Neuer `log_event`: `python3 werkzeuge/protokoll_sprache.py --fehlt > neu.txt`,
+unter jede Zeile `de …`, `fr …`, `it …`, `rm …` schreiben (Platzhalter `{0}`, `{a}` behalten), dann `--einfuegen neu.txt`. Ohne
+Übersetzung erscheint die Zeile im Original (Hinweis im Test, nicht Rot).
+
 **Zusatzdatei** (ab dem Paket «MoveEye-Datei verkleinern», 31.10.2026): beim Bauen kommen die grossen Literale (ab 4 KB:
 Web-Seiten, JavaScript, Bilder als base64, Übersetzungen fr/it/rm, ältere Änderungen) in `moveeye_daten_X_Y_Z.zip`; in der
 grossen Datei steht an ihrer Stelle `_zd("<teil>/<name>", <Ersatz>)`. Hier in `quelle/` ändert sich nichts – Texte und Seiten
