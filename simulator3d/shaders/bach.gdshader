@@ -8,7 +8,11 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D wellen : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform float winter = 0.0;
 uniform float tempo = 1.0;
-uniform float spiegel = 0.0;          // wie bergsee.gdshader: Himmel im Spiegel selbst (Normal / OpenGL)
+uniform float spiegel = 0.0;          // (nicht mehr gebraucht; grafik_natur.gd setzt es weiter)
+uniform float gl = 1.0;
+uniform vec3 sonne_dir = vec3(0.0, 1.0, 0.0);
+uniform vec3 sonne_licht : source_color = vec3(0.0);
+uniform int helfer_ebene = 128;       // main.HELPER_LAYER: nur die grosse Ansicht sieht sie -> nur dort fliesst der Bach
 uniform vec3 sky_top : source_color = vec3(0.25, 0.45, 0.8);
 uniform vec3 sky_hor : source_color = vec3(0.7, 0.78, 0.88);
 
@@ -33,46 +37,43 @@ void fragment() {
 		ALBEDO = mix(vec3(0.62, 0.67, 0.7), vec3(0.86, 0.9, 0.93), smoothstep(0.3, 0.7, n));
 		ROUGHNESS = 0.55;
 	} else {
+		// die Kameras von MoveEye sehen den Bach still (keine künstliche Bewegung im Bild, wie bisher): Zeit nur in der grossen Ansicht
+		float tz = (int(CAMERA_VISIBLE_LAYERS) & helfer_ebene) != 0 ? TIME : 0.0;
 		float v = tempo * (0.9 + 3.2 * steil);             // m/s bachab
 		// zwei Phasen (nichts dehnt sich mit der Zeit): jede Welle lebt eine Weile und blendet über
-		float ph = fract(TIME * 0.12);
-		float ph2 = fract(TIME * 0.12 + 0.5);
+		float ph = fract(tz * 0.12);
+		float ph2 = fract(tz * 0.12 + 0.5);
 		float wa = abs(ph * 2.0 - 1.0);
 		vec2 o1 = vec2(0.0, -ph * v * 8.3);
 		vec2 o2 = vec2(0.37, -ph2 * v * 8.3 + 0.61);
-		vec3 n1 = mix(texture(wellen, (p + o1) * vec2(0.5, 0.28)).rgb, texture(wellen, (p + o2) * vec2(0.5, 0.28)).rgb, wa);
-		vec3 n2 = texture(wellen, (p * 1.9 + vec2(0.0, -TIME * v * 1.9)) * vec2(0.55, 0.4) + 0.31).rgb;
-		vec3 nm = normalize(mix(n1, n2, 0.4) * 2.0 - 1.0);
-		float nk = 0.35 + 0.8 * steil;                       // (Band ohne Tangenten: Normale direkt, liegt flach)
+		// Wellen längs gezogen (Stromlinien folgen dem Bachlauf), dazu feine Kräusel
+		vec3 n1 = mix(texture(wellen, (p + o1) * vec2(0.62, 0.2)).rgb, texture(wellen, (p + o2) * vec2(0.62, 0.2)).rgb, wa);
+		vec3 n2 = mix(texture(wellen, (p * 2.3 + o1 * 2.3) * vec2(0.55, 0.32) + 0.31).rgb, texture(wellen, (p * 2.3 + o2 * 2.3) * vec2(0.55, 0.32) + 0.31).rgb, wa);
+		vec3 nm = normalize(mix(n1, n2, 0.45) * 2.0 - 1.0);
+		float nk = 0.3 + 0.75 * steil;                       // (Band ohne Tangenten: Normale direkt, liegt flach)
 		vec3 nw = normalize(vec3(nm.x * nk, 1.0, nm.y * nk));
 		NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(nw, 0.0)).xyz);
-		// der Grund: Steine, Kies (im Flachen gut zu sehen)
-		float st = texture(noise_tex, p * 0.42).r;
-		float st2 = texture(noise_tex, p * 1.9 + vec2(0.3)).r;
-		vec3 bed = mix(vec3(0.09, 0.085, 0.07), vec3(0.4, 0.38, 0.32), smoothstep(0.4, 0.68, st)) * (0.65 + 0.6 * st2);
-		float deep = smoothstep(0.15, 0.95, mid);
-		vec3 w = mix(bed * vec3(0.72, 0.86, 0.82), vec3(0.035, 0.062, 0.05), deep * 0.75);
-		// Schaum: über Stufen (steil) in Fäden, die mitziehen; etwas am Ufer und um Steine
-		// (Fäden: quer fein, längs lang gezogen)
-		float f = texture(noise_tex, (p + vec2(0.0, -TIME * v * 1.15)) * vec2(1.6, 0.09)).r;
-		float f2 = texture(noise_tex, (p * 1.4 + vec2(0.5, -TIME * v * 1.4)) * vec2(1.1, 0.12)).r;
+		// der Grund: Steine und Kies, durch die Wellen leicht verschoben (Brechung); nasser Stein ist dunkler und satter
+		vec2 pg = p + nm.xy * 0.12;
+		float st = texture(noise_tex, pg * 0.42).r;
+		float st2 = texture(noise_tex, pg * 1.9 + vec2(0.3)).r;
+		vec3 bed = mix(vec3(0.085, 0.075, 0.06), vec3(0.36, 0.33, 0.27), smoothstep(0.38, 0.7, st)) * (0.6 + 0.7 * st2);
+		float deep = smoothstep(0.1, 0.9, mid);
+		// klares Bergwasser: im Flachen sieht man den Grund, in der Mitte wird es grünlich und dunkler (nie schwarz)
+		vec3 w = mix(bed * vec3(0.8, 0.9, 0.82), vec3(0.05, 0.1, 0.085), deep * 0.62);
+		// Schaum: über Stufen in langen Fäden, die mitziehen; schmale Säume am Ufer; kleine Schleppen hinter Steinen
+		float f = mix(texture(noise_tex, (p + o1 * 1.15) * vec2(1.6, 0.11)).r, texture(noise_tex, (p + o2 * 1.15) * vec2(1.6, 0.11)).r, wa);
+		float f2 = mix(texture(noise_tex, (p * 1.4 + o1 * 1.4 + vec2(0.5, 0.0)) * vec2(1.1, 0.16)).r, texture(noise_tex, (p * 1.4 + o2 * 1.4 + vec2(0.5, 0.0)) * vec2(1.1, 0.16)).r, wa);
 		float ff = f * 0.6 + f2 * 0.4;
-		float foam = smoothstep(0.66 - 0.22 * steil, 0.8 - 0.2 * steil, ff) * smoothstep(0.1, 0.6, steil) * 0.85;
-		foam += smoothstep(0.18, 0.0, mid) * smoothstep(0.6, 0.78, f2) * 0.35;             // am Ufer
-		foam += smoothstep(0.7, 0.76, st) * smoothstep(0.55, 0.75, f) * 0.35 * (1.0 - deep * 0.6);   // hinter Steinen
+		float foam = smoothstep(0.62 - 0.24 * steil, 0.8 - 0.22 * steil, ff) * smoothstep(0.08, 0.55, steil) * 0.9;
+		foam += smoothstep(0.14, 0.0, mid) * smoothstep(0.52, 0.72, f2) * 0.45;             // am Ufer
+		foam += smoothstep(0.71, 0.78, st) * smoothstep(0.5, 0.7, f) * 0.4 * (1.0 - deep * 0.5);   // hinter Steinen
 		foam = clamp(foam, 0.0, 1.0);
-		ALBEDO = mix(w, vec3(0.88, 0.91, 0.93), foam);
-		ROUGHNESS = mix(0.03, 0.55, foam);
-		SPECULAR = 0.5 * (1.0 - 0.75 * spiegel);
-		if (spiegel > 0.001) {
-			vec3 vv = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
-			vec3 nwW = normalize((MODEL_MATRIX * vec4(nw, 0.0)).xyz);
-			float cw = clamp(dot(nwW, vv), 0.0, 1.0);
-			float F = (0.03 + 0.97 * pow(1.0 - cw, 5.0)) * (1.0 - foam);
-			vec3 rr = reflect(-vv, nwW);
-			EMISSION = mix(sky_hor, sky_top, pow(clamp(rr.y, 0.0, 1.0), 0.45)) * F * spiegel * 0.6;
-			ALBEDO *= 1.0 - F * spiegel * 0.7;
-		}
+		ALBEDO = mix(w, vec3(0.86, 0.89, 0.9), foam);
+		ROUGHNESS = mix(0.07, 0.6, foam);
+		SPECULAR = 0.5;                                        // der Himmel im Spiegel kommt von der Umgebung (flach gesehen hell)
+		// etwas Himmelslicht im Wasser selbst (nicht schwarz im Schatten)
+		EMISSION = w * (sky_hor * 0.3 + sky_top * 0.2) * 0.4 * (1.0 - foam);
 	}
 	METALLIC = 0.0;
 }

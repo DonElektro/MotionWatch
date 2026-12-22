@@ -20,9 +20,9 @@ uniform vec3 avg_grund = vec3(0.5);
 uniform sampler2D wellen : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform float wellen_k = 0.0;
 uniform float wind_k = 0.3;           // 0 still … 1 starker Wind
-uniform sampler2D tiefe : hint_depth_texture, filter_nearest;
-uniform sampler2D bild_tex : hint_screen_texture, filter_linear, repeat_disable;
-uniform float gl = 1.0;               // 1 = OpenGL (Tiefe -1 … 1, Bild in sRGB), 0 = Vulkan
+uniform float spiegel = 1.0;          // (grafik_natur.gd setzt es; 1 = Land im Spiegel aus dem Ufer-Profil)
+uniform float gl = 1.0;               // (nicht mehr gebraucht, grafik_natur.gd setzt es weiter)
+uniform int helfer_ebene = 128;       // main.HELPER_LAYER: nur die grosse Ansicht sieht sie -> nur dort bewegen sich die Wellen
 uniform vec3 sonne_dir = vec3(0.0, 1.0, 0.0);
 uniform vec3 sonne_licht : source_color = vec3(0.0);
 uniform vec3 sky_top : source_color = vec3(0.25, 0.45, 0.8);
@@ -31,16 +31,6 @@ uniform vec3 sky_hor : source_color = vec3(0.7, 0.78, 0.88);
 varying vec3 lpos;
 varying vec3 lcam;
 varying float e;
-
-vec3 bild(mat4 proj, vec3 q) {
-	vec4 c = proj * vec4(q, 1.0);
-	return vec3(c.xy / c.w * 0.5 + 0.5, c.w);
-}
-
-float tiefe_z(mat4 inv, vec2 uv, float d) {
-	vec4 v = inv * vec4(uv * 2.0 - 1.0, gl > 0.5 ? d * 2.0 - 1.0 : d, 1.0);
-	return v.z / max(v.w, 1e-7);
-}
 
 void vertex() {
 	lpos = VERTEX;
@@ -54,17 +44,18 @@ void fragment() {
 	float rn = texture(noise_tex, lpos.xz * 0.35).r - 0.5;
 	float rn2 = texture(noise_tex, lpos.xz * 0.09 + vec2(0.3)).r - 0.5;
 	vec3 wn = vec3(0.5, 0.5, 1.0);
+	float gust = 0.0;
 	if (wellen_k > 0.001) {
+		// die Kameras von MoveEye sehen den See still (keine künstliche Bewegung im Bild, wie bisher): Zeit nur in der grossen Ansicht
+		float tz = (int(CAMERA_VISIBLE_LAYERS) & helfer_ebene) != 0 ? TIME : 0.0;
 		vec2 dr = vec2(0.8, 0.35) * (0.25 + wind_k);
-		vec3 a = texture(wellen, lpos.xz * 0.11 + TIME * dr * 0.05).rgb;
-		vec3 b = texture(wellen, lpos.xz * 0.37 - TIME * dr.yx * 0.08 + vec2(0.4)).rgb;
-		vec3 c = texture(wellen, lpos.xz * 0.023 + TIME * dr * 0.012 + vec2(0.7)).rgb;
+		vec3 a = texture(wellen, lpos.xz * 0.11 + tz * dr * 0.05).rgb;
+		vec3 b = texture(wellen, lpos.xz * 0.37 - tz * dr.yx * 0.08 + vec2(0.4)).rgb;
+		vec3 c = texture(wellen, lpos.xz * 0.023 + tz * dr * 0.012 + vec2(0.7)).rgb;
 		wn = normalize((a + b * 0.7 + c * 0.6) / 2.3 * 2.0 - 1.0);
-		// Windflecken: Stellen mit mehr Kräuselung, dazwischen glatt
-		float gust = smoothstep(0.35, 0.75, texture(noise_tex, lpos.xz * 0.006 + TIME * dr * 0.002).r);
-		float k = wellen_k * (0.35 + 0.65 * gust) * (0.4 + wind_k) * 0.25;   // flache Wellen (wenige Grad)
-		rn += wn.x * 0.9 * k;
-		rn2 += wn.y * 0.9 * k;
+		// Windflecken: Stellen mit mehr Kräuselung, dazwischen glatt (dort spiegelt der See fast wie Glas)
+		gust = smoothstep(0.35, 0.75, texture(noise_tex, lpos.xz * 0.006 + tz * dr * 0.002).r);
+		float k = wellen_k * (0.3 + 0.7 * gust) * (0.4 + wind_k) * 0.3;   // flache Wellen (wenige Grad)
 		wn = normalize(mix(vec3(0.0, 0.0, 1.0), wn, k)) * 0.5 + 0.5;
 	}
 	// the mirror: the reflected ray, a little wobbly (small waves, standing still)
@@ -122,61 +113,35 @@ void fragment() {
 	METALLIC = 0.0;
 	SPECULAR = 0.5 * (1.0 - land);                      // where the land is in the mirror: no sky in it
 	if (wellen_k > 0.001) {
-		// Spiegelung aus dem Bild selbst: der gespiegelte Strahl wird durch das Tiefenbild verfolgt (Berge, Wald, Wolken,
-		// Hütten); was nicht im Bild ist, kommt aus dem Ufer-Profil und den Himmelsfarben
-		vec3 skc = mix(sky_hor, sky_top, pow(clamp(r.y, 0.0, 1.0), 0.45));
-		vec3 back = mix(skc, lc, land);
-		vec3 rv = reflect(normalize(VERTEX), NORMAL);
-		vec3 rw = normalize((INV_VIEW_MATRIX * vec4(rv, 0.0)).xyz);
-		if (rw.y < 0.02) {                                     // eine Welle darf nicht ins Wasser hinein spiegeln
-			rw = normalize(vec3(rw.x, 0.02, rw.z));
-			rv = normalize((VIEW_MATRIX * vec4(rw, 0.0)).xyz);
-		}
-		float t = 1.0;
-		float t_alt = 0.0;
-		float hit = 0.0;
-		vec2 huv = vec2(0.0);
-		for (int i = 0; i < 30; i++) {
-			vec3 q = VERTEX + rv * t;
-			vec3 suv = bild(PROJECTION_MATRIX, q);
-			if (q.z > -0.1 || suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) {
-				break;
-			}
-			float zs = tiefe_z(INV_PROJECTION_MATRIX, suv.xy, textureLod(tiefe, suv.xy, 0.0).r);
-			if (zs > q.z && zs < VERTEX.z * 1.0 + 0.5) {       // Strahl liegt hinter etwas, das jenseits des Wassers steht
-				float a0 = t_alt;
-				float a1 = t;
-				for (int k = 0; k < 6; k++) {
-					float m = 0.5 * (a0 + a1);
-					vec3 qm = VERTEX + rv * m;
-					vec2 um = bild(PROJECTION_MATRIX, qm).xy;
-					if (tiefe_z(INV_PROJECTION_MATRIX, um, textureLod(tiefe, um, 0.0).r) > qm.z) {
-						a1 = m;
-					} else {
-						a0 = m;
-					}
-				}
-				huv = bild(PROJECTION_MATRIX, VERTEX + rv * a1).xy;
-				hit = 1.0;
-				break;
-			}
-			huv = suv.xy;
-			t_alt = t;
-			t *= 1.34;
-			if (i == 29) {
-				hit = 1.0;                                     // bis in den Himmel, ohne Treffer: der Himmel im Bild
-			}
-		}
-		if (hit > 0.5) {
-			vec3 b = textureLod(bild_tex, huv, 0.0).rgb;
-			b = gl > 0.5 ? pow(b, vec3(2.2)) : b;
-			vec2 ed = smoothstep(vec2(0.0), vec2(0.08), huv) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - huv);
-			back = mix(back, b, ed.x * ed.y);
-		}
-		F = clamp(0.03 + 0.97 * pow(1.0 - cosw, 4.0), 0.0, 1.0);
-		ALBEDO = body * (1.0 - F);
-		float gls = pow(max(dot(rw, sonne_dir), 0.0), 900.0) * 14.0 + pow(max(dot(rw, sonne_dir), 0.0), 90.0) * 0.25;
-		EMISSION = back * F + sonne_licht * gls * (0.25 + F);
-		SPECULAR = 0.0;
+		// «5 Wasser»: der See als Spiegel. Der gespiegelte Blick wird von den Wellen abgelenkt (flach gesehen ziehen sie das
+		// Spiegelbild in die Länge); wo er auf das Land trifft (Ufer-Profil), kommt dessen Farbe im Tageslicht, sonst der
+		// Himmel mit Wolken und Sonne aus der Umgebung (Glanz von Godot). Senkrecht nach unten sieht man ins Wasser.
+		vec3 nw = normalize(vec3((wn.x - 0.5) * 2.0, 1.0, (wn.y - 0.5) * 2.0));     // (Fläche ohne Tangenten: Normale direkt)
+		NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(nw, 0.0)).xyz);
+		vec3 rr = reflect(-v, normalize(mix(vec3(0.0, 1.0, 0.0), nw, 2.2)));        // Wellen lenken den Spiegel sichtbar ab
+		rr.y = max(rr.y, 0.01);
+		rr = normalize(rr);
+		float az2 = atan(rr.x, rr.z);
+		float el2 = asin(clamp(rr.y, -1.0, 1.0)) / 1.5707963;
+		vec4 hz2 = texture(horizon, vec2(az2 / 6.2831853 + 0.5, 0.5));
+		float tips2 = (texture(noise_tex, vec2(az2 * 3.0, 0.37)).r - 0.5) * 0.03;
+		float land2 = smoothstep(hz2.a + tips2 + 0.012, hz2.a + tips2 - 0.012, el2);
+		float up = clamp(el2 / max(hz2.a, 0.02), 0.0, 1.0);
+		vec3 l2 = pow(hz2.rgb, vec3(2.2));
+		// im Spiegel: unten am Ufer dunkler Wald, darüber heller Fels, ganz oben Dunst der Ferne
+		l2 = mix(l2 * 0.55, mix(l2, vec3(0.42, 0.42, 0.4), 0.6), smoothstep(0.25, 0.9, up));
+		l2 *= 0.75 + 0.5 * texture(noise_tex, vec2(az2 * 5.0, el2 * 14.0)).r;        // Bänder im Fels, Waldflecken
+		vec3 licht = sky_hor * 0.6 + sky_top * 0.25 + sonne_licht * 0.5;             // Tageslicht auf dem Land gegenüber
+		vec3 fern = mix(l2 * licht, sky_hor * 0.8, 0.22 + 0.2 * up);                 // etwas Luft dazwischen
+		F = clamp(0.02 + 0.98 * pow(1.0 - cosw, 5.0), 0.0, 1.0);
+		// das Wasser selbst: klar und grünblau, im Tiefen dunkel; es nimmt das Licht des Himmels an (nicht giftgrün, nicht schwarz)
+		vec3 tief = mix(vec3(0.012, 0.05, 0.055), vec3(0.03, 0.13, 0.125), smoothstep(0.3, 0.9, e));
+		tief = mix(tief, vec3(0.07, 0.2, 0.19), spring * 0.5);
+		vec3 wasser = mix(tief, bed * vec3(0.5, 0.72, 0.6), see * 0.85);
+		wasser = mix(wasser, vec3(0.1, 0.2, 0.07), smoothstep(0.94, 1.0, e) * 0.3);
+		ALBEDO = wasser * (1.0 - F);
+		EMISSION = fern * F * land2 * spiegel + wasser * (sky_hor * 0.35 + sky_top * 0.25) * (1.0 - F) * 0.6;
+		ROUGHNESS = 0.035 + 0.05 * gust;
+		SPECULAR = 0.5 * (1.0 - land2 * spiegel);            // wo Land im Spiegel steht: kein Himmel darin
 	}
 }

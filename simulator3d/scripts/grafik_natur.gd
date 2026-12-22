@@ -33,7 +33,17 @@ static var _tex := {}
 
 
 # ---- Stufe ----------------------------------------------------------------------------------------------------------------
+static var test_stufe := -1            # nur für Bild-Werkzeuge (gfx_himmel_bilder.gd): Stufe 2 / 3 auch unter OpenGL ansehen
+static var dunst_ab := 2               # Dunst über dem Tal (ganze Bildfläche, liest das Tiefenbild): erst ab «Hoch»
+
+
+static func fwd() -> bool:
+	return RenderingServer.get_rendering_device() != null   # Forward+ (Vulkan); OpenGL hat keines
+
+
 static func stufe(m) -> int:
+	if test_stufe >= 0 and not (m == null or Quality.lite() or str(m.get("quality")) == "simple"):
+		return test_stufe
 	if m == null or Quality.lite() or str(m.get("quality")) == "simple":
 		return 0
 	var h = m.get("hoch")
@@ -205,13 +215,14 @@ func sky_tick() -> void:
 	for wr in _wasser:                                      # Himmel im Spiegel von See und Bach (Normal; Hoch / Ultra: SSR)
 		var wm = wr.get_ref()
 		if wm != null:
-			wm.set_shader_parameter("spiegel", 1.0 if st == 1 else 0.0)
-			wm.set_shader_parameter("gl", 1.0 if st == 1 else 0.0)
+			wm.set_shader_parameter("spiegel", 0.0 if fwd() and st >= 2 else 1.0)   # Hoch / Ultra: echte Spiegelung (SSR von Godot)
+			wm.set_shader_parameter("gl", 0.0 if fwd() else 1.0)
+			wm.set_shader_parameter("helfer_ebene", int(main.HELPER_LAYER))
 			wm.set_shader_parameter("sonne_dir", to_sun)
 			wm.set_shader_parameter("sonne_licht", sl * (1.0 - float(main.sun_behind_hills())) * smoothstep(-0.5, 2.0, el) * (1.0 - 0.8 * cl))
 			wm.set_shader_parameter("sky_top", top)
 			wm.set_shader_parameter("sky_hor", hor)
-	_haze(str(main.scene) == "bergtal" and w in ["clear", "cloudy"] and el > -8.0, st, top, hor, sl, to_sun)
+	_haze(st >= dunst_ab and str(main.scene) == "bergtal" and w in ["clear", "cloudy"] and el > -8.0, st, top, hor, sl, to_sun)
 
 
 func _haze(on: bool, st := 0, top := Color.BLACK, hor := Color.BLACK, sl := Color.BLACK, to_sun := Vector3.UP) -> void:
@@ -222,6 +233,8 @@ func _haze(on: bool, st := 0, top := Color.BLACK, hor := Color.BLACK, sl := Colo
 			_dunst.visible = false
 		if _haze_vol != null:
 			_haze_vol.visible = false
+		if _haze_on:
+			main.env.fog_aerial_perspective = 0.35              # wie colors.gd
 		_haze_on = false
 		return
 	var bt = main.scenes.data.get("bergtal", null) if main.scenes != null else null
@@ -248,7 +261,7 @@ func _haze(on: bool, st := 0, top := Color.BLACK, hor := Color.BLACK, sl := Colo
 		main.add_child(_dunst)
 	_dunst.visible = true
 	_dunst_mat.set_shader_parameter("dichte", 0.0004 + 0.0026 * morgen + 0.0008 * abend)
-	_dunst_mat.set_shader_parameter("gl", 1.0 if st == 1 else 0.0)
+	_dunst_mat.set_shader_parameter("gl", 0.0 if fwd() else 1.0)
 	_dunst_mat.set_shader_parameter("boden_y", see_y)
 	_dunst_mat.set_shader_parameter("hoehe", 60.0 + 25.0 * morgen)
 	_dunst_mat.set_shader_parameter("farbe", (hor * 0.8 + top * 0.2) * 0.92)

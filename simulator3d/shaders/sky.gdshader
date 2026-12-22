@@ -96,15 +96,20 @@ uniform vec2 wolken_weg = vec2(0.0);   // Verschiebung der Wolken (m, wächst mi
 uniform float wolken_dicht = 1.0;      // Dichte (Regen / Schnee: dunkler, dicker)
 uniform float dunst = 0.3;             // Dunst am Horizont (0 … 1)
 
+float wk_karte(vec2 wp) {
+	float m = textureLod(wolken_karte, wp, 0.0).r * 0.78 + textureLod(wolken_karte, wp * 2.7 + vec2(0.37, 0.71), 0.0).r * 0.22;
+	return clamp((m - 0.25) / 0.5, 0.0, 1.0);
+}
+
 float wk_dens(vec3 p, float cov, float q, float tm) {
 	// p: Meter vom Auge (y = über dem Auge), Schicht 1500 … 2500 m; flache Basis, runde Köpfe, grössere Wolken höher
 	float hy = (p.y - 1500.0) / 1000.0;
 	vec2 wp = (p.xz + wolken_weg) * 0.00006;
-	float m = textureLod(wolken_karte, wp, 0.0).r * 0.65 + textureLod(wolken_karte, wp * 2.7 + vec2(0.37, 0.71), 0.0).r * 0.35;
-	m = clamp((m - 0.25) / 0.5, 0.0, 1.0);
+	float m = wk_karte(wp);
 	float thr = 1.0 - cov;
 	float shape = smoothstep(thr - 0.1, thr + 0.25, m);
-	float top = 0.15 + 0.85 * shape;
+	// die Höhe wächst mit der Grösse: kleine Wolken bleiben flach (sonst stehen am Horizont lauter «Türmchen»)
+	float top = clamp(0.1 + (m - thr + 0.1) * (1.6 + 1.6 * cov), 0.1, 1.0);
 	float prof = smoothstep(0.0, 0.05, hy) * (1.0 - smoothstep(top * 0.5, top, hy));
 	float base = shape * prof;
 	if (base < 0.02) {
@@ -131,21 +136,22 @@ vec4 wolken(vec3 d, float cov, float q, float tm) {
 		return vec4(0.0, 0.0, 0.0, 1.0);
 	}
 	float t0 = 1500.0 / d.y;
-	float t1 = 2500.0 / d.y;
+	float hmax = clamp(0.1 + (cov + 0.1) * (1.6 + 1.6 * cov), 0.1, 1.0);    // so hoch reichen die Wolken höchstens (wk_dens)
+	float t1 = (1500.0 + 1000.0 * hmax) / d.y;
 	t1 = min(t1, t0 + 5000.0);
 	if (t0 > 60000.0) {
 		return vec4(0.0, 0.0, 0.0, 1.0);
 	}
 	// flach zum Horizont ist der Weg durch die Schicht lang: dort mehr Schritte (sonst «Scheiben»)
 	float lo = 1.0 - smoothstep(0.05, 0.5, d.y);
-	int n = int(q > 2.5 ? mix(40.0, 72.0, lo) : (q > 1.5 ? mix(24.0, 48.0, lo) : (q > 0.9 ? mix(16.0, 30.0, lo) : 6.0)));
+	int n = int(q > 2.5 ? mix(40.0, 72.0, lo) : (q > 1.5 ? mix(28.0, 52.0, lo) : (q > 0.9 ? mix(16.0, 30.0, lo) : 6.0)));
 	int nl = q > 2.5 ? 4 : (q > 1.5 ? 3 : (q > 0.9 ? 2 : 1));
 	float dt = (t1 - t0) / float(n);
 	float jit = fract(sin(dot(d.xz * 731.0 + d.y * 37.0, vec2(12.9898, 78.233))) * 43758.5453);
 	vec3 L = normalize(sonne_dir + vec3(0.0, 0.02, 0.0));
 	float c = dot(d, L);
 	float ph = mix(hg(c, 0.62), hg(c, -0.18), 0.3) * 6.0 + 0.25;     // hell zur Sonne hin (Silberrand), etwas zurück
-	jit = 0.5 + (jit - 0.5) * mix(0.35, 0.9, lo);          // oben weniger Körnung
+	jit = 0.5 + (jit - 0.5) * mix(0.12, 0.6, lo);          // oben fast keine Körnung (die Schicht ist dort dünn im Blick)
 	ph = min(ph, 1.7);                                     // kein ausgebrannter Fleck neben der Sonne
 	float T = 1.0;
 	vec3 acc = vec3(0.0);
@@ -168,11 +174,11 @@ vec4 wolken(vec3 d, float cov, float q, float tm) {
 				od += wk_dens(p + L * ls * (float(k) + 0.5), cov, 1.0, tm) * ls;
 				ls *= nl < 3 ? 2.6 : 1.8;
 			}
-			float ts = exp(-od * sig * 0.6);
+			float ts = exp(-od * sig * 0.85);
 			float tm2 = 0.3 * exp(-od * sig * 0.15);              // Licht, das in der Wolke mehrfach gestreut wird (ohne Vorwärts-Glanz)
 			float powder = 1.0 - exp(-de * 7.0);
 			float hy = clamp((p.y - 1500.0) / 1000.0, 0.0, 1.0);
-			vec3 amb = mix(boden_licht, himmel_licht, 0.2 + 0.8 * hy) * (0.45 + 0.55 * hy) * (0.55 + 0.45 * exp(-de * 2.5));
+			vec3 amb = mix(boden_licht, himmel_licht, 0.2 + 0.8 * hy) * (0.32 + 0.68 * hy) * (0.5 + 0.5 * exp(-de * 2.5));
 			vec3 Li = sonne_licht * (ts * ph + tm2 * 0.55) * mix(0.5, 1.0, powder) + amb;
 			float a = 1.0 - exp(-de * sig * dt);
 			acc += T * a * Li;
@@ -182,6 +188,43 @@ vec4 wolken(vec3 d, float cov, float q, float tm) {
 	// weit weg: im Dunst verschwinden
 	float far = exp(-t0 * 0.00006) * smoothstep(0.02, 0.08, d.y);
 	return vec4(acc * far, mix(1.0, T, far));
+}
+
+// Normal (wolken_q = 1) und das Licht-Abbild: dieselben Wolken als EINE Schicht (5 Textur-Zugriffe, billiger als die alten
+// gerechneten Wolken): Form aus der Wolkenkarte, Ränder angefressen, Licht aus einer zweiten Probe Richtung Sonne (Sonnenseite
+// hell, Kern und Schattenseite grau), Morgen- / Abendrot über sonne_licht.
+vec4 wolken_flach(vec3 d, float cov) {
+	if (d.y < 0.02) {
+		return vec4(0.0, 0.0, 0.0, 1.0);
+	}
+	float t0 = 1800.0 / d.y;
+	if (t0 > 60000.0) {
+		return vec4(0.0, 0.0, 0.0, 1.0);
+	}
+	vec2 p = d.xz * t0 + wolken_weg;
+	float thr = 1.0 - cov;
+	float m = wk_karte(p * 0.00006);
+	float de = (m - thr + 0.1) * 3.2;
+	if (de <= 0.0) {
+		return vec4(0.0, 0.0, 0.0, 1.0);
+	}
+	float n = textureLod(wolken_tex, vec3(p.x, 420.0, p.y) * 0.0016, 0.0).r;
+	de = clamp((de - (1.0 - n) * (0.62 - 0.25 * cov)) * 2.4, 0.0, 1.0) * min(wolken_dicht, 1.4);
+	if (de <= 0.003) {
+		return vec4(0.0, 0.0, 0.0, 1.0);
+	}
+	vec3 L = normalize(sonne_dir + vec3(0.0, 0.02, 0.0));
+	vec2 lo = L.xz / max(L.y, 0.3) * 260.0;                 // ein Stück Richtung Sonne: liegt dort Wolke, ist hier Schatten
+	float m2 = wk_karte((p + lo) * 0.00006);
+	float d2 = clamp((m2 - thr + 0.1) * 3.2 - 0.25, 0.0, 1.0);
+	float c = dot(d, L);
+	float ph = min(mix(hg(c, 0.62), hg(c, -0.18), 0.3) * 6.0 + 0.25, 1.7);
+	float ts = exp(-d2 * 2.4 - de * 0.5);
+	vec3 amb = mix(boden_licht, himmel_licht, 0.45) * (0.5 + 0.3 * (1.0 - de));
+	vec3 Li = sonne_licht * (ts * ph + 0.14) + amb;
+	float al = 1.0 - exp(-de * 3.5);
+	float far = exp(-t0 * 0.00006) * smoothstep(0.02, 0.08, d.y);
+	return vec4(Li * al * far, 1.0 - al * far);
 }
 
 void sky() {
@@ -314,21 +357,26 @@ void sky() {
 		}
 		if (wolken_q > 0.5) {
 			// echte Wolken (Licht durch die Schicht); im Licht-Abbild des Himmels (Cubemap) mit wenigen Schritten
-			float q = AT_CUBEMAP_PASS ? 0.5 : wolken_q;          // Licht-Abbild (Cubemap): 6 Schritte genügen
-			vec4 wk = wolken(d, clamp(0.17 + 0.83 * pow(cloud_cover, 2.5), 0.0, 1.0), q, TIME);
+			float wcov = clamp(0.17 + 0.83 * pow(cloud_cover, 2.5), 0.0, 1.0);
+			vec4 wk;
+			if (AT_CUBEMAP_PASS || wolken_q < 1.5) {            // Normal und das Licht-Abbild (Cubemap): eine Schicht
+				wk = wolken_flach(d, wcov);
+			} else {
+				wk = wolken(d, wcov, wolken_q, TIME);
+			}
 			float hold = 1.0 - hs * 0.9;
 			col = col * mix(1.0, wk.a, hold) + wk.rgb * hold;
 		}
-		// clouds: noise on a high plane, moving with the wind
-		vec2 uv = d.xz / (h + 0.06) * 0.55 + wind * TIME;
-		float n = fbm(uv * 1.3);
-		float cov = clamp(cloud_cover, 0.0, 1.0);
-		float c = smoothstep(0.78 - cov * 0.55, 1.02 - cov * 0.45, n);
-		float shade = fbm(uv * 1.3 + vec2(0.08, 0.05));      // lighter on the side of the sun
-		vec3 cc = mix(cloud_shadow, cloud_light, clamp(0.55 + (n - shade) * 3.0, 0.0, 1.0));
-		cc += sun_col * sun_vis * 0.25 * pow(max(dot(d, LIGHT0_DIRECTION), 0.0), 8.0);
-		float fade = smoothstep(0.0, 0.12, h);
 		if (wolken_q <= 0.5) {
+			// clouds: noise on a high plane, moving with the wind
+			vec2 uv = d.xz / (h + 0.06) * 0.55 + wind * TIME;
+			float n = fbm(uv * 1.3);
+			float cov = clamp(cloud_cover, 0.0, 1.0);
+			float c = smoothstep(0.78 - cov * 0.55, 1.02 - cov * 0.45, n);
+			float shade = fbm(uv * 1.3 + vec2(0.08, 0.05));      // lighter on the side of the sun
+			vec3 cc = mix(cloud_shadow, cloud_light, clamp(0.55 + (n - shade) * 3.0, 0.0, 1.0));
+			cc += sun_col * sun_vis * 0.25 * pow(max(dot(d, LIGHT0_DIRECTION), 0.0), 8.0);
+			float fade = smoothstep(0.0, 0.12, h);
 			col = mix(col, cc * energy, c * fade * (0.55 + 0.45 * cov) * (1.0 - hs * 0.9));
 		}
 		if (cumulus > 0.001 && wolken_q <= 0.5) {

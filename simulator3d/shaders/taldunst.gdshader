@@ -33,7 +33,7 @@ void fragment() {
 	float e = abs(k * l) < 1e-3 ? l : (1.0 - exp(clamp(-k * l, -20.0, 20.0))) / k;
 	e = min(e * exp(-h0 / hoehe), l * 1.5);
 	// Schwaden: am Ziel im Tal etwas ungleich, ziehen langsam
-	vec2 q = CAMERA_POSITION_WORLD.xz + dir.xz * min(len, 1500.0);
+	vec2 q = CAMERA_POSITION_WORLD.xz + normalize(dir.xz + vec2(1e-5)) * 700.0;   // (nach der Richtung, nicht nach der Tiefe: keine Streifen an Kanten)
 	float n = texture(noise_tex, (q + weg) * 0.0009).r * 0.7 + texture(noise_tex, (q + weg * 1.6) * 0.0031).r * 0.3;
 	float a = 1.0 - exp(-e * dichte * (0.45 + 1.1 * n));
 	float g = pow(max(dot(dir, sonne_dir), 0.0), 6.0);
