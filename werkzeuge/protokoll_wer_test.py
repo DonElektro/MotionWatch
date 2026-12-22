@@ -105,7 +105,7 @@ def main():
 
     # ---- Web ----
     assert ns["web_pw_set"](PW)[0]
-    okk, err = ns["users_action"]({"action": "add", "name": "Kevin", "password": "kevin-pass-1", "role": "custom", "perms": ["settings", "live"]})
+    okk, err = ns["users_action"]({"action": "add", "name": "Anna", "password": "anna-pass-1", "role": "custom", "perms": ["settings", "live"]})
     assert okk, err
     ws = ns["WebStream"](None)
     ws._serve = lambda app, ctx: None
@@ -131,9 +131,9 @@ def main():
     ns["trust_rename"](k_login[1], "Dons iPhone", "Don")
     don.get("/api/state", environ_base=env)
     ok(lines(i0)[-1][1] == "Login: Don (Dons iPhone)" if lines(i0) else False, f"nach 1 h wieder, eigener Name: {lines(i0)[-1:]}")
-    kev = app.test_client()
-    kev.get("/", headers=basic("Kevin", "kevin-pass-1"), environ_base={"REMOTE_ADDR": "192.168.1.9", "HTTP_USER_AGENT": "Mozilla/5.0 (Windows NT 10.0) Chrome/120"})
-    ok(any(t == "Login: Kevin (Windows-PC · Chrome)" for k_, t in lines(i0)), "zweiter Benutzer: eigene Login-Zeile")
+    zwei = app.test_client()
+    zwei.get("/", headers=basic("Anna", "anna-pass-1"), environ_base={"REMOTE_ADDR": "192.168.1.9", "HTTP_USER_AGENT": "Mozilla/5.0 (Windows NT 10.0) Chrome/120"})
+    ok(any(t == "Login: Anna (Windows-PC · Chrome)" for k_, t in lines(i0)), "zweiter Benutzer: eigene Login-Zeile")
     i1 = n_now()
     prog = app.test_client()
     prog.get("/api/state", headers=basic("Don", PW), environ_base={"REMOTE_ADDR": "127.0.0.1"})
@@ -160,12 +160,12 @@ def main():
     i3 = n_now()
     old_tg = CFG[tg]
     don.post("/api/set", json={"key": tg, "value": not old_tg}, environ_base=env)
-    kev.post("/api/set", json={"key": sl, "value": 6}, environ_base={"REMOTE_ADDR": "192.168.1.9"})
+    zwei.post("/api/set", json={"key": sl, "value": 6}, environ_base={"REMOTE_ADDR": "192.168.1.9"})
     flush()
     ch = [t for k_, t in lines(i3) if not t.startswith("Login: ")]
     on_, off_ = ns["tr"]("on", "de"), ns["tr"]("off", "de")
     want_tg = f"Don: {ns['audit_label'](tg, 'de')} {on_ if old_tg else off_} → {off_ if old_tg else on_}"
-    ok(want_tg in ch and f"Kevin: {lab} 7 → 6" in ch and len(ch) == 2, f"Schalter an / aus, zwei Absender getrennt: {ch}")
+    ok(want_tg in ch and f"Anna: {lab} 7 → 6" in ch and len(ch) == 2, f"Schalter an / aus, zwei Absender getrennt: {ch}")
 
     # 2. Pi-Fenster und Taste
     class FakeApp:
@@ -204,7 +204,7 @@ def main():
     ok(len(ch) == 1 and ch[0].startswith("Don: ") and ch[0].endswith(" geändert") and "→" not in ch[0], f"ntfy-Adresse nur «geändert»: {ch}")
     with open(ns["LOG_FILE"], encoding="utf-8") as f:
         logtxt = f.read()
-    ok(topic not in logtxt and "geheim-" not in logtxt and PW not in logtxt and "kevin-pass-1" not in logtxt,
+    ok(topic not in logtxt and "geheim-" not in logtxt and PW not in logtxt and "anna-pass-1" not in logtxt,
        "kein Wert (Thema, Passwort) in motionwatch.log")
     i5 = n_now()
     ns["audit_note"]("Don", "lock_pin", "1234", "98765", now=1.0)

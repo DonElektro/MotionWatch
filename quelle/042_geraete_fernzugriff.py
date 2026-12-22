@@ -10,7 +10,7 @@
 # «iPhone · Safari»), "t0", "seen", "ip", "via"}. Ab 4.93.0 dazu:
 #   "dev"     = das Gerät, zu dem der Eintrag gehört (Standard: die ersten 12 Zeichen seines eigenen h). Zusammenfassen setzt bei
 #               allen Einträgen dasselbe «dev» – jedes Cookie bleibt gültig, niemand wird abgemeldet, nichts wird gelöscht.
-#               So zeigt ein Gerät auch mehrere Benutzer («Dons PC: Don, Kevin»).
+#               So zeigt ein Gerät auch mehrere Benutzer («Dons PC: Don, Anna»).
 #   "label"   = eigener Name des Geräts (vom Administrator, steht bei allen Einträgen des Geräts gleich).
 #   "nomerge" = Geräte (dev), die der Administrator mit «Nein» als «nicht dasselbe Gerät» markiert hat (kein Vorschlag mehr).
 # Vorschläge (nur Vorschläge): gleicher automatischer Name und (gleicher Benutzer oder gleiche Adresse), noch nicht dasselbe Gerät.
@@ -96,7 +96,7 @@ def _trust_nomerge_map():
 def trust_suggestions(groups=None):
     """devices that are probably the same - only proposals. 4.97.1 (owner 15.12.2026): ONE card per user + kind of device
     («5 × Mac · Safari (Don)»), no longer every pair (n equal devices gave n(n-1)/2 cards). Then the same address + same kind
-    (e.g. Don and Kevin on one PC) for devices that are not already together in a card of the same user.
+    (e.g. Don and Anna on one PC) for devices that are not already together in a card of the same user.
     [{"why": "same user" | "same address", "auto", "user" | "ip", "devs": [{"id", "name", "users", "seen", "me"}], "a", "b"}]
     («a» / «b» = the first two, as before 4.97.1). A pair marked «Nein, verschiedene Geräte» (nomerge) never counts."""
     groups = groups if groups is not None else trust_groups()
