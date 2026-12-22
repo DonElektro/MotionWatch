@@ -4,6 +4,14 @@ Stand: 21.12.2026 · Version **3.118.1** · MoveEye **5.17.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU (wip-spiel-kamera, 22.12.2026, noch ohne Nummer): Folgekamera der Spielfigur ruhiger (Paket C)
+
+- `scripts/kit_regie.gd` `_folge_xform`: Die Kamera ist eine Kugel am Arm, alles ist eine Armlänge (`_fegen`: Boden, Felsbrocken, Hindernisse, Decken); nichts wird nachträglich verschoben. `_umgebung` sammelt einmal pro Bild, was in Reichweite ist.
+- Kürzer: 12 m/s, nur wenn sie sonst in etwas steckt sofort (`_steckt`); länger: nach 0,35 s langsam. Im Raum (DECKEN) lehnt der Arm zur Seite (`_raum_schub`) und ist flach genug für 3,4 m; ganz nah weiterer Bildwinkel (62 → 74°). Geht die Figur auf die Kamera zu (aus der Hütte), dreht sie im Raum rechtzeitig, immer auf derselben Seite. Hand (rechter Stick / Maus / Wischen) hat 1 s Vorrang.
+- Maggie: Blickpunkt höchstens 2,8 m vor ihr, Übergang Figur ⇄ Maggie 1,1 s statt 0,6 s.
+- Test `werkzeuge/spiel_kamera_test.gd` (Grenzwerte je Stelle; `--messen=DATEI.json` schreibt nur Zahlen). Vorher → nachher: Hüttentür Sprung 3,98 → 0,81 m, Drehung 77 → 9°; Kristallkluft 4,36 → 0,81 m, 88 → 9°; Kammer unter 1,4 m 21 → 0 %; offene Strecke unverändert (Verzug höchstens 0,97 m).
+- Noch eng: Figur steht im Türrahmen und die Kamera wird quer gestellt; hinterste Ecke der Riegelwand (36,7 / −3) von Hand; Vorhang Kapitel 6.
+
 ## NEU 3.118.1 (real-sim-verbunden, 22.12.2026): «verbunden» erst mit Kopf-Daten
 - Kopf-Problem 21.12.2026: zwei Simulator-Fenster am Laptop, beide sagten etwas Falsches. tunnel.gd steuert() (POST /state in den letzten
   KOPF_S = 5 s), anzeige() = Text der Karte «Verbindung» (state()["msg"], state()["ok"]), Symbol der Karte grün nur mit steuert().
