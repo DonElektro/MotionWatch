@@ -93,6 +93,7 @@ const Quality = preload("res://scripts/quality.gd")
 const Flora = preload("res://scripts/flora.gd")      # «Flora und Fauna» Phase 1: echtere Kronen, Blatt-Karten, Gras
 const Veg = preload("res://scripts/vegetation.gd")
 const Wege = preload("res://scripts/wege.gd")        # «Wege und Strassen»: Asphalt, Feldwege (Normal / Hoch)
+const Schoen = preload("res://scripts/camping_schoen.gd")   # Grafik «Campingplatz» (22.12.2026): neue Formen an denselben Orten
 var clip := 0.0
 var excl: Array = []
 var no_road := false
@@ -159,6 +160,8 @@ func build_legacy(id: String, extras := true) -> void:
 			preload("res://scripts/szenenplus.gd").build_scene(self, id)     # 3D-4.x: the new scenes (szenenplus.gd)
 		_:
 			_camping()
+			if Schoen.an(m):
+				preload("res://scripts/camping_umgebung.gd").bauen(self)          # Berge, Boden, kurzes Gras (22.12.2026)
 	if extras and EXTRA_HIDE.has(id):                             # more places to hide (3D-3.13)
 		var e: Array = EXTRA_HIDE[id]
 		hide_props(int(e[0]), float(e[1]), float(e[2]), e[3])
@@ -543,6 +546,8 @@ func caravan(p: Vector3, rot_y: float) -> void:
 	put(cv, m.box(0.5, 0.14, 0.5), Vector3(0.6, 2.68, 0), Color(0.85, 0.85, 0.85), "caravan")                 # roof vent
 	m.obj["door"] = cv.transform * Vector3(2.0, 0, 2.3)
 	m.add_obstacle_node(cv, Vector3(-0.4, 0, 0), 6.6, 2.5)
+	if Schoen.an(m):
+		Schoen.wohnwagen(self, cv)
 
 
 func hut(p: Vector3, rot_y: float, col := Color(0.45, 0.3, 0.18)) -> Node3D:
@@ -585,6 +590,8 @@ func bike(p: Vector3, rot_y: float) -> void:
 	put(bk, m.box(0.5, 0.03, 0.03), Vector3(0, 0.88, -0.45), Color(0.2, 0.2, 0.2), "stone")                 # handlebar
 	put(bk, m.box(0.12, 0.05, 0.24), Vector3(0, 0.84, 0.32), Color(0.1, 0.1, 0.1), "stone")                 # saddle
 	put(bk, cyl(0.09, 0.09, 0.02, 12), Vector3(0.03, 0.3, 0.0), Color(0.6, 0.6, 0.62), "stone", Vector3(0, 0, PI / 2))   # chain ring
+	if Schoen.an(m):
+		Schoen.velo(self, bk, frame)
 	if m.simreal != null:
 		m.simreal.note_bike(bk)                    # 3D-4.4: reflectors (flare up in the infrared light)
 	m.obj["bike"] = p
@@ -669,9 +676,12 @@ func cloth(parent: Node3D, size: Vector2, pos: Vector3, rot: Vector3, col: Color
 
 
 func flag(p: Vector3, col: Color) -> void:
+	var ab := root.get_child_count()
 	put(root, cyl(0.04, 0.05, 6.0, 8), p + Vector3(0, 3.0, 0), Color(0.75, 0.75, 0.78), "stone")
 	var f := cloth(root, Vector2(1.4, 0.9), p + Vector3(0.72, 5.4, 0), Vector3.ZERO, col)
 	f.add_to_group("cloth")
+	if Schoen.an(m):
+		Schoen.fahne(self, ab, p, f)
 
 
 func laundry(p: Vector3, rot_y: float) -> void:
@@ -689,6 +699,8 @@ func laundry(p: Vector3, rot_y: float) -> void:
 		c.rotation.z = PI                                  # UV.y = 0 at the line
 		c.rotation.y = PI
 		x += w + 0.12
+	if Schoen.an(m):
+		Schoen.waesche(self, n)
 
 
 func smoke(at: Vector3) -> void:
@@ -754,11 +766,13 @@ func _camping() -> void:
 	for s2 in [-1, 1]:                                                               # poles and guy lines
 		put(tn, cyl(0.015, 0.015, 1.65, 5), Vector3(0, 0.82, 1.15 * s2), Color(0.6, 0.6, 0.62), "stone")
 		put(tn, m.box(0.01, 0.01, 1.4), Vector3(0, 0.8, 1.75 * s2), Color(0.85, 0.85, 0.8), "stone", Vector3(0.62 * s2, 0, 0))
+	if Schoen.an(m):
+		Schoen.zelt(self, tn)
 	m.obj["pir"] = m.pos_of(14.0, 7.0)
 	m.test_props["Zelt"] = tn
 	m.add_obstacle_node(tn, Vector3.ZERO, 3.0, 2.8)
 	m.set_obstacle_height(1.4)
-	bike(m.pos_of(32.0, 6.0), deg_to_rad(-32.0) + PI / 2)
+	bike(m.pos_of(44.0, 6.0), deg_to_rad(-32.0) + PI / 2)       # (bis 3.121.0 bei 32°: das Velo steckte 37 cm im Zelt)
 	var tbl := node(root, Vector3.ZERO)                                              # 3D-3.72: in their own nodes (test aids)
 	var cbx := node(root, Vector3.ZERO)
 	m.test_props["Tisch"] = tbl
@@ -770,6 +784,11 @@ func _camping() -> void:
 	for x in [-0.5, 0.5]:
 		for z in [-0.3, 0.3]:
 			put(tbl, cyl(0.015, 0.015, 0.7, 5), m.pos_of(-62, 5.5) + Vector3(x, 0.36, z), Color(0.6, 0.6, 0.62), "stone")
+	if Schoen.an(m):
+		Schoen.tisch(self, tbl, m.pos_of(-62, 5.5))
+		Schoen.alt_weg(cbx)
+		for s in [-1, 1]:
+			Schoen.kuehlbox(self, cbx, m.pos_of(-62 + 9 * s, 5.6))
 	var gr := node(root, m.pos_of(-2.0, 5.2))                                         # 3D-3.72: a kettle grill (warm in the thermal picture)
 	m.test_props["Grill"] = gr
 	for k in range(3):
@@ -778,6 +797,8 @@ func _camping() -> void:
 	put(gr, sph(0.3, 0.3), Vector3(0, 0.78, 0), Color(0.08, 0.08, 0.08), 45.0)
 	put(gr, sph(0.3, 0.3), Vector3(0, 0.82, 0), Color(0.1, 0.1, 0.1), 40.0, Vector3(PI, 0, 0))
 	put(gr, cyl(0.02, 0.02, 0.06, 6), Vector3(0, 1.0, 0), Color(0.3, 0.3, 0.3), "stone")
+	if Schoen.an(m):
+		Schoen.grill(self, gr)
 	m.add_obstacle(m.pos_of(-2.0, 5.2), 0.4)
 	m.add_obstacle(m.pos_of(-62, 5.5), 0.7)
 	m.set_obstacle_height(0.5)
