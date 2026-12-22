@@ -176,6 +176,25 @@ static func stones_mesh(v: int) -> ArrayMesh:
 	return m
 
 
+static func pebbles_mesh(v: int) -> ArrayMesh:
+	"""small stones for the near ring (boden_nah.gd): one stone of 12–26 cm and six of 3–10 cm in about 1.6 × 1.6 m"""
+	var key := "pebbles%d" % v
+	if _meshes.has(key):
+		return _meshes[key]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 733 + v * 41
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(7):
+		var s := rng.randf_range(0.03, 0.1) if i > 0 else rng.randf_range(0.12, 0.26)
+		var r := _rock_pts(rng, 1 if i == 0 else 0, Vector3(s * rng.randf_range(0.9, 1.5), s * rng.randf_range(0.45, 0.8), s), 4, 0.15)
+		var o := Vector3(rng.randf_range(-0.8, 0.8), s * 0.2, rng.randf_range(-0.8, 0.8))
+		_add_tris(st, r[0], r[1], Transform3D(Basis(Vector3.UP, rng.randf() * TAU), o), _foot_col(o.y - s * 0.3, s * 0.4), true)
+	var m := st.commit()
+	_meshes[key] = m
+	return m
+
+
 static func _cyl(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float, seg: int, rings: int, rng: RandomNumberGenerator, cap: bool) -> void:
 	"""a rough, slightly bent branch / trunk from a to b; colour g = 0 (wood), b = 1 on the cut ends"""
 	var ax := (b - a)
@@ -328,6 +347,7 @@ static func rock_mat(main, tint: Color, snow: bool) -> ShaderMaterial:
 	mt.shader = load("res://shaders/fels_objekt.gdshader")
 	mt.set_shader_parameter("tint", tint)
 	mt.set_shader_parameter("snow", 1.0 if snow else 0.0)
+	mt.set_shader_parameter("moss_k", 0.15 if tint == GEROELL_TINT else 0.5)
 	mt.set_shader_parameter("noise_tex", main.noise_tex)
 	mt.set_shader_parameter("t_kalk", Texturen.tex("boden_fels"))
 	mt.set_shader_parameter("t_kalk_nh", Texturen.tex("boden_fels_nh"))
@@ -373,8 +393,9 @@ static func weather_mats(main, mats: Array, sways: bool) -> void:
 
 
 # ---- the rocks of bib_berg.gd (boulder, karst) ----------------------------------------------------------------------------
-const ROCK_TINT := {"gneis": Color(0.50, 0.49, 0.46), "kalk": Color(0.70, 0.67, 0.60), "serpentin": Color(0.33, 0.37, 0.32),
-		"rost": Color(0.55, 0.43, 0.34)}
+const ROCK_TINT := {"gneis": Color(0.56, 0.55, 0.52), "kalk": Color(0.72, 0.70, 0.64), "serpentin": Color(0.38, 0.42, 0.36),
+		"rost": Color(0.58, 0.46, 0.36)}
+const GEROELL_TINT := Color(0.68, 0.67, 0.63)            # the small stones: light limestone like the scree they lie on
 const KARST_TINT := [Color(0.62, 0.61, 0.57), Color(0.56, 0.55, 0.51)]
 
 
@@ -572,7 +593,7 @@ static func build(bt) -> Dictionary:
 	var n := 0
 	var g := 0
 	for k in by:
-		g += _multimesh(bt.tal, stones_mesh(k), by[k], rock_mat(m, Color(0.55, 0.54, 0.5), snowy), null, Callable(), bt.tal.transform, true, VIS["geroell"])
+		g += _multimesh(bt.tal, stones_mesh(k), by[k], rock_mat(m, GEROELL_TINT, snowy), null, Callable(), bt.tal.transform, true, VIS["geroell"])
 		n += (by[k] as Array).size()
 	info["geroell"] = n
 	# Totholz
@@ -598,7 +619,7 @@ static func build(bt) -> Dictionary:
 		g += _multimesh(bt.tal, wood_mesh(k), by[k], wood_mat(m, snowy), m.tmat("tree"), Callable(), bt.tal.transform, true, VIS["totholz"])
 		n += (by[k] as Array).size()
 	info["totholz"] = n
-	weather_mats(m, [rock_mat(m, Color(0.55, 0.54, 0.5), snowy), wood_mat(m, snowy)], false)
+	weather_mats(m, [rock_mat(m, GEROELL_TINT, snowy), wood_mat(m, snowy)], false)
 	# Grasbüschel und Blumen: das Nahfeld um die Kamera und den Lagerplatz (boden_nah.gd)
 	if not snowy:
 		var nah: Node3D = load("res://scripts/boden_nah.gd").new()
@@ -606,5 +627,6 @@ static func build(bt) -> Dictionary:
 		nah.setup(bt)
 		info["nah_bueschel"] = nah.n_tufts
 		info["nah_blumen"] = nah.n_flowers
+		info["nah_steine"] = nah.n_stones
 	info["streu_gruppen"] = g
 	return info

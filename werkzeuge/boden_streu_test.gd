@@ -4,7 +4,8 @@ extends SceneTree
 ## Prüft:
 ##   1. Qualität «mittel», Foto-Texturen an: der Boden hat relief = 1 und alle Relief-Texturen (Farbe + Normale/Höhe)
 ##   2. Felsblöcke / Kalkblöcke als echte Felsformen (fels_objekt.gdshader) mit Wärme-Zwilling; gleich viele Hindernisse wie ohne
-##   3. Geröll, Totholz, Blumen da (Sommer), mit Sichtweite; Blumen im Winter nicht
+##   3. Geröll und Totholz da (Sommer), mit Sichtweite; Nahfeld (boden_nah.gd): Grasbüschel und Blumen um den Lagerplatz und um
+##      die Kamera, wandert mit (ferne Felder werden frei), im Winter keines
 ##   4. Netze: jedes Dreieck zeigt mit der Vorderseite (im Uhrzeigersinn) nach aussen (sonst wären die Felsen unsichtbar)
 ##   5. Qualität «einfach» und Lite: relief = 0, keine Streuobjekte, Felsblöcke wie vorher (alte Formen)
 ## Ende: «Boden-Streu-Test OK» oder «SCRIPT ERROR: Boden-Streu-Test: …» (Exit-Code 0 / 1).
@@ -115,12 +116,33 @@ func _run() -> void:
 	await _scene("sommer")
 	bt = main.scenes.data.get("bergtal", null)
 	# 3
-	ok("Streu: Geröll %s, Totholz %s, Blumen %s" % [bt.info.get("geroell"), bt.info.get("totholz"), bt.info.get("blumen")],
-			int(bt.info.get("geroell", 0)) > 1000 and int(bt.info.get("totholz", 0)) > 200 and int(bt.info.get("blumen", 0)) > 1000)
+	ok("Streu: Geröll %s, Totholz %s" % [bt.info.get("geroell"), bt.info.get("totholz")],
+			int(bt.info.get("geroell", 0)) > 1000 and int(bt.info.get("totholz", 0)) > 200)
 	var w := _count("totholz.gdshader")
-	var f := _count("blumen_streu.gdshader")
-	ok("Totholz / Blumen mit Sichtweite", int(w[0]) > 0 and int(f[0]) > 0 and bool(w[2]) and bool(f[2]))
+	ok("Totholz mit Sichtweite", int(w[0]) > 0 and bool(w[2]))
 	print("  Listen: %s ms" % bt.info.get("streu_ms"))
+	# Nahfeld: Grasbüschel und Blumen um die Kamera (auf der Blumenmatte), wandert mit
+	var nah = bt.tal.get_node_or_null("boden_nah")
+	ok("Nahfeld da", nah != null)
+	if nah != null:
+		var BT = bt.get_script()
+		var fl: Vector2 = BT.FLOWERS
+		main.view_cam.global_position = bt.WG(fl.x, fl.y, 1.7)
+		var t0 := Time.get_ticks_msec()
+		nah.fill_now()
+		var ms := Time.get_ticks_msec() - t0
+		var g := _count("halme_nah.gdshader")
+		var f := _count("blumen_streu.gdshader")
+		var n1: int = nah.cells.size()
+		print("  Nahfeld: %d Felder, %d Büschel, %d Blumen-Gruppen, %d ms (%.1f ms je Feld)" % [n1, g[1], f[1], ms, ms / maxf(1.0, n1)])
+		ok("Nahfeld: Grasbüschel (%d) und Blumen (%d) um die Kamera, mit Sichtweite" % [g[1], f[1]],
+				int(g[1]) > 3000 and int(f[1]) > 100 and bool(g[2]) and bool(f[2]))
+		main.view_cam.global_position = bt.WG(fl.x + 300.0, fl.y, 1.7)
+		nah.fill_now()
+		await wait(0.3)
+		var mid := Vector2i(int(floor(fl.x / nah.CELL)), int(floor(fl.y / nah.CELL)))
+		ok("Nahfeld wandert mit: das alte Feld ist frei, nicht mehr Felder als vorher (%d / %d)" % [nah.cells.size(), n1],
+				not nah.cells.has(mid) and nah.cells.size() <= n1 + 30)
 	# 4
 	var bad := 0
 	for k in ["round", "slab", "block", "karst0", "karst1", "karst2", "karst3"]:
@@ -133,13 +155,15 @@ func _run() -> void:
 	# winter: no flowers, rocks with snow
 	await _scene("winter")
 	bt = main.scenes.data.get("bergtal", null)
-	ok("Winter: keine Blumen", int(bt.info.get("blumen", -1)) == 0 and int(_count("blumen_streu.gdshader")[0]) == 0)
+	ok("Winter: kein Nahfeld (keine Büschel, keine Blumen)", bt.tal.get_node_or_null("boden_nah") == null
+			and int(_count("blumen_streu.gdshader")[0]) == 0 and int(_count("halme_nah.gdshader")[0]) == 0)
 	# 5
 	main._set_quality("simple")
 	await _scene("sommer")
 	bt = main.scenes.data.get("bergtal", null)
 	ok("«einfach»: relief = 0", _f(bt._gm.get_shader_parameter("relief")) < 0.5)
-	ok("«einfach»: keine Streuobjekte, alte Felsformen", int(_count("fels_objekt.gdshader")[0]) == 0 and not bt.info.has("geroell"))
+	ok("«einfach»: keine Streuobjekte, alte Felsformen, kein Nahfeld", int(_count("fels_objekt.gdshader")[0]) == 0 and not bt.info.has("geroell")
+			and bt.tal.get_node_or_null("boden_nah") == null)
 	main._set_quality("medium")
 	await wait(0.2)
 	ok("Wechsel auf «mittel» schaltet das Relief ein", _f(bt._gm.get_shader_parameter("relief")) > 0.5)
@@ -148,7 +172,8 @@ func _run() -> void:
 	await _scene("sommer")
 	bt = main.scenes.data.get("bergtal", null)
 	ok("Lite: photo = 0, relief = 0", _f(bt._gm.get_shader_parameter("photo")) < 0.5 and _f(bt._gm.get_shader_parameter("relief")) < 0.5)
-	ok("Lite: keine Streuobjekte", int(_count("fels_objekt.gdshader")[0]) == 0 and not bt.info.has("geroell"))
+	ok("Lite: keine Streuobjekte, kein Nahfeld", int(_count("fels_objekt.gdshader")[0]) == 0 and not bt.info.has("geroell")
+			and bt.tal.get_node_or_null("boden_nah") == null)
 	main.set_grafik_mode("normal")
 	_end()
 

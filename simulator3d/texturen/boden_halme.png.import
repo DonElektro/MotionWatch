@@ -2,6 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://buiuajv7wjklr"
+path="res://.godot/imported/boden_halme.png-a3feabe5e5437ad2e6ec50747e00fab4.ctex"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+source_file="res://texturen/boden_halme.png"
+dest_files=["res://.godot/imported/boden_halme.png-a3feabe5e5437ad2e6ec50747e00fab4.ctex"]
 
 [params]
 

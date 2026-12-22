@@ -220,7 +220,19 @@ void fragment() {
 				vec3 ds;
 				float hs;
 				vec3 sc = rf_flat(t_schutt, t_schutt_nh, lpos.xz, gx, gy, 2.2, k1 * 1.1, c * 0.8, 0.3, ds, hs);
-				sc *= mix(0.55, 1.1, smoothstep(0.1, 0.75, hs));              // dark between the stones
+				float far2 = smoothstep(5.0, 22.0, dcam) * 0.75;
+				if (far2 > 0.01) {
+					// from a few metres on the small stones melt into one grey: the same scree bigger (blocks of 30–60 cm)
+					vec3 ds2;
+					float hs2;
+					vec3 sc2 = rf_flat(t_schutt, t_schutt_nh, lpos.xz + 3.7, gx, gy, 9.5, k1 * 0.7 + 0.4, c * 0.8, 0.3, ds2, hs2);
+					sc = mix(sc, sc2, far2);
+					ds = mix(ds, ds2, far2);
+					hs = mix(hs, hs2, far2);
+				}
+				sc *= mix(0.4, 1.15, smoothstep(0.1, 0.75, hs));              // dark between the stones
+				sc *= mix(vec3(0.8, 0.79, 0.78), vec3(1.08, 1.06, 1.0), smoothstep(0.3, 0.7, rn));   // older, darker / fresh, light
+				sc = mix(sc, sc * vec3(1.12, 1.0, 0.8), smoothstep(0.55, 0.75, k2) * 0.4);          // a little ochre
 				float sw = rf_hb(clamp(stony * 1.2 - 0.25 * (mid - 0.5), 0.0, 1.0), 0.5, hs, 0.12) * rnear;
 				sg = mix(sg, sc, sw);
 				dn += ds * 1.2 * stony * rnear;
@@ -235,6 +247,17 @@ void fragment() {
 			// now the structure of the scree photo on the forest colour (stones, needles, twigs), a little lighter
 			vec3 fb = tex_var(t_geroell, lpos.xz / 2.6 + 0.29, gx / 2.6, gy / 2.6, k1 * 0.9, 1.0);
 			g = mix(g, on_photo(c * 1.25, fb, mean_of(t_geroell), 1.0, 0.08), forest * (1.0 - fd));
+			if (rnear > 0.01) {
+				// Schritt 3: the forest floor near - soil with needles, twigs and small stones (relief), moss in patches
+				vec3 df;
+				float hf;
+				float mossk = smoothstep(0.5, 0.68, rn + 0.3 * (mid - 0.5));
+				vec3 fe = rf_flat(t_erde, t_erde_nh, lpos.xz, gx, gy, 2.4, k1 * 0.9, mix(c * 1.9 + vec3(0.012, 0.006, 0.0), vec3(0.05, 0.085, 0.022), mossk), 0.25, df, hf);
+				fe *= mix(0.6, 1.15, smoothstep(0.15, 0.8, hf));
+				float fw = forest * (1.0 - fd) * rnear;
+				g = mix(g, fe, fw);
+				dn += df * fw;
+			}
 		}
 		pk = near * max(grassy, max(stony, forest * 0.5));
 		c = mix(c, g, near);
@@ -255,7 +278,7 @@ void fragment() {
 		// water streaks down the walls (dark, vertical) - not in Lite
 		vec2 t2 = normalize(vec2(-lnrm.z, lnrm.x) + vec2(0.0001, 0.0));
 		float streak = texture(noise_tex, vec2(dot(lpos.xz, t2) * 0.11, lpos.y * 0.004)).r;
-		rock *= 1.0 - 0.35 * smoothstep(0.58, 0.75, streak);
+		rock *= 1.0 - mix(0.35, 0.16, relief) * smoothstep(0.58, 0.75, streak);   // (with the rock photo of Schritt 3: fainter)
 	}
 	float rk = smoothstep(0.2, 0.36, slope + 0.08 * (mid - 0.5)) * rockable;
 	if (photo > 0.5) {                              // (uniform: in Lite nothing of this runs)
@@ -287,6 +310,16 @@ void fragment() {
 			vec3 dk;
 			float hk;
 			vec3 fk = rf_rock(lpos, dpx, dpy, nrm, 6.5, k3, rock0 * 0.9, dk, hk);
+			float far3 = smoothstep(25.0, 90.0, dcam) * 0.7;
+			if (far3 > 0.01) {
+				// from afar the same rock bigger (ledges and cracks of metres instead of a fine grain)
+				vec3 dk2;
+				float hk2;
+				vec3 fk2 = rf_rock(lpos + 11.0, dpx, dpy, nrm, 27.0, k3 + 0.5, rock0 * 0.9, dk2, hk2);
+				fk = mix(fk, fk2, far3);
+				dk = mix(dk, dk2, far3);
+				hk = mix(hk, hk2, far3);
+			}
 			fk *= mix(0.6, 1.1, smoothstep(0.15, 0.8, hk));                   // dark in the cracks
 			if (bank > 0.01) {
 				// a bank in the meadow (stream, step, path cut): thin grass with soil, bare earth with stones where it is

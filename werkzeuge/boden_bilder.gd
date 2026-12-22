@@ -119,7 +119,9 @@ func _run() -> void:
 		main.view_cam.fov = cam.fov
 		var nah = bt.tal.get_node_or_null("boden_nah")       # das Nahfeld (Grasbüschel, Blumen) sofort um diese Kamera bauen
 		if nah != null:
+			nah.focus_cam = cam
 			nah.fill_now()
+			print("BODEN nah ", nah.cells.size(), " Felder, ", nah.n_tufts, " Büschel, ", nah.n_flowers, " Blumen")
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		await wait(2.0)
 		var fs := float(v.get("fps_s", 3.0))

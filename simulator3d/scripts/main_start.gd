@@ -124,9 +124,9 @@ func _apply_quality() -> void:
 	for m in main.mats.values():
 		main._mat_detail(m, lvl >= 1)
 	for gm in main.ground_mats:                         # Grafik Schritt 3: Boden-Relief ab «mittel» (bergtal_texturen.gd)
-		if gm is ShaderMaterial and gm.shader != null and gm.shader.code.contains("uniform float photo"):
+		if gm is ShaderMaterial and gm.shader != null and gm.shader.code.contains("boden_relief"):
 			var ph = gm.get_shader_parameter("photo")      # (the rocks of boden_streu.gd are in this list too: no «photo»)
-			if ph != null and float(ph) > 0.5 and gm.get_shader_parameter("relief") != null:
+			if typeof(ph) in [TYPE_FLOAT, TYPE_INT] and float(ph) > 0.5:
 				preload("res://scripts/bergtal_texturen.gd").relief(main, gm)
 	# Forward+ (Vulkan) only: light bouncing off surfaces, shadows in corners, reflections, light shafts in the fog
 	var fwd: bool = RenderingServer.get_rendering_device() != null       # Vulkan / Forward+ (not the OpenGL renderer)

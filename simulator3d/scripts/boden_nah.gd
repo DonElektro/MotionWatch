@@ -10,9 +10,11 @@ extends Node3D
 const Streu = preload("res://scripts/boden_streu.gd")
 
 const CELL := 12.0
-const R_CAM := {"medium": 40.0, "high": 52.0}       # Sichtweite der Büschel um die Kamera (m)
+const R_CAM := {"medium": 36.0, "high": 48.0}       # Sichtweite der Büschel um die Kamera (m)
 const R_SPOT := 24.0                                # immer da: rund um den Lagerplatz (die Kameras von MoveEye)
-const DICHTE := {"medium": 2.0, "high": 3.0}        # Büschel je m² auf der Wiese
+const DICHTE := {"medium": 3.6, "high": 5.0}        # Büschel je m² auf der Wiese (weiter weg stehen im Shader weniger)
+const R_STEIN := 26.0                               # Sichtweite der kleinen Steine (Geröll, Ufer, Bach)
+const STEINE := 0.45                                # Stein-Gruppen je m² auf Geröll
 
 var bt
 var m
@@ -27,14 +29,17 @@ var _nz: FastNoiseLite
 var _flowers := true
 var n_tufts := 0
 var n_flowers := 0
+var n_stones := 0
+var _mat_s: ShaderMaterial
+var focus_cam: Camera3D = null   # Bildwerkzeuge: diese Kamera statt der des Fensters
 
 static var _tuft: Array = []
 
 
 static func tuft_mesh(v: int) -> ArrayMesh:
-	"""ein Grasbüschel: drei gekreuzte, oben leicht nach aussen geneigte Flächen mit der Halm-Textur (texturen/boden_halme.png,
-	je rund 100 Halme - dicht wie eine Wiese bei nur 6 Dreiecken). Ecken-Farbe: rgb = Helligkeit, a = Höhe (0 Fuss, 1 oben:
-	Wind, Farbe). v = 0 hoch (Wiese, 0,45 m), 1 kurz (Weide, Alp, 0,22 m)"""
+	"""ein Grasbüschel: drei gekreuzte und zwei kleinere, oben geneigte Flächen mit der Halm-Textur (texturen/boden_halme.png,
+	je rund 100 Halme - dicht wie eine Wiese bei nur 10 Dreiecken). Ecken-Farbe: rgb = Helligkeit, a = Höhe (0 Fuss, 1 oben:
+	Wind, Farbe). v = 0 hoch (Wiese, 0,34 m), 1 kurz (Weide, Alp, 0,17 m)"""
 	if _tuft.size() > v and _tuft[v] != null:
 		return _tuft[v]
 	_tuft.resize(maxi(_tuft.size(), v + 1))
@@ -44,17 +49,18 @@ static func tuft_mesh(v: int) -> ArrayMesh:
 	var nn := PackedVector3Array()
 	var cc := PackedColorArray()
 	var uv := PackedVector2Array()
-	var hh := 0.45 if v == 0 else 0.22
-	for q in range(3):
-		var a := PI * q / 3.0 + r.randf_range(-0.25, 0.25)
+	var hh := 0.34 if v == 0 else 0.17
+	for q in range(5):
+		# three big ones crossed, two smaller ones beside them at other angles (seen from above: no neat star)
+		var a := PI * q / 3.0 + r.randf_range(-0.25, 0.25) if q < 3 else r.randf() * PI
 		var d := Vector3(cos(a), 0, sin(a))
 		var nrm := Vector3(-sin(a), 0, cos(a))
-		var w := r.randf_range(0.34, 0.42)
-		var c := nrm * r.randf_range(-0.06, 0.06)
-		var lean := nrm * r.randf_range(-0.16, 0.16) * hh / 0.45 + d * r.randf_range(-0.05, 0.05)
-		var h := hh * r.randf_range(0.85, 1.1)
+		var w := r.randf_range(0.34, 0.42) if q < 3 else r.randf_range(0.2, 0.27)
+		var c := nrm * r.randf_range(-0.06, 0.06) if q < 3 else Vector3(r.randf_range(-0.3, 0.3), 0, r.randf_range(-0.3, 0.3))
+		var lean := nrm * (r.randf_range(0.12, 0.3) * (1.0 if r.randf() < 0.5 else -1.0)) * hh / 0.34 + d * r.randf_range(-0.05, 0.05)
+		var h := hh * r.randf_range(0.85, 1.1) * (1.0 if q < 3 else 0.75)
 		var sh := r.randf_range(0.9, 1.08)
-		var u0 := 0.0 if q != 1 else 1.0                              # the middle one mirrored
+		var u0 := 0.0 if q % 2 == 0 else 1.0                          # every second one mirrored
 		var u1 := 1.0 - u0
 		var bl := c - d * w
 		var br := c + d * w
@@ -102,6 +108,7 @@ func setup(bt_) -> void:
 	var gt = bt._gm.get_shader_parameter("grass_tint") if bt._gm != null else null
 	_mat_g.set_shader_parameter("grass_tint", gt if gt != null else Vector3.ONE)
 	Streu.weather_mats(m, [_mat_g, Streu.flower_mat(m)], true)
+	_mat_s = Streu.rock_mat(m, Streu.GEROELL_TINT, false)
 	# the place of MoveEye: always there
 	for k in _wanted(bt.spot_xz, R_SPOT):
 		_build(k)
@@ -125,6 +132,8 @@ func _process(_dt: float) -> void:
 	if bt == null or not is_instance_valid(bt.tal):
 		return
 	var cam := get_viewport().get_camera_3d()
+	if focus_cam != null and is_instance_valid(focus_cam):
+		cam = focus_cam
 	if cam == null:
 		cam = m.view_cam
 	if cam == null:
@@ -207,20 +216,30 @@ func _build(key: Vector2i) -> void:
 	var SUB := 4
 	var ss := CELL / SUB
 	var kind := []
+	var any_grass := false
+	var any_stone := false
 	for b in range(SUB):
 		for a in range(SUB):
 			var sx := x0 + (a + 0.5) * ss
 			var sz := z0 + (b + 0.5) * ss
 			var zn: String = BT.zone(sx, sz)
 			var h: float = BT.H(sx, sz)
-			var info := {"ok": zn in ["meadow", "pasture", "flowers", "boulders"], "zn": zn, "h": h}
-			if info["ok"]:
+			var info := {"zn": zn, "h": h, "grass": zn in ["meadow", "pasture", "flowers", "boulders"],
+					"land": not zn in ["lake", "glacier", "moor"]}
+			if info["land"]:
 				info["fk"] = bt.forest_k(sx, sz, h)
 				info["sd"] = Streu._stream_d(BT, sx, sz)
 				info["busy"] = bt._busy(sx, sz) or Vector2(sx, sz).distance_to(bt.place_c) < bt.place_r + 2.5
-				info["sl"] = BT.slope_deg(sx, sz, 2.0)
+				var sp := 0.02
+				if zn in ["scree", "boulders", "shore"]:
+					sp = 1.0
+				elif bt.cone_at(sx, sz) > 0.2:
+					sp = 0.7
+				info["stone"] = sp
+				any_grass = any_grass or (info["grass"] and not info["busy"])
+				any_stone = any_stone or sp > 0.1 or (info["sd"] as Vector2).x < 12.0
 			kind.append(info)
-	var n := int(round(CELL * CELL * _dichte))
+	var n := int(round(CELL * CELL * _dichte)) if any_grass else 0
 	for i in range(n):
 		var x := x0 + rng.randf() * CELL
 		var z := z0 + rng.randf() * CELL
@@ -228,35 +247,43 @@ func _build(key: Vector2i) -> void:
 		var r2 := rng.randf()
 		var rot := rng.randf() * TAU
 		var info: Dictionary = kind[mini(int((z - z0) / ss), SUB - 1) * SUB + mini(int((x - x0) / ss), SUB - 1)]
-		if not info["ok"] or info["busy"]:
+		if not info["grass"] or info["busy"]:
 			continue
-		var sl: float = info["sl"]
 		var fk: float = info["fk"]
 		var sd: Vector2 = info["sd"]
 		if sd.x < 9.0:
 			sd = Streu._stream_d(BT, x, z)
 			if sd.x < sd.y + 0.5:
 				continue
-		# fewer on steep ground (rock in the shader), under the trees, high up, on the grazed pasture
-		var keep := (1.0 - smoothstep(24.0, 34.0, sl)) * (1.0 - 0.75 * smoothstep(0.25, 0.7, fk)) * (1.0 - 0.6 * smoothstep(520.0, 700.0, float(info["h"])))
+		# fewer under the trees, high up and in the boulder field
+		var keep := (1.0 - 0.75 * smoothstep(0.25, 0.7, fk)) * (1.0 - 0.6 * smoothstep(520.0, 700.0, float(info["h"])))
 		if info["zn"] == "boulders":
 			keep *= 0.45
 		if r1 > keep:
 			continue
 		var c := _col(x, z)
-		if c.g - c.b < 0.13 or c.a < 0.5:               # not green there (scree cone, shore, rock band)
+		if c.g - c.b < 0.13 or c.a < 0.5:                           # not green there (scree cone, shore, rock band)
+			continue
+		# not where the shader draws rock or a bank (the same steepness: the smoothed normal of the mesh over 8 m and the
+		# steeper one-sided slope over 4 m, bergtal_boden.gdshader «slope»); the small bumps of the meadow keep their grass
+		var y := _h(x, z)
+		var hx1 := _h(x + 4.0, z) - y
+		var hx0 := y - _h(x - 4.0, z)
+		var hz1 := _h(x, z + 4.0) - y
+		var hz0 := y - _h(x, z - 4.0)
+		var s_mesh := 1.0 - Vector3(-(hx1 + hx0), 8.0, -(hz1 + hz0)).normalized().y
+		var s_steep := 1.0 - Vector3(-(hx1 if absf(hx1) > absf(hx0) else hx0), 4.0, -(hz1 if absf(hz1) > absf(hz0) else hz0)).normalized().y
+		var slope := lerpf(s_mesh, maxf(s_mesh, s_steep), 0.7)
+		if slope > 0.17 + 0.06 * r2 or s_steep - s_mesh > 0.12:
 			continue
 		if bt._near_way(x, z, 1.1):
 			continue
-		var y := _h(x, z)
 		# the tuft stands on the slope (its «up» = the ground: lit like the ground under it)
 		var e := 0.6
 		var nrm := Vector3(_h(x - e, z) - _h(x + e, z), 2.0 * e, _h(x, z - e) - _h(x, z + e)).normalized()
-		if nrm.y < 0.84:                                             # a bank, a step (earth in the shader)
-			continue
 		var short: bool = info["zn"] == "pasture" or float(info["h"]) > 430.0 or r2 < 0.25
 		var patch := _nz.get_noise_2d(x * 3.1, z * 3.1)             # taller in patches (~15 m)
-		var sc := rng.randf_range(0.75, 1.25) * (1.0 + 0.35 * patch)
+		var sc := rng.randf_range(0.75, 1.25) * (1.0 + 0.3 * patch)
 		var bx := Vector3(cos(rot), 0, sin(rot))
 		bx = (bx - nrm * bx.dot(nrm)).normalized()
 		var bz := bx.cross(nrm).normalized()
@@ -264,6 +291,41 @@ func _build(key: Vector2i) -> void:
 		var v := 1 if short else 0
 		tufts[v].append(Transform3D(bs, Vector3(x, y - 0.02, z)))
 		cols[v].append(Color(c.r, c.g, c.b, 1.0))
+	# small stones: on scree, in the boulder field, on shores, below the walls, in and along the streams
+	var stones := {}
+	var ns := int(round(CELL * CELL * STEINE)) if any_stone else 0
+	for i in range(ns):
+		var x := x0 + rng.randf() * CELL
+		var z := z0 + rng.randf() * CELL
+		var r1 := rng.randf()
+		var rot := rng.randf() * TAU
+		var sc := rng.randf_range(0.6, 1.5)
+		var info: Dictionary = kind[mini(int((z - z0) / ss), SUB - 1) * SUB + mini(int((x - x0) / ss), SUB - 1)]
+		if not info["land"] or info["busy"]:
+			continue
+		var sp: float = info["stone"]
+		var sd: Vector2 = info["sd"]
+		var wet := false
+		if sd.x < 12.0:
+			sd = Streu._stream_d(BT, x, z)
+			if sd.x < sd.y + 2.5:
+				sp = maxf(sp, 0.9 if sd.x < sd.y else 0.6)
+				wet = sd.x < sd.y
+		if r1 > sp or bt._near_way(x, z, 1.0):
+			continue
+		var v := rng.randi() % 3
+		if not stones.has(v):
+			stones[v] = []
+		stones[v].append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3(sc, sc * 0.9, sc)), Vector3(x, _h(x, z) - (0.07 if wet else 0.015) * sc, z)))
+	for v in stones:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = Streu.pebbles_mesh(v)
+		mm.instance_count = (stones[v] as Array).size()
+		for i in range(mm.instance_count):
+			mm.set_instance_transform(i, stones[v][i])
+		_add(key, mm, _mat_s, R_STEIN)
+		n_stones += mm.instance_count
 	for v in range(2):
 		if (tufts[v] as Array).is_empty():
 			continue
@@ -287,8 +349,7 @@ func _build(key: Vector2i) -> void:
 			var rot := rng.randf() * TAU
 			var sc := rng.randf_range(0.8, 1.35)
 			var info: Dictionary = kind[mini(int((z - z0) / ss), SUB - 1) * SUB + mini(int((x - x0) / ss), SUB - 1)]
-			if not info["ok"] or info["busy"] or float(info["sl"]) > 30.0 or float(info["fk"]) > 0.3 or float(info["h"]) > 720.0 \
-					or info["zn"] == "boulders":
+			if not info["grass"] or info["busy"] or float(info["fk"]) > 0.3 or float(info["h"]) > 720.0 or info["zn"] == "boulders":
 				continue
 			var patch := _nz.get_noise_2d(x, z)
 			var p2 := _nz.get_noise_2d(x * 6.0 + 90.0, z * 6.0)      # small groups inside the big patches
@@ -301,7 +362,7 @@ func _build(key: Vector2i) -> void:
 			if sd.x < 9.0 and Streu._stream_d(BT, x, z).x < sd.y + 0.6:
 				continue
 			var c := _col(x, z)
-			if c.g - c.b < 0.13 or c.a < 0.5:
+			if c.g - c.b < 0.13 or c.a < 0.5 or absf(_h(x + 1.5, z) - _h(x - 1.5, z)) + absf(_h(x, z + 1.5) - _h(x, z - 1.5)) > 2.0:
 				continue
 			var v := 3 if bt.season == "herbst" else (0 if p2 > 0.2 else (1 if float(info["h"]) < 300.0 else 2))
 			if not fl.has(v):

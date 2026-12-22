@@ -10,6 +10,7 @@ uniform sampler2D noise_tex : repeat_enable;
 uniform float snow = 0.0;          // season (winter)
 uniform float snow_amount = 0.0;   // weather (main.ground_mats)
 uniform float wet = 0.0;
+uniform float moss_k = 0.5;             // how much moss (big rocks 0.5, the small stones of the Geröll 0.15)
 
 varying vec3 wp;
 varying vec3 wn;
@@ -32,12 +33,14 @@ void fragment() {
 	vec3 col = rf_rock(wp, px, py, n, 2.2, nz, tint.rgb * (0.85 + 0.3 * nz), dk, hk);
 	// lichen (grey-green, yellow) in spots on the sides, moss on the top
 	float lich = smoothstep(0.58, 0.72, nz2 + 0.2 * hk) * (1.0 - snow);
-	col = mix(col, mix(vec3(0.46, 0.47, 0.36), vec3(0.55, 0.5, 0.22), smoothstep(0.4, 0.7, nz)) * (0.8 + 0.4 * hk), lich * 0.45);
-	float up = smoothstep(0.55, 0.9, n.y + (hk - 0.5) * 0.5 + (nz - 0.5) * 0.6) * (1.0 - snow);
-	col = mix(col, vec3(0.16, 0.2, 0.08) * (0.7 + 0.6 * nz2), up * 0.55);
+	col = mix(col, mix(vec3(0.46, 0.47, 0.38), vec3(0.5, 0.48, 0.3), smoothstep(0.4, 0.7, nz)) * (0.8 + 0.4 * hk), lich * 0.3);
+	// moss: only in patches, on the top and the side away from the sun (north), more on big rocks (moss_k)
+	float up = smoothstep(0.55, 0.9, n.y * 0.7 - n.z * 0.5 + (hk - 0.5) * 0.5) * smoothstep(0.5, 0.68, nz) * (1.0 - snow);
+	col = mix(col, vec3(0.16, 0.2, 0.08) * (0.7 + 0.6 * nz2), up * moss_k);
 	// the foot: earth, damp, in the shade of the grass
-	col *= mix(0.45, 1.0, smoothstep(0.0, 1.0, foot));
-	col = mix(col, vec3(0.13, 0.11, 0.08), (1.0 - smoothstep(0.0, 0.5, foot)) * 0.4);
+	col *= mix(0.55, 1.0, smoothstep(0.0, 1.0, foot));
+	col = mix(col, vec3(0.13, 0.11, 0.08), (1.0 - smoothstep(0.0, 0.5, foot)) * 0.3);
+	col *= mix(0.6, 1.1, smoothstep(0.15, 0.8, hk));                          // dark in the cracks
 	// snow on the top
 	float sk = max(snow, snow_amount) * smoothstep(0.35, 0.7, n.y + (nz - 0.5) * 0.3);
 	col = mix(col, vec3(0.9, 0.92, 0.95), sk);

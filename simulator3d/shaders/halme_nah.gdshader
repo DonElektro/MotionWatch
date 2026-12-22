@@ -27,8 +27,11 @@ void vertex() {
 	vec3 o = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	hk = COLOR.a;
 	rnd = fract(sin(dot(o.xz, vec2(12.9898, 78.233))) * 43758.5453);
-	float th = smoothstep(fade_far - 18.0, fade_far, length(o - CAMERA_POSITION_WORLD));
-	VERTEX *= smoothstep(th * 1.25 - 0.2, th * 1.25 + 0.0001, rnd * 0.95 + 0.05);
+	// near every tuft stands; from 10 m on they thin out (about a third at 24 m), the last ones shrink away at fade_far
+	float cd = length(o - CAMERA_POSITION_WORLD);
+	float th = 0.62 * smoothstep(10.0, 24.0, cd) + 0.38 * smoothstep(fade_far - 12.0, fade_far, cd);
+	float big = 1.0 + 0.5 * smoothstep(10.0, 24.0, cd);                          // the ones that stay: wider (same cover)
+	VERTEX *= smoothstep(th * 1.25 - 0.2, th * 1.25 + 0.0001, rnd * 0.95 + 0.05) * vec3(big, 1.0, big);
 	// wind: the tips sway, gusts lean them (the same wave as gras_halme.gdshader / foliage)
 	float s = sin(TIME * (1.6 + wind / 30.0) + o.x * 0.45 + o.z * 0.3) + 0.35 * sin(TIME * 4.1 + o.x * 2.0);
 	vec3 bend = vec3(s * 0.09, 0.0, s * 0.04) * (0.1 + wind / 45.0) * hk;
@@ -53,8 +56,8 @@ void fragment() {
 	float h = 1.0 - UV.y;                                                        // height in the tuft
 	vec3 c = pow(COLOR.rgb, vec3(2.2)) * grass_tint;
 	c *= mix(vec3(0.78, 0.9, 0.78), vec3(1.2, 1.08, 0.72), dry);
-	c *= t.rgb * 1.45;                                                           // (the mean of the texture is about 0.7)
-	c *= mix(0.45, 1.15, smoothstep(0.0, 0.75, h));                              // dark between the blades, light tips
+	c *= t.rgb / vec3(0.55, 0.56, 0.36);                                         // (÷ the mean of the blades: only their differences)
+	c *= mix(0.62, 1.32, smoothstep(0.0, 0.8, h));                               // dark between the blades, light tips
 	c = mix(c, c * vec3(1.25, 1.14, 0.72), h * h * (0.25 + 0.4 * dry) + 0.3 * (rnd - 0.5) * h);   // dry, yellowish tips
 	c *= 1.0 + 0.12 * v_gust * h;
 	c = mix(c, vec3(0.9, 0.92, 0.95), snow_amount * smoothstep(0.1, 0.6, h + 0.3));
