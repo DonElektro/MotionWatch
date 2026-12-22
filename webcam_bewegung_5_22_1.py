@@ -23,6 +23,8 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 5.22.1: «Verstecktes im Kanal» versucht beim Senden von selbst den zweiten Weg (Browser / MoveEye) und sagt genau, warum eine Nachricht nicht gesendet wurde (Tageslimit, nur lesen, nicht
+    erreichbar), und schaut selbst im Kanal nach, ob sie da ist; Beispielnamen in Texten und Anleitung neutral
   * 5.22.0: 🔀 Zwei Simulatoren gleichzeitig verbunden, jeder mit eigenem Code (Linie 1 und 2). MoveEye benutzt immer nur einen,
     und oben steht, welcher: z. B. «LAPTOP · Linie 1». Fällt er aus, meldet MoveEye es und wechselt nie von selbst ·
     🔏 «Verstecktes im Kanal» kann jetzt auch auslösen: Eigene Knöpfe schicken mit einem Tipp deinen Satz und starten eine Automation am
@@ -96,8 +98,6 @@ Features
     3 Tage), feineres Raster
   * 5.5.0: Homepage in Einstellungen › Entwickler; Gästeseite nur noch Version 2 (auch auf der Homepage), Abstimmung ausgebaut;
     Pi-Aufträge: Live-Infos (Schritt, Kosten, Restzeit, Dateien)
-  * 5.4.0: Einstellungen › 📦 Pakete: alle optionalen Pakete (Karten, Stimmen, KI, Spiele) auf einen Blick mit Grösse und Stand
-    laden – Besitzer 18.12.2026
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -106,10 +106,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_5_22_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_5_22_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_5_22_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_5_22_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_5_22_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_5_22_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -156,7 +156,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "5.22.0"
+APP_VERSION = "5.22.1"
 
 
 def default_data_dir():
@@ -308,8 +308,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_5_22_0.zip"
-ZD_SHA256 = "d8776c6360a62f697c8f34d3dd1f30509487ac07dac81e0f107037dede34f9d0"
+ZD_FILE = "moveeye_daten_5_22_1.zip"
+ZD_SHA256 = "9d698a029f04d7055c4e9d29db499ea66808ed4daa8985db83420442173a237a"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -27651,7 +27651,7 @@ SIM3D_PI_URL_RE = re.compile(r"^https://github\.com/DonElektro/MotionWatch/relea
 
 SIMPY = {"version": "PY-1.2", "file": "simulator_python/MotionWatchSimulator_PY-1.2.zip", "size": 138432,
 		 "sha256": "7e278179dc8f1c79b964248ad0a5cb500cc42f2010587a07b7641fe9f0577385", "stem": "MotionWatch_PythonSimulator",
-		 "label": "MoveEye Sim · Welt (Kevin)"}
+		 "label": "MoveEye Sim · Welt (Python)"}
 SIMPY_DL = {"running": False, "got": 0, "msg": ""}
 SIMLATEST = {"t": 0.0, "busy": False, "3d": None, "py": None, "err": ""}
 
@@ -52848,7 +52848,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 5.22.0")
+		self.root.title("MoveEye 5.22.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -53251,7 +53251,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 5.22.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 5.22.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -117508,7 +117508,9 @@ ROLE_HOOKS.append(_ra_639zzzzzzzzzzzzzm)
 
 
 class VkError(Exception):
-	""
+	"""
+"""
+	status=0
 
 
 def vk_host(server):
@@ -117577,7 +117579,9 @@ def vk_request(server, topic, text=None, since=0):
 						headers={"User-Agent":"MoveEye","Content-Type":"text/plain; charset=utf-8"})
 		r=con.getresponse()
 		if r.status!=200:
-			raise VkError("The server refused it.")
+			e=VkError("The server refused it.")
+			e.status=r.status
+			raise e
 		raw=r.read(VK_MAX+1)
 		if len(raw)>VK_MAX:
 			raise VkError("The channel has too much in it.")
@@ -117649,7 +117653,7 @@ def _639zzzzzzzzzzzzzm_routes(app, reply, body):
 		try:
 			return reply(vk_relay(d))
 		except VkError as e:
-			return reply({"ok":False,"error":tr(str(e),L)},400)
+			return reply({"ok":False,"error":tr(str(e),L),"status":e.status,"sure":str(e)!="The server cannot be reached."},400)
 		except Exception:
 			return reply({"ok":False,"error":tr("The server cannot be reached.",L)},500)
 
@@ -117688,6 +117692,9 @@ _HX_VK = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/HX_VK', _zd_hx_en((
 	'Enter the channel first.',
 	'Enter the channel and the two secret numbers first.',
 	'The server refused it.',
+	'The server takes no more messages for now (daily limit). Alarms of MoveEye count too.',
+	'This channel is only for reading.',
+	'It is not in the channel. You can send it again.',
 	'The server cannot be reached.',
 	'The channel has too much in it.',
 	'MoveEye only fetches from ntfy servers with https.',

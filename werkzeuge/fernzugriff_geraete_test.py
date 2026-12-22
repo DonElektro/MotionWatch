@@ -78,8 +78,8 @@ def teil_a(datei, browser=False):
     CFG.update(lang="de", notify_remote=True, https_extra=False)
     w = W(); ns["WATCH_REF"]["w"] = w
     assert ns["web_pw_set"](PW)[0]
-    for n in ("Kevin",):
-        okk, err = ns["users_action"]({"action": "add", "name": n, "password": "kevin-pass-1", "role": "family"})
+    for n in ("Anna",):
+        okk, err = ns["users_action"]({"action": "add", "name": n, "password": "anna-pass-1", "role": "family"})
         assert okk, err
 
     # ---- Umzug ----
@@ -149,9 +149,9 @@ def teil_a(datei, browser=False):
     ph.get("/api/state", environ_base={"REMOTE_ADDR": "100.101.1.2"}); mon.tick()
     ok(w.notifier.sent and w.notifier.sent[-1].endswith("Don · Dons iPhone schaut gerade zu"), f"Meldung mit eigenem Namen: {w.notifier.sent}")
 
-    # Kevin (nicht Administrator) darf nicht umbenennen
+    # Anna (nicht Administrator) darf nicht umbenennen
     kv = app.test_client()
-    r = kv.post("/api/trusted", json={"action": "rename", "dev": mine[0]["dev"], "name": "x"}, headers=basic("Kevin", "kevin-pass-1"),
+    r = kv.post("/api/trusted", json={"action": "rename", "dev": mine[0]["dev"], "name": "x"}, headers=basic("Anna", "anna-pass-1"),
                 environ_base={"REMOTE_ADDR": "192.168.1.9"})
     ok(r.status_code == 403, f"Benutzer ohne Administrator: Umbenennen verboten ({r.status_code})")
 
@@ -201,26 +201,26 @@ def teil_a(datei, browser=False):
     ok(j["ok"] and len(CFG["trusted"]) == n_before and all(e["dev"] == "a" * 12 for e in CFG["trusted"] if e["h"] in ("a" * 64, "b" * 64)),
        "Zusammenfassen mit Bestätigung: ein Gerät, nichts gelöscht")
     ok(ns["trust_find"]("x" * 30) is None and all(e["h"] in [x["h"] for x in CFG["trusted"]] for e in old), "beide Cookies bleiben")
-    # Kevin auf Dons PC: mehrere Benutzer pro Gerät
+    # Anna auf Dons PC: mehrere Benutzer pro Gerät
     pc = app.test_client()
     pc.get("/", headers=basic("Don", PW), environ_base={"REMOTE_ADDR": "192.168.1.20", "HTTP_USER_AGENT": "Windows NT 10.0 Chrome/120"})
     pc2 = app.test_client()
-    pc2.get("/", headers=basic("Kevin", "kevin-pass-1"), environ_base={"REMOTE_ADDR": "192.168.1.20", "HTTP_USER_AGENT": "Windows NT 10.0 Chrome/120"})
+    pc2.get("/", headers=basic("Anna", "anna-pass-1"), environ_base={"REMOTE_ADDR": "192.168.1.20", "HTTP_USER_AGENT": "Windows NT 10.0 Chrome/120"})
     j = adm.get("/api/trusted", environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_json()
     s2 = [s for s in j["suggest"] if s["why"] == "same address"]
-    ok(len(s2) == 1, f"Vorschlag gleiche Adresse (Don + Kevin am PC): {j['suggest']}")
+    ok(len(s2) == 1, f"Vorschlag gleiche Adresse (Don + Anna am PC): {j['suggest']}")
     j = adm.post("/api/trusted", json=dict(action="merge", a=s2[0]["a"], b=s2[0]["b"], confirm=True), environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_json()
     g = next(g for g in j["groups"] if g["id"] == s2[0]["a"])
-    ok(g["users"] == ["Don", "Kevin"], f"ein Gerät, zwei Benutzer: {g['name']}: {', '.join(g['users'])}")
+    ok(g["users"] == ["Don", "Anna"], f"ein Gerät, zwei Benutzer: {g['name']}: {', '.join(g['users'])}")
     adm.post("/api/trusted", json={"action": "rename", "dev": g["id"], "name": "Dons PC"}, environ_base={"REMOTE_ADDR": "100.101.1.2"})
     j = adm.get("/api/trusted", environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_json()
-    ok(any(x["name"] == "Dons PC" and x["users"] == ["Don", "Kevin"] for x in j["groups"]), "«Dons PC: Don, Kevin»")
+    ok(any(x["name"] == "Dons PC" and x["users"] == ["Don", "Anna"] for x in j["groups"]), "«Dons PC: Don, Anna»")
     ok(any(d["name"] == "Dons PC" for d in ns["users_public"]()[0]["devices"]) if ns["users_public"]() else False,
        "Benutzerliste zeigt den eigenen Gerätenamen")
     # Filter-Daten
     ok(all({"id", "name", "users", "old", "entries"} <= set(x) for x in j["groups"]), "Gruppen tragen Gerät + Benutzer (Filter)")
     # «Nein» und trennen
-    e_k = next(e for e in CFG["trusted"] if e["user"] == "Kevin")
+    e_k = next(e for e in CFG["trusted"] if e["user"] == "Anna")
     j = adm.post("/api/trusted", json={"action": "split", "id": e_k["h"][:12]}, environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_json()
     ok(j["ok"] and e_k["dev"] == e_k["h"][:12], "Wieder trennen")
     s3 = [s for s in j["suggest"] if e_k["dev"] in (s["a"], s["b"])]
@@ -283,7 +283,7 @@ def teil_browser(ns, app, CFG):
     for i, c in enumerate("56789"):                      # 4.97.1: five times «Mac · Safari» of Don = one card with five ticks
         CFG["trusted"].append({"h": c * 64, "user": "Don", "role": "admin", "name": "Mac · Safari", "t0": 10 + i, "seen": int(time.time()) - 3600 * i,
                                "ip": "10.0.1.%d" % i, "dev": c * 12})
-    CFG["trusted"].append({"h": "d" * 64, "user": "Kevin", "role": "user", "name": "Android · Chrome", "t0": 4, "seen": int(time.time()) - 50 * 86400, "ip": "10.0.0.7", "dev": "d" * 12})
+    CFG["trusted"].append({"h": "d" * 64, "user": "Anna", "role": "user", "name": "Android · Chrome", "t0": 4, "seen": int(time.time()) - 50 * 86400, "ip": "10.0.0.7", "dev": "d" * 12})
     from playwright.sync_api import sync_playwright
     bild = os.environ.get("MW_BILDER") or tempfile.mkdtemp(prefix="fern_bilder_")
     with sync_playwright() as p:
@@ -307,10 +307,10 @@ def teil_browser(ns, app, CFG):
                f"{name}: Gerätename mit HTML als Text")
             ok(pg.locator("#tb #trust-box .trust-old").count() >= 1, f"{name}: alte Geräte grau markiert")
             sels = pg.locator("#tb #trust-box .trust-filter select")
-            sels.nth(0).select_option("Kevin")
+            sels.nth(0).select_option("Anna")
             pg.wait_for_timeout(600)
             n_k = pg.locator("#tb #trust-box .trust-dev").count()
-            ok(0 < n_k < n_all, f"{name}: Filter Benutzer Kevin {n_k} von {n_all}")
+            ok(0 < n_k < n_all, f"{name}: Filter Benutzer Anna {n_k} von {n_all}")
             pg.locator("#tb #trust-box .trust-filter select").nth(0).select_option("")
             pg.wait_for_timeout(600)
             pg.screenshot(path=os.path.join(bild, f"geraete_{name}.png"), full_page=True)
