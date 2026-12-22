@@ -116,7 +116,7 @@ const IMP_NA := 8
 const IMP_NE := 2
 const IMP_ELEV := 40.0
 # (Zeile von werkzeuge/baum_impostor.py)
-const IMP := {}
+const IMP := {"ahorn": {"w": 6.046, "h": 9.069, "mid": 3.150, "baum_h": 5.776, "px": 192}, "berg_arve": {"w": 6.659, "h": 10.654, "mid": 3.931, "baum_h": 7.480, "px": 192}, "berg_fichte": {"w": 5.918, "h": 13.527, "mid": 5.918, "baum_h": 12.000, "px": 192}, "berg_laerche": {"w": 5.675, "h": 11.843, "mid": 5.050, "baum_h": 10.100, "px": 192}, "berg_legfoehre": {"w": 4.586, "h": 4.891, "mid": 0.451, "baum_h": 1.000, "px": 192}, "birke": {"w": 3.943, "h": 8.228, "mid": 3.506, "baum_h": 7.140, "px": 192}, "buche": {"w": 6.846, "h": 9.666, "mid": 3.228, "baum_h": 5.841, "px": 192}, "eiche": {"w": 10.860, "h": 13.366, "mid": 3.959, "baum_h": 7.015, "px": 192}, "esche": {"w": 6.330, "h": 9.495, "mid": 3.327, "baum_h": 5.719, "px": 192}, "fichte": {"w": 4.891, "h": 9.029, "mid": 3.539, "baum_h": 7.100, "px": 192}, "hasel": {"w": 3.914, "h": 5.077, "mid": 1.551, "baum_h": 2.562, "px": 192}, "holunder": {"w": 3.766, "h": 4.519, "mid": 0.766, "baum_h": 1.568, "px": 192}, "kiefer": {"w": 7.579, "h": 13.992, "mid": 5.639, "baum_h": 10.412, "px": 192}, "laerche": {"w": 5.260, "h": 8.416, "mid": 3.012, "baum_h": 6.050, "px": 192}, "obst": {"w": 5.001, "h": 6.669, "mid": 2.028, "baum_h": 3.583, "px": 192}, "tanne": {"w": 5.369, "h": 9.205, "mid": 3.550, "baum_h": 7.100, "px": 192}}
 const BERG_IMP := {"spruce": "berg_fichte", "larch": "berg_laerche", "arve": "berg_arve", "pine_shrub": "berg_legfoehre"}
 static var bake := false             # werkzeuge/baum_impostor.gd: no far pictures while baking
 
