@@ -1,9 +1,9 @@
 #@ MoveEye – Teil 639zzzl: «🔍 Lupe» im Live-Bild – nur das Bild vergrössern (nicht die Seite): Rahmen ziehen, mit zwei Fingern zoomen, mit einem Finger verschieben, Doppeltipp = ganzes Bild; der vergrösserte Bereich kommt scharf aus der vollen Auflösung der Kamera (Pi-Kamera: Sensor-Standbild), Privatsphäre-Zonen bleiben schwarz; mit Kopf-Recht dreht der Kopf den Bereich in die Mitte, der Ausschnitt folgt dem Ort. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: erkennung, programm
-#@ Einstieg: _639zzzl_routes() (ROUTE_HOOKS: /api/lupe (POST), /api/lupe/crop.jpg, /g/<token>/lupe …), lupe_box(), lupe_head_block()
+#@ Einstieg: _639zzzl_routes() (ROUTE_HOOKS: /api/lupe (POST), /api/lupe/crop.jpg, /g/<token>/lupe …), lupe_box(), lupe_head_block(), lupe_take() + Haken-Liste LUPE_SVC_HOOKS (eigenes Standbild im Faden der Kamera-Schleife)
 #@ Überschreibt: App._build_left (570), App._update_video (639zv), DemoSource.read (210), PiCamSource.read (200)
 #@ Startet: –
-#@ Tests: werkzeuge/lupe_test.py, werkzeuge/live_flacker_test.py, lupe_selftest
+#@ Tests: werkzeuge/lupe_test.py, werkzeuge/blatt_scanner_test.py, werkzeuge/live_flacker_test.py, lupe_selftest
 #@ Entscheide: Lupe nur für das Live-Bild statt die ganze Seite zu zoomen; zwei Finger auf dem Bild öffnen sie (Besitzer 13.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (13.11.2026, entschieden): er kann heute nur die ganze Browser-Seite zoomen, er will nur das Live-Bild.
@@ -184,6 +184,30 @@ def lupe_follow_ok():
 
 
 # ---- the camera loop: a sharp still when a page asks (in the thread of the loop - never two users of the camera at once) ----
+LUPE_SVC_HOOKS = []   # fn(src): another part takes its own sharp still here, in the thread of the camera loop (📄 Blatt-Scanner,
+#                       639zzzzzzzzzzzzzq) - list instead of a wrapper of read(); an error of a hook never stops the camera
+
+
+def lupe_take(src):
+    """one sharp still as the live picture shows it: turned, grey if chosen, privacy zones / sleeping places black -> (BGR, pose °).
+    Only from the thread of the camera loop"""
+    pose = servo_pos_deg()
+    img = src.lupe_hires()                                       # BGR, the field of view of the video stream, not turned yet
+    img = cam_orient(img)
+    pm = CFG.get("picture_mode")
+    if pm == "grey" or (pm == "night_grey" and (LIGHTS.get("dark") or (STATE.get("lights") or {}).get("ir"))):
+        img = cv2.cvtColor(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
+    return apply_privacy(img), pose                              # black, like the live picture
+
+
+def lupe_svc_hooks(src):
+    for h in LUPE_SVC_HOOKS:
+        try:
+            h(src)
+        except Exception as e:
+            log_quiet("camera.svc_hook", e)
+
+
 def lupe_service(src):
     """called by the read() of a source with lupe_hires() before its normal picture"""
     hi = LUPE_HI
@@ -202,13 +226,7 @@ def lupe_service(src):
         why = lupe_still_block(w)
         if not why:
             t0 = time.time()
-            pose = servo_pos_deg()
-            img = src.lupe_hires()                               # BGR, the field of view of the video stream, not turned yet
-            img = cam_orient(img)
-            pm = CFG.get("picture_mode")
-            if pm == "grey" or (pm == "night_grey" and (LIGHTS.get("dark") or (STATE.get("lights") or {}).get("ir"))):
-                img = cv2.cvtColor(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
-            img = apply_privacy(img)                             # privacy zones / sleeping places: black, like the live picture
+            img, pose = lupe_take(src)
             hi.update(frame=img, t=time.time(), pose=pose, src=id(src), ms=int((time.time() - t0) * 1000), err="", n=hi["n"] + 1,
                       size=(img.shape[1], img.shape[0]))
     except Exception as e:
@@ -297,12 +315,14 @@ _lupe_demo_read_base = DemoSource.read
 
 def _lupe_pi_read(self):
     lupe_service(self)
+    lupe_svc_hooks(self)
     return _lupe_pi_read_base(self)
 
 
 def _lupe_demo_read(self):
     _lupe_demo_bg(self)
     lupe_service(self)
+    lupe_svc_hooks(self)
     return _lupe_demo_read_base(self)
 
 
