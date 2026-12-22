@@ -12,6 +12,9 @@
   4) Teil 2 (Besitzer 22.12.2026 17:17): kurze Antworten (Akku, fester Text), geheimer Text gegen das Python-Paket «cryptography» mit und
      ohne WebCrypto, Satz der Knöpfe, Schleifen-Schutz, Listen von aussen; Lese-Seite: Familie und Kind ja, Freund / Ansehen / Gast nein;
      Browser: Knöpfe, Doppel-Tipp, Warten mit Hervorheben und Ende, geheimer Text hin und zurück, Lese-Seite über http ohne WebCrypto.
+  5) Umbau nach der freigegebenen Vorlage (Besitzer 22.12.2026 22:03): Kanalleiste (Mein Kanal, Alarm, Info, Gerät, Claude), Knöpfe und
+     Gruppen nur bei «Mein Kanal», Mehr / Weniger, Ausblenden mit Rückgängig (auch nach dem Neuladen, nie eine Anfrage), eine Karte offen,
+     Push-Themen: nur der Administrator, der Name des Themas nirgends, Stil Klassisch / Apple, Start ohne Zusatz-ZIP.
 Alle Kanäle, Server, Zahlen und Passwörter hier sind erfunden.
 
   python3 -W ignore werkzeuge/versteck_test.py [--ohne-browser] [--datei X.py] [--bilder ORDNER]
@@ -40,6 +43,7 @@ sys.path.insert(0, HIER)
 FEHLER = []
 KANAL, SERVER = "erfunden-kanal-4711", "https://ntfy.erfunden.example"
 GA, GB = 12.3456, 41.9876                                   # erfundene «geheime Zahlen»
+THEMA = "erfunden-thema-0815"
 SEON = (47.3465, 8.1586)                                    # in der Testkarte von karten_test.py
 
 
@@ -286,6 +290,25 @@ def teil_2(datei, ns, home):
     for v in (1766400100, "1&x=1", True, -5, 1.5):
         post("admin", dict(lese, since=v)); seit.append(Ntfy.anfragen[-1][1].split("since=")[1])
     ok(seit == ["1766400100"] + ["all"] * 4, "«nur neuere» nimmt nur eine ganze Zahl")
+    # the four push topics: MoveEye knows the names, the browser gets only the texts
+    alt = {k: ns["CFG"].get(k) for k in ("notify_url", "notify_type", "ntfy_topics_on")}
+    thema = lambda who, k: post(who, {"action": "topic", "k": k})
+    ns["CFG"].update(notify_url=SERVER + "/" + THEMA, notify_type="ntfy", ntfy_topics_on=True)
+    wege, n0 = [], len(Ntfy.anfragen)
+    for k in ("alarm", "info", "geraet", "claude"):
+        a = thema("admin", k); wege.append(Ntfy.anfragen[-1][:2])
+        if not (a.status_code == 200 and a.get_json()["messages"][0]["message"] == geheim and THEMA not in a.get_data(as_text=True)):
+            ok(False, "Push-Thema %s: %s" % (k, a.get_data(as_text=True)[:200]))
+    ok(wege == [("GET", "/%s%s/json?poll=1&since=all" % (THEMA, x)) for x in ("", "-info", "-geraet", "-claude")], "Push-Themen Alarm, Info, Gerät, Claude: nur gelesen, der Name steht nicht in der Antwort")
+    n0 = len(Ntfy.anfragen)
+    ok(all(thema(n, "alarm").status_code == 403 for n in ("Anna", "Kim", "Ida", "Fritz", "Vera", "Otto")) and thema("", "alarm").status_code in (401, 302) and all(thema("admin", k).status_code == 400 for k in ("", None, "feedback", 5, ["alarm"], THEMA)) and len(Ntfy.anfragen) == n0,
+       "Push-Themen: andere Rollen und unbekannte Kennungen bekommen nichts")
+    ok(THEMA not in c.get("/tausch/versteck", headers=H["admin"]).get_data(as_text=True), "Name des Themas nicht in der Seite")
+    texte = []
+    for aend in ({"ntfy_topics_on": False}, {"ntfy_topics_on": True, "notify_url": ""}, {"notify_url": "http://ntfy.erfunden.example/" + THEMA}):
+        ns["CFG"].update(aend); a = thema("admin", "info"); texte.append(a.get_json()["error"] if a.status_code == 400 else "?")
+    ok("ausgeschaltet" in texte[0] and "nicht eingerichtet" in texte[1] and "https" in texte[2] and len(Ntfy.anfragen) == n0 and THEMA not in str(texte), "Themen aus / kein ntfy / ohne https: kurze Meldung, keine Anfrage " + str(texte))
+    ns["CFG"].update(alt)
     n = len(Ntfy.anfragen)
     ok(post("admin", dict(lese, topic="umleitung")).status_code == 400 and len(Ntfy.anfragen) == n + 1, "Umleitung wird nicht befolgt")
     ns["VK_MAX"] = 1000
@@ -298,7 +321,7 @@ def teil_2(datei, ns, home):
     for w, _d, fs in os.walk(home):
         for f in fs:
             spur += open(os.path.join(w, f), "rb").read().decode("utf-8", "replace") if not f.startswith("t.") else ""
-    ok(KANAL not in spur and "erfunden.example" not in spur and "\u200c" not in spur, "Kanal, Server und Nachrichten nirgends: Protokoll, Einstellungen, Dateien")
+    ok(KANAL not in spur and THEMA not in spur and "erfunden.example" not in spur and "\u200c" not in spur, "Kanal, Server und Nachrichten nirgends: Protokoll, Einstellungen, Dateien")
 
 
 # ---- 3: Browser ------------------------------------------------------------------------------------------------------------------------
@@ -371,6 +394,10 @@ def teil_3(datei, bilder):
                         st["urls"].append(u)
                         if "/api/versteck" in u:
                             d = json.loads(q.post_data); st["pi"].append(d)
+                            if d["action"] == "topic":
+                                if d["k"] == "claude":
+                                    return r.fulfill(status=400, json={"ok": False, "error": "Die Push-Themen sind ausgeschaltet (Schutz → Push-Nachrichten).", "status": 0, "sure": True})
+                                return r.fulfill(json={"ok": True, "messages": [{"id": "%s%d" % (d["k"], i), "time": now - 500 * i, "title": "Titel %s %d" % (d["k"], i), "message": x} for i, x in enumerate((kurzbefehl(*SEON), "<b>zwei</b>", "drei", "vier", "fünf")[:2 if d["k"] == "info" else 5])]})
                             if d["action"] == "send" and st.get("pi_sendet", st.get("sendet")) in (403, 429):
                                 return r.fulfill(status=400, json={"ok": False, "error": "Der Server hat es abgelehnt.", "status": st.get("pi_sendet", st.get("sendet")), "sure": True})
                             if d["action"] == "send" and st.get("pi_sendet") == "weg":
@@ -393,8 +420,8 @@ def teil_3(datei, bilder):
             breit = "() => document.documentElement.scrollWidth <= innerWidth + 1"
             # without the offline map first
             ctx, pg, st = seite(handy, True, "direkt", merk=eintrag)
-            pg.goto(base + "/tausch/versteck"); pg.wait_for_selector(".vk-m", timeout=20000)
-            ok("Offline-Karte ist nicht installiert" in pg.inner_text("#vk-map") and pg.locator(".vk-m").count() == 4 and not st["err"], "ohne Offline-Karte: Hinweis statt Karte, die Orte stehen trotzdem da")
+            pg.goto(base + "/tausch/versteck"); pg.wait_for_selector(".nw", timeout=20000)
+            ok("Offline-Karte ist nicht installiert" in pg.inner_text("#vk-map") and pg.locator(".nw").count() == 3 and not st["err"], "ohne Offline-Karte: Hinweis statt Karte, die Orte stehen trotzdem da")
             ctx.close()
             req("/api/karte", {"action": "install"})
             for _i in range(240):
@@ -404,11 +431,11 @@ def teil_3(datei, bilder):
             # 5.22.1 (owner 22.12.2026: «Unsicher …» and no reason): the page says why, or looks into the channel itself
             for weg, faelle in (("direkt", ((429, 429, "Tageslimit", 0), (403, 403, "nur lesen", 0), ("weg", "weg", "nicht im Kanal", 0), ("stumm", 429, "Gesendet", 1), ("weg", "", "Gesendet", 1), (429, "", "Gesendet", 1))), ("pi", ((429, 429, "Tageslimit", 0), (403, 403, "nur lesen", 0)))):
                 ctx, pg, st = seite(handy, True, weg, merk=eintrag)
-                pg.goto(base + "/tausch/versteck"); pg.wait_for_selector(".vk-m", timeout=20000); pg.tap("#vk-send > summary")
+                pg.goto(base + "/tausch/versteck"); pg.wait_for_selector(".nw", timeout=20000); auf(pg, "vk-send")
                 for wie, pi_wie, wort, da in faelle:
                     satz = "Probe %s %s" % (wie, pi_wie or "gut"); st["sendet"], st["pi_sendet"] = wie, pi_wie; pg.wait_for_timeout(400)
                     if pg.locator("#vk-txt").is_hidden():
-                        pg.tap("#vk-send > summary")
+                        auf(pg, "vk-send")
                     pg.fill("#vk-txt", satz); pg.tap("#vk-look"); pg.tap("#vk-yes")
                     pg.wait_for_function("() => { const e = document.getElementById('vk-smg'); return e.textContent && !e.textContent.startsWith('…'); }", timeout=25000)
                     tx = pg.inner_text("#vk-smg"); ok(wort in tx and "Unsicher" not in tx, f"Senden {weg} {wie} / Pi {pi_wie or 'gut'}: «{tx}»")
@@ -420,14 +447,15 @@ def teil_3(datei, bilder):
             ok("Verstecktes im Kanal" in pg.inner_text("#tz-versteck"), "Zeile «Verstecktes im Kanal» im Rucksack")
             pg.screenshot(path=os.path.join(bilder, "rucksack_390.png"))
             pg.tap("#tz-versteck"); pg.wait_for_selector(".fx-win iframe[src*='/tausch/versteck']", timeout=15000)
-            fr = pg.frame_locator(".fx-win iframe"); fr.locator("#vk-top").wait_for(timeout=20000)
+            fr = pg.frame_locator(".fx-win iframe"); fr.locator("#vk-list .bu").wait_for(timeout=20000)
             pg.wait_for_timeout(700)
             pg.screenshot(path=os.path.join(bilder, "huelle_leer_390.png"))
-            ok(pg.locator(".fx-bar:visible").count() == 1 and "Verstecktes im Kanal" in pg.inner_text(".fx-bar") and "Trage zuerst" in fr.locator("#vk-st").inner_text(), "öffnet in der gemeinsamen Hülle mit Titel und ×, zuerst den Kanal eintragen")
+            ok(pg.locator(".fx-bar:visible").count() == 1 and "Verstecktes im Kanal" in pg.inner_text(".fx-bar") and "Trage zuerst" in fr.locator("#vk-list").inner_text() and fr.locator("#vk-top").is_hidden(), "öffnet in der gemeinsamen Hülle mit Titel und ×, zuerst den Kanal eintragen")
             ok(not st["direkt"] and not st["pi"], "ohne Kanal keine Anfrage")
+            fr.locator("#vk-list .bu").tap(); ok(fr.locator("#vk-top").is_visible(), "«Einrichten» in der Liste öffnet Kanal und geheime Zahlen")
             fr.locator("#vk-top").fill(SERVER + "/" + KANAL); fr.locator("#vk-a").fill(str(GA).replace(".", ",")); fr.locator("#vk-b").fill("x"); fr.locator("#vk-save").tap()
             ok("beide geheimen Zahlen" in fr.locator("#vk-smsg").inner_text() and not st["direkt"], "falsche Zahl: Hinweis, nichts gespeichert")
-            fr.locator("#vk-b").fill(str(GB)); fr.locator("#vk-save").tap(); fr.locator(".vk-m").first.wait_for(timeout=15000)
+            fr.locator("#vk-b").fill(str(GB)); fr.locator("#vk-save").tap(); fr.locator(".nw").first.wait_for(timeout=15000); ok(fr.locator(".nw").count() == 3, "zuerst die drei neusten"); fr.locator("#vk-more").tap()
             tx = fr.locator("#vk-list").inner_text()
             ok("47.3465, 8.1586" in tx and "unvollständig" in tx and "ausserhalb" in tx and "48.8584, 2.2945" in tx and "direkt vom Server" in fr.locator("#vk-st").inner_text(), "Liste: Ort, unvollständig, ausserhalb der Karte, «direkt vom Server»")
             ok("<b>Titel</b>" in tx and "<img src=x" in tx and fr.locator("#vk-list img").count() == 0 and not pg.frames[-1].evaluate("() => window.BOESE"), "fremdes HTML bleibt Text")
@@ -447,13 +475,13 @@ def teil_3(datei, bilder):
                 ok(all(set(d) <= {"server", "topic", "lang", "action", "text"} for d in st["pi"]), f"{name}: die geheimen Zahlen gehen nie an MoveEye")
                 ok(pg.locator(".vk-back").is_visible(), f"{name}: «‹ Digitaler Rucksack» sichtbar")
                 pg.wait_for_timeout(800); pg.screenshot(path=os.path.join(bilder, f"seite_{name}.png"), full_page=True)
-                ok(pg.evaluate("() => [...document.querySelectorAll('#vk details')].every(d => d.open === (d.id === 'vk-msg'))"), f"{name}: mit Kanal sind nur die Nachrichten offen")
-                tap("#vk-paste > summary"); pg.fill("#vk-in", kurzbefehl(47.35, 8.16)); tap("#vk-go")
+                ok(pg.evaluate("() => document.querySelectorAll('#vk details[open]').length === 0"), f"{name}: alle Gruppen zu Beginn zu")
+                auf(pg, "vk-paste"); pg.fill("#vk-in", kurzbefehl(47.35, 8.16)); tap("#vk-go")
                 pg.wait_for_selector("#vk-map3 .maplibregl-marker", timeout=30000)
                 ok("47.3500, 8.1600" in pg.inner_text("#vk-out"), f"{name}: kopierte Nachricht gelesen, Punkt auf der Karte")
                 pg.fill("#vk-in", "nur Text"); tap("#vk-go")
                 ok("Nichts Verstecktes" in pg.inner_text("#vk-out") and pg.locator("#vk-map3").is_hidden(), f"{name}: Text ohne Verstecktes")
-                tap("#vk-paste > summary"); tap("#vk-send > summary")
+                auf(pg, "vk-paste"); auf(pg, "vk-send")
                 tap('#vk-mode [data-v="place"]')
                 tap("#vk-look"); ok("Wähle zuerst einen Ort" in pg.inner_text("#vk-smg"), f"{name}: ohne Ort keine Vorschau")
                 ok(pg.locator('#vk-how [data-v="me"]').count() == 1, f"{name}: «Mein Standort» im sicheren Kontext (localhost)")
@@ -474,17 +502,17 @@ def teil_3(datei, bilder):
                 pg.fill("#vk-txt", "Heute wird es schön"); ok(pg.locator("#vk-pre").is_hidden(), f"{name}: geänderter Text schliesst die Vorschau")
                 tap("#vk-look"); pg.wait_for_selector("#vk-yes"); tap("#vk-yes")
                 pg.wait_for_function("() => document.getElementById('vk-smg').textContent.includes('Gesendet')", timeout=15000)
-                pg.wait_for_function("() => document.querySelectorAll('.vk-m').length === 4 && document.querySelector('.vk-m').textContent.includes('Heute')", timeout=15000)
+                pg.wait_for_function("() => document.querySelectorAll('.nw').length === 3 && document.querySelector('.nw').textContent.includes('Heute')", timeout=15000)
                 s = gesendet(); t = (s[0][2] if weg == "direkt" else s[0]["text"]) if s else ""
-                ok(len(s) == 1 and re.sub("[\u200b\u200c]", "", t) == "Heute wird es schön" and len(re.findall("[\u200b\u200c]", t)) == 48 and ", ".join(ort) in pg.inner_text(".vk-m >> nth=0"),
+                ok(len(s) == 1 and re.sub("[\u200b\u200c]", "", t) == "Heute wird es schön" and len(re.findall("[\u200b\u200c]", t)) == 48 and ", ".join(ort) in pg.inner_text(".nw >> nth=0"),
                    f"{name}: genau einmal gesendet, in der Liste gleich wieder gelesen")
-                tap("#vk-set > summary"); tap("#vk-del")
-                ok(pg.evaluate("() => localStorage.getItem('versteck-kanal')") is None and pg.locator(".vk-m").count() == 0 and pg.input_value("#vk-a") == "", f"{name}: «In diesem Browser löschen» räumt alles weg")
+                auf(pg, "vk-set"); tap("#vk-del")
+                ok(pg.evaluate("() => localStorage.getItem('versteck-kanal')") is None and pg.locator(".nw").count() == 0 and pg.input_value("#vk-a") == "", f"{name}: «In diesem Browser löschen» räumt alles weg")
                 ok(not st["err"] and not st["aussen"], f"{name}: keine Fehler, nichts nach aussen " + str(st["err"] + st["aussen"]))
                 ctx.close()
             for lang, wort in (("en", "Hidden in the channel"), ("fr", "Caché dans le canal"), ("it", "Nascosto nel canale"), ("rm", "Zuppà en il chanal")):
                 ctx, pg, st = seite(handy, True, "direkt", lang=lang, merk=eintrag)
-                pg.goto(base + "/tausch/versteck"); pg.wait_for_selector(".vk-m", timeout=20000)
+                pg.goto(base + "/tausch/versteck"); pg.wait_for_selector(".nw", timeout=20000)
                 pg.evaluate("() => document.querySelectorAll('#vk details').forEach(d => { d.open = true; })")
                 pg.tap("#vk-kn"); pg.tap('#vk-mode [data-v="secret"]')
                 tx = pg.inner_text("main")
@@ -492,6 +520,7 @@ def teil_3(datei, bilder):
                 pg.screenshot(path=os.path.join(bilder, f"seite_{lang}.png"), full_page=True)
                 ctx.close()
             teil_4(pg_neu=seite, base=base, st_m=M, bilder=bilder, breit=breit, handy=handy, ipad=ipad, eintrag=eintrag, req=req, br=br)
+            teil_5(pg_neu=seite, base=base, bilder=bilder, breit=breit, handy=handy, eintrag=eintrag)
             br.close()
         spur = open(os.path.join(tmp, "log.txt"), encoding="utf-8", errors="replace").read()
         for w, _d, fs in os.walk(cfg):
@@ -511,6 +540,12 @@ def teil_3(datei, bilder):
 GEHEIM_PW = "Erfunden-Langes-Passwort"
 
 
+def auf(pg, name):
+    """einen Bereich in seiner Gruppe öffnen (Gruppen sind zu Beginn zu)"""
+    pg.evaluate("n => { document.getElementById(n).closest('.gr').open = true; }", name)
+    pg.locator("#%s > summary" % name).click()
+
+
 def teil_4(pg_neu, base, st_m, bilder, breit, handy, ipad, eintrag, req, br):
     print("4) Knöpfe, Antwort, geheimer Text, Lese-Seite", flush=True)
     now = int(time.time())
@@ -521,10 +556,10 @@ def teil_4(pg_neu, base, st_m, bilder, breit, handy, ipad, eintrag, req, br):
         gesendet = lambda: [x[2] for x in st["direkt"] if x[0] == "POST"] + [d["text"] for d in st["pi"] if d["action"] == "send"]
         abrufe = lambda: len([1 for x in st["direkt"] if x[0] == "GET"]) + len([1 for d in st["pi"] if d["action"] == "poll"])
         pg.clock.install()
-        pg.goto(base + "/tausch/versteck"); pg.wait_for_selector(".vk-m", timeout=30000)
+        pg.goto(base + "/tausch/versteck"); pg.wait_for_selector(".nw", timeout=30000)
         ok("Noch keine Knöpfe" in pg.inner_text("#vk-quick"), f"{name}: ohne Knöpfe ein Hinweis und Beispiele")
         tap("#vk-ex"); ok(pg.locator(".vk-k").count() == 4 and not gesendet(), f"{name}: Beispiele eingefügt, nichts gesendet")
-        tap("#vk-edit > summary"); tap("#vk-kn")
+        auf(pg, "vk-edit"); tap("#vk-kn")
         pg.fill("#vk-ki", "📺"); pg.fill("#vk-kname", "<i>TV</i>"); pg.fill("#vk-ksz", "Zeit für einen Film"); pg.fill("#vk-kto", "Gast")
         ok(pg.inner_text("#vk-kpre") == "Zeit für einen Film, Gast.", f"{name}: zeigt genau, was gesendet wird"); tap("#vk-kw")
         pg.locator("#vk-edit").scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(bilder, f"knopf_{name}.png"))
@@ -535,7 +570,7 @@ def teil_4(pg_neu, base, st_m, bilder, breit, handy, ipad, eintrag, req, br):
         tap("#vk-io"); liste = pg.input_value("#vk-iot"); ok("Zeit für einen Film" in liste and KANAL not in liste and str(GA) not in liste, f"{name}: Liste als Text ohne Kanal und Zahlen")
         pg.fill("#vk-iot", "[1"); tap("#vk-ioi"); ok("keine Knopf-Liste" in pg.inner_text("#vk-iom"), f"{name}: Unsinn abgelehnt")
         zwei = json.loads(liste); zwei["a"] = {"105": "Bin unterwegs"}; pg.fill("#vk-iot", json.dumps(zwei)); tap("#vk-ioi"); tap("#vk-ioi")
-        ok("Gespeichert" in pg.inner_text("#vk-iom") or "gespeichert" in pg.inner_text("#vk-iom"), f"{name}: Liste übernommen"); tap("#vk-edit > summary")
+        ok("Gespeichert" in pg.inner_text("#vk-iom") or "gespeichert" in pg.inner_text("#vk-iom"), f"{name}: Liste übernommen"); auf(pg, "vk-edit")
         ok(pg.evaluate("() => JSON.parse(localStorage.getItem('versteck-knoepfe')).a['105']") == "Bin unterwegs", f"{name}: Knöpfe und feste Texte im Browser gespeichert")
         # one tap sends at once, a second one does nothing, then the answer
         pg.evaluate("() => { const b = document.querySelector('.vk-k'); b.click(); b.click(); }")
@@ -544,9 +579,9 @@ def teil_4(pg_neu, base, st_m, bilder, breit, handy, ipad, eintrag, req, br):
         pg.clock.run_for(2500); ok(pg.locator(".vk-k:disabled").count() == 0, f"{name}: nach 2 Sekunden wieder frei")
         t = int(time.time()) + 1
         st["msg"] += [{"event": "message", "id": "r1", "time": t, "message": kurzbefehl(47.35, 8.16)}, {"event": "message", "id": "r2", "time": t, "message": zahl(64)}, {"event": "message", "id": "r3", "time": t + 1, "message": zahl(105)}, {"event": "message", "id": "r4", "time": t + 1, "message": zahl(250)}]
-        pg.clock.run_for(6000); pg.wait_for_function("() => document.querySelectorAll('.vk-new').length === 4", timeout=15000)
+        pg.clock.run_for(6000); pg.wait_for_function("() => document.querySelectorAll('.vk-new').length === 3", timeout=15000); tap("#vk-more"); ok(pg.locator(".vk-new").count() == 4, f"{name}: vier neue Antworten, drei gleich sichtbar, der Rest mit «Mehr zeigen»")
         neu = pg.inner_text("#vk-list")
-        ok("🔋 64 %" in neu and "💬 Bin unterwegs" in neu and "unbekannt (250)" in neu and "47.3500, 8.1600" in neu and "Neue Antworten: 4" in pg.inner_text("#vk-ws"), f"{name}: Ort, Akku, fester Text und Unbekanntes hervorgehoben, wartet weiter")
+        ok("🔋 Akku 64 %" in neu and "💬 Bin unterwegs" in neu and "unbekannt (250)" in neu and "47.3500, 8.1600" in neu and "Neue Antworten: 4" in pg.inner_text("#vk-ws"), f"{name}: Ort, Akku, fester Text und Unbekanntes hervorgehoben, wartet weiter")
         ok("enthält" not in pg.inner_text("#vk-loop"), f"{name}: keine falsche Schleifen-Warnung")
         pg.evaluate("() => scrollTo(0, 0)"); pg.wait_for_timeout(700); pg.screenshot(path=os.path.join(bilder, f"antwort_{name}.png"), full_page=True)
         h = pg.evaluate(hoch); ok(h <= 3, f"{name}: Seite {h:.2f} Bildschirme lang (höchstens 3)")
@@ -560,20 +595,21 @@ def teil_4(pg_neu, base, st_m, bilder, breit, handy, ipad, eintrag, req, br):
         # loop
         st["msg"].append({"event": "message", "id": "s1", "time": t + 5, "message": "Wo bist du gerade? Hier" + zahl(5)}); tap("#vk-re"); pg.wait_for_function("() => document.getElementById('vk-loop').textContent.includes('immer wieder')", timeout=15000)
         ok("Wo bist du gerade?" in pg.inner_text("#vk-loop"), f"{name}: Schleifen-Warnung, wenn eine Antwort den Satz enthält")
+        tap("#vk-more"); ok(pg.locator(".nw").count() == 3, f"{name}: «Weniger zeigen»")
         # secret text
-        tap("#vk-send > summary"); tap('#vk-mode [data-v="secret"]'); pg.fill("#vk-txt", "Heute gibt es Suppe"); pg.fill("#vk-geh", "Schlüssel liegt unter dem Stein 🪨"); tap("#vk-look")
+        auf(pg, "vk-send"); tap('#vk-mode [data-v="secret"]'); pg.fill("#vk-txt", "Heute gibt es Suppe"); pg.fill("#vk-geh", "Schlüssel liegt unter dem Stein 🪨"); tap("#vk-look")
         ok("Passwort" in pg.inner_text("#vk-smg"), f"{name}: ohne Passwort keine Vorschau")
         ok("passt noch ca. 2" in pg.inner_text("#vk-left"), f"{name}: Zähler «{pg.inner_text('#vk-left')}»")
         pg.fill("#vk-pw", GEHEIM_PW); tap("#vk-wt"); tap("#vk-look"); pg.wait_for_selector("#vk-yes", timeout=20000)
         pg.locator("#vk-pre").scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(bilder, f"geheim_senden_{name}.png"), full_page=True)
-        h = pg.evaluate(hoch); ok(h <= 3 and pg.locator("#vk-list").is_hidden(), f"{name}: auch beim Schreiben {h:.2f} Bildschirme (Nachrichten zugeklappt)")
+        h = pg.evaluate(hoch); ok(h <= 3, f"{name}: auch beim Schreiben {h:.2f} Bildschirme")
         n0 = len(gesendet()); tap("#vk-yes"); pg.wait_for_function("() => document.getElementById('vk-smg').textContent.includes('Gesendet')", timeout=15000)
         g = gesendet()[-1]; ok(len(gesendet()) == n0 + 1 and re.sub("[\u200b\u200c\u2060\u2063]", "", g) == "Heute gibt es Suppe" and "Stein" not in g and len(g.encode()) <= 3800, f"{name}: geheimer Text gesendet, sichtbar nur der Satz")
         ok(pg.evaluate("() => localStorage.getItem('versteck-passwort')") is None and pg.locator("#vk-w").is_hidden(), f"{name}: Passwort ohne Häkchen nicht gespeichert, ohne Häkchen nicht gewartet")
         ok(pg.locator("#vk-list").is_visible(), f"{name}: nach dem Senden sind die Nachrichten offen")
-        tap("#vk-guide > summary"); tap("#vk-gl details >> nth=1 >> summary"); pg.wait_for_timeout(300); h = pg.evaluate(hoch); pg.evaluate("() => scrollTo(0, 0)"); pg.screenshot(path=os.path.join(bilder, f"anleitung_{name}.png"), full_page=True)
-        ok(h <= 3 and pg.locator("#vk details[open]").count() == 2, f"{name}: Anleitung {h:.2f} Bildschirme, nur ein Bereich offen")
-        tap("#vk-paste > summary"); pg.fill("#vk-in", g); tap("#vk-go"); tap("#vk-out button"); pg.wait_for_function("() => document.getElementById('vk-out').textContent.includes('unter dem Stein')", timeout=20000)
+        auf(pg, "vk-guide"); tap("#vk-gl details >> nth=1 >> summary"); pg.wait_for_timeout(300); h = pg.evaluate(hoch); pg.evaluate("() => scrollTo(0, 0)"); pg.screenshot(path=os.path.join(bilder, f"anleitung_{name}.png"), full_page=True)
+        ok(h <= 3 and pg.locator("#vk-gp .it[open]").count() == 1, f"{name}: Anleitung {h:.2f} Bildschirme, nur ein Bereich offen")
+        auf(pg, "vk-paste"); pg.fill("#vk-in", g); tap("#vk-go"); tap("#vk-out button"); pg.wait_for_function("() => document.getElementById('vk-out').textContent.includes('unter dem Stein')", timeout=20000)
         ok(not any(GEHEIM_PW in json.dumps(d) or "Stein" in json.dumps(d, ensure_ascii=False) for d in st["pi"]) and not any(GEHEIM_PW in x for x in st["ui"]), f"{name}: Passwort und geheimer Text gehen nie an MoveEye")
         ok(pg.evaluate(breit) and not st["err"] and not st["aussen"], f"{name}: passt, keine Fehler " + str(st["err"] + st["aussen"]))
         ctx.close()
@@ -590,6 +626,77 @@ def teil_4(pg_neu, base, st_m, bilder, breit, handy, ipad, eintrag, req, br):
         pg.screenshot(path=os.path.join(bilder, f"lesen_{name}.png"))
         ok(not st["pi"] and not st["direkt"] and not st["err"] and not st["aussen"] and not any(GEHEIM_PW in x for x in st["ui"] + st["urls"]), f"{name}: Lese-Seite fragt niemanden " + str(st["err"]))
         ctx.close()
+
+
+def teil_5(pg_neu, base, bilder, breit, handy, eintrag):
+    print("5) Kanalleiste, Mehr / Weniger, Ausblenden, eine Karte, Gruppen, Stil", flush=True)
+    now = int(time.time())
+    M = [{"event": "message", "id": "v%d" % i, "time": now - 700 * i, "message": x} for i, x in enumerate((kurzbefehl(*SEON), "Alles gut hier", zahl(82), kurzbefehl(47.35, 8.16), "Bis später!", "Bin unterwegs", zahl(64)))]
+    stil = lambda ctx, s, th: ctx.add_init_script("try{localStorage.setItem('mw-stil','%s');localStorage.setItem('mw-theme','%s');}catch(e){}" % (s, th))
+    knoepfe = {"k": [{"i": "📍", "n": "Wo bist du?", "s": "Wo bist du gerade?", "w": True}, {"i": "🔋", "n": "Akku?", "s": "Wie voll ist dein Akku?", "w": True}], "a": {}, "c": ""}
+    ctx, pg, st = pg_neu(handy, True, "direkt", merk=eintrag); st["msg"] = M
+    ctx.add_init_script("try{localStorage.setItem('versteck-knoepfe',%s)}catch(e){}" % json.dumps(json.dumps(knoepfe)))
+    zeilen = lambda: pg.evaluate("() => [...document.querySelectorAll('.nw')].map(x => x.dataset.id)")
+    karten = lambda: pg.evaluate("() => [...document.querySelectorAll('.nw')].filter(x => x.querySelector('.vk-map')).map(x => x.dataset.id)")
+    knopf = lambda i, wort: pg.locator(".nw[data-id=%s] .bu" % i, has_text=wort).tap()
+    kanal = lambda k: pg.tap("#vk-ch [data-k=%s]" % k)
+    pg.goto(base + "/tausch/versteck"); pg.wait_for_selector("#vk-map .maplibregl-marker", timeout=30000)
+    ok([x.split("\n")[-1] for x in pg.locator("#vk-ch button").all_inner_texts()][0].endswith("Mein Kanal") and pg.locator("#vk-ch button").count() == 5 and pg.get_attribute("#vk-ch [data-k=mein]", "aria-pressed") == "true", "fünf Kanäle, «Mein Kanal» gewählt")
+    ok("0px 0px 14px 2px" in pg.evaluate("() => getComputedStyle(document.querySelector('#vk-ch [aria-pressed=true]')).boxShadow"), "der gewählte Kanal leuchtet")
+    ok(zeilen() == ["v0", "v1", "v2"] and karten() == ["v0"] and "Mein Kanal (7)" in pg.inner_text("#vk-ub"), "drei neuste, Karte des neusten Ortes offen, Anzahl oben")
+    ok("📍 Ort gefunden" in pg.inner_text(".nw[data-id=v0]") and "47.3465, 8.1586" in pg.inner_text(".nw[data-id=v0]") and "Alles gut bei mir" in pg.inner_text(".nw[data-id=v0]"), "Ort: Meldung, Koordinaten und sichtbarer Satz")
+    ok(pg.locator("#vk-gp .gr").count() == 3 and pg.locator("#vk-gp details[open]").count() == 0 and pg.locator("#vk-gp .it, #vk-gp a.rw").count() == 7, "drei Gruppen mit sieben Bereichen, alle zu")
+    pg.tap("#vk-more"); ok(len(zeilen()) == 7 and pg.inner_text("#vk-more") == "Weniger zeigen", "«Mehr zeigen» zeigt alle")
+    knopf("v3", "Karte"); ok(karten() == ["v3"] and "Karte zu" in pg.inner_text(".nw[data-id=v3]") and "Karte zu" not in pg.inner_text(".nw[data-id=v0]"), "ältere Karte direkt unter ihrer Nachricht, nur eine offen")
+    knopf("v3", "Karte zu"); ok(karten() == [], "«Karte zu» schliesst sie"); knopf("v0", "Karte"); ok(karten() == ["v0"], "und wieder auf")
+    pg.tap("#vk-more"); ok(len(zeilen()) == 3 and pg.inner_text("#vk-more") == "Mehr zeigen", "«Weniger zeigen» schliesst sie wieder")
+    n0 = len(st["direkt"]) + len(st["pi"])
+    knopf("v1", "Ausblenden"); ok(zeilen() == ["v0", "v2", "v3"] and "Ausgeblendet" in pg.inner_text("#vk-un") and "(6)" in pg.inner_text("#vk-ub"), "einzelne Nachricht ausgeblendet, die nächste rückt nach")
+    pg.locator("#vk-un button").tap(); ok(zeilen() == ["v0", "v1", "v2"] and pg.inner_text("#vk-un") == "", "«Rückgängig» holt sie zurück")
+    knopf("v1", "Ausblenden"); pg.wait_for_timeout(5000); ok("Rückgängig" in pg.inner_text("#vk-un"), "nach 5 s noch da"); pg.wait_for_timeout(1700); ok(pg.inner_text("#vk-un") == "", "nach 6 s weg")
+    ok(len(st["direkt"]) + len(st["pi"]) == n0, "Ausblenden fragt den Server nicht")
+    pg.reload(); pg.wait_for_selector(".nw", timeout=20000); ok(zeilen() == ["v0", "v2", "v3"], "nach dem Neuladen immer noch ausgeblendet")
+    ok(not any("ausgeblendet" in x for x in st["ui"]), "die Liste der ausgeblendeten bleibt in diesem Browser")
+    # the limit of the list and the old ones
+    pg.evaluate("() => { const j = Math.round(Date.now() / 1000), l = [['uralt', j - 9 * 86400], ['v2', j - 9 * 86400]]; for (let i = 0; i < 400; i++) l.push(['x' + i, j]); localStorage.setItem('versteck-ausgeblendet', JSON.stringify({mein: l})); }")
+    pg.reload(); pg.wait_for_selector(".nw", timeout=20000); l = pg.evaluate("() => JSON.parse(localStorage.getItem('versteck-ausgeblendet')).mein.map(x => x[0])")
+    ok(len(l) == 300 and "uralt" not in l, "Liste begrenzt (300), alte von selbst entfernt")
+    pg.evaluate("() => localStorage.setItem('versteck-ausgeblendet', '[1')"); pg.reload(); pg.wait_for_selector(".nw", timeout=20000); ok(len(zeilen()) == 3, "kaputte Liste stört nicht")
+    # the four other channels
+    for k, wort, n in (("alarm", "Alarm (5)", 5), ("info", "Info (2)", 2), ("geraet", "Gerät (5)", 5)):
+        kanal(k); pg.wait_for_function("w => document.getElementById('vk-ub').textContent.includes(w)", arg=wort, timeout=10000)
+        ok(pg.locator("#vk-quick").is_hidden() and pg.locator("#vk-gp").is_hidden() and len(zeilen()) == min(n, 3) and pg.locator("#vk-more").is_visible() == (n > 3) and karten() == [] and "Ort gefunden" not in pg.inner_text("#vk-list"), f"{k}: nur die Nachrichten, ohne Knöpfe, Gruppen, Karte")
+    ok("<b>zwei</b>" in pg.inner_text("#vk-list") and pg.locator("#vk-list b").count() == 0, "fremder Text bleibt Text")
+    knopf("geraet0", "Ausblenden"); ok("geraet0" not in zeilen(), "auch dort einzeln ausblenden"); pg.locator("#vk-un button").tap()
+    pg.tap("#vk-re"); pg.wait_for_timeout(400); ok(st["pi"][-1] == {"action": "topic", "k": "geraet", "lang": "de"} and all(d["action"] == "topic" for d in st["pi"]), "Aktualisieren holt nur diesen Kanal, der Browser nennt nur die Kennung")
+    pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(bilder, "kanal_geraet_390.png"), full_page=True)
+    kanal("claude"); pg.wait_for_function("() => document.getElementById('vk-list').textContent.includes('ausgeschaltet')", timeout=10000); ok(len(zeilen()) == 0, "Themen aus: klare Meldung")
+    kanal("mein"); ok(len(zeilen()) == 3 and karten() == ["v0"] and pg.locator("#vk-quick").is_visible() and pg.locator("#vk-gp").is_visible(), "zurück bei «Mein Kanal»: alles wieder da")
+    ok(pg.evaluate(breit) and not [e for e in st["err"]] and not st["aussen"], "passt, keine Fehler " + str(st["err"] + st["aussen"]))
+    ctx.close()
+    # the three looks (compared with the approved draft by eye): in the shell, 390 px
+    for name, s, th in (("apple_dunkel", "apple", "dark"), ("apple_hell", "apple", "light"), ("klassisch", "classic", "dark")):
+        ctx, pg, st = pg_neu(handy, True, "direkt", merk=eintrag); st["msg"] = M; stil(ctx, s, th)
+        ctx.add_init_script("try{localStorage.setItem('versteck-knoepfe',%s)}catch(e){}" % json.dumps(json.dumps(knoepfe)))
+        pg.goto(base + "/more"); pg.wait_for_selector("a[href='/tausch']", timeout=20000); pg.wait_for_timeout(1500); pg.evaluate("() => document.querySelector(\"a[href='/tausch']\").click()")
+        fr = pg.frame_locator(".fx-win iframe"); fr.locator("#tz-versteck").wait_for(timeout=20000); pg.wait_for_timeout(800); fr.locator("#tz-versteck").tap()          # the way of the owner: Mehr -> Rucksack
+        fr.locator("#vk-map .maplibregl-marker").wait_for(timeout=30000); pg.wait_for_timeout(2500)
+        fv = [f for f in pg.frames if "/tausch/versteck" in f.url][0]
+        ok(fv.evaluate("() => document.documentElement.classList.contains('mw-apple')") == (s == "apple") and pg.locator(".fx-x:visible").count() == 1 and fr.locator("#vk h2").is_hidden() and fr.locator(".vk-back").is_hidden(), f"{name}: Stil folgt dem Schalter, genau ein ×, Titel nur einmal")
+        pg.screenshot(path=os.path.join(bilder, f"vergleich_{name}.png"))
+        fv.evaluate("() => { document.querySelectorAll('#vk-gp .gr').forEach(d => { d.open = true; }); document.getElementById('vk-gp').scrollIntoView(); }"); pg.wait_for_timeout(500)
+        pg.screenshot(path=os.path.join(bilder, f"vergleich_{name}_gruppen.png"))
+        ok(fv.evaluate(breit) and not st["err"], f"{name}: passt, keine Fehler " + str(st["err"])); ctx.close()
+
+
+def ohne_zip(datei):
+    """ohne Zusatz-ZIP: MoveEye lädt trotzdem, die Weiterleitung bleibt gesperrt für andere"""
+    d = tempfile.mkdtemp(prefix="mw_versteck_z_"); z = os.path.join(d, os.path.basename(datei)); shutil.copy(datei, z)
+    prog = ("import sys; ns = {'__name__': 'x', '__file__': sys.argv[1]}; exec(compile(open(sys.argv[1], encoding='utf-8').read(), sys.argv[1], 'exec'), ns); "
+            "assert not ns['role_allows']('family', '/api/versteck', 'POST', {}); print('GUT', bool(ns['VK_PAGE']))")
+    r = subprocess.run([sys.executable, "-W", "ignore", "-c", prog, z], capture_output=True, text=True, timeout=300, cwd=d, env=dict(os.environ, MOTIONWATCH_HOME=d, HOME=d))
+    ok("GUT" in r.stdout, "Start ohne Zusatz-ZIP " + (r.stdout.strip()[-40:] if "GUT" in r.stdout else r.stderr[-400:]))
+    shutil.rmtree(d, ignore_errors=True)
 
 
 def zahl(n, vor="Alles in Ord", nach="nung hier"):
@@ -613,6 +720,7 @@ def main():
     teil_1(ns)
     teil_1b(ns)
     teil_2(datei, ns, home)
+    ohne_zip(datei)
     if not a.ohne_browser:
         teil_3(datei, a.bilder or tempfile.mkdtemp(prefix="versteck_bilder_"))
     shutil.rmtree(home, ignore_errors=True)
