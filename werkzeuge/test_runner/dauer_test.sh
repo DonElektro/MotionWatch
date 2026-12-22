@@ -683,6 +683,13 @@ touch "$MW_KIOSK_PAUSE"
 env -u GITHUB_WORKSPACE MW_JOBENDE_TMP="$W/tmp7" bash "$JE" > "$W/je2.log" 2>&1
 [ ! -e "$MW_KIOSK_PAUSE" ] && ! grep -q "Reste" "$W/je2.log" && ok "ohne Reste: Pause sofort frei" || { fehler "job_ende ohne Reste"; cat "$W/je2.log"; }
 
+# ---------------------------------------------------------------- 8. Erkennungstest: Plan «test3ruhig», Zusammenfassung
+# Besitzer 22.12.2026: neuer Plan neben test3 (gleiche Fälle, aber kein Besuch im Nachlauf des Wind-Leerlaufs); die
+# Zusammenfassung «SUMME|…» steht am Schluss im Job-Protokoll. Ohne Simulator (nachgestellte Zeit und Wind-Regel).
+python3 "$R/werkzeuge/erkennungstest/plan_pruefen.py" > "$W/plan8.log" 2>&1; rc=$?
+cat "$W/plan8.log"
+[ "$rc" = 0 ] || fehler "plan_pruefen.py (Exit $rc)"
+
 echo
 if [ $F -eq 0 ]; then echo "Dauerrechnen-Test: OK"; else echo "Dauerrechnen-Test: $F Fehler"; fi
 exit $F

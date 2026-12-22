@@ -120,6 +120,57 @@ def punkte(r):
     return 1 if r.get("detected") else 0
 
 
+def verpasst_art(r):
+    """woran eine verpasste Person hängen blieb: nur_bewegung | nichts | waerme | tier_fahrzeug (Etikett der KI)"""
+    x = r.get("as") or "–"
+    return {"nur Bewegung": "nur_bewegung", "–": "nichts", "Wärme": "waerme"}.get(x, "tier_fahrzeug")
+
+
+def protokoll(R, meta=None):
+    """Zusammenfassung fürs Job-Protokoll (erkennungstest.py druckt sie am Schluss; das Artefakt ist nicht überall lesbar).
+    Eine Zeile pro Zahl, maschinenlesbar wie die Fall-Zeilen «ORT|BEDINGUNG|FALL -> …»: «SUMME|was[|wert] -> …»."""
+    meta = meta or {}
+    C = faelle(R)
+    k = kennzahlen(C)
+    pers = [r for r in C if r.get("event") in PERSON]
+    leer = [r for r in C if r.get("event") == "leer"]
+
+    def q(x, ja):
+        n, a = len(x), sum(1 for r in x if ja(r))
+        return "%d/%d (%d %%)" % (a, n, round(100.0 * a / n)) if n else "0/0"
+    out = ["SUMME|lauf -> " + " · ".join("%s %s" % (n, meta[key]) for key, n in (
+        ("plan", "Plan"), ("moveeye", "MoveEye"), ("simulator", "Sim"), ("laeufe", "Läufe"), ("variante", "Variante"),
+        ("dauer_min", "Minuten")) if meta.get(key) not in (None, "")) + " · Fälle %d" % len(C)]
+    out.append("SUMME|personen -> " + q(pers, lambda r: r.get("detected")))
+    for e in PERSON:
+        x = [r for r in pers if r.get("event") == e]
+        if x:
+            out.append("SUMME|fall|%s -> %s" % (e, q(x, lambda r: r.get("detected"))))
+    for name, feld in (("bedingung", "cond"), ("ort", "place")):
+        for w in sorted({str(r.get(feld)) for r in pers}):
+            out.append("SUMME|%s|%s -> %s" % (name, w, q([r for r in pers if str(r.get(feld)) == w], lambda r: r.get("detected"))))
+    for e, name in (("tier", "tier_als_person"), ("fahrzeug", "fahrzeug_als_person")):
+        out.append("SUMME|%s -> %s" % (name, q([r for r in C if r.get("event") == e], lambda r: r.get("false_person"))))
+    out.append("SUMME|leerlauf -> faelle %d personen %d pushes %d" % (len(leer), k["leerlauf_person"], k["leerlauf_pushes"]))
+    out.append("SUMME|falsche_pushes -> %d (%s/h in %s Min. ohne Person)" % (k["falsche_pushes"], k["falsche_pushes_pro_h"],
+                                                                          k["minuten_ohne_person"]))
+    vp = [verpasst_art(r) for r in pers if not r.get("detected")]
+    out.append("SUMME|verpasst -> %d: " % len(vp) + " ".join("%s %d" % (a, vp.count(a)) for a in (
+        "nur_bewegung", "nichts", "tier_fahrzeug", "waerme")))
+    # Wind-Regel (strict «wind», Teil 411) während eines Personen-Falls an: bei test3 an den alten Orten oft, bei test3ruhig 0
+    out.append("SUMME|wind_regel -> personen_faelle_mit_wind_regel " + q(pers, lambda r: (r.get("extra") or {}).get("strict_wind")))
+    ru = [r for r in C if "ruhe_s" in r]
+    if ru:
+        out.append("SUMME|wind_ruhe -> faelle %d gewartet_s %d laengste_s %d nicht_ruhig %d" % (
+            len(ru), sum(int(r.get("ruhe_s") or 0) for r in ru), max(int(r.get("ruhe_s") or 0) for r in ru),
+            sum(1 for r in ru if not r.get("wind_ruhig"))))
+    out.append("SUMME|bilder_pro_s -> mittel %s kleinster %s" % (k["fps_mittel"], k["fps_min"]))
+    ueb = meta.get("uebersprungen") or []
+    if ueb or meta.get("fehler"):
+        out.append("SUMME|achtung -> uebersprungen %d%s" % (len(ueb), (" fehler " + str(meta["fehler"])[:200]) if meta.get("fehler") else ""))
+    return ["", "ZUSAMMENFASSUNG (Erkennungstest)"] + out
+
+
 ZEILEN = [("personen", "**Personen erkannt**"), ("gehen", "· Person geht"), ("kriechen", "· kriecht (dunkle Kleidung)"),
           ("kind", "· Kind"), ("einbruch", "· Dieb schleicht ums Zelt (nachts)"), ("veloklau", "· Velo-Diebstahl"),
           ("vor_griff", "Echte Situationen: Person VOR dem Griff"), ("personen_oder_push", "Personen: Rahmen oder Personen-Push"), ("tier_erkannt", "Tier als Tier"),
@@ -253,6 +304,7 @@ def main():
     ap.add_argument("--vergleich", default="", help="ein älteres results.jsonl zum Vergleichen")
     ap.add_argument("--meta", default="", help="ergebnis.json (Angaben zum Lauf)")
     ap.add_argument("--json", action="store_true", help="nur die Kennzahlen als JSON")
+    ap.add_argument("--protokoll", action="store_true", help="nur die Zusammenfassung «SUMME|…» wie am Schluss des Job-Protokolls")
     a = ap.parse_args()
     if a.varianten:
         reihen = []
@@ -272,6 +324,9 @@ def main():
     meta = {}
     if a.meta and os.path.exists(a.meta):
         meta = json.load(open(a.meta, encoding="utf-8")).get("lauf", {})
+    if a.protokoll:
+        print("\n".join(protokoll(R, meta)))
+        return
     print(markdown(R, meta, lesen(a.vergleich) if a.vergleich else None), end="")
 
 

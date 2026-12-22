@@ -77,6 +77,13 @@ PLAENE = {
     "test3": ("Test 3: 3 Orte × 4 Bedingungen × 6 Fälle, dazu neue Orte, Schlafzimmer, Kopf-Verfolgung, Blendung",
               [("orte", BASIS, {"leerwind": 55}), ("orte", NEU, {"leerwind": 12}), ("orte", "schlafzimmer", {}),
                ("extra", "kopf,blend")]),
+    # test3ruhig (Besitzer 22.12.2026: «Neuer Plan daneben», test3 bleibt wie er ist): dieselben Fälle, Schlüssel und dieselbe
+    # Reihenfolge wie test3. Einziger Unterschied («ruhe»): nach dem Wind-Leerlauf (45 s, 55 km/h) wartet der Test vor dem
+    # nächsten Besuch, bis MoveEye die Wind-Regel (Teil 411, rund 2 Min.) selbst wieder aus meldet (faelle.wind_ruhe). So misst
+    # die Zahl die Erkennung und nicht den Nachlauf des Sturms; der Wind-Leerlauf bleibt als Fehlalarm-Messung drin.
+    "test3ruhig": ("Test 3 ruhig: wie Test 3, aber kein Besuch, solange die Wind-Regel vom Wind-Leerlauf noch an ist (+ etwa 25 Min.)",
+                   [("orte", BASIS, {"leerwind": 55, "ruhe": True}), ("orte", NEU, {"leerwind": 12, "ruhe": True}),
+                    ("orte", "schlafzimmer", {}), ("extra", "kopf,blend")]),
     "alle": ("Alles: alle Orte und Bedingungen, Schlafzimmer, alle Sonderfälle, echte Situationen",
              [("orte", BASIS, {"leerwind": 55}), ("orte", ALLE_NEU, {"leerwind": 12}), ("orte", "schlafzimmer", {}),
               ("extra", "kopf,blend,linse,ruhig,nebenfunde,real")]),
@@ -346,7 +353,7 @@ def main():
     a = ap.parse_args()
     if a.liste:
         for k, (txt, _) in PLAENE.items():
-            print("%-9s %s" % (k, txt))
+            print("%-10s %s" % (k, txt))
         print("\nVarianten (--variante):")
         for k, (txt, st) in VARIANTEN.items():
             print("%-18s %s%s" % (k, txt, (" · " + json.dumps(st)) if st else ""))
@@ -520,7 +527,7 @@ def main():
             if schritt[0] == "orte":
                 o = dict(schritt[2])
                 F.orte(schritt[1], done, rep=a.laeufe, leerwind=o.get("leerwind", 55), sel=o.get("sel"),
-                       sel_leer=o.get("sel_leer", False), blindmap=a.blindmap)
+                       sel_leer=o.get("sel_leer", False), blindmap=a.blindmap, ruhe=o.get("ruhe", False))
             else:
                 for w in schritt[1].split(","):
                     F.EXTRAS[w](done)
@@ -600,6 +607,10 @@ def main():
         with open(os.path.join(aus, "bericht.md"), "w", encoding="utf-8") as f:
             f.write(B.markdown(R, lauf))
         shutil.rmtree(tmp, ignore_errors=True)
+        try:                                            # Zusammenfassung ins Job-Protokoll (das Artefakt ist nicht überall lesbar)
+            print("\n".join(B.protokoll(R, lauf)), flush=True)
+        except Exception as e:
+            log("Zusammenfassung:", repr(e))
         log("Ergebnis:", aus)
 
 

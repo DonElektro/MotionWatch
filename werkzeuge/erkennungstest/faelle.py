@@ -13,7 +13,7 @@ import time
 import urllib.request
 
 K = {"sim": "http://127.0.0.1:8796", "mw": "http://127.0.0.1:5096", "out": ".", "shots": "./bilder", "variant": "x",
-     "fpsmin": 2.4, "fpswait": 180.0, "loadmax": 99.0}
+     "fpsmin": 2.4, "fpswait": 180.0, "loadmax": 99.0, "ruhemax": 240.0}
 
 
 def konfig(**kw):
@@ -104,6 +104,33 @@ def wait_ok():
     return round(time.time() - t0)
 
 
+RUHE_OHNE_S = 130.0   # wind_ruhe ohne «strict» im Zustand (alte Stände): so lange nach dem letzten Sturm des Tests warten
+
+
+def wind_ruhe():
+    """Plan «test3ruhig» (22.12.2026): warten, bis die Wind-Regel von MoveEye abgeklungen ist. Die Regel (Teil 411,
+    wind_strong: Mittel der letzten 60 s ab 20 km/h, zwei Böen ab 39 km/h in den letzten 2 Min. oder Wind im Bild) macht eine
+    neue Person strenger (strict «wind»); nach dem Wind-Leerlauf (45 s, 55 km/h) bleibt sie rund 2 Min. an. Massgebend ist,
+    was MoveEye selbst meldet (/api/state «strict»: zweimal nacheinander ohne «wind»), höchstens K["ruhemax"] s.
+    -> (gewartete Sekunden, ruhig?)"""
+    t0 = time.time()
+    ok = 0
+    while True:
+        try:
+            st = mw_state().get("strict")
+            if isinstance(st, dict):
+                ok = ok + 1 if "wind" not in str(st.get("why") or "") else 0
+            else:
+                ok = ok + 1 if time.time() - ST["wind_t"] >= RUHE_OHNE_S else 0
+        except Exception:
+            ok = 0
+        if ok >= 2:
+            return round(time.time() - t0), True
+        if time.time() - t0 >= K["ruhemax"]:
+            return round(time.time() - t0), False
+        time.sleep(0.5 if ok else 2)
+
+
 ANIMAL_LABELS = {"bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe", "teddy bear", "animal"}
 VEH_LABELS = {"car", "truck", "bus", "motorcycle", "bicycle", "train", "boat", "airplane"}
 SPAN = 48.0          # Grad zur Seite, wo ein Besucher (nicht Person) beginnt / endet (Kopfkamera ±33°)
@@ -135,7 +162,7 @@ PLAN = {
 }
 EVENTS = ["leer", "gehen", "kriechen", "kind", "tier", "fahrzeug"]
 PERSON_EVENTS = ("gehen", "kriechen", "kind")
-ST = {"ani_i": 0, "cur_key": "", "fall": ""}   # fall: woran gerade gerechnet wird (erkennungstest.py: Absturz -> welcher Fall)
+ST = {"ani_i": 0, "cur_key": "", "fall": "", "wind_t": 0.0, "ruhe_aus": ""}   # fall: woran gerade gerechnet wird (erkennungstest.py: Absturz -> welcher Fall)
 UEBERSPRUNGEN = "uebersprungen.jsonl"          # Fälle, bei denen der Simulator / MoveEye immer wieder abstürzt (gelten als erledigt)
 
 
@@ -291,6 +318,8 @@ def observe(secs, tag, want, t_spawn, base, stop=None):
                 extra.setdefault("strict_s", t)
                 extra["strict_why"] = _st.get("why", "")
                 extra["strict_n"] = max(extra.get("strict_n", 0), int(_st.get("n")))
+                if "wind" in str(_st.get("why") or ""):          # Wind-Regel irgendwann im Fall an (strict_why zeigt nur den letzten Grund)
+                    extra["strict_wind"] = True
         except Exception:
             pass
         if int(s.get("warm") or 0) > 0 and warm is None:
@@ -351,13 +380,13 @@ def clear():
         pass
 
 
-def run_case(place, ck, ev, done, rep=1, leerwind=55):
+def run_case(place, ck, ev, done, rep=1, leerwind=55, ruhe=False):
     """Personenfälle rep-mal (der Simulator wählt die Richtung der Probe zufällig) – Schlüssel …#2, #3"""
     for r in range(rep if ev in PERSON_EVENTS else 1):
-        _run_case(place, ck, ev, done, "" if r == 0 else "#%d" % (r + 1), leerwind)
+        _run_case(place, ck, ev, done, "" if r == 0 else "#%d" % (r + 1), leerwind, ruhe)
 
 
-def _run_case(place, ck, ev, done, sfx="", leerwind=55):
+def _run_case(place, ck, ev, done, sfx="", leerwind=55, ruhe=False):
     key = "%s|%s|%s" % (place, ck, ev) + sfx
     if key in done:
         return
@@ -369,6 +398,19 @@ def _run_case(place, ck, ev, done, sfx="", leerwind=55):
     if waited > 15:
         log("  gewartet %d s (Bilder/s %.1f, Last %.1f)" % (waited, mw_fps(), load()))
     tag = "%s_%s_%s%s" % (place, ck, ev, sfx.replace("#", "_"))
+    ruhe_rec = {}
+    if ruhe and ev != "leer":                   # test3ruhig: kein Besuch, solange die Wind-Regel vom Wind-Leerlauf noch an ist
+        pc = "%s|%s" % (place, ck)
+        if ST["ruhe_aus"] == pc:                # hier schon einmal vergeblich gewartet (Wind im Bild): nicht bei jedem Fall wieder
+            ruhe_rec = {"ruhe_s": 0, "wind_ruhig": False}
+        else:
+            rs, rok = wind_ruhe()
+            ruhe_rec = {"ruhe_s": rs, "wind_ruhig": rok}
+            if not rok:
+                ST["ruhe_aus"] = pc
+                log("  Wind-Regel nach %d s noch an (%s) – weiter ohne Ruhe, steht im Ergebnis" % (rs, pc))
+            elif rs > 5:
+                log("  Wind-Regel abgeklungen nach %d s" % rs)
     clear()
     time.sleep(2)
     base = baseline(3.0)
@@ -411,8 +453,11 @@ def _run_case(place, ck, ev, done, sfx="", leerwind=55):
     rec.update({"key": key, "place": place, "world": world, "cond": ck, "cond_name": name, "event": ev, "info": info,
                 "spawn_ok": bool(r.get("ok", False)), "secs": secs, "t": time.strftime("%H:%M:%S"), "load": load(),
                 "load_start": round(load_at_start, 2), "waited": waited})
+    rec.update(ruhe_rec)
     if ev == "tier":
         rec["animal"] = ev_kind
+    if ev == "leer" and leerwind >= 39:
+        ST["wind_t"] = time.time()
     ctl(action="set", id="wind", value=12)
     ctl(action="set", id="cond_headlights", value=False)
     save(rec)
@@ -506,9 +551,9 @@ def zimmer(done):
             pass
 
 
-def orte(spec, done, rep=1, leerwind=55, sel=None, sel_leer=False, blindmap=False):
+def orte(spec, done, rep=1, leerwind=55, sel=None, sel_leer=False, blindmap=False, ruhe=False):
     """spec «camping,wald» oder «camping:tag+nacht» (nur diese Bedingungen); sel = nur diese Schlüssel (Ort|Bedingung|Ereignis),
-    sel_leer = dazu immer den Leerlauf"""
+    sel_leer = dazu immer den Leerlauf; ruhe = vor jedem Besuch warten, bis die Wind-Regel abgeklungen ist (wind_ruhe)"""
     places, only = [], {}
     for p in [x for x in spec.split(",") if x]:
         if ":" in p:
@@ -547,7 +592,7 @@ def orte(spec, done, rep=1, leerwind=55, sel=None, sel_leer=False, blindmap=Fals
             time.sleep(15)                      # Belichtung / MoveEye eingewöhnen
             for ev in EVENTS:
                 if wanted(ck, ev):
-                    run_case(place, ck, ev, done, rep, leerwind)
+                    run_case(place, ck, ev, done, rep, leerwind, ruhe)
             if blindmap and ck in ("tag", "nacht"):
                 blind(place, ck, done)
 
@@ -577,6 +622,8 @@ def case(place, ck, ev, want, secs, act, info, done, wind=12, before=None):
     rec.update({"key": key, "place": place, "world": PLAN[place][0], "cond": ck, "cond_name": NAMES.get(ck, ck), "event": ev,
                 "info": info, "spawn_ok": bool((r or {}).get("ok", False)), "secs": secs, "t": time.strftime("%H:%M:%S"),
                 "load": load(), "sonderfall": True})
+    if wind >= 39:
+        ST["wind_t"] = time.time()
     ctl(action="set", id="wind", value=12)
     save(rec)
     log(key, "->", rec.get("detected", rec.get("false_person_eps")), rec.get("as", ""), rec.get("t_detect", ""), "fps", rec["fps"],
