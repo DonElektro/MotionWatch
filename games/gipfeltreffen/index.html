@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#16202c">
 <title>Gipfeltreffen</title>
-<!-- «Gipfeltreffen» – erstes Level (vorerst das einzige). Eigenes Spiel für MoveEye (MIT), Idee: der Besitzer.
+<meta name="claude:search" content="Gipfeltreffen ist ein kooperatives Rätselspiel im Browser für eine oder zwei Personen: Wanderfiguren mit verschiedenen Fähigkeiten steigen durch Höhle, Wildschweinwald und Nebelgrat zum Gipfel. Zu zweit führt jeder eine Figur am eigenen Handy und sieht andere Dinge als der Partner.">
+<!-- «Gipfeltreffen» – drei Levels, allein, zusammen an einem Gerät oder mit zwei Handys. Eigenes Spiel für MoveEye (MIT), Idee: der Besitzer.
      Gemeinsam vom Zeltplatz im Tal zur Hütte: jede Figur kann etwas anderes, ins Ziel kommt man nur zusammen.
-     Eine Datei, keine Anfrage nach aussen: alle Bilder sind im Canvas selbst gezeichnet (keine fremden Bilder, Schriften, Töne).
+     Eine Datei, keine Anfrage nach aussen (zwei Handys: nur an MoveEye unter der gleichen Adresse, /gipfelfern/): alle Bilder sind im Canvas selbst gezeichnet (keine fremden Bilder, Schriften, Töne).
      Test-Haken: window.GT (start, walk, abil, run, bot, state …), siehe Ende der Datei. -->
 <style>
 :root{--bg:#16202c;--panel:#1d2a39;--panel2:#243446;--line:#33475d;--txt:#eef2f6;--mut:#9fb0c3;--acc:#f0a24a;--ok:#7fd18b;--sel:#ffe27a}
@@ -56,6 +57,18 @@ h2{font-size:15px;margin:18px 2px 8px;color:var(--mut);font-weight:700;text-tran
 .los:active{transform:translateY(2px);box-shadow:0 2px 0 #b06a22}
 .info{margin-top:10px;padding:10px 12px;border-radius:12px;background:#2a2f3c;border:1px dashed var(--acc);font-size:14px}
 
+.modus .stern{color:#ffd34a}
+.modus:disabled,.fk:disabled{opacity:.6;cursor:default}
+#fWahl{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
+.zeile{display:flex;gap:8px}.zeile input{flex:1 1 auto;min-width:0;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--txt);font:800 24px system-ui,sans-serif;letter-spacing:6px;text-align:center;text-transform:uppercase}
+.zeile input::placeholder{letter-spacing:0;font-size:16px;font-weight:600;color:var(--mut);text-transform:none}
+.zweit{min-height:56px;padding:0 18px;border-radius:14px;background:#2c3d52;font-weight:800}
+.raum{margin-top:14px;padding:12px;border-radius:16px;background:var(--panel2);text-align:center}
+.raum .code{font-size:44px;font-weight:900;letter-spacing:10px;margin:0 -10px 0 0;line-height:1.1;color:var(--sel)}
+.raum .ok{color:var(--ok);font-weight:700}.raum img{width:168px;height:168px;background:#fff;border-radius:12px;padding:6px;margin:8px auto 0;display:block}
+.leise{display:block;margin:10px auto 0;min-height:44px;padding:0 16px;color:var(--mut);font-weight:700}
+.los:disabled{background:#4a5566;color:#aab6c3;box-shadow:none}
+
 /* ---------- Spiel ---------- */
 #spiel{position:absolute;inset:0;display:flex;flex-direction:column}
 #bar{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 2px) calc(env(safe-area-inset-right,0px) + 4px) 2px calc(env(safe-area-inset-left,0px) + 4px);background:rgba(22,32,44,.92);border-bottom:1px solid var(--line);z-index:3}
@@ -79,7 +92,14 @@ h2{font-size:15px;margin:18px 2px 8px;color:var(--mut);font-weight:700;text-tran
 .chip .ab{min-width:30px;height:28px;border-radius:9px;background:#2c3d52;font-size:16px;line-height:28px;text-align:center;padding:0 3px}
 .chip .ab.an{background:var(--acc)}
 .chip[aria-pressed=true]{border-color:var(--sel);background:#323b2c}
+.chip.fremd{opacity:.62;border-style:dashed}
 .chip.ziel b::after{content:" 🏁"}
+#wissen{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);padding:4px 10px;border-radius:11px;background:rgba(14,20,28,.78);font-size:13px;font-weight:700;color:#ffe9a8;pointer-events:none;z-index:2}
+#toast{top:44px!important;width:max-content}
+#banner{position:absolute;left:10px;right:10px;top:96px;padding:9px 12px;border-radius:12px;background:#7a3b1e;font-size:14px;font-weight:700;text-align:center;z-index:4}
+#bStill{position:absolute;right:10px;bottom:64px;width:68px;height:68px;border-radius:34px;background:rgba(240,162,74,.95);color:#1a1206;font-weight:900;font-size:13px;line-height:1.15;box-shadow:0 3px 12px rgba(0,0,0,.45);z-index:3}
+#bStill i{display:block;font-style:normal;font-size:24px;line-height:1.1}
+#frag{position:absolute;inset:0;z-index:7;background:rgba(8,12,18,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 #ende{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:5;pointer-events:none}
 .karte{pointer-events:auto;width:100%;max-width:420px;padding:16px 16px 14px;border-radius:20px;background:rgba(20,30,42,.94);border:2px solid #4d6580;box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center;animation:auf .5s ease-out}
 @keyframes auf{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -120,21 +140,44 @@ h2{font-size:15px;margin:18px 2px 8px;color:var(--mut);font-weight:700;text-tran
    </svg>
    <a class="back" href="../" id="backT"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Spiele</span></a>
    <h1>Gipfeltreffen</h1>
-   <p>Zusammen vom Zeltplatz zur Hütte</p>
+   <p>Zusammen vom Zeltplatz bis auf den Gipfel</p>
   </div>
 
-  <h2>Wie spielt ihr?</h2>
+  <h2 id="modiT">Wie spielt ihr?</h2>
   <div class="modi" id="modi">
-   <button class="modus" data-m="solo" aria-pressed="true"><span class="ic">👤</span><span><b>Allein</b><small>Du steuerst alle Figuren und wechselst mit Antippen.</small></span></button>
-   <button class="modus" data-m="multi" aria-pressed="false"><span class="ic">👥</span><span><b>Zusammen an einem Gerät</b><small>Jede Hand eine Figur: Figur antippen oder ziehen.</small></span></button>
-   <button class="modus aus" data-m="party" aria-pressed="false" aria-disabled="true"><span class="bald">kommt bald</span><span class="ic">📱</span><span><b>Jedes am eigenen Handy</b><small>Über die Spielecke von MoveEye (QR-Code).</small></span></button>
+   <button class="modus" data-m="solo" aria-pressed="true"><span class="ic">👤</span><span><b>Allein</b><small>Du führst alle Figuren und wechselst mit Antippen.</small></span></button>
+   <button class="modus" data-m="fern" aria-pressed="false"><span class="ic">📱</span><span><b>Zwei Handys</b><small>Jeder führt eine Figur und sieht etwas anderes.</small></span></button>
+   <button class="modus" data-m="multi" aria-pressed="false"><span class="ic">👥</span><span><b>An einem Gerät</b><small>Jede Hand eine Figur, ihr seht alles.</small></span></button>
   </div>
-  <div class="info" id="partyInfo" hidden></div>
+  <div class="info" id="partyInfo" role="status" hidden></div>
+  <button class="los" id="zurueckRaum" hidden></button>
 
-  <h2>Wer kommt mit?</h2>
-  <div class="figs" id="figs"></div>
-  <div class="team" id="team"></div>
-  <button class="los" id="los">Los geht’s ▸</button>
+  <div id="lokal">
+   <h2>Welches Level?</h2>
+   <div class="modi" id="levels"></div>
+   <h2>Wer kommt mit?</h2>
+   <div class="figs" id="figs"></div>
+   <div class="team" id="team"></div>
+   <button class="los" id="los">Los geht’s ▸</button>
+  </div>
+
+  <div id="fern" hidden>
+   <div id="fWahl">
+    <button class="los" id="fNeu" style="margin:0">Raum eröffnen</button>
+    <div class="zeile"><input id="fEin" maxlength="4" placeholder="Code vom anderen Handy" aria-label="Code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="zweit" id="fBei">Beitreten</button></div>
+   </div>
+   <div id="fRaum" hidden>
+    <div class="raum"><div class="code" id="fCode"></div><div id="fStatus" role="status"></div><img id="fQr" alt="QR-Code zum Beitreten" hidden></div>
+    <h2>Deine Figur</h2>
+    <div class="figs" id="fFigs"></div>
+    <div class="team" id="fTeam"></div>
+    <h2>Level</h2>
+    <div class="modi" id="fLevels"></div>
+    <button class="los" id="fLos" disabled>Los geht’s ▸</button>
+    <div class="info" id="fWarte" hidden>Das Handy, das den Raum eröffnet hat, wählt das Level und startet.</div>
+    <button class="leise" id="fWeg">Raum verlassen</button>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -149,19 +192,24 @@ h2{font-size:15px;margin:18px 2px 8px;color:var(--mut);font-weight:700;text-tran
  </div>
  <div id="feld">
   <canvas id="cv"></canvas>
-  <div id="toast"></div>
+  <div id="wissen" hidden></div>
+  <div id="banner" role="status" hidden></div>
+  <button id="bStill" hidden><i>✋</i>Still!</button>
+  <div id="frag" hidden><div class="karte"><p id="fragText" style="margin:4px 0 14px;font-size:17px;font-weight:700"></p><div class="kn"><button id="fragNein">Abbrechen</button><button class="h" id="fragJa"></button></div></div></div>
+  <div id="toast" role="status"></div>
   <div id="tipp"></div>
   <div id="ende" hidden></div>
   <div id="hilfe" hidden><div class="karte">
    <h3 style="font-size:22px">So geht’s</h3>
    <ul>
-    <li><b>Antippen</b> einer Stelle: die gewählte Figur läuft hin.</li>
-    <li><b>Figur antippen</b> oder unten in der Leiste wählen: wechseln.</li>
-    <li><b>Lange drücken</b> auf ein Ding (Kluft, Stein, Tür, Schalter …): die passende Fähigkeit.</li>
-    <li><b>Figur auf ein Ziel ziehen</b>: hingehen oder Fähigkeit – so spielen auch mehrere gleichzeitig an einem Tablet.</li>
-    <li>Oder unten ein <b>Fähigkeits-Symbol</b> antippen, dann das Ziel.</li>
-    <li>Leeren Boden ziehen: Karte verschieben · zwei Finger: zoomen.</li>
-    <li>Ziel: <b>alle</b> stehen bei der Hütte. Wenig Schritte und wenig Zeit geben Sterne.</li>
+    <li><b>Antippen</b>: hingehen. <b>Lange drücken</b> auf ein Ding: die passende Fähigkeit. Oder unten das Symbol antippen, dann das Ziel.</li>
+    <li><b>Jede Figur sieht etwas anderes.</b> 🔭 sieht Fallen, 🐾 wittert Tiere, 📻 hört Funksprüche. Zu zweit: redet miteinander!</li>
+    <li><b>Tiere</b> bemerken nur, was sich bewegt. ✋ <b>Still!</b> – und warten, bis sie weg sind. Sonst rennt die Figur zurück.</li>
+    <li><b>Felsblock mit Hand</b>: zwei Figuren drücken im selben Moment (innert 2 Sekunden). Allein bleibt die erste bereit stehen.</li>
+    <li><b>Gitter</b>: offen, solange jemand auf einer Trittplatte 👣 steht.</li>
+    <li><b>Zeichentor</b>: 3 Zeichen in der richtigen Reihenfolge drücken.</li>
+    <li>Leeren Boden ziehen: Karte verschieben · zwei Finger: zoomen · 🗺️ Übersicht.</li>
+    <li>Ziel: <b>alle</b> kommen an. Wenig Schritte und wenig Zeit geben Sterne.</li>
    </ul>
    <div class="kn"><button class="h" id="hilfeZu">Verstanden</button></div>
   </div></div>
@@ -184,11 +232,16 @@ const AB = {
   seil: {emo: "🪢", name: "Seil", txt: "spannt ein Seil: Brücke für alle"},
   kraft: {emo: "💪", name: "Kraft", txt: "schiebt Steine, hält Türen auf"},
   licht: {emo: "🔦", name: "Licht", txt: "leuchtet in Höhlen, stellt Laternen"},
-  spaehen: {emo: "🔭", name: "Spähen", txt: "findet verborgene Wege und Fallen"},
-  funk: {emo: "📻", name: "Funk", txt: "schaltet Schalter von weitem"},
-  eng: {emo: "🐕", name: "Spürnase", txt: "passt durch Spalten, holt Schlüssel"},
+  spaehen: {emo: "🔭", name: "Spähen", txt: "sieht Fallen, findet verborgene Wege"},
+  funk: {emo: "📻", name: "Funk", txt: "schaltet von weitem, hört Funksprüche"},
+  eng: {emo: "🐾", name: "Spürnase", txt: "wittert Tiere, passt durch Spalten"},
+  zusammen: {emo: "🤝", name: "Zusammen", txt: "zwei drücken im selben Moment"},      // kann jede Figur
+  hand: {emo: "✋", name: "Drücken", txt: "drückt einen Zeichenstein"},              // kann jede Figur
 };
-/* wenige Figuren -> jede bekommt die Fähigkeiten der fehlenden dazu (reihum): 2 Figuren = je 3, 3 = je 2, 6 = je 1 */
+const JEDER = ["zusammen", "hand"];
+const ZEI = ["☀️", "🌲", "🐟", "🌙"], ZEIN = ["Sonne", "Tanne", "Fisch", "Mond"];
+/* wenige Figuren -> jede bekommt die Fähigkeiten der fehlenden dazu (reihum): 2 Figuren = je 3, 3 = je 2, 6 = je 1.
+   Bei 2 Figuren sieht dadurch nie eine allein alles (Fallen, Tiere und Funkspruch sind immer aufgeteilt). */
 function verteile(ids) {
   const f = ids.map(id => ({ch: CH.find(c => c.id === id), ab: [CH.find(c => c.id === id).ab]}));
   let i = 0;
@@ -196,84 +249,164 @@ function verteile(ids) {
   return f;
 }
 
-/* ================= Level (Probe) =================
+/* ================= Levels =================
    Zeichen: . Wiese  , Weg  A Start  Z Ziel  T Baum  R Fels  t Zelt  H Hütte  f Zaun  ~ Bach  D Zugbrücke  F Funkschalter
    _ Kluft  b Kluft mit Seil-Stelle  S schwerer Stein  o Loch  1-5 Druckplatten (aktiv ab Teamgrösse n+1)  B Schranke
-   C Höhle (dunkel)  O schwere Tür  s Geröll  ? verborgener Weg  x verborgene Falle  N enge Spalte  K Schlüssel  L verschlossenes Tor
-   Höhe je Zeile (hrow); später je Kachel (Plan: JSON mit tiles + heights). */
-const LV = {
-  name: "Vom Zeltplatz zur Hütte",
-  rows: [
+   C Höhle (dunkel)  O schwere Tür  s Geröll  ? verborgener Weg  x Falle (sieht nur 🔭)  N enge Spalte  K Schlüssel  L verschlossenes Tor
+   G Felsblock (zwei drücken zusammen)  p Trittplatte (Gitter offen, solange jemand darauf steht)  q Gitter
+   i j k l Zeichensteine  W Zeichentor (Reihenfolge hört nur 📻, die Zeichen sehen nur die anderen)  M MoveEye  X Gipfelkreuz
+   tiere: weg = Kacheln hin und her, v = Kacheln pro Sekunde, pause = Sekunden an den Enden.  dunkel: "nacht" | "nebel". */
+const LEVELS = [
+  {id: "huette", name: "Vom Zeltplatz zur Hütte", kurz: "Fallen und der erste gemeinsame Kraftakt", emo: "🏕️", hoehle: [14, 21],
+   rows: [
     "RRRRRRRRRR", "RRTZHHZTRR", "RTZZZZZZTR", "RRffLfffRR", "R...,..NKR", "RT..,..RRR", "R...,..TFR", "~~~~DD~~~~",
-    "RT..,,..TR", "R.x.,.x..R", "RRR,,.x.RR", "RRRs??sRRR", "RRRs?ssRRR", "RRRRORRRRR", "RRCCCRRRRR", "RRCRRRRRRR",
+    "RT..,,..TR", "RRRRGGRRRR", "R...,,...R", "R.x.x.,..R", "RRR,,.x.RR", "RRRs??sRRR", "RRRs?ssRRR", "RRRRORRRRR", "RRCCCRRRRR", "RRCRRRRRRR",
     "RRCCCCCRRR", "RRRRRRCRRR", "RRRRCCCRRR", "RRRRCRRRRR", "RRRRBRRRRR", "R1..,..2.R", "R...,...5R", "R3..,..4.R",
     "RRRRoRRRRR", "RRRRSRRRRR", "RT..,...TR", "R___b____R", "R___b____R", "RT..,..t.R", "R.AAAAAA.R", "RRRRRRRRRR"],
-  hrow: [5, 5, 5, 5, 4, 4, 4, 3, 4, 4, 4, 4, 3, 3, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0],
-};
-const W = LV.rows[0].length, H = LV.rows.length;
+   hrow: [5, 5, 5, 5, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 3, 3, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0],
+   tiere: [], par: {2: 115, 3: 170, 4: 225, 5: 280, 6: 340},
+   bot: ["seil", "stein", "platten", "laternen", "tuer", "spaehen", "fels", "bruecke", "schluessel", "ziel"], lat: [[5, 20], [2, 18], [3, 16]]},
+  {id: "nacht", name: "Nacht im Wildschweinwald", kurz: "Tiere wittern, Zeichen und Funk", emo: "🌙", hoehle: [-9, -9], dunkel: "nacht",
+   rows: [
+    "RRRRRRRRRR", "RTZtZZtZTR", "RZZZZZZZZR", "RRRR,,RRRR", "~~~~DD~~~~", "RT..,,.TFR", "R.x.,x.x.R", "R.,x..x..R", "Rx..x,.x.R", "RT.x,,..TR",
+    "RRRRWWRRRR", "Ri..,,..jR", "R...,,...R", "Rk..,,..lR", "RRRRGGRRRR", "RT..,,..TR", "R...,,...R", "R........R", "R...,,...R", "Rp..,,..TR",
+    "RRRRqqRRRR", "R...,,..pR", "RT.M,,..TR", "R.AAAAAA.R", "RRRRRRRRRR"],
+   hrow: [4, 4, 4, 4, 3, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+   tiere: [{art: "schwein", weg: [[1, 17], [8, 17]], v: 1.5, pause: 2.4}], par: {2: 100, 3: 128, 4: 155, 5: 188, 6: 210},
+   bot: ["gitter", "fels", "zeichen", "bruecke", "ziel"]},
+  {id: "gipfel", name: "Über den Nebelgrat zum Gipfel", kurz: "Alles zusammen – im Nebel", emo: "⛰️", hoehle: [13, 19], dunkel: "nebel",
+   rows: [
+    "RRRRRRRRRR", "RRRZXZZRRR", "RRZZZZZZRR", "RRRR,,RRRR", "RRRRWWRRRR", "Ri..,,..jR", "R........R", "Rk..,p..lR", "RRRRqRRRRR", "R.x.,.x.pR",
+    "Rx..x...xR", "R..x,.x..R", "RRR,,,RRRR", "RRRGGGRRRR", "RRRCRCRRRR", "RRRCRCRRRR", "RRRCRCRRRR", "RRRCRCRRRR", "RRRCCCRRRR", "RRRRORRRRR",
+    "RT..,..TRR", "R___b____R", "R___b____R", "RT..,,..TR", "R.AAAAAA.R", "RRRRRRRRRR"],
+   hrow: [6, 6, 6, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1],
+   tiere: [{art: "steinbock", weg: [[1, 6], [8, 6]], v: 1.7, pause: 2.6}], par: {2: 112, 3: 140, 4: 170, 5: 200, 6: 220},
+   bot: ["seil", "laternen", "tuer", "fels", "gitter", "zeichen", "ziel"], lat: [[4, 18], [3, 16], [5, 15]]},
+];
+let LV = LEVELS[0], W = LV.rows[0].length, H = LV.rows.length;
 const TW = 64, TH = 32, HZ = 16;
 const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-/* ================= Zustand ================= */
-let M = [], st = null, figs = [], sel = 0, modus = "solo", now = 0, pausiert = false, effekte = [];
+/* ================= Zustand =================
+   M, K = fest (aus Level + Teamgrösse gebaut) · st, figs, effekte, now = ändert sich (geht im Handy-Modus als «Bild» ans andere Handy) */
+let M = [], K = null, st = null, figs = [], sel = 0, modus = "solo", now = 0, pausiert = false, effekte = [];
+let akteur = null;               // Figur, deretwegen gerade etwas geschieht (für Hinweise nur auf deren Handy)
+let netz = null;                 // Handy-Modus: {rolle: "wirt" | "gast", ich: Figur-Nummer, …}, siehe Teil «Zwei Handys»
 const T = (x, y) => (x >= 0 && y >= 0 && x < W && y < H) ? M[y * W + x] : null;
-const hat = (f, a) => f.ab.includes(a);
+const hat = (f, a) => f.ab.includes(a) || JEDER.includes(a);
 const wer = a => figs.find(f => hat(f, a));
 const wName = a => { const f = wer(a); return f ? f.ch.emo + " " + f.ch.name : "?"; };
 const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
 const manh = (ax, ay, bx, by) => Math.abs(ax - bx) + Math.abs(ay - by);
 function hash(x, y) { let h = x * 374761393 + y * 668265263; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967296; }
+function mische(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-function baue(ids) {
-  const k = ids.length;
-  M = []; const starts = [], ziele = [];
-  st = {k, steps: 0, zeit: 0, laeuft: false, won: false, wonT: 0, bridge: false, bridgeT: -9, stone: null, holeFilled: false,
-        barrier: false, barrierT: -9, held: null, db: false, dbT: -9, rev: new Set(), lanterns: [], key: null, gate: false, plates: [], door: null,
-        tipps: {}};
+function baueKarte(lv, k) {       // nur das Feste; auf beiden Handys gleich
+  LV = LEVELS[lv]; W = LV.rows[0].length; H = LV.rows.length;
+  M = []; K = {lv, k, starts: [], ziele: [], plates: [], tritt: [], fels: [], steine: [], door: null, tor: null, wtor: [], stone: null, key: null, moveeye: null, tiere: []};
+  const inH = y => y >= LV.hoehle[0] && y <= LV.hoehle[1];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     let c = LV.rows[y][x]; const h = LV.hrow[y];
-    if (c >= "1" && c <= "5") { if (+c <= Math.max(1, k - 1)) st.plates.push([x, y]); else c = "."; if (c !== ".") c = "P"; }
-    if (c === "S") { st.stone = [x, y]; c = ","; }
-    if (c === "K") { st.key = {x, y, by: null}; c = "."; }
-    if (c === "A") starts.push([x, y]);
-    if (c === "Z") ziele.push([x, y]);
-    if (c === "O") st.door = [x, y];
+    if (c >= "1" && c <= "5") { if (+c <= Math.max(1, k - 1)) K.plates.push([x, y]); else c = "."; if (c !== ".") c = "P"; }
+    if (c === "S") { K.stone = [x, y]; c = ","; }
+    if (c === "K") { K.key = [x, y]; c = "."; }
+    if (c === "A") K.starts.push([x, y]);
+    if (c === "Z") K.ziele.push([x, y]);
+    if (c === "O") K.door = [x, y];
+    if (c === "L") K.tor = [x, y];
+    if (c === "W") K.wtor.push([x, y]);
+    if (c === "p") K.tritt.push([x, y]);
+    if (c === "M") K.moveeye = [x, y];
+    if ("ijkl".includes(c)) K.steine["ijkl".indexOf(c)] = [x, y];
+    if (c === "G") { const g = K.fels.find(g => g.some(p => manh(p[0], p[1], x, y) === 1)); if (g) g.push([x, y]); else K.fels.push([[x, y]]); }
     const hh = c === "D" ? h + 1 : h;
-    const border = x === 0 || y === 0 ? 2.6 : (x === W - 1 || y === H - 1 ? .5 : (y >= 12 && y <= 19 ? 1.1 : 1));
+    const border = x === 0 || y === 0 ? 2.6 : (x === W - 1 || y === H - 1 ? .5 : (inH(y) ? 1.1 : 1));
     M.push({x, y, c, h: hh, rh: border, n: hash(x, y)});
   }
-  st.ziele = ziele;
-  figs = verteile(ids).map((f, i) => ({...f, i, x: starts[i][0], y: starts[i][1], fx: starts[i][0], fy: starts[i][1], path: [], then: null,
-    from: null, prog: 0, start: null, carry: false, rutsch: -9, hop: 0}));
-  sel = 0; effekte = [];
+  for (const t of LV.tiere) {
+    const L = []; let s = 0; for (let i = 1; i < t.weg.length; i++) { const l = dist(...t.weg[i - 1], ...t.weg[i]); L.push(l); s += l; }
+    K.tiere.push({...t, L, dauer: s / t.v});
+  }
+  /* ruhige Orte: weit genug von jedem Tierpfad; dorthin rennt eine erschreckte Figur zurück */
+  K.ruhig = M.map(m => K.tiere.every(t => { let d = 99; for (let q = 0; q <= 40; q++) { const p = tierOrt(t, t.dauer * q / 40); d = Math.min(d, dist(p.x, p.y, m.x, m.y)); } return d > 2.7; }));
+}
+function baue(lv, ids) {
+  const k = ids.length;
+  baueKarte(lv, k);
+  const z = mische([0, 1, 2, 3]);
+  st = {lv, k, steps: 0, zeit: 0, laeuft: false, won: false, wonT: 0, schreck: 0, rutsche: 0, bridge: false, bridgeT: -9, stone: K.stone, holeFilled: false,
+        barrier: false, barrierT: -9, held: null, db: false, dbT: -9, rev: {}, lanterns: [], key: K.key ? {x: K.key[0], y: K.key[1], by: null} : null, gate: false,
+        fels: K.fels.map(() => ({weg: false, t: -9, d: {}})), zeichen: z, code: mische([0, 1, 2, 3]).slice(0, 3), eing: 0, falschT: -9, runen: false, runenT: -9, waermeT: -99};
+  figs = verteile(ids).map((f, i) => ({...f, i, x: K.starts[i][0], y: K.starts[i][1], fx: K.starts[i][0], fy: K.starts[i][1], path: [], then: null,
+    prog: 0, start: null, sicher: K.starts[i].slice(), carry: false, halt: false, rutsch: -9, hop: -9, blink: -9, warnT: -9, ox: 0, oy: 0}));
+  sel = netz ? netz.ich : 0; effekte = []; akteur = null;
 }
 
-/* ================= Regeln ================= */
-function lit(x, y) {
-  for (const f of figs) if (hat(f, "licht") && dist(f.fx, f.fy, x, y) <= 2.3) return true;
-  for (const l of st.lanterns) if (dist(l[0], l[1], x, y) <= 2.3) return true;
-  return false;
+/* ================= Tiere ================= */
+function tierOrt(t, zeit) {       // Ort nach «zeit» Sekunden Weg ab dem Anfang (0 … dauer)
+  let s = Math.max(0, Math.min(t.dauer, zeit)) * t.v, i = 0;
+  while (i < t.L.length - 1 && s > t.L[i]) { s -= t.L[i]; i++; }
+  const u = t.L[i] ? Math.min(1, s / t.L[i]) : 0, a = t.weg[i], b = t.weg[i + 1];
+  return {x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, dx: b[0] - a[0], dy: b[1] - a[1]};
 }
+function tierJetzt(t, wann) {     // hin, warten, zurück, warten … – nur aus der Uhr gerechnet, darum auf beiden Handys gleich
+  const w = wann === undefined ? now : wann, ganz = 2 * (t.dauer + t.pause); let q = ((w % ganz) + ganz) % ganz;
+  if (q < t.pause) return {...tierOrt(t, 0), ruht: true};
+  q -= t.pause; if (q < t.dauer) return {...tierOrt(t, q), ruht: false};
+  q -= t.dauer; if (q < t.pause) { const o = tierOrt(t, t.dauer); return {...o, dx: -o.dx, dy: -o.dy, ruht: true}; }
+  const o = tierOrt(t, t.dauer - (q - t.pause)); return {...o, dx: -o.dx, dy: -o.dy, ruht: false};
+}
+const MERKT = 2.1, NAHE = 3.4;    // so nah bemerkt ein Tier eine Bewegung / so nah knackt es im Gebüsch
+function tierePruefen(f) {
+  if (!f.path.length || now - f.rutsch < 1) return;
+  for (const t of K.tiere) {
+    const p = tierJetzt(t), d = dist(p.x, p.y, f.fx, f.fy);
+    if (d <= MERKT) {
+      st.schreck++; effekte.push({k: "staub", t: now, d: .8, x: f.x, y: f.y});
+      f.x = f.fx = f.sicher[0]; f.y = f.fy = f.sicher[1]; f.path = []; f.prog = 0; f.then = null; f.rutsch = now; f.start = f.sicher.slice(); loslassen(f);
+      melde((t.art === "schwein" ? "🐗 Grunz! Das Wildschwein" : "🐐 Pfiff! Der Steinbock") + " hat " + f.ch.emo + " " + f.ch.name + " bemerkt – zurück in Sicherheit. Wer still steht, wird nicht bemerkt."); return;
+    }
+    if (d <= NAHE && now - f.warnT > 3) { f.warnT = now; toast("❗ Es knackt ganz nah … ✋ Still stehen!"); }
+  }
+}
+
+/* ================= Wer sieht was? =================
+   Allein: was die gewählte Figur sieht. Zwei Handys: was die eigene Figur sieht. Zusammen an einem Gerät: alles. */
+const seher = () => modus === "multi" ? figs : [figs[sel]].filter(Boolean);
+const siehtFallen = (x, y) => seher().some(f => f.ab.includes("spaehen") && dist(f.fx, f.fy, x, y) <= 4.6);
+const siehtTiere = p => seher().some(f => f.ab.includes("eng") || f.ab.includes("funk") && now < st.waermeT || dist(f.fx, f.fy, p.x, p.y) <= 1.6) || lampeAuf(p.x, p.y);
+const siehtCode = () => K.wtor.length && !st.runen && seher().some(f => f.ab.includes("funk") && dist(f.fx, f.fy, K.wtor[0][0], K.wtor[0][1]) <= 7.5);
+const siehtZeichen = () => modus === "multi" || seher().some(f => !f.ab.includes("funk"));
+function lampeAuf(x, y) { return figs.some(f => f.ab.includes("licht") && dist(f.fx, f.fy, x, y) <= 2.3) || st.lanterns.some(l => dist(l[0], l[1], x, y) <= 2.3); }
+
+/* ================= Regeln ================= */
+const lit = lampeAuf;
 function stoneAt(x, y) { return st.stone && st.stone[0] === x && st.stone[1] === y; }
+const felsNr = (x, y) => K.fels.findIndex(g => g.some(p => p[0] === x && p[1] === y));
+const gitterOffen = () => figs.some(f => T(f.x, f.y).c === "p");
 function offen(t) {             // die Kachel an sich (ohne Figur-Sonderrechte)
   switch (t.c) {
-    case ".": case ",": case "A": case "Z": case "P": case "K": case "H0": return true;
-    case "x": return !st.rev.has(t.y * W + t.x);
-    case "?": return st.rev.has(t.y * W + t.x);
+    case ".": case ",": case "A": case "Z": case "P": case "K": case "p": return true;
+    case "x": return !st.rev[t.y * W + t.x];
+    case "?": return !!st.rev[t.y * W + t.x];
     case "b": return st.bridge;
     case "D": return st.db;
     case "o": return st.holeFilled;
     case "B": return st.barrier;
     case "L": return st.gate;
     case "O": return st.held !== null;
+    case "G": return st.fels[felsNr(t.x, t.y)].weg;
+    case "W": return st.runen;
+    case "q": return gitterOffen();
     default: return false;
   }
 }
 function geht(f, x, y) {
   const t = T(x, y); if (!t) return false;
   if (stoneAt(x, y)) return false;
-  if (t.c === "C") return hat(f, "licht") || lit(x, y);
-  if (t.c === "N") return hat(f, "eng");
+  if (t.c === "C") return f.ab.includes("licht") || lit(x, y);
+  if (t.c === "N") return f.ab.includes("eng");
+  if (t.c === "x" && f.ab.includes("spaehen")) return false;       // sie sieht die Falle und tritt nicht hinein
   return offen(t);
 }
 function schritt(f, ax, ay, bx, by) { return geht(f, bx, by) && Math.abs(T(ax, ay).h - T(bx, by).h) <= 1; }
@@ -283,26 +416,31 @@ function warum(f, x, y) {       // kurzer Hinweis, wenn eine Figur nicht dorthin
   switch (t.c) {
     case "_": case "b": return st.bridge ? "Zu breit." : "Eine Kluft! Bei den Pfosten kann " + wName("seil") + " ein Seil spannen (lange drücken).";
     case "o": return "Ein Loch – ein Stein könnte es füllen.";
-    case "B": return "Die Schranke öffnet sich, wenn alle " + st.plates.length + " Druckplatten gleichzeitig besetzt sind.";
+    case "B": return "Die Schranke öffnet sich, wenn " + (K.plates.length > 1 ? "alle " + K.plates.length + " Druckplatten gleichzeitig besetzt sind." : "jemand auf der Druckplatte steht.");
     case "O": return "Schwere Tür. Lange drücken: " + wName("kraft") + " hält sie auf.";
-    case "C": return "Zu dunkel! " + wName("licht") + " muss leuchten oder eine Laterne abstellen.";
+    case "C": return "Zu dunkel! " + wName("licht") + " muss ganz in der Nähe leuchten oder eine Laterne abstellen.";
     case "s": case "?": return "Zu steil. Lange drücken: " + wName("spaehen") + " sucht hier einen Weg.";
+    case "x": return st.rev[t.y * W + t.x] || f.ab.includes("spaehen") ? "Loses Geröll – da rutscht man ab." : "Kein Weg dorthin.";
     case "~": case "D": return st.db ? "Wasser." : "Die Zugbrücke ist oben. " + wName("funk") + ": lange auf den Funkschalter drücken.";
     case "F": return "Funkschalter: " + wName("funk") + " schaltet ihn von weitem (lange drücken).";
     case "N": return "Zu eng – nur " + wName("eng") + " passt durch.";
     case "L": return "Abgeschlossen. " + wName("eng") + " holt den Schlüssel.";
+    case "q": return "Das Gitter ist nur offen, solange jemand auf einer Trittplatte 👣 steht.";
+    case "W": return "Das Tor will 3 Zeichen in der richtigen Reihenfolge. " + wName("funk") + " hört sie – wer sonst sieht, welcher Stein welcher ist?";
+    case "M": return "MoveEye hält Wache. Lange drücken: " + wName("funk") + " holt sein Wärmebild.";
+    case "X": return "Das Gipfelkreuz!";
     case "R": case "T": case "f": case "H": case "t": return "Da geht es nicht durch.";
   }
   return "Kein Weg dorthin.";
 }
-function bfs(f, ziel) {          // ziel(x,y) -> true; kürzester Weg (4 Richtungen) als Liste ohne Start
+function bfs(f, ziel, zusatz) {          // ziel(x,y) -> true; kürzester Weg (4 Richtungen) als Liste ohne Start
   const sx = f.x, sy = f.y; if (ziel(sx, sy)) return [];
   const prev = new Map(), q = [[sx, sy]]; prev.set(sy * W + sx, -1);
   while (q.length) {
     const [x, y] = q.shift();
     for (const [dx, dy] of D4) {
       const nx = x + dx, ny = y + dy, id = ny * W + nx;
-      if (prev.has(id) || !T(nx, ny) || !schritt(f, x, y, nx, ny)) continue;
+      if (prev.has(id) || !T(nx, ny) || !schritt(f, x, y, nx, ny) || zusatz && !zusatz(nx, ny)) continue;
       prev.set(id, y * W + x);
       if (ziel(nx, ny)) { const p = []; let c = id; while (c !== sy * W + sx) { p.unshift([c % W, (c / W) | 0]); c = prev.get(c); } return p; }
       q.push([nx, ny]);
@@ -312,13 +450,20 @@ function bfs(f, ziel) {          // ziel(x,y) -> true; kürzester Weg (4 Richtun
 }
 function geh(f, x, y, then) {
   const p = bfs(f, (a, b) => a === x && b === y);
-  if (!p) { toast(warum(f, x, y)); return false; }
+  if (!p) { toast(warum(f, x, y) || "Kein Weg dorthin."); return false; }
   setzePfad(f, p, then); return true;
 }
-function setzePfad(f, p, then) { f.path = p; f.then = then || null; f.start = [f.x, f.y]; st.laeuft = true; }
+function setzePfad(f, p, then) {
+  if (f.prog > 0 && f.path.length && !(p.length && p[0][0] === f.path[0][0] && p[0][1] === f.path[0][1])) { f.prog = 0; f.fx = f.x; f.fy = f.y; }
+  f.path = p; f.then = then || null; f.start = [f.x, f.y]; st.laeuft = true; if (p.length) loslassen(f);
+}
+function stopp(f) { f.then = null; f.path = f.prog > 0 && f.path.length ? [f.path[0]] : []; }
+function loslassen(f) { for (const g of st.fels) delete g.d[f.i]; }
 
-/* Fähigkeiten: welche passt zu dieser Stelle? -> {ab, spots(x,y), tun()} */
-function aktion(x, y, nurAb) {
+/* Fähigkeiten: welche passt zu dieser Stelle? -> {ab, spot(x,y), tun()} */
+const endeVon = g => g.path.length ? g.path[g.path.length - 1] : [g.x, g.y];
+const besetzt = (f, a, b) => figs.some(g => { if (g === f) return false; const e = endeVon(g); return e[0] === a && e[1] === b; });
+function aktion(f, x, y, nurAb) {
   const t = T(x, y); if (!t) return null;
   const A = [];
   if ((t.c === "b" || t.c === "_") && !st.bridge) {
@@ -329,15 +474,17 @@ function aktion(x, y, nurAb) {
   if (t.c === "O") A.push({ab: "kraft", spot: (a, b) => manh(a, b, x, y) === 1, tun: f => halten(f)});
   if (t.c === "C") A.push({ab: "licht", spot: (a, b) => dist(a, b, x, y) <= 1.5, tun: f => laterne(f, x, y)});
   if (t.c === "F") A.push({ab: "funk", spot: (a, b) => dist(a, b, x, y) <= 6.5, tun: f => funk(f, x, y)});
-  if (st.key && !st.key.by && st.key.x === x && st.key.y === y) A.push({ab: "eng", spot: (a, b) => a === x && b === y, tun: () => {}});
+  if (t.c === "M") A.push({ab: "funk", spot: (a, b) => dist(a, b, x, y) <= 9, tun: f => waermebild(f, x, y)});
+  if (t.c === "G" && !st.fels[felsNr(x, y)].weg) { const n = felsNr(x, y); A.push({ab: "zusammen", spot: (a, b) => K.fels[n].some(p => manh(a, b, p[0], p[1]) === 1) && !besetzt(f, a, b), tun: f => druecken(f, n)}); }
+  if ("ijkl".includes(t.c)) A.push({ab: "hand", spot: (a, b) => manh(a, b, x, y) === 1, tun: f => zeichenstein(f, "ijkl".indexOf(t.c), x, y)});
+  if (st.key && st.key.by === null && st.key.x === x && st.key.y === y) A.push({ab: "eng", spot: (a, b) => a === x && b === y, tun: () => {}});
   if (t.c === "L" && !st.gate) A.push({ab: "eng", spot: (a, b) => manh(a, b, x, y) === 1, tun: f => aufschliessen(f)});
   if (t.c === "N") A.push({ab: "eng", spot: (a, b) => a === x && b === y, tun: () => {}});
   A.push({ab: "spaehen", spot: (a, b) => manh(a, b, x, y) <= 2, tun: f => spaehen(f, x, y), weich: true});
-  const r = nurAb ? A.filter(a => a.ab === nurAb) : A;
-  return r;
+  return nurAb ? A.filter(a => a.ab === nurAb) : A;
 }
 function faehigkeit(f, x, y, nurAb) {
-  const L = aktion(x, y, nurAb) || [];
+  const L = aktion(f, x, y, nurAb) || [];
   if (nurAb && !L.length) { toast("Hier gibt es nichts für " + AB[nurAb].emo + " " + AB[nurAb].name + "."); return false; }
   const hart = L.filter(a => !a.weich);
   let a = L.find(a => hat(f, a.ab) && (!a.weich || !hart.length || nurAb));
@@ -348,42 +495,65 @@ function faehigkeit(f, x, y, nurAb) {
     return false;
   }
   const p = bfs(f, a.spot);
-  if (!p) { toast(warum(f, x, y) || "Kein Weg dorthin."); return false; }
-  if (!p.length) { hop(f); a.tun(f); zaehle(); return true; }
+  if (!p) { toast(a.ab === "zusammen" ? "Hier hat es keinen freien Platz zum Drücken." : (warum(f, x, y) || "Kein Weg dorthin.")); return false; }
+  if (!p.length && !f.path.length) { hop(f); a.tun(f); zaehle(); return true; }
   setzePfad(f, p, () => a.tun(f)); return true;
 }
 function seil(f) {
   if (st.bridge) return;
-  st.bridge = true; st.bridgeT = now; zaehle();
+  st.bridge = true; st.bridgeT = now;
   const b = M.filter(m => m.c === "b");
   effekte.push({k: "seil", t: now, d: 1.3, ax: f.x, ay: f.y, bx: b[0].x, by: b[0].y - 1});
-  toast("🪢 Seil gespannt – eine Brücke für alle!");
+  melde("🪢 Seil gespannt – eine Brücke für alle!");
 }
 function schieben(f, x, y) {
   const dx = x - f.x, dy = y - f.y, d = T(x + dx, y + dy);
-  if (!d) return;
+  if (!d || !stoneAt(x, y)) return;
   hop(f);
-  if (d.c === "o" && !st.holeFilled) { st.stone = null; st.holeFilled = true; effekte.push({k: "staub", t: now, d: .8, x: d.x, y: d.y}); toast("💪 Rumms! Der Stein füllt das Loch."); }
+  if (d.c === "o" && !st.holeFilled) { st.stone = null; st.holeFilled = true; effekte.push({k: "staub", t: now, d: .8, x: d.x, y: d.y}); melde("💪 Rumms! Der Stein füllt das Loch."); }
   else { st.stone = [x + dx, y + dy]; effekte.push({k: "staub", t: now, d: .6, x: x + dx, y: y + dy}); }
 }
-function halten(f) { st.held = f.i; f.halt = true; toast("💪 " + f.ch.name + " hält die Tür auf. Alle durch – dann nachkommen!"); }
+/* Zwei drücken im selben Moment. Zwei Handys / ein Gerät zusammen: innert FENSTER Sekunden. Allein: die erste Figur bleibt bereit stehen. */
+const FENSTER = 2;
+function druecken(f, n) {
+  const g = st.fels[n]; if (g.weg) return;
+  hop(f); g.d[f.i] = now;
+  const gut = Object.keys(g.d).filter(i => modus === "solo" || now - g.d[i] <= FENSTER);
+  if (gut.length >= 2) {
+    g.weg = true; g.t = now; g.d = {}; for (const p of K.fels[n]) effekte.push({k: "staub", t: now, d: 1, x: p[0], y: p[1]});
+    melde("🤝 Zusammen geschafft! Der Felsblock ist weg."); return;
+  }
+  if (modus === "solo") melde("🤝 " + f.ch.name + " ist bereit. Jetzt die zweite Figur zum Felsblock schicken.");
+  else melde("🤝 " + f.ch.name + " drückt – JETZT der andere!");
+}
+function zeichenstein(f, n, x, y) {
+  if (st.runen) return;
+  hop(f); const z = st.zeichen[n]; effekte.push({k: "glanz", t: now, d: .8, x, y});
+  if (st.code[st.eing] === z) {
+    st.eing++;
+    if (st.eing === st.code.length) { st.runen = true; st.runenT = now; melde("✨ Alle Zeichen stimmen – das Tor öffnet sich!"); }
+    else melde("✅ Richtig! Noch " + (st.code.length - st.eing) + ".");
+  } else { st.eing = 0; st.falschT = now; melde("❌ Falsches Zeichen – wieder von vorne."); }
+}
+function waermebild(f, x, y) { st.waermeT = now + 15; effekte.push({k: "funk", t: now, d: 1.1, ax: f.x, ay: f.y, x, y}); toast("🌡️ MoveEye schickt dir 15 Sekunden sein Wärmebild: Du siehst die Tiere!"); }
+function halten(f) { st.held = f.i; f.halt = true; melde("💪 " + f.ch.name + " hält die Tür auf. Alle durch – dann nachkommen!"); }
 function laterne(f, x, y) {
   if (st.lanterns.some(l => l[0] === x && l[1] === y)) return;
   if (st.lanterns.length >= 3) st.lanterns.shift();
   st.lanterns.push([x, y]); effekte.push({k: "glanz", t: now, d: .8, x, y});
-  toast("🏮 Laterne abgestellt (" + st.lanterns.length + "/3).");
+  melde("🏮 Laterne abgestellt (" + st.lanterns.length + "/3).");
 }
-function spaehen(f, x, y) {
+function spaehen(f, x, y) {       // verborgene Wege werden für alle sichtbar; Fallen sieht nur, wer 🔭 hat (darum: reden!)
   let n = 0;
-  for (const m of M) if ((m.c === "?" || m.c === "x") && dist(m.x, m.y, x, y) <= 3.1 && !st.rev.has(m.y * W + m.x)) { st.rev.add(m.y * W + m.x); n++; m.revT = now; }
+  for (const m of M) if (m.c === "?" && dist(m.x, m.y, x, y) <= 3.1 && !st.rev[m.y * W + m.x]) { st.rev[m.y * W + m.x] = now || .001; n++; }
   effekte.push({k: "ring", t: now, d: 1, x, y});
-  toast(n ? "🔭 Entdeckt: " + n + (n === 1 ? " verborgene Stelle." : " verborgene Stellen.") : "🔭 Hier ist nichts Verborgenes.");
+  if (n) melde("🔭 Entdeckt: ein verborgener Weg!"); else toast("🔭 Hier ist kein verborgener Weg.");
 }
-function funk(f, x, y) { st.db = !st.db; st.dbT = now; effekte.push({k: "funk", t: now, d: 1.1, ax: f.x, ay: f.y, x, y}); toast(st.db ? "📻 Klick! Die Zugbrücke senkt sich." : "📻 Die Zugbrücke geht wieder hoch."); }
+function funk(f, x, y) { st.db = !st.db; st.dbT = now; effekte.push({k: "funk", t: now, d: 1.1, ax: f.x, ay: f.y, x, y}); melde(st.db ? "📻 Klick! Die Zugbrücke senkt sich." : "📻 Die Zugbrücke geht wieder hoch."); }
 function aufschliessen(f) {
   if (st.gate) return;
   if (!f.carry) { toast("Zuerst den Schlüssel holen – er liegt hinter der engen Spalte."); return; }
-  f.carry = false; st.key.by = "tor"; st.gate = true; effekte.push({k: "glanz", t: now, d: 1, x: 4, y: 3}); toast("🔑 Das Tor ist offen – auf zur Hütte!");
+  f.carry = false; st.key.by = "tor"; st.gate = true; effekte.push({k: "glanz", t: now, d: 1, x: K.tor[0], y: K.tor[1]}); melde("🔑 Das Tor ist offen – auf zur Hütte!");
 }
 function hop(f) { f.hop = now; }
 function blink(f) { f.blink = now; }
@@ -391,66 +561,59 @@ function blink(f) { f.blink = now; }
 function ankunft(f) {           // nach jedem Schritt
   st.steps++;
   const t = T(f.x, f.y);
-  if (t.c === "x" && !st.rev.has(t.y * W + t.x)) {      // Falle: loses Geröll, zurück zum Anfang dieses Wegs
-    st.rev.add(t.y * W + t.x); t.revT = now;
+  if (t.c === "x" && !st.rev[t.y * W + t.x]) {      // Falle: loses Geröll, zurück zum Anfang dieses Wegs
+    st.rev[t.y * W + t.x] = now || .001; st.rutsche++;
     const [sx, sy] = f.start || [f.x, f.y];
     f.x = sx; f.y = sy; f.fx = sx; f.fy = sy; f.path = []; f.then = null; f.rutsch = now;
-    toast("Rutsch! Loses Geröll – " + wName("spaehen") + " hätte es gesehen.");
+    melde("Rutsch! Loses Geröll – " + wName("spaehen") + " sieht solche Stellen. Redet miteinander!");
   }
-  if (st.key && !st.key.by && st.key.x === f.x && st.key.y === f.y && hat(f, "eng")) { st.key.by = f.i; f.carry = true; toast("🔑 Schlüssel geholt! Jetzt zum Tor."); }
-  if (f.carry && st.gate === false && manh(f.x, f.y, 4, 3) === 1) aufschliessen(f);
-  if (st.held === f.i && st.door && manh(f.x, f.y, st.door[0], st.door[1]) > 1) { st.held = null; f.halt = false; toast("Die schwere Tür fällt zu."); }
-  if (!st.barrier && st.plates.every(p => figs.some(g => g.x === p[0] && g.y === p[1]))) { st.barrier = true; st.barrierT = now; toast("✅ Alle Platten gedrückt – die Schranke bleibt offen!"); }
-  zaehle();
+  if (K.ruhig[f.y * W + f.x]) f.sicher = [f.x, f.y];
+  if (st.key && st.key.by === null && st.key.x === f.x && st.key.y === f.y && f.ab.includes("eng")) { st.key.by = f.i; f.carry = true; melde("🔑 Schlüssel geholt! Jetzt zum Tor."); }
+  if (f.carry && st.gate === false && manh(f.x, f.y, K.tor[0], K.tor[1]) === 1) aufschliessen(f);
+  if (st.held === f.i && K.door && manh(f.x, f.y, K.door[0], K.door[1]) > 1) { st.held = null; f.halt = false; melde("Die schwere Tür fällt zu."); }
+  if (!st.barrier && K.plates.length && K.plates.every(p => figs.some(g => g.x === p[0] && g.y === p[1]))) { st.barrier = true; st.barrierT = now; melde("✅ " + (K.plates.length > 1 ? "Alle Platten gedrückt" : "Platte gedrückt") + " – die Schranke bleibt offen!"); }
 }
-function zaehle() {
-  const n = figs.filter(f => T(f.x, f.y).c === "Z").length;
-  $("#sZiel").textContent = n + "/" + figs.length;
-  for (const f of figs) if (f.chip) f.chip.classList.toggle("ziel", T(f.x, f.y).c === "Z");
-  if (!st.won && n === figs.length && figs.every(f => !f.path.length)) gewonnen();
-}
+function imZiel() { return figs.filter(f => T(f.x, f.y).c === "Z").length; }
+function zaehle() { if (!st.won && imZiel() === figs.length && figs.every(f => !f.path.length)) { st.won = true; st.wonT = now; } }
 
 /* ================= Ablauf ================= */
 const SPEED = 4.2;              // Kacheln pro Sekunde
+function bewege(f, dt, regeln) {
+  if (!f.path.length) return;
+  const [nx, ny] = f.path[0];
+  if (regeln && f.prog === 0 && !schritt(f, f.x, f.y, nx, ny)) { f.path = []; f.then = null; toast(warum(f, nx, ny)); return; }
+  f.prog += dt * SPEED;
+  if (f.prog >= 1) {
+    f.prog = 0; f.x = nx; f.y = ny; f.fx = nx; f.fy = ny; f.path.shift();
+    if (regeln) { ankunft(f); if (!f.path.length && f.then) { const t = f.then; f.then = null; t(); } zaehle(); }
+  } else { f.fx = f.x + (nx - f.x) * f.prog; f.fy = f.y + (ny - f.y) * f.prog; }
+  if (regeln) tierePruefen(f);
+}
 function update(dt) {
   now += dt;
+  const regeln = !(netz && netz.rolle === "gast");      // das Handy, das den Raum eröffnet hat, rechnet; das andere zeigt
   if (st.laeuft && !st.won) st.zeit += dt;
-  for (const f of figs) {
-    if (!f.path.length) continue;
-    const [nx, ny] = f.path[0];
-    if (f.prog === 0 && !schritt(f, f.x, f.y, nx, ny)) {
-      f.path = []; f.then = null; toast(warum(f, nx, ny)); continue;
-    }
-    f.prog += dt * SPEED;
-    if (f.prog >= 1) {
-      f.prog = 0; f.x = nx; f.y = ny; f.fx = nx; f.fy = ny; f.path.shift();
-      ankunft(f);
-      if (!f.path.length && f.then) { const t = f.then; f.then = null; t(); zaehle(); }
-    } else { f.fx = f.x + (nx - f.x) * f.prog; f.fy = f.y + (ny - f.y) * f.prog; }
-  }
+  if (!st.won) for (const f of figs) { akteur = f.i; bewege(f, dt, regeln); }
+  akteur = null;
+  if (regeln && modus !== "solo") for (const g of st.fels) for (const i of Object.keys(g.d)) if (now - g.d[i] > FENSTER) { delete g.d[i]; if (!g.weg) melde("⏱ Zu spät – zählt auf drei und drückt zusammen!"); }
   effekte = effekte.filter(e => now - e.t < e.d);
+  for (const f of figs) { const q = Math.pow(.0008, dt); f.ox *= q; f.oy *= q; }
 }
-function gewonnen() {
-  st.won = true; st.wonT = now;
-  const k = st.k, parS = PAR_SCHRITTE[k] || 99, parZ = 90 + 45 * k;
-  const s1 = st.steps <= parS, s2 = st.zeit <= parZ;
-  const sterne = 1 + (s1 ? 1 : 0) + (s2 ? 1 : 0);
-  let best = null;
-  try { best = JSON.parse(localStorage.getItem("gipfel-best") || "{}"); } catch (e) { best = {}; }
-  const key = "probe-" + k, alt = best && best[key];
-  const neu = !alt || sterne > alt.s || sterne === alt.s && st.steps < alt.n;
-  if (neu) { best = best || {}; best[key] = {s: sterne, n: st.steps, z: Math.round(st.zeit)}; try { localStorage.setItem("gipfel-best", JSON.stringify(best)); } catch (e) {} }
-  $("#tipp").hidden = true; const e = $("#ende"); e.hidden = false;
-  e.innerHTML = '<div class="karte"><h3>Alle im Ziel! 🎉</h3><div class="sterne">' + [0, 1, 2].map(i => '<i class="' + (i < sterne ? "an" : "") + '">★</i>').join("") +
-    '</div><div style="font-size:14px;color:var(--mut)">' + figs.map(f => f.ch.emo).join(" ") + " – zusammen bei der Hütte</div>" +
-    '<div class="zz"><div>👣 Schritte<b>' + st.steps + '</b><small>' + (s1 ? "★ " : "") + "Ziel ≤ " + parS + '</small></div><div>⏱ Zeit<b>' + mmss(st.zeit) + '</b><small>' + (s2 ? "★ " : "") + "Ziel ≤ " + mmss(parZ) + "</small></div></div>" +
-    (neu && alt ? '<div style="margin:-4px 0 10px;color:var(--ok);font-weight:700">Neuer Bestwert!</div>' : (alt && !neu ? '<div style="margin:-4px 0 10px;color:var(--mut);font-size:13px">Bestwert: ' + "★".repeat(alt.s) + " · " + alt.n + " Schritte</div>" : "")) +
-    '<div class="kn"><button id="eNochmals" class="h">Nochmals</button><button id="eTitel">Andere Figuren</button></div></div>';
-  $("#eNochmals").onclick = () => starte(ids0, modus);
-  $("#eTitel").onclick = zumTitel;
-  kamZiel = true;
+/* Ein Befehl eines Spielers: {a: "geh" | "faeh" | "stopp", i: Figur, x, y, ab}. Allein direkt, sonst rechnet ihn das Wirt-Handy. */
+function fuehreAus(b) {
+  const f = figs[b.i]; if (!f || !st || st.won) return;
+  akteur = b.i;
+  if (b.a === "stopp") stopp(f);
+  else if (T(b.x, b.y)) {
+    const c = T(b.x, b.y).c;
+    if (b.a === "faeh") faehigkeit(f, b.x, b.y, AB[b.ab] ? b.ab : undefined);
+    else if (geht(f, b.x, b.y)) geh(f, b.x, b.y);
+    else if ("ijkl".includes(c) || c === "G") faehigkeit(f, b.x, b.y);        // dafür braucht es keine besondere Fähigkeit: Antippen genügt
+    else toast(warum(f, b.x, b.y));
+  }
+  akteur = null;
 }
-const PAR_SCHRITTE = {2: 110, 3: 160, 4: 215, 5: 265, 6: 320};   // Test-Spieler (GT.bot): 95 / 139 / 187 / 231 / 280 Schritte, dazu rund 15 % Luft
+function tu(b) { if (netz && netz.rolle === "gast") netz.befehl(b); else fuehreAus(b); }
 const mmss = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 
 /* ================= Zeichnen ================= */
@@ -465,7 +628,7 @@ function fitZoom() {
   const xs = [iso(0, H - 1, 0)[0] - TW / 2, iso(W - 1, 0, 0)[0] + TW / 2], ys = [iso(0, 0, 6)[1] - 30, iso(W - 1, H - 1, 0)[1] + 40];
   return {z: Math.min(cw / (xs[1] - xs[0]), chh / (ys[1] - ys[0])), x: (xs[0] + xs[1]) / 2, y: (ys[0] + ys[1]) / 2};
 }
-function figPos(f) { const t = T(Math.round(f.fx), Math.round(f.fy)); const a = T(f.x, f.y), b = f.path.length ? T(f.path[0][0], f.path[0][1]) : a; const h = a.h + (b.h - a.h) * f.prog; return iso(f.fx, f.fy, tileTop(t, h)); }
+function figPos(f) { const t = T(Math.round(f.fx), Math.round(f.fy)); const a = T(f.x, f.y), b = f.path.length ? T(f.path[0][0], f.path[0][1]) : a; const h = a.h + (b.h - a.h) * f.prog; const p = iso(f.fx, f.fy, tileTop(t, h)), o = iso(f.ox, f.oy, 0); return [p[0] + o[0], p[1] + o[1]]; }
 function tileTop(t, h) { h = h === undefined ? t.h : h; if (t.c === "b") return h - .15; if (t.c === "D") return h - .1; if (t.c === "o" && st.holeFilled) return h; return h; }
 function shade(hex, f) {
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -488,7 +651,7 @@ function zeichneKachel(t) {
   let X, Y;
   switch (c) {
     case "R": {
-      const cave = t.y >= 11 && t.y <= 19 && t.x > 0 && t.x < W - 1, rand = t.x === 0 || t.y === 0;
+      const cave = t.y >= LV.hoehle[0] - 1 && t.y <= LV.hoehle[1] && t.x > 0 && t.x < W - 1, rand = t.x === 0 || t.y === 0;
       if (!cave && !rand) {            // Fels im Gelände: Wiese mit Felsbrocken oder Tannen (nicht begehbar)
         [X, Y] = block(t.x, t.y, h, -1.4, grasFarbe(t), "#7a5636", "#5f4129");
         if (t.n < .55) { brocken(X - 8, Y + 2, 15 + t.n * 8); brocken(X + 10, Y - 3, 10 + t.n * 6); } else { baum(X - 9, Y - 3, t.n); baum(X + 9, Y + 4, 1 - t.n); }
@@ -521,10 +684,10 @@ function zeichneKachel(t) {
       return;
     }
     case "s": case "?": {
-      const offenW = c === "?" && st.rev.has(t.y * W + t.x);
+      const offenW = c === "?" && st.rev[t.y * W + t.x];
       if (offenW) {
         [X, Y] = block(t.x, t.y, h, -1.4, "#d6bf8c", "#8c7a5a", "#6f6047");
-        if (now - (t.revT || -9) < 2.5) { cx.fillStyle = "rgba(255,240,170," + (.6 * (1 - (now - t.revT) / 2.5)) + ")"; diamond(X, Y, 1); cx.fill(); }
+        if (now - (revT(t) || -9) < 2.5) { cx.fillStyle = "rgba(255,240,170," + (.6 * (1 - (now - revT(t)) / 2.5)) + ")"; diamond(X, Y, 1); cx.fill(); }
         cx.fillStyle = "#a88f5e"; for (let i = 0; i < 3; i++) { cx.beginPath(); cx.ellipse(X - 10 + i * 10, Y - 2 + (i % 2) * 5, 3, 1.8, 0, 0, 7); cx.fill(); }
       } else {
         [X, Y] = block(t.x, t.y, h + .35, -1.4, "#a9a59b", "#77736b", "#5f5c56");
@@ -541,7 +704,10 @@ function zeichneKachel(t) {
     }
   }
   // Böden
-  if (c === "," || c === "B" || c === "O" || c === "o") {
+  if (c === "G" || c === "W") {
+    [X, Y] = block(t.x, t.y, h, -1.4, shade("#d4bd8a", (t.n - .5) * .1), "#8c7550", "#6f5c3f");
+    if (c === "G") felsblock(t, X, Y); else zeichentor(t, X, Y);
+  } else if (c === "," || c === "B" || c === "O" || c === "o" || c === "q") {
     [X, Y] = block(t.x, t.y, h, -1.4, shade("#d4bd8a", (t.n - .5) * .1), "#8c7550", "#6f5c3f");
     cx.fillStyle = "rgba(120,100,70,.35)"; for (let i = 0; i < 3; i++) cx.fillRect(X - 12 + hash(i, t.x) * 24, Y - 5 + hash(t.y, i) * 10, 3, 2);
   } else if (c === "P") {
@@ -554,7 +720,7 @@ function zeichneKachel(t) {
   switch (c) {
     case "T": baum(X, Y, t.n); break;
     case "t": zelt(X, Y); break;
-    case "H": if (t.x === 5) huette(X - TW / 4, Y - TH / 4); break;
+    case "H": if (T(t.x + 1, t.y).c !== "H") huette(X - TW / 4, Y - TH / 4); break;
     case "f": zaun(X, Y); break;
     case "L": tor(X, Y); break;
     case "F": schalter(X, Y); break;
@@ -562,7 +728,12 @@ function zeichneKachel(t) {
     case "B": schranke(X, Y); break;
     case "O": tuer(X, Y); break;
     case "o": loch(X, Y); break;
-    case "x": if (st.rev.has(t.y * W + t.x)) falle(X, Y, t); break;
+    case "x": if (st.rev[t.y * W + t.x]) falle(X, Y, t); break;
+    case "p": trittplatte(t, X, Y); break;
+    case "q": gitter(t, X, Y); break;
+    case "M": moveeye(X, Y); break;
+    case "X": kreuz(X, Y); break;
+    case "i": case "j": case "k": case "l": zeichensteinZ(X, Y, "ijkl".indexOf(c)); break;
   }
 }
 function brocken(X, Y, r) {
@@ -640,7 +811,7 @@ function platte(t, X, Y) {
   cx.fillStyle = besetzt ? "#7fd18b" : "#b9b4a8"; diamond(X, Y, .62); cx.fill();
   cx.strokeStyle = besetzt ? "#2f7a40" : "#77736b"; cx.lineWidth = 2; diamond(X, Y, .62); cx.stroke();
   cx.fillStyle = besetzt ? "#1f5a2c" : "#5d5a54"; cx.font = "bold 13px system-ui,sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
-  cx.fillText(String(st.plates.findIndex(p => p[0] === t.x && p[1] === t.y) + 1), X, Y + 1);
+  cx.fillText(String(K.plates.findIndex(p => p[0] === t.x && p[1] === t.y) + 1), X, Y + 1);
 }
 function schranke(X, Y) {
   cx.fillStyle = "#444"; cx.fillRect(X - 22, Y - 22, 5, 22); cx.fillRect(X + 17, Y - 2, 5, 18);
@@ -650,7 +821,7 @@ function schranke(X, Y) {
   cx.restore();
 }
 function tuer(X, Y) {
-  const t = T(st.door[0], st.door[1]);
+  const t = T(K.door[0], K.door[1]);
   cx.fillStyle = "#6a655e"; cx.fillRect(X - 24, Y - 40, 8, 40); cx.fillRect(X + 16, Y - 22, 8, 40);
   cx.beginPath(); cx.moveTo(X - 26, Y - 40); cx.lineTo(X + 26, Y - 18); cx.lineTo(X + 26, Y - 26); cx.lineTo(X - 26, Y - 48); cx.fill();
   if (st.held !== null) { cx.fillStyle = "#1a1612"; cx.beginPath(); cx.moveTo(X - 16, Y - 2); cx.lineTo(X + 16, Y + 12); cx.lineTo(X + 16, Y - 22); cx.lineTo(X - 16, Y - 36); cx.fill();
@@ -669,7 +840,7 @@ function falle(X, Y, t) {
   cx.strokeStyle = "#4a3b28"; cx.lineWidth = 1.4; cx.beginPath(); cx.moveTo(X - 12, Y - 2); cx.lineTo(X - 2, Y + 3); cx.lineTo(X + 4, Y - 4); cx.lineTo(X + 13, Y + 1); cx.stroke();
   cx.fillStyle = "#ff6a4a"; cx.beginPath(); cx.moveTo(X, Y - 18); cx.lineTo(X + 7, Y - 6); cx.lineTo(X - 7, Y - 6); cx.fill();
   cx.fillStyle = "#fff"; cx.fillRect(X - 1, Y - 15, 2, 5); cx.fillRect(X - 1, Y - 9, 2, 2);
-  if (now - (t.revT || -9) < 1.5) { cx.strokeStyle = "rgba(255,106,74," + (1 - (now - t.revT) / 1.5) + ")"; cx.lineWidth = 3; diamond(X, Y, 1.1); cx.stroke(); }
+  if (now - (revT(t) || -9) < 1.5) { cx.strokeStyle = "rgba(255,106,74," + (1 - (now - revT(t)) / 1.5) + ")"; cx.lineWidth = 3; diamond(X, Y, 1.1); cx.stroke(); }
 }
 function zugbruecke(t) {
   const [X, Y0] = iso(t.x, t.y, 0), top = t.h, a = st.db ? Math.min(1, (now - st.dbT) / 1) : 0, Y = Y0 - top * HZ;
@@ -788,7 +959,7 @@ function zeichneFigur(f) {
   const hp = now - f.hop < .35 ? Math.sin((now - f.hop) / .35 * Math.PI) * 6 : 0;
   const ru = now - f.rutsch < .6 ? Math.sin((now - f.rutsch) * 40) * 3 : 0;
   const s = f.ch.id === "hund" ? .9 : 1;
-  if (f.i === sel && !st.won) {
+  if (f.i === sel && !st.won && modus !== "multi") {
     const p = .5 + .5 * Math.sin(now * 5);
     cx.strokeStyle = "rgba(255,226,122," + (.6 + .4 * p) + ")"; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(X, Y, 17 + p * 2, 8 + p, 0, 0, 7); cx.stroke();
   }
@@ -798,6 +969,8 @@ function zeichneFigur(f) {
   cx.globalAlpha = 1;
   if (f.carry) schluessel(X + 12, Y - 66, .9);
   if (f.i === sel && !st.won) { cx.fillStyle = "#ffe27a"; cx.beginPath(); const yy = Y - 70 - Math.sin(now * 5) * 3 - (f.carry ? 12 : 0); cx.moveTo(X - 7, yy); cx.lineTo(X + 7, yy); cx.lineTo(X, yy + 8); cx.fill(); }
+  if (Object.keys(st.fels.find(g => f.i in g.d) || {}).length) bereitRing(f, X, Y);
+  if (now - f.warnT < 1.6 && (modus === "multi" || f.i === sel)) { cx.fillStyle = "#ffd34a"; cx.font = "900 26px system-ui,sans-serif"; cx.textAlign = "center"; cx.textBaseline = "alphabetic"; cx.fillText("!", X, Y - 74); }
   if (f.blink && now - f.blink < 1.6) { cx.strokeStyle = "rgba(255,255,255," + (1 - (now - f.blink) / 1.6) + ")"; cx.lineWidth = 3; cx.beginPath(); cx.arc(X, Y - 26, 30 + (now - f.blink) * 20, 0, 7); cx.stroke(); }
 }
 function zeichneEffekte() {
@@ -818,11 +991,13 @@ function zeichneEffekte() {
   }
 }
 function himmel() {
+  const nacht = LV.dunkel === "nacht", nebel = LV.dunkel === "nebel";
   const g = cx.createLinearGradient(0, 0, 0, chh);
-  g.addColorStop(0, "#3c5f93"); g.addColorStop(.55, "#9bb3cf"); g.addColorStop(1, "#d9c9a8");
+  g.addColorStop(0, nacht ? "#0b1226" : nebel ? "#8d9cb0" : "#3c5f93"); g.addColorStop(.55, nacht ? "#1d2b4a" : nebel ? "#b9c4d1" : "#9bb3cf"); g.addColorStop(1, nacht ? "#2c3a55" : nebel ? "#d3d9e0" : "#d9c9a8");
   cx.fillStyle = g; cx.fillRect(0, 0, cw, chh);
   const par = -cam.x * .05;
-  cx.fillStyle = "#8193b5"; cx.beginPath(); cx.moveTo(0, chh * .55);
+  if (nacht) { cx.fillStyle = "#fff"; for (let i = 0; i < 40; i++) { const q = hash(i, 5), w = hash(9, i); cx.globalAlpha = .4 + .5 * Math.abs(Math.sin(now * .7 + i)); cx.fillRect(q * cw, w * chh * .4, 1.8, 1.8); } cx.globalAlpha = 1; cx.fillStyle = "#f6efd2"; cx.beginPath(); cx.arc(cw * .82, chh * .12, 17, 0, 7); cx.fill(); }
+  cx.fillStyle = nacht ? "#26324d" : nebel ? "#a3b0c1" : "#8193b5"; cx.beginPath(); cx.moveTo(0, chh * .55);
   for (let i = 0; i <= 12; i++) { const x = i / 12 * cw; cx.lineTo(x, chh * (.32 + .14 * Math.abs(Math.sin(i * 1.7 + par * .01)))); }
   cx.lineTo(cw, chh); cx.lineTo(0, chh); cx.fill();
   cx.fillStyle = "rgba(255,255,255,.5)";
@@ -834,7 +1009,7 @@ function zeichne() {
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   himmel();
   // Kamera
-  if (kamZiel && st.won) { const p = iso(4, 2, 5); cam.x += (p[0] - cam.x) * .06; cam.y += (p[1] + 40 - cam.y) * .06; cam.z += ((cw > 700 ? 1.6 : 1.25) - cam.z) * .05; }
+  if (kamZiel && st.won) { const m = K.ziele[K.ziele.length >> 1], p = iso(m[0], m[1], T(m[0], m[1]).h); cam.x += (p[0] - cam.x) * .06; cam.y += (p[1] + 40 - cam.y) * .06; cam.z += ((cw > 700 ? 1.6 : 1.25) - cam.z) * .05; }
   else if (folgen && !uebersicht && figs[sel]) { const p = figPos(figs[sel]); cam.x += (p[0] - cam.x) * .12; cam.y += (p[1] - 30 - cam.y) * .12; }
   cx.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (cw / 2 - cam.x * cam.z), dpr * (chh / 2 - cam.y * cam.z));
   const fd = figs.map(f => [Math.ceil(f.fx + f.fy - .001), f]);
@@ -842,13 +1017,16 @@ function zeichne() {
     for (let x = Math.max(0, d - H + 1); x <= Math.min(W - 1, d); x++) {
       const t = T(x, d - x); zeichneKachel(t);
       if (st.stone && st.stone[0] === x && st.stone[1] === d - x) stein(x, d - x);
-      if (st.key && !st.key.by && st.key.x === x && st.key.y === d - x) { const [X, Y] = iso(x, d - x, t.h); schluessel(X, Y - 14 - Math.sin(now * 3) * 3, 1.3); }
+      if (st.key && st.key.by === null && st.key.x === x && st.key.y === d - x) { const [X, Y] = iso(x, d - x, t.h); schluessel(X, Y - 14 - Math.sin(now * 3) * 3, 1.3); }
       for (const l of st.lanterns) if (l[0] === x && l[1] === d - x) laterneZ(x, d - x);
       if (dragZiel && dragZiel[0] === x && dragZiel[1] === d - x) { const [X, Y] = iso(x, d - x, tileTop(t) + (t.c === "R" ? t.rh : 0)); cx.strokeStyle = "#ffe27a"; cx.lineWidth = 3; diamond(X, Y, 1); cx.stroke(); }
     }
     for (const [fdd, f] of fd) if (fdd === d) zeichneFigur(f);
   }
+  dunkelheit();
+  zeichneWissen();
   zeichneEffekte();
+  if (tippRing && now - tippRing.t < .5 && now >= tippRing.t) { const t = T(tippRing.x, tippRing.y), [X, Y] = iso(t.x, t.y, tileTop(t) + (t.c === "R" ? t.rh : 0)), q = (now - tippRing.t) / .5; cx.strokeStyle = "rgba(255,255,255," + (1 - q) + ")"; cx.lineWidth = 3; diamond(X, Y, .5 + q * .6); cx.stroke(); }
   // Zieh-Linien (mehrere Finger)
   for (const p of zeiger.values()) if (p.fig !== null && p.moved) {
     const f = figs[p.fig], a = figPos(f), w = welt(p.x, p.y);
@@ -862,33 +1040,304 @@ function zeichne() {
   }
 }
 
+
+const revT = t => st.rev[t.y * W + t.x] || -9;
+
+/* ---------- neue Dinge: Felsblock, Zeichen, Gitter, MoveEye, Gipfelkreuz, Tiere ---------- */
+function felsblock(t, X, Y) {
+  const n = felsNr(t.x, t.y), g = st.fels[n], a = g.weg ? Math.min(1, (now - g.t) / .9) : 0;
+  if (a >= 1) { cx.fillStyle = "#8d9198"; for (let i = 0; i < 4; i++) { cx.beginPath(); cx.ellipse(X - 14 + hash(i, t.x) * 28, Y - 5 + hash(t.y, i) * 10, 4, 2.4, 0, 0, 7); cx.fill(); } return; }
+  cx.save(); cx.translate(X, Y + a * 16); cx.scale(1, 1 - a * .8); const w = Object.keys(g.d).length ? Math.sin(now * 30) * 1.5 : 0; cx.translate(w, 0);
+  cx.fillStyle = "rgba(0,0,0,.25)"; cx.beginPath(); cx.ellipse(3, 4, 32, 14, 0, 0, 7); cx.fill();
+  const gr = cx.createLinearGradient(-20, -44, 20, 10); gr.addColorStop(0, "#b9b2a6"); gr.addColorStop(1, "#5f5850"); cx.fillStyle = gr;
+  cx.beginPath(); cx.moveTo(-31, 3); cx.lineTo(-29, -24); cx.lineTo(-13, -42 - t.n * 6); cx.lineTo(12, -44); cx.lineTo(29, -26); cx.lineTo(31, 3); cx.lineTo(4, 16); cx.closePath(); cx.fill();
+  cx.strokeStyle = "rgba(40,34,28,.4)"; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(-13, -40); cx.lineTo(-6, -22); cx.lineTo(-16, -6); cx.moveTo(10, -42); cx.lineTo(14, -20); cx.stroke();
+  // Handabdruck = hier zusammen drücken
+  cx.fillStyle = "rgba(255,226,122," + (.65 + .3 * Math.sin(now * 4)) + ")"; cx.beginPath(); cx.arc(0, -13, 7, 0, 7); cx.fill();
+  for (let i = 0; i < 4; i++) { cx.save(); cx.translate(0, -13); cx.rotate(-.6 + i * .4); rr(cx, -1.8, -16, 3.6, 11, 1.8); cx.fill(); cx.restore(); }
+  cx.save(); cx.translate(0, -13); cx.rotate(1.35); rr(cx, -1.8, -13, 3.6, 9, 1.8); cx.fill(); cx.restore();
+  cx.restore();
+}
+function bereitRing(f, X, Y) {
+  const g = st.fels.find(g => f.i in g.d); if (!g) return;
+  const q = modus === "solo" ? 1 : Math.max(0, 1 - (now - g.d[f.i]) / FENSTER);
+  cx.strokeStyle = "#7fd18b"; cx.lineWidth = 5; cx.beginPath(); cx.arc(X, Y - 26, 34, -Math.PI / 2, -Math.PI / 2 + q * 6.283); cx.stroke();
+}
+function symbol(g, n, X, Y, s) {      // 0 Sonne, 1 Tanne, 2 Fisch, 3 Mond – selbst gezeichnet, gut unterscheidbar
+  g.save(); g.translate(X, Y); g.scale(s, s);
+  if (n === 0) { g.fillStyle = "#ffc93c"; g.strokeStyle = "#ffc93c"; g.lineWidth = 2.4; g.lineCap = "round"; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(Math.cos(a) * 8, Math.sin(a) * 8); g.lineTo(Math.cos(a) * 11.5, Math.sin(a) * 11.5); g.stroke(); } g.beginPath(); g.arc(0, 0, 6, 0, 7); g.fill(); }
+  if (n === 1) { g.fillStyle = "#54d07c"; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(0, -12 + i * 5); g.lineTo(5 + i * 2, -3 + i * 5); g.lineTo(-5 - i * 2, -3 + i * 5); g.fill(); } g.fillRect(-1.5, 7, 3, 4); }
+  if (n === 2) { g.fillStyle = "#5fc3ff"; g.beginPath(); g.ellipse(-2, 0, 8, 5, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(5, 0); g.lineTo(12, -6); g.lineTo(12, 6); g.fill(); g.fillStyle = "#10202e"; g.beginPath(); g.arc(-6, -1, 1.3, 0, 7); g.fill(); }
+  if (n === 3) { g.fillStyle = "#e6dcff"; g.beginPath(); g.arc(0, 0, 10, .9, 5.4); g.arc(4.5, -3.4, 8, 4.95, 1.35, true); g.fill(); }
+  g.restore();
+}
+function zeichensteinZ(X, Y, n) {
+  const an = st.runen || st.code.indexOf(st.zeichen[n]) >= 0 && st.code.indexOf(st.zeichen[n]) < st.eing, falsch = now - st.falschT < .8;
+  cx.fillStyle = "rgba(0,0,0,.25)"; cx.beginPath(); cx.ellipse(X + 3, Y + 3, 17, 8, 0, 0, 7); cx.fill();
+  cx.fillStyle = "#59616e"; rr(cx, X - 15, Y - 42, 30, 46, 9); cx.fill(); cx.fillStyle = falsch ? "#7a3b36" : an ? "#2d6a45" : "#2a303a"; rr(cx, X - 12, Y - 39, 24, 30, 7); cx.fill();
+}
+function zeichentor(t, X, Y) {
+  const links = T(t.x - 1, t.y).c !== "W", a = st.runen ? Math.min(1, (now - st.runenT) / 1.2) : 0;
+  if (a < 1) {
+    cx.save(); cx.globalAlpha = 1 - a * .5; cx.translate(0, a * 34); cx.beginPath(); cx.rect(X - 40, Y - 90, 80, 90 + 18); cx.clip(); cx.translate(0, 0);
+    cx.fillStyle = "#4d5663"; cx.beginPath(); cx.moveTo(X - 32, Y); cx.lineTo(X, Y + 16); cx.lineTo(X + 32, Y); cx.lineTo(X + 32, Y - 40); cx.lineTo(X, Y - 24); cx.lineTo(X - 32, Y - 40); cx.fill();
+    cx.fillStyle = "#6d7785"; cx.beginPath(); cx.moveTo(X - 32, Y - 40); cx.lineTo(X, Y - 56); cx.lineTo(X + 32, Y - 40); cx.lineTo(X, Y - 24); cx.fill();
+    for (let i = 0; i < 3; i++) { cx.fillStyle = i < st.eing ? "#7fd18b" : "#20262f"; cx.beginPath(); cx.arc(X - 20 + i * 9, Y - 20 + i * 4.5, 3.4, 0, 7); cx.fill(); }
+    cx.restore();
+  }
+  void links;
+}
+function trittplatte(t, X, Y) {
+  const an = figs.some(f => f.x === t.x && f.y === t.y);
+  cx.fillStyle = an ? "#ffe27a" : "#a9a08c"; diamond(X, Y + (an ? 1 : -2), .66); cx.fill(); cx.strokeStyle = an ? "#b28a1c" : "#6c6556"; cx.lineWidth = 2; diamond(X, Y + (an ? 1 : -2), .66); cx.stroke();
+  cx.fillStyle = an ? "#7a5a10" : "#5a5446"; for (const s of [-1, 1]) { cx.beginPath(); cx.ellipse(X + s * 5, Y - 2 + s * 2, 3.2, 4.4, .5, 0, 7); cx.fill(); }
+}
+function gitter(t, X, Y) {
+  const auf = gitterOffen(); cx.fillStyle = "#4a505a"; cx.fillRect(X - 30, Y - 36, 5, 38); cx.fillRect(X + 25, Y - 36, 5, 38);
+  cx.strokeStyle = auf ? "rgba(120,130,145,.55)" : "#9aa4b2"; cx.lineWidth = 3.4; const o = auf ? 24 : 0;
+  for (let i = 0; i < 5; i++) { const x = X - 20 + i * 10, y = Y + (i - 2) * 1; cx.beginPath(); cx.moveTo(x, y - 32); cx.lineTo(x, y + 6 - o); cx.stroke(); }
+  cx.lineWidth = 3; cx.strokeStyle = "#6b7482"; cx.beginPath(); cx.moveTo(X - 28, Y - 33); cx.lineTo(X + 28, Y - 33); cx.stroke();
+}
+function moveeye(X, Y) {
+  cx.strokeStyle = "#2f353e"; cx.lineWidth = 3; for (const s of [-12, 0, 12]) { cx.beginPath(); cx.moveTo(X, Y - 26); cx.lineTo(X + s, Y + 4 - Math.abs(s) / 4); cx.stroke(); }
+  cx.fillStyle = "#39414d"; rr(cx, X - 11, Y - 40, 22, 16, 5); cx.fill();
+  const d = Math.sin(now * .8) * 5; cx.fillStyle = "#4b5563"; rr(cx, X - 12 + d * .4, Y - 57, 24, 17, 7); cx.fill();
+  cx.fillStyle = "#0f1318"; cx.beginPath(); cx.arc(X + d, Y - 48, 6, 0, 7); cx.fill(); cx.fillStyle = now < st.waermeT ? "#ff7a3c" : "#4cc3ff"; cx.beginPath(); cx.arc(X + d, Y - 48, 2.8, 0, 7); cx.fill();
+  cx.fillStyle = "#7fd18b"; cx.beginPath(); cx.arc(X + 7, Y - 28, 1.6, 0, 7); cx.fill();
+}
+function kreuz(X, Y) {
+  cx.fillStyle = "#9aa0a8"; cx.beginPath(); cx.ellipse(X, Y, 20, 10, 0, 0, 7); cx.fill(); cx.fillStyle = "#7e848c"; cx.beginPath(); cx.ellipse(X, Y - 5, 13, 7, 0, 0, 7); cx.fill();
+  cx.fillStyle = "#7a4e2c"; cx.fillRect(X - 4, Y - 84, 8, 80); cx.fillRect(X - 24, Y - 66, 48, 8); cx.fillStyle = "#a06b40"; cx.fillRect(X - 4, Y - 84, 3, 80); cx.fillRect(X - 24, Y - 66, 48, 3);
+}
+function tierZ(t, p, X, Y, art) {      // art: 1 = sichtbar, 0 = Wärmebild / gewittert (Umriss)
+  const r = (p.dx - p.dy) >= 0 ? 1 : -1, w = p.ruht ? 0 : Math.sin(now * 12) * 2.5, warm = !art;
+  cx.save(); cx.translate(X, Y); cx.scale(r * 1.15, 1.15); if (warm) cx.globalAlpha = .85;
+  const F = t.art === "schwein" ? ["#54402f", "#36281d"] : ["#8c6f52", "#5d4631"], fell = warm ? "#ff8a3c" : F[0], dkl = warm ? "#ffd05a" : F[1];
+  cx.fillStyle = "rgba(0,0,0,.3)"; cx.beginPath(); cx.ellipse(0, 1, 22, 8, 0, 0, 7); cx.fill();
+  cx.fillStyle = dkl; if (t.art === "schwein") {
+    cx.fillRect(-14, -9, 5, 10 + w); cx.fillRect(-6, -9, 5, 10 - w); cx.fillRect(5, -9, 5, 10 - w); cx.fillRect(12, -9, 5, 10 + w);
+    cx.fillStyle = fell; cx.beginPath(); cx.ellipse(-1, -18, 21, 12.5, 0, 0, 7); cx.fill(); cx.beginPath(); cx.ellipse(19, -15, 10, 8, .35, 0, 7); cx.fill();
+    cx.strokeStyle = dkl; cx.lineWidth = 3; for (let i = 0; i < 6; i++) { cx.beginPath(); cx.moveTo(-14 + i * 5, -28 + Math.abs(i - 2)); cx.lineTo(-17 + i * 5, -34 + Math.abs(i - 2)); cx.stroke(); }
+    cx.fillStyle = warm ? "#fff2c4" : "#b58a78"; cx.beginPath(); cx.ellipse(28, -11, 3.4, 4.2, .2, 0, 7); cx.fill();
+    cx.strokeStyle = "#fff"; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(23, -9); cx.quadraticCurveTo(26, -13, 24, -16); cx.stroke(); cx.fillStyle = "#111"; cx.beginPath(); cx.arc(19, -19, 1.6, 0, 7); cx.fill();
+  } else {
+    cx.fillRect(-12, -15, 4, 16 + w); cx.fillRect(-6, -15, 4, 16 - w); cx.fillRect(5, -15, 4, 16 - w); cx.fillRect(11, -15, 4, 16 + w);
+    cx.fillStyle = fell; cx.beginPath(); cx.ellipse(0, -21, 17, 9.5, 0, 0, 7); cx.fill(); cx.beginPath(); cx.moveTo(10, -22); cx.lineTo(16, -40); cx.lineTo(24, -36); cx.lineTo(17, -16); cx.fill(); cx.beginPath(); cx.ellipse(23, -37, 7.5, 4.8, .45, 0, 7); cx.fill();
+    cx.strokeStyle = warm ? "#fff2c4" : "#3a2b1e"; cx.lineWidth = 4; cx.lineCap = "round"; for (const o of [0, 5]) { cx.beginPath(); cx.moveTo(18 + o, -41); cx.quadraticCurveTo(14 + o, -62, -4 + o, -56); cx.stroke(); }
+    cx.fillStyle = "#111"; cx.beginPath(); cx.arc(23, -39, 1.4, 0, 7); cx.fill();
+  }
+  cx.restore();
+}
+
+/* ---------- Dunkelheit (Nacht oder Nebel) mit Lichtkreisen ---------- */
+let dk = null;
+function dunkelheit() {
+  if (!LV.dunkel || st.won) return;
+  const s = .5; if (!dk) dk = document.createElement("canvas");
+  const w = Math.ceil(cw * s), h = Math.ceil(chh * s); if (dk.width !== w || dk.height !== h) { dk.width = w; dk.height = h; }
+  const g = dk.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, w, h);
+  g.fillStyle = LV.dunkel === "nacht" ? "rgba(7,11,28,.66)" : "rgba(206,214,224,.62)"; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = "destination-out"; g.setTransform(s * cam.z, 0, 0, s * cam.z, s * (cw / 2 - cam.x * cam.z), s * (chh / 2 - cam.y * cam.z));
+  const licht = (X, Y, r, q) => { const c = g.createRadialGradient(X, Y, r * .15, X, Y, r); c.addColorStop(0, "rgba(0,0,0," + q + ")"); c.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = c; g.save(); g.translate(0, Y * .4); g.scale(1, .6); g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill(); g.restore(); };
+  for (const f of figs) { const [X, Y] = figPos(f); licht(X, Y - 12, f.ab.includes("licht") ? 190 : 95, .95); }
+  for (const l of st.lanterns) { const [X, Y] = iso(l[0], l[1], T(l[0], l[1]).h); licht(X, Y, 150, .9); }
+  for (const m of M) if (m.c === "t" || m.c === "X") { const [X, Y] = iso(m.x, m.y, m.h); licht(X, Y, 130, .8); }
+  cx.save(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.drawImage(dk, 0, 0, cw, chh); cx.restore();
+}
+/* ---------- Was nur manche sehen (kommt nach der Dunkelheit, damit es leuchtet) ---------- */
+function zeichneWissen() {
+  if (st.won) return;
+  for (const m of M) if (m.c === "x" && !st.rev[m.y * W + m.x] && siehtFallen(m.x, m.y)) {
+    const [X, Y] = iso(m.x, m.y, m.h); cx.globalAlpha = .7 + .3 * Math.sin(now * 4 + m.x); cx.strokeStyle = "#ff6a4a"; cx.lineWidth = 2.5; cx.setLineDash([6, 4]); diamond(X, Y, .8); cx.stroke(); cx.setLineDash([]);
+    cx.fillStyle = "#ff6a4a"; cx.beginPath(); cx.moveTo(X, Y - 15); cx.lineTo(X + 10, Y + 3); cx.lineTo(X - 10, Y + 3); cx.fill(); cx.fillStyle = "#fff"; cx.fillRect(X - 1.2, Y - 9, 2.4, 6.5); cx.fillRect(X - 1.2, Y - 1, 2.4, 2.4); cx.globalAlpha = 1;
+  }
+  for (const t of K.tiere) {
+    const p = tierJetzt(t); if (!siehtTiere(p)) continue;
+    const [X, Y] = iso(p.x, p.y, T(Math.round(p.x), Math.round(p.y)).h), klar = lampeAuf(p.x, p.y) || figs.some(f => dist(f.fx, f.fy, p.x, p.y) <= 1.6);
+    cx.strokeStyle = "rgba(255,120,70,.55)"; cx.lineWidth = 2; cx.setLineDash([7, 6]); cx.beginPath(); cx.ellipse(X, Y, MERKT * TW / 1.414, MERKT * TH / 1.414, 0, 0, 7); cx.stroke(); cx.setLineDash([]);
+    tierZ(t, p, X, Y, klar ? 1 : 0);
+    if (!p.ruht) { const a = iso(p.dx, p.dy, 0), l = Math.hypot(a[0], a[1]) || 1, ux = a[0] / l, uy = a[1] / l, qx = X + ux * 48, qy = Y + uy * 48; cx.fillStyle = "#ffd05a"; cx.beginPath(); cx.moveTo(qx + ux * 12, qy + uy * 12); cx.lineTo(qx - uy * 7, qy + ux * 7); cx.lineTo(qx + uy * 7, qy - ux * 7); cx.fill(); }
+  }
+  const zs = siehtZeichen();
+  K.steine.forEach((q, n) => {
+    const [X, Y] = iso(q[0], q[1], T(q[0], q[1]).h);
+    if (zs) symbol(cx, st.zeichen[n], X, Y - 24, .95); else { cx.fillStyle = "rgba(255,255,255,.6)"; cx.font = "900 20px system-ui,sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText("?", X, Y - 23); }
+  });
+  if (siehtCode()) {
+    const q = K.wtor[0], [X0, Y0] = iso(q[0] + (K.wtor.length - 1) / 2, q[1], T(q[0], q[1]).h), X = X0, Y = Y0 - 96;
+    cx.fillStyle = "rgba(18,26,36,.94)"; cx.strokeStyle = "#7fd18b"; cx.lineWidth = 2; rr(cx, X - 66, Y - 22, 132, 44, 12); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.moveTo(X - 8, Y + 22); cx.lineTo(X + 8, Y + 22); cx.lineTo(X, Y + 32); cx.fill();
+    st.code.forEach((z, i) => { cx.globalAlpha = i < st.eing ? .35 : 1; symbol(cx, z, X - 42 + i * 42, Y, 1.15); cx.globalAlpha = 1; if (i < 2) { cx.fillStyle = "#9fb0c3"; cx.beginPath(); cx.moveTo(X - 25 + i * 42, Y - 4); cx.lineTo(X - 18 + i * 42, Y); cx.lineTo(X - 25 + i * 42, Y + 4); cx.fill(); } });
+  }
+}
+
+
+/* ================= Zwei Handys =================
+   Ein Handy eröffnet den Raum («Wirt») und rechnet das Spiel; das andere («Gast») schickt Befehle und zeigt das Bild.
+     Wirt -> Gast: «Bild» {n, q, ph, lob, d}: der ganze Zustand (rund 1–2 KB), bei jeder Änderung und als Lebenszeichen jede Sekunde
+     Gast -> Wirt: {sid, bef: [{n, …}]}: alle Befehle, die der Wirt noch nicht bestätigt hat (q = letzter ausgeführter)
+   Beides ist «immer das Neueste»: geht etwas verloren, kommt es mit dem nächsten Mal. Es braucht nur eine Leitung mit
+     senden(obj) · onDa(obj) · zu()   – drei Arten: der Pi (MoveEye, /gipfelfern/), die Claude-Vorschau (room), zwei Tabs (nur Tests, ?tab=1). */
+const FERN_K = "gipfel-fern", ABC = "ACDEFHJKMNPQRTUVWXY3479";
+const lager = {lies: k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }, schreib: (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} }, weg: k => { try { localStorage.removeItem(k); } catch (e) {} }};
+const neuerCode = () => { let s = ""; for (let i = 0; i < 4; i++) s += ABC[Math.floor(Math.random() * ABC.length)]; return s; };
+const TABTEST = /[?&]tab=1/.test(location.search);
+
+/* ---------- Leitung 1: über den Pi (gleiche Adresse wie die Spielseite, Muster: Schach mit zwei Handys) ---------- */
+const piBasis = () => { const m = location.pathname.match(/^(.*?)\/(?:g|games)\/gipfeltreffen\//); return m ? m[1] + "/gipfelfern" : null; };
+const seite = () => location.origin + location.pathname.replace(/index\.html$/, "");
+async function piFrage(methode, op, daten, signal) {
+  const o = {method: methode, cache: "no-store", credentials: "same-origin", signal}; let u = piBasis() + "/" + op;
+  if (methode === "POST") { o.headers = {"Content-Type": "application/json"}; o.body = JSON.stringify(daten || {}); }
+  else if (daten) u += "?" + new URLSearchParams(daten);
+  try { const r = await fetch(u, o); let j = {}; try { j = await r.json(); } catch (e) {} return {st: r.status, j}; } catch (e) { return {st: 0, j: {}}; }
+}
+function piLeitung(code, token) {
+  const L = {art: "pi", code, token, onDa: null, onWeg: null}; let zu = false, wartet = null, laeuft = false, nr = -1, ctrl = null, fehler = 0, timer = 0;
+  async function raus() { if (laeuft || zu) return; laeuft = true; while (wartet && !zu) { const o = wartet; wartet = null; const x = await piFrage("POST", "senden", {code, token, d: o}); if (x.st === 0 || x.st === 429) { if (!wartet) wartet = o; await new Promise(r => setTimeout(r, 400)); } } laeuft = false; }
+  async function rein() {
+    if (zu) return; ctrl = new AbortController(); const c = ctrl, wd = setTimeout(() => c.abort(), 25000), t0 = Date.now();
+    const x = await piFrage("GET", "holen", {code, token, nr}, c.signal); clearTimeout(wd); if (zu || c !== ctrl) return;
+    if (x.st === 200 && x.j.ok) { fehler = 0; const neu = x.j.nr !== nr; nr = x.j.nr; if (neu && x.j.d) L.onDa && L.onDa(x.j.d); timer = setTimeout(rein, !neu && Date.now() - t0 < 300 ? 500 : 0); }
+    else if (x.st === 404 || x.st === 403) { zu = true; L.onWeg && L.onWeg(); }
+    else { fehler++; timer = setTimeout(rein, Math.min(2000, 300 * fehler)); }
+  }
+  const wach = () => { if (!document.hidden && !zu) { if (ctrl) { const c = ctrl; ctrl = null; c.abort(); } clearTimeout(timer); rein(); } };
+  document.addEventListener("visibilitychange", wach);
+  L.senden = o => { wartet = o; raus(); }; L.start = rein;
+  L.zu = () => { zu = true; if (ctrl) ctrl.abort(); clearTimeout(timer); document.removeEventListener("visibilitychange", wach); };
+  return L;
+}
+/* ---------- Leitung 2: Claude-Vorschau (zwei Geräte, die dieselbe Seite offen haben) ---------- */
+let raumDienst = null; const raumBereit = window.claude && window.claude.use ? window.claude.use("room").then(r => raumDienst = r, () => null) : Promise.resolve(null);
+async function raumLeitung(code) {
+  const R = await raumDienst.join("gipfel-" + code.toLowerCase()), L = {art: "raum", code, onDa: null, onWeg: null}; let partner = null, zuletzt = 0;
+  const ab = R.on("gipfel", m => { if (m.sameTab || !m.data) return; const t = Date.now(); if (partner && m.peer !== partner && t - zuletzt < 8000) return; partner = m.peer; zuletzt = t; L.onDa && L.onDa(m.data); });
+  L.senden = o => { R.emit("gipfel", o).catch(() => {}); }; L.start = () => {}; L.zu = () => { ab(); R.leave().catch(() => {}); };
+  return L;
+}
+/* ---------- Leitung 3: zwei Tabs im selben Browser (Tests) ---------- */
+function tabLeitung(code) { const B = new BroadcastChannel("gipfel-" + code), L = {art: "tab", code, onDa: null}; B.onmessage = e => L.onDa && L.onDa(JSON.parse(e.data)); L.senden = o => B.postMessage(JSON.stringify(o)); L.start = () => {}; L.zu = () => B.close(); return L; }
+
+async function leitungsArt() {    // welche Leitung geht hier? "pi" | "raum" | "tab" | ""
+  if (TABTEST) return "tab";
+  if (piBasis()) { const x = await piFrage("GET", "info"); if (x.st === 200 && x.j.ok) return "pi"; }
+  await Promise.race([raumBereit, new Promise(r => setTimeout(r, 6000))]);
+  return raumDienst ? "raum" : "";
+}
+const PIFEHLER = {weg: "Diesen Raum gibt es nicht (mehr).", voll: "Es sind schon zu viele Räume offen.", besetzt: "In diesem Raum sind schon zwei.", zu_oft: "Zu viele Versuche – kurz warten.", zu: "Die Spielecke ist zu."};
+
+/* ---------- Der Raum ---------- */
+function netzNeu(rolle, L, mehr) {
+  netz = {rolle, ich: rolle === "wirt" ? 0 : 1, L, ph: "lobby", lob: {h: null, g: null, lv: wahlLv}, n: 0, q: 0, evs: [], evN: 0, evGesehen: -1, da: 0, dirty: true, zuletzt: 0, sig: "", bef: [], befN: 0, sid: Math.random().toString(36).slice(2, 10), partner: null, ...mehr};
+  netz.befehl = b => { netz.bef.push({...b, n: ++netz.befN}); if (netz.bef.length > 12) netz.bef.shift(); gastSenden(); };
+  L.onDa = rolle === "wirt" ? wirtHoert : gastHoert;
+  L.onWeg = () => netzEnde("Der Raum ist geschlossen.");
+  L.start(); netzMerken();
+}
+function netzMerken() { if (netz && netz.L.art !== "tab") lager.schreib(FERN_K, {code: netz.L.code, token: netz.L.token || "", rolle: netz.rolle, art: netz.L.art, t: Date.now(), bild: netz.rolle === "wirt" ? bild() : null}); }
+function netzEnde(text) { if (!netz) return; netz.L.zu(); netz = null; lager.weg(FERN_K); st = null; modus = "fern"; zumTitel(); if (text) info(text); }
+const partnerDa = () => netz && netz.da && Date.now() - netz.da < 5000;
+
+const FD = ["x", "y", "prog", "carry", "halt", "rutsch", "hop", "blink", "warnT"], rund = v => typeof v === "number" ? Math.round(v * 1000) / 1000 : v;
+function bild() {                 // alles, was der Gast zum Zeichnen braucht
+  const b = {n: netz.n, q: netz.q, ph: netz.ph, lob: netz.lob, sid: netz.sid, ev: netz.evs};
+  if (netz.ph === "spiel" && st) b.d = {now: rund(now), st: {...st, zeit: rund(st.zeit)}, ids: figs.map(f => f.ch.id), eff: effekte.map(e => ({...e, t: rund(e.t)})),
+    f: figs.map(f => { const o = {p: f.path.map(q => q[1] * W + q[0]), s: f.sicher, a: f.start}; for (const k of FD) o[k] = rund(f[k]); return o; })};
+  return b;
+}
+function wirtSenden(zwang) {
+  if (!netz || netz.rolle !== "wirt") return; const t = performance.now();
+  const s = netz.ph + JSON.stringify(netz.lob) + netz.q + "|" + netz.evN + (st && netz.ph === "spiel" ? "|" + st.won + JSON.stringify([st.fels, st.eing, st.rev, st.stone, st.held, st.lanterns, st.key, st.waermeT]) + figs.map(f => { const e = endeVon(f); return e + ":" + (f.path.length > 0) + f.rutsch + f.hop; }).join() : "");
+  if (!zwang && (s === netz.sig ? t - netz.zuletzt < 1000 : t - netz.zuletzt < 70)) return;
+  if (s !== netz.sig || !netz.merkT || t - netz.merkT > 5000) { if (!netz.merkT || t - netz.merkT > 1500) { netz.merkT = t; netzMerken(); } }
+  netz.sig = s; netz.zuletzt = t; netz.n++; netz.L.senden(bild());
+}
+function wirtHoert(m) {
+  if (!netz || !m.sid || m.ph) return;
+  if (netz.partner !== m.sid) { netz.partner = m.sid; netz.q = 0; netz.dirty = true; }     // neuer oder neu geladener Gast: seine Zählung beginnt neu
+  const neu = !partnerDa(); netz.da = Date.now(); if (neu) lobbyMalen();
+  for (const b of (Array.isArray(m.bef) ? m.bef : [])) {
+    if (!b || typeof b.n !== "number" || b.n <= netz.q) continue; netz.q = b.n;
+    if (b.a === "figur" && netz.ph === "lobby" && CH.some(c => c.id === b.id) && b.id !== netz.lob.h) { netz.lob.g = b.id; lobbyMalen(); }
+    else if (b.a === "level" && netz.ph === "spiel" && st && st.won && LEVELS[b.lv]) fernStart(b.lv);
+    else if (["geh", "faeh", "stopp"].includes(b.a) && netz.ph === "spiel") fuehreAus({a: b.a, i: 1, x: b.x | 0, y: b.y | 0, ab: b.ab});        // der Gast führt nur seine Figur
+  }
+  wirtSenden();
+}
+function gastSenden() { if (netz && netz.rolle === "gast") { netz.zuletzt = performance.now(); netz.L.senden({sid: netz.sid, bef: netz.bef}); } }
+function gastHoert(b) {
+  if (!netz || !b.ph || b.n <= netz.n && b.sid === netz.partner) return;
+  netz.partner = b.sid; netz.n = b.n; netz.da = Date.now(); if (b.sidG === undefined) netz.bef = netz.bef.filter(x => x.n > b.q || b.q > netz.befN);
+  const war = netz.ph; netz.ph = b.ph; netz.lob = b.lob;
+  if (b.ph === "lobby") { if (war === "spiel") { st = null; $("#spiel").hidden = true; $("#titel").hidden = false; } if (!netz.lob.g || netz.lob.g === netz.lob.h) { const frei = CH.find(c => c.id !== b.lob.h); if (!netz.bef.some(x => x.a === "figur")) netz.befehl({a: "figur", id: frei.id}); } lobbyMalen(); return; }
+  if (b.d) {
+    const D = b.d, neu = !st || !K || war !== "spiel" || K.lv !== D.st.lv || figs.length !== D.ids.length || figs.some((f, i) => f.ch.id !== D.ids[i]) || D.now < now - 5;
+    if (neu) { baue(D.st.lv, D.ids); now = D.now; netz.evGesehen = netz.evGesehen < 0 ? (b.ev.length ? b.ev[b.ev.length - 1].n : 0) : netz.evGesehen; }
+    st = D.st; effekte = D.eff; const dt = D.now - now; now = Math.abs(dt) > .4 ? D.now : now + dt * .25;
+    D.f.forEach((o, i) => {
+      const f = figs[i], ax = f.fx + f.ox, ay = f.fy + f.oy; for (const k of FD) f[k] = o[k];
+      f.path = o.p.map(q => [q % W, (q / W) | 0]); f.sicher = o.s; f.start = o.a; const z = f.path[0];
+      f.fx = z ? f.x + (z[0] - f.x) * f.prog : f.x; f.fy = z ? f.y + (z[1] - f.y) * f.prog : f.y;
+      const ox = ax - f.fx, oy = ay - f.fy; if (!neu && Math.hypot(ox, oy) < 1.6 && now - f.rutsch > .5) { f.ox = ox; f.oy = oy; } else f.ox = f.oy = 0;      // Unterschied weich ausgleichen
+    });
+    if (neu) spielZeigen();
+  }
+  for (const e of b.ev) if (e.n > netz.evGesehen) { netz.evGesehen = e.n; if (e.an === null || e.an === netz.ich) zeigeToast(e.s); }
+}
+let bannerAn = "";
+function netzTakt() {             // läuft mit jedem Bild (und in der Lobby)
+  if (!netz) return;
+  if (netz.rolle === "wirt") wirtSenden(); else { const t = performance.now(); if (t - netz.zuletzt > (netz.bef.length ? 350 : 1200)) gastSenden(); }
+  const da = partnerDa(), b = netz.ph === "spiel" && !da ? "📵 Das andere Handy antwortet gerade nicht. Raum " + netz.L.code + " bleibt offen." : "";
+  if (b !== bannerAn) { bannerAn = b; $("#banner").textContent = b; $("#banner").hidden = !b; }
+  if (netz.ph === "lobby" && da !== netz.daWar) { netz.daWar = da; lobbyMalen(); }
+}
+function fernStart(lv) { if (!netz || netz.rolle !== "wirt" || !netz.lob.g) return; netz.lob.lv = lv; netz.ph = "spiel"; starte([netz.lob.h, netz.lob.g], "fern", lv); wirtSenden(true); }
+
+/* ---------- Hinweise: für alle (melde) oder nur für die handelnde Figur (toast) ---------- */
+function meldung(s, an) {
+  if (!s) return;
+  if (netz && netz.rolle === "gast") return;            // der Gast zeigt nur, was der Wirt meldet
+  if (netz) { netz.evs.push({n: ++netz.evN, s, an}); if (netz.evs.length > 4) netz.evs.shift(); if (an !== null && an !== netz.ich) return; }
+  zeigeToast(s);
+}
+const melde = s => meldung(s, null), toast = s => meldung(s, akteur);
+
+
 /* ================= Eingabe: Tippen, lange Drücken, Ziehen, mehrere Finger ================= */
 const LANG = 450, zeiger = new Map();
 let bereit = null;               // gewählte Fähigkeit aus der Leiste (dann nächstes Antippen = Ziel)
+const meine = i => !netz || i === netz.ich;
 const welt = (sx, sy) => [(sx - cw / 2) / cam.z + cam.x, (sy - chh / 2) / cam.z + cam.y];
 function kachelBei(sx, sy) {
   const [wx, wy] = welt(sx, sy);
+  for (const runde of [0, 1, 2])      // Kluft: unten im Loch (0) oder auf Höhe des Randes (1); zuerst alles, womit man etwas tun kann; Fels nur, wenn sonst nichts dort ist (er verdeckt oft die Kachel dahinter)
   for (let d = W + H - 2; d >= 0; d--) for (let x = Math.min(W - 1, d); x >= Math.max(0, d - H + 1); x--) {
-    const t = T(x, d - x), top = t.c === "R" ? t.h + t.rh : (t.c === "_" || t.c === "b") && !st.bridge ? -2.4 : tileTop(t);
+    const t = T(x, d - x); if (runde === 0 ? t.c === "R" : runde === 1 ? t.c !== "_" && t.c !== "b" : t.c !== "R") continue;
+    const top = t.c === "R" ? t.h + t.rh : (t.c === "_" || t.c === "b") && !st.bridge && !runde ? -2.4 : tileTop(t);
     const [X, Y] = iso(x, d - x, top);
     if (Math.abs(wx - X) / (TW / 2) + Math.abs(wy - Y) / (TH / 2) <= 1) return t;
+    const hoch = "ijkl".includes(t.c) ? 40 : t.c === "G" && !st.fels[felsNr(t.x, t.y)].weg ? 36 : t.c === "F" || t.c === "M" ? 46 : 0;      // hohe Dinge auch oben treffen
+    if (hoch && Math.abs(wx - X) < 17 && wy < Y && wy > Y - hoch) return t;
   }
   return null;
 }
 function figurBei(sx, sy) {
-  const [wx, wy] = welt(sx, sy); let best = null, bd = Math.max(26, 30 / cam.z);
-  for (const f of figs) { const [X, Y] = figPos(f); const d = Math.hypot(wx - X, wy - (Y - 24)); if (d < bd) { bd = d; best = f; } }
+  const [wx, wy] = welt(sx, sy); let best = null, bd = Math.max(20, 24 / cam.z);
+  for (const f of figs) { const [X, Y] = figPos(f); const d = Math.hypot(wx - X, (wy - (Y - 26)) * .8); if (d < bd) { bd = d; best = f; } }
   return best;
 }
 function lp(sx, sy) { const r = cv.getBoundingClientRect(); return [sx - r.left, sy - r.top]; }
+let tippRing = null;
 cv.addEventListener("contextmenu", e => e.preventDefault());
 cv.addEventListener("pointerdown", e => {
   if (!st || st.won) return;
-  cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
-  const [x, y] = lp(e.clientX, e.clientY), f = figurBei(x, y);
+  try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  const [x, y] = lp(e.clientX, e.clientY); let f = figurBei(x, y); if (f && !meine(f.i)) f = null;      // die andere Figur ist kein Hindernis beim Tippen
   const p = {x, y, x0: x, y0: y, t0: performance.now(), fig: f ? f.i : null, moved: false, fired: false, lp: true};
   zeiger.set(e.pointerId, p);
-  if (!f) p.timer = setTimeout(() => { if (!p.moved && zeiger.get(e.pointerId) === p) { p.fired = true; const t = kachelBei(p.x, p.y); if (t) { const g = figs[sel]; folgen = true; faehigkeit(g, t.x, t.y); } } }, LANG);
+  if (!f || f.i === sel) p.timer = setTimeout(() => { if (!p.moved && zeiger.get(e.pointerId) === p) { p.fired = true; const t = kachelBei(p.x, p.y); if (t) { folgen = true; tippRing = {x: t.x, y: t.y, t: now}; tu({a: "faeh", i: sel, x: t.x, y: t.y}); } } }, LANG);
   const frei = [...zeiger.values()].filter(q => q.fig === null);
   if (frei.length === 2) { const [a, b] = frei; pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), z: cam.z}; for (const q of frei) { q.moved = true; clearTimeout(q.timer); } }
 });
@@ -912,25 +1361,30 @@ function hoch(e) {
   if (!st || st.won || e.type === "pointercancel") return;
   if (p.fig !== null) {
     const f = figs[p.fig];
-    if (!p.moved) { waehle(f.i); return; }
+    if (p.fired) return;
+    const u = !p.moved && f.i === sel && !f.path.length && kachelBei(p.x, p.y);      // die gewählte Figur steht vor einem Ding: das Ding dahinter ist gemeint
+    if (u && !(u.x === f.x && u.y === f.y)) { tippe(u); return; }
+    if (!p.moved) { if (f.i === sel && f.path.length) tu({a: "stopp", i: f.i}); else waehle(f.i); return; }
     const t = kachelBei(p.x, p.y); if (!t) return;
     if (modus === "solo") waehle(f.i, true);
     if (t.x === f.x && t.y === f.y) return;
-    if (geht(f, t.x, t.y)) geh(f, t.x, t.y); else faehigkeit(f, t.x, t.y);
+    tu({a: geht(f, t.x, t.y) ? "geh" : "faeh", i: f.i, x: t.x, y: t.y});
     return;
   }
   if (p.moved || p.fired) return;
-  const t = kachelBei(p.x, p.y); if (!t) return;
-  const g = figs[sel]; folgen = true;
-  if (bereit) { const ab = bereit; bereit = null; leiste(); faehigkeit(g, t.x, t.y, ab); return; }
-  if (geht(g, t.x, t.y)) geh(g, t.x, t.y);
-  else toast(warum(g, t.x, t.y));
+  const t = kachelBei(p.x, p.y); if (t) tippe(t);
+}
+function tippe(t) {
+  folgen = true; tippRing = {x: t.x, y: t.y, t: now};
+  if (bereit) { const ab = bereit; bereit = null; leiste(); tu({a: "faeh", i: sel, x: t.x, y: t.y, ab}); return; }
+  tu({a: "geh", i: sel, x: t.x, y: t.y});
 }
 cv.addEventListener("pointerup", hoch);
 cv.addEventListener("pointercancel", hoch);
 cv.addEventListener("wheel", e => { e.preventDefault(); cam.z = Math.max(.35, Math.min(2.5, cam.z * (e.deltaY < 0 ? 1.1 : .9))); }, {passive: false});
 
 function waehle(i, still) {
+  if (!meine(i)) return;
   sel = i; folgen = true; uebersicht = false; $("#bKarte").classList.remove("an"); leiste();
   if (!still) { const f = figs[i]; tipp(f.ch.emo + " " + f.ch.name + ": " + f.ab.map(a => AB[a].emo + " " + AB[a].txt).join(" · ")); }
 }
@@ -938,7 +1392,7 @@ function waehle(i, still) {
 /* ================= Oberfläche ================= */
 const $ = s => document.querySelector(s);
 let toastT = 0, tippT = 0;
-function toast(s) { if (!s) return; const t = $("#toast"); t.textContent = s; t.classList.add("an"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("an"), 2800); }
+function zeigeToast(s) { const t = $("#toast"); t.textContent = s; t.classList.add("an"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("an"), Math.max(2800, s.length * 55)); }
 function tipp(s, ms) { const t = $("#tipp"); t.textContent = s; t.hidden = false; clearTimeout(tippT); tippT = setTimeout(() => { t.hidden = true; }, ms || 5000); }
 function portrait(id, px) {
   const c = document.createElement("canvas"), r = Math.min(3, window.devicePixelRatio || 1);
@@ -947,121 +1401,231 @@ function portrait(id, px) {
   figur(g, id, px / 2, px * .88, px / 72, {licht: id === "lampe"});
   return c;
 }
+/* Was sieht gerade nur dieser Spieler / diese Figur? (nur, was im Level vorkommt) */
+function wissenText() {
+  if (modus === "multi" || !figs[sel]) return "";
+  const f = figs[sel], hatX = LV.rows.some(r => r.includes("x")), a = [];
+  if (hatX && f.ab.includes("spaehen")) a.push("⚠️ Fallen");
+  if (K.tiere.length && f.ab.includes("eng")) a.push("🐾 Tiere");
+  if (K.wtor.length && f.ab.includes("funk")) a.push("📻 Funkspruch"); else if (K.wtor.length) a.push("🔣 Zeichen");
+  return a.length ? (netz ? "Nur du siehst: " : f.ch.name + " sieht: ") + a.join(" · ") : "";
+}
 function leiste() {
   const L = $("#leiste"); L.innerHTML = "";
-  for (const f of figs) {
-    const b = document.createElement("button"); b.className = "chip"; b.setAttribute("aria-pressed", f.i === sel ? "true" : "false");
+  for (const f of netz ? [figs[netz.ich], ...figs.filter(f => f.i !== netz.ich)] : figs) {
+    const mein = meine(f.i), b = document.createElement("button"); b.className = "chip" + (mein ? "" : " fremd"); b.setAttribute("aria-pressed", mein && f.i === sel ? "true" : "false");
     b.appendChild(portrait(f.ch.id, 48));
-    const s = document.createElement("span"); s.innerHTML = "<b>" + f.ch.name + "</b>";
+    const s = document.createElement("span"); s.innerHTML = "<b>" + (netz ? (mein ? "Du: " : "Partner: ") : "") + f.ch.name + "</b>";
     const abs = document.createElement("span"); abs.className = "abs";
     for (const a of f.ab) {
       const q = document.createElement("span"); q.className = "ab" + (bereit === a && f.i === sel ? " an" : ""); q.textContent = AB[a].emo; q.title = AB[a].name + ": " + AB[a].txt;
-      q.onclick = ev => { ev.stopPropagation(); waehle(f.i, true); bereit = bereit === a ? null : a; leiste(); if (bereit) tipp(AB[a].emo + " " + AB[a].name + ": jetzt das Ziel antippen.", 4000); };
+      if (mein) q.onclick = ev => { ev.stopPropagation(); waehle(f.i, true); bereit = bereit === a ? null : a; leiste(); if (bereit) tipp(AB[a].emo + " " + AB[a].name + ": jetzt das Ziel antippen.", 4000); };
       abs.appendChild(q);
     }
     s.appendChild(abs); b.appendChild(s);
-    b.onclick = () => waehle(f.i);
+    b.onclick = () => mein ? waehle(f.i) : tipp(f.ch.emo + " " + f.ch.name + " wird vom anderen Handy geführt und kann: " + f.ab.map(a => AB[a].emo + " " + AB[a].name).join(" · "));
     f.chip = b; L.appendChild(b);
   }
-  zaehle();
+  const w = wissenText(); $("#wissen").textContent = w; $("#wissen").hidden = !w; $("#bStill").hidden = !K.tiere.length;
+}
+let zielWar = "";
+function anzeigen() {             // Kopfzeile, Ziel-Fahnen, Schlusskarte – aus dem Zustand, darum auf beiden Handys gleich
+  $("#sSchritte").textContent = st.steps; $("#sZeit").textContent = mmss(st.zeit);
+  const z = figs.map(f => +(T(f.x, f.y).c === "Z")).join("");
+  if (z !== zielWar) { zielWar = z; $("#sZiel").textContent = imZiel() + "/" + figs.length; for (const f of figs) if (f.chip) f.chip.classList.toggle("ziel", z[f.i] === "1"); }
+  if (st.won && $("#ende").hidden && !kamZiel) endeZeigen();
+}
+function endeZeigen() {
+  const k = st.k, parS = LV.par[k] || 999, parZ = 90 + 45 * k + (st.lv ? 60 : 0) + (netz ? 90 : 0), s1 = st.steps <= parS, s2 = st.zeit <= parZ, sterne = 1 + (s1 ? 1 : 0) + (s2 ? 1 : 0);
+  const best = lager.lies("gipfel-best") || {}, key = LV.id + "-" + k + (netz ? "-fern" : ""), alt = best[key], neu = !alt || sterne > alt.s || sterne === alt.s && st.steps < alt.n;
+  if (neu) { best[key] = {s: sterne, n: st.steps, z: Math.round(st.zeit)}; lager.schreib("gipfel-best", best); }
+  $("#tipp").hidden = $("#bStill").hidden = true; const e = $("#ende"), nxt = LEVELS[st.lv + 1], pannen = st.schreck + st.rutsche; e.hidden = false;
+  e.innerHTML = '<div class="karte"><h3>' + (nxt ? "Alle im Ziel! 🎉" : "Gipfel erreicht! ⛰️") + '</h3><div class="sterne">' + [0, 1, 2].map(i => '<i class="' + (i < sterne ? "an" : "") + '">★</i>').join("") +
+    '</div><div style="font-size:14px;color:var(--mut)">' + figs.map(f => f.ch.emo).join(" ") + " – " + LV.name + (pannen ? "<br>" + (st.schreck ? "🐾 " + st.schreck + "× erschreckt " : "") + (st.rutsche ? "🪨 " + st.rutsche + "× gerutscht" : "") : K.tiere.length ? "<br>🤫 Kein Tier hat euch bemerkt!" : "") + "</div>" +
+    '<div class="zz"><div>👣 Schritte<b>' + st.steps + '</b><small>' + (s1 ? "★ " : "") + "Ziel ≤ " + parS + '</small></div><div>⏱ Zeit<b>' + mmss(st.zeit) + '</b><small>' + (s2 ? "★ " : "") + "Ziel ≤ " + mmss(parZ) + "</small></div></div>" +
+    (neu && alt ? '<div style="margin:-4px 0 10px;color:var(--ok);font-weight:700">Neuer Bestwert!</div>' : (alt && !neu ? '<div style="margin:-4px 0 10px;color:var(--mut);font-size:13px">Bestwert: ' + "★".repeat(alt.s) + " · " + alt.n + " Schritte</div>" : "")) +
+    '<div class="kn"><button id="eNochmals"' + (nxt ? "" : ' class="h"') + '>Nochmals</button>' + (nxt ? '<button id="eWeiter" class="h">Weiter ▸</button>' : "") + '<button id="eTitel">' + (netz ? "Raum" : "Titel") + "</button></div></div>";
+  const los = lv => { if (!netz) starte(ids0, modus, lv); else if (netz.rolle === "wirt") fernStart(lv); else { netz.befehl({a: "level", lv}); zeigeToast("Einen Moment …"); } };
+  const lv = st.lv; $("#eNochmals").onclick = () => los(lv); if (nxt) $("#eWeiter").onclick = () => los(lv + 1);
+  $("#eTitel").onclick = zurueck;
+  kamZiel = true;
 }
 
-/* Titel */
-let wahl = ["kletterin", "traeger", "lampe"], ids0 = wahl.slice();
+/* ---------- Titel ---------- */
+let wahl = ["kletterin", "traeger"], wahlLv = 0, ids0 = wahl.slice();
 const PARTY = (location.pathname.match(/\/p\/([^/]+)\/g\//) || [])[1] || "";
+function info(s) { const i = $("#partyInfo"); i.hidden = !s; i.textContent = s || ""; }
+function levelMalen() {
+  const best = lager.lies("gipfel-best") || {};
+  for (const [box, akt, geht] of [["#levels", wahlLv, true], ["#fLevels", netz ? netz.lob.lv : 0, !!netz && netz.rolle === "wirt"]]) {
+    const E = $(box); E.innerHTML = "";
+    LEVELS.forEach((l, i) => {
+      const b = document.createElement("button"); b.className = "modus"; b.dataset.lv = i; b.setAttribute("aria-pressed", i === akt ? "true" : "false"); b.disabled = !geht && box === "#fLevels";
+      const s = Math.max(0, ...Object.keys(best).filter(k => k.startsWith(l.id + "-")).map(k => best[k].s || 0));
+      b.innerHTML = '<span class="ic">' + l.emo + "</span><span><b>" + (i + 1) + " · " + l.name + "</b><small>" + l.kurz + (s ? " · <span class='stern'>" + "★".repeat(s) + "</span>" : "") + "</small></span>";
+      b.onclick = () => { if (box === "#levels") wahlLv = i; else netz.lob.lv = i; levelMalen(); };
+      E.appendChild(b);
+    });
+  }
+}
+function figurKnopf(c, an, tun, aus) {
+  const b = document.createElement("button"); b.className = "fk"; b.dataset.fig = c.id; b.setAttribute("aria-pressed", an ? "true" : "false"); b.disabled = !!aus;
+  b.appendChild(portrait(c.id, 64)); b.insertAdjacentHTML("beforeend", "<b>" + c.emo + " " + c.name + "</b><small>" + (aus || AB[c.ab].txt) + "</small>"); b.onclick = () => tun(b); return b;
+}
+const teamText = V => "<div class='zl'>" + V.map(f => "<span>" + f.ch.emo + " " + f.ch.name + ": " + f.ab.map(a => AB[a].emo).join("") + "</span>").join("") + "</div>";
 function titelMalen() {
   const F = $("#figs"); F.innerHTML = "";
-  for (const c of CH) {
-    const b = document.createElement("button"); b.className = "fk"; b.setAttribute("aria-pressed", wahl.includes(c.id) ? "true" : "false");
-    b.appendChild(portrait(c.id, 64));
-    b.insertAdjacentHTML("beforeend", "<b>" + c.emo + " " + c.name + "</b><small>" + AB[c.ab].txt + "</small>");
-    b.onclick = () => {
-      if (wahl.includes(c.id)) { if (wahl.length <= 2) { kurz(b); return; } wahl = wahl.filter(x => x !== c.id); }
-      else wahl.push(c.id);
-      wahl = CH.map(x => x.id).filter(x => wahl.includes(x)); titelMalen();
-    };
-    F.appendChild(b);
-  }
+  for (const c of CH) F.appendChild(figurKnopf(c, wahl.includes(c.id), b => {
+    if (wahl.includes(c.id)) { if (wahl.length <= 2) { b.animate && b.animate([{transform: "translateX(-4px)"}, {transform: "translateX(4px)"}, {transform: "none"}], {duration: 220}); info("Mindestens 2 Figuren."); return; } wahl = wahl.filter(x => x !== c.id); }
+    else wahl.push(c.id);
+    info(""); wahl = CH.map(x => x.id).filter(x => wahl.includes(x)); titelMalen();
+  }));
   const V = verteile(wahl), n = wahl.length;
-  $("#team").innerHTML = "<b>" + n + " Figuren</b> – " + (n === 6 ? "jede mit einer Fähigkeit" : n === 2 ? "je 3 Fähigkeiten" : n === 3 ? "je 2 Fähigkeiten" : "einige mit 2 Fähigkeiten") +
-    ". " + (Math.max(1, n - 1)) + " Druckplatte" + (n > 2 ? "n" : "") + " gleichzeitig.<div class='zl'>" + V.map(f => "<span>" + f.ch.emo + " " + f.ch.name + ": " + f.ab.map(a => AB[a].emo).join("") + "</span>").join("") + "</div>";
+  $("#team").innerHTML = "<b>" + n + " Figuren</b> – " + (n === 6 ? "jede mit einer Fähigkeit" : n === 2 ? "je 3 Fähigkeiten" : n === 3 ? "je 2 Fähigkeiten" : "einige mit 2 Fähigkeiten") + teamText(V);
+  levelMalen(); modusMalen();
 }
-function kurz(b) { b.animate && b.animate([{transform: "translateX(-4px)"}, {transform: "translateX(4px)"}, {transform: "none"}], {duration: 220}); toast2("Mindestens 2 Figuren."); }
-function toast2(s) { const i = $("#partyInfo"); i.hidden = false; i.textContent = s; setTimeout(() => { i.hidden = true; }, 1800); }
-for (const b of document.querySelectorAll(".modus")) b.onclick = () => {
-  if (b.getAttribute("aria-disabled") === "true") {      // «Jedes am eigenen Handy»: kommt bald, nicht wählbar
-    const i = $("#partyInfo"); i.hidden = false;
-    i.innerHTML = (PARTY ? "<b>Spielecke gefunden.</b> " : "") + "<b>Kommt bald:</b> Die Spielecke von MoveEye öffnen, alle scannen den QR-Code, jedes wählt eine Figur und steuert sie am eigenen Handy. " +
-      "Bis dahin: <b>Allein</b> oder <b>Zusammen an einem Gerät</b> spielen.";
-    return;
+function modusMalen() {
+  for (const x of document.querySelectorAll("#modi .modus")) x.setAttribute("aria-pressed", x.dataset.m === modus ? "true" : "false");
+  $("#modi").hidden = $("#modiT").hidden = !!netz;
+  $("#lokal").hidden = modus === "fern"; $("#fern").hidden = modus !== "fern"; lobbyMalen();
+  const alt = lager.lies(FERN_K); $("#zurueckRaum").hidden = !!netz || !alt || Date.now() - alt.t > 6 * 3600e3 || alt.art === "tab"; if (alt) $("#zurueckRaum").textContent = "↩ Zurück in Raum " + alt.code;
+}
+function lobbyMalen() {
+  if (modus !== "fern") return;
+  $("#fWahl").hidden = !!netz; $("#fRaum").hidden = !netz; if (!netz) return;
+  const w = netz.rolle === "wirt", da = partnerDa(), L = netz.lob, ich = w ? L.h : (netz.bef.filter(b => b.a === "figur").pop() || {id: L.g}).id, er = w ? L.g : L.h;
+  $("#fCode").textContent = netz.L.code;
+  $("#fStatus").textContent = da ? "✅ Verbunden – wählt eure Figuren." : w ? "Auf dem zweiten Handy: «Raum beitreten» und diesen Code eingeben." : "Suche den Raum …"; $("#fStatus").classList.toggle("ok", !!da);
+  const q = $("#fQr"), qr = w && !da && netz.L.art === "pi"; if (qr && !q.src) { q.onerror = () => { q.hidden = true; }; q.src = piBasis() + "/qr?" + new URLSearchParams({code: netz.L.code, token: netz.L.token, u: seite()}); } q.hidden = !qr;
+  const F = $("#fFigs"); F.innerHTML = "";
+  for (const c of CH) F.appendChild(figurKnopf(c, c.id === ich, () => { if (w) { L.h = c.id; lager.schreib("gipfel-figur", c.id); } else netz.befehl({a: "figur", id: c.id}); lobbyMalen(); }, c.id === er ? "vom Partner gewählt" : ""));
+  $("#fTeam").innerHTML = L.h && L.g ? "<b>Euer Team</b> – jeder kann 3 Dinge:" + teamText(verteile([L.h, L.g])) : "Sobald der Partner da ist, seht ihr hier, wer was kann.";
+  $("#fLos").hidden = !w; $("#fLos").disabled = !(da && L.g && L.g !== L.h); $("#fWarte").hidden = w; levelMalen();
+}
+async function raumOeffnen() {
+  info("Verbinde …"); const art = await leitungsArt(); if (!art) { info(KEINNETZ); return; }
+  let L; try {
+    if (art === "pi") { const x = await piFrage("POST", "neu"); if (!x.j.ok) { info(PIFEHLER[x.j.fehler] || "Das hat nicht geklappt. Nochmals versuchen."); return; } L = piLeitung(x.j.code, x.j.token); }
+    else L = art === "raum" ? await raumLeitung(neuerCode()) : tabLeitung(neuerCode());
+  } catch (e) { info("Das hat nicht geklappt. Nochmals versuchen."); return; }
+  info(""); netzNeu("wirt", L); const l = lager.lies("gipfel-figur"); netz.lob.h = CH.some(c => c.id === l) ? l : "kletterin"; lobbyMalen(); modusMalen();
+}
+const KEINNETZ = "Zwei Handys gehen hier noch nicht: Dafür braucht es MoveEye mit der Gipfeltreffen-Vermittlung. «Allein» und «An einem Gerät» gehen immer.";
+async function raumBeitreten(code, token) {
+  code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (code.length !== 4) { info("Der Code hat 4 Zeichen."); return; }
+  info("Verbinde …"); const art = await leitungsArt(); if (!art) { info(KEINNETZ); return; }
+  let L; try {
+    if (art === "pi") { const x = await piFrage("POST", "beitreten", token ? {code, token} : {code}); if (!x.j.ok) { info(PIFEHLER[x.j.fehler] || "Das hat nicht geklappt. Nochmals versuchen."); return; } L = piLeitung(code, x.j.token); }
+    else L = art === "raum" ? await raumLeitung(code) : tabLeitung(code);
+  } catch (e) { info("Das hat nicht geklappt. Nochmals versuchen."); return; }
+  info(""); netzNeu("gast", L); modusMalen(); gastSenden();
+  const m = netz; setTimeout(() => { if (netz === m && !netz.da) netzEnde("Raum " + code + " nicht gefunden. Ist er auf dem anderen Handy offen?"); }, 9000);
+}
+async function raumZurueck() {
+  const a = lager.lies(FERN_K); if (!a) return; modus = "fern";
+  if (a.rolle === "gast") { await raumBeitreten(a.code, a.token); return; }
+  const art = await leitungsArt(); if (art !== a.art) { info(KEINNETZ); return; }
+  if (art === "pi") { const x = await piFrage("POST", "beitreten", {code: a.code, token: a.token}); if (!x.j.ok) { lager.weg(FERN_K); info(PIFEHLER.weg); modusMalen(); return; } }
+  const L = art === "pi" ? piLeitung(a.code, a.token) : await raumLeitung(a.code), b = a.bild || {};
+  info(""); netzNeu("wirt", L, {lob: b.lob || {h: "kletterin", g: null, lv: 0}, n: (b.n || 0) + 1000, evN: ((b.ev || []).pop() || {n: 0}).n});
+  if (b.ph === "spiel" && b.d) {      // mitten im Spiel neu geladen: Stand zurückholen
+    netz.ph = "spiel"; starte(b.d.ids, "fern", b.d.st.lv); st = b.d.st; now = b.d.now; b.d.f.forEach((o, i) => { const f = figs[i]; for (const k of FD) f[k] = o[k]; f.fx = f.x; f.fy = f.y; f.prog = 0; f.path = []; f.sicher = o.s; });
   }
-  modus = b.dataset.m;
-  for (const x of document.querySelectorAll(".modus")) x.setAttribute("aria-pressed", x === b ? "true" : "false");
-  $("#partyInfo").hidden = true;
-};
-$("#los").onclick = () => { if (modus === "solo" || modus === "multi") starte(wahl.slice(), modus); };
-$("#bNeu").onclick = () => { if (!st.steps || confirm("Neu beginnen?")) starte(ids0, modus); };
+  modusMalen();
+}
+for (const b of document.querySelectorAll("#modi .modus")) b.onclick = () => { if (netz) return; modus = b.dataset.m; info(""); modusMalen(); };
+$("#los").onclick = () => starte(wahl.slice(), modus, wahlLv);
+$("#fNeu").onclick = raumOeffnen;
+$("#fBei").onclick = () => raumBeitreten($("#fEin").value);
+$("#fEin").addEventListener("keydown", e => { if (e.key === "Enter") raumBeitreten(e.target.value); });
+$("#fLos").onclick = () => fernStart(netz.lob.lv);
+$("#fWeg").onclick = () => netzEnde("");
+$("#zurueckRaum").onclick = raumZurueck;
+/* Rückfragen im Spiel selbst (kein confirm: das gibt es nicht überall) */
+function frage(text, ja, tun) { $("#fragText").textContent = text; $("#fragJa").textContent = ja; $("#frag").hidden = false; $("#fragJa").onclick = () => { $("#frag").hidden = true; tun(); }; }
+$("#fragNein").onclick = () => { $("#frag").hidden = true; };
+$("#bNeu").onclick = () => { if (netz && netz.rolle === "gast") { tipp("Neu beginnen kann das Handy, das den Raum eröffnet hat."); return; } const tun = () => netz ? fernStart(st.lv) : starte(ids0, modus, st.lv); if (!st.steps || st.won) tun(); else frage("Dieses Level neu beginnen?", "Neu beginnen", tun); };
 $("#bHilfe").onclick = () => { $("#hilfe").hidden = false; };
 $("#hilfeZu").onclick = () => { $("#hilfe").hidden = true; };
+$("#bStill").onclick = () => { if (st && !st.won) { if (modus === "multi") figs.forEach(f => tu({a: "stopp", i: f.i})); else tu({a: "stopp", i: sel}); } };
 $("#bKarte").onclick = () => { uebersicht = !uebersicht; $("#bKarte").classList.toggle("an", uebersicht); if (uebersicht) { const f = fitZoom(); cam.x = f.x; cam.y = f.y; cam.z = f.z; } else { cam.z = startZoom(); folgen = true; } };
-$("#backS").onclick = e => { e.preventDefault(); zumTitel(); };
-function zumTitel() { $("#spiel").hidden = true; $("#titel").hidden = false; $("#ende").hidden = true; titelMalen(); }
+$("#backS").onclick = e => { e.preventDefault(); if (netz && st && !st.won) frage("Das Spiel verlassen? Es endet für beide.", "Verlassen", zurueck); else zurueck(); };
+function zurueck() {              // zurück in die Lobby (Wirt), Raum verlassen (Gast) oder zum Titel
+  if (netz && netz.rolle === "wirt") { netz.ph = "lobby"; st = null; wirtSenden(true); zumTitel(); } else if (netz) netzEnde(""); else zumTitel();
+}
+function zumTitel() { $("#spiel").hidden = true; $("#titel").hidden = false; $("#ende").hidden = true; $("#frag").hidden = true; titelMalen(); }
 function startZoom() { return Math.min(cw, chh) >= 700 ? 1.15 : 1; }
-function starte(ids, m) {
-  ids0 = ids.slice(); modus = m;
-  baue(ids); $("#titel").hidden = true; $("#spiel").hidden = false; $("#ende").hidden = true; kamZiel = false; bereit = null;
+function starte(ids, m, lv) {
+  ids0 = ids.slice(); modus = m; if (!netz) now = 0; baue(lv || 0, ids); spielZeigen();
+}
+function spielZeigen() {
+  $("#titel").hidden = true; $("#spiel").hidden = false; $("#ende").hidden = true; $("#frag").hidden = true; kamZiel = false; bereit = null; zielWar = ""; tippRing = null; $("#toast").classList.remove("an");
   leiste(); groesse();
-  if (modus === "multi") { const f = fitZoom(); cam.x = f.x; cam.y = f.y + (f.z < .6 ? 0 : 0); cam.z = Math.max(f.z, Math.min(cw, chh) >= 700 ? .62 : .45); folgen = false; uebersicht = true; $("#bKarte").classList.add("an"); }
-  else { cam.z = startZoom(); uebersicht = false; folgen = true; const p = figPos(figs[0]); cam.x = p[0]; cam.y = p[1] - 30; }
-  tipp(modus === "multi" ? "Zusammen: jedes zieht seine Figur mit dem Finger ans Ziel. Lange drücken = Fähigkeit." : "Bringt alle zur Hütte. Antippen = gehen · Figur antippen = wechseln · lange drücken = Fähigkeit.", 7000);
+  if (modus === "multi") { const f = fitZoom(); cam.x = f.x; cam.y = f.y; cam.z = Math.max(f.z, Math.min(cw, chh) >= 700 ? .62 : .45); folgen = false; uebersicht = true; $("#bKarte").classList.add("an"); }
+  else { cam.z = startZoom(); uebersicht = false; folgen = true; $("#bKarte").classList.remove("an"); const p = figPos(figs[sel]); cam.x = p[0]; cam.y = p[1] - 30; }
+  tipp(netz ? "Ihr seht nicht dasselbe – redet miteinander! Antippen = gehen · lange drücken = Fähigkeit." : modus === "multi" ? "Zusammen: jedes zieht seine Figur mit dem Finger ans Ziel. Lange drücken = Fähigkeit." : "Jede Figur sieht etwas anderes: unten wechseln. Antippen = gehen · lange drücken = Fähigkeit.", 8000);
 }
 document.addEventListener("click", function (e) { const a = e.target.closest && e.target.closest("a"); if (!a || a.closest("#mw-back")) return; if (a.getAttribute("href") !== "../") return; const b = document.querySelector("#mw-back a"); if (b) { e.preventDefault(); e.stopPropagation(); b.click(); } }, true);
+if (window.claude) $("#backT").hidden = true;         // in der Vorschau gibt es keine Spieleliste
 window.addEventListener("resize", () => { if (!$("#spiel").hidden) groesse(); });
 /* Zeichenfläche neu messen, sobald sich ihre Grösse ändert (Leiste unten, Kopfzeile, Vollbild) – sonst sitzt der Klick versetzt. */
 if (window.ResizeObserver) new ResizeObserver(() => { if (!$("#spiel").hidden) groesse(); }).observe(cv);
 
 let last = performance.now();
 function frame(t) {
-  const dt = Math.min(.05, (t - last) / 1000); last = t;
-  if (st && !pausiert && !$("#spiel").hidden) { update(dt); zeichne(); $("#sSchritte").textContent = st.steps; $("#sZeit").textContent = mmss(st.zeit); }
+  const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t;
+  if (st && !pausiert && !$("#spiel").hidden) { update(dt); zeichne(); anzeigen(); }
+  netzTakt();
   requestAnimationFrame(frame);
 }
+{ const m = location.search.match(/[?&]fern=([A-Za-z0-9]{4})/); if (m) { modus = "fern"; $("#fEin").value = m[1].toUpperCase(); } }
 titelMalen(); requestAnimationFrame(frame);
+if ($("#fEin").value && modus === "fern") raumBeitreten($("#fEin").value);        // QR-Code: gleich in den Raum
 
 /* ================= Test-Haken (Playwright, ohne Warten) ================= */
 window.GT = {
-  start: (ids, m) => starte(ids || ["kletterin", "traeger", "lampe"], m || "solo"),
-  state: () => ({k: st.k, steps: st.steps, zeit: st.zeit, won: st.won, bridge: st.bridge, hole: st.holeFilled, barrier: st.barrier, db: st.db, gate: st.gate,
-    rev: st.rev.size, lanterns: st.lanterns.length, figs: figs.map(f => ({id: f.ch.id, ab: f.ab, x: f.x, y: f.y, path: f.path.length, carry: f.carry}))}),
-  wer: a => (wer(a) || {}).i,
+  LEVELS, start: (ids, m, lv) => starte(ids || ["kletterin", "traeger", "lampe"], m || "solo", lv || 0),
+  state: () => ({lv: st.lv, k: st.k, steps: st.steps, zeit: st.zeit, won: st.won, schreck: st.schreck, rutsche: st.rutsche, bridge: st.bridge, hole: st.holeFilled, barrier: st.barrier, db: st.db, gate: st.gate, runen: st.runen, eing: st.eing, fels: st.fels.map(g => g.weg),
+    rev: Object.keys(st.rev).length, lanterns: st.lanterns.length, now, figs: figs.map(f => ({id: f.ch.id, ab: f.ab, x: f.x, y: f.y, path: f.path.length, carry: f.carry}))}),
+  netz: () => netz && {rolle: netz.rolle, code: netz.L.code, ph: netz.ph, da: partnerDa(), bild: netz.rolle === "wirt" ? JSON.stringify(bild()).length : 0, offen: netz.bef.length},
+  sicht: () => ({fallen: M.filter(m => m.c === "x" && !st.rev[m.y * W + m.x] && siehtFallen(m.x, m.y)).length, tiere: K.tiere.filter(t => siehtTiere(tierJetzt(t))).length, code: !!siehtCode(), zeichen: siehtZeichen()}),
+  wer: a => (wer(a) || {}).i, tu, st: () => st, K: () => K,
   walk: (i, x, y) => geh(figs[i], x, y),
   abil: (i, x, y, ab) => faehigkeit(figs[i], x, y, ab),
   idle: () => figs.every(f => !f.path.length),
-  run: s => { for (let i = 0; i < s * 60; i++) update(1 / 60); zeichne(); },
+  run: s => { for (let i = 0; i < s * 60; i++) update(1 / 60); zeichne(); anzeigen(); },
   pause: p => { pausiert = !!p; },
   select: i => waehle(i, true),
   cam: (x, y, z) => { const t = T(x, y); const p = iso(x, y, t.h); cam.x = p[0]; cam.y = p[1]; if (z) cam.z = z; folgen = false; },
-  place: (i, x, y) => { const f = figs[i]; f.x = f.fx = x; f.y = f.fy = y; f.path = []; },
+  place: (i, x, y) => { const f = figs[i]; f.x = f.fx = x; f.y = f.fy = y; f.path = []; f.prog = 0; },
   set: o => Object.assign(st, o),
   screen: (x, y) => { const t = T(x, y), p = iso(x, y, tileTop(t)), r = cv.getBoundingClientRect(); return [(p[0] - cam.x) * cam.z + cw / 2 + r.left, (p[1] - cam.y) * cam.z + chh / 2 + r.top]; },
-  /* Test-Spieler: löst das Level mit jeder Teamgrösse, nur über die Spiel-Regeln (Wege, Fähigkeiten) */
+  /* Test-Spieler: löst jedes Level mit jeder Teamgrösse, nur über die Spiel-Regeln (Wege, Fähigkeiten). Er weicht Fallen und Tieren aus. */
   bot: () => {
-    const warte = () => { for (let i = 0; i < 6000 && !GT.idle(); i++) update(1 / 60); };
-    const W_ = a => figs[GT.wer(a)];
-    const alle = (ziele) => { figs.forEach((f, i) => geh(f, ziele[i % ziele.length][0], ziele[i % ziele.length][1])); warte(); };
-    faehigkeit(W_("seil"), 4, 27, "seil"); warte();
-    faehigkeit(W_("kraft"), 4, 25, "kraft"); warte();
-    const pl = st.plates; figs.forEach((f, i) => { if (i < pl.length) geh(f, pl[i][0], pl[i][1]); else geh(f, 4, 22); }); warte();
-    const L = W_("licht"); faehigkeit(L, 5, 18, "licht"); warte(); faehigkeit(L, 2, 16, "licht"); warte(); faehigkeit(L, 3, 14, "licht"); warte();
-    const K = W_("kraft"); faehigkeit(K, 4, 13, "kraft"); warte();
-    faehigkeit(W_("spaehen"), 4, 11, "spaehen"); warte();
-    figs.forEach((f, i) => { if (f !== K) geh(f, 3 + (i % 3), 9); }); warte();
-    geh(K, 4, 8); warte();
-    faehigkeit(W_("funk"), 8, 6, "funk"); warte();
-    faehigkeit(W_("eng"), 8, 4, "eng"); warte();
-    faehigkeit(W_("eng"), 4, 3, "eng"); warte();
-    alle(st.ziele); warte();
-    return GT.state();
+    const lauf = n => { for (let i = 0; i < n; i++) update(1 / 60); }, warte = () => { for (let i = 0; i < 9000 && !GT.idle() && !st.won; i++) update(1 / 60); };
+    const finde = c => M.find(m => m.c === c), frei = (x, y) => T(x, y).c !== "x", W_ = a => figs[GT.wer(a)];
+    const ruhig = (f, p) => K.tiere.every(t => [0, .15, .3, .45, .6].every(d => { const o = tierJetzt(t, now + d); return dist(o.x, o.y, f.x, f.y) > 2.5 && dist(o.x, o.y, p[0], p[1]) > 2.5; }));
+    const zu = (f, ziel, plan) => { for (let n = 0; n < 4000; n++) { if (st.won) return true; const p = bfs(f, ziel, frei); if (!p) return false; if (!p.length) return true; if (!ruhig(f, p[0])) { lauf(6); continue; } setzePfad(f, [p[0]]); warte(); } return false; };
+    const nach = (f, x, y) => zu(f, (a, b) => a === x && b === y);
+    const kann = (f, x, y, ab) => { const a = aktion(f, x, y, ab)[0]; if (!a || !zu(f, a.spot)) return false; faehigkeit(f, x, y, ab); warte(); return true; };
+    const alle = L => figs.forEach((f, i) => nach(f, ...L[i % L.length]));
+    const S = {
+      seil: () => { const b = finde("b"); kann(W_("seil"), b.x, b.y, "seil"); },
+      stein: () => kann(W_("kraft"), ...st.stone, "kraft"),
+      platten: () => { const p = K.plates; figs.forEach((f, i) => nach(f, ...(p[i] || [4, p[0][1]]))); },
+      laternen: () => { if (K.door && T(K.door[0], K.door[1] + 1).c !== "C") { const t = W_("kraft"); nach(t, K.door[0], K.door[1] + 1); kann(t, ...K.door, "kraft"); } for (const [x, y] of LV.lat) kann(W_("licht"), x, y, "licht"); },
+      tuer: () => { const t = W_("kraft"); if (st.held === null) kann(t, ...K.door, "kraft"); },
+      spaehen: () => { const q = finde("?"); if (T(K.door[0], K.door[1] - 1)) kann(W_("spaehen"), q.x, q.y, "spaehen"); },
+      fels: () => { const g = K.fels[0]; if (K.door) { const h = figs[st.held]; figs.forEach(f => { if (f !== h) zu(f, (a, b) => b < K.door[1] && b > g[0][1] + (K.lv === 0 ? 1 : 2)); }); if (h) zu(h, (a, b) => b < K.door[1] && b > g[0][1]); } else figs.forEach(f => zu(f, (a, b) => b === g[0][1] + 2));
+        const zwei = figs.slice(0, 2); for (const f of zwei) zu(f, aktion(f, ...g[0], "zusammen")[0].spot); for (const f of zwei) { faehigkeit(f, ...g[0], "zusammen"); warte(); } },
+      zeichen: () => { const h = figs.find(f => !f.ab.includes("funk")) || figs[0]; for (const z of st.code) { const q = K.steine[st.zeichen.indexOf(z)]; kann(h, ...q, "hand"); } },
+      gitter: () => { const q = finde("q"), P = K.tritt.slice().sort((a, b) => b[1] - a[1]), a = figs[0], b = figs[1]; nach(a, ...P[0]); figs.forEach(f => { if (f !== a) zu(f, (x, y) => y < q.y); }); nach(b, ...P[P.length - 1]); zu(a, (x, y) => y < q.y); },
+      bruecke: () => { const q = finde("F"); kann(W_("funk"), q.x, q.y, "funk"); },
+      schluessel: () => { kann(W_("eng"), ...K.key, "eng"); kann(W_("eng"), ...K.tor, "eng"); },
+      ziel: () => alle(K.ziele),
+    };
+    for (const s of LV.bot) { S[s](); if (GT.log) GT.log(s + " " + JSON.stringify(GT.state())); }
+    warte(); anzeigen(); return GT.state();
   },
 };
 </script>

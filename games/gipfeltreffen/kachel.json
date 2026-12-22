@@ -1,7 +1,7 @@
 {
  "dir": "gipfeltreffen",
  "name": "Gipfeltreffen",
- "desc": "Zusammen vom Zeltplatz zur Hütte.",
+ "desc": "Zusammen vom Zeltplatz auf den Gipfel.",
  "icon": "thumb.svg",
  "start": "index.html",
  "input": "touch",
@@ -13,11 +13,11 @@
   "rm": "Inscunter sin il piz"
  },
  "descs": {
-  "de": "Zusammen vom Zeltplatz zur Hütte.",
-  "en": "Together from the campsite to the hut.",
-  "fr": "Ensemble du camping jusqu’au refuge.",
-  "it": "Insieme dal campeggio alla capanna.",
-  "rm": "Ensemen dal campadi fin tar la chamona."
+  "de": "Zusammen vom Zeltplatz auf den Gipfel.",
+  "en": "Together from the campsite to the summit.",
+  "fr": "Ensemble du camping jusqu’au sommet.",
+  "it": "Insieme dal campeggio alla vetta.",
+  "rm": "Ensemen dal campadi fin sin il piz."
  },
  "lizenz": [
   "Gipfeltreffen  (gipfeltreffen/)",
