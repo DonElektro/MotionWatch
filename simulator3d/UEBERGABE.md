@@ -18,7 +18,11 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
   aus Halm-Karten, Blumen, kleine Steine; Winter: keines). Shader `fels_objekt`, `totholz`, `blumen_streu`, `halme_nah`.
 - Werkzeuge: `boden_texturen.py`, `boden_halme.py`, `boden_bilder.gd` + `boden_ansichten.json` (Bilder, `--nur`, `--qual`),
   Test `boden_streu_test.gd`. Quellen: `CREDITS.md`, `LIZENZEN.md`, `texturen/QUELLEN.txt`.
-- Später: siehe Schlussbericht des Helfers (Waldboden, Totholz-Dichte, Leistung auf echter Grafikkarte, Halme an steilen Wiesen).
+- Lagerplatz: 4 m um das Zelt (bzw. die Fläche eines Platzes) ohne Büschel, danach allmählich (`boden_nah.gd _platz_rand()`).
+- Leistung (Software-Bild, Bergtal, Bach / See / Mittag, gegen 62d5e35): Lite +4 … 5 %, «einfach» -5 … +2 %, «mittel» +40 … 100 %
+  (Relief, Büschel, Bäume; «Automatisch leichter» geht dann von selbst auf «einfach»). Auf echter Grafikkarte noch nicht gemessen.
+  Beim Messen `main.auto_perf = false`, sonst wechselt die Stufe mitten im Lauf.
+- Später: Waldboden, Totholz-Dichte, Leistung «mittel» auf echter Grafikkarte, Halme an steilen Wiesen, Boden am Abend bläulich.
 
 ## NEU 3.120.0 (real-sim-grafik, 22.12.2026): Grafik «Bäume nah / fern»
 

@@ -92,6 +92,7 @@ func _quiet() -> void:
 func _run() -> void:
 	await wait(3.0)
 	main.eco_idle = false
+	main.auto_perf = false                    # sonst schaltet die Auto-Grafik unter llvmpipe nach 30 s auf «einfach»
 	var args := OS.get_cmdline_user_args()
 	var qi := args.find("--qual")
 	if qi >= 0:

@@ -210,13 +210,22 @@ func _col(x: float, z: float) -> Color:
 
 
 func _platz_rand(x: float, z: float) -> float:
-	"""0 = auf der Fläche des Platzes (place_c, place_r), 1 = ab 12 m davon weg, dazwischen allmählich, mit unregelmässigem Rand"""
-	var d := Vector2(x, z).distance_to(bt.place_c) - float(bt.place_r) - 2.5
+	"""0 = am Lagerplatz (4 m um das Zelt bzw. die ganze Fläche eines Platzes: place_c, place_r), 1 = ab 9,5 m weiter draussen,
+	dazwischen allmählich, mit unregelmässigem Rand"""
+	var d := Vector2(x, z).distance_to(bt.place_c) - (float(bt.place_r) + 2.5 if float(bt.place_r) > 0.0 else 4.0)
 	if d <= 0.0:
 		return 0.0
-	if float(bt.place_r) <= 0.0:                 # no flat area (just a tent): as before
-		return 1.0
 	return smoothstep(0.0, 1.0, clampf(d / 9.5 + 0.35 * _nz.get_noise_2d(x * 4.0, z * 4.0), 0.02, 1.0))
+
+
+func _busy(x: float, z: float) -> bool:
+	"""wie bergtal.gd _busy, aber ohne den Kreis um den Lagerplatz selbst (dort gilt _platz_rand: kein Strich im Gras)"""
+	for b in bt._busy_pts:
+		if (b[0] as Vector2) == bt.place_c and is_equal_approx(float(b[1]), maxf(9.0, float(bt.place_r) + 6.0)):
+			continue
+		if Vector2(x, z).distance_to(b[0]) < float(b[1]):
+			return true
+	return false
 
 
 func _build(key: Vector2i) -> void:
@@ -245,7 +254,7 @@ func _build(key: Vector2i) -> void:
 			if info["land"]:
 				info["fk"] = bt.forest_k(sx, sz, h)
 				info["sd"] = Streu._stream_d(BT, sx, sz)
-				info["busy"] = bt._busy(sx, sz)
+				info["busy"] = _busy(sx, sz)
 				var sp := 0.02
 				if zn in ["scree", "boulders", "shore"]:
 					sp = 1.0
