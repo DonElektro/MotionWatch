@@ -5236,6 +5236,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_k6d_test.gd` – Kapitel 6 «Das versteckte Tal», Abschnitte 5 und 6 (eigener CI-Job: das ganze Kapitel dauert länger als ein Job darf).
 - `kit_kette_test.gd` – «Die Karte des Grossvaters»: Kapitel um Kapitel (22.11.2026), mit der echten Welt, ohne Bild:
 - `kit_maggie_frei_test.gd` – Test «Kapitel: jederzeit Maggie steuern» (Besitzer 29.11.2026, 11:51), Kapitel 2, echte Welt, ohne Bild:
+- `kit_punkt_test.gd` – Leuchtender Punkt und «Zum nächsten Abschnitt springen» in allen Schritten der 6 Kapitel («Die Karte des Grossvaters»,
 - `kit_sicht_test.gd` – Sichtmodus im Spiel «Die Karte des Grossvaters» (30.11.2026, Besitzer: «ab dem Spalt in der Kammer bleibt alles grün»):
 - `kit_spielpruefung_k6_test.gd` – Funde der Spielprüfung vom 22.12.2026, Kapitel 6 «Das versteckte Tal» – der leuchtende Punkt führt den Weg entlang:
 - `kit_spielpruefung_test.gd` – Funde der Spielprüfung vom 22.12.2026 («Die Karte des Grossvaters», Kapitel 1, 2, 3 und 5) – je Fund eine Prüfung, die vorher
@@ -5424,7 +5425,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `trailer_test.gd` – Test der Trailer (trailer.gd, trailer_buehne.gd, trailer_ton.gd) ohne Bild und ohne Welt:
 - `transportmodus_test.py` – Test «🧳 Transportmodus» (Teil 639zzzt, Planer 072, Hardware 080, Aufnahme 410).
 - `trinkwasser_test.py` – MoveEye: Test der OSM-Pakete «💧 Trinkwasser» und «🏕 Draussen» (Teil 639zzzzzwt, werkzeuge/osm_pakete/paket.py).
-- `tunnel_anzeige_test.gd` – Sim 3.118.1: Karte «Verbindung» sagt beim Tunnel erst «verbunden», wenn MoveEye wirklich Kopf-Daten schickt (Besitzer 22.12.2026).
+- `tunnel_anzeige_test.gd` – Sim 3.118.1: Karte «Verbindung» meldet beim Tunnel erst grün, wenn MoveEye wirklich Kopf-Daten schickt (Besitzer 22.12.2026).
 - `ueber_moveeye_test.py` – Test «Über MoveEye» (Teil 584 + 622, MoveEye 4.97.1, Besitzer 15.12.2026 18:36, Codewort).
 - `uebergabe_test.py` – Übergaben («Handshakes») – Tests, die je eine Schwachstelle nachstellen (Auftrag des Besitzers 07.12.2026,
 - `ui_gemeinsam_test.gd` – Test der gemeinsamen Menü-Datei im Simulator (P1, ohne Bild): res://ui_gemeinsam.json gegen main.gd (Gruppen, IDs,

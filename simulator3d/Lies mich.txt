@@ -494,6 +494,9 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.123.0
+3.123.0: Geschichten: Die Kamera folgt der Figur ruhiger (kein Springen an der Tür, kein Flackern an Wänden, mehr Abstand in engen Räumen) und bleibt in Kapitel 6 hinter Maggie. Der leuchtende Punkt liegt auf der richtigen Höhe, das Pausenmenü führt aus einem Abschnitt weiter, wenn man festhängt, und die Kapitelwahl passt auch auf das Handy hochkant · Karte «Verbindung»: zeigt, ob MoveEye diesen Simulator benutzt oder ob er wartet (mit MoveEye ab 5.22.0). So testest du: Geschichten → «Die Karte des Grossvaters» → Kapitel 1: durch die Hüttentür gehen, die Kamera bleibt ruhig → Kapitel 6: Maggie steuern, die Kamera bleibt hinter ihr → Karte «Verbindung» öffnen.
+
 NEU IN 3.122.0
 3.122.0: Roboter-Labor: neuer Wanderwagen. Eine Figur zieht ihn an der Deichsel, er hilft bergauf (wählbar in Stufen), bremst bergab und lädt dabei den Akku. Mit Gepäck, Feststellbremse und Anzeigen für Zug, Last und Energie · CPU-Anzeige: steht jetzt in der Titelzeile des Fensters («PC 11 % · Sim 10 %», über 85 % mit ⚠), im Vollbild beim Logo; der Reiter «CPU» bei Karte und Kompass ist weg. So testest du: Roboter-Labor → Modell «Wanderwagen» → losfahren, dann am Hang die Hilfe-Stufe ändern → «Loslassen»: er bremst sanft bis zum Halt.
 

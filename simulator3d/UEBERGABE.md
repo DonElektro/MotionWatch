@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 22.12.2026 · Version **3.122.0** · MoveEye **5.21.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 22.12.2026 · Version **3.123.0** · MoveEye **5.21.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NEU (wip-spiel-kamera, 22.12.2026, noch ohne Nummer): Folgekamera der Spielfigur ruhiger (Paket C)
+## NEU 3.123.0 (wip-spiel-kamera, 22.12.2026): Folgekamera der Spielfigur ruhiger (Paket C)
 
 - `scripts/kit_regie.gd` `_folge_xform`: Die Kamera ist eine Kugel am Arm, alles ist eine Armlänge (`_fegen`: Boden, Felsbrocken, Hindernisse, Decken); nichts wird nachträglich verschoben. `_umgebung` sammelt einmal pro Bild, was in Reichweite ist.
 - Kürzer: 12 m/s, nur wenn sie sonst in etwas steckt sofort (`_steckt`); länger: nach 0,35 s langsam. Im Raum (DECKEN) lehnt der Arm zur Seite (`_raum_schub`) und ist flach genug für 3,4 m; ganz nah weiterer Bildwinkel (62 → 74°). Geht die Figur auf die Kamera zu (aus der Hütte), dreht sie im Raum rechtzeitig, immer auf derselben Seite. Hand (rechter Stick / Maus / Wischen) hat 1 s Vorrang.
