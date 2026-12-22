@@ -4,6 +4,7 @@
 shader_type spatial;
 render_mode cull_back;
 
+#define RELIEF
 #include "res://shaders/boden_relief.gdshaderinc"
 uniform vec4 tint : source_color = vec4(0.55, 0.54, 0.5, 1.0);
 uniform sampler2D noise_tex : repeat_enable;

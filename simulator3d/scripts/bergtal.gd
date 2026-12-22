@@ -1283,6 +1283,7 @@ func _ground() -> void:
 
 var _chunk_mi := {}                          # K3: Vector2i(ci, cj) -> the ground meshes of that chunk (clip_ground)
 static var _clip_shader: Shader
+static var _clip_code := ""
 
 
 func clip_ground(clips: Array) -> void:
@@ -1291,9 +1292,11 @@ func clip_ground(clips: Array) -> void:
 	Only the chunks with such a room get the material with the clipping (discard)."""
 	if clips.is_empty() or _gm == null:
 		return
-	if _clip_shader == null:
+	# (the code of _gm now: with or without the relief of Grafik Schritt 3 - one clip shader per variant)
+	if _clip_shader == null or _clip_code != _gm.shader.code:
+		_clip_code = _gm.shader.code
 		_clip_shader = Shader.new()
-		_clip_shader.code = _gm.shader.code.replace("shader_type spatial;", "shader_type spatial;\n#define CLIPS")
+		_clip_shader.code = _clip_code.replace("shader_type spatial;", "shader_type spatial;\n#define CLIPS")
 	var gc: ShaderMaterial = _gm.duplicate()
 	gc.shader = _clip_shader
 	var ca := []

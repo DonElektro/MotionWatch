@@ -98,7 +98,7 @@ func _run() -> void:
 	# 1
 	var gm: ShaderMaterial = bt._gm
 	ok("Boden: photo = 1", float(gm.get_shader_parameter("photo")) > 0.5)
-	ok("Boden: relief = 1 (mittel)", _f(gm.get_shader_parameter("relief")) > 0.5)
+	ok("Boden: relief = 1 (mittel), Shader-Variante mit RELIEF", _f(gm.get_shader_parameter("relief")) > 0.5 and gm.shader.code.contains("#define RELIEF"))
 	for k in ["kalk", "schutt", "erde", "rasen"]:
 		ok("Boden: Textur %s + Normale" % k, gm.get_shader_parameter("t_" + k) is Texture2D and gm.get_shader_parameter("t_" + k + "_nh") is Texture2D)
 	# 2
@@ -180,17 +180,18 @@ func _run() -> void:
 	main._set_quality("simple")
 	await _scene("sommer")
 	bt = main.scenes.data.get("bergtal", null)
-	ok("«einfach»: relief = 0", _f(bt._gm.get_shader_parameter("relief")) < 0.5)
+	ok("«einfach»: relief = 0, Shader ohne RELIEF (keine zusätzlichen Texturen)", _f(bt._gm.get_shader_parameter("relief")) < 0.5 and not bt._gm.shader.code.contains("#define RELIEF"))
 	ok("«einfach»: keine Streuobjekte, alte Felsformen, kein Nahfeld", int(_count("fels_objekt.gdshader")[0]) == 0 and not bt.info.has("geroell")
 			and bt.tal.get_node_or_null("boden_nah") == null)
 	main._set_quality("medium")
 	await wait(0.2)
-	ok("Wechsel auf «mittel» schaltet das Relief ein", _f(bt._gm.get_shader_parameter("relief")) > 0.5)
+	ok("Wechsel auf «mittel» schaltet das Relief ein", _f(bt._gm.get_shader_parameter("relief")) > 0.5 and bt._gm.shader.code.contains("#define RELIEF"))
 	main.set_grafik_mode("lite")
 	await wait(0.5)
 	await _scene("sommer")
 	bt = main.scenes.data.get("bergtal", null)
-	ok("Lite: photo = 0, relief = 0", _f(bt._gm.get_shader_parameter("photo")) < 0.5 and _f(bt._gm.get_shader_parameter("relief")) < 0.5)
+	ok("Lite: photo = 0, relief = 0, Shader ohne RELIEF", _f(bt._gm.get_shader_parameter("photo")) < 0.5 and _f(bt._gm.get_shader_parameter("relief")) < 0.5
+			and not bt._gm.shader.code.contains("#define RELIEF"))
 	ok("Lite: keine Streuobjekte, kein Nahfeld", int(_count("fels_objekt.gdshader")[0]) == 0 and not bt.info.has("geroell")
 			and bt.tal.get_node_or_null("boden_nah") == null)
 	main.set_grafik_mode("normal")

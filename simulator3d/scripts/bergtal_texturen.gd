@@ -76,16 +76,40 @@ static func relief_on(main) -> bool:
 	return on(main) and str(main.get("quality")) != "simple" and ResourceLoader.exists(DIR + "boden_fels.jpg")
 
 
+static var _varianten := {}
+
+
+static func _variante(mt: ShaderMaterial, an: bool) -> void:
+	"""den Shader mit / ohne «#define RELIEF» (boden_relief.gdshaderinc): ohne gibt es die acht Relief-Texturen im Shader
+	nicht (Lite, Pi, Web: gleich viele Textur-Plätze wie vorher). Andere Schalter im Code (CLIPS) bleiben."""
+	if mt.shader == null:
+		return
+	var code := mt.shader.code
+	var hat := code.contains("#define RELIEF\n")
+	if hat == an:
+		return
+	code = code.replace("shader_type spatial;", "shader_type spatial;\n#define RELIEF") if an else code.replace("#define RELIEF\n", "")
+	var key := code.hash()
+	if not _varianten.has(key):
+		var sh := Shader.new()
+		sh.code = code
+		_varianten[key] = sh
+	mt.shader = _varianten[key]
+
+
 static func relief(main, mt: ShaderMaterial) -> void:
 	"""die Relief-Materialien setzen (relief = 1) oder aus lassen; auch beim Wechsel der Qualität (main_start._apply_quality)"""
 	if not relief_on(main):
 		mt.set_shader_parameter("relief", 0.0)
+		_variante(mt, false)
 		return
+	_variante(mt, true)
 	for k in RELIEF:
 		var a := tex(RELIEF[k])
 		var n := tex(RELIEF[k] + "_nh")
 		if a == null or n == null:
 			mt.set_shader_parameter("relief", 0.0)
+			_variante(mt, false)
 			return
 		mt.set_shader_parameter("t_" + k, a)
 		mt.set_shader_parameter("t_" + k + "_nh", n)

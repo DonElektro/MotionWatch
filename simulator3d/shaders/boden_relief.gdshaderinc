@@ -4,6 +4,10 @@
 // Grossvater, «Verschollen im Bergtal», Abenteuer-Kit). relief = 0: nichts davon läuft (Lite, Web, Qualität «einfach»,
 // Schalter «Foto-Texturen» aus) - es wird keine dieser Texturen gelesen.
 uniform float relief = 0.0;
+// Lite / Pi / Web / «einfach»: OHNE «#define RELIEF» gibt es diese acht Texturen im Shader gar nicht (die Namen zeigen auf
+// noise_tex) - gleich viele Textur-Plätze wie vor Schritt 3 (kleine Grafikchips haben nur 16 bis 24). Mit «#define RELIEF»
+// (bergtal_texturen.gd relief() setzt die Variante, fels_objekt.gdshader immer) sind sie da.
+#ifdef RELIEF
 uniform sampler2D t_kalk : source_color, repeat_enable, filter_linear_mipmap_anisotropic;      // Rock026
 uniform sampler2D t_kalk_nh : hint_default_white, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_schutt : source_color, repeat_enable, filter_linear_mipmap_anisotropic;    // Gravel020
@@ -12,6 +16,16 @@ uniform sampler2D t_erde : source_color, repeat_enable, filter_linear_mipmap_ani
 uniform sampler2D t_erde_nh : hint_default_white, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D t_rasen : source_color, repeat_enable, filter_linear_mipmap_anisotropic;     // Ground037
 uniform sampler2D t_rasen_nh : hint_default_white, repeat_enable, filter_linear_mipmap_anisotropic;
+#else
+#define t_kalk noise_tex
+#define t_kalk_nh noise_tex
+#define t_schutt noise_tex
+#define t_schutt_nh noise_tex
+#define t_erde noise_tex
+#define t_erde_nh noise_tex
+#define t_rasen noise_tex
+#define t_rasen_nh noise_tex
+#endif
 
 // two copies with an offset per patch (index k from the noise), soft blend - colour and normal/height with the same offsets
 // (no turn: the normal would have to turn with it). Returns the colour; nh gets normal (xy, -1..1) and height (z).
