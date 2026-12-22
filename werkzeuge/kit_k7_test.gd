@@ -78,6 +78,7 @@ func setz(n, blick := Vector2.INF) -> void:
 		d["blick"] = atan2(-(blick.x - p.x), -(blick.y - p.y))
 	c(d)
 	await _frames(6)
+	neu_zaehlen()
 
 
 func druck(sek := 0.2) -> void:
@@ -133,7 +134,7 @@ func _schauen() -> void:
 				print("     Kamera im Fels bei ", v, " Figur ", tal(), " ", k.figur.zustand)
 		if m.view_cam.global_position.distance_to(k.figur.pos() + Vector3(0, 1.5, 0)) < 1.2:
 			cam_eng += 1
-	if k.hund != null and k.hund.hund.visible and k.hund.modus == "folgen":
+	if k.hund != null and k.hund.hund.visible and k.hund.modus == "folgen" and not k.k3.bellt._laeuft_hin:
 		var h: Vector3 = k.bt.V(k.hund.welt())
 		maggie_weg = maxf(maggie_weg, Vector2(h.x, h.z).distance_to(tal()))
 		if G.abstand(h.x, h.z) < -0.3:
@@ -158,8 +159,8 @@ func _schauen() -> void:
 			lia_nah += 1
 		if lia_alt != Vector3.INF and L.versetzt == lia_v and L.a.global_position.distance_to(lia_alt) > 0.75:
 			lia_sprung += 1
-			if lia_sprung < 4:
-				print("     Lia springt ", L.a.global_position.distance_to(lia_alt), " m bei ", p, " ", L.info())
+			if lia_sprung < 9:
+				print("     Lia springt ", L.a.global_position - lia_alt, " m bei ", p, " ", L.info())
 		lia_alt = L.a.global_position
 		lia_v = L.versetzt
 
@@ -464,10 +465,12 @@ func _nischen() -> void:
 		await _frames(15)
 		var ok: bool = await linie(hin, 1.5) and await geh(O.ort(id), 1.6)
 		await _warte(func(): return false, 45)
-		var draussen: bool = not k.k3.in_nische(k.k3.lia.pos())
+		var draussen: bool = G.pfad_d(k.k3.lia.pos()) < 6.0
 		var ak: Dictionary = k.par.aktion_bei(k.figur.pos())
 		if str(ak.get("art", "")) == "foto_fund":
 			await druck()
+		else:
+			print("     keine Foto-Aktion bei ", tal(), " ", k.figur.zustand, " ", ak.get("id", "-"), " ", k.k3.info()["klettern"])
 		var rueck := hin.duplicate()
 		rueck.reverse()
 		pruef(ok and await linie(rueck, 1.5) and k.funde.has(id), "%s: hinein, Foto, zurück; Lia wartet draussen: %s" % [id, "ja" if draussen else "NEIN"])

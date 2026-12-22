@@ -95,6 +95,7 @@ func setzen(p: Vector2) -> void:
 		return
 	kit._person_ziel.erase("lia")
 	_abbrechen()
+	versetzt += 1
 	kern = p
 	off = Vector2.ZERO
 	spur.clear()
@@ -204,8 +205,10 @@ func _hinter(m: float) -> Vector2:
 func _spur_tick(dt: float) -> void:
 	var f = kit.figur
 	var p: Vector2 = par.tal_von(f.pos())
-	if _alt_ok and p.distance_to(_alt) > 5.0:               # the figure was set somewhere (checkpoint, a jump of the story)
-		_alt = p
+	var weit := p.distance_to(_alt) if _alt_ok else 0.0
+	_alt = p
+	_alt_ok = true
+	if weit > 5.0:                                          # the figure was set somewhere (checkpoint, a jump of the story)
 		_luft = false
 		if modus == "folgen":
 			setzen(_hinter(2.6))
@@ -213,23 +216,23 @@ func _spur_tick(dt: float) -> void:
 	_nische_t -= dt
 	if _nische_t <= 0.0:
 		_nische_t = 0.25
+		var war := _nische
 		_nische = k7.in_nische(p)
+		if _nische and not war:                             # she waits at the trail: the last bit of the track does not count
+			while spur.size() > 1 and G.pfad_d(spur[-1][0]) > 3.0:
+				spur.pop_back()
 	if f.zustand != "boden":
 		if not f.zustand in ["film", "steuern"]:
 			_luft = true
 		return
-	if not _alt_ok:
-		_alt_ok = true
-		_alt = p
 	if _nische:
-		return                                              # she waits outside
+		return
 	var letzter: Vector2 = spur[-1][0] if not spur.is_empty() else kern
 	if _luft or letzter.distance_to(p) > PUNKT:
 		spur.append([p, _luft])
 		_luft = false
 		if spur.size() > 600:
 			spur = spur.slice(200)
-	_alt = p
 
 
 func rest() -> float:

@@ -83,7 +83,7 @@ func hinein() -> void:
 	h.modus = "folgen"
 	var rein := ein - G.grad_d(ein, 1.0) * 0.9               # on into the rock (the hole)
 	h._aktion([{"t": "walk", "p": Vector3(ein.x, 0, ein.y), "spd": 2.6}, {"t": "idle", "k": "sniff", "s": 0.9},
-		{"t": "walk", "p": Vector3(rein.x, 0, rein.y), "spd": 1.4, "y": par._H(ein.x, ein.y)}, {"t": "call", "fn": func(): _drin()}])
+		{"t": "walk", "p": Vector3(rein.x, 0, rein.y), "spd": 1.4, "y": par._H(k7.ort("gang_vor").x, k7.ort("gang_vor").y)}, {"t": "call", "fn": func(): _drin()}])
 	kit.sag(kit.tx("Maggie, such!"), "figur")
 	_wd = 0.0
 

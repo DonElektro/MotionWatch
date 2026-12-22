@@ -632,9 +632,13 @@ func abschnitt_fertig(id: String) -> bool:
 
 func _efeu_auf(o: String, sofort: bool) -> void:
 	"""the ivy goes aside: the passage is open (kit_k7_gelaende.sperren), the plants swing away"""
-	G.sperren[o] = false
 	if o == "durchgang5":
 		ring.strich_weg()
+	if welt != null and is_instance_valid(welt) and welt.has_method("efeu_auf"):
+		welt.efeu_auf(o, 0.0 if sofort else 1.8)
+		G.sperren[o] = false
+		return
+	G.sperren[o] = false
 	var n := _welt_knoten("efeu_" + o)
 	if n == null:
 		return
