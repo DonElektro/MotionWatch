@@ -4,6 +4,16 @@ Stand: 21.12.2026 · Version **3.119.0** · MoveEye **5.17.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU (wip-wanderwagen, 22.12.2026, noch ohne Sim-Nummer): Wanderwagen im Roboter-Labor, Schritt 1
+
+- **Was:** drittes Fahrzeug in der Modell-Liste (auch in der Höhle): Gepäckwagen mit 2 Rädern, den eine gehende Figur an der Deichsel zieht. Er hilft bergauf nach Hilfe-Stufe (aus / 30 / 60 / 80 / 95 %), bremst bergab immer selbst (90 %) und lädt; voller Akku → Scheibenbremsen; Loslassen / Sturz = Motoren aus, sanft bis Halt; Feststellbremse. **Schritt 2 (Mitfahren, Zugbügel, Zelt, Licht, Mast) ist nicht gebaut**; das Klapprad liegt nur als Bild und Masse eingeklappt vorne.
+- **Dateien:** `roboter_fahrzeug_wagen.gd` (erbt von `…_modell.gd`: Form, Massen, Figur, Deichsel, Regler, Energie, Kippen, Bild), `…_wagen_bewegung.gd` (Befehl → Figur; «Gangart» = Hilfe-Stufe), `…_wagen_seiten.gd` (Bedienfeld, «Anleitung: Wanderwagen»), `…_wanderer.gd` (Figur, nur Bild). Alle vier im Export «labor». Test `werkzeuge/roboter_wagen_test.gd`, Bilder `roboter_fahrzeug_bilder.gd --nur wagen`.
+- **Physik:** Deichsel starr am Wagen, Kugelgelenk an der Figur; Kraft = Feder + Dämpfer in 3 Richtungen, implizit (`_deichsel_step`). Regler (`_antrieb_step`) kennt weder Masse noch Boden: nötige Kraft = gemessener Zug + eigene Radkraft (0,15 s gefiltert), schneller Teil aus Neigung × gewogenem Gewicht. Räder, Federung und Haft-Anker vom Quad, aber mit vorgegebenem Moment (`tab["moment_regler"]`: `tc` Motor, `scheibe` / `scheibe_v` Scheibenbremse).
+- **Energie:** Radleistung + Wicklung (`VERLUST` 20 % der Leistung am vollen Moment) + Leerlauf 0,25 N·m je Motor, Regler 95 %, Akku 97 % je Richtung, Elektronik 6 W. Annahmen, nicht gemessen.
+- **Vereinfacht:** die Figur ist eine geführte Bewegung (zieht höchstens 300 N, fällt nicht um), die Deichsel stösst nirgends an, Gepäck fest verzurrt.
+- **Tabelle je Art** (`ARTEN` in `roboter_fahrzeug_modell.gd`) ersetzt die Abfragen `art == "mover"`; Schritt 2 der Anleitung «Neues Fahrzeug hinzufügen» unten heisst jetzt: eine Zeile in `ARTEN`; weicht das Fahrzeug stark ab, eine eigene Klasse wie `roboter_fahrzeug_wagen.gd`.
+- **/control «roboter»:** `variante: "wagen"`, `lenkung` = h0 … h4, `loslassen`, `ankuppeln`, `feststellbremse` / `deckel` {on}, `zaehler`.
+
 ## NEU 3.119.0 (real-folge-quad, 22.12.2026): Fahrzeuge im Roboter-Labor – Quad und Mover mit echter Fahrdynamik (Idee 46)
 
 - **Was:** zwei Modelle mit Rädern im Roboter-Labor (Modell-Liste, auch in der geheimen Höhle): «Quad (4 Räder)» – jedes Rad einzeln gefedert – und «Mover (6 Räder)» als Labor-Modell mit Wippen (Rocker-Bogie, Differential). Beide mit Mast und MoveEye-Kopf (Gehäuse v7 grob; im Web-Labor ebenfalls, Vorlage «Roboter-Labor Web» nimmt `gehaeuse.gd`, `geraet_v7.json`, `gehaeuse_v7_beta_modell.json`, `gehaeuse_v7_lite.glb` mit: +0,9 MB, gepackt +0,6 MB). Der Mover der Szenen (`mover_fahrwerk.gd`, `main._drive`) ist unverändert.

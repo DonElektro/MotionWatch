@@ -74,19 +74,22 @@ func _run() -> void:
 	ok("Höhle gebaut", await _bis(func(): return bool(hl.info()["gebaut"]), 10.0))
 	hl.control({"do": "hin"})
 	ok("im Labor der Höhle (Auswahl)", await _bis(func(): return str(hl.modus) == "wahl", 15.0))
-	for v in ["q4", "mover"]:
+	for v in ["q4", "mover", "wagen"]:
 		await _hinaus(hl, b, v)
 	_ende()
 
 
 func _hinaus(hl, b, v: String) -> void:
-	var nm := "Quad" if v == "q4" else "Mover"
+	var nm: String = {"q4": "Quad", "mover": "Mover", "wagen": "Wanderwagen"}[v]
 	hl.control({"do": "wahl", "modell": v, "gang": "auto"})
 	await wait(0.3)
 	var robo = hl.robo
 	ok(nm + ": gewählt und gebaut", robo.gebaut() and str(robo.variante) == v and robo.ist_fahrzeug())
 	var gg: Array = robo.gaenge().map(func(e): return str(e[0]))
-	ok(nm + ": Lenkarten als Gangart (%s)" % ", ".join(PackedStringArray(gg)), gg == ["panzer", "auto", "allrad"] and str(hl.gangart) == "auto")
+	if v == "wagen":                                 # Wanderwagen (22.12.2026): the «Gangart» is the Hilfe-Stufe
+		ok(nm + ": Hilfe-Stufen als Gangart (%s)" % ", ".join(PackedStringArray(gg)), gg == ["h0", "h1", "h2", "h3", "h4"] and str(robo.gang) in gg)
+	else:
+		ok(nm + ": Lenkarten als Gangart (%s)" % ", ".join(PackedStringArray(gg)), gg == ["panzer", "auto", "allrad"] and str(hl.gangart) == "auto")
 	hl.control({"do": "los"})
 	await wait(0.5)
 	ok(nm + ": Losfahren (Physik an, 120 / s)", robo.aktiv and Engine.physics_ticks_per_second == 120)
@@ -126,7 +129,7 @@ func _hinaus(hl, b, v: String) -> void:
 	print("  %s: a min %.1f m, draussen nach %.1f s, %s, Boden %.2f, Schwerpunkt %.2f, Räder am Boden %d" % [nm, a_min, draussen_t, str(robo.info()), gh, tv.y, int(fz["kontakte"])])
 	ok(nm + ": aus der Höhle hinaus (a = %.1f m vor der Platte)" % a_min, a_min < -5.0)
 	ok(nm + ": draussen, nicht mehr «innen», Untergrund bekannt (%s)" % str(robo.untergrund), not bool(robo.innen) and str(robo.untergrund) not in ["", "hoehle"])
-	ok(nm + ": steht auf dem Gelände (Räder am Boden %d)" % int(fz["kontakte"]), tv.y > gh - 0.1 and tv.y < gh + 1.0 and int(fz["kontakte"]) >= 3)
+	ok(nm + ": steht auf dem Gelände (Räder am Boden %d)" % int(fz["kontakte"]), tv.y > gh - 0.1 and tv.y < gh + 1.0 and int(fz["kontakte"]) >= (2 if v == "wagen" else 3))
 	ok(nm + ": nicht überschlagen", not gekippt)
 	ok(nm + ": Boden draussen erkannt (%s)" % str(fz["raeder_info"][0]["boden"]), str(fz["raeder_info"][0]["boden"]) in ["fels", "kies", "gras", "schnee", "schlamm"])
 	hl.control({"do": "fahren"})
