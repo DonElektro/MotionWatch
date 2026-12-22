@@ -59,6 +59,8 @@ func bauen(bt_, lite_ := false) -> void:
 	m = bt.m
 	lite = lite_ or bool(bt.lite) or Quality.lite() or str(m.quality) == "simple"
 	G.generate()
+	G.alle_kacheln()
+	info_d["kacheln_ms"] = Time.get_ticks_msec() - t0
 	if m.get("season") != null:
 		_season_alt = str(m.season)
 		m.season = "6"
@@ -224,16 +226,36 @@ func _farbe(x: float, z: float, D: float, s: float) -> Color:
 	c = c.lerp(C_KIES, (1.0 - smoothstep(1.3, 2.1, b.x + n2 * 0.7)))
 	var pf: float = G.pfad_d(p)
 	c = c.lerp(C_ERDE.lerp(C_KIES, 0.45 + n2), (1.0 - smoothstep(0.4, 1.15, pf + n2 * 0.5 + n * 0.3)) * 0.95 * (1.0 - _dunkel(s)))
+	c = c.lerp(C_ERDE.lerp(C_KIES, 0.3 + n2), _kahl(p) * 0.8)
 	c = c.lerp(C_KIES.darkened(0.25), (1.0 - smoothstep(30.0, 40.0, s)) * 0.8)
 	return c.lerp(C_DUNKEL, _dunkel(s))
 
 
-func _raster(step: float, nimm: Callable, hoch: Callable, farbe: Callable, tief: float, schatten: bool) -> int:
+# trodden or bare ground: [place, place, r] (names of kit_k7_orte.gd)
+const KAHL := [["gang_vor", "gang_ein", 1.0], ["gang_aus", "maggie_wartet", 0.9], ["rast_feuer", "rast_feuer", 2.6], ["stein_b_start", "stein_b", 0.55],
+		["ring_blick", "ring", 0.75], ["band1_1", "band1_2", 0.8], ["steine_ufer1", "steine_1", 0.9], ["steine_5", "steine_ufer2", 0.9], ["durchgang5", "durchgang5", 1.6],
+		["stufe_unten", "stufe_lia", 0.9], ["zeichen", "rast", 0.7]]
+var _kahl_l: Array = []
+
+
+func _kahl(p: Vector2) -> float:
+	if _kahl_l.is_empty():
+		for e in KAHL:
+			_kahl_l.append([O.ort(e[0]), O.ort(e[1]) + Vector2(0.01, 0), float(e[2])])
+	var k := 0.0
+	for e in _kahl_l:
+		if absf(p.x - e[0].x) < 16.0 and absf(p.y - e[0].y) < 16.0:
+			k = maxf(k, 1.0 - smoothstep(e[2] * 0.6, e[2] * 1.35, p.distance_to(Geometry2D.get_closest_point_to_segment(p, e[0], e[1]))))
+	return k
+
+
+func _raster(step: float, nimm: Callable, hoch: Callable, farbe: Callable, tief: float, schatten: bool, weich := 0.0) -> int:
 	"""a ground mesh in pieces of 32 m: nimm(D) = is this corner wanted (a square is drawn when all four are), hoch /
 	farbe(x, z, D)"""
 	var R: Rect2i = G.bereich()
 	var per := int(G.K / step)
 	var tri := 0
+	var pp := per + 3                                        # with one more row round the tile: the normals
 	for kz in range(R.position.y, R.end.y):
 		for kx in range(R.position.x, R.end.x):
 			if not G.nah((kx + 0.5) * G.K, (kz + 0.5) * G.K):
@@ -247,9 +269,28 @@ func _raster(step: float, nimm: Callable, hoch: Callable, farbe: Callable, tief:
 			var no := PackedVector3Array()
 			var uv := PackedVector2Array()
 			var ix := PackedInt32Array()
+			var Dn := PackedFloat32Array()
+			Dn.resize((per + 1) * (per + 1))
+			var hat := false
 			for j in range(per + 1):
 				for i in range(per + 1):
-					ok.append(nimm.call(G.abstand(x0 + i * step, z0 + j * step)))
+					var D: float = G.abstand(x0 + i * step, z0 + j * step)
+					var q: bool = nimm.call(D)
+					Dn[j * (per + 1) + i] = D
+					hat = hat or q
+					ok.append(q)
+			if not hat:
+				continue
+			var H := PackedFloat32Array()
+			H.resize(pp * pp)
+			H.fill(INF)
+			var hole := func(i: int, j: int) -> float:           # (i, j from −1)
+				var o := (j + 1) * pp + i + 1
+				if H[o] == INF:
+					var x: float = x0 + i * step
+					var z: float = z0 + j * step
+					H[o] = hoch.call(x, z, G.abstand(x, z))
+				return H[o]
 			for j in range(per):
 				for i in range(per):
 					var o := j * (per + 1) + i
@@ -260,11 +301,12 @@ func _raster(step: float, nimm: Callable, hoch: Callable, farbe: Callable, tief:
 						if not idx.has(q):
 							var x: float = x0 + (q % (per + 1)) * step
 							var z: float = z0 + (q / (per + 1)) * step
-							var D: float = G.abstand(x, z)
-							var h: float = hoch.call(x, z, D)
-							var hx: float = float(hoch.call(x + 0.7, z, G.abstand(x + 0.7, z))) - float(hoch.call(x - 0.7, z, G.abstand(x - 0.7, z)))
-							var hz: float = float(hoch.call(x, z + 0.7, G.abstand(x, z + 0.7))) - float(hoch.call(x, z - 0.7, G.abstand(x, z - 0.7)))
-							var n := Vector3(-hx, 1.4, -hz).normalized()
+							var qi: int = q % (per + 1)
+							var qj: int = q / (per + 1)
+							var D := Dn[q]
+							var h: float = hole.call(qi, qj)
+							var n := Vector3(hole.call(qi - 1, qj) - hole.call(qi + 1, qj), 2.0 * step, hole.call(qi, qj - 1) - hole.call(qi, qj + 1)).normalized()
+							n = (n + Vector3.UP * weich).normalized()        # banks stay meadow and moss (the shader paints steep ground grey)
 							idx[q] = v.size()
 							v.append(Vector3(x, h - tief, z))
 							no.append(n)
@@ -292,7 +334,7 @@ func _raster(step: float, nimm: Callable, hoch: Callable, farbe: Callable, tief:
 
 func _boden_netz() -> void:
 	info_d["boden_dreiecke"] = _raster(1.0, func(D: float): return D > -1.8, func(x: float, z: float, _D: float): return G.boden(x, z),
-			func(x: float, z: float, D: float): return _farbe(x, z, D, G.wert(x, z, 3)), TIEF, false)
+			func(x: float, z: float, D: float): return _farbe(x, z, D, G.wert(x, z, 3)), TIEF, false, 0.9)
 
 
 func hang_y(x: float, z: float, D: float) -> float:
@@ -303,7 +345,7 @@ func hang_y(x: float, z: float, D: float) -> float:
 
 func _hang_netz() -> void:
 	info_d["hang_dreiecke"] = _raster(4.0 if lite else 2.0, func(D: float): return D < -2.6 and D > -38.0, hang_y,
-			func(x: float, z: float, _D: float): return C_MOOS.lerp(C_WIESE, clampf(0.5 + _nz.get_noise_2d(x, z) * 1.5, 0.0, 1.0) * 0.7), TIEF, true)
+			func(x: float, z: float, _D: float): return C_MOOS.lerp(C_WIESE, clampf(0.5 + _nz.get_noise_2d(x, z) * 1.5, 0.0, 1.0) * 0.7), TIEF, true, 0.35)
 
 
 # =======================================================================================================================
@@ -393,7 +435,7 @@ func _waende_netz() -> void:
 			for r in range(4):
 				var o2 := minf(ot + float(extra[r][0]), maxo[i] + 0.4)
 				var q2 := p + N[i] * o2
-				var yy := y1 + float(extra[r][1]) + _nz.get_noise_2dv(q2 * 1.7) * 0.7
+				var yy := y1 + (float(extra[r][1]) + _nz.get_noise_2dv(q2 * 1.7) * 0.7) * smoothstep(1.0, 5.0, hh[i])
 				if r == 3:                                           # the last row meets the slope behind: no gap under it
 					var d2: float = G.abstand(q2.x, q2.y)
 					yy = hang_y(q2.x, q2.y, d2) + 0.1 if d2 < -4.0 else minf(yy, hang_y(q2.x, q2.y, minf(d2, -3.0)) - 0.35)
@@ -793,7 +835,7 @@ func _baeume() -> void:
 		var s := rng.randf_range(42.0, G.laenge() - 6.0)
 		var p: Vector2 = G.punkt(s, rng.randf_range(-15.0, 15.0))
 		var D: float = G.abstand(p.x, p.y)
-		if D < 1.2 or D > 3.4 or not _frei(p, 2.2, 1.9):
+		if D < 1.2 or D > 3.4 or not _frei(p, 2.2, 1.9) or _ort_d(p) < 4.6:
 			continue
 		var nah := false
 		for a in L:
@@ -807,7 +849,7 @@ func _baeume() -> void:
 		n += 1
 	# bushes on the ledges and at the foot
 	for a in _absaetze:
-		if a[3] and rng.randf() < (0.012 if lite else 0.02) and float(a[2]) > 2.0 and (a[1] as Vector3).y > 0.85:
+		if a[3] and rng.randf() < (0.012 if lite else 0.02) and float(a[2]) > 2.0 and (a[1] as Vector3).y > 0.85 and Vector2(a[0].x, a[0].z).distance_to(Vector2(-1557.5, 529.0)) > 9.0:
 			(L["pine_shrub"] as Array).append([a[0] - Vector3(0, 0.15, 0), rng.randf() * TAU, rng.randf_range(0.3, 0.55)])
 	for k in range(300 if lite else 900):
 		var s := rng.randf_range(36.0, G.laenge())
@@ -944,9 +986,14 @@ func _wiese() -> void:
 		for kx in range(R.position.x, R.end.x):
 			if not G.nah((kx + 0.5) * G.K, (kz + 0.5) * G.K):
 				continue
-			for k in range(int(G.K * G.K * dichte)):
-				var x := (kx + rng.randf()) * G.K
-				var z := (kz + rng.randf()) * G.K
+			var zellen := []                                   # the 4-m cells with free ground
+			for k in range(64):
+				if G.abstand(kx * G.K + (k % 8) * 4.0 + 2.0, kz * G.K + (k / 8) * 4.0 + 2.0) > -3.0:
+					zellen.append(Vector2(kx * G.K + (k % 8) * 4.0, kz * G.K + (k / 8) * 4.0))
+			for k in range(int(zellen.size() * 16 * dichte)):
+				var ze: Vector2 = zellen[k % zellen.size()]
+				var x := ze.x + rng.randf() * 4.0
+				var z := ze.y + rng.randf() * 4.0
 				var r1 := rng.randf()
 				var r2 := rng.randf()
 				var D: float = G.abstand(x, z)
@@ -958,7 +1005,7 @@ func _wiese() -> void:
 				var p := Vector2(x, z)
 				var pf: float = G.pfad_d(p)
 				var bb: float = G.bach_bei(p).x
-				if pf < 0.55 + 0.6 * r1 or bb < 1.75 + 0.3 * r1:
+				if pf < 0.55 + 0.6 * r1 or bb < 1.75 + 0.3 * r1 or _kahl(p) > 0.25 + 0.5 * r1:
 					continue
 				var c := _farbe(x, z, D, s)
 				var hy: float = G.boden(x, z)
@@ -1154,10 +1201,10 @@ func _process(dt: float) -> void:
 	var ab := (1.0 - smoothstep(8.0, 34.0, sp.x)) if sp.y > 180.0 else 0.0
 	var tag := smoothstep(-3.0, 5.0, sp.x)
 	m.sun.light_color = Color(1.0, 0.86, 0.62).lerp(Color(1.0, 0.66, 0.36), ab)
-	m.sun.light_energy = lerpf(1.7, 1.9, ab) * tag
-	m.env.ambient_light_color = Color(0.74, 0.79, 0.82).lerp(Color(0.80, 0.73, 0.76), ab).lerp(Color(0.62, 0.62, 0.64), _amb)
-	m.env.ambient_light_energy = lerpf(lerpf(1.95, 1.55, ab), 1.5, _amb) * lerpf(0.4, 1.0, tag)
-	m.env.tonemap_exposure = lerpf(1.06, 1.25, _amb)
+	m.sun.light_energy = lerpf(1.7, 2.3, ab) * tag
+	m.env.ambient_light_color = Color(0.74, 0.79, 0.82).lerp(Color(0.95, 0.79, 0.62), ab).lerp(Color(0.62, 0.62, 0.64), _amb)
+	m.env.ambient_light_energy = lerpf(lerpf(1.95, 2.9, ab), 1.5, _amb) * lerpf(0.4, 1.0, tag)
+	m.env.tonemap_exposure = lerpf(lerpf(1.06, 1.22, ab), 1.25, _amb)
 	m.env.fog_enabled = true
 	m.env.fog_density = 0.0022
 	m.env.fog_light_color = Color(0.86, 0.85, 0.76).lerp(Color(0.95, 0.76, 0.55), ab) * lerpf(0.25, 1.0, tag)
