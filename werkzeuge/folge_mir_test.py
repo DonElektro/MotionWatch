@@ -6,9 +6,14 @@
         Warnung 15 m, andere Leute, Verdrahtung)
      2. kleine Welt (fm_drive_world): Haarnadel-Kurve (180°) ohne Abkürzung, du bleibst stehen = er wartet im Abstand (eingestellt
         2 / 6 m), du kommst zurück = er fährt nicht rückwärts, Tempo nie über fm_vmax
-     3. Betrieb mit nachgemachtem Rover: Start / Stopp (Web, QR-Karte «M», Markier-Karte umdrehen), Schutz pausiert (is_armed),
-        Kopf gehört «follow» (kopf_may), 410 folgt nicht der grössten Person, Antippen wählt die Person, Push + Ton bei Halt,
-        Akku-Warnung, Zustand «follow» an den Simulator, ohne Fahrzeug kein Start, Not-Aus
+     3. Betrieb mit nachgemachtem Simulator (Lage + Sensoren wie mover_pose, Bilder mit Personen wie 415) – Prüfung 22.12.2026:
+        R1 Start nur in der Simulation mit Mover (echter Mover: Knopf / API, QR-Karte, Markier-Karte, Pi-Fenster abgelehnt, kein
+        Schalter daran vorbei), R2 Not-Aus / Transportmodus / Störung / Simulation aus während der Fahrt = ganz beendet, nach
+        «Freigeben» kein Anfahren, G1 Kamera ohne Bild / Fehler in der Hindernis-Prüfung / Erkennung aus = Halt, G2 NaN / fehlende
+        Sensorfelder = Halt (ein kaputtes Feld verwirft die anderen nicht), G4 fremde Person nach «verloren» nicht übernommen
+        (andere Kleidung, zu weit weg, nachts, Wärmebild), G5 Schutz danach mit Countdown, G7 Hand-Fahrt pausiert bis «Weiter» /
+        Karte, G8 Quad gesperrt, G9 reset gegen step, Totmann der echten Mover-Schleife (070) bei hängendem Faden
+     3b. G3 verloren: nie näher als der Abstand an den letzten Ort; G6 20-m-Grenze ab Kilometerstand 0,0
      4. Rechte: Familie (Recht «head») ja, Kind / Gast nein; Pi-Fenster (nachgemachtes tkinter): Fenster, Start / Stopp, ×
   B) MoveEye ohne Fenster (Demo-Kamera, kein Rover): /folge, /api/folge (Zustand, Start ohne Fahrzeug = Fehler in der Sprache),
      Mehr › Unterwegs mit «🎒 Folge mir», Anleitung «folge-mir» in 5 Sprachen, Einstellungen fm_* im Schema (Mover, «Folge mir ▸»)
@@ -516,14 +521,18 @@ def teil_b(datei):
             except urllib.error.HTTPError as e:
                 return e.code, json.loads(e.read() or b"{}")
         st, html = get("/folge")
-        ok(st == 200 and "fm-go" in html and "fm-pic" in html and 'id="fm-back"' in html, f"/folge ({st})")
+        ok(st == 200 and "fm-go" in html and "fm-pic" in html and 'id="fm-back"' in html and 'id="fm-res"' in html, f"/folge mit Start und «Weiter» ({st})")
         st, j = get("/api/folge?lang=de")
         j = json.loads(j) if st == 200 else {}
         ok(st == 200 and j.get("ok") and j.get("on") is False and j.get("vehicle") == "mover" and j.get("set", {}).get("fm_dist") == 3.0
            and j["set"].get("fm_warn") == 15 and j["set"].get("fm_others") == "slow", f"/api/folge: Zustand, ab Werk 3 m / 15 m / langsam ({st})")
-        ok(j.get("vehicle_ok") is False and "kein Fahrzeug" in (j.get("vehicle_err") or ""), "ohne Rover: «kein Fahrzeug» auf Deutsch")
+        ok(j.get("vehicle_ok") is False and j.get("block") == "real" and "nur im Simulator" in (j.get("vehicle_err") or "") and j.get("paused") is False,
+           f"ohne Simulation: «Folge mir gibt es vorerst nur im Simulator …» auf Deutsch ({j.get('vehicle_err')})")
         st, r = post("/api/folge", {"action": "start", "lang": "fr"})
-        ok(st == 400 and r.get("ok") is False and "aucun pilote" in (r.get("error") or ""), f"Start ohne Fahrzeug: Fehler in der Sprache ({st} {r.get('error')})")
+        ok(st == 400 and r.get("ok") is False and "simulateur" in (r.get("error") or "") and r.get("on") is False,
+           f"Start über die API ohne Simulation: abgelehnt, Fehler in der Sprache ({st} {r.get('error')})")
+        st, r = post("/api/folge", {"action": "resume", "lang": "de"})
+        ok(st == 400 and r.get("on") is False, f"«Weiter» über die API ohne Simulation: abgelehnt ({st} {r.get('error')})")
         st, r = post("/api/folge", {"action": "select", "x": 0.5, "y": 0.5})
         ok(st == 200, "antippen geht auch vor dem Start")
         st, more = get("/more")
