@@ -11,12 +11,20 @@ extends "res://scripts/roboter_modell.gd"
 ##   · Jedes Rad: eine Kugel (Ø = Rad, passt zum Ballonreifen) wird entlang der Federachse nach unten geschoben (cast_motion,
 ##     Ebene 1 = Gelände). Wo sie anstösst: Einfederung, Berührpunkt und Normale (auch an einer Stufenkante: dann drückt der
 ##     Boden schräg und der Reifen klettert hoch). Feder (N/mm) + Dämpfer (N·s/m) je Rad.
-##   · Reifen: Normalkraft N; Längs- und Querkraft nach Schlupf-Geschwindigkeit, linear bis zum Haftwert μ·N, darüber
-##     Gleiten mit dem kleineren Gleitwert (Haftkreis: Längs + Quer zusammen höchstens μ·N). Haft- und Gleitwert, Rollwiderstand
-##     und Einsinken je Boden (BODEN; Werte wie draussen hoehle_roboter.gd REIBUNG). Ruhende Räder haften wirklich (kleine
-##     Feder am Berührpunkt), sie kriechen nicht den Hang hinunter.
-##   · Eigene Drehzahl je Rad (Trägheit ½·m·r²): Motor = Drehzahlregler mit Drehmoment- und Leistungsgrenze, Bremse. Rad
-##     und Boden werden zusammen implizit gerechnet (stabil auch bei kleinen Rädern) - zu viel Moment = das Rad dreht durch.
+##   · Reifen (ab 22.12.2026 «Haft-Anker», Bürsten-Modell): der Reifen hängt am Boden an einem Anker mit Feder und Dämpfer
+##     (längs UND quer). Der Anker folgt dem Schlupf und entspannt sich mit dem abgerollten Weg: ein stehendes Rad haftet
+##     wie an einer echten Feder (hält am Hang bis μ·N, kriecht nicht), ein rollendes zieht nach Schlupf-Verhältnis und
+##     Schräglauf-Winkel (Haftgrenze beim Schlupf «v0» des Bodens). Haftkreis: Längs + Quer zusammen höchstens μ·N; darüber
+##     wird der Anker nachgezogen = es gleitet, mit dem Haftwert, der mit der Gleitgeschwindigkeit auf den Gleitwert abfällt
+##     (Stribeck). Haft- und Gleitwert, Rollwiderstand und Einsinken je Boden (BODEN; wie draussen hoehle_roboter.gd REIBUNG).
+##   · Eigene Drehzahl je Rad (Trägheit ½·m·r²): Motor = Drehzahlregler mit Drehmoment- und Leistungsgrenze. Rad und Boden
+##     werden zusammen implizit gerechnet (stabil auch bei kleinen Rädern) - zu viel Moment = das Rad dreht durch. Kein
+##     Fahrbefehl: die Bremse hält (trockene Reibung bis zum Bremsmoment, ohne Strom). Schlupfregelung: kennt den Boden
+##     nicht, sie begrenzt nur die Raddrehzahl gegen das Tempo des Fahrzeugs. Strom aus dem Drehmoment (ein Motor, der am
+##     Hang oder an einer Stufe hält, zieht Strom, auch wenn sich nichts dreht).
+##   · Stufe höher als die Nabe / Wand: das Rad als Kreis - ein Fächer von Strahlen in der Radebene findet Berührpunkt und
+##     Normale an der Stufe (zweiter Kontakt neben dem Boden, gleiche Raddrehzahl). Das Rad klettert nur, wenn die Reibung
+##     an der Stufe es trägt.
 ##   · Mover: je Seite eine Hauptwippe (Vorderrad + Bogie), Bogie mit Mittel- und Hinterrad, Differential (links = − rechts).
 ##     Die Wippen stellen sich so, dass sich die Momente um ihre Drehpunkte ausgleichen (gedämpft, ohne eigene Masse).
 ##   · Kippen, Überschlagen, Aufsetzen: echt (Kollisionsform Rumpf, Kopf, Anschläge der Räder). Kipp-Reserve: Lot des
@@ -52,7 +60,7 @@ const START_Q := {
 const START_M := {
 	"rad_d": 0.30, "spur": 0.84, "radstand": 0.82, "federweg": 0.05, "mast": 0.50,
 	"masse": 12.0, "masse_kopf": 1.5, "masse_rad": 0.9, "sp_hoehe": 0.0, "sp_vor": 0.0,
-	"feder": 1.75, "daempfer": 60.0, "moment": 6.0, "leistung": 100.0, "bremse": 10.0, "tempo_max": 1.5,
+	"feder": 1.75, "daempfer": 60.0, "moment": 10.0, "leistung": 100.0, "bremse": 10.0, "tempo_max": 1.5,   # (Moment 6 → 10 N·m, 22.12.2026: mit 6 N·m blieb das Hinterrad an der 20-cm-Stufe am Momentlimit stehen)
 	"lenkwinkel": 35.0, "haftung": 1.0, "allrad": 1.0, "asr": 1.0,
 }
 const GRENZEN_F := {
@@ -71,7 +79,18 @@ const SCHWER_F := [["sp_hoehe", "Schwerpunkt höher / tiefer", "m", 0.01], ["sp_
 const RUMPF_H := 0.16                  # Höhe des Rumpfs (m)
 const RAD_B_ANTEIL := 0.42             # Reifenbreite = Anteil des Durchmessers
 const RUHE_ANTEIL := 0.35              # Einfederung im Stand (Anteil des Federwegs) mit den Startwerten
-const KA := 2500.0                     # N/m: Haft-Feder am Berührpunkt (ruhende Räder haften)
+const KA := 2500.0                     # N/m: (bis 22.12.2026 die Haft-Feder nur im Stand; jetzt ANKER_WEG - der Wert bleibt stehen)
+const ANKER_WEG := 0.005               # m: so weit gibt der Reifen am Boden nach, bis die Haftgrenze erreicht ist (Haft-Anker)
+const STRIBECK_V := 0.5                # m/s: mit dieser Gleitgeschwindigkeit fällt der Haftwert auf den Gleitwert ab (e-Funktion)
+const ASR_V0 := 0.08                   # m/s: Schlupfregelung - so viel darf das Rad schneller drehen, als das Fahrzeug fährt …
+const ASR_ANTEIL := 0.15               # … plus dieser Anteil des Tempos (15 % Schlupf)
+const ASR_QUER := 1.5                  # … plus so viel mal die Quergeschwindigkeit des Rads (Radieren beim Drehen an Ort)
+const SCHLUPF_AB := 0.05               # m/s: darunter wird kein Schlupf ausgewiesen (Stillstand)
+const VERLUST := 0.2                   # Anteil der Motorleistung, der am vollen Drehmoment als Wärme in der Wicklung bleibt (Annahme)
+const WAND_K := 20000.0                # N/m: so hart ist der Reifen gegen eine Stufe / Wand (begrenzt durch die Schrittweite)
+const WAND_SCHRITT := 0.174533         # rad (10°): Abstand der Strahlen im Fächer
+const WAND_FAECHER := [-1.483530, -1.308997, -1.134464, -0.959931, -0.785398, -0.610865, -0.436332, -0.261799, -0.087266, 0.087266, 0.261799, 0.436332,
+		0.610865, 0.785398, 0.959931]      # −85° … +55° gegen die Fahrtrichtung (unten = eine Kante fast unter dem Rad)
 const KIPP_WARNUNG := 10.0             # °: darunter «Kippgefahr»
 const INNEN_MAX := 1.134464            # rad (65°): weiter schlägt das kurveninnere Rad nie ein (Auto-Lenkung)
 const LENK_TEMPO := 360.0              # °/s: Lenk-Servo
@@ -102,6 +121,8 @@ var bogie := [0.0, 0.0]                # Mover: Bogie links / rechts (rad)
 var h_mitte := 0.27                    # m: Rumpfmitte über dem Boden im Stand
 var _q: PhysicsShapeQueryParameters3D
 var _kugel: SphereShape3D
+var _ray: PhysicsRayQueryParameters3D
+var freilauf := false                  # (Tests / Messung: kein Befehl = die Räder rollen frei statt zu bremsen)
 var _acc := Vector3.ZERO
 var _v_alt := Vector3.ZERO
 var _kopf_basis: Node3D = null
@@ -377,6 +398,9 @@ func build(at: Transform3D, _angles := {}) -> void:
 	_q.shape = _kugel
 	_q.collision_mask = LAYER_GELAENDE
 	_q.exclude = [rb.get_rid()]
+	_ray = PhysicsRayQueryParameters3D.new()
+	_ray.collision_mask = LAYER_GELAENDE
+	_ray.exclude = [rb.get_rid()]
 	place(true)
 	built_ok = true
 
@@ -385,7 +409,8 @@ func _rad(i: int, x: float, s: int, achse: String) -> Dictionary:
 	var key := achse + ("l" if s < 0 else "r")
 	return {"i": i, "x": x, "s": s, "achse": achse, "key": key, "phi": 0.0, "phi_t": 0.0, "w": 0.0, "spin": 0.0, "v_t": 0.0,
 			"comp": 0.0, "comp_alt": 0.0, "fs": 0.0, "fn": 0.0, "fx": 0.0, "fy": 0.0, "schlupf": 0.0, "boden": "", "kontakt": false,
-			"pc": Vector3.ZERO, "nrm": Vector3.UP, "oy": 0.0, "f_lokal": Vector3.ZERO, "ex": 0.0, "ey": 0.0, "T": 0.0, "P": 0.0, "mitte": Vector3.ZERO,
+			"pc": Vector3.ZERO, "nrm": Vector3.UP, "oy": 0.0, "kraefte": [], "e": [Vector2.ZERO, Vector2.ZERO], "fax": 0.0, "zug": 0.0,
+			"steil": false, "am_boden": false, "T": 0.0, "P": 0.0, "mitte": Vector3.ZERO,
 			"knoten": null, "lenk": null, "dreh": null, "arm": null, "feder": null, "gleitet": false}
 
 
@@ -873,180 +898,275 @@ func step(dt: float) -> void:
 	var iw := 0.5 * float(bp["masse_rad"]) * rr * rr + 2.0e-3   # + Motor / Getriebe
 	var haft := float(bp["haftung"])
 	var tb := float(bp["bremse"])
+	var m_rad := total_mass / float(raeder.size())
+	var asr := float(bp.get("asr", 1.0)) >= 0.5
 	kontakte = 0
 	leistung_jetzt = 0.0
 	total_current = 0.0
 	for w in raeder:
 		# steering servo
 		w["phi"] = move_toward(float(w["phi"]), float(w["phi_t"]), deg_to_rad(LENK_TEMPO) * dt)
+		var phi := float(w["phi"])
+		var h := (fwd * cos(phi) - bas.z * sin(phi))
+		var achse := up.cross(h).normalized()               # the axle (to the left)
 		var ol := feder_oben_lokal(int(w["i"]))
 		var oben: Vector3 = xf * ol
-		_q.transform = Transform3D(Basis(), oben)
-		_q.motion = Vector3.ZERO
-		var info0 := st.get_rest_info(_q)                 # already in the ground at the stop: bottomed out
-		var res := PackedFloat32Array([1.0, 1.0])
-		var tief := 0.0
-		if info0.is_empty():
-			_q.motion = -up * fw
-			res = st.cast_motion(_q)
-		else:
-			res = PackedFloat32Array([0.0, 0.0])
-		var hit := res.size() == 2 and res[1] < 1.0
-		var comp := 0.0
-		var pc := oben - up * (fw + rr)
-		var nrm := up
-		var boden := ""
-		if hit:
-			comp = fw * (1.0 - res[0])
-			var info := info0
-			if info.is_empty():
-				_q.transform = Transform3D(Basis(), oben - up * fw * res[1])
-				_q.motion = Vector3.ZERO
-				info = st.get_rest_info(_q)
-			if not info.is_empty():
-				pc = info["point"]
-				nrm = (info["normal"] as Vector3).normalized()
-				boden = boden_von(instance_from_id(int(info["collider_id"])))
-				if not info0.is_empty():
-					tief = maxf(0.0, rr - (oben - pc).length())
-			else:
-				pc = oben - up * (fw * res[0] + rr)
-				boden = "labor"
-			if nrm.dot(up) < 0.05:
-				nrm = up
-		w["mitte"] = oben - up * fw * (res[0] if hit else 1.0)
-		var bd: Dictionary = BODEN.get(boden, BODEN["labor"])
-		w["boden"] = boden
 		var kfed := float(bp["feder_rad"][w["i"]]) * 1000.0 if bp.has("feder_rad") else float(bp["feder"]) * 1000.0
 		var cdam := float(bp["daempfer_rad"][w["i"]]) if bp.has("daempfer_rad") else float(bp["daempfer"])
-		# (Mover: what the rocker moves is not a spring stroke - only the motion against the ground damps)
-		var xdot := clampf((comp - float(w["comp_alt"]) + ol.y - float(w["oy"])) / dt, -3.0, 3.0) if hit and bool(w["kontakt"]) else 0.0
+		# where the hub is on its spring axis and what the tyre touches: the ground below and / or a step face in front
+		var geo := _rad_geometrie(st, w, oben, up, h, achse, fw, rr, kfed, cdam, dt)
+		var comp: float = geo["comp"]
+		var hit: bool = geo["boden"] != ""
+		var hub: Vector3 = oben - up * (fw - comp)
+		w["mitte"] = hub
+		w["boden"] = geo["boden"] if hit else (str(geo["wand"]["boden"]) if not (geo["wand"] as Dictionary).is_empty() else "")
+		# damper: how fast the body comes nearer to the ground at this wheel - from the speed of the body there against the
+		# ground normal (not from the difference of two compressions: cast_motion answers in steps of ~0.5 mm, the damper
+		# made a jitter of the wheel loads out of that). (Mover: what the rocker moves is not a spring stroke.)
+		var nrm_b: Vector3 = geo["nrm"]
+		var xdot := clampf(-(v + om.cross(oben - c_w)).dot(nrm_b) / maxf(nrm_b.dot(up), 0.3), -3.0, 3.0) if hit else 0.0
 		w["comp_alt"] = comp
 		w["oy"] = ol.y
 		w["comp"] = comp
+		w["am_boden"] = hit
 		var fs := maxf(0.0, kfed * comp + cdam * xdot) if hit else 0.0
-		# bottomed out: the tyre itself is pressed in (rubber stop) - along the contact normal, stiff but stable at this step size
-		var f_anschlag := Vector3.ZERO
-		if tief > 0.0:
-			var m_rad := total_mass / float(raeder.size())
-			var k_st := minf(kfed * 20.0, 0.2 * m_rad / (dt * dt))
-			var vpen := (v + om.cross(pc - c_w)).dot(nrm)
-			f_anschlag = nrm * maxf(0.0, k_st * minf(tief, 0.05) - 2.0 * sqrt(k_st * m_rad) * 0.5 * vpen)
 		w["fs"] = fs
+		# the contacts of this wheel: [slot (0 ground, 1 step face), point, normal, normal force, extra force, ground]
+		var K := []
+		if hit:
+			var pc: Vector3 = geo["pc"]
+			var nrm: Vector3 = geo["nrm"]
+			# bottomed out: the tyre itself is pressed in (rubber stop) - along the contact normal, stiff but stable at this step size
+			var f_anschlag := Vector3.ZERO
+			var tief: float = geo["tief"]
+			if tief > 0.0:
+				var k_st := minf(kfed * 20.0, 0.2 * m_rad / (dt * dt))
+				var vpen := (v + om.cross(pc - c_w)).dot(nrm)
+				f_anschlag = nrm * maxf(0.0, k_st * minf(tief, 0.05) - 2.0 * sqrt(k_st * m_rad) * 0.5 * vpen)
+			# hub in balance along the spring axis (the wheel has no mass of its own): N·(n·up) + F·(t·up) + what a step
+			# face carries = spring force. On the flat N = spring force; at an edge the traction carries a part of it
+			var ft0 := achse.cross(nrm).normalized()
+			var cosn := maxf(nrm.dot(up) + float(w["zug"]) * ft0.dot(up), 0.3)
+			var fn := maxf(0.0, fs - float(w["fax"])) / cosn
+			if fn > 0.0 or f_anschlag != Vector3.ZERO:
+				K.append({"slot": 0, "pc": pc, "nrm": nrm, "fn": fn, "plus": f_anschlag, "boden": str(geo["boden"])})
+		var wand: Dictionary = geo["wand"]
+		if not wand.is_empty():
+			# pressed against a step face / edge: the tyre gives way a little (stiff, but stable at this step size)
+			var wp: Vector3 = wand["p"]
+			var wn: Vector3 = wand["n"]
+			var k_w := minf(WAND_K, 0.3 * m_rad / (dt * dt))
+			var vn := (v + om.cross(wp - c_w)).dot(wn)
+			var n_w := maxf(0.0, k_w * minf(float(wand["pen"]), 0.06) - sqrt(k_w * m_rad) * vn)
+			if n_w > 0.0:
+				K.append({"slot": 1, "pc": wp, "nrm": wn, "fn": n_w, "plus": Vector3.ZERO, "boden": str(wand["boden"]), "seite": bool(wand["seite"])})
+		# motor: a speed controller with torque and power limit; no command: the brake holds (dry friction, no motor)
 		var a := iw / dt
 		var t_lim := _t_motor(w)
-		var wt := float(w["v_t"]) / maxf(rr - float(bd["sinken"]), 0.05)
+		var r0 := maxf(rr - float(BODEN.get(str(w["boden"]), BODEN["labor"])["sinken"]), 0.05)
+		var wt := float(w["v_t"]) / r0
 		var kp := t_lim * 4.0
 		if bremsen:
 			wt = 0.0
-			t_lim += tb
-			kp = t_lim * 6.0
+			t_lim = 0.0 if freilauf else tb
+			kp = 0.0 if freilauf else 1.0e6                    # (rigid up to the brake torque: it holds, it does not creep)
 		var om_w := float(w["w"])
-		if not info0.is_empty() and nrm.dot(up) < 0.5:
-			fs = 0.0                                     # against a step face: the spring is not pressed, only the tyre (stop)
-			w["fs"] = 0.0
-		if fs <= 0.0 and f_anschlag == Vector3.ZERO:
+		w["kraefte"] = []
+		w["fax"] = 0.0
+		if K.is_empty():
 			# in the air: only the motor (and the brake)
 			w["kontakt"] = false
-			w["f_lokal"] = Vector3.ZERO
 			w["fn"] = 0.0
 			w["fx"] = 0.0
 			w["fy"] = 0.0
-			w["ex"] = 0.0
-			w["ey"] = 0.0
+			w["e"] = [Vector2.ZERO, Vector2.ZERO]
 			w["schlupf"] = 0.0
-			var wn := (a * om_w + kp * wt) / (a + kp) if kp > 0.0 else om_w * 0.995
-			var tq := kp * (wt - wn)
+			w["zug"] = 0.0
+			w["gleitet"] = false
+			var wn0 := (a * om_w + kp * wt) / (a + kp) if kp > 0.0 else om_w * 0.995
+			var tq := kp * (wt - wn0)
 			if absf(tq) > t_lim:
 				tq = signf(tq) * t_lim
-				wn = om_w + tq / a
-			w["w"] = wn
+				wn0 = om_w + tq / a
+			w["w"] = wn0
 			w["T"] = tq
-			w["P"] = tq * wn
+			w["P"] = tq * wn0
 			continue
-		if fs > 0.0:
-			kontakte += 1
-		w["kontakt"] = fs > 0.0
-		var cosn := maxf(nrm.dot(up), 0.5)
-		var fn := fs / cosn
-		w["fn"] = fn
-		w["pc"] = pc
-		w["nrm"] = nrm
-		# wheel frame on the ground
-		var phi := float(w["phi"])
-		var h := (fwd * cos(phi) - bas.z * sin(phi))
-		# rolling direction at the contact = axle × (contact -> hub): on the ground forward, at a step face upward
-		var achse := up.cross(h).normalized()               # (to the left)
-		var rv: Vector3 = (w["mitte"] as Vector3) - pc
-		if rv.length() < 0.01:
-			rv = nrm
-		var ft := achse.cross(rv.normalized())
-		ft = (ft - nrm * nrm.dot(ft)).normalized()
-		if ft.length() < 0.5:
-			ft = (h - nrm * nrm.dot(h)).normalized()
-		var lt := nrm.cross(ft).normalized()                # to the left
-		var vc := v + om.cross(pc - c_w)
-		var vx := vc.dot(ft)
-		var vy := vc.dot(lt)
-		var mu := float(bd["mu"]) * haft
-		var mug := float(bd["gleit"]) * haft
-		var r_eff := maxf(rr - float(bd["sinken"]), 0.05)
-		var fg := fn + f_anschlag.length()                  # pressed against a step face: that pressure grips too
-		var m_eff := maxf(fn, fg * 0.5) / gl                # the share of the mass on this wheel
-		var kmax := 0.5 * m_eff / dt                         # stable at every step size
-		var kx := minf(mu * fg / float(bd["v0"]), kmax)
-		var ky := minf(mu * fg / float(bd["v0"]), kmax)
-		var ka := minf(KA, 0.3 * m_eff / (dt * dt))
-		var k2 := kx + ka * dt
-		var f0 := ka * float(w["ex"])
-		if not bremsen and float(bp.get("asr", 1.0)) >= 0.5:
-			# Schlupfregelung (wie ein Fahrtregler mit Traktionskontrolle): höchstens so viel Moment, wie der Boden trägt
-			var t_haft := 0.9 * mu * fg * r_eff
-			if t_lim > t_haft:
-				t_lim = t_haft
+		kontakte += 1
+		w["kontakt"] = true
+		# every contact: its frame (rolling direction ft, to the left lt), the speed of the body there, the tyre as a brush
+		# with an anchor: F = k · e + c · s. The anchor e (m) follows the slip s (m/s) and relaxes with the rolled way
+		# (length σ): standing = a real spring (it holds up to the grip), rolling = force by slip ratio and slip angle.
+		var sA := 0.0
+		var sAv := 0.0
+		for c in K:
+			var nrm: Vector3 = c["nrm"]
+			var pc: Vector3 = c["pc"]
+			var bd: Dictionary = BODEN.get(str(c["boden"]), BODEN["labor"])
+			var ft := achse.cross(nrm)
+			if ft.length() < 0.3 or bool(c.get("seite", false)):  # the side of the tyre against a wall: it only pushes
+				c["nur_druck"] = true
+				continue
+			ft = ft.normalized()
+			var lt := nrm.cross(ft).normalized()
+			var vc := v + om.cross(pc - c_w)
+			var fg: float = float(c["fn"]) + (c["plus"] as Vector3).length()      # pressed against the stop: that grips too
+			var r_eff := maxf(rr - float(bd["sinken"]), 0.05) if int(c["slot"]) == 0 else rr
+			var vx := vc.dot(ft)
+			var vy := vc.dot(lt)
+			var mu := float(bd["mu"]) * haft
+			var m_eff := maxf(fg, 1.0) / gl                     # the share of the mass on this contact
+			var k := minf(mu * fg / ANKER_WEG, 0.3 * m_eff / (dt * dt))   # stable at every step size
+			k = maxf(k, 1.0)
+			var sigma := maxf(mu * fg / k / float(bd["v0"]), 0.01)   # grip reached at the slip «v0» of this ground
+			var lam := absf(om_w * r_eff) * dt / sigma         # (only a rolling tyre brings fresh tread: a locked one keeps its anchor)
+			var cd := minf(1.2 * sqrt(k * m_eff), 0.3 * m_eff / dt) / (1.0 + maxf(absf(vx), absf(om_w * r_eff)) / 0.3)   # (damps the standing vehicle on its tyres)
+			var e: Vector2 = (w["e"] as Array)[int(c["slot"])]
+			c["ft"] = ft
+			c["lt"] = lt
+			c["vx"] = vx
+			c["vy"] = vy
+			c["fg"] = fg
+			c["r"] = r_eff
+			c["k"] = k
+			c["lam"] = lam
+			c["A"] = k * dt / (1.0 + lam) + cd
+			c["B"] = k * e.x / (1.0 + lam)
+			c["By"] = k * e.y / (1.0 + lam)
+			c["mu"] = mu
+			c["mug"] = float(bd["gleit"]) * haft
+			c["roll"] = float(bd["roll"])
+			c["fest"] = false
+			sA += r_eff * r_eff * float(c["A"])
+			sAv += r_eff * (float(c["A"]) * vx - float(c["B"]))
+		if not bremsen and asr and not K.is_empty() and K[0].has("ft"):
+			# Schlupfregelung: sie kennt den Boden nicht - sie vergleicht nur die Raddrehzahl mit dem Tempo des Fahrzeugs
+			# (am Rad gemessen) und lässt das Rad höchstens ASR_SCHLUPF schneller / langsamer drehen
+			var vref: float = K[0]["vx"]
+			# (radiert das Rad quer - Panzerlenkung beim Drehen -, darf es längs entsprechend mehr schlupfen: sonst zeigt die
+			# Reibung nur quer und das Fahrzeug dreht nicht. Die Regelung kennt das aus Drehrate und Geometrie.)
+			var darf := ASR_V0 + ASR_ANTEIL * absf(vref) + ASR_QUER * absf(float(K[0]["vy"]))
+			wt = clampf(wt, (vref - darf) / float(K[0]["r"]), (vref + darf) / float(K[0]["r"]))
 		# implicit: wheel + ground + motor
-		var wn2 := (a * om_w + kp * wt + r_eff * k2 * vx - r_eff * f0) / (a + kp + r_eff * r_eff * k2)
+		var wn2 := (a * om_w + kp * wt + sAv) / (a + kp + sA)
 		var tq2 := kp * (wt - wn2)
 		if absf(tq2) > t_lim:
 			tq2 = signf(tq2) * t_lim
-			wn2 = (a * om_w + tq2 + r_eff * k2 * vx - r_eff * f0) / (a + r_eff * r_eff * k2)
-		var fx := k2 * (wn2 * r_eff - vx) + f0
-		var fy := -(ky + ka * dt) * vy - ka * float(w["ey"])
-		var f_lim := mu * fg
-		var gleitet := Vector2(fx, fy).length() > f_lim
-		if gleitet:
-			var s := mug * fg / Vector2(fx, fy).length()
-			fx *= s
-			fy *= s
-			w["ex"] = 0.0
-			w["ey"] = 0.0
-			wn2 = (a * om_w + kp * wt - r_eff * fx) / (a + kp)
+			wn2 = (a * om_w + tq2 + sAv) / (a + sA)
+		# grip circle of every contact: along + across together at most μ · N; μ falls from the grip value (sticking) to
+		# the sliding value with the sliding speed (Stribeck) - below the limit nothing creeps
+		var s_fest := 0.0
+		var neu := false
+		for c in K:
+			if not c.has("ft"):
+				continue
+			var sx: float = wn2 * float(c["r"]) - float(c["vx"])
+			var sy: float = -float(c["vy"])
+			var f2 := Vector2(float(c["A"]) * sx + float(c["B"]), float(c["A"]) * sy + float(c["By"]))
+			var mu_s: float = float(c["mug"]) + (float(c["mu"]) - float(c["mug"])) * exp(-Vector2(sx, sy).length() / STRIBECK_V)
+			var lim: float = mu_s * float(c["fg"])
+			if f2.length() > lim:
+				f2 = f2 * (lim / f2.length())
+				c["fest"] = true
+				neu = true
+			c["f2"] = f2
+		if neu:
+			# a sliding contact pulls with its limit: the wheel again, with these forces given
+			var sA2 := 0.0
+			var sAv2 := 0.0
+			for c in K:
+				if not c.has("ft"):
+					continue
+				if bool(c["fest"]):
+					s_fest += float(c["r"]) * (c["f2"] as Vector2).x
+				else:
+					sA2 += float(c["r"]) * float(c["r"]) * float(c["A"])
+					sAv2 += float(c["r"]) * (float(c["A"]) * float(c["vx"]) - float(c["B"]))
+			var w_alt2 := wn2
+			wn2 = (a * om_w + kp * wt + sAv2 - s_fest) / (a + kp + sA2)
 			tq2 = kp * (wt - wn2)
 			if absf(tq2) > t_lim:
 				tq2 = signf(tq2) * t_lim
-				wn2 = om_w + (tq2 - r_eff * fx) / a
-		else:
-			# the «sticking» spring only while the wheel stands (rolling: brush slip, no wind-up)
-			var steht := absf(vx) < 0.05 and absf(wn2 * r_eff) < 0.05
-			w["ex"] = float(w["ex"]) + (wn2 * r_eff - vx) * dt if steht else 0.0
-			w["ey"] = float(w["ey"]) + vy * dt if absf(vx) < 0.1 else float(w["ey"]) * 0.9
+				wn2 = (a * om_w + tq2 + sAv2 - s_fest) / (a + sA2)
+			for c in K:
+				if not c.has("ft"):
+					continue
+				var sx2: float = wn2 * float(c["r"]) - float(c["vx"])
+				if bool(c["fest"]):
+					# a sliding tyre never turns the slip round within one step: then it grips (rolls) again
+					var fx_alt: float = (c["f2"] as Vector2).x
+					if K.size() == 1 and absf(fx_alt) > 1.0e-6 and sx2 * fx_alt < 0.0:
+						wn2 = float(c["vx"]) / float(c["r"])
+						tq2 = clampf(kp * (wt - wn2), -t_lim, t_lim)
+						var fx_n := clampf((a * (om_w - wn2) + tq2) / float(c["r"]), -absf(fx_alt), absf(fx_alt))
+						c["f2"] = Vector2(fx_n, (c["f2"] as Vector2).y)
+				else:
+					var sy2: float = -float(c["vy"])
+					var f3 := Vector2(float(c["A"]) * sx2 + float(c["B"]), float(c["A"]) * sy2 + float(c["By"]))
+					var lim2: float = (float(c["mug"]) + (float(c["mu"]) - float(c["mug"])) * exp(-Vector2(sx2, sy2).length() / STRIBECK_V)) * float(c["fg"])
+					if f3.length() > lim2:
+						f3 = f3 * (lim2 / f3.length())
+						c["fest"] = true
+					c["f2"] = f3
+			if is_nan(wn2):
+				wn2 = w_alt2
+		# forces on the body, anchors for the next step
+		var gleitet := false
+		var fax := 0.0
+		var ee: Array = [Vector2.ZERO, Vector2.ZERO]
+		for c in K:
+			var nrm: Vector3 = c["nrm"]
+			var pc: Vector3 = c["pc"]
+			var f: Vector3 = nrm * float(c["fn"]) + (c["plus"] as Vector3)
+			if c.has("ft"):
+				var f2: Vector2 = c["f2"]
+				var sx: float = wn2 * float(c["r"]) - float(c["vx"])
+				var sy: float = -float(c["vy"])
+				if bool(c["fest"]):
+					ee[int(c["slot"])] = f2 / float(c["k"])           # the anchor is dragged along: the spring stays at the limit
+					gleitet = true
+				else:
+					var e: Vector2 = (w["e"] as Array)[int(c["slot"])]
+					ee[int(c["slot"])] = (e + Vector2(sx, sy) * dt) / (1.0 + float(c["lam"]))
+				# rolling resistance (more in mud / snow), against the motion over the ground
+				var f_roll := -float(c["roll"]) * float(c["fn"]) * tanh(float(c["vx"]) / 0.05) if int(c["slot"]) == 0 else 0.0
+				f += (c["ft"] as Vector3) * (f2.x + f_roll) + (c["lt"] as Vector3) * f2.y
+				if int(c["slot"]) == 0:
+					w["zug"] = lerpf(float(w["zug"]), clampf(f2.x / maxf(float(c["fn"]), 0.1), -1.5, 1.5), 0.3)
+			chassis.apply_force(f, pc - xf.origin)
+			(w["kraefte"] as Array).append([xf.affine_inverse() * pc, bas.inverse() * f])   # (Mover: they turn the rockers)
+			if int(c["slot"]) == 1:
+				fax += f.dot(up)                                   # what the step face carries of this wheel (lifts the hub)
+		w["e"] = ee
+		w["fax"] = fax
 		w["gleitet"] = gleitet
-		# rolling resistance (more in mud / snow), against the motion over the ground
-		var f_roll := -float(bd["roll"]) * fn * tanh(vx / 0.05)
 		w["w"] = wn2
 		w["T"] = tq2
 		w["P"] = tq2 * wn2
-		w["fx"] = fx
-		w["fy"] = fy
-		var umf := wn2 * r_eff
-		w["schlupf"] = clampf((umf - vx) / maxf(maxf(absf(vx), absf(umf)), 0.05), -1.0, 1.0)
-		var f := nrm * fn + ft * (fx + f_roll) + lt * fy + f_anschlag
-		chassis.apply_force(f, pc - xf.origin)
-		w["f_lokal"] = bas.inverse() * f                     # (Mover: the rockers turn with the whole ground force)
+		var c0: Dictionary = K[0]
+		w["fn"] = float(c0["fn"])
+		w["pc"] = c0["pc"]
+		w["nrm"] = c0["nrm"]
+		w["fx"] = (c0["f2"] as Vector2).x if c0.has("f2") else 0.0
+		w["fy"] = (c0["f2"] as Vector2).y if c0.has("f2") else 0.0
+		if int(c0["slot"]) != 0:
+			w["zug"] = 0.0                                     # (no ground under the wheel)
+		var umf := wn2 * (float(c0["r"]) if c0.has("r") else rr)
+		var vx0: float = float(c0["vx"]) if c0.has("vx") else 0.0
+		var gross := maxf(absf(vx0), absf(umf))
+		# (standing: no slip shown - below SCHLUPF_AB the ratio of two tiny speeds says nothing)
+		w["schlupf"] = clampf((umf - vx0) / gross, -1.0, 1.0) if gross >= SCHLUPF_AB else 0.0
 	for w in raeder:
+		# Strom: aus dem Drehmoment (nicht aus der mechanischen Leistung): ein Motor, der am Hang oder an einer Stufe hält,
+		# zieht Strom, auch wenn sich nichts dreht. I = T / kt mit kt = Drehmoment / (Leistung / Spannung); Wärme in der
+		# Wicklung am vollen Moment = VERLUST der Leistung (Annahme). Die Bremse (kein Fahrbefehl) hält ohne Strom.
 		var pw := float(w["P"])
 		leistung_jetzt += maxf(0.0, pw)
-		total_current += absf(pw) / U_AKKU
+		var p_el := 0.0
+		if not bremsen:
+			var anteil := absf(float(w["T"])) / maxf(float(bp["moment"]), 0.01)
+			p_el = pw + VERLUST * float(bp["leistung"]) * anteil * anteil
+		total_current += absf(p_el) / U_AKKU
 		w["spin"] = wrapf(float(w["spin"]) + float(w["w"]) * dt, -PI, PI)
 	# numbers for the display (and the tip warning) every step: cheap
 	var a_now := (v - _v_alt) / dt
@@ -1058,6 +1178,130 @@ func step(dt: float) -> void:
 	_kippen(c_w, g)
 	if _tick % (2 if vereinfacht else 1) == 0:
 		_bild_raeder()
+
+
+func _rad_geometrie(st: PhysicsDirectSpaceState3D, w: Dictionary, oben: Vector3, up: Vector3, h: Vector3, achse: Vector3,
+		fw: float, rr: float, kfed: float, cdam: float, dt: float) -> Dictionary:
+	"""Wo steht die Nabe auf ihrer Federachse und was berührt der Reifen? -> {comp (Einfederung m), boden ("" = keiner),
+	pc, nrm, tief (m in den Anschlag gedrückt), wand ({} oder p, n, pen, boden, seite)}.
+	Normal: die Kugel (Ø = Rad) von ganz oben nach unten schieben - wo sie anstösst, steht das Rad. Trifft sie dabei
+	etwas Steiles (Stufe, Kante neben der Nabe, Wand; Normale mehr als 60° von der Federachse), oder steht schon ganz oben
+	etwas Steiles im Weg, gilt der Weg «steil»: der Boden mit einem Strahl nach unten und die Stufe mit einem Fächer von
+	Strahlen in der Radebene (das Rad als Kreis: Berührpunkt und Normale an der Stufe / Kante - zweiter Kontakt NEBEN dem
+	Boden). Der Reifen gibt dort ein wenig nach (Kraft aus der Eindrückung), die Nabe hebt sich nur, wenn Stufe und Reibung
+	sie tragen (Rad ohne eigene Masse an Feder und Dämpfer). Bis der Fächer nichts mehr findet (Rad ganz oben)."""
+	var out := {"comp": 0.0, "boden": "", "pc": oben - up * (fw + rr), "nrm": up, "tief": 0.0, "wand": {}}
+	_q.transform = Transform3D(Basis(), oben)
+	_q.motion = Vector3.ZERO
+	var info0 := st.get_rest_info(_q)
+	var steil := bool(w["steil"]) or (not info0.is_empty() and (info0["normal"] as Vector3).normalized().dot(up) < 0.5)
+	if not steil:
+		if not info0.is_empty():                           # already in the ground at the stop: bottomed out
+			var pc0: Vector3 = info0["point"]
+			out["comp"] = fw
+			out["pc"] = pc0
+			out["nrm"] = (info0["normal"] as Vector3).normalized()
+			out["boden"] = boden_von(instance_from_id(int(info0["collider_id"])))
+			out["tief"] = maxf(0.0, rr - (oben - pc0).length())
+			return out
+		_q.motion = -up * fw
+		var res := st.cast_motion(_q)
+		if res.size() == 2 and res[1] < 1.0:
+			var comp := fw * (1.0 - res[0])
+			var mitte_u := oben - up * fw * res[1]
+			_q.transform = Transform3D(Basis(), mitte_u)
+			_q.motion = Vector3.ZERO
+			var info := st.get_rest_info(_q)
+			out["boden"] = "labor"
+			out["pc"] = oben - up * (fw * res[0] + rr)
+			if not info.is_empty():
+				var pc: Vector3 = info["point"]
+				var nrm := (info["normal"] as Vector3).normalized()
+				if nrm.dot(up) < 0.5:
+					steil = true                               # the tyre meets something steep first (a step face, an edge beside the hub)
+				out["pc"] = pc
+				out["nrm"] = nrm
+				out["boden"] = boden_von(instance_from_id(int(info["collider_id"])))
+			out["comp"] = comp
+		if not steil:
+			return out
+		out = {"comp": 0.0, "boden": "", "pc": oben - up * (fw + rr), "nrm": up, "tief": 0.0, "wand": {}}
+	# something steep at the wheel (it can touch the ground AND a step at the same time): the ground by a ray, the step
+	# by rays in the wheel plane
+	w["steil"] = true
+	var comp_geo := -1.0
+	_ray.from = oben
+	_ray.to = oben - up * (fw + rr * 2.0)
+	var hitr := st.intersect_ray(_ray)
+	if not hitr.is_empty():
+		var nb := (hitr["normal"] as Vector3).normalized()
+		var cb := maxf(nb.dot(up), 0.3)
+		comp_geo = fw - ((oben - (hitr["position"] as Vector3)).dot(up) - rr / cb)
+		if comp_geo >= 0.0:
+			out["nrm"] = nb if nb.dot(up) >= 0.05 else up
+			out["boden"] = boden_von(instance_from_id(int(hitr["collider_id"])))
+			if comp_geo > fw:
+				out["tief"] = (comp_geo - fw) * cb
+				comp_geo = fw
+	var comp_frei := clampf((float(w["comp"]) + dt * float(w["fax"]) / maxf(cdam, 1.0)) / (1.0 + dt * kfed / maxf(cdam, 1.0)), 0.0, fw)
+	var comp2 := maxf(comp_geo, comp_frei)
+	if comp_geo < 0.0 or comp_geo < comp_frei - 1.0e-4:
+		out["boden"] = ""                                  # lifted off the ground (the step face carries the wheel)
+		out["tief"] = 0.0
+	out["comp"] = comp2
+	var hub := oben - up * (fw - comp2)
+	if out["boden"] != "":
+		out["pc"] = hub - (out["nrm"] as Vector3) * rr
+	# the fan of rays: the deepest point of the wheel circle in what stands in front of / behind it
+	var best := {}
+	var best_pen := 0.0
+	var best_a := 0.0
+	var best_s := 1.0
+	for s in [1.0, -1.0]:
+		for a in WAND_FAECHER:
+			var d: Vector3 = h * (s * cos(a)) + up * sin(a)
+			_ray.from = hub
+			_ray.to = hub + d * rr
+			var hr := st.intersect_ray(_ray)
+			if not hr.is_empty():
+				var pen := rr - hub.distance_to(hr["position"])
+				if out["boden"] != "" and (hub - (hr["position"] as Vector3)).normalized().dot(out["nrm"]) > 0.985:
+					continue                                   # (that is the ground under the wheel again, not a step)
+				if pen > best_pen:
+					best_pen = pen
+					best = hr
+					best_a = a
+					best_s = s
+	var da := WAND_SCHRITT * 0.5
+	if not best.is_empty():
+		for it in 3:                                       # finer around the best ray (an edge lies between two rays)
+			for a2 in [best_a - da, best_a + da]:
+				var d2: Vector3 = h * (best_s * cos(a2)) + up * sin(a2)
+				_ray.from = hub
+				_ray.to = hub + d2 * rr
+				var hr2 := st.intersect_ray(_ray)
+				if not hr2.is_empty():
+					var pen2 := rr - hub.distance_to(hr2["position"])
+					if pen2 > best_pen:
+						best_pen = pen2
+						best = hr2
+						best_a = a2
+			da *= 0.5
+		var p: Vector3 = best["position"]
+		out["wand"] = {"p": p, "n": (hub - p).normalized(), "pen": best_pen, "boden": boden_von(instance_from_id(int(best["collider_id"]))), "seite": false}
+	else:
+		for s in [1.0, -1.0]:                              # the side of the tyre against a wall
+			_ray.from = hub
+			_ray.to = hub + achse * (s * rad_b() * 0.5)
+			var hs := st.intersect_ray(_ray)
+			if not hs.is_empty():
+				var pen3 := rad_b() * 0.5 - hub.distance_to(hs["position"])
+				if pen3 > best_pen:
+					best_pen = pen3
+					out["wand"] = {"p": hs["position"], "n": -achse * s, "pen": pen3, "boden": boden_von(instance_from_id(int(hs["collider_id"]))), "seite": true}
+	if (out["wand"] as Dictionary).is_empty():
+		w["steil"] = false                                 # nothing steep any more: from the next step the normal way
+	return out
 
 
 static func boden_von(o) -> String:
@@ -1098,11 +1342,12 @@ func _wippen_step(dt: float) -> void:
 		var rho := wippe * (1.0 if s < 0 else -1.0)
 		var piv: Vector2 = g["piv"]
 		var bpv: Vector2 = piv + _dreh(g["b"], rho)
-		var q := rad_ruhe_lokal(int(w["i"])) - Vector3(0, r(), 0)   # where the ground pushes (under the hub)
-		var fl: Vector3 = w["f_lokal"]                      # whole ground force (spring, step face, traction) in the body frame
-		tau[si] += (q.x - piv.x) * fl.y - (q.y - piv.y) * fl.x
-		if str(w["achse"]) != "v":
-			tb[si] += (q.x - bpv.x) * fl.y - (q.y - bpv.y) * fl.x
+		for e in w["kraefte"]:                              # every force of the ground on this wheel [point, force] (body frame)
+			var q: Vector3 = e[0]
+			var fl: Vector3 = e[1]
+			tau[si] += (q.x - piv.x) * fl.y - (q.y - piv.y) * fl.x
+			if str(w["achse"]) != "v":
+				tb[si] += (q.x - bpv.x) * fl.y - (q.y - bpv.y) * fl.x
 	var L := float(bp["radstand"]) * 0.5
 	var c := maxf(2.5 * kmax * L * L * dt, 0.5)
 	var dmax := deg_to_rad(60.0) * dt                       # (at most 60 °/s: no jolt from a hard knock)
@@ -1207,7 +1452,7 @@ func _bild_raeder() -> void:
 			continue
 		var bd: Dictionary = BODEN.get(str(w["boden"]), BODEN["labor"])
 		var oben := feder_oben_lokal(int(w["i"]))
-		var comp := float(w["comp"]) if bool(w["kontakt"]) else 0.0
+		var comp := float(w["comp"]) if (bool(w["kontakt"]) or bool(w["steil"])) else 0.0
 		var sink := float(bd["sinken"]) if bool(w["kontakt"]) else 0.0
 		var m := oben - Vector3(0, fw - comp + sink, 0)
 		k.position = m

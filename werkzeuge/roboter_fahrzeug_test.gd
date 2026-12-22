@@ -15,6 +15,19 @@ extends SceneTree
 ##   8. Mover: die Wippen arbeiten (Wippen- / Bogie-Winkel), fährt mit vollem Tempo über Stufe 10 und 20 cm (Quad: 10 cm)
 ##   8b. Quad: Antrieb Heck (2WD, «Modellauto») gegen Allrad (4WD): 4WD schafft Hang 26°, 2WD nicht; Schlamm 2WD weniger Weg
 ##   9. Lite (schwache Geräte): 60 Schritte / s, fährt trotzdem geradeaus
+## Nach der unabhängigen Prüfung vom 22.12.2026 dazu:
+##   2a. Stand: die Summe der Radlasten ist ruhig (± 1 %), im Stillstand wird kein Schlupf ausgewiesen
+##   2b. hinstellen ohne Sprung, auch mit harter (12 N/mm) und weicher (0.6 N/mm) Feder: Rumpf bewegt sich < 5 mm
+##   4b. Wendekreis «wie ein Auto» = Rechnung (Achsabstand / tan(Lenkwinkel)), inneres / äusseres Rad nach Ackermann
+##   5b. abgestellt am Hang 20° / 25° / 30° (Fels, hochgefahren und losgelassen): in 10 s < 1 cm; 30° Gras ebenso;
+##       ohne Bremse (Freilauf) rollt es hinunter; der Motor, der am Hang hält, zieht Strom (die Bremse nicht)
+##   6.  quer am Hang 20° und 30° (Fels und Gras): in 10 s < 1 cm (nicht nur «nicht gekippt»); Kipp-Reserve = Handrechnung
+##       arctan(halbe Spur / Schwerpunkthöhe) − Querneigung (Quad 20°: 51.4° − 20° − Wanken ≈ 30°)
+##   8a. Stufen ohne Vollgas-Anlauf, aus dem Stand: 10 cm mit 30 % Gas, 20 cm mit 60 % Gas (Quad auch direkt an der Stufe);
+##       20 cm mit 30 % Gas nur als Information (die letzte Achse bleibt stehen: Momentlimit der Motoren + Haftgrenze)
+##   8c. Panzerlenkung + «Heck (2WD)»: es treiben alle Räder und die Anzeige sagt das auch (Knopf gesperrt)
+##   10. extreme Regler (leicht / schwer, kleine / grosse Räder, harte / weiche Feder, viel Haftung, schnell): bleibt stabil
+##   Lite: steht am Hang 30°, Stufe 10 cm mit 30 % Gas
 ## Ende: «Fahrzeug-Test OK» oder «SCRIPT ERROR: Fahrzeug-Test: …» (Exit-Code 0 / 1).
 
 const Quality = preload("res://scripts/quality.gd")
@@ -24,6 +37,14 @@ var lab
 var errs := []
 var n_ok := 0
 var nur := ""
+# [x of the body centre at the start, gas, seconds, must succeed for ("" = both, "q4", "mover", "-" = information only),
+#  only for ("" = both)]. Steps at x = 5 (10 cm) and x = 11 (20 cm); 10.49 / 10.42 = the front tyre touches the step.
+# 20 cm with 30 % gas (0.6 / 0.45 m/s) is information only: the last axle stays at the step - the motors are at their
+# torque limit and the grip is used up (2D hand calculation and measurement agree); from about 45 % gas it goes.
+const ROBUST := [{"masse": 2.0, "masse_rad": 0.1, "rad_d": 0.12, "feder": 0.2, "daempfer": 2.0}, {"masse": 120.0, "feder": 12.0, "daempfer": 600.0, "moment": 60.0, "leistung": 2000.0},
+		{"masse": 14.0, "masse_rad": 6.0, "rad_d": 0.6, "feder": 1.1, "daempfer": 60.0, "haftung": 1.5, "tempo_max": 6.0, "moment": 60.0, "leistung": 2000.0, "sp_hoehe": 0.0}]
+const STUFEN_LANGSAM := [[4.3, 0.3, 15.0, "", ""], [10.3, 0.3, 12.0, "-", ""], [10.3, 0.6, 20.0, "", ""], [10.49, 0.6, 20.0, "q4", "q4"],
+		[10.42, 0.6, 20.0, "-", "mover"]]
 
 
 func ok(what: String, cond: bool, detail := "") -> void:
@@ -153,6 +174,39 @@ func _fahrzeug(v: String) -> void:
 	ok(nm + ": steht (alle Räder am Boden, keine Kippwarnung)", int(fz["kontakte"]) == nr and not bool(fz["kipp_warnung"]) and not bool(fz["gekippt"]),
 			"Kontakte %d, Reserve %.0f°" % [int(fz["kontakte"]), float(fz["kipp_winkel"])])
 	ok(nm + ": Bremse hält (%.1f mm in 2 s)" % (pos().distance_to(p0) * 1000.0), pos().distance_to(p0) < 0.02)
+	# 2a. calm at a standstill: sum of the wheel loads, no slip shown, no current (the brake holds)
+	var mg: float = float(m().total_mass) * float(lab.gravity)
+	var smin := INF
+	var smax := 0.0
+	var ssum := 0.0
+	var sch_max := 0.0
+	var strom_max := 0.0
+	for i in range(240):
+		await physics_frame
+		var su := 0.0
+		for rad in m().raeder:
+			su += float(rad["fn"])
+			sch_max = maxf(sch_max, absf(float(rad["schlupf"])))
+		smin = minf(smin, su)
+		smax = maxf(smax, su)
+		ssum += su / 240.0
+		strom_max = maxf(strom_max, float(m().total_current))
+	ok(nm + ": Stand ruhig: Radlast-Summe %.1f … %.1f N (m·g %.1f N), Schlupf-Anzeige %.0f %%, Strom %.2f A" % [smin, smax, mg, sch_max * 100.0, strom_max],
+			smax - smin < 0.02 * mg and absf(ssum - mg) < 0.02 * mg and sch_max == 0.0 and strom_max == 0.0)
+	# 2b. placed without a jump, also with a hard and a soft spring (static compression from mass and spring rate)
+	var feder0 := float(m().p["feder"])
+	for fe in [12.0, 0.6, feder0]:
+		lab.control({"do": "param", "key": "feder", "value": fe})
+		stopp()
+		lab.control({"do": "hinstellen", "ort": "kies"})
+		var ymin := INF
+		var ymax := -INF
+		for i in range(180):
+			await physics_frame
+			var yy: float = m().body_xf().origin.y
+			ymin = minf(ymin, yy)
+			ymax = maxf(ymax, yy)
+		ok(nm + ": hinstellen ohne Sprung, Feder %.1f N/mm (Rumpf bewegt sich %.1f mm)" % [fe, (ymax - ymin) * 1000.0], ymax - ymin < 0.005)
 	# 3. straight on
 	p0 = pos()
 	var y0 := yaw()
@@ -202,6 +256,41 @@ func _fahrzeug(v: String) -> void:
 	ok(nm + ": Allrad seitwärts (%.2f m links, %.1f° gedreht)" % [links, absf(wrapf(yaw() - y0, -180, 180))], links > 1.0 and absf(wrapf(yaw() - y0, -180, 180)) < 10.0)
 	lab.control({"do": "lenkung", "name": "auto"})
 	await _sek(0.5)
+	# 4b. turning circle like a car = the calculation. Quad from the factory: axle distance 0.70 m, steering 35° ->
+	#     R = 0.70 / tan 35° = 1.00 m at the rear axle, 1.06 m at the centre of mass (0.365 m in front of it);
+	#     inner wheel arctan(0.70 / (1.00 − 0.35)) = 47.1°, outer wheel arctan(0.70 / 1.35) = 27.4°
+	await hin("kies")
+	fahren("auto", 0.3, 1.0)
+	await _sek(2.5)
+	var bogen := 0.0
+	var winkel := 0.0
+	var pl := pos()
+	var yl := yaw()
+	var phi_in := 0.0
+	var phi_aus := 99.0
+	for i in range(40):
+		await _sek(0.1)
+		bogen += Vector2(pos().x - pl.x, pos().z - pl.z).length()
+		winkel += absf(wrapf(yaw() - yl, -180.0, 180.0))
+		pl = pos()
+		yl = yaw()
+	for rad in m().raeder:
+		if str(rad["achse"]) == "v":
+			phi_in = maxf(phi_in, absf(rad_to_deg(float(rad["phi"]))))
+			phi_aus = minf(phi_aus, absf(rad_to_deg(float(rad["phi"]))))
+	stopp()
+	var r_soll: float = m().wende_radius()
+	var l_achs: float = m().achs_abstand()
+	var r_sp := Vector2(r_soll, float(m().com_lokal.x) - float(m()._x_ref())).length()
+	var r_ist := bogen / maxf(deg_to_rad(winkel), 0.001)
+	var in_soll := rad_to_deg(atan2(l_achs, r_soll - float(m().p["spur"]) * 0.5))
+	var aus_soll := rad_to_deg(atan2(l_achs, r_soll + float(m().p["spur"]) * 0.5))
+	# (Mover: only the front wheels steer, the middle and rear wheels scrub sideways - it turns a little wider than the
+	#  geometry says, like every 6-wheeler with front steering: up to 15 %)
+	ok(nm + ": Wendekreis wie gerechnet (Radius %.2f m, Rechnung %.2f m)" % [r_ist, r_sp], absf(r_ist - r_sp) < (0.06 if v == "q4" else 0.15) * r_sp)
+	ok(nm + ": Ackermann: inneres Rad %.1f° (Rechnung %.1f°), äusseres %.1f° (%.1f°)" % [phi_in, in_soll, phi_aus, aus_soll],
+			absf(phi_in - in_soll) < 1.0 and absf(phi_aus - aus_soll) < 1.0)
+	await _sek(1.0)
 	# 5. slope: 20° up, too steep fails
 	var oben := await _hang(20.0, 8.0)
 	var rise20 := 6.0 * sin(deg_to_rad(20.0))
@@ -210,6 +299,30 @@ func _fahrzeug(v: String) -> void:
 	var rise42 := 6.0 * sin(deg_to_rad(42.0))
 	var sch: float = m().schlupf_mittel()
 	ok(nm + ": Hang 42° zu steil (%.2f m von %.2f m)" % [oben42, rise42], oben42 < rise42 * 0.6)
+	# 5b. parked on the slope (driven up, let go): it stands - grip holds up to μ · N, nothing creeps below that
+	#     (rock 0.9: holds up to arctan 0.9 = 42°; grass 0.75: up to 36.9°)
+	for e in [[20.0, "fels"], [25.0, "fels"], [30.0, "fels"], [30.0, "gras"]]:
+		var weg: float = await _hang_halt(float(e[0]), str(e[1]))
+		ok(nm + ": steht abgestellt am Hang %.0f° (%s) mit Bremse: %.1f mm in 10 s" % [float(e[0]), str(e[1]), weg * 1000.0], weg < 0.01)
+	# still on the slope (30° grass): the motor holds against the slope -> current, though nothing turns; without the
+	# brake (free wheels) it rolls down
+	var a_bremse: float = m().total_current
+	var tm0 := float(m().p["tempo_max"])
+	lab.control({"do": "param", "key": "tempo_max", "value": 0.2})
+	fahren("auto", 0.05)
+	await _sek(2.0)
+	var a_motor: float = m().total_current
+	var v_motor: float = absf(float(m().tempo))
+	stopp()
+	lab.control({"do": "param", "key": "tempo_max", "value": tm0})
+	await _sek(1.0)
+	ok(nm + ": Motor hält am Hang und zieht Strom (%.2f A bei %.3f m/s; mit Bremse %.2f A)" % [a_motor, v_motor, a_bremse], a_motor > 0.3 and v_motor < 0.05 and a_bremse == 0.0)
+	var pf := pos()
+	m().freilauf = true
+	await _sek(1.0)
+	var gerollt := pos().distance_to(pf)
+	m().freilauf = false
+	ok(nm + ": ohne Bremse rollt es den Hang hinunter (%.2f m in 1 s)" % gerollt, gerollt > 0.5)
 	if v == "q4":                                    # (information: where the limit lies on grass)
 		var grenze := 0.0
 		for g in [30.0, 34.0, 38.0]:
@@ -230,12 +343,42 @@ func _fahrzeug(v: String) -> void:
 		ok(nm + ": Allrad (4WD) schafft den Hang 26°, Heck (2WD) nicht (%.2f / %.2f m von %.2f)" % [h4, h2, rise26], h4 > rise26 * 0.85 and h2 < rise26 * 0.85)
 		ok(nm + ": im Schlamm zieht 2WD schlechter als 4WD (%.2f / %.2f m)" % [m2[0], m4[0]], m2[0] < m4[0])
 		ok(nm + ": Antrieb wird angezeigt (%s)" % str(m().info_fz()["antrieb"]), str(m().info_fz()["antrieb"]) == "4wd")
+		# 8c. Panzerlenkung needs all wheels: with «Heck (2WD)» chosen all wheels drive - and the display says so
+		lab.control({"do": "antrieb", "name": "2wd"})
+		lab.control({"do": "lenkung", "name": "panzer"})
+		await _sek(0.3)
+		lab.fz_seiten.auffrischen()
+		var b2: Button = lab._w.get("antrieb_2")
+		var hw: Label = lab.fz_seiten.w.get("antrieb_hinweis")
+		ok(nm + ": Panzerlenkung + Heck (2WD): Anzeige «alle Räder» (%s), Knopf gesperrt, Hinweis sichtbar" % str(m().info_fz()["antrieb"]),
+				str(m().info_fz()["antrieb"]) == "4wd" and str(m().info_fz()["antrieb_wahl"]) == "2wd" and b2 != null and b2.disabled and hw != null and hw.visible)
+		lab.control({"do": "lenkung", "name": "auto"})
+		await _sek(0.3)
+		lab.fz_seiten.auffrischen()
+		ok(nm + ": zurück auf «wie ein Auto»: Heck (2WD) gilt wieder", str(m().info_fz()["antrieb"]) == "2wd" and not b2.disabled and not hw.visible)
+		lab.control({"do": "antrieb", "name": "4wd"})
 	lab.control({"do": "hang", "grad": 30.0, "boden": "gras"})
 	# 6. tipping across the slope
 	await hin("hang_quer")
 	await _sek(2.5)
 	fz = m().info_fz()
 	ok(nm + ": quer am Hang 30° steht (Reserve %.0f°)" % float(fz["kipp_winkel"]), not bool(fz["gekippt"]) and float(fz["kipp_winkel"]) > 0.0)
+	# across the slope it really stands (tan 30° = 0.58 is below the grip of rock 0.9 and grass 0.75): way in 10 s,
+	# and the tip reserve is the hand calculation: arctan(half track / height of the centre of mass) − roll angle.
+	# Quad from the factory at 20°: arctan(0.35 / 0.279) − 20° − roll on the springs ≈ 51.4° − 20° − 1.5° ≈ 30°
+	for e in [[20.0, "fels"], [30.0, "fels"], [30.0, "gras"]]:
+		lab.control({"do": "hang", "grad": e[0], "boden": e[1]})
+		await hin("hang_quer")
+		await _sek(1.0)
+		var pq := pos()
+		await _sek(10.0)
+		var wq := pos().distance_to(pq)
+		var roll := absf(float(m().neigung.y))
+		var soll := rad_to_deg(atan2(float(m().p["spur"]) * 0.5, float(m().info_fz()["schwerpunkt_hoehe"]))) - roll
+		print("  quer %.0f° %s: Weg %.1f mm, Rollen %.1f°, Kipp-Reserve %.1f° (Rechnung %.1f°)" % [float(e[0]), str(e[1]), wq * 1000.0, roll, float(m().kipp_winkel), soll])
+		ok(nm + ": quer am Hang %.0f° (%s) steht: %.1f mm in 10 s" % [float(e[0]), str(e[1]), wq * 1000.0], wq < 0.01 and not bool(m().gekippt))
+		ok(nm + ": Kipp-Reserve quer am Hang %.0f° = Rechnung (%.1f° / %.1f°)" % [float(e[0]), float(m().kipp_winkel), soll], absf(float(m().kipp_winkel) - soll) < 3.0)
+	lab.control({"do": "hang", "grad": 30.0, "boden": "gras"})
 	lab.control({"do": "param", "key": "sp_hoehe", "value": 0.8})
 	await _sek(0.6)                                  # (rebuilt where it stood)
 	await hin("hang_quer")
@@ -276,6 +419,41 @@ func _fahrzeug(v: String) -> void:
 		ok(nm + ": Wippen und Bogies arbeiten (%.1f° / %.1f°)" % [rad_to_deg(max_w), rad_to_deg(max_b)], max_w > deg_to_rad(1.0) and max_b > deg_to_rad(3.0))
 		ok(nm + ": über die Stufe 20 cm (x %.1f)" % x_max, x_max > 14.5)
 	ok(nm + ": nicht gekippt", not bool(m().gekippt))
+	# 8a. the steps slowly, from a standstill right in front of them (no run-up)
+	for e in STUFEN_LANGSAM:
+		if e[4] != "" and e[4] != v:
+			continue
+		var t_st: float = await _stufe(float(e[0]), float(e[1]), float(e[2]))
+		print("  Stufe ab x %.1f mit %.0f %% Gas: %s" % [float(e[0]), float(e[1]) * 100.0, ("oben nach %.1f s" % t_st) if t_st >= 0.0 else "nicht hinauf"])
+		if e[3] == "" or e[3] == v:
+			ok(nm + ": Stufe %s aus dem Stand (ab x %.2f) mit %.0f %% Gas (%s)" % ["10 cm" if float(e[0]) < 8.0 else "20 cm", float(e[0]), float(e[1]) * 100.0,
+					("%.1f s" % t_st) if t_st >= 0.0 else "nicht hinauf"], t_st >= 0.0)
+	# 10. extreme sliders: the calculation stays stable (no explosion, no NaN) - light / heavy, small / big wheels, hard /
+	#     soft spring, hardly any damper, a lot of grip, fast
+	for e in ROBUST:
+		for k in e:
+			lab.control({"do": "param", "key": k, "value": e[k]})
+		await _sek(0.8)                                  # (rebuilt)
+		await hin("kies")
+		var v_max := 0.0
+		var w_max := 0.0
+		var heil := true
+		for ph in [[1.0, 0.0, 2.0], [0.6, 1.0, 2.0], [0.0, 0.0, 1.5]]:
+			fahren("auto", float(ph[0]), float(ph[1]))
+			for i in range(int(float(ph[2]) * 10.0)):
+				await _sek(0.1)
+				var lv: Vector3 = m().chassis.linear_velocity
+				var o: Vector3 = m().body_xf().origin
+				v_max = maxf(v_max, lv.length())
+				w_max = maxf(w_max, (m().chassis.angular_velocity as Vector3).length())
+				heil = heil and is_finite(o.x) and is_finite(o.y) and is_finite(o.z) and o.y > -1.0 and o.y < 3.0
+		stopp()
+		ok(nm + ": stabil mit %s (max. %.1f m/s, %.1f rad/s)" % [str(e), v_max, w_max], heil and v_max < 20.0 and w_max < 60.0)
+	var sw: Dictionary = m().start_werte(v)              # back to the start values (the lab stores what was set)
+	for k in sw:
+		if not (sw[k] is Array):
+			lab.control({"do": "param", "key": k, "value": sw[k]})
+	await _sek(0.8)
 	lab.control({"do": "close"})
 	await _sek(0.5)
 
@@ -295,6 +473,50 @@ func _hang(grad: float, dauer: float) -> float:
 	stopp()
 	print("  Hang %.0f°: %.2f m hoch (Schlupf %.0f %%)" % [grad, top, m().schlupf_mittel() * 100.0])
 	return top
+
+
+func _hang_halt(grad: float, boden: String) -> float:
+	"""drive up the slope, let go, wait until it stands: how far it moves in the next 10 s (m)"""
+	lab.control({"do": "hang", "grad": grad, "boden": boden})
+	await hin("hang")
+	fahren("auto", 0.6)
+	for i in range(80):
+		await _sek(0.1)
+		if pos().x > 2.0 + 2.5 * cos(deg_to_rad(grad)):
+			break
+	stopp()
+	await _sek(2.0)
+	var p0 := pos()
+	var weg := 0.0
+	for i in range(10):
+		await _sek(1.0)
+		weg = maxf(weg, pos().distance_to(p0))
+	print("  Hang %.0f° %s abgestellt bei x %.2f: %.2f mm in 10 s (Neigung %.1f°)" % [grad, boden, p0.x, weg * 1000.0, float(m().neigung.x)])
+	return weg
+
+
+func _stufe(x0: float, gas: float, dauer: float) -> float:
+	"""placed on the rock lane with the body centre at x0 (right in front of a step), drive on with «gas»: seconds until the
+	whole vehicle is on the step (centre 1.2 m further), −1 = not within «dauer»"""
+	stopp()
+	lab.control({"do": "hinstellen", "ort": "fels"})
+	var xf: Transform3D = m().root_xf
+	xf.origin.x = x0
+	m().root_xf = xf
+	m().place(true)
+	await _sek(0.8)
+	fahren("auto", gas)
+	var t := 0.0
+	while t < dauer:
+		await _sek(0.1)
+		t += 0.1
+		if m().body_xf().origin.x > x0 + 1.2:
+			stopp()
+			await _sek(0.5)
+			return t
+	stopp()
+	await _sek(0.5)
+	return -1.0
 
 
 func _anfahren(ort: String) -> Array:
@@ -327,6 +549,10 @@ func _lite() -> void:
 	stopp()
 	var w := pos().distance_to(p0)
 	ok("Lite: fährt geradeaus (%.2f m)" % w, w > 3.0 and not bool(m().gekippt))
+	var wl: float = await _hang_halt(30.0, "fels")       # (the tyre model is as stiff as the coarser step allows: it still holds)
+	ok("Lite: steht abgestellt am Hang 30° (Fels): %.1f mm in 10 s" % (wl * 1000.0), wl < 0.01)
+	var tl: float = await _stufe(4.3, 0.3, 15.0)
+	ok("Lite: Stufe 10 cm mit 30 %% Gas (%s)" % (("%.1f s" % tl) if tl >= 0.0 else "nicht hinauf"), tl >= 0.0)
 	lab.control({"do": "close"})
 	Quality.set_lite(false)
 	ok("Lite: nach dem Schliessen wieder wie vorher (%d / s)" % Engine.physics_ticks_per_second, Engine.physics_ticks_per_second != 60)
