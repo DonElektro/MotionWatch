@@ -72,11 +72,11 @@ var _list_t := 0.0
 
 # ---- Paket «Andocken» -------------------------------------------------------------------------------------------------------
 ## id -> [Leiste "L" | "R" | "B", Reihenfolge, unten in der Spalte]; nicht aufgeführte Fenster schweben wie bisher
-const DOCK_DEF := {"tabs": ["L", 0], "compass": ["L", 1], "map": ["L", 2], "smalltv": ["L", 3], "cpu": ["L", 4],
+const DOCK_DEF := {"tabs": ["L", 0], "compass": ["L", 1], "map": ["L", 2], "smalltv": ["L", 3],
 		"live": ["L", 10], "kopf": ["L", 20], "blinki": ["L", 90, true],
 		"dev": ["R", -10], "kameras": ["R", 0], "geraet": ["R", 10], "mover": ["R", 90, true]}
-const GROUP := ["map", "compass", "smalltv", "cpu"]         # zusammen in einem Fenster mit Reitern
-const TAB_NAME := {"map": "Karte", "compass": "Kompass", "smalltv": "SmallTV", "cpu": "CPU"}
+const GROUP := ["map", "compass", "smalltv"]         # zusammen in einem Fenster mit Reitern
+const TAB_NAME := {"map": "Karte", "compass": "Kompass", "smalltv": "SmallTV"}
 const AUTO_BASE := {"map": 220.0, "live": 260.0, "kopf": 320.0, "kameras": 330.0}   # Breite bei Massstab 1 (sonst die erste Breite)
 const DOCK_ZONE := 48.0                # so nah am Rand losgelassen = andocken
 const TOP := 8.0                       # oberster Platz in einer Leiste
@@ -1218,9 +1218,7 @@ func setup_sim() -> void:
 				"on": func(): return cc.visible, "set_on": func(v): cc.visible = bool(v),
 				"set_size": _cam_size, "on_hide": _cam_restore, "reset_size": _cam_reset})
 		home_at(cf, Vector2(EDGE, 300))
-	if m.cpu_pill != null:
-		add("cpu", "CPU-Anzeige", m.cpu_pill, {"compact": true, "home": _home_cpu})
-	_build_tabs()                                         # Paket «Andocken»: Karte, Kompass, SmallTV, CPU als Reiter
+	_build_tabs()                                         # Paket «Andocken»: Karte, Kompass, SmallTV als Reiter
 
 
 func _map_size(w: float, _h: float) -> void:
@@ -1289,11 +1287,6 @@ func _home_mover(w: Win) -> Vector2:
 
 func _home_kopf(w: Win) -> Vector2:
 	return Vector2(free_lr().x + EDGE, view_size().y - w.size.y - 110.0)
-
-
-func _home_cpu(w: Win) -> Vector2:
-	var lr := free_lr()
-	return Vector2((lr.x + lr.y - w.size.x) / 2.0, 2.0)
 
 
 # ---- Tests (/control {"action": "fenster", …}) ------------------------------------------------------------------------------

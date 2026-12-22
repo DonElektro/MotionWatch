@@ -515,7 +515,7 @@ func _ready() -> void:
 	in_vm = _in_vm()
 	if in_vm and not "--quality" in args:
 		quality = "simple"                      # virtual machine: no real graphics card - the light graphics by default
-	DisplayServer.window_set_title((("%s · Live" % Versionen.label(VERSION)) if Versionen.is_new(VERSION) else ("3D-Simulator Live · %s" % VERSION)) + preload("res://scripts/testkanal.gd").titel_zusatz())
+	_titel_setzen((("%s · Live" % Versionen.label(VERSION)) if Versionen.is_new(VERSION) else ("3D-Simulator Live · %s" % VERSION)) + preload("res://scripts/testkanal.gd").titel_zusatz())
 	var ic := load("res://icon_sim3d.png")              # the window icon (3D-3.28; 3D-3.63: the orange MoveEye symbol)
 	if ic is Texture2D:
 		DisplayServer.set_icon((ic as Texture2D).get_image())
@@ -817,7 +817,7 @@ func _ready() -> void:
 			if i + 1 < args.size() and args[i + 1].begins_with("http"):
 				phone.addr.text = args[i + 1]
 			get_tree().create_timer(2.0).timeout.connect(func(): phone.open())
-	DisplayServer.window_set_title((("%s · Live" % Versionen.label(VERSION)) if Versionen.is_new(VERSION) else ("3D-Simulator Live · %s" % VERSION)) + " (Port %d)" % port + preload("res://scripts/testkanal.gd").titel_zusatz())   # Testkanal: «Testversion: <Commit>»
+	_titel_setzen((("%s · Live" % Versionen.label(VERSION)) if Versionen.is_new(VERSION) else ("3D-Simulator Live · %s" % VERSION)) + " (Port %d)" % port + preload("res://scripts/testkanal.gd").titel_zusatz())   # Testkanal: «Testversion: <Commit>»
 	_fps0 = Engine.max_fps
 	mini_box = preload("res://scripts/mini.gd").new()      # minimize = small box, the simulator keeps drawing
 	mini_box.main = self
@@ -6126,29 +6126,57 @@ var cpu_pill: Label = null
 var _cpu_t := 0.0
 
 
-func _build_cpu_pill(layer: CanvasLayer) -> void:
-	_mod("menues")._build_cpu_pill(layer)
+func _build_cpu_pill(box: Container) -> void:
+	_mod("menues")._build_cpu_pill(box)
+
+
+# ---- CPU-Anzeige (Besitzer 22.12.2026): im Fenster in der Titelzeile, im Vollbild (keine Titelzeile) beim Logo im Bedienfeld ----
+var _titel_basis := ""
+var _titel_text := ""
+
+
+func _titel_setzen(t: String) -> void:
+	"""die Titelzeile = Name, Version, Port + die Last (cpu_text)"""
+	_titel_basis = t
+	_titel_neu()
+
+
+func _titel_neu() -> void:
+	var c := cpu_text()
+	var t := _titel_basis + ((" · " + c) if c != "" else "")
+	if t != _titel_text and _titel_basis != "":
+		_titel_text = t
+		DisplayServer.window_set_title(t)
+
+
+func cpu_text() -> String:
+	"""«PC 11 % · Sim 10 %», ab 85 % mit «⚠» davor; leer, solange nichts gemessen ist (z. B. im Browser)"""
+	if mini_box == null:
+		return ""
+	return cpu_text_von(float(mini_box.own.get("pc", -1.0)), float(mini_box.own.get("sim", -1.0)))
+
+
+static func cpu_text_von(pc: float, sm: float) -> String:
+	if pc < 0.0 and sm < 0.0:
+		return ""
+	return "%sPC %s · Sim %s" % ["⚠ " if pc > 85.0 else "", "–" if pc < 0.0 else "%d %%" % roundi(pc), "–" if sm < 0.0 else "%d %%" % roundi(sm)]
 
 
 func _cpu_pill_tick(dt: float) -> void:
-	if cpu_pill == null or mini_box == null:
-		return
 	_cpu_t -= dt
-	if _cpu_t > 0.0:
+	if cpu_pill == null or mini_box == null or _cpu_t > 0.0:
 		return
 	_cpu_t = 1.0
-	var o: Dictionary = mini_box.own
-	var pc: float = float(o.get("pc", -1.0))
-	var sm: float = float(o.get("sim", -1.0))
-	cpu_pill.text = "PC-CPU %s  ·  Simulator %s" % ["–" if pc < 0 else "%d %%" % roundi(pc), "–" if sm < 0 else "%d %%" % roundi(sm)]
-	cpu_pill.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4) if pc > 85.0 else (Color(1.0, 0.8, 0.35) if pc > 60.0 else Color(0.85, 0.9, 0.95)))
-	# top, in the middle of the 3D view (between the phone and the panel)
-	var vw: float = get_viewport().get_visible_rect().size.x
-	var right: float = ui_root.get_global_rect().position.x if ui_root != null and ui_root.visible else vw
-	var left: float = phone.get_global_rect().end.x if phone != null and phone.visible else 0.0
-	if fenster == null:                                   # Paket «Fenster»: the frame places it (fenster.gd)
-		cpu_pill.reset_size()
-		cpu_pill.position = Vector2((left + right - cpu_pill.size.x) / 2.0, 10.0)
+	_titel_neu()
+	var voll: bool = DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN] \
+			or DisplayServer.window_get_flag(DisplayServer.WINDOW_FLAG_BORDERLESS)
+	cpu_zeigen(voll, cpu_text(), float(mini_box.own.get("pc", -1.0)))
+
+
+func cpu_zeigen(voll: bool, t: String, pc: float) -> void:
+	cpu_pill.visible = voll and t != ""
+	cpu_pill.text = t
+	cpu_pill.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4) if pc > 85.0 else (Color(1.0, 0.8, 0.35) if pc > 60.0 else UI.MUT))
 
 
 func _hud_layout() -> void:

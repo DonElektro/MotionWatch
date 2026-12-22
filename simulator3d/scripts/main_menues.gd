@@ -24,7 +24,6 @@ func _build_ui() -> void:
 	layer.add_child(main.phone)
 	main._build_crosshair(layer)
 	main._build_view_bar(layer, th)
-	main._build_cpu_pill(layer)
 	main.karte = main.Karte.new()
 	main.karte.main = main
 	main.karte.theme = th
@@ -137,6 +136,7 @@ func _build_ui() -> void:
 	main.devzugang.name = "DevZugang"                               # and the drawn tool button at the top right (developer area + owner)
 	main.add_child(main.devzugang)
 	main.devzugang.setup(main, hdr, [hdr.get_child(0), title, main.show_btn])
+	main._build_cpu_pill(top_box)                              # Vollbild: die Last beim Logo (sonst Titelzeile)
 	# Paket real-layout-leiste (Besitzer 31.10.2026): the bar under the header like on every page of MoveEye (639o) -
 	# Einfach | Experte · Symbole farbig | schlicht · Beim Start: Nur Gruppen · Alle zuklappen / Nur Gruppen / Alle aufklappen
 	main.UI.icons_plain = main.ui_icons == "plain"
@@ -1421,21 +1421,13 @@ func _build_crosshair(layer: CanvasLayer) -> void:
 	main.add_child(main.hit_sound)
 
 
-func _build_cpu_pill(layer: CanvasLayer) -> void:
-	"""always to see: CPU of this PC and of the simulator (3D-3.26), like in the small box"""
-	main.cpu_pill = Label.new()
-	main.cpu_pill.add_theme_font_size_override("font_size", 13)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.07, 0.1, 0.72)
-	sb.set_corner_radius_all(9)
-	sb.content_margin_left = 10
-	sb.content_margin_right = 10
-	sb.content_margin_top = 3
-	sb.content_margin_bottom = 3
-	main.cpu_pill.add_theme_stylebox_override("normal", sb)
+func _build_cpu_pill(box: Container) -> void:
+	"""Last von PC und Simulator, klein unter dem Logo - nur im Vollbild, sonst steht sie in der Titelzeile (main.gd _titel_neu)"""
+	main.cpu_pill = main.UI.small("")
+	main.cpu_pill.autowrap_mode = TextServer.AUTOWRAP_OFF
 	main.cpu_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	main.cpu_pill.text = "CPU …"
-	layer.add_child(main.cpu_pill)
+	main.cpu_pill.visible = false
+	box.add_child(main.cpu_pill)
 
 
 func _hud_layout() -> void:

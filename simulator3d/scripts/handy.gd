@@ -362,7 +362,7 @@ func _build_big() -> void:
 
 # ---- an / aus --------------------------------------------------------------------------------------------------------------
 func _hideables() -> Array:
-	return [main.view_bar, main.toolbar, main.phone, main.show_btn, main.cpu_pill]
+	return [main.view_bar, main.toolbar, main.phone, main.show_btn]
 
 
 func _set_on(v: bool) -> void:
