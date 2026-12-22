@@ -1,6 +1,6 @@
-#@ MoveEye – Teil 195: Eigenes KI-Modell (YOLO als ONNX, trainiert auf GitHub aus Simulator- und echten Bildern). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 195: Eigenes KI-Modell (YOLO oder NanoDet-Plus als ONNX, trainiert auf GitHub aus Simulator- und echten Bildern). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: erkennung, programm
-#@ Einstieg: own_ai_paths(), own_ai_text(), own_ai_download()
+#@ Einstieg: own_ai_paths(), own_ai_text(), own_ai_download(), own_ai_forward()
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: –
@@ -15,6 +15,9 @@
 #   It runs with cv2.dnn.readNetFromONNX (no extra Python packages on the Pi). The classes are mapped to COCO ids so that
 #   the rest of MoveEye (relays, deterrence, diary, species) keeps working: person -> the person boxes, animal -> id 92
 #   "animal" (new, counts as an animal), vehicle -> 3 "car", any COCO name (dog, cat ...) -> its own id.
+#   «decode» in the manifest (22.12.2026, Vergleich mit einem fertigen Modell): "" = YOLOv8 / YOLO11 as above, "nanodet" = NanoDet-Plus
+#     (ONNX of the authors, Apache-2.0; input BGR with mean / deviation, output 1 x A x (nc + 4 x 8), see own_ai_nanodet). «score»: [a, b]
+#     maps the raw scores a..b to 0..1 (NanoDet gives 0.2-0.4 for noise, «Person?» of part 232 counts from 0.15).
 #   If the files are missing or the model fails, the standard model (SSD MobileNet V2) runs instead.
 # ----------------------------------------------------------------------------
 OWN_AI = {"busy": False, "msg": "", "pct": 0}
@@ -51,8 +54,14 @@ def own_ai_check_manifest(m):
     fn = str(m.get("file") or OWN_AI_ONNX)
     if not re.fullmatch(r"[A-Za-z0-9_.\-]{1,80}\.onnx", fn):
         raise ValueError("file name not valid")
+    dec = str(m.get("decode") or "")
+    if dec not in ("", "nanodet"):
+        raise ValueError("model type not known")
+    sr = m.get("score") or [0.0, 1.0]
+    if not (isinstance(sr, list) and len(sr) == 2 and all(isinstance(v, (int, float)) for v in sr) and 0.0 <= sr[0] < sr[1] <= 1.0):
+        raise ValueError("score range of the model not valid")
     conf = m.get("conf") if isinstance(m.get("conf"), dict) else {}
-    out = dict(m, classes=[c.strip().lower() for c in cl], input=n, sha256=sha, file=fn,
+    out = dict(m, classes=[c.strip().lower() for c in cl], input=n, sha256=sha, file=fn, decode=dec, score=[float(v) for v in sr],
                conf={str(k): min(0.9, max(0.05, float(v))) for k, v in conf.items() if isinstance(v, (int, float))},
                version=str(m.get("version") or "?")[:40])
     return out
@@ -87,6 +96,38 @@ def own_ai_letterbox(img, n):
     sq = np.full((n, n, 3), 114, np.uint8); dx, dy = (n - nw) // 2, (n - nh) // 2
     sq[dy:dy + nh, dx:dx + nw] = cv2.resize(img, (nw, nh), interpolation=cv2.INTER_AREA if r < 1 else cv2.INTER_LINEAR)
     return sq, r, dx, dy
+
+
+def own_ai_forward(net, meta, sq):
+    """run the network on the n x n square; the result always has the YOLO form that own_ai_decode reads"""
+    n = int(meta["input"])
+    if meta.get("decode") != "nanodet":
+        net.setInput(cv2.dnn.blobFromImage(sq, 1.0 / 255.0, (n, n), swapRB=True, crop=False))
+        return net.forward()
+    x = (sq.astype(np.float32) - np.float32([103.53, 116.28, 123.675])) / np.float32([57.375, 57.12, 58.395])    # BGR
+    net.setInput(cv2.dnn.blobFromImage(x))
+    return own_ai_nanodet(net.forward(), len(meta["classes"]), n, meta.get("score") or [0.0, 1.0])
+
+
+def own_ai_nanodet(out, nc, n, score=(0.0, 1.0)):
+    """NanoDet-Plus output 1 x A x (nc + 4 x 8) -> A x (4 + nc) like YOLOv8. Per point of the grids (steps 8, 16, 32, 64) nc scores (0..1)
+    and for left / top / right / bottom a distribution over 0..7 steps, its mean is the distance from the point to the edge."""
+    o = np.asarray(out, dtype=np.float32)
+    o = o.reshape(-1, o.shape[-1])
+    pts = []
+    for st in (8, 16, 32, 64):
+        k = -(-n // st)
+        yy, xx = np.mgrid[:k, :k]
+        pts.append(np.stack([xx.ravel() * st, yy.ravel() * st, np.full(k * k, st)], 1))
+    pts = np.concatenate(pts).astype(np.float32)
+    if o.shape != (len(pts), nc + 32):
+        raise ValueError(f"unexpected model output {tuple(np.asarray(out).shape)} for {nc} classes")
+    d = o[:, nc:].reshape(-1, 4, 8)
+    e = np.exp(d - d.max(2, keepdims=True))
+    d = (e * np.arange(8, dtype=np.float32)).sum(2) / e.sum(2) * pts[:, 2:3]
+    x1, y1, x2, y2 = pts[:, 0] - d[:, 0], pts[:, 1] - d[:, 1], pts[:, 0] + d[:, 2], pts[:, 1] + d[:, 3]
+    sc = np.clip((o[:, :nc] - score[0]) / (score[1] - score[0]), 0.0, 1.0)
+    return np.concatenate([np.stack([(x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1], 1), sc], 1)
 
 
 def own_ai_decode(out, nc, thr, r, dx, dy, w, h, nms_iou=0.45):
@@ -132,8 +173,7 @@ def own_ai_detect(net, meta, img, conf_p, conf_o):
     """(persons, objects) like the SSD part of AIDetector.infer"""
     h, w = img.shape[:2]; n = int(meta["input"])
     sq, r, dx, dy = own_ai_letterbox(img, n)
-    net.setInput(cv2.dnn.blobFromImage(sq, 1.0 / 255.0, (n, n), swapRB=True, crop=False))
-    out = net.forward()
+    out = own_ai_forward(net, meta, sq)
     cmap = meta.get("_map") or own_ai_classmap(meta["classes"])
     th = own_ai_thresholds(meta, conf_p, conf_o)
     th = [2.0 if cmap[i] is None or (not cmap[i][1] and conf_o > 1.0) else t for i, t in enumerate(th)]    # conf_o > 1: only persons
@@ -158,8 +198,7 @@ def own_ai_load():
             meta = own_ai_check_manifest(json.load(f))
         net = cv2.dnn.readNetFromONNX(onnx)
         n = meta["input"]
-        net.setInput(cv2.dnn.blobFromImage(np.zeros((n, n, 3), np.uint8), 1.0 / 255.0, (n, n), swapRB=True))
-        o = net.forward()
+        o = own_ai_forward(net, meta, np.zeros((n, n, 3), np.uint8))
         own_ai_decode(o, len(meta["classes"]), [2.0] * len(meta["classes"]), 1.0, 0, 0, n, n)    # shape check
         meta["_map"] = own_ai_classmap(meta["classes"])
         if not any(m and m[1] for m in meta["_map"]):
@@ -246,8 +285,8 @@ def own_ai_download(url=None, only_better=False):
                 f.write(raw)
             try:
                 net = cv2.dnn.readNetFromONNX(tmp_o)
-                n = meta["input"]; net.setInput(cv2.dnn.blobFromImage(np.zeros((n, n, 3), np.uint8), 1.0 / 255.0, (n, n), swapRB=True))
-                own_ai_decode(net.forward(), len(meta["classes"]), [2.0] * len(meta["classes"]), 1.0, 0, 0, n, n)
+                n = meta["input"]
+                own_ai_decode(own_ai_forward(net, meta, np.zeros((n, n, 3), np.uint8)), len(meta["classes"]), [2.0] * len(meta["classes"]), 1.0, 0, 0, n, n)
             except (cv2.error, ValueError) as e:
                 raise RuntimeError(("this OpenCV cannot run the model: " + str(e).splitlines()[0][:80]) if str(e) else "model damaged")
             os.replace(tmp_o, os.path.join(dst, OWN_AI_ONNX)); os.replace(tmp_j, os.path.join(dst, OWN_AI_JSON))
@@ -341,4 +380,15 @@ def own_ai_selftest():
         pass
     m = own_ai_check_manifest({"format": "moveeye-model-1", "classes": ["person", "animal", "vehicle"], "input": 320, "sha256": "a" * 64, "conf": {"person": 0.3}})
     assert own_ai_thresholds(m, 0.5, 0.6) == [0.3, 0.45, 0.45], own_ai_thresholds(m, 0.5, 0.6)
+    # NanoDet-Plus: one person at the point (160, 80) of the first grid (step 8, 52 x 52 points at 416 px): 2 steps left / right, 4 up, 6 down
+    q = np.zeros((1, 3598, 3 + 32), np.float32); a_ = 10 * 52 + 20; q[0, a_, 0] = 0.6
+    for j, v in enumerate((2, 4, 2, 6)):
+        q[0, a_, 3 + j * 8 + v] = 50.0
+    got = own_ai_decode(own_ai_nanodet(q, 3, 416, (0.2, 0.8)), 3, [0.5] * 3, 1.0, 0, 0, 416, 416)
+    assert len(got) == 1 and got[0][:4] == (144, 48, 32, 80) and abs(got[0][4] - 2 / 3.0) < 1e-3 and got[0][5] == 0, f"nanodet {got}"
+    assert own_ai_check_manifest(dict(m, decode="nanodet", score=[0.2, 0.8]))["decode"] == "nanodet"
+    try:
+        own_ai_check_manifest(dict(m, decode="xyz")); raise AssertionError("unknown model type not found")
+    except ValueError:
+        pass
     own_ai_auto_selftest()                                 # part 196: may a new model replace the running one?

@@ -118,6 +118,28 @@ def main():
     fall = yml.split('case "$PLAN" in ', 1)[1].split(")", 1)[0].split("|")
     pruefe(sorted(wahl) == sorted(E.PLAENE) == sorted(fall), "Workflow «Erkennung (HP)»: Auswahl und Prüfung nennen genau die Pläne")
 
+    paar = [x for s in E.PLAENE["kivergleich"][1] for x in F.paar_liste(s[1], s[2]["runde"])]
+    pp = [x for x in paar if x[2] in F.PERSON_EVENTS]
+    pruefe(len(paar) == 120 and len({x[:4] for x in paar}) == 120 and len(pp) == 72 and all(
+        sum(1 for x in paar if x[2] == e and x[4][0] == "alt") * 2 == sum(1 for x in paar if x[2] == e) for e in F.EVENTS),
+           "kivergleich: 120 verschiedene Paare (72 mit Person), je Ereignis beginnt jedes Modell gleich oft")
+    pruefe(FS.faelle_zaehlen(["kivergleich"], lambda p: E.PLAENE[p][1], 1) == 240, "kivergleich: 240 Fälle fürs Testbild")
+    pruefe(16.5 < F.abend_stunde(1798000000) < 17.2 and 21.2 < F.abend_stunde(1782000000) < 22.2,
+           "echte Dämmerung: Ende Dezember %.2f Uhr, Ende Juni %.2f Uhr" % (F.abend_stunde(1798000000), F.abend_stunde(1782000000)))
+
+    def kir(k, ki, ev, det=False, fp=False):
+        return {"key": k + "@" + ki, "ki": ki, "ki_ok": True, "place": "a", "cond": "tag", "event": ev, "detected": det, "false_person": fp, "fps": 5.0,
+                "secs": 18, "extra": {"ai_ms": 50}}
+    kr = [kir("a|tag|gehen", "alt", "gehen"), kir("a|tag|gehen", "neu", "gehen", True), kir("a|tag|kind", "alt", "kind", True),
+          kir("a|tag|kind", "neu", "kind", True), kir("a|tag|tier", "alt", "tier", True, True), kir("a|tag|tier", "neu", "tier", True),
+          kir("a|tag|gehen#2", "neu", "gehen", True)]
+    kz = B.protokoll(kr, {})
+    soll = ["SUMME|alt|personen -> 1/2 (50 %)", "SUMME|neu|personen -> 2/2 (100 %)", "SUMME|alt|tier_als_person -> 1/1 (100 %)",
+            "SUMME|neu|tier_als_person -> 0/1 (0 %)", "SUMME|paare|personen_erkannt -> paare 2 beide 1 nur_alt 0 nur_neu 1 keines 0 zufall_p 1.000",
+            "SUMME|paare|falsches_modell -> 0 "]
+    pruefe(all(x in kz for x in soll) and abs(B.vorzeichentest(2, 10) - 0.0386) < 0.001 and "nur_neu 1" in B.markdown(kr, {}),
+           "kivergleich: Zusammenfassung je Modell und Paare, halbe Paare zählen nicht (fehlt: %s)" % [x for x in soll if x not in kz])
+
     w3, r3 = ablauf("test3")
     wr, rr = ablauf("test3ruhig")
     pers = lambda w: [x for k, x in w.ablauf if k.split("|")[2].split("#")[0] in F.PERSON_EVENTS]      # noqa: E731

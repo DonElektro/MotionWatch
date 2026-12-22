@@ -9,6 +9,7 @@ Hauptzahlen: Personen erkannt (gehen / kriechen / Kind), Tier oder Auto als Pers
 ohne Person) pro Stunde, Bilder pro Sekunde."""
 import argparse
 import json
+import math
 import os
 import statistics
 from collections import OrderedDict
@@ -126,7 +127,51 @@ def verpasst_art(r):
     return {"nur Bewegung": "nur_bewegung", "–": "nichts", "Wärme": "waerme"}.get(x, "tier_fahrzeug")
 
 
+def ki_paare(R):
+    """Plan «kivergleich»: {Schlüssel ohne @alt / @neu: {"alt": r, "neu": r}}, nur vollständige Paare mit dem richtigen Modell"""
+    P = {}
+    for r in faelle(R):
+        if r.get("ki") and r.get("ki_ok", True):
+            P.setdefault(r["key"].split("@")[0], {})[r["ki"]] = r
+    return {k: v for k, v in P.items() if len(v) == 2}
+
+
+def vorzeichentest(a, b):
+    """zweiseitig, exakt: wie leicht käme ein Unterschied a : b allein durch Zufall zustande (1 = kein Hinweis auf einen Unterschied)"""
+    n = a + b
+    return min(1.0, 2.0 * sum(math.comb(n, i) for i in range(min(a, b) + 1)) / 2.0 ** n) if n else 1.0
+
+
+def ki_zeilen(R):
+    """die Paare in Zahlen: nur mit einem der beiden Modelle erkannt bzw. falsch als Person gemeldet"""
+    P = list(ki_paare(R).values())
+    pers = [p for p in P if p["alt"].get("event") in PERSON]
+    ta = [p for p in P if p["alt"].get("event") in ("tier", "fahrzeug")]
+    out = []
+    for name, x, feld in (("personen_erkannt", pers, "detected"), ("tier_fahrzeug_als_person", ta, "false_person")):
+        n = lambda a, b: sum(1 for p in x if bool(p["alt"].get(feld)) == a and bool(p["neu"].get(feld)) == b)     # noqa: E731
+        out.append("SUMME|paare|%s -> paare %d beide %d nur_alt %d nur_neu %d keines %d zufall_p %.3f" % (
+            name, len(x), n(True, True), n(True, False), n(False, True), n(False, False), vorzeichentest(n(True, False), n(False, True))))
+    falsch = [r["key"] for r in faelle(R) if r.get("ki") and not r.get("ki_ok", True)]
+    out.append("SUMME|paare|falsches_modell -> %d %s" % (len(falsch), " ".join(falsch[:5])))
+    return out
+
+
 def protokoll(R, meta=None):
+    """wie _protokoll; beim KI-Vergleich je Modell ein Block («SUMME|alt|…», «SUMME|neu|…», nur vollständige Paare) und die Paare"""
+    if not any(r.get("ki") for r in R):
+        return _protokoll(R, meta)
+    P = ki_paare(R)
+    out = ["", "ZUSAMMENFASSUNG (KI-Vergleich alt gegen neu)"]
+    for ki in ("alt", "neu"):
+        x = [p[ki] for p in P.values()]
+        out += [z.replace("SUMME|", "SUMME|%s|" % ki, 1) for z in _protokoll(x, meta)[2:]]
+        ms = [(r.get("extra") or {}).get("ai_ms") for r in x if (r.get("extra") or {}).get("ai_ms")]
+        out.append("SUMME|%s|ki_ms -> mittel %s" % (ki, round(sum(ms) / len(ms)) if ms else "–"))
+    return out + ki_zeilen(R)
+
+
+def _protokoll(R, meta=None):
     """Zusammenfassung fürs Job-Protokoll (erkennungstest.py druckt sie am Schluss; das Artefakt ist nicht überall lesbar).
     Eine Zeile pro Zahl, maschinenlesbar wie die Fall-Zeilen «ORT|BEDINGUNG|FALL -> …»: «SUMME|was[|wert] -> …»."""
     meta = meta or {}
@@ -222,6 +267,10 @@ def markdown(R, meta=None, alt=None):
         besser = ["- %s: %s → %s" % (r["key"], kurz(A[r["key"]]), kurz(r)) for r in Rn if punkte(r) > punkte(A[r["key"]])]
         out.append("\n**Schlechter (%d):**\n%s\n\n**Besser (%d):**\n%s" % (len(schlechter), "\n".join(schlechter[:40]) or "- keine",
                                                                          len(besser), "\n".join(besser[:40]) or "- keine"))
+    if any(r.get("ki") for r in C):
+        P = ki_paare(C)
+        out.append("\n" + varianten([(ki, [dict(p[ki], key=k_) for k_, p in P.items()]) for ki in ("alt", "neu")]))
+        out.append("```\n" + "\n".join(ki_zeilen(C)) + "\n```\nUnten: beide Modelle zusammen.")
     k = kennzahlen(C)
     out.append("\n## Kennzahlen (%d Fälle)\n" % k["faelle"])
     out.append(tabelle(k))
