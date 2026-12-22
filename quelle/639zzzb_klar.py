@@ -82,7 +82,7 @@ MORE_GROUPS = (
     # die Reihenfolge macht more_travel_sorted() (UNTERWEGS_ORDER / CFG more_travel_order, der Administrator kann sie ändern, 639zzzzzzzzzzzzzu);
     # die Marken hier ordnen die Einträge nur der Gruppe zu (Claude / Wetter hängen ihre Marke selbst an, 639zzzzk / 639zzzzzzzzzzw).
     ("travel", "On the go", ('href="/tausch"', 'href="/karte"', 'href="/radio"', 'href="/build"', 'href="/almanach"', 'href="/morse"',
-                             'href="/wandern/video"')),
+                             'href="/wandern/video"', 'href="/folge"')),   # /folge: «🎒 Folge mir» (639zzzzzzzzzzzzzzf, at the end of «Unterwegs»)
     ("ask", "Questions & help", ('href="/blinki"', 'id="m-claude-ask"', 'href="/help"', 'id="m-tips"', 'href="/quick"', 'href="/qr"')),
     ("play", "Play area", ('href="/play"', 'href="/party"')),
     ("help", "Build & share", ('id="m-build-share"', 'href="/karten"', 'href="/info"', 'href="/hp-selbst"')),
@@ -95,7 +95,8 @@ MORE_REST = ("other", "More topics")                       # the place of entrie
 # ---- «Unterwegs»: the order (Besitzer 20.12.2026) -------------------------------------------------------------------------------------
 # ab Werk; a key = the address of the entry (href without # / ?) or else its id. CFG «more_travel_order» = the order the administrator
 # set (one per device, the same for everyone; [] = ab Werk). Keys it does not know (entries that are new later) come at the end.
-UNTERWEGS_ORDER = ("/tausch", "/karte", "/wetter", "/claude", "/radio", "/build", "/almanach", "/morse", "/wandern/video")
+UNTERWEGS_ORDER = ("/tausch", "/karte", "/wetter", "/claude", "/radio", "/build", "/almanach", "/morse", "/wandern/video",
+                   "/folge")                            # 22.12.2026: «🎒 Folge mir», new = at the end
 CFG.setdefault("more_travel_order", [])
 if "FACTORY_CFG" in globals():
     FACTORY_CFG.setdefault("more_travel_order", [])        # 636 took its copy before this part

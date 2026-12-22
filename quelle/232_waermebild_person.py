@@ -483,7 +483,7 @@ def thermal_person_feed(warm_boxes, person_boxes, present, frame, pw, ph, W, H, 
             pass
     present.add("person")
     best = min(found, key=lambda x: x[1])
-    erk_note_thermal(best[1], t0)
+    erk_note_thermal(best[1], t0, best[0])
     if t0 - TPERS["seen"] > 10.0:                             # a new appearance (not every picture)
         STATE["detections_total"] = STATE.get("detections_total", 0) + 1
         log_event("person", f"Person in the thermal picture, about {dist_round(best[1])} m (the normal camera sees nobody)")

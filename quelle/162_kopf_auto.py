@@ -32,7 +32,9 @@ KOPF = {"started": False, "home": None, "home_t": 0.0, "home_pos": None, "back":
         "turn_t": 0.0, "glance": "", "glance_next": 0.0, "glance_last": None, "round_on": False, "tamper": False,
         "armed_was": None, "noise_was": False, "noise_log": 0.0, "track_was": False, "wl_n": 0, "wild_photo_t": 0.0,
         "wild_photos": 0, "status": "", "val_cool": {}, "save_why": ""}
-KOPF_PRIO = ("manual", "alarm", "walktest", "glance", "round", "park")
+KOPF_PRIO = ("manual", "follow", "alarm", "walktest", "glance", "round", "park")   # «follow» = «🎒 Folge mir» (639zzzzzzzzzzzzzzf)
+KOPF_CLAIM_HOOKS = []   # fn() -> name of a mover in KOPF_PRIO that holds the head now, or "" (list instead of a wrapper of kopf_claims)
+KOPF_BLOCK_HOOKS = []   # fn() -> True: 410 track() does not follow the largest person now (list instead of a wrapper of kopf_track_blocked)
 KOPF_WEIGHT = {"tent": 3.0, "access": 3.0, "valuable": 2.0, "public_path": 1.0, "ignore": 0.05}
 
 
@@ -188,6 +190,12 @@ def kopf_game_hand():
 def kopf_track_blocked():
     """410 track(): parked (Aus, privacy) or a game round where people steer the head - the head does not follow
     (except «KI zielt» / «KI-Autopilot» of the guards, part 542)"""
+    for h_ in KOPF_BLOCK_HOOKS:                         # «🎒 Folge mir»: the head follows the chosen person, not the largest
+        try:
+            if h_():
+                return True
+        except Exception:
+            pass
     return (bool(CFG.get("kopf_parked")) and bool(CFG.get("kopf_park")) and bool(CFG.get("kopf_on"))) or (kopf_game_hand() and not kihilfe_follow())
 
 
@@ -209,6 +217,13 @@ def kopf_claims():
         c.add("round")
     if CFG.get("kopf_parked"):
         c.add("park")
+    for h_ in KOPF_CLAIM_HOOKS:                         # later parts (e.g. «follow», 639zzzzzzzzzzzzzzf) - a fault never takes the head
+        try:
+            n_ = h_()
+            if n_:
+                c.add(n_)
+        except Exception:
+            pass
     return c
 
 

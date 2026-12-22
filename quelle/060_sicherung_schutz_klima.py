@@ -315,6 +315,7 @@ class TamperGuard:
     def check_motion(self, a):
         armed = is_armed()
         n = math.sqrt(sum(x * x for x in a)) or 1.0
+        self.grav = (time.time(), tuple(x / n for x in a))    # which way is down (for the tilt of the rover, «🎒 Folge mir»)
         if self.base is None or not armed or self.armed_was is False:
             self.base = [x / n for x in a]; self.armed_was = armed; self.n_tilt = 0; return
         self.armed_was = armed

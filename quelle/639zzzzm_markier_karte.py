@@ -346,6 +346,8 @@ def mk_dist(obs, card):
 
 def mk_mark(t, obs, pos, img_w=1280):
     """save the place of the card as a taught point «Punkt n» (in the round) with its distance"""
+    if "fm_card_flip" in globals() and fm_card_flip():      # «🎒 Folge mir» runs: turning the card stops it (no point)
+        return None
     s = MK["ses"]
     card = s["card"]
     for w in WAYPOINTS:
@@ -396,7 +398,7 @@ def mk_pause_reason():
 
 
 def mk_armed():
-    return bool(CFG.get("armed")) or walktest_on()
+    return (bool(CFG.get("armed")) and not arm_paused()) or walktest_on()   # «🎒 Folge mir» pauses the protection (130 ARM_PAUSE_HOOKS)
 
 
 def mk_tick(img=None, t=None):
@@ -444,6 +446,8 @@ def mk_tick(img=None, t=None):
     s = MK["ses"]
     if obs is not None and obs["id"] != s["card"]["mid"]:
         obs = None                                              # another card of this device in the picture: the first one counts
+    if obs is not None:
+        s["last_obs"] = {"t": t, "cx": float(obs["cx"]), "cy": float(obs["cy"]), "side": float(obs["side"]), "w": int(obs["w"])}   # «🎒 Folge mir»
     tgt = mk_step(t, obs, img.shape[1])
     if MK["ses"] is None:
         return 1.0
@@ -507,7 +511,7 @@ def mk_card_json(c, lang=None):
 
 
 # ---- the head: own mover «marker» after «alarm»; following of persons pauses during a session ---------------------------------
-KOPF_PRIO = ("manual", "alarm", "marker", "walktest", "glance", "round", "park")
+KOPF_PRIO = ("manual", "follow", "alarm", "marker", "walktest", "glance", "round", "park")   # «follow»: 🎒 Folge mir (162, 639zzzzzzzzzzzzzzf)
 _kopf_claims_mk = kopf_claims
 
 

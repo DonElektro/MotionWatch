@@ -1923,6 +1923,23 @@ UI_GEMEINSAM = json.loads(r"""{
     "cloud_cx_usd",
     "cloud_prices"
    ]
+  },
+  "folgemir": {
+   "order": 290,
+   "names": {
+    "de": "Folge mir",
+    "en": "Follow me",
+    "fr": "Suis-moi",
+    "it": "Seguimi",
+    "rm": "Suonda mai"
+   },
+   "keys": [
+    "fm_*"
+   ],
+   "sim": [
+    "mover_last",
+    "mover_motor"
+   ]
   }
  },
  "einstellungen": [

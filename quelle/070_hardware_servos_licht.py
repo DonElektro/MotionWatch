@@ -130,28 +130,68 @@ def mover_drive(v, w, who="web"):
         return False
     if CFG.get("servo_estop"):                                    # 2.98.35: Not-Aus stops the mover too (072)
         return False
+    if who == "follow":                                           # «🎒 Folge mir»: whoever steers by hand goes first (1.5 s after the stick)
+        if time.monotonic() - float(MOVER.get("hand_t") or 0.0) < 1.5:
+            return False
+    elif abs(v) > 0.05 or abs(w) > 0.05:
+        MOVER["hand_t"] = time.monotonic()
+        for h_ in MOVER_HAND_HOOKS:                               # driving by hand: «🎒 Folge mir» pauses until «Weiter» (Prüfung G7)
+            try:
+                h_(who)
+            except Exception as _qe:
+                log_quiet("mover.hand_hook", _qe)
     MOVER.update(v=v, w=w, cmd_t=time.monotonic(), by=who)
     if abs(v) > 0.05 or abs(w) > 0.05:
         MOVER["move_t"] = time.time()                             # 3.44.3: own drive (060 motion sensor / picture check)
-        MANUAL["until"] = time.time() + CFG["manual_hold"]          # driving pauses tracking and patrol like the camera stick
+        if who != "follow":                                       # «🎒 Folge mir» (639zzzzzzzzzzzzzzf): the head keeps following you
+            MANUAL["until"] = time.time() + CFG["manual_hold"]      # driving pauses tracking and patrol like the camera stick
         mover_sim_wake()
     return True
 
 
 _MOVER_WAKE = {"t": 0.0}
+MOVER_HAND_HOOKS = []   # fn(who): somebody drives the mover by hand (stick, keys, controller) - list instead of a wrapper of mover_drive
+
+
+def _mover_num(x, lim=None):
+    """a finite number (not a bool), within ±lim - else None"""
+    if isinstance(x, bool) or not isinstance(x, (int, float)):
+        return None
+    x = float(x)
+    if not math.isfinite(x) or (lim is not None and abs(x) > lim):
+        return None
+    return x
 
 
 def _mover_pose(p):
     """optional answer field of a simulator with a mover (2.95.43): {"x", "y" in m, "yaw" in degrees (0 = start direction,
-    + = turned right), "odo" = metres driven, "blocked" = it stands at an obstacle}; anything else -> None"""
+    + = turned right), "odo" = metres driven, "blocked" = it stands at an obstacle}; anything else -> None.
+    «🎒 Folge mir» (639zzzzzzzzzzzzzzf, Sim 21.12.2026): also "pitch" / "roll" (degrees, + = nose up / right side up),
+    "obst" = [left, middle, right] free metres ahead (distance sensors, at most 4 m), "load_kg", "stall" (the motors are too
+    weak for the load on this slope), "vmax" (m/s at full track), "track" (m between the wheels), "hand" (driven in the simulator
+    itself), "quad" (the Quad of the robot lab is connected)"""
     if not isinstance(p, dict):
         return None
-    try:
-        out = {k: round(float(p[k]), 2) for k in ("x", "y", "yaw", "odo") if k in p and math.isfinite(float(p[k]))}
-    except (TypeError, ValueError):
-        return None
-    if "blocked" in p:
-        out["blocked"] = bool(p.get("blocked"))
+    # Prüfung G2 (22.12.2026): one broken field does not throw the others away. The place (x, y, yaw, odo): a broken value is
+    # left out (no place = «Folge mir» halts). The sensors: a broken value stays in as None - never «free», the reader halts.
+    out = {}
+    for k in ("x", "y", "yaw", "odo"):
+        v = _mover_num(p.get(k), 1e7)
+        if v is not None:
+            out[k] = round(v, 2)
+    for k, lim in (("pitch", 90.0), ("roll", 90.0), ("load_kg", 1000.0), ("vmax", 50.0), ("track", 10.0)):
+        if k in p:
+            v = _mover_num(p[k], lim)
+            out[k] = round(v, 2) if v is not None else None
+    if "obst" in p:
+        ob = p.get("obst")
+        if isinstance(ob, (list, tuple)) and 1 <= len(ob) <= 5:
+            out["obst"] = [(round(min(9.9, v), 2) if v is not None and v >= 0.0 else None) for v in (_mover_num(x) for x in ob)]
+        else:
+            out["obst"] = None
+    for k in ("blocked", "stall", "hand", "quad"):      # hand: driven in the simulator itself (its stick / keys); quad: the Quad is connected
+        if k in p:
+            out[k] = bool(p.get(k)) if isinstance(p.get(k), (bool, int)) else None
     return out or None
 
 
@@ -277,6 +317,9 @@ class MoverControl:
             tv = MOVER["v"] if fresh and MOVER["avail"] else 0.0
             tw = MOVER["w"] if fresh and MOVER["avail"] else 0.0
             sp = float(CFG["mover_speed"]) / 100.0; tu = float(CFG["mover_turn"]) / 100.0
+            if MOVER.get("by") == "follow" and sim:               # «🎒 Folge mir» has its own top speed (fm_vmax, m/s) - v / w are the tracks:
+                sp = tu = 1.0                                     # shares of the speed the SIMULATOR reports. Only in the simulation (Prüfung R1,
+                                                                  # 22.12.2026): real motors never go round mover_speed / mover_turn
             tl, trr = tv * sp + tw * tu, tv * sp - tw * tu
             m = max(1.0, abs(tl), abs(trr)); tl /= m; trr /= m
             ramp = float(CFG["mover_ramp"])
