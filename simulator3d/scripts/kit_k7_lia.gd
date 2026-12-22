@@ -134,7 +134,7 @@ static func frei(p: Vector2, rand := 0.7) -> bool:
 func eben(p: Vector2, q: Vector2, rand := 0.55) -> bool:
 	"""can she walk straight from p to q: free ground, no step higher than 0.45 m"""
 	var n := maxi(1, int(ceil(p.distance_to(q) / 0.4)))
-	var h := k7.hoehe(p)
+	var h: float = k7.hoehe(p)
 	for i in range(1, n + 1):
 		var r := p.lerp(q, float(i) / n)
 		var h2: float = k7.hoehe(r)
@@ -183,7 +183,7 @@ func tick(dt: float) -> void:
 func _hinter(m: float) -> Vector2:
 	"""a free place m metres behind the figure: along the way of the valley"""
 	var p: Vector2 = par.tal_von(kit.figur.pos())
-	var i := k7.pfad_i(p)
+	var i: int = k7.pfad_i(p)
 	var best := p
 	var l := 0.0
 	while i > 0 and l < m:

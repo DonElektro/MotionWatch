@@ -536,7 +536,7 @@ func film(e: Dictionary, sprung: bool) -> void:
 			if o == "spalt" and O.ANKER.has("spalt_lia"):
 				o = "spalt_lia"
 			var p := ort(o)
-			var b := ort(str(e["blick"])) if e.has("blick") else par.tal_von(kit.figur.pos())
+			var b: Vector2 = ort(str(e["blick"])) if e.has("blick") else par.tal_von(kit.figur.pos())
 			if p.distance_to(b) < 0.8 and not e.has("blick"):   # (the figure stands on the anchor: beside it)
 				p = lia_neben(p)
 			lia.holen(p, b)
@@ -587,7 +587,7 @@ func aktion(art: String, ak: Dictionary) -> void:
 		"efeu":
 			var o := "durchgang5" if id == "efeu" else "durchgang6"
 			_nicht_erledigt(id)
-			var z := ort(o) - par.tal_von(kit.figur.pos())
+			var z: Vector2 = ort(o) - par.tal_von(kit.figur.pos())
 			kit.figur.a.heading = atan2(-z.x, -z.y)
 			kit.figur.a.rotation.y = kit.figur.a.heading
 			kit.figur.a.aktion("hebel", 1.6)
