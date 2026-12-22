@@ -815,6 +815,7 @@ BS_HI = {"want": 0.0, "ev": threading.Event(), "frame": None, "err": "", "lock":
 BS_SCAN_RE = re.compile(
     r"(?:\b(?:scann?e?n?|scanne|einscannen|scannst|abscannen|ein(?:zu)?lesen|fotografier\w*)\b.{0,40}?\b(?:blatt|bl[aä]tter|arbeitsblatt|zettel|papier|dokument|aufgabenblatt|"
     r"seite|brief)\b|\b(?:blatt|bl[aä]tter|arbeitsblatt|zettel|papier|dokument|aufgabenblatt|seite|brief)\b.{0,30}?\b(?:scann?en|scan|einscannen|abscannen|einlesen|fotografieren)\b|"
+    r"\blies\b.{0,30}?\b(?:blatt|arbeitsblatt|zettel|dokument|seite)\b.{0,12}?\bein\b|"
     r"\bscan\b.{0,40}?\b(?:sheet|worksheet|page|paper|document|letter|note)\b|"
     r"\b(?:scann?e[rz]?|num[ée]ris\w+)\b.{0,40}?\b(?:feuille|page|papier|document|fiche|lettre)\b|"
     r"\b(?:scansion\w+|scannerizz\w+)\b.{0,40}?\b(?:foglio|pagina|documento|scheda|lettera|carta)\b|"
@@ -1302,8 +1303,8 @@ BS_TOOL = ("scan_sheet", "Take a sharp photo of the sheet of paper in front of M
 
 
 def bs_asked(q):
-    q = str(q or "").strip()
-    return bool(BS_SCAN_RE.search(q)) and not BS_SCAN_NOT.search(q)
+    """one part of the sentence orders the scan («Scanne das Blatt, ich verstehe es nicht» does, «Scanne das Blatt nicht» does not)"""
+    return any(BS_SCAN_RE.search(x) and not BS_SCAN_NOT.search(x.strip()) for x in re.split(r"[,.;:!?\n]+", str(q or "")))
 
 
 def bs_tool_on():
@@ -1587,7 +1588,7 @@ BS_TX = {
 hx_register(BS_TX)
 if "_CC_DE" in globals():
     _CC_DE.update({k: DE.get(k, k) for k in ("Sheet scanned - check it and release it", "Scan a sheet")})
-BS_JS_KEYS = sorted(set(re.findall(r't\("((?:[^"\\]|\\.)*)"\)', BLATT_JS)))
+BS_JS_KEYS = sorted(set(re.findall(r'(?<![A-Za-z_.])t\("((?:[^"\\]|\\.)*)"\)', BLATT_JS)))
 
 # ---- manual: section «Die Live-Seite» ------------------------------------------------------------------------------------------------
 HELP_BS = {
@@ -1651,7 +1652,8 @@ def bs_selftest():
         assert not any(role_allows(r, p, m, {}) for p in BS_PATHS for m in ("GET", "POST")), "only the administrator: " + r
     assert all(p in APPKEY_DENY_PATHS and p in LOCK_DENY_PATHS for p in BS_PATHS)
     assert BS_HOOK in CC_TOOL_HOOKS and bs_service in LUPE_SVC_HOOKS and _pf_blatt in PAGE_FILTERS, "hook lists"
-    for q in ("Scanne das Blatt", "Scanne bitte das Arbeitsblatt vor dir", "Kannst du das Blatt einscannen?", "Blatt scannen", "Scan the sheet, please", "Scanne la feuille", "Scansiona il foglio", "Scannescha il fegl"):
+    for q in ("Scanne das Blatt", "Scanne bitte das Arbeitsblatt vor dir", "Kannst du das Blatt einscannen?", "Blatt scannen", "Scan the sheet, please", "Scanne la feuille", "Scansiona il foglio", "Scannescha il fegl", "Lies das Blatt ein",
+              "Scanne das Blatt, ich verstehe es nicht"):
         assert bs_asked(q), q
     for q in ("Was siehst du?", "Scanne das Blatt nicht", "Wie scanne ich ein Blatt?", "Erkläre mir das Blatt", "Don't scan the sheet", "Mach einen Referenz-Scan", "How do I scan a page?"):
         assert not bs_asked(q), q
