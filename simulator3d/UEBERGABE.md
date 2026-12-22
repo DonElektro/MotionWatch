@@ -4,6 +4,20 @@ Stand: 21.12.2026 · Version **3.119.0** · MoveEye **5.17.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU (noch ohne Nummer, wip-gfx-boden, 22.12.2026): Grafik Schritt 3 «Boden» + Schritt 4 «Streuobjekte» im Bergtal
+
+- Nur mit Foto-Texturen, ab Qualität «mittel», nie Lite / Web / «einfach» (`bergtal_texturen.gd relief_on()`, `boden_streu.gd on()`).
+- Boden: `shaders/boden_relief.gdshaderinc` (CC0-Materialien von ambientCG, Farbe + Normale + Höhe) in `bergtal_boden.gdshader`:
+  Fels und Erde von drei Seiten (keine Streifen an Böschungen), Geröll und Fels in zwei Massstäben, Wiesenflecken, Waldboden.
+  Die acht Texturen gibt es nur in der Shader-Variante «#define RELIEF» (`bergtal_texturen.gd _variante()`); ohne sie hat der
+  Shader gleich viele Textur-Plätze wie vorher. `bergtal.gd chunk_mesh`: UV = steilste Normale je Eckpunkt.
+- Streuobjekte: `scripts/boden_streu.gd` (Felsformen für «boulder» / «karst» über `bib_berg.gd many()`, Geröll, Totholz als
+  MultiMesh, Listen je Jahreszeit), `scripts/boden_nah.gd` (Nahfeld um die Kamera und den Lagerplatz, 12-m-Felder: Grasbüschel
+  aus Halm-Karten, Blumen, kleine Steine; Winter: keines). Shader `fels_objekt`, `totholz`, `blumen_streu`, `halme_nah`.
+- Werkzeuge: `boden_texturen.py`, `boden_halme.py`, `boden_bilder.gd` + `boden_ansichten.json` (Bilder, `--nur`, `--qual`),
+  Test `boden_streu_test.gd`. Quellen: `CREDITS.md`, `LIZENZEN.md`, `texturen/QUELLEN.txt`.
+- Später: siehe Schlussbericht des Helfers (Waldboden, Totholz-Dichte, Leistung auf echter Grafikkarte, Halme an steilen Wiesen).
+
 ## NEU (noch ohne Nummer, wip-gfx-baeume, 22.12.2026): Grafik «Bäume nah / fern»
 
 - `scripts/baeume.gd` (Kopf lesen): Foto-Zweige `texturen/baum_<art>.webp`, Foto-Rinde `texturen/baum_rinde.webp` (4 Lagen, `rinde_tex`), kein Kugel-Kern (alte Kronen-Teile nur Schatten, kleiner: `shaders/baum_schatten.gdshader`), Wind pro Ast (`baum_wind.gdshaderinc`), Ferne = 3D-Bild (`texturen/baum_imp_<art>[_n].webp`, `const IMP`, `shaders/baum_fern.gdshader`), Übergang über `FADE` 8 m (das Bild steht ganz da, der nahe Baum davor dünnt gerastert aus). Bergtal: alle Bäume mit Ästen als gemeinsame Netze (`_netz`, Zweige gefaltet: `FALTE`, Normal jeder zweite), Winter = Schnee oben auf den Zweigen. Licht: Schatten in der Krone dämpft nur das direkte Licht (`light()` in `baum_karten` / `baum_fern`).

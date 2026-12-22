@@ -7,6 +7,8 @@ extends "res://scripts/bib_objekte.gd"
 ## (Schweizer Wanderwege: gelb = Wanderweg, Spitze weiss-rot-weiss = Bergweg), Wegmarke, Strommast, Bunker im Fels,
 ## Ruine, Materialseilbahn, Leitplanke, Wollgras, Blumen, Murmeltier-Bau, eigenes Zelt / Isomatte mit Schlafsack, Rucksack.
 
+const _Streu = preload("res://scripts/boden_streu.gd")
+
 const BERG := {
 	"larch": ["Lärche", "Berg"], "arve": ["Arve", "Berg"], "pine_shrub": ["Legföhre", "Berg"], "spruce": ["Fichte", "Berg"],
 	"boulder": ["Felsblock", "Berg"], "alp_hut": ["Alphütte", "Berg"], "cowshed": ["Kuhstall", "Berg"], "trough": ["Brunnen-Trog", "Berg"],
@@ -46,6 +48,9 @@ func make(kind: String, q := {}) -> Dictionary:
 
 
 func many(kind: String, list: Array, q := {}) -> void:
+	if kind in ["boulder", "karst"] and not _lite and m != null and _Streu.on(m):
+		_Streu.rocks(self, kind, list, q)                   # Grafik Schritt 4: echte Felsformen mit Kalkfels-Textur (boden_streu.gd)
+		return
 	var n0 := root.get_child_count()
 	super.many(kind, list, q)
 	# «Flora und Fauna» Paket 1: die nahen Bäume bekommen Äste und Büschel (nur Normal / Hoch; die Bäume selbst bleiben gleich)

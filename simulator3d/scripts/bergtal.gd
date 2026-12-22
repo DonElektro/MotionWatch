@@ -29,6 +29,7 @@ const Ziele = preload("res://scripts/bergtal_ziele.gd")        # real-berg-orte:
 const Wegweiser = preload("res://scripts/bergtal_wegweiser.gd") # real-berg-orte: gelbe Wegweiser, Zeiten aus dem Weg
 const Natur = preload("res://scripts/grafik_natur.gd")        # «5 Wasser»: Bach mit Strömung, Wasserfall, Gischt (nicht Lite)
 const Wege = preload("res://scripts/wege.gd")                  # «Wege und Strassen» Schritt 2: Wanderwege (Normal / Hoch)
+const Streu = preload("res://scripts/boden_streu.gd")           # Grafik Schritt 4: Streuobjekte (nur mit Boden-Relief)
 
 const ALT0 := 1500.0                 # metres above sea level at the north end (height 0)
 const LO := -1024.0                  # the height map: from LO to -LO in both directions
@@ -988,9 +989,11 @@ static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
+	var steep := PackedVector2Array()                  # Grafik Schritt 3: (x, z) of the STEEPEST normal at the point (UV, see below)
 	verts.resize(n * n)
 	norms.resize(n * n)
 	cols.resize(n * n)
+	steep.resize(n * n)
 	for b in range(n):
 		for a in range(n):
 			var i := mini(ci * per + a * step_i, N - 1)
@@ -1004,6 +1007,15 @@ static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:
 			verts[b * n + a] = Vector3(LO + i * STEP, _hm[k] - skirt, LO + j * STEP)
 			norms[b * n + a] = Vector3(-hx, 2.0 * STEP, -hz).normalized()
 			cols[b * n + a] = col_at(i, j)
+			# Grafik Schritt 3 (bergtal_boden.gdshader, only with the relief): the normal above is smoothed over 8 m - a stream
+			# bank or a step of 3 m counts as gentle there and everything drawn from above was pulled into long streaks on it.
+			# The steeper of the two one-sided slopes per direction says how steep the faces at this point really are.
+			var x1 := _hm[j * N + mini(i + 1, N - 1)] - _hm[k]
+			var x0 := _hm[k] - _hm[j * N + maxi(i - 1, 0)]
+			var z1 := _hm[mini(j + 1, N - 1) * N + i] - _hm[k]
+			var z0 := _hm[k] - _hm[maxi(j - 1, 0) * N + i]
+			var sn := Vector3(-(x1 if absf(x1) > absf(x0) else x0), STEP, -(z1 if absf(z1) > absf(z0) else z0)).normalized()
+			steep[b * n + a] = Vector2(sn.x, sn.z)
 	var idx := PackedInt32Array()
 	for b in range(n - 1):
 		for a in range(n - 1):
@@ -1031,6 +1043,7 @@ static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:
 			verts.append(verts[k] - Vector3(0, hi - lo + 2.0, 0))
 			norms.append(norms[k])
 			cols.append(cols[k])
+			steep.append(steep[k])
 		for t in range(n - 1):
 			var q0 := base + t
 			idx.append_array([top[t], top[t + 1], q0, top[t + 1], q0 + 1, q0, top[t], q0, top[t + 1], top[t + 1], q0, q0 + 1])
@@ -1039,6 +1052,7 @@ static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:
 	arr[Mesh.ARRAY_VERTEX] = verts
 	arr[Mesh.ARRAY_NORMAL] = norms
 	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_TEX_UV] = steep
 	arr[Mesh.ARRAY_INDEX] = idx
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
@@ -1270,6 +1284,7 @@ func _ground() -> void:
 
 var _chunk_mi := {}                          # K3: Vector2i(ci, cj) -> the ground meshes of that chunk (clip_ground)
 static var _clip_shader: Shader
+static var _clip_code := ""
 
 
 func clip_ground(clips: Array) -> void:
@@ -1278,9 +1293,11 @@ func clip_ground(clips: Array) -> void:
 	Only the chunks with such a room get the material with the clipping (discard)."""
 	if clips.is_empty() or _gm == null:
 		return
-	if _clip_shader == null:
+	# (the code of _gm now: with or without the relief of Grafik Schritt 3 - one clip shader per variant)
+	if _clip_shader == null or _clip_code != _gm.shader.code:
+		_clip_code = _gm.shader.code
 		_clip_shader = Shader.new()
-		_clip_shader.code = _gm.shader.code.replace("shader_type spatial;", "shader_type spatial;\n#define CLIPS")
+		_clip_shader.code = _clip_code.replace("shader_type spatial;", "shader_type spatial;\n#define CLIPS")
 	var gc: ShaderMaterial = _gm.duplicate()
 	gc.shader = _clip_shader
 	var ca := []
@@ -1907,6 +1924,8 @@ func _vegetation() -> void:
 		trees_far["spruce_dead"] = []
 		landschaft.add_trees(trees, trees_far, near_r)       # «wie auf den Fotos»: single spruces, dead ones, mountain pines
 	_veg_rest(trees, trees_far, rocks)
+	if not lite and Streu.on(m):
+		info.merge(Streu.build(self), true)                  # Grafik Schritt 4: Geröll, Totholz, Blumen (boden_streu.gd)
 	if not lite and landschaft != null:
 		landschaft.build()                                  # karst blocks, scree, rock teeth, dwarf shrubs, narrow paths
 		info["landschaft"] = landschaft.info
