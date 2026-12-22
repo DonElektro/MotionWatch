@@ -73,6 +73,7 @@ const RAD_B_ANTEIL := 0.42             # Reifenbreite = Anteil des Durchmessers
 const RUHE_ANTEIL := 0.35              # Einfederung im Stand (Anteil des Federwegs) mit den Startwerten
 const KA := 2500.0                     # N/m: Haft-Feder am Berührpunkt (ruhende Räder haften)
 const KIPP_WARNUNG := 10.0             # °: darunter «Kippgefahr»
+const INNEN_MAX := 1.134464            # rad (65°): weiter schlägt das kurveninnere Rad nie ein (Auto-Lenkung)
 const LENK_TEMPO := 360.0              # °/s: Lenk-Servo
 const U_AKKU := 14.8                   # V (4 Zellen): Strom = Leistung / Spannung
 const SEITEN := {"vl": "vorne links", "vr": "vorne rechts", "ml": "Mitte links", "mr": "Mitte rechts", "hl": "hinten links", "hr": "hinten rechts"}
@@ -760,7 +761,28 @@ func lenkbar(w: Dictionary) -> bool:
 func lenk_max(w: Dictionary) -> float:
 	if not lenkbar(w):
 		return 0.0
-	return deg_to_rad(float(bp["lenkwinkel"])) if lenkung == "auto" else PI * 0.5
+	return lenk_innen_max() if lenkung == "auto" else PI * 0.5
+
+
+func achs_abstand() -> float:
+	"""Auto-Lenkung: von der Linie ohne Querschlupf (Mitte der nicht gelenkten Räder) bis zur gelenkten Achse (m)"""
+	var xs: Array = _rad_x()
+	return maxf(0.05, float(xs[0]) - _x_ref())
+
+
+func wende_radius() -> float:
+	"""Auto-Lenkung, voller Einschlag: Radius der Kurve (m), gemessen an der Linie ohne Querschlupf in der Fahrzeugmitte.
+	Der Regler «Lenkwinkel» gilt für die MITTE der gelenkten Achse (Einspur-Modell): R = Achsabstand / tan(Lenkwinkel).
+	Echte Ackermann-Geometrie: das innere Rad schlägt mehr ein (arctan(L / (R − Spur / 2))), das äussere weniger; das
+	innere höchstens INNEN_MAX (65°) - nur bei sehr breiter Spur und kurzem Radstand wird der Radius dadurch grösser."""
+	var L := achs_abstand()
+	var R := L / tan(deg_to_rad(clampf(float(bp["lenkwinkel"]), 1.0, 89.0)))
+	return maxf(R, float(bp["spur"]) * 0.5 + L / tan(INNEN_MAX))
+
+
+func lenk_innen_max() -> float:
+	"""so weit schlägt das kurveninnere Vorderrad beim vollen Einschlag ein (rad)"""
+	return atan2(achs_abstand(), wende_radius() - float(bp["spur"]) * 0.5)
 
 
 func angetrieben(w: Dictionary) -> bool:

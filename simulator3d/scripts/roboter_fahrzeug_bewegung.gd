@@ -165,7 +165,7 @@ func step(_dt: float) -> void:
 		"panzer":
 			wz = c.z * vmax / (spur * 0.5) * 0.7
 		"auto":
-			wz = vx * c.z * tan(deg_to_rad(float(m.p["lenkwinkel"]))) / maxf(rs, 0.1)
+			wz = vx * c.z / maxf(float(m.wende_radius()), 0.1)    # voller Einschlag = Wendekreis des Modells (Ackermann)
 		_:
 			wz = c.z * vmax / Vector2(rs * 0.5, spur * 0.5).length() * 0.8
 	m.befehl = Vector3(vx, vz, wz)
