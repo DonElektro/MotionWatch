@@ -5,7 +5,7 @@ extends SceneTree
 ## kommt über die Wände. Danach die Szenen der Geschichte bis zum Ende (Abschnitt für Abschnitt). In keinem Menü, kein Spielstand,
 ## nach dem Ende ist das Bergtal wieder da:
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . --fixed-fps 30 -s "$PWD/../werkzeuge/kit_k7_test.gd" -- --no-update --no-tour
-## Nur Teile: K7_NUR=stufe,steine,ring … (weg, stufe, steine, gabel1, ring, bellen, band, nischen, lia, waende, szenen)
+## Nur Teile: K7_NUR=stufe,steine,ring … (weg, stufe, steine, gabel1, ring, bellen, band, nischen, lia, waende, szenen, geschichte)
 ## Ende: «K7-Test OK» oder «SCRIPT ERROR: K7-Test: …».
 
 const G = preload("res://scripts/kit_k7_gelaende.gd")
@@ -155,9 +155,9 @@ func _schauen() -> void:
 			if lia_bach % 60 == 1:
 				print("     Lia steht im Bach bei ", p, " Figur ", tal(), " ", L.info())
 		var e := p.distance_to(tal())
-		if not L._nische:
+		if not L._nische and L.modus == "folgen":
 			lia_max = maxf(lia_max, e)
-		if e > 14.0 and not L._nische:
+		if e > 14.0 and not L._nische and L.modus == "folgen":
 			lia_fern += 1
 			if lia_fern % 150 == 1:
 				print("     Lia weit weg bei ", p, " Figur ", tal(), " ", L.info())
@@ -225,6 +225,8 @@ func _lauf() -> void:
 		await _waende()
 	if an("szenen"):
 		await _szenen()
+	if an("geschichte"):
+		await _geschichte()
 	pruef(JSON.stringify(KS.stand()) == stand, "Nichts im Spielstand gemerkt")
 	c({"do": "stop"})
 	await _frames(60)
@@ -419,29 +421,29 @@ func _bellen() -> void:
 	pruef(B.bellt >= 2 and not B._ringe.is_empty(), "Sie bellt, mit Klangringen (%d)" % B.bellt)
 	var e: Array = B.anzeige_ort(Vector2(1280, 720))
 	pruef(Rect2(0, 0, 1280, 720).has_point(e[0]), "Anzeige im Bild: %s" % str(e[0]))
-	# follow only the rings (like a player without sound)
-	var ok := false
-	var t6 := 0
-	var letzte := []
-	for i in range(3600):
-		if k.erledigt.has("bellen_folgen"):
-			ok = true
-			break
-		if str(k.par.aktion_bei(k.figur.pos()).get("id", "")) == "efeu6":
-			await druck()
-			await _warte(func(): return k.erledigt.has("efeu6"), 60)
-		var z: Vector2 = k.par.tal_von(B._letzt)
-		var w: Vector3 = B._letzt
-		if tal().distance_to(z) > 1.5:
-			c({"do": "eingabe", "ziel": [w.x, w.z], "run": true, "s": 0.2})
-		t6 = i
-		await process_frame
-		_schauen()
-		letzte = [tal(), z]
-	pruef(ok, "Den Ringen nach bis zum anderen Ende (%.0f s) %s" % [t6 / 30.0, "" if ok else str(letzte)])
+	var ok: bool = await _ringen_nach()
+	pruef(ok, "Den Ringen nach bis zum anderen Ende")
 	pruef(k.hund.hund.visible and k.par.tal_von(k.hund.welt()).distance_to(tal()) < 9.0, "Maggie ist wieder da")
 	await _frames(30)
 	pruef(await linie(strecke("gabel2_ende", "gabel2")), "Durch den Durchgang zurück (Weg offen)")
+
+
+func _ringen_nach() -> bool:
+	"""follow only the rings (like a player without sound)"""
+	var B = k.k3.bellt
+	for i in range(3600):
+		if k.erledigt.has("bellen_folgen"):
+			return true
+		if str(k.par.aktion_bei(k.figur.pos()).get("id", "")) == "efeu6":
+			await druck()
+			await _warte(func(): return k.erledigt.has("efeu6"), 60)
+		var w: Vector3 = B._letzt
+		if B.bellt > 0 and tal().distance_to(k.par.tal_von(w)) > 1.5:
+			c({"do": "eingabe", "ziel": [w.x, w.z], "run": true, "s": 0.2})
+		await process_frame
+		_schauen()
+	print("     Bellen: hängt bei ", tal(), " ", B.info())
+	return false
 
 
 func _band() -> void:
@@ -533,6 +535,84 @@ func _waende() -> void:
 			if k.figur.zustand != "boden":
 				k.figur.geh_zu("boden")
 	pruef(raus == 0, "Niemand kommt über die Wand (%d Versuche, tiefster Punkt im Fels %.2f m)" % [n, -weit])
+
+
+func _reise(ziel: Vector2) -> bool:
+	"""along the trail to a goal of the story, over the ford and the ledge like a player; ends when the step is done"""
+	var hier := [k.szene_i, k.schritt_i]
+	var i0: int = k.k3.naechst_auf(G.pfad, tal())
+	var i1: int = k.k3.naechst_auf(G.pfad, ziel)
+	var furt: int = k.k3.naechst_auf(G.pfad, O.ort("steine_ufer1"))
+	var band: int = k.k3.naechst_auf(G.pfad, O.ort("band_1"))
+	var i := i0
+	while i < i1:
+		var vor := i
+		i = mini(i + 5, i1)
+		if vor <= furt and i >= furt and k.bt.V(k.figur.pos()).y > 0.0 and tal().distance_to(O.ort("steine_ufer1")) < 12.0:
+			if not (await geh(O.ort("steine_ufer1"), 0.7) and await _springen("steine_ufer2", O.reihe("steine"))):
+				return false
+			i = k.k3.naechst_auf(G.pfad, O.ort("steine_ufer2")) + 3
+		elif vor <= band and i >= band and i1 > band + 8:
+			for n in ["band_1", "band_2", "band_3", "band_oben"]:
+				if not await geh(O.ort(n), 0.9):
+					return false
+			i = k.k3.naechst_auf(G.pfad, O.ort("band_oben")) + 2
+		elif not await geh(G.pfad[i], 1.4):
+			return false
+		if [k.szene_i, k.schritt_i] != hier:
+			return true
+	return await geh(ziel, 1.0)
+
+
+func _geschichte() -> void:
+	"""the story really played: every goal walked to, every action done, only the films are skipped"""
+	_zeit("Geschichte, wirklich gespielt")
+	c({"do": "frei", "on": false})
+	c({"do": "stop"})
+	await _frames(30)
+	c({"do": "start", "kapitel": 7, "rolle": "enkelin", "name": "Nina", "touch": false, "kette": false})
+	await _bis(func(): return m.kit != null and m.kit.running and m.kit.phase in ["spiel", "film"], 6000)
+	k = m.kit
+	var n := 0
+	var ok := true
+	while k.phase != "ende" and n < 200 and ok:
+		n += 1
+		if k.phase == "film":
+			await _frames(6)
+			c({"do": "skip"})
+			await _frames(4)
+			continue
+		var hier := [k.szene_i, k.schritt_i]
+		var b := str(k.schritt.get("bis", ""))
+		if b.begins_with("ort:"):
+			var t := b.substr(4).split(",")
+			ok = await _reise(Vector2(float(t[0]), float(t[1])))
+			await _warte(func(): return [k.szene_i, k.schritt_i] != hier or k.phase == "film", 60)
+		elif b == "aktion:bellen_folgen":
+			ok = await _ringen_nach()
+		elif b.begins_with("aktion:"):
+			var id := b.substr(7)
+			var ak: Dictionary = k.par.aktion(id)
+			await _reise(ak["p"])
+			await _frames(4)
+			if str(k.par.aktion_bei(k.figur.pos()).get("id", "")) != id:
+				print("     keine Aktion ", id, " bei ", tal(), ", dort: ", k.par.aktion_bei(k.figur.pos()).get("id", "-"))
+				ok = false
+				break
+			await druck()
+			for j in range(900):
+				if k.k3.ring.an and k.k3.ring.t_ein < 0.0:
+					c({"do": "eingabe", "mv": [0, k.k3.ring.richtung()], "s": 0.2})
+				if k.erledigt.has(id):
+					break
+				await process_frame
+				_schauen()
+			ok = k.erledigt.has(id)
+		await _frames(4)
+		if [k.szene_i, k.schritt_i] == hier and k.phase == "spiel":
+			ok = false
+	pruef(k.phase == "ende" and ok, "Das ganze Kapitel gespielt bis zum Ende (%s Schritt %d %s bei %s)" % [k.k3.szene(), k.schritt_i, str(k.schritt.get("bis", "")), str(tal().round())])
+	pruef(not k.merker.has("nass"), "Trockene Füsse, Abzeichen: %s" % str(k.abzeichen.keys()))
 
 
 func _szenen() -> void:
