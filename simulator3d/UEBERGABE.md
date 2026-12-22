@@ -22,7 +22,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Leistung (Software-Bild, Bergtal, Bach / See / Mittag, gegen 62d5e35): Lite +4 … 5 %, «einfach» -5 … +2 %, «mittel» +40 … 100 %
   (Relief, Büschel, Bäume; «Automatisch leichter» geht dann von selbst auf «einfach»). Auf echter Grafikkarte noch nicht gemessen.
   Beim Messen `main.auto_perf = false`, sonst wechselt die Stufe mitten im Lauf.
-- Später: Waldboden, Totholz-Dichte, Leistung «mittel» auf echter Grafikkarte, Halme an steilen Wiesen, Boden am Abend bläulich.
+- Später: Waldboden, Totholz-Dichte, Leistung «mittel» auf echter Grafikkarte, Halme an steilen Wiesen, Boden am Abend bläulich (nach dem Wechsel auf «einfach» gesehen).
 
 ## NEU 3.121.0 (real-sim-grafik, 22.12.2026): Grafik «Bäume nah / fern»
 
