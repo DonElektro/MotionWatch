@@ -45,6 +45,7 @@ def part_ns():
           "_servo_inhibit": lambda code, on, now: None, "SimLink": type("SimLink", (), {"tick": lambda self: None}),
           "simwait_reason": lambda now=None: None, "health_check": lambda lang=None: {"items": [], "count": {}},
           "security_check": lambda: True, "ai_model_dirs": lambda: ["/prog"],
+          "hx_register": lambda tab: None, "PAGE_FILTERS": [],     # 22.12.2026: «✕ Zurück zur Homepage» on the game corner
           # 29.11.2026: the feedback servers of 370 (the gate for the feedback threads, HOST_FB_THREADS)
           "_fb_urls": lambda: ["https://fb1.example/t", "https://fb2.example/t"], "_fb_host": lambda u: u.split("/")[2]}
     src = open(PART, encoding="utf-8").read()

@@ -1391,7 +1391,7 @@ a.tile:hover,a.tile:focus-visible{border-color:#4a5563;outline:none}.tiles a:foc
  stroke-linejoin:round;overflow:visible}.sym .f{fill:var(--sym,#f3c37a);stroke:none}.sym .d{stroke-width:1.8;opacity:.6}
 .tile small{overflow:hidden}.t-g .chips{clear:both}
 @media (max-width:599px){.t-p .sym,.t-f .sym,.n7>.t-r .sym,.n7>.t-i .sym{float:none;display:block;margin:0 0 5px}
- .t-p .tt,.t-f .tt,.n7>.t-r .tt,.n7>.t-i .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+ .n7>.t-r .tt,.n7>.t-i .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (max-height:520px) and (orientation:landscape){.sym{width:1.45em;height:1.45em;margin:-.08em .45em 0 0}}
 .tiles.v-t .sym{display:none}
 .v-s .tile .tt,.v-s .tile small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

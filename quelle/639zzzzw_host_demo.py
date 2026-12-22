@@ -1371,7 +1371,7 @@ HOST_BACK = "Back to the homepage"
 hx_register({HOST_BACK: ("Zurück zur Homepage", "Retour à la page d’accueil", "Torna alla homepage", "Enavos a la pagina principala")})
 
 
-def _pf_host_party(out, active):
+def _pf_host_party(out, active, page):
     if not (HOST["on"] and HOST["prefix"] and active == "party"):
         return out
     btn = '<p style="margin:0 0 10px"><a class="btn sec" id="hp-back" href="../" style="display:inline-block">✕ <span data-i18n="%s">%s</span></a></p>' % (HOST_BACK, HOST_BACK)
