@@ -211,10 +211,10 @@ def teil_a(datei, browser=False):
     ok(len(s2) == 1, f"Vorschlag gleiche Adresse (Don + Anna am PC): {j['suggest']}")
     j = adm.post("/api/trusted", json=dict(action="merge", a=s2[0]["a"], b=s2[0]["b"], confirm=True), environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_json()
     g = next(g for g in j["groups"] if g["id"] == s2[0]["a"])
-    ok(g["users"] == ["Don", "Anna"], f"ein Gerät, zwei Benutzer: {g['name']}: {', '.join(g['users'])}")
+    ok(g["users"] == ["Anna", "Don"], f"ein Gerät, zwei Benutzer: {g['name']}: {', '.join(g['users'])}")
     adm.post("/api/trusted", json={"action": "rename", "dev": g["id"], "name": "Dons PC"}, environ_base={"REMOTE_ADDR": "100.101.1.2"})
     j = adm.get("/api/trusted", environ_base={"REMOTE_ADDR": "100.101.1.2"}).get_json()
-    ok(any(x["name"] == "Dons PC" and x["users"] == ["Don", "Anna"] for x in j["groups"]), "«Dons PC: Don, Anna»")
+    ok(any(x["name"] == "Dons PC" and x["users"] == ["Anna", "Don"] for x in j["groups"]), "«Dons PC: Anna, Don»")
     ok(any(d["name"] == "Dons PC" for d in ns["users_public"]()[0]["devices"]) if ns["users_public"]() else False,
        "Benutzerliste zeigt den eigenen Gerätenamen")
     # Filter-Daten
