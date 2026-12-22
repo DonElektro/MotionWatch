@@ -57,10 +57,10 @@ func _init() -> void:
 	for f in ["res://shaders/bach.gdshader", "res://shaders/wasserfall.gdshader"]:
 		var sh = load(f)
 		ok(f + " lädt", sh is Shader and (sh as Shader).code.contains("shader_type spatial"))
-	# 6b. Stufen: Normal = eine Wolkenschicht (billig), echte Wolken erst ab Hoch; Dunst über dem Tal erst ab Hoch; die Schalter
+	# 6b. Stufen: Normal = eine Wolkenschicht (billig), echte Wolken erst ab Hoch; Dunst über dem Tal ab Normal; die Schalter
 	# der Bild-Werkzeuge stehen ab Werk auf «aus»; See und Bach stehen für die Kameras von MoveEye still (Helfer-Ebene)
 	ok("test_stufe ab Werk aus", N.test_stufe == -1)
-	ok("Dunst über dem Tal ab Hoch", N.dunst_ab == 2)
+	ok("Dunst über dem Tal ab Normal, nicht unter MSAA 2× (Forward+)", N.dunst_ab == 1 and N.dunst_msaa2 == false)
 	ok("sky: eine Schicht für Normal", sky.contains("vec4 wolken_flach(") and sky.contains("wolken_q < 1.5"))
 	var bach: String = FileAccess.get_file_as_string("res://shaders/bach.gdshader")
 	for t in [see, bach]:

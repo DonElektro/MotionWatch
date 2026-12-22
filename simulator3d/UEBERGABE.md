@@ -11,8 +11,10 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Himmel (`shaders/sky.gdshader`, `atmo`, `wolken_q`; 0 = alter Weg): Morgen- / Abendrot, Gegendämmerung, blaue Stunde ab Normal.
   Wolken: Normal = EINE Schicht (`wolken_flach`, 5 Textur-Zugriffe, billiger als die alten gerechneten Wolken), Hoch / Ultra =
   Lichtweg durch die Wolkenschicht (`wolken`, 28 … 72 Schritte). Regen / Schnee / Nebel: in allen Stufen die alte geschlossene Decke.
-- Dunst über dem Tal (`shaders/taldunst.gdshader`, liest das Tiefenbild, ganze Bildfläche, HELPER_LAYER): erst ab Hoch
-  (`dunst_ab`); Ultra dazu ein FogVolume. Unter Vulkan ist w nach INV_PROJECTION negativ: nie mit max() kappen.
+- Dunst über dem Tal (`shaders/taldunst.gdshader`, liest das Tiefenbild, ganze Bildfläche, HELPER_LAYER): ab Normal
+  (`dunst_ab`, gemessen +1 … 3 %); Ultra dazu ein FogVolume. NICHT unter Forward+ mit MSAA 2× (= Hoch): das Tiefenbild kam dort im
+  Test mit Software-Vulkan falsch (untere Bildhälfte ganz im Nebel; ohne MSAA und mit 4× richtig) – Schalter `dunst_msaa2`, am PC
+  mit echter Grafikkarte prüfen. Unter Vulkan ist w nach INV_PROJECTION negativ: nie mit max() kappen.
 - Wasser (Bergtal, ab Normal): `shaders/bach.gdshader` (Band mit UV längs / quer, UV2 = Ufer / Gefälle; Strömung bachab, Schaum
   über Stufen, Grund im Flachen), `shaders/wasserfall.gdshader` + `fall_band()` + `gischt()`, `shaders/bergsee.gdshader`
   (`wellen_k` > 0: Wellen, Spiegel aus dem Ufer-Profil + Himmel der Umgebung; Hoch / Ultra: SSR von Godot). KEINE Bild- / Tiefen-

@@ -37,7 +37,8 @@ static var test_stufe := -1            # nur für Bild-Werkzeuge (gfx_himmel_bil
 static var dunst_msaa2 := false        # Forward+ mit MSAA 2× (= «Hoch»): das Tiefenbild kam im Test (Software-Vulkan, 22.12.2026) falsch
                                        # zurück, die ganze untere Bildhälfte lag im Nebel; 4× (Ultra) und ohne MSAA stimmen. Bis
                                        # das auf einer echten Grafikkarte geprüft ist: dort kein Taldunst (true = trotzdem)
-static var dunst_ab := 2               # Dunst über dem Tal (ganze Bildfläche, liest das Tiefenbild): erst ab «Hoch»
+static var dunst_ab := 1               # Dunst über dem Tal (ganze Bildfläche, liest das Tiefenbild) ab Normal: gemessen +1 … 3 %
+                                       # (Software-Renderer, 22.12.2026). Bremst es auf einer schwachen Grafikkarte: 2 = erst ab Hoch
 
 
 static func fwd() -> bool:
