@@ -1091,7 +1091,9 @@ def spielecke_check(base, px, data, bilder):
         pg.screenshot(path=os.path.join(bilder, "20_spielecke_leer.png"))
         q = os.path.join(ROOT, "games", "gipfeltreffen"); shutil.copytree(q, os.path.join(gd, "gipfeltreffen"), ignore=shutil.ignore_patterns("kachel.json"))
         k = json.load(open(os.path.join(q, "kachel.json"), encoding="utf-8")); k.pop("lizenz", None)
-        json.dump({"version": "test", "games": [k]}, open(os.path.join(gd, "games.json"), "w"))
+        q = os.path.join(ROOT, "games", "schach"); shutil.copytree(q, os.path.join(gd, "schach"), ignore=shutil.ignore_patterns("kachel.json"))
+        k2 = json.load(open(os.path.join(q, "kachel.json"), encoding="utf-8")); k2.pop("lizenz", None)
+        json.dump({"version": "test", "games": [k, k2]}, open(os.path.join(gd, "games.json"), "w"))
         pg.goto(home); pg.tap("#k"); pg.wait_for_url("**/demo/party", timeout=30000)
         kachel = pg.locator('.mwg a.c[href="/demo/games/gipfeltreffen/"]'); kachel.wait_for(state="visible", timeout=30000)
         pg.wait_for_timeout(800); kachel.scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(bilder, "21_spielecke.png"))
@@ -1110,6 +1112,13 @@ def spielecke_check(base, px, data, bilder):
             zwei = False
         ok("/demo/demo/" not in (a.get_attribute("#fQr", "src") or "") and a.evaluate("piBasis()") == "/demo/gipfelfern", "Vermittlung unter /demo/gipfelfern (Vorsilbe nur einmal)")
         ok(zwei, "zwei Handys über den Host: Raum mit QR-Code, das zweite tritt bei")
+        # Schach mit zwei Handys beim Host: Vermittlung und QR-Code mit der Vorsilbe genau einmal
+        s1 = kontext().new_page(); s1.goto(base + "/games/schach/"); s1.wait_for_function("() => window.Fern", timeout=30000)
+        r = s1.evaluate("""async () => { const n = await Fern.neu("w"), c = (n.j || {}).code || "", u = Fern.qr(c), q = await fetch(u);
+                           const z = await Fern.beitreten(c); return {basis: Fern.basis(), st: n.st, code: c, qr: u, qst: q.status, typ: q.headers.get("content-type") || "", z: z.st}; }""")
+        ok(r["basis"] == "/demo/schachfern" and "/demo/demo/" not in r["qr"] and r["st"] == 200 and len(r["code"]) == 4,
+           f"Schach beim Host: Vermittlung unter /demo/schachfern (Vorsilbe nur einmal) {r}")
+        ok(r["qst"] == 200 and r["typ"].startswith("image/") and r["z"] == 200, f"Schach beim Host: QR-Code kommt, das zweite Handy tritt bei ({r['qst']} {r['typ']}, {r['z']})")
         c2.close(); a.tap("#fWeg"); a.wait_for_timeout(300)
         a.tap("#backT"); pg.wait_for_timeout(2000)              # (the game has its own tab: «Zurück» closes it)
         ok(a.is_closed() or a.url.endswith("/demo/party"), "«Zurück» im Spiel: wieder in der Spielecke" + ("" if a.is_closed() else " (" + a.url.split("/", 3)[-1] + ")"))

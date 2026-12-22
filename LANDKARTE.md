@@ -435,7 +435,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2048 Zeilen
+### `000_kopf_aenderungen.py` · 2049 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -3266,11 +3266,11 @@ Offline-Karte Schweiz – Vektorkarte (PMTiles) + Ortssuche einmal laden (Admin,
 - Themen (CI): karte, programm
 - Tests: `werkzeuge/bergkarte_test.py`, `werkzeuge/karte_vollbild_test.py`, `werkzeuge/karten_test.py`, `werkzeuge/orte_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/swisstopo_karte_test.py`, `werkzeuge/touren_test.py`, `werkzeuge/trinkwasser_test.py`, `werkzeuge/wildcamp_test.py` · Selbsttest `kq_selftest`
 
-### `639zzr_schach_fern.py` · 764 Zeilen
+### `639zzr_schach_fern.py` · 769 Zeilen
 Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Einstieg (Kopf): _639zzr_routes() (ROUTE_HOOKS: /schachfern/<op>, /spiele/schachfern/<op>), sf_partie(), sf_legal(), sf_ziehe(), sf_ende_regeln()
 - Entscheide (Kopf): Schach mit zwei Handys, der Pi vermittelt nur und prüft jeden Zug selbst (Idee 14 des Besitzers)
-- Funktionen: `_sf_sq`, `_sf_name`, `sf_fen_lesen`, `sf_fen`, `_sf_farbe`, `sf_angegriffen`, `_sf_koenig`, `sf_schach`, `_sf_pseudo`, `sf_ziehe`, `sf_legal`, `sf_uci`, `sf_schluessel`, `sf_material_fehlt`, `sf_partie`, `sf_ende_regeln`, `sf_perft`, `_sf_hash`, `_sf_datei`, `_sf_speichern`, `_sf_laden`, `_sf_neu_rechnen`, `_sf_bump`, `_sf_aufraeumen`, `_sf_grenze`, `_sf_ip_ok`, `_sf_sitz`, `_sf_status`, `sf_sicht`, `_sf_neues_spiel`, `_sf_platz_machen`, `_sf_zurueck`, `_sf_eigene_zuege`, `_sf_ausfuehren`, `sf_api`, `sf_qr_text`, `sf_ip`, `sf_spieleport`, `_sf_antwort`, `_639zzr_routes`, `sf_selftest`
+- Funktionen: `_sf_sq`, `_sf_name`, `sf_fen_lesen`, `sf_fen`, `_sf_farbe`, `sf_angegriffen`, `_sf_koenig`, `sf_schach`, `_sf_pseudo`, `sf_ziehe`, `sf_legal`, `sf_uci`, `sf_schluessel`, `sf_material_fehlt`, `sf_partie`, `sf_ende_regeln`, `sf_perft`, `_sf_hash`, `_sf_datei`, `_sf_speichern`, `_sf_laden`, `_sf_neu_rechnen`, `_sf_bump`, `_sf_aufraeumen`, `_sf_grenze`, `_sf_ip_ok`, `_sf_sitz`, `_sf_status`, `sf_sicht`, `_sf_neues_spiel`, `_sf_platz_machen`, `_sf_zurueck`, `_sf_eigene_zuege`, `_sf_ausfuehren`, `sf_api`, `sf_vorsilbe`, `sf_qr_text`, `sf_ip`, `sf_spieleport`, `_sf_antwort`, `_639zzr_routes`, `sf_selftest`
 - Routen: `/schachfern/<op> (POST)`, `/p/<key>/schachfern/<op> (POST)`, `/spiele/schachfern/<op> (POST)`
 - trägt ein: `ROUTE_HOOKS` ← `_639zzr_routes`
 - nutzt: 110_netz_wlan (qr_svg); 320_spielecke (party_on); 330_usb_geraete (lan_guest_ip)
