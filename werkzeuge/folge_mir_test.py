@@ -114,108 +114,377 @@ def teil_a(datei):
        "Höchsttempo 0,8 m/s eingestellt: nie schneller; du läufst davon = Warnung «far»")
     ok(abs(FmKern(vmax=5.0).vmax - 1.4) < 1e-9, "fm_vmax über Schritttempo wird auf 1,4 m/s begrenzt")
 
-    print("3. Betrieb mit nachgemachtem Rover")
-    FM, CFG, MOVER = g["FM"], g["CFG"], g["MOVER"]
-    drives, beeps, pushes = [], [], []
+    print("3. Betrieb mit nachgemachtem Simulator (Lage + Sensoren wie mover_pose, Bilder wie 415)")
+    import time as _t
+    import numpy as np
+    FM, CFG, MOVER, SIM, ERK = g["FM"], g["CFG"], g["MOVER"], g["SIM"], g["ERK"]
+    drives, beeps, pushes, wakes = [], [], [], []
     echt_drive = g["mover_drive"]
-    g["mover_drive"] = lambda v, w, who="web": (drives.append((round(v, 3), round(w, 3), who)), True)[1]
+    g["mover_drive"] = lambda v, w, who="web": (drives.append((round(v, 3), round(w, 3), who, _t.time())), True)[1]
     g["sound_play"] = lambda *a, **k: (beeps.append(a[0] if a else ""), (True, ""))[1]
-    g["_fm_push"] = lambda txt, **kw: pushes.append(txt)
+    g["_fm_push"] = lambda txt, **kw: pushes.append(txt.format(**kw) if kw else txt)
     g["save_settings"] = lambda *a, **k: None
     g["light_set"] = lambda *a, **k: (True, "")
-    MOVER.update(avail=False, test=False)
-    CFG["detection_on"] = CFG["ai_enabled"] = True
-    CFG["sim_on"] = False
-    ok(g["fm_start"]("test") == (False, "no vehicle: no motor driver found (Settings › Mover) and no simulator"), "ohne Fahrzeug: kein Start")
-    MOVER.update(avail=True, test=False)
+    g["mover_sim_wake"] = lambda: wakes.append(1)
+    g["push_alert"] = lambda *a, **k: None
+    g["push_protect_on"] = lambda *a, **k: None
+    g["rehearsal_on_arm"] = lambda *a, **k: None
+    g["refscan_on_armed"] = lambda *a, **k: None
+    g["servo_pos"] = lambda: (50.0, 50.0)
+    g["manual_active"] = lambda: False
+    PW, PH = 640, 360
+    ROT, BLAU = (30, 30, 220), (220, 60, 30)                # BGR: your clothes, a stranger's
+
+    def bild(*leute):
+        """a picture with the upper bodies in their colours: [(box, colour)]"""
+        im = np.full((PH, PW, 3), 90, np.uint8)
+        for (x, y, w, h), col in leute:
+            im[y:y + h, x:x + w] = col
+        return im
+
+    class Welt:
+        """what the simulator (place, sensors) and the camera loop (pictures with persons) deliver, 20 × a second"""
+        def __init__(self):
+            self.pose = {"x": 0.0, "y": 0.0, "yaw": 0.0, "odo": 0.0, "pitch": 0.0, "roll": 0.0, "obst": [4.0, 4.0, 4.0], "load_kg": 0.0,
+                         "stall": False, "vmax": 0.8, "track": 0.74, "hand": False, "quad": False}
+            self.leute, self.small, self.sim, self.cam, self.mover, self.an = [], bild(), True, True, True, True
+            import threading
+            threading.Thread(target=self.lauf, daemon=True).start()
+
+        def lauf(self):
+            while self.an:
+                if self.sim:
+                    SIM.update(ok=True, mover=self.mover, follower=False, t=_t.time(), mover_pose=g["_mover_pose"](dict(self.pose)) if self.mover else None)
+                if self.cam:
+                    ERK["small"] = self.small
+                    g["_fm_frame"](list(self.leute), [], PW, PH, _t.time())
+                _t.sleep(0.05)
+
+    def warte(cond, s=3.0):
+        t_ = _t.time()
+        while _t.time() - t_ < s:
+            if cond():
+                return True
+            _t.sleep(0.05)
+        return bool(cond())
+
+    def faehrt(seit):
+        return [d for d in drives if d[2] == "follow" and d[3] >= seit and (abs(d[0]) > 0.01 or abs(d[1]) > 0.01)]
+
+    SIM_ONLY = g["FM_SIM_ONLY"]
+    CFG.update(detection_on=True, ai_enabled=True, sim_on=False, servo_estop=False, kopf_transport=False, fm_vehicle="mover", mover_mode="auto",
+               fm_dist=3.0, fm_night=False, armed=True, arm_delay=0.0)
+    g["ARM"]["at"] = 0.0
+    # R1 «Hardware später»: a real mover (motor driver found) never starts - button / API, QR card, marker card, Pi window
+    MOVER.update(avail=True, test=False, hw=True)
+    ok(g["fm_block"]() == ("real", SIM_ONLY) and g["fm_start"]("test") == (False, SIM_ONLY), "echter Mover gefunden: Start abgelehnt («nur im Simulator»)")
+    ok("Simulator" in g["tr"](SIM_ONLY, "de") and "Abstandssensoren" in g["tr"](SIM_ONLY, "de") and all(g["tr"](SIM_ONLY, L) != SIM_ONLY for L in ("de", "fr", "it", "rm")),
+       "der Grund steht in 5 Sprachen da: " + g["tr"](SIM_ONLY, "de"))
+    ok(g["fm_qr"]({"name": "Folge"}) == (False, SIM_ONLY) and not FM["on"], "echter Mover: QR-Karte «M» startet nicht")
+    a_ = Tr(7, (300, 100, 40, 120), 5.0)
+    g["MK"]["ses"] = {"card": {"size": "a4"}, "t0": _t.time(), "last_obs": {"t": _t.time(), "cx": 0.5, "cy": 0.4, "side": 60.0, "w": 1280}}
+    FM["stop_t"] = 0.0
+    g["_fm_frame"]([a_], [], PW, PH, _t.time())
+    ok(not FM["on"] and g["MK"]["ses"].get("fm_seen"), "echter Mover: Markier-Karte zeigen startet nicht")
+    g["MK"]["ses"] = None
+    st_ = g["fm_state"]("de")
+    ok(st_["vehicle_ok"] is False and st_["block"] == "real" and "nur im Simulator" in st_["vehicle_err"], "Zustand für die Seite: Knopf erklärt («nur im Simulator»)")
+    for k_, v_ in (("mover_sim_show", True), ("fm_card", True), ("dev_mode", True), ("operator_mode", False)):
+        CFG[k_] = v_
+    MOVER.update(avail=True, test=True)
+    ok(g["fm_start"]("test")[0] is False, "kein Schalter führt daran vorbei (Test-Stick, Entwickler-Schalter)")
+    MOVER.update(test=False)
+    W = Welt()
+    CFG["sim_on"] = True
+    W.mover = False
+    _t.sleep(0.2)
+    r_ = g["fm_start"]("test")
+    ok(r_[0] is False and "switched on" in r_[1] and wakes and g["fm_state"]()["wake"], "Simulator ohne Mover: kein Start, der Mover wird dort eingeschaltet («nochmals Start»)")
+    W.mover = True
+    _t.sleep(0.2)
     CFG["servo_estop"] = True
     ok(g["fm_start"]("test")[0] is False, "Not-Aus: kein Start")
     CFG["servo_estop"] = False
-    CFG["armed"] = True; g["ARM"]["at"] = 0.0
+    # G8 Quad: locked until the simulator says it is connected
+    CFG["fm_vehicle"] = "quad"
+    r_ = g["fm_start"]("test")
+    ok(r_[0] is False and g["fm_block"]()[0] == "quad" and "Roboter-Labor" in g["tr"](r_[1], "de"), "Quad gewählt, nicht angebunden: gesperrt («folgt mit dem Quad im Roboter-Labor»)")
+    ch = dict(g["_tcp_639zzzzzzzzzzzzzzf"]("fm_vehicle"))
+    ok("quad" in ch and "🔒" in ch["quad"], "Quad bleibt in der Auswahl sichtbar (🔒)")
+    W.pose["quad"] = True
+    _t.sleep(0.2)
+    ok(g["fm_block"]() == ("", ""), "Quad angebunden (mover_pose quad): erlaubt – die Schnittstelle bleibt")
+    W.pose["quad"] = False
+    CFG["fm_vehicle"] = "mover"
+    # start in the simulation; the protection pauses; the head
     ok(g["is_armed"](), "vorher: Schutz an")
-    ok(g["fm_start"]("test") == (True, ""), "Start (Web)")
+    W.small, W.leute = bild(((300, 100, 40, 120), ROT), ((420, 90, 40, 130), BLAU)), [a_, Tr(9, (420, 90, 40, 130), 4.0)]
+    ok(g["fm_start"]("test") == (True, ""), "Start in der Simulation mit Mover")
     ok(not g["is_armed"](), "während «Folge mir»: Schutz pausiert (keine Alarme)")
     ok("follow" in g["kopf_claims"]() and g["kopf_owner"]() in ("manual", "follow") and g["kopf_track_blocked"](), "der Kopf gehört «follow», 410 folgt nicht der grössten Person")
-    ok(g["fm_sim_state"]()["on"] and g["fm_sim_state"]()["vehicle"] == "mover", "Zustand «follow» an den Simulator")
-    CFG["fm_vehicle"] = "quad"
-    ok(g["fm_sim_state"]()["vehicle"] == "quad", "Fahrzeug Quad wählbar (gleiche Befehle v / w)")
-    CFG["fm_vehicle"] = "mover"
-    # two persons; a tap chooses the right one; the loop drives
-    g["servo_pos"] = lambda: (50.0, 50.0)
     g["kopf_may"] = lambda who, sim_lock=True: True
-    g["manual_active"] = lambda: False
-    g["servo_blocked"] = lambda: False
-    pw, ph = 640, 360
-    a_, b_ = Tr(7, (100, 100, 40, 120), 5.0), Tr(9, (420, 90, 40, 130), 4.0)
-    g["_fm_frame"]([a_, b_], [], pw, ph, 0.0)
-    ok(len(FM["persons"]) == 2, "die Personen für die Seite (Kästchen 0..1)")
-    ok(g["fm_select"](0.19, 0.45) == (True, ""), "antippen")
-    g["_fm_frame"]([a_, b_], [], pw, ph, 0.0)
-    ok(FM["tid"] == 7, f"angetippt = Person #7 ({FM['tid']})")
-    ok(FM["others"] == 1, "die andere Person zählt als «andere Leute»")
-    import time as _t
-    _t.sleep(0.5)
-    ok(any(d[2] == "follow" for d in drives), "die Schleife fährt (mover_drive «follow»)")
-    # camera: somebody close straight ahead = obstacle; the chosen one gone = never somebody else; two possible = wait; card = you
-    near = Tr(11, (305, 60, 30, 300), 0.9)
-    g["_fm_frame"]([a_, near], [], pw, ph, 0.0)
-    ok(FM["cam_obst"] is not None and FM["cam_obst"] < 0.7, f"Kamera: fremde Person dicht vor dem Rover = Hindernis ({FM['cam_obst']} m)")
+    fs = g["fm_sim_state"]()
+    ok(fs["on"] and fs["vehicle"] == "mover" and fs["full"] == 1.4, "Zustand «follow» an den Simulator, mit dem Höchsttempo «full» = fm_vmax (1,4 m/s)")
+    CFG["fm_vmax"] = 0.9
+    ok(g["fm_sim_state"]()["full"] == 0.9, "fm_vmax 0,9 eingestellt: «full» 0,9")
+    CFG["fm_vmax"] = 1.4
+    ok(warte(lambda: len(FM["persons"]) == 2), "die Personen für die Seite (Kästchen 0..1)")
+    ok(g["fm_select"](0.5, 0.45) == (True, ""), "antippen")
+    ok(warte(lambda: FM["tid"] == 7 and FM["tap"] is None), f"angetippt = Person #7 ({FM['tid']})")
+    ok(warte(lambda: FM["others"] == 1), "die andere Person zählt als «andere Leute»")
+    t_ = _t.time()
+    ok(warte(lambda: faehrt(t_) and FM["state"] == "follow"), f"die Schleife fährt dir nach ({FM['state']} {FM['why']})")
+    ok(all(abs(d[0]) <= 1.0 and abs(d[1]) <= 1.0 for d in drives), "Befehle bleiben in -1 … 1 (Ketten-Anteil vom gemeldeten Tempo)")
+    ok(FM.get("sig") is not None, "deine Kleidung ist gemerkt (Farben des Oberkörpers)")
+    # camera: somebody close straight ahead = obstacle
+    W.leute = [a_, Tr(11, (305, 60, 30, 300), 0.9)]
+    ok(warte(lambda: FM["cam_obst"] is not None and FM["cam_obst"] < 0.7 and FM["state"] == "halt" and FM["why"] == "obstacle"),
+       f"Kamera: fremde Person dicht vor dem Rover = Hindernis, Halt ({FM['cam_obst']} m, {FM['state']} {FM['why']})")
+    W.leute = [a_]
+    W.small = bild(((300, 100, 40, 120), ROT))
+    ok(warte(lambda: FM["state"] == "follow", 4.0), "frei: fährt weiter")
+    # R2 Not-Aus while driving: ended altogether; after «Freigeben» nothing drives
+    pushes.clear(); beeps.clear()
+    CFG["servo_estop"] = True
+    ok(warte(lambda: not FM["on"], 1.0), "Not-Aus während der Fahrt: «Folge mir» ist ganz beendet")
+    ok(drives[-1][:3] == (0.0, 0.0, "follow"), "letzter Befehl: Stopp")
+    ok(any("Follow me ended" in p_ and "emergency" in p_.lower() or "Not-Aus" in p_ for p_ in pushes) and "beeplow" in beeps, f"Push + Ton zum Ende ({pushes})")
+    CFG["servo_estop"] = False
+    t_ = _t.time()
+    _t.sleep(1.2)
+    ok(not FM["on"] and not faehrt(t_) and not [d for d in drives if d[3] >= t_], "nach «Freigeben»: nichts fährt von selbst – nur ein neuer Start")
+    ok(g["fm_state"]("de")["events"][0]["txt"].startswith("beendet"), "die Seite zeigt «beendet: Not-Aus»")
+    for was, an, aus in (("Transportmodus", lambda: CFG.update(kopf_transport=True), lambda: CFG.update(kopf_transport=False)),
+                         ("Störung des Servotreibers", lambda: g["SRV"].update(fault="i2c"), lambda: g["SRV"].update(fault="")),
+                         ("Simulation ausgeschaltet", lambda: CFG.update(sim_on=False), lambda: CFG.update(sim_on=True))):
+        ok(g["fm_start"]("test")[0] and warte(lambda: FM["state"] == "follow"), f"neuer Start ({was})")
+        an()
+        ok(warte(lambda: not FM["on"], 1.0), f"{was}: «Folge mir» beendet")
+        aus()
+        t_ = _t.time(); _t.sleep(0.6)
+        ok(not FM["on"] and not [d for d in drives if d[3] >= t_], f"{was} vorbei: kein Anfahren")
+    # G1 camera without a picture / fault in the picture hook = halt (not «lost, 20 m on»)
+    ok(g["fm_start"]("test")[0] and warte(lambda: FM["state"] == "follow"), "neuer Start")
+    pushes.clear()
+    W.cam = False
+    ok(warte(lambda: FM["state"] == "halt" and FM["why"] == "camera", 2.5), f"Kamera ohne Bild: Halt «camera» ({FM['state']} {FM['why']})")
+    t_ = _t.time(); _t.sleep(2.5)
+    ok(not faehrt(t_) and FM["state"] == "halt" and FM["why"] == "camera", "ohne Bild fährt er nicht der Spur nach (kein «verloren, 20 m blind»)")
+    ok("No camera picture - stopped" in pushes, "Push «Kein Kamerabild»")
+    W.cam = True
+    ok(warte(lambda: FM["state"] == "follow", 4.0), f"Bilder kommen wieder: fährt weiter ({FM['state']} {FM['why']})")
+    echt_obst = g["_fm_cam_obst"]
+    g["_fm_cam_obst"] = lambda *a, **k: 1 / 0
+    ok(warte(lambda: FM["state"] == "halt" and FM["why"] == "camera", 2.5), "Fehler in der Hindernis-Prüfung der Kamera: Halt")
+    g["_fm_cam_obst"] = echt_obst
+    ok(warte(lambda: FM["state"] == "follow", 4.0), "Hindernis-Prüfung arbeitet wieder: weiter")
+    CFG["ai_enabled"] = False
+    ok(warte(lambda: FM["state"] == "halt" and FM["why"] == "camera", 2.5), "Personen-Erkennung ausgeschaltet: Halt")
+    CFG["ai_enabled"] = True
+    ok(warte(lambda: FM["state"] == "follow", 4.0), "Erkennung wieder an: weiter")
+    # G2 broken / missing sensor values = halt, never «free»; one broken field does not throw the others away
+    mp = g["_mover_pose"]({"x": 1.0, "y": 2.0, "yaw": 3.0, "odo": 4.0, "pitch": float("nan"), "roll": None, "obst": [float("nan"), None, "x", 0.3], "stall": False, "vmax": 0.8})
+    ok(mp is not None and mp["x"] == 1.0 and mp["pitch"] is None and mp["roll"] is None and mp["obst"] == [None, None, None, 0.3] and mp["vmax"] == 0.8,
+       f"_mover_pose: ein kaputtes Feld verwirft die anderen nicht, bleibt aber als «kaputt» stehen ({mp})")
+    for name, kaputt, heil, why in (("Abstandssensor NaN", lambda: W.pose.update(obst=[float("nan"), 4.0, 4.0]), lambda: W.pose.update(obst=[4.0, 4.0, 4.0]), "obstacle"),
+                                    ("Abstandssensor fehlt (None)", lambda: W.pose.update(obst=[4.0, None, 4.0]), lambda: W.pose.update(obst=[4.0, 4.0, 4.0]), "obstacle"),
+                                    ("Feld «obst» fehlt", lambda: W.pose.pop("obst"), lambda: W.pose.update(obst=[4.0, 4.0, 4.0]), "sensor"),
+                                    ("Neigung NaN", lambda: W.pose.update(pitch=float("nan")), lambda: W.pose.update(pitch=0.0), "sensor"),
+                                    ("Feld «roll» fehlt", lambda: W.pose.pop("roll"), lambda: W.pose.update(roll=0.0), "sensor"),
+                                    ("Neigung unplausibel (400°)", lambda: W.pose.update(pitch=400.0), lambda: W.pose.update(pitch=0.0), "sensor"),
+                                    ("Feld «stall» fehlt", lambda: W.pose.pop("stall"), lambda: W.pose.update(stall=False), "sensor"),
+                                    ("Tempo «vmax» fehlt", lambda: W.pose.pop("vmax"), lambda: W.pose.update(vmax=0.8), "sensor"),
+                                    ("Ort «x» NaN", lambda: W.pose.update(x=float("nan")), lambda: W.pose.update(x=0.0), "sensor")):
+        kaputt()
+        hält = warte(lambda: FM["state"] == "halt" and FM["why"] == why, 2.0)
+        t_ = _t.time(); _t.sleep(0.4)
+        ok(hält and not faehrt(t_), f"{name}: Halt «{why}» ({FM['state']} {FM['why']})")
+        heil()
+        ok(warte(lambda: FM["state"] == "follow", 4.0), f"{name} behoben: weiter")
+    W.sim = False                                          # the simulator does not answer any more
+    ok(warte(lambda: FM["state"] == "halt" and FM["why"] == "sensor", 3.0), "Simulator antwortet nicht mehr (Lage älter als 1,5 s): Halt")
+    W.sim = True
+    ok(warte(lambda: FM["state"] == "follow", 4.0), "Lage kommt wieder: weiter")
+    # G4 a stranger is never taken over after «lost»
+    pushes.clear()
+    W.leute = []
+    ok(warte(lambda: FM["state"] == "lost", 4.0), f"du bist aus dem Bild: «verloren» ({FM['state']})")
+    W.small, W.leute = bild(((300, 100, 40, 120), BLAU)), [Tr(20, (300, 100, 40, 120), 5.0)]
+    ok(warte(lambda: FM["state"] == "halt" and FM["why"] == "unsure", 3.0) and FM["tid"] != 20, f"fremde Person (andere Kleidung) an deinem Ort: nicht übernommen, Halt ({FM['state']} {FM['why']}, #{FM['tid']})")
+    ok(any("Tap on yourself again or show the card" in p_ for p_ in pushes), "Push «Bitte neu antippen oder Karte zeigen»")
+    ok("neu antippen oder Karte zeigen" in g["tr"](g["FM_HALT_TEXT"]["unsure"], "de"), "… auf Deutsch")
+    t_ = _t.time(); _t.sleep(0.6)
+    ok(not faehrt(t_), "er fährt der fremden Person nicht nach")
+    W.small, W.leute = bild(((300, 100, 20, 60), ROT)), [Tr(21, (300, 100, 20, 60), 10.0)]
+    _t.sleep(1.0)
+    ok(FM["tid"] != 21 and FM["state"] in ("lost", "halt"), f"gleiche Kleidung, aber 5 m vom letzten Ort: nicht übernommen ({FM['state']})")
+    g["is_dark"] = lambda: True
+    W.small, W.leute = bild(((300, 100, 40, 120), ROT)), [Tr(22, (300, 100, 40, 120), 5.0)]
+    _t.sleep(1.0)
+    ok(FM["tid"] != 22, "nachts: nie von selbst übernommen (auch bei gleicher Kleidung am gleichen Ort)")
+    W.leute = []
+    ERK["thermal"] = ((0.45, 0.3, 0.1, 0.4), 5.0, _t.time())
+    for _ in range(10):
+        ERK["thermal"] = (ERK["thermal"][0], 5.0, _t.time()); _t.sleep(0.1)
+    ok(FM["src"] != "thermal" and FM["state"] == "halt", f"nachts, Wärmebild sieht einen warmen Körper: nicht übernommen ({FM['src']}, {FM['state']} {FM['why']})")
+    ERK["thermal"] = None
+    g["is_dark"] = lambda: False
+    W.leute = [Tr(23, (300, 100, 40, 120), 5.0)]
+    ok(warte(lambda: FM["tid"] == 23 and FM["state"] == "follow", 5.0), f"du selbst (gleiche Kleidung, am letzten Ort, bei Tag): wieder aufgenommen ({FM['state']} {FM['why']}, #{FM['tid']})")
     k_ = FmKern(); FM["tid"] = 99
-    c_ = [{"id": 1, "obs": (0.0, 5.0)}, {"id": 2, "obs": (10.0, 5.0)}]
-    ok(g["_fm_pick"](c_, k_, (0, 0, 0)) is None, "gewählte Person nicht im Bild: nie eine fremde nehmen")
+    c_ = [{"id": 1, "obs": (0.0, 5.0), "box": (0, 0, 9, 9)}, {"id": 2, "obs": (10.0, 5.0), "box": (0, 0, 9, 9)}]
+    ok(g["_fm_pick"](c_, k_, (0, 0, 0)) is None, "gewählte Person nicht im Bild (Start): nie eine fremde nehmen")
     k_.tgt, k_.tgt_t = (0.0, 5.0), _t.time() - 1.0
-    ok(g["_fm_pick"](c_, k_, (0, 0, 0)) is None, "zwei mögliche Personen: warten statt raten")
-    ok(g["_fm_pick"](c_[:1], k_, (0, 0, 0)) == c_[0], "nur eine am erwarteten Ort: das bist du")
-    g["MK"]["ses"] = {"card": {"size": "a4"}, "t0": 0, "last_obs": {"t": _t.time(), "cx": 0.5, "cy": 0.5, "side": 60.0, "w": 1280}}
-    FM["tid"] = 99; FM["kern"].tgt = None
-    g["_fm_frame"]([], [], pw, ph, 0.0)
+    ok(g["_fm_pick"](c_, k_, (0, 0, 0)) is None, "kurze Lücke, zwei mögliche Personen: warten statt raten")
+    ok(g["_fm_pick"](c_[:1], k_, (0, 0, 0)) == c_[0], "kurze Lücke (< 1,5 s), nur eine am erwarteten Ort: das bist du")
+    k_.tgt_t = _t.time() - 30.0
+    far_ = [{"id": 3, "obs": (0.0, 15.0), "box": (0, 0, 9, 9)}]
+    ok(g["_fm_pick"](far_, k_, (0, 0, 0)) is None and g["_fm_pick"](c_[:1], k_, (0, 0, 0)) is None, "30 s verloren: niemand in 10 m (früher bis 12 m) und niemand ohne Kleider-Vergleich")
+    FM["tid"] = 23
+    # marker card alone = you (sure)
+    W.leute = []
+    g["MK"]["ses"] = {"card": {"size": "a4"}, "t0": 0, "fm_seen": True, "last_obs": {"t": _t.time(), "cx": 0.5, "cy": 0.5, "side": 60.0, "w": 1280}}
+    for _ in range(8):
+        g["MK"]["ses"]["last_obs"]["t"] = _t.time(); _t.sleep(0.1)
     ok(FM["src"] == "card" and abs(FM["obs"][0]) < 0.1 and 1.0 < FM["obs"][1] < 6.0, f"Markier-Karte allein: Richtung + Abstand ({FM['obs']})")
     g["MK"]["ses"] = None
-    # halt -> push + low sound
-    beeps.clear(); pushes.clear()
-    g["_fm_event"]({"k": "halt", "why": "obstacle"})
-    ok("beeplow" in beeps and pushes == ["Obstacle ahead - stopped"], "Halt: Push + Ton")
+    W.leute = [Tr(23, (300, 100, 40, 120), 5.0)]
+    ok(warte(lambda: FM["state"] in ("follow", "wait"), 5.0), f"wieder du ({FM['state']} {FM['why']})")
+    # G7 driving by hand pauses until «Weiter»
+    MOVER.update(avail=True, hand_t=0.0)
+    ok(warte(lambda: FM["state"] == "follow", 5.0), "fährt")
+    ok(echt_drive(0.4, 0.0, "web") and FM["paused"], "Hand-Fahrt (Stick im Handy): «Folge mir» pausiert")
+    ok(not echt_drive(0.5, 0.0, "follow"), "070: ein «Folge mir»-Befehl kommt direkt nach dem Stick nicht durch")
+    echt_drive(0.0, 0.0, "web")
+    t_ = _t.time(); _t.sleep(2.6)
+    st_ = g["fm_state"]("de")
+    ok(FM["on"] and FM["paused"] and not [d for d in drives if d[3] >= t_ + 0.3], "2,5 s nach dem Loslassen: weiter pausiert, kein einziger Befehl von «Folge mir» (früher: nach 1,5 s von selbst weiter)")
+    ok(st_["paused"] and st_["state"] == "paused" and "pausiert" in st_["state_txt"] and "Weiter" in st_["state_txt"], f"Zustand «pausiert» sichtbar ({st_['state_txt']})")
+    ok(not g["is_armed"](), "pausiert: der Schutz bleibt pausiert (du stehst am Rover)")
+    ok(g["fm_resume"]("test") == (True, "") and not FM["paused"] and warte(lambda: FM["state"] == "follow" and faehrt(_t.time() - 0.3), 5.0), "«Weiter»: sucht dich neu und fährt wieder")
+    MOVER["hand_t"] = 0.0
+    echt_drive(0.0, 0.3, "window")
+    ok(FM["paused"], "Hand-Fahrt im Pi-Fenster (Tasten): pausiert")
+    g["MK"]["ses"] = {"card": {"size": "a4"}, "t0": _t.time(), "last_obs": {"t": _t.time(), "cx": 0.5, "cy": 0.4, "side": 60.0, "w": 1280}}
+    ok(warte(lambda: not FM["paused"], 2.0), "pausiert + Markier-Karte zeigen: weiter")
+    g["MK"]["ses"] = None
+    W.pose["hand"] = True
+    ok(warte(lambda: FM["paused"], 2.0), "im Simulator selbst gefahren (mover_pose hand): pausiert")
+    W.pose["hand"] = False
+    _t.sleep(0.5)
+    ok(FM["paused"], "… und bleibt es, wenn der Stick dort losgelassen wird")
+    ok(g["fm_qr"]({"name": "Folge"}) == (True, "") and FM["on"] and not FM["paused"], "pausiert + QR-Karte «M»: weiter")
+    MOVER["hand_t"] = 0.0
+    # G9 one lock: reset (tap) against step
+    ok(warte(lambda: FM["state"] == "follow", 5.0), "fährt")
+    import threading
+    stopp = threading.Event()
+
+    def hammer():
+        while not stopp.is_set():
+            FM["kern"].reset()
+    th_ = [threading.Thread(target=hammer, daemon=True) for _ in range(3)]
+    [x.start() for x in th_]
+    _t.sleep(1.0)
+    stopp.set()
+    [x.join(2) for x in th_]
+    ok(FM["on"] and not any("error" in str(e_) for e_ in FM["events"]), "Antippen (reset) mitten in der Fahrt, 1 s lang aus 3 Fäden: «Folge mir» läuft weiter")
+    # halt -> push + low sound; a flickering reason pushes once
+    beeps.clear(); pushes.clear(); FM["push_t"] = {}
+    g["_fm_event"]({"k": "halt", "why": "obstacle"}); g["_fm_event"]({"k": "halt", "why": "obstacle"})
+    ok("beeplow" in beeps and pushes == ["Obstacle ahead - stopped"], "Halt: Push + Ton (gleicher Grund innert 30 s: ein Push)")
     g["_fm_event"]({"k": "far", "why": "16"})
     ok(any("more than" in p for p in pushes), "zu weit: Push")
     g["STATE"]["battery"] = {"pct": 15, "on_battery": True}
-    _t.sleep(0.4)
-    ok(any("Battery low" in p for p in pushes), "Akku tief: Push")
-    # stop by QR card, start by QR card, stop by turning the marker card
+    ok(warte(lambda: any("Battery low" in p for p in pushes), 2.0), "Akku tief: Push")
+    # stop by QR card, start by QR card, stop by turning the marker card; G5 the protection comes back with its countdown
+    CFG["arm_delay"] = 30.0
     ok(g["fm_qr"]({"name": "Folge"}) == (True, "") and not FM["on"], "QR-Karte «M»: Stopp")
     ok(drives and drives[-1][:2] == (0.0, 0.0), "Stopp: der Rover hält (0, 0)")
-    ok(g["is_armed"](), "nach dem Stopp: Schutz wieder an")
+    left = g["ARM"]["at"] - _t.time()
+    ok(CFG["armed"] is True and not g["is_armed"]() and 27.0 < left <= 30.0 and g["STATE"].get("arm_state") == "arming" and g["ARM"]["announced"] is False,
+       f"nach dem Stopp: Schutz kommt mit dem üblichen Countdown zurück ({left:.0f} s, Zustand «{g['STATE'].get('arm_state')}», Ankündigung folgt)")
+    CFG["arm_delay"] = 0.0
     ok(g["fm_qr"]({"name": "Folge"}) == (True, "") and FM["on"], "QR-Karte «M»: Start")
     ok(g["fm_card_flip"]() and not FM["on"], "Markier-Karte umdrehen: Stopp (kein Teach-in-Punkt)")
+    ok(g["is_armed"](), "Verzögerung 0 s eingestellt: Schutz sofort wieder an")
     ok(not g["fm_card_flip"](), "Markier-Karte umdrehen ohne «Folge mir»: wie bisher (Punkt)")
+    CFG["armed"] = False
+    ok(g["fm_start"]("test")[0] and g["fm_stop"]("test") and CFG["armed"] is False and g["STATE"].get("arm_state") != "arming", "Schutz war aus: bleibt aus")
+    FM["stop_t"] = 0.0
+    g["MK"]["ses"] = {"card": {"size": "a4"}, "t0": _t.time(), "last_obs": {"t": _t.time(), "cx": 0.5, "cy": 0.4, "side": 60.0, "w": 1280}}
+    ok(warte(lambda: FM["on"], 2.0) and FM["by"] == "marker card", "Markier-Karte zeigen startet (in der Simulation mit Mover)")
+    g["MK"]["ses"] = None
+    g["fm_stop"]("test")
     ok(g["QRK_CMDS"].get("M") and "M" in g["QRK_CMD_ORDER"] and g["qrk_make_param"]("M", {}) == ("", "") and "Follow me" in g["qrk_what"]({"cmd": "M", "p": ""}, "en"),
        "QR-Karten-Werkstatt kennt «🎒 Folge mir an / aus»")
-    CFG["armed"] = False
-    md = echt_drive
-    MOVER.update(avail=True, hand_t=0.0)
-    ok(md(0.5, 0.0, "follow") and md(0.3, 0.0, "web") and not md(0.5, 0.0, "follow"), "von Hand fahren (Stick) geht vor «Folge mir»")
+    # Totmann: the drive thread hangs -> the real MoverControl (070) stops the tracks
+    g["mover_drive"] = echt_drive
+    CFG["mover_ramp"] = 0.3
+    g["MOVERCTL"] = g["MoverControl"]()
     MOVER["hand_t"] = 0.0
+    ok(g["fm_start"]("test")[0] and warte(lambda: abs(MOVER["l"]) > 0.2 and abs(MOVER["r"]) > 0.2, 6.0), f"echte Mover-Schleife (070): die Ketten laufen ({MOVER['l']} / {MOVER['r']})")
+    haengt = threading.Event()
+    FM["kern"].step = lambda *a, **k: (haengt.wait(8.0), (0.9, 0.0))[1]      # the thread hangs in the middle of a step
+    _t.sleep(0.3)
+    t_ = _t.time()
+    steht = warte(lambda: MOVER["l"] == 0.0 and MOVER["r"] == 0.0, 3.0)
+    ok(steht and _t.time() - t_ < 1.6, f"Faden von «Folge mir» hängt: der Totmann hält die Ketten an ({_t.time() - t_:.1f} s, {MOVER['l']} / {MOVER['r']})")
+    haengt.set()
+    g["fm_stop"]("test")
+    g["mover_drive"] = lambda v, w, who="web": (drives.append((round(v, 3), round(w, 3), who, _t.time())), True)[1]
+    print("3b. verloren: nie näher als der Abstand (kleine Welt)")
+    for d_ in (2.0, 3.0, 6.0):
+        k, log = world([(0.0, 4.0), (0.0, 40.0)], 1.3, kern=FmKern(dist=d_, vmax=0.7), see=lambda t, y, r: t < 12.0, T=70)
+        li = next(i for i, e in enumerate(log) if any(x["k"] == "lost" for x in e[7]))
+        near = min(math.dist(e[2][:2], k.tgt) for e in log[li:])
+        moved = math.dist(log[li][2][:2], log[-1][2][:2])
+        ok(near >= d_ - 0.4 and moved > 0.5 and log[-1][5] == "halt" and log[-1][6] == "lost",
+           f"Abstand {d_:.0f} m: nach «verloren» {moved:.1f} m der Spur nach, nie näher als {near:.2f} m an deinen letzten Ort, dann Halt")
+    k = FmKern(); k.step(0.0, (0, 0, 0), (0.0, 60.0)); k.step(2.0, (0, 0, 0))
+    ok(k.lost_odo == 0.0, "verloren beim Kilometerstand 0,0 gemerkt")
+    k.step(2.1, (0.0, 19.0, 0))
+    ok(k.state == "lost", "… 19 m der Spur nach: fährt noch")
+    k.step(2.2, (0.0, 20.5, 0))
+    ok(k.state == "halt" and k.why == "lost", "… über 20 m: Halt (früher bei 0,0 nie)")
+    W.an = False
     print("4. Rechte und Pi-Fenster")
     ra = g["_ra_639zzzzzzzzzzzzzzf"]
     ok(ra("family", "/api/folge", "POST", {}) is True and ra("kid", "/api/folge", "POST", {}) is False and ra("view", "/folge", "GET", {}) is False
        and ra("admin", "/api/folge", "POST", {}) is True and ra("family", "/api/other", "POST", {}) is g["ROLE_NEXT"], "Recht «head»: Familie ja, Kind / Zuschauer nein")
+    W = Welt()
+    W.small, W.leute = bild(((300, 100, 40, 120), ROT)), [Tr(7, (300, 100, 40, 120), 5.0)]
     tk = fake_tk()
     sys.modules["tkinter"] = tk
     try:
         app = types.SimpleNamespace(root=None, _open_page=lambda p: tk.made.append(("open", p)))
-        MOVER.update(avail=True)
         g["fm_tk_open"](app)
         btns = [w for w in tk.made if not isinstance(w, tuple) and type(w).__name__ == "Button"]
-        ok(len(btns) == 3 and any(str(b.k.get("text", "")).startswith("×") for b in btns), "Pi-Fenster: Start, im Browser wählen, × Schliessen")
-        go = btns[0]
+        ok(len(btns) == 4 and any(str(b.k.get("text", "")).startswith("×") for b in btns) and "Weiter" in str(btns[1].k.get("text", "")) + g["tr"]("Continue", "de"),
+           "Pi-Fenster: Start, Weiter, im Browser wählen, × Schliessen")
+        go, res = btns[0], btns[1]
+        lab, sub = [w for w in tk.made if not isinstance(w, tuple) and type(w).__name__ == "Label"][:2]
+        CFG["sim_on"] = False
+        MOVER.update(avail=True, test=False)
         go.k["command"]()
-        ok(FM["on"], "Pi-Fenster: Start")
-        lab = [w for w in tk.made if not isinstance(w, tuple) and type(w).__name__ == "Label"][0]
+        ok(not FM["on"] and "Simulator" in str(sub.k.get("text", "")), f"Pi-Fenster auf dem echten Rover: Start abgelehnt, erklärt ({sub.k.get('text')})")
+        CFG["sim_on"] = True
+        _t.sleep(0.2)
+        go.k["command"]()
+        ok(FM["on"], "Pi-Fenster: Start (Simulation)")
         tk.made[0].k["_after"]()
-        ok("■" in go.k["text"] and lab.k["text"].startswith("🎒"), f"Pi-Fenster zeigt den Zustand ({lab.k['text']})")
+        ok("■" in go.k["text"] and lab.k["text"].startswith("🎒") and res.k.get("state") == "disabled", f"Pi-Fenster zeigt den Zustand ({lab.k['text']})")
+        g["fm_pause"]("test")
+        tk.made[0].k["_after"]()
+        ok(lab.k["text"].startswith("✋") and res.k.get("state") == "normal", f"Pi-Fenster: pausiert sichtbar, «Weiter» frei ({lab.k['text']})")
+        res.k["command"]()
+        ok(FM["on"] and not FM["paused"], "Pi-Fenster: «Weiter»")
         go.k["command"]()
         ok(not FM["on"], "Pi-Fenster: Stopp")
     finally:
         sys.modules.pop("tkinter", None)
+        W.an = False
+        CFG["sim_on"] = False
     for L in ("de", "fr", "it", "rm"):
         ok(g["tr"]("Follow me", L) != "Follow me" and g["tr"]("I lost you - stopped", L) != "I lost you - stopped", f"Texte {L}")
 
