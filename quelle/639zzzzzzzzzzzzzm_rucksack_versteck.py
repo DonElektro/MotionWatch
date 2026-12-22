@@ -16,6 +16,8 @@
 #@   · Besitzer 22.12.2026 22:03 (Codewort, freigegebene Vorlage): fünf Kanäle oben (Mein Kanal, Alarm, Info, Gerät, Claude), der gewählte
 #@   leuchtet blau; Knöpfe und Gruppen Senden / Lesen / Einrichten nur bei «Mein Kanal»; Mehr / Weniger zeigen; einzelne Nachrichten
 #@   ausblenden statt löschen; Karte unter ihrer Nachricht, nur eine offen; Aussehen folgt dem Stil Klassisch / Apple – unten wörtlich
+#@   · Besitzer 22.12.2026 23:05 (Codewort): auch die Lese-Seite /tausch/geheim im gleichen Aussehen; Statuszeile, graue Zusatzzeilen und
+#@   «Weniger zeigen» nur am Listenende bleiben so
 # ----------------------------------------------------------------------------
 # Format (genau wie der Kurzbefehl des Besitzers): (Breite + geheime Zahl A) × 10000 und (Länge + geheime Zahl B) × 10000, je gerundet,
 #   zusammen 12 Ziffern; jede Ziffer 4 Bit; 0 = U+200B, 1 = U+200C; die 48 Zeichen stehen mitten in einem gewöhnlichen Satz.
@@ -487,6 +489,7 @@ html.mw-fenster #vk>.vk-back{display:none}
 #vk .vk-sq{font-size:14px}#vk .vk-sq input{background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;min-width:0}
 #vk #vk-ksm:not(:empty){margin-top:8px;font-size:14px}
 #vk #vk-gp{margin-top:22px}
+#vk .vg-bl{margin-top:6px}#vk h2:not(.fx-hide)+.vg-bl{margin-top:16px}#vk .vg-bl .in{padding:12px}#vk .vg-n{margin:10px 12px 0}
 """
 
 VK_PAGE = r"""<!doctype html>
@@ -1037,15 +1040,15 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
 # is not even mentioned; the page asks MoveEye nothing --------------------------------------------------------------------------------------
 VK_READ_PAGE = VK_PAGE if '<main id="vk"' not in VK_PAGE else (VK_PAGE.partition('<main id="vk"')[0] + r"""<main id="vk" data-mwb-skip>
   <a class="vk-back" id="vg-back" href="/tausch">‹ <span data-i18n="File exchange">Digital backpack</span></a>
-  <h2>🔑 <span data-i18n="Read a secret text">Read a secret text</span></h2>
-  <section class="vk-c">
+  <h2><span class="ic">🔑</span> <span data-i18n="Read a secret text">Read a secret text</span></h2>
+  <section class="bl vg-bl"><div class="in">
     <label class="vk-f"><span data-i18n="Paste the whole message">Paste the whole message</span><textarea id="vg-in" style="min-height:120px"></textarea></label>
     <label class="vk-f" style="margin-top:8px"><span data-i18n="Password">Password</span><input id="vg-pw" type="password" autocomplete="off"></label>
     <label class="vk-x"><input type="checkbox" id="vg-rem"><span data-i18n="Remember in this browser">Remember in this browser</span></label>
     <div class="vk-b"><button type="button" id="vg-go"></button><button type="button" class="sec" id="vg-x"></button></div>
     <div id="vg-out" role="status" style="margin-top:10px"></div>
-  </section>
-  <p class="vk-n" data-i18n="vk-note-read"></p>
+  </div></section>
+  <p class="vk-n vg-n" data-i18n="vk-note-read"></p>
 </main>
 <script>
 /*COMMON*/
@@ -1063,6 +1066,7 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
   id("vg-rem").onchange = id("vg-pw").onchange = keep; let N = 0;
   id("vg-in").oninput = id("vg-pw").oninput = () => { N++; out(""); };
   id("vg-x").onclick = () => { N++; id("vg-in").value = ""; out(""); };
+  addEventListener("storage", e => { if (e.key === "mw-stil") document.documentElement.classList.toggle("mw-apple", e.newValue === "apple"); });
   id("vg-go").onclick = async () => {
     const f = VKS.find(id("vg-in").value), n = ++N;
     if (f.none) return out(t("No secret text found - copy the whole message."), "vk-bad");
@@ -1492,18 +1496,23 @@ def _vk_fill(page):
             .replace("/*VKDE*/{}", js(de), 1).replace("/*VKEN*/{}", js(_VK_EN), 1))
 
 
-def vk_page():
-    ch = [[c, NT_ICON[c], NT_NAMES[c]] for c in NT_CATS]     # the four push topics: only kind, symbol and label, never the name of a topic
-    out = _vk_fill(VK_PAGE).replace("/*VKNEW*/", VK_CSS, 1).replace("/*VKCH*/[]", json.dumps(ch, ensure_ascii=False), 1)
-    if "</head>" in out:                                     # the style «Apple» (639zzzzzzzzzzzzzv): its values and its class; Classic: nothing changes
+def _vk_look(out):
+    """both pages: the look of the draft and the style «Apple» (639zzzzzzzzzzzzzv: its values and its class); Classic: the usual colours"""
+    out = out.replace("/*VKNEW*/", VK_CSS, 1)
+    if "</head>" in out:
         i = out.rfind("</body>")
         out = out[:i] + ST_CSS + out[i:]
         out = out.replace("</head>", ST_HEAD_JS + "</head>", 1)
     return out
 
 
+def vk_page():
+    ch = [[c, NT_ICON[c], NT_NAMES[c]] for c in NT_CATS]     # the four push topics: only kind, symbol and label, never the name of a topic
+    return _vk_look(_vk_fill(VK_PAGE).replace("/*VKCH*/[]", json.dumps(ch, ensure_ascii=False), 1))
+
+
 def vk_read_page(bag=True):                                  # bag False: a child without the backpack goes back to «More»
-    return _vk_fill(VK_READ_PAGE).replace("/*VKNEW*/", "", 1).replace("/*VKBAG*/true", "true" if bag else "false", 1)
+    return _vk_look(_vk_fill(VK_READ_PAGE).replace("/*VKBAG*/true", "true" if bag else "false", 1))
 
 
 # ---- the row in the digital backpack (after «Message in a picture», only for the administrator; «Read a secret text» for the family) ---

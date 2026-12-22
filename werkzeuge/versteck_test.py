@@ -675,7 +675,7 @@ def teil_5(pg_neu, base, bilder, breit, handy, eintrag):
     ok(pg.evaluate(breit) and not [e for e in st["err"]] and not st["aussen"], "passt, keine Fehler " + str(st["err"] + st["aussen"]))
     ctx.close()
     # the three looks (compared with the approved draft by eye): in the shell, 390 px
-    for name, s, th in (("apple_dunkel", "apple", "dark"), ("apple_hell", "apple", "light"), ("klassisch", "classic", "dark")):
+    for name, s, th in (("apple_dunkel", "apple", "dark"), ("apple_hell", "apple", "light"), ("klassisch", "classic", "dark"), ("klassisch_hell", "classic", "light")):
         ctx, pg, st = pg_neu(handy, True, "direkt", merk=eintrag); st["msg"] = M; stil(ctx, s, th)
         ctx.add_init_script("try{localStorage.setItem('versteck-knoepfe',%s)}catch(e){}" % json.dumps(json.dumps(knoepfe)))
         pg.goto(base + "/more"); pg.wait_for_selector("a[href='/tausch']", timeout=20000); pg.wait_for_timeout(1500); pg.evaluate("() => document.querySelector(\"a[href='/tausch']\").click()")
@@ -686,7 +686,12 @@ def teil_5(pg_neu, base, bilder, breit, handy, eintrag):
         pg.screenshot(path=os.path.join(bilder, f"vergleich_{name}.png"))
         fv.evaluate("() => { document.querySelectorAll('#vk-gp .gr').forEach(d => { d.open = true; }); document.getElementById('vk-gp').scrollIntoView(); }"); pg.wait_for_timeout(500)
         pg.screenshot(path=os.path.join(bilder, f"vergleich_{name}_gruppen.png"))
-        ok(fv.evaluate(breit) and not st["err"], f"{name}: passt, keine Fehler " + str(st["err"])); ctx.close()
+        fr.locator("#vk-read").tap(); fr.locator("#vg-go").wait_for(timeout=20000); pg.wait_for_timeout(900); fg = [f for f in pg.frames if "/tausch/geheim" in f.url][0]      # one level deeper: the reading page
+        fr.locator("#vg-in").fill("Heute gibt es Suppe"); fr.locator("#vg-go").tap(); pg.wait_for_timeout(200)
+        ok(fg.evaluate("() => document.documentElement.classList.contains('mw-apple')") == (s == "apple") and pg.locator(".fx-x:visible").count() == 1 and fr.locator("#vk h2").is_hidden() and fr.locator(".vk-back").is_hidden() and fg.evaluate(breit) and "Kein geheimer Text" in fr.locator("#vg-out").inner_text(),
+           f"{name}: Lese-Seite im gleichen Stil, genau ein ×")
+        pg.screenshot(path=os.path.join(bilder, f"geheim_{name}.png"))
+        ok(fg.evaluate(breit) and not st["err"], f"{name}: passt, keine Fehler " + str(st["err"])); ctx.close()
 
 
 def ohne_zip(datei):
