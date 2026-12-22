@@ -17,6 +17,11 @@ func _gang_pruefen(v: String) -> String:
 	return gang if gang in gaenge().map(func(x): return x[0]) else WAGEN.STUFE_WERK
 
 
+func gang_werk() -> String:
+	"""die Hilfe-Stufe, wenn die Höhle eine unbekannte «Gangart» wählt (die gespeicherte)"""
+	return gang
+
+
 func gaenge() -> Array:
 	return WAGEN.STUFEN
 

@@ -142,7 +142,7 @@ func bauen(bt_, v: String, xf: Transform3D, g: String) -> void:
 
 func set_gang(g: String) -> void:
 	var ids: Array = gaenge().map(func(x): return str(x[0]))
-	gang = g if g in ids else ("ki" if "ki" in ids else (str(ids[0]) if not ids.is_empty() else "auto"))
+	gang = g if g in ids else str(bew.gang_werk()) if bew != null and bew.has_method("gang_werk") else ("ki" if "ki" in ids else (str(ids[0]) if not ids.is_empty() else "auto"))
 	if bew != null:
 		bew.gang = gang
 		if bew.mode == "gang":
