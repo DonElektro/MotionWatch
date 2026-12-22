@@ -20,18 +20,7 @@ void vertex() {
 }
 
 void fragment() {
-	// die fernste von 5 Proben nebeneinander (± 3 und ± 7 Bildpunkte): schmale Dinge (einzelne Tannen) liegen so im selben Dunst wie der
-	// Hang dahinter - sonst zeichnet jede Tanne einen senkrechten dunklen Strich in den Dunst
-	vec2 px = 1.0 / VIEWPORT_SIZE;
 	float z = texture(tiefe, SCREEN_UV).r;
-	float z1 = texture(tiefe, SCREEN_UV + vec2(px.x * 3.0, 0.0)).r;
-	float z2 = texture(tiefe, SCREEN_UV - vec2(px.x * 3.0, 0.0)).r;
-	float z3 = texture(tiefe, SCREEN_UV + vec2(px.x * 7.0, 0.0)).r;
-	float z4 = texture(tiefe, SCREEN_UV - vec2(px.x * 7.0, 0.0)).r;
-	float zf = gl > 0.5 ? max(max(z1, z2), max(z3, z4)) : min(min(z1, z2), min(z3, z4));
-	// nur für Dinge, die schon weit weg sind (nah bleibt die Kante scharf: kein Dunst-Saum um nahe Pfosten)
-	float nahz = gl > 0.5 ? step(z, 0.9990) : step(0.0006, z);
-	z = mix(gl > 0.5 ? max(z, zf) : min(z, zf), z, nahz);
 	vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, gl > 0.5 ? z * 2.0 - 1.0 : z);
 	vec4 vp = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
 	vec3 pv = vp.xyz / (abs(vp.w) < 1e-9 ? 1e-9 : vp.w);   // (unter Vulkan ist w negativ: nie mit max() kappen, sonst «alles weit weg»)
@@ -44,9 +33,11 @@ void fragment() {
 	float e = abs(k * l) < 1e-3 ? l : (1.0 - exp(clamp(-k * l, -20.0, 20.0))) / k;
 	e = min(e * exp(-h0 / hoehe), l * 1.5);
 	// Schwaden: am Ziel im Tal etwas ungleich, ziehen langsam
-	vec2 q = CAMERA_POSITION_WORLD.xz + normalize(dir.xz + vec2(1e-5)) * 700.0;   // (nach der Richtung, nicht nach der Tiefe: keine Streifen an Kanten)
-	float n = texture(noise_tex, (q + weg) * 0.0009).r * 0.7 + texture(noise_tex, (q + weg * 1.6) * 0.0031).r * 0.3;
-	float a = 1.0 - exp(-e * dichte * (0.45 + 1.1 * n));
+	// Schwaden: nur ganz grob und weich. (Ursache der senkrechten Streifen, Runde 3: das Rauschen hing nur von der Blick-
+	// richtung ab, also senkrecht gleich; feines Rauschen am echten Ort zeichnet dafür jede Tiefenkante nach)
+	vec2 q = CAMERA_POSITION_WORLD.xz + dir.xz * min(len, 1400.0);
+	float n = textureLod(noise_tex, (q + weg) * 0.00045, 3.0).r;
+	float a = 1.0 - exp(-e * dichte * (0.7 + 0.6 * n));
 	float g = pow(max(dot(dir, sonne_dir), 0.0), 6.0);
 	ALBEDO = farbe + sonne * (0.12 + g);
 	ALPHA = clamp(a, 0.0, 0.93);
