@@ -306,7 +306,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_19_0.zip"
-ZD_SHA256 = "7c4dc7c237d6fff0504192a7fb924d0f15617de707bb5022e582221f0dbd2608"
+ZD_SHA256 = "c9ee2be61b1a3dcb5ca3485f89466f782c6f080a17f6351c5caff17f928a2969"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -112122,6 +112122,7 @@ _HX_PAKETE = _zd('639zzzzzzzzzzzp_pakete_nachladen/HX_PAKETE', _zd_hx_en((
 	'Blinki language model',
 	'Flight of the Amazon Queen',
 	'map, topo map, relief and place search',
+	'map in the look of the swisstopo app, needs the offline map',
 	'tours: profile and walking time, 3D',
 	'OpenStreetMap layer on the map',
 	'protected areas on the map',

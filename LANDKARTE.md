@@ -4810,7 +4810,7 @@ Seiten ruhig zeigen (Besitzer 17.12.2026 13:44) – jede Seite von render_page h
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/ruhig_zeigen_test.py`
 
-### `639zzzzzzzzzzzp_pakete_nachladen.py` · 978 Zeilen
+### `639zzzzzzzzzzzp_pakete_nachladen.py` · 985 Zeilen
 «📦 Pakete» – eine zentrale Liste aller optionalen Pakete (Karten, Stimmen, KI, Spiele) unter Einstellungen › System & Updates (Web + Fenster, nur Administrator): Grösse und Stand je Paket, «Alle laden» / «Ausgewählte laden» nacheinander mit Gesamtfortschritt, vorher Summe + Platzprüfung, Pause während eines Alarms; geladen wird mit den bestehenden Download-Funktionen; einmal nach der Erst-Einrich…
 - Einstieg (Kopf): PAKETE (Register, Programmtext in der ZIP: PAKETE_PY), pk_entry(), pk_state(), pk_start(), pk_cancel(), pk_api(), pk_hint(), _ra_639zzzzzzzzzzzp_pakete() (ROLE_HOOKS), _639zzzzzzzzzzzp_routes() (ROUTE_HOOKS: /api/pakete (GET, POST)), _um_639zzzzzzzzzzzp() (CFG_MIGRATIONS)
 - Entscheide (Kopf): Pakete-Seite nur für Admin, Gruppen Karten / Stimmen / KI / Spiele / Medien, «Alle laden» + «Ausgewählte laden» nacheinander, Summe + Platzprüfung vorher, Pause bei Alarm, Knöpfe an den einzelnen Orten bleiben, Hinweis einmal nach der Erst-Einrichtung (Besitzer 18.12.2026 23:57); KI-Modell (170) und eigenes Modell (195) nicht vorgewählt, nie in «Alle laden», Hinweis «schaltet die KI-Erkennung ein» (Besitzer 19.12.2026 00:47)

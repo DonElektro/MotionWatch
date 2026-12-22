@@ -219,6 +219,10 @@ PAKETE.append(pk_entry("karte_ch", "maps", "Offline map of Switzerland", lambda:
 PAKETE.append(pk_entry("hoehen", "maps", "Height data of Switzerland", lambda: _pk_fn("kh_download")(), lambda: _pk_fn("kh_installed")(),
                        lambda: _pk_g("KH_FILE", {}).get("size", 0), _pk_prog_dl("KH_DL"), _pk_stop_dl("KH_DL"), pinned=lambda: _pk_fn("kh_pinned")(),
                        upd=lambda: os.path.isfile(_pk_fn("kh_path")() + ".ok"), info="tours: profile and walking time, 3D"))
+PAKETE.append(pk_entry("swisstopo", "maps", "swisstopo map", lambda: _pk_fn("ks_download")(), lambda: _pk_fn("ks_installed")(),
+                       lambda: sum(f["size"] for f in _pk_g("KS_FILES", {}).values()), _pk_prog_dl("KS_DL"), _pk_stop_dl("KS_DL"),
+                       pinned=lambda: _pk_fn("ks_pinned")(), rest=lambda: _pk_fn("ks_total")(), disk=lambda: _pk_fn("ks_need_disk")(),
+                       info="map in the look of the swisstopo app, needs the offline map"))
 for _pk_op, _pk_nm in (("trinkwasser", "Drinking water"), ("draussen", "Outdoors")):
     PAKETE.append(pk_entry("osm_" + _pk_op, "maps", _pk_nm, (lambda pk=_pk_op: _pk_fn("op_download")(pk)), (lambda pk=_pk_op: _pk_fn("op_installed")(pk)),
                            (lambda pk=_pk_op: _pk_g("OP_FILES", {})[pk]["size"]), _pk_prog_dl("OP_DL"),
@@ -904,6 +908,9 @@ _HX_PAKETE = {
     "Flight of the Amazon Queen": ("Flight of the Amazon Queen", "Flight of the Amazon Queen", "Flight of the Amazon Queen", "Flight of the Amazon Queen"),
     "map, topo map, relief and place search": ("Karte, Topo-Karte, Relief und Ortssuche", "carte, carte topo, relief et recherche de lieux",
                                                "carta, carta topografica, rilievo e ricerca di luoghi", "charta, charta topografica, relief e tschertga da lieus"),
+    "map in the look of the swisstopo app, needs the offline map": ("Karte im Aussehen der swisstopo-App, braucht die Offline-Karte",
+        "carte dans le style de l’app swisstopo, nécessite la carte hors ligne", "carta nello stile dell’app swisstopo, richiede la carta offline",
+        "charta en il stil da l’app swisstopo, dovra la charta offline"),
     "tours: profile and walking time, 3D": ("Touren: Profil und Wanderzeit, 3D", "randonnées : profil et temps de marche, 3D", "percorsi: profilo e tempo di marcia, 3D",
                                             "turas: profil e temp da chaminar, 3D"),
     "OpenStreetMap layer on the map": ("OpenStreetMap-Ebene auf der Karte", "couche OpenStreetMap sur la carte", "livello OpenStreetMap sulla carta",
