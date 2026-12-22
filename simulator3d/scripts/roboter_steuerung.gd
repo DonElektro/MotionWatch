@@ -925,7 +925,7 @@ func build(area: Control) -> void:
 	_ui["gang"] = ob
 	# Tempo, Höhe, Spurbreite (Neigen nur beim Körper verschieben)
 	if _fz():                                              # Quad / Mover: the steering instead of the gait, km/h-sized speeds
-		(ga.get_child(0) as Label).text = T.t("Lenkung")
+		(ga.get_child(0) as Label).text = (T.t("Hilfe-Stufe") if lab.variante == "wagen" else T.t("Lenkung"))
 		ob.tooltip_text = T.t("Lenkung wechseln (N, Schultertasten LB / RB)")
 		mo.visible = false
 	_ui["s_tempo"] = _regler(fl, T.t("Tempo"), 0.2 if _fz() else 0.01, 6.0 if _fz() else 0.25, 0.1 if _fz() else 0.01, func(x: float):
