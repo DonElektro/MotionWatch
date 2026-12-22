@@ -34,6 +34,17 @@ def mmss(s):
     return "%d:%02d" % (int(s) // 60, int(s) % 60)
 
 
+def takt(name):
+    """Kopfzeile «## CI: --fixed-fps N» im Test: fester Takt, der Test rechnet so schnell er kann statt in Echtzeit
+    (roboter_fahrzeug_test 22.12.2026: über 15 Min. in Echtzeit, rund 5 Min. mit festem Takt)"""
+    try:
+        with open(os.path.join(SIM, "..", "werkzeuge", name + ".gd"), encoding="utf-8") as f:
+            m = re.search(r"^## CI: --fixed-fps (\d{2,3})$", f.read(6000), re.M)
+    except OSError:
+        return []
+    return ["--fixed-fps", m.group(1)] if m else []
+
+
 class Lauf:
     def __init__(self, godot, t_job, gh, rtemp):
         self.godot, self.t_job, self.gh, self.rtemp = godot, t_job, gh, rtemp
@@ -128,7 +139,7 @@ class Lauf:
                     break
                 lim = int(min(rest, 900))
                 tries = versuch
-                rc = self.godot_lauf(spur, [self.godot, "--headless", "--path", ".", "-s", os.path.join(SIM, "..", "werkzeuge", name + ".gd"),
+                rc = self.godot_lauf(spur, [self.godot, "--headless"] + takt(name) + ["--path", ".", "-s", os.path.join(SIM, "..", "werkzeuge", name + ".gd"),
                                             "--", "--no-update", "--no-tour"], "/tmp/ci_home_" + name, log, lim)
                 t = open(log, "rb").read()
                 if rc == 0 and b"SCRIPT ERROR" not in t:

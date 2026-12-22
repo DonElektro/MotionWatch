@@ -1,4 +1,5 @@
 extends SceneTree
+## CI: --fixed-fps 60
 ## Test «Fahrzeuge aus der Höhle hinaus» (Besitzer 21.12.2026 Nr. 46): Quad und Mover fahren in der geheimen Höhle im Bergtal
 ## (hoehle_labor.gd / hoehle_roboter.gd) mit derselben echten Fahrdynamik wie im Labor aus der Halle durch den Felsgang hinaus
 ## ins Tal. Ohne Bild, mit der echten Welt (main.tscn):
