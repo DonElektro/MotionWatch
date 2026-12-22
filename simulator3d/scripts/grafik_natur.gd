@@ -255,8 +255,6 @@ func _haze(on: bool, st := 0, top := Color.BLACK, hor := Color.BLACK, sl := Colo
 			_dunst.visible = false
 		if _haze_vol != null:
 			_haze_vol.visible = false
-		if _haze_on:
-			main.env.fog_aerial_perspective = 0.35              # wie colors.gd
 		_haze_on = false
 		return
 	var bt = main.scenes.data.get("bergtal", null) if main.scenes != null else null
@@ -266,7 +264,8 @@ func _haze(on: bool, st := 0, top := Color.BLACK, hor := Color.BLACK, sl := Colo
 	var morgen := smoothstep(4.5, 6.5, h) * (1.0 - smoothstep(8.5, 11.0, h))
 	var abend := smoothstep(18.0, 20.5, h) * (1.0 - smoothstep(21.5, 23.0, h))
 	var see_y: float = bt.W(Vector3(-60.0, bt.H(-60.0, -390.0), -390.0)).y
-	main.env.fog_aerial_perspective = 0.8                   # ferne Berge nehmen die Farbe des Himmels an (colors.gd setzt sonst 0,35)
+	# (kein eigener Wert für env.fog_aerial_perspective mehr: der gälte auch für die Kameras von MoveEye - deren Bilder bleiben
+	# wie bisher, der Dunst liegt nur in der grossen Ansicht)
 	_haze_on = true
 	if _dunst == null:
 		_dunst = MeshInstance3D.new()

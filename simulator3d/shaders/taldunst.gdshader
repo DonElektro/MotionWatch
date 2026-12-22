@@ -20,7 +20,18 @@ void vertex() {
 }
 
 void fragment() {
+	// die fernste von 5 Proben: dünne nahe Dinge (einzelne Tannen, 1 … 2 Bildpunkte breit) liegen so im selben Dunst wie der
+	// Hang dahinter - sonst zeichnet jede Tanne einen senkrechten dunklen Strich in den Dunst
+	vec2 px = 2.0 / VIEWPORT_SIZE;
 	float z = texture(tiefe, SCREEN_UV).r;
+	float z1 = texture(tiefe, SCREEN_UV + vec2(px.x, 0.0)).r;
+	float z2 = texture(tiefe, SCREEN_UV - vec2(px.x, 0.0)).r;
+	float z3 = texture(tiefe, SCREEN_UV + vec2(0.0, px.y)).r;
+	float z4 = texture(tiefe, SCREEN_UV - vec2(0.0, px.y)).r;
+	float zf = gl > 0.5 ? max(max(z1, z2), max(z3, z4)) : min(min(z1, z2), min(z3, z4));
+	// nur für Dinge, die schon weit weg sind (nah bleibt die Kante scharf: kein Dunst-Saum um nahe Pfosten)
+	float nahz = gl > 0.5 ? step(z, 0.9990) : step(0.0006, z);
+	z = mix(gl > 0.5 ? max(z, zf) : min(z, zf), z, nahz);
 	vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, gl > 0.5 ? z * 2.0 - 1.0 : z);
 	vec4 vp = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
 	vec3 pv = vp.xyz / (abs(vp.w) < 1e-9 ? 1e-9 : vp.w);   // (unter Vulkan ist w negativ: nie mit max() kappen, sonst «alles weit weg»)
