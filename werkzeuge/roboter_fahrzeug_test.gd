@@ -1,4 +1,5 @@
 extends SceneTree
+## CI: --fixed-fps 60
 ## Test «Roboter-Labor, Fahrzeuge» (Besitzer 21.12.2026 Nr. 46): Quad (4 Räder, Einzelradfederung) und Mover als Modell
 ## (6 Räder, Rocker-Bogie) mit echter Fahrdynamik (roboter_fahrzeug_*.gd). Ohne Bild, mit der echten Welt (main.tscn):
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/roboter_fahrzeug_test.gd" -- --no-update --no-tour [--nur q4]
