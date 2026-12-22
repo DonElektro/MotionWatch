@@ -1,12 +1,18 @@
 STATUS: WARTET AUF ELEKTRO
 
-Datum: 23.12.2026, 00:16
+Datum: 23.12.2026, 00:26
 Zweig: `wip-spielfigur` · Commit: `91bc2a1` (Basis Sim 3.123.0; origin/main mit Sim 3.124.0 ist noch NICHT gemergt)
 
 ## Freigabe
-- Probestück Kopf, Haare, Kopfbedeckung: Bau freigegeben im Starttext (22.12.2026, 22:18). **Ergebnis noch nicht freigegeben.**
-- Kleider, Schuhe, Rucksack: Bau freigegeben mit dem Codewort am 22.12.2026, 23:30. **Ergebnis noch nicht freigegeben.**
-- Nicht übernehmen, bis hier «BEREIT ZUR ÜBERNAHME» steht.
+- Probestück (Kopf, Haare, Hüte, Kleider, Schuhe, Rucksack): Bilder gesehen und **mit dem Codewort freigegeben am 23.12.2026, 00:24**.
+- Noch nicht übernehmen: Entscheid des Besitzers im Fragebogen (23.12.2026): «Erst wenn alles fertig ist».
+
+## Entscheide des Besitzers zum Rest (Fragebogen 23.12.2026, Antworten wörtlich; Schlussfrage «✅ OK», Codewort zum Bau steht noch aus)
+- Übernahme: «Erst wenn alles fertig ist»
+- Einfache Stufe: «Automatisch, mit Schalter»
+- Für wen (ausser der eigenen Figur): «Auch die Personen der Geschichte»
+- Kleider wählen: «Farbe von Jacke und Hose, Farbe von Rucksack und Schuhen, Jacke oder Shirt selber wählen, Weitere Stücke» (Beispiele in der Frage: Regenjacke, Weste, kurze Hose)
+- Weiter gilt die Tabelle in UEBERGABE_Spielfigur.md, Abschnitt 1.
 
 ## Gebaut (nur Probestück: Frau und Mann, erwachsen, schlank, eigene Figur in «Frei erkunden»)
 - Kopf: neues Gesicht, Augen, Blinzeln, Blick, Mimik; Haare aus Strähnen (Frau lang, Mann kurz)
