@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9857 (Stellen: 13719)
+Texte gesamt: 9915 (Stellen: 13813)
 Übersetzt: en 9857, fr 9857, it 9857, rm 9857
 Unsicher markiert: 967
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
 Nicht mehr im Code (noch in texte.json): 529
-HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 216 Stellen in roboter_symbole.gd 147, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36886, schlüssel 29230, keine Wörter 19100, index 13267, technisch 4824, doc 3470, einheit 412, log 245, html 216, englisch 155, stringname 148, pfad 132, klasse 57, shader 6
+HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
+Übersprungen (Grund: Anzahl): kennung 36985, schlüssel 29333, keine Wörter 19154, index 13401, technisch 4858, doc 3503, einheit 417, log 245, html 218, englisch 156, stringname 148, pfad 132, klasse 57, shader 6
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -18,7 +18,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   main.gd                  216    11
   game.gd                  211    32
   bergtal_abenteuer_daten.gd   197     0
-  roboter_labor.gd         191     1
+  roboter_labor.gd         194     1
   bergtal.gd               190     5
   bergtal_horror.gd        160     3
   kit_k5_daten.gd          148     0
@@ -57,6 +57,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   kids.gd                   74     1
   explore.gd                73     4
   pruefstand.gd             72     8
+  roboter_fahrzeug_wagen_seiten.gd    71     0
   feedback.gd               69    18
   geschichten.gd            68     0
   abenteuer_zweit.gd        66     0
@@ -175,6 +176,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gameturnier.gd            17     0
   kit_figur.gd              17     0
   kit_k4.gd                 16     3
+  roboter_fahrzeug_wagen.gd    16     0
   servo_typ.gd              16     0
   weitwinkel.gd             16     0
   main_start.gd             16     2
@@ -1594,7 +1596,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   explore.gd:1087  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
-  roboter_labor.gd:1614  'nie'
+  roboter_labor.gd:1640  'nie'
   feedback.gd:386  ' · TESTMODUS: geht nur an '
   feedback.gd:402  '\nLetzter Fehler · %s: %s'
   feedback.gd:437  '\n\nPaket: %s (%s) · Preis auf Anfrage'

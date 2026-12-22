@@ -4082,6 +4082,12 @@
   "it": "Batteria",
   "rm": "Battaria"
  },
+ "Akku %.0f %%": {
+  "en": "Battery %.0f %%",
+  "fr": "Batterie %.0f %%",
+  "it": "Batteria %.0f %%",
+  "rm": "Accu %.0f %%"
+ },
  "Akku leer: MoveEye wäre jetzt aus (der Simulator lädt mit der Sonne oder dem Netzteil wieder)": {
   "en": "Battery empty: MoveEye would now be off (the simulator charges again with the sun or the power supply)",
   "fr": "Batterie vide : MoveEye serait maintenant éteint (le simulateur recharge avec le soleil ou le bloc d’alimentation)",
@@ -4099,6 +4105,12 @@
   "fr": "Batterie et Pi",
   "it": "Batteria e Pi",
   "rm": "Accu e Pi"
+ },
+ "Akku und Reichweite": {
+  "en": "Battery and range",
+  "fr": "Batterie et autonomie",
+  "it": "Batteria e autonomia",
+  "rm": "Accu e distanza"
  },
  "Akku und Strom": {
   "en": "Battery and power",
@@ -4135,6 +4147,12 @@
   "fr": "pastilles B+ / B− de la batterie de la UPS HAT (E) (12–16,8 V) → fusible plat 5 A sur B+ (support volant, près du HAT). Secours : prise USB-A 5 V du HAT",
   "it": "piazzole B+ / B− della batteria della UPS HAT (E) (12–16,8 V) → fusibile lamellare 5 A su B+ (portafusibile volante, vicino all'HAT). Riserva: presa USB-A 5 V dell'HAT",
   "rm": "puncts da lotar B+ / B− da l'accu da l'UPS HAT (E) (12–16,8 V) → segirezza plata 5 A en B+ (purtader liber, datiers da l'HAT). Remplazzament: bischla USB-A 5 V da l'HAT"
+ },
+ "Akku: die Verluste in Motor, Regler, Akku und Elektronik sind mitgerechnet. Die Hochrechnung zeigt, für wie viele Höhenmeter ein voller Akku reicht.": {
+  "en": "Battery: the losses in motor, controller, battery and electronics are included. The projection shows how many metres of climb a full battery lasts for.",
+  "fr": "Batterie : les pertes du moteur, du régulateur, de la batterie et de l’électronique sont comptées. La projection montre pour combien de mètres de dénivelé une batterie pleine suffit.",
+  "it": "Batteria: le perdite di motore, regolatore, batteria ed elettronica sono comprese. La proiezione mostra per quanti metri di dislivello basta una batteria piena.",
+  "rm": "Accu: las perditas en motor, regulader, accu ed electronica èn quintadas. La projecziun mussa per quants meters d’autezza ch’in accu plain tanscha."
  },
  "Akkus (v5.3)": {
   "en": "Cells (v5.3)",
@@ -5956,6 +5974,12 @@
   "it": "Istruzioni: veicoli (Quad, Mover)",
   "rm": "Instrucziun: vehichels (Quad, Mover)"
  },
+ "Anleitung: Wanderwagen": {
+  "en": "Guide: hiking trailer",
+  "fr": "Mode d’emploi : chariot de randonnée",
+  "it": "Istruzioni: carrello da escursione",
+  "rm": "Instrucziun: char da viandar"
+ },
  "Anna wartet auf einen Laib Käse für die Hütte. Nimmst du ihn mit, wenn du sie siehst?": {
   "en": "Anna is waiting for a wheel of cheese for the hut. Will you take it along when you see her?",
   "fr": "Anna attend une meule de fromage pour la cabane. Tu la prends pour elle si tu la vois ?",
@@ -6351,6 +6375,12 @@
   "it": "Trovato tutto in soffitta – anche il nido di topi.",
   "rm": "Chattà tut sin il palantschin – era il gnieu da mieurs.",
   "?": "rm: Kapitel 1 21.11.2026 (Korrekturlesen)"
+ },
+ "Auf dem Deckel liegt Gepäck: zum Öffnen höchstens 35 kg laden.": {
+  "en": "There is luggage on the lid: load at most 35 kg to open it.",
+  "fr": "Il y a des bagages sur le couvercle : pour l’ouvrir, charger 35 kg au plus.",
+  "it": "C’è del bagaglio sul coperchio: per aprirlo caricare al massimo 35 kg.",
+  "rm": "Sin il viertgel è bagascha: per avrir chargiar maximalmain 35 kg."
  },
  "Auf dem Eis liegt ein Stück Papier. Das Eis ist zu dünn für dich!": {
   "en": "A piece of paper lies on the ice. The ice is too thin for you!",
@@ -8318,6 +8348,12 @@
   "it": "Montagna",
   "rm": "Muntogna"
  },
+ "Bergab bremst der Wagen immer selbst mit den Motoren und lädt den Akku, auch bei «Hilfe aus». Ist der Akku voll, übernehmen die Scheibenbremsen.": {
+  "en": "Downhill the trailer always brakes by itself with the motors and charges the battery, even with “Assist off”. When the battery is full, the disc brakes take over.",
+  "fr": "En descente, le chariot freine toujours lui-même avec les moteurs et recharge la batterie, même avec « Aide désactivée ». Si la batterie est pleine, les freins à disque prennent le relais.",
+  "it": "In discesa il carrello frena sempre da solo con i motori e ricarica la batteria, anche con «Aiuto spento». Se la batteria è piena, subentrano i freni a disco.",
+  "rm": "Engiu frainescha il char adina sez cun ils motors e chargia l’accu, er tar «Agid ora». Sch’il accu è plain, surpiglian ils frains da disc."
+ },
  "Bergauf und bergab etwas weniger anstrengend.": {
   "en": "A bit less tiring uphill and downhill.",
   "fr": "Un peu moins fatigant en montée et en descente.",
@@ -8856,6 +8892,12 @@
   "it": "Pera",
   "rm": "Pair"
  },
+ "Bis 35 kg liegen in der Wanne, der Rest auf dem Deckel. Die Achse weiter hinten = mehr Gewicht an der Hüfte.": {
+  "en": "Up to 35 kg lie in the tub, the rest on the lid. Axle further back = more weight on the hip.",
+  "fr": "Jusqu’à 35 kg se trouvent dans le bac, le reste sur le couvercle. Essieu plus en arrière = plus de poids sur la hanche.",
+  "it": "Fino a 35 kg stanno nella vasca, il resto sul coperchio. Asse più indietro = più peso sull’anca.",
+  "rm": "Fin 35 kg èn en la vana, il rest sin il viertgel. L’axa pli enavos = dapli pais vi dal calun."
+ },
  "Bis heute Abend bleibt es schön. Nachts wird es in der Höhe kühl - nimm die Jacke heraus.": {
   "en": "It stays fine until this evening. At night it gets cool up high - get your jacket out.",
   "fr": "Il fera beau jusqu'à ce soir. La nuit, il fait frais en altitude - sors ta veste.",
@@ -9389,6 +9431,12 @@
   "fr": "Course",
   "it": "Commissione",
   "rm": "Servetsch da messagi"
+ },
+ "braucht %.0f W": {
+  "en": "uses %.0f W",
+  "fr": "consomme %.0f W",
+  "it": "consuma %.0f W",
+  "rm": "dovra %.0f W"
  },
  "braucht das Mini-Stativ": {
   "en": "needs the mini tripod",
@@ -11833,6 +11881,12 @@
   "it": "Spina DC 5,5/2,1 mm con cavo (fusibile → ingresso DC dell'X1206)",
   "rm": "Stecker DC 5,5/2,1 mm cun cabel (segirezza → entrada DC dal X1206)"
  },
+ "Deckel offen": {
+  "en": "Lid open",
+  "fr": "Couvercle ouvert",
+  "it": "Coperchio aperto",
+  "rm": "Viertgel avert"
+ },
  "Deckel und Drehlager": {
   "en": "Lid and turntable bearing",
   "fr": "Couvercle et roulement",
@@ -11844,6 +11898,18 @@
   "fr": "à couvert, forcer le cadenas, emmener le vélo",
   "it": "al riparo, forzare il lucchetto, portare via la bici",
   "rm": "zuppà, rumper la serrada, stuschar davent il velo"
+ },
+ "Deichsel angehängt am": {
+  "en": "Drawbar attached to",
+  "fr": "Timon attaché",
+  "it": "Timone agganciato",
+  "rm": "Timun fixà vi da"
+ },
+ "Deichsel zieht nach oben": {
+  "en": "Drawbar pulls upwards",
+  "fr": "Le timon tire vers le haut",
+  "it": "Il timone tira verso l’alto",
+  "rm": "Il timun tira ensi"
  },
  "dein Auto, steht still": {
   "en": "your car, stands still",
@@ -13090,6 +13156,12 @@
   "fr": "Le centre de gravité vient du châssis, de la tête avec mât et des roues ; le déplacer ici en plus (p. ex. charge en haut). Plus haut = bascule plus tôt.",
   "it": "Il baricentro deriva da scocca, testa con palo e ruote; qui spostarlo in più (p. es. carico in alto). Più alto = si ribalta prima.",
   "rm": "Il center da gravitad vegn dal corp, dal chau cun pitga e da las rodas; qua anc spustar (p. ex. chargia sisum). Pli aut = sa sturna pli baud."
+ },
+ "Der Schwerpunkt kommt aus Wanne, Akku, Rädern, Deichsel und Gepäck; hier zusätzlich verschieben (z. B. Gepäck weiter vorne). Höher = kippt früher.": {
+  "en": "The centre of mass comes from tub, battery, wheels, drawbar and luggage; shift it further here (e.g. luggage further forward). Higher = tips sooner.",
+  "fr": "Le centre de gravité résulte du bac, de la batterie, des roues, du timon et des bagages ; on peut le déplacer ici (p. ex. bagages plus en avant). Plus haut = bascule plus tôt.",
+  "it": "Il baricentro risulta da vasca, batteria, ruote, timone e bagaglio; qui si può spostare ancora (ad es. bagaglio più avanti). Più alto = si ribalta prima.",
+  "rm": "Il center da gravitad resulta da vana, accu, rodas, timun e bagascha; qua al spustar supplementarmain (p.ex. bagascha pli enavant). Pli aut = croda pli baud."
  },
  "Der schüchterne Igel": {
   "en": "The shy hedgehog",
@@ -16053,6 +16125,12 @@
   "it": "Drone",
   "rm": "Drona"
  },
+ "Druck %.0f N (%.1f kg)": {
+  "en": "Push %.0f N (%.1f kg)",
+  "fr": "Poussée %.0f N (%.1f kg)",
+  "it": "Spinta %.0f N (%.1f kg)",
+  "rm": "Squitsch %.0f N (%.1f kg)"
+ },
  "Druckdatei 3MF (dieses Teil)": {
   "en": "Print file 3MF (this part)",
   "fr": "Fichier d'impression 3MF (cette pièce)",
@@ -17847,6 +17925,12 @@
   "fr": "Une page de journal cachée !",
   "it": "Una pagina di diario nascosta!",
   "rm": "In fegl dal diari zuppà!"
+ },
+ "Ein voller Akku (%.0f Wh) reicht für etwa %.0f Höhenmeter.": {
+  "en": "A full battery (%.0f Wh) lasts for about %.0f metres of climb.",
+  "fr": "Une batterie pleine (%.0f Wh) suffit pour environ %.0f mètres de dénivelé.",
+  "it": "Una batteria piena (%.0f Wh) basta per circa %.0f metri di dislivello.",
+  "rm": "In accu plain (%.0f Wh) tanscha per radund %.0f meters d’autezza."
  },
  "Ein Wanderer": {
   "en": "A hiker",
@@ -20856,6 +20940,12 @@
   "it": "Imposta",
   "rm": "Fixar"
  },
+ "Feststellbremse": {
+  "en": "Parking brake",
+  "fr": "Frein de stationnement",
+  "it": "Freno di stazionamento",
+  "rm": "Frain da parcar"
+ },
  "Festwiese mit Bühne": {
   "en": "Festival meadow with stage",
   "fr": "Pré de fête avec scène",
@@ -23109,6 +23199,12 @@
   "it": "così così",
   "rm": "uschè e uschè"
  },
+ "Gehtempo": {
+  "en": "Walking speed",
+  "fr": "Vitesse de marche",
+  "it": "Velocità di marcia",
+  "rm": "Tempo dad ir"
+ },
  "Gehäuse": {
   "en": "Case",
   "fr": "Boîtier",
@@ -23332,6 +23428,24 @@
   "fr": "Des pavés usés par les mulets et les muletiers mènent de l’hospice vers le sud.",
   "it": "Pietre lastricate, consumate da muli e mulattieri, portano dall’ospizio verso sud.",
   "rm": "Crappa da salaschada, consumada da mils e sumaders, maina da l’ospezi vers il sid."
+ },
+ "Gepäck": {
+  "en": "Luggage",
+  "fr": "Bagages",
+  "it": "Bagaglio",
+  "rm": "Bagascha"
+ },
+ "Gepäck und Achse": {
+  "en": "Luggage and axle",
+  "fr": "Bagages et essieu",
+  "it": "Bagaglio e asse",
+  "rm": "Bagascha ed axa"
+ },
+ "Gepäckwagen, den eine Figur zieht – Hilfe, Bremsen und Akku ausprobieren": {
+  "en": "Luggage trailer pulled by a figure – try out assist, brakes and battery",
+  "fr": "Chariot à bagages tiré par un personnage – essayer l’aide, les freins et la batterie",
+  "it": "Carrello portabagagli tirato da una figura – provare aiuto, freni e batteria",
+  "rm": "Char da bagascha che vegn tratg d’ina figura – empruvar agid, frains ed accu"
  },
  "Gerade": {
   "en": "Straight",
@@ -23832,6 +23946,12 @@
   "fr": "Poids",
   "it": "Peso",
   "rm": "Paisa"
+ },
+ "Gewicht an der Deichsel %.1f kg": {
+  "en": "weight on the drawbar %.1f kg",
+  "fr": "poids sur le timon %.1f kg",
+  "it": "peso sul timone %.1f kg",
+  "rm": "pais vi dal timun %.1f kg"
  },
  "Gewicht und Platz": {
   "en": "Weight and space",
@@ -26320,11 +26440,41 @@
   "it": "Aiuto",
   "rm": "Agid"
  },
+ "Hilfe 30 %": {
+  "en": "Assist 30 %",
+  "fr": "Aide 30 %",
+  "it": "Aiuto 30 %",
+  "rm": "Agid 30 %"
+ },
+ "Hilfe 60 %": {
+  "en": "Assist 60 %",
+  "fr": "Aide 60 %",
+  "it": "Aiuto 60 %",
+  "rm": "Agid 60 %"
+ },
+ "Hilfe 80 %": {
+  "en": "Assist 80 %",
+  "fr": "Aide 80 %",
+  "it": "Aiuto 80 %",
+  "rm": "Agid 80 %"
+ },
+ "Hilfe 95 %": {
+  "en": "Assist 95 %",
+  "fr": "Aide 95 %",
+  "it": "Aiuto 95 %",
+  "rm": "Agid 95 %"
+ },
  "Hilfe am Berg": {
   "en": "Help on the mountain",
   "fr": "Aide en montagne",
   "it": "Aiuto in montagna",
   "rm": "Agid en muntogna"
+ },
+ "Hilfe aus": {
+  "en": "Assist off",
+  "fr": "Aide désactivée",
+  "it": "Aiuto spento",
+  "rm": "Agid ora"
  },
  "Hilfe bei Rätseln (Karte lesen, Peilung, Sternbild)": {
   "en": "Help with puzzles (map reading, bearing, constellation)",
@@ -26343,6 +26493,18 @@
   "fr": "Aide, cette visite, autodiagnostic, journal, mises à jour, clair / lumière rouge / sombre, retour au développeur et «À propos». Le «?» dans la barre mène aussi ici. Amuse-toi bien !",
   "it": "Aiuto, questo tour, autodiagnosi, registro, aggiornamenti, chiaro / luce rossa / scuro, feedback allo sviluppatore e «Info». Anche il «?» nella barra porta qui. Buon divertimento!",
   "rm": "Agid, quest gir, autodiagnosa, protocol, actualisaziuns, cler / glisch cotschna / stgir, resposta al sviluppader e «Davart». Il «?» en la trav maina er qua. Bun divertiment!"
+ },
+ "Hilfe-Stufe": {
+  "en": "Assist level",
+  "fr": "Niveau d’aide",
+  "it": "Livello di aiuto",
+  "rm": "Stgalim d’agid"
+ },
+ "Hilfe-Stufe: so viel der Arbeit übernehmen die Motoren bergauf und in der Ebene. Der Wagen misst dafür die Kraft an der Deichsel und seine Neigung – sein Gewicht muss ihm niemand sagen.": {
+  "en": "Assist level: how much of the work the motors take over uphill and on the flat. For this the trailer measures the force at the drawbar and its tilt – nobody has to tell it its weight.",
+  "fr": "Niveau d’aide : part du travail que les moteurs prennent en charge en montée et à plat. Le chariot mesure pour cela la force au timon et son inclinaison – personne ne doit lui indiquer son poids.",
+  "it": "Livello di aiuto: quanta parte del lavoro fanno i motori in salita e in piano. Il carrello misura per questo la forza al timone e la propria inclinazione – nessuno deve dirgli quanto pesa.",
+  "rm": "Stgalim d’agid: tant da la lavur surpiglian ils motors ensi ed en la planira. Il char mesira per quai la forza vi dal timun e sia inclinaziun – nagin na sto al dir ses pais."
  },
  "Hilfe: %s ›": {
   "en": "Help: %s ›",
@@ -26801,6 +26963,12 @@
   "fr": "Haut-marais Schwarzseeli\nMerci de rester sur la passerelle",
   "it": "Torbiera alta Schwarzseeli\nRestare sulla passerella, per favore",
   "rm": "Palì aut Schwarzseeli\nP.pl. restar sin la punt"
+ },
+ "Hochrechnung 1000 Höhenmeter (Steigung 20 %%, Gras): hinauf %.0f Wh, hinunter kommen %.0f Wh zurück.": {
+  "en": "Projection for 1000 m of climb (gradient 20 %%, grass): %.0f Wh up, %.0f Wh come back on the way down.",
+  "fr": "Projection pour 1000 m de dénivelé (pente 20 %%, herbe) : %.0f Wh en montée, %.0f Wh récupérés en descente.",
+  "it": "Proiezione per 1000 m di dislivello (pendenza 20 %%, erba): %.0f Wh in salita, %.0f Wh recuperati in discesa.",
+  "rm": "Projecziun per 1000 meters d’autezza (pendenza 20 %%, erva): ensi %.0f Wh, engiu returnan %.0f Wh."
  },
  "Hochsitz": {
   "en": "Raised hide",
@@ -27562,6 +27730,12 @@
   "fr": "hanche avant / arrière",
   "it": "anca avanti / indietro",
   "rm": "anca enavant / enavos"
+ },
+ "Hüftgurt": {
+  "en": "Hip belt",
+  "fr": "Ceinture ventrale",
+  "it": "Cintura lombare",
+  "rm": "Tschinta dal calun"
  },
  "Hühner (mit Hühnerstall)": {
   "en": "Chickens (with chicken coop)",
@@ -29340,6 +29514,12 @@
   "fr": "Un moteur par roue (moteur-moyeu). Plus de couple que l’adhérence ne supporte = la roue patine.",
   "it": "Un motore per ruota (motore nel mozzo). Più coppia di quanta l’aderenza regga = la ruota slitta.",
   "rm": "In motor per roda (motor en il bischun). Dapli moment che l’aderenza tegna = la roda gira a vid."
+ },
+ "Je Rad ein Nabenmotor und eine Scheibenbremse. Reicht das Moment nicht, zieht die Figur den Rest.": {
+  "en": "One hub motor and one disc brake per wheel. If the torque is not enough, the figure pulls the rest.",
+  "fr": "Un moteur-moyeu et un frein à disque par roue. Si le couple ne suffit pas, le personnage tire le reste.",
+  "it": "Un motore nel mozzo e un freno a disco per ruota. Se la coppia non basta, la figura tira il resto.",
+  "rm": "Per roda in motor en il butschin ed in frain da disc. Sch’il mument na tanscha betg, tira la figura il rest."
  },
  "Je Rad einzeln": {
   "en": "Each wheel on its own",
@@ -31574,6 +31754,12 @@
   "rm": "Servo da pender (tilt): + = ensi",
   "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
  },
+ "Kippen: der Wagen ist nur 60 cm breit. Quer an einem steilen Hang (ab etwa 20°) kippt er mit hohem Gepäck um – die Kipp-Reserve in den Fahrdaten warnt vorher.": {
+  "en": "Tipping: the trailer is only 60 cm wide. Across a steep slope (from about 20°) it tips over with high luggage – the tip reserve in the driving data warns beforehand.",
+  "fr": "Basculement : le chariot ne fait que 60 cm de large. En travers d’une pente raide (dès environ 20°), il se renverse avec des bagages hauts – la réserve de basculement dans les données de conduite avertit avant.",
+  "it": "Ribaltamento: il carrello è largo solo 60 cm. Di traverso su un pendio ripido (da circa 20°) si ribalta con bagaglio alto – la riserva di ribaltamento nei dati di guida avvisa prima.",
+  "rm": "Cupitgar: il char è mo 60 cm lads. Da travers sin ina spunda stippa (a partir da radund 20°) cupitga el cun bagascha auta – la reserva da cupitgar en las datas da viadi avertescha avant."
+ },
  "KIPPGEFAHR": {
   "en": "DANGER OF TIPPING",
   "fr": "RISQUE DE BASCULEMENT",
@@ -32476,6 +32662,12 @@
   "it": "Grotta di cristalli dietro la cascata (solo con poca acqua)",
   "rm": "Cuvel da cristals davos la cascada (mo cun pauca aua)"
  },
+ "Kräfte an der Deichsel (blau = Zug, orange = Druck, gelb = Last)": {
+  "en": "Forces at the drawbar (blue = pull, orange = push, yellow = load)",
+  "fr": "Forces au timon (bleu = traction, orange = poussée, jaune = charge)",
+  "it": "Forze al timone (blu = trazione, arancione = spinta, giallo = carico)",
+  "rm": "Forzas vi dal timun (blau = tratga, oransch = squitsch, mellen = chargia)"
+ },
  "Kräftig": {
   "en": "Sturdy",
   "fr": "Costaud",
@@ -33084,11 +33276,29 @@
   "it": "Fonte di ricarica: alimentatore 12 V, almeno 3 A, saldato alla spina GX16 (carica tramite l'ingresso DC dell'X1206, 9–18 V)",
   "rm": "Funtauna da chargiar: alimentaziun 12 V, almain 3 A, lotada vi dal stecker GX16 (chargia via l'entrada DC dal X1206, 9–18 V)"
  },
+ "Ladestand jetzt": {
+  "en": "Charge now",
+  "fr": "Charge actuelle",
+  "it": "Carica attuale",
+  "rm": "Chargia ussa"
+ },
  "Ladung jetzt": {
   "en": "Charge now",
   "fr": "Charge actuelle",
   "it": "Carica attuale",
   "rm": "Chargia ussa"
+ },
+ "Lage der Achse (vom Heck)": {
+  "en": "Axle position (from the rear)",
+  "fr": "Position de l’essieu (depuis l’arrière)",
+  "it": "Posizione dell’asse (dal retro)",
+  "rm": "Posiziun da l’axa (da davos)"
+ },
+ "Lage der Achse: weiter hinten = mehr Gewicht an der Hüfte, aber der Wagen hebt dich bergauf nicht an. Weiter vorne = leichter in der Ebene, am steilen Hang zieht die Deichsel nach oben.": {
+  "en": "Axle position: further back = more weight on the hip, but the trailer does not lift you uphill. Further forward = lighter on the flat, on a steep slope the drawbar pulls upwards.",
+  "fr": "Position de l’essieu : plus en arrière = plus de poids sur la hanche, mais le chariot ne te soulève pas en montée. Plus en avant = plus léger à plat, en forte pente le timon tire vers le haut.",
+  "it": "Posizione dell’asse: più indietro = più peso sull’anca, ma in salita il carrello non ti solleva. Più avanti = più leggero in piano, sul pendio ripido il timone tira verso l’alto.",
+  "rm": "Posiziun da l’axa: pli enavos = dapli pais vi dal calun, ma il char na t’auza betg ensi. Pli enavant = pli lev en la planira, sin ina spunda stippa tira il timun ensi."
  },
  "Lage der Buchsen CAM/DISP 0 und 1 am Pi 5 (Kabelkamm FPC_X0, PI_CAM0_XY, PI_CAM1_XY)": {
   "en": "Position of the CAM/DISP 0 and 1 sockets on the Pi 5 (cable comb FPC_X0, PI_CAM0_XY, PI_CAM1_XY)",
@@ -34521,6 +34731,24 @@
   "it": "Partire",
   "rm": "Partir"
  },
+ "Losgelassen – Motoren aus, die Bremsen halten": {
+  "en": "Let go – motors off, the brakes hold",
+  "fr": "Lâché – moteurs coupés, les freins tiennent",
+  "it": "Lasciato – motori spenti, i freni tengono",
+  "rm": "Laschà ir – motors ora, ils frains tegnan"
+ },
+ "Loslassen / Sturz": {
+  "en": "Let go / fall",
+  "fr": "Lâcher / chute",
+  "it": "Lasciare / caduta",
+  "rm": "Laschar ir / crudada"
+ },
+ "Loslassen / Sturz: die Motoren gehen aus, die Scheibenbremsen halten den Wagen sanft an und halten ihn fest. Das lässt sich nicht abschalten. Der Bug senkt sich dabei auf den Boden.": {
+  "en": "Let go / fall: the motors switch off, the disc brakes stop the trailer gently and hold it. This cannot be switched off. The front lowers onto the ground.",
+  "fr": "Lâcher / chute : les moteurs se coupent, les freins à disque arrêtent le chariot en douceur et le retiennent. Cela ne peut pas être désactivé. L’avant s’abaisse alors jusqu’au sol.",
+  "it": "Lasciare / caduta: i motori si spengono, i freni a disco fermano dolcemente il carrello e lo tengono. Non si può disattivare. La parte anteriore si abbassa a terra.",
+  "rm": "Laschar ir / crudada: ils motors van ora, ils frains da disc ferman il char levamain ed al tegnan. Quai na sa lascha betg deactivar. La part davant sa sbassa sin il terren."
+ },
  "Loslassen = zur Mitte": {
   "en": "Release = back to centre",
   "fr": "Relâcher = retour au centre",
@@ -34644,6 +34872,12 @@
   "fr": "chargement ",
   "it": "caricamento ",
   "rm": "chargiar "
+ },
+ "lädt mit %.0f W": {
+  "en": "charging at %.0f W",
+  "fr": "charge avec %.0f W",
+  "it": "carica con %.0f W",
+  "rm": "chargia cun %.0f W"
  },
  "Lädt … %s von %s MB": {
   "en": "Loading … %s of %s MB",
@@ -35579,6 +35813,12 @@
   "it": "Massa per ruota",
   "rm": "Massa per roda"
  },
+ "Masse je Rad (mit Nabenmotor)": {
+  "en": "Mass per wheel (with hub motor)",
+  "fr": "Masse par roue (avec moteur-moyeu)",
+  "it": "Massa per ruota (con motore nel mozzo)",
+  "rm": "Massa per roda (cun motor en il butschin)"
+ },
  "Masse je Segment": {
   "en": "Mass per segment",
   "fr": "Masse par segment",
@@ -35590,6 +35830,12 @@
   "fr": "Masse tête avec mât",
   "it": "Massa testa con palo",
   "rm": "Massa chau cun pitga"
+ },
+ "Masse von Wanne, Deckel und Rahmen": {
+  "en": "Mass of tub, lid and frame",
+  "fr": "Masse du bac, du couvercle et du châssis",
+  "it": "Massa di vasca, coperchio e telaio",
+  "rm": "Massa da vana, viertgel e rom"
  },
  "Masse «Nachmessen» vor dem Druck prüfen": {
   "en": "check the «measure first» dimensions before printing",
@@ -37233,11 +37479,23 @@
   "it": "Motor HAT sul Pi o su I2C (0x60), motori M1 a sinistra e M2 a destra, avvitare la custodia sul telaio col dado 1/4\". MoveEye mostra da sé il secondo stick.",
   "rm": "Motor HAT sin il Pi u vi da I2C (0x60), motors M1 a sanestra ed M2 a dretga, scrauvar la chascha sin il chassis cun la mutter 1/4\". MoveEye mussa sez il segund stick."
  },
+ "Motoren %.0f N · Scheibenbremsen %.0f N am Boden": {
+  "en": "Motors %.0f N · disc brakes %.0f N at the ground",
+  "fr": "Moteurs %.0f N · freins à disque %.0f N au sol",
+  "it": "Motori %.0f N · freni a disco %.0f N al suolo",
+  "rm": "Motors %.0f N · frains da disc %.0f N al terren"
+ },
  "Motoren und Bremsen": {
   "en": "Motors and brakes",
   "fr": "Moteurs et freins",
   "it": "Motori e freni",
   "rm": "Motors e frains"
+ },
+ "Motoren, Bremsen und Akku": {
+  "en": "Motors, brakes and battery",
+  "fr": "Moteurs, freins et batterie",
+  "it": "Motori, freni e batteria",
+  "rm": "Motors, frains ed accu"
  },
  "Motorrad": {
   "en": "Motorcycle",
@@ -39571,6 +39829,12 @@
   "fr": "Inclinaison coincée",
   "it": "Inclinazione bloccata",
   "rm": "Inclinar stgatschà"
+ },
+ "Neigung %.0f°": {
+  "en": "Tilt %.0f°",
+  "fr": "Inclinaison %.0f°",
+  "it": "Inclinazione %.0f°",
+  "rm": "Inclinaziun %.0f°"
  },
  "Neigung %d°": {
   "en": "Tilt %d°",
@@ -45254,6 +45518,12 @@
   "it": "Gommapiuma per il microfono",
   "rm": "Material da spima per il microfon"
  },
+ "Scheibenbremse je Rad": {
+  "en": "Disc brake per wheel",
+  "fr": "Frein à disque par roue",
+  "it": "Freno a disco per ruota",
+  "rm": "Frain da disc per roda"
+ },
  "Scheinwerfer": {
   "en": "Headlights",
   "fr": "Phares",
@@ -46197,6 +46467,12 @@
   "fr": "Centre de gravité",
   "it": "Baricentro",
   "rm": "Center da gravitad"
+ },
+ "Schwerpunkt %.0f cm über dem Boden, %.0f cm vor der Achse": {
+  "en": "Centre of mass %.0f cm above the ground, %.0f cm in front of the axle",
+  "fr": "Centre de gravité à %.0f cm du sol, %.0f cm devant l’essieu",
+  "it": "Baricentro a %.0f cm dal suolo, %.0f cm davanti all’asse",
+  "rm": "Center da gravitad %.0f cm sur il terren, %.0f cm davant l’axa"
  },
  "Schwerpunkt %.0f cm über dem Boden, %.0f cm vor der Mitte · Trägheit %.2f / %.2f / %.2f kg·m² (rollen / gieren / nicken)": {
   "en": "Centre of mass %.0f cm above the ground, %.0f cm ahead of the middle · inertia %.2f / %.2f / %.2f kg·m² (roll / yaw / pitch)",
@@ -47602,6 +47878,12 @@
   "fr": "Voilà comment MoveEye voit le monde.",
   "it": "Così MoveEye vede il mondo.",
   "rm": "Uschia vesa MoveEye il mund."
+ },
+ "So viel übernehmen die Motoren bergauf und in der Ebene (auch mit «Nächste Gangart» der Steuerung). Bergab bremst der Wagen immer selbst.": {
+  "en": "This is how much the motors take over uphill and on the flat (also with “Next gait” of the controls). Downhill the trailer always brakes by itself.",
+  "fr": "Part que les moteurs prennent en charge en montée et à plat (aussi avec « Allure suivante » des commandes). En descente, le chariot freine toujours lui-même.",
+  "it": "Quanto fanno i motori in salita e in piano (anche con «Andatura successiva» dei comandi). In discesa il carrello frena sempre da solo.",
+  "rm": "Tant surpiglian ils motors ensi ed en la planira (er cun «Proxim pass» dal manischar). Engiu frainescha il char adina sez."
  },
  "so viele wie möglich": {
   "en": "as many as possible",
@@ -52463,6 +52745,12 @@
   "it": "Tornato indietro",
   "rm": "Turnà enavos"
  },
+ "UMGEKIPPT": {
+  "en": "TIPPED OVER",
+  "fr": "RENVERSÉ",
+  "it": "RIBALTATO",
+  "rm": "CUPITGÀ"
+ },
  "Umkehren zum letzten Ort": {
   "en": "Turn back to the last place",
   "fr": "Faire demi-tour au dernier lieu",
@@ -53493,6 +53781,12 @@
   "fr": "Connexions",
   "it": "Connessioni",
   "rm": "Colliaziuns"
+ },
+ "Verbraucht %.2f Wh · zurückgewonnen %.2f Wh": {
+  "en": "Used %.2f Wh · recovered %.2f Wh",
+  "fr": "Consommé %.2f Wh · récupéré %.2f Wh",
+  "it": "Consumati %.2f Wh · recuperati %.2f Wh",
+  "rm": "Duvrà %.2f Wh · regudagnà %.2f Wh"
  },
  "verbunden mit %s": {
   "en": "connected to %s",
@@ -54598,6 +54892,18 @@
   "it": "Uccelli e piccoli animali",
   "rm": "Utschels e pitschens animals"
  },
+ "W / S gehen vor / zurück · Q / E abbiegen · Leertaste Stopp. Klick in die Welt = die Figur geht dorthin.": {
+  "en": "W / S walk forward / back · Q / E turn · space bar stop. Click into the world = the figure walks there.",
+  "fr": "W / S marcher en avant / arrière · Q / E tourner · barre d’espace stop. Clic dans le monde = le personnage y va.",
+  "it": "W / S camminare avanti / indietro · Q / E girare · barra spaziatrice stop. Clic nel mondo = la figura ci va.",
+  "rm": "W / S ir enavant / enavos · Q / E sa volver · tasta da spazi stop. Clic en il mund = la figura va là."
+ },
+ "W / S gehen · Q / E abbiegen · Leertaste Stopp · G Gehen · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen": {
+  "en": "W / S walk · Q / E turn · space bar stop · G walk · 1 – 4 view · R place again · P pause · F hold · K camera picture · I info · H panel · Esc close",
+  "fr": "W / S marcher · Q / E tourner · barre d’espace stop · G marcher · 1 – 4 vue · R replacer · P pause · F maintenir · K image caméra · I info · H panneau · Esc fermer",
+  "it": "W / S camminare · Q / E girare · barra spaziatrice stop · G camminare · 1 – 4 vista · R riposizionare · P pausa · F tenere fermo · K immagine camera · I info · H pannello · Esc chiudere",
+  "rm": "W / S ir · Q / E sa volver · tasta da spazi stop · G ir · 1 – 4 vista · R metter danovamain · P pausa · F tegnair · K maletg da camera · I info · H panel · Esc serrar"
+ },
  "W / S vor / zurück · A / D seitwärts · Q / E drehen · Leertaste Stopp · G Gehen · 1 – 4 Ansicht · R neu aufstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen": {
   "en": "W / S forward / back · A / D sideways · Q / E turn · Space stop · G walk · 1 – 4 view · R set up again · P pause · F hold · K camera picture · I info · H panel · Esc close",
   "fr": "W / S avant / arrière · A / D de côté · Q / E tourner · Espace stop · G marcher · 1 – 4 vue · R remettre en place · P pause · F tenir · K image caméra · I infos · H panneau · Échap fermer",
@@ -54688,6 +54994,12 @@
   "it": "Vigile",
   "rm": "Attent"
  },
+ "Wagen leer %.0f kg, mit Gepäck %.0f kg · in der Ebene %.1f kg an der Deichsel": {
+  "en": "Trailer empty %.0f kg, with luggage %.0f kg · on the flat %.1f kg on the drawbar",
+  "fr": "Chariot vide %.0f kg, avec bagages %.0f kg · à plat %.1f kg sur le timon",
+  "it": "Carrello vuoto %.0f kg, con bagaglio %.0f kg · in piano %.1f kg sul timone",
+  "rm": "Char vid %.0f kg, cun bagascha %.0f kg · en la planira %.1f kg vi dal timun"
+ },
  "Wahrheit: sichtbar für die Kopfkamera": {
   "en": "Truth: visible to the head camera",
   "fr": "Vérité : visible pour la caméra de la tête",
@@ -54765,6 +55077,18 @@
   "fr": "Bâtons de marche",
   "it": "Bastoncini",
   "rm": "Bastuns da viandar"
+ },
+ "Wanderwagen": {
+  "en": "Hiking trailer",
+  "fr": "Chariot de randonnée",
+  "it": "Carrello da escursione",
+  "rm": "Char da viandar"
+ },
+ "Wanderwagen: zwei Räder mit Nabenmotoren, eine lange Deichsel und eine Figur, die ihn zieht. Du steuerst die Figur, der Wagen folgt und hilft von selbst.": {
+  "en": "Hiking trailer: two wheels with hub motors, a long drawbar and a figure that pulls it. You steer the figure, the trailer follows and helps by itself.",
+  "fr": "Chariot de randonnée : deux roues à moteur-moyeu, un long timon et un personnage qui le tire. Tu diriges le personnage, le chariot suit et aide de lui-même.",
+  "it": "Carrello da escursione: due ruote con motore nel mozzo, un lungo timone e una figura che lo tira. Tu guidi la figura, il carrello segue e aiuta da solo.",
+  "rm": "Char da viandar: duas rodas cun motors en il butschin, in lung timun ed ina figura che al tira. Ti manischas la figura, il char suonda e gida da sez."
  },
  "Warm bis unter den Gefrierpunkt. Gross und schwer.": {
   "en": "Warm below freezing. Big and heavy.",
@@ -55393,6 +55717,12 @@
   "fr": "Chemin",
   "it": "Sentiero",
   "rm": "Senda"
+ },
+ "Weg %.0f m · hinauf %.1f m · hinunter %.1f m": {
+  "en": "Way %.0f m · up %.1f m · down %.1f m",
+  "fr": "Trajet %.0f m · montée %.1f m · descente %.1f m",
+  "it": "Percorso %.0f m · salita %.1f m · discesa %.1f m",
+  "rm": "Via %.0f m · ensi %.1f m · engiu %.1f m"
  },
  "Weg (2 Klicks)": {
   "en": "Path (2 clicks)",
@@ -56560,6 +56890,12 @@
   "fr": "Comme «Contre MoveEye», mais c’est toujours le simulateur qui estime qui est vu – même quand MoveEye est connecté.",
   "it": "Come «Contro MoveEye», ma è sempre il simulatore a stimare chi viene visto – anche quando MoveEye è collegato.",
   "rm": "Sco «Cunter MoveEye», ma adina stimescha il simulatur, tgi che vegn vis – er sche MoveEye è collià."
+ },
+ "Wieder ankuppeln": {
+  "en": "Attach again",
+  "fr": "Raccrocher",
+  "it": "Riagganciare",
+  "rm": "Fixar puspè"
  },
  "Wieder gross": {
   "en": "Large again",
@@ -58549,6 +58885,12 @@
   "it": "Percorso casuale intorno a MoveEye",
   "rm": "Ruta casuala enturn MoveEye"
  },
+ "Zug %.0f N (%.1f kg)": {
+  "en": "Pull %.0f N (%.1f kg)",
+  "fr": "Traction %.0f N (%.1f kg)",
+  "it": "Trazione %.0f N (%.1f kg)",
+  "rm": "Tratga %.0f N (%.1f kg)"
+ },
  "Zugeschaut": {
   "en": "Watched",
   "fr": "Regardé",
@@ -59184,6 +59526,12 @@
   "fr": "Scène intermédiaire au début de chaque chapitre (court vol de caméra)",
   "it": "Scena intermedia all'inizio di ogni capitolo (breve volo della telecamera)",
   "rm": "Scena intermediara a l'entschatta da mintga chapitel (curt sgol da la camera)"
+ },
+ "Zähler auf null": {
+  "en": "Reset counters",
+  "fr": "Remettre les compteurs à zéro",
+  "it": "Azzerare i contatori",
+  "rm": "Metter ils dumbraders sin nulla"
  },
  "Zählt in der Rangliste des Abends (Spiel-Karte). Nur zwischen 4 und 25 m vom Gerät gibt es Punkte.": {
   "en": "Counts in the ranking of the evening (game card). Points only between 4 and 25 m from the device.",
