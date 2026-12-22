@@ -532,6 +532,7 @@ def main():
             for fn in os.listdir(a.ki_ordner):
                 shutil.copy(os.path.join(a.ki_ordner, fn), os.path.join(cfg, "models", fn))
         if ki_plan:
+            os.makedirs(os.path.join(cfg, "models"), exist_ok=True)
             for fn in ("moveeye_model.onnx", "moveeye_model.json"):
                 shutil.copy(os.path.join(a.ki_neu, fn), os.path.join(cfg, "models", fn))
         menv = dict(env, HOME=os.path.join(tmp, "mw_home"))
