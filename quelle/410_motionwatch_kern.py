@@ -1,10 +1,22 @@
 #@ MoveEye – Teil 410: KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: MotionWatch (run, _run_loop, handle_recording, foreground, classify)
+#@ Einstieg: MotionWatch (run, _run_loop, handle_recording, foreground, classify), alarm_note() + ALARM_NOTE_HOOKS (Beobachter der Alarm-Entscheide, 5.23.0)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: pruefstand/pruefstand.py (Prüfstand, Actions «Prüfstand»), werkzeuge/bildstrom_test.py, werkzeuge/almanach_test.py, lowlight_selftest
 #@ Entscheide: Prüfstand vor und nach Änderungen an der Erkennung (CLAUDE.md «Prüfstand»)
+ALARM_NOTE_HOOKS = []   # fn(kind, **what) after every alarm decision - only watches (Schutz › «Warum kein Alarm?», 639zzzzzzzzzzzzzzw); list, no wrapper
+
+
+def alarm_note(kind, **what):
+    """tells the watchers what was decided (kind person / warm / noise). Never raises, never changes the decision."""
+    for h_ in ALARM_NOTE_HOOKS:
+        try:
+            h_(kind, **what)
+        except Exception as _qe:
+            log_quiet("alarm.note", _qe)
+
+
 class MotionWatch:
     def __init__(self):
         self.cap = None                    # the video source (CvSource / PiCamSource), opened in a background thread
@@ -574,6 +586,7 @@ class MotionWatch:
     def handle_recording(self, frame, persons):
         now = time.time()
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")          # video and snapshot of one event share the same name
+        seen_ = persons                                   # what the detection found (for «Warum kein Alarm?», alarm_note below)
         quiet = bool(CFG.get("kopf_transport")) and bool(CFG["armed"])   # 639zzzt transport mode: film as armed, but no alarm
         if not is_armed() and not quiet:
             persons = []                                  # disarmed: no snapshots, no notifications, no new recordings
@@ -605,6 +618,8 @@ class MotionWatch:
                     log_quiet("rec.alarm_track_begin", _qe)
                 push_alert("person", "person", count=len(persons), source=STATE["source_label"])
                 siren_alarm("person")
+        if seen_:
+            alarm_note("person", w=self, seen=seen_, kept=persons, new=new_person, quiet=quiet, now=now)
         man_rec = now < QUICK["rec_until"]
         want = man_rec or CFG["record"] and ((self.last_person_time > 0 and (now - self.last_person_time) < CFG["record_tail"])
                                   or (CFG["thermal_alarm"] and is_armed() and now - self.last_warm < CFG["record_tail"])
@@ -1170,7 +1185,9 @@ class MotionWatch:
                         self.warm_alerted = True
                         push_alert("warm", "warm", count=len(warm_boxes), source=STATE["source_label"])
                         siren_alarm("warm")
-                        if self.notifier.prealarm(frame, "warm"):
+                        sent_ = self.notifier.prealarm(frame, "warm")
+                        alarm_note("warm", w=self, sent=sent_, now=t0)
+                        if sent_:
                             log_event("person", "Thermal alarm: warm body in the zone - push message sent")
                         else:
                             log_event("person", "Thermal alarm: warm body in the zone" + ("" if is_armed() else " (disarmed - no alarm)"))

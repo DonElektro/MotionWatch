@@ -2347,6 +2347,7 @@ class App:
             mg.columnconfigure(0, weight=1); mg.columnconfigure(1, weight=1)
             if "wandern_tk_dialog" in globals():                                    # 639zzzzzzw: start / end a tour, marks
                 ttk.Button(sbody, text="🥾 " + tr("Tour …"), command=lambda: wandern_tk_dialog(self)).pack(fill="x", pady=(8, 0))
+            ttk.Button(sbody, text="❓ " + tr("Why no alarm?"), command=lambda: warum_tk_open(self)).pack(fill="x", pady=(8, 0))   # 639zzzzzzzzzzzzzzw
             ttk.Button(sbody, text="☾ " + tr("Guard tonight"), command=self._night).pack(fill="x", pady=(8, 0))
             ttk.Button(sbody, text="📍 " + tr("Set up the place"), command=self._place).pack(fill="x", pady=(6, 0))     # 2.98.30 (317, 582)
             # 5.18.0 (owner 21.12.2026): no «Gehtest» here any more - it is in Erkennung (below), like the web page (Einst. › Erkennung)

@@ -773,6 +773,7 @@ def alarm_gate(w, frame, persons, now):
             pub += 1; where = where or zr["name"]; continue
         near = near or at_tent
         keep.append(b)
+    PLACE_GATE["last"] = (now, pub, len(keep))              # for «Warum kein Alarm?» (only noted)
     if pub and now - PLACE_GATE["pub_t"] > 300:
         PLACE_GATE["pub_t"] = now
         log_event("person", f"Person in «{where}» - only reported (zone «only report»)")

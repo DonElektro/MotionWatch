@@ -664,10 +664,11 @@ class AudioMonitor:
     def _alarm(self, lvl):
         txt = f"Noise: {lvl:.0f} dB (background {self.bg:.0f} dB)"
         if not is_armed():
-            log_event("person", txt + " (disarmed - no alarm)"); return
+            log_event("person", txt + " (disarmed - no alarm)"); alarm_note("noise", w=WATCH_REF["w"], sent=False, now=time.time()); return
         w = WATCH_REF["w"]
         push_alert("noise", "noise", db=round(lvl), source=STATE["source_label"])
         sent = w is not None and w.notifier.prealarm(w.frame_out, "noise")
+        alarm_note("noise", w=w, sent=sent, now=time.time())
         log_event("person", "Noise alarm: " + txt + (" - push message sent" if sent else ""))
         siren_alarm("noise")
 
