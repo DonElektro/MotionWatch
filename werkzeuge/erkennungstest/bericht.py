@@ -176,7 +176,7 @@ def protokoll(R, meta=None):
 def absturz_zeilen(meta):
     """Neustarts während des Laufs: welches Programm, bei welchem Fall, mit welchem KI-Modell"""
     ab = (meta or {}).get("abstuerze") or []
-    out = []
+    out = ["SUMME|speicher -> " + meta["speicher"]] if (meta or {}).get("speicher") else []
     if ab:
         out.append("SUMME|abstuerze -> %d (Simulator %d MoveEye %d; Modell alt %d neu %d)" % (
             len(ab), sum(1 for x in ab if "Simulator" in x.get("programme", [])), sum(1 for x in ab if "MoveEye" in x.get("programme", [])),
