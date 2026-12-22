@@ -55,7 +55,7 @@ def log_purge():
     try:
         for f in os.listdir(log_dir()):
             if LOG_NAME_RE.match(f) and f[12:22] < limit:
-                os.remove(os.path.join(log_dir(), f)); n += 1
+                n += cleanup_rm(os.path.join(log_dir(), f), "log.purge")
     except OSError:
         pass
     return n

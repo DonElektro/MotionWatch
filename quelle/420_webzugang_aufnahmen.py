@@ -496,26 +496,34 @@ class LoopRecorder:
             days = sorted(os.listdir(base))
         except OSError:
             return
+        stuck = set()                                             # 5.23.0: skipped, the other pieces are deleted (067)
+
+        def old(p):
+            try:
+                return now - os.path.getmtime(p) > keep
+            except OSError:
+                return False
         for d in days:
             dp = os.path.join(base, d)
             try:
                 for n in os.listdir(dp):
                     p = os.path.join(dp, n)
-                    if f"loop/{d}/{n}" != self.cur and now - os.path.getmtime(p) > keep:
-                        os.remove(p)
+                    if f"loop/{d}/{n}" != self.cur and old(p) and not cleanup_rm(p, "rec.loop_old"):
+                        stuck.add(p)
                 if not os.listdir(dp) and not self.cur.startswith(f"loop/{d}/"):
                     os.rmdir(dp)
             except OSError as _qe:
                 log_quiet("rec.loop_clean", _qe, gone_ok=True)
         try:                                                      # memory almost full: the oldest pieces go first
-            while shutil.disk_usage(base).free < 1024 ** 3:
-                files = sorted(glob.glob(os.path.join(base, "*", "*.mp4")))
-                files = [f for f in files if not f.endswith(self.cur.split("/", 1)[-1])]
-                if not files:
-                    break
-                os.remove(files[0])
+            files = sorted(glob.glob(os.path.join(base, "*", "*.mp4")))
+            files = [f for f in files if f not in stuck and not f.endswith(self.cur.split("/", 1)[-1])]
+            while files and shutil.disk_usage(base).free < 1024 ** 3:
+                p = files.pop(0)
+                if not cleanup_rm(p, "rec.loop_full"):
+                    stuck.add(p)
         except OSError as _qe:
             log_quiet("rec.loop_space", _qe, gone_ok=True)
+        cleanup_report("continuous recording", len(stuck))
 
 
 LOOPREC = None

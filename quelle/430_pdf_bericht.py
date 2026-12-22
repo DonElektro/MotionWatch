@@ -560,7 +560,7 @@ def rec_clean_tmp():
         for f in os.listdir(tdir):
             p = os.path.join(tdir, f)
             if time.time() - os.path.getmtime(p) > 3600:
-                os.remove(p)
+                cleanup_rm(p, "storage.rec_tmp")
     except OSError:
         pass
 

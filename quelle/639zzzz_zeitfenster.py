@@ -420,13 +420,13 @@ def zf_thin(now=None, cap_gb=None):
         total -= keep.pop(0)[5]
     kept = {it[3] for it in keep}
     gone = [it for it in items if it[3] not in kept]
+    stuck = [it for it in gone if not cleanup_rm(os.path.join(zf_dir(), it[3]), "storage.stills")]
+    if stuck:                                             # 5.23.0: stay in the list (before: forgotten, the file stayed for good)
+        cleanup_report("window to the past", len(stuck))
+        keep = sorted(keep + stuck, key=lambda it: it[0]); total += sum(it[5] for it in stuck)
+        kept |= {it[3] for it in stuck}; gone = [it for it in gone if it[3] not in kept]
     if not gone:
         return 0, total
-    for it in gone:
-        try:
-            os.remove(os.path.join(zf_dir(), it[3]))
-        except OSError:
-            pass
     with ZF["lock"]:
         days = {}
         for it in keep:

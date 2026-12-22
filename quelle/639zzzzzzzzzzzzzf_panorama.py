@@ -1526,12 +1526,11 @@ def pnr_tl_cleanup():
         return
     total = sum(sz for _n, sz in allf)
     mine = sorted((n[4:], n, sz) for n, sz in allf if PNR_TL_RE.match(n))
+    stuck = 0
     while total > limit and len(mine) > 2:
-        _k, n, sz = mine.pop(0)
-        try:
-            os.remove(os.path.join(tl_dir(), n)); total -= sz
-        except OSError:
-            break
+        _k, n, sz = mine.pop(0); total -= sz
+        stuck += not cleanup_rm(os.path.join(tl_dir(), n), "storage.timelapse_pano")
+    cleanup_report("timelapse panorama", stuck)
 
 
 def pnr_tl_days(now):

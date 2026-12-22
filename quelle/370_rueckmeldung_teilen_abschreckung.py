@@ -83,7 +83,7 @@ def _fb_shots_tidy(box):
     try:
         for fn in os.listdir(_fb_shot_dir()):
             if fn[:-4] not in keep:
-                os.remove(os.path.join(_fb_shot_dir(), fn))
+                cleanup_rm(os.path.join(_fb_shot_dir(), fn), "feedback.shots")
     except OSError:
         pass
 

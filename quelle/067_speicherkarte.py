@@ -73,6 +73,52 @@ def _sd_sectors(base):
         return None
 
 
+# 5.23.0 (Besitzer 22.12.2026): making room - a file that cannot be deleted is skipped, the others go, and it is told:
+# in the log (per area once a day or when it gets more), as a push at most once a day for everything together
+CLEANUP = {"areas": {}, "push_t": None}
+
+
+def cleanup_rm(path, where):
+    """delete one file; True when it is gone (also when it was gone already), False: skip it and go on with the next one"""
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        pass                                             # quiet: already gone
+    except OSError as _qe:
+        log_quiet(where, _qe)
+        return False
+    return True
+
+
+def cleanup_report(area, n):
+    """n old files of this area («recordings», «timelapse» …) could not be deleted while making room (0 = nothing to tell)"""
+    if not n:
+        return
+    now = time.time(); old = CLEANUP["areas"].get(area) or (0, 0.0)
+    if n > old[0] or now - old[1] >= 86400:
+        CLEANUP["areas"][area] = (n, now)
+        log_event("rec", f"Cleanup ({area}): {n} old file(s) could NOT be deleted - skipped, the others are deleted")
+    p = os.path.join(DATA_DIR, "cleanup_push.json")
+    if CLEANUP["push_t"] is None:                        # also after a restart only one push a day
+        try:
+            with open(p) as f:
+                CLEANUP["push_t"] = float(json.load(f)["t"])
+        except (OSError, ValueError, TypeError, KeyError) as _qe:
+            CLEANUP["push_t"] = 0.0; log_quiet("storage.cleanup_push_load", _qe, gone_ok=True)
+    w = WATCH_REF.get("w")
+    if w is None or 0 <= now - CLEANUP["push_t"] < 86400:
+        return
+    try:
+        if not w.notifier.info(trf("{n} old file(s) could not be deleted while making room. MoveEye goes on with the others - please check the drive, it can fill up.", n=n),
+                               title="{name}: " + tr("Storage")):
+            return                                       # push is off / not set up
+        CLEANUP["push_t"] = now
+        with open(p, "w") as f:
+            json.dump({"t": now}, f)
+    except Exception as _qe:
+        log_quiet("push.cleanup", _qe)
+
+
 def _sd_mounts():
     """(root is an overlay, root is read-only although it should not be)"""
     ov = ro = False

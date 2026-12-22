@@ -113,25 +113,26 @@ class MotionWatch:
         total = sum(g[1] for g in items)
         removable = [g for g in items if not _read_sidecar(g[2] + ".json").get("fav")]
         limit = rec_limit_gb() * 1024 ** 3                          # 4.18.1: at most half of the drive
-        removed = 0
+        removed = stuck = held = 0
 
         def card_full():
             try:
                 return shutil.disk_usage(CFG["record_dir"]).free < 400 * 1024 ** 2      # keep 400 MB free for the system
             except OSError:
                 return False
-        while (total > limit or card_full()) and removable and len(items) - removed > 1:
+        while (total > limit or card_full()) and removable and len(items) - removed - stuck > 1:
             _mt, size, stem, fs = removable.pop(0)
             if any(os.path.basename(f) in LIVE_RECS or os.path.basename(f) == self.rec_name for f in fs):
                 continue                                          # never delete what is being recorded right now
-            try:
-                for f in fs:
-                    os.remove(f)
-            except OSError:
-                break
+            # the video first: when it cannot be deleted, its picture and info file stay too. 5.23.0: such a recording is skipped
+            # (before, the cleaning ended there every time) and not counted, so that the others are not all deleted for it
+            if not all(cleanup_rm(f, "rec.cleanup") for f in sorted(fs, key=lambda f: not f.lower().endswith(".mp4"))):
+                total -= size; held += size; stuck += 1
+                continue
             rec_purge_extras(stem)
             total -= size; removed += 1
-        STATE["rec_dir_mb"] = int(total / 1024 ** 2)
+        STATE["rec_dir_mb"] = int((total + held) / 1024 ** 2)
+        cleanup_report("recordings", stuck)
         if removed:
             log_event("rec", f"Cleanup: {removed} old recording(s) deleted, folder now {STATE['rec_dir_mb']} MB")
 

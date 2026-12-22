@@ -628,7 +628,7 @@ def climate_log(env):
         cut = (datetime.now() - timedelta(days=keep)).strftime("%Y-%m-%d")
         for p_ in glob.glob(os.path.join(climate_dir(), "*.json")):
             if os.path.basename(p_)[:10] < cut:
-                os.remove(p_)
+                cleanup_rm(p_, "climate.prune")
     except OSError as _qe:
         log_quiet("climate.save", _qe)
 

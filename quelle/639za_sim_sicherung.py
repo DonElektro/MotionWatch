@@ -82,7 +82,7 @@ def _simsich_prune():
     try:
         for n in os.listdir(simsich_dir()):
             if _SIMSICH_RE.match(n) and n not in keep:
-                os.remove(os.path.join(simsich_dir(), n))
+                cleanup_rm(os.path.join(simsich_dir(), n), "sim.backup_prune")
     except OSError:
         pass
 
