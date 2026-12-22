@@ -503,7 +503,7 @@ func _horizon2(lk: Array, wl: float) -> ImageTexture:
 				var col := Color(0.4, 0.46, 0.22)                    # Alpwiese
 				var sl: float = bt.slope_deg(q.x, q.y, 4.0)
 				if fk > 0.3:
-					col = Color(0.1, 0.16, 0.1)                       # Fichtenwald
+					col = Color(0.17, 0.25, 0.15)                     # Fichtenwald (im Spiegel dunkel, aber nie schwarz)
 				elif sl > 36.0:
 					col = Color(0.62, 0.61, 0.58)                     # heller Kalk
 				elif h > 900.0:

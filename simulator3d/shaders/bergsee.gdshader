@@ -131,13 +131,17 @@ void fragment() {
 		vec4 hz2 = texture(horizon2, vec2(az2 / 6.2831853 + 0.5, clamp(el2, 0.01, 0.99)));
 		float land2 = hz2.a * step(el2, 0.99);
 		vec3 licht = sky_hor * 0.55 + sky_top * 0.25 + sonne_licht * 0.55;           // Tageslicht auf dem Land gegenüber
-		vec3 fern = pow(hz2.rgb, vec3(2.2)) * licht;
+		vec3 fern = pow(hz2.rgb, vec3(1.5)) * licht;           // (2.2 machte den Waldrand im Spiegel schwarz)
+		fern = mix(fern, sky_hor * 0.75, 0.12 + 0.25 * (1.0 - fern_k));   // weit draussen: Luft und gemittelte Wellen
 		F = clamp(0.02 + 0.98 * pow(1.0 - mix(cosv, cosw, 0.5), 5.0), 0.0, 1.0);   // (halbe Wellenstärke: keine Flecken im Spiegel)
 		// das Wasser selbst: klar und grünblau, im Tiefen dunkel; es nimmt das Licht des Himmels an (nicht giftgrün, nicht schwarz)
 		vec3 tief = mix(vec3(0.015, 0.075, 0.095), vec3(0.04, 0.19, 0.2), smoothstep(0.3, 0.9, e));    // Bergsee: blaugrün
 		tief = mix(tief, vec3(0.08, 0.22, 0.21), spring * 0.5);
 		float bg = dot(bed, vec3(0.33));
-		vec3 grund = mix(bed, vec3(bg), 0.4) * vec3(0.8, 0.92, 0.86);                 // Steine am Grund, leicht türkis getönt
+		float g1 = texture(noise_tex, lpos.xz * 0.83).r;                              // feiner Kies (keine grossen Tarn-Flecken)
+		float g2 = texture(noise_tex, lpos.xz * 2.9 + vec2(0.3)).r;
+		vec3 kies = mix(vec3(0.2, 0.2, 0.165), vec3(0.37, 0.36, 0.3), smoothstep(0.38, 0.68, g1)) * (0.82 + 0.36 * g2);
+		vec3 grund = mix(kies, vec3(bg), 0.2) * vec3(0.8, 0.92, 0.86);                // Grund, leicht türkis getönt
 		float klar = smoothstep(0.86, 0.995, e);                                      // ganz am Ufer: durchsichtig bis zum Grund
 		vec3 wasser = mix(tief, grund, clamp(see * 0.8 + klar * 0.6, 0.0, 0.96));
 		F *= 1.0 - 0.6 * klar;

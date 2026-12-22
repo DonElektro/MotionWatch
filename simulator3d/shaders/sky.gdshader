@@ -224,11 +224,11 @@ vec4 wolken_flach(vec3 d, float cov) {
 	float ts = exp(-d2 * 1.7 - de * 0.35);
 	// von unten gesehen: der dicke Kern ist die graue Unterseite, die dünnen Ränder leuchten; die Farbe der tiefen Sonne sitzt
 	// im Kern (Unterseite), die Ränder und alles Dünne nehmen das Licht des Himmels an (entsättigt, nicht «aufgeklebt»)
-	float kern = smoothstep(0.25, 0.95, de);
+	float kern = smoothstep(0.15, 0.9, (m - thr + 0.1) * 3.2 - 0.35);     // (aus der glatten Karte: keine Flecken in der Wolke)
 	float sg = dot(sonne_licht, vec3(0.3, 0.5, 0.2));
 	vec3 sl2 = mix(mix(sonne_licht, vec3(sg), 0.45), sonne_licht, kern);
 	vec3 amb = mix(boden_licht, himmel_licht, 0.45) * (0.55 + 0.3 * (1.0 - de));
-	vec3 Li = (sl2 * (ts * ph + 0.14) * (1.0 - 0.42 * kern) + amb * (1.0 - 0.25 * kern)) * (0.84 + 0.3 * n * n2);
+	vec3 Li = (sl2 * (ts * ph + 0.14) * (1.0 - 0.42 * kern) + amb * (1.0 - 0.25 * kern)) * (0.93 + 0.12 * n);
 	float al = 1.0 - exp(-de * 2.6);                        // weicher Rand
 	float far = exp(-t0 * 0.00006) * smoothstep(0.02, 0.08, d.y);
 	return vec4(Li * al * far, 1.0 - al * far);
