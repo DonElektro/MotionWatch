@@ -9,17 +9,19 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform vec3 tint = vec3(0.47, 0.42, 0.335);
 uniform float snow_amount = 0.0;
 uniform float wet = 0.0;
+uniform float lokal = 0.0;            // 1: the pattern goes with the stone (kit_k7_kulissen.gd: stones that can be moved)
 
 varying vec3 wp;
 varying vec3 wn;
+
 
 float no3(vec3 p, vec3 w) {          // noise from three sides
 	return texture(noise_tex, p.zy).r * w.x + texture(noise_tex, p.xz).r * w.y + texture(noise_tex, p.xy).r * w.z;
 }
 
 void vertex() {
-	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	wp = mix((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz, VERTEX * 1.35, lokal);
+	wn = normalize(mix((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz, NORMAL, lokal));
 }
 
 void fragment() {
@@ -78,6 +80,9 @@ void fragment() {
 	col = mix(col, vec3(0.9, 0.92, 0.95), snow_amount * smoothstep(0.4, 0.8, n.y));
 	dk += (vec3(pol, hal, no3(wp * 5.1 + 0.8, w)) - 0.5) * 1.5 * moos * nah;
 	vec3 nw = normalize(n + dk * (1.25 - 0.6 * moos) + vec3(0.0, 0.12, 0.0));
+	if (lokal > 0.5) {
+		nw = (MODEL_MATRIX * vec4(nw, 0.0)).xyz;
+	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	ALBEDO = clamp(col, 0.0, 0.62) * (1.0 - 0.3 * wet);
 	ROUGHNESS = mix(0.93, 0.38, max(nass * 0.8, wet));
