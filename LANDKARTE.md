@@ -575,7 +575,7 @@ Prüfstand – die letzten Push-Nachrichten für den 3D-Simulator (er zählt ech
 - genutzt von: 1 Teilen
 - Themen (CI): programm, push
 
-### `070_hardware_servos_licht.py` · 492 Zeilen
+### `070_hardware_servos_licht.py` · 493 Zeilen
 Servos, PCA9685, Mover, Licht, Disco-Licht.
 - Einstieg (Kopf): PCA9685, MoverControl, light_set(), lights_tick(), light_alarm()
 - Entscheide (Kopf): Licht weiss / IR als Prozent (PWM) auf PCA9685 Kanal 2 / 3 (Besitzer 21.11.2026)

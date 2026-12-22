@@ -317,8 +317,9 @@ class MoverControl:
             tv = MOVER["v"] if fresh and MOVER["avail"] else 0.0
             tw = MOVER["w"] if fresh and MOVER["avail"] else 0.0
             sp = float(CFG["mover_speed"]) / 100.0; tu = float(CFG["mover_turn"]) / 100.0
-            if MOVER.get("by") == "follow":                       # «🎒 Folge mir» has its own top speed (fm_vmax, m/s) - v / w are the tracks
-                sp = tu = 1.0
+            if MOVER.get("by") == "follow" and sim:               # «🎒 Folge mir» has its own top speed (fm_vmax, m/s) - v / w are the tracks:
+                sp = tu = 1.0                                     # shares of the speed the SIMULATOR reports. Only in the simulation (Prüfung R1,
+                                                                  # 22.12.2026): real motors never go round mover_speed / mover_turn
             tl, trr = tv * sp + tw * tu, tv * sp - tw * tu
             m = max(1.0, abs(tl), abs(trr)); tl /= m; trr /= m
             ramp = float(CFG["mover_ramp"])

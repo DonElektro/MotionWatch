@@ -304,7 +304,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "c104aaa6a89dfb55358a0fac920a376cbfdb7dfefeb4b291689a428a88ec55da"
+ZD_SHA256 = "4786ed488d4c7fe837ff0c4a3e5f4d2dfad1a77c5ccb3175898a35c73fcd9537"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -6881,8 +6881,9 @@ class MoverControl:
 			tv=MOVER["v"]if fresh and MOVER["avail"]else 0.0
 			tw=MOVER["w"]if fresh and MOVER["avail"]else 0.0
 			sp=float(CFG["mover_speed"])/100.0;tu=float(CFG["mover_turn"])/100.0
-			if MOVER.get("by")=="follow":
+			if MOVER.get("by")=="follow"and sim:
 				sp=tu=1.0
+
 			tl,trr=tv*sp+tw*tu,tv*sp-tw*tu
 			m=max(1.0,abs(tl),abs(trr));tl/=m;trr/=m
 			ramp=float(CFG["mover_ramp"])
