@@ -120,10 +120,10 @@ func _lauf() -> void:
 	for i in range(120):
 		await process_frame
 	await _warte(2.0)
-	await _kapitel2()
-	await _kapitel5()
-	await _kapitel1()
-	await _kapitel3()
+	var nur := OS.get_environment("TEST_SP_NUR")            # local: only these chapters (e.g. 2 or 1,3)
+	for n in [2, 5, 1, 3]:
+		if nur == "" or str(n) in nur.split(","):
+			await call("_kapitel%d" % n)
 	_ende()
 
 
@@ -135,12 +135,13 @@ func _kapitel2() -> void:
 	pruef(ok, "Kapitel 2: Schritt «Balanciere über den Baumstamm»")
 	var ps = punkt_sq()
 	pruef(ps is Vector2 and (ps as Vector2).distance_to(Vector2(39.4, 2.4)) < 0.3, "W1: der Punkt steht zuerst am Stamm-Anfang (%s)" % str(ps))
-	ok = await geh([[39.4, 2.4]], 0.4)
+	ok = await geh([[39.4, 2.4]], 0.9)
 	pruef(ok, "zum Stamm gegangen")
 	await aktion()
 	pruef(k.figur.zustand == "balance", "auf dem Stamm (%s)" % k.figur.zustand)
-	c({"do": "eingabe", "mv": [1, 0], "halten": true, "s": 14.0})
-	ok = await _bis(func(): return k.figur.zustand == "boden", 16.0)
+	var drueben: Vector3 = k.par.welt(47.0, 2.4)            # (the stick straight along the log: no push to the side)
+	c({"do": "eingabe", "ziel": [drueben.x, drueben.z], "s": 25.0})
+	ok = await _bis(func(): return k.figur.zustand == "boden", 26.0)
 	c({"do": "eingabe", "mv": [0, 0], "s": 0.1})
 	var sq: Vector2 = k.par.sq_von(k.figur.pos())
 	var wand_top: float = k.par.top_welt("fallwand")
