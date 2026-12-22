@@ -232,7 +232,7 @@ def lauf(datei):
     for v_ in ("A", "B"):
         for rob, n in ((False, 6), (True, 7)):
             hk = ns["sb_page_html"](v_, lambda s_, k_: "x.webp", m_, [1, 2, 3, 4], rob)
-            ok(hk.count('class="tile t-') == n and ('href="Sim/?roboter=1"' in hk) == rob and 'class="tiles n%d v-t"' % n in hk,
+            ok(hk.count('class="tile t-') == n and ('href="Sim/?roboter=1"' in hk) == rob and 'class="tiles n%d mp%s v-t"' % (n, " mr" if rob else "") in hk,
                "%s %s Kachel «🤖 Roboter-Labor»: %d Kacheln" % (v_, "mit" if rob else "ohne", n))
     sv = dict(ns["SIM3D_WEB"])
     ns["SIM3D_WEB"].update(version="3.78.0", size=1, sha256="0" * 64)
@@ -323,13 +323,15 @@ def browser(datei, bilder, fotos):
     cfg = os.path.join(tmp, "mw"); os.makedirs(cfg)
     st = {"source": "demo", "sim_on": False, "sim_url": "http://127.0.0.1:9", "sim_auto": False, "sim_autostart": False, "sim_autostart_v2": False,
           "sim_autoupd": False, "update_url": "", "lang": "de", "desktop_notice": False, "setup_done": True, "https_extra": False, "news_popup": False,
-          "theme": "dark", "detection_on": False, "hp_start_on": True}
+          "theme": "dark", "detection_on": False, "hp_start_on": True}      # hp_spiele_on: ab Werk mit der Startseite
     json.dump({"cfg": st}, open(os.path.join(cfg, "motionwatch_settings.json"), "w"))
     with socket.socket() as sk:
         sk.bind(("127.0.0.1", 0)); port = sk.getsockname()[1]
     env = dict(os.environ, MOTIONWATCH_HOME=os.path.join(tmp, "home"), NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
     for k in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"):
         env[k] = "http://127.0.0.1:9"
+    # als wären die Spiele schon hochgeladen (Kachel «Spielecke», 22.12.2026)
+    json.dump({"sp_ok": "test"}, open(os.path.join(cfg, "homepage.json"), "w"))
     logf = open(os.path.join(tmp, "log.txt"), "w")
     p = subprocess.Popen([sys.executable, datei, "--headless", "--demo", "--port", str(port), "--bind", "127.0.0.1", "--config", cfg, "--web-password", ADMIN_PW],
                          stdout=logf, stderr=subprocess.STDOUT, cwd=tmp, env=env)
