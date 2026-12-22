@@ -8,7 +8,10 @@ extends RefCounted
 ##   - Ausgeblendete Teile bleiben auf Ebene 1: licht.gd erkennt das Zelt an seinem PrismMesh, die Fenster am Leucht-Material.
 ##   - fein(m) = 1 ab «mittel», 0 in Lite / «einfach»: gleiche Formen mit weniger Ecken (weniger Zeichenaufrufe als vorher).
 ##   - Prüfstand (--quality, Flora.stufe «alt») und MW_CAMPING=alt: alles wie vorher (vergleichbare Bilder).
-## Paket 2 (andere Szenen, Wohnwagen der Nachbarn) = an() erweitern und bib_objekte.gd _k_caravan.
+## Paket 2 (Freigabe 22.12.2026 18:21): Wohnwagen mit Türsensor, Velo, Fahne und Wäscheleine neu in ALLEN Szenen (an()); Zelt, Tisch,
+## Kühlboxen, Grill, Boden und Berge nur auf dem Camping-Platz (an_platz()). Die Wohnwagen der Nachbarn (bib_objekte.gd add(),
+## szenenplus.gd) kommen aus nachbar(): eigene Länge, Farbe, Streifen und Markise wie bisher; alle Wagen eines 48-m-Felds
+## teilen sich die Netze (kein Zeichenaufruf pro Wagen). Der verlassene Wohnwagen (old_caravan) bleibt ein Wrack wie vorher.
 
 const Netz = preload("res://scripts/schoen_netz.gd")
 const Flora = preload("res://scripts/flora.gd")
@@ -21,8 +24,12 @@ const GUMMI := Color(0.07, 0.07, 0.075)
 const ALU := Color(0.68, 0.7, 0.72)
 
 
+static func an_platz(m) -> bool:
+	return an(m) and str(m.scene) == "camping"
+
+
 static func an(m) -> bool:
-	return m != null and str(m.scene) == "camping" and OS.get_environment("MW_CAMPING") != "alt" and Flora.stufe(m) != "alt"
+	return m != null and OS.get_environment("MW_CAMPING") != "alt" and Flora.stufe(m) != "alt"
 
 
 static func fein(m) -> int:
@@ -186,6 +193,72 @@ static func _tuer(m, f: int) -> void:
 		b.platte("matt", Netz.rund_eck(0.08, 0.1, 0.67, 0.82, [0.04, 0.04, 0.04, 0.04], E), 0.03, 0.033, 0.0, GRAU, Transform3D(), true)
 		b.platte("glatt", Netz.rund_eck(0.09, 0.11, 0.66, 0.81, [0.035, 0.035, 0.035, 0.035], E), 0.03, 0.035, 0.0, WEISS, Transform3D(), true)
 	b.fertig(m.door_node, "tuer_schoen")
+
+
+static func nachbar(q: Dictionary, f: int) -> Netz:
+	"""der Wohnwagen eines Nachbarn, Masse wie bib_objekte.gd _k_caravan: Länge len, Farbe col, Streifen stripe, Markise awning /
+	awning_col. Die Fenster mit Licht liefert die Bibliothek; «glas» = eigene dunkle Scheiben"""
+	var L := float(q.get("len", 5.6))
+	var h := L / 2.0
+	var weiss := Color(str(q.get("col", "e4e6e8")))
+	var str_ := Color(str(q.get("stripe", "2a6fb0")))
+	var tx := L * 0.28                                               # Mitte der Tür
+	var b := Netz.new(f)
+	var E := b.seg(5, 2)
+	b.platte("glatt", Netz.rund_eck(-h, 0.5, h, 2.58, [0.2, 0.12, 0.2, 0.5], E), -1.15, 1.15, 0.07, weiss)
+	b.kiste("matt", Vector3(0, 0.42, 0), Vector3(L - 0.3, 0.2, 2.0), DUNKEL)
+	for s: float in [1.0, -1.0]:
+		var t := Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3.ZERO)
+		b.platte("glatt", Netz.rund_eck(-h + 0.08, 0.52, h - 0.08, 0.78, [0.06, 0.06, 0.02, 0.02], b.seg(3, 1)), 1.15, 1.156, 0.0, GRAU, t, true)
+		b.platte("glatt", Netz.rund_eck(-h + 0.04, 0.98, h - 0.04, 1.06, [0.01, 0.01, 0.01, 0.01], 1), 1.15, 1.156, 0.0, str_, t, true)
+		var bogen := PackedVector2Array()
+		var nb := b.seg(12, 6)
+		for k in range(nb + 1):
+			bogen.append(Vector2(cos(PI * k / nb) * 0.42, 0.4 + sin(PI * k / nb) * 0.42))
+		b.platte("matt", bogen, 1.15, 1.162, 0.0, DUNKEL, t, true)
+		var c := Vector3(0, 0.33, 1.07 * s)
+		if f > 0:
+			b.reif("matt", c, Vector3(0, 0, s), 0.25, 0.08, GUMMI)
+		else:
+			b.stab("matt", c - Vector3(0, 0, 0.09 * s), c + Vector3(0, 0, 0.09 * s), 0.33, GUMMI, -1.0, 10)
+		b.stab("metall", c, c + Vector3(0, 0, 0.1 * s), 0.19, ALU, -1.0, b.seg(16, 8))
+		b.stab("metall", Vector3(-h + 0.1, 0.44, 0.5 * s), Vector3(-h - 1.35, 0.44, 0.03 * s), 0.04, GRAU, -1.0, b.seg(8, 4))   # Deichsel
+		b.kiste("glatt", Vector3(h + 0.005, 0.93, 0.92 * s), Vector3(0.03, 0.4, 0.13), Color(0.62, 0.05, 0.04))
+	# Fensterrahmen vorn, hinten, Bug (Lage der Scheiben: _k_caravan)
+	var fr := [[Transform3D(), -L * 0.27, 1.75, 0.86, 0.41], [Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), L * 0.1, 1.75, 0.56, 0.36],
+			[Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(-h + 1.15, 0, 0)), 0.0, 1.7, 0.52, 0.34]]
+	for w in fr:
+		b.platte("glatt", Netz.rund_eck(w[1] - w[3], w[2] - w[4], w[1] + w[3], w[2] + w[4], [0.08, 0.08, 0.08, 0.08], E), 1.15, 1.174, 0.0, DUNKEL, w[0], true)
+		if q.get("glas", false):
+			b.platte("glatt", Netz.rund_eck(w[1] - w[3] + 0.05, w[2] - w[4] + 0.05, w[1] + w[3] - 0.05, w[2] + w[4] - 0.05, [0.05, 0.05, 0.05, 0.05], E),
+					1.15, 1.18, 0.0, Color(0.25, 0.3, 0.38), w[0], true)
+	# Tür
+	b.platte("matt", Netz.rund_eck(tx - 0.41, 0.42, tx + 0.41, 2.38, [0.04, 0.04, 0.08, 0.08], b.seg(4, 1)), 1.15, 1.16, 0.0, DUNKEL, Transform3D(), true)
+	b.platte("glatt", Netz.rund_eck(tx - 0.375, 0.45, tx + 0.375, 2.35, [0.03, 0.03, 0.07, 0.07], b.seg(4, 1)), 1.15, 1.195, 0.0, weiss.darkened(0.04), Transform3D(), true)
+	b.platte("glatt", Netz.rund_eck(tx - 0.22, 1.5, tx + 0.22, 2.15, [0.06, 0.06, 0.06, 0.06], b.seg(4, 1)), 1.15, 1.2, 0.0, Color(0.1, 0.12, 0.15), Transform3D(), true)
+	b.kiste("metall", Vector3(tx, 0.24, 1.4), Vector3(0.65, 0.04, 0.36), ALU)
+	# Dachhaube, Gasflasche, Stützrad
+	b.platte("glatt", Netz.rund_eck(0.2, 2.56, 0.75, 2.7, [0.01, 0.01, 0.05, 0.05], b.seg(3, 1)), -0.26, 0.26, 0.0, Color(0.78, 0.8, 0.82))
+	b.stab("glatt", Vector3(-h - 0.6, 0.49, 0), Vector3(-h - 0.6, 0.93, 0), 0.15, Color(0.6, 0.14, 0.1), -1.0, b.seg(14, 7))
+	b.stab("metall", Vector3(-h - 1.1, 0.03, 0.14), Vector3(-h - 1.1, 0.8, 0.14), 0.03, ALU, -1.0, b.seg(8, 4))
+	if bool(q.get("awning", true)):
+		var mx := L * 0.15                                             # Mitte der Markise, 2,6 m breit, 1,6 m tief
+		var mc := Color(str(q.get("awning_col", "c86a2a")))
+		b.kiste("glatt", Vector3(mx, 2.44, 1.2), Vector3(2.68, 0.1, 0.1), weiss)
+		var n := b.seg(9, 5)
+		for i in range(n):
+			var col := mc if i % 2 == 0 else Color(0.9, 0.87, 0.78)
+			var xa := mx - 1.3 + 2.6 * i / n
+			var xb := mx - 1.3 + 2.6 * (i + 1) / n
+			var nn := Vector3(0, 1.5, 0.2).normalized()
+			b.viereck("matt", Vector3(xa, 2.45, 1.22), Vector3(xb, 2.45, 1.22), Vector3(xb, 2.25, 2.72), Vector3(xa, 2.25, 2.72), nn, col)
+			b.viereck("matt", Vector3(xa, 2.44, 1.22), Vector3(xb, 2.44, 1.22), Vector3(xb, 2.24, 2.72), Vector3(xa, 2.24, 2.72), -nn, col.darkened(0.12))
+			for s2: float in [1.0, -1.0]:
+				b.viereck("matt", Vector3(xa, 2.25, 2.72 + 0.004 * s2), Vector3(xb, 2.25, 2.72 + 0.004 * s2), Vector3(xb, 2.11, 2.72 + 0.004 * s2),
+						Vector3(xa, 2.11, 2.72 + 0.004 * s2), Vector3(0, 0, s2), col)
+		for x in [mx - 1.25, mx + 1.25]:
+			b.stab("metall", Vector3(x, 0.0, 2.68), Vector3(x, 2.24, 2.68), 0.02, ALU, -1.0, b.seg(8, 4))
+	return b
 
 
 # ---- Firstzelt ----------------------------------------------------------------------------------------------------------
@@ -433,7 +506,7 @@ static func _tuch(mi: MeshInstance3D, form: int, f: int) -> void:
 	sm.set_shader_parameter("seiten", g.x / g.y)
 
 
-static func fahne(sc, ab: int, p: Vector3, tuch: MeshInstance3D) -> void:
+static func fahne(sc, ab: int, p: Vector3, tuch: MeshInstance3D, rot: bool) -> void:
 	alt_weg(sc.root, ab)
 	tuch.visible = sc.m.world_cloth
 	var b := Netz.new(fein(sc.m))
@@ -442,7 +515,7 @@ static func fahne(sc, ab: int, p: Vector3, tuch: MeshInstance3D) -> void:
 	b.schale("metall", p + Vector3(0, 6.04, 0), 0.06, 0.06, -1.0, 1.0, Color(0.75, 0.6, 0.25))
 	b.stab("matt", p + Vector3(0.055, 1.1, 0), p + Vector3(0.04, 5.9, 0), 0.004, Color(0.85, 0.85, 0.8), -1.0, 4, false)
 	b.fertig(sc.root, "fahne_mast")
-	_tuch(tuch, 3, fein(sc.m))
+	_tuch(tuch, 3 if rot else 0, fein(sc.m))                           # nur die rote Fahne trägt das Schweizerkreuz
 
 
 static func waesche(sc, n: Node3D) -> void:

@@ -159,8 +159,12 @@ func add(kind: String, p: Vector3, rot := 0.0, q := {}) -> Dictionary:
 		_node_thing(d, xf, kind)
 	else:
 		var ck := _cell_key(p)
+		var neu: bool = kind == "caravan" and Schoen.an(m)          # Grafik «Campingplatz» Paket 2: neue Form, die alten Teile nur im Wärmebild
+		if neu:
+			var nah: bool = (to_world * p).length() < 45.0
+			_netz(Schoen.nachbar(q, Schoen.fein(m) if nah else 0), xf, str(d["lod"]), ck)
 		for part in d["p"]:
-			_part(part, xf, d["t"], str(d["lod"]), ck)
+			_part(part, xf, d["t"], str(d["lod"]), ck, neu and _glow_of(part[7]) == null)
 	_extras(d, xf, rot)
 	if kind in SITZ_ARTEN and m.has_method("sitz_merken"):                                     # «Frei erkunden»: the own figure sits down on it (erkunden_welt.gd)
 		m.sitz_merken(to_world * p, float(SITZ_ARTEN[kind][0]) * sc, str(SITZ_ARTEN[kind][1]))
@@ -286,12 +290,13 @@ func finish() -> void:
 	for key in _st:
 		var b: Dictionary = _st[key]
 		var mesh: ArrayMesh = b["st"].commit()
-		var vis := MeshInstance3D.new()
-		vis.mesh = mesh
-		vis.layers = 1
-		vis.material_override = _gmat(b["glow"]) if b["glow"] != null else _vmat(_kind_of(b["tk"]))
-		_lod(vis, str(b["lod"]))
-		root.add_child(vis)
+		if not b["warm"]:
+			var vis := MeshInstance3D.new()
+			vis.mesh = mesh
+			vis.layers = 1
+			vis.material_override = _gmat(b["glow"]) if b["glow"] != null else _vmat(_kind_of(b["tk"]))
+			_lod(vis, str(b["lod"]))
+			root.add_child(vis)
 		var th := MeshInstance3D.new()
 		th.mesh = mesh
 		th.layers = 2
@@ -301,6 +306,23 @@ func finish() -> void:
 		root.add_child(th)
 		stats["nets"] += 1
 	_st.clear()
+	for key in _neu:
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = _neu[key][0]
+		arr[Mesh.ARRAY_NORMAL] = _neu[key][1]
+		arr[Mesh.ARRAY_COLOR] = _neu[key][2]
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var mi := MeshInstance3D.new()
+		mi.name = "nachbarn_schoen"
+		mi.set_meta("wagen", _neu[key][5])                          # Lage der Wagen (Bilder, Tests)
+		mi.mesh = am
+		mi.layers = 1
+		mi.material_override = Schoen.Netz.material(_neu[key][4])
+		_lod(mi, _neu[key][3])
+		root.add_child(mi)
+	_neu.clear()
 
 
 func _lod(gi: GeometryInstance3D, lod: String, shadow := true) -> void:
@@ -379,16 +401,33 @@ func _skip(part: Array) -> bool:
 	return false
 
 
-func _part(part: Array, xf: Transform3D, tk_def, lod: String, ck: String) -> void:
+const Schoen = preload("res://scripts/camping_schoen.gd")
+var _neu := {}                             # "Feld|lod|Oberfläche" -> [Ecken, Normalen, Farben] (schoen_netz.gd), nur sichtbares Bild
+
+
+func _netz(b, xf: Transform3D, lod: String, ck: String) -> void:
+	"""die Oberflächen eines Netzes (camping_schoen.nachbar) in die gemeinsamen Netze des Felds"""
+	var nb := Transform3D(xf.basis.orthonormalized(), Vector3.ZERO)
+	for o in b._f:
+		var key := ck + "|" + lod + "|" + str(o)
+		if not _neu.has(key):
+			_neu[key] = [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), lod, str(o), []]
+		_neu[key][5].append(xf)
+		_neu[key][0].append_array(xf * (b._f[o][0] as PackedVector3Array))
+		_neu[key][1].append_array(nb * (b._f[o][1] as PackedVector3Array))
+		_neu[key][2].append_array(b._f[o][2])
+
+
+func _part(part: Array, xf: Transform3D, tk_def, lod: String, ck: String, nur_warm := false) -> void:
 	if _skip(part):
 		return
 	var tk = part[11] if part.size() > 11 and part[11] != null else tk_def
 	var glow = _glow_of(part[7])
-	var key := ck + "|" + lod + "|" + (("g" + (glow as Color).to_html()) if glow != null else _tk_name(tk))
+	var key := ck + "|" + lod + "|" + (("g" + (glow as Color).to_html()) if glow != null else _tk_name(tk)) + ("|_w" if nur_warm else "")
 	if not _st.has(key):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		_st[key] = {"st": st, "tk": tk, "lod": lod, "glow": glow}
+		_st[key] = {"st": st, "tk": tk, "lod": lod, "glow": glow, "warm": nur_warm}
 	_append(_st[key]["st"], part, xf)
 	stats["parts"] += 1
 
