@@ -59,7 +59,9 @@ void vertex() {
 	vec3 cw = foot + INSTANCE_CUSTOM.xyz;
 	v_hue = fract(sin(dot((imp > 0.5 ? cw : foot).xz, vec2(12.9898, 78.233))) * 43758.5453);   // 3D picture: the same green as the near tree
 	float dcam = length(cw - CAMERA_POSITION_WORLD);
-	v_fade = fade_band > 0.0 ? smoothstep(near_d - fade_band, near_d, dcam) : step(near_d, dcam);
+	// Round 2: with a band the picture is there in full from its beginning; the near tree in front of it thins out (dithered)
+	// - through its holes you see the picture, not the sky: no visible raster at the switch
+	v_fade = fade_band > 0.0 ? step(near_d - fade_band, dcam) : step(near_d, dcam);
 	float a = wind / 60.0;
 	vec3 w;
 	if (imp > 0.5) {
@@ -117,7 +119,7 @@ void fragment() {
 		discard;                                    // cross-fade: the near tree still has these pixels
 	}
 	vec4 t;
-	vec3 nf;
+	vec3 nf = vec3(0.0, 0.0, 1.0);
 	if (imp > 0.5) {
 		float i0 = floor(v_fr.x);
 		float wa = v_fr.x - i0;
@@ -177,7 +179,7 @@ void fragment() {
 	}
 	if (schnee > 0.0) {
 		// (3D picture: the baked normals point well upwards everywhere - snow in patches like on the near tree, not all white)
-		float sn = imp > 0.5 ? smoothstep(0.45, 0.8, nw.y) * smoothstep(0.3, 0.6, texture(noise_tex, UV * vec2(2.0, 4.0) + wpos.xz * 0.07).r + 0.15) * 0.85
+		float sn = imp > 0.5 ? smoothstep(0.28, 0.62, nf.y * 0.55 + t.r * 0.5) * 0.8 * leaf   // on the lit upper sides of the sprays, soft
 				: smoothstep(0.2, 0.6, nw.y);
 		col = mix(col, vec3(0.86, 0.88, 0.92), schnee * sn);
 	}

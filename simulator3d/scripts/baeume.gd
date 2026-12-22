@@ -343,7 +343,8 @@ static func _fichte(bm: Dictionary, r: RandomNumberGenerator, base_t: Transform3
 	if gfx:
 		# Grafik «Bäume nah»: Quirle gleichmässig den ganzen Stamm hinauf, Astlänge nach dem Umriss aller Kegel zusammen
 		# (vorher je Kegel: übereinander gestapelte Scheiben, «Pagode»)
-		var spacing := (0.42 if st == "hoch" else 0.55) * s * float({"tanne": 0.75, "laerche": 0.8}.get(art, 1.0))
+		# (round 2: small trees of the scenes closer whorls, the tall ones of the Bergtal as before)
+		var spacing := minf(0.42 if st == "hoch" else 0.55, maxf(0.36, top_y / s / 20.0)) * s * float({"tanne": 0.75, "laerche": 0.8}.get(art, 1.0))
 		var y := maxf(bot_y + 0.25 * s, 0.6 * s)
 		var a0 := r.randf() * TAU
 		while y < top_y - 0.3 * s:
@@ -910,7 +911,7 @@ static func flush(job: Dictionary, root: Node3D, sync: Node, noise: Texture2D) -
 		if not ii.is_empty():
 			im.set_shader_parameter("imp", 1.0)
 			im.set_shader_parameter("imp_tex", load("res://texturen/baum_imp_%s.webp" % art))
-			if st == "lite":
+			if st == "lite" or not ResourceLoader.exists("res://texturen/baum_imp_%s_n.webp" % art):   # (Web-Paket «lite»: no normal pictures)
 				im.set_shader_parameter("einfach", 1.0)
 			else:
 				im.set_shader_parameter("imp_nrm", load("res://texturen/baum_imp_%s_n.webp" % art))

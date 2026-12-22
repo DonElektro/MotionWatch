@@ -166,18 +166,20 @@ func _run() -> void:
 		"rinde": [foot_nah + Vector3(0.6, 1.5, 2.2), foot_nah + Vector3(0, 1.9, 0)],
 		"fern": [Vector3(0, 1.7, -30), Vector3(0, 6, -120)],
 		"ueber": [Vector3(0, 45, 10), Vector3(0, 0, -90)],
-		"wechsel": [Vector3(0, 1.7, 0), Vector3(0, 5, -70)],
+		"wechsel": [Vector3(30, 1.7, 12), Vector3(18, 5, -70)],     # a path free of trees; the forest crosses the switch
+		"arve": [Vector3(9.5, 3.0, 0.5), Vector3(6, 3.6, -8)],
 	}
 	var nur := _arg("--kam", "reihe,nah,fern").split(",")
 	var film := int(_arg("--film", "1"))
 	for nm in nur:
 		if not kams.has(nm):
 			continue
+		cam.fov = 60.0
 		for fi in range(film):
 			var pos: Vector3 = kams[nm][0]
 			if nm == "wechsel":
-				pos.z -= fi * 2.5                                  # walking forward: trees cross the near / far switch
-				cam.fov = 32.0
+				pos.z -= fi * 2.0                                  # walking forward: trees cross the near / far switch
+				cam.fov = 40.0
 			cam.look_at_from_position(pos, kams[nm][1], Vector3.UP)
 			vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 			await process_frame

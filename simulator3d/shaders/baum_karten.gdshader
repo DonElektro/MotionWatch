@@ -37,6 +37,7 @@ uniform float bluete_an = 1.0;
 uniform float schnee = 0.0;
 uniform float netz = 0.0;
 uniform float bake_normal = 0.0;     // werkzeuge/baum_impostor.gd: write the normal (world) as emission
+uniform float bake_occ = 0.0;        // werkzeuge/baum_impostor.gd: all the shade of the crown in the colour (only ambient light there)
 
 varying vec3 wpos;
 varying vec3 outn;
@@ -46,6 +47,7 @@ varying float v_bl;
 varying float v_fade;
 varying float v_ao;
 varying float v_drop;
+varying float f_dir;                 // fragment -> light: how much of the direct light gets through (shade inside the crown)
 
 void vertex() {
 	bool nz = netz > 0.5;
@@ -160,13 +162,27 @@ void fragment() {
 	// lit like a crown (normal out of the crown) with a bit of the card's own face: single sprays catch the light
 	vec3 cn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz) * (FRONT_FACING ? 1.0 : -1.0);
 	vec3 nw = normalize(outn * (foto > 0.5 ? 0.6 : 0.7) + cn * (foto > 0.5 ? 0.4 : 0.3));
-	if (schnee > 0.0) {
-		col = mix(col, vec3(0.86, 0.88, 0.92), schnee * smoothstep(0.25, 0.65, nw.y) * smoothstep(0.35, 0.6, n2 + 0.2));
-	}
 	float inner = clamp(dot(outn, normalize(CAMERA_POSITION_WORLD - wpos)), 0.0, 1.0);
-	col *= (0.78 + 0.25 * inner) * v_ao;
+	float occ = (0.78 + 0.25 * inner) * v_ao;
 	if (foto > 0.5) {
-		col *= mix(0.68, 1.0, smoothstep(-0.6, 0.35, cn.y));       // seen from below a spray is in its own shade
+		occ *= mix(0.68, 1.0, smoothstep(-0.6, 0.35, cn.y));       // seen from below a spray is in its own shade
+		// a spray is not a flat board: one half lighter than the other, darker along its own axis (22.12.2026, round 2)
+		float fold = (UV.x - 0.5) * (v_drop > 0.5 ? 1.0 : -1.0);
+		col *= (1.0 + 0.36 * fold) * mix(0.84, 1.0, smoothstep(0.0, 0.22, abs(UV.x - 0.5)));
+	}
+	// Round 2: the shade inside the crown dims the DIRECT light (light()), the light of the sky only a little - in the
+	// evening / under clouds the forest was nearly black. Baking the far pictures: all of it in the colour.
+	float occ_a = bake_occ > 0.5 || foto < 0.5 ? occ : mix(1.0, occ, 0.4);
+	f_dir = occ / occ_a;
+	col *= occ_a;
+	if (schnee > 0.0) {
+		// snow lies ON the sprays: on cards seen from above, thick along the axis of the spray, thinning to the needle tips;
+		// from below the spray stays green and dark (round 2: before whole cards went white = hard white streaks)
+		float top = smoothstep(0.05, 0.55, cn.y);
+		float axis = 1.0 - smoothstep(0.12, 0.5, abs(UV.x - 0.5) + 0.25 * (n2 - 0.5));
+		float fine = texture(noise_tex, UV * 2.3 + wpos.xz * 0.31).r;
+		float sn = schnee * top * clamp(axis * 1.25 + (fine - 0.55) * 0.9, 0.0, 1.0) * leafy;
+		col = mix(col, vec3(0.84, 0.87, 0.93) * mix(0.72, 1.0, occ_a), sn);
 	}
 	col *= 1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (wpos.xz + cloud_off) * 0.0035).r);
 	if (bake_normal > 0.5) {
@@ -179,4 +195,9 @@ void fragment() {
 		SPECULAR = conifer > 0.5 ? 0.2 : 0.4;
 		BACKLIGHT = col * backlight_k * (1.0 - conifer * 0.6);
 	}
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	DIFFUSE_LIGHT += (vec3(max(ndl, 0.0)) * f_dir + BACKLIGHT * max(-ndl, 0.0)) * ATTENUATION * LIGHT_COLOR / PI;
 }

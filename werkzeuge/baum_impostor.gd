@@ -71,6 +71,7 @@ func _bake_n(holder: Node, on: bool) -> void:
 		var g := n as GeometryInstance3D
 		if g.has_meta("flora_teil") and g.material_override is ShaderMaterial:
 			(g.material_override as ShaderMaterial).set_shader_parameter("bake_normal", 1.0 if on else 0.0)
+			(g.material_override as ShaderMaterial).set_shader_parameter("bake_occ", 1.0)
 			(g.material_override as ShaderMaterial).set_shader_parameter("fade_band", 0.0)
 			(g.material_override as ShaderMaterial).set_shader_parameter("near_d", 10000.0)   # never the far switch
 
