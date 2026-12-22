@@ -5105,11 +5105,13 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `geraet_test.gd` – Test «Echtes Gerät» (sim-echte-kamera, Idee 4; ab Sim 3.108.0 sim-v7-geraet: Gehäuse v7 Beta-2 statt v5.2 / v5.3): das Gerät in
 - `geraet_v7_test.gd` – Test «Gerät v7» (sim-v7-geraet, Sim 3.108.0, Besitzer 19.12.2026 21:35 / 21:38 und Ergänzung 21:39 / 21:40): im Spiel und in
 - `gesicht_vorschau.py` – Vorschau «Claude als Gesicht» (Teile 639zzzzk_claude_zz_gesicht + 639zzzzk_claude_zzzzzz_roboter) – ohne MoveEye, ohne Playwright.
+- `gfx_himmel_bilder.gd` – Vorher-/Nachher-Bilder «Grafik Wasser / Himmel / Ultra» (Bergtal, Sommer): gleiche Stellen, gleiche Zeiten, nur die 3D-Ansicht
 - `gleichheit_pruefen.py` – Vorher/nachher-Vergleich beim Zusammenführen von Wrappern (2.98.18): schreibt das Ergebnis der zusammengeführten Funktionen
 - `glut_test.py` – Test «🔥 Glut-Wächter» (MoveEye Teil 639zzzw) – mit erfundenen Wärmebildern (80 × 62, °C pro Pixel), ohne Hardware.
 - `gopro_ble_test.py` – Test «GoPro über Bluetooth (Hero 9 und neuer, Open GoPro)» (Teil 639zzzzzzf) – ohne echtes Bluetooth, ohne Netz.
 - `gopro_hero8_test.py` – Test «GoPro Hero 8 über Bluetooth (inoffiziell)» (MoveEye Teil 639zzzzzzg) – ohne echte GoPro, ohne echtes Netz.
 - `gopro_test.py` – Test «GoPro als Zusatzkamera» (Teil 639zzzzzze_gopro_kern) am echten Programm – ohne echte GoPro.
+- `grafik_natur_test.gd` – Test (ohne Bild): «Grafik Wasser / Himmel / Ultra» (grafik_natur.gd, grafik_ultra.gd, Stufe «Ultra» in quality.gd / grafik_hoch.gd).
 - `grossvater_web_browser_test.py` – Test «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): das Paket grossvater-web.zip (Vorlage «Grossvater Web»,
 - `grossvater_web_test.gd` – Test «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): die Hauptszene der eigenen Web-Ausgabe (grossvater.tscn,
 - `hauptdatei_groesse_test.py` – Test «Hauptdatei-Grösse» (Paket «Hauptdatei kleiner», 12.11.2026): die Programmdatei webcam_bewegung_X_Y_Z.py bleibt klar
@@ -5528,6 +5530,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `geschichten.gd` – Geschichten-Menü (Besitzer, 31.10.2026): das Regal «Geschichten» im Fenster «Spielen» (spielbereich.gd) und der gemeinsame
 - `geschichten_faden.gd` – Roter Faden zwischen den Geschichten (Besitzer, 31.10.2026): kleine Querverweise zwischen «Die Karte des Grossvaters»
 - `grafik_hoch.gd` – F1 «Grafikstufe Hoch» (Paket Realismus, Besitzer 31.10.2026; Ziel: der 3D-Simulator Schritt für Schritt Richtung Fotorealismus).
+- `grafik_natur.gd` – «Grafik Wasser und Himmel» (Besitzer 21.12.2026: «5 Wasser», «6 Himmel»; wirkt im ganzen Simulator und im Bergtal / in den
+- `grafik_ultra.gd` – «7 Licht Ultra» (Besitzer 21.12.2026, Idee 9): die Stufe über «Hoch», nur für starke PCs mit Vulkan. grafik_hoch.gd schaltet
 - `gras.gd` – «Flora und Fauna» Paket 2 – Gras, Boden, Wind (Zweig sim-flora-gras, erster Meilenstein: Stellplatz).
 - `grossvater_web.gd` – «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): die Hauptszene (grossvater.tscn) der eigenen Web-Ausgabe
 - `handy.gd` – «Handy-Modus» (Besitzer 15.11.2026): auf dem Handy (Browser-Demo und Simulator in einem schmalen Fenster, auch quer)

@@ -23,6 +23,14 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - «Ultra» (`scripts/grafik_ultra.gd`, Menü «Grafik-Modus» nach «Hoch», `--grafik ultra`): Hoch + SDFGI voll (6 Kaskaden),
   Schatten 8192 bis 400 m, Volumen-Nebel 160 × 128 bis 400 m, SSAO / SSIL Ultra, SSR 128, Sichtweite × 1,6, MSAA 4×. Ohne Vulkan /
   in Lite: wie Hoch zurück auf Normal (gleicher Schutz, `FWD_STUFEN`).
+- Runde 2 / 3 (22.12.2026): Bachgrund stufenlos aus drei Rausch-Lagen (ein Schwellwert auf EINEM Rauschen gab zweifarbige «Kacheln»),
+  Textur `wellen_fein`; See: Land-Bild `_horizon2` (bergtal_landschaft.gd, 256 × 48: Farbe des Landes nach Richtung und Höhenwinkel),
+  im Spiegel steiler gelesen (`elq`), sonst steht vom Ufer aus nur der dunkle Waldstreifen im Wasser; Wolken in Normal nur aus der
+  glatten Wolkenkarte (das 3D-Rauschen 64³ gab vergrössert ein Stoffmuster); Taldunst: Schwaden-Rauschen am Ort statt nur nach
+  Blickrichtung (gab senkrechte Streifen); Hoch / Ultra: Belichtungs-Automatik in der Dämmerung begrenzt
+  (`grafik_hoch.belichtung_daemmerung`, Tag / Nacht unverändert). `env.fog_aerial_perspective` wird NICHT mehr verstellt
+  (gälte auch für die Kameras von MoveEye).
+- Später: schärferer See-Spiegel in Normal, Dunst in Hoch (MSAA 2×) an echter Grafikkarte prüfen, Ultra nach Runde 2 neu ansehen.
 - Bilder: `werkzeuge/gfx_himmel_bilder.gd` (Stellen, `--perf`, `--natur-stufe`, `kamera` = Stillstand-Probe). Test: `werkzeuge/grafik_natur_test.gd`.
 
 ## NEU 3.116.0 (real-sim-hoehle2, 21.12.2026): Höhle – Uhr und Blinki beim Steuern aus
