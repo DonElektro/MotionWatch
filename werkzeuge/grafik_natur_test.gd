@@ -57,6 +57,17 @@ func _init() -> void:
 	for f in ["res://shaders/bach.gdshader", "res://shaders/wasserfall.gdshader"]:
 		var sh = load(f)
 		ok(f + " lädt", sh is Shader and (sh as Shader).code.contains("shader_type spatial"))
+	# 6b. Stufen: Normal = eine Wolkenschicht (billig), echte Wolken erst ab Hoch; Dunst über dem Tal erst ab Hoch; die Schalter
+	# der Bild-Werkzeuge stehen ab Werk auf «aus»; See und Bach stehen für die Kameras von MoveEye still (Helfer-Ebene)
+	ok("test_stufe ab Werk aus", N.test_stufe == -1)
+	ok("Dunst über dem Tal ab Hoch", N.dunst_ab == 2)
+	ok("sky: eine Schicht für Normal", sky.contains("vec4 wolken_flach(") and sky.contains("wolken_q < 1.5"))
+	var bach: String = FileAccess.get_file_as_string("res://shaders/bach.gdshader")
+	for t in [see, bach]:
+		ok("Wasser still für MoveEye", t.contains("CAMERA_VISIBLE_LAYERS") and t.contains("uniform int helfer_ebene = 128;"))
+	ok("See ohne Bild- / Tiefen-Textur (Normal bleibt billig)", not see.contains("hint_screen_texture") and not see.contains("hint_depth_texture"))
+	ok("Bach ohne Bild- / Tiefen-Textur", not bach.contains("hint_screen_texture") and not bach.contains("hint_depth_texture"))
+	ok("Helfer-Ebene = 128", int(load("res://scripts/main.gd").HELPER_LAYER) == 128)
 	# 7. Gischt: weiche Teilchen, kein Schatten
 	var gi: CPUParticles3D = N.gischt(20, Vector3.ONE, 2.0)
 	ok("Gischt", gi.amount == 20 and gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and gi.mesh is QuadMesh)
