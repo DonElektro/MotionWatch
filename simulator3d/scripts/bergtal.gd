@@ -1207,7 +1207,9 @@ func _build(sc) -> void:
 		s.meadow(160 if lite else 420, 3.0, 35.0, func(p: Vector3):
 			var q := inv * p
 			var z := zone(q.x, q.z)
-			return z in ["lake", "shore", "scree", "glacier"] or slope_deg(q.x, q.z) > 30.0 or (place != "" and Vector2(q.x, q.z).distance_to(place_c) < place_r))
+			var hx := q.x - float(Orte.B_HUT[0])               # not through the floor of the hut Alp Tschuggen (9 x 7.5 m)
+			var hz := q.z - float(Orte.B_HUT[1])
+			return z in ["lake", "shore", "scree", "glacier"] or (absf(hx) < 4.7 and absf(hz) < 4.0) or slope_deg(q.x, q.z) > 30.0 or (place != "" and Vector2(q.x, q.z).distance_to(place_c) < place_r))
 	rating = evaluate(spot_xz.x, spot_xz.y)
 	_publish()
 	aussicht.start()

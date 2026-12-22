@@ -6,7 +6,7 @@ Unsicher markiert: 969
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
 Nicht mehr im Code (noch in texte.json): 542
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 37357, schlüssel 29563, keine Wörter 19265, index 13545, technisch 4896, doc 3577, einheit 418, log 245, html 218, englisch 156, stringname 148, pfad 132, klasse 58, shader 8
+Übersprungen (Grund: Anzahl): kennung 37376, schlüssel 29572, keine Wörter 19293, index 13562, technisch 4898, doc 3587, einheit 418, log 245, html 218, englisch 156, stringname 148, pfad 132, klasse 58, shader 8
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -1264,8 +1264,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   ferienpark_leben.gd:992  'fertig'
   figur_pflicht.gd:76  'fertig'
   figur_pflicht.gd:195  'fertig'
-  kit_k5.gd:638  'fertig'
-  kit_k5.gd:689  'fertig'
+  kit_k5.gd:646  'fertig'
+  kit_k5.gd:697  'fertig'
   maggie_story.gd:412  'fertig'
   maggie_story.gd:1298  'Mit'
   maggie_vorfuehrung.gd:594  'fertig'
@@ -1560,8 +1560,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal.gd:267  'Aussicht: '
   bergtal.gd:276  'Schlafplatz: '
   bergtal.gd:278  'Aussicht: '
-  bergtal.gd:2679  'Schlafplatz: '
-  bergtal.gd:2681  'Aussicht: '
+  bergtal.gd:2681  'Schlafplatz: '
+  bergtal.gd:2683  'Aussicht: '
   diagnose.gd:32  ' · virtuelle Maschine'
   diagnose.gd:34  ' · Fenster klein / versteckt'
   diagnose.gd:72  ' · Ersatz-Port, 8765 war besetzt'
@@ -1713,8 +1713,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2720  'kein Knopf '
-  kit_abenteuer.gd:2756  'keine Szene '
+  kit_abenteuer.gd:2773  'kein Knopf '
+  kit_abenteuer.gd:2809  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'

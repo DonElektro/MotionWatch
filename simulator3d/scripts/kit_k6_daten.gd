@@ -105,7 +105,7 @@ const AKTIONEN := [
 	{"id": "arve2", "art": "umarmen", "s": -1155.5, "q": 425.0, "r": 3.0, "prompt": "Baum umarmen"},
 	{"id": "arve3", "art": "umarmen", "s": -1166.0, "q": 440.0, "r": 3.0, "prompt": "Baum umarmen"},
 	{"id": "arve4", "art": "umarmen", "s": -1173.0, "q": 457.0, "r": 3.0, "prompt": "Baum umarmen"},
-	{"id": "arve5", "art": "umarmen", "s": -1174.0, "q": 470.0, "r": 3.0, "prompt": "Baum umarmen", "einmal": true},
+	{"id": "arve5", "art": "umarmen", "s": -1174.0, "q": 470.0, "r": 3.0, "punkt": [-1172.4, 467.8], "prompt": "Baum umarmen", "einmal": true},
 	{"id": "maggie_grab", "art": "maggie_such", "s": -1173.0, "q": 471.0, "r": 2.6, "ding": "seite3", "ziel": [-1172.6, 471.2],
 		"prompt": "Maggie, such!", "bedingung": "arve5"},
 	{"id": "beobachten", "art": "beobachten", "s": -1186.0, "q": 452.0, "r": 2.4, "prompt": "Still sein und schauen", "einmal": true},
@@ -486,7 +486,7 @@ const SZENEN := [
 		{"sag": "Am Ende des Tals. Wenn die Sonne den Riedspitz berührt.", "wer": "figur"},
 		{"ziel": "Über den Blockschutt zum letzten Steinmannli vor der Wand", "bis": "ort:-1398.0,838.0,2.4",
 			"hinweise": [[30.0, "Das Steinmannli vor der hellen Kalkwand, am Seeli.", "blinki"]]},
-		{"ziel": "Warte hier, bis die Sonne den Riedspitz berührt (Aktion)", "bis": "aktion:sonne",
+		{"ziel": "Warte hier, bis die Sonne den Riedspitz berührt (Aktion)", "bis": "aktion:sonne", "punkt": [-1398.0, 838.0],
 			"hinweise": [[25.0, "Aktion = warten. Die Zeit läuft schneller.", "blinki"]]}]},
 	{"id": "s20_zeichen", "titel": "Das neue Zeichen", "start": [-1398.0, 838.0], "schritte": [
 		{"film": [

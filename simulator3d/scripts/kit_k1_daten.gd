@@ -160,11 +160,11 @@ const SZENEN := [
 			{"t": 9.6, "k": "person_weg", "id": "toni"},
 			{"t": 9.6, "k": "farbe", "art": ""}]},
 		{"checkpoint": "stube"}]},
-	{"id": "s05_rucksack", "titel": "Packen", "start": [-1.2, 2.6], "schritte": [
+	{"id": "s05_rucksack", "titel": "Packen", "start": [-1.0, 1.0], "schritte": [
 		{"sag": "Morgen geht es los. Drei Sachen passen noch in den Rucksack.", "wer": "figur"},
 		{"wahl": "rucksack", "n": 3, "titel": "Rucksack packen: wähle 3 Sachen"},
 		{"sag": "Gute Wahl. Wahrscheinlich. Ich hätte die Batterien genommen.", "wer": "blinki"}]},
-	{"id": "s06_moveeye", "titel": "Nachtwache", "start": [-1.2, 2.6], "schritte": [
+	{"id": "s06_moveeye", "titel": "Nachtwache", "start": [-1.0, 1.0], "schritte": [
 		{"film": [{"t": 0.0, "k": "zeit", "h": 19.6}, {"t": 0.0, "k": "wetter", "w": "clear"},
 			{"t": 0.0, "k": "sag", "wer": "erzaehler", "text": "Der Regen hört auf. Es wird Nacht."}]},
 		{"ziel": "Geh hinaus und stell MoveEye beim Weg auf (Aktion)", "bis": "aktion:moveeye",

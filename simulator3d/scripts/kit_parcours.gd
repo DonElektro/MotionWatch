@@ -278,6 +278,18 @@ func welt(sv: float, qv: float, dy := 0.0) -> Vector3:
 	return W(G(t.x, t.y, dy))
 
 
+func oberflaeche(sv: float, qv: float, ebene_id := "") -> float:
+	"""world height of what one stands on at [s, q]: the top of a block / a bridge / the landing, else the ground (welt() knows
+	only the natural ground under it). «ebene_id» = on this level (the attic), whether it is on just now or not"""
+	var t := tal(sv, qv)
+	var L: Array = ebenen_decks.get(ebene_id, [])
+	for i in range(L.size() - 1, -1, -1):                 # (the last one is the first in bt.decks: it counts)
+		if _in(L[i], t):
+			return y_welt(float(L[i][3]))
+	var w := welt(sv, qv)
+	return float(m.ground_y(w.x, w.z))
+
+
 func welt_abs(sv: float, qv: float, y_tal: float) -> Vector3:
 	var t := tal(sv, qv)
 	return W(Vector3(t.x, y_tal, t.y))

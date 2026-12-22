@@ -640,6 +640,23 @@ func ziel():
 	return null
 
 
+func abschnitt_fertig(id: String) -> bool:
+	"""«Zum nächsten Abschnitt springen» (22.12.2026): the puzzle really ends - true = done here"""
+	match id:
+		"skizze":
+			_skizze_fertig()
+		"brett":                                          # the board lies over the gap (the next step walks over it)
+			_brett_legen(true)
+			kit.aktion_fertig("brett")
+		"sonne":
+			warten_an = false
+			main.set_hour(maxf(main.hour(), 19.7))
+			kit.aktion_fertig("sonne")
+		_:
+			return false
+	return true
+
+
 func haltung_erlaubt() -> bool:
 	return not tragen and not warten_an
 
@@ -1264,13 +1281,17 @@ func _skizze_tick(dt: float) -> void:
 	_skizze_gut = move_toward(_skizze_gut, ziel, dt * 1.5)
 	_skizze.queue_redraw()
 	if _skizze_gut >= 1.0:
-		_skizze_zeigen(false)
-		kit.ton("fund")
-		var s5 = par.dinge.get("seite5", {}).get("node", null)
-		if s5 != null:
-			(s5 as Node3D).visible = true
-		kit.erledigt["skizze"] = true                      # (not aktion_fertig: that would hold the sketch up again)
-		par.erledigt["skizze"] = true
+		_skizze_fertig()
+
+
+func _skizze_fertig() -> void:
+	_skizze_zeigen(false)
+	kit.ton("fund")
+	var s5 = par.dinge.get("seite5", {}).get("node", null)
+	if s5 != null:
+		(s5 as Node3D).visible = true
+	kit.erledigt["skizze"] = true                          # (not aktion_fertig: that would hold the sketch up again)
+	par.erledigt["skizze"] = true
 
 
 # ---- the watching place in the forest ----------------------------------------------------------------------------------------

@@ -487,9 +487,9 @@ func tick(real_dt: float) -> void:
 			else:
 				_sicht_btn.position = Vector2(rx, _pause_btn.position.y + _pause_btn.size.y + 8.0)   # under Pause
 	_skip_btn.visible = film
-	var pr: String = kit.figur.prompt() if spiel else ""
-	if pr == "" and spiel:
-		pr = kit.prompt_extra()                            # the chapter's own action here (Kapitel 5: sit down beside Lia)
+	var pr: String = kit.prompt_extra() if spiel else ""    # the chapter's own action comes first, as with the button itself
+	if pr == "" and spiel:                                  # (Kapitel 5: beside Lia «Hinsetzen», not «Aktion» of the summit book)
+		pr = kit.figur.prompt()
 	var pr_roh := pr
 	var ist_qte: bool = not kit.qte.is_empty()
 	if ist_qte:

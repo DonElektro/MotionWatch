@@ -269,6 +269,17 @@ func _floss_an(p: Vector2, h: float) -> void:
 # hooks from kit_abenteuer.gd
 # =======================================================================================================================
 func schritt_start(st: Dictionary) -> void:
+	_ziel = null                                          # (nothing of the step before: the marker stayed at the last cloud / buoy)
+	if not duft.is_empty() and not st.has("duft"):         # (a jump to another scene in the middle of the trail / on the raft)
+		if _puff != null and is_instance_valid(_puff):
+			_puff.queue_free()
+		_puff = null
+		duft = {}
+	if bool(floss.get("an", false)) and not bool(st.get("floss", false)):
+		floss["an"] = false
+		_ui_boe_zeigen({}, false)
+		if kit.figur.zustand == "steuern":
+			kit.figur.geh_zu("boden")
 	if st.has("duft"):
 		duft_start(str(st["duft"]))
 	elif bool(st.get("floss", false)):
@@ -277,6 +288,29 @@ func schritt_start(st: Dictionary) -> void:
 
 func ziel():
 	return _ziel
+
+
+func abschnitt_fertig(id: String) -> bool:
+	"""«Zum nächsten Abschnitt springen» (22.12.2026): the puzzle really ends - true = done here"""
+	match id:
+		"duft":
+			_duft_fertig()
+		"floss":
+			if floss.is_empty():
+				return false
+			kit.merke("boe_verpasst")                         # (skipped: no badge «Kapitän»)
+			_floss_angelegt()
+		"marken":                                         # all three can be read: the lock after it needs them
+			for m in _marken:
+				gelesen[m] = true
+				(_marken[m]["moos"] as Node3D).visible = false
+				(_marken[m]["schrift"] as Node3D).visible = true
+			kit.aktion_fertig("marken")
+		"schloss":
+			_schloss_offen()
+		_:
+			return false
+	return true
 
 
 func maggie_sperre() -> String:
@@ -526,12 +560,7 @@ func _duft_tick(dt: float, ein: Dictionary) -> Dictionary:
 		duft["i"] = int(duft["i"]) + 1
 		kit.ton("fund")
 		if int(duft["i"]) >= (duft["pts"] as Array).size():
-			if _puff != null and is_instance_valid(_puff):
-				_puff.queue_free()
-			_puff = null
-			duft = {}
-			_ziel = null
-			kit.aktion_fertig("duft")
+			_duft_fertig()
 			return ein
 		_puff_neu()
 		return ein
@@ -542,6 +571,15 @@ func _duft_tick(dt: float, ein: Dictionary) -> Dictionary:
 		_ziel = null
 		kit.sag(kit.tx("Spur verloren! Drück die Aktion – Maggie schnüffelt neu."), "blinki")
 	return ein
+
+
+func _duft_fertig() -> void:
+	if _puff != null and is_instance_valid(_puff):
+		_puff.queue_free()
+	_puff = null
+	duft = {}
+	_ziel = null
+	kit.aktion_fertig("duft")
 
 
 # =======================================================================================================================
@@ -900,10 +938,7 @@ func _schloss_pruefen() -> void:
 	for i in range(3):
 		ok = ok and str(sy[int(schloss_wahl[i])]) == str(los[i])
 	if ok:
-		schloss_auf = true
-		_schloss_schliessen()
-		kit.ton("fund")
-		kit.aktion_fertig("schloss")
+		_schloss_offen()
 		return
 	schloss_falsch += 1
 	var tw := create_tween()
@@ -916,6 +951,13 @@ func _schloss_pruefen() -> void:
 		kit.sag(kit.tx("Klick. Nichts. Die Zeichen am Fels haben Nummern."), "blinki")
 	elif schloss_falsch >= 2 and kit.kinder:
 		kit.sag(kit.tx("Zuerst I, dann II, dann III."), "blinki")
+
+
+func _schloss_offen() -> void:
+	schloss_auf = true
+	_schloss_schliessen()
+	kit.ton("fund")
+	kit.aktion_fertig("schloss")
 
 
 func _schloss_schliessen() -> void:

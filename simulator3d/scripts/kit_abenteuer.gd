@@ -489,7 +489,8 @@ func waehler_offen() -> bool:
 
 
 func waehler(o := {}) -> void:
-	"""the chapter chooser: «Ganzes Spiel ab Kapitel 1», a button for every released chapter, «Held wählen», «Schliessen»"""
+	"""the chapter chooser: «Ganzes Spiel ab Kapitel 1», a button for every released chapter, «Held wählen», «Schliessen»
+	(22.12.2026: the chapters scroll, «Weiterspielen» and «Schliessen» always stay in the picture - phone across 270 … 540 high)"""
 	waehler_zu()
 	var UI = preload("res://scripts/ui_style.gd")
 	_wahl_layer = CanvasLayer.new()
@@ -506,19 +507,22 @@ func waehler(o := {}) -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	pc.add_child(v)
+	var kopf := VBoxContainer.new()                          # title and hero (low screens: they scroll with the chapters)
+	kopf.add_theme_constant_override("separation", 6)
+	v.add_child(kopf)
 	var t := Label.new()
 	t.text = T.t("Die Karte des Grossvaters")
 	t.add_theme_font_size_override("font_size", 22)
 	t.add_theme_color_override("font_color", Color(1, 0.88, 0.6))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(t)
+	kopf.add_child(t)
 	var h := held()
 	if not h.is_empty():
 		var hl := Label.new()
 		var D1 = load("res://scripts/kit_k1_daten.gd")
 		hl.text = T.t("Du spielst: %s (%s)") % [str(h["name"]), T.t(str(D1.ROLLE_NAME.get(str(h["rolle"]), "")))]
 		hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(hl)
+		kopf.add_child(hl)
 	var wahl := func(n: int, neu: bool):
 		waehler_zu()
 		var s := o.duplicate()
@@ -540,13 +544,22 @@ func waehler(o := {}) -> void:
 			s.merge(wo, true)
 			grossvater(s))
 		v.add_child(bw)
+	var sc := ScrollContainer.new()
+	sc.name = "scroll"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	var liste := VBoxContainer.new()
+	liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	liste.add_theme_constant_override("separation", 10)
+	sc.add_child(liste)
 	var ganz := Button.new()
 	ganz.name = "ganz"
 	ganz.text = T.t("Ganzes Spiel ab Kapitel 1")
 	ganz.custom_minimum_size = Vector2(320, 50)
 	UI.primary(ganz)
 	ganz.pressed.connect(func(): wahl.call(int(KAPITEL_FERTIG[0]), false))
-	v.add_child(ganz)
+	ganz.mouse_filter = Control.MOUSE_FILTER_PASS            # (PASS: a finger on a button scrolls the list too)
+	liste.add_child(ganz)
 	for n in KAPITEL_FERTIG:
 		var D = load("res://scripts/kit_k%d_daten.gd" % int(n))
 		var b := Button.new()
@@ -555,7 +568,8 @@ func waehler(o := {}) -> void:
 		b.custom_minimum_size = Vector2(320, 44)
 		var nn := int(n)
 		b.pressed.connect(func(): wahl.call(nn, false))
-		v.add_child(b)
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		liste.add_child(b)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -574,12 +588,28 @@ func waehler(o := {}) -> void:
 	bz.pressed.connect(func(): waehler_zu())
 	row.add_child(bz)
 	var place := func():
-		if not is_instance_valid(pc):
+		if not is_instance_valid(pc) or not pc.is_inside_tree():
 			return
 		var sz := get_viewport().get_visible_rect().size
+		var flach := sz.y < 420.0
+		(pc.get_theme_stylebox("panel") as StyleBox).set_content_margin_all(10.0 if flach else 20.0)
+		v.add_theme_constant_override("separation", 6 if flach else 10)
+		var ziel_n: Node = liste if flach else v
+		if kopf.get_parent() != ziel_n:
+			kopf.reparent(ziel_n, false)
+			ziel_n.move_child(kopf, 0)
+		var lm := liste.get_combined_minimum_size()
+		sc.custom_minimum_size = Vector2(lm.x + 14.0, 0.0)
+		var rest: float = sz.y - 12.0 - pc.get_combined_minimum_size().y   # what the fixed parts leave for the list
+		sc.custom_minimum_size.y = clampf(rest, 40.0, lm.y)
 		pc.size = Vector2.ZERO
-		pc.position = (sz - pc.get_combined_minimum_size()) * 0.5
+		pc.position = ((sz - pc.get_combined_minimum_size()) * 0.5).max(Vector2.ZERO)
 	place.call_deferred()
+	var vp := get_viewport()
+	vp.size_changed.connect(place)
+	_wahl_layer.tree_exiting.connect(func():
+		if vp.size_changed.is_connected(place):
+			vp.size_changed.disconnect(place))
 
 
 func waehler_zu() -> void:
@@ -808,23 +838,40 @@ func _film_fertig() -> void:
 	_naechster_schritt()
 
 
+const PUNKT_H := 1.0                  # m: a goal point lies this high over what one stands on (the ring is at its foot)
+
+
+func punkt_auf(sv: float, qv: float, ebene_id := "") -> Vector3:
+	"""the goal point at [s, q]: PUNKT_H over the surface there (22.12.2026: it was over the natural ground - under the landing
+	of the Seeblock, under the attic, in the rock over the ladder, under the hanging bridge)"""
+	var w: Vector3 = par.welt(sv, qv)
+	return Vector3(w.x, par.oberflaeche(sv, qv, ebene_id) + PUNKT_H, w.z)
+
+
 func _bis_ort(b: String):
 	if b.begins_with("ort_tal:"):
 		var pt := b.substr(8).split(",")
-		return par.W(par.G(float(pt[0]), float(pt[1]), 1.0))
+		var sqt: Vector2 = par.sq(Vector2(float(pt[0]), float(pt[1])))
+		return punkt_auf(sqt.x, sqt.y)
 	if b.begins_with("ort:"):
 		var p := b.substr(4).split(",")
-		return par.welt(float(p[0]), float(p[1]), 1.0)
+		return punkt_auf(float(p[0]), float(p[1]))
 	if b.begins_with("fund:"):
 		var id := b.substr(5)
 		if par.dinge.has(id):
-			var c: Vector2 = par.dinge[id]["c"]
-			return par.welt(par.sq(c).x, par.sq(c).y)
+			var c: Vector2 = par.sq(par.dinge[id]["c"])
+			var z: Vector3 = punkt_auf(c.x, c.y)
+			var auf: float = par.top_welt(id) + PUNKT_H    # the thing lies on another level (the tin on the attic): there -
+			if absf(z.y - auf) > 1.5:                      # in a box or a crack at arm's height: the ring stays on the ground
+				z.y = auf
+			return z
 	if b.begins_with("aktion:"):
 		var ak: Dictionary = par.aktion(b.substr(7))
 		if not ak.is_empty():
-			var p2: Vector2 = ak["p"]
-			return par.welt(par.sq(p2).x, par.sq(p2).y)
+			var p2: Vector2 = par.sq(ak["p"])
+			if (ak["d"] as Dictionary).has("punkt"):       # (the middle of a thick tree: the point lies in front of it)
+				p2 = Vector2(float(ak["d"]["punkt"][0]), float(ak["d"]["punkt"][1]))
+			return punkt_auf(p2.x, p2.y, str(ak["d"].get("ebene", "")))
 	return null
 
 
@@ -841,7 +888,7 @@ func _ueber_ziel() -> void:
 	var U: Array = schritt.get("ueber", [])
 	var i := int(schritt.get("_ueber_i", 0))
 	if i < U.size():
-		_ziel_p = par.welt(float(U[i][0]), float(U[i][1]), 1.0)
+		_ziel_p = punkt_auf(float(U[i][0]), float(U[i][1]))
 	else:
 		_ziel_p = _bis_ort(str(schritt.get("bis", "")))
 		if _ziel_p == null:
@@ -868,7 +915,7 @@ func _ziel_ersatz():
 			return best
 	if schritt.has("punkt"):
 		var pk: Array = schritt["punkt"]
-		return par.welt(float(pk[0]), float(pk[1]), 1.0)
+		return punkt_auf(float(pk[0]), float(pk[1]))
 	return null
 
 
@@ -986,6 +1033,14 @@ func _hinweise_tick() -> void:
 			_marker_t = 2.5                                      # the marker pulses stronger for a moment
 
 
+func marker_fuss(p: Vector3) -> Vector3:
+	"""where the ring of the marker lies for the goal point p (p itself = no ring, a dot in the air: Maggie's window in the wall)"""
+	if not steuer_maggie or maggie_gesteuert:
+		return p - Vector3(0, PUNKT_H - 0.05, 0)
+	var g: float = main.ground_y(p.x, p.z)                       # steering Maggie: her goals lie 0.3 … 1.2 m over the ground
+	return Vector3(p.x, g + 0.05, p.z) if p.y - g > -0.2 and p.y - g < 1.4 else p
+
+
 # ---- the marker at the current target: a ring on the ground and a soft beam of light, pulsing --------------------------------
 func _marker_tick(real_dt: float) -> void:
 	var zp = ziel_welt() if phase == "spiel" else null
@@ -1041,9 +1096,9 @@ func _marker_tick(real_dt: float) -> void:
 		_marker.add_child(dot)
 	_marker.visible = true
 	var p: Vector3 = zp
-	var g: float = main.ground_y(p.x, p.z)
-	var auf_boden: bool = absf(p.y - (g + 1.0)) < 0.2            # an «ort» goal (1 m over the ground): ring on the ground
-	_marker.global_position = Vector3(p.x, g + 0.05, p.z) if auf_boden else p
+	var fuss := marker_fuss(p)
+	var auf_boden := fuss != p                                   # ring and beam on every goal one walks to (22.12.2026: a place,
+	_marker.global_position = fuss                               # an action, a find) - only the window for Maggie is a dot
 	(_marker.get_node("ring") as Node3D).visible = auf_boden
 	(_marker.get_node("beam") as Node3D).visible = auf_boden
 	(_marker.get_node("dot") as Node3D).visible = not auf_boden
@@ -1551,7 +1606,8 @@ func abschnitt_springen() -> void:
 			figur.geh_zu("boden")
 			if hund != null:                                   # (Maggie beside the figure, up there)
 				hund.setzen_welt(figur.pos() + figur.vorne().cross(Vector3.UP) * 0.7)
-		aktion_fertig(id)
+		if k3 == null or not k3.has_method("abschnitt_fertig") or not k3.abschnitt_fertig(id):   # a puzzle of the chapter: solved
+			aktion_fertig(id)                                      # (22.12.2026: the lock, the wall, the sketch took «done» back)
 	elif b.begins_with("fund:"):
 		var fid := b.substr(5)
 		if par.dinge.has(fid) and bool(par.dinge[fid]["d"].get("nur_ir", false)) and not ir_an:

@@ -312,6 +312,7 @@ const SZENEN := [
 			"hinweise": [[20.0, "Neben Lia, mit Blick nach Osten. Hinsetzen: {sitz_taste}.", "blinki"]]},
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},
+			{"t": 0.0, "k": "figur_sitzt", "s": 132.4, "q": -0.4, "blick": [133.0, 40.0]},
 			{"t": 0.0, "k": "shot", "art": "fix", "s": 130.0, "q": -3.4, "h": 1.3, "blick": [132.4, 0.4, 0.8], "d": 10.0, "ziel": [132.4, 0.2, 0.0], "groesse": 1.2},
 			{"t": 0.3, "k": "sag", "wer": "lia", "text": "Toni hat immer gesagt, auf einem Gipfel redet man nicht. Man wartet."},
 			{"t": 3.6, "k": "sag", "wer": "figur", "text": "Mein {bezug} hat genau das Gleiche gesagt."},

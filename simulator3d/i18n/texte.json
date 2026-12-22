@@ -3339,12 +3339,6 @@
   "it": "Raccogliere 5 frutti",
   "rm": "Rimnar 5 fritgs"
  },
- "5 Kapitel, je 30–45 Min.": {
-  "en": "5 chapters, 30–45 min each",
-  "fr": "5 chapitres, 30–45 min chacun",
-  "it": "5 capitoli, 30–45 min ciascuno",
-  "rm": "5 chapitels, mintgin 30–45 min."
- },
  "5 Minuten": {
   "en": "5 minutes",
   "fr": "5 minutes",
@@ -3422,6 +3416,12 @@
   "fr": "5.4 (version précédente)",
   "it": "5.4 (versione precedente)",
   "rm": "5.4 (versiun pli veglia)"
+ },
+ "6 Kapitel, je 30–45 Min.": {
+  "en": "6 chapters, 30–46 min each",
+  "fr": "6 chapitres, 30–46 min chacun",
+  "it": "6 capitoli, 30–46 min ciascuno",
+  "rm": "6 chapitels, mintgin 30–46 min."
  },
  "6 Räder mit Wippen (geländegängig)": {
   "en": "6 wheels on rockers (off-road)",
@@ -36885,11 +36885,11 @@
   "it": "Con un grande zaino (sagoma diversa)",
   "rm": "Cun in grond satgados (auter contur)"
  },
- "Mit Grossvaters alter Schatzkarte wanderst du in fünf Kapiteln durchs Bergtal – nachts bewacht MoveEye dein Lager.": {
-  "en": "With grandfather’s old treasure map you hike through the mountain valley in five chapters – at night MoveEye guards your camp.",
-  "fr": "Avec la vieille carte au trésor du grand-père, tu traverses la vallée en cinq chapitres – la nuit, MoveEye garde ton camp.",
-  "it": "Con la vecchia mappa del tesoro del nonno attraversi la valle in cinque capitoli – di notte MoveEye sorveglia il tuo campo.",
-  "rm": "Cun la veglia charta da stgazi dal tat viagias ti en tschintg chapitels tras la val – la notg survegli MoveEye tes champ."
+ "Mit Grossvaters alter Schatzkarte wanderst du in sechs Kapiteln durchs Bergtal – nachts bewacht MoveEye dein Lager.": {
+  "en": "With grandfather’s old treasure map you hike through the mountain valley in six chapters – at night MoveEye guards your camp.",
+  "fr": "Avec la vieille carte au trésor du grand-père, tu traverses la vallée en six chapitres – la nuit, MoveEye garde ton camp.",
+  "it": "Con la vecchia mappa del tesoro del nonno attraversi la valle in sei capitoli – di notte MoveEye sorveglia il tuo campo.",
+  "rm": "Cun la veglia charta da stgazi dal tat viagias ti en sis chapitels tras la val – la notg survegli MoveEye tes champ."
  },
  "Mit Heckantrieb ziehen nur die hinteren Räder: im Schlamm und am Hang kommt es weniger weit als mit Allrad.": {
   "en": "With rear-wheel drive only the rear wheels pull: in mud and on slopes it gets less far than with all-wheel drive.",

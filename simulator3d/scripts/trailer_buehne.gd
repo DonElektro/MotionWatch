@@ -700,7 +700,7 @@ func grossvater() -> Array:
 		L.append(_w(0.9, str(b[0]), b[1], more2))
 	L.append({"d": 2.8, "art": "schwarz", "ton": [[0.0, "stille", 0.12]]})
 	L.append(_tafel(5.0, T.t("Wer war es?"), {"klein": true, "ton": [[0.6, "one", "rascheln", -12.0], [3.2, "one", "knacken", -10.0]]}))
-	L.append({"d": 9.0, "art": "titel", "text": T.t("Die Karte des Grossvaters"), "sub": T.t("5 Kapitel, je 30–45 Min.") + "  ·  " + T.t("ab %d Jahren", [8]),
+	L.append({"d": 9.0, "art": "titel", "text": T.t("Die Karte des Grossvaters"), "sub": T.t("6 Kapitel, je 30–45 Min.") + "  ·  " + T.t("ab %d Jahren", [8]),
 			"ton": [[0.0, "one", "boom", -2.0], [0.0, "loop", "pad_dunkel", -12.0, 0.2], [5.5, "loop", "pad_hell", -12.0, 3.0],
 				[5.5, "stop", "pad_dunkel", 3.0]]})
 	L.append(_w(14.0, "g_morgen", {"k": "ziel", "z": Vector3(kp.x + 1.0, 1.3, kp.y - 1.0), "dist": 7.0, "h": 1.9, "ang": 70.0, "dreh": 30.0,

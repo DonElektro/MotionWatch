@@ -312,6 +312,14 @@ func ziel():
 	return _ziel
 
 
+func abschnitt_fertig(id: String) -> bool:
+	"""«Zum nächsten Abschnitt springen» (22.12.2026): the puzzle really ends - true = done here"""
+	if id == "mauer":
+		_mauer_geschafft()
+		return true
+	return false
+
+
 func tick(dt: float, ein: Dictionary) -> Dictionary:
 	if not kit.running or kit.phase in ["pause", "laden"]:
 		return ein
@@ -489,7 +497,7 @@ func _sitzen_tick(_dt: float, ein: Dictionary) -> Dictionary:
 		return ein
 	if str(kit.halt.haltung) == "sitzen" and nah:
 		kit.aktion_fertig("sitzen")
-	_ziel = par.welt(float(g[0]), float(g[1]), 1.0)
+	_ziel = kit.punkt_auf(float(g[0]), float(g[1]))
 	return ein
 
 
@@ -504,6 +512,11 @@ func _figur_sitzen(on: bool) -> void:
 	"""a film: the figure sits beside Lia (the posture of the game is off in films)"""
 	figur_sitzt = on
 	var a = kit.figur.a
+	if on:                                                # sat down in the game: the film takes over (else the posture of the
+		kit._hw = {}                                      # game stood her up again one frame later)
+		kit.halt.haltung = "stehen"
+		kit.halt.sitz = {}
+		a.ctl_posture = 0
 	a.ctl_sit = on
 	a.sit_seat = 0.0
 	a.idle_kind = "sit" if on else ""
@@ -832,6 +845,12 @@ func film(e: Dictionary, sprung: bool) -> void:
 				a5.idle_until = a5.now_s() + 1.0e6
 				lia_folgt = false
 		"figur_sitzt":
+			if e.has("s"):                                 # at the place beside Lia, looking east
+				kit.figur.setzen(par.welt(float(e["s"]), float(e["q"])))
+			if e.has("blick"):
+				var bv: Vector3 = par.welt(float(e["blick"][0]), float(e["blick"][1])) - kit.figur.pos()
+				kit.figur.a.heading = atan2(-bv.x, -bv.z)
+				kit.figur.a.rotation.y = kit.figur.a.heading
 			_figur_sitzen(bool(e.get("an", true)))
 		"sonnenaufgang5":
 			var h0 := aufgang_stunde()
