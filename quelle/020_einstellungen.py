@@ -3,7 +3,7 @@
 #@ Einstieg: CFG, STATE, DEFAULTS, push_alert(), log_event(), ALERTS
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: –
+#@ Tests: log_quiet_selftest, werkzeuge/stille_fehler_test.py
 #@ Entscheide: Relais ab Werk aus (Besitzer 01.11.2026, GPIO 22)
 # ----------------------------------------------------------------------------
 # Configuration (everything here is adjustable from the GUI)
@@ -466,7 +466,7 @@ def push_alert(kind, text="", **extra):
         if CFG.get("sim_on"):                          # 2.97.0: simulator code only in the simulation
             rover_on_alarm(kind)                       # 2.96.7: the rover drives to the alarm (simulator, makeover 17)
     except NameError:
-        pass
+        pass                                             # quiet: later part (135) not loaded yet
     if not CFG.get("browser_alarm", True):
         return
     if kind in ("person", "prealarm", "warm", "noise") and not is_armed():
@@ -510,7 +510,7 @@ def log_event(kind, text):
         if CFG.get("sim_on"):
             drill_note(kind, text)                       # 2.96.6: what MoveEye does during a drill (141)
     except NameError:
-        pass
+        pass                                             # quiet: later part (141) not loaded yet
     with LOCK:
         STATE["events"].insert(0, {"t": datetime.now().strftime("%H:%M:%S"), "kind": kind, "text": text,
                                    "imp": log_important(kind, text)})
@@ -519,7 +519,7 @@ def log_event(kind, text):
         with open(LOG_FILE, "a") as f:
             f.write(f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}  [{kind}]  {text}\n")
     except OSError:
-        pass
+        pass                                             # quiet: this is the log itself
 
 
 # 5.18.0 «Stille Fehler aufräumen»: important places that used to swallow an error with «except Exception: pass» now
@@ -530,23 +530,34 @@ QUIET_EVERY = 600.0
 _QUIET = {"lock": threading.Lock(), "seen": {}}        # where -> [monotonic time of the last line, skipped since]
 _QUIET_MASK_RX = re.compile(r"(?i)(://)[^/\s@]+@|\b((?:access_?)?(?:token|key|pass(?:word)?|pw|secret|auth|pin|sig(?:nature)?)\w*\s*[=:]\s*)[^&\s,;'\"]+")
 
+_QUIET_URL_RX = re.compile(r"(?i)(\bhttps?://[^/\s'\"]+)/[^\s'\"]+")                  # 5.23.0: the path can be the private channel
+_QUIET_PRIV_RX = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}\b")   # mail, IP, MAC
+
 
 def quiet_text(exc, n=140):
     """«TypeName: message» of an exception, one line, secrets masked, at most n characters."""
     try:
-        msg = " ".join(str(exc).split())
+        if isinstance(exc, OSError) and exc.errno and exc.filename is not None:
+            msg = f"{exc.strerror} ({os.path.basename(str(exc.filename))})"    # 5.23.0: without the folders (user name)
+        elif isinstance(exc, subprocess.SubprocessError):
+            msg = ""                                     # its text is the whole command line (place, host name)
+        else:
+            msg = " ".join(str(exc).split())
     except Exception:
         msg = "?"
     msg = _QUIET_MASK_RX.sub(lambda m: (m.group(1) + "***@") if m.group(1) else (m.group(2) + "***"), msg)
+    msg = _QUIET_PRIV_RX.sub("***", _QUIET_URL_RX.sub(r"\1/***", msg))
     txt = type(exc).__name__ + (": " + msg if msg else "")
     return txt if len(txt) <= n else txt[:n - 1] + "…"
 
 
-def log_quiet(where, exc, kind="sys", net_ok=False):
+def log_quiet(where, exc, kind="sys", net_ok=False, gone_ok=False):
     """A swallowed error into the event log, throttled per place (where). net_ok=True: network errors (OSError,
-    e.g. no internet in the camp) are expected there and stay silent. Returns True when a line was written."""
+    e.g. no internet in the camp) are expected there and stay silent. gone_ok=True (5.23.0): «file not found» is normal
+    there (nothing saved yet, already deleted). Returns True when a line was written. Never call it while LOCK is held (also
+    not in functions that /api/state calls under LOCK): log_event takes LOCK (werkzeuge/stille_fehler_test.py checks it)."""
     try:
-        if net_ok and isinstance(exc, OSError):
+        if (net_ok and isinstance(exc, OSError)) or (gone_ok and isinstance(exc, FileNotFoundError)):
             return False
         now = time.monotonic()
         with _QUIET["lock"]:

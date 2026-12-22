@@ -112,9 +112,16 @@ def log_quiet_selftest():
         _QUIET["seen"]["selftest.a"][0] -= QUIET_EVERY + 1                 # 10 min later: one line with the count
         assert log_quiet("selftest.a", e) is True and "+50x" in lines[-1][1], lines[-1]
         assert len(quiet_text(RuntimeError("y" * 500))) <= 140
+        gone = FileNotFoundError(2, "No such file or directory", "/home/somebody/x/list.json")   # 5.23.0: gone_ok
+        assert log_quiet("selftest.g", gone, gone_ok=True) is False and len(lines) == 3, lines
+        assert log_quiet("selftest.g", PermissionError(13, "Permission denied", gone.filename), gone_ok=True) is True and len(lines) == 4, lines
+        assert "list.json" in lines[-1][1] and "somebody" not in lines[-1][1], lines[-1]             # no folders (user name)
+        for e2 in (subprocess.TimeoutExpired(["ffmpeg", "location=+46.9"], 5), ValueError("bad url https://push.example/my-channel"),
+                   ValueError("refused for me@mail.example at 192.168.7.8, AA:BB:CC:DD:EE:FF")):
+            assert not any(x in quiet_text(e2) for x in ("+46.9", "my-channel", "me@mail", "192.168", "AA:BB")), quiet_text(e2)
         globals()["log_event"] = lambda k, t: 1 / 0                        # even a broken log does not raise
         assert log_quiet("selftest.c", e) is False
-        return "once per place, then quiet for 10 min (+count), net_ok, secrets masked, never raises"
+        return "once per place, then quiet for 10 min (+count), net_ok, gone_ok, secrets and private data masked, never raises"
     finally:
         globals()["log_event"] = _lg
         _QUIET["seen"].clear(); _QUIET["seen"].update(keep)
