@@ -18,7 +18,10 @@
   B) MoveEye ohne Fenster (Demo-Kamera, kein Rover): /folge, /api/folge (Zustand, Start ohne Fahrzeug = Fehler in der Sprache),
      Mehr › Unterwegs mit «🎒 Folge mir», Anleitung «folge-mir» in 5 Sprachen, Einstellungen fm_* im Schema (Mover, «Folge mir ▸»)
 
-  python3 werkzeuge/folge_mir_test.py [--datei X.py] [--nur-a]
+  C) mit --browser: die Seite /folge im Browser (Handy 390 px + iPad) im Zustand «pausiert»: «▶ Weiter» sichtbar, Klick schickt
+     «resume», Knopf verschwindet, Stopp geht weiter, keine JS-Fehler (der Zustand wird der Seite vorgesetzt)
+
+  python3 werkzeuge/folge_mir_test.py [--datei X.py] [--nur-a] [--browser]
 """
 import argparse
 import glob
@@ -494,7 +497,7 @@ def teil_a(datei):
         ok(g["tr"]("Follow me", L) != "Follow me" and g["tr"]("I lost you - stopped", L) != "I lost you - stopped", f"Texte {L}")
 
 
-def teil_b(datei):
+def teil_b(datei, browser=False):
     print("B) MoveEye ohne Fenster (Demo-Kamera, kein Rover)")
     sys.path.insert(0, HIER)
     import durchklicken as dk
@@ -544,6 +547,8 @@ def teil_b(datei):
             ok(st == 200 and "folge-mir" in x, f"Anleitung {L}")
         st, sch = get("/api/schema?lang=de")
         ok(st == 200 and "fm_dist" in sch and "fm_vehicle" in sch and "Folge mir" in sch, "Einstellungen fm_* im Schema (Mover, «Folge mir ▸»)")
+        if browser:
+            seite_pausiert(base, dk.PASSWORT, j)
     finally:
         p.terminate()
         try:
@@ -553,15 +558,61 @@ def teil_b(datei):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def seite_pausiert(base, passwort, zustand):
+    """the real page /folge in the browser (phone + iPad) in the state «pausiert»: «▶ Weiter» is there, a click sends «resume»,
+    then the button is gone. The state itself is put in front of the page (the server side of fm_pause / fm_resume: part A) -
+    a running «Folge mir» needs the simulator"""
+    print("C) Seite /folge im Browser, Zustand «pausiert»: Knopf «▶ Weiter»")
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(args=["--no-proxy-server"])
+        for name, vp, mobil in (("Handy 390 px", {"width": 390, "height": 844}, True), ("iPad 1024 px", {"width": 1024, "height": 768}, False)):
+            S = dict(zustand, on=True, paused=True, state="paused", state_txt="pausiert – von Hand gefahren. Drücke «Weiter»", why="", why_txt="",
+                     vehicle_ok=True, vehicle_err="", block="")
+            posts, fehler = [], []
+            ctx = br.new_context(viewport=vp, is_mobile=mobil, has_touch=True, http_credentials={"username": "admin", "password": passwort}, locale="de-CH")
+            ctx.add_init_script("try{localStorage.setItem('mw-lang','de')}catch(e){}")
+            pg = ctx.new_page(); pg.set_default_timeout(15000)
+            pg.on("pageerror", lambda e: fehler.append(str(e)[:200]))
+
+            def api(route, rq, S=S, posts=posts):
+                if rq.method == "POST":
+                    d = json.loads(rq.post_data or "{}")
+                    posts.append(d.get("action"))
+                    if d.get("action") == "resume":
+                        S.update(paused=False, state="search", state_txt="sucht dich")
+                    elif d.get("action") == "stop":
+                        S.update(on=False, paused=False, state="off", state_txt="aus")
+                route.fulfill(status=200, content_type="application/json", body=json.dumps(S))
+            pg.route("**/api/folge*", api)
+            pg.goto(base + "/folge", wait_until="domcontentloaded")
+            pg.wait_for_function("document.getElementById('fm-st').textContent.indexOf('pausiert') >= 0")
+            res, go = pg.locator("#fm-res"), pg.locator("#fm-go")
+            bb = res.bounding_box() or {}
+            ok(res.is_visible() and "Weiter" in res.inner_text() and bb.get("height", 0) >= 44 and bb.get("x", -1) >= 0 and bb.get("x", 0) + bb.get("width", 9999) <= vp["width"],
+               f"{name}: «{res.inner_text()}» sichtbar, gross genug, ganz im Bild ({bb.get('width', 0):.0f} × {bb.get('height', 0):.0f})")
+            ok(pg.locator("#fm-ic").inner_text() == "✋" and "Stopp" in go.inner_text() or "Stop" in go.inner_text(), f"{name}: Zustand ✋ «pausiert», daneben bleibt Stopp")
+            res.click()
+            pg.wait_for_function("document.getElementById('fm-res').hidden === true")
+            ok(posts == ["resume"] and not res.is_visible() and "sucht dich" in pg.locator("#fm-st").inner_text(), f"{name}: Klick schickt «resume», der Knopf verschwindet, Zustand «sucht dich» ({posts})")
+            go.click()
+            pg.wait_for_function("document.getElementById('fm-go').textContent.indexOf('Start') >= 0")
+            ok(posts == ["resume", "stop"] and not res.is_visible(), f"{name}: Stopp geht danach wie immer")
+            ok(not fehler, f"{name}: keine JS-Fehler ({fehler[:2]})")
+            ctx.close()
+        br.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datei", default="")
     ap.add_argument("--nur-a", action="store_true")
+    ap.add_argument("--browser", action="store_true", help="dazu die Seite /folge im Browser im Zustand «pausiert» (Playwright)")
     a = ap.parse_args()
     datei = os.path.abspath(a.datei or neueste())
     teil_a(datei)
     if not a.nur_a:
-        teil_b(datei)
+        teil_b(datei, a.browser)
     print()
     if FEHLER:
         print("FEHLER (%d): %s" % (len(FEHLER), " | ".join(FEHLER)))
