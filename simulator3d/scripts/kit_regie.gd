@@ -213,7 +213,9 @@ func _arm_frei(tp: Vector3, want: Vector3) -> float:
 #   * at a wall: «from above» is a state with its own clock (not a question of every picture); turning to where there is room
 #     keeps its side; neither works against the hand (mouse / right stick / swipe: 1 s of peace after the last movement)
 #   * very near (a narrow room): a wider picture angle (62° → 74°) instead of the back of the head filling the picture
-const KUGEL_R := 0.35                 # the ball of the camera: near plane 0.05 m + reserve
+const KUGEL_R := 0.35                 # the ball of the camera: near plane 0.05 m + reserve (ground, rock details)
+const WAND_R := 0.22                  # … at walls (main's obstacles): a door of 1 m stays a way through for the arm
+const FUEHLER := 0.14                 # rad: two feelers beside the arm (what comes in from the side shortens it softly)
 const D_MIN := 0.45
 const RAUM_MIN := 1.6                 # the room of the figure never asks for a shorter arm than this (it stands in the door)
 const HAND_RUHE := 1.0                # s after the hand turned the camera: no turning / lifting by itself
@@ -291,7 +293,7 @@ func _fegen(tp: Vector3, dir: Vector3, L: float) -> Vector2:
 	var tp2 := Vector2(tp.x, tp.z)
 	var rr := []
 	for o in obs:                                          # the figure at a wall: the ball may be as near to it as the head is
-		rr.append(clampf(float(main._ob_closest(o, tp2)[1]) - 0.05, 0.12, KUGEL_R))
+		rr.append(clampf(float(main._ob_closest(o, tp2)[1]) - 0.05, 0.12, WAND_R))
 	var steuer := art == "folge"
 	var fy: float = kit.figur.pos().y
 	var mit_decke := steuer and not _decken_liste().is_empty()
@@ -352,7 +354,9 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 			vel = Vector3.ZERO                             # a jump of the figure (checkpoint, setzen)
 	_p_alt = tp
 	var vor_ziel := vel * VORLAUF if moving and zst in ["boden", "luft", ""] else Vector3.ZERO
-	_vor = _vor.lerp(vor_ziel.limit_length(1.4), clampf(dt * 2.0, 0.0, 1.0))
+	if _d_ok:
+		vor_ziel *= clampf((_d - 0.6) / 1.5, 0.0, 1.0)      # a short arm (a room, a door): no look-ahead - the camera stood in the head
+	_vor = _vor.lerp(vor_ziel.limit_length(1.4), clampf(dt * (2.0 if vor_ziel.length() >= _vor.length() else 4.0), 0.0, 1.0))
 	if not _tp_ok or _tp.distance_to(tp) > 6.0:
 		_tp = tp
 		_tp_v = Vector3.ZERO
@@ -395,12 +399,22 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 	# in a room / at a wall: when the arm behind the figure is short, turn it to where there is room (gently, and it keeps its
 	# side); the hand goes first
 	var fn := _fegen(_tp, _richtung(yaw, pit), d0)
-	if minf(fn.x, maxf(fn.y, RAUM_MIN)) < 1.6 and not hand:
+	if fn.x < (2.4 if not _raum.is_empty() else 1.6) and not hand:
 		var best := fn.x
 		var best_off := 0.0
-		for off in [0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3]:
+		var offs := [0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3]
+		var spur := 0.0                                    # where the figure came from is free (through a door: the camera comes after it)
+		if moving and steuer:
+			spur = wrapf(heading - yaw, -PI, PI)
+			if absf(spur) > 0.25:
+				offs.push_front(spur)
+			else:
+				spur = 0.0
+		for off in offs:
 			var f2 := _fegen(_tp, _richtung(yaw + off, pit), d0).x
-			if signf(off) != signf(_schwenk) and _schwenk != 0.0:
+			if spur != 0.0 and off == spur:
+				f2 += 0.5
+			elif signf(off) != signf(_schwenk) and _schwenk != 0.0:
 				f2 -= 0.8                                   # (the other side must be clearly better)
 			if f2 > best + 0.8:
 				best = f2
@@ -430,6 +444,11 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 	if _tp_v.length() > 0.3 or absf(_yaw_v) > 0.1:         # what comes into the arm in the next quarter second
 		var vor := _fegen(_tp + (_tp_v * 0.25).limit_length(1.2), _richtung(yaw + _yaw_v * 0.25, _pit_ist), d0).x
 		weich = minf(weich, maxf(vor, D_MIN))
+	if hart > 1.2:                                         # the feelers: an edge beside the arm (the arm turns slowly into it)
+		for fo in [FUEHLER, -FUEHLER]:
+			var fu := _fegen(_tp, _richtung(yaw + fo, _pit_ist), d0).x
+			if fu < hart:
+				weich = minf(weich, maxf(fu, 1.2))
 	if not _d_ok:
 		_d = weich
 		_d_ok = true
@@ -443,7 +462,7 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 	elif weich > _d + 0.02:
 		_arm_frei_t += dt
 		if _arm_frei_t > 0.35:
-			_d = minf(weich, _d + minf((weich - _d) * clampf(dt * 1.8, 0.0, 1.0), 3.0 * dt))
+			_d = minf(weich, _d + minf((weich - _d) * clampf(dt * (3.5 if _d < 1.4 else 1.8), 0.0, 1.0), 3.0 * dt))
 	_d = maxf(_d, D_MIN)
 	dist_ist = _d
 	_arm = clampf(_d / maxf(d0, 0.1), 0.0, 1.0)
