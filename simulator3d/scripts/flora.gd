@@ -277,7 +277,8 @@ static func bib(b, kind: String, list: Array, q: Dictionary, mmis := []) -> void
 	if sc == null or sc.root == null or b.m == null:
 		return
 	var st := stufe(b.m)
-	if st == "alt" or st == "lite":
+	# Lite (Besitzer 22.12.2026, Variante A): nur die Bergtal-Bäume, nur als 3D-Bild (baeume.gd lite_bilder) – keine Äste
+	if st == "alt" or (st == "lite" and not (Baeume.lite_bilder and Baeume.BERG_IMP.has(kind) and kind != "pine_shrub")):
 		return
 	var d: Dictionary = b.make(kind, q)
 	if d.is_empty() or not d.has("p"):

@@ -137,7 +137,7 @@ void fragment() {
 		// every tree its own green (darker / lighter, bluer / yellower), every spray a little different: depth in the crown
 		col *= (0.82 + 0.36 * n) * mix(vec3(0.86, 0.9, 0.9), vec3(1.14, 1.1, 0.88), hue) * (0.86 + 0.28 * v_drop);
 		if (conifer > 0.5) {
-			col = mix(vec3(dot(col, vec3(0.3, 0.6, 0.1))), col, 0.82) * vec3(1.06, 1.0, 0.86);   // needles: dull and warm, not grass or sea green
+			col = mix(vec3(dot(col, vec3(0.3, 0.6, 0.1))), col, 0.74) * vec3(1.06, 1.0, 0.86);   // needles: dull and warm, not grass or sea green
 		}
 	} else {
 		vec4 t = texture(leaf_tex, UV);

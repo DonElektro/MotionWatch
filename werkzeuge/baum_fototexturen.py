@@ -411,7 +411,9 @@ def alpenrose(at, rnd, blueten=True):
 
 
 def nadel(at, art: str, rnd) -> Image.Image:
-    """Fichte / Tanne: grosser Fotozweig vorne, kleinere dahinter (dunkler); Kiefer: Kiefernzweige"""
+    """Kiefer: Kiefernzweige als Büschel. Fichte / Tanne (22.12.2026): ein ganzes Astende von oben gesehen – Achse mit vielen
+    kleinen Foto-Zweigen links und rechts (Fischgrat), unten breit, zur Spitze schmal. Vorher ein einziger grosser Fächer:
+    am Baum sah jede Karte wie ein riesiges Blatt aus."""
     S = GROESSE * SS
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     base = (S / 2, S - 2 * SS)
@@ -420,26 +422,36 @@ def nadel(at, art: str, rnd) -> Image.Image:
         sch = teil(at, "p_schraeg")
         lay = [(0.25, sch, -48, 0.7, False), (0.3, sch, 48, 0.7, True), (0.5, g, -22, 0.82, False), (0.55, g, 24, 0.84, True),
                (0.7, sch, -10, 0.85, True), (1.0, g, 0, 0.98, False)]
-    elif art == "tanne":
-        big = teil(at, "f_gross2")
-        y1 = teil(at, "f_y1")
-        sd = teil(at, "f_seite")
-        lay = [(0.2, sd, -62, 0.5, False), (0.25, sd, 62, 0.5, True), (0.45, y1, -34, 0.72, False), (0.5, y1, 34, 0.72, True),
-               (1.0, big, 0, 0.98, False)]
-    else:                                          # fichte
-        big = teil(at, "f_gross1")
-        y1 = teil(at, "f_y1")
-        y2 = teil(at, "f_y2")
-        sm = teil(at, "f_schmal")
-        lay = [(0.2, y2, -40, 0.62, False), (0.25, y2, 42, 0.6, True), (0.35, sm, -12, 0.5, False), (0.45, y1, -22, 0.78, False),
-               (0.5, y1, 24, 0.76, True), (1.0, big, 0, 0.98, False)]
-    for depth, spr, ang, h, fl in lay:
-        stempel(img, spr, base, ang + rnd.uniform(-4, 4), S * h * 0.9, 0.62 + 0.42 * depth, fl)
+        for depth, spr, ang, h, fl in lay:
+            stempel(img, spr, base, ang + rnd.uniform(-4, 4), S * h * 0.9, 0.62 + 0.42 * depth, fl)
+        return img
+    tanne = art == "tanne"
+    stuecke = [teil(at, n) for n in (("f_schmal", "f_seite", "f_y1", "f_schmal", "f_y2") if not tanne else ("f_schmal", "f_seite", "f_schmal", "f_y1"))]
+    tip = (S / 2 + rnd.uniform(-0.03, 0.03) * S, 0.07 * S)
+    pts = _bogen(base, tip, (rnd.uniform(-0.03, 0.03) * S, 0), 12)
+    dr = ImageDraw.Draw(img)
+    n = 13 if tanne else 11
+    # behind: darker, shorter twigs between the main ones (depth)
+    for i in range(n - 2):
+        u = 0.12 + 0.74 * (i + 0.5) / (n - 2)
+        for side in (-1, 1):
+            ln = S * (0.27 - 0.15 * u) * rnd.uniform(0.75, 1.0)
+            ang = _dir(pts, u) + side * rnd.uniform(34, 52)
+            stempel(img, rnd.choice(stuecke), _at(pts, u), ang, ln, rnd.uniform(0.52, 0.64), rnd.random() < 0.5)
+    zweig(dr, pts, 3.4 * SS, 1.2 * SS, (84, 62, 46, 255))
+    for i in range(n):
+        u = 0.05 + 0.83 * i / (n - 1)
+        for side in (-1, 1):
+            ln = S * ((0.36 - 0.2 * u) if not tanne else (0.31 - 0.16 * u)) * rnd.uniform(0.86, 1.08)
+            ang = _dir(pts, u) + side * (rnd.uniform(50, 68) if not tanne else rnd.uniform(60, 74))
+            stempel(img, rnd.choice(stuecke), _at(pts, u + rnd.uniform(-0.015, 0.015)), ang, ln, rnd.uniform(0.8, 1.02), rnd.random() < 0.5)
+    stempel(img, stuecke[0], _at(pts, 0.84), _dir(pts, 0.9), S * 0.17, 1.0, False)
     return img
 
 
 def laerche(at, rnd) -> Image.Image:
-    """Lärche: hängende Langtriebe mit Kurztrieben (Nadel-Rosetten); Nadelfarben aus dem Fichtenfoto"""
+    """Lärche: ein Astende mit dünnen, hängenden Seitentrieben voller Kurztriebe (Nadel-Rosetten), licht; Nadelfarben aus dem
+    Fichtenfoto (22.12.2026: Fischgrat wie die Fichte statt vier langer Ruten – die sahen am Baum wie Farnwedel aus)"""
     f = np.array(teil(at, "f_gross1"))
     px = f[f[..., 3] > 200][:, :3].astype(np.float32)
     lum = px.mean(axis=1)
@@ -447,20 +459,36 @@ def laerche(at, rnd) -> Image.Image:
     S = GROESSE * SS
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     dr = ImageDraw.Draw(img)
-    for t in range(4):
-        a0 = (S / 2 + (t - 1.5) * 0.06 * S, S - 2 * SS)
-        b = (a0[0] + (t - 1.5) * 0.13 * S + rnd.uniform(-0.03, 0.03) * S, a0[1] - rnd.uniform(0.7, 0.88) * S)
-        pts = _bogen(a0, b, ((t - 1.5) * 0.04 * S, 0.04 * S))
-        zweig(dr, pts, 2.2 * SS, 1.2 * SS, (96, 70, 52, 255))
-        for q in range(14):
-            c = _at(pts, 0.1 + 0.9 * q / 13)
-            for k in range(34):
+    base = (S / 2, S - 2 * SS)
+    tip = (S / 2 + rnd.uniform(-0.04, 0.04) * S, 0.08 * S)
+    pts = _bogen(base, tip, (rnd.uniform(-0.04, 0.04) * S, 0), 12)
+
+    def rosetten(tr, nq, hell):
+        for q in range(nq):
+            c = _at(tr, 0.12 + 0.88 * q / max(1, nq - 1))
+            for k in range(20):
                 ang = rnd.random() * math.tau
-                nl = rnd.uniform(0.035, 0.06) * S
-                col = px[rnd.randrange(len(px))] * rnd.uniform(1.05, 1.3)
-                e = (c[0] + math.cos(ang) * nl, c[1] + math.sin(ang) * nl * 0.8)
-                dr.line([c, e], fill=tuple(int(min(255, v)) for v in col) + (255,), width=max(1, int(1.6 * SS)))
-            dr.ellipse([c[0] - 2 * SS, c[1] - 2 * SS, c[0] + 2 * SS, c[1] + 2 * SS], fill=(90, 66, 48, 255))
+                nl = rnd.uniform(0.022, 0.038) * S
+                col = px[rnd.randrange(len(px))] * rnd.uniform(1.05, 1.3) * hell
+                e = (c[0] + math.cos(ang) * nl, c[1] + math.sin(ang) * nl * 0.85)
+                dr.line([c, e], fill=tuple(int(min(255, v)) for v in col) + (255,), width=max(1, int(1.5 * SS)))
+            dr.ellipse([c[0] - 1.6 * SS, c[1] - 1.6 * SS, c[0] + 1.6 * SS, c[1] + 1.6 * SS], fill=(90, 66, 48, 255))
+
+    n = 9
+    for lage, hell in ((0, 0.68), (1, 1.0)):
+        for i in range(n):
+            u = 0.06 + 0.8 * (i + 0.5 * (1 - lage)) / n
+            for side in (-1, 1):
+                ln = S * (0.34 - 0.18 * u) * rnd.uniform(0.8, 1.1) * (0.8 if lage == 0 else 1.0)
+                ang = math.radians(_dir(pts, u) + side * rnd.uniform(48, 70))
+                a0 = _at(pts, u)
+                b0 = (a0[0] + math.sin(ang) * ln, a0[1] - math.cos(ang) * ln)
+                tr = _bogen(a0, b0, (0, 0.035 * S), 6)             # hanging a little
+                zweig(dr, tr, 1.6 * SS, 0.9 * SS, (96, 70, 52, 255))
+                rosetten(tr, max(3, int(ln / (0.04 * S))), hell)
+        if lage == 0:
+            zweig(dr, pts, 2.6 * SS, 1.2 * SS, (96, 70, 52, 255))
+    rosetten(pts, 16, 1.0)
     return img
 
 
@@ -521,7 +549,16 @@ def main():
         bg.alpha_composite(Image.fromarray(a, "RGBA"))
         tiles.append(bg.convert("RGB").resize((256, 256)))
     print("zusammen %.1f KB" % (total / 1024.0))
-    print("const FOTO_REF := {" + ", ".join('"%s": Color(%.4f, %.4f, %.4f)' % (k, v[0], v[1], v[2]) for k, v in refs.items()) + "}")
+    zeile = "const FOTO_REF := {" + ", ".join('"%s": Color(%.4f, %.4f, %.4f)' % (k, v[0], v[1], v[2]) for k, v in refs.items()) + "}"
+    print(zeile)
+    gd = os.path.join(args.aus, "..", "scripts", "baeume.gd")
+    if os.path.exists(gd) and args.groesse == GROESSE:        # the line belongs into the script (as one line)
+        import re
+        t = open(gd).read()
+        t2 = re.sub(r"^const FOTO_REF := \{.*?\}$", lambda m: zeile, t, count=1, flags=re.M | re.S)
+        if t2 != t:
+            open(gd, "w").write(t2)
+            print("scripts/baeume.gd: const FOTO_REF eingetragen")
     if args.vorschau:
         W = 5
         sh = Image.new("RGB", (256 * W, 256 * ((len(tiles) + W - 1) // W)), (255, 255, 255))

@@ -39,7 +39,7 @@ const NADEL := ["fichte", "tanne", "laerche", "kiefer", "arve", "legfoehre"]
 const FSPEC := {
 	"fichte": {"droop": Vector2(0.15, 0.35), "vorhang": 2, "nb": 1.0, "sprigs": 1.0, "tilt": Vector2(0.5, 1.1)},
 	"tanne": {"droop": Vector2(-0.06, 0.08), "vorhang": 0, "nb": 0.9, "sprigs": 1.3, "tilt": Vector2(0.35, 0.8)},
-	"laerche": {"droop": Vector2(0.2, 0.45), "vorhang": 1, "nb": 0.75, "sprigs": 0.9, "tilt": Vector2(0.5, 1.2), "gfx_sprigs": 1.5, "karte": 0.72},
+	"laerche": {"droop": Vector2(0.2, 0.45), "vorhang": 1, "nb": 0.75, "sprigs": 0.9, "tilt": Vector2(0.5, 1.2), "gfx_sprigs": 1.3, "karte": 0.8},
 }
 # Laubbäume / Kiefer / Sträucher (_laub): stamm gabel | leiter (durchgehend) | ruten (vom Boden); bend = Bogen der Hauptäste,
 # knorr = knorrig, sec = Menge Seitenäste, tuft = Grösse der Büschel zum Kronen-Teil, haengt / auf = Büschel hängend / nach oben
@@ -105,18 +105,14 @@ static var gfx := OS.get_environment("MW_BAEUME") != "alt"
 const FADE := 8.0                    # m: weicher Übergang nah -> fern (gerastert)
 const DICHTE := 1.45                 # mehr Seitenäste / Büschel als vorher (kein Kern mehr dahinter)
 # mittlere Blattfarbe der Foto-Zweige (linear, von werkzeuge/baum_fototexturen.py)
-const FOTO_REF := {"fichte": Color(0.0614, 0.0892, 0.0212), "tanne": Color(0.0715, 0.1017, 0.0257), "kiefer": Color(0.0685, 0.0858, 0.0321),
-		"laerche": Color(0.1277, 0.1847, 0.0436), "buche": Color(0.0817, 0.1006, 0.0248), "hasel": Color(0.1351, 0.1774, 0.0249),
-		"birke": Color(0.1937, 0.2215, 0.0276), "obst": Color(0.1202, 0.1355, 0.0533), "liguster": Color(0.1443, 0.1604, 0.0702),
-		"eiche": Color(0.0799, 0.0996, 0.0259), "ahorn": Color(0.1269, 0.1647, 0.0239), "esche": Color(0.1638, 0.1805, 0.0836),
-		"holunder": Color(0.1443, 0.1907, 0.0288), "alpenrose": Color(0.1051, 0.1409, 0.0570)}
+const FOTO_REF := {"fichte": Color(0.0531, 0.0773, 0.0182), "tanne": Color(0.0595, 0.0855, 0.0210), "kiefer": Color(0.0685, 0.0858, 0.0321), "laerche": Color(0.1049, 0.1507, 0.0363), "buche": Color(0.0817, 0.1006, 0.0248), "hasel": Color(0.1351, 0.1774, 0.0249), "birke": Color(0.1937, 0.2215, 0.0276), "obst": Color(0.1202, 0.1355, 0.0533), "liguster": Color(0.1443, 0.1604, 0.0702), "eiche": Color(0.0799, 0.0996, 0.0259), "ahorn": Color(0.1351, 0.1722, 0.0229), "esche": Color(0.1638, 0.1805, 0.0836), "holunder": Color(0.1443, 0.1907, 0.0288), "alpenrose": Color(0.1051, 0.1409, 0.0570)}
 # 3D-Bilder (werkzeuge/baum_impostor.gd): Rahmen (Breite, Höhe in m), Mitte über dem Fuss, Höhe des gebackenen Baums (m),
 # Pixel pro Rahmen (Höhe); 8 Richtungen × 2 Höhen (0°, 40°). Bergtal-Arten mit «berg_».
 const IMP_NA := 8
 const IMP_NE := 2
 const IMP_ELEV := 40.0
 # (Zeile von werkzeuge/baum_impostor.py)
-const IMP := {"ahorn": {"w": 6.046, "h": 9.069, "mid": 3.150, "baum_h": 5.776, "px": 192}, "berg_arve": {"w": 6.659, "h": 10.654, "mid": 3.931, "baum_h": 7.480, "px": 192}, "berg_fichte": {"w": 5.918, "h": 13.527, "mid": 5.918, "baum_h": 12.000, "px": 192}, "berg_laerche": {"w": 5.675, "h": 11.843, "mid": 5.050, "baum_h": 10.100, "px": 192}, "berg_legfoehre": {"w": 4.586, "h": 4.891, "mid": 0.451, "baum_h": 1.000, "px": 192}, "birke": {"w": 3.943, "h": 8.228, "mid": 3.506, "baum_h": 7.140, "px": 192}, "buche": {"w": 6.846, "h": 9.666, "mid": 3.228, "baum_h": 5.841, "px": 192}, "eiche": {"w": 10.860, "h": 13.366, "mid": 3.959, "baum_h": 7.015, "px": 192}, "esche": {"w": 6.330, "h": 9.495, "mid": 3.327, "baum_h": 5.719, "px": 192}, "fichte": {"w": 4.891, "h": 9.029, "mid": 3.539, "baum_h": 7.100, "px": 192}, "hasel": {"w": 3.914, "h": 5.077, "mid": 1.551, "baum_h": 2.562, "px": 192}, "holunder": {"w": 3.766, "h": 4.519, "mid": 0.766, "baum_h": 1.568, "px": 192}, "kiefer": {"w": 7.579, "h": 13.992, "mid": 5.639, "baum_h": 10.412, "px": 192}, "laerche": {"w": 5.260, "h": 8.416, "mid": 3.012, "baum_h": 6.050, "px": 192}, "obst": {"w": 5.001, "h": 6.669, "mid": 2.028, "baum_h": 3.583, "px": 192}, "tanne": {"w": 5.369, "h": 9.205, "mid": 3.550, "baum_h": 7.100, "px": 192}}
+const IMP := {"ahorn": {"w": 6.046, "h": 9.069, "mid": 3.150, "baum_h": 5.776, "px": 192}, "berg_arve": {"w": 6.659, "h": 10.654, "mid": 3.931, "baum_h": 7.480, "px": 192}, "berg_fichte": {"w": 5.918, "h": 13.527, "mid": 5.918, "baum_h": 12.000, "px": 192}, "berg_laerche": {"w": 4.960, "h": 11.337, "mid": 5.050, "baum_h": 10.100, "px": 192}, "berg_legfoehre": {"w": 4.586, "h": 4.891, "mid": 0.451, "baum_h": 1.000, "px": 192}, "birke": {"w": 3.943, "h": 8.228, "mid": 3.506, "baum_h": 7.140, "px": 192}, "buche": {"w": 6.846, "h": 9.666, "mid": 3.228, "baum_h": 5.841, "px": 192}, "eiche": {"w": 10.860, "h": 13.366, "mid": 3.959, "baum_h": 7.015, "px": 192}, "esche": {"w": 6.330, "h": 9.495, "mid": 3.327, "baum_h": 5.719, "px": 192}, "fichte": {"w": 4.891, "h": 9.029, "mid": 3.539, "baum_h": 7.100, "px": 192}, "hasel": {"w": 3.914, "h": 5.077, "mid": 1.551, "baum_h": 2.562, "px": 192}, "holunder": {"w": 3.766, "h": 4.519, "mid": 0.766, "baum_h": 1.568, "px": 192}, "kiefer": {"w": 7.579, "h": 13.992, "mid": 5.639, "baum_h": 10.412, "px": 192}, "laerche": {"w": 5.260, "h": 8.416, "mid": 3.012, "baum_h": 6.050, "px": 192}, "obst": {"w": 5.001, "h": 6.669, "mid": 2.028, "baum_h": 3.583, "px": 192}, "tanne": {"w": 5.369, "h": 9.205, "mid": 3.550, "baum_h": 7.100, "px": 192}}
 const BERG_IMP := {"spruce": "berg_fichte", "larch": "berg_laerche", "arve": "berg_arve", "pine_shrub": "berg_legfoehre"}
 static var bake := false             # werkzeuge/baum_impostor.gd: no far pictures while baking
 # Foto-Rinde (22.12.2026): texturen/baum_rinde.webp = vier Lagen übereinander (werkzeuge/baum_rinde.py, dort RINDE_REF);
@@ -127,6 +123,10 @@ const RINDE_LAGE := {"fichte": 0, "arve": 0, "legfoehre": 0, "obst": 0, "ahorn":
 # Rindenfarbe mit Foto: Fichte und Lärche grauer (die rotbraunen Farben waren für das gezeichnete Muster)
 const RINDE_FOTO := {"fichte": Color(0.3, 0.25, 0.21), "laerche": Color(0.36, 0.27, 0.22), "arve": Color(0.36, 0.33, 0.3)}
 static var _rinde_tex: Texture2DArray = null
+# Lite (Besitzer 22.12.2026, Variante A): die Bergtal-Bäume als 3D-Bild statt der Kegel, in jeder Entfernung, ohne Äste und
+# ohne Normalen-Bild (eine Textur-Abfrage pro Bildpunkt). MW_BAEUME_LITE=0 = Kegel wie vorher (zum Messen).
+static var lite_bilder := OS.get_environment("MW_BAEUME_LITE") != "0"
+const LITE_WEIT := 350.0             # m: so weit sind die Bilder in Lite zu sehen (die Kegel: 220 m)
 static var _schatten_mat: ShaderMaterial = null
 
 static var _tex := {}
@@ -711,6 +711,16 @@ static func bib(bm_job: Dictionary, st: String, kind: String, items: Array, d: D
 				g.material_override = schatten_mat()
 		var k := _k(bm, crown)
 		var mid := _mitte(_bib_parts(voll, Transform3D(), 1.0)[0])
+		if st == "lite":                                       # only the pictures (Lite has no shadows of the trees: cones away)
+			for g: GeometryInstance3D in mmis:
+				if g.layers == 1:
+					g.visible = false
+			for e in items:
+				var sc0 := float(e[2]) if e.size() > 2 else 1.0
+				var xf0: Transform3D = to_world * Transform3D(Basis(Vector3.UP, float(e[1])).scaled(Vector3.ONE * sc0), e[0])
+				_add_imp(bm, ia, xf0.origin, float(e[1]) + to_world.basis.get_euler().y, sc0, sc0, mid * sc0, k, CELL * 8.0)
+				n += 1
+			return n
 		var netz: Dictionary = bm["netz"]
 		if not netz.has(art):
 			netz[art] = {"d": voll, "cells": {}}
@@ -817,7 +827,7 @@ static func flush(job: Dictionary, root: Node3D, sync: Node, noise: Texture2D) -
 		return
 	var bm: Dictionary = job["bm"]
 	var st: String = bm["st"]
-	var d_near := nah(st)
+	var d_near := nah(st) if st != "lite" else 0.0
 	var mats := []
 	var bark_m := ShaderMaterial.new()
 	bark_m.shader = load("res://shaders/rinde.gdshader")
@@ -834,7 +844,7 @@ static func flush(job: Dictionary, root: Node3D, sync: Node, noise: Texture2D) -
 		bp.append(Color(v.x, v.y, v.z, v.w))
 	bark_m.set_shader_parameter("bark_cols", bc)
 	bark_m.set_shader_parameter("bark_p", bp)
-	var rt := rinde_tex()
+	var rt := rinde_tex() if st != "lite" else null
 	if rt != null:
 		var lg := PackedFloat32Array()
 		for a in RINDE_ARTEN:
@@ -887,14 +897,17 @@ static func flush(job: Dictionary, root: Node3D, sync: Node, noise: Texture2D) -
 		if not ii.is_empty():
 			im.set_shader_parameter("imp", 1.0)
 			im.set_shader_parameter("imp_tex", load("res://texturen/baum_imp_%s.webp" % art))
-			im.set_shader_parameter("imp_nrm", load("res://texturen/baum_imp_%s_n.webp" % art))
+			if st == "lite":
+				im.set_shader_parameter("einfach", 1.0)
+			else:
+				im.set_shader_parameter("imp_nrm", load("res://texturen/baum_imp_%s_n.webp" % art))
 			im.set_shader_parameter("size", Vector2(float(ii["w"]), float(ii["h"])))
 			im.set_shader_parameter("mid", float(ii["mid"]))
 			im.set_shader_parameter("px_h", float(ii.get("px", 192)))
 			im.set_shader_parameter("na", float(IMP_NA))
 			im.set_shader_parameter("ne", float(IMP_NE))
 			im.set_shader_parameter("elev", IMP_ELEV)
-			im.set_shader_parameter("fade_band", fade)
+			im.set_shader_parameter("fade_band", fade if st != "lite" else 0.0)
 			im.set_shader_parameter("schnee", 1.0 if bm.get("schnee", false) else 0.0)
 		else:
 			im.set_shader_parameter("imp_tex", load("res://texturen/flora_fern_%s.png" % art) if ResourceLoader.exists("res://texturen/flora_fern_%s.png" % art) else tex(art))
@@ -902,7 +915,7 @@ static func flush(job: Dictionary, root: Node3D, sync: Node, noise: Texture2D) -
 		mats.append(im)
 		for key in bm["imp"][art]:
 			# Bergtal: big groups (256 m), visible much further than the cones were (480 m; only two triangles per tree); scenes: from a bit before NAH on
-			_mm(root, "baum_fern", bm["imp"][art][key], _imp(), im, 1100.0 if berg else 0.0,
+			_mm(root, "baum_fern", bm["imp"][art][key], _imp(), im, (LITE_WEIT if st == "lite" else 1100.0) if berg else 0.0,
 					0.0 if berg else maxf(0.0, d_near - CELL * 1.5 - fade))
 	sync.groups.append([bm["crowns"], mats])
 	sync_group([bm["crowns"], mats])

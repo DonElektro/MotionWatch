@@ -33,6 +33,7 @@ uniform float mid = 3.5;             // centre of the frames above the foot (m, 
 uniform float px_h = 192.0;          // pixels of one frame (height) - for the alpha test in the small mipmaps
 uniform float schnee = 0.0;
 uniform float leaf_k = 2.1;
+uniform float einfach = 0.0;         // Lite: the nearest frame only (one texture read), no normal picture, upright when close
 
 varying vec3 wpos;
 varying vec3 v_col;
@@ -66,6 +67,9 @@ void vertex() {
 		vec3 tc = CAMERA_POSITION_WORLD - ctr;
 		float dl = max(length(tc), 0.01);
 		vec3 v = tc / dl;
+		if (einfach > 0.5) {
+			v = normalize(vec3(v.x, v.y * smoothstep(8.0, 30.0, dl), v.z));    // close: upright (no card leaning over you)
+		}
 		vec3 hz = vec3(v.x, 0.0, v.z);
 		vec3 right = length(hz) > 0.001 ? normalize(cross(vec3(0.0, 1.0, 0.0), hz)) : vec3(1.0, 0.0, 0.0);
 		vec3 upv = normalize(cross(v, right));
@@ -121,6 +125,10 @@ void fragment() {
 		float we = v_fr.y - r0;
 		float r1 = min(r0 + 1.0, ne - 1.0);
 		vec2 uv = vec2(UV.x, UV.y);
+		if (einfach > 0.5) {
+			t = texture(imp_tex, fuv(uv, floor(v_fr.x + 0.5), floor(v_fr.y + 0.5)));
+			nf = normalize(vec3((UV.x - 0.5) * 1.5, 0.35, 0.8));
+		} else {
 		vec4 t00 = texture(imp_tex, fuv(uv, i0, r0));
 		vec4 t10 = texture(imp_tex, fuv(uv, i0 + 1.0, r0));
 		vec4 t01 = texture(imp_tex, fuv(uv, i0, r1));
@@ -131,6 +139,7 @@ void fragment() {
 		vec3 n01 = texture(imp_nrm, fuv(uv, i0, r1)).xyz;
 		vec3 n11 = texture(imp_nrm, fuv(uv, i0 + 1.0, r1)).xyz;
 		nf = mix(mix(n00, n10, wa), mix(n01, n11, wa), we) * 2.0 - 1.0;
+		}
 		vec2 ts = UV * vec2(px_h * size.x / max(size.y, 0.01), px_h);
 		float lodv = log2(max(max(length(dFdx(ts)), length(dFdy(ts))), 1.0));
 		if (t.a < mix(0.45, 0.25, clamp(lodv / 3.0, 0.0, 1.0))) {
