@@ -9,7 +9,9 @@
 // INSTANCE_CUSTOM.xyz = from the foot to the centre of the crown (near / far switch like the cards), .w = crown material index.
 // Instance: rotation round y (direction of the tree) and scale (x = size, y = height factor; negative x = mirrored, imp = 0).
 shader_type spatial;
-render_mode cull_disabled, depth_draw_opaque;
+// shadows_disabled (22.12.2026): the picture stands in the middle of its own shadow caster (cone / ball) - it would be black
+// between the near / far switch and the end of the shadows; the shading comes from the baked normals.
+render_mode cull_disabled, depth_draw_opaque, shadows_disabled;
 
 uniform sampler2D imp_tex : filter_linear_mipmap, repeat_disable;
 uniform sampler2D imp_nrm : filter_linear_mipmap, repeat_disable;
@@ -53,8 +55,8 @@ void vertex() {
 	v_col = cols[k].rgb;
 	v_bare = states[k].x;
 	v_bl = states[k].y;
-	v_hue = fract(sin(dot(foot.xz, vec2(12.9898, 78.233))) * 43758.5453);
 	vec3 cw = foot + INSTANCE_CUSTOM.xyz;
+	v_hue = fract(sin(dot((imp > 0.5 ? cw : foot).xz, vec2(12.9898, 78.233))) * 43758.5453);   // 3D picture: the same green as the near tree
 	float dcam = length(cw - CAMERA_POSITION_WORLD);
 	v_fade = fade_band > 0.0 ? smoothstep(near_d - fade_band, near_d, dcam) : step(near_d, dcam);
 	float a = wind / 60.0;
@@ -154,7 +156,7 @@ void fragment() {
 		if (v_bl > 0.0 && texture(noise_tex, UV * 9.0 + wpos.xz * 0.1).r > 1.0 - 0.45 * v_bl) {
 			col = vec3(0.86, 0.8, 0.8) * t.r * 1.6;
 		}
-		col *= mix(vec3(0.95, 1.0, 0.94), vec3(1.05, 1.02, 0.9), v_hue);
+		col *= imp > 0.5 ? mix(vec3(0.86, 0.9, 0.9), vec3(1.14, 1.1, 0.88), v_hue) : mix(vec3(0.95, 1.0, 0.94), vec3(1.05, 1.02, 0.9), v_hue);
 	} else {
 		col = bark_col.rgb * max(t.b, 0.2) * 1.8;
 	}

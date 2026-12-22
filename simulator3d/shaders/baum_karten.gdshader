@@ -44,6 +44,8 @@ varying float hue;
 varying vec3 v_col;
 varying float v_bl;
 varying float v_fade;
+varying float v_ao;
+varying float v_drop;
 
 void vertex() {
 	bool nz = netz > 0.5;
@@ -85,7 +87,25 @@ void vertex() {
 		VERTEX += inverse(mat3(MODEL_MATRIX)) * (vw - vw0);
 		wpos = vw;
 	}
-	outn = normalize(wpos - cw + vec3(0.0, 0.6, 0.0));
+	// Grafik «Bäume nah» (22.12.2026): the normal of the crown. Conifers: away from the TRUNK (not from the centre of the
+	// crown - the lower half of a tall tree pointed down and was black) and well upwards; broad-leaved: away from the centre,
+	// never much downwards. v_ao: deep in the crown and low down it is darker (the light comes from above and outside).
+	vec3 rel = wpos - cw;
+	float rh = length(rel.xz);
+	if (foto > 0.5) {
+		if (conifer > 0.5) {
+			outn = normalize(vec3(rel.x, 0.0, rel.z) / max(rh, 0.35) + vec3(0.0, 0.5, 0.0));
+			v_ao = mix(0.5, 1.0, smoothstep(0.25, 1.6, length(cardw.xz - cw.xz))) * mix(0.82, 1.0, smoothstep(-4.0, 2.5, rel.y));
+		} else {
+			rel.y = max(rel.y, -0.35 * rh);
+			outn = normalize(rel + vec3(0.0, 0.7, 0.0));
+			v_ao = mix(0.6, 1.0, smoothstep(0.5, 2.2, length(cardw - cw))) * mix(0.85, 1.0, smoothstep(-1.5, 1.0, cardw.y - cw.y));
+		}
+	} else {
+		outn = normalize(wpos - cw + vec3(0.0, 0.6, 0.0));
+		v_ao = 1.0;
+	}
+	v_drop = drop;
 }
 
 float dither(vec2 p) {
@@ -114,7 +134,11 @@ void fragment() {
 			col = v_col * foto_gain * 0.8;          // alpine rose out of flower: leaves where the flowers were
 		}
 		float n = texture(noise_tex, wpos.xz * 0.15 + wpos.y * 0.1).r;
-		col *= (0.82 + 0.36 * n) * mix(vec3(0.95, 1.0, 0.94), vec3(1.05, 1.02, 0.9), hue);
+		// every tree its own green (darker / lighter, bluer / yellower), every spray a little different: depth in the crown
+		col *= (0.82 + 0.36 * n) * mix(vec3(0.86, 0.9, 0.9), vec3(1.14, 1.1, 0.88), hue) * (0.86 + 0.28 * v_drop);
+		if (conifer > 0.5) {
+			col = mix(vec3(dot(col, vec3(0.3, 0.6, 0.1))), col, 0.82) * vec3(1.06, 1.0, 0.86);   // needles: dull and warm, not grass or sea green
+		}
 	} else {
 		vec4 t = texture(leaf_tex, UV);
 		if (t.a < 0.5) {
@@ -140,7 +164,10 @@ void fragment() {
 		col = mix(col, vec3(0.86, 0.88, 0.92), schnee * smoothstep(0.25, 0.65, nw.y) * smoothstep(0.35, 0.6, n2 + 0.2));
 	}
 	float inner = clamp(dot(outn, normalize(CAMERA_POSITION_WORLD - wpos)), 0.0, 1.0);
-	col *= 0.78 + 0.25 * inner;
+	col *= (0.78 + 0.25 * inner) * v_ao;
+	if (foto > 0.5) {
+		col *= mix(0.68, 1.0, smoothstep(-0.6, 0.35, cn.y));       // seen from below a spray is in its own shade
+	}
 	col *= 1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (wpos.xz + cloud_off) * 0.0035).r);
 	if (bake_normal > 0.5) {
 		ALBEDO = vec3(0.0);

@@ -39,7 +39,7 @@ const NADEL := ["fichte", "tanne", "laerche", "kiefer", "arve", "legfoehre"]
 const FSPEC := {
 	"fichte": {"droop": Vector2(0.15, 0.35), "vorhang": 2, "nb": 1.0, "sprigs": 1.0, "tilt": Vector2(0.5, 1.1)},
 	"tanne": {"droop": Vector2(-0.06, 0.08), "vorhang": 0, "nb": 0.9, "sprigs": 1.3, "tilt": Vector2(0.35, 0.8)},
-	"laerche": {"droop": Vector2(0.2, 0.45), "vorhang": 1, "nb": 0.75, "sprigs": 0.9, "tilt": Vector2(0.5, 1.2)},
+	"laerche": {"droop": Vector2(0.2, 0.45), "vorhang": 1, "nb": 0.75, "sprigs": 0.9, "tilt": Vector2(0.5, 1.2), "gfx_sprigs": 1.5, "karte": 0.72},
 }
 # Laubbäume / Kiefer / Sträucher (_laub): stamm gabel | leiter (durchgehend) | ruten (vom Boden); bend = Bogen der Hauptäste,
 # knorr = knorrig, sec = Menge Seitenäste, tuft = Grösse der Büschel zum Kronen-Teil, haengt / auf = Büschel hängend / nach oben
@@ -119,6 +119,15 @@ const IMP_ELEV := 40.0
 const IMP := {"ahorn": {"w": 6.046, "h": 9.069, "mid": 3.150, "baum_h": 5.776, "px": 192}, "berg_arve": {"w": 6.659, "h": 10.654, "mid": 3.931, "baum_h": 7.480, "px": 192}, "berg_fichte": {"w": 5.918, "h": 13.527, "mid": 5.918, "baum_h": 12.000, "px": 192}, "berg_laerche": {"w": 5.675, "h": 11.843, "mid": 5.050, "baum_h": 10.100, "px": 192}, "berg_legfoehre": {"w": 4.586, "h": 4.891, "mid": 0.451, "baum_h": 1.000, "px": 192}, "birke": {"w": 3.943, "h": 8.228, "mid": 3.506, "baum_h": 7.140, "px": 192}, "buche": {"w": 6.846, "h": 9.666, "mid": 3.228, "baum_h": 5.841, "px": 192}, "eiche": {"w": 10.860, "h": 13.366, "mid": 3.959, "baum_h": 7.015, "px": 192}, "esche": {"w": 6.330, "h": 9.495, "mid": 3.327, "baum_h": 5.719, "px": 192}, "fichte": {"w": 4.891, "h": 9.029, "mid": 3.539, "baum_h": 7.100, "px": 192}, "hasel": {"w": 3.914, "h": 5.077, "mid": 1.551, "baum_h": 2.562, "px": 192}, "holunder": {"w": 3.766, "h": 4.519, "mid": 0.766, "baum_h": 1.568, "px": 192}, "kiefer": {"w": 7.579, "h": 13.992, "mid": 5.639, "baum_h": 10.412, "px": 192}, "laerche": {"w": 5.260, "h": 8.416, "mid": 3.012, "baum_h": 6.050, "px": 192}, "obst": {"w": 5.001, "h": 6.669, "mid": 2.028, "baum_h": 3.583, "px": 192}, "tanne": {"w": 5.369, "h": 9.205, "mid": 3.550, "baum_h": 7.100, "px": 192}}
 const BERG_IMP := {"spruce": "berg_fichte", "larch": "berg_laerche", "arve": "berg_arve", "pine_shrub": "berg_legfoehre"}
 static var bake := false             # werkzeuge/baum_impostor.gd: no far pictures while baking
+# Foto-Rinde (22.12.2026): texturen/baum_rinde.webp = vier Lagen übereinander (werkzeuge/baum_rinde.py, dort RINDE_REF);
+# Lage je Art (-1 = gezeichnetes Muster wie bisher: Birke)
+const RINDE_REF := [Color(0.509, 0.464, 0.421), Color(0.373, 0.330, 0.290), Color(0.362, 0.337, 0.276), Color(0.406, 0.369, 0.299)]
+const RINDE_LAGE := {"fichte": 0, "arve": 0, "legfoehre": 0, "obst": 0, "ahorn": 0, "laerche": 1, "kiefer": 1, "eiche": 2, "esche": 2,
+		"holunder": 2, "buche": 3, "tanne": 3, "hasel": 3, "alpenrose": 3, "liguster": 3, "birke": -1}
+# Rindenfarbe mit Foto: Fichte und Lärche grauer (die rotbraunen Farben waren für das gezeichnete Muster)
+const RINDE_FOTO := {"fichte": Color(0.3, 0.25, 0.21), "laerche": Color(0.36, 0.27, 0.22), "arve": Color(0.36, 0.33, 0.3)}
+static var _rinde_tex: Texture2DArray = null
+static var _schatten_mat: ShaderMaterial = null
 
 static var _tex := {}
 static var _imp_mesh: ArrayMesh = null
@@ -137,6 +146,35 @@ static func foto(art: String) -> Texture2D:
 	var a: String = TEX_OF.get(art, art)
 	var p := "res://texturen/baum_%s.webp" % a
 	return load(p) if ResourceLoader.exists(p) else null
+
+
+static func rinde_tex() -> Texture2DArray:
+	"""die Foto-Rinde als Textur mit vier Lagen (oder null: gezeichnet wie bisher)"""
+	if not gfx:
+		return null
+	if _rinde_tex == null and ResourceLoader.exists("res://texturen/baum_rinde.webp"):
+		var img: Image = (load("res://texturen/baum_rinde.webp") as Texture2D).get_image()
+		if img != null and img.get_width() > 0:
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGB8)
+			var w := img.get_width()
+			var lagen: Array[Image] = []
+			for i in range(img.get_height() / w):
+				var l := img.get_region(Rect2i(0, i * w, w, w))
+				l.generate_mipmaps()
+				lagen.append(l)
+			_rinde_tex = Texture2DArray.new()
+			_rinde_tex.create_from_images(lagen)
+	return _rinde_tex
+
+
+static func schatten_mat() -> ShaderMaterial:
+	"""Material der alten Kronen-Teile, die nur noch den Schatten werfen (kleiner: shaders/baum_schatten.gdshader)"""
+	if _schatten_mat == null:
+		_schatten_mat = ShaderMaterial.new()
+		_schatten_mat.shader = load("res://shaders/baum_schatten.gdshader")
+	return _schatten_mat
 
 
 static func imp_info(art: String) -> Dictionary:
@@ -288,7 +326,7 @@ static func _fichte(bm: Dictionary, r: RandomNumberGenerator, base_t: Transform3
 	_tube(B, pts, rads, 7 if st == "hoch" else 6, col, ctr, ups, wts)
 	var whorls := 4 if st == "hoch" else 3
 	var nb := maxi(3, int((8 if st == "hoch" else 7) * float(fs["nb"])))
-	var sprigs := maxi(2, int((6 if st == "hoch" else 4) * float(fs["sprigs"]) * (DICHTE if gfx else 1.0)))
+	var sprigs := maxi(2, int((6 if st == "hoch" else 4) * float(fs.get("gfx_sprigs", fs["sprigs"]) if gfx else fs["sprigs"]) * (DICHTE if gfx else 1.0)))
 	if gfx:
 		# Grafik «Bäume nah»: Quirle gleichmässig den ganzen Stamm hinauf, Astlänge nach dem Umriss aller Kegel zusammen
 		# (vorher je Kegel: übereinander gestapelte Scheiben, «Pagode»)
@@ -348,7 +386,7 @@ static func _ast_nadel(bm: Dictionary, art: String, r: RandomNumberGenerator, st
 			[_up_in(parts, bp[0]), _up_in(parts, bp[1]), _up_in(parts, bp[2]), _up_in(parts, bp[3])], [0.25, 0.55, 0.8, 1.0])
 	var dirw := (endw - start).normalized()
 	var side := upv.cross(dirw).normalized()
-	var csz := clampf(ln * s * 0.85, 0.45, 1.4)
+	var csz := clampf(ln * s * 0.85, 0.45, 1.4) * (float(fs.get("karte", 1.0)) if gfx else 1.0)   # larch: smaller, more sprays
 	for sp in range(sprigs):                         # flat side sprigs, tilted so you see them from the side too
 		var u2 := lerpf(0.35, 0.95, (sp + r.randf()) / sprigs)
 		var at: Vector3 = start.lerp(endw, u2) + bend * (4.0 * u2 * (1.0 - u2))
@@ -523,6 +561,7 @@ static func build(sc, plant: Node3D, art: String, st: String, job: Dictionary, b
 				parts.append({"t": t, "h": cy.height, "r": maxf(cy.bottom_radius, cy.top_radius), "rx": 0.0, "ry": 0.0})
 			if gfx:
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY   # no core: only the shadow of the crown
+				mi.material_override = schatten_mat()              # (smaller: the cards outside stand in the sun)
 			else:
 				mi.material_override = kern_of.call(crown, art)    # smaller core (the same part: same place, same twin)
 			mi.visibility_range_end = d_near
@@ -669,6 +708,7 @@ static func bib(bm_job: Dictionary, st: String, kind: String, items: Array, d: D
 				g.visible = false
 			else:
 				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				g.material_override = schatten_mat()
 		var k := _k(bm, crown)
 		var mid := _mitte(_bib_parts(voll, Transform3D(), 1.0)[0])
 		var netz: Dictionary = bm["netz"]
@@ -794,6 +834,18 @@ static func flush(job: Dictionary, root: Node3D, sync: Node, noise: Texture2D) -
 		bp.append(Color(v.x, v.y, v.z, v.w))
 	bark_m.set_shader_parameter("bark_cols", bc)
 	bark_m.set_shader_parameter("bark_p", bp)
+	var rt := rinde_tex()
+	if rt != null:
+		var lg := PackedFloat32Array()
+		for a in RINDE_ARTEN:
+			lg.append(float(RINDE_LAGE.get(a, -1)))
+		for a in RINDE_FOTO:
+			bc[RINDE_ARTEN.find(a)] = RINDE_FOTO[a]
+		bark_m.set_shader_parameter("bark_cols", bc)
+		bark_m.set_shader_parameter("foto", 1.0)
+		bark_m.set_shader_parameter("foto_tex", rt)
+		bark_m.set_shader_parameter("foto_ref", PackedColorArray(RINDE_REF))
+		bark_m.set_shader_parameter("foto_lage", lg)
 	mats.append(bark_m)
 	for key in bm["bark"]:
 		var B: Dictionary = bm["bark"][key]
@@ -831,7 +883,7 @@ static func flush(job: Dictionary, root: Node3D, sync: Node, noise: Texture2D) -
 		var ii := imp_info(art)
 		var berg := str(art).begins_with("berg_")
 		var ra: String = {"berg_fichte": "fichte", "berg_laerche": "laerche", "berg_arve": "arve", "berg_legfoehre": "legfoehre"}.get(art, art)
-		im.set_shader_parameter("bark_col", RINDE.get(ra, RINDE["fichte"]))
+		im.set_shader_parameter("bark_col", (RINDE_FOTO if gfx else RINDE).get(ra, RINDE.get(ra, RINDE["fichte"])))
 		if not ii.is_empty():
 			im.set_shader_parameter("imp", 1.0)
 			im.set_shader_parameter("imp_tex", load("res://texturen/baum_imp_%s.webp" % art))

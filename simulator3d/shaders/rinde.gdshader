@@ -20,6 +20,13 @@ uniform float bake_normal = 0.0;
 uniform float fine = 0.0;          // Hoch: bumpier bark
 uniform vec4 bark_cols[16] : source_color;  // per species (baeume.gd RINDE, RINDE_ARTEN)
 uniform vec4 bark_p[16];                     // pattern, scale x, scale y, relief (baeume.gd RINDE_P)
+// Grafik «Bäume nah» (22.12.2026): photo bark (texturen/baum_rinde.webp, four layers; werkzeuge/baum_rinde.py, CC0 Poly Haven).
+// foto_lage[species] = layer (-1: the drawn pattern above, e.g. the birch), recoloured to the bark colour of the species.
+uniform sampler2DArray foto_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform float foto = 0.0;
+uniform vec4 foto_ref[4] : source_color;
+uniform float foto_lage[16];
+uniform float foto_m = 0.75;                 // m of bark per picture
 
 varying vec3 wpos;
 varying float v_pat;
@@ -70,7 +77,24 @@ void fragment() {
 	vec4 bpar = bark_p[sid];
 	int pid = int(bpar.x + 0.5);
 	float bump = bpar.w;
-	if (pid == 0) {                           // small scales / plates (spruce, maple, fruit tree, stone pine)
+	float lage = foto > 0.5 ? foto_lage[sid] : -1.0;
+	if (lage > -0.5) {
+		// round the trunk there and back (mirrored): no seam, whatever the girth; thin twigs: streaks along
+		vec2 tuv = vec2(abs(UV.x * 2.0 - 1.0) * 3.1416 * max(v_rad, 0.012), UV.y) / foto_m;
+		vec3 ph = texture(foto_tex, vec3(tuv, lage)).rgb;
+		vec3 rf = max(foto_ref[int(lage + 0.5)].rgb, vec3(0.02));
+		float lr = dot(ph, vec3(0.2126, 0.7152, 0.0722)) / dot(rf, vec3(0.2126, 0.7152, 0.0722));
+		h = clamp(lr * 0.5, 0.0, 1.0);
+		float duenn = smoothstep(0.06, 0.015, v_rad);          // thin twigs: darker and calm (no white specks between the needles)
+		col *= mix(mix(vec3(lr), ph / rf, 0.7), vec3(0.62), duenn) * (0.9 + 0.2 * n1);
+		if (pid == 3) {                        // pine: thin orange bark up in the crown (soft, no speckles)
+			col = mix(col, vec3(0.46, 0.25, 0.13) * (0.7 + 0.5 * lr), 0.75 * smoothstep(0.16, 0.09, v_rad) * smoothstep(0.02, 0.05, v_rad));
+		}
+		// moss / lichen low on the trunk, on the weather side
+		float mo = smoothstep(0.55, 0.75, texture(noise_tex, wpos.xz * 0.35 + wpos.y * 0.12).r) * smoothstep(0.06, 0.14, v_rad);
+		col = mix(col, vec3(0.2, 0.25, 0.1) * (0.6 + 0.8 * lr), mo * 0.35);
+		bump *= 1.6;
+	} else if (pid == 0) {                           // small scales / plates (spruce, maple, fruit tree, stone pine)
 		float sc = texture(noise_tex, bc * bpar.yz).r;
 		h = smoothstep(0.35, 0.65, sc) * 0.7 + n1 * 0.3;
 		col *= mix(0.62, 1.12, h) * mix(vec3(1.0), vec3(1.08, 0.95, 0.88), n2);

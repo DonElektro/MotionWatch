@@ -67,6 +67,22 @@ func _layout() -> String:
 	return "obstacles=%d trees=%d sum=%.2f" % [main.obstacles.size(), main.tree_spots.size(), h]
 
 
+func _naechster_baum(pos: Vector3, min_h: float) -> Vector3:
+	"""Fuss des nächsten Baums (Hindernis mit Höhe «ht» ab min_h: die Bäume der Bergtal-Bibliothek) – gleich im alten und im
+	neuen Stand, weil die Hindernisse gleich bleiben"""
+	var best := 1e18
+	var foot := pos
+	for o in main.obstacles:
+		if not (o is Dictionary) or float(o.get("ht", 0.0)) < min_h or not o.has("c"):
+			continue
+		var c: Vector2 = o["c"]
+		var d := Vector2(c.x - pos.x, c.y - pos.z).length_squared()
+		if d < best:
+			best = d
+			foot = Vector3(c.x, main.ground_y(c.x, c.y), c.y)
+	return foot
+
+
 func _quiet() -> void:
 	main.control({"action": "set", "id": "auto", "value": false})
 	for v in main.visitors.get_children():
@@ -132,6 +148,14 @@ func _run() -> void:
 			look.y += main.ground_y(look.x, look.z)
 		elif v.get("ground_look", false):
 			look.y += main.ground_y(look.x, look.z)
+		if v.has("baum"):                                       # right in front of the tree nearest to pos (cones of the Bergtal library)
+			var bd: Dictionary = v["baum"]
+			var foot := _naechster_baum(pos, float(bd.get("min_h", 6.0)))
+			var dirh := Vector3(pos.x - foot.x, 0, pos.z - foot.z).normalized()
+			pos = foot + dirh * float(bd.get("dist", 5.0))
+			pos.y = main.ground_y(pos.x, pos.z) + 1.7
+			look = foot + Vector3(0, float(bd.get("h", 3.0)), 0)
+			print("BAEUME baum ", v["name"], " fuss=", foot, " kamera=", pos)
 		cam.fov = float(v.get("fov", 60.0))
 		cam.look_at_from_position(pos, look, Vector3.UP)
 		main.view_cam.global_transform = cam.global_transform
