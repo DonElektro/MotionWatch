@@ -95,6 +95,24 @@ _HX_SICHER2 = {                                            # 5.23.0: told when i
         'L’image n’a PAS été envoyée : les visages n’ont pas pu être rendus méconnaissables.',
         'L’immagine NON è stata inviata: non è stato possibile rendere irriconoscibili i volti.',
         'Il maletg n’è BETG vegnì tramess: las fatschas n’han betg pudì vegnir fatgas nunenconuschentas.'),
+    'not shared: there is no face detector on this device - «Download AI model» in the self-check brings one': (
+        'Nicht geteilt: Auf diesem Gerät fehlt ein Gesichts-Erkenner – «KI-Modell herunterladen» im Selbstcheck bringt einen',
+        'Pas partagé : aucun détecteur de visages sur cet appareil – «Télécharger le modèle IA» dans l’autodiagnostic en installe un',
+        'Non condiviso: su questo dispositivo manca un rilevatore di volti – «Scarica il modello IA» nell’autodiagnosi ne installa uno',
+        'Betg cundividì: sin quest apparat manca in detectur da fatschas – «Chargiar giu il model IA» en l’autocontroll installescha in'),
+    'Sharing pictures and videos': ('Bilder und Videos teilen', 'Partager des images et des vidéos', 'Condividere immagini e video', 'Cundivider maletgs e videos'),
+    'locked: no face detector on this device': ('gesperrt: Gesichts-Erkenner fehlt auf diesem Gerät', 'bloqué : aucun détecteur de visages sur cet appareil',
+                                               'bloccato: su questo dispositivo manca un rilevatore di volti', 'bloccà: sin quest apparat manca in detectur da fatschas'),
+    '«Download AI model» in the self-check brings one. Watching and downloading work as before.': (
+        '«KI-Modell herunterladen» im Selbstcheck bringt einen. Ansehen und Herunterladen gehen wie bisher.',
+        '«Télécharger le modèle IA» dans l’autodiagnostic en installe un. Regarder et télécharger fonctionnent comme avant.',
+        '«Scarica il modello IA» nell’autodiagnosi ne installa uno. Guardare e scaricare funzionano come prima.',
+        '«Chargiar giu il model IA» en l’autocontroll installescha in. Guardar e telechargiar funcziunan sco fin ussa.'),
+    '{n} old file(s) could not be deleted while making room. MoveEye goes on with the others - please check the drive, it can fill up.': (
+        '{n} alte Datei(en) liessen sich beim Platzmachen nicht löschen. MoveEye macht mit den anderen weiter – bitte das Laufwerk prüfen, es kann volllaufen.',
+        '{n} ancien(s) fichier(s) n’ont pas pu être supprimés pour faire de la place. MoveEye continue avec les autres – vérifie le disque, il peut se remplir.',
+        'Impossibile eliminare {n} vecchio/i file per fare spazio. MoveEye continua con gli altri – controlla l’unità, può riempirsi.',
+        '{n} datoteca(s) veglia(s) n’han betg pudì vegnir stizzadas per far plazza. MoveEye cuntinuescha cun las autras – controllescha l’unitad, ella po s’emplenir.'),
 }
 hx_register(_HX_SICHER)
 hx_register(_HX_SICHER2)

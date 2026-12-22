@@ -3,7 +3,7 @@
 #@ Einstieg: SELFTEST_EXTRA (jeder Teil hängt seine …_selftest an), i18n_missing()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: dienst_selftest, i18n_selftest, migrate_only_selftest, log_quiet_selftest, log_lock_selftest, outbox_once_selftest, blur_fail_selftest, rec_delete_selftest, hardware_loop_selftest
+#@ Tests: dienst_selftest, i18n_selftest, migrate_only_selftest, log_quiet_selftest, log_lock_selftest, outbox_once_selftest, blur_fail_selftest, rec_delete_selftest, cleanup_stuck_selftest, hardware_loop_selftest
 #@ Entscheide: Selbsttest bricht ab, wenn ein benutzter Text in fr / it / rm fehlt
 # ----------------------------------------------------------------------------
 # 2.98.18 (Wunsch Besitzer, Code-Pflege):
@@ -246,6 +246,14 @@ def blur_fail_selftest():
         assert share_jpg(jpg) is None                     # the only detector fails
         FACEBLUR.update(hog=None, how="")
         assert _fbx_jpg(img) is None                      # feedback promises «faces pixelated»: no detector, no picture
+        assert share_jpg(jpg) is None and str(BlurError()) == BLUR_NONE and share_video("/x/person_a.mp4") == (None, BLUR_NONE)
+        FACEBLUR["tried"] = True; am = globals()["ai_model_paths"]; globals()["ai_model_paths"] = lambda: (None, None)
+        try:
+            it = [x for x in health_check("de")["items"] if x["id"] == "share"]
+            assert it and "Gesichts-Erkenner" in it[0]["text"] and "KI-Modell" in it[0]["tip"], it
+            assert len({tr_err(BLUR_NONE, x) for x in ("de", "fr", "it", "rm", "en")}) == 5
+        finally:
+            globals()["ai_model_paths"] = am
         FACEBLUR.update(casc=Good(), how="faces")
         assert faces_blur_jpg(jpg) == jpg and share_jpg(jpg) and _fbx_jpg(img) and not fbx_shot_note("de")   # nobody in it: as before
         CFG["share_blur_faces"] = False
@@ -288,6 +296,69 @@ def rec_delete_selftest():
 
 
 SELFTEST_EXTRA.append(("Recordings: only really deleted ones are counted (430 / 578)", rec_delete_selftest))
+
+
+def cleanup_stuck_selftest():
+    """5.23.0 (067 / 410 / 220 / 420): a file that cannot be deleted does not stop the making of room; one push a day"""
+    class N:
+        def __init__(self):
+            self.t = []
+
+        def info(self, text, **k):
+            self.t.append(text); return True
+
+    class W:
+        notifier = N()
+    names = ("DATA_DIR", "log_event", "log_quiet", "rec_limit_gb")
+    keep = {k: globals()[k] for k in names}; kc = {k: CFG.get(k) for k in ("record_dir", "timelapse_max_gb", "timelapse_daily", "loop_hours")}
+    d, kw, kcl, mb, now = tempfile.mkdtemp(prefix="mw-cl-"), WATCH_REF.get("w"), dict(CLEANUP), STATE.get("rec_dir_mb"), time.time()
+    real, rm = _st_no_remove("stuck"); lines = []; w = W()
+
+    def mk(p, age, size=1000):
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "wb") as f:
+            f.write(b"x" * size)
+        os.utime(p, (now - age, now - age))
+    try:
+        globals().update(DATA_DIR=d, log_event=lambda k, t: lines.append(t), log_quiet=lambda *a, **k: True, rec_limit_gb=lambda: 2500 / 1024 ** 3)
+        CFG["record_dir"] = d; WATCH_REF["w"] = w; CLEANUP.update(areas={}, push_t=None)
+        mk(os.path.join(d, "stuck_a.mp4"), 900); mk(os.path.join(d, "stuck_a.json"), 900, 2)
+        for i, n in enumerate(("b", "c", "d", "e")):
+            mk(os.path.join(d, f"person_{n}.mp4"), 800 - 100 * i)
+        os.remove = rm
+        watch = MotionWatch.__new__(MotionWatch); watch.rec_name = ""
+        watch.cleanup_recordings()
+        left = sorted(f for f in os.listdir(d) if f.startswith(("person", "stuck")))
+        assert left == ["person_d.mp4", "person_e.mp4", "stuck_a.json", "stuck_a.mp4"], left      # b, c went although a is stuck
+        assert len(w.notifier.t) == 1 and any("could NOT" in x for x in lines), (w.notifier.t, lines)
+        n_log = len(lines); watch.cleanup_recordings()
+        assert len(w.notifier.t) == 1 and len(lines) == n_log      # again: no second push, no second line
+        CLEANUP.update(areas={}, push_t=None); cleanup_report("recordings", 1)
+        assert len(w.notifier.t) == 1                               # restart: the file remembers the day
+        CLEANUP["push_t"] = now - 90000; cleanup_report("recordings", 1)
+        assert len(w.notifier.t) == 2                               # the next day once more
+        # time-lapse: the oldest photo is stuck, the next ones go
+        tl = tl_dir()
+        for i in range(4):
+            mk(os.path.join(tl, f"tl_20261201_12000{i}.jpg"), 500 - i)
+        real2, rm2 = _st_no_remove("120000.jpg"); os.remove = rm2
+        CFG.update(timelapse_max_gb=1500 / 1024 ** 3, timelapse_daily=False); tl_cleanup()
+        assert sorted(tl_photos()) == ["tl_20261201_120000.jpg", "tl_20261201_120003.jpg"], tl_photos()
+        # continuous recording: too old, one piece stuck
+        os.remove = rm
+        for n in ("a_stuck.mp4", "b.mp4", "c.mp4"):
+            mk(os.path.join(loop_dir(), "2026-12-01", n), 90000)
+        lr = LoopRecorder.__new__(LoopRecorder); lr.last_clean = 0.0; lr.cur = ""; CFG["loop_hours"] = 1
+        getattr(LoopRecorder, "_clean")(lr)
+        assert os.listdir(os.path.join(loop_dir(), "2026-12-01")) == ["a_stuck.mp4"] and len(w.notifier.t) == 2
+        return "skipped, the others go; log once, one push a day, also after a restart"
+    finally:
+        os.remove = real; CFG.update(kc); WATCH_REF["w"] = kw; CLEANUP.clear(); CLEANUP.update(kcl); STATE["rec_dir_mb"] = mb
+        globals().update(keep)
+        shutil.rmtree(d, ignore_errors=True)
+
+
+SELFTEST_EXTRA.append(("Making room: a stuck file does not block the others (067 / 410)", cleanup_stuck_selftest))
 
 
 def hardware_loop_selftest():

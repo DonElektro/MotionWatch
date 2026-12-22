@@ -494,6 +494,9 @@ def health_check(lang=None):
                 if si["rec"] == "sd" and si["candidates"] else "")
     except Exception:
         pass
+    if CFG.get("share_blur_faces", True) and not faceblur_there():      # 5.23.0: told before somebody tries to share
+        add("share", "⤴", "Sharing pictures and videos", "warn", T("locked: no face detector on this device"),
+            "«Download AI model» in the self-check brings one. Watching and downloading work as before.")
     bt = CFG["backup_type"]
     if bt == "off":
         add("backup", "☁", "Backup", "warn", T("off"), "If the Pi is stolen, the recordings are gone: Settings → Backup (Telegram, WebDAV / NAS or USB stick).")

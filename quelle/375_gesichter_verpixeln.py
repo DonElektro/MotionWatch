@@ -24,7 +24,7 @@ FACE_CASCADE_DIRS = ["/usr/share/opencv4/haarcascades", "/usr/share/opencv/haarc
 
 def _faceblur_init():
     """load the detectors once (whatever this OpenCV has)"""
-    if FACEBLUR["tried"]:
+    if FACEBLUR["tried"] and (FACEBLUR["how"] or not ai_model_paths()[0]):
         return
     FACEBLUR["tried"] = True
     dirs = []
@@ -65,13 +65,27 @@ def _faceblur_init():
     FACEBLUR["how"] = ("faces" if FACEBLUR["casc"] is not None else "") + \
                       ("+persons" if (FACEBLUR["hog"] is not None or FACEBLUR["net"] is not None) else "")
     if not FACEBLUR["how"]:
-        log_event("sys", "Blur faces when sharing: this OpenCV has no face or person detector - pictures are shared without blurring")
+        log_event("sys", "Blur faces when sharing: this OpenCV has no face or person detector - pictures and videos are not shared")
 
 
 class BlurError(ValueError):
     """the faces could not be made unrecognisable: the picture must not leave the device"""
     def __init__(self):
-        super().__init__("not shared: the faces could not be made unrecognisable")
+        super().__init__(BLUR_FAILED if FACEBLUR["how"] else BLUR_NONE)
+
+
+BLUR_FAILED = "not shared: the faces could not be made unrecognisable"
+BLUR_NONE = "not shared: there is no face detector on this device - «Download AI model» in the self-check brings one"
+
+
+def faceblur_there():
+    """is there anything to find faces with? (cheap, loads nothing: for the self-check, which asks often)"""
+    if FACEBLUR["tried"] and FACEBLUR["how"]:
+        return True
+    if FACEBLUR["tried"]:
+        return bool(ai_model_paths()[0])                  # an AI model that came later: _faceblur_init looks again
+    return (getattr(cv2, "HOGDescriptor", None) is not None or getattr(cv2, "CascadeClassifier", None) is not None
+            or bool(ai_model_paths()[0]))
 
 
 def _persons_find(img):
@@ -115,6 +129,8 @@ def faces_find(img):
     _faceblur_init()
     if img is None or img.size == 0:
         return []
+    if not FACEBLUR["how"]:
+        raise BlurError()                                 # 5.23.0 (Besitzer 22.12.2026): no detector at all = nothing is shared
     H, W = img.shape[:2]
     boxes = []
     with FACEBLUR["lock"]:
@@ -195,7 +211,7 @@ def faces_blur_video(src):
         return src, ""
     _faceblur_init()
     if not FACEBLUR["how"]:
-        return src, ""                                          # nothing to find faces with (logged once)
+        return None, BLUR_NONE                                  # nothing to find faces with (logged once)
     cache = os.path.join(rec_dir(), ".cache"); os.makedirs(cache, exist_ok=True)
     dst = os.path.join(cache, os.path.splitext(os.path.basename(src))[0] + ".faces.mp4")
     try:

@@ -135,8 +135,6 @@ def _fbx_jpg(img, maxw=1024):
     img = img.copy()
     try:
         faces_blur_image(img)                            # (in place)
-        if not FACEBLUR["how"]:                          # nothing there to find faces with
-            raise BlurError()
     except Exception as _qe:
         FBX["blur_bad"] = True
         log_event("sys", f"Feedback: sent without the picture - the faces could not be made unrecognisable ({type(_qe).__name__})")
