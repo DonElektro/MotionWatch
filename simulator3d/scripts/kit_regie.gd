@@ -496,8 +496,8 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 		if best_off != 0.0:
 			_schwenk = signf(best_off)
 			var stueck := minf(absf(best_off) * clampf(dt * 2.5, 0.0, 1.0), 2.6 * dt)
-			if not _d_ok:
-				stueck = absf(best_off)                    # a cut (start of a scene, checkpoint): at once where there is room
+			if not _d_ok and innen:                         # a cut (start of a scene, checkpoint) in a room: at once where there is
+				stueck = absf(best_off)                    # room (outside not: the stick is steered by this heading)
 			yaw = wrapf(yaw + signf(best_off) * stueck, -PI, PI)
 			fn = _fegen(_tp, _richtung(yaw + _schub, pit), d0)
 	elif kurz > knapp + 0.2:
