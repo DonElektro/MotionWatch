@@ -291,6 +291,11 @@ func start(o := {}) -> void:
 		return
 	bt.s.root.add_child(par)
 	par.bauen()
+	par.ab_szene = func(id: String) -> bool:                # an action only from this scene on («ab_szene» in AKTIONEN)
+		for i in range(daten.SZENEN.size()):
+			if str(daten.SZENEN[i]["id"]) == id:
+				return szene_i >= i
+		return true
 	_decke_boden = {}
 	for dc in daten.get_script_constant_map().get("DECKEN", []):
 		decke_bei(par.welt(float(dc["s"]), float(dc["q"])), 0.0)   # (the floor measured now, while no level is on)
@@ -819,6 +824,44 @@ func _ueber_ziel() -> void:
 		_ziel_p = par.welt(float(U[i][0]), float(U[i][1]), 1.0)
 	else:
 		_ziel_p = _bis_ort(str(schritt.get("bis", "")))
+		if _ziel_p == null:
+			_ziel_p = _ziel_ersatz()
+
+
+func _ziel_ersatz():
+	"""a step whose goal has no place of its own (22.12.2026: no marker, an empty compass): «punkt» [s, q] = where it is done
+	(the foot of the ladder), «naechstes» ["fund:…" / "aktion:…", …] = the nearest of these that is still open (the logs,
+	the marks on the rock)"""
+	if schritt.has("naechstes") and figur != null and figur.ok():
+		var best = null
+		var bd := 1.0e9
+		for b in schritt["naechstes"]:
+			var bs := str(b)
+			var id := bs.substr(bs.find(":") + 1)
+			if (bs.begins_with("fund:") and funde.has(id)) or (bs.begins_with("aktion:") and erledigt.has(id)):
+				continue
+			var p = _bis_ort(bs)
+			if p is Vector3 and figur.pos().distance_to(p) < bd:
+				bd = figur.pos().distance_to(p)
+				best = p
+		if best != null:
+			return best
+	if schritt.has("punkt"):
+		var pk: Array = schritt["punkt"]
+		return par.welt(float(pk[0]), float(pk[1]), 1.0)
+	return null
+
+
+func _ueber_da(u: Array) -> bool:
+	"""is the figure at this point of the way: within its radius - and, with a 4th value, about as high as the ground there
+	(Kapitel 6: a ledge up a wall counts on the ledge, not on the floor below it)"""
+	var mp: Vector2 = par.sq_von(figur.pos())
+	if mp.distance_to(Vector2(float(u[0]), float(u[1]))) >= float(u[2]):
+		return false
+	if u.size() > 3:
+		var w: Vector3 = par.welt(float(u[0]), float(u[1]))
+		return absf(figur.pos().y - w.y) < float(u[3])
+	return true
 
 
 const STECKEN_S := 90.0               # s without progress in one step: «Zum nächsten Abschnitt springen» in the pause menu
@@ -835,13 +878,19 @@ func _schritt_tick() -> void:
 	var U: Array = schritt.get("ueber", [])
 	var ui := int(schritt.get("_ueber_i", 0))
 	if ui < U.size():
-		var mp: Vector2 = par.sq_von(figur.pos())
-		if mp.distance_to(Vector2(float(U[ui][0]), float(U[ui][1]))) < float(U[ui][2]):
-			schritt["_ueber_i"] = ui + 1
+		var neu_i := -1
+		for j in range(U.size() - 1, ui - 1, -1):           # (a point further on counts too: nobody has to go back for one)
+			if _ueber_da(U[j]):
+				neu_i = j + 1
+				break
+		if neu_i > ui:
+			schritt["_ueber_i"] = neu_i
 			schritt["_t0"] = uhr                          # progress: the hints and the offer start again
 			_hinweis_i = 0
 			_marker_t = 0.6
 			_ueber_ziel()
+	elif schritt.has("naechstes"):
+		_ziel_p = _ziel_ersatz()                           # the nearest log / mark still open
 	if not abschnitt_angebot and uhr - float(schritt.get("_t0", uhr)) > STECKEN_S:
 		abschnitt_angebot = true
 		_marker_t = 3.0
@@ -1474,6 +1523,14 @@ func abschnitt_springen() -> void:
 			_maggie_steuern(false)
 		if id == "karte" and karte_an:
 			karte_ende(true)
+		if schritt.has("sprung"):                              # the ladder of Kapitel 1 (22.12.2026): up on the attic, not only ticked off
+			var sp: Dictionary = schritt["sprung"]
+			_ebene(str(sp.get("ebene", "")), true)
+			var so: Array = sp["ort"]
+			figur.setzen(par.welt(float(so[0]), float(so[1])), par.yaw_achse())
+			figur.geh_zu("boden")
+			if hund != null:                                   # (Maggie beside the figure, up there)
+				hund.setzen_welt(figur.pos() + figur.vorne().cross(Vector3.UP) * 0.7)
 		aktion_fertig(id)
 	elif b.begins_with("fund:"):
 		var fid := b.substr(5)
@@ -1945,7 +2002,7 @@ func fund(id: String) -> void:
 	var alle := not (daten.FUNDE_ALLE as Array).is_empty()
 	for f2 in daten.FUNDE_ALLE:
 		alle = alle and funde.has(f2)
-	if alle:
+	if alle and (daten.ABZEICHEN as Dictionary).has("alle_funde"):   # (Kapitel 1 has «Stöberer» for it: no toast «alle_funde»)
 		abzeichen_geben("alle_funde")
 
 
