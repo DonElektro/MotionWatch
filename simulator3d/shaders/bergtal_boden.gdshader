@@ -281,8 +281,10 @@ void fragment() {
 		// Schritt 4: where the grass tufts stand (near the camera, boden_nah.gd) the ground between them is the shade at
 		// their feet - the same green, darker. Before, the light, greyish photo showed through as bare patches.
 		float nk = (1.0 - smoothstep(20.0, 42.0, dcam)) * green * (1.0 - smoothstep(0.2, 0.3, slope));
-		vec3 under = czone * grass_tint * mix(vec3(0.78, 0.9, 0.78), vec3(1.2, 1.08, 0.72), dry_v) * 0.55;
-		c = mix(c, under * (0.75 + 0.5 * fine), nk * 0.8);
+		vec3 under = czone * grass_tint * mix(vec3(0.78, 0.9, 0.78), vec3(1.2, 1.08, 0.72), dry_v) * 0.8;
+		// (keeps the structure of the photo: its brightness relative to the zone colour)
+		float lum = clamp(dot(c, vec3(0.3, 0.55, 0.15)) / max(dot(czone, vec3(0.3, 0.55, 0.15)), 0.01), 0.6, 1.5);
+		c = mix(c, under * lum * (0.85 + 0.3 * fine), nk * 0.7);
 	}
 	// rock on steep ground («wie auf den Fotos», Stockhorn): mostly light grey limestone in oblique layers (darker grey
 	// bands between), a little rusty iron and dark serpentine (big noise); same cost as before
