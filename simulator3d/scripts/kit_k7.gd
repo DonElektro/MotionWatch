@@ -470,10 +470,13 @@ func _process(_dt: float) -> void:
 	if not kit.running or kit.hund == null or kit.hund.hund == null or not is_instance_valid(kit.hund.hund):
 		return
 	var w: Vector3 = kit.hund.welt()
+	var v: Vector2 = par.tal_von(w)
 	if not kit.maggie_gesteuert:
 		_hund_ok_da = false
+		if kit.hund.modus == "folgen" and str(kit.hund.zustand_hund) == "folgen" and G.abstand(v.x, v.y) < -0.1 and kit.hund.hund.visible:
+			var q: Vector2 = lia._hinter(1.3)                 # (the start and the checkpoints put her 1.9 m beside: in the gap that is rock)
+			kit.hund.setzen_welt(par.W(par.G(q.x, q.y)))
 		return
-	var v: Vector2 = par.tal_von(w)
 	if _hund_ok_da and _hund_ok.distance_to(w) < 6.0 and (G.abstand(v.x, v.y) < 0.35 or absf(w.y - _hund_ok.y) > 0.5):
 		kit.hund.place(kit.hund.hund, kit.hund.VL(_hund_ok) * Vector3(1, 0, 1))
 		kit.hund.hund.cur_speed = 0.0

@@ -159,6 +159,8 @@ func _schauen() -> void:
 			lia_max = maxf(lia_max, e)
 		if e > 14.0 and not L._nische:
 			lia_fern += 1
+			if lia_fern % 150 == 1:
+				print("     Lia weit weg bei ", p, " Figur ", tal(), " ", L.info())
 		if e < 0.45:
 			lia_nah += 1
 		if lia_alt != Vector3.INF and L.versetzt == lia_v and L.a.global_position.distance_to(lia_alt) > 0.75:
