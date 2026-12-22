@@ -605,6 +605,7 @@ BLATT_JS = r"""// 639zzzzzzzzzzzzzq «📄 Blatt-Scanner»: photo -> corners (dr
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const LANG_ = () => { try { return (typeof LANG !== "undefined" && LANG) || localStorage.getItem("mw-lang") || "de"; } catch (e) { return "de"; } };
   const LENS = 132, ZOOM = 4, GAP = 38;                        // px: the window, how much bigger than on the page, distance from the finger
+  const SIDE = "(max-height:520px) and (min-width:600px)";
   const CSS = ".blt{display:flex;flex-direction:column;gap:10px;align-items:center;padding:4px 0 8px;-webkit-user-select:none;user-select:none;color:var(--txt,#e6ebf4)}" +
     ".blt.own{position:fixed;inset:0;z-index:300;background:var(--bg,#0a0e14);overflow:auto;padding:8px 14px calc(14px + env(safe-area-inset-bottom,0px))}" +
     ".blt.lvl{position:fixed;inset:0;z-index:300;background:var(--bg,#0a0e14);overflow:auto;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px))}" +
@@ -622,7 +623,9 @@ BLATT_JS = r"""// 639zzzzzzzzzzzzzq «📄 Blatt-Scanner»: photo -> corners (dr
     ".blt-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:760px}.blt-3 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:76px;border-radius:14px;padding:8px 4px;font-size:15px;font-weight:600;line-height:1.2}" +
     ".blt-3 small{font-size:11px;font-weight:400;opacity:.85;line-height:1.25}" +
     ".blt textarea{width:100%;max-width:760px;box-sizing:border-box;min-height:220px;font:16px/1.4 system-ui,sans-serif;background:var(--field,#172134);color:inherit;border:1px solid var(--line,#27324a);border-radius:12px;padding:10px 12px;-webkit-user-select:text;user-select:text}" +
-    ".blt-spin{padding:70px 10px;text-align:center;font-size:17px}@media(max-height:520px){.blt{gap:6px}.blt-h{font-size:13px}.blt-row button{min-height:42px}}";
+    ".blt-spin{padding:70px 10px;text-align:center;font-size:17px}@media(max-height:520px){.blt{gap:6px}.blt-h{font-size:13px}.blt-row button{min-height:42px}}" +
+    "@media " + SIDE + "{.blt{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:repeat(8,min-content) 1fr;column-gap:16px;row-gap:8px;align-items:start;justify-items:center}" +      // phone sideways: the picture on the left, big
+    ".blt>*{grid-column:2}.blt>.blt-st{grid-column:1;grid-row:1/span 9}.blt>.blt-bar,.blt>textarea,.blt>.blt-spin{grid-column:1/-1}.blt-3{grid-template-columns:1fr}.blt-3 button{min-height:52px}}";
   function css() { if (document.getElementById("blt-css")) return; const s = E("style"); s.id = "blt-css"; s.textContent = CSS; document.head.appendChild(s); }
   // the floating 🤖 (639zzzzk_claude_zzz_fuehrer) would cover corners and buttons: away while the scanner is open, also around the frame of «Mehr»
   function float(on) { [window, window.parent].forEach((w, i) => { if (i && w === window) return; try { const b = w.document.getElementById("cgd-btn"); if (b) b.style.visibility = on ? "hidden" : ""; } catch (e) {} }); }
@@ -662,7 +665,8 @@ BLATT_JS = r"""// 639zzzzzzzzzzzzzq «📄 Blatt-Scanner»: photo -> corners (dr
     let H = E("div", "blt-h"), ST = null, relayFn = null;
     function relay() { if (relayFn) relayFn(); }
     addEventListener("resize", relay); addEventListener("keydown", esc, true);
-    function size(w, h, below) {                               // the picture as big as it fits with the buttons below
+    function size(w, h, below) {                               // the picture as big as it fits with the buttons below (phone sideways: beside)
+      if (matchMedia(SIDE).matches) { const k = Math.min((root.clientWidth - 28) * .6 / w, Math.max(200, innerHeight - (head ? 78 : 88)) / h); ST.style.width = Math.round(w * k) + "px"; ST.style.height = Math.round(h * k) + "px"; return; }
       const mw = Math.min(root.clientWidth - (shell && root.classList.contains("lvl") || head ? 28 : 0), 1100), top = 110 + below, mh = Math.max(innerHeight < 520 ? 170 : 240, innerHeight - top), k = Math.min(mw / w, mh / h);
       ST.style.width = Math.round(w * k) + "px"; ST.style.height = Math.round(h * k) + "px"; }
     // ---- 1 the photo
@@ -776,7 +780,9 @@ BLATT_JS = r"""// 639zzzzzzzzzzzzzq «📄 Blatt-Scanner»: photo -> corners (dr
       const so = mk("🤖", t("Solve tasks"), t("goes to Claude, answer in the chat"), async () => { all(true); note(H, t("Is being sent to Claude …"));
         if (S.o.cx) { const j = await S.o.cx.ask("/api/blatt", {action: "solve", id: S.s.id, sha: S.s.out.sha, lang: LANG_()}); if (S.dead) return; all(false); if (j) close(); else note(H, "⚠ " + t("That did not work - see the message in the chat."), "err"); return; }
         const j = await api({action: "solve", id: S.s.id, sha: S.s.out.sha, model: model()}); if (S.dead) return; all(false); if (j.gone) return fail(j); if (!j.ok) { note(H, "⚠ " + j.error, "err"); return; }
-        try { localStorage.setItem("mw-cc-cur", j.cid); } catch (e) {} S.keep = true; close(); location.href = "/claude"; }, "blt-solve");
+        try { localStorage.setItem("mw-cc-cur", j.cid); } catch (e) {}
+        // the open conversation is kept on MoveEye too (470) and written into the next page first: there before the page changes
+        try { await fetch("/api/ui", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({set: {"mw-cc-cur": j.cid}})}); } catch (e) {} S.keep = true; close(); location.href = "/claude"; }, "blt-solve");
       const r = E("div", "blt-row"); r.append(btn("sec", "📷 " + t("Next sheet"), () => shoot(), "blt-more"));
       paint(H, b3, ST, r); relayFn = () => size(S.s.out.w, S.s.out.h, 170); relayFn();
       try { const g = await (await fetch("/api/blatt?lang=" + LANG_(), {cache: "no-store"})).json(); if (g && g.ok && !g.cloud) { rd.dataset.off = so.dataset.off = "1"; rd.disabled = so.disabled = true;

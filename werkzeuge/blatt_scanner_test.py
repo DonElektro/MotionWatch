@@ -541,6 +541,8 @@ def browser_teil(base, api, cl, bilder, img):
             pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(bilder, "schwarz_%s.png" % name))
             y = pg.evaluate("() => ['blt-rot', 'blt-black', 'blt-undo', 'blt-ok'].map(i => { const r = document.getElementById(i).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; })")
             ok(y[0][0] == y[1][0] == y[2][0] and max(a[1] for a in y) <= vp["width"], "%s: Drehen, Schwärzen, Rückgängig in einer Zeile (unterster Knopf endet bei %d von %d px)" % (name, y[3][2], vp["height"]))
+            r = pg.locator("#blt-out").bounding_box()
+            ok(r["height"] >= min(290, vp["height"] * .5) and r["y"] + r["height"] <= vp["height"], "%s: das Blatt gross genug zum Prüfen (%d × %d px)" % (name, r["width"], r["height"]))
             ok(pg.evaluate("() => { const b = document.getElementById('cgd-btn'); return !b || getComputedStyle(b).visibility === 'hidden'; }"), "%s: der schwebende 🤖 liegt nicht über dem Scanner" % name)
             pg.click("#blt-undo"); pg.wait_for_function("() => MWBLTUI.state().s.out.n === 0", timeout=10000)
             w0 = pg.evaluate("() => MWBLTUI.state().s.out.w"); pg.click("#blt-rot"); pg.wait_for_function("w => MWBLTUI.state().s.out.w !== w", arg=w0, timeout=10000)
@@ -562,6 +564,9 @@ def browser_teil(base, api, cl, bilder, img):
             pg.wait_for_url(re.compile(r"/claude"), timeout=20000)
             pg.wait_for_function("() => [...document.querySelectorAll('.cc-ai .cc-md')].some(x => x.textContent.includes('27 + 38 = 65'))", timeout=30000)
             pg.wait_for_timeout(500); pg.screenshot(path=os.path.join(bilder, "chat_%s.png" % name))
+            cur = pg.evaluate("() => localStorage.getItem('mw-cc-cur')")
+            neu = api("/api/claude/state")[1]["state"]["convs"][0]["id"]
+            ok(cur == neu and pg.evaluate("() => document.querySelectorAll('.cc-me').length") == 1, "%s: das neue Gespräch ist offen (%s, %s)" % (name, cur, neu))
             ok(all("tools" not in r_["body"] for r_ in cl.reqs[n0:]), "%s: Aufgabe gelöst, Antwort im Chat, keine Werkzeuge" % name)
             if name != "quer":                                    # the card in the chat
                 pg.wait_for_function("() => !document.getElementById('cc-go').classList.contains('stop')", timeout=20000)
@@ -575,10 +580,11 @@ def browser_teil(base, api, cl, bilder, img):
                 pg.wait_for_function("() => [...document.querySelectorAll('.cc-ai .cc-md')].filter(x => x.textContent.includes('27 + 38 = 65')).length >= 2 && !document.querySelector('.blt')", timeout=30000)
                 ok(True, "%s: Karte im Chat -> freigeben -> Antwort im selben Gespräch" % name)
                 pg.wait_for_function("() => !document.getElementById('cc-go').classList.contains('stop')", timeout=20000)
+                api("/api/ui", {"set": {"mw-cc-cur": cur}}); pg.wait_for_timeout(1500)
                 pg.reload(wait_until="domcontentloaded"); pg.wait_for_selector(".blt-card button", timeout=30000)
                 # the same inside the window of «Mehr» (a frame)
                 pg.goto(base + "/more#f=/claude", wait_until="domcontentloaded")
-                fr = pg.wait_for_selector(".fx-win iframe", timeout=30000).content_frame(); fr.wait_for_selector(".blt-card button", timeout=30000); pg.wait_for_timeout(800)
+                fr = pg.wait_for_selector(".fx-win iframe", timeout=30000).content_frame(); fr.wait_for_selector(".blt-card button", timeout=30000); pg.wait_for_timeout(1500); K.weg(pg)      # the tour of the page around it
                 fr.evaluate("() => [...document.querySelectorAll('.blt-card button')].pop().click()"); fr.wait_for_selector(".blt-st", timeout=20000); pg.wait_for_timeout(600)
                 pg.screenshot(path=os.path.join(bilder, "rahmen_%s.png" % name))
                 pg.locator(".fx-win .fx-x").click(); fr.wait_for_function("() => !document.querySelector('.blt')", timeout=8000)
