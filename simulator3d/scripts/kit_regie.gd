@@ -466,10 +466,13 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 		var sch := _raum_schub(_tp, _richtung(yaw, minf(pit, 0.5)), d0)
 		var schraeg := _fegen(_tp, _richtung(yaw + sch, pit), d0).x
 		schub = sch * smoothstep(0.1, 0.7, schraeg - gerade) * (1.0 - smoothstep(2.6, 3.4, gerade))
-	_schub = move_toward(_schub, lerpf(_schub, schub, clampf(dt * 6.0, 0.0, 1.0)), 2.5 * dt) if _d_ok else schub
+	_schub = move_toward(_schub, lerpf(_schub, schub, clampf(dt * 6.0, 0.0, 1.0)), 1.5 * dt) if _d_ok else schub
 	var fn := _fegen(_tp, _richtung(yaw + _schub, pit), d0)
 	var kurz := fn.y if innen and not folgt else fn.x
-	if kurz < (2.4 if innen else 1.6) and not hand:
+	var knapp := 1.6
+	if innen:                                              # (walking towards the camera: turn in time, before it stands at the wall)
+		knapp = 3.4 if moving and absf(spur) > 2.0 else 2.4
+	if kurz < knapp and not hand:
 		var best := kurz
 		var best_off := 0.0
 		var offs := [0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3]
@@ -492,9 +495,12 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 				best_off = off
 		if best_off != 0.0:
 			_schwenk = signf(best_off)
-			yaw = wrapf(yaw + signf(best_off) * minf(absf(best_off) * clampf(dt * 2.5, 0.0, 1.0), 3.0 * dt), -PI, PI)
+			var stueck := minf(absf(best_off) * clampf(dt * 2.5, 0.0, 1.0), 2.6 * dt)
+			if not _d_ok:
+				stueck = absf(best_off)                    # a cut (start of a scene, checkpoint): at once where there is room
+			yaw = wrapf(yaw + signf(best_off) * stueck, -PI, PI)
 			fn = _fegen(_tp, _richtung(yaw + _schub, pit), d0)
-	elif kurz > 2.6:
+	elif kurz > knapp + 0.2:
 		_schwenk = 0.0
 	# very close to a wall behind the figure under the open sky: from higher up instead (over the wall) - a state with a clock
 	if decke == INF and not hand and fn.x < 0.45 * d0:
