@@ -5313,6 +5313,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `smalltv_test.py` – Test des Zusatz-Bildschirms SmallTV (MoveEye Teil 552) gegen den virtuellen SmallTV des 3D-Simulators (ab 3D-4.19).
 - `sparmodus_test.gd` – Test Paket Linux (ohne Bild): Sparmodus für schwache PCs (quality.gd weak_pc), das Update-Paket für Linux in
 - `spiel_einbauen.py` – Ein eigenes Spiel aus einem Ordner (z. B. games/wasnun/) in die Spielesammlung games/MotionWatch_Spiele.zip einbauen.
+- `spiel_kamera_test.gd` – Kameraführung der Spielfigur in «Die Karte des Grossvaters» (Besitzer 22.12.2026, Paket C: «Kein Springen an der Tür, kein
 - `spiele_ordnen_test.py` – MoveEye: Test «Spiele unter Mehr aufgeräumt» (Teil 639zzo) – im Browser (Playwright, Handy-Breite und PC).
 - `spiele_test.py` – Test der Spielesammlung (games/MotionWatch_Spiele.zip, ab GS-1.4):
 - `spielton_bauen.py` – Spielton bauen (Besitzer 01.11.2026: «Ton in den Spielen»).
