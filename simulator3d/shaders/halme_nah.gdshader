@@ -66,8 +66,9 @@ void fragment() {
 	c = mix(c, c * vec3(1.25, 1.14, 0.72), h * h * (0.25 + 0.4 * dry) + 0.3 * (rnd - 0.5) * h);   // dry, yellowish tips
 	c *= 1.0 + 0.12 * v_gust * h;
 	c = mix(c, vec3(0.9, 0.92, 0.95), snow_amount * smoothstep(0.1, 0.6, h + 0.3));
-	// (no flip of NORMAL for the back side: it points up for both sides - a flipped one looked down and the back of every
-	// card was a flat grey slab lit only by the sky)
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;                                                        // both sides lit like the ground
+	}
 	ALBEDO = clamp(c, 0.0, 1.0) * (1.0 - 0.25 * wet);
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.13;
