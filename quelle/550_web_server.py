@@ -1494,8 +1494,10 @@ class WebStream:
                 lim = max(10, min(5000, int(request.args.get("limit", 300))))
             except ValueError:
                 lim = 300
+            L = request.args.get("lang")                  # 5.23.0: with ?lang= each line also as «tr» in that language (text = original)
             return reply({"lines": log_lines(request.args.get("file", ""), lim, str(request.args.get("kind") or "")[:12],
-                                             str(request.args.get("q") or "")[:80]), "archive": log_archive()})
+                                             str(request.args.get("q") or "")[:80],
+                                             (lambda t_: log_text_show(t_, L)) if L else None), "archive": log_archive()})
 
         @app.route("/api/log/file/<name>")
         def api_log_file(name):
@@ -1810,6 +1812,7 @@ class WebStream:
             cfg = {k: CFG[k] for k in web_specs()}
             cfg.update({k: CFG[k] for k in ("thermal_source", "deter_person_act", "deter_big_act", "deter_small_act", "deter_warm_act", "backup_type", "audio_in", "patrol_mode",
                                             "siren_on", "web_stream", "sensors", "qs_layout")})        # for the green arrows (overview)
+            st["notify_status_txt"] = log_text_show(st.get("notify_status") or "", request.args.get("lang"))   # 5.23.0; outside LOCK (may log)
             return reply({"state": st, "cfg": cfg, "waypoints": list(WAYPOINTS), "events": events, "relays": relays,
                           "schedules": schedules})
 
