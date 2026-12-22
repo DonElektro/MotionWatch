@@ -42,6 +42,7 @@ func c(d: Dictionary) -> Dictionary:
 func _frames(n: int) -> void:
 	for i in range(n):
 		await process_frame
+	lia_alt = Vector3.INF                                    # (nobody watched)
 
 
 func tal() -> Vector2:
@@ -151,9 +152,12 @@ func _schauen() -> void:
 				print("     Lia im Fels bei ", p, " D ", G.abstand(p.x, p.y), " Figur ", tal(), " ", L.info())
 		if not L.geht and not L.beschaeftigt() and L.modus == "folgen" and G.bach_bei(p).x < G.BACH_W and k.par.ding_bei(L.a.global_position) == "":
 			lia_bach += 1
+			if lia_bach % 60 == 1:
+				print("     Lia steht im Bach bei ", p, " Figur ", tal(), " ", L.info())
 		var e := p.distance_to(tal())
-		lia_max = maxf(lia_max, e)
-		if e > 14.0:
+		if not L._nische:
+			lia_max = maxf(lia_max, e)
+		if e > 14.0 and not L._nische:
 			lia_fern += 1
 		if e < 0.45:
 			lia_nah += 1
@@ -464,6 +468,7 @@ func _nischen() -> void:
 		await setz(hin[0], hin[1])
 		await _frames(15)
 		var ok: bool = await linie(hin, 1.5) and await geh(O.ort(id), 1.6)
+		c({"do": "eingabe", "mv": [0, 0], "s": 0.1})
 		await _warte(func(): return false, 45)
 		var draussen: bool = G.pfad_d(k.k3.lia.pos()) < 6.0
 		var ak: Dictionary = k.par.aktion_bei(k.figur.pos())
@@ -531,6 +536,7 @@ func _waende() -> void:
 func _szenen() -> void:
 	"""the story from the start to the end card: every step done by «next section»"""
 	_zeit("Szenen")
+	c({"do": "frei", "on": false})
 	c({"do": "stop"})
 	await _frames(30)
 	c({"do": "start", "kapitel": 7, "rolle": "sohn", "name": "Nina", "touch": false, "kette": false})

@@ -663,7 +663,7 @@ func _fotos_bauen() -> void:
 	for f in kit.daten.get_script_constant_map().get("FOTOS", []):
 		var id := str(f[0])
 		var p := ort(id) if O.ANKER.has(id) else Vector2(float(f[1]), float(f[2]))
-		par.aktionen.append({"id": "foto_" + id, "art": "foto_fund", "p": p, "r": float(f[7]) if f.size() > 7 else 2.6,
+		par.aktionen.append({"id": "foto_" + id, "art": "foto_fund", "p": p, "r": maxf(3.2, float(f[7])) if f.size() > 7 else 3.2,
 			"d": {"id": "foto_" + id, "art": "foto_fund", "prompt": "Fotografieren", "einmal": true, "bedingung": "foto:" + id, "foto": id}})
 
 

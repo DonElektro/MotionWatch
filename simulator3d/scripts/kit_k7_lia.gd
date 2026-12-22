@@ -187,10 +187,10 @@ func _hinter(m: float) -> Vector2:
 	var i: int = k7.pfad_i(p)
 	var best := p
 	var l := 0.0
-	while i > 0 and l < m:
+	while i > 0 and l < m + 8.0 and (l < m or best == p):
 		l += G.pfad[i].distance_to(G.pfad[i - 1])
 		i -= 1
-		if absf(k7.hoehe(G.pfad[i]) - k7.hoehe(p)) < 1.0:
+		if absf(k7.hoehe(G.pfad[i]) - k7.hoehe(p)) < 1.0 and frei(G.pfad[i], 0.4):
 			best = G.pfad[i]
 	if best.distance_to(p) > m + 6.0 or best == p:          # (off the way: right beside the figure)
 		for r in [1.6, 1.2, 0.9]:
