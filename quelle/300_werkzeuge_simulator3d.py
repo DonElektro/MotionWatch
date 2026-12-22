@@ -698,7 +698,7 @@ SIM3D_PI_URL_RE = re.compile(r"^https://github\.com/DonElektro/MotionWatch/relea
 # The Python world simulator (second simulator, own folder simulator_python/ in the project): fetched and checked the same way.
 SIMPY = {"version": "PY-1.2", "file": "simulator_python/MotionWatchSimulator_PY-1.2.zip", "size": 138432,
          "sha256": "7e278179dc8f1c79b964248ad0a5cb500cc42f2010587a07b7641fe9f0577385", "stem": "MotionWatch_PythonSimulator",
-         "label": "MoveEye Sim · Welt (Kevin)"}
+         "label": "MoveEye Sim · Welt (Python)"}
 SIMPY_DL = {"running": False, "got": 0, "msg": ""}
 SIMLATEST = {"t": 0.0, "busy": False, "3d": None, "py": None, "err": ""}   # newest simulator versions in the project (2.95.8)
 
