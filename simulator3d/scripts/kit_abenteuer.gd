@@ -97,6 +97,7 @@ var fotos := 0
 
 # the released chapters (22.11.2026): the chooser, the chain from chapter to chapter and the homepage tile offer these
 const KAPITEL_FERTIG := [1, 2, 3, 4, 5, 6]
+const KAPITEL_PROBE := [7]              # being built: only control {"do": "start", "kapitel": 7} - in no menu, no chain, not saved
 const STORY_DATUM := {"year": 2026, "month": 11, "day": 21}  # the story's own day (02.12.2026): sunrise, evening light, night and
                                       # moon look the same all year - before, the real date counted, and from December the K5 sunrise
                                       # was dark. A chapter can have its own day: const DATUM in kit_kN_daten.gd (K6: a summer day).
@@ -223,6 +224,8 @@ func start(o := {}) -> void:
 	if running:
 		stop()
 	kapitel = clampi(int(o.get("kapitel", 2)), 1, int(KAPITEL_FERTIG.max()))   # Phase 2 (21.11.2026): the chapter's data file
+	if int(o.get("kapitel", 2)) in KAPITEL_PROBE:
+		kapitel = int(o["kapitel"])
 	daten = load("res://scripts/kit_k%d_daten.gd" % kapitel)
 	if not o.has("name") and not bool(o.get("figur_test", false)):
 		var w: Dictionary = await _start_karte(str(o.get("rolle", "tochter")), "Nina")   # the owner: «Nina» as the default name
@@ -240,7 +243,7 @@ func start(o := {}) -> void:
 		name_ = T.t(str(daten.ROLLE_NAME[rolle]))
 	kinder = bool(o.get("kinder", main.get("kids_on") == true))
 	kette = bool(o.get("kette", true))
-	stand_merken = bool(o.get("speichern", true)) and not bool(o.get("figur_test", false))
+	stand_merken = bool(o.get("speichern", true)) and not bool(o.get("figur_test", false)) and not kapitel in KAPITEL_PROBE
 	if o.has("touch"):
 		_touch_force = 1 if bool(o["touch"]) else 0
 	running = true
