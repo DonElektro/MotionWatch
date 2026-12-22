@@ -160,7 +160,7 @@ func build_legacy(id: String, extras := true) -> void:
 			preload("res://scripts/szenenplus.gd").build_scene(self, id)     # 3D-4.x: the new scenes (szenenplus.gd)
 		_:
 			_camping()
-			if Schoen.an(m):
+			if Schoen.an_platz(m):
 				preload("res://scripts/camping_umgebung.gd").bauen(self)          # Berge, Boden, kurzes Gras (22.12.2026)
 	if extras and EXTRA_HIDE.has(id):                             # more places to hide (3D-3.13)
 		var e: Array = EXTRA_HIDE[id]
@@ -681,7 +681,7 @@ func flag(p: Vector3, col: Color) -> void:
 	var f := cloth(root, Vector2(1.4, 0.9), p + Vector3(0.72, 5.4, 0), Vector3.ZERO, col)
 	f.add_to_group("cloth")
 	if Schoen.an(m):
-		Schoen.fahne(self, ab, p, f)
+		Schoen.fahne(self, ab, p, f, col.r > 0.6 and col.g < 0.3 and col.b < 0.3)
 
 
 func laundry(p: Vector3, rot_y: float) -> void:
@@ -766,7 +766,7 @@ func _camping() -> void:
 	for s2 in [-1, 1]:                                                               # poles and guy lines
 		put(tn, cyl(0.015, 0.015, 1.65, 5), Vector3(0, 0.82, 1.15 * s2), Color(0.6, 0.6, 0.62), "stone")
 		put(tn, m.box(0.01, 0.01, 1.4), Vector3(0, 0.8, 1.75 * s2), Color(0.85, 0.85, 0.8), "stone", Vector3(0.62 * s2, 0, 0))
-	if Schoen.an(m):
+	if Schoen.an_platz(m):
 		Schoen.zelt(self, tn)
 	m.obj["pir"] = m.pos_of(14.0, 7.0)
 	m.test_props["Zelt"] = tn
@@ -784,7 +784,7 @@ func _camping() -> void:
 	for x in [-0.5, 0.5]:
 		for z in [-0.3, 0.3]:
 			put(tbl, cyl(0.015, 0.015, 0.7, 5), m.pos_of(-62, 5.5) + Vector3(x, 0.36, z), Color(0.6, 0.6, 0.62), "stone")
-	if Schoen.an(m):
+	if Schoen.an_platz(m):
 		Schoen.tisch(self, tbl, m.pos_of(-62, 5.5))
 		Schoen.alt_weg(cbx)
 		for s in [-1, 1]:
@@ -797,7 +797,7 @@ func _camping() -> void:
 	put(gr, sph(0.3, 0.3), Vector3(0, 0.78, 0), Color(0.08, 0.08, 0.08), 45.0)
 	put(gr, sph(0.3, 0.3), Vector3(0, 0.82, 0), Color(0.1, 0.1, 0.1), 40.0, Vector3(PI, 0, 0))
 	put(gr, cyl(0.02, 0.02, 0.06, 6), Vector3(0, 1.0, 0), Color(0.3, 0.3, 0.3), "stone")
-	if Schoen.an(m):
+	if Schoen.an_platz(m):
 		Schoen.grill(self, gr)
 	m.add_obstacle(m.pos_of(-2.0, 5.2), 0.4)
 	m.add_obstacle(m.pos_of(-62, 5.5), 0.7)

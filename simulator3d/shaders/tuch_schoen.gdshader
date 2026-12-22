@@ -15,7 +15,7 @@ varying float welle;
 
 void vertex() {
 	float w = clamp(wind / 50.0, 0.05, 1.6);
-	float f = mix(UV.x, UV.y, hang);
+	float f = mix(UV.x, 1.0 - UV.y, hang);            // Wäsche ist gedreht (scenes.laundry): UV.y = 1 oben an der Leine
 	float t1 = phase >= 0.0 ? phase * 2.0 : TIME * (2.0 + 3.0 * w);
 	float t2 = phase >= 0.0 ? phase * 2.55 : TIME * (5.1 + 2.0 * w);
 	float s = sin(t1 + f * 5.0 + seed) + 0.5 * sin(t2 + f * 9.0 + seed * 1.7);
@@ -26,7 +26,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 u = UV;
+	vec2 u = vec2(UV.x, mix(UV.y, 1.0 - UV.y, hang)); // u.y = 0 oben
 	vec3 c = color.rgb;
 	float x = abs(u.x - 0.5);
 	if (form == 1) {                                                // T-Shirt: Ärmel oben, Halsausschnitt

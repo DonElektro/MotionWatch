@@ -1,4 +1,4 @@
-# Übergabe: Grafik «Campingplatz» (Paket 1)
+# Übergabe: Grafik «Campingplatz» (Paket 1 und 2)
 
 Stand 22.12.2026 · Zweig `wip-gfx-camping`, Ausgangspunkt main `b85ea9c5` (Sim 3.121.0) · keine Versionsnummer gesetzt,
 nicht veröffentlicht. Entscheide des Besitzers: Codewort 22.12.2026 16:08; Bäume nicht anfassen (16:18); Boden und Gras hier
@@ -51,9 +51,21 @@ Diebe und Wärme-Zwilling sind mitgewandert.
 Reihenfolge alt / neu / alt / neu gemessen, «einfach» alt / neu / neu / alt (ein früherer Lauf in der ersten Reihenfolge gab dort +3 … +9 %;
 danach kam noch das durchscheinende Licht der Stoffe weg).
 
+## Paket 2 (Freigabe des Besitzers 22.12.2026 18:21, Zweig `wip-gfx-camping2`, baut auf `be0f095` auf)
+
+- **Korrektur zu Paket 1:** In `be0f095` hängen T-Shirts und Hosen an der Wäscheleine verkehrt herum (`tuch_schoen.gdshader`). Darum
+  diesen Zweig nehmen, nicht nur `be0f095`.
+- `camping_schoen.gd`: `an()` gilt jetzt in allen Szenen (Wohnwagen mit Türsensor, Velo, Fahne, Wäscheleine), `an_platz()` nur auf dem
+  Camping-Platz (Zelt, Tisch, Kühlboxen, Grill, Boden, Berge). Das Schweizerkreuz trägt nur eine rote Fahne.
+- Neu geändert: `bib_objekte.gd` (`add`, `_part`, `_netz`, `finish`: Wohnwagen der Nachbarn aus `camping_schoen.nachbar()`, alle Wagen eines
+  Felds in gemeinsamen Netzen, die alten Teile nur noch im Wärmebild) und `szenenplus.gd` (Nachbar auf dem vollen Platz).
+- Unverändert: verlassener Wohnwagen (`old_caravan`), Wohnmobile, Velos in Veloständern und Velos, auf denen jemand fährt.
+- Tests: `werkzeuge/camping_schoen_welten_test.gd` (10 Szenen: gleiche Lage, gleiche Wärme-Zwillinge). Bilder und Tempo:
+  `werkzeuge/camping_welten_bilder.gd`.
+- Tempo (ohne Grafikkarte): «einfach» voller Platz -5 %, Stellplatz mit Nachbarn -2 %; «mittel» +7 % und -4 %.
+
 ## Offen
 
-- Paket 2 (erst nach OK des Besitzers): neuer Wohnwagen, Velo, Fahne und Wäsche in allen Szenen, Wohnwagen der Nachbarn (`bib_objekte.gd _k_caravan`).
 - Beim Zusammenführen: `python3 werkzeuge/landkarte.py`, Nummer, `neu_data.gd` und `UEBERGABE.md` setzt der Integrator.
 - Die rote Fahne trägt neu ein Schweizerkreuz (Vorschlag, im Shader `form` 3; `form` 0 = einfarbig wie vorher).
 - Nach der Messung wurden nur noch Farbwerte geändert (Gras und Boden heller).
