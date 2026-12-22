@@ -23,6 +23,8 @@ Features
   * Native desktop app (Tkinter) + web page (Flask, port 5000) with live stream, pan/tilt pad,
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
+  * 5.19.1: 🗺️ swisstopo-Karte: das Offline-Paket ist da (rund 2,5 GB, unter Karte oder Einstellungen › 📦 Pakete laden; braucht
+    die Offline-Karte der Schweiz)
   * 5.19.0: 🗺️ swisstopo-Karte: dritte Kartenart neben Standard und Topo (Offline-Paket, nur CH/FL, «© swisstopo») · Claude in
     MoveEye: Modelle Opus 5.6 und Sonnet 5.6 mit Preisen, Abbruch «bound to a different conversation» wird von selbst behoben,
     «🔎 Wissen nachschlagen» kennt jetzt auch «Probleme lösen» · Simulator: Hinweis, wenn ein zweites, älteres Simulator-Fenster
@@ -89,12 +91,6 @@ Features
   * 5.1.1: Seiten erscheinen ruhig: der Inhalt bleibt unsichtbar, bis Karten, Klappen und Mehr-Stil fertig umgebaut sind (kein
     Flackern mit dem alten, langen Aufbau mehr), Kopfzeile und × sofort sichtbar, spätestens nach 2 s sichtbar; /protect wieder
     ohne Längen-Ausnahme im Rundgang – Besitzer 17.12.2026
-  * 5.1.0: Bauen › Verkabeln: Knöpfe «Pin-Belegung» / «Stromlaufplan» robuster (iPhone: Klick-Zuhörer, zuerst gebunden, eigenes
-    Fenster mit × wenn die Hülle ablehnt, Hinweis wenn das Bild nicht lädt); Wetter: Zoomen auf allen Karten (zwei Finger,
-    Doppeltipp, «⤢ zurück», Zoom bleibt beim Abspielen), Temperatur / Wind beim Hineinzoomen schärfer (Open-Meteo, sichtbarer
-    Ausschnitt), Radar / Satellit nur vergrössert; OSM-Pakete: «Schweiz» statt «Schweiz und Liechtenstein»; aufgeräumt
-    (Besitzer): ☰ «Einstellungsbereich», Chips «Bedienelemente» / «Simulator-Steuerung» auf Schutz und Einstellungen, «Camping / Schutz»,
-    Karte «Ereignisprotokoll (wichtig)» (Protokoll unter Verlauf › Log), Live «⚙ Einstellungen» unter dem Stick, Pi-Fenster ☰ «Einstellungen»
 
 Install:  sudo apt install python3-pil.imagetk python3-tk python3-gpiozero ffmpeg python3-picamera2 alsa-utils
           pip install opencv-python numpy pillow flask psutil
@@ -103,10 +99,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_5_19_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_5_19_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_5_19_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_5_19_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_5_19_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_5_19_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)
@@ -153,7 +149,7 @@ import cv2
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_VERSION = "5.19.0"
+APP_VERSION = "5.19.1"
 
 
 def default_data_dir():
@@ -305,8 +301,8 @@ def prepare_settings_file():
 
 
 
-ZD_FILE = "moveeye_daten_5_19_0.zip"
-ZD_SHA256 = "c9ee2be61b1a3dcb5ca3485f89466f782c6f080a17f6351c5caff17f928a2969"
+ZD_FILE = "moveeye_daten_5_19_1.zip"
+ZD_SHA256 = "33428719aa9c9a64c23d5bdf4310c1e622ba4e9a199e7d8696479b4b2a8186ed"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -52484,7 +52480,7 @@ class App:
 		self.watch=watch
 		self.web=web or WebStream(watch)
 		self.root=tk.Tk()
-		self.root.title("MoveEye 5.19.0")
+		self.root.title("MoveEye 5.19.1")
 		try:
 			import base64
 			self._icon=tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -52887,7 +52883,7 @@ class App:
 			if not small:
 				vl=tk.Label(tl,text=APP_VERSION,bg=C["bg"],fg=C["mut"],font=("DejaVu Sans",8),cursor="hand2");vl.pack(side="left",padx=(8,0),pady=(5,0))
 				vl.bind("<Button-1>",self._ver_tap,add="+");Tip(vl,tr("About MoveEye"))
-			Tip(nm,f"{tr('Build')} 5.19.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+			Tip(nm,f"{tr('Build')} 5.19.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
 			self._egg_taps=[]
 			for w_ in tl.winfo_children():
 				w_.bind("<Button-1>",self._egg_tap,add="+")
@@ -90527,9 +90523,9 @@ for _k, _v in {"map_topo": True, "map_swisstopo": False}.items():
 
 KS_TAG = "swisstopo-1"
 KS_FILES = {
-	"swweb": {"name": "swisstopo-web-1.zip", "size": 0, "sha256": "", "unpacked": 0},
-	"swbase": {"name": "swisstopo-ch-1.pmtiles", "size": 0, "sha256": "", "unpacked": 0},
-	"swrelief": {"name": "swissrelief-ch-1.pmtiles", "size": 0, "sha256": "", "unpacked": 0},
+	"swweb": {"name": "swisstopo-web-1.zip", "size": 6676397, "sha256": "c942f28a36629f3368b12fb31623222e55cdc084953300c95b073e7d342f9c82", "unpacked": 6783168},
+	"swbase": {"name": "swisstopo-ch-1.pmtiles", "size": 1007080453, "sha256": "818e856d4ebec081ccfb0a6c78e8d465f0fce5070bea143f6d6dd18440b50af5", "unpacked": 0},
+	"swrelief": {"name": "swissrelief-ch-1.pmtiles", "size": 1463277572, "sha256": "36b406c1cdfcbc7bae3886087d133c4681cce8708be8d16ac39e01ab58078c0f", "unpacked": 0},
 }
 KS_MAX = {"swweb": 60 * 1000 * 1000, "swbase": 2147 * 1000 * 1000, "swrelief": 2147 * 1000 * 1000}
 KS_NAME_RE = {"swweb": r"swisstopo-web-\d{1,3}\.zip", "swbase": r"swisstopo-ch-\d{1,3}\.pmtiles", "swrelief": r"swissrelief-ch-\d{1,3}\.pmtiles"}

@@ -107,9 +107,9 @@ for _k, _v in {"map_topo": True, "map_swisstopo": False}.items():
 # Workflow «swisstopo-Karte»); size 0 = noch nicht freigegeben («kommt mit einem Update»). Pins: `swisstopo.py --eintragen pins.txt`.
 KS_TAG = "swisstopo-1"
 KS_FILES = {
-    "swweb": {"name": "swisstopo-web-1.zip", "size": 0, "sha256": "", "unpacked": 0},
-    "swbase": {"name": "swisstopo-ch-1.pmtiles", "size": 0, "sha256": "", "unpacked": 0},
-    "swrelief": {"name": "swissrelief-ch-1.pmtiles", "size": 0, "sha256": "", "unpacked": 0},
+    "swweb": {"name": "swisstopo-web-1.zip", "size": 6676397, "sha256": "c942f28a36629f3368b12fb31623222e55cdc084953300c95b073e7d342f9c82", "unpacked": 6783168},
+    "swbase": {"name": "swisstopo-ch-1.pmtiles", "size": 1007080453, "sha256": "818e856d4ebec081ccfb0a6c78e8d465f0fce5070bea143f6d6dd18440b50af5", "unpacked": 0},
+    "swrelief": {"name": "swissrelief-ch-1.pmtiles", "size": 1463277572, "sha256": "36b406c1cdfcbc7bae3886087d133c4681cce8708be8d16ac39e01ab58078c0f", "unpacked": 0},
 }
 KS_MAX = {"swweb": 60 * 1000 * 1000, "swbase": 2147 * 1000 * 1000, "swrelief": 2147 * 1000 * 1000}   # GitHub: unter 2 GiB pro Datei
 KS_NAME_RE = {"swweb": r"swisstopo-web-\d{1,3}\.zip", "swbase": r"swisstopo-ch-\d{1,3}\.pmtiles", "swrelief": r"swissrelief-ch-\d{1,3}\.pmtiles"}
