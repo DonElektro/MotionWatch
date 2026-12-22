@@ -63,6 +63,16 @@ const START_M := {
 	"feder": 1.75, "daempfer": 60.0, "moment": 10.0, "leistung": 100.0, "bremse": 10.0, "tempo_max": 1.5,   # (Moment 6 → 10 N·m, 22.12.2026: mit 6 N·m blieb das Hinterrad an der 20-cm-Stufe am Momentlimit stehen)
 	"lenkwinkel": 35.0, "haftung": 1.0, "allrad": 1.0, "asr": 1.0,
 }
+# Tabelle je Art (22.12.2026, vor dem dritten Fahrzeug «Wanderwagen»; vorher rund 17 Abfragen art == "mover"):
+#   start = Startwerte · achsen = Kennung je Achse (v / m / h; a = die eine Achse des Wagens) · x = Lage der Achsen als Anteil des
+#   Radstands · wippen = Rocker-Bogie · anschlaege = Anschlag-Kugel je Rad · einzeln = Schwinge und Feder je Rad als Bild ·
+#   breite_ab / laenge = Rumpf aus Spur und Radstand · mast = Lage des Masts (Anteil der Rumpflänge)
+const ARTEN := {
+	"q4": {"start": START_Q, "achsen": ["v", "h"], "x": [0.5, -0.5], "wippen": false, "anschlaege": true, "einzeln": true,
+			"breite_ab": 0.07, "laenge": 0.85, "mast": 0.3},
+	"mover": {"start": START_M, "achsen": ["v", "m", "h"], "x": [], "wippen": true, "anschlaege": false, "einzeln": false,
+			"breite_ab": 0.16, "laenge": 0.92, "mast": 0.25},   # (x: mover_fahrwerk.gd, siehe _rad_x())
+}
 const GRENZEN_F := {
 	"rad_d": [0.12, 0.60], "spur": [0.40, 1.40], "radstand": [0.40, 1.60], "federweg": [0.02, 0.30], "mast": [0.15, 1.50],
 	"masse": [2.0, 120.0], "masse_kopf": [0.2, 6.0], "masse_rad": [0.1, 6.0], "sp_hoehe": [-0.15, 1.0], "sp_vor": [-0.4, 0.4],
@@ -95,16 +105,18 @@ const KIPP_WARNUNG := 10.0             # °: darunter «Kippgefahr»
 const INNEN_MAX := 1.134464            # rad (65°): weiter schlägt das kurveninnere Rad nie ein (Auto-Lenkung)
 const LENK_TEMPO := 360.0              # °/s: Lenk-Servo
 const U_AKKU := 14.8                   # V (4 Zellen): Strom = Leistung / Spannung
-const SEITEN := {"vl": "vorne links", "vr": "vorne rechts", "ml": "Mitte links", "mr": "Mitte rechts", "hl": "hinten links", "hr": "hinten rechts"}
+const SEITEN := {"vl": "vorne links", "vr": "vorne rechts", "ml": "Mitte links", "mr": "Mitte rechts", "hl": "hinten links", "hr": "hinten rechts", "al": "links", "ar": "rechts"}
 
 var fahrzeug := true                   # (hoehle_roboter.gd, roboter_labor.gd: «ist ein Fahrzeug»)
-var art := "q4"                        # q4 | mover
+var art := "q4"                        # q4 | mover | wagen (roboter_fahrzeug_wagen.gd)
+var tab: Dictionary = ARTEN["q4"]      # die Zeile dieser Art
 var chassis: RigidBody3D = null
 var raeder: Array = []                 # see _rad()
 var lenkung := "auto"                  # panzer | auto | allrad (bew.gang)
 var befehl := Vector3.ZERO             # (vx m/s, vz m/s (+ rechts), wz rad/s (+ links)) - set by roboter_fahrzeug_bewegung.gd
 var bremsen := true                    # no drive command: hold
 var vereinfacht := false               # Lite
+var haft_masse := 1.0                  # Anteil der Radmasse, der am Berührpunkt träge ist (hoher Schwerpunkt: weniger, siehe Wanderwagen)
 var kipp_reserve := 0.0                # m (Lot des Schwerpunkts zum Rand der Stützfläche; innen +)
 var kipp_winkel := 0.0                 # ° bis zum Kippen (aus Reserve und Schwerpunkthöhe)
 var kipp_warnung := false
@@ -135,8 +147,13 @@ func _init() -> void:
 
 
 static func start_werte(a: String) -> Dictionary:
-	var d: Dictionary = (START_M if a == "mover" else START_Q).duplicate()
-	var nr := 6 if a == "mover" else 4
+	var ta: Dictionary = ARTEN.get(a, ARTEN["q4"])
+	return _start_je_rad(ta["start"], (ta["achsen"] as Array).size() * 2)
+
+
+static func _start_je_rad(start: Dictionary, nr: int) -> Dictionary:
+	"""Startwerte mit Feder und Dämpfer je Rad"""
+	var d: Dictionary = start.duplicate()
 	d["feder_rad"] = []
 	d["daempfer_rad"] = []
 	for i in nr:
@@ -147,7 +164,8 @@ static func start_werte(a: String) -> Dictionary:
 
 func setze_art(a: String) -> void:
 	"""Quad («q4») oder Mover («mover») mit den Startwerten (das Labor legt die gespeicherten darüber)"""
-	art = "mover" if a == "mover" else "q4"
+	art = a if ARTEN.has(a) else "q4"
+	tab = ARTEN[art]
 	p = start_werte(art)
 	bp = p.duplicate(true)
 
@@ -157,12 +175,15 @@ func grenzen() -> Dictionary:
 
 
 func rad_zahl() -> int:
-	return 6 if art == "mover" else 4
+	return (tab["achsen"] as Array).size() * 2
 
 
 func rad_namen() -> Array:
 	"""Kennungen der Räder in der Reihenfolge von «raeder» (auch vor dem Aufbau: das Bedienfeld entsteht zuerst)"""
-	return ["vl", "vr", "ml", "mr", "hl", "hr"] if art == "mover" else ["vl", "vr", "hl", "hr"]
+	var out := []
+	for a in tab["achsen"]:
+		out += [str(a) + "l", str(a) + "r"]
+	return out
 
 
 # ---- what the lab / the cave ask every robot -------------------------------------------------------------------------------
@@ -201,14 +222,14 @@ func set_param(k: String, v) -> void:
 		if parts.size() == 2 and parts[1].is_valid_int():
 			var arr_k := parts[0] + "_rad"
 			var i := int(parts[1])
-			var g: Array = GRENZEN_F[parts[0]]
+			var g: Array = grenzen()[parts[0]]
 			if p.has(arr_k) and i >= 0 and i < (p[arr_k] as Array).size():
 				(p[arr_k] as Array)[i] = clampf(float(v), float(g[0]), float(g[1]))
 				bp[arr_k] = (p[arr_k] as Array).duplicate()
 		return
 	if not p.has(k):
 		return
-	var g = GRENZEN_F.get(k, null)
+	var g = grenzen().get(k, null)
 	var val := float(v)
 	if g != null:
 		val = clampf(val, float(g[0]), float(g[1]))
@@ -219,15 +240,19 @@ func set_param(k: String, v) -> void:
 			arr.append(val)
 		p[k + "_rad"] = arr
 		bp[k + "_rad"] = arr.duplicate()
-	if k in LIVE:
+	if k in live():
 		bp[k] = val
 
 
 const LIVE := ["feder", "daempfer", "moment", "leistung", "bremse", "tempo_max", "lenkwinkel", "haftung", "allrad", "asr"]   # no rebuild needed
 
 
+func live() -> Array:
+	return LIVE
+
+
 func braucht_neubau(k: String) -> bool:
-	return not (k in LIVE or k.begins_with("feder_") or k.begins_with("daempfer_"))
+	return not (k in live() or k.begins_with("feder_") or k.begins_with("daempfer_"))
 
 
 # ---- Geometrie -----------------------------------------------------------------------------------------------------------
@@ -240,7 +265,7 @@ func rad_b() -> float:
 
 
 func bodenfreiheit() -> float:
-	if art == "mover":
+	if tab["wippen"]:
 		return r() * 4.0 / 3.0                       # wie mover_fahrwerk.gd: Rad Ø 30 cm, Unterseite 20 cm
 	return r() * 0.5 + float(bp["federweg"]) * 0.75 + 0.02
 
@@ -248,17 +273,17 @@ func bodenfreiheit() -> float:
 func rumpf_mass() -> Vector3:
 	"""Länge, Höhe, Breite des Rumpfs (m)"""
 	var sp := float(bp["spur"])
-	var w := maxf(0.16, sp - rad_b() - (0.16 if art == "mover" else 0.07))
-	var l := float(bp["radstand"]) * (0.92 if art == "mover" else 0.85) + 0.06
+	var w := maxf(0.16, sp - rad_b() - float(tab["breite_ab"]))
+	var l := float(bp["radstand"]) * float(tab["laenge"]) + 0.06
 	return Vector3(l, RUMPF_H, w)
 
 
 func _rad_x() -> Array:
 	var L := float(bp["radstand"])
-	if art == "mover":
+	if tab["wippen"]:
 		var k := L / 0.82                              # mover_fahrwerk.gd: vorne 0.42, Mitte 0, hinten −0.40 (Radstand 0.82)
 		return [0.42 * k, 0.0, -0.40 * k]
-	return [L * 0.5, -L * 0.5]
+	return (tab["x"] as Array).map(func(a): return L * float(a))
 
 
 func y_rad_ruhe() -> float:
@@ -286,7 +311,7 @@ func rad_ruhe_lokal(i: int) -> Vector3:
 	var w: Dictionary = raeder[i]
 	var s: int = w["s"]
 	var z := s * float(bp["spur"]) * 0.5
-	if art != "mover":
+	if not tab["wippen"]:
 		return Vector3(float(w["x"]), y_rad_ruhe(), z)
 	var g := _wippen_geo(s)
 	var rho := wippe * (1.0 if s < 0 else -1.0)
@@ -334,17 +359,17 @@ func build(at: Transform3D, _angles := {}) -> void:
 	bp = p.duplicate(true)
 	root_xf = at
 	vereinfacht = Quality.lite()
-	h_mitte = bodenfreiheit() + RUMPF_H * 0.5
+	h_mitte = bodenfreiheit() + rumpf_mass().y * 0.5
 	wippe = 0.0
 	bogie = [0.0, 0.0]
 	var rm := rumpf_mass()
 	var nr := rad_zahl()
 	var xs: Array = _rad_x()
-	var achsen := ["v", "m", "h"] if art == "mover" else ["v", "h"]
+	var achsen: Array = tab["achsen"]
 	raeder = []
 	for ai in range(xs.size()):
 		for s in [-1, 1]:
-			raeder.append(_rad(raeder.size(), float(xs[ai]), s, achsen[ai]))
+			raeder.append(_rad(raeder.size(), float(xs[ai]), s, str(achsen[ai])))
 	# the body: one rigid body (Rumpf + Mast + Kopf), masses of the wheels inside
 	var rb := RigidBody3D.new()
 	rb.name = "rumpf"
@@ -362,21 +387,8 @@ func build(at: Transform3D, _angles := {}) -> void:
 	rb.physics_material_override = pm
 	add_child(rb)
 	chassis = rb
-	var cs := CollisionShape3D.new()
-	var bs := BoxShape3D.new()
-	bs.size = rm
-	cs.shape = bs
-	rb.add_child(cs)
-	# head on the mast: collides too (on its back / side after a roll-over)
-	var mx := _mast_x()
-	var mast := float(bp["mast"])
-	var hs := CollisionShape3D.new()
-	var hb := BoxShape3D.new()
-	hb.size = Vector3(0.12, 0.18, 0.12)
-	hs.shape = hb
-	hs.position = Vector3(mx, RUMPF_H * 0.5 + mast + 0.09, 0)
-	rb.add_child(hs)
-	if art != "mover":                                # Quad: stops of the swing arms (a wheel that bottoms out stands on its stop)
+	var cs := _kollision(rb, rm)
+	if tab["anschlaege"]:                             # stops of the swing arms (a wheel that bottoms out stands on its stop)
 		for i in nr:
 			var ss := CollisionShape3D.new()
 			var sp := SphereShape3D.new()
@@ -405,17 +417,36 @@ func build(at: Transform3D, _angles := {}) -> void:
 	built_ok = true
 
 
+func _kollision(rb: RigidBody3D, rm: Vector3) -> CollisionShape3D:
+	"""the shapes of the body that hit the ground / walls (without the wheels); -> the main one"""
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = rm
+	cs.shape = bs
+	rb.add_child(cs)
+	# head on the mast: collides too (on its back / side after a roll-over)
+	var mx := _mast_x()
+	var mast := float(bp["mast"])
+	var hs := CollisionShape3D.new()
+	var hb := BoxShape3D.new()
+	hb.size = Vector3(0.12, 0.18, 0.12)
+	hs.shape = hb
+	hs.position = Vector3(mx, RUMPF_H * 0.5 + mast + 0.09, 0)
+	rb.add_child(hs)
+	return cs
+
+
 func _rad(i: int, x: float, s: int, achse: String) -> Dictionary:
 	var key := achse + ("l" if s < 0 else "r")
 	return {"i": i, "x": x, "s": s, "achse": achse, "key": key, "phi": 0.0, "phi_t": 0.0, "w": 0.0, "spin": 0.0, "v_t": 0.0,
 			"comp": 0.0, "comp_alt": 0.0, "fs": 0.0, "fn": 0.0, "fx": 0.0, "fy": 0.0, "schlupf": 0.0, "boden": "", "kontakt": false,
 			"pc": Vector3.ZERO, "nrm": Vector3.UP, "oy": 0.0, "kraefte": [], "e": [Vector2.ZERO, Vector2.ZERO], "fax": 0.0, "zug": 0.0,
-			"steil": false, "am_boden": false, "T": 0.0, "P": 0.0, "mitte": Vector3.ZERO,
+			"steil": false, "am_boden": false, "T": 0.0, "P": 0.0, "tc": 0.0, "scheibe": 0.0, "scheibe_v": 0.0, "T_scheibe": 0.0, "mitte": Vector3.ZERO,
 			"knoten": null, "lenk": null, "dreh": null, "arm": null, "feder": null, "gleitet": false}
 
 
 func _mast_x() -> float:
-	return rumpf_mass().x * (0.25 if art == "mover" else 0.3)
+	return rumpf_mass().x * float(tab["mast"])
 
 
 func _massen() -> void:
@@ -483,7 +514,7 @@ func _bild_rumpf(rb: RigidBody3D, rm: Vector3) -> void:
 	var deck := BoxMesh.new()
 	deck.size = Vector3(rm.x * 0.6, 0.006, rm.z * 0.7)
 	_mi(rb, deck, Transform3D(Basis(), Vector3(-rm.x * 0.1, RUMPF_H * 0.5 + 0.003, 0)), _mat(Color(0.18, 0.19, 0.17)))
-	if art == "mover":                                   # das Differential oben auf dem Rumpf
+	if tab["wippen"]:                                    # das Differential oben auf dem Rumpf
 		var db := BoxMesh.new()
 		db.size = Vector3(0.04, 0.03, float(bp["spur"]) * 0.82)
 		var d := _mi(rb, db, Transform3D(Basis(), Vector3(-0.12 * float(bp["radstand"]) / 0.82, RUMPF_H * 0.5 + 0.03, 0)), _mat(Color(0.45, 0.45, 0.47), 0.5, 0.4))
@@ -528,7 +559,7 @@ func _bild_rad(rb: RigidBody3D, i: int) -> void:
 	w["knoten"] = k
 	w["lenk"] = lenk
 	w["dreh"] = dreh
-	if art == "mover":
+	if not tab["einzeln"]:
 		return
 	# Quad: swing arm (Schwinge) from the body to the hub, with a spring
 	var arm := MeshInstance3D.new()
@@ -611,7 +642,7 @@ func rad_last_ruhe() -> Array:
 	var W := total_mass * gl
 	var xs: Array = _rad_x()
 	var anteil := {"v": 0.5, "m": 0.0, "h": 0.5}
-	if art == "mover":
+	if tab["wippen"]:
 		var g := _wippen_geo(-1)
 		var xb: float = (g["bog"] as Vector2).x
 		var av := clampf((com_lokal.x - xb) / maxf(float(xs[0]) - xb, 0.05), 0.0, 1.0)
@@ -637,14 +668,8 @@ func ruhe_einfederung() -> Array:
 	return out
 
 
-func place(_snap_cmd := true) -> void:
-	"""steht im Stand an root_xf: Räder auf dem Boden, keine Geschwindigkeit, die Federn so weit eingefedert, wie Masse und
-	Federrate es verlangen (kein Sprung, auch mit harter oder weicher Feder)"""
-	if chassis == null:
-		return
-	wippe = 0.0
-	bogie = [0.0, 0.0]
-	var ein := ruhe_einfederung()
+func _stand_xf(ein: Array) -> Transform3D:
+	"""wo der Rumpf im Stand auf root_xf steht, mit den Einfederungen ein (m je Rad)"""
 	var fw := float(bp["federweg"])
 	var mittel := 0.0
 	var vorne := 0.0
@@ -656,9 +681,21 @@ func place(_snap_cmd := true) -> void:
 		elif str(raeder[i]["achse"]) == "h":
 			hinten += float(ein[i]) * 0.5
 	# (rest position of the wheels = RUHE_ANTEIL of the stroke: more compression = the body sits lower)
-	var nick := atan2(hinten - vorne, float(bp["radstand"])) if art != "mover" else 0.0
+	var nick := atan2(hinten - vorne, float(bp["radstand"])) if not tab["wippen"] else 0.0
 	var xf := root_xf * Transform3D(Basis(Vector3(0, 0, 1), nick), Vector3(0, h_mitte - (mittel - fw * RUHE_ANTEIL) + 0.001, 0))
 	xf.basis = xf.basis.orthonormalized()
+	return xf
+
+
+func place(_snap_cmd := true) -> void:
+	"""steht im Stand an root_xf: Räder auf dem Boden, keine Geschwindigkeit, die Federn so weit eingefedert, wie Masse und
+	Federrate es verlangen (kein Sprung, auch mit harter oder weicher Feder)"""
+	if chassis == null:
+		return
+	wippe = 0.0
+	bogie = [0.0, 0.0]
+	var ein := ruhe_einfederung()
+	var xf := _stand_xf(ein)
 	chassis.global_transform = xf
 	chassis.linear_velocity = Vector3.ZERO
 	chassis.angular_velocity = Vector3.ZERO
@@ -891,7 +928,7 @@ func step(dt: float) -> void:
 	var g := Vector3(0, -PhysicsServer3D.area_get_param(space_rid, PhysicsServer3D.AREA_PARAM_GRAVITY), 0)
 	var gl := maxf(0.5, g.length())
 	ziele_rechnen()
-	if art == "mover":
+	if tab["wippen"]:
 		_wippen_step(dt)
 	var fw := float(bp["federweg"])
 	var rr := r()
@@ -971,6 +1008,13 @@ func step(dt: float) -> void:
 			t_lim = 0.0 if freilauf else tb
 			kp = 0.0 if freilauf else 1.0e6                    # (rigid up to the brake torque: it holds, it does not creep)
 		var om_w := float(w["w"])
+		var tc := 0.0                                      # a given motor torque (Wanderwagen: torque control instead of a speed)
+		if tab.get("moment_regler", false):
+			tc = float(w["tc"])
+			t_lim = float(w["scheibe"])                      # the disc brake: dry friction towards «scheibe_v» (0 = hold)
+			wt = float(w["scheibe_v"])
+			kp = 1.0e6 if t_lim > 0.0 else 0.0
+		var antr := a * om_w + tc
 		w["kraefte"] = []
 		w["fax"] = 0.0
 		if K.is_empty():
@@ -983,14 +1027,15 @@ func step(dt: float) -> void:
 			w["schlupf"] = 0.0
 			w["zug"] = 0.0
 			w["gleitet"] = false
-			var wn0 := (a * om_w + kp * wt) / (a + kp) if kp > 0.0 else om_w * 0.995
+			var wn0 := (antr + kp * wt) / (a + kp) if kp > 0.0 else (om_w + tc / a) * 0.995
 			var tq := kp * (wt - wn0)
 			if absf(tq) > t_lim:
 				tq = signf(tq) * t_lim
-				wn0 = om_w + tq / a
+				wn0 = om_w + (tq + tc) / a
 			w["w"] = wn0
-			w["T"] = tq
-			w["P"] = tq * wn0
+			w["T"] = tq + tc
+			w["P"] = (tq + tc) * wn0
+			w["T_scheibe"] = tq if tab.get("moment_regler", false) else 0.0
 			continue
 		kontakte += 1
 		w["kontakt"] = true
@@ -1016,11 +1061,12 @@ func step(dt: float) -> void:
 			var vy := vc.dot(lt)
 			var mu := float(bd["mu"]) * haft
 			var m_eff := maxf(fg, 1.0) / gl                     # the share of the mass on this contact
-			var k := minf(mu * fg / ANKER_WEG, 0.3 * m_eff / (dt * dt))   # stable at every step size
+			var m_t := m_eff * haft_masse
+			var k := minf(mu * fg / ANKER_WEG, 0.3 * m_t / (dt * dt))   # stable at every step size
 			k = maxf(k, 1.0)
 			var sigma := maxf(mu * fg / k / float(bd["v0"]), 0.01)   # grip reached at the slip «v0» of this ground
 			var lam := absf(om_w * r_eff) * dt / sigma         # (only a rolling tyre brings fresh tread: a locked one keeps its anchor)
-			var cd := minf(1.2 * sqrt(k * m_eff), 0.3 * m_eff / dt) / (1.0 + maxf(absf(vx), absf(om_w * r_eff)) / 0.3)   # (damps the standing vehicle on its tyres)
+			var cd := minf(1.2 * sqrt(k * m_t), 0.3 * m_t / dt) / (1.0 + maxf(absf(vx), absf(om_w * r_eff)) / 0.3)   # (damps the standing vehicle on its tyres)
 			var e: Vector2 = (w["e"] as Array)[int(c["slot"])]
 			c["ft"] = ft
 			c["lt"] = lt
@@ -1039,7 +1085,7 @@ func step(dt: float) -> void:
 			c["fest"] = false
 			sA += r_eff * r_eff * float(c["A"])
 			sAv += r_eff * (float(c["A"]) * vx - float(c["B"]))
-		if not bremsen and asr and not K.is_empty() and K[0].has("ft"):
+		if not bremsen and asr and not tab.get("moment_regler", false) and not K.is_empty() and K[0].has("ft"):
 			# Schlupfregelung: sie kennt den Boden nicht - sie vergleicht nur die Raddrehzahl mit dem Tempo des Fahrzeugs
 			# (am Rad gemessen) und lässt das Rad höchstens ASR_SCHLUPF schneller / langsamer drehen
 			var vref: float = K[0]["vx"]
@@ -1048,11 +1094,16 @@ func step(dt: float) -> void:
 			var darf := ASR_V0 + ASR_ANTEIL * absf(vref) + ASR_QUER * absf(float(K[0]["vy"]))
 			wt = clampf(wt, (vref - darf) / float(K[0]["r"]), (vref + darf) / float(K[0]["r"]))
 		# implicit: wheel + ground + motor
-		var wn2 := (a * om_w + kp * wt + sAv) / (a + kp + sA)
+		var wn2 := (antr + kp * wt + sAv) / (a + kp + sA)
 		var tq2 := kp * (wt - wn2)
 		if absf(tq2) > t_lim:
 			tq2 = signf(tq2) * t_lim
-			wn2 = (a * om_w + tq2 + sAv) / (a + sA)
+			wn2 = (antr + tq2 + sAv) / (a + sA)
+		if tab.get("moment_regler", false) and tq2 * wt > 0.0:   # a brake never drives the wheel
+			kp = 0.0
+			t_lim = 0.0
+			tq2 = 0.0
+			wn2 = (antr + sAv) / (a + sA)
 		# grip circle of every contact: along + across together at most μ · N; μ falls from the grip value (sticking) to
 		# the sliding value with the sliding speed (Stribeck) - below the limit nothing creeps
 		var s_fest := 0.0
@@ -1083,11 +1134,11 @@ func step(dt: float) -> void:
 					sA2 += float(c["r"]) * float(c["r"]) * float(c["A"])
 					sAv2 += float(c["r"]) * (float(c["A"]) * float(c["vx"]) - float(c["B"]))
 			var w_alt2 := wn2
-			wn2 = (a * om_w + kp * wt + sAv2 - s_fest) / (a + kp + sA2)
+			wn2 = (antr + kp * wt + sAv2 - s_fest) / (a + kp + sA2)
 			tq2 = kp * (wt - wn2)
 			if absf(tq2) > t_lim:
 				tq2 = signf(tq2) * t_lim
-				wn2 = (a * om_w + tq2 + sAv2 - s_fest) / (a + sA2)
+				wn2 = (antr + tq2 + sAv2 - s_fest) / (a + sA2)
 			for c in K:
 				if not c.has("ft"):
 					continue
@@ -1098,7 +1149,7 @@ func step(dt: float) -> void:
 					if K.size() == 1 and absf(fx_alt) > 1.0e-6 and sx2 * fx_alt < 0.0:
 						wn2 = float(c["vx"]) / float(c["r"])
 						tq2 = clampf(kp * (wt - wn2), -t_lim, t_lim)
-						var fx_n := clampf((a * (om_w - wn2) + tq2) / float(c["r"]), -absf(fx_alt), absf(fx_alt))
+						var fx_n := clampf((a * (om_w - wn2) + tc + tq2) / float(c["r"]), -absf(fx_alt), absf(fx_alt))
 						c["f2"] = Vector2(fx_n, (c["f2"] as Vector2).y)
 				else:
 					var sy2: float = -float(c["vy"])
@@ -1141,8 +1192,9 @@ func step(dt: float) -> void:
 		w["fax"] = fax
 		w["gleitet"] = gleitet
 		w["w"] = wn2
-		w["T"] = tq2
-		w["P"] = tq2 * wn2
+		w["T"] = tq2 + tc
+		w["P"] = (tq2 + tc) * wn2
+		w["T_scheibe"] = tq2 if tab.get("moment_regler", false) else 0.0
 		var c0: Dictionary = K[0]
 		w["fn"] = float(c0["fn"])
 		w["pc"] = c0["pc"]
@@ -1156,6 +1208,21 @@ func step(dt: float) -> void:
 		var gross := maxf(absf(vx0), absf(umf))
 		# (standing: no slip shown - below SCHLUPF_AB the ratio of two tiny speeds says nothing)
 		w["schlupf"] = clampf((umf - vx0) / gross, -1.0, 1.0) if gross >= SCHLUPF_AB else 0.0
+	_strom(dt)
+	# numbers for the display (and the tip warning) every step: cheap
+	var a_now := (v - _v_alt) / dt
+	_v_alt = v
+	_acc = _acc.lerp(a_now, clampf(dt * 8.0, 0.0, 1.0))
+	tempo = v.dot(fwd)
+	neigung = Vector2(rad_to_deg(asin(clampf(fwd.y, -1.0, 1.0))), rad_to_deg(asin(clampf(-bas.z.y, -1.0, 1.0))))
+	gekippt = up.y < 0.5
+	_kippen(c_w, g)
+	if _tick % (2 if vereinfacht else 1) == 0:
+		_bild_raeder()
+
+
+func _strom(dt: float) -> void:
+	"""Leistung und Strom aller Motoren (und die Drehung der Räder für das Bild)"""
 	for w in raeder:
 		# Strom: aus dem Drehmoment (nicht aus der mechanischen Leistung): ein Motor, der am Hang oder an einer Stufe hält,
 		# zieht Strom, auch wenn sich nichts dreht. I = T / kt mit kt = Drehmoment / (Leistung / Spannung); Wärme in der
@@ -1168,16 +1235,6 @@ func step(dt: float) -> void:
 			p_el = pw + VERLUST * float(bp["leistung"]) * anteil * anteil
 		total_current += absf(p_el) / U_AKKU
 		w["spin"] = wrapf(float(w["spin"]) + float(w["w"]) * dt, -PI, PI)
-	# numbers for the display (and the tip warning) every step: cheap
-	var a_now := (v - _v_alt) / dt
-	_v_alt = v
-	_acc = _acc.lerp(a_now, clampf(dt * 8.0, 0.0, 1.0))
-	tempo = v.dot(fwd)
-	neigung = Vector2(rad_to_deg(asin(clampf(fwd.y, -1.0, 1.0))), rad_to_deg(asin(clampf(-bas.z.y, -1.0, 1.0))))
-	gekippt = up.y < 0.5
-	_kippen(c_w, g)
-	if _tick % (2 if vereinfacht else 1) == 0:
-		_bild_raeder()
 
 
 func _rad_geometrie(st: PhysicsDirectSpaceState3D, w: Dictionary, oben: Vector3, up: Vector3, h: Vector3, achse: Vector3,
@@ -1481,7 +1538,7 @@ func _bild_raeder() -> void:
 				var xb := yb.cross(Vector3.BACK if absf(yb.z) < 0.9 else Vector3.RIGHT).normalized()
 				var zb := xb.cross(yb).normalized()
 				fe.transform = Transform3D(Basis(xb, yb * fl, zb), (o2 + unten) * 0.5)
-	if art == "mover":
+	if tab["wippen"]:
 		_bild_wippen()
 
 

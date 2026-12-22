@@ -111,6 +111,14 @@ func update_all() -> void:
 		if lt.distance_to(c) > 1.5:                      # (hard braking / jump: the plumb line would run far away)
 			lt = c + (lt - c).normalized() * 1.5
 		_im.surface_add_vertex(lt)
+	if m.has_method("kraft_linien"):                      # Wanderwagen: Zug / Druck und Stützlast an der Kupplung
+		for kl in m.kraft_linien():
+			if not any:
+				_im.surface_begin(Mesh.PRIMITIVE_LINES)
+				any = true
+			for kv in [kl[0], kl[1]]:
+				_im.surface_set_color(kl[2])
+				_im.surface_add_vertex(kv)
 	if any:
 		_im.surface_end()
 	_goal.visible = goal != null
