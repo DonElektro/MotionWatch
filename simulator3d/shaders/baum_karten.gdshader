@@ -181,10 +181,10 @@ void fragment() {
 		float top = smoothstep(0.15, 0.6, cn.y);
 		float axis = 1.0 - smoothstep(0.1, 0.45, abs(UV.x - 0.5));
 		// in clumps (about half a metre), and the needles still show through: never a flat white board
-		float clump = smoothstep(0.4, 0.62, texture(noise_tex, wpos.xz * 1.1 + wpos.y * 0.8).r);
+		float clump = mix(0.45, 1.0, smoothstep(0.3, 0.7, texture(noise_tex, wpos.xz * 0.6 + wpos.y * 0.4).r));   // soft: no zebra stripes
 		float det = foto > 0.5 ? clamp(dot(texture(foto_tex, UV).rgb, vec3(0.3, 0.6, 0.1)) / max(dot(foto_ref.rgb, vec3(0.3, 0.6, 0.1)), 0.02), 0.35, 1.5) : 1.0;
-		float sn = schnee * top * clump * (0.3 + 0.7 * axis) * leafy * 0.88;
-		col = mix(col, vec3(0.78, 0.82, 0.9) * (0.62 + 0.3 * det) * mix(0.7, 1.0, occ_a), sn);
+		float sn = schnee * top * clump * (0.45 + 0.55 * axis) * leafy * 0.9;
+		col = mix(col, vec3(0.84, 0.87, 0.93) * (0.8 + 0.14 * det) * mix(0.75, 1.0, occ_a), sn);
 	}
 	col *= 1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (wpos.xz + cloud_off) * 0.0035).r);
 	if (bake_normal > 0.5) {

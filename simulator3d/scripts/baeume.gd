@@ -799,7 +799,7 @@ static func _netz(art: String, st: String, v: int, d: Dictionary) -> Array:
 		var o: Vector3 = t.origin
 		var cu: Color = c[1]
 		var b0 := V.size()
-		if gfx and falten:
+		if gfx and falten and (st == "hoch" or (b0 / 4) % 2 == 0):   # Normal: about every second spray (triangles), Hoch: all
 			# round 2 («ganz nah»): a spray is folded along its axis, both sides drooping (two quads) - no flat boards
 			var nz := t.basis.z.normalized()
 			var xh := t.basis.x.normalized()
