@@ -9,11 +9,11 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform vec3 tint = vec3(0.47, 0.42, 0.335);
 uniform float snow_amount = 0.0;
 uniform float wet = 0.0;
+uniform float moos_k = 1.0;           // less moss: the slabs with a sign or fossils
 uniform float lokal = 0.0;            // 1: the pattern goes with the stone (kit_k7_kulissen.gd: stones that can be moved)
 
 varying vec3 wp;
 varying vec3 wn;
-
 
 float no3(vec3 p, vec3 w) {          // noise from three sides
 	return texture(noise_tex, p.zy).r * w.x + texture(noise_tex, p.xz).r * w.y + texture(noise_tex, p.xy).r * w.z;
@@ -67,6 +67,7 @@ void fragment() {
 	float haengt = smoothstep(0.6, 0.76, texture(noise_tex, suv * vec2(0.27, 0.05) + 0.61).r + (COLOR.g - 0.5) * 0.35 + (hk - 0.5) * 0.15);
 	float fl = smoothstep(0.52, 0.68, mid * 0.55 + gross * 0.25 + fein * 0.2 + (COLOR.g - 0.5) * 0.55);
 	float moos = clamp(auf * (0.75 + 0.25 * COLOR.g) + haengt * 0.7 + fl * 0.75 + fuge * 0.3, 0.0, 1.0);
+	moos *= moos_k;
 	moos *= mix(1.0, smoothstep(0.25, 0.55, hk + 0.25 * moos), 0.5);                       // the stones look through
 	// close up: little cushions and stalks, not a smear (fades out where a pixel covers more than that)
 	float pol = no3(wp * 1.9 + 0.2, w);

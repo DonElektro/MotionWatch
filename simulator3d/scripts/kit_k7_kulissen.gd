@@ -17,6 +17,7 @@ const Streu = preload("res://scripts/boden_streu.gd")
 var w                                   # kit_k7_welt.gd
 var m
 var lite := false
+var tafel_mt: ShaderMaterial            # smooth slabs, hardly any moss
 var stein_mt: ShaderMaterial            # like the walls, but the pattern goes with the stone (it can be moved)
 var dunkel_mt: StandardMaterial3D
 var ritz_mt: StandardMaterial3D
@@ -33,6 +34,10 @@ func bauen() -> void:
 	stein_mt = w.fels_mt.duplicate()
 	stein_mt.set_shader_parameter("lokal", 1.0)
 	m.ground_mats.append(stein_mt)
+	tafel_mt = stein_mt.duplicate()
+	tafel_mt.set_shader_parameter("moos_k", 0.12)
+	tafel_mt.set_shader_parameter("tint", Vector3(0.62, 0.54, 0.41))
+	m.ground_mats.append(tafel_mt)
 	dunkel_mt = StandardMaterial3D.new()
 	dunkel_mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dunkel_mt.vertex_color_use_as_albedo = true
@@ -50,6 +55,12 @@ func bauen() -> void:
 	_mauer()
 	_uralt()
 	_rast()
+	# the side places lie in the shade: the light of the sky comes in from above (lite: no lights)
+	if not lite:
+		for e in [["nische2", 1.5, 10.0], ["nische3", 1.2, 9.0], ["nische4", 1.5, 11.0], ["nische5", 1.0, 10.0], ["nische6", 1.4, 10.0], ["gang_vor", 1.2, 9.0], ["gang_aus", 1.2, 9.0],
+				["gabel2_sack", 0.9, 8.0], ["durchgang5", 1.1, 8.0]]:
+			var p := O.ort(e[0])
+			w._licht_punkt(Vector3(p.x, G.boden(p.x, p.y) + 4.2, p.y), Color(1.0, 0.92, 0.74), float(e[1]) * 2.0, e[2])
 	w.info_d["kulissen_dreiecke"] = tris
 
 
@@ -294,7 +305,7 @@ func _portal(p: Vector2, hinein: Vector2, y: float, breite: float, hoch: float, 
 	for i in range(n):
 		var a := PI * i / (n - 1)
 		var dick: float = 0.36 + 0.13 * w._nz2.get_noise_2d(i * 1.7, saat * 9.0) + 0.12 * w._zell.get_noise_2d(i * 2.3, saat * 5.0)
-		var rr := Vector2(cos(a) * (breite * 0.5 + 0.22), sin(a) * (hoch + 0.2))
+		var rr := Vector2(cos(a) * (breite * 0.5 + 0.38), sin(a) * (hoch + 0.36))
 		var weg := Vector2(cos(a) / maxf(breite, 0.1), sin(a) / maxf(hoch, 0.1)).normalized()
 		var zp := PackedVector3Array()
 		var zc := PackedColorArray()
@@ -316,7 +327,7 @@ func _portal(p: Vector2, hinein: Vector2, y: float, breite: float, hoch: float, 
 			var v := Vector2.ZERO
 			if a >= 0.0:
 				var g: float = PI * a / (n - 1)
-				v = Vector2(cos(g) * (breite * 0.5 + 0.3), sin(g) * (hoch + 0.3))
+				v = Vector2(cos(g) * (breite * 0.5 + 0.45), sin(g) * (hoch + 0.45))
 			var o := p + q * v.x + hinein * 0.42
 			st.set_color(Color(0.012, 0.012, 0.012) if a < 0.0 or v.y > 0.35 else Color(0.03, 0.028, 0.024))
 			st.add_vertex(Vector3(o.x, y - 0.3 + v.y, o.y))
@@ -519,25 +530,24 @@ func _efeu(name: String, p: Vector2, vorne: Vector2, breite: float, hoch: float)
 		h.name = "l" if sd < 0.0 else "r"
 		h.position = Vector3(sd * breite * 0.5, 0, 0)
 		n.add_child(h)
-		var zahl := 380 if lite else 1500
+		var zahl := 420 if lite else 2100
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
 		mm.mesh = bm
 		mm.instance_count = zahl
 		for i in range(zahl):
-			# strands: many leaves share one line down; the lower edge frayed
+			# strands: many leaves share one line down; all edges frayed
 			var strang := rng.randi_range(0, 15)
-			var x := (strang + 0.5 + rng.randf_range(-0.55, 0.55)) / 16.0 * (breite * 0.5 + 0.15)
-			var tief := hoch * (0.93 + 0.07 * sin(strang * 2.7 + sd))
-			var y := hoch - tief * pow(rng.randf(), 0.92)
-			var z: float = 0.28 * sin(strang * 1.9 + sd) * 0.5 + 0.35 * sin(PI * y / hoch) + rng.randf_range(-0.1, 0.12)
-			var g := rng.randf_range(0.11, 0.21) * (1.45 if lite else 1.0)
-			var b := Basis.from_euler(Vector3(rng.randf_range(-0.7, 0.35), rng.randf_range(-0.8, 0.8), rng.randf_range(-0.6, 0.6))).scaled(Vector3.ONE * g)
-			mm.set_instance_transform(i, Transform3D(b, Vector3(-sd * x, y, z)))
-			var hell := rng.randf()
-			var c := Color(0.05, 0.105, 0.028).lerp(Color(0.17, 0.27, 0.07), hell * hell)
-			mm.set_instance_color(i, c.lerp(Color(0.02, 0.035, 0.012), 0.5 * clampf(0.1 - z, 0.0, 1.0)))
+			var x := (strang + 0.5 + rng.randf_range(-0.55, 0.55)) / 16.0 * (breite * 0.5 + 0.1)
+			var ob := hoch * (0.9 + 0.12 * sin(strang * 1.3 + sd * 2.0) + 0.1 * cos(strang * 0.37))
+			var tief := ob * (0.9 + 0.1 * sin(strang * 2.7 + sd))
+			var y := ob - tief * pow(rng.randf(), 0.92)
+			var aussen := 0.32 * sin(y * 1.7 + sd) + 0.2 * sin(y * 4.1)          # (the outer edge: in and out over the rock)
+			var z: float = 0.14 * sin(strang * 1.9 + sd) + 0.35 * sin(PI * clampf(y / hoch, 0.0, 1.0)) + rng.randf_range(-0.1, 0.12)
+			var px := -sd * (x + aussen * (1.0 - x / (breite * 0.5 + 0.1)))
+			mm.set_instance_transform(i, Transform3D(_blatt_lage(rng), Vector3(px, y, z)))
+			mm.set_instance_color(i, _blatt_farbe(rng).lerp(Color(0.02, 0.035, 0.012), 0.5 * clampf(0.1 - z, 0.0, 1.0)))
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		mi.material_override = mt
@@ -554,6 +564,38 @@ func _efeu(name: String, p: Vector2, vorne: Vector2, breite: float, hoch: float)
 			st.set_color(Color(0.016, 0.024, 0.01))
 			st.add_vertex(v)
 		_netz(st, Vector3.ZERO, dunkel_mt, 100.0, false, h).layers = 1
+
+
+	# the same ivy on the rock round it (stays there): thinner, the farther away
+	var xs := []
+	var cs := []
+	for g in w._wand:
+		var gn: int = g["n"]
+		var P: PackedVector3Array = g["p"]
+		for i in range(gn):
+			if (g["l"][i] as Vector2).distance_to(p) > 5.5:
+				continue
+			for r in range(int(g["rows"])):
+				var a := P[r * gn + i]
+				var weg := Vector2(Vector2(a.x, a.z).distance_to(p), (a.y - n.position.y) * 0.75).length()
+				var k := 1.0 - smoothstep(1.5, 6.0, weg + 1.2 * w._nz.get_noise_3dv(a * 2.0))
+				for _j in range(int(k * (6.0 if lite else 26.0))):
+					var o := a.lerp(P[r * gn + (i + 1) % gn], rng.randf()).lerp(P[(r + 1) * gn + i], rng.randf() * 0.7)
+					var nn: Vector2 = g["nn"][i]
+					var lage := Basis(Vector3.UP, atan2(-nn.x, -nn.y)) * _blatt_lage(rng)
+					xs.append(Transform3D(lage, o - Vector3(nn.x, 0, nn.y) * rng.randf_range(0.05, 0.2)))
+					cs.append(_blatt_farbe(rng))
+	w._mm(bm, xs, mt, 70.0, false, cs)
+	tris += xs.size() * 4
+
+
+func _blatt_lage(rng: RandomNumberGenerator) -> Basis:
+	return Basis.from_euler(Vector3(rng.randf_range(-0.7, 0.35), rng.randf_range(-0.8, 0.8), rng.randf_range(-0.6, 0.6))).scaled(Vector3.ONE * rng.randf_range(0.1, 0.19) * (1.6 if lite else 1.0))
+
+
+func _blatt_farbe(rng: RandomNumberGenerator) -> Color:
+	var hell := rng.randf()
+	return Color(0.085, 0.13, 0.035).lerp(Color(0.24, 0.31, 0.085), hell * hell)
 
 
 # ---- side places ---------------------------------------------------------------------------------------------------------------------
@@ -609,11 +651,11 @@ func _ammoniten() -> void:
 	mt.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var ms := _ammonit(8 if not lite else 5).commit()
 	var d := Vector2(1.0, 0.25).normalized()
-	var fuss := p + d * (G.strahl(p, d, 14.0) - 0.35)
+	var fuss := p + d * (G.strahl(p, d, 14.0) - 1.25)
 	# a smooth slab, a little leaning, stands before the wall
 	var n := _knoten("ammoniten", fuss)
 	n.rotation = Vector3(-0.16, atan2(-d.x, -d.y), 0)
-	_netz(_tafel(4.6, 3.1, 0.7, 5), Vector3.ZERO, stein_mt, 70.0, true, n)
+	_netz(_tafel(4.6, 3.1, 0.7, 5), Vector3.ZERO, tafel_mt, 70.0, true, n)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 217
 	var orte := []
@@ -627,7 +669,7 @@ func _ammoniten() -> void:
 		if not ok or orte.size() > (24 if not lite else 12):
 			continue
 		orte.append([q, g])
-		xs.append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.12, 0.12), rng.randf_range(-0.12, 0.12), rng.randf() * TAU)).scaled(Vector3.ONE * g), Vector3(q.x, q.y, 0.35 + 0.03)))
+		xs.append(Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.12, 0.12), rng.randf_range(-0.12, 0.12), rng.randf() * TAU)).scaled(Vector3.ONE * g), Vector3(q.x, q.y, 0.35 + 0.02)))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = ms
@@ -728,6 +770,7 @@ func _arve() -> void:
 	var zu := (O.ort("nische4") - p).normalized()
 	var n := _knoten("arve", p, G.boden(p.x, p.y) - 0.15)
 	n.rotation.y = atan2(zu.x, zu.y)
+	n.scale = Vector3.ONE * 1.4
 	var mt := StandardMaterial3D.new()
 	mt.vertex_color_use_as_albedo = true
 	mt.roughness = 1.0
@@ -775,8 +818,8 @@ func _arve() -> void:
 		for r in range(9):
 			var t := r / 8.0
 			var o := Vector2(sin(g + 0.35 * t * sin(k * 2.0)), cos(g + 0.35 * t * sin(k * 2.0))) * (0.85 + 2.0 * t)
-			var wo := Vector2(p.x, p.y) + o.rotated(-n.rotation.y)
-			var yb: float = G.boden(wo.x, wo.y) - n.position.y
+			var wo := Vector2(p.x, p.y) + o.rotated(-n.rotation.y) * 1.4
+			var yb: float = (G.boden(wo.x, wo.y) - n.position.y) / 1.4
 			var dick := lerpf(0.34, 0.07, t)
 			var zp := PackedVector3Array()
 			var zc := PackedColorArray()
@@ -789,10 +832,10 @@ func _arve() -> void:
 			C2.append(zc)
 		_netz(_gitter(P2, C2, true), Vector3.ZERO, mt, 60.0, true, n)
 	# the crown: several old arolla pines out of one trunk
-	for e in [[0.0, 5.2, 0.0, 1.15], [1.5, 4.2, 0.9, 0.75], [-1.4, 4.4, -0.7, 0.8], [0.6, 3.9, -1.5, 0.7]]:
+	for e in [[0.0, 6.6, 0.0, 1.2], [0.35, 4.6, 0.2, 0.9], [-0.3, 5.6, -0.25, 1.0]]:
 		var o := Vector2(e[0], e[2]).rotated(-n.rotation.y)
 		w.kronen.append([Vector3(p.x + o.x, n.position.y + float(e[1]), p.y + o.y), e[0] * 2.0, e[3]])
-	m.add_obstacle(w.bt.W(n.position), 1.35)
+	m.add_obstacle(w.bt.W(n.position), 1.8)
 	m.set_obstacle_height(8.0)
 
 
@@ -842,7 +885,7 @@ func _mauer() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 61
 	var o := mitte + d * 1.6
-	for schenkel in [[o - q * 2.9, q, 11, 1.35], [o + q * 2.4 - d * 0.5, -d, 6, 0.9]]:
+	for schenkel in [[o - q * 2.9, q, 11, 1.7], [o + q * 2.4 - d * 0.5, -d, 6, 1.2]]:
 		for x in range(int(schenkel[2])):
 			var hm: float = float(schenkel[3]) * (0.55 + 0.45 * absf(sin(x * 0.9 + 0.6))) * (1.0 - 0.55 * smoothstep(0.55, 1.0, float(x) / int(schenkel[2])))
 			var y := 0.0
@@ -850,8 +893,8 @@ func _mauer() -> void:
 			while y < hm:
 				var p: Vector2 = schenkel[0] + (schenkel[1] as Vector2) * (x * 0.52 + 0.26 * (reihe % 2)) + Vector2(rng.randf_range(-0.06, 0.06), rng.randf_range(-0.06, 0.06))
 				if G.abstand(p.x, p.y) > 0.2:
-					bl[(x + reihe) % 2].append([Vector3(p.x, G.boden(p.x, p.y) - 0.08 + y, p.y), rng.randf_range(-0.25, 0.25) + atan2(-(schenkel[1] as Vector2).y, (schenkel[1] as Vector2).x), rng.randf_range(0.3, 0.38)])
-				y += 0.235
+					bl[(x + reihe) % 2].append([Vector3(p.x, G.boden(mitte.x, mitte.y) - 0.15 + y, p.y), rng.randf_range(-0.25, 0.25) + atan2(-(schenkel[1] as Vector2).y, (schenkel[1] as Vector2).x), rng.randf_range(0.36, 0.44)])
+				y += 0.2
 				reihe += 1
 	for k in range(9):                                       # fallen down
 		var p := o + q * rng.randf_range(-3.0, 3.0) - d * rng.randf_range(0.5, 1.7)
@@ -871,9 +914,9 @@ func _uralt() -> void:
 	var n := _knoten("uralt", sm)
 	var zu := (Vector2(G.NISCHEN[0][-2][0], G.NISCHEN[0][-2][1]) - sm).normalized()
 	n.rotation.y = atan2(zu.x, zu.y)
-	var t := _netz(_tafel(1.3, 1.45, 0.4, 9), Vector3(0, 0, -0.35), stein_mt, 50.0, true, n)
+	var t := _netz(_tafel(1.5, 1.7, 0.4, 9), Vector3(0, 0, -0.35), tafel_mt, 50.0, true, n)
 	t.rotation.x = -0.12
-	_ritz(t, "kreis", Vector3(0.0, 0.62, 0.225), 1.25)
+	_ritz(t, "kreis", Vector3(0.0, 0.78, 0.225), 1.4)
 	for k in range(3):
 		var mi := _netz(_stehstein([0.52, 0.68, 0.46][k], [0.15, 0.17, 0.14][k], 20 + k), Vector3(-0.62 + 0.62 * k, 0.0, 0.42 + 0.12 * (k % 2)), stein_mt, 50.0, true, n)
 		mi.rotation.y = k * 0.9
@@ -884,9 +927,9 @@ func _rast() -> void:
 	"""8: the sign on a slab of rock at the north end (its line points north), stones to sit on round an old hearth"""
 	var p := O.ort("zeichen")
 	var d := Vector2(0.0, -1.0)
-	var fuss := p + d * (G.strahl(p, d, 12.0) - 0.2)
+	var fuss := p + d * (G.strahl(p, d, 12.0) - 1.3)
 	var n := _knoten("zeichen", fuss)
-	var t := _netz(_tafel(4.4, 4.6, 0.9, 3), Vector3.ZERO, stein_mt, 120.0, true, n)
+	var t := _netz(_tafel(4.4, 4.6, 0.9, 3), Vector3.ZERO, tafel_mt, 120.0, true, n)
 	t.rotation.x = -0.1
 	_ritz(t, "zeichen", Vector3(0.0, 2.25, 0.475), 3.1).visibility_range_end = 90.0
 	var f := O.ort("rast_feuer")

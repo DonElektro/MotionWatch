@@ -69,7 +69,8 @@ const STUFEN := [["stufe", 0, -1554.5, 831.0, -0.52, -0.854, 2.6], ["band", 0, -
 # ledges to climb by: [x0, z0, x1, z1, top (absolute)] - at the band
 const ABSAETZE := [[-1292.5, 70.0, -1286.0, 79.0, 688.35], [-1289.2, 65.0, -1286.0, 73.6, 689.9]]
 # a low ridge between two lanes (a window: view from the upper lane down to the stream): [x, z, r, top (absolute)]
-const FENSTER := [[-1557.5, 529.0, 8.5, 686.9]]
+# (the second: the low edge on which the ibex goats stand at side place 5)
+const FENSTER := [[-1557.5, 529.0, 11.0, 686.1], [-1516.0, 311.0, 8.5, 689.4]]
 # natural slabs over the stream: [x, z, r]
 const PLATTEN := [[-1582.5, 596.3, 1.8], [-1418.6, 237.2, 1.9], [-1483.8, 329.6, 1.7], [-1301.6, 81.6, 1.7]]
 # a hollow in the ground for a still pool: [x, z, r, depth] - the spring of side place 3
@@ -474,8 +475,28 @@ static func _werte(p: Vector2) -> Array:
 
 static func kachel(key: Vector2i) -> Array:
 	"""the 32-m tile: [D, floor, wall height, s] in a (K + 1)² raster - computed when somebody first asks, then kept"""
-	if _kach.has(key):
-		return _kach[key]
+	if not _kach.has(key):
+		_kach[key] = _rechne(key)
+	return _kach[key]
+
+
+static func alle_kacheln() -> void:
+	"""all tiles of the valley at once, on all cores (without threads - web - one after the other)"""
+	var keys := []
+	var R := bereich()
+	for kz in range(R.position.y, R.end.y):
+		for kx in range(R.position.x, R.end.x):
+			if nah((kx + 0.5) * K, (kz + 0.5) * K) and not _kach.has(Vector2i(kx, kz)):
+				keys.append(Vector2i(kx, kz))
+	var out := []
+	out.resize(keys.size())
+	var g := WorkerThreadPool.add_group_task(func(i: int): out[i] = _rechne(keys[i]), keys.size(), -1, true)
+	WorkerThreadPool.wait_for_group_task_completion(g)
+	for i in range(keys.size()):
+		_kach[keys[i]] = out[i]
+
+
+static func _rechne(key: Vector2i) -> Array:
 	var n := K + 1
 	var A := PackedFloat32Array()
 	var B := PackedFloat32Array()
@@ -513,8 +534,7 @@ static func kachel(key: Vector2i) -> Array:
 			B[o] = e[1]
 			C[o] = e[2]
 			S[o] = e[3]
-	_kach[key] = [A, B, C, S]
-	return _kach[key]
+	return [A, B, C, S]
 
 
 static func wert(x: float, z: float, was: int) -> float:
