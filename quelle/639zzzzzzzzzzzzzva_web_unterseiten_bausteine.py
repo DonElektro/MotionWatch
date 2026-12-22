@@ -27,7 +27,8 @@ UI_CSS = r"""<style id="ui-css">
 /* 639zzzzzzzzzzzzzva: the parts of the sub-pages; --u-…: Classic = the usual colours, Apple = its values */
 :is(#ui,.ui){--u-s:var(--panel);--u-ic:var(--btn2);--u-ch:var(--mut);--u-fill:var(--btn2);--u-sel:var(--acc);--u-bar:var(--line);--u-on:#fff;--u-bw:1px;font-size:16px;letter-spacing:-.01em;line-height:1.3}
 html.mw-apple:not(.sxnight) :is(#ui,.ui){--u-ic:var(--ap-ic);--u-ch:var(--ap-chev);--u-fill:var(--ap-fill);--u-bar:var(--ap-sw);--u-bw:0px}
-html.sxnight :is(#ui,.ui){--u-on:var(--bg)}
+html.sxnight :is(#ui,.ui){--u-on:var(--bg)}html.sxnight :is(#ui,.ui) [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--txt)!important}
+html.sxnight :is(#ui,.ui) .u-btn:not(.u-2){box-shadow:inset 0 0 0 1px var(--mut)}
 main:is(#ui,.ui){padding:12px;max-width:760px;margin:0 auto}
 :is(#ui,.ui) :where(.u-row,.u-tile,.u-pic,.u-seg button,.u-btn,.u-round,.u-lnk){all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :is(#ui,.ui) :is(button,a,summary,input):focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
@@ -43,7 +44,7 @@ main:is(#ui,.ui){padding:12px;max-width:760px;margin:0 auto}
 :is(#ui,.ui) .u-row:not([hidden])~.u-row::before{content:"";position:absolute;top:0;right:0;left:12px;border-top:.5px solid var(--line);pointer-events:none}
 :is(#ui,.ui) .u-row:not([hidden])~.u-row:has(>.u-ic)::before{left:54px}
 :is(#ui,.ui) .u-t{min-width:0;overflow-wrap:anywhere}:is(#ui,.ui) .u-t small{display:block;color:var(--mut);font-size:13px;font-weight:400;letter-spacing:0}
-:is(#ui,.ui) .u-v{margin-left:auto;color:var(--mut);font-size:15px;text-align:right;flex:0 1 auto;min-width:0;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#ui,.ui) .u-v{margin-left:auto;color:var(--mut);font-size:15px;text-align:right;flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(#ui,.ui) .u-go::after{content:"›";margin-left:auto;color:var(--u-ch);font-size:22px;font-weight:500;line-height:1;flex:none}
 :is(#ui,.ui) .u-go:has(>.u-v:not(:empty))::after{margin-left:-4px}
 :is(#ui,.ui) :is(button,a,label).u-row:active{background:color-mix(in srgb,var(--mut) 18%,transparent)}
@@ -78,12 +79,12 @@ main:is(#ui,.ui){padding:12px;max-width:760px;margin:0 auto}
 :is(#ui,.ui) .u-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:8px 14px;border-radius:12px;background:var(--acc);color:var(--u-on);font-size:16px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none;margin-top:14px}
 :is(#ui,.ui) .u-btn.u-2{background:var(--u-ic);color:var(--acc)}:is(#ui,.ui) .u-btn.u-red{background:var(--red)}:is(#ui,.ui) .u-btn+.u-btn{margin-top:10px}
 :is(#ui,.ui) .u-two{display:flex;gap:10px;margin-top:14px}:is(#ui,.ui) .u-two>.u-btn{margin:0;flex:1 1 0;min-width:0}
-:is(#ui,.ui) .u-round{width:72px;height:72px;border-radius:50%;background:var(--acc);color:var(--u-on);display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;margin:0 auto}
+:is(#ui,.ui) .u-round{width:72px;height:72px;border-radius:50%;background:var(--acc);color:var(--u-on);display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;margin:14px auto 0}
 :is(#ui,.ui) .u-lnk{color:var(--acc);font-size:15px;min-height:44px;display:inline-flex;align-items:center}
 /* fields and search */
 :is(#ui,.ui) .u-f{display:block;font-size:13px;color:var(--mut);margin-top:10px}
-:is(#ui,.ui) :is(.u-f>:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),.u-se>input){display:block;width:100%;min-height:44px;box-sizing:border-box;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;margin-top:5px}
-html.mw-apple:not(.sxnight) :is(#ui,.ui) :is(.u-f>:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),.u-se>input){background-color:var(--ap-fill);border:0}
+:is(#ui,.ui) :where(.u-f>:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),.u-se>input){display:block;width:100%;min-height:44px;box-sizing:border-box;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;margin-top:5px}
+html.mw-apple:not(.sxnight) :is(#ui,.ui) :where(.u-f>:is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),.u-se>input){background-color:var(--ap-fill);border:0}
 :is(#ui,.ui) .u-se{display:block;position:relative;margin-top:14px}:is(#ui,.ui) .u-se::before{content:"🔍";position:absolute;left:12px;top:0;line-height:44px;font-size:14px;opacity:.65;pointer-events:none}
 :is(#ui,.ui) .u-se>input{margin:0;padding-left:38px;border-radius:12px;appearance:none;-webkit-appearance:none}
 /* progress, steps, round tick */
@@ -142,7 +143,7 @@ UI_JS = r"""<script id="ui-js">
   const OPEN = new Map();
   function open(sec, o) {
     if (typeof sec === "string") sec = document.getElementById(sec); if (!sec || OPEN.has(sec)) return null; o = o || {};
-    const main = sec.closest("main") || sec.parentNode, sibs = [...main.children].filter(x => x !== sec && !x.hidden), y = scrollY, from = document.activeElement;
+    const main = sec.closest("main") || sec.parentNode, sibs = [...main.children].filter(x => x !== sec && !x.hidden && !x.matches(".u-off,.fx-lvh")), y = scrollY, from = document.activeElement;
     let h = null, done = false, bar = null;
     const close = () => { if (done) return; done = true; OPEN.delete(sec); sec.hidden = true; if (bar) { bar.remove(); sibs.forEach(x => x.classList.remove("u-off")); }
       try { if (h) h.close(); } catch (e) {} if (o.back) try { o.back(); } catch (e) {} requestAnimationFrame(() => { scrollTo(0, y); if (from && from.isConnected) from.focus({preventScroll: true}); }); };

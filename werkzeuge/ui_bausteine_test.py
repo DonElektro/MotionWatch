@@ -62,11 +62,12 @@ def main():
     ns = {"__name__": "mw_ui_test", "__file__": datei}
     exec(compile(open(datei, encoding="utf-8").read(), datei, "exec"), ns)
     print("Bausteine der Unterseiten · " + os.path.basename(datei), flush=True)
-    ohne = ns["render_page"](MUSTER, "more")
+    voll = MUSTER.replace("<main", "<header><h1>MoveEye</h1><!--NAV--></header><main")      # with tabs: gets the shell (639zzzzx)
+    ohne = ns["render_page"](voll, "more")
     ok('id="ui-css"' not in ohne, "eine Seite, die nicht in UI_PAGES steht, bleibt wie sie ist")
-    ns["UI_MUSTER"] = MUSTER
+    ns["UI_MUSTER"] = voll
     ns["UI_PAGES"].append("UI_MUSTER")
-    seite = ns["render_page"](MUSTER, "more")
+    seite = ns["render_page"](voll, "more")
     ok(seite.count('id="ui-css"') == 1 and seite.count('id="ui-js"') == 1 and seite.count('id="st-css"') == 1, "Seite aus UI_PAGES: Bausteine und Stil genau einmal")
     nackt = ns["ui_look"](re.sub(r"<script>/\*COMMON\*/</script>", "", MUSTER).replace("/*BASECSS*/", ns["BASE_CSS"]))
     seiten = {"/seite": seite, "/nackt": nackt}
@@ -149,6 +150,7 @@ def main():
         pg.locator("[data-u-open=tief]").click()
         pg.wait_for_timeout(300)
         ok(pg.locator("#tief").is_visible(), "mit Hülle: zweite Ebene sichtbar")
+        ok(pg.evaluate("(() => { const a = document.querySelector('#s'), c = getComputedStyle(a); return parseFloat(c.paddingLeft); })()") >= 36, "Suche: der Text beginnt neben der Lupe")
         if a.bilder:
             pg.screenshot(path=os.path.join(a.bilder, "bausteine_ebene.png"))
         pg.evaluate("UI.close('tief')")
