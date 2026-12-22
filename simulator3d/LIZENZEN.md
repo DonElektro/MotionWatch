@@ -123,6 +123,21 @@ Die Foto-Texturen (Wiese, Alpweide, Geröll, Alpenrosen, Kalkfels, Felsplatten, 
 Keine fremde Lizenz. Weitergabe der Bilder ausserhalb von MoveEye nur mit Zustimmung von Elektro.
 Nicht benutzte Fotos liegen in `texturen/unbenutzt/` (nicht im Export).
 
+## Boden und Streuobjekte im Bergtal (Grafik Schritt 3 + 4) – `texturen/boden_*`, `scripts/boden_streu.gd`, `scripts/boden_nah.gd`
+
+Vier Boden-Materialien von **ambientCG** (<https://ambientcg.com>, Lennart Demes), Lizenz **CC0 1.0** (gemeinfrei, keine
+Namensnennung nötig; <https://docs.ambientcg.com/license/>), verkleinert mit `werkzeuge/boden_texturen.py`:
+
+| Datei | Asset | Seite |
+|---|---|---|
+| `boden_fels.jpg`, `boden_fels_nh.jpg` | Rock026 | <https://ambientcg.com/view?id=Rock026> |
+| `boden_geroell.jpg`, `boden_geroell_nh.jpg` | Gravel020 | <https://ambientcg.com/view?id=Gravel020> |
+| `boden_erde.jpg`, `boden_erde_nh.jpg` | Ground085 | <https://ambientcg.com/view?id=Ground085> |
+| `boden_rasen.jpg`, `boden_rasen_nh.jpg` | Ground037 | <https://ambientcg.com/view?id=Ground037> |
+
+`boden_halme.png` (Halme der Grasbüschel) ist selbst gezeichnet (`werkzeuge/boden_halme.py`). Felsbrocken, Steine, Totholz,
+Blumen und Grasbüschel sind per Code erzeugte Netze. Keine fremden Modelle, keine Marken.
+
 ## Übrige Inhalte
 
 Gelände, Pflanzen, Gebäude, Tiere, Himmel, Töne und Texturen (ausser den Foto-Texturen oben) entstehen ebenfalls im Code (Formen, Rauschen,
