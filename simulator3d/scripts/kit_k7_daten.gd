@@ -31,30 +31,8 @@ static func bezug(rolle: String) -> Dictionary:
 # =======================================================================================================================
 # the course
 # =======================================================================================================================
-const DINGE := [
-	# 3 the ford: five stones 1.7 m apart, the water between them (kit_k7_orte.gd: water 678.28, tops 678.52)
-	{"id": "stein1", "art": "stein", "s": -1621.10, "q": 708.30, "ls": 0.55, "lq": 0.55, "top": 0.64, "boden_bei": [-1621.10, 708.30]},
-	{"id": "stein2", "art": "stein", "s": -1622.10, "q": 707.00, "ls": 0.55, "lq": 0.55, "top": 0.60, "boden_bei": [-1622.10, 707.00]},
-	{"id": "stein3", "art": "stein", "s": -1623.10, "q": 705.60, "ls": 0.55, "lq": 0.55, "top": 0.58, "boden_bei": [-1623.10, 705.60]},
-	{"id": "stein4", "art": "stein", "s": -1624.05, "q": 704.20, "ls": 0.55, "lq": 0.55, "top": 0.64, "boden_bei": [-1624.05, 704.20]},
-	{"id": "stein5", "art": "stein", "s": -1624.90, "q": 702.70, "ls": 0.55, "lq": 0.55, "top": 0.35, "boden_bei": [-1624.90, 702.70]},
-	{"id": "furt0", "art": "wasser", "s": -1617.0, "q": 701.0, "ls": 4.40, "lq": 0.51, "unsichtbar": true},
-	{"id": "furt1", "art": "wasser", "s": -1618.0, "q": 702.0, "ls": 5.40, "lq": 0.51, "unsichtbar": true},
-	{"id": "furt2", "art": "wasser", "s": -1619.0, "q": 703.0, "ls": 6.40, "lq": 0.51, "unsichtbar": true},
-	{"id": "furt3", "art": "wasser", "s": -1619.5, "q": 704.0, "ls": 6.90, "lq": 0.51, "unsichtbar": true},
-	{"id": "furt4", "art": "wasser", "s": -1621.0, "q": 705.0, "ls": 7.40, "lq": 0.51, "unsichtbar": true},
-	{"id": "furt5", "art": "wasser", "s": -1622.0, "q": 706.0, "ls": 7.40, "lq": 0.51, "unsichtbar": true},
-	{"id": "furt6", "art": "wasser", "s": -1623.0, "q": 707.0, "ls": 7.40, "lq": 0.51, "unsichtbar": true},
-	{"id": "furt7", "art": "wasser", "s": -1624.0, "q": 708.0, "ls": 6.40, "lq": 0.51, "unsichtbar": true},
-	{"id": "furt8", "art": "wasser", "s": -1625.5, "q": 709.0, "ls": 5.90, "lq": 0.51, "unsichtbar": true},
-	{"id": "furt9", "art": "wasser", "s": -1626.5, "q": 710.0, "ls": 4.90, "lq": 0.51, "unsichtbar": true},
-	# 4 the two edges of the upper way, 7 the three edges of the ledge (kit_k7_orte.gd KANTEN, all going +x)
-	{"id": "band1_1", "art": "block", "s": -1525.2, "q": 587.25, "ls": 0.8, "lq": 2.75, "top": 1.22, "kante": true, "boden_bei": [-1527.5, 587.25]},
-	{"id": "band1_2", "art": "block", "s": -1519.2, "q": 587.25, "ls": 0.8, "lq": 2.75, "top": 1.56, "kante": true, "boden_bei": [-1521.5, 587.25]},
-	{"id": "band_1", "art": "block", "s": -1291.7, "q": 76.50, "ls": 0.8, "lq": 2.50, "top": 1.74, "kante": true, "boden_bei": [-1294.0, 76.50]},
-	{"id": "band_2", "art": "block", "s": -1288.4, "q": 72.05, "ls": 0.8, "lq": 1.55, "top": 1.55, "kante": true, "boden_bei": [-1290.7, 72.05]},
-	{"id": "band_3", "art": "block", "s": -1285.2, "q": 71.45, "ls": 0.8, "lq": 1.95, "top": 1.80, "kante": true, "boden_bei": [-1287.5, 71.45]},
-]
+# (nothing here: kit_k7.gd builds the stones of the ford and the edges from kit_k7_orte.gd / the ground, kit_k7_kulissen.gd draws them)
+const DINGE := []
 
 const AKTIONEN := [
 	# 2 the high step: Lia's hands, then Maggie, then Lia
@@ -63,12 +41,6 @@ const AKTIONEN := [
 		"bedingung": "nach:raeuberleiter"},
 	{"id": "lia_hochziehen", "art": "lia_hochziehen", "s": -1554.0, "q": 827.0, "r": 4.0, "prompt": "Lia die Hand geben", "einmal": true,
 		"bedingung": "nach:maggie_hinauf"},
-	# 4 / 7 the edges: only from below (zone)
-	{"id": "band1_1_hoch", "art": "kante", "s": -1526.7, "q": 587.25, "r": 3.2, "ding": "band1_1", "zone": [-1527.7, -1526.0, 584.5, 590.0]},
-	{"id": "band1_2_hoch", "art": "kante", "s": -1520.7, "q": 587.25, "r": 3.2, "ding": "band1_2", "zone": [-1521.7, -1520.0, 584.5, 590.0]},
-	{"id": "band_1_hoch", "art": "kante", "s": -1293.2, "q": 76.50, "r": 3.2, "ding": "band_1", "zone": [-1294.2, -1292.5, 74.0, 79.0]},
-	{"id": "band_2_hoch", "art": "kante", "s": -1289.9, "q": 72.05, "r": 3.2, "ding": "band_2", "zone": [-1290.9, -1289.2, 70.5, 73.6]},
-	{"id": "band_3_hoch", "art": "kante", "s": -1286.7, "q": 71.45, "r": 3.2, "ding": "band_3", "zone": [-1287.7, -1286.0, 69.5, 73.4]},
 	# 5 the ring stone and the hidden passage
 	{"id": "ring_schauen", "art": "ring_schauen", "s": -1484.0, "q": 398.0, "r": 2.0, "prompt": "Durch den Ringstein schauen", "einmal": true},
 	{"id": "efeu", "art": "efeu", "s": -1479.2, "q": 354.0, "r": 3.4, "prompt": "Efeu zur Seite schieben", "einmal": true,
@@ -123,7 +95,7 @@ const FOTOS := [
 ]
 
 # the hour of every scene: from the morning to the evening at the resting place
-const ZEITEN := {"s01_spalt": 9.7, "s02_stufe": 10.6, "s03_steine": 11.3, "s04_gabelung": 12.0, "s05_ring": 14.0, "s06_maggie": 16.0,
+const ZEITEN := {"s01_spalt": 9.7, "s02_stufe": 10.6, "s03_steine": 11.3, "s04_gabelung": 12.0, "s05_ring": 14.4, "s06_maggie": 16.0,
 		"s07_band": 17.8, "s08_rast": 19.4}
 const LIA := {"jacke": [0.86, 0.35, 0.3], "look": {"kopf": "zopf", "pack": true, "hose": [0.18, 0.2, 0.24], "umbrella": false, "lamp": ""}}
 
@@ -276,7 +248,7 @@ const SZENEN := [
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},
 			{"t": 0.0, "k": "zeit", "h": 16.0},
-			{"t": 0.0, "k": "shot", "art": "fix", "tal": [-1383.6, 247.4], "h": 1.2, "blick_tal": [-1376.4, 245.4, 0.4], "d": 15.3, "blende": 0.8},
+			{"t": 0.0, "k": "shot", "art": "fix", "tal": [-1383.6, 247.4], "h": 1.2, "blick_tal": [-1378.4, 245.5, 0.5], "d": 15.3, "blende": 0.8},
 			{"t": 0.6, "k": "sag", "wer": "lia", "text": "Ein Gang. Viel zu niedrig für uns."},
 			{"t": 4.1, "k": "sag", "wer": "blinki", "text": "Höhe: vierzig Zentimeter. Luftzug: ja. Er führt also irgendwohin."},
 			{"t": 9.3, "k": "sag", "wer": "figur", "text": "Maggie, geh du voraus. Und bell, damit wir dich finden."},
@@ -304,7 +276,7 @@ const SZENEN := [
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},
 			{"t": 0.0, "k": "zeit", "h": 17.8},
-			{"t": 0.0, "k": "shot", "art": "fix", "tal": [-1298.1, 74.6], "h": 1.8, "blick_tal": [-1286.0, 78.5, 2.0], "groesse": 4.8, "d": 9.4, "blende": 0.8},
+			{"t": 0.0, "k": "shot", "art": "fix", "tal": [-1298.1, 74.6], "h": 1.8, "blick_tal": [-1286.5, 78.5, 2.0], "groesse": 4.8, "d": 9.4, "blende": 0.8},
 			{"t": 0.6, "k": "sag", "wer": "erzaehler", "text": "Wieder steht Fels quer im Tal. Diesmal mit breiten Absätzen, warm von der Sonne."},
 			{"t": 7.0, "k": "sag", "wer": "lia", "text": "Kein Wind heute. Wir haben Zeit."}]},
 		{"ziel": "Über das Felsband hinauf", "bis": "ort:-1283.6,72.5,2.6", "hoehe_tol": 1.6,
