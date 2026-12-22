@@ -315,6 +315,7 @@ spiele-3 | 10 | 1x | spiele | python3 werkzeuge/spiele_test.py --ohne wasnun --t
 # ------------------------------------------------------------------------------ spiele-2 («Was nun?», Schach zu zweit)
 spiele-2 | 22 | 1x | spiele | python3 werkzeuge/spiele_test.py --nur wasnun | Spielesammlung: «Was nun?» (15 Bilder: Lösungswege, Versatz, Räume, Notizbuch, Zufalls-Läufe – auf GitHub gemessen etwa 13 Minuten)
 spiele-2 | 8 | - | spiele | python3 werkzeuge/schach_fern_test.py | Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi - Regeln, Code, Sitz-Schlüssel, Grenzen, Gäste, Browser mit zwei Handys)
+spiele-3 | 8 | - | spiele | python3 werkzeuge/gipfeltreffen_fern_test.py | «Gipfeltreffen» mit zwei Handys (Teil 639zzra, echte Vermittlung - vier Wege, 12-KiB-Grenze, wartende Anfragen begrenzt; zwei Browser spielen alle drei Levels; verändertes Handy schickt HTML in jedem Feld -> nichts läuft)
 
 # --------------------------------------------------------------------------------------- simlive (laufender Simulator)
 simlive | 5 | - | simulator | python3 werkzeuge/smalltv_test.py --sim "$SIM" --datei "$MW" | SmallTV (MoveEye Teil 552 / 553) gegen den virtuellen SmallTV des laufenden Simulators

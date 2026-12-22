@@ -660,6 +660,10 @@ Features
     Karte zeigen, Abstand 2–6 m; er hält mit Push und Ton bei Hindernis, zu steil oder wenn er dich verliert, Fahren von Hand
     pausiert bis «Weiter» (Mehr › Unterwegs › «Folge mir», braucht Simulator ab 3.119.0). Am echten Rover gesperrt, bis
     Abstandssensoren und Wegmessung da sind
+    · «Gipfeltreffen» ausgebaut: drei Levels, allein, an einem Gerät oder mit zwei Handys (QR-Code oder Code mit 4 Zeichen; vorerst nur Deutsch),
+    Angaben vom anderen Handy werden geprüft (Spielesammlung GS-1.26: in der Spielecke einmal «Installieren / aktualisieren») · Homepage: neue
+    Kachel «🎲 Spielecke» öffnet die Spielecke der MoveEye beim Host · Schach mit zwei Handys: QR-Code
+    und Verbindung gehen jetzt auch beim Host
   * 5.19.1: 🗺️ swisstopo-Karte: das Offline-Paket ist da (rund 2,5 GB, unter Karte oder Einstellungen › 📦 Pakete laden; braucht
     die Offline-Karte der Schweiz)
   * 5.19.0: 🗺️ swisstopo-Karte: dritte Kartenart neben Standard und Topo (Offline-Paket, nur CH/FL, «© swisstopo») · Claude in

@@ -94,7 +94,7 @@ def main():
                 es = []
                 pg.on("pageerror", lambda e: es.append(str(e)))
                 pg.on("console", lambda m: es.append(m.text) if m.type == "error" else None)
-                for k, n in (("6", 6), ("5", 5)):
+                for k, n in (("6", 7), ("5", 6)):
                     for alt in (None, "st", "s"):
                         pg.goto(base + "s%s.html" % k, wait_until="load")
                         if alt:

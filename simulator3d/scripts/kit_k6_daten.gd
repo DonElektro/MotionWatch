@@ -329,7 +329,7 @@ const SZENEN := [
 			{"t": 9.0, "k": "sag", "wer": "blinki", "text": "Steinböcke haben vier Füsse. Du hast zwei und mich. Ich helfe beim Zuschauen."}]},
 		{"ziel": "Lass Maggie die Spur des Steinbocks suchen (Aktion – oder als Maggie: C schnüffeln)", "bis": "aktion:spur",
 			"hinweise": [[20.0, "Nah am Bruch: Aktion = «Maggie, such die Spur!».", "blinki"]]},
-		{"ziel": "Folge der Spur – über die Lücke springen (Leertaste)", "bis": "ort:-1078.0,400.0,2.4",
+		{"ziel": "Folge der Spur – über die Lücke springen (Leertaste)", "bis": "ort:-1078.0,400.0,2.4", "weg_bruch": true,
 			"hinweise": [[25.0, "Langsam an die Kante. Dann ein kleiner Sprung über die Lücke.", "blinki"]]},
 		{"sag": "Geschafft. Und unten: Wald.", "wer": "figur"},
 		{"ziel": "Hinunter zum Wald", "bis": "ort:-1095.0,392.0,4.0", "hoehe_tol": 4.0}]},   # (on the steep way down: any height)
@@ -376,7 +376,7 @@ const SZENEN := [
 			{"t": 0.3, "k": "sag", "wer": "erzaehler", "text": "Die Schlucht. Türkise Gumpen, Gischt, Moos. Um Mittag scheint die Sonne bis auf den Grund."},
 			{"t": 4.6, "k": "sag", "wer": "figur", "text": "Ein Spalt. Und drüben liegt ein Brett – mit einem Seil dran."},
 			{"t": 7.8, "k": "sag", "wer": "blinki", "text": "Anderthalb Meter. Für Maggie ein Hüpfer. Für das Brett: ein Problem."}]},
-		{"ziel": "Maggie springt hinüber und holt das Brett am Seil (Aktion – oder als Maggie: springen, dann Aktion)", "bis": "aktion:brett",
+		{"ziel": "Maggie springt hinüber und holt das Brett am Seil (Aktion – oder als Maggie: springen, dann Aktion)", "bis": "aktion:brett", "punkt_schlucht": [3.2, 0.5],
 			"hinweise": [[20.0, "Am Spalt: Aktion = «Maggie, hol das Seil!». Als Maggie: Leertaste über den Spalt, dann am Seil Aktion.", "blinki"]]},
 		{"ziel": "Über das Brett", "bis": "ort:-1194.5,511.2,1.4"}]},
 	{"id": "s13_steg", "titel": "Der Steg", "start": [-1194.5, 511.2], "schritte": [
@@ -397,7 +397,7 @@ const SZENEN := [
 	{"id": "s15_fall1", "titel": "Der Erste Fall", "start": [-1196.6, 526.2], "schritte": [
 		{"checkpoint": "fall1"},
 		{"sag": "Der Erste Fall. Kein Weg daneben – nur das Band an der Felsrippe.", "wer": "figur"},
-		{"ziel": "Steig an der Felsrippe neben dem Fall hinauf", "bis": "ort:-1211.2,553.6,2.0",
+		{"ziel": "Steig an der Felsrippe neben dem Fall hinauf", "bis": "ort:-1211.2,553.6,2.0", "weg_schlucht": [21.0, 49.0],
 			"hinweise": [[25.0, "Links, das schmale Band an der Wand. Immer an der Wand bleiben.", "blinki"]]},
 		{"sag": "Oben. Und Maggie – natürlich schon da.", "wer": "figur"},
 		{"ziel": "Weiter die Schlucht hinauf", "bis": "ort:-1232.2,595.7,2.4",
@@ -417,7 +417,7 @@ const SZENEN := [
 			{"t": 11.4, "k": "sag", "wer": "blinki", "text": "Er hat es uns vorgemacht. Ich mache es nicht nach. Ich bin nicht wasserdicht. Ich bin im Rucksack."},
 			{"t": 15.6, "k": "steinbock_weg"},
 			{"t": 15.6, "k": "musik", "z": "explore"}]},
-		{"ziel": "Wo ist der Vorhang dünn? Das Wärmebild zeigt den Hohlraum (Aktion) – dann geduckt hindurch", "bis": "ort:-1241.6,619.6,1.0",
+		{"ziel": "Wo ist der Vorhang dünn? Das Wärmebild zeigt den Hohlraum (Aktion) – dann geduckt hindurch", "bis": "ort:-1241.6,619.6,1.0", "weg_schlucht": [103.0, 124.0],
 			"hinweise": [[20.0, "Im Wärmebild: der dunkle, kühle Streifen. Dort ist hinter dem Wasser Luft.", "blinki"],
 				[50.0, "Das Band rechts hinauf, ganz am Ende ducken und an der Wand entlang hinter das Wasser.", "blinki"]]},
 		{"film": [
@@ -431,7 +431,7 @@ const SZENEN := [
 			{"t": 8.6, "k": "sag", "wer": "grossvater", "text": "Ich hätte ihm dieses Tal so gern gezeigt. Aber ein Versprechen ist ein Versprechen – und ein Geheimnis ist ein Geheimnis. Ich glaube, er hätte es verstanden. Ich hoffe es."},
 			{"t": 18.4, "k": "tagebuch_weg"}]},
 		{"abzeichen": "hinter_dem_vorhang", "wenn": "nicht:nass_vorhang"},
-		{"ziel": "Durch die Rinne neben der Astleiter hinauf auf die Talstufe", "bis": "ort:-1252.2,640.4,2.6",
+		{"ziel": "Durch die Rinne neben der Astleiter hinauf auf die Talstufe", "bis": "ort:-1252.2,640.4,2.6", "weg_schlucht": [125.9, 146.0],
 			"hinweise": [[25.0, "Links in der Rinne hinauf – die Äste an der Wand hat der {bezug} gebaut.", "blinki"]]}]},
 	# ---- 5 the meadow «Der Rastplatz» ----------------------------------------------------------------------------------------
 	{"id": "s17_wiese", "titel": "Die Alpwiese", "start": [-1252.2, 640.4], "blick": [-1290.0, 700.0], "schritte": [

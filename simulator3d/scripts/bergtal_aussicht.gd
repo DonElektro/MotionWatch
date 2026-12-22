@@ -797,6 +797,11 @@ func _pano_run(eye: Vector3, look_deg: float, full: bool, vp_id: String, delay: 
 	var cw := int(w * step / float(m.CAM_FOV[0]))
 	var out := Image.create(cw * n, h, false, Image.FORMAT_RGB8)
 	for k in range(n):
+		if not is_instance_valid(b) or not is_instance_valid(b.tal):   # 22.12.2026: the valley was left while the photo runs
+			_pano_busy = false                           # (else: script error, and no panorama photo any more after it)
+			_pano_vp.queue_free()
+			_pano_vp = null
+			return
 		var az := deg_to_rad(look_deg + (k - (n - 1) / 2.0) * step if not full else look_deg - 180.0 + (k + 0.5) * step)
 		var dir: Vector3 = b.tal.basis * Vector3(sin(az), -0.05, -cos(az))
 		cam.global_position = eye

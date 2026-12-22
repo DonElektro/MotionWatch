@@ -2105,11 +2105,22 @@ func _fence(a: Vector2, b: Vector2, kind: String, seg: float, q := {}) -> void:
 		var p := a.lerp(b, (i + 0.5) / n)
 		if _near_way(p.x, p.y, 2.5) or zone(p.x, p.y) == "lake":
 			continue
+		var offen := false
+		for lk in q.get("luecken", []):                    # an own gap (a passage): [valley point, radius]
+			offen = offen or p.distance_to(lk[0]) < float(lk[1])
+		if offen:
+			continue
 		list.append([P(p.x, p.y), rot])
 	var q2: Dictionary = q.duplicate()
+	q2.erase("luecken")
 	q2["len"] = L / n
 	bib.many(kind, list, q2)
 
+
+# passages in the fence of the pasture (valley x, z; radius): 22.12.2026 - the start of «Maggie und der Bergkristall» goes
+# from the camp (30 / 22) straight to where Maggie digs (−10 / 40, maggie_welt.gd INTRO_DIG); the fence on the west side stood
+# across that way (the only gap, 17 m further south, is where the Höhenweg West crosses). Two fence parts (5 m) are open there.
+const WEIDE_LUECKEN := [[Vector2(-5.1, 37.5), 1.6]]
 
 var lift := {}                                # the goods cable car: bottom, top (valley coordinates, cable height)
 
@@ -2127,7 +2138,7 @@ func _hut_area() -> void:
 	# the pasture: wooden fences, old dry stone walls
 	var pas := [Vector2(-70, -70), Vector2(150, -70), Vector2(160, 150), Vector2(-60, 150)]
 	for i in range(4):
-		_fence(HUT + pas[i], HUT + pas[(i + 1) % 4], "fence", 2.5, {"style": "wood", "h": 1.1})
+		_fence(HUT + pas[i], HUT + pas[(i + 1) % 4], "fence", 2.5, {"style": "wood", "h": 1.1, "luecken": WEIDE_LUECKEN})
 	for w in [[Vector2(-40, -110), Vector2(-5, -150)], [Vector2(-130, 40), Vector2(-90, 110)], [Vector2(170, -30), Vector2(200, 60)], [Vector2(-20, 170), Vector2(60, 200)]]:
 		_fence(HUT + w[0], HUT + w[1], "dry_wall", 3.0, {"h": 0.9})
 	bib.add("wall_holes", P(104.0, -34.0), 0.6, {"len": 6.0})                     # vignette 31 (stoat)

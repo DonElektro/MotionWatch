@@ -16,7 +16,7 @@
 
   function basis() {
     var m = location.pathname.match(/^(.*?)\/(?:g|games)\/schach\//);
-    return m ? m[1] + "/schachfern" : null;
+    return m ? [m[1], "schachfern"].join("/") : null;   // ohne feste Texte wie «/xyz»: MoveEye beim Host setzt davor sonst «/demo» ein zweites Mal
   }
   function seite() { return location.origin + location.pathname.replace(/index\.html$/, ""); }
 
@@ -92,7 +92,7 @@
     zustand: function (s) { return frage("GET", "zustand", s.token ? { code: s.code, token: s.token } : { code: s.code }); },
     zug: function (s, uci, n) { return frage("POST", "zug", { code: s.code, token: s.token, uci: uci, n: n }); },
     aktion: function (s, art, mehr) { var d = { code: s.code, token: s.token, art: art }; for (var k in (mehr || {})) d[k] = mehr[k]; return frage("POST", "aktion", d); },
-    qr: function (code) { return basis() + "/qr?code=" + encodeURIComponent(code) + "&u=" + encodeURIComponent(seite()); },
+    qr: function (code) { return [basis(), "qr?code="].join("/") + encodeURIComponent(code) + "&u=" + encodeURIComponent(seite()); },
     link: function (code) { return seite() + "?fern=" + code; },
     Verbindung: Verbindung,
     ABC: "ACDEFHJKMNPQRTUVWXY3479"

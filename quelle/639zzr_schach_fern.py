@@ -511,7 +511,7 @@ def sf_api(op, method, args, d, ip="?", warten=True):
             except ValueError:
                 x = None
             if not (x and x.scheme in ("http", "https") and x.netloc and "@" not in x.netloc and not x.query and not x.fragment and len(u) < 300
-                    and re.fullmatch(r"(/p/[A-Za-z0-9_\-]{1,64}|/spiele)?/(g|games)/schach/(index\.html)?", x.path)):
+                    and re.fullmatch(r"(?:%s)?(/p/[A-Za-z0-9_\-]{1,64}|/spiele)?/(g|games)/schach/(index\.html)?" % sf_vorsilbe(), x.path)):
                 return 400, {"ok": False, "fehler": "adresse"}
             return 200, (qr_svg(sf_qr_text(u, G["code"])).encode("utf-8"), "image/svg+xml")
         if op == "beitreten":
@@ -628,6 +628,11 @@ def sf_api(op, method, args, d, ip="?", warten=True):
             return 409, {"ok": False, "fehler": fehler, "v": sf_sicht(G, sitz, now)}
         _sf_bump(G)
         return 200, sf_sicht(G, _sf_sitz(G, token) or "", now)          # after a rematch the seat has the other colour
+
+
+def sf_vorsilbe():
+    """beim Host liegt MoveEye unter einer Vorsilbe («/demo»), sonst leer (für die Prüfung der Adresse im QR-Code)"""
+    return re.escape(str(HOST.get("prefix") or "")) if "HOST" in globals() else ""
 
 
 def sf_qr_text(u, code):

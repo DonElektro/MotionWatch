@@ -9,7 +9,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 384 | 14 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 385 | 14 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 134 | 55 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 20 | 25 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 81 | 27 |
@@ -27,7 +27,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 14 | 12 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 8 | 8 |
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 40 | 14 |
-| [spiele](#thema-spiele) – Spielesammlung (games/) | 16 | 8 |
+| [spiele](#thema-spiele) – Spielesammlung (games/) | 17 | 9 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
 | Ohne sichere Zuordnung (= alle Tests) | 31 | alle |
 
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 384 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 385 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -1067,7 +1067,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema simulator):
 
 Spielesammlung (games/)
 
-Teile (16):
+Teile (17):
 
 - `320_spielecke.py` – Extras: Spielecke und Spieleabend. · Einstieg: party_on(), games_all_open(), party_bump()
 - `343_spiel_vergleich_online.py` – Spiel «Mensch gegen KI» (zwei Runden im 3D-Simulator, Ergebnis) und «Online über das WLAN hinaus»: Einladungslink mit Ablauf, Proxy /game/<token>/ zu… · Einstieg: ginv_routes(), ginv_revoke(), ginv_base(), Route /game/<tok>; Programmtext in der ZIP (GINV_PY, zd_exec); ohne ZIP Ersa…
@@ -1084,6 +1084,7 @@ Teile (16):
 - `639zzn_fertigspiele.py` – Fertige freie Spiele zum Nachladen in der Spielecke (Abenteuer mit Angst, Heroine Dusk …) – jedes Spiel ein eigenes Paket (Release-Asset, feste Gröss… · Einstieg: fs_state(), fs_download(), fs_delete(), games_list(), games_file(), FS_GAMES (Release-Asset, feste Grösse + sha256); Pr…
 - `639zzo_spiele_ordnen.py` – Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dort oben die Kachel «Spielecke» (/party); «Spiele freigeben» nur noch auf der… · Einstieg: nav_html(), play_page() (Unterreiter «Spielen» mit Kachel «Spielecke»); Programmtext in der ZIP (SO_PY, zd_exec)
 - `639zzr_schach_fern.py` – Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi). · Einstieg: _639zzr_routes() (ROUTE_HOOKS: /schachfern/<op>, /spiele/schachfern/<op>), sf_partie(), sf_legal(), sf_ziehe(), sf_ende…
+- `639zzra_gipfeltreffen_fern.py` – «Gipfeltreffen» mit zwei Handys (Vermittlung auf dem Pi, Muster 639zzr «Schach zu zweit»). · Einstieg: _639zzra_routes() (ROUTE_HOOKS: /gipfelfern/<op>, /spiele/gipfelfern/<op>), gf_api(), gf_spieleport(), gf_adresse_ok()
 - `639zzv_fotaq_iostest.py` – «Queen – iPhone-Test»: Test-Varianten der Engine von «Flight of the Amazon Queen» für iPhone / iPad (Spieldaten in Stücken, kleine Funktionen), als e… · Einstieg: fqt_dir(), fqt_pinned(), fqt_installed()
 
 Tests (`werkzeuge/ci_tests.txt`, Thema spiele):
@@ -1096,6 +1097,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema spiele):
 - `werkzeuge/spiele_test.py` (Gruppe spiele-3) – Spielesammlung (Paket, GAMES_PKG, jedes neue Spiel am Handy und PC ohne Internet; «Wobbly Truck», «Gipfeltreffen», «A Dark Room») – ohne «W…
 - `werkzeuge/spiele_test.py` (Gruppe spiele-2) – Spielesammlung: «Was nun?» (15 Bilder: Lösungswege, Versatz, Räume, Notizbuch, Zufalls-Läufe – auf GitHub gemessen etwa 13 Minuten)
 - `werkzeuge/schach_fern_test.py` (Gruppe spiele-2) – Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi - Regeln, Code, Sitz-Schlüssel, Grenzen, Gäste, Browser mit zwei Handys)
+- `werkzeuge/gipfeltreffen_fern_test.py` (Gruppe spiele-3) – «Gipfeltreffen» mit zwei Handys (Teil 639zzra, echte Vermittlung - vier Wege, 12-KiB-Grenze, wartende Anfragen begrenzt; zwei Browser spiel…
 
 ## Thema pidienst
 

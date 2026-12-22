@@ -327,7 +327,7 @@ func tick(dt: float, ein: Dictionary) -> Dictionary:
 		if bool(schritt5.get("festhalten", false)):
 			_festhalten_tick(dt)
 		if bool(schritt5.get("sitzen", false)):
-			_sitzen_tick(dt)
+			ein = _sitzen_tick(dt, ein)
 		if bool(schritt5.get("mauer", false)):
 			ein = _mauer_tick(dt, ein)
 	else:
@@ -469,14 +469,35 @@ func _festhalten_tick(dt: float) -> void:
 
 
 # ---- sitting beside Lia --------------------------------------------------------------------------------------------------
-func _sitzen_tick(_dt: float) -> void:
-	if kit.erledigt.has("sitzen"):
-		return
+func _sitz_nah() -> bool:
 	var g: Array = daten.GIPFEL["sitz"]
-	var nah: bool = par.sq_von(kit.figur.pos()).distance_to(Vector2(float(g[0]), float(g[1]))) < 3.0
+	return par.sq_von(kit.figur.pos()).distance_to(Vector2(float(g[0]), float(g[1]))) < 3.0
+
+
+func _sitzen_tick(_dt: float, ein: Dictionary) -> Dictionary:
+	"""«Setz dich zu Lia»: sitting (X / ✚ ←) beside her counts - and «Aktion» beside her sits down too (22.12.2026: with
+	touch there is no button for sitting, the step was a dead end on the phone / iPad)"""
+	if kit.erledigt.has("sitzen"):
+		return ein
+	var g: Array = daten.GIPFEL["sitz"]
+	var nah := _sitz_nah()
+	if nah and bool(ein.get("aktion", false)) and str(kit.figur.zustand) == "boden":
+		kit._hw["sitzen"] = true                             # (she sits down as with the key; the film follows)
+		kit.aktion_fertig("sitzen")
+		ein = ein.duplicate()
+		ein["aktion"] = false                                # (no other action of the place at the same press)
+		return ein
 	if str(kit.halt.haltung) == "sitzen" and nah:
 		kit.aktion_fertig("sitzen")
 	_ziel = par.welt(float(g[0]), float(g[1]), 1.0)
+	return ein
+
+
+func prompt() -> String:
+	"""kit_hud.gd: what «Aktion» does here when the figure itself has no action (beside Lia: sit down)"""
+	if kit.phase == "spiel" and bool(schritt5.get("sitzen", false)) and not kit.erledigt.has("sitzen") and _sitz_nah():
+		return "Hinsetzen"
+	return ""
 
 
 func _figur_sitzen(on: bool) -> void:

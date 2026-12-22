@@ -1169,6 +1169,7 @@ HP_EYE_CSS = (".mweye{display:inline-block;height:1.15em;width:1.03em;vertical-a
 # 22.11.2026: + «ℹ️ Besucherseite» (Info/, the part «info»); the tile of the game («g») gets the chips of HP_GV_KAPITEL.
 # 22.11.2026 (Besitzer 21:25): + «🤖 Roboter-Labor» (Sim/?roboter=1, the parameter of simulator3d/scripts/web.gd roboter_args):
 # only when the released browser simulator has it (HP_ROBOTER_SIM), otherwise the page has the 5 tiles as before.
+# 22.12.2026 (Besitzer): + «🎲 Spielecke» (demo/party) = die Spielecke in der MoveEye beim Host, nicht /spiele (nur eigenes WLAN).
 HP_LINKS = (
     ("demo/", "m", ("📷 MoveEye", "📷 MoveEye", "📷 MoveEye", "📷 MoveEye", "📷 MoveEye"),
      ("Das echte MoveEye, live mit Simulator-Kamera", "The real MoveEye, live with the simulator camera",
@@ -1177,6 +1178,9 @@ HP_LINKS = (
     ("Sim/?grossvater=1", "g", ("🗺️ Die Karte des Grossvaters", "🗺️ Grandfather’s map", "🗺️ La carte du grand-père", "🗺️ La mappa del nonno",
                                 "🗺️ La charta dal tat"),
      ("Abenteuer im Browser", "Adventure in the browser", "Aventure dans le navigateur", "Avventura nel browser", "Aventura en il browser")),
+    ("demo/party", "p", ("🎲 Spielecke", "🎲 Game corner", "🎲 Coin jeux", "🎲 Angolo giochi", "🎲 Chantun da gieus"),
+     ("Spiele im Browser, allein oder zu zweit", "Games in the browser, alone or for two", "Jeux dans le navigateur, seul ou à deux",
+      "Giochi nel browser, da soli o in due", "Gieus en il browser, sulet u en dus")),
     ("Funk/", "f", ("📡 Handy-Funkgerät", "📡 Phone radio", "📡 Radio du téléphone", "📡 Radio del telefono", "📡 Radio dal telefonin"),
      ("Morse und eigenes Protokoll, geht auch offline", "Morse and own protocol, works offline too",
       "Morse et protocole propre, fonctionne aussi hors ligne", "Morse e protocollo proprio, funziona anche offline",
@@ -1225,6 +1229,9 @@ HP_SYM = {
     # Die Karte des Grossvaters: gefaltete Karte, gestrichelter Weg zum Kreuz
     "g": '<path d="M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z"/><path d="M17 7v29M31 12v29" class="d"/>'
          '<path d="M9 33q5-10 12-6t13-12" stroke-dasharray="2.6 3.4"/><path d="M33 11l6 6M39 11l-6 6"/>',
+    # Spielecke: ein Würfel, der gerade gerollt ist (Bewegungsstriche)
+    "p": '<rect x="17" y="13" width="24" height="24" rx="5" transform="rotate(12 29 25)"/><circle cx="23" cy="18" r="2.1" class="f"/><circle cx="29" cy="25" r="2.1" class="f"/>'
+         '<circle cx="35" cy="32" r="2.1" class="f"/><path d="M4 18h8M2 26h8M6 34h7" class="d"/>',
     # Handy-Funkgerät: Gerät mit Antenne, Wellen gehen hinaus
     "f": '<rect x="13" y="17" width="13" height="25" rx="3"/><path d="M17 17V5"/><path d="M17 23h5M17 27h5"/><circle cx="19.5" cy="35" r="2"/>'
          '<path d="M31 14q4 5 0 10"/><path d="M36 10q7 9 0 18"/><path d="M41 6q10 13 0 26"/>',
@@ -1352,8 +1359,9 @@ def hp_links_html(L="de", kap=None, rob=None, rob_eigen=None, gv_eigen=None):
 
 # the tiles (simple page and every variant of 639zzzzf): one screen high together with the title (.first), clamp() by width AND
 # height (--vh: svh where the browser has it - the visible height on phones with the address bar)
-# 6 tiles (.n6, with «🤖 Roboter-Labor»): on the phone the robot lab and the visitor page side by side (title only), from 1000 px
-# two rows of three (the game tile without span). The chips of the chapters: on narrow tiles always ONE line (the number chips
+# 7 tiles (.n7, with «🤖 Roboter-Labor»; 22.12.2026 + «🎲 Spielecke»): on the phone game corner | phone radio and robot lab | visitor
+# page side by side (title only) - five rows as with 6 tiles before; from 1000 px two rows of four (the game tile over two).
+# 6 tiles (.n6, without the robot lab): on the phone only game corner | phone radio, from 1000 px two rows of three. The chips of the chapters: on narrow tiles always ONE line (the number chips
 # shrink, at most 40 px), below 320 px without the word «Kapitel» - the fonts differ (CI runner: the row wrapped at 390 px)
 HP_TILES_CSS = r""":root{--vh:1vh}@supports (height:1svh){:root{--vh:1svh}}
 .tiles{display:grid;grid-template-columns:1fr;gap:clamp(7px,calc(1.3*var(--vh)),14px);width:100%;max-width:1100px;margin:0 auto;box-sizing:border-box;
@@ -1373,23 +1381,26 @@ a.tile:hover,a.tile:focus-visible{border-color:#4a5563;outline:none}.tiles a:foc
 @container gv (max-width:430px){.kl{display:inline;margin-left:2px;flex:none}.chip .kw{display:none}.chips{gap:4px;flex-wrap:nowrap}.chip.go{flex:none}
  .chip:not(.go){flex:1 1 0;min-width:0;max-width:40px;justify-content:center;padding:0 4px}}
 @container gv (max-width:319px){.kl{display:none}}
-@media (max-width:599px){.tiles.n6{grid-template-columns:1fr 1fr}.n6>.tile{grid-column:1/-1}.n6>.t-r,.n6>.t-i{grid-column:auto}.n6>.t-r small,.n6>.t-i small{display:none}}
-@media (min-width:600px){.tiles{grid-template-columns:1fr 1fr}.n5 .t-i:last-child{grid-column:1/-1}}
-@media (min-width:1000px){.tiles{grid-template-columns:repeat(3,1fr)}.t-g{grid-column:span 2}.n5 .t-i:last-child{grid-column:auto}.n6 .t-g{grid-column:auto}}
+@media (max-width:599px){.tiles{grid-template-columns:repeat(24,1fr);column-gap:0}.tiles>.tile{grid-column:1/-1}.tiles>.t-p{grid-column:1/12;margin-right:3px}.tiles>.t-f{grid-column:12/-1;margin-left:4px}
+ .n7>.t-r{grid-column:1/13;margin-right:4px}.n7>.t-i{grid-column:13/-1;margin-left:4px}.t-p,.t-f,.n7>.t-r,.n7>.t-i{padding-left:10px;padding-right:8px}.tiles.v-st{row-gap:5px}
+ .t-p small,.t-f small,.n7>.t-r small,.n7>.t-i small{display:none}}
+@media (min-width:600px){.tiles{grid-template-columns:1fr 1fr}.n7>.t-i{grid-column:1/-1}}
+@media (min-width:1000px){.tiles{grid-template-columns:repeat(3,1fr)}.tiles.n7{grid-template-columns:repeat(4,1fr)}.n7>.t-g{grid-column:span 2}.n7>.t-i{grid-column:auto}}
 @media (max-height:520px) and (orientation:landscape){.tile small{display:none}}
 .sym{float:left;width:2.35em;height:2.35em;margin:.05em .65em 0 0;fill:none;stroke:var(--sym,#f3c37a);stroke-width:2.6;stroke-linecap:round;
  stroke-linejoin:round;overflow:visible}.sym .f{fill:var(--sym,#f3c37a);stroke:none}.sym .d{stroke-width:1.8;opacity:.6}
 .tile small{overflow:hidden}.t-g .chips{clear:both}
-@media (max-width:599px){.n6>.t-r .sym,.n6>.t-i .sym{float:none;display:block;margin:0 0 5px}.n6>.t-r .tt,.n6>.t-i .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:599px){.t-p .sym,.t-f .sym,.n7>.t-r .sym,.n7>.t-i .sym{float:none;display:block;margin:0 0 5px}
+ .n7>.t-r .tt,.n7>.t-i .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (max-height:520px) and (orientation:landscape){.sym{width:1.45em;height:1.45em;margin:-.08em .45em 0 0}}
 .tiles.v-t .sym{display:none}
 .v-s .tile .tt,.v-s .tile small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .v-s .tile{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;text-align:center}
-.v-s .sym,.v-s.n6>.t-r .sym,.v-s.n6>.t-i .sym{float:none;margin:0;width:clamp(36px,calc(6.5*var(--vh)),56px);height:clamp(36px,calc(6.5*var(--vh)),56px)}
+.v-s .sym,.v-s>.tile .sym,.v-s.n7>.t-r .sym,.v-s.n7>.t-i .sym{float:none;margin:0;width:clamp(36px,calc(6.5*var(--vh)),56px);height:clamp(36px,calc(6.5*var(--vh)),56px)}
 .v-s .t-g .chips{margin-top:0;clear:none}
-.tiles.v-s{grid-template-columns:repeat(3,1fr)}.tiles.v-s.n6{grid-template-columns:repeat(4,1fr)}
-.v-s>.tile,.v-s.n6>.tile,.v-s.n5>.t-i:last-child{grid-column:auto}.v-s>.t-g,.v-s.n5>.t-g{grid-column:span 2}.v-s.n6>.t-g{grid-column:span 3}
-@media (min-width:1000px){.tiles.v-s{grid-template-columns:repeat(6,1fr)}.tiles.v-s.n6{grid-template-columns:repeat(7,1fr)}.v-s.n6>.t-g{grid-column:span 2}}
+.tiles.v-s{grid-template-columns:repeat(4,1fr);column-gap:7px}.tiles.v-s.n7{grid-template-columns:repeat(5,1fr)}.v-s.n7>.tile{padding-left:4px;padding-right:4px}
+.tiles.v-s>.tile,.v-s.n7>.t-r,.v-s.n7>.t-i{grid-column:auto;margin:0}.tiles.v-s>.t-g{grid-column:span 3}.tiles.v-s.n7>.t-g{grid-column:span 4}
+@media (min-width:1000px){.tiles.v-s{grid-template-columns:repeat(7,1fr)}.tiles.v-s.n7{grid-template-columns:repeat(8,1fr)}.tiles.v-s>.t-g,.tiles.v-s.n7>.t-g{grid-column:span 2}}
 .vsw{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-size:12.5px;color:var(--mut,#9aa3ad)}
 .vsw[hidden]{display:none}.vsw span{margin-right:4px}
 .vsw button{font:inherit;min-height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line,#2c333c);background:transparent;color:var(--mut,#9aa3ad);cursor:pointer}
@@ -1706,7 +1717,7 @@ def homepage_selftest():
     assert 'href="demo/"' in ix and 'href="Sim/?grossvater=1"' in ix, "4.17.0: links to MoveEye and the game"
     hr = [HP_ROBOTER_DIR if x[1] == "r" and hp_roboter_web() else x[0] for x in HP_LINKS]   # (28.11.2026: Roboter/ once released)
     assert [ix.index('href="%s"' % h) for h in hr] == sorted(ix.index('href="%s"' % h) for h in hr), "order of HP_LINKS"
-    assert [x[0] for x in HP_LINKS] == ["demo/", "Sim/?grossvater=1", "Funk/", "Sim/", "Sim/?roboter=1", "Info/"] and all(len(x[2]) == len(x[3]) == 5 and all(x[2]) and all(x[3]) for x in HP_LINKS)
+    assert [x[0] for x in HP_LINKS] == ["demo/", "Sim/?grossvater=1", "demo/party", "Funk/", "Sim/", "Sim/?roboter=1", "Info/"] and all(len(x[2]) == len(x[3]) == 5 and all(x[2]) and all(x[3]) for x in HP_LINKS)
     assert all(s in ix for x in HP_LINKS for s in x[2] + x[3]), "4.19.1: every text of HP_LINKS (5 languages) on the simple page"
     assert 'class="mweye"' in ix and "mws-b" in ix and "prefers-reduced-motion" in ix, "4.19.1: animated eye, still without motion"
     assert 'class="mws-p"' in ix and LOGO_RED in ix and "mws-w 7s" in ix and "mws-s .7s" in ix and "rotate(12deg)" in ix and ix.count('id="mwsg') == 1, \
@@ -1714,8 +1725,8 @@ def homepage_selftest():
     assert all('href="Sim/?grossvater=1&amp;kapitel=%d"' % n in ix for n in (1, 2, 3)) and "kapitel=4" not in ix, "22.11.2026: chapter chips"
     assert "kapitel=" not in hp_index_html([]) and "gv.all" in hp_index_html([]), "without chapters: only «Ganzes Spiel»"
     ix5 = hp_index_html([], False, False)
-    assert ix.count('class="tile t-') == 6 and 'class="tiles n6 v-t"' in ix and ix5.count('class="tile t-') == 5 and "roboter=1" not in ix5 \
-        and 'class="tiles n5 v-t"' in ix5, "22.11.2026: «🤖 Roboter-Labor» only with a Sim that knows ?roboter=1"
+    assert ix.count('class="tile t-') == 7 and 'class="tiles n7 v-t"' in ix and ix5.count('class="tile t-') == 6 and "roboter=1" not in ix5 \
+        and 'class="tiles n6 v-t"' in ix5, "22.11.2026: «🤖 Roboter-Labor» only with a Sim that knows ?roboter=1"
     assert not hp_roboter("3.79.0") and hp_roboter(HP_ROBOTER_SIM) and hp_roboter("3.95.0") and not hp_roboter(""), "HP_ROBOTER_SIM"
     lr, ls = hp_links_html("de", [], True, True), hp_links_html("de", [], True, False)
     assert 'href="Roboter/"' in lr and "roboter=1" not in lr and 'href="Sim/?roboter=1"' in ls and 'href="Roboter/"' not in ls, \
@@ -1732,7 +1743,7 @@ def homepage_selftest():
         and hp_gv_kapitel("3.85.0") == [1, 2, 3, 4, 5] and hp_gv_kapitel("3.86.0") == [1, 2, 3, 4, 5] \
         and hp_gv_kapitel("3.87.0") == [n for n, _v in HP_GV_KAPITEL] == [1, 2, 3, 4, 5, 6] and hp_gv_kapitel("") == []
     assert all(len(v) == 5 and all(v) for v in HP_GV_TX.values()), "chips: 5 languages"
-    assert all(HP_SYM.get(x[1]) for x in HP_LINKS) and ix.count('<svg class="sym"') == 6 and ix5.count('<svg class="sym"') == 5 \
+    assert all(HP_SYM.get(x[1]) for x in HP_LINKS) and ix.count('<svg class="sym"') == 7 and ix5.count('<svg class="sym"') == 6 \
         and not any(ord(c) > 0x2000 for v in HP_SYM.values() for c in v), "28.11.2026: every tile has its symbol (SVG sketch, no emoji)"
     assert all(len(v) == 5 and all(v) for v in HP_VIEW_TX.values()) and all(k in hp_tiles_tx() for k in HP_VIEW_TX), "switch «Ansicht»: 5 languages"
     assert ix.count('class="vsw"') == 1 and ix.index('class="vsw"') < ix.index("</main>") and all('data-v="%s"' % v in ix for v in ("t", "st", "s")) \

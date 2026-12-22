@@ -8192,6 +8192,13 @@
   "it": "Esempio",
   "rm": "Exempel"
  },
+ "belebt": {
+  "en": "busy",
+  "fr": "animé",
+  "it": "animato",
+  "rm": "viv",
+  "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
+ },
  "Belebter Campingplatz – viele Menschen": {
   "en": "Busy campsite – lots of people",
   "fr": "Camping animé – beaucoup de monde",
@@ -21949,6 +21956,13 @@
   "it": "Uno sconosciuto arriva dal sentiero al tuo posto (tenda, poi bici)",
   "rm": "In ester vegn da la via tar tes plaz (tenda, lura velo)"
  },
+ "friert": {
+  "en": "freezing",
+  "fr": "a froid",
+  "it": "ha freddo",
+  "rm": "ha fraid",
+  "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
+ },
  "Frisbee": {
   "en": "Frisbee",
   "fr": "Frisbee",
@@ -26439,6 +26453,13 @@
   "fr": "Y aller",
   "it": "Andarci",
   "rm": "Ir là"
+ },
+ "Hinsetzen": {
+  "en": "Sit down",
+  "fr": "S'asseoir",
+  "it": "Sedersi",
+  "rm": "Seser giu",
+  "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
  },
  "Hinsetzen (Hund: Sitz)": {
   "en": "Sit down (dog: sit)",
@@ -32060,6 +32081,13 @@
   "fr": "Bientôt",
   "it": "Presto",
   "rm": "Vegn prest"
+ },
+ "kommt bald": {
+  "en": "coming soon",
+  "fr": "bientôt disponible",
+  "it": "in arrivo",
+  "rm": "vegn prest",
+  "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
  },
  "Kommt der Schwarm herunter? Läute die Kuhglocke – drück B.": {
   "en": "Is the flock coming down? Ring the cowbell – press B.",
@@ -39323,6 +39351,13 @@
   "it": "Applica i nomi",
   "rm": "Surpigliar ils nums"
  },
+ "nass": {
+  "en": "wet",
+  "fr": "mouillé",
+  "it": "bagnato",
+  "rm": "bletsch",
+  "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
+ },
  "Nass bis auf die Haut, aber weiter.": {
   "en": "Soaked to the skin, but on we go.",
   "fr": "Trempé jusqu'aux os, mais on continue.",
@@ -39503,6 +39538,13 @@
   "fr": "À côté de la porte se trouve un livre des randonneurs. Une inscription : « Avec la vieille carte à travers toute la vallée. Merci, Bergtal ! »",
   "it": "Accanto alla porta c'è un libro degli escursionisti. Una dedica: «Con la vecchia mappa attraverso tutta la valle. Grazie, Bergtal!»",
   "rm": "Sper l'isch è in cudesch dals viandants. Ina inscripziun: «Cun la veglia charta tras l'entira val. Grazia, Bergtal!»"
+ },
+ "Neben Lia, mit Blick nach Osten. Hinsetzen: {sitz_taste}.": {
+  "en": "Next to Lia, facing east. Sit down: {sitz_taste}.",
+  "fr": "À côté de Lia, face à l'est. S'asseoir : {sitz_taste}.",
+  "it": "Accanto a Lia, guardando a est. Sedersi: {sitz_taste}.",
+  "rm": "Sper Lia, cun vista vers ost. Seser giu: {sitz_taste}.",
+  "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
  },
  "Neben Lia, mit Blick nach Osten. Sitzen: X (Controller ✚ ←).": {
   "en": "Next to Lia, facing east. Sit: X (controller ✚ ←).",
@@ -40106,6 +40148,13 @@
   "rm": "Nagut na tutga",
   "?": "rm: neu (real-sim-werkstatt-kopf), Romanisch prüfen"
  },
+ "nichts zum Weiterspielen": {
+  "en": "nothing to continue",
+  "fr": "rien à continuer",
+  "it": "niente da continuare",
+  "rm": "nagut per giugar vinavant",
+  "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
+ },
  "nie": {
   "en": "never",
   "fr": "jamais",
@@ -40546,6 +40595,13 @@
   "fr": "Normal",
   "it": "Normale",
   "rm": "Normal"
+ },
+ "normal": {
+  "en": "normal",
+  "fr": "normal",
+  "it": "normale",
+  "rm": "normal",
+  "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
  },
  "Normal (wie bisher)": {
   "en": "Normal (as before)",
@@ -45447,6 +45503,13 @@
   "it": "Snello",
   "rm": "Satigl"
  },
+ "schlank": {
+  "en": "slim",
+  "fr": "mince",
+  "it": "snello",
+  "rm": "satigl",
+  "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
+ },
  "Schlechtes WLAN: das Bild ruckelt und bleibt hängen": {
   "en": "Bad Wi-Fi: the picture stutters and freezes",
   "fr": "Mauvais Wi-Fi : l’image saccade et se fige",
@@ -47093,6 +47156,13 @@
   "it": "Siediti accanto a Lia e aspetta la luce (X o ✚ ←: sedersi)",
   "rm": "Sesa sper Lia e spetga la glisch (X u ✚ ←: seser)",
   "?": "rm: Neubau-Texte 29.11.2026 (Korrekturlesen)"
+ },
+ "Setz dich zu Lia und warte aufs Licht ({sitz_taste})": {
+  "en": "Sit down with Lia and wait for the light ({sitz_taste})",
+  "fr": "Assieds-toi près de Lia et attends la lumière ({sitz_taste})",
+  "it": "Siediti accanto a Lia e aspetta la luce ({sitz_taste})",
+  "rm": "Sesa sper Lia e spetga la glisch ({sitz_taste})",
+  "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
  },
  "Setzen: %s – in die Welt klicken (mehrmals), Esc = fertig": {
   "en": "Place: %s – click into the world (several times), Esc = done",
@@ -55981,6 +56051,13 @@
   "fr": "Monde",
   "it": "Mondo",
   "rm": "Mund"
+ },
+ "wenig": {
+  "en": "few",
+  "fr": "peu",
+  "it": "poco",
+  "rm": "pauc",
+  "?": "rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)"
  },
  "Wenig Wetter, Bänke mit Aussicht, Käse beim Senner, Zeit zum Schauen.": {
   "en": "Little weather, benches with a view, cheese at the herdsman's, time to look around.",
