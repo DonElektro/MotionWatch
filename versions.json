@@ -1,22 +1,22 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-22 18:51",
+ "generated": "2026-12-22 21:17",
  "versions": [
   {
-   "version": "5.22.0",
-   "file": "webcam_bewegung_5_22_0.py",
+   "version": "5.22.1",
+   "file": "webcam_bewegung_5_22_1.py",
    "url": "",
-   "sha256": "95478d110241b6469fe2b1895dbd2929ff8e41e88d2117780188e6324cfe38cc",
-   "date": "2026-12-22 18:50",
-   "notes": "🔀 Zwei Simulatoren gleichzeitig verbunden, jeder mit eigenem Code (Linie 1 und 2). MoveEye benutzt immer nur einen, und oben steht, welcher: z. B. «LAPTOP · Linie 1». Fällt er aus, meldet MoveEye es und wechselt nie von selbst · 🔏 «Verstecktes im Kanal» kann jetzt auch auslösen: Eigene Knöpfe schicken mit einem Tipp deinen Satz und starten eine Automation am iPhone. MoveEye wartet 2 Minuten auf die Antwort (Ort, Akkustand oder fester Text). Neu auch geheimer Text mit Passwort und «🔑 Geheimen Text lesen» für die Familie",
-   "size": 3948490,
-   "sig": "63ce65ab0a44c0abfb5fae39c8220f6c56cb1521b32ccb72daeaba87923038617bee9104350d4bdfdb0236c6bdeff864e03a59ac8ce05eef7f37614cd189820b",
+   "sha256": "169d44bb5be4121b235f82c4c747aad8d52dab281071b3f68cf742bc3663aa7d",
+   "date": "2026-12-22 21:17",
+   "notes": "«Verstecktes im Kanal» versucht beim Senden von selbst den zweiten Weg (Browser / MoveEye) und sagt genau, warum eine Nachricht nicht gesendet wurde (Tageslimit, nur lesen, nicht erreichbar), und schaut selbst im Kanal nach, ob sie da ist; Beispielnamen in Texten und Anleitung neutral",
+   "size": 3948917,
+   "sig": "fd69e82a2177385f1de2a1d5dbfab16ebd3fbc6d3dde751f30bc92f3bf525d9e5ec4d7ea8015ba14490bb4a77dadd395bcd78bac3a7e8dd1689ea2a2965f0c0d",
    "data": {
-    "file": "moveeye_daten_5_22_0.zip",
+    "file": "moveeye_daten_5_22_1.zip",
     "url": "",
-    "sha256": "d8776c6360a62f697c8f34d3dd1f30509487ac07dac81e0f107037dede34f9d0",
-    "size": 28257854,
-    "sig": "d0fe661da37dc229fee610494a5103497bb692bd4b559158b40a27a876167547906cf93f76d9de574129a544a7ac79f3b7d1dfc7c07c5a6f77866eb29d4f6e09"
+    "sha256": "9d698a029f04d7055c4e9d29db499ea66808ed4daa8985db83420442173a237a",
+    "size": 28261165,
+    "sig": "5b7b87fd757ceb6e5c04a1adabebb3a0bcac2a8a00ae45bac87ff52ab30aaff5b7771bb7ac03487d1021b660cdebd7ecbabb6e79f4dde15e44d465fdf6d7a807"
    }
   },
   {
