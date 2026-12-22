@@ -11,6 +11,8 @@ extends "res://scripts/figur_paket.gd"
 ## Leistung: ein Netz pro Figur (Teile je Kleidung / Haar einmal zusammengesetzt und geteilt), automatische LOD-Stufen
 ## (ImporterMesh.generate_lods), ab LOD_FAR Metern Bewegung nur jedes 2. Bild, ab 2 × LOD_FAR jedes 4.
 
+const FigurKopf = preload("res://scripts/figur_kopf.gd")   # Probestück 22.12.2026: neuer Kopf der eigenen Figur
+
 const MPACK := "menschen_v1.zip"
 const MPACK_URL := "https://raw.githubusercontent.com/DonElektro/MotionWatch/main/simulator3d/pakete/menschen_v1.zip"
 const MPACK_SIZE := 5350219
@@ -52,6 +54,7 @@ var info_b := {}
 var _pel_k := 1.0
 var _stoop := 0.0
 var _hood := false
+var kopf_neu = null                        # figur_kopf.gd: neues Gesicht, Haare, Kopfbedeckung (nur die eigene Figur)
 var _short := [false, false]
 var _p := {}
 var _skip_n := 0
@@ -198,6 +201,11 @@ func build(actor, p: Dictionary) -> void:
 		hair_key = str(hs[randi() % hs.size()])
 	_short = [bool(p.get("shorts", false)), bool(p.get("short_sleeves", false))]
 	_hood = bool(p.get("hood", false))
+	var fw: Dictionary = a.look.get("figur", {}) if a.controlled else {}      # nur die eigene Figur (erkunden_figur.gd)
+	var kopf_hut := str(fw.get("hut", ""))
+	if not fw.is_empty() and str(a.look.get("hat", "")) != "hood" and not _hood and not bool(fw.get("bart", false)) \
+			and FigurKopf.gibt_es(body_key, hair_key, kopf_hut):
+		kopf_neu = FigurKopf.new()
 	mi = MeshInstance3D.new()
 	mi.name = "Body"
 	skel.add_child(mi)
@@ -218,6 +226,8 @@ func build(actor, p: Dictionary) -> void:
 	_ref_pelvis *= _pel_k
 	_dress(p)
 	_thermal(p)
+	if kopf_neu != null:
+		kopf_neu.bauen(self, body_key, hair_key, kopf_hut, p)
 	_bone_boxes()
 	_play("Idle_Loop", 0.0, 1.0)
 	ap.seek(randf() * 2.0, true)
@@ -226,7 +236,8 @@ func build(actor, p: Dictionary) -> void:
 
 func _compose() -> Mesh:
 	"""one mesh from the parts: skin, clothes (long or short), one hair (or the hood) - made once, shared"""
-	var key := "%s|%s|%d%d|%d" % [body_key, hair_key, int(_short[0]), int(_short[1]), int(_hood)]
+	var ohne_kopf: bool = kopf_neu != null
+	var key := "%s|%s|%d%d|%d%d" % [body_key, hair_key, int(_short[0]), int(_short[1]), int(_hood), int(ohne_kopf)]
 	if _meshes.has(key):
 		return _meshes[key]
 	var parts: Dictionary = _ms["bodies"][body_key]["parts"]
@@ -244,6 +255,8 @@ func _compose() -> Mesh:
 	use["bare_leg"] = _short[0]
 	var im := ImporterMesh.new()
 	for g in GROUPS:
+		if ohne_kopf and g[0] in ["skin", "hair", "eye"]:                # figur_kopf.gd baut sie
+			continue
 		var arrs := []
 		for pn in g[1]:
 			var full: String = pn
@@ -413,6 +426,23 @@ static func _merge(list: Array) -> Array:
 	out[Mesh.ARRAY_WEIGHTS] = W
 	out[Mesh.ARRAY_INDEX] = I
 	return out
+
+
+func mimik(form: String, wert: float) -> void:
+	if kopf_neu != null:
+		kopf_neu.mimik(form, wert)
+
+
+func _attach() -> void:
+	"""neuer Kopf: Haare und Kopfbedeckung aus Formen (actor.gd _hair_and_hat) weg - alles am Kopf bis zur Stirnlampe"""
+	if kopf_neu != null and a.head != null:
+		for c in a.head.get_children():
+			if c is SpotLight3D:
+				break
+			if c is MeshInstance3D:
+				a.head.remove_child(c)
+				c.queue_free()
+	super._attach()
 
 
 func hood(on: bool) -> void:
@@ -650,3 +680,5 @@ func sync(dt: float) -> void:
 	var d2 := _acc
 	_acc = 0.0
 	super.sync(d2)
+	if kopf_neu != null:
+		kopf_neu.takt(d2)
