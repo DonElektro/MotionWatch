@@ -208,10 +208,11 @@ vec4 wolken_flach(vec3 d, float cov) {
 	if (de <= 0.0) {
 		return vec4(0.0, 0.0, 0.0, 1.0);
 	}
-	float grob = 1.0 / (1.0 + clamp(t0 / 9000.0 - 0.3, 0.0, 2.0));    // weit weg gröber (das Rauschen hat keine Mip-Stufen)
-	float n = textureLod(wolken_tex, vec3(p.x, 420.0, p.y) * 0.0016 * grob, 0.0).r;
-	float n2 = textureLod(wolken_tex, vec3(p.x, 150.0, p.y) * 0.0034 * grob, 0.0).r;  // weiche Fransen am Rand
-	de = clamp((de - (1.0 - n) * (0.62 - 0.25 * cov) - (1.0 - n2) * 0.08) * 1.05, 0.0, 1.0) * min(wolken_dicht, 1.4);
+	// (Runde 3: das «Stoffmuster» kam vom 3D-Rauschen - 64³ Zellen, hier viel zu stark vergrössert. Die eine Schicht nimmt
+	// darum nur noch die glatte Wolkenkarte, in zwei weiteren Grössen: weich, kein Gitter)
+	float n = textureLod(wolken_karte, p * 0.00006 * 4.7 + vec2(0.13, 0.57), 0.0).r;
+	float n2 = textureLod(wolken_karte, p.yx * 0.00006 * 11.3 + vec2(0.71, 0.29), 0.0).r;
+	de = clamp((de - (1.0 - n) * (0.5 - 0.25 * cov) - (1.0 - n2) * 0.1) * 1.05, 0.0, 1.0) * min(wolken_dicht, 1.4);
 	if (de <= 0.003) {
 		return vec4(0.0, 0.0, 0.0, 1.0);
 	}
@@ -221,14 +222,15 @@ vec4 wolken_flach(vec3 d, float cov) {
 	float d2 = clamp((m2 - thr + 0.1) * 3.2 - 0.25, 0.0, 1.0);
 	float c = dot(d, L);
 	float ph = min(mix(hg(c, 0.62), hg(c, -0.18), 0.3) * 6.0 + 0.25, 1.7);
-	float ts = exp(-d2 * 1.7 - de * 0.35);
+	float ts = exp(-d2 * 1.2 - de * 0.3);
 	// von unten gesehen: der dicke Kern ist die graue Unterseite, die dünnen Ränder leuchten; die Farbe der tiefen Sonne sitzt
 	// im Kern (Unterseite), die Ränder und alles Dünne nehmen das Licht des Himmels an (entsättigt, nicht «aufgeklebt»)
 	float kern = smoothstep(0.15, 0.9, (m - thr + 0.1) * 3.2 - 0.35);     // (aus der glatten Karte: keine Flecken in der Wolke)
 	float sg = dot(sonne_licht, vec3(0.3, 0.5, 0.2));
 	vec3 sl2 = mix(mix(sonne_licht, vec3(sg), 0.45), sonne_licht, kern);
-	vec3 amb = mix(boden_licht, himmel_licht, 0.45) * (0.55 + 0.3 * (1.0 - de));
-	vec3 Li = (sl2 * (ts * ph + 0.14) * (1.0 - 0.42 * kern) + amb * (1.0 - 0.25 * kern)) * (0.93 + 0.12 * n);
+	// geschlossene Decke: von unten hell-grau (viel Streulicht), nicht eine dunkle Platte
+	vec3 amb = mix(boden_licht, himmel_licht, 0.45) * (0.6 + 0.3 * (1.0 - de)) * (1.0 + 0.9 * cov);
+	vec3 Li = (sl2 * (ts * ph + 0.16 + 0.1 * cov) * (1.0 - 0.3 * kern) + amb * (1.0 - 0.15 * kern)) * (0.94 + 0.1 * n);
 	float al = 1.0 - exp(-de * 2.6);                        // weicher Rand
 	float far = exp(-t0 * 0.00006) * smoothstep(0.02, 0.08, d.y);
 	return vec4(Li * al * far, 1.0 - al * far);
