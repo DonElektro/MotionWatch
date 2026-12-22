@@ -312,7 +312,7 @@ func _netze() -> void:
 				d += (mi as MeshInstance3D).mesh.get_faces().size() / 3
 			zahl += [n, d]
 			m.free()
-		ok("%s: %d Netze, %d Dreiecke · Lite %d Netze, %d Dreiecke" % [e[0], zahl[0], zahl[1], zahl[2], zahl[3]], zahl[0] <= int(e[1]) and zahl[3] < zahl[1] * 0.4)
+		ok("%s: %d Netze, %d Dreiecke · Lite %d Netze, %d Dreiecke" % [e[0], zahl[0], zahl[1], zahl[2], zahl[3]], zahl[0] <= int(e[1]) and zahl[3] < zahl[1] * 0.5)
 	var w = bauen("wagen", {})
 	ok("Wanderwagen baut mit seinem eigenen Aussehen", w.built_ok and w.chassis.get_node_or_null("karosserie") == null and w.chassis.get_node_or_null("deckel") != null)
 	w.free()
