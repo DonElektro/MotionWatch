@@ -11,6 +11,7 @@ extends SceneTree
 ##    (baum_schatten.gdshader), Lite im Bergtal (Variante A): nur das 3D-Bild (einfach = 1, ohne Normalen-Bild, Kegel weg,
 ##    keine Äste), mit Baeume.lite_bilder = false Kegel wie vorher
 ##  - 22.12.2026: jedes 3D-Bild hat Blätter / Nadeln (> 5 % grüner Kanal; im Winter gebacken wären die Laubbäume immer kahl)
+##  - 22.12.2026: die 8 Laubbaum-Arten (IMP_KAHL) haben dazu ein kahles Winterbild; geladen ist nur, was die Jahreszeit braucht
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/baeume_gfx_test.gd"   (absoluter Pfad nötig)
 ## Ende: «BaeumeGfx OK» oder «SCRIPT ERROR: BaeumeGfx: …» (Exit-Code 0 / 1).
 
@@ -70,6 +71,26 @@ func _blatt_anteil(art: String) -> float:
 	return 100.0 * g / maxi(1, n)
 
 
+func _jahreszeit(art: String) -> void:
+	"""Sommer / Übergang / Winter: welche Bilder das Ferne-Material hält (nie mehr als nötig im Speicher)"""
+	var crown := ShaderMaterial.new()
+	crown.shader = load("res://shaders/foliage.gdshader")
+	var nadel := ShaderMaterial.new()                              # a needle tree in the same group: stays green, must not matter
+	nadel.shader = crown.shader
+	var im := ShaderMaterial.new()
+	im.shader = load("res://shaders/baum_fern.gdshader")
+	im.set_meta("kahl_art", art)
+	im.set_meta("kahl_ks", [1])
+	for f in [[0.0, true, false, "Sommer"], [0.5, true, true, "Übergang"], [1.0, false, true, "Winter"], [0.3, true, true, "Frühling"], [0.0, true, false, "wieder Sommer"]]:
+		crown.set_shader_parameter("bare", f[0])
+		Baeume.sync_group([[nadel, crown], [im]])
+		var ok := true
+		for e in [["imp_tex", "", f[1]], ["imp_nrm", "_n", f[1]], ["imp_kahl", "_kahl", f[2]], ["imp_kahl_n", "_kahl_n", f[2]]]:
+			var tx = im.get_shader_parameter(e[0])
+			ok = ok and ((tx != null and tx.resource_path == "res://texturen/baum_imp_%s%s.webp" % [art, e[1]]) if e[2] else tx == null)
+		_check(ok, "%s %s (kahl %.1f): Sommerbild %s, Winterbild %s" % [art, f[3], f[0], f[1], f[2]])
+
+
 func _build_tree(h: Node3D, art: String) -> void:
 	var sc = main.scenes
 	sc.root = h
@@ -102,6 +123,15 @@ func _process(_dt: float) -> bool:
 		for art in Baeume.FERN.keys() + Baeume.BERG_IMP.values():
 			var bl := _blatt_anteil(art)
 			_check(bl > 5.0, "3D-Bild %s: Blätter im Bild (%.1f %%)" % [art, bl])
+		for art in Baeume.IMP_KAHL:
+			var bk := _blatt_anteil(art + "_kahl")
+			_check(bk == 0.0, "Winterbild %s: kahl (%.1f %% Blätter)" % [art, bk])
+			for e in ["", "_n"]:
+				var so = load("res://texturen/baum_imp_%s%s.webp" % [art, e])
+				var wi = load("res://texturen/baum_imp_%s_kahl%s.webp" % [art, e])
+				_check(so != null and wi != null and so.get_size() == wi.get_size(), "Winterbild %s%s: da, so gross wie das Sommerbild" % [art, e])
+		for art in Baeume.IMP_KAHL:
+			_jahreszeit(art)
 		# 2) a tree of the scenes on Normal
 		Flora.modus = "normal"
 		old_root = main.scenes.root
@@ -145,6 +175,7 @@ func _process(_dt: float) -> bool:
 			_check(Baeume.RINDE_LAGE.has(a) and int(Baeume.RINDE_LAGE[a]) < Baeume.RINDE_REF.size(), "Foto-Rinde: Lage für %s" % a)
 		var fern := _teile(holder, "baum_fern")
 		_check(not fern.is_empty() and _param(fern[0], "imp") == 1.0, "Buche: Ferne als 3D-Bild")
+		_check(not fern.is_empty() and _param(fern[0], "kahl_da") == 1.0, "Buche: Ferne mit Winterbild")
 		# Bergtal
 		var fern2 := _teile(holder2, "baum_fern")
 		var n_imp := 0

@@ -139,7 +139,7 @@ aus vier nahtlosen Rinden-Fotos von **Poly Haven** (**CC0 1.0 Universal**) gebau
 
 Die Birke behält ihre gezeichnete Rinde.
 
-Die 3D-Bilder für die Ferne `texturen/baum_imp_<art>.webp` und `…_n.webp` (Normalen) sind mit `werkzeuge/baum_impostor.gd`
+Die 3D-Bilder für die Ferne `texturen/baum_imp_<art>.webp` und `…_n.webp` (Normalen; Laubbäume im Winter: `…_kahl[_n].webp`) sind mit `werkzeuge/baum_impostor.gd`
 (Rendern) und `werkzeuge/baum_impostor.py` (Packen) aus genau den Bäumen des Simulators mit diesen Foto-Zweigen gerendert –
 abgeleitet von denselben CC0-Fotos, sonst keine fremde Datei.
 

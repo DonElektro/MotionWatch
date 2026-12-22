@@ -8,7 +8,10 @@
   simulator3d/texturen/baum_imp.json           Rahmen je Art (Liste; die Zeile «const IMP» wird in
                                                scripts/baeume.gd eingetragen - JSON aus texturen/ käme nicht ins exportierte Paket)
 
-    python3 werkzeuge/baum_impostor.py /tmp/baum_imp [--aus simulator3d/texturen] [--qualitaet 88]
+Mit --kahl (Rohbilder aus baum_impostor.gd --kahl): baum_imp_<art>_kahl.webp und _kahl_n.webp, der Rahmen muss gleich sein wie
+beim Sommerbild (sonst Abbruch).
+
+    python3 werkzeuge/baum_impostor.py /tmp/baum_imp [--kahl] [--aus simulator3d/texturen] [--qualitaet 88]
 """
 import argparse
 import json
@@ -52,13 +55,17 @@ def main():
     ap.add_argument("roh")
     ap.add_argument("--aus", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "simulator3d", "texturen"))
     ap.add_argument("--qualitaet", type=int, default=88)
+    ap.add_argument("--kahl", action="store_true", help="Winterbilder (baeume.gd IMP_KAHL)")
     args = ap.parse_args()
+    endung = "_kahl" if args.kahl else ""
     info = {n[:-5]: json.load(open(os.path.join(args.roh, n))) for n in sorted(os.listdir(args.roh))
             if n.endswith(".json") and n != "info.json"}
     jpath = os.path.join(args.aus, "baum_imp.json")
     alt = json.load(open(jpath)) if os.path.exists(jpath) else {}
     total = 0
     for art, i in info.items():
+        if args.kahl and any(abs(alt.get(art, {}).get(k, -1) - i[k]) > 0.0015 for k in ("w", "h", "mid", "baum_h", "px")):
+            raise SystemExit("%s: Rahmen des Winterbilds passt nicht zum Sommerbild - beide neu backen" % art)
         ld = lambda n: np.array(Image.open(os.path.join(args.roh, "%s_%s.png" % (art, n))).convert("RGBA")).astype(np.float32) / 255.0
         a, b, c, nr = ld("alles"), ld("blatt"), ld("rinde"), ld("normal")
         crown = np.array(i["crown"], dtype=np.float32)
@@ -105,8 +112,8 @@ def main():
         o8 = ausbluten(o8)
         n8 = ausbluten(n8)
         n8[..., 3] = 255
-        p1 = os.path.join(args.aus, "baum_imp_%s.webp" % art)
-        p2 = os.path.join(args.aus, "baum_imp_%s_n.webp" % art)
+        p1 = os.path.join(args.aus, "baum_imp_%s%s.webp" % (art, endung))
+        p2 = os.path.join(args.aus, "baum_imp_%s%s_n.webp" % (art, endung))
         Image.fromarray(o8, "RGBA").save(p1, "WEBP", quality=args.qualitaet, alpha_quality=100, method=6)
         Image.fromarray(n8[..., :3], "RGB").save(p2, "WEBP", quality=args.qualitaet, method=6)
         for p in (p1, p2):
@@ -115,6 +122,9 @@ def main():
         total += sz
         alt[art] = {k: i[k] for k in ("w", "h", "mid", "baum_h", "px")}
         print("%-16s %4d x %4d  %6.1f KB  (Normalen %s)" % (art, W, H, sz / 1024.0, "sRGB" if cand[0][1] is not None and cand[0][0] == cand[0][0] else "?"))
+    if args.kahl:
+        print("zusammen %.1f KB (Winterbilder, Rahmen unverändert)" % (total / 1024.0))
+        return
     json.dump(alt, open(jpath, "w"), indent=1, sort_keys=True)
     print("zusammen %.1f KB -> %s" % (total / 1024.0, jpath))
     zeile = ("const IMP := {" + ", ".join('"%s": {"w": %.3f, "h": %.3f, "mid": %.3f, "baum_h": %.3f, "px": %d}' % (
