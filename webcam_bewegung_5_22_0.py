@@ -24,7 +24,10 @@ Features
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 5.22.0: 🔀 Zwei Simulatoren gleichzeitig verbunden, jeder mit eigenem Code (Linie 1 und 2). MoveEye benutzt immer nur einen,
-    und oben steht, welcher: z. B. «LAPTOP · Linie 1». Fällt er aus, meldet MoveEye es und wechselt nie von selbst
+    und oben steht, welcher: z. B. «LAPTOP · Linie 1». Fällt er aus, meldet MoveEye es und wechselt nie von selbst ·
+    🔏 «Verstecktes im Kanal» kann jetzt auch auslösen: Eigene Knöpfe schicken mit einem Tipp deinen Satz und starten eine Automation am
+    iPhone. MoveEye wartet 2 Minuten auf die Antwort (Ort, Akkustand oder fester Text). Neu auch geheimer Text mit Passwort und «🔑 Geheimen
+    Text lesen» für die Familie
   * 5.21.0: 🔏 «Verstecktes im Kanal» im Digitalen Rucksack (nur Administrator): zeigt deinen ntfy-Kanal und liest unsichtbar
     versteckte Orte gleich mit, mit Punkt auf der Karte; auch kopierte Nachrichten lesen und selbst Verstecktes senden. Kanal
     und geheime Zahlen bleiben nur in deinem Browser · «Botschaft im Bild»: der gemerkte Schlüssel bleibt jetzt wirklich nur in
@@ -306,7 +309,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_22_0.zip"
-ZD_SHA256 = "22fa99ec5825159603c08decb8abdf8917d43639f7f12250578d8e774ffcf481"
+ZD_SHA256 = "d8776c6360a62f697c8f34d3dd1f30509487ac07dac81e0f107037dede34f9d0"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -117464,23 +117467,40 @@ SELFTEST_EXTRA.append(("Camera assistant «🎥 Kamera-Assistent» (639zzzzzzzzz
 
 
 
+
+
+
+
+
+
+
+
+
 import http.client as _vk_http
 import ipaddress as _vk_ipaddress
 import ssl as _vk_ssl
 
 VK_PATHS = ("/tausch/versteck", "/tausch/versteck/", "/api/versteck")
+VK_READ_PATHS = ("/tausch/geheim", "/tausch/geheim/")
 VK_PORT = 443
 VK_MAX = 4_000_000
 VK_SHOW = 300
 VK_TEXT_MAX = 3800
 VK_TIMEOUT = 12
-APPKEY_DENY_PATHS.update(VK_PATHS)
+APPKEY_DENY_PATHS.update(VK_PATHS + VK_READ_PATHS)
 LOCK_DENY_PATHS.update(VK_PATHS)
+
+
+def vk_may_read(role, perms=None):
+	""
+	return ROLE_OLD.get(role,role)in("admin","family","kid")or(role=="custom"and "files_view"in set(perms or()))
 
 
 def _ra_639zzzzzzzzzzzzzm(role, path, method, d, perms=None):
 	if role!="admin"and path in VK_PATHS:
 		return False
+	if path in VK_READ_PATHS:
+		return method in("GET","HEAD")and vk_may_read(role,perms)
 	return ROLE_NEXT
 
 
@@ -117542,7 +117562,7 @@ class _VkConn(_vk_http.HTTPSConnection):
 		raise err or OSError("no address")
 
 
-def vk_request(server, topic, text=None):
+def vk_request(server, topic, text=None, since=0):
 	""
 	host=vk_host(server)
 	topic=str(topic or "")
@@ -117551,7 +117571,7 @@ def vk_request(server, topic, text=None):
 	con=_VkConn(host,vk_ips(host))
 	try:
 		if text is None:
-			con.request("GET","/"+topic+"/json?poll=1&since=all",headers={"User-Agent":"MoveEye"})
+			con.request("GET","/"+topic+"/json?poll=1&since=%s"%(since or "all"),headers={"User-Agent":"MoveEye"})
 		else:
 			con.request("POST","/"+topic,body=text.encode("utf-8"),
 						headers={"User-Agent":"MoveEye","Content-Type":"text/plain; charset=utf-8"})
@@ -117589,13 +117609,15 @@ def vk_relay(d):
 	""
 	a=d.get("action")
 	if a=="poll":
-		return{"ok":True,"messages":vk_messages(vk_request(d.get("server"),d.get("topic")))}
+		n=d.get("since")
+		n=n if isinstance(n,int)and not isinstance(n,bool)and 0<n<1<<40 else 0
+		return{"ok":True,"messages":vk_messages(vk_request(d.get("server"),d.get("topic"),since=n))}
 	if a=="send":
 		tx=d.get("text")
 		if not isinstance(tx,str)or not tx.strip()or len(tx.encode("utf-8","replace"))>VK_TEXT_MAX:
 			raise VkError("The text is empty or too long.")
-		vk_request(d.get("server"),d.get("topic"),tx.encode("utf-8","replace").decode("utf-8"))
-		return{"ok":True}
+		sent=vk_messages(vk_request(d.get("server"),d.get("topic"),tx.encode("utf-8","replace").decode("utf-8")))
+		return dict({"ok":True},**({k:sent[0][k]for k in("id","time")}if sent else{}))
 	raise VkError("invalid value")
 
 
@@ -117608,6 +117630,15 @@ def _639zzzzzzzzzzzzzm_routes(app, reply, body):
 		if kq_role()!="admin":
 			return sx_err(403,"error")
 		return Response(vk_page(),mimetype="text/html",headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer"})
+
+	@app.route("/tausch/geheim")
+	@app.route("/tausch/geheim/")
+	def geheim_page():
+		from flask import g
+		p=tausch_who(g)["perms"]
+		if not vk_may_read(kq_role(),p):
+			return sx_err(403,"error")
+		return Response(vk_read_page("files_view"in p),mimetype="text/html",headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer"})
 
 	@app.route("/api/versteck",methods=["POST"])
 	def api_versteck():
@@ -117626,14 +117657,21 @@ def _639zzzzzzzzzzzzzm_routes(app, reply, body):
 ROUTE_HOOKS.append(_639zzzzzzzzzzzzzm_routes)
 
 
+VK_SECRET_JS = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/VK_SECRET_JS', "")
+
+
 VK_CORE_JS = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/VK_CORE_JS', "")
 
 VK_PAGE = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/VK_PAGE', ZD_PAGE)
 
 
+
+VK_READ_PAGE = VK_PAGE if '<main id="vk"' not in VK_PAGE else (VK_PAGE.partition('<main id="vk"')[0] + _zd('639zzzzzzzzzzzzzm_rucksack_versteck/VK_READ_PAGE', ZD_PAGE))
+
+
 _HX_VK = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/HX_VK', _zd_hx_en((
 	'Hidden in the channel',
-	'Read a push channel and see the hidden places',
+	'Read a push channel, send sentences and see what is hidden',
 	'Channel and secret numbers',
 	'Channel',
 	'Secret number latitude',
@@ -117648,7 +117686,7 @@ _HX_VK = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/HX_VK', _zd_hx_en((
 	'The name of the channel is not valid.',
 	'Both secret numbers are needed, for example 3.1234.',
 	'Enter the channel first.',
-	'Enter the channel and the two secret numbers first (at the top).',
+	'Enter the channel and the two secret numbers first.',
 	'The server refused it.',
 	'The server cannot be reached.',
 	'The channel has too much in it.',
@@ -117666,9 +117704,7 @@ _HX_VK = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/HX_VK', _zd_hx_en((
 	'On the map',
 	'Paste a copied message',
 	'Nothing hidden found.',
-	'Send something hidden',
 	'Visible text',
-	'Place to hide',
 	'All good here, see you later!',
 	'Tap on the map',
 	'MoveEye has no location yet.',
@@ -117682,9 +117718,114 @@ _HX_VK = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/HX_VK', _zd_hx_en((
 	'Send now',
 	'Not sent:',
 	'Not sure if it arrived - look at the messages before you send again.',
+	'Write a message',
+	'Hide in it',
+	'Secret text',
+	'Remember in this browser',
+	'vk-note-pw',
+	'Wait for the answer',
+	'vk-note-none',
+	'Insert examples',
+	'Stop waiting',
+	'New button',
+	'List as text',
+	'Take over this list',
+	'Not copied',
+	'Really?',
+	'Also delete the buttons and answers',
+	'New answers: {n}',
+	'No answer came within 2 minutes.',
+	'waiting for the answer …',
+	'“{a}” is also part of “{b}” - an iPhone could react to both.',
+	'The fixed answer “{b}” contains the sentence “{a}” - that could set it off again and again.',
+	'An answer in the channel contains “{a}” - that could set it off again and again. Change the sentence of the answer.',
+	'Where are you?',
+	'Where are you right now?',
+	'Battery level',
+	'How full is your battery?',
+	'Ring',
+	'Please get in touch.',
+	'Torch',
+	'It is pretty dark here.',
+	'Edit the buttons',
+	'Symbol',
+	'Sentence that is sent',
+	'For whom (empty = everybody)',
+	'This is sent and belongs into the automation:',
+	'vk-note-list',
+	'This is not a list of buttons.',
+	'This replaces your buttons and answers here.',
+	'Fixed answers of the iPhones',
+	'vk-note-fix',
+	'Visible sentence around it',
+	'New answer',
+	'Copy the sentence for the iPhone',
+	'The secret text is incomplete - copy the whole message.',
+	'No secret text found - copy the whole message.',
+	'Enter the password.',
+	'Wrong password, or the message was changed.',
+	'Write the secret text.',
+	'Read a secret text',
+	'Paste a message and open it with the password',
+	'Paste the whole message',
+	'vk-note-read',
+	'Set up on the iPhone',
+	'The automation',
+	'Answer with the place',
+	'Answer with the battery level',
+	'Answer with a fixed text',
+	'Ring, torch, switch things at home',
+	'Copy the table of digits',
+	'Copy the battery table',
+	'vk-g-intro',
+	'vk-g-lock',
+	'vk-g-a1',
+	'vk-g-a2',
+	'vk-g-a3',
+	'vk-g-p1',
+	'vk-g-p2',
+	'vk-g-p3',
+	'vk-g-p4',
+	'vk-g-p5',
+	'vk-g-end',
+	'vk-g-b1',
+	'vk-g-b2',
+	'vk-g-b3',
+	'vk-g-f1',
+	'vk-g-f2',
+	'vk-g-h1',
+	'vk-g-h2',
+	'vk-g-h3',
+	'vk-g-h4',
 )))
 _VK_EN = {"vk-note-store": "Channel and numbers stay in this browser only - enter them once on every device. MoveEye stores none of it.",
-		  "vk-note-weak": "Well hidden, but no strong encryption: whoever knows the trick and has enough messages can find out the place."}
+		  "vk-note-weak": "Places are well hidden, but not strongly encrypted: whoever knows the trick and has enough messages can find out the place.",
+		  "vk-note-pw": "The password stays in the browser, MoveEye never sees it. Take a long one (12 characters or more) and do not give it to the family over the channel.",
+		  "vk-note-none": "No buttons yet. A button sends its sentence into the channel with one tap - the iPhone then starts an automation.",
+		  "vk-note-list": "For another device: copy the text, paste it there and take it over. Contains buttons and fixed answers, never the channel, numbers or password.",
+		  "vk-note-fix": "The channel only shows the visible sentence with a hidden number. Only this list in this browser knows what it means. 📋 copies the finished sentence for the shortcut.",
+		  "vk-note-read": "Text and password stay on this device. MoveEye gets and stores none of it.",
+		  "vk-g-intro": "Everybody sets it up on their own iPhone, sees a notification with every answer and can switch it off at any time. The names may differ a little depending on iOS.",
+		  "vk-g-lock": "Never switch door locks or alarm systems this way: whoever knows the channel can set off everything here.",
+		  "vk-g-a1": "App “Shortcuts” → Automation → new. Trigger: a notification of the ntfy app that contains the sentence of your button (📋 when editing the button).",
+		  "vk-g-a2": "As the action start one of the shortcuts below, at once and without asking.",
+		  "vk-g-a3": "Try it unlocked first, then with a locked iPhone: not every action runs while locked.",
+		  "vk-g-p1": "Get the current location.",
+		  "vk-g-p2": "Latitude + secret number latitude, times 10000, round to ones. The same with longitude and secret number longitude.",
+		  "vk-g-p3": "Text: both numbers directly one after the other (12 digits). Then “Split Text” by every character.",
+		  "vk-g-p4": "Paste the table of digits below into a “Text” action, then “Get Dictionary from Input”. The values look empty, that is right.",
+		  "vk-g-p5": "Repeat with each character: get its dictionary value. Then “Combine Text” with an empty separator. Put the result in the middle of a word of your answer sentence.",
+		  "vk-g-end": "Send it into the channel with the ntfy app and “Show Notification”, for example “Answer sent”. The answer sentence must not contain the sentence of the button.",
+		  "vk-g-b1": "Get the battery level, round to ones.",
+		  "vk-g-b2": "Paste the battery table below into a “Text” action, then “Get Dictionary from Input”.",
+		  "vk-g-b3": "Get the dictionary value for the rounded battery level and put it in the middle of a word of your answer sentence.",
+		  "vk-g-f1": "Create the text here under “Fixed answers of the iPhones” and copy the finished sentence with 📋.",
+		  "vk-g-f2": "Paste it into a “Text” action of the shortcut. Change nothing in it.",
+		  "vk-g-h1": "Ring: set the volume, then play a sound. Try whether it also rings when muted or in a focus.",
+		  "vk-g-h2": "Torch: the action “Set Torch”, on or off. One button for each.",
+		  "vk-g-h3": "Light or TV at home: control a scene or device of the Home app, if it shows up there.",
+		  "vk-g-h4": "Here too “Show Notification”, so everybody sees what ran.",
+		  }
 hx_register(_HX_VK)
 
 _HX_VK2 = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/HX_VK2', _zd_hx_en((
@@ -117702,15 +117843,42 @@ _HX_VK2 = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/HX_VK2', _zd_hx_en((
 	'My position',
 	'Cancel',
 	'Sent',
+	'Password',
+	'Name',
+	'Copy',
+	'Add',
+	'Edit',
+	'Delete',
+	'Messages',
+	'Up',
+	'Nothing',
+	'Place',
+	'Clear',
+	'More',
+	'new',
+	'unknown',
+	'Reading …',
+	'Working …',
+	'fits about {n} characters',
+	'{n} characters too many',
 )))
 hx_register(_HX_VK2)
 
 
-def vk_page():
+def _vk_fill(page):
 	de={k:v[0]for tab in(_HX_VK,_HX_VK2)for k,v in tab.items()}
 	de["File exchange"]=tr("File exchange","de")
 	js=lambda x:json.dumps(x,ensure_ascii=False).replace("</","<\\/")
-	return(render_page(VK_PAGE,"more").replace("/*VKCORE*/",VK_CORE_JS,1).replace("/*VKDE*/{}",js(de),1).replace("/*VKEN*/{}",js(_VK_EN),1))
+	return(render_page(page,"more").replace("/*VKSECRET*/",VK_SECRET_JS,1).replace("/*VKCORE*/",VK_CORE_JS,1)
+			.replace("/*VKDE*/{}",js(de),1).replace("/*VKEN*/{}",js(_VK_EN),1))
+
+
+def vk_page():
+	return _vk_fill(VK_PAGE)
+
+
+def vk_read_page(bag=True):
+	return _vk_fill(VK_READ_PAGE).replace("/*VKBAG*/true","true"if bag else "false",1)
 
 
 
@@ -117718,37 +117886,48 @@ VK_ROW_JS = r"""<script>
 (function () {
   var hub = document.getElementById("tz-hub"), T = /*VKROW*/{}; if (!hub) return;
   try { Object.assign(I18N.de, T); } catch (e) {}
-  var a = document.createElement("a"), i = document.createElement("span"), x = document.createElement("span"), b = document.createElement("b"),
-      s = document.createElement("small"), c = document.createElement("span");
-  a.className = "tz-row"; a.id = "tz-versteck"; a.href = "/tausch/versteck"; i.className = "ri"; i.textContent = "🔏"; x.className = "rt"; c.className = "rc"; c.textContent = "›";
-  b.textContent = t("Hidden in the channel"); s.textContent = t("Read a push channel and see the hidden places");
-  x.append(b, s); a.append(i, x, c); hub.appendChild(a);
+  /*VKROWS*/[].forEach(function (r) {
+    var a = document.createElement("a"), i = document.createElement("span"), x = document.createElement("span"), b = document.createElement("b"),
+        s = document.createElement("small"), c = document.createElement("span");
+    a.className = "tz-row"; a.id = r[0]; a.href = r[1]; i.className = "ri"; i.textContent = r[2]; x.className = "rt"; c.className = "rc"; c.textContent = "›";
+    b.textContent = t(r[3]); s.textContent = t(r[4]);
+    x.append(b, s); a.append(i, x, c); hub.appendChild(a);
+  });
 })();
 </script>"""
 
 
 def _pf_639zzzzzzzzzzzzzm(html, active, page):
-	if page is not TAUSCH_PAGE or kq_role()!="admin"or not VK_PAGE:
+	if page is not TAUSCH_PAGE or not VK_PAGE:
 		return html
+	role,rows=kq_role(),[]
+	if role=="admin":
+		rows.append(["tz-versteck","/tausch/versteck","🔏","Hidden in the channel","Read a push channel, send sentences and see what is hidden"])
+	if role=="admin"or vk_may_read(role,{"files_view"}):
+		rows.append(["tz-geheim","/tausch/geheim","🔑","Read a secret text","Paste a message and open it with the password"])
 	i=html.rfind("</body>")
-	tx={k:_HX_VK[k][0]for k in("Hidden in the channel","Read a push channel and see the hidden places")}
-	return html if i<0 else html[:i]+VK_ROW_JS.replace("/*VKROW*/{}",json.dumps(tx,ensure_ascii=False),1)+html[i:]
+	if i<0 or not rows:
+		return html
+	tx={k:_HX_VK[k][0]for r in rows for k in r[3:]}
+	js=VK_ROW_JS.replace("/*VKROW*/{}",json.dumps(tx,ensure_ascii=False),1).replace("/*VKROWS*/[]",json.dumps(rows,ensure_ascii=False),1)
+	return html[:i]+js+html[i:]
 
 
 PAGE_FILTERS.append(_pf_639zzzzzzzzzzzzzm)
 
 
-_HELP_VK = {
-	"de": ("🔏 Verstecktes im Kanal", "(Mehr → 🎒 Digitaler Rucksack, nur der Administrator): zeigt die Nachrichten eines ntfy-Kanals, die der Server noch hat (meist etwa 12 Stunden), und liest den Ort, den der iPhone-Kurzbefehl unsichtbar im Satz versteckt – mit Punkt auf der Offline-Karte. «📋 Kopierte Nachricht einfügen» liest auch ohne Kanal. «📤 Selbst Verstecktes senden»: Satz schreiben, Ort wählen (Karte, Standort von MoveEye, über https auch das Handy), Vorschau ansehen, senden. Kanal und geheime Zahlen stehen nur in diesem Browser: auf jedem Gerät einmal eintragen. Gut versteckt, aber keine starke Verschlüsselung."),
-	"en": ("🔏 Hidden in the channel", "(More → 🎒 Digital backpack, administrator only): shows the messages of an ntfy channel that the server still has (mostly about 12 hours) and reads the place that the iPhone shortcut hides invisibly in the sentence – with a point on the offline map. “📋 Paste a copied message” reads without a channel too. “📤 Send something hidden”: write a sentence, choose a place (map, location of MoveEye, over https also the phone), look at the preview, send. Channel and secret numbers are only in this browser: enter them once on every device. Well hidden, but no strong encryption."),
-	"fr": ("🔏 Caché dans le canal", "(Plus → 🎒 Sac à dos numérique, administrateur seulement) : montre les messages d’un canal ntfy que le serveur a encore (en général environ 12 heures) et lit le lieu que le raccourci iPhone cache de façon invisible dans la phrase – avec un point sur la carte hors ligne. « 📋 Coller un message copié » lit aussi sans canal. « 📤 Envoyer quelque chose de caché » : écrire une phrase, choisir un lieu (carte, emplacement de MoveEye, en https aussi le téléphone), regarder l’aperçu, envoyer. Le canal et les nombres secrets sont seulement dans ce navigateur : à saisir une fois sur chaque appareil. Bien caché, mais pas un chiffrement fort."),
-	"it": ("🔏 Nascosto nel canale", "(Altro → 🎒 Zaino digitale, solo l’amministratore): mostra i messaggi di un canale ntfy che il server ha ancora (di solito circa 12 ore) e legge il luogo che il comando rapido dell’iPhone nasconde in modo invisibile nella frase – con un punto sulla mappa offline. «📋 Incollare un messaggio copiato» legge anche senza canale. «📤 Inviare qualcosa di nascosto»: scrivere una frase, scegliere un luogo (mappa, posizione di MoveEye, con https anche il telefono), guardare l’anteprima, inviare. Canale e numeri segreti sono solo in questo browser: da inserire una volta su ogni dispositivo. Ben nascosto, ma non è una cifratura forte."),
-	"rm": ("🔏 Zuppà en il chanal", "(Dapli → 🎒 Satgados digital, mo l’administratur): mussa ils messadis d’in chanal ntfy ch’il server ha anc (per ordinari var 12 uras) e legia il lieu ch’il cumond curt da l’iPhone zuppa nunvisiblamain en la frasa – cun in punct sin la charta offline. «📋 Encollar in messadi copià» legia era senza chanal. «📤 Trametter insatge zuppà»: scriver ina frasa, tscherner in lieu (charta, lieu da MoveEye, cun https era il telefonin), guardar la prevista, trametter. Il chanal ed ils numers secrets èn mo en quest navigatur: endatar ina giada sin mintga apparat. Bain zuppà, ma betg ina criptadi ferma."),
+_HELP_VK = _zd('639zzzzzzzzzzzzzm_rucksack_versteck/HELP_VK', _ZDDict())
+_HELP_VK_READ = {
+	"de": ("🔑 Geheimen Text lesen", "(Mehr → 🎒 Digitaler Rucksack, Administrator und Familie): die ganze Nachricht einfügen, Passwort eingeben, lesen. Ohne Kanal und ohne Orte; Text und Passwort bleiben auf dem Gerät."),
+	"en": ("🔑 Read a secret text", "(More → 🎒 Digital backpack, administrator and family): paste the whole message, enter the password, read. Without the channel and without places; text and password stay on the device."),
+	"fr": ("🔑 Lire un texte secret", "(Plus → 🎒 Sac à dos numérique, administrateur et famille) : coller tout le message, saisir le mot de passe, lire. Sans canal et sans lieux ; le texte et le mot de passe restent sur l’appareil."),
+	"it": ("🔑 Leggere un testo segreto", "(Altro → 🎒 Zaino digitale, amministratore e famiglia): incollare tutto il messaggio, inserire la password, leggere. Senza canale e senza luoghi; testo e password restano sul dispositivo."),
+	"rm": ("🔑 Leger in text secret", "(Dapli → 🎒 Satgados digital, administratur e famiglia): encollar l’entir messadi, endatar il pled-clav, leger. Senza chanal e senza lieus; text e pled-clav restan sin l’apparat."),
 }
 
 
-def _help_vk(doc, lang):
-	h_,x_=_HELP_VK[lang]
+def _help_vk(doc, lang, tab=None):
+	h_,x_=(tab or _HELP_VK)[lang]
 	i=doc.find('<section id="tausch"')
 	k=doc.find("</section>",i)
 	if i<0 or k<0 or h_ in doc:
@@ -117760,13 +117939,19 @@ def _help_vk(doc, lang):
 
 _hp_en_vk = HELP_PAGE.find('<div lang="en">')
 if _hp_en_vk > 0:
-	HELP_PAGE=_help_vk(HELP_PAGE[:_hp_en_vk],"de")+_help_vk(HELP_PAGE[_hp_en_vk:],"en")
+	HELP_PAGE=(_help_vk(_help_vk(HELP_PAGE[:_hp_en_vk],"de"),"de",_HELP_VK_READ)+_help_vk(_help_vk(HELP_PAGE[_hp_en_vk:],"en"),"en",_HELP_VK_READ))
 for _L in ("fr", "it", "rm"):
 	if HELP_X.get(_L):
-		HELP_X[_L]=_help_vk(HELP_X[_L],_L)
+		HELP_X[_L]=_help_vk(_help_vk(HELP_X[_L],_L),_L,_HELP_VK_READ)
 
 
 vk_selftest = _zd_fn('639zzzzzzzzzzzzzm_rucksack_versteck/vk_selftest()')
+
+
+
+
+
+
 
 
 

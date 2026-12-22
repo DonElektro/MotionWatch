@@ -840,7 +840,7 @@ I18N.en = I18N.en || {}; Object.assign(I18N.en, /*SPEN*/{});
     if (c) { c.open = true; c.scrollIntoView({block: "start"}); }
   }
   function open() {
-    if (W) return; const s = shell(); W = s; W.box = el("div"); s.body.appendChild(W.box); W.sig = ""; spLoad();
+    if (W) return; const s = shell(); W = s; W.box = el("div"); W.box.id = "wahl"; s.body.appendChild(W.box); W.sig = ""; spLoad();
   }
   window.mwSimPick = {open, all: openAll};
   if (location.hash === "#wahl") setTimeout(open, 900);              // from the strip «… antwortet nicht» on the main page

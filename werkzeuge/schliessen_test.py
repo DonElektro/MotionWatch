@@ -39,7 +39,7 @@ FEHLER = []
 SEITEN = ("/more", "/settings", "/tools", "/sim", "/cams", "/zones", "/diary", "/recordings", "/timeline", "/messages", "/log", "/help",
           "/fav", "/protect", "/quick", "/place", "/servo", "/refscan", "/thermal_align", "/preview", "/play", "/party", "/spiele",
           "/almanach", "/almanach/bilder", "/almanach/plus", "/almanach/sos", "/almanach/live", "/karte", "/karten", "/tausch",
-          "/tausch/packlisten", "/tausch/versteck", "/morse", "/morse/funk", "/radio", "/nacht", "/kino", "/info", "/dev", "/build", "/case", "/homepage",
+          "/tausch/packlisten", "/tausch/versteck", "/tausch/geheim", "/morse", "/morse/funk", "/radio", "/nacht", "/kino", "/info", "/dev", "/build", "/case", "/homepage",
           "/hp", "/hilfe/fehler/", "/qr", "/nt/", "/nt/walk/", "/sim/trailer", "/sim/vorfuehrung", "/setup-card", "/qr/print", "/karten/print")
 # the app mode of the home screen (iPhone: navigator.standalone, others: display-mode standalone)
 APP_MODUS = """(() => { try { Object.defineProperty(Navigator.prototype, 'standalone', {get: () => true, configurable: true}); } catch (e) {}

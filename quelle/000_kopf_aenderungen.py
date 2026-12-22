@@ -657,7 +657,10 @@ Features
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
   * 5.22.0: 🔀 Zwei Simulatoren gleichzeitig verbunden, jeder mit eigenem Code (Linie 1 und 2). MoveEye benutzt immer nur einen,
-    und oben steht, welcher: z. B. «LAPTOP · Linie 1». Fällt er aus, meldet MoveEye es und wechselt nie von selbst
+    und oben steht, welcher: z. B. «LAPTOP · Linie 1». Fällt er aus, meldet MoveEye es und wechselt nie von selbst ·
+    🔏 «Verstecktes im Kanal» kann jetzt auch auslösen: Eigene Knöpfe schicken mit einem Tipp deinen Satz und starten eine Automation am
+    iPhone. MoveEye wartet 2 Minuten auf die Antwort (Ort, Akkustand oder fester Text). Neu auch geheimer Text mit Passwort und «🔑 Geheimen
+    Text lesen» für die Familie
   * 5.21.0: 🔏 «Verstecktes im Kanal» im Digitalen Rucksack (nur Administrator): zeigt deinen ntfy-Kanal und liest unsichtbar
     versteckte Orte gleich mit, mit Punkt auf der Karte; auch kopierte Nachrichten lesen und selbst Verstecktes senden. Kanal
     und geheime Zahlen bleiben nur in deinem Browser · «Botschaft im Bild»: der gemerkte Schlüssel bleibt jetzt wirklich nur in
