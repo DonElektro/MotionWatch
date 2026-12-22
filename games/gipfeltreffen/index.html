@@ -606,7 +606,7 @@ function fuehreAus(b) {
   if (b.a === "stopp") stopp(f);
   else if (T(b.x, b.y)) {
     const c = T(b.x, b.y).c;
-    if (b.a === "faeh") faehigkeit(f, b.x, b.y, AB[b.ab] ? b.ab : undefined);
+    if (b.a === "faeh") faehigkeit(f, b.x, b.y, faehId(b.ab));
     else if (geht(f, b.x, b.y)) geh(f, b.x, b.y);
     else if ("ijkl".includes(c) || c === "G") faehigkeit(f, b.x, b.y);        // dafür braucht es keine besondere Fähigkeit: Antippen genügt
     else toast(warum(f, b.x, b.y));
@@ -1183,6 +1183,53 @@ const lager = {lies: k => { try { return JSON.parse(localStorage.getItem(k) || "
 const neuerCode = () => { let s = ""; for (let i = 0; i < 4; i++) s += ABC[Math.floor(Math.random() * ABC.length)]; return s; };
 const TABTEST = /[?&]tab=1/.test(location.search);
 
+/* ---------- Prüfung: alles, was vom anderen Handy (oder aus dem Speicher des Browsers) kommt ----------
+   Nichts davon wird ungeprüft übernommen: nur bekannte Felder, Zahlen in Grenzen, Wahrheitswerte, bekannte Figuren / Levels, Orte auf
+   der Karte, begrenzte Listen. Texte erscheinen nur über textContent. So kann ein verändertes Handy hier weder HTML noch Skript einschleusen. */
+const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+const liste = (v, n) => Array.isArray(v) ? v.slice(0, n) : [];
+const zahl = (v, min, max, sonst) => typeof v === "number" && isFinite(v) ? Math.max(min, Math.min(max, v)) : sonst;
+const ganz = (v, min, max, sonst) => Math.trunc(zahl(v, min, max, sonst));
+const figId = v => CH.some(c => c.id === v) ? v : null;
+const levelNr = v => Number.isInteger(v) && v >= 0 && v < LEVELS.length ? v : null;
+const faehId = v => typeof v === "string" && Object.prototype.hasOwnProperty.call(AB, v) ? v : undefined;
+const ort = (x, y) => Number.isInteger(x) && Number.isInteger(y) && T(x, y) ? [x, y] : null;      // braucht die gebaute Karte
+const ortP = p => Array.isArray(p) ? ort(p[0], p[1]) : null;
+const uhr = v => zahl(v, -99, 1e7, -9);
+function sauberBild(b) {          // Kopf der Nachricht; null = unbrauchbar (wird übergangen). d.roh prüft danach sauberStand()
+  b = obj(b); if (b.ph !== "lobby" && b.ph !== "spiel" || typeof b.sid !== "string") return null;
+  const l = obj(b.lob), D = obj(b.d), lv = levelNr(obj(D.st).lv), ids = liste(D.ids, 3).map(figId);
+  const r = {n: ganz(b.n, 0, 1e12, 0), q: ganz(b.q, 0, 1e12, 0), ph: b.ph, sid: b.sid.slice(0, 40), lob: {h: figId(l.h), g: figId(l.g), lv: levelNr(l.lv) || 0}, d: null,
+    ev: liste(b.ev, 8).map(obj).filter(e => Number.isInteger(e.n) && typeof e.s === "string").map(e => ({n: e.n, s: e.s.slice(0, 300), an: e.an === 0 || e.an === 1 ? e.an : null}))};
+  if (b.ph === "lobby") return r;
+  if (lv === null || ids.length !== 2 || !ids[0] || !ids[1] || ids[0] === ids[1] || liste(D.f, 3).length !== 2) return null;
+  r.d = {now: zahl(D.now, 0, 1e7, 0), lv, ids, roh: D}; return r;
+}
+const EFF = {seil: ["a", "b"], funk: ["a", ""], ring: [""], staub: [""], glanz: [""]};      // welche Orte eine Wirkung hat (ax/ay, bx/by, x/y)
+function sauberStand(roh) {       // erst nach baue(): M und K gehören zum Level der Nachricht
+  const s = obj(roh.st), ja = v => v === true, wer01 = v => v === 0 || v === 1 ? v : null, by = obj(s.key).by, rev = {};
+  for (const k of Object.keys(obj(s.rev)).slice(0, M.length)) if (/^\d{1,4}$/.test(k) && +k < M.length) rev[+k] = zahl(s.rev[k], .001, 1e7, .001);
+  const zei = liste(s.zeichen, 4), code = liste(s.code, 3), z4 = v => Number.isInteger(v) && v >= 0 && v < 4;
+  const Z = {lv: K.lv, k: figs.length, steps: ganz(s.steps, 0, 999999, 0), zeit: zahl(s.zeit, 0, 1e6, 0), laeuft: ja(s.laeuft), won: ja(s.won), wonT: uhr(s.wonT),
+    schreck: ganz(s.schreck, 0, 9999, 0), rutsche: ganz(s.rutsche, 0, 9999, 0), bridge: ja(s.bridge), bridgeT: uhr(s.bridgeT), stone: K.stone ? ortP(s.stone) : null, holeFilled: ja(s.holeFilled),
+    barrier: ja(s.barrier), barrierT: uhr(s.barrierT), held: K.door ? wer01(s.held) : null, db: ja(s.db), dbT: uhr(s.dbT), rev, lanterns: liste(s.lanterns, 3).map(ortP).filter(Boolean),
+    key: K.key ? {x: K.key[0], y: K.key[1], by: by === "tor" ? "tor" : wer01(by)} : null, gate: ja(s.gate),
+    fels: K.fels.map((_, i) => { const g = obj(liste(s.fels, 9)[i]), d = {}; for (const j of [0, 1]) if (typeof obj(g.d)[j] === "number") d[j] = uhr(g.d[j]); return {weg: ja(g.weg), t: uhr(g.t), d}; }),
+    zeichen: zei.every(z4) && new Set(zei).size === 4 ? zei : [0, 1, 2, 3], code: code.every(z4) && new Set(code).size === 3 ? code : [0, 1, 2],
+    eing: ganz(s.eing, 0, 3, 0), falschT: uhr(s.falschT), runen: ja(s.runen), runenT: uhr(s.runenT), waermeT: uhr(s.waermeT)};
+  const eff = liste(roh.eff, 40).map(obj).filter(e => typeof e.k === "string" && Object.prototype.hasOwnProperty.call(EFF, e.k) && EFF[e.k].every(q => ort(e[q + "x"], e[q + "y"])))
+    .map(e => { const o = {k: e.k, t: uhr(e.t), d: zahl(e.d, .1, 3, 1)}; for (const q of EFF[e.k]) { o[q + "x"] = e[q + "x"]; o[q + "y"] = e[q + "y"]; } return o; });
+  const f = liste(roh.f, 2).map((o, i) => { o = obj(o); const [x, y] = ort(o.x, o.y) || K.starts[i];
+    return {x, y, prog: zahl(o.prog, 0, 1, 0), carry: ja(o.carry), halt: ja(o.halt), rutsch: uhr(o.rutsch), hop: uhr(o.hop), blink: uhr(o.blink), warnT: uhr(o.warnT),
+      p: liste(o.p, M.length).filter(q => Number.isInteger(q) && q >= 0 && q < M.length), s: ortP(o.s) || [x, y], a: ortP(o.a)}; });
+  return {st: Z, eff, f};
+}
+function bestLies() {             // Bestwerte aus dem Speicher (frühere Fassungen könnten dort Ungeprüftes abgelegt haben)
+  const o = obj(lager.lies("gipfel-best")), r = {};
+  for (const k of Object.keys(o).slice(0, 200)) { const q = obj(o[k]); r[k] = {s: ganz(q.s, 0, 3, 0), n: ganz(q.n, 0, 999999, 0), z: ganz(q.z, 0, 1e6, 0)}; }
+  return r;
+}
+
 /* ---------- Leitung 1: über den Pi (gleiche Adresse wie die Spielseite, Muster: Schach mit zwei Handys) ---------- */
 const piBasis = () => { const m = location.pathname.match(/^(.*?)\/(?:g|games)\/gipfeltreffen\//); return m ? m[1] + "/gipfelfern" : null; };
 const seite = () => location.origin + location.pathname.replace(/index\.html$/, "");
@@ -1254,28 +1301,29 @@ function wirtSenden(zwang) {
   netz.sig = s; netz.zuletzt = t; netz.n++; netz.L.senden(bild());
 }
 function wirtHoert(m) {
-  if (!netz || !m.sid || m.ph) return;
-  if (netz.partner !== m.sid) { netz.partner = m.sid; netz.q = 0; netz.dirty = true; }     // neuer oder neu geladener Gast: seine Zählung beginnt neu
+  m = obj(m); if (!netz || typeof m.sid !== "string" || !m.sid || m.ph) return;
+  const sid = m.sid.slice(0, 40);
+  if (netz.partner !== sid) { netz.partner = sid; netz.q = 0; netz.dirty = true; }     // neuer oder neu geladener Gast: seine Zählung beginnt neu
   const neu = !partnerDa(); netz.da = Date.now(); if (neu) lobbyMalen();
-  for (const b of (Array.isArray(m.bef) ? m.bef : [])) {
-    if (!b || typeof b.n !== "number" || b.n <= netz.q) continue; netz.q = b.n;
-    if (b.a === "figur" && netz.ph === "lobby" && CH.some(c => c.id === b.id) && b.id !== netz.lob.h) { netz.lob.g = b.id; lobbyMalen(); }
-    else if (b.a === "level" && netz.ph === "spiel" && st && st.won && LEVELS[b.lv]) fernStart(b.lv);
-    else if (["geh", "faeh", "stopp"].includes(b.a) && netz.ph === "spiel") fuehreAus({a: b.a, i: 1, x: b.x | 0, y: b.y | 0, ab: b.ab});        // der Gast führt nur seine Figur
+  for (const b of liste(m.bef, 20).map(obj)) {
+    if (!Number.isInteger(b.n) || b.n <= netz.q) continue; netz.q = b.n;
+    if (b.a === "figur" && netz.ph === "lobby" && figId(b.id) && b.id !== netz.lob.h) { netz.lob.g = b.id; lobbyMalen(); }
+    else if (b.a === "level" && netz.ph === "spiel" && st && st.won && levelNr(b.lv) !== null) fernStart(b.lv);
+    else if (["geh", "faeh", "stopp"].includes(b.a) && netz.ph === "spiel") fuehreAus({a: b.a, i: 1, x: b.x | 0, y: b.y | 0, ab: faehId(b.ab)});        // der Gast führt nur seine Figur
   }
   wirtSenden();
 }
 function gastSenden() { if (netz && netz.rolle === "gast") { netz.zuletzt = performance.now(); netz.L.senden({sid: netz.sid, bef: netz.bef}); } }
 function gastHoert(b) {
-  if (!netz || !b.ph || b.n <= netz.n && b.sid === netz.partner) return;
+  b = sauberBild(b); if (!netz || !b || b.n <= netz.n && b.sid === netz.partner) return;      // ab hier nur Geprüftes
   netz.partner = b.sid; netz.n = b.n; netz.da = Date.now(); if (b.sidG === undefined) netz.bef = netz.bef.filter(x => x.n > b.q || b.q > netz.befN);
   const war = netz.ph; netz.ph = b.ph; netz.lob = b.lob;
   if (b.ph === "lobby") { if (war === "spiel") { st = null; $("#spiel").hidden = true; $("#titel").hidden = false; } if (!netz.lob.g || netz.lob.g === netz.lob.h) { const frei = CH.find(c => c.id !== b.lob.h); if (!netz.bef.some(x => x.a === "figur")) netz.befehl({a: "figur", id: frei.id}); } lobbyMalen(); return; }
   if (b.d) {
-    const D = b.d, neu = !st || !K || war !== "spiel" || K.lv !== D.st.lv || figs.length !== D.ids.length || figs.some((f, i) => f.ch.id !== D.ids[i]) || D.now < now - 5;
-    if (neu) { baue(D.st.lv, D.ids); now = D.now; netz.evGesehen = netz.evGesehen < 0 ? (b.ev.length ? b.ev[b.ev.length - 1].n : 0) : netz.evGesehen; }
-    st = D.st; effekte = D.eff; const dt = D.now - now; now = Math.abs(dt) > .4 ? D.now : now + dt * .25;
-    D.f.forEach((o, i) => {
+    const D = b.d, neu = !st || !K || war !== "spiel" || K.lv !== D.lv || figs.length !== D.ids.length || figs.some((f, i) => f.ch.id !== D.ids[i]) || D.now < now - 5;
+    if (neu) { baue(D.lv, D.ids); now = D.now; netz.evGesehen = netz.evGesehen < 0 ? (b.ev.length ? b.ev[b.ev.length - 1].n : 0) : netz.evGesehen; }
+    const S = sauberStand(D.roh); st = S.st; effekte = S.eff; const dt = D.now - now; now = Math.abs(dt) > .4 ? D.now : now + dt * .25;
+    S.f.forEach((o, i) => {
       const f = figs[i], ax = f.fx + f.ox, ay = f.fy + f.oy; for (const k of FD) f[k] = o[k];
       f.path = o.p.map(q => [q % W, (q / W) | 0]); f.sicher = o.s; f.start = o.a; const z = f.path[0];
       f.fx = z ? f.x + (z[0] - f.x) * f.prog : f.x; f.fy = z ? f.y + (z[1] - f.y) * f.prog : f.y;
@@ -1436,8 +1484,9 @@ function anzeigen() {             // Kopfzeile, Ziel-Fahnen, Schlusskarte – au
   if (st.won && $("#ende").hidden && !kamZiel) endeZeigen();
 }
 function endeZeigen() {
+  st.steps = ganz(st.steps, 0, 999999, 0); st.zeit = zahl(st.zeit, 0, 1e6, 0); st.schreck = ganz(st.schreck, 0, 9999, 0); st.rutsche = ganz(st.rutsche, 0, 9999, 0);      // gleich in innerHTML: sicher Zahlen
   const k = st.k, parS = LV.par[k] || 999, parZ = 90 + 45 * k + (st.lv ? 60 : 0) + (netz ? 90 : 0), s1 = st.steps <= parS, s2 = st.zeit <= parZ, sterne = 1 + (s1 ? 1 : 0) + (s2 ? 1 : 0);
-  const best = lager.lies("gipfel-best") || {}, key = LV.id + "-" + k + (netz ? "-fern" : ""), alt = best[key], neu = !alt || sterne > alt.s || sterne === alt.s && st.steps < alt.n;
+  const best = bestLies(), key = LV.id + "-" + k + (netz ? "-fern" : ""), alt = best[key], neu = !alt || sterne > alt.s || sterne === alt.s && st.steps < alt.n;
   if (neu) { best[key] = {s: sterne, n: st.steps, z: Math.round(st.zeit)}; lager.schreib("gipfel-best", best); }
   $("#tipp").hidden = $("#bStill").hidden = true; const e = $("#ende"), nxt = LEVELS[st.lv + 1], pannen = st.schreck + st.rutsche; e.hidden = false;
   e.innerHTML = '<div class="karte"><h3>' + (nxt ? "Alle im Ziel! 🎉" : "Gipfel erreicht! ⛰️") + '</h3><div class="sterne">' + [0, 1, 2].map(i => '<i class="' + (i < sterne ? "an" : "") + '">★</i>').join("") +
@@ -1456,7 +1505,7 @@ let wahl = ["kletterin", "traeger"], wahlLv = 0, ids0 = wahl.slice();
 const PARTY = (location.pathname.match(/\/p\/([^/]+)\/g\//) || [])[1] || "";
 function info(s) { const i = $("#partyInfo"); i.hidden = !s; i.textContent = s || ""; }
 function levelMalen() {
-  const best = lager.lies("gipfel-best") || {};
+  const best = bestLies();
   for (const [box, akt, geht] of [["#levels", wahlLv, true], ["#fLevels", netz ? netz.lob.lv : 0, !!netz && netz.rolle === "wirt"]]) {
     const E = $(box); E.innerHTML = "";
     LEVELS.forEach((l, i) => {
@@ -1526,10 +1575,10 @@ async function raumZurueck() {
   if (a.rolle === "gast") { await raumBeitreten(a.code, a.token); return; }
   const art = await leitungsArt(); if (art !== a.art) { info(KEINNETZ); return; }
   if (art === "pi") { const x = await piFrage("POST", "beitreten", {code: a.code, token: a.token}); if (!x.j.ok) { lager.weg(FERN_K); info(PIFEHLER.weg); modusMalen(); return; } }
-  const L = art === "pi" ? piLeitung(a.code, a.token) : await raumLeitung(a.code), b = a.bild || {};
-  info(""); netzNeu("wirt", L, {lob: b.lob || {h: "kletterin", g: null, lv: 0}, n: (b.n || 0) + 1000, evN: ((b.ev || []).pop() || {n: 0}).n});
+  const L = art === "pi" ? piLeitung(a.code, a.token) : await raumLeitung(a.code), b = sauberBild(a.bild) || {};
+  info(""); netzNeu("wirt", L, {lob: b.lob && b.lob.h ? b.lob : {h: "kletterin", g: null, lv: 0}, n: (b.n || 0) + 1000, evN: ((b.ev || []).pop() || {n: 0}).n});
   if (b.ph === "spiel" && b.d) {      // mitten im Spiel neu geladen: Stand zurückholen
-    netz.ph = "spiel"; starte(b.d.ids, "fern", b.d.st.lv); st = b.d.st; now = b.d.now; b.d.f.forEach((o, i) => { const f = figs[i]; for (const k of FD) f[k] = o[k]; f.fx = f.x; f.fy = f.y; f.prog = 0; f.path = []; f.sicher = o.s; });
+    netz.ph = "spiel"; starte(b.d.ids, "fern", b.d.lv); const S = sauberStand(b.d.roh); st = S.st; now = b.d.now; S.f.forEach((o, i) => { const f = figs[i]; for (const k of FD) f[k] = o[k]; f.fx = f.x; f.fy = f.y; f.prog = 0; f.path = []; f.sicher = o.s; });
   }
   modusMalen();
 }
