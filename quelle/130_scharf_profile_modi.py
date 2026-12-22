@@ -12,9 +12,25 @@
 ARM = {"at": 0.0, "announced": True, "n": 0}   # n: how often the protection was switched (the demo start looks at it, 640)
 
 
+ARM_PAUSE_HOOKS = []   # fn() -> True: the protection pauses now (no alarms, no pushes) - e.g. «🎒 Folge mir» (639zzzzzzzzzzzzzzf); list instead of a wrapper
+
+
+def arm_paused():
+    """True while a later part pauses the protection (ARM_PAUSE_HOOKS); a fault in a hook never pauses it"""
+    for h_ in ARM_PAUSE_HOOKS:
+        try:
+            if h_():
+                return True
+        except Exception:
+            pass
+    return False
+
+
 def is_armed():
     if WALK["on"]:
         return False                                   # 2.98.13: walk test - no alarms, no pushes (415)
+    if arm_paused():
+        return False                                   # «🎒 Folge mir»: while the rover follows, no alarms (owner 21.12.2026)
     return bool(CFG["armed"]) and time.time() >= ARM["at"]
 
 

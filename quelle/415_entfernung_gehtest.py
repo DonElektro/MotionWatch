@@ -18,7 +18,8 @@
 # ----------------------------------------------------------------------------
 PERSON_H_M = 1.7                                  # a person (standing / walking), metres
 WALKTEST_S = 180                                  # the walk test ends by itself after 3 minutes
-ERK = {"tracks": {}, "best": None, "t": 0.0}
+ERK = {"tracks": {}, "best": None, "t": 0.0, "thermal": None}
+ERK_FRAME_HOOKS = []   # fn(persons, ai_boxes, pw, ph, t0) after erk_frame - list instead of a wrapper (639zzzzzzzzzzzzzzf «🎒 Folge mir»)
 WALK = {"on": False, "t0": 0.0, "until": 0.0, "by": "", "hits": [], "motion": [], "ref": None, "last": {}, "beep_t": 0.0,
         "n": 0, "seq": 0, "result": None, "loaded": False}
 
@@ -103,10 +104,18 @@ def erk_frame(persons, candidates, ai_boxes, pw, ph, t0, small):
         ERK["best"] = best; ERK["t"] = t0
     STATE["person_dist"] = sorted(out, key=lambda o: o["m"])[:6]
     walktest_feed(persons, candidates, pw, ph, t0, small)
+    ERK["small"] = small                                       # the picture of this frame (pw × ph) for the hooks («🎒 Folge mir»: clothes)
+    for h_ in ERK_FRAME_HOOKS:                                 # later parts: every picture with its persons (e.g. 🎒 Folge mir)
+        try:
+            h_(persons, ai_boxes, pw, ph, t0)
+        except Exception as e:
+            log_quiet("erk.hook", e)
 
 
-def erk_note_thermal(d, t0):
-    """a person found only in the thermal picture (232)"""
+def erk_note_thermal(d, t0, box=None):
+    """a person found only in the thermal picture (232); box = (x, y, w, h) 0..1 of the main picture (for «🎒 Folge mir» at night)"""
+    if box is not None:
+        ERK["thermal"] = (tuple(float(v) for v in box[:4]), float(d), t0)
     h_ = ERK["tracks"].setdefault("th", deque(maxlen=40)); h_.append((t0, d))
     o = {"id": "th", "m": dist_round(d), "trend": _trend(h_, t0), "src": "thermal"}
     if not ERK["best"] or t0 - ERK["t"] > 1.0 or ERK["best"].get("src") == "thermal":

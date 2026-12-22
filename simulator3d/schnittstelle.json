@@ -73,6 +73,7 @@
     "real_look": "Aussehen der echten Bilder -> realism.gd",
     "det": "was MoveEye erkennt -> Testlauf, Spiele",
     "drive": "Mover-Ketten -> Simulator Rover",
+    "follow": "«🎒 Folge mir» (639zzzzzzzzzzzzzzf fm_sim_state): on, vehicle (mover | quad), v m/s, w rad/s (+ = rechts), st, full (Hoechsttempo von Folge mir m/s = Tempo bei vollen Ketten, solange es faehrt: mover_folge.gd tempo()) -> mover_folge.gd folgen(): Quad gewaehlt = der Mover steht; Quad angemeldet (main.quad_hook) = er faehrt",
     "zones": "Zonen -> Simulator Zwilling",
     "waypoints": "Patrouille-Punkte -> Simulator Zwilling",
     "ups_mah": "Akku-Groesse einer Zelle (Einstellung ups_mah) -> power.gd: Kapazitaet nur lesbar «von MoveEye» (nur bei ups_model ina)",
