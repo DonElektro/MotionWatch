@@ -16,7 +16,7 @@ Die wichtigsten Wege durchs Programm, Schritt für Schritt. Hinter jedem Namen d
 
 1. Befehlszeile; Signieren und Selbsttest steigen hier schon aus – `make_manifest` (390), `self_test` (390 → **557**)
 2. Datenordner, Start-Wächter (die Webseite muss kommen) – `set_data_dir` (010), `start_watchdog_arm` (140)
-3. Einstellungsdatei vorbereiten und laden (Umzüge alter Schlüssel: zuerst Teil 040, dann die Liste der späteren Teile statt Hüllen) – `prepare_settings_file` (010 → **639zzzzzzzu**), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `_settings_migrations` (040), `CFG_MIGRATIONS` (040 (16 Einträge aus 16 Teilen, Liste unten))
+3. Einstellungsdatei vorbereiten und laden (Umzüge alter Schlüssel: zuerst Teil 040, dann die Liste der späteren Teile statt Hüllen) – `prepare_settings_file` (010 → **639zzzzzzzu**), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `_settings_migrations` (040), `CFG_MIGRATIONS` (040 (17 Einträge aus 17 Teilen, Liste unten))
 4. erste Hintergrund-Threads: Uhr, Postausgang, Wächter – `clock_guard_loop` (140), `outbox_loop` (060), `guard_watch_loop` (140)
 5. nur eine MoveEye aufs Mal – `instance_lock` (140), `instance_takeover` (140)
 6. nach einem Update: zurück, wenn die neue Version abstürzt; Zusatzdaten (ZIP) da oder nachladen – `start_guard` (390), `zusatz_start` (397), `run_guard_start` (390 → **578**)
@@ -68,7 +68,7 @@ Schema-basiert: Standardwerte, Listen der Schalter / Regler / Texte, Abschnitte.
 3. Auswahl einer Text-Einstellung (enum): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, sonst Teil 030), danach die Filter – `text_choice_pairs` (030), `TEXT_CHOICE_HOOKS` (030 (20 Einträge aus 20 Teilen, Liste unten)), `TEXT_CHOICE_FILTERS` (030 (2 Einträge aus 2 Teilen, Liste unten))
 4. Schema fürs Web (Menü, Gruppen) und gültige Werte – `web_schema` (540 → 639c → **639zzzzzzzzz**), `web_specs` (540)
 5. ändern übers Web (`/api/set`) und Import – `set_cfg` (540 → **639zzp**), `apply_settings` (040)
-6. speichern und laden (Umzüge alter Einstellungen über `CFG_MIGRATIONS`); nur der Administrator / gesperrt – `save_settings` (040 → **639zb**), `save_settings_now` (040), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `CFG_MIGRATIONS` (040 (16 Einträge aus 16 Teilen, Liste unten)), `USER_SETTINGS_DENY` (040), `LOCK_DENY_KEYS` (390)
+6. speichern und laden (Umzüge alter Einstellungen über `CFG_MIGRATIONS`); nur der Administrator / gesperrt – `save_settings` (040 → **639zb**), `save_settings_now` (040), `load_settings` (040 → 557 → 639zb → **639zzzzzzzu**), `CFG_MIGRATIONS` (040 (17 Einträge aus 17 Teilen, Liste unten)), `USER_SETTINGS_DENY` (040), `LOCK_DENY_KEYS` (390)
 7. im Fenster – `App._build_section` (570 → 571a → 573 → 578 → 587 → 588 → 599b → 599c → 639c → 639d → 639zw → 639zz → 639zzp → 639zzzn → 639zzzo → 639zzzt → 639zzzw → 639zzzz → 639zzzzy → 639zzzzz_akku_luecken → 639zzzzz_schlaf_wecken → 639zzzzzg → 639zzzzzx → 639zzzzzzzl → 639zzzzzzzt_entwickler_kopie → 639zzzzzzzt_pi_claude → 639zzzzzzzt_tailscale_zert → 639zzzzzzzu → 639zzzzzzzzv → 639zzzzzzzzx → 639zzzzzzzzzz → 639zzzzzzzzzzs_flipper → 639zzzzzzzzzzu → **639zzzzzzzzzzzp**)
 
 ### Selbsttest
@@ -405,7 +405,7 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `CC_TK_MORE_HOOKS` (639zzzzk_claude_chat, 1 Einträge): 639zzzzk_claude_zzzzzzzzz_wissen `(lambda: '🌐 ' + tr('Open claude.ai'), lambda: __import__('webbrowser').open(CCK_URL))`
 - `CC_TOOL_HOOKS` (639zzzzk_claude_werkzeuge, 1 Einträge): 639zzzzk_claude_zzzzzzzzzz_nachschlagen `CKN_HOOK`
 - `CC_VIEW_HOOKS` (639zzzzk_claude_werkzeuge, 2 Einträge): 639zzzzk_claude_zzzzzzzzz_wissen `_cck_view_hook` → 639zzzzk_claude_zzzzzzzzzz_nachschlagen `_ckn_view_hook`
-- `CFG_MIGRATIONS` (040, 16 Einträge): 042 `_um_042` → 579a `_um_579a` → 599c `_um_599c` → 620 `_um_620_v2only` → 639q `_um_639q` → 639r `_um_639r` → 639zh `_um_639zh` → 639zzb `_um_639zzb` → 639zzzi_favoriten `_um_639zzzi` → 639zzzz `_um_639zzzz` → 639zzzzc `bild_key_migrate` → 639zzzzu `_um_639zzzzu` → 639zzzzzzzzl `_um_639zzzzzzzzl` → 639zzzzzzzzzzv `_um_639zzzzzzzzzzv` → 639zzzzzzzzzzzp `_um_639zzzzzzzzzzzp` → 639zzzzzzzzzzzzzn `_um_ipcam_wipe`
+- `CFG_MIGRATIONS` (040, 17 Einträge): 042 `_um_042` → 579a `_um_579a` → 599c `_um_599c` → 620 `_um_620_v2only` → 639q `_um_639q` → 639r `_um_639r` → 639zh `_um_639zh` → 639zzb `_um_639zzb` → 639zzzi_favoriten `_um_639zzzi` → 639zzzz `_um_639zzzz` → 639zzzzc `bild_key_migrate` → 639zzzzu `_um_639zzzzu` → 639zzzzzzzzl `_um_639zzzzzzzzl` → 639zzzzzzzzzzv `_um_639zzzzzzzzzzv` → 639zzzzzzzzzzzp `_um_639zzzzzzzzzzzp` → 639zzzzzzzzzzzzzh `_um_sim_linien` → 639zzzzzzzzzzzzzn `_um_ipcam_wipe`
 - `ERK_FRAME_HOOKS` (415, 1 Einträge): 639zzzzzzzzzzzzzzf `_fm_frame`
 - `KOPF_BLOCK_HOOKS` (162, 1 Einträge): 639zzzzzzzzzzzzzzf `fm_active`
 - `KOPF_CLAIM_HOOKS` (162, 1 Einträge): 639zzzzzzzzzzzzzzf `lambda: 'follow' if FM['on'] else ''`
@@ -435,7 +435,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2053 Zeilen
+### `000_kopf_aenderungen.py` · 2055 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -713,11 +713,11 @@ Schutz (Schutz-Stufe, Assistent, Diebstahlschutz, Ampel, Abwesenheit, Eskalation
 - Themen (CI): programm, web
 - Tests: `werkzeuge/neu_in_test.py`
 
-### `138_makeover_design.py` · 55 Zeilen
+### `138_makeover_design.py` · 61 Zeilen
 Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole.
 - Einstieg (Kopf): ev_icon(), makeover_head()
 - Funktionen: `ev_icon`, `makeover_head`
-- nutzt: 139_makeover_simzentrale (simhub_head)
+- nutzt: 139_makeover_simzentrale (simhub_head); 639zzzzzzzzzzzzzh_sim_wahl (sim_bar_state)
 - genutzt von: 4 Teilen
 - Themen (CI): programm, web
 
@@ -878,16 +878,17 @@ KI-Modell laden und herunterladen.
 - genutzt von: 9 Teilen
 - Themen (CI): erkennung, programm
 
-### `180_ki_tierarten_helfer_tunnel.py` · 1067 Zeilen
+### `180_ki_tierarten_helfer_tunnel.py` · 1291 Zeilen
 Tierarten, Alarm-Rückblick, KI-Rechenhilfe, KI-Prüfung, Tunnel, AIDetector.
-- Einstieg (Kopf): AIDetector (detect), species_for(), tunnel_start(), helper_server_start()
-- Funktionen: `species_dir`, `species_models`, `species_load`, `species_classify`, `species_update`, `species_for`, `species_install`, `_atr_file`, `alarm_tracks_load`, `_atr_save`, `alarm_track_sample`, `alarm_track_begin`, `alarm_tracks_list`, `helper_target`, `helper_ready`, `_helper_post`, `helper_detect`, `helper_tick`, `helper_state`, `_iou`, `_dset_detect`, `dset_run`, `dset_zip`, `dset_state`, `tunnel_code`, `tunnel_active`, `_tun_pipe`, `_tun_take`, `_tun_instance_ok`, `tunnel_flush`, `tunnel_start`, `_tun_reclaim`, `tunnel_state`, `_tun_direct_port`, `_helper_own_key`, `_helper_net`, `helper_model_name`, `helper_run`, `helper_server_start`
+- Einstieg (Kopf): AIDetector (detect), species_for(), tunnel_start(), TUNS / tunnel_line() (zwei Linien), sim_switch() (einzige Stelle, die den Simulator wechselt), sim_key(), helper_server_start()
+- Entscheide (Kopf): zwei Simulator-Linien mit eigenem Code, nur eine benutzt, MoveEye wechselt nie von selbst (Besitzer 22.12.2026)
+- Funktionen: `species_dir`, `species_models`, `species_load`, `species_classify`, `species_update`, `species_for`, `species_install`, `_atr_file`, `alarm_tracks_load`, `_atr_save`, `alarm_track_sample`, `alarm_track_begin`, `alarm_tracks_list`, `helper_target`, `helper_ready`, `_helper_post`, `helper_detect`, `helper_tick`, `helper_state`, `_iou`, `_dset_detect`, `dset_run`, `dset_zip`, `dset_state`, `_tun_new`, `_tun_key`, `tunnel_code`, `tunnel_new_code`, `tunnel_line`, `tunnel_active`, `sim_key`, `_sim_token`, `_tun_shut`, `_sim_forget`, `sim_switch`, `sim_key_watch`, `_tun_pipe`, `_tun_dead`, `_tun_sweep`, `_tun_take`, `tunnel_info`, `_tun_inst_t`, `_tun_admit`, `_tun_reset`, `_tun_drop`, `tunnel_flush`, `_tun_hello`, `tunnel_start`, `_tun_reclaim`, `tunnel_state`, `tunnel_hide_codes`, `_tun_direct_port`, `_helper_own_key`, `_helper_net`, `helper_model_name`, `helper_run`, `helper_server_start`
 - Klassen: `AIDetector` (3 Methoden)
 - wird überschrieben von: `AIDetector.detect` → 639zz, 639zzz; `AIDetector.infer` → 639zw; `helper_server_start` → 639zzzzzzzu; `species_update` → 552; `tunnel_start` → 639zzzzzzzu
-- nutzt: 195_ki_eigenes_modell (own_ai_detect, own_ai_load, own_ai_name, own_ai_paths …); 290_simulator_verbindung (_sim_get, servo_half, sim_base, sim_eco_now); 170_ki_personen (_short_net_err, ai_model_download, ai_model_paths); 418z_ki_zoom_weit (ai_unscale, ai_view, ai_zoom_run); 639zzzzzzzzzzzzzh_sim_wahl (sim_pick_active, sim_pick_route); 105_akku_sparen (batt_save_ai_k); 190_relais_wetter_tracker (iou); 210_demo (demo_ai) · +2 Teile
-- genutzt von: 22 Teilen
+- nutzt: 639zzzzzzzzzzzzzh_sim_wahl (sim_chosen, sim_gone_info, sim_gone_tick, sim_line_up …); 195_ki_eigenes_modell (own_ai_detect, own_ai_load, own_ai_name, own_ai_paths …); 290_simulator_verbindung (_sim_get, servo_half, sim_base, sim_eco_now); 170_ki_personen (_short_net_err, ai_model_download, ai_model_paths); 418z_ki_zoom_weit (ai_unscale, ai_view, ai_zoom_run); 105_akku_sparen (batt_save_ai_k); 190_relais_wetter_tracker (iou); 210_demo (demo_ai) · +2 Teile
+- genutzt von: 23 Teilen
 - Themen (CI): alle (Kern)
-- Tests: Selbsttest `kopf_selftest` (583), `servo_typ_selftest` (639zzzzzzzzzzv)
+- Tests: `werkzeuge/sim_linien_test.py` · Selbsttest `kopf_selftest` (583), `servo_typ_selftest` (639zzzzzzzzzzv)
 
 ### `190_relais_wetter_tracker.py` · 524 Zeilen
 Relais, Wetter-Analyse, Auto-Tuner, Tracker.
@@ -937,13 +938,13 @@ Video-Quellen (USB, Pi-Kamera, Netz).
 - genutzt von: 19 Teilen
 - Themen (CI): erkennung, programm
 
-### `210_demo.py` · 304 Zeilen
+### `210_demo.py` · 322 Zeilen
 Demo-Modus.
 - Einstieg (Kopf): open_source(), scan_sources(), source_add()
 - Funktionen: `demo_ai`, `open_source`, `_main_opening`, `_pi_open`, `_v4l_name`, `_is_pi`, `scan_sources`, `list_sources`, `source_info`, `source_select`, `source_add`, `source_remove`
-- Klassen: `DemoSource` (6 Methoden)
+- Klassen: `DemoSource` (6 Methoden), `SimCamSource` (3 Methoden)
 - wird überschrieben von: `DemoSource.__init__` → 639zzzzw_host_demo; `DemoSource.read` → 639zzzl; `DemoSource.set_fps` → 639zzzzw_host_demo; `open_source` → 591, 639zzzzw_host_demo … (4 Teile, zuletzt 639zzzzzzzu); `scan_sources` → 639zzi
-- nutzt: 200_erkennung_videoquellen (PiCamSource, _open_url, _open_usb, _pi_cams …); 440_zusatzkameras (cam_main_sensors, cam_sensor, cams_apply, cams_dedupe …); 290_simulator_verbindung (SimThermalSource, sim_base, sim_cam_fps, sim_eco_now); 080_waermebild_modul (SenxorSource); 639zzzzw_host_demo (host_sim_source); 639zzzzzzzzzzzzzn_netzkamera_loeschen (ip_cam_forget)
+- nutzt: 200_erkennung_videoquellen (PiCamSource, _open_url, _open_usb, _pi_cams …); 440_zusatzkameras (cam_main_sensors, cam_sensor, cams_apply, cams_dedupe …); 290_simulator_verbindung (SimThermalSource, sim_base, sim_cam_fps, sim_eco_now); 080_waermebild_modul (SenxorSource); 180_ki_tierarten_helfer_tunnel (_sim_token); 639zzzzw_host_demo (host_sim_source); 639zzzzzzzzzzzzzn_netzkamera_loeschen (ip_cam_forget)
 - genutzt von: 20 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/host_demo_test.py`
@@ -1073,14 +1074,14 @@ die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.
 - nutzt: 290_simulator_verbindung (sim_state)
 - Themen (CI): blinki, programm, simulator, web
 
-### `300_werkzeuge_simulator3d.py` · 1281 Zeilen
+### `300_werkzeuge_simulator3d.py` · 1290 Zeilen
 Werkzeuge, 3D-Simulator für Windows und den Pi, Simulator-Suche.
 - Einstieg (Kopf): sim_manifest_take(), sim_vkey(), sim3d_path(), sim3d_ready()
 - Entscheide (Kopf): Simulator für den Pi (03.11.2026); Pakete als Release-Anhang statt im Repository (12.11.2026); Web-Simulator (14.11.2026)
 - Funktionen: `oui_vendor`, `_arp_table`, `net_scan`, `net_known_set`, `presence_update`, `wifi_survey`, `speed_test`, `security_check`, `tracker_scan`, `focus_value`, `servo_test`, `sd_test`, `_scrub_text`, `diag_zip`, `power_calc`, `tools_state`, `_has_bleak`, `tools_cfg`, `sim_latest_check`, `sim_vkey`, `sim_vlegacy`, `sim_auto_update_check`, `sim_versions`, `sim_anhang_url`, `_sim_entry_ok`, `sim_manifest_verify`, `sim_manifest_take`, `sim_manifest_load`, `sim_manifest_refresh`, `sim3d_path`, `sim3d_ready`, `sim3d_fetch`, `sim3d_wait_page`, `_host_clean`, `sim_host`, `_local_ipv4`, `sim_scan`, `sim_stats`, `sim_found`, `sim_autostart_tick`, `sim_auto_adopt`
 - Klassen: `ToolsWatch` (2 Methoden), `SimDiscovery` (3 Methoden)
 - wird überschrieben von: `diag_zip` → 639zb; `security_check` → 639zzzzw_host_demo; `sim_stats` → 558
-- nutzt: 390_protokoll_bedienermodus (_upd_error, _upd_request, toolmode_state); 150_zweites_wlan_tv_netzcheck (dual_state, presence_eval); 290_simulator_verbindung (project_info, sim_base); 340_spiele_seiten (sim_set, sim_status); 040_speichern_passwort (web_pw_active); 072_servo_planer (servo_wait); 110_netz_wlan (_run); 120_eigenes_wlan_uhr_ort (health_check) · +7 Teile
+- nutzt: 639zzzzzzzzzzzzzh_sim_wahl (_sim_reopen, sim_chosen, sim_moved, sim_pick_active …); 390_protokoll_bedienermodus (_upd_error, _upd_request, toolmode_state); 150_zweites_wlan_tv_netzcheck (dual_state, presence_eval); 290_simulator_verbindung (project_info, sim_base); 340_spiele_seiten (sim_set, sim_status); 040_speichern_passwort (web_pw_active); 072_servo_planer (servo_wait); 110_netz_wlan (_run) · +7 Teile
 - genutzt von: 23 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/homepage_test.py`, `werkzeuge/sim_anhang_test.py`, `werkzeuge/versionen_spuren_test.py` · Selbsttest `sim_manifest_selftest` (545)
@@ -1161,8 +1162,8 @@ Extras: Seiten der Spielecke und des Spieleabends.
 - Einstieg (Kopf): games_list(), sim_status(), sim_set()
 - Funktionen: `games_server_start`, `page_exit_inject`, `games_inject_back`, `games_url`, `_game_icon`, `spiele_page`, `games_list`, `games_installed_version`, `games_install`, `games_file`, `_simgame_fetch`, `sim_game`, `sim_picture_ok`, `sim_live`, `sim_status`, `simprof_keys`, `_simprof_file`, `_simprof_save`, `_simprof_load`, `simprof_on`, `simprof_off`, `simprof_ignore`, `simprof_answer`, `simprof_state`, `sim_set`
 - wird überschrieben von: `_game_icon` → 639zzh; `games_file` → 639zzg, 639zzn, 639zzv; `games_install` → 639zzzzw_host_demo; `games_list` → 639zzg, 639zzn; `sim_status` → 558, 639p, 639zb
-- nutzt: 300_werkzeuge_simulator3d (sim3d_ready, sim_found, sim_stats, sim_versions); 320_spielecke (games_dir, party_on); 440_zusatzkameras (cams_apply, cams_dedupe); 130_scharf_profile_modi (disarm); 180_ki_tierarten_helfer_tunnel (tunnel_active); 290_simulator_verbindung (sim_base); 330_usb_geraete (lan_guest_ip); 341_schliessen_ansicht (way_home) · +2 Teile
-- genutzt von: 21 Teilen
+- nutzt: 300_werkzeuge_simulator3d (sim3d_ready, sim_found, sim_stats, sim_versions); 320_spielecke (games_dir, party_on); 440_zusatzkameras (cams_apply, cams_dedupe); 639zzzzzzzzzzzzzh_sim_wahl (sim_pick_info, sim_title); 130_scharf_profile_modi (disarm); 180_ki_tierarten_helfer_tunnel (tunnel_active); 290_simulator_verbindung (sim_base); 330_usb_geraete (lan_guest_ip) · +2 Teile
+- genutzt von: 22 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sim_kamera_zurueck_test.py`, `werkzeuge/spiele_test.py`
 
@@ -1187,13 +1188,13 @@ Spiel «Mensch gegen KI» (zwei Runden im 3D-Simulator, Ergebnis) und «Online �
 - Themen (CI): programm, spiele
 - Tests: `werkzeuge/zusatzdaten_test.py`
 
-### `350_simulator_link.py` · 173 Zeilen
+### `350_simulator_link.py` · 180 Zeilen
 Verbindung zum Simulator (Schleife).
 - Einstieg (Kopf): follow_set(), SimLink (ruft SIM_REPLY_HOOKS aus 290)
 - Funktionen: `follow_set`
 - Klassen: `SimLink` (4 Methoden)
 - wird überschrieben von: `SimLink.tick` → 639zzzzw_host_demo
-- nutzt: 290_simulator_verbindung (_sim_get, sim_base, sim_cam_fps, sim_eco_now …); 280_sms_sensoren_sturm_gps_solar (sens_clean, sens_event, sens_seen); 070_hardware_servos_licht (_mover_pose, light_set); 315_referenz_scan (refscan_start, refscan_stop); 635a_spieltest (spieltest_feed, spieltest_set); 020_einstellungen (move_camera); 030_zonen_anwesenheit_zeitplaene (sched_user_changed); 143_makeover_lernen (fa_game_box) · +13 Teile
+- nutzt: 290_simulator_verbindung (_sim_get, sim_base, sim_cam_fps, sim_eco_now …); 180_ki_tierarten_helfer_tunnel (_sim_forget, _sim_token, sim_key_watch, tunnel_flush); 280_sms_sensoren_sturm_gps_solar (sens_clean, sens_event, sens_seen); 070_hardware_servos_licht (_mover_pose, light_set); 315_referenz_scan (refscan_start, refscan_stop); 635a_spieltest (spieltest_feed, spieltest_set); 020_einstellungen (move_camera); 030_zonen_anwesenheit_zeitplaene (sched_user_changed) · +14 Teile
 - genutzt von: 9 Teilen
 - Themen (CI): programm, simulator
 
@@ -1242,14 +1243,14 @@ Updates.
 - Themen (CI): pidienst, programm, update
 - Tests: `werkzeuge/demo_start_test.py`
 
-### `390_protokoll_bedienermodus.py` · 1535 Zeilen
+### `390_protokoll_bedienermodus.py` · 1537 Zeilen
 Protokoll, Bedienermodus, Pause, Update-Wächter.
 - Einstieg (Kopf): update_check(), update_install(), update_restart(), start_guard(), self_test(), make_manifest(), UpdateWatcher
 - Entscheide (Kopf): Veröffentlichtes nie neu bauen (Besitzer 07.12.2026); Update-Grösse bis 32 MiB ab 3.0.0 (UPD_MAX_BYTES)
 - Funktionen: `log_dir`, `log_rotate`, `log_purge`, `log_archive`, `log_lines`, `status_line`, `preload_events`, `_pin_hash`, `lock_pin_ok`, `lock_snapshot`, `lock_restore`, `lock_info`, `lock_set`, `lock_allows`, `_upd_request`, `_upd_error`, `update_check`, `_verify_program`, `update_wait_reason`, `update_install`, `_close_fds_on_exec`, `_base_args`, `toolmode_on`, `toolmode_set`, `toolmode_state`, `rest_tick`, `pause_program`, `run_paused`, `_guard_file`, `_run_file`, `_run_write`, `run_guard_start`, `start_guard`, `update_restart`, `_selftest_data_dir`, `self_test`, `sim_manifest_check`, `make_manifest`, `manifest_refusals`, `sim_manifest_block`
 - Klassen: `LogKeeper` (2 Methoden), `_SafeRedirect` (1 Methoden), `UpdateWatcher` (5 Methoden)
 - wird überschrieben von: `rest_tick` → 639zzzzzzzzx, 639zzzzzzzzzzs_flipper; `run_guard_start` → 578; `self_test` → 557; `update_install` → 639u; `update_wait_reason` → 639zzzzzzzt_pi_claude
-- nutzt: 380_updates (_ed25519_impl, _installable, _restart_mark, _sig_msg …); 040_speichern_passwort (apply_settings, pw_check, save_settings_now, settings_data …); 050_meldungen_push (_b64u, _webpush_encrypt, webpush_supported); 140_autostart (beat, sd_notify, start_pointer_set); 180_ki_tierarten_helfer_tunnel (_tun_pipe, _tun_take, tunnel_flush); 300_werkzeuge_simulator3d (sim_anhang_url, sim_manifest_take, sim_manifest_verify); 397_zusatzdaten_nachladen (_zd_name_of, update_pick, zusatz_mitholen); 110_netz_wlan (qr_png, wifi_qr_text) · +11 Teile
+- nutzt: 380_updates (_ed25519_impl, _installable, _restart_mark, _sig_msg …); 040_speichern_passwort (apply_settings, pw_check, save_settings_now, settings_data …); 180_ki_tierarten_helfer_tunnel (_tun_pipe, _tun_take, tunnel_flush, tunnel_line); 050_meldungen_push (_b64u, _webpush_encrypt, webpush_supported); 140_autostart (beat, sd_notify, start_pointer_set); 300_werkzeuge_simulator3d (sim_anhang_url, sim_manifest_take, sim_manifest_verify); 397_zusatzdaten_nachladen (_zd_name_of, update_pick, zusatz_mitholen); 110_netz_wlan (qr_png, wifi_qr_text) · +11 Teile
 - genutzt von: 42 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/pi_claude_test.py`, `werkzeuge/uebergabe_test.py`
@@ -1444,7 +1445,7 @@ Web: Seite Werkzeuge.
 - Entscheide (Kopf): eine Stelle pro Einstellung, hier nur «→ …» (Besitzer 06.12.2026, Menü-Umbau); ein Werkzeug öffnet in der Hülle MWFX.level (Besitzer 09.12.2026, «alle Untermenüs wie Radio»)
 - Themen (CI): programm, web
 
-### `470_web_simulatorseite.py` · 1634 Zeilen
+### `470_web_simulatorseite.py` · 1632 Zeilen
 Web: Seite Simulator.
 - Einstieg (Kopf): SIM_PAGE, NAV_ITEMS / NAV_SUB / NAV_OF, nav_html(), PWA_HEAD, ui_seed_script(), SIMMAP_JS
 - Entscheide (Kopf): keine eigene Klapp-Ebene für eine oder zwei Einstellungen (Besitzer, 3.88)
@@ -1535,7 +1536,7 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 2 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 5011 Zeilen
+### `530_web_hauptseite.py` · 5020 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady), Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1) 5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs- bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator- Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll (wichtig)» (Protokoll bleibt unter Verlauf › Log), Chip «⛺ Camping / Schutz», Live «⚙ Einstellungen» unter dem Stick (#set-foot); «◫ Ansicht der Live-Seite …» bleibt; «Schnell» nur mit Inhalt
@@ -1680,7 +1681,7 @@ Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, 
 - Entscheide (Kopf): Sim-Kompakt (Wunsch Besitzer 30.10.2026); Bild im Bild, Variante C des Besitzers (2.98.53)
 - Themen (CI): programm, simulator, web
 
-### `550_web_server.py` · 3425 Zeilen
+### `550_web_server.py` · 3433 Zeilen
 Web: der Server (alle Adressen).
 - Einstieg (Kopf): WebStream.start() (alle Adressen), ROUTE_HOOKS (spätere Teile hängen ihre Routen ein), web_serve(), web_make_server()
 - Entscheide (Kopf): Web-Wächter (Besitzer 01.12.2026, «zwei- bis dreimal nicht erreichbar»); Routen über die Liste ROUTE_HOOKS statt Hüllen (Phase 2, P8a)
@@ -1688,7 +1689,7 @@ Web: der Server (alle Adressen).
 - Klassen: `WebStream` (5 Methoden)
 - Routen: `/api/seclogin`, `/api/trusted (POST)`, `/api/species (POST)`, `/api/sim (POST)`, `/api/qs (POST)`, `/api/simtest (POST)`, `/p/<key>/`, `/p/<key>/join (POST)`, `/p/<key>/s`, `/p/<key>/a (POST)`, `/p/<key>/g/<game>/`, `/p/<key>/g/<game>/<path:fn>`, `/api/usb`, `/api/dataset.zip`, `/almanach`, `/almanach/`, `/api/refscan (POST)`, `/refscan`, `/refscan/file/<path:fp>`, `/api/helper (POST)`, `/info`, `/info/`, `/info/ask (POST)`, `/api/info (POST)`, `/nt/`, `/nt/walk/`, `/nt/walk/points`, `/nt/walk/point (POST)`, `/nt/ping`, `/nt/down`, `/nt/up (POST)`, `/nt/report (POST)`, `/api/nettest (POST)`, `/tv/<key>/`, `/tv/<key>/data`, `/tv/<key>/view.jpg`, `/api/tv (POST)`, `/spiele`, `/spiele/`, `/spiele/g/<game>/` … (+186)
 - wird überschrieben von: `WebStream._serve` → 639zzzzw_host_demo
-- nutzt: 300_werkzeuge_simulator3d (diag_zip, focus_value, net_known_set, net_scan …); 180_ki_tierarten_helfer_tunnel (alarm_tracks_list, alarm_tracks_load, dset_run, dset_state …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 340_spiele_seiten (games_file, games_inject_back, games_install, games_installed_version …); 150_zweites_wlan_tv_netzcheck (dual_roles, dual_set, nettest_open, nettest_report …); 430_pdf_bericht (_cache_path, fa_apply, fa_suggestions, list_recordings …); 040_speichern_passwort (_trust_hash, import_settings, save_settings_now, settings_data …); 090_system_fern_sichtungen (diary_action, diary_dir, diary_items, diary_thumb …) · +81 Teile
+- nutzt: 180_ki_tierarten_helfer_tunnel (_tun_drop, alarm_tracks_list, alarm_tracks_load, dset_run …); 300_werkzeuge_simulator3d (diag_zip, focus_value, net_known_set, net_scan …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 340_spiele_seiten (games_file, games_inject_back, games_install, games_installed_version …); 150_zweites_wlan_tv_netzcheck (dual_roles, dual_set, nettest_open, nettest_report …); 430_pdf_bericht (_cache_path, fa_apply, fa_suggestions, list_recordings …); 040_speichern_passwort (_trust_hash, import_settings, save_settings_now, settings_data …); 090_system_fern_sichtungen (diary_action, diary_dir, diary_items, diary_thumb …) · +81 Teile
 - genutzt von: 4 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/routen_gleich_test.py`
@@ -1819,7 +1820,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 331 Teilen
+- genutzt von: 332 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -1864,7 +1865,7 @@ die Übungen «Akku leer» und «WLAN / Internet weg» (141) spielen mit den Wer
 - Einstieg (Kopf): _HX_parc (hx_register), Anleitung in HELP_PAGE
 - Themen (CI): erkennung, programm, web
 
-### `570_fenster.py` · 3932 Zeilen
+### `570_fenster.py` · 3933 Zeilen
 Fenster auf dem Pi / PC (Tkinter).
 - Einstieg (Kopf): App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme(), TK_HIDE_IF / TK_REBUILD_KEYS / tk_hidden_by() (Zeilen nur bei Bedarf, 4.89.0)
 - Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026): Abzeichen erst nach 10 s weg (CHIP_HOLD_S, _sb / _flow), grauer Schnellschalter sagt beim Antippen warum (_qs_why, QS_WHY) – wörtlich in 639zzzzzzzzzzzzzg ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t) 5.1.0 (Besitzer 16.12.2026, Codewort): Chip «📜 Ereignisprotokoll» und side_open weg; das alte ☰-Menü _view_menu bleibt vorerst (enthält «Symbole» – leiste_test.py verlangt es; Rückfrage an den Besitzer) 5.18.0 (Auftrag Besitzer 21.12.2026): Listen THEME_HOOKS / TK_STYLE_HOOKS / TK_ENUM_HOOKS, tk_apple(); 🎓 / 🔍 rund (_rbtn); Apple-Zweige in Toggle, Seg, _panel, _card, _paint_tabs (Klassisch unverändert) – Stil «Apple» in 639zzzzzzzzzzzzzy 5.18.0: _news nutzte die Farbe C["fg"], die es nicht gibt – das Fenster «Neu in dieser Version» erschien nie (jetzt C["txt"])
@@ -2061,7 +2062,7 @@ Fenster: Guide 2 – Einrichtung schnell / ausgiebig, Rundgang pro Reiter (Rahme
 - nutzt: 586_guide2 (factory_backups, factory_check, factory_reset, factory_word …); 040_speichern_passwort (web_pw_active, web_pw_set, web_ui_update); 415_entfernung_gehtest (walktest_start, walktest_state, walktest_stop); 589_blinki (blinki_tk_image, blinki_tk_label, blinki_tk_say); 250_klatschen_bluetooth_ton (sound_play, sound_stop); 020_einstellungen (move_camera); 030_zonen_anwesenheit_zeitplaene (set_text); 070_hardware_servos_licht (light_set) · +5 Teile
 - Themen (CI): fenster, programm, web
 
-### `586_guide2.py` · 597 Zeilen
+### `586_guide2.py` · 598 Zeilen
 Guide 2 – ein System für Einrichtung (schnell / ausgiebig), Rundgänge, Einfach/Experte pro Seite, Tipps & Tricks, «?» bei Einstellungen, Tipp des Tages und «Auf Werkseinstellungen zurücksetzen».
 - Einstieg (Kopf): g2_routes() (/g2/ui.js, /api/g2, /api/factory), g2_state(), g2_action(), page_simple(), SET_HELP, factory_reset()
 - Entscheide (Kopf): ein System für Einrichtung, Rundgänge und Tipps (Wunsch Besitzer 29.10.2026, Konzept-Check); Tipps-Karten ausblendbar (Besitzer 07.12.2026)
@@ -2083,7 +2084,7 @@ QR-Codes überall, wo ein Link fürs Handy steht (Web und Fenster), «QR-Galerie
 - überschreibt: `App._build_section` (578)
 - wird überschrieben von: `App._build_section` → 588, 599b … (29 Teile, zuletzt 639zzzzzzzzzzzp); `qr_routes` → 639u
 - trägt ein: `PAGE_FILTERS` ← `_pf_qr`
-- nutzt: 110_netz_wlan (page_address, qr_png, qr_svg, setup_addresses …); 050_meldungen_push (tailscale_https_url); 090_system_fern_sichtungen (guest_info); 150_zweites_wlan_tv_netzcheck (tv_url); 180_ki_tierarten_helfer_tunnel (tunnel_code); 320_spielecke (party_on); 341_schliessen_ansicht (way_home); 420_webzugang_aufnahmen (ext_links)
+- nutzt: 110_netz_wlan (page_address, qr_png, qr_svg, setup_addresses …); 050_meldungen_push (tailscale_https_url); 090_system_fern_sichtungen (guest_info); 150_zweites_wlan_tv_netzcheck (tv_url); 320_spielecke (party_on); 341_schliessen_ansicht (way_home); 420_webzugang_aufnahmen (ext_links); 639zzzzzzzzzzzzzh_sim_wahl (tunnel_codes_text)
 - genutzt von: 5 Teilen
 - Themen (CI): programm, rechte
 - Tests: Selbsttest `qr_selftest`
@@ -3041,7 +3042,7 @@ Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagno
 - Routen: `/api/simintern (POST)`
 - überschreibt: `tr_err` (560)
 - trägt ein: `ROUTE_HOOKS` ← `_639zx_routes`
-- nutzt: 300_werkzeuge_simulator3d (sim3d_fetch, sim3d_path, sim3d_ready); 290_simulator_verbindung (sim_base); 340_spiele_seiten (sim_set)
+- nutzt: 300_werkzeuge_simulator3d (sim3d_fetch, sim3d_path, sim3d_ready); 180_ki_tierarten_helfer_tunnel (sim_switch); 290_simulator_verbindung (sim_base); 340_spiele_seiten (sim_set); 639zzzzzzzzzzzzzh_sim_wahl (_sim_url_norm)
 - genutzt von: 3 Teilen
 - Themen (CI): programm, simulator
 - Tests: `werkzeuge/sim_intern_test.py` · Selbsttest `simpi_selftest`
@@ -4916,16 +4917,17 @@ Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen ein
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/sim_wahl_test.py` · Selbsttest `ruhig_selftest`
 
-### `639zzzzzzzzzzzzzh_sim_wahl.py` · 713 Zeilen
+### `639zzzzzzzzzzzzzh_sim_wahl.py` · 1016 Zeilen
 Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» (Besitzer 20.12.2026); Pop-up «Simulator wählen»,
-- Einstieg (Kopf): sim_pick_use() / sim_pick_way() (550 «use», Fenster, Freigeben), sim_pick_set(), sim_pick_active() (180 _tun_reclaim / Tunnel-Aufbau, 300 sim_auto_adopt, 180 helper_tick), sim_pick_route() (180 helper_tick, alle 10 s), sim_release() (550 «release»), sim_pick_info() / sim_pick_rows() (340 sim_status «pick»), simwahl_tk_build() (570 Abschnitt Simulator), SIMPOP_JS (Seite Sim, Pop-up), sim_reach_kick() (Faden «simreach» bei Bedarf: /info der gefundenen Simulatoren, höchstens alle 12 s)
-- Entscheide (Kopf): Wahl bleibt «Bis ich neu wähle oder er ~3 Min. ganz weg ist», «Freigeben = MoveEye nimmt sofort den anderen», Tunnel bleibt offen (Besitzer 20.12.2026, Codewort); Pop-up «Simulator wählen», nur Webseite, Weg automatisch (Besitzer 21.12.2026, Codewort 21:00) – siehe unten wörtlich
-- Funktionen: `_sim_url_norm`, `sim_pick_set`, `_sim_pick_seen`, `_sim_found_recent`, `sim_pick_active`, `_sim_pick_home`, `_url_hp`, `_sim_u`, `_tun_ident`, `_tun_entry`, `_tun_match_url`, `_sim_info_get`, `sim_direct_ok`, `sim_reach_kick`, `sim_pick_way`, `sim_pick_use`, `_sim_route_to`, `sim_pick_route`, `_sim_cur_is_tun`, `sim_release_targets`, `_sim_reopen`, `sim_release`, `sim_pick_rows`, `sim_pick_info`, `simwahl_tk_build`, `_help_simwahl`, `_help_simpop`, `simwahl_selftest`
+- Einstieg (Kopf): sim_pick_use() / sim_pick_way() (550 «use», Fenster, Freigeben), sim_pick_set(), sim_pick_active(), sim_chosen() (180 _tun_reclaim, 300 sim_auto_adopt), sim_line_up() (180 Tunnel-Aufbau), sim_title() / sim_lines() / sim_gone_tick() (Name, Zustand, Ausfall), sim_pick_route() (180 helper_tick, alle 10 s), sim_release() (550 «release»), sim_pick_info() / sim_pick_rows() (340 sim_status «pick»), simwahl_tk_build() (570 Abschnitt Simulator), SIMPOP_JS (Seite Sim, Pop-up), sim_reach_kick() (Faden «simreach» bei Bedarf: /info der gefundenen Simulatoren, höchstens alle 12 s)
+- Entscheide (Kopf): Wahl bleibt «Bis ich neu wähle oder er ~3 Min. ganz weg ist», «Freigeben = MoveEye nimmt sofort den anderen», Tunnel bleibt offen (Besitzer 20.12.2026, Codewort); Pop-up «Simulator wählen», nur Webseite, Weg automatisch (Besitzer 21.12.2026, Codewort 21:00) – siehe unten wörtlich; zwei Linien, Name Computername + Linie, Ausfall nur melden: MoveEye wechselt nie von selbst, auch nicht mehr nach ~3 Min. (Besitzer 22.12.2026, Codewort 15:25)
+- Funktionen: `_sim_url_norm`, `_um_sim_linien`, `sim_pick_set`, `_sim_found_recent`, `sim_pick_active`, `sim_chosen`, `sim_used_mark`, `sim_line_up`, `_sim_pick_home`, `_url_hp`, `_sim_u`, `_tun_id_set`, `_tun_ask`, `_tun_ident`, `_tun_entry`, `_tun_url_line`, `_tun_match_url`, `tunnel_name`, `sim_line_now`, `sim_title`, `sim_title_text`, `sim_lines`, `tunnel_codes_text`, `sim_used_online`, `sim_bar_state`, `sim_ok_now`, `sim_gone_tick`, `sim_others`, `sim_gone_info`, `_sim_info_get`, `sim_direct_ok`, `sim_reach_kick`, `sim_pick_way`, `sim_pick_use`, `_sim_route_to`, `sim_pick_route`, `_sim_same_host`, `sim_moved`, `sim_release_targets`, `_sim_reopen`, `sim_release`, `sim_pick_rows`, `sim_pick_info`, `simwahl_tk_lines`, `simwahl_tk_build`, `_help_simwahl`, `_help_simpop`, `simwahl_selftest`
 - Einstellungen: `sim_pick_url`, `sim_pick_t`, `sim_pick_direct`, `sim_pick_home`
-- nutzt: 180_ki_tierarten_helfer_tunnel (tunnel_active, tunnel_state); 300_werkzeuge_simulator3d (_host_clean, sim_found); 290_simulator_verbindung (sim_base)
-- genutzt von: 5 Teilen
+- trägt ein: `CFG_MIGRATIONS` ← `_um_sim_linien`
+- nutzt: 180_ki_tierarten_helfer_tunnel (_sim_token, sim_key, sim_switch, tunnel_active …); 300_werkzeuge_simulator3d (_host_clean, sim_found, sim_host); 290_simulator_verbindung (sim_base); 340_spiele_seiten (sim_picture_ok)
+- genutzt von: 9 Teilen
 - Themen (CI): programm, simulator
-- Tests: `werkzeuge/schliessen_alle_test.py` · Selbsttest `simwahl_selftest`
+- Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sim_linien_test.py` · Selbsttest `simwahl_selftest`
 
 ### `639zzzzzzzzzzzzzi_kamera_assistent.py` · 1316 Zeilen
 «🎥 Kamera-Assistent» (Besitzer 20.12.2026, Codewort) – im Live-Bild eine Person oder einen
@@ -5370,6 +5372,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `sim_fenster_handy_test.gd` – Test «Handy-Modus und Fenster» (Besitzer 15.11.2026): der echte Simulator in 390 × 844 Punkten (Handy hoch) oder 844 × 390
 - `sim_intern_test.py` – Test «Simulator intern» (MoveEye Teil 639zx) mit einem gefälschten Pi-Paket - ohne echten Simulator, ohne Pi.
 - `sim_kamera_zurueck_test.py` – Test «Simulator aus – die echte Kamera kommt zurück» (Teile 340 sim_set, 440 Zusatzkameras, 210 open_source).
+- `sim_linien_test.py` – Test «zwei Simulator-Linien mit eigenem Code» (Besitzer 22.12.2026, Teile 180 / 639zzzzzzzzzzzzzh) gegen ein LAUFENDES MoveEye.
 - `sim_manifest_test.py` – Drei Spuren: MoveEye nimmt einen Simulator, dessen Prüfsumme NUR im signierten Block «sim» von versions.json steht.
 - `sim_mini_test.gd` – Test «Mini-Kästchen» (mini.gd, Fehler des Besitzers 29.11.2026, Sim 3.83.0, Windows): verkleinert im Roboter-Labor ragte
 - `sim_push_ruhe_test.py` – Test «Simulator verbinden ist kein Stromausfall» (4.17.1, Teil 639zzzzq + 100 BatteryMonitor.tick).

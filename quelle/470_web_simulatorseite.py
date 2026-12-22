@@ -897,6 +897,7 @@ function paint() {
   const so = $("#s-on"); if (so && document.activeElement !== so) so.checked = !!S.on;
   $("#s-onnote").textContent = !S.on ? t("off - the real cameras and sensors are used") : nopic ? NP : S.ok ? t("connected") + (T.name ? ": " + T.name : "") : t("Simulator not reachable");
   $("#s-csub").textContent = nopic ? "· " + NP : S.on && S.ok ? "· " + t("connected") : "";
+  if (window.mwSimMark) mwSimMark(S.on, S.title, !S.ok || S.pic === false);       // the stripe names the simulator in use (138)
   $("#s-msg").textContent = (S.msg ? t(S.msg) + (S.leader ? " (" + S.leader + ")" : "") + " · " : "") + (S.url || "");   // Aufräumen 2: who steers
   const tile = (k, v) => '<div class="tile"><div class="mut">' + k + '</div><b>' + v + '</b></div>';
   $("#s-tiles").hidden = !S.on;
@@ -912,31 +913,28 @@ function paint() {
     : SC.t ? t("Last search") + ": " + (ago < 60 ? ago + " s" : Math.round(ago / 60) + " min") + " · " + SC.hosts + " " + t("addresses in") + " " + SC.secs + " s · " + SC.found + " " + t("found")
     : t("Simulators announce themselves every 2 s. «Search now» also asks every address of the network.");
   $("#s-search").disabled = !!SC.running;
-  const PK = S.pick || {}, TU = PK.tunnel || "http://127.0.0.1:18765", F = (S.found || []).slice();   // 5.13.0 (639zzzzzzzzzzzzzh): chosen by hand, «Release»
-  if (S.url === TU && !F.some(x => "http://" + x.ip + ":" + x.port === TU)) F.unshift({ip: "127.0.0.1", port: 18765, name: (S.stats || {}).name || "Simulator", via: "tunnel"});
-  const fb = $("#s-found"), sig = JSON.stringify(F.map(x => [x.ip, x.port, x.name, x.host, x.count, x.age > 5, x.pc_cpu, x.sim_cpu])) + S.url + JSON.stringify(PK);
+  const PK = S.pick || {}, F = PK.rows || [];                      // 639zzzzzzzzzzzzzh: one row per simulator (direct + tunnel), its line, «Release»
+  const fb = $("#s-found"), sig = JSON.stringify(F.map(x => [x.ip, x.port, x.line, x.name, x.host, x.state, x.cur, x.pick, x.way, x.age > 5, x.pc_cpu, x.sim_cpu])) + PK.can_release + S.on;
   if (fb.dataset.sig !== sig) { fb.dataset.sig = sig; fb.textContent = "";
     if (!F.length) fb.appendChild(el("div", "mut", t("No simulator announces itself in the network right now.")));
     fb.appendChild(el("div", "mut", t("sim-missing"))).style.marginTop = "6px";
-    F.forEach(x => { const cur = S.url === "http://" + x.ip + ":" + x.port; const r = el("div", "fnd" + (cur ? " cur" : ""));
-      const n = el("div", "n"); n.append(el("b", "", x.name || "Simulator"));
-      const tun = "http://" + x.ip + ":" + x.port === TU;
-      if (tun) { const h = el("span", "host", "🔒 " + t("through the tunnel") + (PK.peer ? " (" + PK.peer + ")" : "")); n.firstChild.after(h); }
-      else if (x.host) { const h = el("span", "host", "💻 " + x.host + (x.ip === "127.0.0.1" ? " (" + t("this device") + ")" : "")); n.firstChild.after(h); }
+    F.forEach(x => { const cur = x.cur; const r = el("div", "fnd" + (cur ? " cur" : ""));
+      const n = el("div", "n"); n.append(el("b", "", "💻 " + (x.host || x.name || "Simulator") + " · " + (x.line ? t("sl-line") + " " + x.line : t("sp-direct"))));
+      if (x.host && x.ip === "127.0.0.1" && x.direct) n.firstChild.after(el("span", "host", t("this device")));
       if (x.pc_cpu != null) { const c = el("span", "host", "⚙ PC " + Math.round(x.pc_cpu) + " %" + (x.sim_cpu != null ? " · Sim " + Math.round(x.sim_cpu) + " %" : ""));
         c.style.color = x.pc_cpu > 85 ? "#f85149" : x.pc_cpu > 60 ? "#d29922" : ""; n.firstChild.after(c); }
-      n.append(el("div", "mut", x.ip + ":" + x.port + (x.version ? " · " + x.version : "")
-        + (x.via === "tunnel" ? "" : x.via === "scan" ? " · " + t("found by the search") : " · " + t("last") + " " + Math.round(x.age || 0) + " s")));
+      n.append(el("div", "mut", (x.name || "Simulator") + " · " + (x.direct ? x.ip + ":" + x.port : "🔒 " + t("through the tunnel"))
+        + (!x.direct || x.age == null ? "" : x.via === "scan" ? " · " + t("found by the search") : " · " + t("last") + " " + Math.round(x.age || 0) + " s")));
       r.appendChild(n);
       if (cur) { const u_ = el("div", "pk"); u_.style.cssText = "display:flex;flex-direction:column;align-items:flex-end;gap:4px";
-        u_.appendChild(el("span", "mut", "✓ " + t("in use")));
-        if (PK.url && PK.url === S.url) u_.appendChild(el("span", "mut", "✋ " + t("chosen by hand"))).style.fontSize = "12px";
-        if (tun && PK.tunnel_active) { const b = el("button", "sec", t("Release")); b.type = "button"; b.disabled = !PK.can_release;
+        u_.appendChild(el("span", "mut", !S.on ? "✓ " + t("sl-chosen") : x.state === "run" ? "✓ " + t("in use") : "⚠ " + t("sl-noans")));
+        if (x.pick) u_.appendChild(el("span", "mut", "✋ " + t("chosen by hand"))).style.fontSize = "12px";
+        { const b = el("button", "sec", t("Release")); b.type = "button"; b.disabled = !PK.can_release;
           b.title = PK.can_release ? t("release-note") : t("no other simulator found");
           b.onclick = async () => { b.disabled = true; const q = await post("/api/sim", {action: "release", lang: LANG}); if (q.ok === false) toast(q.error || t("not possible")); load(); };
           u_.appendChild(b); if (!PK.can_release) u_.appendChild(el("span", "mut", t("no other simulator found"))).style.fontSize = "12px"; }
         r.appendChild(u_); }
-      else { const b = el("button", "sec", t("Use")); b.type = "button"; b.onclick = async () => { const q = await post("/api/sim", {action: "use", ip: x.ip, port: x.port, lang: LANG}); if (q.ok === false) toast(q.error || t("not possible")); load(); }; r.appendChild(b); }
+      else { const b = el("button", "sec", t("Use")); b.type = "button"; b.onclick = async () => { const q = await post("/api/sim", {action: "use", ip: x.ip, port: x.port, line: x.line, lang: LANG}); if (q.ok === false) toast(q.error || t("not possible")); load(); }; r.appendChild(b); }
       fb.appendChild(r); }); }
   // preview
   $("#s-prevnote").textContent = S.on ? "" : t("The picture appears when the simulation is on.");

@@ -51,16 +51,19 @@ class SimLink:
             time.sleep(max(0.02, (0.2 if sim_eco_now() else 0.1) - (time.time() - t0)))
 
     def tick(self):
+        key_ = sim_key_watch()                              # zwei Linien (180): another simulator than last time -> the old one is cut off
         body = json.dumps(sim_state()).encode()
         req = urllib.request.Request(sim_base() + "/state", data=body, headers={"Content-Type": "application/json", "User-Agent": "MotionWatch"})
         t_ = time.time()
         with _SIM_OPENER.open(req, timeout=2.0) as r:
             rep_ = json.loads(r.read())
+        if _sim_token() != key_:
+            return                                          # switched to another simulator meanwhile: this answer is of the old one
         ms_ = (time.time() - t_) * 1000.0
         SIM["rtt"] = ms_ if not SIM["rtt"] else SIM["rtt"] * 0.9 + ms_ * 0.1
         if not CFG["sim_on"]:
             return                                          # switched off while this request was running
-        first = not SIM["ok"]
+        first = not SIM["ok"] or SIM.get("info_tok") != key_     # also when another simulator answered without a gap
         if rep_.get("sound_db") is not None and AUDIO is not None:
             try:
                 AUDIO.feed_sim(float(rep_["sound_db"]), rep_.get("mic"))   # the sound of the simulated world for the noise alarm (+ «mic»: listening, 558p)
@@ -104,6 +107,10 @@ class SimLink:
         if first:
             SIM["since"] = time.time()
             self.hello()
+            if _sim_token() != key_:
+                _sim_forget(); return                       # switched during /info: whose name that is, is not sure - ask again
+            SIM["info_tok"] = key_
+            sim_used_mark()                                 # 639zzzzzzzzzzzzzh: in use from now on (name, remembered)
         g_ = SIMGAME.get("g") or {}
         if g_.get("round") == "play" and WATCH_REF.get("w") is not None:   # 2.98.2: keep the clean picture during a game round
             WATCH_REF["w"].raw_until = max(WATCH_REF["w"].raw_until, time.time() + 3.0)      # (false alarms -> fa_learn)

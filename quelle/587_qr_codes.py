@@ -106,10 +106,10 @@ def qr_items(lang=None, host=None):
             pass
     if CFG.get("tunnel_on") and loc:
         try:
-            code = tunnel_code()
+            code = tunnel_codes_text(lang)
         except Exception:
             code = ""
-        add("sim", T("Simulator connection (tunnel)"), loc + "/", True, T("Code") + ": " + code + " · " + T("In the simulator (Verbindung → «Tunnel zu MoveEye») paste the address and type the code."))
+        add("sim", T("Simulator connection (tunnel)"), loc + "/", True, code + " · " + T("In the simulator (Verbindung → «Tunnel zu MoveEye») paste the address and type the code."))
     try:
         if party_on() and loc:
             add("games", T("Games"), loc + "/p/" + PARTY["key"] + "/", False, T("Scan the QR code with the phone (same Wi-Fi)."))
@@ -599,7 +599,7 @@ def _qr_tk_build_section(self, sec, sbody, settings_parent=None):
                 if not CFG.get("tunnel_on"):
                     _qr_hint(self, "Simulator", tr("The tunnel is off (web: Simulator → «Simulator behind a firewall»).")); return
                 qr_tk_dialog(self.root, page_address() or f"http://<pi-ip>:{CFG['web_port']}/", tr("Simulator connection (tunnel)"), True,
-                             tr("Code") + ": " + tunnel_code() + " · " + tr("In the simulator (Verbindung → «Tunnel zu MoveEye») paste the address and type the code."))
+                             tunnel_codes_text() + " · " + tr("In the simulator (Verbindung → «Tunnel zu MoveEye») paste the address and type the code."))
             _qr_tk_btn(sbody, tr("QR code of the tunnel (for a tablet)") + " …", tq)
         elif sec == "Setup":
             _qr_tk_btn(sbody, tr("All QR codes") + " …", lambda: qr_tk_gallery(self))

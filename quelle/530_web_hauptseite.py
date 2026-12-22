@@ -3293,12 +3293,14 @@ function sevPaint(s) {
     $("#sev-inst").hidden = V.runtime || V.install === "done"; $("#sev-inst").disabled = V.install === "running"; }
 }
 function simPaint(s) {
-  const S = s.sim || {}; document.body.classList.toggle("sim-on", !!S.on); if (window.mwSimMark) mwSimMark(S.on);   /* 3.16: the stripe at the same time as the controls (536 body.sim-on) */
+  const S = s.sim || {}; document.body.classList.toggle("sim-on", !!S.on); if (window.mwSimMark) mwSimMark(S.on, S.title, !S.ok || S.pic === false);   /* 3.16: the stripe at the same time as the controls (536 body.sim-on) */
   const bs = $("#b-sim"); if (bs) { bs.hidden = !S.on; const nv = S.on && S.versions && S.versions.newer;
     const pcc = S.on && S.ok && S.stats && S.stats.pc_cpu != null ? " · PC " + Math.round(S.stats.pc_cpu) + " %" : "";
-    bs.textContent = "🧪 " + t("SIMULATION") + (S.on && !S.ok ? " ⚠" : "") + pcc + (nv ? " · ⟳ " + t("Update") + " " + S.versions.latest : "");
-    bs.title = nv ? t("New update for the simulator") + ": " + S.versions.latest + " – " + t("tab Simulator") : ""; }
+    const TT = S.title || {}, full = simName(TT), ph = window.innerWidth < 600 && (TT.host || "").length > 12;     // zwei Linien: which simulator (name · line)
+    bs.textContent = "🧪 " + (full ? simName(ph ? {host: TT.host.slice(0, 11) + "…", line: TT.line} : TT) : t("SIMULATION")) + (S.on && (!S.ok || S.pic === false) ? " ⚠" : "") + pcc + (nv ? " · ⟳ " + t("Update") + " " + S.versions.latest : "");
+    bs.title = nv ? t("New update for the simulator") + ": " + S.versions.latest + " – " + t("tab Simulator") : full; }
 }
+const simName = x => x && x.host ? x.host + " · " + (x.line ? t("sl-line") + " " + x.line : t("sp-direct")) : "";
 function gpsExtras(d) {
   const box = el("div", "auxbox"); const st = el("div", "mut"); st.id = "gpsm-st"; st.style.whiteSpace = "pre-wrap";
   box.append(el("div", "mut", t("A USB GPS receiver (e.g. u-blox, VK-162) is found by itself. It needs a view of the sky. With an LTE stick the position arrives also when the device is stolen.")), st);
@@ -4982,10 +4984,18 @@ I18N.en = I18N.en || {}; Object.assign(I18N.en, {"tunnel-note": "If the simulato
   const box = document.getElementById("tun-box"); if (!box) return; let K = "";
   const paint = j => { const T = j.tunnel, k = JSON.stringify([T, j.address]); if (k === K) return; K = k; box.textContent = "";
     const big = el("div", ""); big.style.cssText = "font-size:22px;font-weight:700;margin:4px 0";
-    big.textContent = T.on ? t("Code") + ": " + T.code : t("off"); box.appendChild(big);
+    if (!T.on) { big.textContent = t("off"); box.appendChild(big); }
+    const LN = T.lines || [{line: 1, code: T.code, state: T.active ? "use" : "off", host: T.peer, mb: T.mb}];       // two lines, each with its own code
+    if (T.on) box.appendChild(el("div", "mut", t("sl-note")));
+    if (T.on) LN.forEach(L => { const c = el("div", "tun-ln"), h = el("div", ""), st = {use: ["🟢", "sp-used"], ready: ["🔵", "sp-ok"], off: ["⚪", "sl-none"]}[L.state] || ["⚪", "sl-none"];
+      c.style.cssText = "border:1px solid var(--line,#1f2b3a);border-radius:12px;padding:10px 12px;margin-top:8px"; if (L.state === "use") c.style.borderColor = "var(--grn,#3fcf6b)";
+      h.append(el("b", "", t("sl-line") + " " + L.line), document.createTextNode((L.active || L.host ? " · " + (L.host || "?") : "") + " · " + st[0] + " " + t(st[1]) + (L.active ? " · " + L.mb + " MB" : ""))); c.appendChild(h);
+      if (L.code) { const cd = el("div", "", t("Code") + ": " + L.code); cd.style.cssText = "font-size:22px;font-weight:700;margin:4px 0"; c.appendChild(cd);
+        const nb = el("button", "sec", "🔄 " + t("New code")); nb.type = "button"; nb.onclick = async () => { if (L.active && !confirm(t("sl-newcode"))) return; paint(await post("/api/tunnel", {new_code: L.line})); }; c.appendChild(nb); }
+      box.appendChild(c); });
     const host = (j.address || "").replace(/^https?:\/\//, "").replace(/[:\/].*$/, "");
-    if (T.on) box.appendChild(el("div", "", t("In the simulator: Verbindung → «Tunnel zu MoveEye»: address") + " " + host + ", " + t("code") + " " + T.code));
-    if (T.on) box.appendChild(qrBtn(j.address || location.origin + "/", qrT("Simulator connection (tunnel)"), {secret: true, note: t("Code") + ": " + T.code + " · " + qrT("In the simulator (Verbindung → «Tunnel zu MoveEye») paste the address and type the code.")}));   // 585
+    if (T.on) box.appendChild(el("div", "", t("In the simulator: Verbindung → «Tunnel zu MoveEye»: address") + " " + host + ", " + t("sl-codeof")));
+    if (T.on) box.appendChild(qrBtn(j.address || location.origin + "/", qrT("Simulator connection (tunnel)"), {secret: true, note: LN.map(L => t("sl-line") + " " + L.line + ": " + L.code).join(" · ") + " · " + qrT("In the simulator (Verbindung → «Tunnel zu MoveEye») paste the address and type the code.")}));   // 585
     if (T.on) {                                                         // 2.95.60: the ports, to compare with the simulator
       const pt = el("div", T.listen && T.listen !== "ok" ? "" : "mut");
       pt.textContent = T.listen && T.listen !== "ok" ? "⚠ " + t("could not open port") + " " + T.port + ": " + T.listen
@@ -4995,12 +5005,11 @@ I18N.en = I18N.en || {}; Object.assign(I18N.en, {"tunnel-note": "If the simulato
       box.appendChild(el("div", tr_ && !tr_.ok ? "" : "mut", tr_ ? (tr_.ok ? "✓ " : "✗ ") + t("last try from") + " " + tr_.peer + " (" + t("ago") + " " + tr_.ago + " s): " + t(tr_.ok ? "code accepted" : "wrong code") : "… " + t("no try yet")));
       box.appendChild(el("div", "mut", t("Direct connection") + ": " + t("MoveEye fetches the pictures from the simulator on port") + " " + T.sim_port));
     }
-    box.appendChild(el("div", T.active ? "" : "mut", T.active ? "🟢 " + t("Simulator connected through the tunnel") + " (" + T.peer + ") · " + T.mb + " MB" : "⚪ " + t("no simulator through the tunnel yet")));
     const r = el("div", "btns");
     const b1 = el("button", "sec", T.on ? t("Switch off") : t("Switch on")); b1.type = "button"; b1.onclick = async () => paint(await post("/api/tunnel", {on: !T.on}));
-    const b2 = el("button", "sec", "🔄 " + t("New code")); b2.type = "button"; b2.onclick = async () => paint(await post("/api/tunnel", {new_code: true}));
-    r.append(b1, b2); box.appendChild(r); };
-  const poll = async () => { try { paint(await (await fetch("/api/tunnel", {cache: "no-store"})).json()); } catch (e) {} setTimeout(poll, 4000); };
+    r.append(b1); box.appendChild(r); };
+  window.mwTunLoad = async () => { try { paint(await (await fetch("/api/tunnel", {cache: "no-store"})).json()); } catch (e) {} };
+  const poll = async () => { await mwTunLoad(); setTimeout(poll, 4000); };
   poll();
 })();
 """

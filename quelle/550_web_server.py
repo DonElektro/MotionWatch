@@ -456,6 +456,8 @@ class WebStream:
                     ok, err = set_text("sim_url", str(d.get("url") or ""))
                     if not ok:
                         return reply({"ok": False, "error": tr_err(err, lang)}, 400)
+                    sim_key_watch(); sim_pick_set(CFG["sim_url"], "address")      # typed by hand = chosen by hand (639zzzzzzzzzzzzzh)
+                    save_settings()
                 if "on" in d:
                     ok_s, err_s = sim_set(d.get("on"), "web " + (request.remote_addr or "?"), bool(d.get("confirm")))
                     if not ok_s and err_s == "armed":       # 2.97.0: the page asks «disarm and simulate?»
@@ -671,10 +673,13 @@ class WebStream:
                     ip_, port_ = str(d.get("ip") or ""), int(d.get("port") or 8765)
                     if not re.fullmatch(r"[0-9.]{7,15}", ip_) or not (1 <= port_ <= 65535):
                         return reply({"ok": False, "error": "bad address"}, 400)
-                    sim_pick_use(ip_, port_, "web")              # 5.13.0: chosen by hand - stays; 5.18.0 (639zzzzzzzzzzzzzh): the way
+                    ln_ = d.get("line") if d.get("line") in (1, 2) else 0
+                    if ln_ and port_ == 18765 and not tunnel_active(ln_):
+                        return reply({"ok": False, "error": tr_err("no simulator on this line", lang)}, 400)
+                    sim_pick_use(ip_, port_, "web", ln_)         # 5.13.0: chosen by hand - stays; 5.18.0 (639zzzzzzzzzzzzzh): the way
                                                                  # (direct / tunnel, 2.95.68) by sim_pick_way, later by sim_pick_route
                     save_settings()
-                    log_event("sys", f"Simulator address set to {CFG['sim_url']} (web)")
+                    log_event("sys", f"Simulator set to {sim_title_text()} (web)")
                     if CFG["sim_on"] and WATCH_REF.get("w") is not None and str(CFG["source"]).startswith("sim:"):
                         w_ = WATCH_REF["w"]; w_._open_gen += 1; w_._start_opener(CFG["source"])
                 if act_ == "release":                        # 5.13.0 (639zzzzzzzzzzzzzg): «Freigeben» - the other simulator at once, the tunnel stays open
@@ -1352,11 +1357,11 @@ class WebStream:
                     return Response("simulator not reachable", 502)
                 up_ = None                                   # 639y: calm pictures until the simulator answers again
             ctype_ = (up_.headers.get("Content-Type") if up_ is not None else "") or "multipart/x-mixed-replace; boundary=mwsimframe"
-            dock_ = request.args.get("dock") == "1"
+            dock_ = request.args.get("dock") == "1"; key_ = sim_key()
 
             def gen():
                 up = up_
-                while up is None and CFG["sim_on"]:          # 639y: the same boundary as the simulator (net.gd BOUNDARY)
+                while up is None and CFG["sim_on"] and sim_key() == key_:          # 639y: the same boundary as the simulator (net.gd BOUNDARY)
                     cj_ = simwait_jpeg(960)
                     if cj_:
                         yield b"--mwsimframe\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(cj_)).encode() + b"\r\n\r\n" + cj_ + b"\r\n"
@@ -1369,7 +1374,7 @@ class WebStream:
                 if up is None:
                     return
                 try:
-                    while CFG["sim_on"]:
+                    while CFG["sim_on"] and sim_key() == key_:   # another simulator chosen: this picture ends, the page asks again
                         b_ = up.read1(65536) if hasattr(up, "read1") else up.read(65536)
                         if not b_:
                             break
@@ -1799,7 +1804,7 @@ class WebStream:
                                      "address": page_address("10.42.0.1")}
                 if getattr(g, "role", "admin") != "admin":
                     st["guest"] = {}
-                    st["tunnel"] = dict(st["tunnel"], code="")   # fix 6: the code of the remote access only for the administrator
+                    st["tunnel"] = tunnel_hide_codes(st["tunnel"])   # fix 6: the code of the remote access only for the administrator
             cfg = {k: CFG[k] for k in web_specs()}
             cfg.update({k: CFG[k] for k in ("thermal_source", "deter_person_act", "deter_big_act", "deter_small_act", "deter_warm_act", "backup_type", "audio_in", "patrol_mode",
                                             "siren_on", "web_stream", "sensors", "qs_layout")})        # for the green arrows (overview)
@@ -2039,7 +2044,7 @@ class WebStream:
 
         @app.route("/api/simbar")
         def api_simbar():                                    # 2.96.4: the stripe «SIMULATION» on every page
-            return reply({"ok": True, "on": bool(CFG.get("sim_on"))})
+            return reply(dict(sim_bar_state(), ok=True, on=bool(CFG.get("sim_on"))))
 
         @app.route("/api/news", methods=["GET", "POST"])
         def api_news():                                      # 2.96.3: «Neu in dieser Version» after an update
@@ -2344,11 +2349,14 @@ class WebStream:
                 d = body()
                 if "on" in d:
                     CFG["tunnel_on"] = bool(d["on"]); save_settings()
-                if d.get("new_code"):
-                    CFG["tunnel_code"] = ""; tunnel_code()
+                    if not CFG["tunnel_on"]:
+                        for L_ in TUNS.values():                 # off = off at once, not only for new connections
+                            _tun_drop(L_)
+                if d.get("new_code"):                            # true = line 1 (as before), or the number of the line
+                    tunnel_new_code(2 if d["new_code"] == 2 and d["new_code"] is not True else 1)
             ts_ = tunnel_state()
             if getattr(g, "role", "admin") != "admin":           # every user sees whether it is on - the code only the administrator
-                ts_["code"] = ""
+                ts_ = tunnel_hide_codes(ts_)
             return reply({"ok": True, "tunnel": ts_, "address": page_address() or request.host_url})
 
         @app.route("/api/disco", methods=["POST"])

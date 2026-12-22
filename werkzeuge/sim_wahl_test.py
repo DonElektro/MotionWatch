@@ -4,7 +4,8 @@
 Lädt die gebaute MoveEye-Datei (ohne sie zu starten), täuscht einen Tunnel-Simulator (HP) und einen direkten (Laptop) vor und prüft:
   1. «Verwenden» Laptop (Web /api/sim action use) -> sim_url = Laptop, «von Hand gewählt» gemerkt
   2. Tunnel aktiv + Laptop 20 s stumm: _tun_reclaim, sim_auto_adopt und ein neuer Tunnel-Aufbau (echter Socket) lassen den Laptop
-  3. Laptop 3+ Min. ganz weg -> Wahl vorbei (Log), wieder das alte Verhalten: zurück zum Tunnel
+  3. Laptop 3+ Min. ganz weg -> die Wahl bleibt, der Ausfall wird nur gemeldet (Besitzer 22.12.2026, vorher: zurück zum Tunnel);
+     derselbe Computer unter einer neuen Adresse wird gefunden, ein anderer nie genommen
   4. «Freigeben» auf dem Tunnel-Simulator -> sofort der Laptop (der zuletzt von Hand gewählte), Wahl von Hand, Tunnel bleibt offen;
      kein anderer da -> abgelehnt, can_release falsch
   5. Tunnel-Simulator «Verwenden» = Wahl von Hand (Tunnel); sim_auto_adopt nimmt dann keinen anderen
@@ -32,6 +33,7 @@ FEHLER = []
 PW = "Wahl-" + base64.b16encode(os.urandom(5)).decode().lower()
 LAPTOP, HP, NEU = "192.168.1.82", "192.168.1.50", "192.168.1.90"
 TU = "http://127.0.0.1:18765"
+NAMEN = {LAPTOP: "LAPTOP", HP: "HP", NEU: "NEU"}
 
 
 def ok(cond, was):
@@ -74,7 +76,7 @@ def main():
 
     def found(ip, port=8765, age=0.0, via="beacon"):
         SIMFOUND[f"{ip}:{port}"] = {"ip": ip, "port": port, "name": "MoveEye Sim 3.111.0", "t": time.time() - age, "first": time.time() - 600,
-                                    "count": 3, "via": via, "version": "3.111.0", "host_told": "PC"}
+                                    "count": 3, "via": via, "version": "3.111.0", "host_told": NAMEN.get(ip, "PC")}
 
     def silent():
         SIM.update(ok=False, t=time.time() - 60)
@@ -108,13 +110,20 @@ def main():
     tunnel(True)
     ns["helper_tick"]()                              # der 10-s-Takt (ruft sim_pick_active + _tun_reclaim)
     ok(CFG["sim_url"] == f"http://{LAPTOP}:8765" and CFG["sim_pick_url"], "helper_tick nach 20 s: Wahl gilt weiter")
-    # 3. 3+ Min. ganz weg
-    found(LAPTOP, age=200); ns["SIMPICK"]["seen"] = time.time() - 200; CFG["sim_pick_t"] = time.time() - 400
+    # 3. 3+ Min. ganz weg: nur melden
+    CFG["sim_on"] = True
+    found(LAPTOP, age=200); found(NEU); silent(); ns["SIMPICK"].update(ok_t=time.time() - 400, gone=0.0); CFG["sim_pick_t"] = time.time() - 400
     ns["_TUN_RECLAIM"]["t"] = time.time() - 9
     logs.clear()
-    ns["_tun_reclaim"]()
-    ok(not CFG["sim_pick_url"] and any("gone for 3 minutes" in x for x in logs), "3 Min. ganz weg: Wahl vorbei, Log-Eintrag")
-    ok(CFG["sim_url"] == TU, "danach das alte Verhalten: zurück zum Tunnel")
+    ns["helper_tick"](); ns["_tun_reclaim"](); ns["sim_auto_adopt"]()
+    ok(CFG["sim_url"] == CFG["sim_pick_url"] == f"http://{LAPTOP}:8765" and sum("does not answer - MoveEye stays with it" in x for x in logs) == 1,
+       f"3 Min. ganz weg: die Wahl bleibt, einmal gemeldet ({CFG['sim_url']})")
+    ok((ns["tunnel_state"]()["gone"] or {}).get("host") == "LAPTOP", "Streifen: LAPTOP antwortet nicht")
+    del SIMFOUND[f"{LAPTOP}:8765"]; NAMEN["192.168.1.99"] = "LAPTOP"; found("192.168.1.99")
+    ns["sim_auto_adopt"]()
+    ok(CFG["sim_url"] == CFG["sim_pick_url"] == "http://192.168.1.99:8765", f"derselbe Computer mit neuer Adresse: gefunden ({CFG['sim_url']})")
+    SIMFOUND.clear(); CFG["sim_on"] = False
+    ns["sim_switch"](TU, 1); CFG["sim_pick_url"] = ""; tunnel(True)
     # 4. Freigeben
     found(LAPTOP); found(NEU, age=5); CFG["sim_pick_direct"] = f"http://{LAPTOP}:8765"
     st, j = post({"action": "status"})
@@ -163,13 +172,13 @@ def main():
        f"HP direkt + Tunnel = eine Zeile, in Gebrauch über den Tunnel ({[(r['ip'], r['tunnel'], r['cur']) for r in R]})")
     TUN["peer"] = "192.168.1.51"                       # der HP verbindet den Tunnel über eine andere Adresse (zweites Netz)
     SIMFOUND[f"{HP}:8765"]["host_told"] = "HP-PC"
-    ns["TUNID"].update(t=time.time(), name="MoveEye Sim 3.111.0", host="HP-PC", version="3.111.0", peer="192.168.1.51")
+    TUN["id"] = {"t": time.time(), "name": "MoveEye Sim 3.111.0", "host": "HP-PC", "version": "3.111.0"}
     R = rows(); hp = [r for r in R if r["ip"] == HP]
     ok(len(R) == 2 and len(hp) == 1 and hp[0]["tunnel"], f"andere Adresse, gleicher Rechnername: eine Zeile ({[(r['ip'], r['tunnel']) for r in R]})")
     SIMFOUND.clear(); R = rows()
     ok(len(R) == 1 and R[0]["tunnel"] and R[0]["state"] == "tunnel" and R[0]["port"] == 18765 and R[0]["host"] == "HP-PC",
        f"nur über den Tunnel: eine Zeile «nur über Tunnel» ({R})")
-    TUN["peer"] = HP; ns["TUNID"]["t"] = 0.0
+    TUN["peer"] = HP; TUN["id"] = {}
     # 9. Weg automatisch (Elektro: von Hand direkt gewählt, Firewall blockt eingehend, Tunnel verbunden)
     log = []
     ns["log_event"] = lambda kind, text: log.append(str(text))
