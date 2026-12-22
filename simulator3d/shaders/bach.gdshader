@@ -62,9 +62,13 @@ void fragment() {
 		NORMAL = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(nw, 0.0)).xyz);
 		// der Grund: Steine und Kies, durch die Wellen leicht verschoben (Brechung); nasser Stein ist dunkler und satter
 		vec2 pg = p + nm.xy * 0.12;
-		float st = texture(noise_tex, pg * 1.15).r;            // Steine ~ 20 … 40 cm (grosse helle Flecken wirkten wie Tarnmuster)
-		float st2 = texture(noise_tex, pg * 4.3 + vec2(0.3)).r;
-		vec3 bed = mix(vec3(0.1, 0.09, 0.075), vec3(0.27, 0.25, 0.21), smoothstep(0.4, 0.68, st)) * (0.7 + 0.5 * st2);
+		// (Ursache der «Kacheln», Runde 3: der Grund war ein Schwellwert auf EINEM Rauschen = zweifarbige, gleich grosse Zellen.
+		// Jetzt stufenlos aus drei verschieden grossen, gegeneinander gedrehten Lagen, längs gestreckt, wenig Kontrast)
+		float st = texture(noise_tex, pg * vec2(0.93, 0.31)).r;
+		float st2 = texture(noise_tex, vec2(pg.x * 0.8 + pg.y * 0.6, pg.y * 0.8 - pg.x * 0.6) * vec2(2.3, 0.9) + vec2(0.3)).r;
+		float st3 = texture(noise_tex, pg.yx * vec2(1.7, 5.1) + vec2(0.61, 0.17)).r;
+		float sk = st * 0.45 + st2 * 0.35 + st3 * 0.2;
+		vec3 bed = mix(vec3(0.13, 0.12, 0.1), vec3(0.24, 0.225, 0.19), sk) * (0.9 + 0.2 * st3);
 		float deep = smoothstep(0.1, 0.9, mid);
 		// klares Bergwasser: im Flachen sieht man den Grund, in der Mitte wird es grünlich und dunkler (nie schwarz)
 		vec3 w = mix(bed * vec3(0.8, 0.9, 0.82), vec3(0.05, 0.1, 0.085), deep * 0.62);
@@ -74,7 +78,7 @@ void fragment() {
 		float ff = f * 0.6 + f2 * 0.4;
 		float foam = smoothstep(0.64 - 0.14 * steil, 0.84 - 0.12 * steil, ff) * smoothstep(0.08, 0.55, steil) * 0.8;
 		foam += smoothstep(0.14, 0.0, mid) * smoothstep(0.52, 0.72, f2) * 0.45;             // am Ufer
-		foam += smoothstep(0.71, 0.78, st) * smoothstep(0.5, 0.7, f) * 0.4 * (1.0 - deep * 0.5);   // hinter Steinen
+		foam += smoothstep(0.66, 0.8, st2) * smoothstep(0.5, 0.7, f) * 0.3 * (1.0 - deep * 0.5);   // hinter Steinen
 		foam = clamp(foam, 0.0, 1.0);
 		foam *= 1.0 - nass;
 		vec3 rand = vec3(0.075, 0.066, 0.052) * (0.7 + 0.6 * st2);     // nasse Erde und Kies am Rand
