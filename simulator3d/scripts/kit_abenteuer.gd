@@ -104,6 +104,7 @@ const STORY_DATUM := {"year": 2026, "month": 11, "day": 21}  # the story's own d
                                       # «Frei erkunden» and the scenes keep the real date (main.story_datum = {} at stop())
 const KETTE_SEK := 5.0                  # the end card counts down, then the next chapter starts
 const SS = preload("res://scripts/spielstand.gd")
+const Stand = preload("res://scripts/kit_stand.gd")          # 22.12.2026: the progress of the 6 chapters per Spielstand
 const PROBE_DATEI := "res://inhalte/grossvater_probe.json"   # only in the probe package of the owner (delete before merging)
 
 
@@ -237,6 +238,7 @@ func start(o := {}) -> void:
 		name_ = T.t(str(daten.ROLLE_NAME[rolle]))
 	kinder = bool(o.get("kinder", main.get("kids_on") == true))
 	kette = bool(o.get("kette", true))
+	stand_merken = bool(o.get("speichern", true)) and not bool(o.get("figur_test", false))
 	if o.has("touch"):
 		_touch_force = 1 if bool(o["touch"]) else 0
 	running = true
@@ -335,6 +337,8 @@ func start(o := {}) -> void:
 		szene_i = -1                                        # tests: just the figure, no scene
 		ziel_text = tx("Folge dem Bach durch die Schlucht")
 		return
+	if bool(o.get("weiter", false)):
+		Stand.laden_in(self, n)                             # «Weiterspielen»: what was done / found up to this scene
 	szene_starten(n)
 
 
@@ -415,6 +419,7 @@ func _start_karte(rolle0: String, name0: String) -> Dictionary:
 
 
 var _start_karte_offen := false
+var stand_merken := true                 # the progress is saved (kit_stand.gd; a start with "speichern": false does not)
 var kette := true                        # at the end the next chapter follows (tests of one chapter: "kette": false)
 
 
@@ -521,6 +526,20 @@ func waehler(o := {}) -> void:
 		if neu:
 			s["held_neu"] = true
 		grossvater(s)
+	var wo := Stand.weiter_optionen()
+	var fertig_k: Array = Stand.stand()["fertig"]
+	if not wo.is_empty():                                    # 22.12.2026: go on where one stopped (kit_stand.gd)
+		var bw := Button.new()
+		bw.name = "weiter"
+		bw.text = "▶ " + T.t("Weiterspielen") + " · " + T.t("Kapitel %d") % int(wo["kapitel"])
+		bw.custom_minimum_size = Vector2(320, 50)
+		UI.primary(bw)
+		bw.pressed.connect(func():
+			waehler_zu()
+			var s := o.duplicate()
+			s.merge(wo, true)
+			grossvater(s))
+		v.add_child(bw)
 	var ganz := Button.new()
 	ganz.name = "ganz"
 	ganz.text = T.t("Ganzes Spiel ab Kapitel 1")
@@ -532,7 +551,7 @@ func waehler(o := {}) -> void:
 		var D = load("res://scripts/kit_k%d_daten.gd" % int(n))
 		var b := Button.new()
 		b.name = "kapitel%d" % int(n)
-		b.text = T.t("Kapitel %d") % int(n) + " · " + T.t(str(D.TITEL))
+		b.text = ("✓ " if int(n) in fertig_k else "") + T.t("Kapitel %d") % int(n) + " · " + T.t(str(D.TITEL))
 		b.custom_minimum_size = Vector2(320, 44)
 		var nn := int(n)
 		b.pressed.connect(func(): wahl.call(nn, false))
@@ -691,6 +710,7 @@ func szene_starten(n: int) -> void:
 		hud.karte_bild("")                                 # (a map card of the scene before never stays)
 	var sz: Dictionary = daten.SZENEN[szene_i]
 	_log("szene:" + str(sz["id"]))
+	Stand.szene_merken(self)                               # (kit_stand.gd: «Weiterspielen» comes back to this scene)
 	if sz.has("start") and szene_i > 0 and (sz["start"] as Array).size() >= 2:
 		var st: Array = sz["start"]
 		if figur.pos().distance_to(par.welt(float(st[0]), float(st[1]))) > 8.0:   # only when far away (else: just go on)
@@ -1702,6 +1722,7 @@ func film_eintrag(e: Dictionary, sprung: bool) -> void:
 		"ende":
 			phase = "ende"
 			ziel_text = ""
+			Stand.kapitel_fertig(self)                         # (kit_stand.gd: the chapter is done, its badges are kept)
 			var nx := naechstes_kapitel(kapitel) if kette else -1
 			if nx > 0:                                       # the chain: the next released chapter starts by itself
 				hud.ende(T.t("Kapitel %d geschafft – weiter mit Kapitel %d …") % [kapitel, nx], abzeichen.keys(), nx, KETTE_SEK)
@@ -2678,6 +2699,16 @@ static func control(m, d: Dictionary) -> Dictionary:
 			return {"ok": true, "kapitel": k.kapitel_liste()}
 		"kapitel_liste":
 			return {"ok": true, "kapitel": k.kapitel_liste(), "held": k.held()}
+		"stand":                                            # tests: the saved progress (kit_stand.gd), {weiter: true} = go on
+			if bool(d.get("weiter", false)):
+				var wo: Dictionary = Stand.weiter_optionen()
+				if wo.is_empty():
+					return {"ok": false, "error": "nichts zum Weiterspielen"}
+				for key in ["kette", "touch", "kinder"]:
+					if d.has(key):
+						wo[key] = d[key]
+				k.grossvater.call_deferred(wo)
+			return {"ok": true, "stand": Stand.stand(), "fortschritt": Stand.fortschritt()}
 		"waehler":                                          # tests: the chooser's buttons ({wahl: "ganz" | "kapitelN" | "held" | "zu"})
 			if not k.waehler_offen():
 				return {"ok": false, "error": "kein Kapitelwähler"}
