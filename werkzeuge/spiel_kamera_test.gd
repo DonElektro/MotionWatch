@@ -1,7 +1,7 @@
 extends SceneTree
 ## Kameraführung der Spielfigur in «Die Karte des Grossvaters» (Besitzer 22.12.2026, Paket C: «Kein Springen an der Tür, kein
 ## Flackern an Wänden, mehr Abstand in engen Räumen»). Mit der echten Welt und der echten Figur, ohne Bild:
-##   cd simulator3d && HOME=<test-home> <godot> --headless [--fixed-fps 30] --path . -s "$PWD/../werkzeuge/spiel_kamera_test.gd" -- --no-update --no-tour
+##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/spiel_kamera_test.gd" -- --no-update --no-tour
 ##       [--kap=1,2,3,5,6] [--messen=DATEI.json] [--spur=DATEI.jsonl]
 ## Die Figur läuft an den Stellen der Spielprüfung vom 22.12.2026 feste Wege ab (Hüttentür Kapitel 1, Riegelwand Kapitel 2,
 ## Seeblock Kapitel 3, Kristallkluft Kapitel 5, Kammer / Vorhang Kapitel 6) und zum Vergleich über eine offene Strecke und durch
@@ -67,7 +67,18 @@ var erg := {}
 
 
 func _init() -> void:
-	for a in OS.get_cmdline_user_args():
+	# the CI starts every test without --fixed-fps; here every picture counts, so the test starts itself once more with 30
+	# pictures per second of game time (the same result on every machine, 3 minutes instead of 15)
+	var ua := OS.get_cmdline_user_args()
+	if not ua.has("--fest"):
+		var out := []
+		var par := ["--headless", "--fixed-fps", "30", "--path", ProjectSettings.globalize_path("res://"), "-s", ProjectSettings.globalize_path((get_script() as Script).resource_path), "--"]
+		par.append_array(Array(ua) + ["--fest"])
+		var code := OS.execute(OS.get_executable_path(), PackedStringArray(par), out, true)
+		print("".join(PackedStringArray(out)))
+		quit(code)
+		return
+	for a in ua:
 		if a.begins_with("--kap="):
 			for x in a.substr(6).split(","):
 				kapitel.append(int(x))
