@@ -500,12 +500,12 @@ func _horizon2(lk: Array, wl: float) -> ImageTexture:
 			var top := h + 12.0 * smoothstep(0.2, 0.5, fk)
 			var a := atan2(top - wl, dist) / (PI / 4.0)
 			if a > best and bt._ell(q, lk) > 1.03:
-				var col := Color(0.4, 0.46, 0.22)                    # Alpwiese
+				var col := Color(0.46, 0.52, 0.3)                    # Alpwiese
 				var sl: float = bt.slope_deg(q.x, q.y, 4.0)
 				if fk > 0.3:
 					col = Color(0.17, 0.25, 0.15)                     # Fichtenwald (im Spiegel dunkel, aber nie schwarz)
 				elif sl > 36.0:
-					col = Color(0.62, 0.61, 0.58)                     # heller Kalk
+					col = Color(0.74, 0.73, 0.7)                      # heller Kalk (spiegelt hell)
 				elif h > 900.0:
 					col = Color(0.8, 0.82, 0.86)
 				col = col * (0.82 + 0.3 * sin(q.x * 0.021 + q.y * 0.013) * sin(q.y * 0.017))   # Bänder, Flecken
