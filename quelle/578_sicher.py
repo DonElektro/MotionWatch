@@ -322,15 +322,20 @@ def _sx_fav(stem):
 
 
 def _sx_remove(stem, fs):
+    """True when nothing of the recording is left"""
+    gone = True
     for f in fs:
         try:
             os.remove(f)
+        except FileNotFoundError:
+            pass                                         # quiet: already gone
         except OSError as _qe:
-            log_quiet("rec.delete_old", _qe, gone_ok=True)
+            gone = False; log_quiet("rec.delete_old", _qe)
     try:
-        rec_purge_extras(stem)
+        gone = rec_purge_extras(stem) and gone
     except Exception as _qe:
-        log_quiet("rec.delete_extras", _qe)
+        gone = False; log_quiet("rec.delete_extras", _qe)
+    return gone
 
 
 def sx_rec_prune(days=None, now=None):
@@ -340,7 +345,7 @@ def sx_rec_prune(days=None, now=None):
         return 0
     now = time.time() if now is None else now
     limit = now - days * 86400
-    n = 0
+    n = bad = 0
     for stem, fs in _sx_rec_groups().items():
         try:
             mt = max(os.path.getmtime(f) for f in fs)
@@ -348,21 +353,32 @@ def sx_rec_prune(days=None, now=None):
             continue
         if mt >= limit or _sx_fav(stem) or _sx_live(fs):
             continue
-        _sx_remove(stem, fs); n += 1
+        if _sx_remove(stem, fs):
+            n += 1
+        else:
+            bad += 1
     if n:
         log_event("rec", f"Cleanup: {n} recording(s) older than {days} days deleted")
+    if bad != SX.get("prune_bad", 0):                     # every hour the same ones: only when the number changes
+        SX["prune_bad"] = bad
+        if bad:
+            log_event("rec", f"Cleanup: {bad} recording(s) older than {days} days could NOT be deleted")
     return n
 
 
 def sx_rec_wipe(with_favs=False, who="web"):
-    """«Holiday over»: all recordings (and the continuous recording) - favourites only when asked. Returns (deleted, kept)."""
-    n = kept = 0
+    """«Holiday over»: all recordings (and the continuous recording) - favourites only when asked.
+    Returns (deleted, kept, failed)."""
+    n = kept = bad = 0
     for stem, fs in _sx_rec_groups().items():
         if _sx_live(fs):
             kept += 1; continue
         if not with_favs and _sx_fav(stem):
             kept += 1; continue
-        _sx_remove(stem, fs); n += 1
+        if _sx_remove(stem, fs):
+            n += 1
+        else:
+            bad += 1
     lr = globals().get("LOOPREC")                         # the continuous recording too (not the piece being written)
     cur = str(getattr(lr, "cur", "") or "")
     base = os.path.join(rec_dir(), "loop")
@@ -373,15 +389,20 @@ def sx_rec_wipe(with_favs=False, who="web"):
                 try:
                     os.remove(os.path.join(root, fn))
                 except OSError as _qe:
-                    log_quiet("rec.wipe", _qe, gone_ok=True)
+                    bad += not isinstance(_qe, FileNotFoundError); log_quiet("rec.wipe", _qe, gone_ok=True)
         if root != base:
             try:
                 os.rmdir(root)
             except OSError:
                 pass
-    STATE["rec_dir_mb"] = 0 if not kept else STATE.get("rec_dir_mb", 0)
-    log_event("rec", f"Holiday over: {n} recording(s) deleted, {kept} kept" + (" (favourites too)" if with_favs else "") + f" ({who})")
-    return n, kept
+    STATE["rec_dir_mb"] = 0 if not kept and not bad else STATE.get("rec_dir_mb", 0)
+    log_event("rec", f"Holiday over: {n} recording(s) deleted, {kept} kept" + (f", {bad} could NOT be deleted" if bad else "") + (" (favourites too)" if with_favs else "") + f" ({who})")
+    return n, kept, bad
+
+
+def sx_wipe_text(n, kept, bad, lang=None):
+    return trf("{n} recordings deleted, {k} kept", lang, n=n, k=kept) + (
+        " · " + trf("{n} recording(s) could not be deleted (details in the log)", lang, n=bad) if bad else "")
 
 
 def sx_rec_counts():
@@ -429,9 +450,9 @@ def sx_routes(app, watch, reply, body):
         d = body(); lang = norm_lang(d.get("lang"))
         if d.get("confirm") is not True:
             return reply({"ok": False, "error": tr("please confirm", lang)}, 400)
-        n, kept = sx_rec_wipe(bool(d.get("favs")), "web")
-        return reply({"ok": True, "deleted": n, "kept": kept,
-                      "text": trf("{n} recordings deleted, {k} kept", lang, n=n, k=kept)})
+        n, kept, bad = sx_rec_wipe(bool(d.get("favs")), "web")
+        txt = sx_wipe_text(n, kept, bad, lang)
+        return reply({"ok": not bad, "deleted": n, "kept": kept, "failed": bad, "text": txt, "error": txt if bad else None})
 
     @app.errorhandler(404)
     def sx_not_found(_e):
@@ -659,13 +680,13 @@ def _sx_tk_wipe(app):
     bf = tk.Frame(win, bg=C["panel"]); bf.pack(fill="x", padx=14, pady=12)
 
     def go():
-        n, k = sx_rec_wipe(bool(fv.get()), "window")
+        n, k, bad = sx_rec_wipe(bool(fv.get()), "window"); txt = sx_wipe_text(n, k, bad)
         win.destroy()
         try:
-            app._status("Recording", "✓ " + trf("{n} recordings deleted, {k} kept", n=n, k=k))
+            app._status("Recording", ("⚠ " if bad else "✓ ") + txt)
         except Exception:
             pass
-        messagebox.showinfo("MoveEye", trf("{n} recordings deleted, {k} kept", n=n, k=k))
+        (messagebox.showwarning if bad else messagebox.showinfo)("MoveEye", txt)
     ttk.Button(bf, text=tr("Cancel"), command=win.destroy).pack(side="right")
     ttk.Button(bf, text=tr("Delete"), command=go).pack(side="right", padx=(0, 6))
 
@@ -719,9 +740,9 @@ def sicher_selftest():
         assert sx_rec_prune(7, now) == 1 and not os.path.exists(os.path.join(d, "person_a.mp4")), "old one gone"
         assert os.path.exists(os.path.join(d, "person_b.mp4")) and os.path.exists(os.path.join(d, "person_c.jpg")), "favourite and new one stay"
         os.makedirs(os.path.join(d, "loop", "2026-10-29")); open(os.path.join(d, "loop", "2026-10-29", "a.mp4"), "w").close()
-        assert sx_rec_wipe(False, "test") == (1, 1) and os.path.exists(os.path.join(d, "person_b.mp4"))
+        assert sx_rec_wipe(False, "test") == (1, 1, 0) and os.path.exists(os.path.join(d, "person_b.mp4"))
         assert not os.path.exists(os.path.join(d, "loop", "2026-10-29")), "continuous recording deleted too"
-        assert sx_rec_wipe(True, "test") == (1, 0) and os.path.exists(os.path.join(d, "notes.cfg")), "only recordings are deleted"
+        assert sx_rec_wipe(True, "test") == (1, 0, 0) and os.path.exists(os.path.join(d, "notes.cfg")), "only recordings are deleted"
         shutil.rmtree(d, ignore_errors=True)
         CFG.update(protect_pin="", web_pw_hash="", web_password="")
         assert sx_off_mode() == "none" and not sx_off_check("1234")[0]

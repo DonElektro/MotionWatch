@@ -767,33 +767,43 @@ def rec_play_state(name, watch=None):
 
 
 def rec_purge_extras(stem):
-    """Remove cached thumbnails / converted copies that belong to a recording."""
+    """Remove cached thumbnails / converted copies that belong to a recording. False when one of them is still there."""
+    ok = True
     for p in (os.path.join(rec_dir(), ".thumbs", stem + ".mp4.jpg"), os.path.join(rec_dir(), ".thumbs", stem + ".jpg.jpg"),
               os.path.join(rec_dir(), ".cache", stem + ".h264.mp4"), os.path.join(rec_dir(), ".cache", stem + ".nogps.mp4"),
-              os.path.join(rec_dir(), ".cache", stem + ".share.mp4"), os.path.join(rec_dir(), ".cache", stem + ".share.gps.mp4")):
+              os.path.join(rec_dir(), ".cache", stem + ".share.mp4"), os.path.join(rec_dir(), ".cache", stem + ".share.gps.mp4"),
+              os.path.join(rec_dir(), ".cache", stem + ".faces.mp4"), os.path.join(rec_dir(), ".cache", stem + ".faces.nogps.mp4"),
+              os.path.join(rec_dir(), ".cache", stem + ".faces.share.mp4"), os.path.join(rec_dir(), ".cache", stem + ".faces.share.gps.mp4")):
         try:
             os.remove(p)
-        except OSError:
-            pass
+        except FileNotFoundError:
+            pass                                         # quiet: there was no such copy
+        except OSError as _qe:
+            ok = False; log_quiet("rec.purge_extras", _qe)
     for k in (stem + ".mp4", stem + ".jpg"):
         _REC_META.pop(k, None); _TRANSCODE.pop(k, None)
+    return ok
 
 
 def rec_delete(names, watch=None):
-    """Delete recordings (video + snapshot + info file of each). Returns how many were deleted."""
-    n_ok = 0
+    """Delete recordings (video + snapshot + info file of each). Returns (deleted, failed): deleted = nothing of it is left."""
+    n_ok = n_bad = 0
     for name in (names if isinstance(names, list) else [])[:500]:
         path = rec_path(name)
         if not path or _is_live(name, watch) or os.path.splitext(name)[1].lower() not in (".mp4", ".jpg"):
             continue
-        stem = os.path.splitext(name)[0]
+        stem = os.path.splitext(name)[0]; gone = True
         for ext in ((".mp4", ".jpg", ".json") if name.lower().endswith(".mp4") else (os.path.splitext(name)[1].lower(),)):
             try:
                 os.remove(os.path.join(rec_dir(), stem + ext))
+            except FileNotFoundError:
+                pass                                     # quiet: already gone
             except OSError as _qe:
-                log_quiet("rec.delete", _qe, gone_ok=True)
-        rec_purge_extras(stem)
-        n_ok += 1
+                gone = False; log_quiet("rec.delete", _qe)
+        gone = rec_purge_extras(stem) and gone
+        n_ok += gone; n_bad += not gone
     if n_ok:
         log_event("rec", f"{n_ok} recording(s) deleted from the preview page")
-    return n_ok
+    if n_bad:
+        log_event("rec", f"{n_bad} recording(s) could NOT be deleted from the preview page")
+    return n_ok, n_bad

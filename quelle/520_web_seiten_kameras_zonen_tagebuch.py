@@ -531,9 +531,10 @@ async function load() {
   });
 }
 async function share(e) {
-  const title = e.name + " – " + fmt(e.start), url = "/diary/img/" + e.img + "?share=1&cap=" + encodeURIComponent(title);
+  const title = e.name + " – " + fmt(e.start), url = "/diary/img/" + e.img + "?share=1&cap=" + encodeURIComponent(title) + "&lang=" + LANG;
   try {
-    const b = await (await fetch(url)).blob(), f = new File([b], e.img, {type: "image/jpeg"});
+    const r = await fetch(url); if (!r.ok) { alert("⚠ " + await r.text()); return; }   // e.g. the faces could not be pixelated
+    const b = await r.blob(), f = new File([b], e.img, {type: "image/jpeg"});
     if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: title}); return; }
   } catch (x) { if (x && x.name === "AbortError") return; }
   const a = el("a"); a.href = url; a.download = e.img; a.click();

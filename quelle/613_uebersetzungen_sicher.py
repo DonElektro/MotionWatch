@@ -83,7 +83,21 @@ _HX_SICHER = {
     '{n} recordings deleted, {k} kept': ('{n} Aufnahmen gelöscht, {k} behalten', '{n} enregistrements supprimés, {k} conservés', '{n} registrazioni eliminate, {k} conservate', '{n} registraziuns stizzadas, {k} tegnidas'),
     'please confirm': ('bitte bestätigen', 'merci de confirmer', 'conferma per favore', 'per plaschair confermar'),
 }
+_HX_SICHER2 = {                                            # 5.23.0: told when it did not work (430 / 578, 375 / 584)
+    '{n} recording(s) could not be deleted (details in the log)': (
+        '{n} Aufnahme(n) liessen sich nicht löschen (Einzelheiten im Protokoll)', '{n} enregistrement(s) n’ont pas pu être supprimés (détails dans le journal)',
+        'Impossibile eliminare {n} registrazione/i (dettagli nel registro)', '{n} registraziun(s) n’han betg pudì vegnir stizzadas (detagls en il protocol)'),
+    'not shared: the faces could not be made unrecognisable': (
+        'Nicht geteilt: Die Gesichter liessen sich nicht unkenntlich machen', 'Pas partagé : les visages n’ont pas pu être rendus méconnaissables',
+        'Non condiviso: non è stato possibile rendere irriconoscibili i volti', 'Betg cundividì: las fatschas n’han betg pudì vegnir fatgas nunenconuschentas'),
+    'The picture was NOT sent: the faces could not be made unrecognisable.': (
+        'Das Bild wurde NICHT mitgeschickt: Die Gesichter liessen sich nicht unkenntlich machen.',
+        'L’image n’a PAS été envoyée : les visages n’ont pas pu être rendus méconnaissables.',
+        'L’immagine NON è stata inviata: non è stato possibile rendere irriconoscibili i volti.',
+        'Il maletg n’è BETG vegnì tramess: las fatschas n’han betg pudì vegnir fatgas nunenconuschentas.'),
+}
 hx_register(_HX_SICHER)
+hx_register(_HX_SICHER2)
 
 
 # ---- the manual: one short section in every language (before «Tipps») ----------------------------------------------------

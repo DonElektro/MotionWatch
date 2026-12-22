@@ -68,9 +68,15 @@ def _faceblur_init():
         log_event("sys", "Blur faces when sharing: this OpenCV has no face or person detector - pictures are shared without blurring")
 
 
+class BlurError(ValueError):
+    """the faces could not be made unrecognisable: the picture must not leave the device"""
+    def __init__(self):
+        super().__init__("not shared: the faces could not be made unrecognisable")
+
+
 def _persons_find(img):
-    """person boxes (x, y, w, h) - HOG, else the SSD model"""
-    out = []
+    """person boxes (x, y, w, h) - HOG, else the SSD model. BlurError when every detector there is failed"""
+    out = []; ran = bad = 0
     h, w = img.shape[:2]
     if FACEBLUR["net"] is not None:
         try:
@@ -82,8 +88,9 @@ def _persons_find(img):
                     x1, y1, x2, y2 = (det[0, 0, i, 3:7] * np.array([w, h, w, h])).astype(int)
                     if x2 > x1 and y2 > y1:
                         out.append((max(0, x1), max(0, y1), x2 - x1, y2 - y1))
+            ran += 1
         except cv2.error as _qe:
-            log_quiet("privacy.blur_find_net", _qe)
+            bad += 1; log_quiet("privacy.blur_find_net", _qe)
     if not out and FACEBLUR["hog"] is not None:
         try:
             s = min(1.0, 800.0 / max(1, w))
@@ -94,13 +101,17 @@ def _persons_find(img):
             if small.shape[0] >= 128 and small.shape[1] >= 64:
                 rects, _ = FACEBLUR["hog"].detectMultiScale(small, winStride=(8, 8), padding=(8, 8), scale=1.05)
                 out = [(int(x / s), int(y / s), int(rw / s), int(rh / s)) for (x, y, rw, rh) in rects]
+            ran += 1
         except cv2.error as _qe:
-            log_quiet("privacy.blur_find_hog", _qe)
+            bad += 1; log_quiet("privacy.blur_find_hog", _qe)
+    if bad and not ran:
+        raise BlurError()
     return out
 
 
 def faces_find(img):
-    """[(x, y, w, h)] of the regions to make unrecognisable: faces, otherwise the heads of persons"""
+    """[(x, y, w, h)] of the regions to make unrecognisable: faces, otherwise the heads of persons. BlurError when the
+    search failed (5.23.0: «nothing found» and «could not look» are not the same - the callers then share nothing)"""
     _faceblur_init()
     if img is None or img.size == 0:
         return []
@@ -119,7 +130,8 @@ def faces_find(img):
                 try:
                     r = c.detectMultiScale(src, scaleFactor=1.1, minNeighbors=5, minSize=(mn, mn))
                 except cv2.error as _qe:
-                    log_quiet("privacy.blur_find_face", _qe); continue
+                    log_quiet("privacy.blur_find_face", _qe)
+                    raise BlurError()
                 for (x, y, w, h) in (r if len(r) else []):
                     if flip:
                         x = g.shape[1] - x - w
@@ -159,20 +171,22 @@ def faces_blur_image(img):
 
 
 def faces_blur_jpg(data, quality=90):
-    """JPEG bytes -> JPEG bytes with pixelated faces (the original data is not changed)"""
+    """JPEG bytes -> JPEG bytes with pixelated faces (the original data is not changed); None when that failed: nothing is shared"""
     if not CFG.get("share_blur_faces", True):
         return data
     try:
         img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
         if img is None:
-            return data
+            raise BlurError()
         if not faces_blur_image(img):
             return data
         ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, quality])
-        return buf.tobytes() if ok else data
+        if not ok:
+            raise BlurError()
+        return buf.tobytes()
     except Exception as e:
-        log_event("sys", f"Blur faces: {e}"[:160])
-        return data
+        log_event("sys", f"Blur faces: failed, the picture is not shared ({type(e).__name__})")
+        return None
 
 
 def faces_blur_video(src):

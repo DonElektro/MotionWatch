@@ -867,7 +867,7 @@ def _url_host(u):
 
 
 # ---- outbox (2.95.35): alarms that could not be sent are kept on the card and sent later (also after a restart) ----
-OUTBOX = {"n": 0, "lock": threading.Lock()}
+OUTBOX = {"n": 0, "lock": threading.Lock(), "sent": None}
 
 
 def _outbox_dir():
@@ -896,9 +896,41 @@ def outbox_add(p, jpg, fname):
         log_event("web", f"Outbox: {e}"[:160])
 
 
+def _outbox_sent():
+    """5.23.0: names of messages that went out but whose file could not be deleted - never sent again, also after a restart"""
+    if OUTBOX["sent"] is None:
+        try:
+            with open(os.path.join(DATA_DIR, "outbox_sent.json")) as f:
+                OUTBOX["sent"] = {str(x) for x in json.load(f)}
+        except (OSError, ValueError, TypeError) as _qe:
+            OUTBOX["sent"] = set(); log_quiet("push.outbox_sent_load", _qe, gone_ok=True)
+    return OUTBOX["sent"]
+
+
+def _outbox_done(f):
+    """the message f (….json) went out: remember it first, then delete it; only what cannot be deleted stays remembered"""
+    sent = _outbox_sent(); new = f not in sent; sent.add(f)
+    pj = os.path.join(_outbox_dir(), f)
+    for x in (pj, pj[:-5] + ".jpg"):
+        try:
+            os.remove(x)
+        except OSError as _qe:
+            log_quiet("push.outbox_sent", _qe, gone_ok=True)
+    if not os.path.exists(pj):
+        sent.discard(f)
+    if new == (f in sent):                               # the list changed: newly stuck, or an old one is gone at last
+        try:
+            p = os.path.join(DATA_DIR, "outbox_sent.json")
+            with open(p + ".tmp", "w") as fh:
+                json.dump(sorted(sent), fh)
+            os.replace(p + ".tmp", p)
+        except OSError as _qe:
+            log_quiet("push.outbox_sent_save", _qe)
+
+
 def outbox_count():
     try:
-        return sum(1 for f in os.listdir(_outbox_dir()) if f.endswith(".json"))
+        return sum(1 for f in os.listdir(_outbox_dir()) if f.endswith(".json") and f not in _outbox_sent())
     except OSError:
         return 0
 
@@ -910,6 +942,8 @@ def outbox_loop():
         try:
             w = WATCH_REF.get("w"); d = _outbox_dir()
             files = sorted(f for f in os.listdir(d) if f.endswith(".json")) if os.path.isdir(d) else []
+            for f in [f for f in files if f in _outbox_sent()]:      # went out already: only try to delete it again
+                _outbox_done(f); files.remove(f)
             OUTBOX["n"] = len(files)
             real_ok = Notifier.main_configured() and STATE.get("net", {}).get("online") is not False
             if files and w is not None and not sim_net_down():
@@ -934,24 +968,16 @@ def outbox_loop():
                     if m["p"].get("sandbox"):                # kept during a network test of the simulator: into the test inbox (285)
                         p_ = dict(m["p"], late=True)
                         sandbox_add(w.notifier._title(p_), w.notifier._text(p_), jpg, w.notifier._event(p_))
+                        _outbox_done(f)
                         msglog_add(w.notifier._title(p_), w.notifier._text(p_), w.notifier._event(p_), jpg, "test", "Test-Postfach · " + tr("sent later"))
                         log_event("web", "Alarm from the outbox sent later into the test inbox")
-                        for x in (pj, pi):
-                            try:
-                                os.remove(x)
-                            except OSError as _qe:
-                                log_quiet("push.outbox_drop_test", _qe, gone_ok=True)
                         continue
                     if not real_ok:
                         continue
                     try:
                         code, where = w.notifier._send_main(dict(m["p"], late=True), jpg, m.get("fname") or "alarm.jpg")
+                        _outbox_done(f)
                         log_event("web", f"Alarm from the outbox sent to {where} (HTTP {code})")
-                        for x in (pj, pi):
-                            try:
-                                os.remove(x)
-                            except OSError as _qe:
-                                log_quiet("push.outbox_sent", _qe, gone_ok=True)
                     except Exception:
                         break                            # still not possible - next round
             beat("outbox", 600, "Message outbox")

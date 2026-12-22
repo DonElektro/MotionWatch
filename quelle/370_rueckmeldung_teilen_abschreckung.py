@@ -308,6 +308,8 @@ def share_jpg(data, caption=""):
     """A picture as it leaves the Pi when shared: logo (if on), location only when wanted."""
     g = exif_gps_bytes(data) if CFG["share_gps"] else None
     data = faces_blur_jpg(data)                               # 2.98.14: faces pixelated (375), only in the shared copy
+    if data is None:
+        return None                                           # 5.23.0: could not be pixelated - nothing leaves the Pi
     data = brand_jpg(data, caption) if CFG["share_logo"] else data
     data = jpg_without_exif(data)
     if g:
