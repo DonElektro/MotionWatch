@@ -195,11 +195,11 @@ func klassisch() -> bool:
 
 func fahrzeug() -> bool:
 	"""Quad / Mover (Räder statt Beine)"""
-	return variante in ["q4", "mover"]
+	return ist_fahrzeug(variante)
 
 
 static func ist_fahrzeug(v: String) -> bool:
-	return v in ["q4", "mover"]
+	return VARIANTEN_F.any(func(e): return e[0] == v)   # (a new vehicle: one line in VARIANTEN_F and MODELLE)
 
 
 func _form() -> Array:
@@ -471,6 +471,8 @@ func set_variante(v: String) -> void:
 	v = variante_aus(v)
 	if v == variante and is_open():
 		return
+	if ist_fahrzeug(variante) and not ist_fahrzeug(v):
+		dist = 1.9                                    # (the vehicles are seen from farther away)
 	var was_open := is_open()
 	if was_open:
 		_save_store()
