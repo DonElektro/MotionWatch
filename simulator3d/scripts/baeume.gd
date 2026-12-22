@@ -16,6 +16,29 @@ extends RefCounted
 ##     Kamera dreht (shaders/baum_fern.gdshader, Bild texturen/flora_fern_<art>.png, mit werkzeuge/flora_fernbilder.gd aus
 ##     genau diesen Bäumen gerendert). Wechsel pro Baum im Shader (gleicher Abstand für alle Teile eines Baums).
 ##
+## Grafik «Bäume nah / fern» (Besitzer 21.12.2026, «deutlich realistischer», auch im Bergtal): GFX (ab Werk an; Umgebung
+## MW_BAEUME=alt oder Baeume.gfx = false = wie vorher, für Vergleiche):
+##   - nah: Foto-Zweige statt gezeichneter (texturen/baum_<art>.webp, werkzeuge/baum_fototexturen.py, CC0 Poly Haven,
+##     LIZENZEN.md), umgefärbt nach Kronenfarbe / Jahreszeit (FOTO_REF); kein Kugel-Kern mehr (die alten Kronen-Teile werfen
+##     nur noch den Schatten), dichtere Kronen (DICHTE), Wind pro Ast (shaders/baum_wind.gdshaderinc, Rinde und Blätter gleich).
+##   - fern: ein 3D-Bild (Impostor): der Baum aus 8 Richtungen und 2 Höhen fotografiert (werkzeuge/baum_impostor.gd ->
+##     texturen/baum_imp_<art>.webp + _n.webp, IMP), das Bild dreht sich mit, Licht aus den gebackenen Normalen; Übergang
+##     nah <-> fern weich (gerastert über FADE m, ohne Springen). Bergtal: alle Bäume (Fichte, Lärche, Arve, Legföhre) als
+##     3D-Bild statt der Kegel / Kugeln (die werfen nur noch Schatten) und nah im ganzen Tal mit Ästen (gemeinsame
+##     Baum-Netze, _netz: je Art drei Bäume, ein MultiMesh pro 64 m) – vorher nur 60 m um den Schlafplatz.
+##
+## Nachtrag 22.12.2026 (zweite Runde, «deutlich realistischer»):
+##   - Licht: die Kronen-Normale der Nadelbäume zeigt vom STAMM weg (vorher von der Kronenmitte: untere Baumhälfte schwarz);
+##     dazu Tiefe (innen / unten dunkler, Unterseite eines Zweigs im eigenen Schatten), jeder Baum sein eigenes Grün.
+##   - Schatten: die alten Kronen-Teile werfen ihn mit kleinerem Umriss (shaders/baum_schatten.gdshader, schatten_mat) – sonst
+##     stünde jede Karte im Schatten des eigenen Kegels; das Ferne-Bild empfängt keinen Schatten (es steht mitten im Kegel).
+##   - Rinde aus Fotos (texturen/baum_rinde.webp, vier Lagen, rinde_tex, RINDE_LAGE / RINDE_REF / RINDE_FOTO;
+##     werkzeuge/baum_rinde.py) statt des gesprenkelten Musters; Birke bleibt gezeichnet.
+##   - Nadel-Zweigbilder = ein ganzes Astende (Fischgrat aus vielen kleinen Foto-Zweigen) statt eines grossen Fächers.
+##   - Lite (Besitzer 22.12.2026, Variante A): im Bergtal Fichte, Lärche, Arve als 3D-Bild statt der Kegel, in jeder Entfernung,
+##     ohne Äste, ohne Normalen-Bild (lite_bilder, baum_fern.gdshader «einfach»). Das Pi-Paket hat keine texturen/ -> dort Kegel.
+##   - Schnell ansehen: werkzeuge/baum_studio.gd (ein paar Bäume auf leerer Fläche, rund 30 s).
+##
 ## Unverändert (Invarianten): Hindernisse, tree_spots, die Kronen-Teile selbst (Lage, Grösse, Material-Zwilling im
 ## Wärmebild, Ebene 2), sc.rng (eigener Zufall mit Startwert aus dem Ort). Die alten Stämme werfen weiter den Schatten
 ## (nur Schatten, bis NAH); die neuen Teile sind nur auf Ebene 1.
@@ -28,7 +51,7 @@ const NADEL := ["fichte", "tanne", "laerche", "kiefer", "arve", "legfoehre"]
 const FSPEC := {
 	"fichte": {"droop": Vector2(0.15, 0.35), "vorhang": 2, "nb": 1.0, "sprigs": 1.0, "tilt": Vector2(0.5, 1.1)},
 	"tanne": {"droop": Vector2(-0.06, 0.08), "vorhang": 0, "nb": 0.9, "sprigs": 1.3, "tilt": Vector2(0.35, 0.8)},
-	"laerche": {"droop": Vector2(0.2, 0.45), "vorhang": 1, "nb": 0.75, "sprigs": 0.9, "tilt": Vector2(0.5, 1.2)},
+	"laerche": {"droop": Vector2(0.2, 0.45), "vorhang": 1, "nb": 0.75, "sprigs": 0.9, "tilt": Vector2(0.5, 1.2), "gfx_sprigs": 1.3, "karte": 0.8},
 }
 # Laubbäume / Kiefer / Sträucher (_laub): stamm gabel | leiter (durchgehend) | ruten (vom Boden); bend = Bogen der Hauptäste,
 # knorr = knorrig, sec = Menge Seitenäste, tuft = Grösse der Büschel zum Kronen-Teil, haengt / auf = Büschel hängend / nach oben
@@ -89,6 +112,36 @@ static func split(art: String, p: Vector3) -> String:
 	return art
 
 
+# Grafik «Bäume nah / fern» (21.12.2026)
+static var gfx := OS.get_environment("MW_BAEUME") != "alt"
+const FADE := 8.0                    # m: weicher Übergang nah -> fern (gerastert)
+const DICHTE := 1.45                 # mehr Seitenäste / Büschel als vorher (kein Kern mehr dahinter)
+# mittlere Blattfarbe der Foto-Zweige (linear, von werkzeuge/baum_fototexturen.py)
+const FOTO_REF := {"fichte": Color(0.0531, 0.0773, 0.0182), "tanne": Color(0.0595, 0.0855, 0.0210), "kiefer": Color(0.0685, 0.0858, 0.0321), "laerche": Color(0.1049, 0.1507, 0.0363), "buche": Color(0.0817, 0.1006, 0.0248), "hasel": Color(0.1351, 0.1774, 0.0249), "birke": Color(0.1937, 0.2215, 0.0276), "obst": Color(0.1202, 0.1355, 0.0533), "liguster": Color(0.1443, 0.1604, 0.0702), "eiche": Color(0.0799, 0.0996, 0.0259), "ahorn": Color(0.1351, 0.1722, 0.0229), "esche": Color(0.1638, 0.1805, 0.0836), "holunder": Color(0.1443, 0.1907, 0.0288), "alpenrose": Color(0.1051, 0.1409, 0.0570)}
+# 3D-Bilder (werkzeuge/baum_impostor.gd): Rahmen (Breite, Höhe in m), Mitte über dem Fuss, Höhe des gebackenen Baums (m),
+# Pixel pro Rahmen (Höhe); 8 Richtungen × 2 Höhen (0°, 40°). Bergtal-Arten mit «berg_».
+const IMP_NA := 8
+const IMP_NE := 2
+const IMP_ELEV := 40.0
+# (Zeile von werkzeuge/baum_impostor.py)
+const IMP := {"ahorn": {"w": 6.046, "h": 9.069, "mid": 3.150, "baum_h": 5.776, "px": 192}, "berg_arve": {"w": 6.659, "h": 10.654, "mid": 3.931, "baum_h": 7.480, "px": 192}, "berg_fichte": {"w": 5.918, "h": 13.527, "mid": 5.918, "baum_h": 12.000, "px": 192}, "berg_laerche": {"w": 4.984, "h": 11.391, "mid": 5.050, "baum_h": 10.100, "px": 192}, "berg_legfoehre": {"w": 4.586, "h": 4.891, "mid": 0.451, "baum_h": 1.000, "px": 192}, "birke": {"w": 3.943, "h": 8.228, "mid": 3.506, "baum_h": 7.140, "px": 192}, "buche": {"w": 6.846, "h": 9.666, "mid": 3.228, "baum_h": 5.841, "px": 192}, "eiche": {"w": 10.860, "h": 13.366, "mid": 3.959, "baum_h": 7.015, "px": 192}, "esche": {"w": 6.330, "h": 9.495, "mid": 3.327, "baum_h": 5.719, "px": 192}, "fichte": {"w": 4.855, "h": 8.964, "mid": 3.539, "baum_h": 7.100, "px": 192}, "hasel": {"w": 3.914, "h": 5.077, "mid": 1.551, "baum_h": 2.562, "px": 192}, "holunder": {"w": 3.766, "h": 4.519, "mid": 0.766, "baum_h": 1.568, "px": 192}, "kiefer": {"w": 7.579, "h": 13.992, "mid": 5.639, "baum_h": 10.412, "px": 192}, "laerche": {"w": 4.653, "h": 7.976, "mid": 3.025, "baum_h": 6.050, "px": 192}, "obst": {"w": 5.001, "h": 6.669, "mid": 2.028, "baum_h": 3.583, "px": 192}, "tanne": {"w": 5.369, "h": 9.205, "mid": 3.550, "baum_h": 7.100, "px": 192}}
+const BERG_IMP := {"spruce": "berg_fichte", "larch": "berg_laerche", "arve": "berg_arve", "pine_shrub": "berg_legfoehre"}
+static var bake := false             # werkzeuge/baum_impostor.gd: no far pictures while baking
+# Foto-Rinde (22.12.2026): texturen/baum_rinde.webp = vier Lagen übereinander (werkzeuge/baum_rinde.py, dort RINDE_REF);
+# Lage je Art (-1 = gezeichnetes Muster wie bisher: Birke)
+const RINDE_REF := [Color(0.509, 0.464, 0.421), Color(0.373, 0.330, 0.290), Color(0.362, 0.337, 0.276), Color(0.406, 0.369, 0.299)]
+const RINDE_LAGE := {"fichte": 0, "arve": 0, "legfoehre": 0, "obst": 0, "ahorn": 0, "laerche": 1, "kiefer": 1, "eiche": 2, "esche": 2,
+		"holunder": 2, "buche": 3, "tanne": 3, "hasel": 3, "alpenrose": 3, "liguster": 3, "birke": -1}
+# Rindenfarbe mit Foto: Fichte und Lärche grauer (die rotbraunen Farben waren für das gezeichnete Muster)
+const RINDE_FOTO := {"fichte": Color(0.3, 0.25, 0.21), "laerche": Color(0.36, 0.27, 0.22), "arve": Color(0.36, 0.33, 0.3),
+		"tanne": Color(0.4, 0.4, 0.37), "esche": Color(0.36, 0.36, 0.32)}
+static var _rinde_tex: Texture2DArray = null
+# Lite (Besitzer 22.12.2026, Variante A): die Bergtal-Bäume als 3D-Bild statt der Kegel, in jeder Entfernung, ohne Äste und
+# ohne Normalen-Bild (eine Textur-Abfrage pro Bildpunkt). MW_BAEUME_LITE=0 = Kegel wie vorher (zum Messen).
+static var lite_bilder := OS.get_environment("MW_BAEUME_LITE") != "0"
+const LITE_WEIT := 350.0             # m: so weit sind die Bilder in Lite zu sehen (die Kegel: 220 m)
+static var _schatten_mat: ShaderMaterial = null
+
 static var _tex := {}
 static var _imp_mesh: ArrayMesh = null
 static var last := {}                # the last tree built (for werkzeuge/flora_fernbilder.gd)
@@ -97,6 +150,54 @@ static var force := ""               # werkzeuge/flora_fernbilder.gd: this speci
 
 static func nah(st: String) -> float:
 	return 70.0 if st == "hoch" else 45.0                     # Hoch: 70 m (dichter Wald: 90 m war schwer)
+
+
+static func foto(art: String) -> Texture2D:
+	"""das Foto-Zweigbild einer Art (oder null: gezeichnet wie bisher)"""
+	if not gfx:
+		return null
+	var a: String = TEX_OF.get(art, art)
+	var p := "res://texturen/baum_%s.webp" % a
+	return load(p) if ResourceLoader.exists(p) else null
+
+
+static func rinde_tex() -> Texture2DArray:
+	"""die Foto-Rinde als Textur mit vier Lagen (oder null: gezeichnet wie bisher)"""
+	if not gfx:
+		return null
+	if _rinde_tex == null and ResourceLoader.exists("res://texturen/baum_rinde.webp"):
+		var img: Image = (load("res://texturen/baum_rinde.webp") as Texture2D).get_image()
+		if img != null and img.get_width() > 0:
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGB8)
+			var w := img.get_width()
+			var lagen: Array[Image] = []
+			for i in range(img.get_height() / w):
+				var l := img.get_region(Rect2i(0, i * w, w, w))
+				l.generate_mipmaps()
+				lagen.append(l)
+			_rinde_tex = Texture2DArray.new()
+			_rinde_tex.create_from_images(lagen)
+	return _rinde_tex
+
+
+static func schatten_mat() -> ShaderMaterial:
+	"""Material der alten Kronen-Teile, die nur noch den Schatten werfen (kleiner: shaders/baum_schatten.gdshader)"""
+	if _schatten_mat == null:
+		_schatten_mat = ShaderMaterial.new()
+		_schatten_mat.shader = load("res://shaders/baum_schatten.gdshader")
+	return _schatten_mat
+
+
+static func imp_info(art: String) -> Dictionary:
+	"""Rahmen des 3D-Bilds einer Art (leer: keins -> flaches Bild wie bisher)"""
+	if not gfx:
+		return {}
+	var i: Dictionary = IMP.get(art, {})
+	if i.is_empty() or not ResourceLoader.exists("res://texturen/baum_imp_%s.webp" % art):
+		return {}
+	return i
 
 
 # ---- Gerüst ------------------------------------------------------------------------------------------------------------
@@ -238,49 +339,82 @@ static func _fichte(bm: Dictionary, r: RandomNumberGenerator, base_t: Transform3
 	_tube(B, pts, rads, 7 if st == "hoch" else 6, col, ctr, ups, wts)
 	var whorls := 4 if st == "hoch" else 3
 	var nb := maxi(3, int((8 if st == "hoch" else 7) * float(fs["nb"])))
-	var sprigs := maxi(2, int((6 if st == "hoch" else 4) * float(fs["sprigs"])))
-	for pt in parts:
-		var t: Transform3D = pt["t"]
-		var h: float = pt["h"]
-		var rb: float = pt["r"]
-		for wv in range(whorls):
-			var f := lerpf(0.3, 1.0, (wv + r.randf_range(0.2, 0.8)) / whorls)    # 1 = lower edge of the layer
-			var a0 := r.randf() * TAU
-			for bi in range(nb):
-				var a := a0 + TAU * bi / nb + r.randf_range(-0.25, 0.25)
-				var lp := Vector3(0, h * 0.5 - h * f, 0)
-				var start: Vector3 = t * lp
-				var outl := Vector3(cos(a), 0, sin(a))
-				var ln := rb * f * r.randf_range(0.85, 1.0)
-				var endl := lp + outl * ln + Vector3(0, -ln * r.randf_range(droop.x, droop.y), 0)
-				var endw: Vector3 = t * endl
-				var bend := upv * ln * s * 0.12
-				var bp := _curve(start, endw, bend, 3)
-				var br := clampf(0.012 + 0.02 * ln, 0.01, 0.05) * s
-				_tube(B, bp, [br, br * 0.7, br * 0.45, br * 0.25], 3, col, ctr,
-						[_up_in(parts, bp[0]), _up_in(parts, bp[1]), _up_in(parts, bp[2]), _up_in(parts, bp[3])], [0.25, 0.55, 0.8, 1.0])
-				var dirw := (endw - start).normalized()
-				var side := upv.cross(dirw).normalized()
-				var csz := clampf(ln * s * 0.85, 0.45, 1.4)
-				for sp in range(sprigs):                         # flat side sprigs, tilted so you see them from the side too
-					var u2 := lerpf(0.35, 0.95, (sp + r.randf()) / sprigs)
-					var at: Vector3 = start.lerp(endw, u2) + bend * (4.0 * u2 * (1.0 - u2))
-					var sd := side * (1.0 if sp % 2 == 0 else -1.0)
-					var d2 := (dirw * 0.75 + sd * 0.55 - upv * 0.15).normalized()
-					var face := upv.rotated(d2, r.randf_range(tilt.x, tilt.y) * (1.0 if r.randf() < 0.5 else -1.0))
-					_card(bm, art, at + d2 * csz * 0.4, _basis_y(d2, face, csz * 0.8, csz), ctr, _up_in(parts, at), k)
-				# the tip and a curtain of hanging twigs below the branch (seen from the side)
-				_card(bm, art, endw + dirw * csz * 0.3, _basis_y(dirw + upv * 0.2, upv.rotated(dirw, r.randf_range(-0.6, 0.6)), csz * 0.8, csz),
-						ctr, _up_in(parts, endw), k)
-				for cu in [0.5, 0.85].slice(0, int(fs["vorhang"])):   # hanging curtains (spruce): the cone behind hardly shows
-					var mid: Vector3 = start.lerp(endw, cu)
-					_card(bm, art, mid - upv * csz * 0.35, _basis_y(-upv * 0.8 + dirw * 0.4, Vector3(dirw.x, 0, dirw.z).rotated(Vector3.UP, r.randf_range(-0.5, 0.5)), csz * 0.9, csz * 0.95),
-							ctr, _up_in(parts, mid), k)
+	var sprigs := maxi(2, int((6 if st == "hoch" else 4) * float(fs.get("gfx_sprigs", fs["sprigs"]) if gfx else fs["sprigs"]) * (DICHTE if gfx else 1.0)))
+	if gfx:
+		# Grafik «Bäume nah»: Quirle gleichmässig den ganzen Stamm hinauf, Astlänge nach dem Umriss aller Kegel zusammen
+		# (vorher je Kegel: übereinander gestapelte Scheiben, «Pagode»)
+		# (round 2: small trees of the scenes closer whorls, the tall ones of the Bergtal as before)
+		var spacing := minf(0.42 if st == "hoch" else 0.55, maxf(0.36, top_y / s / 20.0)) * s * float({"tanne": 0.75, "laerche": 0.8}.get(art, 1.0))
+		var y := maxf(bot_y + 0.25 * s, 0.6 * s)
+		var a0 := r.randf() * TAU
+		while y < top_y - 0.3 * s:
+			var rad := 0.0
+			for pt in parts:
+				var cy: float = ((pt["t"].origin as Vector3) - root).dot(upv)
+				var hw: float = float(pt["h"]) * 0.5 * s
+				if y >= cy - hw and y <= cy + hw:
+					rad = maxf(rad, float(pt["r"]) * s * (1.0 - (y - (cy - hw)) / (2.0 * hw)))
+			if rad > 0.15 * s:
+				var start := root + upv * y
+				var nbw := maxi(3, int(nb * clampf(rad / (1.2 * s), 0.6, 1.2)))
+				for bi in range(nbw):
+					var a := a0 + TAU * bi / nbw + r.randf_range(-0.3, 0.3)
+					var outw := Vector3(cos(a), 0, sin(a))
+					outw = (outw - upv * outw.dot(upv)).normalized()
+					var ln := rad * r.randf_range(0.82, 1.02)
+					var endw := start + outw * ln - upv * ln * r.randf_range(droop.x, droop.y)
+					_ast_nadel(bm, art, r, start, endw, ln / s, upv, s, fs, tilt, sprigs, parts, ctr, k, B, col)
+			a0 += 2.39996                                          # golden angle: no two whorls alike
+			y += spacing * r.randf_range(0.8, 1.2)
+	else:
+		for pt in parts:
+			var t: Transform3D = pt["t"]
+			var h: float = pt["h"]
+			var rb: float = pt["r"]
+			for wv in range(whorls):
+				var f := lerpf(0.3, 1.0, (wv + r.randf_range(0.2, 0.8)) / whorls)    # 1 = lower edge of the layer
+				var a0 := r.randf() * TAU
+				for bi in range(nb):
+					var a := a0 + TAU * bi / nb + r.randf_range(-0.25, 0.25)
+					var lp := Vector3(0, h * 0.5 - h * f, 0)
+					var start: Vector3 = t * lp
+					var outl := Vector3(cos(a), 0, sin(a))
+					var ln := rb * f * r.randf_range(0.85, 1.0)
+					var endl := lp + outl * ln + Vector3(0, -ln * r.randf_range(droop.x, droop.y), 0)
+					var endw: Vector3 = t * endl
+					_ast_nadel(bm, art, r, start, endw, ln, upv, s, fs, tilt, sprigs, parts, ctr, k, B, col)
 	var topw := root + upv * top_y
 	for c in range(2):                                          # the leader at the top
 		var face := Vector3(cos(c * PI * 0.5), 0, sin(c * PI * 0.5))
 		_card(bm, art, topw - upv * 0.25 * s, _basis_y(upv, face, 0.5 * s, 0.8 * s), ctr, 2.0, k)
 	return {"h": top_y, "s": s}
+
+
+static func _ast_nadel(bm: Dictionary, art: String, r: RandomNumberGenerator, start: Vector3, endw: Vector3, ln: float, upv: Vector3, s: float,
+		fs: Dictionary, tilt: Vector2, sprigs: int, parts: Array, ctr: Vector3, k: int, B: Dictionary, col: Color) -> void:
+	"""ein Ast eines Nadelbaums: Röhre, flache Seitenzweige, Spitze, hängende Vorhänge (ln = Länge ohne Grösse des Baums)"""
+	var bend := upv * ln * s * 0.12
+	var bp := _curve(start, endw, bend, 3)
+	var br := clampf(0.012 + 0.02 * ln, 0.01, 0.05) * s
+	_tube(B, bp, [br, br * 0.7, br * 0.45, br * 0.25], 3, col, ctr,
+			[_up_in(parts, bp[0]), _up_in(parts, bp[1]), _up_in(parts, bp[2]), _up_in(parts, bp[3])], [0.25, 0.55, 0.8, 1.0])
+	var dirw := (endw - start).normalized()
+	var side := upv.cross(dirw).normalized()
+	var csz := clampf(ln * s * 0.85, 0.45, 1.4) * (float(fs.get("karte", 1.0)) if gfx else 1.0)   # larch: smaller, more sprays
+	for sp in range(sprigs):                         # flat side sprigs, tilted so you see them from the side too
+		var u2 := lerpf(0.35, 0.95, (sp + r.randf()) / sprigs)
+		var at: Vector3 = start.lerp(endw, u2) + bend * (4.0 * u2 * (1.0 - u2))
+		var sd := side * (1.0 if sp % 2 == 0 else -1.0)
+		var d2 := (dirw * 0.75 + sd * 0.55 - upv * 0.15).normalized()
+		var face := upv.rotated(d2, r.randf_range(tilt.x, tilt.y) * (1.0 if r.randf() < 0.5 else -1.0))
+		_card(bm, art, at + d2 * csz * 0.4, _basis_y(d2, face, csz * 0.8, csz), ctr, _up_in(parts, at), k)
+	# the tip and a curtain of hanging twigs below the branch (seen from the side)
+	_card(bm, art, endw + dirw * csz * 0.3, _basis_y(dirw + upv * 0.2, upv.rotated(dirw, r.randf_range(-0.6, 0.6)), csz * 0.8, csz),
+			ctr, _up_in(parts, endw), k)
+	for cu in [0.5, 0.85].slice(0, maxi(1, int(fs["vorhang"])) if gfx else int(fs["vorhang"])):   # hanging curtains: no gaps between the whorls
+		var mid: Vector3 = start.lerp(endw, cu)
+		_card(bm, art, mid - upv * csz * 0.35, _basis_y(-upv * 0.8 + dirw * 0.4, Vector3(dirw.x, 0, dirw.z).rotated(Vector3.UP, r.randf_range(-0.5, 0.5)), csz * 0.9, csz * 0.95),
+				ctr, _up_in(parts, mid), k)
 
 
 static func _laub(bm: Dictionary, r: RandomNumberGenerator, base_t: Transform3D, parts: Array, trunk_r: float, st: String, k: int, ctr: Vector3, art: String) -> Dictionary:
@@ -325,8 +459,9 @@ static func _laub(bm: Dictionary, r: RandomNumberGenerator, base_t: Transform3D,
 			wts2.append(clampf((u - 0.55) / 0.45, 0.0, 1.0) * 0.6)
 		_tube(B, pts2, rads2, 8 if st == "hoch" else 6, col, ctr, ups2, wts2)
 	var sec_mul: float = sp.get("sec", 1.0)
-	var nsec := int(((13 if st == "hoch" else 10) if stamm != "ruten" else (9 if st == "hoch" else 6)) * sec_mul)
-	var extra := int(((16 if st == "hoch" else 12) if stamm != "ruten" else (11 if st == "hoch" else 7)) * sec_mul)
+	var dk := DICHTE if gfx else 1.0
+	var nsec := int(((13 if st == "hoch" else 10) if stamm != "ruten" else (9 if st == "hoch" else 6)) * sec_mul * dk)
+	var extra := int(((16 if st == "hoch" else 12) if stamm != "ruten" else (11 if st == "hoch" else 7)) * sec_mul * dk)
 	var bend_k: float = sp.get("bend", 0.4)
 	var knorr: float = sp.get("knorr", 0.0)
 	var haengt: float = sp.get("haengt", 0.0)
@@ -398,7 +533,7 @@ static func _tuft_dir(dir: Vector3, out: Vector3, upv: Vector3, haengt: float, a
 # ---- Einstieg (von Flora.dress) ----------------------------------------------------------------------------------------
 static func _bm(job: Dictionary, st: String) -> Dictionary:
 	if not job.has("bm"):
-		job["bm"] = {"bark": {}, "cards": {}, "imp": {}, "crowns": [], "st": st, "bluete": {}}
+		job["bm"] = {"bark": {}, "cards": {}, "imp": {}, "crowns": [], "st": st, "bluete": {}, "netz": {}}
 	return job["bm"]
 
 
@@ -438,7 +573,11 @@ static func build(sc, plant: Node3D, art: String, st: String, job: Dictionary, b
 			elif mi.mesh is CylinderMesh:
 				var cy := mi.mesh as CylinderMesh
 				parts.append({"t": t, "h": cy.height, "r": maxf(cy.bottom_radius, cy.top_radius), "rx": 0.0, "ry": 0.0})
-			mi.material_override = kern_of.call(crown, art)        # smaller core (the same part: same place, same twin)
+			if gfx:
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY   # no core: only the shadow of the crown
+				mi.material_override = schatten_mat()              # (smaller: the cards outside stand in the sun)
+			else:
+				mi.material_override = kern_of.call(crown, art)    # smaller core (the same part: same place, same twin)
 			mi.visibility_range_end = d_near
 		elif mi.mesh is CylinderMesh:
 			if t.origin.y - base_t.origin.y < 5.0 * base_t.basis.get_scale().x:
@@ -456,7 +595,7 @@ static func _grow(bm: Dictionary, art: String, st: String, base_t: Transform3D, 
 	"""Gerüst, Büschel und (wenn es ein Bild gibt) das Ferne-Bild eines Baums; opts: no_imp, no_cards"""
 	bm["cur"] = _cell(bm, base_t.origin)
 	var r := RandomNumberGenerator.new()
-	r.seed = hash(Vector3i(roundi(base_t.origin.x * 10), roundi(base_t.origin.y * 10), roundi(base_t.origin.z * 10))) + 17
+	r.seed = hash(Vector3i(roundi(base_t.origin.x * 10), roundi(base_t.origin.y * 10), roundi(base_t.origin.z * 10))) + 17 + int(opts.get("seed", 0)) * 101
 	var k := _k(bm, crown)
 	var ctr := Vector3.ZERO
 	for pt in parts:
@@ -477,8 +616,12 @@ static func _grow(bm: Dictionary, art: String, st: String, base_t: Transform3D, 
 	if opts.get("no_imp", false) or not FERN.has(art):
 		return
 	# the far picture: one quad per tree (turns to the camera in the shader)
-	var fs: Vector2 = FERN[art]
 	var s: float = info["s"]
+	var ii := imp_info(art)
+	if not ii.is_empty():                                           # 3D picture: own direction, as high as this tree
+		_add_imp(bm, art, base_t.origin, r.randf() * TAU, s, float(info["h"]) / maxf(0.1, float(ii["baum_h"])), ctr - base_t.origin, k)
+		return
+	var fs: Vector2 = FERN[art]
 	var hy: float = float(info["h"]) / maxf(0.1, fs.y)          # as high as this tree
 	var flip := 1.0 if r.randf() < 0.5 else -1.0
 	var ikey := _cell(bm, base_t.origin, CELL * 2.0)
@@ -488,6 +631,19 @@ static func _grow(bm: Dictionary, art: String, st: String, base_t: Transform3D, 
 		bm["imp"][art][ikey] = []
 	bm["imp"][art][ikey].append([Transform3D(Basis().scaled(Vector3(s * flip, hy, s)), base_t.origin),
 			Color(ctr.x - base_t.origin.x, ctr.y - base_t.origin.y, ctr.z - base_t.origin.z, float(k))])
+
+
+static func _add_imp(bm: Dictionary, art: String, foot: Vector3, yaw: float, s: float, hy: float, to_ctr: Vector3, k: int, cell := CELL * 2.0) -> void:
+	"""ein 3D-Bild (Impostor): Lage, Richtung, Grösse"""
+	if bake:
+		return
+	var ikey := _cell(bm, foot, cell)
+	if not bm["imp"].has(art):
+		bm["imp"][art] = {}
+	if not bm["imp"][art].has(ikey):
+		bm["imp"][art][ikey] = []
+	bm["imp"][art][ikey].append([Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, hy, s)), foot),
+			Color(to_ctr.x, to_ctr.y, to_ctr.z, float(k))])
 
 
 static func hedge(job: Dictionary, st: String, xf: Transform3D, L: float, h: float, thick: float, kind: String, crown: ShaderMaterial, ground: Callable) -> void:
@@ -523,43 +679,177 @@ static func hedge(job: Dictionary, st: String, xf: Transform3D, L: float, h: flo
 		_card(bm, art, top, bt, top - Vector3.UP * 0.4, 0.0, k)
 
 
-static func bib(bm_job: Dictionary, st: String, kind: String, items: Array, d: Dictionary, to_world: Transform3D, crown: ShaderMaterial, season: String) -> int:
-	"""Bergtal (bib_berg.gd, MultiMesh-Bäume): Gerüst + Büschel für die nahen Bäume; die alten Kegel / Kugeln bleiben ganz
-	(Kern und Ferne wie bisher), die Büschel sitzen darum herum (Teile etwas grösser genommen)"""
+static func _bib_parts(d: Dictionary, xf: Transform3D, sc: float) -> Array:
+	"""[Kronen-Teile, Radius des Stamms] eines Bergtal-Baums (Teile der Bibliothek ohne Schnee) im Raum von xf"""
+	var parts := []
+	var trunk_r := 0.0
+	for part in d["p"]:
+		var typ := str(part[0])
+		if str(part[7]) == "e8ecf0":
+			continue                                           # snow on the branches
+		var pos := Vector3(float(part[4]), float(part[5]), float(part[6]))
+		var t: Transform3D = xf * Transform3D(Basis.from_euler(Vector3(deg_to_rad(float(part[8])), deg_to_rad(float(part[9])), deg_to_rad(float(part[10])))), pos)
+		if typ == "k":
+			parts.append({"t": t, "h": float(part[2]), "r": float(part[1]) * 1.08, "rx": 0.0, "ry": 0.0})
+		elif typ == "s":
+			parts.append({"t": t, "rx": float(part[1]) * sc * 1.1, "ry": float(part[2]) * 0.5 * sc * 1.1, "h": float(part[2]), "r": float(part[1])})
+		elif typ == "c":
+			trunk_r = maxf(trunk_r, maxf(float(part[1]), float(part[3])) * sc)
+	return [parts, trunk_r if trunk_r > 0.0 else 0.03 * sc]
+
+
+static func bib(bm_job: Dictionary, st: String, kind: String, items: Array, d: Dictionary, to_world: Transform3D, crown: ShaderMaterial, season: String, mmis := [], voll := {}) -> int:
+	"""Bergtal (bib_berg.gd, MultiMesh-Bäume). Mit 3D-Bild (gfx, BERG_IMP): jeder Baum im ganzen Tal bekommt nah Äste und
+	Nadeln (gemeinsame Netze, _netz) und fern das 3D-Bild; die Kegel / Kugeln (mmis = ihre sichtbaren MultiMeshes) werfen nur
+	noch den Schatten; voll = Teile des belaubten Baums (die Lärche im Winter: gleiches Gerüst, kahl).
+	Sonst wie vorher: Gerüst + Büschel nur nahe beim Schlafplatz, um die Kegel / Kugeln herum (Zwergsträucher)."""
 	var art: String = {"spruce": "fichte", "larch": "laerche", "arve": "arve", "pine_shrub": "legfoehre", "dwarf_shrub": "alpenrose"}.get(kind, "")
-	if art == "" or (art == "laerche" and season == "winter"):
+	var ia: String = BERG_IMP.get(kind, "")
+	var ii := imp_info(ia) if ia != "" and not bake else {}
+	if art == "" or (art == "laerche" and season == "winter" and ii.is_empty()):
 		return 0
 	var bm := _bm(bm_job, st)
 	if art == "alpenrose":
 		bm["bluete"]["alpenrose"] = season == "sommer"
-	var lim := nah(st) + 15.0
+	if season == "winter":
+		bm["schnee"] = true
 	var n := 0
+	if not ii.is_empty():
+		for g: GeometryInstance3D in mmis:                 # the cones / balls: only their shadow (the far ones: nothing)
+			if g.layers != 1:
+				continue
+			if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				g.visible = false
+			else:
+				g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				g.material_override = schatten_mat()
+		var k := _k(bm, crown)
+		var mid := _mitte(_bib_parts(voll, Transform3D(), 1.0)[0])
+		if st == "lite":                                       # only the pictures (Lite has no shadows of the trees: cones away)
+			for g: GeometryInstance3D in mmis:
+				if g.layers == 1:
+					g.visible = false
+			for e in items:
+				var sc0 := float(e[2]) if e.size() > 2 else 1.0
+				var xf0: Transform3D = to_world * Transform3D(Basis(Vector3.UP, float(e[1])).scaled(Vector3.ONE * sc0), e[0])
+				_add_imp(bm, ia, xf0.origin, float(e[1]) + to_world.basis.get_euler().y, sc0, sc0, mid * sc0, k, CELL * 8.0)
+				n += 1
+			return n
+		var netz: Dictionary = bm["netz"]
+		if not netz.has(art):
+			netz[art] = {"d": voll, "cells": {}}
+		for e in items:
+			var sc := float(e[2]) if e.size() > 2 else 1.0
+			var xf: Transform3D = to_world * Transform3D(Basis(Vector3.UP, float(e[1])).scaled(Vector3.ONE * sc), e[0])
+			_add_imp(bm, ia, xf.origin, float(e[1]) + to_world.basis.get_euler().y, sc, sc, mid * sc, k, CELL * 8.0)
+			var key := _cell(bm, xf.origin, NETZ_CELL)
+			if not netz[art]["cells"].has(key):
+				netz[art]["cells"][key] = []
+			netz[art]["cells"][key].append([xf, Color(k, 0, 0, 0)])
+			n += 1
+		return n
+	var lim := nah(st) + 15.0
 	for e in items:
 		var p: Vector3 = e[0]
 		var sc := float(e[2]) if e.size() > 2 else 1.0
 		var xf: Transform3D = to_world * Transform3D(Basis(Vector3.UP, float(e[1])).scaled(Vector3.ONE * sc), p)
 		if Vector2(xf.origin.x, xf.origin.z).length() > lim:
 			continue                                           # the cards would be too far (collapse anyway)
-		var parts := []
-		var trunk_r := 0.0
-		for part in d["p"]:
-			var typ := str(part[0])
-			var pos := Vector3(float(part[4]), float(part[5]), float(part[6]))
-			var t: Transform3D = xf * Transform3D(Basis.from_euler(Vector3(deg_to_rad(float(part[8])), deg_to_rad(float(part[9])), deg_to_rad(float(part[10])))), pos)
-			var col := str(part[7])
-			if col == "e8ecf0":
-				continue                                       # snow on the branches
-			if typ == "k":
-				parts.append({"t": t, "h": float(part[2]), "r": float(part[1]) * 1.08, "rx": 0.0, "ry": 0.0})
-			elif typ == "s":
-				parts.append({"t": t, "rx": float(part[1]) * sc * 1.1, "ry": float(part[2]) * 0.5 * sc * 1.1, "h": float(part[2]), "r": float(part[1])})
-			elif typ == "c":
-				trunk_r = maxf(trunk_r, maxf(float(part[1]), float(part[3])) * sc)
-		if parts.is_empty():
+		var bp := _bib_parts(d, xf, sc)
+		if bp[0].is_empty():
 			continue
-		_grow(bm, art, st, xf, parts, crown, trunk_r if trunk_r > 0.0 else 0.03 * sc, {"no_imp": true})
+		_grow(bm, art, st, xf, bp[0], crown, bp[1], {"no_imp": true})
 		n += 1
 	return n
+
+
+# ---- gemeinsame Baum-Netze (Bergtal: Tausende Bäume, je Art NETZ_V verschiedene) -----------------------------------------
+const NETZ_V := 3
+const FALTE := 0.42                  # tan of the fold of a spray (about 23°)
+static var falten := OS.get_environment("MW_BAEUME_FALTEN") != "0"   # (0 = flat cards, to compare the cost)
+const NETZ_CELL := 64.0
+static var _netze := {}              # "art|st|v" -> [Rinde ArrayMesh, Karten ArrayMesh]
+
+
+static func _mitte(parts: Array) -> Vector3:
+	var c := Vector3.ZERO
+	for pt in parts:
+		c += pt["t"].origin
+	return c / maxf(1.0, parts.size())
+
+
+static func _netz(art: String, st: String, v: int, d: Dictionary) -> Array:
+	"""ein ganzer Baum als zwei Netze (Rinde, Karten) im eigenen Raum (Fuss im Nullpunkt, Grösse 1) – einmal pro Sitzung gebaut;
+	CUSTOM0 = Mitte der Krone + Höhe, CUSTOM1 = Mitte der Karte (shaders/baum_karten.gdshader «netz»)"""
+	var key := "%s|%s|%d" % [art, st, v]
+	if _netze.has(key):
+		return _netze[key]
+	var bm := {"bark": {}, "cards": {}, "imp": {}, "crowns": [], "st": st, "bluete": {}, "netz": {}}
+	var bp := _bib_parts(d, Transform3D(), 1.0)
+	_grow(bm, art, st, Transform3D(), bp[0], null, bp[1], {"no_imp": true, "seed": v + 1})
+	var B: Dictionary = bm["bark"].values()[0]
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var U := PackedVector2Array()
+	var C0 := PackedFloat32Array()
+	var C1 := PackedFloat32Array()
+	var I := PackedInt32Array()
+	for c in bm["cards"][art].values()[0]:
+		var t: Transform3D = c[0]
+		var o: Vector3 = t.origin
+		var cu: Color = c[1]
+		var b0 := V.size()
+		if gfx and falten and (st == "hoch" or (b0 / 4) % 2 == 0):   # Normal: about every second spray (triangles), Hoch: all
+			# round 2 («ganz nah»): a spray is folded along its axis, both sides drooping (two quads) - no flat boards
+			var nz := t.basis.z.normalized()
+			var xh := t.basis.x.normalized()
+			var dn := -nz if nz.y > 0.15 else (nz if nz.y < -0.15 else nz * (1.0 if b0 % 16 < 8 else -1.0))
+			var amt := t.basis.x.length() * 0.5 * FALTE
+			for q in [Vector2(-0.5, 0.5), Vector2(0.0, 0.5), Vector2(0.5, 0.5), Vector2(-0.5, -0.5), Vector2(0.0, -0.5), Vector2(0.5, -0.5)]:
+				var side := signf(q.x)
+				V.append(o + t.basis.x * q.x + t.basis.y * q.y + dn * amt * absf(side))
+				N.append((nz + xh * side * FALTE * nz.dot(-dn)).normalized())
+				U.append(Vector2(q.x + 0.5, 0.5 - q.y))
+				C0.append_array([o.x + cu.r, o.y + cu.g, o.z + cu.b, cu.a])
+				C1.append_array([o.x, o.y, o.z, 0.0])
+			I.append_array([b0, b0 + 1, b0 + 4, b0, b0 + 4, b0 + 3, b0 + 1, b0 + 2, b0 + 5, b0 + 1, b0 + 5, b0 + 4])
+			continue
+		for q in [Vector2(-0.5, 0.5), Vector2(0.5, 0.5), Vector2(0.5, -0.5), Vector2(-0.5, -0.5)]:
+			V.append(o + t.basis.x * q.x + t.basis.y * q.y)
+			N.append(t.basis.z.normalized())
+			U.append(Vector2(q.x + 0.5, 0.5 - q.y))
+			C0.append_array([o.x + cu.r, o.y + cu.g, o.z + cu.b, cu.a])
+			C1.append_array([o.x, o.y, o.z, 0.0])
+		I.append_array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_TEX_UV] = U
+	arr[Mesh.ARRAY_CUSTOM0] = C0
+	arr[Mesh.ARRAY_CUSTOM1] = C1
+	arr[Mesh.ARRAY_INDEX] = I
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {},
+			(Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
+	_netze[key] = [_bark_mesh(B), am]
+	return _netze[key]
+
+
+static func _bark_mesh(B: Dictionary) -> ArrayMesh:
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = B["v"]
+	arr[Mesh.ARRAY_NORMAL] = B["n"]
+	arr[Mesh.ARRAY_TEX_UV] = B["uv"]
+	arr[Mesh.ARRAY_TEX_UV2] = B["uv2"]
+	arr[Mesh.ARRAY_COLOR] = B["c"]
+	arr[Mesh.ARRAY_CUSTOM0] = B["cu"]
+	arr[Mesh.ARRAY_INDEX] = B["i"]
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {},
+			Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	return am
 
 
 # ---- in die Szene (von Flora._flush) -----------------------------------------------------------------------------------
@@ -568,13 +858,15 @@ static func flush(job: Dictionary, root: Node3D, sync: Node, noise: Texture2D) -
 		return
 	var bm: Dictionary = job["bm"]
 	var st: String = bm["st"]
-	var d_near := nah(st)
+	var d_near := nah(st) if st != "lite" else 0.0
 	var mats := []
 	var bark_m := ShaderMaterial.new()
 	bark_m.shader = load("res://shaders/rinde.gdshader")
 	bark_m.set_shader_parameter("noise_tex", noise)
 	bark_m.set_shader_parameter("near_d", d_near)
 	bark_m.set_shader_parameter("fine", 1.0 if st == "hoch" else 0.0)
+	var fade := FADE if gfx else 0.0
+	bark_m.set_shader_parameter("fade_band", fade)
 	var bc := PackedColorArray()
 	var bp := PackedColorArray()
 	for a in RINDE_ARTEN:
@@ -583,60 +875,105 @@ static func flush(job: Dictionary, root: Node3D, sync: Node, noise: Texture2D) -
 		bp.append(Color(v.x, v.y, v.z, v.w))
 	bark_m.set_shader_parameter("bark_cols", bc)
 	bark_m.set_shader_parameter("bark_p", bp)
+	var rt := rinde_tex() if st != "lite" else null
+	if rt != null:
+		var lg := PackedFloat32Array()
+		for a in RINDE_ARTEN:
+			lg.append(float(RINDE_LAGE.get(a, -1)))
+		for a in RINDE_FOTO:
+			bc[RINDE_ARTEN.find(a)] = RINDE_FOTO[a]
+		bark_m.set_shader_parameter("bark_cols", bc)
+		bark_m.set_shader_parameter("foto", 1.0)
+		bark_m.set_shader_parameter("foto_tex", rt)
+		bark_m.set_shader_parameter("foto_ref", PackedColorArray(RINDE_REF))
+		bark_m.set_shader_parameter("foto_lage", lg)
 	mats.append(bark_m)
 	for key in bm["bark"]:
 		var B: Dictionary = bm["bark"][key]
 		if B["v"].is_empty():
 			continue
-		var arr := []
-		arr.resize(Mesh.ARRAY_MAX)
-		arr[Mesh.ARRAY_VERTEX] = B["v"]
-		arr[Mesh.ARRAY_NORMAL] = B["n"]
-		arr[Mesh.ARRAY_TEX_UV] = B["uv"]
-		arr[Mesh.ARRAY_TEX_UV2] = B["uv2"]
-		arr[Mesh.ARRAY_COLOR] = B["c"]
-		arr[Mesh.ARRAY_CUSTOM0] = B["cu"]
-		arr[Mesh.ARRAY_INDEX] = B["i"]
-		var am := ArrayMesh.new()
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {},
-				Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 		var mi := MeshInstance3D.new()
 		mi.name = "rinde"
 		mi.set_meta("flora_teil", "rinde")
-		mi.mesh = am
+		mi.mesh = _bark_mesh(B)
 		mi.material_override = bark_m
 		mi.layers = 1
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # the old trunks throw the shadow
 		mi.visibility_range_end = d_near + CELL * 0.75
 		root.add_child(mi)
 	for art in bm["cards"]:
-		var cm := ShaderMaterial.new()
-		cm.shader = load("res://shaders/baum_karten.gdshader")
-		cm.set_shader_parameter("leaf_tex", tex(TEX_OF.get(art, art)))
-		cm.set_shader_parameter("noise_tex", noise)
-		cm.set_shader_parameter("near_d", d_near)
-		cm.set_shader_parameter("backlight_k", 0.25 if st == "hoch" else 0.15)
-		cm.set_shader_parameter("twig_col", RINDE.get(art, RINDE["hasel"]))
-		cm.set_shader_parameter("conifer", 1.0 if art in NADEL or art == "thuja" else 0.0)
-		cm.set_shader_parameter("bluete_col", BLUETE.get(art, Color(0.8, 0.8, 0.8)))
-		cm.set_shader_parameter("bluete_an", 1.0 if bm["bluete"].get(art, true) else 0.0)
+		var cm := _karten_mat(bm, art, st, noise, d_near, fade)
 		mats.append(cm)
 		for key in bm["cards"][art]:
 			var list: Array = bm["cards"][art][key]
 			_mm(root, "baum_karten", list, _quad(), cm, d_near + CELL * 0.75, 0.0)
+	for art in bm["netz"]:                                     # Bergtal: whole trees as shared meshes, cells of 64 m
+		var nm := _karten_mat(bm, art, st, noise, d_near, fade)
+		nm.set_shader_parameter("netz", 1.0)
+		mats.append(nm)
+		var cells: Dictionary = bm["netz"][art]["cells"]
+		for key: Vector2i in cells:
+			var ms := _netz(art, st, posmod(key.x * 2 + key.y, NETZ_V), bm["netz"][art]["d"])
+			_mm(root, "rinde", cells[key], ms[0], bark_m, d_near + NETZ_CELL * 0.75, 0.0)
+			_mm(root, "baum_karten", cells[key], ms[1], nm, d_near + NETZ_CELL * 0.75, 0.0)
 	for art in bm["imp"]:
 		var im := ShaderMaterial.new()
 		im.shader = load("res://shaders/baum_fern.gdshader")
-		im.set_shader_parameter("imp_tex", load("res://texturen/flora_fern_%s.png" % art) if ResourceLoader.exists("res://texturen/flora_fern_%s.png" % art) else tex(art))
 		im.set_shader_parameter("noise_tex", noise)
 		im.set_shader_parameter("near_d", d_near)
-		im.set_shader_parameter("size", FERN[art])
-		im.set_shader_parameter("bark_col", RINDE[art])
+		var ii := imp_info(art)
+		var berg := str(art).begins_with("berg_")
+		var ra: String = {"berg_fichte": "fichte", "berg_laerche": "laerche", "berg_arve": "arve", "berg_legfoehre": "legfoehre"}.get(art, art)
+		im.set_shader_parameter("bark_col", (RINDE_FOTO if gfx else RINDE).get(ra, RINDE.get(ra, RINDE["fichte"])))
+		if not ii.is_empty():
+			im.set_shader_parameter("imp", 1.0)
+			im.set_shader_parameter("imp_tex", load("res://texturen/baum_imp_%s.webp" % art))
+			if st == "lite" or not ResourceLoader.exists("res://texturen/baum_imp_%s_n.webp" % art):   # (Web-Paket «lite»: no normal pictures)
+				im.set_shader_parameter("einfach", 1.0)
+			else:
+				im.set_shader_parameter("imp_nrm", load("res://texturen/baum_imp_%s_n.webp" % art))
+			im.set_shader_parameter("size", Vector2(float(ii["w"]), float(ii["h"])))
+			im.set_shader_parameter("mid", float(ii["mid"]))
+			im.set_shader_parameter("px_h", float(ii.get("px", 192)))
+			im.set_shader_parameter("na", float(IMP_NA))
+			im.set_shader_parameter("ne", float(IMP_NE))
+			im.set_shader_parameter("elev", IMP_ELEV)
+			im.set_shader_parameter("fade_band", fade if st != "lite" else 0.0)
+			im.set_shader_parameter("schnee", 1.0 if bm.get("schnee", false) else 0.0)
+		else:
+			im.set_shader_parameter("imp_tex", load("res://texturen/flora_fern_%s.png" % art) if ResourceLoader.exists("res://texturen/flora_fern_%s.png" % art) else tex(art))
+			im.set_shader_parameter("size", FERN[art])
 		mats.append(im)
 		for key in bm["imp"][art]:
-			_mm(root, "baum_fern", bm["imp"][art][key], _imp(), im, 0.0, maxf(0.0, d_near - CELL * 1.5))
+			# Bergtal: big groups (256 m), visible much further than the cones were (480 m; only two triangles per tree); scenes: from a bit before NAH on
+			_mm(root, "baum_fern", bm["imp"][art][key], _imp(), im, (LITE_WEIT if st == "lite" else 1100.0) if berg else 0.0,
+					0.0 if berg else maxf(0.0, d_near - CELL * 1.5 - fade))
 	sync.groups.append([bm["crowns"], mats])
 	sync_group([bm["crowns"], mats])
+
+
+static func _karten_mat(bm: Dictionary, art: String, st: String, noise: Texture2D, d_near: float, fade: float) -> ShaderMaterial:
+	"""Material der Blatt- / Nadel-Karten einer Art"""
+	var cm := ShaderMaterial.new()
+	cm.shader = load("res://shaders/baum_karten.gdshader")
+	cm.set_shader_parameter("noise_tex", noise)
+	cm.set_shader_parameter("near_d", d_near)
+	cm.set_shader_parameter("backlight_k", 0.25 if st == "hoch" else 0.15)
+	cm.set_shader_parameter("twig_col", RINDE.get(art, RINDE["hasel"]))
+	cm.set_shader_parameter("conifer", 1.0 if art in NADEL or art == "thuja" else 0.0)
+	cm.set_shader_parameter("bluete_col", BLUETE.get(art, Color(0.8, 0.8, 0.8)))
+	cm.set_shader_parameter("bluete_an", 1.0 if bm["bluete"].get(art, true) else 0.0)
+	cm.set_shader_parameter("fade_band", fade)
+	var ft := foto(art)
+	if ft == null:
+		cm.set_shader_parameter("leaf_tex", tex(TEX_OF.get(art, art)))   # drawn in code (Pi package without texturen/)
+	else:
+		cm.set_shader_parameter("foto", 1.0)
+		cm.set_shader_parameter("foto_tex", ft)
+		var rc: Color = FOTO_REF.get(TEX_OF.get(art, art), Color(0.1, 0.13, 0.03))
+		cm.set_shader_parameter("foto_ref", rc.linear_to_srgb())     # source_color: as the crown colours
+		cm.set_shader_parameter("schnee", 1.0 if bm.get("schnee", false) else 0.0)
+	return cm
 
 
 static func _mm(root: Node3D, nm: String, list: Array, mesh: Mesh, mat: Material, vis_end: float, vis_begin: float) -> void:
@@ -661,7 +998,7 @@ static func _mm(root: Node3D, nm: String, list: Array, mesh: Mesh, mat: Material
 	mmi.material_override = mat
 	mmi.layers = 1
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mmi.custom_aabb = AABB(lo - Vector3(3, 1, 3), hi - lo + Vector3(6, 12, 6))
+	mmi.custom_aabb = AABB(lo - Vector3(4, 2, 4), hi - lo + Vector3(8, 22, 8))
 	if vis_end > 0.0:
 		mmi.visibility_range_end = vis_end
 	if vis_begin > 0.0:
@@ -690,7 +1027,7 @@ static func _imp() -> ArrayMesh:
 		arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 2, 1, 0, 3, 2])
 		_imp_mesh = ArrayMesh.new()
 		_imp_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		_imp_mesh.custom_aabb = AABB(Vector3(-4, 0, -4), Vector3(8, 12, 8))
+		_imp_mesh.custom_aabb = AABB(Vector3(-6, -2, -6), Vector3(12, 16, 12))   # 3D picture: centred, turns to the camera
 	return _imp_mesh
 
 
@@ -714,6 +1051,8 @@ static func sync_group(g: Array) -> void:
 		cols[i] = cv if cv != null else Color(0.2, 0.4, 0.15)                      # sRGB, like the crown (source_color in the shaders)
 		var b = c.get_shader_parameter("bare")
 		var bl = c.get_shader_parameter("blossom")
+		if c.get_meta("kahl", false):
+			b = 1.0                                              # Bergtal: the larch in winter
 		states[i] = Color(float(b) if b != null else 0.0, float(bl) if bl != null else 0.0, 0, 0)
 	var c0: ShaderMaterial = crowns[0]
 	for m in g[1]:

@@ -22,6 +22,7 @@ extends RefCounted
 ## um den Standort von MoveEye (Blöcke 20 m, Bäume 35 m, Felszähne 50 m: die Sicht der Kameras bleibt frei).
 
 const AD = preload("res://scripts/bergtal_abenteuer_daten.gd")
+const Natur = preload("res://scripts/grafik_natur.gd")
 
 # Fundstellen, Rastplätze, Tore, Ziele der Geschichten (Grossvater / Abenteuer, Maggie, Geschichten, Horror, Erlebnisse,
 # Orte): alle festen Tal-Koordinaten aus den Skripten (Stand 31.10.2026), je 10 m frei. Neue Geschichten-Orte hier ergänzen.
@@ -470,6 +471,56 @@ func _horizon(lk: Array, wl: float) -> ImageTexture:
 static var _lake_shader: Shader
 
 
+static var _hz2 := {}
+
+
+func _horizon2(lk: Array, wl: float) -> ImageTexture:
+	"""«5 Wasser»: das Land rund um den See als Bild für den Spiegel: 256 Richtungen × 48 Höhenwinkel (0 … 45°); rgb = Farbe
+	des Landes in dieser Richtung und Höhe (Wald am Ufer, Wiese, heller Fels, Schnee; mit der Entfernung blasser), a = Land.
+	So stehen Berg und Waldrand erkennbar im Wasser (das alte Profil kennt nur eine Farbe pro Richtung)."""
+	var key := str(lk[0])
+	if _hz2.has(key):
+		return _hz2[key]
+	var c: Vector2 = lk[0]
+	const W := 256
+	const HH := 48
+	var img := Image.create(W, HH, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.6, 0.68, 0.78, 0.0))
+	for i in range(W):
+		var az := (i + 0.5) / W * TAU - PI
+		var d := Vector2(sin(az), cos(az))
+		var best := 0.0
+		var row := 0
+		var dist := 10.0
+		while dist < 2600.0 and row < HH:
+			var q := c + d * dist
+			var h: float = bt.H(q.x, q.y)
+			var innen := absf(q.x) < 1024.0 and absf(q.y) < 1024.0
+			var fk: float = bt.forest_k(q.x, q.y, h) if innen else 0.0
+			var top := h + 12.0 * smoothstep(0.2, 0.5, fk)
+			var a := atan2(top - wl, dist) / (PI / 4.0)
+			if a > best and bt._ell(q, lk) > 1.03:
+				var col := Color(0.46, 0.52, 0.3)                    # Alpwiese
+				var sl: float = bt.slope_deg(q.x, q.y, 4.0)
+				if fk > 0.3:
+					col = Color(0.17, 0.25, 0.15)                     # Fichtenwald (im Spiegel dunkel, aber nie schwarz)
+				elif sl > 36.0:
+					col = Color(0.74, 0.73, 0.7)                      # heller Kalk (spiegelt hell)
+				elif h > 900.0:
+					col = Color(0.8, 0.82, 0.86)
+				col = col * (0.82 + 0.3 * sin(q.x * 0.021 + q.y * 0.013) * sin(q.y * 0.017))   # Bänder, Flecken
+				col = col.lerp(Color(0.62, 0.7, 0.8), clampf(dist / 2600.0, 0.0, 1.0) * 0.55)   # Luft dazwischen
+				var r1 := mini(HH, int(ceil(a * HH)))
+				for r in range(row, r1):
+					img.set_pixel(i, r, Color(col.r, col.g, col.b, 1.0))
+				row = r1
+				best = a
+			dist += 6.0 if dist < 200.0 else 24.0
+	var tex := ImageTexture.create_from_image(img)
+	_hz2[key] = tex
+	return tex
+
+
 func lake_material(lk: Array) -> ShaderMaterial:
 	if _lake_shader == null:
 		_lake_shader = load("res://shaders/bergsee.gdshader")
@@ -480,6 +531,12 @@ func lake_material(lk: Array) -> ShaderMaterial:
 	mt.set_shader_parameter("horizon", _horizon(lk, wl))
 	mt.set_shader_parameter("spring", 1.0 if bt.season == "fruehling" else 0.0)
 	preload("res://scripts/bergtal_texturen.gd").lake(m, mt)   # 3.30 Foto-Texturen: Seegrund am Ufer (aus/Lite: wie vorher)
+	if Natur.stufe(m) > 0:                                     # «5 Wasser» (grafik_natur.gd): Wellen im Wind, Glitzern
+		mt.set_shader_parameter("wellen", Natur.tex("wellen_fein"))
+		mt.set_shader_parameter("horizon2", _horizon2(lk, wl))
+		mt.set_shader_parameter("wellen_k", 1.0)
+		mt.set_shader_parameter("wind_k", clampf(float(m.wind) / 40.0, 0.05, 1.0))
+		Natur.wasser_merken(mt)
 	return mt
 
 

@@ -49,9 +49,10 @@ def mw_messages():
         return {"err": str(e)}
 
 
-def mw_set(key, value):
+def mw_set(key, value, weg="/api/set"):
+    """weg /api/set: Schalter und Zahlen, /api/text: Auswahlen (z. B. ai_model)"""
     try:
-        return http_json(K["mw"] + "/api/set", {"key": key, "value": value}, timeout=8)
+        return http_json(K["mw"] + weg, {"key": key, "value": value}, timeout=8)
     except Exception as e:
         return {"err": str(e)}
 
@@ -146,6 +147,32 @@ COND = {
     "nachtregen": ("Nacht, Regen, Infrarot", 23.5, "rain", True, (7.0, 5.0, 6.0)),
     "dunkel":     ("Nacht ohne Licht (nur Wärmebild)", 23.0, "clear", False, (7.0, 5.0, 6.0)),
 }
+
+
+def abend_stunde(t=None, hoehe=-2.0):
+    """Uhrzeit (Dezimalstunden, Schweizer Zeit wie im Simulator) der echten Abenddämmerung heute: Sonne hoehe Grad über dem Horizont.
+    Formeln wie main.gd sun_pos (NOAA, Mitte der Schweiz). «daemmerung» (feste 17:30) ist im Winter schon Nacht."""
+    doy = time.localtime(t).tm_yday
+    tz = 2.0 if 88 <= doy < 300 else 1.0
+
+    def el(h):
+        g = 2 * math.pi / 365.0 * (doy - 1 + (h - tz - 12.0) / 24.0)
+        eqt = 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g) - 0.014615 * math.cos(2 * g) - 0.040849 * math.sin(2 * g))
+        de = (0.006918 - 0.399912 * math.cos(g) + 0.070257 * math.sin(g) - 0.006758 * math.cos(2 * g) + 0.000907 * math.sin(2 * g)
+              - 0.002697 * math.cos(3 * g) + 0.00148 * math.sin(3 * g))
+        ha = math.radians(((h - tz) * 60.0 + eqt + 4.0 * 8.2) / 4.0 - 180.0)
+        p = math.radians(46.8)
+        return 90.0 - math.degrees(math.acos(max(-1.0, min(1.0, math.sin(p) * math.sin(de) + math.cos(p) * math.cos(de) * math.cos(ha)))))
+    h = 14.0
+    while h < 23.5 and el(h) > hoehe:
+        h += 1 / 60.0
+    return round(h, 2)
+
+
+# Plan «kivergleich»: echte Dämmerung statt fester Uhrzeit; Nacht ohne das Dauerlicht des Simulators (MoveEye schaltet sein Infrarot
+# selbst, Variante kivergleich: light_ir auto). Eigene Namen, damit niemand sie mit den alten Zahlen vergleicht.
+COND["abend"] = ("Echte Dämmerung (Sonne 2° unter dem Horizont)", abend_stunde(), "clear", False, (9.0, 6.0, 7.0))
+COND["nachtauto"] = ("Nacht, klar, Infrarot «auto» von MoveEye", 23.0, "clear", False, (7.0, 5.0, 6.0))
 ANIMALS = [("deer", 12.0), ("fox", 8.0), ("cat", 6.0), ("dog", 8.0), ("crows", 8.0), ("boar", 10.0), ("hedgehog", 4.0),
            ("magpies", 7.0), ("hare", 8.0), ("badger", 6.0)]
 # Ort -> (Welt, Bedingungen)
@@ -310,6 +337,13 @@ def observe(secs, tag, want, t_spawn, base, stop=None):
                     extra[_k + "_max"] = max(extra.get(_k + "_max", 0), int(s.get(_k) or 0))
             except Exception:
                 pass
+        try:                                            # Licht und KI während des Falls (Mittel bzw. «irgendwann an»)
+            extra.setdefault("_hell", []).append(float(s.get("brightness") or 0))
+            extra.setdefault("_ai_ms", []).append(float(s.get("ai_ms") or 0))
+            if (s.get("lights") or {}).get("ir"):
+                extra.setdefault("ir_s", t)
+        except Exception:
+            pass
         if s.get("fog"):
             extra.setdefault("fog_s", t)
         try:
@@ -330,6 +364,10 @@ def observe(secs, tag, want, t_spawn, base, stop=None):
                 shot_mid = fn
         prev_p = p
         time.sleep(0.5)
+    for _k in ("hell", "ai_ms"):
+        _v = extra.pop("_" + _k, None)
+        if _v:
+            extra[_k] = round(sum(_v) / len(_v))
     new = [m for i, m in msg_ids().items() if i not in msgs0]
     labs = sorted(seen)
     animal_l = sorted(set(labs) & ANIMAL_LABELS)
@@ -386,18 +424,21 @@ def run_case(place, ck, ev, done, rep=1, leerwind=55, ruhe=False):
         _run_case(place, ck, ev, done, "" if r == 0 else "#%d" % (r + 1), leerwind, ruhe)
 
 
-def _run_case(place, ck, ev, done, sfx="", leerwind=55, ruhe=False):
-    key = "%s|%s|%s" % (place, ck, ev) + sfx
+def _run_case(place, ck, ev, done, sfx="", leerwind=55, ruhe=False, ki=""):
+    """ki = alt | neu (Plan «kivergleich»): MoveEye rechnet diesen Fall mit dem alten bzw. neuen Modell, Schlüssel …@alt / …@neu"""
+    key = "%s|%s|%s" % (place, ck, ev) + sfx + ("@" + ki if ki else "")
     if key in done:
         return
     world = PLAN[place][0]
     name, hour, weather, ir, (dw, dc, dk) = COND[ck]
-    ST["cur_key"] = key.split("#")[0]
+    ST["cur_key"] = key.split("@")[0].split("#")[0]
     ST["fall"] = key
+    if ki:
+        ki_setzen(ki)
     waited = wait_ok()
     if waited > 15:
         log("  gewartet %d s (Bilder/s %.1f, Last %.1f)" % (waited, mw_fps(), load()))
-    tag = "%s_%s_%s%s" % (place, ck, ev, sfx.replace("#", "_"))
+    tag = "%s_%s_%s%s" % (place, ck, ev, sfx.replace("#", "_")) + ("_" + ki if ki else "")
     ruhe_rec = {}
     if ruhe and ev != "leer":                   # test3ruhig: kein Besuch, solange die Wind-Regel vom Wind-Leerlauf noch an ist
         pc = "%s|%s" % (place, ck)
@@ -454,6 +495,8 @@ def _run_case(place, ck, ev, done, sfx="", leerwind=55, ruhe=False):
                 "spawn_ok": bool(r.get("ok", False)), "secs": secs, "t": time.strftime("%H:%M:%S"), "load": load(),
                 "load_start": round(load_at_start, 2), "waited": waited})
     rec.update(ruhe_rec)
+    if ki:
+        rec.update({"ki": ki, "ki_ok": ki_ist() == ki, "pan": round(pan_deg(), 1)})
     if ev == "tier":
         rec["animal"] = ev_kind
     if ev == "leer" and leerwind >= 39:
@@ -463,6 +506,79 @@ def _run_case(place, ck, ev, done, sfx="", leerwind=55, ruhe=False):
     save(rec)
     log(key, "->", rec.get("detected", rec.get("false_person_eps")), rec.get("as", ""), rec.get("t_detect", ""),
         "fps", rec["fps"], "pushes", len(rec["pushes"]))
+
+
+def ki_ist():
+    """welches Modell MoveEye gerade rechnet: alt (SSD) | neu (eigenes Modell) | "" (keines)"""
+    try:
+        s = mw_state()
+        m = str(s.get("ai_model") or "")
+        if not str(s.get("ai_status") or "").startswith(("ready", "running")):
+            return ""                                   # Name gesetzt, aber kein Netz geladen («no model files», «load error», «off»)
+    except Exception:
+        return ""
+    return "alt" if m.startswith("SSD") else ("neu" if m else "")
+
+
+def ki_setzen(ki):
+    """MoveEye auf das alte / neue Modell umschalten und warten, bis es rechnet; geht das nicht: Abbruch (sonst mässe man zweimal
+    dasselbe Modell)"""
+    if ki_ist() == ki:
+        return
+    r = mw_set("ai_model", "ssd" if ki == "alt" else "own", "/api/text")
+    t0 = time.time()
+    while time.time() - t0 < 40:
+        time.sleep(0.5)
+        if ki_ist() == ki:
+            time.sleep(3)                               # erste KI-Läufe
+            return
+    try:
+        s = mw_state()
+    except Exception:
+        s = {}
+    raise RuntimeError("KI-Modell «%s» läuft nicht (%s, %s, %s)" % (ki, r, s.get("ai_model"), s.get("ai_model_note") or s.get("ai_status")))
+
+
+PAAR_EVENTS = {1: ["gehen", "kriechen", "kind", "tier", "fahrzeug"], 2: ["gehen", "kriechen", "kind", "tier", "leer"]}
+
+
+def paar_liste(spec, runde):
+    """[(Ort, Bedingung, Ereignis, Schlüssel-Zusatz, (erstes, zweites Modell), Tier-Nummer)] - jeder Fall mit beiden Modellen direkt
+    nacheinander; welches zuerst kommt, wechselt von Fall zu Fall und zwischen den Runden (Nachwirkungen treffen beide gleich oft)"""
+    out, n = [], 0
+    for p in spec.split(","):
+        place, conds = p.split(":", 1)
+        for ck in conds.split("+"):
+            for i, ev in enumerate(PAAR_EVENTS[runde]):
+                erst = ("alt", "neu") if (n + i + runde) % 2 else ("neu", "alt")
+                out.append((place, ck, ev, "" if runde == 1 else "#%d" % runde, erst, n + (runde - 1) * 12))
+            n += 1
+    return out
+
+
+def paare(spec, done, runde=1, frist_min=0):
+    """Plan «kivergleich». frist_min: nach so vielen Minuten seit dem ersten Paar kein neues Paar mehr (0 = keine Grenze)"""
+    ST.setdefault("paare_t", time.time())
+    ort = bed = ""
+    for place, ck, ev, sfx, reihe, ani in paar_liste(spec, runde):
+        keys = ["%s|%s|%s%s@%s" % (place, ck, ev, sfx, ki) for ki in reihe]
+        if all(k in done for k in keys) or "ort|" + place in done or "%s|%s|*" % (place, ck) in done:
+            continue
+        if frist_min and time.time() - ST["paare_t"] > frist_min * 60:
+            log("Zeitgrenze %d Min. erreicht – keine weiteren Paare (Runde %d ab %s|%s|%s)" % (frist_min, runde, place, ck, ev))
+            return
+        if place != ort:
+            wait_ok()
+            goto_place(place)
+            ort, bed = place, ""
+        if ck != bed:
+            ST["fall"] = "%s|%s|*" % (place, ck)
+            set_cond(ck)
+            time.sleep(15)
+            bed = ck
+        for ki in reihe:
+            ST["ani_i"] = ani                           # beide Modelle sehen dieselbe Tierart
+            _run_case(place, ck, ev, done, sfx, 12, False, ki)
 
 
 def blind(place, ck, done):

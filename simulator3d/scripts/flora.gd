@@ -269,14 +269,16 @@ static func hedge(sc, n: Node3D, L: float, h: float, thick: float, kind: String,
 static var _bib_crowns := {}
 
 
-static func bib(b, kind: String, list: Array, q: Dictionary) -> void:
+static func bib(b, kind: String, list: Array, q: Dictionary, mmis := []) -> void:
 	"""Paket 1: Bäume der Bergtal-Bibliothek (bib_berg.gd many): Gerüst + Büschel für die nahen; die MultiMesh-Bäume
-	(Kegel / Kugeln, Wärmebild, Hindernisse) bleiben ganz"""
+	(Kegel / Kugeln, Wärmebild, Hindernisse) bleiben ganz. Grafik «Bäume fern» (21.12.2026): auch die fernen (q.noob) bekommen
+	ein 3D-Bild; mmis = die eben gebauten MultiMeshes der Art (sichtbar: nur noch Schatten, baeume.gd bib)"""
 	var sc = b.s
 	if sc == null or sc.root == null or b.m == null:
 		return
 	var st := stufe(b.m)
-	if st == "alt" or st == "lite":
+	# Lite (Besitzer 22.12.2026, Variante A): nur die Bergtal-Bäume, nur als 3D-Bild (baeume.gd lite_bilder) – keine Äste
+	if st == "alt" or (st == "lite" and not (Baeume.lite_bilder and Baeume.BERG_IMP.has(kind) and kind != "pine_shrub")):
 		return
 	var d: Dictionary = b.make(kind, q)
 	if d.is_empty() or not d.has("p"):
@@ -296,10 +298,12 @@ static func bib(b, kind: String, list: Array, q: Dictionary) -> void:
 		crown.set_shader_parameter("color", Color("#" + col))
 		crown.set_shader_parameter("noise_tex", b.m.noise_tex)
 		crown.set_meta("broad", false)
+		crown.set_meta("kahl", kind == "larch" and str(q.get("season", "")) == "winter")   # no needles: only the branches
 		_bib_crowns[ck] = crown
 	if not b.m.foliage_mats.has(crown):
 		b.m.foliage_mats.append(crown)                        # wind like the other crowns
-	Baeume.bib(_job(sc), st, kind, list, d, _rel(b.root, sc.root) if b.root != sc.root else Transform3D(), crown, str(q.get("season", "sommer")))
+	Baeume.bib(_job(sc), st, kind, list, d, _rel(b.root, sc.root) if b.root != sc.root else Transform3D(), crown, str(q.get("season", "sommer")),
+			mmis, b.make(kind, {"season": "sommer"}))
 
 
 static func dress(sc, plant: Node3D, art := "") -> void:

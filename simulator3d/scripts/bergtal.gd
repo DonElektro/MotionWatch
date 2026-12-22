@@ -27,7 +27,9 @@ const Texturen = preload("res://scripts/bergtal_texturen.gd")      # 3.30 Foto-T
 const Waerme = preload("res://scripts/waerme.gd")              # Paket A1: Fell-/Federtemperaturen von Murmeltier, Adler, Geier
 const Ziele = preload("res://scripts/bergtal_ziele.gd")        # real-berg-orte: Tuffwasserfall, Chalchstock (Gipfel mit Antenne)
 const Wegweiser = preload("res://scripts/bergtal_wegweiser.gd") # real-berg-orte: gelbe Wegweiser, Zeiten aus dem Weg
+const Natur = preload("res://scripts/grafik_natur.gd")        # «5 Wasser»: Bach mit Strömung, Wasserfall, Gischt (nicht Lite)
 const Wege = preload("res://scripts/wege.gd")                  # «Wege und Strassen» Schritt 2: Wanderwege (Normal / Hoch)
+const Streu = preload("res://scripts/boden_streu.gd")           # Grafik Schritt 4: Streuobjekte (nur mit Boden-Relief)
 
 const ALT0 := 1500.0                 # metres above sea level at the north end (height 0)
 const LO := -1024.0                  # the height map: from LO to -LO in both directions
@@ -987,9 +989,11 @@ static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
+	var steep := PackedVector2Array()                  # Grafik Schritt 3: (x, z) of the STEEPEST normal at the point (UV, see below)
 	verts.resize(n * n)
 	norms.resize(n * n)
 	cols.resize(n * n)
+	steep.resize(n * n)
 	for b in range(n):
 		for a in range(n):
 			var i := mini(ci * per + a * step_i, N - 1)
@@ -1003,6 +1007,15 @@ static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:
 			verts[b * n + a] = Vector3(LO + i * STEP, _hm[k] - skirt, LO + j * STEP)
 			norms[b * n + a] = Vector3(-hx, 2.0 * STEP, -hz).normalized()
 			cols[b * n + a] = col_at(i, j)
+			# Grafik Schritt 3 (bergtal_boden.gdshader, only with the relief): the normal above is smoothed over 8 m - a stream
+			# bank or a step of 3 m counts as gentle there and everything drawn from above was pulled into long streaks on it.
+			# The steeper of the two one-sided slopes per direction says how steep the faces at this point really are.
+			var x1 := _hm[j * N + mini(i + 1, N - 1)] - _hm[k]
+			var x0 := _hm[k] - _hm[j * N + maxi(i - 1, 0)]
+			var z1 := _hm[mini(j + 1, N - 1) * N + i] - _hm[k]
+			var z0 := _hm[k] - _hm[maxi(j - 1, 0) * N + i]
+			var sn := Vector3(-(x1 if absf(x1) > absf(x0) else x0), STEP, -(z1 if absf(z1) > absf(z0) else z0)).normalized()
+			steep[b * n + a] = Vector2(sn.x, sn.z)
 	var idx := PackedInt32Array()
 	for b in range(n - 1):
 		for a in range(n - 1):
@@ -1030,6 +1043,7 @@ static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:
 			verts.append(verts[k] - Vector3(0, hi - lo + 2.0, 0))
 			norms.append(norms[k])
 			cols.append(cols[k])
+			steep.append(steep[k])
 		for t in range(n - 1):
 			var q0 := base + t
 			idx.append_array([top[t], top[t + 1], q0, top[t + 1], q0 + 1, q0, top[t], q0, top[t + 1], top[t + 1], q0, q0 + 1])
@@ -1038,6 +1052,7 @@ static func chunk_mesh(ci: int, cj: int, step_i: int) -> ArrayMesh:
 	arr[Mesh.ARRAY_VERTEX] = verts
 	arr[Mesh.ARRAY_NORMAL] = norms
 	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_TEX_UV] = steep
 	arr[Mesh.ARRAY_INDEX] = idx
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
@@ -1269,6 +1284,7 @@ func _ground() -> void:
 
 var _chunk_mi := {}                          # K3: Vector2i(ci, cj) -> the ground meshes of that chunk (clip_ground)
 static var _clip_shader: Shader
+static var _clip_code := ""
 
 
 func clip_ground(clips: Array) -> void:
@@ -1277,9 +1293,11 @@ func clip_ground(clips: Array) -> void:
 	Only the chunks with such a room get the material with the clipping (discard)."""
 	if clips.is_empty() or _gm == null:
 		return
-	if _clip_shader == null:
+	# (the code of _gm now: with or without the relief of Grafik Schritt 3 - one clip shader per variant)
+	if _clip_shader == null or _clip_code != _gm.shader.code:
+		_clip_code = _gm.shader.code
 		_clip_shader = Shader.new()
-		_clip_shader.code = _gm.shader.code.replace("shader_type spatial;", "shader_type spatial;\n#define CLIPS")
+		_clip_shader.code = _clip_code.replace("shader_type spatial;", "shader_type spatial;\n#define CLIPS")
 	var gc: ShaderMaterial = _gm.duplicate()
 	gc.shader = _clip_shader
 	var ca := []
@@ -1492,13 +1510,21 @@ func _water() -> void:
 	cm.metallic = 0.2
 	cm.roughness = 0.12 if season != "winter" else 0.5
 	cm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var flow: bool = not lite and Natur.stufe(m) > 0              # «5 Wasser»: Strömung (UV längs / quer, steil)
+	var cmat: Material = Natur.bach_material(m, season == "winter") if flow else cm
 	for si in range(STREAMS.size()):
 		var pts: Array = STREAMS[si][0]
 		var w := float(STREAMS[si][1]) * (0.5 if season == "winter" else (1.3 if season == "fruehling" else 1.0))
+		if flow:
+			w *= 1.35                                               # der Rand wird im Shader ausgefranst
+		var sw := 1.5 if flow else 3.0                              # Schritt längs (m)
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var prev := []
 		var cnt := 0
+		var along := 0.0
+		var prev_y := INF
+		var prev_st := 0.0
 		for k in range(pts.size() - 1):
 			var a: Vector2 = pts[k]
 			var b2: Vector2 = pts[k + 1]
@@ -1515,17 +1541,35 @@ func _water() -> void:
 				for lk in LAKES:
 					if _ell(p, lk) < 1.0:
 						inl = true
+				if flow:
+					y += 0.08
+					if prev_y < INF and absf(y - prev_y) < 1.0:
+						y = lerpf(prev_y, y, 0.7)                          # ruhiger Spiegel statt Zacken
 				var l := Vector3(p.x - nn.x * w * 0.5, y + 0.12, p.y - nn.y * w * 0.5)
 				var r := Vector3(p.x + nn.x * w * 0.5, y + 0.12, p.y + nn.y * w * 0.5)
+				var stl := 0.0
+				if flow:
+					stl = clampf((absf(y - prev_y) / sw - 0.1) * 1.5, 0.0, 1.0) if prev_y < INF else 0.0   # Gefälle (ab 10 %, voll bei ~75 %) -> Schaum
+					stl = maxf(stl, prev_st * 0.8)                   # Schaum zieht nach einer Stufe noch etwas weiter
 				if not prev.is_empty() and not inl:
-					for v in [prev[0], prev[1], l, prev[1], r, l]:
+					var vs := [prev[0], prev[1], l, prev[1], r, l]
+					var uvs := [Vector2(-w * 0.5, along - sw), Vector2(w * 0.5, along - sw), Vector2(-w * 0.5, along),
+							Vector2(w * 0.5, along - sw), Vector2(w * 0.5, along), Vector2(-w * 0.5, along)]
+					var sts := [prev_st, prev_st, stl, prev_st, stl, stl]
+					for vi in range(6):
 						st.set_normal(Vector3.UP)
-						st.add_vertex(v)
+						if flow:
+							st.set_uv(uvs[vi])
+							st.set_uv2(Vector2(signf(uvs[vi].x), sts[vi]))   # -1 links … 1 rechts (Mitte 0)
+						st.add_vertex(vs[vi])
 					cnt += 1
 				prev = [l, r] if not inl else []
-				t += 3.0
+				prev_y = y
+				prev_st = stl
+				along += sw
+				t += sw
 		if cnt > 0:
-			var mi: MeshInstance3D = m.add_mesh(tal, st.commit(), Vector3.ZERO, cm, "pond")
+			var mi: MeshInstance3D = m.add_mesh(tal, st.commit(), Vector3.ZERO, cmat, "pond")
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# the waterfall at the head of the gorge: a curtain of white water, spray and its noise
 	var top := _bed_at(0, GORGE_HEAD.y + 16.0)
@@ -1541,8 +1585,17 @@ func _water() -> void:
 	# head (32 m along the stream), 0.4 m over it - before it stood upright and its upper half hung in the air
 	wf.size = Vector2(3.2 if season == "fruehling" else 2.2, sqrt(fall * fall + 32.0 * 32.0))
 	var wp := Vector3(GORGE_HEAD.x, bot + fall * 0.5 + 0.4, GORGE_HEAD.y)
-	m.add_mesh(tal, wf, wp, wm, "pond", Vector3(atan2(32.0, fall), deg_to_rad(10.0), 0))
-	if not lite and season != "winter" and W(wp).length() < 400.0:
+	var neu: bool = not lite and season != "winter" and Natur.stufe(m) > 0    # «5 Wasser»: fallende Wasserfäden, Gischt-Wolke
+	if neu:                                                      # das Band folgt dem Bachbett über die Stufe
+		m.add_mesh(tal, Natur.fall_band(self, _bed_xz(0, GORGE_HEAD.y + 14.0), _bed_xz(0, GORGE_HEAD.y - 16.0), wf.size.x * 1.3), Vector3.ZERO,
+				Natur.fall_material(m, wf.size.x * 1.5, wf.size.y, false), "pond").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		m.add_mesh(tal, wf, wp, wm, "pond", Vector3(atan2(32.0, fall), deg_to_rad(10.0), 0))
+	if neu and W(wp).length() < 400.0:
+		var gi := Natur.gischt(48, Vector3(2.5, 0.4, 2.0), 2.6)
+		gi.position = Vector3(wp.x, bot + 0.6, wp.z - 12.0)
+		tal.add_child(gi)
+	elif not lite and season != "winter" and W(wp).length() < 400.0:
 		var sp := CPUParticles3D.new()
 		sp.amount = 40
 		sp.lifetime = 1.6
@@ -1569,6 +1622,17 @@ func _water() -> void:
 	if W(wp).length() < 500.0 and season != "winter":
 		m.add_sound(-6.0, W(wp), 1.0e7)                     # the noise of the waterfall (≈ 85 dB at a few metres)
 	info["waterfall_m"] = snappedf(fall, 0.1)
+
+
+func _bed_xz(si: int, z: float) -> Vector2:
+	"""the point of stream si where it crosses z"""
+	var pts: Array = STREAMS[si][0]
+	for k in range(pts.size() - 1):
+		var a: Vector2 = pts[k]
+		var b: Vector2 = pts[k + 1]
+		if (z - a.y) * (z - b.y) <= 0.0 and a.y != b.y:
+			return a.lerp(b, (z - a.y) / (b.y - a.y))
+	return Vector2(GORGE_HEAD.x, z)
 
 
 func _bed_at(si: int, z: float) -> float:
@@ -1860,6 +1924,8 @@ func _vegetation() -> void:
 		trees_far["spruce_dead"] = []
 		landschaft.add_trees(trees, trees_far, near_r)       # «wie auf den Fotos»: single spruces, dead ones, mountain pines
 	_veg_rest(trees, trees_far, rocks)
+	if not lite and Streu.on(m):
+		info.merge(Streu.build(self), true)                  # Grafik Schritt 4: Geröll, Totholz, Blumen (boden_streu.gd)
 	if not lite and landschaft != null:
 		landschaft.build()                                  # karst blocks, scree, rock teeth, dwarf shrubs, narrow paths
 		info["landschaft"] = landschaft.info
@@ -2039,11 +2105,22 @@ func _fence(a: Vector2, b: Vector2, kind: String, seg: float, q := {}) -> void:
 		var p := a.lerp(b, (i + 0.5) / n)
 		if _near_way(p.x, p.y, 2.5) or zone(p.x, p.y) == "lake":
 			continue
+		var offen := false
+		for lk in q.get("luecken", []):                    # an own gap (a passage): [valley point, radius]
+			offen = offen or p.distance_to(lk[0]) < float(lk[1])
+		if offen:
+			continue
 		list.append([P(p.x, p.y), rot])
 	var q2: Dictionary = q.duplicate()
+	q2.erase("luecken")
 	q2["len"] = L / n
 	bib.many(kind, list, q2)
 
+
+# passages in the fence of the pasture (valley x, z; radius): 22.12.2026 - the start of «Maggie und der Bergkristall» goes
+# from the camp (30 / 22) straight to where Maggie digs (−10 / 40, maggie_welt.gd INTRO_DIG); the fence on the west side stood
+# across that way (the only gap, 17 m further south, is where the Höhenweg West crosses). Two fence parts (5 m) are open there.
+const WEIDE_LUECKEN := [[Vector2(-5.1, 37.5), 1.6]]
 
 var lift := {}                                # the goods cable car: bottom, top (valley coordinates, cable height)
 
@@ -2061,7 +2138,7 @@ func _hut_area() -> void:
 	# the pasture: wooden fences, old dry stone walls
 	var pas := [Vector2(-70, -70), Vector2(150, -70), Vector2(160, 150), Vector2(-60, 150)]
 	for i in range(4):
-		_fence(HUT + pas[i], HUT + pas[(i + 1) % 4], "fence", 2.5, {"style": "wood", "h": 1.1})
+		_fence(HUT + pas[i], HUT + pas[(i + 1) % 4], "fence", 2.5, {"style": "wood", "h": 1.1, "luecken": WEIDE_LUECKEN})
 	for w in [[Vector2(-40, -110), Vector2(-5, -150)], [Vector2(-130, 40), Vector2(-90, 110)], [Vector2(170, -30), Vector2(200, 60)], [Vector2(-20, 170), Vector2(60, 200)]]:
 		_fence(HUT + w[0], HUT + w[1], "dry_wall", 3.0, {"h": 0.9})
 	bib.add("wall_holes", P(104.0, -34.0), 0.6, {"len": 6.0})                     # vignette 31 (stoat)
@@ -2118,9 +2195,19 @@ func _waterfall(top: Vector2, bot: Vector2, w: float) -> void:
 	var mid := top.lerp(bot, 0.55)
 	var d := (bot - top).normalized()
 	var pos := Vector3(mid.x, hb + fall * 0.5 + 0.5, mid.y)
-	var mi: MeshInstance3D = m.add_mesh(tal, qm, pos, wm, "pond", Vector3(-atan2(fall, top.distance_to(bot)) + PI / 2.0, atan2(d.x, d.y), 0))
+	var neu: bool = not lite and season != "winter" and Natur.stufe(m) > 0    # «5 Wasser»: fallende Wasserfäden, Gischt
+	var mi: MeshInstance3D
+	if neu:
+		mi = m.add_mesh(tal, Natur.fall_band(self, top, bot, qm.size.x), Vector3.ZERO, Natur.fall_material(m, qm.size.x * 1.3, fall * 1.1, false), "pond")
+	else:
+		mi = m.add_mesh(tal, qm, pos, wm, "pond", Vector3(-atan2(fall, top.distance_to(bot)) + PI / 2.0, atan2(d.x, d.y), 0))
 	mi.visibility_range_end = 1500.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if neu and W(pos).length() < 700.0:
+		var gi := Natur.gischt(36, Vector3(qm.size.x, 0.5, 1.5), 2.2 + qm.size.x * 0.4)
+		gi.position = Vector3(bot.x, hb + 0.5, bot.y)
+		gi.visibility_range_end = 900.0
+		tal.add_child(gi)
 	if W(pos).length() < 400.0 and season != "winter":
 		m.add_sound(-8.0, W(pos), 1.0e7)
 

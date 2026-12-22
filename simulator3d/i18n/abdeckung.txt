@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9857 (Stellen: 13719)
-Übersetzt: en 9857, fr 9857, it 9857, rm 9857
-Unsicher markiert: 967
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
-Nicht mehr im Code (noch in texte.json): 529
+Texte gesamt: 9865 (Stellen: 13735)
+Übersetzt: en 9865, fr 9865, it 9865, rm 9865
+Unsicher markiert: 969
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
+Nicht mehr im Code (noch in texte.json): 539
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 216 Stellen in roboter_symbole.gd 147, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 36886, schlüssel 29230, keine Wörter 19100, index 13267, technisch 4824, doc 3470, einheit 412, log 245, html 216, englisch 155, stringname 148, pfad 132, klasse 57, shader 6
+Übersprungen (Grund: Anzahl): kennung 37259, schlüssel 29464, keine Wörter 19200, index 13409, technisch 4862, doc 3540, einheit 413, log 245, html 216, englisch 155, stringname 148, pfad 132, klasse 58, shader 8
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -60,10 +60,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   feedback.gd               69    18
   geschichten.gd            68     0
   abenteuer_zweit.gd        66     0
+  kit_abenteuer.gd          66     2
   bib_berg.gd               64     0
   spielbereich.gd           63     0
   parcours.gd               63    10
-  kit_abenteuer.gd          62     2
   bergtal_erleben_a.gd      62     0
   erlebniswelt.gd           62     0
   erkunden_sachen.gd        61     1
@@ -97,10 +97,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   pir.gd                    41     0
   statisten.gd              41     7
   simint.gd                 41     6
-  kit_hud.gd                41     0
   localplay.gd              41    13
   inventar.gd               41     4
   ps5_bruecke.gd            40     4
+  kit_hud.gd                40     0
   gamecompare.gd            40     6
   maggie_welt.gd            40     0
   erkunden_camp_daten.gd    39     8
@@ -140,6 +140,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gameshutter.gd            25     5
   werk.gd                   24     0
   figur_paket.gd            24     6
+  grafik_hoch.gd            24     2
   worlds.gd                 23     0
   licht.gd                  23     1
   devtool_ebenen.gd         23     0
@@ -148,10 +149,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   mini.gd                   22     1
   dataset.gd                22     3
   statusled.gd              22     0
+  kit_k5.gd                 21     2
   devtool.gd                21     0
   roboter_feedback.gd       21     0
   kit_k3.gd                 21     0
-  kit_k5.gd                 20     2
   phone.gd                  20     4
   klang.gd                  20     0
   patrol.gd                 20     0
@@ -162,13 +163,12 @@ Pro Datei (Texte / davon dynamische Stellen):
   tv.gd                     19     8
   surprise.gd               19     1
   kompakt_dorf.gd           18     0
+  quality.gd                18     1
   devtool_vorfuehrung.gd    18     0
   kompakt_pfadi.gd          18     0
   planner.gd                18     0
   thermsensor.gd            18     0
   gamelearn.gd              18     0
-  grafik_hoch.gd            18     1
-  quality.gd                17     1
   kompakt_hof.gd            17     0
   szenenplus.gd             17     1
   maggie_spiel.gd           17     0
@@ -262,6 +262,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   abenteuer_bestenliste.gd     2     0
   web.gd                     2     2
   anim_mensch.gd             2     0
+  kit_stand.gd               2     0
   figur_haltung.gd           2     0
   kidaten.gd                 2     0
   stil_apple.gd              2     0
@@ -331,6 +332,8 @@ Unsicher:
   'Der PC startet neu ins BIOS …': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
   'Ein kühler Luftzug kommt aus der Kluft …': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Die Karte des Grossvaters (neu)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Aktion': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Leertaste': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Das Bergtal fehlt – das Abenteuer braucht die Szene Bergtal.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Folge dem Bach durch die Schlucht': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Du spielst: %s (%s)': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
@@ -359,6 +362,7 @@ Unsicher:
   'MoveEye: IR-Licht an.': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Normale Sicht': rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)
   'Foto im Rucksack (Tagebuch)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'nichts zum Weiterspielen': rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)
   'kein Kapitelwähler': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'kein Knopf ': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Kit läuft nicht': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -376,7 +380,6 @@ Unsicher:
   'Springen!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Kartenstück hochhalten': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'IR-Licht ein / aus': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
-  'Aktion': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Hochziehen!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Jetzt springen!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Hoch / runter': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -400,7 +403,6 @@ Unsicher:
   'Handy / iPad: der grüne Knopf über «Springen» = ducken, kriechen, aufstehen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Weiter in %d s': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Normale Sicht (N)': rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)
-  'Leertaste': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Tippen oder halten: hochziehen!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Gleichgewicht: gegensteuern (A / D, Stick)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Kriechen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
@@ -749,6 +751,7 @@ Unsicher:
   'Ducken (C) oder festhalten (Aktion)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   'Die Böe!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   'Tippen! Immer wieder Springen / Greifen – nicht loslassen!': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Hinsetzen': rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)
   'Eins …': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   'Zwei …': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   'Drei …': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
@@ -847,8 +850,8 @@ Unsicher:
   'Ich sage jetzt nichts. Das ist mein Beitrag.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   'Warten aufs Licht': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   'Im Osten wird der Himmel blau. Noch eine halbe Stunde.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
-  'Setz dich zu Lia und warte aufs Licht (X oder ✚ ←: sitzen)': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
-  'Neben Lia, mit Blick nach Osten. Sitzen: X (Controller ✚ ←).': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
+  'Setz dich zu Lia und warte aufs Licht ({sitz_taste})': rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)
+  'Neben Lia, mit Blick nach Osten. Hinsetzen: {sitz_taste}.': rm: Texte Spielprüfung 22.12.2026 (Korrekturlesen)
   'Toni hat immer gesagt, auf einem Gipfel redet man nicht. Man wartet.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   'Mein {bezug} hat genau das Gleiche gesagt.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
   'Vielleicht haben sie es voneinander.': rm: Neubau-Texte 29.11.2026 (Korrekturlesen)
@@ -1259,8 +1262,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   ferienpark_leben.gd:992  'fertig'
   figur_pflicht.gd:76  'fertig'
   figur_pflicht.gd:195  'fertig'
-  kit_k5.gd:617  'fertig'
-  kit_k5.gd:668  'fertig'
+  kit_k5.gd:638  'fertig'
+  kit_k5.gd:689  'fertig'
   maggie_story.gd:412  'fertig'
   maggie_story.gd:1298  'Mit'
   maggie_vorfuehrung.gd:594  'fertig'
@@ -1375,7 +1378,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   abenteuer_rucksack.gd:218  'keine Wunschliste: '
   abenteuer_rucksack.gd:424  ' und '
   abenteuer_rucksack.gd:480  'Fertig'
-  quality.gd:113  ' und '
+  quality.gd:115  ' und '
   erkunden_gestalten.gd:140  'Fertig'
   erkunden_gestalten.gd:181  'an'
   erkunden_gestalten.gd:181  'aus'
@@ -1493,17 +1496,17 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kit_k4.gd:412  'aus'
   kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
-  main.gd:301  'heute'
-  main.gd:814  ' (Port %d)'
-  main.gd:1759  '  %.0f Mbit/s'
-  main.gd:2472  ' (von MoveEye)'
-  main.gd:2505  'Der Simulator ist belegt: '
-  main.gd:3383  'aus'
-  main.gd:3383  'ein'
-  main.gd:3460  'Sabotage-Test: '
-  main.gd:3460  'aus'
-  main.gd:3514  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3517  '\n🚨 Bewacht und weg: '
+  main.gd:302  'heute'
+  main.gd:820  ' (Port %d)'
+  main.gd:1765  '  %.0f Mbit/s'
+  main.gd:2478  ' (von MoveEye)'
+  main.gd:2511  'Der Simulator ist belegt: '
+  main.gd:3391  'aus'
+  main.gd:3391  'ein'
+  main.gd:3468  'Sabotage-Test: '
+  main.gd:3468  'aus'
+  main.gd:3522  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3525  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -1552,11 +1555,11 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   b3d.gd:128  'Kacheln nicht lesbar'
   b3d.gd:221  'Verzeichnis nicht lesbar: '
   b3d.gd:244  'Kachel fehlt: '
-  bergtal.gd:265  'Aussicht: '
-  bergtal.gd:274  'Schlafplatz: '
-  bergtal.gd:276  'Aussicht: '
-  bergtal.gd:2592  'Schlafplatz: '
-  bergtal.gd:2594  'Aussicht: '
+  bergtal.gd:267  'Aussicht: '
+  bergtal.gd:276  'Schlafplatz: '
+  bergtal.gd:278  'Aussicht: '
+  bergtal.gd:2679  'Schlafplatz: '
+  bergtal.gd:2681  'Aussicht: '
   diagnose.gd:32  ' · virtuelle Maschine'
   diagnose.gd:34  ' · Fenster klein / versteckt'
   diagnose.gd:72  ' · Ersatz-Port, 8765 war besetzt'
@@ -1577,8 +1580,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   werkstatt_v6.gd:1118  'keine'
   bergtal_aussicht.gd:511  'von'
   bergtal_aussicht.gd:690  'von'
-  bergtal_aussicht.gd:1313  'Abzeichen: '
-  bergtal_aussicht.gd:1314  'von'
+  bergtal_aussicht.gd:1318  'Abzeichen: '
+  bergtal_aussicht.gd:1319  'von'
   camphys.gd:153  ' · %.1f Blenden zu dunkel'
   dataset.gd:54  'Spiel: '
   dataset.gd:319  ' · Vielfalt hoch'
@@ -1691,7 +1694,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   geo.gd:627  ': 3D-Gebäude von swisstopo nicht geladen ('
   geo.gd:1585  ' (Fluss)'
   geo.gd:1681  'Ort: %s (%.5f, %.5f)\n%s\n'
-  grafik_hoch.gd:310  'Hoch gewählt, aber aus: '
+  grafik_hoch.gd:333  'Hoch gewählt, aber aus: '
+  grafik_hoch.gd:333  'Ultra gewählt, aber aus: '
   handy.gd:541  '● MoveEye (Demo) · '
   handy.gd:545  '● MoveEye · '
   headpad.gd:117  '\nAuslöser: Bildmitte (Kreis) auf einen Spieler, dann der runde Knopf im Bild oder R2 am Controller.'
@@ -1707,8 +1711,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2597  'kein Knopf '
-  kit_abenteuer.gd:2633  'keine Szene '
+  kit_abenteuer.gd:2720  'kein Knopf '
+  kit_abenteuer.gd:2756  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'
@@ -1746,8 +1750,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   mover_folge.gd:200  'heute'
   main_menues.gd:326  'Blinde Flecken: '
   main_menues.gd:890  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
-  main_start.gd:400  'Autostart: '
-  main_start.gd:411  'Autologon: '
+  main_start.gd:406  'Autostart: '
+  main_start.gd:417  'Autologon: '
   main_steuerung.gd:459  'Dein Platz: '
   mwpc.gd:22  'Aus'
   mwpc.gd:75  'MoveEye hat sich beendet. Protokoll: '

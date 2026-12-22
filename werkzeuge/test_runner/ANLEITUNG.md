@@ -314,6 +314,17 @@ gh run download -R DonElektro/MotionWatch <ID> -D erkennung_<ID>        # Artefa
 python3 werkzeuge/erkennungstest/bericht.py erkennung_<ID>/*/results.jsonl --vergleich ALT/results.jsonl
 ```
 
+**Altes gegen neues KI-Modell** (Plan `kivergleich`, höchstens rund 3 Std.; `kiprobe` = dasselbe in rund 15 Min.): 120 Paare, jeder Fall
+direkt nacheinander mit SSD und mit dem neuen Modell (`werkzeuge/erkennungstest/ki_modell.py`: offizielle Datei, feste Prüfsumme;
+Programm aus `quelle/` des Stands nur für diesen Lauf gebaut). Infrarot «auto», Kopf fest, echte Dämmerung. Workflow und Stand vom
+gleichen Zweig nehmen (`--ref`), solange der Plan nicht auf main ist:
+
+```bash
+gh workflow run erkennung_hp.yml -R DonElektro/MotionWatch --ref ZWEIG -f stand=ZWEIG -f plan=kivergleich
+```
+
+Im Job-Protokoll am Schluss: `SUMME|alt|…`, `SUMME|neu|…` und `SUMME|paare|…`.
+
 Prüfstand auf dem HP: `gh workflow run pruefstand.yml -R DonElektro/MotionWatch -f rechner=hp -f plaene=quick,night`.
 Seine Zeilen in `VERLAUF.md` heissen «HP EliteDesk 800 G1 …» und werden nur mit Läufen vom selben Rechner verglichen.
 

@@ -123,6 +123,11 @@ func _apply_quality() -> void:
 	main.sky_mat.set_shader_parameter("detail", 1.0 if lvl >= 1 else 0.0)
 	for m in main.mats.values():
 		main._mat_detail(m, lvl >= 1)
+	for gm in main.ground_mats:                         # Grafik Schritt 3: Boden-Relief ab «mittel» (bergtal_texturen.gd)
+		if gm is ShaderMaterial and gm.shader != null and gm.shader.code.contains("boden_relief"):
+			var ph = gm.get_shader_parameter("photo")      # (the rocks of boden_streu.gd are in this list too: no «photo»)
+			if typeof(ph) in [TYPE_FLOAT, TYPE_INT] and float(ph) > 0.5:
+				preload("res://scripts/bergtal_texturen.gd").relief(main, gm)
 	# Forward+ (Vulkan) only: light bouncing off surfaces, shadows in corners, reflections, light shafts in the fog
 	var fwd: bool = RenderingServer.get_rendering_device() != null       # Vulkan / Forward+ (not the OpenGL renderer)
 	main.env.ssao_enabled = fwd and lvl >= 2
@@ -144,8 +149,9 @@ func set_grafik_mode(v: String) -> void:
 	main.grafik_mode = Quality.mode_id(v)
 	main._grafik_keep = ""                                     # von Hand gewählt: das gilt (auch nach --grafik)
 	main.lite_update()
-	if main.hoch != null and (main.grafik_mode == "hoch") != (main.hoch.stufe == "hoch"):
-		main.hoch.set_stufe(main.grafik_mode)                       # F1: Hoch = Neustart mit Forward+; jede andere Wahl = wieder normal
+	var hs: String = main.grafik_mode if main.grafik_mode in ["hoch", "ultra"] else "normal"
+	if main.hoch != null and hs != main.hoch.stufe:
+		main.hoch.set_stufe(hs)                                     # F1: Hoch / Ultra = Neustart mit Forward+; jede andere Wahl = wieder normal
 	main._settings_dirty = true
 
 

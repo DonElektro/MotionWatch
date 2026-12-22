@@ -7,6 +7,8 @@ extends "res://scripts/bib_objekte.gd"
 ## (Schweizer Wanderwege: gelb = Wanderweg, Spitze weiss-rot-weiss = Bergweg), Wegmarke, Strommast, Bunker im Fels,
 ## Ruine, Materialseilbahn, Leitplanke, Wollgras, Blumen, Murmeltier-Bau, eigenes Zelt / Isomatte mit Schlafsack, Rucksack.
 
+const _Streu = preload("res://scripts/boden_streu.gd")
+
 const BERG := {
 	"larch": ["Lärche", "Berg"], "arve": ["Arve", "Berg"], "pine_shrub": ["Legföhre", "Berg"], "spruce": ["Fichte", "Berg"],
 	"boulder": ["Felsblock", "Berg"], "alp_hut": ["Alphütte", "Berg"], "cowshed": ["Kuhstall", "Berg"], "trough": ["Brunnen-Trog", "Berg"],
@@ -46,11 +48,21 @@ func make(kind: String, q := {}) -> Dictionary:
 
 
 func many(kind: String, list: Array, q := {}) -> void:
+	if kind in ["boulder", "karst"] and not _lite and m != null and _Streu.on(m):
+		_Streu.rocks(self, kind, list, q)                   # Grafik Schritt 4: echte Felsformen mit Kalkfels-Textur (boden_streu.gd)
+		return
+	var n0 := root.get_child_count()
 	super.many(kind, list, q)
 	# «Flora und Fauna» Paket 1: die nahen Bäume bekommen Äste und Büschel (nur Normal / Hoch; die Bäume selbst bleiben gleich)
-	if not bool(q.get("noob", false)) and kind in ["spruce", "larch", "arve", "pine_shrub", "dwarf_shrub"]:
+	# Grafik «Bäume fern» (21.12.2026): alle Bäume (auch die fernen) ein 3D-Bild statt der Kegel (baeume.gd bib)
+	var tree := kind in ["spruce", "larch", "arve", "pine_shrub", "dwarf_shrub"]
+	if tree and (not bool(q.get("noob", false)) or kind != "dwarf_shrub"):
 		var l2 := list if (clear.is_empty() and keep.is_empty()) else list.filter(func(e): return not _cleared(e[0]))
-		preload("res://scripts/flora.gd").bib(self, kind, l2, q)
+		var mm := []
+		for i in range(n0, root.get_child_count()):
+			if root.get_child(i) is MultiMeshInstance3D:
+				mm.append(root.get_child(i))
+		preload("res://scripts/flora.gd").bib(self, kind, l2, q, mm)
 
 
 func _lod(gi: GeometryInstance3D, lod: String, shadow := true) -> void:

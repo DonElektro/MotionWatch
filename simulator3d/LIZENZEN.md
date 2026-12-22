@@ -107,6 +107,42 @@ Buche, Ahorn, Esche, Eiche, Birke, Obstbaum, Hasel, Holunder, Alpenrose, Blätte
 ~1.2 MB) sind mit `werkzeuge/flora_fernbilder.gd` aus genau diesen Bäumen gerendert.
 Keine fremde Datei.
 
+### Foto-Zweige und 3D-Bilder der Bäume (Grafik «Bäume nah / fern», 21.12.2026)
+
+`texturen/baum_<art>.webp` (14 Zweigbilder 512 × 512: Fichte, Tanne, Kiefer – auch Arve und Legföhre –, Lärche, Buche, Hasel,
+Birke, Obstbaum, Liguster, Eiche, Ahorn, Esche, Holunder, Alpenrose) sind mit `werkzeuge/baum_fototexturen.py` aus Ausschnitten
+der folgenden Fotos zusammengesetzt (Blätter / Nadelzweige mit ihrer Alpha-Maske ausgeschnitten, gedreht, verkleinert;
+Zweige, Beeren, Blüten, Lärchen-Nadeln und die Ahorn- / Eichen-Umrisse gezeichnet). Alle von **Poly Haven**
+(<https://polyhaven.com>, **CC0 1.0 Universal**), geladen von `dl.polyhaven.org/file/ph-assets/Models/png/1k/…`
+(polyhaven.com selbst und ambientcg-Downloads waren aus der Arbeitsumgebung gesperrt), SHA-256 im Werkzeug:
+
+| Asset (Poly Haven) | Dateien | Verwendet für |
+|---|---|---|
+| fir_tree_01 | `fir_tree_01_twig_diff_1k.png`, `…_twig_alpha_1k.png` | Fichte, Tanne, Farben der Lärchen-Nadeln |
+| pine_tree_01 | `pine_tree_01_twig_diff_1k.png`, `…_twig_alpha_1k.png` | Kiefer, Arve, Legföhre |
+| shrub_01 | `shrub_01_diff_1k.png`, `shrub_01_alpha_1k.png` | Hasel, Birke, Holunder, Ahorn (Fläche) |
+| shrub_02 | `shrub_02_diff_1k.png`, `shrub_02_alpha_1k.png` | Esche, Alpenrose |
+| shrub_03 | `shrub_03_diff_1k.png`, `shrub_03_alpha_1k.png` | Hasel, Birke, Ahorn (Fläche) |
+| shrub_04 | `shrub_04_diff_1k.png`, `shrub_04_alpha_1k.png` | Buche, Obstbaum, Liguster, Esche, Alpenrose |
+| island_tree_01 | `island_tree_01_leaves_diff_1k.png` | Buche, Obstbaum, Eiche (Fläche) |
+
+**Foto-Rinde** (22.12.2026): `texturen/baum_rinde.webp` (vier Lagen 256 × 256 übereinander) ist mit `werkzeuge/baum_rinde.py`
+aus vier nahtlosen Rinden-Fotos von **Poly Haven** (**CC0 1.0 Universal**) gebaut, geladen von
+`dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/<name>/<name>_diff_1k.jpg`, verkleinert, entsättigt; SHA-256 im Werkzeug:
+
+| Asset (Poly Haven) | Lage | Verwendet für |
+|---|---|---|
+| bark_willow_02 | 0 | Fichte, Arve, Legföhre, Obstbaum, Ahorn |
+| pine_bark | 1 | Lärche, Kiefer |
+| bark_brown_02 | 2 | Eiche, Esche, Holunder |
+| bark_brown_01 | 3 | Buche, Tanne, Hasel, Alpenrose, Liguster |
+
+Die Birke behält ihre gezeichnete Rinde.
+
+Die 3D-Bilder für die Ferne `texturen/baum_imp_<art>.webp` und `…_n.webp` (Normalen) sind mit `werkzeuge/baum_impostor.gd`
+(Rendern) und `werkzeuge/baum_impostor.py` (Packen) aus genau den Bäumen des Simulators mit diesen Foto-Zweigen gerendert –
+abgeleitet von denselben CC0-Fotos, sonst keine fremde Datei.
+
 Wege und Strassen («Wege und Strassen», Zweig sim-wege: Asphalt mit Rissen, Flicken, Markierung, Schachtdeckeln, Bankett,
 Randsteine, Feldwege mit Fahrspuren und Steinen – `scripts/wege.gd`, `shaders/strasse.gdshader`, `shaders/feldweg.gdshader`):
 **selbst gebaut**, alles Muster im Shader aus dem Ort gerechnet. Die Asphalt-Struktur nutzt das eigene Foto von Elektro
@@ -122,6 +158,21 @@ Die Foto-Texturen (Wiese, Alpweide, Geröll, Alpenrosen, Kalkfels, Felsplatten, 
 `texturen/QUELLEN.txt`, aufbereitet mit `werkzeuge/texturen_bauen.py`). Verwendung im Simulator **mit seiner Erlaubnis** (01.11.2026).
 Keine fremde Lizenz. Weitergabe der Bilder ausserhalb von MoveEye nur mit Zustimmung von Elektro.
 Nicht benutzte Fotos liegen in `texturen/unbenutzt/` (nicht im Export).
+
+## Boden und Streuobjekte im Bergtal (Grafik Schritt 3 + 4) – `texturen/boden_*`, `scripts/boden_streu.gd`, `scripts/boden_nah.gd`
+
+Vier Boden-Materialien von **ambientCG** (<https://ambientcg.com>, Lennart Demes), Lizenz **CC0 1.0** (gemeinfrei, keine
+Namensnennung nötig; <https://docs.ambientcg.com/license/>), verkleinert mit `werkzeuge/boden_texturen.py`:
+
+| Datei | Asset | Seite |
+|---|---|---|
+| `boden_fels.jpg`, `boden_fels_nh.jpg` | Rock026 | <https://ambientcg.com/view?id=Rock026> |
+| `boden_geroell.jpg`, `boden_geroell_nh.jpg` | Gravel020 | <https://ambientcg.com/view?id=Gravel020> |
+| `boden_erde.jpg`, `boden_erde_nh.jpg` | Ground085 | <https://ambientcg.com/view?id=Ground085> |
+| `boden_rasen.jpg`, `boden_rasen_nh.jpg` | Ground037 | <https://ambientcg.com/view?id=Ground037> |
+
+`boden_halme.png` (Halme der Grasbüschel) ist selbst gezeichnet (`werkzeuge/boden_halme.py`). Felsbrocken, Steine, Totholz,
+Blumen und Grasbüschel sind per Code erzeugte Netze. Keine fremden Modelle, keine Marken.
 
 ## Übrige Inhalte
 

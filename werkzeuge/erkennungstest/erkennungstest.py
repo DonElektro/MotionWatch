@@ -70,6 +70,7 @@ stellplatz|tag|kriechen stellplatz|daemmerung|kind stellplatz|schnee|kriechen
 camping|tag|fahrzeug camping|daemmerung|tier camping|daemmerung|fahrzeug wald|tag|tier wald|nacht|tier stellplatz|nacht|tier
 camping|tag|kriechen camping|nacht|kind""".split())
 
+KI_SZENEN = "camping:tag+abend+nachtauto+regen,wald:tag+abend+nachtauto+nebel,stellplatz:tag+abend+nachtauto+schnee"
 # Plan -> Schritte: ("orte", Orte, Optionen) | ("extra", "blend,kopf…")
 PLAENE = {
     "kurz": ("Kurzprobe: Camping, Tag – Leerlauf, Person geht, Tier (etwa 5 Min.; zum Prüfen des Runners)",
@@ -84,6 +85,12 @@ PLAENE = {
     "test3ruhig": ("Test 3 ruhig: wie Test 3, aber kein Besuch, solange die Wind-Regel vom Wind-Leerlauf noch an ist (+ etwa 25 Min.)",
                    [("orte", BASIS, {"leerwind": 55, "ruhe": True}), ("orte", NEU, {"leerwind": 12, "ruhe": True}),
                     ("orte", "schlafzimmer", {}), ("extra", "kopf,blend")]),
+    # kivergleich (Besitzer 22.12.2026): SSD gegen das neue Modell im selben Lauf, jeder Fall mit beiden direkt nacheinander
+    # (faelle.paare). 12 Szenen x 2 Runden = 120 Paare, davon 72 mit Person. Rechnet immer mit der Variante «kivergleich».
+    "kivergleich": ("KI-Vergleich: altes gegen neues Modell, 120 Paare abwechselnd (höchstens rund 3 Std.; braucht --ki-neu)",
+                    [("paare", KI_SZENEN, {"runde": 1, "frist_min": 165}), ("paare", KI_SZENEN, {"runde": 2, "frist_min": 165})]),
+    "kiprobe": ("KI-Vergleich, Kurzprobe: Camping Tag und Nacht, 10 Paare (etwa 15 Min.)",
+                [("paare", "camping:tag+nachtauto", {"runde": 1})]),
     "alle": ("Alles: alle Orte und Bedingungen, Schlafzimmer, alle Sonderfälle, echte Situationen",
              [("orte", BASIS, {"leerwind": 55}), ("orte", ALLE_NEU, {"leerwind": 12}), ("orte", "schlafzimmer", {}),
               ("extra", "kopf,blend,linse,ruhig,nebenfunde,real")]),
@@ -116,6 +123,8 @@ VARIANTEN = {
     "windschutz_aus": ("Windschutz für Pflanzen-Bereiche aus (wind_guard, 639zy)", {"wind_guard": False}),
     # Flora Paket 4 B: dieselben Fälle mit den Tieren als Grundformen bzw. als Modelle mit Skelett (Simulator-Umgebung
     # MW_TIERE, SIM_UMGEBUNG unten); MoveEye-Einstellungen ab Werk. Das Dauerrechnen misst beide abwechselnd mehrmals.
+    "kivergleich": ("Alt gegen neu unter gleichen Bedingungen: Infrarot «auto», Kopf fest, kein Modell-Update zwischendurch",
+                    {"light_ir": "auto", "kopf_on": False, "track_person": False, "patrol": False, "ai_own_auto": False, "ai_model": "ssd"}),
     "tiere_grundformen": ("Simulator: Tiere als Grundformen (MW_TIERE=alt, Gegenstück zu tiere_modelle)", {}),
     "tiere_modelle": ("Simulator: Tiere als Modelle mit Skelett (MW_TIERE=modell, Flora Paket 3)", {}),
 }
@@ -331,6 +340,7 @@ def main():
     ap.add_argument("--sim-bin", default="", help="exportierter Simulator (MoveEyeSim3D.x86_64, z. B. aus simulator3d/MoveEyeSim3D_Linux.zip)")
     ap.add_argument("--godot", default="", help="Godot 4.3 (startet --repo/simulator3d direkt)")
     ap.add_argument("--ki-ordner", default="", help="KI-Modell (frozen_inference_graph.pb + .pbtxt); ohne: nur Bewegung und Gehmuster")
+    ap.add_argument("--ki-neu", default="", help="Pläne kivergleich / kiprobe: Ordner mit dem neuen Modell (ki_modell.py holen ORDNER)")
     ap.add_argument("--aus", default="", help="Ergebnis-Ordner (Standard: neuer Ordner unter /tmp)")
     ap.add_argument("--anzeige", default="xvfb", help="xvfb (eigener virtueller Bildschirm) oder ein X-Display wie :0 (Grafikkarte)")
     ap.add_argument("--grafik", default="lite", help="Grafik des Simulators (--grafik): lite, normal, auto")
@@ -362,6 +372,11 @@ def main():
     for p in plaene:
         if p not in PLAENE:
             sys.exit("unbekannter Plan «%s» (%s)" % (p, ", ".join(PLAENE)))
+    ki_plan = any(s[0] == "paare" for p in plaene for s in PLAENE[p][1])
+    if ki_plan:
+        a.variante = "kivergleich"                          # immer gleiche Bedingungen, egal was gewählt ist
+        if not a.trocken and not os.path.isfile(os.path.join(a.ki_neu, "moveeye_model.onnx")):
+            sys.exit("Plan %s braucht --ki-neu ORDNER mit moveeye_model.onnx (ki_modell.py holen ORDNER)" % a.plan)
     a.variante, _vst = variante_einstellungen(a.variante)
     if a.trocken:
         print(json.dumps({"plan": ",".join(plaene), "variante": a.variante, "laeufe": max(1, min(5, a.laeufe)),
@@ -464,6 +479,9 @@ def main():
             os.makedirs(os.path.join(cfg, "models"), exist_ok=True)
             for fn in os.listdir(a.ki_ordner):
                 shutil.copy(os.path.join(a.ki_ordner, fn), os.path.join(cfg, "models", fn))
+        if ki_plan:
+            for fn in ("moveeye_model.onnx", "moveeye_model.json"):
+                shutil.copy(os.path.join(a.ki_neu, fn), os.path.join(cfg, "models", fn))
         menv = dict(env, HOME=os.path.join(tmp, "mw_home"))
         os.makedirs(menv["HOME"], exist_ok=True)
         log("MoveEye:", os.path.basename(mw))
@@ -528,6 +546,8 @@ def main():
                 o = dict(schritt[2])
                 F.orte(schritt[1], done, rep=a.laeufe, leerwind=o.get("leerwind", 55), sel=o.get("sel"),
                        sel_leer=o.get("sel_leer", False), blindmap=a.blindmap, ruhe=o.get("ruhe", False))
+            elif schritt[0] == "paare":
+                F.paare(schritt[1], done, **schritt[2])
             else:
                 for w in schritt[1].split(","):
                     F.EXTRAS[w](done)

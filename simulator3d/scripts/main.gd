@@ -3,7 +3,7 @@ extends Node3D
 ## The world, the cameras for MoveEye (head camera on the pan / tilt head, fixed camera, thermal camera),
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
-const VERSION := "3.119.0"
+const VERSION := "3.121.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -38,6 +38,7 @@ var Autostart = preload("res://scripts/autostart.gd")
 var Game = preload("res://scripts/game.gd")
 var GrafikHoch = preload("res://scripts/grafik_hoch.gd")   # F1 «Grafikstufe Hoch» (Forward+: GI, Nebel, Spiegelungen, Oberflächen)
 var hoch                              # grafik_hoch.gd (null until _ready)
+var natur                             # grafik_natur.gd: Wasser und Himmel (echte Wolken, Morgen-/Abendrot, Dunst; nicht Lite)
 var TestRun = preload("res://scripts/testrun.gd")
 var Life = preload("res://scripts/life.gd")
 var stories                           # events.gd: break-in, barbecue, coming home ... (3D-3.40)
@@ -525,9 +526,12 @@ func _ready() -> void:
 	hoch = GrafikHoch.new()                    # F1 «Grafikstufe Hoch» (own setting file user://grafik_stufe.json)
 	hoch.main = self
 	add_child(hoch)
-	if hoch.stufe == "hoch":                   # the file of grafik_hoch.gd decides (it falls back to Normal if Vulkan failed)
-		grafik_mode = "hoch"
-	elif grafik_mode == "hoch":
+	natur = preload("res://scripts/grafik_natur.gd").new()
+	natur.main = self
+	add_child(natur)
+	if hoch.stufe in ["hoch", "ultra"]:        # the file of grafik_hoch.gd decides (it falls back to Normal if Vulkan failed)
+		grafik_mode = hoch.stufe
+	elif grafik_mode in ["hoch", "ultra"]:
 		grafik_mode = "normal"
 	home_load()                                # 3D-3.73: «Mein Zuhause»
 	realism = preload("res://scripts/realism.gd").new()      # 3D-3.94: cameras like real ones (and like the real one of MoveEye)
@@ -800,8 +804,10 @@ func _ready() -> void:
 	if gi >= 0 and gi + 1 < args.size():
 		_grafik_keep = grafik_mode                      # Notfall-Start: nur für diesen Start, gespeichert bleibt die eigene Wahl
 		grafik_mode = Quality.mode_id(args[gi + 1])
-		if hoch != null and grafik_mode != "hoch":
+		if hoch != null and not grafik_mode in ["hoch", "ultra"]:
 			hoch.stufe = "normal"                       # only for this start (the file stays)
+		elif hoch != null:
+			hoch.stufe = grafik_mode                    # --grafik hoch | ultra (only for this start)
 	_lite_t0 = now()
 	lite_update()
 	_calibrate_thermal()
@@ -2729,6 +2735,8 @@ func _update_sky() -> void:
 		jahreszeiten.update()                            # «Jahreszeiten»: bare trees, blossom, falling leaves, snow lying
 	if wetter != null:
 		wetter.sky_tick()                                # real-wetter: rain strength, visibility, ground fog, snow cover, lens climate
+	if natur != null:
+		natur.sky_tick()                                 # «Grafik Himmel»: echte Wolken, Morgen-/Abendrot, Dunst (grafik_natur.gd)
 
 
 func _bg_for(read_value: float) -> Color:

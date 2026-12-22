@@ -916,12 +916,27 @@ func _balance(dt: float, ein: Dictionary) -> void:
 		kit.sag(kit.tx("Hoppla!"), "figur")
 	elif float(akt["u"]) >= 1.0:
 		a.body_root.rotation.z = 0.0
-		var off := (a1 - a0).normalized() * 0.6
-		var ziel := a1 + Vector3(off.x, 0, off.z)
+		var ziel := _balance_ab(a0, a1)
 		y = main.ground_y(ziel.x, ziel.z)
 		a.position = Vector3(ziel.x, y, ziel.z)
 		geh_zu("boden")
 		kit.musik("explore")
+
+
+func _balance_ab(a0: Vector3, a1: Vector3) -> Vector3:
+	"""where one steps off the log: up to 0.6 m beyond its end - but never onto something higher (22.12.2026, Kapitel 2: the
+	point lay 0.1 m inside the waterfall wall, the figure stood ON the wall, 5.5 m too high, and the step never counted).
+	The ground there and a little further on (the body) must not be higher than the log; else nearer, at last the log's end."""
+	var dir := Vector3(a1.x - a0.x, 0, a1.z - a0.z)
+	if dir.length() < 0.01:
+		return a1
+	dir = dir.normalized()
+	for w in [0.6, 0.45, 0.3, 0.15]:
+		var z: Vector3 = a1 + dir * float(w)
+		var v: Vector3 = z + dir * 0.25
+		if float(main.ground_y(z.x, z.z)) <= a1.y + 0.3 and float(main.ground_y(v.x, v.z)) <= a1.y + 0.3:
+			return z
+	return a1
 
 
 func _seil_fenster() -> bool:

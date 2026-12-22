@@ -28,6 +28,7 @@ extends Node
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const SS = preload("res://scripts/spielstand.gd")
+const KStand = preload("res://scripts/kit_stand.gd")     # 22.12.2026: Fortschritt der 6 Kapitel (neuer Modus)
 const Dev = preload("res://scripts/devtool.gd")
 const Karte = preload("res://scripts/bergtal_abenteuer_karte.gd")
 const AbD = preload("res://scripts/bergtal_abenteuer_daten.gd")
@@ -118,6 +119,8 @@ func progress(id: String) -> Dictionary:
 	match id:
 		"grossvater":
 			p = main.abenteuer.fortschritt()
+			if _kit_stand():                                # the new mode has its own progress (kit_stand.gd)
+				p = KStand.fortschritt()
 		"maggie":
 			p = main.maggie.fortschritt()
 		"horror":
@@ -127,12 +130,30 @@ func progress(id: String) -> Dictionary:
 	return p
 
 
+func _kit_stand() -> bool:
+	"""«Die Karte des Grossvaters»: the new mode is on and something of the 6 chapters is played on this Spielstand - then the
+	card shows that progress and «Weiterspielen» goes on there (else: the old flow, as before)"""
+	return main.abenteuer != null and main.abenteuer.neu_modus_an() and KStand.begonnen()
+
+
+func weiter_alt() -> Dictionary:
+	"""the old flow of «Die Karte des Grossvaters» (it stays reachable beside the 6 chapters)"""
+	_close_play()
+	SS.set_last_story("grossvater")
+	var r: Dictionary = main.abenteuer.weiter()
+	if not bool(r.get("ok", false)) and main.mehr != null:
+		main.mehr.toast(str(r.get("error", "")))
+	return r
+
+
 func progress_of_slot(id: String, n: int) -> int:
 	"""the % of a story in another Spielstand (for the choice of the place) - read from its files, nothing is switched"""
 	if n == SS.slot():
 		return int(progress(id).get("pct", 0))
 	match id:
 		"grossvater":
+			if KStand.begonnen(n):                            # (the 6 chapters of that place)
+				return int(KStand.fortschritt(n)["pct"])
 			var inf := SS.info(n)
 			if not bool(inf["used"]):
 				return 0
@@ -419,11 +440,21 @@ func card(s: Dictionary, w: float) -> Control:
 			bk.custom_minimum_size.x = 96
 			bk.tooltip_text = T.t("Kapitel %d") % nn + " «" + T.t(str(D.TITEL)) + "»"
 	var can := bool(s["started"]) and (not bool(s["done"]) or id == "grossvater")
-	var bw := _btn(br, T.t("Weiterspielen"), func(): weiter(id), can and not (id == "grossvater" and main.abenteuer != null and main.abenteuer.neu_modus_an()))
-	if id == "grossvater" and main.abenteuer != null and main.abenteuer.neu_modus_an():
+	var neu_m: bool = id == "grossvater" and main.abenteuer != null and main.abenteuer.neu_modus_an()
+	var kw: Dictionary = KStand.weiter_optionen() if neu_m and _kit_stand() else {}   # 22.12.2026: go on in the 6 chapters
+	var bw := _btn(br, T.t("Weiterspielen"), func(): weiter(id), can and (not neu_m or not kw.is_empty()))
+	bw.name = "weiter"
+	if not kw.is_empty():
+		bw.tooltip_text = T.t("Kapitel %d") % int(kw["kapitel"])
+	elif neu_m:
 		bw.tooltip_text = T.t("Der alte Ablauf (Rucksack, Tour auf der Karte)")
 	bw.disabled = not can
 	_btn(br, T.t("Neu beginnen"), func(): neu(id), not can)
+	if neu_m and _kit_stand() and bool(main.abenteuer.fortschritt().get("started", false)):
+		var bra := HBoxContainer.new()                        # the old flow stays reachable (own row: fits in every language)
+		tv.add_child(bra)
+		var ba := _btn(bra, T.t("Der alte Ablauf (Rucksack, Tour auf der Karte)"), func(): weiter_alt())
+		ba.name = "weiter_alt"
 	if id in Trailer.IDS:                                  # Trailer (trailer.gd): eigene Zeile, passt in jeder Sprache
 		var br3 := HBoxContainer.new()
 		tv.add_child(br3)
@@ -598,6 +629,11 @@ func weiter(id: String) -> Dictionary:
 	SS.set_last_story(id)
 	match id:
 		"grossvater":
+			if _kit_stand() and not KStand.weiter_optionen().is_empty():   # 22.12.2026: the chapter / scene where one stopped
+				var wo: Dictionary = KStand.weiter_optionen()
+				main.abenteuer.close_ab()
+				preload("res://scripts/kit_abenteuer.gd").ensure(main).grossvater(wo)
+				return {"ok": true, "kapitel": int(wo["kapitel"]), "szene": str(wo["szene"])}
 			var r: Dictionary = main.abenteuer.weiter()
 			if not bool(r.get("ok", false)) and main.mehr != null:
 				main.mehr.toast(str(r.get("error", "")))

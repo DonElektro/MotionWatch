@@ -5062,9 +5062,16 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `aufnahme_8gb_test.py` – Test «Aufnahmeordner 8 GB» (4.18.1, Teil 639zzzzs, Wunsch des Besitzers, Karte 32 GB):
 - `aufnahme_codec_test.py` – Test: Aufnahme mit Ersatz-Encoder (MoveEye 4.14.1, Teil 420 open_writer) – nie ohne Aufnahme, wenn ein Encoder fehlt.
 - `b3d_test.gd` – Test des Draco-Entpackers (scripts/draco.gd) und des glb-Lesers der 3D-Gebäude (scripts/b3d.gd), ohne Internet:
+- `baeume_bilder.gd` – Vorher/Nachher-Bilder der Bäume (Grafik «Bäume nah / fern», 21.12.2026) – wie flora_bilder.gd, dazu pro Ansicht
+- `baeume_gfx_test.gd` – Test Grafik «Bäume nah / fern» (21.12.2026, scripts/baeume.gd, flora.gd, bib_berg.gd): ohne Bild (headless) geprüft:
 - `bau_pruefen.py` – Bau-Infos prüfen (real-bauen, Regel des Besitzers 01.11.2026): passen die Infos zum Selberbauen (hardware/gehaeuse/bau.json →
 - `bauen.py` – Setzt Motion Watch aus den Teilen in quelle/ zu der einen Datei webcam_bewegung_X_Y_Z.py zusammen.
 - `bauen_test.gd` – Test «Bauen» im Simulator (ohne Bild, real-bauen 01.11.2026): die Daten aus werkstatt_daten.gd (erzeugt aus
+- `baum_fototexturen.py` – Foto-Zweigbilder für die Bäume des MoveEye Sim (Grafik «Bäume nah», 21.12.2026).
+- `baum_impostor.gd` – 3D-Bilder (Impostor) der Bäume für den MoveEye Sim (Grafik «Bäume fern», 21.12.2026): baut je Art einen Baum mit genau dem
+- `baum_impostor.py` – 3D-Bilder der Bäume packen (Grafik «Bäume fern», 21.12.2026): aus den Rohbildern von werkzeuge/baum_impostor.gd
+- `baum_rinde.py` – Foto-Rinde für die Bäume des MoveEye Sim (Grafik «Bäume nah», 22.12.2026).
+- `baum_studio.gd` – Baum-Studio (Grafik «Bäume nah / fern», 22.12.2026): ein paar Bäume auf einer leeren Fläche mit Sonne und Schatten – schnell
 - `bausatz.py` – MoveEye-Selbstbau-Paket (Bausatz) aus den Daten im Repository erzeugen.
 - `werkzeuge/bergkarte/` (Ordner)
 - `bergkarte_test.gd` – Test ohne Bild: das Kartenpaket «Bergtal» (MoveEye 639zzzzzt) passt zu den Daten des Simulators.
@@ -5075,6 +5082,10 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `bioclip_info_bauen.py` – Artinfos für «🌿 Bestimmen» (MoveEye Teil 639zzd) bauen – läuft im Workflow «BioCLIP-Infos» (.github/workflows/bioclip_info.yml)
 - `bioclip_test.py` – Test «🌿 Bestimmen» im Datentausch (MoveEye Teil 639zzd) – ohne Internet und ohne echtes Modell (für CI):
 - `blinki_steuern_test.py` – Test «Blinki steuert MoveEye» (Teil 639zzzzk_blinki_zzz_steuern) – ohne echten Cloud-Dienst, ohne Internet.
+- `boden_bilder.gd` – Vorher/Nachher-Bilder «Boden und Streuobjekte» im Bergtal (Grafik Schritt 3 + 4), ohne Fenster unter Xvfb:
+- `boden_halme.py` – Grafik Schritt 4 «Streuobjekte», Nahfeld: die Halm-Textur der Grasbüschel (simulator3d/texturen/boden_halme.png).
+- `boden_streu_test.gd` – Test Grafik Schritt 3 «Boden» + Schritt 4 «Streuobjekte» im Bergtal (Besitzer 21.12.2026), ohne Bild:
+- `boden_texturen.py` – Boden-Texturen (Grafik Schritt 3, 21.12.2026): CC0-Materialien von ambientCG klein machen für simulator3d/texturen/.
 - `ci_auswahl.py` – CI-Auswahl: welche Teile des CI für einen Stand laufen müssen - und der Torwächter am Schluss.
 - `ci_chromium.sh` – CI (Jobs «MoveEye · Web · <Gruppe>», .github/workflows/ci.yml): Chromium für Playwright und seine Systempakete - ohne dass
 - `ci_godot.py` – CI: die Godot-Tests eines Pakets (Job «Simulator · <Paket>» in .github/workflows/ci.yml), wie bisher die Schleife in ci.yml.
@@ -5169,12 +5180,14 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `geraet_test.gd` – Test «Echtes Gerät» (sim-echte-kamera, Idee 4; ab Sim 3.108.0 sim-v7-geraet: Gehäuse v7 Beta-2 statt v5.2 / v5.3): das Gerät in
 - `geraet_v7_test.gd` – Test «Gerät v7» (sim-v7-geraet, Sim 3.108.0, Besitzer 19.12.2026 21:35 / 21:38 und Ergänzung 21:39 / 21:40): im Spiel und in
 - `gesicht_vorschau.py` – Vorschau «Claude als Gesicht» (Teile 639zzzzk_claude_zz_gesicht + 639zzzzk_claude_zzzzzz_roboter) – ohne MoveEye, ohne Playwright.
+- `gfx_himmel_bilder.gd` – Vorher-/Nachher-Bilder «Grafik Wasser / Himmel / Ultra» (Bergtal, Sommer): gleiche Stellen, gleiche Zeiten, nur die 3D-Ansicht
 - `gipfeltreffen_fern_test.py` – Test «Gipfeltreffen» mit zwei Handys (MoveEye Teil 639zzra + games/gipfeltreffen/), immer gegen die ECHTE Vermittlung.
 - `gleichheit_pruefen.py` – Vorher/nachher-Vergleich beim Zusammenführen von Wrappern (2.98.18): schreibt das Ergebnis der zusammengeführten Funktionen
 - `glut_test.py` – Test «🔥 Glut-Wächter» (MoveEye Teil 639zzzw) – mit erfundenen Wärmebildern (80 × 62, °C pro Pixel), ohne Hardware.
 - `gopro_ble_test.py` – Test «GoPro über Bluetooth (Hero 9 und neuer, Open GoPro)» (Teil 639zzzzzzf) – ohne echtes Bluetooth, ohne Netz.
 - `gopro_hero8_test.py` – Test «GoPro Hero 8 über Bluetooth (inoffiziell)» (MoveEye Teil 639zzzzzzg) – ohne echte GoPro, ohne echtes Netz.
 - `gopro_test.py` – Test «GoPro als Zusatzkamera» (Teil 639zzzzzze_gopro_kern) am echten Programm – ohne echte GoPro.
+- `grafik_natur_test.gd` – Test (ohne Bild): «Grafik Wasser / Himmel / Ultra» (grafik_natur.gd, grafik_ultra.gd, Stufe «Ultra» in quality.gd / grafik_hoch.gd).
 - `grossvater_web_browser_test.py` – Test «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): das Paket grossvater-web.zip (Vorlage «Grossvater Web»,
 - `grossvater_web_test.gd` – Test «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): die Hauptszene der eigenen Web-Ausgabe (grossvater.tscn,
 - `hauptdatei_groesse_test.py` – Test «Hauptdatei-Grösse» (Paket «Hauptdatei kleiner», 12.11.2026): die Programmdatei webcam_bewegung_X_Y_Z.py bleibt klar
@@ -5223,6 +5236,9 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_kette_test.gd` – «Die Karte des Grossvaters»: Kapitel um Kapitel (22.11.2026), mit der echten Welt, ohne Bild:
 - `kit_maggie_frei_test.gd` – Test «Kapitel: jederzeit Maggie steuern» (Besitzer 29.11.2026, 11:51), Kapitel 2, echte Welt, ohne Bild:
 - `kit_sicht_test.gd` – Sichtmodus im Spiel «Die Karte des Grossvaters» (30.11.2026, Besitzer: «ab dem Spalt in der Kammer bleibt alles grün»):
+- `kit_spielpruefung_k6_test.gd` – Funde der Spielprüfung vom 22.12.2026, Kapitel 6 «Das versteckte Tal» – der leuchtende Punkt führt den Weg entlang:
+- `kit_spielpruefung_test.gd` – Funde der Spielprüfung vom 22.12.2026 («Die Karte des Grossvaters», Kapitel 1, 2, 3 und 5) – je Fund eine Prüfung, die vorher
+- `kit_stand_test.gd` – Fortschritt der 6 Kapitel von «Die Karte des Grossvaters» (kit_stand.gd, Spielprüfung 22.12.2026, Fund P1):
 - `kit_weg_test.gd` – Erreichbarkeit des ganzen Parcours (Grossvater-Neubau, Besitzer 21.11.2026: in Szene 6 kam er nicht zum Brückenkopf - ein
 - `klang_alt_export.gd` – Die alten, im Code erzeugten Trailer-Klänge (trailer_ton.gd synth) als WAV-Dateien – für werkzeuge/klang_bauen.py
 - `klang_bauen.py` – Trailer-Klänge bauen (Besitzer 01.11.2026: «Musik und Geräusche im Trailer klingen furchtbar»).
@@ -5248,6 +5264,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `maggie_modell.py` – Maggie (Jack Russell) aus dem freien Hundemodell «ShibaInu» von Quaternius bauen (Simulator, Grafik ab «mittel»).
 - `maggie_spiel_bilder.gd` – Bilder «Maggie und der Bergkristall» wie das erste Spiel (Besitzer 29.11.2026): Region Herbst, schlanker Bildschirm,
 - `maggie_spiel_test.gd` – Test «Maggie und der Bergkristall wie das erste Spiel» (Besitzer 29.11.2026, 13:24; maggie_spiel.gd), echte Welt, ohne Bild:
+- `maggie_zaun_test.gd` – «Maggie und der Bergkristall», Einstieg (Spielprüfung 22.12.2026, Fund M1): zwischen dem Start bei der Alp Tschuggen und
 - `werkzeuge/markier_karte/` (Ordner)
 - `markier_karte_test.py` – Test «📍 Markier-Karte» (MoveEye Teil 639zzzzm) – ohne echte Kamera:
 - `mehrstil_test.py` – Test «Mehr-Stil» (Teil 639zzzg): Zeilen statt Karten, eine Unterseite pro Thema, richtige Zustände.
@@ -5517,6 +5534,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `bib_berg.gd` – 3D-4.x «Bergtal» (Besitzer, 31.10.2026): Dinge für die Berge - eine Erweiterung der Szenen-Bibliothek (bib_objekte.gd), gleiche
 - `bib_objekte.gd` – 3D-4.x «Szenen-Bibliothek» (Besitzer, 31.10.2026, Variante A): gemeinsame Bausteine für grosse Szenen (Ferienpark am See,
 - `blindmap.gd` – 3D-3.85 (Makeover 22 + 23): blinde Flecken / Nacht-Generalprobe. Eine Person steht nacheinander an Punkten rund um MoveEye
+- `boden_nah.gd` – Grafik Schritt 4 «Streuobjekte», Nahfeld im Bergtal (auch Grossvater und «Verschollen im Bergtal»): Grasbüschel und
+- `boden_streu.gd` – Grafik Schritt 4 «Streuobjekte» (Besitzer 21.12.2026: Felsbrocken, Geröll, Totholz, Blumen) für das Bergtal (auch Grossvater
 - `camphys.gd` – «Kamera-Physik» (Zweig real-kamera, 31.10.2026): the cameras like the real Raspberry Pi Camera Module 3 NoIR (Sony IMX708,
 - `colors.gd` – 3D-3.97 (wish of the owner: «mit Farben könnte man noch viel machen»): the colours and surfaces of the world like in a real
 - `dataset.gd` – Trainingsbilder (3D-3.44): the simulator makes pictures of the head camera with a person or an animal in it - by day, at
@@ -5600,6 +5619,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `geschichten.gd` – Geschichten-Menü (Besitzer, 31.10.2026): das Regal «Geschichten» im Fenster «Spielen» (spielbereich.gd) und der gemeinsame
 - `geschichten_faden.gd` – Roter Faden zwischen den Geschichten (Besitzer, 31.10.2026): kleine Querverweise zwischen «Die Karte des Grossvaters»
 - `grafik_hoch.gd` – F1 «Grafikstufe Hoch» (Paket Realismus, Besitzer 31.10.2026; Ziel: der 3D-Simulator Schritt für Schritt Richtung Fotorealismus).
+- `grafik_natur.gd` – «Grafik Wasser und Himmel» (Besitzer 21.12.2026: «5 Wasser», «6 Himmel»; wirkt im ganzen Simulator und im Bergtal / in den
+- `grafik_ultra.gd` – «7 Licht Ultra» (Besitzer 21.12.2026, Idee 9): die Stufe über «Hoch», nur für starke PCs mit Vulkan. grafik_hoch.gd schaltet
 - `gras.gd` – «Flora und Fauna» Paket 2 – Gras, Boden, Wind (Zweig sim-flora-gras, erster Meilenstein: Stellplatz).
 - `grossvater_web.gd` – «Die Karte des Grossvaters» im Browser (Besitzer 29.11.2026): die Hauptszene (grossvater.tscn) der eigenen Web-Ausgabe
 - `handy.gd` – «Handy-Modus» (Besitzer 15.11.2026): auf dem Handy (Browser-Demo und Simulator in einem schmalen Fenster, auch quer)
@@ -5647,6 +5668,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `kit_regie.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): die Kamera-Regie. Baut auf der Kamera-Mathematik der Trailer-Bühne
 - `kit_schlucht.gd` – Abenteuer-Kit (Besitzer 21.11.2026, «Beides» – 1): eine eigene, von Hand gebaute Schlucht für Kapitel 2 – ein lokales
 - `kit_spaet.gd` – Abenteuer-Kit: läuft nach den Figuren (process_priority 95) – Höhe, Wände, Aktionen, Kamera, Bildschirm (kit_abenteuer.gd spaet()).
+- `kit_stand.gd` – Fortschritt von «Die Karte des Grossvaters» im neuen Modus (6 Kapitel, kit_abenteuer.gd) – Spielprüfung 22.12.2026, Fund P1:
 - `kitrain.gd` – «KI trainieren» (3D-4.x, Wunsch des Besitzers): ein Knopf in der Karte «Testen» → «Trainingsbilder für eine eigene KI».
 - `klang.gd` – Spielton (Besitzer 01.11.2026, Paket «Ton in den Spielen»): echte Geräusche, kurze Musik-Momente, Spannung, Überraschung,
 - `kleidung.gd` – «Kleidung nach Jahreszeit» (Zweig real-kleidung, 31.10.2026, Entscheid des Besitzers): EINE Stelle, die sagt, was die Menschen

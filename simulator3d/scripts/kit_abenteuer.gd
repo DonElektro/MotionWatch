@@ -104,6 +104,7 @@ const STORY_DATUM := {"year": 2026, "month": 11, "day": 21}  # the story's own d
                                       # «Frei erkunden» and the scenes keep the real date (main.story_datum = {} at stop())
 const KETTE_SEK := 5.0                  # the end card counts down, then the next chapter starts
 const SS = preload("res://scripts/spielstand.gd")
+const Stand = preload("res://scripts/kit_stand.gd")          # 22.12.2026: the progress of the 6 chapters per Spielstand
 const PROBE_DATEI := "res://inhalte/grossvater_probe.json"   # only in the probe package of the owner (delete before merging)
 
 
@@ -181,7 +182,35 @@ func tx(s: String) -> String:
 	var bz := str(d["bezug"])
 	d["bezug"] = T.t(bz)
 	d["lia_bezug"] = T.t(str(d["lia_bezug"]))
+	if s.contains("{sitz_taste}"):                            # 22.12.2026: the hint names the button of the device in use
+		d["sitz_taste"] = T.t("Aktion") + {"touch": "", "pad": " / ✚ ←"}.get(geraet(), " / X")
 	return T.t(s, d)
+
+
+var eingabe_geraet := "tasten"          # tasten | pad: what was used last (eingabe())
+
+
+func geraet() -> String:
+	"""the device in use: touch | pad | tasten (hints and the action prompt name its buttons)"""
+	return "touch" if touch_an() else eingabe_geraet
+
+
+func taste_text(was: String) -> String:
+	"""the button of «aktion» / «sprung» on the device in use, "" with touch (its buttons carry their names)"""
+	match geraet():
+		"touch":
+			return ""
+		"pad":
+			var ps: bool = ETasten.Steu.ps_erkannt(main)
+			if was == "sprung":
+				return "✕" if ps else "A"
+			return "□" if ps else "X"
+	return T.t("Leertaste") if was == "sprung" else "E"
+
+
+func prompt_extra() -> String:
+	"""an action of the chapter module where the figure itself has none (Kapitel 5: sit down beside Lia)"""
+	return str(k3.prompt()) if k3 != null and k3.has_method("prompt") else ""
 
 
 # =======================================================================================================================
@@ -209,6 +238,7 @@ func start(o := {}) -> void:
 		name_ = T.t(str(daten.ROLLE_NAME[rolle]))
 	kinder = bool(o.get("kinder", main.get("kids_on") == true))
 	kette = bool(o.get("kette", true))
+	stand_merken = bool(o.get("speichern", true)) and not bool(o.get("figur_test", false))
 	if o.has("touch"):
 		_touch_force = 1 if bool(o["touch"]) else 0
 	running = true
@@ -263,6 +293,11 @@ func start(o := {}) -> void:
 		return
 	bt.s.root.add_child(par)
 	par.bauen()
+	par.ab_szene = func(id: String) -> bool:                # an action only from this scene on («ab_szene» in AKTIONEN)
+		for i in range(daten.SZENEN.size()):
+			if str(daten.SZENEN[i]["id"]) == id:
+				return szene_i >= i
+		return true
 	_decke_boden = {}
 	for dc in daten.get_script_constant_map().get("DECKEN", []):
 		decke_bei(par.welt(float(dc["s"]), float(dc["q"])), 0.0)   # (the floor measured now, while no level is on)
@@ -302,6 +337,8 @@ func start(o := {}) -> void:
 		szene_i = -1                                        # tests: just the figure, no scene
 		ziel_text = tx("Folge dem Bach durch die Schlucht")
 		return
+	if bool(o.get("weiter", false)):
+		Stand.laden_in(self, n)                             # «Weiterspielen»: what was done / found up to this scene
 	szene_starten(n)
 
 
@@ -382,6 +419,7 @@ func _start_karte(rolle0: String, name0: String) -> Dictionary:
 
 
 var _start_karte_offen := false
+var stand_merken := true                 # the progress is saved (kit_stand.gd; a start with "speichern": false does not)
 var kette := true                        # at the end the next chapter follows (tests of one chapter: "kette": false)
 
 
@@ -488,6 +526,20 @@ func waehler(o := {}) -> void:
 		if neu:
 			s["held_neu"] = true
 		grossvater(s)
+	var wo := Stand.weiter_optionen()
+	var fertig_k: Array = Stand.stand()["fertig"]
+	if not wo.is_empty():                                    # 22.12.2026: go on where one stopped (kit_stand.gd)
+		var bw := Button.new()
+		bw.name = "weiter"
+		bw.text = "▶ " + T.t("Weiterspielen") + " · " + T.t("Kapitel %d") % int(wo["kapitel"])
+		bw.custom_minimum_size = Vector2(320, 50)
+		UI.primary(bw)
+		bw.pressed.connect(func():
+			waehler_zu()
+			var s := o.duplicate()
+			s.merge(wo, true)
+			grossvater(s))
+		v.add_child(bw)
 	var ganz := Button.new()
 	ganz.name = "ganz"
 	ganz.text = T.t("Ganzes Spiel ab Kapitel 1")
@@ -499,7 +551,7 @@ func waehler(o := {}) -> void:
 		var D = load("res://scripts/kit_k%d_daten.gd" % int(n))
 		var b := Button.new()
 		b.name = "kapitel%d" % int(n)
-		b.text = T.t("Kapitel %d") % int(n) + " · " + T.t(str(D.TITEL))
+		b.text = ("✓ " if int(n) in fertig_k else "") + T.t("Kapitel %d") % int(n) + " · " + T.t(str(D.TITEL))
 		b.custom_minimum_size = Vector2(320, 44)
 		var nn := int(n)
 		b.pressed.connect(func(): wahl.call(nn, false))
@@ -658,6 +710,7 @@ func szene_starten(n: int) -> void:
 		hud.karte_bild("")                                 # (a map card of the scene before never stays)
 	var sz: Dictionary = daten.SZENEN[szene_i]
 	_log("szene:" + str(sz["id"]))
+	Stand.szene_merken(self)                               # (kit_stand.gd: «Weiterspielen» comes back to this scene)
 	if sz.has("start") and szene_i > 0 and (sz["start"] as Array).size() >= 2:
 		var st: Array = sz["start"]
 		if figur.pos().distance_to(par.welt(float(st[0]), float(st[1]))) > 8.0:   # only when far away (else: just go on)
@@ -791,6 +844,44 @@ func _ueber_ziel() -> void:
 		_ziel_p = par.welt(float(U[i][0]), float(U[i][1]), 1.0)
 	else:
 		_ziel_p = _bis_ort(str(schritt.get("bis", "")))
+		if _ziel_p == null:
+			_ziel_p = _ziel_ersatz()
+
+
+func _ziel_ersatz():
+	"""a step whose goal has no place of its own (22.12.2026: no marker, an empty compass): «punkt» [s, q] = where it is done
+	(the foot of the ladder), «naechstes» ["fund:…" / "aktion:…", …] = the nearest of these that is still open (the logs,
+	the marks on the rock)"""
+	if schritt.has("naechstes") and figur != null and figur.ok():
+		var best = null
+		var bd := 1.0e9
+		for b in schritt["naechstes"]:
+			var bs := str(b)
+			var id := bs.substr(bs.find(":") + 1)
+			if (bs.begins_with("fund:") and funde.has(id)) or (bs.begins_with("aktion:") and erledigt.has(id)):
+				continue
+			var p = _bis_ort(bs)
+			if p is Vector3 and figur.pos().distance_to(p) < bd:
+				bd = figur.pos().distance_to(p)
+				best = p
+		if best != null:
+			return best
+	if schritt.has("punkt"):
+		var pk: Array = schritt["punkt"]
+		return par.welt(float(pk[0]), float(pk[1]), 1.0)
+	return null
+
+
+func _ueber_da(u: Array) -> bool:
+	"""is the figure at this point of the way: within its radius - and, with a 4th value, about as high as the ground there
+	(Kapitel 6: a ledge up a wall counts on the ledge, not on the floor below it)"""
+	var mp: Vector2 = par.sq_von(figur.pos())
+	if mp.distance_to(Vector2(float(u[0]), float(u[1]))) >= float(u[2]):
+		return false
+	if u.size() > 3:
+		var w: Vector3 = par.welt(float(u[0]), float(u[1]))
+		return absf(figur.pos().y - float(main.ground_y(w.x, w.z))) < float(u[3])
+	return true
 
 
 const STECKEN_S := 90.0               # s without progress in one step: «Zum nächsten Abschnitt springen» in the pause menu
@@ -801,16 +892,25 @@ var test_frei := false                # tests (kit_weg_test.gd): no steps, only 
 func _schritt_tick() -> void:
 	if test_frei or schritt.is_empty() or not schritt.has("ziel") or phase != "spiel":
 		return
+	if str(schritt["ziel"]).contains("{sitz_taste}") and str(schritt.get("_geraet", "")) != geraet():
+		schritt["_geraet"] = geraet()                      # the goal line names the button of the device in use
+		ziel_text = tx(str(schritt["ziel"]))
 	var U: Array = schritt.get("ueber", [])
 	var ui := int(schritt.get("_ueber_i", 0))
 	if ui < U.size():
-		var mp: Vector2 = par.sq_von(figur.pos())
-		if mp.distance_to(Vector2(float(U[ui][0]), float(U[ui][1]))) < float(U[ui][2]):
-			schritt["_ueber_i"] = ui + 1
+		var neu_i := -1
+		for j in range(U.size() - 1, ui - 1, -1):           # (a point further on counts too: nobody has to go back for one)
+			if _ueber_da(U[j]):
+				neu_i = j + 1
+				break
+		if neu_i > ui:
+			schritt["_ueber_i"] = neu_i
 			schritt["_t0"] = uhr                          # progress: the hints and the offer start again
 			_hinweis_i = 0
 			_marker_t = 0.6
 			_ueber_ziel()
+	elif schritt.has("naechstes"):
+		_ziel_p = _ziel_ersatz()                           # the nearest log / mark still open
 	if not abschnitt_angebot and uhr - float(schritt.get("_t0", uhr)) > STECKEN_S:
 		abschnitt_angebot = true
 		_marker_t = 3.0
@@ -1140,6 +1240,8 @@ func eingabe(dt: float) -> Dictionary:
 		sp_h = _taste(KEY_SPACE)
 		sp = _neu("space", sp_h)
 		akt = _neu("e", _taste(KEY_E) or _taste(KEY_F))
+		if f != 0.0 or r != 0.0 or sp_h or akt:
+			eingabe_geraet = "tasten"
 		var wk := _wechsel_taste()
 		if wk != 0 and _neu("wechsel", _taste(wk)):
 			_wechsel_wunsch = true                             # 29.11.2026: Person ⇄ Maggie (Belegung von «Frei erkunden», Standard H)
@@ -1175,6 +1277,8 @@ func eingabe(dt: float) -> Dictionary:
 		else:
 			run = run or pm.trig("r2") > 0.5
 			akt = akt or pm.hit("x") or pm.hit("b")
+		if ls.length() > 0.0 or rs.length() > 0.0 or pm.btn("a") or pm.btn("x") or pm.btn("b"):
+			eingabe_geraet = "pad"
 		sp_h = sp_h or pm.btn("a")
 		sp = sp or pm.hit("a")
 		for kw in [["down", "haltung"], ["left", "sitzen"], ["right", "liegen"], ["r3", "ansicht"]]:
@@ -1439,6 +1543,14 @@ func abschnitt_springen() -> void:
 			_maggie_steuern(false)
 		if id == "karte" and karte_an:
 			karte_ende(true)
+		if schritt.has("sprung"):                              # the ladder of Kapitel 1 (22.12.2026): up on the attic, not only ticked off
+			var sp: Dictionary = schritt["sprung"]
+			_ebene(str(sp.get("ebene", "")), true)
+			var so: Array = sp["ort"]
+			figur.setzen(par.welt(float(so[0]), float(so[1])), par.yaw_achse())
+			figur.geh_zu("boden")
+			if hund != null:                                   # (Maggie beside the figure, up there)
+				hund.setzen_welt(figur.pos() + figur.vorne().cross(Vector3.UP) * 0.7)
 		aktion_fertig(id)
 	elif b.begins_with("fund:"):
 		var fid := b.substr(5)
@@ -1610,6 +1722,7 @@ func film_eintrag(e: Dictionary, sprung: bool) -> void:
 		"ende":
 			phase = "ende"
 			ziel_text = ""
+			Stand.kapitel_fertig(self)                         # (kit_stand.gd: the chapter is done, its badges are kept)
 			var nx := naechstes_kapitel(kapitel) if kette else -1
 			if nx > 0:                                       # the chain: the next released chapter starts by itself
 				hud.ende(T.t("Kapitel %d geschafft – weiter mit Kapitel %d …") % [kapitel, nx], abzeichen.keys(), nx, KETTE_SEK)
@@ -1910,7 +2023,7 @@ func fund(id: String) -> void:
 	var alle := not (daten.FUNDE_ALLE as Array).is_empty()
 	for f2 in daten.FUNDE_ALLE:
 		alle = alle and funde.has(f2)
-	if alle:
+	if alle and (daten.ABZEICHEN as Dictionary).has("alle_funde"):   # (Kapitel 1 has «Stöberer» for it: no toast «alle_funde»)
 		abzeichen_geben("alle_funde")
 
 
@@ -2586,6 +2699,16 @@ static func control(m, d: Dictionary) -> Dictionary:
 			return {"ok": true, "kapitel": k.kapitel_liste()}
 		"kapitel_liste":
 			return {"ok": true, "kapitel": k.kapitel_liste(), "held": k.held()}
+		"stand":                                            # tests: the saved progress (kit_stand.gd), {weiter: true} = go on
+			if bool(d.get("weiter", false)):
+				var wo: Dictionary = Stand.weiter_optionen()
+				if wo.is_empty():
+					return {"ok": false, "error": "nichts zum Weiterspielen"}
+				for key in ["kette", "touch", "kinder"]:
+					if d.has(key):
+						wo[key] = d[key]
+				k.grossvater.call_deferred(wo)
+			return {"ok": true, "stand": Stand.stand(), "fortschritt": Stand.fortschritt()}
 		"waehler":                                          # tests: the chooser's buttons ({wahl: "ganz" | "kapitelN" | "held" | "zu"})
 			if not k.waehler_offen():
 				return {"ok": false, "error": "kein Kapitelwähler"}

@@ -1,8 +1,99 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 21.12.2026 · Version **3.119.0** · MoveEye **5.17.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 22.12.2026 · Version **3.121.0** · MoveEye **5.20.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.121.0 (real-sim-grafik, 22.12.2026): Grafik Schritt 3 «Boden» + Schritt 4 «Streuobjekte» im Bergtal
+
+- Nur mit Foto-Texturen, ab Qualität «mittel», nie Lite / Web / «einfach» (`bergtal_texturen.gd relief_on()`, `boden_streu.gd on()`).
+  Browser / ANGLE haben nur 16 Textur-Plätze (`plaetze_knapp()`): dort auch bei «Normal» von Hand kein Relief; `texturen/boden_*`
+  ist aus den Vorlagen «Web» und «Grossvater Web» ausgeschlossen.
+- Boden: `shaders/boden_relief.gdshaderinc` (CC0-Materialien von ambientCG, Farbe + Normale + Höhe) in `bergtal_boden.gdshader`:
+  Fels und Erde von drei Seiten (keine Streifen an Böschungen), Geröll und Fels in zwei Massstäben, Wiesenflecken, Waldboden.
+  Die acht Texturen gibt es nur in der Shader-Variante «#define RELIEF» (`bergtal_texturen.gd _variante()`); ohne sie hat der
+  Shader gleich viele Textur-Plätze wie vorher. `bergtal.gd chunk_mesh`: UV = steilste Normale je Eckpunkt.
+- Streuobjekte: `scripts/boden_streu.gd` (Felsformen für «boulder» / «karst» über `bib_berg.gd many()`, Geröll, Totholz als
+  MultiMesh, Listen je Jahreszeit), `scripts/boden_nah.gd` (Nahfeld um die Kamera und den Lagerplatz, 12-m-Felder: Grasbüschel
+  aus Halm-Karten, Blumen, kleine Steine; Winter: keines). Shader `fels_objekt`, `totholz`, `blumen_streu`, `halme_nah`.
+- Werkzeuge: `boden_texturen.py`, `boden_halme.py`, `boden_bilder.gd` + `boden_ansichten.json` (Bilder, `--nur`, `--qual`),
+  Test `boden_streu_test.gd`. Quellen: `CREDITS.md`, `LIZENZEN.md`, `texturen/QUELLEN.txt`.
+- Lagerplatz: 4 m um das Zelt (bzw. die Fläche eines Platzes) ohne Büschel, danach allmählich (`boden_nah.gd _platz_rand()`).
+- Leistung (Software-Bild, Bergtal, Bach / See / Mittag, gegen 62d5e35): Lite +4 … 5 %, «einfach» -5 … +2 %, «mittel» +40 … 100 %
+  (Relief, Büschel, Bäume; «Automatisch leichter» geht dann von selbst auf «einfach»). Auf echter Grafikkarte noch nicht gemessen.
+  Beim Messen `main.auto_perf = false`, sonst wechselt die Stufe mitten im Lauf.
+- Später: Waldboden, Totholz-Dichte, Leistung «mittel» auf echter Grafikkarte, Halme an steilen Wiesen, Boden am Abend bläulich (nach dem Wechsel auf «einfach» gesehen).
+
+## NEU 3.121.0 (real-sim-grafik, 22.12.2026): Grafik «Bäume nah / fern»
+
+- `scripts/baeume.gd` (Kopf lesen): Foto-Zweige `texturen/baum_<art>.webp`, Foto-Rinde `texturen/baum_rinde.webp` (4 Lagen, `rinde_tex`), kein Kugel-Kern (alte Kronen-Teile nur Schatten, kleiner: `shaders/baum_schatten.gdshader`), Wind pro Ast (`baum_wind.gdshaderinc`), Ferne = 3D-Bild (`texturen/baum_imp_<art>[_n].webp`, `const IMP`, `shaders/baum_fern.gdshader`), Übergang über `FADE` 8 m (das Bild steht ganz da, der nahe Baum davor dünnt gerastert aus). Bergtal: alle Bäume mit Ästen als gemeinsame Netze (`_netz`, Zweige gefaltet: `FALTE`, Normal jeder zweite), Winter = Schnee oben auf den Zweigen. Licht: Schatten in der Krone dämpft nur das direkte Licht (`light()` in `baum_karten` / `baum_fern`).
+- Lite (Besitzer 22.12.2026): im Bergtal Fichte / Lärche / Arve als einfaches 3D-Bild statt Kegel (`lite_bilder`, `LITE_WEIT`), keine Äste; Pi-Paket ohne `texturen/` = Kegel wie bisher. Web-Pakete: alle Baum-Texturen (Besitzer: «Längeres erstes laden»); `werkzeuge/sim_web_paket.py baeume alle|lite` stellt die Vorlagen um (ab Werk «alle»).
+- Schalter zum Vergleichen: `MW_BAEUME=alt`, `MW_BAEUME_LITE=0`, `MW_BAEUME_FALTEN=0`.
+- Werkzeuge: `baum_fototexturen.py` (Zweigbilder, trägt `FOTO_REF` ein), `baum_rinde.py`, `baum_impostor.gd` + `baum_impostor.py` (3D-Bilder backen / packen, trägt `IMP` ein; nach jeder Änderung an Zweigen / Kronen neu backen, in Stücken), `baum_studio.gd` (Bäume auf leerer Fläche, 30 s), `baeume_bilder.gd` (Ansichten im Bergtal). Test `werkzeuge/baeume_gfx_test.gd`.
+- Später: ganz nah noch kartenhaft, Abend dunkel, Szenen-Nadelbäume (Lärche) licht, Laub fern heller als nah, heller Fleck am Arven-Stamm, Wind nur in Standbildern geprüft.
+
+## NEU 3.121.0 (real-sim-grafik, 22.12.2026): Grafik Wasser, Himmel, Stufe «Ultra»
+
+- `scripts/grafik_natur.gd` (main.natur; `stufe()`: 0 = Lite / Qualität «einfach» = alles wie bisher, 1 = Normal, 2 = Hoch, 3 = Ultra;
+  `sky_tick()` am Schluss von `main._update_sky`). Alles Rauschen entsteht im Programm (keine Dateien, keine Lizenz).
+- Himmel (`shaders/sky.gdshader`, `atmo`, `wolken_q`; 0 = alter Weg): Morgen- / Abendrot, Gegendämmerung, blaue Stunde ab Normal.
+  Wolken: Normal = EINE Schicht (`wolken_flach`, 5 Textur-Zugriffe, billiger als die alten gerechneten Wolken), Hoch / Ultra =
+  Lichtweg durch die Wolkenschicht (`wolken`, 28 … 72 Schritte). Regen / Schnee / Nebel: in allen Stufen die alte geschlossene Decke.
+- Dunst über dem Tal (`shaders/taldunst.gdshader`, liest das Tiefenbild, ganze Bildfläche, HELPER_LAYER): ab Normal
+  (`dunst_ab`, gemessen +1 … 3 %); Ultra dazu ein FogVolume. NICHT unter Forward+ mit MSAA 2× (= Hoch): das Tiefenbild kam dort im
+  Test mit Software-Vulkan falsch (untere Bildhälfte ganz im Nebel; ohne MSAA und mit 4× richtig) – Schalter `dunst_msaa2`, am PC
+  mit echter Grafikkarte prüfen. Unter Vulkan ist w nach INV_PROJECTION negativ: nie mit max() kappen.
+- Wasser (Bergtal, ab Normal): `shaders/bach.gdshader` (Band mit UV längs / quer, UV2 = Ufer / Gefälle; Strömung bachab, Schaum
+  über Stufen, Grund im Flachen), `shaders/wasserfall.gdshader` + `fall_band()` + `gischt()`, `shaders/bergsee.gdshader`
+  (`wellen_k` > 0: Wellen, Spiegel aus dem Ufer-Profil + Himmel der Umgebung; Hoch / Ultra: SSR von Godot). KEINE Bild- / Tiefen-
+  Textur in See und Bach (in OpenGL teuer und war schwarz). Für die Kameras von MoveEye stehen See und Bach still
+  (`CAMERA_VISIBLE_LAYERS` & `helfer_ebene`): keine künstliche Bewegung im Bild.
+- «Ultra» (`scripts/grafik_ultra.gd`, Menü «Grafik-Modus» nach «Hoch», `--grafik ultra`): Hoch + SDFGI voll (6 Kaskaden),
+  Schatten 8192 bis 400 m, Volumen-Nebel 160 × 128 bis 400 m, SSAO / SSIL Ultra, SSR 128, Sichtweite × 1,6, MSAA 4×. Ohne Vulkan /
+  in Lite: wie Hoch zurück auf Normal (gleicher Schutz, `FWD_STUFEN`).
+- Runde 2 / 3 (22.12.2026): Bachgrund stufenlos aus drei Rausch-Lagen (ein Schwellwert auf EINEM Rauschen gab zweifarbige «Kacheln»),
+  Textur `wellen_fein`; See: Land-Bild `_horizon2` (bergtal_landschaft.gd, 256 × 48: Farbe des Landes nach Richtung und Höhenwinkel),
+  im Spiegel steiler gelesen (`elq`), sonst steht vom Ufer aus nur der dunkle Waldstreifen im Wasser; Wolken in Normal nur aus der
+  glatten Wolkenkarte (das 3D-Rauschen 64³ gab vergrössert ein Stoffmuster); Taldunst: Schwaden-Rauschen am Ort statt nur nach
+  Blickrichtung (gab senkrechte Streifen); Hoch / Ultra: Belichtungs-Automatik in der Dämmerung begrenzt
+  (`grafik_hoch.belichtung_daemmerung`, Tag / Nacht unverändert). `env.fog_aerial_perspective` wird NICHT mehr verstellt
+  (gälte auch für die Kameras von MoveEye).
+- Später: schärferer See-Spiegel in Normal, Dunst in Hoch (MSAA 2×) an echter Grafikkarte prüfen, Ultra nach Runde 2 neu ansehen.
+- Bilder: `werkzeuge/gfx_himmel_bilder.gd` (Stellen, `--perf`, `--natur-stufe`, `kamera` = Stillstand-Probe). Test: `werkzeuge/grafik_natur_test.gd`.
+
+## NEU 3.120.0 (real-sim-spiel, 22.12.2026): Spielprüfung «Karte des Grossvaters» / «Maggie» – Pakete A + B
+- Quelle: Spielprüfung 22.12.2026 (Test-Spieler ohne Bild). Paket C (Kamera) ist der Zweig wip-spiel-kamera (kit_regie.gd) – hier nicht angefasst.
+- **A1 Baumstamm Kapitel 2:** `kit_figur.gd _balance_ab()` – Absteigen höchstens 0,6 m hinter dem Stammende, aber nie auf etwas
+  Höheres (der Punkt lag 0,1 m IN der Fallwand → Figur oben auf der Wand, Schritt nie abgehakt). Gilt für alle Stämme / Bretter.
+  Der Stamm selbst ist NICHT gekürzt. Zwischenziel am Stamm-Anfang (`ueber`).
+- **A2 Kapitel 5 «Setz dich zu Lia»:** `kit_k5.gd _sitzen_tick` – «Aktion» neben Lia setzt hin (Touch hat keinen Sitzen-Knopf);
+  `prompt()` «Hinsetzen». Zieltext mit `{sitz_taste}` (kit_abenteuer `tx()`): Touch «Aktion», Tastatur «Aktion / X», Controller
+  «Aktion / ✚ ←». `kit_abenteuer.geraet()` (touch | pad | tasten, zuletzt benutzt) + `taste_text()`; kit_hud zeigt in der
+  Aktions-Zeile den Knopf des Geräts ([E] / [□] / [X], Springen [Leertaste] / [✕] / [A]).
+- **A3 Maggie-Einstieg:** `bergtal.gd WEIDE_LUECKEN` – Durchgang (2 Zaunteile, 5 m) im Weidezaun bei Tal −5,1 / 37,5 auf der Linie
+  Start (30 / 22) → Grabstelle (−10 / 40); `_fence(…, {"luecken": …})`. Der alte Durchgang bei −4 / 57 ist der Höhenweg West
+  (Zaun weicht jedem Weg aus) und bleibt offen.
+- **B1 / B2 Wegweisung** (kit_abenteuer.gd): Schritt-Felder `punkt` [s, q] (Ziel ohne Ort: Leiter K1), `naechstes` [«fund:…» /
+  «aktion:…»] (nächster offener: Stämme, Zeichen K3), `ueber` jetzt [s, q, r, (Höhen-Toleranz)] und überspringbar (ein
+  späterer Punkt zählt auch). Kapitel 6 (`kit_k6.gd _wegweisung`): `weg_schlucht` [s von, s bis] = Punkte aus
+  `kit_k6_gelaende.WEG_SCHLUCHT`, alle 6 m (Felsrippe, Band zum Vorhang, Rinne), `weg_bruch` (Kante, dann drüben),
+  `punkt_schlucht` (Spalt: Brett).
+- **B3 Fortschritt:** neu `kit_stand.gd` (Kopf lesen) – pro Spielstand-Platz in user://spielstand.json «k_stand»: fertige Kapitel,
+  Abzeichen / Funde je Kapitel, «lauf» (Kapitel + Abschnitt + was bis dahin erledigt war). Gemerkt beim Start jedes Abschnitts
+  (Szene mit Startpunkt) und am Kapitelende. «Weiterspielen» (Geschichten-Karte, Kapitelwähler-Knopf `weiter`, control kit
+  `stand`) = Start am ANFANG des Abschnitts (`start({kapitel, szene, weiter})`, `Stand.laden_in`), nicht mitten im Schritt.
+  Karte: `geschichten.gd _kit_stand()`; der alte Ablauf bleibt (ohne k_stand wie bisher, sonst Knopf `weiter_alt`).
+  `geschichten_faden.gd karte_fertig()` = altes Finale ODER alle 6 Kapitel → Abzeichen «Beide Geschichten geschafft».
+- **B4 «Maggie, such!» (K1):** Aktion mit `ab_szene` + `zone` (kit_parcours.gd aktion_bei) – erst ab Szene 8, nur draussen.
+- **B5:** «Abschnitt springen» setzt bei der Leiter auf den Dachboden (Schritt-Feld `sprung`); Sperr-Meldungen in Kapitel 6
+  kommen nach 6 s Anrennen wieder (`SPERRE_WIEDER_S`); kein Toast «alle_funde» in Kapitel 1; 8 fehlende Wörter übersetzt.
+- **Nebenbei behoben:** `bergtal_aussicht.gd _pano_run` – wird das Tal während des Panoramafotos verlassen, bricht es sauber ab
+  (vorher Skript-Fehler, danach ging kein Panorama mehr); gefunden im `kit_stand_test`.
+- **Offen (nicht billig):** Tastennamen in ~20 Ziel- / Hinweistexten der Kapitel 3, 5, 6 («Leertaste», «C», «A / D», «H») – brauchen
+  Platzhalter wie `{sitz_taste}` + 4 Übersetzungen je Text; Startpunkte an Kanten (W2: K3 Blockfeld, K6 Steg) nicht verschoben;
+  Gleiten an Kanten (G1), Maggie-Gabelungen (M2), Maggie-Texte nur Tastatur (M3) nicht in den Paketen.
+- Tests: `werkzeuge/kit_spielpruefung_test.gd` (K1, K2, K3, K5), `kit_spielpruefung_k6_test.gd`, `kit_stand_test.gd`,
+  `maggie_zaun_test.gd`.
 
 ## NEU 3.119.0 (real-folge-quad, 22.12.2026): Fahrzeuge im Roboter-Labor – Quad und Mover mit echter Fahrdynamik (Idee 46)
 

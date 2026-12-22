@@ -167,7 +167,7 @@ const SZENEN := [
 		{"sag": "Von hier oben sieht man den ganzen See. Und da drüben – Treibholz!", "wer": "figur"}]},
 	{"id": "s04_floss", "titel": "Ein Floss", "start": [4.0, 1.0], "schritte": [
 		{"checkpoint": "strand"},
-		{"ziel": "Sammle drei Stämme Treibholz am Ufer", "bis": "aktion:staemme",
+		{"ziel": "Sammle drei Stämme Treibholz am Ufer", "bis": "aktion:staemme", "naechstes": ["fund:stamm1", "fund:stamm2", "fund:stamm3"],
 			"hinweise": [[30.0, "Die Stämme liegen am Ufer verstreut – der leuchtende Punkt zeigt den nächsten.", "blinki"]]},
 		{"ziel": "Bau am Ufer das Floss (Aktion)", "bis": "aktion:floss_bauen"},
 		{"film": [
@@ -201,7 +201,7 @@ const SZENEN := [
 			{"t": 3.4, "k": "sag", "wer": "blinki", "text": "Übereinstimmung: hundert Prozent. Ich bin beeindruckt. Von mir."}]}]},
 	{"id": "s07_kiste", "titel": "Die Kiste", "start": [42.0, 34.7], "blick": [42.0, 38.0], "schritte": [
 		{"sag": "Unter dem Riss: eine alte Kiste in einer Nische. Mit drei Rädchen statt einem Schlüssel.", "wer": "erzaehler"},
-		{"ziel": "Lies die drei eingeritzten Zeichen am Fels (Aktion)", "bis": "aktion:marken",
+		{"ziel": "Lies die drei eingeritzten Zeichen am Fels (Aktion)", "bis": "aktion:marken", "naechstes": ["aktion:marke1", "aktion:marke2", "aktion:marke3"],
 			"hinweise": [[25.0, "Die Zeichen sind links und rechts der Kiste in den Fels geritzt.", "blinki"]]},
 		{"ziel": "Öffne die Kiste mit den drei Zeichen (Aktion)", "bis": "aktion:schloss",
 			"hinweise": [[30.0, "Die Zeichen am Fels haben Nummern: I, II, III. In dieser Reihenfolge.", "blinki"]]}]},
