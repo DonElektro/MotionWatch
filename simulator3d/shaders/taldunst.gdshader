@@ -23,7 +23,7 @@ void fragment() {
 	float z = texture(tiefe, SCREEN_UV).r;
 	vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, gl > 0.5 ? z * 2.0 - 1.0 : z);
 	vec4 vp = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
-	vec3 pv = vp.xyz / max(vp.w, 1e-7);
+	vec3 pv = vp.xyz / (abs(vp.w) < 1e-9 ? 1e-9 : vp.w);   // (unter Vulkan ist w negativ: nie mit max() kappen, sonst «alles weit weg»)
 	float len = min(length(pv), 5000.0);
 	vec3 dir = normalize((INV_VIEW_MATRIX * vec4(normalize(pv), 0.0)).xyz);
 	float h0 = max(CAMERA_POSITION_WORLD.y - boden_y, 0.0);
