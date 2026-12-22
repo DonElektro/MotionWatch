@@ -204,7 +204,7 @@ func _hoch() -> void:
 		await hin("hang")
 		do({"do": "lenkung", "name": "h%d" % i})
 		var s := await strecke(4.0, 5.6)
-		var brutto := W * sin(th) + 0.045 * (W * cos(th) - s["last"])
+		var brutto: float = W * sin(th) + 0.045 * (W * cos(th) - s["last"])
 		var soll: float = (1.0 - m().hilfe_anteil()) * brutto
 		var ls := last_rechnung(HANG, s["zug"])
 		print("  SOLL hinauf 19.4 %%, Hilfe %.0f %%: Zug %.1f N gerechnet, %.1f gemessen · Deichsellast %.2f kg gerechnet, %.2f gemessen (ohne Zug %.2f) · Motoren %.0f N · %.2f m/s" % [
@@ -231,7 +231,7 @@ func _runter() -> void:
 			await par("akku_stand", 100.0)
 		var soc0: float = m().soc
 		var s := await strecke(12.6, 14.3)
-		var brutto := W * sin(th) - 0.045 * (W * cos(th) - s["last"])
+		var brutto: float = W * sin(th) - 0.045 * (W * cos(th) - s["last"])
 		var ls := last_rechnung(-HANG, s["zug"])
 		print("  SOLL hinunter 19.4 %% (%s): Druck %.1f N gerechnet, %.1f gemessen · Deichsellast %.2f kg gerechnet, %.2f gemessen (ohne Druck %.2f) · Motoren %.0f N, Scheiben %.0f N · %.2f m/s · Akku %.3f → %.3f %%" % [
 				"voller Akku" if voll else "50 %", 0.1 * brutto, -s["zug"], ls / G, s["last"] / G, last_rechnung(-HANG, 0.0) / G, s["motor"], s["scheibe"], s["v"], soc0, m().soc])
