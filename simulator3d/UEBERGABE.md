@@ -10,7 +10,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - Kürzer: 12 m/s, nur wenn sie sonst in etwas steckt sofort (`_steckt`); länger: nach 0,35 s langsam. Im Raum (DECKEN) lehnt der Arm zur Seite (`_raum_schub`) und ist flach genug für 3,4 m; ganz nah weiterer Bildwinkel (62 → 74°). Geht die Figur auf die Kamera zu (aus der Hütte), dreht sie im Raum rechtzeitig, immer auf derselben Seite. Hand (rechter Stick / Maus / Wischen) hat 1 s Vorrang.
 - Maggie: Blickpunkt höchstens 2,8 m vor ihr, Übergang Figur ⇄ Maggie 1,1 s statt 0,6 s.
 - Test `werkzeuge/spiel_kamera_test.gd` (Grenzwerte je Stelle; `--messen=DATEI.json` schreibt nur Zahlen). Vorher → nachher: Hüttentür Sprung 3,98 → 0,81 m, Drehung 77 → 9°; Kristallkluft 4,36 → 0,81 m, 88 → 9°; Kammer unter 1,4 m 21 → 0 %; offene Strecke unverändert (Verzug höchstens 0,97 m).
-- Noch eng: Figur steht im Türrahmen und die Kamera wird quer gestellt; hinterste Ecke der Riegelwand (36,7 / −3) von Hand; Vorhang Kapitel 6 (rundum unter 1,4 m: vorher 32 %, jetzt 34 %).
+- Noch eng: Figur steht im Türrahmen und die Kamera wird quer gestellt; hinterste Ecke der Riegelwand (36,7 / −3) von Hand; Vorhang Kapitel 6 (rundum: Sicht verdeckt vorher 9, jetzt 54 von 360 Bildern); Gang und Seite 1 in Kapitel 6 (Kamera öfter unter 1,4 m, dafür selten hinter der Wand).
 
 ## NEU 3.118.1 (real-sim-verbunden, 22.12.2026): «verbunden» erst mit Kopf-Daten
 - Kopf-Problem 21.12.2026: zwei Simulator-Fenster am Laptop, beide sagten etwas Falsches. tunnel.gd steuert() (POST /state in den letzten
