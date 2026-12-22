@@ -27,6 +27,18 @@ extends RefCounted
 ##     3D-Bild statt der Kegel / Kugeln (die werfen nur noch Schatten) und nah im ganzen Tal mit Ästen (gemeinsame
 ##     Baum-Netze, _netz: je Art drei Bäume, ein MultiMesh pro 64 m) – vorher nur 60 m um den Schlafplatz.
 ##
+## Nachtrag 22.12.2026 (zweite Runde, «deutlich realistischer»):
+##   - Licht: die Kronen-Normale der Nadelbäume zeigt vom STAMM weg (vorher von der Kronenmitte: untere Baumhälfte schwarz);
+##     dazu Tiefe (innen / unten dunkler, Unterseite eines Zweigs im eigenen Schatten), jeder Baum sein eigenes Grün.
+##   - Schatten: die alten Kronen-Teile werfen ihn mit kleinerem Umriss (shaders/baum_schatten.gdshader, schatten_mat) – sonst
+##     stünde jede Karte im Schatten des eigenen Kegels; das Ferne-Bild empfängt keinen Schatten (es steht mitten im Kegel).
+##   - Rinde aus Fotos (texturen/baum_rinde.webp, vier Lagen, rinde_tex, RINDE_LAGE / RINDE_REF / RINDE_FOTO;
+##     werkzeuge/baum_rinde.py) statt des gesprenkelten Musters; Birke bleibt gezeichnet.
+##   - Nadel-Zweigbilder = ein ganzes Astende (Fischgrat aus vielen kleinen Foto-Zweigen) statt eines grossen Fächers.
+##   - Lite (Besitzer 22.12.2026, Variante A): im Bergtal Fichte, Lärche, Arve als 3D-Bild statt der Kegel, in jeder Entfernung,
+##     ohne Äste, ohne Normalen-Bild (lite_bilder, baum_fern.gdshader «einfach»). Das Pi-Paket hat keine texturen/ -> dort Kegel.
+##   - Schnell ansehen: werkzeuge/baum_studio.gd (ein paar Bäume auf leerer Fläche, rund 30 s).
+##
 ## Unverändert (Invarianten): Hindernisse, tree_spots, die Kronen-Teile selbst (Lage, Grösse, Material-Zwilling im
 ## Wärmebild, Ebene 2), sc.rng (eigener Zufall mit Startwert aus dem Ort). Die alten Stämme werfen weiter den Schatten
 ## (nur Schatten, bis NAH); die neuen Teile sind nur auf Ebene 1.

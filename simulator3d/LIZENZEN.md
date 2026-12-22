@@ -126,6 +126,19 @@ Zweige, Beeren, Blüten, Lärchen-Nadeln und die Ahorn- / Eichen-Umrisse gezeich
 | shrub_04 | `shrub_04_diff_1k.png`, `shrub_04_alpha_1k.png` | Buche, Obstbaum, Liguster, Esche, Alpenrose |
 | island_tree_01 | `island_tree_01_leaves_diff_1k.png` | Buche, Obstbaum, Eiche (Fläche) |
 
+**Foto-Rinde** (22.12.2026): `texturen/baum_rinde.webp` (vier Lagen 256 × 256 übereinander) ist mit `werkzeuge/baum_rinde.py`
+aus vier nahtlosen Rinden-Fotos von **Poly Haven** (**CC0 1.0 Universal**) gebaut, geladen von
+`dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/<name>/<name>_diff_1k.jpg`, verkleinert, entsättigt; SHA-256 im Werkzeug:
+
+| Asset (Poly Haven) | Lage | Verwendet für |
+|---|---|---|
+| bark_willow_02 | 0 | Fichte, Arve, Legföhre, Obstbaum, Ahorn |
+| pine_bark | 1 | Lärche, Kiefer |
+| bark_brown_02 | 2 | Eiche, Esche, Holunder |
+| bark_brown_01 | 3 | Buche, Tanne, Hasel, Alpenrose, Liguster |
+
+Die Birke behält ihre gezeichnete Rinde.
+
 Die 3D-Bilder für die Ferne `texturen/baum_imp_<art>.webp` und `…_n.webp` (Normalen) sind mit `werkzeuge/baum_impostor.gd`
 (Rendern) und `werkzeuge/baum_impostor.py` (Packen) aus genau den Bäumen des Simulators mit diesen Foto-Zweigen gerendert –
 abgeleitet von denselben CC0-Fotos, sonst keine fremde Datei.
