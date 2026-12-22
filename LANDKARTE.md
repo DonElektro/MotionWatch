@@ -54,7 +54,7 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (19 Einträge aus 19 Teilen, Liste unten)), `ROLE_NEXT` (040)
 3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (98 Einträge aus 97 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+92 Teile ändern es)), `HELP_PAGE` (540 (+151 Teile ändern es))
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+93 Teile ändern es)), `HELP_PAGE` (540 (+151 Teile ändern es))
 5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (48 Einträge aus 48 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
@@ -607,18 +607,18 @@ Teach-in: Positionen mit dem Joystick anfahren und mit Namen speichern («Zelt»
 - genutzt von: 14 Teilen
 - Themen (CI): hardware, programm
 
-### `080_waermebild_modul.py` · 637 Zeilen
+### `080_waermebild_modul.py` · 652 Zeilen
 Treiber Wärmebild-Modul, Klasse Hardware.
 - Einstieg (Kopf): Hardware (Servos, Licht, Wärmebild-Modul), senxor_pins()
 - Entscheide (Kopf): ohne PCA9685 Servos auf GPIO 17 / 27 (Besitzer 01.11.2026)
 - Funktionen: `senxor_pins`, `senxor_driver_path`, `senxor_explain`, `_senxor_data_to_frame`, `_thx_res`, `thermal_status_tr`, `thermal_tx_tick`, `servo_gpio_fallback`
-- Klassen: `SenxorSource` (3 Methoden), `Hardware` (13 Methoden)
+- Klassen: `SenxorSource` (3 Methoden), `Hardware` (15 Methoden)
 - Einstellungen: `senxor_cs`, `senxor_rst`, `senxor_drdy`
 - wird überschrieben von: `Hardware._lights` → 163, 163a … (5 Teile, zuletzt 639zzzzzzzl)
 - nutzt: 072_servo_planer (servo_detached, servo_fault, servo_io_error, servo_io_ok …); 070_hardware_servos_licht (PCA9685, light_pct, lights_tick, pca_present); 100_akku (ups_x12_pin_warn, ups_x12_pins); 290_simulator_verbindung (servo_half, servo_spec)
-- genutzt von: 17 Teilen
+- genutzt von: 18 Teilen
 - Themen (CI): erkennung, programm
-- Tests: `werkzeuge/waermebild_pruefen_test.py`
+- Tests: `werkzeuge/waermebild_pruefen_test.py` · Selbsttest `hardware_loop_selftest` (395)
 
 ### `090_system_fern_sichtungen.py` · 528 Zeilen
 System, Fernzugriff, Sichtungen, Nachtbericht, Gast-Zugang.
@@ -1249,15 +1249,15 @@ Protokoll, Bedienermodus, Pause, Update-Wächter.
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/pi_claude_test.py`, `werkzeuge/uebergabe_test.py`
 
-### `395_code_pflege.py` · 123 Zeilen
+### `395_code_pflege.py` · 160 Zeilen
 Code-Pflege im Selbsttest – fehlende Übersetzungen (fr / it / rm), alte Einstellungen nur zum Übernehmen (MIGRATE_ONLY).
 - Einstieg (Kopf): SELFTEST_EXTRA (jeder Teil hängt seine …_selftest an), i18n_missing()
 - Entscheide (Kopf): Selbsttest bricht ab, wenn ein benutzter Text in fr / it / rm fehlt
-- Funktionen: `i18n_used_keys`, `i18n_missing`, `i18n_selftest`, `migrate_only_selftest`, `log_quiet_selftest`
-- nutzt: 012_zusatzdaten (zd_source); 020_einstellungen (quiet_text); 040_speichern_passwort (settings_data); 140_autostart (dienst_selftest); 577_nachlauf_konzept (nachlauf_migrate)
+- Funktionen: `i18n_used_keys`, `i18n_missing`, `i18n_selftest`, `migrate_only_selftest`, `log_quiet_selftest`, `hardware_loop_selftest`
+- nutzt: 012_zusatzdaten (zd_source); 020_einstellungen (quiet_text); 040_speichern_passwort (settings_data); 080_waermebild_modul (Hardware); 140_autostart (dienst_selftest); 577_nachlauf_konzept (nachlauf_migrate)
 - genutzt von: 1 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: Selbsttest `dienst_selftest` (140), `i18n_selftest`, `log_quiet_selftest`, `migrate_only_selftest`
+- Tests: Selbsttest `dienst_selftest` (140), `hardware_loop_selftest`, `i18n_selftest`, `log_quiet_selftest`, `migrate_only_selftest`
 
 ### `396_kopf_abschrecken_zielen.py` · 137 Zeilen
 Abschrecken mit Ziel – beim Abschrecken (Licht, Blitzlicht, Sirene) dreht der Kopf Licht und Sirene zur Person oder zum Zelt (über den Kopf-Koordinator 162).
@@ -4895,13 +4895,13 @@ Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen ein
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/sim_wahl_test.py` · Selbsttest `ruhig_selftest`
 
-### `639zzzzzzzzzzzzzh_sim_wahl.py` · 667 Zeilen
+### `639zzzzzzzzzzzzzh_sim_wahl.py` · 713 Zeilen
 Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» (Besitzer 20.12.2026); Pop-up «Simulator wählen»,
 - Einstieg (Kopf): sim_pick_use() / sim_pick_way() (550 «use», Fenster, Freigeben), sim_pick_set(), sim_pick_active() (180 _tun_reclaim / Tunnel-Aufbau, 300 sim_auto_adopt, 180 helper_tick), sim_pick_route() (180 helper_tick, alle 10 s), sim_release() (550 «release»), sim_pick_info() / sim_pick_rows() (340 sim_status «pick»), simwahl_tk_build() (570 Abschnitt Simulator), SIMPOP_JS (Seite Sim, Pop-up), sim_reach_kick() (Faden «simreach» bei Bedarf: /info der gefundenen Simulatoren, höchstens alle 12 s)
 - Entscheide (Kopf): Wahl bleibt «Bis ich neu wähle oder er ~3 Min. ganz weg ist», «Freigeben = MoveEye nimmt sofort den anderen», Tunnel bleibt offen (Besitzer 20.12.2026, Codewort); Pop-up «Simulator wählen», nur Webseite, Weg automatisch (Besitzer 21.12.2026, Codewort 21:00) – siehe unten wörtlich
 - Funktionen: `_sim_url_norm`, `sim_pick_set`, `_sim_pick_seen`, `_sim_found_recent`, `sim_pick_active`, `_sim_pick_home`, `_url_hp`, `_sim_u`, `_tun_ident`, `_tun_entry`, `_tun_match_url`, `_sim_info_get`, `sim_direct_ok`, `sim_reach_kick`, `sim_pick_way`, `sim_pick_use`, `_sim_route_to`, `sim_pick_route`, `_sim_cur_is_tun`, `sim_release_targets`, `_sim_reopen`, `sim_release`, `sim_pick_rows`, `sim_pick_info`, `simwahl_tk_build`, `_help_simwahl`, `_help_simpop`, `simwahl_selftest`
 - Einstellungen: `sim_pick_url`, `sim_pick_t`, `sim_pick_direct`, `sim_pick_home`
-- nutzt: 300_werkzeuge_simulator3d (_host_clean, sim_found); 180_ki_tierarten_helfer_tunnel (tunnel_active); 290_simulator_verbindung (sim_base)
+- nutzt: 180_ki_tierarten_helfer_tunnel (tunnel_active, tunnel_state); 300_werkzeuge_simulator3d (_host_clean, sim_found); 290_simulator_verbindung (sim_base)
 - genutzt von: 5 Teilen
 - Themen (CI): programm, simulator
 - Tests: `werkzeuge/schliessen_alle_test.py` · Selbsttest `simwahl_selftest`

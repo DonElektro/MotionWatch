@@ -5,7 +5,7 @@
      markiert, kein Ausbruch aus <file>), «merk dir» → memory_save sofort, memory_change / rule_change / backpack_write nach «📏 Regeln» nur
      nach «So sei es» (sonst nichts), Löschen nach der Formel, falscher Pfad abgelehnt, Grenze 20 KB (Ältestes fällt weg + Hinweis),
      MoveEye-Beschreibung über «🔎 Wissen nachschlagen» (knowledge_search mit section, früher moveeye_info: Übersicht mit der richtigen
-     Version, Abschnitte, keine Fehlerhilfe, keine Geheimnisse), Schalter aus, OpenAI, per Sprache.
+     Version, Abschnitte, auch «Probleme lösen», keine Geheimnisse), Schalter aus, OpenAI, per Sprache.
   B) über HTTP (+ --browser 390 px / PC): Rechte, Schalter in «⚙️ Werkzeuge», Zeilen im Chat.
 
   python3 werkzeuge/claude_regeln_test.py [--datei X.py] [--browser] [--bilder ORDNER]
@@ -147,7 +147,7 @@ ok(any(a.get("op") == "askmem" and not a["ok"] for a in j["acts"]) and (body(RU 
 n0 = len(cl.reqs); j, e = ask("INFO zu den Menüs", cid)
 res = [r["body"]["messages"][-1]["content"][0]["content"] for r in cl.reqs[n0 + 1:n0 + 3]]
 inf = [a for a in j["acts"] if a.get("k") == "info"]
-ok(len(res) == 2 and ("# MoveEye " + ns["APP_VERSION"]) in res[0] and "`help:alarm`" in res[0] and "help:faq" not in res[0], "Übersicht: Version %s, Abschnitte, ohne «Probleme lösen»" % ns["APP_VERSION"])
+ok(len(res) == 2 and ("# MoveEye " + ns["APP_VERSION"]) in res[0] and "`help:alarm`" in res[0] and "help:faq" in res[0], "Übersicht: Version %s, Abschnitte, mit «Probleme lösen»" % ns["APP_VERSION"])
 ok(len(res) == 2 and "Einstellungen" in res[1] and "/tausch" in res[1], "Abschnitt «menus»: Leiste und Mehr")
 ok(len(inf) == 2 and inf[0]["sec"] == "overview" and inf[1]["sec"] == "menus" and any("description read (menus)" in x for x in logs), "Zeile im Chat und im Protokoll")
 ns["CCI"]["cache"] = {}
@@ -156,7 +156,7 @@ allt = json.dumps(docs, ensure_ascii=False)
 ok(docs["en"]["overview"][1].startswith("# MoveEye " + ns["APP_VERSION"]) and ns["GEH_BAU"]["version"] in docs["de"]["build"][1], "Version stimmt (MoveEye und Gehäuse)")
 ok(all(k in docs["de"] for k in ("menus", "settings", "hardware", "build", "help:alarm")) and len(docs["de"]["settings"][1]) > 3000, "Abschnitte vorhanden")
 ok(not any(x in allt for x in ("Zeltplatz-Geheim-Name", "geheimes-thema", T.KEY)), "keine Geheimnisse / Gerätedaten in der Beschreibung")
-ok("Probleme lösen" not in docs["de"]["overview"][1] and "Troubleshooting" not in docs["en"]["overview"][1], "keine Fehlerhilfe")
+ok("Probleme lösen" in docs["de"]["overview"][1] and "Troubleshooting" in docs["en"]["overview"][1], "Fehlerhilfe «Probleme lösen» ist dabei (Besitzer 22.12.2026)")
 ok(ns["cci_doc"]("rm")["overview"][1].startswith("# MoveEye") and "Übersicht" == ns["cci_doc"]("rm")["overview"][0], "Romanisch: deutsche Beschreibung")
 # ---- the limit: the oldest go, a note
 for k in range(3):

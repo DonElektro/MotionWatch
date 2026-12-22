@@ -474,6 +474,13 @@ class Hardware:
             out.append((50.0 - d, 50.0 + d))
         return out
 
+    def _light_err(self, e):
+        """5.19.0: at most one line per minute (was up to 50 per second); the text stays: status LED (163a) and error help (639u) look for it"""
+        now = time.monotonic()
+        if now - getattr(self, "_light_err_t", -1e9) >= 60.0:
+            self._light_err_t = now
+            log_event("servo", f"Light error: {e}")
+
     def _lights(self, wanted):
         """Lights: PCA9685 channel (switched here) or GPIO (added to the outputs like a relay)."""
         res = lights_tick()
@@ -496,7 +503,7 @@ class Hardware:
                             self.pca.switch(int(out[4:]), on)         # 100 % / off: exactly as before
                         self._pca_lights[n] = (out, on, pct)
                     except Exception as e:
-                        log_event("servo", f"Light error: {e}")
+                        self._light_err(e)
             elif out.startswith("gpio:"):
                 g = int(out[5:])
                 if g not in wanted:
@@ -545,92 +552,100 @@ class Hardware:
         """50 Hz: push pan/tilt, all relay states and the lights to the hardware when they change."""
         servo_watchdog_start()                             # 2.98.35: the watchdog of this loop (072)
         while True:
-            try:                                           # 4.89.0: another servo type -> new pulses at once (gpiozero: new devices)
-                spec = (servo_spec("pan"), servo_spec("tilt"))
-                if spec != getattr(self, "_spec", spec):
-                    self._last_servo = None
-                    if self.backend == "gpiozero":
-                        HW_REINIT["want"] = True
-                    log_event("servo", "Servo type: pan %g° %g-%g µs, tilt %g° %g-%g µs" % (spec[0] + spec[1]))
-                self._spec = spec
-            except Exception as e:
-                log_event("servo", f"Servo type: {e}"[:160])
-            if HW_REINIT["want"]:
-                HW_REINIT["want"] = False
-                try:
-                    self._init_backend()
-                except Exception as e:
-                    log_event("servo", f"Servo driver: {e}")
-            (plo, phi), (tlo, thi) = self.limits()
             try:
-                want = (float(CFG["pan"]), float(CFG["tilt"]))
-                if not all(math.isfinite(x) for x in want):
-                    raise ValueError
-            except (TypeError, ValueError):
-                want = servo_pos(); CFG["pan"], CFG["tilt"] = want    # 2.98.35: nonsense as target -> stays where it is
-            pan = max(plo, min(phi, want[0]))
-            tilt = max(tlo, min(thi, want[1]))
-            servo_limit_note(0, abs(pan - want[0]) > 0.05); servo_limit_note(1, abs(tilt - want[1]) > 0.05)
-            if abs(pan - CFG["pan"]) > 0.05:
-                CFG["pan"] = round(pan, 2)                # the page / window shows where the camera really is
-            if abs(tilt - CFG["tilt"]) > 0.05:
-                CFG["tilt"] = round(tilt, 2)
-            # 2.98.35: the motion planner (072) - ramps instead of jumps; only its position reaches the servos
-            mono = time.monotonic(); dt_ = mono - getattr(self, "_plan_t", mono - 0.02); self._plan_t = mono
+                self._loop_once()
+            except Exception as e:                         # 5.19.0: one unexpected error no longer ends this thread (head, relays, lights)
+                log_quiet("hardware.loop", e, kind="servo")
+                time.sleep(0.5)
+
+    def _loop_once(self):
+        """one round of loop() (20 ms)"""
+        try:                                           # 4.89.0: another servo type -> new pulses at once (gpiozero: new devices)
+            spec = (servo_spec("pan"), servo_spec("tilt"))
+            if spec != getattr(self, "_spec", spec):
+                self._last_servo = None
+                if self.backend == "gpiozero":
+                    HW_REINIT["want"] = True
+                log_event("servo", "Servo type: pan %g° %g-%g µs, tilt %g° %g-%g µs" % (spec[0] + spec[1]))
+            self._spec = spec
+        except Exception as e:
+            log_event("servo", f"Servo type: {e}"[:160])
+        if HW_REINIT["want"]:
+            HW_REINIT["want"] = False
             try:
-                pan, tilt = servo_plan_tick(dt_)
+                self._init_backend()
             except Exception as e:
-                pan, tilt = servo_pos()
-                log_event("servo", f"Motion planner: {type(e).__name__}: {e}"[:160])
-            pan = self._cont_pan(pan)                      # 2.98.30: continuous rotation servo: speed instead of position (162)
-            cur = (round(pan, 2), round(tilt, 2))
-            if servo_detached():                           # 639zzzt transport mode: no pulse at all (limp, no holding torque)
-                if not getattr(self, "_detached", False) and cur != self._last_servo:
-                    # 3.94.0: the planner arrives in the same tick in which it reports «home» - first send that home pulse
-                    # and hold it for one tick, only then cut the outputs (before, the head stopped one step short)
-                    try:
-                        self._servos(pan, tilt, cont=CFG.get("servo_kind") == "continuous" and not CFG.get("sim_on"))
-                    except Exception as e:
-                        log_event("servo", f"Servo error: {e}")
-                    self._last_servo = cur
-                else:
-                    if not getattr(self, "_detached", False):
-                        self._detached = True; self._servos_off()
-                    self._last_servo = None
-            elif servo_outputs_off():
-                self._last_servo = None                    # 2.98.35: latched driver fault: outputs stay off until «Freigeben»
-            elif cur != self._last_servo:
-                self._detached = False
+                log_event("servo", f"Servo driver: {e}")
+        (plo, phi), (tlo, thi) = self.limits()
+        try:
+            want = (float(CFG["pan"]), float(CFG["tilt"]))
+            if not all(math.isfinite(x) for x in want):
+                raise ValueError
+        except (TypeError, ValueError):
+            want = servo_pos(); CFG["pan"], CFG["tilt"] = want    # 2.98.35: nonsense as target -> stays where it is
+        pan = max(plo, min(phi, want[0]))
+        tilt = max(tlo, min(thi, want[1]))
+        servo_limit_note(0, abs(pan - want[0]) > 0.05); servo_limit_note(1, abs(tilt - want[1]) > 0.05)
+        if abs(pan - CFG["pan"]) > 0.05:
+            CFG["pan"] = round(pan, 2)                # the page / window shows where the camera really is
+        if abs(tilt - CFG["tilt"]) > 0.05:
+            CFG["tilt"] = round(tilt, 2)
+        # 2.98.35: the motion planner (072) - ramps instead of jumps; only its position reaches the servos
+        mono = time.monotonic(); dt_ = mono - getattr(self, "_plan_t", mono - 0.02); self._plan_t = mono
+        try:
+            pan, tilt = servo_plan_tick(dt_)
+        except Exception as e:
+            pan, tilt = servo_pos()
+            log_event("servo", f"Motion planner: {type(e).__name__}: {e}"[:160])
+        pan = self._cont_pan(pan)                      # 2.98.30: continuous rotation servo: speed instead of position (162)
+        cur = (round(pan, 2), round(tilt, 2))
+        if servo_detached():                           # 639zzzt transport mode: no pulse at all (limp, no holding torque)
+            if not getattr(self, "_detached", False) and cur != self._last_servo:
+                # 3.94.0: the planner arrives in the same tick in which it reports «home» - first send that home pulse
+                # and hold it for one tick, only then cut the outputs (before, the head stopped one step short)
                 try:
                     self._servos(pan, tilt, cont=CFG.get("servo_kind") == "continuous" and not CFG.get("sim_on"))
-                    if self.pca is not None:
-                        servo_io_ok()
                 except Exception as e:
                     log_event("servo", f"Servo error: {e}")
-                    if self.pca is not None:
-                        servo_io_error(e)                  # 2.98.35: 3 in a row = fault, safe state (072)
-                self._last_servo = cur; SERVO_MOVE["t"] = time.time()
-            self._pca_check()
-            wanted = {g: (on, al) for g, on, al in STATE["relay_out"]}
+                self._last_servo = cur
+            else:
+                if not getattr(self, "_detached", False):
+                    self._detached = True; self._servos_off()
+                self._last_servo = None
+        elif servo_outputs_off():
+            self._last_servo = None                    # 2.98.35: latched driver fault: outputs stay off until «Freigeben»
+        elif cur != self._last_servo:
+            self._detached = False
             try:
-                self._lights(wanted)
+                self._servos(pan, tilt, cont=CFG.get("servo_kind") == "continuous" and not CFG.get("sim_on"))
+                if self.pca is not None:
+                    servo_io_ok()
             except Exception as e:
-                log_event("servo", f"Light error: {e}")
-            for g in [g for g in self.outs if g not in wanted]:
-                self._release(g)
-            now = time.time()
-            for g, (on, al) in wanted.items():
-                ent = self.outs.get(g)
-                if ent is not None and ent["on"] == on and ent["al"] == al:
-                    continue
-                if now - self.fail.get(g, 0.0) < 5.0:
-                    continue
-                try:
-                    self._write(g, on, al); self.fail.pop(g, None)
-                except Exception as e:
-                    self.fail[g] = now
-                    log_event("servo", f"Relay GPIO{g} error: {e}")
-            time.sleep(0.02)
+                log_event("servo", f"Servo error: {e}")
+                if self.pca is not None:
+                    servo_io_error(e)                  # 2.98.35: 3 in a row = fault, safe state (072)
+            self._last_servo = cur; SERVO_MOVE["t"] = time.time()
+        self._pca_check()
+        wanted = {g: (on, al) for g, on, al in STATE["relay_out"]}
+        try:
+            self._lights(wanted)
+        except Exception as e:
+            self._light_err(e)
+        for g in [g for g in self.outs if g not in wanted]:
+            self._release(g)
+        now = time.time()
+        for g, (on, al) in wanted.items():
+            ent = self.outs.get(g)
+            if ent is not None and ent["on"] == on and ent["al"] == al:
+                continue
+            if now - self.fail.get(g, 0.0) < 5.0:
+                continue
+            try:
+                self._write(g, on, al); self.fail.pop(g, None)
+            except Exception as e:
+                self.fail[g] = now
+                log_event("servo", f"Relay GPIO{g} error: {e}")
+        time.sleep(0.02)
 
 
 

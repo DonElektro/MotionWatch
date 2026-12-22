@@ -305,7 +305,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_18_0.zip"
-ZD_SHA256 = "2dc7507d7dac51e572fbb39497f2527ab76be5dadd130922ba25f8c3f3eadcad"
+ZD_SHA256 = "71847fc4fc0fe0ecc747df6596d627ac903d1d625a9fe7af6a698c5742dc7df0"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -8577,6 +8577,13 @@ class Hardware:
 			out.append((50.0-d,50.0+d))
 		return out
 
+	def _light_err(self,e):
+		""
+		now=time.monotonic()
+		if now-getattr(self,"_light_err_t",-1e9)>=60.0:
+			self._light_err_t=now
+			log_event("servo",f"Light error: {e}")
+
 	def _lights(self,wanted):
 		""
 		res=lights_tick()
@@ -8599,7 +8606,7 @@ class Hardware:
 							self.pca.switch(int(out[4:]),on)
 						self._pca_lights[n]=(out,on,pct)
 					except Exception as e:
-						log_event("servo",f"Light error: {e}")
+						self._light_err(e)
 			elif out.startswith("gpio:"):
 				g=int(out[5:])
 				if g not in wanted:
@@ -8649,91 +8656,99 @@ class Hardware:
 		servo_watchdog_start()
 		while True:
 			try:
-				spec=(servo_spec("pan"),servo_spec("tilt"))
-				if spec!=getattr(self,"_spec",spec):
-					self._last_servo=None
-					if self.backend=="gpiozero":
-						HW_REINIT["want"]=True
-					log_event("servo","Servo type: pan %g° %g-%g µs, tilt %g° %g-%g µs"%(spec[0]+spec[1]))
-				self._spec=spec
+				self._loop_once()
 			except Exception as e:
-				log_event("servo",f"Servo type: {e}"[:160])
-			if HW_REINIT["want"]:
-				HW_REINIT["want"]=False
-				try:
-					self._init_backend()
-				except Exception as e:
-					log_event("servo",f"Servo driver: {e}")
-			(plo,phi),(tlo,thi)=self.limits()
-			try:
-				want=(float(CFG["pan"]),float(CFG["tilt"]))
-				if not all(math.isfinite(x)for x in want):
-					raise ValueError
-			except(TypeError,ValueError):
-				want=servo_pos();CFG["pan"],CFG["tilt"]=want
-			pan=max(plo,min(phi,want[0]))
-			tilt=max(tlo,min(thi,want[1]))
-			servo_limit_note(0,abs(pan-want[0])>0.05);servo_limit_note(1,abs(tilt-want[1])>0.05)
-			if abs(pan-CFG["pan"])>0.05:
-				CFG["pan"]=round(pan,2)
-			if abs(tilt-CFG["tilt"])>0.05:
-				CFG["tilt"]=round(tilt,2)
+				log_quiet("hardware.loop",e,kind="servo")
+				time.sleep(0.5)
 
-			mono=time.monotonic();dt_=mono-getattr(self,"_plan_t",mono-0.02);self._plan_t=mono
-			try:
-				pan,tilt=servo_plan_tick(dt_)
-			except Exception as e:
-				pan,tilt=servo_pos()
-				log_event("servo",f"Motion planner: {type(e).__name__}: {e}"[:160])
-			pan=self._cont_pan(pan)
-			cur=(round(pan,2),round(tilt,2))
-			if servo_detached():
-				if not getattr(self,"_detached",False)and cur!=self._last_servo:
-
-
-					try:
-						self._servos(pan,tilt,cont=CFG.get("servo_kind")=="continuous"and not CFG.get("sim_on"))
-					except Exception as e:
-						log_event("servo",f"Servo error: {e}")
-					self._last_servo=cur
-				else:
-					if not getattr(self,"_detached",False):
-						self._detached=True;self._servos_off()
-					self._last_servo=None
-			elif servo_outputs_off():
+	def _loop_once(self):
+		""
+		try:
+			spec=(servo_spec("pan"),servo_spec("tilt"))
+			if spec!=getattr(self,"_spec",spec):
 				self._last_servo=None
-			elif cur!=self._last_servo:
-				self._detached=False
+				if self.backend=="gpiozero":
+					HW_REINIT["want"]=True
+				log_event("servo","Servo type: pan %g° %g-%g µs, tilt %g° %g-%g µs"%(spec[0]+spec[1]))
+			self._spec=spec
+		except Exception as e:
+			log_event("servo",f"Servo type: {e}"[:160])
+		if HW_REINIT["want"]:
+			HW_REINIT["want"]=False
+			try:
+				self._init_backend()
+			except Exception as e:
+				log_event("servo",f"Servo driver: {e}")
+		(plo,phi),(tlo,thi)=self.limits()
+		try:
+			want=(float(CFG["pan"]),float(CFG["tilt"]))
+			if not all(math.isfinite(x)for x in want):
+				raise ValueError
+		except(TypeError,ValueError):
+			want=servo_pos();CFG["pan"],CFG["tilt"]=want
+		pan=max(plo,min(phi,want[0]))
+		tilt=max(tlo,min(thi,want[1]))
+		servo_limit_note(0,abs(pan-want[0])>0.05);servo_limit_note(1,abs(tilt-want[1])>0.05)
+		if abs(pan-CFG["pan"])>0.05:
+			CFG["pan"]=round(pan,2)
+		if abs(tilt-CFG["tilt"])>0.05:
+			CFG["tilt"]=round(tilt,2)
+
+		mono=time.monotonic();dt_=mono-getattr(self,"_plan_t",mono-0.02);self._plan_t=mono
+		try:
+			pan,tilt=servo_plan_tick(dt_)
+		except Exception as e:
+			pan,tilt=servo_pos()
+			log_event("servo",f"Motion planner: {type(e).__name__}: {e}"[:160])
+		pan=self._cont_pan(pan)
+		cur=(round(pan,2),round(tilt,2))
+		if servo_detached():
+			if not getattr(self,"_detached",False)and cur!=self._last_servo:
+
+
 				try:
 					self._servos(pan,tilt,cont=CFG.get("servo_kind")=="continuous"and not CFG.get("sim_on"))
-					if self.pca is not None:
-						servo_io_ok()
 				except Exception as e:
 					log_event("servo",f"Servo error: {e}")
-					if self.pca is not None:
-						servo_io_error(e)
-				self._last_servo=cur;SERVO_MOVE["t"]=time.time()
-			self._pca_check()
-			wanted={g:(on,al)for g,on,al in STATE["relay_out"]}
+				self._last_servo=cur
+			else:
+				if not getattr(self,"_detached",False):
+					self._detached=True;self._servos_off()
+				self._last_servo=None
+		elif servo_outputs_off():
+			self._last_servo=None
+		elif cur!=self._last_servo:
+			self._detached=False
 			try:
-				self._lights(wanted)
+				self._servos(pan,tilt,cont=CFG.get("servo_kind")=="continuous"and not CFG.get("sim_on"))
+				if self.pca is not None:
+					servo_io_ok()
 			except Exception as e:
-				log_event("servo",f"Light error: {e}")
-			for g in[g for g in self.outs if g not in wanted]:
-				self._release(g)
-			now=time.time()
-			for g,(on,al)in wanted.items():
-				ent=self.outs.get(g)
-				if ent is not None and ent["on"]==on and ent["al"]==al:
-					continue
-				if now-self.fail.get(g,0.0)<5.0:
-					continue
-				try:
-					self._write(g,on,al);self.fail.pop(g,None)
-				except Exception as e:
-					self.fail[g]=now
-					log_event("servo",f"Relay GPIO{g} error: {e}")
-			time.sleep(0.02)
+				log_event("servo",f"Servo error: {e}")
+				if self.pca is not None:
+					servo_io_error(e)
+			self._last_servo=cur;SERVO_MOVE["t"]=time.time()
+		self._pca_check()
+		wanted={g:(on,al)for g,on,al in STATE["relay_out"]}
+		try:
+			self._lights(wanted)
+		except Exception as e:
+			self._light_err(e)
+		for g in[g for g in self.outs if g not in wanted]:
+			self._release(g)
+		now=time.time()
+		for g,(on,al)in wanted.items():
+			ent=self.outs.get(g)
+			if ent is not None and ent["on"]==on and ent["al"]==al:
+				continue
+			if now-self.fail.get(g,0.0)<5.0:
+				continue
+			try:
+				self._write(g,on,al);self.fail.pop(g,None)
+			except Exception as e:
+				self.fail[g]=now
+				log_event("servo",f"Relay GPIO{g} error: {e}")
+		time.sleep(0.02)
 
 
 
@@ -19466,7 +19481,7 @@ def tunnel_start():
 				parts=line.decode("ascii","replace").split()
 				good=bool(CFG.get("tunnel_on"))and len(parts)in(2,3)and parts[0]=="MWTUN1"and secrets.compare_digest(parts[1],tunnel_code())
 				if good and len(parts)==3 and not _tun_instance_ok(parts[2],addr[0]):
-					c.sendall(b"NO\n");c.close();continue
+					c.sendall(b"NO OLD\n");c.close();continue
 				if parts and parts[0]=="MWTUN1":
 					TUN["try"]={"peer":addr[0],"t":time.time(),"ok":good}
 				if not good:
@@ -19547,7 +19562,7 @@ def tunnel_state():
 			"peer":TUN["peer"],"idle":len(TUN["pool"]),"open":TUN["open"],"mb":round(TUN["bytes"]/1e6,1),
 			"listen":TUN["listen"],"try":({"peer":TUN["try"]["peer"],"ago":int(time.time()-TUN["try"]["t"]),"ok":TUN["try"]["ok"]}if TUN["try"]else None),
 			"sim_port":_tun_direct_port(),
-			"dupe":bool(TUN.get("dupe")and time.time()-TUN["dupe"]["t"]<30)}
+			"dupe":bool(TUN.get("dupe")and time.time()-TUN["dupe"]["t"]<30),"dupe_peer":str((TUN.get("dupe")or{}).get("peer")or "")}
 
 
 def _tun_direct_port():
@@ -35162,6 +35177,43 @@ log_quiet_selftest = _zd_fn('395_code_pflege/log_quiet_selftest()')
 
 
 SELFTEST_EXTRA.append(("Quiet errors into the log, throttled (020 log_quiet)", log_quiet_selftest))
+
+
+hardware_loop_selftest = _zd_fn('395_code_pflege/hardware_loop_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SELFTEST_EXTRA.append(("Hardware thread goes on after an error, light error throttled (080)", hardware_loop_selftest))
 
 
 
@@ -115507,7 +115559,39 @@ for _L in ("fr", "it", "rm"):
 		HELP_X[_L]=_help_simpop(HELP_X[_L],_L)
 
 
+
+
+
+
+_HX_SIMDUP = _zd('639zzzzzzzzzzzzzh_sim_wahl/HX_SIMDUP', _zd_hx_en((
+	'sim-dupe',
+)))
+_EN_SIMDUP = {"sim-dupe": "Two simulators want to connect at the same time. MoveEye steers only the one started last – close the other one."}
+hx_register(_HX_SIMDUP)
+for _k, _v in _EN_SIMDUP.items():
+	EN_SHOW.setdefault(_k,_v)
+SIMDUP_JS = _zd('639zzzzzzzzzzzzzh_sim_wahl/SIMDUP_JS', "")
+_simdup_html = SIMDUP_JS.replace("/*SDTX*/{}", json.dumps(dict(zip(("de", "fr", "it", "rm"), _HX_SIMDUP["sim-dupe"]), en=_EN_SIMDUP["sim-dupe"]), ensure_ascii=False))
+if "</body>" in SIM_PAGE and "/*mwSimDupe*/" not in SIM_PAGE:
+	SIM_PAGE=SIM_PAGE.replace("</body>",_simdup_html+"</body>",1)
+if "</body>" in WEB_PAGE and "/*mwSimDupe*/" not in WEB_PAGE:
+	WEB_PAGE=WEB_PAGE.replace("</body>",_simdup_html+"</body>",1)
+
+
 simwahl_selftest = _zd_fn('639zzzzzzzzzzzzzh_sim_wahl/simwahl_selftest()')
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

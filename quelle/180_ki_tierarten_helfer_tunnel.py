@@ -668,7 +668,7 @@ def tunnel_start():
                 parts = line.decode("ascii", "replace").split()
                 good = bool(CFG.get("tunnel_on")) and len(parts) in (2, 3) and parts[0] == "MWTUN1" and secrets.compare_digest(parts[1], tunnel_code())
                 if good and len(parts) == 3 and not _tun_instance_ok(parts[2], addr[0]):
-                    c.sendall(b"NO\n"); c.close(); continue    # 2.98.26: an older simulator window (two are open) is refused
+                    c.sendall(b"NO OLD\n"); c.close(); continue    # 2.98.26: an older simulator window (two are open) is refused; 5.19.0: says why
                 if parts and parts[0] == "MWTUN1":           # 2.95.66: only a simulator counts (not the own simulator search)
                     TUN["try"] = {"peer": addr[0], "t": time.time(), "ok": good}     # 2.95.60: shown on the page (wrong code?)
                 if not good:
@@ -749,7 +749,7 @@ def tunnel_state():
             "peer": TUN["peer"], "idle": len(TUN["pool"]), "open": TUN["open"], "mb": round(TUN["bytes"] / 1e6, 1),
             "listen": TUN["listen"], "try": ({"peer": TUN["try"]["peer"], "ago": int(time.time() - TUN["try"]["t"]), "ok": TUN["try"]["ok"]} if TUN["try"] else None),
             "sim_port": _tun_direct_port(),
-            "dupe": bool(TUN.get("dupe") and time.time() - TUN["dupe"]["t"] < 30)}
+            "dupe": bool(TUN.get("dupe") and time.time() - TUN["dupe"]["t"] < 30), "dupe_peer": str((TUN.get("dupe") or {}).get("peer") or "")}
 
 
 def _tun_direct_port():
