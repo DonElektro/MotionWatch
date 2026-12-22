@@ -166,7 +166,7 @@ func _run() -> void:
 		"rinde": [foot_nah + Vector3(0.6, 1.5, 2.2), foot_nah + Vector3(0, 1.9, 0)],
 		"fern": [Vector3(0, 1.7, -30), Vector3(0, 6, -120)],
 		"ueber": [Vector3(0, 45, 10), Vector3(0, 0, -90)],
-		"wechsel": [Vector3(0, 1.7, 8), Vector3(0, 4.5, -45)],
+		"wechsel": [Vector3(0, 1.7, 0), Vector3(0, 5, -70)],
 	}
 	var nur := _arg("--kam", "reihe,nah,fern").split(",")
 	var film := int(_arg("--film", "1"))
@@ -176,7 +176,8 @@ func _run() -> void:
 		for fi in range(film):
 			var pos: Vector3 = kams[nm][0]
 			if nm == "wechsel":
-				pos.z -= fi * 1.0                                  # walking forward: trees cross the near / far switch
+				pos.z -= fi * 2.5                                  # walking forward: trees cross the near / far switch
+				cam.fov = 32.0
 			cam.look_at_from_position(pos, kams[nm][1], Vector3.UP)
 			vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 			await process_frame

@@ -65,6 +65,11 @@ func _process(_dt: float) -> bool:
 	t0 += _dt
 	var t := t0
 	if step == 0 and t > 3.0:
+		if main.scenes == null or main.scenes.root == null:
+			if t > 120.0:
+				errs.append("Simulator nicht bereit (main.scenes fehlt)")
+				return _end()
+			return false                                        # the simulator is still starting
 		# 1) files
 		for art in Baeume.FOTO_REF:
 			_check(Baeume.foto(art) != null, "Foto-Zweig %s" % art)

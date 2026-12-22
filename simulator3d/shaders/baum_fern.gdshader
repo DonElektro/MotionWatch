@@ -176,7 +176,10 @@ void fragment() {
 		nw = v_n;
 	}
 	if (schnee > 0.0) {
-		col = mix(col, vec3(0.86, 0.88, 0.92), schnee * smoothstep(0.2, 0.6, nw.y));
+		// (3D picture: the baked normals point well upwards everywhere - snow in patches like on the near tree, not all white)
+		float sn = imp > 0.5 ? smoothstep(0.45, 0.8, nw.y) * smoothstep(0.3, 0.6, texture(noise_tex, UV * vec2(2.0, 4.0) + wpos.xz * 0.07).r + 0.15) * 0.85
+				: smoothstep(0.2, 0.6, nw.y);
+		col = mix(col, vec3(0.86, 0.88, 0.92), schnee * sn);
 	}
 	col *= 1.0 - cloud_amt * smoothstep(0.52, 0.68, texture(noise_tex, (wpos.xz + cloud_off) * 0.0035).r);
 	ALBEDO = col;
