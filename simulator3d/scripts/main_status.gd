@@ -33,7 +33,7 @@ func _update_status() -> void:
 		main.tunnel_label.text = ("Ziel: %s:%d (Port von MoveEye) · " % [main.tunnel_host if main.tunnel_host != "" else "?", main.tunnel.PORT]) + str(ts["msg"]) + ((" · %d offen · %.1f MB" % [int(ts["pipes"]), float(ts["mb"])]) if ts["on"] else "")
 		main.tunnel_label.add_theme_color_override("font_color", main.UI.GRN if ts["ok"] else (main.UI.ORG if ts["on"] else main.UI.MUT))
 	if main.conn_body != null:                                  # symbol: green = MoveEye connected, orange = sending, grey = off
-		var st = 2 if main.connected() else (1 if main.stream_on else 0)
+		var st = 2 if main.connected() and (main.tunnel == null or main.tunnel.steuert()) else (1 if main.stream_on else 0)   # 3.118.1: green only with head data
 		if st != main._conn_state:
 			main._conn_state = st
 			main.UI.fold_active(main.conn_body, [0, 2, 1][st])          # 3D-3.50: symbol and arrow; the name stays white

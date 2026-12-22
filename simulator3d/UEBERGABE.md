@@ -1,8 +1,13 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 21.12.2026 · Version **3.118.0** · MoveEye **5.17.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 21.12.2026 · Version **3.118.1** · MoveEye **5.17.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.118.1 (real-sim-verbunden, 22.12.2026): «verbunden» erst mit Kopf-Daten
+- Kopf-Problem 21.12.2026: zwei Simulator-Fenster am Laptop, beide sagten etwas Falsches. tunnel.gd steuert() (POST /state in den letzten
+  KOPF_S = 5 s), anzeige() = Text der Karte «Verbindung» (state()["msg"], state()["ok"]), Symbol der Karte grün nur mit steuert().
+  Antwort «NO OLD» von MoveEye ab 5.19.0 (180 _tun_instance_ok) = Text ALT statt «Code falsch». Test werkzeuge/tunnel_anzeige_test.gd.
 
 ## NEU 3.118.0 (wip-simapple, 21.12.2026): Stil «Klassisch / Apple» wie MoveEye (Teil 639zzzzzzzzzzzzzv)
 
