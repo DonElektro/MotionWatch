@@ -390,7 +390,7 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 			decke = minf(decke, _decke(_tp + _richtung(yaw, _pit_ist) * _d, fy))
 	var pit_decke := INF
 	if decke < INF:
-		pit_decke = asin(clampf((decke - 0.25 - _tp.y) / maxf(d0, 1.0), -0.2, 0.9))
+		pit_decke = asin(clampf((decke - 0.25 - _tp.y) / (clampf(_d, 1.5, maxf(d0, 1.5)) if _d_ok else maxf(d0, 1.5)), -0.2, 0.9))
 		pit = minf(pit, pit_decke)
 	# in a room / at a wall: when the arm behind the figure is short, turn it to where there is room (gently, and it keeps its
 	# side); the hand goes first
@@ -444,7 +444,7 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 		_arm_frei_t += dt
 		if _arm_frei_t > 0.35:
 			_d = minf(weich, _d + minf((weich - _d) * clampf(dt * 1.8, 0.0, 1.0), 3.0 * dt))
-	_d = clampf(_d, D_MIN, maxf(d0, D_MIN))
+	_d = maxf(_d, D_MIN)
 	dist_ist = _d
 	_arm = clampf(_d / maxf(d0, 0.1), 0.0, 1.0)
 	var at := _tp + dir * _d
