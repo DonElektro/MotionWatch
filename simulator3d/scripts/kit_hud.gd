@@ -488,13 +488,16 @@ func tick(real_dt: float) -> void:
 				_sicht_btn.position = Vector2(rx, _pause_btn.position.y + _pause_btn.size.y + 8.0)   # under Pause
 	_skip_btn.visible = film
 	var pr: String = kit.figur.prompt() if spiel else ""
+	if pr == "" and spiel:
+		pr = kit.prompt_extra()                            # the chapter's own action here (Kapitel 5: sit down beside Lia)
+	var pr_roh := pr
 	var ist_qte: bool = not kit.qte.is_empty()
 	if ist_qte:
-		pr = str(kit.qte["text"]) + ("" if touch else "  [" + T.t("Leertaste") + "]")
+		pr = str(kit.qte["text"]) + ("" if touch else "  [" + kit.taste_text("sprung") + "]")
 	if pr != "" and not ist_qte:
 		pr = (T.t("Aktion") + ": " if not touch else "") + T.t(pr)
-		if not touch and kit.figur.zustand == "boden":
-			pr = "[E] " + T.t(kit.figur.prompt()) if kit.figur.prompt() != "Springen!" else "[" + T.t("Leertaste") + "] " + T.t("Springen!")
+		if not touch and kit.figur.zustand == "boden":       # 22.12.2026: the button of the device in use (keyboard E / controller □ …)
+			pr = "[" + kit.taste_text("aktion") + "] " + T.t(pr_roh) if pr_roh != "Springen!" else "[" + kit.taste_text("sprung") + "] " + T.t("Springen!")
 	_setz("prompt", pr, func(v): _prompt.text = v; _prompt_box.size = Vector2.ZERO)
 	_prompt_box.visible = pr != "" and not (kit.qte.is_empty() and film)
 	if _prompt_box.visible:

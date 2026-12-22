@@ -308,8 +308,8 @@ const SZENEN := [
 			{"t": 0.0, "k": "lia_sitzt"},
 			{"t": 0.0, "k": "shot", "art": "fix", "s": 129.6, "q": -2.6, "h": 1.6, "blick": [132.6, 1.4, 0.9], "d": 5.0, "ziel": [132.6, 0.6, 0.0], "groesse": 1.2},
 			{"t": 0.3, "k": "sag", "wer": "erzaehler", "text": "Im Osten wird der Himmel blau. Noch eine halbe Stunde."}]},
-		{"ziel": "Setz dich zu Lia und warte aufs Licht (X oder ✚ ←: sitzen)", "bis": "aktion:sitzen", "sitzen": true,
-			"hinweise": [[20.0, "Neben Lia, mit Blick nach Osten. Sitzen: X (Controller ✚ ←).", "blinki"]]},
+		{"ziel": "Setz dich zu Lia und warte aufs Licht ({sitz_taste})", "bis": "aktion:sitzen", "sitzen": true,
+			"hinweise": [[20.0, "Neben Lia, mit Blick nach Osten. Hinsetzen: {sitz_taste}.", "blinki"]]},
 		{"film": [
 			{"t": 0.0, "k": "balken", "an": true},
 			{"t": 0.0, "k": "shot", "art": "fix", "s": 130.0, "q": -3.4, "h": 1.3, "blick": [132.4, 0.4, 0.8], "d": 10.0, "ziel": [132.4, 0.2, 0.0], "groesse": 1.2},

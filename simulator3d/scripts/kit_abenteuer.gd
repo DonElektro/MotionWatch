@@ -181,7 +181,35 @@ func tx(s: String) -> String:
 	var bz := str(d["bezug"])
 	d["bezug"] = T.t(bz)
 	d["lia_bezug"] = T.t(str(d["lia_bezug"]))
+	if s.contains("{sitz_taste}"):                            # 22.12.2026: the hint names the button of the device in use
+		d["sitz_taste"] = T.t("Aktion") + {"touch": "", "pad": " / ✚ ←"}.get(geraet(), " / X")
 	return T.t(s, d)
+
+
+var eingabe_geraet := "tasten"          # tasten | pad: what was used last (eingabe())
+
+
+func geraet() -> String:
+	"""the device in use: touch | pad | tasten (hints and the action prompt name its buttons)"""
+	return "touch" if touch_an() else eingabe_geraet
+
+
+func taste_text(was: String) -> String:
+	"""the button of «aktion» / «sprung» on the device in use, "" with touch (its buttons carry their names)"""
+	match geraet():
+		"touch":
+			return ""
+		"pad":
+			var ps: bool = ETasten.Steu.ps_erkannt(main)
+			if was == "sprung":
+				return "✕" if ps else "A"
+			return "□" if ps else "X"
+	return T.t("Leertaste") if was == "sprung" else "E"
+
+
+func prompt_extra() -> String:
+	"""an action of the chapter module where the figure itself has none (Kapitel 5: sit down beside Lia)"""
+	return str(k3.prompt()) if k3 != null and k3.has_method("prompt") else ""
 
 
 # =======================================================================================================================
@@ -801,6 +829,9 @@ var test_frei := false                # tests (kit_weg_test.gd): no steps, only 
 func _schritt_tick() -> void:
 	if test_frei or schritt.is_empty() or not schritt.has("ziel") or phase != "spiel":
 		return
+	if str(schritt["ziel"]).contains("{sitz_taste}") and str(schritt.get("_geraet", "")) != geraet():
+		schritt["_geraet"] = geraet()                      # the goal line names the button of the device in use
+		ziel_text = tx(str(schritt["ziel"]))
 	var U: Array = schritt.get("ueber", [])
 	var ui := int(schritt.get("_ueber_i", 0))
 	if ui < U.size():
@@ -1140,6 +1171,8 @@ func eingabe(dt: float) -> Dictionary:
 		sp_h = _taste(KEY_SPACE)
 		sp = _neu("space", sp_h)
 		akt = _neu("e", _taste(KEY_E) or _taste(KEY_F))
+		if f != 0.0 or r != 0.0 or sp_h or akt:
+			eingabe_geraet = "tasten"
 		var wk := _wechsel_taste()
 		if wk != 0 and _neu("wechsel", _taste(wk)):
 			_wechsel_wunsch = true                             # 29.11.2026: Person ⇄ Maggie (Belegung von «Frei erkunden», Standard H)
@@ -1175,6 +1208,8 @@ func eingabe(dt: float) -> Dictionary:
 		else:
 			run = run or pm.trig("r2") > 0.5
 			akt = akt or pm.hit("x") or pm.hit("b")
+		if ls.length() > 0.0 or rs.length() > 0.0 or pm.btn("a") or pm.btn("x") or pm.btn("b"):
+			eingabe_geraet = "pad"
 		sp_h = sp_h or pm.btn("a")
 		sp = sp or pm.hit("a")
 		for kw in [["down", "haltung"], ["left", "sitzen"], ["right", "liegen"], ["r3", "ansicht"]]:
