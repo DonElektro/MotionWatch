@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9922 (Stellen: 13828)
-Übersetzt: en 9922, fr 9922, it 9922, rm 9922
+Texte gesamt: 9927 (Stellen: 13834)
+Übersetzt: en 9927, fr 9927, it 9927, rm 9927
 Unsicher markiert: 969
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
-Nicht mehr im Code (noch in texte.json): 542
+Nicht mehr im Code (noch in texte.json): 543
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 37376, schlüssel 29572, keine Wörter 19293, index 13562, technisch 4898, doc 3587, einheit 418, log 245, html 218, englisch 156, stringname 148, pfad 132, klasse 58, shader 8
+Übersprungen (Grund: Anzahl): kennung 37394, schlüssel 29575, keine Wörter 19302, index 13567, technisch 4898, doc 3591, einheit 418, log 245, html 218, englisch 156, stringname 148, pfad 132, klasse 58, shader 8
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -130,10 +130,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamemission.gd            29     0
   news.gd                   29     1
   padmap.gd                 28    19
+  main_status.gd            28    12
   power.gd                  28    10
   devtool_spieltest.gd      27     0
   inhalte.gd                26    13
-  main_status.gd            26    12
   roboter_fahrzeug_modell.gd    26     0
   jahreszeiten.gd           26     1
   wetter.gd                 26     0
@@ -196,6 +196,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   explore_person.gd         13     0
   gamekihilfe.gd            13     4
   gameturm.gd               13     0
+  tunnel.gd                 12     2
   devtool_kontakt.gd        12     0
   maggie_modell.gd          12     3
   geschichten_faden.gd      12     0
@@ -209,7 +210,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   schnittstelle.gd          10     7
   hund_tricks.gd            10     0
   headpad.gd                10     2
-  tunnel.gd                  9     2
   kit_k6_bib.gd              9     0
   fassaden.gd                9     0
   tier_modell.gd             9     1
@@ -1264,8 +1264,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   ferienpark_leben.gd:992  'fertig'
   figur_pflicht.gd:76  'fertig'
   figur_pflicht.gd:195  'fertig'
-  kit_k5.gd:646  'fertig'
-  kit_k5.gd:697  'fertig'
+  kit_k5.gd:651  'fertig'
+  kit_k5.gd:702  'fertig'
   maggie_story.gd:412  'fertig'
   maggie_story.gd:1298  'Mit'
   maggie_vorfuehrung.gd:594  'fertig'
@@ -1500,27 +1500,27 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   licht.gd:42  'aus'
   main.gd:302  'heute'
   main.gd:820  ' (Port %d)'
-  main.gd:1765  '  %.0f Mbit/s'
-  main.gd:2478  ' (von MoveEye)'
-  main.gd:2511  'Der Simulator ist belegt: '
-  main.gd:3391  'aus'
-  main.gd:3391  'ein'
-  main.gd:3468  'Sabotage-Test: '
-  main.gd:3468  'aus'
-  main.gd:3522  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3525  '\n🚨 Bewacht und weg: '
+  main.gd:1766  '  %.0f Mbit/s'
+  main.gd:2479  ' (von MoveEye)'
+  main.gd:2512  'Der Simulator ist belegt: '
+  main.gd:3392  'aus'
+  main.gd:3392  'ein'
+  main.gd:3469  'Sabotage-Test: '
+  main.gd:3469  'aus'
+  main.gd:3523  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3526  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
   main_status.gd:33  'Ziel: %s:%d (Port von MoveEye) · '
-  main_status.gd:42  'Verbindung · '
-  main_status.gd:42  'aus'
-  main_status.gd:48  ' (Port %d war besetzt – sendet auf Port %d; MoveEye findet ihn von selbst, der Tunnel auch.)'
-  main_status.gd:48  'Sendet: MoveEye findet den Simulator im Netz und bekommt die Bilder.'
-  main_status.gd:51  ' – versucht es weiter (gleich auf einem freien Port)'
-  main_status.gd:65  ' · schaut nur zu: '
-  main_status.gd:68  ' · Treffer %d von %d Schüssen, %d Punkte'
-  main_status.gd:69  ' · Update: '
+  main_status.gd:49  'Verbindung · '
+  main_status.gd:49  'aus'
+  main_status.gd:55  ' (Port %d war besetzt – sendet auf Port %d; MoveEye findet ihn von selbst, der Tunnel auch.)'
+  main_status.gd:55  'Sendet: MoveEye findet den Simulator im Netz und bekommt die Bilder.'
+  main_status.gd:58  ' – versucht es weiter (gleich auf einem freien Port)'
+  main_status.gd:72  ' · schaut nur zu: '
+  main_status.gd:75  ' · Treffer %d von %d Schüssen, %d Punkte'
+  main_status.gd:76  ' · Update: '
   mini.gd:212  'aus'
   padmap.gd:64  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:86  'Browser'
@@ -1551,7 +1551,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   statisten.gd:111  'aus'
   statisten.gd:111  'keine'
   tunnel.gd:17  'aus'
-  tunnel.gd:39  'aus'
+  tunnel.gd:43  'aus'
   b3d.gd:66  '3D-Gebäude: '
   b3d.gd:127  'Kacheln nicht geladen ('
   b3d.gd:128  'Kacheln nicht lesbar'
@@ -1713,8 +1713,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2773  'kein Knopf '
-  kit_abenteuer.gd:2809  'keine Szene '
+  kit_abenteuer.gd:2800  'kein Knopf '
+  kit_abenteuer.gd:2836  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'
@@ -1750,8 +1750,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   maggie_modell.gd:228  'BackLowerLeg.'
   tier_modell.gd:123  'Modell fehlt: '
   mover_folge.gd:200  'heute'
-  main_menues.gd:326  'Blinde Flecken: '
-  main_menues.gd:890  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
+  main_menues.gd:333  'Blinde Flecken: '
+  main_menues.gd:897  ': in die Welt ziehen, oder anklicken und in die Welt klicken'
   main_start.gd:406  'Autostart: '
   main_start.gd:417  'Autologon: '
   main_steuerung.gd:459  'Dein Platz: '

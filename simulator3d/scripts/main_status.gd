@@ -31,15 +31,22 @@ func _update_status() -> void:
 	if main.tunnel_label != null and main.tunnel != null:
 		var ts: Dictionary = main.tunnel.state()
 		main.tunnel_label.text = ("Ziel: %s:%d (Port von MoveEye) · " % [main.tunnel_host if main.tunnel_host != "" else "?", main.tunnel.PORT]) + str(ts["msg"]) + ((" · %d offen · %.1f MB" % [int(ts["pipes"]), float(ts["mb"])]) if ts["on"] else "")
+		main.tunnel_label.tooltip_text = main.T.t(main.tunnel.WARTET_TIP) if str(ts["msg"]) == main.tunnel.WARTET else ""
 		main.tunnel_label.add_theme_color_override("font_color", main.UI.GRN if ts["ok"] else (main.UI.ORG if ts["on"] else main.UI.MUT))
 	if main.conn_body != null:                                  # symbol: green = MoveEye connected, orange = sending, grey = off
-		var st = 2 if main.connected() and (main.tunnel == null or main.tunnel.steuert()) else (1 if main.stream_on else 0)   # 3.118.1: green only with head data
+		var ben: bool = main.stream_on and main.tunnel != null and main.tunnel.steuert()      # 3.118.1: green only with head data
+		var st = 2 if ben else (3 if main.stream_on and main.tunnel != null and main.tunnel.steht() else (1 if main.stream_on else 0))
+		if main.conn_use != null:                              # zwei Linien (22.12.2026): does MoveEye use THIS simulator?
+			main.conn_use.visible = st >= 2
+			main.conn_use.text = T.t(main.tunnel.BENUTZT if st == 2 else main.tunnel.WARTET) if st >= 2 else ""
+			main.conn_use.tooltip_text = T.t(main.tunnel.WARTET_TIP) if st == 3 else ""
+			main.conn_use.add_theme_color_override("font_color", main.UI.GRN if st == 2 else main.UI.ORG)
 		if st != main._conn_state:
 			main._conn_state = st
-			main.UI.fold_active(main.conn_body, [0, 2, 1][st])          # 3D-3.50: symbol and arrow; the name stays white
+			main.UI.fold_active(main.conn_body, [0, 2, 1, 2][st])          # 3D-3.50: symbol and arrow; the name stays white
 			var hd: Label = main.conn_body.get_meta("head", null)
 			if hd != null:
-				hd.text = "Verbindung · " + ["aus", "wartet auf MoveEye", "verbunden"][st]
+				hd.text = "Verbindung · " + ["aus", "wartet auf MoveEye", "in Gebrauch", "verbunden, wartet"][st]
 				if not main.conn_body.has_meta("sub"):          # Sim 3.106.0: the card title as written (bold), the old heading in capitals
 					hd.text = hd.text.to_upper()
 	main._paint_groups()
@@ -59,7 +66,7 @@ func _update_status() -> void:
 
 func status_text() -> String:
 	var h = main.hour()
-	var mwc = "verbunden mit %s" % str(main.mw.get("device", "MoveEye")) if main.now() - main.mw_t < 3.0 else ("MoveEye nicht verbunden" if main.stream_on else "Senden aus")
+	var mwc = "verbunden mit %s" % str(main.mw.get("device", "MoveEye")) if main.now() - main.mw_t < 3.0 else (main.tunnel.WARTET if main.stream_on and main.tunnel != null and main.tunnel.steht() else ("MoveEye nicht verbunden" if main.stream_on else "Senden aus"))
 	var mww = main.mw_watchers()
 	if not mww.is_empty():                     # 3D-4.9: a second MoveEye only watches (does not steer the head)
 		mwc += " · schaut nur zu: " + ", ".join(mww)

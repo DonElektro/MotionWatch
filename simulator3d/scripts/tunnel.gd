@@ -22,6 +22,10 @@ var inst := "%d-%d" % [int(Time.get_unix_time_from_system()), OS.get_process_id(
 var _fails := 0                     # 3D-3.75: failed tries in a row - wait longer each time (3 s … 15 s)
 const RECYCLE := 40.0               # 3D-3.75: an idle connection is renewed after 40-55 s (routers forget quiet connections)
 const ALT := "Ein neueres Simulator-Fenster ist verbunden – dieses hier bitte schliessen"      # MoveEye ab 5.19.0: «NO OLD»
+const BESETZT := "Diese Linie ist besetzt – hier den Code der anderen Linie eintragen"           # MoveEye mit zwei Linien: «NO BUSY» (anderer Computer, gleicher Code)
+const BENUTZT := "MoveEye benutzt diesen Simulator"            # zwei Linien (Besitzer 22.12.2026): verbunden sind beide, benutzt wird nur einer
+const WARTET := "verbunden, wartet – in MoveEye antippen"
+const WARTET_TIP := "Tunnel offen, aber MoveEye steuert diesen Simulator nicht – in MoveEye die Simulation einschalten und diesen Simulator wählen"
 const KOPF_S := 5.0                 # so lange ohne Kopf-Daten (POST /state) von MoveEye: nicht mehr «verbunden»
 const PIPE_IDLE := 180.0            # 3D-3.75: a pipe without any byte for 3 minutes is closed
 
@@ -44,10 +48,15 @@ func steuert() -> bool:
 	return main != null and main.now() - float(main.mw_t) < KOPF_S
 
 
+func steht() -> bool:
+	"""the tunnel to MoveEye is accepted (says nothing about whether MoveEye uses this simulator)"""
+	return on and msg.begins_with("verbunden") and Time.get_ticks_msec() / 1000.0 - ok_t < 90.0
+
+
 func anzeige() -> String:
-	"""the text for the card «Verbindung»: «verbunden» only when head data arrive - an open tunnel alone is not enough"""
-	if on and msg.begins_with("verbunden") and not steuert():
-		return "Tunnel offen, aber MoveEye steuert diesen Simulator nicht – in MoveEye die Simulation einschalten und diesen Simulator wählen"
+	"""the text for the card «Verbindung»: in use only when head data arrive - an open tunnel alone means «waits» (any MoveEye, also older)"""
+	if on and msg.begins_with("verbunden"):
+		return BENUTZT if steuert() else WARTET
 	return msg
 
 
@@ -130,7 +139,7 @@ func _step(c: Dictionary, now: float) -> void:
 						_fails = 0
 						msg = "verbunden mit MoveEye (%s:%d)" % [host, PORT]
 					else:
-						_fail(now, ALT if line == "NO OLD" else "Code falsch – auf der Seite von MoveEye nachsehen")
+						_fail(now, ALT if line == "NO OLD" else BESETZT if line == "NO BUSY" else "Code falsch – auf der Seite von MoveEye nachsehen")
 						_close(c)
 						return
 				elif line.begins_with("GO "):

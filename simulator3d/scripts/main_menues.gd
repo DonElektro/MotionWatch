@@ -181,6 +181,12 @@ func _build_ui() -> void:
 	main.stream_cb.button_pressed = main.stream_on
 	main.stream_cb.toggled.connect(func(on): main.set_stream(on, true); main.stream_last = on; main._settings_dirty = true)   # 3D-3.75: busy -> spare port
 	cn.add_child(main.stream_cb)
+	main.conn_use = main.UI.small("")
+	main.conn_use.add_theme_font_size_override("font_size", 15)
+	main.conn_use.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	main.conn_use.mouse_filter = Control.MOUSE_FILTER_PASS        # the tooltip says what to do
+	main.conn_use.visible = false
+	cn.add_child(main.conn_use)
 	main.stream_note = main.UI.small("")
 	cn.add_child(main.stream_note)
 	main.status_label = main.UI.small("", main.UI.TXT)
@@ -197,7 +203,7 @@ func _build_ui() -> void:
 	var tn = main.UI.sub_fold(cn, "Tunnel zu MoveEye (Firewall ohne Adminrechte)", main.tunnel_on)
 	tn.set_meta("always", true)                     # 3D-3.46: it has no settings of the list - without this it was always hidden
 	main.sub_bodies.append(tn)
-	var tnote = main.UI.small("Lässt die Firewall dieses PCs MoveEye nicht herein, verbindet sich der Simulator selbst zu MoveEye. Adresse und Code stehen auf der Seite von MoveEye unter Simulator → «Simulator hinter einer Firewall».")
+	var tnote = main.UI.small("Lässt die Firewall dieses PCs MoveEye nicht herein, verbindet sich der Simulator selbst zu MoveEye. Adresse und Code stehen auf der Seite von MoveEye unter Simulator → «Simulator hinter einer Firewall». Zwei Simulatoren: jeder braucht einen anderen Code (Linie 1 oder 2).")
 	tnote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tn.add_child(tnote)
 	var th_ := LineEdit.new()
@@ -215,6 +221,7 @@ func _build_ui() -> void:
 	tn.add_child(tcb)
 	main.tunnel_label = main.UI.small("")
 	main.tunnel_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	main.tunnel_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	tn.add_child(main.tunnel_label)
 	var apply_t := func():
 		main.tunnel_host = th_.text.strip_edges().trim_prefix("http://").trim_prefix("https://").get_slice("/", 0).get_slice(":", 0)
