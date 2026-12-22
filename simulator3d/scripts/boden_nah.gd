@@ -209,6 +209,16 @@ func _col(x: float, z: float) -> Color:
 	return cl[k].lerp(cl[k + 1], u - i).lerp(cl[k + BT.NC].lerp(cl[k + BT.NC + 1], u - i), v - j)
 
 
+func _platz_rand(x: float, z: float) -> float:
+	"""0 = auf der Fläche des Platzes (place_c, place_r), 1 = ab 12 m davon weg, dazwischen allmählich, mit unregelmässigem Rand"""
+	var d := Vector2(x, z).distance_to(bt.place_c) - float(bt.place_r) - 2.5
+	if d <= 0.0:
+		return 0.0
+	if float(bt.place_r) <= 0.0:                 # no flat area (just a tent): as before
+		return 1.0
+	return smoothstep(0.0, 1.0, clampf(d / 9.5 + 0.35 * _nz.get_noise_2d(x * 4.0, z * 4.0), 0.02, 1.0))
+
+
 func _build(key: Vector2i) -> void:
 	cells[key] = []
 	var rng := RandomNumberGenerator.new()
@@ -235,7 +245,7 @@ func _build(key: Vector2i) -> void:
 			if info["land"]:
 				info["fk"] = bt.forest_k(sx, sz, h)
 				info["sd"] = Streu._stream_d(BT, sx, sz)
-				info["busy"] = bt._busy(sx, sz) or Vector2(sx, sz).distance_to(bt.place_c) < bt.place_r + 2.5
+				info["busy"] = bt._busy(sx, sz)
 				var sp := 0.02
 				if zn in ["scree", "boulders", "shore"]:
 					sp = 1.0
@@ -255,6 +265,12 @@ func _build(key: Vector2i) -> void:
 		var info: Dictionary = kind[mini(int((z - z0) / ss), SUB - 1) * SUB + mini(int((x - x0) / ss), SUB - 1)]
 		if not info["grass"] or info["busy"]:
 			stat["zone_busy"] = int(stat.get("zone_busy", 0)) + 1
+			continue
+		# the flat area of a place (its own ground, tent, bench): no tufts there, and around it they begin few and low -
+		# a dense edge along the 3-m grid looked like the bank of a pond
+		var rand := _platz_rand(x, z)
+		if r1 >= rand:
+			stat["platz"] = int(stat.get("platz", 0)) + 1
 			continue
 		var fk: float = info["fk"]
 		var sd: Vector2 = info["sd"]
@@ -298,7 +314,7 @@ func _build(key: Vector2i) -> void:
 		var nrm := Vector3(_h(x - e, z) - _h(x + e, z), 2.0 * e, _h(x, z - e) - _h(x, z + e)).normalized()
 		var short: bool = float(info["h"]) > 430.0 or r2 < (0.6 if info["zn"] == "pasture" else 0.25)
 		var patch := _nz.get_noise_2d(x * 3.1, z * 3.1)             # taller in patches (~15 m)
-		var sc := rng.randf_range(0.75, 1.25) * (1.0 + 0.3 * patch)
+		var sc := rng.randf_range(0.75, 1.25) * (1.0 + 0.3 * patch) * lerpf(0.45, 1.0, rand)
 		var bx := Vector3(cos(rot), 0, sin(rot))
 		bx = (bx - nrm * bx.dot(nrm)).normalized()
 		var bz := bx.cross(nrm).normalized()
@@ -316,7 +332,7 @@ func _build(key: Vector2i) -> void:
 		var rot := rng.randf() * TAU
 		var sc := rng.randf_range(0.6, 1.5)
 		var info: Dictionary = kind[mini(int((z - z0) / ss), SUB - 1) * SUB + mini(int((x - x0) / ss), SUB - 1)]
-		if not info["land"] or info["busy"]:
+		if not info["land"] or info["busy"] or _platz_rand(x, z) <= 0.0:
 			continue
 		var sp: float = info["stone"]
 		var sd: Vector2 = info["sd"]
