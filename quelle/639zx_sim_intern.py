@@ -314,7 +314,7 @@ def simpi_cmd(exe, port, wayland=False):
 
 
 def _simpi_url_set(url):
-    CFG["sim_url"] = url
+    sim_switch(url); CFG["sim_used_url"] = _sim_url_norm(url); CFG["sim_used_host"] = ""     # gewählt (zwei Linien, 180): der Tunnel nimmt es nicht weg
     SIM.update(t=0.0, ok=False, msg="connecting …")
     w = WATCH_REF.get("w")
     if CFG.get("sim_on") and w is not None and str(CFG.get("source", "")).startswith("sim:"):

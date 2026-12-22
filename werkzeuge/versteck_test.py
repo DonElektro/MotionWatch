@@ -9,7 +9,10 @@
      nichts davon in Protokoll, Einstellungen oder Dateien.
   3) Browser (390 px, iPad; nicht mit --ohne-browser): Zeile im Rucksack, Kanal eintragen, direkt lesen, Ausweichen über MoveEye,
      fremdes HTML bleibt Text, Karte, Einfügen, Senden mit Vorschau (genau einmal), Geheimes nur im Browser (kein /api/ui, keine Adresse).
-Alle Kanäle, Server und Zahlen hier sind erfunden.
+  4) Teil 2 (Besitzer 22.12.2026 17:17): kurze Antworten (Akku, fester Text), geheimer Text gegen das Python-Paket «cryptography» mit und
+     ohne WebCrypto, Satz der Knöpfe, Schleifen-Schutz, Listen von aussen; Lese-Seite: Familie und Kind ja, Freund / Ansehen / Gast nein;
+     Browser: Knöpfe, Doppel-Tipp, Warten mit Hervorheben und Ende, geheimer Text hin und zurück, Lese-Seite über http ohne WebCrypto.
+Alle Kanäle, Server, Zahlen und Passwörter hier sind erfunden.
 
   python3 -W ignore werkzeuge/versteck_test.py [--ohne-browser] [--datei X.py] [--bilder ORDNER]
 """
@@ -72,6 +75,68 @@ out.bad = bad; process.stdout.write(JSON.stringify(out));
 """
 
 
+KERN2_JS = r"""
+(async () => { const V = globalThis.VK, S = globalThis.VKS, J = JSON.parse(require("fs").readFileSync(0, "utf8")), o = {};
+  const hex = b => Buffer.from(b).toString("hex"), un = h => new Uint8Array(Buffer.from(h, "hex"));
+  o.seal = []; o.open = []; o.ms = 0;
+  for (const own of [true, false]) { globalThis.VKS_OWN = own;
+    for (const [p, t, salt] of J.seal) o.seal.push(hex(await S.seal(p, t, un(salt))));
+    for (const [p, h] of J.open) { const t0 = Date.now(); o.open.push(await S.unseal(p, un(h))); if (own) o.ms = Math.max(o.ms, Date.now() - t0); } }
+  const vis = "Alles gut bei mir, bis später!", R = S.room(vis); o.room = R;
+  const voll = await S.hide(vis, "pw", "x".repeat(R)), zu = await S.hide(vis, "pw", "x".repeat(R + 1)); o.bytes = S.bytes(voll.text).length; o.zu = zu; o.voll = await S.unseal("pw", S.find(voll.text).data) === "x".repeat(R);
+  o.sicht = S.strip(voll.text) === vis; o.cut = S.cut(voll.text) === vis; o.nfc = voll.text.normalize("NFKC") === voll.text; o.ort = V.read(voll.text, 1, 1); o.halb = S.find(voll.text.slice(0, 400)); o.nix = [S.find(vis), S.find("a\u2060b\u2063c"), S.find(J.ort)];
+  const a = await S.hide(vis, "pw", "gleich"), b = await S.hide(vis, "pw", "gleich"); o.neu = a.text !== b.text; o.falsch = await S.unseal("pW", S.find(a.text).data);
+  const d = S.find(a.text).data; o.kaputt = []; for (const i of [0, 1, 5, 20, d.length - 1]) { const e = d.slice(); e[i] ^= 1; o.kaputt.push(await S.unseal("pw", e)); }
+  o.err = [await S.hide("x", "pw", "a"), await S.hide(vis, "", "a"), await S.hide(vis, "pw", " ")];
+  o.kurz = [0, 64, 100, 101, 199, 200, 999].map(n => V.read(V.short("Alles klar", n).text, NaN, NaN).n);
+  const Z = JSON.parse(V.digits()), B = JSON.parse(V.battery()); o.tab = [Object.keys(Z).length, Object.keys(B).length, V.read("Alles kl" + B["64"] + "ar", NaN, NaN), V.read("Alles kl" + "473465081586".split("").map(c => Z[c]).join("") + "ar", 0, 0)];
+  const b2 = (s, to) => V.sentence({s, to}); o.satz = [b2("Wo bist du gerade?", ""), b2("Wo bist du gerade?", "Anna"), b2("Licht ein", ""), b2("Anna, wo bist du?", "anna"), b2("Annas Licht an!!", "Anna"), b2("  ", "Anna")];
+  const D = x => V.clean(x), m = (message, id) => ({id: id || "f", message}), k = [{s: "Wo bist du gerade?"}, {s: "Wo bist du gerade?", to: "Anna"}];
+  o.loop = [V.loops(D({k}), [m("Wo bist du gerade?"), m("Wo bist du gerade, Anna?"), m("Alles gut")], new Set()), V.loops(D({k}), [m(V.short("Wo bist du gerade?", 50).text)], new Set()).map(x => x[0]),
+    V.loops(D({k}), [m("Du fragst: wo  bist du gerade? Hier!", "ich")], new Set(["ich"])), V.loops(D({k}), [m("Du fragst: wo  bist du gerade? Hier!")], new Set()).map(x => x[0]),
+    V.loops(D({k: [{s: "Licht ein"}, {s: "Kein Licht ein"}], a: {101: "Mache Licht ein."}, c: "gut"}), [], new Set()).map(x => x[0]).sort()];
+  o.clean = [D(null), D([]), D({k: "x"}), D({k: [null, 5, {s: ""}, {s: "a\u200bb", n: 7, i: "<b>", w: 0}], a: {100: "x", 101: " y ", 200: "z", 150: {}}, fremd: 1})];
+  process.stdout.write(JSON.stringify(o)); })();
+"""
+
+
+def teil_1b(ns):
+    print("1b) kurze Antworten, geheimer Text, Knöpfe (node)", flush=True)
+    import hashlib
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    def py(pw, tx, salt):
+        k, m = hashlib.pbkdf2_hmac("sha256", pw.encode(), b"MoveEye-Kanal-v1" + salt, 200000, 32), tx.encode()
+        n = len(m).to_bytes(2, "big")
+        return (n + salt + AESGCM(k).encrypt(b"MoveEyeKanal", m, n)).hex()
+    F = [("erfunden-Passwort", "Treffpunkt 07:00 am Brunnen", bytes(range(16))), ("Zürich 😀 " * 9, "Grüsse äöü 🏔 " * 12, bytes(range(100, 116))), ("a", "x" * 32, b"\xff" * 16), ("b", "y", b"\0" * 16)]
+    soll = [py(*x) for x in F]
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "t.js")
+        open(p, "w", encoding="utf-8").write(ns["VK_SECRET_JS"] + ns["VK_CORE_JS"] + KERN2_JS)
+        # (one password typed with a combining accent: the same key)
+        r = subprocess.run(["node", p], input=json.dumps({"ort": kurzbefehl(*SEON), "seal": [[a, b, c.hex()] for a, b, c in F], "open": [[a, h] for (a, _b, _c), h in zip(F, soll)] + [["Zu\u0308rich 😀 " * 9, soll[1]], ["A", soll[2]]]}),
+                           capture_output=True, text=True, timeout=300)
+    if not ok(r.returncode == 0, "node läuft " + r.stderr[-400:]):
+        return
+    o = json.loads(r.stdout)
+    ok(o["seal"] == soll * 2, "geheimer Text: eigener Weg (ohne WebCrypto), WebCrypto und Python rechnen bitgleich (AES-256-GCM, PBKDF2)")
+    klar = [x[1] for x in F] + [F[1][1], None]
+    ok(o["open"] == klar * 2, "beide Wege öffnen ihn, ü zusammengesetzt = gleiches Passwort, falsches Passwort = nichts (längstens %d ms)" % o["ms"])
+    ok(o["room"] >= 250 and o["bytes"] <= 3800 and o["voll"] and o["zu"] == {"err": "long"}, "Platz: %d Zeichen neben einem Satz, ganze Nachricht %d Bytes, eines mehr abgelehnt" % (o["room"], o["bytes"]))
+    ok(o["sicht"] and o["cut"] and o["nfc"], "sichtbarer Satz unverändert, übersteht Unicode-Normalisierung")
+    ok(o["ort"] == {"none": True} and o["halb"] == {"err": "incomplete"} and o["nix"] == [{"none": True}] * 3, "nie mit Ort / kurzer Antwort verwechselt, abgeschnitten erkannt, einzelne fremde Zeichen stören nicht")
+    ok(o["neu"] and o["falsch"] is None and o["kaputt"] == [None] * 5, "gleicher Text sieht jedes Mal anders aus; jede Änderung (auch Länge, Salz, Prüfwert) fällt auf")
+    ok([x.get("err") for x in o["err"]] == ["short", "empty", "empty"], "zu kurzer Satz, ohne Passwort, ohne Text")
+    ok(o["kurz"] == [0, 64, 100, 101, 199, 200, 999], "kurze Antwort: 000 … 999 hin und zurück, ohne geheime Zahlen lesbar")
+    ok(o["tab"] == [10, 101, {"n": 64}, {"la": 47.3465, "lo": 8.1586}], "Tabellen zum Kopieren: Akku 0–100 und Ziffern geben gültige Zeichen")
+    ok(o["satz"] == ["Wo bist du gerade?", "Wo bist du gerade, Anna?", "Licht ein.", "Anna, wo bist du?", "Annas Licht an, Anna!!", ""], "Satz der Knöpfe: Name vor dem Satzzeichen, immer mit Satzzeichen")
+    L = o["loop"]
+    ok(L[0] == [] and L[1] == ["answer"] and L[2] == [] and L[3] == ["answer"] and L[4] == ["both", "fixed"], "Schleifen-Schutz: eigene Fragen nicht, Antworten mit dem Satz schon, überlappende Sätze, feste Texte " + str(L[4]))
+    C = o["clean"]
+    ok(C[:3] == [None] * 3 and C[3] == {"k": [{"i": "<b>", "n": "ab", "s": "ab", "to": "", "w": True}], "a": {"101": "y"}, "c": ""}, "fremde Listen werden geprüft und gesäubert")
+
+
 def teil_1(ns):
     print("1) Format (node): ausgelieferter Kern gegen Vorlage und Kurzbefehl", flush=True)
     voll = kurzbefehl(*SEON)
@@ -85,7 +150,7 @@ def teil_1(ns):
     nums = ["3,1234", " 33.4321 ", "-1.5", "3.12abc", "", None, "1e3", "3.1.2"]
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "t.js")
-        open(p, "w", encoding="utf-8").write(ns["VK_CORE_JS"] + VORLAGE_JS + NODE_JS)
+        open(p, "w", encoding="utf-8").write(ns["VK_SECRET_JS"] + ns["VK_CORE_JS"] + VORLAGE_JS + NODE_JS)
         r = subprocess.run(["node", p], input=json.dumps({"num": nums, "read": read, "hide": hide}), capture_output=True, text=True, timeout=120)
     if not ok(r.returncode == 0, "node läuft " + r.stderr[-300:]):
         return
@@ -133,7 +198,7 @@ class Ntfy(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         tx = self.rfile.read(int(self.headers["Content-Length"])).decode()
         self.anfragen.append(("POST", self.path, tx))
-        self.antwort(200, b"{}")
+        self.antwort(200, json.dumps({"id": "neu1", "time": 1766400200, "event": "message", "topic": self.path[1:], "message": tx}).encode() if self.path != "/alt" else b"{}")
 
 
 def teil_2(datei, ns, home):
@@ -144,16 +209,17 @@ def teil_2(datei, ns, home):
     ok(bool(ns["vk_selftest"]()), "Selbsttest des Teils")
     PW = "Admin-Versteck-123"
     assert ns["web_pw_set"](PW)[0]
-    for nm, role in (("Anna", "family"), ("Kim", "kid"), ("Ida", "custom")):
+    for nm, role in (("Anna", "family"), ("Kim", "kid"), ("Ida", "custom"), ("Fritz", "friend"), ("Vera", "view"), ("Otto", "custom")):
         k, err = ns["users_action"]({"action": "add", "name": nm, "password": nm.lower() + "-pass-12", "role": role})
         assert k, err
     ns["users_action"]({"action": "update", "name": "Ida", "perms": ["files_view", "files_admin", "settings"]})
+    ns["users_action"]({"action": "update", "name": "Otto", "perms": ["live"]})
     ws = ns["WebStream"](None)
     ws._serve = lambda app, ctx: None
     ws.start()
     c = ws.app.test_client(use_cookies=False)
     H = {n: {"Authorization": "Basic " + base64.b64encode(f"{n}:{p}".encode()).decode()}
-         for n, p in (("Anna", "anna-pass-12"), ("Kim", "kim-pass-12"), ("Ida", "ida-pass-12"), ("admin", PW))}
+         for n, p in (("Anna", "anna-pass-12"), ("Kim", "kim-pass-12"), ("Ida", "ida-pass-12"), ("Fritz", "fritz-pass-12"), ("Vera", "vera-pass-12"), ("Otto", "otto-pass-12"), ("admin", PW))}
     post = lambda who, d: c.post("/api/versteck", json=dict(d, lang="de"), headers=H.get(who, {}))
     lese = {"action": "poll", "server": SERVER, "topic": KANAL}
     pg = c.get("/tausch/versteck", headers=H["admin"])
@@ -164,6 +230,14 @@ def teil_2(datei, ns, home):
        "Weiterleitung: nur der Administrator, nur POST")
     ok("tz-versteck" in c.get("/tausch", headers=H["admin"]).get_data(as_text=True) and not any(w in c.get("/tausch", headers=H["Anna"]).get_data(as_text=True) for w in ("tz-versteck", "/tausch/versteck")),
        "Zeile im Rucksack nur beim Administrator")
+    lies = {n: c.get("/tausch/geheim", headers=H[n]) for n in H}
+    ok({n: r.status_code for n, r in lies.items()} == {"Anna": 200, "Kim": 200, "Ida": 200, "Fritz": 403, "Vera": 403, "Otto": 403, "admin": 200} and c.get("/tausch/geheim").status_code in (401, 302)
+       and c.get("/tausch/geheim/", headers=H["Vera"]).status_code == 403 and c.post("/tausch/geheim", headers=H["Anna"]).status_code in (403, 405), "Lese-Seite: Familie, Kind, eigene Rechte mit Rucksack; Freund, Ansehen, ohne Rucksack, ohne Anmeldung nicht")
+    tx = lies["Anna"].get_data(as_text=True)
+    ok("VKS.unseal" in tx and "/*VK" not in tx and not any(w in tx for w in ("api/versteck", "root.VK =", 'id="vk-top"', "versteck-kanal")), "Lese-Seite kennt weder Kanal noch Orte noch die Weiterleitung")
+    ok('"/more"' in lies["Kim"].get_data(as_text=True) and "if (!false)" in lies["Kim"].get_data(as_text=True) and "if (!true)" in tx, "Kind ohne Rucksack: Zurück führt zu «Mehr»")
+    zeile = {n: "tz-geheim" in c.get("/tausch", headers=H[n]).get_data(as_text=True) for n in ("admin", "Anna", "Ida", "Fritz", "Vera")}
+    ok(zeile == {"admin": True, "Anna": True, "Ida": True, "Fritz": False, "Vera": False}, "Zeile «Geheimen Text lesen» nur bei der Familie " + str(zeile))
     # adresses: every name must be public
     echt = socket.getaddrinfo
     def aufl(*ips):
@@ -205,7 +279,12 @@ def teil_2(datei, ns, home):
     j = post("admin", lese).get_json()
     ok(j.get("ok") and [m["message"] for m in j["messages"]] == [geheim, "erste"] and set(j["messages"][0]) == {"id", "time", "title", "message"}, "Lesen über MoveEye: neuste zuerst, versteckte Zeichen unversehrt, Kanal steht nicht in der Antwort")
     j = post("admin", dict(lese, action="send", text=geheim)).get_json()
-    ok(j == {"ok": True} and Ntfy.anfragen[-1] == ("POST", "/" + KANAL, geheim), "Senden über MoveEye: Text genau gleich")
+    ok(j == {"ok": True, "id": "neu1", "time": 1766400200} and Ntfy.anfragen[-1] == ("POST", "/" + KANAL, geheim), "Senden über MoveEye: Text genau gleich")
+    ok(post("admin", dict(lese, action="send", topic="alt", text="x")).get_json() == {"ok": True}, "Server ohne Angaben zur Nachricht: trotzdem gesendet")
+    seit = []
+    for v in (1766400100, "1&x=1", True, -5, 1.5):
+        post("admin", dict(lese, since=v)); seit.append(Ntfy.anfragen[-1][1].split("since=")[1])
+    ok(seit == ["1766400100"] + ["all"] * 4, "«nur neuere» nimmt nur eine ganze Zahl")
     n = len(Ntfy.anfragen)
     ok(post("admin", dict(lese, topic="umleitung")).status_code == 400 and len(Ntfy.anfragen) == n + 1, "Umleitung wird nicht befolgt")
     ns["VK_MAX"] = 1000
@@ -264,6 +343,7 @@ def teil_3(datei, bilder):
             def seite(vp, mob, weg, lang="de", merk=None):
                 """weg: direkt | pi (the server does not allow foreign pages) -> page + what was asked"""
                 st = {"direkt": [], "pi": [], "ui": [], "urls": [], "aussen": [], "err": [], "msg": list(M)}
+                st.update(uhr=[])
                 ctx = br.new_context(viewport=vp, is_mobile=mob, has_touch=mob, device_scale_factor=2 if mob else 1, http_credentials={"username": "admin", "password": PW}, locale="de-CH")
                 ctx.add_init_script("try{localStorage.setItem('mw-lang','%s');localStorage.setItem('mw-theme','dark');localStorage.setItem('mw-tours-seen','[\"live\",\"more\",\"settings\"]');%s}catch(e){}" % (
                     lang, "localStorage.setItem('versteck-kanal',%s)" % json.dumps(json.dumps(merk)) if merk else ""))
@@ -276,7 +356,9 @@ def teil_3(datei, bilder):
                         if weg != "direkt":
                             return r.abort()
                         if q.method == "POST":
-                            st["msg"].append({"event": "message", "id": "neu", "time": int(time.time()), "message": q.post_data})
+                            n = {"event": "message", "id": "neu%d" % len(st["msg"]), "time": int(time.time()), "message": q.post_data}
+                            st["msg"].append(n)
+                            return r.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*"}, content_type="application/json", body=json.dumps(n))
                         return r.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*"}, content_type="application/x-ndjson; charset=utf-8", body=raw())
                     if u.startswith(base):
                         st["urls"].append(u)
@@ -341,13 +423,14 @@ def teil_3(datei, bilder):
                 ok(all(set(d) <= {"server", "topic", "lang", "action", "text"} for d in st["pi"]), f"{name}: die geheimen Zahlen gehen nie an MoveEye")
                 ok(pg.locator(".vk-back").is_visible(), f"{name}: «‹ Digitaler Rucksack» sichtbar")
                 pg.wait_for_timeout(800); pg.screenshot(path=os.path.join(bilder, f"seite_{name}.png"), full_page=True)
-                ok(pg.evaluate("() => [...document.querySelectorAll('#vk details')].every(d => !d.open)"), f"{name}: mit Kanal sind alle Klappbereiche zu")
-                tap("#vk-paste summary"); pg.fill("#vk-in", kurzbefehl(47.35, 8.16)); tap("#vk-go")
+                ok(pg.evaluate("() => [...document.querySelectorAll('#vk details')].every(d => d.open === (d.id === 'vk-msg'))"), f"{name}: mit Kanal sind nur die Nachrichten offen")
+                tap("#vk-paste > summary"); pg.fill("#vk-in", kurzbefehl(47.35, 8.16)); tap("#vk-go")
                 pg.wait_for_selector("#vk-map3 .maplibregl-marker", timeout=30000)
                 ok("47.3500, 8.1600" in pg.inner_text("#vk-out"), f"{name}: kopierte Nachricht gelesen, Punkt auf der Karte")
                 pg.fill("#vk-in", "nur Text"); tap("#vk-go")
                 ok("Nichts Verstecktes" in pg.inner_text("#vk-out") and pg.locator("#vk-map3").is_hidden(), f"{name}: Text ohne Verstecktes")
-                tap("#vk-paste summary"); tap("#vk-send summary")
+                tap("#vk-paste > summary"); tap("#vk-send > summary")
+                tap('#vk-mode [data-v="place"]')
                 tap("#vk-look"); ok("Wähle zuerst einen Ort" in pg.inner_text("#vk-smg"), f"{name}: ohne Ort keine Vorschau")
                 ok(pg.locator('#vk-how [data-v="me"]').count() == 1, f"{name}: «Mein Standort» im sicheren Kontext (localhost)")
                 if mob:
@@ -367,24 +450,24 @@ def teil_3(datei, bilder):
                 pg.fill("#vk-txt", "Heute wird es schön"); ok(pg.locator("#vk-pre").is_hidden(), f"{name}: geänderter Text schliesst die Vorschau")
                 tap("#vk-look"); pg.wait_for_selector("#vk-yes"); tap("#vk-yes")
                 pg.wait_for_function("() => document.getElementById('vk-smg').textContent.includes('Gesendet')", timeout=15000)
-                pg.wait_for_function("() => document.querySelectorAll('.vk-m').length === 5", timeout=15000)
+                pg.wait_for_function("() => document.querySelectorAll('.vk-m').length === 4 && document.querySelector('.vk-m').textContent.includes('Heute')", timeout=15000)
                 s = gesendet(); t = (s[0][2] if weg == "direkt" else s[0]["text"]) if s else ""
                 ok(len(s) == 1 and re.sub("[\u200b\u200c]", "", t) == "Heute wird es schön" and len(re.findall("[\u200b\u200c]", t)) == 48 and ", ".join(ort) in pg.inner_text(".vk-m >> nth=0"),
                    f"{name}: genau einmal gesendet, in der Liste gleich wieder gelesen")
-                tap("#vk-set summary"); tap("#vk-del")
+                tap("#vk-set > summary"); tap("#vk-del")
                 ok(pg.evaluate("() => localStorage.getItem('versteck-kanal')") is None and pg.locator(".vk-m").count() == 0 and pg.input_value("#vk-a") == "", f"{name}: «In diesem Browser löschen» räumt alles weg")
                 ok(not st["err"] and not st["aussen"], f"{name}: keine Fehler, nichts nach aussen " + str(st["err"] + st["aussen"]))
                 ctx.close()
             for lang, wort in (("en", "Hidden in the channel"), ("fr", "Caché dans le canal"), ("it", "Nascosto nel canale"), ("rm", "Zuppà en il chanal")):
                 ctx, pg, st = seite(handy, True, "direkt", lang=lang, merk=eintrag)
                 pg.goto(base + "/tausch/versteck"); pg.wait_for_selector(".vk-m", timeout=20000)
-                for s in ("#vk-set", "#vk-paste", "#vk-send"):
-                    if not pg.evaluate("s => document.querySelector(s).open", s):
-                        pg.tap(s + " summary")
+                pg.evaluate("() => document.querySelectorAll('#vk details').forEach(d => { d.open = true; })")
+                pg.tap("#vk-kn"); pg.tap('#vk-mode [data-v="secret"]')
                 tx = pg.inner_text("main")
-                ok(wort in tx and "vk-note" not in tx and pg.evaluate(breit) and not st["err"] and not any(w in tx for w in (("Vorschau", "Geheime Zahl", "Secret number") if lang != "en" else ("Vorschau", "Geheime Zahl"))), f"{lang}: Texte da, 390 px passt")
+                ok(wort in tx and "vk-note" not in tx and "vk-g-" not in tx and pg.evaluate(breit) and not st["err"] and not any(w in tx for w in (("Vorschau", "Geheime Zahl", "Secret number") if lang != "en" else ("Vorschau", "Geheime Zahl"))), f"{lang}: Texte da, 390 px passt")
                 pg.screenshot(path=os.path.join(bilder, f"seite_{lang}.png"), full_page=True)
                 ctx.close()
+            teil_4(pg_neu=seite, base=base, st_m=M, bilder=bilder, breit=breit, handy=handy, ipad=ipad, eintrag=eintrag, req=req, br=br)
             br.close()
         spur = open(os.path.join(tmp, "log.txt"), encoding="utf-8", errors="replace").read()
         for w, _d, fs in os.walk(cfg):
@@ -399,6 +482,94 @@ def teil_3(datei, bilder):
         except subprocess.TimeoutExpired:
             p.kill()
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+GEHEIM_PW = "Erfunden-Langes-Passwort"
+
+
+def teil_4(pg_neu, base, st_m, bilder, breit, handy, ipad, eintrag, req, br):
+    print("4) Knöpfe, Antwort, geheimer Text, Lese-Seite", flush=True)
+    now = int(time.time())
+    hoch = "() => document.documentElement.scrollHeight / innerHeight"
+    for name, vp, mob, weg in (("390", handy, True, "direkt"), ("ipad", ipad, False, "pi")):
+        ctx, pg, st = pg_neu(vp, mob, weg, merk=eintrag)
+        tap = pg.tap if mob else pg.click
+        gesendet = lambda: [x[2] for x in st["direkt"] if x[0] == "POST"] + [d["text"] for d in st["pi"] if d["action"] == "send"]
+        abrufe = lambda: len([1 for x in st["direkt"] if x[0] == "GET"]) + len([1 for d in st["pi"] if d["action"] == "poll"])
+        pg.clock.install()
+        pg.goto(base + "/tausch/versteck"); pg.wait_for_selector(".vk-m", timeout=30000)
+        ok("Noch keine Knöpfe" in pg.inner_text("#vk-quick"), f"{name}: ohne Knöpfe ein Hinweis und Beispiele")
+        tap("#vk-ex"); ok(pg.locator(".vk-k").count() == 4 and not gesendet(), f"{name}: Beispiele eingefügt, nichts gesendet")
+        tap("#vk-edit > summary"); tap("#vk-kn")
+        pg.fill("#vk-ki", "📺"); pg.fill("#vk-kname", "<i>TV</i>"); pg.fill("#vk-ksz", "Zeit für einen Film"); pg.fill("#vk-kto", "Gast")
+        ok(pg.inner_text("#vk-kpre") == "Zeit für einen Film, Gast.", f"{name}: zeigt genau, was gesendet wird"); tap("#vk-kw")
+        pg.locator("#vk-edit").scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(bilder, f"knopf_{name}.png"))
+        tap("#vk-ks1"); ok(pg.locator(".vk-k").count() == 5 and "<i>TV</i>" in pg.inner_text(".vk-k >> nth=4") and "→ Gast" in pg.inner_text(".vk-k >> nth=4"), f"{name}: neuer Knopf, fremdes HTML bleibt Text")
+        tap("#vk-kl .vk-r >> nth=4 >> button >> nth=0"); ok("TV" in pg.inner_text(".vk-k >> nth=3"), f"{name}: sortiert")
+        tap("#vk-kl .vk-r >> nth=4 >> button >> nth=2"); ok(pg.locator(".vk-k").count() == 5, f"{name}: Löschen fragt einmal nach")
+        tap("#vk-kl .vk-r >> nth=4 >> button >> nth=2"); ok(pg.locator(".vk-k").count() == 4, f"{name}: gelöscht")
+        tap("#vk-io"); liste = pg.input_value("#vk-iot"); ok("Zeit für einen Film" in liste and KANAL not in liste and str(GA) not in liste, f"{name}: Liste als Text ohne Kanal und Zahlen")
+        pg.fill("#vk-iot", "[1"); tap("#vk-ioi"); ok("keine Knopf-Liste" in pg.inner_text("#vk-iom"), f"{name}: Unsinn abgelehnt")
+        zwei = json.loads(liste); zwei["a"] = {"105": "Bin unterwegs"}; pg.fill("#vk-iot", json.dumps(zwei)); tap("#vk-ioi"); tap("#vk-ioi")
+        ok("Gespeichert" in pg.inner_text("#vk-iom") or "gespeichert" in pg.inner_text("#vk-iom"), f"{name}: Liste übernommen"); tap("#vk-edit > summary")
+        ok(pg.evaluate("() => JSON.parse(localStorage.getItem('versteck-knoepfe')).a['105']") == "Bin unterwegs", f"{name}: Knöpfe und feste Texte im Browser gespeichert")
+        # one tap sends at once, a second one does nothing, then the answer
+        pg.evaluate("() => { const b = document.querySelector('.vk-k'); b.click(); b.click(); }")
+        pg.wait_for_function("() => document.getElementById('vk-ws').textContent.includes('warte auf Antwort')", timeout=15000)
+        ok(gesendet() == ["Wo bist du gerade?"] and pg.locator(".vk-k:disabled").count() == 4, f"{name}: ein Tipp sendet sofort, Doppel-Tipp genau einmal")
+        pg.clock.run_for(2500); ok(pg.locator(".vk-k:disabled").count() == 0, f"{name}: nach 2 Sekunden wieder frei")
+        t = int(time.time()) + 1
+        st["msg"] += [{"event": "message", "id": "r1", "time": t, "message": kurzbefehl(47.35, 8.16)}, {"event": "message", "id": "r2", "time": t, "message": zahl(64)}, {"event": "message", "id": "r3", "time": t + 1, "message": zahl(105)}, {"event": "message", "id": "r4", "time": t + 1, "message": zahl(250)}]
+        pg.clock.run_for(6000); pg.wait_for_function("() => document.querySelectorAll('.vk-new').length === 4", timeout=15000)
+        neu = pg.inner_text("#vk-list")
+        ok("🔋 64 %" in neu and "💬 Bin unterwegs" in neu and "unbekannt (250)" in neu and "47.3500, 8.1600" in neu and "Neue Antworten: 4" in pg.inner_text("#vk-ws"), f"{name}: Ort, Akku, fester Text und Unbekanntes hervorgehoben, wartet weiter")
+        ok("enthält" not in pg.inner_text("#vk-loop"), f"{name}: keine falsche Schleifen-Warnung")
+        pg.evaluate("() => scrollTo(0, 0)"); pg.wait_for_timeout(700); pg.screenshot(path=os.path.join(bilder, f"antwort_{name}.png"), full_page=True)
+        h = pg.evaluate(hoch); ok(h <= 3, f"{name}: Seite {h:.2f} Bildschirme lang (höchstens 3)")
+        pg.evaluate("() => { Object.defineProperty(document, 'hidden', {value: true, configurable: true}); }"); a0 = abrufe(); pg.clock.run_for(20000)
+        ok(abrufe() == a0, f"{name}: unsichtbar kein Abruf")
+        pg.evaluate("() => { Object.defineProperty(document, 'hidden', {value: false, configurable: true}); }")
+        for _i in range(24):
+            pg.clock.run_for(5000); pg.wait_for_timeout(60)
+        a1 = abrufe(); ok(a0 < a1 <= a0 + 24 and "⏳" not in pg.inner_text("#vk-ws"), f"{name}: nach 2 Minuten fertig ({a1 - a0} Abrufe)")
+        pg.clock.run_for(60000); pg.wait_for_timeout(200); ok(abrufe() == a1, f"{name}: danach keine Dauerabfrage")
+        # loop
+        st["msg"].append({"event": "message", "id": "s1", "time": t + 5, "message": "Wo bist du gerade? Hier" + zahl(5)}); tap("#vk-re"); pg.wait_for_function("() => document.getElementById('vk-loop').textContent.includes('immer wieder')", timeout=15000)
+        ok("Wo bist du gerade?" in pg.inner_text("#vk-loop"), f"{name}: Schleifen-Warnung, wenn eine Antwort den Satz enthält")
+        # secret text
+        tap("#vk-send > summary"); tap('#vk-mode [data-v="secret"]'); pg.fill("#vk-txt", "Heute gibt es Suppe"); pg.fill("#vk-geh", "Schlüssel liegt unter dem Stein 🪨"); tap("#vk-look")
+        ok("Passwort" in pg.inner_text("#vk-smg"), f"{name}: ohne Passwort keine Vorschau")
+        ok("passt noch ca. 2" in pg.inner_text("#vk-left"), f"{name}: Zähler «{pg.inner_text('#vk-left')}»")
+        pg.fill("#vk-pw", GEHEIM_PW); tap("#vk-wt"); tap("#vk-look"); pg.wait_for_selector("#vk-yes", timeout=20000)
+        pg.locator("#vk-pre").scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(bilder, f"geheim_senden_{name}.png"), full_page=True)
+        h = pg.evaluate(hoch); ok(h <= 3 and pg.locator("#vk-list").is_hidden(), f"{name}: auch beim Schreiben {h:.2f} Bildschirme (Nachrichten zugeklappt)")
+        n0 = len(gesendet()); tap("#vk-yes"); pg.wait_for_function("() => document.getElementById('vk-smg').textContent.includes('Gesendet')", timeout=15000)
+        g = gesendet()[-1]; ok(len(gesendet()) == n0 + 1 and re.sub("[\u200b\u200c\u2060\u2063]", "", g) == "Heute gibt es Suppe" and "Stein" not in g and len(g.encode()) <= 3800, f"{name}: geheimer Text gesendet, sichtbar nur der Satz")
+        ok(pg.evaluate("() => localStorage.getItem('versteck-passwort')") is None and pg.locator("#vk-w").is_hidden(), f"{name}: Passwort ohne Häkchen nicht gespeichert, ohne Häkchen nicht gewartet")
+        ok(pg.locator("#vk-list").is_visible(), f"{name}: nach dem Senden sind die Nachrichten offen")
+        tap("#vk-guide > summary"); tap("#vk-gl details >> nth=1 >> summary"); pg.wait_for_timeout(300); h = pg.evaluate(hoch); pg.evaluate("() => scrollTo(0, 0)"); pg.screenshot(path=os.path.join(bilder, f"anleitung_{name}.png"), full_page=True)
+        ok(h <= 3 and pg.locator("#vk details[open]").count() == 2, f"{name}: Anleitung {h:.2f} Bildschirme, nur ein Bereich offen")
+        tap("#vk-paste > summary"); pg.fill("#vk-in", g); tap("#vk-go"); tap("#vk-out button"); pg.wait_for_function("() => document.getElementById('vk-out').textContent.includes('unter dem Stein')", timeout=20000)
+        ok(not any(GEHEIM_PW in json.dumps(d) or "Stein" in json.dumps(d, ensure_ascii=False) for d in st["pi"]) and not any(GEHEIM_PW in x for x in st["ui"]), f"{name}: Passwort und geheimer Text gehen nie an MoveEye")
+        ok(pg.evaluate(breit) and not st["err"] and not st["aussen"], f"{name}: passt, keine Fehler " + str(st["err"] + st["aussen"]))
+        ctx.close()
+        # the reading page, without WebCrypto (http in the home network)
+        ctx, pg, st = pg_neu(vp, mob, weg); tap = pg.tap if mob else pg.click
+        pg.add_init_script("Object.defineProperty(Crypto.prototype, 'subtle', {get: () => undefined});")
+        pg.goto(base + "/tausch"); pg.wait_for_selector("#tz-geheim", timeout=20000); tap("#tz-geheim"); pg.wait_for_selector(".fx-win iframe[src*='/tausch/geheim']", timeout=15000)
+        fr = pg.frame_locator(".fx-win iframe"); fr.locator("#vg-go").wait_for(timeout=20000); pg.wait_for_timeout(700)
+        lies = lambda tx, pw: (fr.locator("#vg-in").fill(tx), fr.locator("#vg-pw").fill(pw), fr.locator("#vg-go").click(), fr.locator("#vg-go:enabled").wait_for(timeout=30000), pg.wait_for_timeout(150), fr.locator("#vg-out").inner_text())[-1]
+        ok(pg.locator(".fx-bar:visible").count() == 1, f"{name}: Lese-Seite in der gemeinsamen Hülle mit ×")
+        ok("Kein geheimer Text" in lies(kurzbefehl(*SEON), "x") and "47." not in fr.locator("main").inner_text(), f"{name}: ein Ort wird dort nicht angezeigt, auch nicht erwähnt")
+        ok("unvollständig" in lies(g[:-60], GEHEIM_PW) and "Falsches Passwort" in lies(g, "falsch"), f"{name}: abgeschnitten / falsches Passwort")
+        ok("🔓 Schlüssel liegt unter dem Stein 🪨" == lies(g, GEHEIM_PW), f"{name}: Lese-Seite liest ihn, auch ohne WebCrypto (http)")
+        pg.screenshot(path=os.path.join(bilder, f"lesen_{name}.png"))
+        ok(not st["pi"] and not st["direkt"] and not st["err"] and not st["aussen"] and not any(GEHEIM_PW in x for x in st["ui"] + st["urls"]), f"{name}: Lese-Seite fragt niemanden " + str(st["err"]))
+        ctx.close()
+
+
+def zahl(n, vor="Alles in Ord", nach="nung hier"):
+    return vor + "".join(format(int(c), "04b") for c in "%03d" % n).replace("0", "\u200b").replace("1", "\u200c") + nach
 
 
 def main():
@@ -416,6 +587,7 @@ def main():
     exec(compile(open(datei, encoding="utf-8").read(), datei, "exec"), ns)
     ns["DATA_DIR"] = home
     teil_1(ns)
+    teil_1b(ns)
     teil_2(datei, ns, home)
     if not a.ohne_browser:
         teil_3(datei, a.bilder or tempfile.mkdtemp(prefix="versteck_bilder_"))

@@ -367,6 +367,7 @@ FACTORY_KEEP = {
     "wifi_count", "wifi_guard", "wifi_guard_thr", "wifi_presence", "wifi_repeater", "wifi_swap",
     # remote access (Tailscale / tunnel / address of the page)
     "web_port", "https_extra", "public_url", "tunnel_on", "tunnel_code", "tunnel_prev_url",
+    "tunnel_code2", "tunnel_line", "tunnel_name1", "tunnel_name2",
     # the ntfy push channel
     "notify_type", "notify_url", "notify_on",
     # the own AI model and its learning (the AI helper PC belongs to it)

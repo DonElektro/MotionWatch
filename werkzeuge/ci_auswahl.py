@@ -1191,8 +1191,8 @@ def selbsttest():
         if sorted(flach) != sorted(gs) or any(len({g in SPIELE for g in j.split(",")}) > 1 for j in wj) or \
                 any(j.split(",")[0] in SPIELE and not j.startswith("spiele") for j in wj):
             f.append("Web-Jobs %s: %s" % (gs, wj))
-    if not (6 <= len(web_jobs(WEB + SPIELE, None)) <= 14):
-        f.append("Web-Jobs für alles: %d (erwartet 6-14)" % len(web_jobs(WEB + SPIELE, None)))
+    if not (6 <= len(web_jobs(WEB + SPIELE, None)) <= 15):
+        f.append("Web-Jobs für alles: %d (erwartet 6-15)" % len(web_jobs(WEB + SPIELE, None)))
     if spuren_s([5, 4, 3, 3], 2) != 8 or spuren_s([], 3) != 0:
         f.append("spuren_s falsch")
     if wanduhr([(0, 10)] * 21, 20, 0) != 20 or wanduhr([(0, 5), (1, 3)], 20, 0) != 5 or wanduhr([(0, 5)], 20, 0.5) != 5.5:

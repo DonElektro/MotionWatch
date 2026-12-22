@@ -1,10 +1,11 @@
 #@ MoveEye – Teil 180: Tierarten, Alarm-Rückblick, KI-Rechenhilfe, KI-Prüfung, Tunnel, AIDetector. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: AIDetector (detect), species_for(), tunnel_start(), helper_server_start()
+#@ Einstieg: AIDetector (detect), species_for(), tunnel_start(), TUNS / tunnel_line() (zwei Linien), sim_switch() (einzige Stelle, die den Simulator
+#@   wechselt), sim_key(), helper_server_start()
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: kopf_selftest
-#@ Entscheide: –
+#@ Tests: kopf_selftest, werkzeuge/sim_linien_test.py
+#@ Entscheide: zwei Simulator-Linien mit eigenem Code, nur eine benutzt, MoveEye wechselt nie von selbst (Besitzer 22.12.2026)
 # ----------------------------------------------------------------------------
 # Animal species: a second AI model (image classifier, ONNX) looks at the animals the first AI finds (COCO only knows
 #   "dog", "cat", "bear" ... - a fox is often a "dog"). Files: <data>/models/species/<name>.onnx and <name>.txt with one
@@ -320,13 +321,12 @@ def helper_tick():
     """every 10 s: find the helper through the simulator, check it (hello) - from the health thread"""
     if DEMO["on"]:
         return
-    prev_ = TUN.get("prev_url") or CFG.get("tunnel_prev_url") or ""
-    if (CFG["sim_url"].startswith("http://127.0.0.1:18765") and prev_ and time.time() - (TUN["last"] or START) > 180):
-        CFG["sim_url"] = prev_; TUN["prev_url"] = ""; CFG["tunnel_prev_url"] = ""; save_settings()   # 2.95.55: also after a restart      # 2.95.54: the tunnel is gone - the old address again
-        log_event("sys", "Tunnel of the simulator gone for 3 minutes - back to the normal address")
-    sim_pick_active()                              # 5.13.0 (639zzzzzzzzzzzzzh): a choice by hand ends after 3 min gone (log)
-    sim_pick_route()                               # 5.18.0 (639zzzzzzzzzzzzzh): chosen by hand - the way (direct / tunnel) by itself
+    # zwei Linien (22.12.2026): the simulator gone - no way back to another address by itself any more, only reported (sim_gone_tick)
+    for L_ in TUNS.values():
+        _tun_sweep(L_)
+    sim_pick_route()                               # 5.18.0 (639zzzzzzzzzzzzzh): the way (direct / tunnel) of the same simulator by itself
     _tun_reclaim()
+    sim_gone_tick()                                # 639zzzzzzzzzzzzzh: the simulator in use does not answer -> log + strip on the page
     if CFG.get("sim_on") and not CFG.get("helper_url"):
         hi = None
         if not HELPER["ok"] or time.time() - HELPER.get("info_t", 0) > 60:
@@ -509,49 +509,150 @@ def dset_state():
 
 # ---- Tunnel (2.95.54): a simulator behind a firewall that lets nothing in (a PC / virtual machine without admin rights)
 # connects OUT to the Pi (port 8766) and keeps a few connections open. MoveEye then talks to it through them as if it
-# ran here: 127.0.0.1:18765 = the simulator, 127.0.0.1:15057 = the AI helper on that PC. Paired with a 6-digit code. ----
+# ran here: 127.0.0.1:18765 = the simulator, 127.0.0.1:15057 = the AI helper on that PC. Paired with a 6-digit code.
+# Zwei Linien (Besitzer 22.12.2026: «… dass ich zwei Simulatoren verwenden kann also sprich auch zwei Codes generieren kann.
+# Verwenden werde ich immer nur eine Linie.»): the code decides the line (1 = the code of before, 2 = a second one). Every line has its
+# own pool, state and window rule; the local doors hand out only connections of the line in use (CFG «tunnel_line»), and only
+# while MoveEye uses the tunnel at all. sim_switch() is the one place that changes the simulator: under the lock, then every running
+# connection to the old one is cut - never two simulators at the same time. Port and protocol are the same (old simulators work). ----
 import socket as _socket
 TUN_PORT = 8766
 TUN_LOCAL = {18765: 8765, 15057: 5057}
-TUN = {"pool": deque(), "lock": threading.Lock(), "last": 0.0, "peer": "", "srv": False, "open": 0, "prev_url": "", "bytes": 0,
-       "listen": "", "try": None}
+TUN_URL = "http://127.0.0.1:18765"
+TUN_ALIVE = 60.0                  # s: the simulator renews its idle lines after 40-55 s - without a new one for longer it is gone
 
 
-def tunnel_code():
-    if not CFG.get("tunnel_code"):
-        CFG["tunnel_code"] = "%06d" % secrets.randbelow(1000000); save_settings()
-    return CFG["tunnel_code"]
+def _tun_new(n):
+    return {"line": n, "pool": deque(), "last": 0.0, "conn_t": 0.0, "peer": "", "open": 0, "bytes": 0, "pipes": set(), "inst": "", "gen": 0,
+            "id": {}}
 
 
-def tunnel_active():
-    return time.time() - TUN["last"] < 45 and len(TUN["pool"]) + TUN["open"] > 0
+# TUN = line 1 and what both share (lock, listener, last try); TUNS[2] = line 2
+TUN = dict(_tun_new(1), lock=threading.RLock(), srv=False, prev_url="", listen="", **{"try": None})
+TUNS = {1: TUN, 2: _tun_new(2)}
+SIMSW = {"key": None}             # the simulator of the last switch / message (sim_key), see sim_key_watch
+_TUN_WRONG = threading.Lock()     # wrong codes are answered one after the other (guessing gets slow, the right code does not wait)
+_TUN_HELLO = threading.BoundedSemaphore(64)
 
 
-def _tun_pipe(a, b):
+def _tun_key(line):
+    return "tunnel_code2" if line == 2 else "tunnel_code"
+
+
+def tunnel_code(line=1):
+    """the code of a line (made by itself, 6 digits); the two are never the same"""
+    k, o = _tun_key(line), _tun_key(3 - line)
+    if not CFG.get(k) or (line == 2 and CFG.get(k) == CFG.get(o)):
+        while True:
+            c = "%06d" % secrets.randbelow(1000000)
+            if c != CFG.get(o):
+                break
+        CFG[k] = c; save_settings()
+    return CFG[k]
+
+
+def tunnel_new_code(line=1):
+    """a new code for one line: whoever is connected with the old one is out"""
+    CFG[_tun_key(line)] = ""
+    tunnel_code(line)
+    _tun_drop(TUNS[line])
+
+
+def tunnel_line():
+    """the line MoveEye uses when it uses the tunnel (1 or 2)"""
+    return 2 if CFG.get("tunnel_line") == 2 else 1
+
+
+def tunnel_active(line=None):
+    """is a simulator connected on this line (default: the line in use)?"""
+    L = TUNS[line or tunnel_line()]
+    d_ = time.time() - L["last"]                      # < 3 s: all lines may be busy / renewed for a moment
+    return d_ < 3.0 or (d_ < TUN_ALIVE and len(L["pool"]) + L["open"] > 0)
+
+
+def sim_key():
+    """which simulator MoveEye uses: (address, line)"""
+    u = sim_base()
+    return (u, tunnel_line() if u == TUN_URL else 0)
+
+
+def _sim_token():
+    """sim_key + who is on the line right now (another simulator came onto the line in use, e.g. the codes were changed over)"""
+    k = sim_key()
+    return k + (TUNS[k[1]]["gen"] if k[1] else 0,)
+
+
+def _tun_shut(socks):
+    for z in socks:
+        try:
+            z.shutdown(_socket.SHUT_RDWR)
+        except OSError:
+            pass
+
+
+def _sim_forget():
+    """another simulator from now on: nothing of the old one counts any more"""
+    SIM.update(t=0.0, ok=False, since=0.0, rtt=0.0, msg="connecting …" if CFG.get("sim_on") else "off", info=None, info_tok=None, seen_event=0, cmd_seen=0, pid_seen=None)
+    if HELPER.get("src") != "manual":
+        HELPER.update(auto_url="", auto_code="", ok=False, res=None, info_t=0.0, next_try=0.0)
+    SIMFOUND.pop("127.0.0.1:18765", None)
+
+
+def sim_switch(url, line=None):
+    """the ONE place that changes the simulator in use (address + line). The doors look at both under the same lock, so after this no
+    connection to the old simulator can start; the running ones (picture, commands, AI helper) are cut."""
+    with TUN["lock"]:
+        old = sim_key()
+        CFG["sim_url"] = url
+        if line in TUNS:
+            CFG["tunnel_line"] = line
+        new = sim_key(); SIMSW["key"] = _sim_token()
+        cut = [z for n, L in TUNS.items() if n != new[1] for z in L["pipes"]] if new != old else []
+    _tun_shut(cut)
+    if new != old:
+        _sim_forget()
+    return new != old
+
+
+def sim_key_watch():
+    """before every message to the simulator (350): was the address changed elsewhere (address field, Simulator intern), or is another
+    simulator on the line now? Cut and forget as in sim_switch. The answer (_sim_token) tells 350 whether a reply still counts."""
+    k = _sim_token()
+    if SIMSW["key"] is None:
+        SIMSW["key"] = k
+    elif SIMSW["key"] != k:
+        with TUN["lock"]:
+            SIMSW["key"] = k
+            cut = [z for n, L in TUNS.items() if n != k[1] for z in L["pipes"]]
+        _tun_shut(cut); _sim_forget()
+    return k
+
+
+def _tun_pipe(a, b, L=None):
+    L = L or TUN
+
     def one(x, y):
         try:
             while True:
                 d_ = x.recv(65536)
                 if not d_:
                     break
-                y.sendall(d_); TUN["bytes"] += len(d_)
+                y.sendall(d_); L["bytes"] += len(d_)
         except OSError:
             pass
         finally:
-            for z in (x, y):
-                try:
-                    z.shutdown(_socket.SHUT_RDWR)
-                except OSError:
-                    pass
-    TUN["open"] += 1
-    TUN.setdefault("pipes", set()).add(b)                # 2.98.26: the simulator side, to close it when a newer simulator comes
+            _tun_shut((x, y))
+    with TUN["lock"]:
+        L["open"] += 1
+        L["pipes"].add(b)                                # 2.98.26: the simulator side, to close it when a newer simulator comes
     t1 = threading.Thread(target=one, args=(a, b), daemon=True); t2 = threading.Thread(target=one, args=(b, a), daemon=True)
     t1.start(); t2.start()
 
     def done():
         t1.join(); t2.join()
-        TUN["open"] -= 1
-        TUN.get("pipes", set()).discard(b)
+        with TUN["lock"]:
+            L["open"] -= 1
+            L["pipes"].discard(b)
         for z in (a, b):
             try:
                 z.close()
@@ -563,75 +664,159 @@ def _tun_pipe(a, b):
 TUN_MAX_AGE = 100.0               # 2.95.101: an idle connection older than this is dead (a router forgot it); the simulator renews its own
 
 
-def _tun_take():
-    """an idle connection of the simulator (dead ones are dropped). 2.95.101: the newest first - the old ones are the ones a
-    router may have forgotten, and the simulator (3D-3.75) renews them after 40-55 s anyway"""
+def _tun_dead(c):
+    """an idle connection the simulator has closed"""
     import select
+    try:
+        r, _w, _x = select.select([c], [], [], 0)
+        return bool(r and not c.recv(1, _socket.MSG_PEEK))
+    except (OSError, ValueError):
+        return True
+
+
+def _tun_sweep(L):
+    """closed / too old idle connections of a line go (the line not in use gets no requests that would notice it)"""
+    with TUN["lock"]:
+        bad = [x for x in L["pool"] if time.time() - x[1] > TUN_MAX_AGE or _tun_dead(x[0])]
+        for x in bad:
+            L["pool"].remove(x)
+    for c, _b in bad:
+        try:
+            c.close()
+        except OSError:
+            pass
+    return len(L["pool"])
+
+
+def _tun_take(line=None):
+    """an idle connection of the simulator (dead ones are dropped). 2.95.101: the newest first - the old ones are the ones a
+    router may have forgotten, and the simulator (3D-3.75) renews them after 40-55 s anyway. line None = a door: only the line in use
+    (looked up again on every try, under the lock of sim_switch), and the connection counts as running at once."""
     t0 = time.time()
     while time.time() - t0 < 4.0:
         with TUN["lock"]:
-            ct = TUN["pool"].pop() if TUN["pool"] else None
+            if line is None and sim_base() != TUN_URL:
+                return None                              # MoveEye does not use the tunnel now: the doors are shut
+            L = TUNS[line or tunnel_line()]
+            ct = L["pool"].pop() if L["pool"] else None
+            if ct is not None:
+                L["pipes"].add(ct[0])
         if ct is None:
             time.sleep(0.1); continue
         c, born = ct
-        if time.time() - born > TUN_MAX_AGE:
+        if time.time() - born > TUN_MAX_AGE or _tun_dead(c):
+            with TUN["lock"]:
+                L["pipes"].discard(c)
             try:
                 c.close()
             except OSError:
                 pass
             continue
-        try:
-            r, _w, _x = select.select([c], [], [], 0)
-            if r and not c.recv(1, _socket.MSG_PEEK):
-                c.close(); continue                      # closed by the simulator
-        except OSError:
-            continue
-        return c
+        return c, L
     return None
 
 
-def _tun_instance_ok(inst, peer):
-    """2.98.26 (Besitzer: «das Bild springt zwischen zwei Ansichten»): two simulator windows were open (an old one after an update,
+def tunnel_info(line, timeout=3.0):
+    """/info of the simulator on a line, past the doors - also of the one MoveEye does not use (only this one question: who are you?)"""
+    if not tunnel_active(line):
+        return None
+    got = _tun_take(line)
+    if not got:
+        return None
+    c, L = got
+    try:
+        c.settimeout(timeout)
+        c.sendall(b"GO 8765\nGET /info HTTP/1.0\r\nHost: 127.0.0.1\r\nUser-Agent: MotionWatch\r\nConnection: close\r\n\r\n")
+        end = time.time() + timeout
+        data = b""
+        while len(data) < 262144 and time.time() < end:
+            head, sep, body_ = data.partition(b"\r\n\r\n")
+            m = re.search(rb"(?i)content-length:\s*(\d+)", head) if sep else None
+            if m and len(body_) >= int(m.group(1)):
+                break
+            d_ = c.recv(65536)
+            if not d_:
+                break
+            data += d_
+        d = json.loads(data.partition(b"\r\n\r\n")[2])
+        return d if isinstance(d, dict) and "cameras" in d else None
+    except (OSError, ValueError):
+        return None
+    finally:
+        with TUN["lock"]:
+            L["pipes"].discard(c)
+        try:
+            c.close()
+        except OSError:
+            pass
+
+
+def _tun_inst_t(inst):
+    try:
+        return int(str(inst).split("-")[0])
+    except ValueError:
+        return None
+
+
+def _tun_admit(L, inst, peer):
+    """may this simulator use the line? -> (answer, log line, sockets to cut). Called under the lock (so no log_event in here).
+    2.98.26 (Besitzer: «das Bild springt zwischen zwei Ansichten»): two simulator windows were open (an old one after an update,
     or started twice) and both sent their lines - MoveEye took lines of both, so the picture jumped between the two. Each
-    simulator (3D-4.8) names itself «start time-process»: the newest one wins, the lines of the older one are refused."""
-    try:
-        t_new = int(str(inst).split("-")[0])
-    except ValueError:
-        return True
-    cur = TUN.get("inst") or ""
-    if inst == cur:
-        return True
-    try:
-        t_cur = int(cur.split("-")[0]) if cur else 0
-    except ValueError:
-        t_cur = 0
-    if t_new >= t_cur:
-        if cur:
-            TUN["dupe"] = {"t": time.time(), "peer": peer}
-            log_event("sys", f"Tunnel: a newer simulator window connected ({peer}) - the lines of the older one are closed. "
-                             "Two simulators were open: close the old window.")
-            TUN["inst"] = inst
-            tunnel_flush()
-            for z in list(TUN.get("pipes", ())):        # running streams of the old window: closed, they reconnect to the new one
-                try:
-                    z.shutdown(_socket.SHUT_RDWR)
-                except OSError:
-                    pass
-        TUN["inst"] = inst
-        return True
-    TUN["dupe"] = {"t": time.time(), "peer": peer}
-    if time.time() - TUN.get("dupe_log", 0.0) > 600:
-        TUN["dupe_log"] = time.time()
-        log_event("sys", f"Tunnel: a second, older simulator window ({peer}) is refused - please close it")
-    return False
+    simulator (3D-4.8) names itself «start time-process»: on the same PC the newest one wins, the older one is refused.
+    Zwei Linien (22.12.2026), per line: ANOTHER PC with the same code does not push out the connected one (MoveEye never changes
+    the simulator by itself) - it belongs on the other line. Nobody connected any more: the line is free, also for an older window."""
+    now = time.time(); cur = L["inst"]
+    if inst and inst == cur:
+        return "OK", "", []
+    held = now - L["conn_t"] < TUN_ALIVE and (_tun_sweep(L) > 0 or L["open"] > 0)
+    if held and L["peer"] and peer != L["peer"]:
+        L["dupe"] = {"t": now, "peer": peer, "kind": "busy"}
+        if now - L.get("dupe_log", 0.0) > 600:
+            L["dupe_log"] = now
+            return "NO BUSY", f"Tunnel line {L['line']}: {peer} uses the code of a line that is taken ({L['peer']}) - it needs the code of the other line", []
+        return "NO BUSY", "", []
+    t_new, t_cur = _tun_inst_t(inst), _tun_inst_t(cur)
+    if held and cur and t_new is not None and t_cur is not None:
+        L["dupe"] = {"t": now, "peer": peer, "kind": "window"}
+        if t_new < t_cur:
+            if now - L.get("dupe_log", 0.0) > 600:
+                L["dupe_log"] = now
+                return "NO OLD", f"Tunnel: a second, older simulator window ({peer}) is refused - please close it", []
+            return "NO OLD", "", []
+        cut = _tun_reset(L)
+        L["inst"] = inst
+        return "OK", (f"Tunnel: a newer simulator window connected ({peer}) - the lines of the older one are closed. "
+                      "Two simulators were open: close the old window."), cut
+    cut = [] if held else _tun_reset(L)
+    if inst:
+        for M in TUNS.values():                          # the same simulator came over from the other line (its code was changed)
+            if M is not L and M["inst"] == inst:
+                cut += _tun_reset(M)
+        L["inst"] = inst
+    return "OK", "", cut
+
+
+def _tun_reset(L):
+    """under the lock: forget everything of a line; returns its sockets (the caller cuts them)"""
+    cut = [c for c, _b in L["pool"]] + list(L["pipes"])
+    L["pool"].clear()
+    L["gen"] += 1; L["inst"] = ""; L["id"] = {}; L["last"] = L["conn_t"] = 0.0
+    return cut
+
+
+def _tun_drop(L):
+    with TUN["lock"]:
+        cut = _tun_reset(L)
+    _tun_shut(cut)
 
 
 def tunnel_flush():
     """2.98.11: close every idle line of the tunnel. After an update of the simulator on Windows the old lines may stay
     open (the new process inherits them) but nobody answers on them any more: MoveEye waited on them until they were
-    100 s old. The simulator opens fresh ones at once."""
+    100 s old. The simulator opens fresh ones at once. (Only the line in use.)"""
+    L = TUNS[tunnel_line()]
     with TUN["lock"]:
-        old = list(TUN["pool"]); TUN["pool"].clear()
+        old = list(L["pool"]); L["pool"].clear()
     for c, _b in old:
         try:
             c.close()
@@ -641,58 +826,91 @@ def tunnel_flush():
         log_event("sys", f"Tunnel: {len(old)} old lines closed - the simulator opens new ones")
 
 
+def _tun_hello(c, peer):
+    """the first line of a simulator: «MWTUN1 <code> [<instance>]» -> its line (own thread: a slow one does not hold up the other)"""
+    try:
+        c.settimeout(6.0)
+        line = b""; end = time.time() + 8.0
+        while not line.endswith(b"\n") and len(line) < 100 and time.time() < end:
+            ch = c.recv(1)
+            if not ch:
+                break
+            line += ch
+        parts = line.decode("ascii", "replace").split()
+        if not parts or parts[0] != "MWTUN1":            # 2.95.66: only a simulator counts (not the own simulator search)
+            c.sendall(b"NO\n"); c.close(); return
+        n = 0
+        if CFG.get("tunnel_on") and len(parts) in (2, 3):
+            for k in TUNS:                               # always both (no hint by the time it takes)
+                n = k if secrets.compare_digest(parts[1].encode(), tunnel_code(k).encode()) else n
+        if not n:
+            TUN["try"] = {"peer": peer, "t": time.time(), "ok": False, "line": 0}     # 2.95.60: shown on the page (wrong code?)
+            with _TUN_WRONG:
+                time.sleep(0.1)
+            c.sendall(b"NO\n"); c.close(); return
+        L = TUNS[n]
+        with TUN["lock"]:
+            ans, note, cut = _tun_admit(L, parts[2] if len(parts) == 3 else "", peer)
+            gen = L["gen"]
+        _tun_shut(cut)
+        if note:
+            log_event("sys", note)
+        if ans != "OK":
+            c.sendall(ans.encode() + b"\n"); c.close(); return    # 5.19.0: says why (older simulators show «Code falsch» for «NO BUSY»)
+        TUN["try"] = {"peer": peer, "t": time.time(), "ok": True, "line": n}
+        c.sendall(b"OK\n"); c.settimeout(None)
+        c.setsockopt(_socket.SOL_SOCKET, _socket.SO_KEEPALIVE, 1)
+        drop = []
+        with TUN["lock"]:
+            if L["gen"] != gen or not CFG.get("tunnel_on"):       # a new code / newer window / switched off in between
+                c.close(); return
+            was = tunnel_active(n)
+            if L["peer"] != peer:
+                L["id"] = {}
+            L["pool"].append((c, time.time()))
+            L["last"] = L["conn_t"] = time.time(); L["peer"] = peer
+            while len(L["pool"]) > 12 or (L["pool"] and time.time() - L["pool"][0][1] > TUN_MAX_AGE):
+                drop.append(L["pool"].popleft()[0])
+        for z in drop:
+            z.close()
+        if not was:
+            log_event("sys", f"Simulator connected through the tunnel from {peer} (line {n})")
+            sim_line_up(n)                               # 639zzzzzzzzzzzzzh: nothing chosen or in use yet -> this one; else only ready
+    except OSError:
+        try:
+            c.close()
+        except OSError:
+            pass
+
+
 def tunnel_start():
     """the listener for the simulator (whole network) and the two local doors (only this Pi)"""
     if TUN["srv"] or DEMO["on"]:
         return
     TUN["srv"] = True
-    tunnel_code()
+    for n in TUNS:
+        tunnel_code(n)
 
     def accept_sim():
         srv = _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM); srv.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 1)
         try:
-            srv.bind(("0.0.0.0", TUN_PORT)); srv.listen(32); TUN["listen"] = "ok"
+            srv.bind(("0.0.0.0", TUN_PORT)); srv.listen(64); TUN["listen"] = "ok"
         except OSError as e:
             TUN["listen"] = str(e)[:80]
             log_event("sys", f"Tunnel for the simulator could not start (port {TUN_PORT}): {e}"); return
-        while True:
-            c, addr = srv.accept()
+
+        def one(c, peer):
             try:
-                c.settimeout(6.0)
-                line = b""
-                while not line.endswith(b"\n") and len(line) < 100:
-                    ch = c.recv(1)
-                    if not ch:
-                        break
-                    line += ch
-                parts = line.decode("ascii", "replace").split()
-                good = bool(CFG.get("tunnel_on")) and len(parts) in (2, 3) and parts[0] == "MWTUN1" and secrets.compare_digest(parts[1], tunnel_code())
-                if good and len(parts) == 3 and not _tun_instance_ok(parts[2], addr[0]):
-                    c.sendall(b"NO OLD\n"); c.close(); continue    # 2.98.26: an older simulator window (two are open) is refused; 5.19.0: says why
-                if parts and parts[0] == "MWTUN1":           # 2.95.66: only a simulator counts (not the own simulator search)
-                    TUN["try"] = {"peer": addr[0], "t": time.time(), "ok": good}     # 2.95.60: shown on the page (wrong code?)
-                if not good:
-                    c.sendall(b"NO\n"); c.close(); continue
-                c.sendall(b"OK\n"); c.settimeout(None)
-                c.setsockopt(_socket.SOL_SOCKET, _socket.SO_KEEPALIVE, 1)
-                with TUN["lock"]:
-                    TUN["pool"].append((c, time.time()))
-                    while len(TUN["pool"]) > 12 or (TUN["pool"] and time.time() - TUN["pool"][0][1] > TUN_MAX_AGE):
-                        try:
-                            TUN["pool"].popleft()[0].close()
-                        except OSError:
-                            pass
-                was = tunnel_active()
-                TUN["last"] = time.time(); TUN["peer"] = addr[0]
-                if not was:
-                    log_event("sys", f"Simulator connected through the tunnel from {addr[0]}")
-                    if not CFG["sim_url"].startswith("http://127.0.0.1:18765") and not sim_pick_active():   # 5.13.0: chosen by hand stays
-                        TUN["prev_url"] = CFG["tunnel_prev_url"] = CFG["sim_url"]; CFG["sim_url"] = "http://127.0.0.1:18765"; save_settings()
+                _tun_hello(c, peer)
+            finally:
+                _TUN_HELLO.release()
+        while True:
+            try:
+                c, addr = srv.accept()
             except OSError:
-                try:
-                    c.close()
-                except OSError:
-                    pass
+                time.sleep(0.2); continue
+            _TUN_HELLO.acquire()
+            threading.Thread(target=one, args=(c, addr[0]), daemon=True, name="tunhello").start()
 
     def door(lport, rport):
         srv = _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM); srv.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 1)
@@ -704,15 +922,18 @@ def tunnel_start():
         while True:
             cl, _a = srv.accept()
             def handle(cl=cl):
-                c = _tun_take()
-                if c is None:
+                got = _tun_take()
+                if got is None:
                     cl.close(); return
+                c, L = got
                 try:
                     c.sendall(f"GO {rport}\n".encode())
                 except OSError:
+                    with TUN["lock"]:
+                        L["pipes"].discard(c)
                     cl.close(); c.close(); return
-                TUN["last"] = time.time()
-                _tun_pipe(cl, c)
+                L["last"] = time.time()
+                _tun_pipe(cl, c, L)
             threading.Thread(target=handle, daemon=True).start()
     threading.Thread(target=accept_sim, daemon=True, name="tunnel").start()
     for lp, rp in TUN_LOCAL.items():
@@ -723,33 +944,36 @@ _TUN_RECLAIM = {"t": 0.0}
 
 
 def _tun_reclaim():
-    """2.95.68: the tunnel runs, but the address was set to the direct one again (automatic search, card tapped) and that one
-    does not answer (firewall) - back to the tunnel, otherwise the picture stays black for good"""
-    if not tunnel_active() or CFG["sim_url"].startswith("http://127.0.0.1:18765"):
+    """2.95.68: the address does not answer (firewall), but a simulator is connected at the tunnel - take it, otherwise the picture stays
+    black for good. Zwei Linien (22.12.2026): only while no simulator is chosen or in use yet (sim_chosen, 639zzzzzzzzzzzzzh)"""
+    n = next((k for k in TUNS if tunnel_active(k)), 0)
+    if not n or sim_chosen() or (SIM["ok"] and time.time() - SIM["t"] < 5):
         _TUN_RECLAIM["t"] = 0.0; return
-    if sim_pick_active():
-        _TUN_RECLAIM["t"] = 0.0; return            # 5.13.0 (639zzzzzzzzzzzzzh): chosen by hand - stays until a new choice or 3 min gone
-    if SIM["ok"] and time.time() - SIM["t"] < 5:
-        _TUN_RECLAIM["t"] = 0.0; return            # the direct address works - leave it
     if not _TUN_RECLAIM["t"]:
         _TUN_RECLAIM["t"] = time.time(); return
     if time.time() - _TUN_RECLAIM["t"] < 8:
         return
     _TUN_RECLAIM["t"] = 0.0
-    TUN["prev_url"] = CFG["tunnel_prev_url"] = CFG["sim_url"]; CFG["sim_url"] = "http://127.0.0.1:18765"; save_settings()
-    log_event("sys", "Simulator does not answer directly, but the tunnel runs - back to the tunnel")
-    w = WATCH_REF.get("w")
-    if CFG.get("sim_on") and w is not None and str(CFG["source"]).startswith("sim:"):
-        w._open_gen += 1; w._start_opener(CFG["source"])
+    sim_line_up(n)
 
 
 def tunnel_state():
-    from urllib.parse import urlparse
-    return {"on": bool(CFG.get("tunnel_on")), "code": tunnel_code() if CFG.get("tunnel_on") else "", "port": TUN_PORT, "active": tunnel_active(),
-            "peer": TUN["peer"], "idle": len(TUN["pool"]), "open": TUN["open"], "mb": round(TUN["bytes"] / 1e6, 1),
-            "listen": TUN["listen"], "try": ({"peer": TUN["try"]["peer"], "ago": int(time.time() - TUN["try"]["t"]), "ok": TUN["try"]["ok"]} if TUN["try"] else None),
-            "sim_port": _tun_direct_port(),
-            "dupe": bool(TUN.get("dupe") and time.time() - TUN["dupe"]["t"] < 30), "dupe_peer": str((TUN.get("dupe") or {}).get("peer") or "")}
+    """for the pages (the codes only for the administrator: tunnel_hide_codes). Top level = as before: the line in use, code = line 1"""
+    now = time.time(); on = bool(CFG.get("tunnel_on")); L = TUNS[tunnel_line()]
+    du = max((x for x in (M.get("dupe") for M in TUNS.values()) if x), key=lambda x: x["t"], default=None)
+    dn = next((n for n, M in TUNS.items() if du is not None and M.get("dupe") is du), 0)
+    return {"on": on, "code": tunnel_code() if on else "", "port": TUN_PORT, "active": tunnel_active(),
+            "peer": L["peer"], "idle": len(L["pool"]), "open": L["open"], "mb": round(L["bytes"] / 1e6, 1),
+            "listen": TUN["listen"], "try": ({"peer": TUN["try"]["peer"], "ago": int(now - TUN["try"]["t"]), "ok": TUN["try"]["ok"],
+                                              "line": TUN["try"].get("line", 0)} if TUN["try"] else None),
+            "sim_port": _tun_direct_port(), "lines": sim_lines(on), "gone": sim_gone_info(),
+            "dupe": bool(du and now - du["t"] < 30), "dupe_peer": str((du or {}).get("peer") or ""), "dupe_kind": (du or {}).get("kind") or "window",
+            "dupe_line": dn}
+
+
+def tunnel_hide_codes(ts):
+    """tunnel_state for everybody who is not the administrator"""
+    return dict(ts, code="", lines=[dict(x, code="") for x in ts.get("lines") or []])
 
 
 def _tun_direct_port():
@@ -757,7 +981,7 @@ def _tun_direct_port():
     from urllib.parse import urlparse
     u = CFG.get("sim_url") or ""
     if u.startswith("http://127.0.0.1:18765"):
-        u = TUN.get("prev_url") or CFG.get("tunnel_prev_url") or ""
+        u = CFG.get("sim_pick_home") or TUN.get("prev_url") or CFG.get("tunnel_prev_url") or ""
     try:
         return int(urlparse(u).port or 8765) if u else 8765
     except ValueError:

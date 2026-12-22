@@ -1234,7 +1234,7 @@ def sim_autostart_tick():
     f = sim_found()
     if not f:
         _SIMGONE["block"] = False                       # switched off by hand: on again only with the next simulator
-    if f and not CFG["sim_on"]:
+    if f and not CFG["sim_on"] and sim_used_online():     # zwei Linien (22.12.2026): only when the chosen one is there, never for another one
         if is_armed() or CFG["armed"]:                  # 2.95.33: an armed camera keeps its real picture
             return
         if not _SIMGONE.get("block"):
@@ -1247,7 +1247,7 @@ def sim_autostart_tick():
                 log_quiet("sim.autostart_push", _qe)
         _SIMGONE["t"] = 0.0
     elif CFG["sim_on"] and CFG.get("sim_auto_on"):
-        if f or (SIM["ok"] and time.time() - SIM["t"] < 5):
+        if (f and sim_used_online()) or (SIM["ok"] and time.time() - SIM["t"] < 5):
             _SIMGONE["t"] = 0.0
         elif not _SIMGONE["t"]:
             _SIMGONE["t"] = time.time()
@@ -1258,13 +1258,22 @@ def sim_autostart_tick():
 
 
 def sim_auto_adopt():
-    """no working simulator connection, but one announces itself -> take its address (the PC one before the Pi's own)"""
+    """no working simulator connection, but one announces itself -> take its address (the PC one before the Pi's own). Zwei Linien (Besitzer
+    22.12.2026): only while none is chosen or in use - after that only the SAME computer under its new address, never another simulator"""
     if not CFG.get("sim_auto") or (SIM["ok"] and time.time() - SIM["t"] < 5):
         return
-    if sim_pick_active():
-        return                                     # 5.13.0 (639zzzzzzzzzzzzzg): chosen by hand - not changed by itself
-    if tunnel_active() and sim_base().startswith("http://127.0.0.1:18765"):
-        return                                     # 2.95.68: the simulator comes through the tunnel - keep it
+    if sim_chosen():
+        m_ = sim_moved()                           # 639zzzzzzzzzzzzzh: new address (router) or spare port of the same computer
+        if m_ is None:
+            return
+        hand = sim_pick_active(); u_ = f"http://{m_['ip']}:{m_['port']}"
+        sim_switch(u_); CFG["sim_used_url"] = u_
+        if hand:
+            CFG["sim_pick_url"] = CFG["sim_pick_home"] = CFG["sim_pick_direct"] = u_
+        save_settings()
+        log_event("sys", f"Simulator {sim_title_text()}: the same computer has a new address - {u_}")
+        _sim_reopen()
+        return
     f = sim_found()
     if not f:
         return
@@ -1272,7 +1281,7 @@ def sim_auto_adopt():
     if any(cur == f"http://{x['ip']}:{x['port']}" for x in f):
         return                                     # the address is already one that announces itself
     best = sorted(f, key=lambda v: v["ip"] == "127.0.0.1")[0]
-    CFG["sim_url"] = f"http://{best['ip']}:{best['port']}"; save_settings()
+    sim_switch(f"http://{best['ip']}:{best['port']}"); save_settings()
     log_event("sys", f"Simulator found automatically: {best['name']} - address {CFG['sim_url']} taken over")
     if CFG["sim_on"]:                               # the cameras come from the new address
         w = WATCH_REF.get("w")

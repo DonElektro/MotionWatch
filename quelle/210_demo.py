@@ -103,6 +103,22 @@ def demo_ai(frame):
     return boxes, objs
 
 
+class SimCamSource:
+    """a camera of the simulator: as soon as MoveEye uses another simulator (180 sim_switch) it gives no picture any more - also none
+    that was still in the buffer; the camera loop then opens it again, at the new one"""
+    def __init__(self, src, tok):
+        self.src = src; self.tok = tok
+
+    def read(self):
+        if _sim_token() != self.tok:
+            return False, None
+        r = self.src.read()
+        return r if _sim_token() == self.tok else (False, None)
+
+    def __getattr__(self, name):
+        return getattr(self.src, name)
+
+
 def open_source(spec, thermal=False):
     """Open a source (may block for seconds - always call from a background thread). thermal=True opens USB cameras unforced.
     Returns (source or None, resolved id, label, error text)."""
@@ -115,7 +131,9 @@ def open_source(spec, thermal=False):
             if arg == "thermal":
                 src = SimThermalSource()
                 return (src, spec, label, "") if src.ok() else (None, spec, label, "simulator not reachable")
+            tok_ = _sim_token()                            # zwei Linien (180): this picture belongs to the simulator in use now
             src = _open_url(sim_base() + f"/cam/{arg}/video.mjpg" + (f"?fps={sim_cam_fps(arg)}" if sim_eco_now() else ""))
+            src = SimCamSource(src, tok_) if src else None
             return (src, spec, label, "") if src else (None, spec, label, "simulator not reachable - is it running?")
         if spec == "auto":
             for idx in range(10):

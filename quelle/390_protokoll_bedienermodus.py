@@ -1183,7 +1183,7 @@ def self_test(folder=""):
             dead_a, dead_b = _socket.socketpair(); dead_b.close()                # the simulator closed this line
             mw_side, sim_side = _socket.socketpair()
             TUN["pool"].append((dead_a, time.time() - 5)); TUN["pool"].append((mw_side, time.time()))
-            c = _tun_take()
+            c, _L = _tun_take(1)
             assert c is mw_side, "the open line must be taken"
             cl, cl_far = _socket.socketpair()                                 # a local program asks (like the door 18765)
             c.sendall(b"GO 8765\n"); _tun_pipe(cl, c)
@@ -1193,8 +1193,10 @@ def self_test(folder=""):
             sim_side.sendall(b"pong"); assert cl_far.recv(100) == b"pong", "answer through the tunnel"
             sim_side.close(); cl_far.close()
             x_a, x_b = _socket.socketpair()
-            TUN["pool"].append((x_a, time.time())); tunnel_flush()
-            assert not TUN["pool"], "flush must empty the pool"
+            pool_ = TUNS[tunnel_line()]["pool"]; keep_ = list(pool_); pool_.clear()
+            pool_.append((x_a, time.time())); tunnel_flush()
+            assert not pool_, "flush must empty the pool"
+            pool_.extend(keep_)
             x_b.settimeout(2); assert x_b.recv(10) == b"", "a flushed line is closed"
         finally:
             TUN["pool"].clear(); TUN["pool"].extend(saved)
