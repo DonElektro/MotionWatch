@@ -520,7 +520,7 @@ if (window.MWBAU) MWBAU.warte("seite");
   try {
   await initAppearance();                                      // language + colours; translates the fixed texts (data-i18n)
   const $i = id => document.getElementById(id), FEW = 6;
-  if (window.MWFX && MWFX.frame) $i("wr-title").hidden = true;   // in the shell the title is in its title row
+  if (window.MWFX && MWFX.frame) $i("wr-title").classList.add("fx-hide");   // in the shell the title is in its title row
   let S = null, all = false, sig = "";
   function row(r, main, small, cls) {
     const li = document.createElement("li"), a = document.createElement(r.href ? "a" : "div"); a.className = "wr-r"; if (r.href) a.href = r.href; a.dataset.c = r.c;
