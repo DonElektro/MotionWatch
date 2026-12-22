@@ -969,7 +969,7 @@ func control(d: Dictionary) -> Dictionary:
 			var res := {"ok": bad.is_empty(), "set": done, "values": values()}
 			if not bad.is_empty():
 				res["error"] = "unknown key or value: %s" % ", ".join(bad.map(func(x): return str(x)))
-			if done.has("grafik_mode") and (str(done["grafik_mode"]) == "hoch") != Hoch.forward_plus() and not _lite():
+			if done.has("grafik_mode") and (str(done["grafik_mode"]) in ["hoch", "ultra"]) != Hoch.forward_plus() and not _lite():
 				res["restart"] = true                         # grafik_hoch.gd: to Hoch and back = a restart (Forward+ / normal)
 			return res
 		"regler", "values":

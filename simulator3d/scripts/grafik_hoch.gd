@@ -27,7 +27,12 @@ extends Node
 ## physical_sky() liefert nur einen PhysicalSkyMaterial (Rayleigh / Mie), falls der Himmel ihn einmal nutzen will.
 
 const FILE := "user://grafik_stufe.json"
-const STUFEN := [["normal", "Normal (wie bisher)"], ["hoch", "Hoch (fotorealistisch – braucht eine gute Grafikkarte)"]]
+const STUFEN := [["normal", "Normal (wie bisher)"], ["hoch", "Hoch (fotorealistisch – braucht eine gute Grafikkarte)"],
+		["ultra", "Ultra (globale Beleuchtung, beste Schatten, Volumen-Nebel, weite Sicht – nur für starke PCs)"]]
+## «7 Licht Ultra» (Besitzer 21.12.2026): Ultra = Hoch + grafik_ultra.gd obendrauf (gleicher Forward+-Start, gleiche Schutz-
+## Regeln; Wechsel Hoch <-> Ultra ohne Neustart). Normal und Lite bleiben unverändert.
+const FWD_STUFEN := ["hoch", "ultra"]
+const Ultra = preload("res://scripts/grafik_ultra.gd")
 const FLAG := "--hoch-fwd"            # dieser Prozess wurde für «Hoch» mit Forward+ gestartet
 # Schutz (Besitzer 08.11.2026: Hoch auf dem HP blieb beim Laden hängen): Vulkan «läuft» auf manchen Rechnern nur in Software
 # (llvmpipe / lavapipe / SwiftShader) - dann sofort zurück zu Normal. Und: kommt nach einem Hoch-Start das erste Bild nicht
@@ -73,9 +78,18 @@ static func forward_plus() -> bool:
 
 
 static func _arg_hoch(args: Array) -> bool:
-	"""--hoch oder --grafik hoch auf der Befehlszeile"""
+	"""--hoch / --ultra oder --grafik hoch | ultra auf der Befehlszeile"""
+	return _arg_stufe(args) != ""
+
+
+static func _arg_stufe(args: Array) -> String:
+	"""«hoch» / «ultra» von der Befehlszeile (leer = keine)"""
 	var gi := args.find("--grafik")
-	return "--hoch" in args or (gi >= 0 and gi + 1 < args.size() and str(args[gi + 1]).to_lower() == "hoch")
+	if gi >= 0 and gi + 1 < args.size() and str(args[gi + 1]).to_lower() in FWD_STUFEN:
+		return str(args[gi + 1]).to_lower()
+	if "--ultra" in args:
+		return "ultra"
+	return "hoch" if "--hoch" in args else ""
 
 
 static func _read() -> Dictionary:
@@ -95,9 +109,9 @@ static func start_check(m, args: Array) -> bool:
 	"""beim Start (main._ready, gleich nach _vm_needs_angle): «Hoch» gespeichert, aber OpenGL läuft -> einmal mit Forward+
 	neu starten. Ist der letzte Versuch nicht angekommen (Vulkan geht nicht, Fenster ging nie auf), bleibt es bei Normal."""
 	var d := _read()
-	var want := str(d.get("stufe", "normal")) == "hoch" or _arg_hoch(args)
+	var want := str(d.get("stufe", "normal")) in FWD_STUFEN or _arg_hoch(args)
 	var gi := args.find("--grafik")
-	if gi >= 0 and gi + 1 < args.size() and str(args[gi + 1]).to_lower() != "hoch":
+	if gi >= 0 and gi + 1 < args.size() and not str(args[gi + 1]).to_lower() in FWD_STUFEN:
 		want = false                                      # Tests: --grafik lite | normal | auto = diesmal ohne Hoch
 	var probe := OS.get_environment("MW_HOCH_PROBE")              # Prüfung ohne Vulkan: «software» = so tun, als liefe Forward+ in Software
 	if forward_plus() or probe in ["software", "haengt"]:
@@ -185,6 +199,8 @@ static func modes() -> Array:
 	for mm in load("res://scripts/quality.gd").MODES:
 		if mm[0] == "hoch" and nein:
 			out.append(["hoch", "Hoch – auf diesem Rechner nicht möglich (keine Grafikkarte mit Vulkan)"])
+		elif mm[0] == "ultra" and nein:
+			out.append(["ultra", "Ultra – auf diesem Rechner nicht möglich (keine Grafikkarte mit Vulkan)"])
 		else:
 			out.append(mm)
 	return out
@@ -252,7 +268,8 @@ static func _restart(m, fwd: bool, early := false) -> void:
 # ---- Bedienung --------------------------------------------------------------------------------------------------------
 func _ready() -> void:
 	var d := _read()
-	stufe = "hoch" if str(d.get("stufe", "normal")) == "hoch" or _arg_hoch(Array(OS.get_cmdline_user_args())) else "normal"
+	var arg := _arg_stufe(Array(OS.get_cmdline_user_args()))
+	stufe = arg if arg != "" else (str(d.get("stufe", "normal")) if str(d.get("stufe", "normal")) in FWD_STUFEN else "normal")
 	dof_free = bool(d.get("dof", false))
 	if bool(d.get("failed", false)):
 		var grund := str(d.get("grund", ""))
@@ -275,16 +292,19 @@ func _ready() -> void:
 
 func set_stufe(v: String) -> void:
 	"""aus dem Auswahlfeld «Grafikstufe»"""
-	stufe = "hoch" if v == "hoch" else "normal"
+	var alt := stufe
+	stufe = v if v in FWD_STUFEN else "normal"
 	var d := _read()
 	d["stufe"] = stufe
 	d["pending"] = false
 	_write(d)
-	if stufe == "hoch" and not forward_plus():
+	var ul := stufe == "ultra"
+	if stufe in FWD_STUFEN and not forward_plus():
 		if _lite():
-			main.start_info = "Grafik «Hoch» geht nicht zusammen mit «Lite»."
+			main.start_info = "Grafik «Ultra» geht nicht zusammen mit «Lite»." if ul else "Grafik «Hoch» geht nicht zusammen mit «Lite»."
 			return
-		main.start_info = "Grafik «Hoch»: der Simulator startet jetzt mit Vulkan neu (braucht eine gute Grafikkarte) …"
+		main.start_info = "Grafik «Ultra»: der Simulator startet jetzt mit Vulkan neu (braucht eine sehr gute Grafikkarte) …" if ul \
+				else "Grafik «Hoch»: der Simulator startet jetzt mit Vulkan neu (braucht eine gute Grafikkarte) …"
 		d["pending"] = true
 		_write(d)
 		get_tree().create_timer(1.2).timeout.connect(func(): _restart(main, true))
@@ -292,6 +312,9 @@ func set_stufe(v: String) -> void:
 	if stufe == "normal" and FLAG in OS.get_cmdline_user_args():
 		main.start_info = "Grafik «Normal»: der Simulator startet jetzt wieder mit dem normalen Renderer neu …"
 		get_tree().create_timer(1.2).timeout.connect(func(): _restart(main, false))
+		return
+	if active and alt != stufe:
+		remove_high()                                   # Hoch <-> Ultra: alles zurück, dann neu (remove_high ruft _apply_quality)
 		return
 	main._apply_quality()
 
@@ -305,16 +328,25 @@ func set_dof(on: bool) -> void:
 
 func state_text() -> String:
 	if active:
-		return "Hoch aktiv (Forward+ / Vulkan)"
-	if stufe == "hoch":
-		return "Hoch gewählt, aber aus: " + why_off
+		return "Ultra aktiv (Forward+ / Vulkan)" if stufe == "ultra" else "Hoch aktiv (Forward+ / Vulkan)"
+	if stufe in FWD_STUFEN:
+		return ("Ultra gewählt, aber aus: " if stufe == "ultra" else "Hoch gewählt, aber aus: ") + why_off
 	return "Normal"
+
+
+const DAEMMER_ZIEL := 0.2              # Ziel-Helligkeit der Automatik in der Dämmerung (Tag / Nacht: 0,4)
+const DAEMMER_ISO := 100.0             # höchste Empfindlichkeit der Belichtungs-Automatik in der Dämmerung (Tag / Nacht: 400)
+
+
+static func belichtung_daemmerung(el: float) -> float:
+	"""0 = Tag oder Nacht (Automatik wie bisher), 1 = Sonne tief (-6° … 6°)"""
+	return smoothstep(14.0, 6.0, el) * smoothstep(-12.0, -6.0, el)
 
 
 # ---- ein / aus ----------------------------------------------------------------------------------------------------------
 func after_quality() -> void:
 	"""am Ende von main._apply_quality(): Hoch auf die gewählte Stufe obendrauf (oder wieder weg)"""
-	var want := stufe == "hoch" and forward_plus() and not _lite() and why_off != "zu langsam"
+	var want := stufe in FWD_STUFEN and forward_plus() and not _lite() and why_off != "zu langsam"
 	if not forward_plus():
 		why_off = "kein Vulkan (OpenGL läuft)"
 	elif _lite():
@@ -453,6 +485,8 @@ func apply_high(env: Environment, viewport: Viewport, world: Node) -> void:
 			c.attributes.dof_blur_far_enabled = false
 			c.attributes.dof_blur_near_enabled = false
 	_upgrade_all()
+	if stufe == "ultra":
+		Ultra.apply(self, env, viewport)                 # «7 Licht Ultra»: obendrauf (alles über _keep, remove_high nimmt es zurück)
 	_tick()
 
 
@@ -492,6 +526,7 @@ func remove_high() -> void:
 			e[0].set(k[1], e[1])
 	_orig.clear()
 	RenderingServer.gi_set_use_half_resolution(false)
+	Ultra.remove(self)
 	RenderingServer.directional_soft_shadow_filter_set_quality(int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality", 2)))
 	RenderingServer.positional_soft_shadow_filter_set_quality(int(ProjectSettings.get_setting("rendering/lights_and_shadows/positional_shadow/soft_shadow_filter_quality", 2)))
 	if _fog_vol != null:
@@ -530,6 +565,8 @@ func _tick() -> void:
 	# feiner Dunst in der Luft: etwas immer (Tiefe), mehr in der Dämmerung, viel bei Wetter-Nebel
 	env.volumetric_fog_density = 0.0015 + 0.004 * twilight + weather_fog * 0.3 + 0.004 * gf
 	env.volumetric_fog_albedo = Color(0.9, 0.92, 0.95) if day > 0.3 else Color(0.75, 0.8, 0.9)
+	if stufe == "ultra":
+		Ultra.tick(self, env, twilight, gf, weather_fog)
 	if _fog_vol != null:
 		var fm: FogMaterial = _fog_vol.material
 		fm.density = 0.012 * twilight + 0.05 * gf + (0.02 if main.weather == "fog" else 0.0)
@@ -544,6 +581,11 @@ func _tick() -> void:
 		var free: bool = main.view_mode == 0
 		_view_attr.dof_blur_far_enabled = dof_free and free
 		_view_attr.auto_exposure_enabled = free
+		# Morgen / Abend (Sonne -10° … 12°): die Automatik darf nicht aufhellen, sonst wird das Abendrot zum hellen Tag
+		# (Bild 22.12.2026). Am Tag stellt sie ohnehin tiefer ein (unverändert), in der Nacht bleibt es bei 400 wie bisher.
+		var dm := belichtung_daemmerung(el)
+		_view_attr.auto_exposure_max_sensitivity = lerpf(400.0, DAEMMER_ISO, dm)
+		_view_attr.auto_exposure_scale = lerpf(0.4, DAEMMER_ZIEL, dm)      # (die Grenze allein griff nicht: Ziel-Helligkeit tiefer)
 
 
 func _perf() -> void:

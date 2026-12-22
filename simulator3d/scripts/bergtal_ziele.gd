@@ -15,6 +15,7 @@ extends RefCounted
 ## Rohr statt Gittermast, Geländer mit weniger Pfosten, Felsplatten der Wand in gröberen Streifen).
 ## Steuerung: {"action": "bergtal", "do": "ziele", "what": "info | where"}.
 
+const Natur = preload("res://scripts/grafik_natur.gd")       # «5 Wasser»: Wasserfäden (nicht Lite)
 const Bib = preload("res://scripts/bib_berg.gd")
 const T = preload("res://scripts/i18n.gd")
 const Klang = preload("res://scripts/mikrofon_klang.gd")
@@ -458,6 +459,8 @@ static var _wshader: Shader
 
 func _water_mat() -> Material:
 	"""white, see-through threads with streaks that run down (UV scroll); Lite: the same shader with one wave less"""
+	if not lite and Natur.stufe(m) > 0:                         # «5 Wasser»: dieselben Wasserfäden wie die anderen Fälle
+		return Natur.fall_material(m, 1.2, WALL_H, false, true)
 	if _wshader == null:
 		_wshader = Shader.new()
 		_wshader.code = """shader_type spatial;

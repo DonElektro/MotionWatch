@@ -4,6 +4,35 @@ Stand: 21.12.2026 · Version **3.119.0** · MoveEye **5.17.0** · Gehäuse **6.3
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
+## NEU, noch ohne Nummer (wip-gfx-himmel, 22.12.2026): Grafik Wasser, Himmel, Stufe «Ultra»
+
+- `scripts/grafik_natur.gd` (main.natur; `stufe()`: 0 = Lite / Qualität «einfach» = alles wie bisher, 1 = Normal, 2 = Hoch, 3 = Ultra;
+  `sky_tick()` am Schluss von `main._update_sky`). Alles Rauschen entsteht im Programm (keine Dateien, keine Lizenz).
+- Himmel (`shaders/sky.gdshader`, `atmo`, `wolken_q`; 0 = alter Weg): Morgen- / Abendrot, Gegendämmerung, blaue Stunde ab Normal.
+  Wolken: Normal = EINE Schicht (`wolken_flach`, 5 Textur-Zugriffe, billiger als die alten gerechneten Wolken), Hoch / Ultra =
+  Lichtweg durch die Wolkenschicht (`wolken`, 28 … 72 Schritte). Regen / Schnee / Nebel: in allen Stufen die alte geschlossene Decke.
+- Dunst über dem Tal (`shaders/taldunst.gdshader`, liest das Tiefenbild, ganze Bildfläche, HELPER_LAYER): ab Normal
+  (`dunst_ab`, gemessen +1 … 3 %); Ultra dazu ein FogVolume. NICHT unter Forward+ mit MSAA 2× (= Hoch): das Tiefenbild kam dort im
+  Test mit Software-Vulkan falsch (untere Bildhälfte ganz im Nebel; ohne MSAA und mit 4× richtig) – Schalter `dunst_msaa2`, am PC
+  mit echter Grafikkarte prüfen. Unter Vulkan ist w nach INV_PROJECTION negativ: nie mit max() kappen.
+- Wasser (Bergtal, ab Normal): `shaders/bach.gdshader` (Band mit UV längs / quer, UV2 = Ufer / Gefälle; Strömung bachab, Schaum
+  über Stufen, Grund im Flachen), `shaders/wasserfall.gdshader` + `fall_band()` + `gischt()`, `shaders/bergsee.gdshader`
+  (`wellen_k` > 0: Wellen, Spiegel aus dem Ufer-Profil + Himmel der Umgebung; Hoch / Ultra: SSR von Godot). KEINE Bild- / Tiefen-
+  Textur in See und Bach (in OpenGL teuer und war schwarz). Für die Kameras von MoveEye stehen See und Bach still
+  (`CAMERA_VISIBLE_LAYERS` & `helfer_ebene`): keine künstliche Bewegung im Bild.
+- «Ultra» (`scripts/grafik_ultra.gd`, Menü «Grafik-Modus» nach «Hoch», `--grafik ultra`): Hoch + SDFGI voll (6 Kaskaden),
+  Schatten 8192 bis 400 m, Volumen-Nebel 160 × 128 bis 400 m, SSAO / SSIL Ultra, SSR 128, Sichtweite × 1,6, MSAA 4×. Ohne Vulkan /
+  in Lite: wie Hoch zurück auf Normal (gleicher Schutz, `FWD_STUFEN`).
+- Runde 2 / 3 (22.12.2026): Bachgrund stufenlos aus drei Rausch-Lagen (ein Schwellwert auf EINEM Rauschen gab zweifarbige «Kacheln»),
+  Textur `wellen_fein`; See: Land-Bild `_horizon2` (bergtal_landschaft.gd, 256 × 48: Farbe des Landes nach Richtung und Höhenwinkel),
+  im Spiegel steiler gelesen (`elq`), sonst steht vom Ufer aus nur der dunkle Waldstreifen im Wasser; Wolken in Normal nur aus der
+  glatten Wolkenkarte (das 3D-Rauschen 64³ gab vergrössert ein Stoffmuster); Taldunst: Schwaden-Rauschen am Ort statt nur nach
+  Blickrichtung (gab senkrechte Streifen); Hoch / Ultra: Belichtungs-Automatik in der Dämmerung begrenzt
+  (`grafik_hoch.belichtung_daemmerung`, Tag / Nacht unverändert). `env.fog_aerial_perspective` wird NICHT mehr verstellt
+  (gälte auch für die Kameras von MoveEye).
+- Später: schärferer See-Spiegel in Normal, Dunst in Hoch (MSAA 2×) an echter Grafikkarte prüfen, Ultra nach Runde 2 neu ansehen.
+- Bilder: `werkzeuge/gfx_himmel_bilder.gd` (Stellen, `--perf`, `--natur-stufe`, `kamera` = Stillstand-Probe). Test: `werkzeuge/grafik_natur_test.gd`.
+
 ## NEU 3.119.0 (real-folge-quad, 22.12.2026): Fahrzeuge im Roboter-Labor – Quad und Mover mit echter Fahrdynamik (Idee 46)
 
 - **Was:** zwei Modelle mit Rädern im Roboter-Labor (Modell-Liste, auch in der geheimen Höhle): «Quad (4 Räder)» – jedes Rad einzeln gefedert – und «Mover (6 Räder)» als Labor-Modell mit Wippen (Rocker-Bogie, Differential). Beide mit Mast und MoveEye-Kopf (Gehäuse v7 grob; im Web-Labor ebenfalls, Vorlage «Roboter-Labor Web» nimmt `gehaeuse.gd`, `geraet_v7.json`, `gehaeuse_v7_beta_modell.json`, `gehaeuse_v7_lite.glb` mit: +0,9 MB, gepackt +0,6 MB). Der Mover der Szenen (`mover_fahrwerk.gd`, `main._drive`) ist unverändert.
