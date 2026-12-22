@@ -113,6 +113,9 @@ func _run() -> void:
 			l = [best.x, best.y, float(l[2])]
 		var pos: Vector3 = bt.WG(float(p[0]), float(p[1]), float(p[2]))
 		var look: Vector3 = bt.WG(float(l[0]), float(l[1]), float(l[2]))
+		if v.has("welt"):                          # Szenen-Koordinaten [x, y, z] (Zelt = 0,0,0), wie in baeume_bilder.gd
+			pos = Vector3(v["welt"][0][0], v["welt"][0][1], v["welt"][0][2])
+			look = Vector3(v["welt"][1][0], v["welt"][1][1], v["welt"][1][2])
 		cam.fov = float(v.get("fov", 60.0))
 		cam.look_at_from_position(pos, look, Vector3.UP)
 		main.view_cam.global_transform = cam.global_transform
