@@ -229,6 +229,7 @@ var _fov_ist := 62.0
 var _decken: Array = []
 var _decken_ok := false
 var _raum := {}                       # the room (DECKEN) the figure is in
+var _schnitt_t := 0.0                 # > 0: just after a cut (s)
 var _heb := 0.0                       # the camera lifted out of the ground (m)
 var _schub := 0.0                     # in a room: the arm leans to the side (rad), sliding along the walls
 var _um_ks: Array = []                # what is round the figure in this picture (_umgebung)
@@ -526,7 +527,9 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 			var fu := _fegen(_tp, _richtung(yaw + _schub + fo, _pit_ist), d0).x
 			if fu < hart:
 				weich = minf(weich, maxf(fu, 1.8))
+	_schnitt_t = maxf(0.0, _schnitt_t - dt)
 	if not _d_ok:
+		_schnitt_t = 1.0                                   # right after a cut with a rock behind the figure: out at once, not after a wait
 		_d = weich
 		_d_ok = true
 		_arm_frei_t = 0.0
@@ -540,7 +543,9 @@ func _folge_xform(tp: Vector3, d0: float, dt: float, heading: float) -> Transfor
 		_arm_frei_t = 0.0
 	elif weich > _d + 0.02:
 		_arm_frei_t += dt
-		if _arm_frei_t > 0.35:
+		if _schnitt_t > 0.0:
+			_d = minf(weich, _d + 8.0 * dt)
+		elif _arm_frei_t > 0.35:
 			_d = minf(weich, _d + minf((weich - _d) * clampf(dt * (3.5 if _d < 1.4 else 1.8), 0.0, 1.0), 3.0 * dt))
 	_d = maxf(_d, D_MIN)
 	dist_ist = _d
