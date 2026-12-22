@@ -7,6 +7,9 @@ extends SceneTree
 ##   cd simulator3d && HOME=<test-home> xvfb-run -a -s "-screen 0 1280x720x24" <godot> --rendering-driver opengl3 --path . \
 ##       -s "$PWD/../werkzeuge/baum_impostor.gd" -- --no-update --grafik lite [--aus /tmp/baum_imp] [--arten fichte,berg_fichte]
 ##   python3 werkzeuge/baum_impostor.py /tmp/baum_imp
+## Jahreszeit: immer Sommer (Monat 7), egal an welchem Datum gebacken wird – die Laubbäume brauchen ihre Blätter im Bild;
+## Herbst / Winter macht der Shader (baum_fern.gdshader «v_bare»: Blätter weg, dahinter die gebackene Rinde). Am 22.12.2026
+## liefen sie ohne das im Dezember: 8 Arten waren auch im Sommer kahl. Eine kahle Krone bricht jetzt ab.
 ## Arten der Szenen wie werkzeuge/flora_fernbilder.gd (Startwert), dazu die Bergtal-Bäume aus bib_berg.gd («berg_…»).
 
 const ARTEN := {"fichte": 4, "buche": 7, "hasel": 3, "kiefer": 5, "birke": 6, "eiche": 8, "tanne": 4, "laerche": 9, "ahorn": 11,
@@ -31,6 +34,7 @@ func _initialize() -> void:
 	if i >= 0:
 		only = Array(args[i + 1].split(","))
 	DirAccess.make_dir_recursive_absolute(out)
+	root.disable_3d = true                                      # only the own SubViewport (much faster without a graphics card)
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
@@ -110,6 +114,9 @@ func _env(vp: SubViewport) -> void:
 
 
 func _run() -> void:
+	await process_frame
+	main.season = "7"                                          # summer: full crowns (jahreszeiten.gd: bare = 0, no blossom)
+	main._sun_cache = [-1.0, Vector2.ZERO]
 	await create_timer(3.0).timeout
 	var Flora = load("res://scripts/flora.gd")
 	var Baeume = load("res://scripts/baeume.gd")
@@ -173,6 +180,11 @@ func _run() -> void:
 			var cv = last["crown"].get_shader_parameter("color")
 			if cv != null:
 				crown_col = cv
+			var bare = last["crown"].get_shader_parameter("bare")
+			if bare != null and float(bare) > 0.0:
+				printerr("SCRIPT ERROR: baum_impostor: %s ist kahl (bare %.2f) - Jahreszeit prüfen" % [art, float(bare)])
+				quit(1)
+				return
 		_bake_n(holder, false)
 		var foot := Vector3.ZERO
 		var bb := _bounds(holder)

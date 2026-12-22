@@ -10,6 +10,7 @@ extends SceneTree
 ##  - 22.12.2026: Foto-Rinde (vier Lagen, texturen/baum_rinde.webp), die Schatten-Kegel mit kleinerem Material
 ##    (baum_schatten.gdshader), Lite im Bergtal (Variante A): nur das 3D-Bild (einfach = 1, ohne Normalen-Bild, Kegel weg,
 ##    keine Äste), mit Baeume.lite_bilder = false Kegel wie vorher
+##  - 22.12.2026: jedes 3D-Bild hat Blätter / Nadeln (> 5 % grüner Kanal; im Winter gebacken wären die Laubbäume immer kahl)
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/baeume_gfx_test.gd"   (absoluter Pfad nötig)
 ## Ende: «BaeumeGfx OK» oder «SCRIPT ERROR: BaeumeGfx: …» (Exit-Code 0 / 1).
 
@@ -52,6 +53,23 @@ func _param(g: GeometryInstance3D, k: String) -> float:
 	return float(v) if v != null else -1.0
 
 
+func _blatt_anteil(art: String) -> float:
+	"""Anteil Blätter (grüner Kanal) an den gedeckten Pixeln des 3D-Bilds in %"""
+	var im := Image.load_from_file(ProjectSettings.globalize_path("res://texturen/baum_imp_%s.webp" % art))
+	if im == null or im.is_empty():
+		return 0.0
+	im.convert(Image.FORMAT_RGBA8)
+	var d := im.get_data()
+	var n := 0
+	var g := 0
+	for i in range(0, d.size(), 4):
+		if d[i + 3] > 127:
+			n += 1
+			if d[i + 1] > 127:
+				g += 1
+	return 100.0 * g / maxi(1, n)
+
+
 func _build_tree(h: Node3D, art: String) -> void:
 	var sc = main.scenes
 	sc.root = h
@@ -80,6 +98,10 @@ func _process(_dt: float) -> bool:
 		for k in Baeume.BERG_IMP:
 			var ia: String = Baeume.BERG_IMP[k]
 			_check(not Baeume.imp_info(ia).is_empty() and ResourceLoader.exists("res://texturen/baum_imp_%s_n.webp" % ia), "3D-Bild Bergtal %s" % ia)
+		# 22.12.2026: every far picture has leaves / needles (baked in December without a season, 8 species were bare in summer too)
+		for art in Baeume.FERN.keys() + Baeume.BERG_IMP.values():
+			var bl := _blatt_anteil(art)
+			_check(bl > 5.0, "3D-Bild %s: Blätter im Bild (%.1f %%)" % [art, bl])
 		# 2) a tree of the scenes on Normal
 		Flora.modus = "normal"
 		old_root = main.scenes.root
