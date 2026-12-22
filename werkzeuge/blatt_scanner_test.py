@@ -7,11 +7,14 @@
   A) im eigenen Prozess: Foto trotz Person im Bild, wartet bei Alarm / Aufnahme / Folgen / scharf mit Person, Privatzone schwarz; vor der
      Freigabe geht nichts an die Cloud; danach genau die gezeigten Bytes, keine Werkzeuge, kein Verlauf; geschwärzte Bildpunkte schwarz (auch
      im gesendeten Bild); Claude meldet «falsch gedreht» -> einmal drehen und neu lesen, nie öfter; Chat: scan_sheet nur auf Befehl.
+  F) Autofokus nur fürs Scan-Foto (Ersatz-Kameras mit den echten Klassen PiCamSource / CvSource): Pi-Kamera mit und ohne Linsenmotor, USB mit
+     festem Fokus / Dauer-Autofokus / ohne, Netzwerkkamera, Simulator; Zeitüberschreitung, «findet nichts», Fehler beim Foto, Alarm mittendrin,
+     niemand wartet mehr, Kamera neu geöffnet, verlorener Befehl: der alte Fokus ist IMMER zurück, die Kamera liefert dauernd Bilder.
   B) über HTTP: Rechte (Gast / Kind), Ablauf mit der Demo-Kamera, Speichern im Rucksack «Nur für mich».
      --browser: Handy 390 × 844 (echte Berührung), Handy quer, PC (Maus): Ecke ziehen (springt nicht, langsam = halb), Lupenfenster neben dem
      Finger mit dem richtigen Bildausschnitt, Schwärzen, Rückgängig, Freigeben, Text kopieren, Aufgabe lösen im Chat, Karte im Chat.
 
-  python3 werkzeuge/blatt_scanner_test.py [--datei X.py] [--nur m,a,b] [--mehr N] [--browser] [--bilder ORDNER]
+  python3 werkzeuge/blatt_scanner_test.py [--datei X.py] [--nur m,a,f,b] [--mehr N] [--browser] [--bilder ORDNER]
 """
 import argparse
 import base64
@@ -375,14 +378,227 @@ print("RESULT " + json.dumps(K.FEHLER))
 '''
 
 
-def teil_a(datei, tmp):
-    print("A) im eigenen Prozess", flush=True)
+TEIL_F = r'''
+import json, os, sys, threading, time, types
+sys.path.insert(0, os.environ["KI_HIER"])
+import ki_test as K
+import cv2, numpy as np
+ok = K.ok
+src = open(sys.argv[1], encoding="utf-8").read()
+i = src.rfind('\nif __name__ == "__main__":')
+ns = {"__name__": "mw_blatt_f", "__file__": os.path.abspath(sys.argv[1])}
+exec(compile(src[:i], sys.argv[1], "exec"), ns)
+C, HI, BACK = ns["CFG"], ns["BS_HI"], ns["BS_AF_BACK"]
+C.update(lang="de", armed=False, sim_on=False, cam_rotate="0", cam_mirror=False)
+logs = []
+ns["log_event"] = lambda kind, msg, *a, **k: logs.append(str(msg))
+W, H = 1280, 720
+
+
+class Libcam:
+    """picamera2 / libcamera as in their source: controls count from the next picture on, a mode switch throws waiting ones away, in the
+    automatic mode LensPosition is ignored, in the manual mode there is no AfState; the lens stays where it is"""
+    def __init__(self, motor=True, scan=0.7, end=2, lens=1.0):
+        self.camera_controls = {"AeEnable": (0, 1, 1)}
+        if motor:
+            self.camera_controls.update(AfMode=(0, 2, 0), AfTrigger=(0, 1, 0), LensPosition=(0.0, 15.0, 1.0))
+        self.camera_idx = 0; self.sensor_resolution = (2304, 1296)
+        self.motor, self.scan, self.end, self.lens = motor, scan, end, lens
+        self.mode, self.state, self.t0, self.wait, self.sets = 0, 0, 0.0, {}, []
+        self.lose = 0; self.boom = False; self.closed = False; self.shot_lens = None
+
+    def set_controls(self, c):
+        if self.closed:
+            raise RuntimeError("closed")
+        for k in c:
+            if k not in self.camera_controls:
+                raise RuntimeError("Control %s is not advertised by libcamera" % k)
+        self.sets.append(dict(c))
+        if self.lose and "LensPosition" in c:
+            self.lose -= 1; return
+        self.wait.update(c)
+
+    def _req(self):
+        if self.closed:
+            raise RuntimeError("closed")
+        time.sleep(0.02)
+        c, self.wait = self.wait, {}
+        if "AfMode" in c and c["AfMode"] != self.mode:
+            self.mode = c["AfMode"]; self.state = 0
+        if self.mode == 1 and c.get("AfTrigger") == 0:
+            self.state, self.t0 = 1, time.time()
+        if self.mode == 0 and "LensPosition" in c:
+            self.lens = c["LensPosition"]
+        if self.state == 1:
+            self.lens = 3.3
+            if time.time() - self.t0 > self.scan:
+                self.state = self.end; self.lens = 8.0 if self.end == 2 else 14.0
+
+    def capture_metadata(self):
+        self._req()
+        md = {"ScalerCrop": (0, 0, 2304, 1296)}
+        if self.motor:
+            md.update(LensPosition=self.lens, AfState=self.state)
+        return md
+
+    def capture_array(self, name):
+        self._req()
+        return np.full((H, W, 3), int(self.lens * 10), np.uint8)
+
+    def create_still_configuration(self, **k):
+        return k
+
+    def switch_mode_and_capture_array(self, cfg, name):
+        self.wait = {}
+        if self.boom:
+            raise RuntimeError("still failed")
+        self.shot_lens = self.lens; time.sleep(0.05)
+        return np.full((1296, 2304, 3), int(self.lens * 10), np.uint8)
+
+    def stop(self): pass
+    def close(self): self.closed = True
+
+
+class V4l:
+    """cv2.VideoCapture on V4L2: -1 = unknown; the focus value is refused while the automatic is on. ff: FFMPEG (0, set says no)"""
+    def __init__(self, auto=0, focus=40, ff=False):
+        self.p = {cv2.CAP_PROP_AUTOFOCUS: auto, cv2.CAP_PROP_FOCUS: focus}; self.ff = ff; self.sets = []; self.closed = False
+
+    def get(self, k):
+        return 0.0 if self.ff else float(self.p.get(k, -1))
+
+    def set(self, k, v):
+        if self.closed or self.ff or self.p.get(k, -1) < 0:
+            return False
+        if k == cv2.CAP_PROP_FOCUS and self.p[cv2.CAP_PROP_AUTOFOCUS]:
+            return False
+        self.sets.append((k, v)); self.p[k] = v
+        return True
+
+    def read(self):
+        time.sleep(0.03)
+        if self.p[cv2.CAP_PROP_AUTOFOCUS] == 1 and not self.ff:
+            self.p[cv2.CAP_PROP_FOCUS] = 200
+        return True, np.full((H, W, 3), max(0, int(self.p[cv2.CAP_PROP_FOCUS])), np.uint8)
+
+    def release(self): self.closed = True
+
+
+def pi(**k):
+    s = ns["PiCamSource"].__new__(ns["PiCamSource"]); s.cam = Libcam(**k); s.size = (W, H)
+    return s
+
+
+w = types.SimpleNamespace(notifier=None, frame_out=None, frame_raw=None, raw_until=0.0, rec_name="", cap=None)
+ns["WATCH_REF"]["w"] = w
+stat = {"n": 0, "gap": 0.0, "t": 0.0}
+
+
+def loop():                                                    # like the camera loop of 410: read, black zones, frame_raw
+    while True:
+        c = w.cap
+        if c is None:
+            time.sleep(0.01); continue
+        good, f = c.read(); t = time.time()
+        if good:
+            stat["n"] += 1; stat["gap"] = max(stat["gap"], t - stat["t"]) if stat["t"] else 0.0; stat["t"] = t
+            if t < w.raw_until:
+                w.frame_raw = ns["apply_privacy"](f).copy()
+threading.Thread(target=loop, daemon=True).start()
+
+
+def ruhig(sek=6.0):                                            # until everything is set back and checked
+    t = time.time()
+    while (BACK or HI["run"]) and time.time() - t < sek:
+        time.sleep(0.02)
+    return not BACK and HI["run"] is None
+
+
+def scan(s, mitten=None):
+    del logs[:]
+    w.cap = s; w.frame_raw = None; time.sleep(0.15); stat.update(n=0, gap=0.0, t=0.0)
+    if mitten:
+        threading.Timer(0.4, mitten).start()
+    t = time.time(); img, kind, why = ns["bs_photo"](); dt = time.time() - t
+    fertig = ruhig()
+    return types.SimpleNamespace(v=None if img is None else int(img[300, 600, 0]), kind=kind, why=why, dt=dt, fertig=fertig, gap=stat["gap"], n=stat["n"], log=[x for x in logs if "autofocus" in x])
+
+
+# ---- Pi camera with a lens motor
+s = pi(); r = scan(s)
+ok(r.v == 80 and r.kind == "sensor" and r.dt < 2.0 and not r.log, "Pi-Kamera: scharf gestellt, dann das Sensor-Foto (%s)" % r)
+ok(r.fertig and s.cam.lens == 1.0 and s.cam.mode == 0, "Pi-Kamera: Linse und Betriebsart wie vorher")
+ok(r.gap < 0.35 and r.n > 15, "die Kamera-Schleife lief währenddessen weiter (längste Lücke %.2f s, %d Bilder)" % (r.gap, r.n))
+r = scan(s)
+ok(r.v == 80 and r.fertig and s.cam.lens == 1.0, "zweites Foto gleich")
+s = pi(lens=4.2); s._lupe_off = time.time() + 60; r = scan(s)
+ok(r.v == 80 and r.kind == "frame" and r.fertig and abs(s.cam.lens - 4.2) < 1e-6, "Pi-Kamera ohne Sensor-Foto: Kamerabild, auch scharf gestellt (%s)" % r)
+s = pi(scan=99); r = scan(s)
+ok(r.v == 10 and 2.4 < r.dt < 4.0 and len(r.log) == 1 and r.fertig and s.cam.lens == 1.0, "Zeitüberschreitung: nach 2.5 s Foto wie bisher, eine Zeile (%s)" % r)
+s = pi(end=3); r = scan(s)
+ok(r.v == 10 and len(r.log) == 1 and r.fertig and s.cam.lens == 1.0, "nichts zum Scharfstellen: Foto mit dem alten Fokus (%s)" % r)
+s = pi(); s.cam.boom = True; r = scan(s)
+ok(r.v == 80 and r.kind == "frame" and r.fertig and s.cam.lens == 1.0, "Fehler beim Sensor-Foto: Kamerabild, Fokus zurück (%s)" % r)
+s = pi(); alt = ns["cam_orient"]
+def bumm(_f):
+    raise ValueError("x")
+ns["cam_orient"] = bumm; r = scan(s); ns["cam_orient"] = alt
+ok(r.v is not None and r.fertig and s.cam.lens == 1.0, "Fehler beim Verarbeiten: Fokus zurück (%s)" % r)
+s = pi(scan=99)
+def alarm():
+    ns["KOPF"]["alarm"] = True
+r = scan(s, alarm); ns["KOPF"]["alarm"] = False
+ok(r.v is None and r.kind == "wait" and r.dt < 1.0 and r.fertig and s.cam.lens == 1.0, "Alarm mittendrin: sofort abgebrochen, Fokus zurück (%s)" % r)
+s = pi(scan=99)
+def weg():
+    HI["want"] = 0.0
+r = scan(s, weg)
+ok(r.fertig and s.cam.lens == 1.0, "niemand wartet mehr: Fokus zurück")
+s = pi(); s.cam.lose = 2; r = scan(s)
+ok(r.v == 80 and r.fertig and s.cam.lens == 1.0 and len([1 for c in s.cam.sets if "LensPosition" in c]) == 3, "Zurücksetzen ging zweimal verloren: nachgeprüft und wiederholt")
+s = pi(scan=99); s2 = pi(lens=3.3)
+def neu():
+    w.cap = s2; s.release()
+r = scan(s, neu)
+ok(r.fertig and s2.cam.lens == 1.0 and s2.cam.mode == 0, "Kamera mittendrin neu geöffnet: die neue bekommt den alten Fokus (%s, Linse %s)" % (r, s2.cam.lens))
+s = pi(motor=False); r = scan(s)
+ok(r.v == 10 and r.kind == "sensor" and r.dt < 1.0 and len(r.log) == 1 and not s.cam.sets, "Pi-Kamera ohne Linsenmotor: Foto wie bisher, nichts verstellt, eine Zeile (%s)" % r)
+C["armed"] = True; ns["LUPE_HI"]["demand_t"] = 0.0; s = pi(); r = scan(s); r2 = scan(s); C["armed"] = False
+ok(r.v == 80 and r.fertig and r2.kind == "wait", "Schutz scharf: ein Foto, das nächste erst nach 10 s")
+# ---- USB
+A, FO = cv2.CAP_PROP_AUTOFOCUS, cv2.CAP_PROP_FOCUS
+usb = lambda **k: ns["CvSource"](V4l(**k), (W, H))
+s = usb(); r = scan(s)
+ok(r.v == 200 and r.kind == "frame" and 1.9 < r.dt < 3.0 and r.gap < 0.2, "USB mit festem Fokus: Autofokus fürs Foto (%s)" % r)
+ok(r.fertig and s.cap.p[A] == 0 and s.cap.p[FO] == 40, "USB: Autofokus wieder aus, alter Wert zurück (%s)" % s.cap.p)
+s = usb(auto=1); r = scan(s)
+ok(r.v == 200 and r.dt < 0.6 and not s.cap.sets, "USB mit Dauer-Autofokus: nichts verstellt, keine Wartezeit (%s)" % r)
+s = usb(auto=-1, focus=-1); r = scan(s)
+ok(r.kind == "frame" and r.dt < 0.6 and len(r.log) == 1 and not s.cap.sets, "USB ohne Autofokus: Foto wie bisher (%s)" % r)
+s = usb()
+s3 = usb(auto=-1, focus=-1)
+def usb_zu():
+    w.cap = s3; time.sleep(0.1); s.release()
+r = scan(s, usb_zu)
+ok(s.cap.p[A] == 0 and s.cap.p[FO] == 40 and r.fertig, "USB-Kamera mittendrin geschlossen: vorher zurückgesetzt (%s)" % s.cap.p)
+s = usb(ff=True); r = scan(s)
+ok(r.kind == "frame" and r.dt < 0.6 and len(r.log) == 1 and not s.cap.sets, "Netzwerkkamera: Foto wie bisher, eine Zeile (%s)" % r)
+C["sim_on"] = True; s = ns["SimCamSource"](usb(ff=True), ns["_sim_token"]()); r = scan(s); C["sim_on"] = False
+ok(r.kind == "frame" and r.dt < 0.6 and len(r.log) == 1 and not s.src.cap.sets, "Simulator: Foto wie bisher, eine Zeile (%s)" % r)
+w.cap = None
+print("RESULT " + json.dumps(K.FEHLER))
+os._exit(0)
+'''
+
+
+def teil_a(datei, tmp, code=None, titel="A) im eigenen Prozess"):
+    print(titel, flush=True)
     env = dict(K.env_for(tmp, os.path.join(tmp, "ahome")), KI_HIER=HIER, KI_TMP=tmp)
-    p = subprocess.run([sys.executable, "-c", TEIL_A, datei], capture_output=True, text=True, env=env, cwd=tmp, timeout=900)
+    p = subprocess.run([sys.executable, "-c", code or TEIL_A, datei], capture_output=True, text=True, env=env, cwd=tmp, timeout=900)
     print("\n".join(x for x in p.stdout.splitlines() if x.startswith("  ")), flush=True)
     m = re.search(r"^RESULT (.*)$", p.stdout, re.M)
     if not m:
-        FEHLER.append("Teil A abgebrochen"); print((p.stderr or "")[-4000:]); return
+        FEHLER.append(titel[:2] + " abgebrochen"); print((p.stderr or "")[-4000:]); return
     FEHLER.extend(json.loads(m.group(1)))
 
 
@@ -608,7 +824,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--datei", default="")
     ap.add_argument("--browser", action="store_true")
-    ap.add_argument("--nur", default="m,a,b")
+    ap.add_argument("--nur", default="m,a,f,b")
     ap.add_argument("--mehr", type=int, default=0)
     ap.add_argument("--bilder", default=os.path.join(tempfile.gettempdir(), "blatt_scanner_bilder"))
     a = ap.parse_args()
@@ -620,6 +836,8 @@ def main():
             teil_m(a.mehr)
         if "a" in a.nur:
             teil_a(datei, tmp)
+        if "f" in a.nur:
+            teil_a(datei, tmp, TEIL_F, "F) Autofokus nur fürs Scan-Foto")
         if "b" in a.nur:
             teil_b(datei, tmp, a.browser, a.bilder)
     finally:

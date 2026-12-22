@@ -362,7 +362,7 @@ Teile (82):
 - `195_ki_eigenes_modell.py` – Eigenes KI-Modell (YOLO als ONNX, trainiert auf GitHub aus Simulator- und echten Bildern). · Einstieg: own_ai_paths(), own_ai_text(), own_ai_download()
 - `196_ki_modell_auto.py` – Eigenes KI-Modell von selbst aktualisieren (täglich, nur wenn die Auswertung nicht schlechter ist). · Einstieg: own_ai_current_meta(), own_ai_not_worse(), own_ai_long_text()
 - `197_ki_daten.py` – KI-Daten aufräumen – Trainingspaket mit «Vielfalt», Liste der Pakete, alte Pakete löschen (Web und Fenster). · Einstieg: kidata_export(), kidata_packs(), kidata_tk_build()
-- `200_erkennung_videoquellen.py` – Video-Quellen (USB, Pi-Kamera, Netz). · Einstieg: open_source() (210), source_label(), cam_turn_frame()
+- `200_erkennung_videoquellen.py` – Video-Quellen (USB, Pi-Kamera, Netz). · Einstieg: open_source() (210), source_label(), cam_turn_frame(), CV_READ_HOOKS (Haken vor jedem Bild einer USB- / Netzwerkkamera)
 - `230_waermebild.py` – Wärmebild-Überlagerung, Nachtsicht, Easter Egg (Herz). · Einstieg: ThermalCam, thermal_absent(), ccw_heart()
 - `232_waermebild_person.py` – Personen im Wärmebild (nachts, wenn die normale Kamera nichts sieht). · Einstieg: thermal_person_active(), foot_estimate(), cam_height_info()
 - `312_erkennung_assistent.py` – Assistent «Erkennung verbessern» – ein geführter Ablauf statt sechs einzelner Funktionen. · Einstieg: tune_assist_start(), tune_assist_stop(), tune_assist_undo()

@@ -5,12 +5,13 @@
 #@ Thema: blinki, erkennung, programm
 #@ Einstieg: _639zzzzzzzzzzzzzq_routes() (ROUTE_HOOKS: /api/blatt (GET / POST), /api/blatt/foto.jpg, /api/blatt/bild.jpg, /blatt.js),
 #@   _ra_639zzzzzzzzzzzzzq (ROLE_HOOKS), bs_find() / bs_flat() / bs_direction() (Bild-Rechnung, BLATT_BILD_PY), bs_photo(), bs_service()
-#@   (LUPE_SVC_HOOKS), bs_block(), bs_approve(), bs_ask() (Cloud, nie mit Werkzeugen), BS_HOOK (CC_TOOL_HOOKS: scan_sheet),
+#@   (LUPE_SVC_HOOKS, CV_READ_HOOKS), bs_af_open() / bs_af_poll() / bs_af_tend() (Autofokus nur fürs Scan-Foto), bs_block(), bs_approve(), bs_ask() (Cloud, nie mit Werkzeugen), BS_HOOK (CC_TOOL_HOOKS: scan_sheet),
 #@   window.MWBLT (Knopf im Live-Bild, Karte im Claude-Chat)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/blatt_scanner_test.py, bs_selftest
-#@ Entscheide: Plan «Blatt-Scanner» (Besitzer 22.12.2026 20:56, Fragebogen + Codewort) – siehe unten
+#@ Entscheide: Plan «Blatt-Scanner» (Besitzer 22.12.2026 20:56, Fragebogen + Codewort) – siehe unten; Autofokus nur für
+#@   das Scan-Foto, danach zurück auf die vorherige Einstellung (Besitzer 23.12.2026)
 # ----------------------------------------------------------------------------
 # Bestätigter Plan (Besitzer 22.12.2026 20:56) und Umsetzung:
 #  Start      Knopf 📄 in der Knopfleiste des Live-Bilds (nur Administrator), /?blatt=1 (Pi-Fenster: Mehr › «📄 Blatt scannen») oder Claude im
@@ -20,6 +21,12 @@
 #             Privatzonen / Schlafplätze schwarz). Anders als die Lupe auch, wenn jemand im Bild ist (er sitzt selbst am Tisch) –
 #             ausser der Schutz ist scharf. Bei Alarm, Aufnahme, Folgen, fahrendem Kopf wartet der Scanner mit Meldung (bs_block); scharf
 #             geschaltet höchstens ein Foto alle 10 s (wie die Lupe). Andere Kameras / Simulator: das volle Kamerabild (Hinweis).
+#  Autofokus  nur für das Scan-Foto (Besitzer 23.12.2026), ohne Einstellung: vorherige Werte lesen, scharf stellen (höchstens BS_AF_S), Foto,
+#             Werte zurück – IMMER, auch bei Fehler, Abbruch, Alarm, neu geöffneter Kamera – und nachgeprüft (bs_af_tend). Alles in kleinen
+#             Schritten im Faden der Kamera-Schleife: sie liefert währenddessen weiter Bilder, die Erkennung läuft. Pi-Kamera mit Linsenmotor
+#             (picamera2: AfMode / AfTrigger / LensPosition), USB-Kamera (V4L2: Autofokus an, danach aus + alter Fokuswert; stellt sie schon
+#             dauernd selbst scharf, bleibt alles, wie es ist). Pi-Kamera ohne Linsenmotor, Netzwerkkamera, Simulator, Demo: Foto wie bisher,
+#             eine Zeile im Protokoll. Der Fokus der Lupe und des Live-Bilds bleibt unverändert.
 #  Ecken      bs_find: Flächen, Kanten und Geraden geben Kandidaten, bewertet nach Kanten entlang der Seiten, Fläche, Papier innen /
 #             Tisch aussen, «gehen die Kanten hinter der Ecke weiter?»; _bs_refine: Geraden durch die stärksten Stufen im grossen Bild.
 #             Nicht sicher = Startrahmen mit Hinweis. Ziehen: relativ, langsam = halb so weit, Lupenfenster 4-fach neben dem Finger.
@@ -823,7 +830,13 @@ BS_JPG_MAX = 3 * 1024 * 1024                 # bytes of the finished sheet (limi
 BS_BOXES = 60
 BS_TOKENS = 8192
 BS = {"lock": threading.RLock(), "shots": {}, "jobs": {}, "timer": None}
-BS_HI = {"want": 0.0, "ev": threading.Event(), "frame": None, "err": "", "lock": threading.Lock()}
+BS_HI = {"want": 0.0, "ev": threading.Event(), "frame": None, "kind": "", "err": "", "lock": threading.Lock(), "run": None, "still": False}
+BS_AF_S = 2.5                                # s: at most this long for the autofocus, then the photo as before
+BS_AF_USB_S = 2.0                            # s: a USB camera does not tell when it is sharp - this long, then the photo
+BS_AF_STEP = 0.12                            # s between two looks at the state (each costs the camera loop one picture)
+BS_AF_CHECK = 0.4                            # s after setting back: is the old value there again? also the pause before a photo without autofocus
+BS_AF_TRIES = 8
+BS_AF_BACK = {}                              # camera -> what is still to be set back / checked
 BS_SCAN_RE = re.compile(
     r"(?:\b(?:scann?e?n?|scanne|einscannen|scannst|abscannen|ein(?:zu)?lesen|fotografier\w*)\b.{0,40}?\b(?:blatt|bl[aä]tter|arbeitsblatt|zettel|papier|dokument|aufgabenblatt|"
     r"seite|brief)\b|\b(?:blatt|bl[aä]tter|arbeitsblatt|zettel|papier|dokument|aufgabenblatt|seite|brief)\b.{0,30}?\b(?:scann?en|scan|einscannen|abscannen|einlesen|fotografieren)\b|"
@@ -921,32 +934,224 @@ def bs_test_picture(src):
     return apply_privacy(img) if img is not None else None
 
 
-def bs_service(src):
-    """LUPE_SVC_HOOKS: in the thread of the camera loop"""
+def bs_af_open(src):
+    """what is set now, so that it can come back -> {"key", "dev", "pi", "old"}, "self" (it focuses all the time by itself) or None (no
+    autofocus, or its setting cannot be read: then nothing is touched)"""
+    cam, cap = getattr(src, "cam", None), getattr(src, "cap", None)
+    if isinstance(src, PiCamSource):
+        have = cam.camera_controls
+        if not all(k in have for k in ("AfMode", "AfTrigger", "LensPosition")):
+            return None                                          # a camera without a lens motor
+        md = cam.capture_metadata() or {}
+        if md.get("LensPosition") is None:
+            return None
+        # libcamera does not report the mode; MoveEye sets it nowhere else, so it is the one the camera starts with (Raspberry Pi: 0 = manual)
+        mode = md.get("AfMode", have["AfMode"][2])
+        return {"key": ("pi", getattr(cam, "camera_idx", 0)), "dev": cam, "pi": True, "old": {"AfMode": int(mode or 0), "LensPosition": float(md["LensPosition"])}}
+    if isinstance(src, CvSource):
+        on, foc = float(cap.get(cv2.CAP_PROP_AUTOFOCUS)), float(cap.get(cv2.CAP_PROP_FOCUS))
+        if on < 0 or foc < 0:                                    # -1 = the driver does not know it (network cameras: 0, and set() below says no)
+            return None
+        return "self" if on > 0 else {"key": ("usb", id(cap)), "dev": cap, "pi": False, "old": foc}
+    return None
+
+
+def bs_af_start(af):
+    if af["pi"]:
+        af["dev"].set_controls({"AfMode": 1, "AfTrigger": 0})    # auto (once), start
+        return True
+    return bool(af["dev"].set(cv2.CAP_PROP_AUTOFOCUS, 1))
+
+
+def bs_af_poll(af):
+    """None = still busy, "" = sharp, else why not (English)"""
+    now = time.time()
+    if not af["pi"]:
+        return "" if now - af["t"] >= BS_AF_USB_S else None
+    if now >= af.get("next", 0.0):
+        af["next"] = now + BS_AF_STEP
+        st = int((af["dev"].capture_metadata() or {}).get("AfState") or 0)      # 0 idle, 1 scanning, 2 focused, 3 failed
+        if st in (2, 3) and now - af["t"] > 0.3:                 # the first pictures may still tell the state from before
+            return "" if st == 2 else "nothing to focus on"
+    return "it took too long" if now - af["t"] >= BS_AF_S else None
+
+
+def bs_af_set(af):
+    d, old = af["dev"], af["old"]
+    if af["pi"]:
+        d.set_controls(dict(old))
+    else:
+        d.set(cv2.CAP_PROP_AUTOFOCUS, 0)                         # first the automatic off - with it on the camera refuses the value
+        d.set(cv2.CAP_PROP_FOCUS, old)
+
+
+def bs_af_is(af):
+    d, old = af["dev"], af["old"]
+    if af["pi"]:
+        v = (d.capture_metadata() or {}).get("LensPosition")
+        return old["AfMode"] != 0 or (v is not None and abs(float(v) - old["LensPosition"]) < 0.1)
+    return float(d.get(cv2.CAP_PROP_AUTOFOCUS)) == 0 and abs(float(d.get(cv2.CAP_PROP_FOCUS)) - old) < 1e-3
+
+
+def bs_af_back(af):
+    """back to the setting from before; bs_af_tend looks whether it is there and repeats it if not"""
+    af.update(n=1, t=time.time())
+    BS_AF_BACK[af["key"]] = af
+    try:
+        bs_af_set(af)
+    except Exception as e:
+        log_quiet("blatt.focus_back", e)
+
+
+def bs_af_tend(src):
+    """in the camera loop: check what was set back. A Pi camera opened again keeps its lens where it was: then the new one gets the value"""
+    for k, af in list(BS_AF_BACK.items()):
+        if k[0] == "pi" and isinstance(src, PiCamSource) and getattr(src.cam, "camera_idx", 0) == k[1]:
+            if af["dev"] is not src.cam:
+                af.update(dev=src.cam, t=0.0, n=0)
+        elif af["dev"] is not getattr(src, "cap", None):
+            if not af["pi"]:
+                BS_AF_BACK.pop(k, None)                          # a USB camera is set back when it is closed (focus_undo)
+            continue
+        if time.time() - af["t"] < BS_AF_CHECK:
+            continue
+        try:
+            if af["n"] and bs_af_is(af):
+                BS_AF_BACK.pop(k, None)
+                src.focus_undo = None
+                continue
+            if af["n"] >= BS_AF_TRIES:
+                BS_AF_BACK.pop(k, None)
+                log_event("sys", "Sheet scanner: the focus could not be set back to its old value")
+                continue
+            af.update(n=af["n"] + 1, t=time.time())
+            bs_af_set(af)
+        except Exception as e:
+            af.update(n=af["n"] + 1, t=time.time())
+            log_quiet("blatt.focus_back", e)
+            if af["n"] > BS_AF_TRIES:
+                BS_AF_BACK.pop(k, None)
+
+
+def bs_af_quiet(why):
+    log_event("sys", "Sheet scanner: photo without autofocus (%s)" % why)
+
+
+def bs_run_end(run, err=""):
+    """the photo is there, or it does not come: the focus always goes back"""
     hi = BS_HI
-    if not hi["want"] or time.time() > hi["want"]:
-        return
+    hi["run"] = None
+    if run["af"]:
+        bs_af_back(run["af"])
+        run["af"] = None
+    hi["want"] = 0.0
+    if err:
+        hi["err"] = err
+    hi["ev"].set()
+
+
+def bs_run_start(src):
+    run = {"src": src, "step": "photo", "af": None, "t": 0.0, "used": False}
+    BS_HI["run"] = run
+    try:
+        af = bs_af_open(src)
+        if af == "self":
+            log_event("sys", "Sheet scanner: the autofocus of this camera is always on - nothing changed")
+        elif af is None:
+            bs_af_quiet("this camera has none")
+        else:
+            run["af"] = af                                       # from here on bs_run_end sets it back, whatever happens
+            af["t"] = time.time()
+            if not af["pi"]:
+                src.focus_undo = lambda: bs_af_set(af)           # 200: closed in the middle - the USB camera would keep the value
+            if bs_af_start(af):
+                run.update(step="focus", used=True)
+            else:
+                run["af"] = None                                 # the camera did not take it: nothing was changed
+                src.focus_undo = None
+                bs_af_quiet("this camera has none")
+    except Exception as e:
+        bs_run_nofocus(run, type(e).__name__)
+    return run
+
+
+def bs_run_nofocus(run, why):
+    """no sharp focus: first back to the old value, then the photo as before"""
+    bs_af_quiet(why)
+    if run["af"]:
+        bs_af_back(run["af"])
+        run.update(af=None, step="settle", t=time.time() + BS_AF_CHECK)
+    else:
+        run["step"] = "photo"
+
+
+def bs_service(src):
+    """LUPE_SVC_HOOKS / CV_READ_HOOKS: in the thread of the camera loop, before every picture. Never waits here: one small step per picture"""
+    hi, run = BS_HI, BS_HI["run"]
     w = WATCH_REF.get("w")
     if w is None or getattr(w, "cap", None) is not src:
         return
-    hi["want"] = 0.0
+    if BS_AF_BACK:
+        bs_af_tend(src)
+    if run is not None and (run["src"] is not src or time.time() > hi["want"]):      # another camera now, or nobody waits any more
+        bs_run_end(run)
+        return
+    if run is None and (not hi["want"] or time.time() > hi["want"] or any(a["dev"] in (getattr(src, "cam", None), getattr(src, "cap", None)) for a in BS_AF_BACK.values())):
+        return                                                   # (still setting back: the next photo starts after it)
     try:
         why = bs_block(w)                                        # once more: something may have happened since the request
         if why:
-            hi["err"] = "wait:" + why
+            if run is None:
+                hi["want"] = 0.0; hi["err"] = "wait:" + why; hi["ev"].set()
+            else:
+                bs_run_end(run, "wait:" + why)
             return
-        img = bs_test_picture(src)
-        hi["frame"] = img if img is not None else lupe_take(src)[0]
-        if CFG.get("armed"):
+        if run is None:
+            run = bs_run_start(src)
+        if run["step"] == "focus":
+            try:
+                r = bs_af_poll(run["af"])
+            except Exception as e:
+                r = type(e).__name__
+            if r is None:
+                return
+            if r:
+                bs_run_nofocus(run, r)
+            else:
+                run["step"] = "photo"
+        if run["step"] == "settle":
+            if time.time() < run["t"]:
+                return
+            run["step"] = "photo"
+        if run["step"] == "photo":
+            if hi["still"]:
+                try:
+                    img = bs_test_picture(src)
+                    hi["frame"], hi["kind"] = img if img is not None else lupe_take(src)[0], "sensor"
+                except Exception as e:
+                    log_event("sys", "Sheet scanner: no sharp photo (%s) - the camera picture is used" % str(e)[:100])
+            if hi["frame"] is None:                              # the full camera frame (privacy zones already black, 410), a fresh one
+                w.frame_raw = None
+                w.raw_until = max(w.raw_until, time.time() + 6)
+                run["step"] = "frame"
+                return
+        elif w.frame_raw is None:
+            return
+        else:
+            hi["frame"], hi["kind"] = w.frame_raw.copy(), "frame"
+        if CFG.get("armed") and (hi["kind"] == "sensor" or run["used"]):
             LUPE_HI["demand_t"] = time.time()
+        bs_run_end(run)
     except Exception as e:
-        hi["err"] = "error:" + type(e).__name__
-        log_event("sys", "Sheet scanner: no sharp photo (%s) - the camera picture is used" % str(e)[:100])
-    finally:
-        hi["ev"].set()
+        log_quiet("blatt.photo", e)
+        if run is not None:
+            bs_run_end(run, "error:" + type(e).__name__)
+        else:
+            hi["want"] = 0.0; hi["err"] = "error:" + type(e).__name__; hi["ev"].set()
 
 
 LUPE_SVC_HOOKS.append(bs_service)
+CV_READ_HOOKS.append(bs_service)
 
 
 def bs_photo():
@@ -958,19 +1163,23 @@ def bs_photo():
     if why:
         return None, "wait", why
     src = getattr(w, "cap", None)
-    if callable(getattr(src, "lupe_hires", None)) and not CFG.get("sim_on") and getattr(src, "_lupe_off", 0.0) < time.time():
+    still = callable(getattr(src, "lupe_hires", None)) and getattr(src, "_lupe_off", 0.0) < time.time()
+    if not CFG.get("sim_on") and (still or isinstance(src, (PiCamSource, CvSource))):
         with BS_HI["lock"]:
-            BS_HI.update(frame=None, err="")
+            BS_HI.update(frame=None, kind="", err="", still=still)
             BS_HI["ev"].clear()
-            BS_HI["want"] = time.time() + BS_WAIT_S
-            BS_HI["ev"].wait(BS_WAIT_S)
+            t = BS_WAIT_S + BS_AF_S
+            BS_HI["want"] = time.time() + t
+            BS_HI["ev"].wait(t)
             BS_HI["want"] = 0.0
-            img, err = BS_HI["frame"], BS_HI["err"]
+            img, kind, err = BS_HI["frame"], BS_HI["kind"], BS_HI["err"]
             BS_HI["frame"] = None
         if img is not None:
-            return img, "sensor", ""
+            return img, kind, ""
         if err.startswith("wait:"):
             return None, "wait", err[5:]
+    else:
+        bs_af_quiet("simulator" if CFG.get("sim_on") else "this camera has none")
     w.frame_raw = None                                           # the full camera frame (privacy zones already black, 410), a fresh one
     w.raw_until = time.time() + 6
     for _i in range(50):
@@ -1606,7 +1815,7 @@ BS_JS_KEYS = sorted(set(re.findall(r'(?<![A-Za-z_.])t\("((?:[^"\\]|\\.)*)"\)', B
 HELP_BS = {
     "de": '<div id="blatt-help"><p><b>📄 Blatt-Scanner</b> (nur Administrator): MoveEye neben ein Blatt auf den Tisch stellen, den Kopf von Hand grob aufs Blatt richten, dann im Live-Bild '
           'auf das Scan-Symbol tippen (hat das Bild am Handy zu viele Knöpfe, steht «📄 Blatt scannen» darunter bei den Schnellschaltern; Pi-Fenster: Mehr → «📄 Blatt scannen») – oder im Claude-Chat schreiben «Scanne das Blatt»; Claude scannt nie von sich aus.</p><ul>'
-          '<li><b>Ecken:</b> MoveEye macht ein scharfes Foto und setzt die vier Ecken selbst. Stimmt eine nicht, zieh sie mit dem Finger: neben dem Finger zeigt ein Lupenfenster den genauen Punkt '
+          '<li><b>Ecken:</b> MoveEye stellt scharf (nur fürs Foto, wenn die Kamera das kann; danach gilt wieder der alte Fokus), macht das Foto und setzt die vier Ecken selbst. Stimmt eine nicht, zieh sie mit dem Finger: neben dem Finger zeigt ein Lupenfenster den genauen Punkt '
           '(4-fach, Kreuz in der Mitte); langsam gezogen bewegt sich die Ecke nur halb so weit.</li>'
           '<li><b>Prüfen:</b> Das Blatt wird ausgeschnitten, gerade gerechnet und richtig gedreht (⟳ dreht um 90°). Mit «⬛ Schwärzen» ziehst du Rechtecke über Namen usw.; sie werden fest ins Bild '
           'gerechnet (↶ nimmt das letzte zurück, nur vor der Freigabe).</li>'
@@ -1617,7 +1826,7 @@ HELP_BS = {
           'Arbeitsspeicher und verfallen nach 10 Minuten. Tipp: gutes Licht, das Blatt möglichst gross im Bild.</li></ul></div>',
     "en": '<div id="blatt-help"><p><b>📄 Sheet scanner</b> (administrator only): put MoveEye next to a sheet on the table, point the head roughly at it by hand, then tap the scan symbol on the live '
           'picture (when the picture on the phone has too many buttons, «📄 Scan a sheet» is below it with the quick switches; Pi window: More → «📄 Scan a sheet») – or write «Scan the sheet» in the chat with Claude; Claude never scans on its own.</p><ul>'
-          '<li><b>Corners:</b> MoveEye takes a sharp photo and sets the four corners itself. If one is wrong, drag it: a magnifier window beside your finger shows the exact point (4 times, cross in the '
+          '<li><b>Corners:</b> MoveEye focuses (only for the photo, if the camera can; then the old focus is back), takes the photo and sets the four corners itself. If one is wrong, drag it: a magnifier window beside your finger shows the exact point (4 times, cross in the '
           'middle); dragged slowly, the corner moves only half as far.</li>'
           '<li><b>Check:</b> the sheet is cut out, straightened and turned the right way (⟳ turns by 90°). «⬛ Black out»: drag rectangles over names etc.; they are written into the picture itself (↶ takes the last one back, '
           'only before the release).</li>'
@@ -1627,15 +1836,15 @@ HELP_BS = {
           '<li><b>It waits</b> during an alarm, a recording, following or a moving head, and when the protection is on and somebody is in the picture. Privacy zones and sleeping places stay black. Scans are only in memory '
           'and forgotten after 10 minutes. Tip: good light, the sheet as big as possible in the picture.</li></ul></div>',
     "fr": '<div id="blatt-help"><p><b>📄 Scanner de feuilles</b> (administrateur seulement) : place MoveEye à côté d’une feuille, oriente la tête à la main, puis touche le symbole de scan sur l’image en direct – ou '
-          'écris «Scanne la feuille» dans la discussion avec Claude ; Claude ne scanne jamais de lui-même. MoveEye trouve les quatre coins ; fais-les glisser si nécessaire (loupe à côté du doigt). La feuille est redressée et '
+          'écris «Scanne la feuille» dans la discussion avec Claude ; Claude ne scanne jamais de lui-même. MoveEye fait la mise au point (seulement pour la photo, si la caméra le peut) et trouve les quatre coins ; fais-les glisser si nécessaire (loupe à côté du doigt). La feuille est redressée et '
           'tournée (⟳). «⬛ Noircir» écrit des rectangles dans l’image même. Tu libères exactement l’image que tu vois ; rien ne part avant. Ensuite : 💾 enregistrer (sac à dos, seulement pour toi), 📋 copier le texte ou '
           '🤖 résoudre (réponse dans la discussion). Le scanner attend pendant une alarme, un enregistrement ou un suivi. Les scans sont oubliés après 10 minutes.</p></div>',
     "it": '<div id="blatt-help"><p><b>📄 Scanner di fogli</b> (solo amministratore): metti MoveEye accanto a un foglio, orienta la testa a mano, poi tocca il simbolo di scansione sull’immagine dal vivo – o scrivi '
-          '«Scansiona il foglio» nella chat con Claude; Claude non scansiona mai da solo. MoveEye trova i quattro angoli; trascinali se serve (lente accanto al dito). Il foglio viene raddrizzato e ruotato (⟳). «⬛ Annerire» '
+          '«Scansiona il foglio» nella chat con Claude; Claude non scansiona mai da solo. MoveEye mette a fuoco (solo per la foto, se la telecamera può) e trova i quattro angoli; trascinali se serve (lente accanto al dito). Il foglio viene raddrizzato e ruotato (⟳). «⬛ Annerire» '
           'scrive rettangoli nell’immagine stessa. Rilasci esattamente l’immagine che vedi; prima non parte nulla. Poi: 💾 salva (zaino, solo per te), 📋 copia testo o 🤖 risolvi (risposta nella chat). Lo scanner attende '
           'durante un allarme, una registrazione o un inseguimento. Le scansioni vengono dimenticate dopo 10 minuti.</p></div>',
     "rm": '<div id="blatt-help"><p><b>📄 Scanner da fegls</b> (mo administratur): metta MoveEye sper in fegl, drizza il chau a maun, lura tutga il simbol da scan sin il maletg live – u scriva «Scannescha il fegl» en il '
-          'chat cun Claude; Claude na scannescha mai da sasez. MoveEye chatta ils quatter chantuns; als tira sch’i dovra (lupa sper il det). Il fegl vegn drizzà e volvì (⟳). «⬛ Far nair» scriva rectanguls en il maletg '
+          'chat cun Claude; Claude na scannescha mai da sasez. MoveEye metta a focus (mo per la foto, sche la camera po) e chatta ils quatter chantuns; als tira sch’i dovra (lupa sper il det). Il fegl vegn drizzà e volvì (⟳). «⬛ Far nair» scriva rectanguls en il maletg '
           'sez. Ti deliberescha exact il maletg che ti vesas; avant na va nagut davent. Lura: 💾 memorisar (satgados, mo per tai), 📋 copiar il text u 🤖 schliar (resposta en il chat). Il scanner spetga durant in alarm, ina '
           'registraziun u suandar. Ils scans vegnan emblidads suenter 10 minutas.</p></div>',
 }
@@ -1663,7 +1872,7 @@ def bs_selftest():
     for r in ("view", "family", "kid", "custom"):
         assert not any(role_allows(r, p, m, {}) for p in BS_PATHS for m in ("GET", "POST")), "only the administrator: " + r
     assert all(p in APPKEY_DENY_PATHS and p in LOCK_DENY_PATHS for p in BS_PATHS)
-    assert BS_HOOK in CC_TOOL_HOOKS and bs_service in LUPE_SVC_HOOKS and _pf_blatt in PAGE_FILTERS, "hook lists"
+    assert BS_HOOK in CC_TOOL_HOOKS and bs_service in LUPE_SVC_HOOKS and bs_service in CV_READ_HOOKS and _pf_blatt in PAGE_FILTERS, "hook lists"
     for q in ("Scanne das Blatt", "Scanne bitte das Arbeitsblatt vor dir", "Kannst du das Blatt einscannen?", "Blatt scannen", "Scan the sheet, please", "Scanne la feuille", "Scansiona il foglio", "Scannescha il fegl", "Lies das Blatt ein",
               "Scanne das Blatt, ich verstehe es nicht"):
         assert bs_asked(q), q
