@@ -66,11 +66,17 @@ void fragment() {
 	float fl = smoothstep(0.52, 0.68, mid * 0.55 + gross * 0.25 + fein * 0.2 + (COLOR.g - 0.5) * 0.55);
 	float moos = clamp(auf * (0.75 + 0.25 * COLOR.g) + haengt * 0.7 + fl * 0.75 + fuge * 0.3, 0.0, 1.0);
 	moos *= mix(1.0, smoothstep(0.25, 0.55, hk + 0.25 * moos), 0.5);                       // the stones look through
-	vec3 mc = mix(vec3(0.075, 0.115, 0.026), vec3(0.19, 0.22, 0.05), smoothstep(0.3, 0.75, fein * 0.6 + gross * 0.4)) * (0.72 + 0.6 * hk);
+	// close up: little cushions and stalks, not a smear (fades out where a pixel covers more than that)
+	float pol = no3(wp * 1.9 + 0.2, w);
+	float hal = no3(wp * 6.3 + 0.4, w);
+	float nah = 1.0 - smoothstep(0.012, 0.05, max(length(px), length(py)));
+	vec3 mc = mix(vec3(0.07, 0.115, 0.03), vec3(0.155, 0.195, 0.05), smoothstep(0.3, 0.75, fein * 0.6 + gross * 0.4)) * (0.72 + 0.6 * hk);
+	mc *= mix(1.0, 0.35 + 0.75 * smoothstep(0.25, 0.7, pol) + 0.6 * smoothstep(0.35, 0.75, hal), 0.35 + 0.65 * nah);
 	col = mix(col, mc, moos * 0.92);
 	col *= mix(0.6, 1.08, smoothstep(0.1, 0.75, hk));
 	col *= COLOR.r;
 	col = mix(col, vec3(0.9, 0.92, 0.95), snow_amount * smoothstep(0.4, 0.8, n.y));
+	dk += (vec3(pol, hal, no3(wp * 5.1 + 0.8, w)) - 0.5) * 1.5 * moos * nah;
 	vec3 nw = normalize(n + dk * (1.25 - 0.6 * moos) + vec3(0.0, 0.12, 0.0));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	ALBEDO = clamp(col, 0.0, 0.62) * (1.0 - 0.3 * wet);

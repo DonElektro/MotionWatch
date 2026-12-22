@@ -36,6 +36,7 @@ const BACH_Q := [[52.0, -8.5], [60.0, -6.0], [75.0, -4.6], [95.0, -4.2], [112.0,
 const PFAD_Q := [[0.0, 0.0], [30.0, 0.0], [45.0, 1.5], [60.0, 2.5], [80.0, 2.8], [100.0, 2.4], [120.0, 2.8], [150.0, 2.2], [180.0, 3.5],
 		[210.0, 2.5], [240.0, 2.5], [280.0, 1.5]]
 const BACH_W := 1.35                   # half width of the water
+const WAND_K := 0.68                    # height of the walls in the valley (22.12.2026, first pictures: no sky to be seen)
 const SONNE := Vector2(0.96, 0.28)     # towards the morning sun (x, z): the walls on that side are lower, the light comes in
 
 static var pts := PackedVector2Array()  # the axis, every metre
@@ -119,7 +120,7 @@ static func generate() -> void:
 	for L in NISCHEN:
 		var i0 := naechst(Vector2(L[0][0], L[0][1]))
 		for e in _linie(L, 2.0):
-			kreise.append([Vector2(e[0], e[1]), float(e[2]), ys[i0] + float(e[3]), hs[i0] * 0.85, ss[i0]])
+			kreise.append([Vector2(e[0], e[1]), float(e[2]), ys[i0] + float(e[3]), hs[i0] * 0.6, ss[i0]])
 	for i in range(kreise.size()):
 		var p: Vector2 = kreise[i][0]
 		for a in range(int(floor((p.x - 48.0) / 16.0)), int(floor((p.x + 48.0) / 16.0)) + 1):
@@ -264,9 +265,10 @@ static func _werte(p: Vector2) -> Array:
 	var h: float = f[2]
 	if f.size() > 4:
 		var weg := (p - (f[4] as Vector2)).normalized()
-		h += _n1.get_noise_2d(p.x * 0.55, p.y * 0.55 + 300.0) * 9.0
+		h += _n1.get_noise_2d(p.x * 0.55, p.y * 0.55 + 300.0) * 7.0
 		h -= 7.0 * maxf(0.0, weg.dot(SONNE.normalized())) * smoothstep(40.0, 60.0, float(f[3])) * smoothstep(-22.0, -10.0, D)
-	return [D, b, maxf(9.0, h), f[3]]
+	h *= lerpf(1.0, WAND_K, smoothstep(SPALT_S - 6.0, SPALT_S + 16.0, float(f[3])))   # sky over the walls also from the follow camera
+	return [D, b, maxf(8.0, h), f[3]]
 
 
 static func kachel(key: Vector2i) -> Array:

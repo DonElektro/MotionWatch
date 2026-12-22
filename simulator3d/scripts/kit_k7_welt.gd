@@ -20,6 +20,7 @@ const Natur = preload("res://scripts/grafik_natur.gd")
 
 const TIEF := 430.0                    # the meshes with the ground material lie in a node lifted by this: the shader of the
                                        # Bergtal draws lush meadow only below ~300 m (valley height), this valley is at 680
+const FELS_TON := Color(0.44, 0.375, 0.275)
 const SICHT := 170.0                   # nothing here is seen farther (the longest view is ~75 m)
 
 var bt
@@ -98,6 +99,7 @@ func bauen(bt_, lite_ := false) -> void:
 	_wiese()
 	_steinbock_bauen()
 	if not lite:
+		_gang()
 		_schweben()
 	_fertig = true
 	info_d = {"ms": Time.get_ticks_msec() - t0, "netze_ms": t1 - t0, "waende_ms": t2 - t1, "lite": lite}.merged(info_d)
@@ -170,13 +172,13 @@ const C_SAFTIG := Color(0.27, 0.45, 0.14)
 const C_GOLD := Color(0.5, 0.55, 0.2)
 const C_MOOS := Color(0.22, 0.3, 0.11)
 const C_KIES := Color(0.62, 0.57, 0.47)
-const C_ERDE := Color(0.36, 0.3, 0.21)
-const C_DUNKEL := Color(0.075, 0.07, 0.065)
+const C_ERDE := Color(0.47, 0.385, 0.26)
+const C_DUNKEL := Color(0.27, 0.235, 0.185)
 
 
 func _dunkel(s: float) -> float:
 	"""1 = deep in the passage … 0 = outside"""
-	return 1.0 - smoothstep(18.0, G.SPALT_S + 3.0, s)
+	return 1.0 - smoothstep(15.0, G.SPALT_S - 1.0, s)
 
 
 func _farbe(x: float, z: float, D: float, s: float) -> Color:
@@ -189,7 +191,7 @@ func _farbe(x: float, z: float, D: float, s: float) -> Color:
 	c = c.lerp(C_MOOS, (1.0 - smoothstep(0.6, 3.6, D + n * 2.0)) * 0.85)
 	c = c.lerp(C_KIES, (1.0 - smoothstep(1.3, 2.1, b.x + n2 * 0.7)))
 	var pf: float = G.pfad_d(p)
-	c = c.lerp(C_ERDE.lerp(C_KIES, 0.45 + n2), (1.0 - smoothstep(0.35, 1.05, pf + n2 * 0.55 + n * 0.3)) * 0.8 * (1.0 - _dunkel(s)))
+	c = c.lerp(C_ERDE.lerp(C_KIES, 0.45 + n2), (1.0 - smoothstep(0.4, 1.15, pf + n2 * 0.5 + n * 0.3)) * 0.95 * (1.0 - _dunkel(s)))
 	c = c.lerp(C_KIES.darkened(0.25), (1.0 - smoothstep(30.0, 40.0, s)) * 0.8)
 	return c.lerp(C_DUNKEL, _dunkel(s))
 
@@ -263,7 +265,7 @@ func _boden_netz() -> void:
 
 func hang_y(x: float, z: float, D: float) -> float:
 	"""the slope above the walls: from just under their rounded edge gently up, away from the valley"""
-	return G.boden(x, z) + G.wert(x, z, 2) - 0.9 + 1.3 * smoothstep(3.0, 8.0, -D) + 0.42 * maxf(-D - 6.0, 0.0) \
+	return G.boden(x, z) + G.wert(x, z, 2) + 0.4 - 3.5 * (1.0 - smoothstep(4.5, 7.0, -D)) + 0.42 * maxf(-D - 6.0, 0.0) \
 			+ _nz.get_noise_2d(x * 0.5, z * 0.5) * minf(-D * 0.3, 4.0)
 
 
@@ -360,8 +362,9 @@ func _waende_netz() -> void:
 				var o2 := minf(ot + float(extra[r][0]), maxo[i] + 0.4)
 				var q2 := p + N[i] * o2
 				var yy := y1 + float(extra[r][1]) + _nz.get_noise_2dv(q2 * 1.7) * 0.7
-				if r == 3:
-					yy = minf(yy, hang_y(q2.x, q2.y, minf(G.abstand(q2.x, q2.y), -3.0)) - 0.35)
+				if r == 3:                                           # the last row meets the slope behind: no gap under it
+					var d2: float = G.abstand(q2.x, q2.y)
+					yy = hang_y(q2.x, q2.y, d2) + 0.1 if d2 < -4.0 else minf(yy, hang_y(q2.x, q2.y, minf(d2, -3.0)) - 0.35)
 				P[(rows + r) * n + i] = Vector3(q2.x, yy, q2.y)
 		_wand.append({"n": n, "m": alle, "rows": rows, "p": P, "l": L, "nn": N, "fy": fy, "hh": hh})
 		var NO := PackedVector3Array()
@@ -382,8 +385,8 @@ func _waende_netz() -> void:
 				var rund := (P[mini(r + 2, alle - 1) * n + i] + P[maxi(r - 2, 0) * n + i] + P[r * n + (i + 2) % n] + P[r * n + (i - 2 + n) % n]) * 0.25
 				var tief := clampf((rund - c).dot(nn) / 0.9, -0.6, 1.0)
 				var ao := clampf(1.0 - 0.5 * maxf(tief, 0.0) + 0.12 * maxf(-tief, 0.0), 0.35, 1.1)
-				ao *= lerpf(0.72, 1.0, smoothstep(0.0, 3.5, c.y - fy[i]))
-				ao = lerpf(ao, 0.09 + 0.3 * smoothstep(6.0, 11.0, c.y - fy[i]), du[i])
+				ao *= lerpf(0.82, 1.0, smoothstep(0.0, 3.5, c.y - fy[i]))
+				ao = lerpf(ao, 0.34 + 0.2 * smoothstep(6.0, 11.0, c.y - fy[i]), du[i])
 				var hoch2 := c.y - fy[i]
 				var moos := clampf(0.55 + 0.35 * (1.0 - smoothstep(0.5, 5.0, hoch2)) - 0.22 * smoothstep(8.0, 18.0, hoch2) + _nz.get_noise_3dv(c * 0.7) * 0.5, 0.0, 1.0)
 				CO[r * n + i] = Color(ao, moos * (1.0 - du[i] * 0.7), 0.0, 1.0)
@@ -422,6 +425,30 @@ func _waende_netz() -> void:
 			mi.visibility_range_end = SICHT
 			i0 = i1
 	info_d["wand_dreiecke"] = tris
+	if not lite:
+		_schattenwand()
+
+
+func _schattenwand() -> void:
+	"""only for the shadow: a plain wall 1.2 m inside the rock - without it a bright seam of sun runs along the foot of the walls
+	(the bias of the shadow map lets the light through where wall and ground meet)"""
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for w in _wand:
+		var n: int = w["n"]
+		var P: PackedVector3Array = w["p"]
+		for i in range(0, n, 2):
+			var k := (i + 2) % n
+			var e := []
+			for q in [i, k]:
+				var t: Vector2 = w["nn"][q]
+				var o := Vector3(t.x, 0, t.y) * 0.8
+				e.append(P[q] + o - Vector3(0, 1.5, 0))
+				e.append(P[4 * n + q] + o)
+			for t in [0, 1, 2, 2, 1, 3]:
+				st.add_vertex(e[t])
+	var mi: MeshInstance3D = m.add_mesh(holder, st.commit(), Vector3.ZERO, fels_mt, 11.0)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 
 func _dach() -> void:
@@ -485,6 +512,8 @@ func wand_bei(p: Vector2, d: Vector2) -> Array:
 func _wasser() -> void:
 	var neu: bool = Natur.stufe(m) > 0 and not lite
 	var mt: Material = Natur.bach_material(m, false) if neu else bt._water_mat(false)
+	if neu:
+		(mt as ShaderMaterial).set_shader_parameter("tiefe_farbe", Vector3(0.03, 0.19, 0.175))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n: int = G.bach.size()
@@ -513,7 +542,7 @@ func _wasser() -> void:
 	# the falls: [from, direction, width] - the first is what one sees out of the cleft; the wall behind each is wet
 	var q0: Vector2 = G.bach[0]
 	_fall(Vector2(-1420.0, 920.0), Vector2(-0.90, 0.44), 1.9, mt, neu)
-	_fall(Vector2(-1478.0, 887.0), Vector2(-0.35, -0.94), 0.8, mt, neu)
+	_fall(Vector2(-1478.0, 887.0), Vector2(-0.35, -0.94), 1.1, mt, neu)
 	_fall(Vector2(-1543.0, 934.0), Vector2(-0.45, 0.9), 1.3, mt, neu)
 	info_d["bach_m"] = snappedf(acc, 0.1)
 
@@ -543,6 +572,13 @@ func _fall(von: Vector2, d: Vector2, breite: float, wasser_mt: Material, neu: bo
 			o = minf(o, (q - mitte).dot(-vor))                       # how far back the rock is
 		weit = minf(weit, o)
 		linie.append([mitte - vor * (weit - 0.22 - 0.012 * (rows - r)), P[r * n + i].y])
+	# one calm curve out over the bulges instead of a kink at each of them
+	var o0 := (linie[0][0] as Vector3 - mitte).dot(vor)
+	var o1 := (linie[-1][0] as Vector3 - mitte).dot(vor)
+	for r in range(linie.size()):
+		var u := float(r) / (linie.size() - 1)
+		var e2: Vector3 = linie[r][0]
+		linie[r][0] = e2 + vor * maxf(0.0, lerpf(o0, o1, sqrt(u)) - (e2 - mitte).dot(vor))
 	var oben: float = linie[0][1]
 	var h := oben - fuss
 	var st := SurfaceTool.new()
@@ -619,7 +655,7 @@ func _fall(von: Vector2, d: Vector2, breite: float, wasser_mt: Material, neu: bo
 		var pp := c + Vector2(quer.x, quer.z) * sd * (breite * 0.7 + 0.5 + 0.35 * k) + Vector2(vor.x, vor.z) * (0.5 * (k - 1))
 		if G.abstand(pp.x, pp.y) > -0.3:
 			bl.append([Vector3(pp.x, G.boden(pp.x, pp.y) - 0.15, pp.y), k * 1.7, 0.45 + 0.13 * k])
-	bib.many("karst", bl, {"c": 1, "v": 0, "noob": true})
+	_bloecke(["karst0"], [bl], 90.0)
 
 
 # =======================================================================================================================
@@ -673,19 +709,20 @@ func _baeume() -> void:
 		n += 1
 	# bushes on the ledges and at the foot
 	for a in _absaetze:
-		if rng.randf() < (0.012 if lite else 0.03) and float(a[2]) > 2.0:
-			(L["dwarf_shrub"] as Array).append([a[0] - Vector3(0, 0.12, 0), rng.randf() * TAU, rng.randf_range(0.6, 1.4)])
+		if a[3] and rng.randf() < (0.012 if lite else 0.02) and float(a[2]) > 2.0 and (a[1] as Vector3).y > 0.85:
+			(L["pine_shrub"] as Array).append([a[0] - Vector3(0, 0.15, 0), rng.randf() * TAU, rng.randf_range(0.3, 0.55)])
 	for k in range(60 if lite else 170):
 		var s := rng.randf_range(36.0, G.laenge())
 		var p: Vector2 = G.punkt(s, rng.randf_range(-16.0, 16.0))
 		var D: float = G.abstand(p.x, p.y)
 		if D < 0.3 or D > 2.6 or not _frei(p, 1.5, 1.6):
 			continue
-		(L["dwarf_shrub"] as Array).append([Vector3(p.x, G.boden(p.x, p.y) - 0.05, p.y), rng.randf() * TAU, rng.randf_range(0.5, 1.2)])
+		if k % 5 == 0:                                       # (the library's alpenrose is a flat disc from afar)
+			(L["pine_shrub"] as Array).append([Vector3(p.x, G.boden(p.x, p.y) - 0.1, p.y), rng.randf() * TAU, rng.randf_range(0.3, 0.55)])
 	var z := 0
 	for a in L:
 		z += (L[a] as Array).size()
-		bib.many(a, L[a], {"season": "sommer", "noob": a == "dwarf_shrub"} if a != "arve" else {"col": "33522c"})
+		bib.many(a, L[a], {"season": "sommer", "noob": lite and a == "dwarf_shrub"} if a != "arve" else {"col": "33522c"})
 	info_d["baeume"] = z
 
 
@@ -710,8 +747,7 @@ func _steine() -> void:
 				continue
 			var g := rng.randf_range(0.35, 0.9) if k > 0 else rng.randf_range(0.9, 1.7)
 			gr[rng.randi() % 3].append([Vector3(p.x, G.boden(p.x, p.y) - 0.28 * g, p.y), rng.randf() * TAU, g])
-	for v in range(3):
-		bib.many("boulder", gr[v], {"rock": "kalk", "v": v})
+	_bloecke(["round", "slab", "block"], gr, 120.0)
 	# stones in and along the stream
 	for i in range(0, G.bach.size(), 2 if not lite else 5):
 		var d: Vector2 = (G.bach[mini(i + 1, G.bach.size() - 1)] - G.bach[maxi(i - 1, 0)]).normalized()
@@ -719,7 +755,7 @@ func _steine() -> void:
 		if G.abstand(p.x, p.y) < 0.4 or G.pfad_d(p) < 0.9:
 			continue
 		kl.append([Vector3(p.x, G.boden(p.x, p.y) - 0.06, p.y), rng.randf() * TAU, rng.randf_range(0.18, 0.55)])
-	bib.many("karst", kl, {"c": 0, "v": 3, "noob": true})
+	_bloecke(["karst3"], [kl], 80.0)
 	# the light stones beside the trail: the way without a sign
 	var hell := []
 	var a := 40.0
@@ -732,8 +768,29 @@ func _steine() -> void:
 	var mt := StandardMaterial3D.new()
 	mt.albedo_color = Color(0.72, 0.68, 0.58)
 	mt.roughness = 0.9
-	_mm(Streu.rock_mesh("round"), hell, mt if lite else Streu.rock_mat(m, Color(0.98, 0.92, 0.78), false), 90.0, true)
+	_mm(Streu.rock_mesh("round"), hell, mt if lite else Streu.rock_mat(m, Color(0.66, 0.58, 0.45), false), 90.0, true)
 	info_d["steine"] = (gr[0] as Array).size() + (gr[1] as Array).size() + (gr[2] as Array).size() + kl.size()
+
+
+func _bloecke(formen: Array, listen: Array, weit: float) -> void:
+	"""rocks in the warm colour of the walls (the library paints them blue-grey: they look strange in this light)"""
+	if lite:
+		for v in range(formen.size()):
+			if str(formen[v]).begins_with("karst"):
+				bib.many("karst", listen[v], {"c": 0, "v": int(str(formen[v]).right(1)), "noob": true})
+			else:
+				bib.many("boulder", listen[v], {"rock": "kalk", "v": v})
+		return
+	var mat := Streu.rock_mat(m, FELS_TON, false)
+	Streu.weather_mats(m, [mat], false)
+	for v in range(formen.size()):
+		var xs := []
+		var d: Dictionary = bib.make("boulder", {"rock": "kalk", "v": v}) if not str(formen[v]).begins_with("karst") else {}
+		for e in listen[v]:
+			if not d.is_empty():                               # the big ones are in the way, like those of the library
+				bib._extras(d, Transform3D(Basis(Vector3.UP, float(e[1])).scaled(Vector3.ONE * float(e[2])), e[0]), float(e[1]))
+			xs.append(Transform3D(Basis(Vector3.UP, float(e[1])).scaled(Vector3.ONE * float(e[2])), e[0]))
+		_mm(Streu.rock_mesh(formen[v]), xs, mat, weit, true)
 
 
 func _mm(mesh: Mesh, xs: Array, mat: Material, weit: float, schatten := false, cols := []) -> void:
@@ -869,20 +926,20 @@ func _nische() -> void:
 	var l: float = G.strahl(c, d, 20.0)
 	var p := c + d * (l - 0.7)
 	var mt := StandardMaterial3D.new()
-	mt.albedo_color = Color(0.92, 0.95, 1.0, 0.72)
-	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mt.roughness = 0.06
-	mt.metallic_specular = 0.9
+	mt.albedo_color = Color(0.5, 0.86, 0.9)
+	mt.vertex_color_use_as_albedo = true                       # (solid: see-through ones ran together into one pale spot)
+	mt.roughness = 0.16
+	mt.metallic_specular = 0.7
 	mt.emission_enabled = true
-	mt.emission = Color(0.55, 0.6, 0.68)
-	mt.emission_energy_multiplier = 0.16
+	mt.emission = Color(0.12, 0.5, 0.55)
+	mt.emission_energy_multiplier = 0.05
 	mt.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 55
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for k in range(17):
-		var hh := rng.randf_range(0.18, 0.75) * (1.5 if k == 0 else 1.0)
+	for k in range(26):
+		var hh := rng.randf_range(0.25, 1.0) * (1.5 if k == 0 else 1.0)
 		var r := hh * rng.randf_range(0.11, 0.17)
 		var ax := (Vector3(-d.x, 1.1, -d.y) + Vector3(rng.randf_range(-0.8, 0.8), rng.randf_range(-0.3, 0.6), rng.randf_range(-0.8, 0.8))).normalized()
 		var u := ax.cross(Vector3.RIGHT).normalized()
@@ -896,7 +953,9 @@ func _nische() -> void:
 			var nn := (q0 + q1).normalized()
 			var t0 := o + ax * hh * 0.78
 			for tr in [[o + q0, t0 + q0, o + q1], [o + q1, t0 + q0, t0 + q1], [t0 + q0, o + ax * hh, t0 + q1]]:
+				var hell := 0.35 + 0.65 * absf(sin(i * 2.1 + k)) if tr[1] == t0 + q0 else 1.0       # every face another tone
 				for x in tr:
+					st.set_color(Color(hell * 0.8, hell, hell))
 					st.set_normal(nn)
 					st.add_vertex(x)
 	var mi: MeshInstance3D = m.add_mesh(holder, st.commit(), Vector3.ZERO, mt, 11.0)
@@ -905,10 +964,47 @@ func _nische() -> void:
 	for k in range(6):
 		var q := p + Vector2(-d.y, d.x) * (k - 2.5) * 0.55 - d * (0.1 + 0.25 * absf(k - 2.5) * 0.3)
 		bl.append([Vector3(q.x, G.boden(q.x, q.y) - 0.1, q.y), k * 2.1, 0.3 + 0.12 * (k % 3)])
-	bib.many("karst", bl, {"c": 1, "v": 2, "noob": true})
+	_bloecke(["karst2"], [bl], 60.0)
+	_licht_punkt(Vector3(p.x, G.boden(p.x, p.y) + 1.3, p.y) - Vector3(d.x, 0, d.y) * 1.2, Color(0.5, 0.9, 1.0), 1.1, 5.5)
 	var sm := c - d * 1.0 + Vector2(-d.y, d.x) * 2.2
 	bib.add("steinmannli_g", Vector3(sm.x, G.boden(sm.x, sm.y), sm.y), 0.8)
 	info_d["nische"] = [snappedf(c.x, 0.1), snappedf(c.y, 0.1)]
+
+
+func _gang() -> void:
+	"""the dark passage: fallen stones along its walls, light through two cracks in the roof"""
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7731
+	var xs := []
+	var gr := []
+	var s := 3.0
+	while s < G.SPALT_S + 5.0:
+		for sd in [-1.0, 1.0]:
+			var p: Vector2 = G.punkt(s + rng.randf_range(-0.4, 0.4), sd * rng.randf_range(0.75, 1.3))
+			if G.abstand(p.x, p.y) > 0.05:
+				xs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3)), Vector3(p.x, G.boden(p.x, p.y), p.y)))
+			if rng.randf() < 0.35 and G.abstand(p.x, p.y) < 0.5:
+				gr.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.2, 0.42)), Vector3(p.x, G.boden(p.x, p.y) - 0.05, p.y)))
+		s += 0.9
+	var mt := Streu.rock_mat(m, FELS_TON, false)
+	_mm(Streu.pebbles_mesh(0), xs, mt, 30.0)
+	_mm(Streu.rock_mesh("block"), gr, mt, 40.0)
+	for e in [[8.0, 1.0], [17.0, 1.3], [25.0, 1.6]]:
+		var p: Vector2 = G.punkt(e[0])
+		_licht_punkt(Vector3(p.x, G.boden(p.x, p.y) + 3.0, p.y), Color(1.0, 0.84, 0.6), e[1], 7.0)
+
+
+func _licht_punkt(p: Vector3, farbe: Color, kraft: float, weit: float) -> void:
+	var l := OmniLight3D.new()
+	l.position = p
+	l.light_color = farbe
+	l.light_energy = kraft
+	l.omni_range = weit
+	l.shadow_enabled = false
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 35.0
+	l.distance_fade_length = 10.0
+	holder.add_child(l)
 
 
 func _schweben() -> void:
@@ -969,16 +1065,16 @@ func _process(dt: float) -> void:
 		du = _dunkel(G.wert(v.x, v.z, 3))
 	_amb = du if _amb < 0.0 or blick_cam != null else move_toward(_amb, du, dt * 0.7)   # the eyes get used to the light: 1.5 s
 	# a warm, low morning sun, the shade cool and clear (kit_abenteuer._licht runs before: absolute values, nothing adds up)
-	m.sun.light_color = Color(1.0, 0.82, 0.58)
-	m.sun.light_energy = 1.55
-	m.env.ambient_light_color = Color(0.6, 0.68, 0.82).lerp(Color(0.5, 0.55, 0.65), _amb)
-	m.env.ambient_light_energy = lerpf(0.72, 0.4, _amb)
-	m.env.tonemap_exposure = lerpf(1.0, 1.25, _amb)
+	m.sun.light_color = Color(1.0, 0.86, 0.62)
+	m.sun.light_energy = 1.7
+	m.env.ambient_light_color = Color(0.74, 0.79, 0.82).lerp(Color(0.62, 0.62, 0.64), _amb)
+	m.env.ambient_light_energy = lerpf(1.95, 1.5, _amb)
+	m.env.tonemap_exposure = lerpf(1.06, 1.25, _amb)
 	m.env.fog_enabled = true
-	m.env.fog_density = 0.0042
-	m.env.fog_light_color = Color(0.93, 0.83, 0.66)
-	m.env.fog_sky_affect = 0.12
-	m.env.fog_aerial_perspective = 0.15
+	m.env.fog_density = 0.0022
+	m.env.fog_light_color = Color(0.86, 0.85, 0.76)
+	m.env.fog_sky_affect = 0.05
+	m.env.fog_aerial_perspective = 0.3
 	m.env.fog_height_density = 0.0
 
 
@@ -990,7 +1086,7 @@ func _steinbock_bauen() -> void:
 	if steinbock == null or not is_instance_valid(steinbock):
 		steinbock = null
 		return
-	bt._recolor(steinbock, Color(0.96, 0.95, 0.91))
+	bt._recolor(steinbock, Color(0.80, 0.77, 0.70))
 	steinbock.set_meta("k7_tier", "steinbock_weiss")
 	steinbock.speed = 1.6
 	var b: Vector2 = G.punkt(52.0)                             # looks back at who comes

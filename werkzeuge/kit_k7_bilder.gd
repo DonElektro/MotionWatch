@@ -10,7 +10,7 @@ const G = preload("res://scripts/kit_k7_gelaende.gd")
 # name, figure at [s, q of the axis], looking at [s, q] - the camera is the follow camera of the game; "frei": [x, y over ground, z, to x, y, z]
 const VIEWS := [
 	["blick", [31.0, 0.0], [60.0, -3.0]],
-	["steinbock", [58.0, 2.5], [76.0, 2.0]],
+	["steinbock", [61.5, 2.0], [76.0, 0.2]],
 	["bach", [73.0, 1.5], [58.0, -9.0]],
 	["biegung", [84.0, 2.0], [101.0, 1.0]],
 	["biegung2", [118.0, 2.0], [140.0, 0.0]],
@@ -84,6 +84,13 @@ func _lauf() -> void:
 		if m.kit.phase == "film":
 			c({"do": "skip"})
 		await _frames(4)
+	# sex and hair of the figure come by chance in the game (also for «Tochter»): here one of the possible ones that fits the role
+	for i in range(30):
+		var f = m.kit.figur.a
+		if str(f.sex) == "f" and f.fig != null and str(f.fig.get("hair_key")) in ["lang", "dutt"]:
+			break
+		m.kit.figur.bauen("tochter", m.kit.figur.pos(), 0.0)
+		await _frames(2)
 	m.control({"action": "set", "id": "auto", "value": false})
 	m.wind = 3.0
 	print(Time.get_ticks_msec(), " K7 bereit, qualität ", m.quality, " grafik ", m.grafik_mode, " ", c({"do": "info"}).get("kit", {}).get("phase"))
@@ -98,9 +105,7 @@ func _lauf() -> void:
 	cam.far = 9000.0
 	vp.add_child(cam)
 	cam.current = true
-	var fl = m.get_node_or_null("flora_licht")
-	if fl != null:
-		fl.attach(vp)
+	# ohne «flora_licht» (Farbstimmung): deren Ebene liest das Bild im eigenen SubViewport hier als schwarz; sie ändert nur ~3 % Farbton
 	var nur := _arg("--nur")
 	var kit = m.kit
 	for v in (K6 if k6 else VIEWS):
@@ -115,8 +120,10 @@ func _lauf() -> void:
 		elif nm.begins_with("nische"):
 			var L: Array = G.NISCHEN[0]
 			zu = Vector2(L[-1][0], L[-1][1])
-			at = Vector2(L[-2][0], L[-2][1]) if nm == "nische" else G.punkt(v[1][0], v[1][1])
-			if nm != "nische":
+			at = Vector2(L[-2][0], L[-2][1]).lerp(zu, 0.55) if nm == "nische" else G.punkt(v[1][0], v[1][1])
+			if nm == "nische":
+				zu += (zu - at).orthogonal().normalized() * 1.6     # the crystals beside the figure, not behind it
+			else:
 				zu = Vector2(L[1][0], L[1][1])
 		elif nm != "oben":
 			at = G.punkt(v[1][0], v[1][1])

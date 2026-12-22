@@ -12,6 +12,7 @@ var welt = null
 var _steh := 0.0
 var _alt := Vector3.ZERO
 var _ziel_s := 0.0
+var _pitch_alt := -1.0
 
 
 func _init(k) -> void:
@@ -23,6 +24,9 @@ func _init(k) -> void:
 
 func bauen() -> void:
 	welt = par.boden.welt if par.boden != null else null
+	if kit.regie != null:                                   # the camera a little flatter: one sees the walls and the sky
+		_pitch_alt = kit.regie.pitch
+		kit.regie.pitch = 0.15
 
 
 func schritt_start(_st: Dictionary) -> void:
@@ -110,4 +114,5 @@ func info() -> Dictionary:
 
 
 func aufraeumen() -> void:
-	pass
+	if kit != null and kit.get("regie") != null and _pitch_alt >= 0.0:
+		kit.regie.pitch = _pitch_alt
