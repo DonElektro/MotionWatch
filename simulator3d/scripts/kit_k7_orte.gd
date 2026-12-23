@@ -10,7 +10,7 @@ const ANKER := {
 	"spalt": [-1404.6, 886.5],              # Start der Figur, noch im dunklen Gang
 	"spalt_lia": [-1405.6, 890.5],          # hier stösst Lia dazu
 	"spalt_aus": [-1412.0, 916.0],          # Ende des Gangs, erster Blick ins Tal
-	"steinbock": [-1443.4, 929.6],          # wo der Steinbock am Anfang steht (kit_k7_welt.gd)
+	"steinbock": [-1441.2, 923.7],          # wo der Steinbock am Anfang steht (kit_k7_welt.gd)
 	"nische1": [-1445.0, 871.0],            # Kristalle (gebaut); die uralte Spur ist daneben
 	# 2 die Stufe quer durchs ganze Tal (2,6 m; wächst in Richtung (-0.52, -0.854))
 	"stufe": [-1554.5, 831.0],              # Mitte der Felskante (Linie quer dazu, nicht umgehbar)

@@ -13,7 +13,7 @@ const Figur = preload("res://scripts/kit_figur.gd")
 const LIA := {"jacke": [0.86, 0.35, 0.3], "look": {"kopf": "zopf", "pack": true, "hose": [0.18, 0.2, 0.24], "umbrella": false, "lamp": ""}}   # like Kapitel 4–6
 const PUNKT := 0.5                     # m between two points of the track
 const RUF_WEIT := 16.0                 # m behind: she catches up out of the picture
-const SEITE := 1.6                     # m beside the track where the valley is wide
+const SEITE := 1.9                     # m beside the track where the valley is wide
 
 var k7
 var kit
@@ -40,6 +40,7 @@ var _nische := false
 var _nische_t := 0.0
 var _aus_t := 0.0
 var _kern_alt := Vector2.ZERO
+var _ausweg := Vector2.INF
 
 
 func _init(k) -> void:
@@ -107,6 +108,7 @@ func setzen(p: Vector2) -> void:
 
 func _abbrechen() -> void:
 	_sprung = {}
+	_ausweg = Vector2.INF
 	_kl_fertig = Callable()
 	if _kl != null:
 		_kl_ende()
@@ -129,7 +131,14 @@ func schauen(p: Vector2, dt := 0.0) -> void:
 
 static func frei(p: Vector2, rand := 0.7) -> bool:
 	"""good ground to walk and stand on: away from the rock and out of the stream"""
-	return G.abstand(p.x, p.y) > rand and G.bach_bei(p).x > G.BACH_W + 0.45
+	if G.abstand(p.x, p.y) <= rand:
+		return false
+	if G.bach_bei(p).x > G.BACH_W + 0.45:
+		return true
+	for pl in G.PLATTEN:                                    # (a slab lies over the stream there)
+		if p.distance_to(Vector2(pl[0], pl[1])) < float(pl[2]) - 0.3:
+			return true
+	return false
 
 
 func eben(p: Vector2, q: Vector2, rand := 0.55) -> bool:
@@ -193,9 +202,11 @@ func _hinter(m: float) -> Vector2:
 		if absf(k7.hoehe(G.pfad[i]) - k7.hoehe(p)) < 1.0 and frei(G.pfad[i], 0.4):
 			best = G.pfad[i]
 	if best.distance_to(p) > m + 6.0 or best == p:          # (off the way: right beside the figure)
-		for r in [1.6, 1.2, 0.9]:
-			for k in range(8):
-				var q: Vector2 = p + Vector2(r, 0).rotated(TAU * k / 8.0)
+		var h: Vector3 = kit.figur.vorne()
+		var hinten := Vector2(-h.x, -h.z).normalized()
+		for r in [1.8, 1.3, 0.9]:
+			for w in [0.6, -0.6, 0.0, 1.2, -1.2, 1.9, -1.9, PI]:
+				var q: Vector2 = p + hinten.rotated(float(w)) * float(r)
 				if frei(q, 0.4) and absf(k7.hoehe(q) - k7.hoehe(p)) < 0.6:
 					return q
 		return p
@@ -268,21 +279,38 @@ func _folgen(dt: float) -> void:
 	var r := rest()
 	var D := G.abstand(kern.x, kern.y)
 	var breit := smoothstep(1.8, 3.2, D)
-	var luecke := lerpf(4.8, 1.9, breit)                    # behind each other in the narrow passage (behind the camera), else near
+	var luecke := lerpf(4.8, 1.1, breit)                    # behind each other in the narrow passage (behind the camera), else near
 	if _nische:
 		luecke = 1.2
 	var hier := frei(kern, 0.45)
+	if _ausweg != Vector2.INF:                              # out of the stream to a dry place
+		var dw := _ausweg - kern
+		if dw.length() < 0.08 or not _nische and r > 4.0:
+			_ausweg = Vector2.INF
+		else:
+			a.cur_speed = 1.6
+			kern += dw.limit_length(1.6 * dt)
+			off = off.move_toward(Vector2.ZERO, 2.0 * dt)
+			par.turn_to(a, Vector3(dw.x, 0, dw.y), dt, 7.0)
+			_stelle(kern + off)
+			return
+	elif not hier and not geht and par.ding_bei((a as Node3D).global_position) == "":
+		_ausweg = _trocken(kern)
 	if not hier:
 		luecke = 0.7                                        # never standing in the stream or on a stone
 	if r > RUF_WEIT and _aufholen(r):
 		return
-	if r > luecke + 0.9:
+	var fmv: Vector2 = kit.figur.a.ctl_move
+	var im_weg := fmv.length() > 0.2 and hier and p.distance_to(fp) < 2.8 and fmv.normalized().dot((p - fp).normalized()) > 0.5
+	if im_weg:                                              # somebody comes straight at her: she stands aside
+		geht = false
+	elif r > luecke + 0.7:
 		geht = true
 	elif r < luecke:
 		geht = false
 	if geht and not spur.is_empty():
 		var v0: float = float(kit.figur.a.cur_speed)
-		var v := clampf((r - luecke) * 1.1, 0.9, maxf(4.6, v0 * 1.15))
+		var v := clampf(v0 * 0.9 + (r - luecke - 0.2) * 1.2, 0.9, maxf(4.6, v0 * 1.15 + 0.6))
 		a.cur_speed = move_toward(float(a.cur_speed), v, dt * 6.0)
 		var schritt: float = float(a.cur_speed) * dt
 		while schritt > 0.0 and not spur.is_empty():
@@ -316,10 +344,9 @@ func _folgen(dt: float) -> void:
 				_seite = -_seite
 			off_z = n * SEITE * _seite * breit
 	else:
-		var mv: Vector2 = kit.figur.a.ctl_move
 		var d := p - fp
-		if mv.length() > 0.2 and d.length() < 1.9 and mv.normalized().dot(d.normalized()) > 0.5:
-			var n2 := Vector2(-mv.y, mv.x).normalized()
+		if im_weg:
+			var n2 := Vector2(-fmv.y, fmv.x).normalized()
 			var sd := 1.0 if n2.dot(d) >= 0.0 else -1.0
 			if not frei(fp + d + n2 * sd * 1.3, 0.5):
 				sd = -sd
@@ -329,7 +356,7 @@ func _folgen(dt: float) -> void:
 		off_z = Vector2.ZERO
 	if off_z.length() > 2.6:
 		off_z = off_z.limit_length(2.6)
-	var off_v := 2.4 if _aus_t > 0.0 or enger else 1.3
+	var off_v := 3.4 if _aus_t > 0.0 or enger else 1.3
 	_aus_t = maxf(0.0, _aus_t - dt)
 	var neu := off.move_toward(off_z, off_v * dt)
 	for _i in range(5):
@@ -353,6 +380,21 @@ func _folgen(dt: float) -> void:
 	_kern_alt = kern
 	if lief_t > 2.5 and _aufholen(99.0):
 		lief_t = 0.0
+
+
+func _trocken(p: Vector2) -> Vector2:
+	"""the nearest dry place round p, on the side of the trail first"""
+	var best := Vector2.INF
+	var bw := INF
+	for e in [1.0, 1.6, 2.3, 3.0, 3.8]:
+		for i in range(12):
+			var z: Vector2 = p + Vector2(float(e), 0).rotated(TAU * i / 12.0)
+			if frei(z, 0.6) and absf(k7.hoehe(z) - k7.hoehe(p)) < 0.9:
+				var w: float = float(e) + 0.3 * G.pfad_d(z)
+				if w < bw:
+					bw = w
+					best = z
+	return best
 
 
 func _aufholen(r: float) -> bool:

@@ -24,19 +24,21 @@ const VIEWS := [
 	["oben", [], []]]
 # the places of the chapter: name, [figure x, z], [looking at x, z] (names of kit_k7_orte.gd or numbers), hour (0 = as it is), look up (deg)
 const ORTE := [
+	["o_bock", [-1427.0, 921.6], [-1436.0, 925.0]], ["o_bock2", [-1423.0, 919.5], [-1432.1, 924.7]],
+	["o_kante", [-1531.0, 587.0], [-1521.0, 587.0]], ["o_kante2", [-1283.5, 73.5], [-1293.0, 74.5]], ["o_band2", [-1296.5, 77.5], [-1287.0, 72.5]],
 	["o_stufe", [-1545.5, 842.0], "stufe"], ["o_stufe_oben", "stufe_oben", [-1557.0, 806.0]], ["o_stufe_zurueck", [-1557.5, 822.0], "stufe_unten"],
-	["o_lichtung", [-1534.0, 780.0], [-1540.0, 752.0]], ["o_nische2", [-1509.5, 768.0], [-1498.0, 774.0]], ["o_bogen", [-1572.0, 753.5], [-1595.0, 746.0]],
-	["o_steine", [-1614.0, 716.0], "steine_4"], ["o_steine2", "steine_ufer2", [-1614.0, 681.0]], ["o_nische3", [-1610.2, 587.0], [-1614.6, 578.0]],
-	["o_platte1", [-1589.5, 604.0], [-1574.0, 591.0]], ["o_gabel1", [-1553.0, 597.0], [-1536.0, 584.0]], ["o_band1", [-1532.5, 588.0], [-1520.0, 587.0]],
+	["o_lichtung", [-1534.0, 780.0], [-1540.0, 752.0]], ["o_nische2", [-1504.8, 770.8], [-1498.0, 772.6]], ["o_bogen", [-1572.0, 753.5], [-1595.0, 746.0]],
+	["o_steine", [-1618.2, 712.4], "steine_3"], ["o_steine2", "steine_ufer2", [-1614.0, 681.0]], ["o_nische3", [-1612.0, 583.6], [-1614.6, 578.0]],
+	["o_platte1", [-1589.5, 604.0], [-1574.0, 591.0]], ["o_gabel1", [-1553.0, 597.0], [-1536.0, 584.0]], ["o_band1", [-1530.5, 588.0], [-1520.0, 587.0]],
 	["o_unten1", [-1549.0, 568.0], [-1569.0, 548.0]], ["o_unten2", [-1575.0, 513.0], [-1589.0, 492.0]], ["o_aussicht1", "aussicht1", "aussicht1_blick"],
 	["o_gabel1_ende", [-1579.0, 446.0], [-1586.0, 424.0]], ["o_nische4", [-1541.5, 419.5], "arve"], ["o_blumen", [-1545.0, 400.5], [-1516.0, 410.0]],
 	["o_ring", [-1488.0, 402.5], [-1483.4, 392.0]], ["o_ring2", [-1486.4, 389.0], "stein_c"], ["o_durchgang5", [-1479.6, 363.0], "durchgang5"],
 	["o_nische5", [-1500.5, 321.5], "geissen"], ["o_golden", [-1453.0, 303.0], [-1457.0, 283.0]], ["o_golden2", [-1476.0, 262.0], [-1470.0, 241.0]],
-	["o_gabel2", [-1424.0, 235.0], [-1404.0, 238.0]], ["o_gang", [-1385.5, 246.5], "gang_ein"], ["o_gang_aus", [-1349.5, 227.0], "gang_aus"],
+	["o_gabel2", [-1424.0, 235.0], [-1404.0, 238.0]], ["o_gang", [-1383.0, 243.6], "gang_ein"], ["o_gang_aus", [-1349.5, 227.0], "gang_aus"],
 	["o_hoch", [-1393.0, 212.5], [-1370.0, 213.0]], ["o_durchgang6", [-1373.0, 213.4], "durchgang6"], ["o_gabel2_ende", [-1343.0, 199.0], [-1339.0, 180.0]],
-	["o_wasserfall", [-1319.0, 152.0], [-1309.0, 142.0]], ["o_nische6", [-1300.5, 98.5], [-1293.0, 107.0]], ["o_band", [-1305.0, 74.0], [-1286.0, 77.0]],
-	["o_band_oben", [-1280.5, 76.0], [-1300.0, 77.0]], ["o_abend", [-1238.0, 46.0], [-1224.0, 24.0], 18.8], ["o_zeichen", [-1226.0, 27.5], "zeichen", 18.8],
-	["o_rast", [-1222.0, 24.0], [-1238.0, 44.0], 18.8], ["o_uralt", [-1449.5, 872.6], [-1442.0, 872.6]]]
+	["o_wasserfall", [-1319.0, 152.0], [-1309.0, 142.0]], ["o_nische6", [-1297.6, 101.0], [-1293.0, 107.0]], ["o_band", [-1305.0, 74.0], [-1286.0, 77.0]],
+	["o_band_oben", [-1280.5, 76.0], [-1300.0, 77.0]], ["o_abend", [-1238.0, 46.0], [-1224.0, 24.0], 18.8], ["o_zeichen", [-1226.0, 24.0], "zeichen", 18.8],
+	["o_rast", [-1222.0, 24.0], [-1238.0, 44.0], 18.8], ["o_uralt", [-1447.0, 872.0], [-1442.8, 874.0]]]
 const K6 := [["k6_urwald", [-1155, 432], [-1168, 458]], ["k6_schlucht", [-1202.5, 532.3], [-1210.8, 550.5]], ["k6_wiese", [-1292, 705], [-1330, 755]],
 	["k6_talende", [-1388, 818], [-1404, 880]], ["k6_band", [-1024, 430], [-1075, 400]]]
 
@@ -157,6 +159,8 @@ func _lauf() -> void:
 			await _frames(16)
 			cam.global_transform = m.view_cam.global_transform
 			cam.fov = m.view_cam.fov
+			if nm.begins_with("o_"):                             # a step to the side: the figure does not hide the place
+				cam.global_position += cam.global_transform.basis.x * 1.1
 			cam.cull_mask = m.view_cam.cull_mask
 		else:
 			cam.cull_mask = 1
@@ -171,6 +175,9 @@ func _lauf() -> void:
 				ms.append(_cpu() - t0)
 		ms.sort()
 		vp.get_texture().get_image().save_png(aus + nm + ".png")
+		var bo = kit.par.boden.welt.steinbock
+		if nm.begins_with("o_bock") and bo != null and is_instance_valid(bo):
+			print("K7 Steinbock im Bild: ", cam.is_position_in_frustum(bo.global_position), " bei ", cam.unproject_position(bo.global_position), " Abstand ", bo.global_position.distance_to(cam.global_position))
 		print("K7BILD ", nm, " ms ", ms[ms.size() / 2] if not ms.is_empty() else -1, " draw ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 				" dreiecke ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " sonne ", m.sun_pos())
 		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
