@@ -628,7 +628,7 @@ func _bach_band(i0: int, i1: int, mt: Material, richtung: float) -> void:
 			if absf(float(rei[i][2]) - float(rei[i + 1][2])) > 0.8:       # over a step: the sheet of kit_k7_kulissen.gd
 				continue
 			leer = false
-			for t in [[0, -1], [1, -1], [0, 1], [0, 1], [1, -1], [1, 1]]:
+			for t in ([[0, -1], [1, -1], [0, 1], [0, 1], [1, -1], [1, 1]] if richtung > 0.0 else [[0, -1], [0, 1], [1, -1], [0, 1], [1, 1], [1, -1]]):   # (its upper side up)
 				var e: Array = rei[i + t[0]]
 				var p: Vector2 = e[0] + e[1] * float(t[1])
 				st.set_normal(Vector3.UP)

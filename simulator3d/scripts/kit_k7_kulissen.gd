@@ -17,7 +17,7 @@ const Streu = preload("res://scripts/boden_streu.gd")
 var w                                   # kit_k7_welt.gd
 var m
 var lite := false
-var tafel_mt: ShaderMaterial            # smooth slabs, hardly any moss
+var tafel_mt: Material            # smooth slabs, hardly any moss
 var stein_mt: ShaderMaterial            # like the walls, but the pattern goes with the stone (it can be moved)
 var dunkel_mt: StandardMaterial3D
 var ritz_mt: StandardMaterial3D
@@ -34,10 +34,15 @@ func bauen() -> void:
 	stein_mt = w.fels_mt.duplicate()
 	stein_mt.set_shader_parameter("lokal", 1.0)
 	m.ground_mats.append(stein_mt)
-	tafel_mt = stein_mt.duplicate()
-	tafel_mt.set_shader_parameter("moos_k", 0.12)
-	tafel_mt.set_shader_parameter("tint", Vector3(0.54, 0.475, 0.37))
-	m.ground_mats.append(tafel_mt)
+	tafel_mt = stein_mt.duplicate() if not lite else StandardMaterial3D.new()
+	if lite:                                                 # a plain colour: the sign and the stepping stones stand out
+		(tafel_mt as StandardMaterial3D).albedo_color = Color(0.5, 0.44, 0.34)
+		(tafel_mt as StandardMaterial3D).roughness = 0.95
+		(tafel_mt as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	else:
+		(tafel_mt as ShaderMaterial).set_shader_parameter("moos_k", 0.12)
+		(tafel_mt as ShaderMaterial).set_shader_parameter("tint", Vector3(0.54, 0.475, 0.37))
+		m.ground_mats.append(tafel_mt)
 	dunkel_mt = StandardMaterial3D.new()
 	dunkel_mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dunkel_mt.vertex_color_use_as_albedo = true
@@ -238,7 +243,7 @@ func _kantenfall(name: String, breite: float) -> void:
 		fm = Natur.fall_material(m, breite, h, false)
 	else:
 		var sm := StandardMaterial3D.new()
-		sm.albedo_color = Color(0.86, 0.91, 0.95, 0.85)
+		sm.albedo_color = Color(0.72, 0.84, 0.88, 0.62)
 		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		sm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		fm = sm
