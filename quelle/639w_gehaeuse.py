@@ -95,6 +95,8 @@ main#geh{max-width:1000px;padding-bottom:40px}   /* frame, tiles and colours: th
 /* 5.1.0 (Besitzer 16.12.2026, iPhone: Knöpfe unter den Reitern reagierten nicht): auch auf dem Handy umbrechen statt seitlich scrollen -
    eine seitlich scrollende Leiste, die oben klebt, ist auf dem iPhone (WebKit, im Rahmen der Hülle) eine eigene Scroll-Ebene, die Tipps darunter schlucken kann */
 .tabs{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;overflow-x:visible;padding:8px 2px;margin:0 0 10px;background:var(--bg)}
+/* 5.25.0: on a phone the overview shows only the tiles (sketch of 23.12.2026) - they lead to the same tabs; at most 3 screens high */
+@media(max-width:699px){#geh.ov .tabs{display:none}#geh #p-uebersicht .u-grid .u-tile{flex-direction:row;align-items:center;justify-content:flex-start;min-height:58px;padding:9px 12px;gap:10px}}
 .tabs button{flex:0 0 auto;border:0;background:var(--u-ic);color:var(--txt);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:400;min-height:38px;white-space:nowrap}
 .tabs button.on{background:var(--acc);color:var(--u-on);font-weight:500}
 .pane{display:none}.pane.on{display:block}#p-uebersicht.on{display:flex;flex-direction:column}#p-uebersicht>#g6-sum,#p-uebersicht>#g-sumc{order:-2;background:none;border:0;padding:0}#p-uebersicht>#g-more{order:-1;margin:0 0 14px}#geh .u-grid{margin-top:0}
@@ -305,6 +307,7 @@ function gTabs() {
   const nav = document.getElementById("g-tabs"); nav.textContent = "";
   /*GEHTABS*/.forEach(([id, k]) => { const b = el("button", G.tab === id ? "on" : "", t(k)); b.type = "button"; b.setAttribute("role", "tab"); b.onclick = () => gTab(id); nav.appendChild(b); });
   document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + G.tab));
+  document.getElementById("geh").classList.toggle("ov", G.tab === "uebersicht");
   const slot = document.getElementById(G.tab === "montage" ? "slot-mo" : "slot-ov");
   ["v3d", "v3d-ctl", "v3d-info"].forEach(i => slot.appendChild(document.getElementById(i)));
   setTimeout(() => bv("resize"), 30);

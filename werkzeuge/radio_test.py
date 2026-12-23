@@ -551,7 +551,7 @@ time.sleep(0.5); out["proxy_end"] = ns["BR"]["n"]
 do({"action": "bstop"})
 q0 = ns["radio_state"]("de")["quiet"]; C["clap_on"] = True; q1 = ns["radio_state"]("de")["quiet"]; C["clap_on"] = False; C["noise_alarm"] = True
 out["quiet"] = [q0, q1, ns["radio_state"]("de")["quiet"]]; C["noise_alarm"] = False
-out["icons"] = ['📡 Phone radio' in ns["MORSE_PAGE"], '📻 Phone radio' in ns["MORSE_PAGE"], "📡 Eigenes Protokoll" in ns["_HELP_MORSE"]["de"]]
+out["icons"] = ['>📱</span><span class="u-t" id="mo-funk-t">Phone radio' in ns["MORSE_PAGE"], '>📻</span><span class="u-t" id="mo-funk-t">' in ns["MORSE_PAGE"], "📡 Eigenes Protokoll" in ns["_HELP_MORSE"]["de"]]
 out["help"] = ['id="radio"' in ns["HELP_PAGE"], 'href="/radio"' in ns["MORE_PAGE"]]
 out["selftest"] = ns["radio_selftest"]()
 out["blocked"] = sorted(set(ns["_RT_BLOCKED"]))
@@ -682,7 +682,7 @@ def teil_a(datei, tmp, srv):
        "Proxy: 2 Zuhörer, der dritte 429, Ton kommt durch: %s" % e["proxy"])
     ok(e["proxy_after"] == 0 and e["proxy_end"] == 0, "Proxy: Plätze nach close() wieder frei (auch ohne gesendete Daten)")
     ok(e["proxy_bad"] == [404, 404, 404, 404] and e["proxy_hls"] == 415, "Proxy: nur Sender der Liste (%s), HLS nicht (%s)" % (e["proxy_bad"], e["proxy_hls"]))
-    ok(e["icons"] == [True, False, True], "Handy-Funkgerät jetzt mit 📡 (Morse-Seite, Anleitung): %s" % e["icons"])
+    ok(e["icons"] == [True, False, True], "Handy-Funkgerät mit 📱 wie in der Skizze vom 23.12.2026, nie 📻 (Morse-Seite); Anleitung mit 📡: %s" % e["icons"])
     ok(bool(e["selftest"]), "Selbsttest-Funktion: %s" % e["selftest"])
     ok(e["blocked"] == ["nohost.invalid"], "nie das echte Internet (nur nohost.invalid absichtlich abgewiesen): %s" % e["blocked"])
     ok(not e["kids_end"], "am Ende keine Prozesse: %s" % e["kids_end"])
