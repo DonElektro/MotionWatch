@@ -38,6 +38,7 @@ void fragment() {
 	c = mix(c, haarfarbe * 0.75, h.a * stoppeln * mit * 0.55 * smoothstep(0.25, 0.7, h.r + 0.25));
 	float ohne = max(smoothstep(-0.006, 0.006, UV2.x - kahl.x), kahl.z * smoothstep(0.03, 0.045, kahl.y - UV2.y));
 	c = mix(c, haarfarbe * 0.75, b.a * mit * 0.9 * (1.0 - ohne));
+	c *= 1.0 - 0.2 * smoothstep(-0.01, 0.03, UV2.x - kahl.x);      // Glatze: braun gebrannt, blendet nicht
 	c *= ao * mix(1.0, 0.45, unter);
 	if (COLOR.a < 0.25) c = COLOR.rgb;
 	// auch ohne Sonne plastisch: Himmel von oben, Boden dunkler (das Umgebungslicht des Simulators ist rundum gleich)

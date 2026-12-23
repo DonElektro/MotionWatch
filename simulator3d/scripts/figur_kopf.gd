@@ -12,7 +12,7 @@ const RUHE_LAECHELN := 0.16                  # in Ruhe freundlich, nicht streng
 # zwei Fassungen mit gleicher Auswahl: fein (PC) und einfach (Web, Handy, Lite; werkzeuge/koepfe_leicht.gd). [Datei, Grösse, SHA-256]:
 # koepfe_ins_paket.sh und das Nachladen prüfen damit; nach jedem Bau nachführen (werkzeuge/koepfe_ins_paket.sh --eintragen)
 const PAKET_FEIN := ["koepfe_v1.zip", 47777087, "51c3ecc392f766710916b618f11277d2c9e7c5a5ecad347907a450815e9e4aa6"]
-const PAKET_EINFACH := ["koepfe_leicht_v1.zip", 15714920, "948c7a1937aea09f7917a545c5ae92fcecd9be63183e90e49d8d374bb0bda990"]
+const PAKET_EINFACH := ["koepfe_leicht_v1.zip", 16240031, "bd6ce5b04c3e7c0e8b966028e4d323a3c60b580ab596d83797ac721203412a35"]
 const PAKETE := {"fein": PAKET_FEIN, "einfach": PAKET_EINFACH}
 const PAKET_URL := "https://raw.githubusercontent.com/DonElektro/MotionWatch/main/simulator3d/pakete/"
 const AUGEN := {"f": Color(0.30, 0.40, 0.33), "m": Color(0.34, 0.24, 0.15)}

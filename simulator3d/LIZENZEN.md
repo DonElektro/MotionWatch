@@ -56,6 +56,13 @@ Nachladbar wie das Figuren-Paket (nicht im Simulator-ZIP). Gebaut mit `werkzeuge
 Der MPFB2-**Programmcode** (GPL) wird nicht verwendet, nur die freigegebenen Daten. Geprüft, aber von hier nicht
 erreichbar (01.11.2026): pip / npm (keine Namensauflösung), quaternius.com, polyhaven.org, ambientcg.com.
 
+## Köpfe-Pakete (Spielfigur, 23.12.2026) – `pakete/koepfe_v1.zip`, `pakete/koepfe_leicht_v1.zip`, `scripts/figur_kopf.gd`
+
+Im Simulator-ZIP (Ordner `figuren/`) und nachladbar. Gebaut mit `werkzeuge/koepfe_paket.py` (fein) und `werkzeuge/koepfe_leicht.gd`
+(einfach). Kopf- und Körperform, Formen für Mimik und Gesichter (`targets`), Skelett und Gewichte: MakeHuman / MPFB2 wie oben,
+**CC0 1.0 Universal**. Haare, Bärte, Kopfbedeckungen, Brillen, Kleider, Schuhe, Rucksack und alle Bilder: berechnet (MoveEye), CC0 1.0.
+Keine Fotos, keine Marken.
+
 ## Maggie (Hund der Geschichte «Maggie und der Bergkristall») – `modelle/maggie_hund_glb.bin`, `scripts/maggie_modell.gd`
 
 Ab Grafik «mittel» ist Maggie ein Modell mit Skelett. Grundlage: **Quaternius «Ultimate Animated Animals»** (Juli 2021),

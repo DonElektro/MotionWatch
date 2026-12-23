@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Erkunden-Leiste (als Figur), Taste I, Steuerbefehl {"action": "explore", "gestalten": true | false, "figur": {…}}.
 ##   * Reiter Person · Gesicht · Haare · Hut · Kleider · Ausrüstung · Unterwegs (Begleiter Maggie / Blinki, MoveEye sieht die Figur, Auge-Symbol)
 ##   * jede Wahl gilt sofort: die Figur wird neu gebaut (explore_person.figur_setzen) und steht als Vorschau vor der Kamera
-##     (Porträt von vorn, lebend in der Welt - so wie MoveEye sie sieht), gespeichert in main.ex_figur
+##     (Porträt von vorn, bei Gesicht / Haare / Hut nah am Kopf, lebend in der Welt - so wie MoveEye sie sieht), gespeichert in main.ex_figur
 ##   * PC / iPad quer: das Fenster rechts, die Figur links daneben; Handy hochkant: das Fenster unten, die Figur oben
 ##   * «Zufall», «Zurücksetzen», «Fertig» (Esc)
 ## Farben als Felder, Nase / Kinn / Wangen / Augen als Schieber, alles andere als Knöpfe (Daumen-gross auf dem Handy). Texte in 5 Sprachen (T.t).
@@ -144,6 +144,7 @@ func _bauen() -> void:
 	for b in [panel.find_child("zufall", true, false), panel.find_child("zurueck", true, false)]:
 		(b as Button).text = T.t(str(b.get_meta("t")))
 	for c in _tabs.get_children():
+		_tabs.remove_child(c)                                    # sofort weg: sonst stehen alte und neue ein Bild lang nebeneinander
 		c.queue_free()
 	var gross := _handy()
 	for r in REITER:
@@ -161,6 +162,7 @@ func _bauen() -> void:
 			UI.primary(tb)
 		_tabs.add_child(tb)
 	for c in _body.get_children():
+		_body.remove_child(c)
 		c.queue_free()
 	_knoepfe = {}
 	if reiter == "rucksack":

@@ -11,6 +11,7 @@ uniform vec3 hut = vec3(0.0, 1.0, 9.0);
 uniform float band = 1.0;
 uniform vec2 kapuze = vec2(0.0);                   // Kapuze: Haar bleibt, liegt flach; unter dieser Höhe (y) und weiter hinten (z) weg
 varying float ueber;
+varying float absteh;
 varying vec3 lauf;
 varying vec3 aussen;
 varying float hell;
@@ -20,7 +21,8 @@ void vertex() {
 	ueber = dot(hut.xy, UV2) - hut.z;
 	float frei = 0.0014 + max(-ueber - 0.002, 0.0) * 0.30 + max(ueber - band, 0.0) * 0.8;
 	if (kapuze.x > 0.0) frei = 0.005;
-	VERTEX -= NORMAL * max(COLOR.a * 0.04 - frei, 0.0);
+	absteh = smoothstep(0.55, 0.9, COLOR.a);                // Pferdeschwanz: hängt frei, wird nicht gedrückt
+	VERTEX -= NORMAL * max(COLOR.a * 0.04 - frei, 0.0) * (1.0 - absteh);
 	aussen = MODELVIEW_NORMAL_MATRIX * NORMAL;
 	lauf = MODELVIEW_NORMAL_MATRIX * TANGENT;             // Richtung des Haares (glatt über die ganze Strähne)
 }
@@ -38,6 +40,7 @@ void fragment() {
 	vec3 c = farbe * mix(0.55, 1.45, b.r) * mix(0.9, 1.12, z);
 	c = mix(c, c * vec3(1.14, 1.05, 0.93), smoothstep(0.5, 1.0, COLOR.b) * 0.7);      // Spitzen etwas heller
 	float schatten = 0.45 + 0.55 * max(1.0 - smoothstep(-0.032, -0.002, ueber), smoothstep(band, band + 0.02, ueber));
+	schatten = mix(schatten, 1.0, absteh);
 	if (kapuze.x > 0.0) schatten = 0.7;
 	ALBEDO = c * COLOR.r * 0.74 * schatten;
 	ROUGHNESS = 0.62;

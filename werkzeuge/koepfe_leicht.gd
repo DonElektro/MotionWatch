@@ -84,7 +84,7 @@ func _datei(b: PackedByteArray) -> Array:
 		elif mat in ["kopf_haar", "kopf_haerchen", "kopf_wimper"]:
 			neu = _straehnen(P.size(), ix, 3 if mat == "kopf_haar" else 2)
 		else:
-			neu = _weniger(q, ar, bs, float(ANTEIL.get(nm, 0.45 if nm.begins_with("Hut_") else KLEIN)))
+			neu = _weniger(q, ar, bs, float(ANTEIL.get(nm, 0.7 if nm.begins_with("Hut_") else KLEIN)))
 		if mat in ["kopf_haar", "kopf_haerchen", "kopf_wimper"]:
 			P = _breiter(P, bs, ix, 1.9 if mat == "kopf_haar" else 1.6)
 			ar[Mesh.ARRAY_VERTEX] = P
