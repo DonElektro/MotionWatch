@@ -106,7 +106,7 @@ UM_CSS = """
 #ku-i b{display:block;font-weight:500;font-size:19px;line-height:1.25}
 #ku-g{right:calc(12px + var(--r));bottom:calc(26px + var(--b))}
 #ku-g.an{background:#0a5fd0!important}
-#ku-r{right:calc(6px + var(--r));top:calc(84px + var(--t));bottom:calc(136px + var(--b));width:56px;max-height:420px;margin:auto 0;cursor:ns-resize;touch-action:none;background:none!important}
+#ku-r{right:calc(6px + var(--r));top:calc(100px + var(--t));bottom:calc(136px + var(--b));width:56px;max-height:420px;margin:auto 0;cursor:ns-resize;touch-action:none;background:none!important}
 #ku-r .s{position:absolute;right:22px;top:26px;bottom:26px;width:8px;border-radius:4px;background:rgba(28,28,30,.72);box-shadow:0 0 0 1px rgba(255,255,255,.55)}
 #ku-r .n{position:absolute;right:0;width:52px;text-align:center;font-size:13px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
 #ku-r .kn{position:absolute;right:11px;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
@@ -201,7 +201,7 @@ UM_JS = r"""
   const RI = {de: "N NO O SO S SW W NW", en: "N NE E SE S SW W NW", fr: "N NE E SE S SO O NO", it: "N NE E SE S SO O NO", rm: "N NE E SE S SV V NV"};
   function kompass(S) { const cv = S.cv, d = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w) return; if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } const g = cv.getContext("2d"), R = (RI[L()] || RI.de).split(" "), y = S.yaw / RAD, m = w / 2;
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = "center"; g.textBaseline = "middle"; const pp = w / 112;
-    for (let a = Math.ceil((y - m / pp) / 5) * 5; a < y + m / pp; a += 5) { const x = m + (a - y) * pp, n = ((a % 360) + 360) % 360, nah = Math.abs(x - m) < 58; g.fillStyle = "rgba(255,255,255," + (n % 45 ? 0.55 : 1) + ")"; g.fillRect(x - 0.5, h - (n % 45 ? (n % 15 ? 5 : 8) : 10), n % 45 ? 1 : 2, 10); if (!(n % 45) && !nah) { g.fillStyle = "#fff"; g.font = "500 15px -apple-system,BlinkMacSystemFont,system-ui,sans-serif"; g.fillText(R[n / 45], x, 17); } }
+    for (let a = Math.ceil((y - m / pp) / 5) * 5; a < y + m / pp; a += 5) { const x = m + (a - y) * pp, n = ((a % 360) + 360) % 360, nah = Math.abs(x - m) < 58; g.fillStyle = "rgba(255,255,255," + (n % 45 ? 0.55 : 1) + ")"; g.fillRect(x - 0.5, h - (n % 45 ? (n % 15 ? 5 : 8) : 10), n % 45 ? 1 : 2, 10); if (!(n % 45) && !nah && x > 15 && x < w - 15) { g.fillStyle = "#fff"; g.font = "500 15px -apple-system,BlinkMacSystemFont,system-ui,sans-serif"; g.fillText(R[n / 45], x, 17); } }
     [[S.so, "#ffc21a"], [S.mo, "#e8e6da"]].forEach(([b, c]) => { if (!b || b.al < 0) return; const x = m + wrap((b.az - y) * RAD) / RAD * pp; if (x > 0 && x < w) { g.fillStyle = c; g.beginPath(); g.arc(x, h - 5, 4, 0, 7); g.fill(); } });
     const gr = Math.round(((y % 360) + 360) % 360) % 360; g.fillStyle = "#fff"; g.beginPath(); g.moveTo(m - 6, h); g.lineTo(m + 6, h); g.lineTo(m, h - 9); g.fill(); g.font = "600 17px -apple-system,BlinkMacSystemFont,system-ui,sans-serif"; g.fillText(R[Math.round(gr / 45) % 8] + " " + gr + "°", m, 17); }
   function werte(S) { S.i.children[0].textContent = Math.round(S.g + S.h) + " " + T("m a.s.l."); S.i.children[1].textContent = rund(S.h) + " " + T("m above ground"); }
@@ -263,7 +263,7 @@ UM_JS = r"""
     const sym = map.getStyle().layers.filter(l => (l.type === "symbol" || /^wc-/.test(l.id)) && map.getLayoutProperty(l.id, "visibility") !== "none").map(l => l.id), t = map.getTerrain();
     S.alt = {c, z: map.getZoom(), b: map.getBearing(), p: map.getPitch(), mp: map.getMaxPitch(), pr: map.getPixelRatio(), fov: map.getVerticalFieldOfView(), t: t && {source: t.source, exaggeration: t.exaggeration}, d3: !!t, bed: BEDIEN.filter(q => map[q] && map[q].isEnabled()), sym, kl: map.getCenterClampedToGround()};
     S.stil = () => { if (KU.st !== S || !map.isStyleLoaded() || !S.oben) return; const t = map.getTerrain(); if (t && t.exaggeration === 1) return; K3.gelaende(true); const q = map.getTerrain(); if (q) map.setTerrain({source: q.source, exaggeration: 1}); map.getStyle().layers.forEach(l => { if (l.type === "symbol" || /^wc-/.test(l.id)) map.setLayoutProperty(l.id, "visibility", "none"); }); S.dirty = true; }; map.on("styledata", S.stil);     // light / dark while looking around: a new style
-    map.stop(); S.alt.bed.forEach(q => map[q].disable()); sym.forEach(q => map.setLayoutProperty(q, "visibility", "none")); host.classList.add("ku-an"); host.appendChild(box); if (window.KT) { S.alt.busy = KT.busy; KT.busy = true; } S.gross();
+    map.stop(); S.alt.bed.forEach(q => map[q].disable()); sym.forEach(q => map.setLayoutProperty(q, "visibility", "none")); host.classList.add("ku-an"); host.scrollIntoView({block: "center"}); host.appendChild(box); if (window.KT) { S.alt.busy = KT.busy; KT.busy = true; } S.gross();
     const da = () => KU.st === S, warte = ms => new Promise(q => setTimeout(q, ms));
     return (async () => { map.setMaxPitch(180); map.setCenterClampedToGround(false); map.setVerticalFieldOfView(S.fov); S.pr = Math.min(2, S.alt.pr); if (S.pr !== S.alt.pr) map.setPixelRatio(S.pr);
       // a missing relief tile (edge of the data) comes as 0 m, as in 639zzzzzzi
