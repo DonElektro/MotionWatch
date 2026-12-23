@@ -37,7 +37,7 @@
 #             page:/radio · Schalter radio:on (POST /api/radio {"action": "toggle"}) · je Sender radio:play:<id>
 #             (POST /api/radio {"action": "play", "id": <id>}).
 #  Weiterhören (Besitzer 15.11.2026: «höre den Radio nicht mehr, sobald ich die Seite verlasse»): jede Seite von MoveEye ist eine
-#             eigene Seite - ein Seitenwechsel beendete die Radio-Seite und ihr <audio>. Spielt «📱 dieser Browser», öffnen Links /
+#             eigene Seite - ein Seitenwechsel beendete die Radio-Seite und ihr <audio>. Spielt «📱 Dieses Gerät», öffnen Links /
 #             Reiter / ? die anderen Seiten in einem Rahmen (iframe) über der Radio-Seite; die Seite mit dem <audio> bleibt. Die Adresse
 #             zeigt die Seite im Rahmen, «Zurück» des Browsers und /radio im Rahmen führen zurück. 📻 im Kopf jeder Seite (links von ?)
 #             solange das Radio spielt (Browser: mwRadioHost().mwRadioP.S.on; Lautsprecher: GET /api/radio?on=1 alle 15 s), Tippen =
@@ -48,7 +48,7 @@
 #             weiter; die Radio-Seite zeigt ihn nur an (P.cb, beim pagehide gelöst).
 # Test: werkzeuge/radio_test.py (falsches Verzeichnis, lokaler Teststrom mit ICY, nie das echte Internet).
 # ----------------------------------------------------------------------------
-RADIO_PLAY_ACTIONS = ("play", "stop", "toggle", "volume", "sleep", "bplay", "bstop")      # bplay / bstop: «📱 dieser Browser»
+RADIO_PLAY_ACTIONS = ("play", "stop", "toggle", "volume", "sleep", "bplay", "bstop")      # bplay / bstop: «📱 Dieses Gerät»
 RADIO_DEF = {"radio_stations": [{"id": "pilatus", "name": "Radio Pilatus", "sub": "Luzern", "find": {"name": "Radio Pilatus", "cc": "CH"}}],
              "radio_volume": 40, "radio_last": "pilatus"}
 for _k, _v in RADIO_DEF.items():
@@ -977,7 +977,7 @@ def radio_do(d, who="web", role="admin", perms=None, appkey=None, lang=None):
         return (200 if ok else 400), dict({"ok": ok, "error": radio_tr(err, L) if err else None, "state": radio_state(L, role, perms)}, **kw)
     if a == "toggle":
         a = "stop" if RADIO["want"] else "play"
-    if a == "bplay":                                         # «📱 dieser Browser»: the address for the <audio> of the page
+    if a == "bplay":                                         # «📱 Dieses Gerät»: the address for the <audio> of the page
         ok, err, src = radio_bplay(str(d.get("id") or "") or None)
         return out(ok, err, src=src)
     if a == "bstop":
@@ -1042,7 +1042,7 @@ def radio_fav_items(lang=None):
 atexit.register(lambda: radio_stop("program end", quiet=True))
 
 
-# ---- «📱 dieser Browser» (Besitzer, after 3.99.0): the page plays the station itself ------------------------------------------------
+# ---- «📱 Dieses Gerät» (Besitzer, after 3.99.0): the page plays the station itself ------------------------------------------------
 # The Pi resolves the address as for its loudspeaker (directory, play lists); the page tries it directly. Does that fail (http on an
 # https page, the station refuses the browser, a format the browser cannot), it takes /radio/stream/<id>: the Pi passes the stream
 # through unchanged (no decoding, no ffmpeg), at most RADIO_BR_MAX listeners, only addresses resolved for a station of the list -
@@ -1225,7 +1225,7 @@ def _639zzzzd_routes(app, reply, body):                      # + 639zzzzd: the r
                 return reply({"ok": True, "on": bool(RADIO["want"])})
             st = radio_state(request.args.get("lang"), role, perms)
             b = request.args.get("b") or ""
-            if b and b == BR["sid"]:                         # «📱 dieser Browser» plays: keep the title reading alive
+            if b and b == BR["sid"]:                         # «📱 Dieses Gerät» plays: keep the title reading alive
                 BR["t_poll"] = time.time()
             st["btitle"] = BR["title"] if b and BR["title_sid"] == b else ""
             return reply({"ok": True, "state": st})
@@ -1330,35 +1330,23 @@ RADIO_PAGE = r"""<!doctype html>
 <title>MoveEye - Radio</title>
 <style>
 /*BASECSS*/
-main{padding:16px;max-width:720px;margin:0 auto;box-sizing:border-box}
-.ra-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600;margin:0 0 4px}
-#ra-title{margin:0 0 10px;font-size:20px}
-.ra-now{border:2px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
-.ra-now.on{border-color:var(--grn)}.ra-now.bad{border-color:var(--yel)}
-.ra-st{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}.ra-now.on .ra-st{color:var(--grn)}
-.ra-name{font-size:22px;font-weight:700;overflow-wrap:anywhere;line-height:1.2}
-.ra-tit{font-size:15px;color:var(--txt);overflow-wrap:anywhere;min-height:1.2em}.ra-tit:empty{display:none}
-.ra-hint{font-size:13px;color:var(--mut);overflow-wrap:anywhere}.ra-hint:empty{display:none}.ra-hint.warn{color:var(--yel)}
-.ra-off{border:1px solid var(--yel);border-radius:10px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
-.ra-go{min-height:52px;font:inherit;font-size:18px;font-weight:700;border-radius:12px;width:100%}
-.ra-sl{display:grid;grid-template-columns:auto minmax(0,1fr) 3em;gap:10px;align-items:center}.ra-sl input{width:100%;min-height:40px}.ra-sl b{text-align:right;font-variant-numeric:tabular-nums}
-.ra-lab{font-size:13px;color:var(--mut)}
-.ra-seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.ra-seg button{min-height:40px;font:inherit;font-size:14px;padding:0 2px}
-.ra-seg button.sel,.ra-wh button.sel{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}
-.ra-wh{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ra-wh button{min-height:44px;font:inherit;font-size:14px;padding:2px 6px;overflow-wrap:anywhere}
-.ra-h{display:flex;align-items:center;gap:8px;margin:0 0 8px}.ra-h h3{margin:0;flex:1}
-.ra-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}.ra-list:empty{display:none}
-.ra-list li{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 10px;border-top:1px solid var(--line)}.ra-list li:first-child{border-top:0}
-.ra-list .ra-r{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:4px 0}
-.ra-list .ra-r b{font-size:15px;overflow-wrap:anywhere}.ra-list .ra-r small{color:var(--mut);font-size:12px;overflow-wrap:anywhere}
-.ra-list li.cur .ra-r b{color:var(--grn)}.ra-list li .ra-i{width:24px;text-align:center;flex:none}
-.ra-list li button.sec{min-height:40px;min-width:40px;padding:0 8px;flex:none}
-.ra-f{display:flex;gap:8px}.ra-f input{flex:1;min-width:0;font:inherit;font-size:16px;min-height:44px;box-sizing:border-box;background:var(--field);color:var(--txt);
-border:1px solid var(--line);border-radius:10px;padding:6px 10px}.ra-f button{min-height:44px;flex:none}
-.ra-col{display:flex;flex-direction:column;gap:8px;margin-top:10px}.ra-col>input{font:inherit;font-size:16px;min-height:44px;width:100%;box-sizing:border-box;
-background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
-section.card h3{margin:0 0 10px}details>summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
-.ra-how{margin:0;padding-left:18px;font-size:13px;color:var(--mut)}.ra-how li{margin:0 0 4px}
+.ra-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
+/* owner 23.12.2026, sketch: the station with one round button in the middle, the volume, where it plays, tiles (the playing one shines), one block that unfolds */
+.ra-now{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:18px}
+.ra-ic{font-size:44px;line-height:1.15}.ra-name{font-size:21px;font-weight:500;overflow-wrap:anywhere;line-height:1.25;margin-top:4px;max-width:100%}
+.ra-st{font-size:13px;color:var(--mut);margin-top:2px}.ra-now.on .ra-st{color:var(--grn)}.ra-now.bad .ra-st{color:var(--yel)}
+.ra-tit{font-size:15px;overflow-wrap:anywhere;margin-top:6px}.ra-tit:empty{display:none}
+.ra-hint{font-size:13px;color:var(--mut);overflow-wrap:anywhere;line-height:1.35;margin-top:6px}.ra-hint:empty{display:none}.ra-hint.warn{color:var(--yel)}
+:is(#ui,.ui) .ra-now>.u-warn{align-self:stretch;margin-top:12px;text-align:left}
+.ra-sl{display:flex;gap:12px;align-items:center;align-self:stretch;margin:12px 8px 0}.ra-sl input{flex:1;min-width:0;min-height:44px;margin:0}.ra-sl b{min-width:3em;text-align:right;font-size:14px;font-weight:400;color:var(--mut);font-variant-numeric:tabular-nums}
+:is(#ui,.ui) .ra-h{display:flex;align-items:center;min-height:44px;margin-top:8px}:is(#ui,.ui) .ra-h h3{flex:1;margin:0 0 0 12px}:is(#ui,.ui) .ra-h>button{all:unset;margin:0;cursor:pointer;color:var(--acc);font-size:15px;min-height:44px;padding:0 12px;display:flex;align-items:center}:is(#ui,.ui) .ra-h>button[hidden]{display:none}
+:is(#ui,.ui) #ra-list{list-style:none;padding:0;margin:0}#ra-list:empty{display:none}#ra-list li{display:flex;flex-direction:column;min-width:0}#ra-list .ra-r{flex:1}
+#ra-list .ra-b{display:flex;gap:6px;margin-top:6px}#ra-list .ra-b button{flex:1;min-height:44px;min-width:0;padding:0;border-radius:10px}
+.ra-res{list-style:none;margin:0;padding:0}.ra-res li{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 0;border-top:.5px solid var(--line)}.ra-res li:first-child{border-top:0}.ra-res .ra-r{flex:1;min-width:0;overflow-wrap:anywhere}
+.ra-res b{font-weight:400}.ra-res small{display:block;color:var(--mut);font-size:13px}.ra-res button{flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:12px}
+.ra-f{display:flex;gap:8px;align-items:flex-end}.ra-f>:is(.u-se,.u-f){flex:1;min-width:0;margin-top:0}.ra-f>button{min-height:44px;border-radius:12px;flex:none}
+#ra-ud>summary{cursor:pointer;color:var(--acc);font-size:15px;min-height:44px;display:flex;align-items:center}
+.ra-how{margin:0;padding-left:18px;font-size:14px;line-height:1.4;color:var(--mut)}.ra-how li{margin:0 0 8px}
 #ra-frame{position:fixed;top:0;left:0;width:100%;height:100%;border:0;z-index:200;background:var(--bg)}#ra-frame[hidden]{display:none}
 body.ra-fr{overflow:hidden}body.ra-fr>header,body.ra-fr>main{display:none}
 </style></head><body>
@@ -1370,40 +1358,40 @@ body.ra-fr{overflow:hidden}body.ra-fr>header,body.ra-fr>main{display:none}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui">
   <a class="ra-back" href="/more" id="ra-back">‹ More</a>
-  <h2 id="ra-title">📻 Radio</h2>
+  <h2 class="u-h"><span class="u-ic">📻</span><span id="ra-title">Radio</span></h2>
   <section class="ra-now" id="ra-now">
-    <div class="ra-lab" id="ra-l-where">Where to play</div>
-    <div class="ra-wh" id="ra-where" role="group"><button type="button" class="sec" data-w="pi" id="ra-w-pi">🔊 MoveEye loudspeaker</button><button type="button" class="sec" data-w="br" id="ra-w-br">📱 this browser</button></div>
-    <div class="ra-st" id="ra-st"></div>
+    <div class="ra-ic" id="ra-ic" aria-hidden="true">📻</div>
     <div class="ra-name" id="ra-name">…</div>
+    <div class="ra-st" id="ra-st"></div>
     <div class="ra-tit" id="ra-tit"></div>
     <div class="ra-hint" id="ra-hint"></div>
-    <div class="ra-off" id="ra-off" hidden></div>
+    <button type="button" class="u-round" id="ra-go">▶</button>
+    <div class="ra-hint" id="ra-err" role="status"></div>
+    <div class="u-warn" id="ra-off" hidden></div>
     <div class="ra-hint warn" id="ra-qn" hidden></div>
-    <button type="button" class="ra-go" id="ra-go">▶</button>
     <div class="ra-sl"><span aria-hidden="true">🔈</span><input type="range" id="ra-vol" min="0" max="100" step="1" aria-label="Volume"><b id="ra-vol-v"></b></div>
-    <div class="ra-lab" id="ra-l-sleep">Sleep timer</div>
-    <div class="ra-seg" id="ra-sleep" role="group"></div>
-    <div class="ra-hint" id="ra-err"></div>
   </section>
-  <section class="card" id="ra-lc"><div class="ra-h"><h3 id="ra-lt">My stations</h3><button type="button" class="sec" id="ra-edit" hidden>Edit</button></div>
-    <ul class="ra-list" id="ra-list"></ul><div class="ra-hint" id="ra-empty"></div></section>
-  <section class="card" id="ra-ac" hidden><h3 id="ra-at">Add a station</h3>
-    <form class="ra-f" id="ra-sf"><input type="search" id="ra-q" maxlength="60" autocomplete="off" enterkeyhint="search"><button type="submit" id="ra-sgo">Search</button></form>
-    <div class="ra-hint" id="ra-src" style="margin-top:6px"></div>
-    <div class="ra-hint" id="ra-serr"></div>
-    <ul class="ra-list" id="ra-res" style="margin-top:8px"></ul>
-    <details id="ra-ud" style="margin-top:10px"><summary id="ra-us">Paste a stream address</summary>
-      <div class="ra-col"><input class="ra-u" type="url" id="ra-url" maxlength="500" placeholder="https://…" autocomplete="off" spellcheck="false" autocapitalize="off">
-        <div class="ra-f"><input type="text" id="ra-un" maxlength="60" autocomplete="off"><button type="button" id="ra-uadd">Add</button></div>
-        <div class="ra-hint" id="ra-uh"></div></div></details>
-  </section>
-  <section class="card"><h3 id="ra-ht">Good to know</h3><ul class="ra-how" id="ra-how"></ul><div style="margin-top:8px"><a class="btn sec" id="ra-wake" href="/settings?setting=wake_sound">⏰ Radio as wake-up alarm</a></div></section>
+  <div class="u-seg" id="ra-where" role="group"><button type="button" data-w="pi" id="ra-w-pi">Loudspeaker</button><button type="button" data-w="br" id="ra-w-br">This device</button></div>
+  <section id="ra-lc"><div class="ra-h"><h3 class="u-sub" id="ra-lt">My stations</h3><button type="button" id="ra-edit" hidden>Edit</button></div>
+    <ul class="u-grid" id="ra-list"></ul><div class="ra-hint" id="ra-empty"></div></section>
+  <div class="u-bl" id="ra-more" data-u-set>
+    <details class="u-fold" id="ra-ac" data-mwb-skip hidden><summary class="u-row u-go"><span class="u-ic">➕</span><span class="u-t" id="ra-at">Search stations</span></summary><div class="u-in">
+      <form class="ra-f" id="ra-sf"><label class="u-se"><input type="search" id="ra-q" maxlength="60" autocomplete="off" enterkeyhint="search"></label><button type="submit" id="ra-sgo">Search</button></form>
+      <div class="ra-hint" id="ra-src"></div><div class="ra-hint" id="ra-serr" role="status"></div>
+      <ul class="ra-res" id="ra-res"></ul>
+      <details id="ra-ud"><summary id="ra-us">Paste a stream address</summary>
+        <label class="u-f" style="margin-top:0"><input class="ra-u" type="url" id="ra-url" maxlength="500" placeholder="https://…" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+        <div class="ra-f" style="margin-top:8px"><label class="u-f"><input type="text" id="ra-un" maxlength="60" autocomplete="off"></label><button type="button" id="ra-uadd">Add</button></div>
+        <div class="ra-hint" id="ra-uh"></div></details></div></details>
+    <details class="u-fold" id="ra-sd" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">🌙</span><span class="u-t" id="ra-l-sleep">Sleep timer</span><span class="u-v" id="ra-sleep-v"></span></summary><div class="u-in"><div class="u-seg" id="ra-sleep" role="group" style="margin-top:4px"></div></div></details>
+    <a class="u-row u-go" id="ra-wake" href="/settings?setting=wake_sound"><span class="u-ic">⏰</span><span class="u-t" id="ra-wake-t">Radio as wake-up alarm</span></a>
+    <details class="u-fold" id="ra-hd" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">💡</span><span class="u-t" id="ra-ht">Good to know</span></summary><div class="u-in"><ul class="ra-how" id="ra-how"></ul></div></details>
+  </div>
 </main>
 <script type="text/plain" id="ra-player">
-// «📱 dieser Browser»: the player. It runs in the window of mwRadioHost() (the main page when /radio is a frame over it, else /radio
+// «📱 Dieses Gerät»: the player. It runs in the window of mwRadioHost() (the main page when /radio is a frame over it, else /radio
 // itself), so it plays on when the radio page is closed; the radio page only shows it (P.cb). window.mwRadioP = {A, S, play, stop, vol, sleep, ms}
 (function () {
   if (window.mwRadioP) return;
@@ -1503,7 +1491,7 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
   const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
   const L = () => { try { return LANG || "de"; } catch (e) { return "de"; } };
   let J = null, edit = false, tm = 0, busy = false;
-  // «📱 dieser Browser»: where it plays, remembered per browser; the player (#ra-player) plays the station in the window of mwRadioHost()
+  // «📱 Dieses Gerät»: where it plays, remembered per browser; the player (#ra-player) plays the station in the window of mwRadioHost()
   const LS = {get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
               set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
   let W = LS.get("mw-radio-where", "pi") === "br" ? "br" : "pi", bvol = Math.max(0, Math.min(100, +LS.get("mw-radio-bvol", 70) || 0));
@@ -1518,13 +1506,13 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
   const api = async (b) => { try { const r = await fetch("/api/radio", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({lang: L()}, b || {}))});
     return await r.json(); } catch (e) { return {ok: false, error: t("No connection to MoveEye.")}; } };
   document.title = "MoveEye – " + t("Radio");
-  $i("ra-back").textContent = "‹ " + t("More"); $i("ra-title").textContent = "📻 " + t("Radio");
-  $i("ra-l-sleep").textContent = "💤 " + t("Sleep timer"); $i("ra-lt").textContent = t("My stations"); $i("ra-at").textContent = t("Add a station");
-  $i("ra-q").placeholder = t("Name of the station, e.g. Pilatus"); $i("ra-sgo").textContent = "🔍 " + t("Search");
+  $i("ra-back").textContent = "‹ " + t("More"); $i("ra-title").textContent = t("Radio");
+  $i("ra-l-sleep").textContent = t("Sleep timer"); $i("ra-sleep").setAttribute("aria-label", t("Sleep timer")); $i("ra-lt").textContent = t("My stations"); $i("ra-at").textContent = t("Search stations");
+  ["ra-q", "ra-un"].forEach((i, n) => { const x = t(n ? "Name" : "Name of the station, e.g. Pilatus"); $i(i).placeholder = x; $i(i).setAttribute("aria-label", x); }); $i("ra-sgo").textContent = t("Search");
   $i("ra-src").textContent = t("Directory: radio-browser.info (open and free). MoveEye asks it, not your phone.");
-  $i("ra-us").textContent = t("Paste a stream address"); $i("ra-un").placeholder = t("Name"); $i("ra-uadd").textContent = "+ " + t("Add");
+  $i("ra-us").textContent = t("Paste a stream address"); $i("ra-url").setAttribute("aria-label", t("Paste a stream address")); $i("ra-uadd").textContent = "+ " + t("Add");
   $i("ra-uh").textContent = t("A stream (MP3, AAC, Ogg) or a play list (.pls, .m3u). Only http:// or https://.");
-  $i("ra-ht").textContent = t("Good to know"); $i("ra-wake").textContent = "⏰ " + t("Radio as wake-up alarm");
+  $i("ra-ht").textContent = t("Good to know"); $i("ra-wake-t").textContent = t("Radio as wake-up alarm");
   $i("ra-vol").setAttribute("aria-label", t("Volume"));
   ["Siren, alarms, announcements, Morse and the wake-up alarm always go first: the radio pauses and plays on afterwards.",
    "While the microphone receives Morse or radio signals the radio pauses - otherwise the microphone would hear it.",
@@ -1532,12 +1520,12 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
    "The radio needs internet. Without it MoveEye tries a few times and then stops - tap ▶ again later.",
    "The station address is fetched fresh every time: a station that changes its address keeps working.",
    "Radio as wake-up alarm: Settings › Wake-up alarm › Wake-up sound. Without internet the alarm takes its tone after 10 s.",
-   "«📱 this browser»: the phone plays the station, the MoveEye loudspeaker stays silent. If the station does not play directly, it runs through MoveEye (at most 2 listeners)."].forEach(s => $i("ra-how").appendChild(E("li", "", t(s))));
+   "«📱 This device»: the phone plays the station, the MoveEye loudspeaker stays silent. If the station does not play directly, it runs through MoveEye (at most 2 listeners)."].forEach(s => $i("ra-how").appendChild(E("li", "", t(s))));
   const mm = s => { s = Math.max(0, s | 0); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   async function bplay(id) { const j = await P.play(id); if (j && j.state) J = j.state; if (j && !j.ok) take(j); else paint(); }
   const bstop = keep => P.stop(keep);
   // Besitzer: the radio plays on while he moves around MoveEye. Every page of MoveEye is its own page - a change of page would end this
-  // page and its <audio>. So while «📱 dieser Browser» plays, the other pages open in a frame over this page (the frame changes pages,
+  // page and its <audio>. So while «📱 Dieses Gerät» plays, the other pages open in a frame over this page (the frame changes pages,
   // this page with the <audio> stays); 📻 in their header (render_page below) comes back here. Browser back: also back here.
   let fr = null;
   const frOn = on => { document.body.classList.toggle("ra-fr", on); if (fr) fr.hidden = !on; };
@@ -1576,8 +1564,16 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
     paint();
   }
   $i("ra-w-pi").onclick = () => where("pi"); $i("ra-w-br").onclick = () => where("br");
-  $i("ra-l-where").textContent = t("Where to play") + ":"; $i("ra-w-pi").textContent = "🔊 " + t("MoveEye loudspeaker"); $i("ra-w-br").textContent = "📱 " + t("this browser");
-  function paintBr() {                                     // the card in «📱 dieser Browser»
+  $i("ra-where").setAttribute("aria-label", t("Where to play")); $i("ra-w-pi").textContent = "🔊 " + t("Loudspeaker"); $i("ra-w-br").textContent = "📱 " + t("This device");
+  // a picture for the station: from its name / its kind in the directory, else 📻
+  const PIC = [[/pilatus|berg|alp|mountain|säntis|rigi/i, "🏔"], [/jazz|blues|swing/i, "🎷"], [/classic|klassi|klassik|opera|oper\b|suisse classique/i, "🎻"], [/news|nachricht|info|talk|actual/i, "📰"], [/rock|metal|punk/i, "🎸"],
+               [/volks|ländler|schlager|folk|musikwelle|country/i, "🪗"], [/dance|techno|house|electro|club/i, "🎧"], [/kids|kinder|enfant/i, "🧸"], [/lounge|chill|relax|ambient/i, "🌙"]];
+  const pic = s => s ? ((PIC.find(x => x[0].test(s.name + " " + (s.sub || ""))) || [0, s.lan ? "🏠" : "📻"])[1]) : "📻";
+  function sleep(opts, min, left, dis, fn) {                // the choice in the fold, its value in the row
+    const sg = $i("ra-sleep"); sg.textContent = ""; $i("ra-sleep-v").textContent = left > 0 ? mm(left) : t("off");
+    opts.forEach(m => { const b = E("button", m === min ? "sel" : "", m ? m + " min" : t("off")); b.type = "button"; b.setAttribute("aria-pressed", String(m === min)); b.disabled = dis(m); b.onclick = () => fn(m); sg.appendChild(b); }); }
+  const goBtn = (on, dis) => { const g = $i("ra-go"), n = t(on ? "Stop" : "Play"); g.textContent = on ? "⏸" : "▶"; g.title = n; g.setAttribute("aria-label", n); g.disabled = dis; };
+  function paintBr() {                                     // the card in «📱 Dieses Gerät»
     const box = $i("ra-now"), bad = B.st === "error";
     box.classList.toggle("on", B.st === "playing"); box.classList.toggle("bad", bad);
     $i("ra-st").textContent = B.st === "playing" ? "● " + t("on air") + (B.via === "proxy" ? " · " + t("via MoveEye") : "") : B.st === "connecting" ? t("connecting …") : bad ? t("stopped") : t("off");
@@ -1587,17 +1583,14 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
     $i("ra-hint").textContent = B.until ? "💤 " + t("off in") + " " + mm((B.until - Date.now()) / 1000) : ""; $i("ra-hint").className = "ra-hint";
     $i("ra-off").textContent = B.err; $i("ra-off").hidden = !B.err;
     $i("ra-qn").hidden = true;                             // the noise alarm / clap switch keep listening: MoveEye plays nothing
-    const go = $i("ra-go");
-    go.textContent = B.on ? "⏹ " + t("Stop") : "▶ " + t("Play"); go.className = "ra-go" + (B.on ? " sec" : ""); go.disabled = !J.may.play || (!B.on && !cur);
+    goBtn(B.on, !J.may.play || (!B.on && !cur)); $i("ra-ic").textContent = pic(cur);
     const v = $i("ra-vol"); if (document.activeElement !== v) v.value = bvol; $i("ra-vol-v").textContent = v.value + "%"; v.disabled = !J.may.play;
-    const sg = $i("ra-sleep"); sg.textContent = "";
-    J.sleep.opts.forEach(m => { const b = E("button", "sec" + (m === B.min ? " sel" : ""), m ? m + " min" : t("off")); b.type = "button";
-      b.disabled = !J.may.play || (!!m && !B.on); b.onclick = () => P.sleep(m); sg.appendChild(b); });
+    sleep(J.sleep.opts, B.min, B.until ? (B.until - Date.now()) / 1000 : 0, m => !J.may.play || (!!m && !B.on), m => P.sleep(m));
     return cur;
   }
   function paint() {
     if (!J) return;
-    $i("ra-w-pi").classList.toggle("sel", W === "pi"); $i("ra-w-br").classList.toggle("sel", W === "br");
+    ["pi", "br"].forEach(w => { const b = $i("ra-w-" + w); b.classList.toggle("sel", W === w); b.setAttribute("aria-pressed", String(W === w)); });
     $i("ra-w-pi").disabled = $i("ra-w-br").disabled = !J.may.play;
     if (W === "br") { paintBr(); paintList(); return; }
     const on = !!J.on, box = $i("ra-now"), st = J.state, bad = st === "retry" || st === "offline" || st === "error";
@@ -1616,13 +1609,9 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
     else if (bad) ot = (J.msg || t("The station does not answer.")) + (J.retry ? " · " + t("Next try in") + " " + J.retry.in + " s" : "");
     off.textContent = ot; off.hidden = !ot;
     $i("ra-qn").textContent = J.quiet ? "🔇 " + t("While the radio plays: noise alarm and clap switch paused - the camera alarm works as usual") : ""; $i("ra-qn").hidden = !J.quiet;
-    const go = $i("ra-go");
-    go.textContent = on ? "⏹ " + t("Stop") : "▶ " + t("Play");
-    go.className = "ra-go" + (on ? " sec" : ""); go.disabled = !J.may.play || (!on && !cur);
+    goBtn(on, !J.may.play || (!on && !cur)); $i("ra-ic").textContent = pic(cur);
     const v = $i("ra-vol"); if (document.activeElement !== v) v.value = J.vol; $i("ra-vol-v").textContent = v.value + "%"; v.disabled = !J.may.play;
-    const sg = $i("ra-sleep"); sg.textContent = "";
-    J.sleep.opts.forEach(m => { const b = E("button", "sec" + (m === J.sleep.min ? " sel" : ""), m ? m + " min" : t("off")); b.type = "button";
-      b.disabled = !J.may.play || (!!m && !on); b.onclick = async () => { const j = await api({action: "sleep", min: m}); take(j); }; sg.appendChild(b); });
+    sleep(J.sleep.opts, J.sleep.min, J.sleep.left, m => !J.may.play || (!!m && !on), async m => take(await api({action: "sleep", min: m})));
     paintList();
   }
   function paintList() {
@@ -1630,16 +1619,14 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
     const ul = $i("ra-list"); ul.textContent = "";
     $i("ra-edit").hidden = !J.may.edit || !(J.stations || []).length; $i("ra-edit").textContent = edit ? t("Done") : t("Edit");
     (J.stations || []).forEach((s, n) => {
-      const li = E("li", on && s.id === sid ? "cur" : ""), r = E("button", "ra-r");
-      r.type = "button"; r.appendChild(E("b", "", s.name));
-      r.appendChild(E("small", "", (s.lan ? "🏠 " + t("Home network") + " · " : "") + (s.sub || (s.kind === "url" ? t("own address") : "radio-browser.info"))));
-      li.appendChild(E("span", "ra-i", on && s.id === sid ? (br ? "📱" : "🔊") : "📻"));
+      const cur = on && s.id === sid, li = E("li", cur ? "cur" : "");
+      const r = UI.tile({ic: pic(s), t: s.name, sub: (s.lan ? "🏠 " + t("Home network") + " · " : "") + (s.sub || (s.kind === "url" ? t("own address") : "radio-browser.info")), on: () => {}, pressed: cur, cls: "ra-r"});
       r.disabled = !J.may.play; r.onclick = async () => {
         if (br && s.lan) { B.err = "🏠 " + t("this station only plays on the MoveEye loudspeaker"); paint(); return; }   // owner: home network only via the Pi
         if (br) { bplay(s.id); return; } const j = await api({action: "play", id: s.id}); take(j); };
       li.appendChild(r);
-      if (edit) {
-        const B = (txt, lab, f) => { const b = E("button", "sec", txt); b.type = "button"; b.title = lab; b.setAttribute("aria-label", lab); b.onclick = f; li.appendChild(b); };
+      if (edit) { const bx = E("div", "ra-b"); li.appendChild(bx);
+        const B = (txt, lab, f) => { const b = E("button", "sec", txt); b.type = "button"; b.title = lab; b.setAttribute("aria-label", lab); b.onclick = f; bx.appendChild(b); };
         if (n > 0) B("↑", t("up"), async () => take(await api({action: "move", id: s.id, by: -1})));
         if (n < J.stations.length - 1) B("↓", t("down"), async () => take(await api({action: "move", id: s.id, by: 1})));
         B("✕", t("Remove"), async () => { if (confirm(t("Remove this station?") + "\n" + s.name)) take(await api({action: "remove", id: s.id})); });
@@ -1675,7 +1662,7 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
     (j.hits || []).forEach(h => {
       const li = E("li"), r = E("div", "ra-r");
       r.appendChild(E("b", "", h.name)); r.appendChild(E("small", "", [h.country || h.cc, h.codec, h.bitrate ? h.bitrate + " kbit/s" : "", h.tags].filter(Boolean).join(" · ")));
-      li.appendChild(E("span", "ra-i", "📻")); li.appendChild(r);
+      li.appendChild(UI.ic(pic({name: h.name, sub: h.tags}))); li.appendChild(r);
       const b = E("button", "sec", h.have ? "✓" : "+"); b.type = "button"; b.disabled = !!h.have; b.title = t("Add"); b.setAttribute("aria-label", t("Add") + ": " + h.name);
       b.onclick = async () => { b.disabled = true; const k = await api({action: "add", uuid: h.uuid}); if (k.ok) b.textContent = "✓"; else b.disabled = false; take(k); };
       li.appendChild(b); res.appendChild(li);
@@ -1701,7 +1688,7 @@ if 'href="/radio"' not in MORE_PAGE and MORE_PAGE.count(_ra_anchor) == 1:
 
 
 
-# 📻 in the header (Besitzer): while the radio plays (MoveEye loudspeaker or «📱 dieser Browser»), left of ?; a tap = the radio page
+# 📻 in the header (Besitzer): while the radio plays (MoveEye loudspeaker or «📱 Dieses Gerät»), left of ?; a tap = the radio page
 RADIO_SYM_BTN = ('<a class="btn sec ic" id="mwk-radio" href="/radio" hidden><span aria-hidden="true">📻</span>'
                  '<i class="mwr-eq" aria-hidden="true"><b></b><b></b><b></b></i></a>')
 RADIO_SYM_AT = '<button class="sec ic" type="button" id="mwk-help"'
@@ -1769,9 +1756,11 @@ _HX_RADIO = {
         "Pendant la radio : alarme sonore et interrupteur à claquements en pause – l’alarme caméra fonctionne normalement",
         "Durante la radio: allarme rumore e interruttore a battito di mani in pausa – l’allarme della telecamera funziona normalmente",
         "Durant il radio: alarm da canera ed interruptur da batter las mauns en pausa – l’alarm da la camera funcziuna normal"),
+    "Loudspeaker": ("Lautsprecher", "Haut-parleur", "Altoparlante", "Autpledader"),
+    "This device": ("Dieses Gerät", "Cet appareil", "Questo dispositivo", "Quest apparat"),
+    "Search stations": ("Sender suchen", "Chercher des stations", "Cerca stazioni", "Tschertgar emetturs"),
     "Where to play": ("Wo spielen", "Où écouter", "Dove ascoltare", "Nua tadlar"),
     "MoveEye loudspeaker": ("MoveEye-Lautsprecher", "Haut-parleur de MoveEye", "Altoparlante di MoveEye", "Autpledader da MoveEye"),
-    "this browser": ("dieser Browser", "ce navigateur", "questo browser", "quest navigatur"),
     "via MoveEye": ("über MoveEye", "via MoveEye", "tramite MoveEye", "via MoveEye"),
     "This station (HLS) cannot play in this browser - use the MoveEye loudspeaker.": (
         "Dieser Sender (HLS) spielt nicht in diesem Browser – den MoveEye-Lautsprecher wählen.",
@@ -1780,11 +1769,11 @@ _HX_RADIO = {
         "Quest emettur (HLS) na suna betg en quest navigatur – tscherna l’autpledader da MoveEye."),
     "The station does not play in this browser.": ("Der Sender spielt nicht in diesem Browser.", "La station ne joue pas dans ce navigateur.",
                                                    "La stazione non suona in questo browser.", "L’emettur na suna betg en quest navigatur."),
-    "«📱 this browser»: the phone plays the station, the MoveEye loudspeaker stays silent. If the station does not play directly, it runs through MoveEye (at most 2 listeners).": (
-        "«📱 dieser Browser»: das Handy spielt den Sender, der MoveEye-Lautsprecher bleibt still. Spielt der Sender nicht direkt, läuft er über MoveEye (höchstens 2 Zuhörer).",
-        "«📱 ce navigateur» : le téléphone joue la station, le haut-parleur de MoveEye reste muet. Si la station ne joue pas directement, elle passe par MoveEye (2 auditeurs au plus).",
-        "«📱 questo browser»: il telefono riproduce la stazione, l’altoparlante di MoveEye resta muto. Se la stazione non suona direttamente, passa da MoveEye (al massimo 2 ascoltatori).",
-        "«📱 quest navigatur»: il telefonin suna l’emettur, l’autpledader da MoveEye resta quiet. Sch’il emettur na suna betg directamain, va el tras MoveEye (maximalmain 2 auditurs)."),
+    "«📱 This device»: the phone plays the station, the MoveEye loudspeaker stays silent. If the station does not play directly, it runs through MoveEye (at most 2 listeners).": (
+        "«📱 Dieses Gerät»: das Handy spielt den Sender, der MoveEye-Lautsprecher bleibt still. Spielt der Sender nicht direkt, läuft er über MoveEye (höchstens 2 Zuhörer).",
+        "«📱 Cet appareil» : le téléphone joue la station, le haut-parleur de MoveEye reste muet. Si la station ne joue pas directement, elle passe par MoveEye (2 auditeurs au plus).",
+        "«📱 Questo dispositivo»: il telefono riproduce la stazione, l’altoparlante di MoveEye resta muto. Se la stazione non suona direttamente, passa da MoveEye (al massimo 2 ascoltatori).",
+        "«📱 Quest apparat»: il telefonin suna l’emettur, l’autpledader da MoveEye resta quiet. Sch’il emettur na suna betg directamain, va el tras MoveEye (maximalmain 2 auditurs)."),
     "this address is not allowed (local network)": ("diese Adresse ist nicht erlaubt (lokales Netz)", "cette adresse n’est pas autorisée (réseau local)",
                                                     "questo indirizzo non è consentito (rete locale)", "questa adressa n’è betg lubida (rait locala)"),
     "this station only plays on the MoveEye loudspeaker": ("Dieser Sender geht nur über den MoveEye-Lautsprecher", "Cette station ne passe que par le haut-parleur de MoveEye",
@@ -1804,7 +1793,6 @@ _HX_RADIO = {
     "Volume": ("Lautstärke", "Volume", "Volume", "Volumen"),
     "Sleep timer": ("Einschlaf-Timer", "Minuterie de sommeil", "Timer per dormire", "Temporisatur per sa durmentar"),
     "My stations": ("Meine Sender", "Mes stations", "Le mie stazioni", "Mes emetturs"),
-    "Add a station": ("Sender hinzufügen", "Ajouter une station", "Aggiungi una stazione", "Agiuntar in emettur"),
     "Name of the station, e.g. Pilatus": ("Name des Senders, z. B. Pilatus", "Nom de la station, p. ex. Pilatus", "Nome della stazione, p. es. Pilatus", "Num da l’emettur, p. ex. Pilatus"),
     "Search": ("Suchen", "Chercher", "Cerca", "Tschertgar"),
     "Directory: radio-browser.info (open and free). MoveEye asks it, not your phone.": (
@@ -1935,7 +1923,7 @@ _HELP_RADIO = {
            '<li><b>Lautstärke</b> eigener Regler (nicht die Sirene). <b>Einschlaf-Timer</b> 15 / 30 / 60 / 90 Minuten, am Ende leiser bis aus.</li>'
            '<li><b>Radio als Wecker:</b> Einstellungen → Wecker → Weckton «📻 …». Kommt nach 10 s kein Ton (kein Internet, Sender gestört), nimmt der Wecker seine Melodie.</li>'
            '<li><b>Ohne Internet:</b> MoveEye versucht es nach 5, 10, 20, 40 und 80 s nochmals und hört dann auf; die Karte sagt es. Später wieder ▶.</li>'
-           '<li><b>📱 Im Browser hören:</b> auf der Karte «Wo spielen» → «📱 dieser Browser» (pro Browser gemerkt). Das Handy spielt den Sender, der '
+           '<li><b>📱 Im Browser hören:</b> auf der Karte «Wo spielen» → «📱 Dieses Gerät» (pro Browser gemerkt). Das Handy spielt den Sender, der '
            'MoveEye-Lautsprecher bleibt still, Geräusch-Alarm und Klatschschalter hören weiter. Geht der Sender nicht direkt (http auf einer https-Seite, Sender '
            'sperrt Browser), läuft er unverändert über MoveEye (/radio/stream, höchstens 2 Zuhörer, nur Sender der Liste). Lautstärke und Einschlaf-Timer gelten '
            'nur in diesem Browser; auf dem Sperrbildschirm erscheinen Titel und Knöpfe.</li>'
@@ -1949,7 +1937,7 @@ _HELP_RADIO = {
            '<li><b>Volume</b> has its own slider (not the siren). <b>Sleep timer</b> 15 / 30 / 60 / 90 minutes, quieter at the end until off.</li>'
            '<li><b>Radio as wake-up alarm:</b> Settings → Wake-up alarm → Wake-up sound «📻 …». No sound after 10 s (no internet, station down): the alarm takes its melody.</li>'
            '<li><b>Without internet:</b> MoveEye tries again after 5, 10, 20, 40 and 80 s and then stops; the card says so. Tap ▶ later.</li>'
-           '<li><b>📱 Listen in the browser:</b> on the card «Where to play» → «📱 this browser» (remembered per browser). The phone plays the station, the '
+           '<li><b>📱 Listen in the browser:</b> on the card «Where to play» → «📱 This device» (remembered per browser). The phone plays the station, the '
            'MoveEye loudspeaker stays silent, the noise alarm and the clap switch keep listening. If the station does not play directly (http on an https page, '
            'the station refuses browsers), it runs unchanged through MoveEye (/radio/stream, at most 2 listeners, only stations of the list). Volume and sleep timer '
            'apply only in this browser; the lock screen shows the title and the buttons.</li>'

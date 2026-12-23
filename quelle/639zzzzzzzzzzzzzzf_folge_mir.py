@@ -1122,25 +1122,16 @@ FM_PAGE = r"""<!doctype html>
 <title>MoveEye - Follow me</title>
 <style>
 /*BASECSS*/
-main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
-.fm-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600;margin:0 0 4px}
-#fm-title{margin:0 0 8px;font-size:20px}
-.fm-card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px;margin:0 0 12px}
-.fm-st{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;overflow-wrap:anywhere}
-.fm-st i{font-style:normal;font-size:26px}
-.fm-sub{font-size:13px;color:var(--mut);margin:6px 0 0;overflow-wrap:anywhere}.fm-sub.warn{color:var(--yel)}
-.fm-go{width:100%;min-height:56px;font-size:18px;font-weight:700;border-radius:14px;margin:0 0 12px}
-.fm-go.on{background:#d33;color:#fff;border-color:#d33}
-#fm-res[hidden]{display:none}
-.fm-pic{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#111;aspect-ratio:16/9;touch-action:manipulation;cursor:crosshair}
+.fm-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
+/* owner 23.12.2026, sketch: the picture with the state on it, the sentence «does not guard» always visible, one large button, one block that unfolds */
+.fm-pic{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#111;aspect-ratio:16/9;touch-action:manipulation;cursor:crosshair;margin-top:12px}
 .fm-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;-webkit-user-drag:none}
-.fm-box{position:absolute;border:2px solid #fff;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
-.fm-box.sel{border:3px solid #33d17a}
-.fm-box b{position:absolute;left:0;top:-20px;font-size:12px;background:rgba(0,0,0,.6);color:#fff;padding:1px 5px;border-radius:5px;white-space:nowrap}
-.fm-hint{font-size:13px;color:var(--mut);margin:6px 0 12px}
-.fm-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.fm-row a,.fm-row button{min-height:44px}
-.fm-ev{list-style:none;margin:0;padding:0;font-size:13px}.fm-ev li{padding:5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.fm-safe{font-size:13px;color:var(--mut);line-height:1.5}.fm-safe li{margin:2px 0}
+.fm-st{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);box-sizing:border-box;background:rgba(0,0,0,.66);color:#fff;border-radius:9px;padding:4px 9px;font-size:14px;line-height:1.3;overflow-wrap:anywhere;pointer-events:none;z-index:2}.fm-st i{font-style:normal;margin-right:6px}
+.fm-box{position:absolute;border:2px solid #fff;border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}.fm-box.sel{border:3px solid #30d158}
+.fm-box b{position:absolute;left:0;bottom:-22px;font-size:12px;font-weight:500;background:rgba(0,0,0,.6);color:#fff;padding:1px 5px;border-radius:5px;white-space:nowrap}
+.fm-hint{margin:8px 4px 0}.fm-guard{margin:8px 4px 0;font-size:14px;line-height:1.35;color:var(--yel)}.fm-sub{margin:10px 4px 0}.fm-sub.warn{color:var(--yel)}
+.fm-ev{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.35}.fm-ev li{padding:8px 0;border-top:.5px solid var(--line);overflow-wrap:anywhere}.fm-ev li:first-child{border-top:0}
+.fm-safe{margin:0;padding-left:18px;font-size:14px;line-height:1.4;color:var(--mut)}.fm-safe li{margin:0 0 8px}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -1150,23 +1141,26 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui">
   <a class="fm-back" href="/more" id="fm-back">‹ More</a>
-  <h2 id="fm-title">🎒 Follow me</h2>
-  <div class="fm-card"><div class="fm-st"><i id="fm-ic">⏸</i><span id="fm-st">…</span></div><div class="fm-sub" id="fm-sub"></div></div>
-  <button type="button" class="fm-go" id="fm-go">▶ Start</button>
-  <button type="button" class="fm-go" id="fm-res" hidden>▶ Continue</button>
-  <div class="fm-pic" id="fm-pic"><img id="fm-img" alt="" draggable="false"></div>
-  <p class="fm-hint" id="fm-hint" data-i18n="Tap on yourself in the picture - the green frame is the person the rover follows.">Tap on yourself in the picture - the green frame is the person the rover follows.</p>
-  <div class="fm-row"><a class="btn sec" id="fm-set" href="/settings?setting=fm_dist">⚙ <span data-i18n="Settings">Settings</span></a></div>
-  <div class="fm-card"><b data-i18n="Last messages">Last messages</b><ul class="fm-ev" id="fm-ev"></ul></div>
-  <ul class="fm-safe" id="fm-safe">
-    <li data-i18n="Never faster than walking pace; it stops by itself without a command (0.6 s).">Never faster than walking pace; it stops by itself without a command (0.6 s).</li>
-    <li data-i18n="It stops at obstacles, when too steep, when tilting and when it lost you - with a push and a sound.">It stops at obstacles, when too steep, when tilting and when it lost you - with a push and a sound.</li>
-    <li data-i18n="While it follows you, MoveEye does not guard (no alarms).">While it follows you, MoveEye does not guard (no alarms).</li>
-    <li data-i18n="Driving by hand pauses Follow me - it goes on only with «Continue» or the card.">Driving by hand pauses Follow me - it goes on only with «Continue» or the card.</li>
-    <li data-i18n="For now only in the simulator: the real rover has no distance sensors and no odometry yet.">For now only in the simulator: the real rover has no distance sensors and no odometry yet.</li>
-  </ul>
+  <h2 class="u-h"><span class="u-ic">🎒</span><span id="fm-title">Follow me</span></h2>
+  <div class="fm-pic" id="fm-pic"><img id="fm-img" alt="" draggable="false"><div class="fm-st" role="status"><i id="fm-ic">⏸</i><span id="fm-st">…</span></div></div>
+  <p class="u-mut fm-hint" id="fm-hint" data-i18n="Tap on yourself in the picture - the green frame is the person the rover follows.">Tap on yourself in the picture - the green frame is the person the rover follows.</p>
+  <p class="fm-guard" id="fm-guard" data-i18n="While it follows you, MoveEye does not guard (no alarms).">While it follows you, MoveEye does not guard (no alarms).</p>
+  <button type="button" class="u-btn" id="fm-go">Start</button>
+  <button type="button" class="u-btn" id="fm-res" hidden>Continue</button>
+  <p class="u-mut fm-sub" id="fm-sub"></p>
+  <div class="u-bl">
+    <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">🛡</span><span class="u-t" data-i18n="Safety">Safety</span><span class="u-v" id="fm-sn"></span></summary><div class="u-in"><ul class="fm-safe" id="fm-safe">
+      <li data-i18n="Never faster than walking pace; it stops by itself without a command (0.6 s).">Never faster than walking pace; it stops by itself without a command (0.6 s).</li>
+      <li data-i18n="It stops at obstacles, when too steep, when tilting and when it lost you - with a push and a sound.">It stops at obstacles, when too steep, when tilting and when it lost you - with a push and a sound.</li>
+      <li data-i18n="While it follows you, MoveEye does not guard (no alarms).">While it follows you, MoveEye does not guard (no alarms).</li>
+      <li data-i18n="Driving by hand pauses Follow me - it goes on only with «Continue» or the card.">Driving by hand pauses Follow me - it goes on only with «Continue» or the card.</li>
+      <li data-i18n="For now only in the simulator: the real rover has no distance sensors and no odometry yet.">For now only in the simulator: the real rover has no distance sensors and no odometry yet.</li></ul></div></details>
+    <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">💬</span><span class="u-t" data-i18n="Last messages">Last messages</span><span class="u-v" id="fm-en"></span></summary><div class="u-in"><ul class="fm-ev" id="fm-ev"></ul></div></details>
+    <a class="u-row u-go" id="fm-set" href="/settings?setting=fm_dist"><span class="u-ic">⚙️</span><span class="u-t" data-i18n="Settings">Settings</span></a>
+  </div>
+  <p class="u-mut" style="margin:12px 4px 0" data-i18n="Only in the simulator for now">Only in the simulator for now</p>
 </main>
 <script>
 /*COMMON*/
@@ -1178,13 +1172,13 @@ if (window.MWBAU) MWBAU.warte("seite");
   const $i = id => document.getElementById(id);
   const IC = {off: "⏸", search: "🔎", follow: "🎒", wait: "🧍", lost: "❓", halt: "⛔", paused: "✋"};
   let S = null, busy = false;
-  $i("fm-back").textContent = "‹ " + t("More"); $i("fm-title").textContent = "🎒 " + t("Follow me");
+  $i("fm-back").textContent = "‹ " + t("More"); $i("fm-title").textContent = t("Follow me"); $i("fm-sn").textContent = $i("fm-safe").children.length + " " + t("rules");
   function paint() {
     if (!S) return;
     $i("fm-ic").textContent = IC[S.state] || "🎒";
     let st = S.state_txt;
     if (S.on && S.why_txt) st = S.why_txt;
-    $i("fm-st").textContent = st;
+    $i("fm-st").textContent = st + (S.on && S.dist != null ? ", " + S.dist + " m" : "");
     const sub = [];
     if (S.on && S.dist != null) sub.push(t("distance") + " " + S.dist + " m");
     if (S.on && S.v) sub.push(Math.round(S.v * 36) / 10 + " km/h");
@@ -1192,14 +1186,15 @@ if (window.MWBAU) MWBAU.warte("seite");
     if (S.vehicle_ok && S.slow) sub.push(t("drives at most") + " " + S.slow + " km/h – " + t("walk slowly"));
     if (!S.vehicle_ok && S.vehicle_err) sub.push("⚠ " + S.vehicle_err);
     $i("fm-sub").textContent = sub.join(" · "); $i("fm-sub").classList.toggle("warn", !S.vehicle_ok);
-    const go = $i("fm-go"); go.textContent = S.on ? "■ " + t("Stop") : "▶ " + t("Start"); go.classList.toggle("on", !!S.on);
+    const go = $i("fm-go"); go.textContent = t(S.on ? "Stop" : "Start"); go.classList.toggle("u-red", !!S.on);
     go.disabled = !S.on && !S.vehicle_ok && !S.wake;
-    const res = $i("fm-res"); res.hidden = !S.paused; res.textContent = "▶ " + t("Continue");
+    const res = $i("fm-res"); res.hidden = !S.paused; res.textContent = t("Continue");
     const pic = $i("fm-pic"); pic.querySelectorAll(".fm-box").forEach(b => b.remove());
     (S.persons || []).forEach(p => { const b = document.createElement("div"); b.className = "fm-box" + (p.id === S.tid ? " sel" : "");
       b.style.left = (p.box[0] * 100) + "%"; b.style.top = (p.box[1] * 100) + "%"; b.style.width = (p.box[2] * 100) + "%"; b.style.height = (p.box[3] * 100) + "%";
       const l = document.createElement("b"); l.textContent = (p.id === S.tid ? "🎒 " : "") + "~" + p.d + " m"; b.appendChild(l); pic.appendChild(b); });
     const ev = $i("fm-ev"); ev.textContent = "";
+    $i("fm-en").textContent = (S.events || []).length; if (!(S.events || []).length) ev.textContent = "–";
     (S.events || []).forEach(e => { const li = document.createElement("li"); li.textContent = e.t + " · " + e.txt; ev.appendChild(li); });
   }
   async function load() {
@@ -1424,10 +1419,12 @@ _HX_FM = {
         "Il s’arrête devant un obstacle, si c’est trop raide, s’il bascule et s’il t’a perdu – avec push et son.",
         "Si ferma davanti a ostacoli, se è troppo ripido, se si inclina e se ti ha perso – con push e suono.",
         "El ferma tar impediments, sch’igl è memia stip, sch’el sa sbassa e sch’el t’ha pers – cun push e tun."),
-    "While it follows you, MoveEye does not guard (no alarms).": ("Während er dir folgt, wacht MoveEye nicht (keine Alarme).",
+    "While it follows you, MoveEye does not guard (no alarms).": ("Während es dir folgt, bewacht MoveEye nicht.",
                                                                  "Pendant qu’il te suit, MoveEye ne surveille pas (pas d’alarmes).",
                                                                  "Mentre ti segue, MoveEye non sorveglia (nessun allarme).",
                                                                  "Durant ch’el ta suonda, na survegla MoveEye betg (nagins alarms)."),
+    "Safety": ("Sicherheit", "Sécurité", "Sicurezza", "Segirezza"), "rules": ("Regeln", "règles", "regole", "reglas"),
+    "Only in the simulator for now": ("Vorerst nur im Simulator", "Pour l’instant seulement dans le simulateur", "Per ora solo nel simulatore", "Per il mument mo en il simulatur"),
     "chosen": ("gewählt", "choisi", "scelto", "tschernì"),
     "distance": ("Abstand", "distance", "distanza", "distanza"),
     "Choose you in the browser": ("Dich im Browser wählen", "Te choisir dans le navigateur", "Sceglierti nel browser", "Tscherner tai en il navigatur"),

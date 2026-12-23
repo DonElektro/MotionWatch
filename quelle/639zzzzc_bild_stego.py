@@ -582,19 +582,11 @@ STEGO_JS = r"""/* MoveEye – «Botschaft im Bild» (Steganographie) – ein eig
 
 # ---- die zusätzlichen Stile der Übersichts-Zeilen und der Unterseiten (wie «Mehr») ----------------------------------
 STEGO_CSS = r"""
-.tz-hub{display:flex;flex-direction:column;gap:10px;margin:0 0 12px}
-.tz-row{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-height:60px;cursor:pointer;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:12px 14px;box-shadow:var(--shadow)}
-.tz-row .ri{font-size:28px;width:34px;text-align:center;flex:none}
-.tz-row .rt{flex:1;min-width:0}.tz-row .rt b{display:block}.tz-row .rt small{color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tz-row .rc{color:var(--mut);font-size:20px;flex:none}
+.tz-row .u-t small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tz-back{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 .tz-back a{color:var(--acc2);text-decoration:none;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
 .tz-back b{flex:1;min-width:0;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sg-card{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:14px;margin:0 0 12px;box-shadow:var(--shadow)}
-.sg-card h3{margin:0 0 10px;font-size:16px}
-.sg-f{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}.sg-f>span{font-size:13px;color:var(--mut)}
-.sg-f textarea,.sg-f input[type=text],.sg-f input[type=password]{background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;width:100%;box-sizing:border-box}
-.sg-f textarea{min-height:96px;resize:vertical}
+.sg-card h3{margin:0 0 6px;font-size:17px;font-weight:500}.sg-f textarea{min-height:96px;resize:vertical}
 .sg-cap{font-size:12.5px;color:var(--mut)}.sg-cap.bad{color:var(--red)}
 .sg-row{display:flex;align-items:center;gap:8px;font-size:14px;min-height:40px}
 .sg-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.sg-btns button{min-height:42px}
@@ -616,34 +608,28 @@ STEGO_UI = r"""
   var inBag = location.pathname.indexOf("/tausch") === 0;   // im Rucksack (dann auch «in den Rucksack»), sonst offline
   function key(k) { return (typeof t === "function" && t(k) !== k) ? t(k) : k; }
   // --- die Teile des Datei-Bereichs in eine Unterseite verschieben ---
-  var quota = $("#tz-quota"), msg = $("#tz-msg"), tabs = main.querySelector(".tz-tabs"), crumb = $("#tz-crumb"),
+  var quota = $("#tz-quota"), msg = $("#tz-msg"), tabs = $("#tz-tabs"), crumb = $("#tz-crumb"),
       tool = main.querySelector(".tz-tool"), hint = $("#tz-hint"), up = $("#tz-up"), bodyEl = $("#tz-body"),
-      pack = $("#tz-pack"), tzh = main.querySelector(".tz-h"), store = $("#tz-store");
-  var hub = document.createElement("div"); hub.className = "tz-hub"; hub.id = "tz-hub";
+      pack = $("#tz-pack"), tzh = main.querySelector(".tz-h");
+  var hub = document.createElement("div"); hub.className = "tz-hub u-grid"; hub.id = "tz-hub";
   var subFiles = document.createElement("div"); subFiles.id = "tz-sub-files"; subFiles.hidden = true;
   var subMsg = document.createElement("div"); subMsg.id = "tz-sub-msg"; subMsg.hidden = true;
   function backBar(title) { var b = document.createElement("div"); b.className = "tz-back";
     var a = document.createElement("a"); a.href = "#"; a.textContent = "‹ " + key("Back"); a.onclick = function (e) { e.preventDefault(); go(""); };
     var t2 = document.createElement("b"); t2.textContent = title; b.append(a, t2); return b; }
-  function row(icon, title, sub, fn) { var r = document.createElement("div"); r.className = "tz-row"; r.setAttribute("role", "button"); r.tabIndex = 0;
-    var i = document.createElement("span"); i.className = "ri"; i.textContent = icon;
-    var tx = document.createElement("span"); tx.className = "rt"; var b = document.createElement("b"); b.textContent = title;
-    var s = document.createElement("small"); s.textContent = sub; tx.append(b, s);
-    var c = document.createElement("span"); c.className = "rc"; c.textContent = "›"; r.append(i, tx, c);
-    r.onclick = fn; r.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
-    r._sub = s; return r; }
+  function row(icon, title, sub, fn) { var r = UI.tile({ic: icon, sq: true, go: true, t: "", sub: sub, on: fn, cls: "tz-row"}), x = r.querySelector(".u-t");
+    x.prepend(UI.el("b", "", title)); r._sub = x.querySelector("small"); return r; }
   var rowFiles = row("📁", key("Files"), key("Share photos, videos and documents - for everyone or only for you"), function () { go("dateien"); });
   var rowMsg = row("🔏", key("Message in a picture"), key("Hide a secret text in a photo - only openable with the key"), function () { go("botschaft"); });
   // Zeilen einhängen: Packlisten (falls da), Dateien, Botschaft
-  if (pack) { pack.remove(); pack.classList.add("tz-row-keep"); hub.appendChild(pack); }
+  if (pack) hub.appendChild(pack);
   hub.appendChild(rowFiles); hub.appendChild(rowMsg);
   // Datei-Teile in die Unterseite
   subFiles.appendChild(backBar(key("Files")));
-  [quota, msg, tabs, crumb, tool, hint, up, bodyEl].forEach(function (n) { if (n) subFiles.appendChild(n); });
+  [quota, msg, tabs, tool, crumb, up, bodyEl, hint].forEach(function (n) { if (n) subFiles.appendChild(n); });
   tzh.insertAdjacentElement("afterend", hub);
   hub.insertAdjacentElement("afterend", subFiles);
   subFiles.insertAdjacentElement("afterend", subMsg);
-  if (store) tzh.appendChild(store);
   // Nutzung in die graue Zeile der «Dateien» spiegeln
   if (window.MutationObserver) new MutationObserver(function () {
     var q1 = $("#tz-qt1"); if (q1 && q1.textContent && q1.textContent !== "…") rowFiles._sub.textContent = q1.textContent;
@@ -661,7 +647,7 @@ STEGO_UI = r"""
                           back: function () { go(""); }, hide: [el.querySelector(":scope > .tz-back")]});
     lvlV = lvl ? v : "";
   }
-  function show(v) { subFiles.hidden = v !== "dateien"; subMsg.hidden = v !== "botschaft"; shell(v);
+  function show(v) { tzh.hidden = v !== "" && !!window.frameElement; subFiles.hidden = v !== "dateien"; subMsg.hidden = v !== "botschaft"; shell(v);
     var own = !!(lvl && lvl.body);                              // its own window over the hub: the hub stays behind it
     hub.hidden = v !== "" && !own; if (!own) { try { window.scrollTo(0, 0); } catch (e) {} } }
   function go(v) { if ((location.hash.slice(1) || "") === v) show(v); else if (window !== window.top) location.replace(location.pathname + location.search + "#" + v); else location.hash = v ? "#" + v : "#"; }   // (in a window: no steps in the history)
@@ -686,7 +672,7 @@ STEGO_UI = r"""
   function setRemember(on, v) { try { if (on && v) localStorage.setItem("stego-key", v); else localStorage.removeItem("stego-key"); } catch (e) {} }
 
   function buildHide() {
-    var c = document.createElement("div"); c.className = "sg-card";
+    var c = document.createElement("div"); c.className = "sg-card u-bl u-pad";
     c.innerHTML = '<h3>🔏 ' + esc(key("Hide a message")) + '</h3>';
     var pick = field(key("Choose a picture")); var fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*"; pick.appendChild(fi);
     var thumb = document.createElement("img"); thumb.className = "sg-thumb"; thumb.hidden = true; pick.appendChild(thumb);
@@ -696,7 +682,7 @@ STEGO_UI = r"""
     var rem = document.createElement("label"); rem.className = "sg-row";
     var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!remember(); rem.append(cb, document.createTextNode(" " + key("Remember on this device")));
     var btns = document.createElement("div"); btns.className = "sg-btns";
-    var go2 = document.createElement("button"); go2.type = "button"; go2.textContent = "🔏 " + key("Hide in the picture"); go2.disabled = true;
+    var go2 = document.createElement("button"); go2.type = "button"; go2.className = "u-btn"; go2.textContent = "🔏 " + key("Hide in the picture"); go2.disabled = true;
     btns.appendChild(go2);
     var note = document.createElement("div"); note.className = "sg-note"; note.textContent = key("Send as a file (AirDrop, mail, Signal/WhatsApp «as document»). Sent as a photo, WhatsApp & co. destroy the message.");
     var out = document.createElement("div"); out.className = "sg-out"; out.hidden = true;
@@ -756,12 +742,12 @@ STEGO_UI = r"""
   }
 
   function buildRead() {
-    var c = document.createElement("div"); c.className = "sg-card";
+    var c = document.createElement("div"); c.className = "sg-card u-bl u-pad";
     c.innerHTML = '<h3>🔎 ' + esc(key("Read a message")) + '</h3>';
     var pick = field(key("Choose a picture")); var fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*"; pick.appendChild(fi);
     var kf = field(key("Key")); var ki = document.createElement("input"); ki.type = "password"; ki.autocomplete = "off"; ki.value = remember(); kf.appendChild(ki);
     var btns = document.createElement("div"); btns.className = "sg-btns";
-    var go2 = document.createElement("button"); go2.type = "button"; go2.textContent = "🔎 " + key("Read the message"); btns.appendChild(go2);
+    var go2 = document.createElement("button"); go2.type = "button"; go2.className = "u-btn"; go2.textContent = "🔎 " + key("Read the message"); btns.appendChild(go2);
     var out = document.createElement("div"); out.className = "sg-out"; out.hidden = true;
     var read = document.createElement("div"); read.className = "sg-read"; read.hidden = true;
     c.append(pick, kf, btns, out, read);
@@ -800,7 +786,7 @@ STEGO_UI = r"""
     if (hideCard.loadPrefill) hideCard.loadPrefill(bytes, name);
     hideCard.scrollIntoView({block: "start"}); }
 
-  function field(label) { var f = document.createElement("label"); f.className = "sg-f"; var s = document.createElement("span"); s.textContent = label; f.appendChild(s); return f; }
+  function field(label) { var f = document.createElement("label"); f.className = "sg-f u-f"; var s = document.createElement("span"); s.textContent = label; f.appendChild(s); return f; }
   function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
   function showOut(out, txt, bad) { out.hidden = false; out.className = "sg-out" + (bad ? " bad" : ""); out.textContent = txt; }
 

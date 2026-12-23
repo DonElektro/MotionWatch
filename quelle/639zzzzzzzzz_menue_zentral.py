@@ -720,6 +720,8 @@ MZ_LINK_JS = r"""<script id="mz-link">
   a.textContent = "⚙ " + (W[L] || W.de) + " ›"; a.style.cssText = "display:inline-flex;align-items:center;min-height:40px;margin:6px 0 10px;text-decoration:none";
   const go = () => { if (document.getElementById("mz-set")) return; const sb = document.querySelector("#c-simset .fb");   // page Simulator: in its card
     if (sb) { sb.insertBefore(a, sb.firstChild); return; }
+    const ub = document.querySelector("[data-u-set]");                      // 23.12.2026: a page with the shared parts (639zzzzzzzzzzzzzva) says where
+    if (ub && window.UI) { ub.append(UI.row({ic: "🎛", t: W[L] || W.de, href: a.getAttribute("href"), id: "mz-set"})); return; }
     const m = document.querySelector("main") || document.body;
     const h = m.querySelector("h1, h2"); if (h && h.parentNode) h.after(a); else m.insertBefore(a, m.firstChild);
     // 07.12.2026: in a row of buttons (chat head of /claude) only «⚙ ›» - the word as title; in the chat's full screen (no menu bars) not at all

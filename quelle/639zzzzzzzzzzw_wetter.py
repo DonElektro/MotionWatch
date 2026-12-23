@@ -1042,6 +1042,8 @@ ROUTE_HOOKS.append(_639zzzzzzzzzzw_routes)
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) -------------------------------------------------------------------
 _HX_WX = {
+    "now": ("jetzt", "maintenant", "adesso", "ussa"), "Days": ("Tage", "Jours", "Giorni", "Dis"),
+    "Today": ("Heute", "Aujourd’hui", "Oggi", "Oz"), "on": ("an", "activé", "attivo", "activà"),
     "Weather": ("Wetter", "Météo", "Meteo", "Aura"),
     "Rain radar, satellite, wind, forecast - with warnings": ("Regenradar, Satellit, Wind, Vorhersage – mit Warnungen",
         "Radar de pluie, satellite, vent, prévisions – avec alertes", "Radar pioggia, satellite, vento, previsioni – con avvisi",
@@ -1166,7 +1168,6 @@ _HX_WX = {
     "only the administrator can change this": ("nur der Administrator kann das ändern", "seul l’administrateur peut modifier cela",
         "solo l’amministratore può modificarlo", "mo l’administratur po midar quai"),
     # 19.12.2026 (Besitzer, Variante A): the time line goes on after «now» into the forecast
-    "3 days": ("3 Tage", "3 jours", "3 giorni", "3 dis"),
     "Looking back": ("Verlauf", "Historique", "Cronologia", "Istorgia"),
     "Looking ahead": ("Vorhersage", "Prévision", "Previsione", "Prognosa"),
     "Forecast from the weather model - the first 6 h every 15 min and finer, later coarser": (
@@ -1241,10 +1242,10 @@ _HELP_WX = {
            '<li><b>Ein Tag genau:</b> in der Vorhersage einen Tag antippen – die Kurve zeigt nur diesen Tag (0–24 Uhr) mit einer Liste alle 3 Std. (Wetter, °C, Regen, stärkste Böe); «‹ 7 Tage» bringt die Übersicht zurück.</li>'
            '<li><b>Zoomen:</b> auf jeder Karte mit zwei Fingern oder Doppeltipp vergrössern (am PC Doppelklick), gezoomt mit einem Finger verschieben, «⤢ zurück» zeigt wieder alles; ▶ spielt mit dem Zoom weiter. Bei 🌡 Temperatur und 💨 Wind holt MoveEye beim Hineinzoomen einmal genauere Punkte für den sichtbaren Ausschnitt (Open-Meteo, nur dann, wenig Daten, «🔍 schärfere Daten geladen»); Regenradar und Satellit werden nur vergrössert – diese Dienste haben keine feineren Bilder («🔍 nur vergrössert»).</li>'
            '<li><b>Verlauf:</b> MoveEye speichert die Karten selbst – Radar alle 10 Min., Satellit alle 15 Min., Wind und Temperatur stündlich – und behält sie 7 Tage '
-           '(ab Werk höchstens 150 MB, das Älteste geht zuerst). «2 Std. / 24 Std. / 7 Tage» wählt den Zeitraum, ▶ spielt ab, der Schieber und die '
+           '(ab Werk höchstens 150 MB, das Älteste geht zuerst). «2 Std. / 24 Std. / Tage» wählt den Zeitraum, ▶ spielt ab, der Schieber und die '
            'Vorschaubilder springen zu einer Zeit. Ohne Internet: Lücken; die Seite zeigt die letzten Bilder und «Offline».</li>'
            '<li><b>Vorhersage auf der Karte:</b> der Schieber läuft über «jetzt» hinaus – links der Verlauf (blau), der weisse Strich ist jetzt, rechts die Vorhersage (orange). '
-           '«Vorhersage: 2 Std. / 24 Std. / 3 Tage» wählt, wie weit nach vorne (der Verlauf bleibt bei «Verlauf: 2 Std. / 24 Std. / 7 Tage»); ▶ spielt vom Verlauf über jetzt in die Vorhersage. '
+           'Die Auswahl gilt für beide Seiten: «Tage» = 7 Tage zurück und 3 Tage voraus; ▶ spielt vom Verlauf über jetzt in die Vorhersage. '
            'Solange ein Zukunftsbild zu sehen ist, steht oben rechts «Vorhersage», unten links die Zeit (z. B. «So. 03:00»). Regen, Temperatur und Wind der Zukunft kommen aus dem Wettermodell '
            '(Open-Meteo, stündlich, 8 × 8 Punkte, etwa alle 35 km – gröber als das Radar); beim Satelliten zeigt die Zukunft nur die «Wolkendecke» aus dem Modell, kein Satellitenbild. '
            'MoveEye holt diese Vorhersage einmal pro Stunde mit der Wind-Abfrage und speichert sie; ohne Internet zeigt die Seite die letzte gespeicherte Vorhersage mit «offline».</li>'
@@ -1263,10 +1264,10 @@ _HELP_WX = {
            '<li><b>One day in detail:</b> tap a day in the forecast – the chart shows only this day (0–24 h) with a list every 3 hours (weather, °C, rain, strongest gust); «‹ 7 days» brings the overview back.</li>'
            '<li><b>Zoom:</b> on every map enlarge with two fingers or a double tap (on a PC double click), when zoomed move with one finger, «⤢ back» shows everything again; ▶ keeps playing with the zoom. For 🌡 temperature and 💨 wind MoveEye fetches more exact points for the visible part once when you zoom in (Open-Meteo, only then, little data, «🔍 sharper data loaded»); rain radar and satellite are only enlarged – these services have no finer pictures («🔍 only enlarged»).</li>'
            '<li><b>History:</b> MoveEye stores the maps itself – radar every 10 min, satellite every 15 min, wind and temperature every hour – and keeps them 7 days '
-           '(at most 150 MB by default, the oldest goes first). «2 h / 24 h / 7 days» chooses the period, ▶ plays, the slider and the previews jump '
+           '(at most 150 MB by default, the oldest goes first). «2 h / 24 h / Days» chooses the period, ▶ plays, the slider and the previews jump '
            'to a time. Without internet: gaps; the page shows the last pictures and «Offline».</li>'
            '<li><b>Forecast on the map:</b> the slider goes on after «now» – on the left the history (blue), the white line is now, on the right the forecast (orange). '
-           '«Looking ahead: 2 h / 24 h / 3 days» chooses how far ahead (the history keeps «Looking back: 2 h / 24 h / 7 days»); ▶ plays from the history through now into the forecast. '
+           'The choice counts for both sides: «Days» = 7 days back and 3 days ahead; ▶ plays from the history through now into the forecast. '
            'While a picture of the future is shown, «Forecast» stands at the top right and the time at the bottom left (e.g. «Sun 03:00»). Rain, temperature and wind of the future come from the weather model '
            '(Open-Meteo, every hour, 8 × 8 points, about every 35 km – coarser than the radar); for the satellite the future shows only the «cloud cover» of the model, not a satellite picture. '
            'MoveEye fetches this forecast once per hour with the wind request and stores it; without internet the page shows the last saved forecast with «offline».</li>'
@@ -1285,10 +1286,10 @@ _HELP_WX = {
            '<li><b>Un jour en détail :</b> touche un jour dans les prévisions – la courbe ne montre que ce jour (0–24 h) avec une liste toutes les 3 heures (temps, °C, pluie, rafale la plus forte) ; « ‹ 7 jours » ramène l’aperçu.</li>'
            '<li><b>Zoom :</b> sur chaque carte agrandir à deux doigts ou par double tap (sur PC double clic), une fois zoomé déplacer avec un doigt, « ⤢ retour » montre de nouveau tout ; ▶ continue avec le zoom. Pour 🌡 température et 💨 vent, MoveEye charge une fois des points plus précis pour la partie visible quand tu zoomes (Open-Meteo, seulement alors, peu de données, « 🔍 données plus précises chargées ») ; radar de pluie et satellite sont seulement agrandis – ces services n’ont pas d’images plus fines (« 🔍 seulement agrandi »).</li>'
            '<li><b>Historique :</b> MoveEye enregistre les cartes lui-même – radar toutes les 10 min, satellite toutes les 15 min, vent et température chaque heure – et '
-           'les garde 7 jours (au plus 150 Mo par défaut). «2 h / 24 h / 7 jours» choisit la période, ▶ lit, le curseur et les aperçus sautent à une heure. '
+           'les garde 7 jours (au plus 150 Mo par défaut). «2 h / 24 h / Jours» choisit la période, ▶ lit, le curseur et les aperçus sautent à une heure. '
            'Sans internet : des lacunes ; la page montre les dernières images et «Hors ligne».</li>'
            '<li><b>Prévision sur la carte :</b> le curseur continue après « maintenant » – à gauche l’historique (bleu), le trait blanc est maintenant, à droite la prévision (orange). '
-           '« Prévision : 2 h / 24 h / 3 jours » choisit jusqu’où en avant (l’historique garde « Historique : 2 h / 24 h / 7 jours ») ; ▶ lit de l’historique à travers maintenant jusque dans la prévision. '
+           'Le choix vaut pour les deux côtés : « Jours » = 7 jours en arrière et 3 jours en avant ; ▶ lit de l’historique à travers maintenant jusque dans la prévision. '
            'Tant qu’une image du futur est affichée, « Prévisions » est écrit en haut à droite et l’heure en bas à gauche. Pluie, température et vent du futur viennent du modèle météo '
            '(Open-Meteo, chaque heure, 8 × 8 points, environ tous les 35 km – plus grossier que le radar) ; pour le satellite, le futur ne montre que la « couverture nuageuse » du modèle, pas une image satellite. '
            'MoveEye récupère cette prévision une fois par heure avec la requête du vent et l’enregistre ; sans internet la page montre la dernière prévision enregistrée avec « hors ligne ».</li>'
@@ -1306,10 +1307,10 @@ _HELP_WX = {
            '<li><b>Un giorno nel dettaglio:</b> tocca un giorno nelle previsioni – la curva mostra solo quel giorno (0–24) con un elenco ogni 3 ore (tempo, °C, pioggia, raffica più forte); «‹ 7 giorni» riporta la panoramica.</li>'
            '<li><b>Zoom:</b> su ogni mappa ingrandire con due dita o doppio tocco (su PC doppio clic), con lo zoom spostare con un dito, «⤢ indietro» mostra di nuovo tutto; ▶ continua con lo zoom. Per 🌡 temperatura e 💨 vento MoveEye carica una volta punti più precisi per la parte visibile quando ingrandisci (Open-Meteo, solo allora, pochi dati, «🔍 dati più precisi caricati»); radar pioggia e satellite sono solo ingranditi – questi servizi non hanno immagini più fini («🔍 solo ingrandito»).</li>'
            '<li><b>Cronologia:</b> MoveEye salva le mappe da solo – radar ogni 10 min, satellite ogni 15 min, vento e temperatura ogni ora – e le conserva 7 giorni '
-           '(al massimo 150 MB di serie). «2 h / 24 h / 7 giorni» sceglie il periodo, ▶ riproduce, il cursore e le anteprime saltano a un’ora. '
+           '(al massimo 150 MB di serie). «2 h / 24 h / Giorni» sceglie il periodo, ▶ riproduce, il cursore e le anteprime saltano a un’ora. '
            'Senza internet: lacune; la pagina mostra le ultime immagini e «Offline».</li>'
            '<li><b>Previsione sulla mappa:</b> il cursore continua dopo «adesso» – a sinistra la cronologia (blu), il trattino bianco è adesso, a destra la previsione (arancione). '
-           '«Previsione: 2 h / 24 h / 3 giorni» sceglie quanto avanti (la cronologia resta «Cronologia: 2 h / 24 h / 7 giorni»); ▶ riproduce dalla cronologia attraverso adesso fino alla previsione. '
+           'La scelta vale per entrambi i lati: «Giorni» = 7 giorni indietro e 3 giorni avanti; ▶ riproduce dalla cronologia attraverso adesso fino alla previsione. '
            'Finché si vede un’immagine del futuro, in alto a destra c’è «Previsioni» e in basso a sinistra l’ora. Pioggia, temperatura e vento del futuro vengono dal modello meteo '
            '(Open-Meteo, ogni ora, 8 × 8 punti, circa ogni 35 km – più grossolano del radar); per il satellite il futuro mostra solo la «copertura nuvolosa» del modello, non un’immagine satellitare. '
            'MoveEye scarica questa previsione una volta all’ora con la richiesta del vento e la salva; senza internet la pagina mostra l’ultima previsione salvata con «offline».</li>'
@@ -1327,10 +1328,10 @@ _HELP_WX = {
            '<li><b>In di en detagl:</b> tutga in di en la prognosa – la curva mussa mo quest di (0–24 uras) cun ina glista mintga 3 uras (aura, °C, plievgia, il buffad il pli ferm); «‹ 7 dis» porta enavos la survista.</li>'
            '<li><b>Zoom:</b> sin mintga charta engrondir cun dus dets u cun in tip dubel (sin il PC clic dubel), cun zoom spustar cun in det, «⤢ enavos» mussa puspè tut; ▶ cuntinuescha cun il zoom. Per 🌡 temperatura e 💨 vent chargia MoveEye ina giada puncts pli exacts per la part visibla, sche ti zoomas (Open-Meteo, mo lura, paucas datas, «🔍 datas pli precisas chargiadas»); radar da plievgia e satellit vegnan mo engrondids – quests servetschs n’han nagins maletgs pli fins («🔍 mo engrondì»).</li>'
            '<li><b>Istorgia:</b> MoveEye memorisescha las chartas sez – radar mintga 10 min., satellit mintga 15 min., vent e temperatura mintga ura – e las tegna 7 dis '
-           '(il pli 150 MB da fabrica). «2 uras / 24 uras / 7 dis» tscherna la perioda, ▶ fa ir, il cursur ed ils maletgs pitschens sautan ad in temp. '
+           '(il pli 150 MB da fabrica). «2 uras / 24 uras / Dis» tscherna la perioda, ▶ fa ir, il cursur ed ils maletgs pitschens sautan ad in temp. '
            'Senza internet: largias; la pagina mussa ils ultims maletgs ed «Offline».</li>'
            '<li><b>Prognosa sin la charta:</b> il cursur va vinavant suenter «ussa» – a sanestra l’istorgia (blau), il strich alv è ussa, a dretga la prognosa (oransch). '
-           '«Prognosa: 2 uras / 24 uras / 3 dis» tscherna quant lunsch ordavant (l’istorgia resta «Istorgia: 2 uras / 24 uras / 7 dis»); ▶ fa ir da l’istorgia tras ussa en la prognosa. '
+           'La tscherna vala per omaduas varts: «Dis» = 7 dis enavos e 3 dis ordavant; ▶ fa ir da l’istorgia tras ussa en la prognosa. '
            'Uschè ditg ch’in maletg dal futur è visibel, stat «Prognosa» survart a dretga e l’ura sutvart a sanestra. Plievgia, temperatura e vent dal futur vegnan dal model da l’aura '
            '(Open-Meteo, mintga ura, 8 × 8 puncts, circa mintga 35 km – pli grossa ch’il radar); per il satellit mussa il futur mo la «cuverta da nivels» dal model, betg in maletg da satellit. '
            'MoveEye chatta questa prognosa ina giada per ura cun la dumonda dal vent e la memorisescha; senza internet mussa la pagina l’ultima prognosa memorisada cun «offline».</li>'
@@ -1432,7 +1433,7 @@ def wx_selftest():
     assert fu and fu["n"] == WX_N and fu["h"][0]["t"] == t0 + 3600 and all(h["t"] > t0 + 60 and h["t"] <= t0 + 60 + WX_FUT_H * 3600 for h in fu["h"]), fu and fu["h"][0]["t"]
     assert len(fu["h"]) == WX_FUT_H and fu["h"][0]["c"][WX_N * WX_N - 1] == float(WX_N * WX_N) and fu["h"][0]["k"][0] == 80 and fu["h"][0]["p"][0] == 0.4 and len(fu["h"][0]["d"]) == WX_N * WX_N
     assert wx_future_parse(jj[:3]) is None and wx_future_parse([{"current": {}}] * 25) is None
-    for s_ in ('id="wx-frng"', 'data-f="7200"', 'data-f="86400"', 'data-f="259200"', 'id="wx-fcb"', 'id="wx-tlb"', 'id="wx-tln"', 'id="wx-fh"', "zukunft=1"):
+    for s_ in ('id="wx-rng"', 'data-f="7200"', 'data-f="86400"', 'data-f="259200"', 'id="wx-fcb"', 'id="wx-tlb"', 'id="wx-tln"', 'id="wx-fh"', "zukunft=1"):
         assert s_ in WX_PAGE, s_
     _tm = dict((g_, ms_) for g_, _t, ms_ in MORE_GROUPS)["travel"]
     assert _tm.index('href="/wetter"') == _tm.index('href="/claude"') + 1, _tm
@@ -1453,14 +1454,14 @@ WX_PAGE = r"""<!doctype html>
 <title>MoveEye - Weather</title>
 <style>
 /*BASECSS*/
-main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
-.wx-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600;margin:0 0 4px}
-#wx-title{margin:0 0 6px;font-size:20px}
-.wx-stat{font-size:13px;color:var(--mut);margin:0 0 10px;overflow-wrap:anywhere}.wx-stat.warn{color:var(--yel)}
-.wx-seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 10px}
-.wx-seg button{min-height:46px;font:inherit;font-size:12px;padding:2px 1px;overflow-wrap:normal;word-break:normal;hyphens:auto;line-height:1.15}
-.wx-seg button.sel{outline:2px solid var(--txt);outline-offset:-3px}
-.wx-map{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#0d1a26;border:1px solid var(--line)}
+.wx-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
+/* owner 23.12.2026, sketch: the kinds as symbols, the map, one bar with the time line, ONE choice of the time (back and ahead), the days as rows */
+.wx-stat{font-size:13px;color:var(--mut);margin:8px 4px 0;overflow-wrap:anywhere}.wx-stat.warn{color:var(--yel)}.wx-stat:empty{display:none}.wx-stat button{min-height:44px;margin:6px 0 0;border-radius:12px}
+.wx-seg{display:flex;gap:6px;margin-top:12px}
+:is(#ui,.ui) .wx-seg button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;min-width:0;min-height:52px;border-radius:12px;text-align:center;font-size:22px;line-height:52px;background:var(--u-s);box-shadow:inset 0 0 0 var(--u-bw) var(--line)}
+:is(#ui,.ui) .wx-seg button.sel{background:var(--acc);box-shadow:none}:is(#ui,.ui) .wx-seg button:focus-visible{outline:2px solid var(--txt);outline-offset:-4px}
+#wx-kn{font-size:17px;font-weight:500;margin:12px 4px 8px}
+.wx-map{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#0d1a26}
 .wx-map img,.wx-map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wx-map{touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.wx-map.zoomed{touch-action:none;cursor:grab}
 #wx-zl{position:absolute;inset:0;transform-origin:0 0}#wx-zl img{-webkit-user-drag:none;pointer-events:none}
@@ -1474,55 +1475,35 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
 .wx-empty[hidden]{display:none}
 .wx-cap{position:absolute;left:8px;bottom:8px;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
 .wx-cap:empty{display:none}
-.wx-tl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;max-width:560px;margin:10px auto 0}
-.wx-tl input{width:100%;min-height:40px}.wx-tl button{min-height:44px;min-width:52px;font-size:18px}
-.wx-rng{display:grid;grid-template-columns:5.9em repeat(3,minmax(0,1fr));gap:6px;max-width:560px;margin:8px auto 0}
-.wx-rng button{min-height:40px;font:inherit;font-size:14px}.wx-rng button.sel{outline:2px solid var(--txt);outline-offset:-3px}
-.wx-rng>span{align-self:center;font-size:12px;font-weight:700;overflow-wrap:anywhere;color:#3d9bff}#wx-frng>span{color:#ff8c1a}#wx-frng button.sel{outline-color:#ff8c1a}
-.wx-slw{position:relative;min-width:0;padding:0 0 8px}
+.wx-tl{display:flex;gap:12px;align-items:center}.wx-tl input{width:100%;min-height:40px;margin:0}
+:is(#ui,.ui) .wx-tl>button{all:unset;cursor:pointer;width:44px;height:44px;margin-left:-8px;text-align:center;font-size:22px;color:var(--txt)}:is(#ui,.ui) .wx-tl>button:focus-visible{outline:2px solid var(--acc);border-radius:10px}
+:is(#ui,.ui) #wx-tlc{max-width:560px;margin:10px auto 0;padding:6px 14px 8px}.wx-tla{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);position:relative;min-height:17px}
+#wx-tl0{position:absolute;transform:translateX(-50%)}#wx-rng{max-width:560px;margin:14px auto 0}
+.wx-slw{position:relative;flex:1;min-width:0;padding:0 0 8px}
 .wx-tlb{position:absolute;left:9px;right:9px;bottom:2px;height:6px;border-radius:3px;background:#3d9bff;pointer-events:none}
 .wx-tln{position:absolute;bottom:-2px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.55);pointer-events:none}
 .wx-fcb{position:absolute;top:8px;right:8px;z-index:3;padding:3px 10px;border-radius:12px;background:#ff8c1a;color:#1b1b1b;font-size:13px;font-weight:700;pointer-events:none}
 .wx-fcb[hidden]{display:none}.wx-map.zoomed .wx-fcb{top:56px}
 .wx-fh{font-size:12px;color:#ff8c1a;text-align:center;margin:6px auto 0;max-width:560px;overflow-wrap:anywhere}.wx-fh:empty{display:none}
-.wx-th{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:560px;margin:10px auto 0}
-@media(min-width:700px){.wx-th{grid-template-columns:repeat(8,minmax(0,1fr))}}
-.wx-th button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;border-radius:8px;overflow:hidden;border:2px solid transparent;background:var(--panel)}
-.wx-th button.sel{border-color:var(--acc)}.wx-th img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#0d1a26}
+.wx-th{display:flex;gap:6px;max-width:560px;margin:10px auto 0;overflow-x:auto;scrollbar-width:none}.wx-th:empty{display:none}
+:is(#ui,.ui) .wx-th button{all:unset;cursor:pointer;flex:1 0 58px;display:flex;flex-direction:column;gap:2px;border-radius:8px;overflow:hidden;border:2px solid transparent;background:var(--u-s)}
+:is(#ui,.ui) .wx-th button.sel{border-color:var(--acc)}.wx-th img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#0d1a26}
 .wx-th small{font-size:11px;text-align:center;color:var(--mut);padding:0 0 3px;font-variant-numeric:tabular-nums}
 .wx-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);max-width:560px;margin:8px auto 0}
 .wx-legend i{display:inline-block;width:22px;height:8px;border-radius:4px;vertical-align:middle;margin-right:4px}
-.wx-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 10px}
-.wx-day{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:6px 2px;text-align:center;font-size:12px;line-height:1.35;min-width:0}
-.wx-day b{display:block;font-size:13px}.wx-day .ic{font-size:20px;display:block}.wx-day .mx{color:#ff9f43;font-weight:700}.wx-day .mn{color:#6cb6ff}
-.wx-day .pr{color:var(--mut);font-size:11px;display:block}
-button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-height:44px}
-.wx-day.sel{outline:2px solid var(--acc);outline-offset:-2px}
-.wx-fcd{display:flex;align-items:center;gap:10px;margin:0 0 8px}.wx-fcd[hidden]{display:none}.wx-fcd button{min-height:40px}.wx-fcd b{font-size:15px}
-.wx-hours{list-style:none;margin:8px 0 0;padding:0;font-size:13px;font-variant-numeric:tabular-nums}
-.wx-hours li{display:grid;grid-template-columns:4.6em 1.8em 3.2em minmax(0,1fr) minmax(0,1.3fr);gap:6px;align-items:center;padding:5px 2px;border-top:1px solid var(--line)}
-.wx-hours .mx{color:#ff9f43;font-weight:700}.wx-hours .rn{color:#3d9bff}.wx-hours .gu{color:var(--mut)}
+.wx-day .ic{font-size:22px;width:30px;text-align:center;flex:none}.wx-day .pr{color:var(--mut);font-size:13px}
+.wx-fcd{display:flex;align-items:center;gap:12px;margin-top:8px}.wx-fcd[hidden]{display:none}.wx-fcd b{font-size:17px;font-weight:500}
+.wx-hours{list-style:none;margin:16px 0 0;padding:2px 12px;font-size:14px;font-variant-numeric:tabular-nums}.wx-hours[hidden]{display:none}
+.wx-hours li{display:grid;grid-template-columns:4em 1.8em 2.6em minmax(0,1fr) minmax(0,1.3fr);gap:6px;align-items:center;min-height:40px;border-top:.5px solid var(--line)}.wx-hours li:first-child{border-top:0}
+.wx-hours .mx{font-weight:500}.wx-hours .rn{color:var(--acc)}.wx-hours .gu{color:var(--mut)}
 .wx-legend i.wx-tbar{display:block;width:100%;height:10px;border-radius:5px;margin:0}
-@media(max-width:520px){.wx-seg{gap:4px}.wx-seg button{font-size:11px;letter-spacing:-.2px;padding:2px 0;overflow-wrap:anywhere}.wx-seg button span{display:block}}
 .wx-tleg{flex:1 1 100%;display:flex;flex-direction:column;gap:2px}.wx-tleg span{display:flex;justify-content:space-between}
-#wx-chart{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.wx-card{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:14px 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);
-  color:var(--txt);cursor:pointer;font:inherit;width:100%;text-align:left;box-sizing:border-box}
-.wx-card i{font-style:normal;font-size:22px;width:30px;text-align:center}.wx-card b{display:block;font-size:15px}.wx-card small{color:var(--mut);font-size:12px}
-.wx-card .ar{margin-left:auto;color:var(--mut);font-size:18px}
-#wx-set{padding:4px 2px 10px}#wx-set h3{margin:16px 0 8px;font-size:16px}
-.wx-row{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 0;border-top:1px solid var(--line)}
-.wx-row label{flex:1;min-width:0;overflow-wrap:anywhere}.wx-row label small{display:block;color:var(--mut);font-size:12px}
-.wx-row input[type=checkbox]{width:24px;height:24px;flex:none}.wx-row.off label{opacity:.55}
-.wx-stat button{min-height:40px;margin:6px 0 0}
-.wx-sl{display:grid;grid-template-columns:minmax(0,1fr) 4em;gap:4px 10px;align-items:center;padding:4px 0 8px 18px}
-.wx-sl span{grid-column:1/-1;font-size:13px;color:var(--mut)}.wx-sl input{width:100%;min-height:36px}.wx-sl b{text-align:right;font-variant-numeric:tabular-nums}
-.wx-sl.off{opacity:.5}
-.wx-in{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
-.wx-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.wx-btns button{min-height:44px}
-.wx-warns{list-style:none;margin:0;padding:0;font-size:13px}.wx-warns li{padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.wx-warns li small{color:var(--mut);display:block}
-.wx-src{font-size:12px;color:var(--mut);margin:16px 0 0;line-height:1.5;overflow-wrap:anywhere}.wx-src a{color:var(--acc2,var(--acc))}
+#wx-chart{width:100%;height:auto;display:block;border:var(--u-bw) solid var(--line);border-radius:12px;background:var(--u-s);margin-top:12px}
+.wx-sl{display:grid;grid-template-columns:minmax(0,1fr) 3.4em;gap:0 10px;align-items:center;padding:8px 12px 6px;border-top:.5px solid var(--line)}.wx-sl:first-child{border-top:0}.u-row+.wx-sl{border-top:0;padding-top:0}
+.wx-sl span{grid-column:1/-1;font-size:13px;color:var(--mut)}.wx-sl input[type=range]{width:100%;min-height:40px;margin:0}.wx-sl b{text-align:right;font-weight:400;color:var(--mut);font-variant-numeric:tabular-nums}.wx-sl.off,.u-row.off{opacity:.5}
+.wx-sl+.u-row{border-top:.5px solid var(--line)}
+.wx-warns{list-style:none;margin:0;padding:0 12px;font-size:14px;line-height:1.35}.wx-warns li{padding:10px 0;border-top:.5px solid var(--line);overflow-wrap:anywhere}.wx-warns li:first-child{border-top:0}.wx-warns li small{color:var(--mut);display:block}
+.wx-src{font-size:12px;color:var(--mut);margin:16px 4px 0;line-height:1.5;overflow-wrap:anywhere}.wx-src a{color:var(--acc2,var(--acc))}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -1532,17 +1513,12 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui">
   <a class="wx-back" href="/more" id="wx-back">‹ More</a>
-  <h2 id="wx-title">⛅ Weather</h2>
+  <h2 class="u-h"><span class="u-ic">⛅</span><span id="wx-title">Weather</span></h2>
   <div class="wx-stat" id="wx-stat"></div>
-  <div class="wx-seg" id="wx-tabs" role="tablist">
-    <button type="button" data-k="radar" role="tab">🌧 <span data-i18n="Rain radar">Rain radar</span></button>
-    <button type="button" data-k="temp" role="tab">🌡 <span data-i18n="Temperature">Temperature</span></button>
-    <button type="button" data-k="sat" role="tab">🛰 <span data-i18n="Satellite">Satellite</span></button>
-    <button type="button" data-k="wind" role="tab">💨 <span data-i18n="Wind">Wind</span></button>
-    <button type="button" data-k="fc" role="tab">📈 <span data-i18n="Forecast">Forecast</span></button>
-  </div>
+  <div class="wx-seg" id="wx-tabs" role="tablist"><button type="button" data-k="radar" role="tab">🌧</button><button type="button" data-k="temp" role="tab">🌡</button><button type="button" data-k="sat" role="tab">🛰</button><button type="button" data-k="wind" role="tab">💨</button><button type="button" data-k="fc" role="tab">📈</button></div>
+  <div id="wx-kn"></div>
   <section id="wx-mapbox">
     <div class="wx-map" id="wx-map"><div id="wx-zl"><img id="wx-base" alt="" draggable="false"><img id="wx-img" alt="" draggable="false"></div><canvas id="wx-cv" hidden></canvas>
       <i class="wx-pin" id="wx-pin"></i><span class="wx-cap" id="wx-cap"></span><span class="wx-zn" id="wx-zn"></span>
@@ -1550,22 +1526,22 @@ button.wx-day{font:inherit;font-size:12px;color:var(--txt);cursor:pointer;min-he
       <button type="button" class="wx-zr" id="wx-zr" hidden>⤢ <span data-i18n="Zoom back">back</span></button><div class="wx-empty" id="wx-empty" hidden></div></div>
     <div class="wx-kqat" id="wx-kqat" hidden></div>
     <div class="wx-fh" id="wx-fh"></div>
+    <div class="u-bl" id="wx-tlc"><div class="wx-tl"><button type="button" id="wx-play" aria-label="Play">▶</button><div class="wx-slw"><input type="range" id="wx-sl" min="0" max="0" value="0" aria-label="Time"><i class="wx-tlb" id="wx-tlb"></i><i class="wx-tln" id="wx-tln"></i></div></div>
+      <div class="wx-tla" aria-hidden="true"><span id="wx-tla"></span><span id="wx-tl0" data-i18n="now">now</span><span id="wx-tle"></span></div></div>
+    <div class="u-seg" id="wx-rng" role="group"><button type="button" data-r="7200" data-f="7200" data-i18n="2 h">2 h</button><button type="button" data-r="86400" data-f="86400" data-i18n="24 h">24 h</button><button type="button" data-r="0" data-f="259200" data-i18n="Days">Days</button></div>
     <div class="wx-zh" id="wx-zh" data-i18n="Zoom: two fingers or double tap">Zoom: two fingers or double tap</div>
-    <div class="wx-tl"><button type="button" class="sec" id="wx-play" aria-label="Play">▶</button><div class="wx-slw"><input type="range" id="wx-sl" min="0" max="0" value="0" aria-label="Time"><i class="wx-tlb" id="wx-tlb"></i><i class="wx-tln" id="wx-tln"></i></div></div>
-    <div class="wx-rng" id="wx-rng"><span data-i18n="Looking back">Looking back</span><button type="button" data-r="7200" data-i18n="2 h">2 h</button><button type="button" data-r="86400" data-i18n="24 h">24 h</button><button type="button" data-r="0" data-i18n="7 days">7 days</button></div>
-    <div class="wx-rng" id="wx-frng"><span data-i18n="Looking ahead">Looking ahead</span><button type="button" data-f="7200" data-i18n="2 h">2 h</button><button type="button" data-f="86400" data-i18n="24 h">24 h</button><button type="button" data-f="259200" data-i18n="3 days">3 days</button></div>
     <div class="wx-th" id="wx-th"></div>
     <div class="wx-legend" id="wx-leg"></div>
   </section>
   <section id="wx-fcbox" hidden>
-    <div class="wx-days" id="wx-days"></div>
-    <div class="wx-fcd" id="wx-fcd" hidden><button type="button" class="sec" id="wx-fc7">‹ <span data-i18n="7 days">7 days</span></button><b id="wx-fcdt"></b></div>
+    <div class="u-bl" id="wx-days" style="margin-top:0"></div>
+    <div class="wx-fcd" id="wx-fcd" hidden><button type="button" class="u-lnk" id="wx-fc7">‹ <span data-i18n="7 days">7 days</span></button><b id="wx-fcdt"></b></div>
     <svg id="wx-chart" viewBox="0 0 720 320" role="img" aria-label="Forecast"></svg>
     <div class="wx-legend"><span><i style="background:#ff9f43"></i><span data-i18n="Temperature">Temperature</span></span><span><i style="background:#3d9bff"></i><span data-i18n="Rain">Rain</span></span>
       <span><i style="background:#9aa6b2"></i><span data-i18n="Gusts">Gusts</span></span><span>⚡ <span data-i18n="Thunderstorm risk">Thunderstorm risk</span></span></div>
-    <ul class="wx-hours" id="wx-hours" hidden></ul>
+    <ul class="u-bl wx-hours" id="wx-hours" hidden></ul>
   </section>
-  <button type="button" class="wx-card" id="wx-open" hidden><i>🔔</i><span><b data-i18n="Warnings & storage">Warnings & storage</b><small id="wx-open-s"></small></span><span class="ar">›</span></button>
+  <div class="u-bl" id="wx-opb" data-u-set hidden><button type="button" class="u-row u-go" id="wx-open"><span class="u-ic">🔔</span><span class="u-t"><span data-i18n="Warnings & storage">Warnings & storage</span><small id="wx-open-s"></small></span><span class="u-v" id="wx-open-n"></span></button></div>
   <section id="wx-set" hidden></section>
   <p class="wx-src" id="wx-src"></p>
 </main>
@@ -1590,8 +1566,9 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
     if (!r.ok) { toast(t(r.error || "not possible")); return false; }
     S = r.state; stat(); paintSet(); setTimeout(refresh, 6000); return true;
   }
-  let S = null, K = "radar", RANGE = 7200, IDX = -1, PLAY = null, WIND = {}, TEMP = {}, ANIM = null, FIRST = true, DAY = null;
-  $i("wx-back").textContent = "‹ " + t("More"); $i("wx-title").textContent = "⛅ " + t("Weather");
+  let S = null, K = "radar", RANGE = 7200, NAME = {radar: "Rain radar", temp: "Temperature", sat: "Satellite", wind: "Wind", fc: "Forecast"}, IDX = -1, PLAY = null, WIND = {}, TEMP = {}, ANIM = null, FIRST = true, DAY = null;
+  $i("wx-back").textContent = "‹ " + t("More"); $i("wx-title").textContent = t("Weather"); $i("wx-rng").setAttribute("aria-label", t("Looking back") + " / " + t("Looking ahead"));
+  document.querySelectorAll("#wx-tabs button").forEach(b => { b.title = t(NAME[b.dataset.k]); b.setAttribute("aria-label", b.title); });
   $i("wx-src").innerHTML = "";
   (function src() {
     const p = $i("wx-src"); p.append(t("Sources") + ": ");
@@ -1610,7 +1587,7 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
   // ---- 19.12.2026 (Besitzer, Variante A): the time line goes on after «now» into the forecast of the weather model ---------------
   // left the history (blue), a white line = now, right the forecast (orange, «Looking ahead» 2 h / 24 h / 3 days); badge «Forecast»
   // while a picture of the future is shown; the values of all hours come once per new forecast (/api/wetter?zukunft=1).
-  let FR = 86400, FUT = null, FUTG = 0;
+  let FR = 7200, FUT = null, FUTG = 0;
   function fut() {
     const T = (S && S.on && S.fut && S.fut.t) || [], P = past(), now = (S && S.now) || Date.now() / 1000;
     if (!T.length || K === "fc") return [];
@@ -1630,6 +1607,9 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
     const F = frames(), np = past().length, m = Math.max(1, F.length - 1), p = F.length > 1 ? Math.max(0, np - 1) / m * 100 : 100;
     $i("wx-tlb").style.background = "linear-gradient(90deg,#3d9bff 0,#3d9bff " + p.toFixed(2) + "%,#ff8c1a " + p.toFixed(2) + "%,#ff8c1a 100%)";
     $i("wx-tln").style.left = "calc(9px + (100% - 18px) * " + (p / 100).toFixed(4) + ")";
+    const now = (S && S.now) || Date.now() / 1000, ab = (s, m) => { s = Math.min(Math.abs(s), m || 1e9); return s >= 172800 ? Math.round(s / 86400) + " " + (LANG === "de" ? t("Days") : t("Days").toLowerCase()) : t("24 h").replace("24", Math.max(1, Math.ceil(s / 3600 - .02))); }, nb = np && F.length > np;
+    $i("wx-tla").textContent = np > 1 ? "−" + ab(now - F[0], RANGE) : ""; $i("wx-tle").textContent = nb ? "+" + ab(F[F.length - 1] - now, FR) : "";
+    $i("wx-tl0").hidden = !F.length; $i("wx-tl0").style.left = "clamp(" + (np > 1 ? "88px" : "16px") + ",calc(46px + (100% - 46px) * " + (p / 100).toFixed(3) + "),calc(100% - " + (nb ? "88px" : "16px") + "))";
   }
   function futMark(on) {                                          // the badge «Forecast» + the hint under the map (only in the future)
     $i("wx-fcb").hidden = !on; let s = "";
@@ -1901,26 +1881,24 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
     PLAY = setInterval(() => { j = j < np - 1 ? Math.min(np - 1, j + st) : j + stf; if (j >= F.length) { j = F.length - 1; show(j); stop(); return; } show(j); }, K === "wind" || K === "temp" ? 1200 : 450);
   };
   $i("wx-sl").oninput = e => { stop(); show(+e.target.value); };
-  document.querySelectorAll("#wx-rng button").forEach(b => b.onclick = () => { stop(); RANGE = +b.dataset.r; paintRange(); thumbs(); show(nowIdx()); zdetail(); });
-  document.querySelectorAll("#wx-frng button").forEach(b => b.onclick = () => { stop(); FR = +b.dataset.f; paintRange(); show(nowIdx()); zdetail(); });
-  function paintRange() { document.querySelectorAll("#wx-rng button").forEach(b => { b.classList.toggle("sel", +b.dataset.r === RANGE); b.classList.toggle("sec", +b.dataset.r !== RANGE); });
-    document.querySelectorAll("#wx-frng button").forEach(b => { b.classList.toggle("sel", +b.dataset.f === FR); b.classList.toggle("sec", +b.dataset.f !== FR); }); }
+  const span = b => { RANGE = +b.dataset.r; FR = +b.dataset.f; };          // one choice: as far back as ahead («Days» = all stored days and 3 days ahead)
+  document.querySelectorAll("#wx-rng button").forEach(b => b.onclick = () => { stop(); span(b); paintRange(); thumbs(); show(nowIdx()); zdetail(); });
+  function paintRange() { document.querySelectorAll("#wx-rng button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.r === RANGE))); }
   // ---- forecast chart (SVG) ------------------------------------------------------------------------------------------------------------
   function fc() {                                                 // 4.98.0: a tapped day = only this day (0-24 h) + a list of hours
     const F = S && S.fc, box = $i("wx-days"), sv = $i("wx-chart"), hl = $i("wx-hours"); box.textContent = ""; sv.textContent = ""; hl.textContent = "";
     const NS = "http://www.w3.org/2000/svg", E = (n, a, txt) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; sv.appendChild(e); return e; };
-    if (!F || !F.hourly || !F.hourly.time) { DAY = null; $i("wx-fcd").hidden = true; hl.hidden = true; E("text", {x: 360, y: 160, "text-anchor": "middle", fill: "currentColor", "font-size": 16}, t("No pictures yet - MoveEye fetches them in the background (every 10-15 minutes).").split(" - ")[0]); return; }
+    if (!F || !F.hourly || !F.hourly.time) { DAY = null; $i("wx-fcd").hidden = box.hidden = true; hl.hidden = true; E("text", {x: 360, y: 160, "text-anchor": "middle", fill: "currentColor", "font-size": 16}, t("No pictures yet - MoveEye fetches them in the background (every 10-15 minutes).").split(" - ")[0]); return; }
     const D = F.daily || {}, h = F.hourly;
     if (DAY && !h.time.some(s => s.slice(0, 10) === DAY)) DAY = null;
     const dname = (d, o) => new Date(d + "T12:00").toLocaleDateString(LOC(), o);
     (D.time || []).slice(0, 7).forEach((d, i) => {
-      const c = el("button", "wx-day" + (DAY === d ? " sel" : "")); c.type = "button"; c.setAttribute("aria-pressed", DAY === d ? "true" : "false");
-      c.append(el("b", "", dname(d, {weekday: "short"})), el("span", "ic", icon((D.weather_code || [])[i])));
-      const mx = el("span", "mx", Math.round((D.temperature_2m_max || [])[i]) + "°"), mn = el("span", "mn", " " + Math.round((D.temperature_2m_min || [])[i]) + "°");
-      c.append(mx, mn, el("span", "pr", (Math.round(((D.precipitation_sum || [])[i] || 0) * 10) / 10) + " mm"));
-      c.onclick = () => { DAY = DAY === d ? null : d; fc(); }; box.append(c);
+      const rd = A => Math.round((A || [])[i]) + "°", mm = Math.round(((D.precipitation_sum || [])[i] || 0) * 10) / 10;
+      const c = UI.row({t: i ? dname(d, {weekday: "long"}) : t("Today"), sub: mm ? "💧 " + mm + " mm" : "", v: rd(D.temperature_2m_max) + " / " + rd(D.temperature_2m_min), on: () => {}, go: true, cls: "wx-day"});
+      c.prepend(el("span", "ic", icon((D.weather_code || [])[i])));
+      c.onclick = () => { DAY = d; fc(); scrollTo(0, 0); }; box.append(c);
     });
-    $i("wx-fcd").hidden = !DAY; if (DAY) $i("wx-fcdt").textContent = dname(DAY, {weekday: "long", day: "numeric", month: "numeric"});
+    $i("wx-fcd").hidden = !DAY; box.hidden = !!DAY; if (DAY) $i("wx-fcdt").textContent = dname(DAY, {weekday: "long", day: "numeric", month: "numeric"});
     const IX = h.time.map((s, i) => i).filter(i => !DAY || h.time[i].slice(0, 10) === DAY), pick = A => IX.map(i => (A || [])[i]);
     const TM = pick(h.time), T = pick(h.temperature_2m), P = pick(h.precipitation), G = pick(h.wind_gusts_10m), C = pick(h.weather_code), CA = pick(h.cape), n = TM.length;
     const VW = Math.max(320, Math.min(900, Math.round(sv.getBoundingClientRect().width) || 720)); sv.setAttribute("viewBox", "0 0 " + VW + " 320");
@@ -1954,10 +1932,8 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
   }
   $i("wx-fc7").onclick = () => { DAY = null; fc(); };
   // ---- settings (only the administrator): MWFX.level, like every sub-menu -------------------------------------------------------------
-  let LV = null;
   function setRow(box, key, label, hint, val, off) {
-    const r = el("div", "wx-row"), l = el("label"), cb = el("input"); cb.type = "checkbox"; cb.id = "wx-k-" + key; cb.checked = !!val; l.htmlFor = cb.id;
-    l.append(t(label)); if (hint || off) l.append(el("small", "", off ? t("first switch on the weather maps") : t(hint))); r.append(l, cb); box.append(r);
+    const r = UI.sw({t: t(label), sub: off ? t("first switch on the weather maps") : hint ? t(hint) : "", checked: !!val, id: "wx-k-" + key}), cb = r.querySelector("input"); box.append(r);
     cb.disabled = !!off; if (off) r.classList.add("off");
     cb.onchange = async () => { if (key === "on" && cb.checked) { if (!(await enable())) cb.checked = false; return; } setK(key, cb.checked); }; return cb;
   }
@@ -1969,51 +1945,42 @@ if (window.MWBAU) MWBAU.warte("seite");                  // 639zzzzzzzzzzz (CI 1
   async function setK(k, v) { const r = await post("/api/wetter", {action: "set", key: k, value: v}); if (!r.ok) toast(t(r.error || "not possible")); if (r.state) { S = r.state; paintSet(); stat(); } }
   function paintSet() {
     const box = $i("wx-set"); if (!S || !S.admin || !S.cfg) return; const c = S.cfg, st = S.storm || {}; box.textContent = "";
-    setRow(box, "on", "Save weather maps in the background (also when the page is closed)", "The map services are free only for private use.", c.on);
-    box.append(el("h3", "", t("Warnings (push)")));
-    setRow(box, "storm_on", "Storm / gusts", "= the storm warning (air pressure, wind meter)", st.storm_on);
-    setRow(box, "storm_forecast", "also from the forecast (gusts in the next 12 hours)", "", st.storm_forecast);
-    slRow(box, "storm_wind", "from wind / gusts of (km/h)", 20, 120, 5, st.storm_wind, !!st.storm_on);
-    setRow(box, "thunder", "Thunderstorm", "probability from the forecast - no real lightning", c.thunder, !c.on);
-    slRow(box, "cape", "from an energy of (CAPE, J/kg)", 300, 4000, 100, c.cape, c.thunder); slRow(box, "thunder_h", "look ahead (hours)", 1, 24, 1, c.thunder_h, c.thunder);
-    setRow(box, "rain", "Rain is coming closer", "from the rain radar, about 30-60 minutes before", c.rain, !c.on);
-    slRow(box, "rain_km", "warn from a distance of (km)", 5, 60, 1, c.rain_km, c.rain);
-    setRow(box, "frost", "Frost / heat", "next 24 hours from the forecast", c.frost, !c.on);
-    slRow(box, "frost_c", "frost from (°C)", -15, 5, 1, c.frost_c, c.frost); slRow(box, "heat_c", "heat from (°C)", 25, 42, 1, c.heat_c, c.frost);
-    slRow(box, "cool_h", "the same warning again at the earliest after (hours)", 1, 24, 1, c.cool_h);
-    const bt = el("div", "wx-btns"), tb = el("button", "", "🔔 " + t("Send a test warning")); tb.type = "button";
-    tb.onclick = async () => { const r = await post("/api/wetter", {action: "test"}); if (r.state) S = r.state; toast(r.sent ? t("Test warning sent.") : t("Push messages are not set up - only written into the log.")); paintSet(); };
-    bt.append(tb); box.append(bt);
+    const B = head => { if (head) box.append(el("h3", "u-sub", t(head))); const b = el("div", "u-bl"); box.append(b); return b; };
+    let b = B(); setRow(b, "on", "Save weather maps in the background (also when the page is closed)", "The map services are free only for private use.", c.on);
+    b = B("Warnings (push)");
+    setRow(b, "storm_on", "Storm / gusts", "= the storm warning (air pressure, wind meter)", st.storm_on);
+    setRow(b, "storm_forecast", "also from the forecast (gusts in the next 12 hours)", "", st.storm_forecast);
+    slRow(b, "storm_wind", "from wind / gusts of (km/h)", 20, 120, 5, st.storm_wind, !!st.storm_on);
+    setRow(b, "thunder", "Thunderstorm", "probability from the forecast - no real lightning", c.thunder, !c.on);
+    slRow(b, "cape", "from an energy of (CAPE, J/kg)", 300, 4000, 100, c.cape, c.thunder); slRow(b, "thunder_h", "look ahead (hours)", 1, 24, 1, c.thunder_h, c.thunder);
+    setRow(b, "rain", "Rain is coming closer", "from the rain radar, about 30-60 minutes before", c.rain, !c.on);
+    slRow(b, "rain_km", "warn from a distance of (km)", 5, 60, 1, c.rain_km, c.rain);
+    setRow(b, "frost", "Frost / heat", "next 24 hours from the forecast", c.frost, !c.on);
+    slRow(b, "frost_c", "frost from (°C)", -15, 5, 1, c.frost_c, c.frost); slRow(b, "heat_c", "heat from (°C)", 25, 42, 1, c.heat_c, c.frost);
+    slRow(b, "cool_h", "the same warning again at the earliest after (hours)", 1, 24, 1, c.cool_h);
+    b.append(UI.row({ic: "🔔", t: t("Send a test warning"), cls: "u-act", on: async () => { const r = await post("/api/wetter", {action: "test"}); if (r.state) S = r.state; toast(r.sent ? t("Test warning sent.") : t("Push messages are not set up - only written into the log.")); paintSet(); }}));
     if (!S.push) box.append(el("p", "wx-stat warn", t("Push messages are not set up - only written into the log.")));
-    box.append(el("h3", "", t("Last warnings")));
-    const ul = el("ul", "wx-warns"); (S.warns || []).forEach(w => { const li = el("li", "", w.text); li.prepend(el("small", "", dhm(w.t) + (w.test ? " · Test" : ""))); ul.append(li); });
-    if (!(S.warns || []).length) ul.append(el("li", "", t("none yet"))); box.append(ul);
-    box.append(el("h3", "", t("Storage")));
-    slRow(box, "days", "keep (days)", 1, 14, 1, c.days); slRow(box, "mb", "at most (MB)", 20, 2000, 10, c.mb);
-    box.append(el("p", "wx-stat", t("in use") + ": " + (S.used_mb || 0) + " MB"));
-    const lw = el("div", "wx-sl"), li = el("input", "wx-in"); li.value = c.sat_layer; li.setAttribute("aria-label", t("Satellite layer (EUMETView)"));
-    li.onchange = () => setK("sat_layer", li.value.trim()); lw.style.gridTemplateColumns = "1fr"; lw.append(el("span", "", t("Satellite layer (EUMETView)")), li); box.append(lw);
-    const b2 = el("div", "wx-btns"), nb = el("button", "sec", "⟳ " + t("Fetch now")); nb.type = "button";
-    nb.onclick = async () => { await post("/api/wetter", {action: "now"}); toast("⟳"); setTimeout(refresh, 8000); }; b2.append(nb); box.append(b2);
+    const ul = el("ul", "wx-warns"); B("Last warnings").append(ul); (S.warns || []).forEach(w => { const li = el("li", "", w.text); li.prepend(el("small", "", dhm(w.t) + (w.test ? " · Test" : ""))); ul.append(li); });
+    if (!(S.warns || []).length) ul.append(el("li", "", t("none yet")));
+    b = B("Storage"); b.append(UI.row({t: t("in use"), v: (S.used_mb || 0) + " MB"}));
+    slRow(b, "days", "keep (days)", 1, 14, 1, c.days); slRow(b, "mb", "at most (MB)", 20, 2000, 10, c.mb);
+    const lw = el("label", "u-f", t("Satellite layer (EUMETView)")), li = el("input"); li.value = c.sat_layer; li.onchange = () => setK("sat_layer", li.value.trim()); lw.style.cssText = "margin:0;padding:8px 12px 12px"; lw.append(li); b.append(lw);
+    b.append(UI.row({ic: "⟳", t: t("Fetch now"), cls: "u-act", on: async () => { await post("/api/wetter", {action: "now"}); toast("⟳"); setTimeout(refresh, 8000); }}));
+    $i("wx-open-n").textContent = [st.storm_on, c.on && c.thunder, c.on && c.rain, c.on && c.frost].filter(Boolean).length + " " + t("on");
     $i("wx-open-s").textContent = [st.storm_on && t("Storm / gusts"), c.on && c.thunder && t("Thunderstorm"), c.on && c.rain && t("Rain is coming closer"), c.on && c.frost && t("Frost / heat")].filter(Boolean).join(" · ");
   }
-  $i("wx-open").onclick = () => {
-    const box = $i("wx-set"); paintSet(); box.hidden = false;
-    const close = () => { box.hidden = true; if (LV) { const l = LV; LV = null; l.close(); } };
-    LV = window.MWFX && MWFX.level ? MWFX.level(box, {ic: "🔔", title: t("Warnings & storage"), back: close, hide: [$i("wx-mapbox"), $i("wx-fcbox"), $i("wx-open"), $i("wx-tabs"), $i("wx-stat"), $i("wx-title"), $i("wx-src")]}) : null;
-    if (!LV) box.scrollIntoView({block: "start"});
-  };
+  $i("wx-open").onclick = () => { paintSet(); UI.open("wx-set", {ic: "🔔", title: t("Warnings & storage")}); };
   function tab(k) {
-    stop(); K = k; document.querySelectorAll("#wx-tabs button").forEach(b => { b.classList.toggle("sel", b.dataset.k === K); b.classList.toggle("sec", b.dataset.k !== K); b.setAttribute("aria-selected", b.dataset.k === K); });
+    stop(); K = k; document.querySelectorAll("#wx-tabs button").forEach(b => { b.classList.toggle("sel", b.dataset.k === K); b.setAttribute("aria-selected", b.dataset.k === K); }); $i("wx-kn").textContent = t(NAME[K]);
     $i("wx-mapbox").hidden = K === "fc"; $i("wx-fcbox").hidden = K !== "fc";
     if (K === "fc") { windStop(); fc(); return; }
-    if ((K === "wind" || K === "temp") && RANGE === 7200) RANGE = 86400;
+    if ((K === "wind" || K === "temp") && RANGE === 7200) RANGE = FR = 86400;
     paintRange(); legend(); thumbs(); show(nowIdx()); znote(); zdetail();
   }
   document.querySelectorAll("#wx-tabs button").forEach(b => b.onclick = () => tab(b.dataset.k));
   async function refresh() {
     const j = await load(); if (!j || !j.ok) return; const keep = PLAY || (IDX >= 0 && IDX !== nowIdx());
-    S = j; await futLoad(); stat(); $i("wx-open").hidden = !S.admin;
+    S = j; await futLoad(); stat(); $i("wx-opb").hidden = !S.admin;
     const wk = (S.win && S.win.key) || ""; if (ZKEY && wk !== ZKEY) { DET.length = 0; for (const k in DETQ) delete DETQ[k]; zreset(); } ZKEY = wk; chPaint(); pin();
     if (S.admin && !$i("wx-set").hidden) paintSet(); else if (S.admin) paintSet();
     if (FIRST) { FIRST = false; tab(K); return; }

@@ -411,7 +411,8 @@ def browser(datei, home, bilder):
                 jsf = []
                 pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
                 pg.goto(base + "/wandern/video?tour=" + TID, wait_until="domcontentloaded")
-                pg.wait_for_selector(".wh-tile", timeout=60000)
+                pg.wait_for_selector(".wh-tile", state="attached", timeout=60000)
+                pg.evaluate("() => ['wh-hl', 'wh-fmt'].forEach(i => { document.getElementById(i).open = true; })")
                 pg.wait_for_timeout(1500)
                 for _ in range(3):
                     pg.evaluate("""() => [...document.querySelectorAll('button')].filter(b => b.offsetParent && ['OK', 'Überspringen', 'Verstanden', 'Später', 'Schliessen'].includes(b.textContent.trim().replace(/ ?›$/, ''))).forEach(b => b.click())""")

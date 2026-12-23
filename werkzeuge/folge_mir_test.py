@@ -588,6 +588,7 @@ def seite_pausiert(base, passwort, zustand):
             pg.goto(base + "/folge", wait_until="domcontentloaded")
             pg.wait_for_function("document.getElementById('fm-st').textContent.indexOf('pausiert') >= 0")
             res, go = pg.locator("#fm-res"), pg.locator("#fm-go")
+            ok(pg.locator("#fm-guard").is_visible() and pg.locator("#fm-guard").inner_text() == "Während es dir folgt, bewacht MoveEye nicht.", f"{name}: Satz «bewacht MoveEye nicht» immer sichtbar")
             bb = res.bounding_box() or {}
             ok(res.is_visible() and "Weiter" in res.inner_text() and bb.get("height", 0) >= 44 and bb.get("x", -1) >= 0 and bb.get("x", 0) + bb.get("width", 9999) <= vp["width"],
                f"{name}: «{res.inner_text()}» sichtbar, gross genug, ganz im Bild ({bb.get('width', 0):.0f} × {bb.get('height', 0):.0f})")

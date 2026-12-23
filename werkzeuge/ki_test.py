@@ -603,7 +603,7 @@ def teil_b(datei, tmp, bilder, extra=None):
                 pg.wait_for_function("() => ((document.getElementById('bk-chip-t') || {}).textContent || '').includes('Offline')", timeout=30000)
                 weg(pg)
                 ok(pg.locator("#bk-face .bk").count() == 1 and pg.locator("#bk-modes button").count() >= 2, "%s: Blinki-Figur und die Arten" % name)
-                pg.locator("#bk-modes button", has_text="Frag MoveEye").click()
+                art(pg, "frag")
                 pg.locator("#bk-q").fill("Wie lade ich die Piper-Stimme?")
                 pg.locator("#bk-go").click()
                 pg.wait_for_function("() => document.querySelector('.bkp-say .cur')", timeout=30000)
@@ -616,7 +616,7 @@ def teil_b(datei, tmp, bilder, extra=None):
                 w = pg.evaluate("() => document.documentElement.scrollWidth")
                 ok(w <= vp["width"], "%s: keine waagrechte Bildlaufleiste (%d)" % (name, w))
                 pg.screenshot(path=os.path.join(bilder, "blinki_%s_frag.png" % name), full_page=False)
-                pg.locator("#bk-modes button", has_text="Fehlersuche").click()
+                art(pg, "fehler")
                 pg.locator("#bk-go").click()
                 pg.wait_for_function("() => document.querySelectorAll('.bkp-src').length >= 2", timeout=60000)
                 pg.wait_for_timeout(500); weg(pg)
@@ -637,7 +637,7 @@ def teil_b(datei, tmp, bilder, extra=None):
             pg.wait_for_function("() => !document.getElementById('bk-setup').hidden", timeout=30000)
             pg.wait_for_timeout(500); weg(pg)
             ok("Modell laden" in pg.locator("#bk-su-b").inner_text() and "Apache-2.0" in pg.locator("#bk-su-m").inner_text(), "ohne Modell: Karte «Blinki einrichten» mit «%s»" % pg.locator("#bk-su-b").inner_text().replace("\n", " · "))
-            pg.locator("#bk-modes button", has_text="Frag MoveEye").click()
+            art(pg, "frag")
             pg.locator("#bk-q").fill("Wie laut ist die Sirene?"); pg.locator("#bk-go").click()
             pg.wait_for_function("() => document.querySelector('.bkp-open a')", timeout=30000); pg.wait_for_timeout(300); weg(pg)
             ok("Anleitung" in pg.locator(".bkp-say").first.inner_text(), "ohne Modell: Blinki zeigt die Stellen der Anleitung")
@@ -1306,6 +1306,14 @@ def teil_p(datei, tmp):
 B_TMP = {}
 
 
+def art(pg, m):
+    """one kind of Blinki: next to each other, or under «Mehr» (Skizze 23.12.2026)"""
+    b = pg.locator("#bk-modes [data-m=%s]" % m)
+    if not b.is_visible():
+        pg.locator("#bk-modes [aria-expanded]").click()
+    b.click()
+
+
 def b_plaudern(pg, name, base, op, bilder):
     """💬 Plaudern in the browser: the chooser, a short chat with the offline hint, «New conversation»"""
     pg.evaluate("() => window.scrollTo(0, 0)")
@@ -1363,15 +1371,15 @@ def b_plaudern(pg, name, base, op, bilder):
         pg.screenshot(path=os.path.join(bilder, "plaudern_handy_geraet.png"))
         pg.evaluate("() => { document.getElementById('bk-adm').open = false; }")
         pg.locator("#bk-new").click(); pg.wait_for_timeout(300)
-    pg.locator("#bk-modes button", has_text="Frag MoveEye").click(); pg.wait_for_timeout(200)
+    art(pg, "frag"); pg.wait_for_timeout(200)
 
 
 def b_extra(pg, name, base, op, bilder):
     """stage 2 + 3 in the browser: the modes, 🎙 hold to talk (Chromium fake microphone), https hint, settings"""
-    n = pg.locator("#bk-modes button").count()
+    n = pg.locator("#bk-modes button[data-m]:not([data-m=''])").count()
     ok(n == 7, "%s: 7 Arten mit «🗣 Steuern» (%s)" % (name, pg.locator("#bk-modes").inner_text().replace("\n", " · ")))
     b_plaudern(pg, name, base, op, bilder)
-    pg.locator("#bk-modes button", has_text="Lagerfeuer").click(); pg.wait_for_timeout(300)
+    art(pg, "geschichte"); pg.wait_for_timeout(300)
     ok(pg.locator("#bk-opts .seg button").count() == 2, "%s: 🔥 Kinder / Erwachsene" % name)
     n0 = pg.locator(".bkp-act").count()                 # b_plaudern ends with «New conversation»: count from here
     pg.locator("#bk-go").click()
@@ -1380,7 +1388,7 @@ def b_extra(pg, name, base, op, bilder):
     pg.screenshot(path=os.path.join(bilder, "blinki_%s_geschichte.png" % name))
     if name != "handy":
         return
-    pg.locator("#bk-modes button", has_text="Frag MoveEye").click()
+    art(pg, "frag")
     mic = pg.locator("#bk-mic")
     ok(mic.is_visible(), "handy: 🎙 sichtbar (Spracherkennung bereit)")
     nme = pg.locator(".bkp-me").count()

@@ -1508,10 +1508,10 @@ DM_JS = r"""<script>
       [...M.dirs.keys()].forEach(k => { const o = now.get("d:" + k); if (o) M.dirs.set(k, o); else M.dirs.delete(k); });
       // the tools: «☑ Select» and «🗑 Trash»; the space with the trash
       let sb = $("#dm-selb");
-      if (!sb) { sb = B("☑ " + t("Select"), "sec", () => setOn(!M.on)); sb.id = "dm-selb"; const v = $("#tz-view"); v.parentNode.insertBefore(sb, v);
-        const tb = B("🗑", "sec", trash); tb.id = "dm-trashb"; tb.title = t("Trash"); v.parentNode.insertBefore(tb, v); }
+      if (!sb) { sb = B(t("Select"), "u-lnk", () => setOn(!M.on)); sb.id = "dm-selb";
+        const tb = B("", "u-lnk", trash); tb.id = "dm-trashb"; $("#tz-acts").append(sb, tb); }
       sb.hidden = !j.subdirs;
-      const tb = $("#dm-trashb"); tb.hidden = !j.trash; if (j.trash) tb.textContent = "🗑" + (j.trash.n ? " " + j.trash.n : "");
+      const tb = $("#dm-trashb"); tb.hidden = !j.trash; if (j.trash) tb.textContent = t("Trash") + (j.trash.n ? " (" + j.trash.n + ")" : "");
       let tq = $("#dm-trashq");
       if (!tq) { tq = E("div", "tz-qt mut"); tq.id = "dm-trashq"; $("#tz-quota").appendChild(tq); }
       const q = j.quota || {};
@@ -1531,6 +1531,7 @@ DM_JS = r"""<script>
       e.preventDefault(); if (!M.on) setOn(true); M.order.forEach(x => toggle(x.o, x.dir, true)); } });
   ["#tz-t-all", "#tz-t-mine"].forEach(s => { const b = $(s); if (b) b.addEventListener("click", () => setOn(false)); });
   const cr = $("#tz-crumb"); if (cr) cr.addEventListener("click", () => setOn(false));
+  if (window.tzRepaint) window.tzRepaint();                    // the list may already stand (this script comes later)
 })();
 </script>"""
 

@@ -220,21 +220,11 @@ WANDERN_PAGE = r"""<!doctype html>
 <title>MoveEye - Tour</title>
 <style>
 /*BASECSS*/
-main{padding:16px 16px 100px;max-width:760px;margin:0 auto}
-.wd-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;margin:0 0 12px}
-.wd-card h3{margin:0 0 6px;font-size:16px;text-transform:none;letter-spacing:0;color:inherit}
-.wd-mut{color:var(--mut);font-size:14px;margin:4px 0}
-.wd-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.wd-row>button{min-height:44px}
-.wd-cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
-.wd-cam{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:48px;font-size:14px}
-.wd-cam.off{opacity:.5}.wd-cam input{width:22px;height:22px;flex:none}
-.wd-cam small{display:block;color:var(--mut);font-size:12px}
-.wd-big{width:100%;min-height:64px;font-size:19px;font-weight:700;border-radius:14px}
-.wd-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}
-.wd-stat{border-radius:10px;background:rgba(127,127,127,.08);padding:8px 10px;font-size:13px}.wd-stat b{display:block;font-size:17px}
-.wd-warn{color:var(--org,#e08a2c);font-size:14px;margin-top:6px}.wd-bad{color:var(--red,#e5484d);font-weight:700}
-.wd-list{margin:6px 0 0;padding:0;list-style:none}.wd-list li{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
-.wd-list a{color:var(--acc)}
+main.ui{padding-bottom:60px}
+/* owner 23.12.2026, sketch: ready + one large button, the cameras folded, the last tours as rows, the video of a tour */
+.wd-hd{padding:18px 14px;text-align:center}.wd-hd .e{font-size:42px;line-height:1.2}.wd-hd h3{margin:4px 0 2px;font-size:19px;font-weight:500}
+.wd-warn{color:var(--yel);font-size:14px;line-height:1.35;margin:8px 4px 0}.wd-bad{color:var(--red);font-weight:500}.wd-mut{margin:10px 4px 0}
+.u-row.off{opacity:.5}#wd-stats{margin-top:14px;text-align:left}#wd-stats .u-tile{min-height:0;background:var(--u-ic);border:0}#wd-stats .u-n{font-size:20px}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -244,10 +234,11 @@ main{padding:16px 16px 100px;max-width:760px;margin:0 auto}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
-  <h2 style="margin:4px 0 10px">🥾 <span data-i18n="Hiking / tour">Hiking / tour</span></h2>
-  <section class="wd-card" id="wd-box"><p class="wd-mut" data-i18n="Loading …">Loading …</p></section>
-  <section class="wd-card" id="wd-old" hidden><h3 data-i18n="Last tours">Last tours</h3><ul class="wd-list" id="wd-tours"></ul></section>
+<main class="ui">
+  <h2 class="u-h"><span class="u-ic">🥾</span><span data-i18n="Hiking / tour">Hiking / tour</span></h2>
+  <section id="wd-box"><p class="u-mut" data-i18n="Loading …">Loading …</p></section>
+  <section id="wd-old" hidden><h3 class="u-sub" data-i18n="Last tours">Last tours</h3><div class="u-bl" id="wd-tours"></div></section>
+  <div class="u-bl" data-u-set><a class="u-row u-go" href="/wandern/video"><span class="u-ic">🎬</span><span class="u-t" data-i18n="Video of the tour">Video of the tour</span></a></div>
 </main>
 <div id="toast"></div>
 <script>
@@ -255,7 +246,7 @@ main{padding:16px 16px 100px;max-width:760px;margin:0 auto}
 Object.assign(I18N.de, /*WDDE*/{});
 const L = () => LANG || "en";
 const E = (tag, cls, text) => el(tag, cls, text);
-let S = null, KEY = "", GEO = {id: null, last: 0, err: ""};
+let S = null, KEY = "", TK = "", GEO = {id: null, last: 0, err: ""};
 function hm(s) { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
   return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); }
 function day(ts) { try { return new Date(ts * 1000).toLocaleString([], {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}); } catch (e) { return ""; } }
@@ -281,48 +272,39 @@ function paint() {
   const key = JSON.stringify([run, T && T.id, T && T.abschluss, S.kams.map(k => [k.id, k.ok, k.label]), LANG]);
   if (key !== KEY) { KEY = key; build(box, T, run); }
   if (run || (T && T.abschluss === "running")) upd(T);
-  const ul = $("#wd-tours"); ul.textContent = ""; $("#wd-old").hidden = !(S.touren || []).length;
-  (S.touren || []).forEach(x => { const li = E("li");
-    li.append(E("b", "", x.name || x.id), E("span", "wd-mut", " · " + day(x.start) + " · " + hm((x.ende || x.start) - x.start)
-      + " · " + x.ereignisse + " " + t("events") + " · " + x.clips + " " + t("clips")));
-    (x.videos || []).forEach(v => { const a = E("a", "", " ▶ " + v.label); a.href = "/wandern/datei/" + x.id + "/" + v.datei; a.target = "_blank"; li.appendChild(a); });
+  const ul = $("#wd-tours"), tk = JSON.stringify([S.touren, LANG]); if (tk === TK) return; TK = tk; ul.textContent = ""; $("#wd-old").hidden = !(S.touren || []).length;
+  (S.touren || []).forEach(x => { const li = E("details", "u-fold"), sm = E("summary", "u-row u-go"), tx = E("span", "u-t", x.name || t("Tour")), li2 = E("div", ""); li.dataset.mwbSkip = "";
+    tx.append(E("small", "", day(x.start) + " · " + x.ereignisse + " " + t("events") + " · " + x.clips + " " + t("clips"))); sm.append(UI.ic("🥾"), tx, E("span", "u-v", hm((x.ende || x.start) - x.start))); li.append(sm, li2);
+    (x.videos || []).forEach(v => { const a = UI.row({ic: "▶", t: v.label, href: "/wandern/datei/" + x.id + "/" + v.datei}); a.target = "_blank"; li2.appendChild(a); });
     ul.appendChild(li); });
 }
 function build(box, T, run) {
   box.textContent = "";
   if (!run) {
-    box.appendChild(E("h3", "", t("Start a tour")));
-    box.appendChild(E("p", "wd-mut", t("Choose the cameras. Only connected cameras can be chosen.")));
-    const g = E("div", "wd-cams");
-    S.kams.forEach(k => { const lb = E("label", "wd-cam" + (k.ok ? "" : " off")); const cb = document.createElement("input"); cb.type = "checkbox";
-      cb.value = k.id; cb.disabled = !k.ok; cb.checked = k.ok && (!(S.cfg.kams || []).length || S.cfg.kams.includes(k.id));
-      const tx = E("span", "", k.icon + " " + t(k.titel)); tx.appendChild(E("small", "", [k.label === t(k.titel) || k.label === k.titel ? "" : k.label, k.ok ? "" : t("not connected")].filter(Boolean).join(" · ")));
-      lb.append(cb, tx); g.appendChild(lb); });
-    box.appendChild(g);
-    const nm = document.createElement("input"); nm.type = "text"; nm.maxLength = 40; nm.placeholder = t("Name of the tour (optional)"); nm.id = "wd-name";
-    nm.style.cssText = "width:100%;margin-top:10px;min-height:44px";
-    box.appendChild(nm);
-    const b = E("button", "wd-big", "▶ " + t("Start a tour")); b.type = "button"; b.id = "wd-start"; b.style.marginTop = "10px";
+    const hd = E("div", "u-bl wd-hd"); hd.append(E("div", "e", "🥾"), E("h3", "", t("Ready for a tour")), E("div", "u-mut", t("Records the way, pictures and animals"))); box.appendChild(hd);
+    const g = E("div", ""), cnt = E("span", "u-v"), n = () => { cnt.textContent = g.querySelectorAll("input:checked").length + " " + t("chosen"); };
+    S.kams.forEach(k => { const r = UI.sw({ic: k.icon, t: t(k.titel), sub: [k.label === t(k.titel) || k.label === k.titel ? "" : k.label, k.ok ? "" : t("not connected")].filter(Boolean).join(" · "),
+        checked: k.ok && (!(S.cfg.kams || []).length || S.cfg.kams.includes(k.id)), fn: n}), cb = r.querySelector("input"); cb.value = k.id; cb.disabled = !k.ok; if (!k.ok) r.classList.add("off"); g.appendChild(r); });
+    const b = E("button", "u-btn", t("Start a tour")); b.type = "button"; b.id = "wd-start";
     b.onclick = () => { const kams = [...g.querySelectorAll("input:checked")].map(x => x.value);
       if (!kams.length) { toast(t("Choose at least one camera.")); return; } act({action: "start", kams: kams, name: nm.value}); };
-    box.appendChild(b);
-    box.appendChild(E("p", "wd-mut", t("Calm like «Transport / rest»: no alarms, no deterrence. Marks: button «acknowledge» short, clapping twice, the QR card «Tour mark» or the button here.")));
-    if (T && T.abschluss === "running") box.appendChild(E("p", "wd-warn", "⏳ " + t("The last tour is being finished (time-lapse, GoPro sections) …")));
+    hd.appendChild(b); if (T && T.abschluss === "running") box.appendChild(E("p", "wd-warn", "⏳ " + t("The last tour is being finished (time-lapse, GoPro sections) …")));
+    const bl = E("div", "u-bl"), fo = E("details", "u-fold"), sm = E("summary", "u-row u-go"); fo.id = "wd-kams"; fo.dataset.mwbSkip = ""; sm.append(UI.ic("📷"), E("span", "u-t", t("Cameras")), cnt); fo.append(sm, g); bl.appendChild(fo); n();
+    const lb = E("label", "u-f"), nm = document.createElement("input"); lb.style.cssText = "margin:0;padding:8px 12px 12px;border-top:.5px solid var(--line)"; nm.type = "text"; nm.maxLength = 40; nm.placeholder = t("Name of the tour (optional)"); nm.setAttribute("aria-label", nm.placeholder); nm.id = "wd-name";
+    lb.appendChild(nm); bl.appendChild(lb); box.appendChild(bl);
+    box.appendChild(E("p", "u-mut wd-mut", t("Calm like «Transport / rest»: no alarms, no deterrence. Marks: button «acknowledge» short, clapping twice, the QR card «Tour mark» or the button here.")));
     return;
   }
-  box.appendChild(E("h3", "", "🥾 " + (T.name || t("Tour")) + " · " + t("running")));
-  const st = E("div", "wd-stats"); st.id = "wd-stats"; box.appendChild(st);
-  const mk = E("button", "wd-big", "📍 " + t("Set a mark")); mk.type = "button"; mk.id = "wd-mark"; mk.style.marginTop = "10px";
-  mk.onclick = async () => { const r = await act({action: "marke", quelle: "handy"}); if (r.ok) toast("📍 " + t("Mark set")); };
-  box.appendChild(mk);
+  const hd = E("div", "u-bl wd-hd"); hd.append(E("div", "e", "🥾"), E("h3", "", (T.name || t("Tour")) + " · " + t("running"))); box.appendChild(hd);
+  const st = E("div", "u-grid"); st.id = "wd-stats"; hd.appendChild(st);
+  const B = (id, tx, cls, fn) => { const b = E("button", "u-btn" + cls, tx); b.type = "button"; b.id = id; b.onclick = fn; hd.appendChild(b); };
+  B("wd-mark", "📍 " + t("Set a mark"), "", async () => { const r = await act({action: "marke", quelle: "handy"}); if (r.ok) toast("📍 " + t("Mark set")); });
+  B("wd-end", t("End the tour"), " u-red", () => { if (confirm(t("End the tour now?"))) act({action: "ende"}); });
   const info = E("div", ""); info.id = "wd-info"; box.appendChild(info);
-  const r = E("div", "wd-row"); const end = E("button", "sec", "■ " + t("End the tour")); end.type = "button"; end.id = "wd-end";
-  end.onclick = () => { if (confirm(t("End the tour now?"))) act({action: "ende"}); };
-  r.appendChild(end); box.appendChild(r);
 }
 function upd(T) {
   const st = $("#wd-stats"); if (!st || !T) return; st.textContent = "";
-  const s = (a, b) => { const d = E("div", "wd-stat"); d.append(E("b", "", a), E("span", "", b)); st.appendChild(d); };
+  const s = (a, b) => { st.appendChild(UI.num({n: a, t: b})); };
   s(hm(T.dauer), t("Duration"));
   (T.kameras || []).forEach(k => s(String(k.bilder), k.icon + " " + t(k.titel) + " · " + t("pictures") + (k.clips ? " · " + k.clips + " " + t("clips") : "")));
   s(String(T.marken), t("marks")); s(String(T.punkte), t("track points") + (T.spur_quelle ? " · " + t(T.spur_quelle) : ""));
@@ -330,10 +312,10 @@ function upd(T) {
   const info = $("#wd-info"); info.textContent = "";
   if (sp.voll) info.appendChild(E("p", "wd-warn wd-bad", "⚠ " + t("Memory full: no new pictures and clips - the GoPro records on.")));
   else if (sp.warn) info.appendChild(E("p", "wd-warn", "⚠ " + t("Little memory left - the tour will stop recording soon.")));
-  (T.gopro || []).forEach(g => info.appendChild(E("p", g.karte ? "wd-mut" : "wd-warn", "📹 " + g.label + ": " + (g.karte ? "⏺ " + t("records on its card") : t("records on the Pi (live picture)"))
+  (T.gopro || []).forEach(g => info.appendChild(E("p", g.karte ? "u-mut wd-mut" : "wd-warn", "📹 " + g.label + ": " + (g.karte ? "⏺ " + t("records on its card") : t("records on the Pi (live picture)"))
     + (g.hinweis ? " · " + g.hinweis : ""))));
   (T.hinweise || []).forEach(h => info.appendChild(E("p", "wd-warn", "ℹ " + h)));
-  if (GEO.err) info.appendChild(E("p", "wd-mut", "📍 " + GEO.err));
+  if (GEO.err) info.appendChild(E("p", "u-mut wd-mut", "📍 " + GEO.err));
 }
 (async () => { await initAppearance(); load(); setInterval(load, 2000); })();
 /*ALERTS*/
@@ -346,6 +328,9 @@ import collections as _wd_coll
 
 # ---- texts (5 languages: key = English, then de, fr, it, rm) ------------------------------------------------------------------
 _HX_WD = {
+    "Ready for a tour": ("Bereit für eine Tour", "Prêt pour un tour", "Pronto per un tour", "Pront per ina tura"),
+    "Records the way, pictures and animals": ("Zeichnet Weg, Bilder und Tiere auf", "Enregistre le chemin, des images et des animaux", "Registra il percorso, immagini e animali", "Registrescha la via, maletgs ed animals"),
+    "Video of the tour": ("Video zur Tour", "Vidéo de la randonnée", "Video dell’escursione", "Video da la tura"), "chosen": ("gewählt", "choisi", "scelto", "tschernì"),
     "Tour": ("Tour", "Tour", "Tour", "Tura"),
     "Start a tour": ("Tour starten", "Démarrer un tour", "Avvia un tour", "Cumenzar ina tura"),
     "End the tour": ("Tour beenden", "Terminer le tour", "Termina il tour", "Terminar la tura"),
@@ -1460,7 +1445,7 @@ def _639zzzzzzw_routes(app, reply, body):                     # + 639zzzzzzw: /w
 
     @app.route("/wandern")
     def wandern_page():
-        return Response(render_page(WANDERN_PAGE.replace("/*WDDE*/{}", json.dumps({k: DE.get(k, k) for k in WD_PAGE_KEYS}, ensure_ascii=False).replace("</", "<\\/"), 1), "protect"),
+        return Response(render_page(WANDERN_PAGE, "protect").replace("/*WDDE*/{}", json.dumps({k: DE.get(k, k) for k in WD_PAGE_KEYS}, ensure_ascii=False).replace("</", "<\\/"), 1),
                         mimetype="text/html", headers={"Cache-Control": "no-store"})
 
     @app.route("/api/wandern", methods=["GET", "POST"])

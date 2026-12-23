@@ -821,8 +821,8 @@ def wc_tx():
 
 # ---- the browser part --------------------------------------------------------------------------------------------------------------
 WC_CSS = """
-#wc{margin:10px 0;padding:10px 12px;border:1px solid var(--line,#334);border-radius:12px;background:var(--panel,transparent)}
-#wc h2{font-size:17px;margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#wc h2 .sp{flex:1}
+#wc{margin:16px 0 0;padding:12px;border:var(--u-bw,1px) solid var(--line,#334);border-radius:12px;background:var(--u-s,var(--panel,transparent))}
+#wc h2{font-size:17px;font-weight:500;margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#wc h2 .sp{flex:1}
 .wc-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.wc-row label{font-size:14px}
 .wc-row input[type=date]{min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--field,var(--panel));color:var(--txt)}
 .wc-chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:20px;border:1px solid var(--line,#445);font-size:14px;box-sizing:border-box}
@@ -842,8 +842,8 @@ WC_CSS = """
 .wc-hint b{display:block;margin-bottom:4px}.wc-hint ul{margin:4px 0;padding-left:18px}.wc-hint li{margin:3px 0}.wc-hint button{min-height:36px;margin-top:4px}
 .wc-inst{margin-top:8px}.wc-inst progress{flex:1 1 120px}
 """
+WC_TAP = '<div id="wc-tap" class="wc-tap" hidden></div>'
 WC_HTML = """
-    <div id="wc-tap" class="wc-tap" hidden></div>
     <section id="wc" hidden><h2>🏕 <span id="wc-h"></span><span class="sp"></span></h2><div id="wc-body"></div></section>
 """
 WC_JS = r"""
@@ -1045,13 +1045,14 @@ WC_JS = r"""
 """
 _kq_page_639zzzzzw = kq_page
 _WC_AT = '<div class="kq-info" id="kq-info"></div>'
+_KQ_BOX = '<a class="mut kq-lic" id="kq-lic"'                  # 5.25.0: the boxes of the packages stand under the rows of the chosen point
 _WC_NONE = '<div id="kq-none" class="kq-none" hidden></div>'
 
 
 # wraps: kq_page
 def kq_page():                                              # + 639zzzzzw: the box «Wildcamp» under the map (Switzerland and Bergtal)
     html = _kq_page_639zzzzzw()
-    if "window.WC = " in html or html.count(_WC_AT) != 1 or html.count(_WC_NONE) != 1 or "</head>" not in html:
+    if "window.WC = " in html or html.count(_WC_AT) != 1 or html.count(_KQ_BOX) != 1 or html.count(_WC_NONE) != 1 or "</head>" not in html:
         return html
     st = {"on": wc_installed(), "admin": kq_role() == "admin", "key": wc_key(), "size": WC_FILE["size"], "pinned": wc_pinned(),
           "host": wc_on_host(), "fit": wc_host_fit()}
@@ -1060,7 +1061,7 @@ def kq_page():                                              # + 639zzzzzw: the b
         tx[L_]["comes with an update"] = tr("comes with an update", L_ if L_ != "en" else "en")
     js = (WC_JS.replace("/*WCSTATE*/{}", json.dumps(st, ensure_ascii=False).replace("</", "<\\/"), 1)
           .replace("/*WCTX*/{}", json.dumps(tx, ensure_ascii=False).replace("</", "<\\/"), 1))
-    return (html.replace(_WC_AT, _WC_AT + WC_HTML, 1)
+    return (html.replace(_WC_AT, _WC_AT + WC_TAP, 1).replace(_KQ_BOX, WC_HTML + _KQ_BOX, 1)
             .replace("</head>","<style>" + WC_CSS + "</style><script>" + js + "</script></head>", 1))
 
 

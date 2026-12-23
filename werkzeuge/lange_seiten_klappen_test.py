@@ -99,7 +99,7 @@ def main():
             pg.click("#bks-r-f > summary"); pg.wait_for_timeout(300)
             g = pg.locator("#bks-rights details.bks-g").first
             ok(g.count() == 1 and not g.evaluate("d => d.open"), "/blinki/steuern: Rechte-Liste offen, ihre Gruppen zu")
-            g.locator(":scope > summary > span").click(); pg.wait_for_timeout(300)
+            g.locator(":scope > summary > .u-t").click(); pg.wait_for_timeout(300)
             gid = g.evaluate("d => d.dataset.wk")
             ok(pg.evaluate(MERK).get(gid) is True, "/blinki/steuern: Gruppe gemerkt (%s)" % gid)
             laden("/blinki/steuern")

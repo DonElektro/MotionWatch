@@ -2767,10 +2767,9 @@ def pl_page_html():
 
 
 # ---- the entry on /tausch and on the guest page ----------------------------------------------------------------------------------
-PL_TILE = ('  <a class="tz-card" id="tz-pack" href="/tausch/packlisten" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-height:56px">'
-           '<span style="font-size:28px">📋</span><span style="flex:1;min-width:0"><b data-i18n="Packing lists">Packing lists</b><br>'
-           '<small class="mut" data-i18n="Lists with weight, photos and ticks - pack together">Lists with weight, photos and ticks - pack together</small></span>'
-           '<span class="mut" style="font-size:20px">›</span></a>\n')
+PL_TILE = ('  <a class="tz-row u-tile" id="tz-pack" href="/tausch/packlisten"><span class="u-ic">📋</span><span class="u-t"><b data-i18n="Packing lists">Packing lists</b>'
+           '<small data-i18n="Lists with weight, photos and ticks - pack together">Lists with weight, photos and ticks - pack together</small></span>'
+           '<span class="u-ar" aria-hidden="true">›</span></a>\n')
 _pl_anchor = '  <div class="tz-msg" id="tz-msg" hidden></div>\n'
 if 'id="tz-pack"' not in TAUSCH_PAGE and _pl_anchor in TAUSCH_PAGE:
     TAUSCH_PAGE = TAUSCH_PAGE.replace(_pl_anchor, PL_TILE + _pl_anchor, 1)

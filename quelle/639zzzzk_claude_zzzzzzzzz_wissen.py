@@ -246,12 +246,8 @@ CCK_NOTE = ("Claude gets with every message the rules of the project (CLAUDE.md)
 
 
 # ---- A: «↗ claude.ai» at the top of the chat (a real link: on the phone it opens the Claude app if installed, else a new tab) -------
-CCK_BTN_HTML = ('<a class="cc-ai-open" id="cc-ai-open" href="https://claude.ai/" target="_blank" rel="noopener noreferrer" '
-                'title="Open claude.ai" aria-label="Open claude.ai"><span aria-hidden="true">↗</span> claude.ai</a>')
-CCK_BTN_CSS = ('<style>.cc-top .cc-ai-open{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;border-radius:12px;'
-               'padding:0 10px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;background:var(--btn2);color:var(--txt);'
-               'border:1px solid var(--line)}@media(max-width:480px){.cc-top .cc-ai-open{padding:0 8px;font-size:13px}}'
-               'html.cc-face-on .cc-top .cc-ai-open{display:none}</style>')
+CCK_BTN_HTML = ('<a class="u-row u-go" id="cc-ai-open" href="https://claude.ai/" target="_blank" rel="noopener noreferrer" '
+                'title="Open claude.ai" aria-label="Open claude.ai"><span class="u-ic" aria-hidden="true">↗</span><span class="u-t">claude.ai</span></a>')
 CCK_BTN_JS = ('<script>(function(){var a=document.getElementById("cc-ai-open");if(!a)return;function p(){try{var s=(typeof t==="function")?'
               't("Opens claude.ai (your chats there) in a new tab or in the Claude app – claude.ai cannot be shown inside MoveEye. Back: close '
               'the tab or switch back to MoveEye."):"";if(s){a.title=s;a.setAttribute("aria-label",(typeof t==="function"?t("Open claude.ai")'
@@ -261,11 +257,11 @@ CCK_BTN_JS = ('<script>(function(){var a=document.getElementById("cc-ai-open");i
 
 # PAGE_FILTERS (P8b): the link at the top of /claude and /claude/voll (next to the title, before the × of the full screen)
 def _pf_cck(out, active, page):                                # + 639zzzzk_claude_zzzzzzzzz_wissen
-    anchor = '<button type="button" class="sec" id="cc-full-x">'
+    anchor = '<!--CCAI-->'
     if anchor in out and 'id="cc-ai-open"' not in out:
-        out = out.replace(anchor, CCK_BTN_HTML + anchor, 1)
+        out = out.replace(anchor, CCK_BTN_HTML, 1)
         i = out.rfind("</body>")
-        add = CCK_BTN_CSS + CCK_BTN_JS
+        add = CCK_BTN_JS
         out = out[:i] + add + out[i:] if i >= 0 else out + add
     return out
 
@@ -373,7 +369,7 @@ def cck_selftest():
     assert CCF_SET.get("claude_wissen_on") == ("bool",), "switch under ⚙️ Tools"
     assert cck_scrub("token: abcdefgh12345678\nok") == "token: •••\nok" and "claude.ai/artifact" not in cck_scrub("see claude.ai/artifact/AbC123x")
     assert cck_scrub("x " + "a1" * 32) == "x •••", "long hex"
-    out = _pf_cck('<div class="cc-top"><button type="button" class="sec" id="cc-full-x">×</button></div></body>', "more", None)
+    out = _pf_cck('<div class="cc-set"><!--CCAI--></div></body>', "more", None)
     assert out.count('id="cc-ai-open"') == 1 and 'href="https://claude.ai/"' in out and 'target="_blank"' in out and 'rel="noopener noreferrer"' in out
     assert _pf_cck(out, "more", None) == out, "only once"
     assert _cck_sys_hook in CC_SYSTEM_HOOKS and _cck_view_hook in CC_VIEW_HOOKS and any("claude.ai" in x[0]() for x in CC_TK_MORE_HOOKS), "hook lists"

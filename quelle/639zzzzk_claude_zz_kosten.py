@@ -724,24 +724,16 @@ CK_PAGE = """<!doctype html>
 <title>MoveEye - Cloud costs</title>
 <style>
 /*BASECSS*/
-main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
 .ck-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
-.ck-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;margin:0 0 12px;overflow-wrap:anywhere}
-.ck-card h3{margin:0 0 8px;font-size:16px}.ck-mut{color:var(--mut);font-size:13px;margin:4px 0}
-.ck-big{font-size:26px;font-weight:700;margin:2px 0}.ck-big small{font-size:14px;font-weight:400;color:var(--mut)}
-.ck-bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0}.ck-bar b{display:block;height:100%;background:var(--grn)}
-.ck-bar.w b{background:var(--yel)}.ck-bar.o b{background:var(--red)}
-.ck-split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.ck-split div{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px}
-.ck-split b{display:block;font-size:16px}
-.ck-out{border-color:var(--red)}.ck-warn{color:var(--red);font-weight:600}
-.ck-tab{width:100%;border-collapse:collapse;font-size:14px}.ck-tab td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:middle}
-.ck-tab tr.d td{font-weight:700;padding-top:10px}.ck-tab td.r{text-align:right;white-space:nowrap}.ck-tab .m{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
-.ck-hb{display:block;height:6px;border-radius:3px;background:var(--acc);min-width:2px;margin-top:3px}
-.ck-form label{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;font-size:14px}
-.ck-form input,.ck-form textarea{font:inherit;min-height:42px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);box-sizing:border-box;width:100%}
-.ck-form textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:220px}
-.ck-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ck-row button{min-height:44px}
-.ck-msg{margin:8px 0;font-size:14px}.ck-msg.e{color:var(--red)}
+.ck-big{font-size:30px;font-weight:500;line-height:1.2;margin:2px 0 10px;font-variant-numeric:tabular-nums}.ck-big small{font-size:16px;font-weight:400;color:var(--mut)}
+#ck-now>.u-prog{margin:0 0 10px}#ck-now>.w>i{background:var(--yel)}#ck-now>.o>i{background:var(--red)}
+#ck-now{padding-bottom:0}#ck-now.u-bl>.u-row{width:calc(100% + 28px);margin:0 -14px;padding:6px 14px}#ck-now .u-mut+.u-row,#ck-now .ck-warn+.u-row{margin-top:12px;border-top:.5px solid var(--line)}
+#ck-now>.u-row::before{left:14px}#ck-now .u-v small{display:block;font-size:12px}.ck-warn{color:var(--red);font-size:14px;line-height:1.35;margin:10px 0 0}
+.ck-tab{width:100%;border-collapse:collapse;font-size:15px}.ck-tab td{padding:7px 0;vertical-align:middle;overflow-wrap:anywhere}
+.ck-tab tr.d td{font-weight:500;padding-top:12px;border-top:.5px solid var(--line)}.ck-tab tr.d:first-child td{border-top:0}.ck-tab td.r{text-align:right;white-space:nowrap;padding-left:10px;font-variant-numeric:tabular-nums}.ck-tab .m{font-size:13px;color:var(--mut)}
+.ck-hb{display:block;height:5px;border-radius:3px;background:var(--acc);min-width:2px;margin-top:4px}
+#ck-form textarea#ck-prices{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:220px}
+.ck-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.ck-msg{margin:8px 0 0;font-size:14px}.ck-msg.e{color:var(--red)}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -751,12 +743,14 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui">
   <a class="ck-back" href="/claude" id="ck-back">‹ Chat with Claude</a>
-  <h2 id="ck-title">💰 Cloud costs</h2>
-  <section class="ck-card" id="ck-now"></section>
-  <section class="ck-card" id="ck-hist"><h3 id="ck-hist-t">History per day and model</h3><div id="ck-hist-b"></div></section>
-  <details class="ck-card" id="ck-set" data-mwb-skip><summary id="ck-set-t">⚙️ Budget and prices</summary><form class="ck-form" id="ck-form"></form></details>
+  <h2 class="u-h"><span class="u-ic">💰</span><span id="ck-title">Cloud costs</span></h2>
+  <section class="u-bl u-pad" id="ck-now"></section>
+  <p class="u-sub" id="ck-note"></p>
+  <h3 class="u-sub" id="ck-hist-t">History</h3>
+  <section class="u-bl" id="ck-hist"><div id="ck-hist-s"></div><details class="u-fold" id="ck-all" data-mwb-skip><summary class="u-row u-go u-act"><span class="u-t" id="ck-all-t">All days and models</span></summary><div class="u-in" id="ck-hist-b"></div></details></section>
+  <div class="u-bl" data-u-set><details class="u-fold" id="ck-set" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">⚙️</span><span class="u-t" id="ck-set-t">Budget and prices</span><span class="u-v" id="ck-set-v"></span></summary><form class="u-in" id="ck-form"></form></details></div>
 </main>
 <script>
 /*COMMON*/
@@ -773,36 +767,34 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
   const dt = s => { const p = String(s).split("-"); return L() === "en" ? s : (+p[2]) + "." + (+p[1]) + "." + p[0]; };
   let V = null, msgEl = null;
   document.title = "MoveEye – " + t("Cloud costs");
-  $i("ck-back").textContent = "‹ " + t("Chat with Claude"); $i("ck-title").textContent = "💰 " + t("Cloud costs");
-  $i("ck-hist-t").textContent = t("History per day and model"); $i("ck-set-t").textContent = "⚙️ " + t("Budget and prices");
+  $i("ck-back").textContent = "‹ " + t("Chat with Claude"); $i("ck-title").textContent = t("Cloud costs");
+  $i("ck-hist-t").textContent = t("History"); $i("ck-all-t").textContent = t("All days and models"); $i("ck-set-t").textContent = t("Budget and prices");
+  $i("ck-note").textContent = t("Estimated from the token counts of each answer and the prices below - the bill of the service counts.");
   function now() {
-    const S = V.status, b = $i("ck-now"); b.textContent = ""; b.classList.toggle("ck-out", S.out);
-    b.appendChild(E("h3", "", t("This period") + ": " + dt(S.start) + " – " + dt(S.end)));
-    const big = E("div", "ck-big");
-    if (S.budget > 0) { big.textContent = usd(S.left) + " " + t("left") + " "; big.appendChild(E("small", "", chf(S.left, S.rate))); }
-    else { big.textContent = usd(S.spent.all) + " "; big.appendChild(E("small", "", t("spent") + " · " + t("no budget set"))); }
-    b.appendChild(big);
+    const S = V.status, b = $i("ck-now"), big = E("div", "ck-big", usd(S.spent.all) + " "); b.textContent = "";
+    b.appendChild(E("div", "u-mut", dt(S.start) + " – " + dt(S.end))); b.appendChild(big);
+    big.appendChild(E("small", "", S.budget > 0 ? t("of") + " " + usd(S.budget) + " " + t("spent") : t("spent") + " · " + t("no budget set")));
     if (S.budget > 0) {
-      const bar = E("div", "ck-bar" + (S.out ? " o" : S.warn ? " w" : "")), f = E("b"); f.style.width = Math.min(100, S.pct) + "%"; bar.appendChild(f); b.appendChild(bar);
-      b.appendChild(E("div", "ck-mut", usd(S.spent.all) + " " + t("of") + " " + usd(S.budget) + " " + t("spent") + " (" + Math.round(S.pct) + " %) " + chf(S.spent.all, S.rate)
-        + " · " + t("full again on") + " " + dt(S.next)));
+      const bar = E("div", S.out ? "o" : S.warn ? "w" : ""); UI.prog(bar, S.pct, t("Budget and prices")); b.appendChild(bar);
+      b.appendChild(E("div", "u-mut", usd(S.left) + " " + t("left") + " " + chf(S.left, S.rate) + " · " + Math.round(S.pct) + " % " + t("spent") + " · " + t("full again on") + " " + dt(S.next)));
     }
-    const sp = E("div", "ck-split");
-    [["💬 " + t("Chat with Claude"), S.spent.chat], ["🦉 Blinki", S.spent.blinki]].concat(S.spent.code ? [["🛠 Claude Code", S.spent.code]] : []).concat([["Σ " + t("Total"), S.spent.all]]).forEach(([n, x]) => {
-      const d = E("div", "", n); d.appendChild(E("b", "", usd(x))); d.appendChild(E("span", "ck-mut", chf(x, S.rate))); sp.appendChild(d); });
-    b.appendChild(sp);
     if (S.unk) b.appendChild(E("div", "ck-warn", "⚠ " + t("Requests with unknown cost") + ": " + S.unk + " – " + t("enter the price of the model below")));
     if (V.unpriced.length) b.appendChild(E("div", "ck-warn", "⚠ " + t("No price for") + ": " + V.unpriced.join(", ")));
     if (S.out) {      // 5.7.0: no block any more - «used up» and what was counted beyond 0
       b.appendChild(E("p", "ck-warn", "⛔ " + t("Budget used up: MoveEye keeps working until the credit at the service runs out.")));
       b.appendChild(E("p", "ck-warn", "⚠ " + usd(S.over || 0) + " " + t("over the budget")));
     } else if (S.warn) b.appendChild(E("p", "ck-warn", "⚠ " + t("Over 80 % of the budget used.")));
-    b.appendChild(E("div", "ck-mut", t("Estimated from the token counts of each answer and the prices below - the bill of the service counts.")));
-    if (V.ovr.length) b.appendChild(E("div", "ck-mut", t("Allowed despite the budget") + ": " + V.ovr.map(o => new Date(o.t * 1000).toLocaleString() + " (" + o.who + ", " + o.src + ")").join(" · ")));
+    if (V.ovr.length) b.appendChild(E("div", "u-mut", t("Allowed despite the budget") + ": " + V.ovr.map(o => new Date(o.t * 1000).toLocaleString() + " (" + o.who + ", " + o.src + ")").join(" · ")));
+    if (S.budget <= 0 && !b.querySelector(".u-mut+.u-mut,.ck-warn")) b.appendChild(E("div", "u-mut", chf(S.spent.all, S.rate)));
+    [["💬", t("Chat with Claude"), S.spent.chat], ["🦉", "Blinki", S.spent.blinki]].concat(S.spent.code ? [["🛠", "Claude Code", S.spent.code]] : []).concat([["Σ", t("Total"), S.spent.all]]).forEach(([i, n, x]) => {
+      const r = UI.row({ic: i, t: n, v: usd(x)}); r.lastChild.appendChild(E("small", "", chf(x, S.rate))); b.appendChild(r); });
   }
   function hist() {
-    const box = $i("ck-hist-b"); box.textContent = "";
-    if (!V.hist.length) { box.appendChild(E("p", "ck-mut", t("No cloud requests yet."))); return; }
+    const box = $i("ck-hist-b"), sm = $i("ck-hist-s"); box.textContent = sm.textContent = "";
+    const iso = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    const sum = (a, z) => V.hist.reduce((n, d) => n + (d.day >= a && d.day <= z ? d.usd : 0), 0), mo = iso((new Date().getDay() + 6) % 7);     // the week from Monday
+    [["Today", iso(0), iso(0)], ["Yesterday", iso(1), iso(1)], ["This week", mo, iso(0)]].forEach(([n, a, z]) => sm.appendChild(UI.row({t: t(n), v: usd(sum(a, z))})));
+    if (!V.hist.length) { box.appendChild(E("p", "u-mut", t("No cloud requests yet."))); return; }
     const mx = Math.max(0.0001, ...V.hist.map(d => d.usd)), tb = E("table", "ck-tab");
     V.hist.forEach(d => {
       const tr = E("tr", "d"); tr.appendChild(E("td", "", dt(d.day))); const c = E("td", "r", usd(d.usd)); tr.appendChild(c); tb.appendChild(tr);
@@ -816,14 +808,14 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
   }
   function say(m, bad) { if (msgEl) { msgEl.textContent = m || ""; msgEl.className = "ck-msg" + (bad ? " e" : ""); } }
   function form() {
-    const f = $i("ck-form"); if (f.contains(document.activeElement)) return; f.textContent = ""; const s = V.set;
-    const fld = (id, label, val, attrs) => { const l = E("label"), i = E(attrs && attrs.area ? "textarea" : "input"); i.id = id; i.value = val;
-      if (!(attrs && attrs.area)) { i.type = "text"; i.inputMode = "decimal"; } i.autocomplete = "off"; i.spellcheck = false; l.append(E("span", "", label), i); f.appendChild(l); return i; };
+    const f = $i("ck-form"); if (f.contains(document.activeElement)) return; f.textContent = ""; const s = V.set; $i("ck-set-v").textContent = +s.budget > 0 ? "$" + s.budget : "";
+    const fld = (id, label, val, attrs) => { const l = E("label", "u-f"), i = E(attrs && attrs.area ? "textarea" : "input"); i.id = id; i.value = val;
+      if (!(attrs && attrs.area)) { i.type = "text"; i.inputMode = "decimal"; } i.autocomplete = "off"; i.spellcheck = false; l.append(label, i); f.appendChild(l); return i; };
     const b = fld("ck-budget", t("Budget per month in USD (0 = no limit)"), s.budget), d = fld("ck-day", t("Budget day (1-28): from this day the budget is full again"), s.day);
     const r = fld("ck-rate", t("Exchange rate: CHF per 1 USD (only for the display)"), s.rate);
     const w = fld("ck-ws", t("Web search: USD per search"), s.ws), x = fld("ck-cx", t("Code execution: USD per run (rough)"), s.cx);
     const p = fld("ck-prices", t("Prices per model: input, output, cache write, cache read in USD per 1 million tokens"), s.prices, {area: true});
-    f.appendChild(E("div", "ck-mut", t("One line per model. The name as the service names it; a date at the end («-20261201») is found too. Optional «>100000» and four prices for long questions.")));
+    f.appendChild(E("div", "u-mut", t("One line per model. The name as the service names it; a date at the end («-20261201») is found too. Optional «>100000» and four prices for long questions.")));
     msgEl = E("div", "ck-msg"); f.appendChild(msgEl);
     const row = E("div", "ck-row"), save = E("button", "", "💾 " + t("Save")), def = E("button", "sec", "↺ " + t("Standard prices")); save.type = "submit"; def.type = "button"; save.id = "ck-save";
     def.onclick = () => { p.value = ""; save.click(); };
@@ -840,14 +832,12 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
 """
 
 # ---- the head of the chat (/claude) and the page /blinki: a short display ------------------------------------------------------------
-CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head,html.cc-face-on #ck-head{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+CK_CHAT_JS = """<style>html:is(.cc-full,.cc-face-on) #cc-sum-k{display:none}#ck-head{display:none}html.cc-full #ck-head,html.cc-face-on #ck-head{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
 #ck-head .ck-hp{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}#ck-head .ck-hp:empty{display:none}
-#ck-chip{color:var(--txt);text-decoration:none;font-size:15px;font-weight:600}
-#ck-chip.ck-g{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:1 1 100%;box-sizing:border-box;border-radius:14px;padding:8px 12px;
-  background:var(--panel);font-size:17px}
-#ck-chip .ck-gb{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+#ck-chip{display:block;color:var(--txt);text-decoration:none;font-size:15px;font-weight:500;padding:11px 14px;border-top:.5px solid var(--line)}#ck-chip.ck-g{display:flex;flex-direction:column;gap:8px}
+#ck-chip .ck-gb{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 #ck-chip .ck-gb b{display:block;height:100%;border-radius:6px;background:var(--grn);min-width:2px}
-#ck-chip.y{border-color:var(--yel)}#ck-chip.y .ck-gb b{background:var(--yel)}#ck-chip.r{border-color:var(--red)}#ck-chip.r .ck-gb b{background:var(--red)}
+#ck-chip.y .ck-gb b{background:var(--yel)}#ck-chip.r .ck-gb b{background:var(--red)}
 #ck-chip .ck-gw{font-size:13px;color:var(--red)}</style>
 <script>
 /*CKDE*/
@@ -863,7 +853,7 @@ CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head,html.cc-face-
       // credit gauge (07.12.2026, 08.12.2026): «💰 $61.42 of $190.00 left · 32 %» and a bar; 100 % = the budget per month
       const txt = (c.out ? "⛔ " + t("Budget used up") + " · ⚠ " + usd(c.over || 0) + " " + t("over the budget") + " · " : "")
         + (gauge ? (c.out ? "" : "💰 ") + usd(c.left) + " " + t("of") + " " + usd(c.full) + " " + t("left") + " · " + c.gpct + " %" : c.out ? "" : "💰 " + usd(c.spent) + " " + t("this month"));
-      el.className = "cc-chip" + (gauge ? " ck-g " + lv : "");
+      el.className = gauge ? "ck-g " + lv : "";
       el.textContent = ""; const ln = document.createElement("span"); ln.className = "ck-gt"; ln.textContent = txt.replace(/ · $/, ""); el.appendChild(ln);
       if (gauge) { const bar = document.createElement("span"), f = document.createElement("b"); bar.className = "ck-gb"; f.style.width = c.gpct + "%"; bar.appendChild(f); el.appendChild(bar);
         bar.setAttribute("role", "meter"); bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100"); bar.setAttribute("aria-valuenow", String(c.gpct)); }
@@ -893,10 +883,8 @@ CK_BLINKI_JS = """<script>
     if (what === "paint") { const st = a; let h = document.getElementById("ck-bk-hint");
       if (st && st.ck && st.ck.out) { if (!h) { h = E("div", "bkp-sub"); h.id = "ck-bk-hint"; h.style.color = "var(--red)"; const c = document.getElementById("bk-chip"); if (c) c.after(h); }
         h.textContent = "☁ " + st.ck.msg; } else if (h) h.remove(); }
-    if (what === "settings" && a && S && S.ck && S.ck.budget != null) { const c = S.ck, d = E("div", "mut");
-      d.id = "ck-bk-set"; d.textContent = "💰 " + t("Cloud costs") + ": " + (c.budget > 0 ? usd(c.spent) + " " + t("of") + " " + usd(c.budget) + " · " + usd(c.left) + " " + t("left")
-        : usd(c.spent) + " " + t("this month")) + (c.unk ? " · ⚠ " + c.unk + " " + t("unknown") : "");
-      const l = E("a", "", t("Cloud costs") + " ›"); l.href = "/claude/kosten"; l.style.marginLeft = "8px"; d.appendChild(l); a.appendChild(d); }
+    if (what === "settings" && a && S && S.ck && S.ck.budget != null) { const c = S.ck, d = UI.row({ic: "💰", href: "/claude/kosten", t: t("Cloud costs"), sub: (c.budget > 0 ? usd(c.spent) + " " + t("of") + " " + usd(c.budget) + " · " + usd(c.left) + " " + t("left")
+        : usd(c.spent) + " " + t("this month")) + (c.unk ? " · ⚠ " + c.unk + " " + t("unknown") : "")}); d.id = "ck-bk-set"; a.appendChild(d); }
   }
   (function wait(n) { if (window.MWBK && window.MWBK.hooks) { window.MWBK.hooks.push(hook); if (window.MWBK.S) hook("paint", window.MWBK.S); } else if (n < 200) setTimeout(() => wait(n + 1), 50); })(0);
 })();
@@ -992,10 +980,11 @@ if GUI_OK:
 
 # ---- texts: (Deutsch, Français, Italiano, Rumantsch) -------------------------------------------------------------------------------
 CK_TX = {
+    "History": ("Verlauf", "Historique", "Cronologia", "Istorgia"),
+    "All days and models": ("Alle Tage und Modelle", "Tous les jours et modèles", "Tutti i giorni e modelli", "Tut ils dis e models"),
+    "Today": ("Heute", "Aujourd’hui", "Oggi", "Oz"), "Yesterday": ("Gestern", "Hier", "Ieri", "Ier"), "This week": ("Diese Woche", "Cette semaine", "Questa settimana", "Questa emna"),
     "Cloud costs": ("Cloud-Kosten", "Coûts du cloud", "Costi del cloud", "Custs dal cloud"),
-    "History per day and model": ("Verlauf pro Tag und Modell", "Historique par jour et modèle", "Cronologia per giorno e modello", "Istorgia per di e model"),
     "Budget and prices": ("Budget und Preise", "Budget et prix", "Budget e prezzi", "Budget e pretschs"),
-    "This period": ("Dieser Zeitraum", "Cette période", "Questo periodo", "Quest temp"),
     "left": ("übrig", "restant", "rimanenti", "restant"),
     "spent": ("verbraucht", "dépensé", "speso", "consumà"),
     "of": ("von", "sur", "di", "da"),
