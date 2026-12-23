@@ -30,9 +30,24 @@ Wunsch (10:15): eine zusätzliche Ansicht, in der er «die Höhenlinie farbig se
 | Setzen | die Leiste «📌 Setzen» liegt neu unter der Karte statt darauf |
 | Merken | letzte Wahl pro Gerät |
 | Version | 5.26.0, veröffentlicht der Haupt-Chat |
+| **Aufteilung (10:26)** | **Dieser Chat macht nur die Karte selbst. Die Bedienung (Ebenen-Knopf, Umschalter, «Setzen») baut der Haupt-Chat** |
 
 Die Skizze ist die Vorlage. Die Landschaft darin ist erfunden, Farben und Stützwerte (C, R) gelten als Vorschlag und dürfen für die
 Lesbarkeit leicht angepasst werden. «swisstopo» erscheint nur, wenn das Paket geladen ist (wie heute).
+
+### Wer macht was
+| Teil | Wer |
+|---|---|
+| Farbige Linien, Fläche, Farbskala auf der Karte, Höhe beim Antippen, graue Schutzgebiete, Bergtal, 3D dazu | **dieser Chat** |
+| Ebenen-Knopf mit Kartenwahl, «Linien / Fläche», «2D / 3D», Leiste «Setzen» unter der Karte | **Haupt-Chat** (Zweig `wip-526-kartenmenue`) – hier NICHT bauen |
+
+**Schnittstelle, damit beides zusammenpasst (bitte genau so, Änderungen vorher über FRAGEN.md):**
+- Kartenwahl: `K.pref()` / `K.setPref(v)` kennt neu den Wert `"hoehe"` (Speicher `mw-kq-style`, wie bisher).
+- Darstellung: `K.hoeheArt()` liefert `"linien"` oder `"flaeche"`, `K.setHoeheArt(v)` schaltet um und merkt es (Speicher `mw-kq-hoehe`, ab Werk `linien`).
+- Verfügbar: `K.hoeheDa()` = true, wenn die Ansicht möglich ist (Topo-Paket da, bzw. Bergtal).
+- Nach jedem Wechsel ein Ereignis `document.dispatchEvent(new CustomEvent("kq-ansicht"))`, damit das Menü sich nachführt.
+- Die Bergtal-Karte benutzt dieselben Namen.
+Bis das Menü da ist, zum Testen diese Funktionen direkt aufrufen; keinen eigenen Knopf in die Seite bauen. Die Bilder für den Besitzer so aufnehmen.
 
 ## 2. Wie es heute ist (im Code gelesen, am Bild NICHT geprüft)
 | Datei in `quelle/` | Inhalt |
@@ -52,7 +67,7 @@ Lesbarkeit leicht angepasst werden. «swisstopo» erscheint nur, wenn das Paket 
 1. Die Stil-Dateien liegen in einem veröffentlichten Paket mit fester Prüfsumme (`karte-web-2.zip`): **nicht ändern**. «Höhe» in der Seite aus dem
    Topo-Stil ableiten (Kopie in `styleOf`): `line-color` von `topo_hk` als `interpolate` über `ele`, für «Fläche» eine Ebene `color-relief` unter den Linien.
 2. Zuerst ein **Probestück** (Schweiz, Linien und Fläche, hell und dunkel) mit echten Kartendaten am Handy-Format zeigen, dann der Rest.
-3. Ebenen-Knopf, Antippen, Skala, Schutzgebiete, Bergtal, 3D, Vollbild. Kleine Karten auf anderen Seiten (Standort, Aufnahmen) müssen weiter gehen.
+3. Antippen, Skala, Schutzgebiete, Bergtal, 3D, Vollbild (ohne die Bedienung, die macht der Haupt-Chat). Kleine Karten auf anderen Seiten (Standort, Aufnahmen) müssen weiter gehen.
 4. Ohne Topo-Paket: «Höhe» nicht anbieten oder kurz sagen, was fehlt. Beim Host (Homepage) nur das Bergtal.
 5. Texte in fünf Sprachen. Aussehen Apple UND Klassisch, hell und dunkel. Farben auch bei Farbsehschwäche unterscheidbar (Höhe zusätzlich als Zahl).
 
