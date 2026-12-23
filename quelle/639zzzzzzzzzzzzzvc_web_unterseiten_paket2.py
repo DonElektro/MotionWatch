@@ -70,9 +70,3 @@ hx_register(_HX_P2G)
 GOPRO_PAGE = GOPRO_PAGE.replace('let S = null, SIG = "", NEW', "Object.assign(I18N.de, " + json.dumps({k: v[0] for k, v in _HX_P2G.items()}, ensure_ascii=False) + ');\nlet S = null, SIG = "", NEW', 1)
 TOOLS_PAGE = TOOLS_PAGE.replace("let GC = null;", "Object.assign(I18N.de, " + json.dumps({k: v[0] for k, v in _HX_P2.items()}, ensure_ascii=False) + ");\nlet GC = null;", 1)
 
-
-def _pf_p2(out, active, page):                                # + 639zzzzzzzzzzzzzvc: in the shell the title is in its title row (also when the row says it shorter: «Pi-Bildschirm»)
-    return out.replace("</head>", "<style>html.mw-fenster main.ui>.u-h{display:none!important}</style></head>", 1) if 'class="u-h"' in out and 'id="ui-css"' in out else out
-
-
-PAGE_FILTERS.append(_pf_p2)
