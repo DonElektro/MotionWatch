@@ -34,6 +34,7 @@ var _nav_t := 0.0
 var _nav_dir := Vector2.ZERO
 var _seen_t := 0.0
 
+const T := preload("res://scripts/i18n.gd")
 const WEB := 99                       # the controller at the browser of MoveEye's simulator page (explore.rp_ax / rp_bt)
 const GB := {"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y, "l1": JOY_BUTTON_LEFT_SHOULDER,
 		"r1": JOY_BUTTON_RIGHT_SHOULDER, "select": JOY_BUTTON_BACK, "start": JOY_BUTTON_START, "l3": JOY_BUTTON_LEFT_STICK,
@@ -213,11 +214,34 @@ func _strongest(st: int, devs) -> Vector2:
 
 
 func look(devs = null) -> Vector2:
-	"""the «head» stick (left; right with «Sticks tauschen»): sensitivity and invert Y applied"""
-	var v := _strongest(1 if main.pad_swap else 0, devs) * clampf(float(main.pad_sens), 0.2, 3.0)
-	if main.pad_inv_y:
-		v.y = -v.y
+	"""the «head» stick (left; right with «Sticks tauschen»): sensitivity applied. For the head of MoveEye (up = up, always)"""
+	return _strongest(1 if main.pad_swap else 0, devs) * clampf(float(main.pad_sens), 0.2, 3.0)
+
+
+func blick(devs = null) -> Vector2:
+	"""the same stick turning a VIEW (flying camera, figures of the games): with «Y umkehren»"""
+	var v := look(devs)
+	v.y = blick_y(v.y)
 	return v
+
+
+func blick_y(y: float) -> float:
+	"""«Y umkehren», the one place for every view and game (Besitzer 23.12.2026): y of a stick (+ = pulled down) -> + = the view
+	tilts down. Off (Werk): stick up = view up; on: stick up = view down. Not for the head of MoveEye and not for the Roboter-Labor (own axes there)"""
+	return -y if main.pad_inv_y else y
+
+
+func y_schalter() -> CheckButton:
+	"""the switch «Y umkehren» for the pause menus of the games - the same setting as Mover › Controller"""
+	var cb := CheckButton.new()
+	cb.name = "y_umkehren"
+	cb.text = T.t("Y umkehren (Stick hoch = Blick runter)")
+	cb.button_pressed = main.pad_inv_y
+	cb.custom_minimum_size = Vector2(0, 44)
+	cb.toggled.connect(func(on: bool):
+		main.pad_inv_y = on
+		main._settings_dirty = true)
+	return cb
 
 
 func move(devs = null) -> Vector2:
@@ -373,8 +397,7 @@ func _sim_tick(dt: float, devs: Array) -> void:
 	var od := _devs_ok(devs, "orbit")
 	if btn("r1", od):
 		var o := _strongest(0 if main.pad_swap else 1, od) * clampf(float(main.pad_sens), 0.2, 3.0)
-		if main.pad_inv_y:
-			o.y = -o.y
+		o.y = blick_y(o.y)
 		if o != Vector2.ZERO and pv != null:
 			pv._look(o.x, o.y, dt)
 		return
@@ -408,8 +431,6 @@ func _ps5_tick(dt: float, devs: Array, mover: bool) -> void:
 	var pv = main.padview
 	var hd := _devs_ok(devs, "head")
 	var rs := _strongest(1 if not main.pad_swap else 0, hd) * clampf(float(main.pad_sens), 0.2, 3.0)
-	if main.pad_inv_y:
-		rs.y = -rs.y
 	var t: float = main.now()
 	if btn("l2", hd):                                        # L2 halten + rechter Stick: der Kopf von MoveEye
 		if rs != Vector2.ZERO and t - _head_t > 0.12:
@@ -426,7 +447,7 @@ func _ps5_tick(dt: float, devs: Array, mover: bool) -> void:
 	if pd.y != 0.0:
 		main.set_mast(main.mast_h - signf(pd.y) * 0.8 * dt)
 	if rs != Vector2.ZERO and pv != null:                    # rechter Stick: die Ansicht drehen (ohne R1)
-		pv._look(rs.x, rs.y, dt)
+		pv._look(rs.x, blick_y(rs.y), dt)
 
 
 func drive_cmd() -> Vector2:

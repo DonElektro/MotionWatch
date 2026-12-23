@@ -189,7 +189,7 @@ func _lauf() -> void:
 	var hat_menue := bm != null
 	if hat_menue:
 		bm.pressed.emit()
-	await _warte(2.0)
+	await _bis(func(): return not k.running and m.spielbereich.is_open(), 12.0)   # auf den Zustand warten: ein langes Bild (Szene neu) verschluckte feste 2 s
 	pruef(hat_menue and not k.running and m.spielbereich.is_open(), "«Zurück zum Menü»: das Abenteuer endet, «Spielen» ist offen")
 	await _warte(KA.KETTE_SEK)
 	pruef(not k.running, "… und kein Countdown startet danach Kapitel 4")

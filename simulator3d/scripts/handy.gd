@@ -454,6 +454,9 @@ func _layout() -> void:
 	var fr := free_rect()
 	top.reset_size()
 	top.position = Vector2(roundf((fr.size.x - top.size.x) / 2.0), 10)
+	var neu: bool = ls and main.news != null and main.news.visible   # across: «Neu in dieser Version» needs the whole height
+	top.modulate.a = 0.0 if neu else 1.0
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE if neu else Control.MOUSE_FILTER_STOP
 	win_box.position = Vector2(10, 64 if not ls else 10)
 	var other: bool = main.get("waechter") != null and main.waechter.big_open   # ein anderes grosses Fenster ist offen
 	var ex0 = main.get("explore")                     # «Frei erkunden»: «Figur gestalten» offen braucht den Platz unten

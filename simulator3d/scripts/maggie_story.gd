@@ -1543,7 +1543,7 @@ func _steer(dt: float) -> void:
 			cam_yaw -= rx * dt * 2.2
 			_drag_t = main.now()
 		if absf(ry) > 0.2:
-			cam_pitch = clampf(cam_pitch + ry * dt * 1.2, 0.08, 1.2)
+			blick_neigen(ry, dt)
 		run = run or Input.get_joy_axis(j, JOY_AXIS_TRIGGER_RIGHT) > 0.5
 		if Input.is_joy_button_pressed(j, JOY_BUTTON_Y) and phase in WALK:
 			look_into_crystal()
@@ -1586,6 +1586,11 @@ func _follow_xform() -> Transform3D:
 	var want := tp + back * cam_dist * cos(cam_pitch) + Vector3(0, cam_dist * sin(cam_pitch), 0)
 	want.y = maxf(want.y, main.ground_y(want.x, want.z) + 0.8)
 	return Transform3D(Basis.IDENTITY, want).looking_at(tp, Vector3.UP)
+
+
+func blick_neigen(ry: float, dt: float) -> void:
+	"""rechter Stick hoch / runter: Stick hoch = Blick hoch, mit «Y umkehren» verkehrt (padmap.blick_y)"""
+	cam_pitch = clampf(cam_pitch + (-ry if main.pad_inv_y else ry) * dt * 1.2, 0.08, 1.2)
 
 
 func _cam(dt: float) -> void:
@@ -1757,6 +1762,8 @@ func _pause() -> void:
 	var sp = _spiel()
 	if sp != null and _resume_phase in WALK:
 		sp.pause_knoepfe(_row(v), _button)                # «Zum nächsten Ziel springen» (Hilfe Stufe 3), «Fenster zeigen»
+	if main.get("padmap") != null:
+		v.add_child(main.padmap.y_schalter())             # 23.12.2026: derselbe Schalter wie Mover › Controller
 
 
 func _unpause() -> void:
@@ -1995,7 +2002,7 @@ func _new_card(title: String, accent := UI.ACC, width := 600) -> VBoxContainer:
 	_clear_card()
 	_card = PanelContainer.new()
 	_card.add_theme_stylebox_override("panel", UI.box(Color(UI.BG, 0.95), accent, 16, 20, 2))
-	_card.custom_minimum_size = Vector2(width, 0)
+	_card.custom_minimum_size = Vector2(minf(width, _ui.size.x - 24.0) if _ui.size.x > 200.0 else float(width), 0)   # Handy hoch: nie breiter als das Bild
 	_ui.add_child(_card)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
@@ -2040,9 +2047,10 @@ func _text(parent: Control, t: String, size := 15, col := UI.TXT) -> Label:
 	return l
 
 
-func _row(parent: Control) -> HBoxContainer:
-	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", 10)
+func _row(parent: Control) -> Container:
+	var r: Container = HFlowContainer.new() if _ui.size.x < 600.0 else HBoxContainer.new()   # Handy hoch: Knöpfe brechen um
+	for k in ["separation", "h_separation", "v_separation"]:
+		r.add_theme_constant_override(k, 10)
 	parent.add_child(r)
 	return r
 

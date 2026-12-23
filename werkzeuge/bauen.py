@@ -1435,6 +1435,16 @@ def signier_pruefung(app_v):
     return fehler
 
 
+def signier_ausgabe(text):
+    """the last line, before it every «Note: …» / «WARNUNG: …» of the signing (e. g. an entry that was left out - 5.26.0 and 5.27.0
+    lost «sim.pi» without a word, because only the last line was shown)"""
+    z = text.strip().splitlines()
+    for x in z[:-1]:
+        if x.startswith(("Note:", "WARNUNG:")):
+            print("  ⚠ " + x)
+    print(z[-1] if z else "")
+
+
 def signier_abbruch(app_v):
     """True (= abort) when the folder holds something make_manifest must not sign; prints why"""
     fehler = signier_pruefung(app_v)
@@ -1473,7 +1483,7 @@ def main():
             return 1
         for cmd in ([sys.executable, f, "--make-manifest", ".", "--sign-key", a.nur_signieren], [sys.executable, f, "--self-test", "."]):
             r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
-            print((r.stdout + r.stderr).strip().splitlines()[-1] if (r.stdout + r.stderr).strip() else "")
+            signier_ausgabe(r.stdout + r.stderr)
             if r.returncode != 0:
                 return 1
         return 0
@@ -1575,7 +1585,7 @@ def main():
             return 1
         for cmd in ([sys.executable, f, "--make-manifest", ".", "--sign-key", a.signieren], [sys.executable, f, "--self-test", "."]):
             r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
-            print((r.stdout + r.stderr).strip().splitlines()[-1] if (r.stdout + r.stderr).strip() else "")
+            signier_ausgabe(r.stdout + r.stderr)
             if r.returncode != 0:
                 return 1
     for d in glob.glob(os.path.join(REPO, "__pycache__")):

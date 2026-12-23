@@ -321,7 +321,23 @@ func kamera_auf_stick(stick: int) -> bool:
 
 func kamera() -> Vector2:
 	"""(drehen + rechts, neigen + runter) aus der Belegung - explore.gd dreht damit die Ansicht"""
-	return Vector2(halten("kam_rechts") - halten("kam_links"), halten("kam_runter") - halten("kam_hoch"))
+	var y := halten("kam_runter") - halten("kam_hoch")
+	var taste := false                                   # (eine Taste der Tastatur kehrt der Schalter nicht um, nur den Stick)
+	for id in ["kam_hoch", "kam_runter"]:
+		var k := taste_von(id)
+		taste = taste or (k != 0 and Input.is_key_pressed(k))
+	return Vector2(halten("kam_rechts") - halten("kam_links"), -y if y_dreht() and not taste else y)
+
+
+func y_dreht() -> bool:
+	"""gilt «Y umkehren» (Mover › Controller, Pausenmenü) hier? Nur für einen Stick, und nie doppelt: wer in diesem Profil die
+	Achse selbst umgekehrt oder hoch / runter vertauscht belegt hat, behält seine Richtung (Besitzer 23.12.2026)"""
+	if not main.pad_inv_y:
+		return false
+	var b: Dictionary = (prof()["pad"] as Dictionary).get("kam_hoch", {})
+	if str(b.get("t", "")) != "achse" or not int(b.get("i", -1)) in [JOY_AXIS_LEFT_Y, JOY_AXIS_RIGHT_Y]:
+		return false
+	return float(b.get("d", -1)) < 0.0 and not (prof()["umkehren"] as Array).has(int(b["i"]))
 
 
 func fenster_offen() -> bool:

@@ -383,7 +383,7 @@ func _register_controls() -> void:
 	main.add_control("button", "pad_cal", "🎮 Controller kalibrieren (gegen Stick-Drift: Sticks 2 s nicht berühren)", null, func(): main.start_info = main.explore.calibrate() if main.explore != null else "", "Mover", {"sub": "Controller"})
 	main.add_control("slider", "pad_dead", "Totzone der Sticks (höher = weniger Drift, aber träger)", func(): return main.pad_dead, func(v): main.pad_dead = v; main._settings_dirty = true, "Mover", {"min": 0.02, "max": 0.5, "step": 0.01, "sub": "Controller"})
 	main.add_control("slider", "pad_sens", "Empfindlichkeit von Kopf und Ansicht (Stick)", func(): return main.pad_sens, func(v): main.pad_sens = float(v), "Mover", {"min": 0.3, "max": 2.5, "step": 0.1, "sub": "Controller"})
-	main.add_control("toggle", "pad_inv_y", "Y umkehren (Stick hoch = Kopf / Blick runter)", func(): return main.pad_inv_y, func(v): main.pad_inv_y = bool(v), "Mover", {"sub": "Controller"})
+	main.add_control("toggle", "pad_inv_y", "Y umkehren (Stick hoch = Blick runter)", func(): return main.pad_inv_y, func(v): main.pad_inv_y = bool(v); main._settings_dirty = true, "Mover", {"sub": "Controller"})
 	main.add_control("toggle", "legende_an", "Controller-Legende zeigen (verschiebbar, ✕ = hier ausblenden)", func(): return main.legende_an, _legende_setzen, "Mover", {"sub": "Controller"})
 	main.add_control("toggle", "pad_swap", "Sticks tauschen (links Mover / gehen, rechts Kopf / schauen)", func(): return main.pad_swap, func(v): main.pad_swap = bool(v), "Mover", {"sub": "Controller"})
 	main.add_control("toggle", "pad_rumble", "Vibration (erwischt, Treffer, Alarm, die Kamera sieht dich)", func(): return main.pad_rumble, func(v): main.pad_rumble = bool(v), "Mover", {"sub": "Controller"})
@@ -420,7 +420,7 @@ func _register_controls() -> void:
 	main.add_control("button", "shoot_head", "Schuss aus der Kopfkamera", null, func(): main.shoot_head(), "Wildbeobachtung")
 	main.add_control("button", "score0", "Punkte auf 0", null, func(): main.reset_score(), "Wildbeobachtung")
 	main.zimmertiere.add_controls()                         # Erlebniswelt «mehr Tiere drinnen»: Wildtier → Hamster, Vogel, Spinne
-	main.add_control("toggle", "news_popup", "Nach einem Update kurz zeigen, was neu ist (und was als Nächstes kommt)", func(): return main.news_popup, func(v): main.news_popup = v; main._settings_dirty = true, "Updates")
+	main.add_control("toggle", "news_popup", "Nach einem Update zeigen, was neu ist", func(): return main.news_popup, func(v): main.news_popup = v; main._settings_dirty = true, "Updates")
 	main.add_control("button", "news_show", "Was ist neu?", null, func(): main.news.show_news(), "Updates")
 	# «Links zu Neuerungen» (wie MoveEye, nur im Entwickler-Bereich): auto = Projektschalter projekt_veroeffentlicht (ui_gemeinsam.json)
 	main.add_control("select", "news_links", "Links zu Neuerungen", func(): return main.news_links,
@@ -710,6 +710,9 @@ func _load_settings() -> void:
 			main.set(k, v)
 	if not bool(d.get("ui_icons_pick", false)) and str(d.get("ui_icons", "")) != "color":
 		main.ui_icons = "color"                                # 3.23: files up to 3.22 saved the old standard «schlicht» - now «farbig»
+	if not d.has("pad_inv_y_werk"):                        # Besitzer 23.12.2026: ab jetzt gilt überall «Stick hoch = Blick hoch» (vorher waren
+		main.pad_inv_y = false                                 # die Grossvater-Kapitel verkehrt): EINMAL auf aus, danach gilt die eigene Wahl
+		main._settings_dirty = true
 	if typeof(d.get("fold_mem")) == TYPE_DICTIONARY:      # nurgruppen: the own open / closed state of the cards and parts
 		main.fold_mem = preload("res://scripts/ui_gemeinsam.gd").migrate_fold(d["fold_mem"])   # P1: «Sensoren» -> «Zusatzgeräte» …
 	main.grafik_mode = Quality.mode_id(main.grafik_mode)            # 3D-4.25: unknown / older names -> «Automatisch»
@@ -741,6 +744,7 @@ func _save_settings() -> void:
 	d["hour_now"] = snappedf(main.hour(), 0.001)               # 3D-3.76: the time of the scene stays after a restart
 	d["hour_at"] = int(Time.get_unix_time_from_system())
 	d["speed_now"] = main.speed
+	d["pad_inv_y_werk"] = 1                                    # der Umzug von «Y umkehren» ist gemacht (_load_settings)
 	d["fold_mem"] = main.fold_mem                              # nurgruppen
 	if main.mehr != null:
 		d.merge(main.mehr.keep(), true)                        # 3D-4.2x: look (Hell / Rotlicht / Dunkel) and the tour

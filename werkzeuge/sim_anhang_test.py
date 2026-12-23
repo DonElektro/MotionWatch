@@ -9,6 +9,7 @@ Aufbau wie ein echter Ablauf, mit kleinen Ersatz-Paketen (nichts Grosses wird ko
      dann Sim B als Anhang (Assets unter simulator3d/anhang/, versionen.py --anhang-json; B = A + 1).
   2. Signieren mit der NEU gebauten MoveEye (--make-manifest, Wegwerf-Schlüssel): «sim.win» / «sim.linux» = A (eingefroren),
      «sim.anhang» = B mit Adresse; ohne die geholten Assets bleibt eine gültige Signatur erhalten, eine ungültige nicht.
+     2b: dasselbe für «sim.pi» (Pi-Paket), mit Gegenproben.
   3. Geräte gegen drei Server (1 = Repository, 2 = «Asset-Server» antwortet wie GitHub mit 302, 3 = Ziel der Umleitung):
      M1 ALTE MoveEye (neueste Datei im Repository, die den Anhang noch nicht kennt): holt A aus dem Repository wie immer,
         fragt den Asset-Server nie; in «Neueste Version» steht der Hinweis «bitte zuerst MoveEye aktualisieren».
@@ -183,6 +184,45 @@ def main():
         ah3 = (man3.get("sim") or {}).get("anhang") or {}
         ok("win" not in ah3 and (ah3.get("linux") or {}).get("sig") == sig_vor["linux"] and "not signed before" in out,
            "ohne Datei und ohne gültige Signatur: Windows-Asset wird NICHT signiert (Linux bleibt)")
+        open(os.path.join(R, "versions.json"), "w").write(gut_text)
+
+        # ---- 2b: the Pi package (Release asset, not in git): the signed entry stays when the file is not here (23.12.2026)
+        print("2b Pi-Paket («sim.pi»): signieren mit und ohne lokale Datei")
+        pi_rel, vjp = "simulator3d/MoveEyeSim3D_Pi.zip", os.path.join(R, "simulator3d", "version.json")
+        vj_vor = open(vjp, encoding="utf-8").read()
+        S.schreib(R, pi_rel, b"PK-pi-" + vb.encode())
+        pi_eintrag = {"file": pi_rel, "ver": vb, "size": len(b"PK-pi-" + vb.encode()), "sha256": sha(b"PK-pi-" + vb.encode()),
+                      "url": ECHT_BASIS + "sim-%s/MoveEyeSim3D_Pi.zip" % vb}
+
+        def pi_soll(**anders):
+            json.dump(dict(json.loads(vj_vor), pi=dict(pi_eintrag, **anders)), open(vjp, "w", encoding="utf-8"))
+        pi_soll()
+        man, out = signieren()
+        pi1 = man["sim"].get("pi") or {}
+        ok(pi1.get("sig") and {k: pi1.get(k) for k in pi_eintrag} == pi_eintrag, "mit der Datei: «sim.pi» %s signiert" % vb)
+        pi_text = json.dumps(man)
+        os.remove(os.path.join(R, pi_rel))
+        man, out = signieren()
+        ok(man["sim"].get("pi") == pi1 and "WARNUNG" not in out, "OHNE die Datei (neuer Release-Ordner): der gültige Eintrag bleibt genau gleich")
+        r = U.py(os.path.join(R, neu_py), PRUEFEN, home + "p4", {}, R)
+        ok(r.get("bad") == [] and "pi" in r.get("txt", ""), "Selbsttest-Prüfung der Liste mit «pi» ohne Datei: ok")
+
+        def ohne(was, liste_aendern=None, **anders):
+            m = json.loads(pi_text)
+            if liste_aendern:
+                liste_aendern(m["sim"])
+            json.dump(m, open(os.path.join(R, "versions.json"), "w"))
+            pi_soll(**anders)
+            m, out = signieren()
+            ok("pi" not in m["sim"] and "WARNUNG: «sim.pi»" in out and "pi_asset.py holen" in out and (m["sim"].get("anhang") or {}).get("win"),
+               "Gegenprobe %s: weggelassen und laut gemeldet, der Anhang bleibt" % was)
+        ohne("falsche Signatur", lambda s: s["pi"].update(sig="00" * 64))
+        ohne("Eintrag fehlte schon", lambda s: s.pop("pi"))
+        ohne("andere Nummer in version.json", ver=vc, url=ECHT_BASIS + "sim-%s/MoveEyeSim3D_Pi.zip" % vc)
+        ohne("andere Prüfsumme", sha256="1" * 64)
+        ohne("andere Grösse", size=1)
+        ohne("andere Adresse", url=ECHT_BASIS + "sim-%s/MoveEyeSim3D_Pi.zip" % va)
+        open(vjp, "w", encoding="utf-8").write(vj_vor)
         open(os.path.join(R, "versions.json"), "w").write(gut_text)
 
         # ---- 3: devices against three servers

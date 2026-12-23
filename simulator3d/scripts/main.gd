@@ -3,7 +3,7 @@ extends Node3D
 ## The world, the cameras for MoveEye (head camera on the pan / tilt head, fixed camera, thermal camera),
 ## day and night, weather, lights, visitors, sensors, the window on the PC and the connection (net.gd).
 
-const VERSION := "3.129.0"
+const VERSION := "3.130.0"
 const Versionen = preload("res://scripts/versionen.gd")   # Versionierung 3.0.0: from 3.0.0 VERSION = "X.Y.Z" like MoveEye (see there)
 const Stimme = preload("res://scripts/abenteuer_stimme.gd")   # 3.23: the one switch «Stimme» (an | aus | untertitel)
 const TestrunS := preload("res://scripts/testrun.gd")    # 3D-3.90: plan names and times for the card «Testen»
@@ -178,6 +178,7 @@ var blindmap                           # 3D-3.85: blindmap.gd - blind spots / ni
 var _fa_saved := {}                    # 3D-3.85: makeover 21 - what farecreate changed
 var twin := {}                         # 3D-3.83: makeover 9 - the twin of the real place {name, lat, lon, t}
 var news_seen := ""                   # 3D-3.82: «Neu in dieser Version» - the version whose news was seen
+var news_ticks := ""                  # Sim 3.130.0: rows with a ✓ («3.128.0:figur,…»), empty again when the version is done
 var news_popup := true
 var news_links := "auto"              # «Links zu Neuerungen» (Entwickler): auto = Projektschalter projekt_veroeffentlicht (ui_gemeinsam.json), on | off
 var news                              # news.gd
@@ -370,6 +371,7 @@ var werkstatt = null:                 # werkstatt.gd (real-gehaeuse): Mehr → W
 			werkstatt = load("res://scripts/werkstatt.gd").new()
 			werkstatt.main = self
 			add_child(werkstatt)
+			werkstatt_da = werkstatt
 		return werkstatt
 var roboter = null:                  # roboter_labor.gd (Besitzer 22.11.2026): Mehr → «Roboter» (Roboter-Labor, eigene Welt)
 	get:                              # made at its first use (Mehr → Roboter, /control «roboter»), not at the start
@@ -377,7 +379,11 @@ var roboter = null:                  # roboter_labor.gd (Besitzer 22.11.2026): M
 			roboter = load("res://scripts/roboter_labor.gd").new()
 			roboter.main = self
 			add_child(roboter)
+			roboter_da = roboter
 		return roboter
+var werkstatt_da = null                # dieselben, aber ohne sie beim Nachsehen zu erzeugen (ein_fenster.gd)
+var roboter_da = null
+var ein_fenster = null                 # ein_fenster.gd: immer nur ein grosses Fenster offen
 var head_box: MeshInstance3D          # the dark box of the head (hidden while the real case is shown, gehaeuse.gd)
 var tasten                            # tasten.gd: + / − zoomen, Bild ↑ / ↓ blättern, Pfeile drehen, F1 Tasten-Hilfe (ohne Mausrad)
 var view_zoom := 1.0                  # tasten.gd: + / − in the camera views 1 / 2 (only the picture on the screen)
@@ -765,6 +771,9 @@ func _ready() -> void:
 	waechter = preload("res://scripts/fenster_waechter.gd").new()   # jedes Fenster passt ins Bild und hat ein ✕
 	waechter.main = self
 	add_child(waechter)
+	ein_fenster = preload("res://scripts/ein_fenster.gd").new()   # geht ein grosses Fenster auf, geht das vorherige zu
+	ein_fenster.main = self
+	add_child(ein_fenster)
 	if entdecken != null:
 		entdecken.join_fenster(fenster)              # 3D-4.27: the Blinki hint in the same frame
 	mwpc.changed.connect(_on_mwpc)
@@ -4592,7 +4601,7 @@ func restart_args() -> PackedStringArray:
 	return _mod("start").restart_args()
 
 
-const KEEP := ["servo_typ", "pad_auto", "pad_sens", "pad_inv_y", "pad_swap", "pad_rumble", "colors_on", "seasons_on", "pad_dead", "pad_center", "show_laser", "game_max", "tunnel_host", "tunnel_code", "tunnel_on", "cam_fx", "cam_fy", "calendar_on", "ort_env", "ort_hide", "ort_cars", "ort_forest", "ort_camp", "game_rescue", "game_teamgoal", "game_teams", "world_cloth", "world_smoke", "world_fireflies", "lamp_share", "cloud_shadows", "gusts", "look_at_light", "game_goal", "sound_on", "night_gain", "ir_range", "game_mode", "game_lives", "game_items", "game_cones", "game_noise", "game_stones", "game_powers", "game_spectate", "game_photos", "game_fx_laser", "game_fx_paint", "game_fx_flash", "game_tap", "game_learn_miss", "game_learn_report", "game_learn_paths", "game_blind_bonus", "game_hides", "game_decoy", "game_night", "game_events", "game_checkpoints", "game_tasks", "game_autohandicap", "game_random", "lens_noise", "lens_vignette", "lens_drops", "insects_on", "game_minutes", "game_level", "game_quality", "game_guard", "eco_idle", "autostart_min", "autostart_mwpc", "autostart_lock", "last_scene", "fp_spot", "szene_spot", "bt_spot", "bt_bed", "bt_season", "bt_free", "bt_events", "bt_mount", "bt_bag", "bt_stove", "bt_wall", "bt_orient", "bt_marks", "bt_visited", "auto_update", "dev_updates", "news_seen", "news_popup", "show_zones3d", "show_det3d", "fauna_on", "twin", "ui_simple", "ui_icons", "ui_icons_pick", "ui_stil", "start_groups", "mine_mig", "auto_visitors", "daily_life", "real_weather", "real_time", "night_weather", "surprise_on", "mix", "visit_rate", "max_visitors", "visitor_speed", "flee_light", "flee_sound", "privat_on", "gaeste_auto",
+const KEEP := ["servo_typ", "pad_auto", "pad_sens", "pad_inv_y", "pad_swap", "pad_rumble", "colors_on", "seasons_on", "pad_dead", "pad_center", "show_laser", "game_max", "tunnel_host", "tunnel_code", "tunnel_on", "cam_fx", "cam_fy", "calendar_on", "ort_env", "ort_hide", "ort_cars", "ort_forest", "ort_camp", "game_rescue", "game_teamgoal", "game_teams", "world_cloth", "world_smoke", "world_fireflies", "lamp_share", "cloud_shadows", "gusts", "look_at_light", "game_goal", "sound_on", "night_gain", "ir_range", "game_mode", "game_lives", "game_items", "game_cones", "game_noise", "game_stones", "game_powers", "game_spectate", "game_photos", "game_fx_laser", "game_fx_paint", "game_fx_flash", "game_tap", "game_learn_miss", "game_learn_report", "game_learn_paths", "game_blind_bonus", "game_hides", "game_decoy", "game_night", "game_events", "game_checkpoints", "game_tasks", "game_autohandicap", "game_random", "lens_noise", "lens_vignette", "lens_drops", "insects_on", "game_minutes", "game_level", "game_quality", "game_guard", "eco_idle", "autostart_min", "autostart_mwpc", "autostart_lock", "last_scene", "fp_spot", "szene_spot", "bt_spot", "bt_bed", "bt_season", "bt_free", "bt_events", "bt_mount", "bt_bag", "bt_stove", "bt_wall", "bt_orient", "bt_marks", "bt_visited", "auto_update", "dev_updates", "news_seen", "news_ticks", "news_popup", "show_zones3d", "show_det3d", "fauna_on", "twin", "ui_simple", "ui_icons", "ui_icons_pick", "ui_stil", "start_groups", "mine_mig", "auto_visitors", "daily_life", "real_weather", "real_time", "night_weather", "surprise_on", "mix", "visit_rate", "max_visitors", "visitor_speed", "flee_light", "flee_sound", "privat_on", "gaeste_auto",
 		"avoid_on", "grafik_mode", "cam_wippen", "foto_tex", "reduce_motion", "tour_auto", "blinki_on", "quality", "view_scale", "win_fps", "auto_perf", "meadow_on", "season", "mover_on", "mover_max", "fahrwerk", "mover_last", "mover_motor", "ex_speed", "ex_ptempo", "ex_schnell", "ex_figur", "ex_maggie", "ex_blinki", "ex_mw_sieht", "ex_auge", "ex_rucksack", "ex_kraft_echt", "ex_ort", "ex_startpunkte", "legende_an", "legende_ort", "mast_h", "patrol_judge", "map_on", "map_size", "map_span", "live_on", "live_cam", "live_size", "ort_lat", "ort_lon", "ort_name", "weather", "wind", "ambient", "moon", "moon_auto", "cam1_yaw", "stream_last", "game_bots", "game_tutorial", "game_daily", "game_ghost", "game_heart", "game_botguard", "kids_on", "kids_ask", "kids_thief", "kids_scary", "kids_laser", "kids_sound", "kids_stars", "dev_area", "news_links"]
 var _settings_dirty := false
 
@@ -4734,7 +4743,7 @@ var patrol_judge := "mw"              # game «Patrouille»: mw = the real detec
 var pad_dead := 0.12                  # 3D-3.96: dead zone of the controller sticks (stick drift; 3D-3.97: round, per stick)
 var pad_auto := true                  # 3D-3.97: learn the rest position by itself while a stick rests
 var pad_sens := 1.0                   # 3D-4.13: sensitivity of the head / view stick (padmap.gd)
-var pad_inv_y := false                # 3D-4.13: invert Y of the head / view stick
+var pad_inv_y := false                # 3D-4.13 «Y umkehren»: an = Stick hoch, Blick runter, in jedem Spiel gleich (padmap.blick_y); ab Werk aus (Besitzer 23.12.2026)
 var legende_an := true                # 29.11.2026: Controller-Legende zeigen (legende.gd; aus = nirgends)
 var legende_ort := {}                 # 29.11.2026: Ort / ausgeblendet pro Modus, z. B. {"padhud:kapitel": {x, y, aus}} (legende.gd)
 var pad_swap := false                 # 3D-4.13: swap the sticks (left = rover / walk, right = head / look)

@@ -1249,7 +1249,7 @@ Updates.
 - Themen (CI): pidienst, programm, update
 - Tests: `werkzeuge/demo_start_test.py`
 
-### `390_protokoll_bedienermodus.py` · 1560 Zeilen
+### `390_protokoll_bedienermodus.py` · 1571 Zeilen
 Protokoll, Bedienermodus, Pause, Update-Wächter.
 - Einstieg (Kopf): update_check(), update_install(), update_restart(), start_guard(), self_test(), make_manifest(), UpdateWatcher
 - Entscheide (Kopf): Veröffentlichtes nie neu bauen (Besitzer 07.12.2026); Update-Grösse bis 32 MiB ab 3.0.0 (UPD_MAX_BYTES)
@@ -5253,6 +5253,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `durchklicken.py` – Rundgang: das gemeinsame Prüf-Skript vor «fertig» (Besitzer 13.12.2026, CLAUDE.md Regel 12).
 - `durchklicken_laenge_test.py` – Test der Längen-Grenze im Rundgang (werkzeuge/durchklicken.py, Prüfung (g); Besitzer 15.12.2026 09:49 / 09:51).
 - `ei_test.gd` – Test des Bergtal-Geheimnisses (simulator3d/scripts/bergtal_ei.gd) ohne Bild – der ganze Ablauf über die Steuer-API.
+- `ein_fenster_test.gd` – Test «ein Fenster aufs Mal und Y umkehren» (Besitzer 23.12.2026), ohne Bild, echter Simulator:
 - `einrichten.sh` – MoveEye auf einem frischen Raspberry Pi einrichten (Raspberry Pi OS Bookworm, Pi 5) - 2.98.18.
 - `einsendung_holen.py` – Ergebnis einer früheren Einsendung in die Arbeitskopie holen (für Ketten von Pi-Aufträgen).
 - `einst_karten_test.py` – Test MoveEye 4.97.1: Einstellungen als Gruppen-Karten, Gästeseite /info wieder offen (Teil 639wl + 639zzzg, Besitzer 15.12.2026).
@@ -5430,6 +5431,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `netzkamera_loeschen_test.py` – Test «Netzwerk-Kamera löschen = überall weg» (Teil 639zzzzzzzzzzzzzn, Besitzer 20.12.2026).
 - `neu_fenster_test.py` – Test Fenster «Neu in dieser Version» im Browser und im Pi-Fenster (Teile 137, 530, 550, 570; Besitzer 23.12.2026 15:24, Codewort).
 - `neu_in_test.py` – Test «Neu in …» nach einem Update (Teil 137 + 584, MoveEye 4.97.1, Besitzer 15.12.2026 19:04, Codewort).
+- `neu_sim_test.gd` – Test Fenster «Neu in dieser Version» im Simulator (news.gd, Sim 3.130.0; Besitzer 23.12.2026 15:24, Codewort; MoveEye: neu_fenster_test.py).
 - `novnc_bauen.py` – noVNC für die Seite «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb) – holen, prüfen, zu EINEM Skript bündeln.
 - `ntfy_themen_test.py` – Test ntfy-Themen (MoveEye Teil 635d, 060, 571a, 531a): Pushes nach Themen Alarm / Info / Gerät / Claude.
 - `nur_v6_test.py` – Schutz «nur noch Gehäuse v6» (Besitzer 08./09.12.2026, ohne Browser): in den SICHTBAREN Texten der Werkstatt für v6 steht kein
@@ -5721,6 +5723,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `devzugang.gd` – Schneller Zugang zum Entwickler-Fenster (Besitzer 1.11.2026, Wahl 2 und 4; Gegenstück zu MoveEye Teil 639s):
 - `diagnose.gd` – 3D-4.2x «Mehr» → Selbstdiagnose (Wunsch des Besitzers 30.10.2026), wie «Selbstdiagnose» von MoveEye (120 health_check, 530):
 - `draco.gd` – Draco decoder in GDScript (from 3.65.0): unpacks the meshes of glTF with KHR_draco_mesh_compression, which Godot 4.3 cannot read.
+- `ein_fenster.gd` – Ein Fenster aufs Mal (Besitzer 23.12.2026: «dass immer nur ein Fenster offen ist»): geht ein grosses Fenster auf, geht das
 - `einbruch.gd` – Einbruch-Abläufe (Paket «real-einbruch», 31.10.2026): echte Diebstahl- und Einbruch-Muster auf dem Campingplatz als
 - `entdecken.gd` – «Entdecken belohnen» (Erlebniswelt Punkt 20–23, Besitzer 31.10.2026, Stil «dezent»): ein System für ALLE Szenen.
 - `erkunden_begleiter.gd` – «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026): Begleiter und «MoveEye sieht dich». Ein Kind von
@@ -5903,7 +5906,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `nachtlauf.gd` – Nacht-Testlauf (Paket «Nacht-Testlauf», Besitzer 31.10.2026): MoveEye (Seite «Sim», nur der Besitzer) startet eine ganze
 - `net.gd` – The connection to MoveEye: a small HTTP server with the same protocol as motionwatch_sim_interface.py
 - `neu_data.gd` – generated from «Lies mich.txt» by neugen.py - the NEU IN blocks for the popup «Neu in dieser Version» (news.gd)
-- `news.gd` – 3D-3.82 (Wunsch des Besitzers, während dem grossen Makeover): nach jedem Update erscheint einmal eine kurze Info «Neu in dieser
+- `news.gd` – «Neu in dieser Version» (3D-3.82; neu gebaut für Sim 3.130.0, Besitzer 23.12.2026 15:24, gleich wie MoveEye 5.27.0 Teil 137):
 - `objects.gd` – 3D-3.86: alle Dinge, die die KI von MoveEye kennt (die 80 COCO-Klassen), als Gegenstände für das Inventar - einfach aus
 - `objekte_neu.gd` – 3D-4.x «Gegenstände» (Wunsch des Besitzers, 30.10.2026): mehr Dinge für den Katalog - Obst & Essen, Wertsachen zum Stehlen,
 - `objekte_plus.gd` – 3D-4.x «Gegenstände» (Wunsch des Besitzers, 30.10.2026): was die neuen Dinge des Katalogs (objekte_neu.gd) können.

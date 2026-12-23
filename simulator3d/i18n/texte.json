@@ -40032,6 +40032,12 @@
   "it": "Dopo un aggiornamento mostrare brevemente cosa c’è di nuovo (e cosa arriva dopo)",
   "rm": "Suenter in update mussar curt, tge ch’è nov (e tge che vegn sco proxim)"
  },
+ "Nach einem Update zeigen, was neu ist": {
+  "en": "After an update, show what is new",
+  "fr": "Après une mise à jour, montrer ce qui est nouveau",
+  "it": "Dopo un aggiornamento mostrare cosa c’è di nuovo",
+  "rm": "Suenter in update mussar tge ch’è nov"
+ },
  "Nach einer Dreiviertelstunde ist es vorbei.": {
   "en": "After three quarters of an hour it is over.",
   "fr": "Après trois quarts d'heure, c'est fini.",
@@ -59457,6 +59463,12 @@
   "fr": "Y (manette) · la tête garde personnes, animaux et objets en mouvement au centre de l’image",
   "it": "Y (controller) · la testa tiene persone, animali e oggetti in movimento al centro dell’immagine",
   "rm": "Y (controller) · il chau tegna persunas, animals e chaussas che sa movan en il center dal maletg"
+ },
+ "Y umkehren (Stick hoch = Blick runter)": {
+  "en": "Invert Y (stick up = view down)",
+  "fr": "Inverser Y (stick en haut = vue en bas)",
+  "it": "Invertire Y (stick su = vista giù)",
+  "rm": "Invertir Y (stick si = vista giu)"
  },
  "Y umkehren (Stick hoch = Kopf / Blick runter)": {
   "en": "Invert Y (stick up = head / view down)",

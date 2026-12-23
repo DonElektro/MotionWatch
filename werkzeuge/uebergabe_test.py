@@ -381,6 +381,7 @@ def p12(tmp):
     for n in ("update_uebergang_test.py", "versionen.py", "geheimnis_scan.py"):       # stand-ins: green
         schreiben(os.path.join(rep, "werkzeuge", n), "import sys\nsys.exit(0)\n")
     git(rep, "add", "-A"); git(rep, "commit", "-q", "-m", "x")
+    git(rep, "update-ref", "refs/remotes/origin/main", "HEAD")
     wz = [sys.executable, "-I", os.path.join(rep, "werkzeuge", "release_pruefen.py"), "--ohne-ci"]
     schwach = []
     if run(wz, cwd=rep, ok=False).returncode != 0:
@@ -395,6 +396,63 @@ def p12(tmp):
     if run(wz, cwd=rep, ok=False).returncode == 0:
         schwach.append("versionen.py --pruefen rot, Tor grün")
     return (True, "; ".join(schwach)) if schwach else (False, "halber Stand und rote Prüfung halten an, sauber = grün")
+
+
+@fall("P13", "release_pruefen.py: ein signierter Simulator-Eintrag von origin/main (win, linux, pi, anhang) fehlt im neuen Stand – rot")
+def p13(tmp):
+    rep = os.path.join(tmp, "rep")
+    os.makedirs(os.path.join(rep, "werkzeuge"))
+    git(tmp, "init", "-q", rep)
+    shutil.copy(os.path.join(HIER, "release_pruefen.py"), os.path.join(rep, "werkzeuge", "release_pruefen.py"))
+    for n in ("update_uebergang_test.py", "versionen.py", "geheimnis_scan.py"):       # stand-ins: green
+        schreiben(os.path.join(rep, "werkzeuge", n), "import sys\nsys.exit(0)\n")
+    e = lambda v: {"ver": v, "sig": "ab" * 64}
+    voll = lambda v: {"ver": "1.0.0", "win": e("1.0.0"), "linux": e("1.0.0"), "pi": e(v), "anhang": {k: e(v) for k in ("win", "linux", "web", "roboter", "grossvater")}}
+
+    def stand(sim):
+        schreiben(os.path.join(rep, "versions.json"), json.dumps({"versions": [], "sim": sim}))
+        git(rep, "add", "-A"); git(rep, "commit", "-q", "--allow-empty", "-m", "s")
+
+    def tor(**env):
+        return run([sys.executable, "-I", os.path.join(rep, "werkzeuge", "release_pruefen.py"), "--ohne-ci"], cwd=rep, ok=False, env=dict(os.environ, **env))
+    schwach = []
+    aus = io.StringIO()
+    with contextlib.redirect_stdout(aus):
+        bauen_modul().signier_ausgabe("WARNUNG: «sim.pi» fehlt\nNote: x left out\nZeile\nfertig\n")
+    if "«sim.pi» fehlt" not in aus.getvalue() or "Note: x" not in aus.getvalue() or "Zeile" in aus.getvalue() or not aus.getvalue().endswith("fertig\n"):
+        schwach.append("bauen.py verschluckt Hinweise beim Signieren")
+    stand(voll("1.1.0"))
+    if tor().returncode == 0:
+        schwach.append("origin/main unbekannt, Tor grün")
+    git(rep, "update-ref", "refs/remotes/origin/main", "HEAD")
+    if tor().returncode != 0:
+        schwach.append("gleicher Stand rot")
+    stand(voll("1.2.0"))
+    if tor().returncode != 0:
+        schwach.append("neue Nummer, alles da: rot")
+    for k in ("win", "linux", "pi", "anhang.win", "anhang.linux", "anhang.web", "anhang.roboter", "anhang.grossvater"):
+        for wie in ("weg", "ohne Signatur"):
+            s = voll("1.2.0")
+            ort = s["anhang"] if k.startswith("anhang.") else s
+            if wie == "weg":
+                del ort[k.split(".")[-1]]
+            else:
+                del ort[k.split(".")[-1]]["sig"]
+            stand(s)
+            r = tor()
+            if r.returncode == 0 or "sim." + k not in r.stdout:
+                schwach.append("%s %s: Exit %d" % (k, wie, r.returncode))
+    s = voll("1.2.0"); del s["anhang"]
+    stand(s)
+    if tor().returncode == 0:
+        schwach.append("ganzer Anhang weg, Tor grün")
+    if tor(MW_SIM_IM_REPO="1").returncode != 0:
+        schwach.append("«Zurück ins Repository» (MW_SIM_IM_REPO=1) rot")
+    del s["pi"]
+    stand(s)
+    if tor(MW_SIM_IM_REPO="1").returncode == 0:
+        schwach.append("MW_SIM_IM_REPO=1 lässt auch «pi» weg")
+    return (True, "; ".join(schwach)) if schwach else (False, "jeder der 8 Einträge: fehlt / ohne Signatur = rot, neue Nummer = grün")
 
 
 # ------------------------------------------------------------------ Helfer -> Koordinator (Bau)

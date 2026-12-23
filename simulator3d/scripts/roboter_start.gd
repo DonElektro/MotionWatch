@@ -36,8 +36,8 @@ static func autostart_pruefen(m, args = null) -> void:
 	if v == "":
 		return
 	await m.get_tree().create_timer(AUTOSTART_SEK).timeout
-	if m.get("news") != null and m.news.has_method("close") and m.news.visible:
-		m.news.close(false)                             # (like «OK» on the card)
+	if m.get("news") != null and m.news.has_method("weichen"):
+		m.news.weichen()                                # (comes back on the start view)
 	oeffnen(m, v)
 
 
