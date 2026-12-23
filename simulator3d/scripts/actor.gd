@@ -376,6 +376,12 @@ func _build_person() -> void:
 			jacket = Figur.LOOK_COLS[lc]
 		tall = float(Figur.LOOK_SIZE.get(str(look.get("size", "")), 1.0))
 		wide = float(Figur.LOOK_BUILD.get(str(look.get("build", "")), 1.0))
+	var ro: Dictionary = look.get("rolle", {}) if controlled else {}
+	if not ro.is_empty():                                                  # «Die Karte des Grossvaters»: who the hero is (kit_figur.gd LOOKS)
+		sex = str(ro["sex"])
+		hair = Color.html(str(ro["haarfarbe"]))
+		skin = Color.html(str(ro["haut"]))
+		stil = {"bau": str(ro["bau"])}
 	var fd: Dictionary = look.get("figur", {}) if controlled else {}
 	if not fd.is_empty():                                                  # «Frei erkunden» Etappe 2: the own figure (erkunden_figur.gd)
 		var EF = preload("res://scripts/erkunden_figur.gd")
@@ -442,6 +448,8 @@ func _build_person() -> void:
 	if controlled and not look.is_empty():                                  # a player chose
 		hooded = look.get("hat", "") == "hood"
 		style = 3 if look.get("hat", "") == "cap" else 0
+	if not ro.is_empty() and style < 3 and str(ro["haar"]) == "lang":       # the hero of the story: long hair (shapes)
+		style = 1
 	if not fd.is_empty():                                                  # the own figure: hair style and head
 		style = {"kurz": 0, "kurz2": 0, "lang": 1, "dutt": 2}.get(str(fd["haar"]), 0)
 		style = {"muetze": 3, "hut": 4, "cap": 5}.get(str(fd["hut"]), style)
@@ -641,6 +649,8 @@ func _shape_body(jacket: Color, shirt: Color, trousers: Color, skin: Color, hair
 	_part(head, _caps(0.0075, 0.05), Vector3(0, 0.113, -0.104), lip_c, 34.0, Vector3(0, 0, PI / 2))        # upper lip
 	_part(head, _caps(0.0085, 0.044), Vector3(0, 0.1, -0.101), lip_c, 34.0, Vector3(0, 0, PI / 2))         # lower lip
 	var iris: Color = [Color(0.3, 0.2, 0.1), Color(0.25, 0.4, 0.6), Color(0.3, 0.42, 0.28), Color(0.4, 0.28, 0.15)][randi() % 4]
+	if controlled and look.has("rolle"):                                    # the hero of the story: the same eyes every time
+		iris = Color(0.3, 0.2, 0.1)
 	for s3 in [-1, 1]:
 		_part(head, _sph(0.018), Vector3(0.04 * s3, 0.178, -0.094), Color(0.92, 0.9, 0.87), 35.0, Vector3.ZERO, Vector3(1.0, 1.0, 0.8))   # eye white
 		_part(head, _sph(0.0095), Vector3(0.04 * s3, 0.178, -0.1035), iris, 35.0, Vector3.ZERO, Vector3(1.0, 1.0, 0.5))   # iris
@@ -730,6 +740,15 @@ func _figure_body(jacket: Color, shirt: Color, trousers: Color, skin: Color, hai
 		p["haar"] = str(fd2["haar"])
 		p["sh"] = 1.0
 		p["hp"] = 1.0
+	var ro2: Dictionary = look.get("rolle", {}) if controlled else {}
+	if not ro2.is_empty():                                                # the hero of the story: hair and build never by chance
+		p["haar"] = str(ro2["haar"])
+		p["fest"] = true                                                  # (figur_paket.gd: sex and hair from p)
+		p["sh"] = 1.0
+		p["hp"] = 1.0
+		p["lt"] = 1.0
+		p["bl"] = 0.0
+		p["ch"] = 0.0
 	var nl2: Dictionary = npc_look if not controlled and not preview else {}
 	if nl2.has("haar"):                                                   # a story figure: its hair style (figur_mensch.gd)
 		p["haar"] = str(nl2["haar"])

@@ -5121,6 +5121,10 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `boden_halme.py` – Grafik Schritt 4 «Streuobjekte», Nahfeld: die Halm-Textur der Grasbüschel (simulator3d/texturen/boden_halme.png).
 - `boden_streu_test.gd` – Test Grafik Schritt 3 «Boden» + Schritt 4 «Streuobjekte» im Bergtal (Besitzer 21.12.2026), ohne Bild:
 - `boden_texturen.py` – Boden-Texturen (Grafik Schritt 3, 21.12.2026): CC0-Materialien von ambientCG klein machen für simulator3d/texturen/.
+- `camping_bilder.gd` – Bilder und Messung der Szene «Camping-Platz» (Grafik), ohne Fenster unter Xvfb:
+- `camping_schoen_test.gd` – Test Grafik «Campingplatz» (Besitzer 22.12.2026), ohne Bild:
+- `camping_schoen_welten_test.gd` – Test Grafik «Campingplatz» Paket 2 (Freigabe 22.12.2026), ohne Bild: Wohnwagen, Velo, Fahne, Wäscheleine in allen Szenen und die
+- `camping_welten_bilder.gd` – Vorher/Nachher-Bilder Grafik «Campingplatz» Paket 2 (Wohnwagen, Velo, Fahne, Wäsche in anderen Szenen, Nachbarn), unter Xvfb:
 - `ci_auswahl.py` – CI-Auswahl: welche Teile des CI für einen Stand laufen müssen - und der Torwächter am Schluss.
 - `ci_chromium.sh` – CI (Jobs «MoveEye · Web · <Gruppe>», .github/workflows/ci.yml): Chromium für Playwright und seine Systempakete - ohne dass
 - `ci_godot.py` – CI: die Godot-Tests eines Pakets (Job «Simulator · <Paket>» in .github/workflows/ci.yml), wie bisher die Schleife in ci.yml.
@@ -5272,6 +5276,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_kette_test.gd` – «Die Karte des Grossvaters»: Kapitel um Kapitel (22.11.2026), mit der echten Welt, ohne Bild:
 - `kit_maggie_frei_test.gd` – Test «Kapitel: jederzeit Maggie steuern» (Besitzer 29.11.2026, 11:51), Kapitel 2, echte Welt, ohne Bild:
 - `kit_punkt_test.gd` – Leuchtender Punkt und «Zum nächsten Abschnitt springen» in allen Schritten der 6 Kapitel («Die Karte des Grossvaters»,
+- `kit_rollen_test.gd` – Test «Die eigene Spielfigur passt zur Rolle» (Besitzer 22.12.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `kit_sicht_test.gd` – Sichtmodus im Spiel «Die Karte des Grossvaters» (30.11.2026, Besitzer: «ab dem Spalt in der Kammer bleibt alles grün»):
 - `kit_spielpruefung_k6_test.gd` – Funde der Spielprüfung vom 22.12.2026, Kapitel 6 «Das versteckte Tal» – der leuchtende Punkt führt den Weg entlang:
 - `kit_spielpruefung_test.gd` – Funde der Spielprüfung vom 22.12.2026 («Die Karte des Grossvaters», Kapitel 1, 2, 3 und 5) – je Fund eine Prüfung, die vorher
@@ -5583,6 +5588,8 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `boden_nah.gd` – Grafik Schritt 4 «Streuobjekte», Nahfeld im Bergtal (auch Grossvater und «Verschollen im Bergtal»): Grasbüschel und
 - `boden_streu.gd` – Grafik Schritt 4 «Streuobjekte» (Besitzer 21.12.2026: Felsbrocken, Geröll, Totholz, Blumen) für das Bergtal (auch Grossvater
 - `camphys.gd` – «Kamera-Physik» (Zweig real-kamera, 31.10.2026): the cameras like the real Raspberry Pi Camera Module 3 NoIR (Sony IMX708,
+- `camping_schoen.gd` – Grafik «Campingplatz» (Besitzer 22.12.2026, Codewort 16:08): neues Aussehen für Wohnwagen, Firstzelt, Velo, Tisch, Kühlboxen,
+- `camping_umgebung.gd` – Grafik «Campingplatz» (Besitzer 22.12.2026): Boden, kurzes Gras, Steine und Berge der Szene «Camping-Platz». Bewusst eigene
 - `colors.gd` – 3D-3.97 (wish of the owner: «mit Farben könnte man noch viel machen»): the colours and surfaces of the world like in a real
 - `dataset.gd` – Trainingsbilder (3D-3.44): the simulator makes pictures of the head camera with a person or an animal in it - by day, at
 - `device.gd` – A second MoveEye device in the same world (3D-3.27): its own pole with a pan/tilt head camera and a fixed camera,
@@ -5821,6 +5828,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `ruhebild.gd` – Ruhebild (MoveEye 639y): a calm background - dark gradient, two mountain ridges, a few faint stars - for the update window
 - `scenes.gd` – The scenes of the 3D simulator (from 3D-1.5): camping place, forest, car park, garden with house, a funny place and
 - `schnittstelle.gd` – Schnittstelle zu MoveEye (Aufräumen 2, Besitzer 30.10.2026): eine Feldliste für beide Seiten (res://schnittstelle.json).
+- `schoen_netz.gd` – Grafik «Campingplatz» (Besitzer 22.12.2026): Baukasten für Dinge aus EINEM Netz (scripts/camping_schoen.gd). Alle Teile eines
 - `servo.gd` – «Servo-Mechanik» (Zweig real-servo, 31.10.2026): die beiden Kopf-Servos (Schwenken / Neigen) wie zwei echte MG90S - Teil
 - `servo_typ.gd` – Servo-Typ pro Achse (Sim 3.101.0, wie MoveEye 4.89.0 Teil 639zzzzzzzzzzv; Regel 10 «gleiche Menüs in MoveEye und Simulator»).
 - `sicherung.gd` – Paket «Sicherung im Simulator» (Besitzer 01.11.2026): System → Sicherung, bedient wie die Sicherung von MoveEye

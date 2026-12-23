@@ -494,6 +494,9 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.124.0
+3.124.0: Der Campingplatz sieht deutlich echter aus: neuer Wohnwagen, Firstzelt, Velo, Tisch mit Kühlboxen, Grill, Fahne mit Schweizerkreuz und Wäscheleine, dazu neuer Boden, kurzes Gras und Berge am Horizont. Wohnwagen, Velo, Fahne und Wäscheleine sehen auch in allen anderen Szenen so aus, ebenso die Wohnwagen der Nachbarn. Lage und Grösse bleiben gleich, nur das Velo auf dem Campingplatz steht neu neben dem Zelt statt halb darin. In der Karte des Grossvaters sieht deine eigene Spielfigur jetzt je Rolle immer gleich aus (Haare, Haut, Augen, Körperbau). So testest du: Szene «Campingplatz» laden → System › Grafik › Qualität «mittel» → um Wohnwagen und Zelt herumgehen → Wärmebild einschalten: Mensch und Tier sind so gut zu sehen wie vorher.
+
 NEU IN 3.123.0
 3.123.0: Geschichten: Die Kamera folgt der Figur ruhiger (kein Springen an der Tür, kein Flackern an Wänden, mehr Abstand in engen Räumen) und bleibt in Kapitel 6 hinter Maggie. Der leuchtende Punkt liegt auf der richtigen Höhe, das Pausenmenü führt aus einem Abschnitt weiter, wenn man festhängt, und die Kapitelwahl passt auch auf das Handy hochkant · Karte «Verbindung»: zeigt, ob MoveEye diesen Simulator benutzt oder ob er wartet (mit MoveEye ab 5.22.0). So testest du: Geschichten → «Die Karte des Grossvaters» → Kapitel 1: durch die Hüttentür gehen, die Kamera bleibt ruhig → Kapitel 6: Maggie steuern, die Kamera bleibt hinter ihr → Karte «Verbindung» öffnen.
 
