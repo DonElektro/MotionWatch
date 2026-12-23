@@ -1,6 +1,7 @@
-STATUS: WARTET AUF ELEKTRO
+STATUS: BEREIT ZUR ÜBERNAHME
 
-Stand 23.12.2026, 12:10. Alles gebaut, es fehlt nur sein Blick auf Bergtal und 3D (Bilder im Karten-Chat). Danach «BEREIT ZUR ÜBERNAHME».
+Stand 23.12.2026, 12:20. Commit mit dem ganzen Code: 3482cb2 (danach nur noch diese Datei).
+Bergtal und 3D: vom Besitzer am Bild freigegeben, 12:20 («Ja» im Karten-Chat).
 
 **Freigabe des Besitzers (Codewort 11:29, zu den Bildern von 11:27):** die ursprünglichen 7 Farben der Skizze, hell und dunkel gleich; die Skala passt sich
 dem sichtbaren Gelände an, mit glatten Zahlen (ersetzt «feste Skala» vom Morgen); Linien im hellen Aussehen etwas dicker; danach Bergtal, 3D, Vollbild,
