@@ -640,7 +640,7 @@ func _szenen() -> void:
 	c({"do": "frei", "on": false})
 	c({"do": "stop"})
 	await _frames(30)
-	c({"do": "start", "kapitel": 7, "rolle": "sohn", "name": "Nina", "touch": false, "kette": false})
+	c({"do": "start", "kapitel": 7, "rolle": "sohn", "name": "Nina", "touch": false, "kette": false, "speichern": false})
 	await _bis(func(): return m.kit != null and m.kit.running and m.kit.phase in ["spiel", "film"], 6000)
 	k = m.kit
 	var n := 0

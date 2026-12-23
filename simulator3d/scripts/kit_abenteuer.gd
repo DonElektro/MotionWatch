@@ -227,6 +227,7 @@ func start(o := {}) -> void:
 	if int(o.get("kapitel", 2)) in KAPITEL_PROBE:
 		kapitel = int(o["kapitel"])
 	daten = load("res://scripts/kit_k%d_daten.gd" % kapitel)
+	szene_i = 0                                              # (the scene of the chapter before: a shorter one - 20 → 8, Kapitel 6 → 7 - does not have it)
 	if not o.has("name") and not bool(o.get("figur_test", false)):
 		var w: Dictionary = await _start_karte(str(o.get("rolle", "tochter")), "Nina")   # the owner: «Nina» as the default name
 		if w.is_empty():
