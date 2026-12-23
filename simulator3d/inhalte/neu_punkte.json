@@ -1,6 +1,108 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 und 3.132.0: zum Korrekturlesen.",
  "sim": {
+  "3.132.0": {
+   "punkte": [
+    {
+     "id": "vierbeiner_pro",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open",
+       "variante": "kp"
+      }
+     },
+     "name": {
+      "de": "Neuer Roboter «Vierbeiner Pro»",
+      "en": "New robot «Quadruped Pro»",
+      "fr": "Nouveau robot «Quadrupède Pro»",
+      "it": "Nuovo robot «Quadrupede Pro»",
+      "rm": "Nov robot «Quadruped Pro»"
+     },
+     "text": {
+      "de": "Läuft im Schritt, im Trab oder krabbelnd, geht auch nach einem Sturz weiter und trägt eine Kamera am beweglichen Arm.",
+      "en": "Walks, trots or crawls, keeps going after a fall and carries a camera on a movable arm.",
+      "fr": "Il marche au pas, trotte ou rampe, repart après une chute et porte une caméra sur un bras mobile.",
+      "it": "Va al passo, al trotto o striscia, riparte dopo una caduta e porta una telecamera su un braccio mobile.",
+      "rm": "El va a pass, trotta u ruschna, va vinavant suenter ina crudada e porta ina camera vid in bratsch movibel."
+     },
+     "link": {
+      "de": "Zum Roboter-Labor ›",
+      "en": "To the robot lab ›",
+      "fr": "Vers le labo du robot ›",
+      "it": "Al laboratorio robot ›",
+      "rm": "Tar il labor dal robot ›"
+     }
+    },
+    {
+     "id": "planer",
+     "ziel": {
+      "sim_aktion": {
+       "action": "planner",
+       "op": "open"
+      }
+     },
+     "name": {
+      "de": "Aufstell-Planer rechnet richtig",
+      "en": "Placement planner calculates correctly",
+      "fr": "Le planificateur d’emplacement calcule juste",
+      "it": "Il pianificatore di posizione calcola giusto",
+      "rm": "Il planisader da posiziun quinta endretg"
+     },
+     "text": {
+      "de": "Die Sicht des Weitwinkels wandert mit, wenn du einen neuen Platz ausprobierst.",
+      "en": "The wide-angle view moves along when you try a new spot.",
+      "fr": "La vue du grand-angle suit quand tu essaies un nouvel endroit.",
+      "it": "La vista del grandangolo si sposta quando provi un nuovo posto.",
+      "rm": "La vista dal grondangular va cun, sche ti emprovas in nov lieu."
+     },
+     "link": {
+      "de": "Zum Aufstell-Planer ›",
+      "en": "To the placement planner ›",
+      "fr": "Vers le planificateur ›",
+      "it": "Al pianificatore ›",
+      "rm": "Tar il planisader ›"
+     }
+    },
+    {
+     "id": "daemmerung",
+     "ziel": {
+      "sim_aktion": {
+       "action": "pruefstand",
+       "do": "open"
+      }
+     },
+     "name": {
+      "de": "Dämmerung im Prüfstand",
+      "en": "Dusk on the test bench",
+      "fr": "Crépuscule au banc d’essai",
+      "it": "Crepuscolo al banco di prova",
+      "rm": "Crepuscul al banc da prova"
+     },
+     "text": {
+      "de": "Die vier Dämmerungs-Phasen beginnen jetzt zu jeder Jahreszeit in der Dämmerung. Alte Werte dieser vier Phasen sind nicht vergleichbar.",
+      "en": "The four dusk phases now start at dusk in every season. Old values of these four phases are not comparable.",
+      "fr": "Les quatre phases de crépuscule commencent maintenant au crépuscule en toute saison. Les anciennes valeurs de ces quatre phases ne sont pas comparables.",
+      "it": "Le quattro fasi di crepuscolo iniziano ora al crepuscolo in ogni stagione. I vecchi valori di queste quattro fasi non sono confrontabili.",
+      "rm": "Las quatter fasas da crepuscul cumenzan ussa en mintga stagiun durant il crepuscul. Las valurs veglias da questas quatter fasas n’èn betg cumparegliablas."
+     },
+     "link": {
+      "de": "Zum Prüfstand ›",
+      "en": "To the test bench ›",
+      "fr": "Vers le banc d’essai ›",
+      "it": "Al banco di prova ›",
+      "rm": "Tar il banc da prova ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Der Trailer nennt jetzt die richtige Zahl der Kapitel.",
+    "en": "The trailer now gives the correct number of chapters.",
+    "fr": "La bande-annonce indique maintenant le bon nombre de chapitres.",
+    "it": "Il trailer indica ora il numero giusto di capitoli.",
+    "rm": "Il trailer numna ussa il dretg dumber da chapitels."
+   }
+  },
   "3.131.0": {
    "punkte": [
     {

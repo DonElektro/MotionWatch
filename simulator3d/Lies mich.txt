@@ -494,6 +494,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
 
+NEU IN 3.132.0
+3.132.0: Roboter-Labor, neues Modell «Vierbeiner Pro»: Er läuft im Schritt, im Trab oder krabbelnd, geht seitwärts und dreht an Ort, dreht sich auf Wunsch um und läuft auch nach einem Sturz weiter. Die Kamera sitzt an einem beweglichen Arm: normal, hoch hinaus oder unter den Körper. Der bisherige Vierbeiner bleibt, wie er ist · Aufstell-Planer: Die Sicht des Weitwinkels wandert jetzt mit, wenn du einen neuen Platz ausprobierst · Prüfstand: Die vier Dämmerungs-Phasen (Tarnen, Velodieb, Lockmittel, Abblendlicht) beginnen zu jeder Jahreszeit in der Dämmerung; ihre alten Werte sind damit nicht vergleichbar, alle anderen Phasen bleiben gleich · Der Trailer nennt die richtige Zahl der Kapitel.
+So testest du: Roboter-Labor → Modell «Vierbeiner Pro» → mit W laufen, mit C den Kamera-Arm umstellen, mit U umdrehen → Aufstell-Planer öffnen und den Punkt von MoveEye auf der Karte verschieben: Die blaue Fläche wandert mit → «Spielen», Grossvater, «Trailer ansehen»: Es heisst «Sieben Kapitel».
+
 NEU IN 3.131.0
 3.131.0: Pausenmenüs überall gleich: gleiche Reihenfolge in jedem Spiel, «Steuerung» zeigt nur die Tasten deines Geräts, und alles lässt sich mit dem Controller bedienen · Spiel-Assistent auf dem Handy: eine Spalte, gut lesbar · Fenster schliessen: ✕, Esc oder B am Controller schliessen jedes grosse Fenster · Die Karte des Grossvaters: «Neu beginnen» startet Kapitel 1, der frühere Ablauf heisst «Freie Tour». In der Pause warten Countdown und Rätsel, offene Karten kommen danach wieder · Hospiz: Start am Controller ist die Pause.
 So testest du: Ein Kapitel starten und Pause drücken: gleiche Reihenfolge wie bei Maggie und im Hospiz → am Kapitel-Ende Pause drücken: Der Countdown bleibt stehen → «Spielen» öffnen, Esc oder B drücken: zu → auf dem Handy den Spiel-Assistenten öffnen: eine Spalte, gut lesbar.
