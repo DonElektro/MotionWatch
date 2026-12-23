@@ -11,16 +11,37 @@ extends "res://scripts/roboter_klassisch_bewegung.gd"
 const ARM = preload("res://scripts/roboter_pro_arm.gd")
 const POSEN_P := [["stehen", "Stehen"], ["ducken", "Ducken"], ["strecken", "Strecken"], ["liegen", "Liegen"]]
 const GAENGE_P := [["schritt", "Schritt"], ["trab", "Trab"], ["krabbeln", "Krabbeln"], ["auto", "Automatisch"]]
-const ABLAEUFE_P := [["aufstehen", "Aufstehen"], ["hinlegen", "Hinlegen"]]
+const ABLAEUFE_P := [["aufstehen", "Aufstehen"], ["hinlegen", "Hinlegen"], ["winken", "Winken"], ["knie_vorne", "Knie vorne umschalten"],
+		["knie_hinten", "Knie hinten umschalten"], ["drehen", "Umdrehen (Oberseite ⇄ Rücken)"]]
 const BETA_P := {"schritt": 0.80, "trab": 0.55, "krabbeln": 0.80}
 const HOEHE := 0.42                    # Körpermitte im Stand: Oberkante 48 cm
-const HOEHE_KRABBELN := 0.15
+const HOEHE_KRABBELN := 0.15           # Oberkante des Körpers 21 cm
+const SPREIZ_KRABBELN := 0.16          # Füsse 33 cm neben der Mitte, die Knie weit aussen
+const TRAB_AB := 0.27                  # m/s: ab hier trabt er bei «Automatisch» (zurück in den Schritt unter 0.22)
+const NIEDRIG := 0.56                  # m über dem Boden: ein Hindernis tiefer als das -> bei «Automatisch» krabbelt er
 const WEICH_S := 0.12                  # s nach dem Aufsetzen legt sich der Fuss an
 
 var knie := [-1.0, 1.0]
+var knie_je := {}                      # leg id -> side, while a leg pair changes over (knie_umschalten)
 var lage := 1.0
+var _fest := false
+var _seite := 0.0                      # s lying on its side
 var arm = null
 var fuss_z := {}                       # leg id -> {schwingt, t, liegt}
+var breit := {}                        # leg id -> m beside the middle; changes only while the foot is in the air
+var _hh := HOEHE                       # height of the body now (glides to hoehe / HOEHE_KRABBELN)
+var decke := 9.0                       # m: height of the lowest thing above the way (last seen)
+var _decke_t := 0.0
+var _seh_t := 0.0
+var _ueberlast := 0.0                  # s
+var uneben := 0.0                      # m: how far the ground under the feet is from a plane
+var kurs := 0.0                        # heading it keeps while it is not steered (rad)
+var kurs_da := false
+var fang := 0.10                       # s: how far a landing foot is set in the direction the body runs away to
+var _v := Vector3.ZERO                 # speed of the body, smoothed
+var nach := {}                         # leg id -> Vector2: this shift, kept while the foot stands
+var sanft := 0.5                       # 0 … 1: how gently the foot comes down (1 = no speed at the end, but it drags)
+var mitlauf := 1.0
 var wiegen := 0.0                      # 0 … 1: how much the body sways over the standing feet
 var umklappen := 0.0                   # > 0: the legs swing through after a fall (s since then)
 var umgefallen := 0                    # how often (tests, display)
@@ -66,15 +87,17 @@ func bein_ik(i: int, s: int, a: Vector3, ks := 0.0) -> Array:
 	var l1: float = m.u("oberschenkel")
 	var l2: float = m.u("unterschenkel")
 	var r := clampf(sqrt(d.x * d.x + L * L), absf(l1 - l2) + 0.002, l1 + l2 - 0.0005)
-	var k := signf(ks if ks != 0.0 else float(knie[i])) * acos(clampf((r * r - l1 * l1 - l2 * l2) / (2.0 * l1 * l2), -1.0, 1.0))
+	var k := signf(ks if ks != 0.0 else float(knie_je.get(bein(i, s), knie[i]))) * acos(clampf((r * r - l1 * l1 - l2 * l2) / (2.0 * l1 * l2), -1.0, 1.0))
 	var h := rad_to_deg(atan2(d.x, L) - atan2(l2 * sin(k), l1 + l2 * cos(k)))
 	return [rad_to_deg(th), _nah_hy(h, i, s), rad_to_deg(k)]
 
 
 func _nah_hy(h: float, i: int, s: int) -> float:
 	"""the same angle, as near as possible to where the hip is now (it turns freely past the body, ± 270°)"""
-	var ref: float = m.servos[m.servo_index("hy" + bein(i, s))]["cmd"]
 	var best := wrapf(h, -180.0, 180.0)
+	if _fest:                                              # (ready poses: always the same turn, room to both ends)
+		return best
+	var ref: float = m.servos[m.servo_index("hy" + bein(i, s))]["cmd"]
 	for k in [-360.0, 360.0]:
 		if absf(best + k) <= 268.0 and absf(best + k - ref) < absf(best - ref):
 			return best + k
@@ -126,6 +149,7 @@ func pose(name: String) -> Dictionary:
 	var h := hoehe
 	var ex := 0.0
 	var x := 0.0
+	_fest = true
 	match name:
 		"ducken":
 			h = 0.24
@@ -140,26 +164,236 @@ func pose(name: String) -> Dictionary:
 		for s in [-1, 1]:
 			var aus := -float(knie[i]) * lage                 # lying: the feet on the side where the knee points
 			_setze(d, i, s, Vector3(m.leg_x(i) + aus * x, lage * (float(m.u("fuss_hoehe")) - h), s * stand_z(ex)))
+	_fest = false
 	return d
 
 
 func start_ablauf(name: String) -> void:
+	goal = null
+	if umklappen > 0.0 or mode in ["umdrehen", "prog"]:     # (first finish that)
+		return
+	_hand_weg()
 	match name:
 		"aufstehen":
 			seq = [{"t": 1.5, "pose": pose("liegen")}, {"t": 2.0, "pose": pose("stehen")}]
 		"hinlegen":
 			seq = [{"t": 2.0, "pose": pose("liegen")}]
+		"winken":
+			_prog_start(_winken())
+			return
+		"knie_vorne", "knie_hinten":
+			knie_umschalten(0 if name == "knie_vorne" else 1)
+			return
+		"drehen":
+			umdrehen()
+			return
 		_:
 			return
 	seq_name = name
 	seq_i = 0
 	seq_t = 0.0
 	mode = "ablauf"
-	goal = null
 	_seq_from = m.targets()
 
 
+func _hand_weg() -> void:
+	"""the feet (and the arm) go back to their own control"""
+	for k in m.fuss:
+		m.fuss[k]["art"] = "welt"
+	if arm.art == "hand":
+		arm.art = "auto"
+
+
+# ---- Programme im Stand: Gewicht verlagern, ein Bein heben ---------------------------------------------------------------------
+var prog := []                         # [{t, last: Vector2 (weight, m), bein: id, p: Vector3 (ankle from the hip, level), ks}]
+var prog_i := 0
+var prog_t := 0.0
+var _pg := {}                          # state at the start of this part: {last, p: {id -> Vector3}}
+
+
+func _prog_start(liste: Array) -> void:
+	prog = liste
+	prog_i = 0
+	prog_t = 0.0
+	mode = "prog"
+	wiegen = 0.0
+	_amp = 0.0
+	_hh = hoehe
+	breit = {}
+	var p := {}
+	var bx: Transform3D = m.body_xf().orthonormalized()
+	var k := Basis(Vector3.RIGHT, 0.0 if lage > 0.0 else PI)
+	for i in range(2):
+		for s in [-1, 1]:
+			p[bein(i, s)] = k * (bx.affine_inverse() * m.knoechel(i, s) - m.hip(i, s))
+	_pg = {"last": Vector2.ZERO, "p": p}
+
+
+func _stand_p(i: int, s: int) -> Vector3:
+	"""ankle from the hip (level frame) when it stands"""
+	return Vector3(0, float(m.u("fuss_hoehe")) - hoehe, s * lage * (stand_z() - float(m.u("huefte_z"))))
+
+
+func _gegen(i: int, q: int) -> Vector2:
+	"""the weight over the other three feet: x fore, y right (level frame); q = side in the level frame"""
+	return Vector2(-m.leg_x(i) / 3.0, -q * stand_z() / 3.0) * 1.05
+
+
+func _prog_step(dt: float) -> void:
+	if prog_i >= prog.size():
+		mode = ""
+		apply(pose("stehen"))
+		return
+	var e: Dictionary = prog[prog_i]
+	prog_t += dt
+	var k := clampf(prog_t / float(e["t"]), 0.0, 1.0)
+	k = k * k * (3.0 - 2.0 * k)
+	var last: Vector2 = (_pg["last"] as Vector2).lerp(e.get("last", _pg["last"]), k)
+	var d := {}
+	var kb := Basis(Vector3.RIGHT, 0.0 if lage > 0.0 else PI)
+	for i in range(2):
+		for s in [-1, 1]:
+			var id := bein(i, s)
+			var luft: bool = e.get("bein", "") == id
+			var a: Vector3 = _pg["p"][id]
+			var b: Vector3 = e["p"] if luft else _stand_p(i, s) - Vector3(last.x, 0, last.y)
+			var p := a.lerp(b, k) if luft else (a.lerp(b, k) if prog_i == 0 else b)
+			if luft and e.has("fn"):
+				p = (e["fn"] as Callable).call(prog_t)
+			if fuss_z.has(id):
+				fuss_z[id]["schwingt"] = luft and not bool(e.get("ab", false))
+			_setze_gang(d, i, s, m.hip(i, s) + kb * p)
+	apply(d)
+	if prog_t >= float(e["t"]):
+		if e.has("knie"):
+			knie_je[e["bein"]] = e["knie"]
+		var np := {}
+		for i in range(2):
+			for s in [-1, 1]:
+				var id := bein(i, s)
+				np[id] = (e["p"] if not e.has("fn") else (e["fn"] as Callable).call(prog_t)) if e.get("bein", "") == id else _stand_p(i, s) - Vector3(last.x, 0, last.y)
+		_pg = {"last": last, "p": np}
+		prog_i += 1
+		prog_t = 0.0
+
+
+func knie_umschalten(i: int) -> void:
+	"""the knees of this leg pair to the other side, one leg after the other: weight away, lift and spread the leg until it is
+	straight, knee through 0°, set it down again"""
+	var neu := -float(knie[i])
+	var l := []
+	for q in [-1, 1]:
+		var s := int(q * lage)
+		var g := _gegen(i, q)
+		var st := _stand_p(i, s)
+		var L: float = m.u("oberschenkel") + m.u("unterschenkel")
+		var off: float = m.u("huefte_versatz")
+		var y := st.y + 0.07
+		var weit := Vector3(0, y, q * sqrt(maxf(0.0, L * L + off * off - y * y)))         # the straight leg, beside the body
+		l.append({"t": 0.7, "last": g})
+		l.append({"t": 0.8, "last": g, "bein": bein(i, s), "p": weit, "knie": neu})
+		l.append({"t": 0.25, "last": g, "bein": bein(i, s), "p": weit})
+		l.append({"t": 0.8, "last": g, "bein": bein(i, s), "p": st - Vector3(g.x, 0, g.y), "ab": false})
+		l.append({"t": 0.15, "last": g})
+	l.append({"t": 0.6, "last": Vector2.ZERO})
+	knie[i] = neu
+	for s in [-1, 1]:
+		knie_je[bein(i, s)] = -neu                           # (each leg changes when it is straight)
+	_prog_start(l)
+
+
+func _winken() -> Array:
+	var s := int(lage)                                      # the front leg on the right
+	var g := _gegen(0, 1)
+	var hoch := Vector3(0.30, 0.10, 0.10)
+	return [{"t": 0.8, "last": g}, {"t": 0.8, "last": g, "bein": bein(0, s), "p": hoch},
+			{"t": 2.4, "last": g, "bein": bein(0, s), "p": hoch, "fn": func(t: float): return hoch + Vector3(0, 0.03 * sin(t * 5.0), 0.09 * sin(t * TAU / 0.8))},
+			{"t": 0.9, "last": g, "bein": bein(0, s), "p": _stand_p(0, s) - Vector3(g.x, 0, g.y)}, {"t": 0.6, "last": Vector2.ZERO}]
+
+
+# ---- Umdrehen: vom Rücken auf die Oberseite (oder zurück) ------------------------------------------------------------------------
+var _um_t := 0.0
+var _um_von := {}
+var _um_fuss := {}
+
+
+func umdrehen() -> void:
+	"""lies down, folds the legs of one side, the legs of the other side push the body over; the rest is «Umfallen»"""
+	mode = "umdrehen"
+	_um_t = 0.0
+	_um_von = m.targets()
+	arm.art = "mulde"
+	_sturz = 6.0
+
+
+func _umdrehen_step(dt: float) -> void:
+	_um_t += dt
+	_sturz = maxf(_sturz, 0.5)
+	var d := {}
+	if umklappen > 0.0:
+		return
+	if _um_t < 1.6:                                         # down
+		var z := pose("liegen")
+		var e := smoothstep(0.0, 1.5, _um_t)
+		for k in z:
+			if str(k).substr(0, 2) in ["hp", "hy", "kn"]:
+				d[k] = lerpf(float(_um_von.get(k, 0.0)), float(z[k]), e)
+		apply(d)
+		return
+	var rt := int(lage)                                    # the side on the right in the level frame pushes
+	var bh: float = m.u("halbe_hoehe")
+	var t2 := _um_t - 1.6
+	# wanted roll of the body: 0 lying … 100° over its left edge
+	var phi := deg_to_rad(96.0) * smoothstep(0.7, 2.6, t2)
+	var auf := smoothstep(2.7, 3.4, t2)                     # on its side: the lower legs stretch out along the floor …
+	var druck := smoothstep(3.3, 4.3, t2)                   # … and press down: that tips it over
+	var kante := -(float(m.u("huefte_z")) + float(m.u("huefte_versatz")) + 0.02)
+	for i in range(2):
+		var fern := bein(i, -rt)                             # these lie along the side of the body, folded together
+		var w := smoothstep(0.0, 0.7, t2)
+		var z := pose("liegen")
+		var innen := 90.0 if i == 1 else -90.0
+		var hy0 := float(z["hy" + fern])
+		var hz := innen
+		for kk in [-360.0, 360.0]:
+			if absf(innen + kk - hy0) < absf(hz - hy0) and absf(innen + kk) <= 268.0:
+				hz = innen + kk
+		d["hp" + fern] = lerpf(float(z["hp" + fern]), 0.0, w) + 65.0 * druck
+		var unten := 0.0 if lage > 0.0 else signf(hz) * 180.0   # the leg points to where the floor was
+		d["hy" + fern] = lerpf(lerpf(hy0, hz, w), unten, auf)
+		d["kn" + fern] = lerpf(lerpf(float(z["kn" + fern]), signf(float(z["kn" + fern])) * 172.0, w), 0.0, auf)
+		# the pushing leg: its foot stays on the floor beside the body while the body turns over the far edge
+		var fx: float = m.leg_x(i) + (-0.03 if i == 0 else 0.03)
+		var fz: float = lerpf(stand_z(0.03), 0.20, smoothstep(0.0, 0.7, t2)) - 0.10 * smoothstep(1.3, 2.6, t2)
+		var fuss_w := Vector3(fx, float(m.u("fuss_hoehe")), fz)
+		var K := Vector3(0, 0, kante)                       # the edge it turns over, on the floor
+		var R := Basis(Vector3.RIGHT, -phi)
+		var mitte := K + R * (Vector3(0, bh, -kante) - Vector3.ZERO)
+		var kb := R * Basis(Vector3.RIGHT, 0.0 if lage > 0.0 else PI)
+		_setze_gang(d, i, rt, kb.inverse() * (fuss_w - mitte))
+		if fuss_z.has(fern):
+			fuss_z[fern]["schwingt"] = true
+	apply(d)
+	if t2 > 6.5:                                            # did not work: stand up again as it lies
+		mode = ""
+		umklappen = 0.001
+		_uk_von = m.targets()
+
+
 func start_gang(g: String) -> void:
+	if umklappen > 0.0 or mode in ["umdrehen", "prog"]:     # first finish that; the gait comes afterwards
+		var ids := gaenge().map(func(x): return x[0])
+		gang = g if g in ids else "auto"
+		return
+	if mode != "gang":
+		_hand_weg()
+		wiegen = 0.0
+		_amp = 0.0
+		var bx: Transform3D = m.body_xf()
+		for i in range(2):                                 # the feet stay where they stand
+			for s in [-1, 1]:
+				breit[bein(i, s)] = clampf(absf((bx.affine_inverse() * m.knoechel(i, s)).z), 0.10, 0.42)
+		_hh = clampf(bx.origin.y - _ground_at(bx.origin, bx.origin.y, bx.origin.y - hoehe), HOEHE_KRABBELN, 0.46)
 	super.start_gang(g)
 
 
@@ -174,7 +408,10 @@ func stop() -> void:
 	cmd = Vector3.ZERO
 	side = 0.0
 	_amp = 0.0
-	apply(pose("stehen"))
+	if umklappen <= 0.0:
+		_hand_weg()
+		knie_je = {}
+		apply(pose("stehen"))
 
 
 # ---- jeder Schritt -------------------------------------------------------------------------------------------------------------
@@ -185,10 +422,15 @@ func step(dt: float) -> void:
 	_lage_pruefen(dt)
 	if umklappen > 0.0:
 		_umklappen_step(dt)
+	elif mode == "prog":
+		_prog_step(dt)
+	elif mode == "umdrehen":
+		_umdrehen_step(dt)
 	else:
 		super.step(dt)
 	_fuesse(dt)
 	var v := Vector2(drive, side)
+	arm.kopf = lage < 0.0
 	arm.step(dt, rad_to_deg(atan2(v.y, v.x)) if mode == "gang" and v.length() > 0.2 and drive > -0.2 else 0.0)
 
 
@@ -233,7 +475,35 @@ func phase_of(g: String, i: int, s: int) -> float:
 
 
 func _auto_gang(speed: float) -> String:
-	return "schritt"
+	"""by the obstacle above, the ground and the speed"""
+	if _decke_t > 0.0:
+		return "krabbeln"
+	var ab := TRAB_AB if gang_now != "trab" else TRAB_AB - 0.05
+	return "trab" if speed > ab and uneben < 0.035 and _ueberlast < 1.0 else "schritt"
+
+
+func _umsehen(dt: float, lvl: Basis, po: Vector3, richt: Vector2) -> void:
+	"""a few times a second: is there something low above the way? how uneven is the ground? too much load for long?"""
+	_ueberlast = clampf(_ueberlast + (dt if m.dauerlast() > 2.6 else -dt * 0.5), 0.0, 3.0)
+	_decke_t = maxf(0.0, _decke_t - dt)
+	_seh_t -= dt
+	if _seh_t > 0.0:
+		return
+	_seh_t = 0.1
+	var v := richt.normalized() if richt.length() > 0.05 else Vector2.ZERO
+	var w3: World3D = m.get_world_3d()
+	var boden := po.y - _hh
+	for a in [-0.32, 0.0, 0.32, 0.55, 0.75]:
+		if v == Vector2.ZERO and a > 0.4:
+			continue
+		var d: Vector3 = lvl * (Vector3(v.x, 0, v.y) if v != Vector2.ZERO else Vector3.RIGHT) * float(a)
+		for q in ([-0.12, 0.12] if absf(v.x) >= absf(v.y) else [-0.3, 0.3]):
+			var s2: Vector3 = lvl * (Vector3(-v.y, 0, v.x) if v != Vector2.ZERO else Vector3.BACK) * float(q)
+			var u := Vector3(po.x + d.x + s2.x, _ground_at(po + d + s2, boden + 0.12, boden) + 0.10, po.z + d.z + s2.z)
+			var hit := w3.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(u, u + Vector3(0, NIEDRIG - 0.10, 0), m.LAYER_GELAENDE))
+			if not hit.is_empty():
+				decke = float((hit["position"] as Vector3).y) - u.y + 0.10
+				_decke_t = 0.8
 
 
 func _gang_step(dt: float) -> void:
@@ -245,32 +515,51 @@ func _gang_step(dt: float) -> void:
 	turn = move_toward(turn, want.z, dt * 1.5)
 	var vx := drive * tempo
 	var vz := -side * tempo
-	var foot_z := stand_z()
-	var om := turn * tempo / Vector2(m.leg_x(0), foot_z).length()
-	var speed := 0.0
+	var foot_z := 0.0                                      # (mean of the four feet: they change one after the other)
 	for i in range(2):
 		for s in [-1, 1]:
-			speed = maxf(speed, Vector2(vx + om * s * foot_z, vz - om * m.leg_x(i)).length())
-	gang_now = _auto_gang(speed) if gang == "auto" else gang
-	var beta: float = BETA_P.get(gang_now, 0.8)
-	var amax := schritt_laenge * 0.5
-	# first the body begins to sway, only then the feet lift; at the end the other way round
-	var geht := speed > 0.004
-	wiegen = move_toward(wiegen, 1.0 if geht or _amp > 0.0 else 0.0, dt * 1.6)
-	_amp = move_toward(_amp, amax if geht and wiegen >= 1.0 else 0.0, dt * amax * 2.0)
-	var T := 1.0
-	if wiegen > 0.0:
-		T = clampf(2.0 * amax / (beta * maxf(speed, 0.01)), 0.36, 4.0)
-		phase = fposmod(phase + dt / T, 1.0)
-	var kamp := clampf(_amp / maxf(amax, 1e-4), 0.0, 1.0)
-	var lift := schritt_hoehe * kamp
-	var hh := hoehe
-	var fh: float = m.u("fuss_hoehe")
+			foot_z += float(breit.get_or_add(bein(i, s), stand_z())) * 0.25
+	var om := turn * tempo / Vector2(m.leg_x(0), foot_z).length()
 	var bx: Transform3D = m.body_xf()
 	var fx := bx.basis.x
 	fx.y = 0.0
 	fx = fx.normalized() if fx.length() > 0.1 else Vector3.RIGHT
 	var lvl := Basis(fx, Vector3.UP, fx.cross(Vector3.UP))
+	var richt := atan2(-fx.z, fx.x)
+	if absf(turn) > 0.02 or absf(drive) + absf(side) < 0.05 or not kurs_da:
+		kurs = richt
+		kurs_da = true
+	else:                                                  # straight on: keep the heading (feet always slip a little)
+		om += clampf(angle_difference(richt, kurs) * 1.5, -0.4, 0.4)
+	var speed := 0.0
+	for i in range(2):
+		for s in [-1, 1]:
+			speed = maxf(speed, Vector2(vx + om * s * foot_z, vz - om * m.leg_x(i)).length())
+	_umsehen(dt, lvl, bx.origin, Vector2(vx, vz))
+	gang_now = _auto_gang(speed) if gang == "auto" else gang
+	var kr := gang_now == "krabbeln"
+	_hh = move_toward(_hh, HOEHE_KRABBELN if kr else hoehe, dt * 0.22)
+	arm.flach = _hh < 0.30
+	var foot_ziel := stand_z() + ((SPREIZ_KRABBELN - spreiz) if kr else 0.0)
+	var beta: float = BETA_P.get(gang_now, 0.8)
+	var amax := schritt_laenge * 0.5
+	# first the body begins to sway, only then the feet lift; at the end the other way round
+	# (also on the spot, when the feet have to go somewhere else: wider for crawling)
+	var setzen := false
+	for k in breit:
+		if absf(float(breit[k]) - foot_ziel) > 0.012:
+			setzen = true
+	var geht := speed > 0.004 or setzen
+	wiegen = move_toward(wiegen, 1.0 if geht or _amp > 0.0 else 0.0, dt * 1.6)
+	_amp = move_toward(_amp, amax if geht and wiegen >= 1.0 else 0.0, dt * amax * 2.0)
+	var T := 1.0
+	if wiegen > 0.0:
+		T = clampf(2.0 * amax / (beta * maxf(speed, 0.01)), 0.32, 0.50 if gang_now == "trab" else 4.0)
+		phase = fposmod(phase + dt / T, 1.0)
+	var kamp := clampf(_amp / maxf(amax, 1e-4), 0.0, 1.0)
+	var lift := schritt_hoehe * kamp
+	var hh := _hh
+	var fh: float = m.u("fuss_hoehe")
 	var ydes := []
 	for i in range(2):
 		var po: Vector3 = m.segment_xf(i).origin
@@ -279,9 +568,17 @@ func _gang_step(dt: float) -> void:
 			continue
 		var gs := 0.0
 		for s in [-1, 1]:
-			gs += _ground_at(po + lvl * Vector3(0, 0, s * foot_z), po.y + 0.3, po.y - hh)
+			gs += _ground_at(po + lvl * Vector3(0, 0, s * foot_z), po.y + 0.04, po.y - hh)
 		ydes.append(maxf(gs * 0.5, _ground_at(po, po.y, po.y - hh) + float(m.u("halbe_hoehe")) + 0.02 - hh) + hh)
+	var gy := []
+	for i in range(2):
+		for s in [-1, 1]:
+			gy.append(m.foot_world(i, int(s * lage)).y if not bool((fuss_z.get(bein(i, int(s * lage)), {}) as Dictionary).get("schwingt", false)) else INF)
+	if gy.all(func(q): return q < 1.0e6):
+		uneben = lerpf(uneben, absf(gy[0] - gy[1] - gy[2] + gy[3]) * 0.5, 0.1)
 	schieben = _wiegen_bei(gang_now, beta, T, hh, foot_z) * wiegen
+	_v = _v.lerp(lvl.inverse() * m.torso_tempo(), clampf(dt * 20.0, 0.0, 1.0))
+	var weg := (Vector2(_v.x - vx, _v.z - vz) * fang * (1.0 if gang_now == "trab" else 0.0)).limit_length(0.07) * kamp
 	var d := {}
 	stuetz_fuesse = 0
 	# the wanted attitude of the body: along the ground, not rolled (on its back: turned over); the standing legs are placed for
@@ -314,9 +611,17 @@ func _gang_step(dt: float) -> void:
 			else:
 				var w := u / sw
 				runter = w > 0.6
-				off = a2 * (-1.0 + 2.0 * w * w * (3.0 - 2.0 * w))
-				y = lift * sin(PI * w)
-			var f := Vector3(off.x - schieben.x, 0.0, q * foot_z + off.y - schieben.y)
+				# the foot leaves and lands with the speed of the ground under the body, and it comes down gently (no blow)
+				var mm := -2.0 * sw / beta * mitlauf
+				off = a2 * ((1.0 - w) * (1.0 - w) * (-(1.0 + 2.0 * w) + w * mm) + w * w * ((3.0 - 2.0 * w) - (1.0 - w) * mm))
+				y = lift * (smoothstep(0.0, 0.4, w) if w < 0.4 else lerpf(1.0 - pow((w - 0.4) / 0.6, 2.0), 0.5 + 0.5 * cos(PI * (w - 0.4) / 0.6), sanft))
+			var na: Vector2 = nach.get(id, Vector2.ZERO)
+			if schwingt:
+				na = na.lerp(weg, clampf(dt * 25.0, 0.0, 1.0))
+				breit[id] = lerpf(float(breit[id]), foot_ziel, clampf(dt * 18.0, 0.0, 1.0))
+			nach[id] = na
+			off += na
+			var f := Vector3(off.x - schieben.x, 0.0, q * float(breit[id]) + off.y - schieben.y)
 			if anpassen:
 				var gf := _ground_at(po + lvl * f, po.y, float(ydes[i]) - hh)
 				f.y = gf + fh - float(ydes[i]) + y
@@ -386,11 +691,20 @@ func _lage_pruefen(dt: float) -> void:
 				arm.art = "auto"
 			else:
 				_sturz = 0.3
-	if umklappen <= 0.0 and up * lage < -0.5:
+	_seite = _seite + dt if absf(up) < 0.6 and mode != "umdrehen" and m.torso_drehung().length() < 1.0 else 0.0
+	if _seite > 1.2:                                         # lies on its side and nothing moves: legs into the lying position, tips over
+		_seite = -3.0
+		umklappen = 0.001
+		_uk_von = m.targets()
+		return
+	if up * lage < -0.5 and (umklappen <= 0.0 or umklappen < 1.05):
 		umgefallen += 1
 		umklappen = 0.001
 		_uk_von = m.targets()
 		lage = -lage
+		knie_je = {}
+		if mode in ["prog", "umdrehen", "ablauf"]:
+			mode = ""
 
 
 var _uk_von := {}
@@ -400,16 +714,18 @@ var _sturz := 0.0                      # > 0: the arm is in the trough because o
 func _umklappen_step(dt: float) -> void:
 	"""0 … 0.8 s: the legs swing through beside the body (they are in the air now) into the lying position; then stand up"""
 	umklappen += dt
+	if umklappen > 1.0 and umklappen < 1.05 and m.body_xf().basis.y.y * lage < 0.85:      # still tipping: do not stand up yet
+		umklappen = 1.01
 	arm.art = "mulde"
 	for k in fuss_z:
 		fuss_z[k]["schwingt"] = umklappen < 0.9
 	if umklappen < 1.0:
 		var z := pose("liegen")
-		var e := smoothstep(0.0, 0.8, umklappen)
 		var d := {}
 		for k in z:
 			if str(k).substr(0, 2) in ["hp", "hy", "kn"]:
-				d[k] = lerpf(float(_uk_von.get(k, 0.0)), float(z[k]), e)
+				var hinten := str(k).substr(2, 1) == "1"      # front legs first, then the rear ones: they do not meet
+				d[k] = lerpf(float(_uk_von.get(k, 0.0)), float(z[k]), smoothstep(0.25, 1.0, umklappen) if hinten else smoothstep(0.0, 0.65, umklappen))
 		apply(d)
 	else:
 		var e := smoothstep(1.0, 2.2, umklappen)
@@ -422,6 +738,9 @@ func _umklappen_step(dt: float) -> void:
 		apply(d)
 		if umklappen > 2.4:
 			umklappen = 0.0
+			breit = {}
+			_hh = hoehe
+			kurs_da = false
 			arm.art = "auto"
 			wiegen = 0.0                                    # (the gait begins anew: first sway, then lift)
 			_amp = 0.0

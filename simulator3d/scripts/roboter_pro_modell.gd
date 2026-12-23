@@ -47,6 +47,7 @@ const SOHLE_TIEF := 0.0095             # m: Godot lets bodies sink 1 cm into eac
                                        # visible sole stands ON the ground and not in it
 const ARMATUR_P := {"huefte": 6.0e-3, "ober": 8.0e-3, "unter": 6.0e-3, "fuss": 2.0e-3, "arm0": 2.0e-3, "arm1": 2.0e-3, "arm2": 1.5e-3}
 const K_PRO := 22.0                    # 1/s: Lageregler der Scharniere (dazu Vorsteuerung mit dem Soll-Tempo)
+const AKKU_V := 24.0
 const FUSS_KP := 14.0                  # N·m/rad  Fuss hält seine Lage
 const FUSS_KP_WEICH := 0.8             # N·m/rad  Fuss legt sich an
 const FUSS_KD := 0.10                  # N·m·s/rad
@@ -63,6 +64,7 @@ var fuss := {}                         # leg id «0l» -> {bi (body), ui (unter)
 var arm_bi := []                       # bodies of the arm: turret, upper arm, forearm
 var licht: SpotLight3D = null
 var licht_an := false
+var _imp := []                         # momentum of all bodies one step ago (_momente)
 
 
 func _init() -> void:
@@ -112,6 +114,7 @@ func clear() -> void:
 	fuss = {}
 	arm_bi = []
 	licht = null
+	_imp = []
 
 
 func build(at: Transform3D, angles := {}) -> void:
@@ -457,6 +460,7 @@ func step(dt: float) -> void:
 	if not built_ok:
 		return
 	_tick += 1
+	_momente(dt)
 	read_angles()
 	var vmax := float(p["tempo_servo"])
 	for si in fk_order:
@@ -504,12 +508,108 @@ func _fuss_regeln(f: Dictionary, dt: float) -> void:
 	tl = tl.clamp(-Vector3.ONE * lim, Vector3.ONE * lim)
 	f["tau"] = tl
 	t = U * tl
+	f["tw"] = t
 	fb.apply_torque(t)
 	ub.apply_torque(-t)
 
 
+func _momente(dt: float) -> void:
+	"""the REAL torque of every hinge motor in the step just done: change of momentum of everything behind the joint minus gravity
+	and ground forces. (The estimate of the Segment-Roboter leaves out the mass of the parts and uses the contact impulses Godot
+	reports; those are 0 for a foot that stands still and far too big when it touches down - checked 23.12.2026.) The ground forces
+	follow from the momentum of the whole robot; with more than three standing feet they are shared out as evenly as possible."""
+	var g := Vector3(0, -9.81 * dt, 0)
+	if space_rid.is_valid():
+		g.y = -float(PhysicsServer3D.area_get_param(space_rid, PhysicsServer3D.AREA_PARAM_GRAVITY)) * dt
+	var P := []
+	var L := []
+	var alt: bool = _imp.size() == 2 and (_imp[0] as Array).size() == bodies.size()
+	var rp := []                                            # what still has to be explained (per body): forces, moments about the origin
+	var rl := []
+	var RP := Vector3.ZERO
+	var RL := Vector3.ZERO
+	var kont := []                                          # [body, point]
+	for bi in range(bodies.size()):
+		var b: Dictionary = bodies[bi]
+		var rb: RigidBody3D = b["rb"]
+		var st := PhysicsServer3D.body_get_direct_state(rb.get_rid())
+		if st == null:
+			return
+		var c: Vector3 = st.transform * st.center_of_mass_local
+		var mv: Vector3 = st.linear_velocity * rb.mass
+		P.append(mv)
+		L.append(c.cross(mv) + st.inverse_inertia_tensor.inverse() * st.angular_velocity)
+		if not alt:
+			continue
+		rp.append(P[bi] - _imp[0][bi] - g * rb.mass)
+		rl.append(L[bi] - _imp[1][bi] - c.cross(g * rb.mass))
+		RP += rp[bi]
+		RL += rl[bi]
+		var nc := st.get_contact_count()
+		if nc > 0:
+			if b["kind"] == "fuss":
+				kont.append([bi, frame_of(bi).origin])
+			else:
+				var mp := Vector3.ZERO
+				for ci in range(nc):
+					mp += st.get_contact_local_position(ci)
+				kont.append([bi, mp / nc])
+	_imp = [P, L]
+	if not alt:
+		return
+	for k in fuss:                                          # moment of the ground on the sole, about the ankle: known exactly
+		var bi: int = fuss[k]["bi"]
+		var o: Vector3 = frame_of(bi).origin
+		var mk: Vector3 = rl[bi] - o.cross(rp[bi]) - (fuss[k].get("tw", Vector3.ZERO) as Vector3) * dt
+		if kont.any(func(q): return q[0] == bi):
+			rl[bi] -= mk
+			RL -= mk
+	if not kont.is_empty():
+		var A := []
+		for i in range(6):
+			A.append([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+			A[i][i] = 1.0e-5
+		var o0: Vector3 = body_xf().origin                    # (about the body: well scaled)
+		var B := [RP.x, RP.y, RP.z]
+		var ml := RL - o0.cross(RP)
+		B.append_array([ml.x, ml.y, ml.z])
+		var W := []
+		for q in kont:
+			var a: Vector3 = q[1] - o0
+			var rows := [Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(0, -a.z, a.y), Vector3(a.z, 0, -a.x), Vector3(-a.y, a.x, 0)]
+			W.append(rows)
+			for i in range(6):
+				for j in range(6):
+					A[i][j] += (rows[i] as Vector3).dot(rows[j])
+		var x := _solve6(A, B)
+		for qi in range(kont.size()):
+			var f := Vector3.ZERO
+			for i in range(6):
+				f += (W[qi][i] as Vector3) * float(x[i])
+			var bi: int = kont[qi][0]
+			rp[bi] -= f
+			rl[bi] -= (kont[qi][1] as Vector3).cross(f)
+	for sv in servos:
+		if sv["kind"] in ["fk", "fn", "fd"]:
+			continue
+		var pf := frame_of(sv["parent"])
+		var piv: Vector3 = pf * (sv["pivot"] as Vector3)
+		var ax: Vector3 = (pf.basis.orthonormalized() * (sv["axis"] as Vector3)).normalized()
+		var fs := Vector3.ZERO
+		var ms := Vector3.ZERO
+		for bi in sv["distal"]:
+			fs += rp[bi]
+			ms += rl[bi]
+		var t := (ms - piv.cross(fs)).dot(ax) / dt
+		sv["tau_t"] = t
+		sv["tau_s"] = float(sv.get("tau_s", 0.0)) + t
+
+
 func _loads(d: float) -> void:
-	super._loads(d)
+	for sv in servos:
+		sv["tau"] = float(sv.get("tau_s", 0.0)) * 0.25     # mean of the last four steps
+		sv["tau_s"] = 0.0
+		sv["load"] = absf(float(sv["tau"])) / maxf(0.01, float(p[sv["mk"]]))
 	for k in fuss:                                          # known exactly: what the controller applied
 		var tl: Vector3 = fuss[k]["tau"]
 		for a in range(3):
@@ -517,9 +617,15 @@ func _loads(d: float) -> void:
 			sv["tau"] = [tl.z, tl.x, tl.y][a]
 			sv["load"] = absf(float(sv["tau"])) / maxf(0.01, float(p["moment_fuss"]))
 	total_current = 0.0
-	for sv in servos:                                       # current ~ torque (24 V side of the big motors; small servos their own peak)
+	# battery current: mechanical power + heat in the windings. Heat from the data sheet of the motor: at 3 N·m and 420 rpm it takes
+	# 24 V × 6.5 A = 156 W and gives 132 W, so 24 W are lost at 3 N·m; the loss grows with the square of the torque.
+	for sv in servos:
 		var gross: bool = sv["kind"] in ["hy", "hp", "kn"]
-		sv["current"] = float(p["strom_ruhe"]) + float(p["strom_spitze"] if gross else p["strom_spitze_klein"]) * minf(1.0, float(sv["load"]))
+		var w := deg_to_rad(float(sv["angle"]) - float(sv.get("angle_alt", sv["angle"]))) / maxf(1.0e-4, d)
+		sv["angle_alt"] = sv["angle"]
+		var t := float(sv["tau"])
+		var waerme := 24.0 / 9.0 * t * t if gross else 8.0 * float(p["strom_spitze_klein"]) * pow(minf(1.0, float(sv["load"])), 2.0)
+		sv["current"] = float(p["strom_ruhe"]) + (waerme + absf(t * w)) / AKKU_V
 		total_current += sv["current"]
 
 
@@ -566,6 +672,10 @@ func legs() -> Array:
 		for s in [-1, 1]:
 			out.append({"i": i, "s": s, "id": "%d%s" % [i, "l" if s < 0 else "r"], "hip": Vector3(0, 0, s * u("huefte_z"))})
 	return out
+
+
+func torso_tempo() -> Vector3:
+	return (bodies[0]["rb"] as RigidBody3D).linear_velocity
 
 
 func torso_drehung() -> Vector3:

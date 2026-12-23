@@ -4,7 +4,7 @@ extends RefCounted
 ## weggerechnet), blick = von Hand dazu (rechter Stick). «mulde»: zusammengefaltet im Körper, unter der Oberseite.
 ## Auf dem Rücken: um 180° geschwenkt und auf der anderen Seite nach oben - das Bild ist wieder aufrecht.
 
-const HEBEL := {"normal": 55.0, "hoch": 90.0, "tief": -90.0}   # ° Oberarm über der Waagrechten: wie weit oben die Kamera ist
+const HEBEL := {"normal": 55.0, "flach": 8.0, "hoch": 90.0, "tief": -90.0}   # ° Oberarm über der Waagrechten: wie weit oben die Kamera ist
 const MULDE := {"ay": 0.0, "ah": 180.0, "ak": -180.0}
 
 var m                                  # roboter_pro_modell.gd
@@ -12,7 +12,10 @@ var art := "auto"                      # auto | mulde | hand (Regler)
 var hebel := "normal"                  # normal | hoch | tief (unter den Körper)
 var blick := Vector2.ZERO              # ° von Hand: x + = links, y + = hoch
 var lauf := 0.0                        # ° wohin er läuft, gegen die Körper-Richtung (+ links), weich
+var flach := false                     # the body is low (crawling): the camera stays low, too
+var kopf := false                      # stands / walks on its back (from the motion, so that it does not flicker while it falls)
 var _az := 0.0
+var _h := 55.0
 var _el := 0.0
 
 
@@ -26,7 +29,7 @@ func step(dt: float, richtung: float) -> void:
 	lauf = rad_to_deg(lerp_angle(deg_to_rad(lauf), deg_to_rad(richtung), clampf(dt * 2.0, 0.0, 1.0)))
 	var tief := hebel == "tief"
 	_az = move_toward(_az, clampf(wrapf(lauf + blick.x, -180.0, 180.0), -170.0, 170.0) if not tief else 180.0 + clampf(blick.x, -60.0, 60.0), 180.0 * dt)
-	_el = move_toward(_el, clampf(blick.y, -80.0, 80.0), 120.0 * dt)
+	_el = move_toward(_el, clampf(blick.y + (-25.0 if tief else 0.0), -80.0, 80.0), 120.0 * dt)
 	var B: Basis = m.body_xf().basis.orthonormalized()
 	var fx := B.x
 	fx.y = 0.0
@@ -37,10 +40,12 @@ func step(dt: float, richtung: float) -> void:
 	var d: Vector3 = B.inverse() * (lvl * Vector3(cos(e) * cos(a), sin(e), -cos(e) * sin(a)))
 	var ay := rad_to_deg(atan2(-d.z, d.x))
 	var eb := rad_to_deg(asin(clampf(d.y, -1.0, 1.0)))
-	var h: float = HEBEL.get(hebel, 55.0)
-	if m.kopfueber():                                       # the other solution: turned by 180°, over the other side
+	_h = move_toward(_h, HEBEL["flach"] if flach and hebel == "normal" else float(HEBEL.get(hebel, 55.0)), 160.0 * dt)
+	var h := _h
+	if kopf:                                                # the other solution: turned by 180°, over the other side
 		ay = wrapf(ay + 180.0, -180.0, 180.0)
-		_ziel(_nah(ay, float(_sv("ay")["cmd"])), h - 180.0, -180.0 - eb - (h - 180.0))
+		var ah := h - 180.0 if h - 180.0 >= -140.0 else h + 180.0
+		_ziel(_nah(ay, float(_sv("ay")["cmd"])), ah, (-180.0 if ah < 0.0 else 180.0) - eb - ah)
 	else:
 		_ziel(_nah(ay, float(_sv("ay")["cmd"])), h, eb - h)
 
