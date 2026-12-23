@@ -9,6 +9,7 @@ const Texturen = preload("res://scripts/bergtal_texturen.gd")
 const Quality = preload("res://scripts/quality.gd")
 
 const TON := Vector3(0.47, 0.42, 0.335)
+const STEIN := Color(0.47, 0.41, 0.31)             # scattered blocks and stones
 const TON_KALK := Vector3(0.6, 0.555, 0.46)            # the light limestone of the cirque
 
 
@@ -77,7 +78,7 @@ static func faerben(mesh: Mesh, f := Color(1.0, 0.4, 0.0)) -> ArrayMesh:
 	return am
 
 
-static func bloecke_waermer(holder: Node, m, k := 0.65) -> int:
+static func bloecke_waermer(holder: Node, m, k := 0.85) -> int:
 	"""the scattered rocks (boden_streu.gd rock_mat, blue-grey) under holder in the warm colour of the walls; own copies of the
 	material: the rocks of the Bergtal stay as they are"""
 	var neu := {}
@@ -89,7 +90,7 @@ static func bloecke_waermer(holder: Node, m, k := 0.65) -> int:
 		if not neu.has(mt):
 			var c: Color = (mt as ShaderMaterial).get_shader_parameter("tint")
 			var kopie: ShaderMaterial = (mt as ShaderMaterial).duplicate()
-			kopie.set_shader_parameter("tint", c.lerp(Color(0.56, 0.485, 0.37), k))
+			kopie.set_shader_parameter("tint", c.lerp(STEIN, k))
 			kopie.set_shader_parameter("moss_k", 0.62)
 			Streu.weather_mats(m, [kopie], false)
 			neu[mt] = kopie
@@ -117,7 +118,7 @@ static func schlucht(sl, m, kiesel := 0.35) -> void:
 	var mt := material(m)
 	sl.mesh_mi.mesh = am
 	sl.mesh_mi.material_override = mt
-	var stein := Streu.rock_mat(m, Color(0.6, 0.53, 0.415), false)
+	var stein := Streu.rock_mat(m, STEIN, false)
 	Streu.weather_mats(m, [stein], false)
 	var alt_sh = sl.get_script().get_base_script()._fels_sh if sl.get_script().get_base_script() != null else sl.get_script()._fels_sh
 	for g in sl.mesh_mi.get_parent().find_children("*", "GeometryInstance3D", true, false):
@@ -170,7 +171,7 @@ static func ufersteine(holder: Node3D, m, pts: PackedVector2Array, hoehe: Callab
 				gross.append(Transform3D(b.scaled(Vector3(s, s * 0.8, s)), Vector3(p.x, float(hoehe.call(p.x, p.y)) - 0.1 * s, p.y)))
 			elif k > 0:
 				klein.append(Transform3D(b.scaled(Vector3.ONE * rng.randf_range(0.7, 1.4)), Vector3(p.x, float(hoehe.call(p.x, p.y)) - 0.02, p.y)))
-	var mt := Streu.rock_mat(m, Color(0.6, 0.53, 0.415), false)
+	var mt := Streu.rock_mat(m, STEIN, false)
 	Streu.weather_mats(m, [mt], false)
 	viele(holder, Streu.rock_mesh("karst3"), gross, mt, 110.0)
 	viele(holder, Streu.pebbles_mesh(1), klein, mt, 36.0, false)

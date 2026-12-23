@@ -71,7 +71,7 @@ func _k6_stamm(q: Dictionary) -> Dictionary:
 	var l := float(_q(q, "l", 9.0))
 	var r := float(_q(q, "r", 0.35))
 	var y := float(_q(q, "y", r * 0.8))
-	var p := [C(r, l, 0, y, 0, "6a5644", r * 1.1, 0, 0, 90, "tree"), C(r * 0.98, l * 0.85, 0, y + r * 0.35, 0, "4f6a2c", r * 1.02, 0, 0, 90, "tree"),
+	var p := [C(r, l, 0, y, 0, "6a5644", r * 1.1, 0, 0, 90, "tree"), C(r * 0.98, l * 0.85, 0, y + r * 0.35, 0, str(_q(q, "moos", "4f6a2c")), r * 1.02, 0, 0, 90, "tree"),
 			S(r * 1.4, r * 1.6, -l * 0.5, y, 0, RINDE_D, "tree")]
 	for k in range(3):
 		p.append(C(0.06, 1.0, -l * 0.3 + k * l * 0.3, y + r * 0.7, 0.1 * k, "6a5644", 0.09, 25 - 20 * k, 0, 0, "tree"))

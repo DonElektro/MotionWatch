@@ -17,6 +17,25 @@ static func material(m) -> ShaderMaterial:
 	return mt
 
 
+static func ueber_boden(pts: PackedVector2Array, hs: PackedFloat32Array, hoehe: Callable) -> PackedFloat32Array:
+	"""the level lifted where the ground would hide the water (a stream that only ever falls runs under the small rises of a coarse height
+	map); smooth along the stream"""
+	var n := pts.size()
+	var o := hs.duplicate()
+	for k in range(n):
+		var d := (pts[mini(k + 1, n - 1)] - pts[maxi(k - 1, 0)]).normalized()
+		var hoch := -INF
+		for q in [-1.1, 0.0, 1.1]:
+			var p := pts[k] + Vector2(-d.y, d.x) * float(q)
+			hoch = maxf(hoch, float(hoehe.call(p.x, p.y)))
+		o[k] = maxf(o[k], hoch + 0.1)
+	for _r in range(3):
+		var g := o.duplicate()
+		for k in range(1, n - 1):
+			o[k] = maxf((g[k - 1] + g[k] + g[k + 1]) / 3.0, g[k] - 0.06)
+	return o
+
+
 static func band(welt, pts: PackedVector2Array, hs: PackedFloat32Array, w: float, mt: Material, richtung := 1.0, sicht := 260.0) -> int:
 	"""one stream: pts and heights along the middle, w = width of the open water; richtung −1: the points go against the flow. In
 	pieces of 40 points (visibility). The shader frays the bank itself, so the band is wider than the water."""

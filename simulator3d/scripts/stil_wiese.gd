@@ -14,11 +14,11 @@ const Nah = preload("res://scripts/boden_nah.gd")
 const TIEF := 430.0                    # like kit_k7_welt.gd
 const FELD := 12.0
 const RASTER := 4.0                    # the height map under it
-const C_SAFTIG := Color(0.3, 0.465, 0.145)
+const C_SAFTIG := Color(0.31, 0.452, 0.158)
 const C_GOLD := Color(0.47, 0.535, 0.2)
 const C_MOOS := Color(0.27, 0.4, 0.13)
 const C_LAUB := Color(0.39, 0.35, 0.18)                  # needles and leaves under the trees
-const C_ERDE := Color(0.47, 0.385, 0.26)
+const C_ERDE := Color(0.43, 0.372, 0.275)
 const C_KIES := Color(0.6, 0.555, 0.455)
 
 var bt
@@ -248,8 +248,8 @@ func aufsetzen(bt_, o: Dictionary, einfach: bool) -> void:
 	strecken = o.get("strecken", [])
 	wald = o.get("wald", Callable())
 	var q := str(m.quality)
-	weit = 20.0 if einfach else (54.0 if q == "medium" else 66.0)
-	je_m2 = 1.4 if einfach else (4.8 if q == "medium" else 6.0)
+	weit = 20.0 if einfach else (48.0 if q == "medium" else 62.0)
+	je_m2 = 1.4 if einfach else (5.2 if q == "medium" else 6.0)
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://shaders/halme_nah.gdshader")
 	_mat.set_shader_parameter("noise_tex", m.noise_tex)
@@ -388,7 +388,7 @@ func _feld(key: Vector2i) -> void:
 				H[h + W + 3] + (1.0 - fu) * (H[h + W + 2] - H[h + W + 3]) + (1.0 - fv) * (H[h + 1] - H[h + W + 3])
 		var c: Color = (C[o] as Color).lerp(C[o + 1], fu).lerp((C[o + W] as Color).lerp(C[o + W + 1], fu), fv)
 		var fl := nz.get_noise_2d(x * 2.6 + 50.0, z * 2.6)
-		var sc := rng.randf_range(0.75, 1.3) * (0.62 + 0.5 * smoothstep(0.1, 1.8, frei)) * (1.05 + 0.32 * fl) * lerpf(0.75, 1.0, d.x)
+		var sc := rng.randf_range(0.75, 1.3) * (0.62 + 0.5 * smoothstep(0.1, 1.8, frei)) * (1.05 + 0.2 * fl) * lerpf(0.75, 1.0, d.x)
 		var bx := Vector3(cos(rot), 0, sin(rot))
 		bx = (bx - no * bx.dot(no)).normalized()
 		var art := 0 if r2 > 0.4 and frei > 0.6 and d.x > 0.5 else 1

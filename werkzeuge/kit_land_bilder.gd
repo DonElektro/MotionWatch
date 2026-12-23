@@ -129,6 +129,11 @@ func _lauf() -> void:
 		print("LAND k%d_%s fps %.1f draw %d dreiecke %d stunde %.1f grenze %d" % [kap, v[0], (Engine.get_frames_drawn() - f0) * 1000.0 / maxf(1.0, Time.get_ticks_msec() - t0),
 				Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), m.hour(), Engine.max_fps])
 		_anzeigen(true)
+		var gm = m.ground_mats[0] if not m.ground_mats.is_empty() else null
+		var bt = m.scenes.data.get("bergtal")
+		print("LAND k%d_%s boden: wetter %s temperatur %.1f schnee_cm %.1f nass %.2f jahreszeit %s bergtal %s sonne_hoch %.1f berg %.2f" % [kap, v[0], m.weather, float(m.ambient),
+				m.wetter.snow_cm if m.wetter != null else -1.0, m.colors.wetness, m.jahreszeiten.season(), bt.season if bt != null else "-", m.sun_pos().x, m.sun_behind_hills()],
+				" shader ", ["snow_amount", "snow_cover", "snow_line", "wet", "puddle", "photo", "relief", "p2"].map(func(k): return [k, gm.get_shader_parameter(k)]) if gm != null else [])
 	print("LAND fertig k", kap)
 	quit(0)
 

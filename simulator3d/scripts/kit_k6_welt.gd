@@ -280,7 +280,7 @@ func _gelaende() -> void:
 							not lite and str(m.quality) != "simple")
 				if teile["fels"] != null:
 					if _stil_fels == null:
-						_stil_fels = StilFels.material(m)
+						_stil_fels = StilFels.material(m, StilFels.TON, 0.62)
 					var fi: MeshInstance3D = m.add_mesh(holder, teile["fels"], Vector3.ZERO, _stil_fels, "x")
 					var ft: MeshInstance3D = holder.get_child(holder.get_child_count() - 1)
 					ft.material_override = m.tmats["ground"]
@@ -467,6 +467,7 @@ func _wasser() -> void:
 			lo = minf(lo, mn + 0.25) if k > 0 else mn + 0.25
 			hs.append(lo)
 		if _stil_wasser:
+			hs = StilWasser.ueber_boden(tl, hs, Callable(self, "_h"))
 			n_seg += StilWasser.band(self, tl, hs, 2.0 if tl == teile[0] else 2.8, wm)
 			StilFels.ufersteine(holder, m, tl, Callable(self, "_h"), func(p: Vector2): return _frei_vom_weg(p, 1.2), 7 + tl.size())
 		else:
@@ -645,7 +646,7 @@ func _pflanzen() -> void:
 		var q := G.anker_xz("arve_%d" % (k + 1))
 		var umfang := (2.0 + k * 0.5) * armspanne
 		bib.add("riesenarve", Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, {"r": umfang / TAU, "v": k % 3, "krone": not kronen_neu})
-		kronen.append([Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, 1.75 + 0.1 * k])
+		kronen.append([Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, 1.4 + 0.08 * k])
 	var gross := 0
 	var versuche := 0
 	while gross < (8 if lite else 14) and versuche < 400:
@@ -660,7 +661,7 @@ func _pflanzen() -> void:
 		if nah:
 			continue
 		bib.add("riesenarve", Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), rng.randf() * TAU, {"r": rng.randf_range(0.45, 0.8), "v": rng.randi() % 3, "krone": not kronen_neu})
-		kronen.append([Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), gross * 1.7, 1.6 + 0.05 * (gross % 7)])
+		kronen.append([Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), gross * 1.7, 1.35 + 0.04 * (gross % 7)])
 		gross += 1
 	var hl := G.anker_xz("hohle_laerche")
 	if kronen_neu:
@@ -682,7 +683,7 @@ func _pflanzen() -> void:
 		if not _frei_vom_weg(ende, 4.0) or not _frei_vom_weg(anfang, 4.0):
 			continue
 		var y := (G.hoehe(ende.x, ende.y) + G.hoehe(anfang.x, anfang.y)) * 0.5
-		bib.add("stamm", Vector3(p.x, y, p.y), rot, {"l": l, "r": rng.randf_range(0.25, 0.45)})
+		bib.add("stamm", Vector3(p.x, y, p.y), rot, {"l": l, "r": rng.randf_range(0.25, 0.45), "moos": "3a4d22" if stil else "4f6a2c"})
 		if rng.randf() < 0.3:
 			bib.add("wurzelteller", Vector3(anfang.x, G.hoehe(anfang.x, anfang.y) - 0.3, anfang.y), rot + PI * 0.5, {"s": rng.randf_range(0.8, 1.2)})
 		st += 1
