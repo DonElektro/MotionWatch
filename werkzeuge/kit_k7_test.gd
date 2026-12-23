@@ -150,7 +150,7 @@ func _schauen() -> void:
 			lia_fels += 1
 			if lia_fels < 4:
 				print("     Lia im Fels bei ", p, " D ", G.abstand(p.x, p.y), " Figur ", tal(), " ", L.info())
-		if not L.geht and not L.beschaeftigt() and L.modus == "folgen" and G.bach_bei(p).x < G.BACH_W and not L.frei(p, 0.3) and k.par.ding_bei(L.a.global_position) == "":
+		if not L.geht and L._ausweg == Vector2.INF and not L.beschaeftigt() and L.modus == "folgen" and G.bach_bei(p).x < G.BACH_W and not L.frei(p, 0.3) and k.par.ding_bei(L.a.global_position) == "":
 			lia_bach += 1
 			if lia_bach % 60 == 1:
 				print("     Lia steht im Bach bei ", p, " Figur ", tal(), " ", L.info())
@@ -628,6 +628,7 @@ func _geschichte() -> void:
 			ok = false
 	pruef(k.phase == "ende" and ok, "Das ganze Kapitel gespielt bis zum Ende (%s Schritt %d %s bei %s)" % [k.k3.szene(), k.schritt_i, str(k.schritt.get("bis", "")), str(tal().round())])
 	print("     Geschichte: Kamera im Fels ", cam_fels, " Lia im Fels ", lia_fels, " Maggie im Fels ", maggie_fels, " Lia im Bach ", lia_bach)
+	pruef(cam_fels <= 3 and lia_fels == 0 and maggie_fels == 0, "In der Geschichte niemand im Fels")
 	pruef(not k.merker.has("nass"), "Trockene Füsse, Abzeichen: %s" % str(k.abzeichen.keys()))
 
 

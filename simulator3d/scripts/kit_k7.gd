@@ -466,7 +466,21 @@ func _an_der_wand(mv: Vector2, p: Vector2) -> Vector2:
 
 
 func _process(_dt: float) -> void:
-	"""after everything: Maggie steered freely stays in the valley (kit.maggie_boden_frei does not know the walls of Kapitel 7)"""
+	_blende_tick()
+	_maggie_im_tal()
+
+
+func _blende_tick() -> void:
+	"""from a film back to the follow camera: never through the rock (the narrow gap) - there a cut instead of the soft way"""
+	if not kit.running or kit.regie == null or kit.regie.art != "folge" or float(kit.regie._blend) <= 0.0:
+		return
+	var v: Vector3 = par.VL(main.view_cam.global_position)
+	if G.nah(v.x, v.z) and v.y < G.hoehe(v.x, v.z) + 0.7 and G.abstand(v.x, v.z) < 0.3:
+		kit.regie._blend = 0.0
+
+
+func _maggie_im_tal() -> void:
+	"""Maggie steered freely stays in the valley (kit.maggie_boden_frei does not know the walls of Kapitel 7)"""
 	if not kit.running or kit.hund == null or kit.hund.hund == null or not is_instance_valid(kit.hund.hund):
 		return
 	var w: Vector3 = kit.hund.welt()
