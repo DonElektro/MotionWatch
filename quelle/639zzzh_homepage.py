@@ -284,7 +284,7 @@ def hp_funk_files():
     js = STEGO_JS.encode("utf-8")
     ver = hashlib.sha256(html + js).hexdigest()[:12]
     man = {"name": "Handy-Funkgerät", "short_name": "Funk", "description": "Morse und das eigene Protokoll mit zwei Tönen über ein Handfunkgerät (MoveEye)",
-           "lang": "de", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#111418", "theme_color": "#111418",
+           "lang": "de", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#000000", "theme_color": "#000000",
            "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
                      {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
     out = {"index.html": html, "manifest.webmanifest": (json.dumps(man, ensure_ascii=False, indent=1) + "\n").encode("utf-8"),

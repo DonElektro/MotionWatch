@@ -1053,7 +1053,11 @@ def browser_check(base, bilder):
             ok(not bad, f"{name}: keine Anfrage ausserhalb /demo" + (f" ({bad[:3]})" if bad else ""))
             if name == "live":
                 pg.evaluate("document.querySelector(\"a[href='/demo/protect']\").click()")    # (the first-start guide covers the page)
-                pg.wait_for_timeout(2500)
+                try:
+                    pg.wait_for_url("**/protect", timeout=20000, wait_until="commit")            # (a busy computer needs longer than 2.5 s)
+                except Exception:
+                    pass
+                pg.wait_for_timeout(500)
                 ok(pg.url.endswith("/demo/protect"), f"Klick auf «Schutz» bleibt unter /demo ({pg.url})")
             pg.close()
         br.close()

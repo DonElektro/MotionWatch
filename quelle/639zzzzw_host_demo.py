@@ -1377,7 +1377,7 @@ def _pf_host_party(out, active, page):
         return out
     btn = '<p style="margin:0 0 10px"><a class="btn sec" id="hp-back" href="../" onclick="window.__mwHome=1" style="display:inline-block">✕ <span data-i18n="%s">%s</span></a></p>' % (HOST_BACK, HOST_BACK)
     out = out.replace("Object.assign(I18N.de, {", "Object.assign(I18N.de, {" + json.dumps(HOST_BACK) + ": " + json.dumps(DE[HOST_BACK], ensure_ascii=False) + ", ", 1)
-    return out.replace('<main class="tools solo">', '<main class="tools solo">' + btn, 1)
+    return out.replace('<main class="tools solo ui">', '<main class="tools solo ui">' + btn, 1)          # (550: the page alone, with the shared parts)
 
 
 PAGE_FILTERS.append(_pf_host_party)
