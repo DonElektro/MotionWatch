@@ -145,7 +145,7 @@ def teil_datei(br, base, bilder):
     pg.evaluate("() => { const f = document.getElementById('mo-f-prot'); if (f) f.click(); }"); pg.wait_for_timeout(800)
     a = pg.locator("#mo-funk-dl")
     if not a.is_visible():
-        pg.evaluate("() => { const p = document.getElementById('mo-prot'); if (p) p.hidden = false; }")
+        pg.locator("#mo-r-dl").click(); pg.wait_for_timeout(500)         # 5.25.0: «Für ein anderes Handy» = eigene Ebene
     a.scroll_into_view_if_needed(); a.click(); pg.wait_for_timeout(2500)
     g = pg.evaluate("() => window.__geteilt")
     pruef(pg.url.endswith("/morse") and g and g[0] and g[0][0].startswith("Handy-Funkgeraet.html:"),
