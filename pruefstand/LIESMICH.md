@@ -103,11 +103,6 @@ bei MoveEye und einem KI-Modell (ohne Modell folgt MoveEye nur der Bewegung).
 | `spielwege` | Schleichwege aus dem Spiel (läuft automatisch mit, wenn es welche gibt) | je Weg |
 | `echtenaechte` | Alarm-Spuren echter Nächte, wie aufgenommen und mit anderem Wetter (automatisch, wenn es welche gibt) | je Fall ca. 2 Min. |
 
-**Dämmerung (ab Sim 3.132.0):** Die vier Phasen «Dämmerung» (`tarnen`, `velodieb`, Lockmittel, Abblendlicht) beginnen, wenn die
-Sonne am eingestellten Datum abends 3° unter dem Horizont steht. Vorher war es fest 20:18–20:48, also je nach Jahreszeit heller
-Tag oder tiefe Nacht. Werte **dieser vier Phasen** nicht mit älteren vergleichen; alle anderen Phasen (auch `nacht`) rechnen
-unverändert. Im Bericht je Phase: `sun_deg`, `hour_real`.
-
 ### Neue Szenen (Simulator 3D-4.x, `szenenplus.gd`)
 
 Die drei Pläne `camping_voll`, `tarnen`, `velodieb` laden ihre **eigene Szene** (`--szene` gilt für sie nicht) und stellen

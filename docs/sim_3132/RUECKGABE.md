@@ -3,7 +3,7 @@
 | Punkt | Umgesetzt |
 |---|---|
 | Aufstell-Planer | Das Weitwinkel wird an dem Platz gerechnet, der ausprobiert wird (`_wide_at`), je Halterung (Gehäuse, Unterteil, Kopf vorne / hinten). Eigener Mast in der Szene bleibt stehen, ohne Weitwinkel zählt nur der Kopf. In hügeligem Gelände gilt die Bodenhöhe des neuen Platzes. **Wärmebild:** kommt im Planer nicht vor, nichts zu ändern |
-| Prüfstand, Dämmerung | Vier Phasen (Tarnen, Velodieb, Lockmittel, Abblendlicht) beginnen bei Sonne 3° unter dem Horizont am eingestellten Datum. Alle anderen Phasen und «Ganze Nacht» unverändert. Vermerk «ab Sim 3.132.0» im Bericht und in `pruefstand/LIESMICH.md`; im Bericht je Phase neu `sun_deg`, `hour_real` |
+| Prüfstand, Dämmerung | Vier Phasen (Tarnen, Velodieb, Lockmittel, Abblendlicht) beginnen bei Sonne 3° unter dem Horizont am eingestellten Datum. Alle anderen Phasen und «Ganze Nacht» unverändert. Vermerk «ab Sim 3.132.0» im Bericht und in `docs/sim_3132/DAEMMERUNG.md` (Verweis im Prüfstand-Ordner: `OFFEN.md`); im Bericht je Phase neu `sun_deg`, `hour_real` |
 | Trailer | «Sieben Kapitel», die Zahl kommt aus `KAPITEL_FERTIG`; ebenso «7 Kapitel, je 15–45 Min.» im Trailer und auf der Geschichten-Karte |
 
 **Achtung:** `DAEMMERUNG_AB` in `testrun.gd` nennt 3.132.0. Bekommt das Release eine andere Nummer, dort anpassen.
