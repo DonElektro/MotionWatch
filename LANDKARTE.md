@@ -4854,7 +4854,7 @@ Seiten ruhig zeigen (Besitzer 17.12.2026 13:44) – jede Seite von render_page h
 - Funktionen: `_pf_rz`
 - trägt ein: `PAGE_FILTERS` ← `_pf_rz`
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: `werkzeuge/ruhig_zeigen_test.py`
+- Tests: `werkzeuge/ruhig_zeigen_test.py`, `werkzeuge/seiten_tempo_test.py`
 
 ### `639zzzzzzzzzzzp_pakete_nachladen.py` · 985 Zeilen
 «📦 Pakete» – eine zentrale Liste aller optionalen Pakete (Karten, Stimmen, KI, Spiele) unter Einstellungen › System & Updates (Web + Fenster, nur Administrator): Grösse und Stand je Paket, «Alle laden» / «Ausgewählte laden» nacheinander mit Gesamtfortschritt, vorher Summe + Platzprüfung, Pause während eines Alarms; geladen wird mit den bestehenden Download-Funktionen; einmal nach der Erst-Einrich…
@@ -5166,6 +5166,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `bergkarte_test.gd` – Test ohne Bild: das Kartenpaket «Bergtal» (MoveEye 639zzzzzt) passt zu den Daten des Simulators.
 - `bergkarte_test.py` – MoveEye: Test der Bergtal-Karte (Teil 639zzzzzt, werkzeuge/bergkarte/paket.py).
 - `bergtal_morgen_test.gd` – Test (ohne Bild): der Morgen im Bergtal in einer Welt (alte Szene als Ort im Tal, worlds.gd). Dort ist `spot` der Ort
+- `betroffen.py` – Welche Tests betrifft diese Änderung? – die betroffenen ZUERST, die grosse Prüfung einmal am Schluss (Besitzer 23.12.2026,
 - `bildstrom_test.py` – Test der Kamerabilder im Browser (3.55.2, Fehler «Bilder oft schwarz – noch kein Bild» am iPhone / iPad).
 - `bioclip_bauen.py` – BioCLIP-Dateien für «🌿 Bestimmen» im Datentausch (MoveEye Teil 639zzd) bauen – läuft im Workflow «BioCLIP»
 - `bioclip_info_bauen.py` – Artinfos für «🌿 Bestimmen» (MoveEye Teil 639zzd) bauen – läuft im Workflow «BioCLIP-Infos» (.github/workflows/bioclip_info.yml)
@@ -5183,6 +5184,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `ci_auswahl.py` – CI-Auswahl: welche Teile des CI für einen Stand laufen müssen - und der Torwächter am Schluss.
 - `ci_chromium.sh` – CI (Jobs «MoveEye · Web · <Gruppe>», .github/workflows/ci.yml): Chromium für Playwright und seine Systempakete - ohne dass
 - `ci_godot.py` – CI: die Godot-Tests eines Pakets (Job «Simulator · <Paket>» in .github/workflows/ci.yml), wie bisher die Schleife in ci.yml.
+- `ci_kurz.py` – Zweite grosse Prüfung kurz (Besitzer 23.12.2026, Fragebogen 11:33 bis 11:45: «Doppelte grosse Prüfung kürzen», Sicherheit: «Kurz mit
 - `ci_lauf.py` – CI-Läufer: führt die Tests einer Gruppe aus werkzeuge/ci_tests.txt nacheinander aus (Workflow .github/workflows/ci.yml).
 - `ci_spur.sh` – Spuren im CI-Job (18.12.2026, Besitzer: «volles CI schneller, ohne weniger zu prüfen»): ein Job auf GitHub hat 4 Kerne, die
 - `ci_status.sh` – CI-Stand (GitHub Actions, Workflow «CI») für einen Zweig oder Commit – statt lokal zu rechnen auf das CI warten.
@@ -5515,6 +5517,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `spielton_test.gd` – Test «Spielton» (klang.gd) ohne Bild, mit der echten Welt (main.tscn):
 - `sprache_handy_test.py` – Test Vorlesen am Handy (iPhone / Safari) und «Jetzt am Gerät zuhören (Test)» ohne Popup – Besitzer 03.12.2026 (MoveEye 4.37.0).
 - `sprachen_tour_test.py` – Test «Sprachen-Rundgang» (Teil 639zzm): Französisch, Italienisch und Romanisch am Handy.
+- `stand.py` – Zeiten für den «St»: gemessen statt geschätzt (Besitzer 23.12.2026: «Zeiten im St rechnet ein Skript»).
 - `startbilder_test.py` – Test «🏞 Startseite: Bilder» (MoveEye Teil 639zzzzf) – eigene Fotos für die Startseite der Homepage, gegen einen falschen
 - `state_haenger_test.py` – /api/state darf nie hängen (5.23.0, Teile 550 / 020): Funktionen, die /api/state ruft, schreiben ins Protokoll, und
 - `statusbox_test.py` – Status-Anzeige am Pi-Bildschirm und Web-Wächter (Teil 639zzzzzzzs, 145, 550; Besitzer 01.12.2026: «zwei- bis dreimal über den

@@ -111,10 +111,13 @@ func _run() -> void:
 	await wait(0.1)
 	var dyaw: float = absf(wrapf(main.view_cam.global_rotation.y - o0, -PI, PI))
 	ok("rechter Stick: die Kamera dreht (%.2f rad)" % dyaw, dyaw > 0.3)
+	# 23.12.2026: zuerst gehen, dann L3 (wie beim Spielen). Vorher L3 im Stehen und danach gehen: Stehen länger als 0,4 s schaltet das
+	# Sprinten richtig wieder aus, ein einziger Hänger des vollen Rechners dazwischen genügte für «L3: sprinten an» rot.
+	ax = [0.0, -1.0, 0.0, 0.0]
+	await wait(0.3)
 	bt[10] = 1.0
 	await wait(0.1)
 	bt[10] = 0.0
-	ax = [0.0, -1.0, 0.0, 0.0]
 	await wait(0.4)
 	ok("L3: sprinten an", TB.sprint and p.run)
 	ax = [0.0, 0.0, 0.0, 0.0]

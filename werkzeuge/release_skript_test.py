@@ -9,6 +9,7 @@ release_pruefen.py …) durch kleine Stellvertreter und GitHub durch ein Ersatz-
   · MoveEye: ohne grünes VOLLES CI des Inhalts-Commits wird nie gepusht (Lauf nach Thema zählt nicht; Voll-Lauf wird gestartet)
   · nur Sim / Gehäuse / Werkzeuge / Texte (Besitzer 13.12.2026): ein grüner Lauf NACH THEMA genügt (ein voller auch); «doppelt» /
     «probe» zählen nie; fehlt er, wird ein Lauf nach den Regeln gestartet (nicht --voll); MoveEye + Gehäuse braucht weiter VOLL
+  · zweite grosse Prüfung kurz (Besitzer 23.12.2026): nur mit Schalter, früherer grüner grosser Prüfung und nur dem veröffentlichten Sim
   · kein fast-forward (main weiter) -> Stopp statt ungeprüftem Merge-Stand
   · Signieren ändert mehr als versions.json -> Stopp
   · nur eine Version unterwegs, Spur-Erkennung (MoveEye / Sim / Gehäuse), «Zuletzt veröffentlicht: …»
@@ -84,7 +85,8 @@ def schreiben(pfad, text):
 
 class ErsatzCI:
     """GitHub stand-in: runs per commit, a full run can be «started»"""
-    def __init__(self, laeufe=None, nach_start=None, main_rc=0):
+    def __init__(self, laeufe=None, nach_start=None, main_rc=0, gross=()):
+        self.gross = list(gross)                            # commits with a green full run (newest first)
         self.runs = laeufe or []
         self.nach_start = nach_start
         self.main_rc = main_rc
@@ -93,6 +95,9 @@ class ErsatzCI:
     def laeufe(self, sha):
         self.aufrufe.append(("laeufe", sha))
         return [dict(r) for r in self.runs]
+
+    def volle_gruene(self, zweig):
+        return list(self.gross)
 
     def warten(self, sha):
         self.aufrufe.append(("warten", sha))
@@ -270,6 +275,81 @@ def t_voll_gestartet(f):
     ci = ErsatzCI([TEIL_GRUEN], nach_start=VOLL_GRUEN)
     assert f.lauf(ci) == 0, f.text[-1500:]
     assert f.origin_main() != f.main_vorher
+
+
+KURZ_GRUEN = dict(TEIL_GRUEN, id=17, art="kurz", createdAt="2026-12-09T13:00:00Z")
+
+
+def sim_dazwischen(f, extra=None):
+    """the case of the short second check: the full run of f.sha was green, then a simulator was published on main and merged in"""
+    gross = f.sha
+    schreiben(os.path.join(f.rep, "simulator3d", "scripts", "main.gd"), 'const VERSION := "1.1.0"\n')
+    man = json.load(open(os.path.join(f.rep, "versions.json")))
+    man["sim"] = {"ver": "1.1.0"}
+    schreiben(os.path.join(f.rep, "versions.json"), json.dumps(man))
+    for pfad, text in (extra or {}).items():
+        schreiben(os.path.join(f.rep, pfad), text)
+    git(f.rep, "add", "-A")
+    git(f.rep, "commit", "-q", "-m", "Sim 1.1.0")
+    git(f.rep, "push", "-q", "origin", "main")
+    git(f.rep, "checkout", "-q", "real-x")
+    git(f.rep, "merge", "-q", "--no-edit", "main")
+    git(f.rep, "push", "-q", "origin", "real-x")
+    f.sha = git(f.rep, "rev-parse", "HEAD")
+    git(f.rep, "checkout", "-q", "main")
+    f.main_vorher = f.origin_main()
+    return gross
+
+
+class mit_kurz:
+    """the switch of ci_kurz.py for one test"""
+    def __init__(self, an):
+        self.an = an
+
+    def __enter__(self):
+        self.alt, release.ci_kurz.AN = release.ci_kurz.AN, self.an
+
+    def __exit__(self, *a):
+        release.ci_kurz.AN = self.alt
+
+
+@fall("zweite grosse Prüfung kurz: nur der veröffentlichte Sim dazu, Regel an -> veröffentlicht")
+def t_kurz(f):
+    gross = sim_dazwischen(f)
+    with mit_kurz(True):
+        ci = ErsatzCI([KURZ_GRUEN], gross=[gross])
+        assert f.lauf(ci) == 0, f.text[-1500:]
+    assert f.origin_main() != f.main_vorher and "zweite Prüfung kurz: ja" in f.text
+    assert not any(x[0] == "voll_starten" for x in ci.aufrufe)
+
+
+@fall("zweite grosse Prüfung kurz, aber die Regel ist aus -> Stopp")
+def t_kurz_aus(f):
+    gross = sim_dazwischen(f)
+    with mit_kurz(False):
+        gestoppt(f, f.lauf(ErsatzCI([KURZ_GRUEN], gross=[gross])))
+
+
+@fall("Lauf «kurz», aber eine gemeinsame Datei ist geändert -> Stopp (alles nötig)")
+def t_kurz_gemeinsam(f):
+    gross = sim_dazwischen(f, {"simulator3d/ui_gemeinsam.json": "{}"})
+    with mit_kurz(True):
+        gestoppt(f, f.lauf(ErsatzCI([KURZ_GRUEN], gross=[gross])))
+    assert "gemeinsame Datei geändert" in f.text
+
+
+@fall("Lauf «kurz» ohne frühere grüne grosse Prüfung -> Stopp (die erste grosse bleibt Pflicht)")
+def t_kurz_ohne_gross(f):
+    sim_dazwischen(f)
+    with mit_kurz(True):
+        gestoppt(f, f.lauf(ErsatzCI([KURZ_GRUEN])))
+
+
+@fall("Lauf «kurz» grün, danach ein voller Lauf rot -> Stopp")
+def t_kurz_dann_rot(f):
+    gross = sim_dazwischen(f)
+    with mit_kurz(True):
+        gestoppt(f, f.lauf(ErsatzCI([KURZ_GRUEN, dict(VOLL_ROT, createdAt="2026-12-09T14:00:00Z")], gross=[gross])))
 
 
 @fall("Zweig auf origin weiter als der gemeldete Commit, kein voller Lauf -> Stopp (Voll-Lauf würde den Kopf prüfen)")
