@@ -1,8 +1,14 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 23.12.2026 · Version **3.130.0** · MoveEye **5.27.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 23.12.2026 · Version **3.131.0** · MoveEye **5.28.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.131.0 (real-sim-3131, 23.12.2026): Pausenmenüs, Fenster schliessen, Spiel-Assistent am Handy
+
+- **Freigabe:** Besitzer 23.12.2026, 18:15. Quelle `wip-sim-3131` (Rückgabe mit allen Punkten und Tests: `docs/sim_3131/RUECKGABE.md`).
+- **Neuerungen nur im Simulator:** `inhalte/neu_punkte.json` («sim», gleicher Aufbau wie in `ui_gemeinsam.json`) wird in `news.gd` dazugenommen. Damit braucht ein reines Sim-Release für seine Einträge kein MoveEye-Release mehr; `ui_gemeinsam.json` bleibt unverändert. Neuerungen ohne Ziel stehen unter «klein» (jede Zeile unter «punkte» braucht einen Link).
+- **Offen:** Rumantsch der neuen Texte zum Korrekturlesen; echter Controller, echtes Handy.
 
 ## NEU 3.130.0 (real-sim-3130, 23.12.2026): «Neu in dieser Version» mit Links, ein grosses Fenster, Stick überall gleich
 
