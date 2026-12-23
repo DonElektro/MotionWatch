@@ -50,6 +50,14 @@ func wait(s: float) -> void:
 	await create_timer(s, true, false, true).timeout
 
 
+func _bis(f: Callable, max_s: float) -> bool:
+	"""auf den Zustand warten (höchstens max_s Sekunden), statt eine feste Zeit"""
+	var ende := Time.get_ticks_msec() + int(max_s * 1000.0)
+	while not bool(f.call()) and Time.get_ticks_msec() < ende:
+		await process_frame
+	return bool(f.call())
+
+
 func _ctl(d: Dictionary) -> Dictionary:
 	return main._control(d)
 
@@ -224,7 +232,8 @@ func _beissziele(ex, p, H) -> void:
 		var gp: Vector3 = nd.global_transform * (nd.get_meta("beiss_griff") as Vector3)
 		await _hund_vor(H, g, gp)
 		_hund({"beissen": true})
-		await wait(2.6)
+		await _bis(func(): return str(H.info()["beissen"]) != "hin", 12.0)     # 23.12.2026: bis er zupackt (vorher fest 2,6 s)
+		await wait(0.6)
 		var ib: Dictionary = H.info()
 		var art := "tragen" if was == "Stock" else "ziehen"
 		ok("%s: gepackt (%s / %s)" % [was, ib["beissen"], ib["beissen_art"]], str(ib["beissen"]) == "fest" and str(ib["beissen_art"]) == art)
@@ -262,6 +271,7 @@ func _beissziele(ex, p, H) -> void:
 	for i in range(12):
 		await wait(0.2)
 		lehnt = maxf(lehnt, absf(pa.rotation.x) + absf(pa.rotation.z))
+	await _bis(func(): return H._zug.length() > 0.03, 12.0)       # (23.12.2026: bei wenigen Bildern dauert der Ruck länger als 3,4 s)
 	var ir: Dictionary = H.info()
 	ok("Rucksack-Riemen: gepackt (%s / %s), hängt dran (%s)" % [ir["beissen"], ir["beissen_art"], g.trick], str(ir["beissen"]) == "fest" and str(ir["beissen_art"]) == "rucksack" and g.trick == "beissen_hoch")
 	var zug: float = H._zug.length()
@@ -312,7 +322,8 @@ func _beissziele(ex, p, H) -> void:
 		var gp5: Vector3 = rn.global_transform * (rn.get_meta("beiss_griff") as Vector3)
 		await _hund_vor(H, g, gp5, 0.5)
 		_hund({"beissen": true})
-		await wait(2.6)
+		await _bis(func(): return str(H.info()["beissen"]) != "hin", 12.0)     # 23.12.2026: bis er zupackt (vorher fest 2,6 s)
+		await wait(0.6)
 		ok("Rucksack am Boden: gepackt (%s)" % H.info()["beissen_art"], str(H.info()["beissen_art"]) == "rucksack_boden" and str(H.info()["beissen"]) == "fest")
 		var r0 := rn.global_position
 		H.test_lauf(Vector2(0.6, 0.0), 2.5, false)
