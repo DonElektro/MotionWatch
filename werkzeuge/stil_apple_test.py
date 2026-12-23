@@ -134,7 +134,9 @@ def main():
               and "--line:#38383a" in s, "gruppierter Block: Trennlinie 0,5 px var(--line) = #38383a (Regel)")
         for u in ("/more", "/protect", "/recordings"):
             pruef('id="st-css"' in holen(base, u), "Hauptseite %s folgt dem Stil" % u)
-        for u in ("/info/", "/karte"):
+        h = holen(base, "/karte")                                         # 5.25.0: one of the pages with the shared parts (UI_PAGES)
+        pruef(h.count('id="st-css"') == 1 and h.count('id="ui-css"') == 1 and h.count('id="kbm-b"') == 1, "Unterseite /karte folgt dem Stil (Bausteine, Ebenen-Knopf je einmal)")
+        for u in ("/info/",):
             try:
                 h = holen(base, u)
             except Exception:
