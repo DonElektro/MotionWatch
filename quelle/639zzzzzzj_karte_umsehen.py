@@ -3,7 +3,7 @@
 #@ Einstieg: UM_JS (window.KU: start(), ende()), ku_namen() (GET /karte/namen/<key>.json)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: –
+#@ Tests: umsehen_selftest
 #@ Entscheide: drehen = Richtung, neigen = Blick, Höhe 2–1000 m (Start 120 m), Finger korrigiert den Kompass, Standort bleibt im Browser (Besitzer 23.12.2026, 17:02)
 # ----------------------------------------------------------------------------
 #   * Der Standort bleibt im Browser: die Namen kommen als eine Liste für die ganze Schweiz, nicht als Anfrage mit einem Ort.
@@ -28,6 +28,9 @@ _HX_UM = {
     "No motion sensor found": ("Kein Bewegungssensor gefunden", "Aucun capteur de mouvement trouvé", "Nessun sensore di movimento trovato", "Nagin sensor da moviment chattà"),
     "Access to the motion sensor was refused": ("Zugriff auf den Bewegungssensor verweigert", "Accès au capteur de mouvement refusé",
                                                 "Accesso al sensore di movimento negato", "Access al sensor da moviment refusà"),
+    "Looking for your place …": ("Standort wird gesucht …", "Recherche de la position …", "Ricerca della posizione …", "Tschertgar la posiziun …"),
+    "Without your place: you stand in the middle of the map": ("Ohne Standort: Du stehst in der Mitte der Karte", "Sans position : tu es au milieu de la carte",
+                                                               "Senza posizione: sei al centro della mappa", "Senza posiziun: ti stas entamez la charta"),
     "Sun": ("Sonne", "Soleil", "Sole", "Sulegl"),
     "Moon": ("Mond", "Lune", "Luna", "Glina"),
     "Align": ("Ausrichten", "Aligner", "Allineare", "Drizzar"),
@@ -95,6 +98,7 @@ UM_CSS = """
 #ku button{height:44px;min-width:44px;border-radius:22px;padding:0 14px;font:500 15px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #ku button:focus-visible,#ku-r:focus-visible{outline:3px solid #64a8ff;outline-offset:2px}
 #ku button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ui #ku-b{width:auto;padding:0 14px 0 11px;gap:7px;font-size:15px;font-weight:500;top:calc(66px + var(--kt,0px))}.ui #kq-map.kq-fs #ku-b{top:calc(122px + var(--kt,0px))}#ku-b svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #ku-x{right:calc(12px + var(--r));top:calc(12px + var(--t));padding:0!important}
 #ku-k{left:calc(12px + var(--l));right:calc(68px + var(--r));top:calc(12px + var(--t));height:44px;overflow:hidden}
 #ku-k canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -229,6 +233,9 @@ UM_JS = r"""
     const nein = T("Access to the motion sensor was refused"), q = [DeviceOrientationEvent, window.DeviceMotionEvent].filter(x => x && typeof x.requestPermission === "function").slice(0, 1); return q.length ? Promise.all(q.map(x => x.requestPermission())).then(r => { if (r.some(x => x !== "granted")) throw nein; }, () => { throw nein; }) : Promise.resolve(); }   // iOS: only from the tap itself
   function gyro(S, v, frage) { if (!v) { S.gyro = false; sensor(S, false); gy(S); return; } (frage || erlaubnis()).then(() => { if (KU.st !== S) return; S.gyro = true; sensor(S, true); gy(S); if (!lies("mw-um-tipp")) { schreib("mw-um-tipp", "1"); hinweis(S, T("Push sideways until the direction is right")); } }).catch(e => { if (KU.st === S) { S.gyro = false; gy(S); hinweis(S, String(e && e.message || e)); } }); }
   function ort(S, v) { if (v && navigator.geolocation && window.isSecureContext && !S.fest) S.wid = navigator.geolocation.watchPosition(p => { if (KU.st === S) stehe(S, p.coords.latitude, p.coords.longitude, p.coords.accuracy); }, () => {}, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000}); else if (!v && S.wid != null) { navigator.geolocation.clearWatch(S.wid); S.wid = null; } }
+  // the own place, once before the start (at most 6 s); null = not allowed, not known or outside the map
+  const wo = () => new Promise(r => { if (!navigator.geolocation || !window.isSecureContext) { r(null); return; } const z = setTimeout(() => r(null), 6000); navigator.geolocation.getCurrentPosition(p => { clearTimeout(z); const a = [p.coords.latitude, p.coords.longitude]; r(KQ.hoeheDrin(...a) ? a : null); }, () => { clearTimeout(z); r(null); }, {enableHighAccuracy: true, maximumAge: 60000, timeout: 5500}); });
+  function wach(S, v) { try { if (v && !S.wl && navigator.wakeLock) navigator.wakeLock.request("screen").then(w => { if (KU.st !== S) { w.release(); return; } S.wl = w; w.addEventListener("release", () => { S.wl = null; }); }).catch(() => {}); if (!v && S.wl) { S.wl.release(); S.wl = null; } } catch (e) {} }
   function stehe(S, la, lo, gen) { if (!KQ.hoeheDrin(la, lo)) return; const d = Math.hypot((la - S.la) * 111195, (lo - S.lo) * 111195 * Math.cos(la * RAD)); if (S.da && d < Math.max(4, Math.min(25, (gen || 0) * 0.5))) return; KQ.hoeheAt(la, lo).then(g => { if (KU.st !== S || g == null) return; if (S.da && d < 500) S.ziel = [la, lo, g]; else { S.la = la; S.lo = lo; S.g = g; S.ziel = null; feld(S).then(() => { if (KU.st === S) { umkreis(S); S.dirty = true; } }); } S.da = true; S.dirty = true; }); }
   function feld(S) { const P = [], r = 45000; for (let a = -1; a <= 1.01; a += 0.125) for (let b = -1; b <= 1.01; b += 0.125) P.push([S.la + a * r / 111195, S.lo + b * r / 111195 / Math.cos(S.la * RAD)]); const N = [], q = 1500; for (let a = -1; a <= 1; a += 0.5) for (let b = -1; b <= 1; b += 0.5) N.push([S.la + a * q / 111195, S.lo + b * q / 111195 / Math.cos(S.la * RAD)]);
     return Promise.all([KQ.hoeheFeld(P, 36), KQ.hoeheFeld(N, 9)]).then(([h, n]) => { const la = S.la, lo = S.lo, x = q / 111195 / Math.cos(la * RAD), y = q / 111195; S.hf = (a, b) => { if (Math.abs(a - la) < y && Math.abs(b - lo) < x) { const z = n(a, b); if (z != null) return z; } return h(a, b); }; }); }                // close by the fine heights, the coarse ones for the mountains far away
@@ -239,7 +246,7 @@ UM_JS = r"""
     S.nbox = el("div", "f"); S.nbox.id = "ku-n"; S.hi = el("canvas", "f"); S.hi.id = "ku-h"; S.pf = el("div", "k f"); S.pf.id = "ku-p"; S.pf.hidden = true; const ab_ = el("button", "f", T("Align")); ab_.type = "button"; ab_.id = "ku-a"; ab_.onclick = () => richten(S, true); const zb = el("div", "k f"); zb.id = "ku-z"; S.zt = el("div"); const zj = el("button", "", T("That is right")), zn = el("button", "", T("Cancel")); zj.type = zn.type = "button"; zj.id = "ku-j"; zj.onclick = () => { schreib("mw-um-nord", S.fin.toFixed(4)); richten(S, false); hinweis(S, T("Direction saved")); }; zn.onclick = () => { S.yaw = wrap(S.yaw - S.fin + S.finv); S.fin = S.finv; schreib("mw-um-nord", S.fin.toFixed(4)); richten(S, false); }; zb.append(S.zt, zj, zn); const k = el("div", "k f"); k.id = "ku-k"; S.cv = el("canvas"); k.append(S.cv); const x = el("button"); x.type = "button"; x.id = "ku-x"; x.title = T("Close"); x.setAttribute("aria-label", T("Close")); x.append(kreuz()); x.onclick = () => KU.ende();
     S.i = el("div", "k f"); S.i.id = "ku-i"; S.i.append(el("b"), el("div")); S.gb = el("button", "f"); S.gb.type = "button"; S.gb.id = "ku-g"; S.gb.onclick = () => gyro(S, !S.gyro);
     const r = S.r = el("div", "k f"); r.id = "ku-r"; r.tabIndex = 0; r.setAttribute("role", "slider"); r.setAttribute("aria-label", T("Height above ground")); r.setAttribute("aria-orientation", "vertical"); r.setAttribute("aria-valuemin", HMIN); r.setAttribute("aria-valuemax", HMAX); S.kn = el("div", "kn"); S.wt = el("div", "w"); const o = el("div", "n", HMAX + " m"), u = el("div", "n", HMIN + " m"); o.style.top = 0; u.style.bottom = 0; r.append(el("div", "s"), o, u, S.kn, S.wt);
-    const zieh = e => { const b = r.getBoundingClientRect(); S.ht = rund(KU.hoehe(1 - (e.clientY - b.top - 26) / (b.height - 52))); knopf(S); S.dirty = true; }; r.onpointerdown = e => { e.stopPropagation(); try { r.setPointerCapture(e.pointerId); } catch (q) {} r.onpointermove = zieh; zieh(e); }; r.onpointerup = r.onpointercancel = () => { r.onpointermove = null; };
+    const zieh = e => { const b = r.getBoundingClientRect(); const t = 1 - (e.clientY - b.top - 26) / (b.height - 52); S.ht = t > 0.98 ? HMAX : t < 0.02 ? HMIN : rund(KU.hoehe(t)); knopf(S); S.dirty = true; }; r.onpointerdown = e => { e.stopPropagation(); try { r.setPointerCapture(e.pointerId); } catch (q) {} r.onpointermove = zieh; zieh(e); }; r.onpointerup = r.onpointercancel = () => { r.onpointermove = null; };
     r.onkeydown = e => { const d = {ArrowUp: 0.03, ArrowRight: 0.03, ArrowDown: -0.03, ArrowLeft: -0.03, PageUp: 0.15, PageDown: -0.15}[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); S.ht = klemm(rund(KU.hoehe(KU.regler(S.ht) + d)) + (d > 0 && S.ht < 20 ? 1 : 0), HMIN, HMAX); knopf(S); S.dirty = true; };
     S.w = el("div", "k", T("Loading the view …")); S.w.id = "ku-w"; box.append(S.hi, S.nbox, k, S.pf, ab_, zb, S.i, S.gb, r, x, S.w); gy(S);
     // fingers: one = the direction (corrects the compass while the phone steers), two = zoom
@@ -251,20 +258,29 @@ UM_JS = r"""
     box.onwheel = e => { e.preventDefault(); S.fov = klemm(S.fov * (e.deltaY > 0 ? 1.1 : 1 / 1.1), 12, 75); map.setVerticalFieldOfView(S.fov); S.dirty = true; };
     S.key = e => { if (e.key === "Escape") KU.ende(); }; document.addEventListener("keydown", S.key);
     S.gross = () => { const v = map.getCanvas(); S.W = v.clientWidth; S.H = v.clientHeight; knopf(S); S.dirty = true; S.tw = 0; }; map.on("resize", S.gross);
-    S.weg = () => { if (document.hidden) { sensor(S, false); ort(S, false); } else { if (S.gyro) sensor(S, true); ort(S, true); } }; document.addEventListener("visibilitychange", S.weg);
+    S.weg = () => { if (document.hidden) { sensor(S, false); ort(S, false); wach(S, false); } else { wach(S, true);  if (S.gyro) sensor(S, true); ort(S, true); } }; document.addEventListener("visibilitychange", S.weg);
     // what comes back afterwards
     const sym = map.getStyle().layers.filter(l => (l.type === "symbol" || /^wc-/.test(l.id)) && map.getLayoutProperty(l.id, "visibility") !== "none").map(l => l.id), t = map.getTerrain();
     S.alt = {c, z: map.getZoom(), b: map.getBearing(), p: map.getPitch(), mp: map.getMaxPitch(), pr: map.getPixelRatio(), fov: map.getVerticalFieldOfView(), t: t && {source: t.source, exaggeration: t.exaggeration}, d3: !!t, bed: BEDIEN.filter(q => map[q] && map[q].isEnabled()), sym, kl: map.getCenterClampedToGround()};
+    S.stil = () => { if (KU.st !== S || !map.isStyleLoaded() || !S.oben) return; const t = map.getTerrain(); if (t && t.exaggeration === 1) return; K3.gelaende(true); const q = map.getTerrain(); if (q) map.setTerrain({source: q.source, exaggeration: 1}); map.getStyle().layers.forEach(l => { if (l.type === "symbol" || /^wc-/.test(l.id)) map.setLayoutProperty(l.id, "visibility", "none"); }); S.dirty = true; }; map.on("styledata", S.stil);     // light / dark while looking around: a new style
     map.stop(); S.alt.bed.forEach(q => map[q].disable()); sym.forEach(q => map.setLayoutProperty(q, "visibility", "none")); host.classList.add("ku-an"); host.appendChild(box); if (window.KT) { S.alt.busy = KT.busy; KT.busy = true; } S.gross();
     const da = () => KU.st === S, warte = ms => new Promise(q => setTimeout(q, ms));
     return (async () => { map.setMaxPitch(180); map.setCenterClampedToGround(false); map.setVerticalFieldOfView(S.fov); S.pr = Math.min(2, S.alt.pr); if (S.pr !== S.alt.pr) map.setPixelRatio(S.pr);
+      // a missing relief tile (edge of the data) comes as 0 m, as in 639zzzzzzi
+      const rq = map.getSource("relief"); if (rq && rq.setTiles && /\/karte\/t\//.test(rq.tiles[0]) && !/f=1/.test(rq.tiles[0])) rq.setTiles(rq.tiles.map(u => u + "?f=1"));
       for (let i = 0; i < 40 && !map.getTerrain(); i++) { K3.gelaende(true); await warte(100); if (!da()) return false; } const q = map.getTerrain(); if (q) map.setTerrain({source: q.source, exaggeration: 1});
+      if (!S.fest) { S.w.textContent = T("Looking for your place …"); const p = await wo(); if (!da()) return false; if (p) { S.la = p[0]; S.lo = p[1]; S.da = true; } else S.ohne = true; S.w.textContent = T("Loading the view …"); }
       const [g, N] = await Promise.all([KQ.hoeheAt(S.la, S.lo), KU.liste(), feld(S)]); if (!da()) return false; S.namen = N; S.g = g || S.hf(S.la, S.lo) || 0; umkreis(S); kamera(S); for (let i = 0; i < 60 && !map.areTilesLoaded(); i++) { await warte(150); if (!da()) return false; }
-      box.classList.remove("laden"); S.w.textContent = ""; S.gross(); S.raf = requestAnimationFrame(z => bild(S, z)); gyro(S, true, frage); ort(S, true); return true; })().catch(e => { if (window.console) console.warn("Umsehen", e); if (da()) S.w.textContent = "⚠ " + (e && e.message || e); return false; }); };
+      box.classList.remove("laden"); S.oben = true; S.w.textContent = ""; S.gross(); S.raf = requestAnimationFrame(z => bild(S, z)); gyro(S, true, frage); ort(S, true); wach(S, true); if (S.ohne) hinweis(S, T("Without your place: you stand in the middle of the map")); return true; })().catch(e => { if (window.console) console.warn("Umsehen", e); if (da()) S.w.textContent = "⚠ " + (e && e.message || e); return false; }); };
   let LI = null; KU.liste = () => LI || (LI = fetch("/karte/namen/" + KU.key + ".json").then(r => r.ok ? r.json() : []).catch(() => { LI = null; return []; }));
-  KU.ende = () => { const S = KU.st; if (!S) return; const m = S.map, A = S.alt; KU.st = null; KU.an = false; cancelAnimationFrame(S.raf); S.gyro = false; sensor(S, false); ort(S, false); clearTimeout(S.hw); document.removeEventListener("keydown", S.key); document.removeEventListener("visibilitychange", S.weg); m.off("resize", S.gross); S.box.remove(); S.host.classList.remove("ku-an");
+  KU.ende = () => { const S = KU.st; if (!S) return; const m = S.map, A = S.alt; KU.st = null; KU.an = false; cancelAnimationFrame(S.raf); S.gyro = false; sensor(S, false); ort(S, false); wach(S, false); clearTimeout(S.hw); m.off("styledata", S.stil); document.removeEventListener("keydown", S.key); document.removeEventListener("visibilitychange", S.weg); m.off("resize", S.gross); S.box.remove(); S.host.classList.remove("ku-an");
     if (S.pr && S.pr !== A.pr) m.setPixelRatio(A.pr); m.setVerticalFieldOfView(A.fov); m.setCenterClampedToGround(A.kl); if (A.d3) m.setTerrain(A.t); else if (window.K3) K3.gelaende(false); m.jumpTo({center: A.c, zoom: A.z, bearing: A.b, pitch: A.p, roll: 0}); m.setMaxPitch(A.mp);
     A.bed.forEach(k => m[k].enable()); A.sym.forEach(k => { if (m.getLayer(k)) m.setLayoutProperty(k, "visibility", "visible"); }); if (window.KT) KT.busy = A.busy; };
+  // ---- the button on the map: only in 3D, only on the map of Switzerland (the Bergtal is made up, nobody stands there) ----
+  const auge = () => { const N = "http://www.w3.org/2000/svg", s = document.createElementNS(N, "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); ["M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"].forEach(d => { const p = document.createElementNS(N, "path"); p.setAttribute("d", d); s.append(p); }); return s; };
+  function knopfda() { const host = document.getElementById("kq-map"), m = window.KQMAP; if (!host || !m || !m.on) { setTimeout(knopfda, 400); return; } const b = el("button", "kbm-b"); b.type = "button"; b.id = "ku-b"; b.append(auge(), el("span", "", T("Look around"))); b.hidden = true; b.onclick = e => { e.stopPropagation(); KU.start(); }; host.append(b);
+    const neu = () => { b.hidden = !(m.getTerrain && m.getTerrain()) || !!(window.BK && BK.mode === "berg") || !(window.KQ && KQ.hoeheFeld && window.K3 && !K3.host); b.lastChild.textContent = T("Look around"); }; KU.neu = neu; m.on("terrain", neu); m.on("styledata", neu); document.addEventListener("kq-ansicht", neu); neu(); }
+  if (document.addEventListener) document.addEventListener("DOMContentLoaded", knopfda);
   KU.schau = (yaw, pit, h) => { const S = KU.st; if (!S) return; S.gyro = false; sensor(S, false); S.yaw = yaw * RAD; S.pit = pit * RAD; if (h) S.h = S.ht = h; knopf(S); sicht(S); kamera(S); kompass(S); werte(S); malHimmel(S); waehle(S); namen(S); };
 })();
 """
@@ -279,3 +295,43 @@ def _pf_639zzzzzzj(html, active, page):                          # PAGE_FILTERS:
 
 
 PAGE_FILTERS.append(_pf_639zzzzzzj)
+
+_HELP_UM = {
+    "de": ("👁 Umsehen mit dem Handy", "(Mehr → 🗺 Karte, Ebenen-Knopf, «3D», dann «Umsehen»; auch im Vollbild): Du stehst auf der 3D-Karte an deinem Standort. Handy drehen = Richtung, neigen = Blick hoch oder runter. Rechts der Regler für die Höhe über Boden (2 bis 1000 m), zwei Finger zoomen. Gipfel zeigen Name, Höhe und Entfernung, oben läuft der Kompass mit. Am Himmel stehen Sonne und Mond, die gelbe Linie ist die Bahn der Sonne von heute mit den Uhrzeiten. Stimmt die Richtung nicht: «Ausrichten», Handy auf Sonne oder Mond richten, seitlich schieben, bis sie im Ring stehen, «Stimmt». Nicht direkt in die Sonne schauen. Bewegungssensor und Standort gehen nur über den verschlüsselten Zugang (Tailscale / https). Der Standort bleibt im Browser. Ohne Standort stehst du in der Mitte der Karte. Die Berge sind hier in echter Höhe gezeichnet, nicht überhöht. Nur auf der Schweizer Karte."),
+    "en": ("👁 Look around with the phone", "(More → 🗺 Map, layers button, “3D”, then “Look around”; also in full screen): you stand on the 3D map where you are. Turn the phone = direction, tilt it = look up or down. On the right the slider for the height above ground (2 to 1000 m), two fingers zoom. Peaks show name, height and distance, the compass runs along at the top. Sun and moon are in the sky, the yellow line is today’s path of the sun with the hours. If the direction is wrong: “Align”, point the phone at the sun or the moon, push sideways until they are in the ring, “That is right”. Do not look straight into the sun. Motion sensor and place only work over the encrypted access (Tailscale / https). The place stays in the browser. Without it you stand in the middle of the map. The mountains are drawn in their real height here. Only on the map of Switzerland."),
+    "fr": ("👁 Regarder autour avec le téléphone", "(Plus → 🗺 Carte, bouton des couches, « 3D », puis « Regarder autour » ; aussi en plein écran) : tu te trouves sur la carte 3D à ta position. Tourner le téléphone = direction, l’incliner = regarder en haut ou en bas. À droite le curseur de la hauteur au-dessus du sol (2 à 1000 m), deux doigts pour zoomer. Les sommets montrent nom, altitude et distance, la boussole suit en haut. Le soleil et la lune sont dans le ciel, la ligne jaune est la course du soleil d’aujourd’hui avec les heures. Si la direction n’est pas juste : « Aligner », diriger le téléphone vers le soleil ou la lune, glisser de côté jusqu’à ce qu’ils soient dans l’anneau, « C’est juste ». Ne pas regarder le soleil en face. Le capteur de mouvement et la position ne fonctionnent que par l’accès chiffré (Tailscale / https). La position reste dans le navigateur. Sans position, tu es au milieu de la carte. Les montagnes ont ici leur vraie hauteur. Seulement sur la carte de la Suisse."),
+    "it": ("👁 Guardarsi intorno con il telefono", "(Altro → 🗺 Mappa, pulsante dei livelli, «3D», poi «Guardarsi intorno»; anche a schermo intero): sei sulla mappa 3D nella tua posizione. Girare il telefono = direzione, inclinarlo = guardare in alto o in basso. A destra il cursore dell’altezza dal suolo (da 2 a 1000 m), due dita per lo zoom. Le cime mostrano nome, quota e distanza, in alto scorre la bussola. In cielo ci sono sole e luna, la linea gialla è il percorso del sole di oggi con le ore. Se la direzione non è giusta: «Allineare», puntare il telefono verso il sole o la luna, trascinare di lato finché sono nell’anello, «È giusto». Non guardare direttamente il sole. Il sensore di movimento e la posizione funzionano solo tramite l’accesso cifrato (Tailscale / https). La posizione resta nel browser. Senza posizione sei al centro della mappa. Qui le montagne hanno la loro vera altezza. Solo sulla mappa della Svizzera."),
+    "rm": ("👁 Guardar enturn cun il telefonin", "(Dapli → 🗺 Charta, buttun dals nivels, «3D», lura «Guardar enturn»; er en il maletg entir): ti stas sin la charta 3D a tia posiziun. Volver il telefonin = direcziun, inclinar = guardar ensi u engiu. A dretga il regulatur per l’autezza sur il terren (2 fin 1000 m), dus dets per zoomar. Ils pizs mussan num, autezza e distanza, sura curra la busla. Al tschiel stattan il sulegl e la glina, la lingia melna è il viadi dal sulegl d’oz cun las uras. Sche la direcziun na constat betg: «Drizzar», drizzar il telefonin vers il sulegl u la glina, stumplar da la vart fin ch’els èn en l’anè, «Constat». Betg guardar directamain en il sulegl. Il sensor da moviment e la posiziun funcziunan mo sur l’access criptà (Tailscale / https). La posiziun resta en il navigatur. Senza posiziun stas ti entamez la charta. Las muntognas han qua lur vaira autezza. Mo sin la charta da la Svizra."),
+}
+
+
+def _help_um(doc, lang):
+    h_, x_ = _HELP_UM[lang]
+    anchor = _HELP_K3[lang][0]
+    if h_ in doc or anchor not in doc:
+        return doc
+    from html import escape as _e
+    i = doc.find("</li>", doc.find(anchor))
+    return doc if i < 0 else doc[:i + 5] + f"<li><b>{h_}</b> {_e(x_, quote=False)}</li>" + doc[i + 5:]
+
+
+_hp_en_um = HELP_PAGE.find('<div lang="en">')
+if _hp_en_um > 0:
+    HELP_PAGE = _help_um(HELP_PAGE[:_hp_en_um], "de") + _help_um(HELP_PAGE[_hp_en_um:], "en")
+for _L in ("fr", "it", "rm"):
+    if HELP_X.get(_L):
+        HELP_X[_L] = _help_um(HELP_X[_L], _L)
+WEB_UI_LOCAL.update({"mw-um-nord", "mw-um-tipp"})                # the compass of this phone: per device
+
+
+def umsehen_selftest():
+    assert all(len(v) == 4 and all(v) and "ß" not in v[0] for v in _HX_UM.values())
+    pg = kq_page()
+    assert pg.count("window.KU =") == 1 and "/*KUTX*/" not in pg and "/*KUKEY*/" not in pg and ku_key() in pg
+    assert "innerHTML" not in UM_JS and "/api/" not in UM_JS and UM_JS.count("fetch(") == 1, "the place never leaves the browser"
+    assert role_allows("view", "/karte/namen/" + ku_key() + ".json", "GET", {}, []), "every logged-in user"
+    assert _HELP_UM["de"][0] in HELP_PAGE and _HELP_UM["en"][0] in HELP_PAGE and all(_HELP_UM[L_][0] in HELP_X[L_] for L_ in ("fr", "it", "rm") if HELP_X.get(L_))
+    return "texts, page, rights, manual, the place stays in the browser"
+
+
+SELFTEST_EXTRA.append(("Map: look around with the phone (639zzzzzzj)", umsehen_selftest))
