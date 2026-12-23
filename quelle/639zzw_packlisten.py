@@ -2234,7 +2234,7 @@ main#pl.ui{max-width:820px;padding-bottom:30px}
 .pl-shh{display:flex;align-items:center;gap:8px;padding:10px 12px 8px 16px;border-bottom:.5px solid var(--line)}.pl-shh b{flex:1;min-width:0;font-size:17px;font-weight:500;overflow-wrap:anywhere}
 .pl-shh button{min-width:44px;min-height:44px;padding:0}
 .pl-shb{padding:12px 16px;overflow:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
-.pl-shf{display:flex;gap:10px;padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:.5px solid var(--line)}:is(#ui,.ui) .pl-shf>.u-btn{margin:0;flex:1;width:auto;min-width:0}
+.pl-shf{display:flex;gap:10px;padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:.5px solid var(--line)}:is(#ui,.ui) .pl-shf>.u-btn{margin:0!important;flex:1;width:auto;min-width:0}
 .pl-f{display:flex;flex-direction:column;gap:5px;margin:0 0 14px;min-width:0}.pl-f>span{font-size:13px;color:var(--mut)}
 .pl-ov :is(input:not([type=checkbox]),select,textarea){background-color:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;margin:0;box-sizing:border-box}
 .pl-f input,.pl-f select,.pl-f textarea{min-height:44px;width:100%}.pl-f textarea{min-height:120px;resize:vertical}
