@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-23 12:10",
+ "generated": "2026-12-23 13:43",
  "versions": [
+  {
+   "version": "5.25.0",
+   "file": "webcam_bewegung_5_25_0.py",
+   "url": "",
+   "sha256": "27405c4d2127be36ed3633c502f8dfd7fad78b0a5ce94673533982890e63fa86",
+   "date": "2026-12-23 13:42",
+   "notes": "📱 Alle Unterseiten neu gestaltet, wie die iPhone-Einstellungen: grosse Kacheln, klare Zeilen, Seltenes klappt erst beim Antippen auf (Rucksack, Claude-Chat, Blinki, Radio, Wetter, Karte, Wandern, Folge mir, Spielecke, Morse, Servos, GoPro, QR-Codes, Packlisten, Werkstatt, Homepage und weitere). Alle Funktionen sind noch da; im Stil «Klassisch» gleich aufgebaut in den alten Farben · 🎲 Spielecke mit Suche und Gruppen · 🔳 Tipp auf einen QR-Code zeigt ihn gross · 🛑 Servos: Not-Aus immer zuoberst · 🗺️ Homepage: Knopf «Kapitel 7» («Das Tal der drei Steine») bei «Die Karte des Grossvaters»",
+   "size": 3996626,
+   "sig": "a7c7f5438fa8f3c7e00ec00d94c27b8c1f3f95fce290b6d10976acba7345c941c3e27fd7ca8b943b34b0057219fe6b006a7f82d6227b44cd005b16ebc086d50b",
+   "data": {
+    "file": "moveeye_daten_5_25_0.zip",
+    "url": "",
+    "sha256": "e383e3ac2b5c3b2e319582b5a997d64b847dd52c7ed69f1130e4ef0dbf89fbf0",
+    "size": 29137965,
+    "sig": "b0448704390c8a22286e8e6834f46f62e950d0827a756c7a83b8cf8e2395deec4ec8e334b700e04dbe4f8e435cd81679d6c4a7ba3a4e71581b817bd76c395708"
+   }
+  },
   {
    "version": "5.24.0",
    "file": "webcam_bewegung_5_24_0.py",
