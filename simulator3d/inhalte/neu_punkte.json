@@ -96,11 +96,11 @@
     }
    ],
    "klein": {
-    "de": "Der Trailer nennt jetzt die richtige Zahl der Kapitel.",
-    "en": "The trailer now gives the correct number of chapters.",
-    "fr": "La bande-annonce indique maintenant le bon nombre de chapitres.",
-    "it": "Il trailer indica ora il numero giusto di capitoli.",
-    "rm": "Il trailer numna ussa il dretg dumber da chapitels."
+    "de": "Der Trailer nennt jetzt die richtige Zahl der Kapitel.\nGrossvater: Den Knopf «Neu beginnen» gibt es dort nicht mehr, «Ganzes Spiel ab Kapitel 1» macht dasselbe.",
+    "en": "The trailer now gives the correct number of chapters.\nGrandfather: the button «Start over» is gone there, «Whole game from chapter 1» does the same.",
+    "fr": "La bande-annonce indique maintenant le bon nombre de chapitres.\nGrand-père : le bouton «Recommencer» n’y est plus, «Jeu complet depuis le chapitre 1» fait la même chose.",
+    "it": "Il trailer indica ora il numero giusto di capitoli.\nNonno: il pulsante «Ricomincia» lì non c’è più, «Gioco completo dal capitolo 1» fa lo stesso.",
+    "rm": "Il trailer numna ussa il dretg dumber da chapitels.\nTat: il buttun «Cumenzar da nov» na datti là betg pli, «Gieu entir dal chapitel 1» fa il medem."
    }
   },
   "3.131.0": {

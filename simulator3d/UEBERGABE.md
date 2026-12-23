@@ -8,6 +8,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 
 - **Freigabe:** Besitzer 23.12.2026, 21:01 (Planer, Prüfstand, Trailer) und 21:18 (Vierbeiner Pro).
 - **Planer, Dämmerung, Trailer:** Rückgabe `docs/sim_3132/RUECKGABE.md`. `DAEMMERUNG_AB` in `testrun.gd` nennt 3.132.0 und muss zur Nummer des Releases passen.
+- **Grossvater-Karte:** ohne «Neu beginnen» (Besitzer 24.12.2026, 00:30), `neu()` bleibt für MoveEye und `/control`. Ist der neue Modus ausgeschaltet, bleibt der Knopf, weil «Ganzes Spiel» dort fehlt.
 - **Offen:** Rumantsch der neuen Texte zum Korrekturlesen; ein ganzer Prüfstand-Lauf mit MoveEye; der Trailer am Bild.
 
 ### Roboter-Labor «Vierbeiner Pro», Schritt 1 (`wip-vierbeiner-pro`, c5c68d67)
