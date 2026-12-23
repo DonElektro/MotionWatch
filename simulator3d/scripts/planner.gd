@@ -66,6 +66,7 @@ func _ready() -> void:
 	info.add_theme_font_size_override("font_size", 14)
 	v.add_child(info)
 	var row := HFlowContainer.new()                  # bricht um: das ✕ oben rechts bleibt im Bild
+	row.custom_minimum_size.x = 780                    # (Handy: wie bisher als Ganzes verkleinert)
 	row.add_theme_constant_override("h_separation", 8)
 	row.add_theme_constant_override("v_separation", 8)
 	v.add_child(row)

@@ -8,6 +8,7 @@ var pm
 var _list: VBoxContainer
 var _help: Label
 var _sig := ""
+var _rolle: ScrollContainer
 var _breit: Array = []                 # Texte: so breit wie Platz ist (Handy)
 
 const UI = preload("res://scripts/ui_style.gd")
@@ -41,7 +42,11 @@ func _ready() -> void:
 	_help = UI.small("", UI.MUT)
 	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_breit.append(_help)
-	v.add_child(_help)
+	_rolle = ScrollContainer.new()                       # Handy quer: die Hilfe rollt, «Fertig» bleibt im Bild
+	_rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(_rolle)
+	_help.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rolle.add_child(_help)
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 8)
 	row.add_theme_constant_override("v_separation", 8)
@@ -83,6 +88,8 @@ func _process(_dt: float) -> void:
 		if absf((l as Control).custom_minimum_size.x - b) > 0.5:
 			(l as Control).custom_minimum_size.x = b
 			_sig = ""
+	var hh: float = _help.get_combined_minimum_size().y
+	_rolle.custom_minimum_size.y = minf(hh, maxf(60.0, vs.y - 90.0 - (get_combined_minimum_size().y - _rolle.get_combined_minimum_size().y)))
 	reset_size()
 	position = (vs - size) / 2.0
 	for d in pm.devices():

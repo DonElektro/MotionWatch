@@ -918,6 +918,11 @@ func schmal() -> bool:
 	return _frei().size.x < 620.0
 
 
+func flach() -> bool:
+	"""Handy quer: das Fenster nutzt die ganze Höhe, zwei Spalten"""
+	return not schmal() and _frei().size.y < 480.0
+
+
 func _fit() -> void:
 	"""Spielmodus (Besitzer 02.11.2026): the wizard always fits into the part of the window that MoveEye streams to the phone
 	(main.view_rect: left of the control panel) and into the height of the window - before, a wide step grew under the panel
@@ -925,11 +930,12 @@ func _fit() -> void:
 	var vs: Vector2 = get_viewport_rect().size
 	if vs.x < 64.0 or vs.y < 64.0:
 		return
-	var eng := 1 if schmal() else 0
+	var eng := 1 if schmal() else (2 if flach() else 0)
+	prog.custom_minimum_size.y = 36.0 if eng == 2 else 54.0
 	if eng != _war_schmal:
 		_war_schmal = eng
 		_painted = -1
-	if eng == 1:
+	if eng != 0:
 		var fr := _frei()
 		offset_left = fr.position.x + 6.0
 		offset_top = fr.position.y + 8.0
@@ -982,6 +988,8 @@ func _draw_prog() -> void:
 		prog.draw_circle(Vector2(x, y), 11.0, c)
 		var mark := "✓" if i < step else str(i + 1)
 		prog.draw_string(font, Vector2(x - 12, y + 5), mark, HORIZONTAL_ALIGNMENT_CENTER, 24, 13, Color.WHITE)
+		if flach():                                      # quer: der Titel der Seite nennt den Schritt
+			continue
 		if schmal():                                     # schmal: nur der Name des jetzigen Schritts, in der Mitte
 			if i == step:
 				prog.draw_string(font, Vector2(0, y + 34), ST[i], HORIZONTAL_ALIGNMENT_CENTER, w, 13, Color.WHITE)
@@ -1138,7 +1146,7 @@ func _paint() -> void:
 	if not M["quick"].is_empty():                       # 3D-4.x: the three quick starts, big
 		body.add_child(_lab(M["quick_title"], 15, Color(1, 1, 1), false))
 		var qg := GridContainer.new()
-		qg.columns = 1 if schmal() else 3
+		qg.columns = 1 if schmal() else (2 if flach() else 3)
 		qg.add_theme_constant_override("v_separation", 10 if schmal() else 4)
 		qg.add_theme_constant_override("h_separation", 10)
 		body.add_child(qg)
@@ -1162,7 +1170,7 @@ func _paint() -> void:
 		var ob := Button.new()                             # 3D-4.x: «Eigene Regeln»
 		ob.text = plain(str(M["own_btn"]))
 		ob.flat = true
-		ob.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if schmal() else TextServer.AUTOWRAP_OFF
+		ob.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if schmal() or flach() else TextServer.AUTOWRAP_OFF
 		ob.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		ob.pressed.connect(func(): op({"op": "own", "value": not own_open}))
 		body.add_child(ob)
@@ -1176,7 +1184,7 @@ func _paint() -> void:
 		body.add_child(lb)
 	if not M["cards"].is_empty():
 		var grid := GridContainer.new()
-		grid.columns = 1 if schmal() else 4 if M["cards"].size() >= 7 else (3 if M["cards"].size() >= 3 else 2)
+		grid.columns = 1 if schmal() else 2 if flach() else 4 if M["cards"].size() >= 7 else (3 if M["cards"].size() >= 3 else 2)
 		grid.add_theme_constant_override("h_separation", 10)
 		grid.add_theme_constant_override("v_separation", 10)
 		body.add_child(grid)
@@ -1196,7 +1204,7 @@ func _paint() -> void:
 				var eb := Button.new()
 				eb.text = plain(("▾ " if extras_open else "▸ ") + str(M["extras_label"]))
 				eb.flat = true
-				eb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if schmal() else TextServer.AUTOWRAP_OFF
+				eb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if schmal() or flach() else TextServer.AUTOWRAP_OFF
 				eb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				eb.pressed.connect(func(): op({"op": "extras", "value": not extras_open}))
 				body.add_child(eb)

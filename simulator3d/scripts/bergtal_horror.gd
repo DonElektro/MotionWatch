@@ -525,6 +525,7 @@ func _new_card(title: String, accent := UI.ORG, width := 600) -> VBoxContainer:
 	var h := Label.new()
 	h.text = title
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	h.custom_minimum_size.x = maxf(120.0, _card.custom_minimum_size.x - 170.0)   # (ohne: im ersten Bild Buchstabe um Buchstabe umbrochen)
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_theme_font_size_override("font_size", 22)
 	h.add_theme_color_override("font_color", UI.TXT)
