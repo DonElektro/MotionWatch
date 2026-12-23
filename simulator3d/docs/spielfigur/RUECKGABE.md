@@ -1,4 +1,4 @@
-STATUS: IN ARBEIT
+STATUS: WARTET AUF ELEKTRO
 
 Datum: 23.12.2026, 03:10
 Zweig: `wip-spielfigur` · Commit: siehe letzter Eintrag im Zweig (Basis Sim 3.123.0; origin/main mit Sim 3.124.0 ist noch NICHT gemergt)
@@ -45,7 +45,7 @@ figur_kopf (106 Prüfungen), erkunden_figur (54), figur_immer, figuren_matt, sto
 
 ## Bekannte Lücken
 - Die Downloads Windows und Linux werden rund 61 MB grösser.
-- Rechenlast ohne Grafikkarte: einfache Fassung rund 30 % schneller als die feine (2.2 statt 3.1 s je Bild, gleiche Figur); mit Grafikkarte nicht gemessen.
+- Rechenlast ohne Grafikkarte: einfache Fassung 17-30 % schneller als die feine (zwei Messungen: 2.6 statt 3.1 s und 2.2 statt 3.1 s je Bild); mit Grafikkarte nicht gemessen.
 - Beim tiefen Ducken scheint der helle Pulli an der Taille ganz schmal durch die Weste.
 - Der Schalter «Älter» gibt der eigenen Figur auch die gebeugte Haltung älterer Besucher; ihren Gehstock bekommt sie nicht.
 
