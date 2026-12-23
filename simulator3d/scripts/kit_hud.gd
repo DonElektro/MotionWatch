@@ -57,6 +57,7 @@ var _toast: Label
 var _toast_bis := 0.0
 var _menu: PanelContainer
 var _menu_gitter: GridContainer
+var _kinder_schalter: CheckButton = null
 var _y_schalter: CheckButton                # «Y umkehren» im Pausenmenü (padmap.y_schalter)
 var _hilfe: Label
 var hilfe_panel: PanelContainer = null  # 29.11.2026: «Steuerung» als eigenes Feld neben dem Menü (wuchs vorher unten aus dem Bild)
@@ -266,8 +267,7 @@ func _bau_menu() -> void:
 	_menu_gitter.add_theme_constant_override("v_separation", 10)
 	v.add_child(_menu_gitter)
 	for e in [["Weiterspielen", func(): kit.pause(false)], ["Zum letzten Checkpoint", func(): kit.pause(false); kit.figur.zurueck()],
-			["Steuerung", func(): hilfe_zeigen(not hilfe_panel.visible)], ["Kindermodus an / aus", func(): kit.kinder_umschalten()],
-			["Abenteuer beenden", func(): kit.stop()]]:
+			["Steuerung", func(): hilfe_zeigen(not hilfe_panel.visible)]]:
 		var b := Button.new()
 		b.text = T.t(str(e[0]))
 		b.custom_minimum_size = Vector2(260, 46)
@@ -286,16 +286,24 @@ func _bau_menu() -> void:
 	if kit.main.get("padmap") != null:                         # 23.12.2026: derselbe Schalter wie Mover › Controller
 		_y_schalter = kit.main.padmap.y_schalter()
 		v.add_child(_y_schalter)
+	_kinder_schalter = CheckButton.new()                       # ein Schalter: man sieht, was gerade gilt
+	_kinder_schalter.name = "kindermodus"
+	_kinder_schalter.text = T.t("Kindermodus")
+	_kinder_schalter.custom_minimum_size = Vector2(0, 44)
+	_kinder_schalter.toggled.connect(func(on: bool):
+		if on != bool(kit.kinder):
+			kit.kinder_umschalten())
+	v.add_child(_kinder_schalter)
+	var be := Button.new()                                     # Pausenmenüs überall gleich: zuunterst «Beenden», danach «Spielen»
+	be.name = "beenden"
+	be.text = T.t("Beenden")
+	be.custom_minimum_size = Vector2(260, 46)
+	be.pressed.connect(func(): kit.zum_menue())
+	v.add_child(be)
 	_hilfe = _label(14, Color(0.85, 0.9, 0.95))
 	_hilfe.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hilfe.custom_minimum_size = Vector2(260, 0)
-	_hilfe.text = T.t("PC: W A S D gehen · Shift rennen · Leertaste springen / greifen · E Aktion · Maus ziehen umschauen · Rad näher / weiter · Esc Pause") + "\n" + \
-			T.t("Haltung wie beim Erkunden: C stehen → geduckt → kriechen · X hinsetzen · Z hinlegen · V Ansicht (hinter dir, aus den Augen, von oben) · im tiefen Wasser schwimmen") + "\n" + \
-			kit.pad_hilfe() + "\n" + \
-			T.t("Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht") + "\n" + \
-			T.t("Maggie steuern (die Figur folgt): %s / Controller %s / Knopf «Maggie» – wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt") % kit.maggie_tasten() + "\n" + \
-			T.t("Handy / iPad: Stick links · rechts «Aktion» und «Springen/Greifen» · in der rechten Hälfte wischen = umschauen") + "\n" + \
-			T.t("Handy / iPad: der grüne Knopf über «Springen» = ducken, kriechen, aufstehen")
+	_hilfe.text = _hilfe_text()
 	preload("res://scripts/web.gd")._symbols()          # (PS-Symbole ✕ ○ □ △ in der Hilfe: Rückfallschrift schrift/symbole.ttf)
 	hilfe_panel = PanelContainer.new()
 	hilfe_panel.add_theme_stylebox_override("panel", UI.box(Color(0.04, 0.06, 0.09, 0.94), Color(1, 1, 1, 0.16), 12, 12, 1))
@@ -309,6 +317,19 @@ func _bau_menu() -> void:
 	hv.add_child(hilfe_griff)
 	hv.add_child(_hilfe)
 	_hilfe.visible = true
+
+
+func _hilfe_text() -> String:
+	"""«Steuerung»: nur das Gerät, mit dem gerade gespielt wird (touch | pad | tasten)"""
+	var mag: String = T.t("Maggie steuern (die Figur folgt): %s / Controller %s / Knopf «Maggie» – wie beim Frei erkunden (Belegung …); in Filmszenen und Rätseln gesperrt") % kit.maggie_tasten()
+	match str(kit.geraet()):
+		"touch":
+			return T.t("Handy / iPad: Stick links · rechts «Aktion» und «Springen/Greifen» · in der rechten Hälfte wischen = umschauen") + "\n" + \
+					T.t("Handy / iPad: der grüne Knopf über «Springen» = ducken, kriechen, aufstehen") + "\n" + mag
+		"pad":
+			return kit.pad_hilfe() + "\n" + T.t("Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht") + "\n" + mag
+	return T.t("PC: W A S D gehen · Shift rennen · Leertaste springen / greifen · E Aktion · Maus ziehen umschauen · Rad näher / weiter · Esc Pause") + "\n" + \
+			T.t("Haltung wie beim Erkunden: C stehen → geduckt → kriechen · X hinsetzen · Z hinlegen · V Ansicht (hinter dir, aus den Augen, von oben) · im tiefen Wasser schwimmen") + "\n" + mag
 
 
 func hilfe_zeigen(on: bool) -> void:
@@ -329,7 +350,9 @@ func _hilfe_ort() -> void:
 	hilfe_panel.size = Vector2.ZERO
 	var ms: Vector2 = hilfe_panel.get_combined_minimum_size()
 	var p := Vector2(_menu.position.x + _menu.size.x + 16.0, (vs.y - ms.y) * 0.5)
-	if p.x + ms.x > vs.x - 8.0:
+	if p.x + ms.x > vs.x - 8.0 and p.x + ms.x < vs.x + 60.0:
+		p.x = vs.x - 8.0 - ms.x                                # fast genug Platz (1280): am Rand statt über dem Menü
+	elif p.x + ms.x > vs.x - 8.0:
 		p = Vector2((vs.x - ms.x) * 0.5, (vs.y - ms.y) * 0.5)   # schmal (Handy): mitten über dem Menü
 	p += Leg.versatz(kit.main, "kit_hilfe")
 	p.x = clampf(p.x, 4.0 - ms.x * 0.7, vs.x - ms.x * 0.3)
@@ -461,7 +484,7 @@ func tick(real_dt: float) -> void:
 			hilfe_panel.visible = false
 		else:
 			_hilfe_ort()
-	if _kette_t >= 0.0 and _ende != null and is_instance_valid(_ende):
+	if _kette_t >= 0.0 and _ende != null and is_instance_valid(_ende) and not _menu.visible:   # (Pause: der Countdown wartet)
 		_kette_t = maxf(_kette_t - real_dt, 0.0)
 		_kette_text()
 		if _kette_t <= 0.0:
@@ -571,8 +594,32 @@ func toast(text: String, secs := 3.0) -> void:
 var _abschnitt_btn: Button = null
 
 
+var _verdeckt: Array = []               # was die Pause ausgeblendet hat: Wahl, Ende, Rätsel und Karten des Kapitels
+
+
+func _karten_weg(weg: bool) -> void:
+	"""Pause: das Menü allein im Bild - offene Karten sind weg und kommen beim Weiterspielen wieder (Besitzer 23.12.2026)"""
+	if not weg:
+		for c in _verdeckt:
+			if is_instance_valid(c):
+				c.visible = true
+		_verdeckt.clear()
+		return
+	var alle: Array = [_wahl_panel, _ende, _karte, kit.k3.get("_layer") if kit.k3 != null else null]
+	for c in alle:
+		if c != null and is_instance_valid(c) and c.visible:
+			c.visible = false
+			_verdeckt.append(c)
+
+
 func menu(on: bool) -> void:
+	if on != _menu.visible:
+		_karten_weg(on)
 	_menu.visible = on
+	if on:
+		_hilfe.text = _hilfe_text()
+	if _kinder_schalter != null:
+		_kinder_schalter.set_pressed_no_signal(bool(kit.kinder))
 	if _abschnitt_btn != null:
 		_abschnitt_btn.visible = on and bool(kit.abschnitt_angebot)
 	if _y_schalter != null:
@@ -848,7 +895,7 @@ func ende(text: String, badges: Array, naechstes := -1, sek := 5.0) -> void:
 		b.name = "beenden"
 		b.text = T.t("Abenteuer beenden")
 		b.custom_minimum_size = Vector2(240, 46)
-		b.pressed.connect(func(): kit.stop())
+		b.pressed.connect(func(): kit.zum_menue())
 		v.add_child(b)
 	_ende.position = (_vs() - _ende.get_combined_minimum_size()) * 0.5
 

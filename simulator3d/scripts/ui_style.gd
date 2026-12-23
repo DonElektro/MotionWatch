@@ -958,3 +958,19 @@ static func palette(name: String) -> Dictionary:
 	if name == "red":
 		return {"bg": Color("#000000"), "panel": Color("#070000"), "line": Color("#2a0606"), "txt": Color("#c0392b"), "mut": Color("#7d1f1a"), "acc": Color("#7a160e")}
 	return {"bg": BG, "panel": PANEL, "line": LINE, "txt": TXT, "mut": MUT, "acc": ACC}
+
+
+static func rollen(aussen: Container, inhalt: VBoxContainer, ui: Control, rest := 110.0) -> void:
+	"""der Inhalt einer Karte rollt, wenn sie höher wäre als das Bild (Handy quer); sonst ändert sich nichts"""
+	var sc := ScrollContainer.new()
+	sc.name = "rollen"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	inhalt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	aussen.add_child(sc)
+	sc.add_child(inhalt)
+	var pass_ := func():
+		if is_instance_valid(sc) and is_instance_valid(inhalt) and ui.size.y > 100.0:
+			var h: float = inhalt.get_combined_minimum_size().y
+			sc.custom_minimum_size.y = minf(h, maxf(80.0, ui.size.y - rest))
+	inhalt.minimum_size_changed.connect(pass_)
+	pass_.call_deferred()
