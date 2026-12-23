@@ -10,6 +10,7 @@ _HX_nacht = {
     'Night test run': ('Nacht-Testlauf', 'Test de nuit', 'Test notturno', 'Test da notg'),
     'night test run': ('Nacht-Testlauf', 'test de nuit', 'test notturno', 'test da notg'),
     'Night test run (simulation)': ('Nacht-Testlauf (Simulation)', 'Test de nuit (simulation)', 'Test notturno (simulazione)', 'Test da notg (simulaziun)'),
+    'whole night with truth': ('ganze Nacht mit Wahrheit', 'nuit entière avec la vérité', 'notte intera con la verità', 'notg entira cun la vardad'),
     'Simulation: these alarms are not real': ('Simulation: Diese Alarme sind nicht echt', 'Simulation : ces alarmes ne sont pas réelles', 'Simulazione: questi allarmi non sono reali', 'Simulaziun: quests alarms n’èn betg vairs'),
     'missed': ('verpasst', 'manqués', 'mancati', 'manchentà'), 'Duration': ('Dauer', 'Durée', 'Durata', 'Durada'), 'hrs': ('Std.', 'h', 'h', 'uras'),
     'Course of the night': ('Ablauf der Nacht', 'Déroulement de la nuit', 'Svolgimento della notte', 'Andament da la notg'), 'Last 10 runs': ('Letzte 10 Läufe', '10 derniers tests', 'Ultimi 10 test', 'Ultims 10 tests'),
