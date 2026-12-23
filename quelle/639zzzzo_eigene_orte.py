@@ -797,21 +797,21 @@ EO_CSS = """
 #eo-card .x{position:absolute;right:8px;top:8px;width:40px;height:40px;min-height:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:18px;z-index:1;padding:0}
 #eo-card .ask{margin-top:10px;padding:10px;border-radius:12px;border:1px solid #e0313180;background:#e031311a}
 #eo-card .ask b{display:block;margin-bottom:8px;overflow-wrap:anywhere}
-.eo{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-.eo h2{font-size:18px;margin:0 0 4px}
-.eo .sub{color:var(--mut);font-size:13px;margin:0 0 8px}
-.eo-ly{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.eo-ly .ic{font-size:22px;flex:none}.eo-ly>span:not(.ic){flex:1 1 150px;min-width:0;cursor:pointer}.eo-ly b{display:block;overflow-wrap:anywhere}.eo-ly small{display:block;color:var(--mut);overflow-wrap:anywhere}
+.eo{margin-top:26px}
+.eo h2{font-size:19px;font-weight:500;margin:0 0 4px 12px}
+.eo .sub{color:var(--mut);font-size:13px;margin:0 12px 8px}
+.eo-ly{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 12px;margin:8px 0;border:var(--u-bw,1px) solid var(--line);border-radius:12px;background:var(--u-s,var(--panel))}
+.eo-ly .ic{font-size:17px;flex:none;width:30px;height:30px;border-radius:7px;background:var(--u-ic,var(--btn2));display:flex;align-items:center;justify-content:center}.eo-ly>span:not(.ic){flex:1 1 150px;min-width:0;cursor:pointer}.eo-ly b{display:block;overflow-wrap:anywhere}.eo-ly small{display:block;color:var(--mut);overflow-wrap:anywhere}
 .eo-ly .ex{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto;justify-content:flex-end}.eo-ly .ex a,.eo-ly .ex button{min-height:40px;padding:0 10px;font-size:13px;display:inline-flex;align-items:center}
 .eo-sw{flex:none;width:50px;height:30px;min-height:0;border-radius:15px;background:#5c6577;position:relative;border:0;padding:0}
 .eo-sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
-.eo-sw.on{background:#2f7cf6}.eo-sw.on::after{left:23px}.eo-sw:disabled{opacity:.5}
+.eo-sw.on{background:var(--grn,#2f7cf6)}.eo-sw.on::after{left:23px}.eo-sw:disabled{opacity:.5}
 .eo-hist{margin:-2px 0 8px;padding:8px 12px;border:1px dashed var(--line);border-radius:12px}
 .eo-hv{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:4px 0;font-size:13.5px}.eo-hv button{min-height:38px}
 .eo-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .eo-chips button{min-height:40px;border-radius:20px;padding:0 11px;font-size:14px}
 .eo-chips button.off{opacity:.45;text-decoration:line-through}
-.eo-tip{color:var(--mut);font-size:13px;margin:8px 0;padding:9px 11px;border:1px dashed var(--line);border-radius:12px}
+.eo-tip{color:var(--mut);font-size:13px;line-height:1.4;margin:8px 12px}
 .eo-ed label{display:block;font-size:12.5px;color:var(--mut);margin:8px 0 3px}
 .eo-ed input[type=text],.eo-ed textarea{width:100%;box-sizing:border-box;min-height:42px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--field,var(--panel));color:var(--txt);font:inherit}
 .eo-ed textarea{min-height:64px}

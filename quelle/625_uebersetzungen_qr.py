@@ -17,6 +17,11 @@ _HX_QR = {
         'Tous les codes QR actuels pour le portable. Les secrets sont flous – toucher pour afficher. Chacun peut être imprimé.',
         'Tutti i codici QR attuali per il cellulare. Quelli segreti sono sfocati – tocca per mostrarli. Ognuno si può stampare.',
         'Tut ils codes QR actuals per il telefonin. Ils secrets èn sfuschads – tutgar per mussar. Mintgin sa lascha stampar.'),
+    'Tap a code: it is shown big, with its address, «Copy» and «Print». Secret ones are blurred - the first tap shows them.': (
+        'Tippe auf einen Code: Er erscheint gross, mit Adresse, «Kopieren» und «Drucken». Geheime sind verschwommen – der erste Tipp zeigt sie.',
+        'Touche un code : il s’affiche en grand, avec son adresse, «Copier» et «Imprimer». Les secrets sont flous – le premier toucher les montre.',
+        'Tocca un codice: appare in grande, con indirizzo, «Copia» e «Stampa». Quelli segreti sono sfocati – il primo tocco li mostra.',
+        'Tutga in code: el cumpara en grond, cun adressa, «Copiar» e «Stampar». Ils secrets èn sfuschads – l’emprim tutg als mussa.'),
     'Copy': ('Kopieren', 'Copier', 'Copia', 'Copiar'),
     'Copied': ('Kopiert', 'Copié', 'Copiato', 'Copià'),
     'Copy the link from the field': ('Link aus dem Feld kopieren', 'Copier le lien depuis le champ', 'Copia il link dal campo', 'Copiar la colliaziun ord il champ'),

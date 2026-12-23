@@ -16,31 +16,23 @@ PLACE_PAGE = r"""<!doctype html>
 <title>MoveEye - Set up the place</title>
 <style>
 /*BASECSS*/
-main{padding:14px 16px 90px;max-width:980px;margin:0 auto}
-.steps{display:flex;gap:6px;margin:0 0 12px}.steps span{flex:1;text-align:center;padding:6px 4px;border-radius:10px;border:1px solid var(--line);font-size:12.5px;color:var(--mut)}
-.steps span.on{border-color:var(--acc);color:var(--txt);font-weight:700}
-.big{display:block;width:100%;padding:15px 12px;font-size:17px;border-radius:14px;margin:10px 0 0}
-.opt{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:8px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.opt input{width:22px;height:22px;flex:none}
-.bar{height:12px;border-radius:8px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
-#prev{width:100%;max-width:520px;border-radius:12px;display:block;margin:10px auto 0;background:#000;aspect-ratio:16/9;object-fit:cover}
-.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
-@media(min-width:700px){.tools{grid-template-columns:repeat(5,1fr)}}
-.tools button{padding:12px 6px;font-size:15px;border-radius:12px;min-height:52px;line-height:1.2}
-.tools button.on{outline:3px solid var(--acc);outline-offset:1px;font-weight:700}
-#pwrap{overflow-x:auto;overflow-y:hidden;border-radius:12px;background:#111;-webkit-overflow-scrolling:touch;position:relative}
+main.ui{max-width:980px;padding-bottom:60px}
+/* owner 23.12.2026, sketch: three steps as a bar, the picture, one main button below */
+.p-tx{margin:14px 4px 0;font-size:15px;line-height:1.4}.p-mu{margin:8px 4px 0}
+#prev{width:100%;border-radius:14px;display:block;margin:12px auto 0;background:#000;aspect-ratio:16/9;object-fit:cover}
+.tools{display:flex;gap:6px;margin-top:12px}:is(#ui,.ui) .tools button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;min-width:0;min-height:62px;padding:6px 2px;border-radius:12px;background:var(--u-s);box-shadow:inset 0 0 0 var(--u-bw) var(--line);text-align:center;font-size:12px;line-height:1.15;overflow-wrap:anywhere;hyphens:auto}
+.tools button i{display:block;font-style:normal;font-size:22px;line-height:1.25}:is(#ui,.ui) .tools button.on{background:var(--acc);color:var(--u-on);box-shadow:none}:is(#ui,.ui) .tools button:focus-visible{outline:2px solid var(--txt);outline-offset:-4px}
+#pwrap{margin-top:12px;overflow-x:auto;overflow-y:hidden;border-radius:14px;background:#111;-webkit-overflow-scrolling:touch;position:relative}
 #pin{position:relative;display:inline-block;vertical-align:top}
 #pimg{display:block;height:260px;width:auto;max-width:none;user-select:none;-webkit-user-drag:none}
 @media(min-width:700px){#pimg{height:min(420px,50vh)}}
 #psvg{position:absolute;left:0;top:0;width:100%;height:100%}
 #pin.draw #psvg{touch-action:none;cursor:crosshair}
-.lst .it{display:grid;grid-template-columns:34px 1fr 40px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.lst .it i{font-style:normal;font-size:22px;text-align:center}.lst .it input[type=text]{width:100%;box-sizing:border-box}
-.lst .it .sub{grid-column:2/-1;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.lst .it.sel{background:rgba(120,160,255,.10)}
-.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:6px 0}
-.sum div{padding:6px 0;border-top:1px solid var(--line)}
-#selbar{display:none;gap:6px;margin:8px 0;flex-wrap:wrap}#selbar.on{display:flex}
+.lst .it{display:grid;grid-template-columns:30px minmax(0,1fr) 44px;gap:6px 10px;align-items:center;padding:10px 12px;border-top:.5px solid var(--line)}.lst .it:first-child{border-top:0}
+.lst .it i{font-style:normal;font-size:22px;text-align:center}:is(#ui,.ui) .lst .it input[type=text],:is(#ui,.ui) .lst .it select{width:100%;box-sizing:border-box;min-height:44px;font:inherit;font-size:16px;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+:is(#ui,.ui) .lst .it>button{all:unset;cursor:pointer;width:44px;height:44px;text-align:center;color:var(--mut);font-size:18px}.lst .it .sub{grid-column:2/-1;font-size:13px;line-height:1.35;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lst .it .sub label{display:flex;gap:8px;align-items:center;min-height:44px}
+.lst .it.sel{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 4px 0}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -50,10 +42,10 @@ main{padding:14px 16px 90px;max-width:980px;margin:0 auto}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
-  <h2 style="margin:0 0 8px">📍 <span data-i18n="Set up the place">Set up the place</span></h2>
-  <div class="steps"><span id="st1" data-i18n="1 Look around">1 Look around</span><span id="st2" data-i18n="2 Mark">2 Mark</span><span id="st3" data-i18n="3 Done">3 Done</span></div>
-  <div id="view" class="card"></div>
+<main class="ui">
+  <h2 class="u-h"><span class="u-ic">📍</span><span data-i18n="Set up the place">Set up the place</span></h2>
+  <ol id="steps"></ol>
+  <div id="view"></div>
 </main>
 <script>
 /*COMMON*/
@@ -64,7 +56,9 @@ const P = {s: null, items: [], tool: "", sel: -1, th: false, timer: 0, mode: "",
 const E = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
 const V = () => document.getElementById("view");
 const LOC = () => ({de: "de-CH", fr: "fr-CH", it: "it-CH", rm: "de-CH"}[LANG] || "en-GB");
-function steps(n) { [1, 2, 3].forEach(i => document.getElementById("st" + i).classList.toggle("on", i === n)); }
+function steps(n) { UI.steps(document.getElementById("steps"), ["1 Look around", "2 Mark", "3 Done"].map(k => t(k).replace(/^\d\s*/, "")), n - 1); }
+const BTN = (tx, fn, quiet) => { const b = E("button", "u-btn" + (quiet ? " u-2" : ""), tx); b.type = "button"; b.onclick = fn; return b; };
+const MU = tx => E("p", "u-mut p-mu", tx), BL = () => E("div", "u-bl");
 function mmss(s) { s = Math.max(0, s | 0); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 async function load() {
   clearTimeout(P.timer);
@@ -77,30 +71,29 @@ async function load() {
 // ---- step 1: start ----
 function paintStart() {
   steps(1); const S = P.s, v = V(); v.textContent = ""; const pl = S.plan;
-  v.appendChild(E("p", "", t("Put MoveEye where it will guard. The head looks around once: it takes a photo in every direction and watches for about 10 seconds what moves and what the AI recognises. Then you only mark your tent, the access, your valuables and what to ignore.")));
+  v.appendChild(E("p", "p-tx", t("Put MoveEye where it will guard. The head looks around once: it takes a photo in every direction and watches for about 10 seconds what moves and what the AI recognises. Then you only mark your tent, the access, your valuables and what to ignore.")));
   const cov = pl.wrap ? t("the whole circle (360°)") : t("about") + " " + pl.cover + "°";
-  v.appendChild(E("p", "mut", tf("Pan range of the servo {servo}°, with the lens it sees {cover} (camera {hf}°).", {servo: pl.servo, cover: cov, hf: Math.round(pl.hf)})));
-  if (!pl.wrap) v.appendChild(E("p", "mut", t("No full turn: the head turns only as far as its servo goes.")));
-  v.appendChild(E("p", "mut", tf("{n} directions in {rows} rows - about {min} minutes.", {n: pl.n, rows: pl.rows, min: Math.max(1, Math.round(pl.eta / 60))})));
-  const opts = {};
-  const opt = (id, label, on) => { const l = E("label", "opt"); const c = E("input"); c.type = "checkbox"; c.checked = on; c.id = id; l.append(c, E("span", "", label)); v.appendChild(l); opts[id] = c; };
+  v.appendChild(MU(tf("Pan range of the servo {servo}°, with the lens it sees {cover} (camera {hf}°).", {servo: pl.servo, cover: cov, hf: Math.round(pl.hf)})));
+  if (!pl.wrap) v.appendChild(MU(t("No full turn: the head turns only as far as its servo goes.")));
+  v.appendChild(MU(tf("{n} directions in {rows} rows - about {min} minutes.", {n: pl.n, rows: pl.rows, min: Math.max(1, Math.round(pl.eta / 60))})));
+  const opts = {}, bl = BL(); v.appendChild(bl);
+  const opt = (id, label, on) => { const l = UI.sw({t: label, checked: on, id}); bl.appendChild(l); opts[id] = l.querySelector("input"); };
   if (S.wide) opt("o-wide", tf("Use the wide-angle camera ({cam}, {deg}°): {n} directions, about {min} min", {cam: S.wide.label, deg: Math.round(S.wide.hf), n: S.wide.n, min: Math.max(1, Math.round(S.wide.eta / 60))}), true);
   opt("o-rows", t("Thorough: 3 rows instead of 2 (takes longer)"), false);
   if (S.cam_h) {                                   // real-reh-fusspunkt: the height of the camera (foot point of the thermal check, 232)
-    const l = E("label", "opt"); const n = E("input"); n.type = "number"; n.min = 0.2; n.max = 10; n.step = 0.05; n.value = S.cam_h.m;
-    n.style.width = "90px"; n.id = "o-camh";
+    const l = UI.row({t: t("Camera height (m)"), sub: t("Height of the lens above the ground - helps to tell animals from persons at night.") +
+      (S.cam_h.sim ? " " + tf("Simulator: camera height {m} m - counts while connected", {m: S.cam_h.sim.toFixed(2)}) : "")}); const n = E("input"); n.type = "number"; n.setAttribute("aria-label", t("Camera height (m)")); n.min = 0.2; n.max = 10; n.step = 0.05; n.value = S.cam_h.m;
+    n.style.cssText = "width:84px;flex:none;margin-left:auto;min-height:44px;box-sizing:border-box;font:inherit;font-size:16px;text-align:right;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px"; n.id = "o-camh";
     n.onchange = async () => { const r = await post("/api/place", {op: "height", value: parseFloat(n.value)}); if (r && r.ok) { n.value = r.m; toast("✓ " + t("Camera height (m)") + ": " + r.m); } };
-    l.append(n, E("span", "", t("Camera height (m)"))); v.appendChild(l);
-    v.appendChild(E("div", "mut", t("Height of the lens above the ground - helps to tell animals from persons at night.") +
-      (S.cam_h.sim ? " " + tf("Simulator: camera height {m} m - counts while connected", {m: S.cam_h.sim.toFixed(2)}) : "")));
+    l.append(n); bl.appendChild(l);
   }
   if (S.dark) {
-    v.appendChild(E("div", "mut", "🌙 " + t("It is dark: the night reference is made now.")));
+    bl.appendChild(UI.row({ic: "🌙", t: t("It is dark: the night reference is made now.")}));
     if (S.ir_ok) opt("o-ir", t("with the infrared light"), true);
     if (S.thermal_ok) opt("o-th", t("with the thermal camera too"), true);
   }
-  const b = E("button", "big", "▶ " + t("Start looking around")); b.type = "button";
-  if (S.why_not) { b.disabled = true; v.appendChild(E("div", "mut", "⚠ " + S.why_not)); }
+  const b = BTN(t("Start looking around"));
+  if (S.why_not) { b.disabled = true; v.appendChild(E("div", "u-warn", "⚠ " + S.why_not)); }
   b.onclick = async () => {
     b.disabled = true;
     const r = await post("/api/place", {op: "start", lang: LANG, wide: !!(opts["o-wide"] && opts["o-wide"].checked), rows: opts["o-rows"].checked ? 3 : 2,
@@ -109,15 +102,12 @@ function paintStart() {
     P.mode = "scan"; load();
   };
   v.appendChild(b);
-  if (S.scan) { const m = E("button", "sec big", "🖼 " + t("Show the last look-around") + " (" + new Date(S.scan.t * 1000).toLocaleString(LOC(), {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + ")");
-    m.type = "button"; m.onclick = () => startMark(false); v.appendChild(m); }
+  const when = x => new Date(x * 1000).toLocaleString(LOC(), {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+  if (S.scan) v.appendChild(BTN(t("Show the last look-around") + " (" + when(S.scan.t) + ")", () => startMark(false), true));
   if (S.record) {
-    const R = S.record; const d = E("div", "mut"); d.style.marginTop = "12px";
-    d.textContent = "✓ " + tf("Place set up on {when}: {n} things marked", {when: new Date(R.t * 1000).toLocaleString(LOC(), {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}), n: R.items.length});
+    const R = S.record, d = BL(); d.appendChild(UI.row({ic: "✓", t: tf("Place set up on {when}: {n} things marked", {when: when(R.t), n: R.items.length})}));
+    d.appendChild(UI.row({ic: "🗑", t: t("Forget the place"), cls: "u-bad", on: async () => { if (!confirm(t("Forget the place? Its zones, waypoints and guarded things are removed."))) return; await post("/api/place", {op: "clear", lang: LANG}); P.mode = ""; load(); }}));
     v.appendChild(d);
-    const f = E("button", "sec", "🗑 " + t("Forget the place")); f.type = "button"; f.style.marginTop = "8px";
-    f.onclick = async () => { if (!confirm(t("Forget the place? Its zones, waypoints and guarded things are removed."))) return; await post("/api/place", {op: "clear", lang: LANG}); P.mode = ""; load(); };
-    v.appendChild(f);
   }
 }
 // ---- step 1b: scanning ----
@@ -125,19 +115,17 @@ function paintScan() {
   steps(1); const S = P.s, v = V();
   if (!document.getElementById("sc-bar")) {
     v.textContent = "";
-    v.appendChild(E("div", "", "")).id = "sc-t";
-    const bar = E("div", "bar"); const i = E("i"); i.id = "sc-bar"; bar.appendChild(i); bar.style.margin = "10px 0"; v.appendChild(bar);
-    v.appendChild(E("div", "mut", "")).id = "sc-left";
     const im = E("img"); im.id = "prev"; im.alt = ""; v.appendChild(im);
-    v.appendChild(E("div", "mut", t("The head turns by itself - please do not stand in front of it."))).style.marginTop = "8px";
-    const c = E("button", "sec big", "✕ " + t("Cancel")); c.type = "button"; c.onclick = () => post("/api/place", {op: "stop"}); v.appendChild(c);
+    const b = E("div", "u-bl u-pad"); b.appendChild(E("div", "")).id = "sc-t"; b.appendChild(E("div")).id = "sc-bar"; b.appendChild(E("div", "u-mut", "")).id = "sc-left"; v.appendChild(b); document.getElementById("sc-left").style.marginTop = "8px";
+    v.appendChild(MU(t("The head turns by itself - please do not stand in front of it.")));
+    v.appendChild(BTN(t("Cancel"), () => post("/api/place", {op: "stop"}), true));
     P.pv = 0;
   }
   const ph = {photo: t("taking the photo"), watch: t("watching what moves"), panorama: t("making the panorama")}[S.phase] || "…";
   document.getElementById("sc-t").innerHTML = "";
-  const h = E("b", "", "🔄 " + tf("Direction {i} of {n}", {i: S.step, n: S.n})); h.style.fontSize = "18px";
-  document.getElementById("sc-t").append(h, E("div", "mut", ph));
-  document.getElementById("sc-bar").style.width = Math.round(100 * Math.max(0, S.step - (S.phase === "photo" ? 1 : 0.5)) / Math.max(1, S.n)) + "%";
+  const h = E("div", "u-big", tf("Direction {i} of {n}", {i: S.step, n: S.n}));
+  document.getElementById("sc-t").append(h, E("div", "u-mut", ph));
+  UI.prog(document.getElementById("sc-bar"), 100 * Math.max(0, S.step - (S.phase === "photo" ? 1 : 0.5)) / Math.max(1, S.n), t("Set up the place"));
   document.getElementById("sc-left").textContent = t("about") + " " + mmss(S.left) + " " + t("left");
   if (Date.now() - P.pv > 2000) { P.pv = Date.now(); document.getElementById("prev").src = "/api/frame.jpg?" + Date.now(); }
 }
@@ -154,36 +142,30 @@ function startMark(fresh) {
 }
 function paintMark() {
   steps(2); const S = P.s, v = V(), g = geo(); v.textContent = "";
-  v.appendChild(E("div", "mut", t("Tap a suggestion to take it, or choose a button and draw a box on the panorama with your finger. Swipe sideways with ✋.")));
   const tools = E("div", "tools");
-  [["tent"], ["access"], ["valuable"], ["ignore"], [""]].forEach(([k]) => {
-    const b = E("button", "sec", k ? KINDS[k][0] + " " + t(KINDS[k][1]) : "✋ " + t("Move / select")); b.type = "button"; b.classList.toggle("on", P.tool === k);
+  ["tent", "access", "valuable", "ignore", ""].forEach(k => {
+    const b = E("button", P.tool === k ? "on" : ""); b.type = "button"; b.setAttribute("aria-pressed", String(P.tool === k)); b.append(E("i", "", k ? KINDS[k][0] : "✋"), t(k ? KINDS[k][1] : "Move / select"));
     b.onclick = () => { P.tool = k; paintMark(); }; tools.appendChild(b);
   });
-  v.appendChild(tools);
-  if (S.scan.thermal) { const l = E("label", "opt"); const c = E("input"); c.type = "checkbox"; c.checked = P.th; c.onchange = () => { P.th = c.checked; paintMark(); };
-    l.append(c, E("span", "", "🌡 " + t("Show the thermal picture"))); v.appendChild(l); }
   const wrap = E("div"); wrap.id = "pwrap"; const pin = E("div"); pin.id = "pin"; pin.classList.toggle("draw", !!P.tool);
   const img = E("img"); img.id = "pimg"; img.alt = ""; img.draggable = false; img.src = "/place/file/" + (P.th ? "pano_th.jpg" : "pano.jpg") + "?v=" + S.scan.v;
   const NS = "http://www.w3.org/2000/svg"; const svg = document.createElementNS(NS, "svg"); svg.id = "psvg"; svg.setAttribute("viewBox", "0 0 " + g.w + " " + g.h);
-  svg.setAttribute("preserveAspectRatio", "none"); pin.append(img, svg); wrap.appendChild(pin); v.appendChild(wrap);
-  const lg = E("div", "leg mut"); lg.append(E("span", "", "┅ " + t("suggestion - tap to take it")), E("span", "", "▭ " + t("marked")));
+  svg.setAttribute("preserveAspectRatio", "none"); pin.append(img, svg); wrap.appendChild(pin); v.append(wrap, E("p", "u-mut p-mu", t("Tap a suggestion to take it, or choose a button and draw a box on the panorama with your finger. Swipe sideways with ✋.")), tools);
+  const lg = E("div", "leg u-mut"); lg.append(E("span", "", "┅ " + t("suggestion - tap to take it")), E("span", "", "▭ " + t("marked")));
   if (g.wrap) lg.appendChild(E("span", "", "↔ " + t("the picture goes on after the seam (360°)")));
   v.appendChild(lg);
-  const sb = E("div"); sb.id = "selbar"; v.appendChild(sb);
   drawSvg(svg);
   bindDraw(svg, pin);
-  const all = E("button", "sec", "✚ " + t("Take all suggestions")); all.type = "button"; all.style.marginTop = "6px";
-  all.onclick = () => { (S.scan.suggest || []).forEach(s => take(s, s.kind)); paintMark(); };
+  const all = BTN(t("Take all suggestions"), () => { (S.scan.suggest || []).forEach(s => take(s, s.kind)); paintMark(); }, true);
   if ((S.scan.suggest || []).some(s => !P.taken[s.id])) v.appendChild(all);
-  const lst = E("div", "lst"); lst.style.marginTop = "10px";
-  if (!P.items.length) lst.appendChild(E("div", "mut", t("Nothing marked yet.")));
+  const lst = E("div", "u-bl lst");
+  if (!P.items.length) lst.appendChild(UI.row({t: t("Nothing marked yet."), cls: "u-mut"}));
   P.items.forEach((it, i) => {
     const r = E("div", "it" + (i === P.sel ? " sel" : "")); r.appendChild(E("i", "", KINDS[it.kind][0]));
     const n = E("input"); n.type = "text"; n.value = it.name; n.maxLength = 40; n.placeholder = t(KINDS[it.kind][1]); n.oninput = () => { it.name = n.value; };
-    const x = E("button", "sec", "✕"); x.type = "button"; x.title = t("Remove"); x.onclick = () => { P.items.splice(i, 1); P.sel = -1; paintMark(); };
+    const x = E("button", "", "✕"); x.type = "button"; x.title = t("Remove"); x.setAttribute("aria-label", x.title); n.setAttribute("aria-label", t(KINDS[it.kind][1])); x.onclick = () => { P.items.splice(i, 1); P.sel = -1; paintMark(); };
     r.append(n, x);
-    const sub = E("div", "sub mut");
+    const sub = E("div", "sub");
     const ks = E("select"); ["tent", "access", "valuable", "ignore"].forEach(k => { const o = E("option", "", KINDS[k][0] + " " + t(KINDS[k][1])); o.value = k; ks.appendChild(o); });
     ks.value = it.kind === "public_path" ? "access" : it.kind; ks.onchange = () => { it.kind = ks.value; paintMark(); }; sub.appendChild(ks);
     if (it.kind === "access" || it.kind === "public_path") { const l = E("label"); const c = E("input"); c.type = "checkbox"; c.checked = it.kind === "public_path";
@@ -192,18 +174,16 @@ function paintMark() {
     r.appendChild(sub); r.onclick = e => { if (e.target === r) { P.sel = i; paintMark(); } }; lst.appendChild(r);
   });
   v.appendChild(lst);
-  const pt = E("label", "opt"); const pc = E("input"); pc.type = "checkbox"; pc.id = "o-patrol"; pc.checked = !!(S.info && S.info.patrol);
-  pt.append(pc, E("span", "", "🔁 " + t("Patrol: the head looks at the accesses now and then"))); v.appendChild(pt);
-  const ap = E("button", "big", "✓ " + t("Apply")); ap.type = "button";
-  ap.onclick = async () => {
+  const bo = BL(); if (S.scan.thermal) bo.appendChild(UI.sw({ic: "🌡", t: t("Show the thermal picture"), checked: P.th, fn: c => { P.th = c; paintMark(); }}));
+  const pt = UI.sw({ic: "🔁", t: t("Patrol: the head looks at the accesses now and then"), checked: P.pat == null ? !!(S.info && S.info.patrol) : P.pat, id: "o-patrol", fn: c => { P.pat = c; }}); bo.appendChild(pt); v.appendChild(bo);
+  const ap = BTN(t("Apply"), async () => {
     ap.disabled = true;
-    const r = await post("/api/place", {op: "apply", lang: LANG, items: P.items, patrol: pc.checked});
+    const r = await post("/api/place", {op: "apply", lang: LANG, items: P.items, patrol: pt.querySelector("input").checked});
     ap.disabled = false;
     if (!r || !r.ok) { toast("⚠ " + ((r && r.error) || "error")); return; }
-    P.res = r.result; paintDone();
-  };
-  v.appendChild(ap);
-  const bk = E("button", "sec big", "↻ " + t("Look around again")); bk.type = "button"; bk.onclick = () => { P.mode = "start"; paintStart(); }; v.appendChild(bk);
+    P.res = r.result; paintDone(); scrollTo(0, 0);
+  });
+  v.append(ap, BTN(t("Look around again"), () => { P.mode = "start"; paintStart(); scrollTo(0, 0); }, true));
   // scroll to the tent / the first item once
   if (!P.scrolled) { P.scrolled = true; setTimeout(() => { const f = P.items[0] || (S.scan.suggest || [])[0]; if (f) { const [x] = toPx(f.a0, f.e1); wrap.scrollLeft = Math.max(0, x * scaleOf() - 60); } }, 300); }
 }
@@ -249,9 +229,9 @@ function bindDraw(svg, pin) {
 // ---- step 3: done ----
 function paintDone() {
   steps(3); const R = P.res || {}, v = V(); v.textContent = "";
-  v.appendChild(E("h3", "", "✓ " + t("The place is set up")));
-  const s = E("div", "sum");
-  const line = (ic, txt) => s.appendChild(E("div", "", ic + " " + txt));
+  v.appendChild(E("div", "u-big p-tx", "✓ " + t("The place is set up")));
+  const s = BL();
+  const line = (ic, txt) => s.appendChild(UI.row({ic, t: txt}));
   if (R.tent) line("⛺", tf("{n} protection zone(s) at the tent", {n: R.tent}));
   if (R.lines) line("🚶", tf("{n} line(s) at the accesses", {n: R.lines}));
   if (R.public) line("🛣", tf("{n} public path(s): only reported", {n: R.public}));
@@ -262,12 +242,9 @@ function paintDone() {
   if (R.skipped) line("⚠", tf("{n} zone(s) not made: at most 12 zones", {n: R.skipped}));
   if (!R.items) line("ℹ", t("Nothing marked - nothing changed."));
   v.appendChild(s);
-  v.appendChild(E("p", "mut", t("Now test it: walk past like a visitor would. MoveEye beeps at every detection.")));
-  const w = E("button", "big", "🚶 " + t("Start the walk test")); w.type = "button";
-  w.onclick = async () => { const r = await post("/api/walktest", {action: "start", lang: LANG}); if (r && r.ok) location.href = "/"; else toast("⚠ " + ((r && r.error) || "error")); };
-  v.appendChild(w);
-  const z = E("a", "btn sec big", "▱ " + t("Look at the zones")); z.href = "/zones"; z.style.textAlign = "center"; v.appendChild(z);
-  const b = E("a", "btn sec big", "🛡 " + t("Back to Schutz")); b.href = "/protect"; b.style.textAlign = "center"; v.appendChild(b);
+  v.appendChild(E("p", "u-mut p-mu", t("Now test it: walk past like a visitor would. MoveEye beeps at every detection.")));
+  v.appendChild(BTN(t("Start the walk test"), async () => { const r = await post("/api/walktest", {action: "start", lang: LANG}); if (r && r.ok) location.href = "/"; else toast("⚠ " + ((r && r.error) || "error")); }));
+  const b = BL(); b.append(UI.row({ic: "▱", t: t("Look at the zones"), href: "/zones"}), UI.row({ic: "🛡", t: t("Back to Schutz"), href: "/protect"})); v.appendChild(b);
 }
 function tf(k, o) { let s = t(k); for (const x in o) s = s.split("{" + x + "}").join(o[x]); return s; }
 (async () => { await initAppearance(); load(); })();

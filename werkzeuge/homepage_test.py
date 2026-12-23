@@ -588,7 +588,7 @@ def lauf(datei, tmp):
        "index.html mit den Kapiteln schon beim Lauf davor hochgeladen (Sim 3.95.0 übernommen)")
     ix = W.files["index.html"].decode("utf-8")
     want = ns["hp_gv_kapitel"]("3.95.0")
-    ok(want == [n for n, _v in ns["HP_GV_KAPITEL"]] and want[:3] == [1, 2, 3] and all('href="Sim/?grossvater=1&amp;kapitel=%d"' % n in ix for n in want)
+    ok(want == [1, 2, 3, 4, 5, 6] and ns["hp_gv_kapitel"]("3.127.0") == [n for n, _v in ns["HP_GV_KAPITEL"]] == want + [7] and all('href="Sim/?grossvater=1&amp;kapitel=%d"' % n in ix for n in want)
        and "kapitel=%d" % (len(want) + 1) not in ix, f"Sim 3.95.0: Kapitel-Knöpfe {want} (Parameter «kapitel»)")
     ok(ns["hp_gv_kapitel"]("3.76.0") == [] and ns["hp_gv_kapitel"]("") == [], "Sim 3.76.0 (ohne «kapitel»): keine Kapitel-Knöpfe")
     ok('<a class="tile t-r" href="Sim/?roboter=1">' in ix and ix.count('class="tile t-') == 6 and "🤖 Roboter-Labor" in ix

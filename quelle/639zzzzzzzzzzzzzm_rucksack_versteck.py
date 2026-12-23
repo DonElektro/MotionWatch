@@ -1521,11 +1521,8 @@ VK_ROW_JS = r"""<script>
   var hub = document.getElementById("tz-hub"), T = /*VKROW*/{}; if (!hub) return;
   try { Object.assign(I18N.de, T); } catch (e) {}
   /*VKROWS*/[].forEach(function (r) {
-    var a = document.createElement("a"), i = document.createElement("span"), x = document.createElement("span"), b = document.createElement("b"),
-        s = document.createElement("small"), c = document.createElement("span");
-    a.className = "tz-row"; a.id = r[0]; a.href = r[1]; i.className = "ri"; i.textContent = r[2]; x.className = "rt"; c.className = "rc"; c.textContent = "›";
-    b.textContent = t(r[3]); s.textContent = t(r[4]);
-    x.append(b, s); a.append(i, x, c); hub.appendChild(a);
+    var a = UI.tile({ic: r[2], sq: true, go: true, t: "", sub: t(r[4]), href: r[1], id: r[0], cls: "tz-row"});
+    a.querySelector(".u-t").prepend(UI.el("b", "", t(r[3]))); hub.appendChild(a);
   });
 })();
 </script>"""

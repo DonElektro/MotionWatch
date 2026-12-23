@@ -84,23 +84,18 @@ GOPRO_PAGE = r"""<!doctype html>
 <title>MoveEye - GoPro</title>
 <style>
 /*BASECSS*/
-main{padding:16px 16px 100px;max-width:760px;margin:0 auto}
-.gp-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
-.gp-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;margin:0 0 12px}
-.gp-card h3{margin:0 0 6px;font-size:16px;text-transform:none;letter-spacing:0;color:inherit}
-.gp-card p,.gp-card li{color:var(--mut);font-size:14px;margin:4px 0}.gp-card ol{margin:4px 0;padding-left:22px}
-.gp-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.gp-row>*{min-height:42px}
-.gp-row input[type=text],.gp-row input[type=password],.gp-row select{flex:1 1 180px;min-width:0}
-.gp-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--mut)}
-.gp-chip i{width:9px;height:9px;border-radius:50%;background:var(--mut);font-style:normal}
-.gp-chip.ok i{background:var(--grn)}.gp-chip.wait i{background:var(--yel,#e0b040)}.gp-chip.bad i{background:var(--red)}
-.gp-step{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
-.gp-step b.n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;align-items:center;justify-content:center;font-size:13px;margin-right:6px}
-.gp-qr{background:#fff;border-radius:12px;padding:10px;margin-top:8px;max-width:300px}
+.gp-back{display:inline-flex;gap:5px;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
+/* the look comes from the shared parts (639zzzzzzzzzzzzzva, class «ui»); .gp-card = one GoPro (a fold), its steps inside */
+.gp-in a{color:var(--acc)}.gp-card p,.gp-card li,.gp-in li{color:var(--mut);font-size:14px;line-height:1.4;margin:6px 0}.gp-card ol,.gp-in ol{margin:4px 0;padding-left:22px}
+.gp-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.gp-row>*{min-height:44px}
+.gp-row input[type=text],.gp-row input[type=password],.gp-row select{flex:1 1 180px;min-width:0}:is(#ui,.ui) .gp-row>.u-btn{margin:0;flex:1 1 130px;width:auto}
+:is(#ui,.ui) .gp-chip.wait .u-dot{background:var(--yel)}
+.gp-step{border-top:.5px solid var(--line);margin-top:12px;padding-top:12px}.gp-step b{font-weight:500}
+.gp-step b.n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--u-on);align-items:center;justify-content:center;font-size:13px;margin-right:8px}
+.gp-qr{background:#fff;border-radius:12px;padding:10px;margin:10px auto 0;max-width:300px}
 .gp-qr svg{display:block;width:100%;height:auto}
 .gp-code{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--mut);overflow-wrap:anywhere;margin-top:4px}
-.gp-warn{color:var(--org,#e08a2c);font-size:14px;margin-top:6px}
-.gp-sec{font-size:13px;color:var(--mut);margin-top:6px}
+.gp-warn{color:var(--org);font-size:14px;margin-top:6px}.gp-sec{font-size:13px;color:var(--mut);margin-top:6px}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -110,36 +105,37 @@ main{padding:16px 16px 100px;max-width:760px;margin:0 auto}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui">
   <a class="gp-back" href="/cams">‹ <span data-i18n="Cameras">Cameras</span></a>
-  <h2 style="margin:4px 0 10px">📹 <span data-i18n="Add GoPro">Add GoPro</span></h2>
-  <section class="gp-card" id="gp-prep">
-    <h3 data-i18n="Once before: prepare the GoPro">Once before: prepare the GoPro</h3>
-    <ol>
+  <h2 class="u-h"><span class="u-ic" aria-hidden="true">📹</span><span>GoPro</span></h2>
+  <p class="u-sub" id="gp-mine" data-i18n="Your GoPros">Your GoPros</p>
+  <div class="u-bl" id="gp-devs"></div>
+  <button type="button" class="u-btn" id="gp-open" data-u-open="gp-new"><i class="u-e" hidden>📹</i><span class="u-t" data-i18n="Add GoPro">Add GoPro</span></button>
+  <div class="u-bl">
+    <details class="u-fold" id="gp-prep" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">📋</span><span class="u-t" data-i18n="Prepare once">Prepare once</span><span class="u-v" data-i18n="3 steps">3 steps</span></summary>
+    <div class="u-in gp-in"><ol>
       <li data-i18n="Pair the GoPro once with the GoPro app (Quik) - without that the GoPro does not send a live stream.">Pair the GoPro once with the GoPro app (Quik) - without that the GoPro does not send a live stream.</li>
       <li><span data-i18n="Install the GoPro Labs firmware (free, from GoPro): gopro.com/labs - then the GoPro reads QR codes.">Install the GoPro Labs firmware (free, from GoPro): gopro.com/labs - then the GoPro reads QR codes.</span>
         <a href="https://gopro.com/labs" target="_blank" rel="noopener noreferrer">gopro.com/labs</a></li>
       <li data-i18n="GoPro and MoveEye in the same Wi-Fi: home network, phone hotspot or the Wi-Fi of the device.">GoPro and MoveEye in the same Wi-Fi: home network, phone hotspot or the Wi-Fi of the device.</li>
-    </ol>
-  </section>
-  <section class="gp-card" id="gp-rx"></section>
-  <div id="gp-devs"></div>
-  <section class="gp-card" id="gp-new">
-    <h3 data-i18n="New GoPro">New GoPro</h3>
-    <div class="gp-row">
-      <input type="text" id="gp-name" maxlength="30" data-i18n-ph="Name" placeholder="Name">
-      <select id="gp-modell" aria-label="Model"></select>
+    </ol></div></details>
+    <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">📡</span><span class="u-t" data-i18n="Receiver for the live stream">Receiver for the live stream</span><span class="u-v" id="gp-rxv"></span></summary><div class="u-in" id="gp-rx"></div></details>
+  </div>
+  <section id="gp-new" hidden>
+    <div class="u-bl u-pad">
+      <label class="u-f" style="margin:0"><span data-i18n="Name">Name</span><input type="text" id="gp-name" maxlength="30"></label>
+      <label class="u-f"><span data-i18n="Model">Model</span><select id="gp-modell"></select></label>
+      <label class="u-f"><span data-i18n="Connection">Connection</span><select id="gp-weg"></select></label>
+      <button type="button" class="u-btn" id="gp-add" onclick="gpAdd()" data-i18n="Add GoPro">Add GoPro</button>
+      <div class="err" id="gp-err"></div>
     </div>
-    <div class="gp-row"><select id="gp-weg" aria-label="Way"></select></div>
-    <div class="gp-row"><button type="button" id="gp-add" onclick="gpAdd()" data-i18n="Add GoPro">Add GoPro</button></div>
-    <div class="err" id="gp-err"></div>
   </section>
 </main>
 <div id="toast"></div>
 <script>
 /*COMMON*/
 Object.assign(I18N.de, /*GPDE*/{});
-let S = null, SIG = "";
+let S = null, SIG = "", NEW = null;               // NEW = the name of the one just added: its steps are open
 const L = () => LANG || "en";
 const E = (tag, cls, text) => el(tag, cls, text);
 const QRT = {};                                   // device id -> timer of a shown Wi-Fi code
@@ -148,27 +144,26 @@ async function load() {
   if (!S || !S.ok) { $("#gp-devs").textContent = (S && S.error) || ""; return; }
   rx(); fillNew();
   const sig = S.devs.map(d => d.id + d.aktiv + d.weg + d.modell).join("|") + L();
-  if (sig !== SIG) { SIG = sig; const box = $("#gp-devs"); box.textContent = ""; S.devs.forEach(d => box.appendChild(card(d))); }
+  if (sig !== SIG) { SIG = sig; const box = $("#gp-devs"), was = new Set([...box.querySelectorAll("details[open]")].map(x => x.dataset.id)); box.textContent = "";
+    S.devs.forEach(d => { const c = card(d); c.open = was.has(d.id) || NEW === d.name; box.appendChild(c); }); NEW = null; box.hidden = $("#gp-mine").hidden = !S.devs.length; }
   S.devs.forEach(d => { const c = document.querySelector('.gp-card[data-id="' + d.id + '"]'); if (c && c._u) c._u(d); });
 }
 function chip(d) {
   const z = d.zustand, cls = z === "streaming" ? "ok" : (z === "lost" || z === "error") ? "bad" : z === "stopped" ? "" : "wait";
-  const c = E("span", "gp-chip " + cls); c.append(E("i"), E("span", "", t(S.zustaende[z] || z))); return c;
+  const c = E("span", "gp-chip " + cls); c.append(E("i", "u-dot " + cls), E("span", "", t(S.zustaende[z] || z))); return c;
 }
 function rx() {
   const r = S.rx, b = $("#gp-rx"); b.textContent = "";
-  b.appendChild(E("h3", "", "📡 " + t("Receiver for the live stream")));
   const st = r.art === "mediamtx" ? "mediamtx " + (r.version || "") : r.art === "ffmpeg" ? t("simple receiver (ffmpeg, one GoPro)") : t("no receiver installed");
-  const row = E("div", "gp-row"); row.appendChild(E("span", "gp-chip " + (r.art === "mediamtx" ? "ok" : r.art ? "wait" : "bad"), "")).append(E("i"), E("span", "", st));
-  row.appendChild(E("span", "mut", t("Port") + " " + r.port + (r.laeuft ? " · " + t("running") : "")));
-  b.appendChild(row);
+  $("#gp-rxv").textContent = r.art ? (r.laeuft ? t("running") : t("ready")) : t("missing");
+  b.append(E("i", "u-dot" + (r.art === "mediamtx" ? " ok" : r.art ? "" : " bad")), E("span", "", st), E("span", "u-mut", " · " + t("Port") + " " + r.port + (r.laeuft ? " · " + t("running") : "")));
   if (r.fehler) b.appendChild(E("div", "gp-warn", "⚠ " + r.fehler));
   if (r.art !== "mediamtx") {
-    b.appendChild(E("p", "", t("mediamtx receives the stream of several GoPros reliably. MoveEye loads the fixed version from GitHub and checks it.") + " (" + r.mtx_version + ", " + r.arch + ")"));
-    const ib = E("button", "sec", "⬇ " + t("Install mediamtx")); ib.type = "button"; ib.disabled = !!r.install.running || !r.arch_ok;
+    b.appendChild(E("p", "u-mut", t("mediamtx receives the stream of several GoPros reliably. MoveEye loads the fixed version from GitHub and checks it.") + " (" + r.mtx_version + ", " + r.arch + ")"));
+    const ib = E("button", "u-btn u-2", "⬇ " + t("Install mediamtx")); ib.type = "button"; ib.disabled = !!r.install.running || !r.arch_ok;
     ib.onclick = async () => { if (!confirm(t("Load and install mediamtx now (about 10 MB from github.com)?"))) return;
       const q = await post("/api/gopro", {action: "install", lang: L()}); toast(q.ok ? "⬇ …" : "⚠ " + (q.error || "")); load(); };
-    const r2 = E("div", "gp-row"); r2.appendChild(ib); b.appendChild(r2);
+    b.appendChild(ib);
     if (r.install.msg) b.appendChild(E("div", "gp-sec", r.install.msg));
   }
 }
@@ -184,7 +179,7 @@ function fillNew() {
 async function gpAdd() {
   const q = await post("/api/gopro", {action: "add", name: $("#gp-name").value, modell: $("#gp-modell").value, weg: $("#gp-weg").value, lang: L()});
   $("#gp-err").textContent = q.ok ? "" : "⚠ " + (q.error || "");
-  if (q.ok) { $("#gp-name").value = ""; SIG = ""; load(); }
+  if (q.ok) { NEW = $("#gp-name").value.trim(); $("#gp-name").value = ""; SIG = ""; UI.close("gp-new"); load(); }
 }
 async function qrInto(box, body, secs) {
   box.textContent = "";
@@ -195,10 +190,8 @@ async function qrInto(box, body, secs) {
   return true;
 }
 function card(d) {
-  const c = E("section", "gp-card"); c.dataset.id = d.id;
-  const h = E("div", "gp-row"); h.style.marginTop = "0";
-  const title = E("h3", "", "📹 " + d.label); title.style.flex = "1"; h.append(title);
-  const ch = E("span"); h.appendChild(ch); c.appendChild(h);
+  const k = E("details", "u-fold gp-card"), h = E("summary", "u-row u-go"), ti = E("span", "u-t", d.label), ch = E("small"), c = E("div", "u-in gp-in"); k.dataset.id = d.id; k.dataset.mwbSkip = "1";
+  ti.appendChild(ch); h.append(UI.ic("📹"), ti); k.append(h, c);
   const info = E("div", "gp-sec"); c.appendChild(info);
   const warn = E("div", "gp-warn"); warn.hidden = true; c.appendChild(warn);
   if (d.weg === "rtmp") {
@@ -217,7 +210,7 @@ function card(d) {
     ssid.oninput = () => { ssid.dataset.auto = ""; };
     net.onchange = fillSsid; fillSsid();
     const r1 = E("div", "gp-row"); r1.append(net); const r1b = E("div", "gp-row"); r1b.append(ssid, pw);
-    const b1 = E("button", "sec", "▦ " + t("Show Wi-Fi code")); b1.type = "button";
+    const b1 = E("button", "sec", "▦ " + t("Show Wi-Fi code")); b1.className = "u-btn u-2"; b1.type = "button";
     const q1 = E("div");
     b1.onclick = async () => { const v = pw.value; pw.value = "";
       await qrInto(q1, {id: d.id, art: "join", ssid: ssid.value, pw: v, lang: L()}, 120); };
@@ -227,7 +220,7 @@ function card(d) {
     // step 2: address of the receiver
     const s2 = E("div", "gp-step"); s2.appendChild(E("b", "n", "2")); s2.appendChild(E("b", "", t("Where the GoPro sends the picture")));
     const ip = E("input"); ip.type = "text"; ip.maxLength = 45; ip.setAttribute("aria-label", t("Address of MoveEye")); ip.value = d.ip || "";
-    const b2 = E("button", "sec", "▦ " + t("Show address code")); b2.type = "button"; const q2 = E("div");
+    const b2 = E("button", "sec", "▦ " + t("Show address code")); b2.className = "u-btn u-2"; b2.type = "button"; const q2 = E("div");
     const cd2 = E("div", "gp-code");
     b2.onclick = async () => { if (await qrInto(q2, {id: d.id, art: "rtmp", ip: ip.value, lang: L()}, 0)) cd2.textContent = "rtmp://" + ip.value + ":" + S.rx.port + "/gopro/…"; };
     const r2 = E("div", "gp-row"); r2.append(ip, b2);
@@ -238,7 +231,7 @@ function card(d) {
     const res = E("select"); res.setAttribute("aria-label", t("Resolution"));
     [["480", "480p"], ["720", "720p"], ["1080", "1080p"]].forEach(([k, n]) => { const o = E("option", "", n); o.value = k; res.appendChild(o); });
     res.value = d.res;
-    const cpl = E("label", "mut"); const cp = E("input"); cp.type = "checkbox"; cp.checked = !!d.copy; cpl.append(cp, " " + t("Also record on the memory card of the GoPro"));
+    const cpl = UI.sw({t: t("Also record on the memory card of the GoPro"), checked: d.copy}), cp = cpl.querySelector("input"); cpl.style.padding = "0";
     const sv = async () => { const q = await post("/api/gopro", {action: "set", id: d.id, res: res.value, copy: cp.checked, lang: L()}); if (!q.ok) toast("⚠ " + (q.error || "")); else { c._qr = ""; load(); } };
     res.onchange = sv; cp.onchange = sv;
     const r3 = E("div", "gp-row"); r3.append(res, cpl);
@@ -249,14 +242,14 @@ function card(d) {
     c._q3 = q3; c._cd3 = cd3;
   }
   const bt = E("div", "gp-row");
-  const bs = E("button", "", "▶ " + t("Start")); bs.type = "button";
-  const bp = E("button", "sec", "■ " + t("Stop")); bp.type = "button";
-  const bx = E("button", "sec", "✕ " + t("Remove")); bx.type = "button";
+  const bs = E("button", "u-btn", "▶ " + t("Start")); bs.type = "button";
+  const bp = E("button", "u-btn u-2", "■ " + t("Stop")); bp.type = "button";
+  const bx = E("button", "u-btn u-2", "✕ " + t("Remove")); bx.type = "button";
   bs.onclick = async () => { await post("/api/gopro", {action: "start", id: d.id, lang: L()}); c._qr = ""; load(); };
   bp.onclick = async () => { await post("/api/gopro", {action: "stop", id: d.id, lang: L()}); load(); };
   bx.onclick = async () => { if (!confirm(t("Remove this GoPro?"))) return; await post("/api/gopro", {action: "remove", id: d.id, lang: L()}); SIG = ""; load(); };
   bt.append(bs, bp, bx); c.appendChild(bt);
-  c._u = async d2 => {
+  k._u = async d2 => {
     ch.textContent = ""; ch.appendChild(chip(d2));
     info.textContent = [d2.modell_name, t(S.wege_titel[d2.weg] || d2.weg), d2.res + "p", d2.akku != null ? "🔋 " + d2.akku + " %" : "", d2.cam || ""].filter(Boolean).join(" · ");
     warn.hidden = !d2.fehler && !d2.hinweis; warn.textContent = "⚠ " + [d2.fehler, d2.hinweis].filter(Boolean).join(" · ");
@@ -270,7 +263,7 @@ function card(d) {
       }
     }
   };
-  return c;
+  return k;
 }
 (async () => { await initAppearance(); load(); setInterval(load, 2000); })();
 /*ALERTS*/

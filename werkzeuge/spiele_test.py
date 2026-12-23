@@ -3425,6 +3425,7 @@ def fotaq_mw_bilder(ns, app, PW, bilder, fehler, nur_admin=""):
                 if not fb.count():
                     fehler.append(f"FOTAQ MoveEye {name}: Abschnitt im Reiter Spielecke fehlt")
                 else:
+                    pg.locator("[data-u-open=gc-load]").click(); pg.wait_for_timeout(500)      # 5.25.0: «Spiele nachladen» = eigene Ebene
                     fb.scroll_into_view_if_needed(); pg.wait_for_timeout(300)
                     pg.screenshot(path=os.path.join(bilder, f"fotaq_admin{nur_admin}_{name}.png"))
                     if nur_admin and fb.locator("#fotaq-l-en").count():          # the size follows the choice

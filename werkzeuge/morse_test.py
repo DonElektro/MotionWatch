@@ -858,28 +858,35 @@ def teil_g(base, bilder, blinken, sprache, rxdump=""):
                     pg.evaluate("k => { langSet(k); }", lang)
                 pg.wait_for_timeout(800)
             pg.goto(base + "/morse", wait_until="domcontentloaded")
-            pg.wait_for_selector("#mo-outs .mo-o", timeout=20000)
+            pg.wait_for_selector("#mo-outs .mo-o", timeout=20000, state="attached")
             pg.wait_for_selector("#mo-st.on", timeout=10000)
             titel = {"de": "Morse-Modus", "en": "Morse mode", "fr": "Mode morse", "it": "Modalità Morse", "rm": "Modus da morse"}[lang]
             ok(titel in pg.inner_text("h2") and pg.locator("#mo-st .mo-cd").count() == 1, f"{name}: Seite «{titel}», Modus läuft, Restzeit sichtbar")
             ok(pg.locator("#mo-back").is_visible() and pg.get_attribute("#mo-back", "href") == "/more", f"{name}: Weg zurück sichtbar")
             pg.fill("#mo-text", "Grüße <script>alert(1)</script> €")
+            pg.locator("#mo-r-outs").click(); pg.wait_for_timeout(400)      # 5.25.0: «Womit» öffnet die Ausgänge als eigene Ebene
             pg.locator("#mo-outs input[data-o='white']").check()
+            pg.evaluate("() => UI.close('mo-lv-outs')"); pg.wait_for_timeout(500)
             pg.wait_for_function("() => document.getElementById('mo-plan').textContent.length > 5", timeout=8000)
             pl = pg.inner_text("#mo-plan")
             ok("WPM" in pl and "€" in pl and pg.locator("#mo-plan script").count() == 0 and not pg.locator("#mo-flash").is_hidden(),
                f"{name}: Vorschau als Text, Hinweis Blinklicht: {pl[:70]!r}")
-            pg.evaluate("() => { document.getElementById('mo-peer').open = true; }")
+            ok(pg.inner_text("#mo-code").strip() != "" and set(pg.inner_text("#mo-code")) <= set("·− /"), f"{name}: die Zeichen des Textes als Punkte und Striche")
+            pg.locator("#mo-view button").nth(1).click()
+            ok(pg.locator("#mo-recv").is_visible() and not pg.locator("#mo-send").is_visible(), f"{name}: «Empfangen» statt «Senden»")
+            pg.locator("#mo-view button").nth(0).click()
+            pg.locator("#mo-r-peer").click(); pg.wait_for_timeout(400)
             ok(pg.locator("#mo-chk input[data-k='rx_sound']").count() == 1 and pg.locator("#mo-peer-go").is_visible() and pg.locator("#mo-peer-how li").count() == 4,
                f"{name}: Schalter «mit dem Mikrofon» und Karte «Gegenstelle testen»")
             sw = pg.evaluate("() => document.documentElement.scrollWidth")
             ok(sw <= vp["width"] + 1, f"{name}: kein waagrechtes Scrollen ({sw} px)")
-            raus = pg.evaluate("""() => Array.from(document.querySelectorAll('main button, main select, main label, main .mo-o, main .mo-live, main .mo-hint, main .mo-warn'))
+            raus = pg.evaluate("""() => Array.from(document.querySelectorAll('main button, main select, main label, main .mo-o, main .mo-live, main .mo-hint, main .u-warn'))
               .filter(e => e.offsetParent && (e.getBoundingClientRect().right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 2)).map(e => (e.id || e.className) + ':' + e.textContent.slice(0, 30))""")
             ok(not raus, f"{name}: nichts ragt aus Knopf / Feld {raus[:3]}")
             eng = pg.evaluate("""() => Array.from(document.querySelectorAll('main *')).filter(e => e.children.length === 0 && e.id !== 'mo-text'
               && /\\b(the|Morse mode|Send|Receive|Start the|flashes|pictures)\\b/.test(e.textContent)).map(e => e.textContent.slice(0, 40))""")
             ok(lang == "en" or not eng, f"{name}: keine englisch gebliebenen Texte {eng[:3]}")
+            pg.evaluate("() => UI.close('mo-peer')"); pg.wait_for_timeout(500)
             if lang == "de":
                 ok("ß" not in pg.evaluate("() => { const m = document.querySelector('main').cloneNode(true); m.querySelector('#mo-plan').remove(); return m.innerText; }"),
                    f"{name}: kein «ß» in den deutschen Texten (ausser im eingegebenen Text)")

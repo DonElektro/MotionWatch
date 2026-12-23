@@ -272,7 +272,7 @@ UF_JS = r"""<script>
     return {body, close: () => h.close(), retitle: h.retitle};
   }
   // ---- 2. a page of «Mehr» in the window: a frame -------------------------------------------------------------------------
-  const FRAME_CSS = ".fx-lvh{display:none!important}header:not([data-fx-keep]),#mwbar,.mwb-grip,#g2-ov,#g2-spot,#g2-bub,#ra-frame,.fx-hide{display:none!important}body{padding-top:0!important}main{margin-top:0!important;padding-top:10px!important}";
+  const FRAME_CSS = ".fx-lvh{display:none!important}header:not([data-fx-keep]),#mwbar,.mwb-grip,#g2-ov,#g2-spot,#g2-bub,#ra-frame,.fx-hide,a[class*='-back'][href='/more']{display:none!important}body{padding-top:0!important}main{margin-top:0!important;padding-top:10px!important}";
   const SKIP = /^\/(tv|k|g|p|x|na|l|game|spiele|api|static)\//;
   let fr = null, parked = null;                               // fr = {win, f, path, url, title}
   const clean = s => String(s || "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
@@ -296,14 +296,18 @@ UF_JS = r"""<script>
       // the title row: symbol + title (a level opened by a link without a symbol takes the one of the page's heading)
       const c = cur && cur.win === w ? cur : null, L = c && c.lv.length ? c.lv[c.lv.length - 1] : null, top = L && L.o.page ? L : null;
       const h = d.querySelector("main h1, main h2"), hs = h ? splitIc(h.textContent) : ["", ""];
-      if (top) { if (!top.ic) { top.ic = hs[0] || "📄"; lvPaint(c); } }
+      if (top) { if (L.o.auto && hs[0]) { top.o.auto = false; top.ic = top.o.ic = hs[0]; lvPaint(c); } }
       else if (!L && !n.ic) { n.ic = hs[0] || "📄"; head(n.bar, n.ic, null); }
       const want = top ? top.title : n.title;
       if (h && clean(h.textContent) && (clean(h.textContent) === clean(want) || clean(hs[1]) === clean(want))) h.classList.add("fx-hide");
+      // 5.25.0: the sub-pages of the parts (…zva, h2.u-h) have their title once, in the title row; opened without a row the window only knows the path: take the page's own title
+      if (h && h.matches("main.ui>.u-h, #pl-ov .u-h") && hs[1]) {
+        if (!top && !L && (n.auto || n.title === path.slice(1))) { n.auto = true; n.title = hs[1]; if (c && c.base) c.base.title = hs[1]; head(n.bar, null, hs[1]); }
+        h.classList.add("fx-hide"); }
       w.classList.add("fx-ok");
     };
     if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", tidy); else tidy();
-    setTimeout(() => w.classList.add("fx-ok"), 1500);
+    setTimeout(() => { try { if (f.contentDocument === d) tidy(); } catch (e) {} w.classList.add("fx-ok"); }, 1500);      // again: the page's title is translated by then
     d.addEventListener("keydown", e => { if (e.key === "Escape" && cur && cur.win === w) { e.preventDefault(); back1(); } });
     d.addEventListener("click", e => {                         // a link that leaves the page: in the main page (the opener itself = close)
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -326,10 +330,11 @@ UF_JS = r"""<script>
     location.href = u.href;
   }
   function linkTitle(a) {                                      // [symbol, title] of a row / link (its <i>, .ri, <svg> or a leading emoji)
-    const b = a.querySelector("b"), raw = (b ? b.textContent : a.textContent).trim().split("\n")[0].trim();
+    const b = a.querySelector("b"), u = !b && a.querySelector(".u-t"), un = u && u.firstChild;      // .u-t = the parts of the sub-pages (…zva): «title<small>…»
+    const raw = (b ? (b.firstChild && b.firstChild.nodeType === 3 && b.querySelector("small") ? b.firstChild.data : b.textContent) : un ? un.textContent : a.textContent).trim().split("\n")[0].trim();
     let [ic, t] = splitIc(raw);
     if (!ic) ic = splitIc(a.textContent)[0];
-    if (!ic) { const ie = a.querySelector(":scope > i, :scope > .ri, :scope > svg, :scope > .ic, :scope > span > i, .ri, i, svg");
+    if (!ic) { const ie = a.querySelector(":scope > .u-ic, :scope > .u-e, :scope > .u-p, :scope > i, :scope > .ri, :scope > svg, :scope > .ic, :scope > span > i, .ri, i, svg");
       if (ie) { const sv = ie.matches("svg") ? ie : ie.querySelector("svg"); ic = sv || splitIc(ie.textContent)[0] || ie.textContent.trim().slice(0, 4); } }
     return [ic, (t || raw).slice(0, 60)];
   }
@@ -337,7 +342,7 @@ UF_JS = r"""<script>
     const f = n.f; let prev = ""; try { prev = f.contentWindow.location.pathname + f.contentWindow.location.search + f.contentWindow.location.hash; } catch (e) { prev = n.url; }
     const [ic, t] = linkTitle(a); n.paths.push(u.pathname); let gone = false;
     const go = h => { try { f.contentWindow.location.replace(h); } catch (e) { f.src = h; } };
-    const hd = push(cur, {ic, title: t, page: true, back: () => { if (gone) return; gone = true; hd.close(); n.paths.pop(); go(prev); }});
+    const hd = push(cur, {ic: ic || "📄", auto: !ic, title: t, page: true, back: () => { if (gone) return; gone = true; hd.close(); n.paths.pop(); go(prev); }});
     const v = new URL(u.href); v.searchParams.set("fenster", "1"); go(v.pathname + v.search + v.hash);
   }
   function playing(f) {                                       // (the radio itself plays in the main page: mwRadioHost, 639zzzzd)
@@ -388,7 +393,7 @@ UF_JS = r"""<script>
   const ptitle = h => /^\/vorlesen/.test(h) ? ["📖", tr("Read aloud")] : ["📻", "Radio"];
   function radio(a, h) { h = h || "/radio"; const p = ptitle(h); openFrame(new URL(h, location.href), p[1], a || document.activeElement, true, "radio", p[0]); }
   // the rows that open a sub-menu (Mehr and its pages: Übersicht, Spielen, Werkzeuge, Rucksack …) and links one level deeper
-  const ROWS = "main a.mi[href], main a.tli[href], main a.tz-row[href], main a.tz-card[href]";
+  const ROWS = "main a.mi[href], main a.tli[href], main a.tz-row[href], main a.tz-card[href], main a:is(.u-go,.u-tile,.u-pic)[href]";
   const arrowRow = a => !!a.closest("main") && /\S\s*›\s*$/.test(a.textContent);   // «… ›» = opens a sub-menu (e.g. 🎲 Spielecke on Spielen)
   const deeperLink = (a, u) => !!a.closest("main") && u.pathname.startsWith(location.pathname.replace(/\/+$/, "") + "/");
   document.addEventListener("click", e => {
@@ -448,7 +453,8 @@ UF_JS = r"""<script>
   }
   window.MWFX = {on, mode, set, label: () => tr(NAMES[mode()]), show, hide, finish, open: () => !!cur, frame: false, radio, head, level, panel, splitIc,
                  levels: () => (cur ? cur.lv.length : 0), back: () => back1(),
-                 openFrame: (href, title) => { const u = new URL(href, location.href); openFrame(u, title || u.pathname.slice(1), document.activeElement, true); }};
+                 openFrame: (href, title) => { const u = new URL(href, location.href), a = [...document.querySelectorAll(ROWS)].find(x => eligible(x) && eligible(x).pathname === u.pathname), t = a ? rowTitle(a) : {};
+                   openFrame(u, title || t.text || u.pathname.slice(1), document.activeElement, true, "sub", title ? "" : t.ic); }};
   placeCard(); setTimeout(deep, 0);
   setInterval(() => { placeCard(); paintCard(); }, 1500);      // late #settings, another language
   // 18.12.2026 (Seiten-Tempo): the settings tab is built («seite» of 639zzzzzzzzzzz, it fills #settings anew and takes the card out) -

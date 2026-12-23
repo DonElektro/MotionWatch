@@ -282,6 +282,7 @@ def lauf(br, a, pruef, geheim):
     pruef(oeffnen(pg), "mit Passwort (Administrator): Karte «Sicherheit» ist da")
     pruef(bool(warte(pg, lambda: pg.evaluate("() => !!document.querySelector('#users-box #us-add')"))), "Benutzer: Formular «Neuer Benutzer» ist da")
     weg(pg)
+    pg.click("#users-box .us-new > summary"); pg.wait_for_timeout(300)      # 5.25.0: «Person hinzufügen» und jede Person zum Aufklappen
     pg.fill("#us-name", "Testkind"); pg.fill("#us-pw", USER_PW1); pg.select_option("#us-role", "custom")
     pg.click("#us-add")
     pruef(bool(warte(pg, lambda: pg.evaluate("() => !!document.querySelector('#users-box .us-card[data-u=\"Testkind\"]')"))), "Benutzer «Testkind» angelegt und in der Liste")
@@ -290,6 +291,7 @@ def lauf(br, a, pruef, geheim):
     pruef(holen(a.port, "/api/state", "Testkind", USER_PW1)[0] == 200, "Benutzer meldet sich mit seinem Passwort an")
     pg.once("dialog", lambda d: d.accept(USER_PW2))
     weg(pg)
+    pg.evaluate("() => { document.querySelector('#users-box .us-card[data-u=\"Testkind\"]').open = true; }"); pg.wait_for_timeout(300)
     with pg.expect_response(lambda r: r.url.endswith("/api/users") and r.request.method == "POST", timeout=30000):
         pg.locator("#users-box .us-card[data-u='Testkind'] button[title='Neues Passwort']").click()
     ok = warte(pg, lambda: holen(a.port, "/api/state", "Testkind", USER_PW2)[0] == 200, 5000)   # gesetzt, bevor MoveEye antwortet

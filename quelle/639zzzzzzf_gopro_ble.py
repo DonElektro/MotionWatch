@@ -1679,7 +1679,7 @@ Object.assign(I18N.de, /*GPBDE*/{});
     if (!q || !q.ok) toast("⚠ " + ((q && q.error) || T("error")));
     draw(true); return q;
   }
-  function btn(txt, cls, fn, dis) { const b = E("button", cls || "sec", txt); b.type = "button"; b.disabled = !!dis; b.onclick = fn; return b; }
+  function btn(txt, cls, fn, dis) { const b = E("button", cls ? "u-btn u-2" : "u-btn", txt); b.type = "button"; b.disabled = !!dis; b.onclick = fn; return b; }
   function row() { return E("div", "gp-row"); }
   function box(x) {
     const f = F[x.id] = F[x.id] || {ssid: x.home_ssid || "", pw: ""};
@@ -1748,7 +1748,7 @@ Object.assign(I18N.de, /*GPBDE*/{});
       if (old && !force && busy(old)) return;
       const nb = box(x);
       if (old) old.replaceWith(nb);
-      else { const rows = card.querySelectorAll(":scope > .gp-row"); const last = rows[rows.length - 1]; if (last) card.insertBefore(nb, last); else card.appendChild(nb); }
+      else { const rows = card.querySelectorAll(":scope > .gp-in > .gp-row"); const last = rows[rows.length - 1]; if (last) last.before(nb); else card.appendChild(nb); }
     });
   }
   async function tick() {

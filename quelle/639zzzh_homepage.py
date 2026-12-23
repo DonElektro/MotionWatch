@@ -284,7 +284,7 @@ def hp_funk_files():
     js = STEGO_JS.encode("utf-8")
     ver = hashlib.sha256(html + js).hexdigest()[:12]
     man = {"name": "Handy-Funkgerät", "short_name": "Funk", "description": "Morse und das eigene Protokoll mit zwei Tönen über ein Handfunkgerät (MoveEye)",
-           "lang": "de", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#111418", "theme_color": "#111418",
+           "lang": "de", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#000000", "theme_color": "#000000",
            "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
                      {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
     out = {"index.html": html, "manifest.webmanifest": (json.dumps(man, ensure_ascii=False, indent=1) + "\n").encode("utf-8"),
@@ -1112,6 +1112,10 @@ ROUTE_HOOKS.append(_639zzzh_homepage_routes)              # Phase 2 (P8a): the w
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) -------------------------------------------------------------------
 HP_TEXTS = {
+    "Homepage (host)": ("Homepage beim Host", "Homepage chez l’hébergeur", "Homepage presso l’host", "Homepage tar il host"),
+    "Addresses": ("Adressen", "Adresses", "Indirizzi", "Adressas"),
+    "set": ("gesetzt", "définie", "impostata", "definida"),
+    "missing": ("fehlt", "manque", "manca", "manca"),
     "Homepage": ("Homepage", "Page d’accueil", "Homepage", "Pagina d’entrada"),
     "Put the public pages on your web space": ("Öffentliche Seiten auf deinen Webspace laden", "Mettre les pages publiques sur ton espace web",
                                                "Caricare le pagine pubbliche sul tuo spazio web", "Chargiar las paginas publicas sin tes spazi web"),
@@ -1374,6 +1378,7 @@ HP_GV_KAPITEL = (                                            # 4.21.0: «kapitel
     (4, "3.78.0"),
     (5, "3.85.0"),                                          # 4.29.0: Kapitel 5 «Das Versprechen» + Finale = Sim 3.85.0 (sim-k5)
     (6, "3.87.0"),                                          # 4.31.0: Kapitel 6 «Das versteckte Tal» = Sim 3.87.0 (sim-k6-spiel)
+    (7, "3.127.0"),                                         # 5.25.0: Kapitel 7 «Das Tal der drei Steine» = Sim 3.127.0 (real-sim-3127)
 )
 HP_ROBOTER_SIM = "3.80.0"                                   # the first Sim whose browser version knows ?roboter=1 (Roboter-Labor)
 HP_GV_TX = {                                                 # the chips of the game tile: (de, en, fr, it, rm)
@@ -1690,23 +1695,13 @@ HP_PAGE = r"""<!doctype html>
 <title>MoveEye - Homepage</title>
 <style>
 /*BASECSS*/
-main{padding:16px;max-width:720px;margin:0 auto}
-.hp-back{display:inline-block;margin:0 0 8px;color:var(--acc);text-decoration:none;font-weight:600;min-height:32px}
-.hp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hp-row>*{flex:1 1 180px;min-height:44px}
-.hp-f{display:flex;flex-direction:column;gap:8px}
-.hp-f input[type=text],.hp-f input[type=password],.hp-f input[type=url]{font:inherit;font-size:16px;min-height:44px;width:100%;box-sizing:border-box;
-background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
-.hp-hint{font-size:13px;color:var(--mut);overflow-wrap:anywhere}.hp-bad{color:var(--red)}.hp-ok{color:var(--grn)}
-.hp-st{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;overflow-wrap:anywhere}
-.hp-bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:6px}.hp-bar i{display:block;height:100%;width:0;background:var(--acc)}
-.hp-res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.hp-res li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere}
-.hp-res li.bad{border-color:var(--red)}.hp-res b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+/* the look comes from the shared parts (639zzzzzzzzzzzzzva, class «ui») */
+.hp-back{display:inline-flex;align-items:center;color:var(--acc);text-decoration:none;font-weight:600;min-height:40px}
+.hp-hint{font-size:13px;line-height:1.4;color:var(--mut);overflow-wrap:anywhere}.hp-hint:empty{display:none}.hp-bad{color:var(--red)}.hp-ok{color:var(--grn)}.hp-in{padding:4px 12px 12px}
+#hp-st{overflow-wrap:anywhere;line-height:1.4}
+.hp-res{list-style:none;margin:0;padding:0}.hp-res>li{padding:9px 0;font-size:14px;overflow-wrap:anywhere}.hp-res>li+li{border-top:.5px solid var(--line)}
+.hp-res b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:500}.hp-res>li.bad>b{color:var(--red)}
 .hp-res ul{margin:4px 0 0 18px;padding:0;color:var(--red)}.hp-res details{font-size:12px;color:var(--mut)}
-label.hp-chk{display:flex;gap:8px;align-items:center;min-height:44px}
-.hp-parts{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column}
-.hp-chk.hp-sub{padding-left:26px}
-section.card h3{margin:0 0 10px}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -1716,44 +1711,45 @@ section.card h3{margin:0 0 10px}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui">
   <a class="hp-back" href="/more" id="hp-back">‹ More</a>
-  <h2 id="hp-title">🌐 Homepage</h2>
-  <div class="hp-hint" id="hp-intro" style="margin:0 0 12px"></div>
-  <div class="hp-st" id="hp-st">…</div>
-  <section class="card"><div class="hp-f">
-    <div class="hp-row"><button type="button" id="hp-go"></button><button type="button" class="sec" id="hp-chk"></button>
-      <button type="button" class="sec" id="hp-stop" hidden></button></div>
-    <label class="hp-chk"><input type="checkbox" id="hp-auto"><span id="hp-auto-l"></span></label>
-    <div class="hp-hint" id="hp-auto-h"></div>
-    <div class="hp-parts"><b id="hp-parts-t"></b>
-      <label class="hp-chk"><input type="checkbox" id="hp-start"><span id="hp-start-l"></span></label>
-      <label class="hp-chk"><input type="checkbox" id="hp-funk"><span id="hp-funk-l"></span></label>
-      <label class="hp-chk"><input type="checkbox" id="hp-sim-on"><span id="hp-sim-l"></span></label>
-      <label class="hp-chk"><input type="checkbox" id="hp-info-on"><span id="hp-info-l"></span></label>
-      <label class="hp-chk hp-sub"><input type="checkbox" id="hp-info-own"><span id="hp-info-own-l"></span></label>
-      <label class="hp-chk"><input type="checkbox" id="hp-spiele-on"><span id="hp-spiele-l"></span></label>
-      <div class="hp-hint" id="hp-start-h"></div>
-      <div class="hp-hint hp-bad" id="hp-none" hidden></div></div>
-    <div class="hp-hint" id="hp-sim"></div>
-    <a id="hp-open" href="#" target="_blank" rel="noopener noreferrer"></a>
-  </div></section>
-  <section class="card"><h3 id="hp-acc-t"></h3><div class="hp-f">
-    <label class="hp-hint" for="hp-base" id="hp-base-l"></label>
-    <div class="hp-row"><input type="url" id="hp-base" autocomplete="off" spellcheck="false" maxlength="200"><button type="button" class="sec" id="hp-base-b"></button></div>
-    <div class="hp-hint" id="hp-base-h"></div>
-    <label class="hp-hint" for="hp-pub" id="hp-pub-l"></label>
-    <div class="hp-row"><input type="url" id="hp-pub" autocomplete="off" spellcheck="false" maxlength="220" placeholder="https://moveeye.kevlaschef.com/">
-      <button type="button" class="sec" id="hp-pub-b"></button></div>
-    <div class="hp-hint" id="hp-pub-h"></div>
-    <div class="hp-hint" id="hp-pw-h"></div>
-    <div id="hp-key-st"></div>
-    <label class="hp-hint" for="hp-key" id="hp-key-l"></label>
-    <input type="password" id="hp-key" maxlength="512" autocomplete="new-password" autocapitalize="off" spellcheck="false">
-    <div class="hp-row"><button type="button" id="hp-key-b"></button><button type="button" class="sec" id="hp-key-d"></button></div>
-    <div class="hp-hint hp-bad" id="hp-err2"></div>
-  </div></section>
-  <section class="card" id="hp-res-c" hidden><h3 id="hp-res-t"></h3><div class="hp-hint" id="hp-res-s"></div><ul class="hp-res" id="hp-res"></ul></section>
+  <h2 class="u-h"><span class="u-ic" aria-hidden="true">🌐</span><span id="hp-title">Homepage</span></h2>
+  <div class="u-bl u-pad"><div id="hp-st">…</div>
+    <button type="button" class="u-btn" id="hp-go"></button><button type="button" class="u-btn u-red" id="hp-stop" hidden></button></div>
+  <div class="hp-hint hp-bad u-sub" id="hp-err2" role="status"></div>
+  <div class="u-bl">
+    <details class="u-fold" id="hp-parts" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">📤</span><span class="u-t" id="hp-parts-t"></span><span class="u-v" id="hp-parts-v"></span></summary><div>
+        <label class="u-row"><span class="u-t" id="hp-start-l"></span><input type="checkbox" class="sw" role="switch" id="hp-start"></label>
+        <label class="u-row"><span class="u-t" id="hp-funk-l"></span><input type="checkbox" class="sw" role="switch" id="hp-funk"></label>
+        <label class="u-row"><span class="u-t" id="hp-sim-l"></span><input type="checkbox" class="sw" role="switch" id="hp-sim-on"></label>
+        <label class="u-row"><span class="u-t" id="hp-info-l"></span><input type="checkbox" class="sw" role="switch" id="hp-info-on"></label>
+        <label class="u-row"><span class="u-t" id="hp-info-own-l"></span><input type="checkbox" class="sw" role="switch" id="hp-info-own"></label>
+        <label class="u-row" id="hp-spiele-r" hidden><span class="u-t" id="hp-spiele-l"></span><input type="checkbox" class="sw" role="switch" id="hp-spiele-on"></label>
+        <div class="hp-hint hp-in" id="hp-start-h"></div></div></details>
+    <label class="u-row"><span class="u-ic" aria-hidden="true">🔄</span><span class="u-t"><span id="hp-auto-l"></span><small id="hp-auto-h"></small></span><input type="checkbox" class="sw" role="switch" id="hp-auto"></label>
+  </div>
+  <div class="u-warn" id="hp-none" hidden></div>
+  <div class="u-bl" id="hp-links"><!--HPLINKS--><a class="u-row u-go" href="/sim/trailer"><span class="u-ic" aria-hidden="true">🎬</span><span class="u-t">Trailer</span></a><a class="u-row u-go" href="/hp-selbst"><span class="u-ic" aria-hidden="true">🔁</span><span class="u-t" id="hp-self"></span></a></div>
+  <div class="u-bl">
+    <button type="button" class="u-row u-go" id="hp-chk"><span class="u-ic" aria-hidden="true">🔍</span><span class="u-t" id="hp-chk-t"></span></button>
+    <details class="u-fold" id="hp-res-c" data-mwb-skip hidden><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">📋</span><span class="u-t"><span id="hp-res-t"></span><small id="hp-res-s"></small></span></summary><div class="u-in"><ul class="hp-res" id="hp-res"></ul></div></details>
+    <a class="u-row u-go" id="hp-open" href="#" target="_blank" rel="noopener noreferrer"><span class="u-ic" aria-hidden="true">🌍</span><span class="u-t" id="hp-open-t"></span></a>
+  </div>
+  <p class="u-sub" id="hp-acc-t"></p>
+  <div class="u-bl">
+    <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">🔑</span><span class="u-t" id="hp-key-t"></span><span class="u-v" id="hp-key-v"></span></summary><div class="u-in">
+      <div class="hp-hint" id="hp-key-st"></div>
+      <label class="u-f"><span id="hp-key-l"></span><input type="password" id="hp-key" maxlength="512" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+      <button type="button" class="u-btn" id="hp-key-b"></button><button type="button" class="u-btn u-2" id="hp-key-d"></button></div></details>
+    <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">🔗</span><span class="u-t" id="hp-adr-t"></span></summary><div class="u-in">
+      <label class="u-f"><span id="hp-base-l"></span><input type="url" id="hp-base" autocomplete="off" spellcheck="false" maxlength="200"></label>
+      <div class="hp-hint" id="hp-base-h" style="margin-top:6px"></div><button type="button" class="u-btn u-2" id="hp-base-b"></button>
+      <label class="u-f" style="margin-top:18px"><span id="hp-pub-l"></span><input type="url" id="hp-pub" autocomplete="off" spellcheck="false" maxlength="220" placeholder="https://moveeye.kevlaschef.com/"></label>
+      <div class="hp-hint" id="hp-pub-h" style="margin-top:6px"></div><button type="button" class="u-btn u-2" id="hp-pub-b"></button>
+      <div class="hp-hint" id="hp-pw-h" style="margin-top:12px"></div></div></details>
+  </div>
+  <p class="u-sub" id="hp-sim"></p>
+  <p class="u-sub" id="hp-intro"></p>
 </main>
 <script>
 /*COMMON*/
@@ -1762,33 +1758,33 @@ section.card h3{margin:0 0 10px}
 (async function () {
   try { await initAppearance(); } catch (e) {}
   const $ = id => document.getElementById(id);
-  const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+  const E = UI.el;
   const L = () => { try { return LANG || "de"; } catch (e) { return "de"; } };
   let J = null, TM = 0;
   const api = async (b) => { try { const r = await fetch("/api/homepage?lang=" + L(), b ? {method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify(Object.assign({lang: L()}, b))} : {cache: "no-store"}); return await r.json(); } catch (e) { return null; } };
   document.title = "MoveEye – " + t("Homepage");
-  $("hp-back").textContent = "‹ " + t("More"); $("hp-title").textContent = "🌐 " + t("Homepage");
-  $("hp-go").textContent = "⬆ " + t("Publish on the homepage"); $("hp-chk").textContent = "🔍 " + t("Check the addresses"); $("hp-stop").textContent = "⏹ " + t("Cancel");
+  $("hp-back").textContent = "‹ " + t("More"); $("hp-title").textContent = t("Homepage"); $("hp-self").textContent = t("Homepage (host)"); $("hp-key-t").textContent = t("Upload key"); $("hp-adr-t").textContent = t("Addresses");
+  $("hp-go").textContent = t("Publish on the homepage"); $("hp-chk-t").textContent = t("Check the addresses"); $("hp-stop").textContent = t("Cancel");
   $("hp-auto-l").textContent = t("automatically after every update");
   $("hp-auto-h").textContent = t("Only changed files are uploaded, in the background and never during an alarm.");
   $("hp-parts-t").textContent = t("Public on the homepage"); $("hp-start-l").textContent = t("Start page");
   $("hp-funk-l").textContent = t("📻 Phone radio (Funk/)"); $("hp-sim-l").textContent = t("🎮 Simulator (Sim/ + test page)");
   $("hp-info-l").textContent = t("ℹ️ Visitor page (Info/)"); $("hp-info-own-l").textContent = t("Show my own pictures on the web space");
-  $("hp-spiele-l").textContent = t("🎲 Games (Spiele/)");
+  $("hp-spiele-l").textContent = t("🎲 Games (Spiele/)");                     // the switch of 5.24.0: the row shows when the status knows it (spiele_on)
   $("hp-start-h").textContent = t("Off: this part is not uploaded – and never deleted on the web space.");
   $("hp-none").textContent = t("Nothing chosen – switch on at least one part.");
   $("hp-acc-t").textContent = t("Access"); $("hp-base-l").textContent = t("Address of the web space"); $("hp-base-b").textContent = t("Save the address");
   $("hp-base-h").textContent = t("A new address deletes the upload key.");
   $("hp-pub-l").textContent = t("Public address (optional)"); $("hp-pub-b").textContent = t("Save the public address");
   $("hp-pw-h").textContent = "🔒 " + t("A password for the pages is set at your host – MoveEye does not know it and never stores it."); $("hp-key-l").textContent = t("Upload key");
-  $("hp-key-d").textContent = t("Delete the key"); $("hp-res-t").textContent = t("Result of the check"); $("hp-open").textContent = "↗ " + t("Open the homepage");
+  $("hp-key-d").textContent = t("Delete the key"); $("hp-res-t").textContent = t("Result of the check"); $("hp-open-t").textContent = t("Open the homepage");
   function paint(j) {
     if (!j) return; J = j;
     const st = $("hp-st"); st.textContent = "";
     if (j.error) st.appendChild(E("div", "hp-bad", j.error));
     if (j.busy) { st.appendChild(E("div", "", "⏳ " + t(j.busy) + (j.wait ? " · " + t("waiting – alarm") : ""))); if (j.prog) st.appendChild(E("div", "hp-hint", hpProg(j.prog)));
-      if (j.prog && j.prog.total) { const b = E("div", "hp-bar"), i = E("i"); i.style.width = Math.round(100 * j.prog.bytes / j.prog.total) + "%"; b.appendChild(i); st.appendChild(b); } }
+      if (j.prog && j.prog.total) { const b = E("div"); UI.prog(b, 100 * j.prog.bytes / j.prog.total, t(j.busy)); st.appendChild(b); } }
     else if (j.err) st.appendChild(E("div", "hp-bad", "⚠ " + hpErr(j.err, t)));
     else if (j.cancelled) st.appendChild(E("div", "", t("Cancelled.")));
     const l = j.last;
@@ -1796,14 +1792,14 @@ section.card h3{margin:0 0 10px}
       if (l.t) st.appendChild(E("div", "hp-hint", t("last") + ": " + new Date(l.t * 1000).toLocaleString()));
       if (l.note) st.appendChild(E("div", "hp-hint", hpNote(l.note, t))); (l.ren || []).forEach(x => st.appendChild(E("div", "hp-bad", x))); }
     if (!st.childNodes.length) st.textContent = j.key_set ? "–" : t("No upload key set.");
-    const any = !!(j.start_on || j.funk_on || j.sim_on || j.info_on || j.spiele_on);
+    const parts = ["start_on", "funk_on", "sim_on", "info_on", "spiele_on"].filter(k => j[k] !== undefined), non = parts.filter(k => j[k]).length, any = non > 0; $("hp-parts-v").textContent = non + " / " + parts.length;
     $("hp-intro").textContent = hpIntro(j, t); $("hp-none").hidden = any;
     $("hp-go").disabled = !!j.busy || !j.key_set || !any; $("hp-chk").disabled = !!j.busy; $("hp-stop").hidden = !j.busy;
     $("hp-auto").checked = !!j.auto; $("hp-start").checked = !!j.start_on;
     $("hp-funk").checked = !!j.funk_on; $("hp-sim-on").checked = !!j.sim_on; $("hp-info-on").checked = !!j.info_on;
-    $("hp-info-own").checked = !!j.info_own; $("hp-info-own").disabled = !j.info_on; $("hp-spiele-on").checked = !!j.spiele_on;
+    $("hp-info-own").checked = !!j.info_own; $("hp-info-own").disabled = !j.info_on; $("hp-spiele-r").hidden = j.spiele_on === undefined; $("hp-spiele-on").checked = !!j.spiele_on;
     if (document.activeElement !== $("hp-base")) $("hp-base").value = j.base || "";
-    $("hp-key-st").textContent = j.key_set ? "🔑 " + t("Upload key is set (never shown again).") : t("No upload key set.");
+    $("hp-key-v").textContent = j.key_set ? t("set") : t("missing"); $("hp-key-st").textContent = j.key_set ? "🔑 " + t("Upload key is set (never shown again).") : t("No upload key set.");
     $("hp-key-b").textContent = j.key_set ? t("Replace the key") : t("Set the key"); $("hp-key-d").hidden = !j.key_set;
     $("hp-sim").textContent = "🎮 " + t("Browser simulator") + ": " + (j.sim && j.sim.ver ? j.sim.ver + (j.sim.ready ? " · " + t("ready") : "") : t("not released yet"));
     $("hp-open").href = j.public || "#";
@@ -1914,7 +1910,8 @@ def homepage_selftest():
     assert SIM3D_ROBOTER["stem"] == "roboter-web" and SIM3D_ANHANG["roboter"] == ("simulator3d/anhang/roboter-web.zip", "roboter-web.zip")
     assert hp_gv_kapitel("3.77.0") == [] and hp_gv_kapitel("3.78.0") == [1, 2, 3, 4] and hp_gv_kapitel("3.84.0") == [1, 2, 3, 4] \
         and hp_gv_kapitel("3.85.0") == [1, 2, 3, 4, 5] and hp_gv_kapitel("3.86.0") == [1, 2, 3, 4, 5] \
-        and hp_gv_kapitel("3.87.0") == [n for n, _v in HP_GV_KAPITEL] == [1, 2, 3, 4, 5, 6] and hp_gv_kapitel("") == []
+        and hp_gv_kapitel("3.87.0") == hp_gv_kapitel("3.126.0") == [1, 2, 3, 4, 5, 6] \
+        and hp_gv_kapitel("3.127.0") == [n for n, _v in HP_GV_KAPITEL] == [1, 2, 3, 4, 5, 6, 7] and hp_gv_kapitel("") == []
     assert all(len(v) == 5 and all(v) for v in HP_GV_TX.values()), "chips: 5 languages"
     assert all(HP_SYM.get(x[1]) for x in HP_LINKS) and ix.count('<svg class="sym"') == 7 and ix5.count('<svg class="sym"') == 6 \
         and not any(ord(c) > 0x2000 for v in HP_SYM.values() for c in v), "28.11.2026: every tile has its symbol (SVG sketch, no emoji)"

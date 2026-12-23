@@ -1074,6 +1074,7 @@ HS_TEXTS = {
     "Homepage (host)": ("Homepage (Host)", "Page d’accueil (hébergeur)", "Homepage (host)", "Pagina d’entrada (host)"),
     "Keeps the homepage up to date by itself": ("Hält die Homepage selbst aktuell", "Tient la page d’accueil à jour toute seule",
                                                 "Mantiene aggiornata la homepage da sola", "Tegna la pagina d’entrada actuala sezza"),
+    "Packages": ("Pakete", "Paquets", "Pacchetti", "Pachets"),
     "Every hour MoveEye on the host looks at the signed list versions.json and writes new packages straight into the homepage folder – only with the right signature and checksum. The way over the Pi stays: the newer valid version wins.": (
         "Jede Stunde schaut MoveEye beim Host in die signierte Liste versions.json und schreibt neue Pakete direkt in den Homepage-Ordner – nur mit richtiger Signatur und Prüfsumme. Der Weg über den Pi bleibt: die neuere gültige Version gewinnt.",
         "Chaque heure, MoveEye sur l’hébergeur consulte la liste signée versions.json et écrit les nouveaux paquets directement dans le dossier de la page d’accueil – seulement avec la bonne signature et la bonne somme de contrôle. Le chemin par le Pi reste : la version valide la plus récente gagne.",
@@ -1253,15 +1254,10 @@ HS_PAGE = r"""<!doctype html>
 <title>MoveEye - Homepage (host)</title>
 <style>
 /*BASECSS*/
-main{padding:16px;max-width:720px;margin:0 auto}
-.hs-back{display:inline-block;margin:0 0 8px;color:var(--acc);text-decoration:none;font-weight:600;min-height:32px}
-.hs-hint{font-size:13px;color:var(--mut);overflow-wrap:anywhere}.hs-bad{color:var(--red)}.hs-ok{color:var(--grn)}
-.hs-st{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:4px}
-.hs-row{display:flex;flex-wrap:wrap;gap:8px}.hs-row>button{flex:1 1 180px;min-height:44px}
-.hs-res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.hs-res li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere}
-.hs-res li.bad{border-color:var(--red)}
-section.card h3{margin:0 0 10px}
+.hs-back{display:inline-flex;align-items:center;color:var(--acc);text-decoration:none;font-weight:600;min-height:40px}
+.hs-hint{font-size:13px;line-height:1.4;color:var(--mut);overflow-wrap:anywhere}.hs-hint:empty{display:none}.hs-bad{color:var(--red)}.hs-ok{color:var(--grn)}
+#hs-st{display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.hs-res{list-style:none;margin:0;padding:0}.hs-res>li{padding:9px 0;font-size:14px;overflow-wrap:anywhere}.hs-res>li+li{border-top:.5px solid var(--line)}.hs-res b{font-weight:500}.hs-res>li.bad>b{color:var(--red)}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -1271,18 +1267,17 @@ section.card h3{margin:0 0 10px}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui">
   <a class="hs-back" href="/more" id="hs-back">‹ More</a>
-  <h2 id="hs-title">🔄 Homepage (host)</h2>
-  <div class="hs-hint" id="hs-intro" style="margin:0 0 12px"></div>
-  <div class="hs-st" id="hs-st">…</div>
-  <section class="card"><div class="hs-row"><button type="button" id="hs-go"></button></div>
-    <div class="hs-hint" id="hs-msg" style="margin-top:6px"></div>
-    <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="hs-old"><span id="hs-old-l"></span></label>
-    <div class="hs-hint" id="hs-old-h"></div></section>
-  <section class="card" id="hs-dir-c" hidden><h3 id="hs-dir-t"></h3><div class="hs-hint" id="hs-dir-h" style="margin:0 0 8px"></div>
-    <ul class="hs-res" id="hs-cands"></ul><div class="hs-row" style="margin-top:8px"><button type="button" class="sec" id="hs-unpick" hidden></button></div></section>
-  <section class="card"><h3 id="hs-pk-t"></h3><ul class="hs-res" id="hs-res"></ul></section>
+  <h2 class="u-h"><span class="u-ic" aria-hidden="true">🔄</span><span id="hs-title">Homepage (host)</span></h2>
+  <div class="u-bl u-pad"><div id="hs-st">…</div><button type="button" class="u-btn" id="hs-go"></button><div class="hs-hint" id="hs-msg" style="margin-top:8px" role="status"></div></div>
+  <div class="u-bl">
+    <details class="u-fold" id="hs-dir-c" data-mwb-skip hidden><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">📁</span><span class="u-t" id="hs-dir-t"></span><span class="u-v" id="hs-dir-v"></span></summary><div class="u-in"><div class="hs-hint" id="hs-dir-h"></div>
+      <ul class="hs-res" id="hs-cands"></ul><button type="button" class="u-btn u-2" id="hs-unpick" hidden></button></div></details>
+    <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">📦</span><span class="u-t" id="hs-pk-t"></span><span class="u-v" id="hs-pk-v"></span></summary><div class="u-in"><ul class="hs-res" id="hs-res"></ul></div></details>
+    <label class="u-row"><span class="u-ic" aria-hidden="true">🧹</span><span class="u-t"><span id="hs-old-l"></span><small id="hs-old-h"></small></span><input type="checkbox" class="sw" role="switch" id="hs-old"></label>
+  </div>
+  <p class="u-sub" id="hs-intro"></p>
 </main>
 <script>
 /*COMMON*/
@@ -1291,19 +1286,19 @@ section.card h3{margin:0 0 10px}
 (async function () {
   try { await initAppearance(); } catch (e) {}
   const $ = id => document.getElementById(id);
-  const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+  const E = UI.el;
   const L = () => { try { return LANG || "de"; } catch (e) { return "de"; } };
   let TM = 0;
   const api = async (b) => { try { const r = await fetch("/api/hp_selbst?lang=" + L(), b ? {method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify(Object.assign({lang: L()}, b))} : {cache: "no-store"}); return await r.json(); } catch (e) { return null; } };
   document.title = "MoveEye – " + t("Homepage (host)");
-  $("hs-back").textContent = "‹ " + t("More"); $("hs-title").textContent = "🔄 " + t("Homepage (host)");
+  $("hs-back").textContent = "‹ " + t("More"); $("hs-title").textContent = t("Homepage (host)");
   $("hs-intro").textContent = t("Every hour MoveEye on the host looks at the signed list versions.json and writes new packages straight into the homepage folder – only with the right signature and checksum. The way over the Pi stays: the newer valid version wins.");
   $("hs-old-l").textContent = t("Delete my own older MoveEye files in Pakete/");
   $("hs-old-h").textContent = t("On (default): only older MoveEye files that MoveEye wrote there itself, after the new one is written – the newest always stays. Off: nothing is deleted in Pakete/.");
   $("hs-old").onchange = async () => { const j = await api({action: "old_del", on: $("hs-old").checked}); if (j && j.rows) paint(j); };
-  $("hs-go").textContent = "🔍 " + t("Check now"); $("hs-pk-t").textContent = t("Homepage (host)");
-  $("hs-dir-t").textContent = "📁 " + t("Possible homepage folders");
+  $("hs-go").textContent = t("Check now"); $("hs-pk-t").textContent = t("Packages");
+  $("hs-dir-t").textContent = t("Possible homepage folders");
   $("hs-dir-h").textContent = t("MoveEye looks near its program folder for a folder with the MoveEye start page (index.html) or the browser simulator (Sim/index.html) and at least two of Pakete/, Sim/, Roboter/, Grossvater/. Exactly one = taken by itself; otherwise choose here. The choice stays in the settings.");
   $("hs-unpick").textContent = t("Undo the choice – search again");
   $("hs-unpick").onclick = async () => { const r = await api({action: "unpick"}); paint(r && r.rows ? r : await api()); };
@@ -1314,7 +1309,7 @@ section.card h3{margin:0 0 10px}
     st.appendChild(E("div", "", t("Last checked") + ": " + hsTime(j.t_check, t)));
     st.appendChild(E("div", "", t("Last updated") + ": " + hsTime(j.t_update, t)));
     if (j.next) st.appendChild(E("div", "hs-hint", t("Next check") + ": " + hsTime(j.next, t)));
-    const er = hsErr(j, t);
+    const er = hsErr(j, t); $("hs-dir-v").textContent = (j.cands || []).length || ""; $("hs-pk-v").textContent = (j.rows || []).length || "";
     st.appendChild(E("div", er ? "hs-bad" : "hs-ok", t("Error") + ": " + (er ? "⚠ " + er : t("none"))));
     st.appendChild(E("div", j.dir_ok && !(j.probs || []).length ? "hs-hint" : "hs-bad", t("Homepage folder") + ": " + (j.dir_show || j.dir_name || "–") +
       (j.dir_ok && !(j.probs || []).length && j.t_check ? " · " + t("writable") + " ✓" : "")));
@@ -1324,7 +1319,7 @@ section.card h3{margin:0 0 10px}
     const cl = $("hs-cands"); cl.textContent = ""; const cs = j.cands || [];
     $("hs-dir-c").hidden = !cs.length && j.src !== "pick"; $("hs-unpick").hidden = j.src !== "pick";
     cs.forEach(c => { const x = hsCand(c, t), li = E("li", ""); li.appendChild(E("b", "", x.line)); li.appendChild(E("div", "hs-hint", x.subs));
-      const b = E("button", "", t("Use this folder")); b.type = "button"; b.style.cssText = "margin-top:6px;min-height:44px";
+      const b = E("button", "u-btn u-2", t("Use this folder")); b.type = "button";
       b.onclick = async () => { b.disabled = true; const r = await api({action: "pick", id: c.id}); $("hs-msg").textContent = r && r.ok === false ? (r.error || "") : t("The check starts now.");
         paint(r && r.rows ? r : await api()); };
       li.appendChild(b); cl.appendChild(li); });

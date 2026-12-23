@@ -895,7 +895,7 @@ def teil_b(datei, bilder):
             ok(pg.evaluate("() => [...document.querySelectorAll('.pl-row img')].every(i => i.complete && i.naturalWidth > 0)"), "Fotos geladen")
             summe = pg.inner_text("#pl-sum") + " " + pg.inner_text("#pl-parts")
             ok("🎒" in summe and "Basisgewicht" in summe and "Verbrauch" in summe and "Am Körper" in summe and "Ziel 11 kg" in summe and "darunter" in summe and "6 von 28 gepackt" in summe, f"Summen immer sichtbar: {summe!r}")
-            schmal(pg, "Liste"); tippbar(pg, ".pl-tick", "Häkchen", 44); tippbar(pg, ".pl-row .pl-ib, .pl-pic, #pl-more, .pl-tabs button, #pl-addb, #pl-addin", "Knöpfe der Liste")
+            schmal(pg, "Liste"); tippbar(pg, ".pl-tick", "Häkchen", 44); tippbar(pg, ".pl-row .pl-ib, .pl-pic, #pl-more, #pl-addb, #pl-addin", "Knöpfe der Liste"); tippbar(pg, ".pl-tabs button", "Liste | Kaufen (Segment, Tippfläche 44 px über ::after)", 38)
             bild(pg, "02_liste.png"); bild(pg, "02_liste_ganz.png", full_page=True)
             # the bar of the sums: at most 96 px (GitHub, 12.11.2026: 80.8 px with the fonts there, limit was 80)
             pg.evaluate("window.scrollTo(0, 900)"); pg.wait_for_timeout(400)
@@ -923,6 +923,7 @@ def teil_b(datei, bilder):
             pg.fill("#pl-addin", XSS + " 5 g"); pg.click("#pl-addb"); pg.wait_for_selector(".pl-row:has-text('onerror')", timeout=8000)
             ok(pg.evaluate("() => !window.__xss && !document.querySelector('.pl-row img[src=\"x\"]')") and XSS in pg.locator(".pl-row", has_text="onerror").inner_text(), "ein Name mit HTML erscheint als Text")
             # search, filter, sort
+            pg.tap("#pl-td summary"); pg.wait_for_timeout(300)                 # 5.25.0: «Suchen und sortieren» zum Aufklappen
             pg.fill("#pl-q", "schlaf"); pg.wait_for_timeout(300)
             ok(pg.locator(".pl-row").count() == 5, f"Suche «schlaf»: {pg.locator('.pl-row').count()} (Schlafsack, Schlafkleider, Kategorie Schlafen)")
             pg.fill("#pl-q", ""); pg.select_option("#pl-filter", "open"); pg.wait_for_timeout(300)
@@ -933,7 +934,7 @@ def teil_b(datei, bilder):
             # edit + photo through the page (the chunk upload of the file exchange)
             print("B) iPhone: bearbeiten, Foto über die Seite", flush=True)
             pg.locator(".pl-row", has_text="Isomatte").locator(".pl-ed").tap(); pg.wait_for_selector(".pl-sh"); pg.wait_for_timeout(300)
-            schmal(pg, "Bearbeiten"); tippbar(pg, ".pl-sh button, .pl-sh input:not([type=file]):not([type=checkbox]), .pl-sh select", "Bearbeiten", 40)
+            schmal(pg, "Bearbeiten"); tippbar(pg, ".pl-sh button:not(.u-seg button), .pl-sh input:not([type=file]):not([type=checkbox]), .pl-sh select", "Bearbeiten", 40)
             fp = os.path.join(tmp, "IMG_2231.jpg"); open(fp, "wb").write(jpg_bytes(3000, 2250, (200, 60, 120), "Matte"))
             chunks = []
             pg.on("request", lambda r: chunks.append(r.url) if "/api/tausch/chunk" in r.url else None)

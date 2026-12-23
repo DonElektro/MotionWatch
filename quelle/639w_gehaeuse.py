@@ -82,22 +82,24 @@ GEH_PAGE = r"""<!doctype html>
 <script type="importmap">{"imports": {"three": "/bau3d/three.module.min.js", "three/addons/": "/bau3d/"}}</script>
 <style>
 /*BASECSS*/
-main{padding:12px 16px 40px;max-width:1000px;margin:0 auto}
-.gc{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px;margin:0 0 12px}
-.gc h2{font-size:16px;margin:0 0 8px}.gc h3{font-size:14px;margin:12px 0 6px}.mut{color:var(--mut);font-size:13px}
+main#geh{max-width:1000px;padding-bottom:40px}   /* frame, tiles and colours: the shared parts (639zzzzzzzzzzzzzva, class «ui») */
+.gc{border:var(--u-bw) solid var(--line);border-radius:12px;background:var(--u-s);padding:14px;margin:0 0 14px}
+.gc h2{font-size:17px;font-weight:500;margin:0 0 8px}.gc h3{font-size:15px;font-weight:500;margin:12px 0 6px}.mut{color:var(--mut);font-size:13px}
 #g-vd summary{font-weight:600;margin-top:8px}
 .gtop{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.gtop .gt{flex:1 1 260px}
 .vrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px}.vrow b{font-size:13px;min-width:70px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
-.seg button{border:0;border-radius:0;background:transparent;color:var(--txt);padding:6px 10px;font-size:13px;min-height:34px}
-.seg button.on{background:var(--acc);color:#fff}
-.prog{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;background:var(--acc);width:0}
+.seg{display:inline-flex;background:var(--u-fill);border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;border-radius:8px;background:transparent;color:var(--txt);padding:6px 10px;font-size:14px;font-weight:400;min-height:36px}
+.seg button.on{background:var(--acc);color:var(--u-on);font-weight:500}
+.prog{height:5px;border-radius:3px;background:var(--u-bar);overflow:hidden;margin:9px 0 4px}.prog i{display:block;height:100%;border-radius:3px;background:var(--acc);width:0}
 /* 5.1.0 (Besitzer 16.12.2026, iPhone: Knöpfe unter den Reitern reagierten nicht): auch auf dem Handy umbrechen statt seitlich scrollen -
    eine seitlich scrollende Leiste, die oben klebt, ist auf dem iPhone (WebKit, im Rahmen der Hülle) eine eigene Scroll-Ebene, die Tipps darunter schlucken kann */
 .tabs{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;overflow-x:visible;padding:8px 2px;margin:0 0 10px;background:var(--bg)}
-.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:999px;padding:7px 12px;font-size:13px;min-height:36px;white-space:nowrap}
-.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.pane{display:none}.pane.on{display:block}
+/* 5.25.0: on a phone the overview shows only the tiles (sketch of 23.12.2026) - they lead to the same tabs; at most 3 screens high */
+@media(max-width:699px){#geh.ov .tabs{display:none}#geh #p-uebersicht .u-grid{margin-top:0;gap:8px}#geh #p-uebersicht .u-grid .u-tile{flex-direction:row;align-items:center;justify-content:flex-start;min-height:52px;padding:5px 12px;gap:10px}}
+.tabs button{flex:0 0 auto;border:0;background:var(--u-ic);color:var(--txt);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:400;min-height:38px;white-space:nowrap}
+.tabs button.on{background:var(--acc);color:var(--u-on);font-weight:500}
+.pane{display:none}.pane.on{display:block}#p-uebersicht.on{display:flex;flex-direction:column}#p-uebersicht>#g6-sum,#p-uebersicht>#g-sumc{order:-2;background:none;border:0;padding:0}#p-uebersicht>#g-more{order:-1;margin:0 0 14px}#geh .u-grid{margin-top:0}
 #v3d{position:relative;height:min(58vh,520px);min-height:260px;border-radius:12px;overflow:hidden;background:#1b2430;touch-action:none}
 #v3d canvas{display:block;width:100%;height:100%}
 #v3d .vmsg{position:absolute;left:12px;top:10px;right:12px;color:#cfd8e3;font-size:13px;pointer-events:none}
@@ -118,12 +120,9 @@ table.gb td,table.gb th{overflow-wrap:break-word}ol.gs .tx{min-width:0}
 ol.gs{padding-left:0;list-style:none;margin:0}
 ol.gs li{display:flex;gap:10px;padding:9px 6px;border-top:1px solid var(--line);border-radius:8px}ol.gs li:first-child{border-top:0}
 ol.gs li.cur{background:color-mix(in srgb,var(--acc) 14%,transparent)}
-ol.gs .nr{flex:0 0 28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+ol.gs .nr{flex:0 0 28px;height:28px;border-radius:50%;background:var(--acc);color:var(--u-on);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
 ol.gs .tx{flex:1;cursor:pointer}ol.gs b{display:block;font-size:14px}ol.gs small{color:var(--mut);font-size:13px;line-height:1.4;display:block}
 pre.cmd{background:#0f141b;color:#d6e2ee;border-radius:8px;padding:8px 10px;font-size:12px;overflow-x:auto;margin:6px 0}
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
-.sum button{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:12px;padding:10px;min-height:64px}
-.sum button b{display:block;font-size:18px}.sum button small{color:var(--mut)}
 #plan{width:100%;height:auto;max-height:70vh;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 #plan .nd rect{fill:var(--bg);stroke:var(--line);stroke-width:.35}#plan .nd text{fill:var(--txt);font-size:1.75px}
 #plan .nd{cursor:pointer}#plan .nd.on rect{stroke:var(--acc);stroke-width:.8}#plan line{stroke-width:.45;opacity:.75}#plan line.dim{opacity:.12}#plan line.hi{stroke-width:.9;opacity:1}
@@ -135,7 +134,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 #g-msg{margin-top:6px;min-height:16px}
 .fk{border-left:4px solid var(--acc);display:flex;flex-direction:column;gap:8px;padding:10px 12px}.fkr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .fk .fki{font-size:18px}.fk .fkt{flex:1 1 240px;font-size:14px}.fk .seg button{min-height:32px;padding:5px 10px}
-@media (max-width:640px){main{padding:8px 10px 30px}#v3d{height:52vh}.vctl input[type=range]{width:110px}.hide-s{display:none}
+@media (max-width:640px){main#geh{padding:8px 10px 30px}#v3d{height:52vh}.vctl input[type=range]{width:110px}.hide-s{display:none}
   .gc{padding:12px 10px}table.gb td.q,table.gb td.r{white-space:normal}table.gb td,table.gb th{padding:6px 3px}
   #g-buy td:nth-child(3){overflow-wrap:anywhere}}
 .show-n{display:none}@media (max-width:480px){.hide-n{display:none}.show-n{display:block;font-weight:400;margin-top:4px}}
@@ -150,7 +149,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui" id="geh">
   <div class="gc fk noprint" id="g-fertig" hidden></div>
   <div class="gc gtop"><div class="gt">
     <h2><span data-i18n="Build yourself">Build yourself</span> · <span data-i18n="Case">Case</span> v<span id="g-ver"></span> <span class="mut" id="g-stand" style="font-size:.6em;font-weight:400"></span></h2><div class="mut" id="g-masse"></div>
@@ -162,7 +161,9 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
   <section class="pane" id="p-uebersicht">
     <div class="gc"><div id="slot-ov"></div><div class="mut" style="margin-top:6px"><span data-i18n="Drag = turn · two fingers / wheel = zoom · tap a part = what is it?">Drag = turn · two fingers / wheel = zoom · tap a part = what is it?</span> <span data-i18n="The 3D workshop runs here in the browser – no simulator needed.">The 3D workshop runs here in the browser – no simulator needed.</span></div>
       <div class="noprint" id="g-simbox" style="display:none;margin-top:8px"><button type="button" class="sec" onclick="gSim(0)">🧊 <span data-i18n="View in the simulator">View in the simulator</span></button><div id="g-msg" class="mut"></div></div></div>
-    <div class="gc"><div class="sum" id="g-sum"></div></div>
+    <div class="gc" id="g-sumc"><div class="u-grid" id="g-sum"></div></div>
+    <div class="u-bl noprint" id="g-more"><button type="button" class="u-row u-go g6" id="g-plate" hidden><span class="u-ic" aria-hidden="true">🧩</span><span class="u-t" data-i18n="Put together a print plate">Put together a print plate</span></button>
+      <button type="button" class="u-row u-go" id="g-open" hidden><span class="u-ic" aria-hidden="true">❗</span><span class="u-t" data-i18n="Open points">Open points</span><span class="u-v" id="g-open-n"></span></button></div>
     <div class="gc warn"><b>⚠ <span data-i18n="Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.">Measure first: Geekworm X1206 with its cells (model still 90 × 80 × 26 mm) before printing the lower part.</span></b></div>
     <div class="gc mut" data-i18n="Own work of Elektro – parametric Python model.">Own work of Elektro – parametric Python model.</div>
   </section>
@@ -306,6 +307,7 @@ function gTabs() {
   const nav = document.getElementById("g-tabs"); nav.textContent = "";
   /*GEHTABS*/.forEach(([id, k]) => { const b = el("button", G.tab === id ? "on" : "", t(k)); b.type = "button"; b.setAttribute("role", "tab"); b.onclick = () => gTab(id); nav.appendChild(b); });
   document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + G.tab));
+  document.getElementById("geh").classList.toggle("ov", G.tab === "uebersicht");
   const slot = document.getElementById(G.tab === "montage" ? "slot-mo" : "slot-ov");
   ["v3d", "v3d-ctl", "v3d-info"].forEach(i => slot.appendChild(document.getElementById(i)));
   setTimeout(() => bv("resize"), 30);
@@ -319,12 +321,23 @@ function gTab(id) {
 }
 // ---- the tabs
 function gSummary() {
-  const box = document.getElementById("g-sum"); box.textContent = "";
+  const box = document.getElementById("g-sum"), V = {};
   const bom = (GB.bom || []).filter(b => ok(b.wenn) && !b.optional);
   const sum = bom.reduce((a, b) => a + (b.preis || 0), 0), hrs = ((GB.druck || {}).teile || []).filter(okp).reduce((a, p) => a + p.zeit_h, 0);
   [["teile", bom.length, t("Parts")], ["einkauf", "CHF " + chf(sum), t("Total (estimate)")], ["drucken", fmt(t("about %s h"), Math.round(hrs)), t("Print time")],
    ["montage", (GB.schritte || []).length, t("Assembly")], ["verkabeln", ((GB.verkabelung || {}).verbindungen || []).filter(v => ok(v.wenn)).length, t("Wiring")]].forEach(([tab, v, k]) => {
-    const b = el("button"); b.type = "button"; b.append(el("b", "", String(v)), el("small", "", k)); b.onclick = () => gTab(tab); box.appendChild(b); });
+    V[tab] = v + (tab === "teile" || tab === "einkauf" ? "" : " · " + k); });
+  gTiles(box, V);
+}
+// the overview: one tile per area (5.25.0), the same for 5.4 and v6 / v7; V = the numbers for some of them
+function gTiles(box, V) {
+  box.textContent = "";
+  [["drucken", "📦", "Printing", ""], ["verkabeln", "⚡", "Wiring", "Pins and plan"], ["software", "💾", "Software", "Set up the Pi"], ["montage", "🔩", "Assembly", ""], ["teile", "🧱", "Parts", ""], ["einkauf", "🛒", "Shopping", ""],
+   ["inbetrieb", "✅", "Commissioning", "First start"], ["fehler", "🩺", "Troubleshooting", "What to do if …"], ["wartung", "🧰", "Maintenance", "SSD, cleaning"]].forEach(([tab, ic, k, sub]) => {
+    const b = el("button", "u-tile"), e = el("span", "u-e", ic), n = el("span", "u-t", t(k)); e.setAttribute("aria-hidden", "true"); b.type = "button"; n.appendChild(el("small", "", V[tab] != null ? String(V[tab]) : t(sub))); b.append(e, n); b.onclick = () => gTab(tab); box.appendChild(b); });
+  const pl = document.getElementById("g-plate"), wp = document.getElementById("wp-box"), op = document.getElementById("g-open"), n = document.querySelectorAll("#wu-offen-l li").length;
+  const zu = (tab, id) => { gTab(tab); const x = document.getElementById(id); if (!x) return; const d = x.querySelector("details"); if (d) d.open = true; x.scrollIntoView({block: "center"}); };
+  pl.hidden = !wp; pl.onclick = () => zu("drucken", "wp-box"); op.hidden = !n; document.getElementById("g-open-n").textContent = n; op.onclick = () => zu("verkabeln", "wu-offen");
 }
 function gParts() {
   const tb = document.getElementById("g-bom"); tb.textContent = ""; let grp = "";
@@ -769,7 +782,7 @@ def geh_page(off=None):
     """the page /build; off = {"raw", "kit", "glb", "imports"}: the same page as one file without the Pi (geh_render_off)"""
     js = "Object.assign(I18N.de, " + json.dumps({k: DE.get(k, k) for k in GEH_KEYS}, ensure_ascii=False) + ");"
     J = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
-    return ((geh_render_off(GEH_PAGE, off) if off else render_page(GEH_PAGE, "more")).replace("/*GEHDE*/", js, 1).replace("/*GEHBAU*/null", J(GEH_BAU), 1)
+    return ((ui_look(geh_render_off(GEH_PAGE, off)) if off else render_page(GEH_PAGE, "more")).replace("/*GEHDE*/", js, 1).replace("/*GEHBAU*/null", J(GEH_BAU), 1)
             .replace("/*GEHFK*/null", J(geh_fk()), 1).replace("/*GEHM3*/null", J(geh_m3()), 1)
             .replace("/*GEHVER*/\"\"", json.dumps(APP_VERSION), 1)
             .replace("/*GEHSIM*/false", "true" if CFG.get("sim_on") else "false", 1)

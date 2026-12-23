@@ -674,14 +674,12 @@ VNC_PAGE = r"""<!doctype html>
 <title>MoveEye - Pi screen (VNC)</title>
 <style>
 /*BASECSS*/
-main{padding:14px 16px 90px;max-width:980px;margin:0 auto}
+/* the look comes from the shared parts (639zzzzzzzzzzzzzva, class «ui»); the picture of the Pi and its bars (#vnc-wrap) are unchanged */
+main.ui{max-width:980px}
 .vnc-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.vnc-row>button{flex:1;min-width:140px}
-.vnc-msg{padding:8px 10px;border-radius:10px;margin:8px 0;background:rgba(56,139,253,.10);white-space:pre-wrap;overflow-wrap:anywhere}
-.vnc-msg.warn{background:rgba(210,153,34,.16)}.vnc-msg.bad{background:rgba(248,81,73,.14)}
-.vnc-sw{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
-.vnc-sw input{width:46px;height:26px;flex:none}
+.vnc-msg{padding:11px 12px;border-radius:12px;margin-top:14px;font-size:14px;line-height:1.35;background:color-mix(in srgb,var(--acc) 13%,var(--panel));white-space:pre-wrap;overflow-wrap:anywhere}
+.vnc-msg.warn{background:color-mix(in srgb,var(--yel) 16%,var(--panel));color:var(--yel)}.vnc-msg.bad{background:color-mix(in srgb,var(--red) 14%,var(--panel));color:var(--red)}
 #vnc-job{white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto}
-.vnc-pw input{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--txt);width:100%;margin:4px 0;box-sizing:border-box}
 #vnc-wrap{margin-top:12px;display:flex;flex-direction:column;background:#000;border-radius:12px;overflow:hidden;position:relative}
 #vnc-wrap[hidden]{display:none}
 .vnc-bar{display:flex;gap:6px;align-items:center;padding:6px;background:var(--panel);flex-wrap:wrap}
@@ -729,27 +727,27 @@ html body #vnc-wrap.vnc-kb{position:fixed;left:0;top:0;width:100vw;height:var(--
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
-  <h2 style="margin:0 0 8px">🖥 <span data-i18n="Pi screen (VNC)">Pi screen (VNC)</span></h2>
-  <section class="card" id="vnc-card">
-    <div class="mut" data-i18n="vnc-note">vnc-note</div>
+<main class="ui">
+  <h2 class="u-h"><span class="u-ic" aria-hidden="true">🖥</span><span data-i18n="Pi screen (VNC)">Pi screen (VNC)</span></h2>
+  <section id="vnc-card">
     <div id="vnc-block" class="vnc-msg bad" hidden></div>
-    <label class="vnc-sw"><b data-i18n="VNC on">VNC on</b><input type="checkbox" id="vnc-on"></label>
-    <div id="vnc-st" class="mut" style="margin-top:6px"></div>
     <div id="vnc-hint" class="vnc-msg warn" hidden></div>
-    <div class="vnc-row" id="vnc-inst" hidden><button type="button" id="vnc-inst-b"></button></div>
-    <pre id="vnc-job" class="mut" hidden></pre>
-    <div class="vnc-row" id="vnc-conn-row" hidden>
-      <input type="password" id="vnc-pw" class="vnc-pwi" autocomplete="current-password" data-i18n-ph="VNC password" placeholder="VNC password" hidden
-        style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--txt);flex:1;min-width:160px">
-      <button type="button" id="vnc-connect">▶ <span data-i18n="Connect">Connect</span></button></div>
-    <details class="vnc-pw" id="vnc-pwbox" data-mwb-skip style="margin-top:8px"><summary>🔑 <span data-i18n="VNC password">VNC password</span> <span class="mut" id="vnc-pw-st"></span></summary>
-      <div class="mut" data-i18n="vnc-pw-note">vnc-pw-note</div>
-      <input type="password" id="vnc-pw1" autocomplete="new-password" data-i18n-ph="New VNC password" placeholder="New VNC password">
-      <input type="password" id="vnc-pw2" autocomplete="new-password" data-i18n-ph="Repeat the password" placeholder="Repeat the password">
-      <div class="vnc-row"><button type="button" id="vnc-pw-set" data-i18n="Save password">Save password</button>
-        <button type="button" class="sec" id="vnc-pw-clear" data-i18n="Remove password">Remove password</button></div></details>
+    <div id="vnc-inst" hidden><button type="button" class="u-btn u-2" id="vnc-inst-b"></button></div>
+    <pre id="vnc-job" class="u-mut" hidden></pre>
+    <div id="vnc-conn-row" hidden>
+      <label class="u-f"><input type="password" id="vnc-pw" class="vnc-pwi" autocomplete="current-password" data-i18n-ph="VNC password" placeholder="VNC password" hidden></label>
+      <button type="button" class="u-btn" id="vnc-connect"><span data-i18n="Connect">Connect</span></button></div>
     <div id="vnc-msg" class="vnc-msg" hidden></div>
+    <div class="u-bl">
+      <label class="u-row"><span class="u-ic" aria-hidden="true">🖥</span><span class="u-t"><span data-i18n="VNC on">VNC on</span><small id="vnc-st"></small></span><input type="checkbox" class="sw" role="switch" id="vnc-on"></label>
+      <details class="u-fold vnc-pw" id="vnc-pwbox" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">🔑</span><span class="u-t" data-i18n="VNC password">VNC password</span><span class="u-v" id="vnc-pw-st"></span></summary><div class="u-in">
+        <div class="u-mut" data-i18n="vnc-pw-note">vnc-pw-note</div>
+        <label class="u-f"><input type="password" id="vnc-pw1" autocomplete="new-password" data-i18n-ph="New VNC password" placeholder="New VNC password"></label>
+        <label class="u-f"><input type="password" id="vnc-pw2" autocomplete="new-password" data-i18n-ph="Repeat the password" placeholder="Repeat the password"></label>
+        <button type="button" class="u-btn" id="vnc-pw-set" data-i18n="Save password">Save password</button>
+        <button type="button" class="u-btn u-2" id="vnc-pw-clear" data-i18n="Remove password">Remove password</button></div></details>
+    </div>
+    <p class="u-sub" data-i18n="vnc-note">vnc-note</p>
   </section>
   <div id="vnc-wrap" hidden>
     <div class="vnc-bar">
@@ -830,7 +828,7 @@ function paint(s) {
   $("#vnc-inst").hidden = !inst || !!s.blocked || (s.job && s.job.state === "running");
   $("#vnc-inst-b").textContent = "⬇ " + t("Install") + " " + inst; $("#vnc-inst-b").dataset.pkg = inst;
   const j = s.job || {}; const jb = $("#vnc-job"); jb.hidden = !j.state; jb.textContent = j.state ? ((j.state === "running" ? "⏳ " : j.ok ? "✅ " : "⚠ ") + (j.msg || t("installing…")) + "\n" + (j.lines || []).join("\n")) : "";
-  $("#vnc-pw-st").textContent = s.pw_set ? "· " + t("set") : "· " + t("not set");
+  $("#vnc-pw-st").textContent = s.pw_set ? t("set") : t("not set");
   $("#vnc-pw-clear").hidden = !s.pw_set;
   const can = s.on && s.listening && !s.blocked;
   $("#vnc-conn-row").hidden = !can || !!V.rfb; $("#vnc-pw").hidden = !s.pw_set;

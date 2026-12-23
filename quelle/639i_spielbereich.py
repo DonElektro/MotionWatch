@@ -129,36 +129,21 @@ PLAY_PAGE = r"""<!doctype html>
 <title>MoveEye - Play</title>
 <style>
 /*BASECSS*/
-main{padding:16px;max-width:720px;margin:0 auto}
-.pl-card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px;margin:0 0 12px}
-.pl-h{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:16px 2px 8px}
-.pl-lv{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pl-lv b{font-size:17px}.pl-lv small{color:var(--mut)}
-.pl-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}.pl-bar i{display:block;height:100%;background:var(--acc)}
-.pl-ch{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px;margin:0 0 8px}
-.pl-ch.cur{border-color:var(--acc)}.pl-ch.off{opacity:.62}
-.pl-n{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mut)}
-.pl-ch.st-new .pl-n,.pl-ch.st-open .pl-n{border-color:var(--acc);color:var(--acc)}.pl-ch.st-done .pl-n{border-color:var(--grn);color:var(--grn)}
-.pl-t{flex:1;min-width:0}.pl-t b{font-size:15px}.pl-t .mut{font-size:12px;margin-top:2px}
-.pl-chip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:9px;margin-left:6px;border:1px solid var(--acc);color:var(--acc);vertical-align:2px}
-.pl-chip.done{border-color:var(--grn);color:var(--grn)}.pl-chip.mut{border-color:var(--line);color:var(--mut)}
-.pl-p{display:flex;gap:8px;align-items:center;margin-top:5px;font-size:13px}.pl-p .pl-bar{flex:0 0 110px;margin:0}
-.pl-ch button{flex:none}
-.pl-btns{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
-.pl-who{margin-left:auto;font-size:13px;color:var(--txt)}
-.pl-go{border:1px solid var(--acc);border-radius:14px;background:var(--glow);padding:12px 14px;margin:0 0 12px;font-weight:600}.pl-go small{display:block;font-weight:400;color:var(--mut);margin-top:2px}
-.pl-st{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pl-s{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
-.pl-s.last{border-color:var(--acc)}.pl-s.off{opacity:.62}
-.pl-sbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pl-sbt button{min-height:38px}
-.pl-pic{height:120px;background:#223 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:44px}
+/* the look: shared parts of the sub-pages (639zzzzzzzzzzzzzva); here only what the stories and places need */
+.pl-lv{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pl-lv b{font-weight:500}.pl-lv small{color:var(--mut)}.pl-who{margin-left:auto;font-size:13px}
+.pl-go small{display:block;color:var(--mut);font-size:13px;margin-top:8px}
+.pl-chip{display:inline-block;font-size:12px;color:var(--acc);margin-left:6px}.pl-chip.done{color:var(--grn)}.pl-chip.mut{color:var(--mut)}
+#pl-st .pl-s{display:flex;flex-direction:column}.pl-s.last{outline:2px solid var(--acc);outline-offset:-2px}.pl-s.off,.pl-ch.off{opacity:.62}
+.pl-pic{height:104px;background:#35506b center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff}
 .pl-pic.grossvater{background-color:#a8946d;background-image:repeating-linear-gradient(90deg,transparent 0 24%,rgba(80,50,20,.2) 24% 25%)}
 .pl-pic.maggie{background-image:linear-gradient(#5c94db,#c7e0f7 55%,#52803f 56%)}
 .pl-pic.horror{background-image:linear-gradient(#05070c,#1a1e26 60%,#2a2f38)}
 .pl-pic.teil2{background-color:#8c7c5c;filter:grayscale(.4)}
-.pl-sb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}.pl-sb b{font-size:15px}.pl-sb .mut{font-size:12px}
-.pl-m{font-size:12px}.pl-sp{display:flex;gap:8px;align-items:center;font-size:12px}.pl-sp .pl-bar{flex:1;margin:0}
+.pl-sb{padding:10px 11px 12px;display:flex;flex-direction:column;gap:4px;flex:1}.pl-sb b{font-size:15px;font-weight:500}.pl-sb .mut,.pl-m,.pl-sp{font-size:13px}.pl-m,.pl-sp{color:var(--mut)}
+.pl-sbt{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:8px}#pl-st .pl-sbt .u-btn{margin:0;min-height:44px;font-size:15px;padding:6px}
 body.kids .pl-sb b{font-size:18px}body.kids .pl-sb .mut,body.kids .pl-m,body.kids .pl-sp{font-size:15px}
-@media(max-width:520px){.pl-st{grid-template-columns:1fr}.pl-ch{flex-wrap:wrap}.pl-ch button{width:100%}.pl-t{flex-basis:calc(100% - 44px)}}
+.pl-n{border-radius:50%!important;font-size:15px!important}.pl-ch.st-new .pl-n,.pl-ch.st-open .pl-n{color:var(--acc)}.pl-ch.st-done .pl-n{color:var(--grn)}
+button.pl-b{all:unset;box-sizing:border-box;cursor:pointer;flex:none;margin-left:auto;min-height:44px;padding:0 0 0 8px;color:var(--acc);font-size:15px;display:flex;align-items:center}button.pl-b:disabled{color:var(--mut);cursor:default}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -168,21 +153,21 @@ body.kids .pl-sb b{font-size:18px}body.kids .pl-sb .mut,body.kids .pl-m,body.kid
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
-  <div class="pl-card" id="pl-lv" hidden></div>
+<main class="ui">
+  <div class="u-bl u-pad" id="pl-lv" hidden></div>
   <div id="pl-go"></div>
-  <div class="pl-h" data-i18n="Stories">Stories</div>
-  <div class="pl-st" id="pl-st"></div>
-  <p class="mut" style="font-size:12px;margin:6px 2px 0" data-i18n="Stories are played in the simulator – here you see the progress.">Stories are played in the simulator – here you see the progress.</p>
-  <div class="pl-h" data-i18n="Discover">Discover</div>
+  <p class="u-sub" data-i18n="Stories">Stories</p>
+  <div class="u-grid" id="pl-st"></div>
+  <p class="u-mut" style="margin:8px 12px 0" data-i18n="Stories are played in the simulator – here you see the progress.">Stories are played in the simulator – here you see the progress.</p>
+  <p class="u-sub" data-i18n="Discover">Discover</p>
   <div id="pl-bk"></div>
   <div id="pl-ch"></div>
-  <div class="pl-btns">
-    <a class="btn" href="/sim#gw">🎮 <span data-i18n="Game wizard">Game wizard</span></a>
-    <a class="btn sec" href="/sim#c-disc">📖 <span data-i18n="Discovery book">Discovery book</span></a>
-    <button type="button" class="sec" id="pl-sim" onclick="plDo('open')">🖥 <span data-i18n="Open in the simulator">Open in the simulator</span></button>
+  <div class="u-bl">
+    <a class="u-row u-go" href="/sim#gw"><span class="u-ic" aria-hidden="true">🎮</span><span class="u-t" data-i18n="Game wizard">Game wizard</span></a>
+    <a class="u-row u-go" href="/sim#c-disc"><span class="u-ic" aria-hidden="true">📖</span><span class="u-t" data-i18n="Discovery book">Discovery book</span></a>
   </div>
-  <p class="mut" id="pl-msg"></p>
+  <button type="button" class="u-btn u-2" id="pl-sim" onclick="plDo('open')">🖥 <span data-i18n="Open in the simulator">Open in the simulator</span></button>
+  <p class="u-mut" style="margin:10px 12px 0" id="pl-msg"></p>
 </main>
 <script>/*BLINKI*/</script>
 <script>
@@ -205,7 +190,7 @@ function plPaint(j) {
   if (key !== LASTB) {
     LASTB = key; const box = document.getElementById("pl-bk"); box.textContent = "";
     if (bk && B && B.on()) { const r = B.row(bk.mood || "normal", bk.title, [bk.text]); box.appendChild(r); if (bk.mood === "happy") B.hop(r.fig); }
-    else if (bk) { const c = el("div", "pl-card"); c.append(el("b", "", bk.title), el("div", "mut", bk.text)); box.appendChild(c); }
+    else if (bk) { const c = el("div", "u-bl u-pad"); c.append(el("b", "", bk.title), el("div", "u-mut", bk.text)); box.appendChild(c); }
     if (bk && bk.mood === "happy" && !j.offline) post("/api/play", {action: "seen"}).catch(() => {});
   }
   const L = j.level, lv = document.getElementById("pl-lv"); lv.hidden = !L;
@@ -214,54 +199,54 @@ function plPaint(j) {
       el("small", "", t("{xp} points · {n} more to level {l}").replace("{xp}", L.xp).replace("{n}", L.to - L.xp).replace("{l}", L.lv + 1)));
     if (j.slot) h.appendChild(el("span", "pl-who", "👤 " + (j.slot.name || t("Game state {n}").replace("{n}", j.slot.n))));
     h.title = (L.parts || []).map(p => p[0] + " " + p[1]).join(" · ");
-    const b = el("div", "pl-bar"), i = el("i"); i.style.width = Math.max(0, Math.min(100, 100 * (L.xp - L.from) / Math.max(1, L.to - L.from))) + "%"; b.appendChild(i);
+    const b = el("div"); UI.prog(b, 100 * (L.xp - L.from) / Math.max(1, L.to - L.from), t("Level"));
     lv.append(h, b);
   }
   document.body.classList.toggle("kids", !!j.kids);
   const go = document.getElementById("pl-go"), R = j.resume || {}; go.textContent = "";
-  if (R.id) { const g = el("div", "pl-go", "▶ " + (R.where ? t("Continue: {t}, {w} ({p} %)").replace("{w}", R.where) : t("Continue: {t} ({p} %)")).replace("{t}", R.title).replace("{p}", R.pct));
-    const gb = el("button", "", t("Continue playing")); gb.type = "button"; gb.disabled = !!j.offline || !!R.locked;
-    gb.onclick = () => plDo("story", R.id, gb, "weiter"); g.appendChild(el("div", "pl-sbt")).appendChild(gb);
+  if (R.id) { const g = el("div", "u-bl u-pad pl-go", "▶ " + (R.where ? t("Continue: {t}, {w} ({p} %)").replace("{w}", R.where) : t("Continue: {t} ({p} %)")).replace("{t}", R.title).replace("{p}", R.pct));
+    const gb = el("button", "u-btn", t("Continue playing")); gb.type = "button"; gb.disabled = !!j.offline || !!R.locked;
+    gb.onclick = () => plDo("story", R.id, gb, "weiter"); g.appendChild(gb);
     g.appendChild(el("small", "", t("Opened in the simulator – you play it in the simulator window (tab «Sim»).")));
     go.appendChild(g); }
   const sg = document.getElementById("pl-st"); sg.textContent = "";
-  if (!(j.stories || []).length) sg.appendChild(el("p", "mut", t("No stories yet – they come from the 3D simulator.")));
+  if (!(j.stories || []).length) sg.appendChild(el("p", "u-mut", t("No stories yet – they come from the 3D simulator.")));
   const EMO = {grossvater: "🗺", maggie: "🐕", horror: "🔒", teil2: "🔒"};
   (j.stories || []).forEach(x => {
-    const c = el("div", "pl-s" + (x.last && x.started ? " last" : "") + (x.soon ? " off" : "")), pic = el("div", "pl-pic " + x.id);
+    const c = el("div", "u-pic pl-s" + (x.last && x.started ? " last" : "") + (x.soon ? " off" : "")), pic = el("div", "pl-pic " + x.id);
     if (x.pic && !j.offline && !x.locked) pic.style.backgroundImage = "url('/sim/story_pic/" + x.id + ".jpg?p=" + x.pct + "')";
     else pic.textContent = x.locked || x.soon ? "🔒" : (EMO[x.id] || "📖");
     const b = el("div", "pl-sb"), ti = el("b", "", x.title);
     const chip = x.soon ? t("Coming soon") : x.locked ? t("🔒 Locked") : x.done ? t("✓ Done") : !x.started ? t("New") : "";
     if (chip) ti.appendChild(el("span", "pl-chip" + (x.done ? " done" : x.soon || x.locked ? " mut" : ""), chip));
-    const p = el("div", "pl-sp"), br = el("div", "pl-bar"), i = el("i"); i.style.width = Math.max(0, Math.min(100, x.pct)) + "%"; br.appendChild(i);
+    const p = el("div", "pl-sp"), br = el("div"); UI.prog(br, x.pct, x.title); br.style.margin = "4px 0 5px";
     p.append(br, el("span", "", x.pct + " %" + (x.where && !x.done ? " · " + x.where : "")));
     b.append(ti, el("div", "mut", x.short || ""), el("div", "pl-m", "⏱ " + (x.dauer || "") + " · " + t("from {n} years").replace("{n}", x.age)), p);
     if (!x.soon) {                                   // 3.51.x: start / continue from the phone (the same as the buttons of the card in the simulator)
-      const bt = el("div", "pl-sbt"), add = (txt, what, sec) => { const k = el("button", sec ? "sec" : "", txt); k.type = "button";
+      const bt = el("div", "pl-sbt"), add = (txt, what, sec) => { const k = el("button", "u-btn" + (sec ? " u-2" : ""), txt); k.type = "button";
         k.disabled = !!j.offline; k.onclick = () => plDo("story", x.id, k, what); bt.appendChild(k); };
       if (x.locked) add(t("Unlock"), "unlock", false);
       else { add(x.started && !x.done ? t("Continue playing") : t("Start story"), "weiter", false); if (x.started) add(t("Start over"), "neu", true); }
       b.appendChild(bt); }
     c.append(pic, b); sg.appendChild(c);
   });
-  const ch = document.getElementById("pl-ch"); ch.textContent = "";
-  if (!(j.chapters || []).length) ch.appendChild(el("p", "mut", t("No places yet – they come from the 3D simulator.")));
+  const ch = document.getElementById("pl-ch"); ch.textContent = ""; ch.className = (j.chapters || []).length ? "u-bl" : "";
+  if (!(j.chapters || []).length) ch.appendChild(el("p", "u-mut", t("No places yet – they come from the 3D simulator.")));
   (j.chapters || []).forEach(c => {
-    const off = c.state === "locked" || c.state === "soon", r = el("div", "pl-ch st-" + c.state + (c.current ? " cur" : "") + (off ? " off" : ""));
-    const tx = el("div", "pl-t"), ti = el("b", "", c.name); tx.appendChild(ti);
+    const off = c.state === "locked" || c.state === "soon", r = el("div", "u-row pl-ch st-" + c.state + (c.current ? " cur" : "") + (off ? " off" : ""));
+    const tx = el("div", "u-t"), ti = el("span", "", c.name); tx.appendChild(ti);
     const chip = ST[c.state] ? t(ST[c.state]) : "";
     if (chip) tx.appendChild(el("span", "pl-chip" + (c.state === "done" ? " done" : off ? " mut" : ""), chip));
     if (c.current) tx.appendChild(el("span", "pl-chip", t("You are here")));
-    tx.appendChild(el("div", "mut", c.short || ""));
-    const p = el("div", "pl-p");
+    if (c.short) tx.appendChild(el("div", "u-mut", c.short));
+    const p = el("div", "u-mut");
     if (c.state === "soon") p.appendChild(el("span", "mut", t("This place comes with a next version.")));
     else if (c.state === "locked") p.appendChild(el("span", "mut", t("Opens when half of the place before is discovered.")));
     else if (c.total > 0) { p.appendChild(el("span", "", t("{f} of {n} discovered").replace("{f}", c.found).replace("{n}", c.total)));
-      const b = el("div", "pl-bar"), i = el("i"); i.style.width = (100 * c.found / c.total) + "%"; b.appendChild(i); p.appendChild(b); }
+      const b = el("div"); UI.prog(b, 100 * c.found / c.total, c.name); b.style.marginTop = "5px"; p.appendChild(b); }
     else p.appendChild(el("span", "mut", c.visited ? t("Nothing to discover here (yet).") : t("Not visited yet – what there is to discover shows on the spot.")));
     tx.appendChild(p);
-    const n = el("div", "pl-n", String(c.n)), bt = el("button", off || c.current ? "sec" : "", off ? (c.state === "soon" ? t("Coming soon") : t("Locked")) : c.current ? t("Keep discovering") : t("Travel there"));
+    const n = el("span", "u-ic pl-n", c.state === "done" ? "✓" : String(c.n)), bt = el("button", "pl-b", off ? (c.state === "soon" ? t("Coming soon") : t("Locked")) : c.current ? t("Keep discovering") : t("Travel there"));
     bt.type = "button"; bt.disabled = off || j.offline; if (!off) bt.onclick = () => plDo("start", c.id, bt);
     r.append(n, tx, bt); ch.appendChild(r);
   });

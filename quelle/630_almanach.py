@@ -475,23 +475,29 @@ def alm_notfall_seite():
 
 ALM_PAGE = r"""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Almanach</title><style>
-:root{--bg:#0e1621;--panel:#16212f;--line:#24324a;--txt:#e8eef6;--mut:#8ea0b6;--acc:#e9a23b;--fs:17px}
-body.light{--bg:#f6f3ec;--panel:#ffffff;--line:#d9d2c3;--txt:#1d232b;--mut:#5d6773;--acc:#b86e0c}
-body.night{--bg:#0a0000;--panel:#160404;--line:#3a1010;--txt:#ff6a5a;--mut:#b4453a;--acc:#ff6a5a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:var(--fs)/1.6 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
-header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:2}
-header h1{font:700 17px system-ui,sans-serif;margin:0;flex:1 1 55%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-button,input{font:15px system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);padding:8px 11px}
-button.on{background:var(--acc);color:#111;border-color:var(--acc)}
-main{max-width:720px;margin:auto;padding:14px}
-.tip{border:1px solid var(--acc);border-radius:14px;padding:12px 14px;margin-bottom:14px}.tip b{font-family:system-ui,sans-serif;color:var(--acc)}
-.ch{margin:18px 0 6px;font:700 15px system-ui,sans-serif;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
-.it{display:block;width:100%;text-align:left;margin:4px 0;padding:11px 13px;font-size:16px}
-.chs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chp{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;min-height:64px;font-size:16px;line-height:1.25}
-.chp i{font-style:normal;font-size:26px;flex:0 0 32px;text-align:center}.chp small{display:block;color:var(--mut);font-size:13px}
-article h2{font:700 24px system-ui,sans-serif;margin:6px 0 10px}article p{margin:0 0 12px}article ul{margin:0 0 12px;padding-left:22px}article li{margin:4px 0}
-.nav{display:flex;gap:8px;margin-top:18px}.nav button{flex:1}.mut{color:var(--mut);font:14px system-ui,sans-serif}
-.box{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;margin:10px 0;font-family:system-ui,sans-serif}
+:root{--fs:17px}
+/* Classic: the own colours of the almanac; Apple: the values of 639zzzzzzzzzzzzzv (ui_look, alm_seite); red light: the same in both */
+body{--bg:#0e1621;--panel:#16212f;--line:#24324a;--txt:#e8eef6;--mut:#8ea0b6;--acc:#e9a23b;--btn2:#24324a;--red:#c62f2a;--grn:#3fb950;--yel:#e9a23b;--field:#16212f}
+body.light{--bg:#f6f3ec;--panel:#ffffff;--line:#d9d2c3;--txt:#1d232b;--mut:#5d6773;--acc:#b86e0c;--btn2:#ece6d9;--yel:#8a5200;--field:#fff}
+body.night{--bg:#0a0000;--panel:#160404;--line:#3a1010;--txt:#ff6a5a;--mut:#b4453a;--acc:#ff6a5a;--btn2:#2a0808;--red:#ff6a5a;--yel:#ff6a5a;--field:#160404}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));display:flex;gap:4px;align-items:center;flex-wrap:wrap;z-index:2}
+header h1{font:600 17px system-ui,sans-serif;margin:0;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .br{flex:0 0 100%;height:0}header>.ui{flex:1 1 140px;min-width:0}header .u-se{margin:0!important}
+header button,.row button,#alm-rd button{font:15px system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);padding:8px 11px}
+header>button{min-width:44px;min-height:44px;padding:4px!important;border:0!important;background:none!important;color:var(--acc)!important;font-size:18px!important}
+header>button.on{background:var(--acc)!important;color:var(--bg)!important}
+main.ui#m{max-width:720px;font-size:16px;line-height:1.4;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+/* the emergency chapter: always first, red, at least 60 px */
+main#m .alm-nf{background:var(--red);color:#fff;border-radius:14px;min-height:60px;margin-top:4px;font-size:19px;font-weight:600}
+main#m .alm-nf i{font-style:normal;font-size:26px}main#m .alm-nf small{color:inherit;opacity:.9}main#m .alm-nf.u-go::after{color:inherit}
+body.night main#m .alm-nf{color:var(--bg)}
+#m .u-tile i{font-style:normal;font-size:24px;line-height:1.1}
+article{font-size:var(--fs);line-height:1.6}html:not(.mw-apple) article{font-family:Georgia,"Times New Roman",serif}
+article h2{font:600 24px/1.25 system-ui,sans-serif;margin:10px 0 10px}html.mw-apple article h2{font-family:inherit}
+article p{margin:0 0 12px}article ul{margin:0 0 12px;padding-left:22px}article li{margin:4px 0}
+.nav{display:flex;gap:8px;margin-top:18px}#m .nav .u-btn{margin:0;flex:1 1 0;min-width:0;padding:8px 6px;font-size:15px}.mut{color:var(--mut);font:14px/1.4 system-ui,sans-serif}
+.box{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;margin:12px 0;font-family:system-ui,sans-serif}html.mw-apple .box:not(.warn){border:0}
 .box b.h{display:block;font-size:16px;margin-bottom:4px}.box .big{font:700 25px/1.25 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.01em}
 .box .mid{font:600 19px/1.3 ui-monospace,Menlo,Consolas,monospace}.box.warn{border:2px solid var(--acc)}.box.warn b.h{color:var(--acc)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}.row a{color:var(--acc);font-size:15px}
@@ -502,10 +508,10 @@ figure{margin:0;border:1px solid var(--line);background:var(--panel);border-radi
 figure svg{display:block;width:100%;height:auto}figcaption{font:15px/1.4 system-ui,sans-serif;margin-top:6px}
 figcaption{color:var(--txt)}figcaption b{color:var(--acc)}
 #b-x{min-height:44px;min-width:44px}#x-tip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:11;background:var(--panel);color:var(--txt);border:1px solid var(--acc);border-radius:12px;padding:10px 12px;font:600 15px system-ui,sans-serif}#x-tip[hidden]{display:none}
-#b-back{min-height:44px;min-width:44px;font-weight:600;color:var(--acc);white-space:nowrap;padding:8px 12px}#b-back[hidden]{display:none}
+header>#b-back{font-size:17px!important;white-space:nowrap;padding:4px 8px 4px 0!important}header>button[hidden]{display:none}
 /* 4.85.1 (Besitzer 13.12.2026 «Ja»): in der Hülle von «Mehr» (Rahmen, html.mw-fenster, 639zzzzx) bleibt die Leiste (Suche, ☰, A+, ◐, 🔊);
-   nur das eigene ✕ und «‹ Mehr» fallen weg - die Hülle hat ihr × (in einem Kapitel bleibt «‹ Zurück») */
-html.mw-fenster #b-x,html.mw-fenster #b-back.mehr{display:none!important}
+   nur das eigene ✕, der Titel und «‹ Mehr» fallen weg - die Hülle hat ihr × und den Titel (in einem Kapitel bleibt «‹ Zurück») */
+html.mw-fenster header>:is(#b-x,h1,.br,#b-back.mehr){display:none!important}html.mw-fenster #b-back{flex:1 0 100%;text-align:left}
 figure.zoom::before{content:"✕ " attr(data-zu);position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:10;font:600 15px system-ui,sans-serif;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt)}
 figure.zoom{position:fixed;inset:0;z-index:9;border-radius:0;overflow:auto;cursor:zoom-out;display:flex;flex-direction:column;justify-content:center;background:var(--panel)}
 svg .s,svg .a,svg .t{fill:none;stroke-linecap:round;stroke-linejoin:round}svg .s{stroke:var(--txt);stroke-width:2.2}svg .a{stroke:var(--acc);stroke-width:2.2}
@@ -515,12 +521,13 @@ svg .ko,svg .k0,svg .k1,svg .kh{fill:none;stroke-linecap:butt;stroke-linejoin:ro
 body.night svg .k0{stroke:#000}svg .kh{stroke:var(--mut);stroke-width:2;stroke-dasharray:4 4}svg .ke{stroke:var(--txt);stroke-width:1.6}svg .k0e{fill:var(--panel)}svg .k1e{fill:var(--acc)}
 svg .ka{fill:var(--acc);stroke:var(--txt);stroke-width:1.4;stroke-linejoin:round}svg .kp,svg .kr{fill:var(--line);stroke:var(--mut);stroke-width:1.5}svg .kq{fill:none;stroke:var(--mut);stroke-width:2}
 svg .kb{fill:var(--txt)}svg .kt{fill:var(--txt);font-size:10px}svg .kl{stroke:var(--mut);stroke-width:1;fill:none}
-@media print{header,.nav,#b-sos,#b-sosx,#b-copy,#mw-exit,#x-tip{display:none!important}body{background:#fff!important;color:#000!important;--bg:#fff;--panel:#fff;--line:#ddd;--txt:#000;--mut:#444;--acc:#777}figure{break-inside:avoid;cursor:auto}.figs{grid-template-columns:1fr 1fr}main{max-width:none}svg .k1{stroke:#888}}
+@media print{header,.nav,#b-sos,#b-sosx,#b-copy,#mw-exit,#x-tip{display:none!important}body{background:#fff!important;color:#000!important;--bg:#fff!important;--panel:#fff!important;--line:#ddd!important;--txt:#000!important;--mut:#444!important;--acc:#777!important}figure{break-inside:avoid;cursor:auto}.figs{grid-template-columns:1fr 1fr}main{max-width:none}svg .k1{stroke:#888}}
 </style></head><body>
-<header data-fx-keep><button id="b-back" hidden>‹ Zurück</button><h1>📖 Almanach</h1><input id="q" type="search" placeholder="Suchen …" style="flex:1 1 140px">
-<button id="b-home" title="Inhalt">☰</button><button id="b-big" title="Grosse Schrift">A+</button><button id="b-theme" title="Hell / Dunkel / Rotlicht (wie überall in MoveEye)">◐</button><button id="b-read" title="Vorlesen">🔊</button><button id="b-x" title="Almanach schliessen" aria-label="Almanach schliessen">✕</button></header>
+<header data-fx-keep><button id="b-back" hidden>‹ Zurück</button><h1>📖 Almanach</h1><button id="b-x" title="Almanach schliessen" aria-label="Almanach schliessen">✕</button><i class="br"></i>
+<span class="ui"><span class="u-se"><input id="q" type="search" placeholder="Suchen …"></span></span>
+<button id="b-home" title="Inhalt">☰</button><button id="b-big" title="Grosse Schrift">A+</button><button id="b-theme" title="Hell / Dunkel / Rotlicht (wie überall in MoveEye)">◐</button><button id="b-read" title="Vorlesen">🔊</button></header>
 <div id="x-tip" hidden></div>
-<main id="m"></main>
+<main id="m" class="ui"></main>
 <script>
 const A = __DATA__;
 // 5.2.0: the language of MoveEye (CFG «lang», or «mw-lang» of this device, or ?lang=); TX = German text -> this language, empty for German
@@ -539,7 +546,7 @@ function save() { try { localStorage.setItem("mw-alm", JSON.stringify({big: S.bi
 function step() { let th = "dark", n = "0"; try { th = localStorage.getItem("mw-theme") || "dark"; n = localStorage.getItem("mw-night") || "0"; } catch (e) {}
   return n === "1" ? "red" : th === "light" ? "light" : "dark"; }
 function apply() { document.documentElement.style.setProperty("--fs", S.big ? "21px" : "17px"); const s = step();
-  document.body.classList.toggle("night", s === "red"); document.body.classList.toggle("light", s === "light");
+  document.documentElement.classList.toggle("sxnight", s === "red"); document.body.classList.toggle("night", s === "red"); document.body.classList.toggle("light", s === "light");
   $("b-big").classList.toggle("on", S.big); $("b-theme").textContent = {light: "☾", dark: "◉", red: "☀"}[s]; }
 function body(x) { return x.split("\n\n").map(b => b.split("\n").every(l => l.startsWith("- ")) ? "<ul>" + b.split("\n").map(l => "<li>" + esc(l.slice(2)) + "</li>").join("") + "</ul>" : "<p>" + esc(b).replace(/\n/g, "<br>") + "</p>").join(""); }
 function tipIdx() { const d = new Date(); return (d.getFullYear() * 400 + d.getMonth() * 31 + d.getDate()) % all.length; }
@@ -548,26 +555,29 @@ function foot() { return '<p class="mut" style="margin-top:22px">' + esc(T("Von 
   (LG !== "de" ? ' ' + esc(T("Übersetzt, nicht von Fachleuten geprüft – im Zweifel gilt die deutsche Fassung.")) + ' <a href="?lang=de" style="color:var(--acc)">Deutsch</a>' : "") + '</p>'; }
 // the hint above the contents in Romansh (Besitzer 18.12.2026): in Romansh and German, with the way to the German text
 function rmHint() { return LG === "rm" ? '<div class="box warn" id="rm-hint"><b class="h">⚠ Translaziun senza controlla – en cas d’urgenza vala la versiun tudestga.</b>Übersetzung ohne Prüfung – im Notfall gilt die deutsche Fassung. 🔊 legia la versiun tudestga. <div class="row"><a href="?lang=de" id="rm-de">Deutsche Fassung / Versiun tudestga ›</a></div></div>' : ""; }
+// the emergency chapter: red, always the first thing of the contents and of the search (guests too)
+function notfall() { const ci = A.findIndex(c => c[0] === "notfall"); return ci < 0 ? "" : '<button class="chp u-row u-go alm-nf" onclick="chap(' + ci + ')"><i>🆘</i><span class="u-t">' + esc(A[ci][2]) + "</span></button>"; }
+const zeile = (i, z) => '<button class="it u-row u-go" onclick="show(' + i + ')"><span class="u-t">' + esc(all[i].t) + (z ? "<small>" + esc(z) + "</small>" : "") + "</span></button>";
+const kopf = c => '<div class="ch u-h"><span class="u-ic">' + c[1] + "</span>" + esc(c[2]) + "</div>";
 function home(q) {
-  let h = ""; window.cur = undefined;
+  let h = notfall(); window.cur = undefined;
   sicht = q ? "s" : "h"; back();
   if (!q) { const t = all[tipIdx()]; hash("");
-    h += rmHint() + '<div class="tip"><b>🌙 ' + esc(T("Tipp des Abends")) + '</b><div style="margin-top:6px"><a href="#" onclick="show(' + all.indexOf(t) + ');return false" style="color:inherit">' + t.ch[1] + " " + esc(t.t) + "</a></div></div>";
-    h += '<div class="chs">' + A.map((c, ci) => '<button class="chp" onclick="chap(' + ci + ')"><i>' + c[1] + "</i><span>" + esc(c[2]) + "<small>" + c[3].length + " " + esc(T("Artikel")) + "</small></span></button>").join("") + "</div>";
+    h += rmHint() + '<div class="chs u-grid">' + A.map((c, ci) => c[0] === "notfall" ? "" : '<button class="chp u-tile" onclick="chap(' + ci + ')"><i>' + c[1] + "</i><span>" + esc(c[2]) + "<small>" + c[3].length + " " + esc(T("Artikel")) + "</small></span></button>").join("") + "</div>" +
+      '<div class="u-bl tip"><button class="u-row u-go" onclick="show(' + all.indexOf(t) + ')"><span class="u-ic">' + t.ch[1] + '</span><span class="u-t">' + esc(t.t) + "<small>" + esc(T("Tipp des Abends")) + "</small></span></button></div>";
   } else {
     A.forEach((c, ci) => { const items = all.filter(a => a.ci === ci && (a.t + " " + a.x).toLowerCase().includes(q));
-      if (!items.length) return; h += '<div class="ch">' + c[1] + " " + esc(c[2]) + "</div>";
-      items.forEach(a => { h += '<button class="it" onclick="show(' + all.indexOf(a) + ')">' + esc(a.t) + "</button>"; }); });
-    if (!h) h = '<p class="mut">' + esc(T("Nichts gefunden.")) + '</p>';
+      if (!items.length) return; h += '<div class="u-sub">' + c[1] + " " + esc(c[2]) + '</div><div class="u-bl">' + items.map(a => zeile(all.indexOf(a))).join("") + "</div>"; });
+    if (!h.includes('"it ')) h += '<p class="mut">' + esc(T("Nichts gefunden.")) + '</p>';
   }
   go(h + foot());
 }
 function chap(ci) {
   const c = A[ci]; hash("c" + ci); window.cur = undefined; sicht = "c"; back();
-  let h = '<div class="ch">' + c[1] + " " + esc(c[2]) + '</div><div id="live"></div>';
-  all.forEach((a, i) => { if (a.ci === ci) h += '<button class="it" onclick="show(' + i + ')">' + esc(a.t) + (PLUS.bilder.includes(a.k) ? ' <span class="mut">· ' + esc(T("mit Bildern")) + '</span>' : "") + "</button>"; });
+  let h = kopf(c) + '<div id="live"></div><div class="u-bl">';
+  all.forEach((a, i) => { if (a.ci === ci) h += zeile(i, PLUS.bilder.includes(a.k) ? T("mit Bildern") : ""); }); h += "</div>";
   if (PLUS.quellen[c[0]]) h += '<p class="mut" style="margin-top:14px">' + esc(T(PLUS.quellen[c[0]])) + "</p>";
-  h += '<div class="nav"><button onclick="home(\'\')">☰ ' + esc(T("Inhalt")) + '</button></div>';
+  h += '<div class="nav"><button class="u-btn u-2" onclick="home(\'\')">☰ ' + esc(T("Inhalt")) + '</button></div>';
   const v = go(h);
   if (c[0] === "notfall") live("ort", v); else if (c[0] === "wetter") live("wetter", v); else if (c[0] === "nacht") live("nacht", v);
 }
@@ -578,7 +588,7 @@ function show(i) {
     body(a.x) + '<div id="figs"></div></article>' + (PLUS.quellen[a.k] ? '<p class="mut" id="src">' + esc(T(PLUS.quellen[a.k])) + "</p>" : "") +
     (a.ch[0] === "spuren" ? '<p class="mut"><a href="/recordings" style="color:var(--acc)">📼 ' + esc(T("Was hat meine Kamera gesehen? Zu den Aufnahmen")) + '</a></p>' : "") +
     (a.ch[0] === "essbar" ? '<p class="mut"><a href="/tausch" style="color:var(--acc)">🌿 ' + esc(T("Bestimmen (im Digitalen Rucksack) – ein Hinweis zum Nachschlagen, keine Freigabe zum Essen")) + '</a></p>' : "") +
-    '<div class="nav"><button onclick="show(' + Math.max(0, i - 1) + ')">‹ ' + esc(T("Zurück")) + '</button><button onclick="chap(' + a.ci + ')">☰ ' + esc(T("Kapitel")) + '</button><button onclick="show(' + Math.min(all.length - 1, i + 1) + ')">' + esc(T("Weiter")) + ' ›</button></div>');
+    '<div class="nav"><button class="u-btn u-2" onclick="show(' + Math.max(0, i - 1) + ')">‹ ' + esc(T("Zurück")) + '</button><button class="u-btn u-2" onclick="chap(' + a.ci + ')">☰ ' + esc(T("Kapitel")) + '</button><button class="u-btn u-2" onclick="show(' + Math.min(all.length - 1, i + 1) + ')">' + esc(T("Weiter")) + ' ›</button></div>');
   window.cur = i;
   if (PLUS.bilder.includes(a.k)) jget("/almanach/bilder?t=" + encodeURIComponent(a.k) + "&lang=" + LG).then(j => { if (v !== view || !j || !j.f) return;
     $("figs").innerHTML = '<div class="figs">' + j.f.map(f => '<figure data-zu="' + esc(PLUS.t_zu || "Schliessen") + '" onclick="this.classList.toggle(\'zoom\')">' + f.svg +
@@ -654,7 +664,7 @@ $("b-read").onclick = () => { if (window.MW_VOICE && window.MW_VOICE !== "on") r
 window.__mwExit = true;
 let sicht = "h", stumm = false;
 function hash(h) { if (location.hash.replace(/^#/, "") !== h) { stumm = true; location.hash = h; setTimeout(() => { stumm = false; }, 0); } }
-function back() { const b = $("b-back"); b.hidden = sicht === "h" && !PLUS.heim;
+function back() { const b = $("b-back"); b.hidden = sicht === "h" && !PLUS.heim; $("b-home").hidden = sicht === "h";
   b.textContent = "‹ " + (sicht === "h" ? (PLUS.t_mehr || T("Mehr")) : (PLUS.t_zurueck || T("Zurück"))); b.classList.toggle("mehr", sicht === "h"); }
 $("b-back").onclick = () => { const z = document.querySelector("figure.zoom"); if (z) { z.classList.remove("zoom"); return; }
   if (sicht === "a" && all[window.cur]) chap(all[window.cur].ci); else if (sicht === "c" || sicht === "s") { $("q").value = ""; home(""); }

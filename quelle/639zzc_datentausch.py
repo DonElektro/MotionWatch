@@ -1764,22 +1764,19 @@ TAUSCH_PAGE = r"""<!doctype html>
 <title>MoveEye - Digital backpack</title>
 <style>
 /*BASECSS*/
-main{padding:14px 16px 60px;max-width:1100px;margin:0 auto}
-.tz-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px}.tz-h h2{margin:0;font-size:20px}
-.tz-card{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:12px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
-.tz-q{display:flex;flex-direction:column;gap:6px}.tz-qt{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
-.tz-bar{height:10px;border-radius:6px;background:var(--field);border:1px solid var(--line);overflow:hidden}.tz-bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+main#tz.ui{max-width:1100px;padding-bottom:60px}
+.tz-qt{display:flex;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;font-size:13px}#tz-quota>.tz-qt:not(:first-child){margin-top:6px}#tz-qt1{font-size:16px;font-weight:500}
+.tz-bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:9px 0}.tz-bar i{display:block;height:100%;border-radius:3px;background:var(--acc);width:0;transition:width .4s}
 .tz-bar.hi i{background:var(--yel)}.tz-bar.full i{background:var(--red)}
 .tz-tabs{display:flex;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 10px}
 .tz-tabs button{flex:1;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:600;padding:9px 10px;border-radius:9px;cursor:pointer;min-height:40px}
 .tz-tabs button.on{background:var(--acc);color:#fff}
-.tz-tool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
-.tz-tool input[type=search]{flex:1 1 180px;min-width:0;min-height:38px}
-.tz-tool input[type=search],.tz-cf textarea{background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}.tz-tool select{flex:0 1 auto}
-.tz-crumb{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;flex-wrap:wrap}.tz-crumb a{color:var(--acc2);text-decoration:none;cursor:pointer}
-.tz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.tz-it{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;min-width:0}
-.tz-it .th{aspect-ratio:4/3;background:var(--field);display:flex;align-items:center;justify-content:center;font-size:44px;cursor:pointer;overflow:hidden;position:relative}
+.tz-sr{display:flex;gap:10px;margin-top:10px;align-items:stretch}.tz-sr>.u-se{flex:1;min-width:0;margin:0!important}#tz .tz-sr>.u-btn{width:auto;min-height:44px;margin:0;flex:none;font-size:15px}
+#tz-flt{padding:2px 14px 14px}.tz-acts{display:flex;justify-content:space-between;gap:12px;margin:2px 4px 0}.tz-acts:not(:has(>:not([hidden]))){display:none}
+.tz-crumb{display:flex;align-items:center;gap:8px;margin:12px 4px 0;font-size:15px;flex-wrap:wrap}.tz-crumb a{color:var(--acc);text-decoration:none;cursor:pointer;min-height:32px;display:inline-flex;align-items:center}
+.tz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#tz-body{margin-top:12px}
+.tz-it{position:relative;border:var(--u-bw,1px) solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.tz-it .th{aspect-ratio:4/3;background:var(--u-ic,var(--field));display:flex;align-items:center;justify-content:center;font-size:44px;cursor:pointer;overflow:hidden;position:relative}
 .tz-it .th img{width:100%;height:100%;object-fit:cover;display:block}
 .tz-it .th .play{position:absolute;inset:auto auto 6px 6px;font-size:13px;background:#000a;color:#fff;border-radius:8px;padding:1px 7px}
 .tz-it .nm{padding:7px 9px 0;font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1838,31 +1835,34 @@ main{padding:14px 16px 60px;max-width:1100px;margin:0 auto}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main id="tz">
-  <div class="tz-h"><h2>🎒 <span data-i18n="File exchange">Digital backpack</span></h2><span class="mut" id="tz-store"></span></div>
-  <div class="tz-card tz-q" id="tz-quota"><div class="tz-qt"><span id="tz-qt1">…</span><span class="mut" id="tz-qt2"></span></div><div class="tz-bar" id="tz-qbar"><i></i></div>
-    <div class="tz-qt mut" id="tz-qt3" hidden></div></div>
+<main id="tz" class="ui">
+  <div class="tz-h u-h"><h2 class="u-h"><span class="u-ic">🎒</span> <span data-i18n="File exchange">Digital backpack</span></h2></div>
+  <div class="u-bl u-pad" id="tz-quota"><div class="tz-qt"><span id="tz-qt1">…</span><span class="mut" id="tz-store"></span></div><div class="tz-bar" id="tz-qbar"><i></i></div>
+    <div class="tz-qt mut"><span id="tz-qt2"></span></div><div class="tz-qt mut" id="tz-qt3" hidden></div></div>
   <div class="tz-msg" id="tz-msg" hidden></div>
-  <div class="tz-tabs" role="tablist"><button type="button" id="tz-t-all" class="on" data-a="all">📂 <span data-i18n="For everyone">For everyone</span></button>
-    <button type="button" id="tz-t-mine" data-a="mine">👤 <span data-i18n="My files">My files</span></button></div>
-  <div class="tz-crumb" id="tz-crumb" hidden></div>
+  <div class="u-seg" id="tz-tabs"><button type="button" id="tz-t-all" aria-pressed="true" data-i18n="For everyone">For everyone</button><button type="button" id="tz-t-mine" aria-pressed="false" data-i18n="My files">My files</button></div>
   <div class="tz-tool">
-    <button type="button" id="tz-upb">⬆ <span data-i18n="Upload">Upload</span></button>
-    <button type="button" class="sec" id="tz-mkd">📁+ <span data-i18n="New folder">New folder</span></button>
-    <button type="button" class="sec" id="tz-mkt">📝 <span data-i18n="New text">New text</span></button>
-    <button type="button" class="sec" id="tz-mkc">💬 <span data-i18n="New chat">New chat</span></button>
+    <div class="u-two"><button type="button" class="u-btn" id="tz-upb" data-i18n="Upload">Upload</button><button type="button" class="u-btn u-2" id="tz-newb" aria-expanded="false" aria-controls="tz-newm" data-i18n="＋ New">＋ New</button></div>
+    <div class="u-bl" id="tz-newm" hidden>
+      <button type="button" class="u-row" id="tz-mkd"><span class="u-ic">📁</span><span class="u-t" data-i18n="New folder">New folder</span></button>
+      <button type="button" class="u-row" id="tz-mkt"><span class="u-ic">📝</span><span class="u-t" data-i18n="New text">New text</span></button>
+      <button type="button" class="u-row" id="tz-mkc"><span class="u-ic">💬</span><span class="u-t" data-i18n="New chat">New chat</span></button></div>
     <input type="file" id="tz-file" multiple hidden>
-    <input type="search" id="tz-q" data-i18n-ph="Search" placeholder="Search" autocomplete="off">
-    <select id="tz-kind"><option value="" data-i18n="All types">All types</option><option value="image" data-i18n="Pictures">Pictures</option>
+    <div class="tz-sr"><label class="u-se"><input type="search" id="tz-q" data-i18n-ph="Search" placeholder="Search" autocomplete="off"></label>
+      <button type="button" class="u-btn u-2" id="tz-fb" aria-expanded="false" aria-controls="tz-flt">Filter</button></div>
+    <div class="u-bl" id="tz-flt" hidden>
+      <label class="u-f"><span data-i18n="Type">Type</span><select id="tz-kind"><option value="" data-i18n="All types">All types</option><option value="image" data-i18n="Pictures">Pictures</option>
       <option value="video" data-i18n="Videos">Videos</option><option value="audio" data-i18n="Sound">Sound</option><option value="doc" data-i18n="Documents">Documents</option><option value="chat" data-i18n="Chats">Chats</option>
-      <option value="other" data-i18n="Other">Other</option><option value="pano">📸 Panorama</option><option value="p360">🌐 360°</option></select>
-    <select id="tz-sort"><option value="new" data-i18n="Newest first">Newest first</option><option value="old" data-i18n="Oldest first">Oldest first</option>
-      <option value="name" data-i18n="Name">Name</option><option value="size" data-i18n="Size">Size</option><option value="by" data-i18n="Uploaded by">Uploaded by</option></select>
-    <button type="button" class="sec" id="tz-view" title="">▦</button>
+      <option value="other" data-i18n="Other">Other</option><option value="pano">📸 Panorama</option><option value="p360">🌐 360°</option></select></label>
+      <label class="u-f"><span data-i18n="Sort">Sort</span><select id="tz-sort"><option value="new" data-i18n="Newest first">Newest first</option><option value="old" data-i18n="Oldest first">Oldest first</option>
+      <option value="name" data-i18n="Name">Name</option><option value="size" data-i18n="Size">Size</option><option value="by" data-i18n="Uploaded by">Uploaded by</option></select></label>
+      <div class="u-seg" id="tz-view"></div></div>
+    <div class="tz-acts" id="tz-acts"></div>
   </div>
-  <div class="mut" id="tz-hint" style="font-size:12px;margin:-4px 0 10px"></div>
+  <div class="tz-crumb" id="tz-crumb" hidden></div>
   <div class="tz-up" id="tz-up"></div>
   <div id="tz-body"><div class="tz-grid" id="tz-grid"></div><div class="tz-empty" id="tz-empty" hidden></div></div>
+  <p class="u-mut" id="tz-hint" style="margin:14px 4px 0"></p>
 </main>
 <div class="tz-drop" id="tz-drop"><div>⬆<br><span data-i18n="Drop the files here">Drop the files here</span></div></div>
 <script>
@@ -1903,9 +1903,9 @@ Object.assign(I18N.de, /*TZDE*/{});
     else if (st.problem === "ro") msg("⚠ " + t("The memory card is write-protected (overlay) - files would be lost at the next restart. Use a USB stick."), true);
     else if (q.free !== undefined && q.free < q.min_free) msg("⚠ " + t("Not enough free space on the storage: MoveEye always keeps {n} free (for recordings and the system).").replace("{n}", fmt(q.min_free)), true);
     else if (!S.jobs.some(x => x.err)) msg("");
-    $("#tz-t-all").classList.toggle("on", S.area === "all"); $("#tz-t-mine").classList.toggle("on", S.area === "mine");
+    ["all", "mine"].forEach(a => $("#tz-t-" + a).setAttribute("aria-pressed", String(S.area === a)));
     const canUp = has("files_up") && j.on && !st.problem;
-    $("#tz-upb").hidden = !canUp; $("#tz-mkd").hidden = !(canUp && S.area === "all" && (!S.folder || (j.me && j.me.admin && tzClaude(S.folder)) || (j.subdirs && !tzClaude(S.folder)))); $("#tz-mkt").hidden = $("#tz-mkc").hidden = !canUp;
+    $("#tz-upb").hidden = !canUp; $("#tz-mkd").hidden = !(canUp && S.area === "all" && (!S.folder || (j.me && j.me.admin && tzClaude(S.folder)) || (j.subdirs && !tzClaude(S.folder)))); $("#tz-mkt").hidden = $("#tz-mkc").hidden = $("#tz-newb").hidden = !canUp; if (!canUp) fold("tz-newb", "tz-newm", false);
     $("#tz-hint").textContent = S.area === "mine" ? (j.me && j.me.admin ? "🔒 " + t("Only you see these files. As administrator you also see the private files of the others.") : "🔒 " + t("Only you (and the administrator) see these files."))
       : (canUp ? t("Everybody with access to MoveEye sees these files. Upload with the button or drag files onto the page.") : t("Everybody with access to MoveEye sees these files."));
     const cr = $("#tz-crumb"); cr.hidden = !S.folder; cr.textContent = "";
@@ -1913,8 +1913,9 @@ Object.assign(I18N.de, /*TZDE*/{});
       const ps = S.folder.split(" › ");
       ps.forEach((p, k) => { const full = ps.slice(0, k + 1).join(" › "); cr.append(el("span", "mut", "›"));
         if (k === ps.length - 1) cr.append(el("b", "", p)); else { const b = el("a", "", p); b.onclick = () => { S.folder = full; load(); }; cr.append(b); } }); }
-    $("#tz-body").classList.toggle("tz-list", S.view === "list"); $("#tz-view").textContent = S.view === "list" ? "▦" : "☰";
-    $("#tz-view").title = S.view === "list" ? t("Grid") : t("List");
+    $("#tz-body").classList.toggle("tz-list", S.view === "list");
+    UI.seg($("#tz-view"), [["grid", t("Grid")], ["list", t("List")]], S.view, v => { S.view = v; try { localStorage.setItem("tausch-view", v); } catch (e) {} paint(); }, t("View"));
+    const fn = ($("#tz-kind").value ? 1 : 0) + ($("#tz-sort").value !== "new" ? 1 : 0); $("#tz-fb").textContent = t("Filter") + (fn ? " · " + fn : "");
     const g = $("#tz-grid"); g.textContent = "";
     const qq = ($("#tz-q").value || "").trim().toLowerCase(), kd = $("#tz-kind").value, so = $("#tz-sort").value;
     let fs = (j.files || []).filter(f => (!qq || f.name.toLowerCase().includes(qq) || (f.by || "").toLowerCase().includes(qq))
@@ -2120,7 +2121,9 @@ Object.assign(I18N.de, /*TZDE*/{});
   ["all", "mine"].forEach(a => { $("#tz-t-" + a).onclick = () => { S.area = a; S.folder = ""; load(); }; });
   ["#tz-q", "#tz-kind", "#tz-sort"].forEach(s => $(s).addEventListener("input", () => S.j && paint()));
   $("#tz-kind").addEventListener("change", () => { if (/^p(ano|360)$/.test($("#tz-kind").value) && S.area === "all" && S.folder !== "📸 Panorama") { S.folder = "📸 Panorama"; load(); } });   // 5.10.0: the photos are there
-  $("#tz-view").onclick = () => { S.view = S.view === "list" ? "grid" : "list"; try { localStorage.setItem("tausch-view", S.view); } catch (e) {} paint(); };
+  function fold(b, m, on) { b = $("#" + b); m = $("#" + m); if (on == null) on = m.hidden; m.hidden = !on; b.setAttribute("aria-expanded", String(on)); }
+  $("#tz-newb").onclick = () => fold("tz-newb", "tz-newm"); $("#tz-fb").onclick = () => fold("tz-fb", "tz-flt");
+  $("#tz-newm").addEventListener("click", () => fold("tz-newb", "tz-newm", false));
   let dragN = 0;
   const dz = $("#tz-drop"), canDrop = e => has("files_up") && S.j && S.j.on && e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
   addEventListener("dragenter", e => { if (!canDrop(e)) return; e.preventDefault(); dragN++; dz.classList.add("on"); });
@@ -2406,6 +2409,7 @@ def tausch_guest_html(token):
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) --------------------------------------------------------------------
 _HX_TAUSCH = {
+    "＋ New": ("＋ Neu", "＋ Nouveau", "＋ Nuovo", "＋ Nov"),
     "File exchange": ("Digitaler Rucksack", "Sac à dos numérique", "Zaino digitale", "Satgados digital"),
     "Share photos, videos and documents - for everyone or only for you": (
         "Fotos, Videos und Dokumente teilen – für alle oder nur für dich", "Partager photos, vidéos et documents – pour tous ou seulement pour toi",
@@ -2706,6 +2710,7 @@ _HX_TAUSCH = {
 }
 hx_register(_HX_TAUSCH)
 _TZ_DE = {_k: _v[0] for _k, _v in _HX_TAUSCH.items()}
+_TZ_DE.update({"Type": "Art", "Sort": "Sortierung", "View": "Ansicht"})                  # (fr / it / rm: 580 / 590 / 600)
 
 # ---- the manual (5 languages) ------------------------------------------------------------------------------------------------------
 _HELP_TZ = {

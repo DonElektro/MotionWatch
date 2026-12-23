@@ -135,7 +135,7 @@ JS_TOP = """() => { const v = e => !!e && !e.hidden && getComputedStyle(e).displ
   const top = document.querySelector('.cc-top'), btns = [...top.querySelectorAll('button')].filter(v);
   const l = document.getElementById('cc-list-btn'), n = document.getElementById('cc-new'), h = document.getElementById('cc-title');
   return {txt: btns.map(b => b.textContent.trim()), face: !!top.querySelector('#cc-face-btn'), full: !!top.querySelector('#cc-full'),
-    newNext: n.previousElementSibling === l && h.previousElementSibling === n, nx: n.getBoundingClientRect().left, hx: h.getBoundingClientRect().left,
+    newNext: top.firstElementChild === l && document.getElementById('cc-sum').contains(h) && document.getElementById('cc-sum').nextElementSibling === n, nx: n.getBoundingClientRect().left, hx: h.getBoundingClientRect().left,
     lx: v(l) ? l.getBoundingClientRect().right : 0, tools: v(document.querySelector('.cc-tools')), tl: v(document.getElementById('cc-tl')),
     sum: v(document.getElementById('cc-sum')), m: document.getElementById('cc-sum-m').textContent, k: document.getElementById('cc-sum-k').textContent,
     kv: v(document.getElementById('cc-sum-k')), kcls: document.getElementById('cc-sum-k').className, bar: (document.querySelector('#cc-sum-k .ck-mb b') || {style: {}}).style.width,
@@ -199,14 +199,14 @@ def teil_b(datei, tmp, bilder):
                 K.weg(pg)
                 x = pg.evaluate(JS_TOP)
                 ok(not x["face"] and not x["full"] and "🙂" not in x["txt"] and "⛶" not in x["txt"], "%s: Kopfzeile ohne 🙂 und ⛶ (%s)" % (name, x["txt"]))
-                ok(x["newNext"] and x["nx"] < x["hx"] and (not mob or 0 < x["nx"] - x["lx"] < 20), "%s: ＋ direkt neben ☰ (links vom Titel)" % name)
-                ok("⛶" in x["rowIn"] and "📎" in x["rowIn"], "%s: unten in der Knopfreihe %s" % (name, x["rowIn"]))
+                ok(x["newNext"] and x["nx"] > x["hx"] >= x["lx"], "%s: Kopf ☰, Titel mit Modell und Profil, neues Gespräch" % name)
+                ok("⛶" in x["rowIn"] and "👁" in x["rowIn"], "%s: über dem Text in der Knopfreihe %s" % (name, x["rowIn"]))
                 ok(not x["tools"] and not x["tl"] and x["sum"], "%s: oberer Bereich ab Werk zu" % name)
-                ok(x["m"] == "Sonnet 5.5" and x["kv"] and "💰" in x["k"] and "100" in x["k"] and "ck-g" in x["kcls"] and x["bar"] == "100%",
+                ok(x["m"].startswith("Sonnet 5.5 · ") and x["kv"] and "💰" in x["k"] and "100" in x["k"] and "ck-g" in x["kcls"] and x["bar"] == "100%",
                    "%s: zugeklappt «%s» und «%s» (%s, Balken %s; %s)" % (name, x["m"], x["k"], x["kcls"], x["bar"],
                    pg.evaluate("() => [localStorage.getItem('mw-cc-cur'), localStorage.getItem('mw-cc-model'), document.getElementById('cc-model').value, document.getElementById('cc-title').textContent]")))
                 want = "Wie Claude hier" if name == "handy" else "Sprechen"          # the PC: the last one chosen on the phone
-                ok(x["prof"] == "🎭 " + want, "%s: Profil oben «%s» (zuletzt gewählt: %s)" % (name, x["prof"], want))
+                ok(x["prof"] == want and x["m"].endswith(want), "%s: Profil oben «%s» (zuletzt gewählt: %s)" % (name, x["prof"], want))
                 ok(x["sw"] <= vp["width"], "%s: keine waagrechte Bildlaufleiste (%d)" % (name, x["sw"]))
                 pg.screenshot(path=os.path.join(bilder, "profil_%s_zu.png" % name))
                 pg.locator("#cc-sum").click(); pg.wait_for_timeout(1200)          # mw-* keys go to /api/ui after 0.7 s (ui_seed_script, 470)
@@ -220,6 +220,7 @@ def teil_b(datei, tmp, bilder):
                 pg.reload(wait_until="domcontentloaded"); pg.wait_for_function("() => document.getElementById('cc-chip-t').textContent.includes('Geht an')", timeout=30000)
                 K.weg(pg)
                 ok(not pg.evaluate(JS_TOP)["tools"], "%s: zu gemerkt (%s)" % (name, pg.evaluate("() => [localStorage.getItem('mw-cc-top-open'), document.documentElement.className]")))
+                pg.locator("#cc-sum").click()                                       # the profile is a row of the settings (owner 23.12.2026)
                 pg.locator("#cc-prof-btn").click(); pg.wait_for_timeout(300)
                 items = pg.evaluate("() => [...document.querySelectorAll('#cc-plist .cc-pi')].map(b => [b.dataset.name, b.getAttribute('aria-checked'), b.textContent])")
                 ok([i[0] for i in items] == ["Wie Claude hier", "Unterwegs", "Sprechen", "Kurz", ""] and [i[0] for i in items if i[1] == "true"] == [want], "%s: Profil-Liste %s" % (name, [i[0] for i in items]))
@@ -247,7 +248,7 @@ def teil_b(datei, tmp, bilder):
                 pg.locator('#cc-plist .cc-pi[data-name="Kurz"]').click()
                 pg.wait_for_function("() => document.getElementById('cc-prof-n').textContent.includes('Kurz')", timeout=10000)
                 st = pg.evaluate("() => [document.getElementById('cc-model').value, document.getElementById('cc-read').value, window.MWVoice.rate, document.getElementById('cc-sum-m').textContent]")
-                ok(st[0] == "claude-opus-5-5" and st[1] == "pi" and st[2] == 1.3 and st[3] == "Opus 5.5", "%s: Kurz → Modell, Stimme, Tempo gesetzt (%s)" % (name, st))
+                ok(st[0] == "claude-opus-5-5" and st[1] == "pi" and st[2] == 1.3 and st[3] == "Opus 5.5 · Kurz", "%s: Kurz → Modell, Stimme, Tempo gesetzt (%s)" % (name, st))
                 t0 = time.time()
                 while time.time() - t0 < 10 and api("/api/claude/conv", {"action": "get", "id": cid})[1]["conv"].get("model") != "claude-opus-5-5":
                     time.sleep(0.3)
@@ -270,6 +271,7 @@ def teil_b(datei, tmp, bilder):
                 pg.wait_for_function("() => document.getElementById('cc-prof-n').textContent.includes('Sprechen')", timeout=10000)
                 ok(True, "%s: neues Gespräch nimmt das zuletzt gewählte (Sprechen)" % name)
                 # full screen: no 🙂 / ⛶ above either
+                pg.evaluate("() => window.scrollTo(0, 0)"); pg.locator("#cc-sum").click(); pg.wait_for_timeout(1200)      # settings closed again
                 pg.locator("#cc-full-in").click(); pg.wait_for_function("() => document.documentElement.classList.contains('cc-full')", timeout=5000)
                 x = pg.evaluate(JS_TOP)
                 ok(x["full_on"] and "🙂" not in x["txt"] and "⛶" not in x["txt"] and "×" in x["txt"] and x["sum"] and not x["tools"],

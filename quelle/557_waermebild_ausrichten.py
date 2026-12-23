@@ -385,14 +385,9 @@ TALIGN_PAGE = r"""<!doctype html>
 <title>MoveEye - Thermal alignment</title>
 <style>
 /*BASECSS*/
-main{padding:14px 16px 90px;max-width:760px;margin:0 auto}
-.ta-steps{display:flex;gap:6px;margin:0 0 10px}.ta-steps>span{flex:1;text-align:center;padding:7px 4px;border-radius:10px;border:1px solid var(--line);color:var(--mut);font-size:13.5px}
-.ta-steps>span.on{border-color:var(--acc);color:var(--txt);font-weight:700}
-#ta-img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;border-radius:12px;display:block;margin:8px 0}
-.ta-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.ta-row button{flex:1;min-width:140px}
-.ta-bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.ta-bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
-.ta-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:6px 0}.ta-kv b{font-weight:600}
-.ta-msg{padding:8px 10px;border-radius:10px;margin:6px 0;background:rgba(56,139,253,.10)}.ta-msg.warn{background:rgba(210,153,34,.14)}.ta-msg.ok{background:rgba(46,160,67,.14)}
+/* the look comes from the shared parts (639zzzzzzzzzzzzzva, class «ui») */
+#ta-img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;border-radius:14px;display:block;margin:14px 0 0}
+.ta-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.ta-kv b{font-weight:400;color:var(--mut)}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -402,23 +397,22 @@ main{padding:14px 16px 90px;max-width:760px;margin:0 auto}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
-  <h2 style="margin:0 0 8px">🖐 <span data-i18n="Align the thermal picture (warm hand)">Align the thermal picture (warm hand)</span></h2>
-  <div class="ta-steps"><span id="st1">1 · <span data-i18n="Hand in front">Hand in front</span></span><span id="st2">2 · <span data-i18n="Measure">Measure</span></span><span id="st3">3 · <span data-i18n="Result">Result</span></span></div>
-  <section class="card">
-    <div class="mut" data-i18n="talign-note">talign-note</div>
-    <img id="ta-img" alt="">
-    <div class="ta-row" id="ta-simrow" hidden><button type="button" class="sec" id="ta-hand">🖐 <span id="ta-hand-t"></span></button></div>
-    <div class="ta-row"><button type="button" id="ta-start">▶ <span data-i18n="Start measuring">Start measuring</span></button>
-      <button type="button" class="sec" id="ta-stop" hidden data-i18n="Stop">Stop</button>
-      <button type="button" class="sec" id="ta-undo" hidden>↶ <span data-i18n="Undo">Undo</span></button></div>
-    <div class="ta-bar" id="ta-bar" hidden><i></i></div>
-    <div class="mut" id="ta-prog"></div>
-    <div id="ta-msg"></div>
-    <div id="ta-res"></div>
-    <div class="mut" id="ta-now"></div>
-    <div class="ta-row"><a class="btn sec" href="/settings?open=th:cam" data-i18n="Thermal camera settings">Thermal camera settings</a></div>
-  </section>
+<main class="ui">
+  <h2 class="u-h"><span class="u-ic" aria-hidden="true">🖐</span><span data-i18n="Align the thermal picture (warm hand)">Align the thermal picture (warm hand)</span></h2>
+  <ol id="ta-steps"></ol>
+  <img id="ta-img" alt="">
+  <p id="ta-now1" style="text-align:center;margin:14px 0 0" role="status"></p>
+  <div id="ta-bar" hidden></div>
+  <div class="u-mut u-mid" id="ta-prog" style="margin-top:6px"></div>
+  <div id="ta-msg"></div>
+  <button type="button" class="u-btn u-2" id="ta-hand" hidden>🖐 <span id="ta-hand-t"></span></button>
+  <button type="button" class="u-btn" id="ta-start"><span data-i18n="Start measuring">Start measuring</span></button>
+  <button type="button" class="u-btn u-2" id="ta-stop" hidden data-i18n="Stop">Stop</button>
+  <button type="button" class="u-btn u-2" id="ta-undo" hidden>↶ <span data-i18n="Undo">Undo</span></button>
+  <div id="ta-res"></div>
+  <div class="u-bl"><a class="u-row u-go" href="/settings?open=th:cam"><span class="u-ic" aria-hidden="true">⚙️</span><span class="u-t" data-i18n="Thermal camera settings">Thermal camera settings</span></a>
+    <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">💡</span><span class="u-t" data-i18n="How it works">How it works</span></summary><div class="u-in u-mut" data-i18n="talign-note">talign-note</div></details></div>
+  <p class="u-sub" id="ta-now"></p>
 </main>
 <script>
 /*COMMON*/
@@ -430,27 +424,28 @@ async function op(o) { const r = await post("/api/thermal_align", Object.assign(
 function kv(rows) { const g = el("div", "ta-kv"); rows.forEach(([a, b]) => g.append(el("b", "", a), el("span", "", b))); return g; }
 function paint() {
   const S = TA.s; if (!S) return;
-  const step = S.busy ? 2 : (S.phase === "done" ? 3 : 1);
-  [1, 2, 3].forEach(i => $$("st" + i).classList.toggle("on", i === step));
+  const step = S.busy ? 1 : (S.phase === "done" ? 2 : 0);
+  UI.steps($$("ta-steps"), [t("Hand in front"), t("Measure"), t("Result")], step);
+  const now1 = [t("Hold your hand about one metre in front of the camera."), t("Move your hand slowly into all corners."), t("Both pictures now lie on top of each other.")][step]; if ($$("ta-now1").textContent !== now1) $$("ta-now1").textContent = now1;
   $$("ta-start").hidden = S.busy; $$("ta-stop").hidden = !S.busy; $$("ta-undo").hidden = S.busy || !S.undo;
-  $$("ta-simrow").hidden = !S.sim; $$("ta-hand-t").textContent = t(S.hand ? "Simulator: take the warm hand away" : "Simulator: warm hand in front of MoveEye");
-  $$("ta-bar").hidden = !S.busy; $$("ta-bar").firstElementChild.style.width = Math.round((S.progress || 0) * 100) + "%";
+  $$("ta-hand").hidden = !S.sim; $$("ta-hand-t").textContent = t(S.hand ? "Simulator: take the warm hand away" : "Simulator: warm hand in front of MoveEye");
+  $$("ta-bar").hidden = !S.busy; UI.prog($$("ta-bar"), (S.progress || 0) * 100, t("Measure"));
   $$("ta-prog").textContent = S.busy ? tf("{n} points (at least {need})", {n: S.n, need: S.need}) : "";
   const M = $$("ta-msg"); M.textContent = "";
-  if (!S.source) M.appendChild(el("div", "ta-msg warn", t("no thermal camera selected")));
-  if (S.msg) M.appendChild(el("div", "ta-msg warn", S.msg));
+  if (!S.source) M.appendChild(el("div", "u-warn", t("no thermal camera selected")));
+  if (S.msg) M.appendChild(el("div", "u-warn", S.msg));
   const R = $$("ta-res"); R.textContent = "";
   if (S.phase === "done" && S.res) {
     const r = S.res;
-    R.appendChild(el("div", "ta-msg ok", "✅ " + t("Taken over - the thermal picture is laid over the camera picture with these values.")));
+    R.appendChild(el("p", "u-sub", "✅ " + t("Taken over - the thermal picture is laid over the camera picture with these values.")));
     const rows = [[t("Zoom"), r.zoom + " %"], [t("Left / right"), r.dx + " %"], [t("Up / down"), r.dy + " %"],
                   [t("Accuracy"), "± " + r.rms_px + " " + t("thermal pixels")], [t("Points"), String(r.n)]];
     if (r.v_scale != null && Math.abs(r.v_scale - 1) > 0.08) rows.push([t("Height"), tf("fits only roughly ({p} %)", {p: Math.round((r.v_scale - 1) * 100)})]);
     if (S.expect) rows.push([t("Simulator expects"), tf("zoom {z} % ({m}, {f})", {z: S.expect.zoom, m: S.expect.model, f: S.expect.fov})]);
-    R.appendChild(kv(rows));
-    if ((r.note || []).includes("narrow")) R.appendChild(el("div", "ta-msg warn", t("The thermal camera sees less than the main camera: zoom stays at 100 %, only the shift is set.")));
-    if ((r.note || []).includes("still")) R.appendChild(el("div", "ta-msg warn", t("The hand hardly moved: only the shift was measured, the zoom stayed.")));
-    if (r.clipped) R.appendChild(el("div", "ta-msg warn", t("The shift is bigger than ±30 %: point the thermal camera better (mechanically).")));
+    const kb = el("div", "u-bl u-pad"); kb.append(kv(rows)); R.appendChild(kb);
+    if ((r.note || []).includes("narrow")) R.appendChild(el("div", "u-warn", t("The thermal camera sees less than the main camera: zoom stays at 100 %, only the shift is set.")));
+    if ((r.note || []).includes("still")) R.appendChild(el("div", "u-warn", t("The hand hardly moved: only the shift was measured, the zoom stayed.")));
+    if (r.clipped) R.appendChild(el("div", "u-warn", t("The shift is bigger than ±30 %: point the thermal camera better (mechanically).")));
   }
   const N = S.now || {};
   $$("ta-now").textContent = tf("Now: zoom {z} %, left / right {x} %, up / down {y} %", {z: N.zoom, x: N.dx, y: N.dy}) + (S.sim ? " · " + t(N.own ? "simulator: measured values" : "simulator: automatic by the field of view") : "");
@@ -469,7 +464,7 @@ $$("ta-hand").onclick = () => op({op: "hand", on: !(TA.s && TA.s.hand)});
 (async () => { await initAppearance(); load(); })();
 </script></body></html>"""
 
-TALIGN_PAGE_KEYS = ["Align the thermal picture (warm hand)", "Hand in front", "Measure", "Result", "talign-note", "Start measuring", "Stop", "Undo",
+TALIGN_PAGE_KEYS = ["Hold your hand about one metre in front of the camera.", "Move your hand slowly into all corners.", "Both pictures now lie on top of each other.", "How it works", "Align the thermal picture (warm hand)", "Hand in front", "Measure", "Result", "talign-note", "Start measuring", "Stop", "Undo",
                     "Thermal camera settings", "Simulator: take the warm hand away", "Simulator: warm hand in front of MoveEye",
                     "{n} points (at least {need})", "no thermal camera selected",
                     "Taken over - the thermal picture is laid over the camera picture with these values.", "Zoom", "Left / right", "Up / down",

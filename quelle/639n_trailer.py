@@ -118,7 +118,12 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 #tl-msg{position:fixed;top:10px;left:50%;transform:translateX(-50%);font-size:13px;color:#fff;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:9px;z-index:5}
 #tl-msg:empty{display:none}
 @media(max-width:520px){.tl-row button,.tl-row a{flex:1 1 auto;font-size:13px;padding-left:8px;padding-right:8px}#tl-st{white-space:normal}}
+#tl-pick{position:fixed;inset:0;z-index:4;overflow:auto;background:var(--bg);max-width:none!important}#tl-pick>*{max-width:736px;margin-left:auto;margin-right:auto}#tl-pick[hidden]{display:none}.tl-back{display:flex;align-items:center;min-height:40px;color:var(--acc);text-decoration:none;font-weight:600}
 </style></head><body>
+<main class="ui" id="tl-pick" hidden><a class="tl-back" href="/sim" data-mw-exit>‹&nbsp;<span data-i18n="Back">Back</span></a>
+  <h2 class="u-h"><span class="u-ic" aria-hidden="true">🎬</span><span>Trailer</span></h2>
+  <a class="u-pic u-wide" href="/sim/trailer?id=grossvater"><span class="u-p" style="background:#35506b" aria-hidden="true">🌙</span><b data-i18n="Trailer Grossvater">Trailer Grossvater</b></a>
+  <a class="u-pic u-wide" href="/sim/trailer?id=maggie"><span class="u-p" style="background:#5a4632" aria-hidden="true">🐕</span><b data-i18n="Trailer Maggie">Trailer Maggie</b></a></main>
 <img id="tl-img" alt="">
 <div id="tl-msg"></div>
 <div id="tl-bar">
@@ -138,7 +143,7 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 /*TAJS*/
 const ID = (new URLSearchParams(location.search).get("id") || "grossvater") === "maggie" ? "maggie" : "grossvater";
 let S = {}, HIDE_T = 0, BUSY = 0, STARTED = 0, START_T = Date.now();
-(async () => { try { await initAppearance(); } catch (e) {} tlInfo(true); tlPic(); tlShow(); })();
+(async () => { try { await initAppearance(); } catch (e) {} if (!new URLSearchParams(location.search).get("id")) { document.getElementById("tl-pick").hidden = false; document.getElementById("tl-bar").hidden = true; return; } tlInfo(true); tlPic(); tlShow(); })();   // without ?id: the choice
 function tlShow() { const b = document.getElementById("tl-bar"); b.classList.remove("off"); clearTimeout(HIDE_T);
   HIDE_T = setTimeout(() => { if (S.laeuft && !S.ende && !SPK.pop) b.classList.add("off"); }, 4000); }
 ["pointerdown", "pointermove", "keydown"].forEach(e => addEventListener(e, tlShow, {passive: true}));

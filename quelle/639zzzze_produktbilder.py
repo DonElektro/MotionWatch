@@ -186,13 +186,14 @@ def pbild_default(slot, ver=1):
         h = _gz.decompress(_b64.b64decode(src)).decode("utf-8")
         tags = {m.group(1): m.group(0) for m in re.finditer(r'<(?:img|video)\b[^>]*\bdata-pb="(\w+)"[^>]*>', h)}
         ids = {m.group(2): m.group(1) for m in re.finditer(r'<img\b[^>]*\bsrc="(data:[^"]+)"[^>]*\bid="([\w-]+)"', h)}
-        D.clear(); D["_k"] = key
+        D = {"_k": key}                                     # filled first, then shown: several pictures at once never see a half-filled table (404)
         for k, t in tags.items():
             s = re.search(r'\b(?:src|poster)="(data:[^"]+)"', t); same = re.search(r'\bdata-same="([\w-]+)"', t)
             u = s.group(1) if s else ids.get(same.group(1), "") if same else ""
             m = re.match(r"data:(image/[a-z]+);base64,(.*)", u)
             if m:
                 D[k] = (_b64.b64decode(m.group(2)), m.group(1))
+        _PB_DEF[pb_ver(ver)] = D
     return D.get(slot)
 
 
@@ -325,14 +326,15 @@ ROUTE_HOOKS.append(_639zzzze_routes)                      # Phase 2 (P8a): the w
 
 
 # ---- the entry: in the card «Homepage» (639zzzh, only the admin) next to the upload key (Elektro, 11/2026) ------------------------
-_PB_HP_ROW = '<div class="hp-row"><button type="button" id="hp-key-b"></button><button type="button" class="sec" id="hp-key-d"></button></div>'
-_PB_HP_LINK = ('<a class="btn sec" id="hp-pbild" href="/produktbilder" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;'
-               'text-decoration:none;box-sizing:border-box">🖼 <span data-i18n="Product page: pictures">Product page: pictures</span></a>')
+_PB_HP_ROW = '<!--HPLINKS-->'
+_PB_HP_LINK = ('<a class="u-row u-go" id="hp-pbild" href="/produktbilder"><span class="u-ic" aria-hidden="true">🖼</span>'
+               '<span class="u-t" data-i18n="Product page: pictures">Product page: pictures</span></a>')
 if 'id="hp-pbild"' not in HP_PAGE and HP_PAGE.count(_PB_HP_ROW) == 1:
-    HP_PAGE = HP_PAGE.replace(_PB_HP_ROW, _PB_HP_ROW[:-len("</div>")] + _PB_HP_LINK + "</div>", 1)
+    HP_PAGE = HP_PAGE.replace(_PB_HP_ROW, _PB_HP_ROW + _PB_HP_LINK, 1)
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) -----------------------------------------------------------------
 _HX_PB = {
+    "Tap a picture to swap it": ("Tippe auf ein Bild, um es zu tauschen", "Touche une image pour la remplacer", "Tocca un’immagine per cambiarla", "Tutga in maletg per al stgamiar"),
     "Product page: pictures": ("Produktseite: Bilder", "Page produit : images", "Pagina prodotto: immagini", "Pagina da product: maletgs"),
     "These pictures are shown to guests on the product page (/info/). Your own photos replace the examples.": (
         "Diese Bilder sehen Gäste auf der Produktseite (/info/). Eigene Fotos ersetzen die Beispiele.",
@@ -452,31 +454,21 @@ PB_PAGE = r"""<!doctype html>
 <title>MoveEye - Product page: pictures</title>
 <style>
 /*BASECSS*/
-main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
-.pb-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600;margin:0 0 4px}
-#pb-title{margin:0 0 10px;font-size:20px}
-.pb-hint{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px;margin:0 0 14px;display:grid;gap:6px;font-size:14px}
-.pb-hint .warn{color:var(--yel);font-weight:700}.pb-hint .mut{color:var(--mut);font-size:13px}.pb-off{color:var(--yel);font-size:13px}
-.pb-list{display:grid;gap:12px}
-.pb-c{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px;display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:12px;align-items:start}
-.pb-pv{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
+/* the look comes from the shared parts (639zzzzzzzzzzzzzva, class «ui»): tiles, a tap on the picture swaps it, ⋯ = mark / back to the example */
+.pb-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
+.pb-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}@media(min-width:700px){.pb-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pb-c{border:var(--u-bw) solid var(--line);border-radius:14px;background:var(--u-s);overflow:hidden;min-width:0}.pb-c:has(.pb-ed){grid-column:1/-1}.pb-c:has(.pb-ed)>.pb-tap{display:none}
+:is(#ui,.ui) .pb-tap{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:center;cursor:pointer;background:var(--u-ic)}
+.pb-pv{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}
 .pb-pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
 .pb-mk{position:absolute;border:2px dashed #f0a540;border-radius:6px;pointer-events:none}.pb-mk:empty{display:block}
 .pb-mk span{position:absolute;left:-2px;bottom:100%;margin-bottom:3px;white-space:nowrap;background:#f0a540;color:#1a1205;font:600 11px/1 system-ui,sans-serif;padding:3px 5px;border-radius:4px}
 .pb-mk span:empty{display:none}
-.pb-b{display:grid;gap:6px;min-width:0}.pb-b b{font-size:15px}.pb-b small{color:var(--mut);font-size:12px}
-.pb-st{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}.pb-st.own{color:var(--grn)}
-.pb-a{display:flex;flex-wrap:wrap;gap:8px}.pb-a button,.pb-a label{min-height:40px;font:inherit;font-size:14px;display:inline-flex;align-items:center;cursor:pointer}
-.pb-a label{padding:0 14px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600}
-.pb-a label input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.pb-ed{grid-column:1/-1;display:grid;gap:10px;border-top:1px solid var(--line);padding-top:12px}
-.pb-ed .pb-pv{cursor:crosshair;touch-action:none}
+.pb-b{display:flex;gap:4px;align-items:flex-start;padding:9px 4px 9px 11px}.pb-b>div{flex:1;min-width:0}.pb-b b{display:block;font-size:15px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}.pb-b small{display:block;color:var(--mut);font-size:13px}.pb-st.own{color:var(--grn)!important}
+:is(#ui,.ui) .pb-more{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;min-height:44px;margin:-6px 0;display:flex;align-items:center;justify-content:center;color:var(--acc);font-size:22px;flex:none}
+.pb-ed{padding:12px;display:grid;gap:10px}.pb-ed .pb-pv{cursor:crosshair;touch-action:none;border-radius:10px;margin:0 auto}:is(#ui,.ui) .pb-ed .u-btn,:is(#ui,.ui) .pb-ed .u-f{margin:0}
 .pb-sl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-size:13px;color:var(--mut)}.pb-sl input{width:100%;min-height:36px}
-.pb-ed input[type=text]{font:inherit;font-size:16px;min-height:44px;width:100%;box-sizing:border-box;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
-.pb-ver{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.pb-ver button{min-height:40px;font:inherit;font-size:14px}
-.pb-ver button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}.pb-ver small{flex-basis:100%;color:var(--mut);font-size:12px}
-.pb-msg{font-size:13px;min-height:1.2em}.pb-msg.err{color:var(--red)}.pb-msg.ok{color:var(--grn)}
-@media(max-width:560px){.pb-c{grid-template-columns:minmax(0,1fr)}}
+.pb-a{display:grid;gap:8px}.pb-msg{font-size:13px}.pb-msg:empty{display:none}.pb-msg.err{color:var(--red)}.pb-msg.ok{color:var(--grn)}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -486,12 +478,14 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui">
   <a class="pb-back" href="/homepage" id="pb-back">‹ Homepage</a>
-  <h2 id="pb-title">🖼 Product page: pictures</h2>
-  <div class="pb-ver" id="pb-ver" role="group" hidden></div>
-  <section class="pb-hint"><span id="pb-h1"></span><span class="warn" id="pb-h2"></span><span class="mut" id="pb-h3"></span><span class="pb-off" id="pb-off" hidden></span></section>
+  <h2 class="u-h"><span class="u-ic" aria-hidden="true">🖼</span><span id="pb-title">Product page: pictures</span></h2>
+  <div id="pb-ver" hidden></div><p class="u-sub" id="pb-verh" hidden></p>
+  <div class="u-warn" id="pb-h2"></div><div class="u-warn" id="pb-off" hidden></div>
+  <p class="u-sub" id="pb-tip"></p>
   <div class="pb-list" id="pb-list"></div>
+  <p class="u-sub" id="pb-h1"></p><p class="u-sub" id="pb-h3"></p>
 </main>
 <script>
 /*COMMON*/
@@ -499,10 +493,10 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
 (async function () {
   try { await initAppearance(); } catch (e) {}
   const $i = id => document.getElementById(id);
-  const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+  const E = UI.el;
   const L = () => { try { return LANG || "de"; } catch (e) { return "de"; } };
   document.title = "MoveEye – " + t("Product page: pictures");
-  $i("pb-back").textContent = "‹ " + t("Homepage"); $i("pb-title").textContent = "🖼 " + t("Product page: pictures");
+  $i("pb-back").textContent = "‹ " + t("Homepage"); $i("pb-title").textContent = t("Product page: pictures"); $i("pb-tip").textContent = t("Tap a picture to swap it");
   $i("pb-h1").textContent = t("These pictures are shown to guests on the product page (/info/). Your own photos replace the examples.");
   $i("pb-h2").textContent = "⚠ " + t("No people, number plates or house numbers.");
   $i("pb-h3").textContent = t("Location data (EXIF, GPS) is removed. The picture is cut to the shape of its place and stored on MoveEye.");
@@ -516,7 +510,7 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
   function shape(pv, s) {                                     // 4.22.x: the shape of the place (phone portrait, film card)
     if (!s.ratio || s.ratio === "1280/720") return;
     pv.style.aspectRatio = s.ratio; const [w, h] = s.ratio.split("/").map(Number);
-    if (h > w) { pv.style.maxWidth = "140px"; pv.style.width = "100%"; }
+    if (h > w) { pv.style.maxWidth = "110px"; pv.style.width = "100%"; }
   }
   function mark(pv, box, label) {
     pv.querySelectorAll(".pb-mk").forEach(x => x.remove()); if (!box) return;
@@ -537,7 +531,7 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
     if (s.boxable) {
       ed.appendChild(E("small", "", t("Mark (optional): draw a box on the picture")));
       lab = E("input"); lab.type = "text"; lab.maxLength = 40; lab.placeholder = t("Text of the mark, e.g. «new: …»"); lab.value = s.custom ? (s.label || "") : "";
-      ed.appendChild(lab); lab.oninput = () => mark(pv, box, lab.value);
+      const lf = E("label", "u-f"); lf.appendChild(lab); ed.appendChild(lf); lab.oninput = () => mark(pv, box, lab.value);
       let st = null;                                           // drag = a new box (in % of the picture)
       const at = ev => { const r = pv.getBoundingClientRect(); return [Math.min(100, Math.max(0, (ev.clientX - r.left) / r.width * 100)), Math.min(100, Math.max(0, (ev.clientY - r.top) / r.height * 100))]; };
       pv.onpointerdown = ev => { st = at(ev); try { pv.setPointerCapture(ev.pointerId); } catch (x) {} ev.preventDefault(); };
@@ -545,9 +539,9 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
       pv.onpointerup = () => { st = null; if (box && (box[2] < 2 || box[3] < 2)) { box = null; mark(pv, null); } };
       mark(pv, box, lab.value);
     }
-    const a = E("div", "pb-a"), ok = E("button", "", "✓ " + t("Save picture")), no = E("button", "sec", t("Cancel"));
+    const a = E("div", "pb-a"), ok = E("button", "u-btn", t("Save picture")), no = E("button", "u-btn u-2", t("Cancel"));
     ok.type = no.type = "button"; a.appendChild(ok);
-    if (s.boxable) { const rm = E("button", "sec", t("Remove the mark")); rm.type = "button"; rm.onclick = () => { box = null; mark(pv, null); }; a.appendChild(rm); }
+    if (s.boxable) { const rm = E("button", "u-btn u-2", t("Remove the mark")); rm.type = "button"; rm.onclick = () => { box = null; mark(pv, null); }; a.appendChild(rm); }
     a.appendChild(no); ed.appendChild(a); ed.appendChild(msg); card.appendChild(ed);
     no.onclick = () => { ed.remove(); if (file) URL.revokeObjectURL(url); };
     ok.onclick = async () => {
@@ -564,26 +558,22 @@ main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
     const list = $i("pb-list"); list.textContent = "";
     if (!J || !J.ok) { list.appendChild(E("div", "pb-msg err", (J && J.error) || "")); return; }
     if (J.ver) VER = String(J.ver);
-    const vb = $i("pb-ver"); vb.textContent = ""; vb.hidden = !J.has_v2;
-    [["2", t("Guest page: version 2 (new)")], ["1", t("Guest page: version 1 (so far)")]].forEach(([v, n]) => {
-      const b = E("button", "sec", n + (String(J.standard) === v ? " ★" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(VER === v));
-      b.onclick = async () => { if (VER === v) return; VER = v; J = await get(); paint(); }; vb.appendChild(b); });
-    vb.appendChild(E("small", "", t("Each version has its own pictures. ★ = guests see this version first.")));
+    $i("pb-ver").hidden = $i("pb-verh").hidden = !J.has_v2; $i("pb-verh").textContent = t("Each version has its own pictures. ★ = guests see this version first.");
+    if (J.has_v2) UI.seg($i("pb-ver"), [["2", t("Guest page: version 2 (new)")], ["1", t("Guest page: version 1 (so far)")]].map(([v, n]) => [v, n + (String(J.standard) === v ? " ★" : "")]), VER, async v => { VER = v; J = await get(); paint(); }, t("Product page: pictures"));
     $i("pb-off").hidden = !!J.info_on; $i("pb-off").textContent = t("The product page is switched off - guests do not see it at the moment.");
     J.slots.forEach(s => {
-      const c = E("section", "pb-c"), pv = E("div", "pb-pv"), im = E("img"), b = E("div", "pb-b");
-      c.id = "pb-" + s.id; shape(pv, s); im.src = "/api/produktbilder/bild/" + s.id + "?v=" + s.v + V(); im.alt = s.name; pv.appendChild(im); mark(pv, s.box, s.custom ? s.label : (s.box ? "" : ""));
-      b.appendChild(E("b", "", s.name));
-      const st = E("span", "pb-st" + (s.custom ? " own" : ""), s.custom ? "✓ " + t("Own picture") : t("Example")); b.appendChild(st);
-      if (s.note) b.appendChild(E("small", "", s.note));
-      const a = E("div", "pb-a"), up = E("label"), inp = E("input");
-      inp.type = "file"; inp.accept = "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif";
-      up.appendChild(document.createTextNode("⬆ " + t("Replace"))); up.appendChild(inp); a.appendChild(up);
+      const c = E("section", "pb-c"), tap = E("button", "pb-tap"), pv = E("div", "pb-pv"), im = E("img"), b = E("div", "pb-b"), tx = E("div"), inp = E("input");
+      c.id = "pb-" + s.id; shape(pv, s); im.src = "/api/produktbilder/bild/" + s.id + "?v=" + s.v + V(); im.alt = s.name; pv.appendChild(im); mark(pv, s.box, s.custom ? s.label : "");
+      inp.type = "file"; inp.accept = "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"; inp.hidden = true; inp.dataset.rk = "chooser"; tap.type = "button"; tap.setAttribute("aria-label", t("Replace") + ": " + s.name); tap.onclick = () => inp.click();
       inp.onchange = () => { if (inp.files && inp.files[0]) editor(c, s, inp.files[0]); inp.value = ""; };
-      if (s.custom && s.boxable) { const mb = E("button", "sec", t("Change the mark")); mb.type = "button"; mb.onclick = () => editor(c, s, null); a.appendChild(mb); }
-      if (s.custom) { const rb = E("button", "sec", "↺ " + t("Back to the example")); rb.type = "button";
-        rb.onclick = async () => { rb.disabled = true; const j = await post("action=reset", JSON.stringify({slot: s.id}), true); if (j.ok) { J = j; paint(); } else rb.disabled = false; }; a.appendChild(rb); }
-      b.appendChild(a); c.appendChild(pv); c.appendChild(b); list.appendChild(c);
+      tx.append(E("b", "", s.name), E("small", "pb-st" + (s.custom ? " own" : ""), s.custom ? "✓ " + t("Own picture") : t("Example")));
+      if (s.note) tx.appendChild(E("small", "", s.note)); b.appendChild(tx);
+      if (s.custom) { const m = E("button", "pb-more", "⋯"), more = E("div"); m.type = "button"; m.setAttribute("aria-label", s.name); m.setAttribute("aria-expanded", "false"); more.hidden = true;
+        m.onclick = () => { more.hidden = !more.hidden; m.setAttribute("aria-expanded", String(!more.hidden)); };
+        if (s.boxable) more.appendChild(UI.row({t: t("Change the mark"), cls: "u-act", on: () => { more.hidden = true; editor(c, s, null); }}));
+        const rb = UI.row({t: t("Back to the example"), cls: "u-act", on: async () => { rb.disabled = true; const j = await post("action=reset", JSON.stringify({slot: s.id}), true); if (j.ok) { J = j; paint(); } else rb.disabled = false; }}); more.appendChild(rb);
+        b.appendChild(m); c._more = more; }
+      tap.append(pv); c.append(tap, inp, b); if (c._more) c.appendChild(c._more); list.appendChild(c);
     });
   }
   J = await get(); paint();

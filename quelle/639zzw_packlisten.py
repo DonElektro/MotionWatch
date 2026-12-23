@@ -82,6 +82,8 @@ _HX_PACK = {
         "Listen mit Gewicht, Fotos und Häkchen – gemeinsam packen", "Listes avec poids, photos et coches – préparer ensemble",
         "Liste con peso, foto e spunte – preparare insieme", "Glistas cun paisa, fotos e crutschs – pachetar ensemen"),
     "New list": ("Neue Liste", "Nouvelle liste", "Nuova lista", "Nova glista"),
+    "Search and sort": ("Suchen und sortieren", "Chercher et trier", "Cercare e ordinare", "Tschertgar e zavrar"),
+    "Import a list": ("Liste importieren", "Importer une liste", "Importare una lista", "Importar ina glista"),
     "Import": ("Importieren", "Importer", "Importa", "Importar"),
     "To buy": ("Kaufen", "À acheter", "Da comprare", "Da cumprar"),
     "All items": ("Alle", "Tout", "Tutti", "Tuts"),
@@ -2191,76 +2193,65 @@ PL_PAGE = r"""<!doctype html>
 <title>MoveEye - Packing lists</title>
 <style>
 /*BASECSS*/
-main{padding:12px 14px 30px;max-width:820px;margin:0 auto}
-.mut{color:var(--mut)}
-.pl-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;min-width:0}.pl-h h2{margin:0;font-size:20px;flex:1;min-width:0;overflow-wrap:anywhere}
-.pl-back{color:var(--acc2);text-decoration:none;font-weight:600;min-height:44px;min-width:44px;display:inline-flex;align-items:center;white-space:nowrap}
-.pl-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.pl-bar button{min-height:44px}
-.pl-msg{border:1px solid var(--yel);color:var(--yel);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13px}.pl-msg.bad{border-color:var(--red);color:var(--red)}
-.pl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-button.pl-card{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);box-shadow:var(--shadow);padding:12px 14px;display:flex;flex-direction:column;gap:6px;
-  min-width:0;text-align:left;color:var(--txt);font-weight:400;min-height:92px}
-.pl-card b{font-size:16px;overflow-wrap:anywhere}.pl-card small{color:var(--mut);font-size:12.5px;overflow-wrap:anywhere}
-.pl-card .g{font-size:13px}.pl-over{color:var(--red)}.pl-under{color:var(--grn)}
-.pl-meter{height:8px;border-radius:5px;background:var(--field);border:1px solid var(--line);overflow:hidden}
-.pl-meter i{display:block;height:100%;background:var(--grn);width:0;transition:width .3s}.pl-meter.goal i{background:var(--acc)}.pl-meter.over i{background:var(--red)}
+/* 5.25.0: the look comes from the shared parts (639zzzzzzzzzzzzzva, class «ui», also on the sheets); here only the packing list */
+main#pl.ui{max-width:820px;padding-bottom:30px}
+.pl-h{display:flex;align-items:center;gap:8px;min-width:0}.pl-h h2{margin:0;font-size:19px;font-weight:500;flex:1;min-width:0;overflow-wrap:anywhere}
+.pl-back{color:var(--acc);text-decoration:none;min-height:44px;min-width:44px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.pl-msg{border-radius:12px;padding:11px 12px;margin:0 0 10px;font-size:14px;background:color-mix(in srgb,var(--yel) 16%,var(--panel));color:var(--yel)}.pl-msg.bad{color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--panel))}
+.pl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
+#pl button.pl-card{border:var(--u-bw) solid var(--line);border-radius:12px;background:var(--u-s);box-shadow:none;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;color:var(--txt);font-weight:400;letter-spacing:inherit;min-height:92px}
+.pl-card b{font-size:16px;font-weight:500;overflow-wrap:anywhere}.pl-card small,.pl-card .g{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.pl-card .pl-over,.pl-over{color:var(--red)}.pl-card .pl-under,.pl-under{color:var(--grn)}
+.pl-meter{height:5px;border-radius:3px;background:var(--u-bar);overflow:hidden}.pl-meter i{display:block;height:100%;border-radius:3px;background:var(--acc);width:0;transition:width .3s}
+.pl-meter.goal i{background:var(--grn)}.pl-meter.over i{background:var(--red)}
 .pl-empty{color:var(--mut);text-align:center;padding:26px 10px}
-.pl-sum{position:sticky;top:var(--plh,0px);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px 8px;margin:0 0 10px;box-shadow:var(--shadow)}
-.pl-sum .big{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;font-size:12.5px}.pl-sum .big b{font-size:17px;white-space:nowrap}
-.pl-sum .big #pl-prog{margin-left:auto;white-space:nowrap;color:var(--mut)}
-.pl-sum .pl-meter{height:5px;margin-top:4px;border:0}
-.pl-parts{font-size:12.5px;color:var(--mut);margin:-2px 2px 8px;overflow-wrap:anywhere}
-.pl-hint{color:var(--org);font-weight:600;font-size:12.5px;margin-top:4px}.pl-hint:empty{display:none}
-.pl-note{font-size:12.5px;color:var(--mut);margin:-4px 2px 10px;overflow-wrap:anywhere}
-.pl-tabs{display:flex;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 10px}
-.pl-tabs button{flex:1;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:600;padding:9px 10px;border-radius:9px;min-height:44px}
-.pl-tabs button.on{background:var(--acc);color:#fff}
-.pl-tool{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}.pl-tool input{flex:1 1 150px;min-height:40px}.pl-tool select{flex:1 1 120px;min-height:40px}
-.pl-tool input,.pl-f input,.pl-f textarea,.pl-add input,.pl-pv input{background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
-.pl-cat{display:flex;align-items:center;gap:8px;padding:12px 4px 6px;font-weight:700;border-bottom:1px solid var(--line)}
-.pl-cat .w{margin-left:auto;font-weight:600;color:var(--mut);font-size:12.5px;white-space:nowrap}
-.pl-ic{flex:none;display:grid;place-items:center;border-radius:9px}.pl-cat .pl-ic{width:28px;height:28px}
-.pl-row{display:flex;align-items:center;gap:8px;padding:5px 2px 5px 0;border-bottom:1px solid var(--line);min-width:0;transition:background .8s}
+.pl-sum{position:sticky;top:var(--plh,0px);z-index:20;background:var(--u-s);border:var(--u-bw) solid var(--line);border-radius:12px;padding:10px 14px 12px;margin-top:10px}
+.pl-sum .big{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;font-size:13px}.pl-sum .big b{font-size:17px;font-weight:500;white-space:nowrap}
+.pl-sum .big #pl-prog{margin-left:auto;white-space:nowrap;color:var(--mut)}.pl-sum .pl-meter{margin-top:7px}
+.pl-parts,.pl-note{font-size:13px;color:var(--mut);margin:8px 4px 0;overflow-wrap:anywhere}
+.pl-hint{color:var(--org);font-size:13px;margin-top:4px}.pl-hint:empty{display:none}
+.pl-tool{display:flex;gap:10px;flex-wrap:wrap;padding:2px 12px 14px}.pl-tool .u-se{flex:1 1 100%;margin:0}.pl-tool select{flex:1 1 120px;min-height:44px;margin:0}
+.pl-cat{display:flex;align-items:center;gap:8px;margin:20px 12px 8px;font-size:15px;font-weight:500}.pl-cat+.u-bl{margin-top:0}
+.pl-cat .w{margin-left:auto;font-weight:400;color:var(--mut);font-size:13px;white-space:nowrap}
+.pl-ic{flex:none;display:grid;place-items:center;border-radius:7px}.pl-cat .pl-ic{width:28px;height:28px}
+.pl-row{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;min-width:0;transition:background .8s}.pl-row+.pl-row{border-top:.5px solid var(--line)}
 .pl-row.flash{background:var(--glow)}
-button.pl-tick{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:none;padding:0;display:grid;place-items:center}
-.pl-tick i{width:30px;height:30px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font-style:normal;color:transparent;font-weight:700;font-size:17px;line-height:1}
-.pl-row.done .pl-tick i{background:var(--grn);border-color:var(--grn);color:#fff}.pl-tick:disabled{opacity:.75}
-button.pl-pic{flex:none;width:46px;height:46px;border-radius:10px;border:0;padding:0;overflow:hidden;display:grid;place-items:center;background:var(--field)}
+#pl button.pl-tick{flex:none;width:46px;height:48px;border-radius:50%;border:0;background:none;padding:0;display:grid;place-items:center}
+.pl-tick i{width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font-style:normal;color:transparent;font-weight:500;font-size:15px;line-height:1}
+.pl-row.done .pl-tick i{background:var(--acc);border-color:var(--acc);color:var(--u-on)}.pl-tick:disabled{opacity:.75}
+#pl button.pl-pic{flex:none;width:44px;height:44px;border-radius:9px;border:0;padding:0;overflow:hidden;display:grid;place-items:center;background:var(--u-ic)}
 .pl-pic img{width:100%;height:100%;object-fit:cover;display:block}
-.pl-tx{flex:1;min-width:0}.pl-tx .nm{font-weight:600;font-size:15px;overflow-wrap:anywhere}.pl-row.done .nm{color:var(--mut);text-decoration:line-through}
-.pl-tx .sb{font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}.pl-tx .sb b{color:var(--txt);font-weight:600}
-.pl-tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:0 7px;font-size:11.5px;margin-left:4px;white-space:nowrap}.pl-tag.buy{border-color:var(--org);color:var(--org)}
-button.pl-ib{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--btn2);color:var(--txt);font-size:17px;padding:0}
-button.pl-ib.on{background:var(--org);color:#16110a;border-color:var(--org)}
-.pl-add{position:sticky;bottom:0;z-index:15;display:flex;gap:8px;align-items:center;background:var(--bg);border-top:1px solid var(--line);margin:10px -14px 0;
-  padding:8px 14px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
-.pl-add input{flex:1;min-width:0;min-height:46px}.pl-add button{flex:none;min-width:52px;min-height:46px;font-size:20px;padding:0 12px}
-.pl-add select{flex:0 1 104px;min-width:0;min-height:46px}
+.pl-tx{flex:1;min-width:0;padding-left:4px}.pl-tx .nm{font-size:16px;line-height:1.25;overflow-wrap:anywhere}.pl-row.done .nm{color:var(--mut)}
+.pl-tx .sb{font-size:13px;color:var(--mut);overflow-wrap:anywhere}.pl-tx .sb b{font-weight:400}
+.pl-tag{display:inline-block;background:var(--u-ic);border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px;white-space:nowrap}.pl-tag.buy{color:var(--org)}
+#pl button.pl-ib{flex:none;width:44px;height:44px;border-radius:10px;border:0;background:none;color:var(--mut);font-size:17px;padding:0}#pl button.pl-ib:not(.on):not(#pl-more){filter:grayscale(1);opacity:.75}
+#pl button.pl-ib.on{background:color-mix(in srgb,var(--org) 26%,transparent)}#pl button#pl-more{background:var(--u-ic);color:var(--acc)}
+.pl-add{position:sticky;bottom:0;z-index:15;display:flex;gap:8px;align-items:center;background:var(--bg);margin:10px -12px 0;padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.pl-add input{flex:1;min-width:0;min-height:48px;margin:0;border-radius:12px;font-size:16px}#pl .pl-add button{flex:none;min-width:52px;min-height:48px;font-size:20px;padding:0 12px;border-radius:12px}
 .pl-ov{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
-.pl-sh{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:94vh;max-height:94dvh;display:flex;flex-direction:column;box-shadow:0 -8px 30px #0008}
+.pl-sh{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:94vh;max-height:94dvh;display:flex;flex-direction:column}
 .pl-sh.full{height:94vh;height:94dvh}
-.pl-shh{display:flex;align-items:center;gap:8px;padding:10px 12px 8px 16px;border-bottom:1px solid var(--line)}.pl-shh b{flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere}
+.pl-shh{display:flex;align-items:center;gap:8px;padding:10px 12px 8px 16px;border-bottom:.5px solid var(--line)}.pl-shh b{flex:1;min-width:0;font-size:17px;font-weight:500;overflow-wrap:anywhere}
 .pl-shh button{min-width:44px;min-height:44px;padding:0}
 .pl-shb{padding:12px 16px;overflow:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
-.pl-shf{display:flex;gap:8px;padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}.pl-shf button{flex:1;min-height:46px}
-.pl-f{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;min-width:0}.pl-f>span{font-size:12.5px;color:var(--mut);font-weight:600}
+.pl-shf{display:flex;gap:10px;padding:10px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:.5px solid var(--line)}:is(#ui,.ui) .pl-shf>.u-btn{margin:0!important;flex:1;width:auto;min-width:0}
+.pl-f{display:flex;flex-direction:column;gap:5px;margin:0 0 14px;min-width:0}.pl-f>span{font-size:13px;color:var(--mut)}
+.pl-ov :is(input:not([type=checkbox]),select,textarea){background-color:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;margin:0;box-sizing:border-box}
 .pl-f input,.pl-f select,.pl-f textarea{min-height:44px;width:100%}.pl-f textarea{min-height:120px;resize:vertical}
 .pl-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pl-seg{display:flex;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:11px;padding:3px}
-.pl-seg button{flex:1;border:0;background:transparent;color:var(--mut);padding:6px 4px;border-radius:8px;min-height:40px;font-size:13px}.pl-seg button.on{background:var(--acc);color:#fff}
 .pl-sw{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 6px}.pl-sw span{flex:1}
-.pl-ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 6px}.pl-ph img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
-.pl-ph button{min-height:44px}.pl-upm{font-size:12.5px;color:var(--mut);margin:0 0 10px;overflow-wrap:anywhere}.pl-upm.err{color:var(--red)}
+.pl-ph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 6px}.pl-ph img{width:84px;height:84px;object-fit:cover;border-radius:12px}
+.pl-ph button{min-height:44px}.pl-upm{font-size:13px;color:var(--mut);margin:0 0 10px;overflow-wrap:anywhere}.pl-upm.err{color:var(--red)}
 .pl-upm .dg{font:11px/1.35 ui-monospace,Menlo,Consolas,monospace;margin-top:4px;-webkit-user-select:all;user-select:all}
-.pl-menu{display:flex;flex-direction:column;gap:8px}.pl-menu button,.pl-menu a{min-height:48px;text-align:left;padding:10px 14px;font-size:15px}
-.pl-pv{display:flex;gap:6px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.pl-pv.off .pl-pvf{opacity:.4}
+:is(#ui,.ui) .pl-menu.u-bl{margin:0}
+.pl-pv{display:flex;gap:6px;align-items:flex-start;padding:8px 0;border-bottom:.5px solid var(--line)}.pl-pv.off .pl-pvf{opacity:.4}
 .pl-pvc{flex:none;width:44px;height:44px;display:grid;place-items:center}.pl-pvc input{width:22px;height:22px}
 .pl-pvf{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.pl-pvf input,.pl-pvf select{min-height:40px;min-width:0}.pl-pvf .nm{width:100%}
 .pl-pvf .r2{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1.3fr);gap:6px}
 .pl-pvf small{color:var(--org);font-size:12px}
-.pl-sw2{align-self:flex-start;min-height:40px;padding:4px 12px;font-size:13px}.pl-pvh{align-items:center;justify-content:space-between;gap:10px;padding-left:10px;background:var(--panel2)}.pl-pvh b{min-width:0;overflow-wrap:anywhere}
+.pl-sw2{align-self:flex-start;min-height:40px;padding:4px 12px;font-size:13px}.pl-pvh{align-items:center;justify-content:space-between;gap:10px;padding-left:10px}.pl-pvh b{font-weight:500;min-width:0;overflow-wrap:anywhere}
 #gd-card{bottom:calc(16px + var(--plb,0px) + env(safe-area-inset-bottom,0px))!important}
-.pl-map{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:var(--panel2)}
+.pl-map{border-radius:12px;padding:10px 12px;margin:0 0 10px;background:var(--panel2)}
 .pl-map .g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}.pl-map select{min-height:40px;width:100%}
 .pl-lb{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.92);display:flex;flex-direction:column}
 .pl-lb .bar{display:flex;gap:8px;align-items:center;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));color:#fff}.pl-lb .bar b{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -2274,14 +2265,14 @@ button.pl-ib.on{background:var(--org);color:#16110a;border-color:var(--org)}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main id="pl">
+<main id="pl" class="ui">
   <div class="pl-msg" id="pl-msg" hidden></div>
   <section id="pl-ov">
     <div class="pl-h"><a class="pl-back" href="/tausch">‹ <span data-i18n="File exchange">Digital backpack</span></a></div>
-    <div class="pl-h"><h2>📋 <span data-i18n="Packing lists">Packing lists</span></h2></div>
-    <div class="pl-bar" id="pl-ovbar" hidden><button type="button" id="pl-new">＋ <span data-i18n="New list">New list</span></button>
-      <button type="button" class="sec" id="pl-imp">⬇ <span data-i18n="Import">Import</span></button></div>
+    <div class="pl-h"><h2 class="u-h"><span class="u-ic" aria-hidden="true">📋</span><span data-i18n="Packing lists">Packing lists</span></h2></div>
     <div class="pl-cards" id="pl-lists"></div><div class="pl-empty" id="pl-none" hidden></div>
+    <div id="pl-ovbar" hidden><button type="button" class="u-btn" id="pl-new"><span data-i18n="New list">New list</span></button>
+      <div class="u-bl"><button type="button" class="u-row u-go" id="pl-imp"><span class="u-ic" aria-hidden="true">⬇️</span><span class="u-t" data-i18n="Import a list">Import a list</span></button></div></div>
   </section>
   <section id="pl-li" hidden>
     <div class="pl-h"><a class="pl-back" href="#" id="pl-up">‹ <span data-i18n="Packing lists">Packing lists</span></a><h2 id="pl-name"></h2>
@@ -2293,14 +2284,16 @@ button.pl-ib.on{background:var(--org);color:#16110a;border-color:var(--org)}
       <div class="pl-meter goal" id="pl-goalm"><i></i></div><div class="pl-meter" id="pl-progm"><i></i></div>
       <div class="pl-hint" id="pl-hint"></div>
     </div>
-    <div class="pl-tabs"><button type="button" id="pl-t-list" class="on">☑ <span data-i18n="List">List</span></button>
-      <button type="button" id="pl-t-buy">🛒 <span data-i18n="To buy">To buy</span> <span id="pl-buyn"></span></button></div>
-    <div class="pl-tool" id="pl-tool"><input type="search" id="pl-q" data-i18n-ph="Search" placeholder="Search" autocomplete="off">
+    <div class="pl-tabs u-seg" role="group"><button type="button" id="pl-t-list"><span data-i18n="List">List</span></button>
+      <button type="button" id="pl-t-buy"><span data-i18n="To buy">To buy</span>&nbsp;<span id="pl-buyn"></span></button></div>
+    <div class="u-bl"><details class="u-fold" id="pl-td" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">🔎</span><span class="u-t" data-i18n="Search and sort">Search and sort</span><span class="u-v" id="pl-tv"></span></summary>
+      <div class="pl-tool" id="pl-tool"><label class="u-se"><input type="search" id="pl-q" data-i18n-ph="Search" placeholder="Search" autocomplete="off"></label>
       <select id="pl-filter" aria-label="Filter"><option value="all" data-i18n="All items">All items</option><option value="open" data-i18n="Not packed yet">Not packed yet</option>
         <option value="buy" data-i18n="To buy">To buy</option><option value="now" data-i18n="Without a weight">Without a weight</option></select>
       <select id="pl-sort" aria-label="Sort"><option value="cat" data-i18n="By category">By category</option><option value="name" data-i18n="By name">By name</option>
-        <option value="weight" data-i18n="Heaviest first">Heaviest first</option><option value="open" data-i18n="Not packed first">Not packed first</option></select></div>
+        <option value="weight" data-i18n="Heaviest first">Heaviest first</option><option value="open" data-i18n="Not packed first">Not packed first</option></select></div></details></div>
     <div id="pl-items"></div><div class="pl-empty" id="pl-inone" hidden></div>
+    <div class="u-bl" id="pl-li-imp" hidden><button type="button" class="u-row u-go" id="pl-imp2"><span class="u-ic" aria-hidden="true">⬇️</span><span class="u-t" data-i18n="Import a list">Import a list</span></button></div>
     <form class="pl-add" id="pl-add" hidden autocomplete="off"><input type="text" id="pl-addin" enterkeyhint="done" data-i18n-ph="Name, weight – e.g. Headlamp 85 g" placeholder="Name, weight – e.g. Headlamp 85 g" maxlength="300">
       <button type="submit" id="pl-addb" aria-label="Add">＋</button></form>
   </section>
@@ -2343,11 +2336,11 @@ Object.assign(I18N.de, /*PLDE*/{});
   const canEdit = () => !!(S.L && S.L.edit);
   // ---- sheets ----
   function sheet(title, full) {
-    const ov = el("div", "pl-ov"), bx = el("div", "pl-sh" + (full ? " full" : "")), hd = el("div", "pl-shh"), x = el("button", "sec", "✕"), bd = el("div", "pl-shb"), ft = el("div", "pl-shf");
+    const ov = el("div", "pl-ov ui"), bx = el("div", "pl-sh" + (full ? " full" : "")), hd = el("div", "pl-shh"), x = el("button", "sec", "✕"), bd = el("div", "pl-shb"), ft = el("div", "pl-shf");
     x.type = "button"; x.setAttribute("aria-label", t("Close")); hd.append(el("b", "", title), x); bx.append(hd, bd, ft); ov.appendChild(bx); ft.hidden = true;
     const sh = {ov, bd, ft, title: hd.firstChild, onclose: null, close() { ov.remove(); if (S.sheet === sh) S.sheet = null; if (sh.onclose) sh.onclose(); }};
     x.onclick = () => sh.close(); ov.addEventListener("click", e => { if (e.target === ov) sh.close(); });
-    sh.btn = (txt, cls, fn) => { const b = el("button", cls || "", txt); b.type = "button"; b.onclick = fn; ft.appendChild(b); ft.hidden = false; return b; };
+    sh.btn = (txt, cls, fn) => { const b = el("button", "u-btn" + (cls ? " u-2" : ""), txt); b.type = "button"; b.onclick = fn; ft.appendChild(b); ft.hidden = false; return b; };
     document.body.appendChild(ov); S.sheet = sh; return sh;
   }
   function field(label, node) { const f = el("label", "pl-f"); f.append(el("span", "", label), node); return f; }
@@ -2472,7 +2465,8 @@ Object.assign(I18N.de, /*PLDE*/{});
     $("#pl-prog").textContent = "✓ " + T.packed + "/" + T.n; $("#pl-prog").title = tf("{a} of {b} packed", {a: T.packed, b: T.n});
     $("#pl-progm").firstChild.style.width = (T.n ? 100 * T.packed / T.n : 0).toFixed(1) + "%";
     paintHint();
-    $("#pl-t-list").classList.toggle("on", !buyView); $("#pl-t-buy").classList.toggle("on", buyView); $("#pl-buyn").textContent = T.buy ? "(" + T.buy + ")" : "";
+    $("#pl-t-list").setAttribute("aria-pressed", String(!buyView)); $("#pl-t-buy").setAttribute("aria-pressed", String(buyView)); $("#pl-li-imp").hidden = !edit || buyView;
+    $("#pl-tv").textContent = [$("#pl-q").value.trim() && "«" + $("#pl-q").value.trim() + "»", !buyView && $("#pl-filter").value !== "all" && $("#pl-filter").selectedOptions[0].textContent].filter(Boolean).join(" · "); $("#pl-buyn").textContent = T.buy ? "(" + T.buy + ")" : "";
     $("#pl-filter").hidden = $("#pl-sort").hidden = buyView;
     $("#pl-add").hidden = !edit; $("#pl-addin").placeholder = buyView ? t("Still missing – e.g. Gas canister") : t("Name, weight – e.g. Headlamp 85 g");
     const box = $("#pl-items"), keepY = window.scrollY; box.textContent = "";
@@ -2483,11 +2477,11 @@ Object.assign(I18N.de, /*PLDE*/{});
       Object.keys(groups).sort((a, b) => { const x = catOrder(a), y = catOrder(b); return x[0] - y[0] || x[1].localeCompare(y[1]); }).forEach(c => {
         const h = el("div", "pl-cat"), ic = icon(c, 20, true), tc = T.cats[c] || {g: 0, n: 0, packed: 0}; ic.style.width = ic.style.height = "28px";
         h.append(ic, el("span", "", catName(c)), el("span", "w", buyView ? String(groups[c].length) : tc.packed + "/" + tc.n + " · " + fmtG(tc.g))); box.appendChild(h);
-        groups[c].forEach(it => box.appendChild(row(it, buyView, edit, now)));
+        const bl = el("div", "u-bl"); groups[c].forEach(it => bl.appendChild(row(it, buyView, edit, now))); box.appendChild(bl);
       });
     } else {
       const cmp = {name: (a, b) => a.name.localeCompare(b.name), weight: (a, b) => w(b) - w(a) || a.name.localeCompare(b.name), open: (a, b) => (a.packed - b.packed) || a.name.localeCompare(b.name)}[so];
-      list.slice().sort(cmp).forEach(it => box.appendChild(row(it, buyView, edit, now)));
+      const bl = el("div", "u-bl"); bl.hidden = !list.length; list.slice().sort(cmp).forEach(it => bl.appendChild(row(it, buyView, edit, now))); box.appendChild(bl);
     }
     const none = $("#pl-inone"); none.hidden = list.length > 0;
     none.textContent = buyView ? (S.items.length ? "✓ " + t("Nothing is missing.") : t("This list is still empty.")) + (edit ? " " + t("Mark an item with 🛒 or add what is missing below.") : "")
@@ -2557,9 +2551,7 @@ Object.assign(I18N.de, /*PLDE*/{});
   function editItem(it) {
     const sh = sheet("✎ " + it.name), nm = input(it.name), wt = input(fmtW(it.g), t("e.g. 350 g or 1.2 kg")), qn = input(it.n, "", "number"), cat = catSelect(it.cat), note = input(it.note, t("optional"));
     qn.min = 1; qn.max = 999; qn.inputMode = "numeric"; wt.inputMode = "text"; nm.maxLength = 120; note.maxLength = 300;
-    let kind = it.kind; const seg = el("div", "pl-seg");
-    [["base", "Base weight"], ["cons", "Consumable"], ["worn", "Worn"]].forEach(k => { const b = el("button", kind === k[0] ? "on" : "", t(k[1])); b.type = "button"; b.dataset.k = k[0];
-      b.onclick = () => { kind = k[0]; [...seg.children].forEach(z => z.classList.toggle("on", z === b)); }; seg.appendChild(b); });
+    let kind = it.kind; const seg = el("div"); seg.style.margin = "0"; UI.seg(seg, [["base", t("Base weight")], ["cons", t("Consumable")], ["worn", t("Worn")]], kind, v => { kind = v; }, t("Counts as"));
     cat.addEventListener("change", () => { if (cat.value === "food" && kind === "base") seg.children[1].click(); });
     const two = el("div", "pl-2"); two.append(field(t("Weight per piece"), wt), field(t("Quantity"), qn));
     const mk = (label, on) => { const l = el("label", "pl-sw"), c = el("input", "sw"); c.type = "checkbox"; c.checked = !!on; l.append(el("span", "", label), c); return [l, c]; };
@@ -2602,9 +2594,9 @@ Object.assign(I18N.de, /*PLDE*/{});
   }
   // ---- menu, list settings ----
   function menu() {
-    const L = S.L, sh = sheet(L.name), m = el("div", "pl-menu"); sh.bd.appendChild(m);
-    const b = (txt, fn, cls) => { const x = el("button", cls || "sec", txt); x.type = "button"; x.onclick = () => { sh.close(); fn(); }; m.appendChild(x); return x; };
-    const a = (txt, href, dl) => { const x = el("a", "btn sec", txt); x.href = href; if (dl) x.setAttribute("download", ""); x.onclick = () => setTimeout(() => sh.close(), 100); m.appendChild(x); };
+    const L = S.L, sh = sheet(L.name), m = el("div", "pl-menu u-bl"); sh.bd.appendChild(m);
+    const b = (txt, fn, cls) => { const x = el("button", "u-row" + (cls ? " u-bad" : ""), txt); x.type = "button"; x.onclick = () => { sh.close(); fn(); }; m.appendChild(x); return x; };
+    const a = (txt, href, dl) => { const x = el("a", "u-row", txt); x.href = href; if (dl) x.setAttribute("download", ""); x.onclick = () => setTimeout(() => sh.close(), 100); m.appendChild(x); };
     if (L.edit) { b("✎ " + t("Name, weight goal, note"), meta); b("⬇ " + t("Import into this list"), () => importFlow(L));
       b("↺ " + t("Reset all ticks (next trip)"), async () => { if (!confirm(t("Remove all ticks of this list?"))) return; const r = await api({action: "reset", id: L.id});
         if (!r.ok) { toast("⚠ " + (r.error || t("error"))); return; } S.rev = 0; await poll(); toast("↺ " + tf("{n} ticks removed", {n: r.n})); }); }
@@ -2632,9 +2624,9 @@ Object.assign(I18N.de, /*PLDE*/{});
     const step1 = () => {
       sh.bd.textContent = ""; sh.ft.textContent = ""; sh.ft.hidden = true; sh.title.textContent = "⬇ " + t("Import");
       const fi = el("input"); fi.type = "file"; fi.hidden = true; fi.id = "pl-impfile";      // no «accept»: a list can have any ending (a note saved as .py) - the device looks at the content
-      const fb = el("button", "", "📄 " + t("Choose a file")); fb.type = "button"; fb.style.minHeight = "48px"; fb.onclick = () => fi.click();
+      const fb = el("button", "u-btn", "📄 " + t("Choose a file")); fb.type = "button"; fb.style.marginBottom = "14px"; fb.onclick = () => fi.click();
       const ta = el("textarea"); ta.id = "pl-imptext"; ta.placeholder = t("Paste the text here – one item per line. Example:") + "\n\nKüche:\n- Kocher 90 g\n- 2x Gaskartusche (230 g)\nZelt – 1.8 kg";
-      const pv = el("button", "sec", t("Preview")); pv.type = "button"; pv.style.minHeight = "48px"; pv.id = "pl-imppv";
+      const pv = el("button", "u-btn u-2", t("Preview")); pv.type = "button"; pv.style.marginTop = "0"; pv.id = "pl-imppv";
       const st = el("div", "pl-upm"); st.id = "pl-impst";
       if (target) { const sel = el("select"); sel.id = "pl-impinto"; [["" + target.id, tf("Add to «{name}»", {name: target.name})], ["", t("Make a new list from it")]].forEach(o => { const e = el("option", "", o[1]); e.value = o[0]; sel.appendChild(e); });
         sel.value = into; sel.onchange = () => { into = sel.value; }; sh.bd.appendChild(field(t("Where to"), sel)); }
@@ -2720,7 +2712,7 @@ Object.assign(I18N.de, /*PLDE*/{});
     if (!/^[0-9a-f]{16}$/.test(id)) { showOverview(); return; }
     if (!S.L || S.L.id !== id) openList(id); else paintList();
   }
-  $("#pl-new").onclick = newList; $("#pl-imp").onclick = () => importFlow(null); $("#pl-more").onclick = menu;
+  $("#pl-new").onclick = newList; $("#pl-imp").onclick = () => importFlow(null); $("#pl-imp2").onclick = () => S.L && importFlow(S.L); $("#pl-more").onclick = menu;
   $("#pl-up").onclick = e => { e.preventDefault(); location.hash = ""; };
   $("#pl-t-list").onclick = () => { if (S.L) location.hash = "l=" + S.L.id; }; $("#pl-t-buy").onclick = () => { if (S.L) location.hash = "l=" + S.L.id + "&v=buy"; };
   ["#pl-q", "#pl-filter", "#pl-sort"].forEach(s => $(s).addEventListener("input", () => S.L && paintList()));
@@ -2767,10 +2759,9 @@ def pl_page_html():
 
 
 # ---- the entry on /tausch and on the guest page ----------------------------------------------------------------------------------
-PL_TILE = ('  <a class="tz-card" id="tz-pack" href="/tausch/packlisten" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-height:56px">'
-           '<span style="font-size:28px">📋</span><span style="flex:1;min-width:0"><b data-i18n="Packing lists">Packing lists</b><br>'
-           '<small class="mut" data-i18n="Lists with weight, photos and ticks - pack together">Lists with weight, photos and ticks - pack together</small></span>'
-           '<span class="mut" style="font-size:20px">›</span></a>\n')
+PL_TILE = ('  <a class="tz-row u-tile" id="tz-pack" href="/tausch/packlisten"><span class="u-ic">📋</span><span class="u-t"><b data-i18n="Packing lists">Packing lists</b>'
+           '<small data-i18n="Lists with weight, photos and ticks - pack together">Lists with weight, photos and ticks - pack together</small></span>'
+           '<span class="u-ar" aria-hidden="true">›</span></a>\n')
 _pl_anchor = '  <div class="tz-msg" id="tz-msg" hidden></div>\n'
 if 'id="tz-pack"' not in TAUSCH_PAGE and _pl_anchor in TAUSCH_PAGE:
     TAUSCH_PAGE = TAUSCH_PAGE.replace(_pl_anchor, PL_TILE + _pl_anchor, 1)

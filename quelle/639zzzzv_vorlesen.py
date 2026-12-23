@@ -1253,7 +1253,7 @@ if GUI_OK:
 
 # ---- the player of the browser: runs in the main window (window.top of the same origin), like the radio (mwRadioHost) ------------
 VL_PLAYER_JS = r"""
-// «📱 Handy»: the reader of the browser. It runs in the window of mwRadioHost() (the main page, or /vorlesen itself), so it reads on
+// «📱 Dieses Gerät»: the reader of the browser. It runs in the window of mwRadioHost() (the main page, or /vorlesen itself), so it reads on
 // over the other pages; the page /vorlesen only shows it (P.cb). window.mwReadP = {A, S, book, play, pause, resume, stop, seek, speed}
 // The almanac (639zzzzv_vorlesen_almanach) uses the same player: P.play(id, c, s, book, {url: (c, s) => address of the sound, nopoll}) - no bookmark there.
 (function () {
@@ -1349,39 +1349,34 @@ VL_PAGE = r"""<!doctype html>
 <title>MoveEye - Read aloud</title>
 <style>
 /*BASECSS*/
-main{padding:12px 16px 0;max-width:820px;margin:0 auto;box-sizing:border-box}
+main#vl.ui{padding-bottom:12px;max-width:820px}
 .vl-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
-.vl-top{display:flex;align-items:center;gap:8px;margin:2px 0 4px}.vl-top h2{flex:1;min-width:0;margin:0;font-size:20px;overflow-wrap:anywhere}
-.vl-top button,.vl-top a{min-height:40px;min-width:42px;padding:2px 8px;flex:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.vl-sub{font-size:13px;color:var(--mut);display:flex;gap:6px;flex-wrap:wrap}.vl-sub b{color:var(--txt)}
-.vl-bm{margin:8px 0 0;padding:6px 10px;border:1px dashed var(--line);border-radius:10px;font-size:12.5px;color:var(--mut);display:flex;gap:8px;align-items:center}
-.vl-bm span{flex:1;min-width:0}.vl-bm button{min-height:32px;padding:2px 10px;font-size:12.5px;flex:none}
-.vl-warn{margin:8px 0 0;padding:8px 12px;border-radius:10px;border:1px solid var(--yel);color:var(--yel);font-size:13px;font-weight:600}
-.vl-note{margin:8px 0 0;font-size:12.5px;color:var(--mut)}.vl-note:empty{display:none}
-.vl-txt{padding:10px 2px 18px;font:18px/1.65 Georgia,"Iowan Old Style","Times New Roman",serif;overflow-wrap:anywhere}
+/* owner 23.12.2026, sketch: chapters and text size above, the text (the sentence being read is blue), the player, one block with speed and place */
+#vl .u-h>#vl-title{flex:1;min-width:0;overflow-wrap:anywhere}#vl-dl{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--u-s);color:var(--acc);text-decoration:none;font-size:18px}
+#vl .u-btn.u-2{background:var(--u-s);min-height:46px}
+.vl-sub{margin:10px 4px 0;font-size:13px;line-height:1.4;color:var(--mut)}.vl-sub b{color:var(--txt);font-weight:500}
+.vl-bm{margin:0 4px;font-size:13px;line-height:1.4;color:var(--mut);display:flex;gap:8px;align-items:center}
+.vl-bm span{flex:1;min-width:0}.vl-bm button{all:unset;cursor:pointer;color:var(--acc);min-height:44px;display:flex;align-items:center;flex:none}
+.vl-note{margin:0 4px;font-size:13px;line-height:1.4;color:var(--mut)}.vl-note:empty{display:none}
+.vl-txt{padding:12px 4px 18px;font-size:18px;line-height:1.6;letter-spacing:0;overflow-wrap:anywhere}
 .vl-txt.f1{font-size:16px}.vl-txt.f3{font-size:22px}
-.vl-txt h3{font:600 14px/1.3 system-ui,-apple-system,sans-serif;color:var(--mut);margin:10px 0 8px;letter-spacing:.03em;text-transform:uppercase}
-.vl-txt p{margin:0 0 .9em}.vl-txt .s{cursor:pointer;border-radius:4px}.vl-txt .s.done{opacity:.55}
-.vl-txt .s.cur{background:color-mix(in srgb,var(--acc) 30%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.vl-more{display:flex;justify-content:center;margin:0 0 14px}
-.vl-dock{position:sticky;bottom:0;z-index:5;margin:0 -16px;border-top:1px solid var(--line);background:var(--panel);padding:8px 16px;padding-bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
-.vl-prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}.vl-prog input{flex:1;min-width:0;accent-color:var(--acc)}
-.vl-ctl{display:flex;align-items:center;justify-content:center;gap:10px}
-.vl-ctl button{min-width:54px;min-height:48px;padding:2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-size:19px}
-.vl-ctl button small{font-size:10px;color:var(--mut);margin-top:2px}
-.vl-ctl .vl-go{width:64px;height:64px;min-width:64px;border-radius:50%;font-size:26px;background:var(--acc);color:#fff;border:0}
-.vl-row{display:flex;align-items:center;gap:6px;font-size:12.5px}.vl-row>span{color:var(--mut);min-width:48px}
-.vl-seg{display:flex;gap:3px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;flex:1;min-width:0}
-.vl-seg button{flex:1;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:600;min-height:36px;padding:2px 4px;border-radius:7px;white-space:nowrap;box-shadow:none}
-.vl-seg button.on{background:var(--acc);color:#fff}
-.vl-row input[type=range]{flex:1;min-width:0;accent-color:var(--acc)}
-.vl-foot{font-size:11.5px;color:var(--mut);text-align:center}
-.vl-err{color:var(--red);font-size:13px;text-align:center}.vl-err:empty{display:none}
-#vl-pan{position:fixed;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;z-index:60;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;
-  padding:12px 16px max(14px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0008}
-#vl-pan h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}#vl-pan h3 span{flex:1}
-#vl-pan .row{display:flex;gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
-#vl-pan .row span{flex:1;min-width:0;font-size:14px}#vl-pan .row small{color:var(--mut);white-space:nowrap}#vl-pan .row.on span{font-weight:700;color:var(--acc)}
+.vl-txt h3{font-size:15px;line-height:1.3;font-weight:500;color:var(--mut);margin:6px 0 10px}
+.vl-txt p{margin:0 0 .9em}.vl-txt .s{cursor:pointer;border-radius:5px}.vl-txt .s.done{opacity:.55}
+.vl-txt .s.cur{background:color-mix(in srgb,var(--acc) 32%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.vl-dock{position:sticky;bottom:0;z-index:5;margin:0 -12px;background:var(--bg);padding:0 12px max(10px,env(safe-area-inset-bottom))}.vl-dock[hidden]{display:none}
+:is(#ui,.ui) .vl-dock>.u-bl{margin-top:0;padding:8px 14px 12px}:is(#ui,.ui) .vl-dock>.u-bl+.u-bl{margin-top:10px;padding:0}
+.vl-prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}.vl-prog input{flex:1;min-width:0;min-height:32px;margin:0}
+.vl-ctl{display:flex;align-items:center;justify-content:space-between;margin:2px 0 0}
+.vl-ctl>button.k{all:unset;box-sizing:border-box;cursor:pointer;min-width:52px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:24px;color:var(--txt);text-align:center;border-radius:12px}
+.vl-ctl>button.k small{font-size:11px;color:var(--mut)}.vl-ctl>button.k:focus-visible{outline:2px solid var(--acc)}:is(#ui,.ui) .vl-ctl>.u-round{width:62px;height:62px;margin:0;font-size:26px}
+.vl-vr{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.vl-vr[hidden]{display:none}.vl-vr input{flex:1;min-width:0;min-height:44px}.vl-vr b{font-weight:400;color:var(--mut)}
+.vl-foot{font-size:13px;line-height:1.35;color:var(--mut);margin-top:8px}
+.vl-err{color:var(--red);font-size:13px;text-align:center;margin-top:6px}.vl-err:empty{display:none}
+@media(max-height:560px){.vl-dock{position:static}}
+#vl-pan{position:fixed;left:0;right:0;bottom:0;max-width:820px;margin:0 auto;max-height:70vh;overflow:auto;z-index:60;background:var(--bg);border-top:1px solid var(--line);border-radius:16px 16px 0 0;
+  padding:12px 12px max(14px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0008;box-sizing:border-box}
+#vl-pan h3{margin:0;font-size:17px;font-weight:500;display:flex;align-items:center;gap:8px}#vl-pan h3 span{flex:1;min-width:0;overflow-wrap:anywhere}#vl-pan h3 button{width:44px;height:44px;min-height:0;padding:0;border-radius:12px;flex:none}
+#vl-pan .u-row[aria-current=true] .u-t{color:var(--acc);font-weight:500}
 .vl-empty{padding:30px 0;text-align:center;color:var(--mut)}.vl-empty .ic{font-size:56px}
 </style></head><body>
 <header>
@@ -1392,33 +1387,37 @@ main{padding:12px 16px 0;max-width:820px;margin:0 auto;box-sizing:border-box}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main id="vl" class="ui">
   <a class="vl-back" href="/tausch" id="vl-back">‹ Digital backpack</a>
-  <div class="vl-empty" id="vl-empty" hidden><div class="ic">📖</div><p id="vl-empty-t"></p><a class="btn" href="/tausch" id="vl-empty-a"></a></div>
+  <div class="vl-empty" id="vl-empty" hidden><div class="ic">📖</div><p id="vl-empty-t"></p><a class="u-btn" href="/tausch" id="vl-empty-a"></a></div>
   <section id="vl-box" hidden>
-    <div class="vl-top"><h2 id="vl-title">📖</h2><button type="button" class="sec" id="vl-toc">☰</button><button type="button" class="sec" id="vl-aa">Aa</button><a class="btn sec" id="vl-dl" download>⬇</a></div>
+    <h2 class="u-h"><span class="u-ic">📖</span><span id="vl-title"></span><a id="vl-dl" download>⬇</a></h2>
+    <div class="u-two"><button type="button" class="u-btn u-2" id="vl-toc"></button><button type="button" class="u-btn u-2" id="vl-aa"></button></div>
     <div class="vl-sub" id="vl-sub"></div>
-    <div class="vl-warn" id="vl-warn" hidden></div>
-    <div class="vl-bm"><span id="vl-bmt"></span><button type="button" class="sec" id="vl-zero"></button></div>
+    <div class="u-warn" id="vl-warn" hidden></div>
+    <div class="vl-bm"><span id="vl-bmt"></span><button type="button" id="vl-zero"></button></div>
     <div class="vl-note" id="vl-note"></div>
     <div class="vl-txt" id="vl-txt"></div>
-    <div class="vl-more"><button type="button" class="sec" id="vl-nextch" hidden></button></div>
+    <button type="button" class="u-btn u-2" id="vl-nextch" style="margin:0 0 16px" hidden></button>
   </section>
   <div class="vl-dock" id="vl-dock" hidden>
-    <div class="vl-prog"><span id="vl-pa"></span><input type="range" id="vl-pos" min="0" max="1" value="0"><span id="vl-pb"></span></div>
-    <div class="vl-ctl">
-      <button type="button" class="sec" id="vl-pc">⏮<small></small></button><button type="button" class="sec" id="vl-pp">↶<small></small></button>
-      <button type="button" class="vl-go" id="vl-go">▶</button>
-      <button type="button" class="sec" id="vl-np">↷<small></small></button><button type="button" class="sec" id="vl-nc">⏭<small></small></button>
+    <div class="u-bl">
+      <div class="vl-prog"><span id="vl-pa"></span><input type="range" id="vl-pos" min="0" max="1" value="0"><span id="vl-pb"></span></div>
+      <div class="vl-ctl">
+        <button type="button" class="k" id="vl-pc">⏮<small></small></button><button type="button" class="k" id="vl-pp">↶<small></small></button>
+        <button type="button" class="u-round" id="vl-go">▶</button>
+        <button type="button" class="k" id="vl-np">↷<small></small></button><button type="button" class="k" id="vl-nc">⏭<small></small></button>
+      </div>
+      <div class="vl-err" id="vl-err"></div>
     </div>
-    <div class="vl-row"><span id="vl-l-sp"></span><div class="vl-seg" id="vl-sp"></div></div>
-    <div class="vl-row"><span id="vl-l-wo"></span><div class="vl-seg"><button type="button" id="vl-w-br"></button><button type="button" id="vl-w-pi"></button></div></div>
-    <div class="vl-row" id="vl-vr" hidden><span>🔈</span><input type="range" id="vl-vol" min="0" max="100"><b id="vl-vv"></b></div>
-    <div class="vl-err" id="vl-err"></div>
-    <div class="vl-foot" id="vl-foot"></div>
+    <div class="u-bl">
+      <details class="u-fold" id="vl-spd" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">⏩</span><span class="u-t" id="vl-l-sp"></span><span class="u-v" id="vl-spv"></span></summary><div class="u-in"><div class="u-seg" id="vl-sp" role="group" style="margin-top:4px"></div></div></details>
+      <details class="u-fold" id="vl-wod" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">🔊</span><span class="u-t" id="vl-l-wo"></span><span class="u-v" id="vl-wov"></span></summary><div class="u-in"><div class="u-seg" id="vl-wo" role="group" style="margin-top:4px"><button type="button" id="vl-w-br"></button><button type="button" id="vl-w-pi"></button></div>
+        <div class="vl-vr" id="vl-vr" hidden><span aria-hidden="true">🔈</span><input type="range" id="vl-vol" min="0" max="100"><b id="vl-vv"></b></div><div class="vl-foot" id="vl-foot"></div></div></details>
+    </div>
   </div>
 </main>
-<div id="vl-pan" hidden></div>
+<div id="vl-pan" class="ui" hidden></div>
 <script type="text/plain" id="vl-player">/*VLPLAYER*/</script>
 <script>
 /*COMMON*/
@@ -1446,6 +1445,7 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
   let speed = +LS.get("mw-read-speed", 1) || 1;
   if (!B.on) B.speed = speed;
   const id0 = new URLSearchParams(location.search).get("id") || "";
+  const spd = v => String(v).replace(".", L() === "en" ? "." : ",") + "×";
   async function start() {
     let id = id0;
     const st = await getJ("/api/vorlesen?on=1&full=1&lang=" + L()); PI = (st && st.pi) || {};
@@ -1460,11 +1460,12 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
     if (!J.may.pi) W = "br";
     $i("vl-box").hidden = false; $i("vl-dock").hidden = false;
     $i("vl-dl").href = "/tausch/dl/" + J.id; $i("vl-dl").title = t("Download");
-    $i("vl-toc").title = t("Contents"); $i("vl-aa").title = t("Text size");
-    const sp = $i("vl-sp"); (J.speeds || [1]).forEach(v => { const b = E("button", "", String(v).replace(".", L() === "en" ? "." : ",") + "×"); b.type = "button"; b.dataset.v = v;
+    $i("vl-dl").setAttribute("aria-label", t("Download")); $i("vl-toc").textContent = t("Chapter"); $i("vl-toc").title = t("Contents"); $i("vl-aa").textContent = t("Font"); $i("vl-aa").title = t("Text size");
+    const sp = $i("vl-sp"); sp.setAttribute("aria-label", t("Reading speed")); $i("vl-wo").setAttribute("aria-label", t("Where to play"));
+    (J.speeds || [1]).forEach(v => { const b = E("button", "", spd(v)); b.type = "button"; b.dataset.v = v;
       b.onclick = () => setSpeed(v); sp.appendChild(b); });
-    $i("vl-l-sp").textContent = t("Speed"); $i("vl-l-wo").textContent = t("Where");
-    $i("vl-w-br").textContent = "📱 " + t("Phone"); $i("vl-w-pi").textContent = "🔈 MoveEye";
+    $i("vl-l-sp").textContent = t("Reading speed"); $i("vl-l-wo").textContent = t("Where to play");
+    $i("vl-w-br").textContent = "📱 " + t("This device"); $i("vl-w-pi").textContent = "🔊 " + t("Loudspeaker"); $i("vl-vol").setAttribute("aria-label", t("Volume")); $i("vl-pos").setAttribute("aria-label", t("Chapter"));
     $i("vl-pc").querySelector("small").textContent = $i("vl-nc").querySelector("small").textContent = t("Chapter");
     $i("vl-pp").querySelector("small").textContent = $i("vl-np").querySelector("small").textContent = t("Paragraph");
     $i("vl-zero").textContent = "⟲ " + t("From the start");
@@ -1475,6 +1476,7 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
   const playingHere = () => W === "br" ? (B.on && B.id === J.id) : (PI.on && PI.id === J.id);
   const pausedHere = () => W === "br" ? (B.paused || !!B.hold) : (PI.pause || !!PI.held);
   const chars = (c, from) => { let n = 0, k = 0; J.ch[c].p.forEach(p => p.forEach(x => { if (k++ >= (from || 0)) n += x.length; })); return n; };
+  const secs = n => { n = Math.round(n / 14 / (W === "br" ? B.speed : (PI.speed || speed))); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); };   // (about: from the number of letters)
   const mins = n => Math.max(1, Math.round(n / 14 / (W === "br" ? B.speed : (PI.speed || speed)) / 60));
   function renderChapter() {
     const box = $i("vl-txt"); box.textContent = ""; chShown = cur.c;
@@ -1487,9 +1489,8 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
     if (!J) return;
     if (chShown !== cur.c) { renderChapter(); scroll = true; }
     const on = playingHere();
-    $i("vl-title").textContent = "📖 " + J.title;
+    $i("vl-title").textContent = J.title;
     const ch = J.ch[cur.c]; const sub = $i("vl-sub"); sub.textContent = "";
-    sub.append(E("span", "", t("Chapter") + " " + (cur.c + 1) + " / " + J.ch.length + (ch.t ? " ·" : "")), E("b", "", ch.t || ""));
     let cs = null;
     $i("vl-txt").querySelectorAll(".s").forEach(x => { const k = +x.dataset.s; x.classList.toggle("done", k < cur.s); x.classList.toggle("cur", k === cur.s);
       if (k === cur.s) cs = x; });
@@ -1501,13 +1502,13 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
       : t("MoveEye remembers where you stop - for you, on every device."));
     $i("vl-note").textContent = "🗣 " + J.voice.name + (J.voice.piper ? " (Piper)" : "") + (J.voice.hint ? " – " + J.voice.hint : "");
     const n = J.n[cur.c], pos = $i("vl-pos"); pos.max = Math.max(1, n - 1); if (document.activeElement !== pos) pos.value = cur.s;
-    $i("vl-pa").textContent = t("Chapter") + " " + Math.round(100 * cur.s / Math.max(1, n)) + " %";
+    const all = chars(cur.c); $i("vl-pa").textContent = secs(all - chars(cur.c, cur.s)); $i("vl-pb").textContent = secs(all);
     let rest = chars(cur.c, cur.s); for (let c = cur.c + 1; c < J.ch.length; c++) rest += chars(c);
-    $i("vl-pb").textContent = "≈ " + mins(rest) + " min";
-    const go = $i("vl-go"); go.textContent = on && !pausedHere() ? "⏸" : "▶"; go.title = on && !pausedHere() ? t("Pause") : t("Read aloud");
-    $i("vl-w-br").classList.toggle("on", W === "br"); $i("vl-w-pi").classList.toggle("on", W === "pi"); $i("vl-w-pi").disabled = !J.may.pi;
+    sub.append(t("Chapter") + " " + (cur.c + 1) + " / " + J.ch.length + (ch.t ? " · " : ""), E("b", "", ch.t || ""), " · " + Math.round(100 * cur.s / Math.max(1, n)) + " % · ≈ " + mins(rest) + " min");
+    const go = $i("vl-go"); go.textContent = on && !pausedHere() ? "⏸" : "▶"; go.title = on && !pausedHere() ? t("Pause") : t("Read aloud"); go.setAttribute("aria-label", go.title);
+    $i("vl-w-br").setAttribute("aria-pressed", String(W === "br")); $i("vl-w-pi").setAttribute("aria-pressed", String(W === "pi")); $i("vl-wov").textContent = t(W === "br" ? "This device" : "Loudspeaker"); $i("vl-w-pi").disabled = !J.may.pi;
     const v = W === "br" ? B.speed : (PI.on && PI.id === J.id ? PI.speed || speed : speed);
-    $i("vl-sp").querySelectorAll("button").forEach(b => b.classList.toggle("on", Math.abs(+b.dataset.v - v) < .01));
+    $i("vl-sp").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(Math.abs(+b.dataset.v - v) < .01))); $i("vl-spv").textContent = Math.abs(v - 1) < .01 ? t("normal") : spd(v);
     $i("vl-vr").hidden = W !== "pi"; const vo = $i("vl-vol"); if (document.activeElement !== vo && PI.vol != null) vo.value = PI.vol; $i("vl-vv").textContent = vo.value + "%";
     const err = W === "br" ? B.err : (PI.on || PI.state === "error" ? PI.msg : "");
     $i("vl-err").textContent = err || (!J.may.pi && W === "pi" ? t("Reading on the loudspeaker needs the right «Siren / sounds».") : "");
@@ -1562,10 +1563,9 @@ window.mwRadioHost = window.mwRadioHost || function () {   // the window that ke
   $i("vl-toc").onclick = () => {
     const pan = $i("vl-pan"); if (!pan.hidden) { pan.hidden = true; return; }
     pan.textContent = ""; const h = E("h3"), x = E("button", "sec", "✕"); x.type = "button"; x.onclick = () => { pan.hidden = true; };
-    h.append(E("span", "", "☰ " + t("Contents") + " · " + J.title), x); pan.appendChild(h);
-    J.ch.forEach((c, i) => { const r = E("div", "row" + (i === cur.c ? " on" : ""));
-      r.append(E("span", "", (i + 1) + ". " + (c.t || t("Chapter") + " " + (i + 1))), E("small", "", i < cur.c ? "✓" : i === cur.c ? "🔖 " + Math.round(100 * cur.s / J.n[i]) + " %" : "≈ " + mins(chars(i)) + " min"));
-      r.onclick = () => { pan.hidden = true; seek(i, 0); }; pan.appendChild(r); });
+    x.title = t("Close"); x.setAttribute("aria-label", t("Close")); h.append(E("span", "", t("Contents") + " · " + J.title), x); const bl = E("div", "u-bl"); pan.append(h, bl);
+    J.ch.forEach((c, i) => { const r = UI.row({t: (i + 1) + ". " + (c.t || t("Chapter") + " " + (i + 1)), v: i < cur.c ? "✓" : i === cur.c ? "🔖 " + Math.round(100 * cur.s / J.n[i]) + " %" : "≈ " + mins(chars(i)) + " min",
+      on: () => { pan.hidden = true; seek(i, 0); }}); if (i === cur.c) r.setAttribute("aria-current", "true"); bl.appendChild(r); });
     pan.hidden = false;
   };
   let pt = 0;
@@ -1672,9 +1672,9 @@ Object.assign(I18N.de, /*VLDE*/{});
   };
   getJ("/api/vorlesen?bms=1").then(j => { BMS = (j && j.bms) || {}; document.querySelectorAll("a.vl-chip").forEach(a => chipTxt(a, a.dataset.vl)); });
   (async function cont() {                                // «▶ Weiter»: the story read last
-    const j = await getJ("/api/vorlesen?last=1"); const l = j && j.last, tabs = document.querySelector(".tz-tabs");
+    const j = await getJ("/api/vorlesen?last=1"); const l = j && j.last, tabs = document.getElementById("tz-tabs");
     if (!l || !tabs || document.getElementById("vl-cont")) return;
-    const k = E("div", "tz-card vl-cont"); k.id = "vl-cont";
+    const k = E("div", "u-bl u-pad vl-cont"); k.id = "vl-cont";
     const tx = E("div", "tx"); tx.append(E("b", "", l.name), E("div", "mut", t("Last read") + " " + when(l.t) + " · " + t("Chapter") + " " + (l.c + 1) + " · " + l.pct + " %"));
     const pb = E("div", "vl-pbar"), pi = E("i"); pi.style.width = Math.max(2, l.pct) + "%"; pb.appendChild(pi); tx.appendChild(pb);
     const b = E("a", "btn", "▶ " + t("Continue")); b.href = "/vorlesen?id=" + l.id;
@@ -1827,9 +1827,9 @@ _HX_VL = {
         "Anc nagut da leger. Tscherna ina istorgia en il Satgados digital: «🔊 Leger ad auta vusch»."),
     "Contents": ("Inhalt", "Sommaire", "Indice", "Cuntegn"),
     "Text size": ("Schriftgrösse", "Taille du texte", "Dimensione del testo", "Grondezza da la scrittira"),
-    "Speed": ("Tempo", "Vitesse", "Velocità", "Tempo"),
-    "Where": ("Wo", "Où", "Dove", "Nua"),
-    "Phone": ("Handy", "Téléphone", "Telefono", "Telefonin"),
+    "Reading speed": ("Tempo", "Vitesse", "Velocità", "Tempo"), "Where to play": ("Wo spielen", "Où écouter", "Dove ascoltare", "Nua tadlar"),
+    "This device": ("Dieses Gerät", "Cet appareil", "Questo dispositivo", "Quest apparat"), "Loudspeaker": ("Lautsprecher", "Haut-parleur", "Altoparlante", "Autpledader"),
+    "Font": ("Schrift", "Police", "Carattere", "Scrittira"), "normal": ("normal", "normale", "normale", "normal"),
     "Chapter": ("Kapitel", "Chapitre", "Capitolo", "Chapitel"),
     "Ch.": ("Kap.", "Chap.", "Cap.", "Chap."),
     "Paragraph": ("Absatz", "Paragraphe", "Paragrafo", "Alinea"),
@@ -1941,8 +1941,8 @@ _HELP_VL = {
            '<li><b>Vorlesen:</b> im Digitalen Rucksack bei Texten (.txt, .md), E-Books (.epub), Word (.docx) und PDF (nur der Text) «🔊 Vorlesen». '
            'Die Piper-Stimme liest Satz für Satz, der Satz ist im Text markiert; ein Tipp auf einen Satz liest ab dort. Tempo 0,8× bis 1,3×, '
            '⏮ / ⏭ Kapitel, ↶ / ↷ Absatz, ☰ Inhalt, Aa Schriftgrösse.</li>'
-           '<li><b>Wo:</b> «📱 Handy» spielt im Browser und liest weiter, wenn du andere Seiten öffnest (📖 oben im Kopf führt zurück; Sperrbildschirm: '
-           'Titel und Knöpfe). «🔈 MoveEye» liest auf dem Lautsprecher (Recht «Sirene / Töne»), mit eigener Lautstärke; im Pi-Fenster: Mehr → «📖 Vorlesen».</li>'
+           '<li><b>Wo:</b> «📱 Dieses Gerät» spielt im Browser und liest weiter, wenn du andere Seiten öffnest (📖 oben im Kopf führt zurück; Sperrbildschirm: '
+           'Titel und Knöpfe). «🔊 Lautsprecher» liest auf dem Lautsprecher (Recht «Sirene / Töne»), mit eigener Lautstärke; im Pi-Fenster: Mehr → «📖 Vorlesen».</li>'
            '<li><b>Lesezeichen:</b> MoveEye merkt sich pro Person und Datei, wo du aufhörst – auf jedem Gerät. Oben im Rucksack: «▶ Weiter».</li>'
            '<li><b>Vorrang:</b> Alarm, Sirene, Ansagen, Gegensprechen, Morse und der Wecker gehen vor – das Vorlesen pausiert (auch auf dem Handy) '
            'und liest danach den Satz nochmals. Radio und Vorlesen schliessen sich aus: startet das eine, stoppt das andere.</li>'
@@ -1959,8 +1959,8 @@ _HELP_VL = {
            '<li><b>Read aloud:</b> in the Digital backpack, for texts (.txt, .md), e-books (.epub), Word (.docx) and PDF (text only): «🔊 Read aloud». '
            'The Piper voice reads sentence by sentence, the sentence is marked in the text; tap a sentence to read from there. Speed 0.8× to 1.3×, '
            '⏮ / ⏭ chapter, ↶ / ↷ paragraph, ☰ contents, Aa text size.</li>'
-           '<li><b>Where:</b> «📱 Phone» plays in the browser and keeps reading while you open other pages (📖 in the header leads back; lock screen: '
-           'title and buttons). «🔈 MoveEye» reads on the loudspeaker (right «siren / sounds»), with its own volume; Pi window: More → «📖 Read aloud».</li>'
+           '<li><b>Where:</b> «📱 This device» plays in the browser and keeps reading while you open other pages (📖 in the header leads back; lock screen: '
+           'title and buttons). «🔊 Loudspeaker» reads on the loudspeaker (right «siren / sounds»), with its own volume; Pi window: More → «📖 Read aloud».</li>'
            '<li><b>Bookmark:</b> MoveEye remembers per person and file where you stop – on every device. At the top of the backpack: «▶ Continue».</li>'
            '<li><b>Priority:</b> alarm, siren, announcements, talking, Morse and the wake-up alarm go first – the reading pauses (also on the phone) '
            'and reads the sentence again afterwards. Radio and reading exclude each other: starting one stops the other.</li>'
@@ -1976,7 +1976,7 @@ _HELP_VL = {
     "fr": ('<section id="vorlesen" data-icon="📖"><h2>Lecture à voix haute et affichage des fichiers</h2><ul>'
            '<li>Dans le Sac à dos numérique, pour les textes (.txt, .md), livres numériques (.epub), Word (.docx) et PDF (texte seul) : «🔊 Lecture à voix haute». '
            'La voix Piper lit phrase par phrase, la phrase est marquée ; vitesse, chapitres, paragraphes, sommaire.</li>'
-           '<li>«📱 Téléphone» joue dans le navigateur, aussi sur les autres pages (📖 en haut) ; «🔈 MoveEye» lit sur le haut-parleur (droit «sirène / sons»).</li>'
+           '<li>«📱 Cet appareil» joue dans le navigateur, aussi sur les autres pages (📖 en haut) ; «🔊 Haut-parleur» lit sur le haut-parleur (droit «sirène / sons»).</li>'
            '<li>Marque-page par personne et fichier, sur chaque appareil ; «▶ Continuer» en haut du sac à dos.</li>'
            '<li>Alarme, sirène, annonces, morse et réveil passent avant : la lecture fait une pause. Radio et lecture s’excluent.</li>'
            '<li>Toucher un fichier l’affiche : texte, livre, Word, pages PDF (poppler-utils), images, tableaux CSV, JSON et code ; autres fichiers : fiche et téléchargement.</li>'
@@ -1984,7 +1984,7 @@ _HELP_VL = {
     "it": ('<section id="vorlesen" data-icon="📖"><h2>Lettura ad alta voce e vista dei file</h2><ul>'
            '<li>Nello Zaino digitale, per testi (.txt, .md), e-book (.epub), Word (.docx) e PDF (solo testo): «🔊 Lettura ad alta voce». '
            'La voce Piper legge frase per frase, la frase è evidenziata; velocità, capitoli, paragrafi, indice.</li>'
-           '<li>«📱 Telefono» suona nel browser, anche sulle altre pagine (📖 in alto); «🔈 MoveEye» legge sull’altoparlante (diritto «sirena / suoni»).</li>'
+           '<li>«📱 Questo dispositivo» suona nel browser, anche sulle altre pagine (📖 in alto); «🔊 Altoparlante» legge sull’altoparlante (diritto «sirena / suoni»).</li>'
            '<li>Segnalibro per persona e file, su ogni dispositivo; «▶ Continua» in cima allo zaino.</li>'
            '<li>Allarme, sirena, annunci, Morse e sveglia hanno la precedenza: la lettura fa una pausa. Radio e lettura si escludono.</li>'
            '<li>Toccare un file lo mostra: testo, libro, Word, pagine PDF (poppler-utils), immagini, tabelle CSV, JSON e codice; altri file: scheda e download.</li>'
@@ -1992,7 +1992,7 @@ _HELP_VL = {
     "rm": ('<section id="vorlesen" data-icon="📖"><h2>Leger ad auta vusch e vista da datotecas</h2><ul>'
            '<li>En il Satgados digital, per texts (.txt, .md), e-books (.epub), Word (.docx) e PDF (mo text): «🔊 Leger ad auta vusch». '
            'La vusch Piper legia frasa per frasa, la frasa è marcada; tempo, chapitels, alineas, cuntegn.</li>'
-           '<li>«📱 Telefonin» suna en il navigatur, er sin autras paginas (📖 survart); «🔈 MoveEye» legia sin l’autpledader (dretg «sirena / tuns»).</li>'
+           '<li>«📱 Quest apparat» suna en il navigatur, er sin autras paginas (📖 survart); «🔊 Autpledader» legia sin l’autpledader (dretg «sirena / tuns»).</li>'
            '<li>Segnapagina per persuna e datoteca, sin mintga apparat; «▶ Vinavant» survart en il satgados.</li>'
            '<li>Alarm, sirena, annunzias, morse e svegliarin han la precedenza: il leger fa pausa. Radio e leger s’excludan.</li>'
            '<li>Tutgar ina datoteca la mussa: text, cudesch, Word, paginas PDF (poppler-utils), maletgs, tabellas CSV, JSON e code; autras datotecas: carta e download.</li>'

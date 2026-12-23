@@ -551,7 +551,7 @@ time.sleep(0.5); out["proxy_end"] = ns["BR"]["n"]
 do({"action": "bstop"})
 q0 = ns["radio_state"]("de")["quiet"]; C["clap_on"] = True; q1 = ns["radio_state"]("de")["quiet"]; C["clap_on"] = False; C["noise_alarm"] = True
 out["quiet"] = [q0, q1, ns["radio_state"]("de")["quiet"]]; C["noise_alarm"] = False
-out["icons"] = ['📡 Phone radio' in ns["MORSE_PAGE"], '📻 Phone radio' in ns["MORSE_PAGE"], "📡 Eigenes Protokoll" in ns["_HELP_MORSE"]["de"]]
+out["icons"] = ['>📱</span><span class="u-t" id="mo-funk-t">Phone radio' in ns["MORSE_PAGE"], '>📻</span><span class="u-t" id="mo-funk-t">' in ns["MORSE_PAGE"], "📡 Eigenes Protokoll" in ns["_HELP_MORSE"]["de"]]
 out["help"] = ['id="radio"' in ns["HELP_PAGE"], 'href="/radio"' in ns["MORE_PAGE"]]
 out["selftest"] = ns["radio_selftest"]()
 out["blocked"] = sorted(set(ns["_RT_BLOCKED"]))
@@ -682,7 +682,7 @@ def teil_a(datei, tmp, srv):
        "Proxy: 2 Zuhörer, der dritte 429, Ton kommt durch: %s" % e["proxy"])
     ok(e["proxy_after"] == 0 and e["proxy_end"] == 0, "Proxy: Plätze nach close() wieder frei (auch ohne gesendete Daten)")
     ok(e["proxy_bad"] == [404, 404, 404, 404] and e["proxy_hls"] == 415, "Proxy: nur Sender der Liste (%s), HLS nicht (%s)" % (e["proxy_bad"], e["proxy_hls"]))
-    ok(e["icons"] == [True, False, True], "Handy-Funkgerät jetzt mit 📡 (Morse-Seite, Anleitung): %s" % e["icons"])
+    ok(e["icons"] == [True, False, True], "Handy-Funkgerät mit 📱 wie in der Skizze vom 23.12.2026, nie 📻 (Morse-Seite); Anleitung mit 📡: %s" % e["icons"])
     ok(bool(e["selftest"]), "Selbsttest-Funktion: %s" % e["selftest"])
     ok(e["blocked"] == ["nohost.invalid"], "nie das echte Internet (nur nohost.invalid absichtlich abgewiesen): %s" % e["blocked"])
     ok(not e["kids_end"], "am Ende keine Prozesse: %s" % e["kids_end"])
@@ -894,20 +894,20 @@ def teil_b(datei, tmp, srv, bilder):
             pg.goto(base + "/radio", wait_until="domcontentloaded")
             pg.wait_for_function("() => ((document.getElementById('ra-name') || {}).textContent || '') === 'Radio Pilatus'", timeout=60000)
             weg()
-            ok(pg.locator("#ra-go").inner_text().startswith("▶ Abspielen"), "Knopf «▶ Abspielen»")
+            ok(pg.locator("#ra-go").inner_text() == "▶" and pg.locator("#ra-go").get_attribute("aria-label") == "Abspielen", "runder Knopf ▶ «Abspielen»")
             pg.locator("#ra-go").click()
             pg.wait_for_function("() => ((document.getElementById('ra-tit') || {}).textContent || '').includes('Test Artist')", timeout=40000)
             pg.wait_for_timeout(600); weg()
-            ok("läuft" in pg.locator("#ra-st").inner_text().lower() and pg.locator("#ra-go").inner_text().startswith("⏹"), "Karte: «%s» · «%s»" % (pg.locator("#ra-st").inner_text(), pg.locator("#ra-tit").inner_text()))
+            ok("läuft" in pg.locator("#ra-st").inner_text().lower() and pg.locator("#ra-go").inner_text() == "⏸", "Karte: «%s» · «%s»" % (pg.locator("#ra-st").inner_text(), pg.locator("#ra-tit").inner_text()))
             qn = pg.locator("#ra-qn").inner_text()
             ok(qn == "🔇 Während Radio: Geräusch-Alarm und Klatschschalter pausiert – Kamera-Alarm läuft normal", "Karte: %s" % qn)
-            pg.locator("#ra-sleep button", has_text="30 min").click()
+            pg.locator("#ra-sd > summary").click(); pg.locator("#ra-sleep button", has_text="30 min").click()
             pg.wait_for_function("() => ((document.getElementById('ra-hint') || {}).textContent || '').includes('aus in')", timeout=10000)
             pg.wait_for_timeout(500); weg()
             pg.screenshot(path=os.path.join(bilder, "radio_spielt.png"))
             w = pg.evaluate("() => document.documentElement.scrollWidth")
             ok(w <= 390, "keine waagrechte Bildlaufleiste (%d)" % w)
-            pg.locator("#ra-q").fill("test")
+            pg.locator("#ra-ac > summary").click(); pg.locator("#ra-q").fill("test")
             pg.locator("#ra-sgo").click()
             pg.wait_for_function("() => document.querySelectorAll('#ra-res li').length >= 2", timeout=30000)
             txt = pg.locator("#ra-res").inner_text()
@@ -925,7 +925,7 @@ def teil_b(datei, tmp, srv, bilder):
             # «📱 dieser Browser»: the page plays itself, the loudspeaker of MoveEye stays silent
             pg.goto(base + "/radio", wait_until="domcontentloaded")
             pg.wait_for_function("() => ((document.getElementById('ra-name') || {}).textContent || '').length > 2", timeout=30000); weg()
-            ok(pg.locator("#ra-l-where").inner_text() == "Wo spielen:" and pg.locator("#ra-w-br").inner_text() == "📱 dieser Browser", "Auswahl «Wo spielen: 🔊 / 📱»")
+            ok(pg.locator("#ra-where").get_attribute("aria-label") == "Wo spielen" and pg.locator("#ra-w-br").inner_text() == "📱 Dieses Gerät", "Auswahl «Wo spielen: 🔊 / 📱»")
             pg.locator("#ra-w-br").click()
             pg.wait_for_timeout(1500)
             ok(not api()[1]["state"]["on"] and pg.evaluate("() => localStorage.getItem('mw-radio-where')") == "br", "auf «📱» gestellt: MoveEye-Lautsprecher aus, im Browser gemerkt")
@@ -939,7 +939,7 @@ def teil_b(datei, tmp, srv, bilder):
             ok("Test Artist" in mt or "Radio Pilatus" in mt, "Media Session (Sperrbildschirm): %s" % mt)
             pg.locator("#ra-vol").fill("30"); pg.wait_for_timeout(300)
             ok(abs(pg.evaluate("() => mwRadioAudio.volume") - 0.3) < 0.01 and pg.evaluate("() => localStorage.getItem('mw-radio-bvol')") == "30", "Lautstärke im Browser")
-            pg.locator("#ra-sleep button", has_text="15 min").click(); pg.wait_for_timeout(1200)
+            pg.locator("#ra-sd > summary").click(); pg.locator("#ra-sleep button", has_text="15 min").click(); pg.wait_for_timeout(1200)
             ok("aus in 14:5" in pg.locator("#ra-hint").inner_text(), "Einschlaf-Timer im Browser: %s" % pg.locator("#ra-hint").inner_text())
             pg.locator("#ra-now").scroll_into_view_if_needed(); weg(); pg.evaluate("() => window.scrollTo(0, 0)"); pg.wait_for_timeout(400)
             pg.screenshot(path=os.path.join(bilder, "radio_browser.png"))
@@ -976,7 +976,7 @@ def teil_b(datei, tmp, srv, bilder):
             fweg()
             fs.locator("#mwk-radio").click()
             pg.wait_for_function("() => document.getElementById('ra-frame').hidden && location.pathname === '/radio'", timeout=10000)
-            ok(pg.locator("#ra-now").is_visible() and not pg.evaluate("() => mwRadioAudio.paused") and pg.locator("#ra-go").inner_text().startswith("⏹"),
+            ok(pg.locator("#ra-now").is_visible() and not pg.evaluate("() => mwRadioAudio.paused") and pg.locator("#ra-go").inner_text() == "⏸",
                "📻 angetippt: zurück auf der Radio-Seite, es spielt (%s)" % pg.locator("#ra-st").inner_text())
             pg.locator("#ra-back").click()                                     # «‹ Mehr» → Mehr → Radio (the row): the same page, no new start
             pg.wait_for_function("() => { try { return document.getElementById('ra-frame').contentWindow.location.pathname === '/more' && !document.getElementById('ra-frame').hidden; } catch (e) { return false; } }", timeout=30000)
@@ -1023,7 +1023,7 @@ def teil_b(datei, tmp, srv, bilder):
             pg.wait_for_function("() => !document.getElementById('mwk-radio').hidden", timeout=5000)
             ok(True, "📻 im Kopf der Hauptseite sieht das Audio")
             pg.evaluate(neu)
-            pg.wait_for_function("() => { try { return document.getElementById('fw').contentDocument.getElementById('ra-go').textContent.startsWith('⏹'); } catch (e) { return false; } }", timeout=30000)
+            pg.wait_for_function("() => { try { return document.getElementById('fw').contentDocument.getElementById('ra-go').textContent === '⏸'; } catch (e) { return false; } }", timeout=30000)
             ok("läuft" in fw.locator("#ra-st").inner_text().lower(), "wieder geöffnet: die Seite zeigt den laufenden Sender (%s)" % fw.locator("#ra-st").inner_text())
             pg.wait_for_timeout(500); pg.evaluate(fwweg)
             fw.locator("#ra-go").click()
@@ -1107,7 +1107,7 @@ def teil_b(datei, tmp, srv, bilder):
                 pg.goto(base + "/radio", wait_until="domcontentloaded")
                 try:
                     pg.wait_for_function("w => ((document.getElementById('ra-lt') || {}).textContent || '') === w", arg=word, timeout=30000)
-                    ok(True, "%s: «%s» · «%s»" % (L, word, pg.locator("#ra-l-where").inner_text() + " " + pg.locator("#ra-w-br").inner_text()))
+                    ok(True, "%s: «%s» · «%s»" % (L, word, pg.locator("#ra-where").get_attribute("aria-label") + " " + pg.locator("#ra-w-br").inner_text()))
                 except Exception:
                     ok(False, "%s: «%s» fehlt (%s)" % (L, word, pg.locator("#ra-lt").inner_text()))
             pg.evaluate("async () => { try { localStorage.setItem('mw-lang', 'de'); } catch (e) {} await fetch('/api/ui', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({set: {'mw-lang': 'de'}})}); }")

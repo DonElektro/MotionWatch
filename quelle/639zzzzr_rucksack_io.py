@@ -551,7 +551,7 @@ function pickBtn(inp, like) {
   b.onclick = e => { e.preventDefault(); pickInto(inp); }; return b;
 }
 function saveBtn(a) {
-  const big = /(^|\s)btn(\s|$)/.test(a.className), b = B(big ? a.className.replace(/\bmain\b/, "sec") + " rk-btn" : "rk-mini", big ? "🎒 " + t("Into the backpack") : "🎒");
+  const big = /(^|\s)(btn|u-row|u-btn)(\s|$)/.test(a.className), b = B(big ? a.className.replace(/\bmain\b/, "sec") + " rk-btn" : "rk-mini", big ? "🎒 " + t("Into the backpack") : "🎒");
   if (big) b.dataset.rkT = "Into the backpack";
   b.title = t("Save in the backpack"); b.setAttribute("aria-label", t("Save in the backpack") + ": " + nameOf(a, a.href));
   b.onclick = e => { e.preventDefault(); e.stopPropagation(); saveFrom(a); }; return b;

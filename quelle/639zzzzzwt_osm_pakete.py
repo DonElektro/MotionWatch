@@ -495,8 +495,8 @@ def op_tx():
 
 # ---- the browser part --------------------------------------------------------------------------------------------------------------
 OP_CSS = """
-.op-box{margin:10px 0;padding:10px 12px;border:1px solid var(--line,#334);border-radius:12px;background:var(--panel,transparent)}
-.op-box h2{font-size:17px;margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.op-box h2 .sp{flex:1}
+.op-box{margin:16px 0 0;padding:12px;border:var(--u-bw,1px) solid var(--line,#334);border-radius:12px;background:var(--u-s,var(--panel,transparent))}
+.op-box h2{font-size:17px;font-weight:500;margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.op-box h2 .sp{flex:1}
 .op-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .op-chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:20px;border:1px solid var(--line,#445);font-size:14px;box-sizing:border-box}
 .op-chip[aria-pressed=false]{opacity:.5}.op-chip[aria-pressed=false] i{background:transparent!important}.op-chip:focus-visible,.op-main:focus-visible{outline:2px solid #2f7cf6}
@@ -711,7 +711,7 @@ OP_JS = r"""
 })();
 """
 _kq_page_639zzzzzwt = kq_page
-_OP_AT = '<div class="kq-btns" id="kq-btns" hidden>'
+_OP_AT = '<a class="mut kq-lic" id="kq-lic"'
 
 
 # wraps: kq_page

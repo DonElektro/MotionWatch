@@ -375,25 +375,15 @@ HPR_PAGE = r"""<!doctype html>
 <title>MoveEye - HP</title>
 <style>
 /*BASECSS*/
-main{padding:14px 16px 40px;max-width:1180px;margin:0 auto}
-.hp-kopf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.hp-kopf h2{margin:0;font-size:20px}
-.hp-kopf .mut{font-size:13px}.hp-kopf a{margin-left:auto}
-.hp-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.hp-back{display:inline-flex;align-items:center;gap:5px;color:var(--acc);text-decoration:none;font-weight:600;min-height:40px}main#hpr.ui{max-width:1180px}
+.hp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 12px}
 @media (min-width:900px){.hp-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
-.hp-p{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
-.hp-p h3{margin:0 0 8px;font-size:12px;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;font-weight:600}
-.hp-bild{position:relative;width:100%;aspect-ratio:16/9;background:#0f1624;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.hp-bild img{width:100%;height:100%;object-fit:contain}.hp-bild .mut{position:absolute;color:#9aa6bd}
-.hp-live{position:absolute;top:8px;left:8px;background:rgba(15,22,36,.75);color:#f59a4a;font:600 12px system-ui;padding:3px 8px;border-radius:8px}
-.hp-soll{margin-top:8px;font-size:16px}.hp-soll b{font-weight:600}
-.hp-fall{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.hp-fall .gr{font-size:34px;font-weight:700;color:#f59a4a}
-.hp-fall .pc{margin-left:auto;font-size:20px;font-weight:600}
-.hp-bar{height:10px;border-radius:5px;background:var(--line);margin:10px 0 6px;overflow:hidden}.hp-bar i{display:block;height:100%;background:#f59a4a}
-.hp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.hp-tile{background:var(--bg);border-radius:10px;padding:10px 12px;min-width:0}.hp-tile small{color:var(--mut);display:block;font-size:12px}
-.hp-tile b{font-size:26px;font-weight:700;overflow-wrap:anywhere}
-.hpr-gruen{color:#3ecf8e}.hpr-orange{color:#f59a4a}.hpr-rot{color:#ef5b5b}
-.hp-gross{text-align:center;padding:40px 16px}.hp-gross .ic{font-size:54px}.hp-gross b{display:block;font-size:22px;margin:8px 0}
+.hp-bild{position:relative;width:100%;aspect-ratio:16/9;background:#0f1624;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-top:16px}
+.hp-bild img{width:100%;height:100%;object-fit:contain}.hp-bild .u-mut{position:absolute;color:#9aa6bd}
+.hp-live{position:absolute;top:8px;left:8px;background:rgba(15,22,36,.75);color:#f59a4a;font:500 12px system-ui;padding:3px 8px;border-radius:8px}
+.hp-soll{margin:8px 4px 0}.hp-soll b{font-weight:500}.hp-fall{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:8px}.hp-fall .pc{margin-left:auto}
+.hpr-gruen{color:var(--grn)}.hpr-orange{color:var(--org)}.hpr-rot{color:var(--red)}
+.hp-gross{text-align:center;padding:34px 16px!important}.hp-gross .ic{font-size:54px}.hp-gross b{display:block;font-size:19px;font-weight:500;margin:8px 0}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -403,10 +393,11 @@ main{padding:14px 16px 40px;max-width:1180px;margin:0 auto}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
-  <div class="hp-kopf"><h2 id="hp-h">🖥 <span data-i18n="HP computes">HP computes</span></h2><span class="mut" id="hp-note"></span>
-    <a class="btn sec" href="/sim" id="hp-back">‹ <span data-i18n="Back">Back</span></a></div>
+<main class="ui" id="hpr">
+  <a class="hp-back" href="/sim" id="hp-back">‹ <span data-i18n="Back">Back</span></a>
+  <h2 class="u-h" id="hp-h"><span class="u-ic" aria-hidden="true">🖥</span><span data-i18n="HP computes">HP computes</span></h2>
   <div id="hp-inhalt"></div>
+  <p class="u-sub" id="hp-note"></p>
 </main>
 <script>
 /*COMMON*/
@@ -420,14 +411,13 @@ Object.assign(I18N.de, {"HP computes": "HP rechnet", "Back": "Zurück"});
   document.getElementById("hp-note").textContent = H.T("Watch only – the HP computes by itself.");
   function aufbau(z) {
     root.textContent = ""; ansicht = z;
-    if (z !== "rechnet") { const g = E("div", "hp-p hp-gross"); g.append(E("div", "ic", ""), E("b", "", ""), E("div", "mut", "")); g.id = "hp-g"; root.appendChild(g); return; }
-    const grid = E("div", "hp-grid"), l = E("div", "hp-p"), r = E("div", "");
-    l.appendChild(E("h3", "", H.T("Live picture of the HP")));
-    const b = E("div", "hp-bild"); const img = E("img"); img.id = "hp-img"; img.alt = ""; const leer = E("span", "mut", H.T("No picture yet")); leer.id = "hp-leer";
+    if (z !== "rechnet") { const g = E("div", "u-bl hp-gross"); g.append(E("div", "ic", ""), E("b", "", ""), E("div", "u-mut", "")); g.id = "hp-g"; root.appendChild(g); return; }
+    const grid = E("div", "hp-grid"), l = E("div", ""), r = E("div", "");
+    const b = E("div", "hp-bild"); const img = E("img"); img.id = "hp-img"; img.alt = H.T("Live picture of the HP"); const leer = E("span", "u-mut", H.T("No picture yet")); leer.id = "hp-leer";
     const live = E("span", "hp-live", "● LIVE"); b.append(img, leer, live); l.appendChild(b);
     const so = E("div", "hp-soll"); so.id = "hp-soll"; l.appendChild(so);
-    const p1 = E("div", "hp-p"); p1.id = "hp-fort"; const p2 = E("div", "hp-p"); p2.id = "hp-bil"; p2.style.marginTop = "12px";
-    r.append(p1, p2); grid.append(l, r); root.appendChild(grid);
+    const p1 = E("div", "u-bl u-pad"); p1.id = "hp-fort"; const p2 = E("div", ""); p2.id = "hp-bil";
+    r.append(p1, p2); grid.append(r, l); if (matchMedia("(min-width:900px)").matches) grid.prepend(l); root.appendChild(grid);
   }
   function malen(j) {
     const z = j && j.erreichbar ? j.zustand : "weg";
@@ -439,20 +429,20 @@ Object.assign(I18N.de, {"HP computes": "HP rechnet", "Back": "Zurück"});
     if (j.bild && Date.now() - bt > 4500) { img.src = "/api/hp/bild.png?t=" + Date.now(); bt = Date.now(); }
     img.hidden = !j.bild; leer.hidden = !!j.bild;
     const so = document.getElementById("hp-soll"); so.textContent = "";
-    if (f.soll) { so.append(E("span", "mut", H.T("Should") + ": "), E("b", "", f.soll)); if (f.ist && f.ist.text) { const ok = (f.soll === "Person") === (f.ist.art === "person"); so.append(E("span", "mut", "   " + H.T("Is") + ": "), E("b", ok ? "hpr-gruen" : "hpr-orange", f.ist.text)); } }
+    if (f.soll) { so.append(E("span", "u-mut", H.T("Should") + ": "), E("b", "", f.soll)); if (f.ist && f.ist.text) { const ok = (f.soll === "Person") === (f.ist.art === "person"); so.append(E("span", "u-mut", "   " + H.T("Is") + ": "), E("b", ok ? "hpr-gruen" : "hpr-orange", f.ist.text)); } }
     const p1 = document.getElementById("hp-fort"); p1.textContent = "";
-    p1.appendChild(E("h3", "", [j.arbeit ? H.T(({"Erkennung messen": "Measuring detection", "KI-Trainingsbilder": "AI training pictures", "Langzeittest": "Long-run test"})[j.arbeit]) : "", f.plan ? "Plan " + f.plan : "", f.plan_text || ""].filter(Boolean).join(" · ")));
+    p1.appendChild(E("div", "u-big", [j.arbeit ? H.T(({"Erkennung messen": "Measuring detection", "KI-Trainingsbilder": "AI training pictures", "Langzeittest": "Long-run test"})[j.arbeit]) : "", f.plan ? "Plan " + f.plan : "", f.plan_text || ""].filter(Boolean).join(" · ")));
     const fa = E("div", "hp-fall");
-    if (f.fall && f.faelle) { const a = Math.max(0, Math.min(1, (f.fall - 1) / f.faelle)); fa.append(E("span", "gr", (f.fall_name || H.T("Case")) + " " + f.fall), E("span", "mut", "/ " + f.faelle), E("span", "pc", Math.round(a * 100) + " %"));
-      p1.appendChild(fa); p1.appendChild(E("div", "", f.name || "")); const bar = E("div", "hp-bar"), i = E("i"); i.style.width = Math.round(a * 100) + "%"; bar.appendChild(i); p1.appendChild(bar);
+    if (f.fall && f.faelle) { const a = Math.max(0, Math.min(1, (f.fall - 1) / f.faelle)); fa.append(E("span", "", (f.fall_name || H.T("Case")) + " " + f.fall), E("span", "u-mut", "/ " + f.faelle), E("span", "pc", Math.round(a * 100) + " %"));
+      p1.appendChild(fa); p1.appendChild(E("div", "u-mut", f.name || "")); const bar = E("div"); UI.prog(bar, a * 100, H.T("HP computes")); p1.appendChild(bar);
       let zt = f.start ? H.T("since") + " " + H.dauer(now - f.start) : "";
       if (f.start && f.fall > 2) zt += " · " + H.T("rest about") + " " + H.dauer((now - f.start) / (f.fall - 1) * (f.faelle - f.fall + 1));
-      p1.appendChild(E("div", "mut", zt));
-    } else { fa.append(E("span", "gr", "…")); p1.appendChild(fa); p1.appendChild(E("div", "", f.name || "")); }
+      const zz = E("div", "u-mut", zt); zz.style.marginTop = "6px"; p1.appendChild(zz);
+    } else { fa.append(E("span", "", "…")); p1.appendChild(fa); p1.appendChild(E("div", "", f.name || "")); }
     const p2 = document.getElementById("hp-bil"); p2.textContent = "";
     const ks = H.kacheln(j);
-    if (ks.length) { const t = E("div", "hp-tiles"); ks.forEach(([n, v, c]) => { const d = E("div", "hp-tile"); d.append(E("small", "", n), E("b", c ? "hpr-" + c : "", v)); t.appendChild(d); }); p2.appendChild(t); }
-    if (f.letzter && f.letzter.name) { p2.appendChild(E("div", "mut", H.T("Last case") + ": " + f.letzter.name)); p2.appendChild(E("div", f.letzter.ok ? "hpr-gruen" : f.letzter.ok === false ? "hpr-rot" : "", f.letzter.text || "")); }
+    if (ks.length) { const t = E("div", "u-grid"); ks.forEach(([n, v, c]) => { const d = UI.num({n: v, t: n}); if (c) d.firstChild.classList.add("hpr-" + c); t.appendChild(d); }); p2.appendChild(t); }
+    if (f.letzter && f.letzter.name) { const b = E("div", "u-bl u-pad"); b.append(E("div", "u-mut", H.T("Last case") + ": " + f.letzter.name), E("div", f.letzter.ok ? "hpr-gruen" : f.letzter.ok === false ? "hpr-rot" : "", f.letzter.text || "")); p2.appendChild(b); }
     p2.hidden = !p2.children.length;
   }
   async function lauf() {
