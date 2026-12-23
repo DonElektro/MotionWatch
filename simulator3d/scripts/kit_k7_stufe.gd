@@ -4,6 +4,7 @@ extends Node
 ## Scheitern: die Aktion startet den Ablauf, Eingaben warten solange (umschauen geht). Wer ohne die anderen weitergeht, wird
 ## nicht aufgehalten: nach WEIT m sind sie auch oben (keine Sackgasse). Springt man nachher hinunter, gibt es die Leiter wieder.
 
+const G = preload("res://scripts/kit_k7_gelaende.gd")
 const WEIT := 22.0
 
 var k7
@@ -19,7 +20,8 @@ var _m0 := Vector3.ZERO
 var _side := Vector3.RIGHT
 var _hand := {}                        # the hands of figure / Lia onto points (after kit_figur.gd)
 var _geduckt := false
-var _pitch := -9.0
+var _kam_t := 0.0
+var _kam_von := Transform3D()
 
 
 func _init(k) -> void:
@@ -82,7 +84,8 @@ func fertig_alles() -> bool:
 
 func start(id: String) -> void:
 	ablauf = id
-	_pitch = float(kit.regie.pitch)
+	_kam_t = 0.0
+	_kam_von = main.view_cam.global_transform
 	t = 0.0
 	ph = 0
 	var d: Vector2 = K["dir"]
@@ -134,9 +137,8 @@ func _maggie_oben() -> void:
 
 
 func _ende() -> void:
-	if ablauf != "" and _pitch >= -1.0:
-		kit.regie.pitch = _pitch
-	_pitch = -9.0
+	if ablauf in ["maggie_hinauf", "lia_hochziehen"]:
+		kit.regie.zur_folge(0.9)
 	ablauf = ""
 	_hand = {}
 	_geduckt = false
@@ -253,7 +255,6 @@ func tick(dt: float) -> void:
 						k7.fertig("raeuberleiter")
 		"maggie_hinauf":
 			kit.regie.yaw = rotate_toward(float(kit.regie.yaw), hinauf + 0.8, dt * 2.4)
-			kit.regie.pitch = move_toward(float(kit.regie.pitch), 0.72, dt * 0.9)   # (looking down over the edge at Lia)
 			match ph:
 				0:
 					var fd := _figur_zu(oben(0.42, 0.0), 1.6, dt)
@@ -308,7 +309,6 @@ func tick(dt: float) -> void:
 						k7.fertig("maggie_hinauf")
 		"lia_hochziehen":
 			kit.regie.yaw = rotate_toward(float(kit.regie.yaw), hinauf + 0.8, dt * 2.4)
-			kit.regie.pitch = move_toward(float(kit.regie.pitch), 0.72, dt * 0.9)   # (looking down over the edge at Lia)
 			match ph:
 				0:
 					var fd3 := _figur_zu(oben(0.4, 0.62), 1.6, dt)
@@ -373,8 +373,31 @@ func _m(seite: float) -> Vector3:
 	return kit.hund.welt() + _side * seite + Vector3(0, 0.12, 0)
 
 
-func _process(_dt: float) -> void:
+func _kamera(dt: float) -> void:
+	"""Maggie and Lia come up: seen from below beside the wall, the edge with both of them in the picture (kit_regie would stand
+	behind the figure, and the edge would hide the others)"""
+	_kam_t += dt
+	var best := Vector2.INF
+	for sd in [1.0, -1.0]:                                  # where there is dry, free ground
+		for ab in [3.8, 3.2, 2.6]:
+			var p := fuss(ab, 2.7 * float(sd))
+			if best == Vector2.INF and G.abstand(p.x, p.y) > 0.7 and k7.hoehe(p) < float(K["y0"]) + 1.0:
+				best = p
+	if best == Vector2.INF:
+		return
+	var at: Vector3 = par.W(Vector3(best.x, 0, best.y))
+	at.y = float(K["y0"]) + 2.3
+	var kz: Vector3 = K["kante"]
+	var zu := Transform3D(Basis.IDENTITY, at).looking_at(Vector3(kz.x, float(K["y1"]) - 0.25, kz.z), Vector3.UP)
+	var cam: Camera3D = main.view_cam
+	cam.fov = 58.0
+	cam.global_transform = _kam_von.interpolate_with(zu, smoothstep(0.0, 1.0, clampf(_kam_t / 1.1, 0.0, 1.0)))
+
+
+func _process(dt: float) -> void:
 	"""after kit_figur.gd: the hands on their points"""
+	if ablauf in ["maggie_hinauf", "lia_hochziehen"] and kit.running and kit.phase == "spiel":
+		_kamera(dt)
 	if not laeuft() or not kit.running or kit.phase != "spiel" or _hand.is_empty():
 		return
 	for wer in ["lia", "figur"]:

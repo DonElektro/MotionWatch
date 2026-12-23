@@ -493,8 +493,9 @@ func _lia_test() -> void:
 	await _warte(func(): return false, 60)
 	var L = k.k3.lia
 	var eng := INF
-	for i in range(60):
-		var w: Vector3 = L.a.global_position
+	var w: Vector3 = L.a.global_position                     # (straight on over the place where she stands, 4 m further)
+	w += (w - k.figur.pos()).normalized() * 4.0
+	for i in range(90):
 		c({"do": "eingabe", "ziel": [w.x, w.z], "s": 0.1})
 		await process_frame
 		_schauen()
