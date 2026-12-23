@@ -58,9 +58,10 @@ def main():
             br = pw.chromium.launch(args=["--no-proxy-server"])
 
             def seite(stil, lang, vp=(390, 844), echt=False):
-                ctx = br.new_context(viewport={"width": vp[0], "height": vp[1]}, is_mobile=True, has_touch=True, locale="de-CH")
+                ctx = br.new_context(viewport={"width": vp[0], "height": vp[1]}, is_mobile=True, has_touch=True, locale="de-CH",
+                                     http_credentials={"username": "admin", "password": dk.PASSWORT})
                 ctx.add_init_script("try{const L=localStorage;L.setItem('mw-lang','%s');L.setItem('mw-stil','%s');L.setItem('mw-theme','dark');L.setItem('mw-sheet','page')}catch(e){}" % (lang, stil))
-                ctx.request.post(base + "/api/ui", data={"set": {"mw-stil": stil, "mw-lang": lang}})      # these hold for every device
+                ctx.request.post(base + "/api/ui", data={"set": {"mw-stil": stil, "mw-lang": lang}}, headers={"Origin": base})      # these hold for every device
                 pg = ctx.new_page(); pg.fehler = []
                 pg.on("pageerror", lambda e: pg.fehler.append(str(e)[:200]))
                 if not echt:
