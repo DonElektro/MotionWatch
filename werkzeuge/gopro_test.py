@@ -521,10 +521,11 @@ def seite(mw, bilder, was):
                 if ok:
                     break
                 pg.wait_for_timeout(400)
+            pg.evaluate("() => { const c = document.querySelector('.gp-card[data-id]'); if (c) c.open = true; }")      # 5.25.0: jede GoPro = eine Zeile zum Aufklappen
             pg.wait_for_timeout(1500)
             s = pg.evaluate("""() => { const c = document.querySelector('.gp-card[data-id]'); if (!c) return null;
                 return {chip: c.querySelector('.gp-chip').textContent, qr: !!c.querySelector('.gp-qr svg'), code: (c.querySelector('.gp-code:last-of-type') || {}).textContent || '',
-                        title: document.querySelector('h2').textContent, wide: document.documentElement.scrollWidth <= window.innerWidth + 1,
+                        title: document.getElementById('gp-open').textContent, wide: document.documentElement.scrollWidth <= window.innerWidth + 1,
                         rx: document.getElementById('gp-rx').textContent, pw: !!c.querySelector('input[type=password]')}; }""")
             pruef(bool(s) and "GoPro hinzufügen" in s["title"] and s["pw"] and s["wide"], "%s %s: Seite /gopro deutsch, Passwort-Feld, passt in die Breite (%s)" % (gname, was, s and {k: s[k] for k in ("chip", "wide")}))
             if was == "streaming":

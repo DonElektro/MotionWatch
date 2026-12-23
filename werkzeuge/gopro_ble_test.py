@@ -661,6 +661,7 @@ def web(base, bilder):
             box = None
             for _w in range(40):
                 box = pg.evaluate("""() => { const b = [...document.querySelectorAll('.gp-card .gpb-box')]; if (b.length < 2) return null;
+                    document.querySelectorAll('.gp-card').forEach(x => { x.open = true; });
                     const p = b.find(x => x.querySelector('.gpb-st')), u = b.find(x => !x.querySelector('.gpb-st'));
                     if (!p || !u) return null;
                     return {st: p.querySelector('.gpb-st').textContent, btns: [...p.querySelectorAll('button')].map(x => x.textContent),
