@@ -11,12 +11,36 @@ import subprocess
 import sys
 import urllib.request
 
-SCHRITT = "suche"
+SCHRITT = "proben"
 HF = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/"
 MODELLE = {"thorsten": "thorsten/high/de_DE-thorsten-high", "emotional": "thorsten_emotional/medium/de_DE-thorsten_emotional-medium",
            "kerstin": "kerstin/low/de_DE-kerstin-low", "mls": "mls/medium/de_DE-mls-medium"}
 SUCH_SATZ = "Die Karte ist ganz. Der Weg geht hinauf zum Biwak. Los, Maggie, die Sonne wartet nicht!"
+FIGUR = "Er ist nicht abgehauen. Er hat Hilfe geholt – und Toni war schon weg."
+TONI = "Versprich mir was. Wenn einer von uns nicht weiterkann …"
+BLINKI = "Analyse: Dort oben ist ein Spalt. Zu klein für dich. Genau richtig für einen Terrier."
+
+
+def hoch(k):
+    """Tonhöhe mal k, Tempo gleich"""
+    return "aresample=22050,asetrate=%d,aresample=22050,atempo=%.4f" % (round(22050 * k), 1.0 / k)
+
+
+GERAET = "highpass=f=220,lowpass=f=6500,aecho=0.85:0.75:9|14:0.32|0.2"      # kleines Gerät: dünner, leicht metallisch
+FUNK = "highpass=f=350,lowpass=f=4200,acompressor=ratio=4"                   # wie aus einem kleinen Lautsprecher
+CHOR = "highpass=f=180,chorus=0.7:0.9:22|31:0.35|0.25:0.3|0.4:1.2|1.7"       # weich, leicht flirrend
 PROBEN = {}
+for _nr in (34, 85, 159, 32, 121, 220, 233, 224, 216, 20):
+    PROBEN["kand_figur_m_%d" % _nr] = {"modell": "mls", "nr": _nr, "tempo": 0.68, "sprich": FIGUR}
+PROBEN["kand_figur_m_thorsten"] = {"modell": "emotional", "nr": 4, "filter": hoch(1.12), "sprich": FIGUR}
+for _nr in (68, 110, 123, 179, 120, 63, 164, 201, 26, 198):
+    PROBEN["kand_figur_w_%d" % _nr] = {"modell": "mls", "nr": _nr, "tempo": 0.68, "sprich": FIGUR}
+for _nr in (49, 97, 175, 182, 112, 53, 209, 22):
+    PROBEN["kand_toni_%d" % _nr] = {"modell": "mls", "nr": _nr, "tempo": 0.7, "sprich": TONI}
+for _n, _m, _z, _f in (("a", "thorsten", None, hoch(1.34) + "," + GERAET), ("b", "kerstin", None, hoch(1.22) + "," + FUNK),
+                       ("c", "emotional", 0, hoch(1.42) + "," + CHOR), ("d", "emotional", 4, hoch(1.5) + "," + GERAET),
+                       ("e", "kerstin", None, hoch(1.3) + "," + GERAET), ("f", "thorsten", None, hoch(1.25) + "," + FUNK)):
+    PROBEN["kand_blinki_" + _n] = dict({"modell": _m, "tempo": 0.95, "filter": _f, "sprich": BLINKI}, **({"nr": _z} if _z is not None else {}))
 
 
 def modell(nm, tmp):
