@@ -17,17 +17,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import liste  # noqa: E402
 import proben_figuren as pf  # noqa: E402
 
-TEIL = ["figur_w", "figur_m"]          # welche Stimmen dieser Lauf spricht (ein Lauf hat 40 Min.)
-NUR = """0dbbe5446913 10bde7a9ce0b 185669309d43 1d5d2143163e 20389fccb154 2c205f55f2b0 350cbfa8283b 380a96ebbbfe 4c6f69e69cab 6284dcec93fe 7741d1dd1276 774402bf11c3 7ceffb1e01cc 7ee49d25fa44 86089e68cc10 89613ce3561b 8b6d1851781f 8b7ca1f3ef18 8d081af1fccd 8d8b73051a8e 8ef6c78c2ce6 8f569bf02025 943ac3782a8e 970ee62a9928 aeb6d0d4f9c4 aec46aa6c5bb b03e9a471e98 c06ff186cdc7 cf08efdaff4b d8f5328f232b e29a13a1c7ab e69e2bbd1c04 edc3153f3cc8 ef4c689efbe4 f24fe7c394d5""".split()   # dazu diese Schlüssel nochmals (Nachlauf)
+TEIL = []          # welche Stimmen dieser Lauf spricht (ein Lauf hat 40 Min.)
+NUR = """736769a5d989 b2349fdb54c6 d0a0e26d4488 d8984801ecb4 185669309d43 9edf60563f28 74e8e5e0891f 26f8d789ed95 f3d0074400f7 e51aa8f97b96 10bde7a9ce0b e877320f11a6 1a41078b1bbe 83189258f28f dd0dd390b08b 16b71c490eab 3dce061ee715 cb83e5b3327e 73745237f7a8 4249180e8d94 e69e2bbd1c04 edc3153f3cc8 7d79b45f9613 1d5d2143163e 2c205f55f2b0 8d8b73051a8e aeb6d0d4f9c4 d8f5328f232b 8d081af1fccd c06ff186cdc7 8b6d1851781f ef4c689efbe4 7ceffb1e01cc 7d44daa286c2 544c386af704 71a2bb587a73 1844c8e1912f 20872c4742a6 ed1455cdd21c ff6484db5350 1d8c694b15fa 37f9a5dca4d0 4127c6d254be 2f1b48374fe5 cecaf870ecfa 8b7ca1f3ef18 1ddb40438c31 7ee49d25fa44 9cab1e28d750 79861ed3c410 b03e9a471e98 943ac3782a8e 9c8f76a8a765 2a77488d710a 350cbfa8283b 89613ce3561b e29a13a1c7ab 57c01222bae7 8f569bf02025 ca498bf05588 ede2d18832db 2b75fa05c848 7f9bc6e46ece 3828675f6b15 86089e68cc10""".split()   # dazu diese Schlüssel nochmals (Nachlauf)
 GUT = 0.93
-NOCHMAL = 4
+NOCHMAL = 9
 BIS_S = 30 * 60
 # Auswahl des Besitzers: Frau C, Mann B, Toni A, Blinki A; Lia wie bisher
 WIE = {"figur_w": ("thorsten", None, 0.97, pf.koerper(1.14, 1.55)), "figur_m": ("thorsten", None, 0.95, pf.koerper(1.13, 1.35)),
        "toni": ("emotional", 4, 1.05, pf.koerper(0.93, 1.12)), "blinki": ("emotional", 4, 1.0, pf.hoch(1.4) + "," + pf.FUNK),
        "lia": ("kerstin", None, 1.0, "")}
-# Stille am Anfang und Schluss weg (0,08 s bleiben), dann auf den Pegel der bisherigen Stimmen
-STILLE = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.04,areverse," \
+# Stille am Anfang und Schluss weg (rund 0,1 s bleibt), dann auf den Pegel der bisherigen Stimmen
+STILLE = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.1,areverse," \
          "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.08,areverse"
 EINER = "null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn".split()
 ZEHNER = "- - zwanzig dreissig vierzig fünfzig sechzig siebzig achtzig neunzig".split()
@@ -45,7 +45,7 @@ def zahl(m):
 def norm(s):
     s = re.sub(r"\d+", zahl, (s or "").lower().replace("%", " prozent").replace("+", " plus "))
     for a, b in (("ß", "ss"), ("tony", "toni"), ("maggi ", "maggie "), ("meggie", "maggie"), ("lea", "lia"), ("lya", "lia"), ("muhv ai", "moveeye"),
-                 ("move eye", "moveeye"), ("kulwahr", "couloir"), ("tihm", "team"), ("ehfeu", "efeu"), (" ge ", " g "), (" te", " t")):
+                 ("move eye", "moveeye"), ("kulwahr", "couloir"), ("tihm", "team"), ("ehfoi", "efeu"), (" ge ", " g "), (" te", " t")):
         s = s.replace(a, b)
     return re.sub(r"[^a-zäöü]", "", s)
 
@@ -81,7 +81,7 @@ def sprechen(out, tmp):
                 if nr is not None:
                     e["speaker_id"] = nr
                 z.append(e)
-            pf.sprechen(modell, z, tmp, tempo * (1.0 + 0.04 * min(runde, 3)), 0.3)
+            pf.sprechen(modell, z, tmp, tempo * (1.0 + 0.05 * (runde % 5)), 0.3)
             for a in (a for a in offen if a["stimme"] == st):
                 pf.ffmpeg(os.path.join(tmp, a["key"] + ".wav"), os.path.join(tmp, "%s_%d.ogg" % (a["key"], runde)),
                           ",".join(x for x in (filt, STILLE, pf.LAUT) if x), pf.OGG)

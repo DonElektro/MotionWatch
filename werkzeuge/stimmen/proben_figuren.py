@@ -86,9 +86,9 @@ def hoerer(faeden=4):
         m = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=faeden)
         import numpy as np
 
-        def hoer(p):                                           # ffmpeg liest (PyAV des Pakets passt nicht immer dazu)
-            b = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
-            return " ".join(s.text.strip() for s in m.transcribe(np.frombuffer(b, np.float32), language="de", beam_size=1, temperature=0.0, condition_on_previous_text=False)[0])
+        def hoer(p):                                           # ffmpeg liest (PyAV des Pakets passt nicht immer dazu); Stille davor, sonst fehlt das erste Wort
+            b = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-af", "adelay=600,apad=pad_dur=0.8", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+            return " ".join(s.text.strip() for s in m.transcribe(np.frombuffer(b, np.float32), language="de", beam_size=5, temperature=0.0, condition_on_previous_text=False)[0])
         return hoer
     except Exception as e:  # noqa: BLE001
         print("Rückerkennung fehlt:", e, flush=True)

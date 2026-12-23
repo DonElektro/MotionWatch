@@ -44,8 +44,10 @@ SPRICH = {
     "Aktion = warten. Die Zeit läuft schneller.": "Aktion zum Warten. Die Zeit läuft schneller.",
     "Vor jedem Sprung kurz stehen bleiben. Dann Leertaste (Handy: Springen).": "Vor jedem Sprung kurz stehen bleiben. Dann springen.",
     "Brrr! Da ist der Vorhang dick. Klatschnass – zurück.": "Da ist der Vorhang dick. Klatschnass, zurück.",
+    "Halt durch … halt durch!": "Halte durch! Halte durch!",
+    "Toni … T wie Toni.": "Toni. Te, wie Toni.",
     "Eins …": "Eins!", "Zwei …": "Zwei!", "Drei …": "Drei!",
-    "Eingehängt! Ich sichere.": "Ein-gehängt! Ich sichere.",
+    "Eingehängt! Ich sichere.": "Eingehängt! Ich sichere.",
     # mit wechselndem Inhalt ({…} bleibt hier stehen): ohne den wechselnden Teil
     "Kompass: Kurs {kurs}°. Halte die gelbe Marke in der Mitte – das Couloir hinauf.": "Halte die gelbe Marke in der Mitte. Das Couloir hinauf.",
     "Neben Lia, mit Blick nach Osten. Hinsetzen: {sitz_taste}.": "Neben Lia, mit Blick nach Osten. Hinsetzen: Aktion.",
@@ -56,7 +58,7 @@ SPRICH = {
 for _nr, _z, _a, _b in (("I", "G", "eine Eins", "ein Ge"), ("II", "+", "eine Zwei", "ein Plus"), ("III", "T", "eine Drei", "ein Te")):
     SPRICH["Unter dem Moos: «%s» – und daneben «%s»." % (_nr, _z)] = "Unter dem Moos: %s, und daneben %s." % (_a, _b)
 # Wörter, die Piper sonst falsch liest
-WORT = [(r"\bMoveEye\b", "Muhv Ai"), (r"\bIR-Licht\b", "Infrarotlicht"), (r"\bCouloir\b", "Kulwahr"), (r"\bTeam\b", "Tihm"), (r"\bEfeu\b", "Ehfeu"), (r"Arvennüsschen", "Arven-Nüsschen"), (r"Riedspitz", "Ried-Spitz"),
+WORT = [(r"\bMoveEye\b", "Muhv Ai"), (r"\bIR-Licht\b", "Infrarotlicht"), (r"\bCouloir\b", "Kulwahr"), (r"\bTeam\b", "Tihm"), (r"\bEfeu\b", "Ehfoi"), (r"Arvennüsschen", "Arven-Nüsschen"), (r"Riedspitz", "Ried-Spitz"),
         # «ss» nach langem Vokal: das deutsche Modell braucht «ß» (sonst «Füsse» wie «Küsse»)
         (r"\b(Fu|fu|Fü|fü|Grö|grö|Gro|gro)ss(?!piel)", r"\1ß"), (r"([Dd]rau|[Aa]u|bei|[Gg]ei|flie|Flo)ss(?=en|t|\b)", r"\1ß"), (r"([Ww]ei)ss", r"\1ß"),
         (r"\bMassstab", "Maßstab"),
