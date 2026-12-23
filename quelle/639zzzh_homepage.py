@@ -1378,6 +1378,7 @@ HP_GV_KAPITEL = (                                            # 4.21.0: «kapitel
     (4, "3.78.0"),
     (5, "3.85.0"),                                          # 4.29.0: Kapitel 5 «Das Versprechen» + Finale = Sim 3.85.0 (sim-k5)
     (6, "3.87.0"),                                          # 4.31.0: Kapitel 6 «Das versteckte Tal» = Sim 3.87.0 (sim-k6-spiel)
+    (7, "3.127.0"),                                         # 5.25.0: Kapitel 7 «Das Tal der drei Steine» = Sim 3.127.0 (real-sim-3127)
 )
 HP_ROBOTER_SIM = "3.80.0"                                   # the first Sim whose browser version knows ?roboter=1 (Roboter-Labor)
 HP_GV_TX = {                                                 # the chips of the game tile: (de, en, fr, it, rm)
@@ -1909,7 +1910,8 @@ def homepage_selftest():
     assert SIM3D_ROBOTER["stem"] == "roboter-web" and SIM3D_ANHANG["roboter"] == ("simulator3d/anhang/roboter-web.zip", "roboter-web.zip")
     assert hp_gv_kapitel("3.77.0") == [] and hp_gv_kapitel("3.78.0") == [1, 2, 3, 4] and hp_gv_kapitel("3.84.0") == [1, 2, 3, 4] \
         and hp_gv_kapitel("3.85.0") == [1, 2, 3, 4, 5] and hp_gv_kapitel("3.86.0") == [1, 2, 3, 4, 5] \
-        and hp_gv_kapitel("3.87.0") == [n for n, _v in HP_GV_KAPITEL] == [1, 2, 3, 4, 5, 6] and hp_gv_kapitel("") == []
+        and hp_gv_kapitel("3.87.0") == hp_gv_kapitel("3.126.0") == [1, 2, 3, 4, 5, 6] \
+        and hp_gv_kapitel("3.127.0") == [n for n, _v in HP_GV_KAPITEL] == [1, 2, 3, 4, 5, 6, 7] and hp_gv_kapitel("") == []
     assert all(len(v) == 5 and all(v) for v in HP_GV_TX.values()), "chips: 5 languages"
     assert all(HP_SYM.get(x[1]) for x in HP_LINKS) and ix.count('<svg class="sym"') == 7 and ix5.count('<svg class="sym"') == 6 \
         and not any(ord(c) > 0x2000 for v in HP_SYM.values() for c in v), "28.11.2026: every tile has its symbol (SVG sketch, no emoji)"

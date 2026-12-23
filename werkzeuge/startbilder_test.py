@@ -225,7 +225,7 @@ def lauf(datei):
     ok(links_ok(idx), "4.19.1 B: alle Links (MoveEye · Karte des Grossvaters · Spielecke · Funkgerät · Simulator · Besucherseite, 5 Sprachen) und das bewegte Auge")
     ok("kapitel=" not in idx and 'data-t="gv.all"' in idx, "ohne veröffentlichten Browser-Simulator: nur «▶ Ganzes Spiel»")
     m_ = ns["sb_meta"]()
-    for ver, want in (("3.77.0", []), ("3.78.0", [1, 2, 3, 4])):
+    for ver, want in (("3.77.0", []), ("3.78.0", [1, 2, 3, 4]), ("3.126.0", [1, 2, 3, 4, 5, 6]), ("3.127.0", [1, 2, 3, 4, 5, 6, 7])):
         hk = ns["sb_page_html"]("A", lambda s_, k_: "x.webp", m_, ns["hp_gv_kapitel"](ver))
         got = [int(x) for x in re.findall(r'href="Sim/\?grossvater=1&amp;kapitel=(\d+)"', hk)]
         ok(got == want and (not want or hk.count('class="chip"') == len(want)), "A mit Sim %s: Kapitel-Knöpfe %s" % (ver, got))
@@ -252,6 +252,9 @@ def lauf(datei):
         hk = ns["sb_page_html"](v_, lambda s_, k_: "x.webp", m_, [1, 2, 3, 4])
         ok('href="Grossvater/" data-t="gv.all"' in hk and 'href="Grossvater/?kapitel=4"' in hk and "grossvater=1" not in hk,
            "%s: Spiel-Kachel → Grossvater/ (eigene Seite)" % v_)
+    ns["SIM3D_GROSSVATER"].update(version="3.127.0")          # 23.12.2026: Kapitel 7 – die Seiten für den Klick im Browser (kapitel_klick)
+    KLICK.update({v_: ns["sb_page_html"](v_, lambda s_, k_: "x.webp", m_) for v_ in ("A", "B")}, schlicht=ns["hp_index_html"]())
+    ok(all(h_.count('href="Grossvater/?kapitel=7"') == 1 and "kapitel=8" not in h_ for h_ in KLICK.values()), "Sim 3.127.0: Knopf «Kapitel 7» auf A, B und der schlichten Seite")
     ns["SIM3D_GROSSVATER"].clear(); ns["SIM3D_GROSSVATER"].update(sg)
     ok("Grossvater/" not in ns["hp_fixed_items"]()[0]["get"]().read().decode(), "ohne grossvater-web.zip: Kachel wie bisher (Sim/?grossvater=1)")
     ns["SIM3D_WEB"].clear(); ns["SIM3D_WEB"].update(sv)
@@ -316,6 +319,30 @@ SYM_JS = ("async () => { const s = document.querySelector('h1 .mweye svg'); if (
           "return [an, getComputedStyle(q('.mws-p')).fill, q('.mws-p').getBoundingClientRect().width, Math.round(x0 * 10), Math.round(x() * 10)]; }")
 
 
+KLICK = {}                                                 # Name -> Startseite mit den Kapiteln 1–7
+
+
+def kapitel_klick(br):
+    """der Knopf «Kapitel 7» wirklich angetippt: auf jeder Startseite, am Handy und am PC"""
+    for name, html in KLICK.items():
+        for ger, kw in (("Handy", dict(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)), ("PC", dict(viewport={"width": 1280, "height": 900}))):
+            ctx = br.new_context(locale="de-CH", **kw)
+            ctx.route("**/*", lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=html if r.request.url.split("?")[0].endswith("/moveeye/") else
+                                                  "<title>Ziel</title>") if r.request.resource_type == "document" else r.abort())
+            pg = ctx.new_page(); pg.goto("http://homepage.test/moveeye/", wait_until="load"); pg.wait_for_timeout(300)
+            k = pg.locator('.t-g a.chip[href="Grossvater/?kapitel=7"]')
+            sicht = k.count() == 1 and k.is_visible() and "".join(k.text_content().split()) == "Kapitel7" or k.text_content()
+            breit = pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+            (k.tap if ger == "Handy" else k.click)(timeout=8000)
+            try:
+                pg.wait_for_url("**/Grossvater/?kapitel=7", timeout=8000)
+            except Exception:
+                pass
+            ok(sicht is True and breit and pg.url == "http://homepage.test/moveeye/Grossvater/?kapitel=7", "%s, %s: «Kapitel 7» angetippt -> %s (Beschriftung %s, nichts ragt hinaus %s)" % (name, ger, pg.url, sicht, breit))
+            ctx.close()
+    ok(len(KLICK) == 3, "«Kapitel 7»: drei Startseiten geprüft")
+
+
 def browser(datei, bilder, fotos):
     """the real MoveEye (--headless --demo) and Chromium at 390 px"""
     from playwright.sync_api import sync_playwright
@@ -371,6 +398,7 @@ def browser(datei, bilder, fotos):
             os.makedirs(bilder, exist_ok=True)
         with sync_playwright() as pw:
             br = pw.chromium.launch(args=["--no-proxy-server"])
+            kapitel_klick(br)
             ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme="dark",
                                  http_credentials={"username": "admin", "password": ADMIN_PW}, locale="de-CH")
             pg = ctx.new_page(); errs = []

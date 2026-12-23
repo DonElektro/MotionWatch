@@ -125,13 +125,21 @@ def browser_test(pfad, bilder=None):
         if k != 10:
             fehler.append("%s: %d Reiter statt 10" % (name, k))
         ids = pg.evaluate("[...document.querySelectorAll('.pane')].map(p => p.id)")
+        if mobile and tabs.first.is_visible():
+            fehler.append(name + ": Übersicht am Handy: nur die Kacheln, ohne Reiter darüber (5.25.0)")
+        for i in range(pg.locator("#p-uebersicht .u-grid .u-tile").count()):          # 5.25.0: every tile leads to a tab, there the tabs show
+            pg.locator("#p-uebersicht .u-grid .u-tile").nth(i).click()
+            if pg.locator("#p-uebersicht").is_visible() or not tabs.first.is_visible():
+                fehler.append("%s: Kachel %d öffnet nichts oder die Reiter fehlen" % (name, i + 1))
+            tabs.first.click()
+        tippe = lambda b: b.click() if b.is_visible() else b.evaluate("e => e.click()")
         for i in range(k):
-            pg.locator("#g-tabs button").nth(i).click()
+            tippe(pg.locator("#g-tabs button").nth(i))
             on = pg.evaluate("[...document.querySelectorAll('.pane.on')].map(p => p.id)")
             if len(on) != 1 or on[0] != ids[i] or not pg.locator("#" + on[0]).is_visible():
                 fehler.append("%s: Reiter %d zeigt %s" % (name, i + 1, on))
         # Einzelteil, Druckplatten, Explosion, Montage-Schritt, Mein Bau (localStorage), Variante
-        pg.locator("#g-tabs button").nth(0).click()
+        tippe(pg.locator("#g-tabs button").nth(0))
         info = pg.evaluate("""() => { const id = Object.keys(TEIL).find(i => TEIL[i].datei); gSolo(id); const a = document.querySelector('#v3d-info a');
             const r = {solo: BV.mode, link: a ? a.href : ''}; gPlates(0); r.plate = BV.mode; r.plateLinks = [...document.querySelectorAll('#v3d-info a')].map(x => x.href);
             gWhole(); BV.explode = 1; bv('paint'); gStep(3); gStep(0);
