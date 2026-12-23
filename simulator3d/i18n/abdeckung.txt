@@ -6,7 +6,7 @@ Unsicher markiert: 1116
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
 Nicht mehr im Code (noch in texte.json): 549
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 38363, schlüssel 30383, keine Wörter 19821, index 13760, technisch 5091, doc 3759, einheit 419, log 250, html 218, englisch 156, stringname 148, pfad 133, klasse 58, shader 9
+Übersprungen (Grund: Anzahl): kennung 38363, schlüssel 30383, keine Wörter 19821, index 13760, technisch 5091, doc 3760, einheit 419, log 250, html 218, englisch 156, stringname 148, pfad 133, klasse 58, shader 9
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7

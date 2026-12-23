@@ -526,7 +526,7 @@ func maggie_boden(von: Vector2, nach: Vector2, _y := 0.0):
 
 
 func bellen(w: Vector3, n := 2) -> void:
-	"""a bark at a world point (maggie_hund.bellen puts it at valley height 0: 680 m under this valley, too far to hear)"""
+	"""a bark at a world point, a bit louder: she is under the rock, not to be seen (maggie_hund.bellen barks from Maggie herself)"""
 	if kit.hund == null:
 		return
 	var notes := []

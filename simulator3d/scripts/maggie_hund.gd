@@ -659,7 +659,7 @@ func _q_tick(r: Dictionary, dt: float) -> bool:
 		"face":
 			ok = turn_to(a, (s_["p"] as Vector3) - ppos(a), dt, 6.0) or tt > 1.0
 		"bark":
-			bellen(ppos(a), int(s_.get("n", 2)))
+			bellen(ppos(a), int(s_.get("n", 2)), a)
 			ok = true
 	if ok:
 		q.pop_front()
@@ -674,8 +674,16 @@ func _aktion(schritte: Array) -> void:
 
 
 # ---- Töne -------------------------------------------------------------------------------------------------------------
-func bellen(p: Vector3, n := 2) -> void:
-	# Kleiner Terrier: Bellen mit Grundton um 500–700 Hz, je ≈ 0,15 s
+const SCHNAUZE_H := 0.25              # m über den Pfoten: von dort bellt sie
+
+
+func bellen(p: Vector3, n := 2, wer = null) -> void:
+	"""Kleiner Terrier: Bellen mit Grundton um 500–700 Hz, je ≈ 0,15 s. Der Ton kommt von der Figur selbst (wer, sonst Maggie),
+	auf ihrer wirklichen Höhe (3.127.0: ppos() hat Höhe 0 – in hohen Tälern lag der Ton Hunderte Meter unter dem Boden);
+	p (Tal-Koordinaten) gilt nur, wenn es keine Figur gibt"""
+	var a = wer if wer != null else hund
+	if a != null and is_instance_valid(a) and (a as Node3D).is_inside_tree():
+		p = VL((a as Node3D).global_position) + Vector3(0, SCHNAUZE_H, 0)
 	var notes := []
 	for i in range(n):
 		notes.append([i * 0.28, 0.16, 720.0, 520.0, 1.0])
