@@ -72,7 +72,7 @@ WOERTLICH = r"""() => {
 }"""
 
 # Stichproben der neu übersetzten Texte: (Seite, englischer Schlüssel)
-PROBEN = [("/tools", "bt-note"), ("/tools", "Scan (10 s)"), ("/tools", "usb-note"), ("/tools", "Game collection"), ("/tools", "Network and internet"),
+PROBEN = [("/tools", "bt-note"), ("/tools", "Scan (10 s)"), ("/tools", "usb-note"), ("/party", "Game collection"), ("/tools", "Network and internet"),
           ("/settings", "Trusted devices")]
 
 

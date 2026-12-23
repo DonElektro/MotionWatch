@@ -233,7 +233,8 @@ def teil_browser(datei, port, bilder):
             pk = pg.inner_text("#tz-pack").strip() if pg.locator("#tz-pack").count() else ""
             pruef(h2.startswith(R) and pk.startswith(P), "/tausch: Titel 🎒 (%r), Kachel Packlisten 📋 (%r)" % (h2[:30], pk[:30]))
             pg.goto(base + "/tausch/packlisten", wait_until="domcontentloaded"); pg.wait_for_selector(".pl-h h2", timeout=20000)
-            pruef(pg.inner_text(".pl-h h2").strip().startswith(P), "Seite Packlisten: Titel 📋 (%r)" % pg.inner_text(".pl-h h2")[:30])
+            pt = pg.locator(".pl-h", has=pg.locator("h2")).first.inner_text().strip()          # 5.25.0: das Symbol steht auf einem Quadrat vor dem Titel
+            pruef(pt.startswith(P) and "Packlisten" in pt, "Seite Packlisten: Titel 📋 (%r)" % pt[:30])
             hp = req("/help")[1]
             hp = hp if isinstance(hp, str) else ""
             pruef(('id="tausch" data-icon="%s"' % R) in hp and ('id="packlisten" data-icon="%s"' % P) in hp and ("→ %s Digitaler Rucksack → %s Packlisten" % (R, P)) in hp

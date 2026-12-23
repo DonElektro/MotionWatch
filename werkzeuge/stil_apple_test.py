@@ -134,7 +134,8 @@ def main():
               and "--line:#38383a" in s, "gruppierter Block: Trennlinie 0,5 px var(--line) = #38383a (Regel)")
         for u in ("/more", "/protect", "/recordings"):
             pruef('id="st-css"' in holen(base, u), "Hauptseite %s folgt dem Stil" % u)
-        for u in ("/info/", "/karte"):
+        pruef('id="st-css"' in holen(base, "/karte") and 'id="ui-css"' in holen(base, "/karte"), "Unterseite /karte folgt dem Stil (5.25.0, Freigabe 23.12.2026)")
+        for u in ("/info/",):
             try:
                 h = holen(base, u)
             except Exception:
