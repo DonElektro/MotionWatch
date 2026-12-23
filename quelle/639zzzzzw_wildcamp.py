@@ -903,6 +903,17 @@ WC_JS = r"""
       map.addLayer({id: "wc-hl-c", type: "line", source: "wc-hl", layout: {"line-cap": "round", "line-join": "round"}, paint: {"line-color": "#fff", "line-width": 9, "line-opacity": 0.9}});
       map.addLayer({id: "wc-hl-l", type: "line", source: "wc-hl", layout: {"line-cap": "round", "line-join": "round"}, paint: {"line-color": "#D55E00", "line-width": 5}}); }
   }
+  // the view «Höhe» (639zzzzzzh): the colours belong to the heights, so every zone is grey with a dashed outline; the rules on tap stay
+  function farben() {
+    if (!map) return; const g = !!(window.KQ && KQ.hoeheArt && KQ.pref() === "hoehe"), hell = document.body.classList.contains("light"), gl = hell ? "#55555c" : "#e1e1e6";
+    const weit = (a, b) => ["interpolate", ["linear"], ["zoom"], 8, a, 11, b];
+    kats().forEach(([k, n, c, dash]) => { const F = "wc-" + k + "-f", L1 = "wc-" + k + "-l", L0 = "wc-" + k + "-lo"; if (!map.getLayer(F)) return;
+      map.setPaintProperty(F, "fill-color", g ? (hell ? "#6e6e73" : "#d2d2d7") : c); map.setPaintProperty(F, "fill-opacity", g ? 0.1 : ["case", ["==", ["get", "a"], 1], 0.34, 0.07]);
+      map.setPaintProperty(L1, "line-color", g ? gl : c); map.setPaintProperty(L1, "line-dasharray", g ? [3, 2] : (dash || undefined));
+      map.setPaintProperty(L1, "line-width", g ? weit(0.5, 2) : (k === "wrz" ? 2.4 : 1.8)); map.setPaintProperty(L1, "line-opacity", g ? weit(0.45, 0.9) : 1);
+      map.setPaintProperty(L0, "line-color", g ? gl : c); map.setPaintProperty(L0, "line-width", g ? weit(0.3, 1.2) : 1.2); map.setPaintProperty(L0, "line-opacity", g ? weit(0.3, 0.6) : 0.6); });
+  }
+  document.addEventListener("kq-ansicht", () => { try { farben(); } catch (e) {} });
   function vis() {
     if (!map) return;
     kats().forEach(([k]) => { const v = ON && !OFF[k] ? "visible" : "none";
@@ -1030,7 +1041,7 @@ WC_JS = r"""
   // ---- start: wait for the map of the page (Swiss map of 639zzq or Bergtal of 639zzzzzt) ----
   function attach(m) {
     map = m; WC.map = m;
-    const go = () => { try { addLayers(); vis(); } catch (e) {} };
+    const go = () => { try { addLayers(); farben(); vis(); } catch (e) {} };
     if (m.isStyleLoaded()) go(); else m.once("load", go);
     m.on("styledata", () => { if (!m.getLayer("wc-" + kats()[0][0] + "-f") && m.isStyleLoaded()) go(); });
     m.on("click", tap);

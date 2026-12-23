@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karte: Ansicht Höhe (freigegebene Skizze 23.12.2026, 10:21)</title>
+<style>
+body{margin:0;background:#3a3a3c;display:flex;justify-content:center}
+.ap{width:100%;max-width:390px;box-sizing:border-box;background:#000;color:#fff;padding:14px 12px 16px;font:16px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:-.01em;color-scheme:dark}
+.ap button{all:unset;box-sizing:border-box;cursor:pointer}.ap button:focus-visible{outline:2px solid #409cff;outline-offset:-2px}
+.ic{width:30px;height:30px;flex:none;border-radius:7px;background:#2c2c2e;display:flex;align-items:center;justify-content:center;font-size:17px}
+.sg{display:flex;background:rgba(118,118,128,.24);border-radius:10px;padding:3px}
+.ap .sg button{flex:1;text-align:center;line-height:40px;border-radius:8px;font-size:14px}.ap .sg .on{background:#0a84ff;font-weight:500}
+.kb{position:relative;border-radius:14px;overflow:hidden;margin-top:12px}.kb canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.ap .rn{position:absolute;width:46px;height:46px;border-radius:12px;background:rgba(28,28,30,.94);display:flex;align-items:center;justify-content:center;font-size:22px}
+.eb{position:absolute;left:10px;top:64px;width:250px;max-width:calc(100% - 78px);box-sizing:border-box;background:rgba(28,28,30,.97);border-radius:14px;padding:12px}
+.eb .u{font-size:13px;color:#8e8e93;margin:12px 4px 6px}.eb .u:first-child{margin-top:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ap .kw{border-radius:10px;overflow:hidden;background:#2c2c2e;font-size:14px;text-align:center;border:2px solid transparent}.ap .kw.on{border-color:#0a84ff}.kw i{display:block;height:36px}.kw b{display:block;font-weight:500;padding:6px 0}
+.hb{position:absolute;left:66px;top:10px;height:46px;display:flex;align-items:center;background:rgba(28,28,30,.94);border-radius:12px;padding:0 13px;font-weight:500}
+.lg{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(28,28,30,.94);border-radius:12px;padding:10px 12px 8px}.sk{height:12px;border-radius:6px}.sl{display:flex;justify-content:space-between;font-size:13px;color:#d1d1d6;margin-top:4px}
+.bl{background:#1c1c1e;border-radius:12px;overflow:hidden;margin-top:14px}.ap .rw{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 12px}.rw+.rw{border-top:.5px solid #38383a}.vl{margin-left:auto;color:#8e8e93}
+</style></head><body>
+<div class="ap"><div style="display:flex;align-items:center;gap:12px;font-weight:500;font-size:19px;margin-bottom:12px"><span class="ic">🗺</span>Karte<span style="margin-left:auto;width:44px;height:44px;border-radius:12px;background:#1c1c1e;color:#8e8e93;display:flex;align-items:center;justify-content:center;font-size:20px">×</span></div>
+<div class="sg" id="sb"><button data-b="0" class="on">Schweiz</button><button data-b="1">Bergtal</button></div>
+<div style="background:#1c1c1e;border-radius:12px;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;margin-top:12px;color:#8e8e93">🔍 Ort suchen</div>
+<div class="kb"><canvas id="c" width="700" height="900" role="img" aria-label="Kartenskizze mit Bergen, See und Schutzgebieten"></canvas>
+<button class="rn" id="eo" style="left:10px;top:10px" aria-label="Ebenen">◈</button><div class="hb" id="hb" aria-live="polite">Tippe auf die Karte</div>
+<span class="rn" style="right:10px;top:10px">＋</span><span class="rn" style="right:10px;top:60px">－</span><span class="rn" style="right:10px;top:116px">⛶</span><span class="rn" style="right:10px;top:172px">🧭</span>
+<div class="eb" id="eb"><div class="u">Karte</div><div class="g2" id="kw"></div><div id="hw"><div class="u">Höhe zeigen als</div><div class="sg" id="lf"><button data-v="1">Linien</button><button data-v="2">Fläche</button></div></div><div class="u">Ansicht</div><div class="sg" id="dd"><button class="on">2D</button><button>3D</button></div></div>
+<div class="lg" id="lg"><div class="sk" id="sk"></div><div class="sl" id="sl"></div></div></div>
+<div class="bl"><button class="rw"><span class="ic">📌</span>Setzen: Zelt, Velo, Feuer<span class="vl">›</span></button><button class="rw"><span class="ic">🥾</span>Touren<span class="vl">›</span></button></div></div>
+<script>
+const e=s=>document.getElementById(s),W=700,H=900,g=e("c").getContext("2d");let v=1,k=2,b=0,auf=true;
+// Farben der Höhen und ihre Stützwerte: [Schweiz], [Bergtal]
+const C=[[52,199,89],[166,214,68],[255,214,10],[255,149,0],[255,69,58],[214,72,170],[175,130,255]],R=[[400,800,1200,1600,2000,2500,3000],[1500,1700,1900,2150,2400,2700,3000]];
+const fb=h=>{const r=R[b];if(h<=r[0])return C[0];for(let i=1;i<7;i++)if(h<=r[i]){const t=(h-r[i-1])/(r[i]-r[i-1]);return C[i-1].map((q,j)=>q+(C[i][j]-q)*t)}return C[6]};
+const P=[[[200,330,1750,150,120],[350,420,700,130,100],[560,760,1500,150,110],[90,560,500,120,140],[620,170,420,160,120]],[[520,300,1350,170,150],[150,640,1200,150,140],[420,600,350,150,120],[120,200,700,140,120]]],BASE=[330,1500];let F;
+function feld(){F=new Float32Array((W+1)*(H+1));for(let y=0;y<=H;y++)for(let x=0;x<=W;x++){let h=BASE[b];for(const p of P[b]){const dx=(x-p[0])/p[3],dy=(y-p[1])/p[4];h+=p[2]*Math.exp(-(dx*dx+dy*dy)/1.7)}F[y*(W+1)+x]=h+38*Math.sin(x/37+y/61)+30*Math.sin(y/29-x/83)+14*Math.sin(x/15+y/19)}}
+const see=(x,y)=>b===0&&F[y*(W+1)+x]<420&&y>520&&y<760&&x>210;
+function zone(x,y,r,t){g.beginPath();for(let i=0;i<=26;i++){const a=i/26*6.283,q=r*(1+.2*Math.sin(3*a+x)+.12*Math.cos(5*a));g[i?"lineTo":"moveTo"](x+q*1.3*Math.cos(a),y+q*Math.sin(a))}g.closePath();if(k===2){g.fillStyle="rgba(210,210,215,.10)";g.fill();g.strokeStyle="rgba(225,225,230,.85)";g.lineWidth=4;g.setLineDash([12,8]);g.stroke();g.setLineDash([])}else{g.fillStyle=t?"rgba(48,176,120,.4)":"rgba(230,110,20,.45)";g.fill();g.strokeStyle=t?"#30b078":"#e66e14";g.lineWidth=4;g.stroke()}}
+function karte(){const im=g.createImageData(W,H),d=im.data,hoehe=k===2;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*(W+1)+x,h=F[i],r=F[i+1],u=F[i+W+1],s=Math.max(-26,Math.min(26,(h-r+h-u)*1.5));let c=k===3?[196+s,200+s,186+s]:[36+s,42+s,44+s];
+if(see(x,y))c=k===3?[150,195,225]:[30,62,92];else{if(hoehe&&v===2){const f=fb(h);c=c.map((q,j)=>q*.42+f[j]*.5+s*.5)}
+if(k){const n=x<W-1?F[i+2]:r,n2=y<H-1?F[i+2*(W+1)]:u,a0=Math.floor(h/100),z=Math.max(a0,Math.floor(r/100),Math.floor(u/100)),zz=Math.max(a0,Math.floor(n/100),Math.floor(n2/100));let on=0,q0=z;if(z!==a0||Math.floor(r/100)!==a0||Math.floor(u/100)!==a0)on=z%5===0?1:.72;else if(zz!==a0&&zz%5===0){on=.85;q0=zz}
+if(on){const f=!hoehe?(k===3?[150,95,50]:[150,118,82]):v===1?fb(q0*100):[20,22,24],a=hoehe&&v===2?on*.45:on;c=c.map((q,j)=>q*(1-a)+f[j]*a)}}}
+const o=(y*W+x)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}g.putImageData(im,0,0);
+if(b===0){zone(330,250,58,0);zone(470,560,40,1)}else zone(300,420,60,0);
+g.font="500 24px sans-serif";g.textAlign="center";g.lineWidth=5;g.strokeStyle="rgba(0,0,0,.75)";g.fillStyle="#fff";(b===0?[["Bergspitze 2080",215,350],["Dorf",420,690],["Horn 1830",560,745]]:[["Gipfel 2850",520,290],["Hütte",300,520],["Alphorn 2700",190,630]]).forEach(t=>{g.strokeText(...t);g.fillText(...t)})}
+function m(){e("kw").innerHTML=[["Standard","#3a4145"],["Topo","repeating-radial-gradient(circle at 40% 110%,#2f3634 0 6px,#96764f 6px 7px)"],["Höhe","linear-gradient(90deg,#34c759,#ffd60a,#ff9500,#ff453a,#af82ff)"],["swisstopo","repeating-radial-gradient(circle at 60% 120%,#d9dccf 0 7px,#a0683a 7px 8px)"]].map((x,i)=>`<button class="kw ${i===k?"on":""}" data-k="${i}"><i style="background:${x[1]}"></i><b>${x[0]}</b></button>`).join("");
+e("eb").style.display=auf?"":"none";e("hw").style.display=e("lg").style.display=e("hb").style.display=k===2?"":"none";[...e("lf").children].forEach(x=>x.className=+x.dataset.v===v?"on":"");[...e("sb").children].forEach(x=>x.className=+x.dataset.b===b?"on":"");
+e("sk").style.background="linear-gradient(90deg,"+C.map((c,i)=>`rgb(${c}) ${i/6*100}%`).join(",")+")";e("sl").innerHTML=[0,2,4,6].map(i=>`<span>${R[b][i]}${i===6?" m":""}</span>`).join("");karte()}
+e("eo").onclick=()=>{auf=!auf;m()};e("kw").onclick=x=>{const q=x.target.closest("button");if(q){k=+q.dataset.k;m()}};e("lf").onclick=x=>{const q=x.target.closest("button");if(q){v=+q.dataset.v;m()}};e("dd").onclick=x=>{const q=x.target.closest("button");if(q)[...e("dd").children].forEach(c=>c.className=c===q?"on":"")};
+e("sb").onclick=x=>{const q=x.target.closest("button");if(q){b=+q.dataset.b;feld();e("hb").textContent="Tippe auf die Karte";e("hb").style.borderLeft="";m()}};
+e("c").onclick=x=>{if(auf){auf=false;m()}const r=e("c").getBoundingClientRect(),X=Math.max(0,Math.min(W-1,Math.floor((x.clientX-r.left)/r.width*W))),Y=Math.max(0,Math.min(H-1,Math.floor((x.clientY-r.top)/r.height*H))),h=Math.round(F[Y*(W+1)+X]/10)*10;e("hb").textContent=see(X,Y)?"See":h+" m";e("hb").style.borderLeft=see(X,Y)?"":`6px solid rgb(${fb(h).map(Math.round)})`};
+feld();m();
+</script></body></html>
