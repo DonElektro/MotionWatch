@@ -119,9 +119,12 @@ func _lauf() -> void:
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		await _frames(4)
 		await RenderingServer.frame_post_draw
-		vp.get_texture().get_image().save_png("%sk%d_%s.png" % [aus, kap, v[0]])
+		var bild := vp.get_texture().get_image()
+		bild.save_png("%sk%d_%s.png" % [aus, kap, v[0]])
+		bild.save_jpg("%sk%d_%s.jpg" % [aus, kap, v[0]], 0.85)
 		Engine.max_fps = 0
 		var ms := int(float(_arg("--messen", "4")) * 1000.0)
+		await create_timer(float(_arg("--vorlauf", "12"))).timeout      # (shaders and textures of the first view still load: 0.3 instead of 3 pictures/s)
 		var f0 := Engine.get_frames_drawn()
 		var t0 := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t0 < ms:

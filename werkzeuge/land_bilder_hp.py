@@ -22,6 +22,7 @@ def main():
     p.add_argument("--qual", default="medium")
     p.add_argument("--grafik", default="normal")
     p.add_argument("--messen", default="4")
+    p.add_argument("--vorlauf", default="12")
     p.add_argument("--anzeige", choices=["bildschirm", "xvfb"], default="bildschirm")
     p.add_argument("--max-s", type=int, default=600)
     a = p.parse_args()
@@ -50,7 +51,7 @@ def main():
             return 1
         vor = ["xvfb-run", "-a", "-s", "-screen 0 1280x720x24"]
     argv = vor + [godot, "--path", ".", "--windowed", "--disable-vsync", "-s", os.path.join(R, "werkzeuge", "kit_land_bilder.gd"), "--", "--no-update",
-                  "--no-tour", "--grafik", a.grafik, "--qual", a.qual, "--kapitel", a.kapitel, "--messen", a.messen,
+                  "--no-tour", "--grafik", a.grafik, "--qual", a.qual, "--kapitel", a.kapitel, "--messen", a.messen, "--vorlauf", a.vorlauf,
                   "--aus", os.path.join(aus, a.name + "_")] + (["--nur", a.nur] if a.nur else [])
     print("LAND anzeige", anzeige, "name", a.name, flush=True)
     try:
