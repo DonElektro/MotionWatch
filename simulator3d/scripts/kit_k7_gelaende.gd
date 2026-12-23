@@ -57,7 +57,7 @@ const NISCHEN := [
 # the floors of both ends (without the steps), height of the walls]}
 const SPUREN := [
 	{"id": 1, "p": [[-1541.0, 588.0, 5.0, 0.0, 17.0], [-1528.0, 588.0, 4.6, 0.0, 15.0], [-1515.0, 586.0, 4.6, 0.1, 15.0], [-1508.0, 574.0, 4.0, 0.7, 14.0],
-		[-1513.0, 560.0, 3.8, 1.2, 14.0], [-1525.0, 549.0, 3.8, 1.5, 15.0], [-1540.0, 541.0, 3.8, 1.5, 14.0], [-1549.5, 530.0, 4.4, 1.5, 14.0],
+		[-1513.0, 560.0, 3.8, 1.2, 14.0], [-1525.0, 549.0, 3.8, 1.5, 15.0], [-1540.0, 541.0, 3.8, 1.5, 14.0], [-1549.5, 530.0, 5.0, 1.5, 14.0],
 		[-1547.0, 514.0, 3.8, 1.5, 16.0], [-1541.0, 500.0, 3.8, 1.4, 15.0], [-1547.0, 485.0, 3.8, 0.8, 14.0], [-1556.0, 472.0, 4.0, -1.0, 15.0],
 		[-1565.0, 458.0, 4.4, -2.8, 16.0], [-1576.0, 448.0, 5.0, -3.0, 16.0]]},
 	{"id": 2, "p": [[-1414.0, 240.0, 6.0, 0.0, 17.0], [-1398.0, 248.0, 6.5, 0.0, 17.0], [-1381.0, 247.0, 5.5, 0.0, 18.0]]},      # ends at the low gang
@@ -70,7 +70,7 @@ const STUFEN := [["stufe", 0, -1554.5, 831.0, -0.52, -0.854, 2.6], ["band", 0, -
 const ABSAETZE := [[-1292.5, 70.0, -1286.0, 79.0, 688.35], [-1289.2, 65.0, -1286.0, 73.6, 689.9]]
 # a low ridge between two lanes (a window: view from the upper lane down to the stream): [x, z, r, top (absolute)]
 # (the second: the low edge on which the ibex goats stand at side place 5)
-const FENSTER := [[-1557.5, 529.0, 11.0, 686.1], [-1516.0, 311.0, 8.5, 689.4]]
+const FENSTER := [[-1557.5, 529.0, 11.0, 685.9], [-1516.0, 311.0, 8.5, 689.4]]
 # natural slabs over the stream: [x, z, r]
 const PLATTEN := [[-1582.5, 596.3, 1.8], [-1418.6, 237.2, 1.9], [-1483.8, 329.6, 1.7], [-1301.6, 81.6, 1.7]]
 # a hollow in the ground for a still pool: [x, z, r, depth] - the spring of side place 3
@@ -567,7 +567,7 @@ static func hoehe(x: float, z: float) -> float:
 	var D := wert(x, z, 0)
 	var h := wert(x, z, 1)
 	if D < 0.25:
-		h += minf((0.25 - D) * 7.0, wert(x, z, 2) + 0.35 * maxf(-D - 4.0, 0.0))
+		h += minf((0.25 - D) * 7.0, maxf(wert(x, z, 2), 1.7) + 0.35 * maxf(-D - 4.0, 0.0))   # (a low window stops one too)
 	for n in sperren:
 		if sperren[n] and Vector2(x, z).distance_to(Vector2(SPERREN[n][0], SPERREN[n][1])) < float(SPERREN[n][2]):
 			h += 5.0

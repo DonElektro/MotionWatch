@@ -36,7 +36,7 @@ func bauen() -> void:
 	m.ground_mats.append(stein_mt)
 	tafel_mt = stein_mt.duplicate()
 	tafel_mt.set_shader_parameter("moos_k", 0.12)
-	tafel_mt.set_shader_parameter("tint", Vector3(0.62, 0.54, 0.41))
+	tafel_mt.set_shader_parameter("tint", Vector3(0.54, 0.475, 0.37))
 	m.ground_mats.append(tafel_mt)
 	dunkel_mt = StandardMaterial3D.new()
 	dunkel_mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -187,6 +187,11 @@ func _felskante(L: Array, vor: float) -> void:
 			zc.append(Color(0.72 + 0.3 * t + 0.18 * riss * (1.0 - t), 0.35 + 0.45 * t * t + 0.25 * w._nz.get_noise_2dv(p * 2.0), 0.0))
 		P.append(zp)
 		C.append(zc)
+	for i in range(L.size()):                                # grass right up to the edge and hanging over it (kit_k7_welt._wiese)
+		for o in [0.06, -0.35, -0.8]:
+			var q: Vector2 = L[i][0] + (L[i][1] as Vector2) * float(o) + Vector2(0.13 * sin(i * 2.3), 0.13 * cos(i * 1.7))
+			if G.abstand(q.x, q.y) > 0.2 and G.bach_bei(q).x > 1.7:
+				w._absaetze.append([Vector3(q.x, hi[i] + 0.04, q.y), Vector3(0, 1, 0), -1.0, true])
 	var md: Vector2 = L[L.size() / 2][1]
 	_netz(_gitter(P, C, false, Vector3(md.x, 0.6, md.y)), Vector3.ZERO, w.fels_mt, 120.0)
 
@@ -275,7 +280,7 @@ func _flachstein(rx: float, rz: float, dick: float, saat: int) -> SurfaceTool:
 func _tritte() -> void:
 	var i := 0
 	for p in O.reihe("steine"):
-		var mi := _netz(_flachstein(0.62 + 0.08 * (i % 2), 0.56 + 0.07 * ((i + 1) % 3), 0.85, 11 + i), Vector3(p.x, O.HOEHEN["steine"], p.y), stein_mt, 90.0)
+		var mi := _netz(_flachstein(0.55 + 0.05 * (i % 2), 0.5 + 0.04 * ((i + 1) % 3), 0.85, 11 + i), Vector3(p.x, O.HOEHEN["steine"], p.y), tafel_mt, 90.0)
 		mi.rotation.y = i * 1.3
 		w.teile["steine_%d" % (i + 1)] = mi
 		i += 1
@@ -560,7 +565,7 @@ func _efeu(name: String, p: Vector2, vorne: Vector2, breite: float, hoch: float)
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var bw := breite * 0.5 + 0.1
-		for v in [Vector3(0, 0.25, -0.14), Vector3(-sd * bw, 0.45, -0.1), Vector3(-sd * bw, hoch * 0.98, -0.1), Vector3(0, 0.25, -0.14), Vector3(-sd * bw, hoch * 0.98, -0.1), Vector3(0, hoch * 0.96, -0.14)]:
+		for v in [Vector3(0, 0.25, -0.14), Vector3(-sd * bw, 0.45, -0.1), Vector3(-sd * bw, hoch * 0.6, -0.1), Vector3(0, 0.25, -0.14), Vector3(-sd * bw, hoch * 0.6, -0.1), Vector3(0, hoch * 0.7, -0.14)]:
 			st.set_color(Color(0.016, 0.024, 0.01))
 			st.add_vertex(v)
 		_netz(st, Vector3.ZERO, dunkel_mt, 100.0, false, h).layers = 1
@@ -635,7 +640,7 @@ func _ammonit(fein: int) -> SurfaceTool:
 			var b := TAU * k / fein
 			zp.append(mitte + Vector3(cos(a), sin(a), 0) * cos(b) * dick * rippe + Vector3(0, 0, sin(b) * dick * 0.85 * rippe))
 			var t := clampf(0.55 + 0.4 * sin(a * 9.0) + 0.25 * cos(b), 0.15, 1.0)
-			zc.append(Color(0.42, 0.33, 0.21).lerp(Color(0.80, 0.70, 0.52), t))
+			zc.append(Color(0.13, 0.085, 0.05).lerp(Color(0.50, 0.36, 0.20), t))
 		P.append(zp)
 		C.append(zc)
 	return _gitter(P, C, true)
@@ -753,14 +758,19 @@ func _spring() -> void:
 	var o: Vector3 = wp[0] + (wp[1] as Vector3) * 0.12
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var q := Vector3(-hinten.y, 0, hinten.x) * 0.09
+	var q := Vector3(-hinten.y, 0, hinten.x) * 0.045
 	var u := Vector3(o.x - hinten.x * 0.45, y, o.z - hinten.y * 0.45)
 	for v in [[o - q, 0, 0], [o + q, 1, 0], [u - q, 0, 1], [u - q, 0, 1], [o + q, 1, 0], [u + q, 1, 1]]:
 		st.set_normal(Vector3(-hinten.x, 0.3, -hinten.y))
 		st.set_uv(Vector2(v[1], v[2]))
 		st.add_vertex(v[0])
 	if Natur.stufe(m) > 0 and not lite:
-		_netz(st, Vector3.ZERO, Natur.fall_material(m, 0.3, 1.6, false), 40.0, false).layers = 1
+		var fm := StandardMaterial3D.new()
+		fm.albedo_color = Color(0.75, 0.88, 0.9, 0.4)
+		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		fm.roughness = 0.1
+		_netz(st, Vector3.ZERO, fm, 40.0, false).layers = 1
 	m.add_sound(-20.0, w.bt.W(u), 1.0e7)
 
 
@@ -918,7 +928,7 @@ func _uralt() -> void:
 	t.rotation.x = -0.12
 	_ritz(t, "kreis", Vector3(0.0, 0.78, 0.225), 1.4)
 	for k in range(3):
-		var mi := _netz(_stehstein([0.52, 0.68, 0.46][k], [0.15, 0.17, 0.14][k], 20 + k), Vector3(-0.62 + 0.62 * k, 0.0, 0.42 + 0.12 * (k % 2)), stein_mt, 50.0, true, n)
+		var mi := _netz(_stehstein([0.52, 0.68, 0.46][k], [0.15, 0.17, 0.14][k], 20 + k), Vector3(-1.7 + 0.46 * k, 0.0, 0.25 + 0.14 * (k % 2)), stein_mt, 50.0, true, n)
 		mi.rotation.y = k * 0.9
 
 
