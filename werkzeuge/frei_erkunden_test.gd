@@ -1,4 +1,6 @@
 extends SceneTree
+## CI: --fixed-fps 60
+## (23.12.2026: fester Takt – in Echtzeit bekam die Figur auf einem vollen Rechner zu wenig Bilder, das Lauftempo war dann zu tief gemessen)
 ## Test «Frei erkunden mit eigener Figur», Etappe 1 (Besitzer 21.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/frei_erkunden_test.gd" -- --no-update --no-tour
 ## Prüft:

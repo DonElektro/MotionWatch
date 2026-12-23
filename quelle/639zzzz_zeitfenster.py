@@ -632,7 +632,8 @@ window.zfPanel = function (d) {                       // 639zzzz: Einstellungen 
     W.parentNode.insertBefore(P, W.nextSibling);
     OV.addEventListener("pointerdown", e => { if (e.target.classList.contains("zf-m")) return; OV.setPointerCapture(e.pointerId); drag(e); OV.onpointermove = drag; });
     const up = () => { OV.onpointermove = null; };
-    OV.addEventListener("pointerup", up); OV.addEventListener("pointercancel", up);
+    OV.addEventListener("pointerup", e => { if (OV.onpointermove) drag(e); up(); });      // where the finger leaves counts (the last move may be missing)
+    OV.addEventListener("pointercancel", up);
     OV.addEventListener("click", e => e.stopPropagation()); OV.addEventListener("dblclick", e => { e.stopPropagation(); e.preventDefault(); });
     return true;
   }
@@ -640,11 +641,14 @@ window.zfPanel = function (d) {                       // 639zzzz: Einstellungen 
   function grip(b) {                         // the grip never lies on a button, the CPU chip, the compass, the small picture or the joystick
     const others = [...document.querySelectorAll("#lv-tools button, #lv-cpu, #lv-comp, #v3-mini, #lv-joy, .vtag, #vo-lupe, #lupe-ov .lupe-bar")].filter(vis).map(e => e.getBoundingClientRect());
     const x = b.left + S.split * b.width;
-    for (const f of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) {
-      const y = b.top + f * b.height;
-      if (!others.some(o => o.right > x - 17 && o.left < x + 17 && o.bottom > y - 17 && o.top < y + 17)) return f;
+    let best = 0.5, least = Infinity;          // from the middle outwards in small steps (a phone's picture is only ~200 px high and may
+    for (let k = 0; k <= 21; k++) for (const f of k ? [0.5 - k * 0.02, 0.5 + k * 0.02] : [0.5]) {        // hold several rows of buttons)
+      const y = b.top + f * b.height; let a = 0;
+      others.forEach(o => { a += Math.max(0, Math.min(o.right, x + 17) - Math.max(o.left, x - 17)) * Math.max(0, Math.min(o.bottom, y + 17) - Math.max(o.top, y - 17)); });
+      if (!a) return f;
+      if (a < least) { least = a; best = f; }  // no free height at all: where it covers the least
     }
-    return 0.5;
+    return best;
   }
   function paint() {
     if (!OV) return;

@@ -351,6 +351,7 @@ def fall_d(neu, limit):
         hang = os.path.join(f_.cfg, "start_hang.txt")
         txt = open(hang, errors="replace").read() if os.path.isfile(hang) else ""
         ok("Thread" in txt or "File" in txt, "start_hang.txt mit den Threads geschrieben (%d Zeichen)" % len(txt))
+        ok("[MainThread]" in txt, "die Threads schreibt MoveEye selbst (5.24.0; faulthandler nur als zweite Sicherung, es konnte dabei abstürzen: Code -11)")
         alt_.kill(); alt_.wait(10)                            # systemd ends the old copy with the service; here by hand
         t = warten(f_.port, limit)
         ok(t is not None, "nach dem neuen Start antwortet die Seite (%s s)" % t)

@@ -1122,7 +1122,7 @@ def selbsttest():
     e = E("quelle/581_fenster_ansicht.py")
     if not {"fenster", "programm"} <= (e["themen"] or set()):
         f.append("Fenster-Teil: Themen %s" % e["themen"])
-    t("Spiel", E("games/wasnun/spiel.js", "games/MotionWatch_Spiele.zip"), web=False, spiele=True, sim=False, hp=False, usb=False, pidienst=False)
+    t("Spiel", E("games/wasnun/spiel.js", "games/MoveEye_Spiele_GS1_27.zip"), web=False, spiele=True, sim=False, hp=False, usb=False, pidienst=False)
     for q in ("quelle/320_spielecke.py", "quelle/343_spiel_vergleich_online.py", "quelle/639zzn_fertigspiele.py",
               "quelle/639zzo_spiele_ordnen.py", "quelle/639zzr_schach_fern.py", "quelle/639zzra_gipfeltreffen_fern.py", "quelle/639zzg_fotaq.py"):
         t(q, E(q), spiele=True, sim=False, usb=False)
