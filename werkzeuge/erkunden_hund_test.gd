@@ -137,7 +137,7 @@ func _belegung(ex, p, H) -> void:
 	ok("T kurz = Hund-Leiste ein / aus", bool(H._bar.get_meta("zu", false)) != zu0 and not H._rad.visible)
 	await _antippen(KEY_T)
 	_taste(KEY_T, true)
-	await wait(0.5)
+	await _bis(func(): return H._rad.visible, 6.0)      # (ab 0,3 s; auf den Zustand warten)
 	ok("T halten = Trick-Rad offen", H._rad.visible)
 	_taste(KEY_T, false)
 	await wait(0.15)
@@ -459,6 +459,14 @@ func _run() -> void:
 		print("    %s: %s modus=%s" % [art, str(H.info()), H.modus])
 		ok("%s: geholt (im Maul) und gebracht (vor der Person)" % art, maul and nah)
 		await wait(0.8)
+	# 24.12.2026: auch bei sehr wenigen Bildern (3 je Sekunde) kommt der Ball zur Ruhe (vorher hüpfte er endlos)
+	_hund({"werfen": "ball"})
+	for i in range(60):
+		if str(H.spielzeug.get("zustand", "")) == "fliegt":
+			H._spielzeug_tick(0.3)
+	ok("Ball kommt auch bei 3 Bildern/s zur Ruhe", str(H.spielzeug.get("zustand", "")) != "fliegt")
+	_hund({"befehl": "komm"})
+	await wait(1.0)
 	# ---- 6. with the person ----
 	g.setzen(p.figur.pos() + Vector3(7, 0, -5), 0.0)
 	_hund({"befehl": "komm"})
