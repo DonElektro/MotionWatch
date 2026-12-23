@@ -60,16 +60,14 @@ _HX_SO = {SO_TILE_TXT: ("Quiz, Werwolf, Vier gewinnt und die Spielesammlung – 
                         "Quiz, lupo mannaro, forza quattro e la raccolta di giochi – lì anche «Aprire tutti i giochi» per gli ospiti",
                         "Quiz, luf-uman, quatter en lingia e la collecziun da gieus – là er «Avrir tut ils gieus» per ils giasts")}
 hx_register(_HX_SO)
-_SO_MAIN = '<main>\n  <div class="pl-card" id="pl-lv" hidden></div>'
-_SO_TILE = ('<main>\n  <a class="pl-party" id="pl-party" href="/party"><i>🎲</i><span><b data-i18n="Game corner">Game corner</b>'
-            '<small data-i18n="' + SO_TILE_TXT + '">' + SO_TILE_TXT + '</small></span><span class="ar">›</span></a>\n'
-            '  <div class="pl-card" id="pl-lv" hidden></div>')
-_SO_CSS = (".pl-party{display:flex;align-items:center;gap:12px;padding:14px;margin:0 0 12px;border:1px solid var(--acc);border-radius:14px;background:var(--panel);"
-           "color:var(--txt);text-decoration:none}.pl-party:hover{filter:brightness(1.08)}.pl-party i{font-style:normal;font-size:30px;width:40px;text-align:center}"
-           ".pl-party b{display:block;font-size:16px}.pl-party small{color:var(--mut);font-size:12px}.pl-party .ar{margin-left:auto;color:var(--mut);font-size:20px}\n")
+_SO_MAIN = '<main class="ui">\n  <div class="u-bl u-pad" id="pl-lv" hidden></div>'
+# (a tile with a large picture, class u-pic of the shared parts 639zzzzzzzzzzzzzva; the line break: the window takes only the first line as title)
+_SO_TILE = ('<main class="ui">\n  <a class="u-pic u-wide pl-party" id="pl-party" href="/party"><span class="u-p" style="background:#4a3b66;color:#fff" aria-hidden="true">🎲</span>'
+            '<b><span data-i18n="Game corner">Game corner</span>\n<small data-i18n="' + SO_TILE_TXT + '">' + SO_TILE_TXT + '</small></b></a>\n'
+            '  <div class="u-bl u-pad" id="pl-lv" hidden></div>')
 SO_PLAY_OK = PLAY_PAGE.count(_SO_MAIN) == 1 and PLAY_PAGE.count("</style></head><body>") == 1 and 'id="pl-party"' not in PLAY_PAGE
 if SO_PLAY_OK:
-    PLAY_PAGE = PLAY_PAGE.replace(_SO_MAIN, _SO_TILE, 1).replace("</style></head><body>", _SO_CSS + "</style></head><body>", 1)
+    PLAY_PAGE = PLAY_PAGE.replace(_SO_MAIN, _SO_TILE, 1)
 _play_page_639zzo = play_page
 
 
