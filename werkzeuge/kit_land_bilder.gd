@@ -3,6 +3,9 @@ extends SceneTree
 ## alle gleich gross und in der gleichen Qualitätsstufe. Dazu die Bildrate jeder Stelle (nur dieses Bild, ohne VSync).
 ##   cd simulator3d && HOME=<test-home> <godot> --path . --disable-vsync -s "$PWD/../werkzeuge/kit_land_bilder.gd" -- \
 ##     --no-update --no-tour --grafik normal --qual medium --kapitel 6 --aus <prefix_> [--nur wiese,urwald] [--messen 4] [--groesse 1280x720]
+## Aufgenommen wird das FENSTER des Spiels (ohne Anzeigen). Ein eigener Viewport zeigte Falsches (belegt 24.12.2026, --probe): ohne 3D im
+## Fenster rechnet Godot das Himmelslicht nicht nach (Boden grau wie Schnee), und der Taldunst liest mit MSAA eine falsche Tiefe (See
+## flach blau).
 ## Schreibt <prefix>k<N>_<name>.png und druckt «LAND k6_wiese fps … draw … dreiecke …». Auf dem HP: werkzeuge/land_bilder_hp.py.
 
 # (weather at the end: a jump to a scene leaves out the films before it, and they change the weather - without it Kapitel 1 stays in the
@@ -20,15 +23,11 @@ const ORTE := {
 		["steine", "", {"tal": [-1618.2, 712.4]}, {"ort": "steine_3"}, 9.7]]}
 
 var m
-var vp: SubViewport
-var cam: Camera3D
 var aus := "/tmp/land_"
 
 
 func _initialize() -> void:
 	aus = _arg("--aus", aus)
-	root.disable_3d = true
-	DisplayServer.window_set_size(Vector2i(320, 180))
 	m = load("res://main.tscn").instantiate()
 	root.add_child(m)
 	current_scene = m
@@ -89,17 +88,7 @@ func _lauf() -> void:
 	m.control({"action": "set", "id": "auto", "value": false})
 	m.wind = 3.0
 	print("LAND bereit k", kap, " qualität ", m.quality, " grafik ", m.grafik_mode, " ms ", Time.get_ticks_msec())
-	vp = SubViewport.new()
-	var g := _arg("--groesse", "1280x720")
-	vp.size = Vector2i(int(g.get_slice("x", 0)), int(g.get_slice("x", 1)))
-	vp.world_3d = root.world_3d
-	vp.msaa_3d = Viewport.MSAA_2X if _arg("--msaa", "2") == "2" else Viewport.MSAA_DISABLED
-	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	root.add_child(vp)
-	cam = Camera3D.new()
-	cam.far = 9000.0
-	vp.add_child(cam)
-	cam.current = true
+	print("LAND fenster ", root.size, " msaa ", root.msaa_3d)
 	var nur := _arg("--nur")
 	for v in ORTE[kap]:
 		if nur != "" and not str(v[0]) in nur.split(","):
@@ -122,19 +111,14 @@ func _lauf() -> void:
 		c({"do": "setzen", "tal": [at.x, at.y], "blick": atan2(-(zu.x - at.x), -(zu.y - at.y))})
 		await create_timer(2.5).timeout                      # (light, camera and near field settle - in real time, whatever the frame rate is)
 		await _frames(16)
-		cam.global_transform = m.view_cam.global_transform
-		cam.fov = m.view_cam.fov
-		cam.global_position += cam.global_transform.basis.x * 1.1       # a step to the side: the figure does not hide the place
-		cam.cull_mask = m.view_cam.cull_mask
-		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		_anzeigen(false)
 		await _frames(4)
 		await RenderingServer.frame_post_draw
-		var bild := vp.get_texture().get_image()
+		var bild := root.get_texture().get_image()
+		if bild.get_size() != Vector2i(1280, 720):
+			print("LAND Fenster hat ", bild.get_size())
+			bild.resize(1280, 720, Image.INTERPOLATE_LANCZOS)
 		bild.save_png("%sk%d_%s.png" % [aus, kap, v[0]])
-		bild.save_jpg("%sk%d_%s.jpg" % [aus, kap, v[0]], 0.85)
-		if "--probe" in OS.get_cmdline_user_args():
-			await _probe("%sk%d_%s" % [aus, kap, v[0]])
-			continue
 		Engine.max_fps = 0
 		var ms := int(float(_arg("--messen", "4")) * 1000.0)
 		await create_timer(float(_arg("--vorlauf", "12"))).timeout      # (shaders and textures of the first view still load: 0.3 instead of 3 pictures/s)
@@ -144,34 +128,19 @@ func _lauf() -> void:
 			await process_frame
 		print("LAND k%d_%s fps %.1f draw %d dreiecke %d stunde %.1f grenze %d" % [kap, v[0], (Engine.get_frames_drawn() - f0) * 1000.0 / maxf(1.0, Time.get_ticks_msec() - t0),
 				Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), m.hour(), Engine.max_fps])
-		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_anzeigen(true)
 	print("LAND fertig k", kap)
 	quit(0)
 
 
-func _bild_vp(datei: String) -> void:
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	await _frames(6)
-	await RenderingServer.frame_post_draw
-	vp.get_texture().get_image().save_png(datei)
-
-
-func _probe(pre: String) -> void:
-	"""which way shows the place as the game does? the same place: own viewport with / without MSAA, without the helper layer (haze), and
-	the window of the game itself"""
-	vp.msaa_3d = Viewport.MSAA_DISABLED
-	await _bild_vp(pre + "_b_ohne_msaa.png")
-	cam.cull_mask = m.view_cam.cull_mask & ~int(m.HELPER_LAYER)
-	await _bild_vp(pre + "_c_ohne_dunst.png")
-	cam.cull_mask = m.view_cam.cull_mask
-	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	root.disable_3d = false
-	DisplayServer.window_set_size(Vector2i(1280, 720))
-	await create_timer(6.0).timeout
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(pre + "_d_fenster.png")
-	print("LAND probe ", pre.get_file(), " fenster ", root.size, " msaa ", root.msaa_3d, " cam ", m.view_cam.global_position)
-	vp.msaa_3d = Viewport.MSAA_2X
-	await _bild_vp(pre + "_e_mit_fenster.png")
-	root.disable_3d = true
-	DisplayServer.window_set_size(Vector2i(320, 180))
+func _anzeigen(on: bool) -> void:
+	"""texts, compass, buttons and the goal marker on / off: only the landscape on the picture"""
+	for n in root.find_children("*", "CanvasLayer", true, false):
+		if on and n.has_meta("land_aus"):
+			n.visible = true
+			n.remove_meta("land_aus")
+		elif not on and n.visible:
+			n.visible = false
+			n.set_meta("land_aus", true)
+	if m.kit != null and m.kit._marker != null and is_instance_valid(m.kit._marker):
+		m.kit._marker.scale = Vector3.ONE if on else Vector3.ONE * 0.0001
