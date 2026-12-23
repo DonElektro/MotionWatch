@@ -9,6 +9,9 @@ den Release-Skripten ausserhalb des Repositorys standen (rel_mw.sh, rel_sim.sh, 
 Prüft der Reihe nach und hält beim ersten Fehler an (Exit 1, «NICHT pushen»):
   1. nichts halb: keine ungespeicherten Änderungen, keine unversionierte Programmdatei / Zusatz-ZIP / versions.json
      (02.12.: «git add» scheiterte, der Push lief trotzdem – Nr 12)
+     Dazu: kein signierter Simulator-Eintrag geht verloren – jeder Eintrag mit Signatur in versions.json «sim» (win, linux, pi, alle
+     unter anhang), den origin/main hat, muss im neuen Stand auch da sein (23.12.2026: «sim.pi» fehlte ab 5.26.0 still).
+     Ausnahme nur bewusst: MW_SIM_IM_REPO=1 («Zurück ins Repository», docs/regeln/Versionierung.md) lässt «anhang» weg.
   2. update_uebergang_test.py --nur stand --streng --ohne-netz (versions.json, Signaturen, Dateien wie auf main)
   3. versionen.py --pruefen (drei Spuren, Brücke, Grösse)
   4. geheimnis_scan.py (kein Schlüssel im Repository, Nr 15)
@@ -20,6 +23,7 @@ Prüft der Reihe nach und hält beim ersten Fehler an (Exit 1, «NICHT pushen»)
      Grundprüfungen + Job «Signatur» (ci_auswahl.py erkennt ihn an derselben Dateiliste, SIGNIER_DATEIEN).
 Der Hook prüft nur Pushes auf main (refs/heads/main); andere Zweige gehen ohne Prüfung.
 """
+import json
 import os
 import re
 import subprocess
@@ -91,6 +95,45 @@ def nichts_halb():
     return True
 
 
+def signierte_eintraege(text):
+    """{name: number} of every signed simulator entry of a versions.json («win», «linux», «pi», «anhang.win», …)"""
+    sim = json.loads(text).get("sim")
+    sim = sim if isinstance(sim, dict) else {}
+    ah = sim.get("anhang") if isinstance(sim.get("anhang"), dict) else {}
+    alle = [(k, e) for k, e in sim.items() if k != "anhang"] + [("anhang." + k, e) for k, e in ah.items()]
+    return {k: str(e.get("ver") or "?") for k, e in alle if isinstance(e, dict) and e.get("sig")}
+
+
+def git_datei(ref, pfad):
+    r = subprocess.run(["git", "-C", ROOT, "show", "%s:%s" % (ref, pfad)], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def nichts_verloren(sha):
+    """every signed simulator entry of origin/main is still there (any number) - unreadable = red, never «nothing to compare»"""
+    if subprocess.run(["git", "-C", ROOT, "rev-parse", "-q", "--verify", "origin/main^{commit}"], capture_output=True).returncode != 0:
+        print("✗ origin/main ist hier nicht bekannt (git fetch origin main) – signierte Einträge nicht vergleichbar, NICHT pushen.")
+        return False
+    alt, neu = git_datei("origin/main", "versions.json"), git_datei(sha, "versions.json")
+    try:
+        a, n = signierte_eintraege(alt or "{}"), signierte_eintraege(neu or "{}")
+    except (ValueError, AttributeError) as e:
+        print("✗ versions.json nicht lesbar (%s) – NICHT pushen." % e)
+        return False
+    weg = sorted(k for k in a if k not in n)
+    if weg and os.environ.get("MW_SIM_IM_REPO") == "1":
+        print("  ⚠ MW_SIM_IM_REPO=1: ohne Anhang gewollt – %s" % (", ".join(k for k in weg if k.startswith("anhang.")) or "-"))
+        weg = [k for k in weg if not k.startswith("anhang.")]
+    if weg:
+        print("✗ versions.json: signierte Einträge von origin/main fehlen im neuen Stand – NICHT pushen:")
+        for k in weg:
+            print("  sim.%s (auf main: %s)%s" % (k, a[k], " – zuerst: python3 werkzeuge/%s holen %s, dann nochmals signieren"
+                                                % ("pi_asset.py" if k == "pi" else "sim_anhang.py", a[k]) if k == "pi" or k.startswith("anhang.") else ""))
+        return False
+    print("· signierte Simulator-Einträge: %d auf main, alle noch da: ok" % len(a))
+    return True
+
+
 def hook_einrichten():
     gd = subprocess.run(["git", "-C", ROOT, "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
     if not gd:
@@ -117,6 +160,7 @@ def main(argv):
     sha = subprocess.run(["git", "-C", ROOT, "rev-parse", sha], capture_output=True, text=True).stdout.strip() or sha
     schritte = [
         lambda: nichts_halb(),
+        lambda: nichts_verloren(sha),
         lambda: lauf([sys.executable, os.path.join(HIER, "update_uebergang_test.py"), "--nur", "stand", "--streng", "--ohne-netz"],
                      "update_uebergang_test --nur stand --streng"),
         lambda: lauf([sys.executable, os.path.join(HIER, "versionen.py"), "--pruefen"], "versionen.py --pruefen"),

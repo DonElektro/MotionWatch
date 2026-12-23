@@ -4,7 +4,7 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/update_uebergang_test.py, werkzeuge/update_neustart_test.py, werkzeuge/pi_claude_test.py, werkzeuge/uebergabe_test.py,
-#@    werkzeuge/selbsttest_ordner_test.py
+#@    werkzeuge/selbsttest_ordner_test.py, werkzeuge/sim_anhang_test.py
 #@ Entscheide: Veröffentlichtes nie neu bauen (Besitzer 07.12.2026); Update-Grösse bis 32 MiB ab 3.0.0 (UPD_MAX_BYTES)
 # ----------------------------------------------------------------------------
 # Event log on the SD card: motionwatch.log is written at once (every line). Each day gets its own file in the archive
@@ -1487,6 +1487,13 @@ def sim_manifest_block(folder, seed=b""):
         blk["mw_min"] = str(d["mw_min"])
     lx = d.get("linux") if isinstance(d.get("linux"), dict) else {}
     px = d.get("pi") if isinstance(d.get("pi"), dict) else {}      # «Simulator intern» (639zx): Release asset, file only local
+    old_sim = {}
+    try:                                                  # the list written before: its valid signatures may be kept (pi, anhang)
+        with open(os.path.join(folder, "versions.json"), encoding="utf-8") as f:
+            old_sim = json.load(f).get("sim")
+    except (OSError, ValueError, AttributeError):
+        pass
+    old_sim = old_sim if isinstance(old_sim, dict) else {}
     for key, e in (("win", d), ("linux", lx), ("pi", px)):
         fn, v = str(e.get("file") or ""), str(e.get("ver") or ver)
         if not fn or not VER_RE.match(v) or fn not in ("simulator3d/MotionWatch3D_Simulator.zip", "simulator3d/MoveEyeSim3D_Linux.zip",
@@ -1497,6 +1504,15 @@ def sim_manifest_block(folder, seed=b""):
             continue
         fp = os.path.join(folder, fn)
         if not os.path.isfile(fp):
+            if key == "pi":                               # a Release asset, not in git: keep what was signed before (like «anhang» below)
+                o = old_sim.get("pi") if isinstance(old_sim.get("pi"), dict) else {}
+                ent = {"ver": v, "file": fn, "size": e.get("size"), "sha256": str(e.get("sha256") or ""), "url": str(e["url"])}
+                if all(o.get(k) == ent[k] for k in ent) and sig_ok(v, fn, ent["sha256"], o.get("sig")):
+                    blk["pi"] = dict(ent, sig=str(o["sig"]))   # exactly this number, file and checksum carry a valid signature
+                    continue
+                print(f"WARNUNG: «sim.pi» {v} FEHLT in versions.json: {fn} liegt nicht hier und war so noch nicht gültig signiert - "
+                      f"zuerst: python3 werkzeuge/pi_asset.py holen {v}, dann nochmals signieren")
+                continue
             print(f"Note: {fn} missing - «sim» without {key}")
             continue
         h = hashlib.sha256()
@@ -1515,12 +1531,7 @@ def sim_manifest_block(folder, seed=b""):
     ah = d.get("anhang") if isinstance(d.get("anhang"), dict) else None   # Simulator-Anhang (300): packages as Release assets
     av = str((ah or {}).get("ver") or "")
     if ah and VER_RE.match(av):
-        old = {}
-        try:                                              # the list written before: its valid signatures may be kept (below)
-            with open(os.path.join(folder, "versions.json"), encoding="utf-8") as f:
-                old = (((json.load(f).get("sim") or {}).get("anhang")) or {})
-        except (OSError, ValueError, AttributeError):
-            pass
+        old = old_sim.get("anhang") or {}
         sub = {"ver": av, "version": str(ah.get("version") or ""), "notes": str(ah.get("notes") or "")[:400]}
         if ah.get("mw_min") and VER_RE.match(str(ah.get("mw_min"))):
             sub["mw_min"] = str(ah["mw_min"])
