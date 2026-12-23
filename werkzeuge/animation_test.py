@@ -59,6 +59,17 @@ CHIP_RE = re.compile(r"^CPU (\d+ %|–)( · \d+ °C)?$")
 PAINT = "s => window.mwAnim({force: 1, state: s})"
 
 
+def sprache(pg, k):
+    """langSet() loads the page again as soon as /api/ui has answered (at the latest after 1.5 s): wait for that new page and its
+    chips - with a fixed wait of 0.8 s the reload came in the middle of the next evaluate («Execution context was destroyed»)"""
+    with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
+        pg.evaluate("k => { langSet(k); }", k)
+    try:
+        pg.wait_for_function("k => document.documentElement.lang === k && (document.getElementById('lv-cpu') || {}).textContent", arg=k, timeout=20000)
+    except Exception:
+        pass                                                  # the checks after this say what is missing
+
+
 def seite(pg, base, name, a):
     pg.goto(base + "/", wait_until="domcontentloaded")
     t_ = time.time() + 20
@@ -97,7 +108,15 @@ def seite(pg, base, name, a):
         pg.locator('details[data-view="controls"]').screenshot(path=os.path.join(a.bilder, "chips_%s_zu.png" % name))
     pg.locator('details[data-view="controls"]>summary').click(); pg.wait_for_timeout(300)
     # tight: a long title - «· °C» goes first, the title stays in one line
-    pg.evaluate("() => { const su = document.querySelector('details[data-view=\"controls\"]>summary'); su.dataset.keep = su.firstChild.textContent; su.firstChild.textContent = 'Bedienung und Ka'; }")
+    # (the length is measured, not fixed: «Bedienung und Ka» only was too long in a wide font - with a narrow system font it fitted
+    # and the test went red. Now letters are added until the title reaches 4 px into the full chips, whatever the font.)
+    zu = pg.evaluate("""() => { const su = document.querySelector('details[data-view="controls"]>summary'), k = document.getElementById('lv-chips'), n = su.firstChild, rg = document.createRange();
+      su.dataset.keep = n.textContent; const links = k.getBoundingClientRect().left, grad = k.querySelector('.c').getBoundingClientRect().width;
+      const cv = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(su); cv.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      rg.selectNodeContents(n); const x0 = rg.getClientRects()[0].left; let s = 'Bedienung ';
+      while (x0 + cv.measureText(s + 'i').width < links + 4 && s.length < 200) s += 'i';
+      n.textContent = s; return {zeichen: s.length, grad}; }""")
+    pruef(zu["grad"] > 12 and zu["zeichen"] < 200, "%s: der lange Titel reicht nur in «· °C» hinein (%s)" % (name, zu))
     pg.evaluate(PAINT, {"cpu": 57, "cpu_temp": 67, "battery": {"on": True, "pct": 82}}); l = pg.evaluate(LAGE)
     pruef(l["nc"] and not l["temp_shown"] and l["lines"] == 1, "%s: eng - «· °C» fällt weg, der Titel bleibt in einer Zeile (%s)" % (name, l))
     pg.evaluate("() => { const su = document.querySelector('details[data-view=\"controls\"]>summary'); su.firstChild.textContent = su.dataset.keep; }")
@@ -120,9 +139,9 @@ def seite(pg, base, name, a):
         pg.screenshot(path=os.path.join(a.bilder, "chips_%s_zuschauer.png" % name))
     pg.evaluate("() => document.getElementById('t-view').remove()"); pg.wait_for_timeout(2400)
     pruef(pg.evaluate(LAGE)["in_sum"], "%s: Karte wieder sichtbar - die Chips zurück in «Bedienung»" % name)
-    pg.evaluate("() => langSet('fr')"); pg.wait_for_timeout(2600); l = pg.evaluate(LAGE)
+    sprache(pg, "fr"); l = pg.evaluate(LAGE)
     pruef(l["in_sum"] and bool(l["text"]) and l["lines"] == 1, "%s: nach dem Sprachwechsel (fr) sind die Chips wieder da (%s)" % (name, l["text"]))
-    pg.evaluate("() => langSet('de')"); pg.wait_for_timeout(800)
+    sprache(pg, "de")
     for _try in range(4):                                     # the head may still be on its way to 75 %
       comp = pg.evaluate(r"""async () => { const j = await (await fetch('/api/state', {cache: 'no-store'})).json(); await new Promise(r => setTimeout(r, 1500));
         const j2 = await (await fetch('/api/state', {cache: 'no-store'})).json(); const k = document.getElementById('lv-comp');

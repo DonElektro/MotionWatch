@@ -15,6 +15,7 @@
   python3 werkzeuge/hotspot_bevorzugen_test.py [--datei X.py] [--browser] [--bilder ORDNER]
 """
 import argparse
+import fcntl
 import base64
 import glob
 import json
@@ -34,8 +35,11 @@ FEHLER = []
 
 # ---- the made-up network tools (one script, three names) ---------------------------------------------------------------------
 FAKE = r'''#!/usr/bin/env python3
-import json, os, sys
+import fcntl, json, os, sys
 P = os.environ["MW_FAKE_NET"]
+# MoveEye asks from several threads at once (page, look, network automatic) and the test changes the file too: read and write under one
+# lock, otherwise one call writes an old state back (a change of the test got lost: «not in range» instead of «connected»)
+LOCK = open(P + ".lock", "a"); fcntl.flock(LOCK, fcntl.LOCK_EX)
 st = json.load(open(P))
 me = os.path.basename(sys.argv[0]); a = sys.argv[1:]
 st["calls"].append(me + " " + " ".join(a))
@@ -133,6 +137,17 @@ def netz(**kw):
     return n
 
 
+def netz_aendern(p, **kw):
+    """change the made-up network while MoveEye runs (same lock as the tools)"""
+    with open(p + ".lock", "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        with open(p) as f:
+            s = json.load(f)
+        s.update(kw)
+        with open(p, "w") as f:
+            json.dump(s, f)
+
+
 TEIL_A = r'''
 import json, os, sys, threading, time
 ns = {"__name__": "mw_hsp_test", "__file__": os.path.abspath(sys.argv[1])}
@@ -170,7 +185,9 @@ def tick():
 def ups():
     return [c for c in st()["calls"] if "connection up uuid u-phone" in c]
 def reset(**kw):
-    H.update(fails=0, next=0.0, on_since=0.0, peek=0.0, hand=-1e9, rescan=0.0)
+    # «never looked yet» = far in the past: time.monotonic() is the uptime of the machine, 0.0 meant «looked at power-on»
+    # (red on every machine up for less than 5 min, green in the second try)
+    H.update(fails=0, next=0.0, on_since=0.0, peek=-1e9, hand=-1e9, rescan=-1e9)
     base = json.load(open(P + ".start")); base.update(kw); json.dump(base, open(P, "w"))
     W.update(busy=False, hs_busy=False, job="", job_ok=None)
     ns["NETAUTO"]["paused"] = False
@@ -435,8 +452,7 @@ def teil_b(datei, tmp, bilder):
             card.scroll_into_view_if_needed(); pg.wait_for_timeout(500)
             card.screenshot(path=os.path.join(bilder, "hotspot_karte_wartet.png"))
             # nobody connected any more -> it switches; the card says «verbunden»
-            s = json.load(open(os.path.join(tb, "net.json"))); s["clients"] = 0; s["scan_in_ap"] = True
-            json.dump(s, open(os.path.join(tb, "net.json"), "w"))
+            netz_aendern(os.path.join(tb, "net.json"), clients=0, scan_in_ap=True)
             # («wartet, weil 1 Gerät verbunden ist» also contains «verbunden»: wait for the end of the text)
             try:
                 pg.wait_for_function("() => /: verbunden$/.test(((document.getElementById('hsp-st') || {}).textContent || '').trim())", timeout=70000)
