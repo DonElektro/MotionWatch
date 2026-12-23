@@ -192,6 +192,14 @@
  },
  "neu_punkte": {
   "moveeye": {
+   "5.28.0": {
+    "punkte": [
+     {"id": "streifen", "ziel": {"seite": "/?vo=1"},
+      "name": {"de": "Tasten neben dem Live-Bild", "en": "Buttons beside the live picture", "fr": "Touches à côté de l’image en direct", "it": "Tasti accanto all’immagine dal vivo", "rm": "Tastas sper il maletg live"},
+      "text": {"de": "Im Vollbild stehen Uhrzeit, Akku und Radio neben dem Bild. ＋ fügt mehr hinzu, lange drücken ordnet.", "en": "In full screen the time, battery and radio stand beside the picture. ＋ adds more, hold to arrange.", "fr": "En plein écran, l’heure, la batterie et la radio sont à côté de l’image. ＋ en ajoute, un appui long les range.", "it": "A schermo intero ora, batteria e radio stanno accanto all’immagine. ＋ ne aggiunge altri, tenere premuto li ordina.", "rm": "En l’entir visur stattan ura, accu e radio sper il maletg. ＋ agiunta dapli, smatgar ditg ordinescha."},
+      "link": {"de": "Zum Vollbild ›", "en": "To full screen ›", "fr": "Vers le plein écran ›", "it": "A schermo intero ›", "rm": "Tar l’entir visur ›"}}
+    ]
+   },
    "5.27.0": {
     "punkte": [
      {"id": "tour", "ziel": {"seite": "/karte?touren=1"},
