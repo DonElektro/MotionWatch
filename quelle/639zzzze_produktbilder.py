@@ -186,13 +186,14 @@ def pbild_default(slot, ver=1):
         h = _gz.decompress(_b64.b64decode(src)).decode("utf-8")
         tags = {m.group(1): m.group(0) for m in re.finditer(r'<(?:img|video)\b[^>]*\bdata-pb="(\w+)"[^>]*>', h)}
         ids = {m.group(2): m.group(1) for m in re.finditer(r'<img\b[^>]*\bsrc="(data:[^"]+)"[^>]*\bid="([\w-]+)"', h)}
-        D.clear(); D["_k"] = key
+        D = {"_k": key}                                     # filled first, then shown: several pictures at once never see a half-filled table (404)
         for k, t in tags.items():
             s = re.search(r'\b(?:src|poster)="(data:[^"]+)"', t); same = re.search(r'\bdata-same="([\w-]+)"', t)
             u = s.group(1) if s else ids.get(same.group(1), "") if same else ""
             m = re.match(r"data:(image/[a-z]+);base64,(.*)", u)
             if m:
                 D[k] = (_b64.b64decode(m.group(2)), m.group(1))
+        _PB_DEF[pb_ver(ver)] = D
     return D.get(slot)
 
 

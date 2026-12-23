@@ -280,8 +280,8 @@ def browser(base, bilder, tag, slot, foto=""):
         ok(pg.evaluate("() => document.documentElement.scrollWidth") <= 390, "/homepage: keine waagrechte Bildlaufleiste")
         if bilder:
             pg.locator("#hp-links").screenshot(path=os.path.join(bilder, "homepage_karte_%s.png" % tag))
-        pg.locator("#hp-pbild").click(); pg.wait_for_url("**/produktbilder", timeout=20000)
-        ok(pg.url.endswith("/produktbilder"), "Knopf öffnet /produktbilder")
+        pg.locator("#hp-pbild").click(); pg.wait_for_selector(".fx-win iframe[src*='/produktbilder']", timeout=20000)      # 5.25.0: Zeile -> Hülle mit ×
+        ok(pg.locator(".fx-win .fx-x").count() >= 1, "Zeile öffnet /produktbilder in der Hülle (×)")
         pg.goto(base + "/produktbilder", wait_until="domcontentloaded")
         pg.wait_for_function("() => document.querySelectorAll('#pb-list .pb-c').length === 9", timeout=30000)
         pg.wait_for_function("() => [...document.querySelectorAll('#pb-list img')].every(i => i.complete && i.naturalWidth > 0)", timeout=30000)

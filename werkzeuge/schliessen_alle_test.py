@@ -80,7 +80,7 @@ OVERLAYS = {
     "#cc-view": "‹ Zurück, Esc, Zurück des Browsers (Claude-Chat 639zzzzk)", "#fv-pin": "✕ (Favoriten 639zzzi)",
     "#fx-dim": "Fenster von «Mehr» mit ✕ (639zzzzx)", "#g-bigov": "✕ oben rechts, Antippen (470, neu 341)",
     "#g2-hs": "✕ (Rundgang 516)", "#g2-ov": OVERLAY_OHNE["#g2-ov"], "#gw": "‹ Zurück / ✕ (Spiel-Assistent 470)",
-    "#pv": "✕ (Live-Vorschau 538)", "#pw-ov": "✕ (Passwort 530)", "#pwd-ov": "Abbrechen (530)", "#qr-ov": "Schliessen (587)",
+    "#tl-pick": "‹ Zurück (Trailer-Auswahl 639n)", "#pv": "✕ (Live-Vorschau 538)", "#pw-ov": "✕ (Passwort 530)", "#pwd-ov": "Abbrechen (530)", "#qr-ov": "Schliessen (587)",
     "#ra-frame": "‹ Zurück im Radio (639zzzzd)", "#rk-ov": "✕ / Abbrechen (Rucksack 639zzzzr)", "#rs-ed": "✕ / Abbrechen (Werkzeuge 460)",
     "#sv": "‹ Zurück (Sim-Ansicht 639zt)", "#talk-ov": "Schliessen (Sprechen 530)", "#tl-img": OVERLAY_OHNE["#tl-img"],
     "#tp-dlg": "Abbrechen (Transportmodus 639zzzt)", "#unt-up": "✕ (Untersuchen 639zze)", "#v": OVERLAY_OHNE["#v"],
