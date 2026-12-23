@@ -112,7 +112,7 @@ func stein_ort() -> Vector2:
 
 
 func _strich_bauen() -> void:
-	"""the line of light over the ground: ring – three stones – passage"""
+	"""the line of light, knee-high over the grass: ring – three stones – passage"""
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	var L := R.distance_to(Z)
@@ -121,9 +121,9 @@ func _strich_bauen() -> void:
 		var u := float(i) / m
 		var p := R.lerp(Z, u)
 		for s in [-1.0, 1.0]:
-			var e: Vector2 = p + n * s * 0.16
+			var e: Vector2 = p + n * s * 0.13
 			st.set_uv(Vector2(u, 0.5 + 0.5 * s))
-			st.add_vertex(Vector3(e.x, maxf(par._H(e.x, e.y), par._H(p.x, p.y)) + 0.07, e.y))
+			st.add_vertex(Vector3(e.x, par._H(p.x, p.y) + 0.62, e.y))
 	_strich_mt = ShaderMaterial.new()
 	var sh := Shader.new()
 	sh.code = LINIE
@@ -314,9 +314,9 @@ func _process(dt: float) -> void:
 		t_ein += dt
 		q = move_toward(q, 0.0, dt * 0.35)
 		_stein()
-		_strich_k = clampf((t_ein - 0.7) / 2.0, 0.0, 1.0)
+		_strich_k = clampf((t_ein - 0.7) / 3.6, 0.0, 1.0)
 		k7.lia.schauen(R, dt)
-		if t_ein > 4.2:
+		if t_ein > 6.4:
 			q = 0.0
 			_stein()
 			_strich_k = 1.0
@@ -350,12 +350,16 @@ func kamera() -> void:
 	var ziel := _w(B)
 	ziel.y = lerpf(y0, _w(B).y + 1.2, 0.75)
 	var fov := 47.0
-	if t_ein > 1.6:
-		var u := smoothstep(1.6, 3.4, t_ein)
+	if t_ein > 2.2:
+		# through the hole, then up over the stones: the line and where it ends
+		var v := smoothstep(2.2, 3.2, t_ein)
+		var u := smoothstep(2.8, 4.8, t_ein)
+		auge = auge.lerp(auge + Vector3(d.x, 0, d.y) * 2.0, v)
+		auge += Vector3(d.x, 0, d.y) * 3.5 * u + Vector3(0, 3.4 * u, 0) + Vector3(n.x, 0, n.y) * 1.6 * u
 		var zz := _w(Z)
-		zz.y += 1.2
+		zz.y += 1.0
 		ziel = ziel.lerp(zz, u)
-		fov = lerpf(47.0, 36.0, u)
+		fov = lerpf(47.0, 52.0, u)
 	kit.figur.a.visible = false                             # (one looks with her eyes)
 	cam.fov = fov
 	cam.near = 0.05

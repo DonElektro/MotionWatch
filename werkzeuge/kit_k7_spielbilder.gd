@@ -145,10 +145,10 @@ func _lauf() -> void:
 		for i in range(400):
 			c({"do": "eingabe", "mv": [0, R.richtung()], "s": 0.3})
 			await process_frame
-			if R.t_ein > 1.5:
+			if R.t_ein > 2.0:
 				break
 		await _bild("ring3_linie")
-		await _bis(func(): return R.t_ein > 3.5 or not R.an)
+		await _bis(func(): return R.t_ein > 5.6 or not R.an)
 		await _bild("ring4_durchgang")
 	if teile.is_empty() or "rast" in teile:
 		m.set_hour(19.4)

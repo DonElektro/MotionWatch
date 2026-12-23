@@ -202,9 +202,11 @@ func _hinter(m: float) -> Vector2:
 		if absf(k7.hoehe(G.pfad[i]) - k7.hoehe(p)) < 1.0 and frei(G.pfad[i], 0.4):
 			best = G.pfad[i]
 	if best.distance_to(p) > m + 6.0 or best == p:          # (off the way: right beside the figure)
-		for r in [1.6, 1.2, 0.9]:
-			for k in range(8):
-				var q: Vector2 = p + Vector2(r, 0).rotated(TAU * k / 8.0)
+		var h: Vector3 = kit.figur.vorne()
+		var hinten := Vector2(-h.x, -h.z).normalized()
+		for r in [1.8, 1.3, 0.9]:
+			for w in [0.6, -0.6, 0.0, 1.2, -1.2, 1.9, -1.9, PI]:
+				var q: Vector2 = p + hinten.rotated(float(w)) * float(r)
 				if frei(q, 0.4) and absf(k7.hoehe(q) - k7.hoehe(p)) < 0.6:
 					return q
 		return p
@@ -304,7 +306,7 @@ func _folgen(dt: float) -> void:
 		geht = false
 	if geht and not spur.is_empty():
 		var v0: float = float(kit.figur.a.cur_speed)
-		var v := clampf((r - luecke) * 1.1, 0.9, maxf(4.6, v0 * 1.15))
+		var v := clampf(v0 * 0.9 + (r - luecke - 0.2) * 1.2, 0.9, maxf(4.6, v0 * 1.15 + 0.6))
 		a.cur_speed = move_toward(float(a.cur_speed), v, dt * 6.0)
 		var schritt: float = float(a.cur_speed) * dt
 		while schritt > 0.0 and not spur.is_empty():
