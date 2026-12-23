@@ -44,6 +44,8 @@ def hoerer():
     """Rückerkennung: faster-whisper «small» auf dem Runner; fehlt es, bleibt das Feld leer"""
     try:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "faster-whisper"], check=True, timeout=400)
+        import site
+        site.addsitedir(site.getusersitepackages())             # (gerade erst angelegt: Python kennt den Ordner noch nicht)
         from faster_whisper import WhisperModel
         m = WhisperModel("small", device="cpu", compute_type="int8")
         return lambda p: " ".join(s.text.strip() for s in m.transcribe(p, language="de", beam_size=1)[0])
@@ -66,7 +68,7 @@ def suche(out, tmp):
     os.makedirs(os.path.join(out, "suche"))
     n = json.load(open(modell("mls", tmp) + ".json"))["num_speakers"]
     wavs = [os.path.join(tmp, "%03d.wav" % i) for i in range(n)]
-    sprechen("mls", [{"text": SUCH_SATZ, "speaker_id": i, "output_file": w} for i, w in enumerate(wavs)], tmp)
+    sprechen("mls", [{"text": SUCH_SATZ, "speaker_id": i, "output_file": w} for i, w in enumerate(wavs)], tmp, 0.65)   # MLS liest sehr langsam vor
     hoer = hoerer()
     res = {}
     for i, w in enumerate(wavs):
