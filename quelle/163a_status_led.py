@@ -192,11 +192,11 @@ def led_ack(src="web"):
     try:
         sound_stop()
     except NameError:
-        pass
+        pass                                             # quiet: part 250 missing
     try:
         protect_cancel_escalation()
     except NameError:
-        pass
+        pass                                             # quiet: part 135 missing
     LIGHTS["strobe_until"] = 0.0
     log_event("sys", f"Alarm acknowledged ({src})" + (" - siren stopped" if playing else "") + ("" if was else " - no alarm was shown"))
     return True
@@ -489,7 +489,7 @@ def log_event(kind, text):                                # + 163a: a fault line
         if LED_FAULT_RE.search(str(text)) and CFG.get("led_fault_pulse", True):
             led_fault(LED_FAULT_RE.search(str(text)).group(0))
     except Exception:
-        pass
+        pass                                             # quiet: inside log_event
     return r
 
 
@@ -500,8 +500,8 @@ def push_alert(kind, text="", **extra):                   # + 163a: an alarm whi
     try:
         if kind in LED_ALARM_KINDS and is_armed():
             led_alarm(kind)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.led", _qe)
     return _push_alert_led_base(kind, text, **extra)
 
 
@@ -640,7 +640,7 @@ def led_sim_buttons(d, now=None, names=None, fire=None, long_of=None):
         try:
             seq = int(b.get("seq") or 0); held = max(0.0, float(b.get("held_ms") or 0) / 1000.0); last = max(0.0, float(b.get("last_ms") or 0) / 1000.0)
         except (TypeError, ValueError):
-            continue
+            continue                                     # quiet: no valid button value
         if st["seq"] is None or st["pid"] != pid or seq < st["seq"]:
             st.update(seq=seq, pid=pid, track=bool(b.get("down")), t_down=now - held)
             if st["track"]:
@@ -703,7 +703,7 @@ def _led_buttons_close():
         try:
             d.close()
         except Exception:
-            pass
+            pass                                         # quiet: closing
     LEDBTN["devs"] = {}; LEDBTN["pins"] = None
 
 

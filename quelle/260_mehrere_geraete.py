@@ -97,8 +97,8 @@ def fleet_poll_one(dev):
     st["checked"] = time.time()
     try:
         fleet_handover(dev, st)                          # 2.96.7 (makeover 16): a person goes from one device to the next
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("fleet.handover", _qe, net_ok=True)
     with FLEET["lock"]:
         old = FLEET["state"].get(dev["id"], {})
         if old.get("ok") and not st["ok"] and is_armed():

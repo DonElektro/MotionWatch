@@ -147,8 +147,8 @@ def audit_web_begin(request, g_):
     try:
         audit_begin(audit_web_who(g_))
         g_.audit_on = True
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("log.audit", _qe)
 
 
 def audit_web_end(g_):

@@ -204,7 +204,7 @@ def ups_i2c_diag(lang=None):
         g6, g16 = ups_x12_gpio(6), ups_x12_gpio(16)
         L.append(f"GPIO 6 ({tr('power at the input', lang)}): {'–' if g6 is None else g6} · GPIO 16 ({tr('charging', lang)}): {'–' if g16 is None else g16}")
     except Exception:
-        pass
+        pass                                             # quiet: only the text of the check
     bt = STATE.get("battery") or {}
     L.append(f"ups_on={bool(CFG.get('ups_on'))} · ups_model={CFG.get('ups_model')} · battery: src={bt.get('src') or '–'}, model={bt.get('model') or '–'}")
     if 1 in found36:

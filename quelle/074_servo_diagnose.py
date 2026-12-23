@@ -84,8 +84,8 @@ def servo_diag_save(force=False):
                 json.dump(d, f)
             os.replace(tmp, _svd_file())
         SVD["dirty"] = False; SVD["saved_t"] = time.time()
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("servo.diag_save", _qe)
 
 
 def _svd_cur():

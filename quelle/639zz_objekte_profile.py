@@ -205,8 +205,8 @@ def animal_hooks_call(key, title, box, pw, ph):
     try:
         if globals().get("gl_active") and gl_active():
             return 0
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.guest_hook", _qe)
     n = 0
     for fn in list(ANIMAL_HOOKS):
         try:
@@ -309,8 +309,8 @@ def _prof_sched(now=None):
         try:
             if s.get("profile") in PROFILES and schedule_active(s, now):
                 got = (s["name"], s["profile"])
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("sched.profile", _qe)
     return got
 
 
@@ -435,8 +435,8 @@ def prof_motion(ai, fg, t0):
             ai.prof_motion_t = t0
         elif STATE.get("warm") or time.time() - float(SENS.get("pir_t") or 0) < 2.0:
             ai.prof_motion_t = t0                             # warm body / PIR also count
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.profile_motion", _qe)
 
 
 _prof_detect_base = AIDetector.detect
@@ -773,8 +773,8 @@ def _obj_remembered_load():
                 THINGS.tracks.append({"id": THINGS.next_id, "label": r["label"], "box": tuple(float(v) for v in r["box"]), "first": time.time(),
                                       "last": time.time(), "seen": 1, "miss": 0, "base": True, "remembered": True, "rep": set(), "patch": None})
                 THINGS.next_id += 1
-        except (AttributeError, TypeError, ValueError):
-            pass
+        except (AttributeError, TypeError, ValueError) as _qe:
+            log_quiet("settings.objects_load", _qe)
 
 
 def things_check(w, small, full, persons_n, t0, objs=None):

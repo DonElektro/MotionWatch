@@ -270,7 +270,7 @@ def ntfy_topics_routes(app, reply, body):
         try:
             resp.headers["Cache-Control"] = "no-store"          # private topics never stay in the browser cache
         except Exception:
-            pass
+            pass                                         # quiet: only a header
         return resp
 
 

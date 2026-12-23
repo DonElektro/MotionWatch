@@ -651,8 +651,8 @@ def place_clear(by="web"):
     place_set_watch([])
     try:
         os.remove(place_dir("place.json"))
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("place.clear", _qe, gone_ok=True)
     PLACE["rec"] = None
     save_settings()
     log_event("sys", f"Place forgotten ({by})")
@@ -733,8 +733,8 @@ def place_report_migrate():
         rec["zones"] = list(rec.get("zones") or []) + [z["id"] for z in ZONES if z.get("src") == "place" and z["mode"] == "report"]
         try:
             _place_save(rec)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("place.migrate_save", _qe)
     return [f"public path of the place -> {len(new)} zone(s) «only report»"] if ok else []
 
 
@@ -773,14 +773,15 @@ def alarm_gate(w, frame, persons, now):
             pub += 1; where = where or zr["name"]; continue
         near = near or at_tent
         keep.append(b)
+    PLACE_GATE["last"] = (now, pub, len(keep))              # for «Warum kein Alarm?» (only noted)
     if pub and now - PLACE_GATE["pub_t"] > 300:
         PLACE_GATE["pub_t"] = now
         log_event("person", f"Person in «{where}» - only reported (zone «only report»)")
         if is_armed() and CFG.get("place_public_push", True):
             try:
                 w.notifier.info(tr("Person on the public path (only reported, no alarm)") + " · " + where, title="{name}: " + tr("Only report"))
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("push.only_report", _qe)
     res = _alarm_gate_base(w, frame, keep, now)
     if res or not keep or not near:
         return res

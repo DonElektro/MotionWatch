@@ -215,8 +215,8 @@ class SightingTracker:
             ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 85])
             if ok:
                 v.update(score=score, jpg=buf.tobytes(), conf=float(conf), img_t=t0)
-        except (cv2.error, ValueError):
-            pass
+        except (cv2.error, ValueError) as _qe:
+            log_quiet("rec.sighting_img", _qe)
 
     def tick(self, t0, force=False):
         for label in [k for k, v in self.open.items() if force or t0 - v["last"] > self.GAP]:
@@ -300,8 +300,8 @@ def diary_action(action, eid, value=None):
         for p in (os.path.join(diary_dir(), e["img"]), os.path.join(diary_dir(), ".thumbs", e["img"])):
             try:
                 os.remove(p)
-            except OSError:
-                pass
+            except OSError as _qe:
+                log_quiet("rec.sighting_delete", _qe, gone_ok=True)
     return True, ""
 
 

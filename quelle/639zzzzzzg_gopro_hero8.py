@@ -702,8 +702,8 @@ def h8_api(d, method, role="admin"):
         CFG["gopro_h8"] = m
         try:
             save_settings()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("settings.gopro_hero8", _qe)
         return {"ok": True, "status": h8_status(did)}, 200
     if do == "pw":                                        # only in memory
         pw = str(d.get("pw") or "")

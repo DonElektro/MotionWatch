@@ -263,8 +263,8 @@ def _tsc_worker():
         try:
             if tsc_on() and shutil.which("tailscale") and (WEB_OPTS.get("https") or CFG.get("https_extra", True)):
                 tsc_check()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("net.cert_loop", _qe, net_ok=True)
         time.sleep(TSC_TICK_S)
 
 
@@ -280,8 +280,8 @@ def ensure_cert():                                       # + 639zzzzzzzt_tailsca
                 cert, key = tsc_files()
                 if tsc_valid(cert, key):
                     return cert, key
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("web.cert_tailscale", _qe)
     return _ensure_cert_tsc()
 
 

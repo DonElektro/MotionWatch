@@ -1,10 +1,22 @@
 #@ MoveEye – Teil 410: KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: alle (Kern)
-#@ Einstieg: MotionWatch (run, _run_loop, handle_recording, foreground, classify)
+#@ Einstieg: MotionWatch (run, _run_loop, handle_recording, foreground, classify), alarm_note() + ALARM_NOTE_HOOKS (Beobachter der Alarm-Entscheide, 5.23.0)
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: pruefstand/pruefstand.py (Prüfstand, Actions «Prüfstand»), werkzeuge/bildstrom_test.py, werkzeuge/almanach_test.py, lowlight_selftest
 #@ Entscheide: Prüfstand vor und nach Änderungen an der Erkennung (CLAUDE.md «Prüfstand»)
+ALARM_NOTE_HOOKS = []   # fn(kind, **what) after every alarm decision - only watches (Schutz › «Warum kein Alarm?», 639zzzzzzzzzzzzzzw); list, no wrapper
+
+
+def alarm_note(kind, **what):
+    """tells the watchers what was decided (kind person / warm / noise). Never raises, never changes the decision."""
+    for h_ in ALARM_NOTE_HOOKS:
+        try:
+            h_(kind, **what)
+        except Exception as _qe:
+            log_quiet("alarm.note", _qe)
+
+
 class MotionWatch:
     def __init__(self):
         self.cap = None                    # the video source (CvSource / PiCamSource), opened in a background thread
@@ -108,30 +120,31 @@ class MotionWatch:
             try:
                 items.append((max(os.path.getmtime(f) for f in fs), sum(os.path.getsize(f) for f in fs), stem, fs))
             except OSError:
-                pass
+                pass                                     # quiet: deleted meanwhile
         items.sort(key=lambda g: g[0])
         total = sum(g[1] for g in items)
         removable = [g for g in items if not _read_sidecar(g[2] + ".json").get("fav")]
         limit = rec_limit_gb() * 1024 ** 3                          # 4.18.1: at most half of the drive
-        removed = 0
+        removed = stuck = held = 0
 
         def card_full():
             try:
                 return shutil.disk_usage(CFG["record_dir"]).free < 400 * 1024 ** 2      # keep 400 MB free for the system
             except OSError:
                 return False
-        while (total > limit or card_full()) and removable and len(items) - removed > 1:
+        while (total > limit or card_full()) and removable and len(items) - removed - stuck > 1:
             _mt, size, stem, fs = removable.pop(0)
             if any(os.path.basename(f) in LIVE_RECS or os.path.basename(f) == self.rec_name for f in fs):
                 continue                                          # never delete what is being recorded right now
-            try:
-                for f in fs:
-                    os.remove(f)
-            except OSError:
-                break
+            # the video first: when it cannot be deleted, its picture and info file stay too. 5.23.0: such a recording is skipped
+            # (before, the cleaning ended there every time) and not counted, so that the others are not all deleted for it
+            if not all(cleanup_rm(f, "rec.cleanup") for f in sorted(fs, key=lambda f: not f.lower().endswith(".mp4"))):
+                total -= size; held += size; stuck += 1
+                continue
             rec_purge_extras(stem)
             total -= size; removed += 1
-        STATE["rec_dir_mb"] = int(total / 1024 ** 2)
+        STATE["rec_dir_mb"] = int((total + held) / 1024 ** 2)
+        cleanup_report("recordings", stuck)
         if removed:
             log_event("rec", f"Cleanup: {removed} old recording(s) deleted, folder now {STATE['rec_dir_mb']} MB")
 
@@ -574,6 +587,7 @@ class MotionWatch:
     def handle_recording(self, frame, persons):
         now = time.time()
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")          # video and snapshot of one event share the same name
+        seen_ = persons                                   # what the detection found (for «Warum kein Alarm?», alarm_note below)
         quiet = bool(CFG.get("kopf_transport")) and bool(CFG["armed"])   # 639zzzt transport mode: film as armed, but no alarm
         if not is_armed() and not quiet:
             persons = []                                  # disarmed: no snapshots, no notifications, no new recordings
@@ -605,6 +619,8 @@ class MotionWatch:
                     log_quiet("rec.alarm_track_begin", _qe)
                 push_alert("person", "person", count=len(persons), source=STATE["source_label"])
                 siren_alarm("person")
+        if seen_:
+            alarm_note("person", w=self, seen=seen_, kept=persons, new=new_person, quiet=quiet, now=now)
         man_rec = now < QUICK["rec_until"]
         want = man_rec or CFG["record"] and ((self.last_person_time > 0 and (now - self.last_person_time) < CFG["record_tail"])
                                   or (CFG["thermal_alarm"] and is_armed() and now - self.last_warm < CFG["record_tail"])
@@ -693,8 +709,8 @@ class MotionWatch:
         try:
             with open(os.path.join(CFG["record_dir"], os.path.splitext(name)[0] + ".json"), "w") as f:
                 json.dump(meta, f)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("rec.meta_save", _qe)
         if info.get("audio") and AUDIO is not None:
             AUDIO.rec_stop(info["audio"], info["frames"], info["fps"])       # joins the sound with the video (background)
         elif g:
@@ -791,7 +807,7 @@ class MotionWatch:
                         try:
                             self.cap.release()
                         except Exception:
-                            pass
+                            pass                         # quiet: closing
                         self.cap = None
                     try:
                         self.reset_scene()                # a running recording is finished, the scene is learnt again later
@@ -995,7 +1011,7 @@ class MotionWatch:
                                                  "boxes": [list(map(int, b)) for b in boxes], "tr": [[t.id, list(map(int, t.box)), len(t.speeds), round(t.speed(), 1),
                                                  round(t.steadiness(), 2), t.lost, t.is_person, t.ai_confirmed, t.is_vehicle] for t in tracks]}) + "\n")
                     except Exception:
-                        pass
+                        pass                             # quiet: only the debug file
                 try:
                     erk_frame(persons, candidates, ai_boxes, pw, ph, t0, small)   # 2.98.13: distance / direction, walk test (415)
                 except Exception as e:
@@ -1170,7 +1186,9 @@ class MotionWatch:
                         self.warm_alerted = True
                         push_alert("warm", "warm", count=len(warm_boxes), source=STATE["source_label"])
                         siren_alarm("warm")
-                        if self.notifier.prealarm(frame, "warm"):
+                        sent_ = self.notifier.prealarm(frame, "warm")
+                        alarm_note("warm", w=self, sent=sent_, now=t0)
+                        if sent_:
                             log_event("person", "Thermal alarm: warm body in the zone - push message sent")
                         else:
                             log_event("person", "Thermal alarm: warm body in the zone" + ("" if is_armed() else " (disarmed - no alarm)"))

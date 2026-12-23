@@ -128,8 +128,8 @@ def _ps5pad_clear_pad():
     if PADPI.get("stick_on"):
         try:
             stick_camera(0.0, 0.0, 30.0, "controller")
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("head.pad_stop_ps5", _qe)
     PADPI.update(axes={}, down={}, hat={"x": 0, "y": 0}, stick_on=False)
 
 

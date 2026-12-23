@@ -468,8 +468,8 @@ def _g2_rm_tree_files(d):
         for f in files:
             try:
                 os.remove(os.path.join(root, f)); n += 1
-            except OSError:
-                pass
+            except OSError as _qe:
+                log_quiet("settings.reset_tree", _qe, gone_ok=True)
         for x in dirs:
             try:
                 os.rmdir(os.path.join(root, x))
@@ -491,8 +491,8 @@ def factory_reset(who="web"):
     try:
         if CFG.get("armed"):
             disarm()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("settings.reset_disarm", _qe)
     try:
         if walktest_on():
             walktest_stop("reset")
@@ -523,8 +523,8 @@ def factory_reset(who="web"):
                 shutil.rmtree(p, ignore_errors=True)
             elif os.path.isfile(p):
                 os.remove(p)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("settings.reset_file", _qe, gone_ok=True)
     for fn in ("SIGHT", "PLACE", "PLACES", "_ATR"):
         try:
             v = globals().get(fn)

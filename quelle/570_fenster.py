@@ -842,7 +842,7 @@ class App:
         self.watch = watch
         self.web = web or WebStream(watch)
         self.root = tk.Tk()
-        self.root.title("MoveEye 5.22.1")
+        self.root.title("MoveEye 5.23.0")
         try:                                             # window / taskbar icon = the app icon
             import base64
             self._icon = tk.PhotoImage(data=base64.b64encode(app_icon_png(64)).decode())
@@ -1245,7 +1245,7 @@ class App:
             if not small:
                 vl = tk.Label(tl, text=APP_VERSION, bg=C["bg"], fg=C["mut"], font=("DejaVu Sans", 8), cursor="hand2"); vl.pack(side="left", padx=(8, 0), pady=(5, 0))
                 vl.bind("<Button-1>", self._ver_tap, add="+"); Tip(vl, tr("About MoveEye"))       # 2.98.33: one tap = «About MoveEye» (584)
-            Tip(nm, f"{tr('Build')} 5.22.1 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
+            Tip(nm, f"{tr('Build')} 5.23.0 · {tr('Pan/Tilt surveillance with AI, patrol & relay')}")
             self._egg_taps = []
             for w_ in tl.winfo_children():                # little extra
                 w_.bind("<Button-1>", self._egg_tap, add="+")
@@ -2347,6 +2347,7 @@ class App:
             mg.columnconfigure(0, weight=1); mg.columnconfigure(1, weight=1)
             if "wandern_tk_dialog" in globals():                                    # 639zzzzzzw: start / end a tour, marks
                 ttk.Button(sbody, text="🥾 " + tr("Tour …"), command=lambda: wandern_tk_dialog(self)).pack(fill="x", pady=(8, 0))
+            ttk.Button(sbody, text="❓ " + tr("Why no alarm?"), command=lambda: warum_tk_open(self)).pack(fill="x", pady=(8, 0))   # 639zzzzzzzzzzzzzzw
             ttk.Button(sbody, text="☾ " + tr("Guard tonight"), command=self._night).pack(fill="x", pady=(8, 0))
             ttk.Button(sbody, text="📍 " + tr("Set up the place"), command=self._place).pack(fill="x", pady=(6, 0))     # 2.98.30 (317, 582)
             # 5.18.0 (owner 21.12.2026): no «Gehtest» here any more - it is in Erkennung (below), like the web page (Einst. › Erkennung)
@@ -3751,7 +3752,7 @@ class App:
                      + (f" · {tr('memory')} {pj_['ram_mb']} MB" if pj_.get("ram_mb") else ""))
         self._status("Auto-tune", f"{st['auto_status']} · {st['auto_changes']} {tr('automatic changes')}")
         self._status("Security", seclogin_text())
-        self._status("Notifications", f"{tr('status')}: {st['notify_status']}")
+        self._status("Notifications", f"{tr('status')}: {log_text_show(st['notify_status'])}")
         hs = st["hotspot"] or {}
         a_st = st["arm_state"]
         fc_ = arm_forecast_text()                      # 2.98.13: battery forecast (066)
@@ -3801,7 +3802,7 @@ class App:
                 self.log.config(state="normal"); self.log.delete("1.0", "end")
                 for e in events:
                     self.log.insert("end", e["t"] + "  ", "t")
-                    self.log.insert("end", (LOG_ICON.get(e["kind"], "·") + " " if CFG.get("msg_icons", True) else "") + e["text"] + "\n", e["kind"])   # 2.96.4
+                    self.log.insert("end", (LOG_ICON.get(e["kind"], "·") + " " if CFG.get("msg_icons", True) else "") + log_text_show(e["text"]) + "\n", e["kind"])   # 2.96.4
                 self.log.config(state="disabled")
 
     def _update_wifi(self):

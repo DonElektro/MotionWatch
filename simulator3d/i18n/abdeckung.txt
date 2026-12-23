@@ -6,7 +6,7 @@ Unsicher markiert: 969
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
 Nicht mehr im Code (noch in texte.json): 543
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 37394, schlüssel 29575, keine Wörter 19302, index 13567, technisch 4898, doc 3591, einheit 418, log 245, html 218, englisch 156, stringname 148, pfad 132, klasse 58, shader 8
+Übersprungen (Grund: Anzahl): kennung 37605, schlüssel 29591, keine Wörter 19308, index 13569, technisch 4917, doc 3615, einheit 418, log 246, html 218, englisch 156, stringname 148, pfad 132, klasse 58, shader 9
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -1815,7 +1815,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   simint.gd:500  ' · Servosignal schwach (Kopf zittert)'
   simint.gd:507  '-Servo blockiert'
   surprise.gd:113  'Überraschung: '
-  szenenplus.gd:768  'Spiel zur Szene: '
+  szenenplus.gd:771  'Spiel zur Szene: '
   templates.gd:266  'Lizenz: '
   templates.gd:338  'Datei nicht lesbar: '
   templates.gd:342  'Kann nicht speichern: '

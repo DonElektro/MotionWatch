@@ -525,8 +525,8 @@ def _testv_switch_work(path):
         try:
             if getattr(w, "sights", None) is not None:
                 w.sights.tick(time.time(), force=True)
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("rec.sightings_store", _qe)
         save_settings_now()
         _close_fds_on_exec()
         os.execve(sys.executable, [sys.executable, os.path.abspath(__file__)] + _base_args(), dict(os.environ, MW_TESTV_WATCH=jp))
@@ -960,8 +960,8 @@ def _testv_child_loop():
         if k % 5 == 0:
             try:
                 testv_child_enforce()
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("testv.child_enforce", _qe)
 
 
 def testv_child_state(L):
@@ -1077,8 +1077,8 @@ def testv_api(d, lang=None):
             CFG.update(testv_port=p, testv_hours=max(0.25, min(24.0, h)), testv_push=bool((d or {}).get("push")))
             try:
                 save_settings()
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("settings.testversion", _qe)
             TESTV.update(msg="Saved.", err="", fmt={})
     else:
         ok_, why = False, "?"
@@ -1209,8 +1209,8 @@ def load_settings(*a, **k):                                    # + 639zzzzzzzu: 
     if TESTV_ENV:
         try:
             testv_child_enforce()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("testv.child_enforce_load", _qe)
     return r
 
 
