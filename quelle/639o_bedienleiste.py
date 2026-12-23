@@ -435,7 +435,8 @@ MWB_JS = r"""<script>
   function idOf(o) {                         // a stable id: data-view (grp:… / sec:…, the same as the Pi window), id, data-k, data-g …
     if (o._id) return o._id;
     const n = o.el, d = n.dataset || {};
-    let id = d.mwbId || d.view || n.id || (d.k ? "k:" + d.k : "") || (d.g ? "g:" + d.g : "") || (d.fold ? "f:" + d.fold : "");
+    // a group of the settings: its fixed id (639wl) - the text of its title row still grows while the page is built, and it changes with the language
+    let id = d.mwbId || (d.wk && n.classList.contains("lkm") ? "wk:" + d.wk : "") || d.view || n.id || (d.k ? "k:" + d.k : "") || (d.g ? "g:" + d.g : "") || (d.fold ? "f:" + d.fold : "");
     if (!id) { const h = n.querySelector(":scope > summary, :scope > .sc-hd, :scope > .sc-sh"), i = h && (h.getAttribute("data-i18n") ? h : h.querySelector("[data-i18n]"));
       const t = i ? i.getAttribute("data-i18n") : (h ? h.textContent : "");
       id = "t:" + (o.par ? idOf(o.par) + "/" : "") + String(t || "").replace(/[▾▸▼▶]/g, "").replace(/\(\d+\)/g, "").replace(/\s+/g, " ").trim().slice(0, 60); }
