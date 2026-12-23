@@ -21,7 +21,7 @@
 #   Regeln für Knöpfe und Felder von «Apple» (html.mw-apple :is(button,.btn) …), ohne !important.
 # Nacht-Ansicht rot (html.sxnight): nur Werte aus den gemeinsamen Farben, darum bleibt dort alles rot.
 # ----------------------------------------------------------------------------
-UI_PAGES = ["TAUSCH_PAGE", "CLAUDE_CHAT_PAGE", "BLINKI_PAGE", "BKS_PAGE", "CK_PAGE", "RADIO_PAGE", "VL_PAGE", "SB_UI_PAGE", "WX_PAGE", "FM_PAGE", "PLACE_PAGE"]                                          # template names (looked up at call time, like ST_PAGES)
+UI_PAGES = ["TAUSCH_PAGE", "CLAUDE_CHAT_PAGE", "BLINKI_PAGE", "BKS_PAGE", "CK_PAGE", "RADIO_PAGE", "VL_PAGE", "SB_UI_PAGE", "WX_PAGE", "FM_PAGE", "PLACE_PAGE", "NACHT_PAGE", "WANDERN_PAGE", "WH_PAGE", "KQ_PAGE"]                                          # template names (looked up at call time, like ST_PAGES)
 
 UI_CSS = r"""<style id="ui-css">
 /* 639zzzzzzzzzzzzzva: the parts of the sub-pages; --u-…: Classic = the usual colours, Apple = its values */
