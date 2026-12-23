@@ -428,7 +428,7 @@ func bauen(f, key: String, haar: String, hut: String, p: Dictionary, w := {}) ->
 	ober = str(w.get("oben", ""))
 	if not OBEN.has(ober):
 		ober = "shirt" if kurz else "jacke"                       # nach dem Wetter
-	sack = bool(fig.a.look.get("pack", false))
+	sack = bool((fig.a.look if fig.a.controlled else fig.a.npc_look).get("pack", false))
 	var k: Dictionary = _pk["man"]["koepfe"][key]
 	var t := _teile(str(k["file"]))
 	var sk: Skin = t["Haut"][1]

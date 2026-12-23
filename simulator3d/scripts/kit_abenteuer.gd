@@ -1665,6 +1665,9 @@ func sag(text: String, wer: String, d := 0.0) -> void:
 	_sub_bis = uhr + (d if d > 0.0 else clampf(1.4 + text.length() * 0.055, 2.2, 7.0))
 	if figur != null and figur.ok() and wer == "figur":
 		figur.a.sprechen(minf(3.0, text.length() * 0.06))
+	var wp = personen.get("gv" if wer == "grossvater" else wer, null)          # Lia, Toni, Grossvater im Bild: der Mund bewegt sich
+	if wp != null and is_instance_valid(wp):
+		wp.sprechen(minf(3.0, text.length() * 0.06))
 	var sek := _stimme(text, wer)
 	if sek > 0.0:
 		_sub_bis = maxf(_sub_bis, uhr + sek + 0.4)               # the subtitle stays while the voice speaks
@@ -1841,6 +1844,9 @@ func _person(id: String, e: Dictionary) -> void:
 	for k in (STORY_LOOK.get(id, {}) as Dictionary):        # who the figure is (MakeHuman would choose by chance otherwise)
 		if not lk.has(k):
 			lk[k] = STORY_LOOK[id][k]
+	var fg: Dictionary = preload("res://scripts/kit_aussehen.gd").person(main, id)   # das neue Aussehen (figur_kopf.gd)
+	if not fg.is_empty():
+		lk["figur"] = fg
 	if not lk.has("haar"):                                 # the hair style of the MakeHuman figure (it has no plait: long)
 		lk["haar"] = {"zopf": "lang", "lang": "lang", "kurz": "kurz"}.get(str(lk.get("kopf", "")), "")
 		if str(lk["haar"]) == "":

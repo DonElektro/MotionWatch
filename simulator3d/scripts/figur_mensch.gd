@@ -174,6 +174,13 @@ func build(actor, p: Dictionary) -> void:
 	sex = str(p.get("sex", ""))
 	if sex == "":
 		sex = "f" if randf() < (0.45 if not v in ["police", "burglar", "courier"] else 0.25) else "m"
+	var npc: bool = not a.controlled and not a.preview            # die eigene Figur (erkunden_figur.gd) oder eine Person der Geschichte (kit_aussehen.gd)
+	var fw: Dictionary = (a.look.get("figur", {}) if a.controlled else (a.npc_look.get("figur", {}) if npc else {}))
+	if npc and not fw.is_empty():                                 # wer sie ist, nicht Zufall
+		p["bau"] = str(fw.get("bau", "schlank"))
+		p["skin"] = Color.html(str(fw["haut"]))
+		p["hair"] = Color.html(str(fw["haarfarbe"]))
+		p["shorts"] = false
 	var bau := str(p.get("bau", ""))
 	if bau == "":
 		bau = "kraeftig" if float(p.get("wide", 1.0)) > 1.05 else "schlank"
@@ -201,7 +208,6 @@ func build(actor, p: Dictionary) -> void:
 		hair_key = str(hs[randi() % hs.size()])
 	_short = [bool(p.get("shorts", false)), bool(p.get("short_sleeves", false))]
 	_hood = bool(p.get("hood", false))
-	var fw: Dictionary = a.look.get("figur", {}) if a.controlled else {}      # nur die eigene Figur (erkunden_figur.gd)
 	var kopf_hut := str(fw.get("hut", ""))
 	var kopf_haar := str(fw.get("haar", hair_key))
 	if not fw.is_empty() and mpack_path() != "" and FigurKopf.waehlen(a.main, fw) and FigurKopf.gibt_es(body_key, kopf_haar, kopf_hut):

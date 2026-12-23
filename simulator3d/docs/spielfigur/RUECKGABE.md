@@ -1,14 +1,16 @@
-STATUS: TEILE 1-6 ÜBERNOMMEN IN SIM 3.128.0 (real-sim-3128, noch nicht veröffentlicht)
+STATUS: TEILE 1-7 ÜBERNOMMEN IN SIM 3.128.0 (real-sim-3128, noch nicht veröffentlicht)
 
 Datum: 23.12.2026, 06:45
 Zweig: `wip-spielfigur` · **Übernehmen: genau Commit `807a31f`** (enthält origin/main mit Sim 3.125.0 und MoveEye 5.23.0; Sim 3.126.0 noch nicht)
-Spätere Commits in diesem Zweig gehören zu Teil 7 (Geschichte) und sind NICHT Teil dieser Übernahme.
+Beim Einmischen von Sim 3.126.0 gibt es genau einen Konflikt: `simulator3d/i18n/abdeckung.txt` (erzeugte Datei). Fassung von main nehmen, dann `python3 werkzeuge/sim_texte.py`.
+Teil 7 (Geschichte): Commit `5266ffe`.
 
 ## Freigabe
 - Probestück: Bilder gesehen, **mit dem Codewort freigegeben am 23.12.2026, 00:24**. Bau des Rests: Codewort 00:27.
 - Teile 1-6: Bilder gesehen, **mit dem Codewort freigegeben am 23.12.2026, 06:28**, ausdrücklich ohne Teil 7 (Geschichte) zu übernehmen.
 - Danach nur noch geändert: Bart in der einfachen Fassung dichter und heller (dem Besitzer angekündigt), origin/main eingemischt.
-- Aussehen von Grossvater, Toni und Lia: Vorschlagsbild mit dem Codewort freigegeben um 06:28, noch nicht eingebaut.
+- Teil 7 (Geschichte): Lia mit dem Codewort freigegeben um 06:28, Grossvater / Vater und Toni als junge Männer um 07:35.
+- Teil 7 mit zu übernehmen: mit dem Codewort freigegeben am 23.12.2026, 08:16 (Quelle Commit `5266ffe`).
 
 ## Entscheide des Besitzers (Fragebogen 23.12.2026)
 - Einfache Stufe: «Automatisch, mit Schalter»
@@ -24,11 +26,11 @@ Spätere Commits in diesem Zweig gehören zu Teil 7 (Geschichte) und sind NICHT 
 | 4 Regenjacke, Weste, Pulli, Shirt, kurze Hose | gebaut |
 | 5 Fenster «Figur gestalten» (neue Reiter Gesicht, Haare, Hut), Kamera nah am Kopf, 5 Sprachen, Handy | gebaut |
 | 6 Einfache Fassung, automatisch oder unter «Unterwegs»; beide Pakete in den Downloads Windows / Linux, sonst Nachladen | gebaut |
-| 7 Geschichte: eigene Figur und Personen | offen, folgt separat |
+| 7 Geschichte: eigene Figur spielt den Helden, Lia, Grossvater / Vater und Toni (`kit_aussehen.gd`) | gebaut in Commit `5266ffe` (mit Sim 3.126.0), übernommen |
 
 - Pakete: `koepfe_v1.zip` (46 MB, fein) und `koepfe_leicht_v1.zip` (17 MB, einfach); `menschen_v1.zip` unverändert
 - Nach jedem Neubau der Pakete: `werkzeuge/koepfe_ins_paket.sh --eintragen` (Grösse und Prüfsumme in `figur_kopf.gd`)
-- `actor.gd` und `kit_figur.gd` nicht angefasst. Alte gespeicherte Figuren bleiben gültig.
+- `actor.gd` nicht angefasst, `kit_figur.gd` erst in Teil 7. Alte gespeicherte Figuren bleiben gültig.
 
 ## Am Bild geprüft
 - Alle acht Körper, alle Frisuren, Hüte, Brillen, Bartformen, Kleider, acht Gesichter, Regler an beiden Enden (Standbilder)
@@ -40,7 +42,11 @@ Spätere Commits in diesem Zweig gehören zu Teil 7 (Geschichte) und sind NICHT 
 figur_kopf (106 Prüfungen), erkunden_figur (54), figur_immer, figuren_matt, story_figuren, anim, kit_rollen, kit_figur, menschen_paket (mit den neuen Paketen). Gelaufen nach dem Einmischen von Sim 3.125.0.
 `kit_figur` wackelt bei «Leiter: oben auf der Wand»: hier 2 von 4 Läufen rot, auf unverändertem main (Sim 3.123.0) 3 von 6 rot.
 
+Teil 7 (Commit `5266ffe`): dazu kit_rollen (erweitert), Kapitel 1, 3, 4, 5 und 6 ganz durchgespielt, grün. Am Bild: Kapitel 6 mit
+eigener Figur und Lia, eine Rückblende. Geändert dafür: `kit_figur.gd` (Aussehen), `kit_abenteuer.gd` (`_person`, `sag`).
+
 ## Nicht geprüft
+- Teil 7: Kapitel 2 am Stück, Kapitel 7 (kommt mit Sim 3.127.0), Mund von Lia und Toni am Bild
 - CI auf GitHub, HP, Web, echtes Handy, echte Grafikkarte
 - Nachladen der Pakete aus dem Netz (geht erst, wenn sie auf main liegen)
 - Mund beim Sprechen und Bewegungen als Film, Wärmebild am Bild, Fenster in fr / it / rm / en am Bild, Übersetzungen durch eine Fachperson
