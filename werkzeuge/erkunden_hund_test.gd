@@ -65,11 +65,12 @@ var _pf_gl := 0.0
 func _beobachten(g, s: float) -> Dictionary:
 	"""s Sekunden zusehen: Gangarten, tiefste Pfote, grösstes Rutschen, Luft"""
 	var seen := {}
-	var t := 0.0
 	g.messung_neu()
-	while t < s:
+	# 23.12.2026: s Sekunden des Hundes (g.uhr, höchstens 0,05 s je Bild), nicht der Uhr – unter 20 Bildern/s kam er sonst zu wenig weit
+	var u0: float = g.uhr
+	var ende := Time.get_ticks_msec() + 60000
+	while g.uhr - u0 < s and Time.get_ticks_msec() < ende:
 		await wait(0.1)
-		t += 0.1
 		seen[str(g.gang) if float(g.tempo) > 0.1 else "steht"] = true
 		if g.in_luft():
 			seen["luft"] = true
@@ -377,8 +378,17 @@ func _run() -> void:
 			continue
 		g.messung_neu()
 		var ok_start: bool = H.trick(id)
-		await wait(minf(Tricks.dauer(id), 4.0) + 0.4)
 		var halten: bool = bool(Tricks.POSEN[id].get("halten", false))
+		# 23.12.2026: der Hund rechnet höchstens 0,05 s je Bild; unter 20 Bildern/s dauert ein Trick darum länger als nach der Uhr
+		# («Trick graben läuft und endet» wurde rot, graben ist mit 3,9 s der längste). Gemessen wird die Zeit des Hundes.
+		var tz := 0.0
+		if halten:
+			await wait(minf(Tricks.dauer(id), 4.0) + 0.4)
+		else:
+			var ende := Time.get_ticks_msec() + 30000
+			while g.trick == id and Time.get_ticks_msec() < ende:
+				tz = maxf(tz, g.trick_t)
+				await process_frame
 		if halten:
 			ok("Trick %s läuft und hält" % id, ok_start and g.trick == id)
 			_hund({"lauf": [0.6, 0.0, 0.6, false]})
@@ -386,7 +396,7 @@ func _run() -> void:
 			if g.trick == id:
 				g.trick_ende()
 		else:
-			ok("Trick %s läuft und endet" % id, ok_start and g.trick == "")
+			ok("Trick %s läuft und endet" % id, ok_start and g.trick == "" and tz > Tricks.dauer(id) - 0.4 and tz < Tricks.dauer(id) + 0.4)
 		await wait(0.4)
 		print("    Trick %s: tiefste Pfote %.3f" % [id, float(g.min_boden)])
 		_pf_min = minf(_pf_min, float(g.min_boden))

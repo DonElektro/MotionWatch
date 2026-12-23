@@ -1781,7 +1781,7 @@ func film_eintrag(e: Dictionary, sprung: bool) -> void:
 				main.spawn(str(e.get("art", "fox")), par.W(f), par.W(t))
 		"maggie_warnen":
 			if hund != null and not sprung:
-				hund.warnen(par.welt(float(e["s"]), float(e["q"])))
+				hund.warnen(par.welt(float(e["s"]), float(e["q"])), float(e.get("bleib", 0.0)))
 		"maggie_warnen_tal":
 			if hund != null and not sprung:
 				hund.warnen(par.W(par.G(float(e["x"]), float(e["z"]))))
@@ -1800,7 +1800,7 @@ func film_eintrag(e: Dictionary, sprung: bool) -> void:
 			main.weather = str(e.get("w", "clear"))
 		"maggie_lauf":
 			if hund != null and not sprung:
-				hund.zur_figur_laufen(par.welt(float(e["s"]), float(e["q"])))
+				hund.zur_figur_laufen(par.welt(float(e["s"]), float(e["q"])), float(e.get("bleib", 0.0)))
 		"karte_zeigen":
 			hud.karte_bild(str(e.get("teil", "halb")))
 		"karte_weg":

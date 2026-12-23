@@ -50,9 +50,20 @@ func _bis(f: Callable, max_s: float) -> bool:
 var stall_seen := false
 
 
+var fahrt_s := 0.0
+
+
+func _tempo() -> float:
+	"""m/s der letzten Fahrt ab der Ausgangslage. 23.12.2026: Weg durch die wirklich gefahrene Zeit – der Mover rechnet mit der echten
+	Zeit zwischen seinen Bildern (main._drive_t), ein Hänger des Rechners machte den Weg länger als «1 s»"""
+	return main.rig.position.length() / maxf(fahrt_s, 0.01)
+
+
 func _fahre(l: float, r: float, s: float, follow = null) -> void:
 	var t0 := Time.get_ticks_msec()
 	stall_seen = false
+	fahrt_s = 0.0
+	var tv: float = main._drive_t
 	while Time.get_ticks_msec() - t0 < int(s * 1000.0):
 		if main.mfolge != null and main.mfolge.stall:
 			stall_seen = true
@@ -61,6 +72,8 @@ func _fahre(l: float, r: float, s: float, follow = null) -> void:
 			main.mw["follow"] = follow
 		main.mw_t = main.now()
 		await process_frame
+		fahrt_s += clampf(main._drive_t - tv, 0.0, 1.0)
+		tv = main._drive_t
 	main.mw["drive"] = {"l": 0.0, "r": 0.0}
 	main.mw.erase("follow")
 	await wait(0.2)
@@ -144,7 +157,7 @@ func _run() -> void:
 	main.ground_fn = func(_x, _z): return 0.0
 	main.mover_home()
 	await _fahre(1.0, 1.0, 1.0)
-	ok("0 kg flach: Tempo wie bisher (~0,8 m)", main.rig.position.length() > 0.6 and main.rig.position.length() < 1.1)
+	ok("0 kg flach: Tempo wie bisher (0,8 m/s): %.2f" % _tempo(), main.rig.position.length() > 0.6 and absf(_tempo() - 0.8) < 0.08)
 	# ---- 6. Fahrzeug ----
 	var got := []
 	main.quad_hook = func(v: float, w: float): got.append([v, w])
@@ -188,10 +201,10 @@ func _run() -> void:
 	main.mover_home()
 	await _fahre(1.0, 1.0, 1.0, {"on": true, "vehicle": "mover", "v": 1.4, "w": 0.0, "st": "follow", "full": 1.4})
 	print("  1 s volle Ketten mit «Folge mir»: ", main.rig.position.length(), " m")
-	ok("1 s volle Ketten mit «Folge mir»: ~1,4 m (mehr als 0,8, nie mehr als Schritttempo)", main.rig.position.length() > 1.0 and main.rig.position.length() < 1.75)
+	ok("1 s volle Ketten mit «Folge mir»: ~1,4 m/s (mehr als 0,8, nie mehr als Schritttempo): %.2f" % _tempo(), main.rig.position.length() > 1.0 and absf(_tempo() - 1.4) < 0.14)
 	main.mover_home()
 	await _fahre(1.0, 1.0, 1.0)
-	ok("danach ohne «Folge mir»: wieder ~0,8 m", main.rig.position.length() > 0.6 and main.rig.position.length() < 1.1)
+	ok("danach ohne «Folge mir»: wieder 0,8 m/s: %.2f" % _tempo(), main.rig.position.length() > 0.6 and absf(_tempo() - 0.8) < 0.08)
 	# ---- 7. Steuerung + Einstellungen ----
 	r = main._control({"action": "folge_test", "do": "last", "kg": 45, "motor": "stark"})
 	ok("folge_test last", r.get("ok", false) and main.mover_last == 45.0 and main.mover_motor == "stark")

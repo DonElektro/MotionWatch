@@ -177,15 +177,21 @@ func _run() -> void:
 	var d0: float = fw.dist[0]
 	main.mover_max = 0.8
 	var t0 := Time.get_ticks_msec()
+	# 23.12.2026: der Mover rechnet mit der echten Zeit zwischen seinen Bildern (main._drive_t). Ein Hänger vor dem ersten oder nach dem
+	# letzten Bild zählte zum Weg, aber nicht zu den 1,5 s. Gemessen wird darum das Tempo über genau die Zeit, die er gefahren ist.
+	var zeit := 0.0
+	var tv: float = main._drive_t
 	while Time.get_ticks_msec() - t0 < 1500:                 # MoveEye fährt (beide Raupen / Seiten vorwärts)
 		main.mw["drive"] = {"l": 1.0, "r": 1.0}
 		main.mw_t = main.now()
 		await process_frame
+		zeit += clampf(main._drive_t - tv, 0.0, 1.0)
+		tv = main._drive_t
 	main.mw["drive"] = {"l": 0.0, "r": 0.0}
 	await wait(0.3)
 	var gone: float = main.rig.global_position.distance_to(p0)
-	print("  gefahren %.2f m, Räder %.2f m" % [gone, fw.dist[0] - d0])
-	ok("fährt wie bisher (vorwärts, 0,8 m/s)", gone > 0.6 and gone < 1.5)
+	print("  gefahren %.2f m in %.2f s, Räder %.2f m" % [gone, zeit, fw.dist[0] - d0])
+	ok("fährt wie bisher (vorwärts, 0,8 m/s): %.2f m/s" % (gone / maxf(zeit, 0.01)), gone > 0.6 and absf(gone / maxf(zeit, 0.01) - 0.8) < 0.08)
 	ok("Räder drehen sich mit dem Weg", absf((fw.dist[0] - d0) - gone) < 0.05 and absf(fw.sides[0]["wheels"][0]["spin"].rotation.x) > 0.5)
 	main.mover_home()
 	# ---- 5. Lite, zurück auf Raupen, gemerkt ----

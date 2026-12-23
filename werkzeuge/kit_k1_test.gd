@@ -172,6 +172,10 @@ func _lauf() -> void:
 		if tier != null:
 			film_sicht("Murmeltier", tier.global_position + Vector3(0, 0.25, 0), [tier])
 			film_sicht("Maggie beim Murmeltier", k.hund_pos() + Vector3(0, 0.35, 0), [])
+			# 23.12.2026: sie lief nach dem Ankommen und nach dem Bellen gleich zur Figur zurück und aus dem Bild (je flüssiger der
+			# Rechner, desto weiter) – jetzt bleibt sie («bleib»). Darum nochmals beim «Wuff! (Doch.)» (Film 6,0 s).
+			await _warte(1.4)
+			film_sicht("Maggie beim «Wuff! (Doch.)»", k.hund_pos() + Vector3(0, 0.35, 0), [])
 	fix_shots_frei()
 	# 8 Maggie fetches
 	await filme_weg()

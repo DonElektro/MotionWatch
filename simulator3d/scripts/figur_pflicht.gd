@@ -118,6 +118,7 @@ func _ready() -> void:
 	_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_lbl.visible = false
+	_lbl.add_to_group("ruhe_bleibt")                     # 23.12.2026: erkunden_ruhe.gd blendete den Hinweis alle 0,25 s für ein Bild aus (er blinkte)
 	cl.add_child(_lbl)
 
 
