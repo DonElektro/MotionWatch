@@ -7,8 +7,8 @@
 #@ Entscheide: Schweizer Karte in 3D, Schalter «2D | 3D» wie im Bergtal (Idee 42, Besitzer 28.11.2026)
 # ----------------------------------------------------------------------------
 # Idee 42 des Besitzers «Schweizer Karte in 3D» (28.11.2026):
-#   * Schalter «2D | 3D» oben links in der Karte, gleich wie im Bergtal (639zzzzzt, Klasse kq-sw); auf der Schweizer Karte
-#     steht dort schon «Standard | Topo» – «2D | 3D» kommt direkt darunter. Pro Browser gemerkt (mw-kq-3d). 3D: Gelände
+#   * «2D | 3D» im Ebenen-Knopf der Karte (639zzzzzzzzzzzzzvd, ab 5.26.0; vorher ein eigener Schalter), gleich wie im Bergtal
+#     (639zzzzzt). Pro Browser gemerkt (mw-kq-3d). 3D: Gelände
 #     (setTerrain, Überhöhung K3_EX), neigen und drehen (zwei Finger, rechte Maustaste, Kompass), Himmel; 2D wie bisher.
 #     Auch im Vollbild «⛶» (der Schalter liegt im Kartenkasten).
 #   * Höhen, in dieser Reihenfolge: (a) das Relief der Topo-Karte (relief-ch-N.pmtiles, swissALTI3D 10 m, terrarium-WebP

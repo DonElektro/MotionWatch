@@ -111,6 +111,7 @@ def main():
 
             def seite(vp, stil="apple", theme="dark", lang="de", nacht=False, welt="ch", echt_fs=False):
                 mob = min(vp) < 900
+                req("/api/ui", {"set": {"mw-stil": stil, "mw-lang": lang, "mw-theme": theme, "mw-night": "1" if nacht else "0"}})   # these hold for every device
                 ctx = br.new_context(viewport={"width": vp[0], "height": vp[1]}, is_mobile=mob, has_touch=mob, device_scale_factor=2 if mob else 1,
                                      http_credentials={"username": "admin", "password": PW}, locale="de-CH")
                 ctx.add_init_script("try{const L=localStorage;L.setItem('mw-lang','%s');L.setItem('mw-theme','%s');L.setItem('mw-stil','%s');L.setItem('mw-sheet','page');%s"
@@ -126,7 +127,8 @@ def main():
                 return ctx, pg, (lambda s: pg.tap(s)) if mob else (lambda s: pg.click(s))
 
             def bild(pg, name):
-                if a.bilder:
+                if a.bilder:                                                   # without the names of the test data
+                    pg.evaluate("() => KQMAP.getStyle().layers.forEach(l => { if (l.type === 'symbol') KQMAP.setLayoutProperty(l.id, 'visibility', 'none'); })"); pg.wait_for_timeout(400)
                     pg.screenshot(path=os.path.join(a.bilder, name + ".png"))
 
             def karte(pg):                                                     # a real tap on the map, low in the middle, beside the menu and the buttons
@@ -188,7 +190,7 @@ def main():
             ok(pg.locator("#eo-bar button").count() == 10 and pg.locator("#eo-bar button[data-sym=tent]").is_visible(), "aufgeklappt: alle 9 Symbole und das eigene")
             pg.evaluate("() => document.getElementById('kq-setz').scrollIntoView({block: 'center'})"); pg.wait_for_timeout(200); bild(pg, "handy_apple_dunkel_setzen")
             tap("#eo-bar button[data-sym=tent]"); pg.wait_for_selector("#eo-hint", timeout=5000); pg.wait_for_timeout(900)
-            ok(pg.evaluate("() => { const r = document.getElementById('eo-hint').getBoundingClientRect(), b = document.getElementById('kbm-b').getBoundingClientRect(); const h = document.querySelector('header'); return r.top >= (h ? h.getBoundingClientRect().bottom : 0) && r.bottom < innerHeight && r.left >= b.right; }"), "Symbol gewählt: Karte mit Hinweis im Bild, neben dem Knopf")
+            ok(pg.evaluate("() => { const r = document.getElementById('eo-hint').getBoundingClientRect(), b = document.getElementById('kbm-b').getBoundingClientRect(); const h = document.querySelector('header'); return r.top >= (h ? h.getBoundingClientRect().bottom : 0) && r.bottom < innerHeight && r.left >= b.right; }"), "Symbol gewählt: Karte mit Hinweis im Bild, neben dem Knopf"); bild(pg, "handy_apple_dunkel_hinweis")
             s1 = pg.evaluate(stand); tap("#kbm-b"); karte(pg)
             ok(pg.evaluate(stand) == s1 and not pg.evaluate(offen), "Setzen läuft: der Tipp zum Schliessen setzt nichts")
             karte(pg); pg.wait_for_selector("#eo-card", timeout=10000); pg.wait_for_timeout(500)
@@ -234,7 +236,7 @@ def main():
                 ctx.close()
             ctx, pg, tap = seite((1366, 900), echt_fs=True)                      # the real Fullscreen API
             tap("#kq-full"); pg.wait_for_function("() => document.fullscreenElement && document.fullscreenElement.id === 'kq-map'", timeout=10000); pg.wait_for_timeout(500)
-            tap("#kbm-b"); a1 = pg.locator("#kbm").is_visible(); tap("#kbm-setz")
+            tap("#kbm-b"); a1 = pg.locator("#kbm").is_visible(); tap("#kbm-b"); tap("#kbm-setz")
             ok(a1 and pg.locator("#kq-map>#eo-bar").is_visible(), "Fullscreen API: Menü und Symbole auf der Karte")
             ctx.close()
             ok(not errs, "keine JS-Fehler" + (f" ({errs[:3]})" if errs else ""))

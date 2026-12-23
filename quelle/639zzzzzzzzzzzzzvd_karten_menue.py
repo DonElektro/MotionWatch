@@ -34,7 +34,7 @@ KBM_CSS = r"""<style id="kbm-css">
 .ui #kbm .u-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ui #kbm .u-pic{border:2px solid transparent;border-radius:10px;background:var(--u-ic);text-align:center}.ui #kbm .u-pic[aria-pressed=true]{border-color:var(--acc)}
 .ui #kbm .u-pic>.u-p{height:38px}.ui #kbm .u-pic>b{padding:6px 2px;font-size:14px}
-html.sxnight #kbm .u-p{filter:grayscale(1) brightness(.38)}html.sxnight .ui #kbm .u-pic[aria-pressed=true]{border-color:var(--txt)}
+html.sxnight #kbm .u-p{filter:grayscale(1) brightness(.38)}html.sxnight .ui #kbm .u-pic[aria-pressed=true]{border-color:var(--txt)!important}
 @media(max-height:500px) and (min-width:560px){#kbm{left:calc(66px + var(--kl));top:calc(10px + var(--kt));width:420px;max-width:calc(100% - 134px - var(--kl) - var(--kr));max-height:calc(100% - 20px - var(--kt) - var(--kb))}
  .ui #kbm .u-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* the buttons on the right in the same look and size (MapLibre: 29 px, always white) */

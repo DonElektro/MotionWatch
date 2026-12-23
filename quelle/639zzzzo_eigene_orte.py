@@ -935,7 +935,7 @@ EO_JS = r"""
     hint(T("Tap on the map:") + " " + (s.em || "") + " " + T("set {name}").replace("{name}", s.name), inp);
     if (window.KBM) KBM.strip(false);
     const M = $("#kq-map"), hd = document.querySelector("header");
-    if (!M.classList.contains("kq-fs")) { M.style.scrollMarginTop = ((hd ? hd.getBoundingClientRect().bottom : 0) + 10) + "px"; M.scrollIntoView({behavior: "smooth", block: "start"}); }   // the hint is at the top of the map
+    if (!M.classList.contains("kq-fs")) { M.style.scrollMarginTop = ((hd && getComputedStyle(hd).position !== "static" ? hd.offsetHeight : 0) + 10) + "px"; M.scrollIntoView({behavior: "smooth", block: "start"}); }   // the hint is at the top of the map
     if (inp) setTimeout(() => inp.focus({preventScroll: true}), 50);
   }
   function hint(txt, extra) {
