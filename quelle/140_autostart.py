@@ -257,6 +257,39 @@ START_WD = {"on": False, "f": None, "last_hung": False}   # last_hung: the last 
 START_WD_S = 90                 # before the systemd watchdog (WatchdogSec=120, counted from the last «alive» of the old program)
 
 
+START_WD_C_S = 10               # so much later faulthandler ends a program whose Python threads cannot run any more
+
+
+def _start_wd_dump(f):
+    """where every thread is, in the words of faulthandler, the main thread last. Only names and line numbers (no source lines)"""
+    main = threading.main_thread().ident; names = {t.ident: t.name for t in threading.enumerate()}
+    frames = sys._current_frames()
+    for tid in sorted(frames, key=lambda i: i == main):
+        f.write("Thread 0x%x [%s] (most recent call first):\n" % (tid, names.get(tid, "?")))
+        fr, n = frames[tid], 0
+        while fr is not None and n < 100:
+            f.write('  File "%s", line %s in %s\n' % (fr.f_code.co_filename, fr.f_lineno, fr.f_code.co_name))
+            fr = fr.f_back; n += 1
+        f.write("\n")
+    f.flush()
+
+
+def _start_wd_wait(lim):
+    """5.24.0: the start watchdog itself, a Python thread. Before, faulthandler wrote the threads: it reads their stacks from
+    outside (without the GIL) while they go on running and could crash doing so - signal 11 instead of code 1, half a list
+    (seen in the CI 22.12.2026). Now it is only the second line (START_WD_C_S later), when no Python thread runs any more."""
+    time.sleep(lim)
+    if not START_WD["on"]:
+        return
+    try:
+        _start_wd_dump(START_WD["f"])
+    except Exception as _qe:
+        if START_WD["on"]:
+            log_quiet("start.watchdog_dump", _qe)
+    if START_WD["on"]:                                     # the page may have come up in this moment
+        os._exit(1)
+
+
 def start_watchdog_arm():
     import faulthandler
     try:
@@ -274,7 +307,7 @@ def start_watchdog_arm():
             m_ = re.search(r"^# start watchdog limit (\d+) s", kopf)
             lim_ = int(m_.group(1)) if m_ else START_WD_S
             print("The last start hung (web page not up after %d s) - where it was:\n%s" % (lim_, txt), flush=True)
-            main = [ln.strip() for ln in txt.splitlines() if ln.strip().startswith("File ")][:3]
+            main = [ln.strip() for ln in txt.split("[MainThread]")[-1].splitlines() if ln.strip().startswith("File ")][:3]
             log_event("sys", ("The last start hung (web page not up after %d s, started again by itself): %s"
                               % (lim_, " · ".join(main) or "?"))[:240])
     except OSError:
@@ -288,8 +321,9 @@ def start_watchdog_arm():
     try:
         START_WD["f"] = open(p, "w", encoding="utf-8")
         START_WD["f"].write("# start watchdog limit %d s\n" % round(max(5.0, lim))); START_WD["f"].flush()   # for the next start
-        faulthandler.dump_traceback_later(max(5.0, lim), exit=True, file=START_WD["f"])
+        faulthandler.dump_traceback_later(max(5.0, lim) + START_WD_C_S, exit=True, file=START_WD["f"])
         START_WD["on"] = True
+        threading.Thread(target=_start_wd_wait, args=(max(5.0, lim),), daemon=True, name="startwd_end").start()
     except (OSError, ValueError, RuntimeError):
         pass
 
