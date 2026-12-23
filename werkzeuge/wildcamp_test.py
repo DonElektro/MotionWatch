@@ -419,7 +419,7 @@ def teil_b(datei, wc, bk, web, bilder):
                 st_ = req("/api/karte/wildcamp")[1]
                 if st_.get("on"):
                     break
-                time.sleep(0.5)
+                pg.wait_for_timeout(500)   # not time.sleep: ctx.route() lets the requests of the page through only while Playwright runs
             ok(st_.get("on"), "über den Knopf geladen (Grösse + sha256 geprüft) in %.1f s %s" % (time.time() - t0, "" if st_.get("on") else json.dumps(st_.get("dl"))[:200]))
             pg.wait_for_timeout(1500)
             ctx.close()

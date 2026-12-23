@@ -2001,13 +2001,16 @@ def schach_pruefen(br, pw, base, fehler, bilder):
             f(name, "beim ersten Start fehlt das Fenster «Neues Spiel»")
         klein(pg, name, "Start")
         bild(pg, "01_start")
+        # the state in the very moment of the tap: on a fast computer Stockfish has already rated the start position 0.12 s later («+0.3»)
+        pg.evaluate("() => document.addEventListener('click', () => { window.__mwStart = JSON.parse(JSON.stringify(__schach.zustand())); }, {once: true})")
         druecke(pg, "#bSpielen")
         m = passt(pg, name, "Brett")
         if m["b"] + 28 < m["w"] - 4 or m["b"] < m["w"] - 40:
             f(name, f"Brett und Balken sind nicht so breit wie der Bildschirm ({m['b']:.0f} + 28 von {m['w']} px)")
         bm = balken(pg, name, "Start")
-        if z(pg)["balken"]["text"] != "0.0" or not z(pg)["einst"]["balken"]:
-            f(name, f"Balken beim Start nicht an / nicht 0.0: {z(pg)['balken']}")
+        st = pg.evaluate("() => window.__mwStart") or {"balken": {}, "einst": {}}
+        if st["balken"].get("text") != "0.0" or not st["balken"].get("an") or not z(pg)["einst"]["balken"] or not z(pg)["balken"]["sichtbar"]:
+            f(name, f"Balken beim Start nicht an / nicht 0.0: beim Tippen {st['balken']}, danach {z(pg)['balken']}")
         klein(pg, name, "Spiel")
         motor(pg)
         if "Stockfish" not in pg.inner_text("#info"):
