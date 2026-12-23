@@ -13,7 +13,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **Pakete:** `pakete/koepfe_v1.zip` (fein, 47.8 MB) und `koepfe_leicht_v1.zip` (einfach, 17.9 MB), Grösse und SHA-256 in `figur_kopf.gd PAKETE`. `werkzeuge/koepfe_ins_paket.sh` legt beide nach `figuren/` in die Pakete Windows und Linux (bricht bei falscher Prüfsumme ab, Test `menschen_paket_test.py`). Der Workflow «Sim-Pakete» ruft `windows_paket.sh` / `linux_paket.sh` auf und braucht keine Änderung. Das Pi-Paket enthält sie nicht.
 - **Fehlen sie** (Browser, Pi, HP-Update): `holen()` lädt einmal pro Start die passende Fassung von main; bis dahin, ohne Netz oder bei falscher Prüfsumme bleibt die bisherige Figur (Menschen-Paket). Liegt nur die andere Fassung vor, gilt so lange diese.
 - **Nach Neubau der Pakete:** neuer Dateiname (v2), `koepfe_ins_paket.sh --eintragen`. `koepfe_v1.zip` / `koepfe_leicht_v1.zip` nach der Veröffentlichung nie ändern.
-@@KIT@@
+- **Offen, älterer Fehler (nicht von der Figur):** `kit_figur_test.gd` wackelt bei «Leiter: oben auf der Wand» (Kapitel 2). Kein Zeitlimit: Die Figur ist nach 4,5 s oben, steht aber nur ein Bild lang auf der Leiterkante (-14,66 m) und springt dann 1,9 m höher auf die Fallwand (-12,74 m). `kit_parcours.gd` misst «top» der Wand vom Boden bei q 0, «top» der Leiter vom Boden bei q -3,2. Der Test ist nur grün, wenn er genau das erste Bild erwischt. Test unverändert gelassen, zu beheben im Spiel (Leiter bis zur Oberkante der Wand).
 
 ## NEU 3.127.0 (real-sim-3127, 23.12.2026): Kapitel 7 «Das Tal der drei Steine», Maggies Bellen
 
