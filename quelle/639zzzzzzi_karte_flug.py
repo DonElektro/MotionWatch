@@ -258,7 +258,7 @@ def kf_tour(t):
         out.append([round(la, 6), round(lo, 6)])
     v = sk = None
     if zt:
-        T, w, v, ka, kb = [p[2] for p in P], max(50.0, 1.5 * m / n), [], 0, 0
+        T, w, v, ka, kb = [p[2] for p in P], max(60.0, m / 100.0), [], 0, 0
         for i in range(n + 1):
             x = m * i / n
             a, b = max(0.0, x - w), min(m, x + w)
@@ -462,17 +462,21 @@ precision highp float; uniform float u_px; uniform vec3 u_c; in vec2 p; out vec4
       const R = klemm(S.m / S.sek * 9, 950, 5200), Q = [], ky = 360 / MU; S.P.forEach((p, i) => { if (i % 6 && i < S.P.length - 1) return; const kx = ky / Math.cos(p[0] * RAD); for (let a = -1; a <= 1; a += 0.5) for (let b = -1; b <= 1; b += 0.5) Q.push([p[0] + a * R * ky, p[1] + b * R * kx]); });
       const H = await KQ.hoeheFeld(Q, 40); if (!da()) return false; const ohne = S.P.filter(p => H(p[0], p[1]) == null || !KQ.hoeheDrin(p[0], p[1])).length; if (ohne > S.P.length * 0.05) return nein(T("No 3D heights for this area."));
       S.H = H; S.B = KF.bahn(S.P, S.m, S.sek, H); pr.value = 0.15;
-      // the terrain, then the first view; the tiles of the whole way come through the browser before the start (at most 500)
+      // the tiles of the whole way come through the browser before the start (at most 500), then the terrain and the first view
       map.setMaxPitch(80); map.setCenterClampedToGround(false); S.pr = Math.min(2, S.alt.pr); if (S.pr !== S.alt.pr) map.setPixelRatio(S.pr);
-      if (!S.alt.d3) for (let i = 0; i < 40 && !boden(map, true); i++) { await warte(150); if (!da()) return false; }
-      S.lin = ebene(S); map.addLayer(S.lin); S.neu = () => { if (KF.st === S && !map.getLayer("kf-linie") && map.isStyleLoaded()) { map.addLayer(ebene(S)); boden(map, true); } }; map.on("styledata", S.neu); stelle(S); await vorladen(S, da); if (!da()) return false; for (let i = 0; i < 40 && !(map.areTilesLoaded() && map.isStyleLoaded()); i++) { await warte(150); if (!da()) return false; }
+      // a missing relief tile (edge of the data) comes as 0 m: an empty answer would leave the terrain beside it unfinished (as in 639zzzzzzh; it stays so until the next style)
+      const rq = map.getSource("relief"); if (!berg() && rq && rq.setTiles && !/f=1/.test(rq.tiles[0])) rq.setTiles(rq.tiles.map(u => u + "?f=1"));
+      await vorladen(S, da); if (!da()) return false;
+      for (let i = 0; i < 40 && !boden(map, true); i++) { await warte(150); if (!da()) return false; }
+      S.lin = ebene(S); map.addLayer(S.lin); S.neu = () => { if (KF.st === S && !map.getLayer("kf-linie") && map.isStyleLoaded()) { map.addLayer(ebene(S)); boden(map, true); } }; map.on("styledata", S.neu); stelle(S);
+      for (let i = 0; i < 40 && !(map.areTilesLoaded() && map.isStyleLoaded()); i++) { await warte(150); if (!da()) return false; }
       box.classList.remove("laden"); profil(S); plane(S); stelle(S); lauf(S, !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)); return true; })
       .catch(e => { if (window.console) console.warn("Flug", e); return nein(T("No connection to MoveEye.")); }); };
   // the map tiles of the flight, once through the browser: later MapLibre finds them in its cache
   KF.vorrat = S => { const st = S.map.getStyle(), O = new Set(), n = 24, z0 = KF.kamera(S.map, S.B, 0).zoom; Object.keys(st.sources).forEach(k => { const q = st.sources[k]; if (!q.tiles || !/^(vector|raster|raster-dem)$/.test(q.type) || /weit|rand/.test(k)) return;
       const r = q.type === "vector" ? 0 : 1, zs = [klemm(Math.floor(z0) + r, q.minzoom || 0, q.maxzoom || 22), klemm(Math.floor(z0) - 1 + r, q.minzoom || 0, q.maxzoom || 22)]; new Set(zs).forEach(z => { for (let i = 0; i <= n; i++) { const u = i / n * S.B.n, la = cr(S.B.lat, u), lo = cr(S.B.lon, u), N = 1 << z, x = (lo + 180) / 360 * N, y = (1 - Math.asinh(Math.tan(la * RAD)) / Math.PI) / 2 * N, a = S.B.W[Math.round(u)];
           for (let f = -0.5; f <= 2; f += 0.5) for (let g = -1; g <= 1; g++) { const dx = (Math.sin(a) * f + Math.cos(a) * g * 0.8) * S.B.R / (MU * Math.cos(la * RAD)) * N, dy = -(Math.cos(a) * f - Math.sin(a) * g * 0.8) * S.B.R / (MU * Math.cos(la * RAD)) * N; O.add(q.tiles[0].replace("{z}", z).replace("{x}", Math.floor(x + dx)).replace("{y}", Math.floor(y + dy))); } } }); }); return [...O].slice(0, 500); };
-  async function vorladen(S, da) { const U = KF.vorrat(S); let i = 0, f = 0; const eins = async () => { while (i < U.length && da()) { const u = U[i++]; if (/^https?:/.test(u)) { try { await (await fetch(u)).arrayBuffer(); } catch (e) {} } S.prog.value = 0.15 + 0.85 * ++f / U.length; } }; await Promise.all([1, 2, 3, 4, 5, 6].map(eins)); }
+  async function vorladen(S, da) { const U = KF.vorrat(S); let i = 0, f = 0; const eins = async () => { while (i < U.length && da()) { const u = U[i++]; if (/^https?:/.test(u)) { try { const r = await fetch(u); await r.arrayBuffer(); } catch (e) {} } S.prog.value = 0.15 + 0.85 * ++f / U.length; } }; await Promise.all([1, 2, 3, 4, 5, 6].map(eins)); }
   // ---- the end: everything as before ----
   KF.ende = () => { const S = KF.st; if (!S) return; const m = S.map, A = S.alt; KF.st = null; KF.an = false; S.laeuft = false; cancelAnimationFrame(S.raf); clearTimeout(S.tm); wach(S, false); document.removeEventListener("keydown", S.key); m.off("resize", S.gross); if (S.neu) m.off("styledata", S.neu);
     if (m.getLayer("kf-linie")) m.removeLayer("kf-linie"); S.box.remove(); S.host.classList.remove("kf-an"); if (S.host.classList.contains("kq-fs") !== A.fs) { const b = document.getElementById("kq-full"); if (b) b.click(); }

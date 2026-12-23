@@ -9,7 +9,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 393 | 16 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 394 | 16 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 137 | 60 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 20 | 26 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 82 | 29 |
@@ -19,7 +19,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
 | [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 15 | 22 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
-| [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 14 | 14 |
+| [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 15 | 15 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 16 | 23 |
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 10 | 12 |
 | [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 41 | 33 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 393 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 394 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -742,7 +742,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema funk):
 
 Offline-Karten, Touren, Orte, Bergtal, Wildcamp
 
-Teile (14):
+Teile (15):
 
 - `531a_web_push_karten.py` – Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft push… · Einstieg: PUSH_CARDS_JS (pushPanel, in WEB_PAGE eingesetzt)
 - `639wm_karten_mehr.py` – Karten heben sich ab und «Mehr» als Karten (Besitzer 15.12.2026 23:18) – offene Karte mit 2 px Rahmen in Akzentblau, Titel und ▾ blau, die Zeilen auf… · Einstieg: _pf_km() (PAGE_FILTERS: Reiter settings / protect / more, Seite tools), _km_inject(), KM_CSS, KM_JS (window.KMCARDS; 5.…
@@ -756,6 +756,7 @@ Teile (14):
 - `639zzzzzwt_osm_pakete.py` – Offline-Pakete aus OpenStreetMap auf der Karte (/karte, Schweiz) – «💧 Trinkwasser» (Trinkwasser / kein Trinkwasser / unklar) und «🏕 Draussen» (Überna… · Einstieg: _639zzzzzwt_routes() (ROUTE_HOOKS: /karte/osm/<pk>/<key>/<path:fp>, /api/karte/osm (POST), /api/karte/osm/<pk>/naechste…
 - `639zzzzzz_karte_ch_3d.py` – «2D / 3D» auf der Schweizer Karte (/karte, «🗺 Schweiz») – Gelände in 3D wie auf der Bergtal-Karte (neigen, drehen, Relief); Höhen-Kacheln (terrarium)… · Einstieg: _639zzzzzz_routes() (ROUTE_HOOKS: /karte/dem/<key>/<int:z>/<int:x>/<int:y>.png), kd_encode(), kd_decode(), kd_png()
 - `639zzzzzzh_karte_hoehe.py` – Ansicht «Höhe» auf der Karte (/karte) – farbige Höhenlinien («Linien») oder eingefärbtes Gelände («Fläche») mit einer Farbskala, die sich dem sichtba… · Einstieg: HOEHE_JS (window.KQ: pref / setPref "hoehe", hoeheArt / setHoeheArt "linien" | "flaeche", hoeheDa, hoeheAt, hoeheStil,…
+- `639zzzzzzi_karte_flug.py` – «Tour abspielen» auf der 3D-Karte (/karte) – die Kamera fliegt schräg von hinten der Tour nach, die Linie zeigt das Tempo in fünf Farben, Höhenprofil… · Einstieg: FLUG_JS (window.KF: knopf(tour, zeile), start(tour), ende()), kf_tour(tour) (GET /api/touren?id=…&flug=1 in 639zzx)
 - `639zzzzzzzzzzy_pi_auftraege_karte.py` – Karte «📨 Pi-Aufträge» auf der Entwickler-Seite (Besitzer 15.12.2026 20:33) – NUR Anzeige: wie viele Aufträge an den Pi-Claude warten / laufen (mit bi… · Einstieg: PAK_PY (zd_exec, Zusatz-ZIP): pa_karte(), pa_karte_text(), pa_tk() (Fenster), _639zzzzzzzzzzy_routes() (ROUTE_HOOKS: /a…
 - `639zzzzzzzzzzzzzvd_karten_menue.py` – Bedienung der Kartenseite (/karte, Schweiz und Bergtal): ein Ebenen-Knopf oben links auf der Karte (Karte als · Einstieg: _pf_kbm() (in PAGE_FILTERS), KBM_CSS, KBM_HTML, KBM_JS (window.KBM: open, close, paint)
 
@@ -771,6 +772,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema karte):
 - `werkzeuge/versteck_test.py` (Gruppe daten-3) – «🔏 Verstecktes im Kanal» im Digitalen Rucksack (Teil 639zzzzzzzzzzzzzm - Format gegen die Vorlage und den Kurzbefehl in node, Grenzen, Emoj…
 - `werkzeuge/trinkwasser_test.py` (Gruppe daten-2) – «💧 Trinkwasser» und «🏕 Draussen» auf /karte (Teil 639zzzzzwt, werkzeuge/osm_pakete/paket.py - Bau aus einem kleinen erfundenen OSM-Auszug:…
 - `werkzeuge/karte_hoehe_test.py` (Gruppe daten-2) – Ansicht «Höhe» auf /karte (Teil 639zzzzzzh - farbige Höhenlinien / Fläche, Skala nach dem Ausschnitt, Höhe beim Antippen, graue Schutzgebie…
+- `werkzeuge/karte_flug_test.py` (Gruppe daten-2) – «Tour abspielen» auf /karte (Teil 639zzzzzzi - Tempo aus Uhrzeiten, Pause / Ausreisser / Zittern heraus, Farbskala, Kamera nie im Berg, Knö…
 - `werkzeuge/karte_vollbild_test.py` (Gruppe daten-2) – «⛶ Vollbild» der Karten auf /karte (Teil 639zzq, Haken in 639zzzzzt - Knopf unter Zoom / Kompass in Schweiz und Bergtal, Fullscreen API = K…
 - `werkzeuge/karte_3d_test.py` (Gruppe daten-2) – «2D / 3D» der Schweizer Karte (Teil 639zzzzzz - terrarium hin und zurück auf 0.1 m, Kacheln /karte/dem aus einer kleinen Höhendatei = Höhen…
 - `werkzeuge/karte_menue_test.py` (Gruppe daten-2) – Ebenen-Knopf und «📌 Setzen» auf /karte (Teil 639zzzzzzzzzzzzzvd, Besitzer 23.12.2026 - Kacheln nur für vorhandene Karten, «Höhe» mit Ersatz…

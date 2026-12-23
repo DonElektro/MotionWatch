@@ -1481,7 +1481,8 @@ KT_JS = r"""
     map().then(m => { m.on("click", tap); if (S.pts.length) fit(S.pts); });
     paint();
   }
-  const start = () => { if (!$("#kt")) return; load().then(() => { const id = new URLSearchParams(location.search).get("tour"); if (id && /^[0-9a-f]{12}$/.test(id)) open(id); }); };
+  const start = () => { if (!$("#kt")) return; load().then(() => { const q = new URLSearchParams(location.search), id = q.get("tour"); if (id && /^[0-9a-f]{12}$/.test(id)) open(id);
+    else if (q.get("touren")) setTimeout(() => $("#kt").scrollIntoView({block: "start"}), 400); }); };                                         // /karte?touren=1: straight to the box «Touren» (link in «Neu in dieser Version»)
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 """
