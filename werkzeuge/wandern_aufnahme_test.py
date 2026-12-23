@@ -444,7 +444,9 @@ def main():
     a = ap.parse_args()
     datei = os.path.abspath(a.datei or neueste())
     if a.innen:
-        return innen(datei)
+        rc = innen(datei)
+        sys.stdout.flush(); sys.stderr.flush()
+        os._exit(rc)                                         # the camera threads of MoveEye still run: a normal end of Python sometimes aborts in OpenCV («terminate called …») after «OK»
     if shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:
         print("ffmpeg / ffprobe fehlen"); return 1
     if a.bilder:

@@ -2269,7 +2269,7 @@ main#pl.ui{max-width:820px;padding-bottom:30px}
   <div class="pl-msg" id="pl-msg" hidden></div>
   <section id="pl-ov">
     <div class="pl-h"><a class="pl-back" href="/tausch">‹ <span data-i18n="File exchange">Digital backpack</span></a></div>
-    <div class="pl-h"><span class="u-ic" aria-hidden="true">📋</span><h2><span data-i18n="Packing lists">Packing lists</span></h2></div>
+    <div class="pl-h"><h2 class="u-h"><span class="u-ic" aria-hidden="true">📋</span><span data-i18n="Packing lists">Packing lists</span></h2></div>
     <div class="pl-cards" id="pl-lists"></div><div class="pl-empty" id="pl-none" hidden></div>
     <div id="pl-ovbar" hidden><button type="button" class="u-btn" id="pl-new"><span data-i18n="New list">New list</span></button>
       <div class="u-bl"><button type="button" class="u-row u-go" id="pl-imp"><span class="u-ic" aria-hidden="true">⬇️</span><span class="u-t" data-i18n="Import a list">Import a list</span></button></div></div>
