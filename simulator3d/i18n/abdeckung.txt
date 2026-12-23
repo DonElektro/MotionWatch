@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10117 (Stellen: 14098)
+Texte gesamt: 10118 (Stellen: 14099)
 Übersetzt: en 10117, fr 10117, it 10117, rm 10117
 Unsicher markiert: 1134
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 578 Stellen
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
 Nicht mehr im Code (noch in texte.json): 585
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 38895, schlüssel 30671, keine Wörter 20085, index 13954, technisch 5163, doc 3832, einheit 419, log 251, html 218, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
+Übersprungen (Grund: Anzahl): kennung 38898, schlüssel 30677, keine Wörter 20087, index 13955, technisch 5163, doc 3833, einheit 419, log 251, html 218, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -36,7 +36,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   spieltest.gd              99    20
   bergtal_aussicht.gd       99     4
   kit_k3_daten.gd           96     0
-  testrun.gd                94     3
+  testrun.gd                95     4
   templates.gd              94     6
   toolbar.gd                89     3
   roboter_fahrzeug_seiten.gd    89     0
@@ -1993,9 +1993,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   zwilling.gd:104  'Bild nicht lesbar: '
   zwilling.gd:114  'Kann nicht speichern: '
   zwilling.gd:180  'Foto fehlt: '
-  testrun.gd:775  ' (nur Wärmebild)'
-  testrun.gd:900  ' (frei, gross genug, genug Licht) – nachts auch für die Wärmebildkamera (warm und gross genug).'
-  testrun.gd:951  'FALSCH: '
+  testrun.gd:791  ' (nur Wärmebild)'
+  testrun.gd:916  ' (frei, gross genug, genug Licht) – nachts auch für die Wärmebildkamera (warm und gross genug).'
+  testrun.gd:917  ' «Dämmerung» richtet sich ab Sim %s nach der Sonne (%d° unter dem Horizont) – nicht mit älteren Werten dieser Phasen vergleichen.'
+  testrun.gd:969  'FALSCH: '
   update.gd:123  '\n\n(Im Godot-Editor wird nicht aktualisiert.)'
   update.gd:127  '\n\nDer Simulator startet nach dem Update neu. Läuft MoveEye auf diesem PC, danach bitte wieder starten.'
   update.gd:139  '\n\nWird in %d s automatisch installiert, danach startet der Simulator neu.'

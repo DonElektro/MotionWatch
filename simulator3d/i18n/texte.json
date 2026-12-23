@@ -414,6 +414,12 @@
   "it": " da %s",
   "rm": " da %s"
  },
+ " «Dämmerung» richtet sich ab Sim %s nach der Sonne (%d° unter dem Horizont) – nicht mit älteren Werten dieser Phasen vergleichen.": {
+  "en": "",
+  "fr": "",
+  "it": "",
+  "rm": ""
+ },
  " · %.1f Blenden zu dunkel": {
   "en": " · %.1f stops too dark",
   "fr": " · %.1f IL trop sombre",
