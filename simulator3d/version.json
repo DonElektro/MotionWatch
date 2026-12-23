@@ -15,51 +15,51 @@
  },
  "pi": {
   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-  "ver": "3.127.0",
-  "size": 58649606,
-  "sha256": "fb698375dca46e1814511eb5d6ca759a2be7fc14e70e433ffe1c03c17cb27df0",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.127.0/MoveEyeSim3D_Pi.zip"
+  "ver": "3.128.0",
+  "size": 58697859,
+  "sha256": "7c3b3aa28c120b52fc8e85cc1a3cead13d542a43d5db264a64442ddc9d97d40e",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.128.0/MoveEyeSim3D_Pi.zip"
  },
  "anhang": {
-  "ver": "3.127.0",
-  "version": "3D-5.127.0",
-  "name": "MoveEye Sim 3.127.0",
-  "notes": "Sim 3.127.0: Die Karte des Grossvaters – Kapitel 7 «Das Tal der drei Steine»; Maggies Bellen kommt in allen Kapiteln wirklich von ihr",
+  "ver": "3.128.0",
+  "version": "3D-5.128.0",
+  "name": "MoveEye Sim 3.128.0",
+  "notes": "Sim 3.128.0: Neue Spielfigur bei «Frei erkunden» und in «Die Karte des Grossvaters», mehr Auswahl bei «Figur gestalten»; Maggies Knurren kommt von ihr",
   "mw_min": "3.55.0",
   "win": {
    "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-   "ver": "3.127.0",
-   "size": 106470445,
-   "sha256": "6f7a20c353c735ed1405541ba16738b5467dc0bd4219885b9fba29bbc50a91de",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.127.0/MotionWatch3D_Simulator.zip"
+   "ver": "3.128.0",
+   "size": 169781228,
+   "sha256": "edac94c5ad0bf166f85789611d260ff9def7e72ea97f80341ece39620d9ef75e",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.128.0/MotionWatch3D_Simulator.zip"
   },
   "linux": {
    "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-   "ver": "3.127.0",
-   "size": 114071894,
-   "sha256": "99f8dd5b7c6cc83dd84384d8fb4e5a16a128787161e75cd2eeadde8093d3f52e",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.127.0/MoveEyeSim3D_Linux.zip"
+   "ver": "3.128.0",
+   "size": 177385566,
+   "sha256": "5fb5b6890b7b55b26e7caf370e265d2fcbcb9363b8930c0ec723a87344920cad",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.128.0/MoveEyeSim3D_Linux.zip"
   },
   "web": {
    "file": "simulator3d/anhang/sim-web.zip",
-   "ver": "3.127.0",
-   "size": 119742378,
-   "sha256": "a760812f5751cb0c8e8cfc385463eb608cddba256d6aec297b2d2aaa34cfef76",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.127.0/sim-web.zip"
+   "ver": "3.128.0",
+   "size": 119839782,
+   "sha256": "9218bcd6010e60fe73803badd923897acd8479b6a1d3b42de2cbdb7db7a6433f",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.128.0/sim-web.zip"
   },
   "roboter": {
    "file": "simulator3d/anhang/roboter-web.zip",
-   "ver": "3.127.0",
-   "size": 12855730,
-   "sha256": "fb9f6d5e150c7ee45fa7d34a9cb1701d5f7a01c0e0fe4f7744c7ec17de7fe0f3",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.127.0/roboter-web.zip"
+   "ver": "3.128.0",
+   "size": 12860111,
+   "sha256": "9a8966896ae378927fe0b24f1c19e5d9ce7b54a965e04da6bedf33428b897aa4",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.128.0/roboter-web.zip"
   },
   "grossvater": {
    "file": "simulator3d/anhang/grossvater-web.zip",
-   "ver": "3.127.0",
-   "size": 110667428,
-   "sha256": "f271eb2750f606af2d4cf9c04dcb6dc1a57f220b7076120ca1a5091b2730171c",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.127.0/grossvater-web.zip"
+   "ver": "3.128.0",
+   "size": 110776686,
+   "sha256": "57a713a0ea38f8fa29c1ab13483e7ea7644f406543bbe8eb688ed5df3c52cc1b",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.128.0/grossvater-web.zip"
   }
  }
 }
