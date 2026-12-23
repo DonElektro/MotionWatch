@@ -205,6 +205,7 @@ const C_WIESE := Color(0.35, 0.5, 0.16)
 const C_SAFTIG := Color(0.27, 0.45, 0.14)
 const C_GOLD := Color(0.5, 0.55, 0.2)
 const C_MOOS := Color(0.22, 0.3, 0.11)
+const C_FUSS := Color(0.26, 0.4, 0.13)                   # at the foot of the walls: moss and grass, no bare grey
 const C_KIES := Color(0.62, 0.57, 0.47)
 const C_ERDE := Color(0.47, 0.385, 0.26)
 const C_DUNKEL := Color(0.27, 0.235, 0.185)
@@ -222,7 +223,7 @@ func _farbe(x: float, z: float, D: float, s: float) -> Color:
 	var c := C_WIESE.lerp(C_GOLD, clampf(0.45 + n * 1.3 + float(_abschnitt(s + n * 14.0)[2]), 0.0, 1.0) * 0.8)
 	var b: Vector2 = G.bach_bei(p)
 	c = c.lerp(C_SAFTIG, 1.0 - smoothstep(2.0, 6.0, b.x))
-	c = c.lerp(C_MOOS, (1.0 - smoothstep(0.6, 3.6, D + n * 2.0)) * 0.85)
+	c = c.lerp(C_FUSS, (1.0 - smoothstep(0.6, 3.6, D + n * 2.0)) * 0.85)
 	c = c.lerp(C_KIES, (1.0 - smoothstep(1.3, 2.1, b.x + n2 * 0.7)))
 	var pf: float = G.pfad_d(p)
 	c = c.lerp(C_ERDE.lerp(C_KIES, 0.45 + n2), (1.0 - smoothstep(0.4, 1.15, pf + n2 * 0.5 + n * 0.3)) * 0.95 * (1.0 - _dunkel(s)))
@@ -627,7 +628,7 @@ func _bach_band(i0: int, i1: int, mt: Material, richtung: float) -> void:
 			if absf(float(rei[i][2]) - float(rei[i + 1][2])) > 0.8:       # over a step: the sheet of kit_k7_kulissen.gd
 				continue
 			leer = false
-			for t in [[0, -1], [1, -1], [0, 1], [0, 1], [1, -1], [1, 1]]:
+			for t in ([[0, -1], [1, -1], [0, 1], [0, 1], [1, -1], [1, 1]] if richtung > 0.0 else [[0, -1], [0, 1], [1, -1], [0, 1], [1, 1], [1, -1]]):   # (its upper side up)
 				var e: Array = rei[i + t[0]]
 				var p: Vector2 = e[0] + e[1] * float(t[1])
 				st.set_normal(Vector3.UP)
@@ -1214,8 +1215,8 @@ func _process(dt: float) -> void:
 
 
 func _steinbock_bauen() -> void:
-	var k: int = G.naechst(G.punkt(76.0))
-	var p: Vector2 = G.pfad[k] + G.quer(k) * 0.4
+	var k: int = G.naechst(G.punkt(71.0))                    # in the open, seen from the first bend on (scene 1, «Da vorne steht er»)
+	var p: Vector2 = G.pfad[k] - G.quer(k) * 0.5
 	var w: Vector3 = bt.W(Vector3(p.x, G.boden(p.x, p.y), p.y))
 	steinbock = m.spawn("ibex", w, w + Vector3(0.1, 0, 0))
 	if steinbock == null or not is_instance_valid(steinbock):
@@ -1224,7 +1225,7 @@ func _steinbock_bauen() -> void:
 	bt._recolor(steinbock, Color(0.80, 0.77, 0.70))
 	steinbock.set_meta("k7_tier", "steinbock_weiss")
 	steinbock.speed = 1.6
-	var b: Vector2 = G.punkt(52.0)                             # looks back at who comes
+	var b: Vector2 = G.punkt(60.0, 9.0)                        # half turned: his side with the horns, looking back at who comes
 	steinbock.route = [[w, 1.0e6, 0.0, bt.W(Vector3(b.x, G.boden(b.x, b.y), b.y))]]
 	steinbock.target = w
 
@@ -1237,10 +1238,10 @@ func _steinbock_tick() -> void:
 		return
 	var d: Vector3 = bt.V(steinbock.global_position)
 	var e := Vector2(d.x, d.z).distance_to(Vector2(p.x, p.z))
-	if not _stb_weg and e < 13.0:                              # he goes on ahead round the bend, once
+	if not _stb_weg and e < 9.0:                              # he goes on ahead round the bend, once
 		_stb_weg = true
 		var r := []
-		for s in [84.0, 92.0, 100.0, 108.0, 117.0, 126.0]:
+		for s in [77.0, 84.0, 92.0, 100.0, 108.0, 117.0, 126.0]:
 			var k: int = G.naechst(G.punkt(s))
 			var q: Vector2 = G.pfad[k]
 			r.append([bt.W(Vector3(q.x, G.boden(q.x, q.y), q.y)), 0.0, 0.0])
