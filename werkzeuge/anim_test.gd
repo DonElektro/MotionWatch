@@ -39,6 +39,10 @@ func bis(cond: Callable, max_s: float) -> void:
 
 func spawn(kind: String, at: Vector3, to := Vector3.INF):
 	var v = main.spawn(kind, at, at + Vector3(0, 0, -30) if to == Vector3.INF else to)
+	# 23.12.2026: statisten.gd nimmt Menschen der Szene zufällig (50 %) auf und gibt ihnen eigene Tätigkeiten: «Arme verschränkt»
+	# wurde rot, sobald die Figur stattdessen telefonierte. Die Figuren des Tests gehören ihm allein.
+	if v != null and main.statisten != null:
+		main.statisten.seen[v.get_instance_id()] = true
 	return v
 
 
@@ -96,14 +100,25 @@ func _run() -> void:
 	ok("Hände in den Taschen", taschen.call())
 	# ---- 5 Handlungen ----
 	for art in ["winken", "aufheben", "klettern", "kurbeln", "hebel", "highfive", "freude", "schreck"]:
-		ok("aktion %s angenommen" % art, p.aktion(art, 1.0))
-		await wait(0.5)
-		ok("aktion %s läuft (anim_voll)" % art, p.anim_voll and A.info()["akt"] == art)
+		ok("aktion %s angenommen" % art, p.aktion(art, 1.6))
+		# 23.12.2026: die ganze Handlung Bild für Bild ansehen statt einmal nach 0,5 s: auf einem vollen Rechner war sie (1 s, nach
+		# der Uhr) dann manchmal schon vorbei
+		var lief := false
+		var arm := -9.0
+		var rumpf := 9.0
+		var bis_t := Time.get_ticks_msec() + 5000
+		while A.info()["akt"] == art and Time.get_ticks_msec() < bis_t:
+			await process_frame
+			if A.info()["akt"] == art and p.anim_voll:
+				lief = true
+				arm = maxf(arm, (p.arms[1][0] as Node3D).rotation.x)
+				rumpf = minf(rumpf, p.torso.rotation.x)
+		ok("aktion %s läuft (anim_voll)" % art, lief)
 		if art == "winken":
-			ok("winken: Arm hoch", (p.arms[1][0] as Node3D).rotation.x > 1.8)
+			ok("winken: Arm hoch", arm > 1.8)
 		if art == "aufheben":
-			ok("aufheben: vorgebeugt", p.torso.rotation.x < -0.5)
-		await wait(0.8)
+			ok("aufheben: vorgebeugt", rumpf < -0.5)
+		await wait(0.3)
 	await wait(0.4)
 	ok("Handlung vorbei", A.info()["akt"] == "" and not p.anim_voll)
 	ok("unbekannte Handlung abgelehnt", not p.aktion("fliegen"))
@@ -249,20 +264,24 @@ func _run() -> void:
 	ok("Kind geht weiter", is_instance_valid(kid) and kid.global_position.distance_to(k0) > 0.8)
 	ok("Kriechen geht weiter", is_instance_valid(cr) and cr.prone > 0.5)
 	# ---- Leistung: Lite = nur Grund-Animation weit weg, wenig Zeit ----
-	var t1 := Time.get_ticks_usec()
-	for i in range(200):
-		p.anim.post(0.016, 0.0, p.now_s(), "")
-	var us := (Time.get_ticks_usec() - t1) / 200.0
+	# 23.12.2026: der schnellste von 10 Blöcken. Die Uhr läuft auch, während andere Programme rechnen; über alle 200 gemittelt mass der
+	# Test auf einem vollen Rechner deren Zeit mit. Wird post() selber teurer, ist auch der schnellste Block teurer.
+	var billigst := func() -> float:
+		var best := 1.0e9
+		for b in range(10):
+			var t1 := Time.get_ticks_usec()
+			for i in range(20):
+				p.anim.post(0.016, 0.0, p.now_s(), "")
+			best = minf(best, (Time.get_ticks_usec() - t1) / 20.0)
+		return best
+	var us: float = billigst.call()
 	print("post() je Bild: %.1f µs" % us)
 	ok("post() billig (< 150 µs)", us < 150.0)
 	var Q = load("res://scripts/quality.gd")
 	Q.set_lite(true)
 	p.anim._lod_t = 0.0
 	p.anim.post(0.016, 0.0, p.now_s(), "")
-	var t2 := Time.get_ticks_usec()
-	for i in range(200):
-		p.anim.post(0.016, 0.0, p.now_s(), "")
-	var us2 := (Time.get_ticks_usec() - t2) / 200.0
+	var us2: float = billigst.call()
 	print("post() je Bild in Lite: %.1f µs (hoch: %s)" % [us2, str(p.anim._hoch)])
 	ok("Lite: ohne Blick / Gesicht / Wetter", not p.anim._hoch)
 	ok("Lite: post() sehr billig (< 60 µs)", us2 < 60.0)
