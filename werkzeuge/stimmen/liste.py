@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Liste aller gesprochenen Sätze der Kapitel 1–7 und welche davon noch stumm sind -> simulator3d/docs/stimmen/LISTE.md.
+"""Liste aller gesprochenen Sätze der Kapitel 1–7 und ihre Stimme -> simulator3d/docs/stimmen/LISTE.md.
 Quellen: kit_k*_daten.gd (Dialog «text»/«sag», Hinweise, Hilfe im Nebel, Fotos) und kit_*.gd (kit.sag im Code).
-    python3 werkzeuge/stimmen/liste.py [--json datei] [--nur-zahlen]
+    python3 werkzeuge/stimmen/liste.py [--nur-zahlen | --pruefen]
 Schlüssel = Dateiname wie in stimmen.py: sha1("wer|gezeigter Text")[:12]; je Rolle (Grossvater/Vater) ein eigener, wenn der Satz sich ändert."""
 import collections
 import glob
@@ -10,6 +10,9 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sprechfassung  # noqa: E402
 
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 S = os.path.join(R, "simulator3d", "scripts")
@@ -67,7 +70,12 @@ def saetze():
     return sorted(res, key=lambda z: z[0])                      # (stabil: Reihenfolge der Datei bleibt)
 
 
+MARKEN = (("I", "G"), ("II", "+"), ("III", "T"))               # kit_k3_daten.gd SEEBLOCK «marken»: die drei Zeichen
+
+
 def fassungen(text):
+    if text.count("%s") == 2:
+        return [text % m for m in MARKEN]
     res = []
     for bezug, jahr, lia in (("Grossvater", "1974", "Enkelin"), ("Vater", "2000", "Tochter")):
         t = text.replace("{bezug}", bezug).replace("{jahr}", jahr).replace("{lia_bezug}", lia).replace("{jahr_kurz}", jahr[2:])
@@ -80,41 +88,91 @@ def schluessel(wer, t):
     return hashlib.sha1(("%s|%s" % (wer, t)).encode("utf-8")).hexdigest()[:12]
 
 
-def stumm():
-    karte = json.load(open(os.path.join(R, "simulator3d", "klang", "stimmen", "stimmen.json"), encoding="utf-8"))["zeilen"]
+def stimmen_von(wer):
+    """die Hauptfigur hat zwei Stimmen: die Rolle bestimmt das Geschlecht"""
+    return ["figur_w", "figur_m"] if wer == "figur" else [wer]
+
+
+def karte():
+    j = json.load(open(os.path.join(R, "simulator3d", "klang", "stimmen", "stimmen.json"), encoding="utf-8"))
+    return j["zeilen"], j.get("figuren", {}), j.get("muster", {})
+
+
+def auftraege():
+    """alles, was seit 23.12.2026 dazukommt (nicht in «zeilen», nicht Maggie): [{stimme, text, sprich, key, muster, kapitel, art}]"""
+    alt = karte()[0]
     res = []
     for kap, art, wer, t in saetze():
-        f = [x for x in fassungen(t) if not (x in karte and karte[x]["wer"] == wer)]
-        if f:
-            res.append({"kapitel": kap, "art": art, "wer": wer, "text": t, "fassungen": f, "keys": [schluessel(wer, x) for x in f]})
+        if wer == "maggie":
+            continue                                           # sie bellt selbst (kit_abenteuer.gd sag), Beschreibungen bleiben stumm
+        for f in fassungen(t):
+            if f in alt and alt[f]["wer"] == wer:
+                continue
+            for st in stimmen_von(wer):
+                res.append({"stimme": st, "text": f, "sprich": sprechfassung.sprich(f), "key": schluessel(st, f),
+                            "muster": sprechfassung.muster(f), "kapitel": kap, "art": art})
     return res
 
 
+def fehlend():
+    _a, fig, mu = karte()
+    return [a for a in auftraege() if not (any(m[:2] == a["muster"] for m in mu.get(a["stimme"], [])) if a["muster"] else a["text"] in fig.get(a["stimme"], {}))]
+
+
+def pruefen():
+    """jeder Satz hat seine Stimme, jede genannte Datei ist da und keine zu viel (CI)"""
+    alt, fig, mu = karte()
+    d = os.path.join(R, "simulator3d", "klang", "stimmen")
+    genannt = {v["datei"] for v in alt.values()} | {f for t in fig.values() for f in t.values()} | {m[2] for t in mu.values() for m in t}
+    da = {f for f in os.listdir(d) if f.endswith(".ogg")}
+    err = ["ohne Stimme (%s): %s" % (a["stimme"], a["text"]) for a in fehlend()]
+    err += ["Datei fehlt: " + f for f in sorted(genannt - da)] + ["Datei nirgends genannt: " + f for f in sorted(da - genannt)]
+    soll = {(a["stimme"], a["text"]) for a in auftraege()}
+    err += ["Satz gibt es nicht mehr (%s): %s" % (st, t) for st, z in fig.items() for t in z if (st, t) not in soll]
+    err += ["klang/stimmen/%s ist leer oder kein Ogg" % f for f in sorted(genannt & da) if open(os.path.join(d, f), "rb").read(4) != b"OggS"]
+    for e in err:
+        print("FEHLER", e)
+    print("Stimmen: %d Sätze, %d Dateien, %d Fehler" % (len(saetze()), len(da), len(err)))
+    return 1 if err else 0
+
+
 def main():
-    L = stumm()
-    if "--json" in sys.argv:
-        json.dump(L, open(sys.argv[sys.argv.index("--json") + 1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    z = collections.Counter((x["wer"], "Dialog" if x["art"] == "Dialog" else "Rest") for x in L)
-    wer_l = ["figur", "blinki", "toni", "maggie", "lia", "erzaehler", "grossvater"]
+    if "--pruefen" in sys.argv:
+        sys.exit(pruefen())
+    alt = karte()[0]
+    fehlt = {(a["stimme"], a["text"]) for a in fehlend()}
+    z = collections.Counter()
+    L = []
+    for kap, art, wer, t in saetze():
+        fs = fassungen(t)
+        if wer == "maggie":
+            stand = "bellt" if t.startswith("Wuff") else "bleibt stumm"
+        elif all(f in alt and alt[f]["wer"] == wer for f in fs):
+            continue                                           # (schon immer mit Stimme)
+        else:
+            stand = "fehlt" if any((st, f) in fehlt for f in fs for st in stimmen_von(wer)) else "ja"
+        z[(wer, art == "Dialog")] += 1
+        L.append((kap, wer, art, t, stand, [schluessel(st, f) for f in fs for st in stimmen_von(wer)] if wer != "maggie" else []))
     kopf = ["| Figur | Dialog | Hinweise, Fotos, Code | zusammen |", "|---|---|---|---|"]
-    for w in wer_l:
-        kopf.append("| %s | %d | %d | %d |" % (w, z[(w, "Dialog")], z[(w, "Rest")], z[(w, "Dialog")] + z[(w, "Rest")]))
-    kopf.append("| **alle** | %d | %d | %d |" % (sum(v for k, v in z.items() if k[1] == "Dialog"), sum(v for k, v in z.items() if k[1] == "Rest"), len(L)))
+    for w in ["figur", "blinki", "toni", "maggie", "lia", "erzaehler", "grossvater"]:
+        kopf.append("| %s | %d | %d | %d |" % (w, z[(w, True)], z[(w, False)], z[(w, True)] + z[(w, False)]))
+    kopf.append("| **alle** | %d | %d | %d |" % (sum(v for k, v in z.items() if k[1]), sum(v for k, v in z.items() if not k[1]), len(L)))
     print("\n".join(kopf))
-    print("Sätze insgesamt: %d · stumm: %d" % (len(saetze()), len(L)))
+    print("Sätze insgesamt: %d · davon hier: %d · noch ohne Stimme: %d Dateien" % (len(saetze()), len(L), len(fehlt)))
     if "--nur-zahlen" in sys.argv:
         return
-    p = os.path.join(R, "simulator3d", "docs", "stimmen", "LISTE.md")
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    o = ["# Stumme Sätze der Kapitel 1–7", "", "Geschrieben von `werkzeuge/stimmen/liste.py` (nicht von Hand ändern). «figur» = die Hauptfigur. «Dialog» = in den Szenen fest",
-         "eingeplant; «Hinweis», «Foto», «Code» kommen nur in bestimmten Lagen. Schlüssel = Dateiname in `klang/stimmen/` (zwei, wenn der Satz",
-         "je nach Rolle «Grossvater» oder «Vater» sagt).", ""] + kopf
+    o = ["# Die Sätze der Kapitel 1–7, die seit 23.12.2026 eine Stimme bekommen", "",
+         "Geschrieben von `werkzeuge/stimmen/liste.py` (nicht von Hand ändern; `--pruefen` im CI). «figur» = die Hauptfigur, sie hat zwei Stimmen",
+         "(Enkelin / Tochter und Enkel / Sohn). «Dialog» = in den Szenen fest eingeplant; «Hinweis», «Foto», «Code» kommen nur in bestimmten",
+         "Lagen. Schlüssel = Dateiname in `klang/stimmen/`.", ""] + kopf
     kap = None
     for x in L:
-        if x["kapitel"] != kap:
-            kap = x["kapitel"]
-            o += ["", "## " + ("In allen Kapiteln (gemeinsamer Code)" if kap == "alle" else "Kapitel " + kap), "", "| Figur | Art | Text | Schlüssel |", "|---|---|---|---|"]
-        o.append("| %s | %s | %s | %s |" % (x["wer"], x["art"], x["text"].replace("|", "\\|"), " · ".join("`%s`" % k for k in x["keys"])))
+        if x[0] != kap:
+            kap = x[0]
+            o += ["", "## " + ("In allen Kapiteln (gemeinsamer Code)" if kap == "alle" else "Kapitel " + kap), "", "| Figur | Art | Text | Stimme | Schlüssel |", "|---|---|---|---|---|"]
+        o.append("| %s | %s | %s | %s | %s |" % (x[1], x[2], x[3].replace("|", "\\|"), x[4], " · ".join("`%s`" % k for k in x[5])))
+    p = os.path.join(R, "simulator3d", "docs", "stimmen", "LISTE.md")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write("\n".join(o) + "\n")
 
 

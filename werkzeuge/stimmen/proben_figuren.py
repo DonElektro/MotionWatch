@@ -11,7 +11,7 @@ import subprocess
 import sys
 import urllib.request
 
-SCHRITT = "proben"
+SCHRITT = "sprechen"
 HF = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/"
 MODELLE = {"thorsten": "thorsten/high/de_DE-thorsten-high", "emotional": "thorsten_emotional/medium/de_DE-thorsten_emotional-medium",
            "kerstin": "kerstin/low/de_DE-kerstin-low", "mls": "mls/medium/de_DE-mls-medium",
@@ -73,19 +73,22 @@ def sprechen(nm, zeilen, tmp, tempo=1.0, pause=0.35):
                    stderr=subprocess.DEVNULL, timeout=1500)
 
 
-def hoerer():
+def hoerer(faeden=4):
     """Rückerkennung: faster-whisper «small» auf dem Runner; fehlt es, bleibt das Feld leer"""
     try:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "faster-whisper"], check=True, timeout=400)
+        import importlib.util
         import site
+        site.addsitedir(site.getusersitepackages())
+        if importlib.util.find_spec("faster_whisper") is None:
+            subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "faster-whisper"], check=True, timeout=400)
         site.addsitedir(site.getusersitepackages())             # (gerade erst angelegt: Python kennt den Ordner noch nicht)
         from faster_whisper import WhisperModel
-        m = WhisperModel("small", device="cpu", compute_type="int8")
+        m = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=faeden)
         import numpy as np
 
         def hoer(p):                                           # ffmpeg liest (PyAV des Pakets passt nicht immer dazu)
             b = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
-            return " ".join(s.text.strip() for s in m.transcribe(np.frombuffer(b, np.float32), language="de", beam_size=1)[0])
+            return " ".join(s.text.strip() for s in m.transcribe(np.frombuffer(b, np.float32), language="de", beam_size=1, temperature=0.0, condition_on_previous_text=False)[0])
         return hoer
     except Exception as e:  # noqa: BLE001
         print("Rückerkennung fehlt:", e, flush=True)
@@ -140,6 +143,9 @@ def main(out):
     os.makedirs(tmp, exist_ok=True)
     out = os.path.abspath(out)
     os.makedirs(out, exist_ok=True)
+    if SCHRITT == "sprechen":
+        import sprechen as sp                                 # alle Sätze (Schritt 2)
+        return sp.sprechen(out, tmp)
     {"suche": suche, "proben": proben}[SCHRITT](out, tmp)
 
 
