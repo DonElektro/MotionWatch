@@ -14,7 +14,8 @@ import urllib.request
 SCHRITT = "proben"
 HF = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/"
 MODELLE = {"thorsten": "thorsten/high/de_DE-thorsten-high", "emotional": "thorsten_emotional/medium/de_DE-thorsten_emotional-medium",
-           "kerstin": "kerstin/low/de_DE-kerstin-low", "mls": "mls/medium/de_DE-mls-medium"}
+           "kerstin": "kerstin/low/de_DE-kerstin-low", "mls": "mls/medium/de_DE-mls-medium",
+           "ramona": "ramona/low/de_DE-ramona-low", "eva_k": "eva_k/x_low/de_DE-eva_k-x_low"}
 SUCH_SATZ = "Die Karte ist ganz. Der Weg geht hinauf zum Biwak. Los, Maggie, die Sonne wartet nicht!"
 FIGUR = "Er ist nicht abgehauen. Er hat Hilfe geholt – und Toni war schon weg."
 TONI = "Versprich mir was. Wenn einer von uns nicht weiterkann …"
@@ -30,17 +31,30 @@ GERAET = "highpass=f=220,lowpass=f=6500,aecho=0.85:0.75:9|14:0.32|0.2"      # kl
 FUNK = "highpass=f=350,lowpass=f=4200,acompressor=ratio=4"                   # wie aus einem kleinen Lautsprecher
 CHOR = "highpass=f=180,chorus=0.7:0.9:22|31:0.35|0.25:0.3|0.4:1.2|1.7"       # weich, leicht flirrend
 PROBEN = {}
-for _nr in (34, 85, 159, 32, 121, 220, 233, 224, 216, 20):
-    PROBEN["kand_figur_m_%d" % _nr] = {"modell": "mls", "nr": _nr, "tempo": 0.68, "sprich": FIGUR}
-PROBEN["kand_figur_m_thorsten"] = {"modell": "emotional", "nr": 4, "filter": hoch(1.12), "sprich": FIGUR}
-for _nr in (68, 110, 123, 179, 120, 63, 164, 201, 26, 198):
-    PROBEN["kand_figur_w_%d" % _nr] = {"modell": "mls", "nr": _nr, "tempo": 0.68, "sprich": FIGUR}
-for _nr in (49, 97, 175, 182, 112, 53, 209, 22):
-    PROBEN["kand_toni_%d" % _nr] = {"modell": "mls", "nr": _nr, "tempo": 0.7, "sprich": TONI}
-for _n, _m, _z, _f in (("a", "thorsten", None, hoch(1.34) + "," + GERAET), ("b", "kerstin", None, hoch(1.22) + "," + FUNK),
-                       ("c", "emotional", 0, hoch(1.42) + "," + CHOR), ("d", "emotional", 4, hoch(1.5) + "," + GERAET),
-                       ("e", "kerstin", None, hoch(1.3) + "," + GERAET), ("f", "thorsten", None, hoch(1.25) + "," + FUNK)):
-    PROBEN["kand_blinki_" + _n] = dict({"modell": _m, "tempo": 0.95, "filter": _f, "sprich": BLINKI}, **({"nr": _z} if _z is not None else {}))
+
+
+def koerper(form, ton, vor=""):
+    """andere Person aus der gleichen Stimme: Körpergrösse (Formanten) mal form, Tonhöhe mal ton, Tempo gleich (rubberband)"""
+    return "aresample=22050,asetrate=%d,aresample=22050,rubberband=tempo=%.4f:pitch=%.4f:formant=preserved" % (round(22050 * form), 1.0 / form, ton / form) + vor
+
+
+for _nr in (34, 85, 224):
+    PROBEN["kand_figur_m_mls%d" % _nr] = {"modell": "mls", "nr": _nr, "tempo": 1.0, "filter": "atempo=1.4", "sprich": FIGUR}
+for _nr in (179, 198, 110):
+    PROBEN["kand_figur_w_mls%d" % _nr] = {"modell": "mls", "nr": _nr, "tempo": 1.0, "filter": "atempo=1.4", "sprich": FIGUR}
+for _nr in (182, 53, 159):
+    PROBEN["kand_toni_mls%d" % _nr] = {"modell": "mls", "nr": _nr, "tempo": 1.0, "filter": "atempo=1.4", "sprich": TONI}
+for _n, _m, _z, _t, _f in (("figur_m_1", "emotional", 4, 1.0, koerper(1.09, 1.22)), ("figur_m_2", "emotional", 0, 1.0, koerper(1.06, 1.1)),
+                           ("figur_m_3", "thorsten", None, 0.95, koerper(1.13, 1.35)), ("figur_m_4", "kerstin", None, 1.0, koerper(0.87, 0.75)),
+                           ("figur_w_1", "kerstin", None, 1.0, koerper(0.93, 0.98)), ("figur_w_2", "kerstin", None, 0.95, koerper(1.09, 1.25)),
+                           ("figur_w_3", "thorsten", None, 0.95, koerper(1.18, 1.75)), ("figur_w_4", "emotional", 4, 0.95, koerper(1.2, 1.7)),
+                           ("figur_w_5", "ramona", None, 1.0, ""), ("figur_w_6", "eva_k", None, 1.0, ""), ("figur_w_7", "ramona", None, 1.0, koerper(1.06, 1.1)),
+                           ("toni_1", "kerstin", None, 1.05, koerper(0.83, 0.63)), ("toni_2", "emotional", 4, 1.05, koerper(0.93, 1.12)),
+                           ("toni_3", "emotional", 1, 1.0, koerper(0.95, 1.0)), ("toni_4", "kerstin", None, 1.05, koerper(0.8, 0.72)),
+                           ("toni_5", "thorsten", None, 1.0, koerper(0.93, 0.8)),
+                           ("blinki_g", "kerstin", None, 1.0, hoch(1.3) + "," + CHOR), ("blinki_h", "emotional", 4, 1.0, hoch(1.4) + "," + FUNK)):
+    PROBEN["kand_" + _n] = dict({"modell": _m, "tempo": _t, "filter": _f, "sprich": TONI if _n[0] == "t" else BLINKI if _n[0] == "b" else FIGUR},
+                                **({"nr": _z} if _z is not None else {}))
 
 
 def modell(nm, tmp):
