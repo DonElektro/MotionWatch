@@ -17,8 +17,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import liste  # noqa: E402
 import proben_figuren as pf  # noqa: E402
 
-TEIL = []          # welche Stimmen dieser Lauf spricht (ein Lauf hat 40 Min.)
-NUR = """736769a5d989 b2349fdb54c6 d0a0e26d4488 d8984801ecb4 185669309d43 9edf60563f28 74e8e5e0891f 26f8d789ed95 f3d0074400f7 e51aa8f97b96 10bde7a9ce0b e877320f11a6 1a41078b1bbe 83189258f28f dd0dd390b08b 16b71c490eab 3dce061ee715 cb83e5b3327e 73745237f7a8 4249180e8d94 e69e2bbd1c04 edc3153f3cc8 7d79b45f9613 1d5d2143163e 2c205f55f2b0 8d8b73051a8e aeb6d0d4f9c4 d8f5328f232b 8d081af1fccd c06ff186cdc7 8b6d1851781f ef4c689efbe4 7ceffb1e01cc 7d44daa286c2 544c386af704 71a2bb587a73 1844c8e1912f 20872c4742a6 ed1455cdd21c ff6484db5350 1d8c694b15fa 37f9a5dca4d0 4127c6d254be 2f1b48374fe5 cecaf870ecfa 8b7ca1f3ef18 1ddb40438c31 7ee49d25fa44 9cab1e28d750 79861ed3c410 b03e9a471e98 943ac3782a8e 9c8f76a8a765 2a77488d710a 350cbfa8283b 89613ce3561b e29a13a1c7ab 57c01222bae7 8f569bf02025 ca498bf05588 ede2d18832db 2b75fa05c848 7f9bc6e46ece 3828675f6b15 86089e68cc10""".split()   # dazu diese Schlüssel nochmals (Nachlauf)
+TEIL = ["blinki", "toni", "lia", "figur_w", "figur_m"]          # welche Stimmen dieser Lauf spricht (nur, was noch fehlt; ein Lauf hat 40 Min.: je ~250 Sätze)
+NUR = []                                   # dazu diese Schlüssel nochmals (Nachlauf, zuletzt 65 schwache am 23.12.2026)
 GUT = 0.93
 NOCHMAL = 9
 BIS_S = 30 * 60
@@ -65,7 +65,8 @@ def hoer_eins(a):
 
 def sprechen(out, tmp):
     t0 = time.time()
-    offen = [a for a in liste.auftraege() if a["key"] in NUR or a["stimme"] in TEIL]
+    fehlt = {a["key"] for a in liste.fehlend()}
+    offen = [a for a in liste.auftraege() if a["key"] in NUR or (a["stimme"] in TEIL and a["key"] in fehlt)]
     print("Aufträge: %d" % len(offen), flush=True)
     pf.hoerer(1)                                               # einmal vorher laden (Modell im Zwischenspeicher)
     pool = multiprocessing.get_context("spawn").Pool(2, hoer_start)
@@ -96,6 +97,24 @@ def sprechen(out, tmp):
     json.dump(beste, open(os.path.join(out, "protokoll.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
+LEISE, SOLL = -17.5, -15.8                  # dB beim Sprechen (die bisherigen Stimmen: im Mittel −14,7 bis −16,3)
+
+
+def angleichen(von, nach):
+    """kurze Sätze pegelt loudnorm ungenau: was leiser als LEISE ist, auf SOLL heben (Spitzen begrenzt), sonst unverändert kopieren"""
+    import array
+    import math
+    b = subprocess.run(["ffmpeg", "-v", "error", "-i", von, "-ac", "1", "-ar", "22050", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    x = array.array("h", b)
+    e = [sum(v * v for v in x[i:i + 2205]) / 2205 for i in range(0, max(1, len(x) - 2205), 1102)]
+    laut = [v for v in e if v > max(e) * 0.01]
+    db = 10 * math.log10(sum(laut) / len(laut) / 32768.0 ** 2)
+    if db >= LEISE:
+        shutil.copy(von, nach)
+    else:
+        pf.ffmpeg(von, nach, "volume=%.1fdB,alimiter=limit=0.84:level=false" % (SOLL - db), pf.OGG)
+
+
 def einsetzen(ordner):
     """aus den Läufen je Satz die am besten verstandene Datei mit der jetzigen Sprechfassung nach klang/stimmen/ und in
     stimmen.json («figuren», «muster»); «zeilen» (die bisherigen Stimmen) bleibt, wie es ist"""
@@ -112,7 +131,7 @@ def einsetzen(ordner):
         gleich, tr, o = max(L)
         if not gleich or tr < 0.85:
             schwach.append((tr, a["stimme"], k, a["sprich"], [P[k]["gehoert"] for q, P in laeufe if q == o][0]))
-        shutil.copy(os.path.join(o, k + ".ogg"), os.path.join(ziel, k + ".ogg"))
+        angleichen(os.path.join(o, k + ".ogg"), os.path.join(ziel, k + ".ogg"))
         if a["muster"]:
             M = j.setdefault("muster", {}).setdefault(a["stimme"], [])
             M[:] = [m for m in M if m[:2] != a["muster"]] + [a["muster"] + [k + ".ogg"]]
