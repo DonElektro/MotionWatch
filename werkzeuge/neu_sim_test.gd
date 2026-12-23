@@ -128,7 +128,7 @@ func neustart(seen := ALT, v := NEU) -> void:
 
 
 func da(max_s := 8.0) -> bool:
-	return await warte(func(): return n.visible, max_s)
+	return await warte(func(): return n.visible, max_s if DisplayServer.get_name() == "headless" else 120.0)   # (without a graphics card a picture takes seconds)
 
 
 func bleibt_weg(s := 3.5) -> bool:
