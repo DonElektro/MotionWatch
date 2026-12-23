@@ -12,7 +12,8 @@
 #  Knopf      🤖 unten rechts auf jeder Seite, die render_page baut (nur Administrator: nicht für andere Rollen, nicht mit App-Schlüssel,
 #             nicht im Bedienermodus; nur wenn der Cloud-Dienst von Blinki eingerichtet ist – Adresse + Schlüssel wie «Chatten mit
 #             Claude» – und fuehrer_on an ist). Verschiebbar (Ziehen), Position pro Browser gemerkt (localStorage «mw-cgd-bpos»). Im
-#             Vollbild-Chat (html.cc-full), im Gesicht-Modus (html.cc-face-on) und ab 4.66.0 über dem Chat im Fenster von «Mehr» (deckte ➤ zu, Ganze Seite) ausgeblendet.
+#             Vollbild-Chat (html.cc-full), im Gesicht-Modus (html.cc-face-on) und ab 4.66.0 über dem Chat im Fenster von «Mehr» (deckte ➤ zu, Ganze Seite) ausgeblendet;
+#             ab 23.12.2026 auf der ganzen Seite «Chatten mit Claude» (deckte Zeilen zu; ein offenes Fenster mit laufenden Schritten bleibt).
 #  Fenster    klein, verschiebbar am Kopf (Position «mw-cgd-wpos»), × schliesst (Regel des Besitzers: überall ein ×). Zustand in
 #             sessionStorage «mw-cgd» (offen, Verlauf, Schritte, laufende Antwort): bleibt über Seitenwechsel offen. Tippen oder 🎙
 #             sprechen (Spracherkennung des Browsers, wenn es sie gibt). Pi-Fenster: Mehr → «🤖 Claude-Führer» öffnet /settings?fuehrer=1.
@@ -88,7 +89,7 @@ FUEHRER_JS = r"""
  background:var(--panel,#111822);color:var(--txt,#e8eef5);border:1px solid var(--line,#1f2b3a);border-left:4px solid var(--acc,#3d8bff);border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.55);box-sizing:border-box;font-size:14px;line-height:1.4}
 #cgd-win[hidden]{display:none!important}
 html.cc-full #cgd-btn,html.cc-face-on #cgd-btn,html.cc-full #cgd-win,html.cc-face-on #cgd-win,html.cc-full #cgd-ring,html.cc-face-on #cgd-ring{display:none!important}
-html:has(.fx-win:not(.fx-park):not(.fx-park .fx-win) iframe[src*="/claude?fenster=1"]) #cgd-btn{display:none!important}
+html:has(.fx-win:not(.fx-park):not(.fx-park .fx-win) iframe[src*="/claude?fenster=1"]) #cgd-btn,html:has(main#cc) #cgd-btn,#cgd-btn.cgd-2{display:none!important}
 #cgd-win .cgd-h{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;border-bottom:1px solid var(--line,#1f2b3a)}
 #cgd-win .cgd-h b{flex:1;font-size:15px}
 #cgd-win .cgd-x{min-width:40px;min-height:40px!important;padding:0!important;font-size:22px;line-height:1;background:none!important;border:0!important;color:var(--txt,#e8eef5)!important;box-shadow:none!important;cursor:pointer}
@@ -167,7 +168,9 @@ html.cc-full #cgd-lp,html.cc-face-on #cgd-lp{display:none!important}
     let b = 18; const set = () => { btn.style.bottom = "calc(" + b + "px + env(safe-area-inset-bottom,0px))"; }; set();
     for (let k = 0; k < 14 && covers(); k++) { b += 44; set(); }
   }
-  setTimeout(dodge, 0); const dodgeT = setInterval(dodge, 1200); window.addEventListener("resize", dodge);
+  // a page of «Mehr» in the window has its own 🤖: only one at a time (23.12.2026)
+  const two = () => btn.classList.toggle("cgd-2", [...document.querySelectorAll(".fx-win:not(.fx-park)>iframe")].some(f => { try { return !!f.contentDocument.getElementById("cgd-btn"); } catch (e) { return false; } }));
+  setTimeout(dodge, 0); setInterval(two, 400); const dodgeT = setInterval(dodge, 1200); window.addEventListener("resize", dodge);
   btn.addEventListener("click", () => { if ((btn._cgdDragged && Date.now() - btn._cgdDragged < 400) || (btn._cgdLong && Date.now() - btn._cgdLong < 600)) return;
     S.open ? close() : open(); });
 

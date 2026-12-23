@@ -697,6 +697,13 @@ s.onchange=()=>fetch("/api/startbilder?lang="+L(),{method:"POST",headers:{"Conte
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) - fr / it / rm: still to be checked ----------------------------------
 _HX_SB = {
+    "Variant A": ("Variante A", "Variante A", "Variante A", "Varianta A"), "Variant B": ("Variante B", "Variante B", "Variante B", "Varianta B"),
+    "Tap a picture to change it": ("Tippe auf ein Bild, um es zu tauschen", "Touche une image pour la changer", "Tocca un’immagine per cambiarla", "Tutga in maletg per al midar"),
+    "Look at the preview": ("Vorschau ansehen", "Voir l’aperçu", "Guarda l’anteprima", "Guardar la prevista"),
+    "Add a picture": ("Bild hinzufügen", "Ajouter une image", "Aggiungi un’immagine", "Agiuntar in maletg"),
+    "Use this variant": ("Diese Variante verwenden", "Utiliser cette variante", "Usa questa variante", "Duvrar questa varianta"),
+    "used on the start page": ("wird auf der Startseite verwendet", "utilisée sur la page d’accueil", "usata nella pagina iniziale", "vegn duvrada sin la pagina d’entrada"),
+    "Focus point, texts, remove": ("Fokuspunkt, Texte, entfernen", "Point de mire, textes, retirer", "Punto focale, testi, rimuovere", "Punct da focus, texts, allontanar"),
     "Start page: pictures": ("Startseite: Bilder", "Page d’accueil : images", "Pagina iniziale: immagini", "Pagina d’entrada: maletgs"),
     "A · picture story (day to night)": ("A · Bildgeschichte (Tag bis Nacht)", "A · histoire en images (du jour à la nuit)",
                                          "A · storia per immagini (dal giorno alla notte)", "A · istorgia en maletgs (dal di a la notg)"),
@@ -726,12 +733,6 @@ _HX_SB = {
                                                           "Sans images personnelles, la page d’accueil simple reste.",
                                                           "Senza immagini proprie resta la pagina iniziale semplice.",
                                                           "Senza agens maletgs resta la pagina d’entrada simpla."),
-    "Preview": ("Vorschau", "Aperçu", "Anteprima", "Prevista"),
-    "Both variants": ("Beide Varianten", "Les deux variantes", "Entrambe le varianti", "Omaduas variantas"),
-    "Variant A · picture story": ("Variante A · Bildgeschichte", "Variante A · histoire en images", "Variante A · storia per immagini",
-                                  "Varianta A · istorgia en maletgs"),
-    "Variant B · panorama and strip": ("Variante B · Panorama und Bildleiste", "Variante B · panorama et bande", "Variante B · panorama e striscia",
-                                       "Varianta B · panorama e strivla"),
     "Title picture (A and B)": ("Titelbild (A und B)", "Image de titre (A et B)", "Immagine del titolo (A e B)", "Maletg da titel (A e B)"),
     "A · chapter 2: ridge (computer, landscape)": ("A · Kapitel 2: Grat (PC, quer)", "A · chapitre 2 : arête (ordinateur, paysage)",
                                                    "A · capitolo 2: cresta (computer, orizzontale)", "A · chapitel 2: cresta (computer, per traviers)"),
@@ -783,7 +784,7 @@ _HX_SB = {
 }
 hx_register(_HX_SB)
 _SB_DE = {_k: DE.get(_k, _v[0]) for _k, _v in _HX_SB.items()}
-_SB_UI_KEYS = tuple(_HX_SB) + ("Saved.", "Saving …", "Cancel", "No connection to MoveEye.", "Homepage", "Own picture", "Replace",
+_SB_UI_KEYS = tuple(_HX_SB) + ("Good to know", "Saved.", "Saving …", "Cancel", "No connection to MoveEye.", "Homepage", "Own picture", "Replace",
                                "This picture cannot be read. Please choose a JPEG or PNG.", "The picture is too big (at most 25 MB).", "Unknown picture.")
 
 
@@ -808,34 +809,20 @@ SB_UI_PAGE = r"""<!doctype html>
 <title>MoveEye - Start page: pictures</title>
 <style>
 /*BASECSS*/
-main{padding:16px;max-width:760px;margin:0 auto;box-sizing:border-box}
-.sb-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600;margin:0 0 4px}
-#sb-title{margin:0 0 10px;font-size:20px}
-.sb-box{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px;margin:0 0 14px;display:grid;gap:8px;font-size:14px}
-.sb-box .warn{color:var(--yel);font-weight:700}.sb-box .mut{color:var(--mut);font-size:13px}.sb-off{color:var(--yel);font-size:13px}
-.sb-var{display:grid;gap:6px}.sb-var label{display:flex;gap:10px;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;cursor:pointer}
-.sb-var label.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-.sb-var small{color:var(--mut);margin-left:auto;font-size:12px}
-.sb-pv{display:flex;flex-wrap:wrap;gap:8px}.sb-pv a{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;border:1px solid var(--line);
-color:var(--txt);text-decoration:none;font-size:14px}
-.sb-g{margin:18px 0 8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.sb-list{display:grid;gap:12px}
-.sb-c{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;align-items:start}
-.sb-img{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
-.sb-img img{max-width:100%;max-height:100%;display:block;-webkit-user-drag:none;user-select:none;cursor:crosshair;touch-action:manipulation}
-.sb-img .none{color:var(--mut);font-size:13px;padding:10px;text-align:center}
+.sb-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
+/* owner 23.12.2026, sketch: variant, the pictures as tiles (a tap = another picture, ⋯ = focus point, texts, remove), one block below */
+.sb-p{position:relative;min-width:0;min-height:112px;border-radius:14px;overflow:hidden;background:var(--u-s);border:var(--u-bw) solid var(--line);display:flex}
+:is(#ui,.ui) .sb-p>.p{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:44px 11px 10px;font-size:15px;font-weight:500;line-height:1.2;cursor:pointer;position:relative;overflow-wrap:anywhere}
+.sb-p>.p small{display:block;font-size:13px;font-weight:400;color:var(--mut)}.sb-p>.p:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:14px}
+.sb-p>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+:is(#ui,.ui) .sb-p.own>.p{color:#fff;text-shadow:0 1px 3px #000;background:linear-gradient(transparent 30%,rgba(0,0,0,.62))}.sb-p.own>.p small{color:rgba(255,255,255,.85)}
+.sb-p .e{position:absolute;left:11px;top:12px;font-size:22px;line-height:1}.sb-p.own .e{display:none}
+:is(#ui,.ui) .sb-p>.m{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:0;right:0;width:46px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--mut)}:is(#ui,.ui) .sb-p.own>.m{color:#fff;text-shadow:0 1px 3px #000}
+.sb-img{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;min-height:120px}
+.sb-img img{max-width:100%;max-height:60vh;display:block;-webkit-user-drag:none;user-select:none;cursor:crosshair;touch-action:manipulation}.sb-img .none{color:#aeaeb2;font-size:14px}
 .sb-dot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #e8a54b,0 1px 6px rgba(0,0,0,.6);pointer-events:none}
-.sb-b{display:grid;gap:6px;min-width:0}.sb-b b{font-size:15px}.sb-b small{color:var(--mut);font-size:12px}
-.sb-st{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}.sb-st.own{color:var(--grn)}
-.sb-a{display:flex;flex-wrap:wrap;gap:8px}.sb-a button,.sb-a label{min-height:40px;font:inherit;font-size:14px;display:inline-flex;align-items:center;cursor:pointer}
-.sb-a label{padding:0 14px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;position:relative}
-.sb-a label input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.sb-t{grid-column:1/-1;display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
-.sb-t label{display:grid;gap:4px;font-size:12px;color:var(--mut)}
-.sb-t input{font:inherit;font-size:16px;min-height:44px;width:100%;box-sizing:border-box;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
-.sb-t button{justify-self:start;min-height:40px}
-.sb-msg{font-size:13px;min-height:1.2em}.sb-msg.err{color:var(--red)}.sb-msg.ok{color:var(--grn)}
-@media(max-width:560px){.sb-c{grid-template-columns:minmax(0,1fr)}}
+.sb-b{margin:12px 12px 0;font-size:13px;line-height:1.4;color:var(--mut)}.sb-b b{display:block;font-size:17px;font-weight:500;color:var(--txt)}.sb-b small{display:block;font-size:13px}.sb-st.own{color:var(--grn)}
+.sb-msg{font-size:14px;margin-top:8px}.sb-msg:empty{display:none}.sb-msg.err{color:var(--red)}.sb-msg.ok{color:var(--grn)}.sb-info p{margin:0 0 8px}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -845,14 +832,23 @@ color:var(--txt);text-decoration:none;font-size:14px}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui">
   <a class="sb-back" href="/homepage" id="sb-back">‹ Homepage</a>
-  <h2 id="sb-title">🏞 Start page: pictures</h2>
-  <section class="sb-box"><span id="sb-h1"></span><span class="warn" id="sb-h2"></span><span class="mut" id="sb-h3"></span>
-    <span class="sb-off" id="sb-off" hidden></span></section>
-  <section class="sb-box"><b id="sb-var-t"></b><div class="sb-var" id="sb-var"></div><div class="mut" id="sb-plain"></div>
-    <div class="sb-pv"><a id="sb-pv-a" href="/startbilder/vorschau?v=A" target="_blank" rel="noopener"></a><a id="sb-pv-b" href="/startbilder/vorschau?v=B" target="_blank" rel="noopener"></a></div></section>
-  <div id="sb-list"></div>
+  <h2 class="u-h"><span class="u-ic">🏞</span><span id="sb-title">Start page: pictures</span></h2>
+  <div class="u-warn" id="sb-off" hidden></div>
+  <div id="sb-var"></div>
+  <p class="u-sub" id="sb-vn"></p>
+  <button type="button" class="u-btn u-2" id="sb-use" hidden></button>
+  <p class="u-sub" id="sb-tap"></p>
+  <div class="u-grid" id="sb-list"></div>
+  <div class="sb-msg" id="sb-lm" role="status"></div>
+  <div class="u-warn" id="sb-h2"></div>
+  <div class="u-bl">
+    <a class="u-row u-go" id="sb-pv" target="_blank" rel="noopener"><span class="u-ic">👁</span><span class="u-t" id="sb-pv-t"></span></a>
+    <button type="button" class="u-row u-act" id="sb-add"><span class="u-ic">➕</span><span class="u-t" id="sb-add-t"></span></button>
+    <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">💡</span><span class="u-t" id="sb-info-t"></span></summary><div class="u-in u-mut sb-info"><p id="sb-h1"></p><p id="sb-h3"></p><p id="sb-plain"></p></div></details>
+  </div>
+  <section id="sb-det" hidden></section>
 </main>
 <script>
 /*COMMON*/
@@ -863,21 +859,38 @@ color:var(--txt);text-decoration:none;font-size:14px}
   const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
   const L = () => { try { return LANG || "de"; } catch (e) { return "de"; } };
   document.title = "MoveEye – " + t("Start page: pictures");
-  $i("sb-back").textContent = "‹ " + t("Homepage"); $i("sb-title").textContent = "🏞 " + t("Start page: pictures");
+  $i("sb-back").textContent = "‹ " + t("Homepage"); $i("sb-title").textContent = t("Start page: pictures");
   $i("sb-h1").textContent = t("Your photos for the start page of your homepage. They stay on MoveEye and go to the web space as Startbilder/ when «Start page» is switched on.");
   $i("sb-h2").textContent = "⚠ " + t("No people, number plates, house numbers or place signs.");
   $i("sb-h3").textContent = t("Location data (EXIF, GPS) is removed and the picture is made smaller. Tap the picture: that point stays visible on phones.");
-  $i("sb-var-t").textContent = t("Variant of the start page"); $i("sb-plain").textContent = t("Without own pictures the simple start page stays.");
-  $i("sb-pv-a").textContent = "👁 " + t("Preview") + " A"; $i("sb-pv-b").textContent = "👁 " + t("Preview") + " B";
-  let J = null;
+  $i("sb-plain").textContent = t("Without own pictures the simple start page stays."); $i("sb-tap").textContent = t("Tap a picture to change it");
+  $i("sb-pv-t").textContent = t("Look at the preview"); $i("sb-add-t").textContent = t("Add a picture"); $i("sb-info-t").textContent = t("Good to know"); $i("sb-use").textContent = t("Use this variant");
+  let J = null, V = "", OPEN = "";                       // V: the variant that is shown, OPEN: the picture whose details are open
   const get = async () => { try { const r = await fetch("/api/startbilder?lang=" + L(), {cache: "no-store"}); return await r.json(); } catch (e) { return {ok: false, error: t("No connection to MoveEye.")}; } };
   const post = async (q, data, json) => {
     try { const r = await fetch("/api/startbilder?lang=" + L() + (q ? "&" + q : ""), {method: "POST", body: data,
         headers: {"Content-Type": json ? "application/json" : "application/octet-stream"}}); return await r.json(); }
     catch (e) { return {ok: false, error: t("No connection to MoveEye.")}; } };
   const say = (el, j, okText) => { el.className = "sb-msg " + (j && j.ok ? "ok" : "err"); el.textContent = j && j.ok ? okText : ((j && j.error) || ""); };
+  const TY = "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif";
+  function picker(s, msg, b) {                             // b opens the (hidden) file field; with the backpack 639zzzzr asks «from this device / from the backpack»
+    const inp = E("input"); inp.type = "file"; inp.accept = TY; inp.hidden = true; inp.dataset.rk = "chooser"; b.type = "button"; b.onclick = () => inp.click();
+    inp.onchange = async () => { const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
+      msg.className = "sb-msg"; msg.textContent = t("Uploading …");
+      const j = await post("action=set&slot=" + s.id + "&fx=" + s.fx + "&fy=" + s.fy, f);
+      if (j.ok) { J = j; msg.textContent = ""; paint(); } else say(msg, j, ""); };
+    return inp; }
+  function tile(s) {
+    const d = E("div", "sb-p" + (s.custom ? " own" : "")), l = E("button", "p"), m = E("button", "m", "⋯"); d.dataset.s = s.id; m.type = "button";
+    if (s.custom) { const im = E("img"); im.alt = ""; im.src = "/api/startbilder/bild/" + s.id + "?k=1&v=" + s.v; im.style.objectPosition = s.fx + "% " + s.fy + "%"; d.appendChild(im); }
+    const e = E("span", "e", "📷"); e.setAttribute("aria-hidden", "true"); l.append(e, E("span", "", s.name.replace(/^[AB] · /, ""))); l.setAttribute("aria-label", (s.custom ? t("Replace") : t("Choose a picture")) + ": " + s.name); if (!s.custom) l.appendChild(E("small", "", t("No own picture")));
+    m.title = t("Focus point, texts, remove"); m.setAttribute("aria-label", m.title + ": " + s.name); m.onclick = () => detail(s);
+    d.append(l, m, picker(s, $i("sb-lm"), l)); return d; }
+  function detail(s) {
+    const box = $i("sb-det"); box.textContent = ""; box.appendChild(card(s)); if (OPEN) return; OPEN = s.id;
+    UI.open(box, {ic: "🏞", title: s.name, back: () => { OPEN = ""; box.textContent = ""; }}); }
   function card(s) {
-    const c = E("section", "sb-c"), box = E("div", "sb-img"), b = E("div", "sb-b"), msg = E("div", "sb-msg");
+    const c = E("div", "sb-c"), box = E("div", "sb-img"), b = E("div", "sb-b"), msg = E("div", "sb-msg");
     c.id = "sb-" + s.id;
     if (s.custom) {
       const im = E("img"), dot = E("div", "sb-dot"); im.src = "/api/startbilder/bild/" + s.id + "?k=1&v=" + s.v; im.alt = s.name;
@@ -891,43 +904,36 @@ color:var(--txt);text-decoration:none;font-size:14px}
     b.appendChild(E("span", "sb-st" + (s.custom ? " own" : ""), s.custom ? "✓ " + t("Own picture") + (s.w ? " · " + s.w + " × " + s.h : "") : t("No own picture")));
     if (s.note) b.appendChild(E("small", "", s.note));
     b.appendChild(E("small", "", t("used in") + ": " + s.use.split("").join(" + ") + " · " + s.limit));
-    const a = E("div", "sb-a"), up = E("label"), inp = E("input");
-    inp.type = "file"; inp.accept = "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif";
-    up.appendChild(document.createTextNode("⬆ " + (s.custom ? t("Replace") : t("Choose a picture")))); up.appendChild(inp); a.appendChild(up);
-    inp.onchange = async () => { const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
-      msg.className = "sb-msg"; msg.textContent = t("Uploading …");
-      const j = await post("action=set&slot=" + s.id + "&fx=" + s.fx + "&fy=" + s.fy, f);
-      if (j.ok) { J = j; paint(); } else say(msg, j, ""); };
-    if (s.custom) { const rb = E("button", "sec", "✕ " + t("Remove the picture")); rb.type = "button";
+    const a = E("div", "u-two sb-a"), up = E("button", "u-btn", s.custom ? t("Replace") : t("Choose a picture")); a.append(up, picker(s, msg, up));
+    if (s.custom) { const rb = E("button", "u-btn u-2", t("Remove the picture")); rb.type = "button";
       rb.onclick = async () => { if (!confirm(t("Remove this picture from MoveEye?"))) return; rb.disabled = true;
         const j = await post("", JSON.stringify({action: "reset", slot: s.id}), true); if (j.ok) { J = j; paint(); } else { rb.disabled = false; say(msg, j, ""); } };
       a.appendChild(rb); }
-    b.appendChild(a); b.appendChild(msg);
-    const tb = E("div", "sb-t"), ins = {};
-    s.fields.forEach(f => { const l = E("label"), i = E("input"); l.appendChild(document.createTextNode(f.label)); i.type = "text"; i.maxLength = 90;
+    b.appendChild(msg);
+    const tb = E("div", "u-bl u-pad"), ins = {};
+    s.fields.forEach(f => { const l = E("label", "u-f"), i = E("input"); l.appendChild(document.createTextNode(f.label)); i.type = "text"; i.maxLength = 90;
       i.value = f.value || ""; i.placeholder = f.def || ""; l.appendChild(i); tb.appendChild(l); ins[f.f] = i; });
-    tb.appendChild(E("small", "mut", t("Empty = standard text (in 5 languages). Your own text is shown in every language.")));
-    const sv = E("button", "sec", "✓ " + t("Save the texts")), tm = E("div", "sb-msg"); sv.type = "button";
+    tb.appendChild(E("p", "u-mut", t("Empty = standard text (in 5 languages). Your own text is shown in every language.")));
+    const sv = E("button", "u-btn u-2", t("Save the texts")), tm = E("div", "sb-msg"); sv.type = "button";
     sv.onclick = async () => { const tx = {}; Object.keys(ins).forEach(k => tx[k] = ins[k].value.trim()); sv.disabled = true;
-      const j = await post("", JSON.stringify({action: "texts", slot: s.id, texts: tx}), true); sv.disabled = false; say(tm, j, t("Saved.")); };
+      const j = await post("", JSON.stringify({action: "texts", slot: s.id, texts: tx}), true); sv.disabled = false; if (j.ok) J = j.slots ? j : J; say(tm, j, t("Saved.")); };
     tb.appendChild(sv); tb.appendChild(tm);
-    c.appendChild(box); c.appendChild(b); c.appendChild(tb);
+    c.append(box, b, a, tb);
     return c;
   }
   function paint() {
     const list = $i("sb-list"); list.textContent = "";
     if (!J || !J.ok) { list.appendChild(E("div", "sb-msg err", (J && J.error) || "")); return; }
     $i("sb-off").hidden = !!J.start_on; $i("sb-off").textContent = t("The start page is switched off on the homepage – it is not uploaded at the moment.");
-    const vv = $i("sb-var"); vv.textContent = "";
-    [["A", t("A · picture story (day to night)")], ["B", t("B · panorama and strip of pictures")]].forEach(([k, n]) => {
-      const l = E("label", J.variant === k ? "on" : ""), r = E("input"); r.type = "radio"; r.name = "sbv"; r.value = k; r.checked = J.variant === k;
-      l.appendChild(r); l.appendChild(E("span", "", n)); l.appendChild(E("small", "", "📷 " + (J.count[k] || 0)));
-      r.onchange = async () => { const j = await post("", JSON.stringify({action: "variant", v: k}), true); if (j.ok) { J = j; paint(); } };
-      vv.appendChild(l); });
-    const groups = [["AB", t("Both variants")], ["A", t("Variant A · picture story")], ["B", t("Variant B · panorama and strip")]];
-    groups.forEach(([u, n]) => { list.appendChild(E("div", "sb-g", n)); const g = E("div", "sb-list");
-      J.slots.filter(s => s.use === u).forEach(s => g.appendChild(card(s))); list.appendChild(g); });
+    V = V || J.variant; const use = V === J.variant;
+    UI.seg($i("sb-var"), [["A", t("Variant A")], ["B", t("Variant B")]], V, v => { V = v; paint(); }, t("Variant of the start page"));
+    $i("sb-vn").textContent = t(V === "A" ? "A · picture story (day to night)" : "B · panorama and strip of pictures").replace(/^[AB] · /, "") + " · 📷 " + (J.count[V] || 0) + (use ? " · ✓ " + t("used on the start page") : "");
+    $i("sb-use").hidden = use; $i("sb-pv").href = "/startbilder/vorschau?v=" + V;
+    const sl = J.slots.filter(s => s.use.includes(V)); sl.forEach(s => list.appendChild(tile(s))); $i("sb-add").hidden = !sl.some(s => !s.custom);
+    if (OPEN) detail(J.slots.find(s => s.id === OPEN));
   }
+  $i("sb-use").onclick = async () => { const j = await post("", JSON.stringify({action: "variant", v: V}), true); if (j.ok) { J = j; paint(); } else say($i("sb-lm"), j, ""); };
+  $i("sb-add").onclick = () => { const i = $i("sb-list").querySelector(".sb-p:not(.own) .p"); if (i) i.click(); };      // the first free place
   J = await get(); paint();
 })();
 </script>

@@ -757,6 +757,8 @@ MORE_GROUPS = tuple((g_, t_, tuple(x for m_ in ms_ for x in ((m_, 'href="/claude
 def _pf_cc(out, active, page):                               # + 639zzzzk_claude_chat: German texts of the page /claude
     if "/*CCHATDE*/" in out:
         out = out.replace("/*CCHATDE*/", "Object.assign(I18N.de, " + json.dumps(_CC_DE, ensure_ascii=False).replace("</", "<\\/") + ");", 1)
+        if "BS_HOOK" in globals():                           # the sheet scanner (later part) is there: its row in the ＋ menu
+            out = out.replace("<!--CCBS-->", '<a class="u-row" id="cc-p-bs" href="/?blatt=1" target="_top"><span class="u-ic">📄</span><span class="u-t"></span></a>', 1)
     return out
 
 
@@ -766,6 +768,14 @@ PAGE_FILTERS.append(_pf_cc)
 # ---- texts: (Deutsch, Français, Italiano, Rumantsch) -----------------------------------------------------------------------------
 CC_TX = {
     "Chat with Claude": ("Chatten mit Claude", "Discuter avec Claude", "Chatta con Claude", "Chattar cun Claude"),
+    "Face": ("Gesicht", "Visage", "Viso", "Fatscha"), "Preview": ("Vorschau", "Aperçu", "Anteprima", "Prevista"), "Internet": ("Internet", "Internet", "Internet", "Internet"),
+    "Picture or text file": ("Bild oder Text-Datei", "Image ou fichier texte", "Immagine o file di testo", "Maletg u datoteca da text"),
+    "Scan a sheet": ("Blatt scannen", "Scanner une feuille", "Scansiona un foglio", "Scannar in fegl"), "Camera picture": ("Kamerabild", "Image de la caméra", "Immagine della telecamera", "Maletg da la camera"),
+    "No camera picture right now.": ("Gerade kein Kamerabild.", "Pas d’image de la caméra pour l’instant.", "Al momento nessuna immagine della telecamera.", "Actualmain nagin maletg da la camera."),
+    "What happened last night?": ("Was war letzte Nacht los?", "Que s’est-il passé cette nuit ?", "Cosa è successo stanotte?", "Tge è capità questa notg?"),
+    "How long will the battery last?": ("Wie lange hält der Akku noch?", "Combien de temps la batterie tiendra-t-elle ?", "Quanto dura ancora la batteria?", "Quant ditg tegn l’accu anc?"),
+    "What will the weather be like tomorrow?": ("Wie wird das Wetter morgen?", "Quel temps fera-t-il demain ?", "Che tempo farà domani?", "Co vegn l’aura damaun?"),
+    "Help me write a text.": ("Hilf mir, einen Text zu schreiben.", "Aide-moi à écrire un texte.", "Aiutami a scrivere un testo.", "Gida mai a scriver in text."),
     "Like claude.ai: longer answers, several conversations - only the administrator": (
         "Wie claude.ai: längere Antworten, mehrere Gespräche – nur Administrator", "Comme claude.ai : réponses plus longues, plusieurs conversations – administrateur seulement",
         "Come claude.ai: risposte più lunghe, più conversazioni – solo amministratore", "Sco claude.ai: respostas pli lungas, plirs discurs – mo administratur"),

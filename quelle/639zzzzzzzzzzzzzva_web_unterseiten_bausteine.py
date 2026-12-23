@@ -21,7 +21,7 @@
 #   Regeln für Knöpfe und Felder von «Apple» (html.mw-apple :is(button,.btn) …), ohne !important.
 # Nacht-Ansicht rot (html.sxnight): nur Werte aus den gemeinsamen Farben, darum bleibt dort alles rot.
 # ----------------------------------------------------------------------------
-UI_PAGES = []                                                  # template names (looked up at call time, like ST_PAGES)
+UI_PAGES = ["TAUSCH_PAGE", "CLAUDE_CHAT_PAGE", "BLINKI_PAGE", "BKS_PAGE", "CK_PAGE", "RADIO_PAGE", "VL_PAGE", "SB_UI_PAGE"]                                          # template names (looked up at call time, like ST_PAGES)
 
 UI_CSS = r"""<style id="ui-css">
 /* 639zzzzzzzzzzzzzva: the parts of the sub-pages; --u-…: Classic = the usual colours, Apple = its values */
@@ -41,8 +41,8 @@ main:is(#ui,.ui){padding:12px;max-width:760px;margin:0 auto}
 :is(#ui,.ui) .u-bl{background:var(--u-s);border:var(--u-bw) solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}
 :is(#ui,.ui) .u-pad{padding:14px}:is(#ui,.ui) .u-mid{text-align:center}
 :is(#ui,.ui) .u-row{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 12px;position:relative;font-size:16px;font-weight:400;line-height:1.25;color:var(--txt);text-align:left;text-decoration:none}
-:is(#ui,.ui) .u-row:not([hidden])~.u-row::before{content:"";position:absolute;top:0;right:0;left:12px;border-top:.5px solid var(--line);pointer-events:none}
-:is(#ui,.ui) .u-row:not([hidden])~.u-row:has(>.u-ic)::before{left:54px}
+:is(#ui,.ui) :is(.u-row:not([hidden])~.u-row,.u-fold+.u-row)::before{content:"";position:absolute;top:0;right:0;left:12px;border-top:.5px solid var(--line);pointer-events:none}
+:is(#ui,.ui) :is(.u-row:not([hidden])~.u-row,.u-fold+.u-row):has(>.u-ic)::before{left:54px}
 :is(#ui,.ui) .u-t{min-width:0;overflow-wrap:anywhere}:is(#ui,.ui) .u-t small{display:block;color:var(--mut);font-size:13px;font-weight:400;letter-spacing:0}
 :is(#ui,.ui) .u-v{margin-left:auto;color:var(--mut);font-size:15px;text-align:right;flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(#ui,.ui) .u-go::after{content:"›";margin-left:auto;color:var(--u-ch);font-size:22px;font-weight:500;line-height:1;flex:none}
@@ -53,7 +53,7 @@ main:is(#ui,.ui){padding:12px;max-width:760px;margin:0 auto}
 /* a fold in a block: <details class="u-fold"><summary class="u-row u-go">…</summary><div class="u-in">…</div></details> */
 :is(#ui,.ui) summary.u-row{list-style:none}:is(#ui,.ui) summary.u-row::-webkit-details-marker{display:none}
 :is(#ui,.ui) summary.u-go::after{transition:transform .2s}:is(#ui,.ui) details[open]>summary.u-go::after{transform:rotate(90deg);color:var(--acc)}
-:is(#ui,.ui) .u-fold+.u-fold{border-top:.5px solid var(--line)}:is(#ui,.ui) .u-in{padding:2px 12px 14px}
+:is(#ui,.ui) :is(.u-fold,.u-row:not([hidden]))+.u-fold{border-top:.5px solid var(--line)}:is(#ui,.ui) .u-in{padding:2px 12px 14px}
 /* small heading over a block, quiet text, hint */
 :is(#ui,.ui) .u-sub{font-size:13px;line-height:1.3;color:var(--mut);font-weight:400;margin:18px 12px 0}:is(#ui,.ui) .u-sub+*{margin-top:8px}
 :is(#ui,.ui) .u-mut{color:var(--mut);font-size:13px;line-height:1.4}:is(#ui,.ui) .u-big{font-size:19px;font-weight:500}
@@ -63,6 +63,7 @@ main:is(#ui,.ui){padding:12px;max-width:760px;margin:0 auto}
 :is(#ui,.ui) .u-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 :is(#ui,.ui) .u-tile{background:var(--u-s);border:var(--u-bw) solid var(--line);border-radius:14px;padding:12px;min-height:78px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;font-size:15px;line-height:1.25;font-weight:400;color:var(--txt);text-align:left;text-decoration:none;min-width:0;overflow-wrap:anywhere}
 :is(#ui,.ui) .u-tile>.u-e{font-size:22px;line-height:1.1}:is(#ui,.ui) .u-tile b{font-weight:500}:is(#ui,.ui) .u-tile small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+:is(#ui,.ui) .u-tile{position:relative}:is(#ui,.ui) .u-ar{position:absolute;top:13px;right:12px;color:var(--u-ch);font-size:20px;line-height:1}
 :is(#ui,.ui) .u-tile[aria-pressed=true]{background:var(--acc);color:var(--u-on);border-color:var(--acc);font-weight:500;box-shadow:0 0 14px 1px color-mix(in srgb,var(--acc) 50%,transparent)}
 :is(#ui,.ui) .u-tile[aria-pressed=true] small{color:inherit}:is(#ui,.ui) .u-tile>.u-n{font-size:27px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
 /* a tile with a picture on top, the name below (games, stories, pictures) */
@@ -114,8 +115,8 @@ UI_JS = r"""<script id="ui-js">
   function row(o) {
     const e = base(o, "u-row" + (o.go || (o.go == null && (o.href || o.open)) ? " u-go" : "") + (o.cls ? " " + o.cls : ""));
     if (o.ic) e.append(ic(o.ic)); e.append(txt(o)); if (o.v != null) e.append(el("span", "u-v", o.v)); return e; }
-  // {ic, t, sub, on | href | open, pressed}; num: a large number instead of the symbol ({n, t, color})
-  function tile(o) { const e = base(o, "u-tile" + (o.cls ? " " + o.cls : "")); if (o.ic) e.append(ic(o.ic, "u-e")); e.append(txt(o)); return e; }
+  // {ic, t, sub, on | href | open, pressed, sq: symbol on the square, go: quiet › top right}; num: a large number instead of the symbol ({n, t, color})
+  function tile(o) { const e = base(o, "u-tile" + (o.cls ? " " + o.cls : "")); if (o.ic) e.append(ic(o.ic, o.sq ? "u-ic" : "u-e")); e.append(txt(o)); if (o.go) e.append(ic("›", "u-ar")); return e; }
   function num(o) { const e = el("div", "u-tile"), n = el("span", "u-n", o.n); if (o.color) n.style.color = "var(--" + o.color + ")"; e.append(n, el("span", "u-mut", o.t)); return e; }
   // {img | ic, color, t, sub, wide}
   function pic(o) { const e = base(o, "u-pic" + (o.wide ? " u-wide" : "")); let p;

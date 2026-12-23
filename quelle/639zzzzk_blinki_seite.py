@@ -4,7 +4,7 @@
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/dateimanager_test.py, werkzeuge/schliessen_alle_test.py, bkfrag_selftest, bks_selftest
-#@ Entscheide: Vorlesen im Browser, iPhone spielt erst nach einem Tipp; Meldungen in der Seite statt Popup (Besitzer 03.12.2026)
+#@ Entscheide: Aufbau nach Skizze (Bausteine …zva, 23.12.2026); Vorlesen im Browser, iPhone spielt erst nach einem Tipp; Meldungen in der Seite statt Popup (Besitzer 03.12.2026)
 BLINKI_PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -12,58 +12,53 @@ BLINKI_PAGE = r"""<!doctype html>
 <title>MoveEye - Blinki</title>
 <style>
 /*BASECSS*/
-main{padding:16px 16px 120px;max-width:760px;margin:0 auto}
+main#bk.ui{padding:12px 14px 110px;display:flow-root}
+/* owner 23.12.2026, sketch: the figure and its state in the middle, one of few, tiles with examples, one block (rights, guide, settings), the input */
 .bk-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
-.bkp-hero{display:flex;gap:14px;align-items:center;margin:4px 0 12px}
-.bkp-hero .bk{width:64px;height:70px;flex:none}.bkp-hero h2{margin:0;font-size:22px}
-.bkp-sub{color:var(--mut);font-size:14px;margin:2px 0 6px}
-.bkp-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--mut);max-width:100%;overflow-wrap:anywhere}
-.bkp-chip i{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none;font-style:normal}
+.bkp-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:6px 0 0}
+.bkp-hero .bk{width:64px;height:70px;flex:none}
+.bkp-sub{color:var(--mut);font-size:13px;margin:4px 0 0}
+.bkp-chip{display:block;font-size:15px;color:var(--mut);margin-top:4px;max-width:100%;overflow-wrap:anywhere}
+.bkp-chip i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mut);margin-right:6px}
 .bkp-chip.ok i{background:var(--grn)}.bkp-chip.held i{background:var(--yel)}.bkp-chip.no i{background:var(--red)}.bkp-chip.cloud i{background:var(--blu)}
-.bkp-modes{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px 6px;scrollbar-width:none}.bkp-modes::-webkit-scrollbar{display:none}
-@media(min-width:700px){.bkp-modes{flex-wrap:wrap;overflow-x:visible}}   /* 4.86.1: Tablet - alle Arten sichtbar (Prüf-Skript) */
-.bkp-modes button{flex:none;min-height:42px;border-radius:999px;padding:0 14px;font:inherit;font-size:15px;white-space:nowrap}
-.bkp-modes button.sel{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}
-.bkp-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;margin:0 0 12px}
-.bkp-card h3{margin:0 0 6px;font-size:16px}.bkp-card p{margin:4px 0;color:var(--mut);font-size:14px}
-.bkp-card .row-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bkp-card .row-b button{min-height:44px}
-.bkp-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.bkp-bar b{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
-.bkp-chat{display:flex;flex-direction:column;gap:12px}
-.bkp-me{align-self:flex-end;max-width:86%;background:var(--acc);color:#fff;border-radius:18px 18px 6px 18px;padding:10px 14px;font-size:16px;overflow-wrap:anywhere;white-space:pre-wrap}
+#bk-modes .u-bl{margin-top:10px}#bk-modes .u-row[aria-selected=true]{color:var(--acc);font-weight:500}#bk-modes .u-row[aria-selected=true]::after{content:"✓";margin-left:auto}
+.bkp-card .row-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bkp-card .row-b button{min-height:44px;border-radius:12px}
+.bkp-card h3{margin:0 0 6px;font-size:16px;font-weight:500}.bkp-card p{margin:6px 0;color:var(--mut);font-size:14px;line-height:1.4}
+#bk-intro-p{margin:12px 12px 0}
+.bkp-chat{display:flex;flex-direction:column;gap:12px;margin-top:16px}.bkp-chat:empty{margin:0}
+.bkp-me{align-self:flex-end;max-width:86%;background:var(--acc);color:var(--u-on);border-radius:18px 18px 6px 18px;padding:10px 14px;font-size:16px;overflow-wrap:anywhere;white-space:pre-wrap}
 .bkp-me small{display:block;opacity:.75;font-size:12px;margin-top:4px}
 .bkp-it{display:flex;gap:8px;align-items:flex-start}.bkp-it>.bk{width:40px;height:44px;flex:none;margin-top:2px}
-.bkp-say{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:6px 18px 18px 18px;padding:10px 14px;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.bkp-say{flex:1;min-width:0;border:var(--u-bw) solid var(--line);background:var(--u-s);border-radius:6px 18px 18px 18px;padding:10px 14px;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
 .bkp-say p{margin:0 0 8px}.bkp-say p:last-child{margin-bottom:0}.bkp-say ol,.bkp-say ul{margin:0 0 8px;padding-left:22px}
 .bkp-say .cur::after{content:"▍";animation:bkcur 1s steps(2) infinite;color:var(--acc)}@keyframes bkcur{50%{opacity:0}}
 .bkp-wait{color:var(--mut);font-size:14px}.bkp-wait.warn{color:var(--yel)}.bkp-err{color:var(--red);font-size:14px;margin-top:6px}
 .bkp-open{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px}
-.bkp-open a{display:inline-flex;align-items:center;min-height:42px;padding:6px 14px;border-radius:12px;text-decoration:none;font-weight:600;background:var(--btn2);color:var(--txt);max-width:100%;overflow-wrap:anywhere}
-.bkp-open a:first-child{background:var(--acc);color:#fff}
-.bkp-fix{margin-top:10px;border:1px dashed var(--yel);border-radius:12px;padding:8px 10px;font-size:14px}.bkp-fix button{margin-top:6px;min-height:40px}
-.bkp-src{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;font-size:13px;color:var(--mut)}
-.bkp-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bkp-act button{min-height:36px;font-size:14px;padding:0 10px}
-.bkp-ex{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.bkp-ex button{min-height:40px;font-size:14px;text-align:left;white-space:normal}
-.bkp-in{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--hdr);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);
-  padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-.bkp-in form{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
-.bkp-in textarea{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;min-height:48px;max-height:140px;border-radius:24px;padding:12px 16px;background:var(--field);color:var(--txt);border:1px solid var(--line)}
-.bkp-in button{flex:none;width:48px;height:48px;border-radius:50%;font-size:20px;padding:0;display:grid;place-items:center}
-.bkp-in #bk-mic{display:none}.bkp-in #bk-mic.on{display:grid}.bkp-in #bk-mic.rec{background:var(--red);color:#fff;animation:bkpulse 1s infinite}
+.bkp-open a{display:inline-flex;align-items:center;min-height:42px;padding:6px 14px;border-radius:12px;text-decoration:none;font-weight:500;background:var(--u-ic);color:var(--acc);max-width:100%;overflow-wrap:anywhere}
+.bkp-open a:first-child{background:var(--acc);color:var(--u-on)}
+.bkp-fix{margin-top:10px;border:1px dashed var(--yel);border-radius:12px;padding:8px 10px;font-size:14px}.bkp-fix button{margin-top:6px;min-height:44px;border-radius:12px}
+.bkp-src{border-top:.5px solid var(--line);margin-top:10px;padding-top:8px;font-size:13px;color:var(--mut)}
+.bkp-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.bkp-act button{min-height:40px;font-size:14px;padding:0 12px;border-radius:12px}
+.bkp-in{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--hdr);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:8px 14px calc(10px + env(safe-area-inset-bottom))}
+.bkp-in form{max-width:736px;margin:0 auto;display:flex;gap:2px;align-items:flex-end;background:var(--u-s);border:1px solid var(--line);border-radius:26px;padding:4px}
+.bkp-in form:focus-within{border-color:var(--acc)}
+:is(#ui,.bkp-in) textarea{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;line-height:22px;min-height:42px;max-height:140px;padding:10px 4px 10px 14px;background:none;color:var(--txt);border:0;outline:0;box-shadow:none}
+:is(#ui,.bkp-in) form>button{flex:none;width:44px;height:44px;min-height:0;border-radius:50%;font-size:20px;padding:0;display:grid;place-items:center;border:0}
+:is(#ui,.bkp-in) form>#bk-mic{display:none;background:none}:is(#ui,.bkp-in) form>#bk-go{background:var(--acc);color:var(--u-on)}:is(#ui,.bkp-in) form>#bk-mic.on{display:grid;touch-action:none;-webkit-user-select:none;user-select:none}:is(#ui,.bkp-in) form>#bk-mic.rec{background:var(--red);color:#fff;animation:bkpulse 1s infinite}
 @keyframes bkpulse{50%{box-shadow:0 0 0 8px rgba(255,77,77,.25)}}
-.bkp-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.bkp-opts select{min-height:40px;font:inherit;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:4px 8px;max-width:100%}
-.bkp-opts .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.bkp-opts .seg button{min-height:40px;border:0;border-radius:0;padding:0 12px;font:inherit;font-size:14px}
-.bkp-opts .seg button.sel{background:var(--acc);color:#fff;font-weight:700}.bkp-opts label{display:flex;gap:8px;align-items:center;font-size:14px}
+.bkp-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}.bkp-opts>button{min-height:44px;border-radius:12px}
+.bkp-opts select{min-height:44px;font:inherit;background:var(--u-s);color:var(--txt);border:var(--u-bw) solid var(--line);border-radius:12px;padding:4px 10px;max-width:100%}
+.bkp-opts .u-seg{flex:1 1 100%;margin:0}.bkp-opts label{display:flex;gap:12px;align-items:center;font-size:15px}
 .bkp-quiz{margin:10px 0 0;padding-left:22px}.bkp-quiz li{margin:0 0 6px}.bkp-quiz small{display:block;color:var(--mut)}
-.bkp-hint{max-width:760px;margin:0 auto 6px;font-size:13px;color:var(--mut)}.bkp-hint:empty{display:none}
-details.bkp-card>summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
-details.bkp-card>summary::-webkit-details-marker{display:none}details.bkp-card>summary::after{content:"›";margin-left:auto;padding:0 4px;font-size:22px;line-height:1;color:var(--mut);transform:rotate(90deg);transition:transform .2s}
-details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
-.bkp-set{display:flex;flex-direction:column;gap:10px;margin-top:8px}.bkp-set label{display:flex;gap:10px;align-items:center;font-size:15px}
-.bkp-set select,.bkp-set input[type=text],.bkp-set input[type=url],.bkp-set input[type=password]{min-height:40px;font:inherit;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:4px 8px;width:100%}
-.bkp-set .mut{font-size:13px;color:var(--mut)}
-#bk-sp-msg{border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere}#bk-sp-msg button{display:block;margin-top:8px;min-height:44px}
+.bkp-hint{max-width:736px;margin:0 auto 6px;font-size:13px;color:var(--mut)}.bkp-hint:empty{display:none}
+#bk-adm-msg{padding:0 12px}
+/* the settings: rows, small headings, fields */
+.bkp-set{padding:0 0 12px}.bkp-set>.u-row:not([hidden])~.u-row::before{left:12px}.bkp-set>.mut{font-size:13px;line-height:1.4;color:var(--mut);padding:0 12px 10px}.bkp-set>.mut a{color:var(--acc)}
+.bkp-set>.u-sub{margin:14px 12px 4px}.bkp-set>.u-f{margin:0;padding:6px 12px}:is(#ui,.bkp-set) .u-row>select{margin-left:auto;max-width:58%;min-height:44px;font:inherit;font-size:15px;background:none;color:var(--mut);border:0;text-align:right;text-align-last:right}
+.bkp-set>:is(button,.row-b){margin:8px 12px}.bkp-set button{min-height:44px;border-radius:12px}.bkp-set>.row-b{display:flex;flex-wrap:wrap;gap:8px}
+#bk-sp-msg{border:1px dashed var(--line);border-radius:12px;padding:8px 10px;margin:0 12px 8px;font-size:14px;overflow-wrap:anywhere}#bk-sp-msg button{display:block;margin-top:8px}
 .bkp-act .bk-listen{min-height:44px;font-size:15px;font-weight:700}
-@media(min-width:900px){main{padding-top:22px}.bkp-me,.bkp-say{font-size:15px}}
+@media(min-width:900px){.bkp-me,.bkp-say{font-size:15px}}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -73,19 +68,19 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main id="bk" class="ui">
   <a class="bk-back" href="/more" id="bk-back">‹ More</a>
-  <div class="bkp-hero"><span id="bk-face"></span><div style="min-width:0"><h2 id="bk-title">Ask Blinki</h2><div class="bkp-sub" id="bk-sub"></div>
-    <span class="bkp-chip" id="bk-chip"><i></i><span id="bk-chip-t">…</span></span></div></div>
-  <div class="bkp-modes" id="bk-modes" role="tablist"></div>
+  <h2 class="u-h"><span class="u-ic">💬</span><span id="bk-title">Ask Blinki</span></h2>
+  <div class="bkp-hero"><span id="bk-face"></span><span class="bkp-chip" id="bk-chip"><i></i><span id="bk-chip-t">…</span></span><div class="bkp-sub" id="bk-sub"></div></div>
+  <div id="bk-modes"></div>
   <div class="bkp-opts" id="bk-opts" hidden></div>
-  <section class="bkp-card" id="bk-setup" hidden><h3 id="bk-su-t"></h3><p id="bk-su-p"></p><p id="bk-su-m"></p>
-    <div class="bkp-bar" id="bk-su-bar" hidden><b></b></div><p id="bk-su-s"></p><div class="row-b" id="bk-su-b"></div></section>
-  <section class="bkp-card" id="bk-intro"><p id="bk-intro-p"></p><div class="bkp-ex" id="bk-ex"></div></section>
+  <section class="u-bl u-pad bkp-card" id="bk-setup" hidden><h3 id="bk-su-t"></h3><p id="bk-su-p"></p><p id="bk-su-m"></p>
+    <div class="u-prog" id="bk-su-bar" hidden><i></i></div><p id="bk-su-s"></p><div class="row-b" id="bk-su-b"></div></section>
+  <section id="bk-intro"><div class="u-grid" id="bk-ex"></div><p class="u-mut" id="bk-intro-p"></p></section>
   <div class="bkp-chat" id="bk-chat" aria-live="polite"></div>
-  <details class="bkp-card" id="bk-adm" hidden data-mwb-skip style="margin-top:18px"><summary id="bk-adm-t">⚙️ Settings</summary><div class="bkp-err" id="bk-adm-msg" role="status" hidden></div><div class="bkp-set" id="bk-set"></div></details>
+  <div class="u-bl" id="bk-more" data-u-set><!--BKROWS--><details class="u-fold" id="bk-adm" hidden data-mwb-skip><summary class="u-row u-go"><span class="u-ic">⚙️</span><span class="u-t" id="bk-adm-t">Settings</span></summary><div class="bkp-err" id="bk-adm-msg" role="status" hidden></div><div class="bkp-set" id="bk-set"></div></details></div>
 </main>
-<div class="bkp-in"><div class="bkp-hint" id="bk-hint"></div><form id="bk-form"><textarea id="bk-q" rows="1" maxlength="600" enterkeyhint="send"></textarea>
+<div class="bkp-in ui"><div class="bkp-hint" id="bk-hint"></div><form id="bk-form"><textarea id="bk-q" rows="1" maxlength="600" enterkeyhint="send"></textarea>
   <button type="button" class="sec" id="bk-mic" aria-label="Speak">🎙</button><button type="submit" id="bk-go" aria-label="Send">➤</button></form></div>
 <script>
 /*COMMON*/
@@ -122,6 +117,10 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
               geschichte: ["A fox who wants to camp", "The night the stars went out", "Blinki and the lost tent peg"],
               natur: ["What did MoveEye see this week?", "How do I watch foxes without disturbing them?"],
               quiz: ["Animals of the Alps", "Stars and moon", "Switzerland"]};
+  const EXI = {"How loud is the siren?": "📢", "What does the clap switch do?": "👏", "How do I set up push messages?": "🔔", "Why does it alarm at night?": "🌙", "Why are there no push messages?": "🔕", "The picture is black": "⬛",
+               "Check everything": "✅", "Why is the sky blue?": "🌤", "A game for a rainy day?": "🌧", "How far away is the moon?": "🌕", "Tell me a joke": "😄", "A fox who wants to camp": "🦊", "The night the stars went out": "✨",
+               "Blinki and the lost tent peg": "⛺", "What did MoveEye see this week?": "🐾", "How do I watch foxes without disturbing them?": "🦊", "Animals of the Alps": "🐐", "Stars and moon": "🌙", "Switzerland": "🇨🇭",
+               "How is the battery?": "🔋", "Switch the white light on": "💡", "Turn the head to the left": "↩️", "Take a photo": "📷"};
   const INTRO = {plaudern: "Let's chat! Ask me anything - I keep your last questions in mind for a while. I do not know today's news, and I can be wrong.",
                  geschichte: "Lean back - I tell you a story. Choose for whom, and if you like a place of your site.",
                  natur: "I look at what MoveEye saw in the last 7 days and tell you about these animals.",
@@ -147,11 +146,19 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
     if (sp && sp.on) { cls = "held"; tx = "🎙 " + t("Blinki listens at the device") + " (" + t(sp.why) + ")"; }
     c.className = "bkp-chip " + cls; $i("bk-chip-t").textContent = tx; mic();
   }
+  // the three most used kinds next to each other, the others under «More» (its button shows the chosen one)
+  let MM = false; const M1 = ["frag", "plaudern", "steuern"], MS = {frag: "Ask"};
   function modes() {
-    const box = $i("bk-modes"); box.textContent = "";
+    const box = $i("bk-modes"), foc = box.contains(document.activeElement); box.textContent = ""; box.hidden = S.modes.length < 2;
     if (!S.modes.some(x => x.m === mode)) mode = (S.modes[0] || {}).m || "frag";
-    S.modes.forEach(x => { const b = E("button", "sec" + (x.m === mode ? " sel" : ""), x.icon + " " + x.label); b.type = "button"; b.setAttribute("role", "tab");
-      b.setAttribute("aria-selected", x.m === mode ? "true" : "false"); b.onclick = () => { mode = x.m; LS.set("mw-bk-mode", mode); modes(); intro(); }; box.appendChild(b); });
+    const A = S.modes.filter(x => M1.includes(x.m)).sort((a, b) => M1.indexOf(a.m) - M1.indexOf(b.m)), Z = S.modes.filter(x => !M1.includes(x.m)), seg = E("div", "u-seg"), z = Z.find(x => x.m === mode);
+    const go = m => { mode = m; MM = false; LS.set("mw-bk-mode", mode); modes(); intro(); };
+    const B = (x, tx, on, f) => { const b = E("button", on ? "sel" : "", tx); b.type = "button"; b.dataset.m = x; b.setAttribute("aria-pressed", String(on)); b.onclick = f; seg.appendChild(b); return b; };
+    seg.setAttribute("role", "group"); A.forEach(x => { B(x.m, MS[x.m] ? t(MS[x.m]) : x.label, x.m === mode, () => go(x.m)).title = x.label; });
+    if (Z.length) { const b = B("", (z ? z.label : t("More")) + " " + (MM ? "▴" : "▾"), !!z, () => { MM = !MM; modes(); }); b.setAttribute("aria-expanded", String(MM)); b.setAttribute("aria-controls", "bk-mm"); }
+    box.appendChild(seg); if (foc) { const f = seg.querySelector(MM ? "[aria-expanded]" : ".sel"); if (f) f.focus({preventScroll: true}); }
+    const mm = E("div", "u-bl"); mm.id = "bk-mm"; mm.hidden = !MM; mm.setAttribute("role", "listbox"); box.appendChild(mm);
+    Z.forEach(x => { const r = UI.row({ic: x.icon, t: x.label, on: () => go(x.m), go: false, cls: x.m === mode ? "sel" : ""}); r.dataset.m = x.m; r.setAttribute("role", "option"); r.setAttribute("aria-selected", String(x.m === mode)); mm.appendChild(r); });
   }
   function intro() {
     $i("bk-sub").textContent = t(SUB[mode] || SUB.frag); $i("bk-q").placeholder = t(PH[mode] || PH.frag);
@@ -161,7 +168,7 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
       || INTRO[mode] || "");
     opts();
     const ex = $i("bk-ex"); ex.textContent = "";
-    (EX[mode] || []).forEach(q => { const b = E("button", "sec", t(q)); b.type = "button"; b.onclick = () => ask(t(q)); ex.appendChild(b); });
+    (EX[mode] || []).forEach(q => { ex.appendChild(UI.tile({ic: EXI[q] || "💬", t: t(q), on: () => ask(t(q))})); });
     window.MWBK.hooks.forEach(f => { try { f("intro", mode, S); } catch (e) {} });
   }
   function opts() {
@@ -173,13 +180,13 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
       const C = S.chat || {turns: 4, idle_min: 15};
       box.appendChild(E("span", "bkp-wait", "🧠 " + t("Blinki remembers the last %n questions, only in memory - gone after %m min without a question.").replace("%n", C.turns).replace("%m", C.idle_min)));
     } else if (mode === "geschichte") {
-      if (!S.kid_only) { const sg = E("div", "seg"); [["1", "🧒 " + t("Children")], ["0", "🧑 " + t("Adults")]].forEach(([v, l]) => { const b = E("button", "sec" + ((OPT.kid ? "1" : "0") === v ? " sel" : ""), l); b.type = "button";
+      if (!S.kid_only) { const sg = E("div", "seg u-seg"); [["1", "🧒 " + t("Children")], ["0", "🧑 " + t("Adults")]].forEach(([v, l]) => { const on = (OPT.kid ? "1" : "0") === v, b = E("button", on ? "sel" : "", l); b.type = "button"; b.setAttribute("aria-pressed", String(on));
         b.onclick = () => { OPT.kid = v === "1"; LS.set("mw-bk-kid", v); opts(); }; sg.appendChild(b); }); box.appendChild(sg); }
       if ((S.places || []).length) { const sel = E("select"); sel.setAttribute("aria-label", t("Place"));
         [["", "📍 " + t("anywhere")]].concat(S.places.map(x => [x, "📍 " + x])).forEach(([v, l]) => { const o = E("option", "", l); o.value = v; if (v === OPT.place) o.selected = true; sel.appendChild(o); });
         sel.onchange = () => { OPT.place = sel.value; }; box.appendChild(sel); }
     } else if (mode === "natur" && S.cloud && S.cloud.on) {
-      const l = E("label"), c = E("input"); c.type = "checkbox"; c.checked = OPT.img; c.id = "bk-img"; c.onchange = () => { OPT.img = c.checked; };
+      const l = E("label"), c = E("input"); c.type = "checkbox"; c.className = "sw"; c.checked = OPT.img; c.id = "bk-img"; c.onchange = () => { OPT.img = c.checked; };
       l.append(c, E("span", "", "📷 " + t("Send the camera picture to the cloud (only this once)"))); box.appendChild(l);
     } else if (mode === "quiz") {
       const sel = E("select"); sel.setAttribute("aria-label", t("Number of questions")); [5, 8, 10].forEach(n => { const o = E("option", "", n + " " + t("questions")); o.value = n; if (n === OPT.n) o.selected = true; sel.appendChild(o); });
@@ -255,43 +262,40 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
   }
   function adm() {
     const d = $i("bk-adm"); d.hidden = !S.admin; if (!S.admin) return;
-    $i("bk-adm-t").textContent = "⚙️ " + t("Blinki settings");
+    $i("bk-adm-t").textContent = t("Blinki settings");
     const box = $i("bk-set"); if (box.contains(document.activeElement)) return; box.textContent = "";
-    const sw = (key, label, val, note) => { const l = E("label"), c = E("input"); c.type = "checkbox"; c.checked = !!val;
-      c.onchange = async () => { const j = await api("/api/ki/set", {key: key, value: c.checked}); if (!j.ok) { admMsg(j.error); c.checked = !c.checked; } else { S = j.state; } };
-      l.append(c, E("span", "", label)); box.appendChild(l); if (note) box.appendChild(E("div", "mut", note)); };
-    const ls = E("label"), c2 = E("input"); c2.type = "checkbox"; c2.checked = LS.get("mw-bk-read", "0") === "1"; c2.onchange = () => LS.set("mw-bk-read", c2.checked ? "1" : "0");
-    ls.append(c2, E("span", "", "🔊 " + t("Read the answers aloud in this browser"))); box.appendChild(ls);
-    const th = E("label"), sel = E("select"); [1, 2, 3, 4].forEach(n => { const o = E("option", "", n + " " + t("cores")); o.value = n; if (n === S.threads) o.selected = true; sel.appendChild(o); });
+    const sw = (key, label, val, note) => { box.appendChild(UI.sw({t: label, checked: !!val, fn: async (v, c) => {
+      const j = await api("/api/ki/set", {key: key, value: v}); if (!j.ok) { admMsg(j.error); c.checked = !v; } else { S = j.state; } }})); if (note) box.appendChild(E("div", "mut", note)); };
+    box.appendChild(UI.sw({t: "🔊 " + t("Read the answers aloud in this browser"), checked: LS.get("mw-bk-read", "0") === "1", fn: v => LS.set("mw-bk-read", v ? "1" : "0")}));
+    const th = E("label", "u-row"), sel = E("select"); [1, 2, 3, 4].forEach(n => { const o = E("option", "", n + " " + t("cores")); o.value = n; if (n === S.threads) o.selected = true; sel.appendChild(o); });
     sel.onchange = async () => { const j = await api("/api/ki/set", {key: "blinki_threads", value: +sel.value}); if (j.ok) S = j.state; };
-    th.append(E("span", "", t("Cores for Blinki")), sel); box.appendChild(th);
+    th.append(E("span", "u-t", t("Cores for Blinki")), sel); box.appendChild(th);
     box.appendChild(E("div", "mut", t("2 cores are fastest on the Pi 5 (the memory is the limit); the detection keeps the other cores. Blinki pauses at an alarm, while MoveEye follows a movement and over 80 °C.")));
     if (S.cloud) {                                       // the cloud: generic formats, the key only goes in, never comes back
-      const C = S.cloud, h = E("div", "", ""); h.appendChild(E("b", "", "☁ " + t("Cloud instead of the device")));
-      box.appendChild(h); box.appendChild(E("div", "mut", t("Faster and better answers - but the question goes over the internet to the service you choose. Pictures only with your OK each time.")));
+      const C = S.cloud; box.appendChild(E("div", "u-sub", "☁ " + t("Cloud instead of the device"))); box.appendChild(E("div", "mut", t("Faster and better answers - but the question goes over the internet to the service you choose. Pictures only with your OK each time.")));
       sw("blinki_cloud_on", t("Use the cloud"), C.switch);
-      const fld = (key, label, val, type, ph) => { const l = E("label"); l.style.flexDirection = "column"; l.style.alignItems = "stretch";
+      const fld = (key, label, val, type, ph) => { const l = E("label", "u-f");
         const i = E("input"); i.type = type || "text"; i.value = val || ""; i.autocomplete = "off"; i.spellcheck = false; if (ph) i.placeholder = ph; i.id = "bk-c-" + key;
         i.onchange = async () => { if (type === "password" && !i.value) return; const j = await api("/api/ki/set", {key: key, value: i.value});
           if (!j.ok) admMsg(j.error); else { S = j.state; if (type === "password") { i.value = ""; i.placeholder = "•••••• (" + t("set") + ")"; } if (key === "blinki_cloud_url") fsync(); } };
-        l.append(E("span", "mut", label), i); box.appendChild(l); return i; };
-      const fl = E("label"); fl.style.flexDirection = "column"; fl.style.alignItems = "stretch"; const fs = E("select"); fs.id = "bk-c-fmt";
+        l.append(label, i); box.appendChild(l); return i; };
+      const fl = E("label", "u-f"), fs = E("select"); fs.id = "bk-c-fmt";
       C.fmts.forEach(x => { const o = E("option", "", t(x.label)); o.value = x.v; if (x.v === C.fmt) o.selected = true; fs.appendChild(o); });
       const fh = E("div", "mut", t("The address belongs to Anthropic: the format «Anthropic Messages» is set automatically.")); fh.id = "bk-c-fmt-auto"; fh.hidden = !C.fmt_auto;
       const fsync = () => { if (S.cloud) { fs.value = S.cloud.fmt; fh.hidden = !S.cloud.fmt_auto; } };
       fs.onchange = async () => { const j = await api("/api/ki/set", {key: "blinki_cloud_fmt", value: fs.value}); if (j.ok) S = j.state; fsync(); };
-      fl.append(E("span", "mut", t("Format")), fs); box.appendChild(fl); box.appendChild(fh);
+      fl.append(t("Format"), fs); box.appendChild(fl); box.appendChild(fh);
       fld("blinki_cloud_url", t("Address of the service (https://…)"), C.url, "url", "https://…/v1");
       fld("blinki_cloud_model", t("Model name (as the service names it)"), C.model, "text", "");
       const k = fld("blinki_cloud_key", t("Key (API key) - only the administrator, never shown again"), "", "password", C.key_set ? "•••••• (" + t("set") + ")" : "");
       if (C.key_set) { const b = E("button", "sec", "🗑 " + t("Remove the key")); b.type = "button"; b.onclick = async () => { const j = await api("/api/ki/set", {key: "blinki_cloud_key", value: ""}); if (j.ok) { S = j.state; k.placeholder = ""; } }; box.appendChild(b); }
     }
     if (S.speech) {                                      // speaking: recognition, the triggers at the device (off by default)
-      const P = S.speech; box.appendChild(E("b", "", "🎙 " + t("Speaking")));
+      const P = S.speech; box.appendChild(E("div", "u-sub", "🎙 " + t("Speaking")));
       box.appendChild(E("div", "mut", (P.engine ? "✓ " + t("speech recognition ready") + " (" + P.engine + ")" : "✗ " + t("speech recognition missing")) + " · Whisper tiny · "
         + P.mb + " MB · " + P.licence + (P.dl.running ? " · ⬇ " + Math.round(100 * P.dl.got / Math.max(1, P.dl.total)) + "%" : "") + (P.dl.msg ? " · ⚠ " + P.dl.msg : "")
         + (P.install === "running" ? " · 🔧 " + (P.step || "") + " " + (P.pct || 0) + "%" : P.install.startsWith("failed") ? " · ⚠ " + P.install : "")));
-      const row = E("div", "row-b"); row.style.display = "flex"; row.style.flexWrap = "wrap"; row.style.gap = "8px";
+      const row = E("div", "row-b");
       const B = (txt, act) => { const b = E("button", "sec", txt); b.type = "button"; b.onclick = async () => { b.disabled = true; const j = await api("/api/ki/speech", {action: act}); if (j.state) S = j.state;
         SPM = !j.ok ? {txt: (j.busy ? "🎙 " : "⚠ ") + j.error, cls: j.busy ? "bkp-wait" : "bkp-err", busy: !!j.busy, t: Date.now()}
           : act === "listen" ? {txt: "🎙 " + t("Blinki listens at the device - speak after the beep."), cls: "bkp-wait", t: Date.now()} : null;
@@ -300,17 +304,17 @@ details.bkp-card[open]>summary::after{transform:rotate(-90deg)}
       if (!P.exe && P.install !== "running") B("🔧 " + t("Set up whisper.cpp"), "engine");
       if (P.ok) B("🎙 " + t("Listen at the device now (test)"), "listen");
       box.appendChild(row); spMsg(row);
-      if (S.chat) { const l = E("label"), sel = E("select"); sel.id = "bk-lm";
+      if (S.chat) { const l = E("label", "u-row"), sel = E("select"); sel.id = "bk-lm";
         [["frag", "💬 " + t("Ask MoveEye")], ["plaudern", "💬 " + t("Chat freely")]].forEach(([v, x]) => { const o = E("option", "", x); o.value = v; if (v === S.chat.listen_mode) o.selected = true; sel.appendChild(o); });
         sel.onchange = async () => { const j = await api("/api/ki/set", {key: "blinki_listen_mode", value: sel.value}); if (!j.ok) admMsg(j.error); else S = j.state; };
-        l.append(E("span", "", t("At the device Blinki answers as")), sel); box.appendChild(l); }
+        l.append(E("span", "u-t", t("At the device Blinki answers as")), sel); box.appendChild(l); }
       sw("blinki_clap", "👏 " + t("Clapping 2× starts Blinki"), P.clap, t("Only when clapping twice does nothing else (clap switch, wake-up alarm stay as they are). Off by default."));
       sw("blinki_btn", "🔘 " + t("Long press on «Acknowledge» starts Blinki"), P.btn, t("Only when there is nothing to acknowledge - the button acknowledges first as always; the protection button stays as it is. Off by default."));
       const q = E("div", "mut"); q.appendChild(document.createTextNode("▦ " + t("QR card: in the card workshop the command «💬 Blinki listens».") + " ")); const qa = E("a", "", t("Card workshop") + " ›"); qa.href = "/karten"; q.appendChild(qa); box.appendChild(q);
       box.appendChild(E("div", "mut", t("Never while an alarm, the siren, Morse / radio reception, the radio or the wake-up alarm runs. Recordings are never stored.")));
-      if (S.cloud && S.cloud.fmt === "openai") { const l = E("label"); l.style.flexDirection = "column"; l.style.alignItems = "stretch"; const i = E("input"); i.type = "text"; i.value = P.cloud_stt; i.id = "bk-c-stt";
+      if (S.cloud && S.cloud.fmt === "openai") { const l = E("label", "u-f"); const i = E("input"); i.type = "text"; i.value = P.cloud_stt; i.id = "bk-c-stt";
         i.onchange = async () => { const j = await api("/api/ki/set", {key: "blinki_cloud_stt", value: i.value}); if (!j.ok) admMsg(j.error); else S = j.state; };
-        l.append(E("span", "mut", t("Cloud speech recognition: model name (empty = only offline)")), i); box.appendChild(l); }
+        l.append(t("Cloud speech recognition: model name (empty = only offline)"), i); box.appendChild(l); }
     }
     window.MWBK.hooks.forEach(f => { try { f("settings", box, S, sw); } catch (e) {} });
     if (S.model.ok) { const b = E("button", "sec", "🗑 " + t("Delete the model") + " (" + S.model.mb + " MB)"); b.type = "button";

@@ -1141,6 +1141,7 @@ _blinki_state_steuern = blinki_state
 def blinki_state():                                             # + 639zzzzk_blinki_zzz_steuern
     st = _blinki_state_steuern()
     st["steuern"] = bks_view()
+    st["steuern"]["may"] = sum(1 for _g, acts in bks_actions() if any(bks_right(a) != "never" for a, _l in acts))      # «What Blinki may do · 6 on»: groups
     return st
 
 
@@ -1257,7 +1258,7 @@ BKS_JS = """
   INTRO.steuern = "In a conversation I can control MoveEye for you: light, head, photos, protection and settings - as the rights list allows.";
   (function () {
     let SES = null, sesT = 0, pinBox = null, pendHost = null;     // pendHost: the bubble that asked (the phone shows the question there)
-    const card = E("section", "bkp-card"); card.id = "bk-ses"; card.hidden = true; $i("bk-opts").after(card);
+    const card = E("section", "u-bl u-pad bkp-card"); card.id = "bk-ses"; card.hidden = true; $i("bk-opts").after(card);
     async function sesApi(a, x) { const j = await api("/api/ki/session", Object.assign({action: a, client: client}, x || {})); if (j && j.ses) { SES = j.ses; draw(); } if (j && !j.ok && a !== "state") alert(j.error); return j; }
     function draw() {
       card.hidden = mode !== "steuern"; if (card.hidden || !SES) return;
@@ -1287,12 +1288,11 @@ BKS_JS = """
         }
         (pendHost && document.contains(pendHost) ? pendHost : card).appendChild(pb);
       } else pinBox = null;
-      const lk = E("div", "bks-links");
-      [["📘 " + t("What Blinki can do"), "/blinki/kann"], ["🔐 " + t("Rights and behaviour"), "/blinki/steuern"]].forEach(([x, href]) => { const a = E("a", "", x + " ›"); a.href = href; lk.appendChild(a); });
-      card.appendChild(lk);
     }
     function tick() { clearTimeout(sesT); if (mode === "steuern" && !document.hidden) sesApi("state"); sesT = setTimeout(tick, SES && SES.on ? 1000 : 6000); }
     window.MWBK.hooks.push((what, a, b) => {
+      if (what === "paint") { const ad = S.modes.some(x => x.m === "steuern"), p = (S.steuern || {}).may; $i("bk-r-may").hidden = $i("bk-r-can").hidden = !ad; $i("bk-more").hidden = !ad && !S.admin;
+        $i("bk-r-may-t").textContent = t("What Blinki may do"); $i("bk-r-can-t").textContent = t("What Blinki can do"); $i("bk-r-may-n").textContent = p != null ? p + " " + t("on") : ""; }
       if (what === "intro" || what === "paint") { if (S && S.steuern && !SES) SES = S.steuern; draw(); if (mode === "steuern" && !sesT) tick(); }
       if (what === "done" && b && b.mode === "steuern") {
         const say = a.say;
@@ -1302,19 +1302,17 @@ BKS_JS = """
             setTimeout(() => { if (pendHost && pendHost.firstChild) pendHost.scrollIntoView({block: "center", behavior: "smooth"}); }, 600); } }
         sesApi("state");
       }
-      if (what === "settings" && a) { const lk = E("div", "bks-links"); [["🗣 " + t("Rights and behaviour"), "/blinki/steuern"], ["📘 " + t("What Blinki can do"), "/blinki/kann"]].forEach(([x, href]) => {
-        const l = E("a", "", x + " ›"); l.href = href; lk.appendChild(l); }); a.appendChild(lk); }
     });
   })();
 """
 _bks_anchor = "  window.MWBK.mode = () => mode;\n  load();\n"
 if "bk-ses" not in BLINKI_PAGE and BLINKI_PAGE.count(_bks_anchor) == 1:
-    BLINKI_PAGE = BLINKI_PAGE.replace(_bks_anchor, BKS_JS + _bks_anchor, 1)
+    BLINKI_PAGE = BLINKI_PAGE.replace(_bks_anchor, BKS_JS + _bks_anchor, 1).replace("<!--BKROWS-->",
+        '<a class="u-row u-go" id="bk-r-may" href="/blinki/steuern" hidden><span class="u-ic">✅</span><span class="u-t" id="bk-r-may-t"></span><span class="u-v" id="bk-r-may-n"></span></a>'
+        '<a class="u-row u-go" id="bk-r-can" href="/blinki/kann" hidden><span class="u-ic">📖</span><span class="u-t" id="bk-r-can-t"></span></a>', 1)
     BLINKI_PAGE = BLINKI_PAGE.replace("</style>", ".bkp-say .bkp-acts{margin:8px 0 0;padding-left:0;list-style:none}.bkp-acts li{margin:0 0 4px;font-size:15px}"
                                       ".bkp-ses-st{font-weight:700;margin-bottom:4px}#bk-ses p{margin:6px 0}"
-                                      ".bks-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px}"
-                                      ".bks-links a{display:inline-flex;align-items:center;min-height:42px;padding:6px 14px;border-radius:12px;text-decoration:none;"
-                                      "font-weight:600;background:var(--btn2);color:var(--txt);max-width:100%;overflow-wrap:anywhere}\n</style>", 1)
+                                      "\n</style>", 1)
 
 BKS_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -1323,21 +1321,15 @@ BKS_PAGE = """<!doctype html>
 <title>MoveEye - Blinki</title>
 <style>
 /*BASECSS*/
-main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
 .bk-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
-.bks-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;margin:0 0 12px}
-.bks-card h3{margin:0 0 8px;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.bks-card p,.bks-mut{color:var(--mut);font-size:14px;margin:4px 0}
-.bks-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
-.bks-row:first-of-type{border-top:0}.bks-row span{min-width:0;overflow-wrap:anywhere}
-.bks-card select,.bks-card input,.bks-card textarea{font:inherit;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:40px}
-.bks-card select{flex:none;max-width:52%}.bks-card textarea{width:100%;box-sizing:border-box;min-height:110px;resize:vertical}
-.bks-g{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 10px}
-.bks-g>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font-weight:700}
-details.bks-g.wk{margin:0 0 10px;border-top:1px solid var(--line)}details.bks-g.wk>summary{align-items:center;padding:0}details.bks-g.wk>summary>span{flex:1;min-width:0}
-.bks-card>details.wk>summary>h3{font-size:16px}.bks-card>details.wk[open]>summary{margin-bottom:6px}
-.bks-lock{opacity:.7}.bks-guide{white-space:pre-wrap;font-size:15px;line-height:1.5}
-.bks-save{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.bks-save button{min-height:44px}
+:is(#ui,.ui) .u-fold.wk{margin:0}.bks-in{padding:0 0 12px}.bks-in>.u-mut{margin:0;padding:4px 12px 8px}
+:is(#ui,.ui) .bks-g{border-top:.5px solid var(--line);background:color-mix(in srgb,var(--mut) 7%,transparent)}
+:is(#ui,.ui) .u-row:has(>select)>.u-t{flex:1 1 0}:is(#ui,.ui) .u-row>select{margin-left:auto;flex:0 1 auto;field-sizing:content;max-width:46%;text-overflow:ellipsis;min-height:44px;font:inherit;font-size:15px;background:none;color:var(--mut);border:0;text-align:right;text-align-last:right}:is(#ui,.ui) .bks-g>summary>select+*{margin:0}:is(#ui,.ui) .bks-g>summary::after{margin-left:0}
+:is(#ui,.ui) .bks-row>.u-t{padding-left:12px}
+:is(#ui,.bks-in) .u-row>input{margin-left:auto;flex:none;width:9em;min-height:44px;font:inherit;font-size:16px;text-align:right;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+:is(#ui,.bks-in) .u-f>textarea{min-height:110px;resize:vertical}.bks-in>.u-f{padding:0 12px}.bks-in>.u-sub{margin:14px 12px 0}
+.bks-guide{white-space:pre-wrap;font-size:15px;line-height:1.5;padding:4px 12px 0}
+.bks-save{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 12px 0}.bks-save button{min-height:44px;border-radius:12px}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -1347,20 +1339,20 @@ details.bks-g.wk{margin:0 0 10px;border-top:1px solid var(--line)}details.bks-g.
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui">
   <a class="bk-back" href="/blinki" id="bks-back">‹ Blinki</a>
-  <h2 id="bks-title"></h2>
-  <div id="bks-edit" hidden>
-    <section class="bks-card"><details class="wk wkh" data-lk="bks-rights" id="bks-r-f"><summary><h3 id="bks-r-t"></h3></summary><p id="bks-r-p"></p><div id="bks-rights"></div><div id="bks-never"></div></details></section>
-    <section class="bks-card"><details class="wk wkh" data-lk="bks-talk" id="bks-c-f"><summary><h3 id="bks-c-t"></h3></summary>
-      <label class="bks-row"><span id="bks-ph-l"></span><input id="bks-ph" maxlength="60"></label>
-      <label class="bks-row"><span id="bks-idle-l"></span><input id="bks-idle" type="number" inputmode="numeric" style="width:6em"></label>
-      <div class="bks-save"><button type="button" id="bks-c-save"></button><span class="bks-mut" id="bks-c-msg"></span></div></details></section>
-    <section class="bks-card"><details class="wk wkh" data-lk="bks-texts" id="bks-tx-f"><summary><h3 id="bks-tx-t"></h3></summary><p id="bks-tx-p"></p><textarea id="bks-tx"></textarea>
-      <h3 id="bks-ga-t" style="margin-top:12px"></h3><p id="bks-ga-p"></p><textarea id="bks-ga"></textarea>
-      <div class="bks-save"><button type="button" id="bks-tx-save"></button><span class="bks-mut" id="bks-tx-msg"></span></div></details></section>
+  <h2 class="u-h"><span class="u-ic" id="bks-title-i"></span><span id="bks-title"></span></h2>
+  <div class="u-bl" id="bks-edit" data-u-set hidden>
+    <details class="u-fold wk wkh" data-lk="bks-rights" id="bks-r-f"><summary class="u-row u-go"><span class="u-ic">🔐</span><span class="u-t" id="bks-r-t"></span></summary><div class="bks-in"><p class="u-mut" id="bks-r-p"></p><div id="bks-rights"></div><div class="bks-g" id="bks-never"></div></div></details>
+    <details class="u-fold wk wkh" data-lk="bks-talk" id="bks-c-f"><summary class="u-row u-go"><span class="u-ic">🗣</span><span class="u-t" id="bks-c-t"></span></summary><div class="bks-in">
+      <label class="u-row"><span class="u-t" id="bks-ph-l"></span><input id="bks-ph" maxlength="60"></label>
+      <label class="u-row"><span class="u-t" id="bks-idle-l"></span><input id="bks-idle" type="number" inputmode="numeric"></label>
+      <div class="bks-save"><button type="button" id="bks-c-save"></button><span class="u-mut" id="bks-c-msg"></span></div></div></details>
+    <details class="u-fold wk wkh" data-lk="bks-texts" id="bks-tx-f"><summary class="u-row u-go"><span class="u-ic">✍️</span><span class="u-t" id="bks-tx-t"></span></summary><div class="bks-in"><p class="u-mut" id="bks-tx-p"></p><label class="u-f"><textarea id="bks-tx" aria-labelledby="bks-tx-t"></textarea></label>
+      <h3 class="u-sub" id="bks-ga-t"></h3><p class="u-mut" id="bks-ga-p"></p><label class="u-f"><textarea id="bks-ga" aria-labelledby="bks-ga-t"></textarea></label>
+      <div class="bks-save"><button type="button" id="bks-tx-save"></button><span class="u-mut" id="bks-tx-msg"></span></div></div></details>
   </div>
-  <section class="bks-card" id="bks-guide-c"><details class="wk wkh" data-lk="bks-guide" id="bks-guide-f"><summary><h3 id="bks-guide-t"></h3></summary><div class="bks-guide" id="bks-guide"></div></details></section>
+  <div class="u-bl" id="bks-guide-c"><details class="u-fold wk wkh" data-lk="bks-guide" id="bks-guide-f"><summary class="u-row u-go"><span class="u-ic">📖</span><span class="u-t" id="bks-guide-t"></span></summary><div class="bks-in"><div class="bks-guide" id="bks-guide"></div></div></details></div>
 </main>
 <script>
 /*COMMON*/
@@ -1374,16 +1366,16 @@ details.bks-g.wk{margin:0 0 10px;border-top:1px solid var(--line)}details.bks-g.
     return await r.json(); } catch (e) { return {ok: false, error: t("No connection to MoveEye.")}; } };
   const guideOnly = location.pathname.endsWith("/kann");
   let D = null;
-  document.title = "MoveEye – " + t(guideOnly ? "What Blinki can do" : "Rights and behaviour");
-  $i("bks-title").textContent = guideOnly ? "📘 " + t("What Blinki can do") : "🗣 " + t("Blinki controls MoveEye");
-  $i("bks-guide-t").textContent = "📘 " + t("Short guide (made from the menus)");
-  $i("bks-r-t").textContent = "🔐 " + t("Rights list"); $i("bks-r-p").textContent = t("What Blinki may do in a conversation: free · with confirmation («So sei es») · with confirmation + PIN · never.");
-  $i("bks-c-t").textContent = "🗣 " + t("Conversation"); $i("bks-ph-l").textContent = t("Confirmation phrase"); $i("bks-idle-l").textContent = t("End after silence (s)");
-  $i("bks-tx-t").textContent = "✍️ " + t("How you behave"); $i("bks-tx-p").textContent = t("Your wishes for Blinki (goes to the cloud with fixed safety rules that cannot be changed). Stays in the settings of this device.");
+  document.title = "MoveEye – " + t(guideOnly ? "What Blinki can do" : "What Blinki may do");
+  $i("bks-title-i").textContent = guideOnly ? "📖" : "✅"; $i("bks-title").textContent = t(guideOnly ? "What Blinki can do" : "What Blinki may do");
+  $i("bks-guide-t").textContent = t("Short guide (made from the menus)");
+  $i("bks-r-t").textContent = t("Rights list"); $i("bks-r-p").textContent = t("What Blinki may do in a conversation: free · with confirmation («So sei es») · with confirmation + PIN · never.");
+  $i("bks-c-t").textContent = t("Conversation"); $i("bks-ph-l").textContent = t("Confirmation phrase"); $i("bks-idle-l").textContent = t("End after silence (s)");
+  $i("bks-tx-t").textContent = t("How you behave"); $i("bks-tx-p").textContent = t("Your wishes for Blinki (goes to the cloud with fixed safety rules that cannot be changed). Stays in the settings of this device.");
   $i("bks-ga-t").textContent = "➕ " + t("Additions to the short guide"); $i("bks-ga-p").textContent = t("Own notes for Blinki: names of places, habits, what is important to you.");
   $i("bks-c-save").textContent = "💾 " + t("Save"); $i("bks-tx-save").textContent = "💾 " + t("Save");
-  if (guideOnly) { const a = E("a", "", "🔐 " + t("Rights and behaviour") + " ›"); a.href = "/blinki/steuern"; a.className = "bk-back"; $i("bks-guide-c").appendChild(a);
-    const gf = $i("bks-guide-f"); if (gf) { gf.dataset.wkq = "1"; gf.open = true; } }      // 639wl: «What Blinki can do» is only the guide - open (not remembered)
+  if (guideOnly) { const b = E("div", "u-bl"); b.append(UI.row({ic: "✅", t: t("What Blinki may do"), href: "/blinki/steuern"})); $i("bks-guide-c").after(b);
+    const gf = $i("bks-guide-f"); if (gf) { gf.dataset.wkq = gf.dataset.wk = "1"; gf.open = true; } }      // 639wl: «What Blinki can do» is only the guide - open (not remembered)
   function paint() {
     $i("bks-guide").textContent = D.guide;
     $i("bks-edit").hidden = guideOnly; if (guideOnly) return;
@@ -1393,19 +1385,19 @@ details.bks-g.wk{margin:0 0 10px;border-top:1px solid var(--line)}details.bks-g.
     const save = async x => { const j = await api({action: "rights", rights: x}); if (!j.ok) alert(j.error); else { D = j; paint(); } };
     D.groups.forEach(g => {
       if (!g.acts.length) return;
-      const d = E("details", "bks-g"), sm = E("summary"), rs = g.acts.map(a => a.right), same = rs.every(r => r === rs[0]);
-      sm.appendChild(E("span", "", g.icon + " " + g.label + " (" + g.acts.length + ")"));
+      const d = E("details", "bks-g u-fold"), sm = E("summary", "u-row u-go"), rs = g.acts.map(a => a.right), same = rs.every(r => r === rs[0]);
+      sm.append(UI.ic(g.icon), E("span", "u-t", g.label + " (" + g.acts.length + ")"));
       const gs = sel(same ? rs[0] : "", v => { if (v) save({["group:" + g.gid]: v}); }, !same); gs.onclick = e => e.stopPropagation(); gs.setAttribute("aria-label", g.label); sm.appendChild(gs);
       d.appendChild(sm);
       // 639wl (owner 15.12.2026): each group folded at the first visit, the browser remembers it (also when a save draws the list anew)
       if (window.wkBind) { d.dataset.wkq = "1"; wkBind(d, "bks-g-" + g.gid, false); }
-      g.acts.forEach(a => { const r = E("div", "bks-row"); r.appendChild(E("span", "", a.label)); const s = sel(a.right, v => save({[a.id]: v})); s.setAttribute("aria-label", a.label);
+      g.acts.forEach(a => { const r = E("label", "u-row bks-row"); r.appendChild(E("span", "u-t", a.label)); const s = sel(a.right, v => save({[a.id]: v})); s.setAttribute("aria-label", a.label);
         if (a.floor) [...s.options].forEach(o => { if (o.value && o.value !== "never" && D.rights.findIndex(x => x.v === o.value) < D.rights.findIndex(x => x.v === a.floor)) o.disabled = true; });
         r.appendChild(s); d.appendChild(r); });
       box.appendChild(d);
     });
     const nv = $i("bks-never"); nv.textContent = "";
-    D.never.forEach(n => { const r = E("div", "bks-row bks-lock"); r.append(E("span", "", n.icon + " " + n.label), E("span", "", "🔒 " + t("never"))); nv.appendChild(r); });
+    D.never.forEach(n => { const r = UI.row({ic: n.icon, t: n.label, v: "🔒 " + t("never")}); nv.appendChild(r); });
     if (!document.activeElement || !["bks-ph", "bks-idle", "bks-tx", "bks-ga"].includes(document.activeElement.id)) {
       $i("bks-ph").value = D.confirm; $i("bks-idle").value = D.idle; $i("bks-idle").min = D.idle_min; $i("bks-idle").max = D.idle_max;
       $i("bks-tx").value = D.text; $i("bks-ga").value = D.guide_add; $i("bks-tx").maxLength = D.max; $i("bks-ga").maxLength = D.max; }
@@ -1456,6 +1448,9 @@ BKS_TX = {
     "The PIN stays on MoveEye - it never goes to the cloud.": ("Die PIN bleibt auf MoveEye – sie geht nie an die Cloud.",
         "Le NIP reste sur MoveEye – il ne va jamais dans le cloud.", "Il PIN resta su MoveEye – non va mai nel cloud.", "Il PIN resta sin MoveEye – el na va mai en il cloud."),
     "What Blinki can do": ("Was Blinki kann", "Ce que Blinki sait faire", "Cosa sa fare Blinki", "Tge che Blinki po"),
+    "What Blinki may do": ("Was Blinki darf", "Ce que Blinki peut faire", "Cosa può fare Blinki", "Tge che Blinki dastga"),
+    "on": ("an", "activé", "attivo", "activà"),
+    "Settings": ("Einstellungen", "Réglages", "Impostazioni", "Parameters"),
     "Rights and behaviour": ("Rechte und Verhalten", "Droits et comportement", "Diritti e comportamento", "Dretgs e cumportament"),
     "say «%p»": ("sag «%p»", "dis «%p»", "di’ «%p»", "di «%p»"),
     "Blinki controls MoveEye": ("Blinki steuert MoveEye", "Blinki pilote MoveEye", "Blinki comanda MoveEye", "Blinki manischa MoveEye"),
