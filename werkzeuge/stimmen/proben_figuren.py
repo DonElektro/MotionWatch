@@ -48,7 +48,12 @@ def hoerer():
         site.addsitedir(site.getusersitepackages())             # (gerade erst angelegt: Python kennt den Ordner noch nicht)
         from faster_whisper import WhisperModel
         m = WhisperModel("small", device="cpu", compute_type="int8")
-        return lambda p: " ".join(s.text.strip() for s in m.transcribe(p, language="de", beam_size=1)[0])
+        import numpy as np
+
+        def hoer(p):                                           # ffmpeg liest (PyAV des Pakets passt nicht immer dazu)
+            b = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+            return " ".join(s.text.strip() for s in m.transcribe(np.frombuffer(b, np.float32), language="de", beam_size=1)[0])
+        return hoer
     except Exception as e:  # noqa: BLE001
         print("Rückerkennung fehlt:", e, flush=True)
         return lambda p: None
