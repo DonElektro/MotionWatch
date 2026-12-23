@@ -234,6 +234,14 @@ func _eigene() -> void:
 			and so["groesse"] == "" and so["rucksack"] and not so["stoecke"] and so["haar"] == "kurz")
 	var to: Dictionary = KA.held(main, "tochter", KF.LOOKS["tochter"])["figur"]
 	ok("Tochter: Frau, ohne Bart, eigene Kleider", to["sex"] == "f" and not to["bart"] and to["haar"] == "lang" and to["jacke"] == "2e8c4d" and to["oben"] == "weste")
+	# Enkel (14-16): nie ein Bart, graue Haare werden braun; die gespeicherte Figur und die anderen Rollen bleiben (3.129.0)
+	var gespeichert: Dictionary = main.ex_figur.duplicate(true)
+	var en: Dictionary = KA.held(main, "enkel", KF.LOOKS["enkel"])["figur"]
+	ok("Enkel: ohne Bart, Haare braun statt grau, Kleider bleiben", not en["bart"] and en["haarfarbe"] == "73522e" and en["jacke"] == "2e8c4d" and en["hut"] == "helm")
+	ok("Sohn: Bart und graue Haare bleiben", so["bart"] and so["haarfarbe"] == "999999" and to["haarfarbe"] == "999999")
+	ok("gespeicherte Figur unverändert", main.ex_figur == gespeichert and main.ex_figur["bart"] and main.ex_figur["haarfarbe"] == "999999")
+	main.ex_figur["haarfarbe"] = "bf9959"
+	ok("Enkel: andere Haarfarben bleiben", KA.held(main, "enkel", KF.LOOKS["enkel"])["figur"]["haarfarbe"] == "bf9959")
 	main.ex_figur = vorher
 	# Personen der Geschichte: jede Person hat ihr festes Aussehen, die beiden Männer sind jung (Rückblenden)
 	for x in [["lia", "f", "Haar_zopf", ""], ["gv", "m", "Hut_hut_Krone", "Bart_voll"], ["toni", "m", "Hut_muetze_Kuppel", "Bart_schnauz"]]:

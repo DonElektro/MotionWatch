@@ -421,6 +421,8 @@ func _ding(d: Dictionary) -> void:
 		"leiter":
 			var base := boden_tal(c) if bool(d.get("boden_deck", false)) else _H(c.x, c.y)
 			var h2 := float(d.get("top", 4.0))
+			if d.has("bis_wand"):                          # 3.129.0: to the top of that wall (it measures «top» from the ground in the
+				h2 = float(dinge[str(d["bis_wand"])]["decks"][0][3]) - base   # middle of the gorge: 1.9 m higher than from here)
 			if bool(d.get("unsichtbar", false)):           # Kapitel 1: the ladder of the hut is there already
 				e["top"] = base + h2
 				dinge[id] = e

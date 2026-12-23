@@ -96,6 +96,19 @@ func _lauf() -> void:
 	c({"do": "grossvater"})
 	var ok: bool = await _bis(func(): return k._start_karte_offen, 5.0)
 	pruef(ok, "ohne gespeicherten Helden: zuerst die Heldenwahl")
+	pruef(k._sk_layer.find_child("eigene_figur", true, false) == null, "nichts gestaltet: kein Satz zur eigenen Figur")
+	c({"do": "startwahl"})
+	await _bis(func(): return k.waehler_offen(), 3.0)
+	c({"do": "waehler", "wahl": "zu"})
+	await _warte(0.3)
+	SS.set_setting("k_held", {})
+	var ex_vorher: Dictionary = m.ex_figur
+	m.ex_figur = {"jacke": "2e8c4d"}
+	c({"do": "grossvater"})
+	ok = await _bis(func(): return k._start_karte_offen, 5.0)
+	var satz: Node = k._sk_layer.find_child("eigene_figur", true, false) if ok else null
+	pruef(satz is Label and (satz as Label).text.contains("eigene Figur spielt mit"), "eigene Figur gestaltet: das Startfenster sagt, dass sie mitspielt")
+	m.ex_figur = ex_vorher
 	c({"do": "startwahl"})
 	ok = await _bis(func(): return k.waehler_offen(), 3.0)
 	pruef(ok and str(KA.held().get("name", "")) == "Nina", "dann der Kapitelwähler, der Held ist gespeichert (%s)" % str(KA.held()))

@@ -11,6 +11,7 @@ extends CanvasLayer
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
 const EF = preload("res://scripts/erkunden_figur.gd")
+const FK = preload("res://scripts/figur_kopf.gd")
 const RS = preload("res://scripts/erkunden_rucksack.gd")
 const AbD = preload("res://scripts/bergtal_abenteuer_daten.gd")
 
@@ -27,6 +28,13 @@ const INHALT := {"person": [["sex", "Geschlecht"], ["alter", "Alter"], ["groesse
 		"unterwegs": [["stufe", "Darstellung der Figur"], ["ex_kraft_echt", "Kraft, Hunger, Durst, Kälte: «Echt» (aus = «Entspannt»)"], ["ex_maggie", "Maggie kommt mit"], ["ex_blinki", "Blinki kommt mit"],
 				["ex_mw_sieht", "MoveEye sieht die Figur (Bild und Alarm)"], ["ex_auge", "Auge-Symbol «MoveEye sieht dich»"]]}
 
+# Reiter Gesicht: diese Zeilen sind zugeklappt, bis man sie antippt (3.129.0, auf dem Handy war der Reiter viermal zu hoch)
+const KLAPP := {"r_nase": "Regler", "r_kinn": "Regler", "r_wangen": "Regler", "r_augen": "Regler", "haut": "Farben", "augen": "Farben"}
+const MIT_PAKET := ["person", "gesicht", "kopf", "hut", "kleider"]    # Reiter, deren Knöpfe die Köpfe-Pakete brauchen
+
+var _auf := {}                       # aufgeklappt («Regler», «Farben»)
+var _hinweis: Label = null
+var _hinweis_t := 0.0
 var person
 var main
 var offen := false
@@ -171,9 +179,23 @@ func _bauen() -> void:
 	if reiter == "welt":
 		_welt_bauen(gross)
 		return
+	_hinweis = null
+	if reiter in MIT_PAKET and _hinweis_text() != "":
+		_hinweis = UI.small(_hinweis_text(), Color(1, 0.82, 0.5))
+		_hinweis.name = "paket_hinweis"
+		_hinweis.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_hinweis.custom_minimum_size.x = 200.0
+		_body.add_child(_hinweis)
 	var fd: Dictionary = person.figur_wahl()
+	var klapp := ""
 	for zeile in INHALT[reiter]:
 		var feld := str(zeile[0])
+		if KLAPP.has(feld):
+			if str(KLAPP[feld]) != klapp:
+				klapp = str(KLAPP[feld])
+				_klapp_kopf(klapp, gross)
+			if not bool(_auf.get(klapp, false)):
+				continue
 		# nur, was gerade wirkt (die Seite bleibt kurz)
 		if (feld == "bart_form" and not bool(fd["bart"])) or (feld == "hutfarbe" and str(fd["hut"]) == "") or (feld == "sackfarbe" and not bool(fd["rucksack"])):
 			continue
@@ -310,6 +332,42 @@ func _rucksack_bauen(gross: bool) -> void:
 			_knoepfe["%s%s" % [id, "+" if k > 0 else "-"]] = b2
 
 
+func _klapp_kopf(name_: String, gross: bool) -> void:
+	var b := Button.new()
+	b.name = "klapp_" + name_
+	b.text = T.t(name_) + ("  ⌄" if bool(_auf.get(name_, false)) else "  ›")
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(0, 44 if gross else 34)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(func(): _klappe(name_))
+	_body.add_child(b)
+	_knoepfe["klapp:" + name_] = b
+
+
+func _klappe(name_: String) -> void:
+	"""auf / zu; beim Öffnen rollt die Seite dorthin (auf dem Handy läge der offene Teil sonst unter dem Rand)"""
+	_auf[name_] = not bool(_auf.get(name_, false))
+	_bauen()
+	if not bool(_auf[name_]):
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var k = _knoepfe.get("klapp:" + name_)
+	if k != null and is_instance_valid(k):
+		_scroll.scroll_vertical = int((k as Control).position.y)
+
+
+func _hinweis_text() -> String:
+	"""fehlen die Köpfe-Pakete, wirken viele Knöpfe nicht - das sagen, solange es so ist"""
+	match FK.fehlt():
+		"laedt":
+			return T.t("Die neuen Figuren werden noch geladen. Bis dahin wirken viele Knöpfe nicht.") + (" %d %%" % FK._prozent if FK._prozent > 0 else "")
+		"fehlt":
+			return T.t("Die neuen Figuren fehlen noch (kein Internet?). Darum wirken viele Knöpfe nicht. Beim nächsten Start wird es nochmals versucht.")
+	return ""
+
+
 func _regler(feld: String, name_: String, wert: float, gross: bool) -> void:
 	"""Schieber -1..1: die Figur wird beim Loslassen neu gebaut"""
 	var row := HBoxContainer.new()
@@ -371,7 +429,13 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_hinweis_t -= dt
+	if offen and _hinweis_t <= 0.0:
+		_hinweis_t = 0.5
+		if _hinweis != null and is_instance_valid(_hinweis):
+			_hinweis.text = _hinweis_text()
+			_hinweis.visible = _hinweis.text != ""             # die Pakete sind da: weg
 	if offen and (person == null or not person.ok() or not bool(person.active) or not bool(person.ex.on)):
 		zeigen(false)
 

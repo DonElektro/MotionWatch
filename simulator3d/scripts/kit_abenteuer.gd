@@ -407,6 +407,12 @@ func _start_karte(rolle0: String, name0: String) -> Dictionary:
 				(knoepfe[k2] as Button).button_pressed = k2 == rr)
 		row.add_child(b)
 		knoepfe[r] = b
+	if preload("res://scripts/kit_aussehen.gd").eigene(main):   # 3.129.0: who has made an own figure plays with it
+		var le_ := UI.small(T.t("Deine eigene Figur spielt mit. Geschlecht und Alter kommen von der Rolle."), UI.TXT)
+		le_.name = "eigene_figur"
+		le_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		le_.custom_minimum_size.x = 300.0
+		v.add_child(le_)
 	var l2 := Label.new()
 	l2.text = T.t("Dein Name")
 	v.add_child(l2)

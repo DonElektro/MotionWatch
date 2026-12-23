@@ -225,10 +225,20 @@ func _welt() -> void:
 	c({"do": "eingabe", "aktion": true, "s": 0.15})
 	ok = await _bis(func(): return zustand() == "leiter", 1.0)
 	pruef(ok, "Leiter: dran")
-	c({"do": "eingabe", "mv": [1, 0], "s": 5.0})
-	ok = await _bis(func(): return zustand() == "boden", 6.0)
-	var top_a: float = k.par.welt(45.4, -3.2).y
-	pruef(ok and absf(float(fig()["y"]) - top_a) < 0.15, "Leiter: oben auf der Wand")
+	c({"do": "eingabe", "mv": [1, 0], "s": 20.0})
+	ok = await _bis(func(): return zustand() != "leiter", 15.0)
+	c({"do": "eingabe", "s": 0.0})
+	ok = await _bis(func(): return zustand() == "boden", 5.0) and ok
+	# the edge of the ladder = the top of the wall she stands on; no jump up (3.129.0, before: 1.9 m within one picture)
+	var oben_y: float = k.par.oberflaeche(45.4, -3.2)
+	pruef(absf(float(k.par.top_welt("leiter")) - oben_y) < 0.02, "Leiter: reicht bis zur Oberkante der Wand (%.2f / %.2f)" % [k.par.top_welt("leiter"), oben_y])
+	var y_min := INF
+	var y_max := -INF
+	for i in range(10):
+		y_min = minf(y_min, float(fig()["y"]))
+		y_max = maxf(y_max, float(fig()["y"]))
+		await _warte(0.05)
+	pruef(ok and zustand() == "boden" and absf(y_min - oben_y) < 0.15 and absf(y_max - oben_y) < 0.15, "Leiter: oben auf der Wand, ohne Sprung (%.2f bis %.2f, Wand %.2f)" % [y_min, y_max, oben_y])
 	# the rope over the gap
 	await setzen(46.1, -1.9)
 	c({"do": "eingabe", "aktion": true, "s": 0.15})
