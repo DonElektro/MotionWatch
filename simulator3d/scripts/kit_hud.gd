@@ -56,6 +56,7 @@ var _meter_lab: Label
 var _toast: Label
 var _toast_bis := 0.0
 var _menu: PanelContainer
+var _y_schalter: CheckButton                # «Y umkehren» im Pausenmenü (padmap.y_schalter)
 var _hilfe: Label
 var hilfe_panel: PanelContainer = null  # 29.11.2026: «Steuerung» als eigenes Feld neben dem Menü (wuchs vorher unten aus dem Bild)
 var hilfe_griff = null                  # legende.gd: verschieben / ✕ (gemerkt «kit_hilfe:kapitel»)
@@ -274,6 +275,9 @@ func _bau_menu() -> void:
 			_abschnitt_btn.visible = false
 			UI.primary(_abschnitt_btn)
 			v.add_child(_abschnitt_btn)
+	if kit.main.get("padmap") != null:                         # 23.12.2026: derselbe Schalter wie Mover › Controller
+		_y_schalter = kit.main.padmap.y_schalter()
+		v.add_child(_y_schalter)
 	_hilfe = _label(14, Color(0.85, 0.9, 0.95))
 	_hilfe.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hilfe.custom_minimum_size = Vector2(260, 0)
@@ -563,6 +567,8 @@ func menu(on: bool) -> void:
 	_menu.visible = on
 	if _abschnitt_btn != null:
 		_abschnitt_btn.visible = on and bool(kit.abschnitt_angebot)
+	if _y_schalter != null:
+		_y_schalter.set_pressed_no_signal(bool(kit.main.pad_inv_y))
 	hilfe_panel.visible = false
 	_menu.size = Vector2.ZERO
 	_menu.position = (_vs() - _menu.get_combined_minimum_size()) * 0.5

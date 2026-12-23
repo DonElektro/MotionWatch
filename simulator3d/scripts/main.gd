@@ -370,6 +370,7 @@ var werkstatt = null:                 # werkstatt.gd (real-gehaeuse): Mehr → W
 			werkstatt = load("res://scripts/werkstatt.gd").new()
 			werkstatt.main = self
 			add_child(werkstatt)
+			werkstatt_da = werkstatt
 		return werkstatt
 var roboter = null:                  # roboter_labor.gd (Besitzer 22.11.2026): Mehr → «Roboter» (Roboter-Labor, eigene Welt)
 	get:                              # made at its first use (Mehr → Roboter, /control «roboter»), not at the start
@@ -377,7 +378,11 @@ var roboter = null:                  # roboter_labor.gd (Besitzer 22.11.2026): M
 			roboter = load("res://scripts/roboter_labor.gd").new()
 			roboter.main = self
 			add_child(roboter)
+			roboter_da = roboter
 		return roboter
+var werkstatt_da = null                # dieselben, aber ohne sie beim Nachsehen zu erzeugen (ein_fenster.gd)
+var roboter_da = null
+var ein_fenster = null                 # ein_fenster.gd: immer nur ein grosses Fenster offen
 var head_box: MeshInstance3D          # the dark box of the head (hidden while the real case is shown, gehaeuse.gd)
 var tasten                            # tasten.gd: + / − zoomen, Bild ↑ / ↓ blättern, Pfeile drehen, F1 Tasten-Hilfe (ohne Mausrad)
 var view_zoom := 1.0                  # tasten.gd: + / − in the camera views 1 / 2 (only the picture on the screen)
@@ -765,6 +770,9 @@ func _ready() -> void:
 	waechter = preload("res://scripts/fenster_waechter.gd").new()   # jedes Fenster passt ins Bild und hat ein ✕
 	waechter.main = self
 	add_child(waechter)
+	ein_fenster = preload("res://scripts/ein_fenster.gd").new()   # geht ein grosses Fenster auf, geht das vorherige zu
+	ein_fenster.main = self
+	add_child(ein_fenster)
 	if entdecken != null:
 		entdecken.join_fenster(fenster)              # 3D-4.27: the Blinki hint in the same frame
 	mwpc.changed.connect(_on_mwpc)
@@ -4734,7 +4742,7 @@ var patrol_judge := "mw"              # game «Patrouille»: mw = the real detec
 var pad_dead := 0.12                  # 3D-3.96: dead zone of the controller sticks (stick drift; 3D-3.97: round, per stick)
 var pad_auto := true                  # 3D-3.97: learn the rest position by itself while a stick rests
 var pad_sens := 1.0                   # 3D-4.13: sensitivity of the head / view stick (padmap.gd)
-var pad_inv_y := false                # 3D-4.13: invert Y of the head / view stick
+var pad_inv_y := true                 # 3D-4.13 «Y umkehren»: Stick hoch = Blick runter, überall (padmap.blick_y); ab Werk an (Besitzer 23.12.2026)
 var legende_an := true                # 29.11.2026: Controller-Legende zeigen (legende.gd; aus = nirgends)
 var legende_ort := {}                 # 29.11.2026: Ort / ausgeblendet pro Modus, z. B. {"padhud:kapitel": {x, y, aus}} (legende.gd)
 var pad_swap := false                 # 3D-4.13: swap the sticks (left = rover / walk, right = head / look)

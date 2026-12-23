@@ -934,6 +934,8 @@ func _set_pause(on: bool) -> void:
 		var v := _new_card(T.t("Pause"), UI.ACC, 520)
 		_text(v, T.t("Alles ist ruhig. Die Zeit steht still. Atme durch – es geht erst weiter, wenn du willst."), 15, UI.TXT)
 		_strength_row(v)
+		if main.get("padmap") != null:
+			v.add_child(main.padmap.y_schalter())               # 23.12.2026: derselbe Schalter wie Mover › Controller
 		var r := _row(v)
 		_button(r, T.t("Weiter"), func(): _set_pause(false), true)
 		if phase == "night":

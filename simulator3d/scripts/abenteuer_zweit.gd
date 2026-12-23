@@ -365,7 +365,7 @@ func _input_of(i: int) -> Dictionary:
 	var pm = main.padmap
 	if d >= 0 and pm != null:
 		mv = pm.move([d])
-		lk = pm.look([d])
+		lk = pm.blick([d])
 		run = pm.trig("r2", [d]) > 0.35
 		if pm.hit("start", [d]):
 			pm.set_menu(true)                              # Start = the menu (answer the questions on the way)

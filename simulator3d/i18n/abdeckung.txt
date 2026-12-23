@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10137 (Stellen: 14114)
+Texte gesamt: 10137 (Stellen: 14115)
 Übersetzt: en 10137, fr 10137, it 10137, rm 10137
 Unsicher markiert: 1121
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 581 Stellen
-Nicht mehr im Code (noch in texte.json): 549
+Nicht mehr im Code (noch in texte.json): 550
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 38758, schlüssel 30621, keine Wörter 20029, index 13915, technisch 5146, doc 3792, einheit 420, log 250, html 218, englisch 156, stringname 148, pfad 134, klasse 59, shader 11
+Übersprungen (Grund: Anzahl): kennung 38817, schlüssel 30627, keine Wörter 20058, index 13920, technisch 5154, doc 3799, einheit 420, log 250, html 218, englisch 156, stringname 148, pfad 134, klasse 59, shader 11
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -126,12 +126,12 @@ Pro Datei (Texte / davon dynamische Stellen):
   hoehle_labor.gd           31     0
   horror_spiel.gd           30     0
   bergtal_wegweiser.gd      30     0
+  padmap.gd                 29    19
   b3d.gd                    29     5
   zwilling.gd               29     3
   roboter_ki_lernen.gd      29     0
   gamemission.gd            29     0
   news.gd                   29     1
-  padmap.gd                 28    19
   main_status.gd            28    12
   power.gd                  28    10
   devtool_spieltest.gd      27     0
@@ -1481,21 +1481,21 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   trailer.gd:1116  'fertig'
   zwei_bausteine.gd:617  'fertig'
   zwei_bausteine.gd:1435  ' %.1f kg'
-  gamewiz.gd:63  ' (wird hingestellt)'
-  gamewiz.gd:66  'keine'
-  gamewiz.gd:71  'aus'
-  gamewiz.gd:471  ' ⚠ Nur Simulator: braucht einen drehbaren Kopf oder den Mover.'
-  gamewiz.gd:473  ' ⚠ MoveEye ist gerade nicht verbunden.'
-  gamewiz.gd:522  ' – 💡 Licht und 📢 Sirene'
-  gamewiz.gd:552  'nein'
-  gamewiz.gd:553  'nein'
-  gamewiz.gd:554  'nein'
-  gamewiz.gd:566  ' (mit den Spielern, die jetzt dabei sind)'
-  gamewiz.gd:581  'ja'
-  gamewiz.gd:581  'nein'
-  gamewiz.gd:784  '⚠ Nicht übernommen: '
-  gamewiz.gd:1128  'Wie letztes Mal: '
-  gamewiz.gd:1227  ' Regeln (%d)'
+  gamewiz.gd:64  ' (wird hingestellt)'
+  gamewiz.gd:67  'keine'
+  gamewiz.gd:72  'aus'
+  gamewiz.gd:475  ' ⚠ Nur Simulator: braucht einen drehbaren Kopf oder den Mover.'
+  gamewiz.gd:477  ' ⚠ MoveEye ist gerade nicht verbunden.'
+  gamewiz.gd:526  ' – 💡 Licht und 📢 Sirene'
+  gamewiz.gd:556  'nein'
+  gamewiz.gd:557  'nein'
+  gamewiz.gd:558  'nein'
+  gamewiz.gd:570  ' (mit den Spielern, die jetzt dabei sind)'
+  gamewiz.gd:585  'ja'
+  gamewiz.gd:585  'nein'
+  gamewiz.gd:788  '⚠ Nicht übernommen: '
+  gamewiz.gd:1132  'Wie letztes Mal: '
+  gamewiz.gd:1231  ' Regeln (%d)'
   web_moveeye.gd:24  'aus'
   web_moveeye.gd:88  'aus'
   web_moveeye.gd:88  'nein'
@@ -1529,7 +1529,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   abenteuer_moveeye.gd:1308  'offen'
   bergtal_horror.gd:53  'offen'
   bergtal_horror.gd:72  'offen'
-  bergtal_horror.gd:1294  'Fertig'
+  bergtal_horror.gd:1296  'Fertig'
   erkunden_hund.gd:1101  'offen'
   erkunden_hund.gd:1133  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
@@ -1603,7 +1603,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main_einstellungen.gd:641  'ohne'
   main_einstellungen.gd:658  'aus'
   main_einstellungen.gd:662  'aus'
-  main_einstellungen.gd:834  'Karte öffnen: '
+  main_einstellungen.gd:838  'Karte öffnen: '
   mehr.gd:257  ' · Leistung: %d Bilder/s, Lite %s'
   mehr.gd:257  'an'
   mehr.gd:257  'aus'
@@ -1656,16 +1656,16 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   kit_k4.gd:413  'aus'
   licht.gd:42  'aus'
   main.gd:302  'heute'
-  main.gd:820  ' (Port %d)'
-  main.gd:1766  '  %.0f Mbit/s'
-  main.gd:2479  ' (von MoveEye)'
-  main.gd:2512  'Der Simulator ist belegt: '
-  main.gd:3392  'aus'
-  main.gd:3392  'ein'
-  main.gd:3469  'Sabotage-Test: '
-  main.gd:3469  'aus'
-  main.gd:3523  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
-  main.gd:3526  '\n🚨 Bewacht und weg: '
+  main.gd:828  ' (Port %d)'
+  main.gd:1774  '  %.0f Mbit/s'
+  main.gd:2487  ' (von MoveEye)'
+  main.gd:2520  'Der Simulator ist belegt: '
+  main.gd:3400  'aus'
+  main.gd:3400  'ein'
+  main.gd:3477  'Sabotage-Test: '
+  main.gd:3477  'aus'
+  main.gd:3531  ' · letzter Vergleich: %d fehlt, %d neu, %d verändert'
+  main.gd:3534  '\n🚨 Bewacht und weg: '
   main_status.gd:14  'Echt-Abgleich: '
   main_status.gd:24  'Trainingspaket: '
   main_status.gd:33  ' · %d offen · %.1f MB'
@@ -1679,25 +1679,25 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   main_status.gd:75  ' · Treffer %d von %d Schüssen, %d Punkte'
   main_status.gd:76  ' · Update: '
   mini.gd:212  'aus'
-  padmap.gd:64  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
-  padmap.gd:86  'Browser'
-  padmap.gd:492  'Licht '
-  padmap.gd:492  'aus'
-  padmap.gd:492  'ein'
-  padmap.gd:496  'IR-Licht '
-  padmap.gd:496  'aus'
-  padmap.gd:496  'ein'
-  padmap.gd:502  'Folgen '
-  padmap.gd:502  'aus'
-  padmap.gd:502  'ein'
-  padmap.gd:519  'Ansicht: '
-  padmap.gd:522  'Ansicht: '
-  padmap.gd:526  'Livebild '
-  padmap.gd:526  'aus'
-  padmap.gd:526  'ein'
-  padmap.gd:529  'Ansicht: '
-  padmap.gd:543  'Foto gespeichert: '
-  padmap.gd:595  'Zu'
+  padmap.gd:65  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
+  padmap.gd:87  'Browser'
+  padmap.gd:513  'Licht '
+  padmap.gd:513  'aus'
+  padmap.gd:513  'ein'
+  padmap.gd:517  'IR-Licht '
+  padmap.gd:517  'aus'
+  padmap.gd:517  'ein'
+  padmap.gd:523  'Folgen '
+  padmap.gd:523  'aus'
+  padmap.gd:523  'ein'
+  padmap.gd:540  'Ansicht: '
+  padmap.gd:543  'Ansicht: '
+  padmap.gd:547  'Livebild '
+  padmap.gd:547  'aus'
+  padmap.gd:547  'ein'
+  padmap.gd:550  'Ansicht: '
+  padmap.gd:564  'Foto gespeichert: '
+  padmap.gd:616  'Zu'
   quick.gd:155  ' · Vorlagen'
   quick.gd:164  'aus'
   statisten.gd:37  'aus'

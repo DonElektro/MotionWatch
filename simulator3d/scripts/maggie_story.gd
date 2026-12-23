@@ -1543,7 +1543,7 @@ func _steer(dt: float) -> void:
 			cam_yaw -= rx * dt * 2.2
 			_drag_t = main.now()
 		if absf(ry) > 0.2:
-			cam_pitch = clampf(cam_pitch + ry * dt * 1.2, 0.08, 1.2)
+			cam_pitch = clampf(cam_pitch + (-ry if main.pad_inv_y else ry) * dt * 1.2, 0.08, 1.2)   # «Y umkehren» (padmap.blick_y)
 		run = run or Input.get_joy_axis(j, JOY_AXIS_TRIGGER_RIGHT) > 0.5
 		if Input.is_joy_button_pressed(j, JOY_BUTTON_Y) and phase in WALK:
 			look_into_crystal()
@@ -1757,6 +1757,8 @@ func _pause() -> void:
 	var sp = _spiel()
 	if sp != null and _resume_phase in WALK:
 		sp.pause_knoepfe(_row(v), _button)                # «Zum nächsten Ziel springen» (Hilfe Stufe 3), «Fenster zeigen»
+	if main.get("padmap") != null:
+		v.add_child(main.padmap.y_schalter())             # 23.12.2026: derselbe Schalter wie Mover › Controller
 
 
 func _unpause() -> void:

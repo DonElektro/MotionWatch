@@ -839,7 +839,7 @@ func _build_view_bar(layer: CanvasLayer, th: Theme) -> void:
 	main.news.main = main
 	main.news.theme = th
 	layer.add_child(main.news)
-	main.get_tree().create_timer(3.0).timeout.connect(func(): main.news.check())
+	main.get_tree().create_timer(3.0).timeout.connect(func(): main.ein_fenster.neuigkeiten())   # nie über ein Spiel oder ein anderes Fenster
 	main.localplay = preload("res://scripts/localplay.gd").new()   # 3D-3.77: play here at the PC
 	main.localplay.main = main
 	main.localplay.theme = th
