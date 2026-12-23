@@ -137,6 +137,7 @@ func schliesse(ausser := "") -> void:
 	for e in _liste:
 		if e[0] != ausser and str(e[1].call()) != "":
 			zuletzt.append([ausser, e[0]])
+			print("ein_fenster: «%s» geht auf, «%s» geht zu" % [ausser if ausser != "" else spiele(), e[0]])
 			e[2].call()
 	if zuletzt.size() > 20:
 		zuletzt = zuletzt.slice(-20)

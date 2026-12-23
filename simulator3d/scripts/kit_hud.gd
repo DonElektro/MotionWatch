@@ -271,6 +271,7 @@ func _bau_menu() -> void:
 		var b := Button.new()
 		b.text = T.t(str(e[0]))
 		b.custom_minimum_size = Vector2(260, 46)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(e[1])
 		_menu_gitter.add_child(b)
 		if str(e[0]) == "Weiterspielen":                       # stuck in one step (kit_abenteuer.gd stecken_s(), 90 s or its «fest_s»): the way out
@@ -280,6 +281,7 @@ func _bau_menu() -> void:
 			_abschnitt_btn.pressed.connect(func(): kit.abschnitt_springen())
 			_abschnitt_btn.visible = false
 			UI.primary(_abschnitt_btn)
+			_abschnitt_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_menu_gitter.add_child(_abschnitt_btn)
 	if kit.main.get("padmap") != null:                         # 23.12.2026: derselbe Schalter wie Mover › Controller
 		_y_schalter = kit.main.padmap.y_schalter()
