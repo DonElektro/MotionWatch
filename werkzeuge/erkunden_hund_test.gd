@@ -66,7 +66,7 @@ func _beobachten(g, s: float) -> Dictionary:
 	"""s Sekunden zusehen: Gangarten, tiefste Pfote, grösstes Rutschen, Luft"""
 	var seen := {}
 	g.messung_neu()
-	# 23.12.2026: s Sekunden des Hundes (g.uhr, höchstens 0,05 s je Bild), nicht der Uhr – unter 20 Bildern/s kam er sonst zu wenig weit
+	# 23.12.2026: s Sekunden des Hundes (g.uhr, höchstens 0,4 s je Bild), nicht der Uhr
 	var u0: float = g.uhr
 	var ende := Time.get_ticks_msec() + 60000
 	while g.uhr - u0 < s and Time.get_ticks_msec() < ende:
@@ -94,6 +94,14 @@ func _tippen(code: int, halten := 0.05) -> void:
 	await wait(0.15)
 
 
+func _antippen(code: int) -> void:
+	"""drücken und gleich loslassen (die Belegung hört auf die Ereignisse). 23.12.2026: «T kurz» heisst unter 0,3 s; mit einer Wartezeit
+	dazwischen wurde daraus auf einem vollen Rechner «T halten»"""
+	_taste(code, true)
+	_taste(code, false)
+	await wait(0.15)
+
+
 func _belegung(ex, p, H) -> void:
 	var TB = p.tasten
 	var Steu = load("res://scripts/roboter_steuerung.gd")
@@ -117,9 +125,9 @@ func _belegung(ex, p, H) -> void:
 	await wait(0.4)
 	ok("H = Person ⇄ Hund (echte Taste)", H.steuert != st0)
 	var zu0 := bool(H._bar.get_meta("zu", false))
-	await _tippen(KEY_T)
+	await _antippen(KEY_T)
 	ok("T kurz = Hund-Leiste ein / aus", bool(H._bar.get_meta("zu", false)) != zu0 and not H._rad.visible)
-	await _tippen(KEY_T)
+	await _antippen(KEY_T)
 	_taste(KEY_T, true)
 	await wait(0.5)
 	ok("T halten = Trick-Rad offen", H._rad.visible)
@@ -379,7 +387,7 @@ func _run() -> void:
 		g.messung_neu()
 		var ok_start: bool = H.trick(id)
 		var halten: bool = bool(Tricks.POSEN[id].get("halten", false))
-		# 23.12.2026: der Hund rechnet höchstens 0,05 s je Bild; unter 20 Bildern/s dauert ein Trick darum länger als nach der Uhr
+		# 23.12.2026: der Hund rechnete höchstens 0,05 s je Bild; unter 20 Bildern/s dauerte ein Trick darum länger als nach der Uhr
 		# («Trick graben läuft und endet» wurde rot, graben ist mit 3,9 s der längste). Gemessen wird die Zeit des Hundes.
 		var tz := 0.0
 		if halten:
