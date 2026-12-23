@@ -42,6 +42,10 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   gemessenen Zeiten je Art; `--plan "arbeit 30-60, voll, release-mw"` rechnet offene Schritte zu einer Spanne «fertig HH:MM–HH:MM» (Schweizer
   Zeit), Arbeit und Warten getrennt, dazu die Reserve für einen roten Lauf. Nur die Arbeit ist geschätzt, das Warten gemessen (20 bis 80 %
   der letzten Läufe). Steht dort «zu wenig Daten» oder «offen», kommt genau das in den «St», keine erfundene Uhrzeit.
+- **Reiner Simulator-Stand** (Besitzer 23.12.2026): Ändert ein Zweig gegenüber main nur den Simulator (nichts in `quelle/`, `hardware/`,
+  `games/`, keine gebaute Datei, keine CI-Datei), prüft `ci_auswahl.py` von selbst nur nach Thema. «[voll]» wirkt dort nicht und gibt
+  oben in der Zusammenfassung einen Hinweis. Trotzdem alles: `werkzeuge/ci_status.sh <zweig> --start --voll`. Werkzeuge, die sonst
+  niemand benutzt (z. B. `koepfe_paket.py`), zählen dabei zum Simulator.
 - **CI in Gruppen** (ab Nov. 2026, nach Thema ab 06.12.2026): die Tests stehen in `werkzeuge/ci_tests.txt` – **neuer Test =
   eine Zeile dort** (`Gruppe | Limit | Nochmal | Themen | Befehl | Name`), `ci.yml` bleibt wie es ist. Jede `werkzeuge/*_test.py`
   muss dort stehen (in einer Gruppe oder in «hand» mit Grund), sonst ist `python3 werkzeuge/ci_lauf.py --pruefen` rot.

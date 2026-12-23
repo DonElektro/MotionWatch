@@ -24,6 +24,11 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
     - 🎮 / 🧩 / 🔧 / 📝 **nur Sim, nur Gehäuse, nur Werkzeuge (`--spur keine`), reine Texte**: grünes CI **nach Thema** genügt
       (Art «thema»: betroffene Gruppen + Grundprüfungen, verglichen mit main; ein voller Lauf zählt auch). Fehlt es, startet es
       einen Lauf nach den Regeln (`--start` ohne `--voll`). Nie zählen «doppelt» (gleicher Commit wie main) und «probe».
+    - **Zweite grosse Prüfung kurz – NOCH NICHT IN KRAFT** (Besitzer 23.12.2026; Schalter `AN = False` in `werkzeuge/ci_kurz.py`, erst nach
+      seiner Freigabe des Regel-Satzes auf `True`): Hatte die MoveEye-Version ihr grünes volles CI und ist seither nur der veröffentlichte
+      Simulator dazugekommen, genügt ein Lauf der Art «kurz»: alle Grundprüfungen und alle Tests, in denen MoveEye und Simulator
+      zusammenarbeiten. Eine gemeinsame Datei (`GEMEINSAM`), irgendetwas von MoveEye, ein Werkzeug, eine CI-Datei oder ein Simulator, der
+      nicht gleich ist wie auf main: alles. `ci_auswahl.py` wählt den Lauf, `release.py` prüft die Bedingungen selber nochmals mit git.
     - Der neueste fertige Lauf, der zählt, entscheidet (rot bleibt rot, auch wenn ein älterer grün war).
   - **CI auf main nach dem Release** (Besitzer 13.12.2026: «Nach Veröffentlichung auf main nur Grundprüfungen + Signatur»):
     `ci_auswahl.py` erkennt den **Signier-Commit** an seiner **Dateiliste** (genau ein Elternteil, nur `versions.json` /
