@@ -1542,7 +1542,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   abenteuer_moveeye.gd:1308  'offen'
   bergtal_horror.gd:53  'offen'
   bergtal_horror.gd:72  'offen'
-  bergtal_horror.gd:1337  'Fertig'
+  bergtal_horror.gd:1339  'Fertig'
   erkunden_hund.gd:1101  'offen'
   erkunden_hund.gd:1133  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
