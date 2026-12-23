@@ -64,14 +64,16 @@ func _fahre(l: float, r: float, s: float, follow = null) -> void:
 	stall_seen = false
 	fahrt_s = 0.0
 	var tv: float = main._drive_t
-	while Time.get_ticks_msec() - t0 < int(s * 1000.0):
-		if main.mfolge != null and main.mfolge.stall:
-			stall_seen = true
+	# 23.12.2026: s Sekunden, die der Mover wirklich fährt, nicht der Uhr: dauerte ein Bild länger als s, war die Zeit um, bevor er sich
+	# überhaupt bewegt hatte (yaw 0.0)
+	while fahrt_s < s and Time.get_ticks_msec() - t0 < 30000:
 		main.mw["drive"] = {"l": l, "r": r}
 		if follow != null:
 			main.mw["follow"] = follow
 		main.mw_t = main.now()
 		await process_frame
+		if main.mfolge != null and main.mfolge.stall:
+			stall_seen = true
 		fahrt_s += clampf(main._drive_t - tv, 0.0, 1.0)
 		tv = main._drive_t
 	main.mw["drive"] = {"l": 0.0, "r": 0.0}

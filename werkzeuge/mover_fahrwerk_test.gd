@@ -178,10 +178,10 @@ func _run() -> void:
 	main.mover_max = 0.8
 	var t0 := Time.get_ticks_msec()
 	# 23.12.2026: der Mover rechnet mit der echten Zeit zwischen seinen Bildern (main._drive_t). Ein Hänger vor dem ersten oder nach dem
-	# letzten Bild zählte zum Weg, aber nicht zu den 1,5 s. Gemessen wird darum das Tempo über genau die Zeit, die er gefahren ist.
+	# letzten Bild zählte zum Weg, aber nicht zu den 1,5 s. Darum: 1,5 s seiner Zeit fahren und das Tempo über genau diese Zeit messen.
 	var zeit := 0.0
 	var tv: float = main._drive_t
-	while Time.get_ticks_msec() - t0 < 1500:                 # MoveEye fährt (beide Raupen / Seiten vorwärts)
+	while zeit < 1.5 and Time.get_ticks_msec() - t0 < 30000:                 # MoveEye fährt (beide Raupen / Seiten vorwärts)
 		main.mw["drive"] = {"l": 1.0, "r": 1.0}
 		main.mw_t = main.now()
 		await process_frame
