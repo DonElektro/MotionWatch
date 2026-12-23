@@ -403,6 +403,7 @@ func show_news(gs := []) -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
 	_list = VBoxContainer.new()
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # the rows as wide as the window
 	_list.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_list)
 	_box.add_child(_scroll)
@@ -623,6 +624,8 @@ func weichen() -> void:
 
 func _layout() -> void:
 	var fr: Rect2 = main.waechter.free_rect() if main.waechter != null else Rect2(Vector2.ZERO, get_viewport_rect().size)
+	if main.handy != null and main.handy.on and not main.handy.landscape():   # upright: the hint «Schutz / Alarm» stays above the window
+		fr = Rect2(fr.position + Vector2(0, 44), fr.size - Vector2(0, 44))
 	var rand: float = get_theme_stylebox("panel").get_minimum_size().x
 	var w := maxf(200.0, minf(BREIT, fr.size.x - 16.0) - rand)
 	for e in _breit:

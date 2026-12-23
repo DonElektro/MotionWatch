@@ -199,17 +199,29 @@ func _aufbau(was: String, s: Vector2i) -> void:
 	ok("%s: passt ins Bild %s in %s, nicht verkleinert" % [was, n.get_global_rect(), fr], fr.encloses(n.get_global_rect()) and n.scale == Vector2.ONE)
 	var alte: int = n._reihe.filter(func(b): return b.has_meta("v")).size()
 	ok("%s: vier ältere Versionen zugeklappt (%d)" % [was, alte], alte == 4 and n._auf.is_empty())
+	_zeilen_passen(was + ", zugeklappt")
 	await aufklappen()
 	await foto(was.replace(" ", "_") + "_offen")
 	var klein: Array = n._reihe.filter(func(b): return b.size.y < 43.9 or b.size.x < 43.9).map(func(b): return str(b.name))
 	ok("%s: Tippflächen mindestens 44 %s" % [was, klein], klein.is_empty())
-	var eng := []
-	for e in n._hoch:
-		if (e[1] as Control).get_combined_minimum_size().y > (e[0] as Control).size.y + 0.5 or (e[1] as Control).get_combined_minimum_size().x > (e[0] as Control).size.x:
-			eng.append(str((e[0] as Control).get_meta("id")))
-	ok("%s: der Text passt in jede Zeile %s" % [was, eng], eng.is_empty())
+	_zeilen_passen(was)
 	ok("%s: OK und «Später» sichtbar" % was, fr.encloses(knopf("neu_ok").get_global_rect()) and fr.encloses(knopf("neu_spaeter").get_global_rect()))
 	n.close(false)
+
+
+func _zeilen_passen(was: String) -> void:
+	"""every row as wide as the list, name / text / link inside the row"""
+	var eng := []
+	for e in n._hoch:
+		var b: Control = e[0]
+		if not b.is_visible_in_tree():
+			continue
+		if b.size.x < n._scroll.size.x - 20.0:
+			eng.append("%s schmal %d" % [b.get_meta("id"), b.size.x])
+		for l in b.find_children("*", "Label", true, false):
+			if not b.get_global_rect().grow(0.5).encloses(l.get_global_rect()):
+				eng.append("%s: %s" % [b.get_meta("id"), l.text])
+	ok("%s: jede Zeile so breit wie das Fenster, der Text darin %s" % [was, eng], eng.is_empty())
 
 
 # ---- 3. die Links ----------------------------------------------------------------------------------------------------------
