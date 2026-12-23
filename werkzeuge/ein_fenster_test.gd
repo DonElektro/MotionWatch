@@ -174,6 +174,26 @@ func _fenster() -> void:
 	main.explore.set_on(false)
 	await create_timer(6.6, true, false, true).timeout
 	ok("Neuigkeiten kommen danach", main.news.visible)
+	# das eigene ✕ des Fenster-Wächters verschwindet mit einem gelöschten Fenster («Mehr» löscht seine Fenster)
+	main.mehr.close_window()
+	main.mehr.open_window("about")
+	var x := Button.new()
+	main.mehr.layer.add_child(x)
+	main.waechter._track[main.mehr.win] = {"k": 1.0, "x": x, "ok": true}
+	main.mehr.close_window()
+	await bilder(5)
+	ok("Fenster gelöscht: sein ✕ bleibt nicht allein stehen", not is_instance_valid(x))
+	# der Rundgang von selbst: nie über ein offenes Fenster
+	main.mehr.tour_state = "new"
+	main.tour_auto = true
+	main.spielbereich.open()
+	main.mehr._auto_t = 0.05
+	await create_timer(0.6, true, false, true).timeout
+	ok("Rundgang von selbst wartet, solange ein Fenster offen ist", not main.mehr.tour.active and main.spielbereich.is_open())
+	main.mehr._auto_t = 0.0
+	main.mehr.close_window()
+	main.news.show_news()
+	await bilder()
 	# Rundgang
 	main.mehr.tour.start(0)
 	await bilder()

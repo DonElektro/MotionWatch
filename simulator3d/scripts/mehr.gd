@@ -726,7 +726,8 @@ func _process(dt: float) -> void:
 		if _auto_t <= 0.0:
 			if tour_state in ["new", "later"] and bool(main.tour_auto) and main.win_open and not main.kids_on and not (main.game != null and main.game.open) \
 					and not (main.testrun != null and main.testrun.running) and not (main.gamewiz != null and main.gamewiz.visible) \
-					and not (main.news != null and main.news.visible):
+					and not (main.news != null and main.news.visible) \
+					and not (main.get("ein_fenster") != null and main.ein_fenster.beschaeftigt()):   # nie über eine Geschichte oder ein offenes Fenster
 				tour.start(tour_step if tour_state == "later" else 0)
 			elif tour_state in ["new", "later"]:
 				_auto_t = 20.0                         # busy: try again later

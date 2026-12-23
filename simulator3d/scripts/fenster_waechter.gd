@@ -84,6 +84,9 @@ func _process(dt: float) -> void:
 	big_open = false
 	for c in _track.keys():
 		if not is_instance_valid(c):
+			var xw = _track[c]["x"]                      # das Fenster ist gelöscht: sein ✕ auch (blieb sonst allein im Bild stehen)
+			if xw != null and is_instance_valid(xw):
+				(xw as Node).queue_free()
 			_track.erase(c)
 			continue
 		var t: Dictionary = _track[c]
