@@ -397,7 +397,8 @@ details.g2-tt ul{margin:0 0 12px;padding-left:20px}details.g2-tt li{margin:4px 0
     // nothing - then the manual, like the «?» of the head (639t)
     const b = BT("?", "sec ic", () => { if (TOUR) return; if (PG === "live" && (D.tt.live || []).length) { helpSheet(); return; }
       if (!tour(PG, true)) location.href = "/help"; }); b.id = "g2-help";
-    if (document.getElementById("mwi-help")) b.innerHTML = '<svg class="mwi" viewBox="0 0 24 24" aria-hidden="true"><use href="#mwi-help"/></svg>';   // 639zzzc: line symbol b.title = T("Tour of this page"); b.setAttribute("aria-label", T("Tour of this page"));
+    if (document.getElementById("mwi-help")) b.innerHTML = '<svg class="mwi" viewBox="0 0 24 24" aria-hidden="true"><use href="#mwi-help"/></svg>';   // 639zzzc: line symbol
+    b.title = T("Tour of this page"); b.setAttribute("aria-label", T("Tour of this page"));
     if (PG === "live") { b.title = T("Help for this page"); b.setAttribute("aria-label", b.title); }
     hc.insertBefore(b, hc.firstChild);
   }

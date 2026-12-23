@@ -323,7 +323,7 @@ def browser(datei, bilder, fotos):
     cfg = os.path.join(tmp, "mw"); os.makedirs(cfg)
     st = {"source": "demo", "sim_on": False, "sim_url": "http://127.0.0.1:9", "sim_auto": False, "sim_autostart": False, "sim_autostart_v2": False,
           "sim_autoupd": False, "update_url": "", "lang": "de", "desktop_notice": False, "setup_done": True, "https_extra": False, "news_popup": False,
-          "theme": "dark", "detection_on": False, "hp_start_on": True}      # hp_spiele_on: ab Werk mit der Startseite
+          "theme": "dark", "detection_on": False, "hp_start_on": True, "hp_auto": False}      # hp_spiele_on: ab Werk mit der Startseite
     json.dump({"cfg": st}, open(os.path.join(cfg, "motionwatch_settings.json"), "w"))
     with socket.socket() as sk:
         sk.bind(("127.0.0.1", 0)); port = sk.getsockname()[1]
@@ -385,6 +385,29 @@ def browser(datei, bilder, fotos):
             ok(pg.evaluate("() => document.documentElement.scrollWidth") <= 390, "/homepage: keine waagrechte Bildlaufleiste")
             if bilder:
                 pg.locator("section.card", has=pg.locator("#hp-sbild")).screenshot(path=os.path.join(bilder, "homepage_karte.png"))
+            # 23.12.2026: der Knopf «Schlüssel setzen» tat nichts (die Anweisung stand hinter einem // in derselben Zeile) – hier wirklich gedrückt,
+            # mit einem erfundenen Schlüssel; die Anfrage geht an MoveEye auf diesem Rechner, «Automatisch» ist oben ausgeschaltet (hp_auto; ab Werk an) – nichts wird hochgeladen
+            j = json.load(op.open(urllib.request.Request(base + "/api/homepage?lang=de", headers=auth), timeout=20))
+            if j.get("auto") is not False:
+                sys.exit("Abbruch: «Automatisch» muss im Test aus sein (sonst ginge ein Upload zum echten Webspace los)")
+            falsch = "erfunden-" + "x1" * 12
+            pg.evaluate("() => { let e = document.getElementById('hp-key'); while ((e = e.parentElement)) if (e.tagName === 'DETAILS') e.open = true; }")
+            pg.locator("#hp-key").fill(falsch)
+            try:
+                with pg.expect_response(lambda r: "/api/homepage" in r.url and r.request.method == "POST", timeout=15000) as ri:
+                    pg.locator("#hp-key-b").click()
+                d = json.loads(ri.value.request.post_data or "{}")
+                ok(d.get("action") == "key" and d.get("key") == falsch and ri.value.status == 200, "/homepage: «Schlüssel setzen» schickt die Anfrage «key» (Antwort %s)" % ri.value.status)
+            except Exception as e:
+                ok(False, "/homepage: «Schlüssel setzen» schickt die Anfrage «key» (%s)" % type(e).__name__)
+            try:
+                pg.wait_for_function("() => document.getElementById('hp-key').value === ''", timeout=8000); leer = True
+            except Exception:
+                leer = False
+            ok(leer, "/homepage: danach ist das Feld leer")
+            j = json.load(op.open(urllib.request.Request(base + "/api/homepage?lang=de", headers=auth), timeout=20))
+            ok(j.get("key_set") is True and falsch not in json.dumps(j), "/homepage: Schlüssel gesetzt, nie zurückgegeben")
+            ok(pg.evaluate("() => { const b = document.getElementById('g2-help'); return !b || !!b.title && b.getAttribute('aria-label') === b.title; }"), "/homepage: der Knopf «?» hat einen Namen")
             pg.goto(base + "/startbilder", wait_until="domcontentloaded")
             pg.wait_for_function("() => document.querySelectorAll('#sb-list .sb-c').length === 13", timeout=30000)
             pg.wait_for_function("() => [...document.querySelectorAll('#sb-list img')].every(i => i.complete && i.naturalWidth > 0)", timeout=60000)

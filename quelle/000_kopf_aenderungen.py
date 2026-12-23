@@ -663,7 +663,7 @@ Features
     nichts ins Internet · 🔏 «Verstecktes im Kanal» neu aufgebaut: fünf Kanäle, Gruppen, Mehr / Weniger, Ausblenden · 🎮
     Spielesammlung GS-1.27: «Racer» entfernt, Hextris behält die Punkte auf dem Gerät. Wichtig: Ältere MoveEye-Versionen können
     die Spielesammlung erst nach dem Update auf 5.24.0 neu installieren; bereits installierte Spiele bleiben (ausser «Racer») ·
-    🔧 Hängt MoveEye beim Beenden, endet der Start-Wächter sauber
+    🔧 Homepage: Der Upload-Schlüssel lässt sich wieder setzen · Hängt MoveEye beim Beenden, endet der Start-Wächter sauber
   * 5.23.0: ❓ «Warum kein Alarm?» (Schutz › Bei Alarm): zeigt, ob jetzt eine Nachricht käme und was sie verhindert, und bei den
     letzten Anlässen, ob gesendet wurde oder warum nicht · 📜 Protokoll in deiner Sprache (Deutsch, Französisch, Italienisch,
     Rätoromanisch, Englisch); gespeichert bleibt das Original · 🔧 Zuverlässiger: Fehler, die bisher still blieben, stehen im
