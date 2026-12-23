@@ -61,6 +61,10 @@ TERM_ASK = re.compile(
 TERM_CHAIN = re.compile(r"[;`]|&&|\|\||\$\(|>|<|\n")
 
 _HX_TERM = {
+    "Run the command": ("Los", "Lancer", "Vai", "Exequir"),
+    "Clear the output": ("Leeren", "Vider", "Svuota", "Svidar"),
+    "Last commands": ("Letzte Befehle", "Dernières commandes", "Ultimi comandi", "Ultims cumonds"),
+    "Run with sudo": ("Mit sudo ausführen", "Exécuter avec sudo", "Eseguire con sudo", "Exequir cun sudo"),
     "Terminal": ("Terminal", "Terminal", "Terminale", "Terminal"),
     "commands on the Pi from your phone": ("Befehle auf dem Pi vom Handy aus", "commandes sur le Pi depuis le téléphone",
                                            "comandi sul Pi dal telefono", "cumonds sin il Pi dal telefonin"),
@@ -349,16 +353,14 @@ TERM_PAGE = r"""<!doctype html>
 <title>MoveEye - Terminal</title>
 <style>
 /*BASECSS*/
-main{padding:14px 16px 90px;max-width:980px;margin:0 auto}
-#tm-out{background:#0b0e12;color:#d6e2ee;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border-radius:12px;padding:10px;min-height:200px;
-  max-height:58vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+/* the look comes from the shared parts (639zzzzzzzzzzzzzva, class «ui»); the black of the terminal stays */
+main.ui{max-width:980px}
+#tm-out{background:#0b0e12;color:#d6e2ee;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:200px;
+  max-height:58vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0 0}
 #tm-out .c{color:#7ee787}#tm-out .e{color:#ffa198}#tm-out .m{color:#8b949e}
-#tm-cmd{width:100%;box-sizing:border-box;min-height:64px;font:16px/1.35 ui-monospace,Menlo,Consolas,monospace;border-radius:10px;padding:10px;
-  border:1px solid var(--line);background:var(--field);color:var(--txt)}
-.tm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.tm-row>button{flex:1;min-width:110px;min-height:44px}
-#tm-pw{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--txt)}
-.tm-sw{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
-#tm-hist{display:flex;gap:6px;overflow-x:auto;padding:2px 0}#tm-hist button{flex:none;font:12px ui-monospace,monospace;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-in{display:flex;gap:10px;align-items:stretch;margin-top:10px}:is(#ui,.ui) .tm-in .u-f{flex:1;min-width:0;margin:0}:is(#ui,.ui) .tm-in textarea#tm-cmd{margin:0;height:100%;min-height:64px;font:16px/1.35 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+:is(#ui,.ui) .tm-in>#tm-run{width:auto;margin:0;min-width:84px}.tm-two{margin-top:10px!important}
+#tm-hist .u-row{font:14px ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -368,26 +370,25 @@ main{padding:14px 16px 90px;max-width:980px;margin:0 auto}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
-  <h2 style="margin:0 0 8px">💻 <span data-i18n="Terminal">Terminal</span></h2>
-  <section class="card">
-    <div class="mut" data-i18n="term-note">term-note</div>
-    <div id="tm-block" class="err" hidden></div>
-    <pre id="tm-out" aria-live="polite"></pre>
-    <textarea id="tm-cmd" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="$ "></textarea>
-    <details style="margin-top:6px"><summary class="mut">🔑 <span data-i18n="sudo password (only for this command, never saved)">sudo password</span></summary>
-      <input type="password" id="tm-pw" autocomplete="off"></details>
-    <div class="tm-row"><button type="button" id="tm-run">▶ <span data-i18n="Run">Run</span></button>
-      <button type="button" class="sec" id="tm-stop" disabled>■ <span data-i18n="Stop">Stop</span></button>
-      <button type="button" class="sec" id="tm-clear" data-i18n="Clear">Clear</button></div>
-    <div id="tm-hist"></div>
-  </section>
-  <section class="card" style="margin-top:12px">
-    <b>🤖 <span data-i18n="Claude: free hand">Claude: free hand</span></b> <span class="mut" id="tm-free-st"></span>
-    <div class="mut" data-i18n="free-note" style="margin:6px 0">free-note</div>
-    <div class="tm-row"><button type="button" id="tm-free" class="sec"></button></div>
-    <label class="tm-sw"><span data-i18n="Claude may use the terminal">Claude may use the terminal</span><input type="checkbox" class="sw" id="tm-claude"></label>
-  </section>
+<main class="ui">
+  <h2 class="u-h"><span class="u-ic" aria-hidden="true">💻</span><span data-i18n="Terminal">Terminal</span></h2>
+  <div id="tm-block" class="u-warn" hidden></div>
+  <pre id="tm-out" aria-live="polite"></pre>
+  <div class="tm-in"><label class="u-f"><textarea id="tm-cmd" aria-label="Terminal" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="$ "></textarea></label>
+    <button type="button" class="u-btn" id="tm-run"><span data-i18n="Run the command">Run</span></button></div>
+  <div class="u-two tm-two"><button type="button" class="u-btn u-2" id="tm-stop" disabled><span data-i18n="Stop">Stop</span></button>
+    <button type="button" class="u-btn u-2" id="tm-clear" data-i18n="Clear the output">Clear</button></div>
+  <div class="u-bl">
+    <details class="u-fold" id="tm-hd" data-mwb-skip hidden><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">🕘</span><span class="u-t" data-i18n="Last commands">Last commands</span></summary><div id="tm-hist"></div></details>
+    <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">🔑</span><span class="u-t" data-i18n="Run with sudo">Run with sudo</span></summary><div class="u-in">
+      <label class="u-f" style="margin:0"><span data-i18n="sudo password (only for this command, never saved)">sudo password</span><input type="password" id="tm-pw" autocomplete="off"></label></div></details>
+  </div>
+  <div class="u-bl">
+    <label class="u-row"><span class="u-ic" aria-hidden="true">🤖</span><span class="u-t" data-i18n="Claude may use the terminal">Claude may use the terminal</span><input type="checkbox" class="sw" role="switch" id="tm-claude"></label>
+    <div class="u-row"><span class="u-ic" aria-hidden="true">✋</span><span class="u-t"><span data-i18n="Claude: free hand">Claude: free hand</span><small id="tm-free-st"></small></span></div>
+    <div class="u-in"><div class="u-mut" data-i18n="free-note">free-note</div><button type="button" id="tm-free" class="u-btn u-2"></button></div>
+  </div>
+  <p class="u-sub" data-i18n="term-note">term-note</p>
 </main>
 <script>
 /*COMMON*/
@@ -399,16 +400,15 @@ initAppearance().then(function () {
   const H = (() => { try { return JSON.parse(localStorage.getItem("mw-term-hist") || "[]"); } catch (e) { return []; } })();
   function add(cls, txt) { const s = document.createElement("span"); s.className = cls; s.textContent = txt; out.appendChild(s); out.scrollTop = out.scrollHeight; }
   function hist() { const h = $("#tm-hist"); h.textContent = "";
-    H.slice(-8).reverse().forEach(c => { const b = document.createElement("button"); b.type = "button"; b.className = "sec"; b.textContent = c; b.title = c;
-      b.onclick = () => { cmd.value = c; cmd.focus(); }; h.appendChild(b); }); }
+    H.slice(-8).reverse().forEach(c => { h.appendChild(UI.row({t: c, on: () => { cmd.value = c; cmd.focus(); }})); }); $("#tm-hd").hidden = !H.length; }
   async function state() {
     let j = null; try { j = await (await fetch("/api/terminal?lang=" + L(), {cache: "no-store"})).json(); } catch (e) {}
     if (!j || !j.ok) { $("#tm-block").hidden = false; $("#tm-block").textContent = "⚠ " + ((j && j.error) || "error");
       ["#tm-run", "#tm-free", "#tm-claude"].forEach(s => $(s).disabled = true); return; }
     S = j; $("#tm-block").hidden = true;
     const m = Math.ceil(j.free / 60);
-    $("#tm-free").textContent = j.free ? "■ " + t("End free hand") : "✋ " + t("Free hand for 30 min");
-    $("#tm-free-st").textContent = j.free ? "· " + t("free hand until") + " " + new Date(Date.now() + j.free * 1000).toTimeString().slice(0, 5) + " (" + m + " min)" : "· " + t("only reading");
+    $("#tm-free").textContent = j.free ? t("End free hand") : t("Free hand for 30 min");
+    $("#tm-free-st").textContent = j.free ? t("free hand until") + " " + new Date(Date.now() + j.free * 1000).toTimeString().slice(0, 5) + " (" + m + " min)" : t("only reading");
     $("#tm-claude").checked = !!j.claude;
   }
   async function poll() {
