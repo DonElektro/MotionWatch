@@ -8,7 +8,7 @@
 #@ Entscheide: fertige, frei lizenzierte Browserspiele in der Spielecke (Besitzer 10.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (10.11.2026): fertige, frei lizenzierte Browserspiele in die Spielecke.
-#   * Sie sind zusammen weit grösser als die Spielesammlung im Repository (games/MotionWatch_Spiele.zip, ~15 MB): darum der Weg
+#   * Sie sind zusammen weit grösser als die Spielesammlung im Repository (GAMES_PKG in 320, ~15 MB): darum der Weg
 #     von «Flight of the Amazon Queen» (639zzg) – jedes Spiel ist EIN ZIP an einem Release «FS_TAG» (nie «latest»), nicht im Git.
 #     Gebaut von werkzeuge/fertigspiele/paket.py (Workflow «Fertige Spiele»): Quelle = öffentliches Repository an einem festen
 #     Commit, nur kopiert (kein Bau-Skript der Quelle läuft), die wenigen Änderungen stehen in LIZENZEN.txt jedes Pakets.

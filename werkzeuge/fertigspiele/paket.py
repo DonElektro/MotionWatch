@@ -2,7 +2,7 @@
 """MoveEye: packs the ready-made, freely licensed browser games («Fertige Spiele», part 639zzn) for the game corner.
 
 Every game becomes ONE ZIP (release asset at the tag «fspiele-N», never in the Git repository: together they are far
-bigger than the game collection games/MotionWatch_Spiele.zip). The ZIP unpacks into DATA_DIR/fspiele/<id>/ on the device.
+bigger than the game collection GAMES_PKG in quelle/320_spielecke.py). The ZIP unpacks into DATA_DIR/fspiele/<id>/ on the device.
 The sources come from the public repositories at a FIXED commit (QUELLEN below); nothing of their build scripts is run -
 files are only copied, the few changes of MoveEye are made here and listed in LIZENZEN.txt of every package.
 

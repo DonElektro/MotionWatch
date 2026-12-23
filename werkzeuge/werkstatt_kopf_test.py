@@ -149,8 +149,16 @@ def browser(ws, a, ok):
                 fr.evaluate("() => { const d = document.getElementById('wk-v6-kopf'); if (d) d.open = true; }")   # 639wl (4.96.0): «Kopf bewegen» is a fold, closed at first
                 kb = fr.locator("#v6-kopf")
                 ok(kb.is_visible() and fr.locator("#v3d-ctl #v6-kopf").count() == 1, name + ": Block «Kopf bewegen» bei den Ansicht-Knöpfen")
-                ok(fr.locator("#v6-kopf summary > b").inner_text().strip() == "Kopf bewegen" and "Schwenken" in kb.inner_text() and "Neigen" in kb.inner_text(),
-                   name + ": «Kopf bewegen» · «Schwenken» · «Neigen»")
+                # the block may be drawn anew while the page is still loading (slow computer): open it until its text stands there
+                da = False
+                for _i in range(40):
+                    tx = fr.evaluate("() => { const d = document.getElementById('wk-v6-kopf'); if (d && !d.open) d.open = true; const b = document.querySelector('#v6-kopf summary > b'); "
+                                     "return [b ? b.innerText.trim() : '', (document.getElementById('v6-kopf') || {}).innerText || '']; }")
+                    da = tx[0] == "Kopf bewegen" and "Schwenken" in tx[1] and "Neigen" in tx[1]
+                    if da:
+                        break
+                    pg.wait_for_timeout(250)
+                ok(da, name + ": «Kopf bewegen» · «Schwenken» · «Neigen»" + ("" if da else " (%s)" % str(tx)[:200]))
                 rng = fr.evaluate("() => ['pan', 'tilt'].map(a => { const r = document.getElementById('v6-k-' + a); return [+r.min, +r.max]; })")
                 ok(rng == [[-90, 90], [-70, 70]], name + ": Schieber ±90° / ±70° (%s)" % rng)
                 sw = fr.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1")
@@ -204,6 +212,10 @@ def browser(ws, a, ok):
                 pg.wait_for_timeout(150)
                 ok(fr.locator("#v6-k-pan").is_disabled() and fr.locator("#v6-k-tilt").is_disabled(), name + ": Einzelteil – Schieber ruhen")
                 fr.evaluate("() => g6Solo('')")
+                # slow computer: the block was built before the language came (English) - applyI18n() afterwards sets its words
+                r = fr.evaluate("() => { document.querySelectorAll('#v6-kopf [data-k6t]').forEach(e => { e.textContent = 'x'; }); applyI18n(); "
+                                "return [...document.querySelectorAll('#v6-kopf [data-k6t]')].map(e => e.textContent); }")
+                ok(r == ["Kopf bewegen", "Schwenken", "Neigen", "⟲ Grundstellung"], name + ": Sprache kommt erst nach dem Aufbau: Wörter werden nachgesetzt (%s)" % r)
                 if name == "pc":
                     with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
                         pg.evaluate("k => { langSet(k); }", "fr")

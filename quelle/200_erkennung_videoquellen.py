@@ -1,9 +1,9 @@
 #@ MoveEye – Teil 200: Video-Quellen (USB, Pi-Kamera, Netz). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: erkennung, programm
-#@ Einstieg: open_source() (210), source_label(), cam_turn_frame()
+#@ Einstieg: open_source() (210), source_label(), cam_turn_frame(), CV_READ_HOOKS (Haken vor jedem Bild einer USB- / Netzwerkkamera)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: –
+#@ Tests: werkzeuge/blatt_scanner_test.py (CV_READ_HOOKS, focus_undo)
 #@ Entscheide: Bild drehen / spiegeln für jede Kamera (Besitzer 28.11.2026, 06.12.2026)
 # ----------------------------------------------------------------------------
 # Main detector
@@ -107,12 +107,20 @@ def cam_turn_frame(frame, spec=None, turn=None):
     return frame
 
 
+CV_READ_HOOKS = []   # fn(src): before every picture of an OpenCV camera, in the thread that reads it (like LUPE_SVC_HOOKS, 639zzzl)
+
+
 class CvSource:
     """A camera read through OpenCV (USB webcam or network stream)."""
     def __init__(self, cap, size=None):
         self.cap = cap; self.size = size; self.full_fps = None
 
     def read(self):
+        for h in CV_READ_HOOKS:
+            try:
+                h(self)
+            except Exception as _qe:
+                log_quiet("camera.cv_hook", _qe)                # a hook never stops the camera
         return self.cap.read()
 
     def set_fps(self, fps):
@@ -125,6 +133,12 @@ class CvSource:
             log_quiet("camera.cv_fps", _qe)
 
     def release(self):
+        undo = getattr(self, "focus_undo", None)            # closed during a scan photo: the camera keeps its values without power off
+        if undo is not None:
+            try:
+                undo()
+            except Exception as _qe:
+                log_quiet("camera.cv_focus", _qe)
         try:
             self.cap.release()
         except Exception:

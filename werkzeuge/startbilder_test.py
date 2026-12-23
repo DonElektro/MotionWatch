@@ -96,6 +96,8 @@ VOLL = {}                                                   # the full start pag
 def lauf(datei):
     from PIL import Image
     ns = HT.laden(datei)
+    ns["CFG"]["hp_spiele_on"] = 0                            # 22.12.2026: die Spiele prüft homepage_test.py / spiele_web_test.py – hier nur ihre Kachel
+    ns["hp_spiele_tile"] = lambda: True
     VOLL.update(main=ns["hp_links_html"]("de", [1, 2, 3, 4], True), main5=ns["hp_links_html"]("de", [1, 2, 3, 4], False), plain6=ns["hp_index_html"]([1, 2, 3, 4], True),
                 plain5=ns["hp_index_html"]([], False))
     CFG, HP = ns["CFG"], ns["HP"]
@@ -216,7 +218,7 @@ def lauf(datei):
     ok(idx.index('href="Funk/"') < idx.index('href="Sim/"') < idx.index('id="sc"') < idx.index('class="strip"'), "B: Titelbild, Knöpfe, Panorama, Leiste")
     ok("📡 Handy-Funkgerät" in idx and "Mein Lager, mein Wächter." in idx and "object-position:82.0% 70.0%" in idx, "📡, eigene Titelzeile, Fokuspunkt")
     def links_ok(h_):
-        pos_ = [h_.find('href="%s"' % x) for x in ("demo/", "Sim/?grossvater=1", "demo/party", "Funk/", "Sim/", "Info/")]
+        pos_ = [h_.find('href="%s"' % x) for x in ("demo/", "Sim/?grossvater=1", "Spiele/", "Funk/", "Sim/", "Info/")]
         return min(pos_) >= 0 and pos_ == sorted(pos_) and "📷 MoveEye" in h_ and "🗺️ Die Karte des Grossvaters" in h_ and "ℹ️ Besucherseite" in h_ \
             and '"btn.i": "ℹ️ Visitor page"' in h_ and '"gv.all": "▶ Jeu complet"' in h_ and h_.count('class="tile t-') == 6 \
             and "La carte du grand-père" in h_ and "La charta dal tat" in h_ and 'class="mweye"' in h_ and "mws-b" in h_ and 'class="mws-p"' in h_
@@ -230,7 +232,7 @@ def lauf(datei):
     for v_ in ("A", "B"):
         for rob, n in ((False, 6), (True, 7)):
             hk = ns["sb_page_html"](v_, lambda s_, k_: "x.webp", m_, [1, 2, 3, 4], rob)
-            ok(hk.count('class="tile t-') == n and ('href="Sim/?roboter=1"' in hk) == rob and 'class="tiles n%d v-t"' % n in hk,
+            ok(hk.count('class="tile t-') == n and ('href="Sim/?roboter=1"' in hk) == rob and 'class="tiles n%d mp%s v-t"' % (n, " mr" if rob else "") in hk,
                "%s %s Kachel «🤖 Roboter-Labor»: %d Kacheln" % (v_, "mit" if rob else "ohne", n))
     sv = dict(ns["SIM3D_WEB"])
     ns["SIM3D_WEB"].update(version="3.78.0", size=1, sha256="0" * 64)
@@ -321,13 +323,15 @@ def browser(datei, bilder, fotos):
     cfg = os.path.join(tmp, "mw"); os.makedirs(cfg)
     st = {"source": "demo", "sim_on": False, "sim_url": "http://127.0.0.1:9", "sim_auto": False, "sim_autostart": False, "sim_autostart_v2": False,
           "sim_autoupd": False, "update_url": "", "lang": "de", "desktop_notice": False, "setup_done": True, "https_extra": False, "news_popup": False,
-          "theme": "dark", "detection_on": False, "hp_start_on": True}
+          "theme": "dark", "detection_on": False, "hp_start_on": True, "hp_auto": False}      # hp_spiele_on: ab Werk mit der Startseite
     json.dump({"cfg": st}, open(os.path.join(cfg, "motionwatch_settings.json"), "w"))
     with socket.socket() as sk:
         sk.bind(("127.0.0.1", 0)); port = sk.getsockname()[1]
     env = dict(os.environ, MOTIONWATCH_HOME=os.path.join(tmp, "home"), NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
     for k in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"):
         env[k] = "http://127.0.0.1:9"
+    # als wären die Spiele schon hochgeladen (Kachel «Spielecke», 22.12.2026)
+    json.dump({"sp_ok": "test"}, open(os.path.join(cfg, "homepage.json"), "w"))
     logf = open(os.path.join(tmp, "log.txt"), "w")
     p = subprocess.Popen([sys.executable, datei, "--headless", "--demo", "--port", str(port), "--bind", "127.0.0.1", "--config", cfg, "--web-password", ADMIN_PW],
                          stdout=logf, stderr=subprocess.STDOUT, cwd=tmp, env=env)
@@ -381,6 +385,29 @@ def browser(datei, bilder, fotos):
             ok(pg.evaluate("() => document.documentElement.scrollWidth") <= 390, "/homepage: keine waagrechte Bildlaufleiste")
             if bilder:
                 pg.locator("section.card", has=pg.locator("#hp-sbild")).screenshot(path=os.path.join(bilder, "homepage_karte.png"))
+            # 23.12.2026: der Knopf «Schlüssel setzen» tat nichts (die Anweisung stand hinter einem // in derselben Zeile) – hier wirklich gedrückt,
+            # mit einem erfundenen Schlüssel; die Anfrage geht an MoveEye auf diesem Rechner, «Automatisch» ist oben ausgeschaltet (hp_auto; ab Werk an) – nichts wird hochgeladen
+            j = json.load(op.open(urllib.request.Request(base + "/api/homepage?lang=de", headers=auth), timeout=20))
+            if j.get("auto") is not False:
+                sys.exit("Abbruch: «Automatisch» muss im Test aus sein (sonst ginge ein Upload zum echten Webspace los)")
+            falsch = "erfunden-" + "x1" * 12
+            pg.evaluate("() => { let e = document.getElementById('hp-key'); while ((e = e.parentElement)) if (e.tagName === 'DETAILS') e.open = true; }")
+            pg.locator("#hp-key").fill(falsch)
+            try:
+                with pg.expect_response(lambda r: "/api/homepage" in r.url and r.request.method == "POST", timeout=15000) as ri:
+                    pg.locator("#hp-key-b").click()
+                d = json.loads(ri.value.request.post_data or "{}")
+                ok(d.get("action") == "key" and d.get("key") == falsch and ri.value.status == 200, "/homepage: «Schlüssel setzen» schickt die Anfrage «key» (Antwort %s)" % ri.value.status)
+            except Exception as e:
+                ok(False, "/homepage: «Schlüssel setzen» schickt die Anfrage «key» (%s)" % type(e).__name__)
+            try:
+                pg.wait_for_function("() => document.getElementById('hp-key').value === ''", timeout=8000); leer = True
+            except Exception:
+                leer = False
+            ok(leer, "/homepage: danach ist das Feld leer")
+            j = json.load(op.open(urllib.request.Request(base + "/api/homepage?lang=de", headers=auth), timeout=20))
+            ok(j.get("key_set") is True and falsch not in json.dumps(j), "/homepage: Schlüssel gesetzt, nie zurückgegeben")
+            ok(pg.evaluate("() => { const b = document.getElementById('g2-help'); return !b || !!b.title && b.getAttribute('aria-label') === b.title; }"), "/homepage: der Knopf «?» hat einen Namen")
             pg.goto(base + "/startbilder", wait_until="domcontentloaded")
             pg.wait_for_function("() => document.querySelectorAll('#sb-list .sb-c').length === 13", timeout=30000)
             pg.wait_for_function("() => [...document.querySelectorAll('#sb-list img')].every(i => i.complete && i.naturalWidth > 0)", timeout=60000)
@@ -418,7 +445,7 @@ def browser(datei, bilder, fotos):
                                  "Math.max(...[...document.querySelectorAll('main a')].map(a => a.getBoundingClientRect().right))]; }")
                 ok(ey and ey[1] >= ey[2] * 0.9 and ey[1] <= ey[2] * 1.5 and ey[3] < 80 and ey[4] == "mws-b",
                    "Vorschau %s: bewegtes Auge oben links beim Titel (B × H %s, Schrift %s px)" % (v, ey and [round(ey[0]), round(ey[1])], ey and ey[2]))
-                ok(ey and ey[5] == ["demo/", "Sim/?grossvater=1", "demo/party", "Funk/", "Sim/", "Info/"] and ey[6] <= 390,
+                ok(ey and ey[5] == ["demo/", "Sim/?grossvater=1", "Spiele/", "Funk/", "Sim/", "Info/"] and ey[6] <= 390,
                    "Vorschau %s 390 px: 6 Kacheln in der Reihenfolge, nichts ragt hinaus %s" % (v, ey and ey[5]))
                 # 22.11.2026 (Besitzer, «Symbol-Animation»): die rote Person geht in den Ecken, Fächer und Pupille gehen mit
                 sy = p2.evaluate(SYM_JS)

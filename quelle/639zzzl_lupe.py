@@ -1,9 +1,9 @@
 #@ MoveEye – Teil 639zzzl: «🔍 Lupe» im Live-Bild – nur das Bild vergrössern (nicht die Seite): Rahmen ziehen, mit zwei Fingern zoomen, mit einem Finger verschieben, Doppeltipp = ganzes Bild; der vergrösserte Bereich kommt scharf aus der vollen Auflösung der Kamera (Pi-Kamera: Sensor-Standbild), Privatsphäre-Zonen bleiben schwarz; mit Kopf-Recht dreht der Kopf den Bereich in die Mitte, der Ausschnitt folgt dem Ort. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: erkennung, programm
-#@ Einstieg: _639zzzl_routes() (ROUTE_HOOKS: /api/lupe (POST), /api/lupe/crop.jpg, /g/<token>/lupe …), lupe_box(), lupe_head_block()
+#@ Einstieg: _639zzzl_routes() (ROUTE_HOOKS: /api/lupe (POST), /api/lupe/crop.jpg, /g/<token>/lupe …), lupe_box(), lupe_head_block(), lupe_take() + Haken-Liste LUPE_SVC_HOOKS (eigenes Standbild im Faden der Kamera-Schleife)
 #@ Überschreibt: App._build_left (570), App._update_video (639zv), DemoSource.read (210), PiCamSource.read (200)
 #@ Startet: –
-#@ Tests: werkzeuge/lupe_test.py, werkzeuge/live_flacker_test.py, lupe_selftest
+#@ Tests: werkzeuge/lupe_test.py, werkzeuge/blatt_scanner_test.py, werkzeuge/live_flacker_test.py, lupe_selftest
 #@ Entscheide: Lupe nur für das Live-Bild statt die ganze Seite zu zoomen; zwei Finger auf dem Bild öffnen sie (Besitzer 13.11.2026)
 # ----------------------------------------------------------------------------
 # Wunsch des Besitzers (13.11.2026, entschieden): er kann heute nur die ganze Browser-Seite zoomen, er will nur das Live-Bild.
@@ -184,6 +184,30 @@ def lupe_follow_ok():
 
 
 # ---- the camera loop: a sharp still when a page asks (in the thread of the loop - never two users of the camera at once) ----
+LUPE_SVC_HOOKS = []   # fn(src): another part takes its own sharp still here, in the thread of the camera loop (📄 Blatt-Scanner,
+#                       639zzzzzzzzzzzzzq) - list instead of a wrapper of read(); an error of a hook never stops the camera
+
+
+def lupe_take(src):
+    """one sharp still as the live picture shows it: turned, grey if chosen, privacy zones / sleeping places black -> (BGR, pose °).
+    Only from the thread of the camera loop"""
+    pose = servo_pos_deg()
+    img = src.lupe_hires()                                       # BGR, the field of view of the video stream, not turned yet
+    img = cam_orient(img)
+    pm = CFG.get("picture_mode")
+    if pm == "grey" or (pm == "night_grey" and (LIGHTS.get("dark") or (STATE.get("lights") or {}).get("ir"))):
+        img = cv2.cvtColor(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
+    return apply_privacy(img), pose                              # black, like the live picture
+
+
+def lupe_svc_hooks(src):
+    for h in LUPE_SVC_HOOKS:
+        try:
+            h(src)
+        except Exception as e:
+            log_quiet("camera.svc_hook", e)
+
+
 def lupe_service(src):
     """called by the read() of a source with lupe_hires() before its normal picture"""
     hi = LUPE_HI
@@ -202,13 +226,7 @@ def lupe_service(src):
         why = lupe_still_block(w)
         if not why:
             t0 = time.time()
-            pose = servo_pos_deg()
-            img = src.lupe_hires()                               # BGR, the field of view of the video stream, not turned yet
-            img = cam_orient(img)
-            pm = CFG.get("picture_mode")
-            if pm == "grey" or (pm == "night_grey" and (LIGHTS.get("dark") or (STATE.get("lights") or {}).get("ir"))):
-                img = cv2.cvtColor(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
-            img = apply_privacy(img)                             # privacy zones / sleeping places: black, like the live picture
+            img, pose = lupe_take(src)
             hi.update(frame=img, t=time.time(), pose=pose, src=id(src), ms=int((time.time() - t0) * 1000), err="", n=hi["n"] + 1,
                       size=(img.shape[1], img.shape[0]))
     except Exception as e:
@@ -297,12 +315,14 @@ _lupe_demo_read_base = DemoSource.read
 
 def _lupe_pi_read(self):
     lupe_service(self)
+    lupe_svc_hooks(self)
     return _lupe_pi_read_base(self)
 
 
 def _lupe_demo_read(self):
     _lupe_demo_bg(self)
     lupe_service(self)
+    lupe_svc_hooks(self)
     return _lupe_demo_read_base(self)
 
 
@@ -779,14 +799,16 @@ LUPE_JS = r"""
   }
   // ---- gestures: touch (finger), mouse (PC) ----
   function nrm(cx, cy) { const r = OV.getBoundingClientRect(); return [(cx - r.left) / r.width, (cy - r.top) / r.height]; }
-  function start(pts) {
+  // the time of a touch / click itself (e.timeStamp), not of the handler: a busy phone handles the second tap of a double tap late
+  const evT = e => (e && e.timeStamp > 0 ? e.timeStamp : performance.now());
+  function start(pts, ts) {
     const [x, y, s] = view();
     if (pts.length >= 2) {
       const a = pts[0], b = pts[1], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 0.01, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       S.g = {k: "pinch", d0: d, s0: s, p: [x + m[0] * s, y + m[1] * s], moved: true}; SEL.hidden = true;
     } else {
       const p = pts[0];
-      S.g = {k: s < 0.999 ? "pan" : "box", a: p, last: p, t0: Date.now(), moved: false, v0: [x, y, s]};
+      S.g = {k: s < 0.999 ? "pan" : "box", a: p, last: p, t0: ts, moved: false, v0: [x, y, s]};
     }
   }
   function move(pts) {
@@ -807,7 +829,7 @@ LUPE_JS = r"""
       SEL.hidden = false; SEL.style.left = x0 * 100 + "%"; SEL.style.top = y0 * 100 + "%"; SEL.style.width = (x1 - x0) * 100 + "%"; SEL.style.height = (y1 - y0) * 100 + "%";
     }
   }
-  function end(p) {
+  function end(p, ts) {
     const g = S.g; S.g = null; SEL.hidden = true; if (!g) return;
     if (g.k === "box" && g.moved && g.box && g.box[2] > 0.02 && g.box[3] > 0.02) {
       const [vx, vy, vs] = g.v0, b = [vx + g.box[0] * vs, vy + g.box[1] * vs, g.box[2] * vs, g.box[3] * vs];
@@ -816,8 +838,8 @@ LUPE_JS = r"""
       S.hint = t("One finger moves, two fingers zoom, double tap = whole picture."); S.hintT = Date.now() + 5000;
       S.want = true; aim(b); soon(); paint(); return;
     }
-    if (g.k !== "pinch" && !g.moved && Date.now() - g.t0 < 400 && p) {            // a tap: a second one soon after = double tap
-      const n = Date.now(), q = S.tap;
+    if (g.k !== "pinch" && !g.moved && ts - g.t0 < 400 && p) {            // a tap: a second one soon after = double tap
+      const n = ts, q = S.tap;
       if (q && n - q.t < 350 && Math.hypot((p[0] - q.p[0]) * OV.clientWidth, (p[1] - q.p[1]) * OV.clientHeight) < 40) { S.tap = null; dbl(); return; }
       S.tap = {t: n, p: p}; return;
     }
@@ -829,16 +851,16 @@ LUPE_JS = r"""
   const onBar = e => !!(e.target && e.target.closest && e.target.closest(".lupe-bar, .lupe-msg button"));
   const blocked = el => !!(el && el.closest && el.closest("#lv-tools, #lv-joy, #kw-row, #v3-mini, #vo-ctl, #vo-exit, #vo-side, #vo-mv, #vo-lupe, button, a, input, .unt-ov.sel, #unt-bar"));
   function tStart(e) {
-    if (S.on && S.g) { e.preventDefault(); if (e.touches.length >= 2) start(TT(e)); return; }
+    if (S.on && S.g) { e.preventDefault(); if (e.touches.length >= 2) start(TT(e), evT(e)); return; }
     if (S.on) {
       if (!OV || !OV.contains(e.target) || onBar(e)) return;
-      e.preventDefault(); start(TT(e)); return;
+      e.preventDefault(); start(TT(e), evT(e)); return;
     }
     if (e.touches.length === 2 && !blocked(e.touches[0].target) && !blocked(e.touches[1].target) && !document.body.classList.contains("pv-on")
         && !document.querySelector(".unt-ov.sel") && img() && img().naturalWidth) {
       e.preventDefault();
       open("pinch");                                      // builds the layer at once (before its first await): the pinch goes on there
-      if (S.on && OV && !S.g) start(TT(e));
+      if (S.on && OV && !S.g) start(TT(e), evT(e));
     }
   }
   function tMove(e) { if (!S.on || !S.g) return; e.preventDefault(); const pts = TT(e); if (pts.length) move(pts); }
@@ -846,14 +868,14 @@ LUPE_JS = r"""
     if (!S.on || !S.g) return; e.preventDefault();
     if (e.touches.length >= 1) { if (S.g.k === "pinch") { S.g = {k: "pan", a: TT(e)[0], last: TT(e)[0], t0: 0, moved: true}; } return; }
     const c = e.changedTouches && e.changedTouches[0];
-    end(c ? nrm(c.clientX, c.clientY) : null);
+    end(c ? nrm(c.clientX, c.clientY) : null, evT(e));
   }
   // mouse (PC): drag = box (whole picture) or move (zoomed), wheel = zoom at the pointer, double click = 1:1, Esc = close
   function mDown(e) {
     if (e.button !== 0 || onBar(e)) return; e.preventDefault();
-    start([nrm(e.clientX, e.clientY)]);
+    start([nrm(e.clientX, e.clientY)], evT(e));
     const mm = ev => move([nrm(ev.clientX, ev.clientY)]);
-    const mu = ev => { removeEventListener("mousemove", mm, true); removeEventListener("mouseup", mu, true); end(nrm(ev.clientX, ev.clientY)); };
+    const mu = ev => { removeEventListener("mousemove", mm, true); removeEventListener("mouseup", mu, true); end(nrm(ev.clientX, ev.clientY), evT(ev)); };
     addEventListener("mousemove", mm, true); addEventListener("mouseup", mu, true);
   }
   function wheelAt(e) {
@@ -893,17 +915,19 @@ LUPE_JS = r"""
     const tb = document.getElementById("lv-tools"); if (!tb || getComputedStyle(tb).position === "fixed") return;
     const w = tb.parentNode; if (!w || !w.getBoundingClientRect) return;
     const wr = w.getBoundingClientRect(), top = tb.offsetTop || 8, W = w.clientWidth, H = w.clientHeight || 200;
-    const n = [...tb.children].filter(vis).length;
-    const wrap = n > 0 && n * 38 + Math.max(0, n - 1) * 6 > (W - 16) / 2;       // one row of 38 px in the right half?
-    tb.classList.toggle("lvt-wrap", wrap);
-    let mw = "";
-    if (wrap) {
-      let lim = H - 8;                                    // above the joystick and the tags at the bottom on the right side
-      document.querySelectorAll("#lv-joy, .vtag").forEach(e => { if (!vis(e) || !w.contains(e)) return; const r = e.getBoundingClientRect();
-        if (r.right - wr.left > W - 8 - 2 * 38 && r.top - wr.top > top) lim = Math.min(lim, r.top - wr.top - 6); });
-      const rows = Math.max(1, Math.floor((lim - top + 4) / 38)), cols = Math.max(1, Math.ceil(n / rows));
-      mw = Math.min(W - 16, cols * 38) + "px";
+    const opt = tb.querySelector(":scope > [data-opt]");   // a button that may leave the picture (📄 scan a sheet: then a quick switch)
+    let n = [...tb.children].filter(e => e !== opt && vis(e)).length;
+    const wraps = k => k > 0 && k * 38 + Math.max(0, k - 1) * 6 > (W - 16) / 2;       // one row of 38 px in the right half?
+    let lim = H - 8;                                      // above the joystick and the tags at the bottom on the right side
+    document.querySelectorAll("#lv-joy, .vtag").forEach(e => { if (!vis(e) || !w.contains(e)) return; const r = e.getBoundingClientRect();
+      if (r.right - wr.left > W - 8 - 2 * 38 && r.top - wr.top > top) lim = Math.min(lim, r.top - wr.top - 6); });
+    const rows = Math.max(1, Math.floor((lim - top + 4) / 38)), cols = k => Math.max(1, Math.ceil(k / rows));
+    if (opt) {                                            // never a further column because of it once there are two
+      const off = wraps(n + 1) && cols(n + 1) > 2 && cols(n + 1) > cols(n), d = off ? "none" : "";
+      if (opt.style.display !== d) opt.style.display = d; if (!off) n++;
     }
+    const wrap = wraps(n), mw = wrap ? Math.min(W - 16, cols(n) * 38) + "px" : "";
+    tb.classList.toggle("lvt-wrap", wrap);
     if (tb.style.maxWidth !== mw) tb.style.maxWidth = mw;
   }
   function tools() {

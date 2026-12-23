@@ -625,23 +625,29 @@ function g6Kopf() {
     const ms = document.getElementById("v6-ms"); if (ms) ctl.insertBefore(k, ms); else ctl.appendChild(k);
     // 639wl (owner 15.12.2026 «/build einklappbar, beim ersten Aufruf alles zu»): the title «Kopf bewegen» is the summary of a fold
     // (wkBind «v6-kopf», closed at first, remembered like the other folds of the workshop); the sliders and buttons inside
-    const kb = el("b", "", t("Move the head"));
+    // the words are set in g6KopfLang(): the block may be built before the language is loaded (slow computer) - it stayed English then
+    const kb = el("b"); kb.dataset.k6t = "Move the head";
     let kf = k;
     if (window.wkBind) { kf = el("details"); kf.id = "wk-v6-kopf"; const sm = el("summary"); sm.appendChild(kb); kf.appendChild(sm); k.appendChild(kf); wkBind(kf, "v6-kopf", false); }
     else k.appendChild(kb);
     [["pan", "Pan (head)", "Pan servo: + = to the right"], ["tilt", "Tilt (head)", "Tilt servo: + = up"]].forEach(([a, n, tip]) => {
       const l = el("label"), r = document.createElement("input"), o = el("output", "", "+0°");
-      r.type = "range"; r.step = "1"; r.id = "v6-k-" + a; r.title = t(tip); o.id = "v6-k-" + a + "-v";
+      r.type = "range"; r.step = "1"; r.id = "v6-k-" + a; r.dataset.k6h = tip; o.id = "v6-k-" + a + "-v";
       r.oninput = () => { B.k6[a] = +r.value; g6KopfUi(); bv("kopf6"); };
-      l.append(el("span", "", t(n)), r, o); kf.appendChild(l);
+      const s = el("span"); s.dataset.k6t = n;
+      l.append(s, r, o); kf.appendChild(l);
     });
-    const g = el("button", "sec", "⟲ " + t("Head home position")); g.type = "button"; g.id = "v6-k-grund"; g.title = t("Head back to the transport position (0° / 0°)");
+    const g = el("button", "sec"); g.type = "button"; g.id = "v6-k-grund"; g.dataset.k6t = "Head home position"; g.dataset.k6p = "⟲ "; g.dataset.k6h = "Head back to the transport position (0° / 0°)";
     g.onclick = () => { B.k6.pan = 0; B.k6.tilt = 0; g6KopfUi(); bv("kopf6", true); };
     kf.appendChild(g);
     kf.appendChild(el("div", "mut")).id = "v6-k-range";
     kf.appendChild(el("div", "mut")).id = "v6-k-st";
   }
-  g6KopfUi();
+  g6KopfLang(); g6KopfUi();
+}
+function g6KopfLang() {                          // also after a change of the language: applyI18n -> gRender -> g6Kopf
+  document.querySelectorAll("#v6-kopf [data-k6t]").forEach(e => { e.textContent = (e.dataset.k6p || "") + t(e.dataset.k6t); });
+  document.querySelectorAll("#v6-kopf [data-k6h]").forEach(e => { e.title = t(e.dataset.k6h); });
 }
 function g6KopfUi() {
   const K = B.k6, lim = {pan: K.half, tilt: K.tmax}, dis = !!B.solo6;

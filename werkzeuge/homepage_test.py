@@ -47,7 +47,8 @@ HOMES = []
 KEY = "Test-" + base64.b16encode(os.urandom(10)).decode().lower()          # erzeugte Ersatz-Werte, nie echte
 KEY2 = "Neu-" + base64.b16encode(os.urandom(10)).decode().lower()
 ADMIN_PW = "Admin-" + base64.b16encode(os.urandom(6)).decode().lower()
-TYPES = {"html": "text/html; charset=utf-8", "js": "text/javascript", "wasm": "application/wasm", "png": "image/png", "pck": "application/octet-stream",
+TYPES = {"css": "text/css", "svg": "image/svg+xml", "webp": "image/webp", "jpg": "image/jpeg", "ico": "image/x-icon", "txt": "text/plain; charset=utf-8",
+         "flac": "audio/flac", "otf": "font/otf", "html": "text/html; charset=utf-8", "js": "text/javascript", "wasm": "application/wasm", "png": "image/png", "pck": "application/octet-stream",
          "webmanifest": "application/manifest+json", "json": "application/json"}
 
 
@@ -71,6 +72,7 @@ class Webspace:
         self.key, self.files, self.log, self.quota, self.max_file = key, {}, [], 500 * 1024 * 1024, 100 * 1024 * 1024
         self.fail_once, self.csp, self.ctype, self.hide, self.redirect, self.nosniff, self.echo = set(), "", {}, set(), {}, False, False
         self.up_redirect = False
+        self.refuse, self.cors = (), False                                # Endungen, die der Webspace ablehnt (415); CORS-Kopfzeile
         ws = self
 
         class H(http.server.BaseHTTPRequestHandler):
@@ -122,6 +124,8 @@ class Webspace:
                     h = {"Content-Type": ws.ctype.get(p, TYPES.get(ext, "application/octet-stream"))}
                     if ws.csp and ext == "html":
                         h["Content-Security-Policy"] = ws.csp
+                    if ws.cors:
+                        h["Access-Control-Allow-Origin"] = "*"
                     if ws.nosniff:
                         h["X-Content-Type-Options"] = "nosniff"
                     self._send(200, ws.files[p], h)
@@ -145,6 +149,9 @@ class Webspace:
                     ws.fail_once.discard(p)
                     self._send(500, b"oops")
                     return
+                if p.rsplit(".", 1)[-1] in ws.refuse:
+                    self._send(415, b'{"error":"type not allowed"}')
+                    return
                 if n > ws.max_file:
                     self._send(413, b'{"error":"file too large"}')
                     return
@@ -167,6 +174,7 @@ class Webspace:
                 self._send(200, b'{"ok":true}')
 
         self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.srv.handle_error = lambda *a: None                         # der Leser hört früher auf (Prüfung, Browser): kein Fehler
         self.port = self.srv.server_address[1]
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
 
@@ -267,6 +275,80 @@ def main():
     return 1 if FEHLER else 0
 
 
+def spiele_teil(ns, api, W, HP, srv_dir, rel):
+    print("5c) Spiele (Spiele/): eigener Schalter, Paket nur mit der Prüfsumme, Kachel erst danach, nie ein Link zum Raspberry Pi", flush=True)
+    CFG, pk = ns["CFG"], ns["HP_SPIELE_PKG"]
+    quelle = os.path.join(REPO, pk["file"])
+    ziel = os.path.join(srv_dir, pk["file"])
+    os.makedirs(os.path.dirname(ziel), exist_ok=True)
+    ns["HP_SPIELE_BASE"] = "http://127.0.0.1:%d/" % rel.server_address[1]
+    roh = open(quelle, "rb").read()
+    ok(len(roh) == pk["size"] and hashlib.sha256(roh).hexdigest() == pk["sha256"], "games/MoveEye_Spiele_Web.zip passt zu HP_SPIELE_PKG")
+    with zipfile.ZipFile(io.BytesIO(roh)) as z:
+        soll = {"Spiele/" + n: z.read(n) for n in z.namelist()}
+
+    def kachel():
+        h = W.files["index.html"].decode("utf-8").split("</style>", 1)[1]
+        return '<a class="tile t-p" href="Spiele/">' in h, "demo/party" in h
+    with open(ziel, "wb") as f:
+        f.write(roh[:-9] + b"X" + roh[-8:])
+    CFG["hp_spiele_on"] = -1
+    ok(ns["hp_part_on"]("spiele") is True, "ab Werk an, weil die Startseite an ist")
+    code, j = api("admin", {"action": "publish"})
+    F = fmt(ns, j)
+    ok(code == 200 and not j.get("err") and F["note"].startswith("Spiele: Laden fehlgeschlagen") and not any(p.startswith("Spiele/") for p in W.files)
+       and kachel() == (False, False), f"verändertes Paket nie benutzt, keine Kachel: {F['note']}")
+    ok(ns["hp_auto_tick"]() is False and (ns["hp_state"]().get("fail") or {}).get("id") == ns["hp_content_id"](), "später von selbst nochmals (nicht sofort)")
+    with open(ziel, "wb") as f:
+        f.write(roh)
+    n0 = len(W.uploads())
+    W.refuse = ("flac",)                                             # der Webspace lehnt eine Dateiart ab
+    code, j = api("admin", {"action": "publish"})
+    F = fmt(ns, j)
+    ok(not j.get("err") and "abgelehnt – Spiele/adarkroom/audio/" in F["note"] and "415" in F["note"] and kachel() == (False, False),
+       f"abgelehnte Datei: Hinweis, keine Kachel, kein Abbruch: {F['note']}")
+    W.refuse = ()
+    code, j = api("admin", {"action": "publish"})
+    neu = [x[2] for x in W.uploads()[n0:]]
+    ok(not j.get("err") and {p: b for p, b in W.files.items() if p.startswith("Spiele/")} == soll and not j["last"].get("ren"),
+       f"Spiele/ = die {len(soll)} Dateien des Pakets, keine umbenannt: {F['err']} {j['last'].get('ren')}")
+    ok(neu[-1] == "index.html" and kachel() == (True, False) and set(neu) == set(soll) | {"index.html"}, "Startseite zuletzt, Kachel «Spielecke» → Spiele/")
+    ok(ns["hp_auto_tick"]() is False, "danach gleich: kein Lauf")
+    sp = [r["line"] for r in fmt(ns, j)["rows"] if r["line"].startswith("Spiele/")]
+    code, j = api("admin", {"action": "check"})
+    sp2 = [r["line"] for r in fmt(ns, j)["rows"] if r["line"].startswith("Spiele/")]
+    ok(len(sp) == 2 and len(sp2) == 2 and "… (%d)" % len(soll) in sp2[1] and fmt(ns, j)["sum"] == "alle Adressen in Ordnung", f"Prüfung: eine Zeile für alle Dateien {sp2}")
+    W.csp = "sandbox allow-scripts; default-src 'self' 'unsafe-inline'"
+    del W.files["Spiele/schach/schach.js"]
+    code, j = api("admin", {"action": "check"})
+    sp3 = [r for r in fmt(ns, j)["rows"] if r["line"].startswith("Spiele/")]
+    ok([r["line"].split(":")[0] for r in sp3 if r["probs"]] == ["Spiele/schach/schach.js"], f"Prüfung findet die fehlende Datei; Sandbox ist für die Spiele kein Fehler: {[r['line'] for r in sp3]}")
+    W.csp = ""
+    n0 = len(W.uploads())
+    api("admin", {"action": "publish"})
+    ok([x[2] for x in W.uploads()[n0:]] == ["Spiele/schach/schach.js"], "nur die fehlende Datei neu")
+    os.remove(ziel)
+    os.remove(os.path.join(ns["DATA_DIR"], "spiele_web.zip"))
+    nl = len(W.log)
+    code, j = api("admin", {"action": "publish"})
+    ok(not any(x[0] in ("DELETE", "POST") for x in W.log[nl:]) and kachel()[0] and "Laden fehlgeschlagen" in fmt(ns, j)["note"],
+       "Paket gerade nicht zu holen: die Spiele auf dem Webspace und die Kachel bleiben")
+    shutil.copy(quelle, ziel)
+    code, j = api("admin", {"action": "spiele_on", "on": False})
+    ok(code == 200 and CFG["hp_spiele_on"] == 0 and j.get("spiele_on") is False, "Schalter aus")
+    nl = len(W.log)
+    code, j = api("admin", {"action": "publish"})
+    rows = [r["line"] for r in fmt(ns, j)["rows"]]
+    ok([x[2] for x in W.log[nl:] if x[0] == "POST"] == ["index.html"] and not any(x[0] == "DELETE" for x in W.log[nl:]) and kachel() == (False, False)
+       and "Spiele (Spiele/): nicht hochgeladen (aus)" in rows, f"aus: Kachel weg, nichts gelöscht, Prüfung überspringt: {rows[-3:]}")
+    code, j = api("admin", {"action": "spiele_on", "on": True})
+    ok(CFG["hp_spiele_on"] == 1 and j.get("spiele_on") is True, "Schalter an")
+    api("admin", {"action": "publish"})
+    ok(kachel()[0], "wieder an: Kachel zurück")
+    CFG["hp_spiele_on"] = 0                                          # die folgenden Abschnitte wie bisher
+    api("admin", {"action": "publish"})
+
+
 def lauf(datei, tmp):
     print("0) sim_web_paket.py (Paket für Sim/)", flush=True)
     zp = fake_sim_zip(tmp)
@@ -294,6 +376,8 @@ def lauf(datei, tmp):
     ns["GAMESRV"]["port"] = 1
     ns["sim_manifest_refresh"] = lambda *a, **k: None                    # kein Netz: versions.json kommt im Test von Hand
     CFG.update(https_extra=False, lang="de", setup_done=True, update_url="")
+    ok(CFG["hp_spiele_on"] == -1 and ns["DEFAULTS"]["hp_spiele_on"] == -1, "ab Werk: Spiele (Spiele/) zusammen mit der Startseite")
+    CFG["hp_spiele_on"] = 0                                              # die Spiele kommen in Abschnitt 5c dran
     assert ns["web_pw_set"](ADMIN_PW)[0]
     okk, err = ns["users_action"]({"action": "add", "name": "Anna", "password": "anna-pass-1", "role": "family"})
     assert okk, err
@@ -414,8 +498,8 @@ def lauf(datei, tmp):
     tj = re.search(r"var T=(\{.*?\}),l=", ix, re.S)
     nt = len(ns["hp_tiles_tx"]())
     ok(tj and sorted(json.loads(tj.group(1))) == ["en", "fr", "it", "rm"] and all(len(v) == nt for v in json.loads(tj.group(1)).values())
-       and ix.count('class="tile t-') == 6 and '<a class="tile t-p" href="demo/party">' in ix and "🎲 Spielecke" in ix and 'href="Info/"' in ix and "ℹ️ Besucherseite" in ix,
-       "Startseite: 6 Kacheln (mit 🎲 Spielecke → demo/party und ℹ️ Besucherseite → Info/), je %d Texte in en / fr / it / rm (Deutsch im HTML)" % nt)
+       and ix.count('class="tile t-') == 5 and "t-p" not in ix.split("</style>")[1] and "demo/party" not in ix and 'href="Info/"' in ix and "ℹ️ Besucherseite" in ix,
+       "Startseite: 5 Kacheln (ohne 🎲 Spielecke, solange die Spiele nicht hochgeladen sind; ℹ️ Besucherseite → Info/), je %d Texte in en / fr / it / rm (Deutsch im HTML)" % nt)
     ok('href="Sim/?grossvater=1" data-t="gv.all"' in ix and "kapitel=" not in ix and "roboter=1" not in ix and "🤖" not in ix.split("<script>")[0],
        "Simulator für den Browser noch nicht veröffentlicht: nur «▶ Ganzes Spiel», keine Kapitel, keine Kachel «🤖 Roboter-Labor»")
     code, j = api("admin", {"action": "start_on", "on": False})
@@ -507,10 +591,10 @@ def lauf(datei, tmp):
     ok(want == [n for n, _v in ns["HP_GV_KAPITEL"]] and want[:3] == [1, 2, 3] and all('href="Sim/?grossvater=1&amp;kapitel=%d"' % n in ix for n in want)
        and "kapitel=%d" % (len(want) + 1) not in ix, f"Sim 3.95.0: Kapitel-Knöpfe {want} (Parameter «kapitel»)")
     ok(ns["hp_gv_kapitel"]("3.76.0") == [] and ns["hp_gv_kapitel"]("") == [], "Sim 3.76.0 (ohne «kapitel»): keine Kapitel-Knöpfe")
-    ok('<a class="tile t-r" href="Sim/?roboter=1">' in ix and ix.count('class="tile t-') == 7 and "🤖 Roboter-Labor" in ix
+    ok('<a class="tile t-r" href="Sim/?roboter=1">' in ix and ix.count('class="tile t-') == 6 and "🤖 Roboter-Labor" in ix
        and "Segment-Roboter mit Physik ausprobieren (am PC)" in ix and '"btn.rs": "Try out the segment robot with physics (on a PC)"' in ix
        and ix.index('href="Sim/"') < ix.index('href="Sim/?roboter=1"') < ix.index('href="Info/"'),
-       "Sim 3.95.0: Kachel «🤖 Roboter-Labor» → Sim/?roboter=1 (7 Kacheln, nach dem Simulator, 5 Sprachen)")
+       "Sim 3.95.0: Kachel «🤖 Roboter-Labor» → Sim/?roboter=1 (6 Kacheln, nach dem Simulator, 5 Sprachen)")
     rs = ns["HP_ROBOTER_SIM"]
     ok(not ns["hp_roboter"]("3.79.0") and ns["hp_roboter"](rs) and not ns["hp_roboter"]("") and "roboter=1" not in ns["hp_index_html"]([], ns["hp_roboter"]("3.79.0")),
        f"Kachel «Roboter-Labor» erst ab Sim {rs} (3.79.0 kennt ?roboter=1 nicht)")
@@ -642,6 +726,8 @@ def lauf(datei, tmp):
     for part in ("start", "funk", "sim", "info"):
         api("admin", {"action": part + "_on", "on": True})
     api("admin", {"action": "publish"})
+
+    spiele_teil(ns, api, W, HP, srv_dir, rel)
 
     print("6) Retry, Umleitung, falscher Schlüssel, Platz, zu gross", flush=True)
     W.files.pop("Funk/index.html")

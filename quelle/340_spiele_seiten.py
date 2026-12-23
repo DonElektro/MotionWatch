@@ -30,6 +30,9 @@ SPIELE_PAGE = SPIELE_PAGE.replace("/*GAMETILES*/", GAME_TILES_CSS, 1)
 GAMESRV = {"port": 0, "msg": ""}
 GAMESRV_API = {}                      # 639zzr: address beginning -> handler(h, method, path), the only non-file addresses of the games port
 GAMES_MOVED = {"chess": "schach"}     # 3.76.0: a game that got a new folder - old bookmarks (/g/chess/chess.html) go to the new game
+GAMES_GONE = ("racer",)                # 23.12.2026 (owner): taken out (its pictures come from a game of Sega) - never listed or served any more,
+#                                       an old address (bookmark) leads to the list of the games; games_clean() deletes the old folder
+_HEXTRIS_SEND = re.compile(rb"\$\.get\('https?://[^'\n]*'\s*\+\s*String\(score\)\);?")
 STREAMS = {"n": 0, "ip": {}, "lock": threading.Lock()}
 
 
@@ -39,6 +42,7 @@ def games_server_start():
     Only for devices in the own network."""
     import http.server, socketserver, mimetypes
     port = int(CFG["web_port"]) + 2                      # + 1 is the https page
+    games_clean()
 
     class H(http.server.BaseHTTPRequestHandler):
         server_version = "MotionWatchGames"
@@ -54,6 +58,10 @@ def games_server_start():
                 if path.startswith(pre_):
                     return fn_(self, "GET", path)
             m = re.fullmatch(r"/g/([A-Za-z0-9_\-]{1,40})/?(.*)", path)
+            if m and m.group(1) in GAMES_GONE:
+                h0_ = (self.headers.get("Host") or "").rsplit(":", 1)[0]
+                self.send_response(302); self.send_header("Location", f"http://{h0_}:{CFG['web_port']}/spiele" if h0_ else "/")
+                self.send_header("Cache-Control", "no-store"); self.send_header("Content-Length", "0"); self.end_headers(); return
             p_ = games_file(m.group(1), m.group(2)) if m else None
             if not p_ and m and m.group(1) in GAMES_MOVED and games_file(GAMES_MOVED[m.group(1)], ""):   # the old folder is gone, the new game is there
                 self.send_response(301); self.send_header("Location", "/g/" + GAMES_MOVED[m.group(1)] + "/"); self.end_headers(); return
@@ -276,9 +284,32 @@ def games_list(extra=True):                 # extra: 639zzg adds «Flight of the
     try:
         with open(os.path.join(games_dir(), "games.json")) as f:
             d = json.load(f)
-        return [g_ for g_ in d.get("games", []) if isinstance(g_, dict) and os.path.isfile(os.path.join(games_dir(), g_.get("dir", "-"), g_.get("start", "index.html")))]
+        return [g_ for g_ in d.get("games", []) if isinstance(g_, dict) and g_.get("dir") not in GAMES_GONE and os.path.isfile(os.path.join(games_dir(), g_.get("dir", "-"), g_.get("start", "index.html")))]
     except (OSError, ValueError):
         return []
+
+
+def games_clean():
+    """23.12.2026 (owner): an already installed collection (up to GS-1.26) without a new download - the folders of GAMES_GONE away and
+    Hextris no longer tells a foreign server the score. Safe to run again; the number of the collection stays (the update is still offered)."""
+    try:
+        d0 = games_dir()
+        for x in GAMES_GONE:
+            if os.path.isdir(os.path.join(d0, x)):
+                shutil.rmtree(os.path.join(d0, x), ignore_errors=True)
+                log_event("sys", f"Game collection: «{x}» removed")
+        p = os.path.join(d0, "hextris", "js", "main.js")
+        if os.path.isfile(p):
+            with open(p, "rb") as f:
+                b = f.read()
+            n = _HEXTRIS_SEND.sub(b"", b)
+            if n != b:
+                with open(p + ".neu", "wb") as f:
+                    f.write(n)
+                os.replace(p + ".neu", p)
+                log_event("sys", "Game collection: Hextris keeps the score on the device")
+    except OSError as e:
+        log_event("sys", "Game collection: clean-up " + e.__class__.__name__)
 
 
 def games_installed_version():
