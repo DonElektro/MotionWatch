@@ -301,7 +301,8 @@ class GLB:
 
 
 # ---------------------------------------------------------------------------------------------------- one body
-def build_body(data, key, b, base, rig, wts, masks, qr):
+def build_body(data, key, b, base, rig, wts, masks, qr, kopf=None):
+    """kopf: Funktion(ctx) -> Teile (koepfe_paket.py: eigener Kopf mit gleichem Skelett); None = der ganze Körper wie immer"""
     V0, VT, faces = base
     V = morph(data, V0, b) * SCALE
     groups = {}
@@ -746,6 +747,8 @@ def build_body(data, key, b, base, rig, wts, masks, qr):
         P = V[vi]
         out["Wimpern"] = {"P": P, "N": normals(P, tris), "UV": np.array([VT[t] if t >= 0 else [0, 0] for _, t in corners]),
                           "C": np.full((len(vi), 3), 0.35), "J": top[vi], "W": tw[vi], "T": tris, "mat": "Hair"}
+    if kopf is not None:
+        out = kopf(dict(locals()))
     # ---- skeleton nodes (rest = Quaternius pose with these bone lengths) and inverse bind matrices (A pose of the body)
     glb = GLB()
     nodes = glb.j["nodes"]
@@ -796,7 +799,7 @@ def build_body(data, key, b, base, rig, wts, masks, qr):
         Wq[np.arange(len(Wq)), np.argmax(Wq, axis=1)] += diff
         Jq = np.array(d["J"], np.int64)
         Jq[Wq == 0] = 0
-        cols = np.clip(np.hstack([np.array(d["C"]), np.ones((len(P), 1))]) * 255, 0, 255).astype(np.uint8)
+        cols = np.clip(np.hstack([np.array(d["C"]), np.ones((len(P), 1))])[:, :4] * 255, 0, 255).astype(np.uint8)
         nn = np.array(d["N"], np.float32)
         nn /= np.maximum(1e-6, np.linalg.norm(nn, axis=1))[:, None]
         T = np.array(d["T"], np.uint16 if len(P) < 65535 else np.uint32).reshape(-1)
@@ -807,7 +810,18 @@ def build_body(data, key, b, base, rig, wts, masks, qr):
                  "JOINTS_0": glb.acc(Jq.astype(np.uint8), 5121, "VEC4", target=34962),
                  "WEIGHTS_0": glb.acc(Wq.astype(np.uint8), 5121, "VEC4", normalized=True, target=34962)}
         ia = glb.acc(T, 5123 if T.dtype == np.uint16 else 5125, "SCALAR", target=34963)
-        glb.j["meshes"].append({"name": pn, "primitives": [{"attributes": attrs, "indices": ia, "material": glb.mat(d["mat"])}]})
+        if d.get("TG") is not None:                         # Richtung der Haare (nur koepfe_paket.py)
+            attrs["TANGENT"] = glb.acc(np.array(d["TG"], np.float32), 5126, "VEC4", target=34962)
+        if d.get("UV2") is not None:
+            attrs["TEXCOORD_1"] = glb.acc(np.array(d["UV2"], np.float32), 5126, "VEC2", target=34962)
+        prim = {"attributes": attrs, "indices": ia, "material": glb.mat(d["mat"])}
+        me = {"name": pn, "primitives": [prim]}
+        if d.get("formen"):                                # Mimik (nur koepfe_paket.py): Blend Shapes
+            prim["targets"] = [{"POSITION": glb.acc(np.array(f, np.float32), 5126, "VEC3", minmax=True),
+                                "NORMAL": glb.acc(np.array(n, np.float32), 5126, "VEC3")} for f, n in d["formen"].values()]
+            me["weights"] = [0.0] * len(d["formen"])
+            me["extras"] = {"targetNames": list(d["formen"])}
+        glb.j["meshes"].append(me)
         nodes.append({"name": pn, "mesh": len(glb.j["meshes"]) - 1, "skin": 0})
         nodes[0]["children"].append(len(nodes) - 1)
         nverts += len(P)

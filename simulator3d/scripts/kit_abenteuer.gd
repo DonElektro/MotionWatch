@@ -960,8 +960,14 @@ func _ueber_da(u: Array) -> bool:
 
 
 const STECKEN_S := 90.0               # s without progress in one step: «Zum nächsten Abschnitt springen» in the pause menu
+const STECKEN_MAX := 180.0            # nobody waits longer for the way out
 var abschnitt_angebot := false
 var test_frei := false                # tests (kit_weg_test.gd): no steps, only walking
+
+
+func stecken_s() -> float:
+	"""«Hängst du fest?» nach so vielen Sekunden ohne Fortschritt: STECKEN_S, für lange Schritte ihr Feld «fest_s» (höchstens STECKEN_MAX)"""
+	return clampf(float(schritt.get("fest_s", STECKEN_S)), STECKEN_S, STECKEN_MAX)
 
 
 func _schritt_tick() -> void:
@@ -986,7 +992,7 @@ func _schritt_tick() -> void:
 			_ueber_ziel()
 	elif schritt.has("naechstes"):
 		_ziel_p = _ziel_ersatz()                           # the nearest log / mark still open
-	if not abschnitt_angebot and uhr - float(schritt.get("_t0", uhr)) > STECKEN_S:
+	if not abschnitt_angebot and uhr - float(schritt.get("_t0", uhr)) > stecken_s():
 		abschnitt_angebot = true
 		_marker_t = 3.0
 		sag(tx("Hängst du fest? Der leuchtende Punkt zeigt den Weg – oder im Pausenmenü: «Zum nächsten Abschnitt springen»."), "blinki")
@@ -1669,6 +1675,9 @@ func sag(text: String, wer: String, d := 0.0) -> void:
 	_sub_bis = uhr + (d if d > 0.0 else clampf(1.4 + text.length() * 0.055, 2.2, 7.0))
 	if figur != null and figur.ok() and wer == "figur":
 		figur.a.sprechen(minf(3.0, text.length() * 0.06))
+	var wp = personen.get("gv" if wer == "grossvater" else wer, null)          # Lia, Toni, Grossvater im Bild: der Mund bewegt sich
+	if wp != null and is_instance_valid(wp):
+		wp.sprechen(minf(3.0, text.length() * 0.06))
 	var sek := _stimme(text, wer)
 	if sek > 0.0:
 		_sub_bis = maxf(_sub_bis, uhr + sek + 0.4)               # the subtitle stays while the voice speaks
@@ -1845,6 +1854,9 @@ func _person(id: String, e: Dictionary) -> void:
 	for k in (STORY_LOOK.get(id, {}) as Dictionary):        # who the figure is (MakeHuman would choose by chance otherwise)
 		if not lk.has(k):
 			lk[k] = STORY_LOOK[id][k]
+	var fg: Dictionary = preload("res://scripts/kit_aussehen.gd").person(main, id)   # das neue Aussehen (figur_kopf.gd)
+	if not fg.is_empty():
+		lk["figur"] = fg
 	if not lk.has("haar"):                                 # the hair style of the MakeHuman figure (it has no plait: long)
 		lk["haar"] = {"zopf": "lang", "lang": "lang", "kurz": "kurz"}.get(str(lk.get("kopf", "")), "")
 		if str(lk["haar"]) == "":

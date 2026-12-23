@@ -4,6 +4,7 @@ extends SceneTree
 ## Je Kapitel 1–7: ein Bellen = genau EIN Ton, gleich laut wie bisher eingestellt, höchstens 0,5 m von Maggie; dasselbe im
 ## Schritt «bark» einer Abfolge und wenn der Aufrufer Weltkoordinaten gibt (Kapitel 6). Beim «Frei erkunden» (eigener Weg,
 ## erkunden_hund.gd): ein Bellen = ein Kommando «Bellen» = genau ein Ton an der Schnauze.
+## Ebenso das Knurren (Sim 3.128.0): ein Ton, gleich laut wie bisher eingestellt, von Maggie selbst.
 ## Ende: «Bellen-Test OK» oder «SCRIPT ERROR: Bellen-Test: …».
 
 const KA = preload("res://scripts/kit_abenteuer.gd")
@@ -37,9 +38,9 @@ func _bis(cond: Callable, secs: float) -> bool:
 	return cond.call()
 
 
-func _neu(h) -> Array:
-	"""the barks waiting to be played: [world point, volume, level at 1 m]"""
-	return h._pending.filter(func(e): return str(e[2]) == "bark").map(func(e): return [h.W(e[1]), float(e[4]), float(e[5])])
+func _neu(h, art := "bark") -> Array:
+	"""the barks (growls) waiting to be played: [world point, volume, level at 1 m]"""
+	return h._pending.filter(func(e): return str(e[2]) == art).map(func(e): return [h.W(e[1]), float(e[4]), float(e[5])])
 
 
 func _da(n: int) -> bool:
@@ -67,6 +68,13 @@ func _kapitel(n: int) -> void:
 	h._q_tick({"a": h.hund, "q": [{"t": "bark", "n": 1}], "t": 0.0}, 0.01)
 	var S := _neu(h)
 	pruef(S.size() == 1 and (S[0][0] as Vector3).distance_to(h.hund.global_position) < NAH, "Kapitel %d: Schritt «bark»: ein Ton bei Maggie" % n)
+	for fall in [["ppos", h.ppos(h.hund)], ["Weltkoordinaten", h.welt()]]:
+		h._pending.clear()
+		h.knurren(fall[1])
+		var G := _neu(h, "growl")
+		var dg: float = (G[0][0] as Vector3).distance_to(h.hund.global_position) if G.size() == 1 else -1.0
+		pruef(G.size() == 1 and dg < NAH, "Kapitel %d, %s: Knurren ein Ton, %.2f m von Maggie" % [n, fall[0], dg])
+		pruef(G.size() == 1 and G[0][1] == -4.0 and G[0][2] == -22.0, "Kapitel %d, %s: Knurren so laut wie bisher eingestellt" % [n, fall[0]])
 	h._pending.clear()
 	m.control({"action": "kit", "do": "stop"})
 	await _bis(func(): return not k.running, 5.0)
