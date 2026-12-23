@@ -193,6 +193,7 @@ _HX_MZ = {
     "Phone radio": ("Handy-Funk", "Radio du téléphone", "Radio del telefono", "Radio dal telefonin"),
     "Simulator in the browser": ("Simulator im Browser", "Simulateur dans le navigateur", "Simulatore nel browser", "Simulatur en il navigatur"),
     "Visitor page": ("Besucherseite", "Page visiteurs", "Pagina visitatori", "Pagina da visitaders"),
+    "Games on the homepage": ("Spiele auf der Homepage", "Jeux sur la page d’accueil", "Giochi sulla homepage", "Gieus sin la pagina d’entrada"),
     "Own pictures on the web space": ("Eigene Bilder auf dem Webspace", "Propres images sur l’hébergement", "Proprie immagini nello spazio web",
                                       "Agens maletgs sin il spazi web"),
     "Host: delete own older MoveEye files": ("Host: eigene ältere MoveEye-Dateien löschen", "Hôte : supprimer ses anciens fichiers MoveEye",
@@ -338,7 +339,8 @@ def _mz_info_v1(v):                                        # 19.12.2026 (owner):
 
 
 # what a card shows for a setting whose stored value is not the shown one (key -> fn() -> value); else CFG[key]
-MZ_VALUE = {"info_standard": lambda: str(CFG.get("info_standard") or 2) == "1"}   # 1 = switch on, 2 = off (639zzzzea)
+MZ_VALUE = {"info_standard": lambda: str(CFG.get("info_standard") or 2) == "1",
+            "hp_spiele_on": lambda: hp_part_on("spiele") if "hp_part_on" in globals() else False}   # 1 = switch on, 2 = off (639zzzzea)
 
 
 def mz_value(key):
@@ -400,6 +402,7 @@ MZ_ITEMS = [dict(zip(("key", "card", "kind", "label", "extra", "simple", "set", 
     ("hp_funk_on", "homepage", "bool", "Phone radio", None, False, _mz_hp("funk_on"), ""),
     ("hp_sim_on", "homepage", "bool", "Simulator in the browser", None, False, _mz_hp("sim_on"), ""),
     ("hp_info_on", "homepage", "bool", "Visitor page", None, False, _mz_hp("info_on"), ""),
+    ("hp_spiele_on", "homepage", "bool", "Games on the homepage", None, False, _mz_hp("spiele_on"), ""),   # 22.12.2026: Spiele/ (by default with the start page)
     ("hp_info_own", "homepage", "bool", "Own pictures on the web space", None, False, _mz_hp("info_own"), ""),
     ("info_standard", "homepage", "bool", "Visitor page: use version 1", None, False, _mz_info_v1, ""),   # 19.12.2026: /info/ and homepage
     ("hs_old_del", "homepage", "bool", "Host: delete own older MoveEye files", None, False, _mz_hs, ""),

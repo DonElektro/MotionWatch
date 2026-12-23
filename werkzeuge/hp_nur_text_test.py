@@ -69,7 +69,7 @@ def main():
         web = os.path.join(tmp, "web")
         for unter in ("", "startbilder/vorschau"):
             os.makedirs(os.path.join(web, unter), exist_ok=True)
-        seiten = {"6": ns["hp_index_html"]([1, 2, 3, 4], True, False), "5": ns["hp_index_html"]([], False, False)}
+        seiten = {"6": ns["hp_index_html"]([1, 2, 3, 4], True, False, True), "5": ns["hp_index_html"]([], False, False, True)}
         for k, h in seiten.items():
             ok('class="vsw" role="group" aria-labelledby="vsw-l" hidden>' in h and ' v-t">' in h and 'svg class="sym"' in h,
                "Seite %s: Schalter hidden, ab Werk v-t, Symbole noch im Code" % k)

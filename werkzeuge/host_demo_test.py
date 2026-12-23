@@ -1060,15 +1060,15 @@ def browser_check(base, bilder):
 
 
 def spielecke_check(base, px, data, bilder):
-    """22.12.2026 (Besitzer): the tile «🎲 Spielecke» of the homepage -> the game corner of the MoveEye on the host: without the
-    collection a hint and the button to load it, with it the tiles; a game opens, two phones play through the host, × and back"""
-    print("E. Kachel «🎲 Spielecke» (390 px)")
+    """22.12.2026 (Besitzer): the tile «🎲 Spielecke» of the homepage leads to its own page Spiele/ since 5.24.0 (never to the demo or the
+    Pi: homepage_test, spiele_web_test); the game corner of the MoveEye on the host (/demo/party): without the collection a hint and the button to load it, with it the tiles; a game opens, two phones play through the host, × and back"""
+    print("E. Spielecke der Demo /demo/party (390 px)")
     from playwright.sync_api import sync_playwright
     src = open(os.path.join(ROOT, "quelle", "639zzzh_homepage.py"), encoding="utf-8").read()
     m = re.search(r'\("([^"]+)", "p", \("([^"]+)"', src)
-    if not ok(bool(m), "Kachel «p» in HP_LINKS"):
+    if not ok(bool(m) and m.group(1) == "Spiele/", "Kachel «p» in HP_LINKS führt auf Spiele/ (nie auf die Demo)"):
         return
-    px.home = ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><a id="k" href="%s">%s</a>' % m.groups()).encode()
+    px.home = ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><a id="k" href="demo/party">%s</a>' % m.group(2)).encode()
     home = base[:-len("demo")]
     gd = os.path.join(data, "games"); shutil.rmtree(gd, ignore_errors=True)
     with sync_playwright() as p:

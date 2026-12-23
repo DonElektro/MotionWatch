@@ -90,6 +90,7 @@ OVERLAYS = {
     ".lv-vbox": "✕ (Simulator-Bild gross, 530)", ".modal": "✕ (Aufnahmen 540)", ".mwt-ov": "Schliessen (Assistent 312)",
     ".pl-lb": "✕ (Packlisten-Bild 639zzw)", ".pl-ov": "‹ / ✕ (Packlisten 639zzw)", ".prt-wiz": "‹ Zurück / Abbrechen / OK (530)",
     ".sheet": "✕ Schliessen (Morse-Funk 639zzzf)", ".tz-lb": "✕ (Rucksack-Vorschau 639zzc, Ansicht 639zzzzv)",
+    ".blt-own": "✕ (Blatt-Scanner 639zzzzzzzzzzzzzq ohne MWFX)", ".blt-lvl": "✕ der Hülle MWFX (Blatt-Scanner 639zzzzzzzzzzzzzq im Fenster von «Mehr»)",
     ".zoom": "‹ Zurück / ✕ (Almanach-Bild 630)", "#mf-text": "✕ (letzte Antwort des Claude-Gesichts 639zzzzk_claude_zz_gesicht)",
     ".dm-sh": "‹ Zurück / ✕, Esc, daneben antippen (Dateimanager 639zzzzzzzt)", ".wu-solo": "× oben rechts (#wu-solo-x), Esc (Bauen › Unterlagen, nur wenn die Hülle ablehnt, 639we 5.1.0)", "#tz-drop": OVERLAY_OHNE["#tz-drop"], ".tz-drop": OVERLAY_OHNE["#tz-drop"],
     "#pnr-own": "× oben rechts, daneben antippen (Panorama-Fenster, nur wenn MWFX.panel nicht geht, 639zzzzzzzzzzzzzf)",

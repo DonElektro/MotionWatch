@@ -824,6 +824,8 @@ class WebStream:
         def party_game_file(key, game, fn=""):
             if not _pkey(key):
                 return Response("closed", 404)
+            if game in GAMES_GONE:
+                return redirect("/p/" + key + "/")
             u_ = games_url(game, fn, request.host) if lan_guest_ip(request.remote_addr, request.headers.get("X-Forwarded-For", "")) else ""
             if u_:
                 return redirect(u_)
@@ -1138,6 +1140,8 @@ class WebStream:
         def spiele_file(game, fn=""):
             if not _lan_ok():
                 return Response(_lan_no, 403, mimetype="text/html")
+            if game in GAMES_GONE:                       # 23.12.2026: a game that was taken out: back to the list
+                return redirect("/spiele")
             u_ = games_url(game, fn, request.host)
             if u_:
                 return redirect(u_)                      # 2.95.35: games come from their own port
@@ -1150,6 +1154,8 @@ class WebStream:
         @app.route("/games/<game>/")
         @app.route("/games/<game>/<path:fn>")
         def games_file_auth(game, fn=""):
+            if game in GAMES_GONE:
+                return redirect("/party")
             u_ = games_url(game, fn, request.host) if lan_guest_ip(request.remote_addr, request.headers.get("X-Forwarded-For", "")) else ""
             if u_:
                 return redirect(u_)
