@@ -918,7 +918,7 @@ def topo_im_browser(pg, base, name, bilder, mob, echt, ansicht=None, ausschnitt=
     f0 = pg.evaluate("() => KQ.file()")
     ok(f0 == "style_topo_dark.json", f"{name}: Vorgabe Topo, dunkel wie die Seite ({f0})")
     pg.locator("#kbm-b").click()
-    ok(pg.locator("#kbm-maps button").all_inner_texts()[:2] == ["Standard", "Topo"] and pg.locator("#kbm-maps [aria-pressed=true]").inner_text() == "Topo", f"{name}: Ebenen-Knopf mit «Standard» und «Topo», Topo an")
+    ok(pg.locator("#kbm-maps button").all_inner_texts()[:3] == ["Standard", "Topo", "Höhe"] and pg.locator("#kbm-maps [aria-pressed=true]").inner_text() == "Topo", f"{name}: Ebenen-Knopf mit «Standard», «Topo» und «Höhe», Topo an")
     pg.evaluate("() => KBM.close()")
     at = pg.inner_text("#kq-at")
     ok("OpenStreetMap-Mitwirkende" in at and "swisstopo" in at, f"{name}: Quellenangabe Topo «{at}»")

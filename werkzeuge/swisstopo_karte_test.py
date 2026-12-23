@@ -328,7 +328,7 @@ def teil_b(datei, kq_rel, kq_pins, sw_aus, sw_pins, bilder, echt=False):
                    f"{name}: /karte zeigt die swisstopo-Karte")
                 ok(kach and all(s in (200, 204) for s in kach), f"{name}: {len(kach)} swisstopo-Kacheln ({sorted(set(kach))})")
                 pg.locator("#kbm-b").tap(); sw = pg.locator("#kbm-maps button").all_inner_texts()
-                ok(sw == ["Standard", "Topo", "swisstopo"], f"{name}: Kacheln im Ebenen-Knopf {sw}")
+                ok(sw == ["Standard", "Topo", "Höhe", "swisstopo"], f"{name}: Kacheln im Ebenen-Knopf {sw}")
                 ok(pg.locator("#kbm-maps [aria-pressed=true]").inner_text() == "swisstopo", f"{name}: «swisstopo» gewählt")
                 at = pg.inner_text("#kq-at")
                 ok("© swisstopo" in at and pg.locator("#kq-at").is_visible(), f"{name}: Quellenangabe «{at}»")

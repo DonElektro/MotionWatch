@@ -361,7 +361,7 @@ def teil_b(datei, web, bilder):
                 pg.goto(base + lage)
                 pg.wait_for_function(bereit, timeout=90000)
                 pg.wait_for_function("() => KQMAP.getPitch() > 40 && KQMAP.getTerrain() && KQMAP.getTerrain().source === 'relief'", timeout=90000)
-                ok(pg.evaluate("() => { KBM.open(); const n = [...document.querySelectorAll('#kbm button')].map(b => b.textContent).join(); KBM.close(); return n; }") == "Standard,Topo,2D,3D" and pg.evaluate(gewaehlt) == "3D", f"{name}: mit Topo-Karte Kacheln und «2D | 3D» im Ebenen-Knopf, 3D an")
+                ok(pg.evaluate("() => { KBM.open(); const n = [...document.querySelectorAll('#kbm button')].map(b => b.textContent).join(); KBM.close(); return n; }") == "Standard,Topo,Höhe,2D,3D" and pg.evaluate(gewaehlt) == "3D", f"{name}: mit Topo-Karte Kacheln und «2D | 3D» im Ebenen-Knopf, 3D an")
                 ok(pg.evaluate("() => K3.from()") == "relief" and not pg.evaluate("() => !!KQMAP.getLayer('kq-hill')"), f"{name}: mit Topo-Relief: 3D gemerkt, Gelände aus «relief» (kein zweites Relief)")
                 pg.wait_for_timeout(2500)
                 if bilder:
