@@ -439,7 +439,15 @@ def teil_b(datei, tmp, bilder):
             def weg():
                 pg.evaluate("() => { const g = document.getElementById('gd-card'); if (g) g.style.display = 'none'; ['g2-ov', 'g2-spot', 'g2-bub'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); }")
             weg()
-            pg.evaluate("() => { const c = document.getElementById('wf-card'); if (c) { c.classList.remove('l-hide'); c.hidden = false; c.style.display = ''; c.open = true; c.dispatchEvent(new Event('toggle')); } }")
+            # the page opens ?open=wifi by itself, but waits only about 4.5 s for its rows: on a busy computer they come later, the card then
+            # stays in the hidden old list (#settings.ms-hidebox). So open it once more the way the page does, as soon as the rows are there
+            pg.wait_for_function("""() => { const s = document.getElementById('hsp-st'), c = document.getElementById('wf-card');
+                const da = !!(s && c && c.open && s.getClientRects().length && getComputedStyle(s).visibility === 'visible');
+                if (da) return (window.__auf = (window.__auf || 0) + 1) >= 3;
+                window.__auf = 0;
+                if (window.MWBAU && MWBAU.wartet('ms')) return false;
+                if (c && getComputedStyle(c).visibility === 'visible') { if (!c.open) c.open = true; } else if (!window.__zu || Date.now() - window.__zu > 3000) { window.__zu = Date.now(); tabOpen('wifi'); }
+                return false; }""", timeout=60000, polling=500)
             pg.wait_for_selector("#hsp-st", timeout=30000)
             pg.wait_for_function("() => ((document.getElementById('hsp-st') || {}).textContent || '').includes('wartet')", timeout=30000)
             txt = pg.locator("#hsp-st").inner_text()
