@@ -51,6 +51,9 @@ def bild(n=1024):
     return Image.fromarray((im * 255).astype(np.uint8), "RGBA")
 
 
+ARTEN = ["kurz", "kurz2", "lang", "dutt", "zopf", "kranz"]
+
+
 class Flaeche:
     """Kopfhaut / Hals / Jacke: nächster Punkt, Normale, Abstand"""
 
@@ -209,19 +212,75 @@ def straehnen(K, art):
             if lage == 2:
                 w = rng.choice(m, m // 3, replace=False)
                 paket(P[w] + N[w] * .0025 + sd[w] * .004, N[w], br[w] * 1.3, np.full(len(w), 3), np.ones((len(w), 16)), rng)
+    elif art in ("dutt", "zopf"):
+        Q = np.array([0, E[1] + (.074 if art == "dutt" else .052), K.P[np.abs(K.P[:, 1] - E[1] - .06) < .01, 2].min() - .004])
+        for lage, (abst, dick) in enumerate(((.0066, 0.), (.0072, .0022), (.0092, .0045))):
+            p, n, rng = wurzeln(K, abst * k, 61 + lage, lambda p, n: K.ansatz(p) > .001 + .004 * lage)
+            m = len(p)
+            wk = rng.normal(0, .06, (m, 3))
+            hm = (.0022 + dick + .003 * ss(E[1] + .05, oben, p[:, 1])) * rng.uniform(.8, 1.2, m)
+
+            def feld(q, nq, s):
+                d = Q - q
+                v = norm(d) + wk + np.array([0, .55, 0]) * ss(.16, .10, np.linalg.norm(d, axis=1))[:, None] * (q[:, 1] < Q[1])[:, None]
+                return v
+            L = np.linalg.norm(Q - p, axis=1) * 1.75
+            P, N = fuehren(F, p, n, feld, lambda s: hm * ss(-.02, .15, np.full(m, s)) + .0010, L, 30)
+            ds = np.linalg.norm(P - Q, axis=2)
+            i0 = np.where((ds < .021).any(1), (ds < .021).argmax(1), ds.argmin(1))
+            weg = np.concatenate([np.zeros((m, 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), 1)], 1)
+            P, N = neu_teilen(P, N, np.clip(weg[np.arange(m), i0] / weg[:, -1], .08, 1), 9)
+            rand = K.ansatz(p) < .010
+            paket(P, N, np.where(rand, .0062, .0100) * rng.uniform(.8, 1.2, m), np.where(rand, 2, rng.integers(0, 3, m)), np.repeat(np.full((m, 1), (.52, .76, .95)[lage]), 10, 1), rng)
+        rng = np.random.default_rng(5)
+        if art == "dutt":                                        # gewickelter Knoten
+            C = Q + np.array([0, .006, -.016])
+            ax = norm(np.array([0, .45, -1.]))
+            u = norm(np.cross(ax, [1., 0, 0]))
+            w = np.cross(ax, u)
+            for r_, m, t_ in ((.029, 60, .60), (.0325, 110, .85), (.0345, 90, 1.)):
+                a0 = rng.uniform(0, 2 * np.pi, m)
+                b0 = rng.uniform(-1.05, 1.35, m)
+                t = np.linspace(0, 1, 11)
+                a = a0[:, None] + t[None] * rng.uniform(1.2, 2.2, m)[:, None]
+                b = b0[:, None] + t[None] * rng.uniform(-.35, .5, m)[:, None]
+                nn = (np.cos(b) * np.cos(a))[..., None] * u + (np.cos(b) * np.sin(a))[..., None] * w + np.sin(b)[..., None] * ax
+                rr = r_ * (1 + .08 * np.sin(3 * a + 2 * b + 1))
+                P = C + nn * [1.12, 1.0, .86] * rr[..., None]
+                paket(P, norm(nn), rng.uniform(.008, .012, m), rng.integers(0, 3, m), np.full((m, 11), t_), rng)
+        else:                                                    # Pferdeschwanz, mit Haarband
+            C = Q + np.array([0, .000, -.012])
+            t = np.linspace(0, 1, 15)
+            mitte = C + np.stack([t * 0, .012 * np.sin(np.clip(t * 5, 0, np.pi)) - .235 * t ** 1.15, -.030 * np.sin(np.clip(t * 2.2, 0, 1.57)) - .012 * np.sin(t * 3.)], 1)
+            for r_, m, t_ in ((.5, 60, .55), (.8, 100, .8), (1., 120, 1.)):
+                a = rng.uniform(0, 2 * np.pi, m)
+                d = np.stack([np.cos(a), np.zeros(m), np.sin(a)], 1)
+                rad = .0105 + .0135 * ss(0, .35, t) - .010 * ss(.55, 1., t)
+                P = mitte[None] + d[:, None] * (rad[None] * r_ * rng.uniform(.85, 1.1, m)[:, None])[..., None]
+                P += np.array([1., 0, .4]) * (np.sin(t * 9 + a[:, None] * .7) * .004 * t)[..., None]
+                P[:, :, 1] += (rng.uniform(-.02, .02, m)[:, None] * t ** 3)
+                paket(P, np.repeat(d[:, None], 15, 1), rng.uniform(.008, .012, m), rng.integers(0, 3, m), np.full((m, 15), t_), rng)
+            band = [C + np.array([math.cos(x) * .0125, .004, math.sin(x) * .0125]) for x in np.linspace(0, 2 * np.pi, 13)]
+            K.haarband = np.array(band)
     else:
         ps = .034 * k
+        wild = art == "kurz2"
         for lage, (abst, dick) in enumerate(((.0050, 0.), (.0052, .0025), (.0066, .0055))):
-            p, n, rng = wurzeln(K, abst * k, 41 + lage, lambda p, n: K.ansatz(p) > .0005 + .003 * lage)
+            p, n, rng = wurzeln(K, abst * k, 41 + lage, (lambda p, n: K.ansatz(p) > .0005 + .003 * lage) if art != "kranz" else (lambda p, n: (K.ansatz(p) > .001 + .003 * lage) & (p[:, 1] < E[1] + .046 - .012 * lage) & (p[:, 2] < .098)))
             m = len(p)
             top = ss(E[1] + .050 * k, E[1] + .078 * k, p[:, 1]) * ss(.25, .55, n[:, 1] + .25 * ss(.09, .12, p[:, 2]))
             vorn = ss(.085, .135, p[:, 2]) * top
             an = K.ansatz(p)
             si = np.where(p[:, 0] < ps, -1., .55)
             wir = np.sin(p[:, 0] * 90 + 2) * .16 + np.sin(p[:, 2] * 110) * .16 + rng.normal(0, .16, m)
-            Lk = (.011 + .012 * ss(.004, .05, an)) * k
+            if wild:
+                wir = wir * 2.3
+            Lk = (.011 + .012 * ss(.004, .05, an)) * k * (1.55 if wild else .0 + 1.15 if art == "kranz" else 1)
+            if art == "kranz":
+                top = top * 0
+                vorn = vorn * 0
             L = (Lk * (1 - top) + top * (.046 + .012 * vorn) * k) * rng.uniform(.8, 1.2, m)
-            hm = (.0014 + .0035 * ss(.0, .045, an) + top * (.0065 + .0055 * vorn) + dick * (.35 + .65 * top)) * rng.uniform(.7, 1.25, m) * k
+            hm = (.0014 + .0035 * ss(.0, .045, an) + top * (.0065 + .0055 * vorn) * (1.5 if wild else 1) + dick * (.35 + .65 * top) * (1.35 if wild else 1)) * rng.uniform(.7, 1.25, m) * k
 
             def feld(q, nq, s):
                 fr = ss(.02, .10, q[:, 2])
@@ -244,23 +303,16 @@ def straehnen(K, art):
     return out
 
 
-def netz(K, pakete, hut):
-    Ps, Ns, UV, TG, C, T, J, W, o = [], [], [], [], [], [], [], [], 0
+def netz(K, pakete):
+    Ps, Ns, UV, TG, C, T, J, W, U2, o = [], [], [], [], [], [], [], [], [], 0
     F = Flaeche(K)
     neck = K.c["bones"]["neck_01"]["head"][1]
     for st in pakete:
         P, N, ao = st["P"].copy(), st["N"], st["ao"].copy()
         n, m = P.shape[:2]
         br, sp, zu = st["br"], st["sp"], st["zuf"]
-        if hut is not None:
-            hh = hut.hoehe(P.reshape(-1, 3)).reshape(n, m)
-            nn, ab, _ = F(P.reshape(-1, 3))
-            frei = .0022 + np.clip(-hh.reshape(-1) - .002, 0, 1) * .30
-            P = (P.reshape(-1, 3) - nn * np.clip(ab - frei, 0, None)[:, None]).reshape(n, m, 3)
-            ao *= .45 + .55 * ss(-.002, -.032, hh)
-            b = hh.min(1) < hut.tief
-            P, N, ao, br, sp, zu = P[b], N[b], ao[b], br[b], sp[b], zu[b]
-            n = len(P)
+        nn, ab, _ = F(P.reshape(-1, 3))
+        ab = ab.reshape(n, m)
         s = np.linspace(0, 1, m)
         tan = norm(np.gradient(P, axis=1))
         sd = norm(np.cross(tan, N))
@@ -282,12 +334,67 @@ def netz(K, pakete, hut):
         col[..., 0] = (ao * (st.get('wz', .55) + (1 - st.get('wz', .55)) * ss(0, .22, s))[None])[..., None]
         col[..., 1] = zu[:, None, None]
         col[..., 2] = s[None, :, None]
+        col[..., 3] = np.clip(ab / .04, 0, 1)[..., None]
+        U2.append(V[:, 1:3])
         TG.append(np.repeat(np.concatenate([tan, np.ones((n, m, 1))], 2), 2, 1).reshape(-1, 4))
         Ps.append(V); Ns.append(nr); UV.append(uv.reshape(-1, 2)); C.append(col.reshape(-1, 4))
         y = V[:, 1]
         kopf = ss(neck + .005, neck + .085, y)
         W.append(np.stack([kopf, (1 - kopf) * .45, (1 - kopf) * .55, np.zeros(len(y))], 1))
         J.append(np.tile([K.jh, K.jn, K.js, 0], (len(y), 1)))
-    d = K.starr(np.vstack(Ps), np.vstack(Ns), np.vstack(T), uv=np.vstack(UV), C=np.vstack(C), mat="kopf_haar", J=np.vstack(J), W=np.vstack(W))
+    d = K.starr(np.vstack(Ps), np.vstack(Ns), np.vstack(T), uv=np.vstack(UV), C=np.vstack(C), mat="kopf_haar", J=np.vstack(J), W=np.vstack(W), uv2=np.vstack(U2))
     d["TG"] = np.vstack(TG)
     return d
+
+
+def baerte(K):
+    """Bartformen aus einzelnen Haaren: Schnauz, Kinnbart, Vollbart kurz und lang (folgen der Mimik und den Reglern)"""
+    E = (K.eye["l"] + K.eye["r"]) / 2
+    P, T = K.P, K.T
+    lm = K.V[np.array(K.c["gverts"]("helper-lower-teeth"))].mean(0)
+    # Mundmitte: weitester Punkt vorn zwischen Nase und Kinn mit Lippen
+    q = P[(np.abs(P[:, 0]) < .004) & (P[:, 1] < E[1] - .058) & (P[:, 1] > E[1] - .085) & (P[:, 2] > E[2])]
+    my = q[np.argmax(q[:, 2]), 1] - .004
+    a, b, c = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]
+    m = (a + b + c) / 3
+    ax = np.abs(m[:, 0])
+    y = m[:, 1] - my
+    vorn = m[:, 2] > .045
+    lippe = (np.abs(y) < .0085 * np.sqrt(np.clip(1 - (ax / .0265) ** 2, 0, 1)) + .0006) & (ax < .0265) & (m[:, 2] > E[2] - .02)
+    schnauz = (y > .006) & (y < .0165 - .20 * ax) & (ax < .031) & (m[:, 2] > E[2] - .01)
+    kinn = (y < -.0085) & (ax < .021 + .1 * np.clip(-y - .02, 0, .02)) & (m[:, 2] > E[2] - .045) & (y > -.052)
+    seit = (y < .006 + np.clip((ax - .03) * 1.15, 0, .06)) & (y > -.060) & (ax > .017) & (m[:, 1] < E[1] - .012) & (m[:, 2] > .050)
+    seit |= (ax > .062) & (m[:, 1] < E[1] - .004) & (m[:, 1] > my - .03) & (m[:, 2] > .058) & (m[:, 2] < .086)
+    unten = (y <= -.040) & (y > -.075) & (m[:, 2] > .062)
+    out = {}
+    for name, reg, n, l, br, seg in (("schnauz", schnauz, 1300, .0105, .00085, 3), ("kinn", schnauz | kinn, 3000, .0115, .00095, 3),
+                                     ("voll", schnauz | kinn | seit | unten, 6200, .0110, .00115, 2), ("lang", schnauz | kinn | seit | unten, 4300, .030, .00170, 4)):
+        w = reg & vorn & ~lippe
+        fl = np.linalg.norm(np.cross(b - a, c - a), axis=1) * w
+        rng = np.random.default_rng(9)
+        i = rng.choice(len(T), n, p=fl / fl.sum())
+        u, v = rng.random((2, n))
+        z = u + v > 1
+        u[z], v[z] = 1 - u[z], 1 - v[z]
+        p = a[i] + (b - a)[i] * u[:, None] + (c - a)[i] * v[:, None]
+        nn = norm(K.N[T[i]].mean(1))
+        sx = np.sign(p[:, 0])
+        yy = p[:, 1] - my
+        ist_s = (yy > .004) & (np.abs(p[:, 0]) < .032)
+        d = np.stack([np.where(ist_s, sx * (.35 + 18 * np.abs(p[:, 0])), sx * -.05), np.full(n, -1.), np.where(ist_s, 0, .12)], 1) + rng.normal(0, .16, (n, 3))
+        d = d - nn * (d * nn).sum(1)[:, None]
+        d0 = norm(norm(d) + nn * (.55 if name != "lang" else .75))
+        d1 = norm(norm(d) + nn * .10 + np.array([0, -.5 if name == "lang" else -.1, 0]))
+        L = l * rng.uniform(.65, 1.15, n)
+        L = np.where(ist_s, np.minimum(L, .0105), L)
+        if name == "lang":
+            L = L * np.interp(yy, [-.05, -.02, .01, .04], [1.15, 1.0, .6, .35])
+        else:
+            L = L * np.interp(p[:, 1] - E[1], [-.05, -.02, 0], [1, .8, .45])
+        Pt, Nt, Tt, s_ = K.haerchen(p, d0, d1, nn, L, br * rng.uniform(.8, 1.25, n), seg)
+        C = np.ones((len(Pt), 4))
+        C[:, :3] = (np.repeat(rng.uniform(.70, 1.12, n), (seg + 1) * 2) * (.55 + .45 * ss(0, .5, s_)))[:, None].clip(0, 1)
+        dd = K.starr(Pt, Nt, Tt, C=C, mat="kopf_haerchen")
+        dd["formen"], dd["regler"] = K.delta(np.repeat(p, (seg + 1) * 2, 0))
+        out[name] = dd
+    return out

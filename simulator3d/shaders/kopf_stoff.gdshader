@@ -48,6 +48,7 @@ void fragment() {
 	float faden;
 	float h0 = texture(struktur, k).r;
 	float n0 = h_naht(UV, UV2, faden);
+#ifndef EINFACH
 	vec2 ux = dFdx(UV), uy = dFdy(UV);
 	vec2 u2x = dFdx(UV2), u2y = dFdy(UV2);
 	float f_;
@@ -57,6 +58,7 @@ void fragment() {
 	vec3 r1 = cross(dy, NORMAL), r2 = cross(NORMAL, dx);
 	float det = dot(dx, r1);
 	NORMAL = normalize(abs(det) * NORMAL - sign(det) * (hx * r1 + hy * r2));
+#endif
 	if (art == 5 && h0 < 0.35 && fern < 0.7) discard;         // Netz
 	vec3 c = farbe;
 	if (art == 1) {

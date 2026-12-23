@@ -18,6 +18,7 @@ if [ -s "$K" ]; then cp "$K" "$W/MoveEyeSim3D/"; else echo "Hinweis: keine MoveE
 cp "$R"/simulator3d/beilagen/*.bat "$W/MoveEyeSim3D/"
 cp "$R/simulator3d/Lies mich.txt" "$W/MoveEyeSim3D/"
 bash "$R/werkzeuge/menschen_ins_paket.sh" "$W/MoveEyeSim3D"     # figuren/menschen_v1.zip (Besitzer 30.11.2026)
+bash "$R/werkzeuge/koepfe_ins_paket.sh" "$W/MoveEyeSim3D"     # figuren/koepfe_v1.zip, koepfe_leicht_v1.zip (Spielfigur, 23.12.2026)
 # PS5-Brücke (docs/PS5_Bruecke_Schnittstelle.md, 19.12.2026): die .exe baut der Workflow «PS5-Brücke» auf Windows und gibt
 # sie hier mit PS5_BRUECKE_EXE herein -> MoveEyeSim3D/ps5_bruecke/ps5_bruecke.exe + LIESMICH.md. Ohne Variable kein Ordner
 # (wie bisher); Variable gesetzt, Datei fehlt / keine Windows-Datei -> Abbruch (lieber kein Paket als ein falsches).

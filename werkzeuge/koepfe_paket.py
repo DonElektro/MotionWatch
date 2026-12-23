@@ -49,6 +49,15 @@ ZUEGE = {
                   "cheek/*-cheek-bones-incr": 0.25, "nose/nose-hump-incr": 0.15, "nose/nose-scale-horiz-decr": 0.3, "nose/nose-point-width-decr": 0.45, "mouth/mouth-angles-up": 0.25,
                   "head/head-fat-incr": 0.1, "nose/nose-scale-depth-decr": 0.2},
 }
+ZUEGE.update({
+    "f_kraeftig": dict(ZUEGE["f_schlank"], **{"head/head-fat-incr": 0.35, "cheek/*-cheek-bones-incr": 0.2}),
+    "m_kraeftig": dict(ZUEGE["m_schlank"], **{"head/head-fat-incr": 0.3}),
+    "f_alt": {"head/head-oval": 0.3, "mouth/mouth-angles-up": 0.35, "cheek/*-cheek-bones-incr": 0.25, "nose/nose-point-up": 0.1},
+    "m_alt": {"head/head-rectangular": 0.2, "mouth/mouth-angles-up": 0.35, "nose/nose-hump-incr": 0.2, "chin/chin-width-incr": 0.2},
+    "k_f": {"mouth/mouth-angles-up": 0.4, "eyes/*-eye-height2-incr": 0.1, "nose/nose-scale-horiz-decr": 0.15, "chin/chin-width-decr": 0.15},
+    "k_m": {"mouth/mouth-angles-up": 0.35, "eyes/*-eye-height2-incr": 0.05, "nose/nose-scale-horiz-decr": 0.15}})
+HAUT = {"f_schlank": "f", "f_kraeftig": "f", "m_schlank": "m", "m_kraeftig": "m", "f_alt": "alt_f", "m_alt": "alt_m", "k_f": "kind", "k_m": "kind"}
+VORBILD = {"f": "f_schlank", "m": "m_schlank"}               # an diesen Köpfen werden Haare, Hüte, Bart und Brillen gerechnet
 U = "expression/units/caucasian/"
 FORMEN = {
     "blinzeln_l": {U + "eye-left-closure": 1.0}, "blinzeln_r": {U + "eye-right-closure": 1.0},
@@ -56,8 +65,23 @@ FORMEN = {
     "mund_auf": {U + "mouth-open": 0.6}, "mund_rund": {U + "mouth-pursing": 0.8},
     "brauen_hoch": {U + "eyebrows-left-up": 0.8, U + "eyebrows-right-up": 0.8},
     "brauen_zu": {U + "eyebrows-left-down": 0.8, U + "eyebrows-right-down": 0.8}}
-# Frisur und Kopfbedeckungen je Körper (Probestück)
-PROBE = {"f_schlank": {"haar": ["lang"], "hut": ["muetze", "hut"]}, "m_schlank": {"haar": ["kurz"], "hut": ["cap", "helm"]}}
+# Regler und fertige Gesichter (Wert -1 .. 1): in das Netz gerechnet, wenn die Figur gebaut wird (figur_kopf.gd), keine Blend Shapes
+REGLER = {
+    "nase_breit": {"nose/nose-scale-horiz-incr": .8, "nose/nose-nostrils-width-incr": .5},
+    "nase_lang": {"nose/nose-scale-depth-incr": .7, "nose/nose-scale-vert-incr": .5},
+    "nase_hoecker": {"nose/nose-hump-incr": 1.0},
+    "nase_spitz": {"nose/nose-point-up": .8, "nose/nose-point-width-decr": .5},
+    "kinn_breit": {"chin/chin-width-incr": .9, "chin/chin-bones-incr": .5},
+    "kinn_lang": {"chin/chin-prominent-incr": .6, "chin/chin-height-incr": .6},
+    "wangen": {"head/head-fat-incr": .55, "cheek/*-cheek-volume-incr": .7},
+    "backen": {"cheek/*-cheek-bones-incr": .9},
+    "augen_gross": {"eyes/*-eye-scale-incr": .55, "eyes/*-eye-height2-incr": .35},
+    "augen_schraeg": {"eyes/*-eye-corner2-up": .9, "eyes/*-eye-corner1-down": .3},
+    "augen_weit": {"eyes/*-eye-trans-out": .5},
+    "mund_breit": {"mouth/mouth-scale-horiz-incr": .7},
+    "lippen": {"mouth/mouth-lowerlip-volume-incr": .8, "mouth/mouth-upperlip-volume-incr": .8, "mouth/mouth-lowerlip-height-incr": .3, "mouth/mouth-upperlip-height-incr": .3},
+    "kopf_lang": {"head/head-scale-vert-incr": .35, "head/head-oval": .3}}
+MAKRO = {"asien": "asian", "afrika": "african"}               # Herkunft: Unterschied der Makro-Formen, nur im Gesicht
 
 _lib = None
 
@@ -182,42 +206,99 @@ class Kopf:
     def __init__(self, data, key):
         self.data, self.key = data, key
         self.bilder = {}
+        self.info, self.geteilt = {}, {}
 
-    def __call__(self, c):
-        self.c = c
+    def __call__(self, c0):
+        """alle Teile für einen Körper. Kopf und Kleider werden in Einheitsgrösse gerechnet (Kopf 23.5 cm, Körper 1.75 m) und
+        zurück skaliert: so stimmen alle Masse (Poren, Nähte, Falten, Stoffdicke) auch bei Kindern."""
         data, key = self.data, self.key
-        V = c["V"].copy()
-        self.k = c["k"]
-        n = len(V)
-        for t, w in ZUEGE[key].items():
-            V += ziel(data, t, n) * w
-        V += (ziel(data, U + "eye-left-closure", n) + ziel(data, U + "eye-right-closure", n)) * .06     # Lider entspannt
-        self.V = V
-        self.sex = c["b"]["sex"]
-        self.D = {f: sum(ziel(data, t, n) * w for t, w in d.items()) for f, d in FORMEN.items()}
-        self.jh, self.jn, self.js = c["jh"], c["jn"], c["js3"]
-        self.eye = {s: V[c["gverts"]("helper-%s-eye" % s)].mean(0) for s in "lr"}
-        self.er = float(np.mean([np.linalg.norm(V[c["gverts"]("helper-%s-eye" % s)] - self.eye[s], axis=1).mean() for s in "lr"])) * 0.985
+        n = len(c0["V"])
+        self.sex = c0["b"]["sex"]
+        self.alt, self.kind = c0["b"]["alter"] == "alt", c0["b"]["alter"] == "kind"
+        self.typ = HAUT[key]
+        E = (c0["eye_c"]["l"] + c0["eye_c"]["r"]) / 2
+        oben = c0["V"][c0["body_v"], 1].max()
+        self.fk = .1126 / (oben - E[1])                          # Auge bis Scheitel wie beim Vorbild
         self.out = {}
+        # --- Kopf
+        c = self.skaliert(c0, self.fk)
+        V = c["V"]
+        for t, w in ZUEGE[key].items():
+            V += ziel(data, t, n) * w * self.fk
+        V += (ziel(data, U + "eye-left-closure", n) + ziel(data, U + "eye-right-closure", n)) * .06 * self.fk     # Lider entspannt
+        self.c, self.V, self.k = c, V, 1.0
+        self.D = {f: sum(ziel(data, t, n) * w for t, w in d.items()) * self.fk for f, d in FORMEN.items()}
+        self.R = {f: sum(ziel(data, t, n) * w for t, w in d.items()) * self.fk for f, d in REGLER.items()}
+        y0 = E[1] * self.fk
+        for nm, ra in MAKRO.items():
+            b = dict(c0["b"])
+            b2, b3 = dict(b, race=(1., 0., 0.)), dict(b, race=tuple(1. if x == ra else 0. for x in M.RACES))
+            d = (M.morph(data, c0["V0"], b3) - M.morph(data, c0["V0"], b2)) * S * self.fk
+            d = d - d[c["body_v"]][np.abs(V[c["body_v"], 1] - (y0 - .13)) < .02].mean(0)
+            self.R[nm] = d * (ss(y0 - .125, y0 - .075, V[:, 1]) * ss(.0, .05, V[:, 2] + .02))[:, None]
+        self.jh, self.jn, self.js = c["jh"], c["jn"], c["js3"]
+        self.eye = {s_: V[c["gverts"]("helper-%s-eye" % s_)].mean(0) for s_ in "lr"}
+        self.er = float(np.mean([np.linalg.norm(V[c["gverts"]("helper-%s-eye" % s_)] - self.eye[s_], axis=1).mean() for s_ in "lr"])) * 0.985
         self.haut()
         self.augen()
         self.wimpern()
         self.brauen()
         self.zaehne()
-        self.haare_und_huete()
+        self.geteiltes()
+        self.zurueck(self.out, self.fk)
+        self.fertig_kopf = self.out
+        kopf_P = self.P
+        # --- Kleider
+        self.fb = 1.75 / c0["hgt"]
+        c = self.skaliert(c0, self.fb)
+        self.c, self.V, self.k = c, c["V"], 1.0
+        self.P = kopf_P / self.fk * self.fb                       # Hals für den Kragen
+        self.t9 = tri9(self.P, self.T)
+        self.out = {}
         import koepfe_kleider as KL
         for n_, d in KL.Kleider(self).bauen().items():
             self.out["Kleid_" + n_] = d
         bn = c["bones"]
-        self.masse = [round(float(x), 4) for x in (bn["spine_03"]["head"][1] + .052 * self.k, bn["calf_l"]["head"][1], bn["calf_l"]["head"][2])]
+        self.masse = [round(float(x) / self.fb, 4) for x in (bn["spine_03"]["head"][1] + .052, bn["calf_l"]["head"][1], bn["calf_l"]["head"][2])] + [round(1 / self.fb, 4)]
+        self.zurueck(self.out, self.fb)
+        self.out = dict(self.fertig_kopf, **self.out)
         for d in self.out.values():
             d.setdefault("UV2", None)
         return self.out
 
+    @staticmethod
+    def skaliert(c, f):
+        o = dict(c)
+        o["V"] = c["V"] * f
+        o["bones"] = {n: dict(b, head=b["head"] * f, tail=b["tail"] * f) for n, b in c["bones"].items()}
+        o["eye_c"] = {s_: e * f for s_, e in c["eye_c"].items()}
+        o["gverts"] = c["gverts"]
+        o["k"] = 1.0
+        return o
+
+    @staticmethod
+    def zurueck(teile, f):
+        for nm, d in teile.items():
+            d["P"] = d["P"] / f
+            if d.get("formen"):
+                d["formen"] = {g: (p / f, n_) for g, (p, n_) in d["formen"].items()}
+            if d.get("regler"):
+                d["regler"] = {g: (p / f, n_) for g, (p, n_) in d["regler"].items()}
+            if d["mat"] in ("kopf_haut", "kleid"):               # dort stehen Orte in UV / UV2
+                if d["mat"] == "kleid":
+                    d["UV"] = d["UV"] / f
+                    d["UV2"] = d["UV2"] / [f, 1.]
+                elif d.get("UV2") is not None:
+                    d["UV2"] = d["UV2"] / f
+
     # ---- Haut
     def haut(self):
         c, V = self.c, self.V
-        VT, FL = c["VT"], [f for f in c["parts"]["Skin"] if len(f) == 4]
+        # für alle Körper dieselben Flächen in derselben Reihenfolge (Regler und Mimik gelten dann für alle)
+        V0 = c["V0"]
+        hals = V0[c["gverts"](c["rig"]["neck_01"]["head"]["cube_name"])].mean(0)[1]
+        drin = c["HEAD"] | (c["UPPER"] & (V0[:, 1] > hals - 1.1))
+        VT, FL = c["VT"], [f for f in c["body_f"] if len(f) == 4 and any(drin[v] for v, _ in f)]
         F = np.array([[v for v, _ in f] for f in FL])
         UVF = np.array([[VT[t] for _, t in f] for f in FL])
         vs, loc = np.unique(F, return_inverse=True)
@@ -258,12 +339,14 @@ class Kopf:
         col[ar == 1, :3] = np.array([0.42, 0.14, 0.13]) * (0.35 + 0.65 * occ[vi][ar == 1, None])
         col[ar == 2, :3] = np.array([0.72, 0.42, 0.38]) * occ[vi][ar == 2, None]
         col[ar == 3, 3] = 0.5                                   # Haut ohne Bild (Halsansatz)
-        fo = {}
-        for f, d in self.D.items():
-            dd = Mx @ d[vs]
-            fo[f] = (dd[vi], M.normals(P + dd, T)[vi] - N[vi])
-        self.out["Haut"] = {"P": P[vi], "N": N[vi], "UV": np.where(ar[:, None] == 0, np.stack([uv2[:, 0], 1 - uv2[:, 1]], 1), 0.5), "C": col, "J": top[vi],
-                            "W": tw[vi], "T": Tq, "mat": "kopf_haut", "formen": fo, "UV2": P[vi][:, 1:3]}
+        fo, rg = {}, {}
+        for ziel_, quelle in ((fo, self.D), (rg, self.R)):
+            for f, d in quelle.items():
+                dd = Mx @ d[vs]
+                ziel_[f] = (dd[vi], M.normals(P + dd, T)[vi] - N[vi])
+        ny = c["bones"]["neck_01"]["head"][1]                        # unter dem Kragen etwas nach innen: schaut nie durch den Stoff
+        self.out["Haut"] = {"P": (P - N * (.006 * ss(ny + .012, ny - .03, P[:, 1]))[:, None])[vi], "N": N[vi], "UV": np.where(ar[:, None] == 0, np.stack([uv2[:, 0], 1 - uv2[:, 1]], 1), 0.5), "C": col, "J": top[vi],
+                            "W": tw[vi], "T": Tq, "mat": "kopf_haut", "formen": fo, "regler": rg, "UV2": P[vi][:, 1:3]}
         self.baum = cKDTree(P)
 
     def delta(self, Pt):
@@ -271,11 +354,14 @@ class Kopf:
         d, i = self.baum.query(Pt, 6)
         w = 1 / (d + 1e-4) ** 2
         w /= w.sum(1)[:, None]
-        fo = {}
-        for f, D in self.D.items():
-            dd = self.Mx @ D[self.vs]
-            fo[f] = ((dd[i] * w[..., None]).sum(1), np.zeros((len(Pt), 3)))
-        return fo
+        out = []
+        for quelle in (self.D, self.R):
+            fo = {}
+            for f, D in quelle.items():
+                dd = self.Mx @ D[self.vs]
+                fo[f] = ((dd[i] * w[..., None]).sum(1), np.zeros((len(Pt), 3)))
+            out.append(fo)
+        return out
 
     def ansatz(self, P):
         """Haaransatz: > 0 = Kopfhaut mit Haar (Abstand in m über der Linie)"""
@@ -358,13 +444,14 @@ class Kopf:
         m *= (1 + gross[..., None] * np.array([.012, .02, .022]) + mitt[..., None] * np.array([.012, .022, .02]) + fein[..., None] * .012)
         rng = np.random.default_rng(11 if f else 23)
         ys, xs = np.where(da & (X[..., 2] > .06) & (lip < .1))
-        for _ in range(9 if f else 14):
+        for _ in range(0 if self.kind else 9 if f else 14):
             i = rng.integers(len(ys))
             r = rng.uniform(1.0, 2.1)
             yy, xx = np.ogrid[:n, :n]
             mal(np.exp(-((yy - ys[i]) ** 2 + (xx - xs[i]) ** 2) / r ** 2) * rng.uniform(.25, .7), (.55, .42, .38))
-        # Bartschatten (rasiert)
-        if not f:
+        # Bartschatten: eigenes Feld (Alpha des Höhenbildes), die Stärke wählt der Simulator
+        schatten = np.zeros((n, n), np.float32)
+        if not f and not self.kind:
             unten = ss(E[1] - .040 * k, E[1] - .056 * k, X[..., 1] + ax * .45 - .012) * ss(.052, .075, X[..., 2] + .02)
             hals = ss(mund[1] - .085 * k, mund[1] - .055 * k, X[..., 1])
             schn = fleck(np.array([0, mund[1] + .0155 * k, mund[2]]), np.array([.026, .0065, .04]))
@@ -372,8 +459,17 @@ class Kopf:
             bart = ndimage.gaussian_filter(bart, 7) * (1 - np.clip(lip * 1.4, 0, 1))
             stop = np.clip(rausch(n, .65, 5) * .5, 0, 1.4)
             self.bart = bart
-            mal(bart * .55, (.80, .84, .90))
-            mal(bart * stop * .4, (.45, .42, .42))
+            schatten = np.clip(bart * (.42 + .58 * stop), 0, 1)
+        if self.kind:                                             # Kinder: glatter, rosiger, ohne Male
+            mal(wang * .3, (1.03, .86, .85))
+        if self.alt:                                              # Ältere: Altersflecken, Fältchen an Stirn und Augen
+            fl = np.clip(rausch(n, 7, 51) - 1.7, 0, 1) * (1 - lip) * (X[..., 1] > mund[1] - .02)
+            mal(fl * .5, (.72, .60, .52))
+            y_, x_ = X[..., 1] - E[1], ax
+            st_ = np.exp(-((np.sin((y_ + .006 * np.cos(x_ * 45) + mitt * .0006) * 2 * np.pi / .0115) - 1) / .16) ** 2) * ss(.030, .038, y_) * ss(.062, .050, y_) * ss(.05, .03, x_)
+            kr = np.exp(-((np.sin(np.arctan2(y_ - .002, np.maximum(x_ - .046, 1e-4)) * 11 + mitt * .3) - 1) / .22) ** 2) * ss(.047, .052, x_) * ss(.070, .060, x_) * ss(.024, .012, np.abs(y_))
+            self.runzel = np.clip(st_ + kr * .8, 0, 1)
+            mal(self.runzel * .34, (.70, .56, .52))
         # Lippen: Farbe, Rand, Fältchen
         lf = np.sin(X[..., 0] * 2 * np.pi / .0016 + mitt * 1.2) * .5 + .5
         mal(np.clip(lip * 1.15, 0, 1) * (1 - .16 * lf), (.93, .60, .58) if f else (.90, .70, .66))
@@ -394,12 +490,14 @@ class Kopf:
         por /= por.std()
         por = -np.clip(por - .5, 0, 2)
         ph = .5 + por * (.08 + .10 * nasp + .07 * wang) * (1 - lip) + rausch(n, 3.5, 13) * .025 * (1 - lip) + lip * (lf - .5) * .28 + (fein * .03 if not f else 0)
+        if self.alt:
+            ph = ph - self.runzel * .8
         rau = .56 - .12 * nasp - .07 * stirn - .22 * np.clip(lip, 0, 1) - .04 * wang + .03 * mitt * .5 + .10 * lid
         dur = np.clip(.35 + ohr * .65 + nasp * .4 + lip * .2, 0, 1)
         rgb = np.clip(m * .6, 0, 1)
         im = np.dstack([rgb, np.clip(a, 0, 1)])
-        self.bilder["haut_%s" % self.key] = Image.fromarray((im * 255 + .5).astype(np.uint8), "RGBA")
-        self.bilder["haut_%s_h" % self.key] = Image.fromarray((np.clip(np.dstack([ph, rau, dur]), 0, 1) * 255).astype(np.uint8), "RGB")
+        self.bilder["haut_%s" % self.typ] = Image.fromarray((im * 255 + .5).astype(np.uint8), "RGBA")
+        self.bilder["haut_%s_h" % self.typ] = Image.fromarray((np.clip(np.dstack([ph, rau, dur, schatten]), 0, 1) * 255).astype(np.uint8), "RGBA")
 
     # ---- Brauen
     def brau_linie(self, n):
@@ -480,7 +578,8 @@ class Kopf:
         P = np.vstack(Ps)
         c = np.ones((len(P), 4))
         c[:, :3] = np.clip(np.concatenate(Cs), 0, 1)[:, None]
-        self.out["Brauen"] = self.starr(P, np.vstack(Ns), np.vstack(Ts), C=c, mat="kopf_haerchen", formen=self.delta(P))
+        self.out["Brauen"] = self.starr(P, np.vstack(Ns), np.vstack(Ts), C=c, mat="kopf_haerchen")
+        self.out["Brauen"]["formen"], self.out["Brauen"]["regler"] = self.delta(P)
 
     # ---- Augen
     def _kugel(self, s, nr, ns, w=1.75):
@@ -515,6 +614,18 @@ class Kopf:
         c[:, :3] = np.concatenate(Cs)[:, None]
         c[:, 3] = np.repeat([1., 0.], len(P) // 2)              # links / rechts
         self.out["Augen"] = self.starr(P, D, np.vstack(Ts), uv=D[:, :2] * [.5, -.5] + .5, C=c, mat="kopf_auge")
+        rg = {}
+        for g, d in self.R.items():
+            t = []
+            for s in "lr":
+                hv = self.c["gverts"]("helper-%s-eye" % s)
+                m = d[hv].mean(0)
+                q = self.V[hv] - self.eye[s]
+                gr = float(((q + d[hv] - m) * q).sum() / (q * q).sum()) - 1
+                n_ = len(P) // 2
+                t.append(np.tile(m, (n_, 1)) + (Ps["lr".index(s)] - self.eye[s]) * gr)
+            rg[g] = (np.vstack(t), np.zeros((len(P), 3)))
+        self.out["Augen"]["regler"] = rg
 
     def wimpern(self):
         c, V = self.c, self.V
@@ -551,7 +662,7 @@ class Kopf:
                     d0 = norm(d0 + np.array([0, -.10 if nr == 2 else 0, .25]) + rnd * .5)
                     return self.haerchen(B, d0, d1, np.tile([0., .35, .94], (n, 1)), laen, np.full(n, br * 2))
                 P, N, T, _ = bau(V)
-                Fs.append({g: bau(V + D)[0] - P for g, D in self.D.items()})
+                Fs.append({g: bau(V + D)[0] - P for g, D in list(self.D.items()) + list(self.R.items())})
                 Ps.append(P); Ns.append(N); Ts.append(T + o)
                 o += len(P)
         P = np.vstack(Ps)
@@ -559,6 +670,7 @@ class Kopf:
         cc[:, :3] = .1
         self.out["Wimpern"] = self.starr(P, np.vstack(Ns), np.vstack(Ts), C=cc, mat="kopf_wimper",
                                          formen={g: (np.vstack([q[g] for q in Fs]), np.zeros((len(P), 3))) for g in self.D})
+        self.out["Wimpern"]["regler"] = {g: (np.vstack([q[g] for q in Fs]), np.zeros((len(P), 3))) for g in self.R}
 
     def zaehne(self):
         c, V = self.c, self.V
@@ -577,21 +689,49 @@ class Kopf:
         vis = np.array(vis)
         self.out["Zaehne"] = self.starr(P, np.vstack(Ns), np.vstack(Ts), C=cc, mat="kopf_mund",
                                         formen={g: (D[vis], np.zeros((len(P), 3))) for g, D in self.D.items()})
+        self.out["Zaehne"]["regler"] = {g: (D[vis], np.zeros((len(P), 3))) for g, D in self.R.items()}
 
-    # ---- Kopfbedeckungen und Haare (koepfe_huete.py, koepfe_haare.py)
-    def haare_und_huete(self):
+    # ---- Haare, Kopfbedeckungen, Bart, Brille: einmal am Vorbild, die anderen Köpfe bekommen sie mit einer Anpassung
+    def geteiltes(self):
+        """Lage der Kopfhaut für die Anpassung; am Vorbild dazu alle gemeinsamen Teile"""
+        E = (self.eye["l"] + self.eye["r"]) / 2
+        V = self.V
+        m = np.zeros(len(V), bool)
+        m[self.c["body_v"]] = True
+        m &= self.c["HEAD"] & (V[:, 1] > E[1] - .06) & (np.abs(V[:, 0]) < .078) & ((V[:, 2] > E[2] - .012) | (V[:, 1] > E[1] - .055))
+        self.lage = (V / self.fk, m)
+        # wie sich der Oberkopf mit jedem Regler bewegt (affin): so wandern Haare, Kopfbedeckung und Brille mit
+        A = np.hstack([V[m] / self.fk, np.ones((m.sum(), 1))])
+        self.lage_regler = {f: [round(float(x), 6) for x in np.linalg.lstsq(A, D[m] / self.fk, rcond=None)[0].T.reshape(-1)] for f, D in self.R.items()}
+        s_ = "f" if self.sex == "f" else "m"
+        if VORBILD[s_] != self.key:
+            return
         import koepfe_haare as HA
         import koepfe_huete as HU
-        for hn in PROBE[self.key]["haar"]:
-            st = HA.straehnen(self, hn)
-            self.out["Haar_" + hn] = HA.netz(self, st, None)
-            for h in PROBE[self.key]["hut"]:
-                hut = HU.HUETE[h](self)
-                for pn, d in hut.teile.items():
-                    self.out["Hut_%s_%s" % (h, pn)] = d
-                self.out["Haar_%s_%s" % (hn, h)] = HA.netz(self, st, hut)
-                self.info = getattr(self, "info", {})
-                self.info[h] = {"ebene": hut.ebene()}
+        g = {}
+        # jedes Teil nur einmal: lange Haare an der Frau, kurze Haare, Bart, Hüte und Brillen am Mann gerechnet
+        for h in (["lang", "dutt", "zopf"] if s_ == "f" else ["kurz", "kurz2", "kranz"]):
+            g["Haar_" + h] = HA.netz(self, HA.straehnen(self, h))
+        for h, klasse in (HU.HUETE.items() if s_ == "m" else ()):
+            hut = klasse(self)
+            for pn, d in hut.teile.items():
+                g["Hut_%s_%s" % (h, pn)] = d
+            self.info[h] = {"ebene": hut.ebene(), "band": hut.band, "lampe": [round(float(x) / self.fk, 4) for x in hut.lampe] if hasattr(hut, "lampe") else None}
+        if s_ == "m":
+            for h, d in HU.brillen(self).items():
+                g["Brille_" + h] = d
+            for h, d in HA.baerte(self).items():
+                g["Bart_" + h] = d
+        for d in g.values():
+            d.setdefault("UV2", None)
+        self.zurueck(g, self.fk)
+        for d in g.values():
+            if d["mat"] == "kopf_haar":
+                d["UV2"] = d["UV2"] / self.fk
+        for h in self.info.values():
+            h["ebene"][3] = round(h["ebene"][3] / self.fk, 5)
+            h["band"] = round(h["band"] / self.fk, 4)
+        self.geteilt = g
 
 
 def auge_bild(n=512):
@@ -639,10 +779,75 @@ def auge_bild(n=512):
     return Image.fromarray((np.clip(np.dstack([rgb, m]), 0, 1) * 255).astype(np.uint8), "RGBA")
 
 
+def runden(teile):
+    """Zahlen auf feste Schritte (1/32768 m = 0.03 mm, Haare 0.06 mm): das ZIP wird viel kleiner, sichtbar ist es nicht"""
+    q = lambda a, b: np.round(np.asarray(a, float) * b) / b
+    for nm, d in teile.items():
+        haar = d["mat"] == "kopf_haar"
+        grob = haar or nm.startswith("Kleid_")
+        d["P"], d["N"] = q(d["P"], 16384 if grob else 32768), q(d["N"], 64 if haar else 48 if grob else 128)
+        d["UV"] = q(d["UV"], 4096 if haar or d["mat"] == "kopf_haut" else 16384)
+        # Orte in UV / UV2 (Haar, Haut, Stoff) rechnet figur_kopf.gd aus den Ecken: nicht doppelt speichern
+        if d["mat"] in ("kleid", "kapuze"):
+            d["UV"] = np.zeros((len(d["P"]), 2))
+            d["UV2"] = np.stack([np.zeros(len(d["P"])), d["UV2"][:, 1]], 1)
+        elif haar or d["mat"] == "kopf_haut":
+            d["UV2"] = None
+        elif d.get("UV2") is not None:
+            d["UV2"] = q(d["UV2"], 4096)
+        if d.get("TG") is not None:
+            d["TG"] = q(d["TG"], 32)
+        if d.get("formen"):
+            d["formen"] = {g: (q(p, 32768), q(n, 128)) for g, (p, n) in d["formen"].items()}
+    return teile
+
+
+def regler_daten(teile):
+    """Regler dünn gespeichert: je Netz und Form nur die Ecken, die sich bewegen -> (Verzeichnis, Bytes)"""
+    verz, roh = {}, bytearray()
+    for nm, d in teile.items():
+        for g, (p, n) in (d.get("regler") or {}).items():
+            i = np.nonzero(np.abs(p).max(1) > 4e-5)[0]
+            if len(i) == 0:
+                continue
+            werte = np.hstack([np.round(p[i] * 32768) / 32768, np.round(np.asarray(n)[i] * 32) / 32]).astype(np.float32)
+            verz.setdefault(nm, {})[g] = [len(roh), len(i)]
+            roh += i.astype(np.int32).tobytes() + werte.tobytes()
+    return verz, bytes(roh)
+
+
 def ein_kopf(data, key, base, rig, wts, masks, qr):
     K = Kopf(data, key)
-    glb, _ = M.build_body(data, key, M.BODIES[key], base, rig, wts, masks, qr, K)
-    return glb, types.SimpleNamespace(info=K.info, masse=K.masse, out={n: {"T": d["T"]} for n, d in K.out.items()}, bilder=K.bilder)
+    glb, _ = M.build_body(data, key, M.BODIES[key], base, rig, wts, masks, qr, lambda c: runden(K(c)))
+    gl2 = None
+    if K.geteilt:
+        gl2, _ = M.build_body(data, key, M.BODIES[key], base, rig, wts, masks, qr, lambda c: runden(K.geteilt))
+    return types.SimpleNamespace(fk=K.fk, glb=glb, glb2=gl2, info=K.info, masse=K.masse, lage=K.lage, lage_regler=K.lage_regler, typ=K.typ, sex=K.sex, bilder=K.bilder, regler=regler_daten(K.out),
+                                 regler2=regler_daten(K.geteilt), tris={n: len(d["T"]) for n, d in K.out.items()}, ecken={n: len(K.out[n]["P"]) for n in ("Haut", "Augen", "Wimpern", "Brauen", "Zaehne")}, tris2={n: len(d["T"]) for n, d in K.geteilt.items()})
+
+
+def anpassung(von, zu):
+    """beste Anpassung (3 x 4) der Kopfhaut des Vorbilds an einen anderen Kopf (gleiches Netz, Punkt für Punkt)"""
+    m = von[1] & zu[1]
+    A = np.hstack([von[0][m], np.ones((m.sum(), 1))])
+    x = np.linalg.lstsq(A, zu[0][m], rcond=None)[0].T
+    rest = np.linalg.norm(A @ x.T - zu[0][m], axis=1)
+    return x, float(np.percentile(rest, 95))
+
+
+def sommer_bild(n=1024):
+    """Sommersprossen im Bild der Gesichtshaut (alle Köpfe haben dieselbe Aufteilung): Wangen und Nase dicht, sonst einzelne"""
+    rng = np.random.default_rng(77)
+    y, x = np.mgrid[0:n, 0:n] / n
+    im = np.zeros((n, n), np.float32)
+    for _ in range(1500):
+        cx, cy, r, a = rng.random(), rng.random(), rng.uniform(1.1, 3.0), rng.uniform(.3, 1.)
+        i, j = int(cy * n), int(cx * n)
+        k = 9
+        a0, b0 = max(0, i - k), max(0, j - k)
+        yy, xx = np.mgrid[a0:min(n, i + k), b0:min(n, j + k)]
+        im[a0:i + k, b0:j + k] = np.maximum(im[a0:i + k, b0:j + k], a * np.exp(-(((yy - i) / r) ** 2 + ((xx - j) / (r * rng.uniform(.8, 1.3))) ** 2) ** 1.4))
+    return Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8), "L").convert("RGB")
 
 
 def main():
@@ -656,7 +861,7 @@ def main():
              for m in ("lips", "fingernails", "toenails", "eyelids", "ears")}
     qr = M.quaternius_rest(fig_zip)
     man = {"version": VERSION, "name": "Köpfe der Spielfigur (Probestück)", "license": "CC0 1.0 (MakeHuman / MPFB2; Rest MoveEye, CC0)", "koepfe": {}, "bilder": []}
-    bilder = {"auge": auge_bild(), "straehne": HA.bild()}
+    bilder = {"auge": auge_bild(), "straehne": HA.bild(), "sommer": sommer_bild()}
     bilder.update(HU.bilder())
     fest = zipfile.ZipInfo
     zb = io.BytesIO()
@@ -665,14 +870,38 @@ def main():
             i = fest(nm, (2026, 12, 22, 0, 0, 0))
             i.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(i, d)
+        keys = list(M.BODIES) if not os.environ.get("MW_KOPF_NUR") else os.environ["MW_KOPF_NUR"].split(",")
         with multiprocessing.get_context("fork").Pool(2) as pool:
-            fertig = pool.starmap(ein_kopf, [(data, key, base, rig, wts, masks, qr) for key in PROBE])
-        for key, (glb, K) in zip(PROBE, fertig):
-            rein("kopf_%s.glb" % key, glb)
-            man["koepfe"][key] = {"file": "kopf_%s.glb" % key, "haare": PROBE[key]["haar"], "huete": K.info, "formen": list(FORMEN), "kleider": True, "masse": K.masse,
-                                  "teile": {n: len(d["T"]) for n, d in K.out.items()}}
-            bilder.update(K.bilder)
-            print(key, {n: len(d["T"]) for n, d in K.out.items()}, "%d KB" % (len(glb) // 1024))
+            fertig = dict(zip(keys, pool.starmap(ein_kopf, [(data, key, base, rig, wts, masks, qr) for key in keys], chunksize=1)))
+        for s_, vb in VORBILD.items():
+            K = fertig[vb]
+            rein("teile_%s.glb" % s_, K.glb2)
+            v, roh = K.regler2
+            rein("regler_teile_%s.bin" % s_, roh)
+            man.setdefault("teile", {})[s_] = {"file": "teile_%s.glb" % s_, "regler_file": "regler_teile_%s.bin" % s_, "regler": v, "lage_regler": K.lage_regler, "huete": K.info,
+                                               "haare": [n[5:] for n in K.tris2 if n.startswith("Haar_")], "brillen": [n[7:-5] for n in K.tris2 if n.startswith("Brille_") and n.endswith("_Glas")],
+                                               "baerte": [n[5:] for n in K.tris2 if n.startswith("Bart_")], "dreiecke": K.tris2}
+            print("teile", s_, {n: t for n, t in K.tris2.items() if not n.startswith("Hut_")}, "%d KB" % (len(K.glb2) // 1024))
+        for key in sorted(keys, key=lambda k_: k_ not in VORBILD.values()):
+            K = fertig[key]
+            rein("kopf_%s.glb" % key, K.glb)
+            s_ = "f" if K.sex == "f" else "m"
+            v, roh = K.regler
+            if key in VORBILD.values():                             # Regler einmal je Geschlecht, die anderen Köpfe mit ihrem Massstab
+                rein("regler_%s.bin" % s_, roh)
+                man.setdefault("regler_netze", {})[s_] = v
+            an, rest = {}, 0.
+            for v_, vb in VORBILD.items():
+                x, r_ = anpassung(fertig[vb].lage, K.lage)
+                an[v_] = [round(float(q_), 6) for q_ in x.reshape(-1)]
+                rest = max(rest, r_)
+            man["koepfe"][key] = {"file": "kopf_%s.glb" % key, "regler_file": "regler_%s.bin" % s_, "massstab": round(fertig[VORBILD[s_]].fk / K.fk, 5), "haut": K.typ, "teile": s_, "kleider": True, "masse": K.masse,
+                                  "anpassung": an, "formen": list(FORMEN), "dreiecke": K.tris, "ecken": K.ecken}
+            for n, im in K.bilder.items():
+                if n not in bilder or key in VORBILD.values():
+                    bilder[n] = im
+            print("%-10s %6d Dreiecke, %5d KB, Regler %4d KB, Anpassung bis %.1f mm" % (key, sum(K.tris.values()), len(K.glb) // 1024, len(roh) // 1024, rest * 1000))
+        man["regler"] = list(REGLER) + list(MAKRO)
         for n, im in bilder.items():
             b = io.BytesIO()
             im.save(b, "WEBP", quality=92, method=5, exact=True)

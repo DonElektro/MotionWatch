@@ -11,7 +11,7 @@ extends "res://scripts/figur_paket.gd"
 ## Leistung: ein Netz pro Figur (Teile je Kleidung / Haar einmal zusammengesetzt und geteilt), automatische LOD-Stufen
 ## (ImporterMesh.generate_lods), ab LOD_FAR Metern Bewegung nur jedes 2. Bild, ab 2 × LOD_FAR jedes 4.
 
-const FigurKopf = preload("res://scripts/figur_kopf.gd")   # Probestück 22.12.2026: neuer Kopf der eigenen Figur
+const FigurKopf = preload("res://scripts/figur_kopf.gd")   # neues Aussehen der eigenen Figur
 
 const MPACK := "menschen_v1.zip"
 const MPACK_URL := "https://raw.githubusercontent.com/DonElektro/MotionWatch/main/simulator3d/pakete/menschen_v1.zip"
@@ -203,9 +203,12 @@ func build(actor, p: Dictionary) -> void:
 	_hood = bool(p.get("hood", false))
 	var fw: Dictionary = a.look.get("figur", {}) if a.controlled else {}      # nur die eigene Figur (erkunden_figur.gd)
 	var kopf_hut := str(fw.get("hut", ""))
-	if not fw.is_empty() and str(a.look.get("hat", "")) != "hood" and not _hood and not bool(fw.get("bart", false)) \
-			and FigurKopf.gibt_es(body_key, hair_key, kopf_hut):
+	var kopf_haar := str(fw.get("haar", hair_key))
+	if not fw.is_empty() and mpack_path() != "" and FigurKopf.waehlen(a.main, fw) and FigurKopf.gibt_es(body_key, kopf_haar, kopf_hut):
 		kopf_neu = FigurKopf.new()
+		_hood = false
+	if not fw.is_empty():
+		FigurKopf.holen(a.main, a, fw)
 	mi = MeshInstance3D.new()
 	mi.name = "Body"
 	skel.add_child(mi)
@@ -227,7 +230,7 @@ func build(actor, p: Dictionary) -> void:
 	_dress(p)
 	_thermal(p)
 	if kopf_neu != null:
-		kopf_neu.bauen(self, body_key, hair_key, kopf_hut, p)
+		kopf_neu.bauen(self, body_key, kopf_haar, kopf_hut, p, fw)
 	var nur := meshes                                             # der Kasten der Haltung braucht auch Kopf und Kleider
 	if kopf_neu != null:
 		meshes = nur + kopf_neu.koerper()
@@ -476,7 +479,7 @@ func _formen_weg() -> void:
 
 func hood(on: bool) -> void:
 	"""actor.gd add_hood(): the hood of the jacket instead of the hair"""
-	if on == _hood or mi == null:
+	if on == _hood or mi == null or kopf_neu != null:            # figur_kopf.gd hat die Kapuze schon
 		return
 	_hood = on
 	mi.mesh = _compose()

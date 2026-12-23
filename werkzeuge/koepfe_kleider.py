@@ -277,14 +277,16 @@ class Kleider:
         return [self.mit(d1, name), self.mit(d2, name)]
 
     # ------------------------------------------------------------------------------------------------ Oberteil
-    def oberteil(self, name, kurz):
+    def oberteil(self, name, kurz, lang=False, regen=False, ohne=False):
+        """kurz: dünner Stoff (Shirt; lang = mit langen Ärmeln), sonst Jacke; regen: Regenjacke; ohne: Weste ohne Ärmel"""
         b, k = self.b, self.k
+        art = 3 if kurz else 5 if regen else 6 if ohne else 1
         dom = {n: self.w(n) for n in ("upperarm", "lowerarm", "clavicle")}
         hand = self.w("hand") + sum(self.W[:, i] for n, i in self.J.items() if n.startswith(("thumb_", "index_", "middle_", "ring_", "pinky_")) and not "leaf" in n)
         rumpf = self.w("pelvis") + self.w("spine_01") + self.w("spine_02") + self.w("spine_03") + self.w("neck_01") + self.w("thigh")
         arm = dom["upperarm"] + dom["lowerarm"] + dom["clavicle"] + hand
         y = self.V[:, 1]
-        ysaum = b["pelvis"][1] - (.062 if not kurz else .040) * k
+        ysaum = b["pelvis"][1] - (.040 if kurz else .080 if regen else .045 if ohne else .062) * k
         maske = ((rumpf + arm) > .5) & ((y > ysaum - .05) | (arm > .5)) & (y < b["neck_01"][1] + .09 * k)
         # Finger weg: nur bis kurz nach dem Handgelenk
         for s in "lr":
@@ -293,12 +295,20 @@ class Kleider:
             maske &= ~(((self.V - h) @ ax > .035) & (np.sign(self.V[:, 0]) == np.sign(h[0])) & (arm > .5))
         P, N, T, W, L, hol = self.feines(maske)
         P0 = P.copy()
+        brust = ss(.03, .055, P[:, 2]) * ss(b["spine_02"][1] - .03, b["spine_02"][1] + .03, P[:, 1]) * ss(b["neck_01"][1] - .03, b["neck_01"][1] - .09, P[:, 1]) * ss(.30, .10, hol(arm))
+        for i in range(170):                                      # der Stoff liegt über der Brust glatt, nichts drückt durch
+            P = P + (L @ P - P) * (.6 * brust)[:, None]
+        N = M.normals(P, T)
         armv = np.clip(hol(arm), 0, 1)
         unt = np.clip(hol(dom["lowerarm"] + hand), 0, 1)
         n0, ax_n = b["neck_01"], norm(b["Head"] - b["neck_01"])
         luft = (.0085 if not kurz else .0055) + (.004 if not kurz else .002) * (1 - armv)
         if kurz:                                                  # über dem Hosenbund genug Platz für die Hose darunter
             luft = luft + .0125 * ss(b["pelvis"][1] + .135 * k, b["pelvis"][1] + .075 * k, P[:, 1]) * (1 - armv)
+        if regen:
+            luft = luft + .0035 + .004 * ss(b["spine_02"][1], ysaum, P[:, 1]) * (1 - armv)
+        if ohne:                                                  # über dem Pulli
+            luft = luft + .0065 + .0150 * ss(b["pelvis"][1] + .150 * k, b["pelvis"][1] + .080 * k, P[:, 1]) * (1 - armv)
         Q = P + N * luft[:, None]
         for i in range(46 if not kurz else 26):
             Q = L @ Q
@@ -313,10 +323,12 @@ class Kleider:
         for i, yy in enumerate(ys):
             d = np.stack([np.sin(th), np.zeros_like(th), np.cos(th)], 1)
             H[i] = np.clip(.40 - strahlen(body9, np.array([0, yy, cz]) + d * .40, -d, .40), 0, .23)
+        vorn = ss(1.35, .95, np.abs(th))[None]                      # Stoff spannt vorn über die Brust hinweg
+        H = H * (1 - vorn) + ndimage.grey_closing(H, (1, 13), mode=("nearest", "wrap")) * vorn
         H = ndimage.gaussian_filter(H, (1, 1.2), mode=("nearest", "wrap"))
         G = H.copy()
         for i in range(len(ys) - 2, -1, -1):
-            G[i] = np.maximum(H[i], G[i + 1] - (ys[i + 1] - ys[i]) * (.24 if not kurz else .30))
+            G[i] = np.maximum(H[i], G[i + 1] - (ys[i + 1] - ys[i]) * (.24 if not kurz else .30) * (.45 if regen else 1))
         G = ndimage.gaussian_filter(G, (1.5, 1.5), mode=("nearest", "wrap"))
         r = np.hypot(Q[:, 0], Q[:, 2] - cz)
         ph = np.arctan2(Q[:, 0], Q[:, 2] - cz)
@@ -339,12 +351,12 @@ class Kleider:
                 foot = a + np.clip(t, 0, 1)[:, None] * ax * ln
                 dv = Q - foot
                 rr = np.linalg.norm(dv, axis=1)
-                g = (r0 + (r1 - r0) * np.clip(t, 0, 1)) * k * (1 if not kurz else .98)
+                g = (r0 + (r1 - r0) * np.clip(t, 0, 1)) * k * (1 if not kurz else .98 if not lang else .84) * (1.09 if regen else 1)
                 m = sd * ss(.55, .9, unt if a is e else armv) * ss(-.12, .12, t) * ss(1.15, .98, t)
                 if a is sh:
                     m = m * ss(.25, .55, t)
                 Q = Q + dv / np.maximum(rr, 1e-6)[:, None] * (np.clip(g - rr, 0, .03) * m)[:, None]
-            if not kurz:
+            if not kurz or lang:
                 F_ += sd * armv * self.falten(Q, sh, e, 3, 7, (.13, .26), .0105, .0050, None)
                 F_ += sd * ss(.4, .8, unt) * self.falten(Q, e, h, 5, 8, (.0, .20), .0100, .0042, None)
             else:
@@ -356,6 +368,8 @@ class Kleider:
             for zz in (1, -1):
                 q = (yq - y0 * k) - w0 * (Q[:, 0] - x0) * zz * .6
                 F_ += ru * (np.sign(Q[:, 2] - cz) == zz) * .0032 * np.exp(-(q / .009) ** 2) * np.exp(-((Q[:, 0] - x0) / .055) ** 2)
+        if ohne:                                                  # gesteppte Querkammern
+            F_ = F_ * .35 + ru * .0065 * (np.abs(np.sin((yq - ysaum) * np.pi / .052)) ** .6 - .55)
         F_ = np.clip(F_, -.0035, .008)
         N2 = M.normals(Q, T)
         Q = Q + N2 * F_[:, None]
@@ -367,12 +381,14 @@ class Kleider:
         for sx in "lr":
             sh, e, h = b["upperarm_" + sx], b["lowerarm_" + sx], b["hand_" + sx]
             sd = (np.sign(P0[:, 0]) == np.sign(h[0])) & (armv > .5)
-            if not kurz:
+            if ohne:
+                s = np.where(np.sign(P0[:, 0]) == np.sign(h[0]), np.minimum(s, np.where(P0[:, 1] > sh[1] - .22 * k, (.62 - armv) * .055, np.where(armv > .3, -1., 1.))), s)
+            elif not kurz or lang:
                 s = np.where(sd & (unt > .3), np.minimum(s, .006 - (P0 - h) @ norm(h - e)), s)
             else:
                 s = np.where(sd, np.minimum(s, .155 * k - (P0 - sh) @ norm(e - sh)), s)
         Q, T, (W, P0) = schneiden(Q, T, s, [W, P0])
-        self.fertig(name, Q, T, W, 1 if not kurz else 3)
+        self.fertig(name, Q, T, W, art)
         rl = raender(T)
         sau = []
         self.hals = None
@@ -390,7 +406,7 @@ class Kleider:
             return
         # Bündchen mit Lasche
         zub = []
-        for sx in "lr":
+        for sx in ("lr" if not ohne else ""):
             e, h = b["lowerarm_" + sx], b["hand_" + sx]
             ax = norm(h - e)
             q1 = norm(np.cross(ax, [0, 0, 1.]))
@@ -407,7 +423,9 @@ class Kleider:
         yy = np.linspace(ysaum + .012, yo - .002, 60)
         p, n = self.auf(name, np.stack([np.zeros(60), yy, np.full(60, .4)], 1), [0, 0, -1.])
         p[:, 0] = 0
-        p[:, 2] = ndimage.gaussian_filter1d(p[:, 2], 2.5, mode="nearest")
+        for sx in (-.012, -.006, .006, .012):                      # nirgends im Stoff versunken (Tal zwischen Falten / Brust)
+            p[:, 2] = np.maximum(p[:, 2], self.auf(name, np.stack([np.full(60, sx), yy, np.full(60, .4)], 1), [0, 0, -1.])[0][:, 2])
+        p[:, 2] = np.maximum(ndimage.gaussian_filter1d(p[:, 2], 2.5, mode="nearest"), ndimage.gaussian_filter1d(p[:, 2], .8, mode="nearest"))
         n[:, 0] = 0
         self.zip_oben = p[-1]
         zub.append(self.mit(self.gurt(p - n * .0004, n, .0115, .0018, "kleid2", 6), name))
@@ -425,9 +443,11 @@ class Kleider:
         zp.append(self.mit(self.gurt(p2 + n2 * .0009, n2, .0022, .0010, "reiss", 5), name))
         self.teile[name + "_Blende"] = self.werk.zusammen(zub)
         self.teile[name + "_Zip"] = self.werk.zusammen(zp)
-        self.kragen(name, ax_n, n0)
+        self.kragen(name, ax_n, n0, art)
+        if regen:
+            self.kapuze_hinten(name)
 
-    def kragen(self, name, ax, n0):
+    def kragen(self, name, ax, n0, art=1):
         """Stehkragen, wächst aus dem Halsrand der Jacke"""
         g = self.netz[name]
         k = self.k
@@ -459,7 +479,7 @@ class Kleider:
             R.append(n0 + ax * h[:, None] + d * r[:, None])
         R = np.array(R)
         U = np.stack([R[..., 0], R[..., 1]], -1)
-        G = self.werk.gitter(R, U, np.stack([R[..., 2], np.full(R.shape[:2], 1.)], -1), mat="kleid", aussen=n0)
+        G = self.werk.gitter(R, U, np.stack([R[..., 2], np.full(R.shape[:2], float(art))], -1), mat="kleid", aussen=n0)
         if (G["N"][81 * 3:81 * 5] * np.tile(d, (2, 1))).sum(1).mean() < 0:
             G["N"], G["T"] = -G["N"], G["T"][:, ::-1]
         i = np.arange(11).repeat(81)
@@ -481,6 +501,29 @@ class Kleider:
         self.teile[name + "_Blende"] = self.werk.zusammen([self.teile[name + "_Blende"], z1])
         self.teile[name + "_Zip"] = self.werk.zusammen([self.teile[name + "_Zip"], z2, sch])
 
+    def kapuze_hinten(self, name):
+        """die Kapuze der Regenjacke liegt hinten im Nacken"""
+        n0 = self.b["neck_01"]
+        k = self.k
+        o = np.array([0, n0[1] + .012 * k, n0[2] - .30])
+        p, n = self.auf(name, np.array([o] * 3) - [0, .05 * k, 0], [0, 0, 1.])
+        c = p[0] + np.array([0, .035 * k, -.006])
+        a = np.linspace(0, 2 * np.pi, 57)
+        R = []
+        for t in np.linspace(0, 1, 20):
+            w = np.pi * t
+            y = .058 * np.cos(w) - .020 * np.sin(w)
+            r = np.sin(w) ** .7
+            x = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .85 * .104 * r * (1 - .22 * t)
+            z = np.sin(a) * .036 * r * (1.05 - .3 * t) + .012 * np.cos(w)
+            f = .0035 * np.sin(5 * a + 7 * t) * r + .003 * np.sin(t * 16) * r
+            z = z - np.abs(x) * .10 + f + (np.abs(x) / .104) ** 2 * .050
+            R.append(c + np.stack([x, np.full(57, y) + .012 * (np.abs(x) / .104) ** 2, z], 1) * k)
+        R = np.array(R)
+        g = self.werk.gitter(R, np.stack([R[..., 0], R[..., 1]], -1), np.stack([R[..., 2], np.full(R.shape[:2], 7.)], -1), mat="kleid", aussen=c)
+        self.werk.dunkel(g, mx=.03, mit=(dict(P=self.netz[name]["P"], T=self.netz[name]["T"]),))
+        self.teile[name + "_Haube"] = self.mit(g, None, ("spine_03", "neck_01"))
+
     def arme(self):
         """nackte Arme fürs Shirt (Haut)"""
         a = self.w("upperarm") + self.w("lowerarm") + self.w("clavicle") + self.w("hand")
@@ -498,12 +541,12 @@ class Kleider:
         self.teile["Shirt_Arme"] = d
 
     # ------------------------------------------------------------------------------------------------ Hose
-    def hose(self):
+    def hose(self, name="Hose", kurz=False):
         b, k = self.b, self.k
         bein = self.w("thigh") + self.w("calf") + self.w("foot")
         m = bein + self.w("pelvis") + self.w("spine_01")
         yb = b["pelvis"][1] + .085 * k
-        yh = .096 * k
+        yh = .096 * k if not kurz else b["calf_l"][1] + .045 * k
         maske = (m > .5) & (self.V[:, 1] < yb + .05) & (self.V[:, 1] > yh - .05) & (self.w("ball") < .5)
         P, N, T, W, L, hol = self.feines(maske)
         be = np.clip(hol(bein), 0, 1)
@@ -533,7 +576,7 @@ class Kleider:
                 dv = Q - foot
                 rr = np.linalg.norm(dv, axis=1)
                 if a is hu:
-                    g = (.045 + (r1 - .045) * ss(.35, 1.0, t)) * k
+                    g = (.045 + (r1 - .045) * ss(.35, 1.0, t)) * k if not kurz else (.050 + .052 * ss(.25, .95, t)) * k
                     g = np.where(t > .45, g, 0)
                 else:
                     g = (r0 + (r1 - r0) * np.clip(t, 0, 1)) * k
@@ -549,34 +592,55 @@ class Kleider:
         Q = Q + N2 * np.clip(F_, -.004, .0095)[:, None]
         Q = Q + N * np.clip(.004 * (1 - .5 * inn) - ((Q - P) * N).sum(1), 0, None)[:, None]
         Q[:, 0] = np.where((P[:, 1] < b["pelvis"][1] - .115 * k), np.sign(P[:, 0]) * np.maximum(np.abs(Q[:, 0]), .003), Q[:, 0])
-        s = np.minimum(yb - P0[:, 1], P0[:, 1] - yh - .34 * np.clip(P0[:, 2] - .03, 0, .06))
+        s = np.minimum(yb - P0[:, 1], P0[:, 1] - yh - (.34 if not kurz else 0) * np.clip(P0[:, 2] - .03, 0, .06))
         Q, T, (W, P0) = schneiden(Q, T, s, [W, P0])
         for x in "lr":                                         # der Saum folgt mehr dem Bein als dem Fuss
             i, j = self.J["foot_" + x], self.J["calf_" + x]
             W[:, j] += W[:, i] * .65
             W[:, i] *= .35
-        self.fertig("Hose", Q, T, W, 2)
+        self.fertig(name, Q, T, W, 2 if not kurz else 4)
         sau = []
         for l in raender(T):
-            if Q[l].mean(0)[1] < .4:
-                sau += self.saum("Hose", l, .0030, "kleid", .016)
-        self.teile["Hose_Saum"] = self.werk.zusammen(sau)
+            if Q[l].mean(0)[1] < (.4 if not kurz else b["pelvis"][1] - .15):
+                sau += self.saum(name, l, .0030, "kleid", .016)
+        self.teile[name + "_Saum"] = self.werk.zusammen(sau)
         # Beintaschen mit Klappe, Eingriffe vorn
         ta = []
         for s, sg in (("l", 1), ("r", -1)):
             hu, kn = b["thigh_" + s], b["calf_" + s]
-            m = hu + (kn - hu) * .60
+            m = hu + (kn - hu) * (.60 if not kurz else .52)
             ax = norm(kn - hu)
             ri = norm(np.array([-sg, 0, -.30]))
             ex = norm(np.cross(ax, ri))
-            ta.append(self.flicken("Hose", m, ex, -ax, ri, .062, .072, .0075, "tasche"))
-            ta.append(self.flicken("Hose", m - ax * .062, ex, -ax, ri, .065, .020, .0115, "tasche", 17, 9))
-            p, n = self.auf("Hose", m - ax * .053 - ri * .15 + ex * np.array([[-.03], [.03]]), ri)
+            ta.append(self.flicken(name, m, ex, -ax, ri, .062, .072, .0075, "tasche"))
+            ta.append(self.flicken(name, m - ax * .062, ex, -ax, ri, .065, .020, .0115, "tasche", 17, 9))
+            p, n = self.auf(name, m - ax * .053 - ri * .15 + ex * np.array([[-.03], [.03]]), ri)
             for q in range(2):
-                ta.append(self.mit(self.werk.klotz(p[q] + n[q] * .0125, np.stack([norm(np.cross(n[q], ax)), ax, n[q]]), (.0048, .0048, .0014), .9, mat="metall", nu=12, nv=6), "Hose"))
+                ta.append(self.mit(self.werk.klotz(p[q] + n[q] * .0125, np.stack([norm(np.cross(n[q], ax)), ax, n[q]]), (.0048, .0048, .0014), .9, mat="metall", nu=12, nv=6), name))
         z = [t for t in ta if t["mat"] == "metall"]
-        self.teile["Hose_Taschen"] = self.werk.zusammen([t for t in ta if t["mat"] != "metall"])
-        self.teile["Hose_Knoepfe"] = self.werk.zusammen(z)
+        self.teile[name + "_Taschen"] = self.werk.zusammen([t for t in ta if t["mat"] != "metall"])
+        self.teile[name + "_Knoepfe"] = self.werk.zusammen(z)
+        if kurz:
+            self.beine(name)
+
+    def beine(self, name):
+        """nackte Beine und Wandersocken zur kurzen Hose"""
+        a = self.w("thigh") + self.w("calf") + self.w("foot")
+        k = self.k
+        P, N, T, W, L, hol = self.feines((a > .5) & (self.V[:, 1] < self.b["calf_l"][1] + .20 * k) & (self.w("ball") < .5))
+        hoch = self.b["calf_l"][1] + .13 * k
+        P1, T1, (N1, W1) = schneiden(P, T, np.minimum(hoch - P[:, 1], P[:, 1] - .19 * k), [N, W])
+        d = self._teil(P1, norm(N1), T1, W1, 0, np.clip(ao(tri9(P1, T1), P1, norm(N1), 24, .04) * 1.1, 0, 1))
+        d["mat"] = "kopf_haut"
+        d["C"][:, 3] = .5
+        self.teile[name + "_Beine"] = d
+        P2 = P + N * (.0028 + .0022 * ss(.225 * k, .235 * k, P[:, 1]))[:, None]
+        P2, T2, (N2, W2) = schneiden(P2, T, np.minimum(.250 * k - P[:, 1], P[:, 1] - .105 * k), [N, W])
+        d = self._teil(P2, norm(N2), T2, W2, 0, np.ones(len(P2)))
+        d["mat"] = "socke"
+        d["UV"] = np.stack([np.arctan2(P2[:, 2] - .025, np.abs(P2[:, 0]) - .175) * .05, P2[:, 1]], 1)
+        d["UV2"] = None
+        self.teile[name + "_Socken"] = d
 
     # ------------------------------------------------------------------------------------------------ Wanderschuhe
     def schuhe(self):
@@ -949,8 +1013,12 @@ class Kleider:
     def bauen(self):
         self.oberteil("Jacke", False)
         self.oberteil("Shirt", True)
+        self.oberteil("Pulli", True, lang=True)
+        self.oberteil("Regen", False, regen=True)
+        self.oberteil("Weste", False, ohne=True)
         self.arme()
         self.hose()
+        self.hose("Kurz", True)
         self.schuhe()
         self.rucksack()
         return self.teile

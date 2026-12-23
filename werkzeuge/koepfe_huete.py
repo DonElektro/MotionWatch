@@ -82,6 +82,7 @@ def bilder():
 # ---------------------------------------------------------------------------------------------------- Grundlage
 class Hut:
     vorn, hinten, tief = .045, -.02, .006
+    band = 1.0                                               # so weit über dem Rand wird das Haar gedrückt (Stirnband: nur dort)
 
     def __init__(self, K):
         self.K = K
@@ -328,33 +329,36 @@ class Muetze(Hut):
 class Wanderhut(Hut):
     """Wanderhut aus festem Stoff: Krone mit Kniff, genähte Krempe (Seiten leicht hoch), Lederband, Ösen, Kinnschnur"""
     vorn, hinten, tief = .050, -.014, .004
+    krone, rand_breit, stoff, schnur, kniff, delle = .020, .060, "canvas", True, .017, .11
 
     def bau(self):
-        H = self.kopf_h + .020
+        H = self.kopf_h + self.krone
 
         def form(rs, hs, t):
             f = ss(.35, .95, hs / H)
             for w in (.55, -.55):                             # zwei Dellen vorn
                 d = np.arctan2(np.sin(t - w), np.cos(t - w))
-                rs = rs * (1 - .11 * np.exp(-(d / .34) ** 2)[None] * np.exp(-((hs / H - .84) / .20) ** 2))
+                rs = rs * (1 - self.delle * np.exp(-(d / .34) ** 2)[None] * np.exp(-((hs / H - .84) / .20) ** 2))
             inn = ss(.062, .0, rs)                           # Kniff längs oben
             quer = np.abs(rs * np.sin(t)[None])
-            hs = hs - .017 * inn * np.exp(-(quer / .026) ** 2) * (1 - .25 * np.cos(t)[None])
+            hs = hs - self.kniff * inn * np.exp(-(quer / .026) ** 2) * (1 - .25 * np.cos(t)[None])
             return rs, hs
-        kr = self.kuppel(H, .0050, 5.2, 4.2, h0=-.001, reihen=30, form=form, mat="canvas")
+        kr = self.kuppel(H, .0050, 5.2, 4.2, h0=-.001, reihen=30, form=form, mat=self.stoff)
         th = np.linspace(0, 2 * np.pi, 97)
         r0 = lambda t: np.interp(t, th, self.rs[0]) - .0008
-        wd = lambda t: .060 + .006 * np.cos(t) ** 2
+        wd = lambda t: self.rand_breit + .006 * np.cos(t) ** 2
 
         def hoch(t, q):
             s2, c2 = np.sin(t) ** 2, np.cos(t) ** 2
+            if not self.schnur:                                   # Filzhut: vorn tief, hinten hoch
+                return q ** 1.6 * (.0125 * s2 - .013 * np.clip(np.cos(t), 0, 1) ** 2 + .019 * np.clip(-np.cos(t), 0, 1) ** 2) - q * .004
             return q ** 1.7 * (.0165 * s2 - .013 * c2) - q * .007 + q ** 2 * (.0028 * np.sin(3 * t + .7) + .0016 * np.sin(5 * t))
         q = np.linspace(0, 1, 12)
         ob = [(lambda t, a=a: r0(t) + wd(t) * a, lambda t, a=a: hoch(t, a) + .0013) for a in q]
         ka = [(lambda t: r0(t) + wd(t) + .0009, lambda t: hoch(t, 1.0) + .0009), (lambda t: r0(t) + wd(t) + .0012, lambda t: hoch(t, 1.0)),
               (lambda t: r0(t) + wd(t) + .0009, lambda t: hoch(t, 1.0) - .0009)]
         un = [(lambda t, a=a: r0(t) + wd(t) * a - .002 * (1 - a), lambda t, a=a: hoch(t, a) - .0013) for a in q[::-1]]
-        kp, _ = self.ring(ob + ka + un, mat="krempe")
+        kp, _ = self.ring(ob + ka + un, mat="krempe" if self.schnur else "filzkrempe")
         # Seite nach oben / unten: Normale der Oberseite zeigt nach oben
         o = kp["N"][:97 * 10]
         if (o @ self.U).mean() < 0:
@@ -362,7 +366,12 @@ class Wanderhut(Hut):
         hb = lambda t: .002 + .0 * t
         ra = lambda t, h, d: self.an_schale(t, h) + d
         band, _ = self.ring([(lambda t: ra(t, .001, .0002), lambda t: hb(t) - .001), (lambda t: ra(t, .002, .0019), lambda t: hb(t)), (lambda t: ra(t, .008, .0023), lambda t: hb(t) + .006),
-                             (lambda t: ra(t, .015, .0023), lambda t: hb(t) + .013), (lambda t: ra(t, .020, .0018), lambda t: hb(t) + .0185), (lambda t: ra(t, .021, .0), lambda t: hb(t) + .0195)], mat="leder")
+                             (lambda t: ra(t, .015, .0023), lambda t: hb(t) + .013), (lambda t: ra(t, .020, .0018), lambda t: hb(t) + .0185), (lambda t: ra(t, .021, .0), lambda t: hb(t) + .0195)], mat="leder" if self.schnur else "kordel")
+        if not self.schnur:
+            self.dunkel(kr, mit=(kp, band))
+            self.dunkel(kp, mx=.04, mit=(kr, band))
+            self.teile = {"Krone": kr, "Krempe": kp, "Band": band, "Feder": self.feder()}
+            return
         met = []
         for w in (1.35, 1.62, -1.35, -1.62):                  # Ösen für Luft
             h = .058
@@ -397,6 +406,94 @@ class Wanderhut(Hut):
         self.dunkel(kr, mit=(kp, band))
         self.dunkel(kp, mx=.04, mit=(kr, band))
         self.teile = {"Krone": kr, "Krempe": kp, "Band": self.zusammen([band, perle]), "Metall": self.zusammen(met), "Schnur": sn}
+
+
+class Filzhut(Wanderhut):
+    """Filzhut wie in den Bergen: niedrigere Krone, schmale Krempe (hinten hoch), Kordel und Feder"""
+    vorn, hinten, tief = .050, -.010, .004
+    krone, rand_breit, stoff, schnur, kniff, delle = .014, .043, "filz", False, .036, .24
+
+    def feder(self):
+        l = []
+        for w, h1, br, ne in ((1.45, .078, .0080, -.004), (1.60, .060, .0062, .002)):
+            r = self.an_schale(np.array([w]), .012)[0]
+            p0 = self.welt(r + .003, np.array(w), np.array(.004))
+            d = norm(self.welt(1., np.array(w), np.array(0.)) - self.welt(0., np.array(w), np.array(0.)))
+            t1 = norm(np.cross(self.U, d))
+            s = np.linspace(0, 1, 15)
+            m = p0 + self.U * (s * h1)[:, None] - t1 * (s ** 1.6 * .030)[:, None] + d * (ne * s ** 1.5)[:, None]
+            b = br * np.sin(np.pi * np.clip(s * .92 + .06, 0, 1)) ** .7
+            q = np.linspace(-1, 1, 7)
+            R = m[:, None] + t1 * (q[None] * b[:, None])[..., None] + d * ((np.abs(q[None]) * b[:, None]) * -.35)[..., None] - self.U * (np.abs(q)[None] * b[:, None] * .5)[..., None]
+            g = self.gitter(R, np.stack(np.broadcast_arrays(q[None] * .01, (s * h1)[:, None]), -1), zu=False, mat="feder", aussen=m.mean(0) - d)
+            g["C"][:, :3] = (.55 + .45 * np.abs(np.tile(q, 15)))[:, None]
+            l += [g, self.schlauch(m, .0007, 5, mat="feder")]
+        return self.zusammen(l)
+
+
+class Stirnband(Hut):
+    """gestricktes Stirnband: über Stirn und Ohrenansatz, oben offen, das Haar darüber bleibt frei"""
+    vorn, hinten, tief, band = .040, -.036, .010, .050
+
+    def bau(self):
+        th = np.linspace(0, 2 * np.pi, 97)
+        prof = []
+        for h, d in ((.004, .0030), (-.001, .0036), (-.0028, .0058), (.0, .0078), (.010, .0086), (.024, .0088), (.038, .0084), (.047, .0074), (.0495, .0055), (.047, .0036), (.040, .0030)):
+            prof.append((lambda t, h=h, d=d: self.kopf(t, max(h, .004)) + d + .0012 * np.sin(6 * t), lambda t, h=h: h + .0012 * np.sin(3 * t + 1)))
+        b, _ = self.ring(prof, mat="stirnband")
+        self.dunkel(b)
+        self.teile = {"Band": b}
+
+
+class Kapuze(Hut):
+    """Kapuze der Jacke, aufgesetzt: rund ums Gesicht offen, weich, geht unten in den Kragen über"""
+    vorn, hinten, tief = .052, -.060, .012
+
+    def bau(self):
+        from koepfe_paket import strahlen
+        E = self.E
+        c = np.array([0, E[1] + .010, .052])
+        vor = norm(np.array([0, .16, 1.]))
+        ob = norm(np.cross(vor, [1., 0, 0]))
+        ob = ob if ob[1] > 0 else -ob
+        ph = np.linspace(0, 2 * np.pi, 73)                         # 0 oben
+        ti = np.linspace(0, 1, 22)
+        rand = 1.02 + .16 * np.clip(-np.cos(ph), 0, 1) ** 2 - .05 * np.sin(ph) ** 2
+        D = np.zeros((22, 73, 3))
+        for i, t in enumerate(ti):
+            w = rand + (np.pi - rand) * t ** .92
+            D[i] = np.cos(w)[:, None] * vor + np.sin(w)[:, None] * (np.cos(ph)[:, None] * ob + np.sin(ph)[:, None] * np.array([1., 0, 0]))
+        q = D.reshape(-1, 3)
+        r = .30 - strahlen(self.K.t9, c + q * .30, -q, .30)
+        r = np.where(r <= .001, .10, r).reshape(22, 73)
+        y = D[..., 1]
+        r = np.minimum(r, .150)
+        for _ in range(3):                                          # über Ohren und Kinn hinweg gespannt
+            r = np.maximum(r, ndimage.gaussian_filter(r, (2.2, 3.5), mode=("nearest", "wrap")))
+        r = ndimage.gaussian_filter(r, (1.6, 2.2), mode=("nearest", "wrap"))
+        luft = .019 + .012 * np.clip(-D[..., 2], 0, 1) * np.clip(y + .5, 0, 1) + .004 * np.clip(y, 0, 1)
+        r = r + luft + .0022 * np.sin(ph * 5 + 1)[None] * ss(.1, .5, ti)[:, None] + .0018 * np.sin(ti * 17)[:, None] * np.clip(-y, 0, 1)
+        pol = ss(.70, 1., ti)[:, None]                              # hinten am Pol glatt
+        r = r * (1 - pol) + r[-1].mean() * pol
+        r[:, -1] = r[:, 0]
+        R = c + D * r[..., None]
+        R[..., 1] = np.maximum(R[..., 1], E[1] - .150)             # endet am Kragen
+        k0 = R[0]
+        inn = norm(c - k0)
+        saum = [k0 + inn * .020 - D[0] * .001, k0 + inn * .008 + D[0] * .0002, k0 + D[0] * .0030 - inn * .0010 + vor * .0022]
+        R = np.concatenate([np.array(saum), R + 0])
+        U = np.stack([R[..., 0], R[..., 1]], -1)
+        g = self.gitter(R, U, np.stack([R[..., 2], np.full(R.shape[:2], 5.)], -1), mat="kapuze", aussen=c)
+        g["C"][:, :3] = np.repeat(np.r_[.35, .6, .95, np.ones(22)], 73)[:, None]
+        a = R[2][:, :]                                              # Kordel im Saum
+        ko = self.schlauch(a + D[0] * .0012, .0013, 6, mat="schnur")
+        self.dunkel(g, mx=.03)
+        for d in (g, ko):                                           # unten geht sie mit Hals und Schultern
+            y_ = d["P"][:, 1]
+            h = ss(E[1] - .125, E[1] - .060, y_)
+            d["J"] = np.tile([self.K.jh, self.K.jn, self.K.js, 0], (len(y_), 1))
+            d["W"] = np.stack([h, (1 - h) * .55, (1 - h) * .45, h * 0], 1)
+        self.teile = {"Stoff": g, "Kordel": ko}
 
 
 class Cap(Hut):
@@ -547,4 +644,48 @@ class Helm(Hut):
                       "Lampe": geh, "Lampenband": band, "Ringe": self.zusammen(ringe), "Linse": self.zusammen(linsen)}
 
 
-HUETE = {"muetze": Muetze, "hut": Wanderhut, "cap": Cap, "helm": Helm}
+HUETE = {"muetze": Muetze, "hut": Wanderhut, "filzhut": Filzhut, "stirnband": Stirnband, "cap": Cap, "kapuze": Kapuze, "helm": Helm}
+
+
+def brillen(K):
+    """Brillen: rund (Metall), eckig (Kunststoff), Sonnenbrille; sitzen auf der Nase, Bügel bis hinter die Ohren"""
+    w = Hut.__new__(Hut)
+    w.K, w.k = K, 1.0
+    E = (K.eye["l"] + K.eye["r"]) / 2
+    w.O, w.U = E, np.array([0, 1., 0])
+    ex = abs(K.eye["l"][0]) + .0015
+    P = K.P
+    m = (np.abs(np.abs(P[:, 0]) - ex) < .02) & (np.abs(P[:, 1] - E[1]) < .024)
+    zl = P[m, 2].max() + .0045
+    nr = P[(np.abs(P[:, 0]) < .003) & (np.abs(P[:, 1] - E[1] + .006) < .003)][:, 2].max() + .0025
+    out = {}
+    for name, a, b, e, dick, bieg, rahmen, glas in (("rund", .0215, .0205, 1.0, .0011, .10, "brille_metall", "glas"), ("eckig", .0245, .0175, .52, .0019, .12, "brille", "glas"),
+                                                     ("sonne", .0275, .0215, .72, .0022, .20, "brille", "sonnenglas")):
+        ra, gl = [], []
+        y0 = E[1] - .0045
+        t = np.linspace(0, 2 * np.pi, 49)
+        ca, sa = np.cos(t), np.sin(t)
+        f = lambda v: np.sign(v) * np.abs(v) ** e
+        for sx in (1, -1):
+            def ort(u, v):
+                x = sx * (ex + u * a)
+                return np.stack([x, y0 + v * b - .0015 * u, zl - bieg * (np.abs(x) - ex * .6).clip(0) ** 1.35 * 2.2 - .06 * (v * b + b)], -1)
+            ra.append(w.schlauch(ort(f(ca), f(sa)), dick, 8, mat=rahmen))
+            q = np.linspace(0, 1, 6)
+            G = np.stack([ort(f(ca) * k_, f(sa) * k_) + [0, 0, .0012 * (1 - k_ ** 2)] for k_ in q])
+            gl.append(w.gitter(G, np.zeros(G.shape[:2] + (2,)), mat=glas, aussen=[0, E[1], 0]))
+            # Bügel: vom Scharnier zum Ohr, dann nach unten
+            h = ort(np.array([1.02]), np.array([.35]))[0]
+            wp = np.array([h, h + [sx * .0045, .0005, -.006], [sx * .0785, E[1] + .004, .072], [sx * .0785, E[1] + .002, .040], [sx * .0745, E[1] - .010, .024], [sx * .0725, E[1] - .024, .020]])
+            s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(wp, axis=0), axis=1))])
+            from scipy.interpolate import PchipInterpolator
+            p = PchipInterpolator(s, wp)(np.linspace(0, s[-1], 34))
+            ra.append(w.schlauch(p, dick * (1.0 if rahmen == "brille_metall" else 1.5), 8, mat=rahmen, r2=dick * .8, oben=np.tile([sx, 0, 0.], (34, 1))))
+        x0 = ex - a * (.96 if e < 1 else .92)
+        br = np.array([[x0, y0 + b * .25, zl - .001], [x0 * .5, y0 + b * .42, max(nr, zl)], [0, y0 + b * .46, max(nr, zl) + .0008], [-x0 * .5, y0 + b * .42, max(nr, zl)], [-x0, y0 + b * .25, zl - .001]])
+        ra.append(w.schlauch(br, dick, 8, mat=rahmen))
+        for sx in (1, -1):                                          # Nasenpads
+            ra.append(w.klotz([sx * (x0 - .0015), y0 - b * .15, zl - .006], np.eye(3), (.0018, .0045, .0030), .8, mat=rahmen, nu=10, nv=6))
+        out[name + "_Gestell"] = w.zusammen(ra)
+        out[name + "_Glas"] = w.zusammen(gl)
+    return out

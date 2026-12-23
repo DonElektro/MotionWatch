@@ -8,20 +8,36 @@ uniform vec3 haarfarbe : source_color = vec3(0.3, 0.2, 0.1);
 uniform sampler2D bild : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D hoehe : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 hut = vec3(1.0, 0.0, 9.0);          // Rand der Kopfbedeckung: hut.xy . UV2 = hut.z
+uniform float hut_druck = 0.0;
 uniform float hut_tief = 0.02;                    // so weit reicht ihr Schatten
 uniform float relief = 0.00035;
+uniform sampler2D sommer : filter_linear_mipmap_anisotropic, repeat_disable, hint_default_black;
+uniform float sommer_kraft = 0.0;                 // Sommersprossen
+uniform float stoppeln = 0.0;                     // Bartschatten (hoehe.a = wo der Bart wächst)
+uniform vec2 auge = vec2(1.6, 0.1);                // Ort der Augen (y, z)
+uniform vec3 kahl = vec3(9.0, 0.0, 0.0);          // Glatze: Höhe (y), Augen (z), 1 = auch hinten
 varying float durch;
 varying vec3 rand_ao;
 
+void vertex() {
+	// unter der Kopfbedeckung den Kopf etwas kleiner: die Haut schaut nie durch den Stoff
+	float ue = dot(hut.xy, UV2) - hut.z;
+	VERTEX -= NORMAL * smoothstep(-0.001, 0.02, ue) * hut_druck;
+}
+
 void fragment() {
 	vec4 b = texture(bild, UV);
-	vec3 h = texture(hoehe, UV).rgb;
+	vec4 h = texture(hoehe, UV);
 	float mit = step(0.75, COLOR.a);
 	vec3 ao = pow(clamp(COLOR.rgb, 0.0, 1.0), vec3(0.72, 1.0, 1.08));
 	float u = dot(hut.xy, UV2) - hut.z;
 	float unter = smoothstep(-hut_tief, 0.004, u);
 	vec3 c = mix(haut, haut * b.rgb / 0.6, mit);
-	c = mix(c, haarfarbe * 0.75, b.a * mit * 0.9);
+	float wo = (1.0 - smoothstep(auge.x - 0.004, auge.x + 0.022, UV2.x)) * smoothstep(auge.x - 0.062, auge.x - 0.030, UV2.x) * smoothstep(auge.y - 0.035, auge.y - 0.005, UV2.y);
+	c *= mix(vec3(1.0), vec3(0.66, 0.50, 0.42), texture(sommer, UV).r * sommer_kraft * mit * (0.10 + 0.90 * wo));
+	c = mix(c, haarfarbe * 0.75, h.a * stoppeln * mit * 0.55 * smoothstep(0.25, 0.7, h.r + 0.25));
+	float ohne = max(smoothstep(-0.006, 0.006, UV2.x - kahl.x), kahl.z * smoothstep(0.03, 0.045, kahl.y - UV2.y));
+	c = mix(c, haarfarbe * 0.75, b.a * mit * 0.9 * (1.0 - ohne));
 	c *= ao * mix(1.0, 0.45, unter);
 	if (COLOR.a < 0.25) c = COLOR.rgb;
 	// auch ohne Sonne plastisch: Himmel von oben, Boden dunkler (das Umgebungslicht des Simulators ist rundum gleich)
@@ -32,6 +48,7 @@ void fragment() {
 	SPECULAR = 0.4;
 	durch = mix(0.35, h.b, mit);
 	rand_ao = ao;
+#ifndef EINFACH
 	// Relief aus der Höhe
 	vec3 dx = dFdx(VERTEX), dy = dFdy(VERTEX);
 	vec3 r1 = cross(dy, NORMAL), r2 = cross(NORMAL, dx);
@@ -43,6 +60,7 @@ void fragment() {
 	vec3 nn = normalize(abs(det) * NORMAL - g);
 	float nah = 1.0 - smoothstep(0.7, 2.5, max(length(ux), length(uy)) / tx.x * 0.8);
 	NORMAL = normalize(mix(NORMAL, nn, mit * nah));
+#endif
 }
 
 void light() {

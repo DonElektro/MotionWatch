@@ -63813,5 +63813,227 @@
   "fr": "🪨 Lance une pierre : «Lancer» (PC : F) – la caméra regarde vers le bruit, pas vers toi",
   "it": "🪨 Lancia un sasso: «Lanciare» (PC: F) – la telecamera guarda verso il rumore, non verso di te",
   "rm": "🪨 Bitta in crap: «Bittar» (PC: F) – la camera guarda vers la canera, betg vers tai"
+ },
+ "Wanderhut": {
+  "en": "Hiking hat",
+  "fr": "Chapeau de randonnée",
+  "it": "Cappello da escursione",
+  "rm": "Chapè da viandar"
+ },
+ "Filzhut": {
+  "en": "Felt hat",
+  "fr": "Chapeau de feutre",
+  "it": "Cappello di feltro",
+  "rm": "Chapè da feltar"
+ },
+ "Stirnband": {
+  "en": "Headband",
+  "fr": "Bandeau",
+  "it": "Fascia per la fronte",
+  "rm": "Bindel dal frunt"
+ },
+ "Helm": {
+  "en": "Helmet",
+  "fr": "Casque",
+  "it": "Casco",
+  "rm": "Elm"
+ },
+ "Älter": {
+  "en": "Older",
+  "fr": "Âgé",
+  "it": "Anziano",
+  "rm": "Pli vegl"
+ },
+ "Pferdeschwanz": {
+  "en": "Ponytail",
+  "fr": "Queue de cheval",
+  "it": "Coda di cavallo",
+  "rm": "Cua da chaval"
+ },
+ "Haarkranz": {
+  "en": "Fringe of hair",
+  "fr": "Couronne de cheveux",
+  "it": "Corona di capelli",
+  "rm": "Curuna da chavels"
+ },
+ "Glatze": {
+  "en": "Bald",
+  "fr": "Chauve",
+  "it": "Calvo",
+  "rm": "Testa pluna"
+ },
+ "Rund": {
+  "en": "Round",
+  "fr": "Rondes",
+  "it": "Rotondi",
+  "rm": "Radund"
+ },
+ "Eckig": {
+  "en": "Square",
+  "fr": "Carrées",
+  "it": "Squadrati",
+  "rm": "Quadrà"
+ },
+ "Stoppeln": {
+  "en": "Stubble",
+  "fr": "Barbe de trois jours",
+  "it": "Barba corta",
+  "rm": "Barba da trais dis"
+ },
+ "Schnauz": {
+  "en": "Moustache",
+  "fr": "Moustache",
+  "it": "Baffi",
+  "rm": "Mustatgs"
+ },
+ "Kinnbart": {
+  "en": "Goatee",
+  "fr": "Bouc",
+  "it": "Pizzetto",
+  "rm": "Barbetta"
+ },
+ "Vollbart": {
+  "en": "Full beard",
+  "fr": "Barbe complète",
+  "it": "Barba piena",
+  "rm": "Barba cumplaina"
+ },
+ "Langer Bart": {
+  "en": "Long beard",
+  "fr": "Longue barbe",
+  "it": "Barba lunga",
+  "rm": "Barba lunga"
+ },
+ "Buschig": {
+  "en": "Bushy",
+  "fr": "Épais",
+  "it": "Folte",
+  "rm": "Spess"
+ },
+ "Nach Wetter": {
+  "en": "By weather",
+  "fr": "Selon la météo",
+  "it": "Secondo il meteo",
+  "rm": "Tenor l’aura"
+ },
+ "Regenjacke": {
+  "en": "Rain jacket",
+  "fr": "Veste de pluie",
+  "it": "Giacca antipioggia",
+  "rm": "Giacca da plievgia"
+ },
+ "Weste": {
+  "en": "Vest",
+  "fr": "Gilet",
+  "it": "Gilet",
+  "rm": "Gilè"
+ },
+ "Pulli": {
+  "en": "Jumper",
+  "fr": "Pull",
+  "it": "Maglione",
+  "rm": "Pullover"
+ },
+ "Shirt": {
+  "en": "T-shirt",
+  "fr": "T-shirt",
+  "it": "Maglietta",
+  "rm": "T-shirt"
+ },
+ "Lange Hose": {
+  "en": "Long trousers",
+  "fr": "Pantalon long",
+  "it": "Pantaloni lunghi",
+  "rm": "Chautschas lungas"
+ },
+ "Kurze Hose": {
+  "en": "Shorts",
+  "fr": "Short",
+  "it": "Pantaloncini",
+  "rm": "Chautschas curtas"
+ },
+ "Gesicht": {
+  "en": "Face",
+  "fr": "Visage",
+  "it": "Viso",
+  "rm": "Fatscha"
+ },
+ "Nase": {
+  "en": "Nose",
+  "fr": "Nez",
+  "it": "Naso",
+  "rm": "Nas"
+ },
+ "Kinn": {
+  "en": "Chin",
+  "fr": "Menton",
+  "it": "Mento",
+  "rm": "Mintun"
+ },
+ "Wangen": {
+  "en": "Cheeks",
+  "fr": "Joues",
+  "it": "Guance",
+  "rm": "Vistas"
+ },
+ "Augen": {
+  "en": "Eyes",
+  "fr": "Yeux",
+  "it": "Occhi",
+  "rm": "Egls"
+ },
+ "Augenfarbe": {
+  "en": "Eye colour",
+  "fr": "Couleur des yeux",
+  "it": "Colore degli occhi",
+  "rm": "Colur dals egls"
+ },
+ "Augenbrauen": {
+  "en": "Eyebrows",
+  "fr": "Sourcils",
+  "it": "Sopracciglia",
+  "rm": "Survantscheglias"
+ },
+ "Sommersprossen": {
+  "en": "Freckles",
+  "fr": "Taches de rousseur",
+  "it": "Lentiggini",
+  "rm": "Taclas da stad"
+ },
+ "Brille": {
+  "en": "Glasses",
+  "fr": "Lunettes",
+  "it": "Occhiali",
+  "rm": "Egliers"
+ },
+ "Bartform": {
+  "en": "Beard style",
+  "fr": "Forme de la barbe",
+  "it": "Forma della barba",
+  "rm": "Furma da la barba"
+ },
+ "Oberteil": {
+  "en": "Top",
+  "fr": "Haut",
+  "it": "Parte superiore",
+  "rm": "Part sura"
+ },
+ "Schuhe": {
+  "en": "Shoes",
+  "fr": "Chaussures",
+  "it": "Scarpe",
+  "rm": "Chalzers"
+ },
+ "Fein": {
+  "en": "Detailed",
+  "fr": "Détaillé",
+  "it": "Dettagliato",
+  "rm": "Detaglià"
+ },
+ "Darstellung der Figur": {
+  "en": "Look of the figure",
+  "fr": "Rendu du personnage",
+  "it": "Aspetto del personaggio",
+  "rm": "Preschentaziun da la figura"
  }
 }

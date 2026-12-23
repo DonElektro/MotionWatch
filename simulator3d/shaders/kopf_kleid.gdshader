@@ -46,6 +46,11 @@ void vertex() {
 }
 
 void fragment() {
+#ifdef EINFACH
+	float n;
+	float e = einsatz(ort, teil, n);
+	vec3 c = mix(farbe, farbe2, e) * (1.0 - 0.3 * clamp(n, 0.0, 1.0));
+#else
 	vec3 ox = dFdx(ort), oy = dFdy(ort);
 	vec3 w = pow(abs(normalize(cross(ox, oy) + vec3(1e-9))), vec3(3.0));
 	w /= w.x + w.y + w.z;
@@ -69,6 +74,7 @@ void fragment() {
 	float g = drei(knitter, ort, w, 0.23);
 	c *= mix(0.95, 1.04, g) * (1.0 - 0.35 * clamp(n, 0.0, 1.0));
 	c *= mix(mix(0.80, 1.08, drei(struktur, ort, w, kachel)), 0.97, fern);
+#endif
 	float ao = COLOR.r * mix(1.0, COLOR.a, masse.w);
 	c *= mix(0.35, 1.0, ao);
 	// ohne Sonne plastisch (wie kopf_haut)
