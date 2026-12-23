@@ -9,13 +9,15 @@ extends "res://scripts/roboter_klassisch_bewegung.gd"
 ## Welt, während der Unterschenkel darüber schwenkt.
 
 const ARM = preload("res://scripts/roboter_pro_arm.gd")
+const KLETTERN = preload("res://scripts/roboter_pro_klettern.gd")
 const POSEN_P := [["stehen", "Stehen"], ["ducken", "Ducken"], ["strecken", "Strecken"], ["liegen", "Liegen"]]
-const GAENGE_P := [["schritt", "Schritt"], ["trab", "Trab"], ["krabbeln", "Krabbeln"], ["auto", "Automatisch"]]
+const GAENGE_P := [["schritt", "Schritt"], ["trab", "Trab"], ["krabbeln", "Krabbeln"], ["klettern", "Klettern"], ["auto", "Automatisch"]]
 const ABLAEUFE_P := [["aufstehen", "Aufstehen"], ["hinlegen", "Hinlegen"], ["winken", "Winken"], ["knie_vorne", "Knie vorne umschalten"],
 		["knie_hinten", "Knie hinten umschalten"], ["drehen", "Umdrehen"]]
 const BETA_P := {"schritt": 0.80, "trab": 0.55, "krabbeln": 0.80}
 const HOEHE := 0.42                    # Körpermitte im Stand: Oberkante 48 cm
 const HOEHE_KRABBELN := 0.15           # Oberkante des Körpers 21 cm
+const KLETTER_AB := 0.115              # m: higher (or deeper) steps than this he climbs, lower ones he just walks over
 const HOEHE_TIEFST := 0.095            # … unter einem niedrigen Balken 15.5 cm
 const SPREIZ_KRABBELN := 0.16          # Füsse 33 cm neben der Mitte, die Knie weit aussen
 const TRAB_AB := 0.27                  # m/s: ab hier trabt er bei «Automatisch» (zurück in den Schritt unter 0.22)
@@ -26,8 +28,10 @@ var knie := [-1.0, 1.0]
 var knie_je := {}                      # leg id -> side, while a leg pair changes over (knie_umschalten)
 var lage := 1.0
 var _fest := false
+var _dreh := Vector3.ZERO
 var _seite := 0.0                      # s lying on its side
 var arm = null
+var kl = null                          # roboter_pro_klettern.gd
 var fuss_z := {}                       # leg id -> {schwingt, t, liegt}
 var breit := {}                        # leg id -> m beside the middle; changes only while the foot is in the air
 var _hh := HOEHE                       # height of the body now (glides to hoehe / HOEHE_KRABBELN)
@@ -55,6 +59,8 @@ func _init() -> void:
 	schritt_laenge = 0.14
 	schritt_hoehe = 0.05
 	arm = ARM.new()
+	kl = KLETTERN.new()
+	kl.b = self
 
 
 func posen() -> Array:
@@ -113,6 +119,13 @@ func bein_fk(i: int, s: int, hp: float, hy: float, kn: float) -> Vector3:
 	var l2: float = m.u("unterschenkel")
 	var q := Vector3(l1 * sin(a) + l2 * sin(b), -l1 * cos(a) - l2 * cos(b), s * float(m.u("huefte_versatz")))
 	return m.hip(i, s) + Basis(Vector3.RIGHT, deg_to_rad(-s * hp)) * q
+
+
+func knie_punkt(i: int, s: int, hp: float, hy: float) -> Vector3:
+	"""the knee in the body frame"""
+	var a := deg_to_rad(hy)
+	var l1: float = m.u("oberschenkel")
+	return m.hip(i, s) + Basis(Vector3.RIGHT, deg_to_rad(-s * hp)) * Vector3(l1 * sin(a), -l1 * cos(a), s * float(m.u("huefte_versatz")))
 
 
 func _setze(d: Dictionary, i: int, s: int, a: Vector3, ks := 0.0) -> void:
@@ -237,6 +250,7 @@ func _hand_weg() -> void:
 # ---- Programme im Stand: Gewicht verlagern, ein Bein heben ---------------------------------------------------------------------
 var prog := []                         # [{t, last: Vector2 (weight, m), bein: id, p: Vector3 (ankle from the hip, level), ks}]
 var prog_i := 0
+var _weiter := false
 var prog_t := 0.0
 var _pg := {}                          # state at the start of this part: {last, p: {id -> Vector3}}
 
@@ -272,6 +286,11 @@ func _gegen(i: int, q: int) -> Vector2:
 func _prog_step(dt: float) -> void:
 	if prog_i >= prog.size():
 		mode = ""
+		if _weiter and cmd != Vector3.ZERO:                 # (he changed the knees on his way: go on)
+			_weiter = false
+			start_gang(gang)
+			return
+		_weiter = false
 		apply(pose("stehen"))
 		return
 	var e: Dictionary = prog[prog_i]
@@ -320,10 +339,10 @@ func knie_umschalten(i: int) -> void:
 		var off: float = m.u("huefte_versatz")
 		var y := st.y + 0.07
 		var weit := Vector3(0, y, q * sqrt(maxf(0.0, L * L + off * off - y * y)))         # the straight leg, beside the body
-		l.append({"t": 0.7, "last": g})
-		l.append({"t": 0.8, "last": g, "bein": bein(i, s), "p": weit, "knie": neu})
+		l.append({"t": 0.6, "last": g})
+		l.append({"t": 0.6, "last": g, "bein": bein(i, s), "p": weit, "knie": neu})
 		l.append({"t": 0.25, "last": g, "bein": bein(i, s), "p": weit})
-		l.append({"t": 0.8, "last": g, "bein": bein(i, s), "p": st - Vector3(g.x, 0, g.y), "ab": false})
+		l.append({"t": 0.6, "last": g, "bein": bein(i, s), "p": st - Vector3(g.x, 0, g.y), "ab": false})
 		l.append({"t": 0.15, "last": g})
 	l.append({"t": 0.6, "last": Vector2.ZERO})
 	knie[i] = neu
@@ -461,6 +480,8 @@ func step(dt: float) -> void:
 		super.step(dt)
 	_fuesse(dt)
 	var v := Vector2(drive, side)
+	if mode != "gang" or umklappen > 0.0:
+		kl.an = false
 	arm.kopf = lage < 0.0
 	arm.step(dt, rad_to_deg(atan2(v.y, v.x)) if mode == "gang" and v.length() > 0.2 and drive > -0.2 else 0.0)
 
@@ -542,6 +563,16 @@ func _umsehen(dt: float, lvl: Basis, po: Vector3, richt: Vector2) -> void:
 
 
 func _gang_step(dt: float) -> void:
+	if gang == "auto" or gang == "klettern":
+		_vorschau(dt)
+	if gang == "klettern" or (gang == "auto" and klettert):
+		if knie_auto and not kl.an and _knie_passend():
+			return                                         # (first the knees, then it goes on by itself)
+		_klettern_step(dt)
+		if kl.teil == "halt" and knie_auto and _knie_passend():
+			kl.an = false
+		return
+	kl.an = false
 	var want := cmd
 	if goal != null and cmd == Vector3.ZERO:
 		want = _plan_goal()
@@ -553,7 +584,7 @@ func _gang_step(dt: float) -> void:
 	var foot_z := 0.0                                      # (mean of the four feet: they change one after the other)
 	for i in range(2):
 		for s in [-1, 1]:
-			foot_z += float(breit.get_or_add(bein(i, s), stand_z())) * 0.25
+			foot_z += float(breit.get_or_add(bein(i, s), clampf(absf((m.body_xf().affine_inverse() * m.knoechel(i, s)).z), 0.10, 0.42))) * 0.25
 	var om := turn * tempo / Vector2(m.leg_x(0), foot_z).length()
 	var bx: Transform3D = m.body_xf()
 	var fx := bx.basis.x
@@ -714,6 +745,97 @@ func _wiegen_bei(g: String, beta: float, T: float, h: float, foot_z: float) -> V
 	return c / sum
 
 
+# ---- was liegt vor ihm? Klettern und Knie automatisch ---------------------------------------------------------------------------------
+var klettert := false                  # «Automatisch»: he is climbing now (a step the walk does not manage)
+var knie_auto := true                  # the knees by the obstacle: up = pointing away from it, down = pointing to it
+var stufe_vorn := 0.0                  # m: the highest jump of the ground ahead (+ up, − down)
+var _vor_t := 0.0
+var _vor_richt := 1.0
+
+
+func _vorschau(dt: float) -> void:
+	"""ten times a second: jumps of the ground from the body to 70 cm ahead in the walking direction"""
+	_vor_t -= dt
+	if _vor_t > 0.0:
+		return
+	_vor_t = 0.1
+	var v := Vector2(cmd.y, -cmd.x)
+	if v.length() < 0.15:
+		return
+	v = v.normalized()
+	_vor_richt = signf(v.x) if absf(v.x) > 0.5 else 0.0
+	var bx: Transform3D = m.body_xf()
+	var ri := atan2(-bx.basis.x.z, bx.basis.x.x)
+	var l := Basis(Vector3.UP, ri)
+	var fw := l * Vector3(v.x, 0, v.y)
+	var qu := l * Vector3(-v.y, 0, v.x)
+	var hoch := 0.0
+	var tief := 0.0
+	var nah := 0.0                                         # … and anywhere under or beside him
+	var weit := 0.72 if absf(v.x) > 0.5 else 0.62
+	for z in [-0.16, 0.0, 0.16]:
+		var alt := INF
+		for k in range(-9, 19):
+			var a := k * 0.04
+			if a > weit:
+				break
+			var p: Vector3 = bx.origin + fw * a + qu * float(z)
+			var h := _ground_at(p, bx.origin.y + (0.04 if a < 0.3 else 0.30), bx.origin.y - 0.9)
+			if alt != INF:
+				var sp: float = h - alt
+				if a > 0.12:
+					hoch = maxf(hoch, sp)
+					tief = minf(tief, sp)
+				nah = maxf(nah, absf(sp))
+			alt = h
+	stufe_vorn = hoch if hoch >= -tief else tief
+	if hoch > KLETTER_AB or tief < -KLETTER_AB:
+		klettert = _decke_t <= 0.0
+	elif klettert and nah < 0.05 and _fuesse_eben():
+		klettert = false
+
+
+func _fuesse_eben() -> bool:
+	var lo := INF
+	var hi := -INF
+	for i in range(2):
+		for s in [-1, 1]:
+			var y: float = m.knoechel(i, s).y
+			lo = minf(lo, y)
+			hi = maxf(hi, y)
+	return hi - lo < 0.035
+
+
+func _knie_passend() -> bool:
+	"""changes the knees when the obstacle ahead asks for it; true = he is busy with that now"""
+	if absf(stufe_vorn) < 0.07 or _vor_richt == 0.0 or not _fuesse_eben() or cmd == Vector3.ZERO:
+		return false
+	var soll := signf(stufe_vorn) * _vor_richt * lage
+	for i in range(2):
+		if signf(float(knie[i])) != soll:
+			_weiter = true
+			knie_umschalten(i)
+			seq_name = "knie_vorne" if i == 0 else "knie_hinten"
+			return true
+	return false
+
+
+func _klettern_step(dt: float) -> void:
+	kl.m = m
+	if not kl.an:
+		kl.start()
+	gang_now = "klettern"
+	side = move_toward(side, cmd.x, dt * 3.0)
+	drive = move_toward(drive, cmd.y, dt * 3.0)
+	turn = move_toward(turn, cmd.z, dt * 3.0)
+	_hh = clampf(kl.c.y - _ground_at(kl.c, kl.c.y, kl.c.y - hoehe), HOEHE_KRABBELN, 0.46)
+	breit = {}
+	wiegen = 0.0
+	_amp = 0.0
+	arm.flach = false
+	kl.step(dt, Vector2(drive, -side), turn)
+
+
 func _setze_gang(d: Dictionary, i: int, s: int, a: Vector3) -> void:
 	var w := bein_ik(i, s, a)
 	var id := bein(i, s)
@@ -727,7 +849,8 @@ func _lage_pruefen(dt: float) -> void:
 	var y: Vector3 = m.body_xf().basis.y
 	var up := y.y
 	# a fall threatens: where the top of the body will point in a quarter of a second -> the camera arm goes into its trough
-	var bald: float = (y + m.torso_drehung().cross(y) * 0.25).normalized().y * lage
+	_dreh = _dreh.lerp(m.torso_drehung(), clampf(dt * 25.0, 0.0, 1.0))      # (a foot that touches down makes one hard tick: not a fall)
+	var bald: float = (y + _dreh.cross(y) * 0.25).normalized().y * lage
 	if umklappen <= 0.0 and bald < 0.70 and arm.art == "auto":
 		arm.art = "mulde"
 		_sturz = 1.5
