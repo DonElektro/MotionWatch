@@ -82,11 +82,11 @@ func _datei(b: PackedByteArray) -> Array:
 		if fest and _gleich.has(ck):
 			neu = _gleich[ck]
 		elif mat in ["kopf_haar", "kopf_haerchen", "kopf_wimper"]:
-			neu = _straehnen(P.size(), ix, 3 if mat == "kopf_haar" else 2)
+			neu = _straehnen(P.size(), ix, 3 if mat == "kopf_haar" else 1 if nm.begins_with("Bart_") else 2)
 		else:
 			neu = _weniger(q, ar, bs, float(ANTEIL.get(nm, 0.7 if nm.begins_with("Hut_") else KLEIN)))
 		if mat in ["kopf_haar", "kopf_haerchen", "kopf_wimper"]:
-			P = _breiter(P, bs, ix, 1.9 if mat == "kopf_haar" else 1.6)
+			P = _breiter(P, bs, ix, 1.9 if mat == "kopf_haar" else 1.15 if nm.begins_with("Bart_") else 1.6)
 			ar[Mesh.ARRAY_VERTEX] = P
 		if fest:
 			_gleich[ck] = neu.duplicate()
@@ -200,12 +200,16 @@ func _straehnen(nv: int, ix: PackedInt32Array, jede: int) -> PackedInt32Array:
 			for t in range(int(b[i][2]) * 3, int(b[i][3]) * 3):       # etwas anderes: ganz lassen
 				o.append(ix[t])
 			continue
+		# Umlaufsinn wie im Original (sonst zeigt die Rückseite nach vorn und die Strähne wird dunkel)
+		var e := [ix[int(b[i][2]) * 3] - lo, ix[int(b[i][2]) * 3 + 1] - lo, ix[int(b[i][2]) * 3 + 2] - lo]
+		var auf: bool = (e[0] < e[1] and e[1] < e[2]) or (e[1] < e[2] and e[2] < e[0]) or (e[2] < e[0] and e[0] < e[1])
+		var vor: bool = auf == (0 in e and 1 in e)
 		var j := 0
 		while j < m - 1:
 			var k := mini(j + (2 if m > 4 else 1), m - 1)
 			var p := lo + 2 * j
 			var q := lo + 2 * k
-			o.append_array([p, p + 1, q, p + 1, q + 1, q])
+			o.append_array([p, p + 1, q, p + 1, q + 1, q] if vor else [p, q, p + 1, p + 1, q, q + 1])
 			j = k
 	return o
 
