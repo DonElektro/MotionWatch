@@ -9,8 +9,8 @@ extends RefCounted
 ## Benutzung: k = StilLicht.nachfuehren(k, dt, m, innen), dann StilLicht.setzen(m, k [, OFFEN | eigene Werte]) im _process der
 ## Welt, process_priority über der von kit_abenteuer.
 
-const OFFEN := {"sonne": 1.5, "umgebung": 1.12, "belichtung": 1.0, "dunst": 0.0013, "sonne_farbe": Color(1.0, 0.88, 0.68),
-		"umgebung_farbe": Color(0.7, 0.76, 0.82), "dunst_farbe": Color(0.82, 0.84, 0.82)}
+const OFFEN := {"sonne": 1.5, "umgebung": 1.38, "belichtung": 1.0, "dunst": 0.0009, "sonne_farbe": Color(1.0, 0.88, 0.68),
+		"umgebung_farbe": Color(0.76, 0.79, 0.8), "dunst_farbe": Color(0.84, 0.85, 0.76)}
 
 
 static func nachfuehren(k: float, dt: float, m, innen: bool) -> float:

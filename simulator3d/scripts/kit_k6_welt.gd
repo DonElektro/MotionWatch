@@ -105,6 +105,8 @@ func bauen(bt_, lite_erzwingen := false) -> void:
 		_wiese_bauen()
 	var t3 := Time.get_ticks_msec()
 	schlucht.bauen(holder, m, lite)                          # (after the plants: its _steine_weg hides those in the gorge)
+	if stil and not lite and str(m.quality) != "simple":
+		StilFels.schlucht(schlucht, m)
 	_boden_vorher = bt.boden_fn
 	bt.boden_fn = Callable(self, "_boden_fn")
 	_wasser()
@@ -272,9 +274,26 @@ func _gelaende() -> void:
 				var c0 := Vector2(G.X0 + ci * G.CHUNK, G.Z0 + cj * G.CHUNK)
 				if _chunk_trifft_schlucht(c0):
 					mesh = _mit_loch(mesh)
+				var teile := {"boden": mesh, "fels": null}
 				if stil:
-					mesh = StilWiese.boden(mesh)
-				var mi: MeshInstance3D = m.add_mesh(holder, mesh, Vector3(0, StilWiese.TIEF, 0) if stil else Vector3.ZERO, bt._gm, "x")
+					teile = StilWiese.boden_teile(mesh, Callable(self, "_boden_farbe"), _stil_strecken() if lod == 1 else [], StilWiese.TIEF,
+							not lite and str(m.quality) != "simple")
+				if teile["fels"] != null:
+					if _stil_fels == null:
+						_stil_fels = StilFels.material(m)
+					var fi: MeshInstance3D = m.add_mesh(holder, teile["fels"], Vector3.ZERO, _stil_fels, "x")
+					var ft: MeshInstance3D = holder.get_child(holder.get_child_count() - 1)
+					ft.material_override = m.tmats["ground"]
+					for g in [fi, ft]:
+						if lod == 1:
+							g.visibility_range_end = near_end
+							g.visibility_range_end_margin = 20.0
+						else:
+							g.visibility_range_begin = near_end - 20.0
+					fi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if lod == 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if teile["boden"] == null:
+					continue
+				var mi: MeshInstance3D = m.add_mesh(holder, teile["boden"], Vector3(0, StilWiese.TIEF, 0) if stil else Vector3.ZERO, bt._gm, "x")
 				var th: MeshInstance3D = holder.get_child(holder.get_child_count() - 1)
 				th.material_override = m.tmats["ground"]
 				boden_mis.append(mi)
@@ -449,6 +468,7 @@ func _wasser() -> void:
 			hs.append(lo)
 		if _stil_wasser:
 			n_seg += StilWasser.band(self, tl, hs, 2.0 if tl == teile[0] else 2.8, wm)
+			StilFels.ufersteine(holder, m, tl, Callable(self, "_h"), func(p: Vector2): return _frei_vom_weg(p, 1.2), 7 + tl.size())
 		else:
 			n_seg += _band(tl, hs, 2.0 if tl == teile[0] else 2.8, wm)
 	# 2) the stream in the gorge (on its floor, broken at the falls)
@@ -608,7 +628,10 @@ func _pflanzen() -> void:
 					straeucher.append([Vector3(sp.x, G.hoehe(sp.x, sp.y), sp.y), rng.randf() * TAU, rng.randf_range(0.8, 1.3)])
 		z += schritt
 	bib.many("arve", arven, {"col": "2c4a2a"})
-	bib.many("laerche_alt", laerchen, {"season": season})
+	if stil and not lite:                                    # the same places and sizes with the branches of baeume.gd
+		bib.many("larch", laerchen.map(func(e): return [e[0], e[1], float(e[2]) * 1.45]), {"season": season})
+	else:
+		bib.many("laerche_alt", laerchen, {"season": season})
 	bib.many("larch", laerchen_jung, {"season": season})
 	bib.many("spruce", fichten)
 	bib.many("spruce_dead", duerr)
@@ -616,10 +639,13 @@ func _pflanzen() -> void:
 		bib.many("moospolster", moos)
 	# the giant arolla pines: the five of the riddle (Rätsel 3: 2 · 2½ · 3 · 3½ · 4 arm spans) and more
 	var armspanne := 1.6
+	var kronen_neu := stil and not lite                      # the crown of the giants: branches (baeume.gd) instead of big balls
+	var kronen := []
 	for k in range(5):
 		var q := G.anker_xz("arve_%d" % (k + 1))
 		var umfang := (2.0 + k * 0.5) * armspanne
-		bib.add("riesenarve", Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, {"r": umfang / TAU, "v": k % 3})
+		bib.add("riesenarve", Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, {"r": umfang / TAU, "v": k % 3, "krone": not kronen_neu})
+		kronen.append([Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, 1.75 + 0.1 * k])
 	var gross := 0
 	var versuche := 0
 	while gross < (8 if lite else 14) and versuche < 400:
@@ -633,10 +659,14 @@ func _pflanzen() -> void:
 				nah = true
 		if nah:
 			continue
-		bib.add("riesenarve", Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), rng.randf() * TAU, {"r": rng.randf_range(0.45, 0.8), "v": rng.randi() % 3})
+		bib.add("riesenarve", Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), rng.randf() * TAU, {"r": rng.randf_range(0.45, 0.8), "v": rng.randi() % 3, "krone": not kronen_neu})
+		kronen.append([Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), gross * 1.7, 1.6 + 0.05 * (gross % 7)])
 		gross += 1
 	var hl := G.anker_xz("hohle_laerche")
-	bib.add("laerche_alt", Vector3(hl.x, G.hoehe(hl.x, hl.y) - 0.2, hl.y), deg_to_rad(90.0), {"season": season, "hohl": true, "scale": 1.2})
+	if kronen_neu:
+		bib.many("arve", kronen, {"col": "33522c", "noob": true})
+		bib.many("larch", [[Vector3(hl.x, G.hoehe(hl.x, hl.y) - 0.2, hl.y), 0.7, 1.7]], {"season": season, "noob": true})
+	bib.add("laerche_alt", Vector3(hl.x, G.hoehe(hl.x, hl.y) - 0.2, hl.y), deg_to_rad(90.0), {"season": season, "hohl": true, "scale": 1.2, "krone": not kronen_neu})
 	# lying trunks and root plates (not on the way: the balance logs of the game come from the course, kit_parcours)
 	var st := 0
 	versuche = 0
@@ -688,8 +718,39 @@ func _pflanzen() -> void:
 			var q := Vector2(cos(a) * float(G.TUEMPEL[1]) * e, sin(a) * float(G.TUEMPEL[2]) * e).rotated(float(G.TUEMPEL[3])) + (G.TUEMPEL[0] as Vector2)
 			wg.append([Vector3(q.x, G.hoehe(q.x, q.y), q.y), rng.randf() * TAU])
 		bib.many("cottongrass", wg)
+	if stil and not lite:
+		_talbaeume(season)
 	info_d["baeume"] = arven.size() + laerchen.size() + laerchen_jung.size() + fichten.size() + duerr.size() + 5 + gross
 	info_d["blumen"] = blumen.size()
+
+
+func _talbaeume(season: String) -> void:
+	"""light larches, arolla pines and dwarf pines on the slopes round the meadow and the end of the valley (only the picture: far from the
+	way and the places, no obstacles)"""
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6640
+	var L := {"larch": [], "arve": [], "pine_shrub": []}
+	var n := 0
+	for _i in range(4000):
+		if n >= 150:
+			break
+		var p := Vector2(rng.randf_range(-1470, -1190), rng.randf_range(640, 860))
+		var h := G.hoehe(p.x, p.y)
+		if h < 652.0 or h > 735.0 or G.steil(p.x, p.y) > 34.0 or not _frei_vom_weg(p, 13.0) or _bach_nah(p, 5.0) or _im_loch(p) or Bt._ell(p, G.SEELI) < 1.6:
+			continue
+		if StilWiese.rauschen().get_noise_2d(p.x * 0.8, p.y * 0.8) < 0.02 + 0.3 * smoothstep(690.0, 735.0, h):      # in groups
+			continue
+		var zu_nah := false
+		for id in G.ANKER:
+			zu_nah = zu_nah or p.distance_to(G.anker_xz(str(id))) < 11.0
+		if zu_nah:
+			continue
+		var r := rng.randf()
+		var art := "pine_shrub" if r < 0.45 or h > 715.0 else ("larch" if r < 0.8 else "arve")
+		(L[art] as Array).append([Vector3(p.x, h - 0.2, p.y), rng.randf() * TAU, rng.randf_range(0.5, 1.0) if art != "pine_shrub" else rng.randf_range(0.6, 1.2)])
+		n += 1
+	for art in L:
+		bib.many(art, L[art], {"season": season, "noob": true} if art != "arve" else {"col": "33522c", "noob": true})
 
 
 func _bach_nah(p: Vector2, r: float) -> bool:
@@ -707,18 +768,37 @@ func _wiese_bauen() -> void:
 	"""grass and flowers round the camera (stil_wiese.gd): meadow, less in the forest, none on the way, in the water, in the gorge"""
 	_wiese = StilWiese.new()
 	holder.add_child(_wiese)
-	var str_ := []
-	for i in range(G.WEG.size() - 1):
-		str_.append([G.WEG[i], G.WEG[i + 1], 0.55])
-	var b := G.bach_punkte()
-	for i in range(b.size() - 1):
-		str_.append([b[i], b[i + 1], 1.5])
 	_wiese.aufsetzen(bt, {"hoehe": Callable(self, "_h"), "farbe": Callable(self, "_wiese_farbe"), "dichte": Callable(self, "_wiese_dichte"),
-			"strecken": str_}, lite or str(m.quality) == "simple")
+			"strecken": _stil_strecken(), "wald": Callable(G, "wald_k")}, lite or str(m.quality) == "simple")
+
+
+var _strecken_l: Array = []
+
+
+func _stil_strecken() -> Array:
+	"""the way and the stream as stretches [a, b, half width without grass, kind] (outside the gorge)"""
+	if _strecken_l.is_empty():
+		for i in range(G.WEG.size() - 1):
+			if not _im_loch((G.WEG[i] as Vector2).lerp(G.WEG[i + 1], 0.5)):
+				_strecken_l.append([G.WEG[i], G.WEG[i + 1], 0.5, "weg"])
+		var b := G.bach_punkte()
+		for i in range(b.size() - 1):
+			if not _im_loch(b[i]):
+				_strecken_l.append([b[i], b[i + 1], 1.45, "bach"])
+	return _strecken_l
+
+
+func _boden_farbe(c: Color, x: float, z: float) -> Color:
+	"""the colour of the zone in the new style (ground and grass alike); towards the Bergtal (x −944 … −896) back to its own"""
+	var k := 1.0 - smoothstep(-950.0, -898.0, x)
+	if k <= 0.0:
+		return c
+	var o := StilWiese.waldboden(StilWiese.satt(c, x, z), smoothstep(0.08, 0.4, G.wald_k(x, z)), x, z)
+	return c.lerp(o, k)
 
 
 func _wiese_farbe(x: float, z: float) -> Color:
-	return StilWiese.satt(G.col_at(int(round((x - G.X0) / G.STEP)), int(round((z - G.Z0) / G.STEP))), x, z)
+	return _boden_farbe(G.col_at(int(round((x - G.X0) / G.STEP)), int(round((z - G.Z0) / G.STEP))), x, z)
 
 
 func _wiese_dichte(x: float, z: float) -> Vector2:
@@ -731,7 +811,7 @@ func _wiese_dichte(x: float, z: float) -> Vector2:
 	var h := G.hoehe(x, z)
 	var wk := G.wald_k(x, z)
 	var wiese := smoothstep(640.0, 665.0, z) * smoothstep(820.0, 780.0, z)
-	var gras := lerpf(1.0, 0.42, smoothstep(0.15, 0.6, wk)) * smoothstep(860.0, 720.0, h)
+	var gras := lerpf(1.0, 0.6, smoothstep(0.15, 0.6, wk)) * smoothstep(860.0, 720.0, h)
 	return Vector2(gras, (0.45 + 0.55 * wiese) * (1.0 - smoothstep(0.1, 0.5, wk)) * smoothstep(800.0, 700.0, h))
 
 

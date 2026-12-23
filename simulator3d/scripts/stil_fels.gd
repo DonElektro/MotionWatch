@@ -96,3 +96,81 @@ static func bloecke_waermer(holder: Node, m, k := 0.65) -> int:
 		(vi as MultiMeshInstance3D).material_override = neu[mt]
 		n += 1
 	return n
+
+
+static func schlucht(sl, m, kiesel := 0.35) -> void:
+	"""a gorge set of kit_schlucht.gd (after bauen()) in the rock of Kapitel 7: the same shape, walls and floor with moss, its recesses
+	stay darker; the stones in it in the warm rock colour. kiesel: how much of the floor is bare (0 = all moss)"""
+	if sl == null or sl.mesh_mi == null or not is_instance_valid(sl.mesh_mi):
+		return
+	var arr: Array = (sl.mesh_mi.mesh as ArrayMesh).surface_get_arrays(0)
+	var no: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var alt: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	var c := PackedColorArray()
+	c.resize(no.size())
+	for i in range(no.size()):
+		var flach := smoothstep(0.7, 0.95, absf(no[i].y))
+		c[i] = Color(lerpf(0.5, 1.0, alt[i].a), lerpf(0.5, 0.75 - kiesel, flach), 0.0)
+	arr[Mesh.ARRAY_COLOR] = c
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mt := material(m)
+	sl.mesh_mi.mesh = am
+	sl.mesh_mi.material_override = mt
+	var stein := Streu.rock_mat(m, Color(0.6, 0.53, 0.415), false)
+	Streu.weather_mats(m, [stein], false)
+	var alt_sh = sl.get_script().get_base_script()._fels_sh if sl.get_script().get_base_script() != null else sl.get_script()._fels_sh
+	for g in sl.mesh_mi.get_parent().find_children("*", "GeometryInstance3D", true, false):
+		var o = (g as GeometryInstance3D).material_override
+		if o is ShaderMaterial and (o as ShaderMaterial).shader == alt_sh and alt_sh != null:
+			(g as GeometryInstance3D).material_override = stein
+
+
+static func viele(holder: Node3D, mesh: Mesh, xs: Array, mat: Material, weit: float, schatten := true) -> void:
+	"""a MultiMesh in cells of 24 m (visibility range, culling); places in the coordinates of holder"""
+	var zellen := {}
+	for x in xs:
+		var o: Vector3 = (x as Transform3D).origin
+		var k := Vector2i(floori(o.x / 24.0), floori(o.z / 24.0))
+		if not zellen.has(k):
+			zellen[k] = []
+		zellen[k].append(x)
+	for k in zellen:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = zellen[k].size()
+		for i in range(mm.instance_count):
+			mm.set_instance_transform(i, zellen[k][i])
+		var vi := MultiMeshInstance3D.new()
+		vi.multimesh = mm
+		vi.layers = 1
+		vi.material_override = mat
+		vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if schatten else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		vi.visibility_range_end = weit + 17.0
+		holder.add_child(vi)
+
+
+static func ufersteine(holder: Node3D, m, pts: PackedVector2Array, hoehe: Callable, frei: Callable, saat := 7) -> void:
+	"""stones in and beside a stream: single blocks, groups of pebbles; frei(p) = may one lie there (ways stay clear)"""
+	var rng := RandomNumberGenerator.new()
+	rng.seed = saat
+	var gross := []
+	var klein := []
+	for i in range(1, pts.size() - 1):
+		var d := (pts[i + 1] - pts[i - 1]).normalized()
+		var q := Vector2(-d.y, d.x)
+		for k in range(4):
+			var p := pts[i] + d * rng.randf_range(-1.5, 1.5) + q * rng.randf_range(0.7, 2.7) * (1.0 if rng.randf() < 0.5 else -1.0)
+			if not frei.call(p):
+				continue
+			var b := Basis(Vector3.UP, rng.randf() * TAU)
+			if k == 0 and rng.randf() < 0.75:
+				var s := rng.randf_range(0.2, 0.62) * (1.0 if rng.randf() < 0.85 else 1.6)
+				gross.append(Transform3D(b.scaled(Vector3(s, s * 0.8, s)), Vector3(p.x, float(hoehe.call(p.x, p.y)) - 0.1 * s, p.y)))
+			elif k > 0:
+				klein.append(Transform3D(b.scaled(Vector3.ONE * rng.randf_range(0.7, 1.4)), Vector3(p.x, float(hoehe.call(p.x, p.y)) - 0.02, p.y)))
+	var mt := Streu.rock_mat(m, Color(0.6, 0.53, 0.415), false)
+	Streu.weather_mats(m, [mt], false)
+	viele(holder, Streu.rock_mesh("karst3"), gross, mt, 110.0)
+	viele(holder, Streu.pebbles_mesh(1), klein, mt, 36.0, false)
