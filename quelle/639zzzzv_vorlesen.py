@@ -1672,9 +1672,9 @@ Object.assign(I18N.de, /*VLDE*/{});
   };
   getJ("/api/vorlesen?bms=1").then(j => { BMS = (j && j.bms) || {}; document.querySelectorAll("a.vl-chip").forEach(a => chipTxt(a, a.dataset.vl)); });
   (async function cont() {                                // «▶ Weiter»: the story read last
-    const j = await getJ("/api/vorlesen?last=1"); const l = j && j.last, tabs = document.querySelector(".tz-tabs");
+    const j = await getJ("/api/vorlesen?last=1"); const l = j && j.last, tabs = document.getElementById("tz-tabs");
     if (!l || !tabs || document.getElementById("vl-cont")) return;
-    const k = E("div", "tz-card vl-cont"); k.id = "vl-cont";
+    const k = E("div", "u-bl u-pad vl-cont"); k.id = "vl-cont";
     const tx = E("div", "tx"); tx.append(E("b", "", l.name), E("div", "mut", t("Last read") + " " + when(l.t) + " · " + t("Chapter") + " " + (l.c + 1) + " · " + l.pct + " %"));
     const pb = E("div", "vl-pbar"), pi = E("i"); pi.style.width = Math.max(2, l.pct) + "%"; pb.appendChild(pi); tx.appendChild(pb);
     const b = E("a", "btn", "▶ " + t("Continue")); b.href = "/vorlesen?id=" + l.id;
