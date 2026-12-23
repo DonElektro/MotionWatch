@@ -331,6 +331,7 @@ func start(o := {}) -> void:
 		k3 = load(modul_pfad).new(self)
 		add_child(k3)
 		k3.bauen()
+	land = preload("res://scripts/schlucht_optik.gd").einbauen(self)   # Kapitel 2, 4, 5: the picture in the style of Kapitel 7 (or null)
 	checkpoint_setzen("start")
 	regie.hinter_figur()
 	phase = "spiel"
@@ -696,6 +697,9 @@ func stop() -> void:
 		k3.aufraeumen()
 		k3.queue_free()
 	k3 = null
+	if land != null and is_instance_valid(land):
+		land.abbauen()
+	land = null
 	if hund != null and is_instance_valid(hund):
 		hund._on_schluss()
 		hund.queue_free()
@@ -2572,6 +2576,7 @@ func _licht() -> void:
 
 
 var ir_an := false
+var land: Node3D = null              # schlucht_optik.gd (the look of Kapitel 2, 4, 5), null = as before
 
 
 # ---- the map piece over the landscape (cairn puzzle) ------------------------------------------------------------------------
