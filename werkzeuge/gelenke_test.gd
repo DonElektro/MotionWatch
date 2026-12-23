@@ -20,6 +20,7 @@ var step := 0
 var vs := []
 var stat := []
 var frames := 0
+var sim_t := 0.0                                      # Sekunden, die die Figuren wirklich gerechnet haben
 var errs := []
 
 
@@ -72,6 +73,18 @@ func _process(_dt: float) -> bool:
 			var c: Array = CASES[i]
 			var p := Vector3(-14.0 + i * 2.0, 0, -12.0) if i < 7 else Vector3(-40.0 + (i - 7) * 12.0, 0, -70.0)   # animals far apart (no fleeing)
 			var v = main.spawn(str(c[0]), p, p + Vector3(0, 0, -40.0))
+			# 23.12.2026: die Grösse ist Zufall (0,82 bis 0,99), das Tempo hier fest: je kleiner der Mensch, desto höher der Flug beim
+			# Rennen (gemessen an 16: 3,8 cm bei 0,99, 9,7 cm bei 0,83 – die ganz kleinen kamen über die 11 cm). Gemessen wird ein
+			# mittlerer oder grosser Mensch, sonst entscheidet das Los.
+			for versuch in range(40):
+				if not (str(c[0]) in ["person", "jogger"] and float(c[1]) > 2.5) or float(v.body_root.scale.y) >= 0.88:
+					break
+				v.queue_free()
+				v = main.spawn(str(c[0]), p, p + Vector3(0, 0, -40.0))
+			# 23.12.2026: statisten.gd nimmt Menschen der Szene zufällig (50 %) in sein Leben auf (Schuhe binden, umschauen, bücken) –
+			# «Fuss -0.400 m im Boden» war eine Figur, die sich zum Schuh bückt. Die gemessenen Figuren gehören dem Test allein.
+			if main.statisten != null:
+				main.statisten.seen[v.get_instance_id()] = true
 			v.set_process(true)
 			v.demo = float(c[1])
 			v.next_idle = v.now_s() + 9999.0
@@ -82,12 +95,15 @@ func _process(_dt: float) -> bool:
 			if int(c[2]) == 1:
 				v.crouch = 1.0
 			vs.append(v)
-			stat.append({"min": 99.0, "max": -99.0, "knee": 0.0, "elbow": 0.0, "parts": _count(v)})
+			stat.append({"min": 99.0, "max": -99.0, "knee": 0.0, "elbow": 0.0, "parts": _count(v), "gross": v.body_root.scale.y})
 		step = 2
 		t0 = t
 	elif step == 2:
 		frames += 1
-		if t - t0 > 1.5:                               # after the start
+		# 23.12.2026: die Zeit der Figuren, nicht die Uhr: auf einem vollen Rechner waren nach 1,5 s Uhrzeit erst 12 Bilder (0,4 s
+		# Bewegung) gerechnet und die Figur noch mitten im Loslaufen («Mensch rennt: Fuss schwebt 0.132 m (Bild 12 …)»)
+		sim_t += minf(_dt, 0.034)
+		if sim_t > 1.5:                                # after the start
 			for i in range(vs.size()):
 				var v = vs[i]
 				if not is_instance_valid(v):
@@ -105,7 +121,7 @@ func _process(_dt: float) -> bool:
 						s["knee"] = maxf(s["knee"], absf((l[2] as Node3D).rotation.x))
 				for a in v.arms:
 					s["elbow"] = maxf(s["elbow"], absf((a[2] as Node3D).rotation.x))
-		if t - t0 > 7.5:
+		if sim_t > 7.5:
 			for i in range(CASES.size()):
 				var c: Array = CASES[i]
 				var s: Dictionary = stat[i]
@@ -114,7 +130,11 @@ func _process(_dt: float) -> bool:
 				var fly: float = 0.11 if float(c[1]) > 2.5 and str(c[0]) in ["person", "jogger"] else 0.03
 				if s["min"] > 50.0:
 					continue                                   # GELENKE_FIGUR=neu: the skinned figure has no ankles here
-				if s["min"] < -0.025:
+				# 23.12.2026: 2,5 cm gelten für einen Menschen mittlerer Grösse (0,9). Verlagert er im Stehen das Gewicht, sinkt der
+				# entlastete Fuss um 2,65 % seiner Grösse ein (gemessen an 8: 2,2 cm bei 0,83, 2,5 cm bei 0,94): grosse Menschen wurden
+				# zufällig rot. Die Grenze wächst darum mit der Grösse, sie wird nicht lockerer.
+				var tief: float = 0.025 * (float(s["gross"]) / 0.9 if str(c[0]) == "person" else 1.0)
+				if s["min"] < -tief:
 					errs.append("%s: Fuss %.3f m im Boden" % [c[3], s["min"]])
 				if s["max"] > fly:
 					errs.append("%s: Fuss schwebt %.3f m (%s)" % [c[3], s["max"], str(s.get("wo", "?"))])

@@ -4842,7 +4842,7 @@ Seiten ruhig zeigen (Besitzer 17.12.2026 13:44) – jede Seite von render_page h
 - Funktionen: `_pf_rz`
 - trägt ein: `PAGE_FILTERS` ← `_pf_rz`
 - Themen (CI): alle (keine sichere Zuordnung)
-- Tests: `werkzeuge/ruhig_zeigen_test.py`
+- Tests: `werkzeuge/ruhig_zeigen_test.py`, `werkzeuge/seiten_tempo_test.py`
 
 ### `639zzzzzzzzzzzp_pakete_nachladen.py` · 985 Zeilen
 «📦 Pakete» – eine zentrale Liste aller optionalen Pakete (Karten, Stimmen, KI, Spiele) unter Einstellungen › System & Updates (Web + Fenster, nur Administrator): Grösse und Stand je Paket, «Alle laden» / «Ausgewählte laden» nacheinander mit Gesamtfortschritt, vorher Summe + Platzprüfung, Pause während eines Alarms; geladen wird mit den bestehenden Download-Funktionen; einmal nach der Erst-Einrich…
