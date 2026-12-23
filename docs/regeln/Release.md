@@ -41,6 +41,10 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
     (z. B. der Inhalt von Sim / Gehäuse / Werkzeugen, den `release.py` vor dem Signieren nach main schiebt) = nur Grundprüfungen.
     Alles andere auf main, von Hand und **jede Nacht: ALLES** (Nachtlauf 01:37 UTC). Ist der Nachtlauf rot: sofort melden,
     Fehler beheben, neue Version.
+  - **Signierte Simulator-Einträge gehen nie still verloren** (23.12.2026; «sim.pi» fehlte ab 5.26.0): liegt das Pi-Paket nicht
+    lokal, behält `make_manifest` den bisherigen, gültig signierten Eintrag, wenn er genau zu `version.json` «pi» passt; sonst steht
+    «WARNUNG: «sim.pi» … FEHLT» in der Ausgabe von `bauen.py`. `release_pruefen.py` ist rot, sobald ein signierter Eintrag von
+    origin/main (`win`, `linux`, `pi`, alle unter `anhang`) im neuen Stand fehlt.
   - **Veröffentlichtes nie neu bauen** (Besitzer 07.12.2026): `bauen.py --neue-version` bricht ab, wenn eine Datei aus
     versions.json (Programmdatei oder Zusatz-ZIP) nicht mehr zu ihrer signierten Prüfsumme passt – meist hat ein gemergter
     Helfer-Zweig die damals aktuelle Version neu gebaut; dann `git checkout origin/main -- <dateien>` und neu starten.
