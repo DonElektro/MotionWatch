@@ -13,7 +13,7 @@ const Figur = preload("res://scripts/kit_figur.gd")
 const LIA := {"jacke": [0.86, 0.35, 0.3], "look": {"kopf": "zopf", "pack": true, "hose": [0.18, 0.2, 0.24], "umbrella": false, "lamp": ""}}   # like Kapitel 4–6
 const PUNKT := 0.5                     # m between two points of the track
 const RUF_WEIT := 16.0                 # m behind: she catches up out of the picture
-const SEITE := 1.6                     # m beside the track where the valley is wide
+const SEITE := 1.9                     # m beside the track where the valley is wide
 
 var k7
 var kit
@@ -268,7 +268,7 @@ func _folgen(dt: float) -> void:
 	var r := rest()
 	var D := G.abstand(kern.x, kern.y)
 	var breit := smoothstep(1.8, 3.2, D)
-	var luecke := lerpf(4.8, 1.9, breit)                    # behind each other in the narrow passage (behind the camera), else near
+	var luecke := lerpf(4.8, 1.1, breit)                    # behind each other in the narrow passage (behind the camera), else near
 	if _nische:
 		luecke = 1.2
 	var hier := frei(kern, 0.45)
@@ -276,7 +276,7 @@ func _folgen(dt: float) -> void:
 		luecke = 0.7                                        # never standing in the stream or on a stone
 	if r > RUF_WEIT and _aufholen(r):
 		return
-	if r > luecke + 0.9:
+	if r > luecke + 0.7:
 		geht = true
 	elif r < luecke:
 		geht = false
