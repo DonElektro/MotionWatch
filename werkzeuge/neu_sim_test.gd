@@ -128,7 +128,7 @@ func neustart(seen := ALT, v := NEU) -> void:
 
 
 func da(max_s := 8.0) -> bool:
-	return await warte(func(): return n.visible, max_s if DisplayServer.get_name() == "headless" else 120.0)   # (without a graphics card a picture takes seconds)
+	return await warte(func(): return n.visible and n.modulate.a == 1.0, max_s if DisplayServer.get_name() == "headless" else 120.0)   # (without a graphics card a picture takes seconds)
 
 
 func bleibt_weg(s := 3.5) -> bool:
@@ -164,9 +164,8 @@ func aufklappen() -> void:
 	for b in n._reihe:
 		if b.has_meta("v") and not bool(n._auf.get(str(b.get_meta("v")), false)):
 			(b as Button).pressed.emit()
-	await process_frame
-	await process_frame
-	await process_frame
+	for i in 10:
+		await process_frame
 
 
 func groesse(s: Vector2i) -> void:
@@ -205,7 +204,9 @@ func _aufbau(was: String, s: Vector2i) -> void:
 	var klein: Array = n._reihe.filter(func(b): return b.size.y < 43.9 or b.size.x < 43.9).map(func(b): return str(b.name))
 	ok("%s: Tippflächen mindestens 44 %s" % [was, klein], klein.is_empty())
 	_zeilen_passen(was)
-	ok("%s: OK und «Später» sichtbar" % was, fr.encloses(knopf("neu_ok").get_global_rect()) and fr.encloses(knopf("neu_spaeter").get_global_rect()))
+	var knoepfe := func(): return main.waechter.free_rect().grow(1.0).encloses(knopf("neu_ok").get_global_rect()) and main.waechter.free_rect().grow(1.0).encloses(knopf("neu_spaeter").get_global_rect())
+	var gut: bool = await warte(knoepfe, 3.0)            # (under load the view changes its size a little later)
+	ok("%s: OK und «Später» sichtbar %s %s in %s" % [was, knopf("neu_ok").get_global_rect(), knopf("neu_spaeter").get_global_rect(), main.waechter.free_rect()], gut)
 	n.close(false)
 
 

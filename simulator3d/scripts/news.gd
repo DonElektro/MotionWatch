@@ -28,6 +28,8 @@ var _weg_noetig := false               # nach einem Link: erst muss die Startans
 var _frei_s := 0.0
 var _takt := 0.0
 var _sprache := -1
+var _bilder := 0
+var _ruhig := 0                        # so viele Bilder gleich gross: erst dann sichtbar (die Texte brechen über 2–3 Bilder um)
 
 const UI = preload("res://scripts/ui_style.gd")
 const Data = preload("res://scripts/neu_data.gd")
@@ -435,6 +437,9 @@ func show_news(gs := []) -> void:
 		get_parent().move_child(_bg, -1)
 	_bg.visible = true
 	get_parent().move_child(self, -1)
+	modulate.a = 0.0
+	_ruhig = 0
+	_bilder = 0
 	_layout()
 
 
@@ -651,7 +656,13 @@ func _process(dt: float) -> void:
 	if visible:
 		if _sprache != T.version:
 			show_news()
+		var vorher := size
 		_layout()
+		if modulate.a < 1.0:
+			_bilder += 1
+			_ruhig = _ruhig + 1 if size == vorher else 0
+			if _ruhig >= 3 or _bilder >= 20:
+				modulate.a = 1.0
 		return
 	if _wartet:
 		_takt -= dt
