@@ -69,7 +69,7 @@ func _closes(nd: Node, outl: Array) -> void:
 	for c in nd.get_children():
 		if c is Button and (c as Button).is_visible_in_tree():
 			var t := (c as Button).text.strip_edges()
-			if t in CLOSE or (c as Button).tooltip_text.contains("chliess"):
+			if t in CLOSE or (c as Button).tooltip_text.contains("chliess") or c.has_meta("schliessen"):   # «Später» (news.gd, Besitzer 23.12.2026)
 				outl.append(c)
 		_closes(c, outl)
 

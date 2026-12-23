@@ -341,10 +341,10 @@ func _merken() -> void:
 	neustart()
 	main.news_popup = false
 	ok("Schalter unter Updates aus: kein Fenster", await bleibt_weg())
-	main.recorder.recording = true
+	main.recorder.start_rec()
 	neustart()
 	ok("Aufnahme: kommt nicht", await bleibt_weg())
-	main.recorder.recording = false
+	main.recorder.stop_rec()
 	ok("nach der Aufnahme: kommt", await da())
 	n.close(false)
 	var r: Dictionary = main.news.goto_setting("news_popup")
