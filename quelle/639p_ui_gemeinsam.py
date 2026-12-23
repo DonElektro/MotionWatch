@@ -40,6 +40,7 @@ UI_GEMEINSAM = json.loads(r"""{
   "sync": "P2 (Teil 639zb / scripts/abgleich.gd): wie «shared» abgeglichen wird - Revision bei MoveEye, letzte Änderung gewinnt (Ankunft bei MoveEye), im selben Takt und nach dem Neuverbinden führt MoveEye; nur der Leiter; ohne Verbindung arbeitet jede Seite selbst.",
   "level": "★1: der Zustand in beiden Programmen gleich (Wörter wie MoveEye protect_label, Farben wie die Status-LED; MoveEye schickt die Farbe der eigenen LED-Einstellung mit).",
   "projekt_veroeffentlicht": "Projektschalter (Elektro 01.11.2026): beim Veröffentlichen des Projekts auf true setzen (CLAUDE.md, Release). false = Entwicklung: die Links zu Neuerungen im Fenster «Neu in …» sind standardmässig an; true = standardmässig aus. Eine eigene Wahl im Entwickler-Bereich («Links zu Neuerungen», shared «news_links») überschreibt den Standard. Gilt für MoveEye (eingebettet) und den Simulator (res://).",
+  "neu_punkte": "Fenster «Neu in dieser Version» ab MoveEye 5.27.0 (Besitzer 23.12.2026), je Spur: «moveeye» (Teil 137) und «sim» (Simulator ab 3.130.0). Version X.Y.0 -> «punkte» = grosse Neuerungen (je «id» aus a-z 0-9, in der Version einmalig; «name», «text», «link» in de / en / fr / it / rm; «ziel» = dieselben Felder wie bei «neu_ziele») und «klein» = kurzer Text für Kleines und Korrekturen ohne Link. Ohne grosse Neuerung statt «punkte»: «keine» mit Grund. Gemerkt wird «Version:id». Pflicht ab MoveEye 5.26.0 (werkzeuge/neu_in_test.py). «neu_ziele» bleibt für ältere Simulatoren.",
   "neu_ziele": "Links im Fenster «Neu in …» (MoveEye Teil 137, Simulator scripts/news.gd): Version -> Ziel. MoveEye: «seite» (Pfad, Standard /settings), «anker» (grp:<gid> / sec:<Abschnitt> = Gruppe bzw. Abschnitt der Einstellungen aufklappen, sonst #anker), «einstellung» (CFG-Schlüssel: Karte aufklappen und hervorheben). Simulator: «sim_einstellung» (Kennung von add_control: Karte aufklappen und hervorheben), «sim_menue» («Gruppe/Teil» aufklappen), «sim_aktion» (Aktion von main_steuerung, z. B. {\"action\": \"werkstatt\", \"do\": \"open\"}). Fehlt der Teil einer Seite, zeigt sie «in MoveEye» bzw. «im Simulator»; fehlt ein Ziel, gibt es keinen Link.",
   "fertig": "Hinweis «Fertig kaufen» (Elektro 01.11.2026) oben auf «Bauen» – MoveEye /build (Teil 639zj) und Simulator werkstatt.gd: «texts» in de / en / fr / it / rm (en = Schlüssel in MoveEye), «pakete» (id, Name, Kurzbeschrieb, «standard» = vorgewählt), «kind» = Art der Rückmeldung (feedback_send 370 / feedback.gd). Der Knopf öffnet die Rückmeldung mit Art «topic» und Paket; Kontakt gibt der Kunde selbst ein (nur in der Nachricht, nie im Protokoll); Preise nur auf Anfrage.",
   "hint": "Kleine Hinweise / Chips in beiden Programmen (keine neuen Karten): Push-Vorschau, Versions-Paar, Bedienermodus, Ansicht übernommen."
@@ -1335,6 +1336,41 @@ UI_GEMEINSAM = json.loads(r"""{
    "it": "Vista ripresa da MoveEye",
    "rm": "Vista surpigliada da MoveEye"
   },
+  "neu_titel": {
+   "de": "Neu in dieser Version",
+   "en": "New in this version",
+   "fr": "Nouveau dans cette version",
+   "it": "Novità di questa versione",
+   "rm": "Nov en questa versiun"
+  },
+  "neu_gesehen": {
+   "de": "{a} von {b} gesehen",
+   "en": "{a} of {b} seen",
+   "fr": "{a} sur {b} vus",
+   "it": "{a} di {b} visti",
+   "rm": "{a} da {b} vis"
+  },
+  "neu_klein": {
+   "de": "Kleines und Korrekturen",
+   "en": "Small things and fixes",
+   "fr": "Petites choses et corrections",
+   "it": "Piccole cose e correzioni",
+   "rm": "Pitschnas chaussas e correcturas"
+  },
+  "neu_ok": {
+   "de": "OK, alles gesehen",
+   "en": "OK, all seen",
+   "fr": "OK, tout vu",
+   "it": "OK, visto tutto",
+   "rm": "OK, vis tut"
+  },
+  "neu_spaeter": {
+   "de": "Später",
+   "en": "Later",
+   "fr": "Plus tard",
+   "it": "Più tardi",
+   "rm": "Pli tard"
+  },
   "neu_link": {
    "de": "Zur Funktion ›",
    "en": "Go there ›",
@@ -1363,6 +1399,244 @@ UI_GEMEINSAM = json.loads(r"""{
    "it": "Link alle novità",
    "rm": "Links a las novitads"
   }
+ },
+ "neu_punkte": {
+  "moveeye": {
+   "5.27.0": {
+    "punkte": [
+     {
+      "id": "tour",
+      "ziel": {
+       "seite": "/karte"
+      },
+      "name": {
+       "de": "Tour abspielen",
+       "en": "Play a tour",
+       "fr": "Rejouer un tour",
+       "it": "Riprodurre un giro",
+       "rm": "Far ir ina tura"
+      },
+      "text": {
+       "de": "Eine gespeicherte Tour läuft auf der Karte ab.",
+       "en": "A saved tour plays on the map.",
+       "fr": "Un tour enregistré se rejoue sur la carte.",
+       "it": "Un giro salvato scorre sulla mappa.",
+       "rm": "Ina tura memorisada va giu sin la charta."
+      },
+      "link": {
+       "de": "Zur Karte ›",
+       "en": "To the map ›",
+       "fr": "Vers la carte ›",
+       "it": "Alla mappa ›",
+       "rm": "Tar la charta ›"
+      }
+     }
+    ],
+    "klein": {
+     "de": "Dieses Fenster führt jetzt mit einem Tipp direkt zur Neuerung und merkt sich, was du gesehen hast.",
+     "en": "This window now takes you straight to what is new with one tap and remembers what you have seen.",
+     "fr": "Cette fenêtre mène maintenant d’un geste à la nouveauté et retient ce que tu as vu.",
+     "it": "Questa finestra ora porta con un tocco alla novità e ricorda ciò che hai visto.",
+     "rm": "Questa fanestra maina ussa cun in tutg directamain a la novitad e sa regorda da quai che ti has vis."
+    }
+   },
+   "5.26.0": {
+    "punkte": [
+     {
+      "id": "hoehe",
+      "ziel": {
+       "seite": "/karte"
+      },
+      "name": {
+       "de": "Karte «Höhe»",
+       "en": "Map «Height»",
+       "fr": "Carte «Altitude»",
+       "it": "Mappa «Quota»",
+       "rm": "Charta «Autezza»"
+      },
+      "text": {
+       "de": "Farben zeigen, wie hoch das Gelände liegt. Antippen zeigt die genaue Höhe.",
+       "en": "Colours show how high the ground is. A tap shows the exact height.",
+       "fr": "Les couleurs montrent l’altitude du terrain. Un toucher donne l’altitude exacte.",
+       "it": "I colori mostrano l’altezza del terreno. Un tocco mostra la quota esatta.",
+       "rm": "Colurs mussan l’autezza dal terren. In tutg mussa l’autezza exacta."
+      },
+      "link": {
+       "de": "Zur Karte ›",
+       "en": "To the map ›",
+       "fr": "Vers la carte ›",
+       "it": "Alla mappa ›",
+       "rm": "Tar la charta ›"
+      }
+     },
+     {
+      "id": "ebenen",
+      "ziel": {
+       "seite": "/karte"
+      },
+      "name": {
+       "de": "Ein Knopf für alle Karten",
+       "en": "One button for all maps",
+       "fr": "Un bouton pour toutes les cartes",
+       "it": "Un pulsante per tutte le mappe",
+       "rm": "In buttun per tut las chartas"
+      },
+      "text": {
+       "de": "Oben links auf der Karte: Standard, Topo, Höhe, swisstopo, 2D oder 3D.",
+       "en": "Top left on the map: Standard, Topo, Height, swisstopo, 2D or 3D.",
+       "fr": "En haut à gauche sur la carte : Standard, Topo, Altitude, swisstopo, 2D ou 3D.",
+       "it": "In alto a sinistra sulla mappa: Standard, Topo, Quota, swisstopo, 2D o 3D.",
+       "rm": "Sura a sanestra sin la charta: Standard, Topo, Autezza, swisstopo, 2D u 3D."
+      },
+      "link": {
+       "de": "Zur Karte ›",
+       "en": "To the map ›",
+       "fr": "Vers la carte ›",
+       "it": "Alla mappa ›",
+       "rm": "Tar la charta ›"
+      }
+     }
+    ],
+    "klein": {
+     "de": "«Setzen» (Zelt, Velo, Feuerstelle …) liegt unter der Karte. Das Protokoll zeigt zuerst die neusten Zeilen. QR-Karten werden schneller gelesen. Eine geschlossene Gruppe in den Einstellungen geht nicht mehr von selbst auf.",
+     "en": "«Set» (tent, bike, fireplace …) is below the map. The log shows the newest lines first. QR cards are read faster. A closed group in the settings no longer opens by itself.",
+     "fr": "«Placer» (tente, vélo, foyer …) se trouve sous la carte. Le journal montre d’abord les lignes les plus récentes. Les cartes QR sont lues plus vite. Un groupe fermé dans les réglages ne s’ouvre plus tout seul.",
+     "it": "«Posa» (tenda, bici, focolare …) è sotto la mappa. Il registro mostra prima le righe più recenti. Le carte QR vengono lette più in fretta. Un gruppo chiuso nelle impostazioni non si apre più da solo.",
+     "rm": "«Metter» (tenda, velo, fueraj …) è sut la charta. Il protocol mussa l’emprim las lingias las pli novas. Cartas QR vegnan legidas pli svelt. Ina gruppa serrada en ils parameters na s’avra betg pli da sasez."
+    }
+   },
+   "5.25.0": {
+    "punkte": [
+     {
+      "id": "seiten",
+      "ziel": {
+       "seite": "/more"
+      },
+      "name": {
+       "de": "Unterseiten neu gestaltet",
+       "en": "Redesigned pages",
+       "fr": "Pages redessinées",
+       "it": "Pagine ridisegnate",
+       "rm": "Paginas cun nov design"
+      },
+      "text": {
+       "de": "Grosse Kacheln und klare Zeilen. Seltenes klappt erst beim Antippen auf.",
+       "en": "Large tiles and clear rows. Rarely used things open only with a tap.",
+       "fr": "De grandes tuiles et des lignes claires. Le reste ne s’ouvre qu’en touchant.",
+       "it": "Riquadri grandi e righe chiare. Ciò che serve di rado si apre solo con un tocco.",
+       "rm": "Grondas plattas e lingias cleras. Quai ch’ins dovra darar s’avra pir cun in tutg."
+      },
+      "link": {
+       "de": "Zu «Mehr» ›",
+       "en": "To «More» ›",
+       "fr": "Vers «Plus» ›",
+       "it": "A «Altro» ›",
+       "rm": "Tar «Dapli» ›"
+      }
+     },
+     {
+      "id": "spielecke",
+      "ziel": {
+       "seite": "/party"
+      },
+      "name": {
+       "de": "Spielecke mit Suche",
+       "en": "Game corner with search",
+       "fr": "Coin jeux avec recherche",
+       "it": "Angolo giochi con ricerca",
+       "rm": "Chantun da gieus cun tschertga"
+      },
+      "text": {
+       "de": "Spiele suchen oder nach Gruppe wählen.",
+       "en": "Search games or choose by group.",
+       "fr": "Chercher un jeu ou choisir par groupe.",
+       "it": "Cercare i giochi o sceglierli per gruppo.",
+       "rm": "Tschertgar gieus u tscherner tenor gruppa."
+      },
+      "link": {
+       "de": "Zur Spielecke ›",
+       "en": "To the game corner ›",
+       "fr": "Vers le coin jeux ›",
+       "it": "All’angolo giochi ›",
+       "rm": "Tar il chantun da gieus ›"
+      }
+     }
+    ],
+    "klein": {
+     "de": "Ein Tipp auf einen QR-Code zeigt ihn gross. Der Not-Aus der Servos steht immer zuoberst. Homepage: Knopf «Kapitel 7».",
+     "en": "A tap on a QR code shows it large. The emergency stop of the servos is always at the top. Homepage: button «Chapter 7».",
+     "fr": "Un toucher sur un code QR l’agrandit. L’arrêt d’urgence des servos est toujours tout en haut. Page d’accueil : bouton «Chapitre 7».",
+     "it": "Un tocco su un codice QR lo ingrandisce. L’arresto d’emergenza dei servo è sempre in cima. Homepage: pulsante «Capitolo 7».",
+     "rm": "In tutg sin in code QR al mussa grond. Il stop d’urgenza dals servos è adina sisum. Homepage: buttun «Chapitel 7»."
+    }
+   },
+   "5.24.0": {
+    "punkte": [
+     {
+      "id": "blatt",
+      "ziel": {
+       "seite": "/?blatt=1"
+      },
+      "name": {
+       "de": "Blatt-Scanner",
+       "en": "Sheet scanner",
+       "fr": "Scanner de feuilles",
+       "it": "Scanner di fogli",
+       "rm": "Scanner da fegls"
+      },
+      "text": {
+       "de": "Ein Blatt vor die Kamera halten: Foto, ausgeschnitten und gerade gerechnet.",
+       "en": "Hold a sheet in front of the camera: photo, cut out and straightened.",
+       "fr": "Tenir une feuille devant la caméra : photo, découpée et redressée.",
+       "it": "Tenere un foglio davanti alla telecamera: foto, ritagliata e raddrizzata.",
+       "rm": "Tegnair in fegl davant la camera: foto, tagliada or e drizzada."
+      },
+      "link": {
+       "de": "Zum Blatt-Scanner ›",
+       "en": "To the sheet scanner ›",
+       "fr": "Vers le scanner ›",
+       "it": "Allo scanner ›",
+       "rm": "Tar il scanner ›"
+      }
+     },
+     {
+      "id": "versteck",
+      "ziel": {
+       "seite": "/tausch/versteck"
+      },
+      "name": {
+       "de": "Verstecktes im Kanal",
+       "en": "Hidden in the channel",
+       "fr": "Caché dans le canal",
+       "it": "Nascosto nel canale",
+       "rm": "Zuppà en il chanal"
+      },
+      "text": {
+       "de": "Neu aufgebaut: fünf Kanäle in Gruppen, Seltenes unter «Mehr».",
+       "en": "Rebuilt: five channels in groups, rarely used things under «More».",
+       "fr": "Reconstruit : cinq canaux en groupes, le reste sous «Plus».",
+       "it": "Rifatto: cinque canali in gruppi, il resto sotto «Altro».",
+       "rm": "Construì da nov: tschintg chanals en gruppas, il rest sut «Dapli»."
+      },
+      "link": {
+       "de": "Zum Versteck ›",
+       "en": "Go there ›",
+       "fr": "Y aller ›",
+       "it": "Vai lì ›",
+       "rm": "Ir là ›"
+      }
+     }
+    ],
+    "klein": {
+     "de": "19 Spiele laufen auf der eigenen Homepage (Einstellungen › System & Updates › Entwickler › Homepage). Spielesammlung: «Racer» entfernt, Hextris behält die Punkte. Der Upload-Schlüssel der Homepage lässt sich wieder setzen.",
+     "en": "19 games run on your own homepage (Settings › System & updates › Developer › Homepage). Game collection: «Racer» removed, Hextris keeps the score. The upload key of the homepage can be set again.",
+     "fr": "19 jeux tournent sur ta propre page d’accueil (Réglages › Système › Développeur › Homepage). Collection de jeux : «Racer» retiré, Hextris garde les points. La clé d’envoi de la page peut de nouveau être définie.",
+     "it": "19 giochi girano sulla tua homepage (Impostazioni › Sistema › Sviluppatore › Homepage). Raccolta di giochi: «Racer» rimosso, Hextris conserva i punti. La chiave di caricamento della homepage si può di nuovo impostare.",
+     "rm": "19 gieus van sin l’atgna homepage (Parameters › Sistem › Sviluppader › Homepage). Collecziun da gieus: «Racer» allontanà, Hextris tegna ils puncts. La clav da chargiar si da la homepage po puspè vegnir messa."
+    }
+   }
+  },
+  "sim": {}
  },
  "neu_ziele": {
   "3.40.0": {

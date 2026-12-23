@@ -2,7 +2,7 @@
 #@ Thema: erkennung, programm
 #@ Einstieg: weit_ki_frame(), weit_pick(), wk_ai(), wk_zones_active(), alarm_gate(), fus_decide() (Wärmebild-Bestätigung),
 #@   _639zw_routes() (/api/wache, /api/weit/…; in ROUTE_HOOKS)
-#@ Überschreibt: AIDetector.infer (180), App._build_section (639n), ThermalCam.wanted (557), alarm_gate (317), news_seen (137), news_state (137),
+#@ Überschreibt: AIDetector.infer (180), App._build_section (639n), ThermalCam.wanted (557), alarm_gate (317),
 #@   timeline_build (559)
 #@ Startet: –
 #@ Tests: werkzeuge/weit_zonen_test.py, weit_wache_selftest
@@ -690,23 +690,7 @@ def heat_confirm_migrate(cfg_in):
 
 HEAT_NOTE = ("New: at night a person alarm counts only when the thermal camera confirms heat in the same direction - "
              "now on for all devices, yours too. By day and without a thermal camera nothing changes. Switch off: Settings → «At night with a thermal camera …».")
-_news_state_639zw = news_state
-_news_seen_639zw = news_seen
-
-
-def news_state(who="web", lang=None):                     # + 639zw: the one-time notice of the thermal confirmation
-    st = _news_state_639zw(who, lang)
-    if CFG.get("heat_fus_note") == "pending" and who not in (CFG.get("heat_fus_seen") or []):
-        it = {"v": APP_VERSION, "t": "🌡 " + tr(HEAT_NOTE, lang), "href": "/settings?setting=alarm_heat_fusion"}
-        st = dict(st, items=[it] + list(st.get("items") or []), show=True)
-    return st
-
-
-def news_seen(who="web"):                                 # + 639zw
-    if CFG.get("heat_fus_note") == "pending":
-        CFG["heat_fus_seen"] = sorted(set(CFG.get("heat_fus_seen") or []) | {who})
-    return _news_seen_639zw(who)
-
+NEWS_NOTES.append(("heat", "heat_fus_note", "heat_fus_seen", "🌡", HEAT_NOTE, "alarm_heat_fusion"))   # the one-time notice in «Neu in dieser Version» (137)
 
 _timeline_build_639zw = timeline_build
 
@@ -1305,7 +1289,7 @@ class _WkCam:
 def weit_wache_selftest():
     keep = {k: CFG.get(k) for k in ("kopf_ov_ki_animal", "kopf_ov_ki_vehicle", "kopf_ov_zones", "kopf_ov_zone_sets", "kopf_wild", "use_case",
                                     "mode", "cam_head", "alarm_heat_fusion", "kopf_ov", "kopf_ov_offset", "thermal_source", "fusion_window_s",
-                                    "fusion_tol_deg", "heat_fus_mig", "heat_fus_note", "heat_fus_seen", "news_seen_web", "news_seen_tk", "sim_on")}
+                                    "fusion_tol_deg", "heat_fus_mig", "heat_fus_note", "heat_fus_seen", "news_seen_web", "news_seen_tk", "news_ticks", "news_links", "sim_on")}
     keep_wk = dict(WK); keep_fus = dict(FUS); keep_heat = list(HEAT)
     sv = {k: globals()[k] for k in ("log_event", "_alarm_gate_639zw", "fus_thermal_ok", "fus_night", "fus_sample", "fus_cover", "servo_pos",
                                     "cam_fov", "wz_head", "_timeline_build_639zw", "save_settings")}
@@ -1440,11 +1424,11 @@ def weit_wache_selftest():
         assert DEFAULTS["heat_fus_mig"] is True, "a new device needs no migration"
         assert heat_confirm_migrate({"alarm_heat_fusion": False, "armed": True}) and CFG["alarm_heat_fusion"] is True
         assert CFG["heat_fus_note"] == "pending" and heat_confirm_migrate({"heat_fus_mig": True}) == []
-        CFG.update(news_seen_web=APP_VERSION, news_seen_tk=APP_VERSION)
+        CFG.update(news_seen_web=APP_VERSION, news_seen_tk=APP_VERSION, news_links="on")
         sw = news_state("web", "de")
-        assert sw["show"] and "nachts" in sw["items"][0]["t"].lower() and sw["items"][0]["href"].endswith("alarm_heat_fusion"), sw["items"][:1]
+        assert sw["show"] and "nachts" in sw["groups"][0]["rows"][0]["t"].lower() and sw["groups"][0]["rows"][0]["href"].endswith("alarm_heat_fusion"), sw["groups"][:1]
         news_seen("web")
-        assert not news_state("web", "de")["show"] and news_state("tk", "de")["show"], "web seen, the window not yet"
+        assert not news_state("web", "de")["show"] and not news_state("tk", "de")["show"], "seen once = done everywhere (owner 23.12.2026: «Gemeinsam»)"
         # the timeline shows the decisions in the language of the page
         globals()["_timeline_build_639zw"] = lambda d, m, l: {"items": [{"type": "log", "kind": "heat", "text": FUS_TXT["veto"] + " (night)", "alarm": True},
                                                                        {"type": "log", "kind": "person", "text": FUS_TXT["confirmed"] + " - alarm counts", "alarm": True}]}

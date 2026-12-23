@@ -1,6 +1,6 @@
 #@ MoveEye – Teil 639zc: Links zu Neuerungen – im Fenster «Neu in …» bei jeder Neuerung ein kleiner Link zur Funktion (Seite, Reiter, Einstellung), Schalter «Links zu Neuerungen» im Entwickler-Bereich, Standard aus dem Projektschalter «projekt_veroeffentlicht». Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: _tcp_639zc() (in TEXT_CHOICE_HOOKS), NEWS_LINK_MODES (news_links auto | on | off), Ziele in ui_gemeinsam.json «neu_ziele», Logik in 137
+#@ Einstieg: _tcp_639zc() (in TEXT_CHOICE_HOOKS), _help_news() (Anleitung), NEWS_LINK_MODES (news_links auto | on | off), Ziele in ui_gemeinsam.json «neu_ziele», Logik in 137
 #@ Überschreibt: –
 #@ Startet: –
 #@ Tests: news_links_selftest
@@ -9,7 +9,8 @@
 # Wunsch Besitzer (01.11.2026): nach einem Update zeigt MoveEye «Neu in …» - neu steht bei jeder Neuerung ein Link, der direkt
 # zur neuen Funktion springt. Gilt genauso im Simulator (scripts/news.gd).
 #   * Die Ziele: simulator3d/ui_gemeinsam.json «neu_ziele» (Version -> Ziel, für beide Programme). Logik in Teil 137
-#     (news_links_on, news_href, news_link_item); Web 530 (newsGo, keyOpen: /settings?setting=<Einstellung> klappt die Karte
+#     (news_links_on, news_href, news_link_item); Seit 5.27.0 kommen die Zeilen des Fensters aus «neu_punkte» (Teil 137); «neu_ziele» liest noch
+#     der Simulator. Web 530 (newsGo, keyOpen: /settings?setting=<Einstellung> klappt die Karte
 #     auf und hebt die Zeile kurz hervor), Pi-Fenster 570 (öffnet die Seite im Browser).
 #   * Schalter «Links zu Neuerungen» = news_links auto | on | off, nur im Entwickler-Bereich (Abschnitt «Developer»),
 #     mit dem Simulator geteilt (ui_gemeinsam.json «shared» / «sync», Teil 639zb).
@@ -58,6 +59,42 @@ def _tcp_639zc(key):                                      # + 639zc: «Links zu 
 TEXT_CHOICE_HOOKS.append(_tcp_639zc)
 
 
+
+# the manual: one paragraph in «Tipps & Tricks» (one JSON literal - data zip)
+NEWS_HELP_JS = r"""{
+"de": "<p id=\"neu-help\"><b>✨ Neu in dieser Version:</b> Nach einem Update zeigt die Live-Seite, was neu ist. Tippe auf eine Zeile: Die Funktion geht auf und die Zeile bekommt ein ✓. Das Fenster kommt wieder, bis alle Zeilen ein ✓ haben oder du «OK, alles gesehen» tippst. «Später» schliesst es nur. Was du gesehen hast, gilt für alle Geräte und das Pi-Fenster. Hast du Updates ausgelassen, stehen die älteren Versionen zugeklappt darunter. Ganz abschalten: Einstellungen → Updates → «Nach Update zeigen, was neu ist».</p>",
+"en": "<p id=\"neu-help\"><b>✨ New in this version:</b> after an update the live page shows what is new. Tap a row: the function opens and the row gets a ✓. The window comes back until every row has a ✓ or you tap «OK, all seen». «Later» only closes it. What you have seen counts for all devices and the Pi window. If you left out updates, the older versions are folded below. Switch it off: Settings → Updates → «After an update: show what is new».</p>",
+"fr": "<p id=\"neu-help\"><b>✨ Nouveau dans cette version :</b> après une mise à jour, la page Live montre les nouveautés. Touche une ligne : la fonction s’ouvre et la ligne reçoit un ✓. La fenêtre revient jusqu’à ce que toutes les lignes aient un ✓ ou que tu touches «OK, tout vu». «Plus tard» la ferme seulement. Ce que tu as vu compte pour tous les appareils et la fenêtre du Pi. Si tu as sauté des mises à jour, les versions plus anciennes sont repliées en dessous. Désactiver : Réglages → Mises à jour → «Après une mise à jour : nouveautés».</p>",
+"it": "<p id=\"neu-help\"><b>✨ Novità di questa versione:</b> dopo un aggiornamento la pagina Live mostra le novità. Tocca una riga: la funzione si apre e la riga riceve un ✓. La finestra torna finché tutte le righe hanno un ✓ o tocchi «OK, visto tutto». «Più tardi» la chiude soltanto. Ciò che hai visto vale per tutti i dispositivi e per la finestra del Pi. Se hai saltato degli aggiornamenti, le versioni più vecchie sono chiuse sotto. Disattivare: Impostazioni → Aggiornamenti → «Dopo un aggiornamento: novità».</p>",
+"rm": "<p id=\"neu-help\"><b>✨ Nov en questa versiun:</b> Suenter in update mussa la pagina Live tge ch’è nov. Tutga ina lingia: la funcziun s’avra e la lingia survegn in ✓. La fanestra turna fin che tut las lingias han in ✓ u che ti tutgas «OK, vis tut». «Pli tard» la serra mo. Quai che ti has vis vala per tut ils apparats e la fanestra dal Pi. Sche ti has surseglì updates, èn las versiuns pli veglias plegadas sutvart. Deactivar: Parameters → Updates → «Suenter in update: mussar las novitads».</p>"
+}"""
+try:
+    NEWS_HELP = json.loads(NEWS_HELP_JS)
+except ValueError:
+    NEWS_HELP = {}
+
+
+def _help_news(doc, lang):
+    """the paragraph right under the heading of «Tipps & Tricks» (once; a manual without the section stays as it is)"""
+    p = NEWS_HELP.get(lang)
+    if not p or not isinstance(doc, str) or 'id="neu-help"' in doc:
+        return doc
+    i = doc.find('<section id="tips"')
+    j = doc.find("</h2>", i) if i >= 0 else -1
+    return doc[:j + 5] + p + doc[j + 5:] if j >= 0 else doc
+
+
+try:                                                           # (without the data zip the pages are short stand-ins - nothing to do)
+    _hp_en_nw = HELP_PAGE.find('<div lang="en">')
+    if _hp_en_nw > 0:
+        HELP_PAGE = _help_news(HELP_PAGE[:_hp_en_nw], "de") + _help_news(HELP_PAGE[_hp_en_nw:], "en")
+    for _L in ("fr", "it", "rm"):
+        if HELP_X.get(_L):
+            HELP_X[_L] = _help_news(HELP_X[_L], _L)
+except Exception as _e:
+    print(f"639zc help: {_e}")
+
+
 def news_links_selftest():
     """targets of ui_gemeinsam.json «neu_ziele» are valid, the links follow the project switch and the own choice"""
     U = UI_GEMEINSAM
@@ -78,6 +115,7 @@ def news_links_selftest():
             assert str(z["seite"]).startswith("/"), f"639zc: {v}: page must start with /"
         if z.get("sim_aktion"):
             assert isinstance(z["sim_aktion"], dict) and z["sim_aktion"].get("action"), f"639zc: {v}: sim_aktion needs «action»"
+    assert HELP_PAGE.count('id="neu-help"') == 2 and all('id="neu-help"' in HELP_X[x] for x in ("fr", "it", "rm") if HELP_X.get(x)), "639zc: manual"
     keep = CFG.get("news_links"), U.get("projekt_veroeffentlicht")
     try:
         CFG["news_links"] = "auto"; U["projekt_veroeffentlicht"] = False

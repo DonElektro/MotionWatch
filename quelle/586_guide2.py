@@ -374,7 +374,7 @@ FACTORY_KEEP = {
     "ai_model", "ai_own_url", "ai_own_auto", "ai_own_check_day", "fa_learn_auto", "species_model", "helper_use", "helper_url", "helper_code",
     # paths, the language of the page and internal markers (otherwise old migrations / news would run again)
     "record_dir", "storage_path", "lang", "sim_autostart_v2", "dev_phase_done", "app_icon_moveeye_done", "app_icon_orange_done",
-    "news_seen_web", "news_seen_tk", "weekcheck_last", "weekrep_last", "report_last_day",
+    "news_seen_web", "news_seen_tk", "news_ticks", "weekcheck_last", "weekrep_last", "report_last_day",
     # updates (Besitzer, development phase: the fast test updates must keep working after a reset)
     "update_mode", "update_url", "update_token", "update_unsigned", "update_unsigned_t", "update_hour", "update_push", "update_notified",
 }

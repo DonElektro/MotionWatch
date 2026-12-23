@@ -879,35 +879,82 @@ class App:
         self.root.after(30, self._update_video); self.root.after(500, self._update_state)
         self.root.after(2500, self._news)                  # 2.96.3: after an update: what is new
 
-    def _news(self, force=False):
-        """2.96.3: a small window «Neu in dieser Version» (once per version; «Nicht mehr anzeigen» switches it off)"""
+    def _news(self):
+        """«Neu in dieser Version» (137): a row = a click opens its page and ticks it, for all devices; back at the next start until every
+        row is ticked or OK. «Später» / × only closes"""
         try:
             st = news_state("tk")
-            if not (st["show"] or force):
+            if not st["show"]:
                 return
             top = tk.Toplevel(self.root); top.title("MoveEye " + st["version"]); top.configure(bg=C["panel"]); top.transient(self.root)
-            tk.Label(top, text="✨ " + tr("New in this version"), bg=C["panel"], fg=C["txt"], font=("TkDefaultFont", 13, "bold")).pack(anchor="w", padx=16, pady=(14, 6))
-            for it in st["items"] or [{"v": st["version"], "t": tr("No changes noted.")}]:
-                tk.Label(top, text=it["v"] + "  " + it["t"], bg=C["panel"], fg=C["txt"], wraplength=520, justify="left").pack(anchor="w", padx=16, pady=2)
-                if it.get("href"):                         # Links zu Neuerungen (137): opens the page in the browser
-                    ln = tk.Label(top, text=st["lt"]["go"], bg=C["panel"], fg=C.get("acc", "#3b8cff"), cursor="hand2")
-                    ln.pack(anchor="w", padx=72)
-                    ln.bind("<Button-1>", lambda _e, h=it["href"]: (news_seen("tk"), top.destroy(), self._open_page(h)))
-                elif it.get("where") == "sim":
-                    tk.Label(top, text="(" + st["lt"]["sim"] + ")", bg=C["panel"], fg=C.get("mut", C["txt"])).pack(anchor="w", padx=72)
-            if st["next"]:
-                tk.Label(top, text="🔜 %s (%d/%d)" % (tr("Next in the makeover"), st["done"], st["total"]), bg=C["panel"], fg=C["txt"],
-                         font=("TkDefaultFont", 11, "bold")).pack(anchor="w", padx=16, pady=(10, 2))
-                for x in st["next"]:
-                    tk.Label(top, text="%d. %s" % (x["n"], x["t"]), bg=C["panel"], fg=C.get("mut", C["txt"]), justify="left").pack(anchor="w", padx=24)
-            bf = tk.Frame(top, bg=C["panel"]); bf.pack(fill="x", padx=16, pady=12)
-            def close(off):
-                if off:
-                    CFG["news_popup"] = False
-                news_seen("tk"); top.destroy()
-            tk.Button(bf, text=tr("OK"), command=lambda: close(False)).pack(side="right")
-            tk.Button(bf, text=tr("Do not show any more"), command=lambda: close(True)).pack(side="right", padx=8)
-            top.protocol("WM_DELETE_WINDOW", lambda: close(False))
+            lt, bg, mut = st["lt"], C["panel"], C.get("mut", C["txt"]); box = tk.Frame(top, bg=bg); box.pack(fill="both", expand=True); opened = [""]
+
+            def lab(p, text, fg=C["txt"], font=("DejaVu Sans", 10), px=16, py=1, **k):
+                w = tk.Label(p, text=text, bg=bg, fg=fg, font=font, wraplength=470, justify="left", anchor="w", **k)
+                w.pack(anchor="w", fill="x", padx=px, pady=py)
+                return w
+
+            def go(r):
+                news_tick(r["id"]); self._open_page(r["href"]); paint()
+
+            def fill(g):
+                for r in g["rows"]:
+                    f = tk.Frame(box, bg=bg, cursor="hand2" if r["href"] else ""); f.pack(fill="x", padx=16, pady=6)
+                    if r["href"] or r["ok"]:
+                        cv = tk.Canvas(f, width=24, height=24, bg=bg, highlightthickness=0); cv.pack(side="left", anchor="n", padx=(0, 10))
+                        cv.create_oval(2, 2, 22, 22, width=2, outline=C["grn"] if r["ok"] else mut, fill=C["grn"] if r["ok"] else bg)
+                        if r["ok"]:
+                            cv.create_line(7, 12, 11, 16, 17, 8, width=2, fill="#ffffff")
+                    x = tk.Frame(f, bg=bg); x.pack(side="left", fill="x", expand=True)
+                    lab(x, r["n"], font=("DejaVu Sans", 11, "bold"), px=0); lab(x, r["t"], px=0)
+                    if r["href"]:
+                        lab(x, r["l"], fg=C["acc"], px=0)
+                        for w in [f] + f.winfo_children() + x.winfo_children():
+                            w.bind("<Button-1>", lambda _e, r=r: go(r))
+                if any(g["small"]):
+                    if g["rows"]:
+                        lab(box, lt["klein"], font=("DejaVu Sans", 10, "bold"), py=(6, 0))
+                    for s in g["small"]:
+                        lab(box, s, fg=mut)
+
+            def cnt(g):
+                return lt["gesehen"].replace("{a}", str(sum(r["ok"] for r in g["rows"]))).replace("{b}", str(len(g["rows"]))) if any(r["href"] for r in g["rows"]) else ""
+
+            def paint():
+                n = news_state("tk")
+                if not n["show"]:
+                    top.destroy(); return
+                top._sig = json.dumps(n["groups"])
+                for w in box.winfo_children():
+                    w.destroy()
+                g0 = n["groups"][0]
+                lab(box, "MoveEye " + g0["v"], fg=mut, py=(12, 0)); lab(box, lt["titel"], font=("DejaVu Sans", 14, "bold"))
+                if cnt(g0):
+                    lab(box, cnt(g0), fg=mut)
+                fill(g0)
+                for g in n["groups"][1:]:                  # left out versions: folded, one open at a time
+                    on = opened[0] == g["v"]
+                    w = lab(box, ("▾ " if on else "▸ ") + "MoveEye " + g["v"] + ("   " + cnt(g) if cnt(g) else ""), font=("DejaVu Sans", 10, "bold"), py=5, cursor="hand2")
+                    w.bind("<Button-1>", lambda _e, g=g, on=on: (opened.__setitem__(0, "" if on else g["v"]), paint()))
+                    if on:
+                        fill(g)
+                if n["next"]:
+                    lab(box, "🔜 %s (%d/%d)" % (tr("Next in the makeover"), n["done"], n["total"]), font=("DejaVu Sans", 10, "bold"), py=(8, 0))
+                    for x in n["next"]:
+                        lab(box, "%d. %s" % (x["n"], x["t"]), fg=mut)
+
+            def follow():                                  # ticked or done on the phone meanwhile
+                if not top.winfo_exists():
+                    return
+                n = news_state("tk")
+                if not n["show"] or json.dumps(n["groups"]) != top._sig:
+                    paint()
+                if top.winfo_exists():
+                    top.after(5000, follow)
+            bf = tk.Frame(top, bg=bg); bf.pack(side="bottom", fill="x", padx=16, pady=12)
+            tk.Button(bf, text=lt["ok"], command=lambda: (news_seen("tk"), top.destroy()), bg=C["acc"], fg="#ffffff", relief="flat", pady=8).pack(fill="x")
+            tk.Button(bf, text=lt["spaeter"], command=top.destroy, relief="flat", pady=8).pack(fill="x", pady=(6, 0))
+            paint(); follow()
         except Exception as e:
             print("news:", e)
 

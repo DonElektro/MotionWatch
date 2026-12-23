@@ -1,7 +1,7 @@
 #@ MoveEye – Teil 639zzzzs: Aufnahmeordner ab Werk 8 GB (vorher 2 GB), höchstens die Hälfte des Laufwerks; einmal beim Update 2 GB -> 8 GB (Laufwerk ab 16 GB) mit Hinweis. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: medien, programm
 #@ Einstieg: rec8_migrate()
-#@ Überschreibt: news_seen (639zzzv), news_state (639zzzv)
+#@ Überschreibt: –
 #@ Startet: –
 #@ Tests: werkzeuge/aufnahme_8gb_test.py
 #@ Entscheide: record_max_gb ab Werk 8.0, höchstens die Hälfte des Laufwerks; alter Standard 2.0 einmal auf 8.0 (Besitzer 21.11.2026)
@@ -41,24 +41,7 @@ def rec8_migrate(cfg_in):
     return [f"recordings folder 2 GB -> 8 GB (drive {total / 1024 ** 3:.0f} GB)"]
 
 
-_news_state_639zzzzs = news_state
-_news_seen_639zzzzs = news_seen
-
-
-# wraps: news_state
-def news_state(who="web", lang=None):                     # + 639zzzzs: the one-time notice of the 8 GB
-    st = _news_state_639zzzzs(who, lang)
-    if CFG.get("rec8_note") == "pending" and who not in (CFG.get("rec8_seen") or []):
-        it = {"v": APP_VERSION, "t": "🗄 " + tr(REC8_NOTE, lang), "href": "/settings?setting=record_max_gb"}
-        st = dict(st, items=[it] + list(st.get("items") or []), show=True)
-    return st
-
-
-# wraps: news_seen
-def news_seen(who="web"):                                 # + 639zzzzs
-    if CFG.get("rec8_note") == "pending":
-        CFG["rec8_seen"] = sorted(set(CFG.get("rec8_seen") or []) | {who})
-    return _news_seen_639zzzzs(who)
+NEWS_NOTES.append(("rec8", "rec8_note", "rec8_seen", "🗄", REC8_NOTE, "record_max_gb"))   # the one-time notice in «Neu in dieser Version» (137)
 
 
 _HX_REC8 = {

@@ -1,15 +1,16 @@
 #@ MoveEye – Teil 137: «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: programm, web
-#@ Einstieg: news_state(), news_seen(), news_href(), changes_doc() (die Änderungsliste, auch für 584)
+#@ Einstieg: news_state(), news_tick(), news_seen(), NEWS_NOTES (einmalige Hinweise späterer Teile), news_href(), changes_doc() (die Änderungsliste, auch für 584)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: werkzeuge/neu_in_test.py
-#@ Entscheide: 4.97.1 (Besitzer 15.12.2026 19:04): «Neu in …» nach Updates wieder da – eine gemeinsame Funktion für die Änderungsliste
+#@ Tests: werkzeuge/neu_in_test.py, werkzeuge/neu_fenster_test.py
+#@ Entscheide: 4.97.1 (Besitzer 15.12.2026 19:04): «Neu in …» nach Updates wieder da – eine gemeinsame Funktion für die Änderungsliste;
+#@   grosse Neuerungen mit Link und ✓, wieder da bis alles gesehen oder OK, für alle Geräte gemeinsam (Besitzer 23.12.2026 15:24)
 # ----------------------------------------------------------------------------
 # 2.96.3 (Wunsch Besitzer, während dem grossen Makeover): nach jedem Update erscheint am PC einmal eine kurze Info - was neu ist
 # (aus der Änderungsliste am Dateianfang, alle Versionen seit der zuletzt gesehenen) und was als Nächstes kommt
-# (MAKEOVER_NEXT, wird bei jeder Makeover-Version nachgeführt). Web und Fenster merken sich getrennt, was gesehen wurde
-# (news_seen_web / news_seen_tk). Abschaltbar mit «news_popup».
+# (MAKEOVER_NEXT, wird bei jeder Makeover-Version nachgeführt). Abschaltbar mit «news_popup».
+# Ab 5.27.0 (Besitzer 23.12.2026 15:24): was gesehen wurde, gilt für alle Geräte und das Pi-Fenster zusammen (unten «Grosse Neuerungen»).
 # ----------------------------------------------------------------------------
 # the makeover list (Besitzer, 28.10.2026): number, title - what is still to come (done ones are taken out)
 MAKEOVER_ALL = [
@@ -118,24 +119,93 @@ def news_link_item(it, lang=None):
     return it
 
 
-def news_state(who="web", lang=None):
-    seen = str(CFG.get("news_seen_" + who) or "")
-    ent = news_entries()
-    cur = APP_VERSION
-    if seen == cur:
-        items = []
-    elif not seen:
-        items = [{"v": cur, "t": ent.get(cur, "")}] if ent.get(cur) else []
-    else:
-        vs = sorted((v for v in ent if _news_vt(seen) < _news_vt(v) <= _news_vt(cur)), key=_news_vt, reverse=True)[:6]
-        items = [{"v": v, "t": ent[v]} for v in vs]
-    items = [news_link_item(x, lang) for x in items]
-    return {"version": cur, "show": bool(items) and bool(CFG.get("news_popup", True)), "items": items, "next": news_next(),
-            "fresh": not seen,                               # 639zzs: never seen any = a new device - the browser shows no news then
+# ---- Grosse Neuerungen (Besitzer 23.12.2026 15:24) ----------------------------------------------------------------------------
+# Texte und Ziele: simulator3d/ui_gemeinsam.json «neu_punkte» -> «moveeye» (Version X.Y.0 -> punkte / klein oder keine). Jeder Punkt ist
+# eine Zeile: antippen öffnet das Ziel und setzt ein ✓ (news_tick, gemerkt als «Version:id» in news_ticks). Das Fenster kommt auf der
+# Hauptseite wieder, bis alle Zeilen ein ✓ haben oder OK getippt ist (news_seen); «Später» merkt nichts. Gilt für alle Geräte und das
+# Pi-Fenster zusammen: es zählt der neuere der beiden alten Merker (news_seen_web / news_seen_tk), geschrieben werden beide.
+CFG.setdefault("news_ticks", []); DEFAULTS.setdefault("news_ticks", [])
+NEWS_MAX = 6                                                 # so many versions X.Y in the window at most
+NEWS_NOTES = []                                              # one-time notices of later parts: (id, CFG key «pending», CFG key «seen», symbol, text, setting)
+
+
+def news_last():
+    """the version seen last, on any device ('' = never: a new device)"""
+    return max((str(CFG.get("news_seen_" + w) or "") for w in ("web", "tk")), key=lambda v: _news_vt(v) if v else (-1,))
+
+
+def news_points(v):
+    """the entry of a version in «neu_punkte» ({} = none)"""
+    z = (((globals().get("UI_GEMEINSAM") or {}).get("neu_punkte") or {}).get("moveeye") or {}).get(str(v))
+    return z if isinstance(z, dict) else {}
+
+
+def _news_notes():
+    return [n for n in NEWS_NOTES if CFG.get(n[1]) == "pending" and not CFG.get(n[2])]
+
+
+def _news_groups(lang=None):
+    """what is not done yet, newest first: [{v, rows: [{id, n, t, l, href, ok}], small: [text]}] - one group per X.Y (5.27.1 brings the
+    points of 5.27.0 along); the one-time notices are the first rows of the newest group"""
+    L = lang or cur_lang()
+    tx = lambda d: str((d or {}).get(L) or (d or {}).get("en") or "")
+    seen, ent, ticks = news_last(), news_entries(), set(CFG.get("news_ticks") or [])
+    cur, on = _news_vt(APP_VERSION), news_links_on()
+    vs = [v for v in ent if _news_vt(seen) < _news_vt(v) <= cur] if seen else [v for v in ent if v == APP_VERSION]
+    out = []
+    for v in sorted(vs, key=_news_vt, reverse=True):
+        if not out or _news_vt(out[-1]["v"])[:2] != _news_vt(v)[:2]:
+            if len(out) == NEWS_MAX:
+                break
+            out.append({"v": v, "rows": [], "small": []})
+        g, e = out[-1], news_points(v)
+        for p in e.get("punkte") or []:
+            k = v + ":" + str(p.get("id"))
+            g["rows"].append({"id": k, "n": tx(p.get("name")), "t": tx(p.get("text")), "l": tx(p.get("link")),
+                              "href": news_href(p.get("ziel")) if on else "", "ok": k in ticks})
+        g["small"].append(tx(e.get("klein")) if e.get("klein") else ent[v])
+    notes = _news_notes()
+    if notes and not out:
+        out.append({"v": APP_VERSION, "rows": [], "small": []})
+    label = {k: l for lst in (TOGGLES, SLIDERS, TEXTS) for _s, k, l, *_r in lst} if notes else {}
+    for nid, _p, _s, ic, text, key in reversed(notes):
+        k = "note:" + nid
+        out[0]["rows"].insert(0, {"id": k, "n": (ic + " " + tr(label.get(key, ""), L)).strip(), "t": tr(text, L), "l": news_hint("neu_link", L),
+                                  "href": news_href({"einstellung": key}) if on else "", "ok": k in ticks})
+    return out
+
+
+def news_state(who="web", lang=None, can=True):
+    """can = may this user tick for everybody (POST /api/news)? Otherwise only the texts: no link, no ✓, the browser remembers its own OK"""
+    gs = _news_groups(lang)
+    if not can:
+        for g in gs:
+            for r in g["rows"]:
+                r["href"] = ""
+    return {"version": APP_VERSION, "show": bool(gs) and bool(CFG.get("news_popup", True)), "groups": gs, "can": bool(can),
+            "next": news_next(), "fresh": not news_last(),   # 639zzs: never seen any = a new device - the browser shows no news then
             "done": len(MAKEOVER_DONE), "total": len(MAKEOVER_ALL), "links": news_links_on(),
-            "lt": {"go": news_hint("neu_link", lang), "sim": news_hint("neu_in_sim", lang)}}
+            "lt": {k: news_hint("neu_" + k, lang) for k in ("titel", "gesehen", "klein", "ok", "spaeter")}}
+
+
+def news_tick(rid):
+    """one row seen; the last one = everything done. Only a row that is in the window right now counts (False = unknown)"""
+    ids = [r["id"] for g in _news_groups("en") for r in g["rows"]]
+    if rid not in ids:
+        return False
+    have = set(CFG.get("news_ticks") or []) | {rid}
+    if have >= set(ids):
+        news_seen()
+    else:
+        CFG["news_ticks"] = [k for k in ids if k in have]    # old ones go by themselves
+        save_settings()
+    return True
 
 
 def news_seen(who="web"):
-    CFG["news_seen_" + who] = APP_VERSION
+    """OK or everything ticked: this version is done, on every device and in the window of the Pi"""
+    for n in _news_notes():
+        CFG[n[2]] = ["tk", "web"]
+    CFG["news_seen_web"] = CFG["news_seen_tk"] = APP_VERSION
+    CFG["news_ticks"] = []
     save_settings()

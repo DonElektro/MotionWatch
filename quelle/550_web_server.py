@@ -2065,9 +2065,13 @@ class WebStream:
                 d = body()
                 if d.get("off"):
                     CFG["news_popup"] = False
-                news_seen(who)
+                if "tick" in d:                              # 5.27.0: one row seen; the last one = done
+                    news_tick(str(d.get("tick"))[:80])
+                else:
+                    news_seen(who)
             lg = str(request.args.get("lang") or "")[:3]
-            return reply(dict(news_state(who, lg if lg in LANGS else None), ok=True))
+            can = role_allows(getattr(g, "role", "admin"), "/api/news", "POST", {}, user_req_perms(g))
+            return reply(dict(news_state(who, lg if lg in LANGS else None, can is True), ok=True))
 
         @app.route("/api/sim_diary")
         def api_sim_diary():                                 # 2.96.1: the diary of the simulator
