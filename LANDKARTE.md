@@ -2647,7 +2647,7 @@ Trailer der Geschichten (Besitzer 31.10.2026) – live im Browser: /sim/trailer?
 - Themen (CI): programm, simulator, web
 - Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/trailer_test.gd` · Selbsttest `trl_selftest`
 
-### `639o_bedienleiste.py` · 647 Zeilen
+### `639o_bedienleiste.py` · 651 Zeilen
 Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seite mit Reitern): Kopf – Reiterzeile und Statuszeile einzeln einklappbar (Griff, roter Punkt bei Warnungen, pro Gerät gemerkt); Leiste unter den Reitern – Einfach / Experte · Symbole farbig / schlicht · Beim Start: Nur Gruppen · Alle zuklappen / Meine Ansicht (639r; lange drücken: Nur Gruppen) / Alle aufklappen.
 - Einstieg (Kopf): _pf_mwb() (in PAGE_FILTERS: Baustein auf jeder Seite mit Reitern), MWB_JS (paintVw(): «⇕» nur ohne Live und mit Klappkarten, Beobachter für spätere Karten 20.12.2026; Seiten-Tempo 18.12.2026: items() fragt jeden Elternteil nur einmal – shown(x, memo)), MWB_CSS, mwb_tx(), mwb_help(), window.MWB_PAGE
 - Entscheide (Kopf): Kopfbereich einklappbar, beide Teile einzeln; eine einheitliche Bedienleiste oben auf jeder Seite (Besitzer 31.10.2026); Statusleiste: ein Klappknopf, zugeklappt mit Zustand, offen ohne Doppel (Besitzer 12.12.2026); «⇕» nicht mehr auf Live (Statuszeile bekommt den Platz, «👁 1» in der ersten Zeile), dafür auf jeder anderen Seite mit Klappkarten, ohne Klappkarten ausgeblendet statt grau – auch wenn Karten später kommen (Besitzer 20.12.2026)
@@ -3248,7 +3248,7 @@ Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dor
 - Themen (CI): programm, spiele
 - Tests: `werkzeuge/spiele_ordnen_test.py` · Selbsttest `spiele_ordnen_selftest`
 
-### `639zzp_qr_karten.py` · 1800 Zeilen
+### `639zzp_qr_karten.py` · 1802 Zeilen
 «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEye liest den Code und führt den Befehl darin aus. Nur eigene Karten gelten (Prüfnummer HMAC mit einem Schlüssel dieses Geräts), Karten sperren, «Karten-Werkstatt» im Web.
 - Einstieg (Kopf): qrk_start() / qrk_loop() / qrk_tick() (Kamera lesen), qrk_parse(), qrk_exec(), qrk_create(), QRK_PAGE (/karten), _639zzp_routes() (in ROUTE_HOOKS), _pf_qrk() (in PAGE_FILTERS), _tcp_639zzp() (in TEXT_CHOICE_HOOKS)
 - Entscheide (Kopf): Idee 13 QR-Befehls-Karten (Besitzer, Entscheide 10.11.2026, fest); zwei Formen pro Karte wählbar (11.11.2026)
