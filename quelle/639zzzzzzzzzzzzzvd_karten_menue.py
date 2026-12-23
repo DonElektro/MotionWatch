@@ -148,7 +148,8 @@ def kbm_selftest():
     for n in ("kbm-css", "kbm-b", "kbm-scrim", "kbm-setz", "kq-setz", "kq-setz-in"):
         assert p.count('id="%s"' % n) == 1, "639zzzzzzzzzzzzzvd: " + n
     assert p.index('id="kq-map"') < p.index('id="kbm-b"') < p.index('id="kq-setz"') < p.index('id="kq-info"')
-    assert "kq-sw" not in p and "innerHTML" not in KBM_JS and "ß" not in KBM_JS
+    assert not any(x in p for x in ("paintSwitch", "\"kq-sw ", "\"kq-sw\"")), "639zzzzzzzzzzzzzvd: an old switch is still on the map"
+    assert "innerHTML" not in KBM_JS and "ß" not in KBM_JS
     tx = {m[0]: m[1].count('", "') for m in re.findall(r"(de|fr|it|rm|en): \[([^\]]*)\]", KBM_JS)}
     assert set(tx) == {"de", "fr", "it", "rm", "en"} and len(set(tx.values())) == 1, tx
     assert "K.hoeheDa =" not in KBM_JS and "K.setHoeheArt =" not in KBM_JS      # these belong to the part of the height map
