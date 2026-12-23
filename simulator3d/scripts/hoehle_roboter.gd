@@ -50,6 +50,7 @@ var last_pose := "gerade"
 var aktiv := false                     # driven: physics on
 var start_xf := Transform3D()          # where it stands in the lab (world)
 var eingabe := Vector2.ZERO            # (vor, rechts) from the figure's input
+var trigger := Vector2.ZERO            # vehicles: (R2 gas, L2 brake / backwards), 0 … 1 (hoehle_labor.gd)
 var manual := Vector3.ZERO             # (for the Gang-KI: like the lab)
 var innen := true                      # in the cave (gang / hall): the height map is lowered there
 var speed := 0.0
@@ -198,6 +199,7 @@ func anhalten() -> void:
 	if model != null and is_instance_valid(model) and model.space_rid.is_valid() and _old_iter > 0:
 		PhysicsServer3D.space_set_param(model.space_rid, PhysicsServer3D.SPACE_PARAM_SOLVER_ITERATIONS, _old_iter)
 	eingabe = Vector2.ZERO
+	trigger = Vector2.ZERO
 	manual = Vector3.ZERO
 
 
@@ -254,7 +256,7 @@ func _paint_btn(_b, _on) -> void:
 func _physics_process(dt: float) -> void:
 	if not aktiv or not gebaut():
 		return
-	var c := Vector3(0.0, clampf(eingabe.x, -1.0, 1.0), clampf(-eingabe.y, -1.0, 1.0))
+	var c := Vector3(0.0, clampf(eingabe.x + trigger.x - trigger.y, -1.0, 1.0), clampf(-eingabe.y, -1.0, 1.0))
 	if absf(c.y) < 0.08 and absf(c.z) < 0.08:
 		c = Vector3.ZERO
 	if c != Vector3.ZERO and bew.mode not in ["gang", "ring"]:
@@ -265,6 +267,8 @@ func _physics_process(dt: float) -> void:
 	_schub(c != Vector3.ZERO)
 	manual = c
 	bew.cmd = c
+	if ist_fahrzeug():
+		bew.bremse = trigger.y
 	bew.keys = Vector2(clampf(c.z + c.x, -1.0, 1.0), c.y)
 	ki.setze_befehl(Vector3(c.y, c.x, c.z))
 	ki.step(dt)

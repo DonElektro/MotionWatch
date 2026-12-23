@@ -28,6 +28,8 @@ const ORTE := [["fels", "Fels"], ["schlamm", "Schlamm"], ["schnee", "Schnee"], [
 const ANLEITUNG := [
 	"Quad: 4 Räder, jedes einzeln gefedert. Mover: 6 Räder an Wippen (wie ein Mars-Rover), er steigt über höhere Stufen. Beide tragen den MoveEye-Kopf auf dem Mast.",
 	"Lenkung: Panzerlenkung dreht an Ort; «wie ein Auto» lenkt mit den Vorderrädern (der Regler «Lenkwinkel» gilt für die Mitte der Achse, das kurveninnere Rad schlägt mehr ein); Allradlenkung fährt auch seitwärts.",
+	"Controller: linker Stick lenkt (bei Allradlenkung fährt er seitwärts), rechter Stick dreht / lenkt immer. R2 (RT) = Gas, L2 (LT) = Bremse und aus dem Stand rückwärts, beide stufenlos. Steuerkreuz hoch / runter = Tempo-Stufe, R1 / L1 (RB / LB) = Lenkart.",
+	"In der geheimen Höhle und draussen im Bergtal lenkt der Stick bei jeder Lenkart, R2 (RT) und L2 (LT) gelten auch dort. Das Steuerkreuz bleibt dort bei Lampe, Nacht, Rucksack und Ort; Modell und Lenkart wählt man vor dem Losfahren.",
 	"Antrieb: Allrad oder nur Heck (2WD, wie ein Modellauto). Die Schlupfregelung vergleicht nur Raddrehzahl und Tempo – den Boden kennt sie nicht.",
 	"Gelände: Fels mit Stufen 10 und 20 cm, Schlamm, Schnee, Gras, Kies und ein Hang von 5 bis 45°. Jeder Boden hat seine eigene Haftung, seinen Rollwiderstand und sein Einsinken.",
 	"Am Hang: ohne Fahrbefehl hält die Bremse. Das Fahrzeug steht, solange die Haftung reicht (Fels bis etwa 42°, Gras 37°, Schnee 19°) – darüber rutscht es.",
@@ -76,7 +78,7 @@ func _lenkung(pg: VBoxContainer) -> void:
 
 
 func _fahren(pg: VBoxContainer) -> void:
-	pg.add_child(UI.small(T.t("W / S vor / zurück · Q / E lenken · A / D seitwärts (Allrad) · Leertaste Stopp. Klick in die Welt = dorthin fahren.")))
+	pg.add_child(UI.small(T.t("W / S vor / zurück · A / D oder Q / E lenken (Allradlenkung: A / D seitwärts) · Leertaste Stopp. Klick in die Welt = dorthin fahren.")))
 	var gr := GridContainer.new()
 	gr.columns = 3
 	gr.add_theme_constant_override("h_separation", 4)

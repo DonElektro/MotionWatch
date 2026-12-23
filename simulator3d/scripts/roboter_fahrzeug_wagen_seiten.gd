@@ -19,6 +19,7 @@ const ANLEITUNG_W := [
 	"Loslassen / Sturz: die Motoren gehen aus, die Scheibenbremsen halten den Wagen sanft an und halten ihn fest. Das lässt sich nicht abschalten. Der Bug senkt sich dabei auf den Boden.",
 	"Lage der Achse: weiter hinten = mehr Gewicht an der Hüfte, aber der Wagen hebt dich bergauf nicht an. Weiter vorne = leichter in der Ebene, am steilen Hang zieht die Deichsel nach oben.",
 	"Kippen: der Wagen ist nur 60 cm breit. Quer an einem steilen Hang (ab etwa 20°) kippt er mit hohem Gepäck um – die Kipp-Reserve in den Fahrdaten warnt vorher.",
+	"Controller: linker Stick = abbiegen, R2 (RT) = gehen, L2 (LT) = anhalten und dann rückwärts, Steuerkreuz hoch / runter = Gehtempo, R1 / L1 (RB / LB) = Hilfe-Stufe.",
 	"Akku: die Verluste in Motor, Regler, Akku und Elektronik sind mitgerechnet. Die Hochrechnung zeigt, für wie viele Höhenmeter ein voller Akku reicht.",
 ]
 
@@ -62,7 +63,7 @@ func _hilfe(pg: VBoxContainer) -> void:
 
 
 func _gehen(pg: VBoxContainer) -> void:
-	pg.add_child(UI.small(T.t("W / S gehen vor / zurück · Q / E abbiegen · Leertaste Stopp. Klick in die Welt = die Figur geht dorthin.")))
+	pg.add_child(UI.small(T.t("W / S gehen vor / zurück · A / D oder Q / E abbiegen · Leertaste Stopp. Klick in die Welt = die Figur geht dorthin.")))
 	var gr := GridContainer.new()
 	gr.columns = 3
 	gr.add_theme_constant_override("h_separation", 4)

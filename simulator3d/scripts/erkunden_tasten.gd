@@ -74,6 +74,7 @@ var _rad_kurz := []                   # Aktionen für ein kurzes Tippen dieser B
 var letzte := ""                      # zuletzt ausgelöste Aktion (Tests, Anzeige)
 var sprint := false                   # L3 (PS5): sprinten an, bis man anhält
 var _still_t := 0.0
+var trigger_fahren := false            # ein Fahrzeug wird gesteuert (hoehle_labor.gd): R2 / L2 sind Gas und Bremse, sonst nichts
 var _l2 := {}                         # L2 (PS5): {t0, stick} - tippen = Feldstecher, halten + rechter Stick = Kopf von MoveEye
 var aktion_haken: Array = []          # [Callable(id) -> bool] (Liste statt Hülle, 20.12.2026 Höhle): true = die Aktion ist dort erledigt
 
@@ -258,7 +259,18 @@ func kopf_l2() -> bool:
 	return ps5() and kamera_auf_stick(1)
 
 
+func trigger_achse(b: Dictionary) -> bool:
+	return str(b.get("t", "")) == "achse" and int(b.get("i", -1)) in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]
+
+
+func trigger() -> Vector2:
+	"""(R2, L2) stufenlos: ein Fahrzeug aus der Höhle (hoehle_labor.gd)"""
+	return Vector2(_pad_an(Steu._ax(JOY_AXIS_TRIGGER_RIGHT, 1)), _pad_an(Steu._ax(JOY_AXIS_TRIGGER_LEFT, 1)))
+
+
 func halten_l2() -> bool:
+	if trigger_fahren:
+		return false
 	return _pad_an(Steu._ax(L2_ACHSE, 1)) > 0.5
 
 
@@ -445,7 +457,7 @@ func pad_tick() -> void:
 	var p := prof()
 	for a in AKTIONEN:
 		var pb: Dictionary = (p["pad"] as Dictionary).get(str(a[0]), {})
-		if pb.is_empty():
+		if pb.is_empty() or (trigger_fahren and trigger_achse(pb)):
 			continue
 		var bk: String = Steu.bind_key(pb)
 		if gesehen.has(bk):

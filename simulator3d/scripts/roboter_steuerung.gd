@@ -10,6 +10,9 @@ extends RefCounted
 ##   · Körper verschieben (Aufgabe B): auf der Stelle stehen, die Füsse bleiben am Boden (Bein-Rechnung leg_ik), der Körper
 ##     geht vor / zurück / seitwärts, höher / tiefer, dreht (gieren) und neigt sich. Grenzen: Reichweite der Beine, Servo-
 ##     Grenzen und Kipp-Reserve (Schwerpunkt-Lot bleibt in der Stützfläche der Füsse). Loslassen = sanft zur Mitte (Schalter).
+##   · Fahrzeuge (Quad, Mover, Wanderwagen; Besitzer 22.12.2026 «Lenkung + Trigger»): eigene Aktionen (AKTIONEN_FZ) mit eigenen
+##     Profilen (FZ_SPEICHER, fahrzeug_belegung()): linker Stick / A D lenkt (Allradlenkung: seitwärts), R2 Gas, L2 Bremse und
+##     aus dem Stand rückwärts, Steuerkreuz hoch / runter = Tempo-Stufe. Die Laufroboter behalten ihre Belegung.
 ## Eingang: roboter_labor.gd ruft input(ev) aus _input, tick(dt) / koerper_step(dt) aus _physics_process, process(dt) aus
 ## _process; /control {"action": "roboter", "do": "koerper", on, x, y, z, h, neigen, mitte} und {"do": "steuerung", profil}.
 
@@ -42,6 +45,20 @@ const AKTIONEN := [
 	["gang_weiter", "Nächste Gangart", "druck"], ["gang_zurueck", "Vorherige Gangart", "druck"],
 	["modus", "Modus Gehen / Ring", "druck"], ["ring_rollen", "Ring rollen", "druck"], ["ring_oeffnen", "Ring öffnen", "druck"],
 	["koerper", "Körper verschieben ein / aus", "druck"]]
+# Fahrzeuge: dieselben Kennungen, wo die Aktion dieselbe ist (so lassen sich alte Profile übernehmen); neu gas, bremse, tempo_…
+const AKTIONEN_FZ := [
+	["gas", "Gas (stufenlos)", "halten"], ["bremse", "Bremse, aus dem Stand rückwärts", "halten"],
+	["links", "Lenken links (Allradlenkung: seitwärts)", "halten"], ["rechts", "Lenken rechts (Allradlenkung: seitwärts)", "halten"],
+	["vor", "Vorwärts", "halten"], ["zurueck", "Rückwärts", "halten"],
+	["drehen_links", "Drehen / lenken links", "halten"], ["drehen_rechts", "Drehen / lenken rechts", "halten"],
+	["tempo_hoch", "Tempo-Stufe höher", "druck"], ["tempo_tief", "Tempo-Stufe tiefer", "druck"],
+	["schneller", "Schneller (halten)", "halten"], ["langsamer", "Langsamer (halten)", "halten"],
+	["gang_weiter", "Nächste Lenkart", "druck"], ["gang_zurueck", "Vorherige Lenkart", "druck"],
+	["stopp", "Stopp", "druck"], ["neu", "Neu hinstellen", "druck"]]
+const FZ_SPEICHER := "user://fahrzeug_steuerung.json"
+const TEMPO_STUFE := 0.5               # m/s je Druck (Wanderwagen: TEMPO_STUFE_W)
+const TEMPO_STUFE_W := 0.1
+const SCHILD_SEK := 1.8                # so lange steht der Name der Lenkart gross am Bildschirm
 const ACHSEN := [[JOY_AXIS_LEFT_X, "Linker Stick links / rechts"], [JOY_AXIS_LEFT_Y, "Linker Stick hoch / runter"],
 		[JOY_AXIS_RIGHT_X, "Rechter Stick links / rechts"], [JOY_AXIS_RIGHT_Y, "Rechter Stick hoch / runter"],
 		[JOY_AXIS_TRIGGER_LEFT, "Linker Trigger (LT)"], [JOY_AXIS_TRIGGER_RIGHT, "Rechter Trigger (RT)"]]
@@ -79,6 +96,9 @@ var std_cb := Callable()               # -> Dictionary: das Standard-Profil (lee
 var paar_ok_cb := Callable()           # (a, b) -> bool: gleiche Belegung gewollt (z. B. kurz / halten), nicht als doppelt zeigen
 var gruppen := {}                      # Gruppe -> Überschrift im Fenster
 var vorlagen := {}                     # Name -> Callable: Knöpfe «Vorlage …» im Fenster (Erkunden: «Kamera links»)
+var fz := false                        # Belegung der Fahrzeuge (fahrzeug_belegung())
+var bremse := 0.0                      # Fahrzeuge: L2 jetzt (0 … 1), ohne Rampe
+var _schild_t := 0.0
 var map_titel := "Belegung: Tastatur und Controller"
 var map_fuss := "Im Ring wirken «Seitwärts links / rechts» als Kurve (Ring kippen). Beim Körper verschieben: vor / zurück / seitwärts verschieben, drehen = gieren, höher / tiefer = heben / senken."
 # ---- Körper verschieben ----
@@ -114,6 +134,56 @@ static func standard() -> Dictionary:
 			"gang_weiter": _bt(JOY_BUTTON_RIGHT_SHOULDER), "gang_zurueck": _bt(JOY_BUTTON_LEFT_SHOULDER), "modus": _bt(JOY_BUTTON_START),
 			"ring_rollen": _bt(JOY_BUTTON_B), "ring_oeffnen": _bt(JOY_BUTTON_X), "koerper": _bt(JOY_BUTTON_BACK)},
 		"umkehren": [], "totzone": 0.15}
+
+
+static func standard_fz() -> Dictionary:
+	"""die Fahrzeuge: wie im Rennspiel - linker Stick lenkt, R2 Gas, L2 Bremse / rückwärts, Steuerkreuz = Tempo-Stufe"""
+	var s := standard()
+	for art in ["tasten", "pad"]:
+		for k in (s[art] as Dictionary).keys():
+			if not AKTIONEN_FZ.any(func(a): return a[0] == k):
+				(s[art] as Dictionary).erase(k)
+	(s["pad"] as Dictionary).erase("schneller")
+	(s["pad"] as Dictionary).erase("langsamer")
+	(s["pad"] as Dictionary).merge({"gas": _ax(JOY_AXIS_TRIGGER_RIGHT, 1), "bremse": _ax(JOY_AXIS_TRIGGER_LEFT, 1),
+			"tempo_hoch": _bt(JOY_BUTTON_DPAD_UP), "tempo_tief": _bt(JOY_BUTTON_DPAD_DOWN)})
+	return s
+
+
+func fahrzeug_belegung() -> void:
+	"""vor laden(): dieselben Profile und dasselbe Fenster mit den Aktionen der Fahrzeuge"""
+	fz = true
+	akt_liste = AKTIONEN_FZ
+	datei = FZ_SPEICHER
+	std_cb = standard_fz
+	map_titel = "Belegung der Fahrzeuge: Tastatur und Controller"
+	map_fuss = "Der linke Stick lenkt bei «Wie ein Auto» und Panzerlenkung; bei Allradlenkung fährt er seitwärts. «Drehen / lenken» wirkt bei jeder Lenkart. Die Laufroboter haben ihre eigene Belegung."
+
+
+static func fz_aus_alt(p: Dictionary) -> Dictionary:
+	"""ein eigenes Profil von vorher (gemeinsam mit den Laufrobotern) für die Fahrzeuge: was der Benutzer selbst geändert hat,
+	bleibt; was noch Standard war, wird der neue Standard. Liegt etwas Eigenes schon auf einem der neuen Knöpfe, bleibt die neue
+	Aktion leer (nie löst ein Knopf plötzlich zwei Dinge aus)"""
+	var alt := standard()
+	var neu := standard_fz()
+	var out_ := {"tasten": {}, "pad": {}, "umkehren": (p["umkehren"] as Array).duplicate(), "totzone": p["totzone"]}
+	for art in ["tasten", "pad"]:
+		var pa: Dictionary = p[art]
+		var eigen := {}
+		for a in AKTIONEN_FZ:
+			var id: String = a[0]
+			if (alt[art] as Dictionary).get(id) == pa.get(id):      # not touched (or new): the new standard, below
+				continue
+			if pa.has(id):
+				out_[art][id] = pa[id]
+				eigen[bind_key(pa[id]) if art == "pad" else "k%d" % int(pa[id])] = true
+			else:
+				eigen["leer_" + id] = true                              # (emptied on purpose: stays empty)
+		for id in neu[art]:
+			var bk: String = bind_key(neu[art][id]) if art == "pad" else "k%d" % int(neu[art][id])
+			if not (out_[art] as Dictionary).has(id) and not eigen.has(bk) and not eigen.has("leer_" + str(id)):
+				out_[art][id] = neu[art][id]
+	return out_
 
 
 static func _ax(i: int, d: int) -> Dictionary:
@@ -264,6 +334,15 @@ static func _sauber(p: Dictionary, std := {}) -> Dictionary:
 func laden() -> void:
 	profile = {}
 	aktiv = STANDARD
+	if fz and not FileAccess.file_exists(datei) and FileAccess.file_exists(SPEICHER):   # once: the own profiles of before
+		var alt = new_()
+		alt.laden()
+		for k in alt.profile:
+			profile[k] = fz_aus_alt(alt.profile[k])
+		aktiv = alt.aktiv
+		leiste = alt.leiste
+		speichern()
+		return
 	if not FileAccess.file_exists(datei):
 		return
 	var d = JSON.parse_string(FileAccess.get_file_as_string(datei))
@@ -277,6 +356,14 @@ func laden() -> void:
 	aktiv = str(d.get("aktiv", STANDARD)) if profile.has(str(d.get("aktiv", ""))) else STANDARD
 	leiste = bool(d.get("leiste", true))
 	zur_mitte = bool(d.get("zur_mitte", true))
+	if fz and FileAccess.file_exists(SPEICHER):            # the bar on / off holds for all models together
+		var g = JSON.parse_string(FileAccess.get_file_as_string(SPEICHER))
+		if g is Dictionary:
+			leiste = bool(g.get("leiste", leiste))
+
+
+static func new_():
+	return load("res://scripts/roboter_steuerung.gd").new()
 
 
 func speichern() -> void:
@@ -431,7 +518,7 @@ func input(ev: InputEvent) -> bool:
 			_keys.erase(code)
 		if not k.pressed or k.echo:
 			return _haelt_taste(code)
-		for a in AKTIONEN:
+		for a in akt_liste:
 			if a[2] == "druck" and int((prof()["tasten"] as Dictionary).get(a[0], 0)) == code:
 				aktion(a[0])
 				return true
@@ -440,7 +527,7 @@ func input(ev: InputEvent) -> bool:
 		var jb := ev as InputEventJoypadButton
 		if jb.pressed:
 			_btns[int(jb.button_index)] = true
-			for a in AKTIONEN:
+			for a in akt_liste:
 				var b: Dictionary = (prof()["pad"] as Dictionary).get(a[0], {})
 				if a[2] == "druck" and b.get("t", "") == "knopf" and int(b["i"]) == int(jb.button_index):
 					aktion(a[0])
@@ -450,7 +537,7 @@ func input(ev: InputEvent) -> bool:
 	if ev is InputEventJoypadMotion:
 		var jm := ev as InputEventJoypadMotion
 		_axes[int(jm.axis)] = clampf(jm.axis_value, -1.0, 1.0)
-		for a in AKTIONEN:
+		for a in akt_liste:
 			var b: Dictionary = (prof()["pad"] as Dictionary).get(a[0], {})
 			if a[2] != "druck" or b.get("t", "") != "achse" or int(b["i"]) != int(jm.axis):
 				continue
@@ -464,7 +551,7 @@ func input(ev: InputEvent) -> bool:
 
 func _haelt_taste(code: int) -> bool:
 	"""a key of a «halten» action: used here (so the lab's own keys never fire twice)"""
-	for a in AKTIONEN:
+	for a in akt_liste:
 		if a[2] == "halten" and int((prof()["tasten"] as Dictionary).get(a[0], 0)) == code:
 			return true
 	return false
@@ -476,6 +563,7 @@ func loslassen() -> void:
 	_btns = {}
 	_axes = {}
 	_axis_on = {}
+	bremse = 0.0
 	maus = Vector2.ZERO
 	maus_dreh = 0.0
 
@@ -534,10 +622,15 @@ func tick(dt: float) -> Vector3:
 			wert("drehen_links") - wert("drehen_rechts") - maus_dreh)
 	if not _k_cmd.is_empty():
 		r = Vector3(float(_k_cmd.get("x", 0.0)), float(_k_cmd.get("y", 0.0)), float(_k_cmd.get("z", 0.0)))
+	if fz:                                                 # vehicles: triggers, and the left stick steers
+		bremse = wert("bremse")
+		r = lenken(r + Vector3(0, wert("gas") - bremse, 0))
 	r = r.clamp(-Vector3.ONE, Vector3.ONE)
 	roh = r
 	tempo_k = clampf(1.0 + 0.6 * wert("schneller") - 0.6 * wert("langsamer"), 0.4, 1.6)
 	var ziel := r if koerper else r * tempo_k
+	if fz:
+		ziel.z = r.z                                       # (Shift / Ctrl: only the speed - the full lock stays the full lock)
 	var rate := RAMPE_AUF if ziel.length() > out.length() + 1e-4 else RAMPE_AB
 	out = out.move_toward(ziel, dt * rate)
 	_hv = clampf(wert("hoeher") - wert("tiefer"), -1.0, 1.0) if _k_cmd.is_empty() else float(_k_cmd.get("h", 0.0))
@@ -548,6 +641,41 @@ func tick(dt: float) -> Vector3:
 		if _latch_back_t <= 0.0 and lab.model != null:
 			lab.model.latch_wanted = true
 	return Vector3.ZERO if koerper else out
+
+
+func lenken(r: Vector3) -> Vector3:
+	"""Fahrzeuge: seitwärts gibt es nur mit der Allradlenkung - sonst lenkt «links / rechts» wie «drehen»"""
+	if lab == null or lab.bew == null or lab.bew.gang == "allrad":
+		return r
+	return Vector3(0.0, r.y, r.x + r.z)
+
+
+func tempo_stufe(d: int) -> void:
+	"""Steuerkreuz hoch / runter: das Höchsttempo eine Stufe höher / tiefer (= Regler «Tempo»)"""
+	var st := TEMPO_STUFE_W if lab.variante == "wagen" else TEMPO_STUFE
+	var t: float = lab.bew.tempo
+	lab.bew.tempo = snappedf((floorf(t / st + 0.001) + 1.0) * st if d > 0 else maxf((ceilf(t / st - 0.001) - 1.0) * st, st), 0.01)
+	lab.mark_dirty()
+	schild(T.t("Tempo") + " %.1f m/s" % float(lab.bew.tempo))
+
+
+func schild(t: String) -> void:
+	"""kurz gross am Bildschirm (auch ohne die untere Leiste): Name der Lenkart, Tempo-Stufe"""
+	var s: Control = _ui.get("schild")
+	if s == null:
+		return
+	var l: Label = s.get_child(0)
+	var breit: float = (s.get_parent() as Control).size.x - 40.0
+	l.text = t
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.custom_minimum_size = Vector2.ZERO
+	if breit > 60.0 and l.get_minimum_size().x > breit:     # (phone: on two lines)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(breit, 0)
+	s.visible = true
+	s.reset_size()
+	s.position.x = maxf(10.0, ((s.get_parent() as Control).size.x - s.size.x) * 0.5)
+	_schild_t = SCHILD_SEK
 
 
 func _hoehe(dt: float, hv: float) -> void:
@@ -584,6 +712,10 @@ func aktion(akt: String) -> void:
 			gang_wechseln(1)
 		"gang_zurueck":
 			gang_wechseln(-1)
+		"tempo_hoch":
+			tempo_stufe(1)
+		"tempo_tief":
+			tempo_stufe(-1)
 		"modus":
 			set_modus("gehen" if ist_ring() else "ring")
 		"ring_rollen":
@@ -619,7 +751,9 @@ func set_gang(g: String) -> void:
 	var bew = lab.bew
 	if _fz():
 		lab.set_lenkung(g)
-		_melde(("%s" if lab.variante == "wagen" else T.t("Lenkung: %s")) % T.t(str(_gaenge().filter(func(x): return x[0] == g)[0][1])))
+		var name_ := ("%s" if lab.variante == "wagen" else T.t("Lenkung: %s")) % T.t(str(_gaenge().filter(func(x): return x[0] == g)[0][1]))
+		_melde(name_)
+		schild(name_)
 		lab._paint_gang()
 		refresh()
 		return
@@ -928,6 +1062,19 @@ func build(area: Control) -> void:
 		(ga.get_child(0) as Label).text = (T.t("Hilfe-Stufe") if lab.variante == "wagen" else T.t("Lenkung"))
 		ob.tooltip_text = T.t("Lenkung wechseln (N, Schultertasten LB / RB)")
 		mo.visible = false
+		var sch := PanelContainer.new()                    # the name of the steering, big, for a moment (R1 / L1, d-pad)
+		sch.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL, 0.92), UI.ACC, 10, 10, 1))
+		sch.anchor_top = 0.2
+		sch.anchor_bottom = 0.2
+		sch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sch.visible = false
+		var sl := Label.new()
+		sl.add_theme_font_override("font", UI.heading_font())
+		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sl.add_theme_font_size_override("font_size", 20)
+		sch.add_child(sl)
+		area.add_child(sch)
+		_ui["schild"] = sch
 	_ui["s_tempo"] = _regler(fl, T.t("Tempo"), 0.2 if _fz() else 0.01, 6.0 if _fz() else 0.25, 0.1 if _fz() else 0.01, func(x: float):
 		lab.bew.tempo = x
 		lab.mark_dirty())
@@ -1022,6 +1169,11 @@ func set_leiste(on: bool) -> void:
 	if b != null:
 		b.visible = on
 	speichern()
+	if fz:                                                 # (also for the walking robots, whose profiles stay as they are)
+		var alt = new_()
+		alt.laden()
+		alt.leiste = on
+		alt.speichern()
 	refresh()
 
 
@@ -1168,6 +1320,10 @@ func refresh() -> void:
 func process(dt: float) -> void:
 	if _meldung_t > 0.0:
 		_meldung_t -= dt
+	if _schild_t > 0.0:
+		_schild_t -= dt
+		if _schild_t <= 0.0 and _ui.has("schild"):
+			(_ui["schild"] as Control).visible = false
 	if _ui.is_empty():
 		return
 	for s in _sticks:
@@ -1187,8 +1343,9 @@ func process(dt: float) -> void:
 
 func fahr_stick(groesse: Vector2) -> Control:
 	"""a virtual stick for driving (vor / seitwärts, stufenlos); loslassen = Stopp"""
-	var js = STICK.neu("xy", groesse, T.t("Stick ziehen = fahren (hoch = vorwärts, zur Seite = seitwärts), loslassen = Stopp"))
-	js.anzeige = func() -> Vector2: return Vector2(-out.x, out.y)
+	var js = STICK.neu("xy", groesse, T.t("Stick ziehen = fahren (hoch = vorwärts, zur Seite = lenken), loslassen = Stopp") if fz
+			else T.t("Stick ziehen = fahren (hoch = vorwärts, zur Seite = seitwärts), loslassen = Stopp"))
+	js.anzeige = func() -> Vector2: return Vector2(-out.x if not fz or lab.bew.gang == "allrad" else -out.z, out.y)
 	js.bewegt.connect(func(v: Vector2): maus = v)
 	js.losgelassen.connect(_stick_los)
 	_sticks.append(js)
@@ -1353,8 +1510,9 @@ func _map_fill() -> void:
 		c.queue_free()
 	var std := aktiv == STANDARD
 	var schmal: bool = lab.get_viewport().get_visible_rect().size.x < 520.0   # Handy hoch: schmalere Felder (passt in 390 px)
+	var ps := ps_erkannt(lab.get("main"))
 	var bk := 60.0 if schmal else 92.0
-	var bp := 82.0 if schmal else 120.0
+	var bp := 82.0 if schmal else 168.0                     # («Rechter Stick rechts» passt ganz)
 	# Profile
 	body.add_child(UI.small(T.t("Profil")))
 	var pr := HFlowContainer.new()
@@ -1414,6 +1572,8 @@ func _map_fill() -> void:
 		var ai: int = a[0]
 		var cb := CheckButton.new()
 		cb.text = T.t(a[1])
+		if ps:                                               # (a PlayStation controller: its own names)
+			cb.text = cb.text.replace("(LT)", "(L2)").replace("(RT)", "(R2)")
 		cb.focus_mode = Control.FOCUS_NONE
 		cb.clip_text = schmal
 		cb.add_theme_font_size_override("font_size", 12)
@@ -1485,7 +1645,7 @@ func _map_fill() -> void:
 				T.t("Taste zuweisen"))
 		kb.custom_minimum_size = Vector2(bk, 0)
 		kb.clip_text = true
-		var pb := _knopf(row, pad_text((p["pad"] as Dictionary).get(aid, {}), ps_erkannt(lab.get("main"))), func(): start_capture.call_deferred(aid, "pad"),
+		var pb := _knopf(row, pad_text((p["pad"] as Dictionary).get(aid, {}), ps), func(): start_capture.call_deferred(aid, "pad"),
 				T.t("Controller-Knopf oder Achse zuweisen"))
 		pb.custom_minimum_size = Vector2(bp, 0)
 		pb.clip_text = true
