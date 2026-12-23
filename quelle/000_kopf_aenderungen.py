@@ -661,7 +661,8 @@ Features
     Rätoromanisch, Englisch); gespeichert bleibt das Original · 🔧 Zuverlässiger: Fehler, die bisher still blieben, stehen im
     Protokoll; die Webseite bleibt nicht mehr hängen; wartende Nachrichten werden nie doppelt gesendet; Löschen meldet ehrlich,
     was nicht ging, und eine volle Karte überspringt klemmende Dateien · 🙈 Bilder und Videos werden nur noch mit unkenntlichen
-    Gesichtern geteilt: Fehlt der Gesichts-Erkenner, ist Teilen gesperrt («KI-Modell herunterladen» im Selbstcheck)
+    Gesichtern geteilt: Fehlt der Gesichts-Erkenner, ist Teilen gesperrt («KI-Modell herunterladen» im Selbstcheck) · 📷 Kleine Kamera-Bilder im
+    Live-Bild: eine Kamera, die beim Start noch nicht bereit war, erscheint jetzt von selbst wieder
   * 5.22.1: «Verstecktes im Kanal» versucht beim Senden von selbst den zweiten Weg (Browser / MoveEye) und sagt genau, warum eine Nachricht nicht gesendet wurde (Tageslimit, nur lesen, nicht
     erreichbar), und schaut selbst im Kanal nach, ob sie da ist; Beispielnamen in Texten und Anleitung neutral
   * 5.22.0: 🔀 Zwei Simulatoren gleichzeitig verbunden, jeder mit eigenem Code (Linie 1 und 2). MoveEye benutzt immer nur einen,

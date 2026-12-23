@@ -1755,9 +1755,12 @@ def qrk_selftest():
         for _c in (dev, inc):
             qrk_edit("revoke", _c["id"], "selftest")
         assert qrk_check(pd)[0] == "revoked" and qrk_check(pi)[0] == "revoked"
-        img = cv2.imdecode(np.frombuffer(qr_png(pl, 6), np.uint8), cv2.IMREAD_COLOR)
-        img = cv2.copyMakeBorder(img, 60, 60, 120, 120, cv2.BORDER_CONSTANT, value=(140, 140, 140))
-        txt, pts = qrk_decode(img)
+        for size in (6, 5, 8, 7):                             # the card is random: OpenCV 4.6 (Bookworm) misses about 3 of 1000 codes in
+            img = cv2.imdecode(np.frombuffer(qr_png(pl, size), np.uint8), cv2.IMREAD_COLOR)     # one picture - the camera takes many
+            img = cv2.copyMakeBorder(img, 60, 60, 120, 120, cv2.BORDER_CONSTANT, value=(140, 140, 140))
+            txt, pts = qrk_decode(img)
+            if txt:
+                break
         assert txt == pl and pts and len(pts) == 4, (txt, pts)
         ran = []
         globals()["qrk_spawn"] = lambda c, im, cam: ran.append(c["id"])

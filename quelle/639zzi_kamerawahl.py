@@ -48,6 +48,7 @@ KW_VIEW_FPS = 6.0
 KW_LEASE = 5.0              # s: a picture keeps the source (thermal camera, extra camera) awake this long
 KW_PV_MAX = 3               # previews of otherwise closed sources at the same time
 KW_PV_IDLE = 8.0            # s without a viewer: the preview closes
+KW_PV_ERR = 15.0            # s: an error of a preview counts this long, then the source is tried again
 KW = {"pv": {}, "thumbs": {}, "th_until": 0.0, "usb": ([], 0.0), "pi": ([], -1e9), "list": ([], 0.0)}
 KW_LOCK = threading.Lock()
 WEB_UI_LOCAL.add("mw-kamwahl")                            # per device: which camera this phone shows big
@@ -158,10 +159,17 @@ def kw_list():
         if sp in used or any(x["k"] == sp for x in out):
             continue
         pv = KW["pv"].get(sp)
-        out.append({"k": sp, "ic": kw_icon(sp), "name": str(nm)[:48], "ok": not (pv is not None and pv.err), "trio": False,
+        out.append({"k": sp, "ic": kw_icon(sp), "name": str(nm)[:48], "ok": not kw_pv_bad(pv), "trio": False,
                     "big": "/cam_view/" + sp})
     KW["list"] = (out, time.time())
     return out
+
+
+def kw_pv_bad(pv):
+    """did this preview fail just now? 5.23.0: only for KW_PV_ERR s, in the list (kw_list) like when opening (kw_pv) - before, a
+    first try that came too early (the head was still connecting: «in use») hid the tile behind «⋯» on the phone for good:
+    nobody asked for its picture any more, so the error never went away"""
+    return pv is not None and bool(pv.err) and time.time() - pv.t <= KW_PV_ERR
 
 
 def kw_find(k):
@@ -246,8 +254,8 @@ def kw_pv(spec):
     """the preview of an otherwise closed source (started on demand), or None"""
     with KW_LOCK:
         p = KW["pv"].get(spec)
-        if p is not None and p.err and time.time() - p.t > 15.0:
-            KW["pv"].pop(spec, None); p = None                # tried again after 15 s
+        if p is not None and p.err and not kw_pv_bad(p):
+            KW["pv"].pop(spec, None); p = None                # tried again after KW_PV_ERR s
         if p is None:
             if sum(1 for x in KW["pv"].values() if not x.err) >= KW_PV_MAX:
                 return None
@@ -690,6 +698,7 @@ def kamwahl_selftest():
     assert role_allows("custom", "/cam_view/thermal", "GET", {}, {"live"}) and not role_allows("custom", "/cam_view/thermal", "GET", {}, {"rec"})
     assert HELP_PAGE.count('id="kw-help"') == 2, "manual: tiles"
     keep = ({k: CFG.get(k) for k in ("sim_on", "ip_sources", "thermal_source", "kopf_ov", "source", "extra_cams")}, dict(KW), os.environ.get("MW_TEST_V4L"))
+    keep_st = STATE.get("source_status")
     try:
         os.environ["MW_TEST_V4L"] = "7:Test cam"
         KW.update(list=([], 0.0), usb=([], 0.0), pi=([], 1e18))
@@ -702,11 +711,20 @@ def kamwahl_selftest():
         assert "url:0123abcd" in ks and "geheim" not in json.dumps(L) and "rtsp" not in json.dumps(L), "network camera: no address to the browser"
         CFG["source"] = "pi:0"; KW["list"] = ([], 0.0); KW["usb"] = ([], 0.0)
         assert "usb:7" in [x["k"] for x in kw_list()]
+        STATE["source_status"] = "connecting"; KW["pv"] = {}          # the page asks before the head camera is connected
+        pv = kw_pv("usb:7"); end = time.time() + 5
+        while not (pv.err and pv.t) and time.time() < end:
+            time.sleep(0.02)
+        KW["list"] = ([], 0.0)
+        assert pv.err == "in use" and not kw_find("usb:7")["ok"], "too early: the tile shows it"
+        pv.t -= KW_PV_ERR + 1; KW["list"] = ([], 0.0)
+        assert kw_find("usb:7")["ok"], "an old error must not hide the tile for good"
+        assert kw_pv("usb:7") is not pv, "and the source is tried again"
         CFG["sim_on"] = True; KW["list"] = ([], 0.0)
         assert kw_list() == [], "simulator: as before"
         assert "kw" in cams_status()[0]
     finally:
-        CFG.update(keep[0]); KW.clear(); KW.update(keep[1])
+        CFG.update(keep[0]); KW.clear(); KW.update(keep[1]); STATE["source_status"] = keep_st
         if keep[2] is None:
             os.environ.pop("MW_TEST_V4L", None)
         else:

@@ -437,7 +437,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2066 Zeilen
+### `000_kopf_aenderungen.py` · 2067 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -3173,11 +3173,11 @@ Vorschaubilder der Spiele-Kacheln vom Haupt-Server (gleicher Ursprung wie die Se
 - Themen (CI): blinki, programm, spiele
 - Tests: Selbsttest `gthumb_selftest`
 
-### `639zzi_kamerawahl.py` · 717 Zeilen
+### `639zzi_kamerawahl.py` · 735 Zeilen
 «Kamerawahl» – auf echter Hardware kleine Bilder (Kacheln) aller Videoquellen auf dem Live-Bild (Kopf, Weitwinkel, Wärmebild, USB-, Pi- und Netzwerk-Kameras); antippen = diese Kamera gross, NUR die Anzeige (Erkennung und Einstellungen bleiben); fehlt Kopf / Weitwinkel / Wärmebild, eine graue Kachel «nicht angeschlossen» mit Hinweis; mehr als Platz hat: «⋯ Kameras».
 - Einstieg (Kopf): kw_list(), kw_find(), KwPreview / kw_pv() (/cam_view/…), kw_thumb() (/cam_thumb/…), kw_routes() / _639zzi_routes() (in ROUTE_HOOKS), scan_sources(), KAMWAHL_JS
 - Entscheide (Kopf): Kamerawahl im Live-Bild (Besitzer 09.11.2026, Entscheid bestätigt); Namen der Kameras in der Seitensprache (10.11.2026)
-- Funktionen: `kw_usb_cams`, `kw_pi_cams`, `kw_used`, `kw_icon`, `kw_head_ok`, `kw_thermal_ok`, `kw_list`, `kw_find`, `kw_pv`, `kw_pv_close`, `scan_sources`, `_kw_thermal_wanted`, `_kw_extra_process`, `kw_small`, `kw_frame`, `kw_thumb`, `kw_routes`, `_639zzi_routes`, `cams_status`, `_help_kw`, `kamwahl_selftest`
+- Funktionen: `kw_usb_cams`, `kw_pi_cams`, `kw_used`, `kw_icon`, `kw_head_ok`, `kw_thermal_ok`, `kw_list`, `kw_pv_bad`, `kw_find`, `kw_pv`, `kw_pv_close`, `scan_sources`, `_kw_thermal_wanted`, `_kw_extra_process`, `kw_small`, `kw_frame`, `kw_thumb`, `kw_routes`, `_639zzi_routes`, `cams_status`, `_help_kw`, `kamwahl_selftest`
 - Klassen: `KwPreview` (5 Methoden)
 - Routen: `/cam_thumb/<path:key>`, `/cam_view/<path:key>`
 - überschreibt: `ExtraCam._process` (440); `ThermalCam.wanted` (639zw); `cams_status` (639zv); `scan_sources` (210)
@@ -3245,7 +3245,7 @@ Spiele unter «Mehr» aufgeräumt – EIN Einstieg: Unterreiter «Spielen», dor
 - Themen (CI): programm, spiele
 - Tests: `werkzeuge/spiele_ordnen_test.py` · Selbsttest `spiele_ordnen_selftest`
 
-### `639zzp_qr_karten.py` · 1814 Zeilen
+### `639zzp_qr_karten.py` · 1817 Zeilen
 «▦ QR-Befehls-Karten» (experimentell, ab Werk aus) – eine gedruckte Karte (oder ein Handy-Bildschirm) mit einem QR-Code vor die Kamera halten, MoveEye liest den Code und führt den Befehl darin aus. Nur eigene Karten gelten (Prüfnummer HMAC mit einem Schlüssel dieses Geräts), Karten sperren, «Karten-Werkstatt» im Web.
 - Einstieg (Kopf): qrk_start() / qrk_loop() / qrk_tick() (Kamera lesen), qrk_parse(), qrk_exec(), qrk_create(), QRK_PAGE (/karten), _639zzp_routes() (in ROUTE_HOOKS), _pf_qrk() (in PAGE_FILTERS), _tcp_639zzp() (in TEXT_CHOICE_HOOKS)
 - Entscheide (Kopf): Idee 13 QR-Befehls-Karten (Besitzer, Entscheide 10.11.2026, fest); zwei Formen pro Karte wählbar (11.11.2026)

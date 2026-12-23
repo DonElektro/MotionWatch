@@ -28,7 +28,8 @@ Features
     Rätoromanisch, Englisch); gespeichert bleibt das Original · 🔧 Zuverlässiger: Fehler, die bisher still blieben, stehen im
     Protokoll; die Webseite bleibt nicht mehr hängen; wartende Nachrichten werden nie doppelt gesendet; Löschen meldet ehrlich,
     was nicht ging, und eine volle Karte überspringt klemmende Dateien · 🙈 Bilder und Videos werden nur noch mit unkenntlichen
-    Gesichtern geteilt: Fehlt der Gesichts-Erkenner, ist Teilen gesperrt («KI-Modell herunterladen» im Selbstcheck)
+    Gesichtern geteilt: Fehlt der Gesichts-Erkenner, ist Teilen gesperrt («KI-Modell herunterladen» im Selbstcheck) · 📷 Kleine Kamera-Bilder im
+    Live-Bild: eine Kamera, die beim Start noch nicht bereit war, erscheint jetzt von selbst wieder
   * 5.22.1: «Verstecktes im Kanal» versucht beim Senden von selbst den zweiten Weg (Browser / MoveEye) und sagt genau, warum eine Nachricht nicht gesendet wurde (Tageslimit, nur lesen, nicht
     erreichbar), und schaut selbst im Kanal nach, ob sie da ist; Beispielnamen in Texten und Anleitung neutral
   * 5.22.0: 🔀 Zwei Simulatoren gleichzeitig verbunden, jeder mit eigenem Code (Linie 1 und 2). MoveEye benutzt immer nur einen,
@@ -313,7 +314,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_23_0.zip"
-ZD_SHA256 = "534eca430a2c1caa89ee4b08c0a1e2dd7a5b90e89e33e03860b607d23250956c"
+ZD_SHA256 = "699c78ff85a5a5393495ec07da8a0c66f7da4006b617b4e60d6aa527e1a81d70"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -88978,6 +88979,7 @@ KW_VIEW_FPS = 6.0
 KW_LEASE = 5.0
 KW_PV_MAX = 3
 KW_PV_IDLE = 8.0
+KW_PV_ERR = 15.0
 KW = {"pv": {}, "thumbs": {}, "th_until": 0.0, "usb": ([], 0.0), "pi": ([], -1e9), "list": ([], 0.0)}
 KW_LOCK = threading.Lock()
 WEB_UI_LOCAL.add("mw-kamwahl")
@@ -89088,10 +89090,17 @@ def kw_list():
 		if sp in used or any(x["k"]==sp for x in out):
 			continue
 		pv=KW["pv"].get(sp)
-		out.append({"k":sp,"ic":kw_icon(sp),"name":str(nm)[:48],"ok":not(pv is not None and pv.err),"trio":False,
+		out.append({"k":sp,"ic":kw_icon(sp),"name":str(nm)[:48],"ok":not kw_pv_bad(pv),"trio":False,
 					"big":"/cam_view/"+sp})
 	KW["list"]=(out,time.time())
 	return out
+
+
+def kw_pv_bad(pv):
+	"""
+
+"""
+	return pv is not None and bool(pv.err)and time.time()-pv.t<=KW_PV_ERR
 
 
 def kw_find(k):
@@ -89176,7 +89185,7 @@ def kw_pv(spec):
 	""
 	with KW_LOCK:
 		p=KW["pv"].get(spec)
-		if p is not None and p.err and time.time()-p.t>15.0:
+		if p is not None and p.err and not kw_pv_bad(p):
 			KW["pv"].pop(spec,None);p=None
 		if p is None:
 			if sum(1 for x in KW["pv"].values()if not x.err)>=KW_PV_MAX:
@@ -89395,6 +89404,16 @@ for _L in ("fr", "it", "rm"):
 
 
 kamwahl_selftest = _zd_fn('639zzi_kamerawahl/kamwahl_selftest()')
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -91214,6 +91233,9 @@ for _L in ("fr", "it", "rm"):
 
 
 qrk_selftest = _zd_fn('639zzp_qr_karten/qrk_selftest()')
+
+
+
 
 
 
