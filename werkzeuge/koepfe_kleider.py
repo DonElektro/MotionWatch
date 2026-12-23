@@ -308,7 +308,7 @@ class Kleider:
         if regen:
             luft = luft + .0035 + .004 * ss(b["spine_02"][1], ysaum, P[:, 1]) * (1 - armv)
         if ohne:                                                  # über dem Pulli
-            luft = luft + .0065 + .0150 * ss(b["pelvis"][1] + .150 * k, b["pelvis"][1] + .080 * k, P[:, 1]) * (1 - armv)
+            luft = luft + .0085 + .0170 * ss(b["pelvis"][1] + .150 * k, b["pelvis"][1] + .080 * k, P[:, 1]) * (1 - armv)
         Q = P + N * luft[:, None]
         for i in range(46 if not kurz else 26):
             Q = L @ Q

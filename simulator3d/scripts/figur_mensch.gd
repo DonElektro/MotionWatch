@@ -472,6 +472,12 @@ func _formen_weg() -> void:
 			if c is MeshInstance3D and (mantel or (c.mesh is CylinderMesh and absf((c.mesh as CylinderMesh).height - 0.62) < 0.001)):
 				weg.append(c)
 				mantel = not mantel
+	if a.variant == "elderly":                                        # Gehstock der älteren Besucher: die eigene Figur wählt «Wanderstöcke» selbst
+		var stock := false
+		for c in a.arms[1][2].get_children():
+			if c is MeshInstance3D and (stock or (c.mesh is CylinderMesh and absf((c.mesh as CylinderMesh).height - 0.9) < 0.001 and absf((c.mesh as CylinderMesh).top_radius - 0.014) < 0.001)):
+				weg.append(c)
+				stock = not stock
 	for c in weg:
 		c.get_parent().remove_child(c)
 		c.queue_free()
