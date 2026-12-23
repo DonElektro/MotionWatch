@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-23 16:38",
+ "generated": "2026-12-23 18:45",
  "versions": [
+  {
+   "version": "5.27.0",
+   "file": "webcam_bewegung_5_27_0.py",
+   "url": "",
+   "sha256": "e5fa0deb68a370c7be6e15b8263309775764788ee7c77d8253070a633f7af5ed",
+   "date": "2026-12-23 18:44",
+   "notes": "▶ Tour abspielen: gespeicherte Touren als Flug über die 3D-Karte, die Kamera folgt der Route schräg von hinten, die Linie zeigt das Tempo in Farben, dazu Höhenprofil zum Springen, Orte und Gipfel beim Vorbeiflug und Vollbild, für die Schweiz und das Bergtal · ✨ Fenster «Neu in dieser Version»: jede grosse Neuerung mit Link, antippen öffnet sie und setzt ein ✓; das Fenster kommt wieder, bis alles gesehen oder «OK, alles gesehen» getippt ist, «Später» schliesst es nur; was gesehen ist, gilt für alle Geräte und das Fenster am Pi",
+   "size": 4032926,
+   "sig": "910138c5b6684d71ef6a462a5748a2b0b552ce737e305b5ce2df3b3c64207d35d456bae9e022d060a45cdf83fefb4cf1e840b01085ca2a7a6bb910490f500e0e",
+   "data": {
+    "file": "moveeye_daten_5_27_0.zip",
+    "url": "",
+    "sha256": "cf24963dc0c59302d573a1abb5f29cccb4c920fa2427555e47f98a82c10e2c5d",
+    "size": 29249068,
+    "sig": "2a348657d4de1c4ed1e3bf4c9f93f8a9f5cd47c4729d916ce193ebce5d96b806cf127a841e0ea43768d6c1f1d03b8d15584cb44d517c827ed90d07d2ddea120e"
+   }
+  },
   {
    "version": "5.26.0",
    "file": "webcam_bewegung_5_26_0.py",
