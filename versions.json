@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-23 20:37",
+ "generated": "2026-12-23 21:29",
  "versions": [
+  {
+   "version": "5.28.0",
+   "file": "webcam_bewegung_5_28_0.py",
+   "url": "",
+   "sha256": "e4ff50367fc378b44adf67bc6d7d7b548c280ed7a287baaa18d04dd2af6bdbe4",
+   "date": "2026-12-23 21:28",
+   "notes": "Vollbild: eigene Tasten und Anzeigen in den schwarzen Streifen neben dem Bild (Uhr, Akku, Radio, ＋; lange drücken = ordnen)",
+   "size": 4034824,
+   "sig": "a33aed60c3b8c72ecb63a7aa9479898793ad21f367645704ddedc7abb7e9485d94de73a574b458c596f65c85814eba84359392f6b16a45581e829ebef7a92808",
+   "data": {
+    "file": "moveeye_daten_5_28_0.zip",
+    "url": "",
+    "sha256": "813c8de6065444828474ce4c1bd8a088891aae344ed2c96e9f59dd090ea74f73",
+    "size": 29310589,
+    "sig": "19522ac686c18307a4a84a2e53a42a6cdad205cea82565222aefd9b7c384fc06cb37368ca4ce374b220f103e86fd1e16f1cc43c5a6dba1b5b85f1cf300f2ca07"
+   }
+  },
   {
    "version": "5.27.0",
    "file": "webcam_bewegung_5_27_0.py",
