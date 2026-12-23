@@ -554,6 +554,14 @@ func _welt() -> void:
 	var zw = k.ziel_welt()
 	var zsq: Vector2 = k.par.sq_von(zw) if zw is Vector3 else Vector2.ZERO
 	pruef(zsq.distance_to(Vector2(51.0, 6.3)) < 0.3, "Szene 6: der Kompass zeigt zuerst zum Plattenweg (%s)" % str(zsq))
+	_wartezeiten()
+	k.schritt["fest_s"] = 150.0                              # (a long step: its own time, 3.128.0)
+	k.schritt["_t0"] = k.uhr - 95.0
+	await _warte(0.4)
+	pruef(not bool(info().get("abschnitt_angebot", true)), "langer Schritt («fest_s» 150): nach 95 s noch kein Angebot")
+	k.schritt["fest_s"] = 999.0
+	pruef(k.stecken_s() == 180.0, "«fest_s» gilt höchstens 180 s")
+	k.schritt.erase("fest_s")
 	k.schritt["_t0"] = k.uhr - 95.0
 	await _warte(0.4)
 	pruef(bool(info().get("abschnitt_angebot", false)), "nach 90 s: Angebot «Zum nächsten Abschnitt springen»")
@@ -563,6 +571,24 @@ func _welt() -> void:
 	ok = await _bis(func(): return str(info().get("phase", "")) == "film", 4.0)
 	pruef(ok, "Abschnitt gesprungen: der Einsturz-Film beginnt")
 	_ende()
+
+
+func _wartezeiten() -> void:
+	"""«fest_s» (kit_abenteuer.gd stecken_s()): 90 … 180 s und erst nach dem letzten Tipp des Schritts; ohne Feld 90 s"""
+	var n := 0
+	for kap in range(1, 8):
+		for sz in load("res://scripts/kit_k%d_daten.gd" % kap).SZENEN:
+			for st in sz["schritte"]:
+				if not st.has("fest_s"):
+					continue
+				n += 1
+				var f := float(st["fest_s"])
+				var letzter := 0.0
+				for h in st.get("hinweise", []):
+					letzter = maxf(letzter, float(h[0]))
+				pruef(st.has("ziel") and f > 90.0 and f <= 180.0 and f >= letzter + 30.0, "Kapitel %d, «%s»: Angebot nach %.0f s, letzter Tipp nach %.0f s" % [kap, str(st.get("ziel", "?")).left(40), f, letzter])
+	pruef(n >= 1, "Schritte mit eigener Wartezeit: %d" % n)
+	pruef(k.stecken_s() == 90.0, "ohne Feld: 90 s wie bisher")
 
 
 func _ende() -> void:
