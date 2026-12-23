@@ -28,6 +28,25 @@ _HX_UM = {
     "No motion sensor found": ("Kein Bewegungssensor gefunden", "Aucun capteur de mouvement trouvé", "Nessun sensore di movimento trovato", "Nagin sensor da moviment chattà"),
     "Access to the motion sensor was refused": ("Zugriff auf den Bewegungssensor verweigert", "Accès au capteur de mouvement refusé",
                                                 "Accesso al sensore di movimento negato", "Access al sensor da moviment refusà"),
+    "Sun": ("Sonne", "Soleil", "Sole", "Sulegl"),
+    "Moon": ("Mond", "Lune", "Luna", "Glina"),
+    "Align": ("Ausrichten", "Aligner", "Allineare", "Drizzar"),
+    "That is right": ("Stimmt", "C’est juste", "È giusto", "Constat"),
+    "Cancel": ("Abbrechen", "Annuler", "Annulla", "Interrumper"),
+    "Point the phone at the sun: its shadow is smallest then. Push sideways until the drawn sun is in the ring. Do not look straight into the sun.": (
+        "Handy auf die Sonne richten: Dann ist sein Schatten am kleinsten. Seitlich schieben, bis die gezeichnete Sonne im Ring steht. Nicht direkt in die Sonne schauen.",
+        "Diriger le téléphone vers le soleil : son ombre est alors la plus petite. Glisser de côté jusqu’à ce que le soleil dessiné soit dans l’anneau. Ne pas regarder le soleil en face.",
+        "Puntare il telefono verso il sole: la sua ombra è allora la più piccola. Trascinare di lato finché il sole disegnato è nell’anello. Non guardare direttamente il sole.",
+        "Drizzar il telefonin vers il sulegl: lura è sia sumbriva la pli pitschna. Stumplar da la vart fin ch’il sulegl dissegnà è en l’anè. Betg guardar directamain en il sulegl."),
+    "Point the phone at the moon. Push sideways until the drawn moon is in the ring.": (
+        "Handy auf den Mond richten. Seitlich schieben, bis der gezeichnete Mond im Ring steht.",
+        "Diriger le téléphone vers la lune. Glisser de côté jusqu’à ce que la lune dessinée soit dans l’anneau.",
+        "Puntare il telefono verso la luna. Trascinare di lato finché la luna disegnata è nell’anello.",
+        "Drizzar il telefonin vers la glina. Stumplar da la vart fin che la glina dissegnada è en l’anè."),
+    "Sun and moon are below the horizon right now.": ("Sonne und Mond sind gerade unter dem Horizont.", "Le soleil et la lune sont en ce moment sous l’horizon.",
+                                                      "Il sole e la luna sono ora sotto l’orizzonte.", "Il sulegl e la glina èn ussa sut l’orizont."),
+    "high": ("hoch", "de haut", "di altezza", "aut"),
+    "Direction saved": ("Richtung gespeichert", "Direction enregistrée", "Direzione salvata", "Direcziun memorisada"),
     "Close": ("Schliessen", "Fermer", "Chiudi", "Serrar"),
 }
 hx_register(_HX_UM)
@@ -83,7 +102,7 @@ UM_CSS = """
 #ku-i b{display:block;font-weight:500;font-size:19px;line-height:1.25}
 #ku-g{right:calc(12px + var(--r));bottom:calc(26px + var(--b))}
 #ku-g.an{background:#0a5fd0!important}
-#ku-r{right:calc(6px + var(--r));top:calc(84px + var(--t));bottom:calc(96px + var(--b));width:56px;max-height:420px;margin:auto 0;cursor:ns-resize;touch-action:none;background:none!important}
+#ku-r{right:calc(6px + var(--r));top:calc(84px + var(--t));bottom:calc(136px + var(--b));width:56px;max-height:420px;margin:auto 0;cursor:ns-resize;touch-action:none;background:none!important}
 #ku-r .s{position:absolute;right:22px;top:26px;bottom:26px;width:8px;border-radius:4px;background:rgba(28,28,30,.72);box-shadow:0 0 0 1px rgba(255,255,255,.55)}
 #ku-r .n{position:absolute;right:0;width:52px;text-align:center;font-size:13px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
 #ku-r .kn{position:absolute;right:11px;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
@@ -94,8 +113,14 @@ UM_CSS = """
 #ku-n .g span{position:absolute;transform:translateX(-50%);white-space:nowrap;text-align:center;background:rgba(28,28,30,.82);border-radius:8px;padding:3px 8px;font-size:14px;line-height:1.25}
 #ku-n .g small{display:block;font-size:12px;opacity:.9}
 #ku-n .o span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:14px;font-weight:500;color:#1c1c1e;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff}
+#ku-h{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ku-p{left:calc(12px + var(--l));top:calc(64px + var(--t));padding:6px 11px;font-size:14px;pointer-events:none;white-space:nowrap}#ku-p.re{left:auto;right:calc(12px + var(--r))}#ku-p[hidden]{display:none!important}
+#ku-a{right:calc(12px + var(--r));bottom:calc(78px + var(--b))}
+#ku-z{left:calc(12px + var(--l));right:calc(12px + var(--r));bottom:calc(26px + var(--b));padding:12px;display:none;font-size:15px}
+#ku-z button{position:static;display:inline-flex;margin:10px 8px 0 0;background:#0a5fd0}#ku-z button+button{background:rgba(120,120,128,.6)}
+#ku.ziel #ku-z{display:block}#ku.ziel #ku-i,#ku.ziel #ku-g,#ku.ziel #ku-a,#ku.ziel #ku-r{display:none}
 #ku-w{left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;text-align:center;max-width:80%}
-#ku-w:empty{display:none}#ku.laden .f{display:none!important}
+#ku:not(.laden) #ku-w{top:auto;bottom:calc(140px + var(--b));transform:translateX(-50%);z-index:2;width:max-content;max-width:calc(100% - 140px)}#ku-w:empty{display:none}#ku.laden .f{display:none!important}
 #kq-map.ku-an .maplibregl-control-container,#kq-map.ku-an .maplibregl-marker,#kq-map.ku-an .maplibregl-popup,#kq-map.ku-an>:not(#kq-c):not(#ku):not(.kq-attr){display:none!important}
 #kq-map.ku-an .kq-attr{z-index:7;bottom:0;right:0}
 @media (prefers-reduced-motion:reduce){#ku-n div{transition:none}}
@@ -126,7 +151,7 @@ UM_JS = r"""
     S.nah = A.filter(a => a.z); S.von = [S.la, S.lo]; sicht(S); }
   function sicht(S) { const auge = S.g + S.h; S.nah.forEach(a => { const n = Math.round(klemm(a.d / 200, 24, 80)), f0 = Math.log(12 / a.d); let frei = true;
       for (let i = 0; i < n && frei; i++) { const f = Math.exp(f0 * (1 - i / n)), z = S.hf(S.la + (a.o[2] - S.la) * f, S.lo + (a.o[3] - S.lo) * f); if (z != null && z > auge + (a.z + 12 + a.d * 0.0035 - auge) * f + 3 && a.d * (1 - f) > 220) frei = false; }
-      a.s = frei; }); S.neu = true; }
+      a.s = frei; }); S.neu = true; himmel(S); }
   // ---- choosing the names: the weightier first, no two over each other, what is there stays while it can ----
   function waehle(S) { S.neu = false; S.tw = performance.now(); const A = []; S.nah.forEach(a => { if (!a.s) return; const p = KU.bild(S, a.e, a.n, a.z - S.g - S.h); if (p[2] < 40 || p[0] < 4 || p[0] > S.W - 4 || p[1] < 60 || p[1] > S.H - 60) return; a.p = p; A.push(a); });
     A.sort((a, b) => b.w + (b.el ? 90 : 0) - a.w - (a.el ? 90 : 0)); const K = [], um = (x0, y0, x1, y1) => K.every(k => x1 < k[0] || x0 > k[2] || y1 < k[1] || y0 > k[3]); let ng = 0, no = 0; const da = new Set(), X = [], ky = S.kn.offsetTop + S.r.offsetTop; K.push([S.W - 130, ky - 24, S.W, ky + 24]);
@@ -138,11 +163,42 @@ UM_JS = r"""
         if (a.el.className[0] === "g") { a.el.firstChild.style.height = 18 + a.l * 46 + "px"; a.el.lastChild.style.bottom = 18 + a.l * 46 + "px"; } a.el.classList.add("an"); }
       else if (a.el) { const e = a.el; a.el = null; e.classList.remove("an"); setTimeout(() => e.remove(), 300); } }); }
   function namen(S) { S.nah.forEach(a => { if (!a.el) return; const p = KU.bild(S, a.e, a.n, a.z - S.g - S.h); a.el.style.transform = p[2] > 0 ? "translate(" + p[0].toFixed(1) + "px," + p[1].toFixed(1) + "px)" : "translate(-999px,0)"; }); }
+  // ---- sun and moon: direction and height above the horizon in degrees, for a time and a place (Meeus, shortened; about 0.02 degrees for the sun, 0.2 for the moon) ----
+  const SN = x => Math.sin(x * RAD), CS = x => Math.cos(x * RAD);
+  function gestirn(L_, B_, T_, d, la, lo, par) { const ep = 23.4393 - 0.01300 * T_, x = CS(L_) * CS(B_), y = SN(L_) * CS(B_) * CS(ep) - SN(B_) * SN(ep), z = SN(L_) * CS(B_) * SN(ep) + SN(B_) * CS(ep), ra = Math.atan2(y, x) / RAD, de = Math.asin(z) / RAD;
+    const H = 280.46061837 + 360.98564736629 * d + lo - ra, al = Math.asin(SN(la) * SN(de) + CS(la) * CS(de) * CS(H)) / RAD, az = Math.atan2(-CS(de) * SN(H), SN(de) * CS(la) - CS(de) * CS(H) * SN(la)) / RAD, a = al - par * CS(al);
+    return {az: ((az % 360) + 360) % 360, al: a > -1 ? a + 0.0170 / Math.tan((a + 10.3 / (a + 5.11)) * RAD) : a}; }                                                                     // the air lifts what is close to the horizon
+  KU.sonne = (t, la, lo) => { const d = t / 86400000 - 10957.5, T_ = d / 36525, M = 357.52911 + 35999.05029 * T_, L0 = 280.46646 + 36000.76983 * T_, C = (1.914602 - 0.004817 * T_) * SN(M) + 0.019993 * SN(2 * M) + 0.000289 * SN(3 * M); return gestirn(L0 + C - 0.00569 - 0.00478 * SN(125.04 - 1934.136 * T_), 0, T_, d, la, lo, 0.0024); };
+  KU.mond = (t, la, lo) => { const d = t / 86400000 - 10957.5 + 0.0008, T_ = d / 36525, l = 218.3164 + 481267.8812 * T_, D = 297.8502 + 445267.1114 * T_, M = 357.5291 + 35999.0503 * T_, m = 134.9634 + 477198.8675 * T_, F = 93.2721 + 483202.0175 * T_;
+    const L_ = l + 6.2888 * SN(m) + 1.2740 * SN(2 * D - m) + 0.6583 * SN(2 * D) + 0.2136 * SN(2 * m) - 0.1851 * SN(M) - 0.1143 * SN(2 * F) + 0.0588 * SN(2 * D - 2 * m) + 0.0572 * SN(2 * D - M - m) + 0.0533 * SN(2 * D + m) + 0.0458 * SN(2 * D - M) - 0.0409 * SN(M - m) - 0.0347 * SN(D) - 0.0304 * SN(M + m) + 0.0153 * SN(2 * D - 2 * F);
+    const B_ = 5.1281 * SN(F) + 0.2806 * SN(m + F) + 0.2777 * SN(m - F) + 0.1732 * SN(2 * D - F) + 0.0554 * SN(2 * D - m + F) + 0.0463 * SN(2 * D - m - F) + 0.0326 * SN(2 * D + F) + 0.0172 * SN(2 * m + F), R = 385001 - 20905 * CS(m) - 3699 * CS(2 * D - m) - 2956 * CS(2 * D) - 570 * CS(2 * m);
+    const g = gestirn(L_, B_, T_, d - 0.0008, la, lo, Math.asin(6378.14 / R) / RAD); g.hell = (1 - CS(D + 6.29 * SN(m) - 2.1 * SN(M))) / 2; g.zu = ((D % 360) + 360) % 360 < 180; return g; };
+  KU.jetzt = () => Date.now();
+  const zeit = t => new Date(t).toLocaleTimeString(L() === "en" ? "en-GB" : "de-CH", {hour: "2-digit", minute: "2-digit"});
+  // the height of the mountains in one direction, in degrees above the horizon
+  function rand(S, az) { let m = -90; const s = SN(az), c = CS(az), kx = 111195 * CS(S.la), o = S.g + S.h; for (let d = 40; d < 44000; d *= 1.13) { const z = S.hf(S.la + c * d / 111195, S.lo + s * d / kx); if (z != null) m = Math.max(m, Math.atan2(z - o, d) / RAD); } return m; }
+  function himmel(S) { const t = KU.jetzt(); S.thi = performance.now(); S.so = KU.sonne(t, S.la, S.lo); S.mo = KU.mond(t, S.la, S.lo); [S.so, S.mo].forEach(g => { g.weg = g.al < rand(S, g.az); });
+    const h0 = new Date(t); h0.setHours(0, 0, 0, 0); S.bahn = []; let vor = null; for (let q = 0; q <= 144; q++) { const z = +h0 + q * 600000, g = KU.sonne(z, S.la, S.lo); if (vor && (vor.al < 0) !== (g.al < 0)) { let a = z - 600000, b = z; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if ((KU.sonne(m, S.la, S.lo).al < 0) === (vor.al < 0)) a = m; else b = m; } const k = KU.sonne(a, S.la, S.lo); k.al = 0; k.rand = zeit(a); k.weg = rand(S, k.az) > 0; S.bahn.push(k); }
+      if (g.al >= 0) { g.std = q % 6 ? null : q / 6; g.weg = g.al < rand(S, g.az); S.bahn.push(g); } vor = g; } S.dirty = true; }
+  const fern = (S, g) => KU.bild(S, SN(g.az) * CS(g.al) * 1e6, CS(g.az) * CS(g.al) * 1e6, SN(g.al) * 1e6);
+  function malHimmel(S) { const cv = S.hi, d = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(S.W * d) || cv.height !== Math.round(S.H * d)) { cv.width = Math.round(S.W * d); cv.height = Math.round(S.H * d); } const g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, S.W, S.H); if (!S.bahn) return; const F = "-apple-system,BlinkMacSystemFont,system-ui,sans-serif";
+    const drin = p => p[2] > 0 && p[0] > -200 && p[0] < S.W + 200 && p[1] > -200 && p[1] < S.H + 200, P = S.bahn.map(b => fern(S, b)); g.lineCap = "round"; g.textAlign = "center"; g.textBaseline = "middle"; const wort = (t, x, y, f, c) => { g.font = f + F; g.lineWidth = 3.5; g.strokeStyle = "rgba(20,24,30,.8)"; g.lineJoin = "round"; g.strokeText(t, x, y); g.fillStyle = c || "#fff"; g.fillText(t, x, y); };
+    [["rgba(20,24,30,.55)", 4], ["#ffc21a", 2]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; for (let i = 1; i < P.length; i++) if (drin(P[i]) && drin(P[i - 1])) { g.globalAlpha = S.bahn[i].weg ? 0.3 : 1; g.beginPath(); g.moveTo(P[i - 1][0], P[i - 1][1]); g.lineTo(P[i][0], P[i][1]); g.stroke(); } });
+    S.bahn.forEach((b, i) => { const p = P[i]; if (!drin(p) || b.std == null && !b.rand) return; g.globalAlpha = b.weg ? 0.45 : 1; g.fillStyle = "#ffc21a"; g.strokeStyle = "rgba(20,24,30,.8)"; g.lineWidth = 1; g.beginPath(); g.arc(p[0], p[1], b.rand ? 5 : 3.5, 0, 7); g.fill(); g.stroke(); if (b.rand) wort(b.rand, p[0], p[1] - 16, "600 14px "); else wort(String(b.std), p[0], p[1] - 14, "500 13px "); });
+    [["Sun", S.so], ["Moon", S.mo]].forEach(([n, b]) => { if (b.al < -0.6) return; const p = fern(S, b); if (!drin(p)) return; const [x, y] = p, r = n === "Sun" ? 15 : 13; g.globalAlpha = b.weg ? 0.45 : 1;
+      if (n === "Sun") { const q = g.createRadialGradient(x, y, r * 0.8, x, y, r * 2.6); q.addColorStop(0, "rgba(255,214,90,.75)"); q.addColorStop(1, "rgba(255,214,90,0)"); g.fillStyle = q; g.beginPath(); g.arc(x, y, r * 2.6, 0, 7); g.fill(); g.fillStyle = "#ffd23c"; g.strokeStyle = "#8a5a00"; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); }
+      else { g.fillStyle = "#3a414d"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = "#f4f1e4"; const h = b.hell, s = b.zu ? 1 : -1; g.beginPath(); g.arc(x, y, r, -Math.PI / 2, Math.PI / 2, s < 0); g.ellipse(x, y, Math.abs(1 - 2 * h) * r, r, 0, Math.PI / 2, -Math.PI / 2, (h > 0.5) === (s < 0)); g.fill(); g.strokeStyle = "#1c222c"; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); }
+      if (!S.box.classList.contains("ziel")) wort(T(n) + " " + Math.round(b.az) % 360 + "° · " + (b.al < 0 ? 0 : Math.round(b.al)) + "° " + T("high"), klemm(x, 74, S.W - 74), y + r + 15, "500 14px "); });
+    g.globalAlpha = 1; if (S.box.classList.contains("ziel")) { const x = S.W / 2, y = S.H / 2; [["rgba(20,24,30,.8)", 5], ["#fff", 2.5]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, y, 24, 0, 7); g.moveTo(x, y - 74); g.lineTo(x, y - 30); g.moveTo(x, y + 30); g.lineTo(x, y + 74); g.stroke(); }); }
+    const b = haupt(S), e = S.pf; if (!b) { e.hidden = true; return; } const p = fern(S, b[1]), da = p[2] > 0 && p[0] > 0 && p[0] < S.W && p[1] > 0 && p[1] < S.H; e.hidden = da; if (!da) { const w = wrap(b[1].az * RAD - S.yaw) / RAD, u = b[1].al - S.pit / RAD, re = w > 0, seit = Math.abs(w) > S.fov * S.W / S.H * 0.45; e.classList.toggle("re", re && seit); e.textContent = seit ? (re ? T(b[0]) + " " + Math.round(Math.abs(w)) + "° ›" : "‹ " + Math.round(Math.abs(w)) + "° " + T(b[0])) : T(b[0]) + (u > 0 ? " ↑" : " ↓"); } }
+  const haupt = S => S.so && S.so.al > 0 ? ["Sun", S.so] : S.mo && S.mo.al > 0 ? ["Moon", S.mo] : null;
+  function richten(S, v) { const b = haupt(S); if (v && !b) { hinweis(S, T("Sun and moon are below the horizon right now.")); return; } if (v) { S.finv = S.fin; S.zt.textContent = T(b[0] === "Sun" ? "Point the phone at the sun: its shadow is smallest then. Push sideways until the drawn sun is in the ring. Do not look straight into the sun." : "Point the phone at the moon. Push sideways until the drawn moon is in the ring."); if (!S.gyro) gyro(S, true); } S.box.classList.toggle("ziel", !!v); S.dirty = true; if (!v) requestAnimationFrame(() => knopf(S)); }
   // ---- the compass band: the same angle per pixel as the picture ----
   const RI = {de: "N NO O SO S SW W NW", en: "N NE E SE S SW W NW", fr: "N NE E SE S SO O NO", it: "N NE E SE S SO O NO", rm: "N NE E SE S SV V NV"};
   function kompass(S) { const cv = S.cv, d = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w) return; if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } const g = cv.getContext("2d"), R = (RI[L()] || RI.de).split(" "), y = S.yaw / RAD, m = w / 2;
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.textAlign = "center"; g.textBaseline = "middle"; const pp = w / 112;
     for (let a = Math.ceil((y - m / pp) / 5) * 5; a < y + m / pp; a += 5) { const x = m + (a - y) * pp, n = ((a % 360) + 360) % 360, nah = Math.abs(x - m) < 58; g.fillStyle = "rgba(255,255,255," + (n % 45 ? 0.55 : 1) + ")"; g.fillRect(x - 0.5, h - (n % 45 ? (n % 15 ? 5 : 8) : 10), n % 45 ? 1 : 2, 10); if (!(n % 45) && !nah) { g.fillStyle = "#fff"; g.font = "500 15px -apple-system,BlinkMacSystemFont,system-ui,sans-serif"; g.fillText(R[n / 45], x, 17); } }
+    [[S.so, "#ffc21a"], [S.mo, "#e8e6da"]].forEach(([b, c]) => { if (!b || b.al < 0) return; const x = m + wrap((b.az - y) * RAD) / RAD * pp; if (x > 0 && x < w) { g.fillStyle = c; g.beginPath(); g.arc(x, h - 5, 4, 0, 7); g.fill(); } });
     const gr = Math.round(((y % 360) + 360) % 360) % 360; g.fillStyle = "#fff"; g.beginPath(); g.moveTo(m - 6, h); g.lineTo(m + 6, h); g.lineTo(m, h - 9); g.fill(); g.font = "600 17px -apple-system,BlinkMacSystemFont,system-ui,sans-serif"; g.fillText(R[Math.round(gr / 45) % 8] + " " + gr + "°", m, 17); }
   function werte(S) { S.i.children[0].textContent = Math.round(S.g + S.h) + " " + T("m a.s.l."); S.i.children[1].textContent = rund(S.h) + " " + T("m above ground"); }
   function knopf(S) { const t = 1 - KU.regler(S.ht), r = S.r, y = 26 + t * (r.clientHeight - 52); S.kn.style.top = S.wt.style.top = y + "px"; S.wt.textContent = rund(S.ht) + " m"; r.setAttribute("aria-valuenow", rund(S.ht)); r.setAttribute("aria-valuetext", rund(S.ht) + " m"); }
@@ -151,12 +207,12 @@ UM_JS = r"""
     const D = KU.D || klemm(S.h * 30, 250, 6000), sp = Math.sin(S.pit), cp = Math.cos(S.pit), kx = MU * Math.cos(S.la * RAD), y = my(S.la) - Math.cos(S.yaw) * cp * D / kx, la = Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) / RAD, c = S.H / 2 / Math.tan(S.fov * RAD / 2);
     m.jumpTo({center: [S.lo + Math.sin(S.yaw) * cp * D / kx * 360, la], elevation: z + sp * D, zoom: Math.log2(MU * Math.cos(la * RAD) * c / D / 512), bearing: S.yaw / RAD, pitch: 90 + S.pit / RAD, roll: 0}); }
   // ---- one picture: gently towards where the phone points (still hand: calm, quick turn: at once) ----
-  function bild(S, t) { if (KU.st !== S) return; S.raf = requestAnimationFrame(q => bild(S, q)); const dt = S.t ? Math.min(0.12, (t - S.t) / 1000) : 0.016; S.t = t; let neu = S.dirty;
+  function bild(S, t) { if (KU.st !== S) return; S.raf = requestAnimationFrame(q => bild(S, q)); const dt = S.t ? Math.min(0.12, (t - S.t) / 1000) : 0.016; S.t = t; if (t - (S.thi || 0) > 30000) himmel(S); let neu = S.dirty;
     if (S.gyro && S.roh) { const zy = S.roh[0] + S.nord + S.fin, zp = klemm(S.roh[1], -89 * RAD, (S.max - 90) * RAD), dy = wrap(zy - S.yaw), dp = zp - S.pit, v = Math.hypot(dy, dp) / RAD, k = 1 - Math.exp(-dt / klemm(0.17 - v * 0.035, 0.035, 0.17)); if (v > 0.03) { S.yaw = wrap(S.yaw + dy * k); S.pit += dp * k; neu = true; } }
     if (Math.abs(S.ht - S.h) > 0.05) { S.h += (S.ht - S.h) * (1 - Math.exp(-dt / 0.09)); if (Math.abs(S.ht - S.h) < 0.3) S.h = S.ht; neu = true; S.sn = true; }
     if (S.ziel) { const [la, lo, g] = S.ziel, k = 1 - Math.exp(-dt / 0.5); S.la += (la - S.la) * k; S.lo += (lo - S.lo) * k; S.g += (g - S.g) * k; if (Math.abs(la - S.la) < 1e-7 && Math.abs(lo - S.lo) < 1e-7) S.ziel = null; neu = true; S.sn = true; }
     if (!neu) { S.ms = 0; return; } S.dirty = false; S.ms = S.ms ? S.ms * 0.96 + dt * 40 : dt * 1000; S.nb = (S.nb || 0) + 1; if (S.nb > 60 && S.ms > 36 && S.pr > 1) { S.pr = Math.max(1, S.pr - 0.5); S.nb = 0; S.ms = 0; S.map.setPixelRatio(S.pr); }
-    kamera(S); kompass(S); werte(S); if (S.sn && t - (S.ts || 0) > 300) { S.sn = false; S.ts = t; umkreis2(S); } if (t - (S.tw || 0) > 220) waehle(S); namen(S); }
+    kamera(S); kompass(S); werte(S); malHimmel(S); if (S.sn && t - (S.ts || 0) > 300) { S.sn = false; S.ts = t; umkreis2(S); } if (t - (S.tw || 0) > 220) waehle(S); namen(S); }
   function umkreis2(S) { if (!S.von || Math.abs(S.von[0] - S.la) * 111000 > 25 || Math.abs(S.von[1] - S.lo) * 76000 > 25) { S.nah.forEach(a => { if (a.el) a.el.remove(); }); umkreis(S); } else sicht(S); }
   // ---- the sensors ----
   function ori(S, e) { if (!S.gyro || e.alpha == null || e.beta == null) return; const scr = (screen.orientation && screen.orientation.angle) || window.orientation || 0, b = KU.blick(+e.alpha, +e.beta, +(e.gamma || 0), scr); clearTimeout(S.wart);
@@ -179,13 +235,13 @@ UM_JS = r"""
   // ---- start: opt = {lat, lon} for a fixed place (tests), else the own place, until it is known the middle of the map ----
   const BEDIEN = ["dragPan", "scrollZoom", "boxZoom", "dragRotate", "keyboard", "doubleClickZoom", "touchZoomRotate", "touchPitch"];
   KU.start = opt => { const map = window.KQMAP, host = document.getElementById("kq-map"); if (KU.an || !map || !host || window.KF && KF.an) return Promise.resolve(false); const frage = erlaubnis(); frage.catch(() => {}); KU.an = true; opt = opt || {}; const c = map.getCenter();
-    const S = KU.st = {map, host, la: opt.lat || c.lat, lo: opt.lon || c.lng, fest: !!opt.lat, g: 0, h: 120, ht: 120, yaw: map.getBearing() * RAD, pit: -10 * RAD, fov: 55, max: opt.max || 82, fin: +lies("mw-um-nord", 0) || 0, nord: 0, gyro: false, nah: [], hf: () => null}, box = S.box = el("div", "laden"); box.id = "ku";
-    S.nbox = el("div", "f"); S.nbox.id = "ku-n"; const k = el("div", "k f"); k.id = "ku-k"; S.cv = el("canvas"); k.append(S.cv); const x = el("button"); x.type = "button"; x.id = "ku-x"; x.title = T("Close"); x.setAttribute("aria-label", T("Close")); x.append(kreuz()); x.onclick = () => KU.ende();
+    const S = KU.st = {map, host, la: opt.lat || c.lat, lo: opt.lon || c.lng, fest: !!opt.lat, g: 0, h: 120, ht: 120, yaw: map.getBearing() * RAD, pit: -10 * RAD, fov: 55, max: opt.max || 175, fin: +lies("mw-um-nord", 0) || 0, nord: 0, gyro: false, nah: [], hf: () => null}, box = S.box = el("div", "laden"); box.id = "ku";
+    S.nbox = el("div", "f"); S.nbox.id = "ku-n"; S.hi = el("canvas", "f"); S.hi.id = "ku-h"; S.pf = el("div", "k f"); S.pf.id = "ku-p"; S.pf.hidden = true; const ab_ = el("button", "f", T("Align")); ab_.type = "button"; ab_.id = "ku-a"; ab_.onclick = () => richten(S, true); const zb = el("div", "k f"); zb.id = "ku-z"; S.zt = el("div"); const zj = el("button", "", T("That is right")), zn = el("button", "", T("Cancel")); zj.type = zn.type = "button"; zj.id = "ku-j"; zj.onclick = () => { schreib("mw-um-nord", S.fin.toFixed(4)); richten(S, false); hinweis(S, T("Direction saved")); }; zn.onclick = () => { S.yaw = wrap(S.yaw - S.fin + S.finv); S.fin = S.finv; schreib("mw-um-nord", S.fin.toFixed(4)); richten(S, false); }; zb.append(S.zt, zj, zn); const k = el("div", "k f"); k.id = "ku-k"; S.cv = el("canvas"); k.append(S.cv); const x = el("button"); x.type = "button"; x.id = "ku-x"; x.title = T("Close"); x.setAttribute("aria-label", T("Close")); x.append(kreuz()); x.onclick = () => KU.ende();
     S.i = el("div", "k f"); S.i.id = "ku-i"; S.i.append(el("b"), el("div")); S.gb = el("button", "f"); S.gb.type = "button"; S.gb.id = "ku-g"; S.gb.onclick = () => gyro(S, !S.gyro);
     const r = S.r = el("div", "k f"); r.id = "ku-r"; r.tabIndex = 0; r.setAttribute("role", "slider"); r.setAttribute("aria-label", T("Height above ground")); r.setAttribute("aria-orientation", "vertical"); r.setAttribute("aria-valuemin", HMIN); r.setAttribute("aria-valuemax", HMAX); S.kn = el("div", "kn"); S.wt = el("div", "w"); const o = el("div", "n", HMAX + " m"), u = el("div", "n", HMIN + " m"); o.style.top = 0; u.style.bottom = 0; r.append(el("div", "s"), o, u, S.kn, S.wt);
     const zieh = e => { const b = r.getBoundingClientRect(); S.ht = rund(KU.hoehe(1 - (e.clientY - b.top - 26) / (b.height - 52))); knopf(S); S.dirty = true; }; r.onpointerdown = e => { e.stopPropagation(); try { r.setPointerCapture(e.pointerId); } catch (q) {} r.onpointermove = zieh; zieh(e); }; r.onpointerup = r.onpointercancel = () => { r.onpointermove = null; };
     r.onkeydown = e => { const d = {ArrowUp: 0.03, ArrowRight: 0.03, ArrowDown: -0.03, ArrowLeft: -0.03, PageUp: 0.15, PageDown: -0.15}[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); S.ht = klemm(rund(KU.hoehe(KU.regler(S.ht) + d)) + (d > 0 && S.ht < 20 ? 1 : 0), HMIN, HMAX); knopf(S); S.dirty = true; };
-    S.w = el("div", "k", T("Loading the view …")); S.w.id = "ku-w"; box.append(S.nbox, k, S.i, S.gb, r, x, S.w); gy(S);
+    S.w = el("div", "k", T("Loading the view …")); S.w.id = "ku-w"; box.append(S.hi, S.nbox, k, S.pf, ab_, zb, S.i, S.gb, r, x, S.w); gy(S);
     // fingers: one = the direction (corrects the compass while the phone steers), two = zoom
     const Z = new Map(); let ab = 0; const weit = () => { const [p, q] = [...Z.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]); };
     box.onpointerdown = e => { if (e.target.closest("button")) return; try { box.setPointerCapture(e.pointerId); } catch (q) {} Z.set(e.pointerId, [e.clientX, e.clientY]); if (Z.size === 2) ab = weit(); };
@@ -209,7 +265,7 @@ UM_JS = r"""
   KU.ende = () => { const S = KU.st; if (!S) return; const m = S.map, A = S.alt; KU.st = null; KU.an = false; cancelAnimationFrame(S.raf); S.gyro = false; sensor(S, false); ort(S, false); clearTimeout(S.hw); document.removeEventListener("keydown", S.key); document.removeEventListener("visibilitychange", S.weg); m.off("resize", S.gross); S.box.remove(); S.host.classList.remove("ku-an");
     if (S.pr && S.pr !== A.pr) m.setPixelRatio(A.pr); m.setVerticalFieldOfView(A.fov); m.setCenterClampedToGround(A.kl); if (A.d3) m.setTerrain(A.t); else if (window.K3) K3.gelaende(false); m.jumpTo({center: A.c, zoom: A.z, bearing: A.b, pitch: A.p, roll: 0}); m.setMaxPitch(A.mp);
     A.bed.forEach(k => m[k].enable()); A.sym.forEach(k => { if (m.getLayer(k)) m.setLayoutProperty(k, "visibility", "visible"); }); if (window.KT) KT.busy = A.busy; };
-  KU.schau = (yaw, pit, h) => { const S = KU.st; if (!S) return; S.gyro = false; sensor(S, false); S.yaw = yaw * RAD; S.pit = pit * RAD; if (h) S.h = S.ht = h; knopf(S); sicht(S); kamera(S); kompass(S); werte(S); waehle(S); namen(S); };
+  KU.schau = (yaw, pit, h) => { const S = KU.st; if (!S) return; S.gyro = false; sensor(S, false); S.yaw = yaw * RAD; S.pit = pit * RAD; if (h) S.h = S.ht = h; knopf(S); sicht(S); kamera(S); kompass(S); werte(S); malHimmel(S); waehle(S); namen(S); };
 })();
 """
 
