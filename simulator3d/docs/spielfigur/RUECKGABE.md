@@ -3,6 +3,7 @@ STATUS: BEREIT ZUR ÜBERNAHME
 Datum: 23.12.2026, 06:45
 Zweig: `wip-spielfigur` · **Übernehmen: genau Commit `807a31f`** (enthält origin/main mit Sim 3.125.0 und MoveEye 5.23.0; Sim 3.126.0 noch nicht)
 Beim Einmischen von Sim 3.126.0 gibt es genau einen Konflikt: `simulator3d/i18n/abdeckung.txt` (erzeugte Datei). Fassung von main nehmen, dann `python3 werkzeuge/sim_texte.py`.
+Einfacher seit 23.12.2026, 10:47: Commit `471e579` enthält Sim 3.127.0 und MoveEye 5.24.0 ohne Konflikte, aber auch Teil 7 (dafür fehlt noch das Codewort).
 Spätere Commits in diesem Zweig gehören zu Teil 7 (Geschichte) und sind NICHT Teil dieser Übernahme.
 
 ## Freigabe
@@ -46,7 +47,7 @@ Teil 7 (Commit `5266ffe`): dazu kit_rollen (erweitert), Kapitel 1, 3, 4, 5 und 6
 eigener Figur und Lia, eine Rückblende. Geändert dafür: `kit_figur.gd` (Aussehen), `kit_abenteuer.gd` (`_person`, `sag`).
 
 ## Nicht geprüft
-- Teil 7: Kapitel 2 am Stück, Kapitel 7 (kommt mit Sim 3.127.0), Mund von Lia und Toni am Bild
+- Teil 7: Kapitel 2 am Stück, Kapitel 7 am Bild (Test ohne Bild grün, mit `--fixed-fps 30`), Mund von Lia und Toni am Bild
 - CI auf GitHub, HP, Web, echtes Handy, echte Grafikkarte
 - Nachladen der Pakete aus dem Netz (geht erst, wenn sie auf main liegen)
 - Mund beim Sprechen und Bewegungen als Film, Wärmebild am Bild, Fenster in fr / it / rm / en am Bild, Übersetzungen durch eine Fachperson
