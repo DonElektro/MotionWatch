@@ -701,9 +701,9 @@ def bk_tx():
 
 # ---- the browser part --------------------------------------------------------------------------------------------------------------
 BK_CSS = """
-.bk-welt{display:flex;margin:4px 0 8px;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.3);max-width:420px}
-.bk-welt button{all:unset;flex:1;cursor:pointer;min-height:44px;padding:0 12px;font:600 15px/44px system-ui,sans-serif;text-align:center;background:var(--panel,#222);color:var(--txt,#eee)}
-.bk-welt button+button{border-left:1px solid var(--line,#444)}.bk-welt button.on{background:#2f7cf6;color:#fff}
+.bk-welt{display:flex;margin:10px 0 0;padding:3px;border-radius:10px;background:var(--u-fill,var(--btn2,#222));max-width:420px}
+.bk-welt button{all:unset;flex:1;cursor:pointer;min-height:44px;padding:0 12px;border-radius:8px;font:15px/44px system-ui,sans-serif;text-align:center;color:var(--txt,#eee)}
+.bk-welt button.on{background:var(--u-sel,#2f7cf6);color:var(--u-on,#fff);font-weight:500}
 .bk-welt button:focus-visible{outline:2px solid #2f7cf6;outline-offset:-2px}
 body.bk-berg #eo{display:none!important}
 #bk-res{display:flex;flex-direction:column;gap:4px;margin:4px 0}#bk-res .kq-hit{text-align:left;display:block;width:100%;min-height:40px}
@@ -711,9 +711,9 @@ body.bk-berg #eo{display:none!important}
 .bk-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.bk-row button,.bk-row a.btn{min-height:44px}
 .bk-leg i.bk-dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);background:var(--c)}
 .bk-grid{font-size:12px;color:var(--mut,#8a93a0);margin:2px}
-.bk-vor{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.bk-vor h2{font-size:18px;margin:0 0 6px}
+.bk-vor{margin-top:26px}.bk-vor h2{font-size:19px;font-weight:500;margin:0 0 6px 12px}
 .bk-vor .kt-li,.bk-vor .kt-li>span{text-align:left}.bk-vor .kt-li{min-height:44px}
-.bk-inst{margin-top:10px;padding:10px 12px;border:1px solid var(--line,#334);border-radius:12px}.bk-inst progress{flex:1 1 120px}
+.bk-inst{margin-top:16px;padding:12px;border:var(--u-bw,1px) solid var(--line,#334);border-radius:12px;background:var(--u-s,transparent)}.bk-inst progress{flex:1 1 120px}
 .bk-warn{color:var(--warn,#e9a23b);font-weight:600}
 """
 BK_HTML = """

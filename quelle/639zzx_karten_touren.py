@@ -1193,22 +1193,26 @@ def kt_tx():
 
 # ---- the box «Touren» on /karte (HTML, CSS and script are put into the finished page of 639zzq) ------------------------------------
 KT_CSS = """
-.kt{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-.kt h2{font-size:18px;margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kt{margin-top:26px}
+.kt h2{font-size:19px;font-weight:500;margin:0 0 8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .kt-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .kt button,.kt a.btn{min-height:44px}
-.kt-li{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--txt);cursor:pointer}
+.kt-li,button.kt-li{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 12px;margin:0;border:0 solid var(--line);border-width:0 var(--u-bw,1px);border-radius:0;background:var(--u-s,var(--panel));color:var(--txt);cursor:pointer;min-height:50px;font-weight:400;font-size:16px;line-height:1.3}
+/* the rows of a list as one block: the first and the last one round, a hairline between */
+.kt-li+.kt-li{border-top:.5px solid var(--line)}:not(.kt-li)+.kt-li,.kt-li:first-child{border-top-width:var(--u-bw,1px);border-top-left-radius:12px;border-top-right-radius:12px}
+.kt-li:last-child,.kt-li:has(+:not(.kt-li)){border-bottom-width:var(--u-bw,1px);border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+.kt-li>span:first-child{flex:none;width:30px;height:30px;border-radius:7px;background:var(--u-ic,var(--btn2));display:flex;align-items:center;justify-content:center;font-size:17px}.kt-li>span:last-child{flex:none;color:var(--u-ch,var(--mut));font-size:22px}.kt-li b{font-weight:400}
 .kt-li>span{flex:1;min-width:0}.kt-li b{display:block;overflow-wrap:anywhere}.kt-li small{color:var(--mut);display:block;overflow-wrap:anywhere}
 .kt-nums{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.kt-nums>div{border:1px solid var(--line);border-radius:10px;padding:7px 11px;background:var(--panel);min-width:0}
-.kt-nums small{display:block;color:var(--mut);font-size:12px}.kt-nums b{font-size:16px;overflow-wrap:anywhere}
-.kt-title{font-size:19px;font-weight:700;overflow-wrap:anywhere;margin:6px 0}
-.kt-prof{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:8px 0}
+.kt-nums>div{flex:1 1 130px;border:var(--u-bw,1px) solid var(--line);border-radius:12px;padding:9px 12px;background:var(--u-s,var(--panel));min-width:0}
+.kt-nums small{display:block;color:var(--mut);font-size:12px}.kt-nums b{font-size:18px;font-weight:500;overflow-wrap:anywhere}
+.kt-title{font-size:19px;font-weight:500;overflow-wrap:anywhere;margin:6px 0}
+.kt-prof{display:block;width:100%;height:auto;border:var(--u-bw,1px) solid var(--line);border-radius:12px;background:var(--u-s,var(--panel));margin:8px 0}
 .kt-note{color:var(--mut);font-size:13px;margin:4px 0}.kt-err{color:var(--warn,#e9a23b);font-weight:600;margin:6px 0}
 .kt-wps{margin:6px 0;padding-left:20px}.kt-wps li{overflow-wrap:anywhere}
 .kt input[type=text]{flex:1 1 160px;min-width:0;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--field,var(--panel));color:var(--txt)}
-.kt-top{border-top:0;margin-top:0;padding-top:0}
-.kt-box{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.kt-top{margin-top:0}
+.kt-box{margin-top:16px;padding:12px;border:var(--u-bw,1px) solid var(--line);border-radius:12px;background:var(--u-s,transparent)}.kt-box>b{font-weight:500}
 .kt-box progress{flex:1 1 120px}
 .kt-pt{width:18px;height:18px;border-radius:50%;background:#f0571a;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45);cursor:grab;touch-action:none}
 .kt-pt.sel{background:#2f7cf6;width:22px;height:22px}.kt-pt.a{background:#3fcf6b}

@@ -1540,15 +1540,18 @@ KQ_PAGE = r"""<!doctype html>
 <title>MoveEye - Karte</title>
 <style>
 /*BASECSS*/
-main{padding:12px;max-width:980px;margin:0 auto}
-.kq-top{display:flex;gap:6px;align-items:center}.kq-top input{flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--field,var(--panel));color:var(--txt)}
-#kq-map{position:relative;height:min(64vh,620px);min-height:300px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#e2dfd6;margin-top:6px;touch-action:none}
+main.ui{max-width:980px}
+main.ui .kq-top.u-se{display:flex!important;gap:4px;align-items:center;margin-top:10px}.kq-top input{flex:1;min-width:0}.ui #kq-go{min-width:44px;justify-content:center;font-size:20px}
+#kq-map{position:relative;height:min(64vh,620px);min-height:300px;border-radius:12px;overflow:hidden;border:var(--u-bw) solid var(--line);background:#e2dfd6;margin-top:10px;touch-action:none}
 #kq-c{position:absolute;inset:0}
 body:not(.light) #kq-map{background:#1d2125}
-.kq-info{margin:8px 2px;font-size:14px}.kq-btns{display:flex;gap:8px;flex-wrap:wrap}
-.kq-none{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+.kq-info{margin:10px 12px 0;font-size:14px;color:var(--mut)}.ui .kq-btns{margin-top:10px}#kq-msg:not(:empty){margin:8px 12px 0}
+.kq-none{margin-top:12px;border:var(--u-bw) solid var(--line);border-radius:12px;padding:14px;background:var(--u-s)}
 .kq-back{color:var(--acc2);text-decoration:none;font-weight:600;min-height:44px;min-width:44px;display:inline-flex;align-items:center;white-space:nowrap}
-.kq-lic{display:inline-block;margin-top:10px;font-size:12px}
+.kq-lic{display:inline-block;margin:12px 0 0 12px;font-size:12px}
+.ui .kq-res:not(:empty){background:var(--u-s);border:var(--u-bw) solid var(--line);border-radius:12px;overflow:hidden;gap:0;margin-top:8px}
+.ui .kq-res>.kq-hit{all:unset;background:none!important;box-sizing:border-box;cursor:pointer;width:100%;min-height:50px;padding:7px 12px;line-height:1.3}.ui .kq-res>.kq-hit+.kq-hit{border-top:.5px solid var(--line)}
+.ui .kq-hit b{font-weight:400}.ui .kq-hit .mut{display:block}.ui .kq-res>.mut{padding:12px}
 /* Vollbild (Besitzer 22.11.2026): the map box fills the screen - Fullscreen API, or fixed over the page (iPhone has no element fullscreen) */
 #kq-map.kq-fs{width:100%;height:100%;min-height:0;margin:0;border:0;border-radius:0}
 #kq-map.kq-fsp{position:fixed;inset:0;z-index:9000;width:auto;height:100vh;height:100dvh}
@@ -1566,16 +1569,16 @@ html.kq-fs-on,html.kq-fs-on body{overflow:hidden}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui">
 <a class="kq-back" href="/more">‹ <span data-i18n="More">More</span></a>
   <div id="kq-none" class="kq-none" hidden></div>
   <div id="kq-wrap" hidden>
-    <div class="kq-top"><input id="kq-q" type="search" enterkeyhint="search" autocomplete="off"><button class="sec" type="button" id="kq-go">🔍</button></div>
+    <div class="kq-top u-se"><input id="kq-q" type="search" enterkeyhint="search" autocomplete="off"><button class="u-lnk" type="button" id="kq-go">→</button></div>
     <div id="kq-map"><div id="kq-c"></div><div id="kq-at"></div></div>
     <div class="kq-info" id="kq-info"></div>
-    <div class="kq-btns" id="kq-btns" hidden>
-      <button type="button" id="kq-set">📍 <span></span></button>
-      <button type="button" class="sec" id="kq-sim">🎮 <span></span></button>
+    <div class="kq-btns u-bl" id="kq-btns" hidden>
+      <button type="button" class="u-row u-go" id="kq-set"><span class="u-ic">📍</span><span class="u-t"></span></button>
+      <button type="button" class="u-row u-go" id="kq-sim"><span class="u-ic">🎮</span><span class="u-t"></span></button>
     </div>
     <div class="mut" id="kq-msg"></div>
     <a class="mut kq-lic" id="kq-lic" href="/karte/web/LIZENZEN.txt" target="_blank" rel="noopener"></a>
@@ -1617,7 +1620,7 @@ window.kqFull = (m, box) => {
   $("#kq-wrap").hidden = false; $("#kq-q").placeholder = T("Search a place …"); $("#kq-lic").textContent = "ⓘ " + T("Sources and licences");
   if (K.sw) { const a = document.createElement("a"); a.className = "mut kq-lic"; a.id = "ks-lic"; a.href = "/karte/sw/LIZENZEN.txt"; a.target = "_blank"; a.rel = "noopener";
     a.textContent = " · " + T("swisstopo map"); $("#kq-lic").after(a); }
-  $("#kq-set span").textContent = T("Set as location of MoveEye"); $("#kq-sim span").textContent = T("Open in the simulator");
+  $("#kq-go").setAttribute("aria-label", T("Search a place …")); $("#kq-set .u-t").textContent = T("Set as location of MoveEye"); $("#kq-sim .u-t").textContent = T("Open in the simulator");
   $("#kq-set").hidden = !K.admin; $("#kq-sim").hidden = !K.sim;
   K.at($("#kq-at")); K.switchUI($("#kq-map"));
   if (K.topo) $("#kq-map").after(K.legend());
