@@ -26,7 +26,7 @@ var m
 var errs := []
 var step := 0
 var f0 := 0
-var t_start := 0.0
+var spiel_s := 0.0                     # Zeit im Spiel; nach der Uhr war die Frist auf einem vollen Rechner zu früh um
 var vari := ["3", "2"]
 var vi := 0
 var gi := 0
@@ -40,7 +40,6 @@ func _initialize() -> void:
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
-	t_start = Time.get_ticks_msec() / 1000.0
 	var a := OS.get_cmdline_user_args()
 	if "--nur" in a:                                    # lokal: nur eine Variante (-- --nur 2)
 		vari = [a[a.find("--nur") + 1]]
@@ -95,15 +94,16 @@ func lowest_body() -> float:
 	return y
 
 
-func _process(_dt: float) -> bool:
-	if Time.get_ticks_msec() / 1000.0 - t_start > 500.0:
+func _process(dt: float) -> bool:
+	spiel_s += dt
+	if spiel_s > 500.0:
 		errs.append("Zeit abgelaufen in Schritt %d (Variante %s)" % [step, vari[mini(vi, vari.size() - 1)]])
 		return _end()
 	var v: String = vari[mini(vi, vari.size() - 1)]
 	var N := int(v)
 	match step:
 		0:
-			if Time.get_ticks_msec() / 1000.0 - t_start < 2.0:
+			if spiel_s < 2.0:
 				return false
 			var L = load("res://scripts/roboter_labor.gd")
 			check("variante_aus: 3 → 3, 2 → 2, 5 → 8", L.variante_aus("3") == "3" and L.variante_aus("2") == "2" and L.variante_aus("5") == "8")
