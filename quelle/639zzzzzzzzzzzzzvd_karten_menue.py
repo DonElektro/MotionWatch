@@ -46,7 +46,7 @@ body:not(.light) #kq-map .maplibregl-ctrl-group .maplibregl-ctrl-icon,html.sxnig
 #eo-bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
 .ui #eo-bar .u-tile{min-height:64px;padding:8px 4px 6px;align-items:center;justify-content:center;gap:4px;border:0;border-radius:10px;background:var(--u-ic);text-align:center}
 .ui #eo-bar .u-tile[aria-pressed=true]{background:var(--u-sel)}
-#kq-map>#eo-bar{position:absolute;z-index:3;left:calc(10px + var(--kl));right:calc(10px + var(--kr));bottom:calc(24px + var(--kb));max-width:640px;margin:0 auto;padding:10px;border-radius:14px;background:var(--u-s);border:var(--u-bw) solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.45)}
+#kq-map>#eo-bar{position:absolute;z-index:6;left:calc(10px + var(--kl));right:calc(10px + var(--kr));bottom:calc(24px + var(--kb));max-width:640px;margin:0 auto;padding:10px;border-radius:14px;background:var(--u-s);border:var(--u-bw) solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.45)}
 #kq-map:not(.kbm-setz)>#eo-bar,#kq-map:has(#eo-card)>#eo-bar{display:none}
 </style>"""
 KBM_BTN = """<div id="kbm-scrim" hidden></div><button type="button" class="kbm-b" id="kbm-b" aria-expanded="false" aria-controls="kbm" hidden><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 12 12 22 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.2 16.8 12 12 16.8 7.2 12Z" fill="currentColor"/></svg></button><button type="button" class="kbm-b" id="kbm-setz" aria-expanded="false" aria-controls="eo-bar" hidden>📌</button><div id="kbm" role="group" hidden></div>"""

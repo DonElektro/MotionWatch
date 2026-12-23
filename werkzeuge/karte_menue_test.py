@@ -142,6 +142,12 @@ def main():
             ctx, pg, tap = seite((390, 844))
             ok(pg.locator(".kq-sw,#kq-3d,#kq-map>#eo-bar").count() == 0 and pg.locator("#kbm-b").is_visible() and not pg.evaluate(offen), "Schweiz: ein Ebenen-Knopf, die alten Umschalter und die Leiste auf der Karte sind weg, Menü zu")
             bild(pg, "handy_apple_dunkel_zu")
+            if pg.evaluate("() => typeof KQ.hoeheDa === 'function' && KQ.hoeheDa()"):      # the part of the height map is there: once with the real one
+                tap("#kbm-b"); tap("#kbm-maps [data-v=hoehe]"); pg.wait_for_timeout(1500)
+                e1 = pg.evaluate("() => KQ.pref() === 'hoehe' && localStorage.getItem('mw-kq-style') === 'hoehe' && KQ.hoeheArt()"); tap("#kbm-art-flaeche"); pg.wait_for_timeout(500)
+                ok(e1 == "linien" and pg.evaluate("() => KQ.hoeheArt()") == "flaeche" and pg.get_attribute("#kbm-art-flaeche", "aria-pressed") == "true", "echte Höhenansicht: Höhe, Linien, Fläche über das Menü")
+                bild(pg, "handy_apple_dunkel_hoehe_echt"); tap("#kbm-art-linien"); tap("#kbm-maps [data-v=topo]"); pg.keyboard.press("Escape"); pg.wait_for_timeout(800)
+            pg.evaluate("() => { delete KQ.hoeheDa; }")                                       # from here without it, later with the stand-in
             s0 = pg.evaluate(stand); tap("#kbm-b")
             ok(pg.evaluate(kacheln) == ["std", "topo*"] and pg.get_attribute("#kbm-b", "aria-expanded") == "true", f"Kacheln nur, was da ist: {pg.evaluate(kacheln)} (keine Höhe, kein swisstopo)")
             ok(pg.inner_text("#kbm").split("\n") == ["Karte", "Standard", "Topo", "Ansicht", "2D", "3D"], "Texte des Menüs deutsch")
@@ -210,7 +216,7 @@ def main():
 
             # ---- Bergtal
             ctx, pg, tap = seite((390, 844), welt="berg")
-            s0 = pg.evaluate("() => document.getElementById('kq-info').textContent"); tap("#kbm-b")
+            pg.evaluate("() => { delete KQ.hoeheDa; }"); s0 = pg.evaluate("() => document.getElementById('kq-info').textContent"); tap("#kbm-b")
             ok(pg.locator("#kbm-maps").count() == 0 and pg.locator("#kbm-view button").count() == 2, "Bergtal: nur «Ansicht» (eine Karte)")
             tap("#kbm-view-3d"); ok(pg.evaluate("() => BK.d3 && !!KQMAP.getTerrain() && localStorage.getItem('mw-bk-3d') === '1'") and pg.get_attribute("#kbm-view-3d", "aria-pressed") == "true", "Bergtal: 3D ein")
             tap("#kbm-view-2d"); ok(pg.evaluate("() => !BK.d3 && !KQMAP.getTerrain()"), "Bergtal: 2D")
