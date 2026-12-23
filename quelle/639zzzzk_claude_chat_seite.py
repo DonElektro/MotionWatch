@@ -724,6 +724,7 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
     if (pvf.length) { const box = E("div", "cc-pvs"); b.ab.appendChild(box);
       pvf.slice(-10).forEach(fid => { const ph = E("div"); box.appendChild(ph); fileInfo(fid).then(f => { if (f) ph.replaceWith(pvCard(f)); else ph.remove(); }); }); }
     if (window.MWCCX) { try { MWCCX.acts(b, list, CX); } catch (e) { console.error(e); } }   // 639zzzzk_claude_zzzzz_zeigen: pictures / videos, question cards
+    if (window.MWBLT) { try { MWBLT.acts(b, list, CX); } catch (e) { console.error(e); } }   // 639zzzzzzzzzzzzzq: 📄 the scan of a sheet, to check and release
     if (window.MWRKW) { try { MWRKW.acts(b, list, CX); } catch (e) { console.error(e); } }   // 639zzzzk_claude_zzzzzzz_rucksack: «write in the backpack?» cards
   }
   function finish(b, v) {

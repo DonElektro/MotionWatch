@@ -9,10 +9,10 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 386 | 14 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 387 | 14 |
 | [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 134 | 55 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 20 | 25 |
-| [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 81 | 27 |
+| [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 82 | 28 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 47 | 26 |
 | [push](#thema-push) – Meldungen / Push | 16 | 9 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 17 |
@@ -22,7 +22,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 12 | 12 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 16 | 23 |
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 10 | 11 |
-| [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 39 | 32 |
+| [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 40 | 33 |
 | [pi-claude](#thema-pi-claude) – Pi-Claude, Entwickler-Kopie, Testversion | 8 | 6 |
 | [gehaeuse](#thema-gehaeuse) – Gehäuse, Werkstatt «Bauen», Bausatz | 14 | 12 |
 | [update](#thema-update) – Update, Versionen, Start, Simulator-Pakete | 8 | 8 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 386 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 387 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -353,7 +353,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema fenster):
 
 Kamera, Live-Bild, Erkennung, Wärmebild, Zonen
 
-Teile (81):
+Teile (82):
 
 - `080_waermebild_modul.py` – Treiber Wärmebild-Modul, Klasse Hardware. · Einstieg: Hardware (Servos, Licht, Wärmebild-Modul), senxor_pins()
 - `148_fehlalarm_pruefen.py` – Fehlalarme aus den Spielen prüfen, bevor sie als «keine Person» ins Training gehen (falearn). · Einstieg: fa_ring_note(), fa_ring_find(), fa_box_check()
@@ -362,7 +362,7 @@ Teile (81):
 - `195_ki_eigenes_modell.py` – Eigenes KI-Modell (YOLO als ONNX, trainiert auf GitHub aus Simulator- und echten Bildern). · Einstieg: own_ai_paths(), own_ai_text(), own_ai_download()
 - `196_ki_modell_auto.py` – Eigenes KI-Modell von selbst aktualisieren (täglich, nur wenn die Auswertung nicht schlechter ist). · Einstieg: own_ai_current_meta(), own_ai_not_worse(), own_ai_long_text()
 - `197_ki_daten.py` – KI-Daten aufräumen – Trainingspaket mit «Vielfalt», Liste der Pakete, alte Pakete löschen (Web und Fenster). · Einstieg: kidata_export(), kidata_packs(), kidata_tk_build()
-- `200_erkennung_videoquellen.py` – Video-Quellen (USB, Pi-Kamera, Netz). · Einstieg: open_source() (210), source_label(), cam_turn_frame()
+- `200_erkennung_videoquellen.py` – Video-Quellen (USB, Pi-Kamera, Netz). · Einstieg: open_source() (210), source_label(), cam_turn_frame(), CV_READ_HOOKS (Haken vor jedem Bild einer USB- / Netzwerkkamera)
 - `230_waermebild.py` – Wärmebild-Überlagerung, Nachtsicht, Easter Egg (Herz). · Einstieg: ThermalCam, thermal_absent(), ccw_heart()
 - `232_waermebild_person.py` – Personen im Wärmebild (nachts, wenn die normale Kamera nichts sieht). · Einstieg: thermal_person_active(), foot_estimate(), cam_height_info()
 - `312_erkennung_assistent.py` – Assistent «Erkennung verbessern» – ein geführter Ablauf statt sechs einzelner Funktionen. · Einstieg: tune_assist_start(), tune_assist_stop(), tune_assist_undo()
@@ -425,7 +425,7 @@ Teile (81):
 - `639zzf_bildkopf.py` – Bildgrösse aus dem Dateikopf (vor cv2.imdecode bei hochgeladenen Bildern – Schutz vor Pixelbomben). · Einstieg: img_head(), img_head_ok(), img_decode_checked() (vor cv2.imdecode), IMG_MP_MAX, IMG_SIDE_MAX
 - `639zzi_kamerawahl.py` – «Kamerawahl» – auf echter Hardware kleine Bilder (Kacheln) aller Videoquellen auf dem Live-Bild (Kopf, Weitwinkel, Wärmebild, USB-, Pi- und Netzwerk-… · Einstieg: kw_list(), kw_find(), KwPreview / kw_pv() (/cam_view/…), kw_thumb() (/cam_thumb/…), kw_routes() / _639zzi_routes() (in…
 - `639zzj_live_sauber.py` – «Live-Bild sauber» – die Knöpfe auf dem Live-Bild (🎮, 🔍, 📷, Ansicht, Vollbild …) und die Kamera-Kacheln (639zzi, #v3-mini) sind ab Werk versteckt; An… · Einstieg: LVK_JS (Knöpfe auf dem Live-Bild ab Werk versteckt, Antippen zeigt sie), LVK_MS, _help_lvk()
-- `639zzzl_lupe.py` – «🔍 Lupe» im Live-Bild – nur das Bild vergrössern (nicht die Seite): Rahmen ziehen, mit zwei Fingern zoomen, mit einem Finger verschieben, Doppeltipp… · Einstieg: _639zzzl_routes() (ROUTE_HOOKS: /api/lupe (POST), /api/lupe/crop.jpg, /g/<token>/lupe …), lupe_box(), lupe_head_block()
+- `639zzzl_lupe.py` – «🔍 Lupe» im Live-Bild – nur das Bild vergrössern (nicht die Seite): Rahmen ziehen, mit zwei Fingern zoomen, mit einem Finger verschieben, Doppeltipp… · Einstieg: _639zzzl_routes() (ROUTE_HOOKS: /api/lupe (POST), /api/lupe/crop.jpg, /g/<token>/lupe …), lupe_box(), lupe_head_block()…
 - `639zzzm_kamera_doppelt.py` – ein Sensor = ein Eintrag – nach Simulator aus kommt genau die Kamera-Liste von vorher zurück, keine zweite «Pi camera 0», Selbstheilung beim Start (T… · Einstieg: _HX_KAMDOPP, kamdopp_selftest (die Logik steht in 440, 340, 410, 210, 318)
 - `639zzzw_glutwaechter.py` – «🔥 Glut-Wächter» – Feuerstelle einmal merken (Kopf + heisser Bereich im Wärmebild), «Ist das Feuer aus?» (Kopf dreht hin, ein paar Wärmebilder, höchs… · Einstieg: _639zzzw_routes() (ROUTE_HOOKS: /api/glut (POST), /api/glut/bild.jpg), glut_taught(), glut_transport(), glut_alarm_busy…
 - `639zzzz_zeitfenster.py` – «⏪ Zeitfenster» im Live-Bild – Damals / Jetzt pro Blickrichtung mit Trennbalken, Änderungen markieren, «wann hat sich das geändert?» (binäre Suche) m… · Einstieg: _639zzzz_routes() (ROUTE_HOOKS: /api/zeitfenster, /api/zeitfenster/bild, /api/zeitfenster/diff …), _tcp_639zzzz() (TEXT…
@@ -436,6 +436,7 @@ Teile (81):
 - `639zzzzzzzzzzzzzc_kamera_pause.py` – Zusatzkamera pausieren und umbenennen (Besitzer 19.12.2026, Auftrag «Kamera pausieren + umbenennen», Codewort) – auf jeder Karte einer Zusatzkamera i… · Einstieg: cam_pause_set(), cam_name_set(), cam_pause_state(), _639zzzzzzzzzzzzzc_routes() (ROUTE_HOOKS: /api/campause GET / POST)…
 - `639zzzzzzzzzzzzzf_panorama.py` – «📸 Panorama / 360°-Foto» (Besitzer 19.12.2026, Fragebogen 22:05 + Codewort 22:11) – der Kopf fährt · Einstieg: pnr_start() / pnr_cancel() / pnr_state(), pnr_plan(), pnr_project() (eigene Projektion aus den Winkeln, pnr_refine), pn…
 - `639zzzzzzzzzzzzzi_kamera_assistent.py` – «🎥 Kamera-Assistent» (Besitzer 20.12.2026, Codewort) – im Live-Bild eine Person oder einen · Einstieg: kas_start() / kas_stop() / kas_state(), KasFollow (Person / Gegenstand, step()), KasHead (Totzone, Glättung, Tempo-Gren…
+- `639zzzzzzzzzzzzzq_blatt_scan_claude.py` – «📄 Blatt-Scanner» (Besitzer 22.12.2026, Codewort) – MoveEye neben ein Blatt stellen, scharfes Foto, die vier · Einstieg: _639zzzzzzzzzzzzzq_routes() (ROUTE_HOOKS: /api/blatt (GET / POST), /api/blatt/foto.jpg, /api/blatt/bild.jpg, /blatt.js)…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema erkennung):
 
@@ -446,6 +447,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema erkennung):
 - `werkzeuge/weit_zonen_test.py` (Gruppe kern-4) – Weitwinkel-KI: Zonen pro Montage mit Zielen, Rechte, Wärmebild-Bestätigung nachts nach dem Update (Hinweis einmal), Kameras-Karte
 - `werkzeuge/aufnahme_codec_test.py` (Gruppe kern-4) – Aufnahme mit Ersatz-Encoder (4.14.1, Teil 420): Hardware-Encoder / libx264 / ffmpeg fehlen -> trotzdem eine Aufnahme, genau eine Zeile im P…
 - `werkzeuge/protokoll_ruhe_test.py` (Gruppe kern-4) – Ruhiges Protokoll (kein Hin und Her bei walk_frames und Wind)
+- `werkzeuge/blatt_scanner_test.py` (Gruppe kern-7) – «📄 Blatt-Scanner» (Teil 639zzzzzzzzzzzzzq): künstliche Blätter (4 Tische, schräg, 0/90/180/270°, Schatten, Hand am Rand, kein Blatt) – Ecke…
 - `werkzeuge/gopro_test.py` (Gruppe kern-5) – 📹 GoPro als Zusatzkamera (Teil 639zzzzzze): nachgestellter RTMP-Strom (ffmpeg testsrc2) → Empfänger mediamtx (feste Fassung, Prüfsumme) und…
 - `werkzeuge/gopro_ble_test.py` (Gruppe kern-5) – GoPro über Bluetooth, Hero 9+ (639zzzzzzf, Open GoPro): nachgestellte Kamera als Ersatz für bleak – Suche (0xFEA6), Koppeln ohne / mit Kopp…
 - `werkzeuge/markier_karte_test.py` (Gruppe rechte) – Markier-Karte (Teil 639zzzzm - Selbsttest, ohne cv2.aruco sauber aus (CI-OpenCV), mit ArUco: Demo-Kamera mit Marker, Folgen, Punkt 1 nach U…
@@ -839,7 +841,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema homepage):
 
 Blinki, Chatten mit Claude, Claude-Führer
 
-Teile (39):
+Teile (40):
 
 - `292_simulator_sprache.py` – die Sprache von MoveEye an den 3D-Simulator (Sprachen im Simulator, Phase 1, 30.10.2026). · Einstieg: sim_state() (Hülle: Sprache von MoveEye an den Simulator)
 - `589_blinki.py` – «Blinki», die kleine Figur aus dem MoveEye-Logo (Auge, Füsse; ohne Sichtfächer, Stimmung kurz in einer Sprechblase) für die Einrichtung und die Rundg… · Einstieg: BLINKI_SVG, blinki_js(), g2_js (mit Blinki), blinki_tk_label(), blinki_tk_say()
@@ -880,6 +882,7 @@ Teile (39):
 - `639zzzzk_claude_zzzzzzzzzz_nachschlagen.py` – «Chatten mit Claude» – «MoveEye-Wissen» (eine Markdown-Datei in Kapiteln, zur Laufzeit aus den Daten der laufenden Version erzeugt: alle Funktionen,… · Einstieg: ckn_doc() (die Wissensdatei als Markdown), ckn_sections(), ckn_search(), ckn_run(), _ckn_sys_hook (CC_SYSTEM_HOOKS), _c…
 - `639zzzzzzzp_pdf_einrichten.py` – «PDF lesen einrichten» – pdftotext (Paket poppler-utils) für Claude (Rucksack-Ordner «🤖 Claude») und das Vorlesen: Zeile in der Selbstdiagnose, Knopf… · Einstieg: _ra_639zzzzzzzp_pdf_einrichten() (ROLE_HOOKS), _639zzzzzzzp_routes() (ROUTE_HOOKS: /api/pdf_tools (POST)), pdf_which(),…
 - `639zzzzzzzt_pi_claude.py` – «Claude Code einrichten» (Anthropic-Schlüssel aus MoveEye nach Rückfrage in ~/.config/claude-api/key, Kurzbefehl claude-api) und «Aufträge an den Pi-… · Einstieg: _ra_639zzzzzzzt_pi_claude() (ROLE_HOOKS), _639zzzzzzzt_pi_claude_routes() (ROUTE_HOOKS: /api/piclaude (POST)), pc_paths…
+- `639zzzzzzzzzzzzzq_blatt_scan_claude.py` – «📄 Blatt-Scanner» (Besitzer 22.12.2026, Codewort) – MoveEye neben ein Blatt stellen, scharfes Foto, die vier · Einstieg: _639zzzzzzzzzzzzzq_routes() (ROUTE_HOOKS: /api/blatt (GET / POST), /api/blatt/foto.jpg, /api/blatt/bild.jpg, /blatt.js)…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema blinki):
 
@@ -911,6 +914,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema blinki):
 - `werkzeuge/claude_gesicht_c_test.py` (Gruppe kern-3) – Roboter-Gespräch «Anordnung C» (Teil 639zzzzk_claude_zzzzzz_roboter, Gesicht v3, Besitzer 08.12.2026): Ersatz-Cloud mit show_media (Galerie…
 - `werkzeuge/claude_sprechmodus_test.py` (Gruppe kern-7) – «Chatten mit Claude» 4.80.0 (Besitzer 12.12.2026, Teile 639zzzzk_claude_zz_gesicht / _zzzzzz_roboter / _sprache / _chat / _zzzzzzzz_boxmikr…
 - `werkzeuge/claude_vollbild_zurueck_test.py` (Gruppe kern-7) – Chat aus dem Vollbild zurück ins Fenster von «Mehr» (639zzzzk_claude_chat_seite, 639zzzzx, 4.66.0): Mehr → Chat im Fenster (Titel + rundes…
+- `werkzeuge/blatt_scanner_test.py` (Gruppe kern-7) – «📄 Blatt-Scanner» (Teil 639zzzzzzzzzzzzzq): künstliche Blätter (4 Tische, schräg, 0/90/180/270°, Schatten, Hand am Rand, kein Blatt) – Ecke…
 - `werkzeuge/claude_chat_wissen_test.py` (Gruppe kern-7) – «Chatten mit Claude»: Link «↗ claude.ai» oben (neuer Tab / Claude-App, auch im Vollbild) und Schalter «📚 Projektwissen» (Teil 639zzzzk_clau…
 - `werkzeuge/claude_nachschlagen_test.py` (Gruppe kern-2) – «Chatten mit Claude»: «MoveEye-Wissen» + Werkzeug «🔎 Wissen nachschlagen» (Teil 639zzzzk_claude_zzzzzzzzzz_nachschlagen, moveeye_info darin…
 - `werkzeuge/terminal_test.py` (Gruppe kern-4) – Terminal (Teil 639zzzzzzzzzzzzze): nur Admin, Befehl + Ausgabe, einer aufs Mal, Stopp, sudo-Passwort nirgends gespeichert, Freie Hand, Seit…
