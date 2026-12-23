@@ -1,0 +1,10 @@
+<svg viewBox="0 0 380 430" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+<path d="M182 24H44Q2 24 2 66V372Q2 414 44 414H182Z"/><path d="M198 24H336Q378 24 378 66V372Q378 414 336 414H198Z"/>
+<rect x="77" y="24" width="105" height="390" fill="#444"/><rect x="198" y="24" width="105" height="390" fill="#444"/>
+<rect x="2" y="138" width="30" height="162" rx="14" fill="#2c2c2c"/><text x="42" y="92" text-anchor="middle" font-size="20" fill="#fff">15:34</text>
+<rect x="26" y="332" width="28" height="15" rx="4" fill="none" stroke="#fff"/><text x="42" y="367" text-anchor="middle" font-size="14" fill="#fff">78 %</text>
+<circle cx="130" cy="300" r="50" fill="none" stroke="#ddd" stroke-width="2"/>
+<g fill="#1f2630" stroke="#fff" stroke-width="2"><circle cx="340" cy="92" r="23"/><circle cx="340" cy="308" r="23"/></g>
+<g fill="none" stroke="#888" stroke-dasharray="4 4"><circle cx="340" cy="146" r="23"/><circle cx="340" cy="200" r="23"/><circle cx="340" cy="254" r="23"/></g>
+<g font-size="12" fill="#fff" text-anchor="middle"><text x="340" y="96">Radio</text><text x="340" y="150">frei</text><text x="340" y="204">frei</text><text x="340" y="258">frei</text><text x="340" y="313" font-size="20">+</text></g>
+<circle cx="340" cy="364" r="13" fill="none" stroke="#ddd" stroke-width="2"/></svg>
