@@ -86,7 +86,7 @@ _HX_SS = {   # English (key): Deutsch, Français, Italiano, Rumantsch
     "Processor load": ("Prozessor-Auslastung", "Charge du processeur", "Carico del processore", "Chargia dal processur"),
     "Working memory": ("Arbeitsspeicher", "Mémoire vive", "Memoria di lavoro", "Memoria da lavur"),
     "Free on the card": ("Frei auf der Karte", "Libre sur la carte", "Libero sulla scheda", "Liber sin la carta"),
-    "Values from the simulator": ("Werte vom Simulator", "Valeurs du simulateur", "Valori dal simulatore", "Valurs dal simulatur"),
+    "These values come from the simulator": ("Werte vom Simulator", "Valeurs du simulateur", "Valori dal simulatore", "Valurs dal simulatur"),
     "Radio on": ("Radio ein", "Allumer la radio", "Accendi la radio", "Radio en"),
     "Radio off": ("Radio aus", "Éteindre la radio", "Spegni la radio", "Radio ora"),
     "Station list": ("Sender", "Stations", "Stazioni", "Emetturs"),
@@ -235,7 +235,7 @@ SS_JS = r"""<script>
   async function wx(force) { if (!force && Date.now() - WXT < 600000) return; WXT = Date.now();
     try { const j = await (await fetch("/api/voll/wetter?lang=" + ((typeof LANG !== "undefined" && LANG) || "de"), {cache: "no-store"})).json(); if (j && j.ok) { WX = j.w; tick(); } } catch (e) {} }
   const row = (k, v) => v == null || v === "" ? null : [k, v];
-  const simRow = () => { const s = ST(); return s.sim && s.sim.on && s.sim.ok ? ["🧪", T("Values from the simulator")] : null; };
+  const simRow = () => { const s = ST(); return s.sim && s.sim.on && s.sim.ok ? ["🧪", T("These values come from the simulator")] : null; };
   const KIND = () => ({person: T("Person"), animal: T("Animal")});
   const atx = a => { const d = new Date(a.t * 1000); return dd(d, {weekday: "short", day: "numeric", month: "numeric"}) + " " + hm(d); };
   const INFO = {
@@ -400,7 +400,7 @@ SS_JS = r"""<script>
     if (mode === "row") {
       const w = out.w = 61, x0 = Math.max(10, I.l + 4), x1 = Wd - Math.max(10, I.r + 4);
       const line = y => cut(x0, x1, w, GAP, hs.filter(h => h[1] < y + SZ / 2 && h[3] > y - SZ / 2).map(h => [h[0], h[2]])).map(x => [x, y]);
-      const bar = Math.max(0, ...hs.filter(h => h[2] - h[0] > Wd * .6 && h[1] < 40 && h[3] < sy).map(h => h[3] - 1));                  // the simulation stripe: the line stands below it
+      const bar = Math.max(0, ...hs.filter(h => h[2] - h[0] > Wd * .6 && h[1] < 40 && h[3] < sy).map(h => h[3]));                  // the simulation stripe: the line stands below it
       out.a = line(Math.max(I.t + 2, Math.min(sy - SZ, Math.max(bar, sy - 6 - SZ))) + SZ / 2); out.b = line(Math.min(H - I.b - 2, H - sy + 6 + SZ) - SZ / 2);
     } else {
       const w = out.w = mode === "side" ? Math.min(64, Math.floor(sx) - 14) : 61, m = notch ? 45 : 12, w2 = Math.max(w, SZ);
@@ -433,7 +433,7 @@ SS_JS = r"""<script>
       if (drag && drag.k === k) move(e.clientX - drag.dx, e.clientY - drag.dy, s); });
     const end = () => { if (!p) return; clearTimeout(p.t); p = null; if (drag && drag.k === k) { drag = null; s.classList.remove("drag"); save(); layout(true); } };
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => t_.addEventListener(n, end));
-    t_.addEventListener("contextmenu", e => { e.preventDefault(); clearTimeout(p && p.t); skip = true; if (!edit) setEdit(true); });      // PC: right click = arrange
+    t_.addEventListener("contextmenu", e => { e.preventDefault(); if (p) { clearTimeout(p.t); p.arm = true; } skip = true; if (!edit) setEdit(true); });      // PC: right click = arrange (Android sends this at a long press: dragging goes on)
     t_.addEventListener("click", e => { e.stopPropagation(); if (skip && e.detail) { skip = false; return; } wake(); if (k === "+") return pickWin(t_); if (!edit) go(k, t_); });
     t_.addEventListener("dblclick", e => e.stopPropagation());
     box.appendChild(s); return TILE[k] = s;
