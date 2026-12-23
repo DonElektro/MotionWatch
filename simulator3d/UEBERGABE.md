@@ -1,8 +1,17 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 23.12.2026 · Version **3.129.0** · MoveEye **5.25.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 23.12.2026 · Version **3.130.0** · MoveEye **5.27.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.130.0 (real-sim-3130, 23.12.2026): «Neu in dieser Version» mit Links, ein grosses Fenster, Stick überall gleich
+
+- **Freigabe:** Besitzer 23.12.2026, 15:24 und 15:27 (Fenster «Neu …»), 16:22 (ein Fenster, Stick), 16:51 (Stick hoch = Blick hoch, «Y umkehren» ab Werk aus). Quellen `wip-sim-3130-neu` und `wip-sim-3130-fenster` (Rückgabe `docs/sim_fenster_stick/RUECKGABE.md`).
+- **Fenster «Neu in dieser Version»** (`news.gd`): Texte und Ziele in `ui_gemeinsam.json` «neu_punkte» → «sim». **Jede neue X.Y.0 braucht dort ihre Neuerungen mit Ziel und Texten in 5 Sprachen oder «keine» mit Grund**, sonst ist `werkzeuge/neu_sim_test.gd` rot. Die Datei steckt auch in MoveEye (`quelle/639p`): eine Änderung braucht ein MoveEye-Release, darum die Einträge vorher dort mitgeben. X.Y.1 ohne Eintrag zeigt den Text aus `neu_data.gd`.
+- Gemerkt in `news_seen` (erledigt bis) und `news_ticks` («Version:id,…»). `startansicht()` sagt, wann das Fenster kommen darf; `close(false)` = «Später», `weichen()` = macht Platz und kommt wieder, `erledigt()` = OK. `neu_ziele` liest der Simulator nicht mehr (nur noch ältere Simulatoren). /control «news»: `show | tap (id) | ok | close`.
+- **Ein grosses Fenster** (`ein_fenster.gd`): neues grosses Fenster = eine Zeile in `_gross()`. Test `ein_fenster_test.gd`.
+- **Stick:** eine Stelle für die Richtung, `padmap.blick_y`; «Y umkehren» (`pad_inv_y`) gilt überall, einmaliger Umzug auf aus.
+- **Offen:** echter Controller, echtes Handy.
 
 ## NEU 3.129.0 (real-sim-3129, 23.12.2026): kleine Verbesserungen zur Spielfigur, Leiter in Kapitel 2
 

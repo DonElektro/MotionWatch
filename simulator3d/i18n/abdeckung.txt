@@ -4,7 +4,7 @@ Texte gesamt: 10108 (Stellen: 14088)
 Übersetzt: en 10108, fr 10108, it 10108, rm 10108
 Unsicher markiert: 1121
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
-Nicht mehr im Code (noch in texte.json): 579
+Nicht mehr im Code (noch in texte.json): 580
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
 Übersprungen (Grund: Anzahl): kennung 38843, schlüssel 30634, keine Wörter 20069, index 13948, technisch 5159, doc 3810, einheit 419, log 251, html 218, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
 

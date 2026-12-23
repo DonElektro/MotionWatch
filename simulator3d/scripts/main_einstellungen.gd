@@ -420,7 +420,7 @@ func _register_controls() -> void:
 	main.add_control("button", "shoot_head", "Schuss aus der Kopfkamera", null, func(): main.shoot_head(), "Wildbeobachtung")
 	main.add_control("button", "score0", "Punkte auf 0", null, func(): main.reset_score(), "Wildbeobachtung")
 	main.zimmertiere.add_controls()                         # Erlebniswelt «mehr Tiere drinnen»: Wildtier → Hamster, Vogel, Spinne
-	main.add_control("toggle", "news_popup", "Nach einem Update kurz zeigen, was neu ist (und was als Nächstes kommt)", func(): return main.news_popup, func(v): main.news_popup = v; main._settings_dirty = true, "Updates")
+	main.add_control("toggle", "news_popup", "Nach einem Update zeigen, was neu ist", func(): return main.news_popup, func(v): main.news_popup = v; main._settings_dirty = true, "Updates")
 	main.add_control("button", "news_show", "Was ist neu?", null, func(): main.news.show_news(), "Updates")
 	# «Links zu Neuerungen» (wie MoveEye, nur im Entwickler-Bereich): auto = Projektschalter projekt_veroeffentlicht (ui_gemeinsam.json)
 	main.add_control("select", "news_links", "Links zu Neuerungen", func(): return main.news_links,
