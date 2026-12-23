@@ -1,8 +1,8 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
 Texte gesamt: 10118 (Stellen: 14099)
-Übersetzt: en 10117, fr 10117, it 10117, rm 10117
-Unsicher markiert: 1134
+Übersetzt: en 10118, fr 10118, it 10118, rm 10118
+Unsicher markiert: 1135
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
 Nicht mehr im Code (noch in texte.json): 585
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
@@ -1400,6 +1400,7 @@ Unsicher:
   '⏪ Zur letzten Version zurück': rm: Testkanal 21.11.2026 (Korrekturlesen)
   'läuft: %s': rm: Testkanal 21.11.2026 (Korrekturlesen)
   '🧪 Testversionen: oben «Experte» wählen.': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  ' «Dämmerung» richtet sich ab Sim %s nach der Sonne (%d° unter dem Horizont) – nicht mit älteren Werten dieser Phasen vergleichen.': rm: Sim 3.132.0 (Korrekturlesen)
   'Fünf': rm: Sim 3.132.0 (Korrekturlesen)
   'Sechs': rm: Sim 3.132.0 (Korrekturlesen)
   'Sieben': rm: Sim 3.132.0 (Korrekturlesen)

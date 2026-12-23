@@ -415,10 +415,11 @@
   "rm": " da %s"
  },
  " «Dämmerung» richtet sich ab Sim %s nach der Sonne (%d° unter dem Horizont) – nicht mit älteren Werten dieser Phasen vergleichen.": {
-  "en": "",
-  "fr": "",
-  "it": "",
-  "rm": ""
+  "en": " “Dusk” follows the sun from Sim %s on (%d° below the horizon) – do not compare with older values of these phases.",
+  "fr": " Le « crépuscule » suit le soleil à partir de Sim %s (%d° sous l’horizon) – ne pas comparer avec d’anciennes valeurs de ces phases.",
+  "it": " Il «crepuscolo» segue il sole da Sim %s (%d° sotto l’orizzonte) – non confrontare con valori precedenti di queste fasi.",
+  "rm": " La «brinera» suonda il sulegl a partir da Sim %s (%d° sut l’orizont) – betg cumparegliar cun valurs pli veglias da questas fasas.",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
  },
  " · %.1f Blenden zu dunkel": {
   "en": " · %.1f stops too dark",
