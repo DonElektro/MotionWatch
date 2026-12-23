@@ -243,9 +243,10 @@ ns["apply_settings"]({"cfg": {"timelapse_on": True, "timelapse_daily": False}})
 ok(C["timelapse_daily"] is True and C["tld_note"] == "pending" and any("one video per day switched on" in x for x in logs),
    "altes Gerät: nach dem Update an, Protokoll-Zeile")
 st = ns["news_state"]("web", "de")
-ok(any("Jeden Tag automatisch ein Video" in it.get("t", "") for it in st.get("items") or []), "Hinweis in «Neu in dieser Version» (Deutsch)")
+zeilen = lambda s: [r["t"] for g in s["groups"] for r in g["rows"]]
+ok(any("Jeden Tag automatisch ein Video" in t for t in zeilen(st)), "Hinweis in «Neu in dieser Version» (Deutsch)")
 ns["news_seen"]("web")
-ok(not any("⏱" in it.get("t", "") for it in ns["news_state"]("web", "de").get("items") or []), "Hinweis nur einmal")
+ok(not any("⏱" in t for t in zeilen(ns["news_state"]("web", "de"))), "Hinweis nur einmal")
 ns["apply_settings"]({"cfg": {"tld_mig": True, "timelapse_daily": False}})
 ok(C["timelapse_daily"] is False, "eigene Wahl «aus» bleibt nach dem nächsten Start")
 lab = [t for t in ns["TOGGLES"] if t[1] == "timelapse_daily"]

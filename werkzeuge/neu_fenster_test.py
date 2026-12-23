@@ -125,6 +125,8 @@ def web(datei, bilder):
                 ok(re.split(r"[?#]", da["p"])[0].rstrip("/") == pfad.rstrip("/") and len(da["t"]) > 60 and "Not Found" not in da["t"] and not da["nws"], "%s → %s: %s" % (r["id"], r["href"], " ".join(da["t"].split())[:110]))
                 if blatt:
                     ok("Blatt" in da["t"], "Blatt-Scanner ist offen")
+                if "touren=1" in r["href"]:
+                    ok(pg.evaluate("() => { const e = document.querySelector('#kt'), b = e && e.getBoundingClientRect(); return !!b && b.height > 0 && b.top < innerHeight && b.bottom > 0; }"), "der Kasten «Touren» ist im Bild")
                 if bilder:
                     pg.screenshot(path=os.path.join(bilder, "ziel_%d_%s.png" % (i, r["id"].replace(":", "_"))))
                 rest = [x for g in stand()["groups"] for x in g["rows"] if x["ok"]]

@@ -50,7 +50,11 @@ def seiten():
     return set(re.findall(r"""@app\.route\(["'](/[^"']*)["']""", "\n".join(open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(REPO, "quelle", "*.py")))))
 
 
-def punkte_fehler(tab, versionen, keys, abschnitte, routen):
+def quelltext():
+    return "\n".join(open(p, encoding="utf-8").read() for p in glob.glob(os.path.join(REPO, "quelle", "*.py")))
+
+
+def punkte_fehler(tab, versionen, keys, abschnitte, routen, code=""):
     """was an «neu_punkte» nicht stimmt (leer = gut)"""
     out = []
     voll = lambda d: isinstance(d, dict) and all(str(d.get(L) or "").strip() for L in SPRACHEN) and "ß" not in "".join(d.values())
@@ -79,6 +83,9 @@ def punkte_fehler(tab, versionen, keys, abschnitte, routen):
                 out.append(o + ": der Link fehlt")
             if s and re.split(r"[?#]", s)[0] not in routen:
                 out.append(o + ": Seite %s gibt es nicht" % s)
+            for q in re.findall(r"[?&]([a-z0-9_]+)=", s) if v in versionen and code else []:      # /karte?touren=1: liest die Seite das wirklich? (erst ab der gebauten Version)
+                if not re.search(r"""get\(["']%s["']\)|\[\?&\]%s=""" % (q, q), code):
+                    out.append(o + ": %s – «%s» liest keine Seite" % (s, q))
             if k and k not in keys:
                 out.append(o + ": Einstellung %s gibt es nicht" % k)
             if a.startswith("sec:") and a[4:] not in abschnitte:
@@ -129,13 +136,14 @@ def main():
     print("4) neu_punkte", flush=True)
     keys = {k for lst in (ns["TOGGLES"], ns["SLIDERS"], ns["TEXTS"]) for _s, k, *_r in lst}
     secs, routen, tab = set(ns["SECTIONS"]), seiten(), P["moveeye"]
-    f = punkte_fehler(tab, soll, keys, secs, routen)
+    code = quelltext()
+    f = punkte_fehler(tab, soll, keys, secs, routen, code)
     ok(not f, "jede X.Y.0 ab %d.%d.0 hat ihre grossen Neuerungen, jeder Link ein Ziel (%d Versionen) %s" % (AB + (len(tab), f or "")))
     gut = tab["5.26.0"]["punkte"][0]
     for was, kaputt in (("Eintrag fehlt", {}), ("Link fehlt", {"5.26.0": {"punkte": [dict(gut, ziel={})]}}), ("Seite gibt es nicht", {"5.26.0": {"punkte": [dict(gut, ziel={"seite": "/gibtesnicht"})]}}),
-                        ("Einstellung gibt es nicht", {"5.26.0": {"punkte": [dict(gut, ziel={"einstellung": "gibtesnicht"})]}}), ("ohne Grund", {"5.26.0": {"keine": ""}}),
+                        ("Einstellung gibt es nicht", {"5.26.0": {"punkte": [dict(gut, ziel={"einstellung": "gibtesnicht"})]}}), ("Zusatz der Adresse gibt es nicht", {"5.26.0": {"punkte": [dict(gut, ziel={"seite": "/karte?gibtesnicht=1"})]}}), ("ohne Grund", {"5.26.0": {"keine": ""}}),
                         ("Romanisch fehlt", {"5.26.0": {"punkte": [dict(gut, name=dict(gut["name"], rm=""))]}})):
-        ok(punkte_fehler(kaputt, {"5.26.0"}, keys, secs, routen), "Gegenprobe: %s → rot" % was)
+        ok(punkte_fehler(kaputt, {"5.26.0"}, keys, secs, routen, code), "Gegenprobe: %s → rot" % was)
     ok(not punkte_fehler({"5.26.0": {"keine": "nur Korrekturen"}}, {"5.26.0"}, keys, secs, routen), "Gegenprobe: «keine» mit Grund ist erlaubt")
 
     print("5) ✓ pro Zeile, gemeinsam", flush=True)

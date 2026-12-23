@@ -1407,21 +1407,21 @@ UI_GEMEINSAM = json.loads(r"""{
      {
       "id": "tour",
       "ziel": {
-       "seite": "/karte"
+       "seite": "/karte?touren=1"
       },
       "name": {
        "de": "Tour abspielen",
-       "en": "Play a tour",
-       "fr": "Rejouer un tour",
-       "it": "Riprodurre un giro",
-       "rm": "Far ir ina tura"
+       "en": "Play the tour",
+       "fr": "Lire la randonnée",
+       "it": "Riproduci l’escursione",
+       "rm": "Far ir la tura"
       },
       "text": {
-       "de": "Eine gespeicherte Tour läuft auf der Karte ab.",
-       "en": "A saved tour plays on the map.",
-       "fr": "Un tour enregistré se rejoue sur la carte.",
-       "it": "Un giro salvato scorre sulla mappa.",
-       "rm": "Ina tura memorisada va giu sin la charta."
+       "de": "Touren auf der 3D-Karte abspielen: Tour antippen, dann ▶ Tour abspielen.",
+       "en": "Play tours on the 3D map: tap a tour, then ▶ Play the tour.",
+       "fr": "Lire les randonnées sur la carte 3D : touche une randonnée, puis ▶ Lire la randonnée.",
+       "it": "Riproduci le escursioni sulla mappa 3D: tocca un’escursione, poi ▶ Riproduci l’escursione.",
+       "rm": "Far ir turas sin la charta 3D: tutga ina tura, lura ▶ Far ir la tura."
       },
       "link": {
        "de": "Zur Karte ›",
