@@ -924,6 +924,8 @@ def _639zzq_routes(app, reply, body):                     # + 639zzq: /karte, /k
             b_ = pm.tile(z, x, y)
         except (ValueError, OSError):
             return nope()
+        if b_ is None and r_ == "relief" and request.args.get("f") == "1" and "kd_flat" in globals():
+            return Response(kd_flat(), mimetype="image/png", headers={"Cache-Control": "public, max-age=2592000"})   # view «Höhe» (639zzzzzzh): 0 m
         if b_ is None:
             return Response(b"", status=204, headers={"Cache-Control": "public, max-age=2592000"})
         h_ = {"Cache-Control": "public, max-age=2592000, immutable"}
