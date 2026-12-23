@@ -326,7 +326,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_28_0.zip"
-ZD_SHA256 = "d86da2ab749c15f195f9f0a8155557b2d182b7d01f44c45a8dabab5ebafb9c59"
+ZD_SHA256 = "813c8de6065444828474ce4c1bd8a088891aae344ed2c96e9f59dd090ea74f73"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -35652,6 +35652,13 @@ def sim_manifest_block(folder, seed=b""):
 		blk["mw_min"]=str(d["mw_min"])
 	lx=d.get("linux")if isinstance(d.get("linux"),dict)else{}
 	px=d.get("pi")if isinstance(d.get("pi"),dict)else{}
+	old_sim={}
+	try:
+		with open(os.path.join(folder,"versions.json"),encoding="utf-8")as f:
+			old_sim=json.load(f).get("sim")
+	except(OSError,ValueError,AttributeError):
+		pass
+	old_sim=old_sim if isinstance(old_sim,dict)else{}
 	for key,e in(("win",d),("linux",lx),("pi",px)):
 		fn,v=str(e.get("file")or ""),str(e.get("ver")or ver)
 		if not fn or not VER_RE.match(v)or fn not in("simulator3d/MotionWatch3D_Simulator.zip","simulator3d/MoveEyeSim3D_Linux.zip",
@@ -35662,6 +35669,15 @@ def sim_manifest_block(folder, seed=b""):
 			continue
 		fp=os.path.join(folder,fn)
 		if not os.path.isfile(fp):
+			if key=="pi":
+				o=old_sim.get("pi")if isinstance(old_sim.get("pi"),dict)else{}
+				ent={"ver":v,"file":fn,"size":e.get("size"),"sha256":str(e.get("sha256")or ""),"url":str(e["url"])}
+				if all(o.get(k)==ent[k]for k in ent)and sig_ok(v,fn,ent["sha256"],o.get("sig")):
+					blk["pi"]=dict(ent,sig=str(o["sig"]))
+					continue
+				print(f"WARNUNG: «sim.pi» {v} FEHLT in versions.json: {fn} liegt nicht hier und war so noch nicht gültig signiert - "
+					  f"zuerst: python3 werkzeuge/pi_asset.py holen {v}, dann nochmals signieren")
+				continue
 			print(f"Note: {fn} missing - «sim» without {key}")
 			continue
 		h=hashlib.sha256()
@@ -35680,12 +35696,7 @@ def sim_manifest_block(folder, seed=b""):
 	ah=d.get("anhang")if isinstance(d.get("anhang"),dict)else None
 	av=str((ah or{}).get("ver")or "")
 	if ah and VER_RE.match(av):
-		old={}
-		try:
-			with open(os.path.join(folder,"versions.json"),encoding="utf-8")as f:
-				old=(((json.load(f).get("sim")or{}).get("anhang"))or{})
-		except(OSError,ValueError,AttributeError):
-			pass
+		old=old_sim.get("anhang")or{}
 		sub={"ver":av,"version":str(ah.get("version")or ""),"notes":str(ah.get("notes")or "")[:400]}
 		if ah.get("mw_min")and VER_RE.match(str(ah.get("mw_min"))):
 			sub["mw_min"]=str(ah["mw_min"])
