@@ -3394,7 +3394,7 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/packlisten_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `pl_selftest`
 
-### `639zzx_karten_touren.py` · 1579 Zeilen
+### `639zzx_karten_touren.py` · 1580 Zeilen
 «🥾 Touren» auf der Offline-Karte (/karte) – Kachel «🗺 Karte» unter «Mehr», Routen zeichnen (Punkte antippen, verschieben, löschen, rückgängig), Distanz, Auf- / Abstieg, Höhenprofil und Wanderzeit (Formel von swisstopo / SchweizMobil), Import von KML und GPX (swisstopo-App), Export GPX / KML, Höhendaten Schweiz als eigenes Paket (Release-Asset, Grösse + sha256), Gäste nur ansehen.
 - Einstieg (Kopf): _639zzx_routes() (ROUTE_HOOKS: /api/touren (POST), /api/touren/profil (POST), /api/touren/import (POST) …), kt_dist(), kt_load(), kt_hike_minutes(), KTError, KhFile
 - Entscheide (Kopf): Touren auf der Offline-Karte /karte: zeichnen, Höhenprofil, Wanderzeit, GPX / KML (Besitzer 12.11.2026); Symbol 🎒 für den Rucksack, 📋 für die Packlisten (Besitzer 20.12.2026)
@@ -4497,7 +4497,7 @@ Ansicht «Höhe» auf der Karte (/karte) – farbige Höhenlinien («Linien») o
 - Themen (CI): karte, programm
 - Tests: `werkzeuge/karte_hoehe_test.py` · Selbsttest `hoehe_selftest`
 
-### `639zzzzzzi_karte_flug.py` · 552 Zeilen
+### `639zzzzzzi_karte_flug.py` · 556 Zeilen
 «Tour abspielen» auf der 3D-Karte (/karte) – die Kamera fliegt schräg von hinten der Tour nach, die Linie zeigt das Tempo in fünf Farben, Höhenprofil zum Spulen, auch im Vollbild.
 - Einstieg (Kopf): FLUG_JS (window.KF: knopf(tour, zeile), start(tour), ende()), kf_tour(tour) (GET /api/touren?id=…&flug=1 in 639zzx)
 - Entscheide (Kopf): Kamera schräg von hinten, 1–3 Min. je nach Länge, fünf Tempofarben, Knöpfe verschwinden nach 3 s, auch im Vollbild (Besitzer 23.12.2026, 14:15)
