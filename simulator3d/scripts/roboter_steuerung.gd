@@ -683,8 +683,8 @@ func _hoehe(dt: float, hv: float) -> void:
 	if ist_ring():
 		bew.ring_hoehe = clampf(bew.ring_hoehe + hv * 0.05 * dt, 0.0, bew.ring_height_max())
 	else:
-		bew.hoehe = clampf(bew.hoehe + hv * 0.5 * dt, 0.3, 1.8)
-		if bew.mode == "" and lab.last_pose in ["gerade", "kurve_links", "kurve_rechts", "bogen"]:
+		bew.hoehe = clampf(bew.hoehe + hv * (0.15 if _pro() else 0.5) * dt, _hoehen().x, _hoehen().y)
+		if bew.mode == "" and lab.last_pose in (["stehen"] if _pro() else ["gerade", "kurve_links", "kurve_rechts", "bogen"]):
 			bew.apply(bew.pose(lab.last_pose))
 	lab.mark_dirty()
 
@@ -727,6 +727,9 @@ func aktion(akt: String) -> void:
 				koerper_aus()
 			else:
 				koerper_an()
+		_:
+			if _pro():
+				lab.pro_seiten.aktion(akt)
 	refresh()
 
 
@@ -735,8 +738,27 @@ func _fz() -> bool:
 	return lab != null and lab.has_method("fahrzeug") and bool(lab.fahrzeug())
 
 
+func _pro() -> bool:
+	"""der «Vierbeiner Pro»: eigene Gangarten, Masse in Metern"""
+	return lab != null and lab.has_method("pro") and bool(lab.pro())
+
+
+func pro_belegung(S) -> void:
+	"""vor laden(): eigene Aktionen (rechter Stick = Kamera-Arm), roboter_pro_seiten.gd"""
+	akt_liste = S.AKTIONEN
+	datei = S.SPEICHER
+	std_cb = S.belegung
+	map_titel = "Belegung des Vierbeiners Pro: Tastatur und Controller"
+	map_fuss = "Der rechte Stick ist der Blick der Kamera, «Y umkehren» aus den Einstellungen gilt auch hier. Beim Körper verschieben: vor / zurück / seitwärts verschieben, drehen = gieren, höher / tiefer = heben / senken."
+
+
+func _hoehen() -> Vector2:
+	"""kleinste und grösste Körperhöhe (Segment-Roboter in «E», Vierbeiner Pro in Metern)"""
+	return Vector2(lab.pro_seiten.BEREICH["hoehe"][0], lab.pro_seiten.BEREICH["hoehe"][1]) if _pro() else Vector2(0.3, 1.8)
+
+
 func _gaenge() -> Array:
-	return lab.bew.gaenge() if _fz() and lab.bew != null else _bew().GAENGE
+	return lab.bew.gaenge() if (_fz() or _pro()) and lab.bew != null else _bew().GAENGE
 
 
 func gang_wechseln(dirn: int) -> void:
@@ -760,7 +782,7 @@ func set_gang(g: String) -> void:
 	bew.gang = g
 	if bew.mode == "gang":
 		bew.start_gang(g)
-	_melde(T.t("Gangart: %s") % T.t(str(_bew().GAENGE.filter(func(x): return x[0] == g)[0][1])))
+	_melde(T.t("Gangart: %s") % T.t(str((_gaenge() if _pro() else _bew().GAENGE).filter(func(x): return x[0] == g)[0][1])))
 	lab._paint_gang()
 	refresh()
 
@@ -768,6 +790,8 @@ func set_gang(g: String) -> void:
 func set_modus(m: String) -> void:
 	var bew = lab.bew
 	var model = lab.model
+	if m == "ring" and _pro():                             # (no ring)
+		return
 	if m == "ring":
 		_k_ende()
 		model.latch_wanted = true
@@ -903,9 +927,11 @@ func k_ziele(off: Vector3, rot: Vector2) -> Dictionary:
 			var s := -1 if si == 0 else 1
 			var fs: Vector3 = inv * (_k_feet[i][si] as Vector3)
 			var r := (fs - Vector3(0, 0, s * w)).length()
-			if r > (l1 + l2) * 0.93 or r < absf(l1 - l2) + 0.01:
+			if not _pro() and (r > (l1 + l2) * 0.93 or r < absf(l1 - l2) + 0.01):
 				return {}
-			var a: Array = bew.leg_ik(s, fs)
+			var a: Array = bew.leg_ik_paar(i, s, fs) if _pro() else bew.leg_ik(s, fs)
+			if a.is_empty():
+				return {}
 			var sd := "l" if s < 0 else "r"
 			var ids := ["hy%d%s" % [i, sd], "hp%d%s" % [i, sd], "kn%d%s" % [i, sd]]
 			for j in range(3):
@@ -1047,6 +1073,7 @@ func build(area: Control) -> void:
 			T.t("Auf der Stelle stehen, die Fahr-Eingaben verschieben den Körper (V / Back)"))
 	for e in [["m_gehen", "gehen"], ["m_ring", "ring"], ["m_koerper", "koerper"]]:     # symbols (roboter_symbole.gd, set by the lab)
 		(_ui[e[0]] as Button).set_meta("sym", e[1])
+	(_ui["m_ring"] as Button).visible = not _pro()
 	# Gangart
 	var ga := _gruppe(fl, T.t("Gangart"))
 	var ob := OptionButton.new()
@@ -1075,7 +1102,7 @@ func build(area: Control) -> void:
 		sch.add_child(sl)
 		area.add_child(sch)
 		_ui["schild"] = sch
-	_ui["s_tempo"] = _regler(fl, T.t("Tempo"), 0.2 if _fz() else 0.01, 6.0 if _fz() else 0.25, 0.1 if _fz() else 0.01, func(x: float):
+	_ui["s_tempo"] = _regler(fl, T.t("Tempo"), 0.2 if _fz() else (0.05 if _pro() else 0.01), 6.0 if _fz() else (0.8 if _pro() else 0.25), 0.1 if _fz() else 0.01, func(x: float):
 		lab.bew.tempo = x
 		lab.mark_dirty())
 	_ui["s_hoehe"] = _regler(fl, T.t("Höhe"), 0.0, 1.0, 0.01, func(x: float): _set_hoehe_anteil(x))
@@ -1242,8 +1269,8 @@ func _set_hoehe_anteil(x: float) -> void:
 	if ist_ring():
 		bew.ring_hoehe = x * bew.ring_height_max()
 	else:
-		bew.hoehe = 0.3 + x * 1.5
-		if bew.mode == "" and lab.last_pose in ["gerade", "kurve_links", "kurve_rechts", "bogen"]:
+		bew.hoehe = 0.3 + x * 1.5 if not _pro() else lerpf(_hoehen().x, _hoehen().y, x)
+		if bew.mode == "" and lab.last_pose in (["stehen"] if _pro() else ["gerade", "kurve_links", "kurve_rechts", "bogen"]):
 			bew.apply(bew.pose(lab.last_pose))
 	lab.mark_dirty()
 	_regler_texte()
@@ -1270,7 +1297,7 @@ func _regler_texte() -> void:
 	var bew = lab.bew
 	var r := ist_ring()
 	(_ui["s_tempo"]["title"] as Label).text = T.t("Tempo") + " %.2f m/s" % bew.tempo + (" × %.1f" % tempo_k if absf(tempo_k - 1.0) > 0.05 else "")
-	(_ui["s_hoehe"]["title"] as Label).text = T.t("Höhe") + (" %.1f cm" % (bew.ring_hoehe * 100.0) if r else " %.2f E" % bew.hoehe)
+	(_ui["s_hoehe"]["title"] as Label).text = T.t("Höhe") + (" %.1f cm" % (bew.ring_hoehe * 100.0) if r else (" %.0f cm" % (bew.hoehe * 100.0) if _pro() else " %.2f E" % bew.hoehe))
 	(_ui["s_spur"]["title"] as Label).text = T.t("Spurbreite") + " %.1f cm" % ((bew.spur_rollen if r else bew.spur_gehen()) * 100.0)
 	(_ui["s_neigen"]["title"] as Label).text = T.t("Neigen") + " %d°" % int(round(neigen * float(k_max()["neigen"])))
 
@@ -1293,7 +1320,7 @@ func refresh() -> void:
 		ob.select(gi)
 	(_ui["s_tempo"]["sl"] as HSlider).set_value_no_signal(bew.tempo)
 	var hm: float = bew.ring_height_max()
-	(_ui["s_hoehe"]["sl"] as HSlider).set_value_no_signal(bew.ring_hoehe / maxf(hm, 1e-4) if r else (bew.hoehe - 0.3) / 1.5)
+	(_ui["s_hoehe"]["sl"] as HSlider).set_value_no_signal(bew.ring_hoehe / maxf(hm, 1e-4) if r else inverse_lerp(_hoehen().x, _hoehen().y, bew.hoehe))
 	var b := _spur_bereich(r)
 	var sv: float = bew.spur_rollen if r else bew.spur_gehen()
 	(_ui["s_spur"]["sl"] as HSlider).set_value_no_signal(inverse_lerp(b.x, b.y, sv))

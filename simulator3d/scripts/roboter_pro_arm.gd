@@ -4,12 +4,13 @@ extends RefCounted
 ## weggerechnet), blick = von Hand dazu (rechter Stick). «mulde»: zusammengefaltet im Körper, unter der Oberseite.
 ## Auf dem Rücken: um 180° geschwenkt und auf der anderen Seite nach oben - das Bild ist wieder aufrecht.
 
-const HEBEL := {"normal": 55.0, "flach": 8.0, "hoch": 90.0, "tief": -90.0}   # ° Oberarm über der Waagrechten: wie weit oben die Kamera ist
+const HEBEL := {"normal": 55.0, "flach": 0.0, "hoch": 90.0, "tief": -90.0}   # ° Oberarm über der Waagrechten: wie weit oben die Kamera ist
 const MULDE := {"ay": 0.0, "ah": 180.0, "ak": -180.0}
 
 var m                                  # roboter_pro_modell.gd
 var art := "auto"                      # auto | mulde | hand (Regler)
 var hebel := "normal"                  # normal | hoch | tief (unter den Körper)
+var fest := false                      # the look was set with the slider: it stays, also while walking
 var blick := Vector2.ZERO              # ° von Hand: x + = links, y + = hoch
 var lauf := 0.0                        # ° wohin er läuft, gegen die Körper-Richtung (+ links), weich
 var flach := false                     # the body is low (crawling): the camera stays low, too
@@ -55,6 +56,12 @@ func _falten() -> void:
 	var ay: Dictionary = _sv("ay")
 	var gerade := absf(float(ay["angle"])) < 12.0
 	_ziel(0.0, MULDE["ah"] if gerade else maxf(90.0, float(_sv("ah")["cmd"])), MULDE["ak"])
+
+
+func waehle(a: String) -> void:
+	"""normal | hoch | tief (unter den Körper) | mulde"""
+	art = "mulde" if a == "mulde" else "auto"
+	hebel = a if HEBEL.has(a) else "normal"
 
 
 func in_mulde() -> bool:

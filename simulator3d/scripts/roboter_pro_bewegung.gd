@@ -12,10 +12,11 @@ const ARM = preload("res://scripts/roboter_pro_arm.gd")
 const POSEN_P := [["stehen", "Stehen"], ["ducken", "Ducken"], ["strecken", "Strecken"], ["liegen", "Liegen"]]
 const GAENGE_P := [["schritt", "Schritt"], ["trab", "Trab"], ["krabbeln", "Krabbeln"], ["auto", "Automatisch"]]
 const ABLAEUFE_P := [["aufstehen", "Aufstehen"], ["hinlegen", "Hinlegen"], ["winken", "Winken"], ["knie_vorne", "Knie vorne umschalten"],
-		["knie_hinten", "Knie hinten umschalten"], ["drehen", "Umdrehen (Oberseite ⇄ Rücken)"]]
+		["knie_hinten", "Knie hinten umschalten"], ["drehen", "Umdrehen"]]
 const BETA_P := {"schritt": 0.80, "trab": 0.55, "krabbeln": 0.80}
 const HOEHE := 0.42                    # Körpermitte im Stand: Oberkante 48 cm
 const HOEHE_KRABBELN := 0.15           # Oberkante des Körpers 21 cm
+const HOEHE_TIEFST := 0.095            # … unter einem niedrigen Balken 15.5 cm
 const SPREIZ_KRABBELN := 0.16          # Füsse 33 cm neben der Mitte, die Knie weit aussen
 const TRAB_AB := 0.27                  # m/s: ab hier trabt er bei «Automatisch» (zurück in den Schritt unter 0.22)
 const NIEDRIG := 0.56                  # m über dem Boden: ein Hindernis tiefer als das -> bei «Automatisch» krabbelt er
@@ -180,9 +181,11 @@ func start_ablauf(name: String) -> void:
 			seq = [{"t": 2.0, "pose": pose("liegen")}]
 		"winken":
 			_prog_start(_winken())
+			seq_name = name
 			return
 		"knie_vorne", "knie_hinten":
 			knie_umschalten(0 if name == "knie_vorne" else 1)
+			seq_name = name
 			return
 		"drehen":
 			umdrehen()
@@ -194,6 +197,33 @@ func start_ablauf(name: String) -> void:
 	seq_t = 0.0
 	mode = "ablauf"
 	_seq_from = m.targets()
+
+
+func von_hand(id: String) -> void:
+	"""one joint is moved with its slider: that foot / the arm leaves its own control"""
+	mode = ""
+	if id in ["ay", "ah", "ak"]:
+		arm.art = "hand"
+	elif id.left(1) == "f" and m.fuss.has(id.substr(2)):
+		m.fuss[id.substr(2)]["art"] = "hand"
+
+
+func nur_fuesse(dt: float) -> void:
+	"""«Körper verschieben» moves the legs itself: only the feet and the arm"""
+	arm.m = m
+	arm.kopf = lage < 0.0
+	_fuesse(dt)
+	arm.step(dt, 0.0)
+
+
+func leg_ik_paar(i: int, s: int, sohle: Vector3) -> Array:
+	"""[hy, hp, kn] for the sole in the frame of the leg pair (Körper verschieben); [] = out of reach"""
+	var a := sohle + Vector3(m.leg_x(i), lage * float(m.u("fuss_hoehe")), 0)
+	var d: Vector3 = a - m.hip(i, s)
+	if sqrt(maxf(0.0, d.length_squared() - pow(float(m.u("huefte_versatz")), 2.0))) > (float(m.u("oberschenkel")) + float(m.u("unterschenkel"))) * 0.99:
+		return []
+	var w := bein_ik(i, s, a)
+	return [w[1], w[0], w[2]]
 
 
 func _hand_weg() -> void:
@@ -319,6 +349,7 @@ var _um_fuss := {}
 
 func umdrehen() -> void:
 	"""lies down, folds the legs of one side, the legs of the other side push the body over; the rest is «Umfallen»"""
+	seq_name = "drehen"
 	mode = "umdrehen"
 	_um_t = 0.0
 	_um_von = m.targets()
@@ -493,17 +524,21 @@ func _umsehen(dt: float, lvl: Basis, po: Vector3, richt: Vector2) -> void:
 	var v := richt.normalized() if richt.length() > 0.05 else Vector2.ZERO
 	var w3: World3D = m.get_world_3d()
 	var boden := po.y - _hh
-	for a in [-0.32, 0.0, 0.32, 0.55, 0.75]:
+	var tief := 9.0
+	for k in range(-9, 20):                                # every 4 cm from behind the body to well ahead of it (a beam can be thin)
+		var a := k * 0.04
 		if v == Vector2.ZERO and a > 0.4:
-			continue
+			break
 		var d: Vector3 = lvl * (Vector3(v.x, 0, v.y) if v != Vector2.ZERO else Vector3.RIGHT) * float(a)
 		for q in ([-0.12, 0.12] if absf(v.x) >= absf(v.y) else [-0.3, 0.3]):
 			var s2: Vector3 = lvl * (Vector3(-v.y, 0, v.x) if v != Vector2.ZERO else Vector3.BACK) * float(q)
 			var u := Vector3(po.x + d.x + s2.x, _ground_at(po + d + s2, boden + 0.12, boden) + 0.10, po.z + d.z + s2.z)
 			var hit := w3.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(u, u + Vector3(0, NIEDRIG - 0.10, 0), m.LAYER_GELAENDE))
 			if not hit.is_empty():
-				decke = float((hit["position"] as Vector3).y) - u.y + 0.10
-				_decke_t = 0.8
+				tief = minf(tief, float((hit["position"] as Vector3).y) - u.y + 0.10)
+	if tief < 1.0:
+		decke = tief
+		_decke_t = 0.6
 
 
 func _gang_step(dt: float) -> void:
@@ -538,8 +573,14 @@ func _gang_step(dt: float) -> void:
 	_umsehen(dt, lvl, bx.origin, Vector2(vx, vz))
 	gang_now = _auto_gang(speed) if gang == "auto" else gang
 	var kr := gang_now == "krabbeln"
-	_hh = move_toward(_hh, HOEHE_KRABBELN if kr else hoehe, dt * 0.22)
-	arm.flach = _hh < 0.30
+	var h_ziel := hoehe
+	if kr:                                                 # as low as the obstacle asks for (body 12 cm high, 1.5 cm to spare)
+		h_ziel = HOEHE_KRABBELN if _decke_t <= 0.0 else clampf(decke - 0.075, HOEHE_TIEFST, HOEHE_KRABBELN)
+	_hh = move_toward(_hh, h_ziel, dt * 0.24)
+	var bremse_ := clampf(1.0 - (_hh - h_ziel - 0.01) / 0.08, 0.15, 1.0) if kr else (0.6 if _hh < hoehe - 0.05 else 1.0)
+	vx *= bremse_                                           # (slow until it is low enough / up again)
+	vz *= bremse_
+	arm.flach = _hh < 0.32
 	var foot_ziel := stand_z() + ((SPREIZ_KRABBELN - spreiz) if kr else 0.0)
 	var beta: float = BETA_P.get(gang_now, 0.8)
 	var amax := schritt_laenge * 0.5
@@ -557,7 +598,7 @@ func _gang_step(dt: float) -> void:
 		T = clampf(2.0 * amax / (beta * maxf(speed, 0.01)), 0.32, 0.50 if gang_now == "trab" else 4.0)
 		phase = fposmod(phase + dt / T, 1.0)
 	var kamp := clampf(_amp / maxf(amax, 1e-4), 0.0, 1.0)
-	var lift := schritt_hoehe * kamp
+	var lift := (minf(schritt_hoehe, 0.04) if kr else schritt_hoehe) * kamp
 	var hh := _hh
 	var fh: float = m.u("fuss_hoehe")
 	var ydes := []
@@ -624,6 +665,12 @@ func _gang_step(dt: float) -> void:
 			var f := Vector3(off.x - schieben.x, 0.0, q * float(breit[id]) + off.y - schieben.y)
 			if anpassen:
 				var gf := _ground_at(po + lvl * f, po.y, float(ydes[i]) - hh)
+				if schwingt:                                # over what lies in the way: the highest ground just ahead of the sole
+					var vor := Vector3(vf.x, 0, vf.y).normalized() * 0.055 if vf.length() > 0.01 else Vector3.ZERO
+					var hier: Vector3 = m.knoechel(i, s)
+					var gm := maxf(_ground_at(hier + lvl * vor, po.y, gf), _ground_at(hier, po.y, gf))
+					if gm > gf + 0.008:
+						y = maxf(y, gm - gf + 0.02 * minf(1.0, y / maxf(0.3 * lift, 1e-3)))
 				f.y = gf + fh - float(ydes[i]) + y
 			else:
 				f.y = fh - hh + y

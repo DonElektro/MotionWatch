@@ -32,12 +32,12 @@ const START_P := {
 	"halbe_breite_spitze": 0.05, "laenge_mittelteil": 0.64, "abstand_gelenk": 0.02,
 }
 const GRENZEN_P := {
-	"koerper_laenge": [0.56, 0.80], "oberschenkel": [0.18, 0.30], "unterschenkel": [0.15, 0.27],
+	"koerper_laenge": [0.56, 0.80], "halbe_breite": [0.09, 0.16], "oberschenkel": [0.18, 0.30], "unterschenkel": [0.15, 0.27],
 	"masse_koerper": [1.0, 6.0], "masse_huefte": [0.1, 1.0], "masse_ober": [0.1, 1.2], "masse_unter": [0.05, 0.6], "masse_fuss": [0.05, 0.4],
 	"masse_arm": [0.1, 0.8], "moment_huefte": [1.0, 25.0], "moment_knie": [1.0, 25.0], "moment_fuss": [0.3, 10.0], "moment_arm": [0.3, 10.0],
 	"moment_dauer": [0.5, 10.0], "tempo_servo": [60.0, 1200.0], "reibung": [0.05, 1.5],
 }
-const FORM_P := [["koerper_laenge", "Körperlänge", "m", 0.01], ["oberschenkel", "Oberschenkel", "m", 0.005], ["unterschenkel", "Unterschenkel", "m", 0.005],
+const FORM_P := [["koerper_laenge", "Körperlänge", "m", 0.01], ["halbe_breite", "Halbe Breite", "m", 0.005], ["oberschenkel", "Oberschenkel", "m", 0.005], ["unterschenkel", "Unterschenkel", "m", 0.005],
 	["masse_koerper", "Masse des Körpers", "kg", 0.05], ["masse_huefte", "Masse je Hüfte", "kg", 0.01], ["masse_ober", "Masse je Oberschenkel", "kg", 0.01],
 	["masse_unter", "Masse je Unterschenkel", "kg", 0.01], ["masse_fuss", "Masse je Fuss", "kg", 0.01], ["masse_arm", "Masse des Kamera-Arms", "kg", 0.01]]
 const PHYSIK_P := [["moment_huefte", "Moment Hüfte (Spitze)", "N·m", 0.5], ["moment_knie", "Moment Knie (Spitze)", "N·m", 0.5],
@@ -64,6 +64,8 @@ var fuss := {}                         # leg id «0l» -> {bi (body), ui (unter)
 var arm_bi := []                       # bodies of the arm: turret, upper arm, forearm
 var licht: SpotLight3D = null
 var licht_an := false
+var dauerlast_mittel := 0.0            # mean load of the most loaded big motor against its torque for continuous work (over ~ 10 s)
+var _q2 := {}                          # servo -> mean of the squared torque
 var _imp := []                         # momentum of all bodies one step ago (_momente)
 
 
@@ -84,6 +86,8 @@ func grenzen() -> Dictionary:
 func set_param(k: String, v) -> void:
 	if p.has(k) and GRENZEN_P.has(k):
 		p[k] = clampf(float(v), float(GRENZEN_P[k][0]), float(GRENZEN_P[k][1]))
+		if k == "halbe_breite":                             # the hips sit 1 cm inside the edge
+			p["huefte_z"] = float(p[k]) - 0.01
 
 
 func n() -> int:
@@ -617,6 +621,7 @@ func _loads(d: float) -> void:
 			sv["tau"] = [tl.z, tl.x, tl.y][a]
 			sv["load"] = absf(float(sv["tau"])) / maxf(0.01, float(p["moment_fuss"]))
 	total_current = 0.0
+	var q := 0.0
 	# battery current: mechanical power + heat in the windings. Heat from the data sheet of the motor: at 3 N·m and 420 rpm it takes
 	# 24 V × 6.5 A = 156 W and gives 132 W, so 24 W are lost at 3 N·m; the loss grows with the square of the torque.
 	for sv in servos:
@@ -627,6 +632,15 @@ func _loads(d: float) -> void:
 		var waerme := 24.0 / 9.0 * t * t if gross else 8.0 * float(p["strom_spitze_klein"]) * pow(minf(1.0, float(sv["load"])), 2.0)
 		sv["current"] = float(p["strom_ruhe"]) + (waerme + absf(t * w)) / AKKU_V
 		total_current += sv["current"]
+		if gross:
+			_q2[sv["id"]] = lerpf(float(_q2.get(sv["id"], 0.0)), t * t, minf(1.0, d / 10.0))
+			q = maxf(q, float(_q2[sv["id"]]))
+	dauerlast_mittel = sqrt(q) / maxf(0.1, float(p["moment_dauer"]))
+
+
+func masse_soll() -> float:
+	"""kg by the values of the sliders (before it is built again)"""
+	return float(p["masse_koerper"]) + 4.0 * (float(p["masse_huefte"]) + float(p["masse_ober"]) + float(p["masse_unter"]) + float(p["masse_fuss"])) + float(p["masse_arm"])
 
 
 func dauerlast() -> float:
