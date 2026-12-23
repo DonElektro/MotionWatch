@@ -27,6 +27,7 @@ Fenster (echtes tkinter unter Xvfb, sonst «übersprungen»): jede Gruppe eine K
 """
 import argparse
 import glob
+import json
 import os
 import re
 import shutil
@@ -152,6 +153,24 @@ def browser(datei, bilder):
             ok(pg.evaluate("() => [...document.querySelectorAll('#ms-list details.lkm')].every(d => d.open)"), "Drucken: alles offen")
             pg.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
             ok(pg.evaluate("() => [...document.querySelectorAll('#ms-list details.lkm')].every(d => !d.open)"), "nach dem Drucken wieder wie vorher")
+            # 23.12.2026: the kept view (/api/ansicht) answers late - what the user tapped meanwhile wins, on the page and on the MoveEye
+            pg.wait_for_timeout(1500)
+            pg.click("#ms-list section.mg >> nth=0 >> summary"); pg.wait_for_timeout(1800)                # kept: the first group open
+            ctx2 = kontext("localStorage.setItem('mwbau-zu',JSON.stringify({[%s]:true}));" % json.dumps(o["wk"]))
+            ctx2.add_init_script("(() => { const f = window.fetch; window.SPAET = 0; window.fetch = (u, p) => { const g = f(u, p); return String(u).includes('/api/ansicht') && !(p && p.method === 'POST')"
+                                 " ? g.then(r => new Promise(k => setTimeout(() => { window.SPAET = 1; k(r); }, 5000))) : g; }; })()")
+            p2 = ctx2.new_page(); p2.goto(base + "/settings", wait_until="domcontentloaded"); p2.wait_for_timeout(2500)
+            G_ = "() => [...document.querySelectorAll('#ms-list section.mg')].slice(0, 2).map(s => s.querySelector('details.lkm').open)"
+            a_ = p2.evaluate(G_); frueh = p2.evaluate("SPAET") == 0
+            p2.click("#ms-list section.mg >> nth=0 >> summary"); p2.click("#ms-list section.mg >> nth=1 >> summary"); p2.wait_for_timeout(300); b_ = p2.evaluate(G_)
+            p2.wait_for_function("() => SPAET === 1", timeout=20000); p2.wait_for_timeout(1000); c_ = p2.evaluate(G_)
+            soll = [not x for x in a_]
+            ok(frueh and b_ == soll, "gemerkter Zustand kommt spät: vorher schon angetippt (%s -> %s)" % (a_, b_))
+            ok(c_ == soll, "die späte Antwort ändert nichts am eigenen Antippen (%s)" % c_)
+            p2.wait_for_timeout(1500); p2.goto(base + "/settings", wait_until="domcontentloaded"); p2.wait_for_function("() => window.SPAET === 1", timeout=20000); p2.wait_for_timeout(1500)
+            d_ = p2.evaluate(G_); ctx2.close(); laden("/settings")
+            ok(d_ == soll, "nach dem Neuladen, mit der Antwort von MoveEye: immer noch so (%s)" % d_)
+            pg.evaluate("() => { document.querySelectorAll('#ms-list section.mg').forEach((s, i) => { const d = s.querySelector('details.lkm'); if (i < 2 && d.open) d.querySelector('summary').click(); }); }"); pg.wait_for_timeout(1500)
             pg.click("#ms-find"); pg.wait_for_timeout(300); pg.fill("#ms-qi", "akku"); pg.wait_for_timeout(600)
             ok(pg.evaluate("() => { const v = [...document.querySelectorAll('#ms-list section.mg')].filter(s => s.getClientRects().length);"
                            " return v.length > 0 && v.every(s => s.querySelector('details.lkm').open); }"), "🔍 «akku»: Treffer-Gruppen offen")
