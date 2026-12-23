@@ -474,7 +474,7 @@ func _nischen() -> void:
 		var ok: bool = await linie(hin, 1.5) and await geh(O.ort(id), 1.6)
 		c({"do": "eingabe", "mv": [0, 0], "s": 0.1})
 		await _warte(func(): return false, 45)
-		var draussen: bool = G.pfad_d(k.k3.lia.pos()) < 6.0
+		var draussen: bool = k.k3.lia.pos().distance_to(tal()) > 10.0 and not k.k3.in_nische(k.k3.lia.pos())
 		var ak: Dictionary = k.par.aktion_bei(k.figur.pos())
 		if str(ak.get("art", "")) == "foto_fund":
 			await druck()
@@ -482,7 +482,7 @@ func _nischen() -> void:
 			print("     keine Foto-Aktion bei ", tal(), " ", k.figur.zustand, " ", ak.get("id", "-"), " ", k.k3.info()["klettern"])
 		var rueck := hin.duplicate()
 		rueck.reverse()
-		pruef(ok and await linie(rueck, 1.5) and k.funde.has(id), "%s: hinein, Foto, zurück; Lia wartet draussen: %s" % [id, "ja" if draussen else "NEIN"])
+		pruef(ok and await linie(rueck, 1.5) and k.funde.has(id) and draussen, "%s: hinein, Foto, zurück; Lia wartet draussen: %s" % [id, "ja" if draussen else "NEIN"])
 
 
 func _lia_test() -> void:

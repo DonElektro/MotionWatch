@@ -301,7 +301,7 @@ func _folgen(dt: float) -> void:
 	if r > RUF_WEIT and _aufholen(r):
 		return
 	var fmv: Vector2 = kit.figur.a.ctl_move
-	var im_weg := fmv.length() > 0.2 and hier and p.distance_to(fp) < 2.0 and fmv.normalized().dot((p - fp).normalized()) > 0.5
+	var im_weg := fmv.length() > 0.2 and hier and p.distance_to(fp) < 2.8 and fmv.normalized().dot((p - fp).normalized()) > 0.5
 	if im_weg:                                              # somebody comes straight at her: she stands aside
 		geht = false
 	elif r > luecke + 0.7:

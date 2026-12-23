@@ -19,6 +19,7 @@ var _m0 := Vector3.ZERO
 var _side := Vector3.RIGHT
 var _hand := {}                        # the hands of figure / Lia onto points (after kit_figur.gd)
 var _geduckt := false
+var _pitch := -9.0
 
 
 func _init(k) -> void:
@@ -81,6 +82,7 @@ func fertig_alles() -> bool:
 
 func start(id: String) -> void:
 	ablauf = id
+	_pitch = float(kit.regie.pitch)
 	t = 0.0
 	ph = 0
 	var d: Vector2 = K["dir"]
@@ -132,6 +134,9 @@ func _maggie_oben() -> void:
 
 
 func _ende() -> void:
+	if ablauf != "" and _pitch >= -1.0:
+		kit.regie.pitch = _pitch
+	_pitch = -9.0
 	ablauf = ""
 	_hand = {}
 	_geduckt = false
@@ -248,6 +253,7 @@ func tick(dt: float) -> void:
 						k7.fertig("raeuberleiter")
 		"maggie_hinauf":
 			kit.regie.yaw = rotate_toward(float(kit.regie.yaw), hinauf + 0.8, dt * 2.4)
+			kit.regie.pitch = move_toward(float(kit.regie.pitch), 0.72, dt * 0.9)   # (looking down over the edge at Lia)
 			match ph:
 				0:
 					var fd := _figur_zu(oben(0.42, 0.0), 1.6, dt)
@@ -274,7 +280,7 @@ func tick(dt: float) -> void:
 						_hand["lia"] = [_m(-0.1), _m(0.1)] if u1 > 0.3 else null
 					if t > 0.4 and not _geduckt:
 						_geduckt = true
-						f.a.aktion("ansatz", 3.2, 1.0)             # the figure kneels at the edge
+						f.a.aktion("aufheben", 3.6)             # the figure kneels at the edge
 					if u1 >= 1.0:
 						_naechste()
 						_m0 = kit.hund.welt() if kit.hund != null else Vector3.ZERO
@@ -302,6 +308,7 @@ func tick(dt: float) -> void:
 						k7.fertig("maggie_hinauf")
 		"lia_hochziehen":
 			kit.regie.yaw = rotate_toward(float(kit.regie.yaw), hinauf + 0.8, dt * 2.4)
+			kit.regie.pitch = move_toward(float(kit.regie.pitch), 0.72, dt * 0.9)   # (looking down over the edge at Lia)
 			match ph:
 				0:
 					var fd3 := _figur_zu(oben(0.4, 0.62), 1.6, dt)
@@ -312,7 +319,7 @@ func tick(dt: float) -> void:
 						par.turn_to(L.a, d3, dt, 6.0)
 					if fd3 and ld3 and t > 0.6 or t > 5.0:
 						_naechste()
-						f.a.aktion("ansatz", 3.4, 1.0)
+						f.a.aktion("aufheben", 4.2)
 				1:
 					var gr: Vector3 = (K["kante"] as Vector3) + _side * 0.28 - d3 * 0.05
 					_hand["figur"] = [Vector3(gr.x, float(K["y1"]) + 0.02, gr.z), null]
