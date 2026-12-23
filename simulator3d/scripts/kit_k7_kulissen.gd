@@ -36,7 +36,7 @@ func bauen() -> void:
 	m.ground_mats.append(stein_mt)
 	tafel_mt = stein_mt.duplicate() if not lite else StandardMaterial3D.new()
 	if lite:                                                 # a plain colour: the sign and the stepping stones stand out
-		(tafel_mt as StandardMaterial3D).albedo_color = Color(0.5, 0.44, 0.34)
+		(tafel_mt as StandardMaterial3D).albedo_color = Color(0.37, 0.325, 0.25)
 		(tafel_mt as StandardMaterial3D).roughness = 0.95
 		(tafel_mt as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 	else:
