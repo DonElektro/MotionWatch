@@ -330,7 +330,7 @@ import collections as _wd_coll
 _HX_WD = {
     "Ready for a tour": ("Bereit für eine Tour", "Prêt pour un tour", "Pronto per un tour", "Pront per ina tura"),
     "Records the way, pictures and animals": ("Zeichnet Weg, Bilder und Tiere auf", "Enregistre le chemin, des images et des animaux", "Registra il percorso, immagini e animali", "Registrescha la via, maletgs ed animals"),
-    "Video of the tour": ("Video zur Tour", "Vidéo du tour", "Video del tour", "Video da la tura"), "chosen": ("gewählt", "choisi", "scelto", "tschernì"),
+    "Video of the tour": ("Video zur Tour", "Vidéo de la randonnée", "Video dell’escursione", "Video da la tura"), "chosen": ("gewählt", "choisi", "scelto", "tschernì"),
     "Tour": ("Tour", "Tour", "Tour", "Tura"),
     "Start a tour": ("Tour starten", "Démarrer un tour", "Avvia un tour", "Cumenzar ina tura"),
     "End the tour": ("Tour beenden", "Terminer le tour", "Termina il tour", "Terminar la tura"),

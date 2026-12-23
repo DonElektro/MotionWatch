@@ -1413,38 +1413,23 @@ WH_PAGE = r"""<!doctype html>
 <title>MoveEye - Tour video</title>
 <style>
 /*BASECSS*/
-main{padding:14px 14px 120px;max-width:980px;margin:0 auto}
-.wh-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;margin:0 0 12px}
-.wh-card h3{margin:0 0 8px;font-size:16px;text-transform:none;letter-spacing:0;color:inherit}
-.wh-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.wh-row>*{min-height:42px}
-.wh-row select{flex:1 1 220px;min-width:0}
-.wh-seg{display:flex;gap:6px;flex-wrap:wrap}.wh-seg button{flex:1 1 150px;min-height:48px;text-align:left;line-height:1.25}
-.wh-seg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.wh-seg small{display:block;font-weight:400;opacity:.85}
-.wh-chk{display:inline-flex;align-items:center;gap:6px;min-height:42px;margin-right:12px}
-.wh-mut{color:var(--mut);font-size:13px}
-.wh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.wh-tile{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
-.wh-tile.off{opacity:.5}
-.wh-tile .ph{position:relative;aspect-ratio:16/9;background:#111;display:flex;align-items:center;justify-content:center;font-size:34px}
-.wh-tile .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.wh-tile .no{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
-.wh-tile .pt{position:absolute;right:6px;top:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
-.wh-tile .bd{padding:8px;display:flex;flex-direction:column;gap:6px;flex:1}
-.wh-tile .kd{font-weight:600;font-size:14px;overflow-wrap:anywhere}
-.wh-tile .tg{color:var(--mut);font-size:12px;overflow-wrap:anywhere}
-.wh-tile .ct{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.wh-tile .ct button{min-width:42px;min-height:40px;padding:0 8px}
-.wh-tile .ct select{flex:1 1 70px;min-width:0;min-height:40px}
-.wh-tile label.on{display:flex;align-items:center;gap:6px;min-height:40px;font-size:14px}
-.wh-bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
-.wh-bar .in{max-width:980px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.wh-bar button{min-height:46px}
-.wh-prog{flex:1 1 160px;min-width:120px}
-.wh-prog .b{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.wh-prog .b i{display:block;height:100%;width:0;background:var(--acc)}
-.wh-vid video{width:100%;max-height:70vh;background:#000;border-radius:12px;display:block}
-.wh-vid.v916 video{max-width:360px;margin:0 auto}
-.wh-warn{color:var(--org,#e08a2c);font-size:14px}
+main.ui{max-width:980px;padding-bottom:130px}
+/* owner 23.12.2026, sketch: the video on top, below it the rows tour / highlights / format / overlays (they unfold), one large button */
+.wh-vid{margin-top:12px;border-radius:14px;overflow:hidden;background:#000}.wh-vid video{width:100%;max-height:70vh;display:block}.wh-vid.v916 video{max-width:360px;margin:0 auto}
+.wh-no{margin-top:12px;height:170px;border-radius:14px;background:var(--u-ic);display:flex;align-items:center;justify-content:center;font-size:48px}.wh-no[hidden]{display:none}
+:is(#ui,.ui) .wh-tr select{margin-left:auto;min-width:0;max-width:62%;min-height:44px;font:inherit;font-size:15px;background:none;color:var(--mut);border:0;text-align:right;text-align-last:right;text-overflow:ellipsis}
+.wh-seg{display:flex;gap:8px}:is(#ui,.ui) .wh-seg button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;min-width:0;min-height:58px;padding:8px 12px;border-radius:12px;background:var(--u-ic);line-height:1.25;font-size:15px}
+:is(#ui,.ui) .wh-seg button.on{background:var(--acc);color:var(--u-on)}:is(#ui,.ui) .wh-seg button:focus-visible{outline:2px solid var(--txt);outline-offset:-4px}.wh-seg b{font-weight:500}.wh-seg small{display:block;font-size:12px;opacity:.85}
+.wh-len{display:flex;gap:12px;align-items:center;margin-top:8px;font-size:15px}.wh-len input{flex:1;min-width:0;min-height:44px}.wh-len b{font-weight:400;color:var(--mut)}
+.wh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.wh-tile{border-radius:12px;overflow:hidden;background:var(--u-ic);display:flex;flex-direction:column;min-width:0}.wh-tile.off .ph{opacity:.4}
+.wh-tile .ph{position:relative;aspect-ratio:16/9;background:#111;display:flex;align-items:center;justify-content:center;font-size:34px}.wh-tile .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.wh-tile :is(.no,.pt){position:absolute;left:6px;top:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}.wh-tile .pt{left:auto;right:6px}
+.wh-tile .bd{padding:8px;display:flex;flex-direction:column;gap:4px;flex:1}.wh-tile .kd{font-weight:500;font-size:14px;overflow-wrap:anywhere}.wh-tile .tg{color:var(--mut);font-size:12px;overflow-wrap:anywhere}
+.wh-tile .ct{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}.wh-tile .ct button{flex:1 1 44px;min-height:44px;padding:0;border-radius:10px}.wh-tile .ct select{flex:1 1 100%;min-width:0;min-height:44px;border-radius:10px}
+.wh-tile label.on{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;font-size:14px}
+.wh-bar{position:fixed;left:0;right:0;bottom:0;background:var(--hdr);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.wh-bar .in{max-width:732px;margin:0 auto}:is(#ui,.wh-bar) .in>.u-btn{margin-top:6px}#wh-st{min-height:0;text-align:center}#wh-pbx{margin:6px 0}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -1454,41 +1439,27 @@ main{padding:14px 14px 120px;max-width:980px;margin:0 auto}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
-  <h2 style="margin:4px 0 10px">🎬 <span data-i18n="Tour video">Tour video</span></h2>
-  <section class="wh-card" id="wh-tour">
-    <div class="wh-row" style="margin-top:0"><select id="wh-sel" aria-label="Tour"></select>
-      <button type="button" class="sec" id="wh-ana">🔍 <span data-i18n="Find highlights again">Find highlights again</span></button></div>
-    <div class="wh-mut" id="wh-info"></div>
-    <label class="wh-chk"><input type="checkbox" id="wh-auto"> <span data-i18n="Proposal and push «Video ready» at the end of a tour">Proposal and push «Video ready» at the end of a tour</span></label>
-  </section>
-  <section class="wh-card" id="wh-empty" hidden><p class="wh-mut" data-i18n="No tour yet. Start one with the mode «🥾 Hiking / tour» - at its end MoveEye proposes a video.">No tour yet. Start one with the mode «🥾 Hiking / tour» - at its end MoveEye proposes a video.</p></section>
-  <section class="wh-card" id="wh-fmt" hidden>
-    <h3 data-i18n="Format">Format</h3>
-    <div class="wh-seg" id="wh-fmts"></div>
-    <div class="wh-row"><label for="wh-len" data-i18n="Length">Length</label><input type="range" id="wh-len" style="flex:1 1 160px"><b id="wh-lenv"></b></div>
-    <div class="wh-row">
-      <label class="wh-chk"><input type="checkbox" id="wh-ov-karte"> <span data-i18n="Route / map">Route / map</span></label>
-      <label class="wh-chk"><input type="checkbox" id="wh-ov-hoehe"> <span data-i18n="Height profile">Height profile</span></label>
-      <label class="wh-chk"><input type="checkbox" id="wh-ov-zeit"> <span data-i18n="Time">Time</span></label>
-      <label class="wh-chk"><input type="checkbox" id="wh-ton"> <span data-i18n="Sound of the clips (no music)">Sound of the clips (no music)</span></label>
+<main class="ui">
+  <h2 class="u-h"><span class="u-ic">🎬</span><span data-i18n="Tour video">Tour video</span></h2>
+  <div class="wh-no" id="wh-no" aria-hidden="true">🎬</div>
+  <section id="wh-vid" hidden><div class="wh-vid" id="wh-vw"><video id="wh-video" controls playsinline preload="metadata"></video></div><div class="u-mut" id="wh-vinfo" style="margin:8px 4px 0"></div></section>
+  <p class="u-mut" id="wh-empty" style="margin:12px 4px 0" data-i18n="No tour yet. Start one with the mode «🥾 Hiking / tour» - at its end MoveEye proposes a video." hidden>No tour yet. Start one with the mode «🥾 Hiking / tour» - at its end MoveEye proposes a video.</p>
+  <div class="u-bl" id="wh-tour">
+    <label class="u-row wh-tr"><span class="u-ic">🥾</span><span class="u-t" data-i18n="Tour">Tour</span><select id="wh-sel" aria-label="Tour"></select></label>
+    <div id="wh-opt" hidden>
+    <details class="u-fold" id="wh-hl" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">⭐</span><span class="u-t" data-i18n="Highlights">Highlights</span><span class="u-v" id="wh-cnt"></span></summary><div class="u-in"><p class="u-mut" data-i18n="Switch on what belongs into the video, ◀ ▶ changes the order. «Auto» shares the length by the points.">Switch on what belongs into the video, ◀ ▶ changes the order. «Auto» shares the length by the points.</p><div class="wh-grid" id="wh-grid"></div></div></details>
+    <details class="u-fold" id="wh-fmt" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">📐</span><span class="u-t" data-i18n="Format and length">Format and length</span><span class="u-v" id="wh-fv"></span></summary><div class="u-in"><div class="wh-seg" id="wh-fmts"></div><label class="wh-len"><span data-i18n="Length">Length</span><input type="range" id="wh-len"><b id="wh-lenv"></b></label></div></details>
+    <details class="u-fold" id="wh-ov" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">🗺</span><span class="u-t" data-i18n="Overlays and sound">Overlays and sound</span><span class="u-v" id="wh-ovv"></span></summary><div><label class="u-row"><span class="u-t" data-i18n="Route / map">Route / map</span><input type="checkbox" class="sw" role="switch" id="wh-ov-karte"></label><label class="u-row"><span class="u-t" data-i18n="Height profile">Height profile</span><input type="checkbox" class="sw" role="switch" id="wh-ov-hoehe"></label><label class="u-row"><span class="u-t" data-i18n="Time">Time</span><input type="checkbox" class="sw" role="switch" id="wh-ov-zeit"></label><label class="u-row"><span class="u-t" data-i18n="Sound of the clips (no music)">Sound of the clips (no music)</span><input type="checkbox" class="sw" role="switch" id="wh-ton"></label></div></details>
     </div>
-  </section>
-  <section class="wh-card" id="wh-hl" hidden>
-    <h3><span data-i18n="Highlights">Highlights</span> <span class="wh-mut" id="wh-cnt"></span></h3>
-    <p class="wh-mut" data-i18n="Switch on what belongs into the video, ◀ ▶ changes the order. «Auto» shares the length by the points.">Switch on what belongs into the video, ◀ ▶ changes the order. «Auto» shares the length by the points.</p>
-    <div class="wh-grid" id="wh-grid"></div>
-  </section>
-  <section class="wh-card wh-vid" id="wh-vid" hidden>
-    <h3 data-i18n="Video">Video</h3>
-    <video id="wh-video" controls playsinline preload="metadata"></video>
-    <div class="wh-row"><a class="btn sec" id="wh-dl" href="#" download>⬇ <span data-i18n="Download">Download</span></a><span class="wh-mut" id="wh-vinfo"></span></div>
-  </section>
+    <button type="button" class="u-row u-act" id="wh-ana"><span class="u-ic">🔍</span><span class="u-t"><span data-i18n="Find highlights again">Find highlights again</span><small id="wh-info"></small></span></button>
+    <label class="u-row"><span class="u-t" data-i18n="Proposal and push «Video ready» at the end of a tour">Proposal and push «Video ready» at the end of a tour</span><input type="checkbox" class="sw" role="switch" id="wh-auto"></label>
+  </div>
 </main>
-<div class="wh-bar"><div class="in">
-  <button type="button" id="wh-cut">🎬 <span data-i18n="Cut again">Cut again</span></button>
-  <div class="wh-prog"><div class="wh-mut" id="wh-st"></div><div class="b"><i id="wh-pb"></i></div></div>
-  <button type="button" class="sec" id="wh-stop" hidden data-i18n="Stop">Stop</button>
+<div class="wh-bar ui"><div class="in">
+  <div class="u-mut" id="wh-st"></div><div class="u-prog" id="wh-pbx" hidden><i id="wh-pb"></i></div>
+  <button type="button" class="u-btn" id="wh-cut" data-i18n="Make the video">Make the video</button>
+  <button type="button" class="u-btn u-2" id="wh-stop" hidden data-i18n="Stop">Stop</button>
+  <a class="u-btn u-2" id="wh-dl" href="#" download data-i18n="Download" hidden>Download</a>
 </div></div>
 <div id="toast"></div>
 <script>
@@ -1510,25 +1481,25 @@ function draw() {
   if (sel.dataset.sig !== ts) { sel.dataset.sig = ts; sel.textContent = ""; S.tours.forEach(x => { const o = E("option", "", x.label + (x.state === "running" ? " · " + t("running") : "")); o.value = x.id; sel.appendChild(o); }); }
   $("#wh-empty").hidden = !!S.tours.length; $("#wh-tour").hidden = !S.tours.length;
   $("#wh-auto").checked = !!S.auto;
-  const T = S.tour; if (!T) { ["#wh-fmt", "#wh-hl", "#wh-vid"].forEach(s => $(s).hidden = true); job(); return; }
+  const T = S.tour; if (!T) { ["#wh-opt", "#wh-vid", "#wh-dl"].forEach(s => $(s).hidden = true); $("#wh-no").hidden = false; job(); return; }
   TID = T.id; sel.value = T.id;
   $("#wh-info").textContent = T.analysed ? (T.tiles.length + " " + t("highlights found") + (T.state === "running" ? " · " + t("the tour is still running") : "")) : (T.state === "running" ? t("the tour is still running") : t("not looked at yet"));
   if (!S.ffmpeg) $("#wh-info").textContent += " · ⚠ " + t("ffmpeg is missing");
-  $("#wh-fmt").hidden = $("#wh-hl").hidden = !T.schnitt;
+  $("#wh-opt").hidden = !T.schnitt;
   if (T.schnitt) {
     const sig = T.id + JSON.stringify(T.schnitt) + T.tiles.map(x => x.thumb).join() + L();
     if (sig !== SIG && !saveT) { SIG = sig; SC = JSON.parse(JSON.stringify(T.schnitt)); fmtBox(); tiles(); }
   }
   const v = T.videos[SC ? SC.format : "kurz"] || Object.values(T.videos)[0];
-  $("#wh-vid").hidden = !v;
+  $("#wh-vid").hidden = $("#wh-dl").hidden = !v; $("#wh-no").hidden = !!v;
   if (v && v.url !== VSIG) { VSIG = v.url; const vi = $("#wh-video"); vi.src = v.url; $("#wh-dl").href = v.url + "&dl=1";
-    $("#wh-vid").classList.toggle("v916", v.h > v.w); }
+    $("#wh-vw").classList.toggle("v916", v.h > v.w); }
   if (v) $("#wh-vinfo").textContent = v.w + " × " + v.h + " · " + fmtSec(v.sec) + " · " + v.n + " " + t("highlights") + " · " + v.mb + " MB" + (v.dropped.length ? " · " + v.dropped.length + " " + t("did not fit") : "");
   job();
 }
 function job() {
   const j = S.job, mine = j.tour === TID || !TID, busy = j.busy;
-  $("#wh-cut").disabled = busy || !SC || !S.ffmpeg; $("#wh-ana").disabled = busy || !S.ffmpeg; $("#wh-stop").hidden = !busy;
+  $("#wh-cut").disabled = busy || !SC || !S.ffmpeg; $("#wh-ana").disabled = busy || !S.ffmpeg; $("#wh-stop").hidden = !busy; $("#wh-cut").hidden = busy; $("#wh-pbx").hidden = !busy;
   let st = "";
   if (busy) st = (j.wait_alarm ? "⏸ " + t("waits: alarm") : (j.phase === "analyse" ? "🔍 " + t("Looking for highlights …") : "🎬 " + t("Cutting …"))) + " " + j.pct + " %" + (mine ? "" : " · " + j.tour);
   else if (j.phase === "error" && mine) st = "⚠ " + j.err;
@@ -1538,15 +1509,16 @@ function job() {
 function fmtBox() {
   const b = $("#wh-fmts"); b.textContent = "";
   const N = {kurz: ["📱 " + t("Short"), "9:16 · 30–60 s · " + t("phone / TikTok")], mittel: ["🖥 " + t("Medium"), "16:9 · 2–3 min · YouTube"]};
-  Object.keys(S.formats).forEach(k => { const x = E("button", "sec" + (SC.format === k ? " on" : "")); x.type = "button"; x.dataset.fmt = k;
+  Object.keys(S.formats).forEach(k => { const x = E("button", SC.format === k ? "on" : ""); x.type = "button"; x.dataset.fmt = k;
     x.append(E("b", "", N[k][0]), E("small", "", N[k][1])); x.setAttribute("aria-pressed", SC.format === k ? "true" : "false");
     x.onclick = () => { SC.format = k; fmtBox(); save(); }; b.appendChild(x); });
   const F = S.formats[SC.format], r = $("#wh-len");
   r.min = F.min; r.max = F.max; r.step = F.max > 100 ? 10 : 5; r.value = SC.laenge[SC.format];
-  $("#wh-lenv").textContent = fmtSec(r.value);
-  r.oninput = () => { $("#wh-lenv").textContent = fmtSec(r.value); }; r.onchange = () => { SC.laenge[SC.format] = +r.value; save(); };
-  ["karte", "hoehe", "zeit"].forEach(k => { const c = $("#wh-ov-" + k); c.checked = !!SC.overlay[k]; c.onchange = () => { SC.overlay[k] = c.checked; save(); }; });
-  const tn = $("#wh-ton"); tn.checked = !!SC.ton; tn.onchange = () => { SC.ton = tn.checked; save(); };
+  const lv = () => { $("#wh-lenv").textContent = fmtSec(r.value); $("#wh-fv").textContent = N[SC.format][0].replace(/^\S+ /, "") + ", " + fmtSec(r.value); }; lv();
+  r.oninput = lv; r.onchange = () => { SC.laenge[SC.format] = +r.value; save(); };
+  ["karte", "hoehe", "zeit"].forEach(k => { const c = $("#wh-ov-" + k); c.checked = !!SC.overlay[k]; c.onchange = () => { SC.overlay[k] = c.checked; ov(); save(); }; });
+  const ov = () => { $("#wh-ovv").textContent = ["karte", "hoehe", "zeit"].filter(k => SC.overlay[k]).length + (SC.ton ? 1 : 0) + " " + t("on"); }; ov();
+  const tn = $("#wh-ton"); tn.checked = !!SC.ton; tn.onchange = () => { SC.ton = tn.checked; ov(); save(); };
 }
 function tiles() {
   const g = $("#wh-grid"), by = {}; g.textContent = "";
@@ -1563,8 +1535,8 @@ function tiles() {
     const bd = E("div", "bd");
     bd.appendChild(E("div", "kd", k[0] + " " + k[1]));
     bd.appendChild(E("div", "tg", x.hm + (x.tags.length > 1 ? " · " + x.tags.slice(1).map(z => (S.kinds[z] || [z])[0]).join(" ") : "") + (x.src === "zeitraffer" ? " · " + t("time-lapse") : "") + (x.ok ? "" : " · " + t("no picture"))));
-    const lb = E("label", "on"); const cb = E("input"); cb.type = "checkbox"; cb.checked = it.on; cb.disabled = !x.ok;
-    cb.onchange = () => { it.on = cb.checked; tiles(); save(); }; lb.append(cb, E("span", "", t("in the video"))); bd.appendChild(lb);
+    const lb = E("label", "on"); const cb = E("input"); cb.type = "checkbox"; cb.className = "sw"; cb.checked = it.on; cb.disabled = !x.ok;
+    cb.onchange = () => { it.on = cb.checked; tiles(); save(); }; lb.append(E("span", "", t("in the video")), cb); bd.appendChild(lb);
     const ct = E("div", "ct");
     const up = E("button", "sec", "◀"); up.type = "button"; up.title = t("earlier"); up.setAttribute("aria-label", t("earlier")); up.disabled = i === 0;
     up.onclick = () => { SC.items.splice(i - 1, 0, SC.items.splice(i, 1)[0]); tiles(); save(); };
@@ -1576,7 +1548,7 @@ function tiles() {
     ls.onchange = () => { it.len = ls.value === "auto" ? null : +ls.value; save(); };
     ct.append(up, dn, ls); bd.appendChild(ct); c.appendChild(bd); g.appendChild(c);
   });
-  $("#wh-cnt").textContent = "· " + n + " / " + SC.items.length + " " + t("in the video");
+  $("#wh-cnt").textContent = n + " / " + SC.items.length + " " + t("chosen");
 }
 function save() {
   clearTimeout(saveT);
@@ -1595,6 +1567,9 @@ $("#wh-stop").onclick = async () => { await post("/api/wandern/video", {action: 
 </script></body></html>"""
 
 _HX_WH = {
+    "Format and length": ("Format und Länge", "Format et durée", "Formato e durata", "Format e lunghezza"), "chosen": ("gewählt", "choisi", "scelto", "tschernì"),
+    "Overlays and sound": ("Einblendungen und Ton", "Incrustations et son", "Sovrimpressioni e audio", "Inserziuns e tun"), "on": ("an", "activé", "attivo", "activà"),
+    "Make the video": ("Video erstellen", "Créer la vidéo", "Crea il video", "Crear il video"), "Tour": ("Tour", "Tour", "Tour", "Tura"),
     "Tour video": ("Tour-Video", "Vidéo de la randonnée", "Video dell'escursione", "Video da la tura"),
     "Tour video: hiking highlights, cut to a short or medium video": ("Tour-Video: Highlights der Wanderung, kurz oder mittel geschnitten",
                                                                       "Vidéo de la randonnée : les meilleurs moments, en version courte ou moyenne",
@@ -1625,7 +1600,6 @@ _HX_WH = {
         "Activescha quai che tutga en il video; ◀ ▶ mida la successiun. «Auto» parta la lunghezza tenor ils puncts."),
     "Video": ("Video", "Vidéo", "Video", "Video"),
     "Download": ("Herunterladen", "Télécharger", "Scarica", "Telechargiar"),
-    "Cut again": ("Schnitt neu machen", "Refaire le montage", "Rifai il montaggio", "Far danovamain il taglià"),
     "Stop": ("Stopp", "Arrêter", "Ferma", "Stop"),
     "running": ("läuft", "en cours", "in corso", "en lavur"),
     "highlights found": ("Highlights gefunden", "moments forts trouvés", "momenti migliori trovati", "highlights chattads"),
@@ -1700,7 +1674,7 @@ MORE_DE.update({k: DE[k] for k in ("Tour video", "Tour video: hiking highlights,
 
 # the page of W1 (/wandern): «🎬 Tour-Video» at every finished tour
 WH_WD_HOOKS = [("    ul.appendChild(li); });\n",
-                '    { const a = E("a", "", " 🎬 " + t("Tour video")); a.href = "/wandern/video?tour=" + encodeURIComponent(x.id); li.appendChild(a); }\n'
+                '    li2.appendChild(UI.row({ic: "🎬", t: t("Tour video"), href: "/wandern/video?tour=" + encodeURIComponent(x.id)}));\n'
                 "    ul.appendChild(li); });\n"),
                ('const L = () => LANG || "en";\n', 'Object.assign(I18N.de, {"Tour video": "Tour-Video"});\nconst L = () => LANG || "en";\n')]
 WH_WD_HOOKED = False
@@ -1815,7 +1789,7 @@ def _wh_tk_win(self):
                 _whsp.Popen(["xdg-open", p], stdout=_whsp.DEVNULL, stderr=_whsp.DEVNULL)
             except OSError:
                 pass
-    ttk.Button(bar, text="🎬 " + tr("Cut again"), command=cut).pack(side="left")
+    ttk.Button(bar, text="🎬 " + tr("Make the video"), command=cut).pack(side="left")
     ttk.Button(bar, text="🔍 " + tr("Find highlights again"), command=ana).pack(side="left", padx=6)
     ttk.Button(bar, text="▶ " + tr("Open video"), command=openv).pack(side="left")
     st_l.pack(side="left", padx=8)
@@ -1862,7 +1836,7 @@ HELP_WH = {
           'schneidet einen Vorschlag und meldet per Push «Video fertig». Unter <i>Mehr → 🎬 Tour-Video</i> (oder im Fenster unter «Mehr») '
           'wählst du die Highlights als Kacheln (an / aus, Reihenfolge ◀ ▶, Länge), das Format – <i>kurz</i> 30–60 s im Hochformat 9:16 '
           '(der Ausschnitt folgt dem Geschehen) oder <i>mittel</i> 2–3 Min. im Querformat 16:9 – und die Einblendungen Route, Höhenprofil '
-          'und Zeit; dann «Schnitt neu machen». Den Einstieg bildet ein Stück Zeitraffer der ganzen Tour, die Übergänge sind schlichte '
+          'und Zeit; dann «Video erstellen». Den Einstieg bildet ein Stück Zeitraffer der ganzen Tour, die Übergänge sind schlichte '
           'Abblenden, keine Musik. Geschnitten wird mit ffmpeg im Hintergrund; bei einem Alarm hält der Schnitt an und läuft danach weiter. '
           'Tiere sind keine Highlights.</p>',
     "en": '<p id="wh-help"><b>🎬 Tour video (mode «🥾 Hiking / tour»):</b> at the end of a tour MoveEye looks for the highlights – wide views '
@@ -1870,7 +1844,7 @@ HELP_WH = {
           'marked by hand (button, clapping, QR card, phone), laughing and cheering (sound), water and fast movement – gives them points, '
           'cuts a proposal and sends the push «Video ready». Under <i>More → 🎬 Tour video</i> (or in the window under «More») you choose the '
           'highlights as tiles (on / off, order ◀ ▶, length), the format – <i>short</i> 30–60 s upright 9:16 (the crop follows what happens) '
-          'or <i>medium</i> 2–3 min landscape 16:9 – and the overlays route, height profile and time; then «Cut again». It starts with a '
+          'or <i>medium</i> 2–3 min landscape 16:9 – and the overlays route, height profile and time; then «Make the video». It starts with a '
           'piece of time-lapse of the whole tour, the transitions are plain fades, no music. ffmpeg cuts in the background; during an alarm '
           'the cut waits and goes on afterwards. Animals are not highlights.</p>',
     "fr": '<p id="wh-help"><b>🎬 Vidéo de la randonnée (mode « 🥾 Randonnée / tour ») :</b> à la fin d\'une randonnée, MoveEye cherche les '
@@ -1879,7 +1853,7 @@ HELP_WH = {
           'rapide – les note avec des points, monte une proposition et envoie la notification « Vidéo prête ». Sous <i>Plus → 🎬 Vidéo de la '
           'randonnée</i> (ou dans la fenêtre sous « Plus »), tu choisis les moments en tuiles (oui / non, ordre ◀ ▶, durée), le format – '
           '<i>court</i> 30–60 s en 9:16 (le cadrage suit l\'action) ou <i>moyen</i> 2–3 min en 16:9 – et les incrustations itinéraire, '
-          'profil d\'altitude et heure ; puis « Refaire le montage ». Début en accéléré, fondus simples, pas de musique. Le montage se fait '
+          'profil d\'altitude et heure ; puis « Créer la vidéo ». Début en accéléré, fondus simples, pas de musique. Le montage se fait '
           'avec ffmpeg en arrière-plan et attend pendant une alarme. Les animaux ne sont pas des moments forts.</p>',
     "it": '<p id="wh-help"><b>🎬 Video dell\'escursione (modalità «🥾 Escursione / tour»):</b> alla fine di un\'escursione MoveEye cerca i '
           'momenti migliori – viste ampie (orizzonte con cielo), alba e tramonto, vette e pausa in vetta (dalla traccia e dall\'altitudine), '
@@ -1894,8 +1868,7 @@ HELP_WH = {
           'muments marcads a maun (buttun, batter las mauns, carta QR, telefonin), rir e giubilar (tun), aua e moviment svelt – als '
           'valitescha cun puncts, taglia ina proposta e trametta il push «Video pront». Sut <i>Dapli → 🎬 Video da la tura</i> (u en la '
           'fanestra sut «Dapli») tschernas ils highlights sco plattinas (en / ora, successiun ◀ ▶, lunghezza), il format – <i>curt</i> 30–60 s '
-          'en 9:16 (il retagl suonda l\'acziun) u <i>mesaun</i> 2–3 min en 16:9 – e las inserziuns ruta, profil d\'autezza e temp; lura «Far '
-          'danovamain il taglià». Cumenzament en accelerà, sfundraziuns simplas, nagina musica. Taglià vegn cun ffmpeg en il fund e spetga '
+          'en 9:16 (il retagl suonda l\'acziun) u <i>mesaun</i> 2–3 min en 16:9 – e las inserziuns ruta, profil d\'autezza e temp; lura «Crear il video». Cumenzament en accelerà, sfundraziuns simplas, nagina musica. Taglià vegn cun ffmpeg en il fund e spetga '
           'durant in alarm. Animals n\'èn nagins highlights.</p>',
 }
 
