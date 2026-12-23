@@ -699,6 +699,8 @@ MK_WORKSHOP_JS = r"""<script>
       "Un grande marcatore che MoveEye vede da lontano: emette un bip, la testa segue la carta. Fermarsi, girare la carta per 1–2 s e mostrarla di nuovo = il posto viene salvato come «Punto 1», «Punto 2» … nel teach-in (nel giro). Solo con protezione spenta.",
       "In grond marcader che MoveEye vesa da lunsch: el pipa, il chau suonda la carta. Star airi, volver la carta 1–2 s e la mussar puspè = il lieu vegn memorisà sco «Punct 1», «Punct 2» … en il teach-in (en la runda). Mo cun protecziun deactivada.",
       "A big marker that MoveEye sees from far away: it beeps, the head follows the card. Stand still, turn the card for 1–2 s and show it again = the place is saved as «Point 1», «Point 2» … in the teach-in (in the round). Only when the protection is off."],
+    "how": ["So benutzt du sie", "Comment l’utiliser", "Come usarla", "Uschia la dovras ti", "How to use it"],
+    "Load as a picture": ["Als Bild laden", "Charger comme image", "Scaricare come immagine", "Chargiar sco maletg"],
     "Size": ["Grösse", "Taille", "Dimensione", "Grondezza"],
     "Follows the card": ["Folgt der Karte", "Suit la carte", "Segue la carta", "Suonda la carta"],
     "points": ["Punkte", "points", "punti", "puncts"],
@@ -711,50 +713,47 @@ MK_WORKSHOP_JS = r"""<script>
     "End": ["Beenden", "Terminer", "Terminare", "Terminar"],
     "Delete this card?": ["Diese Karte löschen?", "Supprimer cette carte ?", "Eliminare questa carta?", "Stizzar questa carta?"]};
   const mt = k => { const i = {de: 0, fr: 1, it: 2, rm: 3}[L()]; const v = MT[k]; return v ? (i == null ? (v[4] || k) : v[i]) : t(k); };
-  const anchor = document.querySelector('#qk-list') && document.querySelector('#qk-list').closest("section");
-  if (!anchor || $i("mk-sec")) return;
-  const sec = document.createElement("section"); sec.className = "card"; sec.id = "mk-sec";
-  sec.innerHTML = '<h3 style="margin:0 0 6px" id="mk-t"></h3><div class="mut" id="mk-intro" style="margin:0 0 8px"></div><div class="qk-st" id="mk-st">…</div>'
-    + '<div class="qk-f"><label><span id="mk-l-name"></span><input type="text" id="mk-name" maxlength="40" autocomplete="off"></label>'
-    + '<label><span id="mk-l-size"></span><select id="mk-size"><option value="a4">A4</option><option value="a5">A5</option></select></label>'
-    + '<div class="qk-row"><button type="button" id="mk-go"></button></div><div class="qk-hint bad" id="mk-err"></div></div><div class="qk-list" id="mk-list" style="margin-top:10px"></div>';
-  anchor.parentNode.insertBefore(sec, anchor);
-  const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+  const more = $i("qk-more"), E = UI.el; if (!more || $i("mk-sec")) return;
+  const sec = E("section"); sec.id = "mk-sec"; sec.hidden = true;
+  sec.innerHTML = '<div class="u-bl" id="mk-st"></div><div id="mk-list"></div>'
+    + '<p class="u-sub" id="mk-new-t"></p><div class="u-bl u-pad"><label class="u-f" style="margin:0"><span id="mk-l-name"></span><input type="text" id="mk-name" maxlength="40" autocomplete="off"></label>'
+    + '<div id="mk-size"></div><button type="button" class="u-btn" id="mk-go"></button><div class="qk-hint bad" id="mk-err" role="status"></div></div>'
+    + '<div class="u-bl"><details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">💡</span><span class="u-t" id="mk-how"></span></summary><div class="u-in u-mut" id="mk-intro"></div></details></div>';
+  more.parentNode.appendChild(sec);
+  const open = UI.row({ic: "📍", t: t("Marker cards"), open: "mk-sec", id: "mk-open"}); more.prepend(open);
   const L = () => { try { return LANG || "de"; } catch (e) { return "de"; } };
   const api = async (b) => { try { const r = await fetch("/api/mk", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({lang: L()}, b || {}))});
     return await r.json(); } catch (e) { return {ok: false, error: t("No connection to MoveEye.")}; } };
-  $i("mk-t").textContent = "📍 " + t("Marker cards"); $i("mk-l-name").textContent = t("Name on the card"); $i("mk-l-size").textContent = mt("Size");
-  $i("mk-go").textContent = "📍 " + t("Make the card");
+  $i("mk-new-t").textContent = t("New card"); $i("mk-how").textContent = mt("how"); $i("mk-l-name").textContent = t("Name on the card");
+  $i("mk-go").textContent = t("Make the card"); let SZ = "a4"; const PS = {}, sizes = [["a4", "A4"], ["a5", "A5"]]; UI.seg($i("mk-size"), sizes, SZ, v => { SZ = v; }, mt("Size"));
   $i("mk-intro").textContent = mt("intro");
-  let J = null;
+  let J = null, SIG = "";
   async function load() {
     try { J = await (await fetch("/api/mk?lang=" + encodeURIComponent(L()), {cache: "no-store"})).json(); } catch (e) { J = null; }
-    if (!J || !J.ok) { $i("mk-sec").hidden = true; return; }
-    const s = J.state, b = $i("mk-st"); b.textContent = ""; b.classList.toggle("on", s.on && !s.pause);
+    if (!J || !J.ok) { open.hidden = true; return; }
+    const s = J.state, b = $i("mk-st"); b.textContent = "";
     // 06.12.2026 (owner, menu rebuild): one place per setting - the switch is under Einstellungen › Bedienung & Anzeigen › Markier-Karten; here «→ …»
-    const lab = E("div", "qk-sw"); lab.append(E("span", "", t("Marker cards (experimental)") + ": " + (s.on ? t("on") : t("off")) + " "));
-    const go = E("a", "btn sec", t("→ Settings")); go.href = "/settings?setting=mk_on"; go.style.textDecoration = "none"; lab.appendChild(go); b.appendChild(lab);
     let st = !s.aruco ? "⚠ " + t("OpenCV without ArUco") : !s.on ? t("Off – nothing is read.") : s.ses ? "▶ " + mt("Follows the card") + " «" + s.ses.card + "» · " + s.ses.marks + " " + mt("points")
-      : s.pause ? "⏸ " + t("Pause") + ": " + s.pause_t : s.armed ? "⏸ " + t("Marker card only when the protection is off") : "▶ " + t("Looking for cards");
-    b.appendChild(E("b", "", st));
-    b.appendChild(E("div", "mut", mt("Marker numbers") + " " + s.ids[0] + "–" + s.ids[1] + " · " + mt("only this MoveEye") + (s.api ? " · " + s.api + (s.ms != null ? " (" + Math.round(s.ms) + " ms)" : "") : "")));
-    if (s.ses) { const x = E("button", "sec", "⏹ " + mt("End")); x.type = "button"; x.onclick = async () => { await api({action: "end"}); load(); }; b.appendChild(x); }
+      : s.pause ? "⏸ " + t("Pause") + ": " + s.pause_t : s.armed ? "⏸ " + t("Marker card only when the protection is off") : t("Looking for cards");
+    b.appendChild(UI.row({ic: "📷", t: t("Marker cards (experimental)"), v: s.on ? t("on") : t("off"), href: "/settings?setting=mk_on",
+      sub: st + " · " + mt("Marker numbers") + " " + s.ids[0] + "–" + s.ids[1] + " · " + mt("only this MoveEye") + (s.api ? " · " + s.api + (s.ms != null ? " (" + Math.round(s.ms) + " ms)" : "") : "")}));
+    if (s.ses) b.appendChild(UI.row({ic: "⏹", t: mt("End"), cls: "u-bad", on: async () => { await api({action: "end"}); load(); }}));
+    const sig = L() + JSON.stringify(J.cards); if (sig === SIG) return; SIG = sig;             // (every 6 s: the chosen size stays)
     const box = $i("mk-list"); box.textContent = "";
     J.cards.forEach(c => {
-      const r = E("div", "qk-c"), pv = E("div", "pv"), im = E("img"); im.src = "/karten/markier?svg=1&id=" + c.id + "&lang=" + L(); im.alt = ""; pv.appendChild(im);
-      const m = E("div"); m.append(E("b", "", c.name)); const tg = E("span", "qk-tag", "📍 " + c.mid); m.appendChild(tg);
-      m.appendChild(E("div", "w", c.size.toUpperCase() + " · " + mt("follows up to about") + " " + c.range + " m · " + mt("marks reliably up to about") + " " + c.mark + " m"));
-      m.appendChild(E("div", "mut", mt("made") + " " + c.made + (c.last ? " · " + mt("last used") + " " + c.last : "") + " · " + (c.n || 0) + " " + mt("points")));
-      const bb = E("div", "bb");
-      const a = E("a", "btn sec", "🖨 " + t("Print")); a.href = "/karten/markier?id=" + c.id + "&lang=" + L(); bb.appendChild(a);
-      const p = E("a", "btn sec", "⬇ SVG"); p.href = "/karten/markier?svg=1&id=" + c.id + "&lang=" + L(); bb.appendChild(p);
-      const d = E("button", "sec", "🗑"); d.type = "button"; d.onclick = async () => { if (confirm(mt("Delete this card?"))) { await api({action: "delete", id: c.id}); load(); } };
-      bb.appendChild(d); m.appendChild(bb); r.append(pv, m); box.appendChild(r);
+      const r = E("div"), top = E("div", "u-bl u-pad u-mid"), im = E("img", "qk-pv big"), url = () => "id=" + c.id + "&lang=" + L() + "&size=" + PS[c.id]; PS[c.id] = PS[c.id] || c.size; r.className = "mk-c"; im.alt = ""; im.src = "/karten/markier?svg=1&id=" + c.id + "&lang=" + L();
+      const n = E("div", "u-big", c.name); n.style.marginTop = "10px"; n.appendChild(E("small", "qk-tag", "📍 " + c.mid + " · " + c.size.toUpperCase()));
+      top.append(im, n, E("div", "u-mut", mt("follows up to about") + " " + c.range + " m · " + mt("marks reliably up to about") + " " + c.mark + " m"),
+        E("div", "u-mut", mt("made") + " " + c.made + (c.last ? " · " + mt("last used") + " " + c.last : "") + " · " + (c.n || 0) + " " + mt("points")));
+      const sg = E("div"), a = E("a", "u-btn", t("Print")), p = E("a", "u-btn u-2", mt("Load as a picture") + " (SVG)"), href = () => { a.href = "/karten/markier?" + url(); p.href = "/karten/markier?svg=1&" + url(); };
+      UI.seg(sg, sizes, PS[c.id], v => { PS[c.id] = v; href(); }, mt("Size")); href();
+      const d = E("div", "u-bl"); d.appendChild(UI.row({ic: "🗑", t: t("Delete"), cls: "u-bad", on: async () => { if (confirm(mt("Delete this card?"))) { await api({action: "delete", id: c.id}); load(); } }}));
+      r.append(top, sg, a, p, d); box.appendChild(r);
     });
   }
   $i("mk-go").onclick = async () => {
     $i("mk-err").textContent = "";
-    const j = await api({action: "create", name: $i("mk-name").value, size: $i("mk-size").value});
+    const j = await api({action: "create", name: $i("mk-name").value, size: SZ});
     if (!j.ok) { $i("mk-err").textContent = j.error || "?"; return; }
     $i("mk-name").value = ""; load(); window.open("/karten/markier?id=" + j.card.id + "&lang=" + L(), "_blank");
   };
