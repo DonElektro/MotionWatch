@@ -1,8 +1,16 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 22.12.2026 · Version **3.124.0** · MoveEye **5.22.1** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 23.12.2026 · Version **3.125.0** · MoveEye **5.22.1** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.125.0 (real-sim-3125, 23.12.2026): ferne Laubbäume im Sommer grün, im Winter kahl
+
+- Ursache: `werkzeuge/baum_impostor.gd` setzte keine Jahreszeit und lief im Dezember; 8 Ferne-Bilder hatten 0 % Blätter (Ahorn, Birke, Buche, Eiche, Esche, Hasel, Lärche, Obst). Jetzt immer Monat 7 (jetzt 84 bis 96 % Blätter), Abbruch bei falscher Jahreszeit; `--kahl` (auch in `baum_impostor.py`) bäckt die Winterbilder.
+- Zwei Bildpaare je Art (`IMP_KAHL` in `scripts/baeume.gd`): `texturen/baum_imp_<art>[_n].webp` (Sommer) und `baum_imp_<art>_kahl[_n].webp` (die bisherigen kahlen, gleiche Rahmen `IMP`). Nur das Sommerbild zu nehmen ging nicht: Dessen Rinde hinter den Blättern gab im Winter verklumpte Zweige.
+- `shaders/baum_fern.gdshader` wechselt pro Bildpunkt mit `bare` (Rauschen); `_imp_bilder()` (aus `sync_group`) lädt nur, was `bare` braucht: 0 = Sommer, 1 = kahl, dazwischen beide.
+- Lite: keine Ferne-Bilder für diese Arten, unverändert (Browser ab Werk Lite; wer dort «Normal» wählt, bekommt sie). Test `baeume_gfx_test.gd` (Blattanteil, Winterbilder, was wann geladen ist).
+- Offen: Mitten im Laubfall und beim Austrieb wirken die Blätter fern wie Flecken (Rauschmuster wie bisher); Bildrate in dieser Zeit auf echter Grafikkarte nicht gemessen (doppelt so viele Bild-Zugriffe), «Normal» im Browser nicht angesehen.
 
 ## NEU 3.124.0 (wip-gfx-camping2, 22.12.2026): Grafik «Campingplatz» Paket 1 + 2
 
