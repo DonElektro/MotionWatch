@@ -152,7 +152,7 @@ def kbm_selftest():
     assert "innerHTML" not in KBM_JS and "ß" not in KBM_JS
     tx = {m[0]: m[1].count('", "') for m in re.findall(r"(de|fr|it|rm|en): \[([^\]]*)\]", KBM_JS)}
     assert set(tx) == {"de", "fr", "it", "rm", "en"} and len(set(tx.values())) == 1, tx
-    assert "K.hoeheDa =" not in KBM_JS and "K.setHoeheArt =" not in KBM_JS      # these belong to the part of the height map
+    assert not re.search(r"K\.(hoeheDa|hoeheArt|setHoeheArt|pref|setPref) = ", KBM_JS)      # these belong to the part of the height map
     return "one button for the layers, «Setzen» under the map"
 
 
