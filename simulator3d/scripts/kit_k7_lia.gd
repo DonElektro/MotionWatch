@@ -300,7 +300,11 @@ func _folgen(dt: float) -> void:
 		luecke = 0.7                                        # never standing in the stream or on a stone
 	if r > RUF_WEIT and _aufholen(r):
 		return
-	if r > luecke + 0.7:
+	var fmv: Vector2 = kit.figur.a.ctl_move
+	var im_weg := fmv.length() > 0.2 and hier and p.distance_to(fp) < 2.0 and fmv.normalized().dot((p - fp).normalized()) > 0.5
+	if im_weg:                                              # somebody comes straight at her: she stands aside
+		geht = false
+	elif r > luecke + 0.7:
 		geht = true
 	elif r < luecke:
 		geht = false
@@ -340,10 +344,9 @@ func _folgen(dt: float) -> void:
 				_seite = -_seite
 			off_z = n * SEITE * _seite * breit
 	else:
-		var mv: Vector2 = kit.figur.a.ctl_move
 		var d := p - fp
-		if mv.length() > 0.2 and d.length() < 1.9 and mv.normalized().dot(d.normalized()) > 0.5:
-			var n2 := Vector2(-mv.y, mv.x).normalized()
+		if im_weg:
+			var n2 := Vector2(-fmv.y, fmv.x).normalized()
 			var sd := 1.0 if n2.dot(d) >= 0.0 else -1.0
 			if not frei(fp + d + n2 * sd * 1.3, 0.5):
 				sd = -sd
@@ -353,7 +356,7 @@ func _folgen(dt: float) -> void:
 		off_z = Vector2.ZERO
 	if off_z.length() > 2.6:
 		off_z = off_z.limit_length(2.6)
-	var off_v := 2.4 if _aus_t > 0.0 or enger else 1.3
+	var off_v := 3.4 if _aus_t > 0.0 or enger else 1.3
 	_aus_t = maxf(0.0, _aus_t - dt)
 	var neu := off.move_toward(off_z, off_v * dt)
 	for _i in range(5):

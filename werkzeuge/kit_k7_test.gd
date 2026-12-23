@@ -499,7 +499,7 @@ func _lia_test() -> void:
 		await process_frame
 		_schauen()
 		eng = minf(eng, L.pos().distance_to(tal()))
-	print("     kleinster Abstand beim Zugehen auf Lia ", snappedf(eng, 0.01), " ", L.info())
+	pruef(eng > 0.45, "Geht man auf Lia zu, tritt sie zur Seite (kleinster Abstand %.2f m)" % eng)
 	c({"do": "setzen", "tal": [G.pfad[700].x, G.pfad[700].y]})
 	await _frames(4)
 	pruef(L.pos().distance_to(tal()) < 9.0, "Nach einem Sprung (Checkpoint) ist sie gleich wieder da (%.1f m)" % L.pos().distance_to(tal()))

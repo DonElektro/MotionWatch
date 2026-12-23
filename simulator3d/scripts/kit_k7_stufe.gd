@@ -247,7 +247,7 @@ func tick(dt: float) -> void:
 						L.modus = "wartet"
 						k7.fertig("raeuberleiter")
 		"maggie_hinauf":
-			kit.regie.yaw = rotate_toward(float(kit.regie.yaw), hinauf + PI * 0.72, dt * 1.6)
+			kit.regie.yaw = rotate_toward(float(kit.regie.yaw), hinauf + 0.8, dt * 2.4)
 			match ph:
 				0:
 					var fd := _figur_zu(oben(0.42, 0.0), 1.6, dt)
@@ -301,7 +301,7 @@ func tick(dt: float) -> void:
 						L.modus = "wartet"
 						k7.fertig("maggie_hinauf")
 		"lia_hochziehen":
-			kit.regie.yaw = rotate_toward(float(kit.regie.yaw), hinauf + PI * 0.72, dt * 1.6)
+			kit.regie.yaw = rotate_toward(float(kit.regie.yaw), hinauf + 0.8, dt * 2.4)
 			match ph:
 				0:
 					var fd3 := _figur_zu(oben(0.4, 0.62), 1.6, dt)
