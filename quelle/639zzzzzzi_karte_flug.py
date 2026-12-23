@@ -109,6 +109,131 @@ def _kf_skala(v):
     return [lo, hi]
 
 
+KF_ART = {"city": ("o", 900), "town": ("o", 850), "village": ("o", 800), "suburb": ("o", 500), "quarter": ("o", 450), "neighbourhood": ("o", 350),
+          "hamlet": ("o", 600), "isolated_dwelling": ("o", 250), "peak": ("g", 1500), "volcano": ("g", 1500), "saddle": ("p", 700), "pass": ("p", 900),
+          "lake": ("s", 700), "reservoir": ("s", 600)}      # kind in the place search -> what it is on the screen, how far from the way (m)
+KF_HUETTE = re.compile(r"h(ü|ue)tt|hitt|caban|capann|camona|refuge|rifugio|berghaus|berggasth|bergrestaurant|gasthaus", re.I)
+KF_KACHELN = 400                                           # map tiles that are looked through for huts at most
+
+
+def _kf_mvt(b):
+    """fields of a protobuf message: (number, value) - only what a vector tile has"""
+    i, n = 0, len(b)
+
+    def vi():
+        nonlocal i
+        x = k = 0
+        while True:
+            c = b[i]; i += 1
+            x |= (c & 127) << k; k += 7
+            if c < 128:
+                return x
+    while i < n:
+        t = vi()
+        w = t & 7
+        if w == 0:
+            yield t >> 3, vi()
+        elif w == 2:
+            m = vi(); yield t >> 3, b[i:i + m]; i += m
+        elif w in (1, 5):
+            m = 8 if w == 1 else 4
+            yield t >> 3, b[i:i + m]; i += m
+        else:
+            return
+
+
+def _kf_pois(b, z, x, y):
+    """[(name, kind, lat, lon)] of the layer «pois» of one vector tile"""
+    out = []
+    for f, L_ in _kf_mvt(b):
+        if f != 3:
+            continue
+        F = list(_kf_mvt(L_))
+        if next((v for k, v in F if k == 1), b"") != b"pois":
+            continue
+        K = [v.decode("utf-8", "replace") for k, v in F if k == 3]
+        V = [next((v.decode("utf-8", "replace") for k, v in _kf_mvt(v_) if k == 1), None) for k_, v_ in F if k_ == 4]
+        ext = next((v for k, v in F if k == 5), 4096)
+        for k, v in F:
+            if k != 2:
+                continue
+            g = dict(_kf_mvt(v))
+            tg = [q for q in _kf_vi(g.get(2, b""))]
+            P = {K[tg[i]]: V[tg[i + 1]] for i in range(0, len(tg) - 1, 2) if tg[i] < len(K) and tg[i + 1] < len(V)}
+            G = _kf_vi(g.get(4, b""))
+            if g.get(3) != 1 or len(G) < 3 or not P.get("name"):
+                continue
+            px, py = ((q >> 1) ^ -(q & 1) for q in G[1:3])
+            n = 1 << z
+            out.append((P.get("name"), P.get("kind"), math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (y + py / ext) / n)))), (x + px / ext) / n * 360 - 180))
+    return out
+
+
+def _kf_vi(b):
+    out, x, k = [], 0, 0
+    for c in b:
+        x |= (c & 127) << k; k += 7
+        if c < 128:
+            out.append(x); x = k = 0
+    return out
+
+
+def _kf_huetten(P):
+    """huts and mountain inns near the way, out of the map tiles (zoom 15; fewer details further out are not in there)"""
+    import gzip
+    try:
+        pm = kq_pm("tiles")
+        z = 15
+        if pm.maxz < z:
+            return []
+        n, T = 1 << z, {}
+        for la, lo in P:
+            x, y = (lo + 180) / 360 * n, (1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n
+            for dx in (-0.4, 0.4):
+                for dy in (-0.4, 0.4):
+                    T[(int(x + dx), int(y + dy))] = 1
+        out = []
+        for x, y in list(T)[:KF_KACHELN]:
+            b = pm.tile(z, x, y)
+            if b:
+                out += [(nm, "h", la, lo) for nm, k, la, lo in _kf_pois(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b, z, x, y)
+                        if k in ("alpine_hut", "wilderness_hut") or (k in ("restaurant", "hotel", "shelter", "guest_house", "hostel") and KF_HUETTE.search(nm))]
+        return out
+    except Exception as e:                                 # without huts the flight is still a flight
+        log_quiet("maps.tour_huts", e)
+        return []
+
+
+def kf_orte(P):
+    """names along the way: [[name, kind o | g | p | s | h, lat, lon, height | None, weight], …] (places, peaks, passes, lakes, huts), at most 80"""
+    if not kq_on() or len(P) < 2:
+        return []
+    W = np.array(P[::max(1, len(P) // 400)] + [P[-1]], dtype=float)
+    kx, ky = 111195.0 * math.cos(math.radians(float(W[:, 0].mean()))), 111195.0
+    a, b = W.min(0) - (1500 / ky, 1500 / kx), W.max(0) + (1500 / ky, 1500 / kx)
+    db = kq_db()
+    with KQ_RT["lock"]:
+        rows = db.execute("SELECT name, kind, lat, lon, ele, rank FROM ort WHERE lat BETWEEN ? AND ? AND lon BETWEEN ? AND ? AND kind IN (%s)"
+                          % ",".join("?" * len(KF_ART)), (float(a[0]), float(b[0]), float(a[1]), float(b[1]), *KF_ART)).fetchall()
+    out, da = [], set()
+
+    def weit(la, lo):
+        return float(np.sqrt(((W[:, 0] - la) * ky) ** 2 + ((W[:, 1] - lo) * kx) ** 2).min())
+    for nm, _k, la, lo in _kf_huetten([tuple(p) for p in W]):
+        d = weit(la, lo)
+        if d < 450 and nm not in da:
+            da.add(nm); out.append([nm, "h", round(la, 5), round(lo, 5), None, 800 - d / 3])
+    for nm, k, la, lo, ele, rank in rows:
+        art, m = KF_ART[k]
+        d = weit(la, lo)
+        if art == "g" and not ele:
+            m = 500                                        # a hill without a height: only close by
+        if d < m and nm not in da:
+            da.add(nm); out.append([nm, art, la, lo, ele, rank - d / 5])
+    out.sort(key=lambda o: -o[5])
+    return [o[:5] + [round(o[5])] for o in out[:80]]
+
+
 def kf_tour(t):
     """the way of a tour for the flight: {"m": metres, "p": [[lat, lon], …] in equal steps, "v": [km/h, …] | None, "sk": [lo, hi] | None}"""
     zt = t.get("zt")
@@ -123,7 +248,7 @@ def kf_tour(t):
         D.append(D[-1] + kt_dist(P[i - 1], P[i]))
     m = D[-1]
     if len(P) < 2 or m < 50:
-        return {"m": round(m), "p": [], "v": None, "sk": None}
+        return {"m": round(m), "p": [], "v": None, "sk": None, "o": []}
     n = int(max(60, min(KF_N, m / 8.0)))
     out, k, LA, LO = [], 0, [p[0] for p in P], [p[1] for p in P]
     for i in range(n + 1):
@@ -143,7 +268,7 @@ def kf_tour(t):
         v = [sorted(v[max(0, i - 2):i + 3])[len(v[max(0, i - 2):i + 3]) // 2] for i in range(len(v))]      # a last single jump out
         sk = _kf_skala(v)
         v = [round(min(x, KF_VMAX * 3.6), 1) for x in v]
-    return {"m": round(m), "p": out, "v": v, "sk": sk}
+    return {"m": round(m), "p": out, "v": v, "sk": sk, "o": kf_orte(out)}
 '''
 zd_exec(FLUG_PY, "639zzzzzzi_karte_flug.py")
 
@@ -169,6 +294,13 @@ FLUG_CSS = """
 #kf-h canvas{position:absolute;inset:0;width:100%;height:100%}
 #kf-w{left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;text-align:center;min-width:210px}
 #kf-w progress{display:block;width:100%;margin-top:10px}
+#kf-o{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform}
+#kf-o.an{opacity:1}
+#kf-o span{position:absolute;bottom:26px;left:0;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(28,28,30,.86);border-radius:9px;padding:5px 10px;font-size:15px;white-space:nowrap}
+#kf-o svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#kf-o i{position:absolute;left:-1px;bottom:0;width:2px;height:26px;background:#fff;box-shadow:0 0 0 1px rgba(28,28,30,.5)}
+#kf-o.tief span{bottom:auto;top:26px}#kf-o.tief i{bottom:auto;top:0}
+@media (prefers-reduced-motion:reduce){#kf-o,#kf button{transition:none}}
 #kf[data-ohne] #kf-k{display:none}#kf[data-ohne] #kf-p,#kf[data-ohne] #kf-s{bottom:calc(100px + var(--b))}
 #kf.laden .f{display:none!important}#kf:not(.laden) #kf-w{display:none}
 #kq-map.kf-an .maplibregl-control-container,#kq-map.kf-an .maplibregl-marker,#kq-map.kf-an .maplibregl-popup,#kq-map.kf-an>:not(#kq-c):not(#kf):not(.kq-attr){display:none!important}
@@ -181,12 +313,13 @@ FLUG_JS = r"""
 (function () {
   if (window.KF) return;
   const TX = /*KFTX*/{}, L = () => { try { return LANG || "de"; } catch (e) { return "de"; } }, T = k => (TX[L()] || {})[k] || k;
-  const C = ["#2f7de1", "#19b5c4", "#3fbf4f", "#ffc21a", "#e0281e"], ROT = "#e0281e", EX = 1.3, TEMPO = [0.5, 1, 2, 4], RAD = Math.PI / 180, MU = 40075016.686;
+  const C = ["#2f7de1", "#19b5c4", "#3fbf4f", "#ffc21a", "#e0281e"], ROT = "#e0281e", TEMPO = [0.5, 1, 2, 4], RAD = Math.PI / 180, MU = 40075016.686;
+  let EX = 1.3;
   const KF = window.KF = {an: false, st: null}, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const zahl = (v, n) => { const s = v.toFixed(n); return L() === "en" ? s : s.replace(".", ","); }, klemm = (v, a, b) => Math.max(a, Math.min(b, v));
-  const ICON = {x: "M6 6l12 12M18 6L6 18", voll: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", aus: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5", pause: "M9 6v12M15 6v12", los: "M8 5l11 7-11 7z", neu: "M4 12a8 8 0 1 0 3-6.2M4 4v5h5"};
-  const bild = (b, n, t) => { b.textContent = ""; const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
-    p.setAttribute("d", ICON[n]); s.appendChild(p); b.appendChild(s); b.title = t; b.setAttribute("aria-label", t); b.dataset.n = n; };
+  const ICON = {x: "M6 6l12 12M18 6L6 18", voll: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", aus: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5", pause: "M9 6v12M15 6v12", los: "M8 5l11 7-11 7z", neu: "M4 12a8 8 0 1 0 3-6.2M4 4v5h5", o: "M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z", g: "M3 19l6-11 4 6 2-3 6 8z", p: "M3 7c4 0 5 9 9 9s5-9 9-9", s: "M3 10q3-3 6 0t6 0 6 0M3 16q3-3 6 0t6 0 6 0", h: "M4 11l8-6 8 6M6 10v9h12v-9M10 19v-5h4v5"};
+  const svg = n => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICON[n]); s.appendChild(p); return s; };
+  const bild = (b, n, t) => { b.textContent = ""; b.appendChild(svg(n)); b.title = t; b.setAttribute("aria-label", t); b.dataset.n = n; };
   // ---- small arithmetic: a bell curve over an array (ends are held), the value between two steps ----
   const glocke = (A, sig) => { if (sig < 0.3) return A.slice(); const r = Math.ceil(sig * 2.6), G = []; let s = 0; for (let i = -r; i <= r; i++) { const g = Math.exp(-i * i / 2 / sig / sig); G.push(g); s += g; }
     const n = A.length, o = new Array(n); for (let i = 0; i < n; i++) { let v = 0; for (let k = -r; k <= r; k++) v += G[k + r] * A[klemm(i + k, 0, n - 1)]; o[i] = v / s; } return o; };
@@ -216,6 +349,22 @@ FLUG_JS = r"""
       B.cla.push(lat(ty[i] - Math.cos(W[i]) * c)); B.clo.push(lon(tx[i] - Math.sin(W[i]) * c)); B.cal.push(tz[i] + Math.sin(Es[i] * RAD) * R); }
     return B; };
   KF.kamera = (m, B, u) => { const x = klemm(u, 0, 1) * B.n, f = k => cr(B[k], x), o = m.calculateCameraOptionsFromTo([f("clo"), f("cla")], f("cal"), [f("lon"), f("lat")], f("alt")); o.pitch = Math.min(o.pitch, 79); return o; };
+  // ---- names along the way: which one is shown when ----
+  // O = [[name, kind, lat, lon, height, weight], …], sek = seconds of the flight, form = width / height of the picture, dau = seconds one name stays
+  // -> [{u0, u1, o}] one after the other: only when it is in the picture, not behind a mountain, the weightier ones first
+  KF.plan = (O, B, sek, H, form, dau) => { const ky = MU / 360, kx = ky * Math.cos(B.lat[0] * RAD), tv = Math.tan(18.43 * RAD), n = B.n, st = sek / n, out = [], frei = new Array(n + 1).fill(true);
+    const sicht = (o, i) => { const e = B.E[i] * RAD, w = B.W[i], dx = (o[3] - B.clo[i]) * kx, dy = (o[2] - B.cla[i]) * ky, dz = o[6] - B.cal[i], h = dx * Math.sin(w) + dy * Math.cos(w), q = dx * Math.cos(w) - dy * Math.sin(w), t = h * Math.cos(e) - dz * Math.sin(e);
+      if (t < B.R * 0.45 || t > B.R * 3.2) return false; const X = q / t / tv / form, Y = (h * Math.sin(e) + dz * Math.cos(e)) / t / tv; if (Math.abs(X) > 0.86 || Y < -0.36 || Y > 0.66) return false;
+      for (let k = 1; k < 12; k++) { const f = k / 12, g = H(B.cla[i] + (o[2] - B.cla[i]) * f, B.clo[i] + (o[3] - B.clo[i]) * f); if (g != null && g * EX > B.cal[i] + dz * f + 4) return false; } return true; };
+    O.slice().sort((a, b) => b[5] - a[5]).forEach(o0 => { const h0 = H(o0[2], o0[3]), h = h0 == null ? o0[4] : h0; if (h == null) return; const o = o0.concat([]); o[6] = h * EX + 8; const da = []; for (let i = 0; i <= n; i++) da.push(frei[i] && sicht(o, i));
+      let best = -1, lang = 0; for (const d of [dau, dau * 0.75, dau * 0.55]) { let lz = 0; lang = Math.max(1, Math.round(d / st)); for (let i = n; i >= 0; i--) { lz = da[i] ? lz + 1 : 0; if (lz >= lang) { best = i; break; } } if (best >= 0) break; }   // the last stretch in the picture = the closest
+      if (best < 0) return; const e = best + lang; out.push({u0: best / n, u1: Math.min(n, e) / n, o}); const luft = Math.ceil(0.7 / st); for (let i = Math.max(0, best - luft); i <= Math.min(n, e + luft); i++) frei[i] = false; });
+    return out.sort((a, b) => a.u0 - b.u0); };
+  function plane(S) { const c = S.map.getCanvas(); S.plan = S.O && S.O.length ? KF.plan(S.O, S.B, S.sek, S.H, c.clientWidth / Math.max(1, c.clientHeight), 3.4 * Math.max(1, TEMPO[S.ti])) : []; ort(S); }
+  function ort(S) { const p = (S.plan || []).find(q => S.u >= q.u0 && S.u < q.u1), e = S.ort; if (p && p !== S.jetzt) { const o = p.o, h = o[4] || ("gph".includes(o[1]) ? Math.round(o[6] / EX) : 0), sp = el("span"); sp.append(svg(o[1]), o[0] + (h && o[1] !== "o" && o[1] !== "s" ? " " + h + " m" : "")); e.replaceChildren(sp, el("i")); e.dataset.art = o[1]; }
+    if (p) { const q = S.map.project([p.o[3], p.o[2]]), W = S.map.getCanvas().clientWidth; e.style.transform = "translate(" + q.x.toFixed(1) + "px," + q.y.toFixed(1) + "px)"; if (p !== S.jetzt) { const b = e.firstChild.offsetWidth / 2 + 8; e.firstChild.style.left = "0"; S.halb = b; } const x = klemm(q.x, S.halb, Math.max(S.halb, W - S.halb)) - q.x; e.firstChild.style.left = x.toFixed(1) + "px";
+      const n = S.P.length - 1, k = Math.min(n, Math.round(S.u * n)), d = S.map.project([S.P[k][1], S.P[k][0]]); e.classList.toggle("tief", Math.abs(d.x - q.x - x) < S.halb + 8 && d.y < q.y && d.y > q.y - 76); }   // never over the dot: then the name hangs below its place
+    S.jetzt = p || null; e.classList.toggle("an", !!p); }
   KF.zu = u => { const S = KF.st; if (!S || !S.B) return; if (S.laeuft) lauf(S, false); S.u = klemm(u, 0, 1); stelle(S); };
   KF.klasse = (v, sk) => klemm(Math.floor((v - sk[0]) / (sk[1] - sk[0]) * 5), 0, 4);
   // ---- line and dot: an own layer of the map, so a moving dot does not repaint the terrain ----
@@ -272,7 +421,7 @@ precision highp float; uniform float u_px; uniform vec3 u_c; in vec2 p; out vec4
   function zeigen(S) { S.box.classList.remove("leer"); clearTimeout(S.tm); if (S.laeuft) S.tm = setTimeout(() => { if (S.laeuft) S.box.classList.add("leer"); }, 3000); }
   function lauf(S, v) { S.laeuft = v; S.t = 0; bild(S.box.querySelector("#kf-p"), v ? "pause" : (S.u >= 1 ? "neu" : "los"), T(v ? "Pause" : "Play")); zeigen(S); wach(S, v); if (v && !S.raf) S.raf = requestAnimationFrame(t => schritt(S, t)); }
   function wach(S, v) { try { if (v && !S.wl && navigator.wakeLock) navigator.wakeLock.request("screen").then(w => { if (KF.st !== S || !S.laeuft) { w.release(); return; } S.wl = w; w.addEventListener("release", () => { S.wl = null; }); }).catch(() => {}); if (!v && S.wl) { S.wl.release(); S.wl = null; } } catch (e) {} }
-  function stelle(S) { S.map.jumpTo(KF.kamera(S.map, S.B, S.u)); if (S.map.triggerRepaint) S.map.triggerRepaint(); werte(S); punkt(S); }
+  function stelle(S) { S.map.jumpTo(KF.kamera(S.map, S.B, S.u)); if (S.map.triggerRepaint) S.map.triggerRepaint(); werte(S); punkt(S); ort(S); }
   function schritt(S, t) { S.raf = 0; if (KF.st !== S || !S.laeuft) return; const d = S.t ? t - S.t : 16; S.t = t;
     // a slow device: draw with fewer pixels instead of jerking (the average of 40 frames)
     S.ms = S.ms ? S.ms * 0.96 + d * 0.04 : d; S.nb = (S.nb || 0) + 1; if (S.nb > 60 && S.ms > 36 && S.pr > 1) { S.pr = Math.max(1, S.pr - 0.5); S.nb = 0; S.ms = 0; try { S.map.setPixelRatio(S.pr); } catch (e) {} }
@@ -280,15 +429,18 @@ precision highp float; uniform float u_px; uniform vec3 u_c; in vec2 p; out vec4
   // ---- start ----
   KF.knopf = (t, row) => { const b = el("button", "", "▶ " + T("Play the tour")); b.type = "button"; b.id = "kf-los"; b.onclick = () => KF.start(t); row.prepend(b); };
   const BEDIEN = ["dragPan", "scrollZoom", "boxZoom", "dragRotate", "keyboard", "doubleClickZoom", "touchZoomRotate", "touchPitch"];
+  // the terrain of the map that is there: Switzerland (639zzzzzz) or the Bergtal (639zzzzzt)
+  const berg = () => !!(window.BK && BK.mode === "berg" && BK.on), hoehen = () => !!(window.KQ && KQ.hoeheFeld && (berg() ? KQ.hoeheDa() : window.K3 && !K3.host && K3.src && K3.src()));
+  const boden = (m, v) => { if (!berg()) return K3.gelaende(v); m.setTerrain(v ? {source: "dem", exaggeration: 1.2} : null); return !!m.getTerrain(); };
   KF.start = t => { const map = window.KQMAP, host = document.getElementById("kq-map"); if (KF.an || !map || !host) return Promise.resolve(false); KF.an = true;
     const S = KF.st = {map, host, u: 0, ti: 1, laeuft: false}, box = S.box = el("div", "laden"); box.id = "kf";
     const kn = (id, i, t_, fn) => { const b = el("button"); b.type = "button"; b.id = id; if (ICON[i]) bild(b, i, t_); else { b.textContent = i; b.title = t_; b.setAttribute("aria-label", t_); } b.onclick = e => { e.stopPropagation(); fn(b); if (KF.st === S && !box.classList.contains("laden")) zeigen(S); }; box.appendChild(b); return b; };
     const w = el("div", "k", T("Loading the route …")), pr = el("progress"); w.id = "kf-w"; pr.max = 1; pr.value = 0; w.appendChild(pr); box.appendChild(w); S.w = w; S.prog = pr;
     const FT = k => window.kqFullT ? kqFullT(k) : k; kn("kf-x", "x", T("Close"), () => KF.ende());
     const fb = kn("kf-f", "voll", FT("Full screen"), () => { const b = document.getElementById("kq-full"); if (b) b.click(); });
-    const inf = el("div", "k f"); inf.id = "kf-i"; inf.append(el("b"), el("div"), el("div")); box.appendChild(inf);
+    S.ort = el("div", "f"); S.ort.id = "kf-o"; box.appendChild(S.ort); const inf = el("div", "k f"); inf.id = "kf-i"; inf.append(el("b"), el("div"), el("div")); box.appendChild(inf);
     kn("kf-p", "los", T("Play"), () => { if (S.u >= 1) S.u = 0; lauf(S, !S.laeuft); }).classList.add("f");
-    kn("kf-s", "1×", T("Flight speed"), b => { S.ti = (S.ti + 1) % 4; b.textContent = TEMPO[S.ti] === 0.5 ? "½×" : TEMPO[S.ti] + "×"; }).classList.add("f");
+    kn("kf-s", "1×", T("Flight speed"), b => { S.ti = (S.ti + 1) % 4; b.textContent = TEMPO[S.ti] === 0.5 ? "½×" : TEMPO[S.ti] + "×"; plane(S); }).classList.add("f");
     const sk = el("div", "k f"); sk.id = "kf-k"; box.appendChild(sk); const pf = el("div", "k f"); pf.id = "kf-h"; pf.setAttribute("role", "slider"); pf.tabIndex = 0; pf.setAttribute("aria-label", T("Height profile: tap to jump")); S.cv = el("canvas"); pf.appendChild(S.cv); box.appendChild(pf);
     const spul = e => { const r = pf.getBoundingClientRect(); S.u = klemm((e.clientX - r.left - 10) / (r.width - 20), 0, 1); if (S.u < 1 && !S.laeuft) bild(box.querySelector("#kf-p"), "los", T("Play")); stelle(S); };
     pf.onpointerdown = e => { e.stopPropagation(); S.zieh = S.laeuft; S.laeuft = false; try { pf.setPointerCapture(e.pointerId); } catch (x) {} pf.onpointermove = spul; spul(e); };
@@ -296,25 +448,25 @@ precision highp float; uniform float u_px; uniform vec3 u_c; in vec2 p; out vec4
     pf.onclick = e => e.stopPropagation(); box.onclick = () => { if (!box.classList.contains("laden")) zeigen(S); };
     S.key = e => { if (e.key === "Escape" && !document.fullscreenElement && !host.classList.contains("kq-fsp")) KF.ende(); else if (e.key === " " && !/^(BUTTON|INPUT)$/.test((e.target || {}).tagName)) { e.preventDefault(); if (S.B) { if (S.u >= 1) S.u = 0; lauf(S, !S.laeuft); } }
       else if (S.B && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); S.u = klemm(S.u + (e.key === "ArrowRight" ? 0.02 : -0.02), 0, 1); stelle(S); } };
-    document.addEventListener("keydown", S.key); S.gross = () => { const v = host.classList.contains("kq-fs"); bild(fb, v ? "aus" : "voll", FT(v ? "Exit full screen" : "Full screen")); if (S.B) { profil(S); if (!S.laeuft) stelle(S); } }; map.on("resize", S.gross); S.gross();
+    document.addEventListener("keydown", S.key); S.gross = () => { const v = host.classList.contains("kq-fs"); bild(fb, v ? "aus" : "voll", FT(v ? "Exit full screen" : "Full screen")); if (S.B) { profil(S); if (S.H) plane(S); if (!S.laeuft) stelle(S); } }; map.on("resize", S.gross); S.gross();
     // what comes back afterwards
-    S.alt = {c: map.getCenter(), z: map.getZoom(), b: map.getBearing(), p: map.getPitch(), mp: map.getMaxPitch(), pr: map.getPixelRatio(), d3: !!(window.K3 && K3.d3), fs: host.classList.contains("kq-fs"), bed: BEDIEN.filter(k => map[k] && map[k].isEnabled()), li: ["kt-c", "kt-l"].filter(k => map.getLayer(k)), kl: map.getCenterClampedToGround()};
+    S.alt = {c: map.getCenter(), z: map.getZoom(), b: map.getBearing(), p: map.getPitch(), mp: map.getMaxPitch(), pr: map.getPixelRatio(), d3: !!map.getTerrain(), fs: host.classList.contains("kq-fs"), bed: BEDIEN.filter(k => map[k] && map[k].isEnabled()), li: map.getStyle().layers.filter(l => /^(kt-[cl]$|wc-)/.test(l.id) && map.getLayoutProperty(l.id, "visibility") !== "none").map(l => l.id), kl: map.getCenterClampedToGround()};
     map.stop(); S.alt.bed.forEach(k => map[k].disable()); S.alt.li.forEach(k => map.setLayoutProperty(k, "visibility", "none")); host.classList.add("kf-an"); host.appendChild(box); if (window.KT) { S.alt.busy = KT.busy; KT.busy = true; }
     const da = () => KF.st === S, warte = ms => new Promise(r => setTimeout(r, ms)), nein = x => { if (!da()) return false; S.w.textContent = "⚠ " + x; return false; };
     host.scrollIntoView({block: "center"});
     return fetch("/api/touren?id=" + t.id + "&flug=1&lang=" + L(), {cache: "no-store"}).then(r => r.json()).then(async j => { const F = j.flug; if (!da()) return false; if (!j.ok || !F || !F.p.length) return nein(j.error || T("No 3D heights for this area."));
-      S.P = F.p; S.m = F.m; S.v = F.v; S.sk = F.sk; S.sek = KF.dauer(S.m); if (!S.v) { box.dataset.ohne = "1"; inf.firstChild.remove(); inf.prepend(el("b")); inf.firstChild.hidden = true; inf.children[1].style.cssText = "font-size:20px;font-weight:500"; }
+      S.P = F.p; S.m = F.m; S.v = F.v; S.sk = F.sk; S.O = F.o || []; S.sek = KF.dauer(S.m); if (!S.v) { box.dataset.ohne = "1"; inf.firstChild.remove(); inf.prepend(el("b")); inf.firstChild.hidden = true; inf.children[1].style.cssText = "font-size:20px;font-weight:500"; }
       else { sk.append(el("span", "", T("slow") + " " + S.sk[0]), ...C.map(c => { const i = el("i"); i.style.background = c; return i; }), el("span", "", S.sk[1] + " km/h " + T("fast"))); }
-      if (!(window.KQ && KQ.hoeheFeld && KQ.hoeheDa && KQ.hoeheDa()) || !(window.K3 && K3.src && K3.src())) return nein(T("No 3D heights for this area."));
+      EX = berg() ? 1.2 : 1.3; if (!hoehen()) return nein(T("No 3D heights for this area."));
       // the heights: the way and a wide band around it (there the camera flies)
       const R = klemm(S.m / S.sek * 9, 950, 5200), Q = [], ky = 360 / MU; S.P.forEach((p, i) => { if (i % 6 && i < S.P.length - 1) return; const kx = ky / Math.cos(p[0] * RAD); for (let a = -1; a <= 1; a += 0.5) for (let b = -1; b <= 1; b += 0.5) Q.push([p[0] + a * R * ky, p[1] + b * R * kx]); });
       const H = await KQ.hoeheFeld(Q, 40); if (!da()) return false; const ohne = S.P.filter(p => H(p[0], p[1]) == null || !KQ.hoeheDrin(p[0], p[1])).length; if (ohne > S.P.length * 0.05) return nein(T("No 3D heights for this area."));
       S.H = H; S.B = KF.bahn(S.P, S.m, S.sek, H); pr.value = 0.15;
       // the terrain, then the first view; the tiles of the whole way come through the browser before the start (at most 500)
       map.setMaxPitch(80); map.setCenterClampedToGround(false); S.pr = Math.min(2, S.alt.pr); if (S.pr !== S.alt.pr) map.setPixelRatio(S.pr);
-      if (!S.alt.d3) for (let i = 0; i < 40 && !K3.gelaende(true); i++) { await warte(150); if (!da()) return false; }
-      map.addLayer(ebene(S)); stelle(S); await vorladen(S, da); if (!da()) return false; for (let i = 0; i < 40 && !(map.areTilesLoaded() && map.isStyleLoaded()); i++) { await warte(150); if (!da()) return false; }
-      box.classList.remove("laden"); profil(S); stelle(S); lauf(S, !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)); return true; })
+      if (!S.alt.d3) for (let i = 0; i < 40 && !boden(map, true); i++) { await warte(150); if (!da()) return false; }
+      S.lin = ebene(S); map.addLayer(S.lin); S.neu = () => { if (KF.st === S && !map.getLayer("kf-linie") && map.isStyleLoaded()) { map.addLayer(ebene(S)); boden(map, true); } }; map.on("styledata", S.neu); stelle(S); await vorladen(S, da); if (!da()) return false; for (let i = 0; i < 40 && !(map.areTilesLoaded() && map.isStyleLoaded()); i++) { await warte(150); if (!da()) return false; }
+      box.classList.remove("laden"); profil(S); plane(S); stelle(S); lauf(S, !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)); return true; })
       .catch(e => { if (window.console) console.warn("Flug", e); return nein(T("No connection to MoveEye.")); }); };
   // the map tiles of the flight, once through the browser: later MapLibre finds them in its cache
   KF.vorrat = S => { const st = S.map.getStyle(), O = new Set(), n = 24, z0 = KF.kamera(S.map, S.B, 0).zoom; Object.keys(st.sources).forEach(k => { const q = st.sources[k]; if (!q.tiles || !/^(vector|raster|raster-dem)$/.test(q.type) || /weit|rand/.test(k)) return;
@@ -322,12 +474,39 @@ precision highp float; uniform float u_px; uniform vec3 u_c; in vec2 p; out vec4
           for (let f = -0.5; f <= 2; f += 0.5) for (let g = -1; g <= 1; g++) { const dx = (Math.sin(a) * f + Math.cos(a) * g * 0.8) * S.B.R / (MU * Math.cos(la * RAD)) * N, dy = -(Math.cos(a) * f - Math.sin(a) * g * 0.8) * S.B.R / (MU * Math.cos(la * RAD)) * N; O.add(q.tiles[0].replace("{z}", z).replace("{x}", Math.floor(x + dx)).replace("{y}", Math.floor(y + dy))); } } }); }); return [...O].slice(0, 500); };
   async function vorladen(S, da) { const U = KF.vorrat(S); let i = 0, f = 0; const eins = async () => { while (i < U.length && da()) { const u = U[i++]; if (/^https?:/.test(u)) { try { await (await fetch(u)).arrayBuffer(); } catch (e) {} } S.prog.value = 0.15 + 0.85 * ++f / U.length; } }; await Promise.all([1, 2, 3, 4, 5, 6].map(eins)); }
   // ---- the end: everything as before ----
-  KF.ende = () => { const S = KF.st; if (!S) return; const m = S.map, A = S.alt; KF.st = null; KF.an = false; S.laeuft = false; cancelAnimationFrame(S.raf); clearTimeout(S.tm); wach(S, false); document.removeEventListener("keydown", S.key); m.off("resize", S.gross);
+  KF.ende = () => { const S = KF.st; if (!S) return; const m = S.map, A = S.alt; KF.st = null; KF.an = false; S.laeuft = false; cancelAnimationFrame(S.raf); clearTimeout(S.tm); wach(S, false); document.removeEventListener("keydown", S.key); m.off("resize", S.gross); if (S.neu) m.off("styledata", S.neu);
     if (m.getLayer("kf-linie")) m.removeLayer("kf-linie"); S.box.remove(); S.host.classList.remove("kf-an"); if (S.host.classList.contains("kq-fs") !== A.fs) { const b = document.getElementById("kq-full"); if (b) b.click(); }
-    if (S.pr && S.pr !== A.pr) m.setPixelRatio(A.pr); m.setCenterClampedToGround(A.kl); if (!A.d3 && window.K3 && K3.gelaende) K3.gelaende(false); m.jumpTo({center: A.c, zoom: A.z, bearing: A.b, pitch: A.p}); m.setMaxPitch(A.mp);
+    if (S.pr && S.pr !== A.pr) m.setPixelRatio(A.pr); m.setCenterClampedToGround(A.kl); if (!A.d3) boden(m, false); m.jumpTo({center: A.c, zoom: A.z, bearing: A.b, pitch: A.p}); m.setMaxPitch(A.mp);
     A.bed.forEach(k => m[k].enable()); A.li.forEach(k => { if (m.getLayer(k)) m.setLayoutProperty(k, "visibility", "visible"); }); if (window.KT) KT.busy = A.busy; };
 })();
 """
+
+
+_HELP_FLUG = {
+    "de": ("▶ Tour abspielen", "(Mehr → 🗺 Karte → Touren, eine Tour antippen): Die Kamera fliegt auf der 3D-Karte schräg von hinten der Tour nach, je nach Länge 1 bis 3 Minuten. Die Farben der Linie zeigen das Tempo, blau = langsam, rot = schnell; oben rechts stehen Tempo, Höhe und Kilometer, unten das Höhenprofil: antippen oder ziehen zum Spulen. Die Knöpfe verschwinden nach 3 Sekunden, Antippen holt sie zurück: Pause, Tempo des Flugs (½× bis 4×), Vollbild, × schliesst. Orte, Gipfel, Seen und Hütten erscheinen beim Vorbeifliegen; Schutzgebiete sind so lange ausgeblendet. Das Tempo gibt es nur, wenn die GPX- oder KML-Datei Uhrzeiten enthält; früher importierte Touren dafür neu importieren, sonst ist die Linie rot. Pausen werden übersprungen. Braucht 3D-Höhendaten der Gegend."),
+    "en": ("▶ Play the tour", "(More → 🗺 Map → Tours, tap a tour): the camera follows the tour on the 3D map from behind and above, 1 to 3 minutes depending on its length. The colours of the line show the speed, blue = slow, red = fast; speed, height and kilometres are at the top right, the height profile at the bottom: tap or drag to jump. The buttons disappear after 3 seconds, a tap brings them back: pause, flight speed (½× to 4×), full screen, × closes. Places, peaks, lakes and huts appear while flying past; protected areas are hidden during the flight. The speed is only there if the GPX or KML file has times; import older tours again for it, otherwise the line is red. Rests are skipped. Needs 3D heights of the area."),
+    "fr": ("▶ Lire la randonnée", "(Plus → 🗺 Carte → Randonnées, toucher une randonnée) : la caméra suit le parcours sur la carte 3D, de derrière et d’en haut, 1 à 3 minutes selon la longueur. Les couleurs de la ligne montrent la vitesse, bleu = lent, rouge = rapide ; en haut à droite vitesse, altitude et kilomètres, en bas le profil d’altitude : toucher ou glisser pour avancer. Les boutons disparaissent après 3 secondes, un toucher les ramène : pause, vitesse du vol (½× à 4×), plein écran, × ferme. Lieux, sommets, lacs et cabanes apparaissent au passage ; les zones protégées sont masquées pendant le vol. La vitesse n’existe que si le fichier GPX ou KML contient des heures ; réimporter les anciennes randonnées, sinon la ligne est rouge. Les pauses sont sautées. Nécessite les altitudes 3D de la région."),
+    "it": ("▶ Riproduci l’escursione", "(Altro → 🗺 Mappa → Escursioni, toccare un’escursione): la telecamera segue il percorso sulla mappa 3D, da dietro e dall’alto, da 1 a 3 minuti secondo la lunghezza. I colori della linea mostrano la velocità, blu = lento, rosso = veloce; in alto a destra velocità, quota e chilometri, in basso il profilo altimetrico: toccare o trascinare per spostarsi. I pulsanti spariscono dopo 3 secondi, un tocco li riporta: pausa, velocità del volo (da ½× a 4×), schermo intero, × chiude. Località, cime, laghi e capanne appaiono al passaggio; le zone protette sono nascoste durante il volo. La velocità c’è solo se il file GPX o KML contiene gli orari; reimportare le escursioni più vecchie, altrimenti la linea è rossa. Le pause vengono saltate. Servono le quote 3D della zona."),
+    "rm": ("▶ Far ir la tura", "(Dapli → 🗺 Charta → Turas, tutgar ina tura): la camera suonda la tura sin la charta 3D, da davos e da surengiu, 1 fin 3 minutas tenor la lunghezza. Las colurs da la lingia mussan la sveltezza, blau = plaun, cotschen = spert; sura a dretga sveltezza, autezza e kilometers, giudim il profil d’autezza: tutgar u trair per siglir. Ils buttuns svaneschan suenter 3 secundas, tutgar als porta enavos: pausa, sveltezza dal sgol (½× fin 4×), maletg entir, × serra. Lieus, pizs, lais e chamonas cumparan en il passar; las zonas protegidas èn zuppadas durant il sgol. La sveltezza datti mo, sche la datoteca GPX u KML cuntegna uras; importar danovamain las turas pli veglias, uschiglio è la lingia cotschna. Las pausas vegnan sigliadas. Basegna las autezzas 3D da la regiun."),
+}
+
+
+def _help_flug(doc, lang):
+    h_, x_ = _HELP_FLUG[lang]
+    anchor = _HELP_KT[lang][0]
+    if h_ in doc or anchor not in doc:
+        return doc
+    from html import escape as _e
+    i = doc.find("</li>", doc.find(anchor))
+    return doc if i < 0 else doc[:i + 5] + f"<li><b>{h_}</b> {_e(x_, quote=False)}</li>" + doc[i + 5:]
+
+
+_hp_en_kf = HELP_PAGE.find('<div lang="en">')
+if _hp_en_kf > 0:
+    HELP_PAGE = _help_flug(HELP_PAGE[:_hp_en_kf], "de") + _help_flug(HELP_PAGE[_hp_en_kf:], "en")
+for _L in ("fr", "it", "rm"):
+    if HELP_X.get(_L):
+        HELP_X[_L] = _help_flug(HELP_X[_L], _L)
 
 
 def _pf_639zzzzzzi(html, active, page):                          # PAGE_FILTERS: only the big map /karte
@@ -360,7 +539,14 @@ def flug_selftest():
     assert f["sk"][0] <= 3 and f["sk"][1] >= 7 and len(f["v"]) == len(f["p"])
     ohne = kf_tour(kt_clean({"pts": [[46.5, 8.0], [46.51, 8.0], [46.52, 8.01]]}, "0" * 12))
     assert ohne["v"] is None and ohne["sk"] is None and len(ohne["p"]) > 60
-    return "way, times, rest, scale, texts"
+    assert f["o"] == [] or kq_on()
+    fl = lambda n, w, d: bytes([n << 3 | w]) + (bytes([len(d)]) + d if w == 2 else bytes([d]))
+    ft = fl(2, 2, bytes([0, 0, 1, 1])) + fl(3, 0, 1) + fl(4, 2, bytes([9, 64, 64]))
+    ly = fl(1, 2, b"pois") + fl(2, 2, ft) + fl(3, 2, b"name") + fl(3, 2, b"kind") + fl(4, 2, fl(1, 2, b"H")) + fl(4, 2, fl(1, 2, b"alpine_hut")) + fl(5, 0, 64)
+    po = _kf_pois(fl(3, 2, ly), 1, 1, 0)
+    assert len(po) == 1 and po[0][:2] == ("H", "alpine_hut") and abs(po[0][3] - 90) < 1e-6 and 60 < po[0][2] < 70, po
+    assert _HELP_FLUG["de"][0] in HELP_PAGE and _HELP_FLUG["en"][0] in HELP_PAGE and all(_HELP_FLUG[L_][0] in HELP_X[L_] for L_ in ("fr", "it", "rm") if HELP_X.get(L_))
+    return "way, times, rest, scale, huts, texts, manual"
 
 
 SELFTEST_EXTRA.append(("Map: play a tour (639zzzzzzi)", flug_selftest))

@@ -101,7 +101,7 @@ HOEHE_JS = r"""
   // ---- the heights: the relief tiles (terrarium) are read in the browser, the same addresses as the map uses ----
   const KA = new Map();
   const quelle = () => { if (berg()) return {z: ((s_) => s_ ? [s_.minzoom, s_.maxzoom] : [11, 15])(window.KQMAP && KQMAP.getSource("dem")), u: location.pathname.replace(/\/karte\/?$/, "") + "/karte/berg/" + BK.key + "/dem/", e: ".png"};
-    const L = K.layers.relief; return {z: L.z, u: "/karte/t/" + L.key + "/relief/", e: "." + (L.ext || "webp") + "?f=1"}; };
+    const L = K.layers.relief; if (!L || !L.key) { const s = window.K3 && K3.src && K3.src(); return s ? {z: [s.minzoom, s.maxzoom], u: s.tiles[0].split("{z}")[0], e: ".png"} : {z: [0, 0], u: "", e: ""}; } return {z: L.z, u: "/karte/t/" + L.key + "/relief/", e: "." + (L.ext || "webp") + "?f=1"}; };
   const kachel = (Q, z, x, y) => { const u = Q.u + z + "/" + x + "/" + y + Q.e; if (KA.has(u)) return KA.get(u);
     const p = fetch(u).then(r => { if (r.status !== 200) throw 0; return r.blob(); }).then(b => createImageBitmap(b, {premultiplyAlpha: "none", colorSpaceConversion: "none"})).then(b => {
       const c = document.createElement("canvas"); c.width = b.width; c.height = b.height; const g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(b, 0, 0);
