@@ -251,7 +251,7 @@ FAV_JS = r"""<script>
   function keep() { try { localStorage.setItem("mw-fav", JSON.stringify(FAV)); } catch (e) {} }
   async function save() { keep(); const r = await postj("/api/fav", {items: FAV}); if (r && r.ok && r.items) { FAV = r.items; keep(); } paintAll(); }
   function toggle(it) { if (has(it.k)) FAV = FAV.filter(x => x.k !== it.k); else { FAV.push({k: it.k, l: it.l || "", i: it.i || ""}); toast_("★ " + tr("Added to the favourites")); } save(); }
-  window.mwFav = {toggle, has, list: () => FAV.slice()};
+  window.mwFav = {toggle, has, list: () => FAV.slice(), catalog, find};   // catalog / find: also the buttons beside the full-screen picture (639zzzzzzzzzzzzzzs)
   // ---- what can be a favourite: the quick switches of Live, protection, the rows (Mehr-Stil), the pages, the games ------------
   const J = () => (typeof MAINJ !== "undefined" && MAINJ) || {};
   function catalog() {
