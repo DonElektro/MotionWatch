@@ -501,8 +501,8 @@ def _padpi_close(why=""):
     if PADPI.get("stick_on"):
         try:
             stick_camera(0.0, 0.0, 30.0, "controller")
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("head.pad_stop", _qe)
     PADPI.update(fd=None, path="", name="", sys="", stick_on=False, down={}, axes={}, bat=None, charging=False, rest=b"")
     for h in PADPI_CLOSE_HOOKS:
         try:

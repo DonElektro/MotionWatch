@@ -19,7 +19,7 @@
 #      bleibt für die kleine Überraschung) und «Über MoveEye» unten in Mehr. Geschichte, Entwickler «Elektro»,
 #      Zeitleiste, Zahlen (zur Laufzeit gezählt), aufklappbar «Für Technik-Interessierte». Texte: 622.
 # ----------------------------------------------------------------------------
-INFO_PARTS = 451                       # number of parts in quelle/ (written by werkzeuge/bauen.py --neue-version)
+INFO_PARTS = 453                       # number of parts in quelle/ (written by werkzeuge/bauen.py --neue-version)
 INFO_START = "2026-10-16"              # the first lines (a small webcam program for the Pi 5)
 FBX = {"shot": None, "shot_t": 0.0, "lines": 0}
 
@@ -127,14 +127,18 @@ def about_info(lang=None):
 
 # ---- the screenshot that goes with a message --------------------------------------------------------------------------
 def _fbx_jpg(img, maxw=1024):
-    """small JPEG (faces pixelated, like everything that is shared): at most FB_SHOT_MAX"""
+    """small JPEG (faces pixelated, like everything that is shared): at most FB_SHOT_MAX. None when the faces could not be
+    pixelated (5.23.0): the message then goes without a picture, fbx_shot_note() tells it"""
+    FBX["blur_bad"] = False
     if img is None:
         return None
     img = img.copy()
     try:
         faces_blur_image(img)                            # (in place)
-    except Exception:
-        pass
+    except Exception as _qe:
+        FBX["blur_bad"] = True
+        log_event("sys", f"Feedback: sent without the picture - the faces could not be made unrecognisable ({type(_qe).__name__})")
+        return None
     h, w = img.shape[:2]
     if w > maxw:
         img = cv2.resize(img, (maxw, max(1, int(h * maxw / w))), interpolation=cv2.INTER_AREA)
@@ -145,6 +149,11 @@ def _fbx_jpg(img, maxw=1024):
         if ok and q == 45:
             img = cv2.resize(img, (img.shape[1] // 2, img.shape[0] // 2), interpolation=cv2.INTER_AREA)
     return None
+
+
+def fbx_shot_note(lang=None):
+    """the hint after sending, when the picture was left out because of the faces ("" = nothing to say)"""
+    return tr("The picture was NOT sent: the faces could not be made unrecognisable.", lang) if FBX.get("blur_bad") and not FBX.get("shot") else ""
 
 
 def feedback_shot(src="live", root=None):
@@ -294,6 +303,7 @@ FBX_JS = r"""
       const r = await POST("/api/feedback", {kind: kind, stars: stars, text: tx.value, contact: ct.value, diag: di.checked, shot: si.checked, page: PAGE, lang: L(), pkg: kind === "order" ? pkg : ""});
       send.disabled = false; if (!r || !r.ok) { st.textContent = "⚠ " + ((r && r.error) || "error"); return; }
       ov.remove(); const m = "✓ " + T("Thank you! The message is on its way.");
+      if (r.note) { alert(m + "\n\n⚠ " + r.note); return; }          // sent without the picture
       if (typeof toast === "function") toast(m); else { const d = E("div", "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:330;background:var(--panel,#111822);color:var(--txt,#e8eef5);border:1px solid var(--grn,#3ecf8e);border-radius:12px;padding:10px 16px", m); document.body.appendChild(d); setTimeout(() => d.remove(), 3500); } };
     const wq = E("div", MUT + ";font-size:12px;margin-top:8px;display:none");
     bt.append(cancel, send); c.append(tx, ct, cn, sl, pv, dl, info, wq, st, bt); pvShow(); paintOrd(); if (ord) ct.focus(); else tx.focus();
@@ -499,7 +509,9 @@ def _fbx_tk_feedback(self, kind="idea", pkg=""):
         ok, err = feedback_send(kv.get(), txt.get("1.0", "end"), ct.get().strip(), diag.get(), stars["n"], page, img, "window",
                                 pv_.get() if kv.get() == "order" else "")
         if ok:
-            messagebox.showinfo("MoveEye", tr("Thank you! The message is on its way."), parent=w); w.destroy()
+            miss = shot.get() and img is None and FBX.get("blur_bad")
+            messagebox.showinfo("MoveEye", tr("Thank you! The message is on its way.")
+                                + ("\n\n⚠ " + tr("The picture was NOT sent: the faces could not be made unrecognisable.") if miss else ""), parent=w); w.destroy()
         else:
             messagebox.showerror("MoveEye", tr_err(err), parent=w)
     ttk.Button(bf, text=tr("Send"), command=send).pack(side="right")

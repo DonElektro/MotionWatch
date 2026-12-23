@@ -114,8 +114,8 @@ def slp_block():
     try:
         if not hp_quiet() or STATE.get("tracking") or STATE.get("persons") or STATE.get("recording"):
             return "an alarm is going on"
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("sched.sleep_alarm_check", _qe)
     if is_armed() and not CFG.get("sleep_armed_ok"):
         return "the protection is armed"
     if UPD_PROG.get("phase") or RESTART.get("pending") or POWER.get("pending"):
@@ -171,8 +171,8 @@ def slp_save_plan(d):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(d, f)
         os.replace(tmp, os.path.join(DATA_DIR, SLP_FILE))
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("sched.sleep_save", _qe)
 
 
 def slp_sleep(wake, why, who="auto", check=True):
@@ -198,8 +198,8 @@ def slp_sleep(wake, why, who="auto", check=True):
         try:
             w.notifier.info(trf("MoveEye sleeps until {time} ({why}) – nothing is watched until then.", time=w_, why=tr(why)),
                             title="{name}: " + tr("Sleep"))
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("push.sleep", _qe)
     SLP["last"] = ts
     power_action("poweroff", delay=15.0, source="sleep")
     return True, ""
@@ -230,8 +230,8 @@ def slp_wake_check():
             try:
                 w.notifier.info(trf("The wake-up did not come as planned ({plan}, started {start}). The X1206 may cut the power at shutdown – see the guide (EEPROM).",
                                     plan=pl, start=st), title="{name}: " + tr("Sleep"))
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("push.sleep_wake", _qe)
         return "late"
     if boot < wake - 300:
         log_event("sys", f"Started before the planned wake-up ({pl}, started {st}) - by the button or the power")

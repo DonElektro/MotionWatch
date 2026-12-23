@@ -321,8 +321,8 @@ def funnel_on(hours=None, source="web"):
         if w is not None:
             w.notifier.info(trf("The online game is public on the internet for {h} h (only the game, through Tailscale Funnel)", h=f"{h:g}"),
                             title="{name}: " + tr("Online game public"))
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("push.funnel_on", _qe)
     threading.Thread(target=_funnel_watch, args=(gen,), daemon=True, name="funnel-watch").start()
     return True, None
 
@@ -464,8 +464,8 @@ def ginv_revoke(iid):
     n = _ginv_revoke_base(iid)
     try:
         funnel_check()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("net.funnel_off", _qe)
     return n
 
 

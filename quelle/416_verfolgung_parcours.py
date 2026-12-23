@@ -75,8 +75,8 @@ def _track_lead(self, target_box, pw, ph, gain=1.0):
         sh = parc_lead_shift(time.time(), bear, hf, pw, lead)
         if sh:
             target_box = (int(x + sh), int(y), int(w), int(h)) + tuple(target_box[4:])
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("head.track_lead", _qe)
     return _track_410(self, target_box, pw, ph, gain)
 
 

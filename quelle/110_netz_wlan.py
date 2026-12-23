@@ -67,8 +67,8 @@ class NetMonitor:
         if n % 8 == 0 or WIFI.get("refresh") or WIFI.get("hs_busy"):
             try:
                 hotspot_refresh()
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("net.hotspot_state", _qe)
         if STATE["hotspot"].get("on") and not DUAL["on"]:   # the Pi is the access point itself: no signal to measure
             STATE["wifi"] = {"iface": WIFI["iface"], "ssid": STATE["hotspot"]["ssid"], "dbm": None, "pct": 0, "rate": "", "connected": False,
                              "ip": STATE["hotspot"]["ip"], "ap": True}

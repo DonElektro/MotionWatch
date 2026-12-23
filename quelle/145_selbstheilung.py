@@ -55,8 +55,8 @@ def _sh_save(d):
         with open(tmp, "w") as f:
             json.dump(d, f)
         os.replace(tmp, _sh_file())
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("selfheal.save", _qe)
 
 
 def selfheal_allowed(now=None):
@@ -90,8 +90,8 @@ def _sh_push(text):
         return
     try:
         w.notifier.info(text, title="{name}: " + tr("Self-healing"))
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("push.selfheal", _qe)
 
 
 def _sh_hold(part, why, reason):

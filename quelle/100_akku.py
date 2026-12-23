@@ -75,7 +75,7 @@ def ups_i2c_scan(bus):
                 os.read(fd, 1)
                 out.append(f"0x{a:02X}")
             except OSError:
-                pass
+                pass                                     # quiet: nothing at this address
     finally:
         os.close(fd)
     return out
@@ -372,7 +372,7 @@ class BatteryMonitor:
             try:
                 x12_pins_fix("found on I2C 0x36")                     # 4.78.3 (639zzzzu): charge LED / button «Protection» off GPIO 6 / 16
             except NameError:
-                pass
+                pass                                     # quiet: part 639zzzzu missing
         self._ups_miss = 0
         v, pct, pld, chg = r["v"], r["pct"], r["pld"], r["chg"]
         on_batt = pld == 0
@@ -546,14 +546,14 @@ class SysMonitor:
             with open("/sys/class/thermal/thermal_zone0/temp") as f:
                 return int(f.read().strip()) / 1000.0
         except Exception:
-            pass
+            pass                                         # quiet: no such sensor: the next way
         if self.ps and hasattr(self.ps, "sensors_temperatures"):
             try:
                 for entries in self.ps.sensors_temperatures().values():
                     if entries:
                         return float(entries[0].current)
             except Exception:
-                pass
+                pass                                     # quiet: no such sensor
         return None
 
     # ---- power supply (Pi: under-voltage) + free space on the memory card ----
@@ -578,7 +578,7 @@ class SysMonitor:
                     with open(os.path.join(d, "in0_lcrit_alarm")) as f:
                         out.update(known=True, uv_now=f.read().strip() == "1")
                 except OSError:
-                    pass
+                    pass                                 # quiet: no such sensor
         return out
 
     def _supply_disk(self):

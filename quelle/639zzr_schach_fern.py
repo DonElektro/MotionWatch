@@ -310,8 +310,8 @@ def _sf_speichern():
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(d, f)
         os.replace(tmp, _sf_datei())
-    except (OSError, TypeError, ValueError):
-        pass
+    except (OSError, TypeError, ValueError) as _qe:
+        log_quiet("games.chess_save", _qe)
 
 
 def _sf_laden():
@@ -329,8 +329,8 @@ def _sf_laden():
             G["posts"] = {"w": [], "b": []}; G["zs"] = {}
             if _sf_neu_rechnen(G):
                 SF["spiele"][k] = G
-    except (OSError, ValueError, TypeError, AttributeError):
-        pass
+    except (OSError, ValueError, TypeError, AttributeError) as _qe:
+        log_quiet("games.chess_load", _qe, gone_ok=True)
 
 
 def _sf_neu_rechnen(G):

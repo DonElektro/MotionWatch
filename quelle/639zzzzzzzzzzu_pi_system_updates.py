@@ -188,8 +188,8 @@ def su_mem_set(**kw):
         with open(_su_file() + ".tmp", "w", encoding="utf-8") as f:
             json.dump(d, f)
         os.replace(_su_file() + ".tmp", _su_file())
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("update.pi_system_state", _qe)
     return d
 
 

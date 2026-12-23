@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-23 02:34",
+ "generated": "2026-12-23 03:24",
  "versions": [
+  {
+   "version": "5.23.0",
+   "file": "webcam_bewegung_5_23_0.py",
+   "url": "",
+   "sha256": "b39cb7db71e1b32aba0adf9984dd6883942ddd91949778def08818443843da42",
+   "date": "2026-12-23 03:23",
+   "notes": "❓ «Warum kein Alarm?» (Schutz › Bei Alarm): zeigt, ob jetzt eine Nachricht käme und was sie verhindert, und bei den letzten Anlässen, ob gesendet wurde oder warum nicht · 📜 Protokoll in deiner Sprache (Deutsch, Französisch, Italienisch, Rätoromanisch, Englisch); gespeichert bleibt das Original · 🔧 Zuverlässiger: Fehler, die bisher still blieben, stehen im Protokoll; die Webseite bleibt nicht mehr hängen; wartende Nachrichten werden nie doppelt gesendet; Löschen meldet ehrlich, was nicht ging, und eine volle Karte überspringt klemmende Dateien · 🙈 Bilder und Videos werden nur noch mit unkenntli",
+   "size": 3984945,
+   "sig": "583ce789934511bda74e870dccbf130b791e035c282ea1200cdf3ec1bf7de2d2bb0c9b5bff4d21df09efd8a3facabab2d8522cc4a5f55e141a46955817df6104",
+   "data": {
+    "file": "moveeye_daten_5_23_0.zip",
+    "url": "",
+    "sha256": "699c78ff85a5a5393495ec07da8a0c66f7da4006b617b4e60d6aa527e1a81d70",
+    "size": 28903316,
+    "sig": "c4bb11e1c1b5021b084ead02cd88671c67f1c9fc8c759180ab8a8f76f0717fdd7ed2c49969f1d5e4a55715ac45b6208838411b4f932b67e4563c141d05c78c02"
+   }
+  },
   {
    "version": "5.22.1",
    "file": "webcam_bewegung_5_22_1.py",

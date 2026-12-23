@@ -936,14 +936,15 @@ function setSelecting(on) {
 async function remove(names) {
   const msg = names.length === 1 ? t("Delete this recording?") : names.length + " " + t("recordings?");
   if (!confirm(msg)) return false;
-  await post("/api/rec/delete", {names});
+  const r = await post("/api/rec/delete", {names, lang: LANG});
+  if (!r.ok) alert("⚠ " + (r.error || "error"));
   return true;
 }
 function zip(names) { $("#zipnames").value = JSON.stringify(names); $("#zipform").submit(); }
 // share a picture / video (with the small logo, if switched on): the phone's share menu, otherwise download
 async function recShare(it) {
   const b = $("#m-share"), note = $("#m-note"); const video = /\.mp4$/i.test(it.name);
-  const url = "/rec/share/" + encodeURIComponent(it.name) + "?cap=" + encodeURIComponent(it.time);
+  const url = "/rec/share/" + encodeURIComponent(it.name) + "?cap=" + encodeURIComponent(it.time) + "&lang=" + LANG;
   b.disabled = true; if (video) note.textContent = t("Preparing the video for sharing …");
   try {
     const r = await fetch(url); if (!r.ok) throw new Error(await r.text());

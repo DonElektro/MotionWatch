@@ -59,8 +59,8 @@ def _nacht_person(self, count, snapshot_path=None, frame=None):
     if count and NACHT.get("live"):                                     # first the alarm as always, then in try the night test
         try:                                                            # (_nacht_alarm comes with NACHT_PY in the data zip)
             _nacht_alarm("person", frame)
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("alarm.night_test_person", _qe)
     return r
 
 
@@ -69,8 +69,8 @@ def _nacht_prealarm(self, frame, event="prealarm"):
     if NACHT.get("live"):
         try:
             _nacht_alarm(event if event in ("warm", "noise") else "prealarm", frame)
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("alarm.night_test_prealarm", _qe)
     return r
 
 
@@ -304,8 +304,8 @@ def _nacht_save():
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump({"runs": runs}, f, ensure_ascii=False)
         os.replace(tmp, _nacht_path())
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("alarm.night_test_save", _qe)
     try:                                                # pictures of older runs away
         keep = {str(r.get("id")) for r in runs}
         base = _nacht_pic_dir()

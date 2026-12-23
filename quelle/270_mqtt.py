@@ -223,8 +223,8 @@ class MqttBridge:
                 if was:                                  # 2.95.33: the owner learns when MQTT switched the camera off
                     try:
                         WATCH_REF["w"].notifier.info(tr("Disarmed via MQTT / Home Assistant"))
-                    except Exception:
-                        pass
+                    except Exception as _qe:
+                        log_quiet("push.mqtt_disarmed", _qe)
         elif cmd in ("light_white", "light_ir") and val.lower() in LIGHT_MODES:
             light_set(cmd[6:], val.lower())
         elif cmd == "snapshot" and MQTT["client"] is not None:

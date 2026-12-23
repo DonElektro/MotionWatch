@@ -224,8 +224,8 @@ def wake_tick():
                 w_ = WATCH_REF.get("w")
                 if w_ is not None:
                     w_.notifier.alert("{name}: " + tr("Wake-up alarm"), tr("The alarm rang without a reaction and stopped by itself."), None)
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("push.wake", _qe)
 
 
 def wake_state(lang=None):

@@ -31,7 +31,7 @@ def fa_ring_note(frame, boxes):
         while q and now - q[0][0] > 5.0:
             q.popleft()
     except Exception:
-        pass
+        pass                                             # quiet: runs under LOCK (410), log_quiet would hang there
 
 
 def fa_ring_find(box):

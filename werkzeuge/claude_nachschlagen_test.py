@@ -59,7 +59,12 @@ news = doc[doc.find("## Neuerungen"):doc.find("## Hardware und Pins")]
 vs = re.findall(r"(?m)^### (\d+\.\d+\.\d+)$", news)
 ok(vs and vs[0] == V and len(vs) == len(set(vs)) and vs == sorted(vs, key=lambda v: tuple(map(int, v.split("."))), reverse=True),
    "Neuerungen: neueste zuerst, diese Version oben (%s …)" % ", ".join(vs[:3]))
-ok("Wissen nachschlagen" in news[:3000] or "knowledge" in news[:3000].lower(), "Neuerung 5.18.0 nennt das neue Werkzeug")
+# der neueste Eintrag kommt wirklich aus der Änderungsliste (bis 5.22.1: 5.18.0 in den ersten 3000 Zeichen - rutscht mit jeder Version weiter)
+with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(K.__file__))), "quelle", "000_kopf_aenderungen.py"), encoding="utf-8") as f:
+    m = re.search(r"(?ms)^  \* %s:(.*?)(?=^  \* )" % re.escape(V), f.read())
+soll = re.sub(r"\s+", " ", m.group(1)).strip()[:120] if m else ""
+ok(len(soll) > 20 and soll in news[news.find("### " + V):][:400], "Neuerungen: Text dieser Version wie in der Änderungsliste")
+ok("Wissen nachschlagen" in doc, "das Wissen nennt das Werkzeug selbst")
 ok(re.search(r"(?m)^- GPIO 12: ", doc) and re.search(r"(?m)^- GPIO 26: ", doc), "Pins (gpio_belegt)")
 ok("### CAM_NONE: Kein Kamerabild" in doc, "Fehlerkatalog")
 ok("(`eco_on`)" in doc and "Einstellungen › Akku & Strom" in doc, "Einstellung mit Schlüssel und Menüweg")

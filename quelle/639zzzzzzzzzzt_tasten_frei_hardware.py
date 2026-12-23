@@ -287,8 +287,8 @@ def xbtn_gpio_ok():
     bad = {g for g, _n in gpio_konflikte()}
     try:
         bad |= set(ups_x12_pins())
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("battery.pins", _qe)
     out = {}
     for i, g in xbtn_gpio_used().items():
         if g in bad:

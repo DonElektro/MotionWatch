@@ -250,8 +250,8 @@ def pano_send(path, js):
         if morning_add("🧭 " + txt, jpg):                 # 2.98.1: with the night report (one push in the morning)
             return
         w.notifier.info(txt, title="{name}: " + tr("Missing things"), jpg=jpg, fname="panorama.jpg")
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("push.pano_report", _qe)
 
 
 def pano_tick():

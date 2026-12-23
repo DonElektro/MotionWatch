@@ -69,8 +69,8 @@ def hspref_block():
             return "found - waiting for the backup upload"
         if HP.get("busy"):
             return "found - waiting for the homepage upload"
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("net.hotspot_prefer", _qe)
     return ""
 
 

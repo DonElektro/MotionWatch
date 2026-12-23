@@ -846,8 +846,8 @@ def pa_mem():
         if isinstance(d, dict):
             d.setdefault("tasks", {})
             return d
-    except (OSError, ValueError):
-        pass
+    except (OSError, ValueError) as _qe:
+        log_quiet("settings.pi_claude_load", _qe, gone_ok=True)
     return {"tasks": {}}
 
 
@@ -855,8 +855,8 @@ def pa_mem_put(d):
     try:
         os.makedirs(DATA_DIR, exist_ok=True)
         _pc_write(_pa_file(), json.dumps(d, ensure_ascii=False), 0o600)
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("settings.pi_claude_save", _qe)
 
 
 def pa_task_set(name, **kw):
