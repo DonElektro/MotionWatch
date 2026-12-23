@@ -229,12 +229,6 @@ func _eigenes() -> void:
 			_setzen(mi, "material_override", Streu.wood_mat(m, false))
 
 
-	var tor: Dictionary = par.dinge.get("tor", {})                # the gate: old boards instead of plain brown
-	if not tor.is_empty():
-		for mi in (tor["node"] as Node3D).get_children():
-			if mi is MeshInstance3D and (mi as MeshInstance3D).layers & 1 and mi != tor.get("riegel"):
-				_setzen(mi, "mesh", StilFels.faerben((mi as MeshInstance3D).mesh, Color(1.0, 0.0, 0.7)))
-				_setzen(mi, "material_override", Streu.wood_mat(m, false))
 
 
 func _stamm(r: float, laenge: float) -> ArrayMesh:

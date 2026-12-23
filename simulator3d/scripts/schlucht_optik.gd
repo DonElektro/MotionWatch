@@ -117,9 +117,14 @@ func aufbauen() -> void:
 	_zell.domain_warp_frequency = 0.12
 	_weg_l.clear()
 	var wege: Dictionary = par.daten.get_script_constant_map().get("WEGE", {})
+	var schon := {}
 	for L in [par.daten.WEG] + wege.values():
 		for i in range(L.size() - 1):
-			_weg_l.append([Vector2(L[i][0], L[i][1]), Vector2(L[i + 1][0], L[i + 1][1])])
+			var a := Vector2(L[i][0], L[i][1])
+			var b := Vector2(L[i + 1][0], L[i + 1][1])
+			if not schon.has([a, b]):                              # (the scenes share most of their way)
+				schon[[a, b]] = true
+				_weg_l.append([a, b, minf(a.x, b.x) - 4.0, maxf(a.x, b.x) + 4.0, minf(a.y, b.y) - 4.0, maxf(a.y, b.y) + 4.0])
 	var w := werte()
 	boden_mt = ShaderMaterial.new()
 	boden_mt.shader = load("res://shaders/stil_schlucht.gdshader")
@@ -134,10 +139,14 @@ func aufbauen() -> void:
 	_netz(float(w["versatz"]))
 	var t1 := Time.get_ticks_msec()
 	_felsteile()
+	var t2 := Time.get_ticks_msec()
 	_streu(w["stein"])
 	_wasser()
 	_eigenes()
+	var t3 := Time.get_ticks_msec()
 	_pflanzen(w)
+	info_d["teile_ms"] = t2 - t1
+	info_d["streu_ms"] = t3 - t2
 	_bib.finish()
 	for c in get_children():                                  # MoveEye's thermal picture stays exactly as before: no twins of ours
 		if c is VisualInstance3D and (c as VisualInstance3D).layers == 2:
@@ -238,8 +247,11 @@ func _breite(s: float) -> float:
 
 
 func _weg_d(p: Vector2) -> float:
-	var d := 1.0e9
+	"""distance to the way (exact up to 4 m, more than that = 4)"""
+	var d := 16.0
 	for e in _weg_l:
+		if p.x < e[2] or p.x > e[3] or p.y < e[4] or p.y > e[5]:
+			continue
 		d = minf(d, p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, e[0], e[1])))
 	return sqrt(d)
 
@@ -288,6 +300,8 @@ func _netz(tief: float) -> void:
 	for i in range(ns):
 		for j in range(nq):
 			H[i * nq + j] = sch.boden_sq(minf(s0 + i * step, s1), qs[j])
+	_gh = H
+	_gq = qs
 	var v := PackedVector3Array()
 	var no := PackedVector3Array()
 	var c := PackedColorArray()
@@ -358,6 +372,20 @@ func _netz(tief: float) -> void:
 	add_child(mi)
 	_setzen(sch.mesh_mi, "visible", false)
 	info_d["ecken"] = v.size()
+
+
+var _gh := PackedFloat32Array()           # the heights of _netz (0,5 m along s), for thousands of plants: much faster than boden_sq
+var _gq := PackedFloat32Array()
+
+
+func _h(s: float, q: float) -> float:
+	var nq := _gq.size()
+	var a := clampf((s - float(sch.s0)) / 0.5, 0.0, _gh.size() / nq - 1.001)
+	var i := int(a)
+	var j := clampi(_gq.bsearch(q, false) - 1, 0, nq - 2)
+	var g := clampf((q - _gq[j]) / (_gq[j + 1] - _gq[j]), 0.0, 1.0)
+	var o := i * nq + j
+	return lerpf(lerpf(_gh[o], _gh[o + 1], g), lerpf(_gh[o + nq], _gh[o + nq + 1], g), a - i)
 
 
 func _weide(_s: float, _q: float, rel: float) -> float:
@@ -691,9 +719,7 @@ func _pflanzen(w: Dictionary) -> void:
 	var ist_grat: bool = not sch.grat.is_empty()
 	var dichte := float(w["gras"]) * (1.0 if str(m.quality) == "medium" else 1.4)
 	var fl_s: float = sch.s1 - sch.s0
-	var decks := []
-	for dk in par._decks:
-		decks.append(dk)
+	var decks: Array = par._decks
 	for _i in range(int(fl_s * sch.qmax * 2.0 * dichte)):
 		var s := rng.randf_range(sch.s0, sch.s1)
 		var q := rng.randf_range(-sch.qmax, sch.qmax)
@@ -701,19 +727,19 @@ func _pflanzen(w: Dictionary) -> void:
 		var r2 := rng.randf()
 		var rot := rng.randf() * TAU
 		var gr := rng.randf_range(0.75, 1.3)
-		if nass_bei(s, q) > 0.55 + 0.3 * r1 or kahl(s, q):
+		if kahl(s, q):
 			continue
-		var h: float = sch.boden_sq(s, q)
+		var h := _h(s, q)
 		var rel: float = h - float(sch._tab(sch._boden_tab, s)) if not ist_grat else 0.0
 		var d := rasen_bei(s, q, rel)
 		if d < 0.22 + 0.6 * r1:
 			continue
 		var wd := _weg_d(Vector2(s, q))
-		if wd < 0.5 + 0.6 * r1:
+		if wd < 0.5 + 0.6 * r1 or nass_bei(s, q) > 0.55 + 0.3 * r1:
 			continue
 		var e := 0.35
-		var hs: float = float(sch.boden_sq(s + e, q)) - float(sch.boden_sq(s - e, q))
-		var hq: float = float(sch.boden_sq(s, q + e)) - float(sch.boden_sq(s, q - e))
+		var hs: float = _h(s + e, q) - _h(s - e, q)
+		var hq: float = _h(s, q + e) - _h(s, q - e)
 		var a: Vector2 = -(sch.d * hs + sch.qd * hq)
 		var no := Vector3(a.x, 2.0 * e, a.y).normalized()
 		if no.y < 0.74 + 0.1 * r2:
@@ -721,7 +747,7 @@ func _pflanzen(w: Dictionary) -> void:
 		var t: Vector2 = sch.tal(s, q)
 		var auf := false
 		for dk in decks:
-			if par._in(dk, t, 0.15) and h < float(dk[3]) + 0.3:
+			if absf(t.x - dk[0].x) + absf(t.y - dk[0].y) < 14.0 and par._in(dk, t, 0.15) and h < float(dk[3]) + 0.3:
 				auf = true
 				break
 		if auf:
