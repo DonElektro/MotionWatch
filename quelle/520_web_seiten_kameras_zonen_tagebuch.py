@@ -781,6 +781,7 @@ main{padding:16px;max-width:1400px;margin:0 auto;display:grid;grid-template-colu
     </div>
     <div class="mut" id="cnt"></div>
     <div id="lines"></div>
+    <div style="text-align:center;margin:14px 0 0"><button type="button" class="sec" id="older" style="min-height:44px" hidden></button></div>
   </section>
   <aside class="card" style="margin:0">
     <h3 style="margin:0 0 6px" data-i18n="Archive">Archive</h3>
@@ -791,13 +792,13 @@ main{padding:16px;max-width:1400px;margin:0 auto;display:grid;grid-template-colu
 <script>
 /*COMMON*/
 Object.assign(I18N.de, {"← Back to the live picture": "← Zurück zum Live-Bild", "Event log": "Ereignisprotokoll", "Archive": "Archiv", "Today (running)": "Heute (laufend)", "All kinds": "Alle Arten",
-  "Search …": "Suchen …", "⬇ Download": "⬇ Herunterladen", "Important only": "Nur Wichtiges", "entries": "Einträge", "no entries": "keine Einträge",
+  "Search …": "Suchen …", "⬇ Download": "⬇ Herunterladen", "Important only": "Nur Wichtiges", "entries": "Einträge", "no entries": "keine Einträge", "Show older": "Ältere anzeigen",
   "Tap an entry: original (English), as in the file": "Eintrag antippen: Original (Englisch), wie in der Datei",
   "Each day is saved as its own file and kept for": "Jeder Tag wird als eigene Datei gespeichert und aufbewahrt:", "days": "Tage",
   "person": "Person", "sys": "System", "web": "Web", "rec": "Aufnahme", "status": "Status", "servo": "Kamera", "patrol": "Patrouille",
   "sched": "Zeitplan", "auto": "Auto", "ai": "KI", "wind": "Wind", "rain": "Regen", "relay": "Relais", "car": "Fahrzeug"});
 const KINDS = ["person", "status", "sys", "web", "rec", "servo", "patrol", "sched", "auto", "ai", "relay", "rain", "wind", "car"];
-let file = "", timer = null;
+let file = "", timer = null, ALL = false;                        // ALL: the older lines are open too («Show older», until another day is chosen)
 const offen = new Set();                                         // entries whose original is open (the list is drawn again every 10 s)
 const fmtS = b => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(0) + " KB" : (b / 1048576).toFixed(1) + " MB";
 async function load() {
@@ -815,12 +816,17 @@ async function load() {
     }
     L.appendChild(d);
   });
+  // the newest lines first, about one screen of them; a search or a filter shows every line it finds
+  const N = [...L.children], top = L.getBoundingClientRect().top; let n = N.length;
+  if (!ALL && !$("#q").value.trim() && !$("#kind").value) n = Math.max(8, N.filter(d => d.getBoundingClientRect().bottom - top <= innerHeight * 0.8).length);
+  N.forEach((d, i) => { d.hidden = i >= n; });
+  $("#older").hidden = n >= N.length; $("#older").textContent = t("Show older") + " (" + (N.length - n) + ")";
   $("#cnt").textContent = (j.lines.length ? j.lines.length + " " + t("entries") : t("no entries"))
     + (j.lines.some(x => x.tr) ? " · " + t("Tap an entry: original (English), as in the file") : "");
   $("#ttl").textContent = t("Event log") + " · " + (file ? file.slice(12, 22) : t("Today (running)"));
   const A = $("#arch"); A.textContent = "";
   const add = (name, label, size) => { const a = el("a"); a.href = "#"; a.append(el("span", (file === name || (!file && !name)) ? "on" : "", label), el("span", "mut", fmtS(size)));
-    a.onclick = e => { e.preventDefault(); file = name; load(); scrollTo(0, 0); }; A.appendChild(a); };
+    a.onclick = e => { e.preventDefault(); file = name; ALL = false; load(); scrollTo(0, 0); }; A.appendChild(a); };
   add("", t("Today (running)"), j.archive.current.size);
   j.archive.files.forEach(f => add(f.name, f.day.slice(8) + "." + f.day.slice(5, 7) + "." + f.day.slice(0, 4) + (/_\d+\.log/.test(f.name) ? " (2)" : ""), f.size));
   $("#arch-note").textContent = t("Each day is saved as its own file and kept for") + " " + j.archive.keep_days + " " + t("days") + ".";
@@ -832,6 +838,7 @@ async function load() {
   KINDS.forEach(x => { const o = el("option", "", t(x)); o.value = x; k.appendChild(o); });
   $("#q").placeholder = t("Search …");
   k.onchange = load; $("#lim").onchange = load;
+  $("#older").onclick = () => { ALL = true; document.querySelectorAll("#lines .ln").forEach(d => { d.hidden = false; }); $("#older").hidden = true; };
   $("#q").oninput = () => { clearTimeout(timer); timer = setTimeout(load, 300); };
   $("#dl").onclick = () => { location.href = "/api/log/file/" + (file || "motionwatch.log"); };
   load(); setInterval(() => { if (!file && !document.hidden) load(); }, 10000);

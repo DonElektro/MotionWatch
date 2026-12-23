@@ -14,6 +14,7 @@ UI_PAGES += ["MORSE_PAGE", "PLAY_PAGE", "SERVO_PAGE", "TALIGN_PAGE", "GOPRO_PAGE
 
 # the words of the new game corner (460, partyPaint): Deutsch, français, italiano, rumantsch
 _HX_P2 = {
+    "Show older": ("Ältere anzeigen", "Afficher les plus anciens", "Mostra i precedenti", "Mussar ils pli vegls"),   # /log (520)
     "Game evening": ("Spieleabend", "Soirée jeux", "Serata di giochi", "Saira da gieus"),
     "Several phones play together": ("Mehrere Handys spielen zusammen", "Plusieurs téléphones jouent ensemble", "Più telefoni giocano insieme", "Plirs telefonins giogan ensemen"),
     "Search a game": ("Spiel suchen", "Chercher un jeu", "Cercare un gioco", "Tschertgar in gieu"),

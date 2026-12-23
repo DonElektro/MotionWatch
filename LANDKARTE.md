@@ -1514,11 +1514,12 @@ Web: Guide 2 – Einrichtung schnell / ausgiebig, Rundgänge mit Sprechblasen, E
 - Themen (CI): programm, web
 - Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/tipps_ausblenden_test.py`
 
-### `520_web_seiten_kameras_zonen_tagebuch.py` · 843 Zeilen
+### `520_web_seiten_kameras_zonen_tagebuch.py` · 850 Zeilen
 Web: Kameras, Zonen, Tagebuch, Gast, Protokoll.
 - Einstieg (Kopf): CAMS_PAGE, ZONES_PAGE, DIARY_PAGE, GUEST_PAGE, LOG_PAGE
 - Entscheide (Kopf): Vorschauen als Einzelbilder (~2 / s) statt Dauerstrom (Besitzer, 3.55.2)
 - Themen (CI): erkennung, programm, simulator, web
+- Tests: `werkzeuge/protokoll_aeltere_test.py`
 
 ### `522_web_nachrichten.py` · 123 Zeilen
 Web-Seite «Nachrichten» (Reiter Verlauf) – die Push-Nachrichten in einer Liste.
@@ -5032,7 +5033,7 @@ gemeinsame Bausteine der Unterseiten im neuen Aufbau (Besitzer 23.12.2026): Bloc
 - Themen (CI): programm, web
 - Tests: `werkzeuge/ui_bausteine_test.py`, `werkzeuge/untermenues_wie_radio_test.py` · Selbsttest `ui_selftest`
 
-### `639zzzzzzzzzzzzzvc_web_unterseiten_paket2.py` · 72 Zeilen
+### `639zzzzzzzzzzzzzvc_web_unterseiten_paket2.py` · 73 Zeilen
 Unterseiten im neuen Aufbau, Paket 2 (Funk und Spiele, Kamera und Codes, Technik): meldet die Seiten
 - Einstieg (Kopf): UI_PAGES (639zzzzzzzzzzzzzva)
 - Entscheide (Kopf): Paket 2 der Unterseiten nach den gezeigten Skizzen (Besitzer 23.12.2026 00:20, Codewort)
@@ -5417,6 +5418,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `privatplatz_test.gd` – Test «Privatsphäre am Platz» und die neuen Einbruch-Abläufe (Wünsche Nr. 2 und 3, 07.11.2026), ohne Bild:
 - `probebau.py` – Probe-Bau für Helfer (Pi-Aufträge): setzt quelle/ wie werkzeuge/bauen.py zusammen, schreibt aber NUR in einen eigenen Ordner
 - `produktbilder_test.py` – Test «🖼 Produktseite: Bilder» (MoveEye Teil 639zzzze) – eigene Fotos statt der Beispielbilder der Gäste-Seite /info/.
+- `protokoll_aeltere_test.py` – MoveEye: Protokoll (/log) – die neusten Zeilen, ältere hinter «Ältere anzeigen» (Teil 520; Besitzer 23.12.2026 12:55, 5.26.0).
 - `protokoll_ruhe_test.py` – Test «ruhiges Protokoll» (Teil 190 / 410): keine Hin-und-her-Zeilen «Auto-tune: walk_frames 9 -> 8 -> 9» und «Wind: …».
 - `protokoll_sprache.py` – Protokoll in der gewählten Sprache (Besitzer 22.12.2026): Texte der log_event-Aufrufe sammeln und mit der Tabelle vergleichen.
 - `protokoll_sprache_test.py` – Test «Protokoll in deiner Sprache» (Teil 639zzzzzzzzzzzzzzp, Besitzer 22.12.2026) – ohne Netz, Temp-Ordner.
