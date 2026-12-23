@@ -108,8 +108,8 @@ static func karte_begonnen(main) -> bool:
 
 
 static func karte_fertig(main) -> bool:
-	"""the old flow's finale - or all six chapters of the new mode (22.12.2026: the badge could not be reached with them)"""
-	return bool(_P(main).get("finale", false)) or KStand.alle_fertig()
+	"""the old flow's finale - or chapters 1 to 6 of the new mode (22.12.2026: the badge could not be reached with them)"""
+	return bool(_P(main).get("finale", false)) or KStand.karte_geschafft()
 
 
 static func info(main) -> Dictionary:

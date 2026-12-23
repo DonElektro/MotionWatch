@@ -96,7 +96,8 @@ var fotos := 0
 
 
 # the released chapters (22.11.2026): the chooser, the chain from chapter to chapter and the homepage tile offer these
-const KAPITEL_FERTIG := [1, 2, 3, 4, 5, 6]
+const KAPITEL_FERTIG := [1, 2, 3, 4, 5, 6, 7]
+const KAPITEL_PROBE := []               # a chapter being built: only control {"do": "start", "kapitel": N} - in no menu, no chain, not saved
 const STORY_DATUM := {"year": 2026, "month": 11, "day": 21}  # the story's own day (02.12.2026): sunrise, evening light, night and
                                       # moon look the same all year - before, the real date counted, and from December the K5 sunrise
                                       # was dark. A chapter can have its own day: const DATUM in kit_kN_daten.gd (K6: a summer day).
@@ -104,7 +105,7 @@ const STORY_DATUM := {"year": 2026, "month": 11, "day": 21}  # the story's own d
                                       # «Frei erkunden» and the scenes keep the real date (main.story_datum = {} at stop())
 const KETTE_SEK := 5.0                  # the end card counts down, then the next chapter starts
 const SS = preload("res://scripts/spielstand.gd")
-const Stand = preload("res://scripts/kit_stand.gd")          # 22.12.2026: the progress of the 6 chapters per Spielstand
+const Stand = preload("res://scripts/kit_stand.gd")          # 22.12.2026: the progress of the chapters per Spielstand
 const PROBE_DATEI := "res://inhalte/grossvater_probe.json"   # only in the probe package of the owner (delete before merging)
 
 
@@ -223,7 +224,10 @@ func start(o := {}) -> void:
 	if running:
 		stop()
 	kapitel = clampi(int(o.get("kapitel", 2)), 1, int(KAPITEL_FERTIG.max()))   # Phase 2 (21.11.2026): the chapter's data file
+	if int(o.get("kapitel", 2)) in KAPITEL_PROBE:
+		kapitel = int(o["kapitel"])
 	daten = load("res://scripts/kit_k%d_daten.gd" % kapitel)
+	szene_i = 0                                              # (the scene of the chapter before: a shorter one - 20 → 8, Kapitel 6 → 7 - does not have it)
 	if not o.has("name") and not bool(o.get("figur_test", false)):
 		var w: Dictionary = await _start_karte(str(o.get("rolle", "tochter")), "Nina")   # the owner: «Nina» as the default name
 		if w.is_empty():
@@ -240,7 +244,7 @@ func start(o := {}) -> void:
 		name_ = T.t(str(daten.ROLLE_NAME[rolle]))
 	kinder = bool(o.get("kinder", main.get("kids_on") == true))
 	kette = bool(o.get("kette", true))
-	stand_merken = bool(o.get("speichern", true)) and not bool(o.get("figur_test", false))
+	stand_merken = bool(o.get("speichern", true)) and not bool(o.get("figur_test", false)) and not kapitel in KAPITEL_PROBE
 	if o.has("touch"):
 		_touch_force = 1 if bool(o["touch"]) else 0
 	running = true
