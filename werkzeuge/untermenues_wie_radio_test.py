@@ -56,9 +56,9 @@ AUSNAHMEN = {
 REITER_OHNE = {"/": "Live bleibt, wie es ist (Kurzregel «Den Live-Reiter nicht ändern»; Live hat keine Zeilen)"}
 
 ROWS_JS = r"""(doc) => { doc = doc || document;
-  const v = e => { if (!e.getClientRects().length) return false; const c = getComputedStyle(e); return c.visibility !== "hidden" && c.display !== "none"; };
-  // a row = .tli / a.tz-card, or a row / button / link whose text ends with «›» (the sign for «opens a sub-menu»)
-  const set = new Set([...doc.querySelectorAll("main .tli, main a.tz-card")]);
+  const v = e => { if (!e.getClientRects().length || (e.checkVisibility && !e.checkVisibility())) return false; const c = getComputedStyle(e); return c.visibility !== "hidden" && c.display !== "none"; };
+  // (checkVisibility: not in a closed fold) a row = .tli / a.tz-card, or a row / button / link whose text ends with «›» (the sign for «opens a sub-menu»)
+  const set = new Set([...doc.querySelectorAll("main .tli, main a.tz-card, main a[href]:is(.u-go,.u-tile,.u-pic)")]);     // u-…: the shared parts (639zzzzzzzzzzzzzva)
   const arrow = e => /\S\s*›\s*$/.test(e.textContent);
   doc.querySelectorAll("#ms-list .mi, main .mi, main .tz-row").forEach(e => { if (arrow(e)) set.add(e); });
   doc.querySelectorAll("main a[href], main button, main [role=button]").forEach(e => { if (arrow(e) && !e.closest(".mi,.tli,.tz-row,.tz-card")) set.add(e); });

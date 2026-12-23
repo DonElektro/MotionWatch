@@ -272,7 +272,7 @@ UF_JS = r"""<script>
     return {body, close: () => h.close(), retitle: h.retitle};
   }
   // ---- 2. a page of «Mehr» in the window: a frame -------------------------------------------------------------------------
-  const FRAME_CSS = ".fx-lvh{display:none!important}header:not([data-fx-keep]),#mwbar,.mwb-grip,#g2-ov,#g2-spot,#g2-bub,#ra-frame,.fx-hide{display:none!important}body{padding-top:0!important}main{margin-top:0!important;padding-top:10px!important}";
+  const FRAME_CSS = ".fx-lvh{display:none!important}header:not([data-fx-keep]),#mwbar,.mwb-grip,#g2-ov,#g2-spot,#g2-bub,#ra-frame,.fx-hide,a[class*='-back'][href='/more']{display:none!important}body{padding-top:0!important}main{margin-top:0!important;padding-top:10px!important}";
   const SKIP = /^\/(tv|k|g|p|x|na|l|game|spiele|api|static)\//;
   let fr = null, parked = null;                               // fr = {win, f, path, url, title}
   const clean = s => String(s || "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
@@ -296,7 +296,7 @@ UF_JS = r"""<script>
       // the title row: symbol + title (a level opened by a link without a symbol takes the one of the page's heading)
       const c = cur && cur.win === w ? cur : null, L = c && c.lv.length ? c.lv[c.lv.length - 1] : null, top = L && L.o.page ? L : null;
       const h = d.querySelector("main h1, main h2"), hs = h ? splitIc(h.textContent) : ["", ""];
-      if (top) { if (!top.ic) { top.ic = hs[0] || "📄"; lvPaint(c); } }
+      if (top) { if (L.o.auto && hs[0]) { top.o.auto = false; top.ic = top.o.ic = hs[0]; lvPaint(c); } }
       else if (!L && !n.ic) { n.ic = hs[0] || "📄"; head(n.bar, n.ic, null); }
       const want = top ? top.title : n.title;
       if (h && clean(h.textContent) && (clean(h.textContent) === clean(want) || clean(hs[1]) === clean(want))) h.classList.add("fx-hide");
@@ -338,7 +338,7 @@ UF_JS = r"""<script>
     const f = n.f; let prev = ""; try { prev = f.contentWindow.location.pathname + f.contentWindow.location.search + f.contentWindow.location.hash; } catch (e) { prev = n.url; }
     const [ic, t] = linkTitle(a); n.paths.push(u.pathname); let gone = false;
     const go = h => { try { f.contentWindow.location.replace(h); } catch (e) { f.src = h; } };
-    const hd = push(cur, {ic, title: t, page: true, back: () => { if (gone) return; gone = true; hd.close(); n.paths.pop(); go(prev); }});
+    const hd = push(cur, {ic: ic || "📄", auto: !ic, title: t, page: true, back: () => { if (gone) return; gone = true; hd.close(); n.paths.pop(); go(prev); }});
     const v = new URL(u.href); v.searchParams.set("fenster", "1"); go(v.pathname + v.search + v.hash);
   }
   function playing(f) {                                       // (the radio itself plays in the main page: mwRadioHost, 639zzzzd)
