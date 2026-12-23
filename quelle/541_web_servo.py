@@ -62,24 +62,16 @@ SERVO_PAGE = r"""<!doctype html>
 <title>MoveEye - Servos</title>
 <style>
 /*BASECSS*/
-main{padding:14px 16px 90px;max-width:980px;margin:0 auto}
-.sv-tabs{display:flex;gap:6px;margin:0 0 12px}.sv-tabs a{flex:1;text-align:center;padding:8px 4px;border-radius:10px;border:1px solid var(--line);color:var(--mut);text-decoration:none;font-size:14px}
-.sv-tabs a.on{border-color:var(--acc);color:var(--txt);font-weight:700}
-.sv-state{border-radius:14px;padding:12px 14px;margin:0 0 10px;border:2px solid var(--line);font-size:16px;font-weight:700}
-.sv-state.ok{border-color:#2ea043}.sv-state.stop{border-color:#e5534b;background:rgba(229,83,75,.14)}.sv-state.warn{border-color:#d29922;background:rgba(210,153,34,.12)}
-.sv-state small{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:4px}
-.sv-big{display:flex;gap:8px;margin:8px 0}.sv-big button{flex:1;padding:16px 8px;font-size:18px;border-radius:14px;font-weight:700}
-button.sv-stop{background:#d1242f;border-color:#d1242f;color:#fff}button.sv-rel{background:#2ea043;border-color:#2ea043;color:#fff}
-#sv-img{width:100%;max-width:520px;aspect-ratio:16/9;object-fit:cover;background:#000;border-radius:12px;display:block;margin:8px auto}
-.sv-pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:8px 0}.sv-pad button{height:52px;font-size:20px;border-radius:12px}
-.sv-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.sv-row input[type=text]{flex:1;min-width:140px}
-.sv-pt{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
-.sv-pt b{font-size:15px}.sv-pt .sub{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.sv-pt .sub button{padding:6px 9px;font-size:13px}
-.sv-kv{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 12px;font-size:14px}.sv-kv b{font-weight:600}
-.sv-bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden}.sv-bar i{display:block;height:100%;background:var(--acc)}
-.sv-f{padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}.sv-f .lv{display:inline-block;min-width:18px}
-.sv-hint{padding:8px 10px;border-radius:10px;margin:6px 0;background:rgba(210,153,34,.12)}.sv-hint.info{background:rgba(56,139,253,.10)}
-#sv-drv{font-size:13.5px;margin:4px 0}
+/* the look comes from the shared parts (639zzzzzzzzzzzzzva, class «ui»); here only what is special for the servos */
+.sv-top{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;margin:0}:is(#ui,.ui) .sv-top .u-btn{margin:0;font-size:18px;min-height:56px}
+#sv-state,#sv-drv{margin:4px 4px 0}#sv-state .bad{color:var(--red)}
+#sv-img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;border-radius:14px;display:block;margin:14px 0 0}
+.sv-pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:12px 0 0}:is(#ui,.ui) .sv-pad button{all:unset;box-sizing:border-box;cursor:pointer;width:56px;height:56px;border-radius:14px;background:var(--u-ic);display:flex;align-items:center;justify-content:center;font-size:20px}
+:is(#ui,.ui) .sv-pad button:active{background:var(--acc);color:var(--u-on)}#sv-pos{text-align:center;margin-top:8px}
+:is(#ui,.ui) .sv-go{all:unset;box-sizing:border-box;cursor:pointer;margin-left:auto;min-width:44px;min-height:44px;border-radius:10px;background:var(--u-ic);color:var(--acc);display:flex;align-items:center;justify-content:center;flex:none}
+:is(#ui,.ui) summary.sv-sum::after{margin-left:0}
+.sv-kv{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 12px;font-size:14px;margin-top:6px}.sv-kv b{font-weight:500}
+.sv-f{padding:8px 0;font-size:14px}.sv-f+.sv-f{border-top:.5px solid var(--line)}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -89,46 +81,48 @@ button.sv-stop{background:#d1242f;border-color:#d1242f;color:#fff}button.sv-rel{
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
-  <h2 style="margin:0 0 8px">🎯 <span data-i18n="Servos: safety, positions, test, diagnosis">Servos: safety, positions, test, diagnosis</span></h2>
-  <div class="sv-tabs"><a href="#teach" id="tb-teach" data-i18n="Positions">Positions</a><a href="#test" id="tb-test" data-i18n="Test">Test</a><a href="#diag" id="tb-diag" data-i18n="Diagnosis">Diagnosis</a></div>
-  <div id="sv-state" class="sv-state"></div>
-  <div class="sv-big"><button type="button" class="sv-stop" id="sv-estop">⏹ <span data-i18n="Emergency stop">Emergency stop</span></button>
-    <button type="button" class="sv-rel" id="sv-release" hidden>✅ <span data-i18n="Release">Release</span></button></div>
-  <div id="sv-drv" class="mut"></div>
-  <section id="p-teach" class="card">
+<main class="ui">
+  <h2 class="u-h"><span class="u-ic" aria-hidden="true">🎯</span><span data-i18n="Servos">Servos</span></h2>
+  <div class="sv-top"><button type="button" class="u-btn u-red" id="sv-estop">⏹ <span data-i18n="Emergency stop">Emergency stop</span></button></div>
+  <div id="sv-state" class="u-mut" role="status"></div>
+  <div id="sv-drv" class="u-mut"></div>
+  <button type="button" class="u-btn" id="sv-release" hidden>✅ <span data-i18n="Release">Release</span></button>
+  <div id="sv-tabs"></div>
+  <section id="p-teach">
     <img id="sv-img" alt="">
-    <div class="sv-pad"><span></span><button type="button" class="sec" data-d="up">▲</button><span></span>
-      <button type="button" class="sec" data-d="left">◀</button><button type="button" class="sec" data-d="center">◎</button><button type="button" class="sec" data-d="right">▶</button>
-      <span></span><button type="button" class="sec" data-d="down">▼</button><span></span></div>
-    <div class="sv-row"><span class="mut" data-i18n="Step">Step</span><select id="sv-step"><option>0.5</option><option>1</option><option selected>3</option><option>10</option></select>
-      <span class="mut" id="sv-pos"></span></div>
-    <div class="mut" data-i18n="teach-note">teach-note</div>
-    <div class="sv-row"><input type="text" id="sv-name" maxlength="30" data-ph="Name, e.g. «Tent» or «Entrance»"><button type="button" id="sv-add">📍 <span data-i18n="Save position">Save position</span></button></div>
-    <div id="sv-list"></div>
-    <div class="sv-row"><button type="button" class="sec" id="sv-place">📍 <span data-i18n="Take over from «Set up the place»">Take over from «Set up the place»</span></button></div>
+    <div class="sv-pad"><span></span><button type="button" data-d="up">▲</button><span></span>
+      <button type="button" data-d="left">◀</button><button type="button" data-d="center">◎</button><button type="button" data-d="right">▶</button>
+      <span></span><button type="button" data-d="down">▼</button><span></span></div>
+    <div class="u-mut" id="sv-pos"></div>
+    <div id="sv-step"></div>
+    <label class="u-f"><input type="text" id="sv-name" maxlength="30" data-ph="Name, e.g. «Tent» or «Entrance»"></label>
+    <button type="button" class="u-btn" id="sv-add"><span data-i18n="Save position">Save position</span></button>
+    <div class="u-bl" id="sv-list"></div>
+    <div class="u-bl"><button type="button" class="u-row u-go" id="sv-place"><span class="u-ic" aria-hidden="true">⛺</span><span class="u-t" data-i18n="Take over from «Set up the place»">Take over from «Set up the place»</span></button>
+      <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">💡</span><span class="u-t" data-i18n="How it works">How it works</span></summary><div class="u-in u-mut" data-i18n="teach-note">teach-note</div></details></div>
   </section>
-  <section id="p-test" class="card" hidden>
-    <div class="mut" data-i18n="servo-note">servo-note</div>
-    <div class="sv-row"><button type="button" id="sv-test">▶ <span data-i18n="Start the servo test">Start the servo test</span></button><span class="mut" id="sv-tmsg"></span></div>
-    <div id="sv-tres"></div>
+  <section id="p-test" hidden>
+    <div class="u-bl u-pad u-mid"><div class="u-big" data-i18n="Does the head move correctly?">Does the head move correctly?</div><div class="u-mut" data-i18n="Keep fingers and cables away.">Keep fingers and cables away.</div>
+      <button type="button" class="u-btn" id="sv-test"><span data-i18n="Start the servo test">Start the servo test</span></button>
+      <div class="u-mut" id="sv-tmsg" role="status" style="margin-top:8px"></div><div id="sv-tres" style="text-align:left"></div></div>
+    <p class="u-sub" data-i18n="servo-note">servo-note</p>
   </section>
-  <section id="p-diag" class="card" hidden>
+  <section id="p-diag" hidden>
+    <div class="u-grid" id="sv-num"></div>
     <div id="sv-hints"></div>
-    <h3 data-i18n="Counters">Counters</h3>
-    <div id="sv-cnt"></div>
-    <div class="sv-row"><button type="button" class="sec" id="sv-svc">🔧 <span data-i18n="Maintenance done">Maintenance done</span></button>
-      <a class="btn sec" href="/api/servo/export?fmt=json" download>⬇ JSON</a><a class="btn sec" href="/api/servo/export?fmt=csv" download>⬇ CSV</a></div>
-    <h3 data-i18n="Fault memory">Fault memory</h3>
-    <div id="sv-faults"></div>
-    <div class="sv-row"><button type="button" class="sec" id="sv-clr">🗑 <span data-i18n="Clear fault memory">Clear fault memory</span></button></div>
+    <div class="u-bl">
+      <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">📋</span><span class="u-t" data-i18n="Fault memory">Fault memory</span><span class="u-v" id="sv-fv"></span></summary>
+        <div class="u-in"><div id="sv-faults"></div><button type="button" class="u-btn u-2" id="sv-clr">🗑 <span data-i18n="Clear fault memory">Clear fault memory</span></button></div></details>
+      <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">🔢</span><span class="u-t" data-i18n="Counters">Counters</span></summary><div class="u-in" id="sv-cnt"></div></details>
+      <button type="button" class="u-row u-go" id="sv-svc"><span class="u-ic" aria-hidden="true">🔧</span><span class="u-t" data-i18n="Maintenance done">Maintenance done</span></button>
+      <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">⬇️</span><span class="u-t" data-i18n="Export data">Export data</span></summary><div><a class="u-row u-act" href="/api/servo/export?fmt=json" download><span class="u-t">JSON</span></a><a class="u-row u-act" href="/api/servo/export?fmt=csv" download><span class="u-t">CSV</span></a></div></details></div>
   </section>
 </main>
 <script>
 /*COMMON*/
 /*SERVODE*/
-const SV = {s: null, d: null, timer: 0, img: 0};
-const E = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+const SV = {s: null, d: null, timer: 0, img: 0, step: 3, sig: ""};
+const E = UI.el;
 const tf = (s, o) => t(s).replace(/\{(\w+)\}/g, (m, k) => (o && o[k] != null) ? o[k] : m);
 const tab = () => location.hash === "#diag" ? "diag" : location.hash === "#test" ? "test" : "teach";
 const LOC = () => ({de: "de-CH", fr: "fr-CH", it: "it-CH", rm: "de-CH"}[LANG] || "en-GB");
@@ -140,62 +134,60 @@ async function op(o) {
 }
 function paintState() {
   const S = SV.s; if (!S) return;
-  const b = document.getElementById("sv-state"); b.textContent = "";
-  const cls = S.blocked === "estop" || S.blocked === "fault" ? "stop" : S.blocked ? "warn" : "ok";
-  b.className = "sv-state " + cls;
-  b.appendChild(document.createTextNode(S.blocked ? (S.blocked === "estop" ? "⛔ " + t("EMERGENCY STOP") : "⚠ " + S.text) : "✅ " + t("Ready - the servos may move")));
-  if (S.blocked === "estop") b.appendChild(E("small", "", tf("pressed by {who}", {who: S.estop_by || "?"}) + " · " + t("Emergency stop - press «Release» to move again")));
-  b.appendChild(E("small", "", tf("Pan {p}° · tilt {t}°", {p: S.deg[0], t: S.deg[1]}) + (S.moving ? " · " + t("moving") : "") + " · " + (S.backend || "") + (S.backend_note ? " · ⚠ " + S.backend_note : "")));
-  document.getElementById("sv-release").hidden = !(S.blocked === "estop" || S.blocked === "fault");
-  document.getElementById("sv-estop").hidden = S.blocked === "estop";
+  const b = document.getElementById("sv-state"), stop = S.blocked === "estop" || S.blocked === "fault"; b.textContent = "";
+  b.append(E("i", "u-dot" + (stop ? " bad" : S.blocked ? "" : " ok")), E("span", stop ? "bad" : "", S.blocked ? (S.blocked === "estop" ? t("EMERGENCY STOP") : "⚠ " + S.text) : t("Ready - the servos may move")));
+  if (S.blocked === "estop") b.append(" · " + tf("pressed by {who}", {who: S.estop_by || "?"}) + " · " + t("Emergency stop - press «Release» to move again"));
+  b.append((S.moving ? " · " + t("moving") : "") + " · " + (S.backend || "") + (S.backend_note ? " · ⚠ " + S.backend_note : ""));
+  document.getElementById("sv-release").hidden = !stop;
   const d = S.driver || {}, me = S.me || "";
   document.getElementById("sv-drv").textContent = d.kind === "manual" ? "🎮 " + tf("The head is steered by: {who}", {who: d.label}) + (d.key === me ? " (" + t("you") + ")" : "")
     : d.kind === "auto" ? "🤖 " + tf("The head moves by itself: {what}", {what: d.label}) : "";
   document.getElementById("sv-pos").textContent = tf("Pan {p}° · tilt {t}°", {p: S.deg[0], t: S.deg[1]});
 }
 function paintTeach() {
-  const S = SV.s, L = document.getElementById("sv-list"); L.textContent = "";
-  if (!S.points.length) L.appendChild(E("div", "mut", t("No positions yet: drive the head with the arrows or the joystick and save.")));
+  const S = SV.s, L = document.getElementById("sv-list"), sig = LANG + JSON.stringify(S.points); if (sig === SV.sig) return; SV.sig = sig;   // (once a second: an open position stays open)
+  const open = new Set([...L.querySelectorAll("details[open]")].map(x => x.dataset.i)); L.textContent = "";
+  if (!S.points.length) L.appendChild(E("div", "u-pad u-mut", t("No positions yet: drive the head with the arrows or the joystick and save.")));
   S.points.forEach((p, k) => {
-    const r = E("div", "sv-pt");
-    const n = E("div"); n.appendChild(E("b", "", (k + 1) + ". " + (p.name || t("Waypoint") + " " + (k + 1))));
-    n.appendChild(E("div", "mut", tf("Pan {p}° · tilt {t}°", {p: p.deg[0], t: p.deg[1]}) + (p.patrol ? " · 🔄 " + t("in the round") : "") + (p.park ? " · 🅿 " + t("parking") : "") + (p.home ? " · 🏠 " + t("home") : "")));
-    const go = E("button", "", "▶ " + t("Go")); go.type = "button"; go.onclick = () => op({op: "goto", i: p.i});
-    r.append(n, go);
-    const sub = E("div", "sub");
-    const B = (txt, f, tip) => { const b = E("button", "sec", txt); b.type = "button"; if (tip) b.title = t(tip); b.onclick = f; sub.appendChild(b); };
-    B("✏️ " + t("Rename"), () => { const v = prompt(t("New name"), p.name || ""); if (v !== null) op({op: "rename", i: p.i, value: v}); });
-    B("⤓ " + t("Here"), () => { if (confirm(t("Store the position of now in this point?"))) op({op: "update", i: p.i}); }, "Store the position of now in this point?");
-    B("▲", () => op({op: "up", i: p.i})); B("▼", () => op({op: "down", i: p.i}));
-    B((p.patrol ? "🔄 ✓" : "🔄 ✗"), () => op({op: "patrol", i: p.i, value: !p.patrol}), "in the round");
-    B("🅿" + (p.park ? " ✓" : ""), () => op({op: "park", i: p.i}), "Parking position");
-    B("🏠" + (p.home ? " ✓" : ""), () => op({op: "home", i: p.i}), "Home position");
-    B("🗑", () => { if (confirm(t("Delete this position?"))) op({op: "delete", i: p.i}); });
+    const r = E("details", "u-fold"), h = E("summary", "u-row u-go sv-sum"), n = E("span", "u-t", (k + 1) + ". " + (p.name || t("Waypoint") + " " + (k + 1))); r.dataset.i = String(p.i); r.dataset.mwbSkip = "1"; r.open = open.has(r.dataset.i);
+    n.appendChild(E("small", "", tf("Pan {p}° · tilt {t}°", {p: p.deg[0], t: p.deg[1]}) + (p.patrol ? " · 🔄 " + t("in the round") : "") + (p.park ? " · 🅿 " + t("parking") : "") + (p.home ? " · 🏠 " + t("home") : "")));
+    const go = E("button", "sv-go", "▶"); go.type = "button"; go.title = t("Go"); go.setAttribute("aria-label", t("Go") + ": " + (p.name || k + 1)); go.onclick = e => { e.preventDefault(); op({op: "goto", i: p.i}); };
+    h.append(UI.ic("📍"), n, go); r.appendChild(h);
+    const sub = E("div");
+    const B = (ic, txt, o, ask, on) => { const b = UI.row({ic: ic, t: t(txt), v: on ? "✓" : null, on: () => { if (!ask || confirm(t(ask))) op(Object.assign({i: p.i}, o)); }}); sub.appendChild(b); return b; };
+    sub.appendChild(UI.row({ic: "✏️", t: t("Rename"), on: () => { const v = prompt(t("New name"), p.name || ""); if (v !== null) op({op: "rename", i: p.i, value: v}); }}));
+    B("⤓", "Store the position of now here", {op: "update"}, "Store the position of now in this point?");
+    B("🔄", "in the round", {op: "patrol", value: !p.patrol}, "", p.patrol); B("🅿", "Parking position", {op: "park"}, "", p.park); B("🏠", "Home position", {op: "home"}, "", p.home);
+    if (k) B("▲", "Move up", {op: "up"}); if (k < S.points.length - 1) B("▼", "Move down", {op: "down"});
+    B("🗑", "Delete", {op: "delete"}, "Delete this position?").classList.add("u-bad");
     r.appendChild(sub); L.appendChild(r);
   });
 }
 function paintDiag() {
   const D = SV.d; if (!D) return;
   const H = document.getElementById("sv-hints"); H.textContent = "";
-  if (!D.hints.length) H.appendChild(E("div", "sv-hint info", "✅ " + t("No maintenance hints.")));
-  D.hints.forEach(h => H.appendChild(E("div", "sv-hint " + h.level, (h.level === "warn" ? "⚠ " : "ℹ ") + h.text)));
+  const N = document.getElementById("sv-num"), ax = D.hw.axes, nf = D.faults.reduce((a, f) => a + (f.n || 1), 0); N.textContent = "";
+  N.append(UI.num({n: String(nf), t: t("Faults"), color: nf ? "red" : ""}), UI.num({n: String(ax.pan.moves + ax.tilt.moves), t: t("moves")}));
+  document.getElementById("sv-fv").textContent = nf || t("empty");
+  if (!D.hints.length) H.appendChild(E("p", "u-sub", "✅ " + t("No maintenance hints.")));
+  D.hints.forEach(h => H.appendChild(E(h.level === "warn" ? "div" : "p", h.level === "warn" ? "u-warn" : "u-sub", (h.level === "warn" ? "⚠ " : "ℹ ") + h.text)));
   const C = document.getElementById("sv-cnt"); C.textContent = "";
   [["hw", "Real servos"], ["sim", "Simulation"]].forEach(([k, nm]) => {
-    const b = D[k]; C.appendChild(E("h4", "", t(nm) + " · " + tf("{h} h switched on", {h: b.on_h})));
+    const b = D[k]; C.appendChild(E("p", "u-mut", t(nm) + " · " + tf("{h} h switched on", {h: b.on_h})));
     const g = E("div", "sv-kv"); g.append(E("b", "", ""), E("b", "", t("Pan")), E("b", "", t("Tilt")));
-    const row = (lab, f) => { g.append(E("span", "mut", t(lab)), E("span", "", f(b.axes.pan)), E("span", "", f(b.axes.tilt))); };
+    const row = (lab, f) => { g.append(E("span", "u-mut", t(lab)), E("span", "", f(b.axes.pan)), E("span", "", f(b.axes.tilt))); };
     row("travelled", a => a.deg + "° (" + a.turns + " " + t("turns") + ")"); row("moving", a => a.move_h + " h"); row("moves", a => String(a.moves));
     if (k === "hw") row("since maintenance", a => a.service_h + " / " + D.service_h + " h");
     C.appendChild(g);
-    if (k === "hw") ["pan", "tilt"].forEach(ax => { const br = E("div", "sv-bar"); const i = E("i"); i.style.width = b.axes[ax].service_pct + "%"; br.appendChild(i); br.title = t(ax === "pan" ? "Pan" : "Tilt"); C.appendChild(br); });
-    if (b.uv_min) C.appendChild(E("div", "mut", "⚡ " + tf("{n} min with under-voltage", {n: b.uv_min})));
+    if (k === "hw") ["pan", "tilt"].forEach(ax => { const br = E("div"); UI.prog(br, b.axes[ax].service_pct, t(ax === "pan" ? "Pan" : "Tilt")); C.appendChild(br); });
+    if (b.uv_min) C.appendChild(E("div", "u-mut", "⚡ " + tf("{n} min with under-voltage", {n: b.uv_min})));
   });
   const F = document.getElementById("sv-faults"); F.textContent = "";
-  if (!D.faults.length) F.appendChild(E("div", "mut", t("The fault memory is empty.")));
+  if (!D.faults.length) F.appendChild(E("div", "u-mut", t("The fault memory is empty.")));
   D.faults.forEach(f => {
-    const r = E("div", "sv-f"); r.appendChild(E("span", "lv", f.level === "error" ? "⛔" : f.level === "warn" ? "⚠" : "ℹ"));
+    const r = E("div", "sv-f"); r.appendChild(E("span", "", f.level === "error" ? "⛔" : f.level === "warn" ? "⚠" : "ℹ"));
     r.appendChild(document.createTextNode(" " + when(f.last) + " · " + f.what + (f.n > 1 ? " ×" + f.n : "") + (f.sim ? " · " + t("simulation") : "")));
-    if (f.text) r.appendChild(E("div", "mut", f.text));
+    if (f.text) r.appendChild(E("div", "u-mut", f.text));
     F.appendChild(r);
   });
 }
@@ -217,14 +209,14 @@ async function load() {
   try { const r = await fetch("/api/servo?lang=" + LANG + (tb === "diag" ? "&diag=1" : ""), {cache: "no-store"}); if (r.ok) { const j = await r.json(); SV.s = j; if (j.diag) SV.d = j.diag; } } catch (e) {}
   let TV = null;
   if (tb === "test") { try { const r = await fetch("/api/tools", {cache: "no-store"}); if (r.ok) TV = (await r.json()).servo; } catch (e) {} }
-  ["teach", "test", "diag"].forEach(k => { document.getElementById("p-" + k).hidden = tb !== k; document.getElementById("tb-" + k).classList.toggle("on", tb === k); });
+  ["teach", "test", "diag"].forEach(k => { document.getElementById("p-" + k).hidden = tb !== k; }); TAB(tb);
   if (SV.s) { paintState(); if (tb === "teach") paintTeach(); else if (tb === "diag") paintDiag(); }
   if (tb === "test") paintTest(TV);
   if (tb === "teach" && Date.now() - SV.img > 900) { SV.img = Date.now(); document.getElementById("sv-img").src = "/api/frame.jpg?" + Date.now(); }
   SV.timer = setTimeout(load, tb === "teach" || (TV && TV.running) ? 1000 : 4000);
 }
 document.querySelectorAll(".sv-pad button").forEach(b => b.onclick = async () => {
-  const r = await post("/api/move", {dir: b.dataset.d, step: parseFloat(document.getElementById("sv-step").value) || 3, lang: LANG});
+  const r = await post("/api/move", {dir: b.dataset.d, step: SV.step, lang: LANG});
   if (!r.ok && r.error) toast("⚠ " + r.error); setTimeout(load, 400);
 });
 document.getElementById("sv-estop").onclick = () => op({op: "estop"}).then(() => toast("⛔ " + t("EMERGENCY STOP")));
@@ -235,16 +227,21 @@ document.getElementById("sv-svc").onclick = () => { if (confirm(t("Maintenance o
 document.getElementById("sv-test").onclick = async () => { const r = await post("/api/tools", {action: "servo", lang: LANG}); if (!r.ok && r.error) toast("⚠ " + r.error); setTimeout(load, 500); };
 document.getElementById("sv-clr").onclick = () => { if (confirm(t("Clear the fault memory?"))) op({op: "clear_faults"}); };
 addEventListener("hashchange", load);
-(async () => { await initAppearance(); const n = document.getElementById("sv-name"); n.placeholder = t(n.dataset.ph); load(); })();
+let TAB = () => {};
+(async () => { await initAppearance();
+  TAB = UI.seg(document.getElementById("sv-tabs"), [["teach", t("Positions")], ["test", t("Test")], ["diag", t("Diagnosis")]], tab(), v => { location.hash = v; }, t("Servos"));
+  UI.seg(document.getElementById("sv-step"), [0.5, 1, 3, 10].map(v => [v, v + "°"]), SV.step, v => { SV.step = v; }, t("Step"));
+  const hd = document.querySelector("header"), sz = () => { document.querySelector(".sv-top").style.top = (hd && hd.offsetParent && getComputedStyle(hd).position === "sticky" ? hd.offsetHeight : 0) + "px"; }; sz(); if (window.ResizeObserver && hd) new ResizeObserver(sz).observe(hd);
+  const n = document.getElementById("sv-name"); n.placeholder = t(n.dataset.ph); load(); })();
 </script></body></html>"""
 
-SERVO_PAGE_KEYS = ["Servos: safety, positions, test, diagnosis", "Positions", "Diagnosis", "Test", "servo-note", "Start the servo test", "running…", "ok",
+SERVO_PAGE_KEYS = ["Servos", "Does the head move correctly?", "Keep fingers and cables away.", "How it works", "Export data", "Faults", "empty", "Store the position of now here", "Move up", "Move down", "Delete", "Positions", "Diagnosis", "Test", "servo-note", "Start the servo test", "running…", "ok",
                    "Axis", "To", "Picture change", "Result", "no change", "steps without a change of the picture - blocked, at the end or camera not on the head?", "Emergency stop", "Release", "Step", "teach-note",
                    "Name, e.g. «Tent» or «Entrance»", "Save position", "Take over from «Set up the place»", "Counters", "Maintenance done",
                    "Fault memory", "Clear fault memory", "EMERGENCY STOP", "Ready - the servos may move", "pressed by {who}",
                    "Emergency stop - press «Release» to move again", "Pan {p}° · tilt {t}°", "moving", "The head is steered by: {who}", "you",
                    "The head moves by itself: {what}", "No positions yet: drive the head with the arrows or the joystick and save.", "Waypoint",
-                   "in the round", "parking", "home", "Go", "Rename", "New name", "Here", "Store the position of now in this point?",
+                   "in the round", "parking", "home", "Go", "Rename", "New name", "Store the position of now in this point?",
                    "Parking position", "Home position", "Delete this position?", "No maintenance hints.", "Real servos", "Simulation",
                    "{h} h switched on", "Pan", "Tilt", "travelled", "turns", "moves", "since maintenance", "{n} min with under-voltage",
                    "The fault memory is empty.", "simulation", "Release the servos? The head may move again (also by itself).",
