@@ -247,9 +247,9 @@ def eingabe_mass(pg):
     return pg.evaluate("""() => { const v = e => !!e && !e.hidden && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
         const q = document.getElementById('cc-q'), row = document.getElementById('cc-row'), w = document.querySelector('.cc-in-w'), cin = document.querySelector('.cc-in');
         const qr = q.getBoundingClientRect(), rr = row.getBoundingClientRect(), wr = w.getBoundingClientRect(), cs = getComputedStyle(w), ir = cin.getBoundingClientRect();
-        const btn = [...row.querySelectorAll('button')].filter(v).map(b => b.id), fi = document.getElementById('cc-full-in');
+        const btn = [...row.querySelectorAll('button')].filter(v).map(b => b.id), unten = [...document.querySelectorAll('#cc-form > *')].filter(v).map(b => b.id), fi = document.getElementById('cc-full-in');
         const inner = wr.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-        return {btn: btn, qw: Math.round(qr.width), inner: Math.round(inner), rw: Math.round(rr.width), qbot: Math.round(qr.bottom), rtop: Math.round(rr.top),
+        return {btn: btn, unten: unten, rbot: Math.round(rr.bottom), qtop: Math.round(qr.top), qw: Math.round(qr.width), inner: Math.round(inner), rw: Math.round(rr.width), qbot: Math.round(qr.bottom), rtop: Math.round(rr.top),
                 qh: Math.round(qr.height), ov: getComputedStyle(q).overflowY, sh: q.scrollHeight, ch: q.clientHeight, fin: v(fi), inrow: !!fi && fi.parentNode === row,
                 fip: fi ? fi.getAttribute('aria-pressed') : '', fit: fi ? fi.title : '', fil: fi ? fi.getAttribute('aria-label') : '',
                 inb: Math.round(ir.bottom), inr: Math.round(ir.right), h: innerHeight, w: innerWidth, sw: document.documentElement.scrollWidth,
@@ -257,19 +257,19 @@ def eingabe_mass(pg):
 
 
 def eingabe(pg, name, bilder, wo):
-    """the input (owner 08.12.2026): text line in its own row in full width above the buttons 📎 🎙 🙂 👁 ⛶ … ➤; grows up to 5 lines"""
+    """the input (owner 23.12.2026, sketch B): the switches 🙂 👁 ⛶ 🌐 with their names above, below one line ＋, text, 🎙, ➤; grows up to 5 lines"""
     m = eingabe_mass(pg)
     b = m["btn"]
-    ok(m["fin"] and m["inrow"] and b and b[0] == "cc-clip" and b[-1] == "cc-go" and b[-2] == "cc-full-in" and b[-3] == "cc-live-btn"
-       and b == [x for x in ("cc-clip", "cc-mic", "cc-face-in", "cc-live-btn", "cc-full-in", "cc-go") if x in b],
-       "%s %s: Knopfreihe unten 📎 🎙 🙂 👁 ⛶ … ➤ (👁 direkt rechts neben 🙂, ab 4.61.1) %s" % (name, wo, b))
+    u = m["unten"]
+    ok(m["fin"] and m["inrow"] and {"cc-live-btn", "cc-full-in"} <= set(b) and b == [x for x in ("cc-face-in", "cc-live-btn", "cc-full-in", "cc-web-in") if x in b],
+       "%s %s: Knöpfe über dem Text 🙂 👁 ⛶ 🌐 %s" % (name, wo, b))
+    ok(u == [x for x in ("cc-clip", "cc-q", "cc-mic", "cc-go") if x in u] and {"cc-clip", "cc-q", "cc-go"} <= set(u), "%s %s: Textzeile ＋, Text, 🎙, ➤ %s" % (name, wo, u))
     lv = pg.evaluate("""() => { const b = document.getElementById('cc-live-btn'), f = document.getElementById('cc-face-in');
         return {inrow: !!b.closest('#cc-row'), prev: (b.previousElementSibling || {}).id, top: !!document.querySelector('.cc-top #cc-live-btn'),
                 vis: !!b.offsetParent, on: b.getAttribute('aria-pressed'), bg: getComputedStyle(b).backgroundColor,
                 blu: getComputedStyle(document.documentElement).getPropertyValue('--blu').trim()}; }""")
-    ok(lv["inrow"] and lv["prev"] == "cc-face-in" and not lv["top"] and lv["vis"], "%s %s: 👁 unten zwischen 🙂 und ⛶, oben weg %s" % (name, wo, lv))
-    ok(abs(m["qw"] - m["inner"]) <= 2 and abs(m["rw"] - m["inner"]) <= 2 and m["qbot"] <= m["rtop"],
-       "%s %s: Textzeile in voller Breite über der Knopfreihe %s" % (name, wo, m))
+    ok(lv["inrow"] and lv["prev"] == "cc-face-in" and not lv["top"] and lv["vis"], "%s %s: 👁 zwischen 🙂 und ⛶, oben weg %s" % (name, wo, lv))
+    ok(m["qw"] >= 180 and abs(m["rw"] - m["inner"]) <= 2 and m["rbot"] <= m["qtop"], "%s %s: Knopfreihe in voller Breite über der Textzeile %s" % (name, wo, m))
     ok(m["sw"] <= m["w"] and m["inr"] <= m["w"] and abs(m["inb"] - m["h"]) <= 2, "%s %s: kein Überlauf, Eingabe unten %s" % (name, wo, m))
     hs = []
     for n in (1, 2, 3, 5, 9):
@@ -280,7 +280,7 @@ def eingabe(pg, name, bilder, wo):
     ok(h[0] <= 50 and h[0] < h[1] < h[2] < h[3] and abs(h[4] - h[3]) <= 2 and hs[3]["ov"] == "hidden",
        "%s %s: Textzeile wächst bis 5 Zeilen %s" % (name, wo, h))
     ok(hs[4]["ov"] == "auto" and hs[4]["sh"] > hs[4]["ch"] + 20, "%s %s: ab 6 Zeilen blättert man im Feld %s" % (name, wo, hs[4]))
-    ok(hs[4]["qbot"] <= hs[4]["rtop"] and abs(hs[4]["inb"] - hs[4]["h"]) <= 2, "%s %s: die grosse Textzeile bleibt über den Knöpfen" % (name, wo))
+    ok(hs[4]["rbot"] <= hs[4]["qtop"] and abs(hs[4]["inb"] - hs[4]["h"]) <= 2, "%s %s: die grosse Textzeile bleibt unter den Knöpfen" % (name, wo))
     pg.screenshot(path=os.path.join(bilder, "claude_eingabe_%s_%s_5zeilen.png" % (name, wo)))
     pg.locator("#cc-q").fill("")
     pg.wait_for_timeout(80)
