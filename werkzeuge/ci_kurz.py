@@ -28,9 +28,9 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 sys.path.insert(0, HIER)
 
-# DER SCHALTER. False = die Regel gilt noch nicht: auch das zweite Mal läuft alles. Auf True erst, wenn der Haupt-Chat die Freigabe
-# des Besitzers für den Regel-Satz weitergeleitet hat (Briefkasten pruefungen/AN.md).
-AN = False
+# DER SCHALTER. True = die Regel gilt (vom Besitzer am 23.12.2026, 13:16 bestätigt, für Versionen nach MoveEye 5.25.0). False = auch
+# das zweite Mal läuft alles.
+AN = True
 
 # exchanged between MoveEye and the simulator, or built into MoveEye: a change here is never «only the simulator»
 GEMEINSAM = ["simulator3d/ui_gemeinsam.json", "simulator3d/schnittstelle.json", "simulator3d/fehler_katalog.json",

@@ -42,6 +42,10 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   gemessenen Zeiten je Art; `--plan "arbeit 30-60, voll, release-mw"` rechnet offene Schritte zu einer Spanne «fertig HH:MM–HH:MM» (Schweizer
   Zeit), Arbeit und Warten getrennt, dazu die Reserve für einen roten Lauf. Nur die Arbeit ist geschätzt, das Warten gemessen (20 bis 80 %
   der letzten Läufe). Steht dort «zu wenig Daten» oder «offen», kommt genau das in den «St», keine erfundene Uhrzeit.
+- **Zweite grosse Prüfung** (Besitzer 23.12.2026, 13:16; für Versionen nach MoveEye 5.25.0): ist seit der grünen grossen Prüfung nur der
+  schon veröffentlichte Simulator dazugekommen, läuft die Art «kurz»: alle Grundprüfungen und alle Tests, in denen MoveEye und Simulator
+  zusammenarbeiten (`ci_kurz.py gemeinsame_tests`: Thema «simulator», «Simulator · läuft», Tests, die Dateien der anderen Seite lesen);
+  in jedem anderen Fall alles. Wortlaut und Bedingungen: `Release.md`.
 - **Reiner Simulator-Stand** (Besitzer 23.12.2026): Ändert ein Zweig gegenüber main nur den Simulator (nichts in `quelle/`, `hardware/`,
   `games/`, keine gebaute Datei, keine CI-Datei), prüft `ci_auswahl.py` von selbst nur nach Thema. «[voll]» wirkt dort nicht und gibt
   oben in der Zusammenfassung einen Hinweis. Trotzdem alles: `werkzeuge/ci_status.sh <zweig> --start --voll`. Werkzeuge, die sonst
@@ -75,7 +79,7 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   irgendetwas übersprungen wurde – ausser Art «signier» / «geprueft», siehe unten). «1x» in der Liste = genau ein zweiter
   Versuch für Tests, die unter Last wackeln (wird als Warnung gemeldet).
   Die **Art** jedes Laufs steht in der Zusammenfassung der Auswahl («Art: voll · thema · signier · geprueft · doppelt · probe»,
-  Ausgabe `art`); `release.py` entscheidet damit, ob ein Lauf für ein Release zählt (`docs/regeln/Release.md`).
+  Ausgabe `art`; seit 23.12.2026 dazu «kurz» und im Vorlauf «vorlauf»); `release.py` entscheidet damit, ob ein Lauf für ein Release zählt (`docs/regeln/Release.md`).
 - **Schnellere Releases ohne Qualitätsverlust** (Besitzer 22.11.2026, `ci_auswahl.py`):
   - **main:** jeder Push ALLES, dazu **jede Nacht ein voller Lauf** (`schedule` 01:37 UTC, eigene concurrency-Gruppe,
     ersetzt nie einen wartenden Push-Lauf). **Ausnahme ab 13.12.2026** (Besitzer: «Nach Veröffentlichung auf main nur
