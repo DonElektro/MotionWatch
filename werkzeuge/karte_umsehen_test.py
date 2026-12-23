@@ -177,6 +177,9 @@ def main():
             if a.bilder:
                 pg.screenshot(path=os.path.join(a.bilder, "umsehen_quer.png"))
             pg.keyboard.press("Escape"); pg.wait_for_timeout(800); ok(pg.evaluate("() => !KU.st"), "Esc schliesst")
+            pg.set_viewport_size({"width": 390, "height": 844}); pg.evaluate("() => localStorage.removeItem('mw-kq-3d')"); pg.goto(base + "/karte?welt=ch&umsehen=1")
+            pg.wait_for_function("() => window.KQMAP && KQMAP.loaded() && document.getElementById('ku-b') && !document.getElementById('ku-b').hidden", timeout=90000)
+            y_ = pg.locator("#ku-b").bounding_box()["y"]; ok(0 < y_ < 800, f"/karte?welt=ch&umsehen=1: 3D an, Knopf im Bild (y = {y_:.0f})")
             ok(not errs, "keine JS-Fehler" + (f" ({errs[:3]})" if errs else ""))
             ok(not aussen, "keine Anfrage nach aussen" + (f" ({aussen[:3]})" if aussen else ""))
             br.close()

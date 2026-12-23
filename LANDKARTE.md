@@ -4508,7 +4508,7 @@ Ansicht «Höhe» auf der Karte (/karte) – farbige Höhenlinien («Linien») o
 - Themen (CI): karte, programm
 - Tests: `werkzeuge/karte_flug_test.py` · Selbsttest `flug_selftest`
 
-### `639zzzzzzj_karte_umsehen.py` · 337 Zeilen
+### `639zzzzzzj_karte_umsehen.py` · 338 Zeilen
 «Umsehen» auf der 3D-Karte (/karte) – das Handy drehen und neigen steuert den Blick vom eigenen Standort aus, mit Höhen-Regler, Kompass, Gipfeln mit Höhe und Entfernung.
 - Einstieg (Kopf): UM_JS (window.KU: start(), ende()), ku_namen() (GET /karte/namen/<key>.json)
 - Entscheide (Kopf): drehen = Richtung, neigen = Blick, Höhe 2–1000 m (Start 120 m), Finger korrigiert den Kompass, Standort bleibt im Browser (Besitzer 23.12.2026, 17:02)
