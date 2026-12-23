@@ -438,7 +438,7 @@ func _card_k1() -> void:
 			h._text(v, T.t("Der warme Fleck liegt knapp ausserhalb des Wärmebilds – ein paar Schritte vor dem Zelteingang. Geh hin – mit «Erkunden» oder mit der Ansicht – und such es."), 14, UI.TXT)
 	else:
 		h._text(v, T.t("Die Aufnahme dazu fehlt (Nacht übersprungen). Etwas liegt ein paar Schritte vor dem Zelt im Gras – «Hinweis» zeigt, wo."), 14, UI.TXT)
-	var r: HBoxContainer = h._row(v)
+	var r: Container = h._row(v)
 	h._button(r, T.t("Suchen gehen"), _search, true)
 	h._button(r, T.t("Aufnahmen"), func(): h._show_clips(reshow))
 	h._button(r, T.t("Beenden"), h.stop)
@@ -555,7 +555,7 @@ func _card_code(k: String) -> void:
 	elif _tries >= 2:
 		h._text(v, T.t("Tipp: Die Aufnahme «Zahlen an der Wand» – unten im Wärmebild, vergrössert.") if k == "k2"
 				else T.t("Tipp: Die Aufnahme «Die Glocke, ganz nah» aus der 2. Nacht – die Uhrzeit steht oben links und in der Liste."), 14, UI.MUT)
-	var r: HBoxContainer = h._row(v)
+	var r: Container = h._row(v)
 	_entry = LineEdit.new()
 	_entry.placeholder_text = T.t("4 Ziffern") if k == "k2" else T.t("HH:MM")
 	_entry.max_length = 5
@@ -564,7 +564,7 @@ func _card_code(k: String) -> void:
 	r.add_child(_entry)
 	h._button(r, T.t("Öffnen"), func(): _try(k), true)
 	_msg = h._text(v, "", 14, UI.RED)
-	var r2: HBoxContainer = h._row(v)
+	var r2: Container = h._row(v)
 	h._button(r2, T.t("Hinweis"), _hint)
 	h._button(r2, T.t("Aufnahmen"), func(): h._show_clips(reshow))
 	h._button(r2, T.t("Beenden"), h.stop)

@@ -255,6 +255,8 @@ func arrows_free() -> bool:
 	"""may the arrows turn the view? Not where they already do something"""
 	if _blocked() or main.karte == null or main.karte.visible:
 		return false
+	if main.news != null and main.news.visible:
+		return false                                   # «Neu in dieser Version»: the arrows choose a row
 	if main.mover_on or main.spectate:
 		return false                                   # rover_pad.gd: the arrows drive the mover
 	if main.localplay != null and main.localplay.active:

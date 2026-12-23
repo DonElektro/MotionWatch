@@ -463,11 +463,14 @@ func _control(d: Dictionary) -> Dictionary:
 			main.start_info = "Dein Platz: MoveEye kennt seinen Ort nicht (GPS oder Ort in den Einstellungen) – Zonen und Patrouille kommen trotzdem"
 		main._settings_dirty = true
 		return {"ok": true, "twin": main.twin_info(), "map": d.has("lat")}
-	elif a == "news":                                  # 3D-3.82: {do: info | show | close | go (v: Version, Links zu Neuerungen)}
+	elif a == "news":                                  # 3D-3.82: {do: info | show (vs) | tap (id «3.128.0:figur») | ok | close = «Später»} (news.gd)
 		if str(d.get("do", "")) == "show":
 			main.news.show_news(main.news.pick(d.get("vs", [])))   # vs: these versions (tests), otherwise the new ones
-		elif str(d.get("do", "")) == "go":
-			return {"ok": true, "go": main.news.go(str(d.get("v", ""))), "news": main.news.info()}
+		elif str(d.get("do", "")) == "tap":
+			return {"ok": true, "tap": main.news.tap(str(d.get("id", ""))), "news": main.news.info()}
+		elif str(d.get("do", "")) == "ok":
+			main.news.erledigt()
+			main.news._zu()
 		elif str(d.get("do", "")) == "close":
 			main.news.close(bool(d.get("off", false)))
 		return {"ok": true, "news": main.news.info()}
@@ -605,6 +608,8 @@ func _control(d: Dictionary) -> Dictionary:
 		return main.sleeper.command(d)
 	elif a == "handy":                                 # Handy-Modus (handy.gd): info / mode / sheet / close / win / panel
 		return main.handy.control(d) if main.handy != null else {"ok": false, "error": "no handy"}
+	elif a == "ein_fenster":                           # ein_fenster.gd: welche grossen Fenster offen sind, was von selbst zuging
+		return main.ein_fenster.info() if main.ein_fenster != null else {"ok": false}
 	elif a == "waechter":                              # fenster_waechter.gd: info (welche Fenster eingepasst wurden)
 		return main.waechter.info() if main.waechter != null else {"ok": false, "error": "no waechter"}
 	elif a == "fenster":                               # Paket «Fenster» (fenster.gd): info / drag / resize / close / list / check / reset

@@ -136,8 +136,8 @@ static func autostart_pruefen(m) -> void:
 	if not an:
 		return
 	await m.get_tree().create_timer(3.0).timeout          # the start of the simulator first (scene, panel, news)
-	if m.get("news") != null and m.news.has_method("close"):
-		m.news.close(false)                                 # (like «OK» on the card; before: close() without the argument = script error)
+	if m.get("news") != null and m.news.has_method("weichen"):
+		m.news.weichen()                                    # (comes back on the start view)
 	var k = ensure(m)
 	if k.running:
 		return
@@ -1355,7 +1355,7 @@ func eingabe(dt: float) -> Dictionary:
 			k += Vector2(-ls.y, ls.x)
 			run = run or ls.length() > 0.97
 		if rs.length() > 0.0:
-			look += Vector2(rs.x * 2.4, -rs.y * 1.3 * (-1.0 if main.pad_inv_y else 1.0)) * dt
+			look += Vector2(rs.x * 2.4, pm.blick_y(rs.y) * 1.3) * dt
 		var p5 := pad_ps5()
 		if p5:                                                 # PS5-Standard (29.11.2026, 18:10): L3 sprinten (an bis zum Anhalten),
 			if pm.hit("l3"):                                   # ✕ springen, □ Aktion, ○ ducken, R2 Foto, △ Maggie (Belegung)

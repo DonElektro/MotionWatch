@@ -76,6 +76,8 @@ func _welt() -> void:
 	if t == null:
 		_ende()
 		return
+	m.news_popup = false                                # «Neu in dieser Version» (fresh test HOME) comes by itself after 3 s; as long as it
+	m.news.close(false)                                 # is open the arrows choose a row (news.gd; afterwards: neu_sim_test.gd part 5)
 	t.test_mouse = Vector2(300, 300)
 	m.explore.set_on(false)
 	m.set_mover(false)

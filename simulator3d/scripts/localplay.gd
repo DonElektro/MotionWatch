@@ -337,7 +337,7 @@ func _pad(dt: float) -> void:
 	if card.visible:                                        # lobby / end: ✚ + A on the buttons of the card
 		pm.nav_tick(devs)
 		acts = acts.filter(func(a): return not a in ["light", "lamp", "catch", "stone"])   # A belongs to the card here
-	var lk: Vector2 = pm.look(devs)
+	var lk: Vector2 = pm.look(devs) if role == "guard" else pm.blick(devs)   # guard = the head, runner = the view
 	var mv: Vector2 = pm.move(devs)
 	var dp: Vector2 = Vector2.ZERO if card.visible else pm.dpad(devs)
 	if role == "guard":
@@ -732,6 +732,8 @@ func _open_menu() -> void:
 		v.add_child(b)
 		if pad_on() and d[0] == "Weiterspielen":
 			b.grab_focus.call_deferred()                    # 3D-4.13: ✚ + A in the menu
+	if main.padmap != null:
+		v.add_child(main.padmap.y_schalter())              # 23.12.2026: derselbe Schalter wie Mover › Controller
 	card.visible = false
 	_center.call_deferred(menu_box)
 

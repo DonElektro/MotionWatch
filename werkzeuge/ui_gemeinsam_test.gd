@@ -332,6 +332,4 @@ func _neu_links(d: Dictionary, M) -> void:
 	eq("Links eigene Wahl an", N.links_on(m), true)
 	m.news_links = "off"
 	eq("Links eigene Wahl aus", N.links_on(m), false)
-	eq("Links MoveEye-Seite", N.mw_href({"einstellung": "dev_area"}), "/settings?setting=dev_area")
-	eq("Links MoveEye-Abschnitt", N.mw_href({"anker": "sec:Backup"}), "/settings?open=sec%3ABackup")
-	eq("Links MoveEye-Seite fest", N.mw_href({"seite": "/case"}), "/case")
+	eq("Neu in …: Einträge des Simulators", N.punkte().is_empty(), false)   # Inhalt und Ziele: neu_sim_test.gd (Sim 3.130.0)
