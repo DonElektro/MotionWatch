@@ -49,7 +49,7 @@ def saetze():
                         tiefe += (c == "(") - (c == ")")
                     i += 1
                 a = src[m.end():i - 1]
-                w = re.search(r'"(%s)"(?: if .* else "(%s)")?\s*$' % (WER, WER), a)
+                w = re.search(r'"(%s)"(?: if .* else "(%s)")?(?:, *[\d.]+(?:, *"\w+")?)?\s*$' % (WER, WER), a)
                 if not w:
                     continue
                 txt = re.findall(Q, a[:w.start()])

@@ -1003,10 +1003,10 @@ func _schritt_tick() -> void:
 			_ueber_ziel()
 	elif schritt.has("naechstes"):
 		_ziel_p = _ziel_ersatz()                           # the nearest log / mark still open
-	if not abschnitt_angebot and uhr - float(schritt.get("_t0", uhr)) > stecken_s() and stimme_rest() <= 0.0:
+	if not abschnitt_angebot and uhr - float(schritt.get("_t0", uhr)) > stecken_s():
 		abschnitt_angebot = true
 		_marker_t = 3.0
-		sag(tx("Hängst du fest? Der leuchtende Punkt zeigt den Weg – oder im Pausenmenü: «Zum nächsten Abschnitt springen»."), "blinki")
+		sag(tx("Hängst du fest? Der leuchtende Punkt zeigt den Weg – oder im Pausenmenü: «Zum nächsten Abschnitt springen»."), "blinki", 0.0, "schritt")   # (the offer at once, his line after the voice)
 	var b := str(schritt.get("bis", ""))
 	var fertig := false
 	if b.begins_with("ort:"):
