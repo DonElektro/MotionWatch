@@ -203,6 +203,12 @@ def innen(datei, home, beispiel):
     CFG = ns["CFG"]
     ns["save_settings"] = lambda *a, **k: None
     ns["selfheal_restart"] = lambda part, why: print("  (Selbstheilung hätte neu gestartet: %s %s)" % (part, why), flush=True) or False
+    # The cut runs with nice 15 (it must never slow the watch down). On a full computer that means: it only gets what is left over - next to
+    # other tests it stood nearly still and the test ran into its time limit (23.12.2026: part A over 10 min instead of 3, with two
+    # busy programs beside it on 2 cores). So: check that the cut IS polite, then let it compute normally here.
+    p_ = subprocess.run([sys.executable, "-c", "import os; print(os.nice(0))"], capture_output=True, text=True, preexec_fn=ns["_wh_nice"])
+    ok(p_.stdout.strip() == str(min(19, os.nice(0) + 15)), "der Schnitt läuft höflich (nice 15): %s" % p_.stdout.strip())
+    ns["_wh_nice"] = lambda: None
     CFG["record_dir"] = os.path.join(home, "recordings")
     root = ns["wh_root"]()
     t_ = time.time()
@@ -402,6 +408,19 @@ def browser(datei, home, bilder):
             ok(code == 404, "nicht erlaubt: %s (%s)" % (bad, code))
         from playwright.sync_api import sync_playwright
         sc_path = os.path.join(home, "recordings", "wandern", TID, "highlights", "schnitt.json")
+
+        def bis(pg, cond, sek=20):
+            """the choice of the page is on the disk (it saves a moment after the tap; on a full computer later than any fixed wait)"""
+            t_, sc = time.time(), {}
+            while time.time() - t_ < sek:
+                try:
+                    sc = json.load(open(sc_path))
+                    if cond(sc):
+                        break
+                except ValueError:                           # (just being written)
+                    pass
+                pg.wait_for_timeout(150)
+            return sc
         with sync_playwright() as pw:
             br = pw.chromium.launch(args=["--no-proxy-server"])
             for gname, vp, mob in [("handy", {"width": 390, "height": 844}, True), ("pc", {"width": 1280, "height": 900}, False)]:
@@ -428,18 +447,15 @@ def browser(datei, home, bilder):
                     pg.screenshot(path=os.path.join(bilder, "tourvideo_%s_oben.png" % gname))
                 sc0 = json.load(open(sc_path))
                 pg.locator(".wh-tile").nth(0).locator("input[type=checkbox]").click()
-                pg.wait_for_timeout(1800)
-                sc1 = json.load(open(sc_path))
+                sc1 = bis(pg, lambda s_: s_["items"][0]["on"] != sc0["items"][0]["on"])
                 ok(sc1["items"][0]["on"] == (not sc0["items"][0]["on"]), "%s: an / aus kommt an" % gname)
                 pg.locator(".wh-tile").nth(0).locator("button", has_text="▶").click()
-                pg.wait_for_timeout(1800)
-                sc2 = json.load(open(sc_path))
+                sc2 = bis(pg, lambda s_: s_["items"][1]["id"] == sc1["items"][0]["id"])
                 ok(sc2["items"][1]["id"] == sc1["items"][0]["id"], "%s: ▶ schiebt nach hinten" % gname)
                 pg.locator("#wh-fmts button[data-fmt=mittel]").click()
-                pg.wait_for_timeout(1800)
-                ok(json.load(open(sc_path))["format"] == "mittel", "%s: Format mittel gewählt" % gname)
+                ok(bis(pg, lambda s_: s_["format"] == "mittel")["format"] == "mittel", "%s: Format mittel gewählt" % gname)
                 pg.locator("#wh-fmts button[data-fmt=kurz]").click()
-                pg.wait_for_timeout(1500)
+                ok(bis(pg, lambda s_: s_["format"] == "kurz")["format"] == "kurz", "%s: Format wieder kurz" % gname)
                 pg.goto(base + "/more", wait_until="domcontentloaded")
                 pg.wait_for_timeout(1500)
                 ok(pg.evaluate("() => !!document.querySelector('a#m-tourvideo') && !!document.querySelector('.mg-travel a#m-tourvideo')"),
