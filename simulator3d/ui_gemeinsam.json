@@ -192,6 +192,14 @@
  },
  "neu_punkte": {
   "moveeye": {
+   "5.29.0": {
+    "punkte": [
+     {"id": "umsehen", "ziel": {"seite": "/karte?welt=ch&umsehen=1"},
+      "name": {"de": "Umsehen mit dem Handy", "en": "Look around with the phone", "fr": "Regarder autour avec le téléphone", "it": "Guardarsi intorno con il telefono", "rm": "Guardar enturn cun il telefonin"},
+      "text": {"de": "Auf der 3D-Karte «Umsehen» tippen, dann das Handy drehen und neigen: Gipfel, Kompass, Sonne und Mond.", "en": "Tap “Look around” on the 3D map, then turn and tilt the phone: peaks, compass, sun and moon.", "fr": "Toucher « Regarder autour » sur la carte 3D, puis tourner et incliner le téléphone : sommets, boussole, soleil et lune.", "it": "Toccare «Guardarsi intorno» sulla mappa 3D, poi girare e inclinare il telefono: cime, bussola, sole e luna.", "rm": "Tutgar «Guardar enturn» sin la charta 3D, lura volver ed inclinar il telefonin: pizs, busla, sulegl e glina."},
+      "link": {"de": "Zur Karte ›", "en": "To the map ›", "fr": "Vers la carte ›", "it": "Alla mappa ›", "rm": "Tar la charta ›"}}
+    ]
+   },
    "5.28.0": {
     "punkte": [
      {"id": "streifen", "ziel": {"seite": "/?vo=1"},
