@@ -850,7 +850,32 @@ def sommer_bild(n=1024):
     return Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8), "L").convert("RGB")
 
 
+def leicht_bilder(fein, leicht):
+    """Bilder der einfachen Fassung (koepfe_leicht.gd): halb so gross; exact = Farbe auch dort, wo Alpha 0 ist"""
+    aus = io.BytesIO()
+    with zipfile.ZipFile(fein) as z, zipfile.ZipFile(leicht) as l, zipfile.ZipFile(aus, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as o:
+        def rein(nm, d):
+            i = zipfile.ZipInfo(nm, (2026, 12, 23, 0, 0, 0))
+            i.compress_type = zipfile.ZIP_DEFLATED
+            o.writestr(i, d)
+        for nm in l.namelist():
+            if not nm.endswith(".webp"):
+                rein(nm, l.read(nm))
+        for nm in json.loads(z.read("koepfe.json"))["bilder"]:
+            im = Image.open(io.BytesIO(z.read(nm + ".webp")))
+            if im.width > 256 and nm != "straehne":
+                h = (im.width // 2, im.height // 2)
+                im = Image.merge(im.mode, [c.resize(h, Image.BOX) for c in im.split()])
+            b = io.BytesIO()
+            im.save(b, "WEBP", quality=90, method=5, exact=True, lossless=nm == "muster")
+            rein(nm + ".webp", b.getvalue())
+    open(leicht, "wb").write(aus.getvalue())
+    print("%s: %.2f MB" % (leicht, len(aus.getvalue()) / 1048576.))
+
+
 def main():
+    if sys.argv[1] == "--leicht-bilder":
+        return leicht_bilder(*sys.argv[2:4])
     data, fig_zip, out_zip = sys.argv[1:4]
     import koepfe_haare as HA
     import koepfe_huete as HU

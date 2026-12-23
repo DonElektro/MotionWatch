@@ -11,8 +11,8 @@ extends RefCounted
 const RUHE_LAECHELN := 0.16                  # in Ruhe freundlich, nicht streng
 # zwei Fassungen mit gleicher Auswahl: fein (PC) und einfach (Web, Handy, Lite; werkzeuge/koepfe_leicht.gd). [Datei, Grösse, SHA-256]:
 # koepfe_ins_paket.sh und das Nachladen prüfen damit; nach jedem Bau nachführen (werkzeuge/koepfe_ins_paket.sh --eintragen)
-const PAKET_FEIN := ["koepfe_v1.zip", 0, ""]
-const PAKET_EINFACH := ["koepfe_leicht_v1.zip", 0, ""]
+const PAKET_FEIN := ["koepfe_v1.zip", 47777087, "51c3ecc392f766710916b618f11277d2c9e7c5a5ecad347907a450815e9e4aa6"]
+const PAKET_EINFACH := ["koepfe_leicht_v1.zip", 15714920, "948c7a1937aea09f7917a545c5ae92fcecd9be63183e90e49d8d374bb0bda990"]
 const PAKETE := {"fein": PAKET_FEIN, "einfach": PAKET_EINFACH}
 const PAKET_URL := "https://raw.githubusercontent.com/DonElektro/MotionWatch/main/simulator3d/pakete/"
 const AUGEN := {"f": Color(0.30, 0.40, 0.33), "m": Color(0.34, 0.24, 0.15)}
@@ -62,7 +62,7 @@ const HUTFARBE := {"muetze": ["8c2f2b", "e9dfc8"], "hut": ["7d7150", "3a3120"], 
 # acht Gesichter: Mischung der Formen im Paket (werkzeuge/koepfe_paket.py REGLER), 1 = wie gerechnet
 const GESICHTER := {"1": {},
 		"2": {"nase_breit": -0.4, "nase_spitz": 0.7, "wangen": 0.35, "augen_gross": 0.5, "kinn_breit": -0.4, "lippen": 0.3},
-		"3": {"kinn_breit": 0.8, "kinn_lang": 0.5, "backen": 0.6, "nase_lang": 0.4, "augen_gross": -0.3, "wangen": -0.4},
+		"3": {"kinn_breit": 0.45, "kinn_lang": 0.25, "backen": 0.6, "nase_lang": 0.4, "augen_gross": -0.3, "wangen": -0.4},
 		"4": {"nase_hoecker": 0.8, "nase_lang": 0.6, "wangen": -0.6, "backen": 0.5, "kopf_lang": 0.4, "mund_breit": 0.2},
 		"5": {"wangen": 0.9, "nase_breit": 0.4, "kinn_breit": 0.4, "augen_weit": 0.4, "mund_breit": 0.3, "lippen": 0.2},
 		"6": {"asien": 1.0, "augen_schraeg": 0.3, "wangen": 0.2},
@@ -107,6 +107,8 @@ var _ziel := Vector2.ZERO
 var _naechst := 1.0
 var _vor := Vector3.ZERO                      # Blickrichtung des Kopfes im Knochen «Head»
 var _lid := 0.0
+var _red := 0.0                               # Uhr des Mundes beim Sprechen
+var _mund := {}
 var _fest := {}                              # von aussen gesetzte Mimik
 
 
@@ -318,7 +320,15 @@ static func _netz(datei: String, nm: String, reg_datei: String, reg: Dictionary,
 	out.blend_shape_mode = q.blend_shape_mode
 	for si in range(q.get_surface_count()):
 		var ar := q.surface_get_arrays(si)
-		var bs := q.surface_get_blend_shape_arrays(si)
+		var bs: Array = q.surface_get_blend_shape_arrays(si) if nb > 0 and DisplayServer.get_name() != "headless" else []
+		if bs.size() != nb:                                       # --headless gibt keine heraus: Formen ohne Wirkung (nur Tests)
+			bs = []
+			for i in range(nb):
+				var leer := []
+				leer.resize(Mesh.ARRAY_MAX)
+				leer[Mesh.ARRAY_VERTEX] = (ar[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+				leer[Mesh.ARRAY_NORMAL] = (ar[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
+				bs.append(leer)
 		var mat: Material = q.surface_get_material(si)
 		var mn := str(mat.resource_name) if mat != null else ""
 		var P: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
@@ -724,8 +734,41 @@ func _setzen(form: String, wert: float) -> void:
 			m.set_blend_shape_value(i, wert)
 
 
+func _reden(dt: float) -> void:
+	"""Mund beim Sprechen (anim_mensch.gd sprechen(), z. B. Sätze in der Geschichte), Freude und Schreck im Gesicht"""
+	var an = fig.a.get("anim")
+	if an == null or _fest.has("mund_auf"):
+		return
+	var now: float = fig.a.now_s()
+	var gf: String = an.gefuehl if now < an._gefuehl_bis else ""
+	if gf == "" and now < fig.a.startle_until:
+		gf = "schreck"
+	var ziel := {"mund_auf": 0.0, "mund_rund": 0.0, "laecheln": RUHE_LAECHELN, "brauen_hoch": 0.0}
+	if now < an.sprech_bis:
+		_red += dt
+		var silbe := 0.5 + 0.5 * sin(_red * 17.0 + 2.6 * sin(_red * 5.3))
+		ziel["mund_auf"] = 0.10 + 0.42 * silbe * (0.55 + 0.45 * sin(_red * 2.9 + 1.0))
+		ziel["mund_rund"] = 0.45 * clampf(sin(_red * 7.1 + 1.7 * sin(_red * 3.3)), 0.0, 1.0)
+		ziel["brauen_hoch"] = 0.35 * clampf(sin(_red * 1.7), 0.0, 1.0)
+		ziel["laecheln"] = 0.08
+	if gf == "freude":
+		ziel["laecheln"] = 0.85
+		ziel["brauen_hoch"] = 0.3
+	elif gf == "schreck":
+		ziel["mund_auf"] = 0.7
+		ziel["brauen_hoch"] = 1.0
+		ziel["laecheln"] = 0.0
+	for f in ziel:
+		var v: float = lerpf(float(_mund.get(f, RUHE_LAECHELN if f == "laecheln" else 0.0)), ziel[f], 1.0 - exp(-dt * 22.0))
+		if absf(v - float(_mund.get(f, -1.0))) > 0.002 and not _fest.has(f):
+			_mund[f] = v
+			_setzen(f, v)
+
+
 func takt(dt: float) -> void:
 	"""jedes Bild: blinzeln (alle 2-6 s, manchmal doppelt), der Blick springt ein wenig"""
+	if dt > 0.0:
+		_reden(dt)
 	if dt <= 0.0 or _fest.has("blinzeln_l"):
 		return
 	_t += dt

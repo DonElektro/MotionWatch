@@ -1,8 +1,10 @@
 extends SceneTree
 ## Leichte Fassung des Köpfe-Pakets für schwache Rechner, Web und Handy (figur_kopf.gd, «Darstellung der Figur: Einfach»):
-##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/koepfe_leicht.gd" -- pakete/koepfe_v1.zip pakete/koepfe_leicht_v1.zip
+## (mit xvfb-run statt --headless: ohne Grafik gibt Godot die Blend Shapes nicht heraus)
+##   cd simulator3d && HOME=<test-home> xvfb-run -a <godot> --path . -s "$PWD/../werkzeuge/koepfe_leicht.gd" -- pakete/koepfe_v1.zip pakete/koepfe_leicht_v1.zip
 ## Gleiche Auswahl wie die feine Fassung, weniger Dreiecke (feste Teile: LOD-Rechnung von Godot; Haare, Bart, Brauen: weniger, dafür
-## breitere Strähnen), Bilder halb so gross. Regler und Mimik bleiben. Netze als var_to_bytes (Name -> Felder), Verzeichnis: koepfe.json.
+## breitere Strähnen). Bilder (halb so gross) danach: python3 werkzeuge/koepfe_paket.py --leicht-bilder <fein.zip> <leicht.zip>.
+## Regler und Mimik bleiben. Netze als var_to_bytes (Name -> Felder), Verzeichnis: koepfe.json.
 
 const ANTEIL := {"Haut": 0.30, "Augen": 0.5, "Zaehne": 0.5}     # Rest: 0.20
 const KLEIN := 0.20
@@ -41,12 +43,6 @@ func _initialize() -> void:
 		t["file"] = str(t["file"]).replace(".glb", ".bin")
 	for k in man["koepfe"]:
 		man["koepfe"][k]["file"] = str(man["koepfe"][k]["file"]).replace(".glb", ".bin")
-	for n in man["bilder"]:
-		var im := Image.new()
-		im.load_webp_from_buffer(z.read_file(str(n) + ".webp"))
-		if im.get_width() > 256 and n != "straehne":
-			im.resize(im.get_width() / 2, im.get_height() / 2, Image.INTERPOLATE_LANCZOS)
-		_rein(w, str(n) + ".webp", im.save_webp_to_buffer(true, 0.9) if not n in ["muster"] else im.save_webp_to_buffer(false))
 	man["leicht"] = true
 	_rein(w, "LIZENZ.txt", z.read_file("LIZENZ.txt"))
 	_rein(w, "koepfe.json", JSON.stringify(man, " ").to_utf8_buffer())
@@ -75,7 +71,7 @@ func _datei(b: PackedByteArray) -> Array:
 		var q: ArrayMesh = m.mesh
 		var nm := str(m.name)
 		var ar := q.surface_get_arrays(0)
-		var bs := q.surface_get_blend_shape_arrays(0) if q.get_blend_shape_count() > 0 else []
+		var bs: Array = q.surface_get_blend_shape_arrays(0) if q.get_blend_shape_count() > 0 else []
 		var ix: PackedInt32Array = ar[Mesh.ARRAY_INDEX]
 		var mat := str(q.surface_get_material(0).resource_name)
 		vor += ix.size() / 3
@@ -88,12 +84,12 @@ func _datei(b: PackedByteArray) -> Array:
 		elif mat in ["kopf_haar", "kopf_haerchen", "kopf_wimper"]:
 			neu = _straehnen(P.size(), ix, 3 if mat == "kopf_haar" else 2)
 		else:
-			neu = _weniger(q, ar, bs, float(ANTEIL.get(nm, KLEIN)))
+			neu = _weniger(q, ar, bs, float(ANTEIL.get(nm, 0.45 if nm.begins_with("Hut_") else KLEIN)))
 		if mat in ["kopf_haar", "kopf_haerchen", "kopf_wimper"]:
 			P = _breiter(P, bs, ix, 1.9 if mat == "kopf_haar" else 1.6)
 			ar[Mesh.ARRAY_VERTEX] = P
 		if fest:
-			_gleich[ck] = neu
+			_gleich[ck] = neu.duplicate()
 		nach += neu.size() / 3
 		# nur noch die benutzten Ecken
 		var nr := PackedInt32Array()
