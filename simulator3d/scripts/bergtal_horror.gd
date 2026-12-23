@@ -501,12 +501,17 @@ func _clear_card() -> void:
 	_msg = null
 
 
+func _bild_b() -> float:
+	"""die Breite des Bilds - die Ebene selbst hat im ersten Bild noch keine Grösse"""
+	return _ui.size.x if _ui.size.x > 200.0 else maxf(300.0, get_viewport().get_visible_rect().size.x)
+
+
 func _new_card(title: String, accent := UI.ORG, width := 600) -> VBoxContainer:
 	_clear_card()
 	_card = PanelContainer.new()
 	_card.add_theme_stylebox_override("panel", UI.box(Color(UI.BG, 0.96), accent, 14, 18, 2))
 	_card.set_anchors_preset(Control.PRESET_CENTER)
-	_card.custom_minimum_size = Vector2(minf(width, _ui.size.x - 24.0) if _ui.size.x > 200.0 else float(width), 0)   # Handy hoch: nie breiter als das Bild
+	_card.custom_minimum_size = Vector2(minf(width, _bild_b() - 24.0), 0)   # Handy hoch: nie breiter als das Bild
 	_ui.add_child(_card)
 	var aussen := VBoxContainer.new()
 	aussen.add_theme_constant_override("separation", 10)
@@ -519,6 +524,7 @@ func _new_card(title: String, accent := UI.ORG, width := 600) -> VBoxContainer:
 	UI.rollen(aussen, v, _ui)
 	var h := Label.new()
 	h.text = title
+	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_theme_font_size_override("font_size", 22)
 	h.add_theme_color_override("font_color", UI.TXT)
@@ -555,7 +561,7 @@ func _text(parent: Control, t: String, size := 15, col := UI.TXT, italic := fals
 	var l := Label.new()
 	l.text = t
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(minf(560.0, _ui.size.x - 64.0) if _ui.size.x > 200.0 else 560.0, 0)
+	l.custom_minimum_size = Vector2(minf(560.0, _bild_b() - 64.0), 0)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	if italic:
@@ -568,7 +574,7 @@ func _text(parent: Control, t: String, size := 15, col := UI.TXT, italic := fals
 
 
 func _row(parent: Control) -> Container:
-	var r: Container = HFlowContainer.new() if _ui.size.x < 600.0 else HBoxContainer.new()   # Handy hoch: Knöpfe brechen um
+	var r: Container = HFlowContainer.new() if _bild_b() < 600.0 else HBoxContainer.new()   # Handy hoch: Knöpfe brechen um
 	for k in ["separation", "h_separation", "v_separation"]:
 		r.add_theme_constant_override(k, 10)
 	parent.add_child(r)

@@ -260,6 +260,7 @@ func tipp(text: String) -> void:
 	if _tipp == null or not running:                     # (Paket «Dauer»: nach dem Verlassen blieb ein Tipp im Bild stehen)
 		return
 	_tipp.text = text
+	_texte_ort()
 	_tipp.visible = true
 	_tipp_until = main.now() + clampf(3.0 + text.length() * 0.06, 5.0, 11.0)
 
@@ -268,6 +269,7 @@ func moveeye_sagt(text: String) -> void:
 	if _me_lbl == null or not running:
 		return
 	_me_lbl.text = text
+	_texte_ort()
 	_me_box.visible = true
 	_me_until = main.now() + clampf(3.0 + text.length() * 0.07, 6.0, 12.0)
 	_me_next = maxf(_me_next, main.now() + 45.0)
@@ -1980,7 +1982,8 @@ func _out_label(size: int) -> Label:
 
 func _texte_ort() -> void:
 	"""Untertitel über der Knopfreihe, das Schild von MoveEye darüber: nichts liegt übereinander"""
-	if _ui.size.x < 600.0:
+	_me_lbl.custom_minimum_size.x = minf(330.0, _bild_b() - 100.0)
+	if _bild_b() < 600.0:
 		_anchor(_tipp, 0.0, 1.0, 1.0, 1.0, 12, -290, -12, -190)
 		_anchor(_me_box, 0.0, 1.0, 1.0, 1.0, 12, -400, -12, -296)
 	else:
@@ -1993,7 +1996,7 @@ func _help_ort(demo: bool) -> void:
 	const Leg = preload("res://scripts/legende.gd")
 	var o: Vector2 = Leg.versatz(main, "maggie_hilfe")
 	_anchor(_help, 1.0, 1.0, 1.0, 1.0, -520 + o.x, -30 + o.y, -16 + o.x, -10 + o.y)
-	var handy: bool = _ui.size.x < 600.0                      # Handy: keine Tastatur-Zeile, dafür Platz (Besitzer 23.12.2026)
+	var handy: bool = _bild_b() < 600.0                      # Handy: keine Tastatur-Zeile, dafür Platz (Besitzer 23.12.2026)
 	_help.visible = not demo and not handy and Leg.an(main, "maggie_hilfe")
 	if _help_griff != null:
 		_help_griff.zustand(not demo and not handy)
@@ -2024,11 +2027,16 @@ func _clear_card() -> void:
 	_card = null
 
 
+func _bild_b() -> float:
+	"""die Breite des Bilds - die Ebene selbst hat im ersten Bild noch keine Grösse"""
+	return _ui.size.x if _ui.size.x > 200.0 else maxf(300.0, get_viewport().get_visible_rect().size.x)
+
+
 func _new_card(title: String, accent := UI.ACC, width := 600) -> VBoxContainer:
 	_clear_card()
 	_card = PanelContainer.new()
 	_card.add_theme_stylebox_override("panel", UI.box(Color(UI.BG, 0.95), accent, 16, 20, 2))
-	_card.custom_minimum_size = Vector2(minf(width, _ui.size.x - 24.0) if _ui.size.x > 200.0 else float(width), 0)   # Handy hoch: nie breiter als das Bild
+	_card.custom_minimum_size = Vector2(minf(width, _bild_b() - 24.0), 0)   # Handy hoch: nie breiter als das Bild
 	_ui.add_child(_card)
 	var aussen := VBoxContainer.new()
 	aussen.add_theme_constant_override("separation", 12)
@@ -2041,6 +2049,7 @@ func _new_card(title: String, accent := UI.ACC, width := 600) -> VBoxContainer:
 	UI.rollen(aussen, v, _ui)
 	var h := Label.new()
 	h.text = title
+	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_theme_font_size_override("font_size", 24)
 	h.add_theme_color_override("font_color", UI.TXT)
@@ -2077,7 +2086,7 @@ func _text(parent: Control, t: String, size := 15, col := UI.TXT) -> Label:
 
 
 func _row(parent: Control) -> Container:
-	var r: Container = HFlowContainer.new() if _ui.size.x < 600.0 else HBoxContainer.new()   # Handy hoch: Knöpfe brechen um
+	var r: Container = HFlowContainer.new() if _bild_b() < 600.0 else HBoxContainer.new()   # Handy hoch: Knöpfe brechen um
 	for k in ["separation", "h_separation", "v_separation"]:
 		r.add_theme_constant_override(k, 10)
 	parent.add_child(r)
