@@ -840,7 +840,7 @@ BK_JS = r"""
     const s = document.createElement("script"); s.src = BASE + "/web/maplibre-gl.js"; s.onload = () => ok(window.maplibregl); s.onerror = () => no(new Error("maplibre")); document.head.appendChild(s); });
   const style = () => fetch(BASE + (dark() ? "/stil_dunkel.json" : "/stil.json")).then(r => r.text()).then(t => {
     const s = JSON.parse(t.split("{B}").join(BASE)); s.sources.land.coordinates = BK.meta.landc;
-    return s; });
+    return window.KQ && KQ.hoeheStil ? KQ.hoeheStil(s) : s; });             // view «Höhe» (639zzzzzzh)
   const D3 = {source: "dem", exaggeration: 1.2};                       // the same source as the relief (a copy stayed empty in WebGL tests)
   function set3d(v, quick) {
     BK.d3 = v; try { localStorage.setItem("mw-bk-3d", v ? "1" : "0"); } catch (e) {}
@@ -1000,7 +1000,7 @@ BK_JS = r"""
       maxBounds: [[b[0] - pd, b[1] - pd], [b[2] + pd, b[3] + pd]], attributionControl: false, fadeDuration: 0, dragRotate: false, pitchWithRotate: false,
       touchPitch: false, renderWorldCopies: false});
     try { map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation(); } catch (e) {}
-    window.KQMAP = map;
+    window.KQMAP = map; if (window.KQ && KQ.hoeheMap) KQ.hoeheMap(map);
     map.addControl(new ml.NavigationControl({showCompass: true, visualizePitch: true}), "top-right");
     if (window.kqFull) kqFull(map);                                     // «⛶» full screen under the compass (639zzq)
     map.on("styleimagemissing", e => { if (String(e.id).startsWith("bk-") && !map.hasImage(e.id)) map.addImage(e.id, icon(e.id.slice(3)), {pixelRatio: 2}); });
@@ -1017,12 +1017,15 @@ BK_JS = r"""
     $("#kq-go").onclick = () => search(q.value, pick);
     map.on("load", () => { BK.ready = true; addLive(); applyGeheim(); if (BK.d3) set3d(true, true); });
     // light / dark like the page: a new style, the own sources and layers (tours, live, suggestions) stay
-    let lastDark = dark();
-    new MutationObserver(() => { const d = dark(); if (d === lastDark) return; lastDark = d;
-      style().then(ns => { map.setStyle(ns, {diff: false, transformStyle: (prev, next) => { if (!prev) return next;
-        Object.keys(prev.sources || {}).forEach(k => { if (!(k in next.sources) || k === "geheim") next.sources[k] = prev.sources[k]; });
-        const ids = new Set(next.layers.map(l => l.id)); (prev.layers || []).forEach(l => { if (!ids.has(l.id)) next.layers.push(l); });
-        if (BK.d3) next.terrain = D3; return next; }}); }).catch(() => {}); }).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+    const art = () => (dark() ? "d" : "l") + (window.KQ && KQ.isHoehe && KQ.isHoehe() ? "h" : "");
+    let lastArt = art();
+    const neuStil = () => { const d = art(); if (d === lastArt) return; lastArt = d;
+      style().then(ns => { if (d !== lastArt) return; map.setStyle(ns, {diff: false, transformStyle: (prev, next) => { if (!prev) return next;
+        Object.keys(prev.sources || {}).forEach(k => { if (k !== "kq-rand" && !(k in next.sources) || k === "geheim") next.sources[k] = prev.sources[k]; });
+        const ids = new Set(next.layers.map(l => l.id)); (prev.layers || []).forEach(l => { if (!ids.has(l.id) && !/^kq-hoehe/.test(l.id)) next.layers.push(l); });
+        if (BK.d3) next.terrain = D3; return next; }}); }).catch(() => {}); };
+    new MutationObserver(neuStil).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+    document.addEventListener("kq-ansicht", neuStil);
     poll(); vorschlaege();
   }
 })();

@@ -9,8 +9,8 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 389 | 15 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 135 | 57 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 392 | 15 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 137 | 58 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 20 | 26 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 82 | 29 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 47 | 26 |
@@ -19,7 +19,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
 | [rechte](#thema-rechte) – Benutzer, Rechte, PIN, Schutz, QR-Karten | 15 | 22 |
 | [funk](#thema-funk) – Morse, Funk, Botschaft im Bild | 3 | 6 |
-| [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 12 | 12 |
+| [karte](#thema-karte) – Offline-Karten, Touren, Orte, Bergtal, Wildcamp | 13 | 13 |
 | [rucksack](#thema-rucksack) – Digitaler Rucksack, Almanach, Packlisten, Vorlesen | 16 | 23 |
 | [homepage](#thema-homepage) – Homepage, Produkt- / Startbilder, Demo beim Host | 10 | 12 |
 | [blinki](#thema-blinki) – Blinki, Chatten mit Claude, Claude-Führer | 41 | 33 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 389 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 392 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -100,7 +100,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 
 Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen
 
-Teile (135):
+Teile (137):
 
 - `137_neuigkeiten.py` – «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster). · Einstieg: news_state(), news_seen(), news_href(), changes_doc() (die Änderungsliste, auch für 584)
 - `138_makeover_design.py` – Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole. · Einstieg: ev_icon(), makeover_head()
@@ -236,6 +236,8 @@ Teile (135):
 - `639zzzzzzzzzzzza_vnc_web_novnc.py` – noVNC 1.7.0 als EIN Skript (VNC_NOVNC_JS) für die Seite «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb). · Einstieg: VNC_NOVNC_JS (Literal, kommt beim Bauen in die Zusatz-ZIP), VNC_NOVNC_SHA256, VNC_NOVNC_VER
 - `639zzzzzzzzzzzzb_vnc_web_rechte.py` – «🖥 Pi-Bildschirm (VNC)» – der Desktop des Pi im Browser (noVNC aus Teil 639zzzzzzzzzzzza) über eine WebSocket-Weiterleitung durch MoveEye zum lokalen… · Einstieg: _ra_639zzzzzzzzzzzzb_vnc() (ROLE_HOOKS), Programmtext in der ZIP (VNC_PY, zd_exec): _639zzzzzzzzzzzzb_routes() (ROUTE_H…
 - `639zzzzzzzzzzzzzv_stil_apple.py` – wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte · Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung (MS_PAG…
+- `639zzzzzzzzzzzzzva_web_unterseiten_bausteine.py` – gemeinsame Bausteine der Unterseiten im neuen Aufbau (Besitzer 23.12.2026): Block, Zeile, Kachel, · Einstieg: UI_PAGES (Namen der Vorlagen eintragen, dann kommt alles über _pf_ui() (PAGE_FILTERS) dazu), ui_look() für Seiten ohne…
+- `639zzzzzzzzzzzzzvc_web_unterseiten_paket2.py` – Unterseiten im neuen Aufbau, Paket 2 (Funk und Spiele, Kamera und Codes, Technik): meldet die Seiten · Einstieg: UI_PAGES (639zzzzzzzzzzzzzva)
 - `639zzzzzzzzzzzzzzp_protokoll_sprache.py` – Protokoll in der gewählten Sprache (Besitzer 22.12.2026) – die Protokoll-Seite, das Protokoll im Pi-Fenster und die Zeile mit dem letzten Push-Grund… · Einstieg: prt_text(text, lang) (in LOG_TEXT_HOOKS, 390: log_text_show), PRT_TAB (Muster -> de / fr / it / rm), PRT_PY (Programmte…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema web):
@@ -296,6 +298,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/ruhig_zeigen_test.py` (Gruppe rechte) – MoveEye 5.1.1 Seiten ruhig zeigen (Teil 639zzzzzzzzzzz, Besitzer 17.12.2026 13:44): <style id=mw-bau-css> zuerst in <head>; /settings /prot…
 - `werkzeuge/seiten_tempo_test.py` (Gruppe rechte) – Seiten-Tempo (Besitzer 18.12.2026 19:10; Teile 530 / 540 / 639o / 639zzzg / 639zzze): /api/schema im Mittel unter 120 ms (web_texts einmal…
 - `werkzeuge/ueber_moveeye_test.py` (Gruppe rechte) – «Über MoveEye» (Teil 584 / 622, MoveEye 4.97.1, Besitzer 15.12.2026 18:36): Kachel «Versionen in der Änderungsliste» = verschiedene Version…
+- `werkzeuge/ui_bausteine_test.py` (Gruppe daten-3) – Bausteine der Unterseiten (Teil 639zzzzzzzzzzzzzva, Besitzer 23.12.2026): Musterseite in Klassisch / Apple, hell / dunkel, Nacht rot, 320 /…
 - `werkzeuge/led_punkte_test.py` (Gruppe kern-6) – LED-Farbpunkte (Teil 639zzzzzzzzzzzzzw, Besitzer 21.12.2026): 21 Farbauswahlen mit Punkt + Blinkmuster, «aus» = Ring; Leiste kompakt (🎓 ohn…
 
 ## Thema fenster
@@ -736,7 +739,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema funk):
 
 Offline-Karten, Touren, Orte, Bergtal, Wildcamp
 
-Teile (12):
+Teile (13):
 
 - `531a_web_push_karten.py` – Web-Seite «Push-Nachrichten» als Karten (Kopf · Wohin · Was · Wann · Erweitert) – baut die Felder des Abschnitts Benachrichtigungen um (530 ruft push… · Einstieg: PUSH_CARDS_JS (pushPanel, in WEB_PAGE eingesetzt)
 - `639wm_karten_mehr.py` – Karten heben sich ab und «Mehr» als Karten (Besitzer 15.12.2026 23:18) – offene Karte mit 2 px Rahmen in Akzentblau, Titel und ▾ blau, die Zeilen auf… · Einstieg: _pf_km() (PAGE_FILTERS: Reiter settings / protect / more, Seite tools), _km_inject(), KM_CSS, KM_JS (window.KMCARDS; 5.…
@@ -749,6 +752,7 @@ Teile (12):
 - `639zzzzzw_wildcamp.py` – «🏕 Wildcamp» auf der Offline-Karte (/karte, Schweiz und Bergtal) – Schutzgebiete aus den offenen Geodaten des Bundes (Wildruhezonen mit Schutzzeit un… · Einstieg: _639zzzzzw_routes() (ROUTE_HOOKS: /karte/wildcamp/<key>/<path:fp>, /api/karte/wildcamp (POST), /api/karte/wildcamp/punk…
 - `639zzzzzwt_osm_pakete.py` – Offline-Pakete aus OpenStreetMap auf der Karte (/karte, Schweiz) – «💧 Trinkwasser» (Trinkwasser / kein Trinkwasser / unklar) und «🏕 Draussen» (Überna… · Einstieg: _639zzzzzwt_routes() (ROUTE_HOOKS: /karte/osm/<pk>/<key>/<path:fp>, /api/karte/osm (POST), /api/karte/osm/<pk>/naechste…
 - `639zzzzzz_karte_ch_3d.py` – «2D / 3D» auf der Schweizer Karte (/karte, «🗺 Schweiz») – Gelände in 3D wie auf der Bergtal-Karte (neigen, drehen, Relief); Höhen-Kacheln (terrarium)… · Einstieg: _639zzzzzz_routes() (ROUTE_HOOKS: /karte/dem/<key>/<int:z>/<int:x>/<int:y>.png), kd_encode(), kd_decode(), kd_png()
+- `639zzzzzzh_karte_hoehe.py` – Ansicht «Höhe» auf der Karte (/karte) – farbige Höhenlinien («Linien») oder eingefärbtes Gelände («Fläche») mit einer Farbskala, die sich dem sichtba… · Einstieg: HOEHE_JS (window.KQ: pref / setPref "hoehe", hoeheArt / setHoeheArt "linien" | "flaeche", hoeheDa, hoeheAt, hoeheStil,…
 - `639zzzzzzzzzzy_pi_auftraege_karte.py` – Karte «📨 Pi-Aufträge» auf der Entwickler-Seite (Besitzer 15.12.2026 20:33) – NUR Anzeige: wie viele Aufträge an den Pi-Claude warten / laufen (mit bi… · Einstieg: PAK_PY (zd_exec, Zusatz-ZIP): pa_karte(), pa_karte_text(), pa_tk() (Fenster), _639zzzzzzzzzzy_routes() (ROUTE_HOOKS: /a…
 
 Tests (`werkzeuge/ci_tests.txt`, Thema karte):
@@ -762,6 +766,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema karte):
 - `werkzeuge/wildcamp_test.py` (Gruppe daten-3) – «🏕 Wildcamp» auf /karte (Teil 639zzzzzw, werkzeuge/wildcamp/paket.py - Paket aus erfundenen LV95-Rohdaten: --pruefen, gleiche Bytes, bekann…
 - `werkzeuge/versteck_test.py` (Gruppe daten-3) – «🔏 Verstecktes im Kanal» im Digitalen Rucksack (Teil 639zzzzzzzzzzzzzm - Format gegen die Vorlage und den Kurzbefehl in node, Grenzen, Emoj…
 - `werkzeuge/trinkwasser_test.py` (Gruppe daten-2) – «💧 Trinkwasser» und «🏕 Draussen» auf /karte (Teil 639zzzzzwt, werkzeuge/osm_pakete/paket.py - Bau aus einem kleinen erfundenen OSM-Auszug:…
+- `werkzeuge/karte_hoehe_test.py` (Gruppe daten-2) – Ansicht «Höhe» auf /karte (Teil 639zzzzzzh - farbige Höhenlinien / Fläche, Skala nach dem Ausschnitt, Höhe beim Antippen, graue Schutzgebie…
 - `werkzeuge/karte_vollbild_test.py` (Gruppe daten-2) – «⛶ Vollbild» der Karten auf /karte (Teil 639zzq, Haken in 639zzzzzt - Knopf unter Zoom / Kompass in Schweiz und Bergtal, Fullscreen API = K…
 - `werkzeuge/karte_3d_test.py` (Gruppe daten-2) – «2D / 3D» der Schweizer Karte (Teil 639zzzzzz - terrarium hin und zurück auf 0.1 m, Kacheln /karte/dem aus einer kleinen Höhendatei = Höhen…
 - `werkzeuge/wetter_ch_test.py` (Gruppe daten-2) – ⛅ Wetter – Schweizer Karte als Grundkarte (639zzzzzzzzzzw, 5.3.0, Besitzer 18.12.2026 22:34): wx_in_ch (Grenze des Kartenpakets), wx_ch / «…

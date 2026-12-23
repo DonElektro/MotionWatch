@@ -1,15 +1,17 @@
-#@ MoveEye – Teil 639zzzzzzh: Ansicht «Höhe» auf der Karte (/karte) – farbige Höhenlinien («Linien») oder eingefärbtes Gelände («Fläche») mit fester Farbskala, genaue Höhe beim Antippen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
+#@ MoveEye – Teil 639zzzzzzh: Ansicht «Höhe» auf der Karte (/karte) – farbige Höhenlinien («Linien») oder eingefärbtes Gelände («Fläche») mit einer Farbskala, die sich dem sichtbaren Gelände anpasst, genaue Höhe beim Antippen. Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: karte, programm
-#@ Einstieg: HOEHE_JS (window.KQ: pref / setPref "hoehe", hoeheArt / setHoeheArt "linien" | "flaeche", hoeheDa, hoeheAt), _pf_639zzzzzzh (PAGE_FILTERS)
+#@ Einstieg: HOEHE_JS (window.KQ: pref / setPref "hoehe", hoeheArt / setHoeheArt "linien" | "flaeche", hoeheDa, hoeheAt, hoeheStil, hoeheMap), _pf_639zzzzzzh (PAGE_FILTERS)
 #@ Überschreibt: –
 #@ Startet: –
-#@ Tests: hoehe_selftest
-#@ Entscheide: Ansicht «Höhe» mit Linien / Fläche, feste Skala, Höhe beim Antippen, graue Schutzgebiete (Besitzer 23.12.2026); Bedienung (Ebenen-Knopf) in einem anderen Teil
+#@ Tests: werkzeuge/karte_hoehe_test.py, hoehe_selftest
+#@ Entscheide: Ansicht «Höhe» mit Linien / Fläche, Farben aus der Skizze, Skala passt sich dem sichtbaren Gelände an (statt fest), Höhe beim Antippen, graue Schutzgebiete (Besitzer 23.12.2026); Bedienung (Ebenen-Knopf) in einem anderen Teil
 # ----------------------------------------------------------------------------
 # Die Stil-Dateien des Kartenpakets (karte-web-2.zip) bleiben unverändert: «Höhe» entsteht im Browser aus dem Topo-Stil.
 #   * Linien: die Ebene topo_hk bekommt ihre Farbe aus «ele»; unter Zoom 11 gibt es keine Höhenlinien im Paket, dort färbt
 #     schwach die Fläche (sie blendet beim Hineinzoomen aus).
 #   * Fläche: Ebene «kq-hoehe» (color-relief, MapLibre 5) aus dem Relief der Topo-Karte, unter Wasser, Wegen und Linien.
+#   * Skala: 2–98 % der Höhen im Ausschnitt, auf glatte Zahlen gerundet, mindestens 45 m; nach dem Schieben / Zoomen, nicht währenddessen.
+#   * Bergtal (639zzzzzt): gleiche Funktionen, Höhen aus dessen Kacheln.
 #   * Gemerkt pro Browser: mw-kq-style = "hoehe", mw-kq-hoehe = "linien" | "flaeche". Nach jedem Wechsel kommt das Ereignis
 #     «kq-ansicht» (document). Die kleinen Karten auf anderen Seiten kennen «hoehe» nicht und zeigen die Vorgabe.
 _HX_HOEHE = {
@@ -39,79 +41,100 @@ body.light .kqh-l div{color:#48484a}
 """
 
 HOEHE_JS = r"""
-// 639zzzzzzh: the view «Höhe» of the big map - contour lines in the colour of their height, or the terrain coloured
+// 639zzzzzzh: the view «Höhe» of the big map (Switzerland and Bergtal) - contour lines in the colour of their height, or the terrain coloured
 (function () {
   const K = window.KQ; if (!K || K.hoeheArt) return;
   const TX = /*KQHTX*/{}, T = k => { let l = "de"; try { l = LANG || "de"; } catch (e) {} return (TX[l] || {})[k] || k; };
-  // one fixed scale: the same colour = the same height everywhere; the light page has the darker row (lines on paper)
-  const H = K.HOEHEN = {m: [400, 800, 1200, 1600, 2000, 2500, 3000, 3700, 4600],
-    dark: ["#34c759", "#a6d644", "#ffd60a", "#ff9500", "#ff453a", "#d648aa", "#af82ff", "#d2c4ff", "#ffffff"],
-    light: ["#1f9d45", "#6f9a12", "#c39200", "#dd6b00", "#d0251b", "#b02a88", "#8250e0", "#5a30b0", "#2c1266"]};
+  // the seven colours of the approved sketch, the same on the dark and the light page; they spread over the heights in view (lo … hi)
+  const C = ["#34c759", "#a6d644", "#ffd60a", "#ff9500", "#ff453a", "#d648aa", "#af82ff"], B = {lo: 400, hi: 3000};
+  const mass = i => B.lo + (B.hi - B.lo) * i / 6;
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-  const mode = () => K.dark() ? "dark" : "light";
-  const pref0 = K.pref, topo0 = K.isTopo, file0 = K.file, style0 = K.styleOf, re0 = K.restyle;
-  K.hoeheDa = () => !!(K.on && K.topo && K.layers && K.layers.topo && K.layers.relief);
+  const berg = () => !!(window.BK && BK.mode === "berg" && BK.on && BK.meta);
+  const pref0 = K.pref, topo0 = K.isTopo, file0 = K.file, style0 = K.styleOf, re0 = K.restyle, MARK = "#hoehe";
+  K.hoeheDa = () => berg() || !!(K.on && K.topo && K.layers && K.layers.topo && K.layers.relief);
   const an = K.isHoehe = () => K.hoeheDa() && get("mw-kq-style") === "hoehe";
   K.pref = () => an() ? "hoehe" : pref0();
   K.isTopo = () => an() || topo0();                       // the same package: credit, legend of the hiking paths
   K.cur = () => an() ? "hoehe" : (K.isSwt() ? "swt" : (topo0() ? "topo" : "std"));
   K.hoeheArt = () => get("mw-kq-hoehe") === "flaeche" ? "flaeche" : "linien";
-  // outside of this outline the relief only holds filled-in values: no colour, no number there
-  const RAND = (() => { const n = ("/*KQHRAND*/".match(/-?\d+/g) || []).map(Number), r = []; let x = 0, y = 0; for (let i = 0; i + 1 < n.length; i += 2) { x += n[i]; y += n[i + 1]; r.push([x / 1e4, y / 1e4]); } if (r.length) r.push(r[0]); return r; })();
-  const drin = (lon, lat) => { let c = !RAND.length; for (let i = 1; i < RAND.length; i++) { const a = RAND[i - 1], b = RAND[i]; if ((a[1] > lat) !== (b[1] > lat) && lon < (b[0] - a[0]) * (lat - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-  const MARK = "#hoehe";
   K.file = () => { const f = file0(); return an() ? f + MARK : f; };
-  const ramp = c => [].concat(...H.m.map((m, i) => [m, c[i]]));
-  // what differs between «Linien» and «Fläche»: only paint, so the switch needs no new style
-  const paint = () => { const d = mode() === "dark", fl = K.hoeheArt() === "flaeche", col = ["interpolate", ["linear"], ["get", "ele"], ...ramp(H[mode()])];
-    return {topo_hk: {"line-color": fl ? (d ? "#0c0e10" : "#2a2622") : col, "line-opacity": fl ? (d ? 0.6 : 0.5) : 1},
-      topo_hk_label: {"text-color": fl ? (d ? "#ffffff" : "#1c1c1e") : col},
-      "kq-hoehe": {"color-relief-opacity": fl ? (d ? 0.68 : 0.62) : ["interpolate", ["linear"], ["zoom"], 10.6, 0.45, 11.4, 0]},
-      "kq-hoehe-w": {"color-relief-opacity": fl ? (d ? 0.68 : 0.62) : 0.45},
-      "kq-hoehe-r": {"fill-opacity": fl ? 1 : ["interpolate", ["linear"], ["zoom"], 10.6, 1, 11.4, 0]}}; };
-  K.styleOf = f => !f.endsWith(MARK) ? style0(f) : style0(f.slice(0, -MARK.length)).then(s0 => {
-    const s = JSON.parse(JSON.stringify(s0)), c = H[mode()], P = paint();
-    const farbe = {"color-relief-color":
-      ["interpolate", ["linear"], ["elevation"], 100, "rgba(0,0,0,0)", 180, c[0], ...ramp(c)]};
-    // the relief starts at zoom 8: for the whole country («weit») the same tiles once more, drawn smaller
-    // «?f=1»: a missing relief tile comes as 0 m (an empty answer would leave the tiles beside it unfinished)
-    s.sources.relief.tiles = s.sources.relief.tiles.map(u => u + "?f=1");
-    s.sources["kq-weit"] = Object.assign({}, s.sources.relief, {tileSize: 64, maxzoom: s.sources.relief.minzoom});
-    s.sources["kq-rand"] = {type: "geojson", data: {type: "Feature", properties: {}, geometry: {type: "Polygon", coordinates: [[[3, 44], [13, 44], [13, 49.5], [3, 49.5], [3, 44]]].concat(RAND.length ? [RAND] : [])}}};
-    const i = s.layers.findIndex(l => l.id === "water"), grund = (s.layers.find(l => l.id === "earth") || {paint: {}}).paint["fill-color"] || (K.dark() ? "#1d2125" : "#f6f4ee");
-    s.layers.splice(i < 0 ? 1 : i, 0, {id: "kq-hoehe-w", type: "color-relief", source: "kq-weit", maxzoom: 7, paint: farbe},
-      {id: "kq-hoehe", type: "color-relief", source: "relief", minzoom: 7, paint: farbe}, {id: "kq-hoehe-r", type: "fill", source: "kq-rand", paint: {"fill-color": grund, "fill-antialias": false}});
-    s.layers.forEach(l => { if (P[l.id]) l.paint = Object.assign({}, l.paint, P[l.id]);
-      if (l.id === "topo_hk") l.paint["line-width"] = dicker(l.paint["line-width"], 1.5);
-      // the hiking paths (yellow / red / blue) must not be taken for a contour line: wider, on a white band
-      if (/^topo_wege/.test(l.id)) l.paint["line-width"] = dicker(l.paint["line-width"], /casing/.test(l.id) ? 1.45 : 1.35);
-      if (l.id === "topo_wege_casing") Object.assign(l.paint, {"line-color": "#ffffff", "line-opacity": 0.92});
-      if (K.dark() && /^(places_|pois|earth_label)/.test(l.id)) l.paint = Object.assign({}, l.paint, {"text-color": "#f2f2f7", "text-halo-color": "#101214", "text-halo-width": 1.6}); });
-    return s; });
-  // a coloured line must be a little wider than a brown one to show its colour (w = interpolate over the zoom)
+  // outside of this outline the relief of Switzerland only holds filled-in values: no colour, no number there
+  const RAND = (() => { const n = ("/*KQHRAND*/".match(/-?\d+/g) || []).map(Number), r = []; let x = 0, y = 0; for (let i = 0; i + 1 < n.length; i += 2) { x += n[i]; y += n[i + 1]; r.push([x / 1e4, y / 1e4]); } if (r.length) r.push(r[0]); return r; })();
+  const rand = () => { if (!berg()) return RAND; const b = BK.meta.bounds; return [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]]; };
+  const drin = (lon, lat, R) => { let c = !R.length; for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i]; if ((a[1] > lat) !== (b[1] > lat) && lon < (b[0] - a[0]) * (lat - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const HK = {topo_hk: 1, "bk-hk": 1}, HT = {topo_hk_label: 1, "bk-hk-text": 1}, WR = {topo_wege_casing: 1, "bk-wege-r": 1}, WG = {topo_wege_1: 1, topo_wege_23: 1, "bk-wege-1": 1, "bk-wege-23": 1, "bk-geheim-weg": 1};
+  // what differs between «Linien» and «Fläche» or between two places is only paint: no new style, no flicker
+  const paint = () => { const d = K.dark(), fl = K.hoeheArt() === "flaeche", r = [].concat(...C.map((c, i) => [mass(i), c])), col = ["interpolate", ["linear"], ["get", "ele"], ...r];
+    const li = {"line-color": fl ? (d ? "#0c0e10" : "#2a2622") : col, "line-opacity": fl ? (d ? 0.6 : 0.5) : 1}, tx = {"text-color": fl ? (d ? "#ffffff" : "#1c1c1e") : (d ? col : "#3a3a3c")};
+    const rc = {"color-relief-color": ["interpolate", ["linear"], ["elevation"], 100, "rgba(0,0,0,0)", 150, C[0], ...r]}, op = d ? 0.68 : 0.62, B_ = berg();
+    const nah = (a, b) => fl || B_ ? (fl ? a : 0) : ["interpolate", ["linear"], ["zoom"], 10.6, b, 11.4, 0];
+    return {topo_hk: li, "bk-hk": li, topo_hk_label: tx, "bk-hk-text": tx, "kq-hoehe": Object.assign({"color-relief-opacity": nah(op, 0.45)}, rc),
+      "kq-hoehe-w": Object.assign({"color-relief-opacity": fl ? op : 0.45}, rc), "kq-hoehe-r": {"fill-opacity": nah(1, 1)}}; };
+  // w = interpolate over the zoom: a coloured line must be wider than a brown one to show its colour
   const dicker = (w, f) => w.map((v, i) => i > 3 && i % 2 === 0 ? ["*", v, f] : v);
-  K.setHoeheArt = v => { put("mw-kq-hoehe", v === "flaeche" ? "flaeche" : "linien");
-    if (an()) { const P = paint(); K.maps.forEach(m => Object.keys(P).forEach(id => { if (m.getLayer(id)) Object.keys(P[id]).forEach(p => m.setPaintProperty(id, p, P[id][p])); })); }
-    melden(); };
-  const melden = () => { zeigen(); document.dispatchEvent(new CustomEvent("kq-ansicht")); };
+  // a topo style (Switzerland or Bergtal) -> the view «Höhe»
+  K.hoeheStil = s0 => { if (!an()) return s0;
+    const s = JSON.parse(JSON.stringify(s0)), P = paint(), B_ = berg(), d = K.dark(), src = B_ ? "dem" : "relief", R = rand(), at = s.layers.findIndex(l => l.id === (B_ ? "bk-relief" : "water"));
+    const grund = B_ ? (d ? "#1d2125" : "#f6f4ee") : (s.layers.find(l => l.id === "earth") || {paint: {}}).paint["fill-color"] || (d ? "#1d2125" : "#f6f4ee");
+    const neu = [{id: "kq-hoehe", type: "color-relief", source: src, paint: {}}, {id: "kq-hoehe-r", type: "fill", source: "kq-rand", paint: {"fill-color": grund, "fill-antialias": false}}];
+    if (!B_) {
+      // «?f=1»: a missing relief tile comes as 0 m (an empty answer would leave the tiles beside it unfinished)
+      s.sources.relief.tiles = s.sources.relief.tiles.map(u => u + "?f=1");
+      // the relief starts at zoom 8: for the whole country («weit») the same tiles once more, drawn smaller
+      s.sources["kq-weit"] = Object.assign({}, s.sources.relief, {tileSize: 64, maxzoom: s.sources.relief.minzoom}); neu[0].minzoom = 7;
+      neu.unshift({id: "kq-hoehe-w", type: "color-relief", source: "kq-weit", maxzoom: 7, paint: {}}); }
+    const w = B_ ? [-1, -1, 1, 1] : [3, 44, 13, 49.5];
+    s.sources["kq-rand"] = {type: "geojson", data: {type: "Feature", properties: {}, geometry: {type: "Polygon", coordinates: [[[w[0], w[1]], [w[2], w[1]], [w[2], w[3]], [w[0], w[3]], [w[0], w[1]]]].concat(R.length ? [R] : [])}}};
+    s.layers.splice(at < 0 ? 1 : at, 0, ...neu);
+    s.layers.forEach(l => { const p = l.paint = Object.assign({}, l.paint, P[l.id]);
+      if (HK[l.id]) p["line-width"] = dicker(p["line-width"], d ? 1.5 : 2);
+      // the hiking paths (yellow / red / blue) must not be taken for a contour line: wider, on a white band
+      if (WR[l.id]) Object.assign(p, {"line-width": dicker(p["line-width"], 1.45), "line-color": "#ffffff", "line-opacity": 0.92}); if (WG[l.id]) p["line-width"] = dicker(p["line-width"], 1.35);
+      if (d && /^(places_|pois|earth_label|bk-orte)/.test(l.id)) Object.assign(p, {"text-color": "#f2f2f7", "text-halo-color": "#101214", "text-halo-width": 1.6}); });
+    return s; };
+  K.styleOf = f => !f.endsWith(MARK) ? style0(f) : style0(f.slice(0, -MARK.length)).then(K.hoeheStil);
+  const farben = () => { const m = window.KQMAP; if (!an() || !m) return; const P = paint();
+    Object.keys(P).forEach(id => { if (m.getLayer(id)) Object.keys(P[id]).forEach(p => m.setPaintProperty(id, p, P[id][p])); }); };
+  K.setHoeheArt = v => { put("mw-kq-hoehe", v === "flaeche" ? "flaeche" : "linien"); farben(); melden(); };
+  const melden = () => { zeigen(); document.dispatchEvent(new CustomEvent("kq-ansicht")); bald(); };
   K.restyle = () => { re0(); melden(); };
-  // ---- the exact height of a point: the relief tile (terrarium) is read in the browser, no new request type ----
+  // ---- the heights: the relief tiles (terrarium) are read in the browser, the same addresses as the map uses ----
   const KA = new Map();
-  const kachel = (z, x, y) => { const L = K.layers.relief, id = z + "/" + x + "/" + y; if (KA.has(id)) return KA.get(id);
-    const p = fetch(location.origin + "/karte/t/" + L.key + "/relief/" + id + "." + (L.ext || "webp")).then(r => { if (r.status !== 200) throw 0; return r.blob(); })
-      .then(b => createImageBitmap(b, {premultiplyAlpha: "none", colorSpaceConversion: "none"})).then(b => {
-        const c = document.createElement("canvas"); c.width = b.width; c.height = b.height; const g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(b, 0, 0);
-        return {n: b.width, d: g.getImageData(0, 0, b.width, b.height).data}; });
-    KA.set(id, p); if (KA.size > 12) KA.delete(KA.keys().next().value); p.catch(() => KA.delete(id)); return p; };
-  K.hoeheAt = (lat, lon) => { if (!K.hoeheDa() || !drin(lon, lat)) return Promise.resolve(null);
-    const z = K.layers.relief.z[1], n = 1 << z, r = lat * Math.PI / 180, fx = (lon + 180) / 360 * n, fy = (1 - Math.asinh(Math.tan(r)) / Math.PI) / 2 * n, x = Math.floor(fx), y = Math.floor(fy);
-    return kachel(z, x, y).then(k => { const px = Math.max(0, Math.min(k.n - 1.001, (fx - x) * k.n - 0.5)), py = Math.max(0, Math.min(k.n - 1.001, (fy - y) * k.n - 0.5)), i = Math.floor(px), j = Math.floor(py), u = px - i, v = py - j;
-      const h = (a, b) => { const o = (b * k.n + a) * 4; return k.d[o] * 256 + k.d[o + 1] + k.d[o + 2] / 256 - 32768; };
-      const e = (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v;
-      return e > 100 && e < 4700 ? e : null; }).catch(() => null); };
-  K.hoeheFarbe = h => { const c = H[mode()].map(x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16))), M = H.m; let i = 0;
-    if (h <= M[0]) return H[mode()][0]; while (i < M.length - 2 && h > M[i + 1]) i++;
-    const t = Math.min(1, (h - M[i]) / (M[i + 1] - M[i])); return "rgb(" + c[i].map((q, j) => Math.round(q + (c[i + 1][j] - q) * t)).join(",") + ")"; };
+  const quelle = () => { if (berg()) return {z: ((s_) => s_ ? [s_.minzoom, s_.maxzoom] : [11, 15])(window.KQMAP && KQMAP.getSource("dem")), u: location.pathname.replace(/\/karte\/?$/, "") + "/karte/berg/" + BK.key + "/dem/", e: ".png"};
+    const L = K.layers.relief; return {z: L.z, u: "/karte/t/" + L.key + "/relief/", e: "." + (L.ext || "webp") + "?f=1"}; };
+  const kachel = (Q, z, x, y) => { const u = Q.u + z + "/" + x + "/" + y + Q.e; if (KA.has(u)) return KA.get(u);
+    const p = fetch(u).then(r => { if (r.status !== 200) throw 0; return r.blob(); }).then(b => createImageBitmap(b, {premultiplyAlpha: "none", colorSpaceConversion: "none"})).then(b => {
+      const c = document.createElement("canvas"); c.width = b.width; c.height = b.height; const g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(b, 0, 0);
+      return {n: b.width, d: g.getImageData(0, 0, b.width, b.height).data}; });
+    KA.set(u, p); if (KA.size > 40) KA.delete(KA.keys().next().value); p.catch(() => KA.delete(u)); return p; };
+  const lage = (lat, lon, z) => { const n = 1 << z; return [(lon + 180) / 360 * n, (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n]; };
+  const wertIn = (k, fx, fy) => { const px = Math.max(0, Math.min(k.n - 1.001, (fx - Math.floor(fx)) * k.n - 0.5)), py = Math.max(0, Math.min(k.n - 1.001, (fy - Math.floor(fy)) * k.n - 0.5)), i = Math.floor(px), j = Math.floor(py), u = px - i, v = py - j;
+    const h = (a, b) => { const o = (b * k.n + a) * 4; return k.d[o] * 256 + k.d[o + 1] + k.d[o + 2] / 256 - 32768; };
+    const e = (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; return e > 100 && e < 4700 ? e : null; };
+  K.hoeheAt = (lat, lon, z) => { if (!K.hoeheDa() || !drin(lon, lat, rand())) return Promise.resolve(null);
+    const Q = quelle(); z = z || Q.z[1]; const [fx, fy] = lage(lat, lon, z); return kachel(Q, z, Math.floor(fx), Math.floor(fy)).then(k => wertIn(k, fx, fy)).catch(() => null); };
+  // ---- the scale follows the terrain in view: after a move, not while moving; a small move keeps the colours ----
+  const STUFEN = [15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1200, 1500];
+  K.hoeheSkala = (a, b) => { for (const s of STUFEN) { const r = s < 50 ? 10 : (s < 100 ? 20 : 50), lo = Math.floor(a / r) * r; if (lo + 3 * s >= b) return {lo, hi: lo + 3 * s}; } return {lo: 0, hi: 4500}; };
+  let tm = 0, nr = 0;
+  const bald = () => { clearTimeout(tm); if (an()) tm = setTimeout(messen, 120); };
+  function messen() {
+    const m = window.KQMAP; if (!m || !an()) return; const me = ++nr, c = m.getCanvas(), w = c.clientWidth, h = c.clientHeight, Q = quelle(), R = rand();
+    const kipp = m.getPitch() > 20, E = []; if (kipp) for (let i = 0; i < 6; i++) for (let j = 0; j < 7; j++) E.push(m.unproject([(i + 0.5) / 6 * w, (0.3 + 0.7 * (j + 0.5) / 7) * h]));   // tilted: what really stands there, without the horizon
+    else [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(p => E.push(m.unproject([p[0] * w, p[1] * h])));
+    let z = Math.max(Q.z[0], Math.min(Q.z[1], Math.floor(m.getZoom()) + 1)); const lo = Math.min(...E.map(e => e.lng)), hi = Math.max(...E.map(e => e.lng));
+    while (z > Q.z[0] && (hi - lo) / 360 * (1 << z) > 4) z--;
+    const P = kipp ? E.filter(e => drin(e.lng, e.lat, R)).map(e => [e.lat, e.lng]) : []; if (!kipp) for (let i = 0; i < 22; i++) for (let j = 0; j < 28; j++) { const u = (i + 0.5) / 22, v = (j + 0.5) / 28, q = k => (E[0][k] * (1 - u) + E[1][k] * u) * (1 - v) + (E[2][k] * (1 - u) + E[3][k] * u) * v, lng = q("lng"), lat = q("lat"); if (drin(lng, lat, R)) P.push([lat, lng]); }
+    Promise.all(P.map(p => { const [fx, fy] = lage(p[0], p[1], z); return kachel(Q, z, Math.floor(fx), Math.floor(fy)).then(k => wertIn(k, fx, fy)).catch(() => null); })).then(V => {
+      V = V.filter(x => x != null).sort((x, y) => x - y); if (me !== nr || V.length < 8) return;
+      const a = V[Math.floor(V.length * 0.02)], b = V[Math.floor(V.length * 0.98)], S = K.hoeheSkala(a, b);
+      if (B.ok && a >= B.lo - 1 && b <= B.hi + 1 && S.hi - S.lo > (B.hi - B.lo) * 0.7) return;
+      if (S.lo === B.lo && S.hi === B.hi) { B.ok = 1; return; }
+      Object.assign(B, S, {ok: 1}); farben(); zeigen(); });
+  }
+  K.hoeheBereich = () => [B.lo, B.hi];
+  K.hoeheFarbe = h => { const t = Math.max(0, Math.min(5.9999, (h - B.lo) / (B.hi - B.lo) * 6)), i = Math.floor(t), c = C.map(x => [1, 3, 5].map(j => parseInt(x.slice(j, j + 2), 16)));
+    return "rgb(" + c[i].map((q, j) => Math.round(q + (c[i + 1][j] - q) * (t - i))).join(",") + ")"; };
   // ---- the scale at the bottom and the height top left (only in the view «Höhe») ----
   let leg = null, box = null, last = null;
   const el = (cls, host) => { const d = document.createElement("div"); d.className = cls; host.appendChild(d); return d; };
@@ -119,16 +142,20 @@ HOEHE_JS = r"""
     const host = document.getElementById("kq-map"); if (!host) return; const v = an();
     if (!leg) { if (!v) return; leg = el("kqh-l", host); leg.id = "kq-skala"; leg.setAttribute("role", "img"); box = el("kqh-h", host); box.id = "kq-hoehe"; box.setAttribute("aria-live", "polite"); }
     leg.hidden = box.hidden = !v; host.classList.toggle("kqh", v); if (!v) return;
-    leg.setAttribute("aria-label", T("Colours of the heights")); leg.textContent = "";
-    const i = document.createElement("i"); i.style.background = "linear-gradient(90deg," + H[mode()].join(",") + ")"; leg.appendChild(i);
-    const r = document.createElement("div"); H.m.forEach((m, k) => { if (k % 2 === 0) { const s = document.createElement("span"); s.textContent = m + (k === H.m.length - 1 ? " m" : ""); r.appendChild(s); } }); leg.appendChild(r);
+    leg.setAttribute("aria-label", T("Colours of the heights") + ": " + B.lo + "–" + B.hi + " m"); leg.textContent = "";
+    const i = document.createElement("i"); i.style.background = "linear-gradient(90deg," + C.join(",") + ")"; leg.appendChild(i);
+    const r = document.createElement("div"); [0, 2, 4, 6].forEach(k => { const s = document.createElement("span"); s.textContent = Math.round(mass(k)) + (k === 6 ? " m" : ""); r.appendChild(s); }); leg.appendChild(r);
     wert();
   }
   function wert() { box.textContent = !last ? T("Tap on the map") : (last.h == null ? T("no height here") : Math.round(last.h) + " m" + (last.see ? " · " + kqT("kind-lake") : ""));
     box.style.borderLeftColor = last && last.h != null ? K.hoeheFarbe(last.h) : "transparent"; }
-  K.hoeheTipp = (m, e) => { if (!an()) return; const see = !!(m.getLayer("water") && m.queryRenderedFeatures(e.point, {layers: ["water"]}).length);
-    const me = last = {h: null, see}; K.hoeheAt(e.lngLat.lat, e.lngLat.lng).then(h => { if (last !== me) return; me.h = h; wert(); }); };
-  const make0 = K.make; K.make = (b, o) => make0(b, o).then(m => { if (b.id === "kq-c") { m.on("click", e => K.hoeheTipp(m, e)); zeigen(); } return m; });
+  K.hoeheTipp = (m, e) => { if (!an()) return; const W = ["water", "bk-see", "bk-geheim-see"].filter(l => m.getLayer(l)), see = !!(W.length && m.queryRenderedFeatures(e.point, {layers: W}).some(f => f.geometry.type !== "LineString"));
+    // Bergtal: a tap on the sign of a place means the place (like the line under the map)
+    const O = ["bk-orte", "bk-geheim"].filter(l => m.getLayer(l)), o = O.length && m.queryRenderedFeatures(e.point, {layers: O})[0], ll = o ? o.geometry.coordinates : [e.lngLat.lng, e.lngLat.lat];
+    const me = last = {h: null, see}; K.hoeheAt(ll[1], ll[0]).then(h => { if (last !== me) return; me.h = h; wert(); }); };
+  // the big map of either world is there (Bergtal calls it itself, 639zzzzzt)
+  K.hoeheMap = m => { m.on("click", e => K.hoeheTipp(m, e)); m.on("moveend", bald); m.on("style.load", () => { farben(); bald(); }); m.on("resize", bald); zeigen(); bald(); };
+  const make0 = K.make; K.make = (b, o) => make0(b, o).then(m => { if (b.id === "kq-c") { window.KQMAP = m; K.hoeheMap(m); } return m; });
 })();
 """
 
@@ -144,7 +171,36 @@ def _pf_639zzzzzzh(html, active, page):                          # PAGE_FILTERS:
 PAGE_FILTERS.append(_pf_639zzzzzzh)
 
 
+# ---- the manual: one point after the offline map (5 languages) ---------------------------------------------------------------------
+_HELP_HOEHE = {
+    "de": ("🌈 Karte «Höhe»", "(Mehr → 🗺 Karte, Kartenwahl «Höhe»; Schweiz mit Topo-Karte und Bergtal): die Farbe zeigt die Höhe, als farbige Höhenlinien («Linien») oder als eingefärbtes Gelände («Fläche»). Die Farben von Grün (tief) bis Violett (hoch) verteilen sich auf das Gelände, das gerade zu sehen ist – auch bei kleinen Höhenunterschieden; die Skala unten auf der Karte nennt die Zahlen dazu. Dieselbe Farbe heisst darum nicht überall dieselbe Höhe: Antippen zeigt oben links die Höhe des Punkts (auf spitzen Gipfeln einige Meter zu tief). Schutzgebiete sind in dieser Ansicht grau gestrichelt."),
+    "en": ("🌈 Map “Height”", "(More → 🗺 Map, map choice “Height”; Switzerland with the topo map, and the Bergtal): the colour shows the height, as coloured contour lines (“Lines”) or as coloured terrain (“Area”). The colours from green (low) to violet (high) spread over the terrain in view – also with small differences in height; the scale at the bottom of the map gives the numbers. So the same colour is not the same height everywhere: a tap shows the height of the point top left (on sharp peaks a few metres too low). Protected areas are dashed grey in this view."),
+    "fr": ("🌈 Carte « Altitude »", "(Plus → 🗺 Carte, choix de carte « Altitude » ; Suisse avec la carte topo, et Bergtal) : la couleur indique l’altitude, en courbes de niveau colorées (« Lignes ») ou en terrain coloré (« Surface »). Les couleurs du vert (bas) au violet (haut) se répartissent sur le terrain visible, même avec de petites différences d’altitude ; l’échelle en bas de la carte donne les chiffres. La même couleur n’est donc pas partout la même altitude : toucher la carte indique l’altitude du point en haut à gauche (quelques mètres trop bas sur les sommets pointus). Les zones protégées sont en gris, en traitillé."),
+    "it": ("🌈 Mappa «Quota»", "(Altro → 🗺 Mappa, scelta della mappa «Quota»; Svizzera con la mappa topo, e Bergtal): il colore indica la quota, come curve di livello colorate («Linee») o come terreno colorato («Superficie»). I colori dal verde (basso) al viola (alto) si distribuiscono sul terreno visibile, anche con piccole differenze di quota; la scala in basso sulla mappa indica i numeri. Lo stesso colore non è quindi ovunque la stessa quota: toccando la mappa appare in alto a sinistra la quota del punto (qualche metro troppo bassa sulle cime appuntite). Le zone protette sono grigie tratteggiate."),
+    "rm": ("🌈 Charta «Autezza»", "(Dapli → 🗺 Charta, tscherna da la charta «Autezza»; Svizra cun la charta topo, e Bergtal): la colur mussa l’autezza, sco lingias d’autezza coluradas («Lingias») u sco terren colurà («Surfatscha»). Las colurs da verd (bass) fin violet (aut) sa repartan sin il terren visibel, er cun pitschnas differenzas d’autezza; la scala giudim la charta mussa ils dumbers. La medema colur n’è pia betg dapertut la medema autezza: tutgar la charta mussa sura a sanestra l’autezza dal punct (insaquants meters memia bass sin pizs gizs). Ils territoris protegids èn grischs."),
+}
+
+
+def _help_hoehe(doc, lang):
+    h_, x_ = _HELP_HOEHE[lang]
+    anchor = _HELP_KQ[lang][0]
+    if h_ in doc or anchor not in doc:
+        return doc
+    from html import escape as _e
+    i = doc.find("</li>", doc.find(anchor))
+    return doc if i < 0 else doc[:i + 5] + f"<li><b>{h_}</b> {_e(x_, quote=False)}</li>" + doc[i + 5:]
+
+
+_hp_en_hoehe = HELP_PAGE.find('<div lang="en">')
+if _hp_en_hoehe > 0:
+    HELP_PAGE = _help_hoehe(HELP_PAGE[:_hp_en_hoehe], "de") + _help_hoehe(HELP_PAGE[_hp_en_hoehe:], "en")
+for _L in ("fr", "it", "rm"):
+    if HELP_X.get(_L):
+        HELP_X[_L] = _help_hoehe(HELP_X[_L], _L)
+
+
 def hoehe_selftest():
+    assert _HELP_HOEHE["de"][0] in HELP_PAGE and _HELP_HOEHE["en"][0] in HELP_PAGE
     assert all(len(v) == 4 and all(v) and "ß" not in v[0] for v in _HX_HOEHE.values())
     pg = kq_page()
     assert pg.count("K.hoeheArt =") == 1 and "/*KQHTX*/" not in pg and pg.find("window.KQ =") < pg.find("K.hoeheArt =")
