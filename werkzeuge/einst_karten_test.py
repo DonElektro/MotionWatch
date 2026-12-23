@@ -160,7 +160,7 @@ def browser(datei, bilder):
             # 23.12.2026: the kept view (/api/ansicht) answers late - what the user tapped meanwhile wins, on the page and on the MoveEye
             pg.wait_for_timeout(1500)
             pg.click("#ms-list section.mg >> nth=0 >> summary"); pg.wait_for_timeout(1800)                # kept: the first group open
-            ctx2 = kontext("localStorage.setItem('mwbau-zu',JSON.stringify({[%s]:true}));" % json.dumps(o["wk"]))
+            ctx2 = kontext("localStorage.setItem('mwbau-zu',JSON.stringify({[%s]:true,'ms-sec:Recording':false}));" % json.dumps(o["wk"]))
             ctx2.add_init_script("(() => { const f = window.fetch; window.SPAET = 0; window.fetch = (u, p) => { const g = f(u, p); return String(u).includes('/api/ansicht') && !(p && p.method === 'POST')"
                                  " ? g.then(r => new Promise(k => setTimeout(() => { window.SPAET = 1; k(r); }, 5000))) : g; }; })()")
             p2 = ctx2.new_page(); p2.goto(base + "/settings", wait_until="domcontentloaded"); p2.wait_for_timeout(2500)
