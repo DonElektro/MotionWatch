@@ -38,6 +38,10 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
     Auswahl auf main sehen ihn nicht, er zählt **nie** für eine Veröffentlichung.
   - Rückschau auf 8 rote Läufe vom 20. bis 23.12.2026: 21 von 22 roten Tests waren dabei; der fehlende war ein Zeitlimit unter Last. Bei
     kleinen Änderungen 5 bis 45 Tests, bei einer ganzen Version rund zwei Drittel. Ein grüner Vorlauf heisst darum nicht «alles gut».
+- **Zeiten im «St» rechnet ein Skript** (Besitzer 23.12.2026): `python3 werkzeuge/stand.py` zeigt laufende CI-Läufe mit Restzeit und die
+  gemessenen Zeiten je Art; `--plan "arbeit 30-60, voll, release-mw"` rechnet offene Schritte zu einer Spanne «fertig HH:MM–HH:MM» (Schweizer
+  Zeit), Arbeit und Warten getrennt, dazu die Reserve für einen roten Lauf. Nur die Arbeit ist geschätzt, das Warten gemessen (20 bis 80 %
+  der letzten Läufe). Steht dort «zu wenig Daten» oder «offen», kommt genau das in den «St», keine erfundene Uhrzeit.
 - **CI in Gruppen** (ab Nov. 2026, nach Thema ab 06.12.2026): die Tests stehen in `werkzeuge/ci_tests.txt` – **neuer Test =
   eine Zeile dort** (`Gruppe | Limit | Nochmal | Themen | Befehl | Name`), `ci.yml` bleibt wie es ist. Jede `werkzeuge/*_test.py`
   muss dort stehen (in einer Gruppe oder in «hand» mit Grund), sonst ist `python3 werkzeuge/ci_lauf.py --pruefen` rot.
