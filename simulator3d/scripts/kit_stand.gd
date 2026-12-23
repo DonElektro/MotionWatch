@@ -1,5 +1,5 @@
 extends RefCounted
-## Fortschritt von «Die Karte des Grossvaters» im neuen Modus (6 Kapitel, kit_abenteuer.gd) – Spielprüfung 22.12.2026, Fund P1:
+## Fortschritt von «Die Karte des Grossvaters» im neuen Modus (7 Kapitel, kit_abenteuer.gd) – Spielprüfung 22.12.2026, Fund P1:
 ## bisher wurde nur der Held und der Rucksack gemerkt; die Geschichten-Karte zeigte «0 %», «Weiterspielen» startete den alten
 ## Ablauf, das Abzeichen «Beide Geschichten geschafft» war mit den 6 Kapiteln nicht erreichbar.
 ##   * Gemerkt wird pro Spielstand-Platz (spielstand.gd, 1–3) in user://spielstand.json unter «k_stand» (Liste mit 3 Einträgen):
@@ -18,7 +18,9 @@ extends RefCounted
 const SS = preload("res://scripts/spielstand.gd")
 const T = preload("res://scripts/i18n.gd")
 const KEY := "k_stand"
-const KAPITEL := [1, 2, 3, 4, 5, 6]          # (= kit_abenteuer.gd KAPITEL_FERTIG; kit_stand_test.gd vergleicht)
+const KAPITEL := [1, 2, 3, 4, 5, 6, 7]       # (= kit_abenteuer.gd KAPITEL_FERTIG; kit_stand_test.gd vergleicht)
+const KARTE_BIS := 6                         # so weit reicht die Karte des Grossvaters: das Abzeichen «Beide Geschichten geschafft» (3.127.0:
+                                             # neue Kapitel nehmen es niemandem wieder weg)
 
 
 static func _leer() -> Dictionary:
@@ -55,6 +57,12 @@ static func _sauber(d) -> Dictionary:
 		for key in ["erledigt", "funde", "merker", "abzeichen"]:
 			lo[key] = (l[key] as Array).map(func(x): return str(x)) if l.get(key) is Array else []
 		o["lauf"] = lo
+	# the last chapter of then was done, a new one came with an update (3.127.0: Kapitel 7): «Weiterspielen» goes on there
+	if (o["lauf"] as Dictionary).is_empty() and not (o["fertig"] as Array).is_empty():
+		for k in KAPITEL:
+			if int(k) > int((o["fertig"] as Array).max()):
+				o["lauf"] = {"kapitel": int(k), "szene": "", "erledigt": [], "funde": [], "merker": [], "abzeichen": [], "nass": 0}
+				break
 	return o
 
 
@@ -133,6 +141,15 @@ static func alle_fertig(n := -1) -> bool:
 	return true
 
 
+static func karte_geschafft(n := -1) -> bool:
+	"""the badge «Beide Geschichten geschafft»: chapters 1 to KARTE_BIS (alle_fertig = every chapter there is)"""
+	var f: Array = stand(n)["fertig"]
+	for k in KAPITEL:
+		if int(k) <= KARTE_BIS and not int(k) in f:
+			return false
+	return true
+
+
 static func weiter_optionen(n := -1) -> Dictionary:
 	"""what «Weiterspielen» starts: {kapitel, szene, weiter} for kit_abenteuer.grossvater() - {} when there is nothing to go on with"""
 	var l: Dictionary = stand(n)["lauf"]
@@ -154,7 +171,7 @@ static func _szenen_teil(l: Dictionary) -> float:
 
 
 static func fortschritt(n := -1) -> Dictionary:
-	"""Geschichten-Karte: {pct, where, started, done} - every finished chapter is a sixth, the running one counts by its scenes"""
+	"""Geschichten-Karte: {pct, where, started, done} - every finished chapter counts the same, the running one counts by its scenes"""
 	var d := stand(n)
 	var f: Array = d["fertig"]
 	var l: Dictionary = d["lauf"]

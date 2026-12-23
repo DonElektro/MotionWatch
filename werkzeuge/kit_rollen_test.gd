@@ -8,7 +8,7 @@ extends SceneTree
 ##      als MakeHuman-Figur in Lite und «schön», ohne Menschen-Paket (Quaternius-Figur und einfache Formen)
 ##   2. Nachgeladenes Menschen-Paket (_schoen_neu): dieselbe Person
 ##   3. Gegenprobe: ohne «rolle» im Aussehen (wie früher) ist es Zufall – der Test würde es merken
-##   4. Die Kapitel 1–6 wirklich gestartet (Rollen abwechselnd): die Figur im Spiel ist die der Rolle
+##   4. Die Kapitel 1–7 wirklich gestartet (Rollen abwechselnd): die Figur im Spiel ist die der Rolle
 ## Ende: «Kit-Rollen-Test OK» oder «SCRIPT ERROR: Kit-Rollen-Test: …» (Exit-Code 0 / 1).
 
 const KF = preload("res://scripts/kit_figur.gd")
@@ -196,7 +196,7 @@ func _run() -> void:
 	Quality.set_lite(lite0)
 	main.quality = q0
 	# ---- 4. the real chapters ----
-	for kap in range(1, 7):
+	for kap in range(1, 8):
 		var rolle: String = SOLL.keys()[kap % 4]
 		main.control({"action": "kit", "do": "start", "kapitel": kap, "rolle": rolle, "name": "Test", "touch": false,
 				"kette": false, "speichern": false})

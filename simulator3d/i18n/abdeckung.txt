@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9985 (Stellen: 13922)
-Übersetzt: en 9985, fr 9985, it 9985, rm 9985
-Unsicher markiert: 969
+Texte gesamt: 10132 (Stellen: 14105)
+Übersetzt: en 10132, fr 10132, it 10132, rm 10132
+Unsicher markiert: 1116
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 581 Stellen
-Nicht mehr im Code (noch in texte.json): 547
+Nicht mehr im Code (noch in texte.json): 549
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 38097, schlüssel 29881, keine Wörter 19540, index 13802, technisch 4986, doc 3670, einheit 420, log 246, html 218, englisch 156, stringname 148, pfad 134, klasse 59, shader 11
+Übersprungen (Grund: Anzahl): kennung 38739, schlüssel 30605, keine Wörter 20015, index 13909, technisch 5146, doc 3787, einheit 420, log 250, html 218, englisch 156, stringname 148, pfad 134, klasse 59, shader 11
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -21,6 +21,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   roboter_labor.gd         194     1
   bergtal.gd               190     5
   bergtal_horror.gd        160     3
+  kit_k7_daten.gd          155     0
   kit_k5_daten.gd          148     0
   abenteuer_raetsel.gd     145     2
   roboter_steuerung.gd     129     0
@@ -185,6 +186,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_kopf.gd         15     0
   roboter_gelaende.gd       15     0
   abenteuer_blinki.gd       14     0
+  kit_k7.gd                 14     0
   home_editor.gd            14     3
   zimmertiere.gd            14     0
   abenteuer_inventar.gd     13     0
@@ -257,6 +259,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal_ei.gd              3     0
   hund_beissziele.gd         3     0
   erkunden_ruhe.gd           3     0
+  kit_k7_ring.gd             3     0
   mover_folge.gd             3     1
   ui_style.gd                3     0
   padtest.gd                 3     1
@@ -279,6 +282,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gaeste.gd                  1     0
   hund_rad.gd                1     0
   k6_frei.gd                 1     0
+  kit_k7_bellen.gd           1     0
   markierkarte.gd            1     0
   minimap.gd                 1     0
   net.gd                     1     1
@@ -1164,6 +1168,153 @@ Unsicher:
   'Kein Treffer in meinen Daten. Kein Treffer im Internet. Kein Internet.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Der Steinbock steigt über ein Band in der Wand hinauf. Auf halber Höhe bleibt er stehen, schaut zurück – und ist weg.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
   'Der {bezug} hatte recht. Manche Dinge versteht man nicht an einem Tag.': rm: Kapitel 6 29.11.2026 (Korrekturlesen)
+  'Den Felsen ansehen': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Räuberleiter mit Lia': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Maggie hinaufziehen': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Lia die Hand geben': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Durch den Ringstein schauen': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Efeu zur Seite schieben': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Das Tal der drei Steine': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ende von Kapitel 7 – Fortsetzung folgt.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Dreierseilschaft': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Zu dritt über die hohe Stufe. Niemand blieb unten.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Von Stein zu Stein': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Trocken über den Bach gekommen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Gute Ohren': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Maggies Bellen bis zum versteckten Durchgang gefolgt.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Nur geschaut': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Alle sechs Nischen gefunden, alles fotografiert, nichts mitgenommen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Die Kristallnische': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Blaugrüne Kristalle, still in ihrer Ecke.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Die Ammonitenwand': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ein ganzer Fels voller Ammoniten.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Die stille Quelle': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Wasser, das ohne einen Ton aus dem Moos kommt.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Die hohle Arve': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Uralt, innen leer und trotzdem grün.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Die Steingeissen': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Zwei Geissen und ein Kitz auf dem Felsband.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Die alte Feuerstelle': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Eine niedrige Mauer und schwarze Steine aus uralter Zeit.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Kristalle. Niemand hat sie je gezählt. Ich habe angefangen und dann einfach geschaut.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ammoniten, dicht an dicht. Hier war Meer. Mein Wetterbericht ist etwas zu spät dran.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Wassertemperatur: fünf Grad. Lautstärke: null. Maggie prüft den Geschmack.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Innen hohl, aussen grün. Geschätztes Alter: sehr. Genauer wird es nicht.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Zwei Steingeissen, ein Kitz. Bitte leise. Das Kitz übt noch.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Hier hat jemand Feuer gemacht. Vor so langer Zeit, dass mir dafür die Stellen fehlen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Der nächste Morgen. Lia hat in der Kammer gewartet, bis es hell war. Dann ist sie durch den Gang nachgekommen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ich habe doch gesagt, ich komme dich holen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Vor der Wand mit dem Zeichen stand der weisse Steinbock. Er ging um eine Felskante – und war weg. Dahinter: ein Spalt.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Gestern habe ich hier nur Fels gesehen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ich auch. Und ich bin eine Kamera.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Durch den Spalt, dem Licht entgegen': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Vorne wird es heller. Das ist meistens ein gutes Zeichen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Da ist ja noch ein Tal.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Davon hat mein {bezug} nie etwas geschrieben.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Vielleicht hat er den Spalt nie gefunden.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Auf meiner Karte ist hier nichts. Ich trage ein: «grün».': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ins Tal hinein': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Da vorne steht er. Als hätte er auf uns gewartet.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Dem weissen Steinbock nach': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Links Wand, rechts Wand, dazwischen wir. Verlaufen ist schwierig. Umschauen lohnt sich.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Riechst du das? Thymian. Und nasser Stein.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Die hohe Stufe': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Weiter das Tal hinauf': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Der Bach fliesst mit uns. Er scheint den Weg zu kennen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Eine Stufe aus Fels, quer durch das ganze Tal. Kein Griff, kein Tritt, nur Moos.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Höhe: zwei Meter sechzig. Allein: nein. Zu zweit: vielleicht. Mit Hund: interessant.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Räuberleiter. Du zuerst, dann Maggie, dann ich.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Mit Lias Hilfe die Stufe hinauf': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Lia steht an der Wand und hält die Hände bereit. Aktion bei ihr.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Lia reicht Maggie hinauf – nimm sie': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Nah an die Kante, dann Aktion. Maggie wartet nicht gern.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Zieh Lia hinauf': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Lia steht noch unten. An der Kante: Aktion.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Siehst du? Diesmal ging es ohne Sturm.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Und ohne Streit.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Dem Rauschen nach': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ich höre Wasser. Viel Wasser. Es kommt von vorne.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Der Bach braucht hier das halbe Tal für sich. Nur ein paar runde Steine schauen heraus.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ich bin im Rucksack. Bitte trocken bleiben. Danke.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Über die Trittsteine auf die andere Seite': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Vor jedem Sprung kurz stehen bleiben. Dann Leertaste (Handy: Springen).': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Maggie ist schon drüben. Und schüttelt sich. Genau neben mir.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Unten oder oben': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Weiter dem Tal nach': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Hinter jeder Biegung ist das Tal wieder ein anderes. Meine Karte kommt kaum nach.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Unten am Bach entlang oder oben über das Felsband?': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Unten: Schatten und Vergissmeinnicht. Oben: Klettern und Aussicht. Beide kommen am gleichen Ort heraus.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Unten am Bach oder oben über das Band – wie du willst': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Es gibt hier keinen falschen Weg. Nur einen mit mehr Aussicht.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Mittag. Brot, Käse, ein warmer Stein. Maggie bekommt die Rinde.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Das hätte meinem {bezug} gefallen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Toni auch. Er hätte kein Wort gesagt und zwei Stunden geschaut.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ich zähle vierzehn Hummeln. Nein. Fünfzehn.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Drei Steine': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Weiter, um die nächste Biegung': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Da vorne steht etwas, das nicht von selbst so steht.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ein Stein mit einem runden Loch. Dahinter drei stehende Steine, grau und alt. Das Tal ist hier zu Ende.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ein Kreis. Drei Punkte. Wie auf der Wand.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Der mittlere wackelt. Den kann man schieben. Du schaust, ich schiebe.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Endlich eine Arbeitsteilung, die ich verstehe.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Schau durch den Ringstein und sag Lia, wohin sie den Stein schieben soll': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Direkt vor dem Loch: Aktion. Dann schickst du Lia nach links oder nach rechts.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Drei Steine, aber du solltest nur einen sehen. Der vorderste muss die anderen verdecken.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Halt! Jetzt stehen alle drei in einer Linie.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Und die Linie zeigt auf den Efeu dort hinten.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  '(Maggie schnuppert am Efeu. Die Blätter bewegen sich.)': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Folge der Linie bis zum Efeu und schieb ihn zur Seite': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Stell dich hinter die drei Steine und geh einfach geradeaus.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Am Efeu: Aktion. Dahinter zieht es.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ein Durchgang. Den hat jemand gut versteckt.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Durch den versteckten Durchgang': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Durch den Efeu hindurch. Er beisst nicht.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Maggie unter dem Berg': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Weiter ins hintere Tal': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Das Licht wird langsam gelber. Wir haben Zeit.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Maggie hat etwas gefunden – geh zu ihr': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Maggie steht an einem Loch im Fels, unten an der Wand.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ein Gang. Viel zu niedrig für uns.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Höhe: vierzig Zentimeter. Luftzug: ja. Er führt also irgendwohin.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Maggie, geh du voraus. Und bell, damit wir dich finden.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Schick Maggie in den Gang': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Am Loch: Aktion. Den Rest macht Maggie.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Folge Maggies Bellen – oben herum, über den Fels': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Hier unten ist Schluss. Zurück zur Gabelung und oben herum. Wo Maggie bellt, siehst du Ringe am Boden.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Von Ring zu Ring, auch ohne Ton. Dort, wo der Efeu hängt, geht es durch.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Zwischen zwei Felsen kommt eine staubige Nase hervor. Dann der ganze Hund.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ohne ihr Bellen hätten wir den Durchgang nie gefunden.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Maggie eins, Technik null.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Zurück auf den Weg': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ein paar Schritte zurück, dann geht das Tal weiter.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Am Felsband': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Weiter, im warmen Abendlicht': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Wer jetzt noch eine Nische findet, darf sie behalten. Als Bild.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Wieder steht Fels quer im Tal. Diesmal mit breiten Absätzen, warm von der Sonne.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Kein Wind heute. Wir haben Zeit.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Über das Felsband hinauf': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Die hellen Kanten kann man greifen. Davor: Aktion.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Von hier oben sieht man, woher sie gekommen sind. Biegung um Biegung, bis das Tal im Dunst verschwindet.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'So weit sind wir heute gegangen?': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Anderthalb Kilometer. Maggie: ungefähr sechs.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Der Rastplatz am Abend': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Such einen Platz für die Nacht': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Flach, trocken, windstill. Dort vorne wäre so ein Platz.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Abend. Weiches Gras, eine kleine Quelle, das letzte warme Licht.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Hier bleiben wir. Ich gehe heute keinen Schritt mehr.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  '(Maggie bleibt vor dem Felsen stehen und schaut hinauf.)': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Lia. Einen Schritt noch.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Sieh dir den Felsen an, vor dem Maggie steht': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Maggie schaut die Wand an. Schau mit. Aktion.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Ein Kreis, drei Punkte, ein Strich nach oben. Dasselbe Zeichen, tief in den Stein geritzt.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Der Strich zeigt genau nach Norden. Was er meint, zeigt er nicht.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  '«Vielleicht verstehst du es», hat mein {bezug} geschrieben. Noch nicht.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Morgen. Nach Norden.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  '(Maggie dreht sich dreimal im Kreis und schläft ein.)': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Über dem Tal wird der Himmel golden und dann langsam blau. Nebenan murmelt die Quelle, als wäre nie jemand hier gewesen.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Links oder rechts? Sag an, ich schiebe!': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Der lose Stein muss nach links, dann stehen alle drei in einer Linie.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
+  'Der lose Stein muss nach rechts, dann stehen alle drei in einer Linie.': rm: Kapitel 7 22.12.2026 (Korrekturlesen)
   '<%d Bytes %s>': technisch (Log)
   'request %d': technisch (Log)
   'KI-Trainingsdaten': GitHub-Release-Titel – nicht umhüllen
@@ -1715,8 +1866,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2806  'kein Knopf '
-  kit_abenteuer.gd:2842  'keine Szene '
+  kit_abenteuer.gd:2810  'kein Knopf '
+  kit_abenteuer.gd:2846  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'

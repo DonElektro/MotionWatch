@@ -1,11 +1,11 @@
 extends SceneTree
-## Fortschritt der 6 Kapitel von «Die Karte des Grossvaters» (kit_stand.gd, Spielprüfung 22.12.2026, Fund P1):
+## Fortschritt der 7 Kapitel von «Die Karte des Grossvaters» (kit_stand.gd, Spielprüfung 22.12.2026, Fund P1):
 ##   cd simulator3d && HOME=<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/kit_stand_test.gd" -- --no-update --no-tour
-## Geprüft, je Kapitel 1–6: mitten im Kapitel abbrechen → die Geschichten-Karte zeigt «Kapitel N» und mehr als vorher,
+## Geprüft, je Kapitel 1–7: mitten im Kapitel abbrechen → die Geschichten-Karte zeigt «Kapitel N» und mehr als vorher,
 ## «Weiterspielen» setzt im selben Kapitel und Abschnitt fort (Gemerktes ist wieder da, die Figur steht am Abschnitts-Start),
 ## das Ende des Kapitels zählt (fertig, Abzeichen behalten, weiter mit dem nächsten). Dazu: alte / kaputte Spielstände gehen
 ## nicht kaputt (Umzug), andere Spielstand-Plätze bleiben getrennt, der alte Ablauf bleibt erreichbar, das Abzeichen «Beide
-## Geschichten geschafft» ist mit den 6 Kapiteln erreichbar, Kapitelwähler mit «Weiterspielen».
+## Geschichten geschafft» ist mit den Kapiteln 1–6 erreichbar, wer Kapitel 6 vor 3.127.0 fertig hatte, spielt mit 7 weiter, Kapitelwähler mit «Weiterspielen».
 ## Lokal nur ein Teil der Kapitel: TEST_STAND_KAPITEL=1,6. Ende: «Stand-Test OK» oder «SCRIPT ERROR: Stand-Test: …».
 
 const SS = preload("res://scripts/spielstand.gd")
@@ -88,8 +88,8 @@ func _lauf() -> void:
 	pruef(d["fertig"] == [1, 2] and int(d["lauf"]["kapitel"]) == 3 and d["lauf"]["funde"] == ["stamm1"] and d["lauf"]["erledigt"] == [],
 			"Eintrag aus der Datei (Kommazahlen, doppelt, fremdes Kapitel) wird sauber gelesen")
 	var f: Dictionary = KS.fortschritt()
-	pruef(int(f["pct"]) > 33 and int(f["pct"]) < 50 and bool(f["started"]) and not bool(f["done"]) and str(f["where"]).contains("3"),
-			"Fortschritt: 2 von 6 fertig + ein Stück von Kapitel 3 = %d %%, «%s»" % [int(f["pct"]), str(f["where"])])
+	pruef(int(f["pct"]) > 28 and int(f["pct"]) < 50 and bool(f["started"]) and not bool(f["done"]) and str(f["where"]).contains("3"),
+			"Fortschritt: 2 von 7 fertig + ein Stück von Kapitel 3 = %d %%, «%s»" % [int(f["pct"]), str(f["where"])])
 	pruef(KS.weiter_optionen() == {"kapitel": 3, "szene": "s04_floss", "weiter": true}, "«Weiterspielen» = Kapitel 3, Abschnitt s04_floss")
 	pruef(not KS.begonnen(2) and not KS.begonnen(3), "die anderen Spielstand-Plätze bleiben leer")
 	KS.loeschen()
@@ -169,7 +169,7 @@ func _lauf() -> void:
 	c({"do": "grossvater"})
 	var okw: bool = await _bis(func(): return k.waehler_offen(), 5.0)
 	var kn: Array = c({"do": "waehler"}).get("knoepfe", [])
-	pruef(okw and kn.size() > 0 and str(kn[0]) == "weiter" and "ganz" in kn and "kapitel6" in kn, "Kapitelwähler: zuoberst «Weiterspielen», alle Kapitel bleiben (%s)" % str(kn))
+	pruef(okw and kn.size() > 0 and str(kn[0]) == "weiter" and "ganz" in kn and "kapitel7" in kn, "Kapitelwähler: zuoberst «Weiterspielen», alle Kapitel bleiben (%s)" % str(kn))
 	if okw:
 		var b1 = k._wahl_layer.find_child("kapitel1", true, false)
 		var b2 = k._wahl_layer.find_child("kapitel2", true, false)
@@ -178,7 +178,7 @@ func _lauf() -> void:
 	await _warte(0.3)
 	m.abenteuer.P["chapter"] = 2                               # the old flow has progress too: it stays reachable
 	pruef(bool(m.abenteuer.fortschritt()["started"]), "alter Ablauf: begonnen (Kapitel 2)")
-	pruef(str(karte()["where"]).contains("2") and int(karte()["pct"]) >= 17, "Karte zeigt den Stand der 6 Kapitel (%s, %d %%)" % [str(karte()["where"]), int(karte()["pct"])])
+	pruef(str(karte()["where"]).contains("2") and int(karte()["pct"]) >= 14, "Karte zeigt den Stand der Kapitel (%s, %d %%)" % [str(karte()["where"]), int(karte()["pct"])])
 	var liste: Array = m.spielbereich.regal.stories()
 	var gv := {}
 	for s0 in liste:
@@ -198,10 +198,13 @@ func _lauf() -> void:
 	SS.set_setting("k_stand", [{"fertig": [1, 2, 3, 4, 5]}])
 	pruef(not Faden.karte_fertig(m), "5 von 6 Kapiteln: Karte noch nicht geschafft")
 	SS.set_setting("k_stand", [{"fertig": [1, 2, 3, 4, 5, 6]}])
-	pruef(Faden.karte_fertig(m) and bool(karte()["done"]) and int(karte()["pct"]) == 100, "alle 6 Kapitel: Karte geschafft, 100 %")
+	pruef(Faden.karte_fertig(m) and not bool(karte()["done"]) and int(karte()["pct"]) == 86, "Kapitel 1–6: das Abzeichen bleibt, Karte %d %%" % int(karte()["pct"]))
+	pruef(KS.weiter_optionen() == {"kapitel": 7, "szene": "", "weiter": true} and str(karte()["where"]).contains("7"), "alter Spielstand mit Kapitel 6 fertig: «Weiterspielen» = Kapitel 7")
 	Faden._merken("maggie_fertig")
 	var abz: Array = Faden.abzeichen(m)
 	pruef(abz.size() == 1 and int(abz[0]["n"]) == 1, "Abzeichen «Beide Geschichten geschafft» mit den 6 Kapiteln + Maggie erreichbar")
+	SS.set_setting("k_stand", [{"fertig": [1, 2, 3, 4, 5, 6, 7]}])
+	pruef(bool(karte()["done"]) and int(karte()["pct"]) == 100 and KS.weiter_optionen().is_empty(), "alle 7 Kapitel: 100 %, nichts mehr weiterzuspielen")
 	_ende()
 
 

@@ -5263,6 +5263,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `karten_test.py` – MoveEye: Test der Offline-Karte Schweiz (Teil 639zzq, werkzeuge/karten/paket.py).
 - `ki_messen.py` – «Blinki fragen» am echten Pi messen (für den Besitzer, freiwillig) – wie schnell, wie heiss, wie gut auf Deutsch.
 - `ki_test.py` – Test «Blinki fragen» (MoveEye Teile 639zzzzk_blinki_*) – ohne echtes Modell, ohne Internet.
+- `kit_bellen_test.gd` – Maggies Bellen kommt von Maggie selbst (Sim 3.127.0; vorher lag der Ton auf Talhöhe 0, Hunderte Meter unter ihr), ohne Bild:
 - `kit_figur_test.gd` – Test des Abenteuer-Kits (Grossvater-Neubau 20.11.2026: kit_abenteuer.gd, kit_figur.gd, kit_parcours.gd, kit_regie.gd,
 - `kit_haltung_test.gd` – «Die Karte des Grossvaters» mit den Bewegungen von «Frei erkunden» (22.11.2026, figur_haltung.gd), echte Welt, ohne Bild:
 - `kit_k1_test.gd` – Kapitel 1 «Die Karte» (Grossvater Phase 2, 21.11.2026) einmal ganz durchspielen, mit der echten Welt, ohne Bild:
@@ -5275,6 +5276,10 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_k6b_test.gd` – Kapitel 6 «Das versteckte Tal», Abschnitt 3 (eigener CI-Job: das ganze Kapitel dauert länger als ein Job darf).
 - `kit_k6c_test.gd` – Kapitel 6 «Das versteckte Tal», Abschnitt 4 (eigener CI-Job: das ganze Kapitel dauert länger als ein Job darf).
 - `kit_k6d_test.gd` – Kapitel 6 «Das versteckte Tal», Abschnitte 5 und 6 (eigener CI-Job: das ganze Kapitel dauert länger als ein Job darf).
+- `kit_k7_bilder.gd` – Bilder und Messung von Kapitel 7 (Probestück), so wie sie ein Spieler sieht (Folgekamera), ohne Grafikkarte unter Xvfb:
+- `kit_k7_karte.gd` – Kapitel 7: Karte und Zahlen des Tals ohne Bild und ohne Spiel (Sekunden):
+- `kit_k7_spielbilder.gd` – Bilder aus dem laufenden Spiel von Kapitel 7 (Räuberleiter, Ringblick, Bellen, Lia unterwegs), dazu die Anzeige (<name>_ui.png).
+- `kit_k7_test.gd` – Kapitel 7 ohne Bild, das ganze Tal: die Figur läuft vom Spalt bis zum Rastplatz, macht jede Station (Stufe zu dritt, Trittsteine
 - `kit_kette_test.gd` – «Die Karte des Grossvaters»: Kapitel um Kapitel (22.11.2026), mit der echten Welt, ohne Bild:
 - `kit_maggie_frei_test.gd` – Test «Kapitel: jederzeit Maggie steuern» (Besitzer 29.11.2026, 11:51), Kapitel 2, echte Welt, ohne Bild:
 - `kit_punkt_test.gd` – Leuchtender Punkt und «Zum nächsten Abschnitt springen» in allen Schritten der 6 Kapitel («Die Karte des Grossvaters»,
@@ -5282,7 +5287,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_sicht_test.gd` – Sichtmodus im Spiel «Die Karte des Grossvaters» (30.11.2026, Besitzer: «ab dem Spalt in der Kammer bleibt alles grün»):
 - `kit_spielpruefung_k6_test.gd` – Funde der Spielprüfung vom 22.12.2026, Kapitel 6 «Das versteckte Tal» – der leuchtende Punkt führt den Weg entlang:
 - `kit_spielpruefung_test.gd` – Funde der Spielprüfung vom 22.12.2026 («Die Karte des Grossvaters», Kapitel 1, 2, 3 und 5) – je Fund eine Prüfung, die vorher
-- `kit_stand_test.gd` – Fortschritt der 6 Kapitel von «Die Karte des Grossvaters» (kit_stand.gd, Spielprüfung 22.12.2026, Fund P1):
+- `kit_stand_test.gd` – Fortschritt der 7 Kapitel von «Die Karte des Grossvaters» (kit_stand.gd, Spielprüfung 22.12.2026, Fund P1):
 - `kit_weg_test.gd` – Erreichbarkeit des ganzen Parcours (Grossvater-Neubau, Besitzer 21.11.2026: in Szene 6 kam er nicht zum Brückenkopf - ein
 - `klang_alt_export.gd` – Die alten, im Code erzeugten Trailer-Klänge (trailer_ton.gd synth) als WAV-Dateien – für werkzeuge/klang_bauen.py
 - `klang_bauen.py` – Trailer-Klänge bauen (Besitzer 01.11.2026: «Musik und Geräusche im Trailer klingen furchtbar»).
@@ -5707,10 +5712,12 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `jahreszeiten.gd` – «Jahreszeiten & Tageslauf» (Zweig real-jahreszeiten, 31.10.2026): das Jahr wie echt - Pflanzen, Tageslänge, Belegung.
 - `k6_boden.gd` – «Die Karte des Grossvaters», Kapitel 6 «Das versteckte Tal»: der Boden für das Spiel. Baut die WELT des Tals von H6W
 - `k6_frei.gd` – «Frei erkunden» nach Kapitel 6 (Spielstand k6_tal_frei): das versteckte Tal bleibt geheim – nie auf der Karte, kein
+- `k7_boden.gd` – Kapitel 7 (Probestück): der Boden für das Spiel (gleiche Schnittstelle wie k6_boden.gd) – baut die Welt kit_k7_welt.gd VOR
 - `karte.gd` – The map to choose a place in Switzerland (from 3D-3.4): swisstopo map or aerial picture, drag with the mouse, zoom with
 - `kidaten.gd` – «KI-Daten aufräumen» (Wunsch des Besitzers, 29.10.2026): die Trainingspakete (dataset.gd) brauchen viel Platz – jedes liegt als
 - `kids.gd` – 3D-3.69: the «Kinder» mode of the panel - big colourful buttons with pictures, short sentences in the «Du» form,
 - `kit_abenteuer.gd` – Abenteuer-Kit (Grossvater-Neubau «Die Karte des Grossvaters» im Uncharted-Stil, Besitzer 20.11.2026) – der Rahmen:
+- `kit_aussehen.gd` – Aussehen in «Die Karte des Grossvaters» mit der neuen Spielfigur (figur_kopf.gd, Besitzer 23.12.2026):
 - `kit_figur.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): die eigene Spielfigur in der dritten Person - gehen, rennen,
 - `kit_hud.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): der schlanke Bildschirm statt der Seitenspalte – nur das Nötigste:
 - `kit_k1_daten.gd` – «Die Karte des Grossvaters» – Neubau Phase 2, Kapitel 1 «Die Karte» (Besitzer 21.11.2026: Vorschlag freigegeben): der Abend
@@ -5727,13 +5734,23 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `kit_k6_gelaende.gd` – Kapitel 6 «Das versteckte Tal» (H6W, 29.11.2026): das Gelände westlich vom Bergtal-Rand – ohne Randproblem.
 - `kit_k6_schlucht.gd` – Kapitel 6 (H6W, 29.11.2026): die Schlucht «Wo das Wasser singt» – das Set von kit_schlucht.gd mit den Daten
 - `kit_k6_welt.gd` – Kapitel 6 «Das versteckte Tal» (H6W, 29.11.2026): die WELT des Tals westlich vom Bergtal-Rand – gebaut in die laufende
+- `kit_k7.gd` – Kapitel 7: die Regeln des Kapitels (Schnittstelle wie kit_k6.gd). Aufgeteilt:
+- `kit_k7_bellen.gd` – Kapitel 7, Station 6: Maggie unter dem Berg. maggie_gang: sie verschwindet im niedrigen Felsgang. bellen_folgen: sie läuft unten
+- `kit_k7_daten.gd` – «Die Karte des Grossvaters» – Kapitel 7 «Das Tal der drei Steine» (22.12.2026, Ablauf-Plan Kapitel7_Ablauf_Plan.png): am Morgen
+- `kit_k7_gelaende.gd` – Kapitel 7 (Probestück, 22.12.2026): das Gelände des verwinkelten Tals – nur Rechnung, kein Bild (das baut kit_k7_welt.gd).
+- `kit_k7_kulissen.gd` – Kapitel 7: die KULISSEN des Tals (Teil von kit_k7_welt.gd, dort in bauen() gerufen): Felskanten (Stufe, Band, obere Spur), Trittsteine,
+- `kit_k7_lia.gd` – Kapitel 7: Lia als Begleiterin auf dem ganzen Weg (Besitzer 22.12.2026: «Dabei Maggie und Lia»).
+- `kit_k7_orte.gd` – Kapitel 7: die Orte des Ablaufs in Tal-Koordinaten [x, z] (x = Osten, z = Süden). Gehört zu kit_k7_gelaende.gd; Höhen dort mit
+- `kit_k7_ring.gd` – Kapitel 7, Station 5: «Drei Steine». Der Ringstein ist der Kreis, die drei stehenden Steine sind die drei Punkte, der Strich
+- `kit_k7_stufe.gd` – Kapitel 7, Station 2: die hohe Stufe zu dritt. raeuberleiter (Lia hebt die Figur, oben zieht sie sich hoch) → maggie_hinauf
+- `kit_k7_welt.gd` – Kapitel 7 (Probestück, 22.12.2026): das BILD des verwinkelten Tals – gebaut in die laufende Szene «Bergtal», solange das
 - `kit_kammer.gd` – Die Kammer der Kristallkluft am Tschingelspitz (Kapitel 5, 29.11.2026): Felswände, Felsdach, eine Felsrippe aussen, der
 - `kit_maggie.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): Maggie als Begleiterin im neuen Spiel. Dieselbe Maggie wie in
 - `kit_parcours.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): der Parcours eines Kapitels aus seinen DATEN (kit_k2_daten.gd …) im
 - `kit_regie.gd` – Abenteuer-Kit (Grossvater-Neubau, Besitzer 20.11.2026): die Kamera-Regie. Baut auf der Kamera-Mathematik der Trailer-Bühne
 - `kit_schlucht.gd` – Abenteuer-Kit (Besitzer 21.11.2026, «Beides» – 1): eine eigene, von Hand gebaute Schlucht für Kapitel 2 – ein lokales
 - `kit_spaet.gd` – Abenteuer-Kit: läuft nach den Figuren (process_priority 95) – Höhe, Wände, Aktionen, Kamera, Bildschirm (kit_abenteuer.gd spaet()).
-- `kit_stand.gd` – Fortschritt von «Die Karte des Grossvaters» im neuen Modus (6 Kapitel, kit_abenteuer.gd) – Spielprüfung 22.12.2026, Fund P1:
+- `kit_stand.gd` – Fortschritt von «Die Karte des Grossvaters» im neuen Modus (7 Kapitel, kit_abenteuer.gd) – Spielprüfung 22.12.2026, Fund P1:
 - `kitrain.gd` – «KI trainieren» (3D-4.x, Wunsch des Besitzers): ein Knopf in der Karte «Testen» → «Trainingsbilder für eine eigene KI».
 - `klang.gd` – Spielton (Besitzer 01.11.2026, Paket «Ton in den Spielen»): echte Geräusche, kurze Musik-Momente, Spannung, Überraschung,
 - `kleidung.gd` – «Kleidung nach Jahreszeit» (Zweig real-kleidung, 31.10.2026, Entscheid des Besitzers): EINE Stelle, die sagt, was die Menschen
