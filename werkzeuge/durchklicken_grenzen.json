@@ -1,6 +1,6 @@
 {
  "_info": "Grenzwerte für werkzeuge/durchklicken.py (Besitzer 13.12.2026: «am Anfang die Grenzwerte eher etwas grosszügig wählen und nach den ersten Messungen nachjustieren»). Warnungen blockieren nie, Fehler schon. Nachjustieren: hier, mit Datum und Grund in _verlauf.",
- "_verlauf": ["23.12.2026 (5.25.0): Titel des Almanachs in der Hülle gewollt versteckt - die Hülle zeigt ihn selbst", "13.12.2026: erste, grosszügige Werte (noch ohne Messung)", "13.12.2026 nach dem ersten Rundgang über 46 Seiten: (e) Tipp-Kasten-× zählt nicht, 0 × mit sichtbarem MoveEye-Kopf erlaubt; (f) /api/time, /api/gps im Testmodus gesperrt", "15.12.2026: (g) Längen-Grenze 3,0 Bildschirme (Besitzer 09:49/09:51)", "15.12.2026: (g) /info gewollt lang (laenge_ausnahmen, Besitzer 17:39, 4.97.1)", "16.12.2026: (g) /protect gewollt lang (laenge_ausnahmen, Besitzer 06:43, 5.0.0)", "17.12.2026: (g) zu lang gemessen = nochmals messen, bis die Länge ruhig ist (laenge_warten_s): /settings war ein Messfehler (5,8 statt 1,0 Bildschirme, Seite baut sich nach dem Laden erst zusammen)", "17.12.2026: (g) /protect-Ausnahme ausgetragen (Besitzer 13:44: nach dem Aufbau ~1,7 Bildschirme, die 4,9 waren derselbe Messfehler)"],
+ "_verlauf": ["23.12.2026 (5.25.0): Titel des Almanachs und der Seiten mit Bausteinen (h2.u-h) in der Hülle gewollt versteckt - die Hülle zeigt ihn selbst", "13.12.2026: erste, grosszügige Werte (noch ohne Messung)", "13.12.2026 nach dem ersten Rundgang über 46 Seiten: (e) Tipp-Kasten-× zählt nicht, 0 × mit sichtbarem MoveEye-Kopf erlaubt; (f) /api/time, /api/gps im Testmodus gesperrt", "15.12.2026: (g) Längen-Grenze 3,0 Bildschirme (Besitzer 09:49/09:51)", "15.12.2026: (g) /info gewollt lang (laenge_ausnahmen, Besitzer 17:39, 4.97.1)", "16.12.2026: (g) /protect gewollt lang (laenge_ausnahmen, Besitzer 06:43, 5.0.0)", "17.12.2026: (g) zu lang gemessen = nochmals messen, bis die Länge ruhig ist (laenge_warten_s): /settings war ein Messfehler (5,8 statt 1,0 Bildschirme, Seite baut sich nach dem Laden erst zusammen)", "17.12.2026: (g) /protect-Ausnahme ausgetragen (Besitzer 13:44: nach dem Aufbau ~1,7 Bildschirme, die 4,9 waren derselbe Messfehler)"],
 
  "_a": "(a) Fenster wiederholt nur den Kartentext: Anteil der Wörter des Fensters, die schon auf der Karte stehen (0..1). Ab diesem Wert und bei höchstens so vielen neuen Wörtern: Warnung.",
  "fenster_gleich_anteil": 0.85,
@@ -11,7 +11,7 @@
 
  "_b": "(b) unsichtbare Teile: ein Bild / eine Überschrift, die ohne Hülle sichtbar ist, in der Hülle aber im DOM steckt und versteckt ist (display:none, Höhe 0). Gewollt versteckt: diese Selektoren (Kopf und Reiter von MoveEye, «‹ Mehr», der doppelte Titel).",
  "bild_min_px": 24,
- "gewollt_versteckt": "header:has(nav.nav), header:has(nav.nav) *, #mwbar, #mwbar *, .fx-hide, .fx-hide *, .fx-lvh, .fx-lvh *, .mwb-grip, #g2-ov, #g2-spot, #g2-bub, html.mw-fenster header[data-fx-keep]:has(#b-home)>h1",
+ "gewollt_versteckt": "header:has(nav.nav), header:has(nav.nav) *, #mwbar, #mwbar *, .fx-hide, .fx-hide *, .fx-lvh, .fx-lvh *, .mwb-grip, #g2-ov, #g2-spot, #g2-bub, html.mw-fenster header[data-fx-keep]:has(#b-home)>h1, html.mw-fenster main.ui>h2.u-h",
 
  "_c": "(c) seitliches Scrollen: die Seite breiter als der Bildschirm (Fehler, überall) oder eine Reihe, die auf dem iPad seitlich scrollt (Fehler). Toleranz in Pixeln.",
  "seite_breiter_px": 2,
