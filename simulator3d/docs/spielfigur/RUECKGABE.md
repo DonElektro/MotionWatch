@@ -24,7 +24,7 @@ Spätere Commits in diesem Zweig gehören zu Teil 7 (Geschichte) und sind NICHT 
 | 4 Regenjacke, Weste, Pulli, Shirt, kurze Hose | gebaut |
 | 5 Fenster «Figur gestalten» (neue Reiter Gesicht, Haare, Hut), Kamera nah am Kopf, 5 Sprachen, Handy | gebaut |
 | 6 Einfache Fassung, automatisch oder unter «Unterwegs»; beide Pakete in den Downloads Windows / Linux, sonst Nachladen | gebaut |
-| 7 Geschichte: eigene Figur und Personen | offen, folgt separat |
+| 7 Geschichte: eigene Figur und Personen | in Arbeit in späteren Commits, NICHT Teil dieser Übernahme |
 
 - Pakete: `koepfe_v1.zip` (46 MB, fein) und `koepfe_leicht_v1.zip` (17 MB, einfach); `menschen_v1.zip` unverändert
 - Nach jedem Neubau der Pakete: `werkzeuge/koepfe_ins_paket.sh --eintragen` (Grösse und Prüfsumme in `figur_kopf.gd`)
