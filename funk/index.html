@@ -19,6 +19,7 @@
    Colours: as an app or a file and in the style «Apple» = the values of «Apple», in MoveEye with «Classic» (html.cl) = the ones of before */
 :root{--bg:#000;--card:#1C1C1E;--line:#38383A;--text:#FFF;--muted:#8E8E93;--a:#0A84FF;--b:#30D158;--acc:#0A84FF;--on:#FFF;--ic:#2C2C2E;--fill:rgba(118,118,128,.24);--red:#FF453A;--panel:#1C1C1E;--dim:#48484A;--bw:0px}
 html.cl{--bg:#111418;--card:#191D23;--line:#2A3038;--text:#EDEFF2;--muted:#9AA3AD;--a:#F2A33A;--b:#5AA9FF;--on:#111418;--acc:#5AA9FF;--ic:#232830;--fill:#111418;--red:#FF8A80;--panel:#161A20;--dim:#3A4048;--bw:1px}
+html.hell{--bg:#F2F2F7;--card:#FFF;--line:#C6C6C8;--text:#000;--muted:#6C6C70;--a:#007AFF;--b:#248A3D;--acc:#007AFF;--ic:#E5E5EA;--fill:rgba(118,118,128,.14);--red:#D70015;--panel:#F2F2F7;--dim:#C7C7CC;--yl:#7A4F00}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"DejaVu Sans",system-ui,sans-serif;font-size:16px;line-height:1.3;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent}
 body{display:flex;justify-content:center}
@@ -72,7 +73,7 @@ input[type=range]{width:100%;min-height:32px;accent-color:var(--a)}
 .col{display:flex;flex-direction:column;gap:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hint{font-size:13px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}main.app{margin:0}.app>.hint{margin:0 12px}
-.warn{font-size:13px;line-height:1.4;border-radius:12px;padding:10px 12px;background:rgba(255,214,10,.16);color:#FFD60A}
+.warn{font-size:13px;line-height:1.4;border-radius:12px;padding:10px 12px;background:rgba(255,214,10,.16);color:var(--yl,#FFD60A)}
 .hist{display:flex;flex-direction:column}
 .hist div{padding:12px 0;border-bottom:.5px solid var(--line);display:flex;flex-direction:column;gap:4px}
 .hist span{overflow-wrap:anywhere}
@@ -200,7 +201,8 @@ input[type=range]{width:100%;min-height:32px;accent-color:var(--a)}
 
 <script>
 /*MWFUNK*/
-try{if(window.MW_FUNK&&localStorage.getItem('mw-stil')!=='apple')document.documentElement.classList.add('cl');}catch(e){}   // in MoveEye: the style of the web page
+try{if(window.MW_FUNK){const g=k=>localStorage.getItem(k);   // in MoveEye: the style of the web page; «Apple» also bright (not in the red night view)
+  document.documentElement.classList.add(g('mw-stil')!=='apple'?'cl':g('mw-theme')==='light'&&g('mw-night')!=='1'?'hell':'ap');}}catch(e){}
 /*DECODER-START*/
 const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
 '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',
