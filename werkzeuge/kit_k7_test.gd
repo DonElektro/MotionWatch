@@ -132,7 +132,7 @@ func _schauen() -> void:
 		if v.y < G.hoehe(v.x, v.z) + 0.05:
 			cam_fels += 1
 			if cam_fels < 4:
-				print("     Kamera im Fels bei ", v, " Figur ", tal(), " ", k.figur.zustand)
+				print("     Kamera im Fels bei ", v, " Figur ", tal(), " ", k.figur.zustand, " Blende ", k.regie._blend, " Arm ", k.regie._d)
 		if m.view_cam.global_position.distance_to(k.figur.pos() + Vector3(0, 1.5, 0)) < 1.2:
 			cam_eng += 1
 	if k.hund != null and k.hund.hund.visible and k.hund.modus == "folgen" and not k.k3.bellt._laeuft_hin:
@@ -150,7 +150,7 @@ func _schauen() -> void:
 			lia_fels += 1
 			if lia_fels < 4:
 				print("     Lia im Fels bei ", p, " D ", G.abstand(p.x, p.y), " Figur ", tal(), " ", L.info())
-		if not L.geht and not L.beschaeftigt() and L.modus == "folgen" and G.bach_bei(p).x < G.BACH_W and k.par.ding_bei(L.a.global_position) == "":
+		if not L.geht and not L.beschaeftigt() and L.modus == "folgen" and G.bach_bei(p).x < G.BACH_W and not L.frei(p, 0.3) and k.par.ding_bei(L.a.global_position) == "":
 			lia_bach += 1
 			if lia_bach % 60 == 1:
 				print("     Lia steht im Bach bei ", p, " Figur ", tal(), " ", L.info())
@@ -542,6 +542,17 @@ func _reise(ziel: Vector2) -> bool:
 	var hier := [k.szene_i, k.schritt_i]
 	var i0: int = k.k3.naechst_auf(G.pfad, tal())
 	var i1: int = k.k3.naechst_auf(G.pfad, ziel)
+	var L2 := []                                             # a goal in the second lane of the fork: in at its mouth
+	for l in [2, 3]:
+		var R: PackedVector2Array = k.k3.routen[l]
+		var j: int = k.k3.naechst_auf(R, ziel)
+		if j > 6 and ziel.distance_to(R[j]) + 3.0 < ziel.distance_to(G.pfad[i1]):
+			i1 = k.k3.naechst_auf(G.pfad, R[0])
+			for q in range(4, j, 4):
+				L2.append(R[q])
+			if k.k3.naechst_auf(R, tal()) > 6 and tal().distance_to(R[k.k3.naechst_auf(R, tal())]) < 5.0:
+				return await geh(ziel, 1.0)
+			break
 	var furt: int = k.k3.naechst_auf(G.pfad, O.ort("steine_ufer1"))
 	var band: int = k.k3.naechst_auf(G.pfad, O.ort("band_1"))
 	var i := i0
@@ -561,7 +572,7 @@ func _reise(ziel: Vector2) -> bool:
 			return false
 		if [k.szene_i, k.schritt_i] != hier:
 			return true
-	return await geh(ziel, 1.0)
+	return await linie(L2) and await geh(ziel, 1.0)
 
 
 func _geschichte() -> void:
@@ -573,6 +584,10 @@ func _geschichte() -> void:
 	c({"do": "start", "kapitel": 7, "rolle": "enkelin", "name": "Nina", "touch": false, "kette": false})
 	await _bis(func(): return m.kit != null and m.kit.running and m.kit.phase in ["spiel", "film"], 6000)
 	k = m.kit
+	cam_fels = 0
+	lia_fels = 0
+	maggie_fels = 0
+	lia_bach = 0
 	var n := 0
 	var ok := true
 	while k.phase != "ende" and n < 200 and ok:
@@ -612,6 +627,7 @@ func _geschichte() -> void:
 		if [k.szene_i, k.schritt_i] == hier and k.phase == "spiel":
 			ok = false
 	pruef(k.phase == "ende" and ok, "Das ganze Kapitel gespielt bis zum Ende (%s Schritt %d %s bei %s)" % [k.k3.szene(), k.schritt_i, str(k.schritt.get("bis", "")), str(tal().round())])
+	print("     Geschichte: Kamera im Fels ", cam_fels, " Lia im Fels ", lia_fels, " Maggie im Fels ", maggie_fels, " Lia im Bach ", lia_bach)
 	pruef(not k.merker.has("nass"), "Trockene Füsse, Abzeichen: %s" % str(k.abzeichen.keys()))
 
 

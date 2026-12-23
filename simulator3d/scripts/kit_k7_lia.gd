@@ -40,6 +40,7 @@ var _nische := false
 var _nische_t := 0.0
 var _aus_t := 0.0
 var _kern_alt := Vector2.ZERO
+var _ausweg := Vector2.INF
 
 
 func _init(k) -> void:
@@ -107,6 +108,7 @@ func setzen(p: Vector2) -> void:
 
 func _abbrechen() -> void:
 	_sprung = {}
+	_ausweg = Vector2.INF
 	_kl_fertig = Callable()
 	if _kl != null:
 		_kl_ende()
@@ -129,7 +131,14 @@ func schauen(p: Vector2, dt := 0.0) -> void:
 
 static func frei(p: Vector2, rand := 0.7) -> bool:
 	"""good ground to walk and stand on: away from the rock and out of the stream"""
-	return G.abstand(p.x, p.y) > rand and G.bach_bei(p).x > G.BACH_W + 0.45
+	if G.abstand(p.x, p.y) <= rand:
+		return false
+	if G.bach_bei(p).x > G.BACH_W + 0.45:
+		return true
+	for pl in G.PLATTEN:                                    # (a slab lies over the stream there)
+		if p.distance_to(Vector2(pl[0], pl[1])) < float(pl[2]) - 0.3:
+			return true
+	return false
 
 
 func eben(p: Vector2, q: Vector2, rand := 0.55) -> bool:
@@ -272,6 +281,19 @@ func _folgen(dt: float) -> void:
 	if _nische:
 		luecke = 1.2
 	var hier := frei(kern, 0.45)
+	if _ausweg != Vector2.INF:                              # out of the stream to a dry place
+		var dw := _ausweg - kern
+		if dw.length() < 0.08 or not _nische and r > 4.0:
+			_ausweg = Vector2.INF
+		else:
+			a.cur_speed = 1.6
+			kern += dw.limit_length(1.6 * dt)
+			off = off.move_toward(Vector2.ZERO, 2.0 * dt)
+			par.turn_to(a, Vector3(dw.x, 0, dw.y), dt, 7.0)
+			_stelle(kern + off)
+			return
+	elif not hier and not geht and par.ding_bei((a as Node3D).global_position) == "":
+		_ausweg = _trocken(kern)
 	if not hier:
 		luecke = 0.7                                        # never standing in the stream or on a stone
 	if r > RUF_WEIT and _aufholen(r):
@@ -353,6 +375,21 @@ func _folgen(dt: float) -> void:
 	_kern_alt = kern
 	if lief_t > 2.5 and _aufholen(99.0):
 		lief_t = 0.0
+
+
+func _trocken(p: Vector2) -> Vector2:
+	"""the nearest dry place round p, on the side of the trail first"""
+	var best := Vector2.INF
+	var bw := INF
+	for e in [1.0, 1.6, 2.3, 3.0, 3.8]:
+		for i in range(12):
+			var z: Vector2 = p + Vector2(float(e), 0).rotated(TAU * i / 12.0)
+			if frei(z, 0.6) and absf(k7.hoehe(z) - k7.hoehe(p)) < 0.9:
+				var w: float = float(e) + 0.3 * G.pfad_d(z)
+				if w < bw:
+					bw = w
+					best = z
+	return best
 
 
 func _aufholen(r: float) -> bool:
