@@ -812,18 +812,17 @@ SB_UI_PAGE = r"""<!doctype html>
 .sb-back{display:inline-flex;align-items:center;min-height:40px;text-decoration:none;color:var(--acc);font-weight:600}
 /* owner 23.12.2026, sketch: variant, the pictures as tiles (a tap = another picture, ⋯ = focus point, texts, remove), one block below */
 .sb-p{position:relative;min-width:0;min-height:112px;border-radius:14px;overflow:hidden;background:var(--u-s);border:var(--u-bw) solid var(--line);display:flex}
-.sb-p>label{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:44px 11px 10px;font-size:15px;font-weight:500;line-height:1.2;cursor:pointer;position:relative;overflow-wrap:anywhere}
-.sb-p>label small{display:block;font-size:13px;font-weight:400;color:var(--mut)}.sb-p>label:focus-within{outline:2px solid var(--acc);outline-offset:-2px;border-radius:14px}
+:is(#ui,.ui) .sb-p>.p{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:44px 11px 10px;font-size:15px;font-weight:500;line-height:1.2;cursor:pointer;position:relative;overflow-wrap:anywhere}
+.sb-p>.p small{display:block;font-size:13px;font-weight:400;color:var(--mut)}.sb-p>.p:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:14px}
 .sb-p>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.sb-p.own>label{color:#fff;text-shadow:0 1px 3px #000;background:linear-gradient(transparent 30%,rgba(0,0,0,.62))}.sb-p.own>label small{color:rgba(255,255,255,.85)}
+:is(#ui,.ui) .sb-p.own>.p{color:#fff;text-shadow:0 1px 3px #000;background:linear-gradient(transparent 30%,rgba(0,0,0,.62))}.sb-p.own>.p small{color:rgba(255,255,255,.85)}
 .sb-p .e{position:absolute;left:11px;top:12px;font-size:22px;line-height:1}.sb-p.own .e{display:none}
-:is(#ui,.ui) .sb-p>button{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:0;right:0;width:46px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--mut)}:is(#ui,.ui) .sb-p.own>button{color:#fff;text-shadow:0 1px 3px #000}
-.sb-p input,.sb-a input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+:is(#ui,.ui) .sb-p>.m{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:0;right:0;width:46px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--mut)}:is(#ui,.ui) .sb-p.own>.m{color:#fff;text-shadow:0 1px 3px #000}
 .sb-img{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;min-height:120px}
 .sb-img img{max-width:100%;max-height:60vh;display:block;-webkit-user-drag:none;user-select:none;cursor:crosshair;touch-action:manipulation}.sb-img .none{color:#aeaeb2;font-size:14px}
 .sb-dot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #e8a54b,0 1px 6px rgba(0,0,0,.6);pointer-events:none}
 .sb-b{margin:12px 12px 0;font-size:13px;line-height:1.4;color:var(--mut)}.sb-b b{display:block;font-size:17px;font-weight:500;color:var(--txt)}.sb-b small{display:block;font-size:13px}.sb-st.own{color:var(--grn)}
-.sb-msg{font-size:14px;margin-top:8px}.sb-msg:empty{display:none}.sb-msg.err{color:var(--red)}.sb-msg.ok{color:var(--grn)}.sb-a label{position:relative;cursor:pointer}.sb-info p{margin:0 0 8px}
+.sb-msg{font-size:14px;margin-top:8px}.sb-msg:empty{display:none}.sb-msg.err{color:var(--red)}.sb-msg.ok{color:var(--grn)}.sb-info p{margin:0 0 8px}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -874,19 +873,19 @@ SB_UI_PAGE = r"""<!doctype html>
     catch (e) { return {ok: false, error: t("No connection to MoveEye.")}; } };
   const say = (el, j, okText) => { el.className = "sb-msg " + (j && j.ok ? "ok" : "err"); el.textContent = j && j.ok ? okText : ((j && j.error) || ""); };
   const TY = "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif";
-  function picker(s, msg) {                                // the file field of a picture (in a <label>)
-    const inp = E("input"); inp.type = "file"; inp.accept = TY; inp.setAttribute("aria-label", (s.custom ? t("Replace") : t("Choose a picture")) + ": " + s.name);
+  function picker(s, msg, b) {                             // b opens the (hidden) file field; with the backpack 639zzzzr asks «from this device / from the backpack»
+    const inp = E("input"); inp.type = "file"; inp.accept = TY; inp.hidden = true; inp.dataset.rk = "chooser"; b.type = "button"; b.onclick = () => inp.click();
     inp.onchange = async () => { const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
       msg.className = "sb-msg"; msg.textContent = t("Uploading …");
       const j = await post("action=set&slot=" + s.id + "&fx=" + s.fx + "&fy=" + s.fy, f);
       if (j.ok) { J = j; msg.textContent = ""; paint(); } else say(msg, j, ""); };
     return inp; }
   function tile(s) {
-    const d = E("div", "sb-p" + (s.custom ? " own" : "")), l = E("label"), m = E("button", "", "⋯"); d.dataset.s = s.id; m.type = "button";
+    const d = E("div", "sb-p" + (s.custom ? " own" : "")), l = E("button", "p"), m = E("button", "m", "⋯"); d.dataset.s = s.id; m.type = "button";
     if (s.custom) { const im = E("img"); im.alt = ""; im.src = "/api/startbilder/bild/" + s.id + "?k=1&v=" + s.v; im.style.objectPosition = s.fx + "% " + s.fy + "%"; d.appendChild(im); }
-    const e = E("span", "e", "📷"); e.setAttribute("aria-hidden", "true"); l.append(e, E("span", "", s.name.replace(/^[AB] · /, "")), picker(s, $i("sb-lm"))); if (!s.custom) l.appendChild(E("small", "", t("No own picture")));
+    const e = E("span", "e", "📷"); e.setAttribute("aria-hidden", "true"); l.append(e, E("span", "", s.name.replace(/^[AB] · /, ""))); l.setAttribute("aria-label", (s.custom ? t("Replace") : t("Choose a picture")) + ": " + s.name); if (!s.custom) l.appendChild(E("small", "", t("No own picture")));
     m.title = t("Focus point, texts, remove"); m.setAttribute("aria-label", m.title + ": " + s.name); m.onclick = () => detail(s);
-    d.append(l, m); return d; }
+    d.append(l, m, picker(s, $i("sb-lm"), l)); return d; }
   function detail(s) {
     const box = $i("sb-det"); box.textContent = ""; box.appendChild(card(s)); if (OPEN) return; OPEN = s.id;
     UI.open(box, {ic: "🏞", title: s.name, back: () => { OPEN = ""; box.textContent = ""; }}); }
@@ -905,7 +904,7 @@ SB_UI_PAGE = r"""<!doctype html>
     b.appendChild(E("span", "sb-st" + (s.custom ? " own" : ""), s.custom ? "✓ " + t("Own picture") + (s.w ? " · " + s.w + " × " + s.h : "") : t("No own picture")));
     if (s.note) b.appendChild(E("small", "", s.note));
     b.appendChild(E("small", "", t("used in") + ": " + s.use.split("").join(" + ") + " · " + s.limit));
-    const a = E("div", "u-two sb-a"), up = E("label", "u-btn", s.custom ? t("Replace") : t("Choose a picture")); up.appendChild(picker(s, msg)); a.appendChild(up);
+    const a = E("div", "u-two sb-a"), up = E("button", "u-btn", s.custom ? t("Replace") : t("Choose a picture")); a.append(up, picker(s, msg, up));
     if (s.custom) { const rb = E("button", "u-btn u-2", t("Remove the picture")); rb.type = "button";
       rb.onclick = async () => { if (!confirm(t("Remove this picture from MoveEye?"))) return; rb.disabled = true;
         const j = await post("", JSON.stringify({action: "reset", slot: s.id}), true); if (j.ok) { J = j; paint(); } else { rb.disabled = false; say(msg, j, ""); } };
@@ -934,7 +933,7 @@ SB_UI_PAGE = r"""<!doctype html>
     if (OPEN) detail(J.slots.find(s => s.id === OPEN));
   }
   $i("sb-use").onclick = async () => { const j = await post("", JSON.stringify({action: "variant", v: V}), true); if (j.ok) { J = j; paint(); } else say($i("sb-lm"), j, ""); };
-  $i("sb-add").onclick = () => { const i = $i("sb-list").querySelector(".sb-p:not(.own) input"); if (i) i.click(); };      // the first free place
+  $i("sb-add").onclick = () => { const i = $i("sb-list").querySelector(".sb-p:not(.own) .p"); if (i) i.click(); };      // the first free place
   J = await get(); paint();
 })();
 </script>

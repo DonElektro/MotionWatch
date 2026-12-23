@@ -396,7 +396,7 @@ def browser(datei, bilder, fotos):
             if bilder:
                 pg.screenshot(path=os.path.join(bilder, "startbilder_390.png"), full_page=False)
                 pg.screenshot(path=os.path.join(bilder, "startbilder_390_ganz.png"), full_page=True)
-            pg.locator("#sb-list .sb-p[data-s=titel] > button").click(); pg.wait_for_selector("#sb-titel .sb-img img", state="visible", timeout=10000); pg.wait_for_timeout(600)
+            pg.locator("#sb-list .sb-p[data-s=titel] > .m").click(); pg.wait_for_selector("#sb-titel .sb-img img", state="visible", timeout=10000); pg.wait_for_timeout(600)
             ok(pg.locator("#sb-titel .sb-b b").inner_text() == "Titelbild (A und B)" and pg.locator("#sb-titel input[type=text]").count() >= 4, "⋯: Fokuspunkt, Texte, entfernen")
             im = pg.locator("#sb-titel .sb-img img"); bb = im.bounding_box()
             im.click(position={"x": bb["width"] * .3, "y": bb["height"] * .4})
