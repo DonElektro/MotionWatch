@@ -2044,7 +2044,8 @@ function tabOpen(v) {
 // ?open=<topic>: like ?setting= - a topic that only «Experte» shows switches there first (before: nothing happened in «Einfach»)
 (function () { const v = new URLSearchParams(location.search).get("open"); if (!v) return; let n = 0;
   const has = () => { try { return document.querySelector('#settings [data-view="' + CSS.escape(v) + '"], #settings [data-secview="' + CSS.escape(v) + '"], #ms-page [data-view="' + CSS.escape(v) + '"]'); } catch (e) { return null; } };
-  const go = () => { if (has()) { tabOpen(v); return; } ++n;
+  const go = () => { if (n < 12 && window.MWBAU && MWBAU.wartet("ms")) { ++n; setTimeout(go, 250); return; }   // 5.25.0: the rows (639zzzg) are not built yet - opened now, the card would vanish with the old list
+    if (has()) { tabOpen(v); return; } ++n;
     const sec = /^sec:/.test(v) ? v.slice(4) : (/^th:/.test(v) ? "Thermal camera" : "");      // only a topic «Experte» really shows to this user
     if (n === 4 && sec && window.MWB && document.querySelector("#settings [data-key]"))
       fetch("/api/schema?simple=0&lang=en", {cache: "no-store"}).then(r => r.json()).then(j => { if ((j || []).some(x => x && x.id === sec) && !has()) MWB.setSimple(false); }).catch(() => {});
