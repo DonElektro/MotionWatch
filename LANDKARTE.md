@@ -5235,6 +5235,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `claude_zeigen_test.py` – Test «Chatten mit Claude»: Bilder / Videos im Chat zeigen und Fragebogen-Karten (Teil 639zzzzk_claude_zzzzz_zeigen) – Ersatz-Cloud,
 - `controller_pi_test.py` – Test «🎮 Game-Controller direkt am Pi» (MoveEye Teil 639zzzzzzzzx) – an der gebauten Datei, in einem eigenen Temp-Datenordner.
 - `cpu_titel_test.gd` – CPU-Anzeige (Besitzer 22.12.2026): Text der Titelzeile, im Vollbild beim Logo, kein Reiter «CPU» mehr.
+- `daemmerung_test.gd` – Test «Prüfstand: Dämmerung nach der Sonne» (Sim 3.132.0, Besitzer 23.12.2026), ohne Bild, echter Simulator:
 - `dateimanager_test.py` – Test Dateimanager im Digitalen Rucksack (Teil 639zzzzzzzt) – ohne Kamera, ohne echten USB-Stick:
 - `demo_start_test.py` – Test für demo_start.py («MoveEye beim Host», Teil 639zzzzw) – ohne Netz, ohne Browser, mit einem Wegwerf-Schlüssel.
 - `deutsch_luecken_test.py` – Test «deutsche Lücken» (Teil 639zzl): keine englischen Texte im deutschen Web, wo es den deutschen Text gibt.
@@ -5439,6 +5440,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `pi_systemupdate_test.py` – Test «🔄 Pi-System aktualisieren» (Teil 639zzzzzzzzzzu): Betriebssystem-Pakete des Pi (apt) prüfen und installieren.
 - `piper_stimmen.py` – Piper-Stimmen (MoveEye Teil 639zzb): die festen Werte (Revision, Grösse, Prüfsumme) in PIPER_VOICES prüfen und ergänzen.
 - `piper_test.py` – Tests der Piper-Stimme (MoveEye Teil 639zzb) ohne Internet und ohne echte Stimme.
+- `planer_test.gd` – Test «Aufstell-Planer: Weitwinkel» (Besitzer 23.12.2026), ohne Bild, echter Simulator:
 - `platte_packen.py` – Druckplatte zusammenstellen (real-spezialteile, Besitzer 13.12.2026): Teile (STL, schon in Druck-Lage) auf das Bett des Bambu X2D
 - `privatplatz_test.gd` – Test «Privatsphäre am Platz» und die neuen Einbruch-Abläufe (Wünsche Nr. 2 und 3, 07.11.2026), ohne Bild:
 - `probebau.py` – Probe-Bau für Helfer (Pi-Aufträge): setzt quelle/ wie werkzeuge/bauen.py zusammen, schreibt aber NUR in einen eigenen Ordner

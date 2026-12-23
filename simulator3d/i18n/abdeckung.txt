@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10111 (Stellen: 14092)
-Übersetzt: en 10111, fr 10111, it 10111, rm 10111
-Unsicher markiert: 1125
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 578 Stellen
-Nicht mehr im Code (noch in texte.json): 582
+Texte gesamt: 10118 (Stellen: 14099)
+Übersetzt: en 10118, fr 10118, it 10118, rm 10118
+Unsicher markiert: 1135
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
+Nicht mehr im Code (noch in texte.json): 585
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 38891, schlüssel 30664, keine Wörter 20085, index 13951, technisch 5163, doc 3830, einheit 419, log 251, html 218, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
+Übersprungen (Grund: Anzahl): kennung 38898, schlüssel 30677, keine Wörter 20087, index 13955, technisch 5163, doc 3833, einheit 419, log 251, html 218, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -36,7 +36,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   spieltest.gd              99    20
   bergtal_aussicht.gd       99     4
   kit_k3_daten.gd           96     0
-  testrun.gd                94     3
+  testrun.gd                95     4
   templates.gd              94     6
   toolbar.gd                89     3
   roboter_fahrzeug_seiten.gd    89     0
@@ -90,6 +90,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamerules.gd              45     4
   horror_raetsel.gd         44     0
   symbole.gd                44     1
+  trailer_buehne.gd         44     0
   ferienpark_leben.gd       43     2
   geo.gd                    43     9
   testkanal.gd              43     0
@@ -110,7 +111,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   kitrain.gd                39     9
   gamejaeger.gd             38     1
   hp_kiosk.gd               38     3
-  trailer_buehne.gd         38     0
   fotomodus.gd              38     0
   mikrofon.gd               37     0
   simreal.gd                37     0
@@ -318,6 +318,7 @@ Unsicher:
   '🦆 Lockvogel: Wer will, wählt auf dem Handy «Lockvogel». Er lässt sich absichtlich sehen, lockt die Kamera weg und holt Teampunkte.': rm: Lockvogel
   "🦊 So geht's: Jeder wählt auf dem Handy einen Lockvogel und bewegt ihn vor der Kamera. Der Pfeil zeigt zur Kamera 📷. Die Dinge haben einen eigenen Knopf (Windstoss, Schwenken, Steigen, Fallen, Schwärmen).": rm: Lockvogel/Schwenken
   'Welche Lockvögel sind erlaubt?': rm: Lockvogel
+  '%d Kapitel, je 15–45 Min.': rm: Sim 3.132.0 (Korrekturlesen)
   '▶ Ganzes Spiel ab Kapitel 1': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Kapitel um Kapitel, mit deiner Figur. Am Ende jedes Kapitels geht es nach 5 s weiter.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Der alte Ablauf (Rucksack, Tour auf der Karte)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -1399,6 +1400,15 @@ Unsicher:
   '⏪ Zur letzten Version zurück': rm: Testkanal 21.11.2026 (Korrekturlesen)
   'läuft: %s': rm: Testkanal 21.11.2026 (Korrekturlesen)
   '🧪 Testversionen: oben «Experte» wählen.': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  ' «Dämmerung» richtet sich ab Sim %s nach der Sonne (%d° unter dem Horizont) – nicht mit älteren Werten dieser Phasen vergleichen.': rm: Sim 3.132.0 (Korrekturlesen)
+  'Fünf': rm: Sim 3.132.0 (Korrekturlesen)
+  'Sechs': rm: Sim 3.132.0 (Korrekturlesen)
+  'Sieben': rm: Sim 3.132.0 (Korrekturlesen)
+  'Acht': rm: Sim 3.132.0 (Korrekturlesen)
+  'Neun': rm: Sim 3.132.0 (Korrekturlesen)
+  'Zehn': rm: Sim 3.132.0 (Korrekturlesen)
+  '%s Kapitel. Ein Tal voller Rätsel.': rm: Sim 3.132.0 (Korrekturlesen)
+  '%s Kapitel. Ein Geheimnis. Deine Karte.': rm: Sim 3.132.0 (Korrekturlesen)
   'Im Browser: die Seite bringt die neue Version': rm automatisch
   '!Download liess sich nicht starten.': «!» am Anfang ist ein Fehler-Merker (behalten)
   'MoveEye Sim · 3D %s': Gerätename an MoveEye (/info) – nicht umhüllen
@@ -1984,9 +1994,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   zwilling.gd:104  'Bild nicht lesbar: '
   zwilling.gd:114  'Kann nicht speichern: '
   zwilling.gd:180  'Foto fehlt: '
-  testrun.gd:775  ' (nur Wärmebild)'
-  testrun.gd:900  ' (frei, gross genug, genug Licht) – nachts auch für die Wärmebildkamera (warm und gross genug).'
-  testrun.gd:951  'FALSCH: '
+  testrun.gd:791  ' (nur Wärmebild)'
+  testrun.gd:916  ' (frei, gross genug, genug Licht) – nachts auch für die Wärmebildkamera (warm und gross genug).'
+  testrun.gd:917  ' «Dämmerung» richtet sich ab Sim %s nach der Sonne (%d° unter dem Horizont) – nicht mit älteren Werten dieser Phasen vergleichen.'
+  testrun.gd:969  'FALSCH: '
   update.gd:123  '\n\n(Im Godot-Editor wird nicht aktualisiert.)'
   update.gd:127  '\n\nDer Simulator startet nach dem Update neu. Läuft MoveEye auf diesem PC, danach bitte wieder starten.'
   update.gd:139  '\n\nWird in %d s automatisch installiert, danach startet der Simulator neu.'

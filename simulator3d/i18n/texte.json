@@ -414,6 +414,13 @@
   "it": " da %s",
   "rm": " da %s"
  },
+ " «Dämmerung» richtet sich ab Sim %s nach der Sonne (%d° unter dem Horizont) – nicht mit älteren Werten dieser Phasen vergleichen.": {
+  "en": " “Dusk” follows the sun from Sim %s on (%d° below the horizon) – do not compare with older values of these phases.",
+  "fr": " Le « crépuscule » suit le soleil à partir de Sim %s (%d° sous l’horizon) – ne pas comparer avec d’anciennes valeurs de ces phases.",
+  "it": " Il «crepuscolo» segue il sole da Sim %s (%d° sotto l’orizzonte) – non confrontare con valori precedenti di queste fasi.",
+  "rm": " La «brinera» suonda il sulegl a partir da Sim %s (%d° sut l’orizont) – betg cumparegliar cun valurs pli veglias da questas fasas.",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
+ },
  " · %.1f Blenden zu dunkel": {
   "en": " · %.1f stops too dark",
   "fr": " · %.1f IL trop sombre",
@@ -1268,6 +1275,13 @@
   "it": "%d riquadri con case letti",
   "rm": "%d plattas cun chasas legidas"
  },
+ "%d Kapitel, je 15–45 Min.": {
+  "en": "%d chapters, 15–45 min each",
+  "fr": "%d chapitres, 15–45 min chacun",
+  "it": "%d capitoli, 15–45 min ciascuno",
+  "rm": "%d chapitels, mintgin 15–45 min.",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
+ },
  "%d Lernbilder (bewegt / weit, nur Bilddaten) – kommen ins Trainingsbilder-Paket": {
   "en": "%d learning pictures (moving / far, picture data only) – go into the training picture package",
   "fr": "%d images d’apprentissage (en mouvement / lointaines, données d’image seulement) – vont dans le paquet d’images d’entraînement",
@@ -1826,6 +1840,20 @@
   "fr": "%s Maintenant : %s ! %s",
   "it": "%s Ora: %s! %s",
   "rm": "%s Ussa: %s! %s"
+ },
+ "%s Kapitel. Ein Geheimnis. Deine Karte.": {
+  "en": "%s chapters. One secret. Your map.",
+  "fr": "%s chapitres. Un secret. Ta carte.",
+  "it": "%s capitoli. Un segreto. La tua mappa.",
+  "rm": "%s chapitels. In secret. Tia charta.",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
+ },
+ "%s Kapitel. Ein Tal voller Rätsel.": {
+  "en": "%s chapters. A valley full of riddles.",
+  "fr": "%s chapitres. Une vallée pleine d’énigmes.",
+  "it": "%s capitoli. Una valle piena di enigmi.",
+  "rm": "%s chapitels. Ina val plaina misteris.",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
  },
  "%s kommt näher …": {
   "en": "%s is getting closer …",
@@ -3976,6 +4004,13 @@
   "fr": "Inverser les axes (barre = débattement actuel)",
   "it": "Inverti assi (barra = escursione attuale)",
   "rm": "Invertir las axas (barra = deviaziun actuala)"
+ },
+ "Acht": {
+  "en": "Eight",
+  "fr": "Huit",
+  "it": "Otto",
+  "rm": "Otg",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
  },
  "Achtung": {
   "en": "Attention",
@@ -22885,6 +22920,13 @@
   "it": "Riempimento",
   "rm": "Emplenida"
  },
+ "Fünf": {
+  "en": "Five",
+  "fr": "Cinq",
+  "it": "Cinque",
+  "rm": "Tschintg",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
+ },
  "Fünf Kapitel. Ein Geheimnis. Deine Karte.": {
   "en": "Five chapters. One secret. Your map.",
   "fr": "Cinq chapitres. Un secret. Ta carte.",
@@ -41234,6 +41276,13 @@
   "it": "Mucche curiose, gracchi sfacciati, ritrovamenti strani - la valle non si prende sul serio.",
   "rm": "Vatgas curiusas, curnagls malcrudads, chats curius - la val na sa prenda betg uschè serius."
  },
+ "Neun": {
+  "en": "Nine",
+  "fr": "Neuf",
+  "it": "Nove",
+  "rm": "Nov",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
+ },
  "Nicht als Warnung gezählt: %d Sabotage-Pushes (tamper), %d Pushes ohne Dieb im Bild.": {
   "en": "Not counted as a warning: %d sabotage pushes (tamper), %d pushes without a thief in the picture.",
   "fr": "Non comptés comme avertissement : %d push de sabotage (tamper), %d push sans voleur dans l'image.",
@@ -47911,6 +47960,13 @@
   "it": "Scheda SD (v5.2)",
   "rm": "Carta SD (v5.2)"
  },
+ "Sechs": {
+  "en": "Six",
+  "fr": "Six",
+  "it": "Sei",
+  "rm": "Sis",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
+ },
  "Sechsbeiner": {
   "en": "Six-legged",
   "fr": "Hexapode",
@@ -48774,6 +48830,13 @@
   "fr": "Elle refroidit",
   "it": "Si raffredda",
   "rm": "Ella daventa fraida"
+ },
+ "Sieben": {
+  "en": "Seven",
+  "fr": "Sept",
+  "it": "Sette",
+  "rm": "Set",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
  },
  "Sieg": {
   "en": "Win",
@@ -59600,6 +59663,13 @@
   "fr": "Zèbre",
   "it": "Zebra",
   "rm": "Zebra"
+ },
+ "Zehn": {
+  "en": "Ten",
+  "fr": "Dix",
+  "it": "Dieci",
+  "rm": "Diesch",
+  "?": "rm: Sim 3.132.0 (Korrekturlesen)"
  },
  "Zeichen %s": {
   "en": "Signs %s",
