@@ -444,8 +444,8 @@ def teil_c(base, gp, bilder, users):
                 continue
         pg.wait_for_selector("#lupe-ov", timeout=5000); pg.wait_for_timeout(warten)
 
-    def touch(cdp, kind, pts):
-        cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i, "radiusX": 4, "radiusY": 4, "force": 1}
+    def touch(cdp, kind, pts, ts=None):
+        cdp.send("Input.dispatchTouchEvent", {**({"timestamp": ts} if ts else {}), "type": kind, "touchPoints": [{"x": x, "y": y, "id": i, "radiusX": 4, "radiusY": 4, "force": 1}
                                                                           for i, (x, y) in enumerate(pts)]})
 
     def drag1(cdp, a, b, steps=8):
@@ -463,6 +463,15 @@ def teil_c(base, gp, bilder, users):
 
     def tap(cdp, a):
         touch(cdp, "touchStart", [a]); touch(cdp, "touchEnd", [])
+
+    def doppeltipp(pg, cdp, a):
+        """zwei Tipps im Abstand von 160 ms – mit den Zeiten des Fingers im Ereignis: ein ausgelasteter Rechner (die Seite nimmt den
+        zweiten Tipp spät an) macht daraus keine zwei einzelnen Tipps (Fund 23.12.2026, MoveEye 5.24.0)"""
+        t0 = time.time()
+        for i in (0, 1):
+            touch(cdp, "touchStart", [a], t0 + i * 0.16)
+            touch(cdp, "touchEnd", [], t0 + i * 0.16 + 0.04)
+            pg.wait_for_timeout(120)
 
     st = lambda pg: pg.evaluate("() => window.mwLupe.state()")
     LAY = """() => { const vis = e => e && !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== 'none';
@@ -520,11 +529,11 @@ def teil_c(base, gp, bilder, users):
         pg.wait_for_timeout(1200)
         pg.screenshot(path=os.path.join(bilder, "lupe_handy_zoom.png"))
         c = (r["x"] + r["width"] * 0.5, r["y"] + r["height"] * 0.6)
-        tap(cdp, c); pg.wait_for_timeout(120); tap(cdp, c); pg.wait_for_timeout(300)
+        doppeltipp(pg, cdp, c); pg.wait_for_timeout(300)
         s = st(pg)
         ok(s["on"] and s["view"][2] == 1, "Handy: Doppeltipp = ganzes Bild (1:1)")
         ok(pg.evaluate("() => document.getElementById('video').style.transform") == "", "Handy: Live-Bild wieder normal")
-        tap(cdp, c); pg.wait_for_timeout(120); tap(cdp, c); pg.wait_for_timeout(300)
+        doppeltipp(pg, cdp, c); pg.wait_for_timeout(300)
         ok(not st(pg)["on"] and pg.locator("#lupe-ov").count() == 0 and not pg.evaluate("() => document.body.classList.contains('lupe-on')"),
            "Handy: Doppeltipp im ganzen Bild = Lupe zu")
         ok(pg.evaluate("() => document.body.classList.contains('videoonly')") is False, "Handy: der Doppeltipp der Lupe schaltet nicht ins Vollbild")

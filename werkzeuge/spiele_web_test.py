@@ -156,8 +156,11 @@ def s_breakout(p):
     js = "(() => { const c = document.getElementById('canvas'), k = document.createElement('canvas'); k.width = c.width; k.height = c.height; const g = k.getContext('2d'); g.drawImage(c, 0, 0);"\
          "const h = Math.round(c.height * .82), d = g.getImageData(0, h, c.width, Math.round(c.height * .1)).data; let s = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 220 && d[i + 1] < 150 && d[i + 2] < 90) { s += (i / 4) % c.width; n++; } return n ? Math.round(s / n / 20) : -1; })()"
     BILD(p, "Spiel")
-    return [(a, "Start-Knopf startet"), (anders(p, js, lambda: finger(p, [(x, b["y"] + b["height"] * .85), (b["x"] + b["width"] * .3, b["y"] + b["height"] * .85), (b["x"] + b["width"] * .2, b["y"] + b["height"] * .85)], 200)),
-                                         "Ziehen bewegt den Schläger")]
+
+    def zug(ziel):                                          # der Schläger beginnt an einer zufälligen Stelle: nach links und nach rechts ziehen
+        y_ = b["y"] + b["height"] * .85
+        return anders(p, js, lambda: finger(p, [(x, y_), (b["x"] + b["width"] * (ziel + .5) / 2, y_), (b["x"] + b["width"] * ziel, y_)], 200), 1500)
+    return [(a, "Start-Knopf startet"), (zug(.2) or zug(.75), "Ziehen bewegt den Schläger")]
 
 
 def s_gipfeltreffen(p):

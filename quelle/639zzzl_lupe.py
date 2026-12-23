@@ -799,14 +799,16 @@ LUPE_JS = r"""
   }
   // ---- gestures: touch (finger), mouse (PC) ----
   function nrm(cx, cy) { const r = OV.getBoundingClientRect(); return [(cx - r.left) / r.width, (cy - r.top) / r.height]; }
-  function start(pts) {
+  // the time of a touch / click itself (e.timeStamp), not of the handler: a busy phone handles the second tap of a double tap late
+  const evT = e => (e && e.timeStamp > 0 ? e.timeStamp : performance.now());
+  function start(pts, ts) {
     const [x, y, s] = view();
     if (pts.length >= 2) {
       const a = pts[0], b = pts[1], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 0.01, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       S.g = {k: "pinch", d0: d, s0: s, p: [x + m[0] * s, y + m[1] * s], moved: true}; SEL.hidden = true;
     } else {
       const p = pts[0];
-      S.g = {k: s < 0.999 ? "pan" : "box", a: p, last: p, t0: Date.now(), moved: false, v0: [x, y, s]};
+      S.g = {k: s < 0.999 ? "pan" : "box", a: p, last: p, t0: ts, moved: false, v0: [x, y, s]};
     }
   }
   function move(pts) {
@@ -827,7 +829,7 @@ LUPE_JS = r"""
       SEL.hidden = false; SEL.style.left = x0 * 100 + "%"; SEL.style.top = y0 * 100 + "%"; SEL.style.width = (x1 - x0) * 100 + "%"; SEL.style.height = (y1 - y0) * 100 + "%";
     }
   }
-  function end(p) {
+  function end(p, ts) {
     const g = S.g; S.g = null; SEL.hidden = true; if (!g) return;
     if (g.k === "box" && g.moved && g.box && g.box[2] > 0.02 && g.box[3] > 0.02) {
       const [vx, vy, vs] = g.v0, b = [vx + g.box[0] * vs, vy + g.box[1] * vs, g.box[2] * vs, g.box[3] * vs];
@@ -836,8 +838,8 @@ LUPE_JS = r"""
       S.hint = t("One finger moves, two fingers zoom, double tap = whole picture."); S.hintT = Date.now() + 5000;
       S.want = true; aim(b); soon(); paint(); return;
     }
-    if (g.k !== "pinch" && !g.moved && Date.now() - g.t0 < 400 && p) {            // a tap: a second one soon after = double tap
-      const n = Date.now(), q = S.tap;
+    if (g.k !== "pinch" && !g.moved && ts - g.t0 < 400 && p) {            // a tap: a second one soon after = double tap
+      const n = ts, q = S.tap;
       if (q && n - q.t < 350 && Math.hypot((p[0] - q.p[0]) * OV.clientWidth, (p[1] - q.p[1]) * OV.clientHeight) < 40) { S.tap = null; dbl(); return; }
       S.tap = {t: n, p: p}; return;
     }
@@ -849,16 +851,16 @@ LUPE_JS = r"""
   const onBar = e => !!(e.target && e.target.closest && e.target.closest(".lupe-bar, .lupe-msg button"));
   const blocked = el => !!(el && el.closest && el.closest("#lv-tools, #lv-joy, #kw-row, #v3-mini, #vo-ctl, #vo-exit, #vo-side, #vo-mv, #vo-lupe, button, a, input, .unt-ov.sel, #unt-bar"));
   function tStart(e) {
-    if (S.on && S.g) { e.preventDefault(); if (e.touches.length >= 2) start(TT(e)); return; }
+    if (S.on && S.g) { e.preventDefault(); if (e.touches.length >= 2) start(TT(e), evT(e)); return; }
     if (S.on) {
       if (!OV || !OV.contains(e.target) || onBar(e)) return;
-      e.preventDefault(); start(TT(e)); return;
+      e.preventDefault(); start(TT(e), evT(e)); return;
     }
     if (e.touches.length === 2 && !blocked(e.touches[0].target) && !blocked(e.touches[1].target) && !document.body.classList.contains("pv-on")
         && !document.querySelector(".unt-ov.sel") && img() && img().naturalWidth) {
       e.preventDefault();
       open("pinch");                                      // builds the layer at once (before its first await): the pinch goes on there
-      if (S.on && OV && !S.g) start(TT(e));
+      if (S.on && OV && !S.g) start(TT(e), evT(e));
     }
   }
   function tMove(e) { if (!S.on || !S.g) return; e.preventDefault(); const pts = TT(e); if (pts.length) move(pts); }
@@ -866,14 +868,14 @@ LUPE_JS = r"""
     if (!S.on || !S.g) return; e.preventDefault();
     if (e.touches.length >= 1) { if (S.g.k === "pinch") { S.g = {k: "pan", a: TT(e)[0], last: TT(e)[0], t0: 0, moved: true}; } return; }
     const c = e.changedTouches && e.changedTouches[0];
-    end(c ? nrm(c.clientX, c.clientY) : null);
+    end(c ? nrm(c.clientX, c.clientY) : null, evT(e));
   }
   // mouse (PC): drag = box (whole picture) or move (zoomed), wheel = zoom at the pointer, double click = 1:1, Esc = close
   function mDown(e) {
     if (e.button !== 0 || onBar(e)) return; e.preventDefault();
-    start([nrm(e.clientX, e.clientY)]);
+    start([nrm(e.clientX, e.clientY)], evT(e));
     const mm = ev => move([nrm(ev.clientX, ev.clientY)]);
-    const mu = ev => { removeEventListener("mousemove", mm, true); removeEventListener("mouseup", mu, true); end(nrm(ev.clientX, ev.clientY)); };
+    const mu = ev => { removeEventListener("mousemove", mm, true); removeEventListener("mouseup", mu, true); end(nrm(ev.clientX, ev.clientY), evT(ev)); };
     addEventListener("mousemove", mm, true); addEventListener("mouseup", mu, true);
   }
   function wheelAt(e) {
