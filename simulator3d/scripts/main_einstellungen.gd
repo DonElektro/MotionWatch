@@ -710,8 +710,8 @@ func _load_settings() -> void:
 			main.set(k, v)
 	if not bool(d.get("ui_icons_pick", false)) and str(d.get("ui_icons", "")) != "color":
 		main.ui_icons = "color"                                # 3.23: files up to 3.22 saved the old standard «schlicht» - now «farbig»
-	if not d.has("pad_inv_y_werk"):                        # Besitzer 23.12.2026: «Y umkehren» ist ab Werk an - eine Datei von vorher
-		main.pad_inv_y = true                                  # hat den alten Standard (aus) gespeichert: EINMAL an, danach gilt die eigene Wahl
+	if not d.has("pad_inv_y_werk"):                        # Besitzer 23.12.2026: ab jetzt gilt überall «Stick hoch = Blick hoch» (vorher waren
+		main.pad_inv_y = false                                 # die Grossvater-Kapitel verkehrt): EINMAL auf aus, danach gilt die eigene Wahl
 		main._settings_dirty = true
 	if typeof(d.get("fold_mem")) == TYPE_DICTIONARY:      # nurgruppen: the own open / closed state of the cards and parts
 		main.fold_mem = preload("res://scripts/ui_gemeinsam.gd").migrate_fold(d["fold_mem"])   # P1: «Sensoren» -> «Zusatzgeräte» …

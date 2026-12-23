@@ -4742,7 +4742,7 @@ var patrol_judge := "mw"              # game «Patrouille»: mw = the real detec
 var pad_dead := 0.12                  # 3D-3.96: dead zone of the controller sticks (stick drift; 3D-3.97: round, per stick)
 var pad_auto := true                  # 3D-3.97: learn the rest position by itself while a stick rests
 var pad_sens := 1.0                   # 3D-4.13: sensitivity of the head / view stick (padmap.gd)
-var pad_inv_y := true                 # 3D-4.13 «Y umkehren»: Stick hoch = Blick runter, überall (padmap.blick_y); ab Werk an (Besitzer 23.12.2026)
+var pad_inv_y := false                # 3D-4.13 «Y umkehren»: an = Stick hoch, Blick runter, in jedem Spiel gleich (padmap.blick_y); ab Werk aus (Besitzer 23.12.2026)
 var legende_an := true                # 29.11.2026: Controller-Legende zeigen (legende.gd; aus = nirgends)
 var legende_ort := {}                 # 29.11.2026: Ort / ausgeblendet pro Modus, z. B. {"padhud:kapitel": {x, y, aus}} (legende.gd)
 var pad_swap := false                 # 3D-4.13: swap the sticks (left = rover / walk, right = head / look)

@@ -1543,7 +1543,7 @@ func _steer(dt: float) -> void:
 			cam_yaw -= rx * dt * 2.2
 			_drag_t = main.now()
 		if absf(ry) > 0.2:
-			cam_pitch = clampf(cam_pitch + (-ry if main.pad_inv_y else ry) * dt * 1.2, 0.08, 1.2)   # «Y umkehren» (padmap.blick_y)
+			blick_neigen(ry, dt)
 		run = run or Input.get_joy_axis(j, JOY_AXIS_TRIGGER_RIGHT) > 0.5
 		if Input.is_joy_button_pressed(j, JOY_BUTTON_Y) and phase in WALK:
 			look_into_crystal()
@@ -1586,6 +1586,11 @@ func _follow_xform() -> Transform3D:
 	var want := tp + back * cam_dist * cos(cam_pitch) + Vector3(0, cam_dist * sin(cam_pitch), 0)
 	want.y = maxf(want.y, main.ground_y(want.x, want.z) + 0.8)
 	return Transform3D(Basis.IDENTITY, want).looking_at(tp, Vector3.UP)
+
+
+func blick_neigen(ry: float, dt: float) -> void:
+	"""rechter Stick hoch / runter: Stick hoch = Blick hoch, mit «Y umkehren» verkehrt (padmap.blick_y)"""
+	cam_pitch = clampf(cam_pitch + (-ry if main.pad_inv_y else ry) * dt * 1.2, 0.08, 1.2)
 
 
 func _cam(dt: float) -> void:

@@ -227,7 +227,7 @@ func blick(devs = null) -> Vector2:
 
 func blick_y(y: float) -> float:
 	"""«Y umkehren», the one place for every view and game (Besitzer 23.12.2026): y of a stick (+ = pulled down) -> + = the view
-	tilts down. On (Werk): stick up = view down. Not for the head of MoveEye and not for the Roboter-Labor (own axes there)"""
+	tilts down. Off (Werk): stick up = view up; on: stick up = view down. Not for the head of MoveEye and not for the Roboter-Labor (own axes there)"""
 	return -y if main.pad_inv_y else y
 
 

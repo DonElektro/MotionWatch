@@ -527,6 +527,11 @@ func _p2_in() -> Dictionary:
 	return o
 
 
+func blick_neigen(ry: float, dt: float) -> void:
+	"""Spieler 2, wie maggie_story.blick_neigen: Stick hoch = Blick hoch, mit «Y umkehren» verkehrt"""
+	pitch2 = clampf(pitch2 + (-ry if main.pad_inv_y else ry) * dt * 1.2, 0.08, 1.2)
+
+
 func _p1_devs() -> Array:
 	var pm = main.padmap
 	if pm == null:
@@ -672,7 +677,7 @@ func _steer_fig2(inp: Dictionary, dt: float, walking: bool) -> void:
 		yaw2 -= rs.x * dt * 2.2
 		_drag2 = _now()
 	if absf(rs.y) > 0.05:
-		pitch2 = clampf(pitch2 + (-rs.y if main.pad_inv_y else rs.y) * dt * 1.2, 0.08, 1.2)
+		blick_neigen(rs.y, dt)
 	if p2dev == -1:                                       # nobody holds controller 2: walk along with player 1
 		var to: Vector3 = _neben_p1() - a.global_position
 		to.y = 0.0
@@ -747,7 +752,7 @@ func _hund_tick(inp: Dictionary, dt: float, walking: bool) -> void:
 		yaw2 -= rs.x * dt * 2.2
 		_drag2 = _now()
 	if absf(rs.y) > 0.05:
-		pitch2 = clampf(pitch2 + (-rs.y if main.pad_inv_y else rs.y) * dt * 1.2, 0.08, 1.2)
+		blick_neigen(rs.y, dt)
 	var ls: Vector2 = inp["ls"]
 	var k := Vector2(-ls.y, ls.x).limit_length(1.0)
 	if k.length() < 0.1:

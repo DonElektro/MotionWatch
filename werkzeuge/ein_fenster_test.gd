@@ -4,8 +4,8 @@ extends SceneTree
 ## 1. jedes grosse Fenster aus ein_fenster.gd nacheinander geöffnet: nur das neue bleibt offen; Rückfragen (Datei-Dialog, «Frage
 ##    für Erwachsene», Patrouille) und schwebende Fenster schliessen nichts; die Auswahl im Spiel-Assistenten bleibt; «Neu in
 ##    dieser Version» kommt nie über ein Spiel oder ein anderes Fenster
-## 2. «Y umkehren»: ab Werk an, einmaliger Umzug alter Einstellungen, danach gilt die eigene Wahl; gleiche Richtung in freier
-##    Ansicht, Flugkamera, Mover, «Frei erkunden», Grossvater-Kapitel, Maggie (auch Spieler 2); der Kopf von MoveEye dreht nie
+## 2. «Y umkehren»: ab Werk aus = Stick hoch, Blick hoch; einmaliger Umzug auf aus, danach gilt die eigene Wahl; in jedem Spiel
+##    wird am Bild der Kamera gemessen, wohin der Blick geht (auch in der Ich-Sicht): freie Ansicht, Flugkamera, Mover, «Frei erkunden», Grossvater-Kapitel, Maggie (auch Spieler 2); der Kopf von MoveEye dreht nie
 ##    verkehrt; eigene «Achsen umkehren» in «Frei erkunden» nie doppelt; Roboter-Labor eigene Achsen; Schalter in allen Pausenmenüs
 ## Ende: «Ein-Fenster-Test OK» oder «SCRIPT ERROR: Ein-Fenster-Test: …» (Exit 0 / 1).
 
@@ -56,10 +56,15 @@ func stick(y: float, s := 0.35, rechts := true) -> void:
 	await wait(0.1)
 
 
+func blick_hoch() -> float:
+	"""wohin schaut die Kamera wirklich (+ = höher)"""
+	return -main.view_cam.global_transform.basis.z.y
+
+
 func _run() -> void:
 	await create_timer(1.0, true, false, true).timeout
 	main.eco_idle = false
-	ok("Y umkehren: ab Werk an (neuer Simulator)", main.pad_inv_y)
+	ok("Y umkehren: ab Werk aus (neuer Simulator)", not main.pad_inv_y)
 	await _fenster()
 	await _umzug()
 	await _richtung()
@@ -167,7 +172,7 @@ func _fenster() -> void:
 	await create_timer(3.4, true, false, true).timeout
 	ok("Neuigkeiten warten beim Erkunden", not main.news.visible)
 	main.explore.set_on(false)
-	await create_timer(3.4, true, false, true).timeout
+	await create_timer(6.6, true, false, true).timeout
 	ok("Neuigkeiten kommen danach", main.news.visible)
 	# Rundgang
 	main.mehr.tour.start(0)
@@ -195,17 +200,18 @@ func _umzug() -> void:
 		f.close()
 		main._load_settings()
 		return main.pad_inv_y
-	ok("Umzug: alte Datei mit «aus» -> einmal an", laden.call({"pad_inv_y": false}))
-	ok("Umzug: war es an, bleibt es an", laden.call({"pad_inv_y": true}))
+	ok("Umzug: alte Datei mit «an» -> einmal aus", not laden.call({"pad_inv_y": true}))
+	ok("Umzug: war es aus, bleibt es aus", not laden.call({"pad_inv_y": false}))
+	main.pad_inv_y = true
+	main._save_settings()
+	main.pad_inv_y = false
+	main._load_settings()
+	ok("danach gilt die eigene Wahl (an bleibt an)", main.pad_inv_y)
 	main.pad_inv_y = false
 	main._save_settings()
 	main.pad_inv_y = true
 	main._load_settings()
-	ok("danach gilt die eigene Wahl (aus bleibt aus)", not main.pad_inv_y)
-	main.pad_inv_y = true
-	main._save_settings()
-	main._load_settings()
-	ok("… und an bleibt an", main.pad_inv_y)
+	ok("… und aus bleibt aus", not main.pad_inv_y)
 
 
 func _richtung() -> void:
@@ -238,9 +244,14 @@ func _richtung() -> void:
 		await wait(0.8)
 		var tb = ex.person.tasten
 		tb.control({"profil": "Standard"})
-		ex.pitch = 0.6
-		await stick(-1.0)
-		ok(w + "Frei erkunden", signf(0.6 - ex.pitch) == hoch, ex.pitch)
+		for sicht in ["chase", "eyes"]:
+			ex.view = sicht if sicht in ex.VIEWS else ex.VIEWS[1]
+			ex.pitch = 0.6
+			await wait(0.8)
+			var b0 := blick_hoch()
+			await stick(-1.0)
+			await wait(0.4)
+			ok(w + "Frei erkunden, Ansicht «%s»: der Blick geht %s" % [ex.view, "runter" if inv else "hoch"], signf(blick_hoch() - b0) == hoch and absf(blick_hoch() - b0) > 0.02, [b0, blick_hoch()])
 		# eigenes «Achsen umkehren»: behält seine Richtung, nie doppelt
 		tb.steu.umkehren(JOY_AXIS_RIGHT_Y, true)
 		ex.pitch = 0.6
@@ -256,7 +267,7 @@ func _richtung() -> void:
 		ok(w + "L2 + rechter Stick lässt die Kamera stehen", absf(ex.pitch - 0.6) < 0.01, ex.pitch)
 		ex.set_on(false)
 		await wait(0.2)
-	main.pad_inv_y = true
+	main.pad_inv_y = false
 	var lab = Steu.standard()
 	ok("Roboter-Labor: eigene Achsen, nichts umgekehrt", (lab["umkehren"] as Array).is_empty() and int(lab["pad"]["hoeher"]["d"]) == -1)
 
@@ -267,12 +278,12 @@ func _schalter(wo: Node) -> CheckButton:
 
 func _pruefe_schalter(name_: String, wo: Node) -> void:
 	var cb := _schalter(wo)
-	ok("Pausenmenü %s: Schalter «Y umkehren» da und an" % name_, cb != null and cb.is_visible_in_tree() and cb.button_pressed)
+	ok("Pausenmenü %s: Schalter «Y umkehren» da und aus" % name_, cb != null and cb.is_visible_in_tree() and not cb.button_pressed)
 	if cb == null:
 		return
-	cb.button_pressed = false
-	ok("Pausenmenü %s: derselbe Schalter wie Mover › Controller" % name_, not main.pad_inv_y)
-	main.pad_inv_y = true
+	cb.button_pressed = true
+	ok("Pausenmenü %s: derselbe Schalter wie Mover › Controller" % name_, main.pad_inv_y)
+	main.pad_inv_y = false
 
 
 func _pausen() -> void:
@@ -298,21 +309,48 @@ func _pausen() -> void:
 	ok("Spiel beginnt: das grosse Fenster ist zu", main.ein_fenster.offen().is_empty(), main.ein_fenster.offen())
 	for inv in [true, false]:
 		main.pad_inv_y = inv
-		main.kit.regie.pitch = 0.4
-		await stick(-1.0, 0.25)
-		ok("Y umkehren %s: Grossvater-Kapitel" % ("an" if inv else "aus"), (main.kit.regie.pitch > 0.4) == inv and absf(main.kit.regie.pitch - 0.4) > 0.02, main.kit.regie.pitch)
-	main.pad_inv_y = true
+		for sicht in ["folge", "augen"]:
+			main.kit.ansicht = sicht
+			main.kit.regie.pitch = 0.4
+			await wait(1.0)
+			var b0 := blick_hoch()
+			await stick(-1.0, 0.25)
+			await wait(0.6)
+			ok("Y umkehren %s: Grossvater-Kapitel, Ansicht «%s»: der Blick geht %s" % ["an" if inv else "aus", sicht, "runter" if inv else "hoch"],
+					(blick_hoch() < b0) == inv and absf(blick_hoch() - b0) > 0.02, [b0, blick_hoch()])
+	main.kit.ansicht = "folge"
+	main.pad_inv_y = false
 	main.kit.pause(true)
 	await bilder()
 	_pruefe_schalter("Grossvater-Kapitel", main.kit.hud._menu)
 	main.kit.pause(false)
-	main.kit.stop()
-	await wait(1.5)
+	main.kit.zum_menue()
+	await wait(4.0)
+	ok("«Zurück zum Menü»: «Spielen» ist offen und bleibt es", not main.kit.running and main.spielbereich.is_open(), main.ein_fenster.info())
+	main.mehr.close_window()
 	# Maggie
 	main._control({"action": "maggie", "do": "start"})
 	await wait(1.0)
 	var mg = main.maggie
 	ok("Maggie läuft", mg != null and mg.running)
+	# (Maggie liest den Stick direkt vom Controller, den gibt es im Test nicht: dieselbe Funktion, gemessen an der Kamera)
+	for inv in [false, true]:
+		main.pad_inv_y = inv
+		mg.cam_pitch = 0.6
+		mg._cam_snap()
+		await bilder()
+		var b0 := blick_hoch()
+		mg.blick_neigen(-1.0, 0.25)
+		mg._cam_snap()
+		await bilder()
+		ok("Y umkehren %s: Maggie: der Blick geht %s" % ["an" if inv else "aus", "runter" if inv else "hoch"], (blick_hoch() < b0) == inv and absf(blick_hoch() - b0) > 0.02, [b0, blick_hoch()])
+		var z = load("res://scripts/maggie_zwei.gd").new()
+		z.main = main
+		z.pitch2 = 0.6
+		z.blick_neigen(-1.0, 0.25)
+		ok("Y umkehren %s: Maggie, Spieler 2 gleich herum" % ("an" if inv else "aus"), signf(z.pitch2 - 0.6) == signf(mg.cam_pitch - 0.6) and z.pitch2 != 0.6, z.pitch2)
+		z.free()
+	main.pad_inv_y = false
 	main.maggie.phase = "region" if "region" in mg.WALK else str(mg.WALK[0])
 	mg._pause()
 	await bilder()
@@ -328,7 +366,3 @@ func _pausen() -> void:
 		_pruefe_schalter("Hospiz", main.horror._card)
 		main.horror._set_pause(false)
 		main.horror.running = false
-	# Maggie und Spieler 2 lesen den Stick direkt (kein Browser-Controller): dieselbe Rechnung im Quelltext
-	var q1 := FileAccess.get_file_as_string("res://scripts/maggie_story.gd")
-	var q2 := FileAccess.get_file_as_string("res://scripts/maggie_zwei.gd")
-	ok("Maggie: Spieler 1 und 2 mit «Y umkehren»", q1.contains("(-ry if main.pad_inv_y else ry)") and q2.count("(-rs.y if main.pad_inv_y else rs.y)") == 2)

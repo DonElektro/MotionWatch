@@ -56,6 +56,7 @@ var _meter_lab: Label
 var _toast: Label
 var _toast_bis := 0.0
 var _menu: PanelContainer
+var _menu_gitter: GridContainer
 var _y_schalter: CheckButton                # «Y umkehren» im Pausenmenü (padmap.y_schalter)
 var _hilfe: Label
 var hilfe_panel: PanelContainer = null  # 29.11.2026: «Steuerung» als eigenes Feld neben dem Menü (wuchs vorher unten aus dem Bild)
@@ -259,6 +260,11 @@ func _bau_menu() -> void:
 	t.text = T.t("Pause")
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
+	_menu_gitter = GridContainer.new()                       # Handy quer (niedrig): zwei Spalten, sonst passt es nicht ins Bild
+	_menu_gitter.columns = 1
+	_menu_gitter.add_theme_constant_override("h_separation", 10)
+	_menu_gitter.add_theme_constant_override("v_separation", 10)
+	v.add_child(_menu_gitter)
 	for e in [["Weiterspielen", func(): kit.pause(false)], ["Zum letzten Checkpoint", func(): kit.pause(false); kit.figur.zurueck()],
 			["Steuerung", func(): hilfe_zeigen(not hilfe_panel.visible)], ["Kindermodus an / aus", func(): kit.kinder_umschalten()],
 			["Abenteuer beenden", func(): kit.stop()]]:
@@ -266,7 +272,7 @@ func _bau_menu() -> void:
 		b.text = T.t(str(e[0]))
 		b.custom_minimum_size = Vector2(260, 46)
 		b.pressed.connect(e[1])
-		v.add_child(b)
+		_menu_gitter.add_child(b)
 		if str(e[0]) == "Weiterspielen":                       # stuck in one step (kit_abenteuer.gd stecken_s(), 90 s or its «fest_s»): the way out
 			_abschnitt_btn = Button.new()
 			_abschnitt_btn.text = T.t("⏭ Zum nächsten Abschnitt springen")
@@ -274,7 +280,7 @@ func _bau_menu() -> void:
 			_abschnitt_btn.pressed.connect(func(): kit.abschnitt_springen())
 			_abschnitt_btn.visible = false
 			UI.primary(_abschnitt_btn)
-			v.add_child(_abschnitt_btn)
+			_menu_gitter.add_child(_abschnitt_btn)
 	if kit.main.get("padmap") != null:                         # 23.12.2026: derselbe Schalter wie Mover › Controller
 		_y_schalter = kit.main.padmap.y_schalter()
 		v.add_child(_y_schalter)
@@ -570,6 +576,7 @@ func menu(on: bool) -> void:
 	if _y_schalter != null:
 		_y_schalter.set_pressed_no_signal(bool(kit.main.pad_inv_y))
 	hilfe_panel.visible = false
+	_menu_gitter.columns = 2 if _vs().y < 480.0 and _vs().x >= 600.0 else 1
 	_menu.size = Vector2.ZERO
 	_menu.position = (_vs() - _menu.get_combined_minimum_size()) * 0.5
 

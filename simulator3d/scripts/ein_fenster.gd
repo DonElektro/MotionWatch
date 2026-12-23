@@ -124,8 +124,12 @@ func beschaeftigt() -> bool:
 func neuigkeiten() -> void:
 	"""3 s nach dem Start (main_menues.gd): das Fenster «Neu in dieser Version», aber nie über ein Spiel oder ein anderes
 	Fenster - dann später, sobald nichts mehr offen ist"""
-	while beschaeftigt():
+	var frei := not beschaeftigt()
+	while not frei:                                      # (zweimal frei: nach einem Spiel geht zuerst noch «Spielen» auf)
 		await get_tree().create_timer(3.0).timeout
+		if not beschaeftigt():
+			await get_tree().create_timer(3.0).timeout
+			frei = not beschaeftigt()
 	main.news.check()
 
 
