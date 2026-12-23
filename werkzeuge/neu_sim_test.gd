@@ -6,6 +6,7 @@ extends SceneTree
 ## 2. Aufbau, 44 Punkte, passt ins Bild (PC, Handy hoch und quer); «Später», Esc und daneben tippen merken nichts
 ## 3. JEDER Link: wirklich antippen → das Ziel ist offen, ✓ da; Ziel zu → das Fenster kommt auf der Startansicht wieder
 ## 4. alle ✓ / OK → kommt nicht mehr; neues Update → wieder da; Schalter unter Updates; nicht während Spiel, Geschichte, Aufnahme
+## 5. nach «Später», OK, Esc und daneben tippen drehen Pfeiltaste, Maus und Stick die Ansicht wieder
 ## Ende: «Neu-Fenster-Test OK» oder «SCRIPT ERROR: Neu-Fenster-Test: …». Bilder (Xvfb, ohne --headless): NEU_BILD=<ordner>, NEU_NUR_BILD=1 = nur Teil 2.
 
 const AB_VERSION := "3.126.0"
@@ -367,6 +368,105 @@ func _merken() -> void:
 	ok("wird gespeichert", "news_seen" in main.KEEP and "news_ticks" in main.KEEP and "news_popup" in main.KEEP)
 
 
+# ---- 5. danach ist alles wie vorher bedienbar (Pfeiltasten, Maus, Stick) ---------------------------------------------------
+func drehung(f: Callable) -> float:
+	"""how far the view turns while f runs"""
+	var b0: Basis = main.view_cam.global_transform.basis
+	await f.call()
+	return b0.z.angle_to(main.view_cam.global_transform.basis.z)
+
+
+func pfeil() -> void:
+	for d in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = KEY_RIGHT
+		e.physical_keycode = KEY_RIGHT
+		e.pressed = d
+		Input.parse_input_event(e)                          # (held: tasten.gd asks Input.is_key_pressed)
+		await wait(0.4 if d else 0.1)
+
+
+func maus(k: int, p: Vector2, druck: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = k
+	e.pressed = druck
+	e.position = p
+	e.global_position = p
+	root.push_input(e, true)
+	await process_frame
+
+
+func ziehen() -> void:
+	var p: Vector2 = main.tasten.free_point()
+	await maus(MOUSE_BUTTON_RIGHT, p, true)
+	for i in 10:
+		var e := InputEventMouseMotion.new()
+		p += Vector2(8, 0)
+		e.position = p
+		e.global_position = p
+		e.relative = Vector2(8, 0)
+		e.button_mask = MOUSE_BUTTON_MASK_RIGHT
+		root.push_input(e, true)
+		await process_frame
+	await maus(MOUSE_BUTTON_RIGHT, p, false)
+
+
+func stick() -> void:
+	var ex = main.explore
+	for i in 15:
+		ex.rp_ax = [0.0, 0.0, 1.0, 0.0]                     # the right stick to the right (controller of the browser, padmap WEB)
+		ex.rp_bt = []
+		for j in 18:
+			ex.rp_bt.append(0.0)
+		ex.rp_t = main.now()
+		ex.rp_name = "DualSense Wireless Controller"
+		await wait(0.03)
+	ex.rp_ax = [0.0, 0.0, 0.0, 0.0]
+
+
+func _danach() -> void:
+	main.set_mover(false)
+	main.set_view(0)
+	main.news_ticks = ""
+	for wie in ["Später", "OK", "Esc", "daneben"]:
+		neustart()
+		await da()
+		await wait(0.3)
+		ok("%s: Fenster offen, die Pfeile drehen die Ansicht dahinter nicht" % wie, not main.tasten.arrows_free() and await drehung(pfeil) < 0.001)
+		match wie:
+			"Später":
+				await tippen(knopf("neu_spaeter").get_global_rect().get_center())
+			"OK":
+				await tippen(knopf("neu_ok").get_global_rect().get_center())
+			"Esc":
+				await taste(KEY_ESCAPE)
+			"daneben":
+				await tippen(n.get_global_rect().position - Vector2(6, 6))
+		await wait(0.2)
+		var w1: float = await drehung(pfeil)
+		var w2: float = await drehung(ziehen)
+		main.set_mover(true)
+		main.explore.set_on(true)
+		await wait(0.8)
+		var w3: float = await drehung(stick)
+		main.explore.set_on(false)
+		main.set_mover(false)
+		main.set_view(0)
+		await wait(0.3)
+		ok("%s: danach drehen Pfeiltaste (%.2f), Maus (%.2f) und Stick (%.2f) die Ansicht" % [wie, w1, w2, w3],
+				not n.visible and not n._bg.visible and w1 > 0.05 and w2 > 0.05 and w3 > 0.05)
+	# the window comes up while a mouse button is held in the view: its release goes to the window
+	n.close(false)
+	await wait(0.2)
+	await maus(MOUSE_BUTTON_RIGHT, main.tasten.free_point(), true)
+	var hielt: bool = main.m_btn == MOUSE_BUTTON_RIGHT
+	neustart()
+	await da()
+	await maus(MOUSE_BUTTON_RIGHT, main.tasten.free_point(), false)
+	await taste(KEY_ESCAPE)
+	ok("Maustaste gehalten, als das Fenster kam: die Ansicht klebt danach nicht an der Maus", hielt and main.m_btn == 0 and await drehung(pfeil) > 0.05)
+
+
 func _sprachen() -> void:
 	var T = load("res://scripts/i18n.gd")
 	var alt: String = T.choice()
@@ -409,6 +509,7 @@ func _run() -> void:
 	await _sprachen()
 	await groesse(Vector2i(1280, 720))
 	await _merken()
+	await _danach()
 	await _links()
 	if errs.is_empty():
 		print("Neu-Fenster-Test OK (%d Prüfungen)" % n_ok)
