@@ -23,7 +23,7 @@ Neu `simulator3d/scripts/ein_fenster.gd`: schaut in jedem Bild, was offen ist, d
 ## 2. Stick
 - Eine Stelle für die Richtung: `padmap.blick_y`. Die Grossvater-Kapitel liefen als einzige verkehrt und sind angeglichen.
 - «Y umkehren (Stick hoch = Blick runter)» wirkt auf Ansicht, Flugkamera, «Frei erkunden», Grossvater-Kapitel, Maggie (beide Spieler), Zu-zweit-Spiel, Schleicher am PC, Hospiz (zu Fuss = «Frei erkunden»).
-- Schalter in den Pausenmenüs: Grossvater-Kapitel, Maggie, Hospiz, Spiel am PC. Derselbe wie Mover › Controller. Das Pausenmenü der Kapitel hat auf dem Handy quer zwei Spalten.
+- Schalter in den Pausenmenüs: Grossvater-Kapitel, Maggie, Hospiz, Spiel am PC. Derselbe wie Mover › Controller. Das Pausenmenü der Kapitel hat auf dem Handy quer zwei Spalten. Die Karten von Maggie und vom Hospiz waren auf dem Handy hoch breiter als das Bild (Knöpfe abgeschnitten, Schalter nicht erreichbar): jetzt höchstens so breit wie das Bild, Knöpfe brechen um. Am PC unverändert.
 - «Achsen umkehren» in «Frei erkunden» bleibt eigene Wahl, nie doppelt. Roboter-Labor unverändert.
 - Unverändert: Controller direkt am Handy / Tablet im Browser (eigener Schalter pro Gerät, gleicher Text wie MoveEye Teil 542).
 

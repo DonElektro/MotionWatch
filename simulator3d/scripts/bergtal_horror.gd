@@ -506,7 +506,7 @@ func _new_card(title: String, accent := UI.ORG, width := 600) -> VBoxContainer:
 	_card = PanelContainer.new()
 	_card.add_theme_stylebox_override("panel", UI.box(Color(UI.BG, 0.96), accent, 14, 18, 2))
 	_card.set_anchors_preset(Control.PRESET_CENTER)
-	_card.custom_minimum_size = Vector2(width, 0)
+	_card.custom_minimum_size = Vector2(minf(width, _ui.size.x - 24.0) if _ui.size.x > 200.0 else float(width), 0)   # Handy hoch: nie breiter als das Bild
 	_ui.add_child(_card)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
@@ -552,7 +552,7 @@ func _text(parent: Control, t: String, size := 15, col := UI.TXT, italic := fals
 	var l := Label.new()
 	l.text = t
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(560, 0)
+	l.custom_minimum_size = Vector2(minf(560.0, _ui.size.x - 64.0) if _ui.size.x > 200.0 else 560.0, 0)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	if italic:
@@ -564,9 +564,10 @@ func _text(parent: Control, t: String, size := 15, col := UI.TXT, italic := fals
 	return l
 
 
-func _row(parent: Control) -> HBoxContainer:
-	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", 10)
+func _row(parent: Control) -> Container:
+	var r: Container = HFlowContainer.new() if _ui.size.x < 600.0 else HBoxContainer.new()   # Handy hoch: Knöpfe brechen um
+	for k in ["separation", "h_separation", "v_separation"]:
+		r.add_theme_constant_override(k, 10)
 	parent.add_child(r)
 	return r
 

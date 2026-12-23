@@ -2002,7 +2002,7 @@ func _new_card(title: String, accent := UI.ACC, width := 600) -> VBoxContainer:
 	_clear_card()
 	_card = PanelContainer.new()
 	_card.add_theme_stylebox_override("panel", UI.box(Color(UI.BG, 0.95), accent, 16, 20, 2))
-	_card.custom_minimum_size = Vector2(width, 0)
+	_card.custom_minimum_size = Vector2(minf(width, _ui.size.x - 24.0) if _ui.size.x > 200.0 else float(width), 0)   # Handy hoch: nie breiter als das Bild
 	_ui.add_child(_card)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
@@ -2047,9 +2047,10 @@ func _text(parent: Control, t: String, size := 15, col := UI.TXT) -> Label:
 	return l
 
 
-func _row(parent: Control) -> HBoxContainer:
-	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", 10)
+func _row(parent: Control) -> Container:
+	var r: Container = HFlowContainer.new() if _ui.size.x < 600.0 else HBoxContainer.new()   # Handy hoch: Knöpfe brechen um
+	for k in ["separation", "h_separation", "v_separation"]:
+		r.add_theme_constant_override(k, 10)
 	parent.add_child(r)
 	return r
 
