@@ -54,7 +54,7 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (23 Einträge aus 23 Teilen, Liste unten)), `ROLE_NEXT` (040)
 3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (103 Einträge aus 102 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+94 Teile ändern es)), `HELP_PAGE` (540 (+158 Teile ändern es))
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+94 Teile ändern es)), `HELP_PAGE` (540 (+159 Teile ändern es))
 5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (57 Einträge aus 57 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
@@ -80,7 +80,7 @@ Schema-basiert: Standardwerte, Listen der Schalter / Regler / Texte, Abschnitte.
 3. die `…_selftest` stehen als Quelltext in der Zusatz-ZIP – `_zd_fn` (012)
 4. Signaturen in versions.json (nur mit Ordner) – `sig_ok` (380)
 
-## Ketten – mehrfach definierte Namen (310)
+## Ketten – mehrfach definierte Namen (308)
 
 Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit `_<name>_base = <name>` oder `# wraps:`, siehe `quelle/LIESMICH.md`). Reihenfolge = Bau-Reihenfolge; **fett** = diese Fassung gilt am Schluss. «Ersatz» = ruft die frühere Fassung nicht auf (ersetzt sie ganz), sonst Hülle. Wer etwas ändern will, sucht die Stelle in der **letzten** Fassung und prüft die Hüllen davor.
 
@@ -267,8 +267,6 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 - `NetAuto.__init__`: 160 → **639zzzzzzzu**
 - `NetAuto.step`: 160 → **639zzzzy**
 - `netauto_pause`: 160 → **639zzzzy**
-- `news_seen`: 137 → 639zw → 639zzzv → **639zzzzs**
-- `news_state`: 137 → 639zw → 639zzzv → **639zzzzs**
 - `Notifier._dispatch`: 060 → 639zy → 639zzc → 639zzzzp → **639zzzzq**
 - `Notifier._webpush`: 060 → **639zzc**
 - `Notifier.alert`: 060 → **639u**
@@ -439,7 +437,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2086 Zeilen
+### `000_kopf_aenderungen.py` · 2091 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -709,15 +707,15 @@ Schutz (Schutz-Stufe, Assistent, Diebstahlschutz, Ampel, Abwesenheit, Eskalation
 - genutzt von: 27 Teilen
 - Themen (CI): alle (Kern)
 
-### `137_neuigkeiten.py` · 141 Zeilen
+### `137_neuigkeiten.py` · 210 Zeilen
 «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster).
-- Einstieg (Kopf): news_state(), news_seen(), news_href(), changes_doc() (die Änderungsliste, auch für 584)
-- Entscheide (Kopf): 4.97.1 (Besitzer 15.12.2026 19:04): «Neu in …» nach Updates wieder da – eine gemeinsame Funktion für die Änderungsliste
-- Funktionen: `_news_vt`, `changes_doc`, `news_entries`, `news_next`, `news_links_on`, `news_target`, `news_href`, `news_hint`, `news_link_item`, `news_state`, `news_seen`
-- wird überschrieben von: `news_seen` → 639zw, 639zzzv, 639zzzzs; `news_state` → 639zw, 639zzzv, 639zzzzs
-- genutzt von: 8 Teilen
+- Einstieg (Kopf): news_state(), news_tick(), news_seen(), NEWS_NOTES (einmalige Hinweise späterer Teile), news_href(), changes_doc() (die Änderungsliste, auch für 584)
+- Entscheide (Kopf): 4.97.1 (Besitzer 15.12.2026 19:04): «Neu in …» nach Updates wieder da – eine gemeinsame Funktion für die Änderungsliste; grosse Neuerungen mit Link und ✓, wieder da bis alles gesehen oder OK, für alle Geräte gemeinsam (Besitzer 23.12.2026 15:24)
+- Funktionen: `_news_vt`, `changes_doc`, `news_entries`, `news_next`, `news_links_on`, `news_target`, `news_href`, `news_hint`, `news_link_item`, `news_last`, `news_points`, `_news_notes`, `_news_groups`, `news_state`, `news_tick`, `news_seen`
+- Einstellungen: `news_ticks`
+- genutzt von: 7 Teilen
 - Themen (CI): programm, web
-- Tests: `werkzeuge/neu_in_test.py`
+- Tests: `werkzeuge/neu_fenster_test.py`, `werkzeuge/neu_in_test.py`
 
 ### `138_makeover_design.py` · 61 Zeilen
 Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole.
@@ -1546,7 +1544,7 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 2 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 5021 Zeilen
+### `530_web_hauptseite.py` · 5033 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady), Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1) 5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs- bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator- Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll (wichtig)» (Protokoll bleibt unter Verlauf › Log), Chip «⛺ Camping / Schutz», Live «⚙ Einstellungen» unter dem Stick (#set-foot); «◫ Ansicht der Live-Seite …» bleibt; «Schnell» nur mit Inhalt
@@ -1691,7 +1689,7 @@ Live-Seite «Sim-Kompakt»: mit verbundenem Simulator das Simulator-Bild gross, 
 - Entscheide (Kopf): Sim-Kompakt (Wunsch Besitzer 30.10.2026); Bild im Bild, Variante C des Besitzers (2.98.53)
 - Themen (CI): programm, simulator, web
 
-### `550_web_server.py` · 3452 Zeilen
+### `550_web_server.py` · 3456 Zeilen
 Web: der Server (alle Adressen).
 - Einstieg (Kopf): WebStream.start() (alle Adressen), ROUTE_HOOKS (spätere Teile hängen ihre Routen ein), web_serve(), web_make_server()
 - Entscheide (Kopf): Web-Wächter (Besitzer 01.12.2026, «zwei- bis dreimal nicht erreichbar»); Routen über die Liste ROUTE_HOOKS statt Hüllen (Phase 2, P8a)
@@ -1830,7 +1828,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 339 Teilen
+- genutzt von: 340 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -1875,7 +1873,7 @@ die Übungen «Akku leer» und «WLAN / Internet weg» (141) spielen mit den Wer
 - Einstieg (Kopf): _HX_parc (hx_register), Anleitung in HELP_PAGE
 - Themen (CI): erkennung, programm, web
 
-### `570_fenster.py` · 3934 Zeilen
+### `570_fenster.py` · 3983 Zeilen
 Fenster auf dem Pi / PC (Tkinter).
 - Einstieg (Kopf): App (das Fenster: _build, _build_section, _refresh), TOGGLES, SLIDERS, SECTIONS, TK_GROUPS, apply_theme(), TK_HIDE_IF / TK_REBUILD_KEYS / tk_hidden_by() (Zeilen nur bei Bedarf, 4.89.0)
 - Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026): Abzeichen erst nach 10 s weg (CHIP_HOLD_S, _sb / _flow), grauer Schnellschalter sagt beim Antippen warum (_qs_why, QS_WHY) – wörtlich in 639zzzzzzzzzzzzzg ein Kopf ? · ♪ · ↻ · DE · ☰ · ⇱ · ▲ · ⚒ wie auf jeder Webseite (Besitzer 01.11.2026, 639t) 5.1.0 (Besitzer 16.12.2026, Codewort): Chip «📜 Ereignisprotokoll» und side_open weg; das alte ☰-Menü _view_menu bleibt vorerst (enthält «Symbole» – leiste_test.py verlangt es; Rückfrage an den Besitzer) 5.18.0 (Auftrag Besitzer 21.12.2026): Listen THEME_HOOKS / TK_STYLE_HOOKS / TK_ENUM_HOOKS, tk_apple(); 🎓 / 🔍 rund (_rbtn); Apple-Zweige in Toggle, Seg, _panel, _card, _paint_tabs (Klassisch unverändert) – Stil «Apple» in 639zzzzzzzzzzzzzy 5.18.0: _news nutzte die Farbe C["fg"], die es nicht gibt – das Fenster «Neu in dieser Version» erschien nie (jetzt C["txt"])
@@ -2657,7 +2655,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 2347 Zeilen
+### `639p_ui_gemeinsam.py` · 2788 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -2936,11 +2934,11 @@ Abgleich der Ansicht MoveEye ↔ Simulator (P2 «totale Integration»: Feld «ui
 - Themen (CI): programm, web
 - Tests: `werkzeuge/lupe_test.py`, `werkzeuge/morse_test.py` · Selbsttest `ui_health_selftest`, `ui_more_selftest`, `ui_sync_selftest`
 
-### `639zc_neu_links.py` · 105 Zeilen
+### `639zc_neu_links.py` · 143 Zeilen
 Links zu Neuerungen – im Fenster «Neu in …» bei jeder Neuerung ein kleiner Link zur Funktion (Seite, Reiter, Einstellung), Schalter «Links zu Neuerungen» im Entwickler-Bereich, Standard aus dem Projektschalter «projekt_veroeffentlicht».
-- Einstieg (Kopf): _tcp_639zc() (in TEXT_CHOICE_HOOKS), NEWS_LINK_MODES (news_links auto | on | off), Ziele in ui_gemeinsam.json «neu_ziele», Logik in 137
+- Einstieg (Kopf): _tcp_639zc() (in TEXT_CHOICE_HOOKS), _help_news() (Anleitung), NEWS_LINK_MODES (news_links auto | on | off), Ziele in ui_gemeinsam.json «neu_ziele», Logik in 137
 - Entscheide (Kopf): Links zu Neuerungen im Fenster «Neu in …» (Besitzer 01.11.2026); «auto» folgt projekt_veroeffentlicht (CLAUDE.md, Release)
-- Funktionen: `_tcp_639zc`, `news_links_selftest`
+- Funktionen: `_tcp_639zc`, `_help_news`, `news_links_selftest`
 - Einstellungen: `news_links`
 - trägt ein: `TEXT_CHOICE_HOOKS` ← `_tcp_639zc`
 - nutzt: 137_neuigkeiten (news_hint, news_href, news_link_item, news_links_on); 030_zonen_anwesenheit_zeitplaene (text_choice_pairs)
@@ -3028,16 +3026,16 @@ Ausbauvarianten ohne alle Teile (Basis, Komplett, Autark): ehrliche Selbstdiagno
 - Themen (CI): erkennung, programm, simulator
 - Tests: `werkzeuge/ansichten_test.py`, `werkzeuge/lupe_test.py` · Selbsttest `view3_selftest`
 
-### `639zw_weit_wache.py` · 1476 Zeilen
+### `639zw_weit_wache.py` · 1460 Zeilen
 «Weitwinkel = Wache, Kopf = Detektiv» – leichte KI auf dem Weitwinkelbild (nur Person, optional Tier / Fahrzeug ruft den Kopf), Auslösezonen im Weitwinkelbild (Zonen-Editor /zones?cam=weit), Wärmebild-Fusion nachts ab Werk an (ohne Wärme kein Personen-Alarm), Zähler /api/wache, Anleitung «Weitwinkel einrichten und testen».
 - Einstieg (Kopf): weit_ki_frame(), weit_pick(), wk_ai(), wk_zones_active(), alarm_gate(), fus_decide() (Wärmebild-Bestätigung), _639zw_routes() (/api/wache, /api/weit/…; in ROUTE_HOOKS)
 - Entscheide (Kopf): Weitwinkel = Wache, Kopf = Detektiv (Besitzer 07.11.2026); neue Zonen und Klassen: alle drei ab Werk, Wärmebild-Bestätigung nachts auch für bestehende Geräte (14.11.2026)
-- Funktionen: `_wk_infer_locked`, `wk_kind`, `wk_classes`, `wk_ai`, `wk_dark`, `wk_mode`, `wz_spec`, `wz_on_head`, `wz_geom`, `wz_head`, `wz_dir`, `wz_pic`, `wz_key`, `wz_key_name`, `wz_world`, `wz_raw`, `wz_store`, `wz_targets`, `wk_zones_clean`, `wk_zones_active`, `wk_zone_ok`, `wk_foot`, `wk_draw_zones`, `wk_wanted`, `wk_gap`, `wk_crop`, `weit_ki_frame`, `weit_pick`, `fus_thermal_ok`, `fus_night`, `fus_spots`, `fus_box_dir`, `fus_match`, `fus_cover`, `fus_sample`, `fus_decide`, `fus_note`, `alarm_gate`, `_wk_th_wanted`, `heat_confirm_migrate`, `news_state`, `news_seen`, `timeline_build`, `wache_state`, `wk_cam`, `wk_zones_view`, `wk_zones_save`, `_639zw_routes`, `wk_raw`, `_wk_tk_build_section`, `wk_zone_lines`, `wk_tk_view`, `_help_wk`, `weit_wache_selftest`
+- Funktionen: `_wk_infer_locked`, `wk_kind`, `wk_classes`, `wk_ai`, `wk_dark`, `wk_mode`, `wz_spec`, `wz_on_head`, `wz_geom`, `wz_head`, `wz_dir`, `wz_pic`, `wz_key`, `wz_key_name`, `wz_world`, `wz_raw`, `wz_store`, `wz_targets`, `wk_zones_clean`, `wk_zones_active`, `wk_zone_ok`, `wk_foot`, `wk_draw_zones`, `wk_wanted`, `wk_gap`, `wk_crop`, `weit_ki_frame`, `weit_pick`, `fus_thermal_ok`, `fus_night`, `fus_spots`, `fus_box_dir`, `fus_match`, `fus_cover`, `fus_sample`, `fus_decide`, `fus_note`, `alarm_gate`, `_wk_th_wanted`, `heat_confirm_migrate`, `timeline_build`, `wache_state`, `wk_cam`, `wk_zones_view`, `wk_zones_save`, `_639zw_routes`, `wk_raw`, `_wk_tk_build_section`, `wk_zone_lines`, `wk_tk_view`, `_help_wk`, `weit_wache_selftest`
 - Klassen: `_WkCam` (1 Methoden)
 - Routen: `/api/wache`, `/api/weit/zones (POST)`, `/api/weit/frame.jpg`
 - Einstellungen: `kopf_ov_ki_fps`
-- überschreibt: `AIDetector.infer` (180); `App._build_section` (639d); `ThermalCam.wanted` (557); `alarm_gate` (317); `news_seen` (137); `news_state` (137); `timeline_build` (559)
-- wird überschrieben von: `App._build_section` → 639zz, 639zzp … (23 Teile, zuletzt 639zzzzzzzzzzzp); `ThermalCam.wanted` → 639zzi, 639zzzw; `alarm_gate` → 639zy; `news_seen` → 639zzzv, 639zzzzs; `news_state` → 639zzzv, 639zzzzs; `weit_ki_frame` → 639zzp; `wk_ai` → 639zz
+- überschreibt: `AIDetector.infer` (180); `App._build_section` (639d); `ThermalCam.wanted` (557); `alarm_gate` (317); `timeline_build` (559)
+- wird überschrieben von: `App._build_section` → 639zz, 639zzp … (23 Teile, zuletzt 639zzzzzzzzzzzp); `ThermalCam.wanted` → 639zzi, 639zzzw; `alarm_gate` → 639zy; `weit_ki_frame` → 639zzp; `wk_ai` → 639zz
 - trägt ein: `ROUTE_HOOKS` ← `_639zw_routes`
 - nutzt: 162_kopf_auto (kopf_ov_cam, kopf_ov_deg, kopf_ov_fov, kopf_ov_target …); 030_zonen_anwesenheit_zeitplaene (_clean_zone, _num, point_in_poly); 020_einstellungen (log_important, push_alert); 072_servo_planer (servo_pos, servo_pos_deg); 137_neuigkeiten (news_seen, news_state); 163_weitwinkel (weit_mount, weit_sim_cam); 290_simulator_verbindung (cam_fov, sim_eco_now); 318_blickwinkel (cam_fov_h, cam_on_head) · +10 Teile
 - genutzt von: 6 Teilen
@@ -3619,14 +3617,14 @@ ein Sensor = ein Eintrag – nach Simulator aus kommt genau die Kamera-Liste von
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/transportmodus_test.py` · Selbsttest `transport_selftest`
 
-### `639zzzv_zeitraffer_taeglich.py` · 363 Zeilen
+### `639zzzv_zeitraffer_taeglich.py` · 346 Zeilen
 Zeitraffer – jeden Tag automatisch ein Video (kurz nach Mitternacht aus den Fotos von gestern, verpasste Tage nachholen).
 - Einstieg (Kopf): tld_migrate()
 - Entscheide (Kopf): Jeden Tag automatisch ein Zeitraffer-Video, ab Werk an, nach dem Update einmal auf allen Geräten an (Besitzer 14.11.2026)
-- Funktionen: `tld_now`, `tld_busy`, `tld_has_video`, `tld_days`, `tld_folder_bytes`, `_tld_skip`, `tld_render`, `tld_tick`, `tld_loop`, `_tld_tl_update`, `tld_migrate`, `news_state`, `news_seen`, `tld_selftest`
-- überschreibt: `Timelapse.update` (220); `news_seen` (639zw); `news_state` (639zw)
-- wird überschrieben von: `Timelapse.update` → 639zzzz; `news_seen` → 639zzzzs; `news_state` → 639zzzzs
-- nutzt: 220_zeitraffer (Timelapse, tl_dir, tl_photos); 137_neuigkeiten (news_seen, news_state); 639zzzzzzzzzzzzzf_panorama (pnr_tl_days, pnr_tl_render); 105_akku_sparen (batt_save_active)
+- Funktionen: `tld_now`, `tld_busy`, `tld_has_video`, `tld_days`, `tld_folder_bytes`, `_tld_skip`, `tld_render`, `tld_tick`, `tld_loop`, `_tld_tl_update`, `tld_migrate`, `tld_selftest`
+- überschreibt: `Timelapse.update` (220)
+- wird überschrieben von: `Timelapse.update` → 639zzzz
+- nutzt: 220_zeitraffer (Timelapse, tl_dir, tl_photos); 639zzzzzzzzzzzzzf_panorama (pnr_tl_days, pnr_tl_render); 105_akku_sparen (batt_save_active); 137_neuigkeiten (news_state)
 - genutzt von: 2 Teilen
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/zeitraffer_taeglich_test.py` · Selbsttest `tld_selftest`
@@ -4207,13 +4205,12 @@ Simulator verbunden / getrennt ist kein Ereignis – keine Push «Stromausfall»
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/rucksack_io_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `rucksack_io_selftest`
 
-### `639zzzzs_aufnahme_8gb.py` · 79 Zeilen
+### `639zzzzs_aufnahme_8gb.py` · 62 Zeilen
 Aufnahmeordner ab Werk 8 GB (vorher 2 GB), höchstens die Hälfte des Laufwerks; einmal beim Update 2 GB -> 8 GB (Laufwerk ab 16 GB) mit Hinweis.
 - Einstieg (Kopf): rec8_migrate()
 - Entscheide (Kopf): record_max_gb ab Werk 8.0, höchstens die Hälfte des Laufwerks; alter Standard 2.0 einmal auf 8.0 (Besitzer 21.11.2026)
-- Funktionen: `rec8_migrate`, `news_state`, `news_seen`
-- überschreibt: `news_seen` (639zzzv); `news_state` (639zzzv)
-- nutzt: 137_neuigkeiten (news_seen, news_state); 420_webzugang_aufnahmen (rec_dir)
+- Funktionen: `rec8_migrate`
+- nutzt: 420_webzugang_aufnahmen (rec_dir)
 - genutzt von: 1 Teilen
 - Themen (CI): medien, programm
 - Tests: `werkzeuge/aufnahme_8gb_test.py`
@@ -5408,6 +5405,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `nachtsicht_test.py` – Test «🌙 Nachtsicht» – die Kachel schaltet die Nachtsicht wirklich aus (Fehler 3.86.1, iPhone, 13.11.2026).
 - `namen_sprache_test.py` – Test Eigennamen in der Spracherkennung (Teil 639zzzzk_blinki_namen) – ohne Netz, mit Ersatz-«whisper-cli».
 - `netzkamera_loeschen_test.py` – Test «Netzwerk-Kamera löschen = überall weg» (Teil 639zzzzzzzzzzzzzn, Besitzer 20.12.2026).
+- `neu_fenster_test.py` – Test Fenster «Neu in dieser Version» im Browser und im Pi-Fenster (Teile 137, 530, 550, 570; Besitzer 23.12.2026 15:24, Codewort).
 - `neu_in_test.py` – Test «Neu in …» nach einem Update (Teil 137 + 584, MoveEye 4.97.1, Besitzer 15.12.2026 19:04, Codewort).
 - `novnc_bauen.py` – noVNC für die Seite «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb) – holen, prüfen, zu EINEM Skript bündeln.
 - `ntfy_themen_test.py` – Test ntfy-Themen (MoveEye Teil 635d, 060, 571a, 531a): Pushes nach Themen Alarm / Info / Gerät / Claude.
