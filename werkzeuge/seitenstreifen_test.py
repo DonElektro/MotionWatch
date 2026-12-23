@@ -330,9 +330,9 @@ def heikel(t):
     ctx, pg = t.seite(844, 390, rand=(0, 47, 21, 47), winkel=90, vor="window.__halt = ['/api/audio', '/api/relay', '/api/set', '/api/protect'];",
                       sp=json.dumps({"a": ["pr:off", "clock"], "b": ["siren", "qs:rel0", "qs:marks", "qs:mask", "talk"]}))
     t.voll(pg)
-    for k, pfad, frage in (("siren", "/api/audio", "Sirene jetzt auslösen?"), ("qs:rel0", "/api/relay", "«Lampe» schalten?"), ("pr:off", "/api/protect", "Schutz wirklich ausschalten?")):
+    for k, pfad, frage in (("siren", "/api/audio", "Sirene jetzt auslösen?"), ("qs:rel0", "/api/relay", "«Lampe» schalten?"), ("pr:off", "/api/protect", "Schutz: Aus")):
         t.tipp(pg, k); F = t.fenster(pg)
-        p(F and frage in F["text"] and not t.posts(pg, pfad), "%s fragt zuerst: «%s»" % (k, frage))
+        p(F and frage in F["text"] and (k != "pr:off" or "Schutz wirklich ausschalten?" in F["text"]) and not t.posts(pg, pfad), "%s fragt zuerst: «%s»" % (k, frage))
         if k == "pr:off":
             t.bild(pg, "nachfrage")
         pg.locator("#ss-nein").click(); pg.wait_for_timeout(400)
@@ -381,7 +381,9 @@ def lagen(t):
     # Simulation an: Streifen oben, ◎ / ⇆ / 🚜 weg
     ctx, pg = t.seite(1180, 820)
     t.voll(pg); pg.evaluate("() => { document.body.classList.add('sim-on'); if (!document.querySelector('.mwsimbar')) { const b = document.createElement('div'); b.className = 'mwsimbar'; b.textContent = 'Simulation'; b.style.height = '26px'; document.body.prepend(b); } }")
-    t.frei(t.lage(pg), "Simulation an"); t.bild(pg, "simulation"); ctx.close()
+    L = t.lage(pg); y = {x[0]: x[2] for x in L["t"]}
+    p(y["clock"] < 100 and y["radio"] > 600, "Simulation an: Uhr und Akku bleiben oben, unter dem Simulations-Streifen (%s)" % y)
+    t.frei(L, "Simulation an"); t.bild(pg, "simulation"); ctx.close()
 
 
 def rollen(t, zuschauer):

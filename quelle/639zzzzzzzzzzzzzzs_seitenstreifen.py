@@ -293,7 +293,7 @@ SS_JS = r"""<script>
     if (q) { const c = CF(), s = ST(), ok = tryit(() => q.ok ? !!q.ok(c, s) : true, true), n = q.raw ? q.lb : T(q.lb);
       return {n: n, ic: q.icf ? tryit(() => q.icf(c, s), q.ic) : q.ic, on: tryit(() => !!q.on(c, s), false), cls: q.cls || "", na: !ok, why: () => qsWhy(q), run: () => x && x.run(),
         ask: /^qs:rel\d+$/.test(k) ? [T("Switch «{name}»?", {name: n}), T("Yes, switch")] : null}; }
-    if (x) return {n: x.l, ic: x.i, svg: x.svg, on: x.on ? tryit(() => !!x.on(), false) : false, h: x.h, na: x.ok ? !x.ok() : false,
+    if (x) return {n: k.startsWith("pr:") ? T("Protection") + ": " + x.l : x.l, ic: x.i, svg: x.svg, on: x.on ? tryit(() => !!x.on(), false) : false, h: x.h, na: x.ok ? !x.ok() : false,
       run: x.run ? (k === "pr:off" ? async () => { const pin = (ST().protect || {}).pin; const r = await x.run(); if (!pin && r !== false) setTimeout(() => { if (typeof refresh === "function") refresh(); }, 100); } : x.run) : null,
       ask: k === "pr:off" ? [T("Really switch the protection off?"), T("Yes, switch off")] : null};
     return {n: k.replace(/^\w+:/, ""), ic: "•", na: true, why: () => say("⚪ " + T("not connected"))};
@@ -400,14 +400,15 @@ SS_JS = r"""<script>
     if (mode === "row") {
       const w = out.w = 61, x0 = Math.max(10, I.l + 4), x1 = Wd - Math.max(10, I.r + 4);
       const line = y => cut(x0, x1, w, GAP, hs.filter(h => h[1] < y + SZ / 2 && h[3] > y - SZ / 2).map(h => [h[0], h[2]])).map(x => [x, y]);
-      out.a = line(Math.max(I.t + 2, sy - 6 - SZ) + SZ / 2); out.b = line(Math.min(H - I.b - 2, H - sy + 6 + SZ) - SZ / 2);
+      const bar = Math.max(0, ...hs.filter(h => h[2] - h[0] > Wd * .6 && h[1] < 40 && h[3] < sy).map(h => h[3] - 1));                  // the simulation stripe: the line stands below it
+      out.a = line(Math.max(I.t + 2, Math.min(sy - SZ, Math.max(bar, sy - 6 - SZ))) + SZ / 2); out.b = line(Math.min(H - I.b - 2, H - sy + 6 + SZ) - SZ / 2);
     } else {
       const w = out.w = mode === "side" ? Math.min(64, Math.floor(sx) - 14) : 61, m = notch ? 45 : 12, w2 = Math.max(w, SZ);
       const col = (left, cutout, ins) => { const room = sx - (cutout ? ins : 0), beside = room >= w2 + 6;                    // beside the cut-out when the strip is wide enough
         const d = mode === "over" ? Math.max(8, ins + 4) + w2 / 2 : cutout && beside ? ins + room / 2 : sx / 2, x = left ? d : Wd - d;
         const bl = hs.filter(h => h[0] < x + w2 / 2 && h[2] > x - w2 / 2).map(h => [h[1], h[3]]);
         if (cutout && mode === "side" && !beside) bl.push([H / 2 - 81, H / 2 + 81, 1]);
-        return cut(m, H - m, SZ, GAP, bl).map(y => [x, y]); };
+        return cut(mode === "over" ? Math.max(m, sy + ch * .075 + 4) : m, H - m, SZ, GAP, bl).map(y => [x, y]); };       // (over the picture: below the line of text MoveEye writes into it)
       out.a = col(true, nl, I.l); out.b = col(false, nr, I.r);
     }
     return out;
