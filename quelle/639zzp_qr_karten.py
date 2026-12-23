@@ -61,6 +61,8 @@ QRK_TEXT_MAX = 100                     # bytes UTF-8 of a text (push, announceme
 QRK_NAME_MAX = 40
 QRK_DESC_MAX = 120
 QRK_CARDS_MAX = 100
+QRK_GRAB_S = 2.0                       # s: so long a round waits for a fresh picture
+QRK_GAP_MAX_S = 6.0                    # s: longest pause between two rounds
 QRK_SCAN_W = 1280                      # px: bigger pictures are made smaller before reading
 QRK_GONE_S = 3.0                       # s out of view before the same card works again
 QRK_SHOW_S = 4.0                       # s the frame stays around the card in the live picture
@@ -473,9 +475,9 @@ def qrk_grab(cam):
         if w is None:
             return None, None
         prev = getattr(w, "frame_raw", None)
-        w.raw_until = max(float(getattr(w, "raw_until", 0.0) or 0.0), now + 0.4)
-        end = now + 0.6
-        while time.time() < end:
+        end = now + QRK_GRAB_S
+        while time.time() < end:                             # the lease goes on until a picture came: with ~1 picture per second (busy computer) 0.4 s
+            w.raw_until = max(float(getattr(w, "raw_until", 0.0) or 0.0), time.time() + 0.4)   # was too short - no picture for minutes, no card was read
             f = getattr(w, "frame_raw", None)
             if f is not None and f is not prev:
                 return f, w
@@ -485,9 +487,9 @@ def qrk_grab(cam):
     if c is None or c.status != "connected":
         return None, None
     t_prev = float(getattr(c, "raw_t", 0.0) or 0.0)
-    c.raw_until = max(float(getattr(c, "raw_until", 0.0) or 0.0), now + 0.4)
-    end = now + 0.6
+    end = now + QRK_GRAB_S
     while time.time() < end:
+        c.raw_until = max(float(getattr(c, "raw_until", 0.0) or 0.0), time.time() + 0.4)
         if c.raw is not None and float(c.raw_t or 0.0) > t_prev:
             return c.raw, c
         time.sleep(0.03)
@@ -539,16 +541,16 @@ def qrk_tick():
         img, src = qrk_grab(cam)
         if img is None:
             continue
-        t0 = time.time()
+        t0 = time.thread_time()                              # the computing time, not the waiting for the CPU (a read of 3 s on a busy computer: 24 s of pause)
         txt, pts = qrk_decode(img)
-        dt = time.time() - t0
+        dt = time.thread_time() - t0
         busy += dt
         QRK["ms"] = round(dt * 1000.0 if QRK["ms"] is None else 0.8 * QRK["ms"] + 200.0 * dt, 1)
         QRK["scans"] += 1
         if txt:
             qrk_seen(cam, txt, pts, img, src)
     rate = max(0.5, min(2.0, float(CFG.get("qrk_rate") or 1.0)))
-    return max(1.0 / rate, busy * 8.0)                       # at most about 1/8 of one CPU core
+    return min(QRK_GAP_MAX_S, max(1.0 / rate, busy * 8.0))   # at most about 1/8 of one CPU core; a held card is always seen within a few seconds
 
 
 def qrk_loop():

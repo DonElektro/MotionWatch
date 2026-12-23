@@ -159,6 +159,33 @@ def teil_a(ns):
     ns["qrk_seen"]("head", "https://example.org/wlan?pw=geheim", None, img)
     fl = [x for x in logs if "foreign" in x]
     ok(len(fl) == 1 and "geheim" not in " ".join(logs) and "hallo" not in " ".join(logs), "fremde Karten: eine Zeile pro Minute, nie der Inhalt")
+    # 23.12.2026: a busy computer - a held card was not read for up to a minute (the test «Essen fertig», red twice)
+    import types
+    alt = {k: ns[k] for k in ("qrk_decode", "qrk_cams", "qrk_pause_reason")}; w0 = ns["WATCH_REF"].get("w")
+    w = types.SimpleNamespace(frame_raw=None, raw_until=0.0); lauf = {"an": True}
+
+    def kamera(takt=1.0):                                        # like MotionWatch: a picture is only kept while the lease runs
+        while lauf["an"]:
+            time.sleep(takt)
+            if time.time() < w.raw_until:
+                w.frame_raw = img.copy()
+    try:
+        ns["WATCH_REF"]["w"] = w; ns["qrk_cams"] = lambda: ["head"]; ns["qrk_pause_reason"] = lambda: ""
+        ns["qrk_decode"] = lambda im: (time.sleep(1.5), ("", None))[1]            # waits for the CPU, does not compute
+        threading.Thread(target=kamera, daemon=True).start()
+        n0 = ns["QRK"]["scans"]; gaps = [ns["qrk_tick"]() for _i in range(3)]
+        ok(ns["QRK"]["scans"] == n0 + 3, "1 Bild pro Sekunde: jede Runde bekommt ein Bild (%d von 3)" % (ns["QRK"]["scans"] - n0))
+        ok(max(gaps) <= 2.0, "Lesen wartet 1,5 s auf die CPU: Pause danach höchstens 2 s (%s)" % [round(x, 1) for x in gaps])
+
+        def rechnen(im):
+            t = time.thread_time()
+            while time.thread_time() - t < 1.2:
+                pass
+            return "", None
+        ns["qrk_decode"] = rechnen; g_ = ns["qrk_tick"]()
+        ok(5.0 <= g_ <= 6.0, "Lesen rechnet 1,2 s: Pause 6 s statt 10 s (%.1f)" % g_)
+    finally:
+        lauf["an"] = False; ns.update(alt); ns["WATCH_REF"]["w"] = w0
 
 
 # ---------------------------------------------------------------------------------------------------------------------- B
