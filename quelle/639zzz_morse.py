@@ -1022,6 +1022,13 @@ def morse_plan(text, outs, wpm, fw=0, lang=None):
             "flash_hz": round(hz, 2), "note": bool(vis) and hz >= MORSE_FLASH_NOTE_HZ - 1e-6, "vis": bool(vis)}, ""
 
 
+def morse_plan_page(plan):
+    """what the page needs of a plan; «code» = the signs as dots and dashes (Morse only)"""
+    code = " ".join("/" if c == " " else c.replace(".", "·").replace("-", "−") for c, _s in plan["signs"])
+    return dict({k: plan[k] for k in ("shown", "skipped", "wpm", "asked", "slow", "fw", "secs", "flash_hz", "note", "vis")}, code=code[:600],
+                **({"mf": plan["mf"]} if plan.get("mf") else {}))
+
+
 def morse_tx_start(text, outs, wpm, fw=0, who="web"):
     """-> (ok, English error or "", plan). One transmission at a time, only while the mode runs."""
     now = time.time()
@@ -1486,12 +1493,12 @@ def morse_do(d, who, role="admin", appkey=None, pin=None, pin_checked=False, lan
             ok, err, plan = morse_tx_start(text, d.get("outs"), d.get("wpm"), d.get("fw"), who)
         if plan is None:
             return out(False, err, 429 if err.startswith("too many") else (409 if "running" in err or "SOS" in err or "ends before" in err else 400))
-        return out(True, plan={k: plan[k] for k in ("shown", "skipped", "wpm", "asked", "slow", "fw", "secs", "flash_hz", "note", "vis")})
+        return out(True, plan=morse_plan_page(plan))
     if a == "test":                                          # «Gegenstelle testen»: the fixed text by infrared, at most 20 WPM
         ok, err, plan = morse_tx_start(MORSE_TEST_TEXT, ["ir"], d.get("wpm") or CFG.get("morse_wpm"), 0, who)
         if plan is None:
             return out(False, err, 409 if "running" in err or "ends before" in err else (429 if err.startswith("too many") else 400))
-        return out(True, plan={k: plan[k] for k in ("shown", "skipped", "wpm", "asked", "slow", "fw", "secs", "flash_hz", "note", "vis")})
+        return out(True, plan=morse_plan_page(plan))
     if a == "tx_stop":
         morse_tx_stop("button")
         return out(True)
@@ -1633,37 +1640,18 @@ MORSE_PAGE = r"""<!doctype html>
 <title>MoveEye - Morse mode</title>
 <style>
 /*BASECSS*/
-main{padding:16px;max-width:820px;margin:0 auto;box-sizing:border-box}
-.mo-back{display:inline-flex;align-items:center;min-height:40px;gap:6px;text-decoration:none;color:var(--acc);font-weight:600;margin:0 0 6px}
-.mo-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 6px}.mo-top h2{margin:0;flex:1 1 200px;font-size:20px}
-.mo-st{border:2px solid var(--line);border-radius:14px;background:var(--panel);padding:12px;margin:0 0 14px;display:flex;flex-direction:column;gap:8px}
-.mo-st.on{border-color:var(--org)}.mo-st .big{font-size:17px;font-weight:700;overflow-wrap:anywhere}.mo-st.on .big{color:var(--org)}
-.mo-cd{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
-.mo-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mo-row>button,.mo-row>select{min-height:44px;flex:1 1 130px;font:inherit;font-size:16px}
-.mo-f{display:flex;flex-direction:column;gap:10px}.mo-f textarea{font:inherit;font-size:16px;min-height:84px;width:100%;box-sizing:border-box;resize:vertical;
-background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.mo-outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
-.mo-o{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:0}
-.mo-o.off{opacity:.55}.mo-o label{display:flex;align-items:center;gap:8px;min-height:36px;overflow-wrap:anywhere}.mo-o small{color:var(--mut);font-size:12px;overflow-wrap:anywhere}
-.mo-o label.sub{font-size:13px;color:var(--mut);min-height:30px}
-.mo-sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.mo-sl input[type=range]{width:100%;min-height:40px}
-.mo-sl b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.mo-hint{font-size:13px;color:var(--mut);overflow-wrap:anywhere}.mo-hint.bad{color:var(--red)}.mo-hint.warn{color:var(--yel)}.mo-hint.ok{color:var(--grn)}
-.mo-warn{border:1px solid var(--yel);border-radius:10px;padding:8px 10px;font-size:13px}
-.mo-bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}.mo-bar i{display:block;height:100%;width:0;background:var(--acc)}
-.mo-chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 12px}.mo-chk label{display:flex;align-items:center;gap:8px;min-height:40px}
-.mo-live{font:600 18px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:48px;
-overflow-wrap:anywhere;white-space:pre-wrap;background:var(--field)}
-.mo-msgs{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}.mo-msgs li{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.mo-msgs b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap;display:block}.mo-msgs small{color:var(--mut)}
-section.card h3{margin:0 0 10px}section.card>details.wk>summary>h3{font-size:inherit}section.card>details.wk[open]>summary{margin-bottom:8px}details.card>summary{cursor:pointer;font-weight:600;min-height:32px}
-.mo-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mo-seg button{min-height:44px;font:inherit;font-size:15px;overflow-wrap:anywhere}
-.mo-seg button.sel{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}
-.mo-tones{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.mo-tones label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
-.mo-f input[type=number],.mo-f input[type=password]{font:inherit;font-size:16px;min-height:44px;width:100%;box-sizing:border-box;background:var(--field);color:var(--txt);
-border:1px solid var(--line);border-radius:10px;padding:6px 10px}
-.mo-lnk{display:inline-flex;align-items:center;justify-content:center;min-height:44px;flex:1 1 180px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;
-text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow-wrap:anywhere;box-sizing:border-box}
+/* the look comes from the shared parts (639zzzzzzzzzzzzzva, class «ui»); here only what is special for Morse */
+.mo-back{display:inline-flex;align-items:center;min-height:40px;gap:6px;text-decoration:none;color:var(--acc);font-weight:600}
+.mo-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mo-top h2{margin:0;flex:1 1 200px;font-size:20px}
+.mo-st .big{font-weight:500;overflow-wrap:anywhere}.mo-st.on .big{color:var(--org)}.mo-cd{font-size:30px;font-weight:500;font-variant-numeric:tabular-nums}
+.mo-row{display:flex;gap:10px;align-items:center;margin-top:12px}#mo-st .mo-row .u-btn{margin:0;flex:1 1 0;min-width:0}.mo-row>select{min-height:50px;flex:0 0 116px;font:inherit;font-size:16px;margin:0}
+.mo-hint{font-size:13px;line-height:1.4;color:var(--mut);overflow-wrap:anywhere;margin:8px 0 0}.mo-hint:empty{display:none}.mo-hint.bad{color:var(--red)}.mo-hint.warn{color:var(--yel)}.mo-hint.ok{color:var(--grn)}
+.mo-out{margin:10px 12px 0}.mo-f textarea{min-height:76px;resize:vertical}
+.mo-code,.mo-live,.mo-msgs b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.mo-code{color:var(--acc);font-size:18px;line-height:1.5;margin-top:8px}.mo-code:empty{display:none}.mo-live{font-size:20px;font-weight:500;line-height:1.35;min-height:28px;margin-top:4px}
+.mo-o+.mo-o{border-top:.5px solid var(--line)}.mo-o.off{opacity:.55}.mo-msgs{list-style:none;margin:0;padding:0}.mo-msgs b{font-weight:500}
+.mo-sl{display:flex;gap:12px;align-items:center}.mo-sl input{flex:1;min-width:0;min-height:44px}.mo-sl b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mo-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 10px}.mo-list{margin:0;padding:0 0 0 20px;font-size:15px;line-height:1.4}.mo-list li{margin:0 0 10px}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -1673,81 +1661,95 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
+<main class="ui">
   <a class="mo-back" href="/more" id="mo-back">‹ More</a>
   <div class="mo-top"><h2 id="mo-title">📡 Morse mode</h2></div>
-  <div class="mut" id="mo-intro" style="margin:0 0 12px"></div>
-  <div class="mo-st" id="mo-st">…</div>
-  <section class="card" id="mo-fmt"><details class="wk wkh" data-lk="mo-fmt"><summary><h3 id="mo-fmt-t">Format</h3></summary>
-    <div class="mo-f">
-      <div class="mo-seg" role="group" id="mo-fmt-seg"><button type="button" class="sec" data-f="morse" id="mo-f-morse">Morse</button><button type="button" class="sec" data-f="prot" id="mo-f-prot">Own protocol (2 tones)</button><button type="button" class="sec" data-f="mfsk" id="mo-f-mfsk">Multi-tone</button></div>
-      <div id="mo-mf" class="mo-f" hidden>
-        <div class="mo-hint" id="mo-mf-h"></div>
-        <div class="mo-tones"><label><span id="mo-l-mfp">Tones</span><select id="mo-mf-p"><option value="1">4</option><option value="2">8</option><option value="3">16</option><option value="0">Baukasten</option></select></label>
-          <label><span id="mo-l-mff">Error correction</span><select id="mo-mf-fec"><option value="0">off</option><option value="1">light</option><option value="2">strong</option></select></label></div>
-        <div id="mo-mf-kit" class="mo-f" hidden>
-          <div class="mo-tones"><label><span id="mo-l-kn">Number of tones</span><input type="number" id="mo-kn" min="2" max="32" inputmode="numeric"></label>
-            <label><span id="mo-l-kf0">First tone (Hz)</span><input type="number" id="mo-kf0" min="300" max="3000" inputmode="decimal"></label>
-            <label><span id="mo-l-kdf">Spacing (Hz)</span><input type="number" id="mo-kdf" min="1" max="2700" inputmode="decimal"></label>
-            <label><span id="mo-l-kT">Symbol (ms)</span><input type="number" id="mo-kT" min="10" max="500" step="0.5" inputmode="decimal"></label>
-            <label><span id="mo-l-kg">Guard time (ms)</span><input type="number" id="mo-kg" min="0" max="250" step="0.5" inputmode="decimal"></label></div>
-          <label class="mo-hint" for="mo-kl" id="mo-l-kl">Or a list of tones (Hz, with commas):</label><input type="text" id="mo-kl" inputmode="decimal" autocomplete="off" spellcheck="false">
-          <div class="mo-row"><button type="button" id="mo-k-set">Apply</button></div>
-        </div>
-        <div class="mo-hint" id="mo-mf-i"></div>
-        <div class="mo-warn" id="mo-mf-w" hidden></div>
-      </div>
-      <div id="mo-prot" class="mo-f" hidden>
-        <div class="mo-hint" id="mo-prot-h"></div>
-        <div class="mo-tones" id="mo-tones"><label><span id="mo-l-fa">Tone A</span><input type="number" id="mo-fa" min="300" max="3000" inputmode="numeric"></label>
-          <label><span id="mo-l-fb">Tone B</span><input type="number" id="mo-fb" min="300" max="3000" inputmode="numeric"></label></div>
-        <div class="mo-hint" id="mo-key-st"></div>
-        <label class="mo-hint" for="mo-key" id="mo-l-key"></label>
-        <input type="password" id="mo-key" maxlength="200" autocomplete="new-password" autocapitalize="off" spellcheck="false">
-        <div class="mo-row"><button type="button" id="mo-key-set">Set the key</button><button type="button" class="sec" id="mo-key-del">Delete the key</button></div>
-        <div class="mo-warn" id="mo-key-w"></div>
-        <div class="mo-warn" id="mo-legal"></div>
-      </div>
-      <div class="mo-row"><a class="mo-lnk" id="mo-funk" href="/morse/funk">📡 Phone radio</a><a class="mo-lnk" id="mo-funk-dl" href="/morse/funk.html" download="Handy-Funkgeraet.html">⬇ File</a></div>
-      <div class="mo-hint" id="mo-funk-h"></div>
-      <div class="mo-hint bad" id="mo-fmt-err"></div>
-    </div></details>
-  </section>
-  <section class="card" id="mo-send"><details class="wk wkh" data-lk="mo-send"><summary><h3 id="mo-send-t">Send</h3></summary>
-    <div class="mo-f">
-      <textarea id="mo-text" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea>
-      <div class="mo-hint" id="mo-l-outs"></div>
-      <div class="mo-outs" id="mo-outs"></div>
-      <div class="mo-sl"><input type="range" id="mo-wpm" min="3" max="25" step="1"><b id="mo-wpm-v"></b></div>
-      <div class="mo-row"><label for="mo-fw" id="mo-l-fw" class="mo-hint" style="flex:1 1 180px"></label><select id="mo-fw"></select></div>
+  <div class="u-bl u-pad mo-st" id="mo-st">…</div>
+  <div class="mo-hint bad mo-out" id="mo-err0" role="status"></div>
+  <div id="mo-view"></div>
+  <div id="mo-send">
+    <div class="u-bl u-pad mo-f">
+      <label class="u-f" style="margin:0"><textarea id="mo-text" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea></label>
+      <div class="mo-code" id="mo-code" aria-hidden="true"></div>
       <div class="mo-hint" id="mo-plan"></div>
-      <div class="mo-warn" id="mo-flash" hidden></div>
-      <div class="mo-warn" id="mo-wear" hidden></div>
-      <div id="mo-prog" hidden><div class="mo-live" id="mo-shown"></div><div class="mo-bar" style="margin-top:8px"><i id="mo-bar"></i></div></div>
-      <div class="mo-row"><button type="button" id="mo-go">📡 Send</button><button type="button" class="sec" id="mo-halt" hidden>⏹ Stop</button></div>
-      <div class="mo-hint bad" id="mo-err"></div>
-      <div class="mo-row"><a class="mo-lnk" id="mo-wav" href="/morse/audio.wav" download hidden>🎵 As an audio file</a><button type="button" class="sec" id="mo-file-b">📁 Read an audio file</button></div>
-      <input type="file" id="mo-file" accept="audio/*,.wav,.m4a,.mp3,.ogg,.opus,.aac" hidden>
-      <div class="mo-hint" id="mo-file-h"></div>
-      <div class="mo-hint" id="mo-file-r" role="status"></div>
-    </div></details>
-  </section>
-  <section class="card" id="mo-recv"><details class="wk wkh" data-lk="mo-recv"><summary><h3 id="mo-recv-t">Receive</h3></summary>
-    <div class="mo-f">
-      <div class="mo-chk" id="mo-chk"></div>
-      <div class="mo-hint" id="mo-fps"></div>
+      <div id="mo-prog" hidden><div class="mo-live" id="mo-shown"></div><div class="u-prog"><i id="mo-bar"></i></div></div>
+    </div>
+    <div class="u-bl">
+      <button type="button" class="u-row u-go" data-u-open="mo-lv-outs" id="mo-r-outs"><span class="u-ic" aria-hidden="true">🔊</span><span class="u-t" id="mo-r-outs-t">With what</span><span class="u-v" id="mo-r-outs-v"></span></button>
+      <button type="button" class="u-row u-go" data-u-open="mo-lv-wpm" id="mo-r-wpm"><span class="u-ic" aria-hidden="true">⏱</span><span class="u-t" id="mo-r-wpm-t">Speed</span><span class="u-v" id="mo-r-wpm-v"></span></button>
+    </div>
+    <div class="u-warn" id="mo-flash" hidden></div>
+    <div class="u-warn" id="mo-wear" hidden></div>
+    <button type="button" class="u-btn" id="mo-go">📡 Send</button><button type="button" class="u-btn u-red" id="mo-halt" hidden>⏹ Stop</button>
+    <div class="mo-hint bad mo-out" id="mo-err" role="status"></div>
+  </div>
+  <div id="mo-recv" hidden>
+    <div class="u-bl u-pad">
+      <div class="u-mut"><i class="u-dot" id="mo-dot"></i><span id="mo-dot-t"></span></div>
       <div class="mo-live" id="mo-live"></div>
+      <div class="mo-hint" id="mo-fps"></div>
       <div class="mo-hint warn" id="mo-fast" hidden></div>
       <div class="mo-hint" id="mo-snd"></div>
-      <ul class="mo-msgs" id="mo-msgs"></ul>
-    </div></details>
+    </div>
+    <p class="u-sub" id="mo-msgs-t" hidden>Last messages</p>
+    <div class="u-bl" id="mo-msgs-b" hidden><ul class="mo-msgs" id="mo-msgs"></ul></div>
+    <div class="u-bl"><button type="button" class="u-row u-go" data-u-open="mo-lv-chk" id="mo-r-chk"><span class="u-ic" aria-hidden="true">👁</span><span class="u-t" id="mo-r-chk-t">Read and pass on</span><span class="u-v" id="mo-r-chk-v"></span></button></div>
+  </div>
+  <div class="u-bl">
+    <button type="button" class="u-row u-go" data-u-open="mo-fmt" id="mo-r-fmt"><span class="u-ic" aria-hidden="true">🎚</span><span class="u-t" id="mo-fmt-t">Procedure</span><span class="u-v" id="mo-r-fmt-v"></span></button>
+    <button type="button" class="u-row u-go" data-u-open="mo-lv-file" id="mo-r-file"><span class="u-ic" aria-hidden="true">🎵</span><span class="u-t" id="mo-r-file-t">Audio file</span></button>
+    <button type="button" class="u-row u-go" data-u-open="mo-peer" id="mo-r-peer"><span class="u-ic" aria-hidden="true">🔦</span><span class="u-t" id="mo-peer-s">Test the other MoveEye (infrared)</span></button>
+    <button type="button" class="u-row u-go" data-u-open="mo-lv-how" id="mo-r-how"><span class="u-ic" aria-hidden="true">💡</span><span class="u-t" id="mo-how-s">How it works</span></button>
+  </div>
+  <div class="u-bl">
+    <a class="u-row u-go" id="mo-funk" href="/morse/funk"><span class="u-ic" aria-hidden="true">📱</span><span class="u-t" id="mo-funk-t">Phone radio</span></a>
+    <button type="button" class="u-row u-go" data-u-open="mo-lv-dl" id="mo-r-dl"><span class="u-ic" aria-hidden="true">⬇</span><span class="u-t" id="mo-r-dl-t">For another phone</span></button>
+  </div>
+  <section id="mo-lv-outs" hidden><p class="u-sub" id="mo-l-outs"></p><div class="u-bl" id="mo-outs"></div></section>
+  <section id="mo-lv-wpm" hidden><div class="u-bl u-pad">
+    <div class="mo-sl"><input type="range" id="mo-wpm" min="3" max="25" step="1"><b id="mo-wpm-v"></b></div>
+    <label class="u-f"><span id="mo-l-fw"></span><select id="mo-fw"></select></label></div></section>
+  <section id="mo-lv-chk" hidden><div class="u-bl" id="mo-chk"></div></section>
+  <section id="mo-lv-file" hidden>
+    <a class="u-btn u-2" id="mo-wav" href="/morse/audio.wav" download hidden>🎵 As an audio file</a><button type="button" class="u-btn u-2" id="mo-file-b">📁 Read an audio file</button>
+    <input type="file" id="mo-file" accept="audio/*,.wav,.m4a,.mp3,.ogg,.opus,.aac" hidden>
+    <div class="mo-hint mo-out" id="mo-file-h"></div>
+    <div class="mo-hint mo-out" id="mo-file-r" role="status"></div></section>
+  <section id="mo-peer" hidden><div class="u-bl u-pad"><ol id="mo-peer-how" class="mo-list"></ol></div>
+    <button type="button" class="u-btn" id="mo-peer-go">Send the test signal by infrared</button>
+    <div class="mo-hint bad mo-out" id="mo-err2" role="status"></div><div class="mo-hint mo-out" id="mo-peer-r"></div></section>
+  <section id="mo-lv-how" hidden><div class="u-bl u-pad"><p style="margin:0 0 12px" id="mo-intro"></p><ul id="mo-how" class="mo-list"></ul></div></section>
+  <section id="mo-lv-dl" hidden><a class="u-btn u-2" id="mo-funk-dl" href="/morse/funk.html" download="Handy-Funkgeraet.html">⬇ File</a><div class="mo-hint mo-out" id="mo-funk-h"></div></section>
+  <section id="mo-fmt" hidden>
+    <div class="u-seg" role="group" id="mo-fmt-seg"><button type="button" data-f="morse" id="mo-f-morse">Morse</button><button type="button" data-f="prot" id="mo-f-prot">Own protocol (2 tones)</button><button type="button" data-f="mfsk" id="mo-f-mfsk">Multi-tone</button></div>
+    <div class="mo-hint bad mo-out" id="mo-fmt-err" role="status"></div>
+    <div id="mo-mf" hidden>
+      <div class="mo-hint mo-out" id="mo-mf-h"></div>
+      <div class="u-bl u-pad"><div class="mo-2"><label class="u-f"><span id="mo-l-mfp">Tones</span><select id="mo-mf-p"><option value="1">4</option><option value="2">8</option><option value="3">16</option><option value="0">Baukasten</option></select></label>
+          <label class="u-f"><span id="mo-l-mff">Error correction</span><select id="mo-mf-fec"><option value="0">off</option><option value="1">light</option><option value="2">strong</option></select></label></div>
+        <div id="mo-mf-kit" hidden>
+          <div class="mo-2"><label class="u-f"><span id="mo-l-kn">Number of tones</span><input type="number" id="mo-kn" min="2" max="32" inputmode="numeric"></label>
+            <label class="u-f"><span id="mo-l-kf0">First tone (Hz)</span><input type="number" id="mo-kf0" min="300" max="3000" inputmode="decimal"></label>
+            <label class="u-f"><span id="mo-l-kdf">Spacing (Hz)</span><input type="number" id="mo-kdf" min="1" max="2700" inputmode="decimal"></label>
+            <label class="u-f"><span id="mo-l-kT">Symbol (ms)</span><input type="number" id="mo-kT" min="10" max="500" step="0.5" inputmode="decimal"></label>
+            <label class="u-f"><span id="mo-l-kg">Guard time (ms)</span><input type="number" id="mo-kg" min="0" max="250" step="0.5" inputmode="decimal"></label></div>
+          <label class="u-f"><span id="mo-l-kl">Or a list of tones (Hz, with commas):</span><input type="text" id="mo-kl" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+          <button type="button" class="u-btn" id="mo-k-set">Apply</button>
+        </div>
+        <div class="mo-hint" id="mo-mf-i"></div></div>
+      <div class="u-warn" id="mo-mf-w" hidden></div>
+    </div>
+    <div id="mo-prot" hidden>
+      <div class="mo-hint mo-out" id="mo-prot-h"></div>
+      <div class="u-bl u-pad" id="mo-tones"><div class="mo-2"><label class="u-f" style="margin:0"><span id="mo-l-fa">Tone A</span><input type="number" id="mo-fa" min="300" max="3000" inputmode="numeric"></label>
+        <label class="u-f" style="margin:0"><span id="mo-l-fb">Tone B</span><input type="number" id="mo-fb" min="300" max="3000" inputmode="numeric"></label></div></div>
+      <div class="u-bl u-pad"><div class="mo-hint" id="mo-key-st" style="margin:0"></div>
+        <label class="u-f"><span id="mo-l-key"></span><input type="password" id="mo-key" maxlength="200" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+        <div class="u-two"><button type="button" class="u-btn" id="mo-key-set">Set the key</button><button type="button" class="u-btn u-2" id="mo-key-del">Delete the key</button></div></div>
+      <div class="u-warn" id="mo-key-w"></div>
+      <div class="u-warn" id="mo-legal"></div>
+    </div>
   </section>
-  <details class="card" id="mo-peer" data-lk="mo-peer"><summary id="mo-peer-s">Test the other MoveEye (infrared)</summary>
-    <ol id="mo-peer-how" class="mut"></ol>
-    <div class="mo-row"><button type="button" id="mo-peer-go">Send the test signal by infrared</button></div>
-    <div class="mo-hint" id="mo-peer-r"></div>
-  </details>
-  <details class="card" data-lk="mo-how"><summary id="mo-how-s">How it works</summary><ul id="mo-how" class="mut"></ul></details>
 </main>
 <script>
 /*COMMON*/
@@ -1763,7 +1765,13 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
   $i("mo-back").textContent = "‹ " + t("More");
   $i("mo-title").textContent = "📡 " + t("Morse mode");
   $i("mo-intro").textContent = t("Send a text as Morse code with a light, a relay or the loudspeaker - and read a blinking light with the camera.");
-  $i("mo-send-t").textContent = t("Send"); $i("mo-recv-t").textContent = t("Receive"); $i("mo-how-s").textContent = t("How it works");
+  $i("mo-how-s").textContent = t("How it works");
+  [["mo-r-outs-t", "With what"], ["mo-r-wpm-t", "Speed"], ["mo-r-chk-t", "Read and pass on"], ["mo-msgs-t", "Last messages"], ["mo-r-file-t", "Audio file"], ["mo-r-dl-t", "For another phone"]].forEach(([id, k]) => { $i(id).textContent = t(k); });
+  // the two views «Send | Receive»; the choice stays in this browser
+  let view = "send"; try { if (localStorage.getItem("mo-ansicht") === "recv") view = "recv"; } catch (e) {}
+  const showView = v => { view = v; $i("mo-send").hidden = v !== "send"; $i("mo-recv").hidden = v !== "recv"; };
+  UI.seg($i("mo-view"), [["send", t("Send")], ["recv", t("Receive")]], view, v => { showView(v); try { localStorage.setItem("mo-ansicht", v); } catch (e) {} }, t("Morse mode")); showView(view);
+  $i("mo-text").setAttribute("aria-label", t("Text to send, e.g. SOS or <SOS>"));
   $i("mo-l-outs").textContent = t("Outputs (several at once are possible):");
   $i("mo-l-fw").textContent = t("Longer pauses between the signs (Farnsworth):");
   $i("mo-text").placeholder = t("Text to send, e.g. SOS or <SOS>");
@@ -1782,22 +1790,22 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
    "Start the Morse mode on both. On the other MoveEye the page shows «reads up to about … WPM» - set the speed here no higher.",
    "Tap «Send the test signal by infrared» here. The other MoveEye shows «Test signal of the other MoveEye read». Then swap the roles.",
    "While a MoveEye sends with a light it does not read its own light."].forEach(x => $i("mo-peer-how").appendChild(E("li", "", t(x))));
-  $i("mo-peer-go").onclick = async () => { $i("mo-err").textContent = ""; const j = await api({action: "test", wpm: +$i("mo-wpm").value});
-    if (j.state) J = j; if (!j.ok) $i("mo-err").textContent = j.error || ""; else { P = j; paintPlan(); } paint(); };
+  $i("mo-peer-go").onclick = async () => { $i("mo-err2").textContent = ""; const j = await api({action: "test", wpm: +$i("mo-wpm").value});
+    if (j.state) J = j; if (!j.ok) $i("mo-err2").textContent = j.error || ""; else { P = j; paintPlan(); } paint(); };
   // 639zzzf: the format «Morse | own protocol (2 tones)», the tones, the key (only set / delete - never shown), the phone radio
-  $i("mo-fmt-t").textContent = t("Format"); $i("mo-f-morse").textContent = t("Morse"); $i("mo-f-prot").textContent = t("Own protocol (2 tones)");
+  $i("mo-fmt-t").textContent = t("Procedure"); $i("mo-f-morse").textContent = t("Morse"); $i("mo-f-prot").textContent = t("Own protocol (2 tones)");
   $i("mo-f-mfsk").textContent = t("Multi-tone");                // 639zzzi
   $i("mo-mf-h").textContent = t("Multi-tone (MFSK): many tones, each carries several bits - faster and sturdier than two tones. The other side needs the same tones (a preset is found by itself; the Baukasten must be the same on both sides). Only the loudspeaker sends it.");
   [["mo-l-mfp", "Tones"], ["mo-l-mff", "Error correction"], ["mo-l-kn", "Number of tones"], ["mo-l-kf0", "First tone (Hz)"], ["mo-l-kdf", "Spacing (Hz)"], ["mo-l-kT", "Symbol (ms)"],
-   ["mo-l-kg", "Guard time (ms)"], ["mo-l-kl", "Or a list of tones (Hz, with commas):"], ["mo-k-set", "Apply"]].forEach(([id, k]) => { $i(id).textContent = t(k); });
+   ["mo-l-kg", "Guard time (ms)"], ["mo-l-kl", "Or a list of tones (Hz, with commas):"], ["mo-k-set", "Use these tones"]].forEach(([id, k]) => { $i(id).textContent = t(k); });
   Array.from($i("mo-mf-p").options).forEach(o => { o.textContent = o.value === "0" ? t("Baukasten (own settings)") : o.textContent + " " + t("tones"); });
-  Array.from($i("mo-mf-fec").options).forEach(o => { o.textContent = t(o.textContent) + (o.value === "1" ? " (3/4)" : o.value === "2" ? " (1/2)" : ""); });
+  Array.from($i("mo-mf-fec").options).forEach(o => { o.textContent = o.value === "1" ? t("a little") + " (3/4)" : o.value === "2" ? t("strong") + " (1/2)" : t("off"); });
   $i("mo-prot-h").textContent = t("The protocol of the page «Phone radio»: tone A short = dot, long = dash; tone B short = end of a character, long = start / end of the message. 39 characters (A–Z, 0–9, space . ?). Only the loudspeaker sends it - light and infrared keep sending Morse. Reading: «Read a tone or a whistle with the microphone».");
   $i("mo-l-fa").textContent = t("Tone A - data (Hz)"); $i("mo-l-fb").textContent = t("Tone B - control (Hz)");
   $i("mo-l-key").textContent = t("New key (the same as on the other phone):"); $i("mo-key-set").textContent = "🔑 " + t("Set the key"); $i("mo-key-del").textContent = t("Delete the key");
   $i("mo-key-w").textContent = "⚠ " + t("With a key every message is encrypted anew (V2: a random start, PBKDF2 and HMAC-SHA256, 6 check characters). Still: no reviewed method and only about 32 bits of check - protect nothing important with it. Both sides need a current MoveEye or the new phone radio page.");
   $i("mo-legal").textContent = "§ " + t("Encryption is forbidden in amateur radio (ITU Radio Regulations No. 25.2A; OFCOM: digital transmissions only unencrypted). Never send with a key over amateur radio; for other radios (e.g. PMR446) follow the rules of OFCOM (BAKOM).");
-  $i("mo-funk").textContent = "📡 " + t("Phone radio"); $i("mo-funk-dl").textContent = "⬇ " + t("Download as a file for another phone");
+  $i("mo-funk-t").textContent = t("Phone radio"); $i("mo-funk-dl").textContent = "⬇ " + t("Download as a file for another phone");
   const mfSet = async mf => { $i("mo-fmt-err").textContent = ""; const j = await api({action: "funk", mf}); if (j.state) J = j; if (!j.ok) $i("mo-fmt-err").textContent = j.error || ""; paint(); plan(); };
   $i("mo-mf-p").onchange = () => mfSet({pid: +$i("mo-mf-p").value}); $i("mo-mf-fec").onchange = () => mfSet({fec: +$i("mo-mf-fec").value});
   $i("mo-k-set").onclick = () => mfSet({custom: {n: +$i("mo-kn").value, f0: +$i("mo-kf0").value, df: +$i("mo-kdf").value, T: +$i("mo-kT").value, g: +$i("mo-kg").value, list: $i("mo-kl").value}});
@@ -1812,7 +1820,8 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
   const mfP = () => !!(J && J.state && J.state.funk && J.state.funk.fmt === "mfsk");
   function paintFmt() {
     const f = J.state.funk; if (!f) return;
-    document.querySelectorAll("#mo-fmt-seg button").forEach(b => { b.classList.toggle("sel", b.dataset.f === f.fmt); b.setAttribute("aria-pressed", b.dataset.f === f.fmt ? "true" : "false"); });
+    document.querySelectorAll("#mo-fmt-seg button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.f === f.fmt ? "true" : "false"); });
+    $i("mo-r-fmt-v").textContent = f.fmt === "morse" ? t("Morse") : f.fmt === "mfsk" ? t("Multi-tone") : t("2 tones") + (f.key ? " 🔑" : "");
     $i("mo-prot").hidden = f.fmt === "morse"; $i("mo-tones").hidden = $i("mo-prot-h").hidden = f.fmt !== "prot"; $i("mo-mf").hidden = f.fmt !== "mfsk";
     const mf = f.mf;                                           // 639zzzi: Mehrton - preset, error correction, Baukasten
     if (mf) {
@@ -1841,41 +1850,44 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
   const ssrSel = () => Array.from(document.querySelectorAll("#mo-outs input[data-ssr]")).filter(c => c.checked).map(c => +c.dataset.ssr);
   const savePrefs = extra => api(Object.assign({action: "prefs", outs: outsChk(), ssr: ssrSel(), wpm: +$i("mo-wpm").value, fw: +$i("mo-fw").value}, extra || {}));
   function paintMode() {
-    const s = J.state, b = $i("mo-st"); b.textContent = ""; b.classList.toggle("on", s.on);
+    const s = J.state, b = $i("mo-st"), old = $i("mo-min"); if (old && old === document.activeElement && !s.on) return;     // (the choice is just open)
+    const keep = old ? +old.value : s.prefs.minutes; b.textContent = ""; b.classList.toggle("on", s.on);
+    const btn = (cls, txt) => { const x = E("button", "u-btn" + cls, txt); x.type = "button"; return x; };
     if (s.on) {
       b.appendChild(E("div", "big", "⏸ " + t("Morse mode is running – the protection is PAUSED")));
       b.appendChild(E("div", "mo-cd", fmt(s.rest)));
       b.appendChild(E("div", "mo-hint", t("Ends by itself at") + " " + s.until + " · " + t("started by") + " " + s.by + " · " + t("then the protection is again:") + " " + s.level));
-      const r = E("div", "mo-row"), x = E("button", "", "⏹ " + t("End the Morse mode")), m = E("button", "sec", "+ 5 min");
-      x.type = m.type = "button";
+      const r = E("div", "mo-row"), x = btn(" u-red", t("End the Morse mode")), m = btn(" u-2", "+ 5 min");
       x.onclick = async () => { x.disabled = true; J = await api({action: "stop"}); paint(); };
       m.disabled = !s.more; m.title = s.more ? "" : t("The longest time is reached.");
-      m.onclick = async () => { m.disabled = true; const j = await api({action: "more", minutes: 5}); if (j.state) J = j; $i("mo-err").textContent = j.ok ? "" : (j.error || ""); paint(); };
+      m.onclick = async () => { m.disabled = true; const j = await api({action: "more", minutes: 5}); if (j.state) J = j; $i("mo-err0").textContent = j.ok ? "" : (j.error || ""); paint(); };
       r.append(x, m); b.appendChild(r);
     } else {
       b.appendChild(E("div", "big", t("The Morse mode is off.")));
       b.appendChild(E("div", "mo-hint", t("Starting it pauses the protection for the chosen time. Nothing is watched meanwhile.") + (s.armed ? " " + t("Now:") + " " + s.level + "." : "")));
-      const r = E("div", "mo-row"), sel = E("select"), go = E("button", "", "▶ " + t("Start the Morse mode"));
-      [2, 5, 10, 15, 20, 30].filter(m => m <= s.max_min).forEach(m => { const o = E("option", "", m + " min"); o.value = m; if (m === s.prefs.minutes) o.selected = true; sel.appendChild(o); });
-      sel.id = "mo-min"; sel.setAttribute("aria-label", t("Minutes")); go.type = "button";
+      const r = E("div", "mo-row"), sel = E("select"), go = btn("", t("Start the Morse mode"));
+      [2, 5, 10, 15, 20, 30].filter(m => m <= s.max_min).forEach(m => { const o = E("option", "", m + " min"); o.value = m; if (m === keep) o.selected = true; sel.appendChild(o); });
+      sel.id = "mo-min"; sel.setAttribute("aria-label", t("Minutes"));
       go.onclick = async () => { go.disabled = true; const j = await api({action: "start", minutes: +sel.value}); go.disabled = false;
-        if (j.state) J = j; $i("mo-err").textContent = j.ok ? "" : (j.error || ""); if (j.ok) api({action: "prefs", minutes: +sel.value}); paint(); };
+        if (j.state) J = j; $i("mo-err0").textContent = j.ok ? "" : (j.error || ""); if (j.ok) api({action: "prefs", minutes: +sel.value}); paint(); };
       r.append(sel, go); b.appendChild(r);
     }
   }
   function paintOuts() {
-    const box = $i("mo-outs"), s = J.state; if (box.childElementCount && dirty) return; box.textContent = "";
-    s.outs.forEach(o => { const d = E("div", "mo-o" + (o.ok ? "" : " off")), lab = E("label"), cb = E("input"); cb.type = "checkbox"; cb.dataset.o = o.id;
-      cb.disabled = !o.ok; cb.checked = o.ok && (s.prefs.outs || []).indexOf(o.id) >= 0; cb.onchange = () => { dirty = true; savePrefs(); plan(); };
-      lab.append(cb, E("span", "", o.name)); d.appendChild(lab);
-      d.appendChild(E("small", "", o.ok ? t("up to") + " " + o.wpm + " WPM (" + o.hz + " " + t("flashes a second") + ")" : o.why));
-      if (o.kind.indexOf("relay") === 0) { const l2 = E("label", "sub"), c2 = E("input"); c2.type = "checkbox"; c2.dataset.ssr = o.id.slice(6); c2.checked = !!o.ssr;
-        c2.onchange = async () => { J = await savePrefs(); dirty = false; paintOuts(); plan(); }; l2.append(c2, E("span", "", t("solid-state relay (no contacts)"))); d.appendChild(l2); }
+    const box = $i("mo-outs"), s = J.state, names = s.outs.filter(o => prot() ? o.id === "beep" : o.ok && (outsChk().indexOf(o.id) >= 0 || !box.childElementCount && (s.prefs.outs || []).indexOf(o.id) >= 0)).map(o => o.name);
+    $i("mo-r-outs-v").textContent = names.length > 1 ? t("{n} chosen").replace("{n}", names.length) : names[0] || t("choose");
+    if (box.childElementCount && dirty) return; box.textContent = "";
+    const line = (txt, sub, set) => { const l = E("label", "u-row"), w = E("span", "u-t", txt), c = E("input", "sw"); c.type = "checkbox"; if (sub) w.appendChild(E("small", "", sub)); set(c); l.append(w, c); return l; };
+    s.outs.forEach(o => { const d = E("div", "mo-o" + (o.ok ? "" : " off"));
+      d.appendChild(line(o.name, o.ok ? t("up to") + " " + o.wpm + " WPM (" + o.hz + " " + t("flashes a second") + ")" : o.why, cb => { cb.dataset.o = o.id;
+        cb.disabled = !o.ok; cb.checked = o.ok && (s.prefs.outs || []).indexOf(o.id) >= 0; cb.onchange = () => { dirty = true; savePrefs(); plan(); paintOuts(); }; }));
+      if (o.kind.indexOf("relay") === 0) d.appendChild(line(t("solid-state relay (no contacts)"), "", c2 => { c2.dataset.ssr = o.id.slice(6); c2.checked = !!o.ssr;
+        c2.onchange = async () => { J = await savePrefs(); dirty = false; paintOuts(); plan(); }; }));
       box.appendChild(d); });
   }
   function paintTx() {
     const s = J.state, tx = s.tx;
-    $i("mo-prog").hidden = !tx; $i("mo-halt").hidden = !tx; $i("mo-go").disabled = !s.on || !!tx || busy;
+    $i("mo-prog").hidden = !tx; $i("mo-halt").hidden = !tx; $i("mo-go").hidden = !!tx; $i("mo-go").disabled = !s.on || !!tx || busy;
     $i("mo-go").title = s.on ? "" : t("Start the Morse mode first.");
     if (tx) { $i("mo-shown").textContent = tx.shown + "  ·  " + tx.wpm + " WPM  ·  " + fmt(tx.pos) + " / " + fmt(tx.total); $i("mo-bar").style.width = Math.min(100, 100 * tx.pos / Math.max(1, tx.total)) + "%"; }
   }
@@ -1883,14 +1895,16 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
     const s = J.state, r = s.rx, box = $i("mo-chk");
     if (!box.childElementCount) [["rx", "Read a blinking light with the camera"], ["rx_live", "Show in the live picture"], ["rx_hist", "Save in the history with a picture"],
       ["rx_push", "Push message to the phone (text only)"], ["rx_say", "Read aloud on the loudspeaker"],
-      ["rx_sound", "Read a tone or a whistle with the microphone"]].forEach(([k, txt]) => { const lab = E("label"), cb = E("input"); cb.type = "checkbox";
-        cb.dataset.k = k; cb.checked = !!s.prefs[k]; cb.onchange = async () => { const b = {action: "prefs"}; b[k] = cb.checked; const j = await api(b); if (j.state) J = j; paintRx(); }; lab.append(cb, E("span", "", t(txt))); box.appendChild(lab); });
-    $i("mo-fps").textContent = !r.on ? t("Reading is switched off.") : !s.on ? t("Reading runs only while the Morse mode is on.")
-      : t("The camera now delivers") + " " + r.fps + " " + t("pictures a second - it reads up to about") + " " + Math.max(1, Math.floor(r.limit)) + " WPM.";
+      ["rx_sound", "Read a tone or a whistle with the microphone"]].forEach(([k, txt]) => { const l = UI.sw({t: t(txt), checked: s.prefs[k],
+        fn: async on => { const b = {action: "prefs"}; b[k] = on; const j = await api(b); if (j.state) J = j; paintRx(); }}); l.querySelector("input").dataset.k = k; box.appendChild(l); });
+    const how = [r.on ? t("Camera") : "", r.sound.on ? t("Microphone") : ""].filter(Boolean), run = s.on && how.length > 0;
+    $i("mo-r-chk-v").textContent = how.join(" + ") || t("off"); $i("mo-dot").className = "u-dot" + (run ? " ok" : "");
+    $i("mo-dot-t").textContent = run ? t("is listening") : !how.length ? t("Reading is switched off.") : t("Reading runs only while the Morse mode is on.");
+    $i("mo-fps").textContent = !r.on || !s.on ? "" : t("The camera now delivers") + " " + r.fps + " " + t("pictures a second - it reads up to about") + " " + Math.max(1, Math.floor(r.limit)) + " WPM.";
     $i("mo-live").textContent = r.live ? r.live + "  (" + r.live_wpm + " WPM)" : (s.on && r.on ? "… " + t("waiting for a blinking light") : "–");
     $i("mo-fast").hidden = !r.fast; $i("mo-fast").textContent = t("A light blinks too fast for the camera - key more slowly.");
     const sd = r.sound, se = $i("mo-snd");                     // step 2: by sound
-    se.textContent = !sd.on ? "" : "🎤 " + (!sd.mic ? t("No microphone is chosen (Settings → Sound).") : !s.on ? t("Reading runs only while the Morse mode is on.")
+    se.textContent = !sd.on || sd.mic && !s.on ? "" : "🎤 " + (!sd.mic ? t("No microphone is chosen (Settings → Sound).")
       : sd.own ? t("MoveEye plays a sound itself - not listening meanwhile.") : !sd.run ? t("The microphone delivers no sound.") + " (" + sd.status + ")"
       : (sd.live ? sd.live + "  (" + sd.live_wpm + " WPM, " + sd.hz + " Hz)" : sd.hz ? t("a tone at") + " " + sd.hz + " Hz …" : t("listening for a tone or a whistle"))
         + " · " + t("reads up to about") + " " + sd.limit + " WPM. " + t("No sound is stored - only the decoded text."));
@@ -1906,18 +1920,19 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
       + " · " + p.t + " · " + p.wpm + " WPM";
     pe.className = "mo-hint" + (p && p.full ? " ok" : p ? " warn" : "");
     $i("mo-peer-go").disabled = !s.on || !!s.tx || !(s.outs.find(o => o.id === "ir") || {}).ok;
-    const ul = $i("mo-msgs"); ul.textContent = "";
-    r.msgs.forEach(m => { const li = E("li"); li.appendChild(E("b", "", m.bad === "nokey" ? "🔒 " + t("encrypted - no key is set here") : m.bad === "crc" ? "⚠ " + t("disturbed - the check sum is wrong")
+    const ul = $i("mo-msgs"); ul.textContent = ""; $i("mo-msgs-t").hidden = $i("mo-msgs-b").hidden = !r.msgs.length;
+    r.msgs.forEach(m => { const row = E("li", "u-row"), li = E("span", "u-t"); row.appendChild(li); li.appendChild(E("b", "", m.bad === "nokey" ? "🔒 " + t("encrypted - no key is set here") : m.bad === "crc" ? "⚠ " + t("disturbed - the check sum is wrong")
         : m.bad === "settings" ? "⚠ " + t("other Baukasten settings than here") : m.bad ? "⚠ " + t("wrong key or disturbed")
         : m.newer ? t("newer format - this MoveEye cannot read it") : m.text));
-      li.appendChild(E("small", "", (m.src === "file" ? "📁 " + t("from a file") + " · " : "") + (m.fmt === "prot" ? "📡 " : m.fmt === "mfsk" ? "📶 " : m.src === "sound" ? "🎤 " : m.src === "file" ? "" : "💡 ") + (m.key ? "🔑 " + t("decrypted with the key") + " · " : "") + m.t + " · " + m.wpm + " WPM" + (m.test ? " · " + t("test signal") : "") + (m.pic ? " · 🖼 " + t("in the history") : "") + (m.push === "sent" ? " · 📲 " + t("push sent") : m.push === "held" ? " · " + t("push held back (too many)") : ""))); ul.appendChild(li); });
+      li.appendChild(E("small", "", (m.src === "file" ? "📁 " + t("from a file") + " · " : "") + (m.fmt === "prot" ? "📡 " : m.fmt === "mfsk" ? "📶 " : m.src === "sound" ? "🎤 " : m.src === "file" ? "" : "💡 ") + (m.key ? "🔑 " + t("decrypted with the key") + " · " : "") + m.t + " · " + m.wpm + " WPM" + (m.test ? " · " + t("test signal") : "") + (m.pic ? " · 🖼 " + t("in the history") : "") + (m.push === "sent" ? " · 📲 " + t("push sent") : m.push === "held" ? " · " + t("push held back (too many)") : ""))); ul.appendChild(row); });
   }
   function paintPlan() {
     const el = $i("mo-plan"), f = $i("mo-flash"), w = $i("mo-wear"); f.hidden = true; w.hidden = true;
+    $i("mo-code").textContent = P && P.ok && P.plan.code || "";
     if (!P) { el.textContent = ""; return; }
     if (!P.ok) { el.textContent = P.error || ""; el.className = "mo-hint bad"; return; }
     const p = P.plan; el.className = "mo-hint";
-    el.textContent = (mfP() ? "📶 " : prot() ? "📡 " : "") + "«" + p.shown + "»" + (prot() && J.state.funk.key ? " 🔑" : "") + " · " + (p.mf ? p.mf.n + " " + t("tones") + " · " + t(p.mf.fec === "aus" ? "off" : p.mf.fec === "leicht" ? "light" : "strong") : p.wpm + " WPM") + " · " + fmt(p.secs) + (p.slow ? " · " + t("slowed down by:") + " " + p.slow : "")
+    el.textContent = (mfP() ? "📶 " : prot() ? "📡 " : "") + "«" + p.shown + "»" + (prot() && J.state.funk.key ? " 🔑" : "") + " · " + (p.mf ? p.mf.n + " " + t("tones") + " · " + t(p.mf.fec === "aus" ? "off" : p.mf.fec === "leicht" ? "a little" : "strong") : p.wpm + " WPM") + " · " + fmt(p.secs) + (p.slow ? " · " + t("slowed down by:") + " " + p.slow : "")
       + (p.skipped.length ? " · " + t("left out (no Morse sign):") + " " + p.skipped.join(" ") : "");
     if (p.vis) { f.hidden = false; f.textContent = "⚠ " + (p.note ? t("Flashing light, about 3 flashes a second: it can trigger seizures in people with photosensitive epilepsy. Do not aim it at people.")
       : t("Flashing light: do not aim it at people or at the road.")); }
@@ -1942,7 +1957,7 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
   if (!J || !J.ok) { $i("mo-st").textContent = "⚠ " + ((J && J.error) || t("Only for the administrator")); return; }
   const s0 = J.state, wp = $i("mo-wpm"), fw = $i("mo-fw");
   wp.min = s0.wpm_min; wp.max = s0.wpm_max; wp.value = s0.prefs.wpm; wp.setAttribute("aria-label", "WPM"); $i("mo-text").maxLength = s0.text_max;
-  const wv = () => { $i("mo-wpm-v").textContent = wp.value + " WPM"; };
+  const wv = () => { $i("mo-wpm-v").textContent = $i("mo-r-wpm-v").textContent = wp.value + " WPM"; };
   wv(); wp.oninput = () => { wv(); plan(); }; wp.onchange = () => savePrefs();
   [0, 3, 4, 5, 6, 8, 10].forEach(v => { const o = E("option", "", v ? t("like") + " " + v + " WPM" : t("off")); o.value = v; if (v === s0.prefs.fw) o.selected = true; fw.appendChild(o); });
   fw.onchange = () => { savePrefs(); plan(); };
@@ -1962,6 +1977,7 @@ text-decoration:none;color:var(--acc);font-weight:600;text-align:center;overflow
     r.className = "mo-hint" + (j.ok ? (j.found.length ? " ok" : "") : " bad");
     r.textContent = !j.ok ? (j.error || "") : j.found.length ? "📁 " + t("Read from the file:") + " " + j.found.join(" · ") : t("No message found in the file.");
     paint(); };
+  if (location.hash === "#mo-fmt") UI.open("mo-fmt", {ic: "🎚", title: t("Procedure")});
   paint(); tm = setTimeout(load, 1000);
 })();
 </script>
@@ -2021,6 +2037,21 @@ _HX_MORSE = {
 }
 # the texts of the page /morse and the answers of /api/morse - with the page in the data file
 MORSE_PAGE_TEXTS = {
+    "Use these tones": ("Diese Töne verwenden", "Utiliser ces sons", "Usare questi suoni", "Duvrar quests tuns"),
+    "a little": ("leicht", "légère", "leggera", "leva"),
+    "With what": ("Womit", "Avec quoi", "Con che cosa", "Cun tge"),
+    "Speed": ("Tempo", "Vitesse", "Velocità", "Tempo"),
+    "Read and pass on": ("Lesen und weitergeben", "Lire et transmettre", "Leggere e inoltrare", "Leger e dar vinavant"),
+    "Last messages": ("Letzte Nachrichten", "Derniers messages", "Ultimi messaggi", "Ultims messadis"),
+    "Audio file": ("Audiodatei", "Fichier audio", "File audio", "Datoteca audio"),
+    "For another phone": ("Für ein anderes Handy", "Pour un autre téléphone", "Per un altro telefono", "Per in auter telefonin"),
+    "Procedure": ("Verfahren", "Procédé", "Procedimento", "Procedura"),
+    "2 tones": ("2 Töne", "2 sons", "2 suoni", "2 tuns"),
+    "{n} chosen": ("{n} gewählt", "{n} choisis", "{n} scelti", "{n} tschernids"),
+    "choose": ("wählen", "choisir", "scegliere", "tscherner"),
+    "Camera": ("Kamera", "Caméra", "Camera", "Camera"),
+    "Microphone": ("Mikrofon", "Microphone", "Microfono", "Microfon"),
+    "is listening": ("hört zu", "à l’écoute", "in ascolto", "taidla"),
     "Send and read Morse code with light and sound": ("Morsezeichen senden und lesen, mit Licht und Ton", "Envoyer et lire du morse, avec lumière et son", "Inviare e leggere il Morse, con luce e suono", "Trametter e leger morse, cun glisch e tun"),
     "Send a text as Morse code with a light, a relay or the loudspeaker - and read a blinking light with the camera.": ("Einen Text als Morsezeichen senden, mit einem Licht, einem Relais oder dem Lautsprecher – und ein blinkendes Licht mit der Kamera lesen.", "Envoyer un texte en morse avec une lumière, un relais ou le haut-parleur – et lire une lumière clignotante avec la caméra.", "Inviare un testo in Morse con una luce, un relè o l’altoparlante – e leggere una luce lampeggiante con la telecamera.", "Trametter in text en morse cun ina glisch, in relais u l’autpledader – e leger ina glisch che traglischa cun la camera."),
     "Receive": ("Empfangen", "Recevoir", "Ricevere", "Retschaiver"),

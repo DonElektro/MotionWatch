@@ -9,6 +9,7 @@ markiert Treffer; Anker-Links (#…) öffnen das Ziel-Kapitel. Nichts entfernen.
   python3 werkzeuge/lange_seiten_klappen_test.py [--datei X.py] [--bilder ORDNER]
 
 MoveEye im Testmodus (--demo, Web-Passwort, wie der Rundgang durchklicken.py), Browser (Playwright, Handy 390 × 844, frischer Speicher):
+  0. /morse (5.25.0): «Senden» | «Empfangen» und Ebenen statt Klappen
   1. jede Seite beim ersten Aufruf: alle Klappen zu, die Seite höchstens 3 Bildschirme hoch (Handy), /protect: «Schutz» / «Modus» ohne Klappen, ab «Bei Alarm» Karten (4.99.0)
   2. Antippen öffnet, gemerkt (localStorage «mwbau-zu») – auch nach dem Neuladen; nichts entfernt (Inhalt in den Klappen)
   3. /help: «Inhalt (n)», Suche öffnet nur Treffer + <mark>, Leeren = wie gemerkt (Suche merkt nichts); /help#alarm und ein Link #…
@@ -29,7 +30,7 @@ import durchklicken as DK  # noqa: E402  (starts MoveEye in the test mode, the s
 FEHLER = []
 # /info (Gästeseite): 4.97.1 wieder ohne Klappen wie 4.95.1 (Besitzer 15.12.2026) - geprüft in werkzeuge/einst_karten_test.py
 SEITEN = {"/help": "#hbody details.hsec, details[data-lk]", "/blinki/steuern": "details[data-lk]",
-          "/settings": "#ms-list details.lkm", "/morse": "details[data-lk]", "/build": "details.wk"}
+          "/settings": "#ms-list details.lkm", "/build": "details.wk"}
 
 
 def ok(c, was):
@@ -88,13 +89,21 @@ def main():
 
             # 2. tap = open + remembered, nothing removed
             laden("/morse")
-            ok(pg.evaluate("() => !!document.querySelector('[data-lk=mo-send] #mo-text') && !!document.querySelector('[data-lk=mo-recv] #mo-msgs')"),
-               "/morse: Inhalt in den Klappen (nichts entfernt)")
-            pg.click("[data-lk=mo-send] > summary"); pg.wait_for_timeout(300)
-            ok(pg.evaluate(MERK).get("mo-send") is True and pg.locator("#mo-text").is_visible(), "/morse: «Senden» antippen = offen + gemerkt")
+            ok(pg.evaluate("() => document.documentElement.scrollHeight / innerHeight") <= 2.0 and pg.locator("#mo-text").is_visible() and not pg.locator("#mo-recv").is_visible(),
+               "/morse: höchstens 2 Bildschirme, «Senden» gewählt")
+            pg.locator("#mo-view button").nth(1).click(); pg.wait_for_timeout(200)
+            ok(pg.locator("#mo-recv").is_visible() and not pg.locator("#mo-text").is_visible(), "/morse: «Empfangen» antippen")
             laden("/morse")
-            ok(pg.evaluate("() => document.querySelector('[data-lk=mo-send]').open && !document.querySelector('[data-lk=mo-fmt]').open"),
-               "/morse: nach dem Neuladen «Senden» offen, «Format» zu")
+            ok(pg.locator("#mo-recv").is_visible(), "/morse: nach dem Neuladen noch «Empfangen»")
+            zu = []
+            for r_, lv in (("#mo-r-chk", "#mo-lv-chk"), ("#mo-r-fmt", "#mo-fmt"), ("#mo-r-file", "#mo-lv-file"), ("#mo-r-peer", "#mo-peer"), ("#mo-r-how", "#mo-lv-how"), ("#mo-r-dl", "#mo-lv-dl")):
+                pg.locator(r_).click(); pg.wait_for_timeout(400)
+                if not pg.locator(lv).is_visible():
+                    zu.append(lv + " öffnet nicht")
+                pg.locator(lv + " .fx-x").click(); pg.wait_for_timeout(500)
+                if pg.locator(lv).is_visible():
+                    zu.append(lv + " schliesst nicht")
+            ok(not zu, "/morse: jede Zeile öffnet ihre Ebene, × führt zurück %s" % (zu or ""))
             laden("/blinki/steuern")
             pg.click("#bks-r-f > summary"); pg.wait_for_timeout(300)
             g = pg.locator("#bks-rights details.bks-g").first
