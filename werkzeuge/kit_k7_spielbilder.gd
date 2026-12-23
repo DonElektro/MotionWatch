@@ -1,6 +1,7 @@
 extends SceneTree
 ## Bilder aus dem laufenden Spiel von Kapitel 7 (Räuberleiter, Ringblick, Bellen, Lia unterwegs), dazu die Anzeige (<name>_ui.png).
-## Aufruf wie kit_k7_bilder.gd, --nur stufe,ring,bellen,lia
+## Aufruf wie kit_k7_bilder.gd, --nur stufe,ring,bellen,lia,rast
+##   (K7_SKRIPT=kit_k7_spielbilder.gd /home/claude/hbild.sh …)
 
 const G = preload("res://scripts/kit_k7_gelaende.gd")
 const O = preload("res://scripts/kit_k7_orte.gd")
@@ -92,6 +93,7 @@ func _lauf() -> void:
 	# ohne «flora_licht» (Farbstimmung): deren Ebene liest das Bild im eigenen SubViewport hier als schwarz; sie ändert nur ~3 % Farbton
 	var nur := _arg("--nur")
 	var kit = m.kit
+	RenderingServer.render_loop_enabled = false
 	c({"do": "k3", "was": "lia", "ort": "spalt"})
 	await _frames(10)
 	var teile := nur.split(",", false)
@@ -148,6 +150,13 @@ func _lauf() -> void:
 		await _bild("ring3_linie")
 		await _bis(func(): return R.t_ein > 3.5 or not R.an)
 		await _bild("ring4_durchgang")
+	if teile.is_empty() or "rast" in teile:
+		m.set_hour(19.4)
+		c({"do": "k3", "was": "lia", "ort": "rast"})
+		await _setz("rast", O.ort("zeichen"))
+		await _geh(O.ort("zeichen"), 200)
+		await _frames(30)
+		await _bild("rast_zeichen")
 	if teile.is_empty() or "bellen" in teile:
 		await _setz("gang_vor", O.ort("gang_ein"))
 		await _frames(25)
@@ -190,6 +199,7 @@ func _bis(cond: Callable) -> void:
 
 
 func _bild(nm: String) -> void:
+	RenderingServer.render_loop_enabled = true               # (between the pictures nothing is drawn: many times faster)
 	Engine.time_scale = 0.0
 	cam.global_transform = m.view_cam.global_transform
 	cam.fov = m.view_cam.fov
@@ -205,3 +215,4 @@ func _bild(nm: String) -> void:
 	print("K7BILD ", nm, " ", m.kit.k3.info()["ring"], " ", m.kit.figur.zustand)
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	Engine.time_scale = 1.0
+	RenderingServer.render_loop_enabled = false
