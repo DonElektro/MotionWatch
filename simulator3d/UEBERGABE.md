@@ -1,8 +1,25 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 23.12.2026 · Version **3.126.0** · MoveEye **5.22.1** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 23.12.2026 · Version **3.127.0** · MoveEye **5.23.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.127.0 (real-sim-3127, 23.12.2026): Kapitel 7 «Das Tal der drei Steine», Maggies Bellen
+
+### Kapitel 7 (aus wip-kapitel7, vom Besitzer am 23.12.2026 06:28 freigegeben)
+
+- **Unterlagen:** `docs/kapitel7/` (Entscheide, Bauplan, Ablauf-Plan, Karte, Rückgabe mit bekannten Schwächen). Weg 1676 m vom Spalt bis zum Rastplatz, 8 Stationen, 2 Gabelungen, 6 Nischen, 4 Abzeichen. Kapitel 8 (Norden bis zur Höhle) ist nicht gebaut.
+- **Dateien:** `kit_k7.gd` (Spiel), `kit_k7_daten.gd` (Szenen, Texte), `kit_k7_gelaende.gd` / `_welt.gd` / `_kulissen.gd` / `_orte.gd` und `k7_boden.gd` (Tal), `kit_k7_lia.gd` (Begleiterin), `_stufe.gd` (Räuberleiter), `_ring.gd` (Rätsel), `_bellen.gd` (Klangringe), `shaders/k7_fels.gdshader`. `shaders/bach.gdshader` hat neu den Wert `tiefe_farbe` (Standard = wie bisher).
+- **Im Menü:** `kit_abenteuer.gd KAPITEL_FERTIG` und `kit_stand.gd KAPITEL` enthalten 7; `KAPITEL_PROBE` ist leer und bleibt für das nächste Kapitel im Bau (nur Entwickler-Aufruf, kein Menü, kein Spielstand).
+- **Spielstand:** Wer das damals letzte Kapitel fertig hatte, hat kein «lauf»; `kit_stand.gd _sauber()` zeigt dann auf das nächste neue Kapitel. Das Abzeichen «Beide Geschichten geschafft» gilt mit den Kapiteln 1 bis 6 (`KARTE_BIS`, `karte_geschafft()`), neue Kapitel nehmen es niemandem weg; die Karte zeigt 100 % erst mit allen Kapiteln.
+- **Test:** `kit_k7_test.gd` (fester Takt `--fixed-fps 30`, spielt das ganze Tal), dazu `kit_kette_test.gd`, `kit_stand_test.gd`, `kit_rollen_test.gd` mit Kapitel 7. Bilder: `kit_k7_bilder.gd`, `kit_k7_spielbilder.gd`.
+- **Offen:** Homepage-Kachel (MoveEye, `quelle/639zzzh_homepage.py HP_GV_KAPITEL`) braucht für den Knopf «Kapitel 7» die Zeile `(7, "3.127.0")` in einem MoveEye-Release.
+
+### Maggies Bellen
+
+- `maggie_hund.gd bellen(p, n, wer)`: Der Ton kommt von der Figur selbst (`wer`, sonst Maggie), 0,25 m über den Pfoten. Vorher nahm er Talhöhe 0 (`ppos()`), also 70 bis 745 m unter ihr; zwei Stellen in Kapitel 6 gaben zudem Weltkoordinaten. Die eingestellte Lautstärke ist gleich (−2 dB, wie beim «Frei erkunden»), zu hören ist das Bellen in Kapitel 1 bis 6 damit deutlich besser als bisher.
+- «Frei erkunden» bellt über `erkunden_hund.gd _bellen()` (eigener Weg, unverändert). Test `kit_bellen_test.gd`.
+- Knurren (`knurren()`) nimmt weiterhin `ppos()`, also Talhöhe 0.
 
 ## NEU 3.126.0 (real-sim-3126, 23.12.2026): Quad / Mover Steuerung und Aussehen
 
