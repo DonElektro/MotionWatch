@@ -158,9 +158,11 @@ def statisch(datei, rules):
                     if v.startswith("sec:") and v[4:] not in secs and not v.endswith(":"):
                         FEHLER.append("Quelltext %s: %s(«%s») – Abschnitt gibt es nicht" % (ort, fn, v))
                     ziele.setdefault("/settings?open=" + urllib.parse.quote(v, safe=":"), []).append(ort)
-    # «Neu in …» (beide Programme lesen dieselbe Datei)
-    for v, z in (ns["ui"].get("neu_ziele") or {}).items():
-        ort = "ui_gemeinsam.json neu_ziele %s" % v
+    # «Neu in …» (beide Programme lesen dieselbe Datei; ab 5.27.0 «neu_punkte»)
+    neu = [("neu_ziele %s" % v, z) for v, z in (ns["ui"].get("neu_ziele") or {}).items()]
+    neu += [("neu_punkte %s:%s" % (v, p["id"]), p["ziel"]) for v, e in ((ns["ui"].get("neu_punkte") or {}).get("moveeye") or {}).items() for p in e.get("punkte") or []]
+    for v, z in neu:
+        ort = "ui_gemeinsam.json " + v
         if z.get("seite"):
             if not seite_ok(z["seite"].split("?")[0].split("#")[0]):
                 FEHLER.append("%s: Seite «%s» gibt es nicht" % (ort, z["seite"]))

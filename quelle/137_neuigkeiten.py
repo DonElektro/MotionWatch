@@ -167,10 +167,9 @@ def _news_groups(lang=None):
     notes = _news_notes()
     if notes and not out:
         out.append({"v": APP_VERSION, "rows": [], "small": []})
-    label = {k: l for lst in (TOGGLES, SLIDERS, TEXTS) for _s, k, l, *_r in lst} if notes else {}
     for nid, _p, _s, ic, text, key in reversed(notes):
         k = "note:" + nid
-        out[0]["rows"].insert(0, {"id": k, "n": (ic + " " + tr(label.get(key, ""), L)).strip(), "t": tr(text, L), "l": news_hint("neu_link", L),
+        out[0]["rows"].insert(0, {"id": k, "n": "", "t": ic + " " + tr(text, L), "l": news_hint("neu_link", L),
                                   "href": news_href({"einstellung": key}) if on else "", "ok": k in ticks})
     return out
 

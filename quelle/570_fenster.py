@@ -906,7 +906,9 @@ class App:
                         if r["ok"]:
                             cv.create_line(7, 12, 11, 16, 17, 8, width=2, fill="#ffffff")
                     x = tk.Frame(f, bg=bg); x.pack(side="left", fill="x", expand=True)
-                    lab(x, r["n"], font=("DejaVu Sans", 11, "bold"), px=0); lab(x, r["t"], px=0)
+                    if r["n"]:
+                        lab(x, r["n"], font=("DejaVu Sans", 11, "bold"), px=0)
+                    lab(x, r["t"], px=0)
                     if r["href"]:
                         lab(x, r["l"], fg=C["acc"], px=0)
                         for w in [f] + f.winfo_children() + x.winfo_children():
@@ -953,7 +955,7 @@ class App:
                     top.after(5000, follow)
             bf = tk.Frame(top, bg=bg); bf.pack(side="bottom", fill="x", padx=16, pady=12)
             tk.Button(bf, text=lt["ok"], command=lambda: (news_seen("tk"), top.destroy()), bg=C["acc"], fg="#ffffff", relief="flat", pady=8).pack(fill="x")
-            tk.Button(bf, text=lt["spaeter"], command=top.destroy, relief="flat", pady=8).pack(fill="x", pady=(6, 0))
+            tk.Button(bf, text=lt["spaeter"], command=top.destroy, bg=C["field"], fg=C["txt"], relief="flat", pady=8).pack(fill="x", pady=(6, 0))
             paint(); follow()
         except Exception as e:
             print("news:", e)
