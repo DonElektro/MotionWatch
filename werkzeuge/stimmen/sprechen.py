@@ -110,6 +110,7 @@ def einsetzen(von):
             j.setdefault("figuren", {}).setdefault(a["stimme"], {})[a["text"]] = k + ".ogg"
         j["stimmen"][a["stimme"]] = pf.HF + pf.MODELLE[WIE[a["stimme"]][0]]
     json.dump(j, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    liste.behalten()
 
 
 if __name__ == "__main__":

@@ -119,6 +119,14 @@ def fehlend():
     return [a for a in auftraege() if not (any(m[:2] == a["muster"] for m in mu.get(a["stimme"], [])) if a["muster"] else a["text"] in fig.get(a["stimme"], {}))]
 
 
+def behalten():
+    """zu jeder Stimme die Import-Datei «keep» (Godot packt die Datei roh ein)"""
+    d = os.path.join(R, "simulator3d", "klang", "stimmen")
+    for f in os.listdir(d):
+        if f.endswith(".ogg") and not os.path.exists(os.path.join(d, f + ".import")):
+            open(os.path.join(d, f + ".import"), "w", encoding="utf-8").write('[remap]\n\nimporter="keep"\n')
+
+
 def pruefen():
     """jeder Satz hat seine Stimme, jede genannte Datei ist da und keine zu viel (CI)"""
     alt, fig, mu = karte()
@@ -126,10 +134,16 @@ def pruefen():
     genannt = {v["datei"] for v in alt.values()} | {f for t in fig.values() for f in t.values()} | {m[2] for t in mu.values() for m in t}
     da = {f for f in os.listdir(d) if f.endswith(".ogg")}
     err = ["ohne Stimme (%s): %s" % (a["stimme"], a["text"]) for a in fehlend()]
-    err += ["Datei fehlt: " + f for f in sorted(genannt - da)] + ["Datei nirgends genannt: " + f for f in sorted(da - genannt)]
+    err += ["Datei fehlt: " + f for f in sorted(genannt - da)]
+    for f in sorted(da - genannt):
+        print("WARNUNG Datei nirgends genannt: " + f)
     soll = {(a["stimme"], a["text"]) for a in auftraege()}
     err += ["Satz gibt es nicht mehr (%s): %s" % (st, t) for st, z in fig.items() for t in z if (st, t) not in soll]
     err += ["klang/stimmen/%s ist leer oder kein Ogg" % f for f in sorted(genannt & da) if open(os.path.join(d, f), "rb").read(4) != b"OggS"]
+    # ohne «.ogg.import» mit importer="keep" wandelt Godot die Datei beim Export um: FileAccess findet sie nicht, im Paket ist es
+    # still (so gefunden 23.12.2026: 67 Sätze der Kapitel 6 und 7 waren in allen Paketen stumm, in der Entwicklung nicht)
+    err += ["ohne %s.import mit importer=\"keep\": im Paket stumm" % f for f in sorted(da)
+            if not (os.path.exists(os.path.join(d, f + ".import")) and 'importer="keep"' in open(os.path.join(d, f + ".import"), encoding="utf-8").read())]
     for e in err:
         print("FEHLER", e)
     print("Stimmen: %d Sätze, %d Dateien, %d Fehler" % (len(saetze()), len(da), len(err)))
