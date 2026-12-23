@@ -188,8 +188,22 @@ func _process(dt: float) -> void:
 	_stein_tick(dt)
 	_figur_tick()
 	if modus == "fahren" and robo != null:
-		robo.eingabe = test_eingabe if test_eingabe is Vector2 else (_person.cmd if _person != null else Vector2.ZERO)
+		robo.eingabe = test_eingabe if test_eingabe is Vector2 else _befehl()
+	if _person != null and is_instance_valid(_person) and _person.tasten != null:   # vehicles: R2 = Gas, L2 = Bremse / rückwärts
+		var fz: bool = modus == "fahren" and robo != null and robo.ist_fahrzeug()
+		_person.tasten.trigger_fahren = fz
+		if robo != null:
+			robo.trigger = _person.tasten.trigger() if fz else Vector2.ZERO
 	_hud_tick()
+
+
+func _befehl() -> Vector2:
+	"""(vorwärts, rechts) der Figur. Am PC ist der grüne Stick beim Steuern ausgeblendet (_leisten) - rover_pad.gd schreibt
+	_person.cmd dann nicht mehr (Tasten und Controller lenkten den Roboter darum nicht): direkt dort fragen"""
+	var rp = main.get("rover_pad")
+	if rp != null and not bool(rp.visible):
+		return rp.command()
+	return _person.cmd if _person != null else Vector2.ZERO
 
 
 func aktiv_hier() -> bool:
@@ -258,6 +272,8 @@ func _haken(on: bool) -> void:
 			arr.append(cb)
 		elif not on and da:
 			arr.erase(cb)
+	if not on and _person.tasten != null:
+		_person.tasten.trigger_fahren = false
 	_haken_an = on
 
 

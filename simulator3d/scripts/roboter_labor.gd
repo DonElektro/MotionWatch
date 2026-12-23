@@ -251,6 +251,8 @@ func open() -> void:
 	_build_world()
 	steu = STEUERUNG.new()
 	steu.lab = self
+	if fahrzeug():
+		steu.fahrzeug_belegung()                      # vehicles: their own bindings (left stick steers, R2 / L2, d-pad)
 	steu.laden()
 	_build_ui()
 	steu.build(_w["area"])
@@ -540,6 +542,7 @@ func _physics_process(dt: float) -> void:
 			bew.goal = null if wasd != Vector3.ZERO else bew.goal
 			bew.mode = "gang"
 		bew.cmd = cf
+		bew.bremse = steu.bremse if steu != null else 0.0
 		bew.step(dt)
 		model.step(dt)
 		return
@@ -1123,9 +1126,9 @@ func _build_ui() -> void:
 			(_w["page_" + tb[0]] as Control).visible = true
 		_panel_w = maxf(PANEL_W, panel.get_combined_minimum_size().x)
 		if variante == "wagen":
-			pv.add_child(UI.small(T.t("W / S gehen · Q / E abbiegen · Leertaste Stopp · G Gehen · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen")))
+			pv.add_child(UI.small(T.t("W / S gehen · A / D oder Q / E abbiegen · Leertaste Stopp · G Gehen · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen")))
 			return
-		pv.add_child(UI.small(T.t("W / S vor / zurück · Q / E lenken · A / D seitwärts (Allrad) · Leertaste Stopp · G Fahren · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen")))
+		pv.add_child(UI.small(T.t("W / S vor / zurück · A / D oder Q / E lenken (Allradlenkung: A / D seitwärts) · Leertaste Stopp · G Fahren · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen")))
 		return
 	fz_seiten = null
 	for g in GRUPPEN:

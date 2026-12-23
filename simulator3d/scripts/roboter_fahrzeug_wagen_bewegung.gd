@@ -47,6 +47,8 @@ func step(_dt: float) -> void:
 	var c := cmd
 	if goal != null and c == Vector3.ZERO and not goal_reached:
 		c = _ziel_befehl()
+	if bremse > 0.02 and m.fig_v > 0.1:                   # L2 while walking forward: stop first, then backwards
+		c.y = 0.0
 	if c.length() > 0.02:
 		mode = "gang"
 	gang_now = gang

@@ -4,9 +4,12 @@ extends RefCounted
 ##   cmd = (x seitwärts + links, y vor / zurück, z drehen + links), −1 … 1 - von Tastatur, Controller, Stick oder /control.
 ##   «Gangart» = Lenkart (gaenge(): Panzerlenkung · wie ein Auto · Allradlenkung inkl. seitwärts), wählbar wie die Gangart.
 ##   Ziel (Klick in die Welt): hinfahren (zuerst hindrehen, wo die Lenkart das kann), auf 0.3 m anhalten.
+##   bremse (0 … 1, L2): solange es vorwärts rollt, bremsen die Räder mit diesem Anteil des Bremsmoments; steht es, gilt cmd
+##   (dann rückwärts). «Wie ein Auto»: die Vorderräder folgen dem Stick auch im Stand und beim Bremsen.
 ## Kein Befehl = die Bremsen halten (ein Fahrzeug rollt nicht von selbst den Hang hinunter).
 
 const MODELL = preload("res://scripts/roboter_fahrzeug_modell.gd")
+const BREMS_V := 0.12                  # m/s: langsamer = steht (dann fährt L2 rückwärts)
 const SPEICHER_KEYS := ["gang"]
 
 var m                                  # roboter_fahrzeug_modell.gd
@@ -19,6 +22,7 @@ var gang := "auto":                    # = Lenkart
 			m.lenkung = gang
 var gang_now := "auto"
 var cmd := Vector3.ZERO
+var bremse := 0.0
 var keys := Vector2.ZERO
 var goal = null
 var goal_reached := false
@@ -83,6 +87,7 @@ func start_gang(g: String) -> void:
 func stop() -> void:
 	mode = ""
 	cmd = Vector3.ZERO
+	bremse = 0.0
 	goal = null
 	goal_reached = false
 	plan = ""
@@ -159,7 +164,12 @@ func step(_dt: float) -> void:
 		mode = "gang"
 	gang_now = gang
 	m.bremsen = not fahrt
+	m.brems_anteil = 1.0
 	var vmax := float(m.p["tempo_max"])
+	if bremse > 0.02 and m.tempo > BREMS_V:                # L2 while it rolls forward: brake, as hard as it is pressed
+		m.bremsen = true
+		m.brems_anteil = bremse
+		c.y = clampf(m.tempo / vmax, 0.0, 1.0)               # (the wheels keep the angles for the way it still goes)
 	var vx := c.y * vmax
 	var vz := -c.x * vmax if gang == "allrad" else 0.0
 	var wz := 0.0
@@ -169,6 +179,9 @@ func step(_dt: float) -> void:
 		"panzer":
 			wz = c.z * vmax / (spur * 0.5) * 0.7
 		"auto":
+			if m.bremsen or absf(vx) < 0.01:                   # standing / braking: only the angle of the front wheels (the brake holds)
+				m.bremsen = true
+				vx = 1.0
 			wz = vx * c.z / maxf(float(m.wende_radius()), 0.1)    # voller Einschlag = Wendekreis des Modells (Ackermann)
 		_:
 			wz = c.z * vmax / Vector2(rs * 0.5, spur * 0.5).length() * 0.8

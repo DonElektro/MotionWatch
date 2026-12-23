@@ -8271,6 +8271,12 @@
   "it": "Assegnazione in esplorazione: tastiera e controller",
   "rm": "Occupaziun cun explorar: tastatura e controller"
  },
+ "Belegung der Fahrzeuge: Tastatur und Controller": {
+  "en": "Controls of the vehicles: keyboard and controller",
+  "fr": "Commandes des véhicules : clavier et manette",
+  "it": "Comandi dei veicoli: tastiera e controller",
+  "rm": "Cumonds dals vehichels: tastatura e controller"
+ },
  "Belegung …": {
   "en": "Bindings …",
   "fr": "Affectation …",
@@ -9550,6 +9556,12 @@
   "rm": "Ladezza: quaranta centimeters. Stretg per tai. Per Maggie: in'autostrada.",
   "?": "rm: Kapitel 6 29.11.2026 (Korrekturlesen)"
  },
+ "Bremse, aus dem Stand rückwärts": {
+  "en": "Brake, from standstill reverse",
+  "fr": "Frein, à l’arrêt marche arrière",
+  "it": "Freno, da fermo retromarcia",
+  "rm": "Frain, or dal star airi enavos"
+ },
  "Bremsmoment je Rad": {
   "en": "Braking torque per wheel",
   "fr": "Couple de freinage par roue",
@@ -10363,6 +10375,12 @@
   "it": "Controller: ognuno fa tutto",
   "rm": "Controllers: mintgin fa tut"
  },
+ "Controller: linker Stick = abbiegen, R2 (RT) = gehen, L2 (LT) = anhalten und dann rückwärts, Steuerkreuz hoch / runter = Gehtempo, R1 / L1 (RB / LB) = Hilfe-Stufe.": {
+  "en": "Controller: left stick = turn off, R2 (RT) = walk, L2 (LT) = stop and then backwards, d-pad up / down = walking speed, R1 / L1 (RB / LB) = help level.",
+  "fr": "Manette : stick gauche = tourner, R2 (RT) = marcher, L2 (LT) = s’arrêter puis reculer, croix haut / bas = vitesse de marche, R1 / L1 (RB / LB) = niveau d’aide.",
+  "it": "Controller: stick sinistro = svoltare, R2 (RT) = camminare, L2 (LT) = fermarsi e poi indietro, croce su / giù = velocità del passo, R1 / L1 (RB / LB) = livello di aiuto.",
+  "rm": "Controller: stick sanester = sviar, R2 (RT) = ir, L2 (LT) = sa fermar e lura enavos, crusch si / giu = tempo dad ir, R1 / L1 (RB / LB) = stgalim d’agid."
+ },
  "Controller: Linker Stick = Kopf drehen · A Licht · X Foto (Belegung «Wächter»)": {
   "en": "Controller: Left stick = turn the head · A light · X photo (mapping «Guard»)",
   "fr": "Manette : Stick gauche = tourner la tête · A lumière · X photo (rôle « Gardien »)",
@@ -10381,6 +10399,12 @@
   "it": "Controller: levetta sinistra camminare · levetta destra guardarsi intorno · A saltare / afferrare · X azione · R2 correre · Start pausa",
   "rm": "Controller: stick sanester ir · stick dretg guardar enturn · A siglir / tschiffar · X acziun · R2 currer · Start pausa",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
+ },
+ "Controller: linker Stick lenkt (bei Allradlenkung fährt er seitwärts), rechter Stick dreht / lenkt immer. R2 (RT) = Gas, L2 (LT) = Bremse und aus dem Stand rückwärts, beide stufenlos. Steuerkreuz hoch / runter = Tempo-Stufe, R1 / L1 (RB / LB) = Lenkart.": {
+  "en": "Controller: the left stick steers (with all-wheel steering it drives sideways), the right stick always turns / steers. R2 (RT) = throttle, L2 (LT) = brake and, from standstill, reverse, both stepless. D-pad up / down = speed step, R1 / L1 (RB / LB) = kind of steering.",
+  "fr": "Manette : le stick gauche dirige (avec le braquage intégral, il roule en crabe), le stick droit tourne / dirige toujours. R2 (RT) = gaz, L2 (LT) = frein et, à l’arrêt, marche arrière, tous deux progressifs. Croix haut / bas = palier de vitesse, R1 / L1 (RB / LB) = type de direction.",
+  "it": "Controller: lo stick sinistro sterza (con lo sterzo integrale va di lato), lo stick destro gira / sterza sempre. R2 (RT) = gas, L2 (LT) = freno e da fermo retromarcia, entrambi progressivi. Croce su / giù = livello di velocità, R1 / L1 (RB / LB) = tipo di sterzo.",
+  "rm": "Controller: il stick sanester manischa (cun tut las rodas va el da la vart), il stick dretg volva / manischa adina. R2 (RT) = gas, L2 (LT) = frain e or dal star airi enavos, omadus senza stgalims. Crusch si / giu = stgalim da tempo, R1 / L1 (RB / LB) = moda da manischar."
  },
  "Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht": {
   "en": "Controller: ✚ ↓ posture · ✚ ← sit · ✚ → lie down · R3 view",
@@ -12888,6 +12912,12 @@
   "fr": "La vanne de gauche est baissée - %d secondes, puis elle retombe !",
   "it": "La paratoia sinistra è giù - %d secondi, poi ricade!",
   "rm": "La porta sanestra è giu - %d secundas, lura croda ella enavos!"
+ },
+ "Der linke Stick lenkt bei «Wie ein Auto» und Panzerlenkung; bei Allradlenkung fährt er seitwärts. «Drehen / lenken» wirkt bei jeder Lenkart. Die Laufroboter haben ihre eigene Belegung.": {
+  "en": "The left stick steers with «Like a car» and skid steering; with all-wheel steering it drives sideways. «Turn / steer» works with every kind of steering. The walking robots have their own controls.",
+  "fr": "Le stick gauche dirige avec « comme une voiture » et la direction par chenilles ; avec le braquage intégral, il roule en crabe. « Tourner / diriger » agit avec chaque type de direction. Les robots marcheurs ont leurs propres commandes.",
+  "it": "Lo stick sinistro sterza con «come un’auto» e con lo sterzo differenziale; con lo sterzo integrale va di lato. «Girare / sterzare» vale con ogni tipo di sterzo. I robot che camminano hanno i loro comandi.",
+  "rm": "Il stick sanester manischa cun «sco in auto» e sco in tanc; cun tut las rodas va el da la vart. «Volver / manischar» funcziuna cun mintga moda da manischar. Ils robots che van han lur agens cumonds."
  },
  "Der Luchs (Wildkamera am Wildwechsel, nachts)": {
   "en": "The lynx (camera trap at the game trail, at night)",
@@ -15996,6 +16026,18 @@
   "fr": "Tourner (Q / E)",
   "it": "Girare (Q / E)",
   "rm": "Volver (Q / E)"
+ },
+ "Drehen / lenken links": {
+  "en": "Turn / steer left",
+  "fr": "Tourner / diriger à gauche",
+  "it": "Girare / sterzare a sinistra",
+  "rm": "Volver / manischar a sanestra"
+ },
+ "Drehen / lenken rechts": {
+  "en": "Turn / steer right",
+  "fr": "Tourner / diriger à droite",
+  "it": "Girare / sterzare a destra",
+  "rm": "Volver / manischar a dretga"
  },
  "Drehen links": {
   "en": "Turn left",
@@ -22868,6 +22910,12 @@
   "it": "Villaggio dei nani nella siepe",
   "rm": "Vischnanca da nanins en la saiv"
  },
+ "Gas (stufenlos)": {
+  "en": "Throttle (stepless)",
+  "fr": "Gaz (progressif)",
+  "it": "Gas (progressivo)",
+  "rm": "Gas (senza stgalims)"
+ },
  "Gas / Rauch": {
   "en": "Gas / smoke",
   "fr": "Gaz / fumée",
@@ -28862,6 +28910,12 @@
   "it": "Nella bottiglia c'è un biglietto: «Dove il ghiacciaio tiene gli sci e il crepaccio luccica di blu, di notte arde una vecchia luce.»",
   "rm": "En la butiglia è in bigliet: «Nua ch'il glatscher tegna ils skis e la sfessa glischa blau, arda la notg ina veglia glisch.»"
  },
+ "In der geheimen Höhle und draussen im Bergtal lenkt der Stick bei jeder Lenkart, R2 (RT) und L2 (LT) gelten auch dort. Das Steuerkreuz bleibt dort bei Lampe, Nacht, Rucksack und Ort; Modell und Lenkart wählt man vor dem Losfahren.": {
+  "en": "In the secret cave and outside in the mountain valley the stick steers with every kind of steering, and R2 (RT) and L2 (LT) work there too. The d-pad stays with lamp, night, backpack and place there; model and steering are chosen before setting off.",
+  "fr": "Dans la grotte secrète et dehors dans la vallée, le stick dirige avec chaque type de direction ; R2 (RT) et L2 (LT) y fonctionnent aussi. La croix y reste réservée à la lampe, la nuit, le sac à dos et le lieu ; le modèle et la direction se choisissent avant le départ.",
+  "it": "Nella grotta segreta e fuori nella valle lo stick sterza con ogni tipo di sterzo; R2 (RT) e L2 (LT) valgono anche lì. La croce resta lì per lampada, notte, zaino e luogo; modello e sterzo si scelgono prima di partire.",
+  "rm": "En la tauna secreta ed ordador en la val da muntogna manischa il stick cun mintga moda da manischar; R2 (RT) e L2 (LT) valan er là. La crusch resta là per glisch, notg, satgados e lieu; il model e la moda da manischar tscherna ins avant che partir."
+ },
  "In der Hecke bei den Bungalows wohnen fünf Gartenzwerge.": {
   "en": "Five garden gnomes live in the hedge by the bungalows.",
   "fr": "Cinq nains de jardin habitent dans la haie des bungalows.",
@@ -34159,6 +34213,18 @@
   "fr": "Lena, randonneuse",
   "it": "Lena, escursionista",
   "rm": "Lena, viandanta"
+ },
+ "Lenken links (Allradlenkung: seitwärts)": {
+  "en": "Steer left (all-wheel steering: sideways)",
+  "fr": "Diriger à gauche (braquage intégral : en crabe)",
+  "it": "Sterzare a sinistra (sterzo integrale: di lato)",
+  "rm": "Manischar a sanestra (cun tut las rodas: da la vart)"
+ },
+ "Lenken rechts (Allradlenkung: seitwärts)": {
+  "en": "Steer right (all-wheel steering: sideways)",
+  "fr": "Diriger à droite (braquage intégral : en crabe)",
+  "it": "Sterzare a destra (sterzo integrale: di lato)",
+  "rm": "Manischar a dretga (cun tut las rodas: da la vart)"
  },
  "Lenkung": {
   "en": "Steering",
@@ -40221,6 +40287,12 @@
   "it": "Ora il file si chiama MoveEyeSim3D.exe (il vecchio MotionWatch3D.exe viene rimosso). Il simulatore parte con impostazioni nuove.",
   "rm": "Uss sa numna la datoteca MoveEyeSim3D.exe (la veglia MotionWatch3D.exe vegn allontanada). Il simulatur cumenza cun configuraziuns novas."
  },
+ "Neu hinstellen": {
+  "en": "Place again",
+  "fr": "Replacer",
+  "it": "Riposizionare",
+  "rm": "Metter da nov"
+ },
  "Neu hinstellen (R)": {
   "en": "Place again (R)",
   "fr": "Replacer (R)",
@@ -41440,6 +41512,12 @@
   "fr": "Allure suivante",
   "it": "Andatura successiva",
   "rm": "Proxima moda da chaminar"
+ },
+ "Nächste Lenkart": {
+  "en": "Next kind of steering",
+  "fr": "Type de direction suivant",
+  "it": "Tipo di sterzo successivo",
+  "rm": "Proxima moda da manischar"
  },
  "Nächstes Kapitel": {
   "en": "Next chapter",
@@ -50024,6 +50102,12 @@
   "rm": "Manaschament",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Stick ziehen = fahren (hoch = vorwärts, zur Seite = lenken), loslassen = Stopp": {
+  "en": "Pull the stick = drive (up = forward, to the side = steer), let go = stop",
+  "fr": "Tirer le stick = rouler (haut = avant, de côté = diriger), lâcher = stop",
+  "it": "Tirare lo stick = guidare (su = avanti, di lato = sterzare), lasciare = stop",
+  "rm": "Trair il stick = ir (si = enavant, da la vart = manischar), laschar = stop"
+ },
  "Stick ziehen = fahren (hoch = vorwärts, zur Seite = seitwärts), loslassen = Stopp": {
   "en": "Drag the stick = drive (up = forward, to the side = sideways), release = stop",
   "fr": "Tirer le stick = rouler (haut = avant, sur le côté = de côté), relâcher = arrêt",
@@ -51656,6 +51740,18 @@
   "fr": "Vitesse et pas",
   "it": "Velocità e passo",
   "rm": "Svelt e pass"
+ },
+ "Tempo-Stufe höher": {
+  "en": "Speed step up",
+  "fr": "Palier de vitesse plus haut",
+  "it": "Livello di velocità più alto",
+  "rm": "Stgalim da tempo pli aut"
+ },
+ "Tempo-Stufe tiefer": {
+  "en": "Speed step down",
+  "fr": "Palier de vitesse plus bas",
+  "it": "Livello di velocità più basso",
+  "rm": "Stgalim da tempo pli bass"
  },
  "Tempo: %s m/s ›": {
   "en": "Speed: %s m/s ›",
@@ -55092,6 +55188,12 @@
   "it": "Andatura precedente",
   "rm": "Moda da chaminar precedenta"
  },
+ "Vorherige Lenkart": {
+  "en": "Previous kind of steering",
+  "fr": "Type de direction précédent",
+  "it": "Tipo di sterzo precedente",
+  "rm": "Moda da manischar precedenta"
+ },
  "Vorlage für den Besuch (stellt «Von selbst» passend ein)": {
   "en": "Template for the visitors (sets «By themselves» to match)",
   "fr": "Modèle pour les visites (règle «Spontanément» en conséquence)",
@@ -55262,17 +55364,41 @@
   "it": "Uccelli e piccoli animali",
   "rm": "Utschels e pitschens animals"
  },
+ "W / S gehen vor / zurück · A / D oder Q / E abbiegen · Leertaste Stopp. Klick in die Welt = die Figur geht dorthin.": {
+  "en": "W / S walk forward / back · A / D or Q / E turn off · space bar stop. Click into the world = the figure walks there.",
+  "fr": "W / S marcher en avant / en arrière · A / D ou Q / E tourner · espace stop. Clic dans le monde = le personnage y va.",
+  "it": "W / S camminare avanti / indietro · A / D o Q / E svoltare · barra spaziatrice stop. Clic nel mondo = la figura va lì.",
+  "rm": "W / S ir enavant / enavos · A / D u Q / E sviar · tasta da spazi stop. Clic en il mund = la figura va là."
+ },
  "W / S gehen vor / zurück · Q / E abbiegen · Leertaste Stopp. Klick in die Welt = die Figur geht dorthin.": {
   "en": "W / S walk forward / back · Q / E turn · space bar stop. Click into the world = the figure walks there.",
   "fr": "W / S marcher en avant / arrière · Q / E tourner · barre d’espace stop. Clic dans le monde = le personnage y va.",
   "it": "W / S camminare avanti / indietro · Q / E girare · barra spaziatrice stop. Clic nel mondo = la figura ci va.",
   "rm": "W / S ir enavant / enavos · Q / E sa volver · tasta da spazi stop. Clic en il mund = la figura va là."
  },
+ "W / S gehen · A / D oder Q / E abbiegen · Leertaste Stopp · G Gehen · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen": {
+  "en": "W / S walk · A / D or Q / E turn · space bar stop · G walk · 1 – 4 view · R place again · P pause · F hold · K camera picture · I info · H panel · Esc close",
+  "fr": "W / S marcher · A / D ou Q / E tourner · barre d’espace stop · G marcher · 1 – 4 vue · R replacer · P pause · F maintenir · K image caméra · I info · H panneau · Esc fermer",
+  "it": "W / S camminare · A / D o Q / E girare · barra spaziatrice stop · G camminare · 1 – 4 vista · R riposizionare · P pausa · F tenere fermo · K immagine camera · I info · H pannello · Esc chiudere",
+  "rm": "W / S ir · A / D u Q / E sa volver · tasta da spazi stop · G ir · 1 – 4 vista · R metter danovamain · P pausa · F tegnair · K maletg da camera · I info · H panel · Esc serrar"
+ },
  "W / S gehen · Q / E abbiegen · Leertaste Stopp · G Gehen · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen": {
   "en": "W / S walk · Q / E turn · space bar stop · G walk · 1 – 4 view · R place again · P pause · F hold · K camera picture · I info · H panel · Esc close",
   "fr": "W / S marcher · Q / E tourner · barre d’espace stop · G marcher · 1 – 4 vue · R replacer · P pause · F maintenir · K image caméra · I info · H panneau · Esc fermer",
   "it": "W / S camminare · Q / E girare · barra spaziatrice stop · G camminare · 1 – 4 vista · R riposizionare · P pausa · F tenere fermo · K immagine camera · I info · H pannello · Esc chiudere",
   "rm": "W / S ir · Q / E sa volver · tasta da spazi stop · G ir · 1 – 4 vista · R metter danovamain · P pausa · F tegnair · K maletg da camera · I info · H panel · Esc serrar"
+ },
+ "W / S vor / zurück · A / D oder Q / E lenken (Allradlenkung: A / D seitwärts) · Leertaste Stopp · G Fahren · 1 – 4 Ansicht · R neu hinstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen": {
+  "en": "W / S forward / back · A / D or Q / E steer (all-wheel steering: A / D sideways) · Space stop · G drive · 1 – 4 view · R place again · P pause · F hold · K camera picture · I info · H panel · Esc close",
+  "fr": "W / S avant / arrière · A / D ou Q / E diriger (braquage intégral : A / D en crabe) · Espace stop · G rouler · 1 – 4 vue · R replacer · P pause · F tenir · K image caméra · I info · H panneau · Échap fermer",
+  "it": "W / S avanti / indietro · A / D o Q / E sterzare (sterzo integrale: A / D di lato) · Spazio stop · G guidare · 1 – 4 vista · R riposizionare · P pausa · F tenere · K immagine camera · I info · H pannello · Esc chiudere",
+  "rm": "W / S enavant / enavos · A / D u Q / E manischar (cun tut las rodas: A / D da la vart) · Spazi stop · G ir · 1 – 4 vista · R plazzar da nov · P pausa · F tegnair · K maletg da la camera · I info · H panel · Esc serrar"
+ },
+ "W / S vor / zurück · A / D oder Q / E lenken (Allradlenkung: A / D seitwärts) · Leertaste Stopp. Klick in die Welt = dorthin fahren.": {
+  "en": "W / S forward / back · A / D or Q / E steer (all-wheel steering: A / D sideways) · space bar stop. Click into the world = drive there.",
+  "fr": "W / S avant / arrière · A / D ou Q / E diriger (braquage intégral : A / D en crabe) · espace stop. Clic dans le monde = y aller.",
+  "it": "W / S avanti / indietro · A / D o Q / E sterzare (sterzo integrale: A / D di lato) · barra spaziatrice stop. Clic nel mondo = andare lì.",
+  "rm": "W / S enavant / enavos · A / D u Q / E manischar (cun tut las rodas: A / D da la vart) · tasta da spazi stop. Clic en il mund = ir là."
  },
  "W / S vor / zurück · A / D seitwärts · Q / E drehen · Leertaste Stopp · G Gehen · 1 – 4 Ansicht · R neu aufstellen · P anhalten · F festhalten · K Kamerabild · I Info · H Bedienfeld · Esc schliessen": {
   "en": "W / S forward / back · A / D sideways · Q / E turn · Space stop · G walk · 1 – 4 view · R set up again · P pause · F hold · K camera picture · I info · H panel · Esc close",
