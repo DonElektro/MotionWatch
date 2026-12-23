@@ -322,7 +322,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_25_0.zip"
-ZD_SHA256 = "d3e84d65c44b2aab9b5ca53d05e367e9fe19f0e2ac04368370b204505e9508be"
+ZD_SHA256 = "e383e3ac2b5c3b2e319582b5a997d64b847dd52c7ed69f1130e4ef0dbf89fbf0"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -119393,12 +119393,6 @@ hx_register(_HX_P2G)
 GOPRO_PAGE = GOPRO_PAGE.replace('let S = null, SIG = "", NEW', "Object.assign(I18N.de, " + json.dumps({k: v[0] for k, v in _HX_P2G.items()}, ensure_ascii=False) + ');\nlet S = null, SIG = "", NEW', 1)
 TOOLS_PAGE = TOOLS_PAGE.replace("let GC = null;", "Object.assign(I18N.de, " + json.dumps({k: v[0] for k, v in _HX_P2.items()}, ensure_ascii=False) + ");\nlet GC = null;", 1)
 
-
-def _pf_p2(out, active, page):
-	return out.replace("</head>","<style>html.mw-fenster main.ui>.u-h{display:none!important}</style></head>",1)if 'class="u-h"'in out and 'id="ui-css"'in out else out
-
-
-PAGE_FILTERS.append(_pf_p2)
 
 
 

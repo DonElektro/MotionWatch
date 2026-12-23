@@ -301,7 +301,7 @@ UF_JS = r"""<script>
       const want = top ? top.title : n.title;
       if (h && clean(h.textContent) && (clean(h.textContent) === clean(want) || clean(hs[1]) === clean(want))) h.classList.add("fx-hide");
       // 5.25.0: the sub-pages of the parts (…zva, h2.u-h) have their title once, in the title row; opened without a row the window only knows the path: take the page's own title
-      if (h && h.matches("main.ui>.u-h") && hs[1]) {
+      if (h && h.matches("main.ui>.u-h, #pl-ov .u-h") && hs[1]) {
         if (!top && !L && (n.auto || n.title === path.slice(1))) { n.auto = true; n.title = hs[1]; if (c && c.base) c.base.title = hs[1]; head(n.bar, null, hs[1]); }
         h.classList.add("fx-hide"); }
       w.classList.add("fx-ok");

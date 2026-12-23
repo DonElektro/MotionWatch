@@ -21,6 +21,7 @@ import zipfile
 HIER = os.path.dirname(os.path.abspath(__file__))
 R = os.path.dirname(HIER)
 FEHLER = []
+KOEPFE = (("PAKET_FEIN", "koepfe_v1.zip"), ("PAKET_EINFACH", "koepfe_leicht_v1.zip"))
 
 
 def ok(b, text):
@@ -53,6 +54,11 @@ def main():
                 continue
             with zipfile.ZipFile(os.path.join(tmp, zp)) as z:
                 n = z.namelist()
+                for kn, kf in KOEPFE:                              # Spielfigur, fein und einfach (figur_kopf.gd PAKETE)
+                    ke = "MoveEyeSim3D/figuren/" + kf
+                    kq = open(os.path.join(R, "simulator3d/pakete", kf), "rb").read()
+                    kg = open(os.path.join(R, "simulator3d/scripts/figur_kopf.gd"), encoding="utf-8").read()
+                    ok(ke in n and z.read(ke) == kq and '%s := ["%s", %d, "%s"]' % (kn, kf, len(kq), hashlib.sha256(kq).hexdigest()) in kg, "%s: %s liegt im ZIP, Grösse und Prüfsumme wie figur_kopf.gd" % (name, kf))
                 e = "MoveEyeSim3D/figuren/menschen_v1.zip"
                 ok(e in n, "%s: %s liegt im ZIP" % (name, e))
                 if e in n:

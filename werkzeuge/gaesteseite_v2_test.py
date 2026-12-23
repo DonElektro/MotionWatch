@@ -227,8 +227,18 @@ def browser(base, out, req):
             if fa:
                 fa = fa[0]; fa.wait_for_selector(".chp"); pg.wait_for_timeout(400)
                 vis = {k: fa.locator(k).is_visible() for k in ("header", "#q", "#b-home", "#b-big", "#b-theme", "#b-read", "#b-x", "#b-back")}
-                ok(fa.evaluate("document.documentElement.classList.contains('mw-fenster')") and all(vis[k] for k in ("header", "#q", "#b-home", "#b-big", "#b-theme", "#b-read"))
-                   and not vis["#b-x"] and not vis["#b-back"], "%s Hülle: Almanach-Leiste da (Suche, ☰, A+, ◐, 🔊), ohne eigenes ✕ / «‹ Mehr» %s" % (dev, vis))
+                ok(fa.evaluate("document.documentElement.classList.contains('mw-fenster')") and all(vis[k] for k in ("header", "#q", "#b-big", "#b-theme", "#b-read"))
+                   and not vis["#b-x"] and not vis["#b-back"], "%s Hülle: Almanach-Leiste da (Suche, A+, ◐, 🔊), ohne eigenes ✕ / «‹ Mehr» %s" % (dev, vis))
+                # 5.25.0: «☰ Inhalt» fehlt nur im Inhalt selbst; aus Kapitel, Artikel und Suche führt es dorthin zurück
+                ziel = "() => document.querySelectorAll('.chp').length > 5 && !document.querySelector('article')"
+                wege = {}
+                for weg_, hin in (("Kapitel", lambda: fa.locator(".chp").nth(2).click()), ("Artikel", lambda: (fa.locator(".chp").nth(2).click(), fa.locator(".it").first.click(), fa.wait_for_selector("article"))),
+                                  ("Suche", lambda: fa.locator("#q").fill("wasser"))):
+                    hin(); pg.wait_for_timeout(400); da = fa.locator("#b-home").is_visible() and not (weg_ != "Suche" and fa.evaluate(ziel))
+                    if da:
+                        fa.locator("#b-home").click(); pg.wait_for_timeout(400)
+                    wege[weg_] = da and fa.evaluate(ziel) and fa.locator("#q").input_value() == ""
+                ok(all(wege.values()), "%s Hülle: «☰ Inhalt» führt aus Kapitel, Artikel und Suche zum Inhalt %s" % (dev, wege))
                 shot(pg, "almanach_%s_huelle" % dev)
                 fa.locator(".chp").first.click(); pg.wait_for_timeout(600)
                 ok(fa.locator("#b-back").is_visible() and "Zurück" in fa.locator("#b-back").inner_text() and not fa.locator("#b-x").is_visible(),

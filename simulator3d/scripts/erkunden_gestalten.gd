@@ -1,12 +1,12 @@
 extends CanvasLayer
 ## «Frei erkunden mit eigener Figur», Etappe 2 (Besitzer 21.11.2026): das Fenster «Figur gestalten». Knopf «🎨 Figur» in der
 ## Erkunden-Leiste (als Figur), Taste I, Steuerbefehl {"action": "explore", "gestalten": true | false, "figur": {…}}.
-##   * Reiter Person · Kopf · Kleider · Ausrüstung · Unterwegs (Begleiter Maggie / Blinki, MoveEye sieht die Figur, Auge-Symbol)
+##   * Reiter Person · Gesicht · Haare · Hut · Kleider · Ausrüstung · Unterwegs (Begleiter Maggie / Blinki, MoveEye sieht die Figur, Auge-Symbol)
 ##   * jede Wahl gilt sofort: die Figur wird neu gebaut (explore_person.figur_setzen) und steht als Vorschau vor der Kamera
-##     (Porträt von vorn, lebend in der Welt - so wie MoveEye sie sieht), gespeichert in main.ex_figur
+##     (Porträt von vorn, bei Gesicht / Haare / Hut nah am Kopf, lebend in der Welt - so wie MoveEye sie sieht), gespeichert in main.ex_figur
 ##   * PC / iPad quer: das Fenster rechts, die Figur links daneben; Handy hochkant: das Fenster unten, die Figur oben
 ##   * «Zufall», «Zurücksetzen», «Fertig» (Esc)
-## Farben als Felder, alles andere als Knöpfe (Daumen-gross auf dem Handy). Texte in 5 Sprachen (T.t).
+## Farben als Felder, Nase / Kinn / Wangen / Augen als Schieber, alles andere als Knöpfe (Daumen-gross auf dem Handy). Texte in 5 Sprachen (T.t).
 
 const T = preload("res://scripts/i18n.gd")
 const UI = preload("res://scripts/ui_style.gd")
@@ -14,14 +14,17 @@ const EF = preload("res://scripts/erkunden_figur.gd")
 const RS = preload("res://scripts/erkunden_rucksack.gd")
 const AbD = preload("res://scripts/bergtal_abenteuer_daten.gd")
 
-const REITER := [["person", "Person"], ["kopf", "Kopf"], ["kleider", "Kleider"], ["ausruestung", "Ausrüstung"], ["rucksack", "Rucksack"], ["unterwegs", "Unterwegs"], ["welt", "Welt"]]
+const REITER := [["person", "Person"], ["gesicht", "Gesicht"], ["kopf", "Haare"], ["hut", "Hut"], ["kleider", "Kleider"], ["ausruestung", "Ausrüstung"], ["rucksack", "Rucksack"], ["unterwegs", "Unterwegs"], ["welt", "Welt"]]
 const INHALT := {"person": [["sex", "Geschlecht"], ["alter", "Alter"], ["groesse", "Grösse"], ["bau", "Statur"]],
-		"kopf": [["haar", "Frisur"], ["haarfarbe", "Haarfarbe"], ["haut", "Hautfarbe"], ["bart", "Bart"]],
-		"kleider": [["jacke", "Jacke"], ["hose", "Hose"], ["hut", "Kopfbedeckung"], ["rucksack", "Rucksack"]],
+		"gesicht": [["gesicht", "Gesicht"], ["r_nase", "Nase"], ["r_kinn", "Kinn"], ["r_wangen", "Wangen"], ["r_augen", "Augen"], ["haut", "Hautfarbe"], ["augen", "Augenfarbe"],
+				["brauen", "Augenbrauen"], ["sommersprossen", "Sommersprossen"], ["brille", "Brille"]],
+		"kopf": [["haar", "Frisur"], ["haarfarbe", "Haarfarbe"], ["bart", "Bart"], ["bart_form", "Bartform"]],
+		"hut": [["hut", "Kopfbedeckung"], ["hutfarbe", "Farbe"]],
+		"kleider": [["oben", "Oberteil"], ["jacke", "Farbe"], ["hose_art", "Hose"], ["hose", "Farbe"], ["schuhfarbe", "Schuhe"], ["rucksack", "Rucksack"], ["sackfarbe", "Farbe"]],
 		"ausruestung": [["stirnlampe", "Stirnlampe (leuchtet nachts)"], ["stoecke", "Wanderstöcke"], ["feldstecher", "Feldstecher"]],
 		"rucksack": [],
 		"welt": [],
-		"unterwegs": [["ex_kraft_echt", "Kraft, Hunger, Durst, Kälte: «Echt» (aus = «Entspannt»)"], ["ex_maggie", "Maggie kommt mit"], ["ex_blinki", "Blinki kommt mit"],
+		"unterwegs": [["stufe", "Darstellung der Figur"], ["ex_kraft_echt", "Kraft, Hunger, Durst, Kälte: «Echt» (aus = «Entspannt»)"], ["ex_maggie", "Maggie kommt mit"], ["ex_blinki", "Blinki kommt mit"],
 				["ex_mw_sieht", "MoveEye sieht die Figur (Bild und Alarm)"], ["ex_auge", "Auge-Symbol «MoveEye sieht dich»"]]}
 
 var person
@@ -80,7 +83,7 @@ func _ready() -> void:
 		b.set_meta("t", str(e[1]))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var id := str(e[0])
-		b.pressed.connect(func(): _wahl(EF.zufall() if id == "zufall" else EF.DEFAULT.duplicate()))
+		b.pressed.connect(func(): _wahl(_behalten(EF.zufall() if id == "zufall" else EF.DEFAULT.duplicate())))
 		unten.add_child(b)
 	get_viewport().size_changed.connect(_layout)
 
@@ -141,6 +144,7 @@ func _bauen() -> void:
 	for b in [panel.find_child("zufall", true, false), panel.find_child("zurueck", true, false)]:
 		(b as Button).text = T.t(str(b.get_meta("t")))
 	for c in _tabs.get_children():
+		_tabs.remove_child(c)                                    # sofort weg: sonst stehen alte und neue ein Bild lang nebeneinander
 		c.queue_free()
 	var gross := _handy()
 	for r in REITER:
@@ -158,6 +162,7 @@ func _bauen() -> void:
 			UI.primary(tb)
 		_tabs.add_child(tb)
 	for c in _body.get_children():
+		_body.remove_child(c)
 		c.queue_free()
 	_knoepfe = {}
 	if reiter == "rucksack":
@@ -169,6 +174,12 @@ func _bauen() -> void:
 	var fd: Dictionary = person.figur_wahl()
 	for zeile in INHALT[reiter]:
 		var feld := str(zeile[0])
+		# nur, was gerade wirkt (die Seite bleibt kurz)
+		if (feld == "bart_form" and not bool(fd["bart"])) or (feld == "hutfarbe" and str(fd["hut"]) == "") or (feld == "sackfarbe" and not bool(fd["rucksack"])):
+			continue
+		if feld in EF.REGLER:
+			_regler(feld, str(zeile[1]), float(fd[feld]), gross)
+			continue
 		var lb := UI.small(T.t(str(zeile[1])), UI.TXT)
 		_body.add_child(lb)
 		var fl := HFlowContainer.new()
@@ -177,7 +188,7 @@ func _bauen() -> void:
 		_body.add_child(fl)
 		if feld.begins_with("ex_") or feld in EF.SCHALTER:
 			var an: bool = bool(main.get(feld)) if feld.begins_with("ex_") else bool(fd[feld])
-			var gesperrt: bool = feld == "bart" and (str(fd["sex"]) != "m" or str(fd["alter"]) != "erw")
+			var gesperrt: bool = feld == "bart" and (str(fd["sex"]) != "m" or not str(fd["alter"]) in ["erw", "alt"])
 			for e in [[true, "an"], [false, "aus"]]:
 				var b := _chip(T.t(str(e[1])), an == bool(e[0]), gross)
 				b.disabled = gesperrt
@@ -297,6 +308,35 @@ func _rucksack_bauen(gross: bool) -> void:
 				_bauen())
 			row.add_child(b2)
 			_knoepfe["%s%s" % [id, "+" if k > 0 else "-"]] = b2
+
+
+func _regler(feld: String, name_: String, wert: float, gross: bool) -> void:
+	"""Schieber -1..1: die Figur wird beim Loslassen neu gebaut"""
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_body.add_child(row)
+	var lb := UI.small(T.t(name_), UI.TXT)
+	lb.custom_minimum_size = Vector2(76, 0)
+	row.add_child(lb)
+	var sl := HSlider.new()
+	sl.name = "s_" + feld
+	sl.min_value = -1.0
+	sl.max_value = 1.0
+	sl.step = 0.1
+	sl.value = wert
+	sl.tick_count = 3
+	sl.focus_mode = Control.FOCUS_NONE
+	sl.scrollable = false
+	sl.custom_minimum_size = Vector2(0, 44 if gross else 30)
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sl.drag_ended.connect(func(_neu): setze(feld, sl.value))
+	row.add_child(sl)
+
+
+func _behalten(d: Dictionary) -> Dictionary:
+	"""«Zufällige Figur» und «Zurücksetzen» lassen die Darstellung (fein / einfach) dieses Geräts, wie sie ist"""
+	d["stufe"] = str(person.figur_wahl().get("stufe", ""))
+	return d
 
 
 func _chip(text: String, an: bool, gross: bool) -> Button:

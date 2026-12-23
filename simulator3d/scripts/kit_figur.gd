@@ -74,8 +74,8 @@ func bauen(rolle: String, at: Vector3, heading: float) -> void:
 	weg()
 	var ac = ActorS.new()
 	ac.controlled = true
-	ac.look = LOOKS.get(rolle, LOOKS["enkelin"]).duplicate()
-	ac.player_color = Figur.LOOK_COLS.get(str(ac.look["col"]), Figur.LOOK_COLS["red"])
+	ac.look = preload("res://scripts/kit_aussehen.gd").held(main, rolle, LOOKS.get(rolle, LOOKS["enkelin"]))   # die selbst gestaltete Figur
+	ac.player_color = Figur.LOOK_COLS.get(str(ac.look["col"]), Color.html(str(ac.look["figur"]["jacke"])))
 	ac.name = "kit_figur"
 	ac.schoen_neu = func(): _schoen_neu(ac, rolle)       # figur_pflicht.gd: Menschen-Paket nachgeladen -> schöne Figur
 	kit.add_child(ac)

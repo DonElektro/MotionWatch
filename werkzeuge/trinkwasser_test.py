@@ -493,8 +493,8 @@ def teil_b(datei, pk_data, web, bilder):
                 ok(pg.locator(".wc-popup").count() == 0, f"[{name}] keine Wildcamp-Karte daneben")
                 pg.screenshot(path=os.path.join(bilder, f"osm_antippen_{name}.png"))
                 pg.evaluate("() => document.querySelectorAll('.maplibregl-popup').forEach(p => p.remove())")
-                # tap on an empty spot, then «nearest» from there
-                xy = pg.evaluate("([lo, la]) => { const p = KQMAP.project([lo, la]), r = document.getElementById('kq-c').getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; }", [8.2015, 47.3608])
+                # tap on an empty spot (left below the middle: the buttons on the right are 46 px since 5.26.0), then «nearest» from there
+                xy = pg.evaluate("([lo, la]) => { const p = KQMAP.project([lo, la]), r = document.getElementById('kq-c').getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; }", [8.1985, 47.3592])
                 (pg.touchscreen.tap if mob else pg.mouse.click)(xy[0], xy[1]); pg.wait_for_timeout(300)
                 pg.locator("#op-near-trinkwasser-water").scroll_into_view_if_needed(); tap("#op-near-trinkwasser-water"); pg.wait_for_timeout(1200)
                 t = pg.inner_text("#op-res-trinkwasser")
