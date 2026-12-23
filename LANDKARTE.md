@@ -435,7 +435,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2058 Zeilen
+### `000_kopf_aenderungen.py` · 2060 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -4943,7 +4943,7 @@ Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» (Besitzer 20.12.2
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/kamera_assistent_test.py` · Selbsttest `kas_selftest`
 
-### `639zzzzzzzzzzzzzm_rucksack_versteck.py` · 1431 Zeilen
+### `639zzzzzzzzzzzzzm_rucksack_versteck.py` · 1455 Zeilen
 «🔏 Verstecktes im Kanal» im «Digitalen Rucksack» (/tausch/versteck, nur Administrator) – einen ntfy-Kanal
 - Einstieg (Kopf): _639zzzzzzzzzzzzzm_routes() (ROUTE_HOOKS: /tausch/versteck, /tausch/geheim, /api/versteck (POST)), _ra_639zzzzzzzzzzzzzm() (ROLE_HOOKS), _pf_639zzzzzzzzzzzzzm() (PAGE_FILTERS: Zeile im Rucksack), VK_CORE_JS (window.VK: lesen / verstecken), VK_SECRET_JS (window.VKS: geheimer Text), vk_relay()
 - Entscheide (Kopf): Besitzer 22.12.2026 12:06 (Codewort): Kanal und geheime Zahlen nur im Browser; nur was der Server hat, MoveEye speichert nichts; nur Administrator; Ort auf der Karte, kopierte Nachricht einfügen, selbst senden (Ort: Karte, MoveEye-Gerät, Handy nur mit https) · Besitzer 22.12.2026 17:17 (Codewort): eigene Knöpfe (ein Tipp sendet, ohne Nachfrage), freier Text mit Vorschau, Antwort 2 Min. abwarten, Akkustand / eigene feste Texte als Antwort, geheimer Text (Passwort nur im Browser), Lese-Seite für die Familie ohne Kanal und Orte
@@ -5243,6 +5243,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_kette_test.gd` – «Die Karte des Grossvaters»: Kapitel um Kapitel (22.11.2026), mit der echten Welt, ohne Bild:
 - `kit_maggie_frei_test.gd` – Test «Kapitel: jederzeit Maggie steuern» (Besitzer 29.11.2026, 11:51), Kapitel 2, echte Welt, ohne Bild:
 - `kit_punkt_test.gd` – Leuchtender Punkt und «Zum nächsten Abschnitt springen» in allen Schritten der 6 Kapitel («Die Karte des Grossvaters»,
+- `kit_rollen_test.gd` – Test «Die eigene Spielfigur passt zur Rolle» (Besitzer 22.12.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `kit_sicht_test.gd` – Sichtmodus im Spiel «Die Karte des Grossvaters» (30.11.2026, Besitzer: «ab dem Spalt in der Kammer bleibt alles grün»):
 - `kit_spielpruefung_k6_test.gd` – Funde der Spielprüfung vom 22.12.2026, Kapitel 6 «Das versteckte Tal» – der leuchtende Punkt führt den Weg entlang:
 - `kit_spielpruefung_test.gd` – Funde der Spielprüfung vom 22.12.2026 («Die Karte des Grossvaters», Kapitel 1, 2, 3 und 5) – je Fund eine Prüfung, die vorher

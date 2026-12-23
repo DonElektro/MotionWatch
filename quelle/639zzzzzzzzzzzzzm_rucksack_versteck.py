@@ -68,7 +68,9 @@ ROLE_HOOKS.append(_ra_639zzzzzzzzzzzzzm)
 
 
 class VkError(Exception):
-    """a text for the page (English key) - never with the server, the channel or a message in it"""
+    """a text for the page (English key) - never with the server, the channel or a message in it. status = what the ntfy server
+    answered (5.22.1: the page says why it was not sent, instead of «Unsicher»)"""
+    status = 0
 
 
 def vk_host(server):
@@ -137,7 +139,9 @@ def vk_request(server, topic, text=None, since=0):
                         headers={"User-Agent": "MoveEye", "Content-Type": "text/plain; charset=utf-8"})
         r = con.getresponse()
         if r.status != 200:
-            raise VkError("The server refused it.")
+            e = VkError("The server refused it.")
+            e.status = r.status
+            raise e
         raw = r.read(VK_MAX + 1)
         if len(raw) > VK_MAX:
             raise VkError("The channel has too much in it.")
@@ -209,7 +213,7 @@ def _639zzzzzzzzzzzzzm_routes(app, reply, body):             # /tausch/versteck,
         try:
             return reply(vk_relay(d))
         except VkError as e:
-            return reply({"ok": False, "error": tr(str(e), L)}, 400)
+            return reply({"ok": False, "error": tr(str(e), L), "status": e.status, "sure": str(e) != "The server cannot be reached."}, 400)
         except Exception:                                    # nothing of it into the log (the text could name the channel)
             return reply({"ok": False, "error": tr("The server cannot be reached.", L)}, 500)
 
@@ -656,13 +660,27 @@ Object.assign(I18N.en || (I18N.en = {}), /*VKEN*/{});
   // ---- send (one way for buttons and free text), then wait for the answer ----
   let BUSY = false, W = null;
   const same = m => VKS.strip(m.message) === VKS.strip(W.text);
+  const refused = n => t("Not sent:") + " " + (n === 429 ? t("The server takes no more messages for now (daily limit). Alarms of MoveEye count too.") : n === 401 || n === 403 ? t("This channel is only for reading.") : t("The server refused it.")) + " (" + n + ")";
   async function deliver(tx, wait, out) {                       // never sends twice; -> true when it surely arrived
     if (BUSY) return false; BUSY = true; NEW = new Set(); stopWait(); say(out, "… " + t("Sending"));
     try {
-      if (!WAY) { const q = await poll(); if (q.error) { say(out, t("Not sent:") + " " + q.error, true); return false; } }   // first find the way
-      let ok = false, why = "", me = {};
-      if (WAY === "direct") { try { const r = await direct("", {method: "POST", body: tx}); ok = r.ok; if (!ok) why = t("Not sent:") + " " + t("The server refused it.") + " (" + r.status + ")"; else try { me = JSON.parse(r.text) || {}; } catch (e) {} } catch (e) {} }
-      else { me = await viaPi({action: "send", text: tx}); ok = !!me.ok; }
+      const q0 = await poll(); if (q0.error) { say(out, t("Not sent:") + " " + q0.error, true); return false; }   // what is there before
+      const old = new Set(q0.list.map(m => m.id)); let ok = false, why = "", me = {};
+      const there = l => l.find(m => !old.has(m.id) && VKS.strip(m.message) === VKS.strip(tx));
+      for (const way of WAY === "direct" ? ["direct", "pi"] : ["pi", "direct"]) {   // 5.22.1: the other way too - only when it is surely not there yet
+        let w = "", sure = false; me = {};
+        if (way === "direct") { try { const r = await direct("", {method: "POST", body: tx}); ok = r.ok; if (!ok) { w = refused(r.status); sure = true; } else try { me = JSON.parse(r.text) || {}; } catch (e) {} } catch (e) {} }
+        else { me = await viaPi({action: "send", text: tx}) || {}; ok = !!me.ok; if (!ok && me.status) { w = refused(me.status); sure = true; } else if (!ok && me.sure) { w = t("Not sent:") + " " + me.error; sure = true; } }
+        if (ok) break;
+        if (!sure) {                                             // no answer: look at the channel itself
+          await new Promise(f => setTimeout(f, 2500));
+          const q = await poll(), m = q.list && there(q.list);
+          if (m) { ok = true; me = m; break; }
+          if (!q.list) { why = ""; break; }                      // cannot look: never send it a second time
+          w = t("Not sent:") + " " + t("It is not in the channel. You can send it again.");
+        }
+        why = why && way === "direct" && !/\(\d+\)$/.test(w) ? why : w;   // (the reason with a number says more)
+      }
       if (me.id) OWN.add(String(me.id));
       if (ok) say(out, "✓ " + t("Sent")); else say(out, why || t("Not sure if it arrived - look at the messages before you send again."), true);
       if (ok) id("vk-msg").open = true;
@@ -967,6 +985,12 @@ _HX_VK = {
         "Trage zuerst den Kanal und die zwei geheimen Zahlen ein.", "Saisis d’abord le canal et les deux nombres secrets.",
         "Inserisci prima il canale e i due numeri segreti.", "Endatescha l’emprim il chanal ed ils dus numers secrets."),
     "The server refused it.": ("Der Server hat es abgelehnt.", "Le serveur a refusé.", "Il server ha rifiutato.", "Il server ha refusà."),
+    "The server takes no more messages for now (daily limit). Alarms of MoveEye count too.": (
+        "Der Server nimmt zurzeit keine Nachrichten mehr an (Tageslimit). Auch Alarme von MoveEye zählen mit.", "Le serveur n’accepte plus de messages pour l’instant (limite du jour). Les alarmes de MoveEye comptent aussi.",
+        "Per ora il server non accetta altri messaggi (limite giornaliero). Contano anche gli allarmi di MoveEye.", "Il server na prenda per ussa nagins messadis pli (limita dal di). Era ils alarms da MoveEye dumbran."),
+    "This channel is only for reading.": ("In diesem Kanal darfst du nur lesen.", "Ce canal est en lecture seule.", "Questo canale è di sola lettura.", "Quest chanal è mo per leger."),
+    "It is not in the channel. You can send it again.": ("Sie ist nicht im Kanal. Du kannst sie nochmals senden.", "Il n’est pas dans le canal. Tu peux le renvoyer.",
+                                                         "Non è nel canale. Puoi inviarlo di nuovo.", "El n’è betg en il chanal. Ti pos trametter el anc ina giada."),
     "The server cannot be reached.": ("Der Server ist nicht erreichbar.", "Le serveur est injoignable.", "Il server non è raggiungibile.", "Il server n’è betg cuntanschibel."),
     "The channel has too much in it.": ("Im Kanal ist zu viel.", "Il y a trop de choses dans le canal.", "C’è troppo nel canale.", "En il chanal hai memia bler."),
     "MoveEye only fetches from ntfy servers with https.": ("MoveEye holt nur von ntfy-Servern mit https.", "MoveEye ne va chercher que sur des serveurs ntfy en https.",

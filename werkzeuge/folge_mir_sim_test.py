@@ -279,19 +279,20 @@ def main():
     S.ctl({"action": "folge_test", "do": "gehe", "pts": way, "v": 1.0})
     st, err = ns["fm_start"]("Test")
     ok(st, f"fm_start ({err})")
-    t0, you, rov, w = time.time(), [], [], {}
+    t0, you, rov, w, end_st = time.time(), [], [], {}, ""
     while time.time() - t0 < 120:
         w = S.ctl({"action": "folge_test", "do": "wahr"})
         FM["pt"] = FM["cam_obst_t"] = time.time()        # (instead of the picture: «a picture came, the camera sees no obstacle» …
         if w.get("rel"):                                 #  … and what _fm_frame would set - the picture itself: folge_mir_bild_test.py)
             FM["obs"], FM["obs_t"], FM["src"] = tuple(w["rel"]), time.time(), "camera"
             you.append(tuple(w["you"])); rov.append((w["pose"]["x"], w["pose"]["y"]))
-        if w.get("walk_done") and FM["state"] == "wait":
+        end_st = FM["state"]                              # read once: the loop of «Folge mir» runs on in its own thread and may
+        if w.get("walk_done") and end_st == "wait":      # creep closer again («follow») right after this line (CI 23.12.2026)
             break
         time.sleep(0.1)
     gap = (w.get("rel") or [0, 99])[1]
     far = max(seg_dist(q, [(0.0, 0.0)] + you) for q in rov)
-    ok(FM["state"] == "wait" and 2.0 <= gap <= 4.5, f"der Rover ist nachgefahren und wartet ({FM['state']}, {gap} m)")
+    ok(end_st == "wait" and 2.0 <= gap <= 4.5, f"der Rover ist nachgefahren und wartet ({end_st}, {gap} m)")
     ok(far < 1.5, f"auf deiner Spur ({far:.2f} m daneben)")
     ok(w.get("follow", {}).get("on") is True and abs(float(w["follow"].get("full") or 0) - 1.4) < 0.01, "der Simulator bekommt «follow» mit dem Höchsttempo «full»")
     # Not-Aus in the real chain (Prüfung R2): ended, the rover stands, after «Freigeben» nothing drives

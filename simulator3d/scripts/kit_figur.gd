@@ -20,10 +20,16 @@ const BODEN_SCHRITT := 0.25          # m: the ground is checked in steps of at m
 const GRAV := 13.0
 const SPRUNG_V := 4.4
 const HAENGEN_S := 4.0               # s am Rand, bis es zurück zum Checkpoint geht
-const LOOKS := {"enkelin": {"col": "red", "size": "", "build": "", "hat": "", "pack": true, "hair": "long"},
-		"enkel": {"col": "navy", "size": "", "build": "", "hat": "cap", "pack": true},
-		"tochter": {"col": "olive", "size": "", "build": "", "hat": "", "pack": true, "hair": "long"},
-		"sohn": {"col": "orange", "size": "", "build": "", "hat": "", "pack": true}}
+# «rolle» (22.12.2026): who the hero is - read by actor.gd for the player's own figure (sex, hair, colours, build), like
+# STORY_LOOK in kit_abenteuer.gd for the story figures. Without it all of this came by chance (a white-haired man as «Tochter»).
+const LOOKS := {"enkelin": {"col": "red", "size": "", "build": "", "hat": "", "pack": true,
+			"rolle": {"sex": "f", "bau": "schlank", "haar": "lang", "haarfarbe": "73522e", "haut": "ebbf9e"}},
+		"enkel": {"col": "navy", "size": "", "build": "", "hat": "cap", "pack": true,
+			"rolle": {"sex": "m", "bau": "schlank", "haar": "kurz", "haarfarbe": "4a321f", "haut": "d9a88c"}},
+		"tochter": {"col": "olive", "size": "", "build": "", "hat": "", "pack": true,
+			"rolle": {"sex": "f", "bau": "schlank", "haar": "lang", "haarfarbe": "9c7544", "haut": "ebbf9e"}},
+		"sohn": {"col": "orange", "size": "", "build": "", "hat": "", "pack": true,
+			"rolle": {"sex": "m", "bau": "schlank", "haar": "kurz", "haarfarbe": "2f2219", "haut": "d9a88c"}}}
 
 var kit                              # kit_abenteuer.gd
 var main

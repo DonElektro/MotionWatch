@@ -80,7 +80,7 @@ Features
     The layout (open / closed cards, hidden fields, theme, language, stick / buttons) is saved too - web page and desktop window
   * 1.6.0: WI-FI / HOTSPOT - search networks, connect (falls back to the previous network if it fails), save for automatic
     connection (preferred), forget. NetworkManager (nmcli) or wpa_supplicant. Push message with the new address of the page
-    when the Pi joins a network. Without root once:  sudo python3 webcam_bewegung_5_22_0.py --allow-wifi
+    when the Pi joins a network. Without root once:  sudo python3 webcam_bewegung_5_22_1.py --allow-wifi
   * 1.6.1: Wi-Fi signal history (5 min) with average, weakest value and drop-outs - web page and desktop window;
     "Expand all / Collapse all" now works for every card of the web page
   * 1.6.2: FPS in the header; the whole header can be hidden with one button (per device); phone layout: the stick sits
@@ -604,8 +604,8 @@ Features
     «Caught!» button on the live page), a task for every round, ranking of the week. 📱 phone as a window (motion sensor).
   * 2.95.23: new app icon (radar eye) with a choice of 7 (settings → Setup → App icon; also the old orange one); iPhone /
     iPad home screen: a hint how to renew the icon. The simulators are called MW Sim · Basis, MW Sim · 3D, MW Sim · Welt
-    (Kevin), each with its own symbol. 3D simulator 3D-3.28.
-  * 2.95.24: Python world simulator PY-1.2 (Kevin: computer name, panning up to ±180°); «pan_range» in the state for the
+    (Anna), each with its own symbol. 3D simulator 3D-3.28.
+  * 2.95.24: Python world simulator PY-1.2 (Python: computer name, panning up to ±180°); «pan_range» in the state for the
     simulators.
   * 2.95.25: the simulation goes on by itself when a simulator is online (and off again 60 s after the last one is gone;
     switch «Switch the simulation on by itself»); CPU of a simulator's PC in the list before the simulation is on
@@ -656,6 +656,8 @@ Features
     share buttons). 3D simulator 3D-3.32: the mover stick sits next to the control panel instead of under it.
   * 2.95.37: 3D simulator 3D-3.33 (new sky with clouds, stars and moon, four graphics levels, lightning, realistic
     infrared night picture - persons near the camera are now seen at night).
+  * 5.22.1: «Verstecktes im Kanal» versucht beim Senden von selbst den zweiten Weg (Browser / MoveEye) und sagt genau, warum eine Nachricht nicht gesendet wurde (Tageslimit, nur lesen, nicht
+    erreichbar), und schaut selbst im Kanal nach, ob sie da ist; Beispielnamen in Texten und Anleitung neutral
   * 5.22.0: 🔀 Zwei Simulatoren gleichzeitig verbunden, jeder mit eigenem Code (Linie 1 und 2). MoveEye benutzt immer nur einen,
     und oben steht, welcher: z. B. «LAPTOP · Linie 1». Fällt er aus, meldet MoveEye es und wechselt nie von selbst ·
     🔏 «Verstecktes im Kanal» kann jetzt auch auslösen: Eigene Knöpfe schicken mit einem Tipp deinen Satz und starten eine Automation am
@@ -1702,7 +1704,7 @@ Features
     Servo im Simulator melden»)
   * 2.98.52: Logo-Schriftzug: die Pupille im Auge schaut zur gehenden Person, das Auge blinzelt ab und zu (bei «Bewegung
     reduzieren» still); Simulator-Logo bewegt sich gleich (3D-4.23)
-  * 2.98.51: Namen «MoveEye» statt «MW» / «MotionWatch»: Simulatoren heissen MoveEye Sim · 3D / Basis / Welt (Kevin);
+  * 2.98.51: Namen «MoveEye» statt «MW» / «MotionWatch»: Simulatoren heissen MoveEye Sim · 3D / Basis / Welt (Python);
     Push-Stichwort ab Werk «MoveEye» (MoveEye-ALARM, MoveEye-WAERME …; ein unverändertes «MW» wird einmal umgestellt –
     iPhone-Kurzbefehle auf "MoveEye-" anpassen); eigenes WLAN neu «MoveEye» (bestehende Geräte behalten «MotionWatch»);
     Downloads MoveEye_…; Simulator 3D-4.22: Lautsprecher in «Licht & Ton», Hinweis «Regeln der Tasten → in MoveEye»
@@ -2044,10 +2046,10 @@ AI model (optional, put next to the script):
           tar xzf ssd_mobilenet_v2_coco_2018_03_29.tar.gz
           cp ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb .
           wget https://raw.githubusercontent.com/opencv/opencv_extra/master/testdata/dnn/ssd_mobilenet_v2_coco_2018_03_29.pbtxt -O ssd_mobilenet_v2_coco.pbtxt
-Run:      python3 webcam_bewegung_5_22_0.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
+Run:      python3 webcam_bewegung_5_22_1.py  [--source auto|usb:0|pi:0|rtsp://...] [--cam 0] [--no-web] [--headless] [--port 5000]
                                             [--web-password SECRET] [--bind 127.0.0.1] [--https [--cert F --key F]]
-Autostart: python3 webcam_bewegung_5_22_0.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
-           sudo python3 webcam_bewegung_5_22_0.py --headless --web-password SECRET --https --install-service
+Autostart: python3 webcam_bewegung_5_22_1.py --headless --web-password SECRET --https --print-service   (shows the systemd unit)
+           sudo python3 webcam_bewegung_5_22_1.py --headless --web-password SECRET --https --install-service
 Web pages: /  live + settings   /cams  all cameras   /recordings  preview   /zones  zone editor
             --web        start the web page right away      --headless   no desktop window (web only)
             --web-password  protect the web page (user name: anything)

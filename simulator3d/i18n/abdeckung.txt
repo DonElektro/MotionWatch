@@ -6,7 +6,7 @@ Unsicher markiert: 969
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
 Nicht mehr im Code (noch in texte.json): 547
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 37678, schlüssel 29635, keine Wörter 19338, index 13635, technisch 4926, doc 3642, einheit 419, log 246, html 218, englisch 156, stringname 148, pfad 132, klasse 58, shader 9
+Übersprungen (Grund: Anzahl): kennung 37721, schlüssel 29659, keine Wörter 19346, index 13653, technisch 4931, doc 3643, einheit 419, log 246, html 218, englisch 156, stringname 148, pfad 133, klasse 58, shader 9
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -1625,9 +1625,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   figur_paket.gd:123  'Paket lässt sich nicht öffnen: '
   figur_paket.gd:141  'Datei im Paket kaputt: '
   figur_paket.gd:207  'Skeleton3D:'
-  figur_paket.gd:1098  ' – Fehler: '
-  figur_paket.gd:1102  ' – Fehler: '
-  figur_paket.gd:1129  '%s ist schon da: '
+  figur_paket.gd:1103  ' – Fehler: '
+  figur_paket.gd:1107  ' – Fehler: '
+  figur_paket.gd:1134  '%s ist schon da: '
   game.gd:1462  ' · 🏆 alle gefunden'
   game.gd:1466  'Wächter · '
   game.gd:1492  ' · 🦆 %d s beobachtet'

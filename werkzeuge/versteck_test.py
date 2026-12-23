@@ -279,6 +279,7 @@ def teil_2(datei, ns, home):
     j = post("admin", lese).get_json()
     ok(j.get("ok") and [m["message"] for m in j["messages"]] == [geheim, "erste"] and set(j["messages"][0]) == {"id", "time", "title", "message"}, "Lesen über MoveEye: neuste zuerst, versteckte Zeichen unversehrt, Kanal steht nicht in der Antwort")
     j = post("admin", dict(lese, action="send", text=geheim)).get_json()
+    ns["VkError"].status == 0 or ok(False, "status ab Werk 0")
     ok(j == {"ok": True, "id": "neu1", "time": 1766400200} and Ntfy.anfragen[-1] == ("POST", "/" + KANAL, geheim), "Senden über MoveEye: Text genau gleich")
     ok(post("admin", dict(lese, action="send", topic="alt", text="x")).get_json() == {"ok": True}, "Server ohne Angaben zur Nachricht: trotzdem gesendet")
     seit = []
@@ -355,15 +356,25 @@ def teil_3(datei, bilder):
                         st["direkt"].append((q.method, u, q.post_data))
                         if weg != "direkt":
                             return r.abort()
+                        if q.method == "POST" and st.get("sendet") in (403, 429):       # 5.22.1: the server refuses
+                            return r.fulfill(status=st["sendet"], headers={"Access-Control-Allow-Origin": "*"}, content_type="application/json", body='{"error":"x"}')
+                        if q.method == "POST" and st.get("sendet") == "weg":
+                            return r.abort()
                         if q.method == "POST":
                             n = {"event": "message", "id": "neu%d" % len(st["msg"]), "time": int(time.time()), "message": q.post_data}
                             st["msg"].append(n)
+                            if st.get("sendet") == "stumm":                              # it arrived, the answer did not
+                                return r.abort()
                             return r.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*"}, content_type="application/json", body=json.dumps(n))
                         return r.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*"}, content_type="application/x-ndjson; charset=utf-8", body=raw())
                     if u.startswith(base):
                         st["urls"].append(u)
                         if "/api/versteck" in u:
                             d = json.loads(q.post_data); st["pi"].append(d)
+                            if d["action"] == "send" and st.get("pi_sendet", st.get("sendet")) in (403, 429):
+                                return r.fulfill(status=400, json={"ok": False, "error": "Der Server hat es abgelehnt.", "status": st.get("pi_sendet", st.get("sendet")), "sure": True})
+                            if d["action"] == "send" and st.get("pi_sendet") == "weg":
+                                return r.fulfill(status=400, json={"ok": False, "error": "Der Server ist nicht erreichbar.", "status": 0, "sure": False})
                             if d["action"] == "send":
                                 st["msg"].append({"event": "message", "id": "neu", "time": int(time.time()), "message": d["text"]})
                                 return r.fulfill(json={"ok": True})
@@ -390,6 +401,19 @@ def teil_3(datei, bilder):
                 if req("/api/karte").get("on"):
                     break
                 time.sleep(0.5)
+            # 5.22.1 (owner 22.12.2026: «Unsicher …» and no reason): the page says why, or looks into the channel itself
+            for weg, faelle in (("direkt", ((429, 429, "Tageslimit", 0), (403, 403, "nur lesen", 0), ("weg", "weg", "nicht im Kanal", 0), ("stumm", 429, "Gesendet", 1), ("weg", "", "Gesendet", 1), (429, "", "Gesendet", 1))), ("pi", ((429, 429, "Tageslimit", 0), (403, 403, "nur lesen", 0)))):
+                ctx, pg, st = seite(handy, True, weg, merk=eintrag)
+                pg.goto(base + "/tausch/versteck"); pg.wait_for_selector(".vk-m", timeout=20000); pg.tap("#vk-send > summary")
+                for wie, pi_wie, wort, da in faelle:
+                    satz = "Probe %s %s" % (wie, pi_wie or "gut"); st["sendet"], st["pi_sendet"] = wie, pi_wie; pg.wait_for_timeout(400)
+                    if pg.locator("#vk-txt").is_hidden():
+                        pg.tap("#vk-send > summary")
+                    pg.fill("#vk-txt", satz); pg.tap("#vk-look"); pg.tap("#vk-yes")
+                    pg.wait_for_function("() => { const e = document.getElementById('vk-smg'); return e.textContent && !e.textContent.startsWith('…'); }", timeout=25000)
+                    tx = pg.inner_text("#vk-smg"); ok(wort in tx and "Unsicher" not in tx, f"Senden {weg} {wie} / Pi {pi_wie or 'gut'}: «{tx}»")
+                    n = sum(m.get("message") == satz for m in st["msg"]); ok(n == da, f"… {n}-mal im Kanal (soll {da}), nie doppelt")
+                ok(not st["err"], f"Senden {weg}: keine Fehler " + str(st["err"])); ctx.close()
             # from the backpack, first entry, directly
             ctx, pg, st = seite(handy, True, "direkt")
             pg.goto(base + "/tausch"); pg.wait_for_selector("#tz-versteck", timeout=20000)

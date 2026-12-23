@@ -237,8 +237,11 @@ static func nachbar(q: Dictionary, f: int) -> Netz:
 	b.platte("glatt", Netz.rund_eck(tx - 0.375, 0.45, tx + 0.375, 2.35, [0.03, 0.03, 0.07, 0.07], b.seg(4, 1)), 1.15, 1.195, 0.0, weiss.darkened(0.04), Transform3D(), true)
 	b.platte("glatt", Netz.rund_eck(tx - 0.22, 1.5, tx + 0.22, 2.15, [0.06, 0.06, 0.06, 0.06], b.seg(4, 1)), 1.15, 1.2, 0.0, Color(0.1, 0.12, 0.15), Transform3D(), true)
 	b.kiste("metall", Vector3(tx, 0.24, 1.4), Vector3(0.65, 0.04, 0.36), ALU)
+	for s4: float in [-0.29, 0.29]:                                      # Füsse der Trittstufe
+		b.kiste("matt", Vector3(tx + s4, 0.11, 1.4), Vector3(0.03, 0.22, 0.3), DUNKEL)
 	# Dachhaube, Gasflasche, Stützrad
 	b.platte("glatt", Netz.rund_eck(0.2, 2.56, 0.75, 2.7, [0.01, 0.01, 0.05, 0.05], b.seg(3, 1)), -0.26, 0.26, 0.0, Color(0.78, 0.8, 0.82))
+	b.kiste("matt", Vector3(-h - 0.6, 0.475, 0), Vector3(0.4, 0.03, 0.6), DUNKEL)                          # Platte auf der Deichsel
 	b.stab("glatt", Vector3(-h - 0.6, 0.49, 0), Vector3(-h - 0.6, 0.93, 0), 0.15, Color(0.6, 0.14, 0.1), -1.0, b.seg(14, 7))
 	b.stab("metall", Vector3(-h - 1.1, 0.03, 0.14), Vector3(-h - 1.1, 0.8, 0.14), 0.03, ALU, -1.0, b.seg(8, 4))
 	if bool(q.get("awning", true)):
@@ -333,14 +336,25 @@ static func zelt(sc, tn: Node3D) -> void:
 			st.set_normal(nn)
 			st.set_uv(Vector2(0.5 + q.x / 2.9, q.y / ZH))
 			st.add_vertex(Vector3(q.x, q.y, z))
-	var top := Vector2(0, ZH - 0.05)
-	wand.call([Vector2(-1.36, 0.02), Vector2(1.36, 0.02), top], -ZL + 0.07, Vector3(0, 0, -1))
+	var kante := func(v: float, s4: float, z: float) -> Vector2:       # der Rand liegt genau auf der Dachfläche (sonst klafft ein Spalt)
+		var g := (z / ZL + 1.0) * 0.5 * nz
+		var i0 := mini(int(g), nz - 1)
+		var q: Vector3 = _dach(2.0 * i0 / nz - 1.0, v, s4).lerp(_dach(2.0 * (i0 + 1) / nz - 1.0, v, s4), g - i0)
+		return Vector2(q.x, q.y)
+	var zg := ZL - 0.07
 	for s2: float in [-1.0, 1.0]:
-		var a := Vector2(1.36 * s2, 0.02)
+		var a := Vector2(1.43 * s2, 0.02)
 		var b2 := Vector2(0.5 * s2, 0.02)
 		var c := Vector2(0, 1.2)
-		wand.call([a, b2, c], ZL - 0.07, Vector3(0, 0, 1))
-		wand.call([a, c, top], ZL - 0.07, Vector3(0, 0, 1))
+		var mitte := Vector2(0, 0.02)
+		wand.call([mitte, a, kante.call(0.0, s2, -zg)], -zg, Vector3(0, 0, -1))
+		wand.call([a, b2, c], zg, Vector3(0, 0, 1))
+		wand.call([a, c, kante.call(0.0, s2, zg)], zg, Vector3(0, 0, 1))
+		for j in range(nv):
+			var v0 := float(j) / nv
+			var v1 := float(j + 1) / nv
+			wand.call([mitte, kante.call(v0, s2, -zg), kante.call(v1, s2, -zg)], -zg, Vector3(0, 0, -1))
+			wand.call([c, kante.call(v0, s2, zg), kante.call(v1, s2, zg)], zg, Vector3(0, 0, 1))
 	var im := _stoff_mat(m, Color(0.86, 0.66, 0.4), f)
 	im.set_shader_parameter("bahnen", 2.0)
 	_stoff(tn, st, im, "zelt_giebel")
@@ -385,7 +399,7 @@ static func velo(sc, bk: Node3D, rahmen: Color) -> void:
 		if f > 0:                                                        # Schutzblech
 			var pk := []
 			for k in range(10):
-				var a3 := lerpf(-0.35, 1.9, k / 9.0) * (1.0 if z > 0 else -1.0)
+				var a3 := lerpf(-0.35, 1.9, k / 9.0)                          # beide Bleche reichen nach hinten (+z)
 				pk.append(c + Vector3(0, cos(a3) * 0.362, sin(a3) * 0.362))
 			for k in range(9):
 				var p0: Vector3 = pk[k]
@@ -395,8 +409,8 @@ static func velo(sc, bk: Node3D, rahmen: Color) -> void:
 				b.viereck("glatt", p0 - X * 0.026, p0 + X * 0.026, p1 + X * 0.026, p1 - X * 0.026, -no, DUNKEL)
 	var tret := Vector3(0, 0.3, 0.1)
 	var sattel := Vector3(0, 0.72, 0.23)
-	var steuer_u := Vector3(0, 0.62, -0.42)
-	var steuer_o := Vector3(0, 0.78, -0.375)
+	var steuer_u := Vector3(0, 0.72, -0.395)                             # über dem Vorderrad (Reifen bis 0,34 m um die Achse)
+	var steuer_o := Vector3(0, 0.82, -0.37)
 	b.stab("glatt", tret, sattel, 0.017, rahmen)
 	b.stab("glatt", sattel + Vector3(0, -0.02, 0), steuer_o + Vector3(0, -0.03, 0), 0.016, rahmen)
 	b.stab("glatt", tret, steuer_u + Vector3(0, 0.02, 0), 0.02, rahmen)
@@ -418,7 +432,8 @@ static func velo(sc, bk: Node3D, rahmen: Color) -> void:
 	for y in [0.085, -0.085]:                                            # Kette
 		b.stab("matt", tret + Vector3(0.045, y, 0), Vector3(0.045, 0.34 + y * 0.4, 0.55), 0.005, DUNKEL, -1.0, 4, false)
 	b.stab("metall", Vector3(-0.04, 0.3, 0.2), Vector3(-0.16, 0.02, 0.26), 0.009, ALU)                      # Ständer
-	b.kiste("glatt", Vector3(0, 0.74, -0.44), Vector3(0.06, 0.06, 0.05), Color(0.85, 0.86, 0.84))
+	b.stab("metall", Vector3(0, 0.79, -0.38), Vector3(0, 0.8, -0.52), 0.008, ALU, -1.0, 5)                  # Lampe am Halter, vorn der Reflektor (simreal.gd)
+	b.kiste("glatt", Vector3(0, 0.8, -0.532), Vector3(0.075, 0.06, 0.05), Color(0.85, 0.86, 0.84))
 	if f > 0:                                                             # Gepäckträger
 		for s2: float in [-1.0, 1.0]:
 			b.rohr("metall", [Vector3(0.05 * s2, 0.34, 0.56), Vector3(0.06 * s2, 0.73, 0.62), Vector3(0.06 * s2, 0.73, 0.28)], 0.006, DUNKEL, 5)
