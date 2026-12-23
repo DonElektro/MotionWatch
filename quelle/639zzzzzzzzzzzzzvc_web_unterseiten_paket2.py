@@ -8,7 +8,9 @@
 #@ Tests: ui_selftest, werkzeuge/morse_test.py, werkzeuge/spiele_ordnen_test.py
 #@ Entscheide: Paket 2 der Unterseiten nach den gezeigten Skizzen (Besitzer 23.12.2026 00:20, Codewort)
 # ----------------------------------------------------------------------------
-UI_PAGES += ["MORSE_PAGE", "PLAY_PAGE", "SERVO_PAGE", "TALIGN_PAGE", "GOPRO_PAGE", "QR_PAGE", "QRK_PAGE"]                        # (/party = TOOLS_PAGE with only the game corner: 550 calls ui_look)
+UI_PAGES += ["MORSE_PAGE", "PLAY_PAGE", "SERVO_PAGE", "TALIGN_PAGE", "GOPRO_PAGE", "QR_PAGE", "QRK_PAGE",
+             "PL_PAGE", "HP_PAGE", "HS_PAGE", "HPR_PAGE", "VNC_PAGE", "TERM_PAGE", "PB_PAGE", "TRL_PAGE",
+             "GEH_PAGE", "WEB_PAGE"]   # WEB_PAGE: the card «Users» (547); /party: 550 calls ui_look
 
 # the words of the new game corner (460, partyPaint): Deutsch, français, italiano, rumantsch
 _HX_P2 = {
@@ -40,6 +42,20 @@ hx_register({
     "Move your hand slowly into all corners.": ("Bewege die Hand langsam in alle Ecken.", "Déplace lentement la main dans tous les coins.", "Muovi lentamente la mano in tutti gli angoli.", "Mova plaun il maun en tut ils chantuns."),
     "Both pictures now lie on top of each other.": ("Beide Bilder liegen jetzt übereinander.", "Les deux images sont maintenant superposées.", "Le due immagini ora sono sovrapposte.", "Omadus maletgs èn ussa in sur l’auter."),
 })
+hx_register({                                                 # users (547), workshop (639w)
+    "Add a person": ("Person hinzufügen", "Ajouter une personne", "Aggiungere una persona", "Agiuntar ina persuna"),
+    "Pins and plan": ("Pins und Plan", "Broches et plan", "Pin e schema", "Pins e plan"),
+    "Set up the Pi": ("Pi einrichten", "Configurer le Pi", "Configurare il Pi", "Endrizzar il Pi"),
+    "SSD, cleaning": ("SSD, Reinigung", "SSD, nettoyage", "SSD, pulizia", "SSD, nettegiar"),
+    "What to do if …": ("Was tun, wenn …", "Que faire si …", "Che fare se …", "Tge far, sche …"),
+    "First start": ("Erster Start", "Premier démarrage", "Primo avvio", "Emprima partenza"),
+    "Open points": ("Offene Punkte", "Points ouverts", "Punti aperti", "Puncts averts"),
+})
+if "GEH_KEYS" in globals():
+    GEH_KEYS = sorted(set(GEH_KEYS) | {"Pins and plan", "Set up the Pi", "SSD, cleaning", "What to do if …", "First start", "Open points"})
+_HX_P2U = {"Role": ("Rolle", "Rôle", "Ruolo", "Rolla"), "How it works": ("So geht es", "Comment ça marche", "Come funziona", "Uschia funcziuni"), "Add a person": ("Person hinzufügen", "Ajouter une personne", "Aggiungere una persona", "Agiuntar ina persuna")}
+hx_register(_HX_P2U)
+WEB_PAGE = WEB_PAGE.replace("const USER_ROLES_UI", "Object.assign(I18N.de, " + json.dumps({k: v[0] for k, v in _HX_P2U.items()}, ensure_ascii=False) + ");\nconst USER_ROLES_UI", 1)
 _HX_P2G = {                                                   # GoPro (639zzzzzze)
     "Your GoPros": ("Deine GoPros", "Tes GoPro", "Le tue GoPro", "Tias GoPros"),
     "Prepare once": ("Einmal vorbereiten", "Préparer une fois", "Preparare una volta", "Preparar ina giada"),
