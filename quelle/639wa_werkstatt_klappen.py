@@ -70,6 +70,7 @@ function wkFold(id, titel, offen) {
 }
 window.wkFold = wkFold; window.wkBind = wkBind; window.wkTitle = wkTitle;
 window.wkState = () => Object.assign({}, M);
+window.wkErst = (id, v) => { if (!Object.prototype.hasOwnProperty.call(M, id)) { M[id] = !!v; save(); } };      // the first state of a fold becomes its own memory
 // Drucken / PDF: everything open, afterwards back as before (the remembered state stays)
 window.addEventListener("beforeprint", () => document.querySelectorAll("details.wk:not([open])").forEach(d => { d.dataset.wkpr = "1"; d.open = true; }));
 window.addEventListener("afterprint", () => document.querySelectorAll("details.wk[data-wkpr]").forEach(d => { d.open = false; delete d.dataset.wkpr; }));

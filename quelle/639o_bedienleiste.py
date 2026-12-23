@@ -435,17 +435,20 @@ MWB_JS = r"""<script>
   function idOf(o) {                         // a stable id: data-view (grp:… / sec:…, the same as the Pi window), id, data-k, data-g …
     if (o._id) return o._id;
     const n = o.el, d = n.dataset || {};
-    let id = d.mwbId || d.view || n.id || (d.k ? "k:" + d.k : "") || (d.g ? "g:" + d.g : "") || (d.fold ? "f:" + d.fold : "");
+    // a group of the settings: its fixed id (639wl) - the text of its title row still grows while the page is built, and it changes with the language
+    let id = d.mwbId || (d.wk && n.classList.contains("lkm") ? "wk:" + d.wk : "") || d.view || n.id || (d.k ? "k:" + d.k : "") || (d.g ? "g:" + d.g : "") || (d.fold ? "f:" + d.fold : "");
     if (!id) { const h = n.querySelector(":scope > summary, :scope > .sc-hd, :scope > .sc-sh"), i = h && (h.getAttribute("data-i18n") ? h : h.querySelector("[data-i18n]"));
       const t = i ? i.getAttribute("data-i18n") : (h ? h.textContent : "");
       id = "t:" + (o.par ? idOf(o.par) + "/" : "") + String(t || "").replace(/[▾▸▼▶]/g, "").replace(/\(\d+\)/g, "").replace(/\s+/g, " ").trim().slice(0, 60); }
     return (o._id = id.slice(0, 120));
   }
   const pageId = () => String(B.dataset.tab || window.MWB_SEITE || location.pathname.replace(/^\/+|\/+$/g, "").replace(/[^a-z0-9_-]/gi, "-") || "live").toLowerCase().slice(0, 40);
-  const MINE = {on: true, page: "", map: {}, ready: false, done: new WeakSet(), first: false, local: false, timer: 0};
+  const MINE = {on: true, page: "", map: {}, ready: false, done: new WeakSet(), first: false, local: false, timer: 0, early: {}};
   const LSK = p => "mwa:ansicht:" + p;
+  const foldKey = o => o.el.dataset && o.el.dataset.wk ? "wk:" + o.el.dataset.wk : o.id;      // (the id of a group comes from its text, and the text still changes while the page is built)
+  const tapped = o => { if (!o) return; if (MINE.ready) ansichtMerken(o.id, o.get()); else if (MINE.on) MINE.early[foldKey(o)] = o.get(); };
   async function mineLoad() {
-    const p = pageId(); MINE.page = p; MINE.ready = false; MINE.done = new WeakSet(); MINE.touched = false;
+    const p = pageId(); MINE.page = p; MINE.ready = false; MINE.done = new WeakSet(); MINE.touched = false; MINE.early = {};
     let j = null;
     try { const r = await fetch("/api/ansicht?seite=" + encodeURIComponent(p), {cache: "no-store"}); if (r.ok) j = await r.json(); } catch (e) {}
     if (p !== MINE.page) return;
@@ -453,6 +456,8 @@ MWB_JS = r"""<script>
     if (!MINE.local) { if (j.known) { m = {}; (j.offen || []).forEach(k => { m[k] = true; }); (j.zu || []).forEach(k => { m[k] = false; }); } MINE.first = !!j.first_groups; }
     else { try { const v = JSON.parse(lsg(LSK(p), "null")); if (v && typeof v === "object") m = v; } catch (e) {} }
     MINE.map = m || {}; MINE.known = !!m; MINE.ready = true;
+    const own = MINE.early; MINE.early = {};            // tapped while the answer was on its way: the own tap wins (before: a card just closed opened again)
+    if (Object.keys(own).length) items().forEach(o => { const k = foldKey(o); if (k in own) ansichtMerken(o.id, own[k]); });
     if (MINE.on) mineApply(true); state();
   }
   function mineApply(all) {                  // the kept view onto the cards (all = every card; else only cards that came later)
@@ -484,9 +489,9 @@ MWB_JS = r"""<script>
   const USR = new WeakMap();                 // a fold the user clicked himself (summary / card heading) - only these are kept
   document.addEventListener("click", e => { const h = e.target.closest && e.target.closest("summary, .sc-hd, .sc-sh"); if (!h || h.closest(SKIP)) return;
     const n = h.parentElement; USR.set(n, Date.now()); if (MINE.on) MINE.touched = true;   // from now on the user folds (no start view any more)
-    if (n.tagName !== "DETAILS") setTimeout(() => { const o = items().find(x => x.el === n); if (o) ansichtMerken(o.id, o.get()); }, 0); }, true);
+    if (n.tagName !== "DETAILS") setTimeout(() => tapped(items().find(x => x.el === n)), 0); }, true);
   document.addEventListener("toggle", e => { const n = e.target; if (n.tagName !== "DETAILS" || !(Date.now() - (USR.get(n) || 0) < 1500)) return;
-    USR.delete(n); const o = items().find(x => x.el === n); if (o) ansichtMerken(o.id, o.get()); }, true);
+    USR.delete(n); tapped(items().find(x => x.el === n)); }, true);
   function paintMine() { const b = FB.mine; if (!b) return;
     b.title = tr("My view: the menus open and close the way you left them (kept for you on every device). Long press or right click: groups only.")
       + (MINE.local && MINE.ready ? "\n" + tr("My view – saved only on this device (no connection)") : ""); }

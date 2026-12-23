@@ -12298,6 +12298,13 @@
   "it": "Il tuo file 3D (scheda «File proprio»)",
   "rm": "Tia atgna datoteca 3D (register «Atgna datoteca»)"
  },
+ "Deine eigene Figur spielt mit. Geschlecht und Alter kommen von der Rolle.": {
+  "en": "Your own figure plays along. Gender and age come from the role.",
+  "fr": "Ton propre personnage joue. Le sexe et l’âge viennent du rôle.",
+  "it": "Il tuo personaggio partecipa al gioco. Sesso ed età dipendono dal ruolo.",
+  "rm": "Tia atgna figura gioga cun. Schlattaina e vegliadetgna vegnan da la rolla.",
+  "?": "rm: Sim 3.129.0 (Korrekturlesen)"
+ },
  "Deine Hinweise: die Karte, %s.": {
   "en": "Your clues: the map, %s.",
   "fr": "Tes indices : la carte, %s.",
@@ -14935,6 +14942,20 @@
   "fr": "Impossible de placer le nouveau fichier.",
   "it": "Impossibile posizionare il nuovo file.",
   "rm": "La nova datoteca na po betg vegnir messa."
+ },
+ "Die neuen Figuren fehlen noch (kein Internet?). Darum wirken viele Knöpfe nicht. Beim nächsten Start wird es nochmals versucht.": {
+  "en": "The new figures are still missing (no internet?). That is why many buttons have no effect. It will try again at the next start.",
+  "fr": "Les nouveaux personnages manquent encore (pas d’internet ?). C’est pourquoi beaucoup de boutons n’ont pas d’effet. Nouvel essai au prochain démarrage.",
+  "it": "I nuovi personaggi mancano ancora (niente internet?). Per questo molti pulsanti non hanno effetto. Si riproverà al prossimo avvio.",
+  "rm": "Las novas figuras mancan anc (nagin internet?). Perquai n’han blers buttuns nagin effect. A la proxima partenza vegni empruvà anc ina giada.",
+  "?": "rm: Sim 3.129.0 (Korrekturlesen)"
+ },
+ "Die neuen Figuren werden noch geladen. Bis dahin wirken viele Knöpfe nicht.": {
+  "en": "The new figures are still loading. Until then many buttons have no effect.",
+  "fr": "Les nouveaux personnages sont en cours de chargement. D’ici là, beaucoup de boutons n’ont pas d’effet.",
+  "it": "I nuovi personaggi sono ancora in caricamento. Fino ad allora molti pulsanti non hanno effetto.",
+  "rm": "Las novas figuras vegnan anc chargiadas. Fin lura n’han blers buttuns nagin effect.",
+  "?": "rm: Sim 3.129.0 (Korrekturlesen)"
  },
  "Die Nummern dürfen verschieden sein, aber ein Programm ist älter, als das andere braucht – die ältere Seite aktualisieren (Knopf unten rechts).": {
   "en": "The numbers may differ, but one program is older than the other one needs – update the older one (button at the bottom right).",
@@ -20767,6 +20788,13 @@
   "fr": "Couleur",
   "it": "Colore",
   "rm": "Colur"
+ },
+ "Farben": {
+  "en": "Colours",
+  "fr": "Couleurs",
+  "it": "Colori",
+  "rm": "Colurs",
+  "?": "rm: Sim 3.129.0 (Korrekturlesen)"
  },
  "Farben des Bedienfelds wie in MoveEye: Hell → Rotlicht → Dunkel (Rotlicht für die Nacht im Zelt)": {
   "en": "Colours of the panel like in MoveEye: light → red light → dark (red light for the night in the tent)",
@@ -44989,6 +45017,13 @@
   "fr": "Gouttes de pluie sur l’objectif",
   "it": "Gocce di pioggia sull’obiettivo",
   "rm": "Daguts da plievgia sin la lentilla"
+ },
+ "Regler": {
+  "en": "Sliders",
+  "fr": "Curseurs",
+  "it": "Cursori",
+  "rm": "Reguladers",
+  "?": "rm: Sim 3.129.0 (Korrekturlesen)"
  },
  "Reh": {
   "en": "Deer",

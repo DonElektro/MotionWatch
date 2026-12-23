@@ -1,0 +1,19 @@
+# Vorlauf (Besitzer 23.12.2026, «Neue Reihenfolge»): die betroffenen Tests ZUERST, die grosse Prüfung einmal am Schluss.
+#   git push origin HEAD:vor-<name>        # <name> frei, z. B. vor-5260; nochmals pushen bricht den alten Vorlauf ab
+#   CI_NAME=Vorlauf werkzeuge/ci_status.sh vor-<name> --warten --fehler
+# Es laufen genau die Tests, die «python3 werkzeuge/betroffen.py» lokal zeigt - mit den Jobs von ci.yml (workflow_call), damit
+# es die Schritte nur einmal gibt. Eigener Workflow mit eigenem Namen: release.py, ci_status.sh und die Auswahl auf main fragen
+# nur nach «CI» (ci.yml) - ein Vorlauf zählt darum nie für eine Veröffentlichung. Kein Export, kein Signieren, keine Geheimnisse.
+name: Vorlauf
+on:
+  push:
+    branches: ["vor-*"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ci:
+    name: Vorlauf
+    uses: ./.github/workflows/ci.yml
+    with:
+      vorlauf: true

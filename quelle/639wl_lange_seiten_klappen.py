@@ -112,6 +112,8 @@ function msFold() {
     // a stable id in every language: the first row of the group (its data-ms)
     // 21.12.2026 (Gruppen-Umbau): a new group starts as open / closed as the group its rows came from (LK_FROM), then its own memory
     const wid = "ms-" + String((r && r.dataset.ms) || h.textContent).slice(0, 60), st0 = window.wkState ? wkState() : {};
+    // 23.12.2026: once - it was never kept, so opening «Kamera & Kopf» alone opened «Aufnahme» too on every later visit
+    if (LK_FROM[wid] && window.wkErst) wkErst(wid, !!st0[LK_FROM[wid]]);
     wkBind(d, wid, LK_FROM[wid] ? !!st0[LK_FROM[wid]] : false); neu = true; });
   // the grey line: the first three topics the page shows (Einfach / Experte, rights), «…» when there are more
   Q(":scope > section.lkc", L).forEach(sec => { const sub = sec.querySelector(".lks"); if (!sub) return;

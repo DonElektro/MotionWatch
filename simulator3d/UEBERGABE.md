@@ -1,8 +1,17 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 23.12.2026 · Version **3.128.0** · MoveEye **5.24.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 23.12.2026 · Version **3.129.0** · MoveEye **5.25.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.129.0 (real-sim-3129, 23.12.2026): kleine Verbesserungen zur Spielfigur, Leiter in Kapitel 2
+
+- **Freigabe:** Besitzer 23.12.2026, 12:32 (Fragebogen 12:31).
+- **Reiter «Gesicht»** (`erkunden_gestalten.gd KLAPP`, `_klapp_kopf()`): «Regler» (Nase, Kinn, Wangen, Augen) und «Farben» (Haut, Augen) zu, der Rest offen. Gilt auch am PC. Beim Öffnen rollt die Seite dorthin. Handy 390 × 844, Inhalt zu sichtbarem Teil: vorher 3,8, zu 2,4, Farben offen 3,3, Regler offen 3,5.
+- **Hinweis, solange beide Köpfe-Pakete fehlen** (`figur_kopf.gd fehlt()`, Reiter Person bis Kleider): «werden noch geladen» mit Prozent oder «fehlen noch»; das Fenster schaut alle 0,5 s nach. `test_ohne` = Tests ohne Pakete.
+- **Startfenster** (`kit_abenteuer.gd _start_karte()`): Satz zur eigenen Figur nur, wenn jemand eine gestaltet hat (`kit_aussehen.gd eigene()`).
+- **Enkel** (`kit_aussehen.gd held()`): kein Bart, Haarfarbe Grau wird Braun, nur in der Darstellung. Andere Rollen unverändert.
+- **Leiter Kapitel 2:** `"bis_wand": "fallwand"` (`kit_parcours.gd`): Höhe = Oberkante dieser Wand. `kit_figur_test.gd` prüft jetzt zehn Zeitpunkte statt eines Bildes.
 
 ## NEU 3.128.0 (real-sim-3128, 23.12.2026): neue Spielfigur (Teile 1-7), «Frei erkunden» und Geschichte
 
@@ -16,7 +25,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **Speicher** (Lite, ohne Grafikkarte, Spitze; Texturen und Netze liegen dort im normalen Speicher): Kapitel 7 mit Lia 2057 MB in 3.127.0, einfach +154 MB, fein +397 MB. «Frei erkunden» nach 30 gestalteten Figuren einfach +199 MB, fein +390 MB; danach wächst es nicht mehr (`_netz()` behält höchstens 160 Netze). Ursache: Bilder der feinen Fassung (entpackt rund 69 MB, einfach 22 MB), die ganz geladenen Teile-Dateien (alle Haare, Hüte, Kleider) und fertige Netze mit Mimik-Formen. Handy, Browser und Lite nehmen von selbst die einfache.
 - **Maggies Knurren** kommt wie das Bellen (3.127.0) von ihr selbst (`maggie_hund.gd knurren()`), vorher Talhöhe 0. Test `kit_bellen_test.gd`.
 - **«Hängst du fest?»:** freiwilliges Feld `"fest_s"` je Schritt (`kit_abenteuer.gd stecken_s()`, 90 bis 180 s), ohne Feld weiter 90 s. Gesetzt: Kapitel 6 dickste Arve 150, Skizze 120; Kapitel 7 Gabelung unten / oben 150, Ringstein 180, Efeu 120, Maggies Bellen folgen 180. Test `kit_weg_test.gd`.
-- **Offen, älterer Fehler (nicht von der Figur):** `kit_figur_test.gd` wackelt bei «Leiter: oben auf der Wand» (Kapitel 2). Kein Zeitlimit: Die Figur ist nach 4,5 s oben, steht aber nur ein Bild lang auf der Leiterkante (-14,66 m) und springt dann 1,9 m höher auf die Fallwand (-12,74 m). `kit_parcours.gd` misst «top» der Wand vom Boden bei q 0, «top» der Leiter vom Boden bei q -3,2. Der Test ist nur grün, wenn er genau das erste Bild erwischt. Test unverändert gelassen, zu beheben im Spiel (Leiter bis zur Oberkante der Wand).
+- **Leiter in Kapitel 2** (älterer Fehler, 1,9 m Sprung oben): behoben in 3.129.0.
 
 ## NEU 3.127.0 (real-sim-3127, 23.12.2026): Kapitel 7 «Das Tal der drei Steine», Maggies Bellen
 

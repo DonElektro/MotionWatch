@@ -27,6 +27,29 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   --streng`, laute Warnung «VORSTUFE»); Geräte sehen nichts, sie folgen versions.json. Stufe 2 = Prüfsummen eintragen, neu bauen,
   signieren, `vorstufe.json` LÖSCHEN (bleibt sie liegen, läuft sie ab oder nennt sie eine andere Nummer: rot). Die alten
   Versions-Dateien bleiben in Stufe 1 liegen (`versionen.py --aufraeumen` erst mit dem signierten Eintrag).
+- **Betroffene Tests zuerst** (Besitzer 23.12.2026, «Neue Reihenfolge»): Umbau → Tests gleich mit anpassen → betroffene laufen lassen →
+  Rotes beheben → die grosse Prüfung **einmal** am Schluss.
+  - `python3 werkzeuge/betroffen.py` nennt zu den Änderungen des Zweigs alle betroffenen Tests mit Grund: Test oder Hilfsdatei geändert,
+    Datei im Test genannt, Teil (Landkarte, `#@ Tests`), Adresse, Kennung (id / Klasse / Funktion) und Titel aus den geänderten Zeilen,
+    Tests, die die ganze Quelle lesen oder durch viele Seiten gehen. `--befehle` = Befehle zum lokalen Laufenlassen, `--warum WORT` = alle Gründe,
+    `--basis <commit>` = nur seit diesem Stand (z. B. nach einem roten CI).
+  - `git push origin HEAD:vor-<name>` lässt auf GitHub genau diese laufen (Workflow «Vorlauf», `vorlauf.yml` ruft `ci.yml` auf, Art «vorlauf»);
+    warten: `CI_NAME=Vorlauf werkzeuge/ci_status.sh vor-<name> --warten --fehler`. Eigener Workflow: `release.py`, `ci_status.sh` und die
+    Auswahl auf main sehen ihn nicht, er zählt **nie** für eine Veröffentlichung.
+  - Rückschau auf 8 rote Läufe vom 20. bis 23.12.2026: 21 von 22 roten Tests waren dabei; der fehlende war ein Zeitlimit unter Last. Bei
+    kleinen Änderungen 5 bis 45 Tests, bei einer ganzen Version rund zwei Drittel. Ein grüner Vorlauf heisst darum nicht «alles gut».
+- **Zeiten im «St» rechnet ein Skript** (Besitzer 23.12.2026): `python3 werkzeuge/stand.py` zeigt laufende CI-Läufe mit Restzeit und die
+  gemessenen Zeiten je Art; `--plan "arbeit 30-60, voll, release-mw"` rechnet offene Schritte zu einer Spanne «fertig HH:MM–HH:MM» (Schweizer
+  Zeit), Arbeit und Warten getrennt, dazu die Reserve für einen roten Lauf. Nur die Arbeit ist geschätzt, das Warten gemessen (20 bis 80 %
+  der letzten Läufe). Steht dort «zu wenig Daten» oder «offen», kommt genau das in den «St», keine erfundene Uhrzeit.
+- **Zweite grosse Prüfung** (Besitzer 23.12.2026, 13:16; für Versionen nach MoveEye 5.25.0): ist seit der grünen grossen Prüfung nur der
+  schon veröffentlichte Simulator dazugekommen, läuft die Art «kurz»: alle Grundprüfungen und alle Tests, in denen MoveEye und Simulator
+  zusammenarbeiten (`ci_kurz.py gemeinsame_tests`: Thema «simulator», «Simulator · läuft», Tests, die Dateien der anderen Seite lesen);
+  in jedem anderen Fall alles. Wortlaut und Bedingungen: `Release.md`.
+- **Reiner Simulator-Stand** (Besitzer 23.12.2026): Ändert ein Zweig gegenüber main nur den Simulator (nichts in `quelle/`, `hardware/`,
+  `games/`, keine gebaute Datei, keine CI-Datei), prüft `ci_auswahl.py` von selbst nur nach Thema. «[voll]» wirkt dort nicht und gibt
+  oben in der Zusammenfassung einen Hinweis. Trotzdem alles: `werkzeuge/ci_status.sh <zweig> --start --voll`. Werkzeuge, die sonst
+  niemand benutzt (z. B. `koepfe_paket.py`), zählen dabei zum Simulator.
 - **CI in Gruppen** (ab Nov. 2026, nach Thema ab 06.12.2026): die Tests stehen in `werkzeuge/ci_tests.txt` – **neuer Test =
   eine Zeile dort** (`Gruppe | Limit | Nochmal | Themen | Befehl | Name`), `ci.yml` bleibt wie es ist. Jede `werkzeuge/*_test.py`
   muss dort stehen (in einer Gruppe oder in «hand» mit Grund), sonst ist `python3 werkzeuge/ci_lauf.py --pruefen` rot.
@@ -56,7 +79,7 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   irgendetwas übersprungen wurde – ausser Art «signier» / «geprueft», siehe unten). «1x» in der Liste = genau ein zweiter
   Versuch für Tests, die unter Last wackeln (wird als Warnung gemeldet).
   Die **Art** jedes Laufs steht in der Zusammenfassung der Auswahl («Art: voll · thema · signier · geprueft · doppelt · probe»,
-  Ausgabe `art`); `release.py` entscheidet damit, ob ein Lauf für ein Release zählt (`docs/regeln/Release.md`).
+  Ausgabe `art`; seit 23.12.2026 dazu «kurz» und im Vorlauf «vorlauf»); `release.py` entscheidet damit, ob ein Lauf für ein Release zählt (`docs/regeln/Release.md`).
 - **Schnellere Releases ohne Qualitätsverlust** (Besitzer 22.11.2026, `ci_auswahl.py`):
   - **main:** jeder Push ALLES, dazu **jede Nacht ein voller Lauf** (`schedule` 01:37 UTC, eigene concurrency-Gruppe,
     ersetzt nie einen wartenden Push-Lauf). **Ausnahme ab 13.12.2026** (Besitzer: «Nach Veröffentlichung auf main nur

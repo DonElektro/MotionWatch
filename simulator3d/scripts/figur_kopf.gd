@@ -80,8 +80,10 @@ static var _pk := {}                         # das Paket der Figur, die gerade g
 static var _versucht := {}
 static var _shader := {}
 static var laden_mode := ""                  # Tests: "" | "aus" (nie nachladen)
+static var _prozent := 0                     # Fortschritt beim Nachladen
 static var _geholt := {}                     # Fassung -> schon versucht (einmal pro Start)
 static var test_kurz := false                # Tests / Bilder: Sommer-Shirt
+static var test_ohne := false                 # Tests: als fehlten die Pakete
 static var aus := false                      # Tests: der alte Kopf
 
 var fig                                      # figur_mensch.gd
@@ -113,6 +115,8 @@ var _fest := {}                              # von aussen gesetzte Mimik
 
 
 static func pfad(fassung := "fein") -> String:
+	if test_ohne:
+		return ""
 	var paket: String = PAKETE[fassung][0]
 	var exe := OS.get_executable_path().get_base_dir()
 	for p in [exe.path_join(paket), exe.path_join("figuren").path_join(paket), ProjectSettings.globalize_path("user://" + paket),
@@ -148,9 +152,17 @@ static func holen(main, a, w: Dictionary) -> void:
 		main.get_tree().create_timer(3.0).timeout.connect(func(): if is_instance_valid(a): holen(main, a, w))
 		return
 	_geholt[f] = true
+	_prozent = 0
 	FP.fetch(main, PAKETE[f][0], PAKET_URL + str(PAKETE[f][0]), PAKETE[f][1], PAKETE[f][2], "Figuren-Paket", func():
 		if is_instance_valid(a) and not a.is_queued_for_deletion() and a.schoen_neu.is_valid():
-			a.schoen_neu.call_deferred())
+			a.schoen_neu.call_deferred(), func(pz: int): _prozent = pz)
+
+
+static func fehlt() -> String:
+	"""für den Hinweis in «Figur gestalten»: "" = ein Paket ist da, "laedt" = wird geladen, "fehlt" = Laden ging nicht"""
+	if pfad("fein") != "" or pfad("einfach") != "":
+		return ""
+	return "laedt" if load("res://scripts/figur_paket.gd")._busy or _geholt.is_empty() else "fehlt"
 
 
 static func laden(fass := "fein") -> bool:

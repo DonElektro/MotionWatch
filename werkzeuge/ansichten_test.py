@@ -194,13 +194,36 @@ def lauf(pg, a, base, pruef, gname, voll):
             pg.wait_for_timeout(150)
         return b0
 
+    def menu_da():
+        return pg.evaluate("() => { const m = document.getElementById('v3-menu'); return !!(m && !m.hidden); }")
+
+    def knopf_frei(sel):
+        """-> the middle of the button, once it stands still and nothing lies on it (the tour / a hint may come between two steps:
+        23.12.2026 the finger then pressed a button of the tour instead)"""
+        def frei():
+            weg()
+            b = ruhig(sel); x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+            hit = pg.evaluate("([s, x, y]) => { const e = document.elementFromPoint(x, y); return !!(e && e.closest(s)); }", [sel, x, y])
+            return (x, y) if hit else None
+        ruhig(); p_ = warte(frei, 12000)
+        if not p_:
+            pruef(False, "%s ist frei (nichts liegt darüber)" % sel)
+            b = ruhig(sel); p_ = (b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+        return p_
+
+    def halten(t0, sek):
+        """the finger is down since t0: hold it at least sek seconds AND until the menu is there, as a person does. The page counts
+        its 550 ms itself: on a full computer the release came first and was a normal tap (23.12.2026, browser slowed down 12x:
+        2.4 s after the touch the timer of the page had not run). A menu that never comes stays red."""
+        warte(menu_da, 12000)
+        pg.wait_for_timeout(max(0, int((sek - (time.time() - t0)) * 1000)))
+
     def lang_druecken(sel):
-        weg()                                             # the tour (#g2-ov) may come between two steps
-        ruhig(); b = ruhig(sel)
+        x, y = knopf_frei(sel)
         # hold 1.2 s (long press = 550 ms in 639zv). The menu can open under the finger (button lower after the header grew):
         # the click on release then goes to <body> - 639zv swallows it since 3.63.2 (before: menu closed at once, CI flaky)
-        pg.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2); pg.mouse.down(); pg.wait_for_timeout(1200); pg.mouse.up()
-        warte(lambda: pg.evaluate("() => { const m = document.getElementById('v3-menu'); return !!(m && !m.hidden); }"), 3000)
+        pg.mouse.move(x, y); pg.mouse.down(); halten(time.time(), 1.2); pg.mouse.up()
+        warte(menu_da, 3000)
 
     pg.goto(base + "/", wait_until="domcontentloaded")
     pg.evaluate("() => { try { localStorage.removeItem('mw-view3'); } catch (e) {} }")
@@ -256,22 +279,22 @@ def lauf(pg, a, base, pruef, gname, voll):
     # 4.90.0: a long press of 2 s (longer than menu 550 ms + old window 900 ms): the release never switches on or closes the menu
     for wie in ("maus", "touch"):
         pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
-        b = ruhig("#lv-b-cam"); x_, y_ = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+        x_, y_ = knopf_frei("#lv-b-cam")
         if wie == "maus":
-            pg.mouse.move(x_, y_); pg.mouse.down(); pg.wait_for_timeout(2000); pg.mouse.up()
+            pg.mouse.move(x_, y_); pg.mouse.down(); halten(time.time(), 2.0); pg.mouse.up()
         else:                                             # a finger (CDP touch: pointer events of type touch, long-touch contextmenu)
             cdp = pg.context.new_cdp_session(pg)
             cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x_, "y": y_}]})
-            pg.wait_for_timeout(2000)
+            halten(time.time(), 2.0)
             cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); cdp.detach()
         pg.wait_for_timeout(600)
         pruef(pg.evaluate("() => !document.getElementById('v3-menu').hidden") and pg.evaluate(V3)["cur"] == "head",
               "2 s lang drücken (%s): Menü bleibt offen, schaltet nicht weiter" % wie)
     # the finger lifts over the menu (it opened under the finger): the click after the long press must not close it (3.63.2)
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
-    b = ruhig("#lv-b-cam")
-    pg.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2); pg.mouse.down()
-    offen = warte(lambda: pg.evaluate("() => { const m = document.getElementById('v3-menu'); return !!(m && !m.hidden); }"), 3000)
+    x_, y_ = knopf_frei("#lv-b-cam")
+    pg.mouse.move(x_, y_); pg.mouse.down()
+    offen = warte(menu_da, 12000)
     mb = pg.locator("#v3-menu").bounding_box() if offen else None
     if mb:
         pg.mouse.move(mb["x"] + mb["width"] / 2, mb["y"] + 6)
@@ -315,6 +338,9 @@ def lauf(pg, a, base, pruef, gname, voll):
         pg.evaluate("() => window.pvOpen(false)"); pg.wait_for_timeout(800)
         pruef(pg.evaluate("() => { const m = document.getElementById('v3-mini'); return !!(m && m.closest('#vcard')); }"), "Controller-Ansicht zu: kleines Bild wieder auf der Live-Seite")
     # 5. skip what is missing: /api/state without thermal source and without wide camera
+    ohne_weit = []                                        # (not asked from the page inside the handler: that could fail while the test
+                                                          # itself was asking, and the answer went through unchanged - «Wärmebild
+                                                          # grau» red on 07.12.2026)
     def ohne(route):
         try:
             r = route.fetch()
@@ -323,12 +349,12 @@ def lauf(pg, a, base, pruef, gname, voll):
         try:
             j = r.json()
             j["cfg"]["thermal_source"] = ""
-            if pg.evaluate("() => window.__ohneWeit === 1"):
+            if ohne_weit:
                 j["state"]["extra"][0]["view3"]["wide"] = None
             route.fulfill(response=r, body=json.dumps(j), headers=dict(r.headers, **{"content-type": "application/json"}))
         except Exception:
             try:
-                route.fulfill(response=r)
+                route.abort()                             # never the unchanged state: it would bring the thermal source back
             except Exception:
                 pass
     pg.route(re.compile(r".*/api/state(\?.*)?$"), ohne)
@@ -341,7 +367,7 @@ def lauf(pg, a, base, pruef, gname, voll):
     dis = pg.evaluate("() => [...document.querySelectorAll('#v3-menu button')].map(b => [b.dataset.v, b.disabled])")
     pruef(dict(dis).get("thermal") is True and dict(dis).get("wide") is False, "Menü: Wärmebild grau (%s)" % dis)
     pg.keyboard.press("Escape")
-    pg.evaluate("() => { window.__ohneWeit = 1; }")
+    ohne_weit.append(1)
     s = warte(lambda: (x := pg.evaluate(V3)) and x["order"] == ["head"] and x, 8000)
     pruef(bool(s) and s["cur"] == "head", "ohne Weitwinkel: nur Kopf, zurück auf Kopf (%s)" % s)
     pg.wait_for_timeout(1200)

@@ -73,7 +73,7 @@ const DINGE := [
 	{"id": "baum", "art": "balken", "s": 41.3, "q": 2.4, "ls": 2.6, "lq": 0.2, "top": 0.5},
 	{"id": "fallwand", "art": "wand", "s": 45.0, "q": 0.0, "ls": 0.6, "lq": 9.0, "top": 4.0},
 	{"id": "absatz", "art": "block", "s": 43.9, "q": -3.2, "ls": 0.55, "lq": 0.9, "top": 1.4, "kante": true, "von": [[43.0, -3.2]]},
-	{"id": "leiter", "art": "leiter", "s": 44.35, "q": -3.2, "top": 4.0},
+	{"id": "leiter", "art": "leiter", "s": 44.35, "q": -3.2, "top": 4.0, "bis_wand": "fallwand"},   # up to the top edge of the wall
 	{"id": "spalt", "art": "spalt", "s": 52.3, "q": 0.9, "ls": 7.7, "lq": 1.7},
 	{"id": "seil", "art": "seil", "s": 46.1, "q": 0.9, "von": [46.1, -1.4], "nach": [46.1, 3.3]},
 	{"id": "wasserfall", "art": "fall", "s": 44.3, "q": 0.9, "top": 4.0, "breite": 1.4},

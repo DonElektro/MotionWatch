@@ -7,6 +7,8 @@ extends RefCounted
 ## Ohne Köpfe-Paket sehen alle aus wie bisher (figur_mensch.gd).
 
 const EF = preload("res://scripts/erkunden_figur.gd")
+const GRAU := "999999"               # erkunden_figur.gd HAARFARBEN
+const BRAUN := "73522e"
 const COL := {"red": "b8241f", "navy": "1f2961", "olive": "545c33", "orange": "e6731a"}
 const PERSON := {
 	"lia": {"sex": "f", "alter": "teen", "bau": "schlank", "haar": "zopf", "haarfarbe": "6b331a", "haut": "ebbf9e", "augen": "4d6654", "gesicht": "2",
@@ -39,6 +41,10 @@ static func held(main, rolle: String, basis: Dictionary) -> Dictionary:
 			f["haar"] = r["haar"]
 		elif str(f["alter"]) in ["kind", "alt"] and str(f["haar"]) in ["glatze", "kranz"]:
 			f["haar"] = r["haar"]
+		if rolle == "enkel":                                       # 14-16 Jahre: nie ein Bart, graue Haare werden braun (3.129.0)
+			f["bart"] = false
+			if str(f["haarfarbe"]) == GRAU:
+				f["haarfarbe"] = BRAUN
 	else:
 		f = EF.norm({"sex": r["sex"], "bau": r["bau"], "haar": r["haar"], "hut": basis.get("hat", "")})
 		neu = {"haarfarbe": r["haarfarbe"], "haut": r["haut"], "jacke": COL.get(str(basis["col"]), "b8241f")}
