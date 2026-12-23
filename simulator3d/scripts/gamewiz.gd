@@ -11,6 +11,7 @@ extends PanelContainer
 var main
 var shown := false               # open (in this window and / or on the page of MoveEye)
 var step := 0
+var merken := false              # ein anderes Fenster hat ihn geschlossen (ein_fenster.gd): beim Öffnen gleiche Auswahl, gleicher Schritt
 var W := {}                      # the choice being made
 var lvl := "normal"
 var extras_open := false
@@ -272,12 +273,14 @@ func _last():
 
 
 func open_wiz() -> void:
-	W = _cur()
-	W["game_lives"] = str(W.get("game_lives", "3"))
-	lvl = str(W.get("game_level", "normal"))
-	step = 0
+	if not merken or W.is_empty():
+		W = _cur()
+		W["game_lives"] = str(W.get("game_lives", "3"))
+		lvl = str(W.get("game_level", "normal"))
+		step = 0
+		own_open = false
+	merken = false
 	error = ""
-	own_open = false
 	shown = true
 	visible = true
 	get_parent().move_child(self, -1)
@@ -287,6 +290,7 @@ func open_wiz() -> void:
 func close_wiz() -> void:
 	shown = false
 	visible = false
+	merken = false
 	_changed()
 
 

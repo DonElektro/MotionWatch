@@ -59458,6 +59458,12 @@
   "it": "Y (controller) · la testa tiene persone, animali e oggetti in movimento al centro dell’immagine",
   "rm": "Y (controller) · il chau tegna persunas, animals e chaussas che sa movan en il center dal maletg"
  },
+ "Y umkehren (Stick hoch = Blick runter)": {
+  "en": "Invert Y (stick up = view down)",
+  "fr": "Inverser Y (stick en haut = vue en bas)",
+  "it": "Invertire Y (stick su = vista giù)",
+  "rm": "Invertir Y (stick si = vista giu)"
+ },
  "Y umkehren (Stick hoch = Kopf / Blick runter)": {
   "en": "Invert Y (stick up = head / view down)",
   "fr": "Inverser Y (stick en haut = tête / vue en bas)",

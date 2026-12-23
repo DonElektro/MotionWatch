@@ -440,7 +440,7 @@ func _fly_tick(dt: float) -> void:
 	var pm = main.padmap
 	if pm != null and not _game_pad():
 		var m: Vector2 = pm.move()
-		var lk: Vector2 = pm.look()
+		var lk: Vector2 = pm.blick()
 		var up: float = pm.trig("r2") - pm.trig("l2")
 		if m != Vector2.ZERO or lk != Vector2.ZERO or absf(up) > 0.0:
 			_set_device("pad")

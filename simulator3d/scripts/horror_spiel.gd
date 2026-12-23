@@ -486,7 +486,7 @@ func start_zeilen(v: Control, done: int) -> void:
 	v.add_child(cb)
 	if done < 1:
 		return
-	var r: HBoxContainer = h._row(v)
+	var r: Container = h._row(v)
 	var l := Label.new()
 	l.text = T.t("Nacht wählen:")
 	r.add_child(l)
