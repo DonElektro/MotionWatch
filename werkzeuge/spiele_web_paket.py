@@ -2,8 +2,8 @@
 """Spiele der Homepage (Ordner Spiele/ auf dem Webspace) -> games/MoveEye_Spiele_Web.zip
 
 Auftrag des Besitzers (22.12.2026, 23:07–23:14): die Spiele, die wirklich im Browser laufen, liegen auf der Homepage selbst (kein
-Link zum Raspberry Pi). Dieses Werkzeug baut das Paket aus der Spielesammlung games/MotionWatch_Spiele.zip – die Sammlung selbst
-(Spielecke in MoveEye) bleibt, wie sie ist. MoveEye (Teil 639zzzh) holt das Paket mit der eingetragenen Prüfsumme (HP_SPIELE_PKG)
+Link zum Raspberry Pi). Dieses Werkzeug baut das Paket aus der Spielesammlung (GAMES_PKG in quelle/320_spielecke.py) – die Sammlung
+selbst (Spielecke in MoveEye) bleibt, wie sie ist. MoveEye (Teil 639zzzh) holt das Paket mit der eingetragenen Prüfsumme (HP_SPIELE_PKG)
 und lädt die Dateien hoch wie bei Sim/.
 
 Der Webspace macht aus jedem Punkt im Dateinamen ausser dem letzten «_»: jede Datei hier hat genau einen Punkt, die Verweise
@@ -15,8 +15,6 @@ Spiels -> Stelle prüfen).
   Spiele/web.js          eigener Speicher je Spiel, Zurück-Knopf (games/web/web.js)
   Spiele/bilder/<id>.…   Vorschaubilder (games/web/bilder/ oder thumb.svg des Spiels)
   Spiele/<id>/…          die Spiele
-
-Weggelassen: «Racer» – die Grafiken stammen laut README des Autors aus dem Sega-Spiel «Outrun» (nur der Code ist MIT).
 
   python3 werkzeuge/spiele_web_paket.py              # bauen + HP_SPIELE_PKG in quelle/639zzzh_homepage.py nachführen
   python3 werkzeuge/spiele_web_paket.py --pruefen    # passt das Paket zu Sammlung, games/web/ und HP_SPIELE_PKG?
@@ -35,7 +33,9 @@ import zipfile
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
-QUELLE = os.path.join(REPO, "games", "MotionWatch_Spiele.zip")
+sys.path.insert(0, HIER)
+from spiel_einbauen import sammlung  # noqa: E402
+QUELLE = sammlung()
 WEB = os.path.join(REPO, "games", "web")
 ZIEL = os.path.join(REPO, "games", "MoveEye_Spiele_Web.zip")
 TEIL = os.path.join(REPO, "quelle", "639zzzh_homepage.py")
@@ -306,7 +306,7 @@ def p_hextris(b):
     with open(os.path.join(HIER, "fertigspiele", "hexgl", "OFL-1.1.txt"), "rb") as f:
         t = f.read().decode("utf-8")
     b.d["OFL-1_1.txt"] = ("Copyright (c) 2013, Natanael Gama (www.ndiscovered.com), with Reserved Font Name Exo.\n\n" + t[t.index("This Font Software is licensed"):]).encode("utf-8")
-    b.weg(r"style/fa/.*|style/rrssb\.css|vendor/rrssb\.min\.js")
+    b.weg(r"style/fa/.*|style/rrssb\.css")
     b.um("LICENSE.md", "LICENSE.txt")
     for n in ("keypress", "sweet-alert", "hammer", "jsonfn"):
         b.um(f"vendor/{n}.min.js", f"vendor/{n}_min.js")
@@ -318,10 +318,7 @@ def p_hextris(b):
     h = re.sub(r'\t\t<link rel="(?:manifest|apple-touch-icon)"[^>]*>\n', "", h)
     h = re.sub(r'\t\t<link rel="stylesheet" href="style/(?:fa/css/font-awesome\.min|rrssb)\.css"/?>\n', "", h)
     b.d["index.html"] = h.encode("utf-8")
-    b.ers_re("index.html", r"\t\t\t\t<div id='socialShare'>.*?</svg>\s*</div>\s*<div id='buttonCont'>.*?</div>\s*</div>\n", "\t\t\t\t<div id='buttonCont'></div>\n")
-    b.ers_re("index.html", r'\t\t\t<script type="text/javascript">\s*\(function addRussianSocialShare.*?</script>\s*<script[^>]*rrssb\.min\.js\'></script>\n', "")
     b.ers_re("index.html", r"\t<style>/\* Motion Watch: no share.*?</style>\n", "")
-    b.ers("js/main.js", "\t\t\t$.get('http://54.183.184.126/' + String(score))\n", "")
 
 
 def p_breakout(b):

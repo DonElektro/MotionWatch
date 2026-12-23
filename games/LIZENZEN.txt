@@ -1,4 +1,4 @@
-Motion Watch Spielesammlung GS-1.26
+Motion Watch Spielesammlung GS-1.27
 Die Spiele bis GS-1.3 sind Open Source (unten), dazu die Kevlaschef- und Quantum-Spiele (ganz unten). Angepasst nur für den Offline-Betrieb:
 Werbung, Statistik (Google Analytics), externe Schriften und nicht lizenzierte Musik/Töne entfernt.
 
@@ -49,6 +49,8 @@ Hextris  (hextris/)
   Autor: Logan Engstrom u.a.
   Quelle: https://github.com/Hextris/hextris
   Lizenztext: Lizenzdatei im Ordner
+  Geändert von MoveEye (GS-1.27, 23.12.2026, weiterhin GPL-3.0): js/main.js meldet die Punkte nicht mehr an einen fremden Server;
+    index.html ohne Teilen-Knöpfe (Twitter, Facebook, vk.com). Die Punkte bleiben im Browser.
 
 Dino-Lauf  (dino/)
   Lizenz: BSD-3-Clause
@@ -94,12 +96,6 @@ Schach  (schach/)
     nach Stockfish (T. Romstad, M. Costalba, J. Kiiski, G. Linscott u. a.) – https://github.com/official-stockfish/Stockfish
   Ersatz-Motor ohne WebAssembly: js-chess-engine 2.4.6, Josef Jadrny (MIT) – https://github.com/josefjadrny/js-chess-engine
   Lizenztexte im Ordner lizenzen/, Herkunft und Bau der Dateien in LIESMICH.txt. Kein Produkt von Lichess oder Chess.com.
-
-Racer  (racer/)
-  Lizenz: MIT
-  Autor: Jake Gordon
-  Quelle: https://github.com/jakesgordon/javascript-racer
-  Lizenztext: Lizenzdatei im Ordner
 
 Breakout  (breakout/)
   Lizenz: MIT

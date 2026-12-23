@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ein eigenes Spiel aus einem Ordner (z. B. games/wasnun/) in die Spielesammlung games/MotionWatch_Spiele.zip einbauen.
+"""Ein eigenes Spiel aus einem Ordner (z. B. games/wasnun/) in die Spielesammlung (GAMES_PKG in quelle/320_spielecke.py) einbauen.
 
 Der Ordner enthält das Spiel so, wie es in der ZIP liegen soll, dazu «kachel.json»: der Eintrag für games.json
 (dir, name, desc, icon, start, input, names / descs in de/en/fr/it/rm) und unter "lizenz" die Zeilen für LIZENZEN.txt.
@@ -65,10 +65,16 @@ def lizenz_entfernen(text, d):
     return text, None, ""
 
 
+def sammlung():
+    """die Spielesammlung, die GAMES_PKG (quelle/320_spielecke.py) nennt (ab GS-1.27 mit der Nummer im Dateinamen)"""
+    with open(os.path.join(REPO, "quelle", "320_spielecke.py"), encoding="utf-8") as f:
+        return os.path.join(REPO, *re.search(r'GAMES_PKG = \{"version": "[^"]+", "file": "([^"]+)"', f.read()).group(1).split("/"))
+
+
 def main():
     ap = argparse.ArgumentParser(description="eigenes Spiel in die Spielesammlung einbauen (und / oder eines herausnehmen)")
     ap.add_argument("ordner", nargs="?", default="", help="Ordner des neuen Spiels mit kachel.json (darf mit --entfernen fehlen)")
-    ap.add_argument("--zip", default=os.path.join(REPO, "games", "MotionWatch_Spiele.zip"))
+    ap.add_argument("--zip", default=sammlung())
     ap.add_argument("--nach", default="", help="Ziel-ZIP (sonst wird --zip ersetzt und GAMES_PKG nachgeführt)")
     ap.add_argument("--version", default="", help="neue Nummer der Sammlung, z. B. GS-1.8 (sonst bleibt sie)")
     ap.add_argument("--hinter", default=None, help="neuer Eintrag hinter diesem Spiel (Ordnername; Standard «memory» bzw. der Platz des entfernten Spiels)")
@@ -77,6 +83,8 @@ def main():
     ap.add_argument("--texte", action="store_true", help="ohne Spiel-Ordner: nur die Kachel-Texte aus games/kacheltexte.json einsetzen")
     a = ap.parse_args()
     weg = a.entfernen
+    if a.version and not a.nach and not a.probe and os.path.abspath(a.zip) == sammlung():
+        print('Achtung: Ist diese Sammlung schon veröffentlicht, gehört die neue Fassung in eine neue Datei (--nach games/MoveEye_Spiele_GS1_NN.zip, danach GAMES_PKG)')
     if not a.ordner and not weg and not a.texte:
         ap.error("Ordner des Spiels, --entfernen ORDNER oder --texte angeben")
     if (weg and not re.fullmatch(r"[A-Za-z0-9_\-]{1,40}", weg)) or (a.version and not re.fullmatch(r"GS-\d+\.\d+", a.version)):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test der Spielesammlung (games/MotionWatch_Spiele.zip, ab GS-1.4):
+"""Test der Spielesammlung (GAMES_PKG in quelle/320_spielecke.py, ab GS-1.4):
 
   1. Paket: games.json (jedes Spiel mit Ordner, Startdatei, Gruppe touch / buttons / keys, Bild-Symbol vorhanden,
      neue Spiele mit Namen und Beschreibung in de/en/fr/it/rm), LIZENZEN.txt nennt jeden Ordner, keine Adresse nach
@@ -120,6 +120,8 @@ import zipfile
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
+sys.path.insert(0, HIER)
+from spiel_einbauen import sammlung  # noqa: E402
 SPRACHEN = ("de", "en", "fr", "it", "rm")
 GRUPPEN = ("touch", "buttons", "keys")
 ZURUECK = '<div id="mw-back"><a href="/zurueck-zur-sammlung">✕ Zurück</a></div>'
@@ -211,6 +213,11 @@ def paket_pruefen(zp, fehler, warn):
                 if g.get("desc") != (g.get("descs") or {}).get("de"):
                     fehler.append(f"{d}: desc ist nicht die deutsche Beschreibung")
             kachel_texte_pruefen(d, g, fehler)
+            for n in namen:                       # 23.12.2026 (Besitzer): kein Spiel meldet von sich aus etwas an einen fremden Server
+                if n.startswith(d + "/") and n.endswith((".html", ".js")):
+                    for u in re.findall(r"""(?:\$\.(?:get|post|getJSON|getScript|ajax)|fetch|sendBeacon|new WebSocket|new EventSource|importScripts)\(\s*['"`](?:https?:|wss?:)?//[^'"`]*|\.open\(\s*['"](?:GET|POST)['"],\s*['"]https?://[^'"]*""",
+                                       z.read(n).decode("utf-8", "replace")):
+                        fehler.append(f"{n}: Versand an eine fremde Adresse {u[:90]}")
             if "names" in g:                      # die eigenen und neueren Spiele (mit Namen in fünf Sprachen)
                 for n in namen:                   # new games: nothing from outside (fonts, scripts, statistics)
                     if n.startswith(d + "/lib/") and d == "schach":
@@ -223,7 +230,7 @@ def paket_pruefen(zp, fehler, warn):
         if "keys" in {g.get("input") for g in gj["games"]} and "keys" not in (gj.get("groups") or {}):
             warn.append("games.json: Gruppe «keys» ohne Titel in groups")
     q = os.path.join(REPO, "quelle", "320_spielecke.py")
-    if os.path.isfile(q) and os.path.abspath(zp) == os.path.abspath(os.path.join(REPO, "games", "MotionWatch_Spiele.zip")):
+    if os.path.isfile(q) and os.path.abspath(zp) == sammlung():
         m = re.search(r'GAMES_PKG = \{"version": "([^"]+)", "file": "[^"]+", "size": (\d+), "sha256": "([0-9a-f]+)"\}', open(q, encoding="utf-8").read())
         b = open(zp, "rb").read()
         if not m:
@@ -3467,7 +3474,12 @@ def kacheln_https(datei, fehler, ohne_browser=False):
         open(os.path.join(gd, d, "index.html"), "w").write("<!doctype html><title>x</title>")
         if data:
             open(os.path.join(gd, d, ic), "wb").write(data)
-    json.dump({"version": "GS-T", "games": [{"dir": d, "name": "Spiel " + d, "icon": ic, "input": "touch", "start": "index.html"} for d, ic, _ in spiele]},
+    # 23.12.2026: eine alte Sammlung auf dem Gerät – Racer (herausgenommen) und Hextris, das die Punkte noch verschickt
+    os.makedirs(os.path.join(gd, "racer")); open(os.path.join(gd, "racer", "v4.final.html"), "w").write("<title>alt</title>")
+    os.makedirs(os.path.join(gd, "hextris", "js"))
+    open(os.path.join(gd, "hextris", "js", "main.js"), "w").write("if (x) {\n\t\t\t$.get('http://54.183.184.126/' + String(score))\n\t\t\thighscores.push(score);\n}\n")
+    spiele.append(("racer", "🏎️", None))
+    json.dump({"version": "GS-T", "games": [{"dir": d, "name": "Spiel " + d, "icon": ic, "input": "touch", "start": "v4.final.html" if d == "racer" else "index.html"} for d, ic, _ in spiele]},
               open(os.path.join(gd, "games.json"), "w"))
     ns["GAMESRV"]["port"] = 5999                    # the games port «runs»: before 3.69.2 the pictures pointed to http://<host>:5999
     PW = "Admin-Pass-123"
@@ -3481,6 +3493,20 @@ def kacheln_https(datei, fehler, ohne_browser=False):
     c = app.test_client(use_cookies=False)
     H = {"Authorization": "Basic " + base64.b64encode(f"admin:{PW}".encode()).decode()}
     B = "https://pi.local:5001"
+    ok("racer" not in [x["dir"] for x in ns["games_list"](extra=False)] and "racer" not in c.get("/spiele", base_url=B).get_data(as_text=True), "alte Sammlung: keine Kachel «Racer» mehr")
+    for path, h, ziel in (("/spiele/g/racer/v4.final.html", {}, "/spiele"), ("/games/racer/", H, "/party"), ("/p/%s/g/racer/v4.final.html" % key, {}, "/p/%s/" % key)):
+        r = c.get(path, base_url=B, headers=h)
+        ok(r.status_code == 302 and r.headers["Location"].endswith(ziel) and c.get(ziel, base_url=B, headers=h).status_code == 200, f"altes Lesezeichen {path} führt zur Spieleliste ({r.status_code} {r.headers.get('Location')})")
+    with socket.socket() as sk:                     # der Spiele-Port (web_port + 2) räumt beim Start auf und leitet weiter
+        sk.bind(("127.0.0.1", 0)); ns["CFG"]["web_port"] = sk.getsockname()[1] - 2
+    ns["games_server_start"]()
+    import http.client
+    hc = http.client.HTTPConnection("127.0.0.1", ns["GAMESRV"]["port"], timeout=10); hc.request("GET", "/g/racer/v4.final.html"); r = hc.getresponse(); r.read()
+    ok(r.status == 302 and (r.getheader("Location") or "").endswith(":%d/spiele" % ns["CFG"]["web_port"]), f"Spiele-Port: altes Lesezeichen → Spieleliste ({r.status} {r.getheader('Location')})")
+    mj = open(os.path.join(gd, "hextris", "js", "main.js")).read()
+    ok(not os.path.exists(os.path.join(gd, "racer")) and "$.get" not in mj and "highscores.push(score);" in mj, "alte Sammlung aufgeräumt: Racer gelöscht, Hextris verschickt nichts, Punkte bleiben")
+    ns["games_clean"]()
+    ns["GAMESRV"]["port"] = 5999
     img_http = re.compile(r'<img[^>]+src="http://|\.src\s*=\s*"http://|<img src="\$\{[^}]*\}"[^>]*>|im\.src = "/games/')
     for B_ in (B, "http://pi.local:5000"):
         for path, h in (("/spiele", {}), ("/p/%s/" % key, {}), ("/party", H), ("/tools", H)):
@@ -3544,7 +3570,7 @@ def kacheln_https(datei, fehler, ohne_browser=False):
 def main():
     ap = argparse.ArgumentParser(description="Test der Spielesammlung (Paket und Browser)")
     ap.add_argument("--kacheln-https", action="store_true", help="3.69.2: Kachel-Bilder über https vom gleichen Ursprung (gebaute Datei, Browser)")
-    ap.add_argument("--zip", default=os.path.join(REPO, "games", "MotionWatch_Spiele.zip"))
+    ap.add_argument("--zip", default=sammlung())
     ap.add_argument("--alle", action="store_true", help="auch die älteren Spiele im Browser prüfen")
     ap.add_argument("--gross", action="store_true", help="«Was nun?»: Zufalls-Lauf mit 300 statt 60 Tipps je Bild ab 6")
     ap.add_argument("--nur", default="", help="nur diese Ordner (Komma-Liste)")
