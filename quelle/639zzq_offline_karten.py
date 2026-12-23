@@ -48,7 +48,7 @@
 #     neuen Ordner verlinkt (gleiche Prüfsumme, nichts doppelt auf der Karte). Bis dahin bleibt die alte Karte an (kq_on).
 #   * Kacheln: /karte/t/<sha12>/<schicht>/<z>/<x>/<y>.<mvt|webp> (Schichten ch / topo / relief, der Anfang der Prüfsumme statt
 #     des Tags: der Browser-Cache gilt pro Datei); die alte Adresse /karte/t/<tag>/<z>/<x>/<y>.mvt bleibt für die Basiskarte.
-#   * Stil: Schalter «Standard / Topo» oben links auf /karte (pro Browser gemerkt, mw-kq-style), Vorgabe für alle in den
+#   * Stil: Ebenen-Knopf auf /karte (639zzzzzzzzzzzzzvd; pro Browser gemerkt, mw-kq-style), Vorgabe für alle in den
 #     Einstellungen → Standort «Topo-Karte» (map_topo, Web und Fenster, Standard an). Hell / dunkel folgt dem Aussehen der Seite
 #     (Klasse «light» am body); ein Wechsel stellt jede Karte der Seite um und behält eigene Ebenen (Touren 639zzx).
 #   * Quellenangabe der Topo-Karte «© OpenStreetMap-Mitwirkende · © swisstopo»; unter der grossen Karte die Farben der Wege und
@@ -62,7 +62,7 @@
 #     Standort, eigener Kasten unter der Offline-Karte), Ordner DATA_DIR/karte_swisstopo (Marke swisstopo.ok); braucht die
 #     Offline-Karte (MapLibre, Schriften, Ortssuche). «🗑 Entfernen» der Offline-Karte löscht auch die swisstopo-Karte.
 #   * Kacheln /karte/s/<sha12>/<swt|swr>/<z>/<x>/<y>.mvt, Stil / Symbole / Lizenz /karte/sw/…; im Browser dritte Wahl «swt»:
-#     Schalter «Standard | Topo | swisstopo» auf /karte (mw-kq-style), Vorgabe für alle Karten «map_swisstopo» (Einstellungen →
+#     Kachel «swisstopo» im Ebenen-Knopf auf /karte (mw-kq-style), Vorgabe für alle Karten «map_swisstopo» (Einstellungen →
 #     Standort, Web und Fenster). Hell und dunkel: derselbe (helle) swisstopo-Stil. Quellenangabe «© swisstopo» (+ OSM, wenn
 #     die Daten es verlangen: karte.json «osm»).
 #   * Veröffentlichen (Besitzer 21.12.2026, 23:35: «Ich möchte es zwar veröffentlichen, werde aber kein Geld dafür verlangen.»):
@@ -1243,16 +1243,9 @@ KQ_HEAD_JS = r"""<script>
           (prev.layers || []).forEach(l => { if (!oL.has(l.id) && !next.layers.some(x => x.id === l.id)) next.layers.push(l); });
           return next; }}); }).catch(() => {}); });
     document.querySelectorAll(".kq-attr").forEach(a => { a.innerHTML = K.attr(); });
-    document.querySelectorAll(".kq-sw").forEach(w => K.paintSwitch(w));
     document.querySelectorAll(".kq-leg").forEach(l => { l.hidden = !K.isTopo(); });
   };
   K.setPref = v => { try { localStorage.setItem("mw-kq-style", v); } catch (e) {} K.restyle(); };
-  // the switch «Standard | Topo» (on the big map)
-  K.paintSwitch = w => { const c = K.cur(); w.querySelectorAll("button").forEach(b => { const on = b.dataset.v === c; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }); };
-  K.switchUI = host => { if (!K.topo && !K.sw) return null; const w = document.createElement("div"); w.className = "kq-sw"; w.setAttribute("role", "group"); w.setAttribute("aria-label", T("Map style"));
-    [["std", "Standard"]].concat(K.topo ? [["topo", "Topo"]] : [], K.sw ? [["swt", "swisstopo"]] : []).forEach(([v, n]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = T(n);
-      b.onclick = e => { e.stopPropagation(); K.setPref(v); }; w.appendChild(b); });
-    K.paintSwitch(w); host.appendChild(w); return w; };
   // the colours of the hiking paths and where they come from (under the big map, only with Topo)
   K.legend = () => { const d = document.createElement("div"); d.className = "kq-leg"; d.hidden = !K.isTopo();
     [["#e3a800", "hiking trail", ""], ["#d83a22", "mountain trail", "d"], ["#2b63d0", "alpine trail", "d"]].forEach(([c, k, dash]) => {
@@ -1449,9 +1442,6 @@ KQ_HEAD_JS = r"""<script>
     + ".kq-hit .mut{font-size:12px}.kq-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.kq-row progress{flex:1 1 120px}"
     + ".kq-inst,.ks-inst{margin-top:10px;padding:10px 12px;border:1px solid var(--line,#334);border-radius:12px}.kq-warn{color:var(--warn,#e9a23b);font-weight:600}"
     + ".kq-big{position:absolute;left:6px;top:6px;z-index:4;background:rgba(255,255,255,.9);color:#123;border-radius:8px;padding:3px 8px;font-size:13px;text-decoration:none}"
-    + ".kq-sw{position:absolute;left:8px;top:8px;z-index:4;display:flex;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.35)}"
-    + ".kq-sw button{all:unset;cursor:pointer;min-height:36px;min-width:44px;padding:0 12px;font:600 13px/36px system-ui,sans-serif;text-align:center;background:rgba(255,255,255,.92);color:#123}"
-    + ".kq-sw button+button{border-left:1px solid rgba(0,0,0,.15)}.kq-sw button.on{background:#2f7cf6;color:#fff}.kq-sw button:focus-visible{outline:2px solid #2f7cf6;outline-offset:-2px}"
     + ".kq-leg{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:6px 2px 0;font-size:12px;color:var(--mut,#8a93a0)}.kq-leg[hidden]{display:none}"
     + ".kq-li{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.kq-swatch{display:inline-block;width:22px;height:4px;border-radius:2px;background:var(--c)}"
     + ".kq-dash{background:repeating-linear-gradient(90deg,var(--c) 0 7px,transparent 7px 10px)}.kq-lnote{flex-basis:100%}"
@@ -1556,8 +1546,6 @@ body:not(.light) #kq-map{background:#1d2125}
 #kq-map.kq-fs{width:100%;height:100%;min-height:0;margin:0;border:0;border-radius:0}
 #kq-map.kq-fsp{position:fixed;inset:0;z-index:9000;width:auto;height:100vh;height:100dvh}
 #kq-map.kq-fs #kq-c{inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-#kq-map.kq-fs .kq-sw{top:calc(8px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px))}
-#kq-map.kq-fs #eo-bar{bottom:calc(22px + env(safe-area-inset-bottom,0px));left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px))}
 html.kq-fs-on,html.kq-fs-on body{overflow:hidden}
 .kq-fsc button{font-size:17px;line-height:29px;color:#333}
 </style></head><body>
@@ -1588,7 +1576,7 @@ html.kq-fs-on,html.kq-fs-on body{overflow:hidden}
 /*COMMON*/
 /*KQPAGE*/
 // Vollbild (Besitzer 22.11.2026): «⛶» under the zoom / compass buttons of both maps (Schweiz, Bergtal), «✕» or Esc = back.
-// Fullscreen API on the map box (map, its buttons, the bar «📌 Setzen»); no element fullscreen (iPhone) = fixed over the page.
+// Fullscreen API on the map box (map, its buttons); no element fullscreen (iPhone) = fixed over the page.
 window.kqFull = (m, box) => {
   box = box || document.getElementById("kq-map"); if (!m || !box || box.__fs) return; box.__fs = 1;
   const FT = {de: ["Vollbild", "Vollbild beenden"], fr: ["Plein écran", "Quitter le plein écran"], it: ["Schermo intero", "Esci dallo schermo intero"],
@@ -1622,7 +1610,7 @@ window.kqFull = (m, box) => {
     a.textContent = " · " + T("swisstopo map"); $("#kq-lic").after(a); }
   $("#kq-go").setAttribute("aria-label", T("Search a place …")); $("#kq-set .u-t").textContent = T("Set as location of MoveEye"); $("#kq-sim .u-t").textContent = T("Open in the simulator");
   $("#kq-set").hidden = !K.admin; $("#kq-sim").hidden = !K.sim;
-  K.at($("#kq-at")); K.switchUI($("#kq-map"));
+  K.at($("#kq-at"));
   if (K.topo) $("#kq-map").after(K.legend());
   let G = {}; try { G = await (await fetch("/api/gps", {cache: "no-store"})).json(); } catch (e) {}
   const me = G.gps ? [G.gps.lon, G.gps.lat] : (G.lat != null && !G.factory ? [G.lon, G.lat] : null);
@@ -1666,11 +1654,11 @@ def kq_page():
 
 # ---- the manual: one point in the section about the settings / location (5 languages) ---------------------------------------------
 _HELP_KQ = {
-    "de": ("🗺 Offline-Karte Schweiz", "(Einstellungen → Standort, nur der Admin): Karte und Ortssuche der ganzen Schweiz einmal von GitHub laden (feste Prüfsumme; vorher wird der freie Platz auf der Speicherkarte geprüft), danach ohne Internet: Standort auf der Karte antippen oder suchen («Zurich» findet Zürich), Orte der Aufnahmen, grosse Karte /karte, «🎮 Im Simulator öffnen» und «Ort von der Karte» im Simulator. «🗑 Entfernen» löscht sie wieder. Daten © OpenStreetMap-Mitwirkende (ODbL). Topo-Karte (Vorgabe, Schalter «Standard / Topo» auf /karte): Höhenlinien und Relief aus swissALTI3D (© swisstopo), Wanderwege gelb / rot / blau aus OpenStreetMap (nicht das offizielle Netz); hell oder dunkel wie die Seite. swisstopo-Karte (Schalter «swisstopo» auf /karte, Vorgabe in Einstellungen → Standort): die Karte im Look der swisstopo-App (Basiskarte und Relief © swisstopo), ein eigenes Paket, das der Admin unter Einstellungen → Standort einmal von GitHub lädt (feste Prüfsumme) und wieder entfernen kann; Schrift Noto Sans statt der swisstopo-Schrift."),
-    "en": ("🗺 Offline map of Switzerland", "(Settings → Location, administrator only): load the map and the place search of all of Switzerland once from GitHub (fixed checksum; the free space on the memory card is checked first), then without internet: tap or search the location (“Zurich” finds Zürich), the places of the recordings, the big map /karte, “🎮 Open in the simulator” and “Place from the map” in the simulator. “🗑 Remove” deletes it again. Data © OpenStreetMap contributors (ODbL). Topo map (default, switch “Standard / Topo” on /karte): contour lines and relief from swissALTI3D (© swisstopo), hiking paths yellow / red / blue from OpenStreetMap (not the official network); light or dark like the page. swisstopo map (switch “swisstopo” on /karte, default in Settings → Location): the map in the look of the swisstopo app (base map and relief © swisstopo), its own package that the administrator loads once from GitHub under Settings → Location (fixed checksum) and can remove again; font Noto Sans instead of the swisstopo font."),
-    "fr": ("🗺 Carte hors ligne de la Suisse", "(Réglages → Emplacement, administrateur seulement) : charger une fois depuis GitHub la carte et la recherche de lieux de toute la Suisse (somme de contrôle fixe ; l’espace libre sur la carte mémoire est vérifié d’abord), ensuite sans Internet : toucher ou chercher l’emplacement (« Zurich » trouve Zürich), les lieux des enregistrements, la grande carte /karte, « 🎮 Ouvrir dans le simulateur » et « Lieu sur la carte » dans le simulateur. « 🗑 Supprimer » l’efface. Données © contributeurs d’OpenStreetMap (ODbL). Carte topo (par défaut, bouton « Standard / Topo » sur /karte) : courbes de niveau et relief de swissALTI3D (© swisstopo), sentiers jaunes / rouges / bleus d’OpenStreetMap (pas le réseau officiel) ; claire ou sombre comme la page. Carte swisstopo (bouton « swisstopo » sur /karte, par défaut dans Réglages → Emplacement) : la carte dans le style de l’app swisstopo (carte de base et relief © swisstopo), un paquet à part que l’administrateur charge une fois depuis GitHub sous Réglages → Emplacement (somme de contrôle fixe) et peut supprimer ; police Noto Sans au lieu de celle de swisstopo."),
-    "it": ("🗺 Mappa offline della Svizzera", "(Impostazioni → Posizione, solo l’amministratore): caricare una volta da GitHub la mappa e la ricerca di luoghi di tutta la Svizzera (somma di controllo fissa; prima viene controllato lo spazio libero sulla scheda di memoria), poi senza Internet: toccare o cercare la posizione («Zurich» trova Zürich), i luoghi delle registrazioni, la mappa grande /karte, «🎮 Apri nel simulatore» e «Luogo dalla mappa» nel simulatore. «🗑 Rimuovi» la cancella. Dati © contributori di OpenStreetMap (ODbL). Mappa topo (predefinita, interruttore «Standard / Topo» su /karte): curve di livello e rilievo da swissALTI3D (© swisstopo), sentieri gialli / rossi / blu da OpenStreetMap (non la rete ufficiale); chiara o scura come la pagina. Mappa swisstopo (interruttore «swisstopo» su /karte, predefinita in Impostazioni → Posizione): la mappa nello stile dell’app swisstopo (mappa di base e rilievo © swisstopo), un pacchetto a parte che l’amministratore carica una volta da GitHub in Impostazioni → Posizione (somma di controllo fissa) e può rimuovere; carattere Noto Sans invece di quello di swisstopo."),
-    "rm": ("🗺 Charta offline da la Svizra", "(Parameters → Lieu, mo l’administratur): chargiar ina giada da GitHub la charta e la tschertga da lieus da tut la Svizra (summa da controlla fixa; avant vegn controllà il spazi liber sin la carta da memoria), lura senza internet: tutgar u tschertgar il lieu («Zurich» chatta Zürich), ils lieus da las registraziuns, la charta gronda /karte, «🎮 Avrir en il simulatur» e «Lieu da la charta» en il simulatur. «🗑 Allontanar» la stizza. Datas © contribuents d’OpenStreetMap (ODbL). Charta topo (predefinida, cumutatur «Standard / Topo» sin /karte): lingias d’autezza e relief da swissALTI3D (© swisstopo), sendas melnas / cotschnas / blauas da OpenStreetMap (betg la rait uffiziala); clera u stgira sco la pagina. Charta swisstopo (cumutatur «swisstopo» sin /karte, predefinida en Parameters → Lieu): la charta en il stil da l’app swisstopo (charta da basa e relief © swisstopo), in agen pachet che l’administratur chargia ina giada da GitHub sut Parameters → Lieu (summa da controlla fixa) e po allontanar; scrittira Noto Sans empè da quella da swisstopo."),
+    "de": ("🗺 Offline-Karte Schweiz", "(Einstellungen → Standort, nur der Admin): Karte und Ortssuche der ganzen Schweiz einmal von GitHub laden (feste Prüfsumme; vorher wird der freie Platz auf der Speicherkarte geprüft), danach ohne Internet: Standort auf der Karte antippen oder suchen («Zurich» findet Zürich), Orte der Aufnahmen, grosse Karte /karte, «🎮 Im Simulator öffnen» und «Ort von der Karte» im Simulator. «🗑 Entfernen» löscht sie wieder. Daten © OpenStreetMap-Mitwirkende (ODbL). Topo-Karte (Vorgabe; Wechsel mit dem Ebenen-Knopf oben links auf /karte): Höhenlinien und Relief aus swissALTI3D (© swisstopo), Wanderwege gelb / rot / blau aus OpenStreetMap (nicht das offizielle Netz); hell oder dunkel wie die Seite. swisstopo-Karte (auch im Ebenen-Knopf auf /karte, Vorgabe in Einstellungen → Standort): die Karte im Look der swisstopo-App (Basiskarte und Relief © swisstopo), ein eigenes Paket, das der Admin unter Einstellungen → Standort einmal von GitHub lädt (feste Prüfsumme) und wieder entfernen kann; Schrift Noto Sans statt der swisstopo-Schrift."),
+    "en": ("🗺 Offline map of Switzerland", "(Settings → Location, administrator only): load the map and the place search of all of Switzerland once from GitHub (fixed checksum; the free space on the memory card is checked first), then without internet: tap or search the location (“Zurich” finds Zürich), the places of the recordings, the big map /karte, “🎮 Open in the simulator” and “Place from the map” in the simulator. “🗑 Remove” deletes it again. Data © OpenStreetMap contributors (ODbL). Topo map (default; change it with the layers button top left on /karte): contour lines and relief from swissALTI3D (© swisstopo), hiking paths yellow / red / blue from OpenStreetMap (not the official network); light or dark like the page. swisstopo map (also in the layers button on /karte, default in Settings → Location): the map in the look of the swisstopo app (base map and relief © swisstopo), its own package that the administrator loads once from GitHub under Settings → Location (fixed checksum) and can remove again; font Noto Sans instead of the swisstopo font."),
+    "fr": ("🗺 Carte hors ligne de la Suisse", "(Réglages → Emplacement, administrateur seulement) : charger une fois depuis GitHub la carte et la recherche de lieux de toute la Suisse (somme de contrôle fixe ; l’espace libre sur la carte mémoire est vérifié d’abord), ensuite sans Internet : toucher ou chercher l’emplacement (« Zurich » trouve Zürich), les lieux des enregistrements, la grande carte /karte, « 🎮 Ouvrir dans le simulateur » et « Lieu sur la carte » dans le simulateur. « 🗑 Supprimer » l’efface. Données © contributeurs d’OpenStreetMap (ODbL). Carte topo (par défaut ; à changer avec le bouton des couches en haut à gauche sur /karte) : courbes de niveau et relief de swissALTI3D (© swisstopo), sentiers jaunes / rouges / bleus d’OpenStreetMap (pas le réseau officiel) ; claire ou sombre comme la page. Carte swisstopo (aussi dans le bouton des couches sur /karte, par défaut dans Réglages → Emplacement) : la carte dans le style de l’app swisstopo (carte de base et relief © swisstopo), un paquet à part que l’administrateur charge une fois depuis GitHub sous Réglages → Emplacement (somme de contrôle fixe) et peut supprimer ; police Noto Sans au lieu de celle de swisstopo."),
+    "it": ("🗺 Mappa offline della Svizzera", "(Impostazioni → Posizione, solo l’amministratore): caricare una volta da GitHub la mappa e la ricerca di luoghi di tutta la Svizzera (somma di controllo fissa; prima viene controllato lo spazio libero sulla scheda di memoria), poi senza Internet: toccare o cercare la posizione («Zurich» trova Zürich), i luoghi delle registrazioni, la mappa grande /karte, «🎮 Apri nel simulatore» e «Luogo dalla mappa» nel simulatore. «🗑 Rimuovi» la cancella. Dati © contributori di OpenStreetMap (ODbL). Mappa topo (predefinita; si cambia con il pulsante dei livelli in alto a sinistra su /karte): curve di livello e rilievo da swissALTI3D (© swisstopo), sentieri gialli / rossi / blu da OpenStreetMap (non la rete ufficiale); chiara o scura come la pagina. Mappa swisstopo (anche nel pulsante dei livelli su /karte, predefinita in Impostazioni → Posizione): la mappa nello stile dell’app swisstopo (mappa di base e rilievo © swisstopo), un pacchetto a parte che l’amministratore carica una volta da GitHub in Impostazioni → Posizione (somma di controllo fissa) e può rimuovere; carattere Noto Sans invece di quello di swisstopo."),
+    "rm": ("🗺 Charta offline da la Svizra", "(Parameters → Lieu, mo l’administratur): chargiar ina giada da GitHub la charta e la tschertga da lieus da tut la Svizra (summa da controlla fixa; avant vegn controllà il spazi liber sin la carta da memoria), lura senza internet: tutgar u tschertgar il lieu («Zurich» chatta Zürich), ils lieus da las registraziuns, la charta gronda /karte, «🎮 Avrir en il simulatur» e «Lieu da la charta» en il simulatur. «🗑 Allontanar» la stizza. Datas © contribuents d’OpenStreetMap (ODbL). Charta topo (predefinida; midar cun il buttun dals nivels sura a sanestra sin /karte): lingias d’autezza e relief da swissALTI3D (© swisstopo), sendas melnas / cotschnas / blauas da OpenStreetMap (betg la rait uffiziala); clera u stgira sco la pagina. Charta swisstopo (er en il buttun dals nivels sin /karte, predefinida en Parameters → Lieu): la charta en il stil da l’app swisstopo (charta da basa e relief © swisstopo), in agen pachet che l’administratur chargia ina giada da GitHub sut Parameters → Lieu (summa da controlla fixa) e po allontanar; scrittira Noto Sans empè da quella da swisstopo."),
 }
 
 
@@ -1738,9 +1726,9 @@ def kq_selftest():
     assert ("Setup", "map_topo", _KQ_TOPO_LABEL) in TOGGLES and CFG.get("map_topo") in (True, False) and _KQ_TOPO_LABEL in DE
     assert all(_KQ_TOPO_LABEL in TRX[L_] for L_ in ("fr", "it", "rm"))
     assert KQ_STYLES[0] == "style.json" and set(KQ_LAYER.values()) == {"tiles", "topo", "relief"} and KQ_TTYPE["relief"] == (2, 4)
-    for frag in ("swisstopo.admin.ch", "K.switchUI", "K.legend", "K.restyle", "mw-kq-style", "transformStyle", "MutationObserver"):
+    for frag in ("swisstopo.admin.ch", "K.setPref", "K.legend", "K.restyle", "mw-kq-style", "transformStyle", "MutationObserver"):
         assert frag in KQ_HEAD_JS, frag
-    assert "K.switchUI($(\"#kq-map\"))" in KQ_PAGE and "K.legend()" in KQ_PAGE
+    assert "K.legend()" in KQ_PAGE
     # swisstopo-Karte (Idee 32): own package, pins all or none, the choice always (also when published), texts, the third button
     assert set(KS_FILES) == set(KS_MAX) == set(KS_NAME_RE) == set(KS_DISK) == set(KS_ORDER) and set(KS_LAYER.values()) == {"swbase", "swrelief"}
     assert re.fullmatch(r"swisstopo-\d{1,3}", KS_TAG) and not set(KS_FILES) & set(KQ_FILES)
@@ -1754,7 +1742,7 @@ def kq_selftest():
     assert all(tx[L_][k] for L_ in ("de", "fr", "it", "rm") for k in ("swisstopo map", "ks-ask", "ks-del", "Download the swisstopo map",
                                                                        "first load the offline map of Switzerland"))
     assert tx["en"]["ks-ask"] and tx["en"]["ks-del"]
-    for frag in ("K.isSwt", '"/karte/sw/style.json"', '"/karte/s/"', '["swt", "swisstopo"]', "ksInstallBox"):
+    for frag in ("K.isSwt", '"/karte/sw/style.json"', '"/karte/s/"', "ksInstallBox"):
         assert frag in KQ_HEAD_JS, frag
     for p in ("/karte/s/0123456789ab/swt/8/133/90.mvt", "/karte/sw/style.json"):
         assert role_allows("view", p, "GET", {}, []), p

@@ -379,7 +379,7 @@ def teil_b(datei, data, unp, bilder):
                 pg.wait_for_timeout(600)
                 if bilder:
                     pg.screenshot(path=os.path.join(bilder, f"bergtal_2d_{name}.png"))
-                pg.evaluate("() => document.getElementById('bk-3d').click()")
+                pg.evaluate("() => { KBM.open(); document.getElementById('kbm-view-3d').click(); KBM.close(); }")
                 warte(pg, "() => KQMAP.getPitch() > 40 && !!KQMAP.getTerrain()", timeout=60000)
                 try:                                                   # software WebGL: 3D takes a while (loaded() rarely settles)
                     warte(pg, "() => (() => { try { return KQMAP.queryTerrainElevation(KQMAP.getCenter()) > 1000; } catch (e) { return false; } })()", timeout=120000)
@@ -393,7 +393,7 @@ def teil_b(datei, data, unp, bilder):
                     print(f"  ~ {name}: 3D nur geschaltet (Neigung, Gelände) - Software-WebGL zeichnet bei 1366 × 900 DPR 2 kein Gelände, siehe DPR-1-Bild", flush=True)
                 if bilder and mob:                                 # PC 3D pictures: own context at DPR 1 (below)
                     pg.screenshot(path=os.path.join(bilder, f"bergtal_3d_{name}.png"), timeout=90000)
-                pg.evaluate("() => document.getElementById('bk-2d').click()")
+                pg.evaluate("() => { KBM.open(); document.getElementById('kbm-view-2d').click(); KBM.close(); }")
                 warte(pg, "() => KQMAP.getPitch() < 1 && !KQMAP.getTerrain()", timeout=60000)
                 pg.locator("#bk-vor .kt-li").first.scroll_into_view_if_needed()
                 pg.locator("#bk-vor .kt-li").first.click()
@@ -408,11 +408,11 @@ def teil_b(datei, data, unp, bilder):
                     pg.locator("#bk-vor-d svg.kt-prof").scroll_into_view_if_needed()
                     pg.screenshot(path=os.path.join(bilder, f"bergtal_profil_{name}.png"), full_page=False)
                 if bilder and mob:
-                    pg.evaluate("() => document.getElementById('bk-3d').click()")
+                    pg.evaluate("() => { KBM.open(); document.getElementById('kbm-view-3d').click(); KBM.close(); }")
                     warte(pg, "() => KQMAP.getPitch() > 40 && (() => { try { return KQMAP.queryTerrainElevation(KQMAP.getCenter()) > 1000; } catch (e) { return false; } })()", timeout=120000); pg.wait_for_timeout(4000)
                     pg.evaluate("() => document.getElementById('kq-map').scrollIntoView({block: 'start'})")
                     pg.screenshot(path=os.path.join(bilder, f"bergtal_tour_3d_{name}.png"), timeout=90000)
-                    pg.evaluate("() => document.getElementById('bk-2d').click()"); warte(pg, "() => KQMAP.getPitch() < 1", timeout=60000)
+                    pg.evaluate("() => { KBM.open(); document.getElementById('kbm-view-2d').click(); KBM.close(); }"); warte(pg, "() => KQMAP.getPitch() < 1", timeout=60000)
                 # draw a route (tours of 639zzx on the Bergtal map)
                 pg.wait_for_selector("#kt:not([hidden]) #kt-new", timeout=20000)
                 pg.locator("#kt-new").scroll_into_view_if_needed(); tap("#kt-new")
@@ -456,7 +456,7 @@ def teil_b(datei, data, unp, bilder):
                 pg = ctx.new_page()
                 pg.goto(base + "/karte")
                 warte(pg, "() => window.KQMAP && window.BK && BK.map && BK.ready", timeout=90000)
-                pg.evaluate("() => document.getElementById('bk-3d').click()")
+                pg.evaluate("() => { KBM.open(); document.getElementById('kbm-view-3d').click(); KBM.close(); }")
                 try:
                     warte(pg, "() => (() => { try { return KQMAP.getPitch() > 40 && KQMAP.queryTerrainElevation(KQMAP.getCenter()) > 1000; } catch (e) { return false; } })()", timeout=180000)
                 except Exception:

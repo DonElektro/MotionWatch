@@ -463,9 +463,8 @@ def teil_b(datei, wc, bk, web, bilder):
                 tap("#wc-k-moor")
                 # own place «tent» inside the zone -> hint «Nachtlager»
                 if mob:
-                    pg.evaluate("() => document.getElementById('kq-map').scrollIntoView({block: 'start'})")
-                    pg.wait_for_selector("#eo-bar button[data-sym=tent]", timeout=20000)
-                    tap("#eo-bar button[data-sym=tent]"); pg.wait_for_timeout(300)
+                    pg.wait_for_selector("#kq-setz summary", timeout=20000); tap("#kq-setz summary")
+                    tap("#eo-bar button[data-sym=tent]"); pg.wait_for_timeout(1200)          # the page scrolls to the map by itself
                     xy = pg.evaluate("([lo, la]) => { const p = KQMAP.project([lo, la]), r = document.getElementById('kq-c').getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; }", [PLAUN[1] - 0.003, PLAUN[0] + 0.002])
                     pg.touchscreen.tap(xy[0], xy[1])
                     pg.wait_for_selector("#wc-place", timeout=20000); pg.wait_for_timeout(300)

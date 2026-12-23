@@ -369,13 +369,14 @@ def teil_b(datei, web, bilder):
                 pg.wait_for_function("() => window.KQMAP && KQMAP.loaded()", timeout=60000)
                 pg.wait_for_selector("#eo:not([hidden]) .eo-ly", timeout=20000)
                 pg.wait_for_function("() => document.querySelectorAll('.eo-m').length >= 4", timeout=15000)
-                ok(pg.locator("#eo-bar").is_visible() and pg.locator("#eo-bar button").count() == 10 and pg.evaluate(breit), f"{name}: Symbolleiste in der Karte (9 Symbole + Eigenes), nichts ragt hinaus")
+                tap("#kq-setz summary"); pg.wait_for_selector("#eo-bar button[data-sym=fire]", timeout=5000)
+                ok(pg.locator("#eo-bar button").count() == 10 and pg.evaluate(breit), f"{name}: «📌 Setzen» unter der Karte (9 Symbole + Eigenes), nichts ragt hinaus")
                 ok(pg.inner_text("#eo-h") == "Eigene Orte" and pg.locator(".eo-ly").count() == 2 and pg.evaluate("() => document.getElementById('eo').compareDocumentPosition(document.getElementById('kt')) & 4"),
                    f"{name}: Abschnitt «Eigene Orte» mit 2 Ebenen, über den Touren")
                 n0 = pg.locator(".eo-m").count()
                 # set a place: symbol, then tap the map
                 pg.evaluate("() => document.getElementById('kq-map').scrollIntoView({block: 'end'})"); pg.wait_for_timeout(300)
-                tap('#eo-bar button[data-sym="fire"]'); pg.wait_for_selector("#eo-hint", timeout=5000)
+                tap('#eo-bar button[data-sym="fire"]'); pg.wait_for_selector("#eo-hint", timeout=5000); pg.wait_for_timeout(900)   # the page scrolls to the map
                 ok("Feuerstelle setzen" in pg.inner_text("#eo-hint"), f"{name}: Hinweis «Tippe auf die Karte: 🔥 Feuerstelle setzen»")
                 if mob:
                     pg.screenshot(path=os.path.join(bilder, "orte_setzen_390.png"))
@@ -449,7 +450,7 @@ def teil_b(datei, web, bilder):
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             pg.goto(base + "/karte?z=15"); pg.wait_for_function("() => window.KQMAP && KQMAP.loaded()", timeout=60000)
             pg.wait_for_selector(".eo-ly", timeout=15000); pg.wait_for_function("() => document.querySelectorAll('.eo-m').length >= 4", timeout=15000)
-            ok(pg.locator("#eo-bar").count() == 0, "Kind: sieht die Orte, keine Symbolleiste")
+            ok(pg.locator("#eo-bar").count() == 0, "Kind: sieht die Orte, kein «Setzen»")
             pg.evaluate("(id) => document.querySelector('.eo-m[data-p=\"' + id + '\"]').click()", hut); pg.wait_for_selector("#eo-card", timeout=5000)
             pg.wait_for_function("() => { const i = document.querySelector('#eo-card img'); return i && i.complete && i.naturalWidth > 0; }", timeout=10000)
             ok(pg.locator("#eo-edit, #eo-del, #eo-move, #eo-copy").count() == 0 and pg.locator('a[href*="/karte/orte/x/"]').count() == 0, "Kind: Foto sichtbar, keine Knöpfe zum Ändern, kein Export")

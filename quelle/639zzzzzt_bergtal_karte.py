@@ -844,7 +844,7 @@ BK_JS = r"""
   const D3 = {source: "dem", exaggeration: 1.2};                       // the same source as the relief (a copy stayed empty in WebGL tests)
   function set3d(v, quick) {
     BK.d3 = v; try { localStorage.setItem("mw-bk-3d", v ? "1" : "0"); } catch (e) {}
-    document.querySelectorAll(".bk-3d button").forEach(b => { const on = (b.dataset.v === "3d") === v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    document.dispatchEvent(new CustomEvent("kq-ansicht"));               // the menu of the map (639zzzzzzzzzzzzzvd) follows
     if (!map || !BK.ready) return;                                      // before «load»: the load handler does it (isStyleLoaded()
                                                                         // is false while 3D tiles stream in - then 2D did nothing)
     if (v) { map.setTerrain(D3); map.dragRotate.enable(); map.touchZoomRotate.enableRotation(); map.touchPitch.enable(); map.keyboard.enableRotation();
@@ -861,6 +861,7 @@ BK_JS = r"""
         if (n % 3 === 0) { const c = map.getCenter(); map.jumpTo({center: [c.lng + (n % 2 ? 2e-5 : -2e-5), c.lat]}); } }, 500); }
     else { map.setTerrain(null); map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); map.touchPitch.disable(); map.keyboard.disableRotation(); map.easeTo({pitch: 0, bearing: 0, duration: quick ? 0 : 500}); }
   }
+  BK.set3d = v => set3d(v);
   function addLive() {
     if (!map || map.getSource("bk-live")) return;
     map.addSource("bk-live", {type: "geojson", data: EMPTY});
@@ -1004,9 +1005,7 @@ BK_JS = r"""
     map.addControl(new ml.NavigationControl({showCompass: true, visualizePitch: true}), "top-right");
     if (window.kqFull) kqFull(map);                                     // «⛶» full screen under the compass (639zzq)
     map.on("styleimagemissing", e => { if (String(e.id).startsWith("bk-") && !map.hasImage(e.id)) map.addImage(e.id, icon(e.id.slice(3)), {pixelRatio: 2}); });
-    const sw = el("div", "kq-sw bk-3d"); sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "2D / 3D");
-    [["2d", "2D"], ["3d", "3D"]].forEach(([v, n]) => { const x = btn(n, "", e => { e.stopPropagation(); set3d(v === "3d"); }); x.dataset.v = v; x.id = "bk-" + v; sw.appendChild(x); });
-    $("#kq-map").appendChild(sw); set3d(want3d, true);
+    set3d(want3d, true);
     const mk = new ml.Marker({color: "#f0571a"});
     map.on("click", e => { if (window.KT && KT.busy) return;
       const f = map.queryRenderedFeatures(e.point, {layers: ["bk-orte", "bk-geheim"].filter(l => map.getLayer(l))})[0];

@@ -692,10 +692,10 @@ _HX_EO = {
                                           "Quest maletg na po betg vegnir legì qua."),
     "Place": ("Ort", "Lieu", "Luogo", "Lieu"),
     "No places yet.": ("Noch keine Orte.", "Pas encore de lieux.", "Ancora nessun luogo.", "Anc nagins lieus."),
-    "Choose a symbol in the bar on the map, then tap the place.": ("Ein Symbol in der Leiste auf der Karte wählen, dann den Ort antippen.",
-                                                                  "Choisissez un symbole dans la barre sur la carte, puis touchez l’endroit.",
-                                                                  "Scegli un simbolo nella barra sulla mappa, poi tocca il luogo.",
-                                                                  "Tscherna in simbol en la trav sin la charta, lura tutga il lieu."),
+    "Open «Set» under the map, choose a symbol, then tap the place.": ("Unter der Karte «Setzen» öffnen, ein Symbol wählen, dann den Ort antippen.",
+                                                                       "Ouvrez « Placer » sous la carte, choisissez un symbole, puis touchez l’endroit.",
+                                                                       "Apri «Posa» sotto la mappa, scegli un simbolo, poi tocca il luogo.",
+                                                                       "Avra «Metter» sut la charta, tscherna in simbol, lura tutga il lieu."),
     "place": ("Ort", "lieu", "luogo", "lieu"),
     "places": ("Orte", "lieux", "luoghi", "lieus"),
     "line": ("Linie", "ligne", "linea", "lingia"),
@@ -770,13 +770,7 @@ def eo_tx(keys=None):
 
 # ---- on /karte: the section, the bar in the map, the card (CSS, HTML and script are put into the finished page of 639zzq) -----
 EO_CSS = """
-#eo-bar{position:absolute;left:8px;right:8px;bottom:22px;z-index:3;display:flex;gap:6px;overflow-x:auto;padding:6px;border-radius:14px;background:rgba(20,26,36,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);scrollbar-width:none}
-#eo-bar::-webkit-scrollbar{display:none}
-#eo-bar button{flex:none;min-width:48px;min-height:48px;border-radius:11px;border:1px solid #ffffff30;background:#ffffff14;color:#fff;font-size:22px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 6px}
-#eo-bar button small{font-size:10px;color:#d6dbe4}
-#eo-bar button.on{background:#2f7cf6;border-color:#8fb8ff}
-#eo-bar .eo-lb{flex:none;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;padding:0 4px 0 2px;white-space:nowrap}
-#eo-hint{position:absolute;left:8px;right:52px;top:8px;z-index:3;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:#2f7cf6;color:#fff;font-weight:600;font-size:14px;box-shadow:0 2px 10px #0005}
+#eo-hint{position:absolute;left:calc(66px + var(--kl,0px));right:calc(66px + var(--kr,0px));top:calc(10px + var(--kt,0px));z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:#2f7cf6;color:#fff;font-weight:600;font-size:14px;box-shadow:0 2px 10px #0005}
 #eo-hint span{flex:1 1 140px;min-width:0}#eo-hint button{min-height:40px;background:#ffffff26;color:#fff;border:0;border-radius:9px;padding:0 10px}
 #eo-hint input{width:64px;min-height:40px;font-size:22px;text-align:center;border-radius:9px;border:2px solid #fff;background:#fff;color:#123}
 #eo-hint input.bad{border-color:#ffd43b;box-shadow:0 0 0 3px #ffd43b}
@@ -919,25 +913,30 @@ EO_JS = r"""
   function setOwn(ly) { const i = S.layers.findIndex(x => x.own || x.id === ly.id); if (i >= 0) S.layers[i] = ly; else S.layers.unshift(ly); draw(); panel(); }
   const say = (t, where) => { const m = where || $("#eo-msg"); if (!m) return; m.hidden = !t; m.textContent = t ? "⚠ " + t : ""; };
   // ---- setting a place: the symbol bar ----
-  function bar() {
-    const box = $("#kq-map"); if (!box || !hasMap()) return;
-    let b = $("#eo-bar"); if (b) b.remove();
-    if (!S.me.admin) return;
-    b = el("div"); b.id = "eo-bar"; b.appendChild(el("span", "eo-lb", "📌 " + T("Set")));
-    SYM.forEach(s => { const k = btn("", "", () => pick({sym: s[0], em: s[1], name: T(s[2])}, k)); k.append(el("span", "", s[1]), el("small", "", T(s[2]))); k.dataset.sym = s[0]; b.appendChild(k); });
-    const o = btn("", "", () => pick({sym: "custom", em: "", name: T("Own symbol")}, o)); o.append(el("span", "", "＋"), el("small", "", T("Own"))); o.dataset.sym = "custom"; b.appendChild(o);
-    box.appendChild(b); b.hidden = !!$("#eo-card");
+  function bar() {                                          // in the fold «📌 Setzen» under the map (639zzzzzzzzzzzzzvd; in full screen on the map)
+    const W = $("#kq-setz"), old = $("#eo-bar"); if (!W || !hasMap()) return;
+    W.hidden = !S.me.admin; if (!S.me.admin) { if (old) old.remove(); if (window.KBM) KBM.move(); return; }
+    const b = el("div"); b.id = "eo-bar"; W.querySelector(".u-t").textContent = T("Set") + ": " + ["Tent", "Bike", "Fireplace"].map(T).join(", ") + " …";
+    const add = (sym, em, n, s) => { const k = btn("", "u-tile", () => pick(s, k)); k.append(el("span", "u-e", em), el("small", "", n)); k.dataset.sym = sym; k.setAttribute("aria-pressed", "false"); b.appendChild(k); };
+    SYM.forEach(s => add(s[0], s[1], T(s[2]), {sym: s[0], em: s[1], name: T(s[2])}));
+    add("custom", "＋", T("Own"), {sym: "custom", em: "", name: T("Own symbol")});
+    if (old) old.replaceWith(b); else $("#kq-setz-in").appendChild(b);
+    if (window.KBM) KBM.move();
   }
+  const mark = k => document.querySelectorAll("#eo-bar button").forEach(x => x.setAttribute("aria-pressed", x === k ? "true" : "false"));
   function pick(s, k) {
     if (ktBusy()) { hint(T("Finish drawing the route first."), null); return; }
     closeCard(); S.move = null; S.pick = s;
-    document.querySelectorAll("#eo-bar button").forEach(x => x.classList.toggle("on", x === k));
+    mark(k);
     if (window.KT && !KT.busy) { KT.busy = true; EO.busy = true; }
     let inp = null;
     if (s.sym === "custom") { inp = el("input"); inp.type = "text"; inp.maxLength = 8; inp.placeholder = "🦌"; inp.id = "eo-emo"; inp.setAttribute("aria-label", T("Own symbol"));
       inp.oninput = () => { s.em = inp.value.trim(); }; }
     hint(T("Tap on the map:") + " " + (s.em || "") + " " + T("set {name}").replace("{name}", s.name), inp);
-    if (inp) setTimeout(() => inp.focus(), 50);
+    if (window.KBM) KBM.strip(false);
+    const M = $("#kq-map"), hd = document.querySelector("header");
+    if (!M.classList.contains("kq-fs")) { M.style.scrollMarginTop = ((hd ? hd.getBoundingClientRect().bottom : 0) + 10) + "px"; M.scrollIntoView({behavior: "smooth", block: "start"}); }   // the hint is at the top of the map
+    if (inp) setTimeout(() => inp.focus({preventScroll: true}), 50);
   }
   function hint(txt, extra) {
     let h = $("#eo-hint"); if (!h) { h = el("div"); h.id = "eo-hint"; $("#kq-map").appendChild(h); }
@@ -947,7 +946,7 @@ EO_JS = r"""
   }
   function stopPick() {
     S.pick = null; S.move = null; const h = $("#eo-hint"); if (h) h.remove();
-    document.querySelectorAll("#eo-bar button.on").forEach(x => x.classList.remove("on"));
+    mark(null);
     if (EO.busy) { EO.busy = false; if (window.KT) KT.busy = false; }
     S.marks.forEach(mk => mk.setDraggable(false));
   }
@@ -961,13 +960,12 @@ EO_JS = r"""
   // ---- the card of one place ----
   function closeCard() {
     const c = $("#eo-card"); if (c) c.remove(); S.cur = null; if (S.move) stopPick();
-    const b = $("#eo-bar"); if (b) b.hidden = false;
     document.querySelectorAll(".eo-m.sel").forEach(x => x.classList.remove("sel"));
   }
   function shell() {
     let c = $("#eo-card"); if (c) c.remove(); c = el("div"); c.id = "eo-card";
     const x = btn("✕", "x", closeCard); x.id = "eo-cx"; x.setAttribute("aria-label", T("Close")); c.appendChild(x);
-    $("#kq-map").appendChild(c); const b = $("#eo-bar"); if (b) b.hidden = true; return c;
+    $("#kq-map").appendChild(c); return c;
   }
   function card(L_, p) {
     if (!hasMap()) return;
@@ -1092,7 +1090,7 @@ EO_JS = r"""
     $("#eo-h").textContent = T("Own places");
     $("#eo-sub").textContent = T("Layers from the digital backpack – every file with places (GeoJSON, GPX, KML) appears here by itself.");
     if (S.store) P.appendChild(el("div", "kt-err", "⚠ " + S.store));
-    if (!S.layers.length) P.appendChild(el("p", "kt-note", T("No places yet.") + (S.me.admin && hasMap() ? " " + T("Choose a symbol in the bar on the map, then tap the place.") : "")));
+    if (!S.layers.length) P.appendChild(el("p", "kt-note", T("No places yet.") + (S.me.admin && hasMap() ? " " + T("Open «Set» under the map, choose a symbol, then tap the place.") : "")));
     S.layers.forEach(L_ => {
       const r = el("div", "eo-ly"); r.dataset.id = L_.id;
       const on = shown(L_), sw = btn("", "eo-sw" + (on ? " on" : ""), () => { if (S.off.has(L_.id)) S.off.delete(L_.id); else S.off.add(L_.id); lsSet("eo-off", S.off); draw(); panel(); });
@@ -1236,11 +1234,11 @@ def tausch_page_html():                                     # + 639zzzzo: «🗺
 
 # ---- the manual: one point after the tours (5 languages) ------------------------------------------------------------------------
 _HELP_EO = {
-    "de": ("📌 Eigene Orte", "(Mehr → 🗺 Karte): Hütte, Feuerstelle, Velo, Zelt, Auto, Wasser, WC, Gefahr, Punkt oder ein eigenes Emoji in der Leiste «📌 Setzen» wählen und auf die Karte tippen (nur der Admin und «Dateien: alles verwalten»); antippen zeigt Foto, Notiz, Datum und Höhe (mit den Höhendaten Schweiz), «✥ Verschieben», «🗑 Löschen» fragt in der Seite nach. Die Orte liegen im Digitalen Rucksack in «🗺️ Karte/Meine Orte.geojson» (die letzten 20 Versionen bleiben, «🕘 Versionen»). Jede GPX-, KML- oder GeoJSON-Datei im Rucksack (z. B. Export der swisstopo-App) erscheint als eigene Ebene; ein / aus pro Gerät, der Admin kann eine Ebene für alle ausblenden; Export als GPX oder KML. Alle Benutzer sehen die Orte auf der Karte."),
-    "en": ("📌 Own places", "(More → 🗺 Map): choose hut, fireplace, bike, tent, car, water, toilet, danger, point or an own emoji in the bar “📌 Set” and tap the map (only the administrator and “Files: manage all”); a tap shows photo, note, date and height (with the height data of Switzerland), “✥ Move”, “🗑 Delete” asks inside the page. The places are kept in the digital backpack in “🗺️ Karte/Meine Orte.geojson” (the last 20 versions stay, “🕘 Versions”). Every GPX, KML or GeoJSON file in the backpack (e.g. an export of the swisstopo app) appears as its own layer; on / off per device, the administrator can hide a layer for everyone; export as GPX or KML. All users see the places on the map."),
-    "fr": ("📌 Lieux personnels", "(Plus → 🗺 Carte) : choisir cabane, foyer, vélo, tente, voiture, eau, WC, danger, point ou un emoji perso dans la barre « 📌 Placer » et toucher la carte (seulement l’administrateur et « Fichiers : tout gérer ») ; un toucher montre photo, note, date et altitude (avec les données d’altitude de la Suisse), « ✥ Déplacer », « 🗑 Supprimer » demande dans la page. Les lieux sont gardés dans le sac à dos numérique dans « 🗺️ Karte/Meine Orte.geojson » (les 20 dernières versions restent). Chaque fichier GPX, KML ou GeoJSON du sac (p. ex. export de l’app swisstopo) apparaît comme calque ; activé / désactivé par appareil, l’administrateur peut masquer un calque pour tous ; export en GPX ou KML. Tous les utilisateurs voient les lieux sur la carte."),
-    "it": ("📌 Luoghi propri", "(Altro → 🗺 Mappa): scegliere capanna, focolare, bici, tenda, auto, acqua, WC, pericolo, punto o un emoji proprio nella barra «📌 Posa» e toccare la mappa (solo l’amministratore e «File: gestire tutto»); un tocco mostra foto, nota, data e quota (con i dati di quota della Svizzera), «✥ Sposta», «🗑 Elimina» chiede nella pagina. I luoghi stanno nello zaino digitale in «🗺️ Karte/Meine Orte.geojson» (restano le ultime 20 versioni). Ogni file GPX, KML o GeoJSON nello zaino (ad es. esportato dall’app swisstopo) appare come livello proprio; acceso / spento per dispositivo, l’amministratore può nascondere un livello a tutti; esportazione GPX o KML. Tutti gli utenti vedono i luoghi sulla mappa."),
-    "rm": ("📌 Agens lieus", "(Dapli → 🗺 Charta): tscherner tegia, fuaina, velo, tenda, auto, aua, WC, privel, punct u in agen emoji en la trav «📌 Metter» e tutgar la charta (mo l’administratur e «Datotecas: administrar tut»); tutgar mussa foto, notizia, data ed autezza (cun las datas d’autezza da la Svizra), «✥ Spustar», «🗑 Stizzar» dumonda en la pagina. Ils lieus èn en il satgados digital en «🗺️ Karte/Meine Orte.geojson» (las ultimas 20 versiuns restan). Mintga datoteca GPX, KML u GeoJSON en il satgados (p.ex. export da l’app swisstopo) cumpara sco agen nivel; en / ora per apparat, l’administratur po zuppentar in nivel per tuts; export sco GPX u KML. Tut ils utilisaders vesan ils lieus sin la charta."),
+    "de": ("📌 Eigene Orte", "(Mehr → 🗺 Karte): Hütte, Feuerstelle, Velo, Zelt, Auto, Wasser, WC, Gefahr, Punkt oder ein eigenes Emoji unter der Karte in «📌 Setzen» wählen (im Vollbild der Knopf 📌) und auf die Karte tippen (nur der Admin und «Dateien: alles verwalten»); antippen zeigt Foto, Notiz, Datum und Höhe (mit den Höhendaten Schweiz), «✥ Verschieben», «🗑 Löschen» fragt in der Seite nach. Die Orte liegen im Digitalen Rucksack in «🗺️ Karte/Meine Orte.geojson» (die letzten 20 Versionen bleiben, «🕘 Versionen»). Jede GPX-, KML- oder GeoJSON-Datei im Rucksack (z. B. Export der swisstopo-App) erscheint als eigene Ebene; ein / aus pro Gerät, der Admin kann eine Ebene für alle ausblenden; Export als GPX oder KML. Alle Benutzer sehen die Orte auf der Karte."),
+    "en": ("📌 Own places", "(More → 🗺 Map): choose hut, fireplace, bike, tent, car, water, toilet, danger, point or an own emoji under the map in “📌 Set” (in full screen the button 📌) and tap the map (only the administrator and “Files: manage all”); a tap shows photo, note, date and height (with the height data of Switzerland), “✥ Move”, “🗑 Delete” asks inside the page. The places are kept in the digital backpack in “🗺️ Karte/Meine Orte.geojson” (the last 20 versions stay, “🕘 Versions”). Every GPX, KML or GeoJSON file in the backpack (e.g. an export of the swisstopo app) appears as its own layer; on / off per device, the administrator can hide a layer for everyone; export as GPX or KML. All users see the places on the map."),
+    "fr": ("📌 Lieux personnels", "(Plus → 🗺 Carte) : choisir cabane, foyer, vélo, tente, voiture, eau, WC, danger, point ou un emoji perso sous la carte dans « 📌 Placer » (en plein écran le bouton 📌) et toucher la carte (seulement l’administrateur et « Fichiers : tout gérer ») ; un toucher montre photo, note, date et altitude (avec les données d’altitude de la Suisse), « ✥ Déplacer », « 🗑 Supprimer » demande dans la page. Les lieux sont gardés dans le sac à dos numérique dans « 🗺️ Karte/Meine Orte.geojson » (les 20 dernières versions restent). Chaque fichier GPX, KML ou GeoJSON du sac (p. ex. export de l’app swisstopo) apparaît comme calque ; activé / désactivé par appareil, l’administrateur peut masquer un calque pour tous ; export en GPX ou KML. Tous les utilisateurs voient les lieux sur la carte."),
+    "it": ("📌 Luoghi propri", "(Altro → 🗺 Mappa): scegliere capanna, focolare, bici, tenda, auto, acqua, WC, pericolo, punto o un emoji proprio sotto la mappa in «📌 Posa» (a schermo intero il pulsante 📌) e toccare la mappa (solo l’amministratore e «File: gestire tutto»); un tocco mostra foto, nota, data e quota (con i dati di quota della Svizzera), «✥ Sposta», «🗑 Elimina» chiede nella pagina. I luoghi stanno nello zaino digitale in «🗺️ Karte/Meine Orte.geojson» (restano le ultime 20 versioni). Ogni file GPX, KML o GeoJSON nello zaino (ad es. esportato dall’app swisstopo) appare come livello proprio; acceso / spento per dispositivo, l’amministratore può nascondere un livello a tutti; esportazione GPX o KML. Tutti gli utenti vedono i luoghi sulla mappa."),
+    "rm": ("📌 Agens lieus", "(Dapli → 🗺 Charta): tscherner tegia, fuaina, velo, tenda, auto, aua, WC, privel, punct u in agen emoji sut la charta en «📌 Metter» (en il maletg entir il buttun 📌) e tutgar la charta (mo l’administratur e «Datotecas: administrar tut»); tutgar mussa foto, notizia, data ed autezza (cun las datas d’autezza da la Svizra), «✥ Spustar», «🗑 Stizzar» dumonda en la pagina. Ils lieus èn en il satgados digital en «🗺️ Karte/Meine Orte.geojson» (las ultimas 20 versiuns restan). Mintga datoteca GPX, KML u GeoJSON en il satgados (p.ex. export da l’app swisstopo) cumpara sco agen nivel; en / ora per apparat, l’administratur po zuppentar in nivel per tuts; export sco GPX u KML. Tut ils utilisaders vesan ils lieus sin la charta."),
 }
 
 

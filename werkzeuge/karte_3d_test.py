@@ -283,7 +283,11 @@ def teil_b(datei, web, bilder):
                 konsole = []
                 pg.on("console", lambda m: konsole.append(m.text[:200]) if m.type in ("warning", "error") else None)
                 tap = (lambda sel: pg.tap(sel, no_wait_after=True)) if mob else (lambda sel: pg.evaluate("s => document.querySelector(s).click()", sel))   # PC: the click in the page (under CI load with the 3D terrain Playwright's checks before a click hung 30 s); phone: a real tap
-                bereit = "() => window.KQMAP && KQMAP.loaded() && window.K3 && document.getElementById('kq-3d')"
+                bereit = "() => window.KQMAP && KQMAP.loaded() && window.K3 && document.getElementById('kbm-b')"
+
+                def dim(v):                              # «2D» / «3D» in the menu of the map (639zzzzzzzzzzzzzvd)
+                    pg.evaluate("() => KBM.open()"); tap("#kbm-view-" + v); pg.evaluate("() => KBM.close()")
+                gewaehlt = "() => { KBM.open(); const v = document.querySelector('#kbm-view [aria-pressed=true]').textContent; KBM.close(); return v; }"
 
                 def laden(fake):
                     pg.goto("about:blank")
@@ -296,14 +300,14 @@ def teil_b(datei, web, bilder):
                     pg.add_init_script(FAKE_KQ)
                     pg.goto(base + lage)
                     pg.wait_for_function(bereit, timeout=90000)
-                    pos = pg.evaluate("() => { const a = document.getElementById('kq-map').getBoundingClientRect(), b = document.querySelector('.kq-3d').getBoundingClientRect(); return [a.left, a.top, b.left, b.top]; }")
-                    ok(6 <= pos[2] - pos[0] <= 12 and 6 <= pos[3] - pos[1] <= 12 and pg.locator("#kq-map .kq-sw").count() == 1 and pg.locator("#kq-3d").inner_text() == "3D" and pg.locator("#kq-2d.on").count() == 1,
-                       f"{name}: ohne Topo-Karte Schalter «2D | 3D» oben links (wie im Bergtal), 2D an")
-                    tap("#kq-3d")
+                    pos = pg.evaluate("() => { const a = document.getElementById('kq-map').getBoundingClientRect(), b = document.getElementById('kbm-b').getBoundingClientRect(); return [a.left, a.top, b.left, b.top]; }")
+                    ok(6 <= pos[2] - pos[0] <= 12 and 6 <= pos[3] - pos[1] <= 12 and pg.evaluate("() => { KBM.open(); const n = document.querySelectorAll('#kbm-maps').length; KBM.close(); return n; }") == 0 and pg.evaluate(gewaehlt) == "2D",
+                       f"{name}: ohne Topo-Karte Ebenen-Knopf oben links nur mit «2D | 3D» (wie im Bergtal), 2D an")
+                    dim("3d")
                     pg.wait_for_selector("#kq-3dhint:not([hidden])", timeout=5000)
                     tx = pg.inner_text("#kq-3dhint")
                     ok("3D braucht die Höhendaten Schweiz" in tx and "Höhendaten Schweiz laden" in tx and not pg.evaluate("() => !!KQMAP.getTerrain() || K3.d3")
-                       and pg.locator("#kq-2d.on").count() == 1, f"{name}: ohne Höhendaten Hinweis «Höhendaten Schweiz laden», 2D bleibt")
+                       and pg.evaluate(gewaehlt) == "2D", f"{name}: ohne Höhendaten Hinweis «Höhendaten Schweiz laden», 2D bleibt")
                     if bilder:
                         pg.screenshot(path=os.path.join(bilder, f"karte3d_hinweis_{name}.png"))
                     tap("#kq-3dload")
@@ -326,11 +330,11 @@ def teil_b(datei, web, bilder):
                 ok(pg.evaluate("() => K3.from()") == "dem", f"{name}: ohne Topo-Relief kommen die Höhen aus /karte/dem")
                 if bilder:
                     pg.screenshot(path=os.path.join(bilder, f"karte3d_2d_{name}.png"))
-                tap("#kq-3d")
+                dim("3d")
                 try:
                     pg.wait_for_function("() => KQMAP.getPitch() > 40 && KQMAP.getTerrain() && KQMAP.getTerrain().source === 'kq-dem'", timeout=90000)
                 except Exception:
-                    print("  Zustand:", pg.evaluate("() => JSON.stringify({d3: K3.d3, from: K3.from(), pitch: KQMAP.getPitch(), terrain: KQMAP.getTerrain(), style: KQMAP.isStyleLoaded(), loaded: KQMAP.loaded(), on: document.querySelector('#kq-3d').className})"), "Konsole:", konsole[-5:], flush=True)
+                    print("  Zustand:", pg.evaluate("() => JSON.stringify({d3: K3.d3, from: K3.from(), pitch: KQMAP.getPitch(), terrain: KQMAP.getTerrain(), style: KQMAP.isStyleLoaded(), loaded: KQMAP.loaded(), menu: !!window.KBM})"), "Konsole:", konsole[-5:], flush=True)
                     raise
                 try:
                     pg.wait_for_function("() => (() => { try { return KQMAP.queryTerrainElevation(KQMAP.getCenter()) > 500; } catch (e) { return false; } })()", timeout=60000)
@@ -338,16 +342,16 @@ def teil_b(datei, web, bilder):
                     pass
                 pg.wait_for_timeout(3000)
                 el = pg.evaluate("() => { try { return KQMAP.queryTerrainElevation(KQMAP.getCenter()) || 0; } catch (e) { return -1; } }")
-                ok(pg.evaluate("() => !!KQMAP.getLayer('kq-hill') && K3.d3 && document.querySelector('#kq-3d').classList.contains('on') && KQMAP.dragRotate.isEnabled()")
+                ok(pg.evaluate("() => !!KQMAP.getLayer('kq-hill') && K3.d3 && KQMAP.dragRotate.isEnabled()") and pg.evaluate(gewaehlt) == "3D"
                    and dem and all(s == 200 for s in dem) and el > 500,
                    f"{name}: 3D aus /karte/dem – geneigt {pg.evaluate('() => Math.round(KQMAP.getPitch())')}°, Relief, {len(dem)} Kacheln (200), Gelände {el:.0f} m")
                 if bilder:
                     pg.screenshot(path=os.path.join(bilder, f"karte3d_3d_dem_{name}.png"), timeout=90000)
-                tap("#kq-2d")
+                dim("2d")
                 pg.wait_for_function("() => KQMAP.getPitch() < 0.01 && Math.abs(KQMAP.getBearing()) < 0.01 && !KQMAP.getTerrain() && !KQMAP.isMoving()", timeout=60000)
                 ok(not pg.evaluate("() => !!KQMAP.getLayer('kq-hill') || KQMAP.dragRotate.isEnabled() || KQMAP.getMaxPitch() !== 0"), f"{name}: 2D wieder von oben, ohne Drehen und Neigen")
                 # with the relief of the topo map: remembered over a reload, terrain from «relief»
-                tap("#kq-3d")
+                dim("3d")
                 pg.wait_for_function("() => K3.d3", timeout=10000)
                 pg.goto("about:blank"); pg.close(); pg = ctx.new_page()
                 pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
@@ -357,17 +361,16 @@ def teil_b(datei, web, bilder):
                 pg.goto(base + lage)
                 pg.wait_for_function(bereit, timeout=90000)
                 pg.wait_for_function("() => KQMAP.getPitch() > 40 && KQMAP.getTerrain() && KQMAP.getTerrain().source === 'relief'", timeout=90000)
-                pos = pg.evaluate("() => { const a = document.querySelector('#kq-map .kq-sw:not(.kq-3d)').getBoundingClientRect(), b = document.querySelector('.kq-3d').getBoundingClientRect(); return [a.left, a.bottom, b.left, b.top]; }")
-                ok(abs(pos[0] - pos[2]) < 1 and pos[3] >= pos[1] + 2, f"{name}: mit Topo-Karte «2D | 3D» direkt unter «Standard | Topo»")
+                ok(pg.evaluate("() => { KBM.open(); const n = [...document.querySelectorAll('#kbm button')].map(b => b.textContent).join(); KBM.close(); return n; }") == "Standard,Topo,2D,3D" and pg.evaluate(gewaehlt) == "3D", f"{name}: mit Topo-Karte Kacheln und «2D | 3D» im Ebenen-Knopf, 3D an")
                 ok(pg.evaluate("() => K3.from()") == "relief" and not pg.evaluate("() => !!KQMAP.getLayer('kq-hill')"), f"{name}: mit Topo-Relief: 3D gemerkt, Gelände aus «relief» (kein zweites Relief)")
                 pg.wait_for_timeout(2500)
                 if bilder:
                     pg.screenshot(path=os.path.join(bilder, f"karte3d_3d_relief_{name}.png"), timeout=90000)
-                pg.evaluate("() => document.querySelector('#kq-map .kq-sw:not(.kq-3d) button[data-v=std]').click()")
+                pg.evaluate("() => { KBM.open(); document.querySelector('#kbm-maps [data-v=std]').click(); KBM.close(); }")
                 pg.wait_for_function("() => KQMAP.getTerrain() && KQMAP.getTerrain().source === 'kq-dem' && !!KQMAP.getLayer('kq-hill') && !KQMAP.getStyle().sources.topo", timeout=60000)
                 ok(len(dem) == n_dem and pg.evaluate("() => /\\/relief\\//.test(KQMAP.getStyle().sources['kq-dem'].tiles[0]) && document.querySelector('#kq-map .kq-attr').textContent.includes('swisstopo')"),
                    f"{name}: «Standard»: 3D bleibt (Relief der Topo-Karte als eigene Quelle, eigene Schattierung, Quelle © swisstopo)")
-                pg.evaluate("() => document.querySelector('#kq-map .kq-sw:not(.kq-3d) button[data-v=topo]').click()")
+                pg.evaluate("() => { KBM.open(); document.querySelector('#kbm-maps [data-v=topo]').click(); KBM.close(); }")
                 pg.wait_for_function("() => KQMAP.getTerrain() && KQMAP.getTerrain().source === 'relief' && !KQMAP.getLayer('kq-hill')", timeout=60000)
                 ok(True, f"{name}: zurück auf «Topo»: Gelände wieder aus «relief»")
                 # full screen: under CI load (software WebGL, 3D terrain) the page is busy drawing, so wait until the map
@@ -386,10 +389,10 @@ def teil_b(datei, web, bilder):
                         raise AssertionError(f"{name}: Vollbild {'an' if an else 'aus'} kam nicht – {zu}")
                 vollbild(True)
                 pg.wait_for_timeout(600)
-                vis = pg.evaluate("() => { const r = document.querySelector('.kq-3d').getBoundingClientRect(); return r.top >= 0 && r.bottom < innerHeight && r.width > 40; }")
-                tap("#kq-2d")
+                vis = pg.evaluate("() => { KBM.open(); const r = document.getElementById('kbm-view').getBoundingClientRect(); KBM.close(); return r.top >= 0 && r.bottom < innerHeight && r.width > 40; }")
+                dim("2d")
                 pg.wait_for_function("() => KQMAP.getPitch() < 1 && !KQMAP.getTerrain()", timeout=60000)
-                tap("#kq-3d")
+                dim("3d")
                 pg.wait_for_function("() => KQMAP.getPitch() > 40 && !!KQMAP.getTerrain()", timeout=90000)
                 pg.wait_for_timeout(2000)
                 if bilder:
@@ -398,7 +401,7 @@ def teil_b(datei, web, bilder):
                 vollbild(False)
                 # back to 2D only as clean-up: a direct click (Playwright's «stable» check waited 30 s for the 3D map
                 # under CI load right after leaving full screen)
-                pg.evaluate("() => document.getElementById('kq-2d').click()")
+                pg.evaluate("() => KBM.open(), document.getElementById('kbm-view-2d').click(), KBM.close()")
                 ok(not errs, f"{name}: keine JS-Fehler" + (" – " + "; ".join(errs[:3]) if errs else ""))
                 ctx.close()
             ok(not aussen, "keine Anfrage nach aussen" + (" – " + ", ".join(aussen[:3]) if aussen else ""))

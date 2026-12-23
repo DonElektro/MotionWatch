@@ -917,7 +917,9 @@ def topo_im_browser(pg, base, name, bilder, mob, echt, ansicht=None, ausschnitt=
     pg.wait_for_timeout(700)
     f0 = pg.evaluate("() => KQ.file()")
     ok(f0 == "style_topo_dark.json", f"{name}: Vorgabe Topo, dunkel wie die Seite ({f0})")
-    ok(pg.locator(".kq-sw:not(.kq-3d)").is_visible() and pg.locator(".kq-sw:not(.kq-3d) button.on").inner_text() == "Topo", f"{name}: Schalter «Standard | Topo» sichtbar, Topo an")
+    pg.locator("#kbm-b").click()
+    ok(pg.locator("#kbm-maps button").all_inner_texts()[:2] == ["Standard", "Topo"] and pg.locator("#kbm-maps [aria-pressed=true]").inner_text() == "Topo", f"{name}: Ebenen-Knopf mit «Standard» und «Topo», Topo an")
+    pg.evaluate("() => KBM.close()")
     at = pg.inner_text("#kq-at")
     ok("OpenStreetMap-Mitwirkende" in at and "swisstopo" in at, f"{name}: Quellenangabe Topo «{at}»")
     leg = pg.locator(".kq-leg")
@@ -929,7 +931,7 @@ def topo_im_browser(pg, base, name, bilder, mob, echt, ansicht=None, ausschnitt=
     pg.evaluate("""() => { KQMAP.addSource('probe', {type: 'geojson', data: {type: 'FeatureCollection', features: [{type: 'Feature', properties: {},
         geometry: {type: 'LineString', coordinates: [[%f, %f], [%f, %f]]}}]}});
         KQMAP.addLayer({id: 'probe-l', type: 'line', source: 'probe', paint: {'line-color': '#e0281e', 'line-width': 4}}); }""" % (lo - 0.01, la, lo + 0.01, la + 0.005))
-    pg.locator(".kq-sw button[data-v=std]").click()
+    pg.locator("#kbm-b").click(); pg.locator("#kbm-maps [data-v=std]").click(); pg.evaluate("() => KBM.close()")
     pg.wait_for_function("() => KQ.file() === 'style_dark.json' && KQMAP.isStyleLoaded() && !KQMAP.getLayer('topo_hk')", timeout=30000)
     pg.wait_for_function(fertig, timeout=60000); pg.wait_for_timeout(500)
     ok(pg.evaluate("() => !!KQMAP.getLayer('probe-l') && !!KQMAP.getSource('probe')"), f"{name}: eigene Ebene (z. B. Tour) bleibt beim Wechsel")
@@ -937,7 +939,7 @@ def topo_im_browser(pg, base, name, bilder, mob, echt, ansicht=None, ausschnitt=
     pg.screenshot(path=os.path.join(bilder, f"standard_dunkel_{name}.png"))
     pg.evaluate("() => toggleTheme()")                     # dark -> light (the button of the header, also when it is folded away)
     pg.wait_for_function("() => KQ.file() === 'style.json' && KQMAP.isStyleLoaded()", timeout=30000)
-    pg.locator(".kq-sw button[data-v=topo]").click()
+    pg.locator("#kbm-b").click(); pg.locator("#kbm-maps [data-v=topo]").click(); pg.evaluate("() => KBM.close()")
     pg.wait_for_function("() => KQ.file() === 'style_topo.json' && KQMAP.isStyleLoaded() && !!KQMAP.getLayer('topo_hk')", timeout=30000)
     pg.wait_for_function(fertig, timeout=60000); pg.wait_for_timeout(700)
     ok(pg.evaluate("() => KQMAP.getStyle().layers[0].paint['background-color']") in ("#f6f4ee",), f"{name}: hell: Topo hell")

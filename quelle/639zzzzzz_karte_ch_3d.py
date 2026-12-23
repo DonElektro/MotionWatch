@@ -306,7 +306,6 @@ _HX_K3 = {
     "3D – two fingers turn and tilt the map": ("3D – mit zwei Fingern drehen und neigen", "3D – deux doigts pour tourner et incliner la carte",
                                               "3D – due dita per ruotare e inclinare la mappa", "3D – dus dets per volver ed inclinar la charta"),
     "2D – map from above": ("2D – Karte von oben", "2D – carte vue d’en haut", "2D – mappa vista dall’alto", "2D – charta da sura"),
-    "Map view": ("Kartenansicht", "Vue de la carte", "Vista della mappa", "Vista da la charta"),
 }
 hx_register(_HX_K3)
 
@@ -320,12 +319,7 @@ def k3_tx():
 
 # ---- the browser part (only on the map of Switzerland; the Bergtal has its own switch) ----------------------------------------------
 K3_CSS = """
-#kq-map .kq-3d.kq-3d-2{top:52px}
-#kq-map.kq-fs .kq-3d.kq-3d-2{top:calc(52px + env(safe-area-inset-top,0px))}
-.kq-3dhint{position:absolute;left:8px;top:52px;z-index:5;max-width:min(300px,calc(100% - 70px));background:rgba(255,255,255,.96);color:#123;border-radius:10px;padding:8px 10px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.kq-3d-2~.kq-3dhint{top:96px}
-#kq-map.kq-fs .kq-3dhint{top:calc(52px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px))}
-#kq-map.kq-fs .kq-3d-2~.kq-3dhint{top:calc(96px + env(safe-area-inset-top,0px))}
+.kq-3dhint{position:absolute;left:calc(10px + var(--kl,0px));top:calc(64px + var(--kt,0px));z-index:5;max-width:min(300px,calc(100% - 78px));background:rgba(255,255,255,.96);color:#123;border-radius:10px;padding:8px 10px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .kq-3dhint a{color:#1a5fd0;font-weight:600;display:inline-block;margin-top:4px;min-height:28px;line-height:28px}
 body:not(.light) .kq-3dhint{background:rgba(22,25,28,.94);color:#e6eaef}body:not(.light) .kq-3dhint a{color:#8ab8ff}
 """
@@ -334,7 +328,7 @@ K3_JS = r"""
 (function () {
   const K3 = window.K3 = /*K3STATE*/{}, TX = /*K3TX*/{};
   const L = () => { try { return LANG || "de"; } catch (e) { return "de"; } };
-  const T = k => (TX[L()] || {})[k] || (TX.en || {})[k] || k;
+  const T = K3.T = k => (TX[L()] || {})[k] || (TX.en || {})[k] || k;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const dark = () => !(document.body && document.body.classList.contains("light"));
   const EX = /*K3EX*/1.3;
@@ -377,7 +371,7 @@ K3_JS = r"""
     document.querySelectorAll("#kq-map .kq-attr").forEach(a => { if (!window.KQ || !KQ.at) return; KQ.at(a);
       if (K3.d3 && !/swisstopo/.test(a.textContent)) { const x = el("a", "", "swisstopo"); x.href = "https://www.swisstopo.admin.ch"; x.target = "_blank"; x.rel = "noopener"; a.append(" · © ", x); } });
   }
-  function paint() { document.querySelectorAll(".kq-3d button").forEach(b => { const on = (b.dataset.v === "3d") === K3.d3; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }); }
+  const paint = () => document.dispatchEvent(new CustomEvent("kq-ansicht"));   // the menu of the map (639zzzzzzzzzzzzzvd) follows
   function hint() {
     const box = document.getElementById("kq-map"); if (!box) return; let h = document.getElementById("kq-3dhint");
     if (!h) { h = el("div", "kq-3dhint"); h.id = "kq-3dhint"; h.setAttribute("role", "status"); box.appendChild(h); h.onclick = e => e.stopPropagation(); }
@@ -423,12 +417,6 @@ K3_JS = r"""
   window.kq3d = m => {
     if (K3.host || !m || map) return;
     map = m; const box = document.getElementById("kq-map"); if (!box) return;
-    const sw = el("div", "kq-sw kq-3d"); sw.setAttribute("role", "group"); sw.setAttribute("aria-label", T("Map view"));
-    if (box.querySelector(".kq-sw")) sw.classList.add("kq-3d-2");      // under «Standard | Topo»
-    [["2d", "2D", "2D – map from above"], ["3d", "3D", "3D – two fingers turn and tilt the map"]].forEach(([v, n, tt]) => {
-      const b = el("button", "", n); b.type = "button"; b.dataset.v = v; b.id = "kq-" + v; b.title = T(tt);
-      b.onclick = e => { e.stopPropagation(); K3.set(v === "3d"); }; sw.appendChild(b); });
-    box.appendChild(sw);
     let want = false; try { want = localStorage.getItem("mw-kq-3d") === "1"; } catch (e) {}
     K3.d3 = want && !!K3.src(); paint();
     m.on("style.load", () => { if (ready) apply(); });                  // «Standard / Topo», light / dark: a new style
@@ -456,11 +444,11 @@ def kq_page():                                              # + 639zzzzzz: the s
 
 # ---- the manual: one point after the offline map (5 languages) ---------------------------------------------------------------------
 _HELP_K3 = {
-    "de": ("🏔 Schweizer Karte in 3D", "(Mehr → 🗺 Karte, Schalter «2D | 3D» oben links): das Gelände in 3D – mit zwei Fingern (am PC rechte Maustaste) drehen und neigen, der Kompass stellt zurück; geht auch im Vollbild «⛶». Die Höhen kommen aus dem Relief der Topo-Karte (swissALTI3D, © swisstopo) oder, ohne Topo-Karte, aus den «⛰ Höhendaten Schweiz» (DHM25, © swisstopo): MoveEye rechnet die Höhen-Kacheln selbst und merkt sie sich (höchstens 256 MB). Ohne beides zeigt «3D» den Weg zum Laden der Höhendaten. Die Wahl merkt sich der Browser."),
-    "en": ("🏔 Map of Switzerland in 3D", "(More → 🗺 Map, switch “2D | 3D” top left): the terrain in 3D – turn and tilt with two fingers (on a PC the right mouse button), the compass turns it back; also in full screen “⛶”. The heights come from the relief of the topo map (swissALTI3D, © swisstopo) or, without the topo map, from the “⛰ Height data of Switzerland” (DHM25, © swisstopo): MoveEye computes the height tiles itself and keeps them (at most 256 MB). Without either, “3D” shows how to load the height data. The browser remembers the choice."),
-    "fr": ("🏔 Carte de la Suisse en 3D", "(Plus → 🗺 Carte, bouton « 2D | 3D » en haut à gauche) : le terrain en 3D – tourner et incliner avec deux doigts (sur PC le bouton droit de la souris), la boussole remet en place ; aussi en plein écran « ⛶ ». Les altitudes viennent du relief de la carte topo (swissALTI3D, © swisstopo) ou, sans carte topo, des « ⛰ Données d’altitude de la Suisse » (DHM25, © swisstopo) : MoveEye calcule lui-même les tuiles d’altitude et les garde (256 Mo au plus). Sans l’un ni l’autre, « 3D » montre comment charger les données d’altitude. Le navigateur retient le choix."),
-    "it": ("🏔 Mappa della Svizzera in 3D", "(Altro → 🗺 Mappa, interruttore «2D | 3D» in alto a sinistra): il terreno in 3D – ruotare e inclinare con due dita (sul PC il tasto destro del mouse), la bussola rimette a posto; anche a schermo intero «⛶». Le quote vengono dal rilievo della mappa topo (swissALTI3D, © swisstopo) o, senza mappa topo, dai «⛰ Dati di quota della Svizzera» (DHM25, © swisstopo): MoveEye calcola da solo le tessere di quota e le conserva (al massimo 256 MB). Senza nessuno dei due, «3D» mostra come caricare i dati di quota. Il browser ricorda la scelta."),
-    "rm": ("🏔 Charta da la Svizra en 3D", "(Dapli → 🗺 Charta, cumutatur «2D | 3D» sura a sanestra): il terren en 3D – volver ed inclinar cun dus dets (sin il PC il buttun dretg da la mieur), la busla metta enavos; er en il maletg entir «⛶». Las autezzas vegnan dal relief da la charta topo (swissALTI3D, © swisstopo) u, senza charta topo, da las «⛰ Datas d’autezza da la Svizra» (DHM25, © swisstopo): MoveEye quinta sez ils quadrels d’autezza e als tegna (al pli 256 MB). Senza in u l’auter mussa «3D» co chargiar las datas d’autezza. Il navigatur sa regorda da la tscherna."),
+    "de": ("🏔 Schweizer Karte in 3D", "(Mehr → 🗺 Karte, Ebenen-Knopf oben links, «2D | 3D»): das Gelände in 3D – mit zwei Fingern (am PC rechte Maustaste) drehen und neigen, der Kompass stellt zurück; geht auch im Vollbild «⛶». Die Höhen kommen aus dem Relief der Topo-Karte (swissALTI3D, © swisstopo) oder, ohne Topo-Karte, aus den «⛰ Höhendaten Schweiz» (DHM25, © swisstopo): MoveEye rechnet die Höhen-Kacheln selbst und merkt sie sich (höchstens 256 MB). Ohne beides zeigt «3D» den Weg zum Laden der Höhendaten. Die Wahl merkt sich der Browser."),
+    "en": ("🏔 Map of Switzerland in 3D", "(More → 🗺 Map, layers button top left, “2D | 3D”): the terrain in 3D – turn and tilt with two fingers (on a PC the right mouse button), the compass turns it back; also in full screen “⛶”. The heights come from the relief of the topo map (swissALTI3D, © swisstopo) or, without the topo map, from the “⛰ Height data of Switzerland” (DHM25, © swisstopo): MoveEye computes the height tiles itself and keeps them (at most 256 MB). Without either, “3D” shows how to load the height data. The browser remembers the choice."),
+    "fr": ("🏔 Carte de la Suisse en 3D", "(Plus → 🗺 Carte, bouton des couches en haut à gauche, « 2D | 3D ») : le terrain en 3D – tourner et incliner avec deux doigts (sur PC le bouton droit de la souris), la boussole remet en place ; aussi en plein écran « ⛶ ». Les altitudes viennent du relief de la carte topo (swissALTI3D, © swisstopo) ou, sans carte topo, des « ⛰ Données d’altitude de la Suisse » (DHM25, © swisstopo) : MoveEye calcule lui-même les tuiles d’altitude et les garde (256 Mo au plus). Sans l’un ni l’autre, « 3D » montre comment charger les données d’altitude. Le navigateur retient le choix."),
+    "it": ("🏔 Mappa della Svizzera in 3D", "(Altro → 🗺 Mappa, pulsante dei livelli in alto a sinistra, «2D | 3D»): il terreno in 3D – ruotare e inclinare con due dita (sul PC il tasto destro del mouse), la bussola rimette a posto; anche a schermo intero «⛶». Le quote vengono dal rilievo della mappa topo (swissALTI3D, © swisstopo) o, senza mappa topo, dai «⛰ Dati di quota della Svizzera» (DHM25, © swisstopo): MoveEye calcola da solo le tessere di quota e le conserva (al massimo 256 MB). Senza nessuno dei due, «3D» mostra come caricare i dati di quota. Il browser ricorda la scelta."),
+    "rm": ("🏔 Charta da la Svizra en 3D", "(Dapli → 🗺 Charta, buttun dals nivels sura a sanestra, «2D | 3D»): il terren en 3D – volver ed inclinar cun dus dets (sin il PC il buttun dretg da la mieur), la busla metta enavos; er en il maletg entir «⛶». Las autezzas vegnan dal relief da la charta topo (swissALTI3D, © swisstopo) u, senza charta topo, da las «⛰ Datas d’autezza da la Svizra» (DHM25, © swisstopo): MoveEye quinta sez ils quadrels d’autezza e als tegna (al pli 256 MB). Senza in u l’auter mussa «3D» co chargiar las datas d’autezza. Il navigatur sa regorda da la tscherna."),
 }
 
 
