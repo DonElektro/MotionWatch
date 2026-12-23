@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-23 06:42",
+ "generated": "2026-12-23 08:32",
  "versions": [
+  {
+   "version": "5.24.0",
+   "file": "webcam_bewegung_5_24_0.py",
+   "url": "",
+   "sha256": "0a299c9af068aad1d816139d9940e6f3496c4407c624f7d7c94b381db5d24566",
+   "date": "2026-12-23 08:32",
+   "notes": "🎲 Spiele auf der Homepage: 19 Spiele laufen direkt auf deiner Homepage (Einstellungen › System & Updates › Entwickler › Homepage, Schalter «Spiele»), ohne Verbindung zum Raspberry Pi; die Kachel «Spielecke» öffnet sie, sobald sie hochgeladen sind · 📄 Blatt-Scanner: ein Blatt vor die Kamera halten, scharfes Foto, von selbst ausgeschnitten und gerade gerechnet; Stellen schwärzen, im Rucksack speichern, Text kopieren oder von Claude lösen lassen – vor der Freigabe geht nichts ins Internet · 🔏 «Verstecktes im Kanal» neu aufgebaut: fünf Kanäle, Gruppen, Mehr / Weniger, Ausblenden · 🎮 Spielesammlung",
+   "size": 3990803,
+   "sig": "d64377fabe53147309c17c64218c512fdedf022f2b09f00f52de5e30457e2a79a14c42e71481bcb148c742eba5474015a5ef60304ca88f95b607e464f9c6e80b",
+   "data": {
+    "file": "moveeye_daten_5_24_0.zip",
+    "url": "",
+    "sha256": "039ab4090bcf23e31676122e270d50b258a253a7f9f768e34565ec4410719686",
+    "size": 29075720,
+    "sig": "22cf78c102444b9d9086d8c7205ba9287c4199a412beae0f7652a9e78da03d3bdb938756e6ff7c4ef6fff4d6192d6e4848acfa78224bfed080e6b8e20eff410c"
+   }
+  },
   {
    "version": "5.23.0",
    "file": "webcam_bewegung_5_23_0.py",
