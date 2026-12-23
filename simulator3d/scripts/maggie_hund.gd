@@ -691,8 +691,11 @@ func bellen(p: Vector3, n := 2, wer = null) -> void:
 
 
 func knurren(p: Vector3) -> void:
+	"""wie bellen(): der Ton kommt von Maggie selbst (3.128.0, vorher auf Talhöhe 0); p gilt nur, wenn es sie nicht gibt"""
 	if hund != null and is_instance_valid(hund):
 		idle(hund, "knurren", 1.4)                       # anim_tier.gd: ducks while growling
+		if (hund as Node3D).is_inside_tree():
+			p = VL((hund as Node3D).global_position) + Vector3(0, SCHNAUZE_H, 0)
 	sound(p, "growl", [[0.0, 1.1, 110.0, 95.0, 1.0]], -4.0, -22.0)
 
 
