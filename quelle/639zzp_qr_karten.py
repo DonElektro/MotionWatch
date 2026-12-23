@@ -1088,32 +1088,13 @@ QRK_PAGE = r"""<!doctype html>
 <title>MoveEye - QR command cards</title>
 <style>
 /*BASECSS*/
-main{padding:16px;max-width:900px;margin:0 auto;box-sizing:border-box}
-.qk-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 6px}.qk-top h2{margin:0;flex:1 1 220px;font-size:20px}
-.qk-exp{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--yel);color:var(--yel);white-space:nowrap}
-.qk-st{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:0 0 14px}
-.qk-st.on{border-color:var(--grn)}.qk-st b{flex:1 1 200px}.qk-st .mut{font-size:12.5px;flex-basis:100%}
-.qk-sw{display:flex;align-items:center;gap:8px;font-weight:600;min-height:40px}
-.qk-f{display:grid;grid-template-columns:1fr;gap:10px}.qk-f label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
-.qk-f label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--txt);font-size:14px;min-height:40px}
-.qk-f input[type=text],.qk-f input[type=number],.qk-f select,.qk-f textarea{font:inherit;font-size:16px;min-height:42px;box-sizing:border-box;width:100%}
-.qk-f textarea{min-height:70px;resize:vertical;background:var(--field);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.qk-cmds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}@media(max-width:520px){.qk-cmds{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.qk-cmds button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;padding:6px 4px;line-height:1.15}
-.qk-cmds button i{font-style:normal;font-size:20px}.qk-cmds button.on{outline:2px solid var(--acc);background:var(--glow)}
-.qk-hint{font-size:12.5px;color:var(--mut)}.qk-hint.bad{color:var(--red)}.qk-hint.warn{color:var(--yel)}
-.qk-row{display:flex;gap:8px;flex-wrap:wrap}.qk-row button{min-height:42px;flex:1 1 auto}
-.qk-list{display:flex;flex-direction:column;gap:10px}
-.qk-c{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px}
-.qk-c.off{opacity:.62}.qk-c .pv{background:#fff;border-radius:8px;padding:3px;aspect-ratio:2/3;cursor:zoom-in;overflow:hidden}.qk-c .pv img{width:100%;height:100%;object-fit:contain;display:block}
-.qk-c b{font-size:15px;overflow-wrap:anywhere}.qk-c .w{font-size:13px;overflow-wrap:anywhere}.qk-c .mut{font-size:12px}
-.qk-c .bb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.qk-c .bb button,.qk-c .bb a{min-height:38px;padding:4px 10px;font-size:13px}
-.qk-tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin-left:6px;vertical-align:middle}
-.qk-tag.off{border-color:var(--org);color:var(--org)}.qk-tag.re{border-color:var(--yel);color:var(--yel)}
-.qk-new{display:none;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-top:12px}.qk-new.on{display:flex}
-.qk-new .pv{background:#fff;border-radius:10px;padding:6px;width:min(220px,60vw)}.qk-new .pv img{width:100%;display:block}
-.qk-danger{border-color:var(--red)!important}.qk-uses{font-size:12.5px;margin:4px 0 0;padding-left:18px}
-details.card>summary{cursor:pointer;font-weight:600}
+/* the look comes from the shared parts (639zzzzzzzzzzzzzva, class «ui»); here only the cards */
+.qk-f textarea{min-height:70px;resize:vertical}main #qk-cmds.qk-cmds{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:0}@media(max-width:520px){main #qk-cmds.qk-cmds{grid-template-columns:repeat(3,minmax(0,1fr))}}
+main #qk-cmds .u-tile{min-height:70px;padding:9px;font-size:13px}
+.qk-hint{font-size:13px;line-height:1.4;color:var(--mut);margin-top:8px}.qk-hint:empty{display:none}.qk-hint.bad{color:var(--red)}.qk-hint.warn{color:var(--yel)}
+:is(#ui,.ui) .qk-c{text-align:center;justify-content:flex-start!important;align-items:center}.qk-c .u-t{width:100%}.qk-c.off{opacity:.62}
+.qk-pv{background:#fff;border-radius:8px;padding:5px;box-sizing:border-box;width:auto;height:132px;object-fit:contain;display:block}.qk-pv.big{height:auto;width:min(300px,100%);margin:0 auto}
+.qk-tag{display:block;font-size:12px;color:var(--mut)}.qk-tag.off{color:var(--org)}.qk-tag.re{color:var(--yel)}.qk-uses{font-size:13px;margin:0;padding-left:18px;line-height:1.5}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -1123,28 +1104,31 @@ details.card>summary{cursor:pointer;font-weight:600}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
-  <div class="qk-top"><h2 id="qk-title">▦ Card workshop</h2><span class="qk-exp" id="qk-exp">experimental</span></div>
-  <div class="mut" id="qk-intro" style="margin:0 0 12px"></div>
-  <div class="qk-st" id="qk-st">…</div>
-  <section class="card" id="qk-make">
-    <h3 id="qk-make-t" style="margin:0 0 10px">New card</h3>
-    <div class="qk-f">
-      <div class="qk-cmds" id="qk-cmds"></div>
-      <label><span id="qk-l-name">Name on the card</span><input type="text" id="qk-name" maxlength="40" autocomplete="off"></label>
-      <div id="qk-fields" class="qk-f"></div>
-      <label><span id="qk-l-desc">Short description (under the code)</span><input type="text" id="qk-desc" maxlength="120" autocomplete="off"></label>
+<main class="ui">
+  <h2 class="u-h"><span class="u-ic" aria-hidden="true">🪪</span><span id="qk-title">Card workshop</span></h2>
+  <div class="u-bl" id="qk-st"></div>
+  <button type="button" class="u-btn" id="qk-open" data-u-open="qk-make"><i class="u-e" hidden>➕</i><span class="u-t" id="qk-make-t">New card</span></button>
+  <p class="u-sub" id="qk-list-t">My cards</p><div class="u-grid" id="qk-list"></div>
+  <div class="u-bl" id="qk-more">
+    <details class="u-fold" id="qk-used" data-mwb-skip hidden><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">🕘</span><span class="u-t" id="qk-used-t">Last uses</span></summary><div class="u-in"><ul class="qk-uses u-mut" id="qk-uses"></ul></div></details>
+    <details class="u-fold" data-mwb-skip><summary class="u-row u-go"><span class="u-ic" aria-hidden="true">💡</span><span class="u-t" id="qk-how-s">How it works</span></summary><div class="u-in"><p class="u-mut" id="qk-intro" style="margin:0 0 8px"></p><ul id="qk-how" class="qk-uses u-mut"></ul></div></details>
+  </div>
+  <div class="u-bl"><details class="u-fold" data-mwb-skip><summary class="u-row u-go u-bad"><span class="u-t" id="qk-rot-s">Make all cards invalid</span></summary>
+    <div class="u-in"><p class="u-mut" id="qk-rot-p" style="margin:0"></p><button type="button" class="u-btn u-red" id="qk-rot">⚠ New key</button></div></details></div>
+  <p class="u-sub" id="qk-exp">experimental</p>
+  <section id="qk-one" hidden></section>
+  <section id="qk-make" hidden>
+    <div class="qk-cmds u-grid" id="qk-cmds"></div>
+    <div class="u-bl u-pad qk-f">
+      <label class="u-f" style="margin:0"><span id="qk-l-name">Name on the card</span><input type="text" id="qk-name" maxlength="40" autocomplete="off"></label>
+      <div id="qk-fields"></div>
+      <label class="u-f"><span id="qk-l-desc">Short description (under the code)</span><input type="text" id="qk-desc" maxlength="120" autocomplete="off"></label>
       <div class="qk-hint" id="qk-size"></div>
-      <div class="qk-row"><button type="button" id="qk-go">▦ Make the card</button></div>
-      <div class="qk-hint bad" id="qk-err"></div>
+      <button type="button" class="u-btn" id="qk-go">Make the card</button>
+      <div class="qk-hint bad" id="qk-err" role="status"></div>
     </div>
-    <div class="qk-new" id="qk-new"><div class="pv"><img id="qk-new-img" alt=""></div><div style="flex:1 1 200px"><b id="qk-new-n"></b><div class="mut" id="qk-new-w"></div>
-      <div class="qk-row" style="margin-top:8px" id="qk-new-b"></div></div></div>
+    <div class="u-bl" id="qk-new" hidden><div class="u-pad u-mid"><img class="qk-pv big" id="qk-new-img" alt=""><div class="u-big" id="qk-new-n" style="margin-top:10px"></div><div class="u-mut" id="qk-new-w"></div></div><div id="qk-new-b"></div></div>
   </section>
-  <section class="card"><h3 id="qk-list-t" style="margin:0 0 10px">My cards</h3><div class="qk-list" id="qk-list">…</div></section>
-  <details class="card qk-danger"><summary id="qk-rot-s">Make all cards invalid</summary>
-    <p class="mut" id="qk-rot-p"></p><button type="button" class="sec" id="qk-rot">⚠ New key</button></details>
-  <details class="card"><summary id="qk-how-s">How it works</summary><ul id="qk-how" class="mut"></ul></details>
 </main>
 <script>
 /*COMMON*/
@@ -1152,16 +1136,16 @@ details.card>summary{cursor:pointer;font-weight:600}
 (async function () {
   try { await initAppearance(); } catch (e) {}
   const $i = id => document.getElementById(id);
-  const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+  const E = UI.el;
   const L = () => { try { return LANG || "de"; } catch (e) { return "de"; } };
   const api = async (b) => { try { const r = await fetch("/api/qrk", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({lang: L()}, b || {}))});
     return await r.json(); } catch (e) { return {ok: false, error: t("No connection to MoveEye.")}; } };
   document.title = "MoveEye – " + t("Card workshop");
-  $i("qk-title").textContent = "▦ " + t("Card workshop"); $i("qk-exp").textContent = t("experimental");
+  $i("qk-title").textContent = t("Card workshop"); $i("qk-exp").textContent = t("experimental");
   $i("qk-intro").textContent = t("Make a card with a QR code: hold it in front of the camera and MoveEye does what is on it. Only cards of this MoveEye count.");
   $i("qk-make-t").textContent = t("New card"); $i("qk-list-t").textContent = t("My cards");
   $i("qk-l-name").textContent = t("Name on the card"); $i("qk-l-desc").textContent = t("Short description (under the code)");
-  $i("qk-go").textContent = "▦ " + t("Make the card"); $i("qk-rot-s").textContent = "⚠ " + t("Make all cards invalid");
+  $i("qk-go").textContent = t("Make the card"); $i("qk-used-t").textContent = t("Last uses"); $i("qk-rot-s").textContent = t("Make all cards invalid");
   $i("qk-rot-p").textContent = t("A new key makes every printed card invalid at once (lost or copied cards). You can print each card again afterwards.");
   $i("qk-rot").textContent = "⚠ " + t("New key"); $i("qk-how-s").textContent = t("How it works");
   ["Hold the card still, about an arm’s length in front of the head camera (wide angle: closer). Short texts read from further away.",
@@ -1176,23 +1160,19 @@ details.card>summary{cursor:pointer;font-weight:600}
     paintState(); if (!$i("qk-cmds").childElementCount) paintCmds(); paintList();
   }
   function paintState() {
-    const s = J.state, b = $i("qk-st"); b.textContent = ""; b.classList.toggle("on", s.on && !s.pause);
+    const s = J.state, b = $i("qk-st"); b.textContent = "";
     // 06.12.2026 (owner, menu rebuild): one place per setting - the switch is under Einstellungen › Bedienung & Anzeigen › QR-Befehls-Karten; here «→ …»
-    const lab = E("div", "qk-sw"); lab.append(E("span", "", t("Read QR cards (experimental)") + ": " + (s.on ? t("on") : t("off")) + " "));
-    const go = E("a", "btn sec", t("→ Settings")); go.id = "qk-on"; go.href = "/settings?setting=qrk_on"; go.style.textDecoration = "none"; lab.appendChild(go); b.appendChild(lab);
-    b.appendChild(E("b", "", s.on ? (s.pause ? "⏸ " + t("Pause") + ": " + s.pause_t : "▶ " + t("Looking for cards") + " · " + (s.cams || []).map(c => t(c === "head" ? "Head view" : "Wide view")).join(" + ")) : t("Off – nothing is read.")));
-    const m = [t("Decoder") + ": " + s.dec + (s.ms != null ? " (" + Math.round(s.ms) + " ms)" : "")];
+    const m = [s.on ? (s.pause ? "⏸ " + t("Pause") + ": " + s.pause_t : t("Looking for cards") + " · " + (s.cams || []).map(c => t(c === "head" ? "Head view" : "Wide view")).join(" + ")) : t("Off – nothing is read."),
+      t("Decoder") + ": " + s.dec + (s.ms != null ? " (" + Math.round(s.ms) + " ms)" : "")];
     if (s.last) m.push(t("Last card") + ": «" + s.last.name + "» " + (s.last.ok ? "✓" : "✕ " + (s.last.msg_t || "")));
-    m.push(t("Settings → Controls & displays → QR command cards"));
-    b.appendChild(E("div", "mut", m.join(" · ")));
+    const go = UI.row({ic: "📷", t: t("Read QR cards (experimental)"), sub: m.join(" · "), v: s.on ? t("on") : t("off"), href: "/settings?setting=qrk_on", id: "qk-on"}); go.title = t("Settings → Controls & displays → QR command cards"); b.appendChild(go);
   }
   function paintCmds() {
     const box = $i("qk-cmds"); box.textContent = "";
-    J.choices.cmds.forEach(c => { const b = E("button", "sec" + (c.c === CMD ? " on" : "")); b.type = "button"; b.dataset.c = c.c;
-      b.append(E("i", "", c.icon), E("span", "", c.label)); b.onclick = () => { CMD = c.c; paintCmds(); paintFields(); }; box.appendChild(b); });
+    J.choices.cmds.forEach(c => { const b = UI.tile({ic: c.icon, t: c.label, pressed: c.c === CMD, on: () => { CMD = c.c; paintCmds(); }}); b.dataset.c = c.c; box.appendChild(b); });
     paintFields();
   }
-  function inp(lbl, el_) { const l = E("label"); l.append(E("span", "", lbl), el_); return l; }
+  function inp(lbl, el_) { const l = E("label", "u-f"); l.append(E("span", "", lbl), el_); return l; }
   function sel(opts, val) { const s = E("select"); opts.forEach(o => { const x = E("option", "", o[1]); x.value = o[0]; s.appendChild(x); }); if (val != null) s.value = val; return s; }
   function onoff() { return sel([["1", t("on")], ["0", t("off")]], "1"); }
   function paintFields() {
@@ -1200,7 +1180,7 @@ details.card>summary{cursor:pointer;font-weight:600}
     if ("PSN".includes(CMD)) {
       F.text = E("textarea"); F.text.id = "qk-text"; F.text.maxLength = C.text_max;
       box.appendChild(inp(CMD === "P" ? t("Text of the push message") : CMD === "S" ? t("Text to read aloud") : t("Text of the note"), F.text));
-      if (CMD === "P") { const l = E("label", "chk"); F.photo = E("input"); F.photo.type = "checkbox"; F.photo.checked = true; l.append(F.photo, E("span", "", t("with the photo of the camera"))); box.appendChild(l); }
+      if (CMD === "P") { const l = UI.sw({t: t("with the photo of the camera"), checked: true}); l.style.padding = "0"; F.photo = l.querySelector("input"); box.appendChild(l); }
       F.tc = sel([["0", t("Text on the MoveEye (recommended)")], ["1", t("Text in the code")]], "0"); F.tc.id = "qk-tc";
       box.appendChild(inp(t("Where is the text?"), F.tc));
       const tn = E("div", "qk-hint"); tn.id = "qk-tc-n"; box.appendChild(tn);
@@ -1246,43 +1226,46 @@ details.card>summary{cursor:pointer;font-weight:600}
     const b = $i("qk-go"); b.disabled = true; $i("qk-err").textContent = "";
     const r = await api(Object.assign(fields(), {action: "create"})); b.disabled = false;
     if (!r.ok) { $i("qk-err").textContent = "⚠ " + (r.error || "error"); return; }
-    const c = r.card, box = $i("qk-new"); box.classList.add("on");
+    const c = r.card, box = $i("qk-new"); box.hidden = false;
     $i("qk-new-img").src = "/api/qrk/card/" + c.id + ".svg?lang=" + L() + "&t=" + Date.now(); $i("qk-new-n").textContent = "✓ " + c.name; $i("qk-new-w").textContent = c.what;
     const bb = $i("qk-new-b"); bb.textContent = ""; buttons(c, bb, true);
     $i("qk-name").value = ""; $i("qk-desc").value = ""; if (F.text) F.text.value = ""; await load();
     box.scrollIntoView({behavior: "smooth", block: "nearest"});
   };
   function buttons(c, bb, fresh) {
-    const a = (txt, href, dl) => { const x = E("a", "btn sec", txt); x.href = href; if (dl) x.setAttribute("download", ""); else { x.target = "_blank"; x.rel = "noopener"; } bb.appendChild(x); return x; };
-    a("🖨 " + t("Print"), "/karten/print?id=" + c.id + "&lang=" + L());
-    a("⬇ PNG", "/api/qrk/card/" + c.id + ".png?dl=1&lang=" + L(), true); a("⬇ SVG", "/api/qrk/card/" + c.id + ".svg?dl=1&lang=" + L(), true);
+    const a = (ic, txt, href, dl) => { const x = UI.row({ic: ic, t: txt, href: href, go: false, cls: "u-act"}); if (dl) x.setAttribute("download", ""); else { x.target = "_blank"; x.rel = "noopener"; } bb.appendChild(x); };
+    a("🖨", t("Print"), "/karten/print?id=" + c.id + "&lang=" + L());
+    a("⬇", "PNG", "/api/qrk/card/" + c.id + ".png?dl=1&lang=" + L(), true); a("⬇", "SVG", "/api/qrk/card/" + c.id + ".svg?dl=1&lang=" + L(), true);
     if (fresh) return;
-    const bt = (txt, fn, cls) => { const x = E("button", cls || "sec", txt); x.type = "button"; x.onclick = fn; bb.appendChild(x); return x; };
-    if (c.editable) bt("✎ " + t("Change the text"), async () => { const v = prompt(t("New text (the printed card stays valid):"), c.text); if (v == null) return;
+    const bt = (ic, txt, fn, cls) => bb.appendChild(UI.row({ic: ic, t: txt, on: fn, cls: cls || "u-act"}));
+    if (c.editable) bt("✎", t("Change the text"), async () => { const v = prompt(t("New text (the printed card stays valid):"), c.text); if (v == null) return;
       const r = await api({action: "text", id: c.id, text: v}); toast(r.ok ? "✓ " + t("Text changed – no new print needed.") : "⚠ " + (r.error || "error")); load(); });
-    if (!c.off) bt("▶ " + t("Try out"), async () => { const r = await api({action: "try", id: c.id}); toast(r.ok ? "✓ " + c.name + (r.msg ? " · " + r.msg : "") : "⚠ " + (r.error || r.msg || "error")); load(); });
-    bt(c.off ? "✓ " + t("Allow again") : "⛔ " + t("Revoke card"), async () => { await api({action: c.off ? "unrevoke" : "revoke", id: c.id}); load(); });
-    bt("🗑 " + t("Delete"), async () => { if (!confirm(t("Delete this card? Printed copies stop working."))) return; await api({action: "delete", id: c.id}); load(); });
+    if (!c.off) bt("▶", t("Try out"), async () => { const r = await api({action: "try", id: c.id}); toast(r.ok ? "✓ " + c.name + (r.msg ? " · " + r.msg : "") : "⚠ " + (r.error || r.msg || "error")); load(); });
+    bt(c.off ? "✓" : "⛔", c.off ? t("Allow again") : t("Revoke card"), async () => { await api({action: c.off ? "unrevoke" : "revoke", id: c.id}); load(); });
+    bt("🗑", t("Delete"), async () => { if (!confirm(t("Delete this card? Printed copies stop working."))) return; await api({action: "delete", id: c.id}); load(); }, "u-bad");
+  }
+  const src = c => "/api/qrk/card/" + c.id + ".svg?lang=" + L();
+  const tags = (c, h) => { if (c.tc) h.appendChild(E("small", "qk-tag", t("Text in the code"))); if (c.off) h.appendChild(E("small", "qk-tag off", t("card revoked"))); else if (c.reprint) h.appendChild(E("small", "qk-tag re", t("print again (new key)"))); };
+  let ONE = "";                                             // the card shown big (level qk-one)
+  function paintOne() {
+    const c = ONE && J.cards.find(x => x.id === ONE), box = $i("qk-one"); if (!ONE) return; if (!c) { UI.close("qk-one"); return; }
+    let b = box.querySelector(".qk-in"); if (!b) { b = E("div", "qk-in"); box.appendChild(b); } b.textContent = "";
+    const top = E("div", "u-bl u-pad u-mid"), im = E("img", "qk-pv big"), h = E("div", "u-big", c.name), d = s => s ? s.replace("T", " ").slice(0, 16) : ""; im.alt = ""; im.src = src(c); h.style.marginTop = "10px";
+    tags(c, h);
+    top.append(im, h, E("div", "", c.what), E("div", "u-mut", t("made on") + " " + d(c.made) + " · " + (c.used ? t("last used") + " " + d(c.used) + " (" + c.n + "×)" : t("never used"))
+      + " · " + trf("about {a} m", {a: fmt(c.range.card)})));
+    const bb = E("div", "u-bl"); buttons(c, bb, false); b.append(top, bb);
   }
   function paintList() {
     const box = $i("qk-list"); box.textContent = "";
-    if (!J.cards.length) { box.appendChild(E("div", "mut", t("No cards yet."))); return; }
+    if (!J.cards.length) box.appendChild(E("p", "u-mut", t("No cards yet.")));
     J.cards.forEach(c => {
-      const r = E("div", "qk-c" + (c.off ? " off" : "")); r.dataset.id = c.id;
-      const pv = E("div", "pv"), im = E("img"); im.loading = "lazy"; im.alt = ""; im.src = "/api/qrk/card/" + c.id + ".svg?lang=" + L(); pv.appendChild(im);
-      pv.onclick = () => window.open("/karten/print?id=" + c.id + "&lang=" + L(), "_blank", "noopener");
-      const b = E("div"); const h = E("b", "", c.icon + " " + c.name);
-      if (c.tc) h.appendChild(E("span", "qk-tag", t("Text in the code")));
-      if (c.off) h.appendChild(E("span", "qk-tag off", t("card revoked"))); else if (c.reprint) h.appendChild(E("span", "qk-tag re", t("print again (new key)")));
-      b.append(h, E("div", "w", c.what));
-      const d = s => s ? s.replace("T", " ").slice(0, 16) : "";
-      b.appendChild(E("div", "mut", t("made on") + " " + d(c.made) + " · " + (c.used ? t("last used") + " " + d(c.used) + " (" + c.n + "×)" : t("never used"))
-        + " · " + trf("about {a} m", {a: fmt(c.range.card)})));
-      const bb = E("div", "bb"); buttons(c, bb, false); b.appendChild(bb);
-      r.append(pv, b); box.appendChild(r);
+      const r = UI.tile({cls: "qk-c" + (c.off ? " off" : ""), t: c.icon + " " + c.name, on: () => { ONE = c.id; paintOne(); UI.open("qk-one", {ic: c.icon, title: c.name, back: () => { ONE = ""; }}); }}); r.dataset.id = c.id;
+      const im = E("img", "qk-pv"); im.loading = "lazy"; im.alt = ""; im.src = src(c); r.prepend(im); tags(c, r.querySelector(".u-t")); box.appendChild(r);
     });
-    const u = J.state.uses || [];
-    if (u.length) { const ul = E("ul", "qk-uses mut"); u.forEach(x => ul.appendChild(E("li", "", x.t.slice(5, 16) + " · " + x.name + " · " + (x.ok ? "✓" : "✕ " + (x.msg_t || ""))))); box.appendChild(E("b", "", t("Last uses"))); box.appendChild(ul); }
+    const u = J.state.uses || [], ul = $i("qk-uses"); $i("qk-used").hidden = !u.length; ul.textContent = "";
+    u.forEach(x => ul.appendChild(E("li", "", x.t.slice(5, 16) + " · " + x.name + " · " + (x.ok ? "✓" : "✕ " + (x.msg_t || "")))));
+    paintOne();
   }
   $i("qk-rot").onclick = async () => {
     if (!confirm(t("Really make ALL printed cards invalid? They stop working at once; you can print them again."))) return;

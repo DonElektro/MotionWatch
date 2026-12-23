@@ -480,6 +480,7 @@ def teil_b(datei, tmp, bilder):
                 pg.on("pageerror", lambda e_: errs.append(str(e_)))
                 pg.goto(base + "/gopro", wait_until="domcontentloaded")
                 pg.wait_for_selector(".h8-slot .h8-box .h8-state", state="attached", timeout=30000)
+                pg.evaluate("() => document.querySelectorAll('.gp-card').forEach(x => { x.open = true; })")
                 txt = pg.locator(".h8-slot").first.inner_text()
                 ok("Hero 8 über Bluetooth (inoffiziell)" in txt and "Firmware-Update" in txt and "Ein 2. WLAN-Stick ist nötig" in txt
                    and "nie gespeichert" in txt, "%s: Feld mit Hinweisen (inoffiziell, Firmware, 2. Stick, Passwort)" % name)
@@ -507,7 +508,8 @@ def teil_b(datei, tmp, bilder):
                         route.fulfill(response=r_, json=j)
                     pg.route("**/api/gopro/hero8?*", fake)
                     pg.reload(wait_until="domcontentloaded")
-                    pg.wait_for_selector(".h8-slot .h8-ads", timeout=30000)
+                    pg.wait_for_selector(".h8-slot .h8-ads", state="attached", timeout=30000)
+                    pg.evaluate("() => document.querySelectorAll('.gp-card').forEach(x => { x.open = true; })")
                     ads = pg.locator(".h8-slot .h8-ads").first.inner_text()
                     ok("➜ wlan1 · USB · Realtek RTL8188EU (r8188eu) · 0bda:8179 · nur 2.4 GHz – für die GoPro" in ads and "WLAN-Band" in ads
                        and "wlan0 · eingebaut" in ads, "handy: gefundener Stick klar angezeigt («%s»)" % ads.replace("\n", " | ")[:200])

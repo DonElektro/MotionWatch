@@ -381,10 +381,10 @@ def browser(datei, bilder, fotos):
             pg.wait_for_selector("#hp-sbild", timeout=30000); pg.wait_for_timeout(1200); pg.evaluate(hide)
             r = pg.evaluate("() => [document.querySelector('#hp-sbild').textContent.trim(), document.getElementById('hp-sb-var').value, "
                             "document.getElementById('hp-sb-var').options[1].textContent]")
-            ok(r == ["🏞 Startseite: Bilder", "B", "A · Bildgeschichte (Tag bis Nacht)"], "Karte «Homepage»: Knopf und Variante %s" % r)
+            ok(r == ["🏞Startseite: Bilder", "B", "A · Bildgeschichte (Tag bis Nacht)"], "Karte «Homepage»: Knopf und Variante %s" % r)
             ok(pg.evaluate("() => document.documentElement.scrollWidth") <= 390, "/homepage: keine waagrechte Bildlaufleiste")
             if bilder:
-                pg.locator("section.card", has=pg.locator("#hp-sbild")).screenshot(path=os.path.join(bilder, "homepage_karte.png"))
+                pg.locator("#hp-links").screenshot(path=os.path.join(bilder, "homepage_karte.png"))
             pg.goto(base + "/startbilder", wait_until="domcontentloaded")
             pg.wait_for_function("() => document.querySelectorAll('#sb-list .sb-p').length >= 6", timeout=30000)
             pg.wait_for_function("() => [...document.querySelectorAll('#sb-list img')].every(i => i.complete && i.naturalWidth > 0)", timeout=60000)

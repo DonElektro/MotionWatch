@@ -819,9 +819,9 @@ H8_JS = r"""
     if (!devs) return;
     devs.filter(d => d.weg === "hero8_ble").forEach(d => {
       const c = box.querySelector('.gp-card[data-id="' + d.id + '"]'); if (!c || c.querySelector(".h8-slot")) return;
-      const slot = E("div", "gp-step h8-slot"); const rows = c.querySelectorAll(":scope > .gp-row");
+      const slot = E("div", "gp-step h8-slot"); const rows = c.querySelectorAll(":scope > .gp-in > .gp-row");
       const last = rows.length ? rows[rows.length - 1] : null;
-      if (last) c.insertBefore(slot, last); else c.appendChild(slot);
+      if (last) last.before(slot); else c.appendChild(slot);
       render(slot, d.id);
     });
   }

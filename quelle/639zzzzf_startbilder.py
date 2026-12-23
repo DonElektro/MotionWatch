@@ -682,15 +682,14 @@ ROUTE_HOOKS.append(_639zzzzf_routes)                      # Phase 2 (P8a): the w
 
 
 # ---- the entry: card «Homepage» (639zzzh), right under the switch «Start page»: variant A / B and the button -------------------------
-_SB_HP_AT = '<label class="hp-chk"><input type="checkbox" id="hp-start"><span id="hp-start-l"></span></label>'
-_SB_HP_ROW = ('<div class="hp-row" id="hp-sb-row" style="margin:0 0 6px"><select id="hp-sb-var" aria-label="Variant" style="font:inherit;font-size:15px;min-height:44px;'
-              'border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--txt);padding:0 8px"><option value="B" data-i18n="B · panorama and strip of pictures">B</option>'
-              '<option value="A" data-i18n="A · picture story (day to night)">A</option></select><a class="btn sec" id="hp-sbild" href="/startbilder" style="display:inline-flex;align-items:center;'
-              'justify-content:center;gap:6px;text-decoration:none;box-sizing:border-box">🏞 <span data-i18n="Start page: pictures">Start page: pictures</span></a></div>')
+_SB_HP_AT = '<!--HPLINKS-->'
+_SB_HP_ROW = ('<a class="u-row u-go" id="hp-sbild" href="/startbilder"><span class="u-ic" aria-hidden="true">🏞</span><span class="u-t" data-i18n="Start page: pictures">Start page: pictures</span></a>'
+              '<label class="u-row" id="hp-sb-row"><span class="u-ic" aria-hidden="true">🅰</span><select id="hp-sb-var" aria-label="Variant" style="flex:1;min-width:0;min-height:44px;margin:0"><option value="B" data-i18n="B · panorama and strip of pictures">B</option>'
+              '<option value="A" data-i18n="A · picture story (day to night)">A</option></select></label>')
 if 'id="hp-sbild"' not in HP_PAGE and HP_PAGE.count(_SB_HP_AT) == 1:
     HP_PAGE = HP_PAGE.replace(_SB_HP_AT, _SB_HP_AT + _SB_HP_ROW, 1)
 SB_HP_JS = r"""(function(){const s=document.getElementById("hp-sb-var");if(!s)return;
-document.querySelectorAll("#hp-sb-row [data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));
+document.querySelectorAll("#hp-links [data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));
 const L=()=>{try{return LANG||"de";}catch(e){return "de";}};
 fetch("/api/startbilder?lang="+L(),{cache:"no-store"}).then(r=>r.json()).then(j=>{if(j&&j.variant)s.value=j.variant;}).catch(()=>{});
 s.onchange=()=>fetch("/api/startbilder?lang="+L(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"variant",v:s.value})}).catch(()=>{});})();"""

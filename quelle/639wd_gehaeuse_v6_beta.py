@@ -435,11 +435,11 @@ function g6Warn() {
   f.appendChild(el("div", "mut", gx(D.ersetzt_nicht))); w.appendChild(f);
 }
 function g6Sum() {
-  const c = card("p-uebersicht", "g6-sum"), s = el("div", "sum");
+  const c = card("p-uebersicht", "g6-sum"), s = el("div", "u-grid"), V = {};
   const g = (D.teile || []).reduce((a, p) => a + p.g * p.stueck, 0), h = (D.teile || []).reduce((a, p) => a + p.h, 0), chf = (D.einkauf || []).reduce((a, b) => a + (b.preis || 0), 0);
   [["teile", (D.teile || []).length, V6T("Print parts v6", "Print parts v6 beta", "Print parts v7 beta")], ["einkauf", "≈ CHF " + Math.round(chf), t("Shopping")], ["drucken", fmt(t("about %s h"), Math.round(h)) + " · " + Math.round(g) + " g", t("Print time")],
-   ["montage", (D.schritte || []).length, t("Steps")]].forEach(([tab, v, k]) => { const b = el("button"); b.type = "button"; b.append(el("b", "", String(v)), el("small", "", k)); b.onclick = () => gTab(tab); s.appendChild(b); });
-  c.appendChild(s);
+   ["montage", (D.schritte || []).length, t("Steps")]].forEach(([tab, v, k]) => { V[tab] = v + (tab === "montage" ? " " + k : ""); });
+  gTiles(s, V); c.appendChild(s);
 }
 function partRow(p, withDl) {
   const tr = el("tr"), nm = el("td"); nm.append(el("span", "", gx(p.name)));

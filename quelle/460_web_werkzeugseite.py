@@ -15,6 +15,11 @@ TOOLS_PAGE = r"""<!doctype html>
 main.tools{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;max-width:1240px;margin:0 auto;padding:20px 16px 40px;align-items:start}
 main.tools.solo{grid-template-columns:minmax(0,1fr);max-width:900px}main.tools.solo .tlist,main.tools.solo .thd .back{display:none!important}
 main.tools.solo .tpane{display:block!important}
+/* 5.25.0: /party with the shared parts of the sub-pages (class «ui», 639zzzzzzzzzzzzzva) */
+main.tools.ui{display:block;max-width:760px;padding:12px}main.tools.ui .tool{border:0;background:none;padding:0;box-shadow:none}main.tools.ui .thd{border:0;padding:0;margin:0}main.tools.ui .tbd>*+*{margin-top:0}
+.gc-qr{width:200px;height:200px;background:#fff;padding:8px;border-radius:12px;margin:12px auto}.gc-qr svg{display:block;width:100%;height:100%}.gc-url{display:block;word-break:break-all;text-align:center;color:var(--acc);margin-top:6px}
+.gc-pl button{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:var(--btn2)}.gc-pl button+button{margin-left:6px}
+#gc-load .adp{border:0!important;background:var(--panel);border-radius:12px!important;padding:14px!important;margin:16px 0 0!important}#gc-load .trow button,#gc-load .trow a.btn{min-height:44px}
 main.tools.fx-lv{display:block;max-width:720px}main.tools.fx-lv .tlist{position:static;max-height:none;overflow:visible}
 main.tools.fx-lv .tpane{display:block!important;height:0;overflow:visible}main.tools.fx-lv section.tool:not(.fx-win){display:none!important}
 .tlist{position:sticky;top:76px;display:flex;flex-direction:column;gap:1px;max-height:calc(100vh - 96px);overflow:auto;padding-right:2px}
@@ -85,9 +90,6 @@ svg.tico{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-w
 .lv i.lvl{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--mut)}
 .lv i.ok{background:var(--grn)}.lv i.warn{background:var(--yel)}.lv i.bad{background:var(--red)}
 .big{font-size:24px;font-weight:600;line-height:1.2}
-/*GAMETILES*/#party-box .mwg{--mwg-tile:var(--btn2);--mwg-mut:var(--mut);margin-top:6px}
-#party-box .gcs{margin:4px 0 8px}#party-box .gcs summary{cursor:pointer;font-weight:600;color:var(--txt)}
-#party-box .gcs div{margin-top:6px;font-size:12px;line-height:1.5}
 .bar{height:6px;border-radius:3px;background:var(--field);overflow:hidden}
 .bar>div{height:100%;background:var(--acc);width:0;transition:width .3s}
 .spark{width:100%;height:56px;display:block;color:var(--acc)}
@@ -245,9 +247,7 @@ svg.tico{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-w
     <div class="thd"><button class="sec back" type="button" onclick="showList()">‹ <span data-i18n="All tools">All tools</span></button>
       <div class="tht"><svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.4"/><circle cx="16" cy="8" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="8" cy="16" r="1.4"/><circle cx="16" cy="16" r="1.4"/></svg><h2 data-i18n="Game corner">Game corner</h2></div></div>
     <div class="tbd">
-    <div class="mut" data-i18n="party-note">party-note</div>
     <div id="party-box"></div>
-    <a class="btn sec" href="/tools#nettest" style="display:inline-block;margin-top:10px">📶 <span data-i18n="Network check of the players">Network check of the players</span></a>
     </div>
   </section>
   <section class="tool" id="c-net" data-k="net" hidden>
@@ -542,51 +542,94 @@ async function partyLoad() {
   ptyT = setTimeout(partyLoad, SEL === "party" ? 3000 : 20000);
 }
 async function partyDo(d) { const r = await post("/api/party", Object.assign({lang: LANG}, d)); if (r && r.ok) { PTY = r; partyPaint(); } else if (r && r.error) toast(t(r.error)); }   // 639zzg: show the error (FOTAQ: no room …)
+let GC = null;                                                // the page /party: built once, only the parts that change are painted again
+function gcBuild(box) {
+  const main = box.closest("main"), lv = id => { const s = el("section"); s.id = id; s.hidden = true; main.appendChild(s); return s; };
+  GC = {party: el("div"), games: el("div"), rest: lv("gc-rest"), load: lv("gc-load"), how: lv("gc-how"), psig: "", gsig: ""};
+  const rows = el("div", "u-bl"); GC.rRest = UI.row({ic: "😴", t: t("Rest mode"), v: "", open: "gc-rest"}); GC.rLoad = UI.row({ic: "⬇️", t: t("Load more games"), v: "", open: "gc-load"});
+  rows.append(GC.rLoad, GC.rRest, UI.row({ic: "📶", t: t("Network check of the players"), href: "/tools#nettest"}), UI.row({ic: "💡", t: t("How it works"), open: "gc-how"}));
+  GC.lan = el("div", "u-sub"); box.append(GC.party, GC.games, rows, GC.lan);
+  const h = el("div", "u-bl u-pad"); [["Game evening", "party-note"], ["Open all games", "all-games-note"], ["Game collection", "coll-note"]].forEach(([a, b]) => { h.append(el("b", "", t(a)), el("p", "u-mut", t(b))); }); GC.how.appendChild(h);
+}
 function partyPaint() {
   const P = PTY || {}, box = $("#party-box"); if (!box) return;
   const sm = $("#s-party"); if (sm) sm.textContent = P.on ? "🟢 " + t("open") + " · " + (P.players || []).length + " " + t("players") : "";
-  if (box.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;
-  box.innerHTML = "";
+  if (!window.MW_SOLO || !window.UI) return;                    // (/tools shows only the line above; the page itself is /party)
+  if (!GC) gcBuild(box);
+  gcParty(P); gcGames(P, box); gcRest(P); gcLoad(P);
+  GC.lan.textContent = ""; if (P.lan_url) { const la = el("a", "", P.lan_url); la.href = P.lan_url; la.target = "_blank"; la.style.color = "var(--acc)"; GC.lan.append(t("Without login in your own Wi-Fi:") + " ", la); }
+}
+// the game evening: closed = one button, open = QR code, who plays, close
+function gcParty(P) {
+  const bx = GC.party, act = document.activeElement; if (act && act.tagName === "SELECT" && bx.contains(act)) return;
+  const old = bx.querySelector("select"), hours = old ? old.value : "6"; bx.textContent = "";
+  const b = el("div", "u-bl u-pad"), btn = (cls, tx, fn) => { const x = el("button", "u-btn" + cls, tx); x.type = "button"; x.onclick = fn; return x; };
+  const hd = el("div", "u-row"); hd.style.cssText = "padding:0;min-height:0"; hd.append(UI.ic("🎉"), (() => { const x = el("span", "u-t", t("Game evening")); x.appendChild(el("small", "", P.on ? t("open for") + " " + Math.round(P.left / 60) + " min · " + t("game") + ": " + t(P.game) : t("Several phones play together"))); return x; })());
+  b.appendChild(hd);
   if (!P.on) {
-    const row = el("div", "trow"); const sel = document.createElement("select"); [[2, "2 h"], [4, "4 h"], [6, "6 h"], [12, "12 h"]].forEach(([v, n]) => { const o = el("option", "", n); o.value = v; sel.appendChild(o); }); sel.value = 6;
-    const b = el("button", "", "🎮 " + t("Open all games")); b.type = "button"; b.onclick = () => partyDo({action: "all", hours: +sel.value});
-    row.append(b, sel); box.appendChild(row); box.appendChild(el("div", "mut", t("all-games-note")));
+    const sel = document.createElement("select"); [[2, "2 h"], [4, "4 h"], [6, "6 h"], [12, "12 h"]].forEach(([v, n]) => { const o = el("option", "", n); o.value = v; sel.appendChild(o); }); sel.value = hours;
+    sel.setAttribute("aria-label", t("open for")); sel.style.cssText = "min-height:36px;width:auto;margin:0 0 0 auto;font-size:16px"; hd.appendChild(sel);
+    b.appendChild(btn("", "🎮 " + t("Open all games"), () => partyDo({action: "all", hours: +sel.value})));
   } else {
-    const q = el("div"); q.style.cssText = "display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:10px 0";
-    const qr = el("div"); qr.innerHTML = P.qr; qr.style.cssText = "width:190px;height:190px;background:#fff;padding:8px;border-radius:12px"; const sv = qr.querySelector("svg"); if (sv) { sv.style.width = "100%"; sv.style.height = "100%"; }
-    const info = el("div"); info.style.flex = "1 1 240px";
-    info.append(el("div", "", t("Scan with the phone (same Wi-Fi as MoveEye):")));
-    const a = el("a", "", P.url); a.href = P.url; a.target = "_blank"; a.style.wordBreak = "break-all"; info.appendChild(a);
-    info.appendChild(el("div", "mut", t("open for") + " " + Math.round(P.left / 60) + " min · " + t("game") + ": " + t(P.game)));
+    const qr = el("div", "gc-qr"); qr.innerHTML = P.qr; b.append(qr, el("div", "u-mut u-mid", t("Scan with the phone (same Wi-Fi as MoveEye):")));
+    const a = el("a", "gc-url", P.url); a.href = P.url; a.target = "_blank"; b.appendChild(a);
     const A = P.all || {};                                   // 2.98.7: what «all games» opened
-    info.appendChild(el("div", "mut", "✓ " + t("Game corner") + " · " + (A.coll ? "✓ " + t("Game collection") + " (" + A.coll + ")" : ((P.dl && P.dl.running) ? "⏳ " : "– ") + t("Game collection"))
-      + " · " + (A.sim ? "✓ " + t("Simulator game") + " (" + A.sim_n + " " + t("runners") + ")" : "– " + t("Simulator game") + " (" + t("simulator not running") + ")")));
-    const r2 = el("div", "trow"); const pl = el("a", "btn", "▶ " + t("Play myself")); pl.href = P.url; pl.target = "_blank";
-    const cl = el("button", "sec", "⛔ " + t("Close")); cl.type = "button"; cl.onclick = () => partyDo({action: "close"}); r2.append(pl, cl); info.appendChild(r2);
-    q.append(qr, info); box.appendChild(q);
-    const tb = el("table", "tl"); tb.innerHTML = "<tr><th>" + [t("Player"), t("Points"), ""].join("</th><th>") + "</th></tr>";
-    (P.players || []).forEach(p => { const tr = el("tr"); tr.append(el("td", "", (p.host ? "👑 " : "") + p.name + (p.on ? "" : " (" + t("away") + ")")), el("td", "", String(p.score)));
-      const td = el("td"); if (!p.host) { const hb = el("button", "sec", "👑"); hb.type = "button"; hb.title = t("Make host"); hb.onclick = () => partyDo({action: "host", id: p.id}); td.appendChild(hb); }
-      const kb = el("button", "sec", "✕"); kb.type = "button"; kb.title = t("Remove"); kb.onclick = () => partyDo({action: "kick", id: p.id}); td.appendChild(kb); tr.appendChild(td); tb.appendChild(tr); });
-    if ((P.players || []).length) box.appendChild(tb);
+    const m = el("div", "u-mut u-mid", "✓ " + t("Game corner") + " · " + (A.coll ? "✓ " + t("Game collection") + " (" + A.coll + ")" : ((P.dl && P.dl.running) ? "⏳ " : "– ") + t("Game collection"))
+      + " · " + (A.sim ? "✓ " + t("Simulator game") + " (" + A.sim_n + " " + t("runners") + ")" : "– " + t("Simulator game") + " (" + t("simulator not running") + ")")); m.style.marginTop = "8px"; b.appendChild(m);
+    const two = el("div", "u-two"), pl = el("a", "u-btn", "▶ " + t("Play myself")); pl.href = P.url; pl.target = "_blank"; two.append(pl, btn(" u-2", "⛔ " + t("Close"), () => partyDo({action: "close"}))); b.appendChild(two);
   }
-  const R = P.rest || {}, rr = el("div", "adp"); rr.style.cssText = "margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px";
-  const rh = el("div", "adp-h"); rh.append(el("b", "", R.on ? "😴 " + t("MoveEye is resting – only the game server runs") : "👁 " + t("MoveEye is watching")),
-    el("span", "mut", R.cpu != null ? "CPU " + Math.round(R.cpu) + " %" + (R.temp != null ? " · " + Math.round(R.temp) + " °C" : "") : ""));
-  rr.appendChild(rh);
-  rr.appendChild(el("div", "mut", R.on ? (R.endless ? t("until you end it") : t("until") + " " + new Date(R.until * 1000).toLocaleTimeString(LOCALE || undefined, {hour: "2-digit", minute: "2-digit"})) + " · " + t("rest-note-on") : t("rest-note")));
-  const rb = el("button", R.on ? "" : "sec", R.on ? "👁 " + t("Watch again now") : "😴 " + t("Rest mode: only game server")); rb.type = "button"; rb.style.marginTop = "8px";
-  rb.onclick = () => { if (!R.on && R.armed && !confirm(t("rest-armed"))) return; const hs = box.querySelector("select"); partyDo({action: "rest", on: !R.on, hours: hs ? +hs.value : 6}); };
-  rr.appendChild(rb); if (!P.no_rest) box.appendChild(rr);          // 639zzzzw: not on the host
-  if (P.lan_url) { const lr = el("div", "mut"); lr.style.margin = "8px 0"; lr.append(t("Without login in your own Wi-Fi:") + " "); const la = el("a", "", P.lan_url); la.href = P.lan_url; la.target = "_blank"; lr.appendChild(la); box.appendChild(lr); }
-  const h = el("h3", "", "🕹 " + t("Game collection")); h.style.margin = "16px 0 6px"; box.appendChild(h);
-  const gl = (P.games || []).filter(x => x.dir !== "fotaq");     // 639zzg: FOTAQ has its own box below (not part of the collection ZIP)
-  const GC = gcollNodes(P, gl);                               // Spieltab: kept between the repaints (open list, loaded pictures)
-  box.appendChild(GC ? GC.sum : el("div", "mut", t("coll-note")));
-  const ib = el("button", gl.length ? "sec" : "", (P.dl && P.dl.running) ? "⏳ " + Math.round((P.dl.got || 0) / 1e6) + " MB …" : (gl.length && P.games_ver === (P.games_pkg || {}).version ? "✓ " + t("Up to date") : "⬇ " + t("Install / update") + " (" + Math.round(((P.games_pkg || {}).size || 0) / 1e6) + " MB)"));
-  ib.type = "button"; ib.disabled = !!(P.dl && P.dl.running); ib.onclick = () => partyDo({action: "install"}); box.appendChild(ib);
-  if (P.dl && P.dl.msg && !P.dl.running) box.appendChild(el("div", "mut", t(P.dl.msg)));
-  if (GC) box.appendChild(GC.grid);
+  bx.appendChild(b);
+  if (P.on && (P.players || []).length) { bx.appendChild(el("p", "u-sub", t("Player") + " · " + t("Points"))); const l = el("div", "u-bl gc-pl");
+    P.players.forEach(p => { const w = UI.row({t: (p.host ? "👑 " : "") + p.name + (p.on ? "" : " (" + t("away") + ")"), v: String(p.score)});
+      const k = (ic, ti, a) => { const x = el("button", "", ic); x.type = "button"; x.title = ti; x.setAttribute("aria-label", ti + ": " + p.name); x.onclick = () => partyDo({action: a, id: p.id}); return x; }, s = el("span"); s.style.flex = "none";
+      if (!p.host) s.appendChild(k("👑", t("Make host"), "host")); s.appendChild(k("✕", t("Remove"), "kick")); w.appendChild(s); l.appendChild(w); }); bx.appendChild(l); }
+}
+// the collection (54 games and the ones loaded later): search, groups, large pictures; long = the first 12 and «Show all»
+const GC_GROUP = {b: "schach gipfeltreffen memory kv-goofy-golf", k: "2048 minen sudoku wasnun hextris adarkroom verschollen tetris astray kv-block-drop kv-merge-it kv-boom-field qg-superposition qg-entangled qg-merge qg-blocks qg-box qg-stack qg-mirrors qg-clicker qg-mines fotaq angst"};
+const gcGroup = d => { for (const g in GC_GROUP) if ((" " + GC_GROUP[g] + " ").includes(" " + d + " ")) return g; return "a"; };
+const GC_COL = {b: "#5a4632", k: "#4a3b66", a: "#2b5566"};
+let GCV = {q: "", g: "", all: false};
+function gcGames(P, box) {
+  const gl = P.games || [], sig = [LANG, P.games_ver, gl.map(x => x.dir).join(","), gl.length ? "" : JSON.stringify(P.dl || {})].join("|"); if (GC.gsig === sig) return; GC.gsig = sig;
+  const bx = GC.games; bx.textContent = "";
+  if (!gl.length) { const b = el("div", "u-bl u-pad"); b.append(el("b", "", "🕹 " + t("Game collection")), el("p", "u-mut", t("coll-note")), gcInstall(P, gl)); if (P.dl && P.dl.msg && !P.dl.running) b.appendChild(el("p", "u-mut", t(P.dl.msg))); bx.appendChild(b); return; }
+  const L = x => (k, ks) => ((x[ks] || {})[LANG]) || x[k] || "", s = UI.search({ph: t("Search a game"), id: "gc-q", fn: v => { GCV.q = v.toLowerCase(); show(); }}); s.querySelector("input").value = GCV.q;
+  const sg = el("div"); UI.seg(sg, [["", t("All")], ["b", t("Board")], ["a", t("Action")], ["k", t("Puzzles")]], GCV.g, v => { GCV.g = v; show(); }, t("Game collection"));
+  const grid = el("div", "u-grid"), none = el("p", "u-sub", t("No game found.")), more = el("button", "u-btn u-2"); grid.id = "gc-grid"; more.type = "button"; more.onclick = () => { GCV.all = true; show(); };
+  const ord = {touch: 0, buttons: 1, keys: 2}, T = gl.slice().sort((a, b) => ord[a.input || "touch"] - ord[b.input || "touch"]).map(x => {
+    const nm = L(x)("name", "names") || x.dir, ds = L(x)("desc", "descs"), nt = L(x)("note", "notes"), g = gcGroup(x.dir), a = el("a", "u-pic c"); a.href = "/games/" + x.dir + "/"; a.target = "_blank";
+    const p = el("span", "u-p"), s_ = String(x.icon || "🎮"); p.setAttribute("aria-hidden", "true"); p.style.cssText = "color:#fff;background:" + GC_COL[g];
+    if (s_.includes(".")) { const im = document.createElement("img"); im.src = "/party/thumb/" + x.dir; im.alt = ""; im.loading = "lazy"; im.style.cssText = "width:100%;height:100%;object-fit:cover"; im.onerror = () => { im.style.visibility = "hidden"; }; p.appendChild(im); }
+    else p.textContent = s_;
+    const b = el("b", "", nm), inp = {buttons: "🎮 " + t("On-screen buttons"), keys: "⌨️ " + t("Needs a keyboard")}[x.input]; b.append(el("small", "", ds)); if (inp) b.append(el("small", "", inp)); if (nt) { const w = el("small", "", "⚠️ " + nt); w.style.color = "var(--yel)"; b.append(w); }
+    a.append(p, b); grid.appendChild(a); return {a, g, f: (nm + " " + ds).toLowerCase()}; });
+  function show() { let n = 0; const cut = !GCV.all && !GCV.q && !GCV.g; T.forEach(x => { const m = (!GCV.g || x.g === GCV.g) && x.f.includes(GCV.q); if (m) n++; x.a.hidden = !m || cut && n > 12; });
+    none.hidden = n > 0; more.hidden = !cut || n <= 12; more.textContent = t("Show all {n} games").replace("{n}", n); }
+  show(); bx.append(s, sg, grid, none, more);
+}
+function gcInstall(P, gl) {
+  const ib = el("button", "u-btn" + (gl.length ? " u-2" : ""), (P.dl && P.dl.running) ? "⏳ " + Math.round((P.dl.got || 0) / 1e6) + " MB …" : (gl.length && P.games_ver === (P.games_pkg || {}).version ? "✓ " + t("Up to date") : "⬇ " + t("Install / update") + " (" + Math.round(((P.games_pkg || {}).size || 0) / 1e6) + " MB)"));
+  ib.type = "button"; ib.disabled = !!(P.dl && P.dl.running); ib.onclick = () => partyDo({action: "install"}); return ib;
+}
+function gcRest(P) {
+  const R = P.rest || {}, s = GC.rest; GC.rRest.hidden = !!P.no_rest;                 // 639zzzzw: not on the host
+  const until = R.endless ? t("until you end it") : t("until") + " " + new Date((R.until || 0) * 1000).toLocaleTimeString(LOCALE || undefined, {hour: "2-digit", minute: "2-digit"});
+  GC.rRest.querySelector(".u-v").textContent = R.on ? until : t("off");
+  s.querySelectorAll(".gc-r").forEach(x => x.remove()); const w = el("div", "gc-r"), b = el("div", "u-bl u-pad");
+  b.append(el("div", "u-big", R.on ? "😴 " + t("MoveEye is resting – only the game server runs") : "👁 " + t("MoveEye is watching")));
+  if (R.cpu != null) b.append(el("div", "u-mut", "CPU " + Math.round(R.cpu) + " %" + (R.temp != null ? " · " + Math.round(R.temp) + " °C" : "")));
+  b.append(el("p", "u-mut", R.on ? until + " · " + t("rest-note-on") : t("rest-note")));
+  const rb = el("button", "u-btn", R.on ? "👁 " + t("Watch again now") : "😴 " + t("Rest mode: only game server")); rb.type = "button";
+  rb.onclick = () => { if (!R.on && R.armed && !confirm(t("rest-armed"))) return; const hs = GC.party.querySelector("select"); partyDo({action: "rest", on: !R.on, hours: hs ? +hs.value : 6}); };
+  w.append(b, rb); s.appendChild(w);
+}
+// «Load more games»: the collection, «Flight of the Amazon Queen», the ready-made games
+function gcLoad(P) {
+  const gl = (P.games || []).filter(x => x.dir !== "fotaq"), S = (P.fotaq || {}).fs || {};     // 639zzg: FOTAQ has its own box below (not part of the collection ZIP)
+  const run = (P.dl && P.dl.running) || ((P.fotaq || {}).dl || {}).running || (S.dl || {}).running; GC.rLoad.querySelector(".u-v").textContent = run ? "⏳" : (P.games || []).length || "";
+  let box = GC.load.querySelector(".gc-r"); if (box) { const sc = box.closest(".fx-win"); box.style.minHeight = sc ? box.offsetHeight + "px" : ""; box.textContent = ""; } else { box = el("div", "gc-r"); GC.load.appendChild(box); }
+  const b = el("div", "u-bl u-pad"); b.append(el("b", "", "🕹 " + t("Game collection")), el("p", "u-mut", gl.length ? "✓ " + gl.length + " " + t("games installed") + (P.games_ver ? " (" + P.games_ver + ")" : "") : t("coll-note")), gcInstall(P, gl));
+  if (P.dl && P.dl.msg && P.dl.msg !== "installed" && !P.dl.running) b.appendChild(el("p", "u-mut", t(P.dl.msg))); box.appendChild(b);
   fotaqPaint(box, P.fotaq);
 }
 // 639zzg: «Flight of the Amazon Queen» (ScummVM in the browser) - its own package, loaded once by the administrator
@@ -636,30 +679,6 @@ function fotaqPaint(box, F) {
   box.appendChild(w);
 }
 /*FOTAQ_I18N*/
-// Spieltab: the game collection as tiles like on /spiele (same CSS GAME_TILES_CSS from part 340): picture or emoji, name, short
-// description, the same group headings. Each tile opens the game like the former buttons (/games/<dir>/, new tab).
-let GCOLL = null;
-function gcollNodes(P, gl) {
-  if (!gl.length) return null;
-  const sig = [LANG, P.games_ver, gl.map(x => x.dir).join(",")].join("|");
-  if (GCOLL && GCOLL.sig === sig) return GCOLL;
-  const L = x => (k, ks) => ((x[ks] || {})[LANG]) || x[k] || "";
-  const sum = el("details", "gcs mut"); sum.dataset.mwbSkip = "1"; sum.appendChild(el("summary", "", "✓ " + gl.length + " " + t("games installed") + (P.games_ver ? " (" + P.games_ver + ")" : "")));
-  sum.appendChild(el("div", "mut", gl.map(x => L(x)("name", "names") || x.dir).join(" · ")));
-  const GG = {touch: "👆 " + t("For phone and tablet (touch)"), buttons: "🎮 " + t("With on-screen buttons (on the PC with the keyboard)"), keys: "⌨️ " + t("On the PC with keyboard and mouse")};   // = GAME_GROUPS (340)
-  const grid = el("div", "mwg");
-  (gl.some(x => x.input) ? ["touch", "buttons", "keys"] : [null]).forEach(grp => { const part = gl.filter(x => grp === null || (x.input || "touch") === grp); if (!part.length) return;
-    if (grp) grid.appendChild(el("div", "gh", GG[grp]));
-    part.forEach(x => { const a = el("a", "c"); a.href = "/games/" + x.dir + "/"; a.target = "_blank";
-      const ic = el("div", "i"), s_ = String(x.icon || "🎮");
-      if (s_.includes(".")) { const im = document.createElement("img"); im.src = "/games/" + x.dir + "/" + s_; im.alt = ""; im.loading = "lazy"; im.onerror = () => { im.style.visibility = "hidden"; }; ic.appendChild(im); }
-      else ic.textContent = s_;
-      a.append(ic, el("div", "n", L(x)("name", "names") || x.dir), el("div", "d", L(x)("desc", "descs")));
-      if (L(x)("note", "notes")) a.appendChild(el("div", "w", "⚠️ " + L(x)("note", "notes")));   // 3.70.2: note (FOTAQ: «Am PC spielen …»)
-      grid.appendChild(a); }); });
-  GCOLL = {sig, sum, grid};
-  return GCOLL;
-}
 (async () => { for (let i = 0; i < 30 && !LANG; i++) await new Promise(r => setTimeout(r, 100)); partyLoad(); })();   // after the language is known
 Object.assign(I18N.de, {"Network check of the players": "Netz-Check der Mitspieler", "How well does every phone reach MoveEye? Each one measures reaction time, jitter, losses, download and upload; MoveEye adds the signal it receives from each phone (at its own Wi-Fi).": "Wie gut erreicht jedes Handy MoveEye? Jedes misst Reaktionszeit, Schwankung, Verluste, Download und Upload; MoveEye ergänzt das Signal, das es von jedem Handy empfängt (am eigenen WLAN).", "running": "läuft", "measured": "gemessen", "weak": "schwach", "measure all phones at once": "alle Handys auf einmal messen", "End the check": "Check beenden", "open for": "offen noch", "Start the check": "Check starten", "Clear": "Leeren", "Phones in the game corner measure by themselves. Everybody else: scan the QR code or open": "Handys in der Spielecke messen von selbst. Alle anderen: QR-Code scannen oder öffnen", "still waiting for": "warte noch auf", "MoveEye is the Wi-Fi itself: the signal of every phone is measured too.": "MoveEye ist selbst das WLAN: Das Signal jedes Handys wird mitgemessen.", "Player": "Spieler", "Reaction": "Reaktion", "Jitter": "Schwankung", "Signal": "Signal", "Down / Up in Mbit/s, between the phone and MoveEye (not the internet). Reaction under 30 ms and over 10 Mbit/s are fine for all games.": "Down / Up in Mbit/s, zwischen Handy und MoveEye (nicht Internet). Reaktion unter 30 ms und über 10 Mbit/s reichen für alle Spiele.", "nt-tips": "Schwache Handys näher zu MoveEye bringen, MoveEye höher stellen (nicht am Boden, nicht hinter dem Auto), Körper und Wände dazwischen meiden. Viele Handys gleichzeitig teilen sich die Geschwindigkeit.", "At the own Wi-Fi, not measured yet": "Am eigenen WLAN, noch nicht gemessen", "lost packets": "Pakete verloren", "slow reaction": "langsame Reaktion", "reaction a bit slow": "Reaktion etwas langsam", "unsteady": "schwankend", "little speed": "wenig Geschwindigkeit", "medium speed": "mittlere Geschwindigkeit", "weak signal": "schwaches Signal", "signal could be better": "Signal könnte besser sein"});
 I18N.en = I18N.en || {}; Object.assign(I18N.en, {"nt-tips": "Bring weak phones closer to MoveEye, put MoveEye higher (not on the ground, not behind the car), avoid bodies and walls in between. Many phones at the same time share the speed."});
@@ -1186,6 +1205,5 @@ async function soundTest() { const r = await post("/api/audio", {action: "test"}
 /*ALERTS*/
 </script></body></html>
 """
-TOOLS_PAGE = TOOLS_PAGE.replace("/*GAMETILES*/", GAME_TILES_CSS, 1)      # Spieltab: same game tiles as /spiele (part 340)
 
 

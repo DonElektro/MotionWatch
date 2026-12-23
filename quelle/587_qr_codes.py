@@ -285,20 +285,10 @@ QR_PAGE = r"""<!doctype html>
 <title>MoveEye - QR codes</title>
 <style>
 /*BASECSS*/
-main{padding:16px;max-width:980px;margin:0 auto;box-sizing:border-box}
-.qg-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.qg-top h2{margin:0;flex:1 1 200px;font-size:20px}
-.qg-top label{display:flex;gap:6px;align-items:center;font-size:13px}
-.qg-h{font-weight:700;margin:16px 0 6px;font-size:15px}
-.qg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}@media(max-width:520px){.qg-grid{grid-template-columns:1fr 1fr;gap:8px}.qg-card .btns button{flex:1 1 100%}}
-.qg-card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.qg-img{background:#fff;border-radius:10px;padding:6px;aspect-ratio:1/1;cursor:zoom-in;position:relative;overflow:hidden}.qg-img svg{width:100%;height:100%;display:block}
-.qg-card b{font-size:14px}.qg-url{font-size:11px;word-break:break-all;color:var(--mut);font-family:ui-monospace,Menlo,monospace}
-.qg-note{font-size:11px;color:var(--mut)}
-.qg-card .btns{display:flex;gap:6px;flex-wrap:wrap}.qg-card .btns button{flex:1 1 auto;min-height:34px;padding:4px 8px}
-.qg-sec .qg-img svg,.qg-sec .qg-url{filter:blur(9px)}.qg-sec .qg-img::after{content:attr(data-tap);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  text-align:center;padding:10px;color:#111;font-weight:700;font-size:13px;background:rgba(255,255,255,.35)}
-.qg-lock{font-size:11px;color:var(--org)}
-#qg-empty{color:var(--mut)}
+:is(#ui,.ui) .qg-card{text-align:center;justify-content:flex-start!important;align-items:center}.qg-card .u-t{width:100%}
+.qg-img{background:#fff;border-radius:8px;padding:6px;width:100%;max-width:150px;aspect-ratio:1/1;box-sizing:border-box;position:relative;overflow:hidden}.qg-img svg{width:100%;height:100%;display:block}
+.qg-sec .qg-img svg{filter:blur(9px)}.qg-sec .qg-img::after{content:attr(data-tap);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:10px;color:#111;font-weight:500;font-size:13px;background:rgba(255,255,255,.35)}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -308,46 +298,40 @@ main{padding:16px;max-width:980px;margin:0 auto;box-sizing:border-box}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
-  <div class="qg-top"><h2 id="qg-title">QR codes</h2>
-    <label><input type="checkbox" id="qg-sec"> <span id="qg-sec-l">Print secret codes too</span></label>
-    <a class="btn sec" id="qg-all" href="/qr/print?p=1" target="_blank" rel="noopener">🖨 Print all</a></div>
-  <div class="mut" id="qg-intro"></div>
+<main class="ui">
+  <h2 class="u-h"><span class="u-ic" aria-hidden="true">▦</span><span id="qg-title">QR codes</span></h2>
   <div id="qg-list">…</div>
+  <div class="u-bl"><label class="u-row"><span class="u-ic" aria-hidden="true">🔒</span><span class="u-t" id="qg-sec-l">Print secret codes too</span><input type="checkbox" class="sw" role="switch" id="qg-sec"></label></div>
+  <a class="u-btn" id="qg-all" href="/qr/print?p=1" target="_blank" rel="noopener">Print all</a>
+  <p class="u-sub" id="qg-intro"></p>
+  <p class="u-sub" id="qg-key"></p>
 </main>
 <script>
 /*COMMON*/
 (async function () {
   try { await initAppearance(); } catch (e) {}
   const T = window.qrT || (s => s), $ = id => document.getElementById(id);
-  const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+  const E = UI.el;
   const L = () => { try { return LANG || "de"; } catch (e) { return "de"; } };
   document.title = "MoveEye – " + T("QR codes");
-  $("qg-title").textContent = "▦ " + T("QR codes"); $("qg-sec-l").textContent = T("Print secret codes too"); $("qg-all").textContent = "🖨 " + T("Print all");
-  $("qg-intro").textContent = T("All current QR codes for the phone. Secret ones are blurred - tap to show. Each one can be printed.");
+  $("qg-title").textContent = T("QR codes"); $("qg-sec-l").textContent = T("Print secret codes too"); $("qg-all").textContent = T("Print all");
+  $("qg-intro").textContent = T("Tap a code: it is shown big, with its address, «Copy» and «Print». Secret ones are blurred - the first tap shows them.");
   const allHref = () => { $("qg-all").href = "/qr/print?p=1&lang=" + encodeURIComponent(L()) + ($("qg-sec").checked ? "&s=1" : ""); };
   $("qg-sec").onchange = allHref; allHref();
   let j = null; try { j = await (await fetch("/api/qr/items?lang=" + encodeURIComponent(L()), {cache: "no-store"})).json(); } catch (e) {}
   const box = $("qg-list"); box.textContent = "";
   if (!j || !j.ok) { box.appendChild(E("div", "err", "⚠ " + ((j && j.error) || T("Only for the administrator")))); return; }
   const by = {}; (j.items || []).forEach(it => { (by[it.group] = by[it.group] || []).push(it); });
+  const grid = E("div", "u-grid"); box.appendChild(grid);
   Object.keys(j.groups).forEach(g => { if (!by[g]) return;
-    box.appendChild(E("div", "qg-h", j.groups[g])); const grid = E("div", "qg-grid"); box.appendChild(grid);
     by[g].forEach(it => {
-      const c = E("div", "qg-card" + (it.secret ? " qg-sec" : "")); c.dataset.id = it.id; c.dataset.url = it.url;
-      const im = E("div", "qg-img"); im.innerHTML = it.svg || ""; im.dataset.tap = "🔒 " + T("Tap to show");
       const opts = it.alt && it.alt.length ? {secret: it.secret, alt: it.alt, pick: /iPhone|iPad|iPod/.test(navigator.userAgent) ? 1 : 0} : {secret: it.secret, note: it.note};
-      const big = pr => { if (c.classList.contains("qg-sec")) { c.classList.remove("qg-sec"); return; } qrShow(it.url, it.title, Object.assign({}, opts, {print: !!pr})); };
-      im.onclick = () => big(false);
-      c.append(im, E("b", "", it.title), E("div", "qg-url", it.url));
-      if (it.note) c.appendChild(E("div", "qg-note", it.note));
-      if (it.secret) c.appendChild(E("div", "qg-lock", "🔒 " + T("secret")));
-      const bb = E("div", "btns"), b1 = E("button", "sec", "🔍 " + T("Big")), b2 = E("button", "sec", "🖨 " + T("Print"));
-      b1.type = b2.type = "button"; b1.onclick = () => { c.classList.remove("qg-sec"); big(false); }; b2.onclick = () => { c.classList.remove("qg-sec"); big(true); };
-      bb.append(b1, b2); c.appendChild(bb); grid.appendChild(c);
+      const c = UI.tile({cls: "qg-card" + (it.secret ? " qg-sec" : ""), t: it.title, sub: [j.groups[g] === it.title ? "" : j.groups[g], it.secret ? "🔒 " + T("secret") : ""].filter(Boolean).join(" · "), on: () => { if (c.classList.contains("qg-sec")) c.classList.remove("qg-sec"); else qrShow(it.url, it.title, opts); }});
+      c.dataset.id = it.id; c.dataset.url = it.url; if (it.note) c.title = it.note;
+      const im = E("span", "qg-img"); im.innerHTML = it.svg || ""; im.dataset.tap = "🔒 " + T("Tap to show"); c.prepend(im); grid.appendChild(c);
     }); });
-  if (!(j.items || []).length) box.appendChild(E("div", "", T("No codes right now.")));
-  box.appendChild(E("div", "mut", "🔑 " + T("App keys show their QR code only once, when they are made (Settings → Security).")));
+  if (!(j.items || []).length) box.appendChild(E("p", "u-sub", T("No codes right now.")));
+  $("qg-key").textContent = "🔑 " + T("App keys show their QR code only once, when they are made (Settings → Security).");
 })();
 </script>
 </body></html>

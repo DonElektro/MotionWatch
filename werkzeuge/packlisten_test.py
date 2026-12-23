@@ -923,6 +923,7 @@ def teil_b(datei, bilder):
             pg.fill("#pl-addin", XSS + " 5 g"); pg.click("#pl-addb"); pg.wait_for_selector(".pl-row:has-text('onerror')", timeout=8000)
             ok(pg.evaluate("() => !window.__xss && !document.querySelector('.pl-row img[src=\"x\"]')") and XSS in pg.locator(".pl-row", has_text="onerror").inner_text(), "ein Name mit HTML erscheint als Text")
             # search, filter, sort
+            pg.tap("#pl-td summary"); pg.wait_for_timeout(300)                 # 5.25.0: «Suchen und sortieren» zum Aufklappen
             pg.fill("#pl-q", "schlaf"); pg.wait_for_timeout(300)
             ok(pg.locator(".pl-row").count() == 5, f"Suche «schlaf»: {pg.locator('.pl-row').count()} (Schlafsack, Schlafkleider, Kategorie Schlafen)")
             pg.fill("#pl-q", ""); pg.select_option("#pl-filter", "open"); pg.wait_for_timeout(300)

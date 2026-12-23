@@ -108,6 +108,29 @@ def main():
             ok(fb.is_visible() and pg.evaluate("() => { const b = [...document.querySelectorAll('#party-box button')][0]; return b && b.textContent; }").strip().endswith("Spiele freigeben"),
                "Spielecke: «Spiele freigeben» ist der oberste Knopf")
             bild("3_spielecke")
+            zu = []                                        # 5.25.0: Suche und Gruppen, der Rest als Ebenen
+            for lv in ("gc-load", "gc-rest", "gc-how"):
+                pg.locator(f"[data-u-open={lv}]").click(); pg.wait_for_timeout(500)
+                if not pg.locator("#" + lv).is_visible():
+                    zu.append(lv + " öffnet nicht")
+                pg.locator(f"#{lv} .fx-x").click(); pg.wait_for_timeout(600)
+                if pg.locator("#" + lv).is_visible():
+                    zu.append(lv + " schliesst nicht")
+            ok(not zu, f"Spielecke: «Spiele nachladen», «Ruhemodus», «So geht es» gehen auf und mit × zurück {zu or ''}")
+            pg.evaluate("""() => { clearTimeout(ptyT); partyLoad = () => {}; const g = (d, n, i, ic) => ({dir: d, name: n, desc: "Text " + n, input: i, icon: ic || "🎮"}), L = [g("schach", "Schach", "touch"),
+              g("sudoku", "Sudoku", "touch"), g("racer", "Racer", "buttons"), g("qg-pong", "Neon", "keys")]; for (let i = 0; i < 12; i++) L.push(g("x" + i, "Lauf " + i, "touch"));
+              PTY = Object.assign({}, PTY, {games: L, games_ver: "T"}); partyPaint(); }""")
+            sicht = "() => [...document.querySelectorAll('#gc-grid a')].filter(a => a.offsetParent).map(a => a.querySelector('b').firstChild.data)"
+            n0 = pg.evaluate(sicht); pg.locator("#party-box button", has_text="Alle 16 Spiele zeigen").click(); n1 = pg.evaluate(sicht)
+            ok(len(n0) == 12 and len(n1) == 16 and n1[-1] == "Neon" and "Braucht eine Tastatur" in pg.locator("#gc-grid a").last.inner_text(), f"zuerst 12 Spiele, dann alle; Tastatur-Spiele am Schluss ({len(n0)}, {len(n1)})")
+            seg = pg.locator("#party-box .u-seg button"); g_ = {}
+            for i, k in ((1, "Brett"), (2, "Action"), (3, "Knobeln")):
+                seg.nth(i).click(); g_[k] = pg.evaluate(sicht)
+            ok(g_["Brett"] == ["Schach"] and g_["Knobeln"] == ["Sudoku"] and len(g_["Action"]) == 14, f"Gruppen Brett / Action / Knobeln ({ {k: len(v) for k, v in g_.items()} })")
+            seg.nth(0).click(); pg.fill("#gc-q", "sudo"); s1 = pg.evaluate(sicht); pg.fill("#gc-q", "gibtsnicht")
+            ok(s1 == ["Sudoku"] and pg.get_by_text("Kein Spiel gefunden.").is_visible(), f"Suche findet «Sudoku», sonst «Kein Spiel gefunden.» ({s1})")
+            pg.reload(wait_until="load"); pg.wait_for_timeout(2500)
+            fb = pg.locator("#party-box button", has_text="Spiele freigeben")
             fb.click(); pg.wait_for_timeout(2500)
             ok(ns["party_on"]() and pg.locator("#party-box svg").count() >= 1 and pg.locator("#party-box button", has_text="Schliessen").is_visible(),
                "«Spiele freigeben» von der Spielecke aus: offen, QR-Code und «Schliessen» da")

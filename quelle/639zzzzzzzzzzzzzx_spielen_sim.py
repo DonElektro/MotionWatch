@@ -32,11 +32,11 @@ _HX_SPS = {SPS_TITLE: ("Simulator-Spiele", "Jeux du simulateur", "Giochi del sim
 hx_register(_HX_SPS)
 
 # the tile in the same style as the tile «Spielecke» (class pl-party, 639zzo), right after it
-_SPS_AFTER = '<span class="ar">›</span></a>\n  <div class="pl-card" id="pl-lv" hidden></div>'
-_SPS_TILE = ('<span class="ar">›</span></a>\n'
-             '  <a class="pl-party" id="pl-simt" href="/play/sim"><i>🖥</i><span><b data-i18n="' + SPS_TITLE + '">' + SPS_TITLE + '</b>'
-             '<small data-i18n="' + SPS_SUB + '">' + SPS_SUB + '</small></span><span class="ar">›</span></a>\n'
-             '  <div class="pl-card" id="pl-lv" hidden></div>')
+_SPS_AFTER = '</small></b></a>\n  <div class="u-bl u-pad" id="pl-lv" hidden></div>'
+_SPS_TILE = ('</small></b></a>\n'
+             '  <a class="u-pic u-wide pl-party" id="pl-simt" href="/play/sim"><span class="u-p" style="background:#2f5a48;color:#fff" aria-hidden="true">🖥</span>'
+             '<b><span data-i18n="' + SPS_TITLE + '">' + SPS_TITLE + '</span>\n<small data-i18n="' + SPS_SUB + '">' + SPS_SUB + '</small></b></a>\n'
+             '  <div class="u-bl u-pad" id="pl-lv" hidden></div>')
 # two views of one page: /play = only the tiles, /play/sim = only the content of before (unchanged)
 _SPS_CSS = ("html:not([data-plv=sim]) main>:not(.pl-party){display:none!important}"
             "html[data-plv=sim] main>.pl-party{display:none!important}\n")
@@ -98,7 +98,7 @@ for _L in ("fr", "it", "rm"):
 def sps_selftest():
     assert SPS_OK, "PLAY_PAGE looks different - adjust part 639zzzzzzzzzzzzzx"
     assert PLAY_PAGE.index('id="pl-party"') < PLAY_PAGE.index('id="pl-simt"') < PLAY_PAGE.index('id="pl-lv"')
-    assert PLAY_PAGE.count('class="pl-party"') == 2 and 'href="/play/sim"' in PLAY_PAGE
+    assert PLAY_PAGE.count('u-wide pl-party"') == 2 and 'href="/play/sim"' in PLAY_PAGE
     assert 'data-plv="sim"' in sps_page(True) and 'data-plv="sim"' not in sps_page(False)
     assert "Simulator-Spiele" in sps_page(True) and "Stufe, Weiterspielen" in sps_page(False)
     assert 'location.href = "/play/sim"' in WEB_PAGE and 'location.href = "/play";' not in WEB_PAGE

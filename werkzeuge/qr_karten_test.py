@@ -524,11 +524,12 @@ def teil_c(base, bilder, karte, C, zeigen, weg):
             pg = ctx.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
             pg.goto(base + "/karten", wait_until="domcontentloaded")
-            pg.wait_for_selector("#qk-cmds button", timeout=20000)
+            pg.wait_for_selector("#qk-cmds button", state="attached", timeout=20000)
             pg.wait_for_selector(".qk-c", timeout=10000)
             ok("Karten-Werkstatt" in pg.inner_text("h2") and pg.locator(".qk-c").count() >= 9, f"{name}: Werkstatt mit der Liste ({pg.locator('.qk-c').count()} Karten)")
             sw = pg.evaluate("() => document.documentElement.scrollWidth")
             ok(sw <= vp["width"] + 1, f"{name}: kein waagrechtes Scrollen ({sw} px)")
+            pg.click("#qk-open"); pg.wait_for_timeout(500)              # 5.25.0: «Neue Karte» = eigene Ebene
             pg.locator("#qk-cmds button", has_text="Push").click()
             pg.fill("#qk-name", "Bin gleich zurück")
             pg.fill("#qk-text", "Bin in 10 Minuten zurück")
@@ -542,9 +543,8 @@ def teil_c(base, bilder, karte, C, zeigen, weg):
             shot(pg, f"qr_karten_werkstatt_{name}_text_im_code.png")
             pg.select_option("#qk-tc", "0"); pg.wait_for_timeout(700)
             pg.click("#qk-go")
-            pg.wait_for_selector("#qk-new.on img", timeout=10000); pg.wait_for_timeout(600)
+            pg.wait_for_selector("#qk-new:not([hidden]) img", timeout=10000); pg.wait_for_timeout(600)
             ok("Bin gleich zurück" in pg.inner_text("#qk-new"), f"{name}: neue Karte mit Vorschau")
-            ok(pg.locator(".qk-c button", has_text="Text ändern").count() >= 1, f"{name}: «Text ändern» in der Liste")
             shot(pg, f"qr_karten_werkstatt_{name}.png")
             shot(pg, f"qr_karten_werkstatt_{name}_ganz.png", full_page=True)
             with ctx.expect_page() as pp:
@@ -555,6 +555,14 @@ def teil_c(base, bilder, karte, C, zeigen, weg):
             pr.emulate_media(media="print")
             ok(not pr.locator(".bar").is_visible(), f"{name}: Druckansicht ohne Knöpfe")
             pr.close()
+            pg.evaluate("() => UI.close('qk-make')"); pg.wait_for_timeout(500)
+            pg.locator(".qk-c", has_text="Bin gleich zurück").first.click(); pg.wait_for_timeout(600)     # Tipp auf die Karte = gross, mit allen Knöpfen
+            tx = pg.inner_text("#qk-one")
+            ok(pg.locator("#qk-one img").is_visible() and all(x in tx for x in ("Drucken", "PNG", "SVG", "Text ändern", "Ausprobieren", "Löschen")), f"{name}: Karte gross mit allen Knöpfen ({tx[:120]!r})")
+            pg.evaluate("() => UI.close('qk-one')"); pg.wait_for_timeout(400)
+            pg.click("#mk-open"); pg.wait_for_timeout(500)
+            ok(pg.locator("#mk-go").is_visible() and pg.locator("#mk-size button").count() == 2, f"{name}: Ebene «Markier-Karten»")
+            pg.evaluate("() => UI.close('mk-sec')")
             ok(not errs, f"{name}: keine JavaScript-Fehler {errs}")
             ctx.close()
         # the live picture with the frame (iPhone width) and the section in the settings

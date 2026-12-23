@@ -877,13 +877,14 @@ def teil_mg(base, pw, tmp, ns):
             ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2,
                                  http_credentials={"username": "admin", "password": pw}, locale="de-CH")
             ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-tours-seen','[\"live\",\"more\",\"settings\"]')}catch(e){}")
-            ctx.add_init_script(LK_AUF); pg = ctx.new_page(); pg.goto(base + "/morse", wait_until="domcontentloaded"); pg.wait_for_selector("#mo-fmt-seg button", timeout=20000)
+            ctx.add_init_script(LK_AUF); pg = ctx.new_page(); pg.goto(base + "/morse", wait_until="domcontentloaded"); pg.wait_for_selector("#mo-fmt-seg button", timeout=20000, state="attached")
             try:
                 with pg.expect_navigation(wait_until="domcontentloaded", timeout=30000):
                     pg.evaluate("k => { langSet(k); }", "de")
             except Exception:
                 pass
-            pg.wait_for_selector("#mo-fmt-seg button", timeout=20000)
+            pg.wait_for_selector("#mo-fmt-seg button", timeout=20000, state="attached")
+            pg.evaluate("() => UI.open('mo-fmt', {title: 'x'})"); pg.wait_for_timeout(400)      # 5.25.0: «Verfahren» = eigene Ebene
             pg.locator("#mo-f-mfsk").click(); pg.wait_for_timeout(1200)
             pg.locator("#mo-fmt").scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(shots, "06_moveeye_mehrton.png"))
             pg.select_option("#mo-mf-p", "0"); pg.wait_for_timeout(1200)
@@ -927,17 +928,18 @@ def teil_g(base, pw, tmp, ns):
                         pg.evaluate("k => { langSet(k); }", lang)
                 except Exception:
                     pass
-            pg.goto(base + "/morse", wait_until="domcontentloaded"); pg.wait_for_selector("#mo-fmt-seg button", timeout=20000)
+            pg.goto(base + "/morse", wait_until="domcontentloaded"); pg.wait_for_selector("#mo-fmt-seg button", timeout=20000, state="attached")
             pg.wait_for_function("() => document.getElementById('mo-key-st').textContent.length > 3", timeout=20000)
+            pg.evaluate("() => UI.open('mo-fmt', {title: 'x'})"); pg.wait_for_timeout(400)      # 5.25.0: «Verfahren» = eigene Ebene
             pg.locator("#mo-f-prot").click(); pg.wait_for_function("() => !document.getElementById('mo-prot').hidden", timeout=10000)
             pg.wait_for_timeout(300)
             sw = pg.evaluate("() => document.documentElement.scrollWidth")
-            raus = pg.evaluate("""() => Array.from(document.querySelectorAll('#mo-fmt button, #mo-fmt a, #mo-fmt input, #mo-fmt .mo-hint, #mo-fmt .mo-warn'))
+            raus = pg.evaluate("""() => Array.from(document.querySelectorAll('#mo-fmt button, #mo-fmt a, #mo-fmt input, #mo-fmt .mo-hint, #mo-fmt .u-warn'))
               .filter(e => e.offsetParent && (e.getBoundingClientRect().right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 2)).map(e => (e.id || e.className) + ':' + e.textContent.slice(0, 30))""")
             eng = pg.evaluate("""() => Array.from(document.querySelectorAll('#mo-fmt *')).filter(e => e.children.length === 0
               && /\\b(the|Own protocol|Tone A|Set the key|Phone radio|Download)\\b/.test(e.textContent)).map(e => e.textContent.slice(0, 40))""")
             ok(sw <= 391 and not raus and (lang == "en" or not eng),
-               f"Morse-Seite {lang}, 390 px: Karte «Format» passt ({sw} px, {raus[:2]}, Englisch übrig: {eng[:2]})")
+               f"Morse-Seite {lang}, 390 px: «Verfahren» passt ({sw} px, {raus[:2]}, Englisch übrig: {eng[:2]})")
             pg.locator("#mo-f-morse").click(); pg.wait_for_function("() => document.getElementById('mo-prot').hidden", timeout=10000)
             pg.goto(base + "/morse/funk", wait_until="domcontentloaded"); pg.wait_for_timeout(600)
             tt = pg.inner_text("#ttl")
@@ -1043,7 +1045,7 @@ def teil_g(base, pw, tmp, ns):
             ctx = br.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2,
                                  http_credentials={"username": "admin", "password": pw}, locale="de-CH")
             ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-tours-seen','[\"live\",\"more\",\"settings\"]')}catch(e){}")
-            ctx.add_init_script(LK_AUF); pg = ctx.new_page(); pg.goto(base + "/morse", wait_until="domcontentloaded"); pg.wait_for_selector("#mo-fmt-seg button", timeout=20000)
+            ctx.add_init_script(LK_AUF); pg = ctx.new_page(); pg.goto(base + "/morse", wait_until="domcontentloaded"); pg.wait_for_selector("#mo-fmt-seg button", timeout=20000, state="attached")
             pg.evaluate("""async () => { for (const b of [{action: 'funk', fmt: 'prot'}, {action: 'key', key: 'geheim'}])
               await fetch('/api/morse', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)}); }""")
             try:
@@ -1051,9 +1053,10 @@ def teil_g(base, pw, tmp, ns):
                     pg.evaluate("k => { langSet(k); }", "de")
             except Exception:
                 pg.reload(wait_until="domcontentloaded")
-            pg.wait_for_selector("#mo-fmt-seg button", timeout=20000); pg.wait_for_timeout(800)
+            pg.wait_for_selector("#mo-fmt-seg button", timeout=20000, state="attached"); pg.wait_for_timeout(800)
             pg.locator("#mo-text").fill("Treffen um 15 Uhr"); pg.wait_for_timeout(1200)
-            pg.locator("#mo-send").scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(shots, "04_moveeye_morse_audiodatei.png"))
+            pg.locator("#mo-r-file").click(); pg.wait_for_timeout(400)
+            pg.screenshot(path=os.path.join(shots, "04_moveeye_morse_audiodatei.png"))
             pg.set_input_files("#mo-file", fw_)
             try:
                 pg.wait_for_function("() => document.getElementById('mo-file-r').textContent.length > 20", timeout=60000)

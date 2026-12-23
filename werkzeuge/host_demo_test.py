@@ -1095,7 +1095,7 @@ def spielecke_check(base, px, data, bilder):
         k2 = json.load(open(os.path.join(q, "kachel.json"), encoding="utf-8")); k2.pop("lizenz", None)
         json.dump({"version": "test", "games": [k, k2]}, open(os.path.join(gd, "games.json"), "w"))
         pg.goto(home); pg.tap("#k"); pg.wait_for_url("**/demo/party", timeout=30000)
-        kachel = pg.locator('.mwg a.c[href="/demo/games/gipfeltreffen/"]'); kachel.wait_for(state="visible", timeout=30000)
+        kachel = pg.locator('#gc-grid a.c[href="/demo/games/gipfeltreffen/"]'); kachel.wait_for(state="visible", timeout=30000)
         pg.wait_for_timeout(800); kachel.scroll_into_view_if_needed(); pg.screenshot(path=os.path.join(bilder, "21_spielecke.png"))
         oben = kachel.evaluate("e => { const r = e.getBoundingClientRect(), x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!x && e.contains(x); }")
         ok(oben, "die Spiel-Kachel ist sichtbar und nicht verdeckt (kein Fenster vom ersten Start darüber)")

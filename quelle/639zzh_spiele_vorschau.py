@@ -57,7 +57,7 @@ def _game_icon(x, host=""):                                 # + 639zzh: the pict
 
 # ---- the JavaScript tiles: game evening (340 PARTY_PAGE) and admin tab (460) ---------------------------------------------------------
 PARTY_PAGE = PARTY_PAGE.replace('<img src="${BASE}/g/${g.dir}/${g.icon}"', '<img src="${BASE}/thumb/${g.dir}"', 1)
-TOOLS_PAGE = (TOOLS_PAGE.replace('im.src = "/games/" + x.dir + "/" + s_;', 'im.src = "/party/thumb/" + x.dir;', 1)
+TOOLS_PAGE = (TOOLS_PAGE
               .replace('im.src = "/games/fotaq/thumb.svg";', 'im.src = "/party/thumb/fotaq";', 1))
 
 

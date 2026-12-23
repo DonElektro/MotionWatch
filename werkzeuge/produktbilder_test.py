@@ -275,12 +275,11 @@ def browser(base, bilder, tag, slot, foto=""):
         pg.goto(base + "/homepage", wait_until="domcontentloaded")
         pg.wait_for_selector("#hp-pbild", timeout=30000); pg.wait_for_timeout(800)
         pg.evaluate("() => { const g = document.getElementById('gd-card'); if (g) g.style.display = 'none'; ['g2-ov','g2-spot','g2-bub'].forEach(i => { const e = document.getElementById(i); if (e) e.remove(); }); }")
-        hp = pg.evaluate("() => { const a = document.getElementById('hp-pbild'), k = document.getElementById('hp-key-b'); "
-                         "return [a.textContent.trim(), a.parentElement === k.parentElement, a.getBoundingClientRect().width > 100]; }")
-        ok(hp == ["🖼 Produktseite: Bilder", True, True], "Homepage-Karte: Knopf neben dem Upload-Schlüssel %s" % hp)
+        hp = pg.evaluate("() => { const a = document.getElementById('hp-pbild'); return [a.textContent.trim(), a.parentElement.id, a.getBoundingClientRect().width > 100]; }")
+        ok(hp == ["🖼Produktseite: Bilder", "hp-links", True], "Homepage: Zeile bei den Bildern %s" % hp)
         ok(pg.evaluate("() => document.documentElement.scrollWidth") <= 390, "/homepage: keine waagrechte Bildlaufleiste")
         if bilder:
-            pg.locator("section.card", has=pg.locator("#hp-key-b")).screenshot(path=os.path.join(bilder, "homepage_karte_%s.png" % tag))
+            pg.locator("#hp-links").screenshot(path=os.path.join(bilder, "homepage_karte_%s.png" % tag))
         pg.locator("#hp-pbild").click(); pg.wait_for_url("**/produktbilder", timeout=20000)
         ok(pg.url.endswith("/produktbilder"), "Knopf öffnet /produktbilder")
         pg.goto(base + "/produktbilder", wait_until="domcontentloaded")
