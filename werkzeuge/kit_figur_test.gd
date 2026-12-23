@@ -225,8 +225,12 @@ func _welt() -> void:
 	c({"do": "eingabe", "aktion": true, "s": 0.15})
 	ok = await _bis(func(): return zustand() == "leiter", 1.0)
 	pruef(ok, "Leiter: dran")
-	c({"do": "eingabe", "mv": [1, 0], "s": 5.0})
-	ok = await _bis(func(): return zustand() == "boden", 6.0)
+	# 4 m bei 0,8 m/s = rund 4,5 s auf den Sprossen, dazu 1,6 s über die Kante: mit 5 s Stick und 6 s Warten blieb kein Spielraum
+	# (23.12.2026). Darum: Stick bis zur Kante halten, dann loslassen und auf den Stand warten.
+	c({"do": "eingabe", "mv": [1, 0], "s": 15.0})
+	ok = await _bis(func(): return zustand() != "leiter", 12.0)
+	c({"do": "eingabe", "s": 0.0})
+	ok = await _bis(func(): return zustand() == "boden", 5.0) and ok
 	var top_a: float = k.par.welt(45.4, -3.2).y
 	pruef(ok and absf(float(fig()["y"]) - top_a) < 0.15, "Leiter: oben auf der Wand")
 	# the rope over the gap

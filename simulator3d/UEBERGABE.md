@@ -1,8 +1,18 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 23.12.2026 · Version **3.126.0** · MoveEye **5.22.1** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 23.12.2026 · Version **3.128.0** · MoveEye **5.23.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.128.0 (real-sim-3128, 23.12.2026): neue Spielfigur (Teile 1-6), nur «Frei erkunden»
+
+- **Freigabe:** Besitzer 23.12.2026, 06:28, ausdrücklich ohne Teil 7 (Geschichte). Quelle `wip-spielfigur`, Commit `807a31f`; Einzelheiten `docs/spielfigur/RUECKGABE.md`.
+- **Dateien:** `scripts/figur_kopf.gd` (Gesicht, Haare, Hut, Bart, Brille, Kleider, Schuhe, Rucksack), `shaders/kopf_*.gdshader`, Auswahl `erkunden_figur.gd`, Fenster `erkunden_gestalten.gd`. Skelett und Bewegungen bleiben `figur_mensch.gd` / `menschen_v1.zip`.
+- **Nur die eigene Figur** (`look["figur"]`). In der Geschichte setzt `kit_figur.gd` nur `look["rolle"]`: dort läuft der neue Teil nicht, das Aussehen je Rolle ist wie in 3.124.0.
+- **Pakete:** `pakete/koepfe_v1.zip` (fein, 47.8 MB) und `koepfe_leicht_v1.zip` (einfach, 17.9 MB), Grösse und SHA-256 in `figur_kopf.gd PAKETE`. `werkzeuge/koepfe_ins_paket.sh` legt beide nach `figuren/` in die Pakete Windows und Linux (bricht bei falscher Prüfsumme ab, Test `menschen_paket_test.py`). Der Workflow «Sim-Pakete» ruft `windows_paket.sh` / `linux_paket.sh` auf und braucht keine Änderung. Das Pi-Paket enthält sie nicht.
+- **Fehlen sie** (Browser, Pi, HP-Update): `holen()` lädt einmal pro Start die passende Fassung von main; bis dahin, ohne Netz oder bei falscher Prüfsumme bleibt die bisherige Figur (Menschen-Paket). Liegt nur die andere Fassung vor, gilt so lange diese.
+- **Nach Neubau der Pakete:** neuer Dateiname (v2), `koepfe_ins_paket.sh --eintragen`. `koepfe_v1.zip` / `koepfe_leicht_v1.zip` nach der Veröffentlichung nie ändern.
+@@KIT@@
 
 ## NEU 3.126.0 (real-sim-3126, 23.12.2026): Quad / Mover Steuerung und Aussehen
 

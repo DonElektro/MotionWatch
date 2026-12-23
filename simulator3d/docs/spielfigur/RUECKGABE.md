@@ -1,12 +1,14 @@
-STATUS: WARTET AUF ELEKTRO
+STATUS: TEILE 1-6 ÜBERNOMMEN IN SIM 3.128.0 (real-sim-3128, noch nicht veröffentlicht)
 
-Datum: 23.12.2026, 03:10
-Zweig: `wip-spielfigur` · Commit: siehe letzter Eintrag im Zweig (Basis Sim 3.123.0; origin/main mit Sim 3.124.0 ist noch NICHT gemergt)
+Datum: 23.12.2026, 06:45
+Zweig: `wip-spielfigur` · **Übernehmen: genau Commit `807a31f`** (enthält origin/main mit Sim 3.125.0 und MoveEye 5.23.0; Sim 3.126.0 noch nicht)
+Spätere Commits in diesem Zweig gehören zu Teil 7 (Geschichte) und sind NICHT Teil dieser Übernahme.
 
 ## Freigabe
-- Probestück (Kopf, Haare, Hüte, Kleider, Schuhe, Rucksack): Bilder gesehen und **mit dem Codewort freigegeben am 23.12.2026, 00:24**.
-- Bau des Rests (Teile 1-7): **mit dem Codewort freigegeben am 23.12.2026, 00:27**.
-- Die Bilder zu den Teilen 1-6 hat der Besitzer noch NICHT gesehen. Übernahme: «Erst wenn alles fertig ist».
+- Probestück: Bilder gesehen, **mit dem Codewort freigegeben am 23.12.2026, 00:24**. Bau des Rests: Codewort 00:27.
+- Teile 1-6: Bilder gesehen, **mit dem Codewort freigegeben am 23.12.2026, 06:28**, ausdrücklich ohne Teil 7 (Geschichte) zu übernehmen.
+- Danach nur noch geändert: Bart in der einfachen Fassung dichter und heller (dem Besitzer angekündigt), origin/main eingemischt.
+- Aussehen von Grossvater, Toni und Lia: Vorschlagsbild mit dem Codewort freigegeben um 06:28, noch nicht eingebaut.
 
 ## Entscheide des Besitzers (Fragebogen 23.12.2026)
 - Einfache Stufe: «Automatisch, mit Schalter»
@@ -22,9 +24,9 @@ Zweig: `wip-spielfigur` · Commit: siehe letzter Eintrag im Zweig (Basis Sim 3.1
 | 4 Regenjacke, Weste, Pulli, Shirt, kurze Hose | gebaut |
 | 5 Fenster «Figur gestalten» (neue Reiter Gesicht, Haare, Hut), Kamera nah am Kopf, 5 Sprachen, Handy | gebaut |
 | 6 Einfache Fassung, automatisch oder unter «Unterwegs»; beide Pakete in den Downloads Windows / Linux, sonst Nachladen | gebaut |
-| 7 Geschichte: eigene Figur und Personen | offen, erst nach Sim 3.124.0 |
+| 7 Geschichte: eigene Figur und Personen | offen, folgt separat |
 
-- Pakete: `koepfe_v1.zip` (46 MB, fein) und `koepfe_leicht_v1.zip` (15 MB, einfach); `menschen_v1.zip` unverändert
+- Pakete: `koepfe_v1.zip` (46 MB, fein) und `koepfe_leicht_v1.zip` (17 MB, einfach); `menschen_v1.zip` unverändert
 - Nach jedem Neubau der Pakete: `werkzeuge/koepfe_ins_paket.sh --eintragen` (Grösse und Prüfsumme in `figur_kopf.gd`)
 - `actor.gd` und `kit_figur.gd` nicht angefasst. Alte gespeicherte Figuren bleiben gültig.
 
@@ -35,7 +37,7 @@ Zweig: `wip-spielfigur` · Commit: siehe letzter Eintrag im Zweig (Basis Sim 3.1
 - Fenster quer (PC) und hochkant (Handy-Grösse), nur auf Deutsch
 
 ## Tests (lokal, ohne Bild, grün)
-figur_kopf (106 Prüfungen), erkunden_figur (54), figur_immer, figuren_matt, story_figuren, anim, menschen_paket (mit den neuen Paketen).
+figur_kopf (106 Prüfungen), erkunden_figur (54), figur_immer, figuren_matt, story_figuren, anim, kit_rollen, kit_figur, menschen_paket (mit den neuen Paketen). Gelaufen nach dem Einmischen von Sim 3.125.0.
 `kit_figur` wackelt bei «Leiter: oben auf der Wand»: hier 2 von 4 Läufen rot, auf unverändertem main (Sim 3.123.0) 3 von 6 rot.
 
 ## Nicht geprüft
@@ -44,7 +46,7 @@ figur_kopf (106 Prüfungen), erkunden_figur (54), figur_immer, figuren_matt, sto
 - Mund beim Sprechen und Bewegungen als Film, Wärmebild am Bild, Fenster in fr / it / rm / en am Bild, Übersetzungen durch eine Fachperson
 
 ## Bekannte Lücken
-- Die Downloads Windows und Linux werden rund 61 MB grösser.
+- Die Downloads Windows und Linux werden rund 63 MB grösser.
 - Rechenlast ohne Grafikkarte: einfache Fassung 17-30 % schneller als die feine (zwei Messungen: 2.6 statt 3.1 s und 2.2 statt 3.1 s je Bild); mit Grafikkarte nicht gemessen.
 - Beim tiefen Ducken scheint der helle Pulli an der Taille ganz schmal durch die Weste.
 - Der Schalter «Älter» gibt der eigenen Figur auch die gebeugte Haltung älterer Besucher; ihren Gehstock bekommt sie nicht.
