@@ -15,7 +15,7 @@ dem sichtbaren Gelände an, mit glatten Zahlen (ersetzt «feste Skala» vom Morg
 - Neuer Test `werkzeuge/karte_hoehe_test.py` (Gruppe daten-2), geht mit und ohne Ebenen-Menü.
 
 **Geprüft**
-- Selbsttest; karte_hoehe, karten, karte_3d, karte_vollbild, bergkarte, swisstopo_karte, wildcamp, touren, orte, karten_mehr, landkarte: grün.
+- Selbsttest; karte_hoehe, karten, karte_3d, karte_vollbild, bergkarte, swisstopo_karte, wildcamp, touren, orte, karten_mehr, trinkwasser, tote_links, schliessen, landkarte: grün.
 - Probeweise mit `wip-526-kartenmenue` (52f2c3f) zusammengeführt: karte_menue_test und karte_hoehe_test grün, Bilder mit echten Kartendaten angesehen
   (Handy, quer, PC, Vollbild, hell / dunkel, Apple / Klassisch). Konflikte nur in `LANDKARTE.md` und `quelle/THEMEN.md`: `werkzeuge/landkarte.py` laufen lassen.
 
