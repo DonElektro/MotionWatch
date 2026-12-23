@@ -6814,6 +6814,12 @@
   "it": "Simbolo occhio «MoveEye ti vede»",
   "rm": "Simbol egl «MoveEye ta vesa»"
  },
+ "Augen": {
+  "en": "Eyes",
+  "fr": "Yeux",
+  "it": "Occhi",
+  "rm": "Egls"
+ },
  "AUGEN ZU! Noch %d s": {
   "en": "EYES CLOSED! %d s left",
   "fr": "FERME LES YEUX ! Encore %d s",
@@ -6826,6 +6832,18 @@
   "it": "Occhi: inutili. Immagine termica: non inutile. MoveEye ne ha una.",
   "rm": "Egls: nunnizzaivels. Maletg termic: betg nunnizzaivel. MoveEye ha in.",
   "?": "rm: Neubau-Texte 22.11.2026 (Korrekturlesen)"
+ },
+ "Augenbrauen": {
+  "en": "Eyebrows",
+  "fr": "Sourcils",
+  "it": "Sopracciglia",
+  "rm": "Survantscheglias"
+ },
+ "Augenfarbe": {
+  "en": "Eye colour",
+  "fr": "Couleur des yeux",
+  "it": "Colore degli occhi",
+  "rm": "Colur dals egls"
  },
  "August": {
   "en": "August",
@@ -7535,6 +7553,12 @@
   "fr": "Barbe",
   "it": "Barba",
   "rm": "Barba"
+ },
+ "Bartform": {
+  "en": "Beard style",
+  "fr": "Forme de la barbe",
+  "it": "Forma della barba",
+  "rm": "Furma da la barba"
  },
  "Bartgeier": {
   "en": "Bearded vulture",
@@ -9493,6 +9517,12 @@
   "it": "Servono mini treppiede e powerbank",
   "rm": "Basegna mini stativ e powerbank"
  },
+ "Brauen": {
+  "en": "Eyebrows",
+  "fr": "Sourcils",
+  "it": "Sopracciglia",
+  "rm": "Survantscheglias"
+ },
  "Braun": {
   "en": "Brown",
   "fr": "Brun",
@@ -9574,6 +9604,12 @@
   "fr": "Facteur",
   "it": "Postino",
   "rm": "Postin"
+ },
+ "Brille": {
+  "en": "Glasses",
+  "fr": "Lunettes",
+  "it": "Occhiali",
+  "rm": "Egliers"
  },
  "Bring den Kristall durch die Schlucht bis zum Steinmann – wenn das Feuer brennt.": {
   "en": "Take the crystal through the gorge to the cairn – while the fire burns.",
@@ -9817,6 +9853,12 @@
   "fr": "Maître des buissons",
   "it": "Maestro dei cespugli",
   "rm": "Maister da chaglias"
+ },
+ "Buschig": {
+  "en": "Bushy",
+  "fr": "Épais",
+  "it": "Folte",
+  "rm": "Spess"
  },
  "Bushaltestelle": {
   "en": "Bus stop",
@@ -10850,6 +10892,12 @@
   "fr": "Affichage",
   "it": "Visualizzazione",
   "rm": "Preschentaziun"
+ },
+ "Darstellung der Figur": {
+  "en": "Look of the figure",
+  "fr": "Rendu du personnage",
+  "it": "Aspetto del personaggio",
+  "rm": "Preschentaziun da la figura"
  },
  "Darum sah ihn MoveEyes Kamera nicht: dunkler Mantel, dichter Nebel, kein Licht. Das Wärmebild schon. Die Spuren sind von ihm, und den Rucksack hat er aus dem Bach geholt.": {
   "en": "That is why MoveEye's camera did not see him: dark coat, thick fog, no light. The thermal camera did. The tracks are his, and he pulled the backpack out of the stream.",
@@ -17085,6 +17133,12 @@
   "it": "Meteo reale: %s, %.0f °C, vento %.0f km/h",
   "rm": "Aura vaira: %s, %.0f °C, vent %.0f km/h"
  },
+ "Eckig": {
+  "en": "Square",
+  "fr": "Carrées",
+  "it": "Squadrati",
+  "rm": "Quadrà"
+ },
  "Effekte": {
   "en": "Effects",
   "fr": "Effets",
@@ -20602,6 +20656,12 @@
   "it": "Segnalazioni errate (riquadro senza persona): %d",
   "rm": "Annunzias faussas (rom senza persuna): %d"
  },
+ "Fein": {
+  "en": "Detailed",
+  "fr": "Détaillé",
+  "it": "Dettagliato",
+  "rm": "Detaglià"
+ },
  "Fein gekocht! (Kraft und Wärme zählen nur mit «Echt»)": {
   "en": "Nicely cooked! (strength and warmth only count with «Real»)",
   "fr": "Bien cuisiné ! (force et chaleur ne comptent qu'avec « Réel »)",
@@ -21176,6 +21236,12 @@
   "fr": "Scène de film",
   "it": "Scena del film",
   "rm": "Scena da film"
+ },
+ "Filzhut": {
+  "en": "Felt hat",
+  "fr": "Chapeau de feutre",
+  "it": "Cappello di feltro",
+  "rm": "Chapè da feltar"
  },
  "Finale am Gipfel": {
   "en": "Finale at the summit",
@@ -23889,6 +23955,12 @@
   "it": "Salvato: {n} file in {p}",
   "rm": "Segirà: {n} datotecas en {p}"
  },
+ "Gesicht": {
+  "en": "Face",
+  "fr": "Visage",
+  "it": "Viso",
+  "rm": "Fatscha"
+ },
  "Gespeichert als Prüfstand-Fall (läuft hier im Testlauf «Echte Nächte» mit): %s – für GitHub den Schlüssel oben eintragen und nochmals drücken.": {
   "en": "Saved as a test bench case (runs here in the test run «Real nights»): %s – for GitHub enter the key above and press again.",
   "fr": "Enregistré comme cas du banc d’essai (tourne ici dans le test «Vraies nuits») : %s – pour GitHub, saisir la clé ci-dessus et appuyer encore.",
@@ -24292,6 +24364,12 @@
   "fr": "Plateau PEI lisse : fine couche de colle en bâton comme agent de démoulage ; plateau PEI texturé sans.",
   "it": "Piatto PEI liscio: un velo di colla stick come distaccante; piatto PEI testurizzato senza.",
   "rm": "Platta PEI glischa: in pau colla en pal sco separader; platta PEI structurada senza."
+ },
+ "Glatze": {
+  "en": "Bald",
+  "fr": "Chauve",
+  "it": "Calvo",
+  "rm": "Testa pluna"
  },
  "glb Version %d, Kopf unlesbar": {
   "en": "glb version %d, header unreadable",
@@ -25518,6 +25596,12 @@
   "it": "Colore dei capelli",
   "rm": "Colur dals chavels"
  },
+ "Haarkranz": {
+  "en": "Fringe of hair",
+  "fr": "Couronne de cheveux",
+  "it": "Corona di capelli",
+  "rm": "Curuna da chavels"
+ },
  "Haben Sie unterwegs etwas Spezielles gesehen?": {
   "en": "Did you see anything special on the way?",
   "fr": "Avez-vous vu quelque chose de spécial en route ?",
@@ -25928,6 +26012,12 @@
   "it": "Animali in camera da letto: criceto (di notte nella ruota) e pappagallino (di giorno)",
   "rm": "Animals da chasa en la stanza da durmir: hamster (la notg en la roda) e papagalin (di)"
  },
+ "Haut": {
+  "en": "Skin",
+  "fr": "Peau",
+  "it": "Pelle",
+  "rm": "Pel"
+ },
  "Hautfarbe": {
   "en": "Skin colour",
   "fr": "Couleur de peau",
@@ -26047,6 +26137,12 @@
   "fr": "Vert clair",
   "it": "Verde chiaro",
   "rm": "Verd cler"
+ },
+ "Helm": {
+  "en": "Helmet",
+  "fr": "Casque",
+  "it": "Casco",
+  "rm": "Elm"
  },
  "Herbst": {
   "en": "Autumn",
@@ -31816,6 +31912,18 @@
   "it": "Passeggino",
   "rm": "Charrotscha d’uffants"
  },
+ "Kinn": {
+  "en": "Chin",
+  "fr": "Menton",
+  "it": "Mento",
+  "rm": "Mintun"
+ },
+ "Kinnbart": {
+  "en": "Goatee",
+  "fr": "Bouc",
+  "it": "Pizzetto",
+  "rm": "Barbetta"
+ },
  "Kino-Modus (Vollbild für TV / Beamer)": {
   "en": "Cinema mode (full screen for TV / projector)",
   "fr": "Mode cinéma (plein écran pour TV / projecteur)",
@@ -33057,6 +33165,12 @@
   "it": "corna corte a uncino, muso chiaro con striscia scura",
   "rm": "cornas curtas a crutsch, fatscha clera cun ina strivla stgira"
  },
+ "Kurze Hose": {
+  "en": "Shorts",
+  "fr": "Short",
+  "it": "Pantaloncini",
+  "rm": "Chautschas curtas"
+ },
  "Kurze Tage, Lärchen gelb, Nebel, Blankeis am Gipfel, Hirsche in der Nacht.": {
   "en": "Short days, yellow larches, fog, bare ice on the summit, deer at night.",
   "fr": "Jours courts, mélèzes jaunes, brouillard, glace vive au sommet, cerfs la nuit.",
@@ -33604,6 +33718,12 @@
   "it": "Osservare a lungo, poi rubare",
   "rm": "Observar ditg, lura tschiffar"
  },
+ "Lange Hose": {
+  "en": "Long trousers",
+  "fr": "Pantalon long",
+  "it": "Pantaloni lunghi",
+  "rm": "Chautschas lungas"
+ },
  "lange Ohren, im Winter ganz weiss": {
   "en": "long ears, all white in winter",
   "fr": "longues oreilles, tout blanc en hiver",
@@ -33627,6 +33747,12 @@
   "fr": "longues cornes recourbées",
   "it": "corna lunghe e ricurve",
   "rm": "cornas lungas e storschas"
+ },
+ "Langer Bart": {
+  "en": "Long beard",
+  "fr": "Longue barbe",
+  "it": "Barba lunga",
+  "rm": "Barba lunga"
  },
  "Langsam an die Kante. Dann ein kleiner Sprung über die Lücke.": {
   "en": "Slowly to the edge. Then a little jump over the gap.",
@@ -39209,6 +39335,12 @@
   "it": "Cercare aggiornamenti (ora %s)",
   "rm": "Tschertgar updates (ussa %s)"
  },
+ "Nach Wetter": {
+  "en": "By weather",
+  "fr": "Selon la météo",
+  "it": "Secondo il meteo",
+  "rm": "Tenor l’aura"
+ },
  "Nach zwanzig Minuten zieht die Herde langsam weiter den Hang hinauf.": {
   "en": "After twenty minutes the herd slowly moves on up the slope.",
   "fr": "Au bout de vingt minutes, le troupeau remonte lentement la pente.",
@@ -39704,6 +39836,12 @@
   "fr": "Reprendre les noms",
   "it": "Applica i nomi",
   "rm": "Surpigliar ils nums"
+ },
+ "Nase": {
+  "en": "Nose",
+  "fr": "Nez",
+  "it": "Naso",
+  "rm": "Nas"
  },
  "nass": {
   "en": "wet",
@@ -41514,6 +41652,12 @@
   "it": "lato superiore",
   "rm": "vart sura"
  },
+ "Oberteil": {
+  "en": "Top",
+  "fr": "Haut",
+  "it": "Parte superiore",
+  "rm": "Part sura"
+ },
  "Objektiv wie das Camera Module 3: leichte Tonnenverzerrung am Rand (Weitwinkel stärker), schräges Bild beim schnellen Drehen (Rolling Shutter), Rauschen je nach Licht": {
   "en": "Lens like the Camera Module 3: slight barrel distortion at the edge (stronger for wide angle), slanted picture when turning fast (rolling shutter), noise depending on light",
   "fr": "Objectif comme le Camera Module 3 : légère distorsion en barillet au bord (plus forte en grand-angle), image oblique en tournant vite (rolling shutter), bruit selon la lumière",
@@ -42644,6 +42788,12 @@
   "it": "Cavallo",
   "rm": "Chaval"
  },
+ "Pferdeschwanz": {
+  "en": "Ponytail",
+  "fr": "Queue de cheval",
+  "it": "Coda di cavallo",
+  "rm": "Cua da chaval"
+ },
  "Pflaster und Binde - ein verstauchter Fuss tut weniger weh.": {
   "en": "Plasters and a bandage - a twisted foot hurts less.",
   "fr": "Pansements et bande - un pied tordu fait moins mal.",
@@ -43432,6 +43582,12 @@
   "it": "Uff, c’è mancato poco!",
   "rm": "Uff, quai era stretg!"
  },
+ "Pulli": {
+  "en": "Jumper",
+  "fr": "Pull",
+  "it": "Maglione",
+  "rm": "Pullover"
+ },
  "Puls: hoch. Seilschaft: bestätigt.": {
   "en": "Pulse: high. Roped team: confirmed.",
   "fr": "Pouls : élevé. Cordée : confirmée.",
@@ -44077,6 +44233,12 @@
   "fr": "Capot de pluie sur l'appareil dans la scène (v7)",
   "it": "Cappa antipioggia sul dispositivo nella scena (v7)",
   "rm": "Chapitscha da plievgia vi da l'apparat en la scena (v7)"
+ },
+ "Regenjacke": {
+  "en": "Rain jacket",
+  "fr": "Veste de pluie",
+  "it": "Giacca antipioggia",
+  "rm": "Giacca da plievgia"
  },
  "Regenschirm": {
   "en": "Umbrella",
@@ -44951,6 +45113,12 @@
   "fr": "Châssis maintenu",
   "it": "Telaio tenuto fermo",
   "rm": "Corpus tegnì ferm"
+ },
+ "Rund": {
+  "en": "Round",
+  "fr": "Rondes",
+  "it": "Rotondi",
+  "rm": "Radund"
  },
  "Rund rollen": {
   "en": "Roll round",
@@ -46074,6 +46242,12 @@
   "it": "Snap! (niente a portata)",
   "rm": "Snap! (nagut a portada)"
  },
+ "Schnauz": {
+  "en": "Moustache",
+  "fr": "Moustache",
+  "it": "Baffi",
+  "rm": "Mustatgs"
+ },
  "Schnecken-Wettrennen": {
   "en": "Snail race",
   "fr": "Course d’escargots",
@@ -46430,6 +46604,12 @@
   "fr": "Brouette",
   "it": "Carriola",
   "rm": "Bareta"
+ },
+ "Schuhe": {
+  "en": "Shoes",
+  "fr": "Chaussures",
+  "it": "Scarpe",
+  "rm": "Chalzers"
  },
  "Schuss aus der Kopfkamera": {
   "en": "Shot from the head camera",
@@ -47572,6 +47752,12 @@
   "it": "Maiusc + Pag ↑ / ↓",
   "rm": "Shift + Pagina ↑ / ↓"
  },
+ "Shirt": {
+  "en": "T-shirt",
+  "fr": "T-shirt",
+  "it": "Maglietta",
+  "rm": "T-shirt"
+ },
  "Sicher": {
   "en": "Safe",
   "fr": "Sûr",
@@ -48225,6 +48411,12 @@
   "fr": "Sac de couchage d'été",
   "it": "Sacco a pelo estivo",
   "rm": "Sac da durmir da stad"
+ },
+ "Sommersprossen": {
+  "en": "Freckles",
+  "fr": "Taches de rousseur",
+  "it": "Lentiggini",
+  "rm": "Taclas da stad"
  },
  "Sommertal": {
   "en": "Summer valley",
@@ -50035,6 +50227,12 @@
   "it": "Atmosfera",
   "rm": "Atmosfera"
  },
+ "Stirnband": {
+  "en": "Headband",
+  "fr": "Bandeau",
+  "it": "Fascia per la fronte",
+  "rm": "Bindel dal frunt"
+ },
  "Stirnlampe": {
   "en": "Head lamp",
   "fr": "Lampe frontale",
@@ -50133,6 +50331,12 @@
   "fr": "Panneau stop",
   "it": "Cartello di stop",
   "rm": "Signal da stop"
+ },
+ "Stoppeln": {
+  "en": "Stubble",
+  "fr": "Barbe de trois jours",
+  "it": "Barba corta",
+  "rm": "Barba da trais dis"
  },
  "stoppt Sirene und rotes Blinken": {
   "en": "stops siren and red blinking",
@@ -54678,6 +54882,12 @@
   "it": "Uccello davanti all’obiettivo ora",
   "rm": "Utschè davant la lentilla ussa"
  },
+ "Vollbart": {
+  "en": "Full beard",
+  "fr": "Barbe complète",
+  "it": "Barba piena",
+  "rm": "Barba cumplaina"
+ },
  "Vollbild": {
   "en": "Full screen",
   "fr": "Plein écran",
@@ -55352,6 +55562,12 @@
   "it": "Escursionista gira intorno al segnavia",
   "rm": "Viandant chamina en rintg enturn l'indicatur"
  },
+ "Wanderhut": {
+  "en": "Hiking hat",
+  "fr": "Chapeau de randonnée",
+  "it": "Cappello da escursione",
+  "rm": "Chapè da viandar"
+ },
  "Wanderstock": {
   "en": "Walking stick",
   "fr": "Bâton de marche",
@@ -55375,6 +55591,12 @@
   "fr": "Chariot de randonnée : deux roues à moteur-moyeu, un long timon et un personnage qui le tire. Tu diriges le personnage, le chariot suit et aide de lui-même.",
   "it": "Carrello da escursione: due ruote con motore nel mozzo, un lungo timone e una figura che lo tira. Tu guidi la figura, il carrello segue e aiuta da solo.",
   "rm": "Char da viandar: duas rodas cun motors en il butschin, in lung timun ed ina figura che al tira. Ti manischas la figura, il char suonda e gida da sez."
+ },
+ "Wangen": {
+  "en": "Cheeks",
+  "fr": "Joues",
+  "it": "Guance",
+  "rm": "Vistas"
  },
  "Warm bis unter den Gefrierpunkt. Gross und schwer.": {
   "en": "Warm below freezing. Big and heavy.",
@@ -56834,6 +57056,12 @@
   "it": "Oggetti di valore",
   "rm": "Chaussas da valur"
  },
+ "Weste": {
+  "en": "Vest",
+  "fr": "Gilet",
+  "it": "Gilet",
+  "rm": "Gilè"
+ },
  "Westen": {
   "en": "west",
   "fr": "ouest",
@@ -57429,6 +57657,12 @@
   "fr": "Bienvenue dans le monde «%s» !",
   "it": "Benvenuto nel mondo «%s»!",
   "rm": "Bainvegni en il mund «%s»!"
+ },
+ "Wimpern": {
+  "en": "Eyelashes",
+  "fr": "Cils",
+  "it": "Ciglia",
+  "rm": "Tschegls"
  },
  "Wind": {
   "en": "Wind",
@@ -58253,6 +58487,12 @@
   "fr": "p. ex. Lea",
   "it": "p. es. Lea",
   "rm": "p. ex. Lea"
+ },
+ "Zaehne": {
+  "en": "Teeth",
+  "fr": "Dents",
+  "it": "Denti",
+  "rm": "Dents"
  },
  "Zahlen an der Wand": {
   "en": "Numbers on the wall",
@@ -60396,6 +60636,12 @@
   "fr": "× Quitter",
   "it": "× Esci",
   "rm": "× Terminar"
+ },
+ "Älter": {
+  "en": "Older",
+  "fr": "Âgé",
+  "it": "Anziano",
+  "rm": "Pli vegl"
  },
  "ältere Intel-Grafik (%s)": {
   "en": "older Intel graphics (%s)",

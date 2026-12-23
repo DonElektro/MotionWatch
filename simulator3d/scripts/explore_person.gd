@@ -927,7 +927,12 @@ func _portrait(cam: Camera3D, dt: float) -> void:
 	var hh: float = clampf(hoehe(), 0.5, 2.0)
 	var mitte: Vector3 = figur.pos() + Vector3(0, hh * 0.55, 0)
 	var dist := hh * (3.4 if hoch else 1.9) + 0.8
-	var want := mitte + fw * dist + Vector3(0, 0.25, 0)
+	var hoeher := 0.25
+	if gestalten != null and bool(gestalten.offen) and str(gestalten.reiter) in ["gesicht", "kopf", "hut"]:      # nah an den Kopf
+		mitte = figur.pos() + Vector3(0, hh * 0.915, 0)
+		dist = 1.35 if hoch else 0.95
+		hoeher = 0.04
+	var want := mitte + fw * dist + Vector3(0, hoeher, 0)
 	# the figure where the window is not: left of the window on the PC, above it on the phone (the camera looks along -fw:
 	# its right is -rt, so looking a little to -rt puts the figure left in the picture)
 	var blick := mitte + (-rt * dist * 0.3 if not hoch else Vector3(0, -dist * 0.17, 0))

@@ -58,6 +58,7 @@ done
 cp "$R/simulator3d/icon_sim3d.png" "$W/MoveEyeSim3D/moveeye-sim.png"
 cp "$R/simulator3d/Lies mich.txt" "$W/MoveEyeSim3D/"
 bash "$R/werkzeuge/menschen_ins_paket.sh" "$W/MoveEyeSim3D"     # figuren/menschen_v1.zip (Besitzer 30.11.2026, nicht im Pi-Paket)
+bash "$R/werkzeuge/koepfe_ins_paket.sh" "$W/MoveEyeSim3D"     # figuren/koepfe_v1.zip, koepfe_leicht_v1.zip (Spielfigur, 23.12.2026)
 # PS5-Brücke Linux (Sim 3.110.0, Besitzer 20.12.2026): die Programmdatei baut der Workflow «PS5-Brücke» (Job linux) und gibt
 # sie hier mit PS5_BRUECKE_LINUX herein -> MoveEyeSim3D/ps5_bruecke.x86_64 + ps5_bruecke_LIESMICH.md + 60-moveeye-ps5-bruecke.rules.
 # Bewusst OBEN im Ordner (nicht in ps5_bruecke/ wie unter Windows): moveeye-hp-update spielt nur Dateien der obersten Ebene ein und

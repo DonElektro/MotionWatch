@@ -5189,6 +5189,8 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `fertigspiele_test.py` – MoveEye: Test der fertigen freien Spiele zum Nachladen (Teil 639zzn, werkzeuge/fertigspiele/).
 - `figur_ik_test.gd` – «Klettern und Hüpfen echt» (Besitzer 28.11.2026): die Spielfigur (kit_figur.gd, anim_mensch.gd, figur_paket.gd) mit dem
 - `figur_immer_test.gd` – Test «Spielfigur immer schön» (Besitzer 29.11.2026), ohne Bild, mit der echten Welt (main.tscn):
+- `figur_kopf_bilder.gd` – Nahaufnahmen der Spielfigur (Gesicht, Haare, Kopfbedeckung), ohne Fenster unter Xvfb aus dem Quelltext:
+- `figur_kopf_test.gd` – Neue Spielfigur (figur_kopf.gd, Köpfe-Paket), ohne Bild:
 - `figuren_matt_test.gd` – Test «Figuren matt» (Idee #45, 28.11.2026), ohne Bild, mit der echten Welt (main.tscn):
 - `figuren_paket.py` – Figuren-Paket für den 3D-Simulator bauen (F5, 31.10.2026): Quaternius-Figuren (CC0) mit Skelett und Animationen.
 - `flipper_app_test.py` – Test der Flipper-App MoveEye (flipper/moveeye_app/) ohne Flipper und ohne Firmware-SDK – nur gcc.
@@ -5284,6 +5286,12 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_weg_test.gd` – Erreichbarkeit des ganzen Parcours (Grossvater-Neubau, Besitzer 21.11.2026: in Szene 6 kam er nicht zum Brückenkopf - ein
 - `klang_alt_export.gd` – Die alten, im Code erzeugten Trailer-Klänge (trailer_ton.gd synth) als WAV-Dateien – für werkzeuge/klang_bauen.py
 - `klang_bauen.py` – Trailer-Klänge bauen (Besitzer 01.11.2026: «Musik und Geräusche im Trailer klingen furchtbar»).
+- `koepfe_haare.py` – Haare der Spielfigur aus Strähnen (Teil von koepfe_paket.py): Wurzeln auf der Kopfhaut, gekämmt entlang der Kopfform, unten
+- `koepfe_huete.py` – Kopfbedeckungen der Spielfigur (Teil von koepfe_paket.py), nach der Form des Kopfes gerechnet, damit sie wirklich sitzen.
+- `koepfe_ins_paket.sh` – Köpfe-Pakete der Spielfigur (figur_kopf.gd PAKETE) in die Simulator-Pakete Windows und Linux: legt simulator3d/pakete/koepfe_v1.zip
+- `koepfe_kleider.py` – Kleider und Rucksack der Spielfigur (Teil von koepfe_paket.py), Besitzer 22.12.2026, PROBESTÜCK Frau und Mann schlank.
+- `koepfe_leicht.gd` – Leichte Fassung des Köpfe-Pakets für schwache Rechner, Web und Handy (figur_kopf.gd, «Darstellung der Figur: Einfach»):
+- `koepfe_paket.py` – Köpfe-Paket für die Spielfigur bauen (Besitzer 22.12.2026, «Gesicht, Haare, Kopfbedeckung»): PROBESTÜCK.
 - `kopf_chip_test.py` – Test «Kopf-Chip alles ok» (Teil 530, compactHeader): «✓ alles ok» nur, wenn kein Chip warnt.
 - `kopf_scroll_test.py` – Test «Kopf fährt beim Scrollen als Ganzes weg» (Teil 639tb, Besitzer 12.12.2026, Variante B).
 - `kopf_selbst_test.gd` – Test «Kopf steuern ohne MoveEye» (scripts/kopf_selbst.gd) - ohne Bild, ohne Welt, mit einer Ersatz-Hauptszene:
@@ -5641,6 +5649,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `ferienpark_leben.gd` – Paket «Ferienpark: kleine Aufgaben + Tag/Nacht-Leben» (Zweig real-ferienpark-leben, 31.10.2026).
 - `figur.gd` – 3D-4.12 «Figuren» (Wunsch des Besitzers): echte 3D-Figuren mit Skelett statt Kästchen und Kapseln.
 - `figur_haltung.gd` – Haltung und Wasser der Spielfigur - EIN Ablauf für «Frei erkunden» (explore_person.gd) und «Die Karte des Grossvaters»
+- `figur_kopf.gd` – Neue Spielfigur (Besitzer 22./23.12.2026): Gesicht, Haare, Kopfbedeckung, Bart, Brille, Kleider, Schuhe und Rucksack.
 - `figur_mensch.gd` – «Figuren menschlicher» (01.11.2026): Menschen aus dem Menschen-Paket (MakeHuman / MPFB2, CC0) für Grafik mittel / hoch.
 - `figur_paket.gd` – F5 «Figuren-Paket» (31.10.2026): Menschen aus einem nachladbaren Paket (Quaternius, CC0) mit echtem Skelett und
 - `figur_pflicht.gd` – «Spielfigur immer schön» (Besitzer 29.11.2026): die eigene Spielfigur (actor.gd controlled: Grossvater-Karte, Maggie und

@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 9944 (Stellen: 13857)
-Übersetzt: en 9944, fr 9944, it 9944, rm 9944
+Texte gesamt: 9985 (Stellen: 13922)
+Übersetzt: en 9985, fr 9985, it 9985, rm 9985
 Unsicher markiert: 969
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 581 Stellen
 Nicht mehr im Code (noch in texte.json): 547
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 37721, schlüssel 29659, keine Wörter 19346, index 13653, technisch 4931, doc 3643, einheit 419, log 246, html 218, englisch 156, stringname 148, pfad 133, klasse 58, shader 9
+Übersprungen (Grund: Anzahl): kennung 38051, schlüssel 29828, keine Wörter 19527, index 13755, technisch 4986, doc 3667, einheit 420, log 246, html 218, englisch 156, stringname 148, pfad 134, klasse 59, shader 11
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -62,6 +62,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   geschichten.gd            68     0
   abenteuer_zweit.gd        66     0
   kit_abenteuer.gd          66     2
+  erkunden_gestalten.gd     64     3
   bib_berg.gd               64     0
   spielbereich.gd           63     0
   parcours.gd               63    10
@@ -78,9 +79,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_tasten.gd        52     0
   roboter_ki_gang.gd        51     0
   kit_k6.gd                 51     0
-  erkunden_gestalten.gd     50     3
   karte.gd                  49    10
   abenteuer_rucksack.gd     48     3
+  erkunden_figur.gd         47     2
   draco.gd                  47     0
   scenes.gd                 47     0
   maggie_zwei_team.gd       46     0
@@ -158,7 +159,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   klang.gd                  20     0
   patrol.gd                 20     0
   trailer.gd                19     7
-  erkunden_figur.gd         19     1
   devtool_kapitel.gd        19     0
   roboter_bewegung.gd       19     0
   tv.gd                     19     8
@@ -197,6 +197,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamekihilfe.gd            13     4
   gameturm.gd               13     0
   tunnel.gd                 12     2
+  figur_kopf.gd             12     0
   devtool_kontakt.gd        12     0
   maggie_modell.gd          12     3
   geschichten_faden.gd      12     0
@@ -1381,9 +1382,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   abenteuer_rucksack.gd:424  ' und '
   abenteuer_rucksack.gd:480  'Fertig'
   quality.gd:115  ' und '
-  erkunden_gestalten.gd:140  'Fertig'
-  erkunden_gestalten.gd:181  'an'
-  erkunden_gestalten.gd:181  'aus'
+  erkunden_gestalten.gd:143  'Fertig'
+  erkunden_gestalten.gd:192  'an'
+  erkunden_gestalten.gd:192  'aus'
   fenster_waechter.gd:14  'Fertig'
   fenster_waechter.gd:14  'Zu'
   tour.gd:188  'Fertig'
@@ -1592,7 +1593,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   device.gd:315  ' · Gerät 2'
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
   erkunden_sachen.gd:640  'Zu'
-  erkunden_figur.gd:18  'Ohne'
+  erkunden_figur.gd:23  'Ohne'
+  erkunden_figur.gd:26  'Ohne'
   explore.gd:964  ' (automatisch von oben)'
   explore.gd:971  ' (automatisch von oben)'
   explore.gd:971  ' · schnell'
