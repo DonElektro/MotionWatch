@@ -25,6 +25,8 @@ Diese Datei ist die Kurzfassung; die Einzelheiten stehen in `docs/regeln/` (glei
    Werkzeuge / Texte: kein «[voll]» nötig. **Höchstens 2 volle CI-Läufe gleichzeitig** (GitHub rechnet nur ~20 Jobs parallel).
    **Bündeln** (Besitzer 15.12.2026): Kleine MoveEye-Änderungen werden gesammelt und gemeinsam mit EINEM vollen CI veröffentlicht,
    statt jede einzeln. Ausnahme: Der Besitzer sagt ausdrücklich, dass er es schnell braucht («schnell») → eigenes Release sofort.
+   **Betroffene Tests zuerst** (Besitzer 23.12.2026): vor jedem vollen CI `git push origin HEAD:vor-<name>` (Workflow «Vorlauf»: nur die
+   Tests, die `werkzeuge/betroffen.py` nennt), Rotes beheben, erst dann einmal «[voll]». Der Vorlauf ersetzt das volle CI nie.
 
 **Nichts verlieren**
 6. **Nichts entfernen ohne Nachfrage:** Funktionen, Schalter, Menüpunkte, Dateien oder Inhalte nur nach ausdrücklicher Zustimmung

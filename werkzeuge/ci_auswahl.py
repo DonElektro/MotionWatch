@@ -71,7 +71,8 @@ SIGNIER_DATEIEN = ("versions.json", "simulator3d/version.json")
 #   voll = everything · thema = by theme (+ basic checks) · signier = signing commit on main (basic checks + signature)
 #   geprueft = same commit already green elsewhere (basic checks) · doppelt = same commit runs on main (basic checks)
 #   probe = by hand «as if only these files had changed» (never counts for a release)
-ARTEN = ("voll", "thema", "signier", "geprueft", "doppelt", "probe")
+#   vorlauf = only the tests betroffen.py names, push on vor-* (own workflow «Vorlauf» = vorlauf.yml: never counts for a release)
+ARTEN = ("voll", "thema", "signier", "geprueft", "doppelt", "probe", "vorlauf")
 MAIN_KURZ = ("signier", "geprueft")                         # reduced runs on main after a release
 
 # ---- path classes (fnmatch, «*» also crosses «/») -----------------------------------------------------------------------
@@ -137,6 +138,7 @@ THEMA_TEIL = {
 THEMA_PFAD = [
     ("quelle/LIESMICH.md", set()),                           # list of the parts (landkarte_test in basis)
     ("CLAUDE.md", set()),                                    # read by bauen.py / Grundprüfungen only
+    ("werkzeuge/betroffen.py", set()),                       # only chooses tests, own self-test in basis
     ("docs/regeln/*", set()),                                # the details of CLAUDE.md (text only)
     ("games/*", {"spiele"}),
     ("werkzeuge/fotaq*", {"spiele"}), ("werkzeuge/fertigspiele*", {"spiele"}), ("werkzeuge/spiel_einbauen.py", {"spiele"}),
@@ -288,8 +290,13 @@ def entscheiden_alt(ref, dateien):
 VOLL = "[voll]"                                              # in the commit message: everything, on any branch
 
 
+NUR = None                                                   # pre-run (art «vorlauf»): only these lines of ci_tests.txt
+
+
 def gruppe_tests(gruppe, themen):
-    """tests of a group of ci_tests.txt that run with these themes (None = all)"""
+    """tests of a group of ci_tests.txt that run with these themes (None = all); in a pre-run exactly the lines in NUR"""
+    if NUR is not None:
+        return [t for t in tests_liste() if t["gruppe"] == gruppe and t["zeile"] in NUR]
     return [t for t in tests_liste() if t["gruppe"] == gruppe and (themen is None or set(t["themen"]) & themen)]
 
 
@@ -487,6 +494,15 @@ def themen_text(themen):
 
 
 def ausgeben(e):
+    global NUR
+    NUR = set(e["nur"]) if e.get("nur") is not None else None
+    try:
+        return _ausgeben(e)
+    finally:
+        NUR = None
+
+
+def _ausgeben(e):
     l = e["laeuft"]
     gruppen = e["gruppen"]
     # (web groups longest first: GitHub starts the jobs of a matrix in this order)
@@ -497,6 +513,8 @@ def ausgeben(e):
            "sim": str(l["sim"]).lower(), "pakete": json.dumps(e["pakete"], separators=(",", ":")),
            "simlive": str(l["simlive"]).lower(), "hp": str(l["hp"]).lower(), "usb": str(l["usb"]).lower(),
            "pidienst": str(l["pidienst"]).lower(), "laeuft": json.dumps(l), "grund": json.dumps(e["grund"], ensure_ascii=False),
+           "nur": ",".join(str(z) for z in e.get("nur") or []), "gd_nur": " ".join(p["tests"] for p in e["pakete"]) if e.get("nur") is not None else "",
+           "basis": str(bool(e.get("basis", True))).lower(),
            "art": e.get("art", "thema"), "signatur": str(e.get("art") == "signier").lower(),
            "export": str(e.get("art") not in MAIN_KURZ).lower()}      # (export: ci.yml decides where; never on a reduced main run)
     if os.environ.get("GITHUB_OUTPUT"):
@@ -505,6 +523,9 @@ def ausgeben(e):
                 f.write("%s=%s\n" % (k, v))
     zeilen = ["| Teil | läuft | |", "|---|---|---|",
               "| Grundprüfungen (basis, basis-2: Bau, Selbsttest, Update, Versionen; Simulator-Texte) | ✅ ja | immer |"]
+    if e.get("art") == "vorlauf":
+        zeilen[-1] = "| Grundprüfungen | %s | nur die betroffenen: %d Tests |" % (
+            "✅ ja" if e.get("basis") else "⏭️ keine", sum(len(gruppe_tests(g, None)) for g in ci_lauf.IMMER))
     if e.get("art") == "signier":
         zeilen.append("| Signatur (Selbsttest MIT Signaturen, Signier-Commit auf main) | ✅ ja | nur Signier-Commit |")
     for x in EINHEITEN:
@@ -524,7 +545,8 @@ def ausgeben(e):
                                             mehr if l[x] else "übersprungen, weil " + e["grund"].get(x, "?")))
     text = "## CI-Auswahl: %s\n\nThemen: **%s**\n\nArt: **%s**\n\n%s\n" % (e["kurz"], themen_text(e["themen"]), e.get("art", "thema"),
                                                                       "\n".join(zeilen))
-    w_alt, w_neu = schaetzen_alt(entscheiden_alt("refs/heads/real-x", None))[0], schaetzen(e)[0]
+    w_neu = schaetzen(e)[0]
+    w_alt = schaetzen_alt(entscheiden_alt("refs/heads/real-x", None))[0] if NUR is None else 0.0
     text += "\nGeschätzte Wanduhr (ci_dauer.json, höchstens %d Jobs gleichzeitig): %.0f Min. (alles wie vor dem 06.12.2026: %.0f Min.)\n" \
         % (SLOTS, w_neu, w_alt)
     print(text)
@@ -542,6 +564,8 @@ def auswahl():
     alles = os.environ.get("CI_ALLES", "false").lower() == "true"
     nachricht = os.environ.get("CI_NACHRICHT", "")
     dateien, doppelt = None, ""
+    if os.environ.get("CI_VORLAUF", "").lower() == "true":
+        return vorlauf(sha)
     probe = [x for x in re.split(r"[\s,]+", os.environ.get("CI_PROBE", "")) if x]
     if probe and ereignis == "workflow_dispatch" and ref != "refs/heads/main":
         # by hand, never on main: «as if only these files had changed» - to see / measure what a change would run
@@ -574,8 +598,34 @@ def auswahl():
     return 0
 
 
+def vorlauf(sha):
+    """push on vor-* (workflow «Vorlauf», Besitzer 23.12.2026 «Neue Reihenfolge»): exactly the tests that betroffen.py names for
+    the branch against main. Fails loudly when that cannot be found out - a pre-run that tests something else helps nobody."""
+    import betroffen
+    d = api_mehrmals("compare/main...%s?per_page=1" % sha)
+    basis = ((d or {}).get("merge_base_commit") or {}).get("sha") or ""
+    if not re.fullmatch(r"[0-9a-f]{40}", basis):
+        print("::error title=Vorlauf::Vergleich mit main nicht möglich")
+        return 1
+    if subprocess.run(["git", "-C", REPO, "fetch", "-q", "--no-tags", "--depth=1", "--filter=blob:none", "origin", basis]).returncode != 0:
+        print("::error title=Vorlauf::Basis %s nicht geholt" % basis[:10])
+        return 1
+    dateien, _mb = betroffen.aenderung(basis)
+    tests = betroffen.inventar()
+    gr, hinweise = betroffen.betroffene(dateien, tests)
+    betroffen.zeigen(gr, hinweise, tests)
+    ausgeben(betroffen.entscheidung(gr, tests, "Vorlauf: %d von %d Tests betroffen, %d Dateien gegenüber main (%s)"
+                                    % (len(gr), len(tests), len(dateien), basis[:10]), list(dateien)))
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write("\nZählt nicht für eine Veröffentlichung.\n\n" + "".join("- %s\n" % h for h in hinweise) +
+                    "\n| Test | warum |\n|---|---|\n" + "".join("| %s | %s |\n" % (k.replace("|", "/")[:110], " · ".join(v[:4]).replace("|", "/").replace("<", "&lt;"))
+                                                                for k, v in gr.items()))
+    return 0
+
+
 # ---- gate ------------------------------------------------------------------------------------------------------------------
-JOB_EINHEIT = {"moveeye": "", "sim-texte": "", "signatur": "signatur", "web": "web+spiele", "sim-liste": "sim", "sim": "sim",
+JOB_EINHEIT = {"moveeye": "", "vor-basis": "vor-basis", "sim-texte": "", "signatur": "signatur", "web": "web+spiele", "sim-liste": "sim", "sim": "sim",
                "sim-live": "simlive", "hp-update": "hp", "usb-installer": "usb", "pi-dienst": "pidienst", "export": "export"}
 
 
@@ -601,7 +651,9 @@ def ergebnis(mit_zeiten=True):
     for job, einheit in JOB_EINHEIT.items():
         res = (needs.get(job) or {}).get("result", "fehlt")
         if einheit == "":
-            soll = True
+            soll = not (art == "vorlauf" and job == "moveeye")   # (a pre-run has «vor-basis» instead of the whole basic checks)
+        elif einheit == "vor-basis":
+            soll = art == "vorlauf" and (aw.get("outputs") or {}).get("basis") != "false"
         elif einheit == "web+spiele":
             soll = laeuft.get("web") or laeuft.get("spiele")
         elif einheit == "export":
@@ -615,6 +667,8 @@ def ergebnis(mit_zeiten=True):
         elif res == "skipped" and not soll:
             g = ("nur im vollen Lauf auf main / integration / von Hand / «[export]»" if einheit == "export" else
                  "nur beim Signier-Commit auf main" if einheit == "signatur" else
+                 "nur im Vorlauf (vor-*)" if einheit == "vor-basis" else
+                 "Vorlauf: nur die betroffenen Tests" if einheit == "" else
                  grund.get("web" if einheit == "web+spiele" else einheit, "nicht gewählt"))
             text = "⏭️ übersprungen, weil " + g
         else:
@@ -634,7 +688,7 @@ def ergebnis(mit_zeiten=True):
     if main and teil and not kurz_main:
         fehler.append("auf main darf nichts übersprungen sein (ausser nach einer Veröffentlichung: Signier-Commit / schon grün "
                       "geprüfter Commit), übersprungen: " + ", ".join(teil))
-    if main and not kurz_main and any((needs.get(j) or {}).get("result") != "success" for j in JOB_EINHEIT if j != "signatur"):
+    if main and not kurz_main and any((needs.get(j) or {}).get("result") != "success" for j in JOB_EINHEIT if j not in ("signatur", "vor-basis")):
         if not fehler:
             fehler.append("auf main müssen alle Jobs grün sein")
     if kurz_main:
@@ -687,11 +741,18 @@ def ergebnis_selbsttest():
         fehler.append("Ergebnis: schon geprüfter Commit auf main ist nicht grün")
     if lauf(M, "thema", jobs_kurz) == 0 or lauf(M, "", jobs_kurz) == 0:
         fehler.append("Ergebnis: übersprungene Teile auf main ohne Veröffentlichung sind grün")
-    voll = {j: "success" for j in JOB_EINHEIT if j != "signatur"}
+    voll = {j: "success" for j in JOB_EINHEIT if j not in ("signatur", "vor-basis")}
     if lauf(M, "voll", dict(voll, signatur="skipped"), True) != 0 or lauf(M, "voll", dict(voll, export="skipped"), True) == 0:
         fehler.append("Ergebnis: voller Lauf auf main falsch beurteilt")
     if lauf(M, "geprueft", dict(jobs_kurz, moveeye="failure")) == 0:
         fehler.append("Ergebnis: rote Grundprüfung auf main ist grün")
+    V = "refs/heads/vor-x"
+    if lauf(V, "vorlauf", {"vor-basis": "success", "sim-texte": "success"}) != 0:
+        fehler.append("Ergebnis: Vorlauf mit grünen betroffenen Tests ist nicht grün")
+    if lauf(V, "vorlauf", {"vor-basis": "failure", "sim-texte": "success"}) == 0 or lauf(V, "vorlauf", {"sim-texte": "success"}) == 0:
+        fehler.append("Ergebnis: Vorlauf mit roten / fehlenden Grundprüfungen ist grün")
+    if lauf("refs/heads/real-x", "thema", {"sim-texte": "success"}) == 0:
+        fehler.append("Ergebnis: Arbeitszweig ohne Grundprüfungen ist grün")
     return fehler
 
 
@@ -836,13 +897,13 @@ def gd_netto(name):
     return max(10.0, float(dauer_daten()["gd"].get(name, GD_STANDARD_S)) - GD_JOB_S)
 
 
-def gd_pakete(themen):
-    """Godot tests of these themes (None = all) in packages, the long ones first:
+def gd_pakete(themen, nur=None):
+    """Godot tests of these themes (None = all; nur = exactly these names, for the pre-run) in packages, the long ones first:
     [{"id": "p01", "name": "…", "tests": "a_test b_test", "spuren": "a_test|b_test", "s": seconds}] - [] = no Godot test to run.
     18.12.2026 (Besitzer: «volles CI schneller, ohne weniger zu prüfen»): the Godot tests mostly wait (CPU ~10 %), so a package has
     GD_SPUREN lanes that run at the same time (werkzeuge/ci_godot.py, each lane in its own network + /tmp, ci_spur.sh); a package
     takes about max(GD_ZIEL_S, longest test) - «s» is its longest lane."""
-    tests = [t for t in gd_tests() if themen is None or thema_gd(t) & themen]
+    tests = [t for t in gd_tests() if (t in nur if nur is not None else themen is None or thema_gd(t) & themen)]
     if not tests:
         return []
     tests.sort(key=lambda t: (-gd_netto(t), t))
@@ -877,7 +938,8 @@ def gd_pakete_ausgeben(text):
     """job «Simulator · Pakete»: output «pakete» (JSON for the matrix of «Simulator · <Paket>») and a table. Empty / «alle»
     themes (also when the selection broke) = every Godot test."""
     themen = ci_lauf.themen_lesen(text)
-    pk = gd_pakete(themen)
+    nur = os.environ.get("CI_GD_NUR", "").split()             # pre-run: exactly these tests
+    pk = gd_pakete(themen, nur or None)
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write("pakete=%s\n" % json.dumps(pk, separators=(",", ":")))
@@ -945,7 +1007,12 @@ def jobs_alt(l, export=False):
 
 def schaetzen(e, export=False):
     """(wall clock minutes, sum of job minutes) of a decision in the new structure"""
-    j = jobs_neu(e, export)
+    global NUR
+    alt, NUR = NUR, set(e["nur"]) if e.get("nur") is not None else None
+    try:
+        j = jobs_neu(e, export)
+    finally:
+        NUR = alt
     return wanduhr(j) + 0.5, sum(x[1] for x in j)            # + «Ergebnis»
 
 

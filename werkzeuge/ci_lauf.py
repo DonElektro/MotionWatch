@@ -274,7 +274,13 @@ def spuren_laufen(laufen, n, env, gh, zeilen):
     return rot[0]
 
 
-def gruppe_laufen(tests, gruppe, themen=None, spuren=1):
+def nur_lesen(text):
+    """CI_NUR (pre-run «Vorlauf», betroffen.py): line numbers of ci_tests.txt -> set, None = no restriction"""
+    w = [int(x) for x in re.findall(r"\d+", text or "")]
+    return set(w) if w else None
+
+
+def gruppe_laufen(tests, gruppe, themen=None, spuren=1, nur=None):
     gh = bool(os.environ.get("GITHUB_ACTIONS"))
     env = dict(os.environ, PYTHONUNBUFFERED="1", MW=neueste_datei())
     env.setdefault("CI_STRENG", "--streng" if os.environ.get("GITHUB_REF") == "refs/heads/main" else "")
@@ -283,7 +289,13 @@ def gruppe_laufen(tests, gruppe, themen=None, spuren=1):
     weg, laufen = [], []
     gruppen = gruppe.split(",")                                  # 18.12.2026: several groups in one job («kern,kern-2»)
     for t in [x for x in tests if x["gruppe"] in gruppen]:
-        if themen is not None and t["gruppe"] not in IMMER and not (set(t["themen"]) & themen):
+        if nur is not None:                                      # pre-run: exactly the affected tests, also of the basic checks
+            if t["zeile"] in nur:
+                laufen.append(t)
+            else:
+                weg.append(t)
+                zeilen.append((t["name"], 0.0, "⏭️ von der Änderung nicht betroffen", t["limit"]))
+        elif themen is not None and t["gruppe"] not in IMMER and not (set(t["themen"]) & themen):
             weg.append(t)
             print("übersprungen  %s  (übersprungen, weil die Änderung keines seiner Themen betrifft: %s)" % (t["name"][:90], ",".join(t["themen"])), flush=True)
             zeilen.append((t["name"], 0.0, "⏭️ übersprungen, weil kein Thema betroffen (%s)" % ",".join(t["themen"]), t["limit"]))
@@ -329,7 +341,7 @@ def gruppe_laufen(tests, gruppe, themen=None, spuren=1):
     zeilen.sort(key=lambda z: reihe.get(z[0], 0))                 # the table in the order of the list (also with lanes)
     kopf = "Gruppe%s «%s»: %d Tests%s, %s%s%s" % ("n" if len(gruppen) > 1 else "", gruppe, len(zeilen) - len(weg), " in %d Spuren" % spuren if spuren > 1 else "",
                                              dauer(time.time() - t_start),
-                                             " (%d übersprungen, Themen: %s)" % (len(weg), ",".join(sorted(themen))) if weg else "",
+                                             " (%d übersprungen, Themen: %s)" % (len(weg), ",".join(sorted(themen or [])) or "Vorlauf") if weg else "",
                                              "" if not rot else " – %d ROT" % rot)
     print("\n" + kopf)
     for name, sek, erg, _lim in zeilen:
@@ -366,7 +378,7 @@ def main():
     if any(g not in GRUPPEN or g == "hand" for g in a.gruppe.split(",")):
         sys.exit("unbekannte Gruppe «%s» (%s)" % (a.gruppe, ", ".join(g for g in GRUPPEN if g != "hand")))
     th = themen_lesen(a.themen if a.themen is not None else os.environ.get("CI_THEMEN", ""))
-    return gruppe_laufen(tests, a.gruppe, th, a.spuren)
+    return gruppe_laufen(tests, a.gruppe, th, a.spuren, nur_lesen(os.environ.get("CI_NUR", "")))
 
 
 if __name__ == "__main__":

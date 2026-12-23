@@ -27,6 +27,17 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   --streng`, laute Warnung «VORSTUFE»); Geräte sehen nichts, sie folgen versions.json. Stufe 2 = Prüfsummen eintragen, neu bauen,
   signieren, `vorstufe.json` LÖSCHEN (bleibt sie liegen, läuft sie ab oder nennt sie eine andere Nummer: rot). Die alten
   Versions-Dateien bleiben in Stufe 1 liegen (`versionen.py --aufraeumen` erst mit dem signierten Eintrag).
+- **Betroffene Tests zuerst** (Besitzer 23.12.2026, «Neue Reihenfolge»): Umbau → Tests gleich mit anpassen → betroffene laufen lassen →
+  Rotes beheben → die grosse Prüfung **einmal** am Schluss.
+  - `python3 werkzeuge/betroffen.py` nennt zu den Änderungen des Zweigs alle betroffenen Tests mit Grund: Test oder Hilfsdatei geändert,
+    Datei im Test genannt, Teil (Landkarte, `#@ Tests`), Adresse, Kennung (id / Klasse / Funktion) und Titel aus den geänderten Zeilen,
+    Tests, die die ganze Quelle lesen oder durch viele Seiten gehen. `--befehle` = Befehle zum lokalen Laufenlassen, `--warum WORT` = alle Gründe,
+    `--basis <commit>` = nur seit diesem Stand (z. B. nach einem roten CI).
+  - `git push origin HEAD:vor-<name>` lässt auf GitHub genau diese laufen (Workflow «Vorlauf», `vorlauf.yml` ruft `ci.yml` auf, Art «vorlauf»);
+    warten: `CI_NAME=Vorlauf werkzeuge/ci_status.sh vor-<name> --warten --fehler`. Eigener Workflow: `release.py`, `ci_status.sh` und die
+    Auswahl auf main sehen ihn nicht, er zählt **nie** für eine Veröffentlichung.
+  - Rückschau auf 8 rote Läufe vom 20. bis 23.12.2026: 21 von 22 roten Tests waren dabei; der fehlende war ein Zeitlimit unter Last. Bei
+    kleinen Änderungen 5 bis 45 Tests, bei einer ganzen Version rund zwei Drittel. Ein grüner Vorlauf heisst darum nicht «alles gut».
 - **CI in Gruppen** (ab Nov. 2026, nach Thema ab 06.12.2026): die Tests stehen in `werkzeuge/ci_tests.txt` – **neuer Test =
   eine Zeile dort** (`Gruppe | Limit | Nochmal | Themen | Befehl | Name`), `ci.yml` bleibt wie es ist. Jede `werkzeuge/*_test.py`
   muss dort stehen (in einer Gruppe oder in «hand» mit Grund), sonst ist `python3 werkzeuge/ci_lauf.py --pruefen` rot.

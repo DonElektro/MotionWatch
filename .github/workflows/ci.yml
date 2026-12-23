@@ -11,6 +11,8 @@
 #    Inhalt von Sim / Gehäuse / Werkzeugen) = nur Grundprüfungen. Ohne Export; ALLES prüft der Nachtlauf
 #  - von Hand (Actions -> CI -> Run workflow): nach den Regeln (Haken «alles» setzen = alles), Export abwählbar;
 #    «[export]» in der Commit-Nachricht: Export auch auf real-*
+#  - Push auf vor-* (Besitzer 23.12.2026 «Neue Reihenfolge»): eigener Workflow «Vorlauf» (vorlauf.yml), der diese Datei hier
+#    aufruft: nur die Tests, die werkzeuge/betroffen.py nennt. Zählt nie für eine Veröffentlichung
 # Aufbau: Auswahl -> parallel [MoveEye · Grundprüfungen · basis/basis-2 | MoveEye · Signatur | MoveEye · Web · <Gruppe> | Simulator · <Paket> |
 #         Simulator · läuft | HP-Update | USB-Installer | Pi-Dienst | Export]
 #         -> Ergebnis (Torwächter: rot, wenn etwas rot ist oder fehlt; auf main auch, wenn irgendetwas übersprungen wurde -
@@ -47,13 +49,19 @@ on:
         description: "Probe (nie auf main): so tun, als wären nur diese Dateien geändert – z. B. quelle/560_uebersetzungen_de.py"
         type: string
         default: ""
+  workflow_call:                        # nur vorlauf.yml (Push auf vor-*)
+    inputs:
+      vorlauf:
+        description: "nur die betroffenen Tests (betroffen.py)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   # (a probe run by hand never cancels another run and is never cancelled)
   # (the nightly run has its own group: GitHub keeps one waiting run per group - it must never replace a waiting push on main)
   group: ci-${{ github.ref }}${{ github.event.inputs.probe && format('-probe-{0}', github.run_id) || '' }}${{ github.event_name == 'schedule' && '-nacht' || '' }}
-  cancel-in-progress: ${{ startsWith(github.ref, 'refs/heads/real-') }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/heads/real-') || startsWith(github.ref, 'refs/heads/vor-') }}
 env:
   GODOT_VER: "4.3"
   GODOT_BIN: /home/runner/godot/Godot_v4.3-stable_linux.x86_64
@@ -83,10 +91,18 @@ jobs:
       art: ${{ steps.a.outputs.art }}                 # voll · thema · signier · geprueft · doppelt · probe (ci_auswahl.py ARTEN)
       signatur: ${{ steps.a.outputs.signatur }}       # true = Signier-Commit auf main -> Job «Signatur»
       export: ${{ steps.a.outputs.export }}           # false = main nach einer Veröffentlichung: kein Export
+      nur: ${{ steps.a.outputs.nur }}                 # Vorlauf: Zeilen von ci_tests.txt (sonst leer)
+      gd_nur: ${{ steps.a.outputs.gd_nur }}           # Vorlauf: Godot-Tests (sonst leer)
+      basis: ${{ steps.a.outputs.basis }}             # Vorlauf: false = keine Grundprüfung betroffen
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: werkzeuge
+          # (Vorlauf: betroffen.py liest auch die Quelle und die Skripte des Simulators)
+          sparse-checkout: |
+            werkzeuge
+            ${{ inputs.vorlauf && 'quelle' || 'werkzeuge' }}
+            ${{ inputs.vorlauf && 'simulator3d/scripts' || 'werkzeuge' }}
+            ${{ inputs.vorlauf && 'druckstudio' || 'werkzeuge' }}
       - name: Regeln der Auswahl (Selbsttest)
         run: python3 werkzeuge/ci_auswahl.py --selbsttest
       - id: a
@@ -95,6 +111,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CI_ALLES: ${{ github.event.inputs.alles }}
           CI_PROBE: ${{ github.event.inputs.probe }}
+          CI_VORLAUF: ${{ inputs.vorlauf }}
           CI_NACHRICHT: ${{ github.event.head_commit.message }}     # «[voll]» = alles (von Hand: fragt GitHub nach der Nachricht)
         run: python3 werkzeuge/ci_auswahl.py --auswahl
 
@@ -102,6 +119,7 @@ jobs:
   # Grundprüfungen in zwei Gruppen (06.12.2026): laufen IMMER ganz, ohne Auswahl (CI_THEMEN gilt hier nicht)
   moveeye:
     name: MoveEye · Grundprüfungen · ${{ matrix.gruppe }}
+    if: ${{ !inputs.vorlauf }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -126,6 +144,32 @@ jobs:
         env:
           GRUPPE: ${{ matrix.gruppe }}
         run: python3 werkzeuge/ci_lauf.py --gruppe "$GRUPPE"
+
+  # Vorlauf (vor-*): von den Grundprüfungen nur die betroffenen, in einem Job (betroffen.py)
+  vor-basis:
+    name: Vorlauf · betroffene Grundprüfungen
+    needs: auswahl
+    if: ${{ inputs.vorlauf && needs.auswahl.outputs.basis == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: werkzeuge/ci_pakete.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Pakete
+        run: pip install -q "opencv-python-headless>=4.8,<5" numpy flask pillow cryptography
+      - name: Testliste vollständig
+        run: python3 werkzeuge/ci_lauf.py --pruefen
+      - name: Betroffene Grundprüfungen
+        env:
+          CI_NUR: ${{ needs.auswahl.outputs.nur }}
+        run: python3 werkzeuge/ci_lauf.py --gruppe basis,basis-2
 
   # Signier-Commit von release.py auf main (13.12.2026, Besitzer: «Nach Veröffentlichung auf main nur Grundprüfungen +
   # Signatur»): der Selbsttest MIT Signaturen (prüft jede Signatur in versions.json mit dem öffentlichen Schlüssel - im
@@ -270,6 +314,7 @@ jobs:
       - name: Tests der Gruppe «${{ matrix.gruppe }}» (werkzeuge/ci_tests.txt – Zeit je Test in der Zusammenfassung)
         env:
           GRUPPE: ${{ matrix.gruppe }}
+          CI_NUR: ${{ needs.auswahl.outputs.nur }}           # Vorlauf: genau diese Tests; sonst leer
           CI_THEMEN: ${{ needs.auswahl.outputs.themen }}     # leer (Auswahl kaputt) / «alle» = jeder Test der Gruppe
           # 18.12.2026 (Besitzer: «volles CI schneller, ohne weniger zu prüfen»): 2 Tests gleichzeitig, jeder in eigener Spur
           # (eigenes Netz + /tmp, werkzeuge/ci_spur.sh) - der Job hat 4 Kerne, nacheinander waren ~70 % frei; mit 3 Spuren war die
@@ -351,6 +396,8 @@ jobs:
           # the test user runs this Python (tool cache of setup-python): readable for everybody
           ls -ld /opt/hostedtoolcache /opt/hostedtoolcache/Python; command -v python3
       - name: Tests der Gruppe «pidienst» (werkzeuge/ci_tests.txt)
+        env:
+          CI_NUR: ${{ needs.auswahl.outputs.nur }}
         run: python3 werkzeuge/ci_lauf.py --gruppe pidienst
       - name: Journal aufbewahren
         if: failure()
@@ -404,6 +451,7 @@ jobs:
       - id: l
         env:
           CI_THEMEN: ${{ needs.auswahl.outputs.themen }}
+          CI_GD_NUR: ${{ needs.auswahl.outputs.gd_nur }}     # Vorlauf: genau diese Tests; sonst leer
         run: python3 werkzeuge/ci_auswahl.py --gd-pakete
 
   sim:
@@ -532,6 +580,7 @@ jobs:
           if grep -qE "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/simlive.log"; then grep -E "SCRIPT ERROR|Parse Error" "$RUNNER_TEMP/simlive.log" | head -20; echo "::error::Skript-Fehler beim Start"; exit 1; fi
       - name: Tests gegen den laufenden Simulator (Gruppe «simlive» aus werkzeuge/ci_tests.txt)
         env:
+          CI_NUR: ${{ needs.auswahl.outputs.nur }}
           SIM_HOSPIZ: /tmp/ci_home_simlive/.local/share/godot/app_userdata/MoveEye Sim 3D/bergtal_horror.json
         run: python3 werkzeuge/ci_lauf.py --gruppe simlive
       - name: Simulator beenden
@@ -627,7 +676,7 @@ jobs:
   # ---------------------------------------------------------------- Ergebnis: der eine Haken, auf den ein Release wartet
   ergebnis:
     name: Ergebnis · alles Nötige grün, nichts still übersprungen
-    needs: [auswahl, moveeye, signatur, web, sim-texte, usb-installer, hp-update, pi-dienst, sim-liste, sim, sim-live, export]
+    needs: [auswahl, moveeye, vor-basis, signatur, web, sim-texte, usb-installer, hp-update, pi-dienst, sim-liste, sim, sim-live, export]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
