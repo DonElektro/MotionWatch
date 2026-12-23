@@ -382,15 +382,22 @@ def browser(datei, bilder, fotos):
             if bilder:
                 pg.locator("section.card", has=pg.locator("#hp-sbild")).screenshot(path=os.path.join(bilder, "homepage_karte.png"))
             pg.goto(base + "/startbilder", wait_until="domcontentloaded")
-            pg.wait_for_function("() => document.querySelectorAll('#sb-list .sb-c').length === 13", timeout=30000)
+            pg.wait_for_function("() => document.querySelectorAll('#sb-list .sb-p').length >= 6", timeout=30000)
             pg.wait_for_function("() => [...document.querySelectorAll('#sb-list img')].every(i => i.complete && i.naturalWidth > 0)", timeout=60000)
             pg.evaluate(hide); pg.wait_for_timeout(500)
             ok(pg.evaluate("() => document.documentElement.scrollWidth") <= 390, "/startbilder: keine waagrechte Bildlaufleiste")
-            names = pg.evaluate("() => [...document.querySelectorAll('#sb-list .sb-b b')].map(b => b.textContent)")
-            ok(names[0] == "Titelbild (A und B)" and names[-1] == "B · Bildleiste, Bild 6", "Seite: %s … %s" % (names[:1], names[-1:]))
+            va = pg.evaluate("() => fetch('/api/startbilder').then(r => r.json()).then(j => j.variant)")
+            ids = set()                                       # 23.12.2026: tiles per variant (A 6, B 8), together all 13; looking at the other one changes nothing
+            for k, n_ in ((0, 6), (1, 8)):
+                pg.locator("#sb-var button").nth(k).click(); pg.wait_for_function("n => document.querySelectorAll('#sb-list .sb-p').length === n", arg=n_, timeout=10000)
+                ids |= set(pg.evaluate("() => [...document.querySelectorAll('#sb-list .sb-p')].map(e => e.dataset.s)"))
+                ok(pg.locator("#sb-list .sb-p input[type=file]").count() == n_ and pg.locator("#sb-use").is_visible() == ("AB"[k] != va), "Variante %s: %d Kacheln, jede tauscht per Tipp" % ("AB"[k], n_))
+            ok(len(ids) == 13 and pg.evaluate("() => fetch('/api/startbilder').then(r => r.json()).then(j => j.variant)") == va, "alle 13 Bilder erreichbar, Ansehen ändert die Variante nicht (%s)" % va)
             if bilder:
                 pg.screenshot(path=os.path.join(bilder, "startbilder_390.png"), full_page=False)
                 pg.screenshot(path=os.path.join(bilder, "startbilder_390_ganz.png"), full_page=True)
+            pg.locator("#sb-list .sb-p[data-s=titel] > button").click(); pg.wait_for_selector("#sb-titel .sb-img img", state="visible", timeout=10000); pg.wait_for_timeout(600)
+            ok(pg.locator("#sb-titel .sb-b b").inner_text() == "Titelbild (A und B)" and pg.locator("#sb-titel input[type=text]").count() >= 4, "⋯: Fokuspunkt, Texte, entfernen")
             im = pg.locator("#sb-titel .sb-img img"); bb = im.bounding_box()
             im.click(position={"x": bb["width"] * .3, "y": bb["height"] * .4})
             try:

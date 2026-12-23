@@ -749,7 +749,7 @@ CK_PAGE = """<!doctype html>
   <section class="u-bl u-pad" id="ck-now"></section>
   <p class="u-sub" id="ck-note"></p>
   <h3 class="u-sub" id="ck-hist-t">History</h3>
-  <section class="u-bl" id="ck-hist"><div id="ck-hist-s"></div><details class="u-fold" id="ck-all"><summary class="u-row u-go u-act"><span class="u-t" id="ck-all-t">All days and models</span></summary><div class="u-in" id="ck-hist-b"></div></details></section>
+  <section class="u-bl" id="ck-hist"><div id="ck-hist-s"></div><details class="u-fold" id="ck-all" data-mwb-skip><summary class="u-row u-go u-act"><span class="u-t" id="ck-all-t">All days and models</span></summary><div class="u-in" id="ck-hist-b"></div></details></section>
   <div class="u-bl" data-u-set><details class="u-fold" id="ck-set" data-mwb-skip><summary class="u-row u-go"><span class="u-ic">⚙️</span><span class="u-t" id="ck-set-t">Budget and prices</span><span class="u-v" id="ck-set-v"></span></summary><form class="u-in" id="ck-form"></form></details></div>
 </main>
 <script>
