@@ -21,7 +21,7 @@
 #   Regeln für Knöpfe und Felder von «Apple» (html.mw-apple :is(button,.btn) …), ohne !important.
 # Nacht-Ansicht rot (html.sxnight): nur Werte aus den gemeinsamen Farben, darum bleibt dort alles rot.
 # ----------------------------------------------------------------------------
-UI_PAGES = ["TAUSCH_PAGE", "CLAUDE_CHAT_PAGE"]                                                  # template names (looked up at call time, like ST_PAGES)
+UI_PAGES = ["TAUSCH_PAGE", "CLAUDE_CHAT_PAGE", "BLINKI_PAGE", "BKS_PAGE", "CK_PAGE"]                                          # template names (looked up at call time, like ST_PAGES)
 
 UI_CSS = r"""<style id="ui-css">
 /* 639zzzzzzzzzzzzzva: the parts of the sub-pages; --u-…: Classic = the usual colours, Apple = its values */
@@ -41,8 +41,8 @@ main:is(#ui,.ui){padding:12px;max-width:760px;margin:0 auto}
 :is(#ui,.ui) .u-bl{background:var(--u-s);border:var(--u-bw) solid var(--line);border-radius:12px;overflow:hidden;margin-top:16px}
 :is(#ui,.ui) .u-pad{padding:14px}:is(#ui,.ui) .u-mid{text-align:center}
 :is(#ui,.ui) .u-row{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 12px;position:relative;font-size:16px;font-weight:400;line-height:1.25;color:var(--txt);text-align:left;text-decoration:none}
-:is(#ui,.ui) .u-row:not([hidden])~.u-row::before{content:"";position:absolute;top:0;right:0;left:12px;border-top:.5px solid var(--line);pointer-events:none}
-:is(#ui,.ui) .u-row:not([hidden])~.u-row:has(>.u-ic)::before{left:54px}
+:is(#ui,.ui) :is(.u-row:not([hidden])~.u-row,.u-fold+.u-row)::before{content:"";position:absolute;top:0;right:0;left:12px;border-top:.5px solid var(--line);pointer-events:none}
+:is(#ui,.ui) :is(.u-row:not([hidden])~.u-row,.u-fold+.u-row):has(>.u-ic)::before{left:54px}
 :is(#ui,.ui) .u-t{min-width:0;overflow-wrap:anywhere}:is(#ui,.ui) .u-t small{display:block;color:var(--mut);font-size:13px;font-weight:400;letter-spacing:0}
 :is(#ui,.ui) .u-v{margin-left:auto;color:var(--mut);font-size:15px;text-align:right;flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(#ui,.ui) .u-go::after{content:"›";margin-left:auto;color:var(--u-ch);font-size:22px;font-weight:500;line-height:1;flex:none}
@@ -53,7 +53,7 @@ main:is(#ui,.ui){padding:12px;max-width:760px;margin:0 auto}
 /* a fold in a block: <details class="u-fold"><summary class="u-row u-go">…</summary><div class="u-in">…</div></details> */
 :is(#ui,.ui) summary.u-row{list-style:none}:is(#ui,.ui) summary.u-row::-webkit-details-marker{display:none}
 :is(#ui,.ui) summary.u-go::after{transition:transform .2s}:is(#ui,.ui) details[open]>summary.u-go::after{transform:rotate(90deg);color:var(--acc)}
-:is(#ui,.ui) .u-fold+.u-fold{border-top:.5px solid var(--line)}:is(#ui,.ui) .u-in{padding:2px 12px 14px}
+:is(#ui,.ui) :is(.u-fold,.u-row:not([hidden]))+.u-fold{border-top:.5px solid var(--line)}:is(#ui,.ui) .u-in{padding:2px 12px 14px}
 /* small heading over a block, quiet text, hint */
 :is(#ui,.ui) .u-sub{font-size:13px;line-height:1.3;color:var(--mut);font-weight:400;margin:18px 12px 0}:is(#ui,.ui) .u-sub+*{margin-top:8px}
 :is(#ui,.ui) .u-mut{color:var(--mut);font-size:13px;line-height:1.4}:is(#ui,.ui) .u-big{font-size:19px;font-weight:500}

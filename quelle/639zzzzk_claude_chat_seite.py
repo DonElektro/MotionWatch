@@ -31,7 +31,10 @@ main#cc.ui{padding:12px 14px calc(var(--cc-inh,120px) + 36px);max-width:1100px}
 .cc-set{margin:0 0 12px!important}html.cc-tz .cc-set{display:none}
 #cc-set select,#cc-set #cc-model{margin-left:auto;min-height:44px;max-width:62%;min-width:0;font:inherit;font-size:15px;background:transparent;color:var(--mut);border:0;text-align:right;text-align-last:right;padding:0 2px}
 .cc-set>*+*{border-top:.5px solid var(--line)}.cc-tools>.u-row::before{left:54px!important}.cc-tools>.u-row:first-of-type::before{display:none}
-#cc-set #cc-model[hidden]{display:none}.cc-cx.off{opacity:.5}
+#cc-set #cc-model[hidden]{display:none}
+/* the model: the short name in the row, its price below; the list itself (with price and 🧪 🌐) lies invisible over the row */
+#cc-set #cc-model-sel{position:absolute;inset:0;width:100%;max-width:none;height:100%;opacity:0;cursor:pointer}.cc-ml:has(select:focus-visible){outline:2px solid var(--acc);outline-offset:-2px}
+.cc-ml>.u-v::after{content:" ⌄"}#cc-set #cc-model{position:relative;z-index:1}.cc-ml:has(#cc-model:not([hidden])) .u-v{display:none}.cc-cx.off{opacity:.5}
 .cc-chip{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:13px;color:var(--mut);border-top:.5px solid var(--line);overflow-wrap:anywhere}
 .cc-chip i{width:9px;height:9px;border-radius:50%;background:var(--blu);flex:none}.cc-chip.no i{background:var(--red)}
 .cc-wrap{display:block}
@@ -210,7 +213,7 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
   <div class="u-bl cc-set" id="cc-set" data-u-set>
     <button type="button" class="u-row u-go" id="cc-prof-btn" aria-haspopup="true" aria-expanded="false" aria-controls="cc-plist"><span class="u-ic">🎭</span><span class="u-t" id="cc-prof-l">Profile</span><span class="u-v" id="cc-prof-n">…</span></button>
     <div class="cc-plist" id="cc-plist" hidden><div class="cc-plist-h"><b id="cc-plist-t">Profile</b><button type="button" class="sec" id="cc-plist-x">×</button></div><div id="cc-plist-in"></div><p class="cc-plist-n" id="cc-plist-n"></p></div>
-    <div class="cc-tools"><label class="u-row cc-ml"><span class="u-ic">🧠</span><span class="u-t" id="cc-model-l">Model</span><select id="cc-model-sel"></select><input id="cc-model" list="cc-models" autocomplete="off" spellcheck="false" maxlength="80" hidden></label>
+    <div class="cc-tools"><label class="u-row cc-ml"><span class="u-ic">🧠</span><span class="u-t"><span id="cc-model-l">Model</span><small id="cc-model-p"></small></span><span class="u-v" id="cc-model-n" aria-hidden="true"></span><select id="cc-model-sel"></select><input id="cc-model" list="cc-models" autocomplete="off" spellcheck="false" maxlength="80" hidden></label>
       <datalist id="cc-models"></datalist>
       <label class="u-row cc-rd"><span class="u-ic">🔊</span><span class="u-t" id="cc-read-l">Read aloud</span><select id="cc-read"><option value="off">off</option><option value="phone">Phone</option><option value="pi">MoveEye loudspeaker</option></select></label>
       <label class="u-row cc-cx" id="cc-wx"><span class="u-ic">🌐</span><span class="u-t" id="cc-web-l">Search the internet</span><input type="checkbox" class="sw" role="switch" id="cc-web"></label>
@@ -488,6 +491,8 @@ try { if (localStorage.getItem("mw-cc-top-open") !== "1") document.documentEleme
     sel.value = MOTHER ? "\u0001" : (cur || S.model || (ML[0] || {}).id || "\u0001");
     inp.hidden = !MOTHER && sel.value !== "\u0001"; inp.placeholder = t("Model name"); inp.setAttribute("aria-label", t("Model name"));
     sel.setAttribute("aria-label", t("Model"));
+    const mm = ML.find(m => m.id === sel.value) || {}; $i("cc-model-n").textContent = mm.name || mm.id || "";
+    $i("cc-model-p").textContent = [mm.price, (mm.code ? "🧪" : "") + (mm.web ? "🌐" : "")].filter(Boolean).join(" · ");
     sel.title = (S.msrc === "api" || S.msrc === "old" ? t("Models of the service (updated every 24 h)") : t("Known models - the service gave no list")) +
       " · " + t("Price per 1 million tokens (input/output) · 🧪 code · 🌐 internet");
     sumPaint();

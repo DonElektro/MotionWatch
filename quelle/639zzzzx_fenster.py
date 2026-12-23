@@ -326,10 +326,11 @@ UF_JS = r"""<script>
     location.href = u.href;
   }
   function linkTitle(a) {                                      // [symbol, title] of a row / link (its <i>, .ri, <svg> or a leading emoji)
-    const b = a.querySelector("b"), raw = (b ? b.textContent : a.textContent).trim().split("\n")[0].trim();
+    const b = a.querySelector("b"), u = !b && a.querySelector(".u-t"), un = u && u.firstChild;      // .u-t = the parts of the sub-pages (…zva): «title<small>…»
+    const raw = (b ? (b.firstChild && b.firstChild.nodeType === 3 && b.querySelector("small") ? b.firstChild.data : b.textContent) : un ? un.textContent : a.textContent).trim().split("\n")[0].trim();
     let [ic, t] = splitIc(raw);
     if (!ic) ic = splitIc(a.textContent)[0];
-    if (!ic) { const ie = a.querySelector(":scope > i, :scope > .ri, :scope > svg, :scope > .ic, :scope > span > i, .ri, i, svg");
+    if (!ic) { const ie = a.querySelector(":scope > .u-ic, :scope > .u-e, :scope > .u-p, :scope > i, :scope > .ri, :scope > svg, :scope > .ic, :scope > span > i, .ri, i, svg");
       if (ie) { const sv = ie.matches("svg") ? ie : ie.querySelector("svg"); ic = sv || splitIc(ie.textContent)[0] || ie.textContent.trim().slice(0, 4); } }
     return [ic, (t || raw).slice(0, 60)];
   }
@@ -388,7 +389,7 @@ UF_JS = r"""<script>
   const ptitle = h => /^\/vorlesen/.test(h) ? ["📖", tr("Read aloud")] : ["📻", "Radio"];
   function radio(a, h) { h = h || "/radio"; const p = ptitle(h); openFrame(new URL(h, location.href), p[1], a || document.activeElement, true, "radio", p[0]); }
   // the rows that open a sub-menu (Mehr and its pages: Übersicht, Spielen, Werkzeuge, Rucksack …) and links one level deeper
-  const ROWS = "main a.mi[href], main a.tli[href], main a.tz-row[href], main a.tz-card[href]";
+  const ROWS = "main a.mi[href], main a.tli[href], main a.tz-row[href], main a.tz-card[href], main a:is(.u-go,.u-tile,.u-pic)[href]";
   const arrowRow = a => !!a.closest("main") && /\S\s*›\s*$/.test(a.textContent);   // «… ›» = opens a sub-menu (e.g. 🎲 Spielecke on Spielen)
   const deeperLink = (a, u) => !!a.closest("main") && u.pathname.startsWith(location.pathname.replace(/\/+$/, "") + "/");
   document.addEventListener("click", e => {
@@ -448,7 +449,8 @@ UF_JS = r"""<script>
   }
   window.MWFX = {on, mode, set, label: () => tr(NAMES[mode()]), show, hide, finish, open: () => !!cur, frame: false, radio, head, level, panel, splitIc,
                  levels: () => (cur ? cur.lv.length : 0), back: () => back1(),
-                 openFrame: (href, title) => { const u = new URL(href, location.href); openFrame(u, title || u.pathname.slice(1), document.activeElement, true); }};
+                 openFrame: (href, title) => { const u = new URL(href, location.href), a = [...document.querySelectorAll(ROWS)].find(x => eligible(x) && eligible(x).pathname === u.pathname), t = a ? rowTitle(a) : {};
+                   openFrame(u, title || t.text || u.pathname.slice(1), document.activeElement, true, "sub", title ? "" : t.ic); }};
   placeCard(); setTimeout(deep, 0);
   setInterval(() => { placeCard(); paintCard(); }, 1500);      // late #settings, another language
   // 18.12.2026 (Seiten-Tempo): the settings tab is built («seite» of 639zzzzzzzzzzz, it fills #settings anew and takes the card out) -
