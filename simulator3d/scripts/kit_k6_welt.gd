@@ -969,6 +969,20 @@ func _kuppel(k: float) -> void:
 		_nebel_kuppel.global_position = m.view_cam.global_position
 
 
+var _stil_k := 0.0                   # how strong the light of stil_licht.gd is now (clear day outside: 1)
+
+
+func _innen() -> bool:
+	"""in the passage from the chamber or in the hollow behind the second fall: their own dim light stays"""
+	var p = spieler_tal()
+	if p == null:
+		return false
+	var v := Vector2(p.x, p.z)
+	var tq := G.gang_tq(v)
+	var sq := G.schlucht_sq(v)
+	return (tq.x > -0.3 and tq.x < 0.98 and absf(tq.y) < 3.4) or (sq.x > 124.4 and sq.x < 126.6 and absf(sq.y) < 4.0)
+
+
 func _licht(dt: float) -> void:
 	var std: float = m.hour()
 	if nebel_auto:
@@ -997,8 +1011,10 @@ func _licht(dt: float) -> void:
 	m.env.fog_aerial_perspective = lerpf(0.35, 0.0, smoothstep(0.05, 0.6, nebel))
 	if m.sun == null:
 		return
-	if stil and nebel <= 0.01 and StilLicht.setzen(m):
-		return
+	if stil:
+		_stil_k = StilLicht.nachfuehren(_stil_k, dt, m, _innen())
+		if nebel <= 0.01 and StilLicht.setzen(m, _stil_k):
+			return
 	var abend := smoothstep(17.3, 19.8, std)
 	var morgen := 1.0 - smoothstep(7.0, 9.5, std)
 	if abend > 0.0:                                          # warm evening light, alpenglow
