@@ -351,7 +351,9 @@ func _merken() -> void:
 	ok("Links aus: Texte ohne Link und ohne Kreis", n._zeilen.is_empty() and n._kreise.is_empty())
 	n.close(false)
 	neustart()
+	n.close(false)
 	main.news_popup = false
+	n.check()
 	ok("Schalter unter Updates aus: kein Fenster", await bleibt_weg())
 	main.recorder.start_rec()
 	neustart()

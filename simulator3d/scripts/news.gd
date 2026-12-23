@@ -193,6 +193,8 @@ func startansicht() -> bool:
 		var sk = c.get_script()
 		if sk != null and str(sk.resource_path).get_file() in ["roboter_labor.gd", "werkstatt.gd"] and c.is_open():
 			return false
+	if main.mini_box != null and bool(main.mini_box.mini):   # the small box is no window over the view: it is there after «Vergrössern»
+		return true
 	return visible or main.waechter == null or not main.waechter.big_open
 
 
@@ -206,7 +208,8 @@ func check() -> void:
 	_wartet = true
 	_weg_noetig = false
 	_frei_s = RUHE_S                                    # at the start without a pause
-	_takt = 0.0
+	_takt = 0.5
+	_warten(0.0)
 
 
 func _warten(dt: float) -> void:
