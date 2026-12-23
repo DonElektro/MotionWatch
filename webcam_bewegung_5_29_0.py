@@ -326,7 +326,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_29_0.zip"
-ZD_SHA256 = "f97cc64f268f2755e9d938f8ca0f3439574c09201f040009a0e49f8d3bb1801a"
+ZD_SHA256 = "19f762b10b1db2f89746b3d020df6bd0dfda7e6a33044b0d326cf1e76eb5732e"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -106373,7 +106373,7 @@ _HX_UM = _zd('639zzzzzzj_karte_umsehen/HX_UM', _zd_hx_en((
 	'Push sideways until the direction is right',
 	'Moving the phone only works over the encrypted access (Tailscale / https) - open MoveEye there',
 	'No motion sensor found',
-	'Access to the motion sensor was refused',
+	'Motion sensor not allowed: close MoveEye completely, open it again, tap “Look around” and choose “Allow”',
 	'Looking for your place …',
 	'Without your place: you stand in the middle of the map',
 	'Sun',

@@ -7,6 +7,8 @@ Test-Karte Schweiz (Hügel von karten_test.py), Browser 390 × 844 und quer, Sen
   * Blickrichtung aus alpha / beta / gamma: hochkant, flach, quer; mit Nord (Android), mit Kompass (iPhone), ohne Nord
   * Sonne und Mond gegen bekannte Werte; Tagesbahn, Pfeil am Rand, «Ausrichten» speichert, «Abbrechen» stellt zurück
   * Knopf nur in 3D; Standort (auch ohne), Höhen-Regler, Zoom, Namen, Vollbild; Sensor und Standort aus im Hintergrund
+  * ohne Erlaubnis / Sensor / https / Höhendaten: klare Meldung, «Ausrichten» öffnet nicht, keine falsche Höhe; quer auch ohne Vollbild
+    (Höhen-Regler bedienbar, «Ausrichten» neben dem Ring, 5 Sprachen), Hochformat wie freigegeben
   * × stellt die Karte wieder her; keine JS-Fehler, keine Anfrage nach aussen, der Standort geht nie an den Server
 """
 import argparse
@@ -180,6 +182,55 @@ def main():
             pg.set_viewport_size({"width": 390, "height": 844}); pg.evaluate("() => localStorage.removeItem('mw-kq-3d')"); pg.goto(base + "/karte?welt=ch&umsehen=1")
             pg.wait_for_function("() => window.KQMAP && KQMAP.loaded() && document.getElementById('ku-b') && !document.getElementById('ku-b').hidden", timeout=90000)
             y_ = pg.locator("#ku-b").bounding_box()["y"]; ok(0 < y_ < 800, f"/karte?welt=ch&umsehen=1: 3D an, Knopf im Bild (y = {y_:.0f})")
+            # 5.29.0: Meldungen ohne Erlaubnis / https / Höhendaten, «Ausrichten» nur mit Sensor, quer ohne Vollbild
+            def auf():
+                pg.click("#ku-b"); pg.wait_for_function(offen, timeout=120000); pg.wait_for_timeout(500)
+
+            def zu():
+                pg.click("#ku-x"); pg.wait_for_timeout(900)
+            teil = """() => { const r = i => { const e = document.getElementById(i); if (!e || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, S = KU.st, B = r('ku');
+                return {ziel: S.box.classList.contains('ziel'), w: S.w.innerText, t: ['ku-x', 'ku-k', 'ku-i', 'ku-g', 'ku-a', 'ku-r'].map(r), z: r('ku-z'), box: B, m: [B[0] + S.W / 2, B[1] + S.H / 2], weg: S.r.clientHeight - 52, kl: S.box.className, um: [...S.box.querySelectorAll('#ku-z button')].map(b => b.scrollWidth - b.clientWidth)}; }"""
+            frei = lambda L: all(x[2] <= y[0] + 1 or y[2] <= x[0] + 1 or x[3] <= y[1] + 1 or y[3] <= x[1] + 1 for i, x in enumerate(L) for y in L[i + 1:])
+            ctx.grant_permissions(["geolocation", "accelerometer", "gyroscope", "magnetometer"], origin=base)
+            pg.evaluate("() => { clearInterval(window.OI); localStorage.setItem('mw-um-nord', '0.1234'); KU.jetzt = () => +new Date('2026-12-23T11:10:00Z'); DeviceOrientationEvent.requestPermission = async () => 'denied'; }")
+            pg.evaluate("([a, b]) => { KU.liste = async () => [['Probehorn', 'g', a - 0.03, b - 0.02, 900, 700], ['Probedorf', 'd', a - 0.02, b + 0.001, 0, 600]]; }", [LA, LO])
+            auf(); u = pg.evaluate(teil)
+            ok("nicht erlaubt" in u["w"] and "neu öffnen" in u["w"] and "«Erlauben»" in u["w"], "ohne Erlaubnis: die Meldung sagt, was zu tun ist")
+            ok(u["kl"] == "" and abs(u["t"][5][1] - u["box"][1] - 100) < 1 and abs(u["box"][3] - u["t"][4][3] - 78) < 1 and frei(u["t"]), f"Hochformat unverändert (Regler, Knöpfe übereinander; {u['kl']!r})")
+            pg.wait_for_timeout(5200); pg.click("#ku-a"); pg.wait_for_timeout(500); u = pg.evaluate(teil)
+            ok(not u["ziel"] and "nicht erlaubt" in u["w"] and pg.evaluate("() => localStorage.getItem('mw-um-nord')") == "0.1234", "«Ausrichten» ohne Erlaubnis: nur die Meldung, nichts gespeichert")
+            zu(); pg.evaluate("() => { delete DeviceOrientationEvent.requestPermission; }")
+            auf(); pg.wait_for_timeout(3000); pg.click("#ku-a"); pg.wait_for_timeout(600); a0 = pg.evaluate(teil)["ziel"]; pg.wait_for_timeout(2600); u = pg.evaluate(teil)
+            ok(not a0 and not u["ziel"] and "Kein Bewegungssensor" in u["w"], "«Ausrichten» ohne Sensor: nur die Meldung"); zu()
+            pg.evaluate("() => Object.defineProperty(window, 'isSecureContext', {value: false, configurable: true})")
+            auf(); w_ = pg.evaluate(teil)["w"]; pg.wait_for_timeout(5200); pg.click("#ku-a"); pg.wait_for_timeout(400); u = pg.evaluate(teil)
+            ok("verschlüsselten Zugang" in u["w"] and not u["ziel"], f"ohne https: Meldung, «Ausrichten» öffnet nicht ({w_[:40]})"); zu()
+            pg.evaluate("() => Object.defineProperty(window, 'isSecureContext', {value: true, configurable: true})")
+            pg.evaluate("() => { window.HA = [KQ.hoeheAt, KQ.hoeheFeld]; KQ.hoeheAt = async () => null; KQ.hoeheFeld = async () => () => null; }"); auf(); i_ = pg.inner_text("#ku-i")
+            ok(i_.startswith("– m ü. M.") and "120 m über Boden" in i_ and not pg.evaluate("() => KU.st.nah.length"), "ohne Höhendaten keine falsche Höhe: " + i_.replace("\n", " / ")); zu()
+            pg.evaluate("() => { [KQ.hoeheAt, KQ.hoeheFeld] = HA; localStorage.setItem('mw-um-nord', '0'); }")
+            for w_, h_, voll in ((844, 390, False), (667, 375, False), (844, 390, True)):
+                pg.set_viewport_size({"width": w_, "height": h_}); pg.wait_for_timeout(700)
+                if voll:
+                    pg.evaluate("() => document.getElementById('kq-full').click()"); pg.wait_for_timeout(1200)
+                wo_ = f"quer {w_} × {h_}" + (" Vollbild" if voll else "")
+                for sp in ("de", "fr", "it", "rm", "en"):
+                    pg.evaluate("(l) => { LANG = l; }", sp); ori(190, 109); auf(); pg.wait_for_timeout(1500); u = pg.evaluate(teil)
+                    ok(u["weg"] >= (90 if not voll else 100) and frei(u["t"]) and all(t[0] >= u["box"][0] and t[1] >= u["box"][1] and t[2] <= u["box"][2] and t[3] <= u["box"][3] for t in u["t"]), f"{wo_} {sp}: Regler {u['weg']:.0f} Punkte Weg, nichts übereinander")
+                    if sp == "de":
+                        r_ = u["t"][5]; W = []
+                        for y in (r_[1] + 27, r_[3] - 27):
+                            pg.mouse.click(r_[0] + 34, y); pg.wait_for_timeout(200); pg.wait_for_function("() => KU.st.h === KU.st.ht", timeout=20000); W.append(pg.evaluate(stand)[3])     # (the view glides there)
+                        ok(W == [1000, 2], f"{wo_}: Regler oben / unten = {W}")
+                        pg.evaluate("() => KU.schau(170, 8, 120)"); pg.wait_for_timeout(900)
+                        if a.bilder:
+                            pg.screenshot(path=os.path.join(a.bilder, f"umsehen_regler_{w_}{'_voll' if voll else ''}.png"))
+                    pg.click("#ku-a"); pg.wait_for_timeout(500); u = pg.evaluate(teil); z, m = u["z"], u["m"]
+                    ok(u["ziel"] and z and z[2] <= m[0] - 28 and z[1] >= u["t"][1][3] and z[3] <= u["box"][3] and max(u["um"]) <= 0, f"{wo_} {sp}: «Ausrichten» neben dem Ring, Ziellinie frei ({[round(q) for q in z or []]}, Mitte {[round(q) for q in m]})")
+                    if a.bilder and sp in ("de", "fr"):
+                        pg.screenshot(path=os.path.join(a.bilder, f"umsehen_ausrichten_{w_}{'_voll' if voll else ''}_{sp}.png"))
+                    pg.click("#ku-z button:nth-of-type(2)"); zu()
+            pg.evaluate("() => { LANG = 'de'; clearInterval(window.OI); }")
             ok(not errs, "keine JS-Fehler" + (f" ({errs[:3]})" if errs else ""))
             ok(not aussen, "keine Anfrage nach aussen" + (f" ({aussen[:3]})" if aussen else ""))
             br.close()
