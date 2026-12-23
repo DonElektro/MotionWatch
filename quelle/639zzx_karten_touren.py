@@ -228,9 +228,43 @@ def _kt_coords(text, sep):
     return out
 
 
+def _kt_time(s):
+    """an ISO time of a GPX / KML point -> seconds (float) or None"""
+    s = str(s or "").strip()
+    if not 16 <= len(s) <= 40:
+        return None
+    import datetime as _dt
+    m = re.match(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(\.\d{1,9})?(Z|[+-]\d\d:?\d\d)?$", s)
+    if not m:
+        return None
+    try:
+        v = _dt.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S").replace(tzinfo=_dt.timezone.utc).timestamp() + float(m.group(2) or 0)
+    except (ValueError, OverflowError):
+        return None
+    z = m.group(3)
+    if z and z != "Z":
+        v -= (1 if z[0] == "+" else -1) * (int(z[1:3]) * 3600 + int(z[-2:]) * 60)
+    return v
+
+
+def _kt_offsets(Z):
+    """times of the points -> seconds since the first one (never backwards), or None: too few of them have a time. Only the
+    offsets are kept, not the date and the time of day (5.27.0, «Tour abspielen»)."""
+    if len(Z) < 2 or sum(1 for z in Z if z is not None) < max(2, 0.5 * len(Z)):
+        return None
+    out, t0, last = [], None, 0.0
+    for z in Z:
+        if z is None or (t0 is not None and not last <= z - t0 <= last + 30 * 86400):
+            out.append(None); continue
+        if t0 is None:
+            t0 = z
+        last = round(z - t0, 1); out.append(last)
+    return out if last > 0 and sum(1 for z in out if z is not None) >= max(2, 0.5 * len(Z)) else None
+
+
 def kt_parse(data, fname="", need_route=True):
     """a KML or GPX file -> {"name", "pts": [(lat, lon, height | None)], "wps": [{"name", "lat", "lon", "ele"}], "thinned", "src"}.
-    Raises KTError with a text for the user. need_route=False (639zzzzo, places on the map): a file with only waypoints is
+    «zt»: the seconds of the points since the start (None: the file has no times). Raises KTError with a text for the user. need_route=False (639zzzzo, places on the map): a file with only waypoints is
     fine too («pts» may then be empty)."""
     if len(data) > KT_IMPORT_MAX:
         raise KTError("The file is too big.")
@@ -246,6 +280,7 @@ def kt_parse(data, fname="", need_route=True):
     stack, n_el = [], 0
     doc_name, trk_name, pm_name, pm_pt, wp = "", "", "", None, None
     segs, rte, wps, kind, gx = [], [], [], "", None
+    zs, whens, gxi = [], [], []                             # the times: beside «segs», the <when> of a gx:Track and which of them a point has
     try:
         for i in range(0, len(data), 1 << 16):
             par.feed(data[i:i + (1 << 16)])
@@ -264,12 +299,12 @@ def kt_parse(data, fname="", need_route=True):
                         la, lo = _kt_num(el.get("lat") or "", -90.0, 90.0), _kt_num(el.get("lon") or "", -180.0, 180.0)
                         wp = {"lat": la, "lon": lo, "ele": None, "name": ""} if la is not None and lo is not None else None
                     elif kind == "gpx" and tag == "trkseg":
-                        segs.append([])
+                        segs.append([]); zs.append([])
                     elif kind == "kml" and tag == "Placemark":
                         pm_name, pm_pt = "", None
                     elif kind == "kml" and tag == "Track":
-                        gx = []
-                        segs.append(gx)
+                        gx, whens, gxi = [], [], [0]
+                        segs.append(gx); zs.append([])
                     continue
                 stack.pop()
                 up = stack[-1] if stack else ""
@@ -285,13 +320,18 @@ def kt_parse(data, fname="", need_route=True):
                             c = _kt_coords(tx, ",")
                             pm_pt = c[0] if c else None
                         elif "LineString" in stack and len(tx) <= KT_IMPORT_MAX:
-                            segs.append(_kt_coords(tx, ","))
+                            segs.append(_kt_coords(tx, ",")); zs.append([None] * len(segs[-1]))
+                    elif tag == "when" and up == "Track":
+                        whens.append(_kt_time(tx))
+                    elif tag == "Track" and gx is not None:
+                        zs[-1] = [whens[i] if i < len(whens) else None for i in gxi[1:]]
                     elif tag == "coord" and up == "Track":          # gx:Track: «lon lat height»
+                        gxi[0] += 1
                         p = tx.split()
                         if len(p) >= 2:
                             c = _kt_coords(",".join(p[:3]), ",")
                             if c and gx is not None:
-                                gx.append(c[0])
+                                gx.append(c[0]); gxi.append(gxi[0] - 1)
                     elif tag == "Placemark":
                         if pm_pt is not None and len(wps) < KT_MAX_WPS:
                             wps.append({"name": pm_name, "lat": pm_pt[0], "lon": pm_pt[1], "ele": pm_pt[2]})
@@ -300,6 +340,8 @@ def kt_parse(data, fname="", need_route=True):
                 else:
                     if tag == "ele" and wp is not None and up in ("trkpt", "rtept", "wpt"):
                         wp["ele"] = _kt_num(tx.strip(), -500.0, 9000.0)
+                    elif tag == "time" and wp is not None and up == "trkpt":
+                        wp["zt"] = _kt_time(tx)
                     elif tag == "name":
                         if up == "wpt" and wp is not None:
                             wp["name"] = _kt_name(tx)
@@ -309,8 +351,8 @@ def kt_parse(data, fname="", need_route=True):
                             trk_name = _kt_name(tx)
                     elif tag == "trkpt" and wp is not None:
                         if not segs:
-                            segs.append([])
-                        segs[-1].append((wp["lat"], wp["lon"], wp["ele"])); wp = None
+                            segs.append([]); zs.append([])
+                        segs[-1].append((wp["lat"], wp["lon"], wp["ele"])); zs[-1].append(wp.get("zt")); wp = None
                     elif tag == "rtept" and wp is not None:
                         rte.append((wp["lat"], wp["lon"], wp["ele"])); wp = None
                     elif tag == "wpt" and wp is not None:
@@ -322,6 +364,8 @@ def kt_parse(data, fname="", need_route=True):
     except (_ET.ParseError, ValueError, LookupError):       # ValueError / LookupError: a declared encoding Python does not read here (UTF-7 …)
         raise KTError("This file could not be read.")
     pts = [p for s in segs for p in s] or rte
+    Z = [z for s in zs for z in s]
+    Z = Z if len(Z) == len(pts) else []
     if len(pts) < 2 and (need_route or not wps):
         raise KTError("No route was found in this file." if need_route else "No places were found in this file.")
     if len(pts) < 2:
@@ -329,13 +373,14 @@ def kt_parse(data, fname="", need_route=True):
     thinned = False
     if len(pts) > KT_MAX_PTS:
         step = (len(pts) + KT_MAX_PTS - 1) // KT_MAX_PTS
+        Z = Z[::step] + ([Z[-1]] if Z and (len(pts) - 1) % step else [])
         pts = pts[::step] + ([pts[-1]] if (len(pts) - 1) % step else [])
         thinned = True
     # the name: of the document (KML: it may stand after the folders; GPX: metadata), then of the track (not the «Swisstopo
     # Route» every export of the swisstopo app carries), then the file name, then «Tour <date>»
     name = (doc_name or trk_name or _kt_name(os.path.splitext(os.path.basename(str(fname or "").replace("\\", "/")))[0])
             or "Tour " + time.strftime("%d.%m.%Y"))
-    return {"name": name, "pts": pts, "wps": wps, "thinned": thinned, "src": kind}
+    return {"name": name, "pts": pts, "wps": wps, "thinned": thinned, "src": kind, "zt": _kt_offsets(Z)}
 
 
 # ---- storage: DATA_DIR/touren/<id>.json -------------------------------------------------------------------------------------------
@@ -369,12 +414,16 @@ def kt_clean(d, tid):
     """a tour as it is kept: only known fields, checked values"""
     if not isinstance(d, dict):
         raise KTError("unknown tour")
-    pts = []
-    for p in (d.get("pts") or [])[:KT_MAX_PTS]:
+    pts, zt, Z = [], [], d.get("zt")
+    Z = Z if isinstance(Z, list) and len(Z) == len(d.get("pts") or []) else None
+    for i, p in enumerate((d.get("pts") or [])[:KT_MAX_PTS]):
         if isinstance(p, (list, tuple)) and len(p) >= 2 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in p[:2]) \
                 and -90 <= p[0] <= 90 and -180 <= p[1] <= 180:
             e = p[2] if len(p) > 2 and isinstance(p[2], (int, float)) and not isinstance(p[2], bool) and -500 <= p[2] <= 9000 else None
             pts.append((round(float(p[0]), 6), round(float(p[1]), 6), None if e is None else round(float(e), 1)))
+            if Z is not None:
+                z = Z[i]
+                zt.append(round(float(z), 1) if isinstance(z, (int, float)) and not isinstance(z, bool) and 0 <= z < 1e9 else None)
     if len(pts) < 2:
         raise KTError("A route needs at least two points.")
     wps = []
@@ -387,7 +436,7 @@ def kt_clean(d, tid):
     return {"id": tid, "name": _kt_name(d.get("name")) or "Tour", "kind": "import" if d.get("kind") == "import" else "drawn",
             "src": d.get("src") if d.get("src") in ("kml", "gpx") else "", "area": "mine" if d.get("area") == "mine" else "all",
             "owner": str(d.get("owner") or "admin")[:60], "by": _kt_name(d.get("by"))[:60], "t": int(d.get("t") or 0),
-            "thinned": bool(d.get("thinned")), "pts": pts, "wps": wps}
+            "thinned": bool(d.get("thinned")), "pts": pts, "wps": wps, "zt": _kt_offsets(zt)}
 
 
 def kt_write(t):
@@ -512,7 +561,7 @@ def kt_import(who, data, fname):
     if len(T) >= KT_MAX_TOURS:
         raise KTError("Too many tours - delete one first.")
     p = kt_parse(data, fname)
-    t = kt_clean({"name": p["name"], "pts": p["pts"], "wps": p["wps"], "kind": "import", "src": p["src"], "thinned": p["thinned"],
+    t = kt_clean({"name": p["name"], "pts": p["pts"], "wps": p["wps"], "kind": "import", "src": p["src"], "thinned": p["thinned"], "zt": p["zt"],
                   "area": "all", "owner": who["key"], "by": who["name"], "t": int(time.time())}, secrets.token_hex(6))
     kt_write(t)
     log_event("web", f"{who['name']}: tour imported ({p['src'].upper()}, {len(t['pts'])} points)")
@@ -854,6 +903,8 @@ def _639zzx_routes(app, reply, body):                     # + 639zzx: /api/toure
                 t = T.get(tid) if KT_ID.match(tid) else None
                 if t is None or not kt_can_see(t, who):
                     return reply({"ok": False, "error": tr("unknown tour", L)}, 404)
+                if request.args.get("flug") == "1" and "kf_tour" in globals():      # 639zzzzzzi: the way for «Tour abspielen»
+                    return reply({"ok": True, "flug": kf_tour(t)})
                 return reply({"ok": True, "tour": kt_full(t, who)})
             with KT["lock"]:
                 rows = [kt_row(t, who) for t in sorted(T.values(), key=lambda x: -x["t"]) if kt_can_see(t, who)]
@@ -1363,6 +1414,7 @@ KT_JS = r"""
     if (t.points && t.points.length) { D.appendChild(el("b", "", T("Waypoints"))); const ul = el("ul", "kt-wps");
       t.points.forEach(w => ul.appendChild(el("li", "", (w.name || "–") + (w.ele != null ? " · " + Math.round(w.ele) + " m" : "")))); D.appendChild(ul); }
     const row = el("div", "kt-row");
+    if (hasMap() && window.KF) KF.knopf(t, row);                               // 639zzzzzzi: «Tour abspielen»
     if (hasMap()) row.appendChild(btn("🗺 " + T("Show on the map"), "sec", () => { fit(t.line); $("#kq-map").scrollIntoView({behavior: "smooth", block: "center"}); }));
     if (S.me.down || t.mine) ["gpx", "kml"].forEach(x => { const a = el("a", "btn sec", "⬆ " + x.toUpperCase()); a.href = "/touren/x/" + t.id + "." + x; a.setAttribute("download", ""); a.id = "kt-x-" + x; row.appendChild(a); });
     if (t.edit) {

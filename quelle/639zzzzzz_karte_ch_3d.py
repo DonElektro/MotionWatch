@@ -371,6 +371,8 @@ K3_JS = r"""
     document.querySelectorAll("#kq-map .kq-attr").forEach(a => { if (!window.KQ || !KQ.at) return; KQ.at(a);
       if (K3.d3 && !/swisstopo/.test(a.textContent)) { const x = el("a", "", "swisstopo"); x.href = "https://www.swisstopo.admin.ch"; x.target = "_blank"; x.rel = "noopener"; a.append(" · © ", x); } });
   }
+  // 639zzzzzzi («Tour abspielen»): only the terrain on / off, without tilt, buttons and memory
+  K3.gelaende = v => { K3.d3 = !!v; apply(); return !!(map && map.getTerrain && map.getTerrain()); };
   const paint = () => document.dispatchEvent(new CustomEvent("kq-ansicht"));   // the menu of the map (639zzzzzzzzzzzzzvd) follows
   function hint() {
     const box = document.getElementById("kq-map"); if (!box) return; let h = document.getElementById("kq-3dhint");

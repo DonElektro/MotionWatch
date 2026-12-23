@@ -113,6 +113,13 @@ HOEHE_JS = r"""
     const e = (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; return e > 100 && e < 4700 ? e : null; };
   K.hoeheAt = (lat, lon, z) => { if (!K.hoeheDa() || !drin(lon, lat, rand())) return Promise.resolve(null);
     const Q = quelle(); z = z || Q.z[1]; const [fx, fy] = lage(lat, lon, z); return kachel(Q, z, Math.floor(fx), Math.floor(fy)).then(k => wertIn(k, fx, fy)).catch(() => null); };
+  // many heights at once (639zzzzzzi, «Tour abspielen»): P = [[lat, lon], …] -> a function (lat, lon) -> metres | null that needs no waiting.
+  // The zoom goes down until at most «max» tiles are needed.
+  K.hoeheFeld = (P, max) => { const Q = quelle(), M = new Map(); let z = Math.min(Q.z[1], 13), ids;
+    for (;; z--) { ids = new Set(P.map(p => { const f = lage(p[0], p[1], z); return Math.floor(f[0]) + "/" + Math.floor(f[1]); })); if (ids.size <= (max || 40) || z <= Q.z[0]) break; }
+    return Promise.all([...ids].map(id => { const [x, y] = id.split("/").map(Number); return kachel(Q, z, x, y).then(k => M.set(id, k)).catch(() => {}); })).then(() => (lat, lon) => {
+      const f = lage(lat, lon, z), k = M.get(Math.floor(f[0]) + "/" + Math.floor(f[1])); return k ? wertIn(k, f[0], f[1]) : null; }); };
+  K.hoeheDrin = (lat, lon) => drin(lon, lat, rand());
   // ---- the scale follows the terrain in view: after a move, not while moving; a small move keeps the colours ----
   const STUFEN = [15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1200, 1500];
   K.hoeheSkala = (a, b) => { for (const s of STUFEN) { const r = s < 50 ? 10 : (s < 100 ? 20 : 50), lo = Math.floor(a / r) * r; if (lo + 3 * s >= b) return {lo, hi: lo + 3 * s}; } return {lo: 0, hi: 4500}; };
