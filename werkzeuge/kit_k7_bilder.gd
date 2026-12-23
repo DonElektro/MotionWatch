@@ -24,6 +24,8 @@ const VIEWS := [
 	["oben", [], []]]
 # the places of the chapter: name, [figure x, z], [looking at x, z] (names of kit_k7_orte.gd or numbers), hour (0 = as it is), look up (deg)
 const ORTE := [
+	["o_bock", [-1427.6, 922.6], [-1436.0, 926.8]], ["o_bock2", [-1423.0, 919.5], [-1432.1, 924.7]],
+	["o_kante", [-1531.0, 590.5], [-1521.0, 585.0]], ["o_band2", [-1296.5, 77.5], [-1287.0, 72.5]],
 	["o_stufe", [-1545.5, 842.0], "stufe"], ["o_stufe_oben", "stufe_oben", [-1557.0, 806.0]], ["o_stufe_zurueck", [-1557.5, 822.0], "stufe_unten"],
 	["o_lichtung", [-1534.0, 780.0], [-1540.0, 752.0]], ["o_nische2", [-1504.8, 770.8], [-1498.0, 772.6]], ["o_bogen", [-1572.0, 753.5], [-1595.0, 746.0]],
 	["o_steine", [-1618.2, 712.4], "steine_3"], ["o_steine2", "steine_ufer2", [-1614.0, 681.0]], ["o_nische3", [-1612.0, 583.6], [-1614.6, 578.0]],
@@ -173,6 +175,9 @@ func _lauf() -> void:
 				ms.append(_cpu() - t0)
 		ms.sort()
 		vp.get_texture().get_image().save_png(aus + nm + ".png")
+		var bo = kit.par.boden.welt.steinbock
+		if nm.begins_with("o_bock") and bo != null and is_instance_valid(bo):
+			print("K7 Steinbock im Bild: ", cam.is_position_in_frustum(bo.global_position), " bei ", cam.unproject_position(bo.global_position), " Abstand ", bo.global_position.distance_to(cam.global_position))
 		print("K7BILD ", nm, " ms ", ms[ms.size() / 2] if not ms.is_empty() else -1, " draw ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 				" dreiecke ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " sonne ", m.sun_pos())
 		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED

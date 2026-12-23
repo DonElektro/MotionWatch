@@ -481,19 +481,16 @@ static func kachel(key: Vector2i) -> Array:
 
 
 static func alle_kacheln() -> void:
-	"""all tiles of the valley at once, on all cores (without threads - web - one after the other)"""
+	"""all tiles of the valley (else each when somebody first asks)"""
 	var keys := []
 	var R := bereich()
 	for kz in range(R.position.y, R.end.y):
 		for kx in range(R.position.x, R.end.x):
 			if nah((kx + 0.5) * K, (kz + 0.5) * K) and not _kach.has(Vector2i(kx, kz)):
 				keys.append(Vector2i(kx, kz))
-	var out := []
-	out.resize(keys.size())
-	var g := WorkerThreadPool.add_group_task(func(i: int): out[i] = _rechne(keys[i]), keys.size(), -1, true)
-	WorkerThreadPool.wait_for_group_task_completion(g)
-	for i in range(keys.size()):
-		_kach[keys[i]] = out[i]
+	# (tried on several threads at once, 23.12.2026: GDScript lost values of static functions there - so one after the other)
+	for k in keys:
+		_kach[k] = _rechne(k)
 
 
 static func _rechne(key: Vector2i) -> Array:
