@@ -7,6 +7,7 @@ render_mode cull_disabled;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D wellen : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform float winter = 0.0;
+uniform vec3 tiefe_farbe = vec3(0.05, 0.1, 0.085);   // Kapitel 7: türkiser
 uniform float tempo = 1.0;
 uniform float spiegel = 0.0;          // (nicht mehr gebraucht; grafik_natur.gd setzt es weiter)
 uniform float gl = 1.0;
@@ -71,7 +72,7 @@ void fragment() {
 		vec3 bed = mix(vec3(0.13, 0.12, 0.1), vec3(0.24, 0.225, 0.19), sk) * (0.9 + 0.2 * st3);
 		float deep = smoothstep(0.1, 0.9, mid);
 		// klares Bergwasser: im Flachen sieht man den Grund, in der Mitte wird es grünlich und dunkler (nie schwarz)
-		vec3 w = mix(bed * vec3(0.8, 0.9, 0.82), vec3(0.05, 0.1, 0.085), deep * 0.62);
+		vec3 w = mix(bed * vec3(0.8, 0.9, 0.82), tiefe_farbe, deep * 0.62);
 		// Schaum: über Stufen in langen Fäden, die mitziehen; schmale Säume am Ufer; kleine Schleppen hinter Steinen
 		float f = mix(texture(noise_tex, (p + o1 * 1.15) * vec2(1.6, 0.11)).r, texture(noise_tex, (p + o2 * 1.15) * vec2(1.6, 0.11)).r, wa);
 		float f2 = mix(texture(noise_tex, (p * 1.4 + o1 * 1.4 + vec2(0.5, 0.0)) * vec2(1.1, 0.16)).r, texture(noise_tex, (p * 1.4 + o2 * 1.4 + vec2(0.5, 0.0)) * vec2(1.1, 0.16)).r, wa);
