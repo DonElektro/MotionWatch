@@ -13,7 +13,7 @@ const UI = preload("res://scripts/ui_style.gd")
 # [id, symbol, name]
 const TILES := [["scene", "globe", "Szene"], ["time", "clock", "Tageszeit"], ["weather", "cloud", "Wetter"], ["visit", "person", "Besuch"],
 		["inventar", "box", "Gegenstände"], ["map", "map", "Echter Ort"], ["planner", "plan", "Aufstellen"],
-		["test", "check", "Testen"], ["learn", "lens", "Trainingsbilder"], ["game", "pad", "Spiel"],
+		["test", "check", "Testen"], ["learn", "lens", "Trainingsbilder"], ["game", "pad", "Spiel-Assistent"],
 		["disc", "book", "Entdeckungen"], ["play", "star", "Spielen"]]   # Paket «Spielbereich»: the start screen (spielbereich.gd)                 # Erlebniswelt 20: the Entdeckungsbuch (entdecken.gd), like the tile 📖 of MoveEye 139
 # 3D-4.21 (Menü 2): the tiles under the same four headings as the simulator centre of MoveEye
 # Menüs A (Besitzer 31.10.2026): the Prüfstand only once - in the card «Testen» (the tile «Testen» opens it), no tile of its own
@@ -159,7 +159,7 @@ func _paint() -> void:
 	_subs["inventar"].text = "Zelt, Velo, 80 Dinge"
 	_subs["learn"].text = "eigene KI"
 	_subs["test"].text = "Testlauf läuft" if main.testrun.running else ("Blinde Flecken" if main.blindmap != null and main.blindmap.busy else "Karte öffnen")
-	_subs["game"].text = (main.game.status() if main.game != null and main.game.status() != "" else "Assistent")
+	_subs["game"].text = (main.game.status() if main.game != null and main.game.status() != "" else "einrichten")
 	if _subs.has("patrol"):
 		_subs["patrol"].text = "fährt" if main.patrol.active else "aus"
 	if _subs.has("head"):

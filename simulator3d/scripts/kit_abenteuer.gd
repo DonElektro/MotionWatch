@@ -1211,7 +1211,9 @@ func _process(dt: float) -> void:
 	set_meta("_roh_sprung", phase == "film" and (bool(ein.get("sprung", false)) or bool(ein.get("aktion", false))))
 	if phase in ["pause", "ende"]:
 		ein = {}
-	if k3 != null:
+		if main.padmap != null:
+			main.padmap.karten_tick(hud._menu if phase == "pause" else hud._ende, main.padmap.devices(), func(): if phase == "pause": pause(false))
+	if k3 != null and phase != "pause":                      # Pause: Rätsel lesen die Tastatur selbst (Esc / Enter am Schloss) - alles ruht
 		ein = k3.tick(dt, ein)
 	if _wechsel_wunsch:
 		_wechsel_wunsch = false

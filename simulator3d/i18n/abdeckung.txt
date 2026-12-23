@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10108 (Stellen: 14088)
-Übersetzt: en 10108, fr 10108, it 10108, rm 10108
-Unsicher markiert: 1121
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
-Nicht mehr im Code (noch in texte.json): 580
+Texte gesamt: 10111 (Stellen: 14092)
+Übersetzt: en 10111, fr 10111, it 10111, rm 10111
+Unsicher markiert: 1125
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 578 Stellen
+Nicht mehr im Code (noch in texte.json): 582
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 38844, schlüssel 30634, keine Wörter 20070, index 13948, technisch 5159, doc 3810, einheit 419, log 251, html 218, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
+Übersprungen (Grund: Anzahl): kennung 38891, schlüssel 30664, keine Wörter 20085, index 13951, technisch 5163, doc 3830, einheit 419, log 251, html 218, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -20,12 +20,12 @@ Pro Datei (Texte / davon dynamische Stellen):
   bergtal_abenteuer_daten.gd   197     0
   roboter_labor.gd         194     1
   bergtal.gd               190     5
-  bergtal_horror.gd        160     3
+  bergtal_horror.gd        162     3
   kit_k7_daten.gd          155     0
   kit_k5_daten.gd          148     0
   abenteuer_raetsel.gd     145     2
   roboter_steuerung.gd     129     0
-  maggie_story.gd          114     2
+  maggie_story.gd          116     2
   zwei_bausteine.gd        113     2
   abenteuer_moveeye.gd     110    14
   bergtal_orte.gd          108     0
@@ -47,7 +47,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   maggie_hund.gd            85     0
   abenteuer_action.gd       83     1
   gameplus.gd               83     5
-  erkunden_camp.gd          83     4
+  erkunden_camp.gd          83     3
   kit_k1_daten.gd           82     0
   objects.gd                81     0
   objekte_neu.gd            80     0
@@ -59,9 +59,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   explore.gd                73     4
   roboter_fahrzeug_wagen_seiten.gd    73     0
   pruefstand.gd             72     8
+  geschichten.gd            69     0
   feedback.gd               69    18
   erkunden_gestalten.gd     68     3
-  geschichten.gd            68     0
   kit_abenteuer.gd          67     2
   abenteuer_zweit.gd        66     0
   bib_berg.gd               64     0
@@ -69,14 +69,14 @@ Pro Datei (Texte / davon dynamische Stellen):
   parcours.gd               63    10
   bergtal_erleben_a.gd      62     0
   erlebniswelt.gd           62     0
-  erkunden_sachen.gd        61     1
+  erkunden_sachen.gd        61     0
   abenteuer_geheim.gd       60     0
   abenteuer_figuren.gd      58     5
   abenteuer_zwei_team.gd    57     0
   entdecken.gd              57     0
   handy.gd                  56     2
-  quick.gd                  55     2
   bergtal_erleben_b.gd      55     0
+  quick.gd                  54     2
   erkunden_tasten.gd        52     0
   roboter_ki_gang.gd        51     0
   kit_k6.gd                 51     0
@@ -100,10 +100,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   pir.gd                    41     0
   statisten.gd              41     7
   simint.gd                 41     6
-  localplay.gd              41    13
+  kit_hud.gd                41     0
   inventar.gd               41     4
   ps5_bruecke.gd            40     4
-  kit_hud.gd                40     0
+  localplay.gd              40    13
   gamecompare.gd            40     6
   maggie_welt.gd            40     0
   erkunden_camp_daten.gd    39     8
@@ -122,11 +122,11 @@ Pro Datei (Texte / davon dynamische Stellen):
   devtool_notizen.gd        34     1
   gametools.gd              33     2
   fenster.gd                32     0
+  padmap.gd                 31    19
   tour.gd                   31     1
   hoehle_labor.gd           31     0
   horror_spiel.gd           30     0
   bergtal_wegweiser.gd      30     0
-  padmap.gd                 29    19
   b3d.gd                    29     5
   zwilling.gd               29     3
   roboter_ki_lernen.gd      29     0
@@ -167,9 +167,9 @@ Pro Datei (Texte / davon dynamische Stellen):
   quality.gd                18     1
   devtool_vorfuehrung.gd    18     0
   kompakt_pfadi.gd          18     0
-  planner.gd                18     0
   thermsensor.gd            18     0
   gamelearn.gd              18     0
+  planner.gd                18     0
   kompakt_hof.gd            17     0
   szenenplus.gd             17     1
   maggie_spiel.gd           17     0
@@ -211,12 +211,12 @@ Pro Datei (Texte / davon dynamische Stellen):
   recorder.gd               11     2
   schnittstelle.gd          10     7
   hund_tricks.gd            10     0
+  padroles.gd               10     1
   headpad.gd                10     2
   kit_k6_bib.gd              9     0
   fassaden.gd                9     0
   tier_modell.gd             9     1
   gameschwitzen.gd           9     0
-  padroles.gd                9     1
   gamekiwaechter.gd          8     4
   realism.gd                 8     0
   roboter_fahrzeug_gelaende.gd     8     0
@@ -296,6 +296,8 @@ Unsicher:
   'Tochter': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Sohn': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Probe starten ›': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Controller: Start Pause · A wählen · B zurück · zu Fuss (Knopf «Erkunden») wie «Frei erkunden»': rm: Sim 3.131.0 (Korrekturlesen)
+  'Esc Pause · Maus oder Finger: Knöpfe und Karten · zu Fuss (Knopf «Erkunden») wie «Frei erkunden»': rm: Sim 3.131.0 (Korrekturlesen)
   'PIR Zelt': Sensorname an MoveEye (/info) – nicht umhüllen
   'Zum versteckten Tal: Kapitel 6, in der Kammer am Gangende': rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)
   'Zum versteckten Tal': rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)
@@ -319,6 +321,7 @@ Unsicher:
   '▶ Ganzes Spiel ab Kapitel 1': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Kapitel um Kapitel, mit deiner Figur. Am Ende jedes Kapitels geht es nach 5 s weiter.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Der alte Ablauf (Rucksack, Tour auf der Karte)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Freie Tour': rm: Sim 3.131.0 (Korrekturlesen)
   'Kamera von MoveEye': rm automatisch
   'Fenster ausblenden': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
   'Fenster zeigen': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
@@ -405,14 +408,13 @@ Unsicher:
   'Foto mit MoveEye (P)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Zum letzten Checkpoint': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Steuerung': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
-  'Kindermodus an / aus': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
-  'Abenteuer beenden': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   '⏭ Zum nächsten Abschnitt springen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
-  'PC: W A S D gehen · Shift rennen · Leertaste springen / greifen · E Aktion · Maus ziehen umschauen · Rad näher / weiter · Esc Pause': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
-  'Haltung wie beim Erkunden: C stehen → geduckt → kriechen · X hinsetzen · Z hinlegen · V Ansicht (hinter dir, aus den Augen, von oben) · im tiefen Wasser schwimmen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
-  'Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Kindermodus': rm: Sim 3.131.0 (Korrekturlesen)
   'Handy / iPad: Stick links · rechts «Aktion» und «Springen/Greifen» · in der rechten Hälfte wischen = umschauen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Handy / iPad: der grüne Knopf über «Springen» = ducken, kriechen, aufstehen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'PC: W A S D gehen · Shift rennen · Leertaste springen / greifen · E Aktion · Maus ziehen umschauen · Rad näher / weiter · Esc Pause': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Haltung wie beim Erkunden: C stehen → geduckt → kriechen · X hinsetzen · Z hinlegen · V Ansicht (hinter dir, aus den Augen, von oben) · im tiefen Wasser schwimmen': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Weiter in %d s': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Normale Sicht (N)': rm: K6 Sicht/Tal 30.11.2026 (Korrekturlesen)
   'Tippen oder halten: hochziehen!': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -424,6 +426,7 @@ Unsicher:
   'weiter nach links': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'weiter nach rechts': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Zurück zum Menü': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
+  'Abenteuer beenden': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Die Karte': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
   'Ende von Kapitel 1 – weiter mit Kapitel 2 «Wo der Bach zweimal fällt».': rm: Kapitel 1 21.11.2026 (Korrekturlesen)
   'Grossvater': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -1327,6 +1330,7 @@ Unsicher:
   'Schau auf den Pfeil oben: er zeigt dir, wohin es weitergeht.': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
   'Hängst du fest? Im Pausenmenü (Esc) kannst du zum nächsten Ziel springen.': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
   'Zum nächsten Ziel springen': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
+  'Controller: linker Stick gehen · rechter Stick umschauen · R2 rennen · Y Kristall · Start Pause': rm: Sim 3.131.0 (Korrekturlesen)
   'Head camera (NoIR)': Kameraname an MoveEye (/info) – nicht umhüllen
   'Wohnwagen-Tür': Sensorname an MoveEye (/info) – nicht umhüllen
   'Gas Wohnwagen': Sensorname an MoveEye (/info) – nicht umhüllen
@@ -1420,11 +1424,11 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   ferienpark_leben.gd:925  'fertig'
   ferienpark_leben.gd:992  'fertig'
   figur_pflicht.gd:76  'fertig'
-  figur_pflicht.gd:195  'fertig'
+  figur_pflicht.gd:202  'fertig'
   kit_k5.gd:651  'fertig'
   kit_k5.gd:702  'fertig'
-  maggie_story.gd:412  'fertig'
-  maggie_story.gd:1298  'Mit'
+  maggie_story.gd:414  'fertig'
+  maggie_story.gd:1300  'Mit'
   maggie_vorfuehrung.gd:594  'fertig'
   maggie_vorfuehrung.gd:962  'ja'
   maggie_vorfuehrung.gd:962  'nein'
@@ -1494,8 +1498,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   gamewiz.gd:585  'ja'
   gamewiz.gd:585  'nein'
   gamewiz.gd:788  '⚠ Nicht übernommen: '
-  gamewiz.gd:1132  'Wie letztes Mal: '
-  gamewiz.gd:1231  ' Regeln (%d)'
+  gamewiz.gd:1181  'Wie letztes Mal: '
+  gamewiz.gd:1284  ' Regeln (%d)'
   web_moveeye.gd:24  'aus'
   web_moveeye.gd:88  'aus'
   web_moveeye.gd:88  'nein'
@@ -1529,7 +1533,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   abenteuer_moveeye.gd:1308  'offen'
   bergtal_horror.gd:53  'offen'
   bergtal_horror.gd:72  'offen'
-  bergtal_horror.gd:1297  'Fertig'
+  bergtal_horror.gd:1339  'Fertig'
   erkunden_hund.gd:1101  'offen'
   erkunden_hund.gd:1133  'offen'
   abenteuer_raetsel.gd:880  'Neu: '
@@ -1633,8 +1637,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   bergtal_abenteuer.gd:2669  ' - Bank'
   erkunden_camp.gd:719  'aus'
   erkunden_camp.gd:811  'aus'
-  erkunden_camp.gd:1222  'Zu'
-  erkunden_camp.gd:1253  'aus'
+  erkunden_camp.gd:1255  'aus'
   erkunden_camp_daten.gd:138  'aus'
   erkunden_camp_daten.gd:168  'aus'
   erkunden_camp_daten.gd:206  'aus'
@@ -1681,23 +1684,23 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   mini.gd:212  'aus'
   padmap.gd:65  ' – mehrere Controller: Bedienfeld Mover › Controller › «Controller zuteilen»'
   padmap.gd:87  'Browser'
-  padmap.gd:513  'Licht '
-  padmap.gd:513  'aus'
-  padmap.gd:513  'ein'
-  padmap.gd:517  'IR-Licht '
-  padmap.gd:517  'aus'
-  padmap.gd:517  'ein'
-  padmap.gd:523  'Folgen '
-  padmap.gd:523  'aus'
-  padmap.gd:523  'ein'
-  padmap.gd:540  'Ansicht: '
-  padmap.gd:543  'Ansicht: '
-  padmap.gd:547  'Livebild '
-  padmap.gd:547  'aus'
-  padmap.gd:547  'ein'
-  padmap.gd:550  'Ansicht: '
-  padmap.gd:564  'Foto gespeichert: '
-  padmap.gd:616  'Zu'
+  padmap.gd:574  'Licht '
+  padmap.gd:574  'aus'
+  padmap.gd:574  'ein'
+  padmap.gd:578  'IR-Licht '
+  padmap.gd:578  'aus'
+  padmap.gd:578  'ein'
+  padmap.gd:584  'Folgen '
+  padmap.gd:584  'aus'
+  padmap.gd:584  'ein'
+  padmap.gd:601  'Ansicht: '
+  padmap.gd:604  'Ansicht: '
+  padmap.gd:608  'Livebild '
+  padmap.gd:608  'aus'
+  padmap.gd:608  'ein'
+  padmap.gd:611  'Ansicht: '
+  padmap.gd:625  'Foto gespeichert: '
+  padmap.gd:683  'Zu'
   quick.gd:155  ' · Vorlagen'
   quick.gd:164  'aus'
   statisten.gd:37  'aus'
@@ -1748,7 +1751,6 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   device.gd:95  ' (Port belegt!)'
   device.gd:315  ' · Gerät 2'
   devtool_notizen.gd:220  'Notizen aus dem MoveEye-Simulator (Entwickler → Notizen an Claude)\n%d Notizen, davon %d offen. Version %s.\n\n'
-  erkunden_sachen.gd:640  'Zu'
   erkunden_figur.gd:23  'Ohne'
   erkunden_figur.gd:26  'Ohne'
   explore.gd:964  ' (automatisch von oben)'
@@ -1856,8 +1858,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   geo.gd:1681  'Ort: %s (%.5f, %.5f)\n%s\n'
   grafik_hoch.gd:333  'Hoch gewählt, aber aus: '
   grafik_hoch.gd:333  'Ultra gewählt, aber aus: '
-  handy.gd:544  '● MoveEye (Demo) · '
-  handy.gd:548  '● MoveEye · '
+  handy.gd:545  '● MoveEye (Demo) · '
+  handy.gd:549  '● MoveEye · '
   headpad.gd:117  '\nAuslöser: Bildmitte (Kreis) auf einen Spieler, dann der runde Knopf im Bild oder R2 am Controller.'
   headpad.gd:119  '\nController: '
   toolbar.gd:188  '\nController: '
@@ -1871,8 +1873,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2822  'kein Knopf '
-  kit_abenteuer.gd:2858  'keine Szene '
+  kit_abenteuer.gd:2824  'kein Knopf '
+  kit_abenteuer.gd:2860  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'
@@ -1927,7 +1929,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   mwpc.gd:365  'Unerwartete Datei in versions.json: '
   symbole.gd:27  'Aus'
   net.gd:452  '--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n'
-  padroles.gd:129  'Spiel am PC – '
+  padroles.gd:154  'Spiel am PC – '
   padtest.gd:44  '  roh %.2f / %.2f'
   parcours.gd:269  'Simulator beschäftigt: '
   parcours.gd:845  'Simulator beschäftigt: '
@@ -1953,14 +1955,14 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   power.gd:211  '\n🌡 Pi %.0f °C'
   power.gd:211  ' (Lüftung blockiert)'
   power.gd:213  ' – Simulator-Test: Push-Nachrichten warten und werden nachgeschickt'
-  pruefstand.gd:361  'Messung '
-  pruefstand.gd:389  'Testlauf startet nicht: '
-  pruefstand.gd:433  'Datei '
-  pruefstand.gd:471  'Gespeichert: '
-  pruefstand.gd:472  ' (automatisch nach dem Update von MoveEye)'
-  pruefstand.gd:472  'Fertig.'
-  pruefstand.gd:478  ' – «Ergebnis senden» legt es auf den Schreibtisch.'
-  pruefstand.gd:478  'Gespeichert: '
+  pruefstand.gd:366  'Messung '
+  pruefstand.gd:394  'Testlauf startet nicht: '
+  pruefstand.gd:438  'Datei '
+  pruefstand.gd:476  'Gespeichert: '
+  pruefstand.gd:477  ' (automatisch nach dem Update von MoveEye)'
+  pruefstand.gd:477  'Fertig.'
+  pruefstand.gd:483  ' – «Ergebnis senden» legt es auf den Schreibtisch.'
+  pruefstand.gd:483  'Gespeichert: '
   recorder.gd:140  '▶ Wiedergabe: '
   recorder.gd:222  ' (wiederholen)'
   replay.gd:180  '  ·  %dx schneller'

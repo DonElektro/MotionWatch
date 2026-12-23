@@ -68,6 +68,7 @@ func _run() -> void:
 	await _fenster()
 	await _umzug()
 	await _richtung()
+	await _grossvater()
 	await _pausen()
 	if errs.is_empty():
 		print("Ein-Fenster-Test OK")
@@ -80,6 +81,7 @@ func _run() -> void:
 
 func _fenster() -> void:
 	var ef = main.ein_fenster
+	main.news_popup = false                              # nicht von selbst mitten im Test
 	main.news.close(false)
 	await bilder()
 	var auf := {
@@ -104,6 +106,30 @@ func _fenster() -> void:
 		await bilder()
 		ok("«%s» nach «%s»: nur dieses ist offen" % [id, vor], ef.offen() == [id], ef.offen())
 		vor = id
+	# Schliessen überall gleich: Esc und Controller B schliessen jedes Fenster
+	for id in ids:
+		(auf[id] as Callable).call()
+		await bilder()
+		var da: Control = ef.oben()
+		ok("«%s»: das Fenster selbst ist bekannt (Controller)" % id, da != null and da.visible)
+		for an in [true, false]:
+			var ev := InputEventKey.new()
+			ev.keycode = KEY_ESCAPE
+			ev.physical_keycode = KEY_ESCAPE
+			ev.pressed = an
+			root.push_input(ev)
+		await bilder()
+		ok("«%s»: Esc schliesst" % id, ef.offen().is_empty(), ef.offen())
+		(auf[id] as Callable).call()
+		await bilder()
+		if id != "controller":                             # (dort heisst B «nicht dabei»)
+			bt[1] = 1.0
+			await wait(0.1)
+			bt[1] = 0.0
+			await wait(0.2)
+			ok("«%s»: Controller B schliesst" % id, ef.offen().is_empty(), ef.offen())
+		ef.zu_oben()
+		await bilder()
 	# innerhalb von «Mehr» (derselbe Platz)
 	main.spielbereich.open()
 	await bilder()
@@ -292,6 +318,25 @@ func _richtung() -> void:
 	ok("Roboter-Labor: eigene Achsen, nichts umgekehrt", (lab["umkehren"] as Array).is_empty() and int(lab["pad"]["hoeher"]["d"]) == -1)
 
 
+func _grossvater() -> void:
+	"""«Neu beginnen» = Kapitel 1 des neuen Spiels, der frühere Ablauf hat den Knopf «Freie Tour»"""
+	var rg = main.spielbereich.regal
+	main.spielbereich.open()
+	await bilder()
+	ok("Grossvater: Knopf «Freie Tour»", main.find_child("freie_tour", true, false) != null)
+	rg.freie_tour()
+	await bilder()
+	ok("«Freie Tour»: Spielstand und Schwierigkeit wie bisher", rg.start_open() and str(rg._fl["what"]) == "neu" and (rg._fl["steps"] as Array).has("level"))
+	main.mehr.close_window()
+	var r: Dictionary = rg.neu("grossvater")
+	await wait(0.5)
+	ok("«Neu beginnen»: Kapitel 1 des neuen Spiels", int(r.get("kapitel", 0)) == 1 and not rg.start_open() and not main.abenteuer.shown)
+	main.ein_fenster.zu_oben()
+	if main.kit != null and main.kit.running:
+		main.kit.stop()
+	await wait(1.0)
+
+
 func _schalter(wo: Node) -> CheckButton:
 	return wo.find_child("y_umkehren", true, false) as CheckButton if wo != null else null
 
@@ -343,8 +388,28 @@ func _pausen() -> void:
 	main.kit.pause(true)
 	await bilder()
 	_pruefe_schalter("Grossvater-Kapitel", main.kit.hud._menu)
+	ok("Pausenmenü der Kapitel: Kindermodus ist ein Schalter", main.kit.hud._menu.find_child("kindermodus", true, false) is CheckButton)
 	main.kit.pause(false)
-	main.kit.zum_menue()
+	# Pause über einer Karte: nur das Menü im Bild, danach ist die Karte wieder da; der Countdown wartet
+	main.kit.hud.wahl("Test", [["a", "A"], ["b", "B"]], 1, func(_x): pass)
+	main.kit.pause(true)
+	await bilder()
+	ok("Pause: die offene Karte ist ausgeblendet", not main.kit.hud._wahl_panel.visible and main.kit.hud._menu.visible)
+	main.kit.pause(false)
+	await bilder()
+	ok("Weiterspielen: die Karte ist wieder da", main.kit.hud._wahl_panel.visible)
+	main.kit.hud._wahl_panel.queue_free()
+	main.kit.hud._wahl_panel = null
+	main.kit.hud.ende("Test", [], 2, 5.0)
+	main.kit.pause(true)
+	var kt: float = main.kit.hud._kette_t
+	await wait(0.8)
+	ok("Kapitel-Ende: der Countdown wartet in der Pause", main.kit.hud._kette_t == kt and kt > 0.0, [kt, main.kit.hud._kette_t])
+	main.kit.pause(false)
+	await wait(0.8)
+	ok("… und läuft danach weiter", main.kit.hud._kette_t < kt)
+	main.kit.hud._kette_t = -1.0
+	(main.kit.hud._menu.find_child("beenden", true, false) as Button).pressed.emit()
 	await wait(4.0)
 	ok("«Zurück zum Menü»: «Spielen» ist offen und bleibt es", not main.kit.running and main.spielbereich.is_open(), main.ein_fenster.info())
 	main.mehr.close_window()
@@ -385,4 +450,17 @@ func _pausen() -> void:
 		await bilder()
 		_pruefe_schalter("Hospiz", main.horror._card)
 		main.horror._set_pause(false)
+		main.horror.phase = "morning"
+		main.horror._new_card("Test-Karte")
+		var hk = main.horror._card
+		bt[9] = 1.0
+		await wait(0.1)
+		bt[9] = 0.0
+		await wait(0.3)
+		ok("Hospiz: Start am Controller = Pause, nicht das Bedienfeld", main.horror.paused and not main.padmap.menu)
+		main.horror._set_pause(false)
+		await bilder()
+		ok("Hospiz: nach der Pause ist dieselbe Karte wieder da", main.horror._card == hk and hk.visible)
+		main.horror._clear_card()
+		main.horror.phase = ""
 		main.horror.running = false

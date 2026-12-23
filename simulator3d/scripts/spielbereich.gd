@@ -547,8 +547,8 @@ func badge_grid(W: float) -> Control:
 		var n := UI.small(str(b.name), UI.TXT if got else UI.MUT)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		n.add_theme_font_size_override("font_size", 10)
-		n.autowrap_mode = TextServer.AUTOWRAP_OFF
-		n.clip_text = true
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # lange Namen auf zwei Zeilen statt abgeschnitten
+		n.custom_minimum_size = Vector2(72, 0)
 		v.add_child(n)
 		g.add_child(p)
 	return g

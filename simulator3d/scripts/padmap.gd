@@ -231,6 +231,65 @@ func blick_y(y: float) -> float:
 	return -y if main.pad_inv_y else y
 
 
+func zuletzt_pad() -> bool:
+	"""wurde zuletzt ein Controller benutzt (Hinweise nennen nur das benutzte Gerät)?"""
+	return any() and last_use > 0.0 and main.now() - last_use < 60.0
+
+
+func pause_schluss(v: Control, knopf: Callable, text: Callable, ende: Callable) -> void:
+	"""der gleiche Schluss für jedes Pausenmenü (Besitzer 23.12.2026): Steuerung · Y umkehren · Beenden"""
+	var hl := Label.new()
+	hl.name = "steuerung_text"
+	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hl.custom_minimum_size = Vector2(260, 0)
+	hl.add_theme_font_size_override("font_size", 13)
+	hl.visible = false
+	var b: Button = knopf.call(v, T.t("Steuerung"), func():
+		hl.text = str(text.call())
+		hl.visible = not hl.visible)
+	b.name = "steuerung"
+	v.add_child(hl)
+	v.add_child(y_schalter())
+	var e: Button = knopf.call(v, T.t("Beenden"), ende)
+	e.name = "beenden"
+
+
+func karten_tick(root: Control, devs: Array, zurueck: Callable) -> void:
+	"""eine Karte / ein Pausenmenü in einem Spiel mit dem Controller: ✚ oder linker Stick wählen, A drücken, B = zurueck"""
+	if root == null or not root.is_visible_in_tree() or devs.is_empty():
+		return
+	var fo := get_viewport().gui_get_focus_owner()
+	if (fo == null or not root.is_ancestor_of(fo)) and (dpad(devs) != Vector2.ZERO or _strongest(0, devs).length() > 0.5 or hit("a", devs)):
+		focus_first(root)
+		return
+	if fo != null and root.is_ancestor_of(fo):
+		nav_tick(devs)
+	if hit("b", devs) and zurueck.is_valid():
+		zurueck.call()
+
+
+func _geschichte(devs: Array) -> bool:
+	"""Hospiz / Maggie laufen: Start = Pause (nicht das Bedienfeld); true = der Rest dieses Bilds entfällt"""
+	var h = main.get("horror")
+	if h != null and bool(h.running):
+		if hit("start", devs):
+			h.pause_umschalten()
+			return true
+		if h._card != null and is_instance_valid(h._card):
+			karten_tick(h._card, devs, func(): if h.paused: h.pause_umschalten())
+			return true
+	var m = main.get("maggie")
+	if m != null and bool(m.running):
+		if hit("start", devs):
+			if WEB in devs and hit("start", [WEB]):          # echte Controller liest maggie_story._input selbst
+				m.pause_umschalten()
+			return true
+		if m._card != null and is_instance_valid(m._card):
+			karten_tick(m._card, devs, func(): if str(m.phase) == "pause": m.pause_umschalten())
+			return true
+	return false
+
+
 func y_schalter() -> CheckButton:
 	"""the switch «Y umkehren» for the pause menus of the games - the same setting as Mover › Controller"""
 	var cb := CheckButton.new()
@@ -322,7 +381,7 @@ func _process(dt: float) -> void:
 	for d in devices():
 		if not d in own:
 			free.append(d)
-	if not free.is_empty():
+	if not free.is_empty() and not _geschichte(free):
 		_sim_tick(dt, free)
 
 
@@ -350,6 +409,8 @@ func _sim_tick(dt: float, devs: Array) -> void:
 			if act in ["exit", "menu"]:
 				do_sim(act)
 		return
+	if hit("b", devs) and main.get("ein_fenster") != null and main.ein_fenster.zu_oben():
+		return                                               # B schliesst das offene grosse Fenster (wie Esc)
 	var p5f := ps5_figur()
 	var p5m := ps5_mover()
 	for d in devs:
@@ -590,6 +651,9 @@ func set_menu(on: bool) -> void:
 
 func _dialog() -> Control:
 	"""an open dialog of the window (the game wizard, «Controller zuteilen», news, a box …) - the topmost one"""
+	var ef = main.get("ein_fenster")
+	if ef != null and ef.oben() != null:                    # jedes grosse Fenster, auch auf den oberen Ebenen («Spielen», Bauen …)
+		return ef.oben()
 	var lay: Node = main.ui_layer
 	if lay == null:
 		return null
@@ -603,6 +667,9 @@ func _dialog() -> Control:
 
 func _close_dialog(dl: Control) -> void:
 	"""its own close button (✕, Schliessen, …), else just hide it"""
+	if main.get("ein_fenster") != null and dl == main.ein_fenster.oben():
+		main.ein_fenster.zu_oben()
+		return
 	var b := _find_close(dl)
 	if b != null:
 		b.emit_signal("pressed")

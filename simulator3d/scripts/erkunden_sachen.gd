@@ -637,7 +637,9 @@ func _menu_bauen() -> void:
 	ti.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kopf.add_child(ti)
 	var zu := Button.new()
-	zu.text = T.t("Zu")
+	zu.text = "✕"
+	zu.name = "zu"
+	zu.tooltip_text = T.t("Schliessen")
 	zu.focus_mode = Control.FOCUS_NONE
 	zu.pressed.connect(func(): menu(false))
 	kopf.add_child(zu)
