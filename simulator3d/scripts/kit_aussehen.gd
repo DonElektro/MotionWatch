@@ -11,6 +11,11 @@ const COL := {"red": "b8241f", "navy": "1f2961", "olive": "545c33", "orange": "e
 const PERSON := {
 	"lia": {"sex": "f", "alter": "teen", "bau": "schlank", "haar": "zopf", "haarfarbe": "6b331a", "haut": "ebbf9e", "augen": "4d6654", "gesicht": "2",
 			"sommersprossen": true, "oben": "jacke"},
+	# Grossvater / Vater und Toni kommen nur in Rückblenden vor (1974 / 2000): junge Männer (Besitzer 23.12.2026, 07:35)
+	"gv": {"sex": "m", "alter": "erw", "bau": "schlank", "haar": "kurz2", "haarfarbe": "4a321f", "haut": "ebbf9e", "hut": "hut", "hutfarbe": "5a4632",
+			"bart": true, "bart_form": "voll", "gesicht": "1", "oben": "jacke"},
+	"toni": {"sex": "m", "alter": "erw", "bau": "schlank", "haar": "kurz", "haarfarbe": "2a201a", "haut": "d9a88c", "hut": "muetze", "hutfarbe": "2c4a5e",
+			"bart": true, "bart_form": "schnauz", "gesicht": "4", "oben": "jacke"},
 }
 
 

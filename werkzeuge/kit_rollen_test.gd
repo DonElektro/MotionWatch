@@ -235,3 +235,15 @@ func _eigene() -> void:
 	var to: Dictionary = KA.held(main, "tochter", KF.LOOKS["tochter"])["figur"]
 	ok("Tochter: Frau, ohne Bart, eigene Kleider", to["sex"] == "f" and not to["bart"] and to["haar"] == "lang" and to["jacke"] == "2e8c4d" and to["oben"] == "weste")
 	main.ex_figur = vorher
+	# Personen der Geschichte: jede Person hat ihr festes Aussehen, die beiden Männer sind jung (Rückblenden)
+	for x in [["lia", "f", "Haar_zopf", ""], ["gv", "m", "Hut_hut_Krone", "Bart_voll"], ["toni", "m", "Hut_muetze_Kuppel", "Bart_schnauz"]]:
+		var Act = main.Actor
+		Act.npc_look = {"schoen": true, "sex": x[1], "pack": true, "jacket": Color(0.5, 0.3, 0.2), "trousers": Color(0.2, 0.2, 0.3), "figur": KA.person(main, x[0])}
+		var a = Act.new()
+		main.add_child(a)
+		a.setup(main, "person", Vector3(4, 0, -5), Vector3(4, 0, -6), 1.3)
+		Act.npc_look = {}
+		var nn: Array = a.fig.skel.get_children().map(func(m): return str(m.name)) if a.fig is FM else []
+		ok("Person %s: neues Aussehen, jung, Rucksack" % x[0], a.fig is FM and a.fig.kopf_neu != null and a.fig.body_key == str(x[1]) + "_schlank" and str(x[2]) in nn
+				and (str(x[3]) == "" or str(x[3]) in nn) and "Kleid_Sack_Sack" in nn)
+		a.queue_free()
