@@ -840,14 +840,12 @@ main{padding:16px 16px 60px;max-width:760px;margin:0 auto}
 """
 
 # ---- the head of the chat (/claude) and the page /blinki: a short display ------------------------------------------------------------
-CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head,html.cc-face-on #ck-head{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+CK_CHAT_JS = """<style>html:is(.cc-full,.cc-face-on) #cc-sum-k{display:none}#ck-head{display:none}html.cc-full #ck-head,html.cc-face-on #ck-head{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
 #ck-head .ck-hp{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}#ck-head .ck-hp:empty{display:none}
-#ck-chip{color:var(--txt);text-decoration:none;font-size:15px;font-weight:600}
-#ck-chip.ck-g{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:1 1 100%;box-sizing:border-box;border-radius:14px;padding:8px 12px;
-  background:var(--panel);font-size:17px}
-#ck-chip .ck-gb{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+#ck-chip{display:block;color:var(--txt);text-decoration:none;font-size:15px;font-weight:500;padding:11px 14px;border-top:.5px solid var(--line)}#ck-chip.ck-g{display:flex;flex-direction:column;gap:8px}
+#ck-chip .ck-gb{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 #ck-chip .ck-gb b{display:block;height:100%;border-radius:6px;background:var(--grn);min-width:2px}
-#ck-chip.y{border-color:var(--yel)}#ck-chip.y .ck-gb b{background:var(--yel)}#ck-chip.r{border-color:var(--red)}#ck-chip.r .ck-gb b{background:var(--red)}
+#ck-chip.y .ck-gb b{background:var(--yel)}#ck-chip.r .ck-gb b{background:var(--red)}
 #ck-chip .ck-gw{font-size:13px;color:var(--red)}</style>
 <script>
 /*CKDE*/
@@ -863,7 +861,7 @@ CK_CHAT_JS = """<style>#ck-head{display:none}html.cc-full #ck-head,html.cc-face-
       // credit gauge (07.12.2026, 08.12.2026): «💰 $61.42 of $190.00 left · 32 %» and a bar; 100 % = the budget per month
       const txt = (c.out ? "⛔ " + t("Budget used up") + " · ⚠ " + usd(c.over || 0) + " " + t("over the budget") + " · " : "")
         + (gauge ? (c.out ? "" : "💰 ") + usd(c.left) + " " + t("of") + " " + usd(c.full) + " " + t("left") + " · " + c.gpct + " %" : c.out ? "" : "💰 " + usd(c.spent) + " " + t("this month"));
-      el.className = "cc-chip" + (gauge ? " ck-g " + lv : "");
+      el.className = gauge ? "ck-g " + lv : "";
       el.textContent = ""; const ln = document.createElement("span"); ln.className = "ck-gt"; ln.textContent = txt.replace(/ · $/, ""); el.appendChild(ln);
       if (gauge) { const bar = document.createElement("span"), f = document.createElement("b"); bar.className = "ck-gb"; f.style.width = c.gpct + "%"; bar.appendChild(f); el.appendChild(bar);
         bar.setAttribute("role", "meter"); bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100"); bar.setAttribute("aria-valuenow", String(c.gpct)); }
