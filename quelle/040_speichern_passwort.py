@@ -672,14 +672,14 @@ def save_settings_now():
                 finally:
                     os.close(dfd)
             except OSError:
-                pass
+                pass                                     # quiet: only an extra flush, the file is saved
             STATE["settings_status"] = "saved " + datetime.now().strftime("%H:%M:%S")
         except Exception as e:                          # also TypeError / RuntimeError: must not vanish in a thread
             STATE["settings_status"] = f"save failed: {e}"[:200]
             try:
                 os.remove(tmp)
             except OSError:
-                pass
+                pass                                     # quiet: temp file, the error stands in the status
 
 
 _SAVE_T = {"last": 0.0}

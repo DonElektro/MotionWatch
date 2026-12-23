@@ -184,6 +184,8 @@ def lauf(pg, a, pruef, gname):
     weg()
     s = warte(lambda: (x := pg.evaluate(KW)) and x["on"] and len(x["tiles"]) >= 3 and x)
     want = ["usb:4", NETZ, "wide", "thermal"] if gname == "ipad" else ["usb:4", NETZ, "more"]
+    # war die Seite schneller als die Kopf-Kamera, gilt der erste Fehlversuch 15 s (KW_PV_ERR), danach muss die Kachel von selbst zurückkommen
+    s = warte(lambda: (x := pg.evaluate(KW)) and x["tiles"] == want and x, 25000) or pg.evaluate(KW)
     pruef(bool(s) and s["list"][:3] == ["head", "wide", "thermal"] and "usb:4" in s["list"] and NETZ in s["list"],
           "Quellen: Kopf, Weitwinkel, Wärmebild, USB, Netzwerk (%s)" % (s and s["list"]))
     pruef(bool(s) and s["tiles"] == want and s["big"] == "head" and s["mini"] is None,
@@ -193,10 +195,10 @@ def lauf(pg, a, pruef, gname):
     if gname == "ipad":
         pruef(grau == [["wide", True, True], ["thermal", True, True]], "graue Kacheln «nicht angeschlossen» für Weitwinkel und Wärmebild, ohne Bild (%s)" % grau)
     # pictures of the tiles: single pictures, about 1 per second
-    m = warte(lambda: (k := keep(tile("usb:4") + " img")) and k["frames"] >= 2 and k["w"] > 0 and k)
+    m = warte(lambda: (k := keep(tile("usb:4") + " img")) and k["frames"] >= 2 and k["w"] > 0 and k, 25000)
     pruef(bool(m) and m["mode"] == "snap" and m["src"].startswith("/cam_thumb/usb") and m["w"] <= 256,
           "USB-Kachel: Einzelbilder /cam_thumb/, klein (%s)" % (m and {x: m[x] for x in ("src", "w", "frames")}))
-    n = warte(lambda: (k := keep(tile(NETZ) + " img")) and k["frames"] >= 1 and k["w"] > 0 and k)
+    n = warte(lambda: (k := keep(tile(NETZ) + " img")) and k["frames"] >= 1 and k["w"] > 0 and k, 25000)
     pruef(bool(n), "Netzwerk-Kachel: Bild über MoveEye (%s)" % (n and n["src"]))
     if m:
         f0 = keep(tile("usb:4") + " img")["frames"]; pg.wait_for_timeout(3000); f1 = keep(tile("usb:4") + " img")["frames"]

@@ -104,8 +104,8 @@ def host_enforce(save=False):
     if n and save:
         try:
             save_settings()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("settings.host_demo", _qe)
     HOST["fixed_t"] = time.time()
     return n
 
@@ -433,8 +433,8 @@ def _host_back_to_demo(armed):
     if armed:
         try:
             arm(0)
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("arm.host_demo", _qe)
 
 
 def host_sim_source(spec):
@@ -1327,8 +1327,8 @@ class _HostPrefix:
         it = self.wsgi(environ, sr)
         try:
             host_enforce()                                # a visitor changed a fixed setting: back at once
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("protect.host_enforce", _qe)
         if not st.get("hold"):
             return it
         try:

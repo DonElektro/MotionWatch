@@ -21,8 +21,8 @@ def arm_paused():
         try:
             if h_():
                 return True
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("arm.pause_hook", _qe)
     return False
 
 
@@ -76,7 +76,7 @@ def arm_by_schedule(on, name=""):
         try:
             protect_cancel_escalation()
         except NameError:
-            pass
+            pass                                         # quiet: part 135 missing
         log_event("sys", f"Disarmed - no alarms (schedule {name})")
     arm_tick()
 
@@ -279,7 +279,7 @@ def _governor(want=None):
                 with open(_GOV.format(i), "w") as f:
                     f.write(want)
             except OSError:
-                pass
+                pass                                     # quiet: no right to write it (not root)
     return old
 
 

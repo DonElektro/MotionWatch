@@ -137,8 +137,8 @@ def fixed_migrate():
         if z["mode"] in FIXED_MODES and not z.get("ang"):
             try:
                 z["ang"] = sleep_to_ang(z["points"]); n += 1
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("zones.sleep_angle", _qe)
     return n
 
 
@@ -247,8 +247,8 @@ def zone_event(kind, z, frame):
         try:
             ok, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 80])
             jpg = buf.tobytes() if ok else None
-        except cv2.error:
-            pass
+        except cv2.error as _qe:
+            log_quiet("push.zone_img", _qe)
         w.notifier.info(txt, "", title="{name}: " + tr("line" if kind == "line" else "dwell area"), jpg=jpg, fname="zone.jpg")
 
 
@@ -260,8 +260,8 @@ def apply_privacy(frame):
         zs = [z for z in ZONES if z["mode"] == "privacy" and not z.get("ang")]
         try:
             save_settings(); log_event("sys", "Privacy zones: they now stay on their place when the head turns")
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("settings.privacy_zones", _qe)
     sl = any(z["mode"] in FIXED_MODES and z.get("ang") for z in ZONES)
     if not sl and frame is not None and any(z.get("anchor") for z in ZONES):
         sleep_update()                                   # 2.98.30: the zones of the place follow the head (317)
@@ -982,8 +982,8 @@ def sched_manual_restore(plans, now=None):
     for k, n in notes.items():
         try:
             v, t0 = n["v"], datetime.fromtimestamp(float(n["t"]))
-        except (TypeError, KeyError, ValueError, OSError, OverflowError):
-            continue
+        except (TypeError, KeyError, ValueError, OSError, OverflowError) as _qe:
+            log_quiet("sched.manual_restore", _qe); continue
         if k not in SCHED_KEYS or k not in CFG or t0 > now + timedelta(minutes=5):
             continue
         span = max(0.0, (now - t0).total_seconds())

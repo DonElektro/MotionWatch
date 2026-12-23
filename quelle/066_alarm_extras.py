@@ -150,12 +150,12 @@ def alx_do(act, e, who="push"):
         try:
             protect_cancel_escalation()
         except NameError:
-            pass
+            pass                                         # quiet: part 135 missing
         CFG["protect_level"] = "off"
         try:
             protect_siren_sync()                         # fix 3 (135): «Aus» takes back what «Voll» switched on
         except NameError:
-            pass
+            pass                                         # quiet: part 135 missing
         disarm()                                         # fix 4: on purpose WITHOUT the PIN (the secret link of this alarm), see 135
         sound_stop()
         ALX["hold_until"] = 0.0
@@ -354,7 +354,7 @@ def _alx_label_prune(keep=300, days=14):
             try:
                 os.remove(os.path.join(d, lid + ext))
             except OSError:
-                pass
+                pass                                     # quiet: old pictures, limit
 
 
 def alx_label_list(n=10):
@@ -379,7 +379,7 @@ def alx_zoom_pick(boxes):
         try:
             x, y, w, h = (float(v) for v in b[:4])
         except (TypeError, ValueError):
-            continue
+            continue                                     # quiet: no box
         if all(math.isfinite(v) for v in (x, y, w, h)) and w > 0 and h > 0 and w * h <= ALX_ZOOM_MAX:
             ok.append((-w * h, i))
     return [i for _a, i in sorted(ok)[:ALX_ZOOM_N]]
@@ -436,7 +436,7 @@ def alx_zoom_src(x):
         p = rec_path(str(x.get("snap") or "")) if x.get("snap") else None
         full = _alx_zoom_read(p) if p else None
     except NameError:
-        pass
+        pass                                             # quiet: part 420 missing
     if full is not None and (st is None or (full.shape[1] > st.shape[1]
                                             and abs(full.shape[1] / full.shape[0] - st.shape[1] / st.shape[0]) < 0.02)):
         return full, "full"
@@ -490,8 +490,8 @@ def alx_label(lid, label, who="web"):
             shutil.copy2(alx_label_path(lid, ".jpg"), os.path.join(fd, "00.jpg"))
             with open(os.path.join(fd, "info.json"), "w") as f_:
                 json.dump({"label": "no_person", "cause": "other", "from": "alarm label", "boxes": x.get("boxes") or []}, f_)
-        except OSError:
-            pass
+        except OSError as _qe:
+            log_quiet("alarm.label_copy", _qe)
         try:
             if CFG.get("fa_learn_auto", True) and names and names[0].endswith(".mp4") and sim_ready():
                 falearn_start(names[0], "other")         # re-enacted in the simulator (143)
@@ -601,7 +601,7 @@ def _alx_announce():
         if sandbox_active():
             return                                       # drill / game / test inbox: the loudspeaker stays quiet
     except NameError:
-        pass
+        pass                                             # quiet: part 141 missing
     txt = arm_announce_text()
     ok, err = tts_say(txt)
     log_event("sys", f"Announcement when arming: «{txt[:80]}»" + ("" if ok else f" - not spoken: {err}")[:80])
@@ -691,8 +691,8 @@ def _alx_loop():
     armed = bool(CFG.get("armed")); home = None; back_t = 0.0
     try:
         home = presence_home()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.presence_home", _qe)
     while True:
         time.sleep(1.0)
         try:
@@ -771,8 +771,8 @@ def alx_morning(r, lang=None):
         try:
             if CFG.get("share_logo"):
                 strip = brand_image(strip, tr("Night report", L) + " " + datetime.now().strftime("%d.%m.%Y"))
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("push.morning_logo", _qe)
         ok, buf = cv2.imencode(".jpg", strip, [cv2.IMWRITE_JPEG_QUALITY, 78])
         jpg = buf.tobytes() if ok else None
     return sent, jpg

@@ -169,6 +169,9 @@ static func _voll(s) -> void:
 				var cv: Node3D = s.node(s.root, Vector3(x + 1.8, 0, -25.0), PI / 2)
 				s.put(cv, s.m.box(4.2, 2.3, 2.1), Vector3(0, 1.35, 0), Color(0.92, 0.92, 0.88), "caravan")
 				s.put(cv, s.m.box(1.0, 0.6, 0.04), Vector3(0.8, 1.6, 1.07), Color(0.25, 0.3, 0.38), "caravan")
+				if s.Schoen.an(m):                                          # Grafik «Campingplatz» Paket 2: neue Form, gleiche Grösse
+					s.Schoen.alt_weg(cv)
+					s.Schoen.nachbar({"len": 4.2, "col": "ebebe0", "stripe": "3a7a3a", "awning": false, "glas": true}, s.Schoen.fein(m)).fertig(cv, "nachbar_schoen").scale = Vector3(1.0, 0.97, 0.9)
 				m.add_obstacle_box(Vector3(x + 1.8, 0, -25.0), 2.3, 4.4, PI / 2)
 				m.set_obstacle_height(2.3)
 		_table(s, Vector3(x + 0.5, 0, -20.0), s.rng.randf_range(-0.2, 0.2), 2 + i % 3)

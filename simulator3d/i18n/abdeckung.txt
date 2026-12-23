@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
 Texte gesamt: 9968 (Stellen: 13899)
-Übersetzt: en 9964, fr 9964, it 9964, rm 9964
+Übersetzt: en 9968, fr 9968, it 9968, rm 9968
 Unsicher markiert: 969
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 581 Stellen
 Nicht mehr im Code (noch in texte.json): 543
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 37723, schlüssel 29743, keine Wörter 19483, index 13669, technisch 4953, doc 3615, einheit 419, log 245, html 218, englisch 156, stringname 148, pfad 133, klasse 59, shader 10
+Übersprungen (Grund: Anzahl): kennung 37978, schlüssel 29784, keine Wörter 19497, index 13689, technisch 4977, doc 3640, einheit 419, log 246, html 218, englisch 156, stringname 148, pfad 134, klasse 59, shader 11
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -1627,9 +1627,9 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   figur_paket.gd:123  'Paket lässt sich nicht öffnen: '
   figur_paket.gd:141  'Datei im Paket kaputt: '
   figur_paket.gd:207  'Skeleton3D:'
-  figur_paket.gd:1098  ' – Fehler: '
-  figur_paket.gd:1102  ' – Fehler: '
-  figur_paket.gd:1129  '%s ist schon da: '
+  figur_paket.gd:1103  ' – Fehler: '
+  figur_paket.gd:1107  ' – Fehler: '
+  figur_paket.gd:1134  '%s ist schon da: '
   game.gd:1462  ' · 🏆 alle gefunden'
   game.gd:1466  'Wächter · '
   game.gd:1492  ' · 🦆 %d s beobachtet'
@@ -1817,7 +1817,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   simint.gd:500  ' · Servosignal schwach (Kopf zittert)'
   simint.gd:507  '-Servo blockiert'
   surprise.gd:113  'Überraschung: '
-  szenenplus.gd:768  'Spiel zur Szene: '
+  szenenplus.gd:771  'Spiel zur Szene: '
   templates.gd:266  'Lizenz: '
   templates.gd:338  'Datei nicht lesbar: '
   templates.gd:342  'Kann nicht speichern: '

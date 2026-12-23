@@ -415,8 +415,8 @@ def is_dark():
             else:
                 m = d.hour * 60 + d.minute
                 LIGHTS["dark"] = m < st[0] or m > st[1]
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("light.is_dark", _qe)
     return LIGHTS["dark"]
 
 

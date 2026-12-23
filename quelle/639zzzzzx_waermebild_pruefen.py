@@ -436,8 +436,8 @@ def _tc_undo_save(d):
         with open(os.path.join(DATA_DIR, "thermal_fix_undo.json") + ".tmp", "w") as f:
             json.dump(d, f)
         os.replace(os.path.join(DATA_DIR, "thermal_fix_undo.json.tmp"), os.path.join(DATA_DIR, "thermal_fix_undo.json"))
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("thermal.fix_undo_save", _qe)
 
 
 def tc_undo_list():

@@ -58,8 +58,8 @@ def shut_alarm(it):
         jpg = None
     try:
         light_alarm()                                     # the light as at an alarm (what «Licht bei Alarm» says)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.shutter_light", _qe)
     nm, by = str(it.get("n") or "?")[:30], str(it.get("by") or "MoveEye")[:30]
     t_ = int(it.get("t") or 0)
     title = ("[SIM] " if CFG.get("sim_on") else "") + "🎯 " + trf("Shutter: {name} caught", name=nm)

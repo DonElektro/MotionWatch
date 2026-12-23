@@ -235,8 +235,8 @@ def dm_trash_load():
             try:
                 with open(os.path.join(td, nm), encoding="utf-8") as f:
                     m = json.load(f)
-            except (OSError, ValueError):
-                continue
+            except (OSError, ValueError) as _qe:
+                log_quiet("backpack.trash_load", _qe, gone_ok=True); continue
             if (_tz_meta_ok(m) and m["id"] == nm[:-5] and isinstance(m.get("trash"), dict) and isinstance(m["trash"].get("t"), (int, float))
                     and os.path.isfile(os.path.join(td, m["id"] + ".bin"))):
                 T[m["id"]] = m
@@ -650,8 +650,8 @@ def dm_retree(root, old, new):
             m["folder"] = new + m["folder"][len(old):]
             try:
                 _dm_save(root, m)
-            except OSError:
-                pass
+            except OSError as _qe:
+                log_quiet("backpack.meta_save_a", _qe)
     for uid, u in TZ["ups"].items():
         if u.get("area") == "all" and dm_in_tree(u.get("folder", ""), old):
             u["folder"] = new + u["folder"][len(old):]
@@ -801,8 +801,8 @@ def dm_move(who, d, lang=None):
             m.update(area=area, folder=to, name=dm_unique(m["name"], area, to, m["owner"], skip=fid))
             try:
                 _dm_save(root, m)
-            except OSError:
-                pass
+            except OSError as _qe:
+                log_quiet("backpack.meta_save_b", _qe)
     n = len(undo_f) + len(undo_d)
     if n:
         log_event("web", f"Digital backpack: {who['name']} moved {n} item(s) to «{_dm_where(area, to)}»")
@@ -843,8 +843,8 @@ def dm_undo_move(who, d, lang=None):
             m.update(area=area, folder=folder, name=dm_unique(nm, area, folder, m["owner"], skip=fid))
             try:
                 _dm_save(root, m)
-            except OSError:
-                pass
+            except OSError as _qe:
+                log_quiet("backpack.meta_save_c", _qe)
             n += 1
     log_event("web", f"Digital backpack: {who['name']} undid a move ({n} item(s))")
     return True, "", {"n": n}

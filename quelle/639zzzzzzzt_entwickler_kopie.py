@@ -315,8 +315,8 @@ def dk_mem_set(**kw):
         with open(_dk_file() + ".tmp", "w", encoding="utf-8") as f:
             json.dump(d, f)
         os.replace(_dk_file() + ".tmp", _dk_file())
-    except OSError:
-        pass
+    except OSError as _qe:
+        log_quiet("settings.devcopy_state", _qe)
     return d
 
 
@@ -619,8 +619,8 @@ def dk_set_dir(raw):
     DK.update(remote="", rt=0.0, msg="", err="")
     try:
         save_settings()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("settings.devcopy_a", _qe)
     log_event("sys", "Developer copy: folder set to " + path)
     return True, ""
 
@@ -645,8 +645,8 @@ def dk_api(d, lang=None):
             CFG["devcopy_gh_token"] = str(CFG.get("update_token") or "").strip()
             try:
                 save_settings()
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("settings.devcopy_c", _qe)
             log_event("sys", "Developer copy: the GitHub key of the updates is used for submitting (chosen by the administrator)")
             DK.update(msg="Taken over - now «Test key» shows whether it may write.", err="", fmt={}); ok_, why = True, ""
     elif a == "token_test":
@@ -803,8 +803,8 @@ def dk_token_set(tok):
     CFG["devcopy_gh_token"] = tok
     try:
         save_settings()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("settings.devcopy_b", _qe)
     log_event("sys", "Developer copy: GitHub key " + ("saved" if tok else "deleted"))
     return True, ""
 

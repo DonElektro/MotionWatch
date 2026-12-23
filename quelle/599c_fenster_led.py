@@ -186,8 +186,8 @@ def siren_alarm(kind):                                    # + 599c: sabotage / s
     try:
         if kind in ("tamper", "sensor") and is_armed():
             led_alarm(kind)
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.siren_led", _qe)
     return _siren_alarm_led_base(kind)
 
 

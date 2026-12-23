@@ -92,8 +92,8 @@ def _gl_quiet(kind):
         if kind in GL_KINDS and gl_active():
             _gl_call("gl_guest_note", kind)
             return True
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.guest_quiet", _qe)
     return False
 
 
@@ -202,8 +202,8 @@ def sens_fire(x, what):                                     # + 639zzzzzg: a mot
             log_event("sys", f"Sensor «{x.get('name', '')}»: motion - guests expected, no alarm")
             _gl_call("gl_guest_note", "motion sensor")
             return None
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("alarm.guest_sensor", _qe)
     return _gl_sens_fire(x, what)
 
 
@@ -682,8 +682,8 @@ def gl_set(on=None, until=None, who="web"):
         CFG["gl_on"] = bool(on)
         try:
             sched_user_changed("gl_on")
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("sched.guest_light", _qe)
         if not on:
             CFG["gl_until"] = ""; CFG["gl_until_t"] = 0.0
             GL["core"].reset("off")

@@ -4570,7 +4570,7 @@ async function refresh() {
   badge("#b-relay", t("Relays") + ": " + on + "/" + rel.length, on ? "grn" : "");
   badge("#b-light", s.fog ? t("Fog – view limited") : s.lowlight ? t("LOW LIGHT") : t("Light ok") + " (" + s.brightness + ")", (s.lowlight || s.fog) ? "yel" : "");
   $("#sys-info").textContent = t("Settings") + ": " + (s.settings_status_txt || s.settings_status) + " · " + t("recordings") + ": " + s.rec_dir_mb + " MB · " + t("viewers") + ": " + s.web_viewers
-      + (s.notify_status !== "off" ? " · " + t("notify") + ": " + s.notify_status : "");
+      + (s.notify_status !== "off" ? " · " + t("notify") + ": " + (s.notify_status_txt || s.notify_status) : "");
   $("#v-pan").textContent = Math.round(c.pan); $("#v-tilt").textContent = Math.round(c.tilt);
   showPos(c.pan, c.tilt);
   $("#patrol-st").textContent = ((s.manual ? t("Manual control - tracking / patrol paused") : s.tracking ? t("Tracking person")

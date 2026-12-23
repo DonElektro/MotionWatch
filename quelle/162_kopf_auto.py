@@ -740,8 +740,8 @@ def kopf_tamper_look(what, ref):
                 r = cv2.matchTemplate(g, tpl, cv2.TM_CCOEFF_NORMED)
                 _a, sc, _b, loc = cv2.minMaxLoc(r)
                 sh = (loc[0] - 16) / 80.0 * hf             # where the old middle is in this picture
-            except cv2.error:
-                pass
+            except cv2.error as _qe:
+                log_quiet("head.tamper_look", _qe)
             e = cv2.magnitude(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1))
             flat = float(g.std()) < 7 and float(e.mean()) < 0.25 * max(1e-3, float(ref_e.mean())) if ref_e is not None else False
             looks.append({"ddeg": (p - p0) / kopf_pct_per_deg("pan"), "dark": (float(g.mean()) < 18 and float(g.std()) < 7) or flat, "sc": float(sc), "sh": sh})

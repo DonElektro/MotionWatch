@@ -364,8 +364,8 @@ def hs_save(st):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(st, f)
         os.replace(tmp, _hs_file())
-    except (OSError, TypeError, ValueError):
-        pass
+    except (OSError, TypeError, ValueError) as _qe:
+        log_quiet("homepage.host_save", _qe)
 
 
 def _hs_url_ok(u):

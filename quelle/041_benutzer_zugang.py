@@ -281,8 +281,8 @@ def users_push_games():
     try:
         if CFG.get("webpush_on") and any(x.get("user") for x in webpush_subs()):
             threading.Thread(target=webpush_all, args=(title, text, "/party", "mw-games", False), daemon=True, name="push-games").start()
-    except Exception:
-        pass
+    except Exception as _qe:
+        log_quiet("push.games", _qe)
     users_push_dispatch(title, text, "games", click)
 
 

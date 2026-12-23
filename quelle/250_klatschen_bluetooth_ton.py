@@ -557,8 +557,8 @@ class AudioMonitor:
     def run(self):
         try:
             audio_scan()
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("audio.scan", _qe)
         while True:
             try:
                 self._loop_once()
@@ -664,10 +664,11 @@ class AudioMonitor:
     def _alarm(self, lvl):
         txt = f"Noise: {lvl:.0f} dB (background {self.bg:.0f} dB)"
         if not is_armed():
-            log_event("person", txt + " (disarmed - no alarm)"); return
+            log_event("person", txt + " (disarmed - no alarm)"); alarm_note("noise", w=WATCH_REF["w"], sent=False, now=time.time()); return
         w = WATCH_REF["w"]
         push_alert("noise", "noise", db=round(lvl), source=STATE["source_label"])
         sent = w is not None and w.notifier.prealarm(w.frame_out, "noise")
+        alarm_note("noise", w=w, sent=sent, now=time.time())
         log_event("person", "Noise alarm: " + txt + (" - push message sent" if sent else ""))
         siren_alarm("noise")
 
@@ -762,8 +763,8 @@ def audio_mux(video, wav, frames, fps):
             meta.update(audio=True, duration=round(vdur * scale, 1))
             with open(side, "w") as f:
                 json.dump(meta, f)
-        except (OSError, ValueError):
-            pass
+        except (OSError, ValueError) as _qe:
+            log_quiet("rec.audio_meta", _qe)
         stem = os.path.splitext(name)[0]
         for p in (os.path.join(os.path.dirname(video), ".cache", stem + ".h264.mp4"),):
             try:
@@ -932,8 +933,8 @@ def bt_keeper():
                     warned = True; log_event("sys", "Bluetooth loudspeaker not reachable - trying again every minute")
                 elif ok:
                     warned = False
-        except Exception:
-            pass
+        except Exception as _qe:
+            log_quiet("audio.bt_keeper", _qe)
 
 
 def _bt_sink(mac):

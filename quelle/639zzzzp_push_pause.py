@@ -37,7 +37,7 @@ for _k in ("push_pause", "push_pause_users"):
 try:
     USER_SETTINGS_DENY.update({"push_pause", "push_pause_users"})
 except NameError:
-    pass
+    pass                                                 # quiet: part 040 missing
 VIEW_GET = VIEW_GET + ("/api/pushpause",)                # every logged-in user may ask (the answer says whether he may pause)
 VIEW_POST.add("/api/pushpause")                          # the route checks the right itself (alarm pushes / administrator)
 
@@ -252,7 +252,7 @@ def _pp_log(msg):
     try:
         log_event("sys", msg)
     except Exception:
-        pass
+        pass                                             # quiet: the log itself failed
 
 
 def pp_who(who, scope=""):
@@ -943,7 +943,7 @@ def _pp_tk_do(app, fn):
     try:
         _px_tk_paint(app)
     except Exception:
-        pass
+        pass                                             # quiet: window closed
 
 
 def _pp_tk_own(app):
@@ -1035,7 +1035,7 @@ def _px_tk_paint(app):
     try:
         _pp_tk_fill(app)
     except Exception:
-        pass
+        pass                                             # quiet: window closed
 
 
 # ---- self-test ------------------------------------------------------------------------------------------------------------------

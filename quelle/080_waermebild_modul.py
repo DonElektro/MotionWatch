@@ -219,15 +219,15 @@ class SenxorSource:
             self.mi48 = MI48([i2c, spi], data_ready=self.ready, reset_handler=reset)
             try:
                 self.mi48.set_fps(fps)
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("thermal.set_fps", _qe)
             fw = getattr(self.mi48, "fw_version", None)
             try:
                 if int(str(fw[0])) >= 2:
                     self.mi48.enable_filter(f1=True, f2=True, f3=False)
                     self.mi48.set_offset_corr(0.0)
-            except Exception:
-                pass
+            except Exception as _qe:
+                log_quiet("thermal.filter", _qe)
             ident = ""
             for a in ("camera_id_hexsn", "sn", "camera_id", "name"):
                 v = getattr(self.mi48, a, None)
