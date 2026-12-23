@@ -142,6 +142,7 @@ def main():
             ctx, pg, tap = seite((390, 844))
             ok(pg.locator(".kq-sw,#kq-3d,#kq-map>#eo-bar").count() == 0 and pg.locator("#kbm-b").is_visible() and not pg.evaluate(offen), "Schweiz: ein Ebenen-Knopf, die alten Umschalter und die Leiste auf der Karte sind weg, Menü zu")
             bild(pg, "handy_apple_dunkel_zu")
+            print("  Seitenlänge am Handy: %.1f Bildschirme" % pg.evaluate("() => document.documentElement.scrollHeight / innerHeight"), flush=True)
             if pg.evaluate("() => typeof KQ.hoeheDa === 'function' && KQ.hoeheDa()"):      # the part of the height map is there: once with the real one
                 tap("#kbm-b"); tap("#kbm-maps [data-v=hoehe]"); pg.wait_for_timeout(1500)
                 e1 = pg.evaluate("() => KQ.pref() === 'hoehe' && localStorage.getItem('mw-kq-style') === 'hoehe' && KQ.hoeheArt()"); tap("#kbm-art-flaeche"); pg.wait_for_timeout(500)
