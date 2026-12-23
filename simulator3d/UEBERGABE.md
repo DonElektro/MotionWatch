@@ -1,10 +1,10 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 23.12.2026 · Version **3.125.0** · MoveEye **5.22.1** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 23.12.2026 · Version **3.126.0** · MoveEye **5.22.1** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
 
-## NEU (ohne Nummer): Quad / Mover Steuerung und Aussehen (22.12.2026)
+## NEU 3.126.0 (real-sim-3126, 23.12.2026): Quad / Mover Steuerung und Aussehen
 
 ### Steuerung (Besitzer 20:04 «Lenkung + Trigger»)
 
@@ -14,15 +14,17 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **Bremse:** `bew.bremse` (0 … 1) → `m.brems_anteil` = Anteil des Bremsmoments. «Wie ein Auto»: die Vorderräder folgen dem Stick auch im Stand und beim Bremsen und stellen sich beim Loslassen gerade (vorher blieben sie stehen).
 - **Name der Lenkart** (und die Tempo-Stufe) steht kurz gross am Bildschirm (`schild()`), auch ohne untere Leiste.
 - **Höhle / Bergtal:** Stick lenkt bei jeder Lenkart, R2 / L2 wie im Labor. Solange ein Fahrzeug fährt, lösen R2 / L2 dort sonst nichts aus (`erkunden_tasten.gd trigger_fahren`: kein Werfen, kein Feldstecher, kein Kopf von MoveEye). Das Steuerkreuz bleibt dort bei Lampe / Nacht / Rucksack / Ort, eine Tempo-Stufe gibt es dort nicht; R1 / L1 wechseln dort die Lenkart nicht (Auswahl vor dem Losfahren).
-- **Fehler von 3.116.0 behoben:** am PC lenkte in der Höhle **keine** Taste und kein Stick den Roboter (auch Laufroboter): mit dem ausgeblendeten grünen Stick schrieb `rover_pad.gd` den Befehl der Figur nicht mehr. `hoehle_labor.gd _befehl()` fragt jetzt direkt.
+- **Alter Fehler behoben (seit dem Ausblenden des Sticks, 21.12.2026):** am PC lenkte in der Höhle **keine** Taste und kein Stick den Roboter (auch Laufroboter): mit dem ausgeblendeten grünen Stick schrieb `rover_pad.gd` den Befehl der Figur nicht mehr. `hoehle_labor.gd _befehl()` fragt jetzt direkt.
 - Test: `werkzeuge/roboter_fahrzeug_steuerung_test.gd`; dazu Controller-Prüfungen in `roboter_fahrzeug_hoehle_test.gd`.
 
 ### Aussehen (Stil «Expedition», Vorlage Skizze 2)
 
 - **Datei:** `scripts/roboter_fahrzeug_form.gd` (neu, im Export «labor»), nur Bild. Masse der Skizze in `FORM`, gemeinsame Zahlen in `masse()`. Test `roboter_fahrzeug_aussehen_test.gd` (Physik = 3.124.0 mit festen Sollwerten, nichts ragt durch ein Rad, Kopf-Kamera frei, Grenzwerte), Bilder `roboter_fahrzeug_aussehen_bilder.gd` («seite» im Massstab der Skizze).
 - **Netze:** was sich zusammen bewegt, ist ein Netz mit zwei Materialien und Farben in den Punkten (Lite: ein Material).
-- **Platz der Räder:** bei der Allradlenkung schlagen alle Räder bis 90° ein. Darum ist die Karosserie neben den Rädern schmal (Kollision unverändert der alte Kasten), Schwingen und Wippen enden innen vor dem Schwenkkreis, und ein **Bügel** führt über den Reifen zum Lenkzapfen (nicht in der Skizze). Kotflügel hängen am Radträger (federn und lenken mit).
+- **Platz der Räder:** bei der Allradlenkung schlagen alle Räder bis 90° ein. Darum ist die Karosserie neben den Rädern schmal (Kollision unverändert der alte Kasten), Schwingen und Wippen enden innen vor dem Schwenkkreis, und ein **Bügel** führt über den Reifen zum Lenkzapfen (nicht in der Skizze; der Mast ist mit 50 cm länger als dort gezeichnet – der Besitzer hat beides gesehen, es bleibt so, 23.12.2026 01:18). Kotflügel hängen am Radträger (federn und lenken mit).
 - **Grenzwerte:** bei sehr schmaler Spur oder sehr grossen Rädern (`masse()["platz"]` = false) reicht der Platz nur für gerade Räder; bei kurzem Radstand mit grossen Rädern überlappen sich die Räder des Movers schon selbst (wie vorher).
+
+- **Offen:** echter Controller und echte Grafikkarte nicht geprüft. Rechenzeit je Bild (ein Durchgang ohne Grafikkarte, belasteter Rechner): Quad 405 → 510 ms, Mover 428 → 546 ms; vereinfacht Quad 531 → 454 ms, Mover 392 → 474 ms – «vereinfacht nicht langsamer» ist damit nicht belegt.
 
 ## NEU 3.125.0 (real-sim-3125, 23.12.2026): ferne Laubbäume im Sommer grün, im Winter kahl
 
