@@ -327,7 +327,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_27_0.zip"
-ZD_SHA256 = "3533ee920901c858d2cd3efa26e214d6e31747abe774d3efe38c9115c446c3ec"
+ZD_SHA256 = "cf24963dc0c59302d573a1abb5f29cccb4c920fa2427555e47f98a82c10e2c5d"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -73535,8 +73535,42 @@ UI_GEMEINSAM = json.loads(r"""{
        "it": "Agli aggiornamenti ›",
        "rm": "Tar las actualisaziuns ›"
       }
+     },
+     {
+      "id": "stick",
+      "ziel": {
+       "sim_einstellung": "pad_inv_y"
+      },
+      "name": {
+       "de": "Rechter Stick überall gleich",
+       "en": "Right stick the same everywhere",
+       "fr": "Stick droit partout pareil",
+       "it": "Stick destro uguale ovunque",
+       "rm": "Stick dretg dapertut tuttina"
+      },
+      "text": {
+       "de": "Stick hoch heisst Blick hoch, jetzt auch in der Karte des Grossvaters. Umkehren geht mit «Y umkehren».",
+       "en": "Stick up means view up, now also in Grandfather’s map. To invert it, use «Invert Y».",
+       "fr": "Stick en haut, vue en haut, maintenant aussi dans La carte du grand-père. Pour inverser : «Inverser Y».",
+       "it": "Stick su significa vista su, ora anche ne La mappa del nonno. Per invertire: «Invertire Y».",
+       "rm": "Stick si vul dir vista si, ussa era en La charta dal tat. Per invertir: «Invertir Y»."
+      },
+      "link": {
+       "de": "Zur Einstellung ›",
+       "en": "To the setting ›",
+       "fr": "Vers le réglage ›",
+       "it": "All’impostazione ›",
+       "rm": "Tar l’opziun ›"
+      }
      }
-    ]
+    ],
+    "klein": {
+     "de": "Es ist immer nur ein grosses Fenster offen, das vorherige schliesst von selbst.",
+     "en": "Only one large window is open at a time, the previous one closes by itself.",
+     "fr": "Une seule grande fenêtre est ouverte à la fois, la précédente se ferme toute seule.",
+     "it": "È aperta sempre una sola finestra grande, la precedente si chiude da sola.",
+     "rm": "I è adina averta mo ina gronda fanestra, la precedenta sa serra da sasez."
+    }
    },
    "3.129.0": {
     "keine": "nur Verbesserungen zu 3.128.0 und eine Korrektur",
