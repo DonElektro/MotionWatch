@@ -140,13 +140,23 @@ UIG_JSON = os.path.join(REPO, "simulator3d", "ui_gemeinsam.json")
 UIG_RE = re.compile(r'(UI_GEMEINSAM = json\.loads\(r""")(.*?)("""\))', re.S)
 
 
+def eingebettet_text(daten):
+    """UI_GEMEINSAM und FEHLER_KATALOG bleiben in der Hauptdatei (ZD_KEEP_NAMES), darum ohne Einrückung und ohne Leerzeichen zwischen den
+    Werten (5.29.0: rund 20 KiB weniger). Weiter ein Wert pro Zeile, damit git und der Vergleich Änderungen zeigen. Die JSON-Dateien in
+    simulator3d/ bleiben, wie sie sind. Was sich nicht genau gleich zurücklesen lässt, wird nie eingebettet."""
+    t = json.dumps(daten, ensure_ascii=False, indent=0, separators=(",", ":"))
+    if json.dumps(json.loads(t), ensure_ascii=False) != json.dumps(daten, ensure_ascii=False):      # (auch die Reihenfolge)
+        raise ValueError("eingebettete Daten lesen sich nicht gleich zurück")
+    return t
+
+
 def ui_gemeinsam_einbetten(nur_pruefen=False):
     """P1 (Besitzer 31.10.2026): simulator3d/ui_gemeinsam.json als UI_GEMEINSAM in quelle/639p_ui_gemeinsam.py schreiben (eine
     Quelle für MoveEye und den Simulator; die Signatur der Hauptdatei deckt sie mit ab). nur_pruefen: nur melden, ob es passt."""
     if not os.path.isfile(os.path.join(QUELLE, UIG_TEIL)) or not os.path.isfile(UIG_JSON):
         return True
     with open(UIG_JSON, encoding="utf-8") as f:
-        neu = json.dumps(json.load(f), ensure_ascii=False, indent=1)
+        neu = eingebettet_text(json.load(f))
     if '"""' in neu or neu.endswith("\\"):
         print("FEHLER: simulator3d/ui_gemeinsam.json enthält \"\"\" – so nicht einbettbar")
         return False
@@ -176,7 +186,7 @@ def fehler_katalog_einbetten(nur_pruefen=False):
     if not os.path.isfile(os.path.join(QUELLE, FXK_TEIL)) or not os.path.isfile(FXK_JSON):
         return True
     with open(FXK_JSON, encoding="utf-8") as f:
-        neu = json.dumps(json.load(f), ensure_ascii=False, indent=1)
+        neu = eingebettet_text(json.load(f))
     if '"""' in neu or neu.endswith("\\"):
         print("FEHLER: simulator3d/fehler_katalog.json enthält \"\"\" – so nicht einbettbar")
         return False

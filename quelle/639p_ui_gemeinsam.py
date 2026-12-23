@@ -23,2651 +23,2651 @@
 
 # ---- UI_GEMEINSAM (von werkzeuge/bauen.py aus simulator3d/ui_gemeinsam.json – nicht von Hand ändern) ----
 UI_GEMEINSAM = json.loads(r"""{
- "v": 1,
- "projekt_veroeffentlicht": false,
- "_hinweis": "Gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (P1 «totale Integration», Elektro 31.10.2026). Eine Quelle für Gruppen-IDs, Namen, Symbole, Reihenfolge, die Texte der Bedienleiste und die geteilten Einstellungen. MoveEye bettet sie beim Bauen ein (werkzeuge/bauen.py → quelle/639p_ui_gemeinsam.py, UI_GEMEINSAM); der Simulator liest sie aus res:// (kommt mit in die .exe, export_presets.cfg) über scripts/ui_gemeinsam.gd. Geprüft: Selbsttest von MoveEye («One menu file …») und werkzeuge/ui_gemeinsam_test.gd (Simulator, ohne Bild); beim Start schreibt der Simulator «Menü-Datei: OK …» ins Log. Neue gemeinsame Gruppe oder Umbenennung: zuerst hier, dann beide Seiten.",
- "_felder": {
-  "groups": "Reihenfolge nach «order» (beide Seiten zeigen ihre Gruppen in dieser Reihenfolge). «mw» / «sim»: gibt es auf dieser Seite, «key» = Übersetzungs-Schlüssel der Seite (MoveEye: englischer Text, Simulator: deutscher Text), «names» = Anzeige in de / en / fr / it / rm. «emoji» = Web und Seite «Simulator» von MoveEye, «draw» = gezeichnetes Symbol im Simulator (ui_style.gd / mehr_icons.gd, keine Emoji-Schrift) und SC_ICON auf der Seite «Simulator», «tk» = Zeichen im Pi-Fenster. «sim.emoji» / «sim.draw»: bewusste Abweichung (mit «abweichung»). «alias»: alte IDs, gelten weiter (ältere Simulatoren, gespeicherte Werte). «sim.old»: alte Namen im Simulator (gespeicherter Klappzustand wird übernommen).",
-  "parts": "Teile (Unterkarten) im Simulator mit eigener Regel: «gid/teil» -> neuer Name, alte Namen, Bezug zu einer MoveEye-Gruppe («same_as»: gleicher Name gewollt).",
-  "more": "Einträge der Seite «Mehr», die es in beiden Programmen gibt (real-gehaeuse, 01.11.2026): «mw.href» = Seite in MoveEye (Teil 525 / 639w), «sim.row» = Zeile in simulator3d/scripts/mehr.gd (ITEMS), «names» je Seite in de / en / fr / it / rm, «abweichung»: bewusst anderer Name, «alias»: alte IDs, «reiter»: gemeinsame Reiter in dieser Reihenfolge (real-bauen).",
-  "bar": "Texte der Bedienleiste (Komponente aus Paket P0 «real-layout-leiste»): «en» = Schlüssel in MoveEye, «de» = Schlüssel im Simulator (T.t).",
-  "shared": "Einstellungen, die beide Seiten gleich haben (Abgleich kommt mit P2; Entscheide Elektro 31.10.2026: E1 eine Einfach/Experte-Wahl, E2 eine Sprache, E3 Auf-/Zuklappen nicht teilen, E4 Sensoren -> Zusatzgeräte).",
-  "subs": "Unterabschnitte «Name ▸» innerhalb einer Karte (Besitzer 06.12.2026, Menüs übersichtlicher): id -> «order» (Reihenfolge in der Karte), «names» in de / en / fr / it / rm, «keys» = Einstellungen (Schlüssel, «*» am Ende = alle mit diesem Anfang; der erste Treffer in der Reihenfolge gilt), «x» = nur in «Experte». MoveEye: MENU_SUB (Teil 639zzzzzzzzz) und /api/schema «sub»; Fenster und Simulator sollen dieselben Unterabschnitte zeigen. Simulator (scripts/main_einstellungen.gd _ug_sub, Menü-Umbau 4/4): eine Einstellung des Simulators gehört dazu über «sim» (Kennungen von add_control) oder über «shared» («sim» = Kennung, «mw» = CFG-Schlüssel, der zu «keys» passt); sie erscheint dann als Unterabschnitt «Name ▸» in ihrem Teil.",
-  "einstellungen": "Die sichtbaren Gruppen der Seite Einstellungen (Mehr-Stil, MoveEye Web Teil 639zzzg MS_PAGES «settings», Besitzer 06.12.2026) in dieser Reihenfolge: «names» in 5 Sprachen, «cards» = Zeilen (sec:<Abschnitt>, grp:<Gruppe>, z:<Karte von /api/zentral>, #id / ~grp / @ = Web-eigen). Faustregel: Einfach höchstens 7 offene Einträge pro Karte, Experte höchstens 12 pro Unterabschnitt, höchstens 6 Karten pro Gruppe (werkzeuge/menue_faustregel_test.py, nur Warnung).",
-  "local": "bleibt pro Gerät / Programm, wird nie geteilt",
-  "kopf": "Der gemeinsame Kopf (Elektro 01.11.2026: «ein Kopf, überall gleich»): feste Knöpfe in dieser Reihenfolge auf jeder Web-Seite (Teil 639t), im Pi-Fenster (App._kopf_tk) und im Simulator (scripts/kopf.gd). «sym» = Zeichen im Web, «tk» = Zeichen im Pi-Fenster (DejaVu-Schrift), «draw» = gezeichnetes Symbol im Simulator, «texts» = Tooltip in de / en / fr / it / rm (en = Schlüssel in MoveEye, de = Schlüssel im Simulator). «schmal_ab»: auf schmalen Bildschirmen wandern dieser Knopf und alle danach ins ☰-Menü (gleiche Reihenfolge). «nur_besitzer»: nur mit Entwickler-Bereich und für den Besitzer. Seiteneigene Knöpfe kommen ins ☰-Menü (Abschnitt «Diese Seite»). «listen»: Gruppen der Ein-/Ausblenden-Listen (Chips mit Symbol, «alle an/aus»).",
-  "features": "Feld «features» in /info des Simulators: was er kann (MoveEye richtet sich danach, ältere Simulatoren senden es nicht). MoveEye schickt seine eigenen im Zustand («state.features»). ui1 = Abgleich «ui», level1 = Zustand Aus / Wachsam / Voll, push1 = Push-Vorschau, diag1 = Diagnose gegenseitig, lock1 = Bedienermodus, ver1 = Versions-Paar.",
-  "sync": "P2 (Teil 639zb / scripts/abgleich.gd): wie «shared» abgeglichen wird - Revision bei MoveEye, letzte Änderung gewinnt (Ankunft bei MoveEye), im selben Takt und nach dem Neuverbinden führt MoveEye; nur der Leiter; ohne Verbindung arbeitet jede Seite selbst.",
-  "level": "★1: der Zustand in beiden Programmen gleich (Wörter wie MoveEye protect_label, Farben wie die Status-LED; MoveEye schickt die Farbe der eigenen LED-Einstellung mit).",
-  "projekt_veroeffentlicht": "Projektschalter (Elektro 01.11.2026): beim Veröffentlichen des Projekts auf true setzen (CLAUDE.md, Release). false = Entwicklung: die Links zu Neuerungen im Fenster «Neu in …» sind standardmässig an; true = standardmässig aus. Eine eigene Wahl im Entwickler-Bereich («Links zu Neuerungen», shared «news_links») überschreibt den Standard. Gilt für MoveEye (eingebettet) und den Simulator (res://).",
-  "neu_punkte": "Fenster «Neu in dieser Version» ab MoveEye 5.27.0 (Besitzer 23.12.2026), je Spur: «moveeye» (Teil 137) und «sim» (Simulator ab 3.130.0). Version X.Y.0 -> «punkte» = grosse Neuerungen (je «id» aus a-z 0-9, in der Version einmalig; «name», «text», «link» in de / en / fr / it / rm; «ziel» = dieselben Felder wie bei «neu_ziele») und «klein» = kurzer Text für Kleines und Korrekturen ohne Link. Ohne grosse Neuerung statt «punkte»: «keine» mit Grund. Gemerkt wird «Version:id». Pflicht ab MoveEye 5.26.0 (werkzeuge/neu_in_test.py). «neu_ziele» bleibt für ältere Simulatoren.",
-  "neu_ziele": "Links im Fenster «Neu in …» (MoveEye Teil 137, Simulator scripts/news.gd): Version -> Ziel. MoveEye: «seite» (Pfad, Standard /settings), «anker» (grp:<gid> / sec:<Abschnitt> = Gruppe bzw. Abschnitt der Einstellungen aufklappen, sonst #anker), «einstellung» (CFG-Schlüssel: Karte aufklappen und hervorheben). Simulator: «sim_einstellung» (Kennung von add_control: Karte aufklappen und hervorheben), «sim_menue» («Gruppe/Teil» aufklappen), «sim_aktion» (Aktion von main_steuerung, z. B. {\"action\": \"werkstatt\", \"do\": \"open\"}). Fehlt der Teil einer Seite, zeigt sie «in MoveEye» bzw. «im Simulator»; fehlt ein Ziel, gibt es keinen Link.",
-  "fertig": "Hinweis «Fertig kaufen» (Elektro 01.11.2026) oben auf «Bauen» – MoveEye /build (Teil 639zj) und Simulator werkstatt.gd: «texts» in de / en / fr / it / rm (en = Schlüssel in MoveEye), «pakete» (id, Name, Kurzbeschrieb, «standard» = vorgewählt), «kind» = Art der Rückmeldung (feedback_send 370 / feedback.gd). Der Knopf öffnet die Rückmeldung mit Art «topic» und Paket; Kontakt gibt der Kunde selbst ein (nur in der Nachricht, nie im Protokoll); Preise nur auf Anfrage.",
-  "hint": "Kleine Hinweise / Chips in beiden Programmen (keine neuen Karten): Push-Vorschau, Versions-Paar, Bedienermodus, Ansicht übernommen."
- },
- "features": [
-  "menu1",
-  "ui1",
-  "level1",
-  "push1",
-  "diag1",
-  "lock1",
-  "ver1"
- ],
- "alias": {
-  "system": "sys",
-  "sensors": "extras"
- },
- "groups": [
-  {
-   "id": "alarm",
-   "order": 10,
-   "emoji": "🛡",
-   "tk": "🛡",
-   "mw": {
-    "key": "Protection",
-    "names": {
-     "de": "Schutz",
-     "en": "Protection",
-     "fr": "Protection",
-     "it": "Protezione",
-     "rm": "Protecziun"
-    }
-   }
-  },
-  {
-   "id": "notify",
-   "order": 11,
-   "emoji": "🚨",
-   "tk": "⚠",
-   "mw": {
-    "key": "What happens at an alarm?",
-    "names": {
-     "de": "Was passiert bei Alarm?",
-     "en": "What happens at an alarm?",
-     "fr": "Que se passe-t-il en cas d’alarme ?",
-     "it": "Cosa succede in caso di allarme?",
-     "rm": "Tge capita tar in alarm?"
-    }
-   }
-  },
-  {
-   "id": "theft",
-   "order": 12,
-   "emoji": "🔒",
-   "tk": "⚷",
-   "mw": {
-    "key": "Theft protection",
-    "names": {
-     "de": "Diebstahlschutz",
-     "en": "Theft protection",
-     "fr": "Protection antivol",
-     "it": "Protezione antifurto",
-     "rm": "Protecziun cunter il ladernezi"
-    }
-   }
-  },
-  {
-   "id": "sched",
-   "order": 13,
-   "emoji": "🗓",
-   "tk": "🗓",
-   "mw": {
-    "key": "Zones, schedule, presence",
-    "names": {
-     "de": "Zonen, Zeitplan, Anwesenheit",
-     "en": "Zones, schedule, presence",
-     "fr": "Zones, horaire, présence",
-     "it": "Zone, orario, presenza",
-     "rm": "Zonas, urari, preschientscha"
-    }
-   }
-  },
-  {
-   "id": "detect",
-   "order": 14,
-   "emoji": "🎯",
-   "tk": "◎",
-   "mw": {
-    "key": "Detection",
-    "names": {
-     "de": "Erkennung",
-     "en": "Detection",
-     "fr": "Détection",
-     "it": "Rilevamento",
-     "rm": "Identificaziun"
-    }
-   }
-  },
-  {
-   "id": "scene",
-   "order": 20,
-   "emoji": "🌍",
-   "draw": "globe",
-   "sim": {
-    "key": "Szene",
-    "names": {
-     "de": "Szene",
-     "en": "Scene",
-     "fr": "Scène",
-     "it": "Scena",
-     "rm": "Scena"
-    }
-   }
-  },
-  {
-   "id": "weather",
-   "order": 21,
-   "emoji": "🌦",
-   "draw": "cloud",
-   "sim": {
-    "key": "Wetter",
-    "names": {
-     "de": "Wetter",
-     "en": "Weather",
-     "fr": "Météo",
-     "it": "Meteo",
-     "rm": "Aura"
-    }
-   }
-  },
-  {
-   "id": "visit",
-   "order": 22,
-   "emoji": "🚶",
-   "draw": "person",
-   "sim": {
-    "key": "Besuch",
-    "names": {
-     "de": "Besuch",
-     "en": "Visit",
-     "fr": "Visite",
-     "it": "Visita",
-     "rm": "Visita"
-    }
-   }
-  },
-  {
-   "id": "camera",
-   "order": 30,
-   "emoji": "📷",
-   "draw": "camera",
-   "tk": "▣",
-   "mw": {
-    "key": "Cameras & head",
-    "names": {
-     "de": "Kameras & Kopf",
-     "en": "Cameras & head",
-     "fr": "Caméras et tête",
-     "it": "Telecamere e testa",
-     "rm": "Cameras e chau"
-    }
-   },
-   "sim": {
-    "key": "Kamerabild",
-    "names": {
-     "de": "Kamerabild",
-     "en": "Camera picture",
-     "fr": "Image de la caméra",
-     "it": "Immagine della telecamera",
-     "rm": "Maletg da la camera"
-    },
-    "emoji": "👁",
-    "draw": "lens",
-    "abweichung": "anderer Inhalt (Bild-Effekte statt Kameras und Kopf) und das Kamera-Symbol hat im Simulator schon die Karte «Kameras» (Verbindung der Kameras)"
-   }
-  },
-  {
-   "id": "mover",
-   "order": 40,
-   "emoji": "🚜",
-   "draw": "track",
-   "tk": "⇕",
-   "mw": {
-    "key": "Mover",
-    "names": {
-     "de": "Mover",
-     "en": "Mover",
-     "fr": "Mover",
-     "it": "Mover",
-     "rm": "Mover"
-    }
-   },
-   "sim": {
-    "key": "Mover",
-    "names": {
-     "de": "Mover",
-     "en": "Mover",
-     "fr": "Mover",
-     "it": "Mover",
-     "rm": "Mover"
-    }
-   }
-  },
-  {
-   "id": "lightsound",
-   "order": 50,
-   "emoji": "💡",
-   "draw": "bulb",
-   "tk": "☀",
-   "mw": {
-    "key": "Light & sound",
-    "names": {
-     "de": "Licht & Ton",
-     "en": "Light & sound",
-     "fr": "Lumière et son",
-     "it": "Luce e suono",
-     "rm": "Glisch e tun"
-    }
-   },
-   "sim": {
-    "key": "Licht & Ton",
-    "names": {
-     "de": "Licht & Ton",
-     "en": "Light & sound",
-     "fr": "Lumière et son",
-     "it": "Luce e suono",
-     "rm": "Glisch e tun"
-    }
-   }
-  },
-  {
-   "id": "extras",
-   "order": 60,
-   "alias": [
-    "sensors"
-   ],
-   "emoji": "🔌",
-   "draw": "puzzle",
-   "tk": "◉",
-   "mw": {
-    "key": "Extra devices",
-    "names": {
-     "de": "Zusatzgeräte",
-     "en": "Extra devices",
-     "fr": "Appareils supplémentaires",
-     "it": "Dispositivi aggiuntivi",
-     "rm": "Apparats supplementars"
-    }
-   },
-   "sim": {
-    "key": "Zusatzgeräte",
-    "old": [
-     "Sensoren"
-    ],
-    "names": {
-     "de": "Zusatzgeräte",
-     "en": "Extra devices",
-     "fr": "Appareils supplémentaires",
-     "it": "Dispositivi aggiuntivi",
-     "rm": "Apparats supplementars"
-    },
-    "abweichung": "im Simulator mit den Teilen «Strom» und «Netz» (Fehler simulieren statt einrichten; Entscheid E4 b) - MoveEye hat dafür eigene Gruppen"
-   }
-  },
-  {
-   "id": "power",
-   "order": 70,
-   "emoji": "🔋",
-   "tk": "⚡",
-   "mw": {
-    "key": "Power supply",
-    "names": {
-     "de": "Stromversorgung",
-     "en": "Power supply",
-     "fr": "Alimentation",
-     "it": "Alimentazione",
-     "rm": "Alimentaziun"
-    }
-   }
-  },
-  {
-   "id": "net",
-   "order": 71,
-   "emoji": "📶",
-   "tk": "📶",
-   "mw": {
-    "key": "Network & access",
-    "names": {
-     "de": "Netz & Zugang",
-     "en": "Network & access",
-     "fr": "Réseau et accès",
-     "it": "Rete e accesso",
-     "rm": "Rait ed access"
-    }
-   }
-  },
-  {
-   "id": "security",
-   "order": 72,
-   "emoji": "🔐",
-   "tk": "🔐",
-   "reserved": [
-    "Sicherheit"
-   ],
-   "mw": {
-    "key": "Security",
-    "names": {
-     "de": "Sicherheit",
-     "en": "Security",
-     "fr": "Sécurité",
-     "it": "Sicurezza",
-     "rm": "Segirezza"
-    }
-   }
-  },
-  {
-   "id": "game",
-   "order": 73,
-   "emoji": "🎮",
-   "draw": "pad",
-   "sim": {
-    "key": "Spiel",
-    "names": {
-     "de": "Spiel",
-     "en": "Game",
-     "fr": "Jeu",
-     "it": "Gioco",
-     "rm": "Gieu"
-    }
-   }
-  },
-  {
-   "id": "wildlife",
-   "order": 74,
-   "emoji": "🎯",
-   "draw": "target",
-   "sim": {
-    "key": "Wildtier",
-    "names": {
-     "de": "Wildtier",
-     "en": "Wild animal",
-     "fr": "Animal sauvage",
-     "it": "Animale selvatico",
-     "rm": "Animal selvadi"
-    }
-   }
-  },
-  {
-   "id": "testrun",
-   "order": 75,
-   "emoji": "✅",
-   "draw": "check",
-   "sim": {
-    "key": "Testen",
-    "names": {
-     "de": "Testen",
-     "en": "Testing",
-     "fr": "Tester",
-     "it": "Testare",
-     "rm": "Testar"
-    }
-   }
-  },
-  {
-   "id": "sys",
-   "order": 80,
-   "alias": [
-    "system"
-   ],
-   "emoji": "⚙",
-   "draw": "gear",
-   "tk": "⚙",
-   "mw": {
-    "key": "System",
-    "names": {
-     "de": "System",
-     "en": "System",
-     "fr": "Système",
-     "it": "Sistema",
-     "rm": "Sistem"
-    }
-   },
-   "sim": {
-    "key": "System",
-    "names": {
-     "de": "System",
-     "en": "System",
-     "fr": "Système",
-     "it": "Sistema",
-     "rm": "Sistem"
-    }
-   }
-  },
-  {
-   "id": "dev",
-   "order": 90,
-   "emoji": "🧪",
-   "draw": "tools",
-   "tk": "⚒",
-   "mw": {
-    "key": "Developer",
-    "names": {
-     "de": "Entwickler",
-     "en": "Developer",
-     "fr": "Développeur",
-     "it": "Sviluppatore",
-     "rm": "Sviluppader"
-    }
-   },
-   "sim": {
-    "key": "Entwickler",
-    "names": {
-     "de": "Entwickler",
-     "en": "Developer",
-     "fr": "Développeur",
-     "it": "Sviluppatore",
-     "rm": "Sviluppader"
-    }
-   }
-  }
- ],
- "parts": {
-  "sys/kids": {
-   "sim": "Kinder-Modus",
-   "old": [
-    "Sicherheit / Benutzer"
-   ],
-   "names": {
-    "de": "Kinder-Modus",
-    "en": "Kids mode",
-    "fr": "Mode enfants",
-    "it": "Modalità bambini",
-    "rm": "Modus d’uffants"
-   },
-   "note": "eindeutiger Name: «Sicherheit» ist in MoveEye die Gruppe Passwort / Benutzer (security)"
-  },
-  "sys/sicherung": {
-   "sim": "Sicherung",
-   "mw_sec": "Backup",
-   "names": {
-    "de": "Sicherung",
-    "en": "Backup",
-    "fr": "Sauvegarde",
-    "it": "Backup",
-    "rm": "Copia da segirezza"
-   },
-   "note": "gleicher Name wie MoveEye «Sicherung» (Abschnitt Backup, Gruppe Schutz): dort erscheint die Simulator-Sicherung als Eintrag «Simulator» (Teil 639za). Abweichung: im Simulator unter System (Entscheid Elektro 01.11.2026)"
-  },
-  "extras/power": {
-   "sim": "Strom",
-   "same_as": "power",
-   "note": "Akku / Solar simulieren - in MoveEye eigene Gruppe «Stromversorgung»"
-  },
-  "extras/net": {
-   "sim": "Netz",
-   "same_as": "net",
-   "note": "Netz-Ausfall simulieren - in MoveEye eigene Gruppe «Netz & Zugang»"
-  }
- },
- "bar": {
-  "mode": [
-   "simple",
-   "expert"
-  ],
-  "icons": [
-   "color",
-   "plain"
-  ],
-  "fold": [
-   "close",
-   "groups",
-   "open"
-  ],
-  "texts": {
-   "simple": {
-    "en": "Simple",
-    "de": "Einfach",
-    "fr": "Simple",
-    "it": "Semplice",
-    "rm": "Simpel"
-   },
-   "expert": {
-    "en": "Expert",
-    "de": "Experte",
-    "fr": "Expert",
-    "it": "Esperto",
-    "rm": "Expert"
-   },
-   "color": {
-    "en": "Symbols coloured",
-    "de": "Symbole farbig",
-    "fr": "Symboles en couleur",
-    "it": "Simboli a colori",
-    "rm": "Simbols colurads"
-   },
-   "plain": {
-    "en": "plain",
-    "de": "schlicht",
-    "fr": "simples",
-    "it": "semplici",
-    "rm": "simpels"
-   },
-   "close": {
-    "en": "Collapse all",
-    "de": "Alle zuklappen",
-    "fr": "Tout fermer",
-    "it": "Chiudi tutto",
-    "rm": "Serrar tut"
-   },
-   "groups": {
-    "en": "Groups only",
-    "de": "Nur Gruppen",
-    "fr": "Ouvrir seulement les groupes",
-    "it": "Aprire solo i gruppi",
-    "rm": "Avrir mo las gruppas"
-   },
-   "open": {
-    "en": "Expand all",
-    "de": "Alle aufklappen",
-    "fr": "Tout ouvrir",
-    "it": "Apri tutto",
-    "rm": "Avrir tut"
-   }
-  }
- },
- "kopf": {
-  "schmal_ab": "lang",
-  "schmal_px": 760,
-  "knoepfe": [
-   {
-    "id": "help",
-    "sym": "?",
-    "tk": "?",
-    "draw": "help",
-    "texts": {
-     "en": "Help",
-     "de": "Hilfe",
-     "fr": "Aide",
-     "it": "Aiuto",
-     "rm": "Agid"
-    }
-   },
-   {
-    "id": "sound",
-    "sym": "🔔",
-    "tk": "♪",
-    "draw": "bell",
-    "texts": {
-     "en": "Sound",
-     "de": "Ton",
-     "fr": "Son",
-     "it": "Suono",
-     "rm": "Tun"
-    }
-   },
-   {
-    "id": "reload",
-    "sym": "↻",
-    "tk": "↻",
-    "draw": "reload",
-    "texts": {
-     "en": "Back to Live and reload",
-     "de": "Zurück zu Live und neu laden",
-     "fr": "Retour au direct et recharger",
-     "it": "Torna al live e ricarica",
-     "rm": "Enavos tar Live e chargiar da nov"
-    }
-   },
-   {
-    "id": "lang",
-    "sym": "DE",
-    "tk": "DE",
-    "draw": "text",
-    "texts": {
-     "en": "Language",
-     "de": "Sprache",
-     "fr": "Langue",
-     "it": "Lingua",
-     "rm": "Lingua"
-    }
-   },
-   {
-    "id": "menu",
-    "sym": "☰",
-    "tk": "☰",
-    "draw": "menu",
-    "texts": {
-     "en": "Menu",
-     "de": "Menü",
-     "fr": "Menu",
-     "it": "Menu",
-     "rm": "Menu"
-    }
-   },
-   {
-    "id": "fs",
-    "sym": "⛶",
-    "tk": "⇱",
-    "draw": "fullscreen",
-    "texts": {
-     "en": "Full screen",
-     "de": "Vollbild",
-     "fr": "Plein écran",
-     "it": "Schermo intero",
-     "rm": "Maletg entir"
-    }
-   },
-   {
-    "id": "fold",
-    "sym": "▲",
-    "tk": "▲",
-    "draw": "fold",
-    "texts": {
-     "en": "Fold the header",
-     "de": "Kopf einklappen",
-     "fr": "Replier l’en-tête",
-     "it": "Comprimi l’intestazione",
-     "rm": "Zuppentar il chau"
-    }
-   },
-   {
-    "id": "dev",
-    "sym": "🛠",
-    "tk": "⚒",
-    "draw": "tools",
-    "nur_besitzer": true,
-    "texts": {
-     "en": "Developer",
-     "de": "Entwickler",
-     "fr": "Développeur",
-     "it": "Sviluppatore",
-     "rm": "Sviluppader"
-    }
-   }
-  ],
-  "menue": {
-   "head": {
-    "en": "Header buttons",
-    "de": "Kopf-Knöpfe",
-    "fr": "Boutons de l’en-tête",
-    "it": "Pulsanti dell’intestazione",
-    "rm": "Buttuns dal chau"
-   },
-   "page": {
-    "en": "This page",
-    "de": "Diese Seite",
-    "fr": "Cette page",
-    "it": "Questa pagina",
-    "rm": "Questa pagina"
-   },
-   "general": {
-    "en": "General",
-    "de": "Allgemein",
-    "fr": "Général",
-    "it": "Generale",
-    "rm": "General"
-   }
-  },
-  "listen": [
-   {
-    "id": "protect",
-    "sym": "🛡",
-    "texts": {
-     "en": "Protection & detection",
-     "de": "Schutz & Erkennung",
-     "fr": "Protection et détection",
-     "it": "Protezione e rilevamento",
-     "rm": "Protecziun ed identificaziun"
-    }
-   },
-   {
-    "id": "camera",
-    "sym": "📷",
-    "texts": {
-     "en": "Camera & recording",
-     "de": "Kamera & Aufnahme",
-     "fr": "Caméra et enregistrement",
-     "it": "Telecamera e registrazione",
-     "rm": "Camera e registraziun"
-    }
-   },
-   {
-    "id": "power",
-    "sym": "🔋",
-    "texts": {
-     "en": "Power & battery",
-     "de": "Strom & Akku",
-     "fr": "Courant et batterie",
-     "it": "Corrente e batteria",
-     "rm": "Current ed accu"
-    }
-   },
-   {
-    "id": "env",
-    "sym": "🌦",
-    "texts": {
-     "en": "Surroundings",
-     "de": "Umgebung",
-     "fr": "Environnement",
-     "it": "Ambiente",
-     "rm": "Conturn"
-    }
-   },
-   {
-    "id": "net",
-    "sym": "📶",
-    "texts": {
-     "en": "Network & access",
-     "de": "Netz & Zugang",
-     "fr": "Réseau et accès",
-     "it": "Rete e accesso",
-     "rm": "Rait ed access"
-    }
-   },
-   {
-    "id": "other",
-    "sym": "⋯",
-    "texts": {
-     "en": "Other",
-     "de": "Sonstiges",
-     "fr": "Autres",
-     "it": "Altro",
-     "rm": "Auter"
-    }
-   }
-  ],
-  "alle": {
-   "on": {
-    "en": "all on",
-    "de": "alle an",
-    "fr": "tout activer",
-    "it": "tutti attivi",
-    "rm": "tut en"
-   },
-   "off": {
-    "en": "all off",
-    "de": "alle aus",
-    "fr": "tout désactiver",
-    "it": "tutti spenti",
-    "rm": "tut ora"
-   }
-  }
- },
- "more": [
-  {
-   "id": "build",
-   "alias": [
-    "case"
-   ],
-   "order": 5,
-   "emoji": "🛠",
-   "draw": "wrench",
-   "mw": {
-    "key": "Build yourself",
-    "href": "/build",
-    "names": {
-     "de": "Bauen",
-     "en": "Build yourself",
-     "fr": "Construire",
-     "it": "Costruire",
-     "rm": "Construir"
-    }
-   },
-   "sim": {
-    "key": "Bauen",
-    "row": "werkstatt",
-    "names": {
-     "de": "Bauen",
-     "en": "Build yourself",
-     "fr": "Construire",
-     "it": "Costruire",
-     "rm": "Construir"
-    }
-   },
-   "reiter": [
-    "uebersicht",
-    "teile",
-    "einkauf",
-    "drucken",
-    "montage",
-    "verkabeln",
-    "software",
-    "inbetrieb",
-    "fehler",
-    "wartung"
-   ],
-   "hinweis": "real-bauen (Elektro 01.11.2026): ein Eintrag «Bauen» in beiden, gleiche Reiter in gleicher Reihenfolge (MoveEye /build, Simulator werkstatt.gd); ersetzt «Gehäuse & Bau» (/case leitet weiter) und «Werkstatt» (alias case, Zeile werkstatt bleibt intern)."
-  },
-  {
-   "id": "help",
-   "order": 10,
-   "emoji": "📖",
-   "draw": "help",
-   "mw": {
-    "key": "Manual",
-    "href": "/help",
-    "names": {
-     "de": "Anleitung",
-     "en": "Manual",
-     "fr": "Mode d'emploi",
-     "it": "Istruzioni",
-     "rm": "Instrucziuns"
-    }
-   },
-   "sim": {
-    "key": "Anleitung",
-    "row": "help",
-    "names": {
-     "de": "Anleitung",
-     "en": "Manual",
-     "fr": "Mode d'emploi",
-     "it": "Istruzioni",
-     "rm": "Instrucziuns"
-    }
-   }
-  },
-  {
-   "id": "feedback",
-   "order": 30,
-   "emoji": "💬",
-   "draw": "chat",
-   "mw": {
-    "key": "Feedback to the developer",
-    "href": "#m-fb",
-    "names": {
-     "de": "Rückmeldung an den Entwickler",
-     "en": "Feedback to the developer",
-     "fr": "Retour au développeur",
-     "it": "Feedback allo sviluppatore",
-     "rm": "Resposta al sviluppader"
-    }
-   },
-   "sim": {
-    "key": "Rückmeldung an den Entwickler",
-    "row": "feedback",
-    "names": {
-     "de": "Rückmeldung an den Entwickler",
-     "en": "Feedback to the developer",
-     "fr": "Retour au développeur",
-     "it": "Feedback allo sviluppatore",
-     "rm": "Resposta al sviluppader"
-    }
-   }
-  },
-  {
-   "id": "about",
-   "order": 40,
-   "emoji": "ℹ",
-   "draw": "info",
-   "mw": {
-    "key": "About MoveEye",
-    "href": "#m-about",
-    "names": {
-     "de": "Über MoveEye",
-     "en": "About MoveEye",
-     "fr": "À propos de MoveEye",
-     "it": "Informazioni su MoveEye",
-     "rm": "Davart MoveEye"
-    }
-   },
-   "sim": {
-    "key": "Über den Simulator",
-    "row": "about",
-    "names": {
-     "de": "Über den Simulator",
-     "en": "About the simulator",
-     "fr": "À propos du simulateur",
-     "it": "Informazioni sul simulatore",
-     "rm": "Davart il simulatur"
-    }
-   },
-   "abweichung": "nennt das eigene Programm (Muster «Über …» gleich); beide zeigen dort das Versions-Paar"
-  },
-  {
-   "id": "werk",
-   "order": 50,
-   "emoji": "⚠",
-   "draw": "trash",
-   "mw": {
-    "key": "⚠ Reset to factory settings …",
-    "href": "#g2-sys",
-    "names": {
-     "de": "⚠ Auf Werkseinstellungen zurücksetzen …",
-     "en": "⚠ Reset to factory settings …",
-     "fr": "⚠ Rétablir les réglages d’usine …",
-     "it": "⚠ Ripristinare le impostazioni di fabbrica …",
-     "rm": "⚠ Restaurar ils parameters da fabrica …"
-    }
-   },
-   "sim": {
-    "key": "⚠ Auf Werkseinstellungen zurücksetzen …",
-    "row": "werk",
-    "names": {
-     "de": "⚠ Auf Werkseinstellungen zurücksetzen …",
-     "en": "⚠ Reset to factory settings …",
-     "fr": "⚠ Rétablir les réglages d’usine …",
-     "it": "⚠ Ripristinare le impostazioni di fabbrica …",
-     "rm": "⚠ Restaurar ils parameters da fabrica …"
-    }
-   }
-  }
- ],
- "fertig": {
-  "kind": "order",
-  "emoji": "🛒",
-  "draw": "cart",
-  "standard": "komplett",
-  "texts": {
-   "hint": {
-    "de": "Keine Lust zu basteln? MoveEye gibt es auch fixfertig – Basis, Komplett oder Autark. Anfrage über Feedback.",
-    "en": "No time for tinkering? MoveEye also comes ready-made – Basic, Complete or Self-sufficient. Request via feedback.",
-    "fr": "Pas envie de bricoler ? MoveEye existe aussi tout prêt – Base, Complet ou Autonome. Demande via le retour au développeur.",
-    "it": "Niente voglia di costruire? MoveEye esiste anche già pronto – Base, Completo o Autonomo. Richiesta tramite il feedback.",
-    "rm": "Nagina luschezza da far sez? MoveEye datti er fin e pront – Basa, Cumplet u Autarc. Dumonda via la resposta al sviluppader."
-   },
-   "button": {
-    "de": "Fertig bestellen (Anfrage)",
-    "en": "Order ready-made (request)",
-    "fr": "Commander tout prêt (demande)",
-    "it": "Ordinare pronto (richiesta)",
-    "rm": "Empustar pront (dumonda)"
-   },
-   "topic": {
-    "de": "Bestellung fertiges Gerät",
-    "en": "Order a ready-made device",
-    "fr": "Commande d’un appareil prêt",
-    "it": "Ordine di un dispositivo pronto",
-    "rm": "Empustaziun d’in apparat pront"
-   },
-   "price": {
-    "de": "Preise auf Anfrage",
-    "en": "Prices on request",
-    "fr": "Prix sur demande",
-    "it": "Prezzi su richiesta",
-    "rm": "Pretschs sin dumonda"
-   },
-   "package": {
-    "de": "Paket",
-    "en": "Package",
-    "fr": "Paquet",
-    "it": "Pacchetto",
-    "rm": "Pachet"
-   },
-   "contact": {
-    "de": "Kontakt (E-Mail/Telefon)",
-    "en": "Contact (e-mail/phone)",
-    "fr": "Contact (e-mail/téléphone)",
-    "it": "Contatto (e-mail/telefono)",
-    "rm": "Contact (e-mail/telefon)"
-   },
-   "contact_note": {
-    "de": "Für die Antwort mit dem Angebot. Die Angabe geht nur mit dieser Anfrage weg und steht in keinem Protokoll.",
-    "en": "For the answer with the offer. It is only sent with this request and is not written to any log.",
-    "fr": "Pour la réponse avec l’offre. Elle part seulement avec cette demande et n’apparaît dans aucun journal.",
-    "it": "Per la risposta con l’offerta. Viene inviato solo con questa richiesta e non compare in nessun registro.",
-    "rm": "Per la resposta cun l’offerta. L’indicaziun vegn tramessa mo cun questa dumonda e n’è en nagin protocol."
-   },
-   "contact_needed": {
-    "de": "Bitte eine Kontaktangabe (E-Mail oder Telefon) eintragen – sonst ist keine Antwort möglich.",
-    "en": "Please enter a contact (e-mail or phone) – otherwise no answer is possible.",
-    "fr": "Merci d’indiquer un contact (e-mail ou téléphone) – sinon aucune réponse n’est possible.",
-    "it": "Inserisci un contatto (e-mail o telefono) – altrimenti non è possibile rispondere.",
-    "rm": "Endatescha per plaschair in contact (e-mail u telefon) – uschiglio n’è nagina resposta pussaivla."
-   },
-   "text": {
-    "de": "Ich möchte MoveEye fixfertig bestellen: Paket «{paket}».\nAnzahl: 1\nWünsche / Fragen: ",
-    "en": "I would like to order MoveEye ready-made: package «{paket}».\nQuantity: 1\nWishes / questions: ",
-    "fr": "Je souhaite commander MoveEye tout prêt : paquet «{paket}».\nQuantité : 1\nSouhaits / questions : ",
-    "it": "Vorrei ordinare MoveEye già pronto: pacchetto «{paket}».\nQuantità: 1\nDesideri / domande: ",
-    "rm": "Jau vuless empustar MoveEye fin e pront: pachet «{paket}».\nDumber: 1\nGiavischs / dumondas: "
-   }
-  },
-  "pakete": [
-   {
-    "id": "basis",
-    "names": {
-     "de": "Basis",
-     "en": "Basic",
-     "fr": "Base",
-     "it": "Base",
-     "rm": "Basa"
-    },
-    "desc": {
-     "de": "Kopf + Wärmebild",
-     "en": "Head + thermal camera",
-     "fr": "Tête + caméra thermique",
-     "it": "Testa + termocamera",
-     "rm": "Chau + camera termica"
-    }
-   },
-   {
-    "id": "komplett",
-    "names": {
-     "de": "Komplett",
-     "en": "Complete",
-     "fr": "Complet",
-     "it": "Completo",
-     "rm": "Cumplet"
-    },
-    "desc": {
-     "de": "mit Weitwinkel, Ton, Sensoren",
-     "en": "with wide angle, sound, sensors",
-     "fr": "avec grand angle, son, capteurs",
-     "it": "con grandangolo, audio, sensori",
-     "rm": "cun grond angul, tun, sensurs"
-    }
-   },
-   {
-    "id": "autark",
-    "names": {
-     "de": "Autark",
-     "en": "Self-sufficient",
-     "fr": "Autonome",
-     "it": "Autonomo",
-     "rm": "Autarc"
-    },
-    "desc": {
-     "de": "mit Akku und Ladequelle",
-     "en": "with battery and charging source",
-     "fr": "avec batterie et source de recharge",
-     "it": "con batteria e fonte di ricarica",
-     "rm": "cun accu e funtauna da chargiar"
-    }
-   }
-  ]
- },
- "more_order": [
-  "build",
-  "help",
-  "feedback",
-  "about",
-  "werk"
- ],
- "more_mw_elsewhere": {
-  "werk": "settings:sys"
- },
- "more_mw_elsewhere_note": "3.88 (Klar Etappe 1, Besitzer 13.11.2026): in MoveEye stehen «Einrichtung» und «Auf Werkseinstellungen zurücksetzen» unter Einstellungen → System (nicht mehr unter «Mehr»); der Simulator behält «werk» in «Mehr» - Abweichung gemeldet.",
- "shared": {
-  "simple": {
-   "mw": "CFG ui_simple",
-   "sim": "ui_simple",
-   "values": [
-    true,
-    false
-   ],
-   "note": "E1: eine Einfach/Experte-Wahl für alles (MoveEye-Standard, Seiten und Simulator)"
-  },
-  "icons": {
-   "mw": "mw-icons (web_ui)",
-   "sim": "ui_icons",
-   "values": [
-    "color",
-    "plain"
-   ]
-  },
-  "lang": {
-   "mw": "CFG lang",
-   "sim": "i18n.gd Wahl",
-   "values": [
-    "auto",
-    "de",
-    "fr",
-    "it",
-    "rm",
-    "en"
-   ],
-   "note": "E2: eine Sprache (mw-lang folgt CFG lang)"
-  },
-  "motion": {
-   "mw": "CFG reduce_motion",
-   "sim": "reduce_motion",
-   "values": [
-    "auto",
-    "on",
-    "off"
-   ],
-   "sim_values": {
-    "auto": "auto",
-    "on": "an",
-    "off": "aus"
-   },
-   "note": "«Bewegung reduzieren»"
-  },
-  "voice": {
-   "mw": "CFG voice_mode",
-   "sim": "Stimme.modus()",
-   "values": [
-    "on",
-    "off",
-    "subtitles"
-   ],
-   "sim_values": {
-    "on": "an",
-    "off": "aus",
-    "subtitles": "untertitel"
-   },
-   "note": "«Stimme»"
-  },
-  "tours": {
-   "mw": "CFG tours_auto",
-   "sim": "tour_auto",
-   "values": [
-    true,
-    false
-   ],
-   "note": "Rundgang beim ersten Besuch von selbst"
-  },
-  "blinki": {
-   "mw": "CFG blinki_on",
-   "sim": "blinki_on",
-   "values": [
-    true,
-    false
-   ],
-   "note": "Blinki zeigen"
-  },
-  "news": {
-   "mw": "CFG news_popup",
-   "sim": "news_popup",
-   "values": [
-    true,
-    false
-   ],
-   "note": "«Neu in …» nach einem Update zeigen"
-  },
-  "news_links": {
-   "mw": "CFG news_links",
-   "sim": "news_links",
-   "values": [
-    "auto",
-    "on",
-    "off"
-   ],
-   "note": "«Links zu Neuerungen» (Entwickler-Bereich): auto = Standard aus «projekt_veroeffentlicht» (false: an, true: aus)"
-  },
-  "dev_area": {
-   "mw": "CFG dev_area",
-   "sim": "dev_area",
-   "values": [
-    true,
-    false
-   ],
-   "dir": "mw->sim",
-   "note": "nur der Besitzer schaltet in MoveEye; das Entwickler-Fenster im Simulator nur damit (und nicht im Kinder- oder Bedienermodus)"
-  }
- },
- "sync": {
-  "field": "ui",
-  "feature": "ui1",
-  "keys": [
-   "simple",
-   "icons",
-   "lang",
-   "motion",
-   "voice",
-   "tours",
-   "blinki",
-   "news",
-   "news_links"
-  ],
-  "rule": "last_wins",
-  "tie": "mw",
-  "reconnect": "mw",
-  "lead_only": true,
-  "gap_s": 3
- },
- "level": {
-  "off": {
-   "col": "#2fd35a",
-   "names": {
-    "de": "Aus",
-    "en": "Off",
-    "fr": "Désactivé",
-    "it": "Spento",
-    "rm": "Deactivà"
-   }
-  },
-  "watch": {
-   "col": "#ff8a1f",
-   "names": {
-    "de": "Wachsam",
-    "en": "Watchful",
-    "fr": "Vigilant",
-    "it": "Vigile",
-    "rm": "Vigilant"
-   }
-  },
-  "full": {
-   "col": "#ff2a2a",
-   "names": {
-    "de": "Voll",
-    "en": "Full protection",
-    "fr": "Protection complète",
-    "it": "Protezione completa",
-    "rm": "Protecziun cumpletta"
-   }
-  },
-  "walktest": {
-   "col": "#3b7bff",
-   "names": {
-    "de": "Gehtest",
-    "en": "Walk test",
-    "fr": "Test de passage",
-    "it": "Test di passaggio",
-    "rm": "Test da passar"
-   }
-  },
-  "arming": {
-   "names": {
-    "de": "in",
-    "en": "in",
-    "fr": "dans",
-    "it": "tra",
-    "rm": "en"
-   }
-  }
- },
- "hint": {
-  "push": {
-   "de": "Push (Test-Postfach)",
-   "en": "Push (test inbox)",
-   "fr": "Push (boîte de test)",
-   "it": "Push (casella di prova)",
-   "rm": "Push (chascha da test)"
-  },
-  "push_real": {
-   "de": "Push",
-   "en": "Push",
-   "fr": "Push",
-   "it": "Push",
-   "rm": "Push"
-  },
-  "same": {
-   "de": "gleiche Nummer",
-   "en": "same number",
-   "fr": "même numéro",
-   "it": "stesso numero",
-   "rm": "medem numer"
-  },
-  "sim_older": {
-   "de": "Simulator älter",
-   "en": "Simulator older",
-   "fr": "Simulateur plus ancien",
-   "it": "Simulatore più vecchio",
-   "rm": "Simulatur pli vegl"
-  },
-  "mw_older": {
-   "de": "MoveEye älter",
-   "en": "MoveEye older",
-   "fr": "MoveEye plus ancien",
-   "it": "MoveEye più vecchio",
-   "rm": "MoveEye pli vegl"
-  },
-  "update_sim": {
-   "de": "Simulator aktualisieren",
-   "en": "Update the simulator",
-   "fr": "Mettre à jour le simulateur",
-   "it": "Aggiorna il simulatore",
-   "rm": "Actualisar il simulatur"
-  },
-  "update_mw": {
-   "de": "MoveEye aktualisieren",
-   "en": "Update MoveEye",
-   "fr": "Mettre à jour MoveEye",
-   "it": "Aggiorna MoveEye",
-   "rm": "Actualisar MoveEye"
-  },
-  "locked": {
-   "de": "MoveEye ist gesperrt (Bedienermodus): nur die Hauptschalter",
-   "en": "MoveEye is locked (operator mode): only the main switches",
-   "fr": "MoveEye est verrouillé (mode opérateur) : seulement les interrupteurs principaux",
-   "it": "MoveEye è bloccato (modalità operatore): solo gli interruttori principali",
-   "rm": "MoveEye è bloccà (modus d’operatur): mo ils interruptures principals"
-  },
-  "unlock": {
-   "de": "Entsperren (PIN von MoveEye)",
-   "en": "Unlock (PIN of MoveEye)",
-   "fr": "Déverrouiller (PIN de MoveEye)",
-   "it": "Sblocca (PIN di MoveEye)",
-   "rm": "Debloccar (PIN da MoveEye)"
-  },
-  "wrong_pin": {
-   "de": "falsche PIN",
-   "en": "wrong PIN",
-   "fr": "PIN erroné",
-   "it": "PIN errato",
-   "rm": "PIN sbaglià"
-  },
-  "taken": {
-   "de": "Ansicht von MoveEye übernommen",
-   "en": "View taken over from MoveEye",
-   "fr": "Vue reprise de MoveEye",
-   "it": "Vista ripresa da MoveEye",
-   "rm": "Vista surpigliada da MoveEye"
-  },
-  "neu_titel": {
-   "de": "Neu in dieser Version",
-   "en": "New in this version",
-   "fr": "Nouveau dans cette version",
-   "it": "Novità di questa versione",
-   "rm": "Nov en questa versiun"
-  },
-  "neu_gesehen": {
-   "de": "{a} von {b} gesehen",
-   "en": "{a} of {b} seen",
-   "fr": "{a} sur {b} vus",
-   "it": "{a} di {b} visti",
-   "rm": "{a} da {b} vis"
-  },
-  "neu_klein": {
-   "de": "Kleines und Korrekturen",
-   "en": "Small things and fixes",
-   "fr": "Petites choses et corrections",
-   "it": "Piccole cose e correzioni",
-   "rm": "Pitschnas chaussas e correcturas"
-  },
-  "neu_ok": {
-   "de": "OK, alles gesehen",
-   "en": "OK, all seen",
-   "fr": "OK, tout vu",
-   "it": "OK, visto tutto",
-   "rm": "OK, vis tut"
-  },
-  "neu_spaeter": {
-   "de": "Später",
-   "en": "Later",
-   "fr": "Plus tard",
-   "it": "Più tardi",
-   "rm": "Pli tard"
-  },
-  "neu_link": {
-   "de": "Zur Funktion ›",
-   "en": "Go there ›",
-   "fr": "Y aller ›",
-   "it": "Vai lì ›",
-   "rm": "Ir là ›"
-  },
-  "neu_in_mw": {
-   "de": "in MoveEye",
-   "en": "in MoveEye",
-   "fr": "dans MoveEye",
-   "it": "in MoveEye",
-   "rm": "en MoveEye"
-  },
-  "neu_in_sim": {
-   "de": "im Simulator",
-   "en": "in the simulator",
-   "fr": "dans le simulateur",
-   "it": "nel simulatore",
-   "rm": "en il simulatur"
-  },
-  "neu_links": {
-   "de": "Links zu Neuerungen",
-   "en": "Links to what is new",
-   "fr": "Liens vers les nouveautés",
-   "it": "Link alle novità",
-   "rm": "Links a las novitads"
-  }
- },
- "neu_punkte": {
-  "moveeye": {
-   "5.28.0": {
-    "punkte": [
-     {
-      "id": "streifen",
-      "ziel": {
-       "seite": "/?vo=1"
-      },
-      "name": {
-       "de": "Tasten neben dem Live-Bild",
-       "en": "Buttons beside the live picture",
-       "fr": "Touches à côté de l’image en direct",
-       "it": "Tasti accanto all’immagine dal vivo",
-       "rm": "Tastas sper il maletg live"
-      },
-      "text": {
-       "de": "Im Vollbild stehen Uhrzeit, Akku und Radio neben dem Bild. ＋ fügt mehr hinzu, lange drücken ordnet.",
-       "en": "In full screen the time, battery and radio stand beside the picture. ＋ adds more, hold to arrange.",
-       "fr": "En plein écran, l’heure, la batterie et la radio sont à côté de l’image. ＋ en ajoute, un appui long les range.",
-       "it": "A schermo intero ora, batteria e radio stanno accanto all’immagine. ＋ ne aggiunge altri, tenere premuto li ordina.",
-       "rm": "En l’entir visur stattan ura, accu e radio sper il maletg. ＋ agiunta dapli, smatgar ditg ordinescha."
-      },
-      "link": {
-       "de": "Zum Vollbild ›",
-       "en": "To full screen ›",
-       "fr": "Vers le plein écran ›",
-       "it": "A schermo intero ›",
-       "rm": "Tar l’entir visur ›"
-      }
-     }
-    ]
-   },
-   "5.27.0": {
-    "punkte": [
-     {
-      "id": "tour",
-      "ziel": {
-       "seite": "/karte?touren=1"
-      },
-      "name": {
-       "de": "Tour abspielen",
-       "en": "Play the tour",
-       "fr": "Lire la randonnée",
-       "it": "Riproduci l’escursione",
-       "rm": "Far ir la tura"
-      },
-      "text": {
-       "de": "Touren auf der 3D-Karte abspielen: Tour antippen, dann ▶ Tour abspielen.",
-       "en": "Play tours on the 3D map: tap a tour, then ▶ Play the tour.",
-       "fr": "Lire les randonnées sur la carte 3D : touche une randonnée, puis ▶ Lire la randonnée.",
-       "it": "Riproduci le escursioni sulla mappa 3D: tocca un’escursione, poi ▶ Riproduci l’escursione.",
-       "rm": "Far ir turas sin la charta 3D: tutga ina tura, lura ▶ Far ir la tura."
-      },
-      "link": {
-       "de": "Zur Karte ›",
-       "en": "To the map ›",
-       "fr": "Vers la carte ›",
-       "it": "Alla mappa ›",
-       "rm": "Tar la charta ›"
-      }
-     }
-    ],
-    "klein": {
-     "de": "Dieses Fenster führt jetzt mit einem Tipp direkt zur Neuerung und merkt sich, was du gesehen hast.",
-     "en": "This window now takes you straight to what is new with one tap and remembers what you have seen.",
-     "fr": "Cette fenêtre mène maintenant d’un geste à la nouveauté et retient ce que tu as vu.",
-     "it": "Questa finestra ora porta con un tocco alla novità e ricorda ciò che hai visto.",
-     "rm": "Questa fanestra maina ussa cun in tutg directamain a la novitad e sa regorda da quai che ti has vis."
-    }
-   },
-   "5.26.0": {
-    "punkte": [
-     {
-      "id": "hoehe",
-      "ziel": {
-       "seite": "/karte"
-      },
-      "name": {
-       "de": "Karte «Höhe»",
-       "en": "Map «Height»",
-       "fr": "Carte «Altitude»",
-       "it": "Mappa «Quota»",
-       "rm": "Charta «Autezza»"
-      },
-      "text": {
-       "de": "Farben zeigen, wie hoch das Gelände liegt. Antippen zeigt die genaue Höhe.",
-       "en": "Colours show how high the ground is. A tap shows the exact height.",
-       "fr": "Les couleurs montrent l’altitude du terrain. Un toucher donne l’altitude exacte.",
-       "it": "I colori mostrano l’altezza del terreno. Un tocco mostra la quota esatta.",
-       "rm": "Colurs mussan l’autezza dal terren. In tutg mussa l’autezza exacta."
-      },
-      "link": {
-       "de": "Zur Karte ›",
-       "en": "To the map ›",
-       "fr": "Vers la carte ›",
-       "it": "Alla mappa ›",
-       "rm": "Tar la charta ›"
-      }
-     },
-     {
-      "id": "ebenen",
-      "ziel": {
-       "seite": "/karte"
-      },
-      "name": {
-       "de": "Ein Knopf für alle Karten",
-       "en": "One button for all maps",
-       "fr": "Un bouton pour toutes les cartes",
-       "it": "Un pulsante per tutte le mappe",
-       "rm": "In buttun per tut las chartas"
-      },
-      "text": {
-       "de": "Oben links auf der Karte: Standard, Topo, Höhe, swisstopo, 2D oder 3D.",
-       "en": "Top left on the map: Standard, Topo, Height, swisstopo, 2D or 3D.",
-       "fr": "En haut à gauche sur la carte : Standard, Topo, Altitude, swisstopo, 2D ou 3D.",
-       "it": "In alto a sinistra sulla mappa: Standard, Topo, Quota, swisstopo, 2D o 3D.",
-       "rm": "Sura a sanestra sin la charta: Standard, Topo, Autezza, swisstopo, 2D u 3D."
-      },
-      "link": {
-       "de": "Zur Karte ›",
-       "en": "To the map ›",
-       "fr": "Vers la carte ›",
-       "it": "Alla mappa ›",
-       "rm": "Tar la charta ›"
-      }
-     }
-    ],
-    "klein": {
-     "de": "«Setzen» (Zelt, Velo, Feuerstelle …) liegt unter der Karte. Das Protokoll zeigt zuerst die neusten Zeilen. QR-Karten werden schneller gelesen. Eine geschlossene Gruppe in den Einstellungen geht nicht mehr von selbst auf.",
-     "en": "«Set» (tent, bike, fireplace …) is below the map. The log shows the newest lines first. QR cards are read faster. A closed group in the settings no longer opens by itself.",
-     "fr": "«Placer» (tente, vélo, foyer …) se trouve sous la carte. Le journal montre d’abord les lignes les plus récentes. Les cartes QR sont lues plus vite. Un groupe fermé dans les réglages ne s’ouvre plus tout seul.",
-     "it": "«Posa» (tenda, bici, focolare …) è sotto la mappa. Il registro mostra prima le righe più recenti. Le carte QR vengono lette più in fretta. Un gruppo chiuso nelle impostazioni non si apre più da solo.",
-     "rm": "«Metter» (tenda, velo, fueraj …) è sut la charta. Il protocol mussa l’emprim las lingias las pli novas. Cartas QR vegnan legidas pli svelt. Ina gruppa serrada en ils parameters na s’avra betg pli da sasez."
-    }
-   },
-   "5.25.0": {
-    "punkte": [
-     {
-      "id": "seiten",
-      "ziel": {
-       "seite": "/more"
-      },
-      "name": {
-       "de": "Unterseiten neu gestaltet",
-       "en": "Redesigned pages",
-       "fr": "Pages redessinées",
-       "it": "Pagine ridisegnate",
-       "rm": "Paginas cun nov design"
-      },
-      "text": {
-       "de": "Grosse Kacheln und klare Zeilen. Seltenes klappt erst beim Antippen auf.",
-       "en": "Large tiles and clear rows. Rarely used things open only with a tap.",
-       "fr": "De grandes tuiles et des lignes claires. Le reste ne s’ouvre qu’en touchant.",
-       "it": "Riquadri grandi e righe chiare. Ciò che serve di rado si apre solo con un tocco.",
-       "rm": "Grondas plattas e lingias cleras. Quai ch’ins dovra darar s’avra pir cun in tutg."
-      },
-      "link": {
-       "de": "Zu «Mehr» ›",
-       "en": "To «More» ›",
-       "fr": "Vers «Plus» ›",
-       "it": "A «Altro» ›",
-       "rm": "Tar «Dapli» ›"
-      }
-     },
-     {
-      "id": "spielecke",
-      "ziel": {
-       "seite": "/party"
-      },
-      "name": {
-       "de": "Spielecke mit Suche",
-       "en": "Game corner with search",
-       "fr": "Coin jeux avec recherche",
-       "it": "Angolo giochi con ricerca",
-       "rm": "Chantun da gieus cun tschertga"
-      },
-      "text": {
-       "de": "Spiele suchen oder nach Gruppe wählen.",
-       "en": "Search games or choose by group.",
-       "fr": "Chercher un jeu ou choisir par groupe.",
-       "it": "Cercare i giochi o sceglierli per gruppo.",
-       "rm": "Tschertgar gieus u tscherner tenor gruppa."
-      },
-      "link": {
-       "de": "Zur Spielecke ›",
-       "en": "To the game corner ›",
-       "fr": "Vers le coin jeux ›",
-       "it": "All’angolo giochi ›",
-       "rm": "Tar il chantun da gieus ›"
-      }
-     }
-    ],
-    "klein": {
-     "de": "Ein Tipp auf einen QR-Code zeigt ihn gross. Der Not-Aus der Servos steht immer zuoberst. Homepage: Knopf «Kapitel 7».",
-     "en": "A tap on a QR code shows it large. The emergency stop of the servos is always at the top. Homepage: button «Chapter 7».",
-     "fr": "Un toucher sur un code QR l’agrandit. L’arrêt d’urgence des servos est toujours tout en haut. Page d’accueil : bouton «Chapitre 7».",
-     "it": "Un tocco su un codice QR lo ingrandisce. L’arresto d’emergenza dei servo è sempre in cima. Homepage: pulsante «Capitolo 7».",
-     "rm": "In tutg sin in code QR al mussa grond. Il stop d’urgenza dals servos è adina sisum. Homepage: buttun «Chapitel 7»."
-    }
-   },
-   "5.24.0": {
-    "punkte": [
-     {
-      "id": "blatt",
-      "ziel": {
-       "seite": "/?blatt=1"
-      },
-      "name": {
-       "de": "Blatt-Scanner",
-       "en": "Sheet scanner",
-       "fr": "Scanner de feuilles",
-       "it": "Scanner di fogli",
-       "rm": "Scanner da fegls"
-      },
-      "text": {
-       "de": "Ein Blatt vor die Kamera halten: Foto, ausgeschnitten und gerade gerechnet.",
-       "en": "Hold a sheet in front of the camera: photo, cut out and straightened.",
-       "fr": "Tenir une feuille devant la caméra : photo, découpée et redressée.",
-       "it": "Tenere un foglio davanti alla telecamera: foto, ritagliata e raddrizzata.",
-       "rm": "Tegnair in fegl davant la camera: foto, tagliada or e drizzada."
-      },
-      "link": {
-       "de": "Zum Blatt-Scanner ›",
-       "en": "To the sheet scanner ›",
-       "fr": "Vers le scanner ›",
-       "it": "Allo scanner ›",
-       "rm": "Tar il scanner ›"
-      }
-     },
-     {
-      "id": "versteck",
-      "ziel": {
-       "seite": "/tausch/versteck"
-      },
-      "name": {
-       "de": "Verstecktes im Kanal",
-       "en": "Hidden in the channel",
-       "fr": "Caché dans le canal",
-       "it": "Nascosto nel canale",
-       "rm": "Zuppà en il chanal"
-      },
-      "text": {
-       "de": "Neu aufgebaut: fünf Kanäle in Gruppen, Seltenes unter «Mehr».",
-       "en": "Rebuilt: five channels in groups, rarely used things under «More».",
-       "fr": "Reconstruit : cinq canaux en groupes, le reste sous «Plus».",
-       "it": "Rifatto: cinque canali in gruppi, il resto sotto «Altro».",
-       "rm": "Construì da nov: tschintg chanals en gruppas, il rest sut «Dapli»."
-      },
-      "link": {
-       "de": "Zum Versteck ›",
-       "en": "Go there ›",
-       "fr": "Y aller ›",
-       "it": "Vai lì ›",
-       "rm": "Ir là ›"
-      }
-     }
-    ],
-    "klein": {
-     "de": "19 Spiele laufen auf der eigenen Homepage (Einstellungen › System & Updates › Entwickler › Homepage). Spielesammlung: «Racer» entfernt, Hextris behält die Punkte. Der Upload-Schlüssel der Homepage lässt sich wieder setzen.",
-     "en": "19 games run on your own homepage (Settings › System & updates › Developer › Homepage). Game collection: «Racer» removed, Hextris keeps the score. The upload key of the homepage can be set again.",
-     "fr": "19 jeux tournent sur ta propre page d’accueil (Réglages › Système › Développeur › Homepage). Collection de jeux : «Racer» retiré, Hextris garde les points. La clé d’envoi de la page peut de nouveau être définie.",
-     "it": "19 giochi girano sulla tua homepage (Impostazioni › Sistema › Sviluppatore › Homepage). Raccolta di giochi: «Racer» rimosso, Hextris conserva i punti. La chiave di caricamento della homepage si può di nuovo impostare.",
-     "rm": "19 gieus van sin l’atgna homepage (Parameters › Sistem › Sviluppader › Homepage). Collecziun da gieus: «Racer» allontanà, Hextris tegna ils puncts. La clav da chargiar si da la homepage po puspè vegnir messa."
-    }
-   }
-  },
-  "sim": {
-   "3.130.0": {
-    "punkte": [
-     {
-      "id": "fenster",
-      "ziel": {
-       "sim_einstellung": "news_popup"
-      },
-      "name": {
-       "de": "Neuerungen mit Link",
-       "en": "News with a link",
-       "fr": "Nouveautés avec lien",
-       "it": "Novità con link",
-       "rm": "Novitads cun link"
-      },
-      "text": {
-       "de": "Eine Zeile antippen öffnet die richtige Stelle. Ob das Fenster kommt, stellst du unter «Updates» ein.",
-       "en": "Tapping a row opens the right place. Whether this window appears is set under «Updates».",
-       "fr": "Toucher une ligne ouvre le bon endroit. L’affichage de cette fenêtre se règle sous «Mises à jour».",
-       "it": "Toccando una riga si apre il punto giusto. Se questa finestra compare, si imposta in «Aggiornamenti».",
-       "rm": "Tutgar ina lingia avra il dretg lieu. Sche questa fanestra cumpara, tschernas ti sut «Actualisaziuns»."
-      },
-      "link": {
-       "de": "Zu den Updates ›",
-       "en": "To the updates ›",
-       "fr": "Vers les mises à jour ›",
-       "it": "Agli aggiornamenti ›",
-       "rm": "Tar las actualisaziuns ›"
-      }
-     },
-     {
-      "id": "stick",
-      "ziel": {
-       "sim_einstellung": "pad_inv_y"
-      },
-      "name": {
-       "de": "Rechter Stick überall gleich",
-       "en": "Right stick the same everywhere",
-       "fr": "Stick droit partout pareil",
-       "it": "Stick destro uguale ovunque",
-       "rm": "Stick dretg dapertut tuttina"
-      },
-      "text": {
-       "de": "Stick hoch heisst Blick hoch, jetzt auch in der Karte des Grossvaters. Umkehren geht mit «Y umkehren».",
-       "en": "Stick up means view up, now also in Grandfather’s map. To invert it, use «Invert Y».",
-       "fr": "Stick en haut, vue en haut, maintenant aussi dans La carte du grand-père. Pour inverser : «Inverser Y».",
-       "it": "Stick su significa vista su, ora anche ne La mappa del nonno. Per invertire: «Invertire Y».",
-       "rm": "Stick si vul dir vista si, ussa era en La charta dal tat. Per invertir: «Invertir Y»."
-      },
-      "link": {
-       "de": "Zur Einstellung ›",
-       "en": "To the setting ›",
-       "fr": "Vers le réglage ›",
-       "it": "All’impostazione ›",
-       "rm": "Tar l’opziun ›"
-      }
-     }
-    ],
-    "klein": {
-     "de": "Es ist immer nur ein grosses Fenster offen, das vorherige schliesst von selbst.",
-     "en": "Only one large window is open at a time, the previous one closes by itself.",
-     "fr": "Une seule grande fenêtre est ouverte à la fois, la précédente se ferme toute seule.",
-     "it": "È aperta sempre una sola finestra grande, la precedente si chiude da sola.",
-     "rm": "I è adina averta mo ina gronda fanestra, la precedenta sa serra da sasez."
-    }
-   },
-   "3.129.0": {
-    "keine": "nur Verbesserungen zu 3.128.0 und eine Korrektur",
-    "klein": {
-     "de": "Figur gestalten: «Regler» und «Farben» sind zugeklappt, die Seite ist auf dem Handy kürzer. Deine eigene Figur als Enkel hat keinen Bart. Kapitel 2: Die Leiter reicht bis zur Oberkante der Wand.",
-     "en": "Design the figure: «Sliders» and «Colours» are folded, the page is shorter on the phone. Your own figure as the grandson has no beard. Chapter 2: the ladder reaches the top of the wall.",
-     "fr": "Créer le personnage : «Curseurs» et «Couleurs» sont repliés, la page est plus courte sur le téléphone. Ton propre personnage en petit-fils n’a pas de barbe. Chapitre 2 : l’échelle atteint le haut de la paroi.",
-     "it": "Crea il personaggio: «Cursori» e «Colori» sono chiusi, la pagina è più corta sul telefono. Il tuo personaggio come nipote non ha la barba. Capitolo 2: la scala arriva fino al bordo superiore della parete.",
-     "rm": "Crear la figura: «Reguladers» e «Colurs» èn serrads, la pagina è pli curta sin il telefonin. Tia atgna figura sco abiadi n’ha betg barba. Chapitel 2: la stgala tanscha fin sisum la paraid."
-    }
-   },
-   "3.128.0": {
-    "punkte": [
-     {
-      "id": "figur",
-      "ziel": {
-       "sim_aktion": {
-        "action": "explore",
-        "frei": true,
-        "gestalten": true
-       }
-      },
-      "name": {
-       "de": "Neue Spielfigur",
-       "en": "New figure",
-       "fr": "Nouveau personnage",
-       "it": "Nuovo personaggio",
-       "rm": "Nova figura"
-      },
-      "text": {
-       "de": "Gesicht, Haare, Hut und Kleider selbst gestalten. Die Figur spielt auch in der Geschichte mit.",
-       "en": "Design face, hair, hat and clothes yourself. The figure also plays in the story.",
-       "fr": "Choisir le visage, les cheveux, le chapeau et les habits. Le personnage joue aussi dans l’histoire.",
-       "it": "Scegliere viso, capelli, cappello e vestiti. Il personaggio partecipa anche alla storia.",
-       "rm": "Tscherner fatscha, chavels, chapè e vestgids. La figura gioga era en l’istorgia."
-      },
-      "link": {
-       "de": "Zur Figur ›",
-       "en": "To the figure ›",
-       "fr": "Vers le personnage ›",
-       "it": "Al personaggio ›",
-       "rm": "Tar la figura ›"
-      }
-     }
-    ],
-    "klein": {
-     "de": "Maggies Knurren kommt von ihr selbst. «Hängst du fest?» erscheint bei langen Rätseln später.",
-     "en": "Maggie’s growl comes from Maggie herself. «Are you stuck?» appears later in long puzzles.",
-     "fr": "Le grognement de Maggie vient d’elle-même. L’aide «bloqué ?» apparaît plus tard dans les longues énigmes.",
-     "it": "Il ringhio di Maggie viene da lei stessa. L’aiuto «sei bloccato?» compare più tardi negli enigmi lunghi.",
-     "rm": "Il grugnim da Maggie vegn dad ella sezza. L’agid «es ti bloccà?» cumpara pli tard en ils lungs legns."
-    }
-   },
-   "3.127.0": {
-    "punkte": [
-     {
-      "id": "kapitel7",
-      "ziel": {
-       "sim_aktion": {
-        "action": "kit",
-        "do": "grossvater"
-       }
-      },
-      "name": {
-       "de": "Kapitel 7: Das Tal der drei Steine",
-       "en": "Chapter 7: The valley of the three stones",
-       "fr": "Chapitre 7 : La vallée des trois pierres",
-       "it": "Capitolo 7: La valle delle tre pietre",
-       "rm": "Chapitel 7: La val dals trais craps"
-      },
-      "text": {
-       "de": "«Die Karte des Grossvaters» geht weiter, mit Lia und Maggie durch ein enges, grünes Tal.",
-       "en": "«Grandfather’s map» goes on, with Lia and Maggie through a narrow, green valley.",
-       "fr": "«La carte du grand-père» continue, avec Lia et Maggie dans une vallée étroite et verte.",
-       "it": "«La mappa del nonno» continua, con Lia e Maggie in una valle stretta e verde.",
-       "rm": "«La charta dal tat» va vinavant, cun Lia e Maggie tras ina val stretga e verda."
-      },
-      "link": {
-       "de": "Zur Kapitelwahl ›",
-       "en": "To the chapters ›",
-       "fr": "Vers les chapitres ›",
-       "it": "Ai capitoli ›",
-       "rm": "Tar ils chapitels ›"
-      }
-     }
-    ],
-    "klein": {
-     "de": "Maggies Bellen kommt in allen Kapiteln von ihr selbst und ist besser zu hören.",
-     "en": "Maggie’s barking comes from Maggie herself in every chapter and is easier to hear.",
-     "fr": "Dans tous les chapitres, l’aboiement de Maggie vient d’elle-même et s’entend mieux.",
-     "it": "In tutti i capitoli l’abbaiare di Maggie viene da lei stessa e si sente meglio.",
-     "rm": "En tut ils chapitels vegn il giappar da Maggie dad ella sezza ed è pli bain d’udir."
-    }
-   },
-   "3.126.0": {
-    "punkte": [
-     {
-      "id": "quad",
-      "ziel": {
-       "sim_aktion": {
-        "action": "roboter",
-        "do": "open",
-        "variante": "q4"
-       }
-      },
-      "name": {
-       "de": "Quad und Mover neu",
-       "en": "Quad and Mover renewed",
-       "fr": "Quad et Mover renouvelés",
-       "it": "Quad e Mover rinnovati",
-       "rm": "Quad e Mover renovads"
-      },
-      "text": {
-       "de": "Neues Aussehen. Mit dem Controller lenkt der linke Stick, R2 gibt Gas, L2 bremst.",
-       "en": "New look. With the controller the left stick steers, R2 accelerates, L2 brakes.",
-       "fr": "Nouvelle apparence. À la manette, le stick gauche dirige, R2 accélère, L2 freine.",
-       "it": "Nuovo aspetto. Con il controller la levetta sinistra sterza, R2 accelera, L2 frena.",
-       "rm": "Nova cumparsa. Cun il controller maina il stick sanester, R2 dat gas, L2 frena."
-      },
-      "link": {
-       "de": "Zum Labor ›",
-       "en": "To the lab ›",
-       "fr": "Vers le labo ›",
-       "it": "Al laboratorio ›",
-       "rm": "Tar il labor ›"
-      }
-     }
-    ],
-    "klein": {
-     "de": "Geheime Höhle: Der Roboter lässt sich am PC wieder mit Tasten und Controller steuern.",
-     "en": "Secret cave: on the PC the robot can be steered with keys and controller again.",
-     "fr": "Grotte secrète : sur PC, le robot se pilote de nouveau au clavier et à la manette.",
-     "it": "Grotta segreta: sul PC il robot si guida di nuovo con tasti e controller.",
-     "rm": "Tauna secreta: al PC sa lascha il robot puspè manar cun tastas e controller."
-    }
-   }
-  }
- },
- "neu_ziele": {
-  "3.40.0": {
-   "seite": "/build",
-   "sim_aktion": {
-    "action": "werkstatt",
-    "do": "open"
-   }
-  },
-  "3.39.0": {
-   "anker": "sec:Device & help",
-   "sim_menue": "System/Gerät & Hilfe"
-  },
-  "3.38.0": {
-   "einstellung": "backup_type",
-   "sim_menue": "System/Sicherung"
-  },
-  "3.37.0": {
-   "sim_einstellung": "foto_tex"
-  },
-  "3.36.0": {
-   "sim_einstellung": "fig_mensch_load"
-  },
-  "3.34.0": {
-   "seite": "/case",
-   "sim_aktion": {
-    "action": "werkstatt",
-    "do": "open"
-   }
-  },
-  "3.33.0": {
-   "seite": "/hilfe/fehler",
-   "sim_aktion": {
-    "action": "mehr",
-    "do": "open",
-    "id": "diag"
-   }
-  },
-  "3.30.0": {
-   "einstellung": "dev_area"
-  },
-  "3.27.0": {
-   "einstellung": "update_mode",
-   "sim_einstellung": "update_mode"
-  }
- },
- "subs": {
-  "follow": {
-   "order": 10,
-   "names": {
-    "de": "Nachführen",
-    "en": "Following",
-    "fr": "Suivi",
-    "it": "Inseguimento",
-    "rm": "Suandar"
-   },
-   "keys": [
-    "track_*",
-    "manual_hold"
-   ]
-  },
-  "servotype": {
-   "order": 15,
-   "names": {
-    "de": "Servo-Typ",
-    "en": "Servo type",
-    "fr": "Type de servo",
-    "it": "Tipo di servo",
-    "rm": "Tip da servo"
-   },
-   "keys": [
-    "pan_servo_type",
-    "tilt_servo_type",
-    "pan_servo_deg",
-    "pan_servo_min_us",
-    "pan_servo_max_us",
-    "tilt_servo_deg",
-    "tilt_servo_min_us",
-    "tilt_servo_max_us"
-   ]
-  },
-  "limits": {
-   "order": 20,
-   "names": {
-    "de": "Grenzen & Richtung",
-    "en": "Limits & direction",
-    "fr": "Limites et sens",
-    "it": "Limiti e direzione",
-    "rm": "Limits e direcziun"
-   },
-   "keys": [
-    "invert_pan",
-    "invert_tilt",
-    "pan_servo_range",
-    "pan_limit",
-    "tilt_limit",
-    "cont_set_mid",
-    "cont_dps"
-   ]
-  },
-  "ovcam": {
-   "order": 30,
-   "names": {
-    "de": "Übersichtskamera",
-    "en": "Overview camera",
-    "fr": "Caméra d’ensemble",
-    "it": "Telecamera panoramica",
-    "rm": "Camera da survista"
-   },
-   "keys": [
-    "kopf_ov*"
-   ]
-  },
-  "park": {
-   "order": 40,
-   "names": {
-    "de": "Ruhe & Rückkehr",
-    "en": "Rest & return",
-    "fr": "Repos et retour",
-    "it": "Riposo e ritorno",
-    "rm": "Pausa e return"
-   },
-   "keys": [
-    "kopf_return*",
-    "kopf_park*",
-    "kopf_home_point",
-    "kopf_night_*"
-   ]
-  },
-  "aimodel": {
-   "order": 50,
-   "names": {
-    "de": "KI-Modell",
-    "en": "AI model",
-    "fr": "Modèle IA",
-    "it": "Modello IA",
-    "rm": "Model IA"
-   },
-   "keys": [
-    "ai_model",
-    "ai_own_url",
-    "ai_own_auto"
-   ]
-  },
-  "species": {
-   "order": 60,
-   "names": {
-    "de": "Tierart",
-    "en": "Species",
-    "fr": "Espèce",
-    "it": "Specie",
-    "rm": "Spezia"
-   },
-   "keys": [
-    "species_*"
-   ]
-  },
-  "display": {
-   "order": 70,
-   "names": {
-    "de": "Anzeige",
-    "en": "Display",
-    "fr": "Affichage",
-    "it": "Visualizzazione",
-    "rm": "Visualisaziun"
-   },
-   "keys": [
-    "highlight_red",
-    "show_tracks",
-    "show_mask",
-    "show_hud",
-    "show_zones"
-   ]
-  },
-  "align": {
-   "order": 80,
-   "names": {
-    "de": "Ausrichtung",
-    "en": "Alignment",
-    "fr": "Alignement",
-    "it": "Allineamento",
-    "rm": "Orientaziun"
-   },
-   "keys": [
-    "thermal_mirror",
-    "thermal_zoom",
-    "thermal_dx",
-    "thermal_dy",
-    "thermal_rotate"
-   ]
-  },
-  "thresh": {
-   "order": 90,
-   "names": {
-    "de": "Schwellen",
-    "en": "Thresholds",
-    "fr": "Seuils",
-    "it": "Soglie",
-    "rm": "Limitas"
-   },
-   "keys": [
-    "thermal_hot",
-    "thermal_hot_pct",
-    "thermal_delta",
-    "thermal_min_area"
-   ]
-  },
-  "lighttimes": {
-   "order": 100,
-   "names": {
-    "de": "Zeiten",
-    "en": "Times",
-    "fr": "Durées",
-    "it": "Tempi",
-    "rm": "Temps"
-   },
-   "keys": [
-    "light_hold",
-    "light_max_min",
-    "light_pause_min",
-    "light_alarm_s",
-    "light_motion_s"
-   ]
-  },
-  "voice": {
-   "order": 110,
-   "names": {
-    "de": "Stimme (Piper)",
-    "en": "Voice (Piper)",
-    "fr": "Voix (Piper)",
-    "it": "Voce (Piper)",
-    "rm": "Vusch (Piper)"
-   },
-   "keys": [
-    "voice_mode",
-    "tts_*"
-   ],
-   "sim": [
-    "stimme_modus"
-   ]
-  },
-  "colours": {
-   "order": 120,
-   "names": {
-    "de": "Farben",
-    "en": "Colours",
-    "fr": "Couleurs",
-    "it": "Colori",
-    "rm": "Colurs"
-   },
-   "keys": [
-    "led_col_*",
-    "cled_col_*"
-   ]
-  },
-  "signals": {
-   "order": 130,
-   "names": {
-    "de": "Signale",
-    "en": "Signals",
-    "fr": "Signaux",
-    "it": "Segnali",
-    "rm": "Signals"
-   },
-   "keys": [
-    "led_sig_*",
-    "led_alarm_blink",
-    "led_fault_pulse",
-    "led_det_flash",
-    "led_seen_s",
-    "cled_sig_*",
-    "cled_level_s",
-    "cled_full_s"
-   ]
-  },
-  "channels": {
-   "order": 140,
-   "names": {
-    "de": "Kanäle & Anschluss",
-    "en": "Channels & connection",
-    "fr": "Canaux et raccordement",
-    "it": "Canali e collegamento",
-    "rm": "Chanals e colliaziun"
-   },
-   "keys": [
-    "led_ch_*",
-    "led_common",
-    "cled_ch_*",
-    "cled_common",
-    "cled_tap_gpio",
-    "btn_gpio_*"
-   ],
-   "x": true
-  },
-  "xbtn1": {
-   "order": 141,
-   "names": {
-    "de": "Zusatztaste 1",
-    "en": "Extra button 1",
-    "fr": "Touche supplémentaire 1",
-    "it": "Tasto aggiuntivo 1",
-    "rm": "Tasta supplementara 1"
-   },
-   "keys": [
-    "xbtn1_*"
-   ]
-  },
-  "xbtn2": {
-   "order": 142,
-   "names": {
-    "de": "Zusatztaste 2",
-    "en": "Extra button 2",
-    "fr": "Touche supplémentaire 2",
-    "it": "Tasto aggiuntivo 2",
-    "rm": "Tasta supplementara 2"
-   },
-   "keys": [
-    "xbtn2_*"
-   ]
-  },
-  "xbtn3": {
-   "order": 143,
-   "names": {
-    "de": "Zusatztaste 3",
-    "en": "Extra button 3",
-    "fr": "Touche supplémentaire 3",
-    "it": "Tasto aggiuntivo 3",
-    "rm": "Tasta supplementara 3"
-   },
-   "keys": [
-    "xbtn3_*"
-   ]
-  },
-  "xbtn4": {
-   "order": 144,
-   "names": {
-    "de": "Zusatztaste 4",
-    "en": "Extra button 4",
-    "fr": "Touche supplémentaire 4",
-    "it": "Tasto aggiuntivo 4",
-    "rm": "Tasta supplementara 4"
-   },
-   "keys": [
-    "xbtn4_*"
-   ]
-  },
-  "charging": {
-   "order": 150,
-   "names": {
-    "de": "Laden & Kälte",
-    "en": "Charging & cold",
-    "fr": "Charge et froid",
-    "it": "Carica e freddo",
-    "rm": "Chargiar e fraid"
-   },
-   "keys": [
-    "chg_*"
-   ]
-  },
-  "ups": {
-   "order": 160,
-   "names": {
-    "de": "USV",
-    "en": "UPS",
-    "fr": "ASI",
-    "it": "UPS",
-    "rm": "UPS"
-   },
-   "keys": [
-    "ups_*"
-   ]
-  },
-  "scanrange": {
-   "order": 170,
-   "names": {
-    "de": "Schwenkbereich",
-    "en": "Pan range",
-    "fr": "Plage de pivotement",
-    "it": "Campo di rotazione",
-    "rm": "Champ da rotaziun"
-   },
-   "keys": [
-    "refscan_pan_*",
-    "refscan_tilt_*"
-   ]
-  },
-  "tips": {
-   "order": 180,
-   "names": {
-    "de": "Tipps & Rundgänge",
-    "en": "Tips & tours",
-    "fr": "Astuces et visites",
-    "it": "Consigli e giri",
-    "rm": "Cussegls e visitas"
-   },
-   "keys": [
-    "tours_auto",
-    "tip_of_day",
-    "tips_level",
-    "tips_cards"
-   ]
-  },
-  "ntfy": {
-   "order": 190,
-   "names": {
-    "de": "ntfy",
-    "en": "ntfy",
-    "fr": "ntfy",
-    "it": "ntfy",
-    "rm": "ntfy"
-   },
-   "keys": [
-    "notify_url",
-    "ntfy_topic*"
-   ]
-  },
-  "telegram": {
-   "order": 200,
-   "names": {
-    "de": "Telegram",
-    "en": "Telegram",
-    "fr": "Telegram",
-    "it": "Telegram",
-    "rm": "Telegram"
-   },
-   "keys": [
-    "telegram_*"
-   ]
-  },
-  "pushover": {
-   "order": 210,
-   "names": {
-    "de": "Pushover",
-    "en": "Pushover",
-    "fr": "Pushover",
-    "it": "Pushover",
-    "rm": "Pushover"
-   },
-   "keys": [
-    "pushover_*"
-   ]
-  },
-  "email": {
-   "order": 220,
-   "names": {
-    "de": "E-Mail",
-    "en": "E-mail",
-    "fr": "E-mail",
-    "it": "E-mail",
-    "rm": "E-mail"
-   },
-   "keys": [
-    "email_*"
-   ]
-  },
-  "webpush": {
-   "order": 230,
-   "names": {
-    "de": "Web-Push",
-    "en": "Web push",
-    "fr": "Push web",
-    "it": "Push web",
-    "rm": "Push web"
-   },
-   "keys": [
-    "webpush_on",
-    "browser_alarm"
-   ]
-  },
-  "when": {
-   "order": 240,
-   "names": {
-    "de": "Wann",
-    "en": "When",
-    "fr": "Quand",
-    "it": "Quando",
-    "rm": "Cura"
-   },
-   "keys": [
-    "quiet_*",
-    "notify_cooldown",
-    "prealarm_cooldown",
-    "push_bundle*"
-   ]
-  },
-  "advanced": {
-   "order": 250,
-   "names": {
-    "de": "Erweitert",
-    "en": "Advanced",
-    "fr": "Avancé",
-    "it": "Avanzate",
-    "rm": "Avanzà"
-   },
-   "keys": [
-    "msg_icons",
-    "msg_keyword_*",
-    "push_actions",
-    "public_url",
-    "push_clip*",
-    "sim_info_push",
-    "fp_spot_learn",
-    "push_zone_name",
-    "push_home_pics",
-    "notify_network",
-    "notify_remote"
-   ]
-  },
-  "files": {
-   "order": 260,
-   "names": {
-    "de": "Dateien & Internet",
-    "en": "Files & internet",
-    "fr": "Fichiers et internet",
-    "it": "File e internet",
-    "rm": "Datotecas ed internet"
-   },
-   "keys": [
-    "claude_files_*",
-    "claude_file_mb",
-    "claude_code_on",
-    "claude_web_*"
-   ]
-  },
-  "tools": {
-   "order": 270,
-   "names": {
-    "de": "Werkzeuge",
-    "en": "Tools",
-    "fr": "Outils",
-    "it": "Strumenti",
-    "rm": "Utensils"
-   },
-   "keys": [
-    "claude_mem_on",
-    "claude_info_on",
-    "claude_cam_on",
-    "claude_rec_*",
-    "claude_remind_on",
-    "claude_radio_on",
-    "claude_ctl_on",
-    "claude_video_on"
-   ]
-  },
-  "costs": {
-   "order": 280,
-   "names": {
-    "de": "Kosten",
-    "en": "Costs",
-    "fr": "Coûts",
-    "it": "Costi",
-    "rm": "Custs"
-   },
-   "keys": [
-    "cloud_budget_*",
-    "cloud_chf_rate",
-    "cloud_ws_usd",
-    "cloud_cx_usd",
-    "cloud_prices"
-   ]
-  },
-  "folgemir": {
-   "order": 290,
-   "names": {
-    "de": "Folge mir",
-    "en": "Follow me",
-    "fr": "Suis-moi",
-    "it": "Seguimi",
-    "rm": "Suonda mai"
-   },
-   "keys": [
-    "fm_*"
-   ],
-   "sim": [
-    "mover_last",
-    "mover_motor"
-   ]
-  }
- },
- "einstellungen": [
-  {
-   "id": "camhead",
-   "names": {
-    "de": "Kamera & Kopf",
-    "en": "Camera & head",
-    "fr": "Caméra et tête",
-    "it": "Camera e testa",
-    "rm": "Camera e chau"
-   },
-   "cards": [
-    "source",
-    "@cams",
-    "sec:Camera / Servos",
-    "sec:Automatic head movement",
-    "sec:Servo motion & safety",
-    "sec:Patrol",
-    "~grp:camera"
-   ]
-  },
-  {
-   "id": "record",
-   "names": {
-    "de": "Aufnahme",
-    "en": "Recording",
-    "fr": "Enregistrement",
-    "it": "Registrazione",
-    "rm": "Registraziun"
-   },
-   "cards": [
-    "sec:Recording",
-    "sec:Timelapse",
-    "sec:Window to the past"
-   ]
-  },
-  {
-   "id": "detect",
-   "names": {
-    "de": "Erkennung",
-    "en": "Detection",
-    "fr": "Détection",
-    "it": "Rilevamento",
-    "rm": "Identificaziun"
-   },
-   "cards": [
-    "tune",
-    "sec:Detection profile",
-    "sec:Detection",
-    "#wt-card",
-    "sec:AI detection",
-    "sec:Thermal camera",
-    "th:alarm",
-    "th:view",
-    "th:cam",
-    "sec:Walking recognition",
-    "sec:Vehicle filter",
-    "sec:Rain",
-    "sec:Wind",
-    "sec:Low light",
-    "sec:Auto-tune"
-   ]
-  },
-  {
-   "id": "lightsound",
-   "names": {
-    "de": "Licht & Ton",
-    "en": "Light & sound",
-    "fr": "Lumière et son",
-    "it": "Luce e suono",
-    "rm": "Glisch e tun"
-   },
-   "cards": [
-    "sec:Lights",
-    "sec:Loudspeaker",
-    "sec:Microphone",
-    "sec:Clap switch",
-    "sec:Bless you",
-    "sec:Wake-up alarm"
-   ]
-  },
-  {
-   "id": "display",
-   "names": {
-    "de": "Bedienung & Anzeigen",
-    "en": "Controls & displays",
-    "fr": "Commandes et affichages",
-    "it": "Comandi e indicatori",
-    "rm": "Commonds ed indicaturs"
-   },
-   "cards": [
-    "sec:Status LED",
-    "sec:Charge LED",
-    "sec:Extra display",
-    "sec:Buttons",
-    "sec:Game controller",
-    "sec:Morse & radio",
-    "sec:QR command cards",
-    "sec:Marker cards"
-   ]
-  },
-  {
-   "id": "extras",
-   "names": {
-    "de": "Zusatzgeräte",
-    "en": "Extra devices",
-    "fr": "Appareils supplémentaires",
-    "it": "Dispositivi aggiuntivi",
-    "rm": "Apparats supplementars"
-   },
-   "cards": [
-    "relayset",
-    "sec:Extra sensors",
-    "sec:Storm warning",
-    "sec:GPS module",
-    "sec:Flipper Zero",
-    "grp:mover"
-   ]
-  },
-  {
-   "id": "device",
-   "names": {
-    "de": "Akku & Strom",
-    "en": "Battery & power",
-    "fr": "Batterie et alimentation",
-    "it": "Batteria e alimentazione",
-    "rm": "Accu e current"
-   },
-   "cards": [
-    "batt",
-    "sec:Power saving",
-    "sec:Solar panel"
-   ]
-  },
-  {
-   "id": "net",
-   "names": {
-    "de": "Netz & Zugang",
-    "en": "Network & access",
-    "fr": "Réseau et accès",
-    "it": "Rete e accesso",
-    "rm": "Rait ed access"
-   },
-   "cards": [
-    "wifi",
-    "sec:Web stream",
-    "guest",
-    "sec:Remote access",
-    "sec:MQTT / Home Assistant",
-    "applehome",
-    "grp:security"
-   ]
-  },
-  {
-   "id": "assist",
-   "names": {
-    "de": "Fragen & Assistenten",
-    "en": "Questions & assistants",
-    "fr": "Questions et assistants",
-    "it": "Domande e assistenti",
-    "rm": "Dumondas ed assistents"
-   },
-   "cards": [
-    "z:blinki",
-    "z:bsteuern",
-    "z:claude",
-    "sec:Guide",
-    "z:cloud"
-   ]
-  },
-  {
-   "id": "look",
-   "names": {
-    "de": "Darstellung",
-    "en": "Display",
-    "fr": "Affichage",
-    "it": "Visualizzazione",
-    "rm": "Preschentaziun"
-   },
-   "cards": [
-    "#mwb-icons-card",
-    "#fx-card",
-    "~grp:sys"
-   ]
-  },
-  {
-   "id": "system",
-   "names": {
-    "de": "System & Updates",
-    "en": "System & updates",
-    "fr": "Système et mises à jour",
-    "it": "Sistema e aggiornamenti",
-    "rm": "Sistem ed actualisaziuns"
-   },
-   "cards": [
-    "sec:Device & help",
-    "sec:Developer copy",
-    "sec:Videos from GitHub",
-    "system",
-    "sec:Device warnings",
-    "sec:Setup",
-    "sec:Updates",
-    "sec:Pi system update",
-    "sec:Packages",
-    "sec:File exchange",
-    "@log",
-    "g2:setup",
-    "grp:dev"
-   ]
-  }
- ],
- "local": [
-  "open",
-  "hdr",
-  "panel",
-  "search",
-  "kids",
-  "windows",
-  "theme"
- ],
- "_local_hinweis": "theme (Hell / Dunkel / Rotlicht) bleibt pro Gerät (Entscheid Elektro 01.11.2026)"
+"v":1,
+"projekt_veroeffentlicht":false,
+"_hinweis":"Gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (P1 «totale Integration», Elektro 31.10.2026). Eine Quelle für Gruppen-IDs, Namen, Symbole, Reihenfolge, die Texte der Bedienleiste und die geteilten Einstellungen. MoveEye bettet sie beim Bauen ein (werkzeuge/bauen.py → quelle/639p_ui_gemeinsam.py, UI_GEMEINSAM); der Simulator liest sie aus res:// (kommt mit in die .exe, export_presets.cfg) über scripts/ui_gemeinsam.gd. Geprüft: Selbsttest von MoveEye («One menu file …») und werkzeuge/ui_gemeinsam_test.gd (Simulator, ohne Bild); beim Start schreibt der Simulator «Menü-Datei: OK …» ins Log. Neue gemeinsame Gruppe oder Umbenennung: zuerst hier, dann beide Seiten.",
+"_felder":{
+"groups":"Reihenfolge nach «order» (beide Seiten zeigen ihre Gruppen in dieser Reihenfolge). «mw» / «sim»: gibt es auf dieser Seite, «key» = Übersetzungs-Schlüssel der Seite (MoveEye: englischer Text, Simulator: deutscher Text), «names» = Anzeige in de / en / fr / it / rm. «emoji» = Web und Seite «Simulator» von MoveEye, «draw» = gezeichnetes Symbol im Simulator (ui_style.gd / mehr_icons.gd, keine Emoji-Schrift) und SC_ICON auf der Seite «Simulator», «tk» = Zeichen im Pi-Fenster. «sim.emoji» / «sim.draw»: bewusste Abweichung (mit «abweichung»). «alias»: alte IDs, gelten weiter (ältere Simulatoren, gespeicherte Werte). «sim.old»: alte Namen im Simulator (gespeicherter Klappzustand wird übernommen).",
+"parts":"Teile (Unterkarten) im Simulator mit eigener Regel: «gid/teil» -> neuer Name, alte Namen, Bezug zu einer MoveEye-Gruppe («same_as»: gleicher Name gewollt).",
+"more":"Einträge der Seite «Mehr», die es in beiden Programmen gibt (real-gehaeuse, 01.11.2026): «mw.href» = Seite in MoveEye (Teil 525 / 639w), «sim.row» = Zeile in simulator3d/scripts/mehr.gd (ITEMS), «names» je Seite in de / en / fr / it / rm, «abweichung»: bewusst anderer Name, «alias»: alte IDs, «reiter»: gemeinsame Reiter in dieser Reihenfolge (real-bauen).",
+"bar":"Texte der Bedienleiste (Komponente aus Paket P0 «real-layout-leiste»): «en» = Schlüssel in MoveEye, «de» = Schlüssel im Simulator (T.t).",
+"shared":"Einstellungen, die beide Seiten gleich haben (Abgleich kommt mit P2; Entscheide Elektro 31.10.2026: E1 eine Einfach/Experte-Wahl, E2 eine Sprache, E3 Auf-/Zuklappen nicht teilen, E4 Sensoren -> Zusatzgeräte).",
+"subs":"Unterabschnitte «Name ▸» innerhalb einer Karte (Besitzer 06.12.2026, Menüs übersichtlicher): id -> «order» (Reihenfolge in der Karte), «names» in de / en / fr / it / rm, «keys» = Einstellungen (Schlüssel, «*» am Ende = alle mit diesem Anfang; der erste Treffer in der Reihenfolge gilt), «x» = nur in «Experte». MoveEye: MENU_SUB (Teil 639zzzzzzzzz) und /api/schema «sub»; Fenster und Simulator sollen dieselben Unterabschnitte zeigen. Simulator (scripts/main_einstellungen.gd _ug_sub, Menü-Umbau 4/4): eine Einstellung des Simulators gehört dazu über «sim» (Kennungen von add_control) oder über «shared» («sim» = Kennung, «mw» = CFG-Schlüssel, der zu «keys» passt); sie erscheint dann als Unterabschnitt «Name ▸» in ihrem Teil.",
+"einstellungen":"Die sichtbaren Gruppen der Seite Einstellungen (Mehr-Stil, MoveEye Web Teil 639zzzg MS_PAGES «settings», Besitzer 06.12.2026) in dieser Reihenfolge: «names» in 5 Sprachen, «cards» = Zeilen (sec:<Abschnitt>, grp:<Gruppe>, z:<Karte von /api/zentral>, #id / ~grp / @ = Web-eigen). Faustregel: Einfach höchstens 7 offene Einträge pro Karte, Experte höchstens 12 pro Unterabschnitt, höchstens 6 Karten pro Gruppe (werkzeuge/menue_faustregel_test.py, nur Warnung).",
+"local":"bleibt pro Gerät / Programm, wird nie geteilt",
+"kopf":"Der gemeinsame Kopf (Elektro 01.11.2026: «ein Kopf, überall gleich»): feste Knöpfe in dieser Reihenfolge auf jeder Web-Seite (Teil 639t), im Pi-Fenster (App._kopf_tk) und im Simulator (scripts/kopf.gd). «sym» = Zeichen im Web, «tk» = Zeichen im Pi-Fenster (DejaVu-Schrift), «draw» = gezeichnetes Symbol im Simulator, «texts» = Tooltip in de / en / fr / it / rm (en = Schlüssel in MoveEye, de = Schlüssel im Simulator). «schmal_ab»: auf schmalen Bildschirmen wandern dieser Knopf und alle danach ins ☰-Menü (gleiche Reihenfolge). «nur_besitzer»: nur mit Entwickler-Bereich und für den Besitzer. Seiteneigene Knöpfe kommen ins ☰-Menü (Abschnitt «Diese Seite»). «listen»: Gruppen der Ein-/Ausblenden-Listen (Chips mit Symbol, «alle an/aus»).",
+"features":"Feld «features» in /info des Simulators: was er kann (MoveEye richtet sich danach, ältere Simulatoren senden es nicht). MoveEye schickt seine eigenen im Zustand («state.features»). ui1 = Abgleich «ui», level1 = Zustand Aus / Wachsam / Voll, push1 = Push-Vorschau, diag1 = Diagnose gegenseitig, lock1 = Bedienermodus, ver1 = Versions-Paar.",
+"sync":"P2 (Teil 639zb / scripts/abgleich.gd): wie «shared» abgeglichen wird - Revision bei MoveEye, letzte Änderung gewinnt (Ankunft bei MoveEye), im selben Takt und nach dem Neuverbinden führt MoveEye; nur der Leiter; ohne Verbindung arbeitet jede Seite selbst.",
+"level":"★1: der Zustand in beiden Programmen gleich (Wörter wie MoveEye protect_label, Farben wie die Status-LED; MoveEye schickt die Farbe der eigenen LED-Einstellung mit).",
+"projekt_veroeffentlicht":"Projektschalter (Elektro 01.11.2026): beim Veröffentlichen des Projekts auf true setzen (CLAUDE.md, Release). false = Entwicklung: die Links zu Neuerungen im Fenster «Neu in …» sind standardmässig an; true = standardmässig aus. Eine eigene Wahl im Entwickler-Bereich («Links zu Neuerungen», shared «news_links») überschreibt den Standard. Gilt für MoveEye (eingebettet) und den Simulator (res://).",
+"neu_punkte":"Fenster «Neu in dieser Version» ab MoveEye 5.27.0 (Besitzer 23.12.2026), je Spur: «moveeye» (Teil 137) und «sim» (Simulator ab 3.130.0). Version X.Y.0 -> «punkte» = grosse Neuerungen (je «id» aus a-z 0-9, in der Version einmalig; «name», «text», «link» in de / en / fr / it / rm; «ziel» = dieselben Felder wie bei «neu_ziele») und «klein» = kurzer Text für Kleines und Korrekturen ohne Link. Ohne grosse Neuerung statt «punkte»: «keine» mit Grund. Gemerkt wird «Version:id». Pflicht ab MoveEye 5.26.0 (werkzeuge/neu_in_test.py). «neu_ziele» bleibt für ältere Simulatoren.",
+"neu_ziele":"Links im Fenster «Neu in …» (MoveEye Teil 137, Simulator scripts/news.gd): Version -> Ziel. MoveEye: «seite» (Pfad, Standard /settings), «anker» (grp:<gid> / sec:<Abschnitt> = Gruppe bzw. Abschnitt der Einstellungen aufklappen, sonst #anker), «einstellung» (CFG-Schlüssel: Karte aufklappen und hervorheben). Simulator: «sim_einstellung» (Kennung von add_control: Karte aufklappen und hervorheben), «sim_menue» («Gruppe/Teil» aufklappen), «sim_aktion» (Aktion von main_steuerung, z. B. {\"action\": \"werkstatt\", \"do\": \"open\"}). Fehlt der Teil einer Seite, zeigt sie «in MoveEye» bzw. «im Simulator»; fehlt ein Ziel, gibt es keinen Link.",
+"fertig":"Hinweis «Fertig kaufen» (Elektro 01.11.2026) oben auf «Bauen» – MoveEye /build (Teil 639zj) und Simulator werkstatt.gd: «texts» in de / en / fr / it / rm (en = Schlüssel in MoveEye), «pakete» (id, Name, Kurzbeschrieb, «standard» = vorgewählt), «kind» = Art der Rückmeldung (feedback_send 370 / feedback.gd). Der Knopf öffnet die Rückmeldung mit Art «topic» und Paket; Kontakt gibt der Kunde selbst ein (nur in der Nachricht, nie im Protokoll); Preise nur auf Anfrage.",
+"hint":"Kleine Hinweise / Chips in beiden Programmen (keine neuen Karten): Push-Vorschau, Versions-Paar, Bedienermodus, Ansicht übernommen."
+},
+"features":[
+"menu1",
+"ui1",
+"level1",
+"push1",
+"diag1",
+"lock1",
+"ver1"
+],
+"alias":{
+"system":"sys",
+"sensors":"extras"
+},
+"groups":[
+{
+"id":"alarm",
+"order":10,
+"emoji":"🛡",
+"tk":"🛡",
+"mw":{
+"key":"Protection",
+"names":{
+"de":"Schutz",
+"en":"Protection",
+"fr":"Protection",
+"it":"Protezione",
+"rm":"Protecziun"
+}
+}
+},
+{
+"id":"notify",
+"order":11,
+"emoji":"🚨",
+"tk":"⚠",
+"mw":{
+"key":"What happens at an alarm?",
+"names":{
+"de":"Was passiert bei Alarm?",
+"en":"What happens at an alarm?",
+"fr":"Que se passe-t-il en cas d’alarme ?",
+"it":"Cosa succede in caso di allarme?",
+"rm":"Tge capita tar in alarm?"
+}
+}
+},
+{
+"id":"theft",
+"order":12,
+"emoji":"🔒",
+"tk":"⚷",
+"mw":{
+"key":"Theft protection",
+"names":{
+"de":"Diebstahlschutz",
+"en":"Theft protection",
+"fr":"Protection antivol",
+"it":"Protezione antifurto",
+"rm":"Protecziun cunter il ladernezi"
+}
+}
+},
+{
+"id":"sched",
+"order":13,
+"emoji":"🗓",
+"tk":"🗓",
+"mw":{
+"key":"Zones, schedule, presence",
+"names":{
+"de":"Zonen, Zeitplan, Anwesenheit",
+"en":"Zones, schedule, presence",
+"fr":"Zones, horaire, présence",
+"it":"Zone, orario, presenza",
+"rm":"Zonas, urari, preschientscha"
+}
+}
+},
+{
+"id":"detect",
+"order":14,
+"emoji":"🎯",
+"tk":"◎",
+"mw":{
+"key":"Detection",
+"names":{
+"de":"Erkennung",
+"en":"Detection",
+"fr":"Détection",
+"it":"Rilevamento",
+"rm":"Identificaziun"
+}
+}
+},
+{
+"id":"scene",
+"order":20,
+"emoji":"🌍",
+"draw":"globe",
+"sim":{
+"key":"Szene",
+"names":{
+"de":"Szene",
+"en":"Scene",
+"fr":"Scène",
+"it":"Scena",
+"rm":"Scena"
+}
+}
+},
+{
+"id":"weather",
+"order":21,
+"emoji":"🌦",
+"draw":"cloud",
+"sim":{
+"key":"Wetter",
+"names":{
+"de":"Wetter",
+"en":"Weather",
+"fr":"Météo",
+"it":"Meteo",
+"rm":"Aura"
+}
+}
+},
+{
+"id":"visit",
+"order":22,
+"emoji":"🚶",
+"draw":"person",
+"sim":{
+"key":"Besuch",
+"names":{
+"de":"Besuch",
+"en":"Visit",
+"fr":"Visite",
+"it":"Visita",
+"rm":"Visita"
+}
+}
+},
+{
+"id":"camera",
+"order":30,
+"emoji":"📷",
+"draw":"camera",
+"tk":"▣",
+"mw":{
+"key":"Cameras & head",
+"names":{
+"de":"Kameras & Kopf",
+"en":"Cameras & head",
+"fr":"Caméras et tête",
+"it":"Telecamere e testa",
+"rm":"Cameras e chau"
+}
+},
+"sim":{
+"key":"Kamerabild",
+"names":{
+"de":"Kamerabild",
+"en":"Camera picture",
+"fr":"Image de la caméra",
+"it":"Immagine della telecamera",
+"rm":"Maletg da la camera"
+},
+"emoji":"👁",
+"draw":"lens",
+"abweichung":"anderer Inhalt (Bild-Effekte statt Kameras und Kopf) und das Kamera-Symbol hat im Simulator schon die Karte «Kameras» (Verbindung der Kameras)"
+}
+},
+{
+"id":"mover",
+"order":40,
+"emoji":"🚜",
+"draw":"track",
+"tk":"⇕",
+"mw":{
+"key":"Mover",
+"names":{
+"de":"Mover",
+"en":"Mover",
+"fr":"Mover",
+"it":"Mover",
+"rm":"Mover"
+}
+},
+"sim":{
+"key":"Mover",
+"names":{
+"de":"Mover",
+"en":"Mover",
+"fr":"Mover",
+"it":"Mover",
+"rm":"Mover"
+}
+}
+},
+{
+"id":"lightsound",
+"order":50,
+"emoji":"💡",
+"draw":"bulb",
+"tk":"☀",
+"mw":{
+"key":"Light & sound",
+"names":{
+"de":"Licht & Ton",
+"en":"Light & sound",
+"fr":"Lumière et son",
+"it":"Luce e suono",
+"rm":"Glisch e tun"
+}
+},
+"sim":{
+"key":"Licht & Ton",
+"names":{
+"de":"Licht & Ton",
+"en":"Light & sound",
+"fr":"Lumière et son",
+"it":"Luce e suono",
+"rm":"Glisch e tun"
+}
+}
+},
+{
+"id":"extras",
+"order":60,
+"alias":[
+"sensors"
+],
+"emoji":"🔌",
+"draw":"puzzle",
+"tk":"◉",
+"mw":{
+"key":"Extra devices",
+"names":{
+"de":"Zusatzgeräte",
+"en":"Extra devices",
+"fr":"Appareils supplémentaires",
+"it":"Dispositivi aggiuntivi",
+"rm":"Apparats supplementars"
+}
+},
+"sim":{
+"key":"Zusatzgeräte",
+"old":[
+"Sensoren"
+],
+"names":{
+"de":"Zusatzgeräte",
+"en":"Extra devices",
+"fr":"Appareils supplémentaires",
+"it":"Dispositivi aggiuntivi",
+"rm":"Apparats supplementars"
+},
+"abweichung":"im Simulator mit den Teilen «Strom» und «Netz» (Fehler simulieren statt einrichten; Entscheid E4 b) - MoveEye hat dafür eigene Gruppen"
+}
+},
+{
+"id":"power",
+"order":70,
+"emoji":"🔋",
+"tk":"⚡",
+"mw":{
+"key":"Power supply",
+"names":{
+"de":"Stromversorgung",
+"en":"Power supply",
+"fr":"Alimentation",
+"it":"Alimentazione",
+"rm":"Alimentaziun"
+}
+}
+},
+{
+"id":"net",
+"order":71,
+"emoji":"📶",
+"tk":"📶",
+"mw":{
+"key":"Network & access",
+"names":{
+"de":"Netz & Zugang",
+"en":"Network & access",
+"fr":"Réseau et accès",
+"it":"Rete e accesso",
+"rm":"Rait ed access"
+}
+}
+},
+{
+"id":"security",
+"order":72,
+"emoji":"🔐",
+"tk":"🔐",
+"reserved":[
+"Sicherheit"
+],
+"mw":{
+"key":"Security",
+"names":{
+"de":"Sicherheit",
+"en":"Security",
+"fr":"Sécurité",
+"it":"Sicurezza",
+"rm":"Segirezza"
+}
+}
+},
+{
+"id":"game",
+"order":73,
+"emoji":"🎮",
+"draw":"pad",
+"sim":{
+"key":"Spiel",
+"names":{
+"de":"Spiel",
+"en":"Game",
+"fr":"Jeu",
+"it":"Gioco",
+"rm":"Gieu"
+}
+}
+},
+{
+"id":"wildlife",
+"order":74,
+"emoji":"🎯",
+"draw":"target",
+"sim":{
+"key":"Wildtier",
+"names":{
+"de":"Wildtier",
+"en":"Wild animal",
+"fr":"Animal sauvage",
+"it":"Animale selvatico",
+"rm":"Animal selvadi"
+}
+}
+},
+{
+"id":"testrun",
+"order":75,
+"emoji":"✅",
+"draw":"check",
+"sim":{
+"key":"Testen",
+"names":{
+"de":"Testen",
+"en":"Testing",
+"fr":"Tester",
+"it":"Testare",
+"rm":"Testar"
+}
+}
+},
+{
+"id":"sys",
+"order":80,
+"alias":[
+"system"
+],
+"emoji":"⚙",
+"draw":"gear",
+"tk":"⚙",
+"mw":{
+"key":"System",
+"names":{
+"de":"System",
+"en":"System",
+"fr":"Système",
+"it":"Sistema",
+"rm":"Sistem"
+}
+},
+"sim":{
+"key":"System",
+"names":{
+"de":"System",
+"en":"System",
+"fr":"Système",
+"it":"Sistema",
+"rm":"Sistem"
+}
+}
+},
+{
+"id":"dev",
+"order":90,
+"emoji":"🧪",
+"draw":"tools",
+"tk":"⚒",
+"mw":{
+"key":"Developer",
+"names":{
+"de":"Entwickler",
+"en":"Developer",
+"fr":"Développeur",
+"it":"Sviluppatore",
+"rm":"Sviluppader"
+}
+},
+"sim":{
+"key":"Entwickler",
+"names":{
+"de":"Entwickler",
+"en":"Developer",
+"fr":"Développeur",
+"it":"Sviluppatore",
+"rm":"Sviluppader"
+}
+}
+}
+],
+"parts":{
+"sys/kids":{
+"sim":"Kinder-Modus",
+"old":[
+"Sicherheit / Benutzer"
+],
+"names":{
+"de":"Kinder-Modus",
+"en":"Kids mode",
+"fr":"Mode enfants",
+"it":"Modalità bambini",
+"rm":"Modus d’uffants"
+},
+"note":"eindeutiger Name: «Sicherheit» ist in MoveEye die Gruppe Passwort / Benutzer (security)"
+},
+"sys/sicherung":{
+"sim":"Sicherung",
+"mw_sec":"Backup",
+"names":{
+"de":"Sicherung",
+"en":"Backup",
+"fr":"Sauvegarde",
+"it":"Backup",
+"rm":"Copia da segirezza"
+},
+"note":"gleicher Name wie MoveEye «Sicherung» (Abschnitt Backup, Gruppe Schutz): dort erscheint die Simulator-Sicherung als Eintrag «Simulator» (Teil 639za). Abweichung: im Simulator unter System (Entscheid Elektro 01.11.2026)"
+},
+"extras/power":{
+"sim":"Strom",
+"same_as":"power",
+"note":"Akku / Solar simulieren - in MoveEye eigene Gruppe «Stromversorgung»"
+},
+"extras/net":{
+"sim":"Netz",
+"same_as":"net",
+"note":"Netz-Ausfall simulieren - in MoveEye eigene Gruppe «Netz & Zugang»"
+}
+},
+"bar":{
+"mode":[
+"simple",
+"expert"
+],
+"icons":[
+"color",
+"plain"
+],
+"fold":[
+"close",
+"groups",
+"open"
+],
+"texts":{
+"simple":{
+"en":"Simple",
+"de":"Einfach",
+"fr":"Simple",
+"it":"Semplice",
+"rm":"Simpel"
+},
+"expert":{
+"en":"Expert",
+"de":"Experte",
+"fr":"Expert",
+"it":"Esperto",
+"rm":"Expert"
+},
+"color":{
+"en":"Symbols coloured",
+"de":"Symbole farbig",
+"fr":"Symboles en couleur",
+"it":"Simboli a colori",
+"rm":"Simbols colurads"
+},
+"plain":{
+"en":"plain",
+"de":"schlicht",
+"fr":"simples",
+"it":"semplici",
+"rm":"simpels"
+},
+"close":{
+"en":"Collapse all",
+"de":"Alle zuklappen",
+"fr":"Tout fermer",
+"it":"Chiudi tutto",
+"rm":"Serrar tut"
+},
+"groups":{
+"en":"Groups only",
+"de":"Nur Gruppen",
+"fr":"Ouvrir seulement les groupes",
+"it":"Aprire solo i gruppi",
+"rm":"Avrir mo las gruppas"
+},
+"open":{
+"en":"Expand all",
+"de":"Alle aufklappen",
+"fr":"Tout ouvrir",
+"it":"Apri tutto",
+"rm":"Avrir tut"
+}
+}
+},
+"kopf":{
+"schmal_ab":"lang",
+"schmal_px":760,
+"knoepfe":[
+{
+"id":"help",
+"sym":"?",
+"tk":"?",
+"draw":"help",
+"texts":{
+"en":"Help",
+"de":"Hilfe",
+"fr":"Aide",
+"it":"Aiuto",
+"rm":"Agid"
+}
+},
+{
+"id":"sound",
+"sym":"🔔",
+"tk":"♪",
+"draw":"bell",
+"texts":{
+"en":"Sound",
+"de":"Ton",
+"fr":"Son",
+"it":"Suono",
+"rm":"Tun"
+}
+},
+{
+"id":"reload",
+"sym":"↻",
+"tk":"↻",
+"draw":"reload",
+"texts":{
+"en":"Back to Live and reload",
+"de":"Zurück zu Live und neu laden",
+"fr":"Retour au direct et recharger",
+"it":"Torna al live e ricarica",
+"rm":"Enavos tar Live e chargiar da nov"
+}
+},
+{
+"id":"lang",
+"sym":"DE",
+"tk":"DE",
+"draw":"text",
+"texts":{
+"en":"Language",
+"de":"Sprache",
+"fr":"Langue",
+"it":"Lingua",
+"rm":"Lingua"
+}
+},
+{
+"id":"menu",
+"sym":"☰",
+"tk":"☰",
+"draw":"menu",
+"texts":{
+"en":"Menu",
+"de":"Menü",
+"fr":"Menu",
+"it":"Menu",
+"rm":"Menu"
+}
+},
+{
+"id":"fs",
+"sym":"⛶",
+"tk":"⇱",
+"draw":"fullscreen",
+"texts":{
+"en":"Full screen",
+"de":"Vollbild",
+"fr":"Plein écran",
+"it":"Schermo intero",
+"rm":"Maletg entir"
+}
+},
+{
+"id":"fold",
+"sym":"▲",
+"tk":"▲",
+"draw":"fold",
+"texts":{
+"en":"Fold the header",
+"de":"Kopf einklappen",
+"fr":"Replier l’en-tête",
+"it":"Comprimi l’intestazione",
+"rm":"Zuppentar il chau"
+}
+},
+{
+"id":"dev",
+"sym":"🛠",
+"tk":"⚒",
+"draw":"tools",
+"nur_besitzer":true,
+"texts":{
+"en":"Developer",
+"de":"Entwickler",
+"fr":"Développeur",
+"it":"Sviluppatore",
+"rm":"Sviluppader"
+}
+}
+],
+"menue":{
+"head":{
+"en":"Header buttons",
+"de":"Kopf-Knöpfe",
+"fr":"Boutons de l’en-tête",
+"it":"Pulsanti dell’intestazione",
+"rm":"Buttuns dal chau"
+},
+"page":{
+"en":"This page",
+"de":"Diese Seite",
+"fr":"Cette page",
+"it":"Questa pagina",
+"rm":"Questa pagina"
+},
+"general":{
+"en":"General",
+"de":"Allgemein",
+"fr":"Général",
+"it":"Generale",
+"rm":"General"
+}
+},
+"listen":[
+{
+"id":"protect",
+"sym":"🛡",
+"texts":{
+"en":"Protection & detection",
+"de":"Schutz & Erkennung",
+"fr":"Protection et détection",
+"it":"Protezione e rilevamento",
+"rm":"Protecziun ed identificaziun"
+}
+},
+{
+"id":"camera",
+"sym":"📷",
+"texts":{
+"en":"Camera & recording",
+"de":"Kamera & Aufnahme",
+"fr":"Caméra et enregistrement",
+"it":"Telecamera e registrazione",
+"rm":"Camera e registraziun"
+}
+},
+{
+"id":"power",
+"sym":"🔋",
+"texts":{
+"en":"Power & battery",
+"de":"Strom & Akku",
+"fr":"Courant et batterie",
+"it":"Corrente e batteria",
+"rm":"Current ed accu"
+}
+},
+{
+"id":"env",
+"sym":"🌦",
+"texts":{
+"en":"Surroundings",
+"de":"Umgebung",
+"fr":"Environnement",
+"it":"Ambiente",
+"rm":"Conturn"
+}
+},
+{
+"id":"net",
+"sym":"📶",
+"texts":{
+"en":"Network & access",
+"de":"Netz & Zugang",
+"fr":"Réseau et accès",
+"it":"Rete e accesso",
+"rm":"Rait ed access"
+}
+},
+{
+"id":"other",
+"sym":"⋯",
+"texts":{
+"en":"Other",
+"de":"Sonstiges",
+"fr":"Autres",
+"it":"Altro",
+"rm":"Auter"
+}
+}
+],
+"alle":{
+"on":{
+"en":"all on",
+"de":"alle an",
+"fr":"tout activer",
+"it":"tutti attivi",
+"rm":"tut en"
+},
+"off":{
+"en":"all off",
+"de":"alle aus",
+"fr":"tout désactiver",
+"it":"tutti spenti",
+"rm":"tut ora"
+}
+}
+},
+"more":[
+{
+"id":"build",
+"alias":[
+"case"
+],
+"order":5,
+"emoji":"🛠",
+"draw":"wrench",
+"mw":{
+"key":"Build yourself",
+"href":"/build",
+"names":{
+"de":"Bauen",
+"en":"Build yourself",
+"fr":"Construire",
+"it":"Costruire",
+"rm":"Construir"
+}
+},
+"sim":{
+"key":"Bauen",
+"row":"werkstatt",
+"names":{
+"de":"Bauen",
+"en":"Build yourself",
+"fr":"Construire",
+"it":"Costruire",
+"rm":"Construir"
+}
+},
+"reiter":[
+"uebersicht",
+"teile",
+"einkauf",
+"drucken",
+"montage",
+"verkabeln",
+"software",
+"inbetrieb",
+"fehler",
+"wartung"
+],
+"hinweis":"real-bauen (Elektro 01.11.2026): ein Eintrag «Bauen» in beiden, gleiche Reiter in gleicher Reihenfolge (MoveEye /build, Simulator werkstatt.gd); ersetzt «Gehäuse & Bau» (/case leitet weiter) und «Werkstatt» (alias case, Zeile werkstatt bleibt intern)."
+},
+{
+"id":"help",
+"order":10,
+"emoji":"📖",
+"draw":"help",
+"mw":{
+"key":"Manual",
+"href":"/help",
+"names":{
+"de":"Anleitung",
+"en":"Manual",
+"fr":"Mode d'emploi",
+"it":"Istruzioni",
+"rm":"Instrucziuns"
+}
+},
+"sim":{
+"key":"Anleitung",
+"row":"help",
+"names":{
+"de":"Anleitung",
+"en":"Manual",
+"fr":"Mode d'emploi",
+"it":"Istruzioni",
+"rm":"Instrucziuns"
+}
+}
+},
+{
+"id":"feedback",
+"order":30,
+"emoji":"💬",
+"draw":"chat",
+"mw":{
+"key":"Feedback to the developer",
+"href":"#m-fb",
+"names":{
+"de":"Rückmeldung an den Entwickler",
+"en":"Feedback to the developer",
+"fr":"Retour au développeur",
+"it":"Feedback allo sviluppatore",
+"rm":"Resposta al sviluppader"
+}
+},
+"sim":{
+"key":"Rückmeldung an den Entwickler",
+"row":"feedback",
+"names":{
+"de":"Rückmeldung an den Entwickler",
+"en":"Feedback to the developer",
+"fr":"Retour au développeur",
+"it":"Feedback allo sviluppatore",
+"rm":"Resposta al sviluppader"
+}
+}
+},
+{
+"id":"about",
+"order":40,
+"emoji":"ℹ",
+"draw":"info",
+"mw":{
+"key":"About MoveEye",
+"href":"#m-about",
+"names":{
+"de":"Über MoveEye",
+"en":"About MoveEye",
+"fr":"À propos de MoveEye",
+"it":"Informazioni su MoveEye",
+"rm":"Davart MoveEye"
+}
+},
+"sim":{
+"key":"Über den Simulator",
+"row":"about",
+"names":{
+"de":"Über den Simulator",
+"en":"About the simulator",
+"fr":"À propos du simulateur",
+"it":"Informazioni sul simulatore",
+"rm":"Davart il simulatur"
+}
+},
+"abweichung":"nennt das eigene Programm (Muster «Über …» gleich); beide zeigen dort das Versions-Paar"
+},
+{
+"id":"werk",
+"order":50,
+"emoji":"⚠",
+"draw":"trash",
+"mw":{
+"key":"⚠ Reset to factory settings …",
+"href":"#g2-sys",
+"names":{
+"de":"⚠ Auf Werkseinstellungen zurücksetzen …",
+"en":"⚠ Reset to factory settings …",
+"fr":"⚠ Rétablir les réglages d’usine …",
+"it":"⚠ Ripristinare le impostazioni di fabbrica …",
+"rm":"⚠ Restaurar ils parameters da fabrica …"
+}
+},
+"sim":{
+"key":"⚠ Auf Werkseinstellungen zurücksetzen …",
+"row":"werk",
+"names":{
+"de":"⚠ Auf Werkseinstellungen zurücksetzen …",
+"en":"⚠ Reset to factory settings …",
+"fr":"⚠ Rétablir les réglages d’usine …",
+"it":"⚠ Ripristinare le impostazioni di fabbrica …",
+"rm":"⚠ Restaurar ils parameters da fabrica …"
+}
+}
+}
+],
+"fertig":{
+"kind":"order",
+"emoji":"🛒",
+"draw":"cart",
+"standard":"komplett",
+"texts":{
+"hint":{
+"de":"Keine Lust zu basteln? MoveEye gibt es auch fixfertig – Basis, Komplett oder Autark. Anfrage über Feedback.",
+"en":"No time for tinkering? MoveEye also comes ready-made – Basic, Complete or Self-sufficient. Request via feedback.",
+"fr":"Pas envie de bricoler ? MoveEye existe aussi tout prêt – Base, Complet ou Autonome. Demande via le retour au développeur.",
+"it":"Niente voglia di costruire? MoveEye esiste anche già pronto – Base, Completo o Autonomo. Richiesta tramite il feedback.",
+"rm":"Nagina luschezza da far sez? MoveEye datti er fin e pront – Basa, Cumplet u Autarc. Dumonda via la resposta al sviluppader."
+},
+"button":{
+"de":"Fertig bestellen (Anfrage)",
+"en":"Order ready-made (request)",
+"fr":"Commander tout prêt (demande)",
+"it":"Ordinare pronto (richiesta)",
+"rm":"Empustar pront (dumonda)"
+},
+"topic":{
+"de":"Bestellung fertiges Gerät",
+"en":"Order a ready-made device",
+"fr":"Commande d’un appareil prêt",
+"it":"Ordine di un dispositivo pronto",
+"rm":"Empustaziun d’in apparat pront"
+},
+"price":{
+"de":"Preise auf Anfrage",
+"en":"Prices on request",
+"fr":"Prix sur demande",
+"it":"Prezzi su richiesta",
+"rm":"Pretschs sin dumonda"
+},
+"package":{
+"de":"Paket",
+"en":"Package",
+"fr":"Paquet",
+"it":"Pacchetto",
+"rm":"Pachet"
+},
+"contact":{
+"de":"Kontakt (E-Mail/Telefon)",
+"en":"Contact (e-mail/phone)",
+"fr":"Contact (e-mail/téléphone)",
+"it":"Contatto (e-mail/telefono)",
+"rm":"Contact (e-mail/telefon)"
+},
+"contact_note":{
+"de":"Für die Antwort mit dem Angebot. Die Angabe geht nur mit dieser Anfrage weg und steht in keinem Protokoll.",
+"en":"For the answer with the offer. It is only sent with this request and is not written to any log.",
+"fr":"Pour la réponse avec l’offre. Elle part seulement avec cette demande et n’apparaît dans aucun journal.",
+"it":"Per la risposta con l’offerta. Viene inviato solo con questa richiesta e non compare in nessun registro.",
+"rm":"Per la resposta cun l’offerta. L’indicaziun vegn tramessa mo cun questa dumonda e n’è en nagin protocol."
+},
+"contact_needed":{
+"de":"Bitte eine Kontaktangabe (E-Mail oder Telefon) eintragen – sonst ist keine Antwort möglich.",
+"en":"Please enter a contact (e-mail or phone) – otherwise no answer is possible.",
+"fr":"Merci d’indiquer un contact (e-mail ou téléphone) – sinon aucune réponse n’est possible.",
+"it":"Inserisci un contatto (e-mail o telefono) – altrimenti non è possibile rispondere.",
+"rm":"Endatescha per plaschair in contact (e-mail u telefon) – uschiglio n’è nagina resposta pussaivla."
+},
+"text":{
+"de":"Ich möchte MoveEye fixfertig bestellen: Paket «{paket}».\nAnzahl: 1\nWünsche / Fragen: ",
+"en":"I would like to order MoveEye ready-made: package «{paket}».\nQuantity: 1\nWishes / questions: ",
+"fr":"Je souhaite commander MoveEye tout prêt : paquet «{paket}».\nQuantité : 1\nSouhaits / questions : ",
+"it":"Vorrei ordinare MoveEye già pronto: pacchetto «{paket}».\nQuantità: 1\nDesideri / domande: ",
+"rm":"Jau vuless empustar MoveEye fin e pront: pachet «{paket}».\nDumber: 1\nGiavischs / dumondas: "
+}
+},
+"pakete":[
+{
+"id":"basis",
+"names":{
+"de":"Basis",
+"en":"Basic",
+"fr":"Base",
+"it":"Base",
+"rm":"Basa"
+},
+"desc":{
+"de":"Kopf + Wärmebild",
+"en":"Head + thermal camera",
+"fr":"Tête + caméra thermique",
+"it":"Testa + termocamera",
+"rm":"Chau + camera termica"
+}
+},
+{
+"id":"komplett",
+"names":{
+"de":"Komplett",
+"en":"Complete",
+"fr":"Complet",
+"it":"Completo",
+"rm":"Cumplet"
+},
+"desc":{
+"de":"mit Weitwinkel, Ton, Sensoren",
+"en":"with wide angle, sound, sensors",
+"fr":"avec grand angle, son, capteurs",
+"it":"con grandangolo, audio, sensori",
+"rm":"cun grond angul, tun, sensurs"
+}
+},
+{
+"id":"autark",
+"names":{
+"de":"Autark",
+"en":"Self-sufficient",
+"fr":"Autonome",
+"it":"Autonomo",
+"rm":"Autarc"
+},
+"desc":{
+"de":"mit Akku und Ladequelle",
+"en":"with battery and charging source",
+"fr":"avec batterie et source de recharge",
+"it":"con batteria e fonte di ricarica",
+"rm":"cun accu e funtauna da chargiar"
+}
+}
+]
+},
+"more_order":[
+"build",
+"help",
+"feedback",
+"about",
+"werk"
+],
+"more_mw_elsewhere":{
+"werk":"settings:sys"
+},
+"more_mw_elsewhere_note":"3.88 (Klar Etappe 1, Besitzer 13.11.2026): in MoveEye stehen «Einrichtung» und «Auf Werkseinstellungen zurücksetzen» unter Einstellungen → System (nicht mehr unter «Mehr»); der Simulator behält «werk» in «Mehr» - Abweichung gemeldet.",
+"shared":{
+"simple":{
+"mw":"CFG ui_simple",
+"sim":"ui_simple",
+"values":[
+true,
+false
+],
+"note":"E1: eine Einfach/Experte-Wahl für alles (MoveEye-Standard, Seiten und Simulator)"
+},
+"icons":{
+"mw":"mw-icons (web_ui)",
+"sim":"ui_icons",
+"values":[
+"color",
+"plain"
+]
+},
+"lang":{
+"mw":"CFG lang",
+"sim":"i18n.gd Wahl",
+"values":[
+"auto",
+"de",
+"fr",
+"it",
+"rm",
+"en"
+],
+"note":"E2: eine Sprache (mw-lang folgt CFG lang)"
+},
+"motion":{
+"mw":"CFG reduce_motion",
+"sim":"reduce_motion",
+"values":[
+"auto",
+"on",
+"off"
+],
+"sim_values":{
+"auto":"auto",
+"on":"an",
+"off":"aus"
+},
+"note":"«Bewegung reduzieren»"
+},
+"voice":{
+"mw":"CFG voice_mode",
+"sim":"Stimme.modus()",
+"values":[
+"on",
+"off",
+"subtitles"
+],
+"sim_values":{
+"on":"an",
+"off":"aus",
+"subtitles":"untertitel"
+},
+"note":"«Stimme»"
+},
+"tours":{
+"mw":"CFG tours_auto",
+"sim":"tour_auto",
+"values":[
+true,
+false
+],
+"note":"Rundgang beim ersten Besuch von selbst"
+},
+"blinki":{
+"mw":"CFG blinki_on",
+"sim":"blinki_on",
+"values":[
+true,
+false
+],
+"note":"Blinki zeigen"
+},
+"news":{
+"mw":"CFG news_popup",
+"sim":"news_popup",
+"values":[
+true,
+false
+],
+"note":"«Neu in …» nach einem Update zeigen"
+},
+"news_links":{
+"mw":"CFG news_links",
+"sim":"news_links",
+"values":[
+"auto",
+"on",
+"off"
+],
+"note":"«Links zu Neuerungen» (Entwickler-Bereich): auto = Standard aus «projekt_veroeffentlicht» (false: an, true: aus)"
+},
+"dev_area":{
+"mw":"CFG dev_area",
+"sim":"dev_area",
+"values":[
+true,
+false
+],
+"dir":"mw->sim",
+"note":"nur der Besitzer schaltet in MoveEye; das Entwickler-Fenster im Simulator nur damit (und nicht im Kinder- oder Bedienermodus)"
+}
+},
+"sync":{
+"field":"ui",
+"feature":"ui1",
+"keys":[
+"simple",
+"icons",
+"lang",
+"motion",
+"voice",
+"tours",
+"blinki",
+"news",
+"news_links"
+],
+"rule":"last_wins",
+"tie":"mw",
+"reconnect":"mw",
+"lead_only":true,
+"gap_s":3
+},
+"level":{
+"off":{
+"col":"#2fd35a",
+"names":{
+"de":"Aus",
+"en":"Off",
+"fr":"Désactivé",
+"it":"Spento",
+"rm":"Deactivà"
+}
+},
+"watch":{
+"col":"#ff8a1f",
+"names":{
+"de":"Wachsam",
+"en":"Watchful",
+"fr":"Vigilant",
+"it":"Vigile",
+"rm":"Vigilant"
+}
+},
+"full":{
+"col":"#ff2a2a",
+"names":{
+"de":"Voll",
+"en":"Full protection",
+"fr":"Protection complète",
+"it":"Protezione completa",
+"rm":"Protecziun cumpletta"
+}
+},
+"walktest":{
+"col":"#3b7bff",
+"names":{
+"de":"Gehtest",
+"en":"Walk test",
+"fr":"Test de passage",
+"it":"Test di passaggio",
+"rm":"Test da passar"
+}
+},
+"arming":{
+"names":{
+"de":"in",
+"en":"in",
+"fr":"dans",
+"it":"tra",
+"rm":"en"
+}
+}
+},
+"hint":{
+"push":{
+"de":"Push (Test-Postfach)",
+"en":"Push (test inbox)",
+"fr":"Push (boîte de test)",
+"it":"Push (casella di prova)",
+"rm":"Push (chascha da test)"
+},
+"push_real":{
+"de":"Push",
+"en":"Push",
+"fr":"Push",
+"it":"Push",
+"rm":"Push"
+},
+"same":{
+"de":"gleiche Nummer",
+"en":"same number",
+"fr":"même numéro",
+"it":"stesso numero",
+"rm":"medem numer"
+},
+"sim_older":{
+"de":"Simulator älter",
+"en":"Simulator older",
+"fr":"Simulateur plus ancien",
+"it":"Simulatore più vecchio",
+"rm":"Simulatur pli vegl"
+},
+"mw_older":{
+"de":"MoveEye älter",
+"en":"MoveEye older",
+"fr":"MoveEye plus ancien",
+"it":"MoveEye più vecchio",
+"rm":"MoveEye pli vegl"
+},
+"update_sim":{
+"de":"Simulator aktualisieren",
+"en":"Update the simulator",
+"fr":"Mettre à jour le simulateur",
+"it":"Aggiorna il simulatore",
+"rm":"Actualisar il simulatur"
+},
+"update_mw":{
+"de":"MoveEye aktualisieren",
+"en":"Update MoveEye",
+"fr":"Mettre à jour MoveEye",
+"it":"Aggiorna MoveEye",
+"rm":"Actualisar MoveEye"
+},
+"locked":{
+"de":"MoveEye ist gesperrt (Bedienermodus): nur die Hauptschalter",
+"en":"MoveEye is locked (operator mode): only the main switches",
+"fr":"MoveEye est verrouillé (mode opérateur) : seulement les interrupteurs principaux",
+"it":"MoveEye è bloccato (modalità operatore): solo gli interruttori principali",
+"rm":"MoveEye è bloccà (modus d’operatur): mo ils interruptures principals"
+},
+"unlock":{
+"de":"Entsperren (PIN von MoveEye)",
+"en":"Unlock (PIN of MoveEye)",
+"fr":"Déverrouiller (PIN de MoveEye)",
+"it":"Sblocca (PIN di MoveEye)",
+"rm":"Debloccar (PIN da MoveEye)"
+},
+"wrong_pin":{
+"de":"falsche PIN",
+"en":"wrong PIN",
+"fr":"PIN erroné",
+"it":"PIN errato",
+"rm":"PIN sbaglià"
+},
+"taken":{
+"de":"Ansicht von MoveEye übernommen",
+"en":"View taken over from MoveEye",
+"fr":"Vue reprise de MoveEye",
+"it":"Vista ripresa da MoveEye",
+"rm":"Vista surpigliada da MoveEye"
+},
+"neu_titel":{
+"de":"Neu in dieser Version",
+"en":"New in this version",
+"fr":"Nouveau dans cette version",
+"it":"Novità di questa versione",
+"rm":"Nov en questa versiun"
+},
+"neu_gesehen":{
+"de":"{a} von {b} gesehen",
+"en":"{a} of {b} seen",
+"fr":"{a} sur {b} vus",
+"it":"{a} di {b} visti",
+"rm":"{a} da {b} vis"
+},
+"neu_klein":{
+"de":"Kleines und Korrekturen",
+"en":"Small things and fixes",
+"fr":"Petites choses et corrections",
+"it":"Piccole cose e correzioni",
+"rm":"Pitschnas chaussas e correcturas"
+},
+"neu_ok":{
+"de":"OK, alles gesehen",
+"en":"OK, all seen",
+"fr":"OK, tout vu",
+"it":"OK, visto tutto",
+"rm":"OK, vis tut"
+},
+"neu_spaeter":{
+"de":"Später",
+"en":"Later",
+"fr":"Plus tard",
+"it":"Più tardi",
+"rm":"Pli tard"
+},
+"neu_link":{
+"de":"Zur Funktion ›",
+"en":"Go there ›",
+"fr":"Y aller ›",
+"it":"Vai lì ›",
+"rm":"Ir là ›"
+},
+"neu_in_mw":{
+"de":"in MoveEye",
+"en":"in MoveEye",
+"fr":"dans MoveEye",
+"it":"in MoveEye",
+"rm":"en MoveEye"
+},
+"neu_in_sim":{
+"de":"im Simulator",
+"en":"in the simulator",
+"fr":"dans le simulateur",
+"it":"nel simulatore",
+"rm":"en il simulatur"
+},
+"neu_links":{
+"de":"Links zu Neuerungen",
+"en":"Links to what is new",
+"fr":"Liens vers les nouveautés",
+"it":"Link alle novità",
+"rm":"Links a las novitads"
+}
+},
+"neu_punkte":{
+"moveeye":{
+"5.28.0":{
+"punkte":[
+{
+"id":"streifen",
+"ziel":{
+"seite":"/?vo=1"
+},
+"name":{
+"de":"Tasten neben dem Live-Bild",
+"en":"Buttons beside the live picture",
+"fr":"Touches à côté de l’image en direct",
+"it":"Tasti accanto all’immagine dal vivo",
+"rm":"Tastas sper il maletg live"
+},
+"text":{
+"de":"Im Vollbild stehen Uhrzeit, Akku und Radio neben dem Bild. ＋ fügt mehr hinzu, lange drücken ordnet.",
+"en":"In full screen the time, battery and radio stand beside the picture. ＋ adds more, hold to arrange.",
+"fr":"En plein écran, l’heure, la batterie et la radio sont à côté de l’image. ＋ en ajoute, un appui long les range.",
+"it":"A schermo intero ora, batteria e radio stanno accanto all’immagine. ＋ ne aggiunge altri, tenere premuto li ordina.",
+"rm":"En l’entir visur stattan ura, accu e radio sper il maletg. ＋ agiunta dapli, smatgar ditg ordinescha."
+},
+"link":{
+"de":"Zum Vollbild ›",
+"en":"To full screen ›",
+"fr":"Vers le plein écran ›",
+"it":"A schermo intero ›",
+"rm":"Tar l’entir visur ›"
+}
+}
+]
+},
+"5.27.0":{
+"punkte":[
+{
+"id":"tour",
+"ziel":{
+"seite":"/karte?touren=1"
+},
+"name":{
+"de":"Tour abspielen",
+"en":"Play the tour",
+"fr":"Lire la randonnée",
+"it":"Riproduci l’escursione",
+"rm":"Far ir la tura"
+},
+"text":{
+"de":"Touren auf der 3D-Karte abspielen: Tour antippen, dann ▶ Tour abspielen.",
+"en":"Play tours on the 3D map: tap a tour, then ▶ Play the tour.",
+"fr":"Lire les randonnées sur la carte 3D : touche une randonnée, puis ▶ Lire la randonnée.",
+"it":"Riproduci le escursioni sulla mappa 3D: tocca un’escursione, poi ▶ Riproduci l’escursione.",
+"rm":"Far ir turas sin la charta 3D: tutga ina tura, lura ▶ Far ir la tura."
+},
+"link":{
+"de":"Zur Karte ›",
+"en":"To the map ›",
+"fr":"Vers la carte ›",
+"it":"Alla mappa ›",
+"rm":"Tar la charta ›"
+}
+}
+],
+"klein":{
+"de":"Dieses Fenster führt jetzt mit einem Tipp direkt zur Neuerung und merkt sich, was du gesehen hast.",
+"en":"This window now takes you straight to what is new with one tap and remembers what you have seen.",
+"fr":"Cette fenêtre mène maintenant d’un geste à la nouveauté et retient ce que tu as vu.",
+"it":"Questa finestra ora porta con un tocco alla novità e ricorda ciò che hai visto.",
+"rm":"Questa fanestra maina ussa cun in tutg directamain a la novitad e sa regorda da quai che ti has vis."
+}
+},
+"5.26.0":{
+"punkte":[
+{
+"id":"hoehe",
+"ziel":{
+"seite":"/karte"
+},
+"name":{
+"de":"Karte «Höhe»",
+"en":"Map «Height»",
+"fr":"Carte «Altitude»",
+"it":"Mappa «Quota»",
+"rm":"Charta «Autezza»"
+},
+"text":{
+"de":"Farben zeigen, wie hoch das Gelände liegt. Antippen zeigt die genaue Höhe.",
+"en":"Colours show how high the ground is. A tap shows the exact height.",
+"fr":"Les couleurs montrent l’altitude du terrain. Un toucher donne l’altitude exacte.",
+"it":"I colori mostrano l’altezza del terreno. Un tocco mostra la quota esatta.",
+"rm":"Colurs mussan l’autezza dal terren. In tutg mussa l’autezza exacta."
+},
+"link":{
+"de":"Zur Karte ›",
+"en":"To the map ›",
+"fr":"Vers la carte ›",
+"it":"Alla mappa ›",
+"rm":"Tar la charta ›"
+}
+},
+{
+"id":"ebenen",
+"ziel":{
+"seite":"/karte"
+},
+"name":{
+"de":"Ein Knopf für alle Karten",
+"en":"One button for all maps",
+"fr":"Un bouton pour toutes les cartes",
+"it":"Un pulsante per tutte le mappe",
+"rm":"In buttun per tut las chartas"
+},
+"text":{
+"de":"Oben links auf der Karte: Standard, Topo, Höhe, swisstopo, 2D oder 3D.",
+"en":"Top left on the map: Standard, Topo, Height, swisstopo, 2D or 3D.",
+"fr":"En haut à gauche sur la carte : Standard, Topo, Altitude, swisstopo, 2D ou 3D.",
+"it":"In alto a sinistra sulla mappa: Standard, Topo, Quota, swisstopo, 2D o 3D.",
+"rm":"Sura a sanestra sin la charta: Standard, Topo, Autezza, swisstopo, 2D u 3D."
+},
+"link":{
+"de":"Zur Karte ›",
+"en":"To the map ›",
+"fr":"Vers la carte ›",
+"it":"Alla mappa ›",
+"rm":"Tar la charta ›"
+}
+}
+],
+"klein":{
+"de":"«Setzen» (Zelt, Velo, Feuerstelle …) liegt unter der Karte. Das Protokoll zeigt zuerst die neusten Zeilen. QR-Karten werden schneller gelesen. Eine geschlossene Gruppe in den Einstellungen geht nicht mehr von selbst auf.",
+"en":"«Set» (tent, bike, fireplace …) is below the map. The log shows the newest lines first. QR cards are read faster. A closed group in the settings no longer opens by itself.",
+"fr":"«Placer» (tente, vélo, foyer …) se trouve sous la carte. Le journal montre d’abord les lignes les plus récentes. Les cartes QR sont lues plus vite. Un groupe fermé dans les réglages ne s’ouvre plus tout seul.",
+"it":"«Posa» (tenda, bici, focolare …) è sotto la mappa. Il registro mostra prima le righe più recenti. Le carte QR vengono lette più in fretta. Un gruppo chiuso nelle impostazioni non si apre più da solo.",
+"rm":"«Metter» (tenda, velo, fueraj …) è sut la charta. Il protocol mussa l’emprim las lingias las pli novas. Cartas QR vegnan legidas pli svelt. Ina gruppa serrada en ils parameters na s’avra betg pli da sasez."
+}
+},
+"5.25.0":{
+"punkte":[
+{
+"id":"seiten",
+"ziel":{
+"seite":"/more"
+},
+"name":{
+"de":"Unterseiten neu gestaltet",
+"en":"Redesigned pages",
+"fr":"Pages redessinées",
+"it":"Pagine ridisegnate",
+"rm":"Paginas cun nov design"
+},
+"text":{
+"de":"Grosse Kacheln und klare Zeilen. Seltenes klappt erst beim Antippen auf.",
+"en":"Large tiles and clear rows. Rarely used things open only with a tap.",
+"fr":"De grandes tuiles et des lignes claires. Le reste ne s’ouvre qu’en touchant.",
+"it":"Riquadri grandi e righe chiare. Ciò che serve di rado si apre solo con un tocco.",
+"rm":"Grondas plattas e lingias cleras. Quai ch’ins dovra darar s’avra pir cun in tutg."
+},
+"link":{
+"de":"Zu «Mehr» ›",
+"en":"To «More» ›",
+"fr":"Vers «Plus» ›",
+"it":"A «Altro» ›",
+"rm":"Tar «Dapli» ›"
+}
+},
+{
+"id":"spielecke",
+"ziel":{
+"seite":"/party"
+},
+"name":{
+"de":"Spielecke mit Suche",
+"en":"Game corner with search",
+"fr":"Coin jeux avec recherche",
+"it":"Angolo giochi con ricerca",
+"rm":"Chantun da gieus cun tschertga"
+},
+"text":{
+"de":"Spiele suchen oder nach Gruppe wählen.",
+"en":"Search games or choose by group.",
+"fr":"Chercher un jeu ou choisir par groupe.",
+"it":"Cercare i giochi o sceglierli per gruppo.",
+"rm":"Tschertgar gieus u tscherner tenor gruppa."
+},
+"link":{
+"de":"Zur Spielecke ›",
+"en":"To the game corner ›",
+"fr":"Vers le coin jeux ›",
+"it":"All’angolo giochi ›",
+"rm":"Tar il chantun da gieus ›"
+}
+}
+],
+"klein":{
+"de":"Ein Tipp auf einen QR-Code zeigt ihn gross. Der Not-Aus der Servos steht immer zuoberst. Homepage: Knopf «Kapitel 7».",
+"en":"A tap on a QR code shows it large. The emergency stop of the servos is always at the top. Homepage: button «Chapter 7».",
+"fr":"Un toucher sur un code QR l’agrandit. L’arrêt d’urgence des servos est toujours tout en haut. Page d’accueil : bouton «Chapitre 7».",
+"it":"Un tocco su un codice QR lo ingrandisce. L’arresto d’emergenza dei servo è sempre in cima. Homepage: pulsante «Capitolo 7».",
+"rm":"In tutg sin in code QR al mussa grond. Il stop d’urgenza dals servos è adina sisum. Homepage: buttun «Chapitel 7»."
+}
+},
+"5.24.0":{
+"punkte":[
+{
+"id":"blatt",
+"ziel":{
+"seite":"/?blatt=1"
+},
+"name":{
+"de":"Blatt-Scanner",
+"en":"Sheet scanner",
+"fr":"Scanner de feuilles",
+"it":"Scanner di fogli",
+"rm":"Scanner da fegls"
+},
+"text":{
+"de":"Ein Blatt vor die Kamera halten: Foto, ausgeschnitten und gerade gerechnet.",
+"en":"Hold a sheet in front of the camera: photo, cut out and straightened.",
+"fr":"Tenir une feuille devant la caméra : photo, découpée et redressée.",
+"it":"Tenere un foglio davanti alla telecamera: foto, ritagliata e raddrizzata.",
+"rm":"Tegnair in fegl davant la camera: foto, tagliada or e drizzada."
+},
+"link":{
+"de":"Zum Blatt-Scanner ›",
+"en":"To the sheet scanner ›",
+"fr":"Vers le scanner ›",
+"it":"Allo scanner ›",
+"rm":"Tar il scanner ›"
+}
+},
+{
+"id":"versteck",
+"ziel":{
+"seite":"/tausch/versteck"
+},
+"name":{
+"de":"Verstecktes im Kanal",
+"en":"Hidden in the channel",
+"fr":"Caché dans le canal",
+"it":"Nascosto nel canale",
+"rm":"Zuppà en il chanal"
+},
+"text":{
+"de":"Neu aufgebaut: fünf Kanäle in Gruppen, Seltenes unter «Mehr».",
+"en":"Rebuilt: five channels in groups, rarely used things under «More».",
+"fr":"Reconstruit : cinq canaux en groupes, le reste sous «Plus».",
+"it":"Rifatto: cinque canali in gruppi, il resto sotto «Altro».",
+"rm":"Construì da nov: tschintg chanals en gruppas, il rest sut «Dapli»."
+},
+"link":{
+"de":"Zum Versteck ›",
+"en":"Go there ›",
+"fr":"Y aller ›",
+"it":"Vai lì ›",
+"rm":"Ir là ›"
+}
+}
+],
+"klein":{
+"de":"19 Spiele laufen auf der eigenen Homepage (Einstellungen › System & Updates › Entwickler › Homepage). Spielesammlung: «Racer» entfernt, Hextris behält die Punkte. Der Upload-Schlüssel der Homepage lässt sich wieder setzen.",
+"en":"19 games run on your own homepage (Settings › System & updates › Developer › Homepage). Game collection: «Racer» removed, Hextris keeps the score. The upload key of the homepage can be set again.",
+"fr":"19 jeux tournent sur ta propre page d’accueil (Réglages › Système › Développeur › Homepage). Collection de jeux : «Racer» retiré, Hextris garde les points. La clé d’envoi de la page peut de nouveau être définie.",
+"it":"19 giochi girano sulla tua homepage (Impostazioni › Sistema › Sviluppatore › Homepage). Raccolta di giochi: «Racer» rimosso, Hextris conserva i punti. La chiave di caricamento della homepage si può di nuovo impostare.",
+"rm":"19 gieus van sin l’atgna homepage (Parameters › Sistem › Sviluppader › Homepage). Collecziun da gieus: «Racer» allontanà, Hextris tegna ils puncts. La clav da chargiar si da la homepage po puspè vegnir messa."
+}
+}
+},
+"sim":{
+"3.130.0":{
+"punkte":[
+{
+"id":"fenster",
+"ziel":{
+"sim_einstellung":"news_popup"
+},
+"name":{
+"de":"Neuerungen mit Link",
+"en":"News with a link",
+"fr":"Nouveautés avec lien",
+"it":"Novità con link",
+"rm":"Novitads cun link"
+},
+"text":{
+"de":"Eine Zeile antippen öffnet die richtige Stelle. Ob das Fenster kommt, stellst du unter «Updates» ein.",
+"en":"Tapping a row opens the right place. Whether this window appears is set under «Updates».",
+"fr":"Toucher une ligne ouvre le bon endroit. L’affichage de cette fenêtre se règle sous «Mises à jour».",
+"it":"Toccando una riga si apre il punto giusto. Se questa finestra compare, si imposta in «Aggiornamenti».",
+"rm":"Tutgar ina lingia avra il dretg lieu. Sche questa fanestra cumpara, tschernas ti sut «Actualisaziuns»."
+},
+"link":{
+"de":"Zu den Updates ›",
+"en":"To the updates ›",
+"fr":"Vers les mises à jour ›",
+"it":"Agli aggiornamenti ›",
+"rm":"Tar las actualisaziuns ›"
+}
+},
+{
+"id":"stick",
+"ziel":{
+"sim_einstellung":"pad_inv_y"
+},
+"name":{
+"de":"Rechter Stick überall gleich",
+"en":"Right stick the same everywhere",
+"fr":"Stick droit partout pareil",
+"it":"Stick destro uguale ovunque",
+"rm":"Stick dretg dapertut tuttina"
+},
+"text":{
+"de":"Stick hoch heisst Blick hoch, jetzt auch in der Karte des Grossvaters. Umkehren geht mit «Y umkehren».",
+"en":"Stick up means view up, now also in Grandfather’s map. To invert it, use «Invert Y».",
+"fr":"Stick en haut, vue en haut, maintenant aussi dans La carte du grand-père. Pour inverser : «Inverser Y».",
+"it":"Stick su significa vista su, ora anche ne La mappa del nonno. Per invertire: «Invertire Y».",
+"rm":"Stick si vul dir vista si, ussa era en La charta dal tat. Per invertir: «Invertir Y»."
+},
+"link":{
+"de":"Zur Einstellung ›",
+"en":"To the setting ›",
+"fr":"Vers le réglage ›",
+"it":"All’impostazione ›",
+"rm":"Tar l’opziun ›"
+}
+}
+],
+"klein":{
+"de":"Es ist immer nur ein grosses Fenster offen, das vorherige schliesst von selbst.",
+"en":"Only one large window is open at a time, the previous one closes by itself.",
+"fr":"Une seule grande fenêtre est ouverte à la fois, la précédente se ferme toute seule.",
+"it":"È aperta sempre una sola finestra grande, la precedente si chiude da sola.",
+"rm":"I è adina averta mo ina gronda fanestra, la precedenta sa serra da sasez."
+}
+},
+"3.129.0":{
+"keine":"nur Verbesserungen zu 3.128.0 und eine Korrektur",
+"klein":{
+"de":"Figur gestalten: «Regler» und «Farben» sind zugeklappt, die Seite ist auf dem Handy kürzer. Deine eigene Figur als Enkel hat keinen Bart. Kapitel 2: Die Leiter reicht bis zur Oberkante der Wand.",
+"en":"Design the figure: «Sliders» and «Colours» are folded, the page is shorter on the phone. Your own figure as the grandson has no beard. Chapter 2: the ladder reaches the top of the wall.",
+"fr":"Créer le personnage : «Curseurs» et «Couleurs» sont repliés, la page est plus courte sur le téléphone. Ton propre personnage en petit-fils n’a pas de barbe. Chapitre 2 : l’échelle atteint le haut de la paroi.",
+"it":"Crea il personaggio: «Cursori» e «Colori» sono chiusi, la pagina è più corta sul telefono. Il tuo personaggio come nipote non ha la barba. Capitolo 2: la scala arriva fino al bordo superiore della parete.",
+"rm":"Crear la figura: «Reguladers» e «Colurs» èn serrads, la pagina è pli curta sin il telefonin. Tia atgna figura sco abiadi n’ha betg barba. Chapitel 2: la stgala tanscha fin sisum la paraid."
+}
+},
+"3.128.0":{
+"punkte":[
+{
+"id":"figur",
+"ziel":{
+"sim_aktion":{
+"action":"explore",
+"frei":true,
+"gestalten":true
+}
+},
+"name":{
+"de":"Neue Spielfigur",
+"en":"New figure",
+"fr":"Nouveau personnage",
+"it":"Nuovo personaggio",
+"rm":"Nova figura"
+},
+"text":{
+"de":"Gesicht, Haare, Hut und Kleider selbst gestalten. Die Figur spielt auch in der Geschichte mit.",
+"en":"Design face, hair, hat and clothes yourself. The figure also plays in the story.",
+"fr":"Choisir le visage, les cheveux, le chapeau et les habits. Le personnage joue aussi dans l’histoire.",
+"it":"Scegliere viso, capelli, cappello e vestiti. Il personaggio partecipa anche alla storia.",
+"rm":"Tscherner fatscha, chavels, chapè e vestgids. La figura gioga era en l’istorgia."
+},
+"link":{
+"de":"Zur Figur ›",
+"en":"To the figure ›",
+"fr":"Vers le personnage ›",
+"it":"Al personaggio ›",
+"rm":"Tar la figura ›"
+}
+}
+],
+"klein":{
+"de":"Maggies Knurren kommt von ihr selbst. «Hängst du fest?» erscheint bei langen Rätseln später.",
+"en":"Maggie’s growl comes from Maggie herself. «Are you stuck?» appears later in long puzzles.",
+"fr":"Le grognement de Maggie vient d’elle-même. L’aide «bloqué ?» apparaît plus tard dans les longues énigmes.",
+"it":"Il ringhio di Maggie viene da lei stessa. L’aiuto «sei bloccato?» compare più tardi negli enigmi lunghi.",
+"rm":"Il grugnim da Maggie vegn dad ella sezza. L’agid «es ti bloccà?» cumpara pli tard en ils lungs legns."
+}
+},
+"3.127.0":{
+"punkte":[
+{
+"id":"kapitel7",
+"ziel":{
+"sim_aktion":{
+"action":"kit",
+"do":"grossvater"
+}
+},
+"name":{
+"de":"Kapitel 7: Das Tal der drei Steine",
+"en":"Chapter 7: The valley of the three stones",
+"fr":"Chapitre 7 : La vallée des trois pierres",
+"it":"Capitolo 7: La valle delle tre pietre",
+"rm":"Chapitel 7: La val dals trais craps"
+},
+"text":{
+"de":"«Die Karte des Grossvaters» geht weiter, mit Lia und Maggie durch ein enges, grünes Tal.",
+"en":"«Grandfather’s map» goes on, with Lia and Maggie through a narrow, green valley.",
+"fr":"«La carte du grand-père» continue, avec Lia et Maggie dans une vallée étroite et verte.",
+"it":"«La mappa del nonno» continua, con Lia e Maggie in una valle stretta e verde.",
+"rm":"«La charta dal tat» va vinavant, cun Lia e Maggie tras ina val stretga e verda."
+},
+"link":{
+"de":"Zur Kapitelwahl ›",
+"en":"To the chapters ›",
+"fr":"Vers les chapitres ›",
+"it":"Ai capitoli ›",
+"rm":"Tar ils chapitels ›"
+}
+}
+],
+"klein":{
+"de":"Maggies Bellen kommt in allen Kapiteln von ihr selbst und ist besser zu hören.",
+"en":"Maggie’s barking comes from Maggie herself in every chapter and is easier to hear.",
+"fr":"Dans tous les chapitres, l’aboiement de Maggie vient d’elle-même et s’entend mieux.",
+"it":"In tutti i capitoli l’abbaiare di Maggie viene da lei stessa e si sente meglio.",
+"rm":"En tut ils chapitels vegn il giappar da Maggie dad ella sezza ed è pli bain d’udir."
+}
+},
+"3.126.0":{
+"punkte":[
+{
+"id":"quad",
+"ziel":{
+"sim_aktion":{
+"action":"roboter",
+"do":"open",
+"variante":"q4"
+}
+},
+"name":{
+"de":"Quad und Mover neu",
+"en":"Quad and Mover renewed",
+"fr":"Quad et Mover renouvelés",
+"it":"Quad e Mover rinnovati",
+"rm":"Quad e Mover renovads"
+},
+"text":{
+"de":"Neues Aussehen. Mit dem Controller lenkt der linke Stick, R2 gibt Gas, L2 bremst.",
+"en":"New look. With the controller the left stick steers, R2 accelerates, L2 brakes.",
+"fr":"Nouvelle apparence. À la manette, le stick gauche dirige, R2 accélère, L2 freine.",
+"it":"Nuovo aspetto. Con il controller la levetta sinistra sterza, R2 accelera, L2 frena.",
+"rm":"Nova cumparsa. Cun il controller maina il stick sanester, R2 dat gas, L2 frena."
+},
+"link":{
+"de":"Zum Labor ›",
+"en":"To the lab ›",
+"fr":"Vers le labo ›",
+"it":"Al laboratorio ›",
+"rm":"Tar il labor ›"
+}
+}
+],
+"klein":{
+"de":"Geheime Höhle: Der Roboter lässt sich am PC wieder mit Tasten und Controller steuern.",
+"en":"Secret cave: on the PC the robot can be steered with keys and controller again.",
+"fr":"Grotte secrète : sur PC, le robot se pilote de nouveau au clavier et à la manette.",
+"it":"Grotta segreta: sul PC il robot si guida di nuovo con tasti e controller.",
+"rm":"Tauna secreta: al PC sa lascha il robot puspè manar cun tastas e controller."
+}
+}
+}
+},
+"neu_ziele":{
+"3.40.0":{
+"seite":"/build",
+"sim_aktion":{
+"action":"werkstatt",
+"do":"open"
+}
+},
+"3.39.0":{
+"anker":"sec:Device & help",
+"sim_menue":"System/Gerät & Hilfe"
+},
+"3.38.0":{
+"einstellung":"backup_type",
+"sim_menue":"System/Sicherung"
+},
+"3.37.0":{
+"sim_einstellung":"foto_tex"
+},
+"3.36.0":{
+"sim_einstellung":"fig_mensch_load"
+},
+"3.34.0":{
+"seite":"/case",
+"sim_aktion":{
+"action":"werkstatt",
+"do":"open"
+}
+},
+"3.33.0":{
+"seite":"/hilfe/fehler",
+"sim_aktion":{
+"action":"mehr",
+"do":"open",
+"id":"diag"
+}
+},
+"3.30.0":{
+"einstellung":"dev_area"
+},
+"3.27.0":{
+"einstellung":"update_mode",
+"sim_einstellung":"update_mode"
+}
+},
+"subs":{
+"follow":{
+"order":10,
+"names":{
+"de":"Nachführen",
+"en":"Following",
+"fr":"Suivi",
+"it":"Inseguimento",
+"rm":"Suandar"
+},
+"keys":[
+"track_*",
+"manual_hold"
+]
+},
+"servotype":{
+"order":15,
+"names":{
+"de":"Servo-Typ",
+"en":"Servo type",
+"fr":"Type de servo",
+"it":"Tipo di servo",
+"rm":"Tip da servo"
+},
+"keys":[
+"pan_servo_type",
+"tilt_servo_type",
+"pan_servo_deg",
+"pan_servo_min_us",
+"pan_servo_max_us",
+"tilt_servo_deg",
+"tilt_servo_min_us",
+"tilt_servo_max_us"
+]
+},
+"limits":{
+"order":20,
+"names":{
+"de":"Grenzen & Richtung",
+"en":"Limits & direction",
+"fr":"Limites et sens",
+"it":"Limiti e direzione",
+"rm":"Limits e direcziun"
+},
+"keys":[
+"invert_pan",
+"invert_tilt",
+"pan_servo_range",
+"pan_limit",
+"tilt_limit",
+"cont_set_mid",
+"cont_dps"
+]
+},
+"ovcam":{
+"order":30,
+"names":{
+"de":"Übersichtskamera",
+"en":"Overview camera",
+"fr":"Caméra d’ensemble",
+"it":"Telecamera panoramica",
+"rm":"Camera da survista"
+},
+"keys":[
+"kopf_ov*"
+]
+},
+"park":{
+"order":40,
+"names":{
+"de":"Ruhe & Rückkehr",
+"en":"Rest & return",
+"fr":"Repos et retour",
+"it":"Riposo e ritorno",
+"rm":"Pausa e return"
+},
+"keys":[
+"kopf_return*",
+"kopf_park*",
+"kopf_home_point",
+"kopf_night_*"
+]
+},
+"aimodel":{
+"order":50,
+"names":{
+"de":"KI-Modell",
+"en":"AI model",
+"fr":"Modèle IA",
+"it":"Modello IA",
+"rm":"Model IA"
+},
+"keys":[
+"ai_model",
+"ai_own_url",
+"ai_own_auto"
+]
+},
+"species":{
+"order":60,
+"names":{
+"de":"Tierart",
+"en":"Species",
+"fr":"Espèce",
+"it":"Specie",
+"rm":"Spezia"
+},
+"keys":[
+"species_*"
+]
+},
+"display":{
+"order":70,
+"names":{
+"de":"Anzeige",
+"en":"Display",
+"fr":"Affichage",
+"it":"Visualizzazione",
+"rm":"Visualisaziun"
+},
+"keys":[
+"highlight_red",
+"show_tracks",
+"show_mask",
+"show_hud",
+"show_zones"
+]
+},
+"align":{
+"order":80,
+"names":{
+"de":"Ausrichtung",
+"en":"Alignment",
+"fr":"Alignement",
+"it":"Allineamento",
+"rm":"Orientaziun"
+},
+"keys":[
+"thermal_mirror",
+"thermal_zoom",
+"thermal_dx",
+"thermal_dy",
+"thermal_rotate"
+]
+},
+"thresh":{
+"order":90,
+"names":{
+"de":"Schwellen",
+"en":"Thresholds",
+"fr":"Seuils",
+"it":"Soglie",
+"rm":"Limitas"
+},
+"keys":[
+"thermal_hot",
+"thermal_hot_pct",
+"thermal_delta",
+"thermal_min_area"
+]
+},
+"lighttimes":{
+"order":100,
+"names":{
+"de":"Zeiten",
+"en":"Times",
+"fr":"Durées",
+"it":"Tempi",
+"rm":"Temps"
+},
+"keys":[
+"light_hold",
+"light_max_min",
+"light_pause_min",
+"light_alarm_s",
+"light_motion_s"
+]
+},
+"voice":{
+"order":110,
+"names":{
+"de":"Stimme (Piper)",
+"en":"Voice (Piper)",
+"fr":"Voix (Piper)",
+"it":"Voce (Piper)",
+"rm":"Vusch (Piper)"
+},
+"keys":[
+"voice_mode",
+"tts_*"
+],
+"sim":[
+"stimme_modus"
+]
+},
+"colours":{
+"order":120,
+"names":{
+"de":"Farben",
+"en":"Colours",
+"fr":"Couleurs",
+"it":"Colori",
+"rm":"Colurs"
+},
+"keys":[
+"led_col_*",
+"cled_col_*"
+]
+},
+"signals":{
+"order":130,
+"names":{
+"de":"Signale",
+"en":"Signals",
+"fr":"Signaux",
+"it":"Segnali",
+"rm":"Signals"
+},
+"keys":[
+"led_sig_*",
+"led_alarm_blink",
+"led_fault_pulse",
+"led_det_flash",
+"led_seen_s",
+"cled_sig_*",
+"cled_level_s",
+"cled_full_s"
+]
+},
+"channels":{
+"order":140,
+"names":{
+"de":"Kanäle & Anschluss",
+"en":"Channels & connection",
+"fr":"Canaux et raccordement",
+"it":"Canali e collegamento",
+"rm":"Chanals e colliaziun"
+},
+"keys":[
+"led_ch_*",
+"led_common",
+"cled_ch_*",
+"cled_common",
+"cled_tap_gpio",
+"btn_gpio_*"
+],
+"x":true
+},
+"xbtn1":{
+"order":141,
+"names":{
+"de":"Zusatztaste 1",
+"en":"Extra button 1",
+"fr":"Touche supplémentaire 1",
+"it":"Tasto aggiuntivo 1",
+"rm":"Tasta supplementara 1"
+},
+"keys":[
+"xbtn1_*"
+]
+},
+"xbtn2":{
+"order":142,
+"names":{
+"de":"Zusatztaste 2",
+"en":"Extra button 2",
+"fr":"Touche supplémentaire 2",
+"it":"Tasto aggiuntivo 2",
+"rm":"Tasta supplementara 2"
+},
+"keys":[
+"xbtn2_*"
+]
+},
+"xbtn3":{
+"order":143,
+"names":{
+"de":"Zusatztaste 3",
+"en":"Extra button 3",
+"fr":"Touche supplémentaire 3",
+"it":"Tasto aggiuntivo 3",
+"rm":"Tasta supplementara 3"
+},
+"keys":[
+"xbtn3_*"
+]
+},
+"xbtn4":{
+"order":144,
+"names":{
+"de":"Zusatztaste 4",
+"en":"Extra button 4",
+"fr":"Touche supplémentaire 4",
+"it":"Tasto aggiuntivo 4",
+"rm":"Tasta supplementara 4"
+},
+"keys":[
+"xbtn4_*"
+]
+},
+"charging":{
+"order":150,
+"names":{
+"de":"Laden & Kälte",
+"en":"Charging & cold",
+"fr":"Charge et froid",
+"it":"Carica e freddo",
+"rm":"Chargiar e fraid"
+},
+"keys":[
+"chg_*"
+]
+},
+"ups":{
+"order":160,
+"names":{
+"de":"USV",
+"en":"UPS",
+"fr":"ASI",
+"it":"UPS",
+"rm":"UPS"
+},
+"keys":[
+"ups_*"
+]
+},
+"scanrange":{
+"order":170,
+"names":{
+"de":"Schwenkbereich",
+"en":"Pan range",
+"fr":"Plage de pivotement",
+"it":"Campo di rotazione",
+"rm":"Champ da rotaziun"
+},
+"keys":[
+"refscan_pan_*",
+"refscan_tilt_*"
+]
+},
+"tips":{
+"order":180,
+"names":{
+"de":"Tipps & Rundgänge",
+"en":"Tips & tours",
+"fr":"Astuces et visites",
+"it":"Consigli e giri",
+"rm":"Cussegls e visitas"
+},
+"keys":[
+"tours_auto",
+"tip_of_day",
+"tips_level",
+"tips_cards"
+]
+},
+"ntfy":{
+"order":190,
+"names":{
+"de":"ntfy",
+"en":"ntfy",
+"fr":"ntfy",
+"it":"ntfy",
+"rm":"ntfy"
+},
+"keys":[
+"notify_url",
+"ntfy_topic*"
+]
+},
+"telegram":{
+"order":200,
+"names":{
+"de":"Telegram",
+"en":"Telegram",
+"fr":"Telegram",
+"it":"Telegram",
+"rm":"Telegram"
+},
+"keys":[
+"telegram_*"
+]
+},
+"pushover":{
+"order":210,
+"names":{
+"de":"Pushover",
+"en":"Pushover",
+"fr":"Pushover",
+"it":"Pushover",
+"rm":"Pushover"
+},
+"keys":[
+"pushover_*"
+]
+},
+"email":{
+"order":220,
+"names":{
+"de":"E-Mail",
+"en":"E-mail",
+"fr":"E-mail",
+"it":"E-mail",
+"rm":"E-mail"
+},
+"keys":[
+"email_*"
+]
+},
+"webpush":{
+"order":230,
+"names":{
+"de":"Web-Push",
+"en":"Web push",
+"fr":"Push web",
+"it":"Push web",
+"rm":"Push web"
+},
+"keys":[
+"webpush_on",
+"browser_alarm"
+]
+},
+"when":{
+"order":240,
+"names":{
+"de":"Wann",
+"en":"When",
+"fr":"Quand",
+"it":"Quando",
+"rm":"Cura"
+},
+"keys":[
+"quiet_*",
+"notify_cooldown",
+"prealarm_cooldown",
+"push_bundle*"
+]
+},
+"advanced":{
+"order":250,
+"names":{
+"de":"Erweitert",
+"en":"Advanced",
+"fr":"Avancé",
+"it":"Avanzate",
+"rm":"Avanzà"
+},
+"keys":[
+"msg_icons",
+"msg_keyword_*",
+"push_actions",
+"public_url",
+"push_clip*",
+"sim_info_push",
+"fp_spot_learn",
+"push_zone_name",
+"push_home_pics",
+"notify_network",
+"notify_remote"
+]
+},
+"files":{
+"order":260,
+"names":{
+"de":"Dateien & Internet",
+"en":"Files & internet",
+"fr":"Fichiers et internet",
+"it":"File e internet",
+"rm":"Datotecas ed internet"
+},
+"keys":[
+"claude_files_*",
+"claude_file_mb",
+"claude_code_on",
+"claude_web_*"
+]
+},
+"tools":{
+"order":270,
+"names":{
+"de":"Werkzeuge",
+"en":"Tools",
+"fr":"Outils",
+"it":"Strumenti",
+"rm":"Utensils"
+},
+"keys":[
+"claude_mem_on",
+"claude_info_on",
+"claude_cam_on",
+"claude_rec_*",
+"claude_remind_on",
+"claude_radio_on",
+"claude_ctl_on",
+"claude_video_on"
+]
+},
+"costs":{
+"order":280,
+"names":{
+"de":"Kosten",
+"en":"Costs",
+"fr":"Coûts",
+"it":"Costi",
+"rm":"Custs"
+},
+"keys":[
+"cloud_budget_*",
+"cloud_chf_rate",
+"cloud_ws_usd",
+"cloud_cx_usd",
+"cloud_prices"
+]
+},
+"folgemir":{
+"order":290,
+"names":{
+"de":"Folge mir",
+"en":"Follow me",
+"fr":"Suis-moi",
+"it":"Seguimi",
+"rm":"Suonda mai"
+},
+"keys":[
+"fm_*"
+],
+"sim":[
+"mover_last",
+"mover_motor"
+]
+}
+},
+"einstellungen":[
+{
+"id":"camhead",
+"names":{
+"de":"Kamera & Kopf",
+"en":"Camera & head",
+"fr":"Caméra et tête",
+"it":"Camera e testa",
+"rm":"Camera e chau"
+},
+"cards":[
+"source",
+"@cams",
+"sec:Camera / Servos",
+"sec:Automatic head movement",
+"sec:Servo motion & safety",
+"sec:Patrol",
+"~grp:camera"
+]
+},
+{
+"id":"record",
+"names":{
+"de":"Aufnahme",
+"en":"Recording",
+"fr":"Enregistrement",
+"it":"Registrazione",
+"rm":"Registraziun"
+},
+"cards":[
+"sec:Recording",
+"sec:Timelapse",
+"sec:Window to the past"
+]
+},
+{
+"id":"detect",
+"names":{
+"de":"Erkennung",
+"en":"Detection",
+"fr":"Détection",
+"it":"Rilevamento",
+"rm":"Identificaziun"
+},
+"cards":[
+"tune",
+"sec:Detection profile",
+"sec:Detection",
+"#wt-card",
+"sec:AI detection",
+"sec:Thermal camera",
+"th:alarm",
+"th:view",
+"th:cam",
+"sec:Walking recognition",
+"sec:Vehicle filter",
+"sec:Rain",
+"sec:Wind",
+"sec:Low light",
+"sec:Auto-tune"
+]
+},
+{
+"id":"lightsound",
+"names":{
+"de":"Licht & Ton",
+"en":"Light & sound",
+"fr":"Lumière et son",
+"it":"Luce e suono",
+"rm":"Glisch e tun"
+},
+"cards":[
+"sec:Lights",
+"sec:Loudspeaker",
+"sec:Microphone",
+"sec:Clap switch",
+"sec:Bless you",
+"sec:Wake-up alarm"
+]
+},
+{
+"id":"display",
+"names":{
+"de":"Bedienung & Anzeigen",
+"en":"Controls & displays",
+"fr":"Commandes et affichages",
+"it":"Comandi e indicatori",
+"rm":"Commonds ed indicaturs"
+},
+"cards":[
+"sec:Status LED",
+"sec:Charge LED",
+"sec:Extra display",
+"sec:Buttons",
+"sec:Game controller",
+"sec:Morse & radio",
+"sec:QR command cards",
+"sec:Marker cards"
+]
+},
+{
+"id":"extras",
+"names":{
+"de":"Zusatzgeräte",
+"en":"Extra devices",
+"fr":"Appareils supplémentaires",
+"it":"Dispositivi aggiuntivi",
+"rm":"Apparats supplementars"
+},
+"cards":[
+"relayset",
+"sec:Extra sensors",
+"sec:Storm warning",
+"sec:GPS module",
+"sec:Flipper Zero",
+"grp:mover"
+]
+},
+{
+"id":"device",
+"names":{
+"de":"Akku & Strom",
+"en":"Battery & power",
+"fr":"Batterie et alimentation",
+"it":"Batteria e alimentazione",
+"rm":"Accu e current"
+},
+"cards":[
+"batt",
+"sec:Power saving",
+"sec:Solar panel"
+]
+},
+{
+"id":"net",
+"names":{
+"de":"Netz & Zugang",
+"en":"Network & access",
+"fr":"Réseau et accès",
+"it":"Rete e accesso",
+"rm":"Rait ed access"
+},
+"cards":[
+"wifi",
+"sec:Web stream",
+"guest",
+"sec:Remote access",
+"sec:MQTT / Home Assistant",
+"applehome",
+"grp:security"
+]
+},
+{
+"id":"assist",
+"names":{
+"de":"Fragen & Assistenten",
+"en":"Questions & assistants",
+"fr":"Questions et assistants",
+"it":"Domande e assistenti",
+"rm":"Dumondas ed assistents"
+},
+"cards":[
+"z:blinki",
+"z:bsteuern",
+"z:claude",
+"sec:Guide",
+"z:cloud"
+]
+},
+{
+"id":"look",
+"names":{
+"de":"Darstellung",
+"en":"Display",
+"fr":"Affichage",
+"it":"Visualizzazione",
+"rm":"Preschentaziun"
+},
+"cards":[
+"#mwb-icons-card",
+"#fx-card",
+"~grp:sys"
+]
+},
+{
+"id":"system",
+"names":{
+"de":"System & Updates",
+"en":"System & updates",
+"fr":"Système et mises à jour",
+"it":"Sistema e aggiornamenti",
+"rm":"Sistem ed actualisaziuns"
+},
+"cards":[
+"sec:Device & help",
+"sec:Developer copy",
+"sec:Videos from GitHub",
+"system",
+"sec:Device warnings",
+"sec:Setup",
+"sec:Updates",
+"sec:Pi system update",
+"sec:Packages",
+"sec:File exchange",
+"@log",
+"g2:setup",
+"grp:dev"
+]
+}
+],
+"local":[
+"open",
+"hdr",
+"panel",
+"search",
+"kids",
+"windows",
+"theme"
+],
+"_local_hinweis":"theme (Hell / Dunkel / Rotlicht) bleibt pro Gerät (Entscheid Elektro 01.11.2026)"
 }""")
 # ---- Ende UI_GEMEINSAM ----
 
