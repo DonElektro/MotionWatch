@@ -776,7 +776,7 @@ NACHT_JS = r"""
     w.appendChild(E("div", "mut", clk(P[0][0]) + " " + P[0][1] + unit + " → " + clk(P[P.length - 1][0]) + " " + P[P.length - 1][1] + unit + " · min " + Math.min(...vs) + unit + " · max " + Math.max(...vs) + unit));
     return w;
   }
-  function report(w, R, full) {
+  function report(w, R) {
     if (!R) { w.appendChild(E("div", "mut", tt("No night test run yet."))); return; }
     const res = R.result || {}, I = res.incident || {}, o = R.opts || {};
     w.appendChild(E("div", "mut", "🧪 " + R.t + " · MoveEye " + R.mw_version + " · " + tt("Simulator") + " " + (R.sim_version || "–") + " · " + (o.scene || "") + " · " + tt(BN[o.busy] || o.busy || "") + " · "
@@ -796,37 +796,69 @@ NACHT_JS = r"""
     const by = Object.entries(res.false_by || {}).sort((a, b) => b[1] - a[1]);
     if (!by.length) fb.appendChild(E("div", "g", "✓ " + tt("none – fine")));
     by.forEach(([k, n]) => fb.appendChild(E("div", "", n + " × " + cause(k))));
-    if (full) (res.false_list || []).slice(0, 30).forEach(f => fb.appendChild(E("div", "mut", clk(f.h) + " · " + evn(f.ev) + " · " + cause(f.cause))));
     w.appendChild(fb);
     const mb = E("div", "box"); mb.appendChild(E("h4", "", "👁 " + tt("Misses (visible, nothing detected)")));
     if (!(res.misses || []).length) mb.appendChild(E("div", "g", "✓ " + tt("none – fine")));
-    (res.misses || []).slice(0, full ? 40 : 6).forEach(m => mb.appendChild(E("div", m.incident ? "r" : "", clk(m.h0) + " · " + cause(m.cause) + " · " + tf("{s} s visible", {s: m.vis_s}))));
+    (res.misses || []).slice(0, 6).forEach(m => mb.appendChild(E("div", m.incident ? "r" : "", clk(m.h0) + " · " + cause(m.cause) + " · " + tf("{s} s visible", {s: m.vis_s}))));
     w.appendChild(mb);
-    if (!full) return;
-    const cb = E("div", "box"); cb.appendChild(E("h4", "", "🔋 " + tt("Battery"))); cb.appendChild(curve(R.batt, 0, 100, "#3fcf6b", " %"));
-    cb.appendChild(E("h4", "", "🌡 " + tt("Pi temperature"))); cb.appendChild(curve(R.temp, null, null, "#f59a4a", " °C"));
-    cb.appendChild(E("h4", "", "🎞 " + tt("Pictures per second"))); cb.appendChild(curve(R.fps, 0, null, "#3b8cff", "")); w.appendChild(cb);
-    const pb = E("div", "box"); pb.appendChild(E("h4", "", "📷 " + tt("Key moments"))); const pics = E("div", "pics");
+  }
+  // ---- the page /nacht (owner 23.12.2026, sketch): the note, four numbers, the night / the last runs / the simulator centre as rows, one start button
+  const fold = (ic, tx, v, fill, id) => { const d = E("details", "u-fold"), s = E("summary", "u-row u-go"), n = E("div", "u-in mwnt"); d.id = id; d.open = !!OPENF[id]; d.addEventListener("toggle", () => { OPENF[id] = d.open; });
+    d.dataset.mwbSkip = ""; s.append(UI.ic(ic), E("span", "u-t", tx), E("span", "u-v", v || "")); fill(n); d.append(s, n); return d; };
+  const OPENF = {}, sub = (n, tx) => n.appendChild(E("h3", "u-sub", tx));
+  function night(n, R, res) {                              // «Ablauf der Nacht»: everything of the report that is not a number above
+    const o = R.opts || {}, I = res.incident || {};
+    n.appendChild(E("div", "u-mut", R.t + " · MoveEye " + R.mw_version + " · " + tt("Simulator") + " " + (R.sim_version || "–") + " · " + (o.scene || "") + " · " + tt(BN[o.busy] || o.busy || "") + " · "
+      + (o.tempo === "echt" ? "1×" : "8×") + " · " + o.from + "–" + o.to + " · seed " + R.seed + (R.stopped ? " · ⏹ " + tt("stopped") : "") + (R.auto ? " · ⏰" : "")));
+    if (I.id) { sub(n, "🥷 " + tt((D && D.targets && D.targets[I.target]) || "Incident") + " · " + clk(I.h0));
+      n.appendChild(E("div", "", (I.first_vis != null && I.first_vis >= 0 ? tf("visible for the camera after {s} s", {s: Math.round(I.first_vis - I.t0)}) + " · " + tf("{s} s visible", {s: I.vis_s}) : tt("never visible for the camera"))
+        + " · " + (I.det_s != null ? tf("first detection after {s} s", {s: I.det_s}) : tt("no detection")) + " · " + (I.detected ? tf("first alarm after {s} s", {s: I.ttd_s}) : tt("no alarm")))); }
+    sub(n, "⚠ " + tt("False alarms by cause")); const by = Object.entries(res.false_by || {}).sort((a, b) => b[1] - a[1]);
+    if (!by.length) n.appendChild(E("div", "g", "✓ " + tt("none – fine"))); by.forEach(([k, c]) => n.appendChild(E("div", "", c + " × " + cause(k))));
+    (res.false_list || []).slice(0, 30).forEach(f => n.appendChild(E("div", "u-mut", clk(f.h) + " · " + evn(f.ev) + " · " + cause(f.cause))));
+    sub(n, "👁 " + tt("Misses (visible, nothing detected)")); if (!(res.misses || []).length) n.appendChild(E("div", "g", "✓ " + tt("none – fine")));
+    (res.misses || []).slice(0, 40).forEach(m => n.appendChild(E("div", m.incident ? "r" : "", clk(m.h0) + " · " + cause(m.cause) + " · " + tf("{s} s visible", {s: m.vis_s}))));
+    [["🔋 " + tt("Battery"), R.batt, 0, 100, "var(--grn)", " %"], ["🌡 " + tt("Pi temperature"), R.temp, null, null, "#f59a4a", " °C"], ["🎞 " + tt("Pictures per second"), R.fps, 0, null, "var(--acc)", ""]].forEach(([h, p, a, b, c, u]) => { sub(n, h); n.appendChild(curve(p, a, b, c, u)); });
+    sub(n, "📷 " + tt("Key moments")); const pics = E("div", "pics");
     (R.moments || []).forEach(m => { const f = E("figure"); if (m.img) { const im = E("img"); im.loading = "lazy"; im.alt = ""; im.src = "/api/nacht/img/" + R.id + "/" + m.img; f.appendChild(im); }
       f.appendChild(E("figcaption", "", clk(m.h) + " · " + evn(m.label))); pics.appendChild(f); });
-    if (!(R.moments || []).length) pics.appendChild(E("div", "mut", "–")); pb.appendChild(pics); w.appendChild(pb);
-    const ev = E("div", "box"); ev.appendChild(E("h4", "", "📋 " + tt("The night (truth of the simulator)")));
-    const tb = E("table"), h = E("tr"); [tt("Time"), tt("Event"), tt("visible (s)"), tt("Alarms")].forEach(x => h.appendChild(E("th", "", x))); tb.appendChild(h);
+    if (!(R.moments || []).length) pics.appendChild(E("div", "u-mut", "–")); n.appendChild(pics);
+    sub(n, "📋 " + tt("The night (truth of the simulator)")); const tb = E("table"), h = E("tr"); [tt("Time"), tt("Event"), tt("visible (s)"), tt("Alarms")].forEach(x => h.appendChild(E("th", "", x))); tb.appendChild(h);
     const al = (res.false_list || []).concat((res.hits || []).map(x => Object.assign({cause: "incident"}, x)));
-    (R.truth || []).forEach(e => { const tr = E("tr"); const n = al.filter(a => a.id === e.id).length;
-      tr.append(E("td", "", clk(e.h0) + (e.h1 >= 0 ? "–" + clk(e.h1) : "")), E("td", e.cat === "incident" ? "r" : "", cause(e.cause)), E("td", "", e.cat === "weather" ? "" : (e.vis_s ? String(e.vis_s) : "–")), E("td", n ? (e.cat === "incident" ? "g" : "o") : "", n ? String(n) : ""));
-      tb.appendChild(tr); }); ev.appendChild(tb); w.appendChild(ev);
-    const ex = E("div", "row"); const a = E("a", "btn sec", "⬇ " + tt("Export (JSON)")); a.href = "/api/nacht/export/" + R.id; a.setAttribute("download", ""); ex.appendChild(a); w.appendChild(ex);
+    (R.truth || []).forEach(e => { const tr = E("tr"); const c = al.filter(a => a.id === e.id).length;
+      tr.append(E("td", "", clk(e.h0) + (e.h1 >= 0 ? "–" + clk(e.h1) : "")), E("td", e.cat === "incident" ? "r" : "", cause(e.cause)), E("td", "", e.cat === "weather" ? "" : (e.vis_s ? String(e.vis_s) : "–")), E("td", c ? (e.cat === "incident" ? "g" : "o") : "", c ? String(c) : ""));
+      tb.appendChild(tr); }); n.appendChild(tb);
+  }
+  function page(w) {
+    const R = D.run, res = (R && R.result) || {}, I = res.incident || {}, o = (R && R.opts) || {}, mi = (res.misses || []).length;
+    if (D.err) w.appendChild(E("div", "u-warn", "⚠ " + tt(D.err)));
+    if (D.busy) w.appendChild(E("div", "u-warn", "⏳ " + tt("Night test run is running") + " · " + (D.step || "")));
+    if (!R) w.appendChild(E("p", "u-mut", tt("No night test run yet.")));
+    else {
+      const g = E("div", "u-grid"), hh = x => { const p = String(x || "0").split(":"); return +p[0] + (+p[1] || 0) / 60; }, dur = ((hh(o.to) - hh(o.from) + 24) % 24) || 24;
+      const seen = (R.truth || []).filter(e => e.cat !== "weather" && +(e.vis_s || 0) >= 1).length;
+      g.append(UI.num({n: Math.max(0, seen - mi), t: tt("detected"), color: "grn"}), UI.num({n: mi, t: tt("missed"), color: mi ? "yel" : "txt"}), UI.num({n: res.false || 0, t: tt("False alarms"), color: res.false ? "red" : "txt"}),
+        UI.num({n: Math.round(dur * 10) / 10 + " " + tt("hrs"), t: tt("Duration"), color: "acc"})); w.appendChild(g);
+    }
+    const b = E("div", "u-bl"); w.appendChild(b);
+    if (R) { b.appendChild(UI.row({ic: "🥷", t: tt("Incident detected"), v: I.id ? (I.detected ? "✅ " + tf("after {s} s", {s: I.ttd_s}) : "❌ " + tt("not detected")) : "–"}));
+      b.appendChild(UI.row({ic: "🔔", t: tt("Alarms in all"), v: String(res.alarms || 0) + (res.repeats ? " (" + res.repeats + " " + tt("repeats") + ")" : "")}));
+      b.appendChild(fold("📋", tt("Course of the night"), "", n => night(n, R, res), "nt-night")); }
+    if ((D.runs || []).length) b.appendChild(fold("📊", tt("Last 10 runs"), "", n => compare(n, R), "nt-runs"));
+    b.appendChild(UI.row({ic: "🧪", t: tt("Simulator centre"), href: "/sim"}));
+    if (R) { const r = UI.row({ic: "📄", t: tt("Export (JSON)")}), a = E("a", "btn sec", "⬇"); a.href = "/api/nacht/export/" + R.id; a.setAttribute("download", ""); a.setAttribute("aria-label", tt("Export (JSON)")); a.style.marginLeft = "auto"; r.appendChild(a); b.appendChild(r); }
+    const c = E("div", "mwnt nt-ctl"); controls(c); const r = c.querySelectorAll(":scope > .row");
+    if (r.length === 3) b.appendChild(fold("⚙️", [tt("Scene"), tt("Tempo"), tt("Time")].join(", "), "", n => n.append(r[0], r[2], c.lastElementChild), "nt-opt"));
+    w.appendChild(c);
   }
   function compare(w, cur) {
     const runs = (D && D.runs) || []; if (!runs.length) return;
-    const b = E("div", "box"); b.appendChild(E("h4", "", "📊 " + tt("Comparison: last 10 runs")));
-    const tb = E("table"), h = E("tr"); [tt("Date"), "MoveEye", tt("Incident"), tt("False alarms"), tt("Misses"), ""].forEach(x => h.appendChild(E("th", "", x))); tb.appendChild(h);
+        const tb = E("table"), h = E("tr"); [tt("Date"), "MoveEye", tt("Incident"), tt("False alarms"), tt("Misses"), ""].forEach(x => h.appendChild(E("th", "", x))); tb.appendChild(h);
     runs.forEach(r => { const tr = E("tr", cur && cur.id === r.id ? "sel" : ""); tr.style.cursor = "pointer";
       tr.append(E("td", "", (r.t || "").slice(5)), E("td", "", r.mw || ""), E("td", r.inc ? "g" : "r", r.inc ? "✅ " + r.ttd + " s" : "❌"), E("td", r.fa ? "o" : "g", String(r.fa)), E("td", "", String(r.miss)),
         E("td", "mut", (r.tempo === "echt" ? "1×" : "8×") + " · " + tt(BN[r.busy] || r.busy || "") + (r.stopped ? " · ⏹" : "") + (r.auto ? " · ⏰" : "")));
-      tr.onclick = () => { if (window._ntPage) { SEL = r.id; load(r.id).then(repaint); } else location.href = "/nacht?id=" + r.id; }; tb.appendChild(tr); });
-    b.appendChild(tb); w.appendChild(b);
+      tr.onclick = () => { SEL = r.id; load(r.id).then(repaint); }; tb.appendChild(tr); });
+    w.appendChild(tb);
   }
   function controls(w) {
     if (!D.owner) { w.appendChild(E("div", "lock", "🔒 " + tt(D.locked ? "Operator mode: only the owner can start or stop the night test run – the reports can be viewed." : "Only the owner can start or stop the night test run – the reports can be viewed."))); return; }
@@ -860,11 +892,9 @@ NACHT_JS = r"""
     sheet: (s, H) => { const w = E("div", "mwnt"); s.appendChild(w);
       if (!D || Date.now() - DT > 5000) { load().then(() => { if (window.mwSimHub) window.mwSimHub.paint(); }); if (!D) { w.appendChild(E("div", "mut", "…")); return; } }
       if (D.err) w.appendChild(E("div", "r", "⚠ " + tt(D.err)));
-      controls(w); report(w, D.run, false);
+      controls(w); report(w, D.run);
       if (D.run) { const a = E("a", "btn sec", "📄 " + tt("Open the report")); a.href = "/nacht?id=" + D.run.id; w.appendChild(a); } },
-    page: el => { window._ntPage = () => { el.textContent = ""; const w = E("div", "mwnt"); el.appendChild(w); if (!D) { w.appendChild(E("div", "mut", "…")); return; }
-        if (D.busy) w.appendChild(E("div", "o", "⏳ " + tt("Night test run is running") + " · " + (D.step || "")));
-        report(w, D.run, true); compare(w, D.run); };
+    page: el => { window._ntPage = () => { el.textContent = ""; if (!D) { el.appendChild(E("div", "u-mut", "…")); return; } page(el); };
       const id = new URLSearchParams(location.search).get("id"); load(id).then(() => window._ntPage()); setInterval(() => { if (D && D.busy) load(SEL || id).then(() => window._ntPage()); }, 10000); }
   };
 })();
@@ -877,13 +907,13 @@ NACHT_KEYS_TXT = ("Night test run", "Night test run (simulation)", "whole night 
                   "visible for the camera after {s} s", "{s} s visible", "never visible for the camera", "first detection after {s} s", "no detection",
                   "first alarm after {s} s", "no alarm", "False alarms by cause", "none – fine", "Misses (visible, nothing detected)", "Battery",
                   "Pi temperature", "Pictures per second", "Key moments", "The night (truth of the simulator)", "Time", "Event", "visible (s)", "Alarms",
-                  "Export (JSON)", "Comparison: last 10 runs", "Date", "stopped", "Night test run is running", "Simulator", "Incident visible",
+                  "Export (JSON)", "Date", "stopped", "Night test run is running", "Simulator", "Incident visible",
                   "Person alarm", "Warmth alarm", "Pre-alarm", "Noise alarm", "Sabotage alarm", "Simulator not reachable",
                   "Operator mode: only the owner can start or stop the night test run – the reports can be viewed.",
                   "Only the owner can start or stop the night test run – the reports can be viewed.",
                   "only the owner (not in operator mode)", "a night test run is already running", "only with the simulator",
                   "the simulator does not know the night test run - update the simulator", "no result from the simulator",
-                  "the simulator did not start the night test run", "night test run", "Night test run: report") + tuple(NACHT_CAUSES.values()) + tuple(NACHT_TARGETS.values())
+                  "the simulator did not start the night test run", "night test run", "Simulator centre", "detected", "missed", "Duration", "hrs", "Course of the night", "Last 10 runs") + tuple(NACHT_CAUSES.values()) + tuple(NACHT_TARGETS.values())
 
 
 def nacht_js():
@@ -903,7 +933,9 @@ NACHT_PAGE = r"""<!doctype html>
 <title>MoveEye - Night test run</title>
 <style>
 /*BASECSS*/
-main{padding:14px 16px 90px;max-width:980px;margin:0 auto}
+main.ui{max-width:980px}.u-in.mwnt{gap:4px;font-size:14px;line-height:1.4}.u-in.mwnt .u-sub{margin:12px 0 0}.u-in.mwnt table{font-size:13px}.u-in.mwnt td,.u-in.mwnt th{padding:7px 4px;overflow-wrap:break-word}.u-in.mwnt :is(select,input){flex:none;width:100%;min-height:44px;border-radius:10px}
+.nt-ctl{margin-top:14px}:is(#ui,.ui) .nt-ctl :is(select,input){min-height:44px;font:inherit;font-size:16px;background:var(--u-s);color:var(--txt);border:var(--u-bw) solid var(--line);border-radius:12px;padding:6px 10px}
+:is(#ui,.ui) .nt-ctl .row>button{min-height:50px;border-radius:12px;font-size:16px}
 </style></head><body>
 <header>
   <h1>MoveEye</h1>
@@ -913,9 +945,9 @@ main{padding:14px 16px 90px;max-width:980px;margin:0 auto}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main>
-  <h2 style="margin:0 0 8px">🌙 <span data-i18n="Night test run: report">Night test run: report</span></h2>
-  <div class="mut" style="margin:0 0 10px">🧪 <span data-i18n="SIMULATION – alarms are not real">SIMULATION – alarms are not real</span> · <a href="/sim" data-i18n="Simulator centre">Simulator centre</a></div>
+<main class="ui">
+  <h2 class="u-h"><span class="u-ic">🌙</span><span data-i18n="Night test run">Night test run</span></h2>
+  <div class="u-warn" data-i18n="Simulation: these alarms are not real">Simulation: these alarms are not real</div>
   <div id="nt-page"></div>
 </main>
 <script>
@@ -928,7 +960,7 @@ NAV_OF["nacht"] = "sim"
 
 
 def nacht_page():
-    js = "<script>Object.assign(I18N.de, " + json.dumps({k: DE.get(k, k) for k in ("Night test run: report", "Simulator centre", "SIMULATION – alarms are not real")},
+    js = "<script>Object.assign(I18N.de, " + json.dumps({k: DE.get(k, k) for k in ("Night test run", "Simulation: these alarms are not real")},
                                                         ensure_ascii=False) + ");</script>"
     return render_page(NACHT_PAGE, "nacht").replace("<!--NTJS-->", js + nacht_js(), 1)
 
