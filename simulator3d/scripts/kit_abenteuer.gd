@@ -960,8 +960,14 @@ func _ueber_da(u: Array) -> bool:
 
 
 const STECKEN_S := 90.0               # s without progress in one step: «Zum nächsten Abschnitt springen» in the pause menu
+const STECKEN_MAX := 180.0            # nobody waits longer for the way out
 var abschnitt_angebot := false
 var test_frei := false                # tests (kit_weg_test.gd): no steps, only walking
+
+
+func stecken_s() -> float:
+	"""«Hängst du fest?» nach so vielen Sekunden ohne Fortschritt: STECKEN_S, für lange Schritte ihr Feld «fest_s» (höchstens STECKEN_MAX)"""
+	return clampf(float(schritt.get("fest_s", STECKEN_S)), STECKEN_S, STECKEN_MAX)
 
 
 func _schritt_tick() -> void:
@@ -986,7 +992,7 @@ func _schritt_tick() -> void:
 			_ueber_ziel()
 	elif schritt.has("naechstes"):
 		_ziel_p = _ziel_ersatz()                           # the nearest log / mark still open
-	if not abschnitt_angebot and uhr - float(schritt.get("_t0", uhr)) > STECKEN_S:
+	if not abschnitt_angebot and uhr - float(schritt.get("_t0", uhr)) > stecken_s():
 		abschnitt_angebot = true
 		_marker_t = 3.0
 		sag(tx("Hängst du fest? Der leuchtende Punkt zeigt den Weg – oder im Pausenmenü: «Zum nächsten Abschnitt springen»."), "blinki")

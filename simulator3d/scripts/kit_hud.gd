@@ -266,7 +266,7 @@ func _bau_menu() -> void:
 		b.custom_minimum_size = Vector2(260, 46)
 		b.pressed.connect(e[1])
 		v.add_child(b)
-		if str(e[0]) == "Weiterspielen":                       # stuck for 90 s in one step (kit_abenteuer.gd STECKEN_S): the way out
+		if str(e[0]) == "Weiterspielen":                       # stuck in one step (kit_abenteuer.gd stecken_s(), 90 s or its «fest_s»): the way out
 			_abschnitt_btn = Button.new()
 			_abschnitt_btn.text = T.t("⏭ Zum nächsten Abschnitt springen")
 			_abschnitt_btn.custom_minimum_size = Vector2(260, 46)

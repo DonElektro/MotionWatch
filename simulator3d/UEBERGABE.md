@@ -13,6 +13,8 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **Pakete:** `pakete/koepfe_v1.zip` (fein, 47.8 MB) und `koepfe_leicht_v1.zip` (einfach, 17.9 MB), Grösse und SHA-256 in `figur_kopf.gd PAKETE`. `werkzeuge/koepfe_ins_paket.sh` legt beide nach `figuren/` in die Pakete Windows und Linux (bricht bei falscher Prüfsumme ab, Test `menschen_paket_test.py`). Der Workflow «Sim-Pakete» ruft `windows_paket.sh` / `linux_paket.sh` auf und braucht keine Änderung. Das Pi-Paket enthält sie nicht.
 - **Fehlen sie** (Browser, Pi, HP-Update): `holen()` lädt einmal pro Start die passende Fassung von main; bis dahin, ohne Netz oder bei falscher Prüfsumme bleibt die bisherige Figur (Menschen-Paket). Liegt nur die andere Fassung vor, gilt so lange diese.
 - **Nach Neubau der Pakete:** neuer Dateiname (v2), `koepfe_ins_paket.sh --eintragen`. `koepfe_v1.zip` / `koepfe_leicht_v1.zip` nach der Veröffentlichung nie ändern.
+- **Maggies Knurren** kommt wie das Bellen (3.127.0) von ihr selbst (`maggie_hund.gd knurren()`), vorher Talhöhe 0. Test `kit_bellen_test.gd`.
+- **«Hängst du fest?»:** freiwilliges Feld `"fest_s"` je Schritt (`kit_abenteuer.gd stecken_s()`, 90 bis 180 s), ohne Feld weiter 90 s. Gesetzt: Kapitel 6 dickste Arve 150, Skizze 120; Kapitel 7 Gabelung unten / oben 150, Ringstein 180, Efeu 120, Maggies Bellen folgen 180. Test `kit_weg_test.gd`.
 - **Offen, älterer Fehler (nicht von der Figur):** `kit_figur_test.gd` wackelt bei «Leiter: oben auf der Wand» (Kapitel 2). Kein Zeitlimit: Die Figur ist nach 4,5 s oben, steht aber nur ein Bild lang auf der Leiterkante (-14,66 m) und springt dann 1,9 m höher auf die Fallwand (-12,74 m). `kit_parcours.gd` misst «top» der Wand vom Boden bei q 0, «top» der Leiter vom Boden bei q -3,2. Der Test ist nur grün, wenn er genau das erste Bild erwischt. Test unverändert gelassen, zu beheben im Spiel (Leiter bis zur Oberkante der Wand).
 
 ## NEU 3.127.0 (real-sim-3127, 23.12.2026): Kapitel 7 «Das Tal der drei Steine», Maggies Bellen
@@ -30,7 +32,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 
 - `maggie_hund.gd bellen(p, n, wer)`: Der Ton kommt von der Figur selbst (`wer`, sonst Maggie), 0,25 m über den Pfoten. Vorher nahm er Talhöhe 0 (`ppos()`), also 70 bis 745 m unter ihr; zwei Stellen in Kapitel 6 gaben zudem Weltkoordinaten. Die eingestellte Lautstärke ist gleich (−2 dB, wie beim «Frei erkunden»), zu hören ist das Bellen in Kapitel 1 bis 6 damit deutlich besser als bisher.
 - «Frei erkunden» bellt über `erkunden_hund.gd _bellen()` (eigener Weg, unverändert). Test `kit_bellen_test.gd`.
-- Knurren (`knurren()`) nimmt weiterhin `ppos()`, also Talhöhe 0.
+- Knurren (`knurren()`): gleich gelöst in 3.128.0.
 
 ## NEU 3.126.0 (real-sim-3126, 23.12.2026): Quad / Mover Steuerung und Aussehen
 
