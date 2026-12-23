@@ -642,6 +642,18 @@ func _bach_band(i0: int, i1: int, mt: Material, richtung: float) -> void:
 		k += 48
 
 
+func _gischt(zahl: int, box: Vector3, gross: float) -> CPUParticles3D:
+	"""spray that never dips into the water: a cloud cut by the surface shows a hard level edge (H3's pictures, 23.12.2026)"""
+	var gi := Natur.gischt(zahl, box, gross)
+	gi.gravity = Vector3(0.12, 0.04, 0.0)                    # it only drifts and rises
+	gi.spread = 60.0
+	gi.initial_velocity_min = 0.15
+	gi.initial_velocity_max = 0.8
+	gi.scale_amount_max = 1.1
+	gi.position.y = gross * 1.1 * 1.6 * 0.5 + box.y + 0.05   # half of the biggest one over the water
+	return gi
+
+
 func _fall(von: Vector2, d: Vector2, breite: float, wasser_mt: Material, neu: bool) -> void:
 	var wb := wand_bei(von, d.normalized())
 	if wb.is_empty():
@@ -740,8 +752,8 @@ func _fall(von: Vector2, d: Vector2, breite: float, wasser_mt: Material, neu: bo
 	mi.visibility_range_end = 90.0
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if neu:
-		var gi := Natur.gischt(int(14 + breite * 10), Vector3(breite * 0.5, 0.2, breite * 0.4), 0.7 + breite * 0.5)
-		gi.position = Vector3(c.x, y + 0.3, c.y)
+		var gi := _gischt(int(18 + breite * 12), Vector3(breite * 0.5, 0.15, breite * 0.4), 0.6 + breite * 0.3)
+		gi.position += Vector3(c.x, y, c.y)
 		gi.visibility_range_end = 70.0
 		holder.add_child(gi)
 	m.add_sound(-14.0 + breite * 2.0, bt.W(Vector3(c.x, y, c.y)), 1.0e7)

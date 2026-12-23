@@ -25,7 +25,7 @@ const VIEWS := [
 # the places of the chapter: name, [figure x, z], [looking at x, z] (names of kit_k7_orte.gd or numbers), hour (0 = as it is), look up (deg)
 const ORTE := [
 	["o_bock", [-1427.0, 921.6], [-1436.0, 925.0]], ["o_bock2", [-1423.0, 919.5], [-1432.1, 924.7]],
-	["o_kante", [-1531.0, 587.0], [-1521.0, 587.0]], ["o_kante2", [-1283.5, 73.5], [-1293.0, 74.5]], ["o_band2", [-1296.5, 77.5], [-1287.0, 72.5]],
+	["o_gischt", "stufe_unten", "stufe_oben"], ["o_gischt2", "band_1", "band_2"], ["o_kante", [-1531.0, 587.0], [-1521.0, 587.0]], ["o_kante2", [-1283.5, 73.5], [-1293.0, 74.5]], ["o_band2", [-1296.5, 77.5], [-1287.0, 72.5]],
 	["o_stufe", [-1545.5, 842.0], "stufe"], ["o_stufe_oben", "stufe_oben", [-1557.0, 806.0]], ["o_stufe_zurueck", [-1557.5, 822.0], "stufe_unten"],
 	["o_lichtung", [-1534.0, 780.0], [-1540.0, 752.0]], ["o_nische2", [-1504.8, 770.8], [-1498.0, 772.6]], ["o_bogen", [-1572.0, 753.5], [-1595.0, 746.0]],
 	["o_steine", [-1618.2, 712.4], "steine_3"], ["o_steine2", "steine_ufer2", [-1614.0, 681.0]], ["o_nische3", [-1612.0, 583.6], [-1614.6, 578.0]],
@@ -166,6 +166,9 @@ func _lauf() -> void:
 			cam.cull_mask = 1
 			cam.fov = 50.0
 			cam.look_at_from_position(kit.par.W(Vector3(-1475, 900, 1010)), kit.par.W(Vector3(-1487, 680, 908)), Vector3.UP)
+		if nm.begins_with("o_gischt"):                          # from above onto the foot of the little falls
+			var fuss := Vector3(-1557.0, 674.6, 835.0) if nm == "o_gischt" else Vector3(-1288.3, 687.2, 84.3)
+			cam.look_at_from_position(kit.par.W(fuss + (Vector3(5.5, 4.6, 3.6) if nm == "o_gischt" else Vector3(-6.0, 4.2, -4.0))), kit.par.W(fuss), Vector3.UP)
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		var ms := []
 		for i in range(3 + int(_arg("--messen", "0"))):
