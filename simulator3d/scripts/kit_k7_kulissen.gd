@@ -251,8 +251,8 @@ func _kantenfall(name: String, breite: float) -> void:
 	mi.layers = 1
 	var f := bp - d * 1.7
 	if neu:
-		var gi := Natur.gischt(int(14 + breite * 8), Vector3(breite * 0.5, 0.15, 0.6), 0.7 + breite * 0.35)
-		gi.position = Vector3(f.x, unten + 0.25, f.y)
+		var gi: CPUParticles3D = w._gischt(34, Vector3(breite * 0.45, 0.06, 0.35), 0.5)
+		gi.position += Vector3(f.x, unten, f.y)
 		gi.visibility_range_end = 70.0
 		w.holder.add_child(gi)
 	m.add_sound(-12.0, w.bt.W(Vector3(f.x, unten, f.y)), 1.0e7)
