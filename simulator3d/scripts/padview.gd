@@ -316,6 +316,8 @@ func chrome() -> Array:
 		var c = main.get(n)
 		if c != null and is_instance_valid(c) and c is Control:
 			out.append(c)
+	if main.news != null and main.news._bg != null and is_instance_valid(main.news._bg):
+		out.append(main.news._bg)                        # the dark background of «Neu in dieser Version» covers the whole view
 	return out
 
 

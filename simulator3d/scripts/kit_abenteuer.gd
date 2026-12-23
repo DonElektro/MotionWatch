@@ -136,8 +136,8 @@ static func autostart_pruefen(m) -> void:
 	if not an:
 		return
 	await m.get_tree().create_timer(3.0).timeout          # the start of the simulator first (scene, panel, news)
-	if m.get("news") != null and m.news.has_method("close"):
-		m.news.close(false)                                 # (like «OK» on the card; before: close() without the argument = script error)
+	if m.get("news") != null and m.news.has_method("weichen"):
+		m.news.weichen()                                    # (comes back on the start view)
 	var k = ensure(m)
 	if k.running:
 		return

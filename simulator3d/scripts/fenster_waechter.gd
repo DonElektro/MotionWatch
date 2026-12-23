@@ -168,7 +168,7 @@ func _close_in(n: Node, fr: Rect2) -> bool:
 		if c is Button and (c as Button).is_visible_in_tree() and not c.has_meta("waechter_aus"):
 			var b := c as Button
 			var tx := b.text.strip_edges()
-			if tx in CLOSE_TXT or b.tooltip_text.contains("chliess"):
+			if tx in CLOSE_TXT or b.tooltip_text.contains("chliess") or b.has_meta("schliessen"):
 				if b.custom_minimum_size.x < 44.0 or b.custom_minimum_size.y < 44.0:   # Finger: mindestens 44 × 44
 					b.custom_minimum_size = Vector2(maxf(44.0, b.custom_minimum_size.x), maxf(44.0, b.custom_minimum_size.y))
 				var k := b.get_global_transform().get_scale()
