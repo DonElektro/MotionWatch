@@ -619,15 +619,18 @@ def teil_b(datei, tmp, browser, bilder):
     cl = T.Cloud()
     store = os.path.join(tmp, "store"); os.makedirs(store)
     cfg = {"blinki_cloud_fmt": "anthropic", "blinki_cloud_url": cl.url, "blinki_cloud_model": "claude-sonnet-5-5", "blinki_cloud_key": T.KEY, "storage_path": store, "tausch_on": True,
-           "claude_web_on": False, "claude_code_on": False}
+           "claude_web_on": False, "claude_code_on": False,
+           "tours_auto": False}                                  # the tour of the page comes late on a slow computer and would lie over the buttons
     p, base, op = K.start_mw(datei, tmp, "bcfg", cfg, model=False)
     try:
         api = lambda path, d=None, u="admin", pw=K.PW: K.http_api(op, base, path, d, u, pw)
         r = {}
         for _n in range(30):                                     # the camera of the demo needs a moment
             c, r = api("/api/blatt", {"action": "shot"})
+            if c == 200 and r["scan"]["kind"] == "sensor" and r["scan"]["found"] == "yes":
+                break                                            # (before that: the plain picture of the demo, without a sheet)
             if c == 200:
-                break
+                api("/api/blatt", {"action": "drop", "id": r["scan"]["id"]})
             time.sleep(1)
         ok(r.get("ok") and r["scan"]["kind"] == "sensor" and r["scan"]["found"] == "yes", "Foto + Ecken über HTTP (%s)" % str(r)[:200])
         sid = r["scan"]["id"]

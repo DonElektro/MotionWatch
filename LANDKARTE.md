@@ -439,7 +439,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2074 Zeilen
+### `000_kopf_aenderungen.py` · 2075 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -2807,7 +2807,7 @@ Einzelteil-Vorschau und Ansicht «Druckplatten» der 3D-Werkstatt in «Bauen» (
 - Themen (CI): gehaeuse, programm
 - Tests: `werkzeuge/bauen_test.gd`, `werkzeuge/werkstatt_solo_test.gd`, `werkzeuge/werkstatt_solo_test.py`, `werkzeuge/werkstatt_v6_test.py` · Selbsttest `geh_einzel_selftest`
 
-### `639wd_gehaeuse_v6_beta.py` · 1347 Zeilen
+### `639wd_gehaeuse_v6_beta.py` · 1353 Zeilen
 Gehäuse v6 BETA (ungetestet) in «Bauen» (/build, 639w): Auswahl «5.4 (Standard) · v6 Beta» oben, eigenes 3D-Modell (Teile antippen, Explosion, durchsichtig, Innenleben, Montage-Schritt leuchtet), Teile, Einkauf, Drucken und Montage aus 639vd; Druckdaten als EIN Beta-ZIP (Release-Asset, Grösse + SHA-256 fest in der signierten Hauptdatei), auch einzeln aus dem geprüften ZIP.
 - Einstieg (Kopf): _geh_page_v6() (v6 in «Bauen»), geh6_state(), geh6_download(), geh6_pakete(), geh6_kopf(), _639wd_routes() (/api/v6beta, /build/v6beta…; in ROUTE_HOOKS); weitere Linien (v7 Beta, 639wg) über GEH6_LINIEN, im Browser g6Line / line6; Programmtext in der ZIP (GEH6_PY, zd_exec)
 - Entscheide (Kopf): v6 vor dem Druck in der Werkstatt ansehen (Besitzer 01.12.2026); v6 Standard (07.12.2026); eine Einkaufsliste pro Paket, nur v6 angeboten (08.12.2026); Haube und Halterung einzeln (09.12.2026); mehrere Teile anwählen (10.12.2026); Kopf bewegen wie im Sim (Schieber Schwenken / Neigen, Rot bei Anstossen, Grundstellung; 13.12.2026 «Möchte, dass das alles nachgezogen wird»); v7 Beta als weitere Linie daneben, v6 bleibt Standard (14.12.2026 19:16, Fragebogen 21:44); Knopf «Regenhaube» (42, 45, Gummiband) für v7 Beta-2, höchstens eine Haube aufs Mal (15.12.2026 08:45 / 09:16) Bereiche einklappbar (real-werkstatt-klappen, Besitzer 14.12.2026 21:47–22:40; Baustein wkFold in 639wa)
@@ -3644,7 +3644,7 @@ Zeitraffer – jeden Tag automatisch ein Video (kurz nach Mitternacht aus den Fo
 - Themen (CI): erkennung, programm
 - Tests: `werkzeuge/glut_test.py` · Selbsttest `glut_selftest`
 
-### `639zzzz_zeitfenster.py` · 978 Zeilen
+### `639zzzz_zeitfenster.py` · 982 Zeilen
 «⏪ Zeitfenster» im Live-Bild – Damals / Jetzt pro Blickrichtung mit Trennbalken, Änderungen markieren, «wann hat sich das geändert?» (binäre Suche) mit Sprung in die Zeitleiste, tägliches Ausdünnen mit Obergrenze.
 - Einstieg (Kopf): _639zzzz_routes() (ROUTE_HOOKS: /api/zeitfenster, /api/zeitfenster/bild, /api/zeitfenster/diff …), _tcp_639zzzz() (TEXT_CHOICE_HOOKS), _um_639zzzz() (CFG_MIGRATIONS), zf_dir(), zf_path(), zf_items()
 - Entscheide (Kopf): Zeitfenster in drei Stufen, höchstens 5 GB, nur der Administrator (Besitzer 14.11.2026); zf_still_min statt zf_hourly (15.11.2026); eine Stelle pro Einstellung (Besitzer 06.12.2026)

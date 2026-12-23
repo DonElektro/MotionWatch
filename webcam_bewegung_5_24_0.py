@@ -28,8 +28,9 @@ Features
     hochgeladen sind · 📄 Blatt-Scanner: ein Blatt vor die Kamera halten, scharfes Foto, von selbst ausgeschnitten und gerade
     gerechnet; Stellen schwärzen, im Rucksack speichern, Text kopieren oder von Claude lösen lassen – vor der Freigabe geht
     nichts ins Internet · 🔏 «Verstecktes im Kanal» neu aufgebaut: fünf Kanäle, Gruppen, Mehr / Weniger, Ausblenden · 🎮
-    Spielesammlung GS-1.27: «Racer» entfernt, Hextris behält die Punkte auf dem Gerät · 🔧 Hängt MoveEye beim Beenden, endet der
-    Start-Wächter sauber
+    Spielesammlung GS-1.27: «Racer» entfernt, Hextris behält die Punkte auf dem Gerät. Wichtig: Ältere MoveEye-Versionen können
+    die Spielesammlung erst nach dem Update auf 5.24.0 neu installieren; bereits installierte Spiele bleiben (ausser «Racer») ·
+    🔧 Hängt MoveEye beim Beenden, endet der Start-Wächter sauber
   * 5.23.0: ❓ «Warum kein Alarm?» (Schutz › Bei Alarm): zeigt, ob jetzt eine Nachricht käme und was sie verhindert, und bei den
     letzten Anlässen, ob gesendet wurde oder warum nicht · 📜 Protokoll in deiner Sprache (Deutsch, Französisch, Italienisch,
     Rätoromanisch, Englisch); gespeichert bleibt das Original · 🔧 Zuverlässiger: Fehler, die bisher still blieben, stehen im
@@ -319,7 +320,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_24_0.zip"
-ZD_SHA256 = "d3ecaaee76c48b2c703dd1eca86d2f65f62288fd0e25b3db19f72ab8ef5e921d"
+ZD_SHA256 = "c4bd057377a745e6126e920846fbe22ac1468607c80a83f26a3ff4e2b6c4db80"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 

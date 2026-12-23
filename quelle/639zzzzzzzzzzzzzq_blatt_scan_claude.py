@@ -385,8 +385,8 @@ def bs_ratio(q, w, h, hfov):
         r2 = float(np.linalg.norm(M[:, 0]) / np.linalg.norm(M[:, 1]))
         if 0.4 * r < r2 < 2.5 * r:
             r = r2
-    except Exception:
-        pass
+    except Exception as e:                                       # the plain ratio of the sides stays
+        log_quiet("blatt.ratio", e)
     a4 = ""
     for t in (BS_A, 1.0 / BS_A):
         if abs(r / t - 1.0) < 0.07:
@@ -910,7 +910,7 @@ def bs_block(w=None):
         if bks_alarm():
             return "an alarm is going on"
     except NameError:
-        pass
+        pass                                                     # quiet: the part of the backup alarm is optional (no alarm of it then)
     if STATE.get("recording"):
         return "a recording is running"
     if STATE.get("tracking"):
@@ -1028,7 +1028,7 @@ def bs_af_tend(src):
             bs_af_set(af)
         except Exception as e:
             af.update(n=af["n"] + 1, t=time.time())
-            log_quiet("blatt.focus_back", e)
+            log_quiet("blatt.focus_again", e)
             if af["n"] > BS_AF_TRIES:
                 BS_AF_BACK.pop(k, None)
 
@@ -1337,8 +1337,8 @@ def bs_store(s, L):
         TZ["files"][fid] = m
     try:
         tausch_thumb_queue(fid)
-    except Exception:
-        pass
+    except Exception as e:                                       # saved, only without the small picture
+        log_quiet("blatt.thumb", e)
     log_event("web", "Digital backpack: Admin created «%s»" % name)
     return True, trf("Saved in the backpack, only for you: «{name}»", L, name=name)
 

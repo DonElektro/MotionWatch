@@ -553,8 +553,8 @@ def _hp_spiele_zip(fetch=True):
     finally:
         try:
             os.remove(tmp)
-        except OSError:
-            pass
+        except OSError as e:                                # normal: moved to its place above
+            log_quiet("homepage.games_tmp", e, gone_ok=True)
 
 
 def hp_spiele_items(fetch=True):
