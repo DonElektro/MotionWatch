@@ -2029,7 +2029,9 @@ func _clear_card() -> void:
 
 func _bild_b() -> float:
 	"""die Breite des Bilds - die Ebene selbst hat im ersten Bild noch keine Grösse"""
-	return _ui.size.x if _ui.size.x > 200.0 else maxf(300.0, get_viewport().get_visible_rect().size.x)
+	if _ui.size.x > 200.0:
+		return _ui.size.x
+	return maxf(300.0, get_viewport().get_visible_rect().size.x) if is_inside_tree() else 1280.0
 
 
 func _new_card(title: String, accent := UI.ACC, width := 600) -> VBoxContainer:
