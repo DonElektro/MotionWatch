@@ -10490,11 +10490,25 @@
   "rm": "Controller: stick sanester ir · stick dretg guardar enturn · A siglir / tschiffar · X acziun · R2 currer · Start pausa",
   "?": "rm: Neubau-Texte 21.11.2026 (Korrekturlesen)"
  },
+ "Controller: linker Stick gehen · rechter Stick umschauen · R2 rennen · Y Kristall · Start Pause": {
+  "en": "Controller: left stick walk · right stick look round · R2 run · Y crystal · Start pause",
+  "fr": "Manette : stick gauche marcher · stick droit regarder autour · R2 courir · Y cristal · Start pause",
+  "it": "Controller: stick sinistro camminare · stick destro guardarsi attorno · R2 correre · Y cristallo · Start pausa",
+  "rm": "Controller: stick san. ir · stick dretg guardar enturn · R2 currer · Y cristal · Start pausa",
+  "?": "rm: Sim 3.131.0 (Korrekturlesen)"
+ },
  "Controller: linker Stick lenkt (bei Allradlenkung fährt er seitwärts), rechter Stick dreht / lenkt immer. R2 (RT) = Gas, L2 (LT) = Bremse und aus dem Stand rückwärts, beide stufenlos. Steuerkreuz hoch / runter = Tempo-Stufe, R1 / L1 (RB / LB) = Lenkart.": {
   "en": "Controller: the left stick steers (with all-wheel steering it drives sideways), the right stick always turns / steers. R2 (RT) = throttle, L2 (LT) = brake and, from standstill, reverse, both stepless. D-pad up / down = speed step, R1 / L1 (RB / LB) = kind of steering.",
   "fr": "Manette : le stick gauche dirige (avec le braquage intégral, il roule en crabe), le stick droit tourne / dirige toujours. R2 (RT) = gaz, L2 (LT) = frein et, à l’arrêt, marche arrière, tous deux progressifs. Croix haut / bas = palier de vitesse, R1 / L1 (RB / LB) = type de direction.",
   "it": "Controller: lo stick sinistro sterza (con lo sterzo integrale va di lato), lo stick destro gira / sterza sempre. R2 (RT) = gas, L2 (LT) = freno e da fermo retromarcia, entrambi progressivi. Croce su / giù = livello di velocità, R1 / L1 (RB / LB) = tipo di sterzo.",
   "rm": "Controller: il stick sanester manischa (cun tut las rodas va el da la vart), il stick dretg volva / manischa adina. R2 (RT) = gas, L2 (LT) = frain e or dal star airi enavos, omadus senza stgalims. Crusch si / giu = stgalim da tempo, R1 / L1 (RB / LB) = moda da manischar."
+ },
+ "Controller: Start Pause · A wählen · B zurück · zu Fuss (Knopf «Erkunden») wie «Frei erkunden»": {
+  "en": "Controller: Start pause · A choose · B back · on foot (button «Explore») like «Explore freely»",
+  "fr": "Manette : Start pause · A choisir · B retour · à pied (bouton « Explorer ») comme « Exploration libre »",
+  "it": "Controller: Start pausa · A scegliere · B indietro · a piedi (pulsante «Esplorare») come «Esplorazione libera»",
+  "rm": "Controller: Start pausa · A tscherner · B enavos · a pe (buttun «Explorar») sco «Explorar liber»",
+  "?": "rm: Sim 3.131.0 (Korrekturlesen)"
  },
  "Controller: ✚ ↓ Haltung · ✚ ← sitzen · ✚ → liegen · R3 Ansicht": {
   "en": "Controller: ✚ ↓ posture · ✚ ← sit · ✚ → lie down · R3 view",
@@ -20378,6 +20392,13 @@
   "it": "Esc o clic = indietro",
   "rm": "Esc u clic = enavos"
  },
+ "Esc Pause · Maus oder Finger: Knöpfe und Karten · zu Fuss (Knopf «Erkunden») wie «Frei erkunden»": {
+  "en": "Esc pause · mouse or finger: buttons and cards · on foot (button «Explore») like «Explore freely»",
+  "fr": "Échap pause · souris ou doigt : boutons et cartes · à pied (bouton « Explorer ») comme « Exploration libre »",
+  "it": "Esc pausa · mouse o dito: pulsanti e schede · a piedi (pulsante «Esplorare») come «Esplorazione libera»",
+  "rm": "Esc pausa · mieur u det: buttuns e cartas · a pe (buttun «Explorar») sco «Explorar liber»",
+  "?": "rm: Sim 3.131.0 (Korrekturlesen)"
+ },
  "Essen": {
   "en": "Food",
   "fr": "Nourriture",
@@ -22597,6 +22618,13 @@
   "fr": "voie libre",
   "it": "via libera",
   "rm": "via libra"
+ },
+ "Freie Tour": {
+  "en": "Free tour",
+  "fr": "Tour libre",
+  "it": "Tour libero",
+  "rm": "Tura libra",
+  "?": "rm: Sim 3.131.0 (Korrekturlesen)"
  },
  "Freie Wahl (ausgelost)": {
   "en": "Free choice (drawn by lot)",
@@ -32471,6 +32499,13 @@
   "fr": "Mode enfants : «L'Hospice» est terminé.",
   "it": "Modalità bambini: «L'Ospizio» è terminato.",
   "rm": "Modus d’uffants: «L'Ospizi» è terminà."
+ },
+ "Kindermodus": {
+  "en": "Children’s mode",
+  "fr": "Mode enfants",
+  "it": "Modalità bambini",
+  "rm": "Modus d’uffants",
+  "?": "rm: Sim 3.131.0 (Korrekturlesen)"
  },
  "Kindermodus an": {
   "en": "Children’s mode on",

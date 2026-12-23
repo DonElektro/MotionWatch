@@ -143,9 +143,12 @@ func _process(dt: float) -> void:
 		if status == "laedt":
 			_lbl.text = text_jetzt()
 			_lbl.visible = true
-		elif _lbl_t > 0.0:
-			_lbl_t -= dt
-			_lbl.visible = _lbl_t > 0.0
+		elif _lbl_t > 0.0:                                     # nie über einem Spiel, dem TV-Modus oder einem Fenster: dann erst danach
+			var ef = main.get("ein_fenster") if main != null else null
+			var frei: bool = ef == null or not ef.beschaeftigt()
+			if frei:
+				_lbl_t -= dt
+			_lbl.visible = frei and _lbl_t > 0.0
 		else:
 			_lbl.visible = false
 	if _mess_acc >= 0.0 and not fps_hinweis and _mess.size() * 1.0 < MESS_S:

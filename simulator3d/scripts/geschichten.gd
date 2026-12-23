@@ -451,6 +451,12 @@ func card(s: Dictionary, w: float) -> Control:
 		bw.tooltip_text = T.t("Der alte Ablauf (Rucksack, Tour auf der Karte)")
 	bw.disabled = not can
 	_btn(br, T.t("Neu beginnen"), func(): neu(id), not can)
+	if neu_m:                                              # der frühere Ablauf hat seinen eigenen Knopf (Besitzer 23.12.2026)
+		var brf := HBoxContainer.new()
+		tv.add_child(brf)
+		var bf := _btn(brf, T.t("Freie Tour"), func(): freie_tour())
+		bf.name = "freie_tour"
+		bf.tooltip_text = T.t("Der alte Ablauf (Rucksack, Tour auf der Karte)")
 	if neu_m and _kit_stand() and bool(main.abenteuer.fortschritt().get("started", false)):
 		var bra := HBoxContainer.new()                        # the old flow stays reachable (own row: fits in every language)
 		tv.add_child(bra)
@@ -462,6 +468,15 @@ func card(s: Dictionary, w: float) -> Control:
 		var bt := _btn(br3, T.t("Trailer ansehen"), func(): trailer(id))
 		bt.tooltip_text = T.t("Etwa 3 Minuten · Esc oder Klick = zurück")
 	return p
+
+
+func neuer_modus() -> bool:
+	return main.abenteuer != null and bool(main.abenteuer.neu_modus_an())
+
+
+func freie_tour() -> void:
+	"""der frühere Ablauf: Spielstand → Schwierigkeit & Jahreszeit → Rucksack, Tour auf der Karte, Nacht, Morgen"""
+	open_start("grossvater", "neu")
 
 
 func kapitel_starten(n: int) -> void:
@@ -623,6 +638,8 @@ func weiter(id: String) -> Dictionary:
 		main.horror.open_locked(func(): weiter("horror"))
 		return {"ok": true, "locked": true}
 	var p := progress(id)
+	if not bool(p["started"]) and id == "grossvater" and neuer_modus():
+		return neu(id)
 	if not bool(p["started"]):
 		open_start(id, "start")
 		return {"ok": true, "start": true}
@@ -658,6 +675,10 @@ func neu(id: String) -> Dictionary:
 	"""«Neu beginnen»: the common start (Spielstand → Figur → Schwierigkeit & Jahreszeit)"""
 	if not (id in shown_ids()) or id == "teil2":
 		return {"ok": false, "error": "unknown story"}
+	if id == "grossvater" and neuer_modus():               # Besitzer 23.12.2026: Kapitel 1 des neuen Spiels, wie «Ganzes Spiel»
+		_close_play()
+		kapitel_starten(1)
+		return {"ok": true, "kapitel": 1}
 	if id == "horror":
 		_close_play()
 		main.horror.open_locked(func(): open_start("horror", "neu"))

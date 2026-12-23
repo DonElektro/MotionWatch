@@ -8,6 +8,7 @@ var pm
 var _list: VBoxContainer
 var _help: Label
 var _sig := ""
+var _breit: Array = []                 # Texte: so breit wie Platz ist (Handy)
 
 const UI = preload("res://scripts/ui_style.gd")
 const CHOICE := ["guard", "runner", "rover", "all"]
@@ -19,20 +20,31 @@ func _ready() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	add_child(v)
-	v.add_child(UI.heading("Controller zuteilen"))
+	var kopf := HBoxContainer.new()
+	v.add_child(kopf)
+	var ti := UI.heading("Controller zuteilen")
+	ti.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kopf.add_child(ti)
+	var x := Button.new()                                # ✕ = nur zu (Esc, Controller B gehört hier zur Wahl); «Fertig» startet
+	x.text = "✕"
+	x.tooltip_text = "Schliessen (Esc)"
+	x.custom_minimum_size = Vector2(44, 44)
+	x.pressed.connect(func(): visible = false)
+	kopf.add_child(x)
 	var t := UI.small("Jeder Controller: A = mitmachen · ◀ ▶ = Rolle wählen · B = nicht dabei · Start = fertig", UI.TXT)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t.custom_minimum_size.x = 520
+	_breit.append(t)
 	v.add_child(t)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 6)
 	v.add_child(_list)
 	_help = UI.small("", UI.MUT)
 	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_help.custom_minimum_size.x = 520
+	_breit.append(_help)
 	v.add_child(_help)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
 	v.add_child(row)
 	var ok := Button.new()
 	ok.text = "Fertig (Start)"
@@ -66,6 +78,11 @@ func _process(_dt: float) -> void:
 	if not visible:
 		return
 	var vs := get_viewport_rect().size
+	var b := clampf(vs.x - 64.0, 220.0, 520.0)
+	for l in _breit:
+		if absf((l as Control).custom_minimum_size.x - b) > 0.5:
+			(l as Control).custom_minimum_size.x = b
+			_sig = ""
 	reset_size()
 	position = (vs - size) / 2.0
 	for d in pm.devices():
@@ -114,7 +131,8 @@ func _paint() -> void:
 		h.add_child(num)
 		var nm := Label.new()
 		nm.text = pm.dev_name(d)
-		nm.custom_minimum_size.x = 250
+		nm.custom_minimum_size.x = clampf(get_viewport_rect().size.x - 280.0, 90.0, 250.0)
+		nm.clip_text = true
 		h.add_child(nm)
 		var rl := Label.new()
 		rl.text = ("◀ %s ▶" % pm.role_name(r)) if r != "" else "A drücken = mitmachen"

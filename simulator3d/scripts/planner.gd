@@ -45,7 +45,9 @@ func _ready() -> void:
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hd.add_child(t)
 	var x := Button.new()
-	x.text = "Schliessen"
+	x.text = "✕"
+	x.tooltip_text = "Schliessen (Esc)"
+	x.custom_minimum_size = Vector2(44, 44)
 	x.pressed.connect(func(): open(false))
 	hd.add_child(x)
 	var lead := UI.small("Grün: sieht die Kopfkamera (mit Drehen) · Blau: die Weitwinkel-Kamera · Rot: tote Winkel im wichtigen Bereich (Kreis um Zelt und Wohnwagen). Den Punkt von MoveEye auf der Karte ziehen, um andere Plätze auszuprobieren; Rechtsklick dreht die Blickrichtung.")
@@ -63,8 +65,9 @@ func _ready() -> void:
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_theme_font_size_override("font_size", 14)
 	v.add_child(info)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	var row := HFlowContainer.new()                  # bricht um: das ✕ oben rechts bleibt im Bild
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
 	v.add_child(row)
 	best_b = Button.new()
 	best_b.text = "Besten Platz suchen"
