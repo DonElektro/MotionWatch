@@ -315,7 +315,7 @@ def tld_selftest():
         CFG.update(tld_mig=False, tld_note="", timelapse_daily=False)
         assert tld_migrate({"timelapse_daily": False, "tld_mig": True}) == [] and not CFG["timelapse_daily"], "migrated once only"
         assert tld_migrate({"timelapse_on": True}) and CFG["timelapse_daily"] and CFG["tld_note"] == "pending"
-        assert any(r["id"] == "note:daily" and "⏱" in r["n"] and r["t"] for r in news_state("web", "de")["groups"][0]["rows"])
+        assert any(r["id"] == "note:daily" and "⏱" in r["t"] for r in news_state("web", "de")["groups"][0]["rows"])
         assert any(t_[1] == "timelapse_daily" for t_ in TOGGLES)
         for k, v in _HX_TLD.items():
             assert len(v) == 4 and all(v) and "ß" not in "".join(v) and all(k in TRX[L] for L in ("fr", "it", "rm")), k

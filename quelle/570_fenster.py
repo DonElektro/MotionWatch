@@ -906,7 +906,9 @@ class App:
                         if r["ok"]:
                             cv.create_line(7, 12, 11, 16, 17, 8, width=2, fill="#ffffff")
                     x = tk.Frame(f, bg=bg); x.pack(side="left", fill="x", expand=True)
-                    lab(x, r["n"], font=("DejaVu Sans", 11, "bold"), px=0); lab(x, r["t"], px=0)
+                    if r["n"]:
+                        lab(x, r["n"], font=("DejaVu Sans", 11, "bold"), px=0)
+                    lab(x, r["t"], px=0)
                     if r["href"]:
                         lab(x, r["l"], fg=C["acc"], px=0)
                         for w in [f] + f.winfo_children() + x.winfo_children():

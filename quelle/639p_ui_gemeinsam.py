@@ -1636,7 +1636,174 @@ UI_GEMEINSAM = json.loads(r"""{
     }
    }
   },
-  "sim": {}
+  "sim": {
+   "3.130.0": {
+    "punkte": [
+     {
+      "id": "fenster",
+      "ziel": {
+       "sim_einstellung": "news_popup"
+      },
+      "name": {
+       "de": "Neuerungen mit Link",
+       "en": "News with a link",
+       "fr": "Nouveautés avec lien",
+       "it": "Novità con link",
+       "rm": "Novitads cun link"
+      },
+      "text": {
+       "de": "Eine Zeile antippen öffnet die richtige Stelle. Ob das Fenster kommt, stellst du unter «Updates» ein.",
+       "en": "Tapping a row opens the right place. Whether this window appears is set under «Updates».",
+       "fr": "Toucher une ligne ouvre le bon endroit. L’affichage de cette fenêtre se règle sous «Mises à jour».",
+       "it": "Toccando una riga si apre il punto giusto. Se questa finestra compare, si imposta in «Aggiornamenti».",
+       "rm": "Tutgar ina lingia avra il dretg lieu. Sche questa fanestra cumpara, tschernas ti sut «Actualisaziuns»."
+      },
+      "link": {
+       "de": "Zu den Updates ›",
+       "en": "To the updates ›",
+       "fr": "Vers les mises à jour ›",
+       "it": "Agli aggiornamenti ›",
+       "rm": "Tar las actualisaziuns ›"
+      }
+     }
+    ]
+   },
+   "3.129.0": {
+    "keine": "nur Verbesserungen zu 3.128.0 und eine Korrektur",
+    "klein": {
+     "de": "Figur gestalten: «Regler» und «Farben» sind zugeklappt, die Seite ist auf dem Handy kürzer. Deine eigene Figur als Enkel hat keinen Bart. Kapitel 2: Die Leiter reicht bis zur Oberkante der Wand.",
+     "en": "Design the figure: «Sliders» and «Colours» are folded, the page is shorter on the phone. Your own figure as the grandson has no beard. Chapter 2: the ladder reaches the top of the wall.",
+     "fr": "Créer le personnage : «Curseurs» et «Couleurs» sont repliés, la page est plus courte sur le téléphone. Ton propre personnage en petit-fils n’a pas de barbe. Chapitre 2 : l’échelle atteint le haut de la paroi.",
+     "it": "Crea il personaggio: «Cursori» e «Colori» sono chiusi, la pagina è più corta sul telefono. Il tuo personaggio come nipote non ha la barba. Capitolo 2: la scala arriva fino al bordo superiore della parete.",
+     "rm": "Crear la figura: «Reguladers» e «Colurs» èn serrads, la pagina è pli curta sin il telefonin. Tia atgna figura sco abiadi n’ha betg barba. Chapitel 2: la stgala tanscha fin sisum la paraid."
+    }
+   },
+   "3.128.0": {
+    "punkte": [
+     {
+      "id": "figur",
+      "ziel": {
+       "sim_aktion": {
+        "action": "explore",
+        "frei": true,
+        "gestalten": true
+       }
+      },
+      "name": {
+       "de": "Neue Spielfigur",
+       "en": "New figure",
+       "fr": "Nouveau personnage",
+       "it": "Nuovo personaggio",
+       "rm": "Nova figura"
+      },
+      "text": {
+       "de": "Gesicht, Haare, Hut und Kleider selbst gestalten. Die Figur spielt auch in der Geschichte mit.",
+       "en": "Design face, hair, hat and clothes yourself. The figure also plays in the story.",
+       "fr": "Choisir le visage, les cheveux, le chapeau et les habits. Le personnage joue aussi dans l’histoire.",
+       "it": "Scegliere viso, capelli, cappello e vestiti. Il personaggio partecipa anche alla storia.",
+       "rm": "Tscherner fatscha, chavels, chapè e vestgids. La figura gioga era en l’istorgia."
+      },
+      "link": {
+       "de": "Zur Figur ›",
+       "en": "To the figure ›",
+       "fr": "Vers le personnage ›",
+       "it": "Al personaggio ›",
+       "rm": "Tar la figura ›"
+      }
+     }
+    ],
+    "klein": {
+     "de": "Maggies Knurren kommt von ihr selbst. «Hängst du fest?» erscheint bei langen Rätseln später.",
+     "en": "Maggie’s growl comes from Maggie herself. «Are you stuck?» appears later in long puzzles.",
+     "fr": "Le grognement de Maggie vient d’elle-même. L’aide «bloqué ?» apparaît plus tard dans les longues énigmes.",
+     "it": "Il ringhio di Maggie viene da lei stessa. L’aiuto «sei bloccato?» compare più tardi negli enigmi lunghi.",
+     "rm": "Il grugnim da Maggie vegn dad ella sezza. L’agid «es ti bloccà?» cumpara pli tard en ils lungs legns."
+    }
+   },
+   "3.127.0": {
+    "punkte": [
+     {
+      "id": "kapitel7",
+      "ziel": {
+       "sim_aktion": {
+        "action": "kit",
+        "do": "grossvater"
+       }
+      },
+      "name": {
+       "de": "Kapitel 7: Das Tal der drei Steine",
+       "en": "Chapter 7: The valley of the three stones",
+       "fr": "Chapitre 7 : La vallée des trois pierres",
+       "it": "Capitolo 7: La valle delle tre pietre",
+       "rm": "Chapitel 7: La val dals trais craps"
+      },
+      "text": {
+       "de": "«Die Karte des Grossvaters» geht weiter, mit Lia und Maggie durch ein enges, grünes Tal.",
+       "en": "«Grandfather’s map» goes on, with Lia and Maggie through a narrow, green valley.",
+       "fr": "«La carte du grand-père» continue, avec Lia et Maggie dans une vallée étroite et verte.",
+       "it": "«La mappa del nonno» continua, con Lia e Maggie in una valle stretta e verde.",
+       "rm": "«La charta dal tat» va vinavant, cun Lia e Maggie tras ina val stretga e verda."
+      },
+      "link": {
+       "de": "Zur Kapitelwahl ›",
+       "en": "To the chapters ›",
+       "fr": "Vers les chapitres ›",
+       "it": "Ai capitoli ›",
+       "rm": "Tar ils chapitels ›"
+      }
+     }
+    ],
+    "klein": {
+     "de": "Maggies Bellen kommt in allen Kapiteln von ihr selbst und ist besser zu hören.",
+     "en": "Maggie’s barking comes from Maggie herself in every chapter and is easier to hear.",
+     "fr": "Dans tous les chapitres, l’aboiement de Maggie vient d’elle-même et s’entend mieux.",
+     "it": "In tutti i capitoli l’abbaiare di Maggie viene da lei stessa e si sente meglio.",
+     "rm": "En tut ils chapitels vegn il giappar da Maggie dad ella sezza ed è pli bain d’udir."
+    }
+   },
+   "3.126.0": {
+    "punkte": [
+     {
+      "id": "quad",
+      "ziel": {
+       "sim_aktion": {
+        "action": "roboter",
+        "do": "open",
+        "variante": "q4"
+       }
+      },
+      "name": {
+       "de": "Quad und Mover neu",
+       "en": "Quad and Mover renewed",
+       "fr": "Quad et Mover renouvelés",
+       "it": "Quad e Mover rinnovati",
+       "rm": "Quad e Mover renovads"
+      },
+      "text": {
+       "de": "Neues Aussehen. Mit dem Controller lenkt der linke Stick, R2 gibt Gas, L2 bremst.",
+       "en": "New look. With the controller the left stick steers, R2 accelerates, L2 brakes.",
+       "fr": "Nouvelle apparence. À la manette, le stick gauche dirige, R2 accélère, L2 freine.",
+       "it": "Nuovo aspetto. Con il controller la levetta sinistra sterza, R2 accelera, L2 frena.",
+       "rm": "Nova cumparsa. Cun il controller maina il stick sanester, R2 dat gas, L2 frena."
+      },
+      "link": {
+       "de": "Zum Labor ›",
+       "en": "To the lab ›",
+       "fr": "Vers le labo ›",
+       "it": "Al laboratorio ›",
+       "rm": "Tar il labor ›"
+      }
+     }
+    ],
+    "klein": {
+     "de": "Geheime Höhle: Der Roboter lässt sich am PC wieder mit Tasten und Controller steuern.",
+     "en": "Secret cave: on the PC the robot can be steered with keys and controller again.",
+     "fr": "Grotte secrète : sur PC, le robot se pilote de nouveau au clavier et à la manette.",
+     "it": "Grotta segreta: sul PC il robot si guida di nuovo con tasti e controller.",
+     "rm": "Tauna secreta: al PC sa lascha il robot puspè manar cun tastas e controller."
+    }
+   }
+  }
  },
  "neu_ziele": {
   "3.40.0": {

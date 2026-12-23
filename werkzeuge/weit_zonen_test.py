@@ -60,7 +60,7 @@ def main():
         c, n = G.req("/api/news?lang=de&who=web")
         pruef(c == 200 and "Wärmebild" not in json.dumps(n, ensure_ascii=False), "nach «gesehen» nicht mehr im Browser")
         c, n = G.req("/api/news?lang=de&who=tk")
-        pruef(c == 200 and "Wärmebild" in json.dumps(n, ensure_ascii=False), "im Fenster noch einmal")
+        pruef(c == 200 and n.get("show") is False and "Wärmebild" not in json.dumps(n, ensure_ascii=False), "im Fenster auch nicht mehr (Besitzer 23.12.2026: «Gemeinsam»)")
         print("== 2: Zonen im Weitwinkelbild", flush=True)
         c, z = G.req("/api/weit/zones")
         zs = z.get("zones") or [] if isinstance(z, dict) else []

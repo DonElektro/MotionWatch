@@ -236,10 +236,10 @@ def nach_update(datei, br, a):
         pg.wait_for_timeout(5000)
         bild(pg, a, "3_neu_in_dieser_version")
         pruef(folge(pg) == ["news"], "Update: solange sie offen ist, nichts anderes (%s)" % folge(pg))
-        frei = pg.evaluate("""() => { const b = [...document.querySelectorAll('.nws button')].find(x => x.textContent.trim() === 'OK'); b.scrollIntoView({block: 'center'}); const r = b.getBoundingClientRect();
+        frei = pg.evaluate("""() => { const b = [...document.querySelectorAll('.nws button')].find(x => x.textContent.trim() === 'OK, alles gesehen'); b.scrollIntoView({block: 'center'}); const r = b.getBoundingClientRect();
             const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e === b; }""")
         pruef(frei, "Update: nichts liegt über dem Dialog (OK ist frei)")
-        klick(pg, ".nws", "OK")
+        klick(pg, ".nws", "OK, alles gesehen")
         pruef(warte(pg, "tour"), "Update: danach der Rundgang (noch nie gesehen) (%s)" % folge(pg))
         pg.wait_for_timeout(2500)
         bild(pg, a, "3_rundgang")
@@ -275,20 +275,22 @@ def nach_update(datei, br, a):
 
 # ---------------------------------------------------------------------------------------------------------------------- 4
 def update_rundgang_gesehen(datei, br, a):
-    print("4) nach einem Update, Rundgang schon gesehen; «Nicht mehr anzeigen»", flush=True)
+    print("4) nach einem Update, Rundgang schon gesehen; «Später»", flush=True)
     g = Geraet(datei, {"setup_done": True, "news_seen_web": "3.70.0"})
     try:
         ctx, pg = seite(br, tours_seen=True)
         pg.goto(g.base + "/")
         pruef(warte(pg, "news"), "Update (Rundgang gesehen): «Neu in dieser Version» (%s)" % folge(pg))
         pg.wait_for_timeout(3000)
-        klick(pg, ".nws", "Nicht mehr anzeigen")
+        klick(pg, ".nws", "Später")
         pruef(warte(pg, "offer"), "danach das Banner, kein Rundgang (%s)" % folge(pg))
         pg.wait_for_timeout(2500)
         pruef(folge(pg) == ["news", "offer"], "Reihenfolge: Neuigkeiten, Banner (%s)" % folge(pg))
         nie_zwei(pg, "Update (Rundgang gesehen)")
         n = g.get("/api/news?lang=de")
-        pruef(n.get("show") is False, "«Nicht mehr anzeigen» ist auf dem Gerät gemerkt")
+        pruef(n.get("show") is True, "«Später» merkt nichts: das nächste Laden zeigt sie wieder")
+        g.op.open(g.base + "/api/set", json.dumps({"key": "news_popup", "value": False}).encode(), timeout=15).read()
+        pruef(g.get("/api/news?lang=de").get("show") is False, "Schalter «Nach Update zeigen, was neu ist» aus: auf dem Gerät gemerkt")
         pruef(not pg.jsf, "keine JavaScript-Fehler %s" % pg.jsf[:3])
         ctx.close()
     finally:
