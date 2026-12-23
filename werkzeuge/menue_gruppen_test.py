@@ -174,7 +174,11 @@ def main():
     with open(datei, encoding="utf-8") as f:
         text = f.read()
     keys = set(m.CFG) | {x[1] for x in m.TOGGLES + m.SLIDERS + m.TEXTS}
-    links = sorted(set(re.findall(r"\?setting=([a-z][a-z0-9_]+)", text)))
+    ui = m.UI_GEMEINSAM                                       # ab 5.27.0 baut news_href (137) die Links: Hinweise (NEWS_NOTES) und Ziele der Neuerungen
+    ziele = list((ui.get("neu_ziele") or {}).values()) + [p["ziel"] for e in ((ui.get("neu_punkte") or {}).get("moveeye") or {}).values() for p in e.get("punkte") or []]
+    neu = {n[5] for n in m.NEWS_NOTES} | {z["einstellung"] for z in ziele if z.get("einstellung")}
+    pruef(len(m.NEWS_NOTES) >= 3 and all(m.news_href({"einstellung": k}) == "/settings?setting=" + k for k in neu), "«Neu in dieser Version»: %d Schlüssel führen zu ihrer Einstellung" % len(neu))
+    links = sorted(set(re.findall(r"\?setting=([a-z][a-z0-9_]+)", text)) | neu)
     tot = [k for k in links if k not in keys]
     pruef(bool(links) and not tot, "?setting=… in den Links des Programms: %d Schlüssel, alle vorhanden %s" % (len(links), tot))
 

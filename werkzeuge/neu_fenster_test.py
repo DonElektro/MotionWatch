@@ -67,7 +67,9 @@ def web(datei, bilder):
             def haupt(pg, da=True):
                 pg.goto(G.base + "/")
                 try:
-                    pg.wait_for_selector(".nws", timeout=15000 if da else 5000); return True
+                    pg.wait_for_selector(".nws", timeout=15000 if da else 5000)
+                    pg.wait_for_function("() => { const c = document.querySelector('.nws-card'); return !!c && !c.getAnimations().some(x => x.playState === 'running'); }", timeout=10000)   # eingeblendet (0.2 s, ab 95 %): erst dann messen
+                    return True
                 except Exception:
                     return False
             hd, ip = geraet(390, 844, "classic"), geraet(820, 1180, "apple")
@@ -118,9 +120,15 @@ def web(datei, bilder):
                     pg.wait_for_url(lambda u: u != G.base + "/", timeout=10000)
                 except Exception:
                     pass
-                pg.wait_for_load_state("load"); pg.wait_for_timeout(3500)
                 blatt = "blatt=1" in r["href"]
-                da = pg.evaluate("() => ({p: location.pathname + location.search, t: document.body.innerText.trim().slice(0, 4000), nws: !!document.querySelector('.nws'), blt: !!document.querySelector('[id^=blt],[class*=blt-],[id^=bs-],[class^=bs-]')})")
+                for versuch in range(3):                      # eine Einstellung, die es nur in «Experte» gibt: die Seite schaltet nach ~4 s um und lädt neu (530 keyOpen)
+                    pg.wait_for_load_state("load"); pg.wait_for_timeout(3500)
+                    try:
+                        da = pg.evaluate("() => ({p: location.pathname + location.search, t: document.body.innerText.trim().slice(0, 4000), nws: !!document.querySelector('.nws'), blt: !!document.querySelector('[id^=blt],[class*=blt-],[id^=bs-],[class^=bs-]')})")
+                        break
+                    except Exception as e:
+                        if "context was destroyed" not in str(e) or versuch == 2:
+                            raise
                 pfad = re.split(r"[?#]", r["href"])[0]
                 ok(re.split(r"[?#]", da["p"])[0].rstrip("/") == pfad.rstrip("/") and len(da["t"]) > 60 and "Not Found" not in da["t"] and not da["nws"], "%s → %s: %s" % (r["id"], r["href"], " ".join(da["t"].split())[:110]))
                 if blatt:
