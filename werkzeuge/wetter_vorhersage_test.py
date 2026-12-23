@@ -147,8 +147,8 @@ def browser(ns, base, a, win):
             S = lambda: fw.evaluate("() => WX_ZOOM.state()")
             gehe = lambda i: fw.evaluate("i => { const s = document.getElementById('wx-sl'); s.value = i; s.dispatchEvent(new Event('input')); }", i)
             st = S()
-            ok(st["k"] == "radar" and st["np"] == 3 and st["nf"] == 24 and st["fr"] == 86400,
-               tag + ": Zeitleiste = Verlauf (3 Radarbilder, 2 Std.) + 24 Std. Vorhersage (%s / %s)" % (st["np"], st["nf"]))
+            ok(st["k"] == "radar" and st["np"] == 3 and st["nf"] == 2 and st["fr"] == 7200,
+               tag + ": Zeitleiste = 2 Std. zurück (3 Radarbilder) + 2 Std. voraus (%s / %s)" % (st["np"], st["nf"]))
             mx = int(fw.evaluate("() => document.getElementById('wx-sl').max"))
             ok(mx == st["np"] + st["nf"] - 1 and st["idx"] == st["np"] - 1 and not st["fut"], tag + ": Schieber bis in die Zukunft, Start auf «jetzt» (%d / %d)" % (st["idx"], mx))
             ok(fw.locator("#wx-fcb").is_hidden() and fw.inner_text("#wx-fh").strip() == "", tag + ": jetzt = kein Abzeichen, kein Hinweis")
@@ -171,13 +171,14 @@ def browser(ns, base, a, win):
                 pg.screenshot(path=os.path.join(a.bilder, "handy_%s_radar_zukunft.jpg" % ("huelle" if huelle else "direkt")), type="jpeg", quality=70)
             gehe(0); pg.wait_for_timeout(200)
             ok(not S()["fut"] and fw.locator("#wx-fcb").is_hidden(), tag + ": Vergangenheit = kein Abzeichen")
-            for f_, n_ in ((7200, 2), (259200, 72), (86400, 24)):
-                fw.click("#wx-frng button[data-f=\"%d\"]" % f_); pg.wait_for_timeout(200); st = S()
-                ok(st["nf"] == n_ and st["np"] == 3 and st["idx"] == 2, tag + ": Knopf %s = %d Zukunftsbilder, Verlauf bleibt (%d)" % (fw.inner_text("#wx-frng button[data-f=\"%d\"]" % f_), n_, st["nf"]))
-            ok([fw.inner_text("#wx-frng button[data-f=\"%d\"]" % f_).strip() for f_ in (7200, 86400, 259200)] == ["2 Std.", "24 Std.", "3 Tage"]
-               and fw.inner_text("#wx-frng > span").strip() == "Vorhersage" and fw.inner_text("#wx-rng > span").strip() == "Verlauf", tag + ": Knöpfe «Vorhersage: 2 Std. / 24 Std. / 3 Tage», «Verlauf» bleibt")
+            for f_, p_, n_ in ((7200, 3, 2), (259200, 6, 72), (86400, 6, 24)):      # 23.12.2026: one choice for both sides
+                b_ = "#wx-rng button[data-f=\"%d\"]" % f_
+                fw.click(b_); pg.wait_for_timeout(200); st = S()
+                ok(st["nf"] == n_ and st["np"] == p_ and st["idx"] == p_ - 1 and fw.get_attribute(b_, "aria-pressed") == "true", tag + ": Knopf %s = %d Bilder zurück, %d voraus" % (fw.inner_text(b_), st["np"], st["nf"]))
+            ok([fw.inner_text("#wx-rng button[data-f=\"%d\"]" % f_).strip() for f_ in (7200, 86400, 259200)] == ["2 Std.", "24 Std.", "Tage"] and fw.locator("#wx-frng").count() == 0
+               and fw.inner_text("#wx-tl0") == "jetzt" and "24 Std." in fw.inner_text("#wx-tle"), tag + ": eine Zeitwahl «2 Std. / 24 Std. / Tage», darunter «jetzt» und das Ende (%s)" % fw.inner_text("#wx-tle"))
             fw.click("#wx-play"); pg.wait_for_timeout(250); st0 = S()
-            ok(st0["play"] and st0["idx"] < 2, tag + ": ▶ beginnt im Verlauf (Bild %d)" % st0["idx"])
+            ok(st0["play"] and st0["idx"] < 5, tag + ": ▶ beginnt im Verlauf (Bild %d)" % st0["idx"])
             try:
                 fw.wait_for_function("() => WX_ZOOM.state().fut", timeout=20000); vor = True
             except Exception:
@@ -284,12 +285,10 @@ def main():
         ns["WX"]["err"].pop("hourly", None); ns["WX_URL"]["om"] = om.url
         print("   Seite")
         html = cl.get("/wetter").get_data(as_text=True)
-        ok(re.search(r'id="wx-frng"><span data-i18n="Looking ahead">', html) and all('data-f="%d"' % f_ in html for f_ in (7200, 86400, 259200)),
-           "Knöpfe nach vorne: 2 Std. / 24 Std. / 3 Tage")
-        ok(re.search(r'id="wx-rng"><span data-i18n="Looking back">', html) and all('data-r="%s"' % r_ in html for r_ in ("7200", "86400", "0")), "Knöpfe Verlauf bleiben (2 Std. / 24 Std. / 7 Tage)")
+        ok(all('data-r="%s" data-f="%d"' % rf_ in html for rf_ in (("7200", 7200), ("86400", 86400), ("0", 259200))), "eine Zeitwahl: 2 Std. / 24 Std. / Tage (7 zurück, 3 voraus)")
         ok('id="wx-fcb" data-i18n="Forecast" hidden' in html and 'id="wx-tlb"' in html and 'id="wx-tln"' in html and 'id="wx-fh"' in html,
            "Abzeichen (versteckt bis Zukunft), Balken mit Strich, Hinweis")
-        for s_ in ("Vorhersage aus dem Wettermodell – gröber als das Radar", "Wolkendecke aus dem Wettermodell", "3 Tage", "\"Looking back\": \"Verlauf\"",
+        for s_ in ("Vorhersage aus dem Wettermodell – gröber als das Radar", "Wolkendecke aus dem Wettermodell", "\"Days\": \"Tage\"", "\"Looking back\": \"Verlauf\"",
                    "\"Looking ahead\": \"Vorhersage\"", "offline – die letzte gespeicherte Vorhersage"):
             ok(s_ in html, "deutscher Text auf der Seite: " + s_)
         if shutil.which("node"):
@@ -297,7 +296,7 @@ def main():
             p = os.path.join(tmp, "s.js"); open(p, "w").write(js)
             r = subprocess.run(["node", "--check", p], capture_output=True, text=True)
             ok(r.returncode == 0, "JavaScript gültig " + r.stderr[:300])
-        for k in ("3 days", "Looking back", "Looking ahead", "Forecast from the weather model - coarser than the radar",
+        for k in ("Days", "Looking back", "Looking ahead", "Forecast from the weather model - coarser than the radar",
                   "Cloud cover from the weather model - not a satellite picture", "Forecast from the weather model", "Cloud cover", "Rain at the place",
                   "offline - the last saved forecast from"):
             ok(ns["DE"].get(k) and all(ns["TRX"][L].get(k) for L in ("fr", "it", "rm")), "Text 5 Sprachen: " + k)
