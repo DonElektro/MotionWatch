@@ -955,7 +955,7 @@ class App:
                     top.after(5000, follow)
             bf = tk.Frame(top, bg=bg); bf.pack(side="bottom", fill="x", padx=16, pady=12)
             tk.Button(bf, text=lt["ok"], command=lambda: (news_seen("tk"), top.destroy()), bg=C["acc"], fg="#ffffff", relief="flat", pady=8).pack(fill="x")
-            tk.Button(bf, text=lt["spaeter"], command=top.destroy, relief="flat", pady=8).pack(fill="x", pady=(6, 0))
+            tk.Button(bf, text=lt["spaeter"], command=top.destroy, bg=C["field"], fg=C["txt"], relief="flat", pady=8).pack(fill="x", pady=(6, 0))
             paint(); follow()
         except Exception as e:
             print("news:", e)
