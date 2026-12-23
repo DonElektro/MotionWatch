@@ -16,7 +16,7 @@ Prüft (Grenzen grosszügig, damit ein belasteter Rechner nicht wackelt – es g
   1. Server: /api/schema (de, Einfach und Experte) im Mittel unter 120 ms (vorher ~210 ms, jetzt ~10 ms);
      (web_texts() läuft pro web_schema()-Aufruf nur einmal)
   2. Browser (Handy 390 × 844, wie der Rundgang): /settings und /protect – Median aus 3 Aufrufen bis sichtbar (MWBAU «fertig»,
-     nicht Rückfall) unter --grenze-ms; build() fragt Auslöser / Zeitplan / Einfach gleichzeitig (alle drei gestartet, bevor die
+     nicht Rückfall; der kommt im Test erst nach 12 s statt 2 s, sonst deckt er die Messung) unter --grenze-ms; build() fragt Auslöser / Zeitplan / Einfach gleichzeitig (alle drei gestartet, bevor die
      erste Antwort da ist); die Seite hat ihre Zeilen (Mehr-Stil) und Karten; alle Zeilen schon beim Erscheinen da (keine
      kommt später: «Unterseiten» 639zzzzx, Karten von /api/zentral 639zzzzzzzzz); keine JS-Fehler
   3. Seiten-Einblenden: <main> hat auf Seiten mit Reitern die Animation mwPageIn wie vorher (header:has(>nav.nav)~main)
@@ -37,6 +37,9 @@ sys.path.insert(0, HIER)
 import durchklicken as DK  # noqa: E402  (starts MoveEye in the test mode, the same way as the tour)
 
 FEHLER = []
+# The limit under load (23.12.2026): 4 busy programs on 2 cores made 1000 ms into 2600 ms - the page was not slower, the computer was
+# shared. So the foreign load is measured right after each call and taken out; on a free computer nothing changes (×1.0).
+RUECKFALL_MS = 12000      # (MW_BAU_MAX_MS, only for tests; normal 2000)
 
 
 def ok(c, was):
@@ -44,6 +47,15 @@ def ok(c, was):
     if not c:
         FEHLER.append(was)
     return c
+
+
+def last_faktor(sek=0.15):
+    """how much slower this computer is right now because others compute too: the same small work, time on the clock / time it
+    really got the processor (1.0 = nobody else; 4 busy programs on 2 cores ~2.5). At most 3: beyond that nothing can be measured"""
+    t0, c0 = time.perf_counter(), time.thread_time()
+    while time.thread_time() - c0 < sek:
+        pass
+    return min(3.0, max(1.0, (time.perf_counter() - t0) / sek))
 
 
 def neueste():
@@ -94,23 +106,29 @@ def main():
                                  http_credentials={"username": "admin", "password": DK.PASSWORT}, color_scheme="dark")
             ctx.add_init_script("try{localStorage.setItem('mw-lang','de');localStorage.setItem('mw-sheet','full');"
                                 "localStorage.setItem('mw-tours-seen','[\"live\",\"protect\",\"history\",\"settings\",\"sim\",\"more\",\"cams\",\"tools\",\"play\"]')}catch(e){}"
-                                + FETCH_LOG)
+                                # the pages show themselves after 2 s even when a part is still working (639zzzzzzzzzzz «Rückfall»).
+                                # That hid both checks: on a full computer the first call was «rueckfall» (CI 21.12.2026: 2048, 1302,
+                                # 1209 ms), and a page slower than --grenze-ms could never be measured. The test waits longer: «fertig»
+                                # now says that every part reported, the time alone says how fast
+                                + "window.MW_BAU_MAX_MS=%d;" % RUECKFALL_MS + FETCH_LOG)
             pg = ctx.new_page(); pg.set_default_timeout(20000)
             err = []
             pg.on("pageerror", lambda e: err.append(str(e)[:200]))
             pg.goto(base + "/more"); pg.wait_for_timeout(1500)            # warm up (first request of the server)
             for s in ("/settings", "/protect"):
                 del err[:]
-                ms, art = [], []
+                ms, art, roh, last = [], [], [], []
                 for i in range(3):
                     pg.goto(base + s, wait_until="commit")
                     pg.wait_for_function("() => document.documentElement.dataset.mwBau", timeout=15000)
                     r = pg.evaluate("() => ({ms: MWBAU.ms, art: document.documentElement.dataset.mwBau})")
-                    ms.append(r["ms"]); art.append(r["art"])
+                    f_ = last_faktor()                                    # right after it, under the same foreign load
+                    ms.append(int(r["ms"] / f_)); art.append(r["art"]); roh.append(r["ms"]); last.append(round(f_, 1))
                     pg.wait_for_timeout(600)
                 med = statistics.median(ms)
                 ok(all(x == "fertig" for x in art), "%s: gezeigt, weil alle Teile «fertig» meldeten (nicht Rückfall): %s" % (s, art))
-                ok(med < a.grenze_ms, "%s: sichtbar nach %d ms (Median aus %s; Grenze %d ms, vorher ~1300–1700 ms hier)" % (s, med, ms, a.grenze_ms))
+                ok(med < a.grenze_ms, "%s: sichtbar nach %d ms (Median aus %s; Grenze %d ms, vorher ~1300–1700 ms hier; Uhr %s, fremde Last ×%s)"
+                   % (s, med, ms, a.grenze_ms, roh, last))
                 ft = pg.evaluate("window.__ft")
                 # (/api/ui_simple?page= also asks the bar 639o: the one of build() is the one that starts nearest after the triggers)
                 tr_ = next((x for x in ft if x[0].startswith("/api/triggers?")), None)
