@@ -2,6 +2,7 @@ STATUS: BEREIT ZUR ÜBERNAHME
 
 Datum: 23.12.2026, 06:45
 Zweig: `wip-spielfigur` · **Übernehmen: genau Commit `807a31f`** (enthält origin/main mit Sim 3.125.0 und MoveEye 5.23.0; Sim 3.126.0 noch nicht)
+Beim Einmischen von Sim 3.126.0 gibt es genau einen Konflikt: `simulator3d/i18n/abdeckung.txt` (erzeugte Datei). Fassung von main nehmen, dann `python3 werkzeuge/sim_texte.py`.
 Spätere Commits in diesem Zweig gehören zu Teil 7 (Geschichte) und sind NICHT Teil dieser Übernahme.
 
 ## Freigabe
