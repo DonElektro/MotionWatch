@@ -97,12 +97,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # (Vorlauf: betroffen.py liest auch die Quelle und die Skripte des Simulators)
+          # (Vorlauf: betroffen.py liest auch die Quelle und die Skripte des Simulators; ohne «cone», sonst kämen die grossen
+          # ZIP-Dateien aus simulator3d/ mit: 4,5 Min. statt Sekunden, gemessen 23.12.2026)
+          sparse-checkout-cone-mode: ${{ !inputs.vorlauf }}
           sparse-checkout: |
-            werkzeuge
-            ${{ inputs.vorlauf && 'quelle' || 'werkzeuge' }}
-            ${{ inputs.vorlauf && 'simulator3d/scripts' || 'werkzeuge' }}
-            ${{ inputs.vorlauf && 'druckstudio' || 'werkzeuge' }}
+            ${{ inputs.vorlauf && '/werkzeuge/' || 'werkzeuge' }}
+            ${{ inputs.vorlauf && '/quelle/' || 'werkzeuge' }}
+            ${{ inputs.vorlauf && '/simulator3d/scripts/' || 'werkzeuge' }}
+            ${{ inputs.vorlauf && '/druckstudio/' || 'werkzeuge' }}
       - name: Regeln der Auswahl (Selbsttest)
         run: python3 werkzeuge/ci_auswahl.py --selbsttest
       - id: a

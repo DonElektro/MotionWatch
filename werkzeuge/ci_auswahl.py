@@ -27,7 +27,10 @@ THEMA_GD); es laufen nur die Tests, deren Themen (Spalte 4 von ci_tests.txt) bet
     Alles andere auf main -> ALLES. Die Nacht prüft weiter jede Nacht ALLES.
   integration, real-integrator-mw -> immer ALLES (Release-Zweige)
   von Hand mit «alles» (Haken)    -> alles (von Hand ohne Haken = nach diesen Regeln)
-  «[voll]» in der Commit-Nachricht-> alles (jeder Zweig)
+  «[voll]» in der Commit-Nachricht-> alles (jeder Zweig) - ausser bei einem reinen Simulator-Stand (Besitzer 23.12.2026): nur neue
+                                     Simulator-Dateien, nichts von MoveEye / Gehäuse -> nach Thema, mit lautem Hinweis; wer es
+                                     trotzdem ganz will: von Hand mit «alles» (ci_status.sh <zweig> --start --voll)
+  zweites volles CI einer MoveEye-Version, nur der veröffentlichte Simulator ist dazugekommen -> Art «kurz» (ci_kurz.py; Schalter dort)
   Änderung an den CI-Dateien      -> alles
   eine Datei ohne sichere Zuordnung zu einem Thema -> alles
   Kern-Teile von quelle/ (KERN_QUELLE, z. B. 010 020 410 450 500 550 640 - von vielen Teilen gebraucht) -> alles
@@ -49,6 +52,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -72,7 +76,8 @@ SIGNIER_DATEIEN = ("versions.json", "simulator3d/version.json")
 #   geprueft = same commit already green elsewhere (basic checks) · doppelt = same commit runs on main (basic checks)
 #   probe = by hand «as if only these files had changed» (never counts for a release)
 #   vorlauf = only the tests betroffen.py names, push on vor-* (own workflow «Vorlauf» = vorlauf.yml: never counts for a release)
-ARTEN = ("voll", "thema", "signier", "geprueft", "doppelt", "probe", "vorlauf")
+#   kurz = second big check of a MoveEye version when only the published simulator came in since the green full run (ci_kurz.py)
+ARTEN = ("voll", "thema", "signier", "geprueft", "doppelt", "probe", "vorlauf", "kurz")
 MAIN_KURZ = ("signier", "geprueft")                         # reduced runs on main after a release
 
 # ---- path classes (fnmatch, «*» also crosses «/») -----------------------------------------------------------------------
@@ -343,6 +348,43 @@ def einheiten(themen, kurz, grund_basis):
             "art": "thema"}
 
 
+def entscheidung_nur(zeilen, gd, art, kurz, grund, hp=False, usb=False):
+    """a decision with exactly these tests: zeilen = lines of ci_tests.txt, gd = Godot tests (pre-run «vorlauf», second check «kurz»)"""
+    zeilen = set(zeilen)
+    da = {t["gruppe"] for t in tests_liste() if t["zeile"] in zeilen}
+    gruppen = [g for g in WEB + SPIELE if g in da]
+    laeuft = {"web": any(g in WEB for g in gruppen), "spiele": any(g in SPIELE for g in gruppen), "sim": bool(gd),
+              "simlive": "simlive" in da, "hp": hp, "usb": usb, "pidienst": "pidienst" in da}
+    return {"themen": set(), "laeuft": laeuft, "grund": {e: grund for e in EINHEITEN if not laeuft[e]}, "kurz": kurz, "gruppen": gruppen,
+            "weg_gruppen": [], "pakete": gd_pakete(None, gd) if gd else [], "art": art, "nur": sorted(zeilen),
+            "basis": bool(da & set(ci_lauf.IMMER))}
+
+
+def sim_werkzeug(pfad, dateien):
+    """a tool of the simulator (werkzeuge/koepfe_paket.py …): no other file in werkzeuge/ names it, except files of the same change"""
+    if not re.fullmatch(r"werkzeuge/[\w.-]+", pfad) or passt(pfad, CI_DATEIEN):
+        return False
+    name = os.path.basename(pfad)
+    r = re.compile(r"(?<![\w-])(?:%s|%s)(?![\w-])" % (re.escape(name), re.escape(name.rsplit(".", 1)[0])))
+    for n in os.listdir(HIER):
+        p = os.path.join(HIER, n)
+        if "werkzeuge/" + n in dateien or not os.path.isfile(p) or n.endswith((".json", ".zip", ".png")):
+            continue
+        with open(p, encoding="utf-8", errors="replace") as f:
+            if r.search(f.read()):
+                return False
+    return True
+
+
+def reiner_sim_stand(dateien):
+    """only the simulator changed against main (Regel 5: by theme is enough): its scripts / scenes / data, nothing of MoveEye, its
+    built files or the case, and no CI file"""
+    if not dateien or not any(d.startswith("simulator3d/") for d in dateien):
+        return False
+    return not any((d.startswith(("quelle/", "hardware/", "games/")) and d != "quelle/THEMEN.md") or passt(d, CI_DATEIEN) or "/" not in d and
+                   d not in ("LANDKARTE.md", "versions.json", "CLAUDE.md", "README.md") for d in dateien)
+
+
 def entscheiden(ref, ereignis="push", alles=False, dateien=None, doppelt="", nachricht="", main_art="", main_grund=""):
     """-> {"themen": set|None, "laeuft": {einheit: bool}, "grund": {einheit: text}, "kurz": text, "gruppen": [..], "pakete": [..],
     "art": one of ARTEN}. dateien None = unknown (then everything runs); doppelt = address of the run of the same commit on main;
@@ -356,8 +398,14 @@ def entscheiden(ref, ereignis="push", alles=False, dateien=None, doppelt="", nac
                                                " (von Hand)" if ereignis == "workflow_dispatch" else ""))
     if ereignis == "workflow_dispatch" and alles:
         return alles_ergebnis("von Hand mit «alles»")
+    sim_rein = ref not in IMMER_ALLES_ZWEIGE and reiner_sim_stand(dateien)
+    voll_hinweis = ""
     if VOLL in (nachricht or "").lower():
-        return alles_ergebnis("«%s» in der Commit-Nachricht: alles" % VOLL)
+        if sim_rein and not doppelt:
+            voll_hinweis = "«%s» wirkt hier nicht: reiner Simulator-Stand, die Prüfung nach Thema genügt (Regel 5). Trotzdem alles: " \
+                "werkzeuge/ci_status.sh <zweig> --start --voll" % VOLL
+        else:
+            return alles_ergebnis("«%s» in der Commit-Nachricht: alles" % VOLL)
     if doppelt:
         g = "derselbe Commit läuft vollständig auf main (%s)" % doppelt
         e = einheiten(set(), "gleicher Commit wie main", {x: g for x in EINHEITEN})
@@ -374,6 +422,8 @@ def entscheiden(ref, ereignis="push", alles=False, dateien=None, doppelt="", nac
     themen, unklar, nichts = set(), [], []
     for d in dateien:
         th = themen_datei(d)
+        if sim_rein and (th is None and sim_werkzeug(d, dateien) or d == "versions.json"):
+            th = {"simulator", "update"} if d == "versions.json" else {"simulator"}
         if th is None:
             unklar.append(d)
         elif not th:
@@ -390,7 +440,9 @@ def entscheiden(ref, ereignis="push", alles=False, dateien=None, doppelt="", nac
     else:
         gb = None
     kurz = ("%d Dateien gegenüber main, Themen: %s" % (n, ", ".join(sorted(themen)) or "keine")) if dateien else "keine Änderung gegenüber main"
-    return einheiten(themen, kurz, {x: gb for x in EINHEITEN} if gb else {})
+    e = einheiten(themen, kurz, {x: gb for x in EINHEITEN} if gb else {})
+    e["hinweis"] = voll_hinweis
+    return e
 
 
 # ---- GitHub ------------------------------------------------------------------------------------------------------------
@@ -550,6 +602,10 @@ def _ausgeben(e):
     w_alt = schaetzen_alt(entscheiden_alt("refs/heads/real-x", None))[0] if NUR is None else 0.0
     text += "\nGeschätzte Wanduhr (ci_dauer.json, höchstens %d Jobs gleichzeitig): %.0f Min. (alles wie vor dem 06.12.2026: %.0f Min.)\n" \
         % (SLOTS, w_neu, w_alt)
+    if e.get("hinweis"):
+        text = "> ⚠️ %s\n\n" % e["hinweis"] + text
+        if os.environ.get("GITHUB_ACTIONS"):
+            print("::warning title=CI-Auswahl::" + e["hinweis"])
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(text + "\n")
@@ -586,17 +642,90 @@ def auswahl():
         if ref != "refs/heads/main" and not nachricht and sha:  # by hand / schedule: no head_commit in the event -> ask GitHub
             d = api_mehrmals("commits/%s" % sha, mal=2)
             nachricht = str(((d or {}).get("commit") or {}).get("message") or "")
-        if ref != "refs/heads/main" and not (ereignis == "workflow_dispatch" and alles) and VOLL not in nachricht.lower():
+        if ref != "refs/heads/main" and not (ereignis == "workflow_dispatch" and alles):
             dateien, in_main = geaendert_github(sha)
             if in_main:
                 doppelt = lauf_auf_main(sha)
                 if not doppelt:
                     dateien = None                           # in main, but no run there to lean on: everything
+                elif VOLL in nachricht.lower():
+                    doppelt = ""                             # «[voll]» wins, as before
     except Exception as e:
         print("Auswahl: %s - es läuft alles" % str(e)[:200])
         dateien, doppelt = None, ""
-    ausgeben(entscheiden(ref, ereignis, alles, dateien, doppelt, nachricht, main_art, main_grund))
+    e = entscheiden(ref, ereignis, alles, dateien, doppelt, nachricht, main_art, main_grund)
+    if e["art"] == "voll" and ereignis == "push" and ref.startswith("refs/heads/real-") and ref not in IMMER_ALLES_ZWEIGE:
+        try:
+            import ci_kurz
+            geht, grund = zweite_kurz(ref, sha)
+            print("Zweite grosse Prüfung: %s – %s" % ("kurz möglich" if geht else "alles", grund))
+            if geht and ci_kurz.AN:
+                zeilen, gd = ci_kurz.gemeinsame_tests()
+                e = entscheidung_nur(zeilen, gd, "kurz", "zweite grosse Prüfung kurz: " + grund,
+                                     "die grosse Prüfung dieser MoveEye war grün, seither nur der veröffentlichte Simulator neu")
+            elif geht:
+                e["hinweis"] = "Zweite grosse Prüfung: kurz wäre möglich (%s), die Regel ist noch nicht freigegeben (ci_kurz.py AN) – es läuft alles" % grund
+        except Exception as x:                               # in doubt everything
+            print("Zweite grosse Prüfung: %s - es läuft alles" % str(x)[:200])
+    ausgeben(e)
     return 0
+
+
+def protokoll(job_id):
+    """log of a job as text (GitHub answers with a redirect to a storage that must not get our token)"""
+    class Halt(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    req = urllib.request.Request("https://api.github.com/repos/%s/actions/jobs/%s/logs" % (os.environ["GITHUB_REPOSITORY"], job_id),
+                                 headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "User-Agent": "moveeye-ci"})
+    try:
+        with urllib.request.build_opener(Halt).open(req, timeout=30) as r:
+            return r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as x:
+        if x.code not in (301, 302, 307) or not x.headers.get("Location"):
+            raise
+        with urllib.request.urlopen(x.headers["Location"], timeout=60) as r:
+            return r.read().decode("utf-8", "replace")
+
+
+def zweite_kurz(ref, sha):
+    """(True, reason) when this commit needs only the short second check: a green FULL run of an earlier commit of this branch and
+    since then only the published simulator (conditions in ci_kurz.py). Everything unclear = False."""
+    import ci_kurz
+    import release
+    d = api_mehrmals("actions/workflows/ci.yml/runs?branch=%s&status=success&per_page=20" % ref.replace("refs/heads/", ""), mal=2)
+    grund = "kein grünes volles CI auf diesem Zweig"
+    for r in (d or {}).get("workflow_runs", []):
+        g = str(r.get("head_sha") or "")
+        if r.get("event") not in ("push", "workflow_dispatch") or r.get("conclusion") != "success" or g == sha:
+            continue
+        jobs = (api_mehrmals("actions/runs/%s/jobs?per_page=100" % r["id"], mal=2) or {}).get("jobs", [])
+        aw = [j for j in jobs if str(j.get("name", "")).startswith("Auswahl")]
+        if not aw or release.art_aus_log(protokoll(aw[0]["id"])) != "voll":
+            continue
+        gh, _x = vergleich(g, sha)
+        am, _x = vergleich("main", sha)
+        texte = [datei_text("versions.json", c) for c in (g, sha)]
+        geht, grund = ci_kurz.kurz_moeglich(gh, am, *texte)
+        return geht, "%s (grosse Prüfung %s, Lauf #%s)" % (grund, g[:10], r["id"])      # only the newest green full run counts
+    return False, grund
+
+
+def vergleich(a, b):
+    """files changed a..b when a is contained in b, else (None, …) - also None when GitHub may have cut the list"""
+    d = api_mehrmals("compare/%s...%s?per_page=1" % (a, b), mal=2)
+    if not isinstance(d, dict) or d.get("status") not in ("ahead", "identical") or len(d.get("files") or []) >= 250:
+        return None, None
+    return [x for f in d.get("files") or [] for x in (f["filename"], f.get("previous_filename")) if x], d
+
+
+def datei_text(pfad, ref):
+    import base64
+    d = api_mehrmals("contents/%s?ref=%s" % (pfad, ref), mal=2) or {}
+    try:
+        return base64.b64decode(d["content"]).decode("utf-8")
+    except (KeyError, ValueError):
+        return None
 
 
 def vorlauf(sha):
@@ -752,6 +881,8 @@ def ergebnis_selbsttest():
         fehler.append("Ergebnis: Vorlauf mit grünen betroffenen Tests ist nicht grün")
     if lauf(V, "vorlauf", {"vor-basis": "failure", "sim-texte": "success"}) == 0 or lauf(V, "vorlauf", {"sim-texte": "success"}) == 0:
         fehler.append("Ergebnis: Vorlauf mit roten / fehlenden Grundprüfungen ist grün")
+    if lauf("refs/heads/real-x", "kurz", {"sim-texte": "success"}) == 0 or lauf(M, "kurz", jobs_kurz) == 0:
+        fehler.append("Ergebnis: «kurz» ohne Grundprüfungen oder auf main ist grün")
     if lauf("refs/heads/real-x", "thema", {"sim-texte": "success"}) == 0:
         fehler.append("Ergebnis: Arbeitszweig ohne Grundprüfungen ist grün")
     return fehler
@@ -1117,6 +1248,31 @@ def selbsttest():
     t("[voll]", entscheiden(R, "push", False, ["README.md"], "", "Merge x [voll]"), **alle)
     t("[VOLL] gross", entscheiden(R, "push", False, ["README.md"], "", "Release [VOLL]"), **alle)
     t("voll ohne Klammern", entscheiden(R, "push", False, ["README.md"], "", "voll geprüft"), **keins)
+    # pure simulator state (Besitzer 23.12.2026): «[voll]» does not start everything, but says so; anything of MoveEye = everything
+    S = ["simulator3d/scripts/main.gd", "simulator3d/scripts/kit_figur.gd", "werkzeuge/kit_figur_test.gd", "LANDKARTE.md", "docs/Sim.md"]
+    V = lambda d, r=R: entscheiden(r, "push", False, d, "", "Sim 9.9.9 [voll]")
+    e = V(S)
+    if e["art"] != "thema" or "wirkt hier nicht" not in e.get("hinweis", "") or not e["laeuft"]["sim"] or e["laeuft"]["pidienst"]:
+        f.append("reiner Simulator-Stand mit [voll]: %s / %s" % (e["art"], e.get("hinweis")))
+    if E(*S).get("hinweis") or E(*S)["art"] != "thema":
+        f.append("reiner Simulator-Stand ohne [voll]: Hinweis oder nicht Thema")
+    for x in ("quelle/639zzz_morse.py", "webcam_bewegung_5_25_0.py", "moveeye_daten_5_25_0.zip", "hardware/gehaeuse/bau.json", "vorstufe.json",
+              "werkzeuge/ci_tests.txt", ".github/workflows/ci.yml", "games/x.js"):
+        if V(S + [x])["art"] != "voll":
+            f.append("[voll] mit %s nicht voll" % x)
+    if V(S + ["werkzeuge/bauen.py"])["art"] != "voll" or V(S, I)["art"] != "voll" or V(None)["art"] != "voll" or V(["docs/x.md"])["art"] != "voll":
+        f.append("[voll]: bauen.py / integration / unbekannt / nur Text nicht voll")
+    if entscheiden(R, "workflow_dispatch", True, S)["art"] != "voll":
+        f.append("reiner Simulator-Stand von Hand mit «alles» nicht voll")
+    if V(S + ["werkzeuge/%s.py" % "_".join(("probe", "figur", "bauer")), "versions.json"])["art"] != "thema" or sim_werkzeug("werkzeuge/bauen.py", []):
+        f.append("Werkzeug des Simulators falsch zugeordnet")
+    # second check «kurz»: whole basic checks, simlive, only the common tests; the switch belongs to the owner's OK
+    import ci_kurz
+    kz, kgd = ci_kurz.gemeinsame_tests()
+    e = entscheidung_nur(kz, kgd, "kurz", "x", "y")
+    if not e["basis"] or not e["laeuft"]["simlive"] or e["laeuft"]["spiele"] or not e["laeuft"]["sim"] or \
+            sorted(" ".join(p["tests"] for p in e["pakete"]).split()) != sorted(kgd):
+        f.append("Art «kurz»: %s" % e["laeuft"])
     t("CI", E(".github/workflows/ci.yml"), **alle)
     t("CI-Liste", E("werkzeuge/ci_tests.txt"), **alle)
     t("CI-Dauer", E("werkzeuge/ci_dauer.json", "games/a"), **alle)

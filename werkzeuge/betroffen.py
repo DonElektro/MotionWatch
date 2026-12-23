@@ -283,16 +283,9 @@ def entscheidung(gr, tests=None, kurz="", dateien=()):
     nur = [x for x in tests if x["key"] in gr]
     zeilen = [x["t"] for x in nur if x["art"] == "liste" and x["t"]["gruppe"] != "hand"]
     gd = [x["key"] for x in nur if x["art"] == "gd"]
-    gruppen = [g for g in ci_auswahl.WEB + ci_auswahl.SPIELE if any(t["gruppe"] == g for t in zeilen)]
-    basis = [t for t in zeilen if t["gruppe"] in ci_lauf.IMMER]
-    da = {t["gruppe"] for t in zeilen}
     th = set().union(*[ci_auswahl.themen_datei(d) or set() for d in dateien if not d.startswith("quelle/")])   # (jobs without a test line)
-    laeuft = {"web": any(g in ci_auswahl.WEB for g in gruppen), "spiele": any(g in ci_auswahl.SPIELE for g in gruppen), "sim": bool(gd),
-              "simlive": "simlive" in da, "pidienst": "pidienst" in da, "hp": "hp" in th, "usb": "usb" in th}
-    grund = {e: "kein betroffener Test (betroffen.py)" for e in ci_auswahl.EINHEITEN if not laeuft[e]}
-    return {"themen": set(), "laeuft": laeuft, "grund": grund, "kurz": kurz or "Vorlauf: %d betroffene Tests" % len(nur), "gruppen": gruppen,
-            "weg_gruppen": [], "pakete": ci_auswahl.gd_pakete(None, gd) if gd else [], "art": "vorlauf",
-            "nur": [t["zeile"] for t in zeilen], "basis": bool(basis)}
+    return ci_auswahl.entscheidung_nur([t["zeile"] for t in zeilen], gd, "vorlauf", kurz or "Vorlauf: %d betroffene Tests" % len(nur),
+                                       "kein betroffener Test (betroffen.py)", hp="hp" in th, usb="usb" in th)
 
 
 def minuten(gr, tests):

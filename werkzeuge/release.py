@@ -56,6 +56,8 @@ import time
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HIER)
+sys.path.insert(0, HIER)
+import ci_kurz  # noqa: E402  (second big check short: conditions and switch in one place)
 REPO_GH = os.environ.get("CI_REPO", "DonElektro/MotionWatch")
 SPUR_NAME = {"mw": "MoveEye", "sim": "Sim", "geh": "Gehäuse", "keine": "keine (nur Dateien, keine neue Nummer)"}
 SIGNIER_DATEIEN = {"mw": {"versions.json"}, "sim": {"versions.json", "simulator3d/version.json"}}
@@ -173,11 +175,11 @@ def lauf_art(r):
     return None if v is None else ("voll" if v else "thema")
 
 
-def ci_bewerten(laeufe, noetig="voll"):
+def ci_bewerten(laeufe, noetig="voll", kurz=False):
     """runs of ONE commit (each {id, status, conclusion, voll, art, createdAt}) -> ("gruen" | "rot" | "laeuft" | "fehlt", run)
     noetig «voll» (MoveEye): only a FULL run counts. noetig «thema» (only Sim / Gehäuse / tools / texts): a run by theme counts too
-    (never «doppelt» / «probe»). The newest finished counting run decides (a red re-run is red, even if an older one was green)."""
-    zaehlt = ZAEHLT[noetig]
+    (never «doppelt» / «probe»). kurz=True (only after Release.kurz_gilt): «kurz» counts like a full run. The newest finished counting run decides (a red re-run is red, even if an older one was green)."""
+    zaehlt = ZAEHLT[noetig] + (("kurz",) if kurz else ())
     laeufe = sorted(laeufe, key=lambda r: str(r.get("createdAt", "")), reverse=True)
     fertig = [r for r in laeufe if r.get("status") == "completed" and lauf_art(r) in zaehlt and r.get("conclusion") != "cancelled"]
     if fertig:
@@ -249,6 +251,17 @@ class GitHubCI:
         if v:
             self._voll[run_id] = v
         return v
+
+    def volle_gruene(self, zweig):
+        """commits of this branch with a green FULL run, newest first (for the short second check)"""
+        rc, out = self.rel.befehl(["gh", "run", "list", "-R", REPO_GH, "--workflow", "ci.yml", "--branch", zweig, "--status", "success", "-L", "20",
+                                   "--json", "databaseId,headSha,event,createdAt"], zeigen=False, pruefen=False)
+        try:
+            runs = json.loads(out or "[]") if rc == 0 else []
+        except ValueError:
+            runs = []
+        runs = sorted((r for r in runs if r.get("event") in ("push", "workflow_dispatch")), key=lambda r: str(r.get("createdAt")), reverse=True)
+        return [r["headSha"] for r in runs if self.art(r["databaseId"]) == "voll"]
 
     def warten(self, sha):
         return self.rel.befehl(["bash", os.path.join(self.rel.wz, "ci_status.sh"), sha, "--warten", "--fehler", "--sha", sha],
@@ -497,6 +510,21 @@ class Release:
             return "thema"
         return "voll"
 
+    def kurz_gilt(self):
+        """MoveEye, second big check (Besitzer 23.12.2026): a green run of kind «kurz» is enough when the newest green FULL run of this
+        branch belongs to a commit inside this one and since then only the published simulator changed. Checked here again with git -
+        not believed because the run says «kurz». The switch is ci_kurz.AN."""
+        if not ci_kurz.AN:
+            return False
+        for g in self.ci.volle_gruene(self.a.zweig):
+            if g == self.sha:
+                continue
+            geht, grund = ci_kurz.pruefen_git(g, self.sha, root=self.root)
+            self.zeile("  zweite Prüfung kurz: %s – %s (grosse Prüfung grün: %s)" % ("ja" if geht else "nein", grund, g[:10]))
+            return geht
+        self.zeile("  zweite Prüfung kurz: nein – kein grünes volles CI eines früheren Commits von %s" % self.a.zweig)
+        return False
+
     def s_ci(self):
         self.vorher(self.sha, "Commit unbekannt")
         noetig = self.ci_noetig = self.noetig()
@@ -504,9 +532,12 @@ class Release:
         self.zeile("  nötig: %s (%s)" % (name, "MoveEye: voller Test ist Pflicht" if noetig == "voll" else
                                           "nur %s: die betroffenen Gruppen + Grundprüfungen genügen, ein voller Lauf zählt auch"
                                           % (" + ".join(SPUR_NAME[x] for x in self.spuren) or "Dateien ohne neue Nummer (Werkzeuge / Texte)")))
-        gestartet, gewartet = False, 0
+        gestartet, gewartet, kurz = False, 0, None
         for _ in range(6):
-            zustand, run = ci_bewerten(self.ci.laeufe(self.sha), noetig)
+            laeufe = self.ci.laeufe(self.sha)
+            if kurz is None and noetig == "voll" and any(lauf_art(r) == "kurz" for r in laeufe):
+                kurz = self.kurz_gilt()
+            zustand, run = ci_bewerten(laeufe, noetig, bool(kurz))
             if zustand == "gruen":
                 self.inhalt_ci_gruen = self.sha
                 self.zeile("  ✓ %s grün: Lauf #%s (%s, Art %s) zu %s" % (name, run.get("id"), run.get("zweig") or "?",
