@@ -6,6 +6,8 @@
 // it with the baked normals (sun side bright, shadow side dark).
 // Picture: R = brightness of the leaves (to the colour of the crown, /2), G = 1 leaves in front, B = brightness of the bark (/2),
 // A = cover. Normal picture: normal in the frame (x right, y up, z to the camera) * 0.5 + 0.5.
+// Winter (22.12.2026): 8 broad-leaved species have a second pair of pictures of the bare tree (baum_imp_<art>_kahl[_n].webp, same
+// frames): when leaves fall, each pixel changes from the summer to the bare picture (noise < bare): 0 = only summer, 1 = only bare.
 // INSTANCE_CUSTOM.xyz = from the foot to the centre of the crown (near / far switch like the cards), .w = crown material index.
 // Instance: rotation round y (direction of the tree) and scale (x = size, y = height factor; negative x = mirrored, imp = 0).
 shader_type spatial;
@@ -15,6 +17,9 @@ render_mode cull_disabled, depth_draw_opaque, shadows_disabled;
 
 uniform sampler2D imp_tex : filter_linear_mipmap, repeat_disable;
 uniform sampler2D imp_nrm : filter_linear_mipmap, repeat_disable;
+uniform sampler2D imp_kahl : filter_linear_mipmap, repeat_disable;     // bare tree (set by baeume.gd only while it is needed)
+uniform sampler2D imp_kahl_n : filter_linear_mipmap, repeat_disable;
+uniform float kahl_da = 0.0;         // 1 = this species has the bare pictures
 uniform sampler2D noise_tex;
 uniform vec4 cols[16] : source_color;
 uniform vec4 states[16];
@@ -115,6 +120,11 @@ vec2 fuv(vec2 uv, float i, float r) {
 	return (vec2(mod(i, na), r) + clamp(uv, vec2(0.002), vec2(0.998))) / vec2(na, ne);
 }
 
+vec4 rahmen(sampler2D tx, vec2 uv, float i0, float r0, float r1, float wa, float we) {
+	return mix(mix(texture(tx, fuv(uv, i0, r0)), texture(tx, fuv(uv, i0 + 1.0, r0)), wa),
+			mix(texture(tx, fuv(uv, i0, r1)), texture(tx, fuv(uv, i0 + 1.0, r1)), wa), we);
+}
+
 void fragment() {
 	if (v_fade < 1.0 && dither(FRAGCOORD.xy) >= v_fade) {
 		discard;                                    // cross-fade: the near tree still has these pixels
@@ -132,16 +142,19 @@ void fragment() {
 			t = texture(imp_tex, fuv(uv, floor(v_fr.x + 0.5), floor(v_fr.y + 0.5)));
 			nf = normalize(vec3((UV.x - 0.5) * 1.5, 0.35, 0.8));
 		} else {
-		vec4 t00 = texture(imp_tex, fuv(uv, i0, r0));
-		vec4 t10 = texture(imp_tex, fuv(uv, i0 + 1.0, r0));
-		vec4 t01 = texture(imp_tex, fuv(uv, i0, r1));
-		vec4 t11 = texture(imp_tex, fuv(uv, i0 + 1.0, r1));
-		t = mix(mix(t00, t10, wa), mix(t01, t11, wa), we);
-		vec3 n00 = texture(imp_nrm, fuv(uv, i0, r0)).xyz;
-		vec3 n10 = texture(imp_nrm, fuv(uv, i0 + 1.0, r0)).xyz;
-		vec3 n01 = texture(imp_nrm, fuv(uv, i0, r1)).xyz;
-		vec3 n11 = texture(imp_nrm, fuv(uv, i0 + 1.0, r1)).xyz;
-		nf = mix(mix(n00, n10, wa), mix(n01, n11, wa), we) * 2.0 - 1.0;
+		// (v_bare is the same all over a tree: the two ifs never split a tree, so the mipmaps stay right)
+		if (kahl_da < 0.5 || v_bare < 0.995) {
+			t = rahmen(imp_tex, uv, i0, r0, r1, wa, we);
+			nf = rahmen(imp_nrm, uv, i0, r0, r1, wa, we).xyz * 2.0 - 1.0;
+		}
+		if (kahl_da > 0.5 && v_bare > 0.005) {
+			vec4 tk = rahmen(imp_kahl, uv, i0, r0, r1, wa, we);
+			vec3 nk = rahmen(imp_kahl_n, uv, i0, r0, r1, wa, we).xyz * 2.0 - 1.0;
+			if (v_bare >= 0.995 || texture(noise_tex, UV * vec2(3.0, 5.0) + wpos.xz * 0.05).r < v_bare * 1.02) {
+				t = tk;
+				nf = nk;
+			}
+		}
 		}
 		vec2 ts = UV * vec2(px_h * size.x / max(size.y, 0.01), px_h);
 		float lodv = log2(max(max(length(dFdx(ts)), length(dFdy(ts))), 1.0));
