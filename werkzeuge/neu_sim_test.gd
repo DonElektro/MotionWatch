@@ -6,7 +6,7 @@ extends SceneTree
 ## 2. Aufbau, 44 Punkte, passt ins Bild (PC, Handy hoch und quer); «Später», Esc und daneben tippen merken nichts
 ## 3. JEDER Link: wirklich antippen → das Ziel ist offen, ✓ da; Ziel zu → das Fenster kommt auf der Startansicht wieder
 ## 4. alle ✓ / OK → kommt nicht mehr; neues Update → wieder da; Schalter unter Updates; nicht während Spiel, Geschichte, Aufnahme
-## Ende: «Neu-Fenster-Test OK» oder «SCRIPT ERROR: Neu-Fenster-Test: …». Bilder (Xvfb, ohne --headless): NEU_BILD=<ordner>.
+## Ende: «Neu-Fenster-Test OK» oder «SCRIPT ERROR: Neu-Fenster-Test: …». Bilder (Xvfb, ohne --headless): NEU_BILD=<ordner>, NEU_NUR_BILD=1 = nur Teil 2.
 
 const AB_VERSION := "3.126.0"
 const ALT := "3.125.0"                 # zuletzt gesehen: alles ab 3.126.0 ist neu
@@ -386,6 +386,10 @@ func _run() -> void:
 	await _aufbau("PC mit Haken", Vector2i(1280, 720))
 	await _aufbau("Handy hoch", Vector2i(390, 844))
 	await _aufbau("Handy quer", Vector2i(844, 390))
+	if OS.get_environment("NEU_NUR_BILD") == "1":        # only the pictures of the window (a slow computer without a graphics card)
+		print("Neu-Fenster-Bilder fertig (%d Prüfungen, Fehler: %s)" % [n_ok, errs])
+		quit(0 if errs.is_empty() else 1)
+		return
 	await groesse(Vector2i(390, 844))
 	await _sprachen()
 	await groesse(Vector2i(1280, 720))
