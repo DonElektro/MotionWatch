@@ -70,13 +70,14 @@ drive(29.7)
 v, n = load({"record_max_gb": 2.0})
 ok(v == 8.0 and n == "pending" and C["rec8_mig"], "Update mit 2.0 auf 32 GB: 8.0 + Hinweis (%s, %r)" % (v, n))
 st = ns["news_state"]("web", "de")
-it = [x for x in st.get("items") or [] if "8 GB" in x.get("t", "")]
+zeilen = lambda s: [r for g in s["groups"] for r in g["rows"] if "8 GB" in r["t"]]
+it = zeilen(st)
 ok(it and it[0].get("href") == "/settings?setting=record_max_gb" and it[0]["t"].startswith("🗄 Neu: Aufnahmen dürfen jetzt bis 8 GB") and st.get("show"),
    "«Neu in dieser Version» (de) mit Link zur Einstellung (%s)" % (it[:1],))
 ok(all(ns["TRX"][L].get(ns["REC8_NOTE"]) for L in ("fr", "it", "rm")), "Hinweis in fr / it / rm")
 ns["news_seen"]("web")
-ok(not [x for x in ns["news_state"]("web", "de").get("items") or [] if "8 GB" in x.get("t", "")], "gesehen (web): nicht nochmals")
-ok([x for x in ns["news_state"]("window", "de").get("items") or [] if "8 GB" in x.get("t", "")], "Fenster sieht ihn noch")
+ok(not zeilen(ns["news_state"]("web", "de")), "gesehen (web): nicht nochmals")
+ok(not zeilen(ns["news_state"]("tk", "de")), "im Fenster auch nicht mehr (Besitzer 23.12.2026: «Gemeinsam»)")
 C["rec8_mig"] = True; C["record_max_gb"] = 2.0
 ok(ns["rec8_migrate"]({"record_max_gb": 2.0, "rec8_mig": True}) == [] and C["record_max_gb"] == 2.0, "nur einmal: rec8_mig gesetzt -> 2.0 bleibt")
 for cfg, t in (({"record_max_gb": 3.0}, "Wert des Benutzers 3.0"), ({"record_max_gb": 1.5}, "Wert des Benutzers 1.5"),

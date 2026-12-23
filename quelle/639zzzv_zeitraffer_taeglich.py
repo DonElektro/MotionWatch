@@ -1,7 +1,7 @@
 #@ MoveEye – Teil 639zzzv: Zeitraffer – jeden Tag automatisch ein Video (kurz nach Mitternacht aus den Fotos von gestern, verpasste Tage nachholen). Wird von werkzeuge/bauen.py mit den anderen Teilen zu einer Datei zusammengesetzt.
 #@ Thema: medien, programm
 #@ Einstieg: tld_migrate()
-#@ Überschreibt: Timelapse.update (220), news_seen (639zw), news_state (639zw)
+#@ Überschreibt: Timelapse.update (220)
 #@ Startet: –
 #@ Tests: werkzeuge/zeitraffer_taeglich_test.py, tld_selftest
 #@ Entscheide: Jeden Tag automatisch ein Zeitraffer-Video, ab Werk an, nach dem Update einmal auf allen Geräten an (Besitzer 14.11.2026)
@@ -226,24 +226,7 @@ def tld_migrate(cfg_in):
     return ["timelapse: one video per day switched on"]
 
 
-_news_state_639zzzv = news_state
-_news_seen_639zzzv = news_seen
-
-
-# wraps: news_state
-def news_state(who="web", lang=None):                     # + 639zzzv: the one-time notice of the daily video
-    st = _news_state_639zzzv(who, lang)
-    if CFG.get("tld_note") == "pending" and who not in (CFG.get("tld_seen") or []):
-        it = {"v": APP_VERSION, "t": "⏱ " + tr(TLD_NOTE, lang), "href": "/settings?setting=timelapse_daily"}
-        st = dict(st, items=[it] + list(st.get("items") or []), show=True)
-    return st
-
-
-# wraps: news_seen
-def news_seen(who="web"):                                 # + 639zzzv
-    if CFG.get("tld_note") == "pending":
-        CFG["tld_seen"] = sorted(set(CFG.get("tld_seen") or []) | {who})
-    return _news_seen_639zzzv(who)
+NEWS_NOTES.append(("daily", "tld_note", "tld_seen", "⏱", TLD_NOTE, "timelapse_daily"))   # the one-time notice in «Neu in dieser Version» (137)
 
 
 # ---- translations (English key: Deutsch, Français, Italiano, Rumantsch) ----------------------------------------------------
@@ -332,7 +315,7 @@ def tld_selftest():
         CFG.update(tld_mig=False, tld_note="", timelapse_daily=False)
         assert tld_migrate({"timelapse_daily": False, "tld_mig": True}) == [] and not CFG["timelapse_daily"], "migrated once only"
         assert tld_migrate({"timelapse_on": True}) and CFG["timelapse_daily"] and CFG["tld_note"] == "pending"
-        assert any("⏱" in it.get("t", "") for it in news_state("web", "de").get("items") or [])
+        assert any(r["id"] == "note:daily" and "⏱" in r["t"] for r in news_state("web", "de")["groups"][0]["rows"])
         assert any(t_[1] == "timelapse_daily" for t_ in TOGGLES)
         for k, v in _HX_TLD.items():
             assert len(v) == 4 and all(v) and "ß" not in "".join(v) and all(k in TRX[L] for L in ("fr", "it", "rm")), k

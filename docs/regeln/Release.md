@@ -73,5 +73,7 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   - **Projektschalter «Projekt veröffentlicht»:** Beim Veröffentlichen `projekt_veroeffentlicht` auf `true` setzen
     (`simulator3d/ui_gemeinsam.json`, oberste Ebene; gilt für MoveEye und Simulator, danach `bauen.py` bettet sie ein).
     `false` = Entwicklung: die Links zu Neuerungen im Fenster «Neu in …» sind standardmässig an; `true` = standardmässig aus.
-    Eine eigene Wahl im Entwickler-Bereich («Links zu Neuerungen», auto / an / aus) überschreibt den Standard. Neue Ziele
-    für die Links: `neu_ziele` in derselben Datei (Version -> Seite / Einstellung / Simulator-Menü / -Aktion).
+    Eine eigene Wahl im Entwickler-Bereich («Links zu Neuerungen», auto / an / aus) überschreibt den Standard. Die
+    Zeilen des Fensters stehen in derselben Datei unter `neu_punkte` (ab 5.27.0, je Spur): **jede neue X.Y.0 von MoveEye braucht dort
+    ihre grossen Neuerungen mit Link und den kurzen Text «klein», in 5 Sprachen, oder ausdrücklich `"keine": "Grund"`** – sonst ist
+    `werkzeuge/neu_in_test.py` rot (Besitzer 23.12.2026). `neu_ziele` liest nur noch der Simulator bis 3.129.
