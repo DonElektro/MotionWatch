@@ -38,23 +38,18 @@ def koerper(form, ton, vor=""):
     return "aresample=22050,asetrate=%d,aresample=22050,rubberband=tempo=%.4f:pitch=%.4f:formant=preserved" % (round(22050 * form), 1.0 / form, ton / form) + vor
 
 
-for _nr in (34, 85, 224):
-    PROBEN["kand_figur_m_mls%d" % _nr] = {"modell": "mls", "nr": _nr, "tempo": 1.0, "filter": "atempo=1.4", "sprich": FIGUR}
-for _nr in (179, 198, 110):
-    PROBEN["kand_figur_w_mls%d" % _nr] = {"modell": "mls", "nr": _nr, "tempo": 1.0, "filter": "atempo=1.4", "sprich": FIGUR}
-for _nr in (182, 53, 159):
-    PROBEN["kand_toni_mls%d" % _nr] = {"modell": "mls", "nr": _nr, "tempo": 1.0, "filter": "atempo=1.4", "sprich": TONI}
-for _n, _m, _z, _t, _f in (("figur_m_1", "emotional", 4, 1.0, koerper(1.09, 1.22)), ("figur_m_2", "emotional", 0, 1.0, koerper(1.06, 1.1)),
-                           ("figur_m_3", "thorsten", None, 0.95, koerper(1.13, 1.35)), ("figur_m_4", "kerstin", None, 1.0, koerper(0.87, 0.75)),
-                           ("figur_w_1", "kerstin", None, 1.0, koerper(0.93, 0.98)), ("figur_w_2", "kerstin", None, 0.95, koerper(1.09, 1.25)),
-                           ("figur_w_3", "thorsten", None, 0.95, koerper(1.18, 1.75)), ("figur_w_4", "emotional", 4, 0.95, koerper(1.2, 1.7)),
-                           ("figur_w_5", "ramona", None, 1.0, ""), ("figur_w_6", "eva_k", None, 1.0, ""), ("figur_w_7", "ramona", None, 1.0, koerper(1.06, 1.1)),
-                           ("toni_1", "kerstin", None, 1.05, koerper(0.83, 0.63)), ("toni_2", "emotional", 4, 1.05, koerper(0.93, 1.12)),
-                           ("toni_3", "emotional", 1, 1.0, koerper(0.95, 1.0)), ("toni_4", "kerstin", None, 1.05, koerper(0.8, 0.72)),
-                           ("toni_5", "thorsten", None, 1.0, koerper(0.93, 0.8)),
-                           ("blinki_g", "kerstin", None, 1.0, hoch(1.3) + "," + CHOR), ("blinki_h", "emotional", 4, 1.0, hoch(1.4) + "," + FUNK)):
-    PROBEN["kand_" + _n] = dict({"modell": _m, "tempo": _t, "filter": _f, "sprich": TONI if _n[0] == "t" else BLINKI if _n[0] == "b" else FIGUR},
-                                **({"nr": _z} if _z is not None else {}))
+# Vorauswahl 23.12.2026 mit 47 Kandidaten: MLS ist bei kurzen Sätzen nicht zu verstehen (Rückerkennung 15–80 %) und bleibt weg;
+# Ramona und Eva haben keine klare Lizenz (MODEL_CARD «See URL») und bleiben weg. Übrig: Thorsten und Kerstin (CC0), umgeformt.
+for _n, _m, _z, _t, _f in (
+        ("hauptfigur-frau_A", "thorsten", None, 0.95, koerper(1.18, 1.75)), ("hauptfigur-frau_B", "kerstin", None, 0.95, koerper(1.09, 1.25)),
+        ("hauptfigur-frau_C", "thorsten", None, 0.97, koerper(1.14, 1.55)),
+        ("hauptfigur-mann_A", "kerstin", None, 1.0, koerper(0.87, 0.75)), ("hauptfigur-mann_B", "thorsten", None, 0.95, koerper(1.13, 1.35)),
+        ("hauptfigur-mann_C", "emotional", 4, 1.0, koerper(1.09, 1.22)),
+        ("toni_A", "emotional", 4, 1.05, koerper(0.93, 1.12)), ("toni_B", "kerstin", None, 1.05, koerper(0.8, 0.72)),
+        ("blinki_A", "emotional", 4, 1.0, hoch(1.4) + "," + FUNK), ("blinki_B", "kerstin", None, 0.95, hoch(1.3) + "," + GERAET),
+        ("blinki_C", "emotional", 4, 0.95, hoch(1.5) + "," + GERAET)):
+    PROBEN[_n] = dict({"modell": _m, "tempo": _t, "filter": _f, "sprich": TONI if _n[0] == "t" else BLINKI if _n[0] == "b" else FIGUR},
+                      **({"nr": _z} if _z is not None else {}))
 
 
 def modell(nm, tmp):
@@ -127,7 +122,7 @@ def proben(out, tmp):
         karte(nm, out)
     for name, p in PROBEN.items():
         wav = os.path.join(tmp, name + ".wav")
-        z = {"text": p["sprich"], "output_file": wav}
+        z = {"text": p["sprich"].replace("…", ","), "output_file": wav}
         if "nr" in p:
             z["speaker_id"] = p["nr"]
         sprechen(p["modell"], [z], tmp, p.get("tempo", 1.0))
