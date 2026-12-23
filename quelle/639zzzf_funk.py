@@ -699,7 +699,8 @@ function applyLang(){
   $('txIn').placeholder=T('ph');$('txGo').textContent=T('send');$('sendBtn').textContent=T('send');
   $('txWav').textContent='🎵 '+T('wav');
   $('listenTxt').textContent=listening?T('stop'):T('listen');$('sL').value=LG;
-  if(MW){$('mw-back').hidden=false;$('mw-back').href=MW.back||'/morse';$('mw-back').textContent=T('back');}   // (id mw-back: MoveEye adds no «✕ Zurück» on top)
+  if(MW){const fx=!!window.frameElement&&/[?&]fenster=1/.test(location.search);   // in the shell of MoveEye title and × are in its title row
+    $('mw-back').hidden=fx;$('ttl').parentNode.style.display=fx?'none':'';$('mw-back').href=MW.back||'/morse';$('mw-back').textContent=T('back');}   // (id mw-back: MoveEye adds no «✕ Zurück» on top)
   else{const i=$('install');i.hidden=!(location.protocol==='https:');i.textContent=T('install');
     // (window.history: «history» is the list «Verlauf» here) opened from another page (homepage «Funk/», MoveEye's download opened by the iPhone as a page): «‹ Zurück» - in the
     // home-screen app there is no back button of the browser (Besitzer 15.11.2026); opened as its own app: nothing behind it
