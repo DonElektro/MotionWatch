@@ -448,6 +448,11 @@ def teil_b(datei, data, unp, bilder):
                 pg.locator("#bk-welt button[data-v=berg]").click()
                 warte(pg, "() => window.BK && BK.mode === 'berg' && window.KQMAP && BK.ready", timeout=60000)
                 ok(True, f"{name}: zurück ins Bergtal")
+                # 5.29.0: the choice belongs to this browser - it stays here, the next one (a fresh browser, name «pc») starts without it
+                pg.evaluate("() => localStorage.setItem('mw-kq-welt', 'ch')"); pg.wait_for_timeout(1500)
+                gem = pg.evaluate("async () => (await (await fetch('/api/ui')).json())['mw-kq-welt'] || ''")
+                pg.goto(base + "/karte"); warte(pg, "() => window.BK && !!BK.mode", timeout=30000)
+                ok(gem == "" and pg.evaluate("() => BK.mode") == "ch", f"{name}: die Wahl «Schweiz» bleibt in diesem Browser, MoveEye verteilt sie nicht ({gem!r})")
                 ok(not errs, f"{name}: keine JS-Fehler" + (f" ({errs[:2]})" if errs else ""))
                 ctx.close()
             if bilder:                                           # PC in 3D at DPR 1 (software WebGL draws terrain there)

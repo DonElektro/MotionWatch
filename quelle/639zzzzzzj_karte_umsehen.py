@@ -106,7 +106,7 @@ UM_CSS = """
 #ku-k{left:calc(12px + var(--l));right:calc(68px + var(--r));top:calc(12px + var(--t));height:44px;overflow:hidden}
 #ku-k canvas{position:absolute;inset:0;width:100%;height:100%}
 #ku-i{left:calc(12px + var(--l));bottom:calc(26px + var(--b));padding:7px 12px;font-variant-numeric:tabular-nums}
-#ku-i b{display:block;font-weight:500;font-size:19px;line-height:1.25}
+#ku.eng:not(.flach) #ku-i{bottom:calc(78px + var(--b))}#ku-i b{display:block;font-weight:500;font-size:19px;line-height:1.25}
 #ku-g{right:calc(12px + var(--r));bottom:calc(26px + var(--b))}
 #ku-g.an{background:#0a5fd0!important}
 #ku-r{right:calc(6px + var(--r));top:calc(100px + var(--t));bottom:calc(136px + var(--b));width:56px;max-height:420px;margin:auto 0;cursor:ns-resize;touch-action:none;background:none!important}
@@ -211,18 +211,19 @@ UM_JS = r"""
     for (let a = Math.ceil((y - m / pp) / 5) * 5; a < y + m / pp; a += 5) { const x = m + (a - y) * pp, n = ((a % 360) + 360) % 360, nah = Math.abs(x - m) < 58; g.fillStyle = "rgba(255,255,255," + (n % 45 ? 0.55 : 1) + ")"; g.fillRect(x - 0.5, h - (n % 45 ? (n % 15 ? 5 : 8) : 10), n % 45 ? 1 : 2, 10); if (!(n % 45) && !nah && x > 15 && x < w - 15) { g.fillStyle = "#fff"; g.font = "500 15px -apple-system,BlinkMacSystemFont,system-ui,sans-serif"; g.fillText(R[n / 45], x, 17); } }
     [[S.so, "#ffc21a"], [S.mo, "#e8e6da"]].forEach(([b, c]) => { if (!b || b.al < 0) return; const x = m + wrap((b.az - y) * RAD) / RAD * pp; if (x > 0 && x < w) { g.fillStyle = c; g.beginPath(); g.arc(x, h - 5, 4, 0, 7); g.fill(); } });
     const gr = Math.round(((y % 360) + 360) % 360) % 360; g.fillStyle = "#fff"; g.beginPath(); g.moveTo(m - 6, h); g.lineTo(m + 6, h); g.lineTo(m, h - 9); g.fill(); g.font = "600 17px -apple-system,BlinkMacSystemFont,system-ui,sans-serif"; g.fillText(R[Math.round(gr / 45) % 8] + " " + gr + "°", m, 17); }
-  function werte(S) { S.i.children[0].textContent = (S.gk ? Math.round(S.g + S.h) : "–") + " " + T("m a.s.l."); S.i.children[1].textContent = rund(S.h) + " " + T("m above ground"); }
+  function werte(S) { S.i.children[0].textContent = (S.gk ? Math.round(S.g + S.h) : "–") + " " + T("m a.s.l."); S.i.children[1].textContent = rund(S.h) + " " + T("m above ground"); const n = S.i.textContent.length; if (n !== S.il) { S.il = n; breit(S); } }
   function knopf(S) { const t = 1 - KU.regler(S.ht), r = S.r, y = 26 + t * (r.clientHeight - 52); S.kn.style.top = S.wt.style.top = y + "px"; S.wt.textContent = rund(S.ht) + " m"; r.setAttribute("aria-valuenow", rund(S.ht)); r.setAttribute("aria-valuetext", rund(S.ht) + " m"); }
   function kamera(S) { const m = S.map; let z = S.g + S.h; if (S.h < 80) { const b = m.queryTerrainElevation([S.lo, S.la]); if (b != null) z = Math.max(z, b + Math.max(S.h, 4)); }     // the drawn terrain is coarser than the heights: never below it
     // MapLibre cuts off what is nearer than a fiftieth of the way to its centre: so the centre lies close by when the eye is close to the ground
     const D = KU.D || klemm(S.h * 30, 250, 6000), sp = Math.sin(S.pit), cp = Math.cos(S.pit), kx = MU * Math.cos(S.la * RAD), y = my(S.la) - Math.cos(S.yaw) * cp * D / kx, la = Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) / RAD, c = S.H / 2 / Math.tan(S.fov * RAD / 2);
     m.jumpTo({center: [S.lo + Math.sin(S.yaw) * cp * D / kx * 360, la], elevation: z + sp * D, zoom: Math.log2(MU * Math.cos(la * RAD) * c / D / 512), bearing: S.yaw / RAD, pitch: 90 + S.pit / RAD, roll: 0}); }
-  // ---- one picture: gently towards where the phone points (still hand: calm, quick turn: at once) ----
-  function bild(S, t) { if (KU.st !== S) return; S.raf = requestAnimationFrame(q => bild(S, q)); const dt = S.t ? Math.min(0.12, (t - S.t) / 1000) : 0.016; S.t = t; if (t - (S.thi || 0) > 30000) himmel(S); let neu = S.dirty;
+  // ---- one picture: gently towards where the phone points (still hand: calm, quick turn: at once); by the clock, also with 1-2 pictures
+  // per second (dt up to 1 s - cut off at 0.12 s, the view ran seconds behind a slow device) ----
+  function bild(S, t) { if (KU.st !== S) return; S.raf = requestAnimationFrame(q => bild(S, q)); const dt = S.t ? Math.min(1, (t - S.t) / 1000) : 0.016, d1 = Math.min(0.12, dt); S.t = t; if (t - (S.thi || 0) > 30000) himmel(S); let neu = S.dirty;
     if (S.gyro && S.roh) { const zy = S.roh[0] + S.nord + S.fin, zp = klemm(S.roh[1], -89 * RAD, (S.max - 90) * RAD), dy = wrap(zy - S.yaw), dp = zp - S.pit, v = Math.hypot(dy, dp) / RAD, k = 1 - Math.exp(-dt / klemm(0.17 - v * 0.035, 0.035, 0.17)); if (v > 0.03) { S.yaw = wrap(S.yaw + dy * k); S.pit += dp * k; neu = true; } }
     if (Math.abs(S.ht - S.h) > 0.05) { S.h += (S.ht - S.h) * (1 - Math.exp(-dt / 0.09)); if (Math.abs(S.ht - S.h) < 0.3) S.h = S.ht; neu = true; S.sn = true; }
     if (S.ziel) { const [la, lo, g] = S.ziel, k = 1 - Math.exp(-dt / 0.5); S.la += (la - S.la) * k; S.lo += (lo - S.lo) * k; S.g += (g - S.g) * k; if (Math.abs(la - S.la) < 1e-7 && Math.abs(lo - S.lo) < 1e-7) S.ziel = null; neu = true; S.sn = true; }
-    if (!neu) { S.ms = 0; return; } S.dirty = false; S.ms = S.ms ? S.ms * 0.96 + dt * 40 : dt * 1000; S.nb = (S.nb || 0) + 1; if (S.nb > 60 && S.ms > 36 && S.pr > 1) { S.pr = Math.max(1, S.pr - 0.5); S.nb = 0; S.ms = 0; S.map.setPixelRatio(S.pr); }
+    if (!neu) { S.ms = 0; return; } S.dirty = false; S.ms = S.ms ? S.ms * 0.96 + d1 * 40 : d1 * 1000; S.nb = (S.nb || 0) + 1; if (S.nb > 60 && S.ms > 36 && S.pr > 1) { S.pr = Math.max(1, S.pr - 0.5); S.nb = 0; S.ms = 0; S.map.setPixelRatio(S.pr); }
     kamera(S); kompass(S); werte(S); malHimmel(S); if (S.sn && t - (S.ts || 0) > 300) { S.sn = false; S.ts = t; umkreis2(S); } if (t - (S.tw || 0) > 220) waehle(S); namen(S); }
   function umkreis2(S) { if (!S.von || Math.abs(S.von[0] - S.la) * 111000 > 25 || Math.abs(S.von[1] - S.lo) * 76000 > 25) { S.nah.forEach(a => { if (a.el) a.el.remove(); }); umkreis(S); } else sicht(S); }
   // ---- the sensors ----
@@ -234,7 +235,7 @@ UM_JS = r"""
   function sensor(S, v) { const EV = ["deviceorientationabsolute", "deviceorientation"], nord = "ondeviceorientationabsolute" in window; if (S.hoer) { EV.forEach(k => removeEventListener(k, S.hoer)); S.hoer = null; } clearTimeout(S.wart); if (!v) return;
     S.roh = null; S.nn = 0; const t0 = performance.now(); let ab = false; S.hoer = e => { if (e.type === EV[0]) { if (e.alpha == null) return; ab = true; } else if (ab || (nord && performance.now() - t0 < 700)) return; ori(S, e); };      // Android: the one with north; if it stays silent, the other
     EV.forEach(k => addEventListener(k, S.hoer)); S.wart = setTimeout(() => { if (S.gyro && !S.roh) { S.gyro = S.rw = false; sensor(S, false); if (S.box.classList.contains("ziel")) { S.fin = S.finv; schreib("mw-um-nord", S.fin.toFixed(4)); richten(S, false); } gy(S); hinweis(S, T("No motion sensor found")); } }, 2500); }
-  function breit(S) { const w = S.gb.offsetWidth; if (w) S.box.style.setProperty("--gw", w + "px"); }
+  function breit(S) { const w = S.gb.offsetWidth; if (w) S.box.style.setProperty("--gw", w + "px"); if (w && S.i.offsetWidth) S.box.classList.toggle("eng", S.i.offsetWidth + w > S.box.clientWidth - 26); }      // no room side by side (long words, wide font): the height one line higher
   function gy(S) { S.gb.textContent = T("Moving the phone") + ": " + T(S.gyro ? "on" : "off"); S.gb.classList.toggle("an", S.gyro); S.gb.setAttribute("aria-pressed", S.gyro); breit(S); }
   function hinweis(S, t) { S.w.textContent = t; clearTimeout(S.hw); S.hw = setTimeout(() => { S.w.textContent = ""; }, 5000); }
   function erlaubnis() { if (!window.isSecureContext) return Promise.reject(T("Moving the phone only works over the encrypted access (Tailscale / https) - open MoveEye there")); if (typeof DeviceOrientationEvent === "undefined") return Promise.reject(T("No motion sensor found"));

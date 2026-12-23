@@ -1095,7 +1095,11 @@ for _L in ("fr", "it", "rm"):
 
 
 # ---- self-test (werkzeuge/bergkarte_test.py: install, secrets, tours, the page in the browser) ------------------------------------------
+WEB_UI_LOCAL.update({"mw-kq-welt", "mw-bk-3d"})           # «Schweiz | Bergtal» and 3D: per browser (5.29.0; owner 23.12.2026), as 639zzzzzzh does for the map
+
+
 def bergkarte_selftest():
+    assert {"mw-kq-welt", "mw-bk-3d"} <= WEB_UI_LOCAL and not clean_web_ui({"mw-kq-welt": "ch", "mw-bk-3d": "1"}), "the choice stays in the browser"
     assert all(BK_KT_HOOKED.values()), [a for a, v in BK_KT_HOOKED.items() if not v]
     assert bk_in(0.005, -0.008) and not bk_in(46.8, 8.2) and not bk_in("x", 0) and not bk_in(0.0, 0.013)
     x, z = bk_xz(-0.003, 0.004)

@@ -39,7 +39,9 @@ HSP_NET_S = 40.0                    # the hotspot must give internet within this
 HSP_HAND_S = 600.0                  # switched by hand: quiet for 10 min
 HSP_STABLE_S = 600.0                # gone again within 10 min = a failure
 HSP_BACKOFF = (120.0, 300.0, 600.0)
-HSPREF = {"state": "off", "n": 0, "fails": 0, "next": 0.0, "tick": 0.0, "rescan": 0.0, "peek": 0.0, "on_since": 0.0, "hand": -1e9,
+# «never» = -1e9, not 0.0: time.monotonic() is the time since power-on - with 0.0 there was no look for 5 min (no new scan for 2 min)
+# after switching the Pi on (5.29.0)
+HSPREF = {"state": "off", "n": 0, "fails": 0, "next": 0.0, "tick": 0.0, "rescan": -1e9, "peek": -1e9, "on_since": 0.0, "hand": -1e9,
           "saved": [], "saved_t": -1e9}
 # the state is the English text itself (tr / t() on the page and in the window), {n} = minutes or devices
 HSP_OK, HSP_AWAY, HSP_GO = "connected", "not in range", "found - connecting …"
@@ -232,7 +234,7 @@ def hspref_set(on=None, ssid=None):
         CFG["hs_prefer_ssid"] = str(ssid)
     if on is not None:
         CFG["hs_prefer"] = bool(on)
-    HSPREF.update(fails=0, next=0.0, tick=0.0, on_since=0.0, peek=0.0)
+    HSPREF.update(fails=0, next=0.0, tick=0.0, on_since=0.0, peek=-1e9)
     save_settings()
     log_event("sys", f"Phone hotspot preferred: {'on' if CFG['hs_prefer'] else 'off'} «{CFG['hs_prefer_ssid']}»")
     return True, ""

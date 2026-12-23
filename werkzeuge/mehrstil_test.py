@@ -12,7 +12,8 @@ Startet MoveEye ohne Fenster mit der Demo (eigener Ordner, freier Port) und prü
   4. Schutz: oben Aus / Wachsam / Voll mit Statuszeile, Modus-Karte (mit dem Glut-Wächter darin)
   5. Live: keine Zeilen mehr (30.11.2026); «Gehtest» als Zeile unter Einstellungen → Erkennung, Unterseite und zurück
   6. Pi-Fenster (Ersatz-tkinter): Gruppen-Titel ohne Zustand, Zeilen mit Zustand, Klick = ein Thema mit «‹ Zurück»
-  7. keine JavaScript-Fehler
+  7. langsames Gerät (5.29.0): Zeilen erst nach 8 s -> ?open=… geht trotzdem auf, auch aus «Einfach»; was der Benutzer selbst öffnet, bleibt
+  8. keine JavaScript-Fehler
 
   python3 werkzeuge/mehrstil_test.py [--datei X.py] [--bilder ORDNER]
 """
@@ -88,8 +89,12 @@ SWITCH_OF = """k => { try { const x = ctrl[k]; if (x && x.input) return x.type =
 def warte(pg, sel, t=20):
     t_ = time.time() + t
     while time.time() < t_:
-        if pg.evaluate("s => !!document.querySelector(s)", sel):
-            return True
+        try:
+            if pg.evaluate("s => !!document.querySelector(s)", sel):
+                return True
+        except Exception as e:                             # the page moves on by itself (shortcut «→ …», «Experte»): look again on the new one
+            if "navigation" not in str(e):
+                raise
         pg.wait_for_timeout(300)
     return False
 
@@ -99,6 +104,60 @@ def laden(pg, url, sel="#ms-list .mi"):
     ok = warte(pg, sel)
     pg.wait_for_timeout(1800)                              # one state paint (every 1 s) after the page values are there
     return ok
+
+
+# a busy Pi: the answers named in sessionStorage «lahm» {address: ms} come later, with -1 only after window.__los = 1
+LAHM = """(() => { let z = {}; try { z = JSON.parse(sessionStorage.getItem('lahm') || '{}'); } catch (e) {} const f0 = window.fetch.bind(window);
+  window.fetch = async (u, o) => { const k = Object.keys(z).find(x => String(u && u.url || u).startsWith(x)); if (k && z[k] >= 0) await new Promise(r => setTimeout(r, z[k])); else if (k) while (!window.__los) await new Promise(r => setTimeout(r, 100)); return f0(u, o); }; })();"""
+
+
+def teil_langsam(pg, base):
+    """5.29.0: links ?open=… when the rows of the page come late (before: 4.5 s, then the topic opened in the old list and vanished with it)"""
+    print("Links ?open=… auf einem langsamen Gerät", flush=True)
+    wo = "() => [document.body.classList.contains('ms-sub'), ((document.getElementById('ms-page') || document).querySelector('[data-view]') || {dataset: {}}).dataset.view || '', !!(window.MWBAU && MWBAU.wartet('ms'))]"
+    lahm = lambda d: pg.evaluate("d => sessionStorage.setItem('lahm', JSON.stringify(d))", d)
+
+    def offen(v, t=20):
+        t_ = time.time() + t
+        while time.time() < t_:
+            try:
+                z = pg.evaluate(wo)
+            except Exception:                                  # the page loads anew (the switch to «Experte»)
+                z = ["", ""]
+            if z[0] and z[1] == v:
+                return z
+            pg.wait_for_timeout(300)
+        return pg.evaluate(wo)
+    pg.goto(base + "/settings", wait_until="domcontentloaded")
+    lahm({"/api/triggers": 8000})
+    pg.goto(base + "/settings?open=sec:Updates", wait_until="domcontentloaded"); pg.wait_for_timeout(5500)
+    z = pg.evaluate(wo)
+    pruef(z[2] and not z[0], "nach 5,5 s sind die Zeilen noch nicht da (%s)" % z)
+    z = offen("sec:Updates")
+    pruef(z[0] and z[1] == "sec:Updates", "Zeilen kommen nach 8 s: ?open=sec:Updates geht trotzdem auf (%s)" % z)
+    # ?setting=: before the rows stand, the setting still lies in its old tab - the page went to and fro between /protect and /settings
+    wege = []; merk = lambda f: wege.append(f.url.split("/", 3)[-1]) if f == pg.main_frame else None; pg.on("framenavigated", merk)
+    pg.goto(base + "/settings?setting=record_max_gb", wait_until="domcontentloaded")
+    z = offen("sec:Recording"); pg.wait_for_timeout(1500); pg.remove_listener("framenavigated", merk)
+    da = z[0] and pg.evaluate("() => { const e = document.querySelector('#ms-page [data-key=\"record_max_gb\"]'); return !!(e && e.getClientRects().length); }")
+    pruef(da and {w.split("#")[0] for w in wege} == {"settings?setting=record_max_gb"}, "Zeilen kommen nach 8 s: ?setting=record_max_gb geht auf, ohne Umweg über andere Seiten (%s, %s)" % (z, wege))
+    # the rows stand, the values are late: the user opens another topic himself - it stays
+    lahm({"/api/state": -1})
+    pg.goto(base + "/settings?open=sec:Updates", wait_until="domcontentloaded")
+    warte(pg, '#ms-list .mi[data-ms="sec:Patrol"]'); pg.wait_for_function("() => !document.documentElement.classList.contains('mw-bau')", timeout=15000)
+    z0 = pg.evaluate(wo); pg.locator('#ms-list .mi[data-ms="sec:Patrol"]').click(); pg.wait_for_timeout(500); z1 = pg.evaluate(wo)
+    pg.evaluate("() => { window.__los = 1; }"); pg.wait_for_function("() => !MWBAU.wartet('ms')", timeout=30000); pg.wait_for_timeout(2500); z2 = pg.evaluate(wo)
+    pruef(z0[2] and not z0[0] and z1[1] == "sec:Patrol" and z1[2], "der Benutzer öffnet «Patrouille», bevor der Link dran ist (%s, %s)" % (z0, z1))
+    pruef(z2[0] and z2[1] == "sec:Patrol", "sein Fenster bleibt, der Link öffnet nichts darüber (%s)" % z2)
+    # «Einfach» + late rows: a topic that only «Experte» shows still switches there
+    lahm({}); pg.goto(base + "/settings", wait_until="domcontentloaded")
+    m = pg.evaluate("async () => (await (await fetch('/api/ui_simple', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({page: 'settings', on: true})})).json())")
+    lahm({"/api/triggers": 6000})
+    pg.goto(base + "/settings?open=sec:Auto-tune", wait_until="domcontentloaded")
+    z = offen("sec:Auto-tune", 90)
+    pruef(m.get("on") and z[0] and z[1] == "sec:Auto-tune", "«Einfach», Zeilen spät: ?open=sec:Auto-tune schaltet auf «Experte» und geht auf (%s, %s)" % (m, z))
+    pg.goto(base + "/settings", wait_until="load"); lahm({})
+    pg.evaluate("async () => { await fetch('/api/ui_simple', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({page: 'settings', on: false})}); }")
 
 
 def teil_web(pg, base, a):
@@ -325,9 +384,11 @@ def main():
             ctx = br.new_context(http_credentials={"username": "admin", "password": PASSWORT}, **dev)
             ctx.add_init_script("try{localStorage.setItem('mw-lang','de')}catch(e){}")
             ctx.add_init_script(LK_AUF)
+            ctx.add_init_script(LAHM)
             pg = ctx.new_page(); jsf = []
             pg.on("pageerror", lambda e: jsf.append(str(e)[:300]))
             teil_web(pg, base, a)
+            teil_langsam(pg, base)
             teil_zustand(pg, base, req)
             pruef(not jsf, "keine JavaScript-Fehler %s" % jsf[:3])
             br.close()
