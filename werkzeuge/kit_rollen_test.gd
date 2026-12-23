@@ -126,7 +126,9 @@ func _reihe(kf, rolle: String, name_: String, art: String) -> void:
 		gesehen[str(d)] = true
 		if not _passt(rolle, d) or str(d["art"]) != art:
 			falsch += 1
-		if not (kf.a._jacket_c as Color).is_equal_approx(Figur.LOOK_COLS[str(KF.LOOKS[rolle]["col"])]) \
+		var jc: Color = kf.a._jacket_c
+		var js: Color = Figur.LOOK_COLS[str(KF.LOOKS[rolle]["col"])]                # (auf 1/255 genau: kit_aussehen.gd COL)
+		if absf(jc.r - js.r) + absf(jc.g - js.g) + absf(jc.b - js.b) > 0.012 \
 				or not bool(kf.a.look["pack"]) or (str(kf.a.look["hat"]) == "cap") != (rolle == "enkel"):
 			kleid += 1
 		await process_frame
@@ -141,6 +143,7 @@ func _run() -> void:
 	main.control({"action": "set", "id": "auto", "value": false})
 	FPf.laden_mode = "aus"
 	ok("Menschen-Paket im Repository da", FM.mpack_path() != "")
+	_eigene()
 	ok("vier Rollen", KF.LOOKS.keys().size() == 4 and SOLL.keys().all(func(r): return KF.LOOKS.has(r)))
 	var b := Buehne.new()
 	b.main = main
@@ -214,3 +217,21 @@ func _run() -> void:
 		push_error("Kit-Rollen-Test: " + ", ".join(errs))
 		print("SCRIPT ERROR: Kit-Rollen-Test: " + ", ".join(errs))
 		quit(1)
+
+
+func _eigene() -> void:
+	"""«einmal gestalten, überall damit spielen» (Besitzer 23.12.2026, kit_aussehen.gd)"""
+	const KA = preload("res://scripts/kit_aussehen.gd")
+	var vorher: Dictionary = main.ex_figur
+	main.ex_figur = {}
+	ok("nichts gestaltet: Person der Rolle", not KA.eigene(main) and str(KA.held(main, "sohn", KF.LOOKS["sohn"])["figur"]["haarfarbe"]) == "2f2219")
+	main.ex_figur = {"stufe": "einfach"}
+	ok("nur die Darstellung gewählt: Person der Rolle, einfach", not KA.eigene(main) and str(KA.held(main, "sohn", KF.LOOKS["sohn"])["figur"]["stufe"]) == "einfach")
+	main.ex_figur = {"sex": "m", "alter": "alt", "groesse": "l", "bau": "kraeftig", "haar": "kranz", "haarfarbe": "999999", "bart": true, "bart_form": "lang", "hut": "helm",
+			"jacke": "2e8c4d", "oben": "weste", "stoecke": true, "rucksack": false}
+	var so: Dictionary = KA.held(main, "sohn", KF.LOOKS["sohn"])["figur"]
+	ok("Sohn: eigene Kleider, Hut, Bart, Bau; Alter und Grösse von der Rolle", so["oben"] == "weste" and so["hut"] == "helm" and so["bart"] and so["bau"] == "kraeftig" and so["alter"] == "erw"
+			and so["groesse"] == "" and so["rucksack"] and not so["stoecke"] and so["haar"] == "kurz")
+	var to: Dictionary = KA.held(main, "tochter", KF.LOOKS["tochter"])["figur"]
+	ok("Tochter: Frau, ohne Bart, eigene Kleider", to["sex"] == "f" and not to["bart"] and to["haar"] == "lang" and to["jacke"] == "2e8c4d" and to["oben"] == "weste")
+	main.ex_figur = vorher
