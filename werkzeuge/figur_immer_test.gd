@@ -137,6 +137,14 @@ func _run() -> void:
 			FPf.prozent = 42
 			await process_frame
 			ok("Hinweis «Schöne Figur wird geladen … 42 %»", k._lbl.visible and k._lbl.text.begins_with("Schöne Figur wird geladen") and k._lbl.text.contains("42 %"))
+			# 23.12.2026: «42 %» wurde manchmal rot, weil der ruhige Bildschirm den Hinweis alle 0,25 s kurz ausblendete
+			var luecken := 0
+			var bis_t := Time.get_ticks_msec() + 1000
+			while Time.get_ticks_msec() < bis_t:
+				await process_frame
+				if not k._lbl.visible:
+					luecken += 1
+			ok("Hinweis blinkt nicht (%d Bilder ohne)" % luecken, luecken == 0)
 			var b = _figur(true)
 			ok("zweite Figur startet kein zweites Laden", FPf.laden_start == 1)
 			b.queue_free()

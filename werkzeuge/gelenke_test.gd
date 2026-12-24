@@ -1,4 +1,7 @@
 extends SceneTree
+## CI: --fixed-fps 30
+## (23.12.2026: fester Takt – Knie und Hüfte folgen je Bild mit clamp(dt × 12). Bei wenigen, ungleich langen Bildern ist der Flug beim
+## Rennen dadurch höher: gemessen 5 cm bei 60, 6 cm bei 30, 9 cm bei 13 und bis 13 cm bei schwankenden rund 13 Bildern/s.)
 ## Test «Gelenke» (actor.gd): Figuren aus Grundformen (Grafik «einfach», wie auf dem Pi und in den Erkennungstests) gehen
 ## und rennen an Ort; gemessen wird, ob die Füsse / Pfoten am Boden bleiben (nicht einsinken, nicht schweben), wie stark
 ## Knie und Ellbogen beugen und wie viele Teile eine Figur hat. Ohne Bild.

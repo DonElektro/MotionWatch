@@ -331,7 +331,8 @@ func _lauf() -> void:
 	h3._tick_zustand()
 	ok("installiert: derselbe Knopf heisst «chiaki-ng starten»", bc.text == T.t("chiaki-ng starten") and "\n".join(h3.chiaki_zeilen()).contains(T.t("chiaki-ng: installiert")))
 	bc.pressed.emit()
-	await _warte(func(): return FileAccess.file_exists(dir + "/flatpak_args"), 4.0)
+	# 23.12.2026: die Shell legt die Datei leer an und schreibt erst danach: auf den Inhalt warten, nicht auf die Datei
+	await _warte(func(): return FileAccess.file_exists(dir + "/flatpak_args") and FileAccess.get_file_as_string(dir + "/flatpak_args").ends_with("\n"), 4.0)
 	ok("starten: flatpak run io.github.streetpea.Chiaki4deck", FileAccess.get_file_as_string(dir + "/flatpak_args").strip_edges() == "run io.github.streetpea.Chiaki4deck"
 			and h3.chiaki_pid > 0 and "\n".join(h3.chiaki_zeilen()).contains(T.t("chiaki-ng: läuft")))
 	var cp: int = h3.chiaki_pid

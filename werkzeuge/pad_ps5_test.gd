@@ -60,6 +60,18 @@ func druck(i: int, s := 0.12) -> void:
 	await wait(0.2)
 
 
+func tippen_l2() -> void:
+	"""L2 kurz antippen: loslassen, sobald der Druck angekommen ist. 23.12.2026: vorher feste 0,15 s – auf einem vollen Rechner wurden
+	daraus über 0,45 s, und das ist richtig kein Tippen mehr, sondern Halten («L2 tippen: Feldstecher (karte)»)"""
+	for an in [true, false]:
+		bt[6] = 1.0 if an else 0.0
+		var ende := Time.get_ticks_msec() + 5000
+		while main.explore.person.tasten._l2.is_empty() == an and Time.get_ticks_msec() < ende:
+			_pad()
+			await process_frame
+	await wait(0.2)
+
+
 func _run() -> void:
 	await create_timer(2.0, true, false, true).timeout
 	main.eco_idle = false
@@ -150,7 +162,7 @@ func _run() -> void:
 	ok("Touchpad: Karte (%s)" % TB.letzte, TB.letzte == "karte")
 	if main.karte.visible:
 		main.karte.visible = false
-	await druck(6, 0.15)
+	await tippen_l2()
 	ok("L2 tippen: Feldstecher (%s)" % TB.letzte, TB.letzte == "feldstecher")
 	if p.sachen.fernglas:
 		p.sachen.feldstecher(false)

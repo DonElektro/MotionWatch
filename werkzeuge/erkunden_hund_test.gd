@@ -50,6 +50,14 @@ func wait(s: float) -> void:
 	await create_timer(s, true, false, true).timeout
 
 
+func _bis(f: Callable, max_s: float) -> bool:
+	"""auf den Zustand warten (höchstens max_s Sekunden), statt eine feste Zeit"""
+	var ende := Time.get_ticks_msec() + int(max_s * 1000.0)
+	while not bool(f.call()) and Time.get_ticks_msec() < ende:
+		await process_frame
+	return bool(f.call())
+
+
 func _ctl(d: Dictionary) -> Dictionary:
 	return main._control(d)
 
@@ -65,11 +73,12 @@ var _pf_gl := 0.0
 func _beobachten(g, s: float) -> Dictionary:
 	"""s Sekunden zusehen: Gangarten, tiefste Pfote, grösstes Rutschen, Luft"""
 	var seen := {}
-	var t := 0.0
 	g.messung_neu()
-	while t < s:
+	# 23.12.2026: s Sekunden des Hundes (g.uhr, höchstens 0,4 s je Bild), nicht der Uhr
+	var u0: float = g.uhr
+	var ende := Time.get_ticks_msec() + 60000
+	while g.uhr - u0 < s and Time.get_ticks_msec() < ende:
 		await wait(0.1)
-		t += 0.1
 		seen[str(g.gang) if float(g.tempo) > 0.1 else "steht"] = true
 		if g.in_luft():
 			seen["luft"] = true
@@ -89,6 +98,14 @@ func _taste(code: int, druck: bool) -> void:
 func _tippen(code: int, halten := 0.05) -> void:
 	_taste(code, true)
 	await wait(halten)
+	_taste(code, false)
+	await wait(0.15)
+
+
+func _antippen(code: int) -> void:
+	"""drücken und gleich loslassen (die Belegung hört auf die Ereignisse). 23.12.2026: «T kurz» heisst unter 0,3 s; mit einer Wartezeit
+	dazwischen wurde daraus auf einem vollen Rechner «T halten»"""
+	_taste(code, true)
 	_taste(code, false)
 	await wait(0.15)
 
@@ -116,11 +133,11 @@ func _belegung(ex, p, H) -> void:
 	await wait(0.4)
 	ok("H = Person ⇄ Hund (echte Taste)", H.steuert != st0)
 	var zu0 := bool(H._bar.get_meta("zu", false))
-	await _tippen(KEY_T)
+	await _antippen(KEY_T)
 	ok("T kurz = Hund-Leiste ein / aus", bool(H._bar.get_meta("zu", false)) != zu0 and not H._rad.visible)
-	await _tippen(KEY_T)
+	await _antippen(KEY_T)
 	_taste(KEY_T, true)
-	await wait(0.5)
+	await _bis(func(): return H._rad.visible, 6.0)      # (ab 0,3 s; auf den Zustand warten)
 	ok("T halten = Trick-Rad offen", H._rad.visible)
 	_taste(KEY_T, false)
 	await wait(0.15)
@@ -215,7 +232,8 @@ func _beissziele(ex, p, H) -> void:
 		var gp: Vector3 = nd.global_transform * (nd.get_meta("beiss_griff") as Vector3)
 		await _hund_vor(H, g, gp)
 		_hund({"beissen": true})
-		await wait(2.6)
+		await _bis(func(): return str(H.info()["beissen"]) != "hin", 12.0)     # 23.12.2026: bis er zupackt (vorher fest 2,6 s)
+		await wait(0.6)
 		var ib: Dictionary = H.info()
 		var art := "tragen" if was == "Stock" else "ziehen"
 		ok("%s: gepackt (%s / %s)" % [was, ib["beissen"], ib["beissen_art"]], str(ib["beissen"]) == "fest" and str(ib["beissen_art"]) == art)
@@ -253,6 +271,7 @@ func _beissziele(ex, p, H) -> void:
 	for i in range(12):
 		await wait(0.2)
 		lehnt = maxf(lehnt, absf(pa.rotation.x) + absf(pa.rotation.z))
+	await _bis(func(): return H._zug.length() > 0.03, 12.0)       # (23.12.2026: bei wenigen Bildern dauert der Ruck länger als 3,4 s)
 	var ir: Dictionary = H.info()
 	ok("Rucksack-Riemen: gepackt (%s / %s), hängt dran (%s)" % [ir["beissen"], ir["beissen_art"], g.trick], str(ir["beissen"]) == "fest" and str(ir["beissen_art"]) == "rucksack" and g.trick == "beissen_hoch")
 	var zug: float = H._zug.length()
@@ -303,7 +322,8 @@ func _beissziele(ex, p, H) -> void:
 		var gp5: Vector3 = rn.global_transform * (rn.get_meta("beiss_griff") as Vector3)
 		await _hund_vor(H, g, gp5, 0.5)
 		_hund({"beissen": true})
-		await wait(2.6)
+		await _bis(func(): return str(H.info()["beissen"]) != "hin", 12.0)     # 23.12.2026: bis er zupackt (vorher fest 2,6 s)
+		await wait(0.6)
 		ok("Rucksack am Boden: gepackt (%s)" % H.info()["beissen_art"], str(H.info()["beissen_art"]) == "rucksack_boden" and str(H.info()["beissen"]) == "fest")
 		var r0 := rn.global_position
 		H.test_lauf(Vector2(0.6, 0.0), 2.5, false)
@@ -377,8 +397,17 @@ func _run() -> void:
 			continue
 		g.messung_neu()
 		var ok_start: bool = H.trick(id)
-		await wait(minf(Tricks.dauer(id), 4.0) + 0.4)
 		var halten: bool = bool(Tricks.POSEN[id].get("halten", false))
+		# 23.12.2026: der Hund rechnete höchstens 0,05 s je Bild; unter 20 Bildern/s dauerte ein Trick darum länger als nach der Uhr
+		# («Trick graben läuft und endet» wurde rot, graben ist mit 3,9 s der längste). Gemessen wird die Zeit des Hundes.
+		var tz := 0.0
+		if halten:
+			await wait(minf(Tricks.dauer(id), 4.0) + 0.4)
+		else:
+			var ende := Time.get_ticks_msec() + 30000
+			while g.trick == id and Time.get_ticks_msec() < ende:
+				tz = maxf(tz, g.trick_t)
+				await process_frame
 		if halten:
 			ok("Trick %s läuft und hält" % id, ok_start and g.trick == id)
 			_hund({"lauf": [0.6, 0.0, 0.6, false]})
@@ -386,7 +415,7 @@ func _run() -> void:
 			if g.trick == id:
 				g.trick_ende()
 		else:
-			ok("Trick %s läuft und endet" % id, ok_start and g.trick == "")
+			ok("Trick %s läuft und endet" % id, ok_start and g.trick == "" and tz > Tricks.dauer(id) - 0.4 and tz < Tricks.dauer(id) + 0.4)
 		await wait(0.4)
 		print("    Trick %s: tiefste Pfote %.3f" % [id, float(g.min_boden)])
 		_pf_min = minf(_pf_min, float(g.min_boden))
@@ -430,6 +459,14 @@ func _run() -> void:
 		print("    %s: %s modus=%s" % [art, str(H.info()), H.modus])
 		ok("%s: geholt (im Maul) und gebracht (vor der Person)" % art, maul and nah)
 		await wait(0.8)
+	# 24.12.2026: auch bei sehr wenigen Bildern (3 je Sekunde) kommt der Ball zur Ruhe (vorher hüpfte er endlos)
+	_hund({"werfen": "ball"})
+	for i in range(60):
+		if str(H.spielzeug.get("zustand", "")) == "fliegt":
+			H._spielzeug_tick(0.3)
+	ok("Ball kommt auch bei 3 Bildern/s zur Ruhe", str(H.spielzeug.get("zustand", "")) != "fliegt")
+	_hund({"befehl": "komm"})
+	await wait(1.0)
 	# ---- 6. with the person ----
 	g.setzen(p.figur.pos() + Vector3(7, 0, -5), 0.0)
 	_hund({"befehl": "komm"})

@@ -525,7 +525,18 @@ func _welt() -> void:
 				c({"do": "setzen", "tal": [stp.x, stp.y]})
 			k.figur.a.heading = blick
 			k.regie.hinter_figur()
+			# 23.12.2026: messen, wenn die Kamera steht. Nach 0,8 s fuhr sie in der Schlucht noch (an s05_karabiner 1,4 m in 0,2 s); welches
+			# Bild der Fahrt gemessen wurde, hing vom Takt des Rechners ab («Fläche direkt vor der Linse (2.4 m)»)
 			await _warte(0.8)
+			var ruhig := 0
+			var c_alt: Vector3 = m.view_cam.global_position
+			for w in range(50):
+				await _warte(0.1)
+				ruhig = ruhig + 1 if m.view_cam.global_position.distance_to(c_alt) < 0.01 else 0
+				c_alt = m.view_cam.global_position
+				if ruhig >= 3:
+					break
+			pruef(ruhig >= 3, "Kamera %s Blick %.1f: kommt zur Ruhe" % [str(sz["id"]), blick])
 			var cp: Vector3 = m.view_cam.global_position
 			var kopf_p: Vector3 = k.figur.pos() + Vector3(0, 1.45, 0)
 			var drin := ""

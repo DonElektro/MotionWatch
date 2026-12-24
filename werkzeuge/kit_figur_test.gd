@@ -124,8 +124,12 @@ func _welt() -> void:
 	# walking
 	await setzen(3.0, 0.0)
 	var s0 := float(fig()["s"])
-	c({"do": "eingabe", "mv": [1, 0], "s": 2.0})
-	await _warte(2.3)
+	# 24.12.2026: gehen, bis 1,5 m da sind; vorher galt die Eingabe 2 s, ein langer Hänger des Rechners verbrauchte sie, ohne dass die Figur
+	# lief (das Tempo selbst prüft person_tempo_test.gd)
+	c({"do": "eingabe", "mv": [1, 0], "s": 8.0})
+	await _bis(func(): return float(fig()["s"]) - s0 > 1.5, 8.0)
+	c({"do": "eingabe", "mv": [0, 0], "s": 0.1})
+	await _warte(0.3)
 	pruef(float(fig()["s"]) - s0 > 1.5 and zustand() == "boden", "Gehen: vorwärts den Bach hinunter")
 	# a jump
 	c({"do": "eingabe", "sprung": true, "s": 0.2})

@@ -99,13 +99,35 @@ func set_tempo(f: float, speichern := true) -> void:
 func faktor() -> float:
 	"""wie viel mal so schnell wie im Labor er gerade fährt: im Gang / in der Halle 1, draussen der Regler. Fahrzeuge (Quad,
 	Mover; Besitzer 21.12.2026 Nr. 46: echte Fahrdynamik) immer 1 × - sie fahren selbst schnell genug, ohne Schub"""
-	if ist_fahrzeug():
+	if ist_fahrzeug() or (ist_pro() and bew.rechnet_echt()):
 		return 1.0
 	return 1.0 if innen else tempo_draussen
 
 
 func ist_fahrzeug() -> bool:
 	return model != null and is_instance_valid(model) and model.get("fahrzeug") == true
+
+
+func ist_pro() -> bool:
+	"""der «Vierbeiner Pro» (Kamera-Arm, Licht, Umdrehen: pro_aktion)"""
+	return model != null and is_instance_valid(model) and model.get("pro") == true and bew != null
+
+
+func pro_aktion(id: String) -> bool:
+	"""arm | licht | umdrehen (Knöpfe der Roboter-Leiste, hoehle_labor.gd)"""
+	if not ist_pro() or not aktiv:
+		return false
+	match id:
+		"arm":
+			var ids := ["normal", "hoch", "tief"]
+			bew.arm.waehle(ids[(ids.find(bew.arm.hebel) + 1) % 3] if bew.arm.art == "auto" else "normal")
+		"licht":
+			model.set_licht(not model.licht_an)
+		"umdrehen":
+			bew.start_ablauf("drehen")
+		_:
+			return false
+	return true
 
 
 func gebaut() -> bool:
@@ -208,6 +230,9 @@ func ins_labor() -> void:
 	anhalten()
 	if not gebaut():
 		return
+	if ist_pro():
+		bew.aufgestellt()
+		model.set_licht(false)
 	stop_all()
 	model.root_xf = start_xf
 	bew.apply(bew.pose(last_pose))
@@ -299,6 +324,8 @@ func _schub(an: bool) -> void:
 					var rb: RigidBody3D = b["rb"]
 					rb.global_position += s
 				cp += s
+				if ist_pro():
+					bew.verschoben(s)
 				schub_summe += Vector2(s.x, s.z).length()
 	_schub_com = cp
 	_schub_ok = true
@@ -332,6 +359,9 @@ func versetzen(xf: Transform3D) -> void:
 			top = maxf(top, bt.H(q.x, q.y))
 		xf.origin = bt.W(Vector3(t.x, top + 0.05, t.z))
 	model.root_xf = xf
+	if ist_pro():
+		bew.aufgestellt()
+		bew.apply(bew.pose("stehen"))
 	model.place(true)
 	_patch_neu(true)
 	_schub_ok = false
@@ -424,6 +454,10 @@ func _patch_weg() -> void:
 # ---- the camera behind the robot ---------------------------------------------------------------------------------------------
 func richtung() -> Vector3:
 	"""where the robot looks (world, flat)"""
+	if ist_pro() and gebaut():                        # (its camera looks around: the body tells where it goes)
+		var bf: Vector3 = model.body_xf().basis.x
+		bf.y = 0.0
+		return bf.normalized() if bf.length() > 0.01 else start_xf.basis.x
 	if not gebaut() or model.robot_cam == null or not is_instance_valid(model.robot_cam):
 		return start_xf.basis.x
 	var f: Vector3 = -(model.robot_cam as Node3D).global_transform.basis.z

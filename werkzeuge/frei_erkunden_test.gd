@@ -37,10 +37,20 @@ func ok(what: String, cond: bool) -> void:
 
 
 func _initialize() -> void:
+	process_frame.connect(func(): _spiel_ms += root.get_process_delta_time() * 1000.0)
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
 	_run.call_deferred()
+
+
+var _spiel_ms := 0.0                                      # Zeit im Spiel (Summe der Bilder), siehe _ms()
+
+
+func _ms() -> float:
+	"""ms für Fristen. 23.12.2026: mit dem festen Takt läuft das Spiel auf einem vollen Rechner langsamer als die Uhr; eine Frist nach
+	der Uhr war dann um, bevor die Figur oben war («oben auf der Stufe», «schwimmt hinaus») – und die nächsten Prüfungen fielen mit"""
+	return _spiel_ms
 
 
 func wait(s: float) -> void:
@@ -49,10 +59,10 @@ func wait(s: float) -> void:
 
 func _bis(f: Callable, max_s: float) -> bool:
 	"""wait for a state, not a fixed time (Besitzer 10.12.2026, Wackel-Tests): every frame f() - true at once, at most max_s
-	seconds of the wall clock (under load the frames come slowly, a fixed wait then saw the state not yet reached)"""
-	var t0 := Time.get_ticks_msec()
+	seconds of the game (_ms)"""
+	var t0 := _ms()
 	while not bool(f.call()):
-		if Time.get_ticks_msec() - t0 > int(max_s * 1000.0):
+		if _ms() - t0 > int(max_s * 1000.0):
 			return false
 		await process_frame
 	return true
@@ -60,9 +70,9 @@ func _bis(f: Callable, max_s: float) -> bool:
 
 func _ruhig(f: Callable, max_s: float = 4.0) -> void:
 	"""wait until a value (a height, an eye height) no longer moves: a blended posture has arrived"""
-	var t0 := Time.get_ticks_msec()
+	var t0 := _ms()
 	var v: float = float(f.call())
-	while Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
+	while _ms() - t0 < int(max_s * 1000.0):
 		await wait(0.15)
 		var v2: float = float(f.call())
 		if absf(v2 - v) < 0.004:
@@ -212,7 +222,7 @@ func _run() -> void:
 	var a: Node3D = p.actor
 	var p0 := _xz(a)
 	ex.test_drive = Vector2(1, 0)
-	ex.test_until = main.now() + 10.0                      # until 1.5 m are walked (under load the frames come slowly)
+	ex.test_until = main.now() + 600.0                     # until 1.5 m are walked (nach der Uhr; die Frist ist die von _bis)
 	await _bis(func(): return _xz(a).distance_to(p0) > 1.5, 10.0)
 	ex.test_until = 0.0
 	ex.test_drive = Vector2.ZERO
@@ -404,9 +414,9 @@ func _run() -> void:
 	await _key(KEY_Z)
 	ok("im Wasser nicht hinlegen", p.haltung == "stehen")
 	p.test_walk(Vector2(1, 0), 14.0, false)                  # straight out (heading 0 = -z: 5 m deep, then 4 m shallow, then dry)
-	var t0 := Time.get_ticks_msec()
+	var t0 := _ms()
 	var seen_wade := false
-	while Time.get_ticks_msec() - t0 < 16000 and p.figur.pos().z > -30.5:
+	while _ms() - t0 < 16000 and p.figur.pos().z > -30.5:
 		if p.wasser == "waten":
 			seen_wade = true
 		await process_frame

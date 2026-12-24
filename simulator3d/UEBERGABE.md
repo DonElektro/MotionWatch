@@ -1,8 +1,25 @@
 # Übergabe: Motion Watch 3D-Simulator
 
-Stand: 24.12.2026 · Version **3.132.0** · MoveEye **5.28.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
+Stand: 24.12.2026 · Version **3.133.0** · MoveEye **5.29.0** · Gehäuse **6.3.7** (Drei Spuren ab 03.11.2026: Simulator und MoveEye mit eigenen Nummern, Verträglichkeit über `MW_MIN` in `scripts/abgleich.gd` / `SIM_MIN` in MoveEye Teil 545; 3.0.0 bis 3.55.2 eine gemeinsame Nummer; vorher Simulator 3D-4.85 / MoveEye 2.98.116)
 
 Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weiter ausbaut.
+
+## NEU 3.133.0 (wip-sim-3133, 24.12.2026): Vierbeiner Pro klettert, wackelige Tests stabil, kleine Fehler
+
+- **Freigabe:** Besitzer, Entscheid zu Schritt 2 am 24.12.2026, 02:58. Neuerungen wie bei 3.132.0 nur in `inhalte/neu_punkte.json`, `ui_gemeinsam.json` und MoveEye sind unverändert.
+- **Kleine Fehler** (`wip-wackel-godot`, 843c49c6): 2er-Roboter richtet sich quer auf (`roboter_bewegung.gd AUFRICHTEN_2`), Hund und geworfener Ball rechnen bei wenigen Bildern in Schritten von höchstens 0,05 s (`hund_gang.gd _schritt()`, `erkunden_hund.gd`), Maggie bleibt im Murmeltier-Film stehen (Feld `"bleib"`), Lade-Hinweis der Figur blinkt nicht (Gruppe `ruhe_bleibt`), CPU-Anzeige wird im Haupt-Faden gesetzt (`mini.gd`).
+- **Tests:** Godot-Tests warten auf Zustand oder Zeit im Spiel statt auf die Uhr.
+- **Offen:** Rumantsch der neuen Texte zum Korrekturlesen.
+
+### Roboter-Labor «Vierbeiner Pro», Schritt 2 (`wip-vierbeiner-pro2`, 4c9b7e72): Klettern, Knie automatisch, Höhle
+
+- **Klettern** (`roboter_pro_klettern.gd`): kein Takt, Tritt für Tritt. `_tritte()` sucht flache Flächen, `_haltung()` Höhe und Neigung des Körpers aus der Reichweite der Beine, `_beine_frei()` prüft die Kante. Er hebt ein Bein erst, wenn der echte Schwerpunkt im Dreieck der anderen Füsse liegt. Sicher bis 24 cm (15 von 16 Anläufen), 28 cm gelingt in rund 4 von 5, sonst bleibt er meist stehen. `STUFE_MAX` nicht einfach erhöhen, zuerst Reihen messen.
+- **Automatisch** klettert ab `KLETTER_AB` (8,5 cm). `_vorschau()` sieht 72 cm voraus; vor einer Mauer (`mauer`) hält er an und nennt den Grund (`hinweis()`).
+- **Knie automatisch** (`knie_auto`, Schalter in «Gangart»): hinauf vom Hindernis weg, hinunter zu ihm hin.
+- **Höhle:** Knöpfe Arm, Licht, Umdrehen (`PRO_TASTEN`, `pro_aktion`). Im Tal schiebt der Regler «Tempo draussen» nicht, solange er klettert, umdreht oder aufsteht (`rechnet_echt()`).
+- **Neu hinstellen:** immer zuerst `bew.aufgestellt()`, sonst glaubt er noch, er liege auf dem Rücken.
+- **Nicht gebaut:** seitlich zwischen Wänden hochstemmen. Gerechnet 6,5 bis 8,4 N·m je Motor ohne Beingewicht (Spitze 9), im Versuch rutschte er ab. Entscheid des Besitzers 24.12.2026, 02:58: weglassen.
+- **Offen:** Lastanzeige der anderen Laufroboter (gleicher Rechenfehler). Entscheid des Besitzers 24.12.2026, 02:58: später.
 
 ## NEU 3.132.0 (real-sim-3132, 24.12.2026): alle Stimmen, Vierbeiner Pro, Aufstell-Planer, Dämmerung im Prüfstand, Trailer
 
@@ -20,7 +37,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **Wiegen** (`_wiegen_bei`): der Körper pendelt so, dass die Last samt Schwung über den stehenden Füssen bleibt.
 - **Momente:** Godot meldet die Kontaktkräfte eines ruhig stehenden Fusses als 0 und beim Aufsetzen viel zu gross. `_momente()` rechnet darum mit der Impuls-Änderung aller Teile. Die anderen Laufroboter zeigen weiter die alte Schätzung.
 - **Test:** `werkzeuge/roboter_pro_test.gd` (`-- --nur Gang,Arm`, `--spur` = Verlauf).
-- **Noch nicht gebaut (Schritt 2):** Klettern, Knie automatisch wählen, frei erkunden im Tal; Knöpfe für Arm und Umdrehen in der Höhle.
+- **Schritt 2:** seit 3.133.0, siehe oben.
 
 ## NEU 3.131.0 (real-sim-3131, 23.12.2026): Pausenmenüs, Fenster schliessen, Spiel-Assistent am Handy
 

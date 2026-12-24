@@ -113,6 +113,7 @@ const ABLAEUFE := [["raupenwelle", "Raupenwelle"], ["schlange", "Kurve (Schlange
 		["aufstehen", "Aufstehen"]]
 const BETA := {"welle": 0.75, "dreifuss": 0.55, "raupe": 0.8}
 const BETA_2 := {"welle": 0.8, "raupe": 0.85, "dreifuss": 0.7}   # 2 Segmente: längere Standzeit (Pausen mit 4 Füssen am Boden)
+const AUFRICHTEN_2 := 0.6                # 4 Beine: Anteil der Querneigung, den die Beine zurückstellen (0 = gar nicht, 1 = ganz)
 
 var mode := ""                         # "" (von Hand / Pose) | "gang" | "ablauf"
 var gang := "auto"
@@ -342,6 +343,11 @@ func _gang_step(dt: float) -> void:
 			else:
 				f.y += y
 			f.y += kd.y
+			# 23.12.2026: 4 Beine richten den Körper quer wieder auf. Alle Fussziele folgten nur der gemessenen Lage - ein einmal
+			# schräger Körper blieb schräg und legte sich beim Laufen immer weiter auf die Seite (Trab: 28° nach 8 s, 42° nach 24 s;
+			# mit AUFRICHTEN_2 über 24 s gleichmässig ±7°). Mit 6 und mehr Beinen unverändert.
+			if N == 2 and gang != "ki":
+				f = Basis(Vector3.RIGHT, -AUFRICHTEN_2 * asin(clampf(xf.basis.orthonormalized().z.y, -1.0, 1.0))) * f
 			var fs: Vector3 = xf.basis.orthonormalized().inverse() * ((lvl[i] as Basis) * f) if anpassen else level_foot(i, s, f)
 			var a := leg_ik(s, fs)
 			var sd := "l" if s < 0 else "r"
