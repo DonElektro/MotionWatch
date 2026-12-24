@@ -26,6 +26,7 @@ const StilLicht = preload("res://scripts/stil_licht.gd")
 const StilWiese = preload("res://scripts/stil_wiese.gd")
 const StilWasser = preload("res://scripts/stil_wasser.gd")
 const StilFels = preload("res://scripts/stil_fels.gd")
+const StilKrone = preload("res://scripts/stil_krone.gd")
 
 var bt
 var m
@@ -647,7 +648,7 @@ func _pflanzen() -> void:
 		var q := G.anker_xz("arve_%d" % (k + 1))
 		var umfang := (2.0 + k * 0.5) * armspanne
 		bib.add("riesenarve", Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, {"r": umfang / TAU, "v": k % 3, "krone": not kronen_neu})
-		kronen.append([Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, 1.4 + 0.08 * k])
+		kronen.append([Vector3(q.x, G.hoehe(q.x, q.y) - 0.3, q.y), k * 1.3, umfang / TAU])
 	var gross := 0
 	var versuche := 0
 	while gross < (8 if lite else 14) and versuche < 400:
@@ -661,12 +662,14 @@ func _pflanzen() -> void:
 				nah = true
 		if nah:
 			continue
-		bib.add("riesenarve", Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), rng.randf() * TAU, {"r": rng.randf_range(0.45, 0.8), "v": rng.randi() % 3, "krone": not kronen_neu})
-		kronen.append([Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), gross * 1.7, 1.35 + 0.04 * (gross % 7)])
+		var dr := rng.randf() * TAU                               # (the same order of chance as before)
+		var rr := rng.randf_range(0.45, 0.8)
+		bib.add("riesenarve", Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), dr, {"r": rr, "v": rng.randi() % 3, "krone": not kronen_neu})
+		kronen.append([Vector3(p.x, G.hoehe(p.x, p.y) - 0.3, p.y), gross * 1.7, rr])
 		gross += 1
 	var hl := G.anker_xz("hohle_laerche")
 	if kronen_neu:
-		bib.many("arve", kronen, {"col": "33522c", "noob": true})
+		StilKrone.bauen(bib, holder, m, kronen)
 		bib.many("larch", [[Vector3(hl.x, G.hoehe(hl.x, hl.y) - 0.2, hl.y), 0.7, 1.7]], {"season": season, "noob": true})
 	bib.add("laerche_alt", Vector3(hl.x, G.hoehe(hl.x, hl.y) - 0.2, hl.y), deg_to_rad(90.0), {"season": season, "hohl": true, "scale": 1.2, "krone": not kronen_neu})
 	# lying trunks and root plates (not on the way: the balance logs of the game come from the course, kit_parcours)
