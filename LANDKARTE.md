@@ -2716,12 +2716,13 @@ schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveE
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/anzeige_logo_test.py` · Selbsttest `anzeige_selftest`
 
-### `639sc_buero_status.py` · 195 Zeilen
+### `639sc_buero_status.py` · 211 Zeilen
 «Status fürs Büro ablegen» – der Zustand von MoveEye als kleine Datei ~/Public/moveeye-status.json (ab Werk aus).
 - Einstieg (Kopf): buero_status() (Inhalt der Datei), bst_write(), bst_tick(), bst_start() (Aufruf in 410, MotionWatch.__init__), Einstellung buero_status_on
-- Entscheide (Kopf): (Besitzer 24.12.2026, Codewort 17:03) ab Werk aus; nur für den eigenen Benutzer lesbar (0600); «ausgeloest» nur, solange eine Person im Bild und der Schutz scharf ist; beim Ausschalten einmal «an»: false; Schalter in Web und Pi-Fenster, nicht im Simulator
-- Funktionen: `_bst_num`, `buero_status`, `bst_write`, `bst_tick`, `bst_end`, `bst_loop`, `bst_start`, `_help_bst`, `bst_selftest`
+- Entscheide (Kopf): (Besitzer 24.12.2026, Codewort 17:03) ab Werk aus; nur für den eigenen Benutzer lesbar (0600); «ausgeloest» nur, solange eine Person im Bild und der Schutz scharf ist; Claude-Guthaben nur in Prozent, ohne Budget gar nicht (Codewort 24.12.2026, 22:24); beim Ausschalten einmal «an»: false; Schalter in Web und Pi-Fenster, nicht im Simulator
+- Funktionen: `_bst_num`, `bst_credit`, `buero_status`, `bst_write`, `bst_tick`, `bst_end`, `bst_loop`, `bst_start`, `_help_bst`, `bst_selftest`
 - Einstellungen: `buero_status_on`
+- nutzt: 639zzzzk_claude_zz_kosten (ck_gauge, ck_status)
 - genutzt von: 1 Teilen
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/buero_status_test.py` · Selbsttest `bst_selftest`
@@ -4008,7 +4009,7 @@ Kostenkontrolle für die Cloud (Chatten mit Claude UND Blinki-Cloud, derselbe Sc
 - wird überschrieben von: `App._tk_more_bar` → 639zzzzk_claude_zzz_fuehrer, 639zzzzv_vorlesen … (4 Teile, zuletzt 639zzzzzzx); `cc_ask` → 639zzzzk_claude_zzz_steuern, 639zzzzk_claude_zzzz_video … (4 Teile, zuletzt 639zzzzk_claude_zzzzzzz_profile)
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzk_claude_zz_kosten_routes`, `PAGE_FILTERS` ← `_pf_ck`
 - nutzt: 639zzzzk_blinki_kern (BlinkiEngineError, _blinki_stream, blinki_answer, blinki_job_new); 639zzzzk_claude_chat (_cc_call_once, _cc_on_event, cc_ask, cc_cloud_ok); 130_scharf_profile_modi (arm); 639zzzzk_blinki_web (blinki_page_state); 639zzzzk_blinki_wissen (blinki_ask); 639zzzzk_blinki_y_cloud (blinki_cloud_ready); 639zzzzk_blinki_zzz_steuern (bks_cloud); 639zzzzk_claude_werkzeuge (ccf_phrase_ok)
-- genutzt von: 6 Teilen
+- genutzt von: 7 Teilen
 - Themen (CI): blinki, programm
 - Tests: `werkzeuge/claude_guthaben_test.py`, `werkzeuge/claude_kosten_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `bkfrag_selftest` (639zzzzk_blinki_texte), `bks_selftest` (639zzzzk_blinki_zzz_steuern), `ck_selftest`
 
@@ -4296,7 +4297,7 @@ Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Ge
 - Themen (CI): homepage, programm
 - Tests: `werkzeuge/demo_start_test.py`, `werkzeuge/host_demo_test.py`, `werkzeuge/labor_feedback_test.py`, `werkzeuge/web_moveeye_test.py`
 
-### `639zzzzw_host_testen.py` · 334 Zeilen
+### `639zzzzw_host_testen.py` · 360 Zeilen
 «Testen» auf der Homepage – Simulator und MoveEye in EINER Seite (/demo/testen), nur im Host-Modus: Ansichten Geteilt / Handy im Bild / Klein, «besetzt» mit Warten, Ausweg auf zwei Fenster.
 - Einstieg (Kopf): ht_page() (/testen), HT_TX (Texte)
 - Entscheide (Kopf): Eine Seite statt zwei Fenster, startet immer mit «Geteilt», der Erste testet ungestört (Besitzer 24.12.2026, 10:42 / 11:08 / 11:35)
@@ -5231,6 +5232,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 
 - `games/LIZENZEN.txt`
 - `games/MoveEye_Spiele_GS1_27.zip`
+- `games/MoveEye_Spiele_GS1_28.zip`
 - `games/MoveEye_Spiele_Web.zip`
 - `games/gipfeltreffen/` (3 Einträge)
 - `games/kacheltexte.json`
