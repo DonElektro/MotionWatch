@@ -732,6 +732,8 @@ def set_text(key, value):
                 return False, "https://... address of moveeye_model.json expected"
             if key in ("notify_url", "public_url") and not _http_ok(v):
                 return False, "invalid URL (http:// or https:// expected)"
+            if key == "anzeige_url" and not anzeige_url_ok(v):       # 639sb: 3 taps on the logo
+                return False, ANZEIGE_BAD
             if key == "wake_time" and not _HM_RE.match(v):
                 return False, "a time like 07:00"
             if key.startswith("ntfy_topic_") and not re.fullmatch(r"[A-Za-z0-9_\-]{1,64}", v):    # 635d: own ntfy topic (name only)

@@ -192,6 +192,14 @@
  },
  "neu_punkte": {
   "moveeye": {
+   "5.30.0": {
+    "punkte": [
+     {"id": "anzeige", "ziel": {"einstellung": "anzeige_url"},
+      "name": {"de": "Deine Anzeige mit 3× Tippen", "en": "Your display page with 3 taps", "fr": "Ton affichage en 3 touchers", "it": "La tua pagina con 3 tocchi", "rm": "Tia pagina cun 3 smatgs"},
+      "text": {"de": "3× schnell aufs MoveEye-Logo oben links tippen öffnet deine eigene Webseite. Zuerst die Adresse eintragen.", "en": "Tap the MoveEye logo at the top left 3 times quickly to open your own web page. Enter the address first.", "fr": "Toucher 3 fois rapidement le logo MoveEye en haut à gauche ouvre ta propre page web. Saisir d’abord l’adresse.", "it": "Toccare 3 volte velocemente il logo MoveEye in alto a sinistra apre la tua pagina web. Prima inserire l’indirizzo.", "rm": "Smatgar 3 giadas svelt sin il logo da MoveEye sura a sanestra avra tia atgna pagina web. L’emprim endatar l’adressa."},
+      "link": {"de": "Adresse eintragen ›", "en": "Enter the address ›", "fr": "Saisir l’adresse ›", "it": "Inserire l’indirizzo ›", "rm": "Endatar l’adressa ›"}}
+    ]
+   },
    "5.29.0": {
     "punkte": [
      {"id": "umsehen", "ziel": {"seite": "/karte?welt=ch&umsehen=1"},
