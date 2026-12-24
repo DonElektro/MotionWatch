@@ -397,7 +397,7 @@ func _ding(d: Dictionary) -> void:
 			e["node"] = _box(c, lq, ls, top, FELS2 if bool(d.get("kante", false)) else FELS)
 			if bool(d.get("kante", false)):                # a lighter band at the edge you can grab
 				var n2 := node(holder, Vector3(c.x, top - 0.04, c.y), -rot)
-				part(n2, boxm(lq * 2.0 + 0.02, 0.08, ls * 2.0 + 0.02), Vector3.ZERO, Color(0.66, 0.62, 0.55), "stone")
+				e["band"] = part(n2, boxm(lq * 2.0 + 0.02, 0.08, ls * 2.0 + 0.02), Vector3.ZERO, Color(0.66, 0.62, 0.55), "stone")
 		"wand":
 			_wand(e, c, lq, ls, top)
 		"tor":
@@ -709,6 +709,7 @@ func _bach(e: Dictionary, d: Dictionary) -> void:
 	sm.shader = sh
 	var qv := float(d.get("q", 0.0))
 	var w := float(d.get("breite", 1.6)) * 0.5
+	e["teile"] = []                                        # (schlucht_optik.gd draws other water there)
 	for t in d["teile"]:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
@@ -725,6 +726,7 @@ func _bach(e: Dictionary, d: Dictionary) -> void:
 		mi.material_override = sm
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(mi)
+		e["teile"].append(mi)
 
 
 func _fall(e: Dictionary, c: Vector2, h: float, w: float) -> void:
