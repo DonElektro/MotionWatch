@@ -127,7 +127,16 @@ func _jahr(j: String) -> void:
 			anders.append(k)
 	pruef(anders.all(func(k): return k in ["ambient_light_energy", "ambient_light_color", "tonemap_exposure", "fog_light_color"]), "%s: nur Licht und Farben verschoben (%s)" % [j, anders])
 	for i in range(m.cams.size()):
-		pruef(m.cams[i].environment != u and (int(m.cams[i].cull_mask) & 128) == 0, "%s: Kamera %d hat nicht das Licht des Fensters und sieht die Ebene 128 nicht" % [j, i])
+		pruef(m.cams[i].environment != u and (int(m.cams[i].cull_mask) & (128 | 1024)) == 0, "%s: Kamera %d hat nicht das Licht des Fensters und sieht die Ebenen 128 und 1024 nicht" % [j, i])
+	var ex: Node = load("res://scripts/erkunden_extras.gd").new()      # the saved photo of the photo mode: like the window, without helper marks
+	ex.main = m
+	var fk := Camera3D.new()
+	ex.foto_kamera(fk)
+	pruef(fk.environment == u and (int(fk.cull_mask) & 1024) != 0 and (int(fk.cull_mask) & 128) == 0, j + ": Foto mit Licht und Pflanzen des Fensters, ohne Hilfsmarken")
+	fk.free()
+	ex.free()
+	var fremd: Array = m.find_children("*", "GeometryInstance3D", true, false).filter(func(n): return (int(n.layers) & 1024) != 0 and n.get_parent().get_script() != preload("res://scripts/bergtal_stil_flora.gd") and n != m.natur._dunst)
+	pruef(fremd.is_empty(), "%s: nur Pflanzen und Dunst des Fensters auf der Foto-Ebene (%s)" % [j, fremd.map(func(n): return str(n.get_path()))])   # (flora of the season before may still be on its way out)
 	pruef(_nah_stand() == nah0, j + ": Büschel, Blumen und Steine von boden_nah gleich")
 	if j == "winter":
 		pruef(is_equal_approx(u.ambient_light_energy, m.env.ambient_light_energy) and u.tonemap_exposure <= m.env.tonemap_exposure and _satt() == 0.0,
@@ -142,12 +151,12 @@ func _jahr(j: String) -> void:
 		var zu_nah := 0
 		for k in st.flora.felder:
 			for vi in st.flora.felder[k]:
-				falsch += 1 if vi.layers != 128 or vi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF else 0
+				falsch += 1 if vi.layers != (128 | 1024) or vi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF else 0
 				for i in range(vi.multimesh.instance_count):
 					var o: Vector3 = vi.multimesh.get_instance_transform(i).origin
 					zu_nah += 1 if Vector2(o.x, o.z).distance_to(bt().spot_xz) < 26.0 else 0
 		pruef(st.flora.n_blumen == 0 if j == "herbst" else st.flora.n_blumen > 20, "%s: %d Blumen mehr" % [j, st.flora.n_blumen])
-		pruef(st.flora.n_halme > 100 and falsch == 0 and zu_nah == 0, "%s: %d Büschel mehr, alle auf Ebene 128, ohne Schatten (%d falsch), keine am Lagerplatz (%d)" % [j, st.flora.n_halme, falsch, zu_nah])
+		pruef(st.flora.n_halme > 100 and falsch == 0 and zu_nah == 0, "%s: %d Büschel mehr, alle auf den Ebenen 128 und 1024, ohne Schatten (%d falsch), keine am Lagerplatz (%d)" % [j, st.flora.n_halme, falsch, zu_nah])
 	# summing up: many pictures later the same values
 	var vorher := _werte(u)
 	for i in range(20):
