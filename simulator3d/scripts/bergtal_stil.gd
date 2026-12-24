@@ -5,7 +5,8 @@ extends Node3D
 ##     Stärke des Umgebungslichts, Belichtung und Farbe des Dunstes verschoben (Faktoren, keine festen Werte: Wetter, Nebelmeer,
 ##     Stimmungen und Maggies Nebel bleiben). Dichte und Höhe des Nebels, die Sonne und main.env fasst dieser Teil nicht an.
 ##   * Grün: fenster_ton.gdshaderinc im Boden und in den Büscheln, wirkt nur in Kameras mit der Ebene 128 (main.HELPER_LAYER).
-##   * Blumen: bergtal_stil_flora.gd, Ebene 128, nie näher als 26 m am Lagerplatz.
+##   * Blumen und Büschel dazu: bergtal_stil_flora.gd, Ebene 128, nie näher als 26 m am Lagerplatz.
+##   * Hinter dem Berg (keine Sonne) etwas mehr Umgebungslicht; im Winter bei Sonne etwas knapper belichtet (Schnee war reinweiss).
 ## Voll bei klarem Wetter, null bei Regen, Nebel, Schneefall, Nacht und in Räumen. Aus bei Lite, «einfach», Web, MW_STIL=alt, wenn ein
 ## Kapitel (kit) oder der Horror-Modus läuft und im Fotomodus. Werte je Jahreszeit: TAFEL (Winter: nur die Schatten etwas blauer).
 ## Angelegt von bergtal.gd _build (hängt am Tal und geht mit ihm).
@@ -15,16 +16,17 @@ const Texturen = preload("res://scripts/bergtal_texturen.gd")
 const Flora = preload("res://scripts/bergtal_stil_flora.gd")
 
 # umg: ambient light × · bel: exposure × · farbe, farb_k: its colour towards … · dunst, dunst_k: haze colour towards … (× day light) ·
-# satt, ton: the green in the window, how far towards which colour (fenster_ton.gdshaderinc) · blumen: how many more flowers (0 = none)
+# satt, ton: the green in the window, how far towards which colour (fenster_ton.gdshaderinc) · blumen, halme: how many more
+# flowers and tufts (0 = none) · berg: more ambient light where a mountain hides the sun × · schnee: exposure × in full sun
 const TAFEL := {
 	"fruehling": {"umg": 1.25, "bel": 1.03, "farbe": Color(0.74, 0.78, 0.8), "farb_k": 0.4, "dunst": Color(0.78, 0.81, 0.82), "dunst_k": 0.35,
-		"satt": 0.55, "ton": Vector3(0.72, 1.4, 0.22), "blumen": 1.0},
+		"satt": 0.55, "ton": Vector3(0.72, 1.4, 0.22), "blumen": 1.0, "halme": 1.0, "berg": 1.5, "schnee": 1.0},
 	"sommer": {"umg": 1.25, "bel": 1.02, "farbe": Color(0.88, 0.79, 0.64), "farb_k": 0.55, "dunst": Color(0.87, 0.82, 0.71), "dunst_k": 0.45,
-		"satt": 0.6, "ton": Vector3(0.86, 1.31, 0.17), "blumen": 1.0},
-	"herbst": {"umg": 1.35, "bel": 1.05, "farbe": Color(0.93, 0.77, 0.58), "farb_k": 0.6, "dunst": Color(0.92, 0.8, 0.62), "dunst_k": 0.5,
-		"satt": 0.55, "ton": Vector3(1.3, 1.05, 0.2), "blumen": 0.0},
-	"winter": {"umg": 1.0, "bel": 1.0, "farbe": Color(0.5, 0.64, 1.0), "farb_k": 0.4, "dunst": Color(0.72, 0.74, 0.78), "dunst_k": 0.0,
-		"satt": 0.0, "ton": Vector3.ONE, "blumen": 0.0},
+		"satt": 0.6, "ton": Vector3(0.86, 1.31, 0.17), "blumen": 1.0, "halme": 1.0, "berg": 1.5, "schnee": 1.0},
+	"herbst": {"umg": 1.35, "bel": 1.05, "farbe": Color(0.93, 0.77, 0.58), "farb_k": 0.6, "dunst": Color(0.9, 0.8, 0.65), "dunst_k": 0.4,
+		"satt": 0.55, "ton": Vector3(1.3, 1.05, 0.2), "blumen": 0.0, "halme": 0.8, "berg": 1.5, "schnee": 1.0},
+	"winter": {"umg": 1.0, "bel": 1.0, "farbe": Color(0.5, 0.66, 1.0), "farb_k": 0.22, "dunst": Color(0.72, 0.74, 0.78), "dunst_k": 0.0,
+		"satt": 0.0, "ton": Vector3.ONE, "blumen": 0.0, "halme": 0.0, "berg": 1.0, "schnee": 0.72},
 }
 const WETTER := {"clear": 1.0, "cloudy": 0.4}
 # rooms (bergtal_orte.gd building(), local coordinates): lamps, candles and stoves keep their light
@@ -113,8 +115,8 @@ func _process(dt: float) -> void:
 	kraft = move_toward(kraft, ziel(), dt * 0.5)
 	var el: float = m.sun_pos().x
 	var k := kraft * smoothstep(-1.0, 6.0, el)
-	_gruen_setzen(k)
 	_flora_setzen()
+	_gruen_setzen(k)
 	if k <= 0.001:
 		_licht_aus()
 		return
@@ -156,9 +158,9 @@ func _licht(k: float, el: float) -> void:
 			_umg.set(p, v)
 	var w := tafel()
 	var tag := clampf((el + 6.0) / 18.0, 0.0, 1.0)             # like main._update_sky
-	_umg.ambient_light_energy = m.env.ambient_light_energy * lerpf(1.0, float(w["umg"]), k)
+	_umg.ambient_light_energy = m.env.ambient_light_energy * lerpf(1.0, float(w["umg"]) * lerpf(1.0, float(w["berg"]), float(m.sun_behind_hills())), k)
 	_umg.ambient_light_color = (m.env.ambient_light_color as Color).lerp(w["farbe"], float(w["farb_k"]) * k)
-	_umg.tonemap_exposure = m.env.tonemap_exposure * lerpf(1.0, float(w["bel"]), k)
+	_umg.tonemap_exposure = m.env.tonemap_exposure * lerpf(1.0, float(w["bel"]) * lerpf(1.0, float(w["schnee"]), clampf(m.sun.light_energy, 0.0, 1.0)), k)
 	var d: Color = w["dunst"]
 	var hell := 0.05 + 0.95 * tag
 	_umg.fog_light_color = (m.env.fog_light_color as Color).lerp(Color(d.r * hell, d.g * hell, d.b * hell), float(w["dunst_k"]) * k)
@@ -177,6 +179,8 @@ func boden_mats() -> Array:
 	var nah = bt.tal.get_node_or_null("boden_nah")
 	if nah != null and nah.get("_mat_g") != null:
 		out.append(nah._mat_g)
+	if flora != null and is_instance_valid(flora):
+		out.append(flora._mat_h)
 	return out
 
 
@@ -191,11 +195,12 @@ func _gruen_setzen(k: float) -> void:
 
 
 func _flora_setzen() -> void:
-	if flora != null or float(tafel()["blumen"]) <= 0.0:
+	if flora != null or float(tafel()["blumen"]) + float(tafel()["halme"]) <= 0.0:
 		return
 	var nah = bt.tal.get_node_or_null("boden_nah")
 	if nah == null:
 		return
 	flora = Flora.new()
 	bt.tal.add_child(flora)
-	flora.aufsetzen(bt, nah, float(tafel()["blumen"]))
+	flora.aufsetzen(bt, nah, float(tafel()["blumen"]), float(tafel()["halme"]))
+	_gruen = -1.0                                              # (its tufts get the colour too)

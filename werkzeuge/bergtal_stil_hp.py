@@ -19,6 +19,7 @@ def main():
         p.add_argument("--" + k, default=d)
     p.add_argument("--maggie", action="store_true")
     p.add_argument("--moveeye", action="store_true")
+    p.add_argument("--probe", action="store_true")
     p.add_argument("--max-s", type=int, default=900)
     a = p.parse_args()
     godot = os.environ.get("GODOT", "")
@@ -45,7 +46,7 @@ def main():
                   os.path.join(R, "werkzeuge", "bergtal_stil_bilder.gd"), "--", "--no-update", "--no-tour", "--grafik", a.grafik, "--qual", a.qual,
                   "--vorlauf", a.vorlauf, "--messen", a.messen, "--wetter", a.wetter, "--aus", os.path.join(aus, a.name + "_")]
     argv += (["--nur", a.nur] if a.nur else []) + (["--jahr", a.jahr] if a.jahr else [])
-    argv += (["--maggie"] if a.maggie else []) + (["--moveeye"] if a.moveeye else [])
+    argv += (["--maggie"] if a.maggie else []) + (["--moveeye"] if a.moveeye else []) + (["--probe"] if a.probe else [])
     try:
         rc = subprocess.run(argv, cwd=os.path.join(R, "simulator3d"), env=env, timeout=a.max_s).returncode
     except subprocess.TimeoutExpired:

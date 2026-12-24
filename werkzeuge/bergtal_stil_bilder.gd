@@ -157,8 +157,11 @@ func _paar(name: String) -> void:
 		root.get_texture().get_image().save_png("%s%s_%s.png" % [aus, name, "neu" if an else "alt"])
 		if an:
 			var st = bt().tal.get_node("bergtal_stil")
-			print("BT %s kraft %.2f eigene_umgebung %s blumen %d amb %.2f/%.2f sonne %.1f berg %.2f stunde %.1f wetter %s cam %s" % [name, st.kraft, m.view_cam.environment != null, st.flora.n_blumen if st.flora != null else 0,
+			print("BT %s kraft %.2f eigene_umgebung %s blumen %d halme %d amb %.2f/%.2f sonne %.1f berg %.2f stunde %.1f wetter %s cam %s" % [name, st.kraft, m.view_cam.environment != null, st.flora.n_blumen if st.flora != null else 0, st.flora.n_halme if st.flora != null else 0,
 					m.env.ambient_light_energy, m.view_cam.environment.ambient_light_energy if m.view_cam.environment != null else -1.0, m.sun_pos().x, m.sun_behind_hills(), m.hour(), m.weather, bt().V(m.view_cam.global_position)])
+	if _hat("--probe"):
+		_stil(false)
+		await _probe(name)
 	Engine.max_fps = 0
 	await _warte(float(_arg("--vorlauf", "6")))
 	var su := {false: [0, 0], true: [0, 0]}
@@ -202,8 +205,10 @@ func _nachweis(j: String) -> void:
 	Engine.time_scale = 0.0
 	await _frames(20)
 	var b := {}
-	for r in [["alt", false], ["neu", true], ["alt2", false]]:
+	for r in [["alt", false], ["neu", true], ["ohneflora", true], ["alt2", false]]:
 		_stil(r[1])
+		if r[0] == "ohneflora" and bt().tal.get_node("bergtal_stil").flora != null:
+			bt().tal.get_node("bergtal_stil").flora.visible = false
 		await _frames(6)
 		print("BT nachweis %s %s fenster eigen %s umgebung cams %s %s" % [j, r[0], m.view_cam.environment != null, m.cams[0].environment, m.cams[1].environment])
 		for i in range(3):
@@ -211,7 +216,7 @@ func _nachweis(j: String) -> void:
 		await RenderingServer.frame_post_draw
 		b[r[0] + "F"] = root.get_texture().get_image()
 	for i in ["0", "1", "2", "F"]:
-		for r in ["alt2", "neu"]:
+		for r in ["alt2", "neu", "ohneflora"]:
 			var a: Image = b["alt" + i]
 			var c: Image = b[r + i]
 			a.convert(Image.FORMAT_RGB8)
@@ -220,16 +225,57 @@ func _nachweis(j: String) -> void:
 			var dc := c.get_data()
 			var n := 0
 			var mx := 0
+			var wo := []
 			for q in range(mini(da.size(), dc.size())):
 				var d := absi(da[q] - dc[q])
 				if d > 0:
 					n += 1
 					mx = maxi(mx, d)
-			print("BT nachweis %s kamera %s alt gegen %s: %d von %d Werten verschieden, groesster Unterschied %d" % [j, i, r, n, da.size(), mx])
+					if wo.size() < 9:
+						wo.append([(q / 3) % a.get_width(), q / 3 / a.get_width(), da[q], dc[q]])
+			print("BT nachweis %s kamera %s alt gegen %s: %d von %d Werten verschieden, groesster Unterschied %d" % [j, i, r, n, da.size(), mx], " ", wo if i != "F" else [])
 	for k in ["alt0", "neu0", "alt1", "neu1", "altF", "neuF"]:
 		(b[k] as Image).save_png("%snachweis_%s_%s.png" % [aus, j, k])
 	Engine.time_scale = 1.0
 	m.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+func _probe(name: String) -> void:
+	"""why is ground pure white or black (pass at the Hospiz): the same view with one thing changed each time"""
+	var mt: ShaderMaterial = bt()._gm
+	var q: Vector3 = bt().V(m.view_cam.global_position + -m.view_cam.global_transform.basis.z * 14.0)
+	print("BT probe zone ", bt().zone(q.x, q.z), " farbe ", bt().tal.get_node("boden_nah")._col(q.x, q.z), " sonne ", m.sun.light_energy, " ", m.sun.visible, " nass ", mt.get_shader_parameter("wet"), " schnee ", mt.get_shader_parameter("snow_amount"),
+			" linie ", mt.get_shader_parameter("snow_line"), " puddle ", mt.get_shader_parameter("puddle"))
+	for v in ["normal", "ohne_schatten", "ohne_sonne", "ohne_relief", "ohne_foto", "ohne_glanz", "ohne_boden"]:
+		var c0 := {}
+		var s0 = m.sun.shadow_enabled
+		var g0 = m.env.glow_enabled
+		match v:
+			"ohne_schatten":
+				m.sun.shadow_enabled = false
+			"ohne_sonne":
+				m.sun.visible = false
+			"ohne_relief":
+				c0["relief"] = mt.get_shader_parameter("relief")
+			"ohne_foto":
+				c0["photo"] = mt.get_shader_parameter("photo")
+			"ohne_glanz":
+				m.env.glow_enabled = false
+			"ohne_boden":
+				for c in bt()._chunk_mi:
+					bt()._chunk_mi[c][0].visible = false
+		for k in c0:
+			mt.set_shader_parameter(k, 0.0)
+		await _warte(1.5)
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s%s_probe_%s.png" % [aus, name, v])
+		for k in c0:
+			mt.set_shader_parameter(k, c0[k])
+		m.sun.shadow_enabled = s0
+		m.sun.visible = true
+		m.env.glow_enabled = g0
+	for c in bt()._chunk_mi:
+		bt()._chunk_mi[c][0].visible = true
 
 
 func _anzeigen(on: bool) -> void:

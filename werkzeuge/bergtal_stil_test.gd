@@ -130,12 +130,12 @@ func _jahr(j: String) -> void:
 		pruef(m.cams[i].environment != u and (int(m.cams[i].cull_mask) & 128) == 0, "%s: Kamera %d hat nicht das Licht des Fensters und sieht die Ebene 128 nicht" % [j, i])
 	pruef(_nah_stand() == nah0, j + ": Büschel, Blumen und Steine von boden_nah gleich")
 	if j == "winter":
-		pruef(is_equal_approx(u.ambient_light_energy, m.env.ambient_light_energy) and is_equal_approx(u.tonemap_exposure, m.env.tonemap_exposure) and _satt() == 0.0,
+		pruef(is_equal_approx(u.ambient_light_energy, m.env.ambient_light_energy) and u.tonemap_exposure <= m.env.tonemap_exposure and _satt() == 0.0,
 				"winter: nicht heller, kein satteres Grün")
 	else:
 		pruef(_satt() > 0.1, j + ": satteres Grün im Fenster")
-	if j in ["winter", "herbst"]:
-		pruef(st.flora == null, j + ": keine neuen Blumen")
+	if j == "winter":
+		pruef(st.flora == null, j + ": keine neuen Pflanzen")
 	else:
 		st.flora.alles_jetzt()
 		var falsch := 0
@@ -146,12 +146,13 @@ func _jahr(j: String) -> void:
 				for i in range(vi.multimesh.instance_count):
 					var o: Vector3 = vi.multimesh.get_instance_transform(i).origin
 					zu_nah += 1 if Vector2(o.x, o.z).distance_to(bt().spot_xz) < 26.0 else 0
-		pruef(st.flora.n_blumen > 20 and falsch == 0 and zu_nah == 0, "%s: %d Blumen mehr, alle auf Ebene 128, ohne Schatten (%d falsch), keine am Lagerplatz (%d)" % [j, st.flora.n_blumen, falsch, zu_nah])
+		pruef(st.flora.n_blumen == 0 if j == "herbst" else st.flora.n_blumen > 20, "%s: %d Blumen mehr" % [j, st.flora.n_blumen])
+		pruef(st.flora.n_halme > 100 and falsch == 0 and zu_nah == 0, "%s: %d Büschel mehr, alle auf Ebene 128, ohne Schatten (%d falsch), keine am Lagerplatz (%d)" % [j, st.flora.n_halme, falsch, zu_nah])
 	# summing up: many pictures later the same values
 	var vorher := _werte(u)
 	for i in range(20):
 		st._process(0.016)
-	pruef(_werte(m.view_cam.environment) == vorher or m.view_cam.environment.ambient_light_energy < m.env.ambient_light_energy * 1.6, j + ": nichts summiert sich")
+	pruef(_werte(m.view_cam.environment) == vorher or m.view_cam.environment.ambient_light_energy < m.env.ambient_light_energy * 2.1, j + ": nichts summiert sich")
 
 
 func _lauf() -> void:
@@ -219,9 +220,10 @@ func _lauf() -> void:
 	stil().sofort()
 	if stil().flora != null:
 		var mt = stil().flora._mat
+		var mh = stil().flora._mat_h
 		m.set_scene("camping")
 		await _warte(1.0)
-		pruef(m.view_cam.environment == null and not m.ground_mats.has(mt) and not m.wind_fx.blade_mats.has(mt), "andere Szene: nichts zurückgelassen")
+		pruef(m.view_cam.environment == null and not m.ground_mats.has(mt) and not m.ground_mats.has(mh) and not m.wind_fx.blade_mats.has(mt), "andere Szene: nichts zurückgelassen")
 	_ende()
 
 

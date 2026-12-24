@@ -75,5 +75,5 @@ void fragment() {
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.13;
 	ROUGHNESS = mix(0.8, 0.45, wet);
-	SPECULAR = 0.2;
+	SPECULAR = fenster_matt(0.2, CAMERA_VISIBLE_LAYERS);
 }

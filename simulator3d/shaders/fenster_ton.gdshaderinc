@@ -10,3 +10,8 @@ vec3 fenster_gruen(vec3 c, float k, uint ebenen) {
 	}
 	return mix(c, dot(c, vec3(0.3, 0.55, 0.15)) * fenster_ton, clamp(k * fenster_satt, 0.0, 1.0));
 }
+
+float fenster_matt(float glanz, uint ebenen) {
+	// grass does not mirror the bright sky (it made the meadow bluish grey) - as in Kapitel 1 to 5
+	return (fenster_satt <= 0.0 || (int(ebenen) & 128) == 0) ? glanz : glanz * (1.0 - 0.85 * min(fenster_satt * 2.0, 1.0));
+}

@@ -417,5 +417,5 @@ void fragment() {
 	}
 	ALBEDO = mix(clamp(c, 0.0, 1.0) * (1.0 - 0.35 * wet * (1.0 - sk)), vec3(0.05, 0.055, 0.06), pd);
 	ROUGHNESS = mix(mix(0.95, 0.4, wet), 0.04, pd) * (1.0 - 0.15 * sk);
-	SPECULAR = mix(0.5, 0.9, pd);
+	SPECULAR = mix(fenster_matt(0.5, CAMERA_VISIBLE_LAYERS), 0.9, pd);
 }
