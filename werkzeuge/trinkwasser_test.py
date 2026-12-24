@@ -466,7 +466,12 @@ def teil_b(datei, pk_data, web, bilder):
                 pg.screenshot(path=os.path.join(bilder, f"osm_karte_{name}.png"))
                 # clusters at a small zoom
                 pg.evaluate("() => KQMAP.jumpTo({zoom: 10})"); pg.wait_for_timeout(1200)
-                ok(pg.evaluate("() => KQMAP.queryRenderedFeatures({layers: OP.layers()}).some(f => f.properties.cluster)"), f"[{name}] Zoom 10: Cluster")
+                for _i in range(60):                       # langsamer Rechner: warten, bis die Karte die Cluster gemalt hat
+                    da = pg.evaluate("() => KQMAP.queryRenderedFeatures({layers: OP.layers()}).some(f => f.properties.cluster)")
+                    if da:
+                        break
+                    pg.wait_for_timeout(500)
+                ok(da, f"[{name}] Zoom 10: Cluster")
                 pg.screenshot(path=os.path.join(bilder, f"osm_cluster_{name}.png"))
                 pg.evaluate("([la, lo]) => KQMAP.jumpTo({center: [lo, la], zoom: 15})", list(ORT)); pg.wait_for_timeout(1000)
                 # a group switched off
