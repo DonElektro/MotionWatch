@@ -80,6 +80,30 @@ func _sichtbar(par, sch) -> Array:
 	return out
 
 
+func _nah_drin(bt, sch) -> Array:
+	"""[stones, tufts, flowers of boden_nah.gd inside the set, outside]: planted now, the camera in the middle of it"""
+	var nah = bt.tal.get_node_or_null("boden_nah")
+	if nah == null:
+		return [-1, -1]
+	var cam := Camera3D.new()
+	m.add_child(cam)
+	var c: Vector2 = sch.tal((sch.s0 + sch.s1) * 0.5, 0.0)
+	cam.global_position = bt.W(Vector3(c.x, 0.0, c.y)) if bt.has_method("W") else bt.tal.global_transform * Vector3(c.x, 0.0, c.y)
+	nah.focus_cam = cam
+	nah.fill_now()
+	var z := [0, 0]
+	for k in nah.cells:
+		for x in nah.cells[k]:
+			var mm: MultiMesh = x.multimesh
+			for i in range(mm.instance_count):
+				var o := mm.get_instance_transform(i)
+				if o.basis.get_scale().y > 0.01:
+					z[0 if sch.drin(Vector2(o.origin.x, o.origin.z)) else 1] += 1
+	nah.focus_cam = null
+	cam.queue_free()
+	return z
+
+
 func _kapitel(n: int) -> void:
 	if not await _start(n):
 		return
@@ -90,6 +114,11 @@ func _kapitel(n: int) -> void:
 		return
 	await process_frame
 	var par = k.par
+	var bt = k.bt
+	var sch = par.schlucht
+	if n == 4:                                               # 24.12.2026: flat stones of the valley hung in the air over the traverse
+		var z := _nah_drin(bt, sch)
+		pruef(z[0] == 0 and z[1] > 0, "Kapitel 4: in der Schlucht schwebt nichts vom alten Talboden (drin %d, daneben %d)" % z)
 	var neu := _stand()
 	var kanten := 0
 	var stufen := 0
@@ -145,6 +174,9 @@ func _kapitel(n: int) -> void:
 	m.control({"action": "kit", "do": "stop"})
 	await _bis(func(): return not k.running, 20.0)
 	pruef(not k.running and unsere.filter(func(x): return m.ground_mats.has(x)).is_empty(), "Kapitel %d: nach dem Ende nichts liegen geblieben" % n)
+	if n == 4 and is_instance_valid(bt) and is_instance_valid(bt.tal):
+		var z := _nah_drin(bt, sch)
+		pruef(z[0] > 0, "Kapitel 4: danach liegen die Steine und Büschel des Tals wieder da (%d)" % z[0])
 
 
 func _lauf() -> void:

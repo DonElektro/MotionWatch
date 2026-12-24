@@ -155,11 +155,13 @@ func _lauf() -> void:
 
 func _vergleich(kap: int, v: Array, arten: PackedStringArray) -> void:
 	"""Kapitel 1 and 3: the looks one after the other and back again in the same run (between two runs the HP differs by 10 % and more).
-	alt = without tal_optik, same sun; altmain = also the day and hour as before; neu = as it is; neu30 = grass up to 30 m"""
+	alt = without tal_optik, same sun; altmain = also the day and hour as before; neu = as it is; neu30 = grass up to 30 m,
+	neu30d3 = and 3 tufts per m²; neuwiese0 / neulicht0 = without the meadow / the light (what costs how much)"""
 	var L = m.kit.land
 	var h: float = m.hour()
 	var summe := {}
 	var weit0: float = L.wiese.weit
+	var je0: float = L.wiese.je_m2
 	Engine.max_fps = 0
 	await create_timer(float(_arg("--vorlauf", "12"))).timeout
 	var folge := Array(arten)
@@ -174,7 +176,13 @@ func _vergleich(kap: int, v: Array, arten: PackedStringArray) -> void:
 				if not L.an_ist:
 					L.aufbauen()
 					L._licht_k = 1.0
-				var w: float = float(str(art).trim_prefix("neu")) if str(art) != "neu" else weit0
+				var zahl := str(art).trim_prefix("neu").split("d")
+				var w: float = float(zahl[0]) if zahl[0].is_valid_float() else weit0
+				L.wiese.je_m2 = float(zahl[1]) if zahl.size() > 1 else je0
+				L.wiese.visible = str(art) != "neuwiese0"
+				L.set_process(str(art) != "neulicht0")
+				if str(art) == "neulicht0":
+					L._licht_aus()
 				L.wiese.weit = w
 				for mt in [L.wiese._mat, load("res://scripts/boden_streu.gd").flower_mat(m), L.wiese.farn_mat]:
 					mt.set_shader_parameter("fade_far", w)
