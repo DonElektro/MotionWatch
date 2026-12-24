@@ -66,7 +66,8 @@ func _bach_teich(e: Dictionary) -> void:
 	var a := float(d["ls"]) + 0.25
 	var b := float(d["lq"]) + 0.25
 	var y: float = float(e["top"]) + 0.01
-	var ringe := [0.0, 0.35, 0.6, 0.76, 0.87, 0.94, 1.0, 1.08]
+	var ringe := [0.0, 0.35, 0.6, 0.76, 0.87, 0.96, 1.03, 1.1]
+	var ufer := [0.0, 0.1, 0.25, 0.35, 0.45, 0.6, 0.8, 1.0]        # (the shader frays the bank: only outside of the place where one gets wet)
 	var n := 64
 	var P := []
 	for r in ringe:
@@ -86,7 +87,7 @@ func _bach_teich(e: Dictionary) -> void:
 				var t: Vector2 = par.tal(sq.x, sq.y)
 				st.set_normal(Vector3.UP)
 				st.set_uv(Vector2(-sq.y, sq.x))
-				st.set_uv2(Vector2(minf(float(ringe[int(k[0])]) / 1.08, 1.0), 0.05))
+				st.set_uv2(Vector2(float(ufer[int(k[0])]), 0.05))
 				st.add_vertex(Vector3(t.x, y, t.y))
 	var mi := MeshInstance3D.new()
 	mi.name = "bach_teich"
