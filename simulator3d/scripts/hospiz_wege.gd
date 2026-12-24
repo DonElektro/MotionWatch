@@ -32,6 +32,7 @@ const RAD_AB := 0.115                  # m: Abstand der Räder
 const START := Vector3(0.0, 0.0, 3.7)   # in der Halle, gleich hinter der Haustür (die Mauer hat dort keine offene Lücke, s. unten)
 const HAKEN := Vector3(-9.27, 1.75, 2.5)
 const DECKE := 2.86                    # m über dem Boden (Unterkante der Decke im Erdgeschoss)
+const ARM := 2.8                       # m: Abstand der Kamera hinter der Figur im Hospiz
 # Räume für die Kamera: Mitte und halbe Grösse (kit_regie.gd DECKEN: s, q, ls, lq)
 const RAEUME := [{"id": "halle", "s": 0.0, "q": 0.0, "ls": 1.45, "lq": 5.3}, {"id": "gaststube", "s": -5.525, "q": 2.475, "ls": 3.775, "lq": 2.825},
 		{"id": "kueche", "s": -5.525, "q": -2.975, "ls": 3.775, "lq": 2.325}, {"id": "schlafsaal", "s": 5.525, "q": 2.225, "ls": 3.775, "lq": 3.075},
@@ -72,6 +73,7 @@ var _haus := Transform3D()             # Haus -> Welt
 var _licht := {}                       # Raum -> an
 var _person = null                     # wo die Raum-Kamera eingehängt ist
 var _par_vorher = null
+var _arm_vorher := 4.2
 # Bildschirm
 var _leiste: PanelContainer = null
 var _leiste_lbl: Label = null
@@ -161,13 +163,13 @@ func _sicht_zurueck() -> void:
 
 func _los_zu_fuss() -> bool:
 	"""zu Fuss wie mit «Erkunden» (horror_spiel.gd); geht man schon, bleibt man, wo man ist"""
-	h.spiel._fuss_t = h.spiel._now()                          # (Esc im selben Augenblick: zurück, nicht auch noch Pause)
 	if not h.spiel._geht():
 		_sicht_merken()
 		if not h.spiel.zu_fuss(true) or not h.spiel._geht():
 			_sicht = {}
 			return false
 		_gestartet = true
+	h.spiel._fuss_t = h.spiel._now()                          # (Esc im selben Augenblick: zurück, nicht auch noch Pause)
 	var p = _ex().person
 	if not p.halte_haken.has(_steht):
 		p.halte_haken.append(_steht)
@@ -863,12 +865,15 @@ func _raum_kamera(on: bool) -> void:
 		var hs := Haus.new()
 		hs.xf = _haus
 		p.par = hs
+		_arm_vorher = float(p.regie.dist)
+		p.regie.dist = minf(_arm_vorher, ARM)                 # enge Räume: ein kurzer Arm, der kaum je an eine Wand stösst
 		p.regie._decken = RAEUME
 		p.regie._decken_ok = true
 		p.decke_haken.append(_decke)
 	elif _person != null:
 		if is_instance_valid(_person):
 			_person.par = _par_vorher
+			_person.regie.dist = _arm_vorher
 			_person.regie._decken = []
 			_person.regie._raum = {}
 			_person.regie._um_dk = []

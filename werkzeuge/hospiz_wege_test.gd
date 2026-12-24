@@ -1,6 +1,8 @@
 extends SceneTree
 ## Test «Das Hospiz» – selbst gehen und öffnen (hospiz_wege.gd, Besitzer 24.12.2026: H1, H3, H4): echte Welt (Bergtal), ohne Bild.
 ##   cd simulator3d && HOME=/tmp/<test-home> <godot> --headless --path . -s "$PWD/../werkzeuge/hospiz_wege_test.gd" -- --no-update --no-tour
+## CI: --fixed-fps 30
+## (fester Takt: 30 Bilder je Spielsekunde wie auf einem Gerät, sonst rechnet der Test ohne Bild mit grossen Sprüngen)
 ## Nur mit einem Test-HOME unter /tmp (legt dort ein Test-Passwort an, nie im user:// des Besitzers).
 ## Geprüft: 1. Browser-Simulator: der ganze Ablauf (Karten, Knöpfe, Ansicht) ist genau der von vorher
 ##   (werkzeuge/hospiz_browser_stand.json, aufgenommen mit Sim 3.134.0 vor dieser Änderung; neu aufnehmen: -- --stand=DATEI).
@@ -35,11 +37,12 @@ func pruef(ok: bool, was: String) -> void:
 
 
 func _bis(cond: Callable, secs: float) -> bool:
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < int(secs * 1000.0):
+	var t := 0.0
+	while t < secs:
 		if cond.call():
 			return true
 		await process_frame
+		t += root.get_process_delta_time()
 	return cond.call()
 
 
@@ -232,9 +235,10 @@ func _browser_pruefen() -> void:
 func _gehe(ziele: Array, secs: float, fertig: Callable, jedes: Callable = Callable()) -> bool:
 	"""die Figur mit dem Stick (Weltrichtung über explore_person._test) zu Zielen laufen lassen, nie versetzen"""
 	var p = m.explore.person
-	var t0 := Time.get_ticks_msec()
+	var t := 0.0
 	var i := 0
-	while Time.get_ticks_msec() - t0 < int(secs * 1000.0):
+	while t < secs:
+		t += root.get_process_delta_time()
 		if fertig.call():
 			p._test = {}
 			return true
@@ -438,7 +442,9 @@ func _hospiz(lite: bool) -> void:
 	if lite:
 		Engine.set_meta("lite", true)
 		h.command({"do": "start", "chapter": 3, "strength": 0.0})
+		await _warte(0.5)
 		h.raetsel._part("k3")["solved"] = false
+		h.raetsel._save()
 		if str(h.raetsel.active) != "k3":
 			h.raetsel.evening(3, h._intro_card)
 	else:
@@ -460,6 +466,7 @@ func _hospiz(lite: bool) -> void:
 	pruef(w._leiste != null and _knopf(w._leiste, "zu") != null, "Leiste mit sichtbarem ×")
 	pruef("halle" in w.info()["licht"] and not "gaststube" in w.info()["licht"], "zuerst brennt das Licht in der Halle")
 	if not lite:
+		await _warte(0.4)
 		await _taste(KEY_ESCAPE)
 		ok = await _bis(func(): return str(w.modus) == "" and _knopf(h._card, "Hineingehen") != null, 3.0)
 		pruef(ok and m.explore.person.decke_haken.is_empty() and m.view_cam.global_transform.origin.distance_to(vorher.origin) < 0.5,
@@ -482,7 +489,7 @@ func _hospiz(lite: bool) -> void:
 			st["kopf"] += 1
 		var df: float = (m.explore.person.figur.pos() as Vector3).distance_to(alt["f"])
 		var sp: float = m.view_cam.global_position.distance_to(alt["p"]) - df
-		if sp > 0.6:
+		if sp > 0.4:
 			print("   Sprung %.2f m: Figur %s -> %s, Kamera %s -> %s" % [sp, w._haus.affine_inverse() * alt["f"], w._haus.affine_inverse() * m.explore.person.figur.pos(), w._haus.affine_inverse() * alt["p"], c])
 		st["sprung"] = maxf(st["sprung"], sp)
 		alt["p"] = m.view_cam.global_position
@@ -513,7 +520,7 @@ func _hospiz(lite: bool) -> void:
 	pruef(st["wand"] == 0, "Kamera nie in einer Wand (%d Bilder)" % st["n"])
 	pruef(st["decke"] == 0, "Kamera nie über der Decke")
 	pruef(st["kopf"] <= int(st["n"] * 0.02), "Kamera nicht im Kopf (%d, nächste %.2f m)" % [st["kopf"], st["min"]])
-	pruef(st["sprung"] < 1.2, "Kamera springt nicht (%.2f m in einem Bild)" % st["sprung"])
+	pruef(st["sprung"] < 0.6, "Kamera springt nicht (%.2f m in einem Bild)" % st["sprung"])
 	pruef(st["licht"] <= (1 if lite else 3), "Lichter: höchstens %d" % st["licht"])
 	pruef(_knopf(h._card, "Weiter") != null, "Karte «Der leere Haken»")
 	_druck("Weiter")
