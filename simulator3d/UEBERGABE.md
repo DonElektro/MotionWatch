@@ -12,7 +12,16 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 - **Wiegen** (`_wiegen_bei`): der Körper pendelt so, dass die Last samt Schwung über den stehenden Füssen bleibt.
 - **Momente:** Godot meldet die Kontaktkräfte eines ruhig stehenden Fusses als 0 und beim Aufsetzen viel zu gross. `_momente()` rechnet darum mit der Impuls-Änderung aller Teile. Die anderen Laufroboter zeigen weiter die alte Schätzung.
 - **Test:** `werkzeuge/roboter_pro_test.gd` (`-- --nur Gang,Arm`, `--spur` = Verlauf).
-- **Noch nicht gebaut (Schritt 2):** Klettern, Knie automatisch wählen, frei erkunden im Tal; Knöpfe für Arm und Umdrehen in der Höhle.
+
+### Schritt 2 (wip-vierbeiner-pro2, 24.12.2026): Klettern, Knie automatisch, Höhle
+
+- **Klettern** (`roboter_pro_klettern.gd`): kein Takt, Tritt für Tritt. `_tritte()` sucht flache Flächen, `_haltung()` Höhe und Neigung des Körpers aus der Reichweite der Beine, `_beine_frei()` prüft die Kante. Er hebt ein Bein erst, wenn der echte Schwerpunkt im Dreieck der anderen Füsse liegt. Grenze `STUFE_MAX` 28,5 cm, höher gelingt es nur manchmal: nicht einfach erhöhen, zuerst Reihen messen.
+- **Automatisch** klettert ab `KLETTER_AB` (8,5 cm). `_vorschau()` sieht 72 cm voraus; vor einer Mauer (`mauer`) hält er an und nennt den Grund (`hinweis()`).
+- **Knie automatisch** (`knie_auto`, Schalter in «Gangart»): hinauf vom Hindernis weg, hinunter zu ihm hin.
+- **Höhle:** Knöpfe Arm, Licht, Umdrehen (`PRO_TASTEN`, `pro_aktion`). Im Tal schiebt der Regler «Tempo draussen» nicht, solange er klettert, umdreht oder aufsteht (`rechnet_echt()`).
+- **Neu hinstellen:** immer zuerst `bew.aufgestellt()`, sonst glaubt er noch, er liege auf dem Rücken.
+- **Nicht gebaut:** seitlich zwischen Wänden hochstemmen. Gerechnet 6,5 bis 8,4 N·m je Motor ohne Beingewicht (Spitze 9), im Versuch rutschte er ab. Entscheid des Besitzers offen.
+- **Offen:** Lastanzeige der anderen Laufroboter (gleicher Rechenfehler, Freigabe nötig).
 
 ## NEU 3.130.0 (real-sim-3130, 23.12.2026): «Neu in dieser Version» mit Links, ein grosses Fenster, Stick überall gleich
 

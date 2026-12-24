@@ -546,17 +546,22 @@ func _umsehen(dt: float, lvl: Basis, po: Vector3, richt: Vector2) -> void:
 	var w3: World3D = m.get_world_3d()
 	var boden := po.y - _hh
 	var tief := 9.0
-	for k in range(-9, 20):                                # every 4 cm from behind the body to well ahead of it (a beam can be thin)
-		var a := k * 0.04
-		if v == Vector2.ZERO and a > 0.4:
-			break
-		var d: Vector3 = lvl * (Vector3(v.x, 0, v.y) if v != Vector2.ZERO else Vector3.RIGHT) * float(a)
-		for q in ([-0.12, 0.12] if absf(v.x) >= absf(v.y) else [-0.3, 0.3]):
-			var s2: Vector3 = lvl * (Vector3(-v.y, 0, v.x) if v != Vector2.ZERO else Vector3.BACK) * float(q)
-			var u := Vector3(po.x + d.x + s2.x, _ground_at(po + d + s2, boden + 0.12, boden) + 0.10, po.z + d.z + s2.z)
-			var hit := w3.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(u, u + Vector3(0, NIEDRIG - 0.10, 0), m.LAYER_GELAENDE))
-			if not hit.is_empty():
-				tief = minf(tief, float((hit["position"] as Vector3).y) - u.y + 0.10)
+	# every 4 cm from behind the body to well ahead of it (a beam can be thin); the ground is followed from sample to sample, so
+	# that a slope never counts as something above him
+	for q in ([-0.12, 0.12] if absf(v.x) >= absf(v.y) else [-0.3, 0.3]):
+		var s2: Vector3 = lvl * (Vector3(-v.y, 0, v.x) if v != Vector2.ZERO else Vector3.BACK) * float(q)
+		for richtung in [1, -1]:
+			var hb := _ground_at(po + s2, po.y, boden)
+			for n in range(0, 20 if richtung > 0 else 10):
+				var a: float = n * 0.04 * float(richtung)
+				if v == Vector2.ZERO and a > 0.4:
+					break
+				var p2: Vector3 = po + lvl * (Vector3(v.x, 0, v.y) if v != Vector2.ZERO else Vector3.RIGHT) * a + s2
+				hb = _ground_at(p2, hb + 0.13, hb - 0.05)
+				var u := Vector3(p2.x, hb + 0.10, p2.z)
+				var hit := w3.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(u, u + Vector3(0, NIEDRIG - 0.10, 0), m.LAYER_GELAENDE))
+				if not hit.is_empty() and (hit["normal"] as Vector3).y < -0.5:
+					tief = minf(tief, float((hit["position"] as Vector3).y) - hb)
 	if tief < 1.0:
 		decke = tief
 		_decke_t = 0.6
