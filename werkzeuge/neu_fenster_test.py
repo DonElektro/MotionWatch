@@ -200,10 +200,11 @@ def fenster_innen(datei, bilder):
         return 1
     g = ns["news_state"]("tk")["groups"]
     ok(all(mit(r["n"] or r["t"]) and mit(r["l"]) for r in g[0]["rows"]) and (mit("Kleines und Korrekturen") if g[0]["rows"] else mit(g[0]["small"][0])) and mit("OK, alles gesehen") and mit("Später"), "Zeilen, Links, Kleines, Knöpfe")
-    ok(len(g) < 2 or (mit("▸ MoveEye " + g[1]["v"]) and not mit(g[1]["rows"][0]["n"])), "ältere Versionen zugeklappt")
+    erste = lambda x: x["rows"][0]["n"] if x["rows"] else x["small"][0]   # Version «keine» (nur Kleines, z. B. 5.32.0) kann auch an zweiter Stelle stehen
+    ok(len(g) < 2 or (mit("▸ MoveEye " + g[1]["v"]) and not mit(erste(g[1]))), "ältere Versionen zugeklappt")
     foto("pi_fenster")
     mit("▸ MoveEye " + g[1]["v"]).event_generate("<Button-1>"); root.update()
-    ok(mit(g[1]["rows"][0]["n"]) is not None and top().winfo_height() <= 900, "aufgeklappt, Höhe %d" % top().winfo_height())
+    ok(mit(erste(g[1])) is not None and top().winfo_height() <= 900, "aufgeklappt, Höhe %d" % top().winfo_height())
     mit("Später").invoke(); root.update()
     ok(top() is None and not CFG["news_ticks"] and ns["news_state"]("tk")["show"], "«Später»: zu, nichts gesehen")
     a._news(); root.update()
