@@ -57,6 +57,10 @@ func _rechnen(id: String) -> Array:
 		var g: float = main.ground_y(w.x, w.z)
 		if alt < INF and absf(g - alt) > STEIL * 0.4:
 			out.append("steil %.2f bei %s" % [absf(g - alt) / 0.4, q])
+		var gx: float = main.ground_y(w.x + 0.4, w.z) - main.ground_y(w.x - 0.4, w.z)
+		var gz: float = main.ground_y(w.x, w.z + 0.4) - main.ground_y(w.x, w.z - 0.4)
+		if Vector2(gx, gz).length() / 0.8 > STEIL:                 # (beside the way too: one step off it is no wall)
+			out.append("Böschung %.2f bei %s" % [Vector2(gx, gz).length() / 0.8, q])
 		if main.keep_out(Vector2(w.x, w.z), 0.35, true, true).distance_to(Vector2(w.x, w.z)) > 0.01:
 			out.append("Hindernis bei %s" % q)
 		var wa: Dictionary = Welt.wasser(main, w)
@@ -124,6 +128,7 @@ func _laufen(p, id: String) -> void:
 func _menue(p) -> void:
 	var sa = p.sachen
 	var t = p.touren
+	main.ex_rucksack = {"pack": "50", "n": {"stirnlampe": 1, "kompass": 1, "taschenuhr": 1, "essen": 2, "wasser": 1}}
 	sa.menu(true)
 	await wait(0.2)
 	var kn := func(nm: String): return sa._menu_box.find_child(nm, true, false)

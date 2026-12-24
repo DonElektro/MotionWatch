@@ -2,13 +2,14 @@ extends SceneTree
 ## Werkzeug (kein Test): rechnet die Wege der Tagestouren (simulator3d/scripts/erkunden_touren.gd, WEGE) auf der Landschaft des
 ## Bergtals neu - nach jeder Änderung am Gelände, an Bäumen oder Gebäuden, wenn erkunden_touren_test.gd rot ist.
 ##   cd simulator3d && <godot> --headless --path . -s "$PWD/../werkzeuge/erkunden_touren_wege.gd" -- --no-update --no-tour
-## Eine Tour allein (rund 2 bis 3 min je Tour): TOUREN=kapelle davor setzen. Gitter 2 m, A*: Steigung höchstens MAX_STEIL (die Figur schafft 1.25), Abstand zu Hindernissen, kein See, Bäche möglichst
+## Eine Tour allein : TOUREN=kapelle davor setzen. Gitter 2 m, A*: Steigung höchstens MAX_STEIL (die Figur schafft 1.25), Abstand zu Hindernissen, kein See, Bäche möglichst
 ## selten, am liebsten auf den Wanderwegen und der Strasse. Ausgabe: «WEG <id> [Vector2(…), …]» (Tal-Meter) zum Einsetzen.
 
 const Bt = preload("res://scripts/bergtal.gd")
 const Welt = preload("res://scripts/erkunden_welt.gd")
 const G := 2.0
-const RAND := 90.0
+const RAND := 70.0
+const SPERRE := 1.0e6
 const MAX_STEIL := 0.95
 # id -> die Stationen (Tal-Meter): Start, Funde, Ziel
 const STATIONEN := {
@@ -43,18 +44,43 @@ func _wasser(q: Vector2) -> String:
 	return str(Welt.wasser(main, b.WG(q.x, q.y)).get("art", ""))
 
 
+var _zellen := {}                                           # Vector2i (0.5 m) -> bool
+
+
+func _zelle_ok(k: Vector2i) -> bool:
+	"""free, no lake, and not steep in ANY direction (a way slanting over a bank looks gentle, one step beside it is a wall)"""
+	if not _zellen.has(k):
+		var q := Vector2(k) * 0.5
+		var gut := _frei(q, 0.5) and not _wasser(q) in ["see", "flaeche"]
+		if gut:
+			var gx := _h(q + Vector2(0.4, 0)) - _h(q - Vector2(0.4, 0))
+			var gz := _h(q + Vector2(0, 0.4)) - _h(q - Vector2(0, 0.4))
+			gut = Vector2(gx, gz).length() / 0.8 <= MAX_STEIL
+		_zellen[k] = gut
+	return _zellen[k]
+
+
 func kante_ok(a: Vector2, c: Vector2) -> bool:
-	"""a straight piece: every 0.4 m, both ways not too steep, nothing in the way, no lake"""
-	var L := a.distance_to(c)
-	var n := maxi(1, int(ceil(L / 0.4)))
-	var alt := _h(a)
-	for i in range(1, n + 1):
-		var q := a.lerp(c, float(i) / n)
-		var h := _h(q)
-		if absf(h - alt) > MAX_STEIL * L / n or not _frei(q, 0.45) or _wasser(q) in ["see", "flaeche"]:
+	"""a straight piece: every 0.5 m a good cell"""
+	var n := maxi(1, int(ceil(a.distance_to(c) / 0.5)))
+	for i in range(n + 1):
+		if not _zelle_ok(Vector2i((a.lerp(c, float(i) / n) * 2.0).round())):
 			return false
-		alt = h
 	return true
+
+
+func kosten(a: Vector2, c: Vector2) -> float:
+	if not kante_ok(a, c):
+		return SPERRE
+	return a.distance_to(c) * (1.0 if _weg_nah(c) else 2.4) * (3.0 if _wasser(c) == "bach" else 1.0)
+
+
+class Netz extends AStar2D:
+	## the edges are checked only where the search comes by
+	var w
+
+	func _compute_cost(u: int, v: int) -> float:
+		return w.kosten(get_point_position(u), get_point_position(v))
 
 
 func _weg_nah(q: Vector2) -> bool:
@@ -69,31 +95,38 @@ func _bein(a: Vector2, c: Vector2) -> PackedVector2Array:
 	var hi := Vector2(maxf(a.x, c.x), maxf(a.y, c.y)) + Vector2(RAND, RAND)
 	var nx := int((hi.x - lo.x) / G) + 1
 	var nz := int((hi.y - lo.y) / G) + 1
-	var st := AStar2D.new()
+	var st := Netz.new()
+	st.w = self
 	st.reserve_space(nx * nz)
 	for j in range(nz):
 		for i in range(nx):
-			var q := lo + Vector2(i, j) * G
-			if not _frei(q, 0.7):
-				continue
-			var ws := _wasser(q)
-			if ws in ["see", "flaeche"]:
-				continue
-			st.add_point(j * nx + i, q, (1.0 if _weg_nah(q) else 2.4) * (3.0 if ws == "bach" else 1.0))
+			st.add_point(j * nx + i, lo + Vector2(i, j) * G)
 	for j in range(nz):
 		for i in range(nx):
-			var id := j * nx + i
-			if not st.has_point(id):
-				continue
 			for d in [[1, 0], [0, 1], [1, 1], [-1, 1]]:
-				var i2: int = i + int(d[0])
-				var id2: int = (j + int(d[1])) * nx + i2
-				if i2 >= 0 and i2 < nx and st.has_point(id2) and absf(_h(st.get_point_position(id)) - _h(st.get_point_position(id2))) < MAX_STEIL * G * 1.45 \
-						and kante_ok(st.get_point_position(id), st.get_point_position(id2)):
-					st.connect_points(id, id2)
-	var p := st.get_point_path(st.get_closest_point(a), st.get_closest_point(c))
-	print("BEIN ", a, " -> ", c, ": ", p.size(), " Punkte; Start ab ", st.get_point_position(st.get_closest_point(a)), " Ziel ", st.get_point_position(st.get_closest_point(c)))
+				if i + int(d[0]) >= 0 and i + int(d[0]) < nx and j + int(d[1]) < nz:
+					st.connect_points(j * nx + i, (j + int(d[1])) * nx + i + int(d[0]))
+	var ia := _start(st, a)
+	var ic := _start(st, c)
+	var p := st.get_point_path(ia, ic)
+	for i in range(p.size() - 1):
+		if not kante_ok(p[i], p[i + 1]):
+			print("GESPERRT bei ", p[i])
+			return PackedVector2Array()
+	print("BEIN ", a, " -> ", c, ": ", p.size(), " Punkte; Start ab ", st.get_point_position(ia), " Ziel ", st.get_point_position(ic))
 	return p
+
+
+func _start(st: AStar2D, q: Vector2) -> int:
+	"""the nearest good point of the grid"""
+	var best := -1
+	var bd := INF
+	for id in st.get_point_ids():
+		var d := st.get_point_position(id).distance_squared_to(q)
+		if d < bd and d < 144.0 and _zelle_ok(Vector2i((st.get_point_position(id) * 2.0).round())):
+			bd = d
+			best = id
+	return best
 
 
 func _kurz(p: PackedVector2Array) -> Array:
