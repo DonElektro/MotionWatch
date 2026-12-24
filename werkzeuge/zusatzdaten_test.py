@@ -315,7 +315,7 @@ c = ws.app.test_client()
 hx = ns["_zd_hx"]({"Tour of this page": "Rundgang durch diese Seite"})
 fx = c.get("/hilfe/fehler/DATA_MISSING")
 res = {"ok": ns["ZD"]["ok"], "err": ns["ZD"]["err"], "de": ns["DE"].get("Tour of this page"), "ganz": ns["_HX_GUIDE2"],
-       "en_da": ns["DE"].get("Digital backpack"), "en_tab": list(ns["_HX_TAUSCH"].get("Digital backpack") or ()),
+       "en_da": ns["DE"].get("For everyone"), "en_tab": list(ns["_HX_TAUSCH"].get("For everyone") or ()),
        "tr_alle": sorted({ns["tr"]("Tour of this page", x) for x in ("de", "fr", "it", "rm", "en")}),
        "de_alarm": ns["DE"].get("Buttons in the push message: False alarm · Siren · Off (needs the address of this page for links)"),
        "tr_de": ns["tr"]("Tour of this page", "de"),
@@ -340,7 +340,7 @@ print("KERN " + json.dumps(res, ensure_ascii=False))
         # Vierte Runde (24.12.2026, ZD_HX_GANZ): was das Programm nur mit hx_register einträgt, steht samt Schlüsseln in der ZIP. Dort
         # ist der Schlüssel nicht mehr in DE; dass trotzdem nichts abstürzt, sichert de_zugriffe() (kein ungeschütztes DE[k])
         ok(str(r.get("de_alarm", "")).startswith("Knöpfe in der Push-Nachricht"), "Deutsch der Alarm-Texte (_HX_ALARM) bleibt in der Hauptdatei")
-        ok(r.get("en_da") == "Digital backpack" and r.get("en_tab") == ["Digital backpack"] * 4,
+        ok(r.get("en_da") == "For everyone" and r.get("en_tab") == ["For everyone"] * 4,
            "andere Tabellen _HX… (hier _HX_TAUSCH): ohne ZIP der Schlüssel da, Text englisch, kein Absturz (%s)" % r.get("en_da"))
         ok(r.get("ganz") == {} and r.get("de") is None and r.get("tr_de") == "Tour of this page" and r.get("tr_alle") == ["Tour of this page"],
            "nur eingetragene Tabellen (hier _HX_GUIDE2): ganz in der ZIP, ohne ZIP der Text englisch, kein Absturz (%s)" % r.get("tr_de"))
