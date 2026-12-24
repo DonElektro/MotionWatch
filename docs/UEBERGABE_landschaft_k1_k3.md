@@ -41,3 +41,6 @@ Zuerst lesen: `CLAUDE.md`, `docs/regeln/Testen_CI.md` (HP-Testweg), Bauplan `doc
 - `KLAR_TROCKEN`: bei klarem Wetter ist der Boden trocken; ein Sprung in eine Szene holt Wetter und Stunde der Filme davor nach.
 - MultiMesh der Stil-Bausteine immer mit eigener Farbe (`use_colors`): ohne sie wurden Farne in einem zweiten Viewport flach dunkelblau.
 - `stil_schlucht.gdshader`: helle Farben werden bei Nacht weich begrenzt statt abgeschnitten (Kapitel 5: Fels ohne Struktur).
+- Kapitel 4: Die schwebenden Brocken waren flache Steine von `boden_nah.gd` auf der alten Talhöhe. `"nah_frei": true` in `SCHLUCHT` hält sie aus der Schlucht.
+- Kapitel 5, Bild ohne Figur: Eine Böe hatte sie über die Kante geweht, danach stand sie am Checkpoint. `schlucht_bilder.gd` hält die Böen jetzt an.
+- Tempo nur im gleichen Lauf vergleichen (`land_bilder_hp.py --vergleich altmain,neu`, eine Stelle je Kapitel). Kapitel 1: Gras bei «mittel» bis 30 m.
