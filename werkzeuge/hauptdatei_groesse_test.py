@@ -224,7 +224,7 @@ def main():
     print("8. Vierte Runde: Tabellen, die nur eingetragen werden")
     paar = "{'%s with a long English key': ('Deutsch %s " + "x" * 300 + "', 'Français', 'Italiano', 'Rumantsch')}"
     namen = ("_HX_NUR", "_HX_LOOP", "_HX_TEXT", "_HX_PRUEF", "_HX_ZWEI", "_HX_ALARM")
-    kunst4 = {"100_a.py": "".join("%s = %s\nhx_register(%s)\n" % (n, paar % (n, n), n) for n in namen)
+    kunst4 = {"100_a.py": "".join("%s = %s\nhx_register(%s)\n" % (n, paar % (n[4:], n[4:]), n) for n in namen)   # (the name itself in a text would count as used)
               + "for _k in _HX_LOOP.items():\n    pass\nWO = globals()['_HX_TEXT']\n_HX_ZWEI = {}\n"
                 "def a_selftest():\n    assert _HX_PRUEF\nSELFTEST_EXTRA.append(('a', a_selftest))\n"}
     zurueck = kunst_quelle(kunst4)
@@ -234,8 +234,8 @@ def main():
         ok(nur == {"_HX_NUR", "_HX_PRUEF", "_HX_ALARM"}, "nur eingetragen (Prüf-Code zählt nicht); benutzt, in einem Text genannt, zweimal gesetzt: nicht dabei – %s" % sorted(nur))
         neu, ents = bauen.auslagern("100_a.py", kunst4["100_a.py"])
         ok("_HX_NUR = _zd('100_a/HX_NUR', {})" in neu and "_HX_PRUEF = _zd('100_a/HX_PRUEF', {})" in neu, "ganz in der ZIP, Ersatz {}")
-        ok(all("'%s with a long English key'" % n in neu for n in ("_HX_LOOP", "_HX_TEXT", "_HX_ZWEI")), "die anderen behalten ihre englischen Schlüssel")
-        ok("'Deutsch _HX_ALARM " in neu, "ZD_HX_DE_BLEIBT gilt weiter: das Deutsch von Alarm / Push / Schutz bleibt in der Hauptdatei")
+        ok(all("'%s with a long English key'" % n[4:] in neu for n in ("_HX_LOOP", "_HX_TEXT", "_HX_ZWEI")), "die anderen behalten ihre englischen Schlüssel")
+        ok("'Deutsch ALARM " in neu, "ZD_HX_DE_BLEIBT gilt weiter: das Deutsch von Alarm / Push / Schutz bleibt in der Hauptdatei")
         pos, back = 0, []
         for _k, ph, seg in ents:
             i = neu.find(ph, pos)
