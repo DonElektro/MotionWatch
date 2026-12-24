@@ -15,51 +15,51 @@
  },
  "pi": {
   "file": "simulator3d/MoveEyeSim3D_Pi.zip",
-  "ver": "3.132.0",
-  "size": 66328466,
-  "sha256": "a2fedd0b564b867066973ad2fba31ca0a2549d47080b7a400799ae4dde3fecdd",
-  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.132.0/MoveEyeSim3D_Pi.zip"
+  "ver": "3.133.0",
+  "size": 66357825,
+  "sha256": "d62af7f901f197915d9348195687f667674aa0c3faf1a561703e2ebbc98c10da",
+  "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.133.0/MoveEyeSim3D_Pi.zip"
  },
  "anhang": {
-  "ver": "3.132.0",
-  "version": "3D-5.132.0",
-  "name": "MoveEye Sim 3.132.0",
-  "notes": "Sim 3.132.0: In der Karte des Grossvaters sprechen jetzt alle, neuer Roboter «Vierbeiner Pro», Aufstell-Planer und Dämmerung im Prüfstand rechnen richtig.",
+  "ver": "3.133.0",
+  "version": "3D-5.133.0",
+  "name": "MoveEye Sim 3.133.0",
+  "notes": "Vierbeiner Pro klettert über Blöcke und Treppen, frei im Tal unterwegs; kleine Fehler behoben",
   "mw_min": "3.55.0",
   "win": {
    "file": "simulator3d/anhang/MotionWatch3D_Simulator.zip",
-   "ver": "3.132.0",
-   "size": 177413076,
-   "sha256": "44e658084f70a34069dd70dff5bc7a8b7cacdeae731632a25f100702610fef48",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.132.0/MotionWatch3D_Simulator.zip"
+   "ver": "3.133.0",
+   "size": 177441940,
+   "sha256": "73d8ec98d7fee38d46392b39a1ab8e7a96957c8d19370df2fff7a0ce63d9f558",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.133.0/MotionWatch3D_Simulator.zip"
   },
   "linux": {
    "file": "simulator3d/anhang/MoveEyeSim3D_Linux.zip",
-   "ver": "3.132.0",
-   "size": 185017195,
-   "sha256": "eaa6afb614d34fabbe181a5b693f308a5576d460df32c9fec736ba42f2315343",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.132.0/MoveEyeSim3D_Linux.zip"
+   "ver": "3.133.0",
+   "size": 185051431,
+   "sha256": "d7b67221c56729d0821ee8c9b0424ba6b617d6b46f41dbd88afc6f1d6fefae21",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.133.0/MoveEyeSim3D_Linux.zip"
   },
   "web": {
    "file": "simulator3d/anhang/sim-web.zip",
-   "ver": "3.132.0",
-   "size": 135095643,
-   "sha256": "a5bce7ea1f44897eb229d9aec79a2d170692295d47eeab3715d7794655938829",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.132.0/sim-web.zip"
+   "ver": "3.133.0",
+   "size": 135162588,
+   "sha256": "1a345a2cf39277d3168d9317cd3362a1308f9a6301bf4f7bdececb36b79133da",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.133.0/sim-web.zip"
   },
   "roboter": {
    "file": "simulator3d/anhang/roboter-web.zip",
-   "ver": "3.132.0",
-   "size": 13020253,
-   "sha256": "bfb487d420e6bf3648b8c4ce109974cd6ba4623c2805d4b550b135798e869696",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.132.0/roboter-web.zip"
+   "ver": "3.133.0",
+   "size": 13080066,
+   "sha256": "6e05531f2b459dd4890208c57c4ba709eacbc0e2b226f498863b6f65e6f154cc",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.133.0/roboter-web.zip"
   },
   "grossvater": {
    "file": "simulator3d/anhang/grossvater-web.zip",
-   "ver": "3.132.0",
-   "size": 126024647,
-   "sha256": "770ecd00e5839e0d3e5d213e862e394963b1ef53730468f44d637505a1f18d4b",
-   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.132.0/grossvater-web.zip"
+   "ver": "3.133.0",
+   "size": 126083698,
+   "sha256": "910b96a40d8b9907e1f1be805daa663f3049a2778ce7ee727559aa515064bc75",
+   "url": "https://github.com/DonElektro/MotionWatch/releases/download/sim-3.133.0/grossvater-web.zip"
   }
  }
 }
