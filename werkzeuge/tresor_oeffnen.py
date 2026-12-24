@@ -76,6 +76,8 @@ class Quelle:
 
 def schluessel(kopf, art, geheim):
     w = kopf[art]
+    if not all(isinstance(w[x], int) for x in "nrp") or not 1 << 14 <= w["n"] or not 1 <= w["r"] <= 8 or w["p"] != 1 or 128 * w["n"] * w["r"] > 128 << 20:
+        raise Fehler("Die Sicherung ist beschädigt (Schlüssel-Werte).")      # (mehr verlangt MoveEye nie: sonst könnte eine präparierte Datei den Speicher füllen)
     kek = hashlib.scrypt(geheim, salt=bytes.fromhex(w["salt"]), n=w["n"], r=w["r"], p=w["p"], maxmem=128 * w["n"] * w["r"] + (64 << 20), dklen=32)
     aad = "MoveEye-Tresor/1|%s|%s|%d|%d|%d|%s" % (kopf["id"], art, w["n"], w["r"], w["p"], w["salt"])
     try:
@@ -121,10 +123,17 @@ def oeffnen(pfad, geheim, art):
     return q, kopf["id"], mk, liste
 
 
+def kurz(s, n):
+    """höchstens n Bytes in UTF-8, nie mitten in einem Zeichen (Dateisysteme erlauben 255 Bytes, nicht Zeichen)"""
+    return s.encode("utf-8", "ignore")[:n].decode("utf-8", "ignore")
+
+
 def name_frei(ordner, name):
     """ein Name, der nie aus dem Ordner führt und nichts überschreibt"""
     name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(". ") or "ohne_Namen"
-    st, end = os.path.splitext(name[:180])
+    st, end = os.path.splitext(name)
+    end = kurz(end, 40)
+    st = kurz(st, 180 - len(end.encode("utf-8")))
     p, i = os.path.join(ordner, st + end), 2
     while os.path.exists(p):
         p, i = os.path.join(ordner, "%s_%d%s" % (st, i, end)), i + 1
@@ -139,37 +148,55 @@ def auspacken(q, vid, mk, liste, ziel):
 
     def neu(p):
         return os.fdopen(os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb")
+
+    def weg(p):                                              # keine halbe Datei
+        try:
+            os.remove(p)
+        except OSError:
+            pass
+
+    def grund(x):
+        return (x.strerror or type(x).__name__) if isinstance(x, OSError) else str(x)
     alle = [(e, "Papierkorb" if e.get("del") else "Dateien") for e in liste["items"] if e["k"] == "file"]
     alle += [(dict(s, n="moveeye_einstellungen_%s.json" % time.strftime("%Y%m%d_%H%M%S", time.localtime(s["t"]))), "MoveEye gesichert") for s in liste["snaps"]]
     for e, unter in alle:
-        d = os.path.join(ziel, unter)
-        os.makedirs(d, mode=0o700, exist_ok=True)
-        p = name_frei(d, e["n"])
+        p = ""
         try:
+            d = os.path.join(ziel, unter)
+            os.makedirs(d, mode=0o700, exist_ok=True)
+            p = name_frei(d, e["n"])
             f, z = q.auf("f/%s.mwt" % e["id"])
             with neu(p) as o:
                 for c in stuecke(f, z, mk, vid, b"F", e["id"]):
                     o.write(c)
             n += 1
-        except Fehler as x:
-            if os.path.exists(p):
-                os.remove(p)
-            schlecht.append("%s: %s" % (e["n"], x))
+        except (Fehler, OSError) as x:                       # (ein Eintrag geht nicht: die anderen trotzdem, am Schluss steht, welcher fehlt)
+            weg(p)
+            schlecht.append("%s: %s" % (e["n"], grund(x)))
     zugang = []
     for e in liste["items"]:
         wo = " (Papierkorb)" if e.get("del") else ""
         if e["k"] == "note":
-            d = os.path.join(ziel, "Notizen")
-            os.makedirs(d, mode=0o700, exist_ok=True)
-            with neu(name_frei(d, e["n"] + ".txt")) as o:
-                o.write(e.get("x", "").encode("utf-8"))
-            n += 1
+            p = ""
+            try:
+                d = os.path.join(ziel, "Notizen")
+                os.makedirs(d, mode=0o700, exist_ok=True)
+                p = name_frei(d, e["n"] + ".txt")
+                with neu(p) as o:
+                    o.write(e.get("x", "").encode("utf-8"))
+                n += 1
+            except OSError as x:
+                weg(p)
+                schlecht.append("%s: %s" % (e["n"], grund(x)))
         elif e["k"] == "login":
             zugang.append("%s%s\n  Benutzer: %s\n  Passwort: %s\n  Adresse:  %s\n  Notiz:    %s\n" % (e["n"], wo, e.get("u", ""), e.get("p", ""), e.get("url", ""), e.get("x", "")))
-            n += 1
     if zugang:
-        with neu(os.path.join(ziel, "Zugaenge.txt")) as o:
-            o.write("\n".join(zugang).encode("utf-8"))
+        try:
+            with neu(os.path.join(ziel, "Zugaenge.txt")) as o:
+                o.write("\n".join(zugang).encode("utf-8"))
+            n += len(zugang)
+        except OSError as x:
+            schlecht.append("Zugaenge.txt (%d Zugänge): %s" % (len(zugang), grund(x)))
     return n, schlecht
 
 

@@ -10,6 +10,7 @@
   6) «MoveEye sichern»: Inhalt, nur bei Änderung, letzte 5, zurückspielen.
   7) Stromausfall an jeder Stelle des Schreibens: danach geht der Tresor auf, alt oder neu, nie halb.
   8) Nichts im Klartext: weder auf dem Laufwerk (auch während des Hochladens) noch in Protokoll, Einstellungen, Push oder Diagnose.
+  10) Funde der Sicherheitsprüfung: beschädigte Liste löscht nie, getrennte Wartezeit für den Notfall-Code, Push, Namensvetter, Speicher, lange Namen.
   9) Browser (390 px, iPad; nicht mit --ohne-browser): einrichten, Papier, hochladen, ansehen, schliessen, Notfall, 5 Sprachen.
 Alle Namen, Passwörter und Inhalte hier sind erfunden.
 
@@ -259,7 +260,7 @@ def teil_2_4(m, datei):
         F["t"] -= 1000
         warten.append(falsch("Anna")["wait"])
     ok(warten == [10, 20, 40, 80, 160, 320], "Wartezeit steigt: %s" % warten)
-    ok(sum("falsche Versuche" in p and "Anna" in p for p in m.push) == 1 and ns["trs_wait"]("admin") == 0 and m.post("admin", {"action": "open", "password": PW})["ok"], "Push nach 5; die anderen sind nicht gesperrt")
+    ok(sum("falsche Versuche" in p and "Anna" in p for p in m.push) == 1 and ns["trs_wait"]("@admin") == 0 and m.post("admin", {"action": "open", "password": PW})["ok"], "Push nach 5; die anderen sind nicht gesperrt")
     F["n"] = 90; F["t"] = time.time()
     ns["_trs_fails_save"](); ns["TRS"]["fails"] = None
     ok(890 <= ns["trs_wait"]("anna") <= 900, "übersteht einen Neustart, höchstens 15 Min.")
@@ -540,7 +541,7 @@ def teil_8(m, m2):
     ok(not [x for x in m.logs + m2.logs if x.startswith("quiet tresor") or "Vault: error" in x], "keine stillen Fehler im Protokoll")
     m.c.get("/api/tresor/file/" + "a" * 32, headers=dict(m.H["admin"], **{"X-Tresor": A}))
     r = m.c.get("/api/tresor", headers=m.H["Anna"]).get_json()
-    ok(set(r) == {"ok", "have", "admin", "wait", "min", "idle", "ro", "pdf"}, "von aussen sichtbar: keine Namen, Anzahl oder Grösse")
+    ok(set(r) == {"ok", "have", "admin", "wait", "wait_nf", "push", "min", "idle", "ro", "pdf"}, "von aussen sichtbar: keine Namen, Anzahl oder Grösse")
     pdf = ns["trs_pdf"](b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>", 1) if shutil.which("pdftoppm") else (b"\xff\xd8", 1)
     ok(pdf[0][:2] == b"\xff\xd8" and pdf[1] == 1 and wirft(ns["trs_pdf"], b"kein pdf", 1), "PDF-Seite über Röhren, ohne Datei")
     ok("tresor" in ns["TESTV_SKIP"] and "tresor" not in ns["FACTORY_DATA"], "nicht in der Kopie der Testversion; Werkseinstellungen lassen ihn stehen")
@@ -555,6 +556,171 @@ def ohne_zip(datei):
     r = subprocess.run([sys.executable, "-W", "ignore", "-c", prog, z], capture_output=True, text=True, timeout=300, cwd=d, env=dict(os.environ, MOTIONWATCH_HOME=d, HOME=d))
     ok("ANTWORT 404 404" in r.stdout, "ohne Zusatz-ZIP startet MoveEye, der Tresor fehlt einfach (%s)" % (r.stdout.strip()[-40:] or r.stderr[-200:]))
     shutil.rmtree(d, ignore_errors=True)
+
+
+def teil_pruefung(datei):
+    print("10) Funde der Sicherheitsprüfung (24.12.2026)", flush=True)
+    m = Mw(datei, tempfile.mkdtemp(prefix="mw_tresor_p_")).web([("admin", "friend"), ("Anna", "family")])
+    ns, TRS, td = m.ns, m.ns["TRS"], os.path.join(m.home, "tresor")
+    m.H["Namensvetter"] = {"Authorization": "Basic " + base64.b64encode(b"admin:admin-pass-12").decode()}
+    m.H["admin"] = {"Authorization": "Basic " + base64.b64encode(f"admin:{ADMIN}".encode()).decode()}
+    r = m.post("admin", {"action": "setup", "password": PW, "sure": True}); warte(m)
+    A, CODE = r["token"], r["code"]
+    auf = lambda wer="admin", **k: m.post(wer, dict({"action": "open"}, **(k or {"password": PW})))
+    zu = lambda tok: m.post("admin", {"action": "close"}, tok)
+
+    def leer():
+        TRS["fails"] = {}; ns["_trs_fails_save"]()
+
+    # eine beschädigte Liste führt nie zum Löschen
+    m.post("admin", {"action": "save", "k": "note", "n": "eins", "x": "y"}, A)
+    fid = m.hoch("admin", A, "neu.txt", b"abc" * 100)["id"]; zu(A)
+    fp, alt = os.path.join(td, "f", fid + ".mwt"), time.time() - 2 * 86400
+    os.utime(fp, (alt, alt))
+    basis = td + "_basis"; shutil.copytree(td, basis)
+
+    def kippen():
+        b = bytearray(open(td + "/liste.mwt", "rb").read()); b[100] ^= 1; open(td + "/liste.mwt", "wb").write(b)
+    for was, fn in (("ein Bit gekippt", kippen), ("Liste leer", lambda: open(td + "/liste.mwt", "wb").close()), ("nur .alt da", lambda: os.remove(td + "/liste.mwt"))):
+        shutil.rmtree(td); shutil.copytree(basis, td); fn()
+        gut = []
+        for i in range(3):                                   # (auch beim dritten Öffnen und nach Änderungen noch vermerkt)
+            ns["CFG"]["hotspot_ssid"] = "Erfunden-%s-%d" % (was[:3], i)
+            o = auf(); warte(m)
+            m.post("admin", {"action": "save", "k": "note", "n": "n%d" % i, "x": ""}, o.get("token", ""))
+            gut.append(bool(m.post("admin", {"action": "list"}, o.get("token", "")).get("old")) and os.path.exists(fp)); zu(o.get("token", ""))
+        ok(gut == [True] * 3, "%s: Warnung bleibt, keine Datei gelöscht %s" % (was, gut))
+    shutil.rmtree(td); shutil.copytree(basis, td)
+    os.rename(td + "/liste.mwt", td + "/liste.mwt.neu")
+    o = auf(); warte(m); L = m.post("admin", {"action": "list"}, o["token"])
+    ok(not L["old"] and any(i["id"] == fid for i in L["items"]), "nur «.neu» da (Stromausfall beim Umbenennen): die neuste Liste, keine Warnung"); zu(o["token"])
+    waise = os.path.join(td, "f", "ab" * 16 + ".mwt"); open(waise, "wb").write(b"x"); os.utime(waise, (alt, alt))
+    zu(auf()["token"]); warte(m)
+    ok(not os.path.exists(waise) and os.path.exists(fp), "bei heiler Liste wird weiter aufgeräumt")
+
+    # Passwort und Notfall-Code warten getrennt
+    leer()
+    for _i in range(12):
+        for e in TRS["fails"].values():
+            e["t"] -= 1000
+        r = auf(password="falsch-falsch-1")
+    ok(r["wait"] == 900 and auf()["_c"] == 429, "laufende falsche Passwörter: Passwort gesperrt")
+    r = auf(code=CODE)
+    ok(r.get("ok"), "… der richtige Notfall-Code geht trotzdem"); zu(r.get("token", ""))
+    ok(auf()["_c"] == 429, "… und setzt die Wartezeit des Passworts nicht zurück")
+    leer(); FC = ns["trs_code_new"]()
+    r = [auf(code=FC)["_c"] for _ in range(4)]
+    TRS["fails"] = None
+    ok(r == [403, 403, 403, 429] and auf(code=CODE)["_c"] == 429 and auf()["_c"] == 200, "falsche Notfall-Codes warten auch, nach einem Neustart weiter, und sperren das Passwort nicht %s" % r)
+    leer(); erg = []
+    th = [threading.Thread(target=lambda: erg.append(auf(code=FC)["_c"])) for _ in range(12)]
+    [t.start() for t in th]; [t.join() for t in th]
+    ok(sorted(erg) == [403] * 3 + [429] * 9, "zwölf gleichzeitige Notfall-Codes: nur drei zählen")
+    leer(); pw_da = {k: ns["CFG"][k] for k in ("web_password", "web_pw_hash")}
+    ns["CFG"].update(web_password="", web_pw_hash=""); S = {"base_url": "https://moveeye.example"}
+    von = lambda ip, code, **h: m.post("ohne", {"action": "open", "code": code}, headers=h, environ_base={"REMOTE_ADDR": ip}, **S)["_c"]
+    r = [von("192.0.2.66", FC, **{"X-Forwarded-For": "198.51.100.%d" % i}) for i in range(4)]
+    ok(r == [403, 403, 403, 429] and von("192.0.2.7", CODE) == 200, "ohne Web-Passwort: ein anderes Gerät sperrt den Code nicht, eine Kopfzeile ändert die Adresse nicht %s" % r)
+    r = [von("2001:db8:1:2::%d" % i, FC) for i in range(4)]
+    ok(r == [403, 403, 403, 429], "IPv6: das ganze Netz zählt als eine Adresse")
+    ns["CFG"].update(pw_da)
+    for i in range(300):
+        wirft(ns["trs_try"], "nf|x|10.0.%d.%d" % (i // 250, i % 250), lambda: None)
+    wirft(ns["trs_try"], "anna", lambda: None); wirft(ns["trs_try"], "nf|x|10.9.9.9", lambda: None)
+    ok(len(TRS["fails"]) < 80 and "anna" in TRS["fails"], "der Zähler bleibt klein (%d Einträge), Passwort-Zähler bleiben" % len(TRS["fails"])); leer()
+
+    # Push und Protokoll
+    A = auf()["token"]; warte(m); m.push.clear(); m.logs.clear()
+    for _i in range(5):
+        for e in TRS["fails"].values():
+            e["t"] -= 1000
+        m.post("admin", {"action": "password", "old": "falsch-falsch-2", "password": PW2}, A)
+    ok(sum("falsche Versuche" in p for p in m.push) == 1 and any("5 wrong tries" in x for x in m.logs), "fünf falsche beim Passwortwechsel: Push und Protokoll")
+    leer(); shutil.rmtree(basis); shutil.copytree(td, basis)
+    with TRS["lock"]:
+        for x in list(TRS["ses"]):
+            ns["_trs_end"](x)
+    for n in os.listdir(td):
+        if n.startswith("liste"):
+            open(os.path.join(td, n), "wb").write(b"x")
+    m.push.clear(); m.logs.clear(); r = auf(code=CODE)
+    ok(r["_c"] == 500 and len(m.push) == 1 and "Notfall-Code" in m.push[0] and any("EMERGENCY CODE" in x for x in m.logs), "richtiger Notfall-Code bei defekter Liste: Push und Protokoll")
+    shutil.rmtree(td); shutil.copytree(basis, td)
+    m.push.clear(); r = auf(code=CODE); zu(r["token"])
+    ok(r["ok"] and len(m.push) == 1, "sonst genau eine Nachricht")
+    z = lambda: m.c.get("/api/tresor", headers=m.H["admin"]).get_json().get("push")
+    class N:
+        configured = staticmethod(lambda: True)
+    w0 = ns["WATCH_REF"]["w"]; ns["WATCH_REF"]["w"] = type("W", (), {"notifier": N})()
+    an = ns["CFG"].get("notify_on"); ns["CFG"]["notify_on"] = True; r = [z()]; ns["CFG"]["notify_on"] = False; r.append(z())
+    ns["CFG"]["notify_on"] = an; ns["WATCH_REF"]["w"] = w0
+    ok(r == [True, False], "die Seite weiss, ob Push-Nachrichten ausgeschaltet sind %s" % r)
+
+    # ein Benutzer, der «admin» heisst
+    leer()
+    for _i in range(4):
+        auf("Namensvetter", password="falsch-falsch-3")
+    r = auf(); ok(r["_c"] == 200 and auf("Namensvetter")["_c"] == 429, "Benutzer «admin» und Administrator warten getrennt")
+    ok(m.post("Namensvetter", {"action": "list"}, r.get("token", ""))["_c"] == 401, "… und teilen keine Sitzung"); zu(r.get("token", "")); leer()
+
+    # übrig gebliebenes tresor.bereit
+    bereit = os.path.join(m.home, "tresor.bereit"); shutil.copytree(basis, bereit)
+    r = m.post("admin", {"action": "aside", "sure": True})
+    ok(r["ok"] and not ns["trs_exists"]() and not os.path.exists(bereit) and len(glob.glob(td + ".alt-*")) == 1, "nach dem Beiseitelegen taucht keine halb eingespielte Sicherung auf")
+
+    for x in glob.glob(bereit) + glob.glob(td):
+        shutil.rmtree(x)
+
+    # präparierte Sicherung: kein riesiger Speicherbedarf
+    h = json.load(open(basis + "/tresor.json"))
+    echt, verlangt = ns["_trs_hash"].scrypt, []
+
+    class Horch:                                             # (rechnet nicht, merkt sich nur, was verlangt wird)
+        sha256 = staticmethod(ns["_trs_hash"].sha256)
+
+        @staticmethod
+        def scrypt(_g, salt, n, r, p, maxmem, dklen):
+            verlangt.append(128 * n * r * p); return bytes(32)
+    ns["_trs_hash"] = Horch
+    import tresor_oeffnen as TO
+    for n, r_, p_ in ((1 << 20, 8, 1), (1 << 17, 16, 1), (1 << 18, 8, 1), (1 << 17, 8, 4)):
+        k = {"pw": dict(h["pw"], n=n, r=r_, p=p_)}
+        wirft(ns["trs_unwrap"], dict(h, **k), "pw", b"pw|x")
+        s0 = TO.hashlib.scrypt; TO.hashlib.scrypt = lambda _g, salt, n, r, p, maxmem, dklen: Horch.scrypt(_g, salt, n, r, p, maxmem, dklen)
+        try:
+            wirft(TO.schluessel, dict(h, **k), "pw", b"pw|x")
+        finally:
+            TO.hashlib.scrypt = s0
+    boese = len(verlangt)
+    ns["trs_unwrap"](dict(h, pw=dict(h["pw"], n=1 << 17, r=8, p=1)), "pw", b"pw|x")
+    ok(boese == 0 and verlangt == [128 << 20], "zu grosse scrypt-Werte abgelehnt (auch im Hilfsprogramm), die eigenen gehen %s" % verlangt[:4])
+    ns["_trs_hash"] = __import__("hashlib")
+    kdf = dict(ns["TRS_KDF"]); ns["TRS_KDF"].update(n=1 << 17)
+    k = {"id": "ab" * 16}; k["pw"] = ns["trs_wrap"](bytes(32), k["id"], "pw", ns["trs_pw"](PW))
+    ok(ns["trs_unwrap"](k, "pw", ns["trs_pw"](PW)) == bytes(32) and TO.schluessel(k, "pw", b"pw|" + PW.encode()) == bytes(32), "mit den echten Werten gerechnet: MoveEye und Hilfsprogramm öffnen"); ns["TRS_KDF"].update(kdf)
+
+    # Hilfsprogramm: sehr lange Namen, ein Eintrag geht nicht
+    A = m.post("admin", {"action": "setup", "password": PW, "sure": True})["token"]; warte(m)
+    for d in ({"k": "note", "n": "ж" * 150, "x": "lang eins"}, {"k": "note", "n": "ж" * 150, "x": "lang zwei"}, {"k": "note", "n": "a." + "😀" * 70, "x": "Endung"}, {"k": "login", "n": "Konto", "p": "erfunden-9"}):
+        m.post("admin", dict(d, action="save"), A)
+    m.hoch("admin", A, "ü" * 100 + ".txt", b"Datei"); ziel = os.path.join(m.home, "aus")
+    k, o = werkzeug(td, PW, "--ziel", ziel)
+    fs = {f: open(os.path.join(d, f), "rb").read() for d, _x, f_ in os.walk(ziel) for f in f_}
+    ok(k == 0 and {b"lang eins", b"lang zwei", b"Endung", b"Datei"} <= set(fs.values()) and b"erfunden-9" in fs.get("Zugaenge.txt", b"") and all(f.endswith((".txt", ".json")) for f in fs),
+       "Hilfsprogramm: sehr lange Namen gekürzt, alles da" + ("" if k == 0 else " " + o[-200:]))
+    q, vid, mk, liste = TO.oeffnen(td, b"pw|" + PW.encode(), "pw"); z2, auf0 = os.path.join(m.home, "aus2"), os.open
+
+    def sperr(p, *a, **kw):
+        if "Notizen" in str(p):
+            raise OSError(36, "erfundener Fehler")
+        return auf0(p, *a, **kw)
+    TO.os.open = sperr
+    try:
+        r = wirft(lambda: erg.append(TO.auspacken(q, vid, mk, liste, z2)))
+    finally:
+        TO.os.open = auf0
+    ok(not r and len(erg[-1][1]) == 3 and os.path.exists(os.path.join(z2, "Zugaenge.txt")), "ein Eintrag geht nicht: die anderen trotzdem, am Schluss gemeldet %s" % r)
+    zu(A); shutil.rmtree(m.home, ignore_errors=True)
 
 
 def teil_9(datei, bilder):
@@ -637,6 +803,21 @@ def teil_9(datei, bilder):
             pg.screenshot(path=os.path.join(bilder, "4_zugang.png")); b = kn("In den Papierkorb"); b.click(); kn("Wirklich").click()
             pg.wait_for_function("() => !/Testbank/.test(document.querySelector('#tr-open').innerText)")
             pg.locator("#tr-open .u-row", has_text="Papierkorb").click(); pg.wait_for_function("() => /Testbank/.test(document.querySelector('#tr-lvl').innerText)"); ok(True, "Papierkorb zeigt den Zugang"); zu()
+            pg.locator("#tr-open .u-row", has_text="zettel").count() or kn("Dateien").click()
+            pg.wait_for_function("() => window.mwRucksack", timeout=20000); pg.wait_for_timeout(500)
+            ok(pg.evaluate("async () => (await (await fetch('/api/tausch/io?lang=de')).json()).up"), "(dieser Benutzer dürfte in den Rucksack speichern)")
+            pg.locator("#tr-open .u-row", has_text="zettel").click(); pg.wait_for_selector("#tr-view pre")
+            pg.evaluate("() => { navigator.canShare = undefined; }")
+            with pg.expect_download() as dl:
+                kn("Auf diesem Gerät speichern").click()
+            pg.wait_for_timeout(1200)
+            ok(open(dl.value.path(), "rb").read() == "Grüezi\n<b>x</b>".encode() and not pg.locator("#rk-toast, #rk-ov, .rk-mini, .rk-btn").count(), "gespeichert auf dem Gerät, kein Angebot «In den Rucksack»"); zu()
+            pg.evaluate("""async () => { const b = new Blob(["offene Datei"]), P = d => fetch("/api/tausch", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(d)}).then(r => r.json());
+              const s = await P({action: "start", name: "offen.txt", size: b.size, area: "all", folder: "", lastmod: 1}); await fetch("/api/tausch/chunk?id=" + s.id + "&off=0", {method: "POST", headers: {"Content-Type": "application/octet-stream"}, body: b}); await P({action: "finish", id: s.id}); }""")
+            kn("Dateien hinzufügen").click(); pg.locator("#rk-ov .rk-ch button", has_text="Aus dem Rucksack").click(); pg.locator("#rk-ov .rk-row", has_text="offen.txt").click()
+            pg.locator("#rk-ov .rk-ft button").last.click(); pg.wait_for_function("() => /offen\\.txt/.test(document.querySelector('#tr-open').innerText)", timeout=20000)
+            ok(True, "«Aus dem Rucksack» in den Tresor geht weiter")
+            pg.evaluate("() => toast('⚠ Ausweis erfunden.jpg: Testbank')")
             for tx in ("MoveEye sichern", "Sicherungsdatei", "Passwort und Notfall", "Wer geöffnet"):
                 pg.locator("#tr-open .u-row", has_text=tx).first.click(); pg.wait_for_timeout(400)
                 ok(pg.evaluate("() => document.querySelector('#tr-lvl').innerText.length > 30") and pg.evaluate(breit), "Unterseite «%s»" % tx)
@@ -645,9 +826,10 @@ def teil_9(datei, bilder):
             with pg.expect_download() as dl:
                 kn("Sicherungsdatei herunterladen").click()
             sich = os.path.join(tmp, "s.tar"); dl.value.save_as(sich)
-            ok(werkzeug(sich, code, "--code")[1].count("Datei ") == 4, "Sicherung im Browser geladen, mit dem Hilfsprogramm geöffnet"); zu()
+            ok(werkzeug(sich, code, "--code")[1].count("Datei ") == 5, "Sicherung im Browser geladen, mit dem Hilfsprogramm geöffnet"); zu()
             kn("Jetzt schliessen").click(); pg.wait_for_selector("#tr-shut input[type=password]")
             ok("Ausweis" not in pg.content() and "Testbank" not in pg.content(), "geschlossen: nichts mehr auf der Seite")
+            ok(not re.search("zettel|Grüezi|offen\\.txt|gross\\.bin", pg.content()), "auch keine Namen der gespeicherten Dateien, keine Meldung")
             pg.screenshot(path=os.path.join(bilder, "6_zu.png"), full_page=True)
             pg.locator("#tr-shut input[type=password]").fill("falsch-falsch-1"); kn("Tresor öffnen").click()
             pg.wait_for_function("() => /Falsches Passwort/.test(document.querySelector('#tr-shut').innerText)"); ok(True, "falsches Passwort: Meldung")
@@ -699,6 +881,7 @@ def main():
         teil_6(m)
         teil_7(m)
         teil_8(m, m2)
+        teil_pruefung(datei)
         ohne_zip(datei)
         shutil.rmtree(m.home, ignore_errors=True); shutil.rmtree(m2.home, ignore_errors=True)
     if not a.ohne_browser:

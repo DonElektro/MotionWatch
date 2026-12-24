@@ -14,7 +14,9 @@ Neben dem Rucksack: `<Datenordner>/tresor/` oder, wenn ein Laufwerk gewählt ist
 | `stand.json` | nur Zeitpunkte: letzte Sicherung, letzte Erinnerung | nein |
 | `….alt`, `….neu`, `….teil` | vorherige Fassung, gerade im Schreiben, halber Upload | wie oben |
 
-Falsche Versuche: `<Datenordner>/tresor_versuche.json` (Benutzer, Anzahl, Zeit).
+Falsche Versuche: `<Datenordner>/tresor_versuche.json` (Benutzer, Anzahl, Zeit). Passwort und Notfall-Code zählen getrennt; ist kein Web-Passwort gesetzt, zählt der Notfall-Code je Netzwerk-Adresse (die Adresse steht dann in dieser Datei).
+
+**Beschädigte Liste:** Dann gilt die vorherige (`liste.mwt.alt`). Das bleibt in der Liste vermerkt (`old`, Zeitpunkt): Der Tresor warnt und löscht von selbst keine Datei mehr. Dateien, die nur die verlorene Liste kannte, bleiben auf dem Laufwerk, erscheinen aber nicht mehr.
 
 **Sichtbar für jemanden mit der Speicherkarte:** dass es einen Tresor gibt, wie viele Dateien, ungefähr wie gross, wann geändert. Nie Namen oder Inhalt.
 
@@ -24,6 +26,7 @@ Falsche Versuche: `<Datenordner>/tresor_versuche.json` (Benutzer, Anzahl, Zeit).
    `KEK = scrypt(geheim, salt, n = 131072, r = 8, p = 1, 32 Byte)`, `key = AES-256-GCM(KEK, nonce, MK, AAD)`,
    `AAD = "MoveEye-Tresor/1|<id>|<pw oder nf>|<n>|<r>|<p>|<salt hex>"`.
    `geheim` ist `"pw|" + Passwort` (UTF-8, NFC) oder `"nf|" + Code` (28 Zeichen ohne Striche).
+   Beim Öffnen und Einspielen werden nur Werte bis zu diesem Speicherbedarf angenommen (`128 · n · r` höchstens 128 MB, `p = 1`).
 3. **Notfall-Code:** 26 Zeichen Crockford-Base32 aus Zufall (130 Bit) und 2 Prüfzeichen (die letzten 10 Bit der ersten 2 Byte von `SHA-256("MoveEye-Notfall|" + 26 Zeichen)`), in 7 Gruppen zu 4. Beim Eintippen gilt O = 0, I = L = 1, Klein- wie Grossbuchstaben.
 
 Passwort ändern packt nur `MK` neu ein. Eine **alte Sicherungsdatei** geht weiterhin mit dem damaligen Passwort oder Notfall-Code auf.
@@ -37,7 +40,12 @@ Danach Stücke zu 1 MiB Klartext, je AES-256-GCM (16 Byte Prüfwert angehängt),
 `Nonce = 7 Byte null + Stück-Nummer (4 Byte, big endian) + 1 beim letzten Stück, sonst 0`, `AAD = Kopf + Nonce`.
 Eine leere Datei hat genau ein leeres Stück. Neuer Salt = neuer Schlüssel, darum wiederholt sich nie eine Nonce. Verändern, Vertauschen, Kürzen und Anhängen fallen auf.
 
-**Nicht erkannt wird:** wenn jemand mit Zugriff auf das Laufwerk den **ganzen** Ordner durch einen älteren Stand ersetzt.
+**Nicht erkannt wird:** wenn jemand mit Zugriff auf das Laufwerk den Ordner **oder einzelne Dateien** durch einen älteren, unversehrten Stand ersetzt:
+- ältere `tresor.json`: Das damalige Passwort und der damalige Notfall-Code gelten wieder, auch wenn sie seither geändert wurden. Der Tresorschlüssel bleibt beim Ändern derselbe.
+- ältere `liste.mwt`: Der damalige Stand der Einträge gilt ohne Warnung. Dateien, die erst danach dazukamen, gehören dann zu nichts und werden beim Öffnen gelöscht, wenn sie älter als ein Tag sind.
+- eine Datei in `f/`: Sie wird beim Ändern nie neu geschrieben, es gibt nur eine Fassung. Eine fremde Datei oder eine andere Nummer fällt auf.
+
+Wer ein altes Passwort **und** Zugriff auf das Laufwerk oder eine alte Sicherung hat, kommt also hinein. Dagegen hilft nur ein neuer Tresor mit neuem Passwort.
 
 ## Sicherungsdatei
 Gewöhnliche `.tar` (USTAR): `tresor.json`, `liste.mwt`, `f/<Nummer>.mwt`, unverändert vom Laufwerk. Beim Einspielen wird jedes Stück jeder Datei geprüft, bevor sich etwas ändert; der bisherige Tresor bleibt als `tresor.alt-<Zeit>` liegen.

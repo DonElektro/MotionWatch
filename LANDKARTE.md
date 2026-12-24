@@ -4194,7 +4194,7 @@ Simulator verbunden / getrennt ist kein Ereignis – keine Push «Stromausfall»
 - Themen (CI): programm, push, simulator
 - Tests: `werkzeuge/sim_push_ruhe_test.py`, `werkzeuge/stille_fehler_test.py` · Selbsttest `sim_push_ruhe_selftest`
 
-### `639zzzzr_rucksack_io.py` · 693 Zeilen
+### `639zzzzr_rucksack_io.py` · 695 Zeilen
 «🎒 Rucksack bei Import/Export» – überall, wo MoveEye etwas importiert oder exportiert, kann man auch eine Datei aus dem Digitalen Rucksack wählen bzw. dort speichern (ein gemeinsames Skript /rk/io.js, Export-Adressen nur aus einer festen Liste, Privates nur in «Meine Dateien»).
 - Einstieg (Kopf): _pf_rk() (PAGE_FILTERS), _639zzzzr_routes() (ROUTE_HOOKS: /rk/io.js, /api/tausch/io (POST)), rk_export_find(), rk_disp_name(), rk_probe()
 - Entscheide (Kopf): Wo MoveEye importiert oder exportiert, auch Dateien im Rucksack wählen oder ablegen (Besitzer 15.11.2026)
@@ -4999,29 +4999,29 @@ Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» (Besitzer 20.12.2
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/versteck_test.py` · Selbsttest `vk_selftest`
 
-### `639zzzzzzzzzzzzzma_tresor_kern.py` · 1187 Zeilen
+### `639zzzzzzzzzzzzzma_tresor_kern.py` · 1227 Zeilen
 «🔐 Tresor» im Digitalen Rucksack, der Kern – Verschlüsselung, Ablage auf dem Laufwerk, Öffnen mit
 - Einstieg (Kopf): trs_setup(), trs_open(), trs_get(), trs_up_start() / trs_up_chunk() / trs_up_finish(), trs_read(), trs_backup_parts(), trs_import_open()
 - Entscheide (Kopf): Besitzer 24.12.2026 00:17 (Codewort): alle sehen den Tresor, öffnen nur mit Passwort (mind. 10 Zeichen) oder Notfall-Code auf Papier (darf alles wie der Besitzer, jede Benutzung Push + Protokoll); schliesst nach 5 Min. ohne Tun; Papierkorb 30 Tage; nie Namen, Anzahl oder Grösse zeigen
-- Funktionen: `tresor_selftest`, `trs_gcm`, `trs_ready`, `trs_hkdf`, `trs_scrypt`, `trs_pw`, `_trs_code_sum`, `trs_code_new`, `trs_code_clean`, `_trs_wrap_aad`, `trs_wrap`, `trs_unwrap`, `trs_blob_head`, `trs_blob_key`, `_trs_piece`, `trs_seal`, `trs_unseal`, `trs_pack`, `trs_stream`, `trs_wipe`, `trs_base`, `trs_dir`, `_trs_sync_dir`, `_trs_open_new`, `trs_write`, `trs_head_ok`, `trs_head`, `trs_head_save`, `trs_exists`, `_trs_heal`, `_trs_can_write`, `_trs_idx_new`, `_trs_idx_load`, `_trs_idx_save`, `trs_log`, `_trs_f`, `_trs_rm`, `_trs_tidy`, `_trs_fail_file`, `_trs_fails`, `_trs_fails_save`, `trs_wait`, `trs_try`, `_trs_th`, `_trs_end`, `_trs_expire`, `trs_sweep`, `trs_get`, `trs_left`, `trs_close`, `_trs_session`, `trs_pw_check`, `trs_setup`, `trs_open`, `trs_pw_change`, `trs_code_make`, `trs_code_ok`, `trs_text`, `trs_find`, `trs_list`, `trs_secret`, `trs_entry`, `trs_rename`, `trs_trash`, `trs_purge`, `trs_usage`, `trs_room`, `_trs_up_drop`, `trs_up_start`, `trs_up_chunk`, `trs_up_finish`, `trs_up_abort`, `trs_read`, `trs_stand`, `trs_stand_set`, `trs_due`, `trs_backup_parts`, `trs_imp_dir`, `trs_imp_start`, `trs_imp_drop` … (+3)
+- Funktionen: `tresor_selftest`, `trs_gcm`, `trs_ready`, `trs_hkdf`, `trs_scrypt`, `trs_pw`, `_trs_code_sum`, `trs_code_new`, `trs_code_clean`, `_trs_wrap_aad`, `trs_wrap`, `trs_unwrap`, `trs_blob_head`, `trs_blob_key`, `_trs_piece`, `trs_seal`, `trs_unseal`, `trs_pack`, `trs_stream`, `trs_wipe`, `trs_base`, `trs_dir`, `_trs_sync_dir`, `_trs_open_new`, `trs_write`, `trs_head_ok`, `trs_head`, `trs_head_save`, `trs_exists`, `_trs_heal`, `_trs_can_write`, `_trs_idx_new`, `_trs_idx_load`, `_trs_idx_save`, `trs_log`, `_trs_f`, `_trs_rm`, `_trs_tidy`, `trs_nf_key`, `_trs_fail_file`, `_trs_fails`, `_trs_fails_save`, `trs_wait`, `trs_try`, `_trs_th`, `_trs_end`, `_trs_expire`, `trs_sweep`, `trs_get`, `trs_left`, `trs_close`, `_trs_session`, `trs_pw_check`, `trs_setup`, `trs_open`, `trs_pw_change`, `trs_code_make`, `trs_code_ok`, `trs_text`, `trs_find`, `trs_list`, `trs_secret`, `trs_entry`, `trs_rename`, `trs_trash`, `trs_purge`, `trs_usage`, `trs_room`, `_trs_up_drop`, `trs_up_start`, `trs_up_chunk`, `trs_up_finish`, `trs_up_abort`, `trs_read`, `trs_stand`, `trs_stand_set`, `trs_due`, `trs_backup_parts`, `trs_imp_dir`, `trs_imp_start` … (+4)
 - Klassen: `TrsErr` (1 Methoden), `trs_change` (3 Methoden)
 - nutzt: 639zzc_datentausch (tausch_clean_name, tausch_disk_free, tausch_ext, tausch_fmt …)
 - genutzt von: 1 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/tresor_test.py` · Selbsttest `tresor_selftest`
 
-### `639zzzzzzzzzzzzzmb_tresor_wege.py` · 538 Zeilen
+### `639zzzzzzzzzzzzzmb_tresor_wege.py` · 558 Zeilen
 «🔐 Tresor», die Adressen (/tausch/tresor, /api/tresor…), Rechte, Push und Protokoll, «MoveEye sichern»
 - Einstieg (Kopf): _639zzzzzzzzzzzzzmb_routes() (ROUTE_HOOKS), _ra_639zzzzzzzzzzzzzmb() (ROLE_HOOKS), trs_secure(), trs_snap_collect(), trs_snap_auto(), trs_snap_restore()
 - Entscheide (Kopf): Besitzer 24.12.2026 00:17 (Codewort): nur https oder am Gerät selbst; keine Codes in Adressen; App-Schlüssel und Gäste nie; Push bei Notfall-Code und nach 5 Fehlversuchen; «MoveEye sichern» von selbst beim Öffnen, wenn sich etwas geändert hat, letzte 5
-- Funktionen: `_ra_639zzzzzzzzzzzzzmb`, `_639zzzzzzzzzzzzzmb_routes`, `tresor_wege_selftest`, `trs_secure`, `trs_who`, `trs_push`, `_trs_wifi_all`, `trs_snap_collect`, `trs_snap_save`, `trs_snap_auto`, `trs_snap_read`, `trs_snap_info`, `trs_snap_restore`, `trs_remind`, `trs_remind_loop`, `trs_pdf`, `_trs_routes`
+- Funktionen: `_ra_639zzzzzzzzzzzzzmb`, `_639zzzzzzzzzzzzzmb_routes`, `tresor_wege_selftest`, `trs_secure`, `trs_who`, `trs_push_on`, `trs_push`, `_trs_wifi_all`, `trs_snap_collect`, `trs_snap_save`, `trs_snap_auto`, `trs_snap_read`, `trs_snap_info`, `trs_snap_restore`, `trs_remind`, `trs_remind_loop`, `trs_pdf`, `_trs_routes`
 - Routen: `/tausch/tresor`, `/tausch/tresor/`
 - trägt ein: `ROLE_HOOKS` ← `_ra_639zzzzzzzzzzzzzmb`, `ROUTE_HOOKS` ← `_639zzzzzzzzzzzzzmb_routes`
-- nutzt: 639zzzzzzzzzzzzzma_tresor_kern (TrsErr, trs_aside, trs_backup_parts, trs_base …); 110_netz_wlan (_nm_saved, _run, qr_svg, wifi_backend …); 639zzc_datentausch (_tz_drive_ok, _tz_int, tausch_ext, tausch_push_send …); 574_anmelden_verschluesselt (seclogin_https_port, seclogin_own_ips, seclogin_url); 040_speichern_passwort (import_settings, settings_data); 578_sicher (sx_err); 639zzzzzzzt_pi_claude (pc_paths); 639zzzzzzzzzzzzzmc_tresor_seite (tresor_page_html)
+- nutzt: 639zzzzzzzzzzzzzma_tresor_kern (TrsErr, trs_aside, trs_backup_parts, trs_base …); 110_netz_wlan (_nm_saved, _run, qr_svg, wifi_backend …); 639zzc_datentausch (_tz_drive_ok, _tz_int, tausch_ext, tausch_push_send …); 040_speichern_passwort (import_settings, settings_data, web_pw_active); 574_anmelden_verschluesselt (seclogin_https_port, seclogin_own_ips, seclogin_url); 578_sicher (sx_err); 639zzzzzzzt_pi_claude (pc_paths); 639zzzzzzzzzzzzzmc_tresor_seite (tresor_page_html)
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: Selbsttest `tresor_wege_selftest`
 
-### `639zzzzzzzzzzzzzmc_tresor_seite.py` · 554 Zeilen
+### `639zzzzzzzzzzzzzmc_tresor_seite.py` · 560 Zeilen
 «🔐 Tresor», die Seite /tausch/tresor (öffnen, Dateien, Notizen, Zugangsdaten, Papierkorb, Notfall-Papier zum
 - Einstieg (Kopf): TRESOR_PAGE, tresor_page_html(), _pf_639zzzzzzzzzzzzzmc() (PAGE_FILTERS: Kachel im Rucksack), _HX_TRESOR
 - Entscheide (Kopf): Besitzer 24.12.2026 00:17 (Codewort): Restzeit sichtbar, «Jetzt schliessen», zu beim Verlassen der Seite; Passwörter verdeckt bis zum Antippen; Notfall-Papier beim Einrichten drucken; beide Codes verloren = weg, das vorher bestätigen; nie Namen, Anzahl oder Grösse, solange er zu ist

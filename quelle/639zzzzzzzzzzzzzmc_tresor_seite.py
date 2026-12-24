@@ -47,7 +47,7 @@ body.tr-veil #tr-open,body.tr-veil #tr-lvl{filter:blur(18px)}
     <button class="sec" id="btn-lang" onclick="toggleLang()">DE</button>
   </span>
 </header>
-<main id="tr" class="ui" data-mwb-skip>
+<main id="tr" class="ui" data-mwb-skip data-rk-nosave>
   <a class="tr-back" href="/tausch">‹ <span data-i18n="File exchange">Digital backpack</span></a>
   <h2 class="u-h"><span class="u-ic" aria-hidden="true">🔐</span> <span data-i18n="Vault">Vault</span></h2>
   <section id="tr-shut"></section>
@@ -64,7 +64,7 @@ Object.assign(I18N.de, /*TRDE*/{});
   const tf = (k, o) => t(k).replace(/\{(\w+)\}/g, (m, a) => o && a in o ? o[a] : m);
   document.title = "MoveEye – " + t("Vault");
   const JX = {"Content-Type": "application/json"};
-  let T = "", END = 0, L = null, TAB = "file", Q = "", URLS = [], LV = null, BUSY = 0, ST = null, waitT = 0;
+  let T = "", END = 0, L = null, TAB = "file", Q = "", URLS = [], LV = null, BUSY = 0, ST = null, waitT = 0, SAVED = [];
   const btn = (tx, fn, cls) => { const b = E("button", "u-btn" + (cls ? " " + cls : ""), tx); b.type = "button"; b.onclick = () => fn(b); return b; };
   const field = (lab, o) => { const l = E("label", "u-f"), i = E(o && o.area ? "textarea" : "input"); if (!(o && o.area)) i.type = (o && o.type) || "text"; if (o && o.max) i.maxLength = o.max;
     i.autocomplete = (o && o.ac) || "off"; i.autocapitalize = "off"; i.spellcheck = false; i.setAttribute("autocorrect", "off"); if (o && o.v) i.value = o.v; l.append(lab, i); l.inp = i; return l; };
@@ -98,7 +98,8 @@ Object.assign(I18N.de, /*TRDE*/{});
   const level = (ic, title, fill, back) => { if (LV) { const x = LV; LV = null; x.close(); } lvl.textContent = ""; const tm = E("p", "u-mut", t("Vault open") + " · "); tm.append(E("span", "tr-left")); lvl.append(tm); fill(lvl); clock();
     const me = UI.open(lvl, {ic, title, back: () => { if (LV === me) LV = null; forget(); lvl.textContent = ""; if (back) back(); }}); LV = me; return me; };
   function shutNow(msg) {
-    T = ""; L = null; Q = ""; const x = LV; LV = null; if (x) x.close(); lvl.textContent = ""; lvl.hidden = true; open.textContent = ""; open.hidden = true; forget(); load(msg);
+    T = ""; L = null; Q = ""; const x = LV; LV = null; if (x) x.close(); lvl.textContent = ""; lvl.hidden = true; open.textContent = ""; open.hidden = true; forget(); SAVED.forEach(u => URL.revokeObjectURL(u)); SAVED = [];
+    const m = $i("toast"); if (m) { m.textContent = ""; m.classList.remove("on"); } load(msg);          // (a message may name a file)
   }
   const closeIt = () => { const k = T; T = ""; if (k) fetch("/api/tresor", {method: "POST", headers: JX, keepalive: true, body: JSON.stringify({action: "close", token: k})}).catch(() => {}); };
   addEventListener("pagehide", () => { if (T) { const k = T; T = ""; try { navigator.sendBeacon("/api/tresor", new Blob([JSON.stringify({action: "close", token: k})], {type: "application/json"})); } catch (e) {} } });
@@ -123,23 +124,26 @@ Object.assign(I18N.de, /*TRDE*/{});
     if (!j.have) return j.admin ? setup(j) : shut.append(block(E("div", "", t("There is no vault yet. The administrator can set one up here."))));
     lock(j);
   }
+  const silent = j => j && j.push === false ? E("div", "u-warn", "🔕 " + t("Push messages are switched off: nobody gets a message when the emergency code is used.")) : null;
   function lock(j) {
-    let code = false; const e = err(), f = field(t("Password"), {type: "password", ac: "current-password", max: 500}), g = field(t("Emergency code from the paper"), {max: 60});
+    let code = false, busy = false; const until = {pw: 0, nf: 0}, e = err(), f = field(t("Password"), {type: "password", ac: "current-password", max: 500}), g = field(t("Emergency code from the paper"), {max: 60});
     g.hidden = true; g.inp.autocapitalize = "characters"; g.inp.placeholder = "XXXX-XXXX-…";
     const go = btn("🔓 " + t("Open the vault"), async () => {
       const v = (code ? g : f).inp.value; if (!v) { (code ? g : f).inp.focus(); return; }
-      go.disabled = true; e.textContent = ""; const o = go.textContent; go.textContent = "… " + t("Checking …");
-      const r = await api(code ? {action: "open", code: v} : {action: "open", password: v}, 90000); go.textContent = o; go.disabled = false;
-      if (!r.ok) { e.textContent = r.error; if (r.wait) wait(r.wait); (code ? g : f).inp.select(); return; }
+      const nf = code; busy = true; go.disabled = true; e.textContent = ""; go.textContent = "… " + t("Checking …");
+      const r = await api(nf ? {action: "open", code: v} : {action: "open", password: v}, 90000); busy = false; tick();
+      if (!r.ok) { e.textContent = r.error; if (r.wait) wait(r.wait, nf); (code ? g : f).inp.select(); return; }
       f.inp.value = g.inp.value = ""; enter(r);
     });
-    function wait(n) { clearInterval(waitT); go.disabled = true; const o = "🔓 " + t("Open the vault"); const s = () => { go.textContent = n > 0 ? tf("Wait {n} s", {n}) : o; if (n-- <= 0) { clearInterval(waitT); go.disabled = false; } }; s(); waitT = setInterval(s, 1000); }
+    function wait(n, nf) { until[nf ? "nf" : "pw"] = Date.now() + n * 1000; clearInterval(waitT); waitT = setInterval(tick, 1000); tick(); }      // password and emergency code wait separately
+    function tick() { if (busy) return; const n = Math.ceil((until[code ? "nf" : "pw"] - Date.now()) / 1000); go.disabled = n > 0; go.textContent = n > 0 ? tf("Wait {n} s", {n}) : "🔓 " + t("Open the vault"); }
     [f, g].forEach(x => x.inp.addEventListener("keydown", k => { if (k.key === "Enter" && !go.disabled) go.click(); }));
     const sw = E("button", "u-lnk", "🆘 " + t("Emergency: open with the code on paper")); sw.type = "button";
-    sw.onclick = () => { code = !code; f.hidden = code; g.hidden = !code; sw.textContent = code ? "‹ " + t("With the password") : "🆘 " + t("Emergency: open with the code on paper"); hint.hidden = !code; e.textContent = ""; (code ? g : f).inp.focus(); };
+    sw.onclick = () => { code = !code; f.hidden = code; g.hidden = !code; sw.textContent = code ? "‹ " + t("With the password") : "🆘 " + t("Emergency: open with the code on paper"); hint.hidden = !code; if (mute) mute.hidden = !code; e.textContent = ""; tick(); (code ? g : f).inp.focus(); };
     const hint = E("p", "u-mut", t("Small letters, spaces and hyphens do not matter. The owner gets a message at once.")); hint.hidden = true;
-    shut.append(block(E("div", "u-mut", t("Everybody sees the vault, only the password opens it. What is in it is encrypted.")), f, g, hint, go, e, sw));
-    if (j.wait) wait(j.wait);
+    const mute = silent(j); if (mute) mute.hidden = true;
+    shut.append(block(E("div", "u-mut", t("Everybody sees the vault, only the password opens it. What is in it is encrypted.")), f, g, hint, ...(mute ? [mute] : []), go, e, sw));
+    if (j.wait) wait(j.wait); if (j.wait_nf) wait(j.wait_nf, true);
     if (j.admin) { const b = E("div", "u-bl"), d = E("details", "u-fold"), s = E("summary", "u-row u-go"), x = E("div", "u-in"); s.append(UI.ic("❓"), E("span", "u-t", t("Password and emergency code lost?"))); d.append(s, x); b.append(d); shut.append(b);
       const c = check(t("I understand: without password and code nobody can open the old vault, also not MoveEye.")), e2 = err();
       x.append(E("p", "u-mut", t("You can begin with a new, empty vault. The old one stays on the drive, but closed.")), c, btn(t("Put the old vault aside"), b_ => { if (!c.inp.checked) { e2.textContent = t("Please tick the box first."); return; }
@@ -155,7 +159,7 @@ Object.assign(I18N.de, /*TRDE*/{});
       go.disabled = true; const r = await api({action: "setup", password: a.inp.value, sure: true}, 120000); go.disabled = false;
       if (!r.ok) { e.textContent = r.error; return; } a.inp.value = b.inp.value = ""; await enter(r); paper(r);
     });
-    shut.append(block(E("div", "u-big", t("A place only for you")), E("p", "u-mut", t("Documents, photos, notes and passwords, encrypted on this device. Everybody sees that there is a vault, nobody sees what is in it.")), a, b, c, go, e));
+    shut.append(block(E("div", "u-big", t("A place only for you")), E("p", "u-mut", t("Documents, photos, notes and passwords, encrypted on this device. Everybody sees that there is a vault, nobody sees what is in it.")), a, b, c, ...[silent(j)].filter(Boolean), go, e));
     const im = E("div", "u-bl"); im.append(UI.row({ic: "📥", t: t("Play back a backup file"), go: true, on: () => imp()})); shut.append(im);
   }
 
@@ -167,7 +171,7 @@ Object.assign(I18N.de, /*TRDE*/{});
       p.append(E("h2", "", "🔐 " + t("Emergency paper for the vault")), E("div", "", "MoveEye · " + day(Date.now() / 1000)), E("div", "c", r.code), q, o, E("p", "", t("Keep this paper like a passport: whoever has it can open the vault.")));
       const c = check(t("Printed (or written down) and put away safely. An older paper is not valid any more.")), e = err();
       const ok = btn(t("Done"), async () => { if (!c.inp.checked) { e.textContent = t("Please tick the box first."); return; } ok.disabled = true; const x = await api({action: "code_ok"}); ok.disabled = false; if (!x.ok) { e.textContent = x.error; return; } if (LV) LV.close(); list(); });
-      box.append(p, btn("🖨 " + t("Print"), () => print(), "u-2"), c, ok, e);
+      box.append(...[silent(ST)].filter(Boolean), p, btn("🖨 " + t("Print"), () => print(), "u-2"), c, ok, e);
     }, () => { if (T) list(); });
   }
 
@@ -213,7 +217,7 @@ Object.assign(I18N.de, /*TRDE*/{});
 
   // ---- notes and logins ----
   async function edit(k, i) {
-    let d = {n: "", text: "", u: "", p: "", url: ""}; if (i) { d = await api({action: "get", id: i.id}); if (!d.ok) return toast("⚠ " + d.error); }
+    let d = {n: "", text: "", u: "", p: "", url: ""}; if (i) { d = await api({action: "get", id: i.id}); if (!T) return; if (!d.ok) return toast("⚠ " + d.error); }
     let dirty = false;
     let keep = null;
     level(k === "note" ? "📝" : "🔑", i ? d.n : t(k === "note" ? "New note" : "New login"), box => {
@@ -259,9 +263,10 @@ Object.assign(I18N.de, /*TRDE*/{});
   $i("tr-file").onchange = e => { const f = [...e.target.files]; e.target.value = ""; send(f); };
   const MIME = {jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", heic: "image/heic", heif: "image/heif", avif: "image/avif", mp4: "video/mp4", m4v: "video/mp4", mov: "video/quicktime", webm: "video/webm", mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav", ogg: "audio/ogg", pdf: "application/pdf", txt: "text/plain"};
   async function save(i, b) {
+    if (!T) return;                                          // (closed while it was loading)
     const f = new File([b], i.n, {type: MIME[i.ext] || "application/octet-stream"}), ph = /iPhone|iPad|Android/.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
     try { if (ph && navigator.canShare && navigator.canShare({files: [f]})) return await navigator.share({files: [f]}); } catch (e) { if (e && e.name === "AbortError") return; }
-    const u = URL.createObjectURL(f), a = E("a"); a.href = u; a.download = i.n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000);
+    const u = URL.createObjectURL(f), a = E("a"); SAVED.push(u); a.href = u; a.download = i.n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000);
   }
   function view(i) {
     let blob = null;
@@ -296,7 +301,7 @@ Object.assign(I18N.de, /*TRDE*/{});
       k.onclick = async () => { await api({action: "untrash", id: i.id}); await list(); if (T) trash(); }; z.onclick = () => twice(z, async () => { await api({action: "purge", id: i.id}); await list(); if (T) trash(); });
       r.append(UI.row({ic: i.k === "file" ? KIC[i.kind] || "📦" : i.k === "note" ? "📝" : "🔑", t: i.n, sub: tf("deleted {d}", {d: day(i.del)})}), k, z); b.append(r); });
     if (xs.length) box.append(btn(t("Empty the bin"), q => twice(q, async () => { await api({action: "purge", all: true}); await list(); if (T) trash(); }), "u-red")); }); }
-  async function newCode() { const r = await api({action: "code_new"}); if (r.ok) paper(r); else toast("⚠ " + r.error); }
+  async function newCode() { const r = await api({action: "code_new"}); if (!T) return; if (r.ok) paper(r); else toast("⚠ " + r.error); }
   function codes() { level("🔑", t("Password and emergency paper"), box => {
     const nf = L.mode === "nf", o = field(t("Present password"), {type: "password", ac: "current-password"}), a = field(tf("New password (at least {n} characters)", {n: ST.min}), {type: "password", ac: "new-password", max: 500}), b = field(t("Again"), {type: "password", ac: "new-password", max: 500}), e = err();
     if (nf) o.hidden = true;
@@ -331,7 +336,7 @@ Object.assign(I18N.de, /*TRDE*/{});
     const e = err(), b = E("div", "u-bl"); box.append(E("p", "u-mut", t("All settings with Wi-Fi and hotspot passwords, push addresses and keys. Saved by itself when the vault is opened with the password and something has changed; the last 5 stay.")),
       E("p", "u-mut", t("Login passwords are never stored readable, also not here: after playing back they work again, but nobody can read them.")), btn(t("Save now"), async g => { g.disabled = true; const r = await api({action: "snap"}, 120000); g.disabled = false; if (!r.ok) { e.textContent = r.error; return; } toast("✓ " + t("Saved") + (r.miss ? " · " + r.miss : "")); await list(); if (T) snaps(); }), e, b);
     if (!L.snaps.length) b.append(E("div", "u-pad u-mut", t("not saved yet"))); L.snaps.forEach(s => b.append(UI.row({ic: "🛟", t: when(s.t), sub: "MoveEye " + s.ver + " · " + t(WHY[s.why] || s.why), go: true, on: () => snap(s)}))); }); }
-  async function snap(s) { const j = await api({action: "snap_info", id: s.id}); if (!j.ok) return toast("⚠ " + j.error); level("🛟", when(s.t), box => {
+  async function snap(s) { const j = await api({action: "snap_info", id: s.id}); if (!T) return; if (!j.ok) return toast("⚠ " + j.error); level("🛟", when(s.t), box => {
     const e = err(), c = check(t("Replace the present settings of MoveEye with these. The present ones are saved in the vault first.")), b = E("div", "u-bl");
     b.append(UI.row({t: t("Settings"), v: String(j.n)}), UI.row({t: t("Users"), v: String(j.users)}), UI.row({t: t("Wi-Fi networks"), v: String(j.wifi)}), UI.row({t: t("Keys and small files"), v: String(j.files)})); box.append(b); if (j.miss) box.append(E("div", "u-warn", j.miss));
     box.append(c, btn("↩ " + t("Play back"), g => { if (!c.inp.checked) { e.textContent = t("Please tick the box first."); return; } twice(g, async () => { g.disabled = true; const r = await api({action: "snap_restore", id: s.id, sure: true}, 300000); g.disabled = false; if (!r.ok) { e.textContent = r.error; return; }
@@ -384,6 +389,7 @@ _HX_TRESOR = {
     "The newest list was damaged - this is the one before. Please check what is missing.": ("Die neuste Liste war beschädigt – das ist die davor. Bitte schau nach, was fehlt.", "La liste la plus récente était endommagée – voici la précédente. Vérifie ce qui manque.", "L’elenco più recente era danneggiato – questo è il precedente. Controlla cosa manca.", "La pli nova glista era donnegiada – quai è quella d’avant. Controllescha tge che manca."),
     "Opened with the emergency code on {d}. Print a new paper, then the old code is not valid any more.": ("Am {d} mit dem Notfall-Code geöffnet. Druck ein neues Papier, dann gilt der alte Code nicht mehr.", "Ouvert le {d} avec le code d’urgence. Imprime un nouveau papier, l’ancien code ne sera alors plus valable.", "Aperta il {d} con il codice d’emergenza. Stampa un nuovo foglio, poi il vecchio codice non vale più.", "Avert ils {d} cun il code d’urgenza. Stampa in nov palpiri, lura na vala il vegl code betg pli."),
     "New emergency paper": ("Neues Notfall-Papier", "Nouveau papier d’urgence", "Nuovo foglio d’emergenza", "Nov palpiri d’urgenza"),
+    "Push messages are switched off: nobody gets a message when the emergency code is used.": ("Push-Nachrichten sind ausgeschaltet: Niemand bekommt eine Nachricht, wenn der Notfall-Code benutzt wird.", "Les messages push sont désactivés : personne ne reçoit de message si le code d’urgence est utilisé.", "I messaggi push sono disattivati: nessuno riceve un messaggio se viene usato il codice d’emergenza.", "Ils messadis push èn deactivads: nagin na survegn in messadi sch’il code d’urgenza vegn duvrà."),
     "The emergency paper is not confirmed yet.": ("Das Notfall-Papier ist noch nicht bestätigt.", "Le papier d’urgence n’est pas encore confirmé.", "Il foglio d’emergenza non è ancora confermato.", "Il palpiri d’urgenza n’è anc betg confermà."),
     "The last backup is older than three months.": ("Die letzte Sicherung ist älter als drei Monate.", "La dernière sauvegarde a plus de trois mois.", "L’ultimo backup ha più di tre mesi.", "L’ultima segirezza ha passa trais mais."),
     "Notes": ("Notizen", "Notes", "Note", "Notizias"),
@@ -526,11 +532,11 @@ def tausch_guest_html(token):                                # + the vault: gues
 
 # ---- the manual: one point in the section «Digital backpack» (5 languages) -------------------------------------------------------------
 _HELP_TRESOR = {
-    "de": ("🔐 Tresor", "(Mehr → 🎒 Digitaler Rucksack → Tresor): Dokumente, Fotos, Notizen und Zugänge, verschlüsselt auf dem Gerät. Alle sehen den Tresor, öffnen kann ihn nur, wer das Passwort (mindestens 10 Zeichen) oder den Notfall-Code auf Papier hat. Einrichten kann ihn der Administrator; dabei druckst du das Notfall-Papier und legst es sicher weg. Er schliesst nach 5 Minuten ohne Tun, beim Verlassen der Seite und mit «Jetzt schliessen». Wird der Notfall-Code benutzt oder fünfmal falsch geraten, kommt eine Push-Nachricht. «MoveEye sichern» legt alle Einstellungen samt WLAN-Passwörtern und Schlüsseln in den Tresor und spielt sie wieder zurück. Lade alle drei Monate die Sicherungsdatei herunter: Sie bleibt verschlüsselt und geht auch ohne MoveEye auf (Programm tresor_oeffnen.py). <b>Sind Passwort und Notfall-Papier verloren, ist der Inhalt weg</b> – niemand kann helfen. Der Tresor geht nur über die sichere Seite (https) oder am Gerät selbst. Wer das laufende Gerät mit Systemrechten beherrscht, während der Tresor offen ist, könnte mitlesen."),
-    "en": ("🔐 Vault", "(More → 🎒 Digital backpack → Vault): documents, photos, notes and logins, encrypted on the device. Everybody sees the vault, but only the password (at least 10 characters) or the emergency code on paper opens it. The administrator sets it up; you print the emergency paper then and put it away safely. It closes after 5 minutes without doing anything, when you leave the page and with «Close now». If the emergency code is used or somebody guesses wrong five times, a push message comes. «Back up MoveEye» puts all settings with Wi-Fi passwords and keys into the vault and plays them back. Download the backup file every three months: it stays encrypted and also opens without MoveEye (program tresor_oeffnen.py). <b>If password and emergency paper are lost, the content is gone</b> – nobody can help. The vault opens only over the secure page (https) or on the device itself. Somebody with system rights on the running device could read along while the vault is open."),
-    "fr": ("🔐 Coffre-fort", "(Plus → 🎒 Sac à dos numérique → Coffre-fort) : documents, photos, notes et accès, chiffrés sur l’appareil. Tout le monde voit le coffre-fort, seul le mot de passe (au moins 10 caractères) ou le code d’urgence sur papier l’ouvre. L’administrateur le crée ; imprime alors le papier d’urgence et range-le en lieu sûr. Il se ferme après 5 minutes sans activité, en quittant la page et avec «Fermer maintenant». Si le code d’urgence est utilisé ou après cinq essais faux, un message push arrive. «Sauvegarder MoveEye» met tous les réglages avec les mots de passe Wi-Fi et les clés dans le coffre-fort et les restaure. Télécharge le fichier de sauvegarde tous les trois mois : il reste chiffré et s’ouvre aussi sans MoveEye (programme tresor_oeffnen.py). <b>Si le mot de passe et le papier d’urgence sont perdus, le contenu est perdu</b> – personne ne peut aider. Le coffre-fort s’ouvre seulement par la page sécurisée (https) ou sur l’appareil même. Une personne ayant les droits système sur l’appareil pourrait lire pendant qu’il est ouvert."),
-    "it": ("🔐 Cassaforte", "(Altro → 🎒 Zaino digitale → Cassaforte): documenti, foto, note e accessi, cifrati sul dispositivo. Tutti vedono la cassaforte, ma la apre solo la password (almeno 10 caratteri) o il codice d’emergenza su carta. La crea l’amministratore; stampa allora il foglio d’emergenza e mettilo al sicuro. Si chiude dopo 5 minuti senza attività, lasciando la pagina e con «Chiudi ora». Se viene usato il codice d’emergenza o dopo cinque tentativi sbagliati arriva un messaggio push. «Salvare MoveEye» mette tutte le impostazioni con le password Wi-Fi e le chiavi nella cassaforte e le ripristina. Scarica il file di backup ogni tre mesi: resta cifrato e si apre anche senza MoveEye (programma tresor_oeffnen.py). <b>Se password e foglio d’emergenza sono persi, il contenuto è perso</b> – nessuno può aiutare. La cassaforte si apre solo tramite la pagina sicura (https) o sul dispositivo stesso. Chi ha i diritti di sistema sul dispositivo potrebbe leggere mentre è aperta."),
-    "rm": ("🔐 Tresor", "(Dapli → 🎒 Satgados digital → Tresor): documents, fotografias, notizias ed access, criptads sin l’apparat. Tuts vesan il tresor, ma mo il pled-clav (almain 10 caracters) u il code d’urgenza sin palpiri al avra. L’administratur endrizza el; stampa lura il palpiri d’urgenza e metta el en segirezza. El sa serra suenter 5 minutas senza activitad, cun bandunar la pagina e cun «Serrar ussa». Sch’il code d’urgenza vegn duvrà u suenter tschintg emprovas faussas vegn in messadi push. «Segirar MoveEye» metta tut ils parameters cun ils pleds-clav WLAN e las clavs en il tresor e restaurescha els. Telechargia la datoteca da segirezza mintga trais mais: ella resta criptada e s’avra er senza MoveEye (program tresor_oeffnen.py). <b>Sch’il pled-clav ed il palpiri d’urgenza èn pers, è il cuntegn pers</b> – nagin na po gidar. Il tresor s’avra mo sur la pagina segira (https) u sin l’apparat sez. Tgi che ha ils dretgs dal sistem sin l’apparat pudess leger durant ch’il tresor è avert."),
+    "de": ("🔐 Tresor", "(Mehr → 🎒 Digitaler Rucksack → Tresor): Dokumente, Fotos, Notizen und Zugänge, verschlüsselt auf dem Gerät. Alle sehen den Tresor, öffnen kann ihn nur, wer das Passwort (mindestens 10 Zeichen) oder den Notfall-Code auf Papier hat. Einrichten kann ihn der Administrator; dabei druckst du das Notfall-Papier und legst es sicher weg. Er schliesst nach 5 Minuten ohne Tun, beim Verlassen der Seite und mit «Jetzt schliessen». Wird der Notfall-Code benutzt oder fünfmal falsch geraten, kommt eine Push-Nachricht. «MoveEye sichern» legt alle Einstellungen samt WLAN-Passwörtern und Schlüsseln in den Tresor und spielt sie wieder zurück. Lade alle drei Monate die Sicherungsdatei herunter: Sie bleibt verschlüsselt und geht auch ohne MoveEye auf (Programm tresor_oeffnen.py). <b>Sind Passwort und Notfall-Papier verloren, ist der Inhalt weg</b> – niemand kann helfen. Wer den Notfall-Code gesehen hat, kommt hinein, bis ein neuer bestätigt ist; alte Sicherungen gehen immer mit dem alten Code auf. Der Tresor geht nur über die sichere Seite (https) oder am Gerät selbst. Wer das laufende Gerät mit Systemrechten beherrscht, während der Tresor offen ist, könnte mitlesen."),
+    "en": ("🔐 Vault", "(More → 🎒 Digital backpack → Vault): documents, photos, notes and logins, encrypted on the device. Everybody sees the vault, but only the password (at least 10 characters) or the emergency code on paper opens it. The administrator sets it up; you print the emergency paper then and put it away safely. It closes after 5 minutes without doing anything, when you leave the page and with «Close now». If the emergency code is used or somebody guesses wrong five times, a push message comes. «Back up MoveEye» puts all settings with Wi-Fi passwords and keys into the vault and plays them back. Download the backup file every three months: it stays encrypted and also opens without MoveEye (program tresor_oeffnen.py). <b>If password and emergency paper are lost, the content is gone</b> – nobody can help. Whoever has seen the emergency code can get in until a new one is confirmed; old backups always open with the old code. The vault opens only over the secure page (https) or on the device itself. Somebody with system rights on the running device could read along while the vault is open."),
+    "fr": ("🔐 Coffre-fort", "(Plus → 🎒 Sac à dos numérique → Coffre-fort) : documents, photos, notes et accès, chiffrés sur l’appareil. Tout le monde voit le coffre-fort, seul le mot de passe (au moins 10 caractères) ou le code d’urgence sur papier l’ouvre. L’administrateur le crée ; imprime alors le papier d’urgence et range-le en lieu sûr. Il se ferme après 5 minutes sans activité, en quittant la page et avec «Fermer maintenant». Si le code d’urgence est utilisé ou après cinq essais faux, un message push arrive. «Sauvegarder MoveEye» met tous les réglages avec les mots de passe Wi-Fi et les clés dans le coffre-fort et les restaure. Télécharge le fichier de sauvegarde tous les trois mois : il reste chiffré et s’ouvre aussi sans MoveEye (programme tresor_oeffnen.py). <b>Si le mot de passe et le papier d’urgence sont perdus, le contenu est perdu</b> – personne ne peut aider. Qui a vu le code d’urgence peut entrer jusqu’à ce qu’un nouveau soit confirmé ; les anciennes sauvegardes s’ouvrent toujours avec l’ancien code. Le coffre-fort s’ouvre seulement par la page sécurisée (https) ou sur l’appareil même. Une personne ayant les droits système sur l’appareil pourrait lire pendant qu’il est ouvert."),
+    "it": ("🔐 Cassaforte", "(Altro → 🎒 Zaino digitale → Cassaforte): documenti, foto, note e accessi, cifrati sul dispositivo. Tutti vedono la cassaforte, ma la apre solo la password (almeno 10 caratteri) o il codice d’emergenza su carta. La crea l’amministratore; stampa allora il foglio d’emergenza e mettilo al sicuro. Si chiude dopo 5 minuti senza attività, lasciando la pagina e con «Chiudi ora». Se viene usato il codice d’emergenza o dopo cinque tentativi sbagliati arriva un messaggio push. «Salvare MoveEye» mette tutte le impostazioni con le password Wi-Fi e le chiavi nella cassaforte e le ripristina. Scarica il file di backup ogni tre mesi: resta cifrato e si apre anche senza MoveEye (programma tresor_oeffnen.py). <b>Se password e foglio d’emergenza sono persi, il contenuto è perso</b> – nessuno può aiutare. Chi ha visto il codice d’emergenza può entrare finché non ne viene confermato uno nuovo; i vecchi backup si aprono sempre con il vecchio codice. La cassaforte si apre solo tramite la pagina sicura (https) o sul dispositivo stesso. Chi ha i diritti di sistema sul dispositivo potrebbe leggere mentre è aperta."),
+    "rm": ("🔐 Tresor", "(Dapli → 🎒 Satgados digital → Tresor): documents, fotografias, notizias ed access, criptads sin l’apparat. Tuts vesan il tresor, ma mo il pled-clav (almain 10 caracters) u il code d’urgenza sin palpiri al avra. L’administratur endrizza el; stampa lura il palpiri d’urgenza e metta el en segirezza. El sa serra suenter 5 minutas senza activitad, cun bandunar la pagina e cun «Serrar ussa». Sch’il code d’urgenza vegn duvrà u suenter tschintg emprovas faussas vegn in messadi push. «Segirar MoveEye» metta tut ils parameters cun ils pleds-clav WLAN e las clavs en il tresor e restaurescha els. Telechargia la datoteca da segirezza mintga trais mais: ella resta criptada e s’avra er senza MoveEye (program tresor_oeffnen.py). <b>Sch’il pled-clav ed il palpiri d’urgenza èn pers, è il cuntegn pers</b> – nagin na po gidar. Tgi che ha vis il code d’urgenza po entrar fin ch’in nov è confermà; veglias segirezzas s’avran adina cun il vegl code. Il tresor s’avra mo sur la pagina segira (https) u sin l’apparat sez. Tgi che ha ils dretgs dal sistem sin l’apparat pudess leger durant ch’il tresor è avert."),
 }
 _hp_en_trs = HELP_PAGE.find('<div lang="en">')
 if _hp_en_trs > 0:

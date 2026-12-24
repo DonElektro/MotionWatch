@@ -55,8 +55,19 @@ def trs_secure(req):
 
 
 def trs_who(g_):
+    """(key, name, administrator). The key of the administrator is one that no user can have (a user may be called «admin»)"""
     w = tausch_who(g_)
-    return w["key"], w["name"], bool(w["is_admin"])
+    return "@admin" if w["is_admin"] else w["key"], w["name"], bool(w["is_admin"])
+
+
+def trs_push_on():
+    """can a message go out at all? (the same question as in tausch_push_send)"""
+    try:
+        n = getattr(WATCH_REF.get("w"), "notifier", None)
+        return bool(n is not None and n.configured() and CFG.get("notify_on"))
+    except Exception as _qe:
+        log_quiet("tresor.push_on", _qe)
+        return False
 
 
 def trs_push(key, **kv):
@@ -320,10 +331,18 @@ def _trs_routes(app, reply, body):
             trs_push("{n} wrong tries to open the vault ({who}).", n=n, who=name)
         return note
 
-    def opened(tok, s, name, how):
-        log_event("web", f"Vault: opened by {name}" + (" with the EMERGENCY CODE" if s["mode"] == "nf" else "") + how)
-        if s["mode"] == "nf":
+    def said(name, how, nf):
+        log_event("web", f"Vault: opened by {name}" + (" with the EMERGENCY CODE" if nf else "") + how)
+        if nf:
             trs_push("The vault was opened with the emergency code ({who}).", who=name)
+
+    def tries(name, how):
+        """what trs_open / trs_imp_open report: wrong tries, the address for the counter of the emergency code, the right emergency code at once"""
+        return {"note": wrong(name), "ip": "" if web_pw_active() else request.remote_addr or "", "used": lambda: said(name, how, True)}
+
+    def opened(tok, s, name, how):
+        if s["mode"] != "nf":                                # (the emergency code: already said)
+            said(name, how, False)
         if s["mode"] == "pw" and not how:
             trs_snap_auto(s)
         return {"ok": True, "token": tok, "left": trs_left(s)}
@@ -344,7 +363,8 @@ def _trs_routes(app, reply, body):
             b, prob = trs_base()
             if prob == "missing" or not b:
                 raise TrsErr("The chosen drive is not plugged in - the vault is on it.", 503)
-            return answer({"ok": True, "have": trs_exists(), "admin": adm, "wait": trs_wait(key), "min": TRS_PW_MIN, "idle": int(TRS_IDLE),
+            return answer({"ok": True, "have": trs_exists(), "admin": adm, "wait": trs_wait(key),
+                           "wait_nf": trs_wait(trs_nf_key(key, "" if web_pw_active() else request.remote_addr or "")), "push": trs_push_on(), "min": TRS_PW_MIN, "idle": int(TRS_IDLE),
                            "ro": prob == "ro", "pdf": bool(shutil.which("pdftoppm"))})
         except TrsErr as e:
             return answer(dict(e.more, ok=False, admin=adm, error=tr(e.key, L)))
@@ -364,7 +384,7 @@ def _trs_routes(app, reply, body):
             trs_snap_auto(s)
             return answer({"ok": True, "token": tok, "left": trs_left(s), "code": code, "qr": qr_svg(code)})
         if a == "open":
-            tok, s = trs_open(d.get("password"), str(d.get("code") or ""), key, name, wrong(name))
+            tok, s = trs_open(d.get("password"), str(d.get("code") or ""), key, name, **tries(name, ""))
             return answer(opened(tok, s, name, ""))
         if a == "close":
             trs_close(request.headers.get("X-Tresor") or d.get("token") or "")
@@ -384,7 +404,7 @@ def _trs_routes(app, reply, body):
             if a == "imp_start":
                 return answer(dict(trs_imp_start(d.get("size")), ok=True))
             if a == "imp_open":
-                tok, s = trs_imp_open(d.get("password"), str(d.get("code") or ""), key, name, wrong(name))
+                tok, s = trs_imp_open(d.get("password"), str(d.get("code") or ""), key, name, **tries(name, " (backup played back)"))
                 return answer(opened(tok, s, name, " (backup played back)"))
             trs_imp_drop()
             return answer({"ok": True})
@@ -409,7 +429,7 @@ def _trs_routes(app, reply, body):
         elif a == "up_abort":
             trs_up_abort(s, d.get("up"))
         elif a == "password":
-            trs_pw_change(s, d.get("old"), d.get("password"))
+            trs_pw_change(s, d.get("old"), d.get("password"), wrong(name))
             log_event("web", f"Vault: password changed by {name}")
             trs_push("The password of the vault was changed ({who}).", who=name)
         elif a == "code_new":

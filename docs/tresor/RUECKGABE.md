@@ -26,8 +26,8 @@ Zweig `wip-531-tresor`, Basis `real-5290` (7f47d87). Codewort des Besitzers 24.1
 
 ## Für die Sicherheitsprüfung
 - Einstieg: `gate()`, `ses()` und `guarded()` in `_trs_routes`, `trs_try`, `trs_stream`, `trs_imp_open`, `trs_change`.
-- Bewusst angenommen: Wer das laufende Gerät als root beherrscht, während der Tresor offen ist, kann mitlesen. Ein älterer Stand des **ganzen** Ordners wird nicht erkannt.
-- Ist kein Web-Passwort gesetzt, sind alle «Administrator» und teilen sich die Wartezeit nach falschen Versuchen.
+- Bewusst angenommen: Wer das laufende Gerät als root beherrscht, während der Tresor offen ist, kann mitlesen. Ein älterer Stand des Ordners oder einzelner Dateien wird nicht erkannt (FORMAT.md).
+- Ist kein Web-Passwort gesetzt, sind alle «Administrator» und teilen sich die Wartezeit nach falschen Passwörtern; der Notfall-Code zählt dann je Netzwerk-Adresse.
 
 ## Nicht getestet
 - Auf einem echten Pi: Dauer beim Öffnen (geschätzt etwa eine halbe Sekunde, hier 0,3 s), WLAN-Passwörter lesen und zurückspielen (nur nachgestellt), Tailscale.

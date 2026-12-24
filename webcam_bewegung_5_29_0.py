@@ -327,7 +327,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_29_0.zip"
-ZD_SHA256 = "55e21c3a65aa594213602a687dc45220f12a545a38d1518d9cc712d1f7d9a186"
+ZD_SHA256 = "78b8ce1c1211bd4ea05040f065655c5ed52a21a8bec3366c6e110ad46e34cf35"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -119786,6 +119786,7 @@ _HX_TRESOR = _zd('639zzzzzzzzzzzzzmc_tresor_seite/HX_TRESOR', _zd_hx_en((
 	'The newest list was damaged - this is the one before. Please check what is missing.',
 	'Opened with the emergency code on {d}. Print a new paper, then the old code is not valid any more.',
 	'New emergency paper',
+	'Push messages are switched off: nobody gets a message when the emergency code is used.',
 	'The emergency paper is not confirmed yet.',
 	'The last backup is older than three months.',
 	'Notes',

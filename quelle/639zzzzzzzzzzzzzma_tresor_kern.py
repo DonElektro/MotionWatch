@@ -32,6 +32,8 @@ TRS_REMIND = 91 * 86400
 TRS_SNAPS = 5
 TRS_PW_MIN = 10
 TRS_KDF = {"n": 1 << 17, "r": 8, "p": 1}                    # 128 MB memory, about half a second on a Pi 5
+TRS_KDF_MEM = 128 << 20                                     # the most a head may ask for (what TRS_KDF needs): a prepared backup cannot eat the memory
+TRS_NF_MAX = 64                                             # so many counters of the emergency code are kept
 TRS_FREE = 3                                                # so many wrong tries without a wait
 TRS_WAIT_MAX = 900.0
 TRS_ALPH = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"               # Crockford Base32: no I, L, O, U
@@ -73,7 +75,7 @@ def trs_hkdf(key, salt, info):
 
 def trs_scrypt(secret, k):
     n, r, p = int(k["n"]), int(k["r"]), int(k["p"])
-    if n & (n - 1) or not (1 << 14) <= n <= (1 << 20) or not 1 <= r <= 16 or not 1 <= p <= 4 or 128 * n * r > 1 << 30:
+    if n & (n - 1) or not 1 << 14 <= n or not 1 <= r <= 8 or p != 1 or 128 * n * r > TRS_KDF_MEM:
         raise TrsErr("The vault file is damaged.")
     try:
         return _trs_hash.scrypt(secret, salt=bytes.fromhex(k["salt"]), n=n, r=r, p=p, maxmem=128 * n * r + 64 * 1024 * 1024, dklen=32)
@@ -274,13 +276,16 @@ def trs_exists():
 
 
 def _trs_heal(b):
-    """a power cut between the two renames of «play back a backup»: the checked new one takes its place"""
+    """a power cut between the two renames of «play back a backup»: the checked new one takes its place. A power cut before the first
+    one: the present vault stays, the unfinished copy goes (else it would come up when the present one is put aside)"""
     d, n = os.path.join(b, "tresor"), os.path.join(b, "tresor.bereit")
     if os.path.isdir(n) and not os.path.isdir(d):
         try:
             os.rename(n, d); _trs_sync_dir(b)
         except OSError as _qe:
             log_quiet("tresor.heal", _qe)
+    elif os.path.isdir(n) and os.path.exists(os.path.join(d, "tresor.json")):
+        shutil.rmtree(n, ignore_errors=True)
 
 
 def _trs_can_write():
@@ -292,10 +297,12 @@ def _trs_can_write():
 
 # ---- the list (names, notes, logins, bin) - always encrypted as a whole --------------------------------------------------------------
 def _trs_idx_new():
-    return {"v": 1, "rev": 0, "items": [], "snaps": [], "log": [], "paper": False, "used": 0}
+    return {"v": 1, "rev": 0, "items": [], "snaps": [], "log": [], "paper": False, "used": 0, "old": 0}
 
 
 def _trs_idx_load(d, vid, mk):
+    """the list. «old» (time) = an older one had to be taken: this stays in the list for good - then no file is ever deleted by itself, because
+    it may belong to an entry that only the lost list knew, and the page warns"""
     bad = False
     for n in ("liste.mwt", "liste.mwt.neu", "liste.mwt.alt"):
         p = os.path.join(d, n)
@@ -307,7 +314,8 @@ def _trs_idx_load(d, vid, mk):
                 x = json.loads(b"".join(trs_stream(f, z, mk, vid, b"L", "")).decode("utf-8"))
             if isinstance(x, dict) and isinstance(x.get("items"), list):
                 x = dict(_trs_idx_new(), **x)
-                x["_old"] = bad                              # an older list: nothing is tidied up then
+                if bad or n.endswith(".alt"):                # (only «.neu» is there: a power cut between the two renames, it is the newest)
+                    x["old"] = x["old"] or int(time.time())
                 return x
             bad = True
         except FileNotFoundError:
@@ -326,7 +334,6 @@ def _trs_idx_save(s):
         raise TrsErr("The vault is full.")
     p = os.path.join(TRS["idx_dir"], "liste.mwt")
     trs_write(p, trs_pack(s["mk"], s["vid"], b"L", _trs_rand.token_hex(16), data), keep=p + ".alt")
-    x["_old"] = False
 
 
 class trs_change:
@@ -391,7 +398,7 @@ def _trs_tidy(s):
     """after opening: the bin after 30 days, files that belong to nothing (a power cut in the middle of an upload)"""
     d, now = TRS["idx_dir"], time.time()
     x = TRS["idx"]
-    if x.get("_old"):
+    if x["old"]:
         return
     gone = [i for i in x["items"] if i.get("del") and now - i["del"] > TRS_TRASH]
     if gone:
@@ -414,6 +421,20 @@ def _trs_tidy(s):
 
 
 # ---- wrong tries: a growing wait per person, also after a restart; never for ever ---------------------------------------------------------
+# The emergency code has its own counter: whoever keeps guessing passwords cannot keep the owner with the paper out. Without a web password
+#   everybody is the same person, so its counter is then also per address (130 bits cannot be guessed, whatever the number of addresses).
+def trs_nf_key(who, ip=""):
+    """the counter of the emergency code; ip = the real address of the connection, never one from a header line. IPv6: the network (/64)"""
+    try:
+        import ipaddress
+        a = ipaddress.ip_address(str(ip).split("%")[0])
+        a = getattr(a, "ipv4_mapped", None) or a
+        ip = str(a) if a.version == 4 else str(ipaddress.ip_network((int(a), 64), strict=False).network_address)
+    except ValueError:
+        ip = ""
+    return "nf|%s|%s" % (who, ip)
+
+
 def _trs_fail_file():
     return os.path.join(DATA_DIR, "tresor_versuche.json")
 
@@ -464,6 +485,12 @@ def trs_try(key, fn, note=None):
         if w:
             raise TrsErr("Too many wrong tries - wait {n} seconds.", 429, {"n": w}, wait=w)
         F = _trs_fails()
+        now = time.time()
+        for k in [k for k, v in F.items() if k != key and now - v["t"] > 86400]:
+            F.pop(k)
+        nf = sorted((k for k in F if k.startswith("nf|") and k != key), key=lambda k: F[k]["t"])
+        for k in nf[:max(0, len(nf) - TRS_NF_MAX + 1)]:      # (never one of a password: those are as many as there are users)
+            F.pop(k)
         e = F.setdefault(key, {"n": 0, "t": 0.0})
         e.update(n=e["n"] + 1, t=time.time())
         n = e["n"]
@@ -589,8 +616,8 @@ def trs_setup(pw, who, name):
     return tok, s, code
 
 
-def trs_open(pw, code, who, name, note=None):
-    """open with the password or the emergency code -> (token, session)"""
+def trs_open(pw, code, who, name, note=None, ip="", used=None):
+    """open with the password or the emergency code -> (token, session). used() = the emergency code was right (also if the list is damaged then)"""
     d = trs_dir()
     if not trs_exists():
         raise TrsErr("There is no vault yet.", 404)
@@ -605,7 +632,9 @@ def trs_open(pw, code, who, name, note=None):
         if not isinstance(pw, str) or not pw or len(pw) > 500:
             raise TrsErr("Enter the password.")
         secret = trs_pw(pw)
-    mk = trs_try(who, lambda: trs_unwrap(h, kind, secret), note)
+    mk = trs_try(trs_nf_key(who, ip) if code else who, lambda: trs_unwrap(h, kind, secret), note)
+    if code and used:
+        used()
     tok, s = _trs_session(d, h["id"], mk, who, name, kind)
     try:
         with trs_change(s) as x:
@@ -621,14 +650,14 @@ def trs_open(pw, code, who, name, note=None):
     return tok, s
 
 
-def trs_pw_change(s, old, new):
+def trs_pw_change(s, old, new, note=None):
     """a new password: only the wrapped key changes, no file is written again. Opened with the emergency code: without the old one"""
     trs_pw_check(new)
     _trs_can_write()
     d = TRS["idx_dir"]
     h = trs_head(d)
     if s["mode"] != "nf":
-        mk = trs_try(s["who"], lambda: trs_unwrap(h, "pw", trs_pw(old or "")))
+        mk = trs_try(s["who"], lambda: trs_unwrap(h, "pw", trs_pw(old or "")), note)
         trs_wipe(mk)
     w = trs_wrap(s["mk"], s["vid"], "pw", trs_pw(new))
     with TRS["lock"]:
@@ -709,7 +738,7 @@ def trs_list(s):
             out.append(e)
         f = os.path.join(TRS["idx_dir"], "stand.json")
         return {"items": out, "snaps": [{k: a.get(k) for k in ("id", "t", "ver", "z", "why")} for a in x["snaps"]], "log": x["log"][:30],
-                "paper": bool(x["paper"]), "used": x["used"], "mode": s["mode"], "old": bool(x.get("_old")),
+                "paper": bool(x["paper"]), "used": x["used"], "mode": s["mode"], "old": bool(x["old"]),
                 "backup": trs_stand(f).get("backup", 0), "due": trs_due(f), "ups": tausch_limits()["file"]}
 
 
@@ -880,7 +909,7 @@ def trs_up_finish(s, uid):
             with trs_change(s) as x:
                 if u["kind"] == "snap":
                     x["snaps"].insert(0, dict(e, **u["more"]))
-                    old = [a["id"] for a in x["snaps"][TRS_SNAPS:]]
+                    old = [] if x["old"] else [a["id"] for a in x["snaps"][TRS_SNAPS:]]
                     del x["snaps"][TRS_SNAPS:]
                 else:
                     x["items"].insert(0, dict(e, k="file", n=u["name"]))
@@ -1064,7 +1093,7 @@ def trs_imp_chunk(uid, off, data):
         return i["have"]
 
 
-def trs_imp_open(pw, code, who, name, note=None):
+def trs_imp_open(pw, code, who, name, note=None, ip="", used=None):
     """check the uploaded backup completely (every piece of every file), then it becomes the vault; the present one stays beside it"""
     with TRS["lock"]:
         i = TRS["imp"]
@@ -1076,12 +1105,19 @@ def trs_imp_open(pw, code, who, name, note=None):
     src, neu = os.path.join(trs_imp_dir(), "datei.tar"), os.path.join(trs_imp_dir(), "neu")
     parts = {}
     try:
-        with _trs_tar.open(src, "r:") as t:
-            for m in t:
+        with open(src, "rb") as f:                           # (only plain entries, header by header: a prepared long name is never read)
+            pos = 0
+            while True:
+                f.seek(pos)
+                b_ = f.read(512)
+                if len(b_) < 512 or not any(b_):
+                    break
+                m = _trs_tar.TarInfo.frombuf(b_, "utf-8", "surrogateescape")
                 ok = m.name in ("tresor.json", "liste.mwt") or (m.name.startswith("f/") and m.name.endswith(".mwt") and TRS_ID.match(m.name[2:-4]))
-                if not m.isreg() or not ok or m.name in parts or len(parts) > 3 * TRS_ITEMS_MAX:
+                if not m.isreg() or not ok or m.size < 0 or m.name in parts or len(parts) > 3 * TRS_ITEMS_MAX:
                     raise bad
-                parts[m.name] = (m.offset_data, m.size)
+                parts[m.name] = (pos + 512, m.size)
+                pos += 512 + (m.size + 511) // 512 * 512
         if parts["tresor.json"][1] > 65536 or parts["liste.mwt"][1] > TRS_IDX_MAX:
             raise bad
         with open(src, "rb") as f:
@@ -1095,7 +1131,9 @@ def trs_imp_open(pw, code, who, name, note=None):
     c = trs_code_clean(code) if code else ""
     if code and not c:
         raise TrsErr("The emergency code has a typing mistake - compare every group with the paper.")
-    mk = trs_try(who, lambda: trs_unwrap(h, kind, b"nf|" + c.encode() if code else trs_pw(pw or "")), note)
+    mk = trs_try(trs_nf_key(who, ip) if code else who, lambda: trs_unwrap(h, kind, b"nf|" + c.encode() if code else trs_pw(pw or "")), note)
+    if code and used:
+        used()
     dmg = TrsErr("The backup is damaged or incomplete - nothing was changed.", 422)
     try:
         shutil.rmtree(neu, ignore_errors=True)
@@ -1128,7 +1166,7 @@ def trs_imp_open(pw, code, who, name, note=None):
             os.rename(neu, ready); _trs_sync_dir(b)
             for k in list(TRS["ses"]):
                 _trs_end(k)
-            trs_aside()
+            trs_aside(ready=True)
             os.rename(ready, d); _trs_sync_dir(b)
     except (KeyError, TypeError, ValueError):
         trs_wipe(mk)
@@ -1149,12 +1187,14 @@ def trs_imp_open(pw, code, who, name, note=None):
     return tok, s
 
 
-def trs_aside():
-    """the present vault goes aside (a folder tresor.alt-<time> on the drive): nothing is ever deleted here"""
+def trs_aside(ready=False):
+    """the present vault goes aside (a folder tresor.alt-<time> on the drive): it is never deleted. ready = a played back one takes its place"""
     with TRS["lock"]:
         d = trs_dir()
         for k in list(TRS["ses"]):
             _trs_end(k)
+        if not ready:
+            _trs_heal(os.path.dirname(d))
         if os.path.isdir(d):
             n = d + ".alt-" + datetime.now().strftime("%Y%m%d-%H%M%S")
             while os.path.exists(n):
