@@ -15,14 +15,14 @@ const Texturen = preload("res://scripts/bergtal_texturen.gd")
 const Flora = preload("res://scripts/bergtal_stil_flora.gd")
 
 # umg: ambient light × · bel: exposure × · farbe, farb_k: its colour towards … · dunst, dunst_k: haze colour towards … (× day light) ·
-# satt, ton: the green in the window · blumen: how many more flowers (0 = none)
+# satt, ton: the green in the window, how far towards which colour (fenster_ton.gdshaderinc) · blumen: how many more flowers (0 = none)
 const TAFEL := {
-	"fruehling": {"umg": 1.25, "bel": 1.05, "farbe": Color(0.72, 0.78, 0.82), "farb_k": 0.4, "dunst": Color(0.76, 0.82, 0.84), "dunst_k": 0.4,
-		"satt": 0.3, "ton": Vector3(0.86, 1.08, 0.8), "blumen": 1.0},
-	"sommer": {"umg": 1.3, "bel": 1.05, "farbe": Color(0.86, 0.8, 0.68), "farb_k": 0.55, "dunst": Color(0.86, 0.84, 0.7), "dunst_k": 0.6,
-		"satt": 0.35, "ton": Vector3(0.88, 1.05, 0.75), "blumen": 1.0},
-	"herbst": {"umg": 1.25, "bel": 1.05, "farbe": Color(0.92, 0.77, 0.58), "farb_k": 0.6, "dunst": Color(0.92, 0.79, 0.58), "dunst_k": 0.6,
-		"satt": 0.25, "ton": Vector3(1.04, 1.0, 0.8), "blumen": 0.0},
+	"fruehling": {"umg": 1.25, "bel": 1.03, "farbe": Color(0.74, 0.78, 0.8), "farb_k": 0.4, "dunst": Color(0.78, 0.81, 0.82), "dunst_k": 0.35,
+		"satt": 0.55, "ton": Vector3(0.72, 1.4, 0.22), "blumen": 1.0},
+	"sommer": {"umg": 1.25, "bel": 1.02, "farbe": Color(0.88, 0.79, 0.64), "farb_k": 0.55, "dunst": Color(0.87, 0.82, 0.71), "dunst_k": 0.45,
+		"satt": 0.6, "ton": Vector3(0.86, 1.31, 0.17), "blumen": 1.0},
+	"herbst": {"umg": 1.35, "bel": 1.05, "farbe": Color(0.93, 0.77, 0.58), "farb_k": 0.6, "dunst": Color(0.92, 0.8, 0.62), "dunst_k": 0.5,
+		"satt": 0.55, "ton": Vector3(1.3, 1.05, 0.2), "blumen": 0.0},
 	"winter": {"umg": 1.0, "bel": 1.0, "farbe": Color(0.5, 0.64, 1.0), "farb_k": 0.4, "dunst": Color(0.72, 0.74, 0.78), "dunst_k": 0.0,
 		"satt": 0.0, "ton": Vector3.ONE, "blumen": 0.0},
 }

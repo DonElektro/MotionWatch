@@ -66,7 +66,7 @@ void fragment() {
 	c *= mix(mix(0.62, 0.95, far_k), mix(1.2, 1.05, far_k), smoothstep(0.0, 0.8, h));   // dark between the blades, light tips (from afar: even, like the ground)
 	c = mix(c, c * vec3(1.25, 1.14, 0.72), h * h * (0.25 + 0.4 * dry) + 0.3 * (rnd - 0.5) * h);   // dry, yellowish tips
 	c *= 1.0 + 0.12 * v_gust * h;
-	c = fenster_gruen(c, 1.0, CAMERA_VISIBLE_LAYERS);                            // (only the window of the player, bergtal_stil.gd)
+	c = fenster_gruen(c, 0.6, CAMERA_VISIBLE_LAYERS);                            // (only the window of the player, bergtal_stil.gd)
 	c = mix(c, vec3(0.9, 0.92, 0.95), snow_amount * smoothstep(0.1, 0.6, h + 0.3));
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;                                                        // both sides lit like the ground

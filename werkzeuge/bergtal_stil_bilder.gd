@@ -13,7 +13,9 @@ const ORTE := {
 	"wiese": [[-62.0, 1.8, 196.0], [-120.0, 0.5, 130.0], 10.5],
 	"huette": [[26.0, 2.2, 34.0], [52.0, 1.0, 2.0], 10.5],
 	"see": [[-168.0, 2.4, -322.0], [-70.0, 0.5, -390.0], 11.0],
-	"hospiz": [[62.0, 2.2, 826.0], [18.0, 3.0, 790.0], 11.0],
+	"hospiz": [[46.0, 2.5, 800.0], [18.0, 4.0, 790.0], 11.0],
+	"hospiz2": [[42.0, 4.0, 768.0], [18.0, 3.0, 792.0], 11.0],
+	"hospiz3": [[66.0, 16.0, 806.0], [18.0, 3.0, 789.0], 11.0],
 	"pass": [[-20.0, 2.5, 760.0], [30.0, 2.0, 800.0], 14.0],
 	"moor": [[-430.0, 2.5, -230.0], [-500.0, 0.5, -290.0], 11.0],
 	"gipfel": [[-790.0, 3.0, 522.0], [-300.0, 40.0, 200.0], 11.0],
@@ -164,7 +166,7 @@ func _paar(name: String) -> void:
 	for r in range(4):                                           # old, new, old, new: the machine gets warm
 		var an := r % 2 == 1
 		_stil(an)
-		await _warte(1.0)
+		await _warte(2.0)
 		var f0 := Engine.get_frames_drawn()
 		var t0 := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t0 < int(float(_arg("--messen", "3")) * 1000.0):
@@ -231,6 +233,9 @@ func _nachweis(j: String) -> void:
 
 
 func _anzeigen(on: bool) -> void:
+	for n in root.find_children("*", "Label3D", true, false):    # names of the places
+		if not on:
+			n.transparency = 1.0
 	for n in root.find_children("*", "CanvasLayer", true, false):
 		if on and n.has_meta("bt_aus"):
 			n.visible = true
