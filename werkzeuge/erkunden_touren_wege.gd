@@ -12,7 +12,7 @@ const RAND := 90.0
 const MAX_STEIL := 0.95
 # id -> die Stationen (Tal-Meter): Start, Funde, Ziel
 const STATIONEN := {
-	"see": [Vector2(66, -4), Vector2(-198, -592), Vector2(107, -424), Vector2(66, -4)],
+	"see": [Vector2(66, -4), Vector2(-195, -588), Vector2(107, -424), Vector2(66, -4)],
 	"kapelle": [Vector2(66, -4), Vector2(214, -334), Vector2(210, -693)],
 	"gletscher": [Vector2(66, -4), Vector2(256, 249), Vector2(486, 285), Vector2(441, 212), Vector2(486, 285), Vector2(641, 440)],
 	"pass": [Vector2(66, -4), Vector2(28, 794), Vector2(-26, 846), Vector2(2, 897)]}

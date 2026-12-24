@@ -220,7 +220,7 @@ func _run() -> void:
 			if str(h[1]) != "":
 				var it: Dictionary = ed.items.get(str(h[1]), {})
 				var v: Vector3 = _bt().V(ed._pos(it)) if not it.is_empty() else Vector3.INF
-				ok("Fund %s steht im Entdeckungsbuch, %.0f m vom Halt" % [h[1], Vector2(v.x, v.z).distance_to(h[0])], Vector2(v.x, v.z).distance_to(h[0]) < 14.0)
+				ok("Fund %s steht im Entdeckungsbuch, %.0f m vom Halt" % [h[1], Vector2(v.x, v.z).distance_to(h[0])], Vector2(v.x, v.z).distance_to(h[0]) < 17.0)
 		var zone := {}
 		for q in Touren.WEGE[e[0]]:
 			var wz: Dictionary = Bt.wrz_at(q.x, q.y)

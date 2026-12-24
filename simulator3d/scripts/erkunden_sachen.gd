@@ -723,7 +723,7 @@ func _wahl_zeigen() -> void:
 	if pad and (_wahl == "" or not L.any(func(b): return str(b.name) == _wahl)):
 		_wahl = ""
 		for b in L:
-			if str(b.name) != "zu":
+			if not str(b.name) in ["zu", "zurueck"]:
 				_wahl = str(b.name)
 				break
 	for b in L:

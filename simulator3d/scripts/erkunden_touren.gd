@@ -20,7 +20,7 @@ const DA := 9.0                      # m: so nah = beim Fund / am Ziel
 # id, Name, Text, Halte: [Tal-Ort, Eintrag im Entdeckungsbuch ("" = nur das Ziel), Name]
 const TOUREN := [
 	["see", "Seerunde", "Rund um den Gumpisee und zurück zur Alp Tschuggen.",
-		[[Vector2(-198, -592), "berg.ort.tuffwasserfall", "Der Tuffwasserfall"], [Vector2(107, -424), "berg.ort.felsturm", "Der Gumpizahn"],
+		[[Vector2(-195, -588), "berg.ort.tuffwasserfall", "Der Tuffwasserfall"], [Vector2(107, -424), "berg.ort.felsturm", "Der Gumpizahn"],
 			[Vector2(66, -4), "", "Alp Tschuggen"]]],
 	["kapelle", "Kapellenweg", "Durch die Schlucht zum Gumpifall und weiter zur Kapelle St. Jodern.",
 		[[Vector2(214, -334), "berg.ort.wasserfallhoehle", "Die Höhle hinter dem Gumpifall"], [Vector2(210, -693), "berg.ort.kapelle", "Kerzen in St. Jodern"]]],
@@ -37,7 +37,7 @@ const WEGE := {
 		Vector2(-30, -88), Vector2(-54, -100), Vector2(-72, -122), Vector2(-90, -146), Vector2(-106, -170), Vector2(-122, -194), Vector2(-140, -218),
 		Vector2(-154, -242), Vector2(-166, -266), Vector2(-178, -290), Vector2(-190, -314), Vector2(-198, -338), Vector2(-196, -358), Vector2(-196, -360),
 		Vector2(-200, -360), Vector2(-200, -384), Vector2(-202, -408), Vector2(-190, -432), Vector2(-166, -456), Vector2(-142, -474), Vector2(-128, -496),
-		Vector2(-146, -520), Vector2(-162, -544), Vector2(-180, -568), Vector2(-198, -592), Vector2(-178, -568), Vector2(-158, -544), Vector2(-140, -520),
+		Vector2(-146, -520), Vector2(-162, -544), Vector2(-180, -568), Vector2(-195, -588), Vector2(-178, -568), Vector2(-158, -544), Vector2(-140, -520),
 		Vector2(-122, -496), Vector2(-98, -488), Vector2(-74, -484), Vector2(-50, -482), Vector2(-26, -478), Vector2(-2, -474), Vector2(22, -454),
 		Vector2(44, -430), Vector2(62, -406), Vector2(86, -400), Vector2(110, -400), Vector2(112, -398), Vector2(118, -398), Vector2(118, -420),
 		Vector2(112, -426), Vector2(106, -424), Vector2(112, -426), Vector2(116, -422), Vector2(118, -400), Vector2(118, -398), Vector2(114, -398),
