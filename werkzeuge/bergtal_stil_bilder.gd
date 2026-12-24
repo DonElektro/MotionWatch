@@ -63,7 +63,6 @@ func _stil(an: bool) -> void:
 	Stil.test_aus = not an
 	var st = bt().tal.get_node_or_null("bergtal_stil")
 	if st == null:
-		print("BT kein Stil-Knoten")
 		return
 	st.sofort()
 	if st.flora != null and is_instance_valid(st.flora):
@@ -130,7 +129,10 @@ func _maggie() -> void:
 	st.control({"do": "start"})
 	print("BT maggie start ", Time.get_ticks_msec())
 	await _warte(1.0)
+	var monat := {"fruehling": "5", "sommer": "7", "herbst": "10", "winter": "1"}      # (else today's sun: dark in December)
 	for id in _arg("--jahr", "herbst,winter,fruehling,sommer").split(","):
+		m.season = monat[id]
+		m._sun_cache = [-1.0, Vector2.ZERO]
 		st.control({"do": "region", "id": id})
 		for i in range(600):
 			await process_frame
@@ -163,7 +165,10 @@ func _paar(name: String) -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s%s_%s.png" % [aus, name, "neu" if an else "alt"])
 		if an:
-			var st = bt().tal.get_node("bergtal_stil")
+			var st = bt().tal.get_node_or_null("bergtal_stil")
+			if st == null:
+				print("BT ", name, " ohne Stil (MW_STIL)")
+				continue
 			print("BT %s kraft %.2f eigene_umgebung %s blumen %d halme %d amb %.2f/%.2f sonne %.1f berg %.2f stunde %.1f wetter %s cam %s" % [name, st.kraft, m.view_cam.environment != null, st.flora.n_blumen if st.flora != null else 0, st.flora.n_halme if st.flora != null else 0,
 					m.env.ambient_light_energy, m.view_cam.environment.ambient_light_energy if m.view_cam.environment != null else -1.0, m.sun_pos().x, m.sun_behind_hills(), m.hour(), m.weather, bt().V(m.view_cam.global_position)])
 	if _hat("--probe"):
@@ -262,6 +267,28 @@ func _probe(name: String) -> void:
 			var mo = mi.material_override
 			print("BT probe flaeche ", mi.get_path(), " ", ab, " ", mo.shader.resource_path if mo is ShaderMaterial and mo.shader != null else mo, " ecken ", mi.mesh.surface_get_array_len(0) if mi.mesh is ArrayMesh else -1,
 					" bis ", mi.visibility_range_end)
+	var alle: Array = root.find_children("*", "GeometryInstance3D", true, false).filter(func(n): return n.is_visible_in_tree())
+	var hell := func() -> float:
+		await _frames(3)
+		await RenderingServer.frame_post_draw
+		return root.get_texture().get_image().get_pixel(640, 600).get_luminance()
+	var h0: float = await hell.call()
+	print("BT probe suche unter ", alle.size(), " Teilen, Helligkeit ", h0)
+	while alle.size() > 1 and h0 > 0.9:
+		var teil := alle.slice(0, alle.size() / 2)
+		for n in teil:
+			n.visible = false
+		var h: float = await hell.call()
+		for n in teil:
+			n.visible = true
+		alle = teil if h < h0 - 0.05 else alle.slice(alle.size() / 2)
+	if alle.size() == 1:
+		var g: GeometryInstance3D = alle[0]
+		g.visible = false
+		var h1: float = await hell.call()
+		g.visible = true
+		print("BT probe gefunden ", g.get_class(), " ", g.get_path(), " ohne: ", h1, " ebene ", g.layers, " ", (bt().tal.global_transform.affine_inverse() * g.global_transform) * g.get_aabb(), " material ", g.material_override,
+				" ", g.material_override.shader.resource_path if g.material_override is ShaderMaterial else "", " ", g.material_override.albedo_color if g.material_override is StandardMaterial3D else "", " vorher ", g.get_parent().get_child(maxi(0, g.get_index() - 1)), " bis ", g.visibility_range_end)
 	for v in ["normal"]:
 		var c0 := {}
 		var s0 = m.sun.shadow_enabled

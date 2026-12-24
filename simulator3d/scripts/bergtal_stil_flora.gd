@@ -48,7 +48,7 @@ func aufsetzen(bt_, nah_, menge_: float, halme_: float) -> void:
 	if _sh == null:                                            # matt: stems and petals mirrored the sky (blue-grey)
 		_sh = Shader.new()
 		_sh.code = (load("res://shaders/blumen_streu.gdshader") as Shader).code.replace("ROUGHNESS = 0.75;", "ROUGHNESS = 1.0;\n	SPECULAR = 0.04;") \
-				.replace("vec3 c = pow(COLOR.rgb, vec3(2.2));", "vec3 c = pow(COLOR.rgb, vec3(2.2));\n	c *= c.g > c.r && c.g > c.b ? 2.4 : 1.0;")     # (stems: dark posts otherwise)
+				.replace("vec3 c = pow(COLOR.rgb, vec3(2.2));", "vec3 c = pow(COLOR.rgb, vec3(2.2));\n	c *= c.g > c.r && c.g > c.b ? 1.5 : 1.0;")     # (stems: dark posts otherwise)
 	_mat.shader = _sh
 	_mat.set_shader_parameter("noise_tex", m.noise_tex)
 	_mat.set_shader_parameter("fade_far", _weit)
@@ -117,7 +117,7 @@ func am_pass(x: float, z: float) -> bool:
 
 func _farbe(x: float, z: float) -> Color:
 	var c: Color = nah._col(x, z)
-	if c.g - c.b < 0.13 and am_pass(x, z):
+	if c.g < 0.4 and am_pass(x, z):
 		return Color(0.4, 0.47, 0.2, c.a)
 	return c
 

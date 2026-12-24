@@ -289,7 +289,7 @@ void fragment() {
 		float lum = clamp(dot(c, vec3(0.3, 0.55, 0.15)) / max(dot(czone, vec3(0.3, 0.55, 0.15)), 0.01), 0.6, 1.5);
 		c = mix(c, under * lum * (0.85 + 0.3 * fine), nk * 0.7);
 	}
-	c = fenster_gruen(c, max(max(green, grassy_v), forest_v * 0.7), CAMERA_VISIBLE_LAYERS);      // (only the window of the player, bergtal_stil.gd)
+	c = fenster_gruen(c, max(max(green, grassy_v), forest_v), CAMERA_VISIBLE_LAYERS);      // (only the window of the player, bergtal_stil.gd)
 	// rock on steep ground («wie auf den Fotos», Stockhorn): mostly light grey limestone in oblique layers (darker grey
 	// bands between), a little rusty iron and dark serpentine (big noise); same cost as before
 	vec3 gneis = vec3(0.24, 0.235, 0.22);

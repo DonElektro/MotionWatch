@@ -20,9 +20,9 @@ const Flora = preload("res://scripts/bergtal_stil_flora.gd")
 # flowers and tufts (0 = none) · berg: more ambient light where a mountain hides the sun × · schnee: exposure × in full sun
 const TAFEL := {
 	"fruehling": {"umg": 1.25, "bel": 1.03, "farbe": Color(0.74, 0.78, 0.8), "farb_k": 0.4, "dunst": Color(0.78, 0.81, 0.82), "dunst_k": 0.35,
-		"satt": 0.55, "ton": Vector3(0.72, 1.4, 0.22), "blumen": 1.0, "halme": 1.0, "berg": 1.5, "schnee": 1.0},
+		"satt": 0.5, "ton": Vector3(0.78, 1.34, 0.32), "blumen": 1.0, "halme": 1.0, "berg": 1.5, "schnee": 1.0},
 	"sommer": {"umg": 1.25, "bel": 1.02, "farbe": Color(0.88, 0.79, 0.64), "farb_k": 0.55, "dunst": Color(0.87, 0.82, 0.71), "dunst_k": 0.45,
-		"satt": 0.6, "ton": Vector3(0.86, 1.31, 0.17), "blumen": 1.0, "halme": 1.0, "berg": 1.5, "schnee": 1.0},
+		"satt": 0.5, "ton": Vector3(0.94, 1.23, 0.28), "blumen": 1.0, "halme": 1.0, "berg": 1.5, "schnee": 1.0},
 	"herbst": {"umg": 1.35, "bel": 1.05, "farbe": Color(0.93, 0.77, 0.58), "farb_k": 0.6, "dunst": Color(0.9, 0.8, 0.65), "dunst_k": 0.4,
 		"satt": 0.55, "ton": Vector3(1.3, 1.05, 0.2), "blumen": 0.0, "halme": 0.8, "berg": 1.5, "schnee": 1.0},
 	"winter": {"umg": 1.0, "bel": 1.0, "farbe": Color(0.5, 0.66, 1.0), "farb_k": 0.22, "dunst": Color(0.72, 0.74, 0.78), "dunst_k": 0.0,
