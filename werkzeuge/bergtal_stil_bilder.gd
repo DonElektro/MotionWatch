@@ -14,6 +14,8 @@ const ORTE := {
 	"huette": [[26.0, 2.2, 34.0], [52.0, 1.0, 2.0], 10.5],
 	"see": [[-168.0, 2.4, -322.0], [-70.0, 0.5, -390.0], 11.0],
 	"hospiz": [[46.0, 2.5, 800.0], [18.0, 4.0, 790.0], 11.0],
+	"hospiz4": [[-8.0, 2.4, 826.0], [18.0, 3.0, 792.0], 15.0],
+	"hospiz5": [[52.0, 2.6, 812.0], [16.0, 3.5, 788.0], 10.0],
 	"hospiz2": [[42.0, 4.0, 768.0], [18.0, 3.0, 792.0], 11.0],
 	"hospiz3": [[66.0, 16.0, 806.0], [18.0, 3.0, 789.0], 11.0],
 	"pass": [[-20.0, 2.5, 760.0], [30.0, 2.0, 800.0], 14.0],
@@ -126,6 +128,7 @@ func _maggie() -> void:
 	var st = m.maggie
 	st.control({"do": "reset"})
 	st.control({"do": "start"})
+	print("BT maggie start ", Time.get_ticks_msec())
 	await _warte(1.0)
 	for id in _arg("--jahr", "herbst,winter,fruehling,sommer").split(","):
 		st.control({"do": "region", "id": id})
@@ -133,7 +136,9 @@ func _maggie() -> void:
 			await process_frame
 			if st.region == id and bt() != null and bt().season == id:
 				break
+		print("BT maggie ", id, " da: ", st.region, " ", Time.get_ticks_msec())
 		await _warte(4.0)
+		print("BT maggie karten ", Time.get_ticks_msec())
 		for i in range(6):                                       # the cards at the beginning
 			st.control({"do": "los"})
 			await _warte(0.4)
@@ -141,6 +146,7 @@ func _maggie() -> void:
 		st.control({"do": "gehe_tal", "x": e[0][0], "z": e[0][1]})
 		await _warte(1.0)
 		st.control({"do": "kamera", "yaw": rad_to_deg(float(e[1])), "pitch": 0.22, "dist": 6.0})
+		print("BT maggie bild ", Time.get_ticks_msec())
 		await _paar("maggie_" + id)
 
 
@@ -149,6 +155,7 @@ func _paar(name: String) -> void:
 	if nah != null:
 		nah.fill_now()
 	_anzeigen(false)
+	print("BT ", name, " nahfeld ", Time.get_ticks_msec())
 	for an in [false, true]:
 		_stil(an)
 		await _warte(2.0 if an else 3.0)
@@ -246,7 +253,16 @@ func _probe(name: String) -> void:
 	var q: Vector3 = bt().V(m.view_cam.global_position + -m.view_cam.global_transform.basis.z * 14.0)
 	print("BT probe zone ", bt().zone(q.x, q.z), " farbe ", bt().tal.get_node("boden_nah")._col(q.x, q.z), " sonne ", m.sun.light_energy, " ", m.sun.visible, " nass ", mt.get_shader_parameter("wet"), " schnee ", mt.get_shader_parameter("snow_amount"),
 			" linie ", mt.get_shader_parameter("snow_line"), " puddle ", mt.get_shader_parameter("puddle"))
-	for v in ["normal", "ohne_schatten", "ohne_sonne", "ohne_relief", "ohne_foto", "ohne_glanz", "ohne_boden"]:
+	for n in bt().tal.find_children("*", "MeshInstance3D", true, false):      # which big flat thing lies there
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or not mi.visible or (mi.layers & 1) == 0:
+			continue
+		var ab: AABB = (bt().tal.global_transform.affine_inverse() * mi.global_transform) * mi.mesh.get_aabb()
+		if ab.size.x > 8.0 and ab.size.z > 8.0 and ab.grow(0.5).intersects(AABB(Vector3(q.x - 1.0, bt().H(q.x, q.z) - 3.0, q.z - 1.0), Vector3(2.0, 8.0, 2.0))):
+			var mo = mi.material_override
+			print("BT probe flaeche ", mi.get_path(), " ", ab, " ", mo.shader.resource_path if mo is ShaderMaterial and mo.shader != null else mo, " ecken ", mi.mesh.surface_get_array_len(0) if mi.mesh is ArrayMesh else -1,
+					" bis ", mi.visibility_range_end)
+	for v in ["normal"]:
 		var c0 := {}
 		var s0 = m.sun.shadow_enabled
 		var g0 = m.env.glow_enabled

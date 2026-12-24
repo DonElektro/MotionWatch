@@ -47,7 +47,8 @@ func aufsetzen(bt_, nah_, menge_: float, halme_: float) -> void:
 	_mat = ShaderMaterial.new()
 	if _sh == null:                                            # matt: stems and petals mirrored the sky (blue-grey)
 		_sh = Shader.new()
-		_sh.code = (load("res://shaders/blumen_streu.gdshader") as Shader).code.replace("ROUGHNESS = 0.75;", "ROUGHNESS = 1.0;\n	SPECULAR = 0.04;")
+		_sh.code = (load("res://shaders/blumen_streu.gdshader") as Shader).code.replace("ROUGHNESS = 0.75;", "ROUGHNESS = 1.0;\n	SPECULAR = 0.04;") \
+				.replace("vec3 c = pow(COLOR.rgb, vec3(2.2));", "vec3 c = pow(COLOR.rgb, vec3(2.2));\n	c *= c.g > c.r && c.g > c.b ? 2.4 : 1.0;")     # (stems: dark posts otherwise)
 	_mat.shader = _sh
 	_mat.set_shader_parameter("noise_tex", m.noise_tex)
 	_mat.set_shader_parameter("fade_far", _weit)
@@ -98,6 +99,29 @@ func alles_jetzt() -> void:
 		_feld(offen.pop_back())
 
 
+func am_pass(x: float, z: float) -> bool:
+	"""round the Hospiz: no trees stand there, but the map calls it forest (bare brown ground). Free: house, way to the door, parking,
+	road, mule track"""
+	var p := Vector2(x, z)
+	var d: Vector2 = (p - BT.HOSPICE).abs()
+	if p.distance_to(BT.HOSPICE) > 95.0 or (d.x < 9.0 and d.y < 13.0) or (d.y < 3.0 and x > BT.HOSPICE.x and x < BT.HOSPICE.x + 22.0):
+		return false
+	if p.distance_to(BT.PARKINGS[0][0]) < 20.0 or bt._near_way(x, z, 4.0):
+		return false
+	var sm: Array = bt.Orte.SAUM
+	for i in range(sm.size() - 1):
+		if Geometry2D.get_closest_point_to_segment(p, sm[i], sm[i + 1]).distance_to(p) < 1.6:
+			return false
+	return true
+
+
+func _farbe(x: float, z: float) -> Color:
+	var c: Color = nah._col(x, z)
+	if c.g - c.b < 0.13 and am_pass(x, z):
+		return Color(0.4, 0.47, 0.2, c.a)
+	return c
+
+
 func _feld(key: Vector2i) -> void:
 	felder[key] = []
 	var x0 := key.x * FELD
@@ -113,6 +137,7 @@ func _feld(key: Vector2i) -> void:
 			var zn: String = BT.zone(x, z)
 			var h: float = BT.H(x, z)
 			var ok: bool = zn in ["meadow", "pasture", "flowers"] and h < 760.0 and not nah._busy(x, z) and bt.forest_k(x, z, h) < 0.3
+			ok = ok or (zn == "meadow" and am_pass(x, z))
 			gibt = gibt or ok
 			art.append({"ok": ok, "zn": zn, "h": h, "sd": Streu._stream_d(BT, x, z) if ok else Vector2(99, 0)})
 	if not gibt:
@@ -141,7 +166,7 @@ func _feld(key: Vector2i) -> void:
 			continue
 		if (a["sd"] as Vector2).x < 9.0 and Streu._stream_d(BT, x, z).x < (a["sd"] as Vector2).y + 0.6:
 			continue
-		var c: Color = nah._col(x, z)
+		var c := _farbe(x, z)
 		if c.g - c.b < 0.13 or c.a < 0.5 or absf(nah._h(x + 1.5, z) - nah._h(x - 1.5, z)) + absf(nah._h(x, z + 1.5) - nah._h(x, z - 1.5)) > 2.0:
 			continue
 		var f := 0 if klein > 0.18 else (1 if _nz.get_noise_2d(x * 2.0, z * 2.0 + 300.0) > 0.0 and float(a["h"]) < 330.0 else 2)
@@ -197,7 +222,7 @@ func _buesche(key: Vector2i, x0: float, z0: float, rng: RandomNumberGenerator, a
 			var sd: Vector2 = Streu._stream_d(BT, x, z)
 			if sd.x < sd.y + 0.5:
 				continue
-		var c: Color = nah._col(x, z)
+		var c := _farbe(x, z)
 		if c.g - c.b < 0.13 or c.a < 0.5:
 			continue
 		var no := Vector3(nah._h(x - 2.0, z) - nah._h(x + 2.0, z), 4.0, nah._h(x, z - 2.0) - nah._h(x, z + 2.0)).normalized()

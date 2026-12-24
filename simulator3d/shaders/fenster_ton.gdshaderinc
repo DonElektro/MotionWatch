@@ -8,7 +8,10 @@ vec3 fenster_gruen(vec3 c, float k, uint ebenen) {
 	if (fenster_satt <= 0.0 || (int(ebenen) & 128) == 0) {
 		return c;
 	}
-	return mix(c, dot(c, vec3(0.3, 0.55, 0.15)) * fenster_ton, clamp(k * fenster_satt, 0.0, 1.0));
+	float l = dot(c, vec3(0.3, 0.55, 0.15));
+	// (without the mirrored sky dark ground - the bare pass at the Hospiz - was almost black: lifted a little)
+	float hell = mix(1.0, clamp(0.085 / max(l, 0.01), 1.0, 2.2), clamp(k * fenster_satt * 2.0, 0.0, 1.0));
+	return mix(c, l * fenster_ton, clamp(k * fenster_satt, 0.0, 1.0)) * hell;
 }
 
 float fenster_matt(float glanz, uint ebenen) {
