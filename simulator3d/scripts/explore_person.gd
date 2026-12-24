@@ -50,6 +50,8 @@ const Haltung = preload("res://scripts/figur_haltung.gd")      # posture and wat
 const Camp = preload("res://scripts/erkunden_camp.gd")
 const Ruhe = preload("res://scripts/erkunden_ruhe.gd")
 const EHund = preload("res://scripts/erkunden_hund.gd")       # Person ODER Hund steuern (Besitzer 29.11.2026)
+const Hinweise = preload("res://scripts/erkunden_hinweise.gd")   # «Hochklettern» / «Abseilen» (E1, 24.12.2026)
+const Touren = preload("res://scripts/erkunden_touren.gd")       # Tagestouren im Rucksack (E2, 24.12.2026)
 const ETasten = preload("res://scripts/erkunden_tasten.gd")   # Tastenbelegung frei wählbar (Besitzer 29.11.2026)
 
 const TURN := 2.4                    # rad/s: A / D drehen in der Ich-Sicht (und im Testgang pwalk)
@@ -89,6 +91,8 @@ var extras: Node = null              # erkunden_extras.gd: Fotomodus, Ort merken
 var camp: Node = null                # erkunden_camp.gd: Camp aufstellen, Feuer, Nacht, einpacken (Besitzer 22.11.2026)
 var ruhe: Node = null                # erkunden_ruhe.gd: ruhiger Bildschirm beim Frei erkunden (Besitzer 22.11.2026)
 var hund: Node = null                # erkunden_hund.gd: den Hund steuern, Tricks, Spielen (Besitzer 29.11.2026)
+var hinweise: CanvasLayer = null     # erkunden_hinweise.gd: vor Kanten und Abgründen (24.12.2026)
+var touren: Node = null              # erkunden_touren.gd: Tagestouren, der Kompass führt (24.12.2026)
 var tasten: Node = null              # erkunden_tasten.gd: die eigene Belegung (Tastatur, Controller) beim Erkunden
 # Haken (Listen statt Hüllen, 20.12.2026 Höhle mit Roboter-Labor, hoehle_labor.gd): halte_haken = [Callable() -> bool]: eine
 # liefert true = die Figur bleibt stehen (die Eingaben gehen woanders hin); kamera_haken = [Callable(cam, dt, d_orbit, d_pitch,
@@ -234,6 +238,14 @@ func _ready() -> void:
 	tasten.person = self
 	tasten.main = main
 	add_child(tasten)
+	hinweise = Hinweise.new()
+	hinweise.person = self
+	hinweise.main = main
+	add_child(hinweise)
+	touren = Touren.new()
+	touren.person = self
+	touren.main = main
+	add_child(touren)
 
 
 func _now() -> float:
@@ -628,8 +640,7 @@ func _process(dt: float) -> void:
 					haltung = "stehen"                      # first up, then a jump
 				ein["sprung"] = false
 			else:
-				var hmax: float = 3.5 if (sachen != null and sachen.hat("pickel") and sachen.auf_schnee()) else Welt.KANTE_MAX
-				var k: Dictionary = Welt.kante(main, figur.pos(), float(actor.heading), hmax)
+				var k: Dictionary = Welt.kante(main, figur.pos(), float(actor.heading), kletter_hoehe())
 				if not k.is_empty():
 					figur._hochziehen(k["ziel"], k["kante"])   # over the edge (the mantle of kit_figur.gd)
 					ein["sprung"] = false
@@ -658,6 +669,11 @@ func _process(dt: float) -> void:
 		if haltung in ["sitzen", "liegen"]:
 			actor.ctl_move = Vector2.ZERO
 	yaw = float(actor.heading)
+
+
+func kletter_hoehe() -> float:
+	"""so hoch darf eine Kante sein (mit dem Pickel auf Schnee und Eis höher)"""
+	return 3.5 if (sachen != null and sachen.hat("pickel") and sachen.auf_schnee()) else Welt.KANTE_MAX
 
 
 func _view_yaw() -> float:
@@ -1108,4 +1124,6 @@ func state() -> Dictionary:
 	o["gestalten"] = gestalten.info() if gestalten != null else {}
 	o["hund"] = hund.info() if hund != null else {}
 	o["tasten"] = tasten.info() if tasten != null else {}
+	o["hinweise"] = hinweise.info() if hinweise != null else {}
+	o["touren"] = touren.info() if touren != null else {}
 	return o

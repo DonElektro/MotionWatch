@@ -775,9 +775,10 @@ func _build_found() -> void:
 	_found_box.add_theme_stylebox_override("panel", UI.box(Color(UI.PANEL, 0.92), Color(1, 1, 1, 0.12), 12, 8, 1))
 	_found_box.mouse_filter = Control.MOUSE_FILTER_STOP
 	_found_box.visible = false
+	_found_box.add_to_group("ruhe_bleibt")       # 24.12.2026 (E1): the quiet screen (erkunden_ruhe.gd) hid the message of a find
 	_found_box.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			open_book())
+			_found_getippt())
 	_layer.add_child(_found_box)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
@@ -806,8 +807,25 @@ func _show_found(id: String) -> void:
 	_found_box.reset_size()
 	var vs := get_viewport().get_visible_rect().size
 	_found_box.position = Vector2(maxf(8.0, (_right_edge() - _found_box.size.x) / 2.0), vs.y - _found_box.size.y - 96.0)
+	if vs.x < 600.0 and main.explore != null and main.explore.person_on():
+		_found_box.position.y = vs.y * 0.4         # phone, exploring as the figure: below are its buttons and the stick
 	_found_t = 5.0
 	_refresh_book()
+
+
+func _found_getippt() -> void:
+	"""a tap on the message: the book. Exploring as the figure with the quiet screen (24.12.2026): the book the player opened
+	himself stays; on a phone (the book is wider than the screen) the tap only closes the message"""
+	var p = main.explore.get("person") if main.explore != null else null
+	var ru = p.get("ruhe") if p != null else null
+	var quiet: bool = ru != null and bool(ru.an) and not bool(ru.menu_zeigen)
+	if quiet and get_viewport().get_visible_rect().size.x < 640.0:
+		_found_t = 0.0
+		_found_box.visible = false
+		return
+	open_book()
+	if quiet and main.mehr != null:
+		ru._freigeben(main.mehr.win)
 
 
 func _say_small(t: String) -> void:
