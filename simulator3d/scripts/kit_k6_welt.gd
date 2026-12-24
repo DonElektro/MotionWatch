@@ -280,7 +280,7 @@ func _gelaende() -> void:
 							not lite and str(m.quality) != "simple")
 				if teile["fels"] != null:
 					if _stil_fels == null:
-						_stil_fels = StilFels.material(m, StilFels.TON, 0.62)
+						_stil_fels = StilFels.material(m, StilFels.TON, 0.85)
 					var fi: MeshInstance3D = m.add_mesh(holder, teile["fels"], Vector3.ZERO, _stil_fels, "x")
 					var ft: MeshInstance3D = holder.get_child(holder.get_child_count() - 1)
 					ft.material_override = m.tmats["ground"]
@@ -1050,6 +1050,7 @@ func _kuppel(k: float) -> void:
 		_nebel_kuppel.global_position = m.view_cam.global_position
 
 
+var _stil_wald := 0.0
 var _stil_k := 0.0                   # how strong the light of stil_licht.gd is now (clear day outside: 1)
 
 
@@ -1094,7 +1095,12 @@ func _licht(dt: float) -> void:
 		return
 	if stil:
 		_stil_k = StilLicht.nachfuehren(_stil_k, dt, m, _innen())
-		if nebel <= 0.01 and StilLicht.setzen(m, _stil_k):
+		var sp = spieler_tal()                               # under the old trees: more warm light from all sides (no black shade)
+		_stil_wald = move_toward(_stil_wald, smoothstep(0.1, 0.5, G.wald_k(sp.x, sp.z)) if sp != null else 0.0, dt * 0.4)
+		var w := StilLicht.OFFEN.duplicate()
+		w["umgebung"] = lerpf(float(w["umgebung"]), 1.95, _stil_wald)
+		w["umgebung_farbe"] = (w["umgebung_farbe"] as Color).lerp(Color(0.84, 0.82, 0.7), _stil_wald)
+		if nebel <= 0.01 and StilLicht.setzen(m, _stil_k, w):
 			return
 	var abend := smoothstep(17.3, 19.8, std)
 	var morgen := 1.0 - smoothstep(7.0, 9.5, std)

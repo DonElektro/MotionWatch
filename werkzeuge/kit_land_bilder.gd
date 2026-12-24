@@ -15,7 +15,7 @@ const ORTE := {
 	1: [["huette", "s10_morgen", [-15.0, -3.5], [0.0, 0.0], 9.7, "clear"], ["wiese", "s10_morgen", [-9.0, 6.0], [-30.0, 14.0], 9.7, "clear"]],
 	2: [["schlucht", "s02_schlucht", [8.0, 0.0], [26.0, 0.0], 0.0], ["riegelwand", "s03_maggie_riegel", [29.0, 0.6], [37.0, 0.4], 0.0]],
 	3: [["see", "s04_floss", [1.0, 2.0], [28.0, 26.5], 0.0], ["bach", "s03_blockfeld", [28.5, -7.2], [12.0, -6.0], 0.0]],
-	4: [["fels", "s03_peilung", [18.0, 0.0], [25.0, 0.0], 0.0], ["biwak", "s08_biwak", [44.0, 0.4], [52.0, 1.4], 16.0, "cloudy"]],
+	4: [["fels", "s03_peilung", [18.0, 0.0], [25.0, 0.0], 0.0], ["klar", "s03_peilung", [18.0, 0.0], [25.0, 0.0], 11.0, "clear"]],
 	5: [["grat", "s07_gipfel", [84.0, 0.0], [99.0, 0.0], 9.0, "clear"], ["gipfel", "s09_sonnenaufgang", [126.0, 0.4], [134.0, 1.0], 8.4, "clear"]],
 	6: [["wiese", "", {"tal": [-1292, 705]}, {"tal": [-1330, 755]}, 9.7], ["urwald", "", {"tal": [-1155, 432]}, {"tal": [-1168, 458]}, 9.7],
 		["talende", "", {"tal": [-1388, 818]}, {"tal": [-1404, 880]}, 9.7], ["bach", "", {"tal": [-1268, 668]}, {"tal": [-1290, 700]}, 9.7]],
@@ -105,6 +105,9 @@ func _lauf() -> void:
 					m.kit.k3.set(w, false)
 			if m.kit.k3 != null and m.kit.k3.has_method("nacht_setzen"):
 				m.kit.k3.nacht_setzen(false)
+		if "--trocken" in OS.get_cmdline_user_args():       # to compare: the ground dried after the rain
+			m.colors.wetness = 0.0
+			m.colors.puddle = 0.0
 		m._update_sky()
 		var at := _punkt(v[2])
 		var zu := _punkt(v[3])

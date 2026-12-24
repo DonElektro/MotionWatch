@@ -16,8 +16,8 @@ const FELD := 12.0
 const RASTER := 4.0                    # the height map under it
 const C_SAFTIG := Color(0.31, 0.452, 0.158)
 const C_GOLD := Color(0.47, 0.535, 0.2)
-const C_MOOS := Color(0.27, 0.4, 0.13)
-const C_LAUB := Color(0.39, 0.35, 0.18)                  # needles and leaves under the trees
+const C_MOOS := Color(0.3, 0.42, 0.155)
+const C_LAUB := Color(0.42, 0.385, 0.2)                  # needles and leaves under the trees
 const C_ERDE := Color(0.43, 0.372, 0.275)
 const C_KIES := Color(0.6, 0.555, 0.455)
 
@@ -141,11 +141,11 @@ static func boden_teile(mesh: ArrayMesh, farbe_: Callable, strecken_: Array, tie
 		if steil < 0.02:                                     # the curtains at the edges
 			ib.append_array([a, b, d])
 			continue
-		if fels and (nr[a].y + nr[b].y + nr[d].y) / 3.0 < 0.77 and (c2[a].a + c2[b].a + c2[d].a) / 3.0 > 0.2:
+		if fels and (nr[a].y + nr[b].y + nr[d].y) / 3.0 < 0.77 and (c2[a].a + c2[b].a + c2[d].a) / 3.0 > 0.4:
 			for q in [a, b, d]:
 				fv.append(v[q])
 				fn.append(nr[q])
-				fc.append(Color(1.0, lerpf(0.36, 1.0, smoothstep(0.62, 0.8, nr[q].y)), 0.0))
+				fc.append(Color(1.0, lerpf(0.14, 1.0, smoothstep(0.52, 0.74, nr[q].y)), 0.0))
 			continue
 		var m2 := Vector2(v[a].x + v[b].x + v[d].x, v[a].z + v[b].z + v[d].z) / 3.0
 		var nah := []
