@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Stimmproben für Lia (Grossvater Phase 2, Besitzer 21.11.2026): weibliche deutsche Piper-Stimmen, je zwei Sätze als Ogg und
 MP3, dazu die MODEL_CARD (Lizenz) jeder Stimme. Der Besitzer wählt, ERST danach wird gesprochen (stimmen.py).
-    python3 werkzeuge/stimmen/proben.py <out>     (piper im PATH oder ./piper/piper, ffmpeg)"""
+Seit 23.12.2026 ohne «--lia»: die Proben der noch stummen Figuren (proben_figuren.py).
+    python3 werkzeuge/stimmen/proben.py <out> [--lia]     (piper im PATH oder ./piper/piper, ffmpeg)"""
 import os
 import subprocess
 import sys
@@ -15,6 +16,9 @@ SAETZE = ["Lia. Lia Arnold. Toni war mein Grossvater. Und du: zu langsam.",
 
 def main():
     out = sys.argv[1]
+    if "--lia" not in sys.argv:
+        import proben_figuren
+        return proben_figuren.main(out)
     os.makedirs(out, exist_ok=True)
     pb = "./piper/piper" if os.path.exists("./piper/piper") else "piper"
     for s in STIMMEN:

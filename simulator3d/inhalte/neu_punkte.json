@@ -4,6 +4,36 @@
   "3.132.0": {
    "punkte": [
     {
+     "id": "stimmen",
+     "ziel": {
+      "sim_aktion": {
+       "action": "kit",
+       "do": "grossvater"
+      }
+     },
+     "name": {
+      "de": "Alle sprechen jetzt",
+      "en": "Everyone speaks now",
+      "fr": "Tout le monde parle maintenant",
+      "it": "Adesso parlano tutti",
+      "rm": "Tuts discurran ussa"
+     },
+     "text": {
+      "de": "In «Die Karte des Grossvaters» haben auch die Hauptfigur, Toni und Blinki eigene Stimmen (nur Deutsch). Maggie bellt wirklich.",
+      "en": "In «Grandfather’s map» the main character, Toni and Blinki now have their own voices too (German only). Maggie really barks.",
+      "fr": "Dans «La carte du grand-père», le personnage principal, Toni et Blinki ont aussi leur propre voix (en allemand seulement). Maggie aboie pour de vrai.",
+      "it": "Ne «La mappa del nonno» anche il personaggio principale, Toni e Blinki hanno una voce propria (solo in tedesco). Maggie abbaia davvero.",
+      "rm": "En «La charta dal tat» han era la figura principala, Toni e Blinki in’atgna vusch (mo per tudestg). Maggie giappa propi."
+     },
+     "link": {
+      "de": "Zur Kapitelwahl ›",
+      "en": "To the chapters ›",
+      "fr": "Vers les chapitres ›",
+      "it": "Ai capitoli ›",
+      "rm": "Tar ils chapitels ›"
+     }
+    },
+    {
      "id": "vierbeiner_pro",
      "ziel": {
       "sim_aktion": {

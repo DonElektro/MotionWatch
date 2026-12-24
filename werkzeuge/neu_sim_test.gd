@@ -239,7 +239,7 @@ func ziel_offen(id: String, z: Dictionary) -> bool:
 			return main.gamewiz.shown and main.gamewiz.is_visible_in_tree()
 		"3.128.0:figur":
 			return main.explore.person != null and main.explore.person.gestalten != null and main.explore.person.gestalten.offen
-		"3.127.0:kapitel7":
+		"3.127.0:kapitel7", "3.132.0:stimmen":
 			return main.kit != null and (main.kit._start_karte_offen or main.kit.waehler_offen())
 		"3.126.0:quad":
 			return main.roboter.is_open() and main.roboter.fahrzeug()
@@ -265,7 +265,7 @@ func ziel_zu(id: String) -> void:
 		"3.128.0:figur":
 			main.explore.person.gestalten.zeigen(false)
 			main.explore.set_on(false)
-		"3.127.0:kapitel7":
+		"3.127.0:kapitel7", "3.132.0:stimmen":
 			if main.kit._start_karte_offen:
 				var x: Button = null
 				for b in main.kit._sk_layer.find_children("*", "Button", true, false):
