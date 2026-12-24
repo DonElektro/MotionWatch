@@ -519,11 +519,23 @@ func _process(dt: float) -> void:
 				(ha.win_box as Control).get_global_rect())
 		vs = fr.size
 		right = fr.size.x
+		_quiet(ha)
 	else:
 		_box.reset_size()
 		_box.position = Vector2(maxf(8.0, right - _box.size.x - 12.0), vs.y - _box.size.y - 120.0)
+		_quiet(null)
 	if _ver_box.visible:
 		_ver_place(vs, right)
+
+
+func _quiet(ha) -> void:
+	"""phone mode: a big window («Neu in dieser Version» …) is open -> like the hint at the top (handy.gd) nothing lies over its text"""
+	var off: bool = ha != null and ((ha.top as Control).modulate.a < 0.5 or (main.get("news") != null and bool(main.news.visible)))
+	for c in [_lv_row.get_parent(), _push_row, _ver_box]:
+		(c as Control).modulate.a = 0.0 if off else 1.0
+	_push_row.mouse_filter = Control.MOUSE_FILTER_IGNORE if off else Control.MOUSE_FILTER_STOP
+	_ver_b.mouse_filter = _push_row.mouse_filter
+	_ver_x.mouse_filter = _push_row.mouse_filter
 
 
 func _push_fit(w: float) -> void:

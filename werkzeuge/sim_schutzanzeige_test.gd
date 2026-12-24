@@ -72,6 +72,19 @@ func _process(_dt: float) -> bool:
 	wait = 0
 	var tag := "%d × %d %s" % [sz.x, sz.y, lv]
 	var chip: Control = a._lv_row.get_parent()
+	var neu = main.get("news")
+	if neu != null:                                    # «Neu in dieser Version» offen: nichts liegt über dem Text; zu: wieder da
+		for v in [true, false]:
+			neu.visible = v
+			if main.handy.on:
+				main.waechter.big_open = v           # (waechter.gd schaut sonst alle 0.25 s, handy.gd ein Bild später)
+				main.handy._layout()
+			a._tick = 0.0
+			a._process(0.0)
+			var da: bool = chip.modulate.a > 0.5
+			if main.handy.on and da == v or not main.handy.on and not da:
+				fail("%s: Anzeige bei «Neu in dieser Version» %s: %s" % [tag, "offen" if v else "zu", da])
+		neu.visible = false
 	if a.level_text() == "" or not chip.is_visible_in_tree():
 		fail(tag + ": Anzeige fehlt")
 	elif main.handy.on:
