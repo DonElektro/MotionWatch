@@ -1402,6 +1402,16 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.34.0":{
+"keine":"betrifft nur die Homepage auf dem Webspace, nicht das Gerät",
+"klein":{
+"de":"Homepage (falls du sie auf deinem Webspace nutzt): Auf der Seite «Testen» lassen sich Simulator oder MoveEye ganz zuschieben.",
+"en":"Homepage (if you use it on your web space): on the page «Test» the simulator or MoveEye can be pushed shut completely.",
+"fr":"Page d’accueil (si tu l’utilises sur ton hébergement) : sur la page « Tester », le simulateur ou MoveEye peut être refermé entièrement.",
+"it":"Homepage (se la usi sul tuo spazio web): nella pagina «Prova» si può chiudere del tutto il simulatore o MoveEye.",
+"rm":"Pagina d’entrada (sche ti la dovras sin tes webspace): Sin la pagina «Empruvar» pon ins serrar dal tut il simulatur u MoveEye."
+}
+},
 "5.32.0":{
 "keine":"betrifft nur die Homepage auf dem Webspace, nicht das Gerät",
 "klein":{

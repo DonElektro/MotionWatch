@@ -325,7 +325,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_34_0.zip"
-ZD_SHA256 = "92a37b61da98524c95940e882ede8c9a286775dee1eaecc26491d5f521e57876"
+ZD_SHA256 = "ff04dddba3448f34d8efd061ff02e089b4fc49218f74af6e61e531a7e44d45f8"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -73283,6 +73283,16 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.34.0":{
+"keine":"betrifft nur die Homepage auf dem Webspace, nicht das Gerät",
+"klein":{
+"de":"Homepage (falls du sie auf deinem Webspace nutzt): Auf der Seite «Testen» lassen sich Simulator oder MoveEye ganz zuschieben.",
+"en":"Homepage (if you use it on your web space): on the page «Test» the simulator or MoveEye can be pushed shut completely.",
+"fr":"Page d’accueil (si tu l’utilises sur ton hébergement) : sur la page « Tester », le simulateur ou MoveEye peut être refermé entièrement.",
+"it":"Homepage (se la usi sul tuo spazio web): nella pagina «Prova» si può chiudere del tutto il simulatore o MoveEye.",
+"rm":"Pagina d’entrada (sche ti la dovras sin tes webspace): Sin la pagina «Empruvar» pon ins serrar dal tut il simulatur u MoveEye."
+}
+},
 "5.32.0":{
 "keine":"betrifft nur die Homepage auf dem Webspace, nicht das Gerät",
 "klein":{
