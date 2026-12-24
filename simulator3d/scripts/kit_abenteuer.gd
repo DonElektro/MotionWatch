@@ -1350,6 +1350,8 @@ func spaet(dt: float, real_dt: float) -> void:
 	if not running or phase == "laden" or figur == null or not figur.ok():
 		return
 	var ein: Dictionary = get_meta("_ein", {})
+	if par.bruecke != null:
+		par.bruecke.tick(self, dt)
 	if not _wasser_frame():
 		figur.nach(dt, ein)
 	if not nach_klettern.is_empty() and figur.zustand == "boden":
