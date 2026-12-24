@@ -125,11 +125,11 @@
   "it": "Segui le tracce fino alla baita – ancora {m} m.",
   "rm": "Suonda als fastizs a la chamona – anc {m} m."
  },
- "Folge dem Licht: geh durch die Tür in die Halle.": {
-  "en": "Follow the light: go through the door into the hall.",
-  "fr": "Suis la lumière: passe la porte et entre dans le hall.",
-  "it": "Segui la luce: entra dalla porta nell'atrio.",
-  "rm": "Suonda la glisch: va tras la porta en la halla."
+ "Du stehst in der Eingangshalle. Folge dem Licht.": {
+  "en": "You are in the entrance hall. Follow the light.",
+  "fr": "Tu es dans le hall d'entrée. Suis la lumière.",
+  "it": "Sei nell'atrio d'ingresso. Segui la luce.",
+  "rm": "Ti stas en la halla d'entrada. Suonda la glisch."
  },
  "Links in der Gaststube geht ein Licht an. Geh hinein.": {
   "en": "On the left a light comes on in the dining room. Go in.",

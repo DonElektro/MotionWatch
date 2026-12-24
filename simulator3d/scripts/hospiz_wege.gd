@@ -7,7 +7,8 @@ extends Node
 ##   * kasten (H4, Morgen nach Nacht 2): der Wandkasten in der Hütte mit vier Zahlenrädern. Tasten: Pfeile oder 0–9, Enter
 ##     öffnet; Controller: ✚ / linker Stick, A öffnet, B Karte; Finger / Maus: ▲ ▼ an jedem Rad. Die Karte (Aufnahme, Hinweis,
 ##     Eingabefeld) bleibt als Hilfe («Karte mit Hilfe», «×», und von selbst nach zwei falschen Versuchen).
-##   * hospiz (H1, Abend vor Nacht 3, nach dem Schloss): durch die Eingangshalle und die Gaststube zum leeren Haken; die Lichter
+##   * hospiz (H1, Abend vor Nacht 3, nach dem Schloss): man steht drinnen hinter der Haustür (bergtal_orte.gd _wall mauert die
+##     Lücke der Haustür mit den Fenstern darüber zu, darum beginnt es in der Halle), dann durch die Eingangshalle und die Gaststube zum leeren Haken; die Lichter
 ##     führen (bergtal_orte.gd hospiz_door / hospiz_light). «Draussen bleiben» = die Karte wie bisher.
 ## Kamera im Hospiz: die Raum-Kamera von kit_regie.gd (unverändert) bekommt die Räume (RAEUME) als «Decken» und die Decke über
 ##   decke_haken; das Achsenkreuz des Hauses kommt über explore_person.par (Haus). Danach alles wie vorher.
@@ -28,7 +29,7 @@ const KASTEN := Vector3(0.9, 1.45, -1.99)            # in der Hütte: Mitte der 
 const RAD_R := 0.1                     # m: ein Zahlenrad
 const RAD_AB := 0.115                  # m: Abstand der Räder
 # das Hospiz (bergtal_orte.gd _hospice, Achsen des Hauses, +z = Haustür)
-const VOR_TUER := Vector3(0.0, 0.0, 9.2)
+const START := Vector3(0.0, 0.0, 3.7)   # in der Halle, gleich hinter der Haustür (die Mauer hat dort keine offene Lücke, s. unten)
 const HAKEN := Vector3(-9.27, 1.75, 2.5)
 const DECKE := 2.86                    # m über dem Boden (Unterkante der Decke im Erdgeschoss)
 # Räume für die Kamera: Mitte und halbe Grösse (kit_regie.gd DECKEN: s, q, ls, lq)
@@ -46,7 +47,7 @@ const HILFE := {
 var h                                  # bergtal_horror.gd
 var modus := ""                        # "" | spur | kasten | hospiz
 var weg := PackedVector3Array()        # der Weg (Welt), spur
-var stufe := 0                         # hospiz: 0 draussen, 1 Halle, 2 Gaststube
+var stufe := 0                         # hospiz: 0 in der Halle, 1 das Licht der Gaststube brennt, 2 Gaststube
 var ziffern := [0, 0, 0, 0]
 var wahl := 0                          # das gewählte Rad
 var _sicht := {}                       # die Ansicht vorher {xf, fov, near, szene}
@@ -160,6 +161,7 @@ func _sicht_zurueck() -> void:
 
 func _los_zu_fuss() -> bool:
 	"""zu Fuss wie mit «Erkunden» (horror_spiel.gd); geht man schon, bleibt man, wo man ist"""
+	h.spiel._fuss_t = h.spiel._now()                          # (Esc im selben Augenblick: zurück, nicht auch noch Pause)
 	if not h.spiel._geht():
 		_sicht_merken()
 		if not h.spiel.zu_fuss(true) or not h.spiel._geht():
@@ -827,10 +829,10 @@ func hospiz_start() -> void:
 	_haus = (h._bt.tal as Node3D).global_transform * (_orte._xf["hospiz"] as Transform3D)
 	_haken_bauen()
 	_raum_kamera(true)
-	_orte.hospiz_door("eingang", 0.0, 0.05)
-	_tuer_t = 0.4
+	_orte.hospiz_door("eingang", 0.0, 0.05)                    # die Haustür ist hinter einem zu
+	_tuer_t = 2.5
 	_licht_setzen({"halle": 0.9})
-	_hinstellen(VOR_TUER, Vector3(0, 0, -1))
+	_hinstellen(START, Vector3(0, 0, -1))
 	_leiste_zeigen()
 
 
@@ -942,12 +944,10 @@ func _hospiz_tick() -> void:
 	var r := raum()
 	var neu := stufe
 	if r == "gaststube":
-		neu = 2
-	elif r != "":
-		neu = maxi(1, stufe)
-	if neu != stufe:
 		if stufe == 0:
-			_orte.hospiz_door("gaststube", -95.0, 2.0)        # ganz auf, von selbst
+			_tuer_auf()
+		neu = 2
+	if neu != stufe:
 		stufe = neu
 		_leiste_text()
 	if stufe >= 1:                                           # die Lichter führen: in der Halle geht das der Gaststube an
@@ -1038,7 +1038,7 @@ func _leiste_text() -> void:
 		var d := int(round(_flach(_wer(), tuer_welt())))
 		t = T.t("Folge Maggie und den Spuren zur Hütte – noch {m} m.", {"m": d}) if _maggie_da() else T.t("Folge den Spuren zur Hütte – noch {m} m.", {"m": d})
 	elif stufe == 0:
-		t = T.t("Folge dem Licht: geh durch die Tür in die Halle.")
+		t = T.t("Du stehst in der Eingangshalle. Folge dem Licht.")
 	elif stufe == 1:
 		t = T.t("Links in der Gaststube geht ein Licht an. Geh hinein.")
 	else:
@@ -1113,7 +1113,7 @@ func _punkt_tick() -> void:
 	if modus == "spur":
 		p = _weg_punkt(minf(_weg_s(_wer()) + 5.0, _weg_laenge())) + Vector3(0, 0.9, 0)
 	else:
-		p = _haus * ([Vector3(0, 1.5, 4.0), Vector3(-2.4, 1.5, 2.5), HAKEN + Vector3(0.4, 0.3, 0)][stufe] as Vector3)
+		p = _haus * ([Vector3(-1.2, 1.5, 2.5), Vector3(-2.4, 1.5, 2.5), HAKEN + Vector3(0.4, 0.3, 0)][stufe] as Vector3)
 	_punkt.global_position = _punkt.global_position.lerp(p, 0.15) if _punkt.global_position.distance_to(p) < 12.0 else p
 	_punkt.scale = Vector3.ONE * (0.8 + 0.3 * sin(_now() * 4.0))
 
@@ -1132,16 +1132,17 @@ func direkt() -> void:
 		if _ex().person.hund_steuert():
 			_hund().umschalten(false)
 		_tuer_auf()
-		_orte.hospiz_door("gaststube", -95.0, 0.05)
-		stufe = 2
 		_hinstellen(Vector3(-7.9, 0, 2.45), Vector3(-1, 0, 0))
 
 
 func _tuer_auf() -> void:
+	"""die Tür der Gaststube geht ganz auf, von selbst, und drinnen geht das Licht an"""
 	_tuer_t = -1.0
-	_orte.hospiz_door("eingang", _tuer_grad("eingang"), 1.8)
+	stufe = maxi(1, stufe)
+	_leiste_text()
+	_orte.hospiz_door("gaststube", -95.0, 1.8)
 	if float(h.strength) >= 0.25:                            # unter 25 % kein Schreckmoment: still
-		h._sound("creak", _haus * Vector3(0, 1.2, 5.3), -16.0)
+		h._sound("creak", _haus * Vector3(-1.7, 1.2, 2.5), -16.0)
 
 
 # =======================================================================================================================

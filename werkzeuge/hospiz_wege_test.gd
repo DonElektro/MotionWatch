@@ -6,7 +6,7 @@ extends SceneTree
 ##   (werkzeuge/hospiz_browser_stand.json, aufgenommen mit Sim 3.134.0 vor dieser Änderung; neu aufnehmen: -- --stand=DATEI).
 ## 2. H3: Maggie läuft voraus, wartet; Esc / × zurück zur Wahl; Pause; ganz bis zur Hütte gehen; «Beim Lager bleiben».
 ## 3. H4: Räder mit Tastatur, Finger (Knöpfe) und Controller (padmap.gd), falsch / richtig, Karte als Hilfe, «×», hochkant.
-## 4. H1: durch Tür, Halle und Gaststube zum Haken laufen; die Wände halten; Kamera nie in der Wand / über der Decke; die
+## 4. H1: durch Halle und Gaststube zum Haken laufen; die Wände halten; Kamera nie in der Wand / über der Decke; die
 ##   Lichter führen; Lite: nie mehr als ein Licht; danach Türen, Lichter, Kamera und Ansicht wie vorher.
 ## Ende: «Hospiz-Wege-Test OK» oder «SCRIPT ERROR: Hospiz-Wege-Test: …».
 
@@ -456,7 +456,7 @@ func _hospiz(lite: bool) -> void:
 		w.hospiz_karte()
 	_druck("Hineingehen")
 	ok = await _bis(func(): return h.spiel._geht(), 5.0)
-	pruef(ok and str(w.modus) == "hospiz" and w.raum() == "", "zu Fuss vor der Haustür")
+	pruef(ok and str(w.modus) == "hospiz" and w.raum() == "halle", "zu Fuss in der Halle, hinter der Haustür")
 	pruef(w._leiste != null and _knopf(w._leiste, "zu") != null, "Leiste mit sichtbarem ×")
 	pruef("halle" in w.info()["licht"] and not "gaststube" in w.info()["licht"], "zuerst brennt das Licht in der Halle")
 	if not lite:
@@ -494,22 +494,17 @@ func _hospiz(lite: bool) -> void:
 					and m.view_cam.global_position.y - m.ground_y(m.view_cam.global_position.x, m.view_cam.global_position.z) < float(o.get("ht", 3.0)):
 				st["wand"] += 1
 				break
-	var profil: Array = []
-	for i in range(10):
-		var q: Vector3 = W.call(0.0, 9.0 - i * 0.4)
-		profil.append(snappedf(m.ground_y(q.x, q.z) - w._haus.origin.y, 0.01))
-	print("   Boden vor der Tür: ", profil)
 	alt["p"] = m.view_cam.global_position
 	alt["f"] = m.explore.person.figur.pos()
-	# die Wände halten: gegen die Hauswand neben der Tür
+	for o in m._ob_near(Vector2(W.call(0.0, 5.65).x, W.call(0.0, 5.65).z)):      # nur ein Hinweis (bergtal_orte.gd _wall)
+		var ab: float = m._ob_closest(o, Vector2(W.call(0.0, 5.65).x, W.call(0.0, 5.65).z))[1]
+		if ab < 0.0:
+			print("   Haustür zugemauert: Wandstück %.2f x %.2f m, %.1f m hoch" % [2.0 * o["h"].x, 2.0 * o["h"].y, float(o.get("ht", 0.0))])
+	pruef("gaststube" in w.info()["licht"] and int(w.stufe) == 1, "nach einem Moment geht das Licht der Gaststube an")
+	# die Wände halten: gegen die Wand zwischen Halle und Gaststube, neben der Tür
 	if not lite:
-		await _gehe([W.call(4.0, 9.0), W.call(4.0, 0.0)], 12.0, func(): return false if w.raum() == "" else true)
-		pruef(w.raum() == "", "durch die Hauswand geht es nicht")
-		await _gehe([W.call(0.0, 9.0)], 15.0, func(): return (m.explore.person.figur.pos() as Vector3).distance_to(W.call(0.0, 9.0)) < 1.2)
-	ok = await _gehe([W.call(0.0, 7.2), W.call(0.0, 4.6)], 30.0, func(): return w.raum() == "halle" and (w._haus.affine_inverse() * m.explore.person.figur.pos()).z < 4.8, kamera)
-	pruef(ok, "durch die Tür in die Halle")
-	await _warte(0.2)
-	pruef("gaststube" in w.info()["licht"] and int(w.stufe) == 1, "in der Halle geht das Licht der Gaststube an")
+		await _gehe([W.call(0.0, 0.5), W.call(-5.0, 0.5)], 10.0, func(): return w.raum() != "halle", kamera)
+		pruef(w.raum() == "halle", "durch die Wand geht es nicht")
 	ok = await _gehe([W.call(0.0, 2.7), W.call(-1.0, 2.65), W.call(-2.6, 2.65)], 30.0, func(): return w.raum() == "gaststube", kamera)
 	pruef(ok, "in die Gaststube")
 	ok = await _gehe([W.call(-3.0, 2.5), W.call(-8.6, 2.45)], 40.0, func(): return str(w.modus) == "haken", kamera)
