@@ -659,7 +659,8 @@ Features
   * 5.30.0: 3× schnell aufs MoveEye-Logo tippen öffnet die eigene «Anzeige» (Webseite, Adresse unter System → Gerät & Hilfe, nur
     der Besitzer trägt sie ein); Besitzer und Familie, auch im Pi-Fenster
   * 5.29.0: Karte: «Umsehen» – das Handy drehen und neigen steuert den Blick auf der 3D-Karte (Gipfel, Kompass, Sonne und Mond,
-    Höhen-Regler)
+    Höhen-Regler). Handy-Hotspot: nach dem Einschalten wird sofort gesucht (vorher bis 5 Minuten nicht). Links auf eine
+    Einstellung gehen auch auf einem ausgelasteten Gerät auf. «Schweiz | Bergtal» gilt nur noch in diesem Browser
   * 5.28.0: Vollbild: eigene Tasten und Anzeigen in den schwarzen Streifen neben dem Bild (Uhr, Akku, Radio, ＋; lange drücken =
     ordnen)
   * 5.27.0: ▶ Tour abspielen: gespeicherte Touren als Flug über die 3D-Karte, die Kamera folgt der Route schräg von hinten, die

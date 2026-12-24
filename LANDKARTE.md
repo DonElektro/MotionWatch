@@ -437,7 +437,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2095 Zeilen
+### `000_kopf_aenderungen.py` · 2096 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -1544,7 +1544,7 @@ Seite «Mehr» (2.98.0) – Anleitung, Spielecke, Werkzeuge, Gäste-Infoseite, A
 - genutzt von: 3 Teilen
 - Themen (CI): programm, web
 
-### `530_web_hauptseite.py` · 5033 Zeilen
+### `530_web_hauptseite.py` · 5040 Zeilen
 Web: Hauptseite.
 - Einstieg (Kopf): WEB_PAGE (Hauptseite; 5.1.1: meldet MWBAU «seite» auf Einstellungen / Schutz – gebaut + erster Zustand gemalt, 639zzzzzzzzzzz; Seiten-Tempo 18.12.2026: build() fragt /api/triggers, /api/schedule, /api/ui_simple gleichzeitig – preJson()), SIMTOOLS_JS, SIMTUN_JS
 - Entscheide (Kopf): 5.12.0 Ruhige Anzeige (Besitzer 20.12.2026, Codewort): Schnellschalter grau an ihrem Platz (QS_GONE / QS_WHY / qsSteady), Chips oben erst nach 10 s weg (CHIP_HOLD_MS) – wörtlich in 639zzzzzzzzzzzzzg eine oder zwei Einstellungen ohne eigene Klapp-Ebene (Besitzer, 3.88); «Einrichtung · Hilfe» und «System» aus Mehr hierher (Besitzer, 3.88 Klar Stufe 1) 5.1.0 (Besitzer 16.12.2026 23:47, Codewort, Entfernen A–G freigegeben): weg sind ☰ Schnell «▶ Einstellungsbereich», Chip «⚙ Einstellungs- bereich», #btn-side / #side-open / #side-close (der Bereich selbst bleibt, Rechte wie bisher), Chips «🎮 Bedienelemente» / «🧪 Simulator- Steuerung» auf Schutz / Einstellungen, toter Ersatz (Hell/Dunkel, Sprache, Kopfzeile, alte Häkchen-Liste), Karte «Ereignisprotokoll (wichtig)» (Protokoll bleibt unter Verlauf › Log), Chip «⛺ Camping / Schutz», Live «⚙ Einstellungen» unter dem Stick (#set-foot); «◫ Ansicht der Live-Seite …» bleibt; «Schnell» nur mit Inhalt
@@ -4303,7 +4303,7 @@ Unterseiten als Fenster über der Seite (Besitzer 15.11.2026) – Von unten / Mi
 - Themen (CI): fenster, programm
 - Tests: `werkzeuge/claude_vollbild_zurueck_test.py`, `werkzeuge/claude_vorschau_test.py`, `werkzeuge/fenster_test.py`, `werkzeuge/gaesteseite_v2_test.py`, `werkzeuge/ki_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/sicherheit_karte_test.py`, `werkzeuge/ui_bausteine_test.py`, `werkzeuge/untermenues_wie_radio_test.py` · Selbsttest `_uf_selftest`
 
-### `639zzzzy_hotspot_bevorzugen.py` · 483 Zeilen
+### `639zzzzy_hotspot_bevorzugen.py` · 485 Zeilen
 «📶 Mein Handy-Hotspot bevorzugen» – ein gespeichertes Netz als eigener Handy-Hotspot, MoveEye wechselt hin, sobald er da ist.
 - Einstieg (Kopf): hspref_set()
 - Entscheide (Kopf): Ein Schalter (ab Werk aus) und ein gespeichertes Netz als «Mein Handy-Hotspot» (Besitzer 15.11.2026)
@@ -4360,7 +4360,7 @@ Schlafen und Wecken mit der Uhr des Pi 5 (RTC-Weckalarm, Besitzer 21.11.2026) �
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/gaeste_licht_test.py`, `werkzeuge/gaeste_spot_test.gd` · Selbsttest `gl_selftest`
 
-### `639zzzzzt_bergtal_karte.py` · 1132 Zeilen
+### `639zzzzzt_bergtal_karte.py` · 1136 Zeilen
 «⛰ Bergtal» auf der Offline-Karte (/karte, Schalter «Schweiz / Bergtal») – die Karte des Tals im Simulator wie die Landeskarte (Relief, Höhenlinien, 3D, alle Orte mit Symbolen, Wanderwege gelb / rot / blau, Bäche, Seen), geheime Orte erst nach dem Finden im Simulator, live MoveEye, Figur, Mover und Erkanntes, Touren mit Bergtal-Höhen, «Tour im Sim nachlaufen», Vorschläge; Paket als Release-Asset…
 - Einstieg (Kopf): _639zzzzzt_routes() (ROUTE_HOOKS: /karte/berg/<key>/<path:fp>, /api/karte/berg (POST), /api/karte/berg/hoehe …), bk_key(), bk_installed(), bk_in()
 - Entscheide (Kopf): Schalter «Schweiz | Bergtal» auf /karte, Paket ohne Schweizer Karte (Besitzer 21.11.2026); Live-Daten nur neu zeichnen, wenn sie sich geändert haben (Besitzer 16.12.2026 11:12, MoveEye 5.0.1)
@@ -4369,7 +4369,7 @@ Schlafen und Wecken mit der Uhr des Pi 5 (RTC-Weckalarm, Besitzer 21.11.2026) �
 - überschreibt: `kh_line` (639zzx); `kq_page` (639zzzzo); `kt_row` (639zzx); `simvals_take` (639zb)
 - wird überschrieben von: `kq_page` → 639zzzzzw, 639zzzzzwt, 639zzzzzz
 - trägt ein: `ROUTE_HOOKS` ← `_639zzzzzt_routes`
-- nutzt: 639zzx_karten_touren (_kt_name, kh_line, kt_can_see, kt_dist …); 639zzq_offline_karten (_kq_unzip, kq_free, kq_page, kq_role …); 285_simwerte (simvals_take); 639zzc_datentausch (tausch_who); 639zzd_bestimmen (bio_fetch)
+- nutzt: 639zzx_karten_touren (_kt_name, kh_line, kt_can_see, kt_dist …); 639zzq_offline_karten (_kq_unzip, kq_free, kq_page, kq_role …); 040_speichern_passwort (clean_web_ui); 285_simwerte (simvals_take); 639zzc_datentausch (tausch_who); 639zzd_bestimmen (bio_fetch)
 - genutzt von: 1 Teilen
 - Themen (CI): karte, programm
 - Tests: `werkzeuge/bergkarte_test.gd`, `werkzeuge/bergkarte_test.py`, `werkzeuge/karte_hoehe_test.py`, `werkzeuge/karte_vollbild_test.py` · Selbsttest `bergkarte_selftest`
@@ -4505,7 +4505,7 @@ Ansicht «Höhe» auf der Karte (/karte) – farbige Höhenlinien («Linien») o
 - Themen (CI): karte, programm
 - Tests: `werkzeuge/karte_flug_test.py` · Selbsttest `flug_selftest`
 
-### `639zzzzzzj_karte_umsehen.py` · 347 Zeilen
+### `639zzzzzzj_karte_umsehen.py` · 348 Zeilen
 «Umsehen» auf der 3D-Karte (/karte) – das Handy drehen und neigen steuert den Blick vom eigenen Standort aus, mit Höhen-Regler, Kompass, Gipfeln mit Höhe und Entfernung.
 - Einstieg (Kopf): UM_JS (window.KU: start(), ende()), ku_namen() (GET /karte/namen/<key>.json)
 - Entscheide (Kopf): drehen = Richtung, neigen = Blick, Höhe 2–1000 m (Start 120 m), Finger korrigiert den Kompass, Standort bleibt im Browser (Besitzer 23.12.2026, 17:02)

@@ -130,7 +130,11 @@ func text_jetzt() -> String:
 	return ""
 
 
-func _zeige(t: String, s: float) -> void:
+var _spaeter := false                    # der Leistungshinweis wartet, bis kein Spiel und kein Fenster offen ist
+
+
+func _zeige(t: String, s: float, spaeter := false) -> void:
+	_spaeter = spaeter
 	if _lbl == null:
 		return
 	_lbl.text = t
@@ -143,9 +147,12 @@ func _process(dt: float) -> void:
 		if status == "laedt":
 			_lbl.text = text_jetzt()
 			_lbl.visible = true
-		elif _lbl_t > 0.0:
-			_lbl_t -= dt
-			_lbl.visible = _lbl_t > 0.0
+		elif _lbl_t > 0.0:                                     # Leistungshinweis: nie über einem Spiel, dem TV-Modus oder einem Fenster
+			var ef = main.get("ein_fenster") if main != null else null
+			var frei: bool = not _spaeter or ef == null or not ef.beschaeftigt()
+			if frei:
+				_lbl_t -= dt
+			_lbl.visible = frei and _lbl_t > 0.0
 		else:
 			_lbl.visible = false
 	if _mess_acc >= 0.0 and not fps_hinweis and _mess.size() * 1.0 < MESS_S:
@@ -179,7 +186,7 @@ func _messen_ende() -> void:
 	print("Schöne Spielfigur: %.1f Bilder/s im Mittel (%d s, Grenze %.0f)" % [fps_mittel, _mess.size(), grenze()])
 	if fps_mittel < grenze() and not DisplayServer.get_name() == "headless":
 		fps_hinweis = true
-		_zeige(T.t("Wenige Bilder pro Sekunde (%d) mit der schönen Spielfigur. Sie bleibt – schneller wird es mit kleinerer «Schärfe der Ansicht» (Grafik).", [roundi(fps_mittel)]), 9.0)
+		_zeige(T.t("Wenige Bilder pro Sekunde (%d) mit der schönen Spielfigur. Sie bleibt – schneller wird es mit kleinerer «Schärfe der Ansicht» (Grafik).", [roundi(fps_mittel)]), 9.0, true)
 
 
 func _nach_fetch() -> void:

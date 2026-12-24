@@ -24,7 +24,8 @@ Features
     all settings, snapshot, CPU graph and event log  ->  http://<pi-ip>:5000/
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 5.29.0: Karte: «Umsehen» – das Handy drehen und neigen steuert den Blick auf der 3D-Karte (Gipfel, Kompass, Sonne und Mond,
-    Höhen-Regler)
+    Höhen-Regler). Handy-Hotspot: nach dem Einschalten wird sofort gesucht (vorher bis 5 Minuten nicht). Links auf eine
+    Einstellung gehen auch auf einem ausgelasteten Gerät auf. «Schweiz | Bergtal» gilt nur noch in diesem Browser
   * 5.28.0: Vollbild: eigene Tasten und Anzeigen in den schwarzen Streifen neben dem Bild (Uhr, Akku, Radio, ＋; lange drücken =
     ordnen)
   * 5.27.0: ▶ Tour abspielen: gespeicherte Touren als Flug über die 3D-Karte, die Kamera folgt der Route schräg von hinten, die
@@ -326,7 +327,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_29_0.zip"
-ZD_SHA256 = "a69671d6c7775067270022bb60c1ccf06e1c68603d13f65b5314cc3a273114f2"
+ZD_SHA256 = "933f2bd89d7f166ee60ac971ac78f8eb2c1fb068e2670fc8e41e90a5330406f1"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -104636,7 +104637,9 @@ HSP_NET_S = 40.0
 HSP_HAND_S = 600.0
 HSP_STABLE_S = 600.0
 HSP_BACKOFF = (120.0, 300.0, 600.0)
-HSPREF = {"state": "off", "n": 0, "fails": 0, "next": 0.0, "tick": 0.0, "rescan": 0.0, "peek": 0.0, "on_since": 0.0, "hand": -1e9,
+
+
+HSPREF = {"state": "off", "n": 0, "fails": 0, "next": 0.0, "tick": 0.0, "rescan": -1e9, "peek": -1e9, "on_since": 0.0, "hand": -1e9,
 		  "saved": [], "saved_t": -1e9}
 
 HSP_OK, HSP_AWAY, HSP_GO = "connected", "not in range", "found - connecting …"
@@ -104829,7 +104832,7 @@ def hspref_set(on=None, ssid=None):
 		CFG["hs_prefer_ssid"]=str(ssid)
 	if on is not None:
 		CFG["hs_prefer"]=bool(on)
-	HSPREF.update(fails=0,next=0.0,tick=0.0,on_since=0.0,peek=0.0)
+	HSPREF.update(fails=0,next=0.0,tick=0.0,on_since=0.0,peek=-1e9)
 	save_settings()
 	log_event("sys",f"Phone hotspot preferred: {'on' if CFG['hs_prefer'] else 'off'} «{CFG['hs_prefer_ssid']}»")
 	return True,""

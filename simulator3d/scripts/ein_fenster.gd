@@ -113,6 +113,106 @@ func offen() -> Array:
 	return _liste.filter(func(e): return str(e[1].call()) != "").map(func(e): return e[0])
 
 
+func _knoten(id: String) -> Control:
+	"""das Fenster selbst (Controller: Auswahl darin); null = keines"""
+	match id:
+		"mehr":
+			return main.mehr.win
+		"assistent":
+			return main.gamewiz
+		"grossvater":
+			return main.abenteuer
+		"karte":
+			return main.karte
+		"vorlagen":
+			return main.templates
+		"gegenstaende":
+			return main.inventar
+		"planer":
+			return main.planner
+		"pruefstand":
+			return main.pruef
+		"neu":
+			return main.news
+		"rueckmeldung":
+			return main.feedback_dlg
+		"bauen":
+			return main.werkstatt_da.win
+		"kapitel":
+			return _panel_in(main.kit._wahl_layer)
+		"held":
+			return _panel_in(main.kit._sk_layer)
+		"hospiz":
+			return main.horror._card
+		"maggie":
+			return main.maggie._card
+		"controller":
+			return _rollen()
+		"parcours":
+			return main.parcours._card
+		"sieger":
+			return _spiel("rules").panel
+		"vergleich":
+			return _spiel("cmp")._panel
+		"tasten":
+			return main.tasten.help_box
+		"handy_blatt":
+			return main.handy.sheet
+	return null
+
+
+func _panel_in(l) -> Control:
+	if l != null and is_instance_valid(l):
+		for c in l.get_children():
+			if c is PanelContainer:
+				return c
+	return null
+
+
+func oben() -> Control:
+	"""das offene grosse Fenster (es ist immer nur eines), null = keines"""
+	for e in _liste:
+		if str(e[1].call()) != "":
+			var k = _knoten(e[0])
+			if k != null and is_instance_valid(k):
+				return k
+	return null
+
+
+func zu_oben() -> bool:
+	"""Esc / Controller B: das offene grosse Fenster zu (der Assistent beginnt danach vorn, wie mit ✕)"""
+	for e in _liste:
+		if str(e[1].call()) != "":
+			if e[0] == "assistent":
+				main.gamewiz.close_wiz()
+			else:
+				e[2].call()
+			return true
+	return false
+
+
+# Fenster ohne eigene Esc-Taste: hier, an einer Stelle (die anderen räumen beim Schliessen selbst auf)
+const ESC := ["vorlagen", "gegenstaende", "planer", "pruefstand", "kapitel", "held", "controller", "parcours", "sieger", "vergleich",
+		"handy_blatt", "handy_gross", "maggie"]
+
+
+func _unhandled_key_input(ev: InputEvent) -> void:
+	if not (ev is InputEventKey and ev.pressed and not ev.echo and (ev as InputEventKey).keycode == KEY_ESCAPE) or spiele() != "":
+		return
+	if str(main.get("place_kind")) != "":
+		return                                           # zuerst das Hinstellen beenden (Gegenstände: «Esc = fertig»)
+	for e in _liste:
+		if e[0] in ESC and str(e[1].call()) != "":
+			e[2].call()
+			get_viewport().set_input_as_handled()
+			return
+
+
+func fenster_offen() -> bool:
+	"""ein grosses Fenster ausser den Blättern / der grossen Ansicht des Handy-Modus selbst"""
+	return _liste.any(func(e): return not str(e[0]).begins_with("handy") and str(e[1].call()) != "")
+
+
 func beschaeftigt() -> bool:
 	"""läuft etwas, das ein von selbst kommendes Fenster (Neuigkeiten) unterbrechen würde?"""
 	return spiele() != "" or not offen().is_empty() or _tv() or _sichtbar("home_editor") != "" \

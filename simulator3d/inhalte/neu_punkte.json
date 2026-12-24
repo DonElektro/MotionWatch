@@ -1,0 +1,46 @@
+{
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0: zum Korrekturlesen.",
+ "sim": {
+  "3.131.0": {
+   "punkte": [
+    {
+     "id": "assistent",
+     "ziel": {
+      "sim_aktion": {
+       "action": "gamewiz",
+       "op": "open"
+      }
+     },
+     "name": {
+      "de": "Spiel-Assistent auf dem Handy",
+      "en": "Game wizard on the phone",
+      "fr": "Assistant de jeu sur le téléphone",
+      "it": "Assistente di gioco sul telefonino",
+      "rm": "Assistent da gieu sin il telefonin"
+     },
+     "text": {
+      "de": "Eine Spalte, gut lesbar.",
+      "en": "One column, easy to read.",
+      "fr": "Une seule colonne, bien lisible.",
+      "it": "Una sola colonna, ben leggibile.",
+      "rm": "Ina suletta colonna, bain legibla."
+     },
+     "link": {
+      "de": "Zum Spiel-Assistenten ›",
+      "en": "To the game wizard ›",
+      "fr": "Vers l’assistant de jeu ›",
+      "it": "All’assistente di gioco ›",
+      "rm": "Tar l’assistent da gieu ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Pausenmenüs überall gleich: Gleiche Reihenfolge in jedem Spiel, «Steuerung» zeigt nur die Tasten deines Geräts.\nFenster schliessen: ✕, Esc oder B am Controller schliessen jedes grosse Fenster.\nGrossvater: «Neu beginnen» startet Kapitel 1, der frühere Ablauf heisst «Freie Tour». Hospiz: Start am Controller ist die Pause.",
+    "en": "Same pause menu everywhere: Same order in every game, «Controls» shows only the keys of your device.\nClosing windows: ✕, Esc or B on the controller closes every large window.\nGrandfather: «Start over» begins with chapter 1, the former sequence is now called «Free tour». Hospice: Start on the controller is pause.",
+    "fr": "Menus de pause identiques partout : Même ordre dans chaque jeu, «Commandes» n’affiche que les touches de ton appareil.\nFermer les fenêtres : ✕, Esc ou B sur la manette ferment chaque grande fenêtre.\nGrand-père : «Recommencer» lance le chapitre 1, l’ancien déroulement s’appelle «Tour libre». Hospice : Start sur la manette met en pause.",
+    "it": "Menu di pausa uguali ovunque: Stesso ordine in ogni gioco, «Comandi» mostra solo i tasti del tuo dispositivo.\nChiudere le finestre: ✕, Esc o B sul controller chiudono ogni finestra grande.\nNonno: «Ricomincia» avvia il capitolo 1, lo svolgimento precedente si chiama «Tour libero». Ospizio: Start sul controller mette in pausa.",
+    "rm": "Menus da pausa dapertut tuttina: Medema successiun en mintga gieu, «Manaschament» mussa mo las tastas da tes apparat.\nSerrar las fanestras: ✕, Esc u B al controller serran mintga fanestra gronda.\nTat: «Cumenzar da nov» cumenza cun il chapitel 1, il andament d’enfin ussa ha num «Tura libra». Ospizi: Start al controller è la pausa."
+   }
+  }
+ }
+}

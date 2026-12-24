@@ -724,7 +724,7 @@ func _open_menu() -> void:
 	v.add_theme_constant_override("separation", 8)
 	menu_box.add_child(v)
 	v.add_child(UI.heading("Pause"))
-	for d in [["Weiterspielen", _close_menu], ["Spiel verlassen", stop]]:
+	for d in [["Weiterspielen", _close_menu]]:
 		var b := Button.new()
 		b.text = d[0]
 		b.custom_minimum_size = Vector2(260, 40)
@@ -732,8 +732,13 @@ func _open_menu() -> void:
 		v.add_child(b)
 		if pad_on() and d[0] == "Weiterspielen":
 			b.grab_focus.call_deferred()                    # 3D-4.13: ✚ + A in the menu
-	if main.padmap != null:
-		v.add_child(main.padmap.y_schalter())              # 23.12.2026: derselbe Schalter wie Mover › Controller
+	main.padmap.pause_schluss(v, func(p_: Control, t: String, cb: Callable) -> Button:
+		var b := Button.new()
+		b.text = t
+		b.custom_minimum_size = Vector2(260, 40)
+		b.pressed.connect(cb)
+		p_.add_child(b)
+		return b, func(): return help_l.text, stop)            # Steuerung · Y umkehren · Beenden, überall gleich
 	card.visible = false
 	_center.call_deferred(menu_box)
 
