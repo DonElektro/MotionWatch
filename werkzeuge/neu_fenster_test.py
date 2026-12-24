@@ -199,7 +199,7 @@ def fenster_innen(datei, bilder):
     if not ok(top() is not None, "Pi-Fenster: «Neu in dieser Version» erscheint"):
         return 1
     g = ns["news_state"]("tk")["groups"]
-    ok(all(mit(r["n"] or r["t"]) and mit(r["l"]) for r in g[0]["rows"]) and mit("Kleines und Korrekturen") and mit("OK, alles gesehen") and mit("Später"), "Zeilen, Links, Kleines, Knöpfe")
+    ok(all(mit(r["n"] or r["t"]) and mit(r["l"]) for r in g[0]["rows"]) and (mit("Kleines und Korrekturen") if g[0]["rows"] else mit(g[0]["small"][0])) and mit("OK, alles gesehen") and mit("Später"), "Zeilen, Links, Kleines, Knöpfe")
     ok(len(g) < 2 or (mit("▸ MoveEye " + g[1]["v"]) and not mit(g[1]["rows"][0]["n"])), "ältere Versionen zugeklappt")
     foto("pi_fenster")
     mit("▸ MoveEye " + g[1]["v"]).event_generate("<Button-1>"); root.update()
@@ -207,8 +207,11 @@ def fenster_innen(datei, bilder):
     mit("Später").invoke(); root.update()
     ok(top() is None and not CFG["news_ticks"] and ns["news_state"]("tk")["show"], "«Später»: zu, nichts gesehen")
     a._news(); root.update()
-    mit(g[0]["rows"][0]["n"] or g[0]["rows"][0]["t"]).event_generate("<Button-1>"); root.update()
-    ok(offen == [g[0]["rows"][0]["href"]] and CFG["news_ticks"] == [g[0]["rows"][0]["id"]], "Klick auf die Zeile: Seite offen, ✓ gemerkt")
+    gz = next(x for x in g if x["rows"]); z = gz["rows"][0]   # zuoberst «keine» (nur Kleines, z. B. 5.32.0): die erste Version mit Zeilen aufklappen
+    if gz is not g[0]:
+        mit("▸ MoveEye " + gz["v"]).event_generate("<Button-1>"); root.update()
+    mit(z["n"] or z["t"]).event_generate("<Button-1>"); root.update()
+    ok(offen == [z["href"]] and CFG["news_ticks"] == [z["id"]], "Klick auf die Zeile: Seite offen, ✓ gemerkt")
     foto("pi_fenster_haken")
     ns["news_seen"]("web")                                    # am Handy erledigt
     t0 = time.time()
