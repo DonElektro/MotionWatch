@@ -172,6 +172,7 @@ def trs_snap_restore(s, iid):
     want = str(st["cfg"].get("storage_path") or "")
     if want != str(CFG.get("storage_path") or "") and not (want and _tz_drive_ok(want)):
         st["cfg"].pop("storage_path", None)                  # (the drive of the old device is not here: the present place stays, with the vault)
+    st["cfg"].pop("armed", None)                             # (playing back never switches the protection on or off)
     ok, err = import_settings(st)
     if not ok:
         raise TrsErr("The settings could not be played back.", 500)
@@ -226,6 +227,9 @@ def trs_remind_loop():
     while True:
         try:
             trs_remind()
+            with TRS["lock"]:                                # half of a backup file that nobody finished
+                if (TRS["imp"] is None or time.time() - TRS["imp"]["t"] > 7200) and trs_base()[0] and os.path.isdir(trs_imp_dir()):
+                    trs_imp_drop()
         except Exception as _qe:
             log_quiet("tresor.remind", _qe)
         time.sleep(6 * 3600)

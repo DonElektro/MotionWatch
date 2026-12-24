@@ -174,12 +174,13 @@ def teil_2_4(m, datei):
     ok(m.post("Anna", {"action": "setup", "password": PW, "sure": True})["_c"] == 403, "Einrichten nur der Administrator")
     ok(m.post("admin", {"action": "setup", "password": "zu kurz", "sure": True})["_c"] == 400 and m.post("admin", {"action": "setup", "password": PW})["_c"] == 400
        and not z("Anna")["have"], "zu kurzes Passwort / ohne Bestätigung: kein Tresor")
+    g = ns["tausch_guest_html"]("x")
+    ok('id="g-tresor"' in g and "/tausch/tresor" not in g and "/api/tresor" not in g, "Gäste sehen nur, dass es ihn gibt")
     k_ = ns["appkey_create"]("Test")
     key = next(x for x in (k_ if isinstance(k_, tuple) else (k_,)) if isinstance(x, str) and len(x) > 15)
     KH = {"X-MoveEye-Key": key}
     ok(c.get("/api/state", headers=KH).status_code == 200 and all(c.open(p, method=me, headers=KH, json={"action": "open"} if me == "POST" else None).status_code == 403 for me, p in
-       (("GET", "/tausch/tresor"), ("GET", "/api/tresor"), ("POST", "/api/tresor"), ("POST", "/api/tresor/chunk?up=x&off=0"), ("GET", "/api/tresor/file/" + "a" * 32), ("GET", "/api/tresor/sicherung/x")))
-       or z("admin", h=KH) is None, "App-Schlüssel: überall nein")
+       (("GET", "/tausch/tresor"), ("GET", "/api/tresor"), ("POST", "/api/tresor"), ("POST", "/api/tresor/chunk?up=x&off=0"), ("GET", "/api/tresor/file/" + "a" * 32), ("GET", "/api/tresor/sicherung/x"))), "App-Schlüssel: überall nein")
 
     print("3) Ablauf", flush=True)
     r = m.post("admin", {"action": "setup", "password": PW, "sure": True})
@@ -404,12 +405,13 @@ def teil_6(m):
     ok(len(S2) == len(S) + 1, "Einstellung geändert: neue Sicherung")
     i = m.post("admin", {"action": "snap_info", "id": S2[0]["id"]}, A)
     ok(i["wifi"] == 1 and i["files"] >= 1 and i["n"] > 300 and i["users"] >= 5 and GEHEIM not in json.dumps(i), "Übersicht ohne Geheimnisse: %d Einstellungen, %d Benutzer" % (i["n"], i["users"]))
-    ns["CFG"].update(hotspot_ssid="Verstellt", hotspot_password="anders-1234")
+    ns["CFG"].update(hotspot_ssid="Verstellt", hotspot_password="anders-1234", armed=True)
     os.remove(os.path.join(m.home, "motionwatch_key.pem")); netze.clear()
     h0 = ns["CFG"]["web_pw_hash"]; ns["CFG"]["web_pw_hash"] = ""
     ok(m.post("admin", {"action": "snap_restore", "id": S2[0]["id"]}, A)["_c"] == 400, "ohne Bestätigung nicht")
     r = m.post("admin", {"action": "snap_restore", "id": S2[0]["id"], "sure": True}, A)
-    ok(r.get("ok") and ns["CFG"]["hotspot_ssid"] == "Erfunden-neu" and ns["CFG"]["hotspot_password"] == GEHEIM + "-wlan" and ns["CFG"]["web_pw_hash"] == h0, "zurückgespielt: Einstellungen, Hotspot-Passwort, Anmelde-Hash")
+    ok(r.get("ok") and ns["CFG"]["hotspot_ssid"] == "Erfunden-neu" and ns["CFG"]["hotspot_password"] == GEHEIM + "-wlan" and ns["CFG"]["web_pw_hash"] == h0 and ns["CFG"]["armed"] is True, "zurückgespielt: Einstellungen, Hotspot-Passwort, Anmelde-Hash; der Schutz bleibt, wie er ist")
+    ns["CFG"]["armed"] = False
     ok(GEHEIM in open(os.path.join(m.home, "motionwatch_key.pem")).read() and gespeichert == [("Erfunden-Netz", GEHEIM + "-psk", True)], "Schlüsseldatei und WLAN mit Passwort zurück")
     A = m.post("admin", {"action": "open", "password": PW})["token"]
     warte(m)
@@ -535,6 +537,7 @@ def teil_8(m, m2):
     ok(not any(g in rest for g in gehe), "Passwörter, Tresorschlüssel, Sitzung: in keiner Datei des Datenordners")
     alle = "\n".join(m.logs + m2.logs + m.push + m2.push) + json.dumps(ns["settings_data"](), default=str).replace(GEHEIM + "-wlan", "").replace("example/" + GEHEIM, "")
     ok(GEHEIM not in alle and PW not in alle and PW2 not in alle and not re.search(r"([0-9A-HJKMNP-TV-Z]{4}-){6}", alle), "Protokoll, Push, Einstellungen: keine Namen, Codes, Passwörter")
+    ok(not [x for x in m.logs + m2.logs if x.startswith("quiet tresor") or "Vault: error" in x], "keine stillen Fehler im Protokoll")
     m.c.get("/api/tresor/file/" + "a" * 32, headers=dict(m.H["admin"], **{"X-Tresor": A}))
     r = m.c.get("/api/tresor", headers=m.H["Anna"]).get_json()
     ok(set(r) == {"ok", "have", "admin", "wait", "min", "idle", "ro", "pdf"}, "von aussen sichtbar: keine Namen, Anzahl oder Grösse")

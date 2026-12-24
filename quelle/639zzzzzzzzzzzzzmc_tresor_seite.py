@@ -95,7 +95,7 @@ Object.assign(I18N.de, /*TRDE*/{});
   const touch = () => { if (!T) return; const n = Date.now(); if (n - touched > 15000) { touched = n; api({action: "touch"}); } };
   ["pointerdown", "keydown", "wheel", "touchmove"].forEach(e => addEventListener(e, touch, {passive: true}));
   const forget = () => { URLS.forEach(u => URL.revokeObjectURL(u)); URLS = []; };
-  const level = (ic, title, fill, back) => { if (LV) { const x = LV; LV = null; x.close(); } lvl.textContent = ""; fill(lvl);
+  const level = (ic, title, fill, back) => { if (LV) { const x = LV; LV = null; x.close(); } lvl.textContent = ""; const tm = E("p", "u-mut", t("Vault open") + " · "); tm.append(E("span", "tr-left")); lvl.append(tm); fill(lvl); clock();
     const me = UI.open(lvl, {ic, title, back: () => { if (LV === me) LV = null; forget(); lvl.textContent = ""; if (back) back(); }}); LV = me; return me; };
   function shutNow(msg) {
     T = ""; L = null; Q = ""; const x = LV; LV = null; if (x) x.close(); lvl.textContent = ""; lvl.hidden = true; open.textContent = ""; open.hidden = true; forget(); load(msg);
@@ -183,7 +183,8 @@ Object.assign(I18N.de, /*TRDE*/{});
     if (L.old) banner("⚠ " + t("The newest list was damaged - this is the one before. Please check what is missing."));
     if (L.used) banner("🆘 " + tf("Opened with the emergency code on {d}. Print a new paper, then the old code is not valid any more.", {d: when(L.used)}), t("New emergency paper"), newCode);
     else if (!L.paper) banner("🆘 " + t("The emergency paper is not confirmed yet."), t("New emergency paper"), newCode);
-    if (L.snap_err) banner("⚠ " + t("«Back up MoveEye» did not work this time - please try «Save now»."));
+    if (ST.ro) banner("🔒 " + t("The memory card is write-protected - nothing can be saved in the vault now."));
+    else if (L.snap_err) banner("⚠ " + t("«Back up MoveEye» did not work this time - please try «Save now»."));
     if (L.due) banner("💾 " + t("The last backup is older than three months."), t("Later"), async () => { await api({action: "later"}); list(); });
     const sg = E("div"); UI.seg(sg, [["file", t("Files")], ["note", t("Notes")], ["login", t("Logins")]], TAB, v => { TAB = v; Q = ""; paint(); }, t("Vault")); open.append(sg);
     const add = btn("＋ " + t({file: "Add files", note: "New note", login: "New login"}[TAB]), () => TAB === "file" ? $i("tr-file").click() : edit(TAB)); open.append(add);
@@ -214,8 +215,9 @@ Object.assign(I18N.de, /*TRDE*/{});
   async function edit(k, i) {
     let d = {n: "", text: "", u: "", p: "", url: ""}; if (i) { d = await api({action: "get", id: i.id}); if (!d.ok) return toast("⚠ " + d.error); }
     let dirty = false;
+    let keep = null;
     level(k === "note" ? "📝" : "🔑", i ? d.n : t(k === "note" ? "New note" : "New login"), box => {
-      const e = err(), n = field(t("Name"), {v: d.n, max: 160}), x = field(k === "note" ? t("Text") : t("Note"), {area: true, v: d.text}); let u, p, w; box.append(n);
+      const e = err(), n = field(t("Name"), {v: d.n, max: 160}), x = field(k === "note" ? t("Text") : t("Remark"), {area: true, v: d.text}); let u, p, w; box.append(n);
       const ic = (s, lab, fn) => { const b = E("button", "tr-ico", s); b.type = "button"; b.title = lab; b.setAttribute("aria-label", lab); b.onclick = () => fn(b); return b; };
       const line = (f, ...bs) => { const r = E("div"); r.style.cssText = "display:flex;align-items:flex-end;gap:4px"; f.style.cssText = "flex:1;min-width:0"; r.append(f, ...bs); return r; };
       if (k === "login") {
@@ -223,11 +225,12 @@ Object.assign(I18N.de, /*TRDE*/{});
         box.append(line(u, ic("📋", t("Copy"), b => copy(u.inp.value, b))), line(p, ic("👁", t("Show"), () => { p.inp.type = p.inp.type === "password" ? "text" : "password"; }), ic("📋", t("Copy"), b => copy(p.inp.value, b))), w);
       }
       box.append(x); box.addEventListener("input", () => { dirty = true; });
-      const go = btn(t("Save"), async () => { go.disabled = true; const r = await api(Object.assign({action: "save", k, n: n.inp.value, x: x.inp.value}, i ? {id: i.id} : {}, k === "login" ? {u: u.inp.value, p: p.inp.value, url: w.inp.value} : {})); go.disabled = false;
+      keep = () => api(Object.assign({action: "save", k, n: n.inp.value, x: x.inp.value}, i ? {id: i.id} : {}, k === "login" ? {u: u.inp.value, p: p.inp.value, url: w.inp.value} : {}));
+      const go = btn(t("Save"), async () => { go.disabled = true; const r = await keep(); go.disabled = false;
         if (!r.ok) { e.textContent = r.error; return; } dirty = false; if (LV) LV.close(); list(); });
-      box.append(go, e); if (i) box.append(btn("🗑 " + t("Into the bin"), b => twice(b, async () => { const r = await api({action: "trash", id: i.id}); if (!r.ok) { e.textContent = r.error; return; } if (LV) LV.close(); list(); }), "u-2"));
+      box.append(go, e); if (i) box.append(btn("🗑 " + t("Into the bin"), b => twice(b, async () => { const r = await api({action: "trash", id: i.id}); if (!r.ok) { e.textContent = r.error; return; } dirty = false; if (LV) LV.close(); list(); }), "u-2"));
       if (!i) setTimeout(() => n.inp.focus(), 60);
-    });
+    }, async () => { if (!dirty || !T || !confirm(t("Save the changes?"))) return; const r = await keep(); if (!r.ok) toast("⚠ " + r.error); list(); });
   }
 
   // ---- files ----
@@ -301,7 +304,7 @@ Object.assign(I18N.de, /*TRDE*/{});
       if (a.inp.value !== b.inp.value) { e.textContent = t("The two passwords are different."); return; } g.disabled = true; const r = await api({action: "password", old: o.inp.value, password: a.inp.value}, 120000); g.disabled = false;
       if (!r.ok) { e.textContent = r.error; return; } if (LV) LV.close(); toast("✓ " + t("Password changed.")); list(); }), e),
       block(E("div", "", t("A new paper makes the old one invalid - as soon as you confirm it.")), btn("🆘 " + t("New emergency paper"), newCode, "u-2"))); }); }
-  const LOGT = {new: "Set up", open_pw: "Opened with the password", open_nf: "Opened with the EMERGENCY CODE", pw: "Password changed", code: "New emergency code", paper: "Emergency paper confirmed", import: "Backup played back"};
+  const LOGT = {new: "Vault set up", open_pw: "Opened with the password", open_nf: "Opened with the EMERGENCY CODE", pw: "Password changed", code: "New emergency code", paper: "Emergency paper confirmed", import: "Backup played back"};
   function diary() { level("📋", t("Who opened it"), box => { const b = E("div", "u-bl"); box.append(b); L.log.forEach(x => b.append(UI.row({t: t(LOGT[x.a] || x.a), sub: when(x.t) + " · " + x.w}))); }); }
 
   // ---- backup of the vault ----
@@ -430,6 +433,9 @@ _HX_TRESOR = {
     "Play back": ("Zurückspielen", "Restaurer", "Ripristina", "Restaurar"),
     "Played back: settings, {a} files, {b} Wi-Fi networks. Please restart MoveEye now.": ("Zurückgespielt: Einstellungen, {a} Dateien, {b} WLAN-Netze. Bitte MoveEye jetzt neu starten.", "Restauré : réglages, {a} fichiers, {b} réseaux Wi-Fi. Redémarre MoveEye maintenant.", "Ripristinati: impostazioni, {a} file, {b} reti Wi-Fi. Riavvia ora MoveEye.", "Restaurà: parameters, {a} datotecas, {b} raits WLAN. Reavia MoveEye ussa."),
     "{n} parts did not work.": ("{n} Teile gingen nicht.", "{n} parties n’ont pas fonctionné.", "{n} parti non hanno funzionato.", "{n} parts n’han betg funcziunà."),
+    "Remark": ("Bemerkung", "Remarque", "Osservazione", "Remartga"),
+    "Vault set up": ("Tresor eingerichtet", "Coffre-fort créé", "Cassaforte creata", "Endrizzà il tresor"),
+    "Save the changes?": ("Änderungen speichern?", "Enregistrer les modifications ?", "Salvare le modifiche?", "Memorisar las midadas?"),
     "New note": ("Neue Notiz", "Nouvelle note", "Nuova nota", "Nova notizia"),
     "New login": ("Neuer Zugang", "Nouvel accès", "Nuovo accesso", "Nov access"),
     "Add files": ("Dateien hinzufügen", "Ajouter des fichiers", "Aggiungi file", "Agiuntar datotecas"),
