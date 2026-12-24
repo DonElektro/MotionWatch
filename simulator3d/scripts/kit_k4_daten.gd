@@ -47,6 +47,11 @@ const DINGE := [
 	{"id": "spalt", "art": "spalt", "s": 37.5, "q": 1.7, "ls": 2.9, "lq": 4.3},
 	# scene 8: the logbook in the old bivouac
 	{"id": "logbuch", "art": "fund", "s": 55.15, "q": 2.6, "top": 0.8},
+	# optional finds beside the way (owner 24.12.2026): no goal, no badge, no step waits for them - for the «Fundbuch»
+	# («top»: the surface one walks on lies that much over the profile of the couloir there)
+	{"id": "felshaken", "art": "fund", "s": 19.2, "q": -2.8, "top": 0.2},
+	{"id": "feldflasche", "art": "fund", "s": 45.6, "q": 2.9, "top": 0.48, "form": "dose"},
+	{"id": "gamasche", "art": "fund", "s": 51.2, "q": -4.2, "top": 0.37, "form": "schuh"},
 ]
 
 # kit_k4.gd: the bolts of the rope pitch, the anchors of the steel cable, the bivouac, the rock fall
@@ -102,6 +107,9 @@ const AKTIONEN := [
 	{"id": "anker2", "art": "anker", "s": 37.3, "q": -3.6, "r": 1.1},
 	{"id": "anker3", "art": "anker", "s": 40.0, "q": -3.6, "r": 1.1},
 	{"id": "logbuch_nehmen", "art": "fund", "s": 54.6, "q": 2.6, "r": 1.3, "ding": "logbuch"},
+	{"id": "felshaken_nehmen", "art": "fund", "s": 19.2, "q": -2.8, "r": 1.2, "ding": "felshaken"},
+	{"id": "feldflasche_nehmen", "art": "fund", "s": 45.6, "q": 2.9, "r": 1.2, "ding": "feldflasche"},
+	{"id": "gamasche_nehmen", "art": "fund", "s": 51.2, "q": -4.2, "r": 1.2, "ding": "gamasche"},
 ]
 
 const WEG := [[2.0, 0.0], [11.0, 0.0], [21.5, 0.4], [23.0, 0.0], [33.6, 0.0], [34.4, -3.6], [40.6, -3.6], [42.0, 0.0], [50.0, 1.0], [52.0, 1.6]]
@@ -123,7 +131,10 @@ const SPRECHER := {"erzaehler": ["", Color(0.92, 0.94, 0.97)], "figur": ["{name}
 const ABZEICHEN := {"seilschaft": ["Seilschaft", "Am Stahlseil über den Spalt ohne Sturz – und Lia vor dem Steinschlag gewarnt."]}
 
 const FUNDE_ALLE := []
-const FUNDE := {"logbuch": ["Biwakbuch {jahr}", "Das alte Buch des Biwaks. Die letzte Seite von {jahr} ist voller Regenflecken."]}
+const FUNDE := {"logbuch": ["Biwakbuch {jahr}", "Das alte Buch des Biwaks. Die letzte Seite von {jahr} ist voller Regenflecken."],
+		"felshaken": ["Rostiger Felshaken", "Krumm geschlagen und nie herausgezogen. In der Öse ein kleines «G»."],
+		"feldflasche": ["Alte Feldflasche", "Flachgedrückt vom Steinschlag. Sie riecht noch ein wenig nach Tee."],
+		"gamasche": ["Gamasche aus Leder", "Die Riemen sind aufgeschnitten, als wäre der Knöchel darunter dick geworden."]}
 
 const LIA := {"jacke": [0.86, 0.35, 0.3], "look": {"kopf": "zopf", "pack": true, "hose": [0.18, 0.2, 0.24], "umbrella": false, "lamp": ""}}
 
