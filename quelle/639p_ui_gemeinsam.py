@@ -1402,6 +1402,44 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.33.0":{
+"punkte":[
+{
+"id":"buero",
+"ziel":{
+"einstellung":"buero_status_on"
+},
+"name":{
+"de":"Status fürs Büro ablegen",
+"en":"Store the status for the office",
+"fr":"Déposer l’état pour le bureau",
+"it":"Salvare lo stato per l’ufficio",
+"rm":"Deponer il stadi per il biro"
+},
+"text":{
+"de":"MoveEye legt seinen Zustand als kleine Datei auf dem Gerät ab. Ab Werk aus, ohne Standort, Bilder und Namen.",
+"en":"MoveEye stores its state as a small file on the device. Off by default, without location, pictures or names.",
+"fr":"MoveEye dépose son état dans un petit fichier sur l’appareil. Désactivé d’usine, sans lieu, images ni noms.",
+"it":"MoveEye salva il suo stato in un piccolo file sul dispositivo. Disattivato di fabbrica, senza posizione, immagini e nomi.",
+"rm":"MoveEye depona ses stadi sco pitschna datoteca sin l’apparat. Ora da fabrica, senza lieu, maletgs e nums."
+},
+"link":{
+"de":"Zum Schalter ›",
+"en":"To the switch ›",
+"fr":"Vers l’interrupteur ›",
+"it":"All’interruttore ›",
+"rm":"Tar l’interruptur ›"
+}
+}
+],
+"klein":{
+"de":"Im Fenster am Pi steht «Adresse der Anzeige» jetzt auch in der Ansicht «Einfach». Die Programmdatei ist kleiner geworden, am Bedienen ändert sich dadurch nichts.",
+"en":"In the window on the Pi, «Display address» is now also in the «Simple» view. The program file has become smaller; nothing changes in how you use it.",
+"fr":"Dans la fenêtre du Pi, l’adresse de l’affichage se trouve maintenant aussi dans la vue « Simple ». Le fichier du programme est plus petit ; rien ne change à l’utilisation.",
+"it":"Nella finestra sul Pi, l’indirizzo della pagina si trova ora anche nella vista «Semplice». Il file del programma è più piccolo; nell’uso non cambia nulla.",
+"rm":"En la fanestra dal Pi è l’adressa da l’indicaziun ussa era en la vista «Simpel». La datoteca dal program è pli pitschna; en il diever na mida nagut."
+}
+},
 "5.32.0":{
 "keine":"betrifft nur die Homepage auf dem Webspace, nicht das Gerät",
 "klein":{
