@@ -1,6 +1,48 @@
 {
- "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 und 3.132.0: zum Korrekturlesen.",
+ "_hinweis": "Neuerungen des Simulators für «Neu in dieser Version» (news.gd), die nur mit einem Sim-Release kommen: gleicher Aufbau wie ui_gemeinsam.json «neu_punkte» → «sim», wird dort dazugenommen (gleiche Version: diese Datei gilt). ui_gemeinsam.json steckt in MoveEye und braucht darum immer ein MoveEye-Release. Rumantsch 3.131.0 bis 3.133.0: zum Korrekturlesen.",
  "sim": {
+  "3.133.0": {
+   "punkte": [
+    {
+     "id": "vierbeiner_klettern",
+     "ziel": {
+      "sim_aktion": {
+       "action": "roboter",
+       "do": "open",
+       "variante": "kp"
+      }
+     },
+     "name": {
+      "de": "Vierbeiner Pro klettert",
+      "en": "Quadruped Pro climbs",
+      "fr": "Le Quadrupède Pro grimpe",
+      "it": "Il Quadrupede Pro si arrampica",
+      "rm": "Il Quadruped Pro rampigna"
+     },
+     "text": {
+      "de": "Er steigt Tritt für Tritt über Blöcke und Treppen, sicher bis 24 cm. Die Knie stellt er von selbst passend zum Hindernis.",
+      "en": "It climbs blocks and stairs step by step, reliably up to 24 cm. It sets its knees to suit the obstacle by itself.",
+      "fr": "Il franchit blocs et escaliers pas à pas, sûrement jusqu’à 24 cm. Il règle lui-même ses genoux selon l’obstacle.",
+      "it": "Supera blocchi e scale passo dopo passo, con sicurezza fino a 24 cm. Regola da solo le ginocchia secondo l’ostacolo.",
+      "rm": "El va pass per pass sur blocs e stgalas, segiramain fin 24 cm. Ils schanugls drizza el sez tenor l’obstachel."
+     },
+     "link": {
+      "de": "Zum Roboter-Labor ›",
+      "en": "To the robot lab ›",
+      "fr": "Vers le labo du robot ›",
+      "it": "Al laboratorio robot ›",
+      "rm": "Tar il labor dal robot ›"
+     }
+    }
+   ],
+   "klein": {
+    "de": "Vierbeiner Pro im Tal: Knöpfe für Kamera-Arm, Licht und Umdrehen.\nRoboter-Labor: Der Roboter mit 2 Segmenten bleibt beim Laufen aufrecht, er legte sich langsam auf die Seite.\nMaggie: Bleibt auch auf langsamen Geräten bei dir, und der geworfene Ball kommt immer zur Ruhe. Beim Murmeltier (Kapitel 1) bleibt sie im Bild.\nAnzeige: Der Hinweis «Schöne Figur wird geladen» blinkt nicht mehr, ein seltener Fehler der CPU-Anzeige ist behoben.",
+    "en": "Quadruped Pro in the valley: buttons for camera arm, light and turning over.\nRobot lab: The robot with 2 segments stays upright while walking; it used to lean over slowly.\nMaggie: Keeps up with you on slow devices too, and the thrown ball always comes to rest. In the marmot scene (chapter 1) she stays in the picture.\nDisplay: The note about the detailed figure loading no longer blinks, and a rare error in the CPU display is fixed.",
+    "fr": "Quadrupède Pro dans la vallée : boutons pour le bras de caméra, la lumière et se retourner.\nLabo des robots : Le robot à 2 segments reste droit en marchant, il se couchait lentement sur le côté.\nMaggie : Elle reste près de toi même sur un appareil lent, et la balle lancée finit toujours par s’arrêter. Près de la marmotte (chapitre 1), elle reste à l’image.\nAffichage : Le message de chargement de la belle figure ne clignote plus, une erreur rare de l’affichage du processeur est corrigée.",
+    "it": "Quadrupede Pro nella valle: pulsanti per il braccio della telecamera, la luce e girarsi.\nLaboratorio dei robot: Il robot con 2 segmenti resta dritto mentre cammina, prima si inclinava lentamente su un lato.\nMaggie: Resta vicino a te anche sui dispositivi lenti, e la palla lanciata si ferma sempre. Con la marmotta (capitolo 1) resta nell’immagine.\nVisualizzazione: L’avviso di caricamento della figura bella non lampeggia più, corretto un raro errore dell’indicatore della CPU.",
+    "rm": "Quadruped Pro en la val: buttuns per il bratsch da la camera, la glisch e sa volver.\nLabor da robots: Il robot cun 2 segments resta drizzà cun chaminar, el sa plegava plaunsieu sin la vart.\nMaggie: Ella resta tar tai er sin apparats plauns, e la balla bittada sa ferma adina. Tar la muntanella (chapitel 1) resta ella en il maletg.\nIndicaziun: L’avis che la bella figura vegn chargiada na tschalattga betg pli, ina rara errur da l’indicaziun da la CPU è curregida."
+   }
+  },
   "3.132.0": {
    "punkte": [
     {
