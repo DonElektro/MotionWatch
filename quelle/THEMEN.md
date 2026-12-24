@@ -9,8 +9,8 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 395 | 17 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 137 | 62 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 396 | 17 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 138 | 62 |
 | [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 20 | 27 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 82 | 30 |
 | [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 47 | 26 |
@@ -29,7 +29,7 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | [simulator](#thema-simulator) – Simulator (Godot-Tests ausser Bewegung, laufender Simulator, Simulator intern) | 40 | 15 |
 | [spiele](#thema-spiele) – Spielesammlung (games/) | 17 | 10 |
 | [pidienst](#thema-pidienst) – echtes systemd (Job «Pi-Dienst») | 5 | 2 |
-| Ohne sichere Zuordnung (= alle Tests) | 32 | alle |
+| Ohne sichere Zuordnung (= alle Tests) | 34 | alle |
 
 ## Kern
 
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 395 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 396 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -102,7 +102,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 
 Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen
 
-Teile (137):
+Teile (138):
 
 - `137_neuigkeiten.py` – «Neu in dieser Version» – kurze Info nach jedem Update (Webseite und Fenster). · Einstieg: news_state(), news_tick(), news_seen(), NEWS_NOTES (einmalige Hinweise späterer Teile), news_href(), changes_doc() (die…
 - `138_makeover_design.py` – Makeover Design – Simulations-Streifen auf allen Seiten, einheitliche Ereignis-Symbole. · Einstieg: ev_icon(), makeover_head()
@@ -237,6 +237,7 @@ Teile (137):
 - `639zzzzz_akku_luecken.py` – Akku-Lücken Geekworm X1206 (Besitzer 21.11.2026) – Kälteschutz beim Laden (GPIO 16), «Trotzdem laden», Notladen unter 10 %, «Akku schonen» (80 %), ge… · Einstieg: _tcp_639zzzzz_akl() (TEXT_CHOICE_HOOKS), akl_release_nozip(), akl_now(), akl_load()
 - `639zzzzzzzzzzzza_vnc_web_novnc.py` – noVNC 1.7.0 als EIN Skript (VNC_NOVNC_JS) für die Seite «🖥 Pi-Bildschirm (VNC)» (Teil 639zzzzzzzzzzzzb). · Einstieg: VNC_NOVNC_JS (Literal, kommt beim Bauen in die Zusatz-ZIP), VNC_NOVNC_SHA256, VNC_NOVNC_VER
 - `639zzzzzzzzzzzzb_vnc_web_rechte.py` – «🖥 Pi-Bildschirm (VNC)» – der Desktop des Pi im Browser (noVNC aus Teil 639zzzzzzzzzzzza) über eine WebSocket-Weiterleitung durch MoveEye zum lokalen… · Einstieg: _ra_639zzzzzzzzzzzzb_vnc() (ROLE_HOOKS), Programmtext in der ZIP (VNC_PY, zd_exec): _639zzzzzzzzzzzzb_routes() (ROUTE_H…
+- `639zzzzzzzzzzzzzmc_tresor_seite.py` – «🔐 Tresor», die Seite /tausch/tresor (öffnen, Dateien, Notizen, Zugangsdaten, Papierkorb, Notfall-Papier zum · Einstieg: TRESOR_PAGE, tresor_page_html(), _pf_639zzzzzzzzzzzzzmc() (PAGE_FILTERS: Kachel im Rucksack), _HX_TRESOR
 - `639zzzzzzzzzzzzzv_stil_apple.py` – wählbarer Stil «Klassisch / Apple» für die Webseite (Besitzer 21.12.2026) – ein Satz CSS-Werte · Einstieg: _pf_stil() (PAGE_FILTERS), ST_CSS / ST_HEAD_JS / ST_JS, st_tx(); Zeile «Stil» unter Einstellungen › Darstellung (MS_PAG…
 - `639zzzzzzzzzzzzzva_web_unterseiten_bausteine.py` – gemeinsame Bausteine der Unterseiten im neuen Aufbau (Besitzer 23.12.2026): Block, Zeile, Kachel, · Einstieg: UI_PAGES (Namen der Vorlagen eintragen, dann kommt alles über _pf_ui() (PAGE_FILTERS) dazu), ui_look() für Seiten ohne…
 - `639zzzzzzzzzzzzzvc_web_unterseiten_paket2.py` – Unterseiten im neuen Aufbau, Paket 2 (Funk und Spiele, Kamera und Codes, Technik): meldet die Seiten · Einstieg: UI_PAGES (639zzzzzzzzzzzzzva)
@@ -1188,6 +1189,8 @@ Kein Wort des Namens ist in `THEMA_WORT`: eine Änderung lässt **alle** Tests l
 - `639zzzzzzzzzzzzzd_menue_durchsicht.py` – Menü-Durchsicht V1 / V2 (Besitzer 19.12.2026, Codewort) – Texte der neuen eindeutigen Namen · Einstieg: _HX_MD (Texte), md_selftest
 - `639zzzzzzzzzzzzze_terminal.py` – «💻 Terminal» (Besitzer 19.12.2026, Fragebogen + Codewort) – Befehle auf dem Pi vom Handy aus: eine Seite · Einstieg: term_run() / term_start() / term_job(), term_kind() (lesen / frei / Rückfrage / nie), term_free_set(), _639zzzzzzzzzzzz…
 - `639zzzzzzzzzzzzzg_ruhige_anzeige.py` – «Ruhige Anzeige» (Besitzer 20.12.2026) – Schnellschalter behalten ihren Platz (grau statt weg, · Einstieg: _HX_RUHIG (hx_register), ruhig_selftest()
+- `639zzzzzzzzzzzzzma_tresor_kern.py` – «🔐 Tresor» im Digitalen Rucksack, der Kern – Verschlüsselung, Ablage auf dem Laufwerk, Öffnen mit · Einstieg: trs_setup(), trs_open(), trs_get(), trs_up_start() / trs_up_chunk() / trs_up_finish(), trs_read(), trs_backup_parts(),…
+- `639zzzzzzzzzzzzzmb_tresor_wege.py` – «🔐 Tresor», die Adressen (/tausch/tresor, /api/tresor…), Rechte, Push und Protokoll, «MoveEye sichern» · Einstieg: _639zzzzzzzzzzzzzmb_routes() (ROUTE_HOOKS), _ra_639zzzzzzzzzzzzzmb() (ROLE_HOOKS), trs_secure(), trs_snap_collect(), tr…
 - `639zzzzzzzzzzzzzn_netzkamera_loeschen.py` – Netzwerk-Kamera löschen = überall weg (Besitzer 20.12.2026: gelöschte Netzwerk-Kameras tauchten in «Alle Kameras» weiter auf) – ein Löschen über Eins… · Einstieg: ip_cam_forget() (aufgerufen von 210 source_remove und 440 cams_remove), IP_CAM_REFS (spätere Teile hängen (Schlüssel, A…
 - `639zzzzzzzzzzzzzu_unterwegs.py` – «Unterwegs» selbst ordnen (Besitzer 20.12.2026) – unter Mehr › «Unterwegs» der Knopf «✎ Reihenfolge» (nur Administrator): bei jedem Eintrag ↑ ↓, «Fer… · Einstieg: unterwegs_merge(), unterwegs_set() (POST /api/more/order, ROUTE_HOOKS), _ra_639zzzzzzzzzzzzzu (ROLE_HOOKS: nur Administ…
 - `639zzzzzzzzzzzzzzf_folge_mir.py` – «🎒 Folge mir» (Besitzer 21.12.2026, Grill-me 22:54–23:00, Codewort 23:00) – MoveEye erkennt dich (im Live-Bild antippen oder Markier-Karte zeigen), m… · Einstieg: FmKern (Spur merken und ihr folgen, ohne Hardware – der Test fährt damit), fm_block() (nur Simulation mit Fahrzeug; Not…
