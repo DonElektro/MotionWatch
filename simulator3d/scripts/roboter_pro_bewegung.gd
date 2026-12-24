@@ -736,7 +736,7 @@ func _wiegen_bei(g: String, beta: float, T: float, h: float, foot_z: float) -> V
 	var tau := sqrt(maxf(h, 0.05) / 9.81)
 	var c := Vector2.ZERO
 	var sum := 0.0
-	const N := 24
+	const N := 9
 	for k in range(-N, N):
 		var t := (k + 0.5) / N * 4.0 * tau
 		var w := exp(-absf(t) / tau)
@@ -748,7 +748,9 @@ func _wiegen_bei(g: String, beta: float, T: float, h: float, foot_z: float) -> V
 # ---- was liegt vor ihm? Klettern und Knie automatisch ---------------------------------------------------------------------------------
 var klettert := false                  # «Automatisch»: he is climbing now (a step the walk does not manage)
 var knie_auto := true                  # the knees by the obstacle: up = pointing away from it, down = pointing to it
-var stufe_vorn := 0.0                  # m: the highest jump of the ground ahead (+ up, − down)
+var stufe_vorn := 0.0                  # m: the first jump of the ground ahead (+ up, − down; 0 = none)
+var mauer := INF                       # m to the next thing ahead that is too high for him
+var unter_mir := 0.0                   # m: the highest jump under the body
 var _vor_t := 0.0
 var _vor_richt := 1.0
 
@@ -771,6 +773,10 @@ func _vorschau(dt: float) -> void:
 	var qu := l * Vector3(-v.y, 0, v.x)
 	var hoch := 0.0
 	var tief := 0.0
+	var erst := 0.0
+	var erst_a := INF
+	var mauer_a := INF
+	var unter := 0.0
 	var nah := 0.0                                         # … and anywhere under or beside him
 	var weit := 0.72 if absf(v.x) > 0.5 else 0.62
 	for z in [-0.16, 0.0, 0.16]:
@@ -783,16 +789,75 @@ func _vorschau(dt: float) -> void:
 			var h := _ground_at(p, bx.origin.y + (0.04 if a < 0.3 else 0.30), bx.origin.y - 0.9)
 			if alt != INF:
 				var sp: float = h - alt
+				if a > 0.30 and absf(sp) >= 0.07 and a < erst_a:
+					erst_a = a
+					erst = sp
+				if a <= 0.30:
+					unter = maxf(unter, absf(sp))
+				if sp > KLETTERN.STUFE_MAX and a > 0.12:
+					mauer_a = minf(mauer_a, a)
 				if a > 0.12:
 					hoch = maxf(hoch, sp)
 					tief = minf(tief, sp)
 				nah = maxf(nah, absf(sp))
 			alt = h
-	stufe_vorn = hoch if hoch >= -tief else tief
-	if hoch > KLETTER_AB or tief < -KLETTER_AB:
+	# a wall higher than the look from above: straight ahead at the height of the body
+	var w3: World3D = m.get_world_3d()
+	for z in [-0.15, 0.15]:
+		var o: Vector3 = bx.origin + qu * float(z)
+		var hit := w3.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + fw * 0.9, m.LAYER_GELAENDE))
+		if not hit.is_empty() and (hit["normal"] as Vector3).y < 0.3:
+			mauer_a = minf(mauer_a, o.distance_to(hit["position"]))
+	mauer = mauer_a
+	stufe_vorn = erst                                      # the first one counts (a pipe goes up AND down again)
+	unter_mir = unter
+	if hoch > KLETTER_AB or tief < -KLETTER_AB or mauer < 0.62:
 		klettert = _decke_t <= 0.0
 	elif klettert and nah < 0.05 and _fuesse_eben():
 		klettert = false
+
+
+func aufgestellt() -> void:
+	"""he is put down anew on his feet (R, another lane, back to the cave): forget the back, a climb, a fall"""
+	lage = 1.0
+	umklappen = 0.0
+	_sturz = 0.0
+	_seite = 0.0
+	mode = ""
+	prog = []
+	_weiter = false
+	knie_je = {}
+	breit = {}
+	nach = {}
+	fuss_z = {}
+	wiegen = 0.0
+	_amp = 0.0
+	_hh = hoehe
+	kurs_da = false
+	klettert = false
+	stufe_vorn = 0.0
+	mauer = INF
+	_decke_t = 0.0
+	kl.an = false
+	kl.grund = ""
+	if arm.art == "mulde":
+		arm.art = "auto"
+
+
+func verschoben(d: Vector3) -> void:
+	"""all bodies were moved by d (the push in the valley, hoehle_roboter.gd): the anchored places go with them"""
+	if kl.an:
+		kl.verschoben(d)
+
+
+func rechnet_echt() -> bool:
+	"""climbing, changing knees, turning over, getting up: only at his own speed (no push in the valley)"""
+	return klettert or kl.an or umklappen > 0.0 or mode in ["prog", "umdrehen", "ablauf"]
+
+
+func hinweis(T) -> String:
+	"""why he stops in front of an obstacle ("" = all well)"""
+	return kl.grund_text(T) if kl.an else ""
 
 
 func _fuesse_eben() -> bool:
@@ -808,7 +873,7 @@ func _fuesse_eben() -> bool:
 
 func _knie_passend() -> bool:
 	"""changes the knees when the obstacle ahead asks for it; true = he is busy with that now"""
-	if absf(stufe_vorn) < 0.07 or _vor_richt == 0.0 or not _fuesse_eben() or cmd == Vector3.ZERO:
+	if mauer < 0.8 or absf(stufe_vorn) < 0.07 or unter_mir > 0.05 or _vor_richt == 0.0 or not _fuesse_eben() or cmd == Vector3.ZERO:
 		return false
 	var soll := signf(stufe_vorn) * _vor_richt * lage
 	for i in range(2):

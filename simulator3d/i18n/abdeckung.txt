@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10158 (Stellen: 14183)
-Übersetzt: en 10158, fr 10158, it 10158, rm 10158
-Unsicher markiert: 1171
+Texte gesamt: 10167 (Stellen: 14195)
+Übersetzt: en 10167, fr 10167, it 10167, rm 10167
+Unsicher markiert: 1180
 Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 580 Stellen
 Nicht mehr im Code (noch in texte.json): 580
 HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 234 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 39148, schlüssel 30897, keine Wörter 20164, index 14184, technisch 5257, doc 3856, einheit 426, log 251, html 234, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
+Übersprungen (Grund: Anzahl): kennung 39202, schlüssel 30910, keine Wörter 20194, index 14191, technisch 5273, doc 3876, einheit 426, log 255, html 234, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -77,10 +77,10 @@ Pro Datei (Texte / davon dynamische Stellen):
   handy.gd                  56     2
   quick.gd                  55     2
   bergtal_erleben_b.gd      55     0
+  roboter_pro_seiten.gd     55     0
   erkunden_tasten.gd        52     0
   roboter_ki_gang.gd        51     0
   kit_k6.gd                 51     0
-  roboter_pro_seiten.gd     50     0
   karte.gd                  49    10
   abenteuer_rucksack.gd     48     3
   erkunden_figur.gd         47     2
@@ -119,12 +119,12 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamemore.gd               36     1
   maggie_vorfuehrung.gd     35     7
   erkunden_hund.gd          35     2
+  hoehle_labor.gd           34     0
   gameziele.gd              34     0
   devtool_notizen.gd        34     1
   gametools.gd              33     2
   fenster.gd                32     0
   tour.gd                   31     1
-  hoehle_labor.gd           31     0
   horror_spiel.gd           30     0
   bergtal_wegweiser.gd      30     0
   padmap.gd                 29    19
@@ -184,12 +184,12 @@ Pro Datei (Texte / davon dynamische Stellen):
   main_start.gd             16     2
   menschen.gd               16     0
   gamesneak.gd              15     0
+  roboter_pro_bewegung.gd    15     0
   werkstatt_kopf.gd         15     0
   roboter_gelaende.gd       15     0
   abenteuer_blinki.gd       14     0
   kit_k7.gd                 14     0
   home_editor.gd            14     3
-  roboter_pro_bewegung.gd    14     0
   zimmertiere.gd            14     0
   abenteuer_inventar.gd     13     0
   bedienleiste.gd           13     0
@@ -266,6 +266,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   ui_style.gd                3     0
   padtest.gd                 3     1
   roboter_start.gd           3     0
+  roboter_pro_klettern.gd     3     0
   roboter_symbole.gd         3     0
   abenteuer_bestenliste.gd     2     0
   web.gd                     2     2
@@ -323,6 +324,9 @@ Unsicher:
   'Kapitel um Kapitel, mit deiner Figur. Am Ende jedes Kapitels geht es nach 5 s weiter.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Der alte Ablauf (Rucksack, Tour auf der Karte)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Kamera von MoveEye': rm automatisch
+  'Kamera-Arm': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Licht an der Kamera': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Umdrehen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Fenster ausblenden': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
   'Fenster zeigen': rm: Bergkristall-Gameplay 29.11.2026 (Korrekturlesen)
   'PS5-Controller per Bluetooth koppeln, Liste mit Akku, Trennen, Vergessen': rm: Fachwörter (herunterfahren / BIOS / Browser) ohne Vorlage aus MoveEye übersetzt
@@ -1352,16 +1356,18 @@ Unsicher:
   'Zu schwer: nach %d Versuchen wird es umgangen': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
   'Letzter Versuch: %s': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
   'Vierbeiner Pro': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
-  'Kamera-Arm': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Pfeiltasten Blick der Kamera · C Kamera-Arm · L Licht · U umdrehen · J / B Knie vorne / hinten · V Körper verschieben': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Masse in Metern und Kilogramm. Nach einer Änderung baut das Labor den Roboter neu auf.': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Stillstand': rm: «fermà» (Korrekturlesen)
   'Strecken': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Krabbeln': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Klettern': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
   'Winken': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Knie vorne umschalten': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Knie hinten umschalten': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
-  'Umdrehen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Klettern: zu hoch oder zu tief (Stufen bis %d cm)': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
+  'Klettern: kein Tritt in Reichweite': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
+  'Klettern: so weit reichen die Beine nicht': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
   'Masse je Hüfte': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Masse je Oberschenkel': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Masse je Unterschenkel': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
@@ -1376,19 +1382,23 @@ Unsicher:
   'Hoch hinaus': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Unter den Körper': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'In die Mulde': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Block 20 cm': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
+  'Block 28 cm': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
+  'Treppe 3 × 16 cm': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
   'Kamera: Blick hoch': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Kamera: Blick runter': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Kamera: Blick links': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Kamera: Blick rechts': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Kamera: Blick zur Mitte': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Kamera-Arm: normal, hoch, unter den Körper': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
-  'Licht an der Kamera': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Umdrehen (Oberseite, Rücken)': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Der Arm schaut von selbst in Laufrichtung und hält das Bild ruhig. Von Hand: rechter Stick oder Pfeiltasten. Droht ein Sturz, klappt er in die Mulde.': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Blick links / rechts (+ links)': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Blick hoch / runter (+ hoch)': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Blick zur Mitte': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Licht an der Kamera (L)': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Knie automatisch (nach dem Hindernis)': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
+  'Klettern: Stufen und Blöcke bis %d cm, langsam und immer auf drei Füssen. «Automatisch» klettert von selbst.': rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)
   'Fuss kippen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Fuss seitlich neigen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Fuss drehen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
@@ -1810,7 +1820,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   explore.gd:1087  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
-  roboter_labor.gd:1682  'nie'
+  roboter_labor.gd:1688  'nie'
   feedback.gd:386  ' · TESTMODUS: geht nur an '
   feedback.gd:402  '\nLetzter Fehler · %s: %s'
   feedback.gd:437  '\n\nPaket: %s (%s) · Preis auf Anfrage'

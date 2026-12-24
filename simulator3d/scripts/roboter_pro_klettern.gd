@@ -75,6 +75,14 @@ func ende() -> void:
 	an = false
 
 
+func verschoben(d: Vector3) -> void:
+	for k in fuss:
+		fuss[k] += d
+	for n in ["c", "_c0", "_c1", "_c2", "_p0", "_p1", "_last"]:
+		set(n, get(n) + d)
+	_hoch += d.y
+
+
 func _lvl() -> Basis:
 	return Basis(Vector3.UP, kurs)
 
@@ -278,6 +286,13 @@ func step(dt: float, weg: Vector2, dreh: float) -> void:
 
 func _naechster(weg: Vector2, dreh: float) -> void:
 	kurs += clampf(dreh, -1.0, 1.0) * 0.06
+	if weg.length() > 0.15 and b.mauer < (0.50 if absf(weg.x) > absf(weg.y) else 0.45):      # nose at a wall: it makes no sense to push
+		zu_hoch = 1.0
+		grund = "tritt"
+		teil = "halt"
+		t = 0.0
+		_warte = 0.4
+		return
 	var f: Array = _wer(weg)
 	var id: String = b.bein(f[0], _s(f[1]))
 	t = 0.0
@@ -292,7 +307,8 @@ func _naechster(weg: Vector2, dreh: float) -> void:
 	_versatz = m.com() - c
 	_bein = id
 	_p0 = fuss[id]
-	zu_hoch = 0.0
+	if _fehl == 0:
+		zu_hoch = 0.0
 	var liste := _tritte(f[0], f[1], weg)
 	if liste.is_empty():
 		_aufhoeren("tritt")

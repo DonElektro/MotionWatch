@@ -9402,6 +9402,20 @@
   "it": "Fulmini visibili nel cielo (temporale)",
   "rm": "Chametgs visibels al tschiel (cun urizi)"
  },
+ "Block 20 cm": {
+  "en": "Block 20 cm",
+  "fr": "Bloc 20 cm",
+  "it": "Blocco 20 cm",
+  "rm": "Bloc 20 cm",
+  "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
+ },
+ "Block 28 cm": {
+  "en": "Block 28 cm",
+  "fr": "Bloc 28 cm",
+  "it": "Blocco 28 cm",
+  "rm": "Bloc 28 cm",
+  "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
+ },
  "Block zum Hinaufklettern (Aussicht über die Wiese)": {
   "en": "",
   "fr": "",
@@ -33029,11 +33043,46 @@
   "it": "Castello per arrampicarsi",
   "rm": "Rampignera"
  },
+ "Klettern": {
+  "en": "Climb",
+  "fr": "Grimper",
+  "it": "Arrampicarsi",
+  "rm": "Rampignar",
+  "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
+ },
  "Klettern / abseilen": {
   "en": "Climb / abseil",
   "fr": "Grimper / descendre en rappel",
   "it": "Arrampicare / calarsi in corda doppia",
   "rm": "Rampignar / sa laschar giu cun la corda"
+ },
+ "Klettern: kein Tritt in Reichweite": {
+  "en": "Climbing: no foothold within reach",
+  "fr": "Grimper : aucun appui à portée",
+  "it": "Arrampicata: nessun appoggio a portata",
+  "rm": "Rampignar: nagin pass en la tanscha",
+  "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
+ },
+ "Klettern: so weit reichen die Beine nicht": {
+  "en": "Climbing: the legs do not reach that far",
+  "fr": "Grimper : les pattes ne vont pas aussi loin",
+  "it": "Arrampicata: le gambe non arrivano così lontano",
+  "rm": "Rampignar: las chommas na tanschan betg uschè lunsch",
+  "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
+ },
+ "Klettern: Stufen und Blöcke bis %d cm, langsam und immer auf drei Füssen. «Automatisch» klettert von selbst.": {
+  "en": "Climbing: steps and blocks up to %d cm, slowly and always on three feet. “Automatic” climbs by itself.",
+  "fr": "Grimper : marches et blocs jusqu’à %d cm, lentement et toujours sur trois pieds. « Automatique » grimpe tout seul.",
+  "it": "Arrampicata: gradini e blocchi fino a %d cm, lentamente e sempre su tre piedi. «Automatico» si arrampica da solo.",
+  "rm": "Rampignar: stgalims e blocs fin %d cm, plaun ed adina sin trais pes. «Automatic» rampigna da sez.",
+  "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
+ },
+ "Klettern: zu hoch oder zu tief (Stufen bis %d cm)": {
+  "en": "Climbing: too high or too deep (steps up to %d cm)",
+  "fr": "Grimper : trop haut ou trop profond (marches jusqu’à %d cm)",
+  "it": "Arrampicata: troppo alto o troppo profondo (gradini fino a %d cm)",
+  "rm": "Rampignar: memia aut u memia profund (stgalims fin %d cm)",
+  "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
  },
  "Klettersteig Gratspitz": {
   "en": "Via ferrata Gratspitz",
@@ -33119,6 +33168,13 @@
   "fr": "genou",
   "it": "ginocchio",
   "rm": "schanugl"
+ },
+ "Knie automatisch (nach dem Hindernis)": {
+  "en": "Knees automatic (by the obstacle)",
+  "fr": "Genoux automatiques (selon l’obstacle)",
+  "it": "Ginocchia automatiche (secondo l’ostacolo)",
+  "rm": "Schanugls automatics (tenor l’obstachel)",
+  "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
  },
  "Knie hinten umschalten": {
   "en": "Switch rear knees",
@@ -53861,6 +53917,13 @@
   "fr": "Escalier",
   "it": "Scala",
   "rm": "Stgala"
+ },
+ "Treppe 3 × 16 cm": {
+  "en": "Stairs 3 × 16 cm",
+  "fr": "Escalier 3 × 16 cm",
+  "it": "Scala 3 × 16 cm",
+  "rm": "Stgala 3 × 16 cm",
+  "?": "rm: Vierbeiner Pro 24.12.2026 (Korrekturlesen)"
  },
  "Treppe 3 × 4 cm": {
   "en": "Stairs 3 × 4 cm",

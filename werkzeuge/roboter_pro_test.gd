@@ -70,9 +70,8 @@ func neu(ort := "start") -> void:
 	b.lage = 1.0
 	b.umklappen = 0.0
 	b.mode = ""
-	b.klettert = false
-	b.stufe_vorn = 0.0
-	b._weiter = false
+	b.aufgestellt()
+	b.knie_auto = true
 	b.arm.waehle("normal")
 	b.arm.blick = Vector2.ZERO
 	m.root_xf = lab.starts[ort]
@@ -136,6 +135,18 @@ func _plan() -> void:
 	strecke("balken", 0.2, 60.0)
 	for k in ["stufe_hoch", "rohr_dick", "graben", "block_20", "block_28", "treppe_hoch"]:
 		strecke(k, 0.2, 140.0)
+	dran("Klettern: zu hoch", 45.0, func():
+		_mauer(true)
+		lauf("auto", Vector3(0, 1, 0), 0.2), func():
+		check("vor einer 40-cm-Mauer bleibt er stehen, auf den Beinen, und sagt warum", b.lage > 0.0 and kipp < 12.0 and m.body_xf().origin.y < 0.5 and merk.get("text", "") != "" and weg().x < 0.8, "%s, %.2f m, Neigung max. %.0f°" % [merk.get("text", "-"), weg().x, kipp])
+		_mauer(false), func(_dt): if b.hinweis(RL.T) != "":
+		merk["text"] = lab.pro_seiten.zusatz_text())
+	dran("Knie automatisch", 22.0, func(): lauf("auto", Vector3(0, 1, 0), 0.2, "block_20"), func():
+		check("Knie automatisch: vor dem Block zeigen beide nach hinten", b.knie == [1.0, 1.0], str(b.knie)))
+	dran("Knie automatisch aus", 12.0, func():
+		lauf("auto", Vector3(0, 1, 0), 0.2, "block_20")
+		b.knie_auto = false, func():
+		check("ausgeschaltet: die Knie bleiben, wie sie sind", b.knie == [-1.0, 1.0] and b.knie_auto == false, str(b.knie)))
 	dran("Umfallen", 11.0, func(): lauf("schritt", Vector3(0, 1, 0), 0.2), _check_umfallen, _tick_umfallen)
 	dran("Umdrehen", 11.0, func(): lab.control({"do": "ablauf", "name": "drehen"}) if _halt() else null, func():
 		check("Umdrehen: steht wieder auf der Oberseite", b.lage > 0.0 and m.body_xf().basis.y.y > 0.98 and m.body_xf().origin.y > 0.38, "oben %.2f, Höhe %.2f m" % [m.body_xf().basis.y.y, m.body_xf().origin.y]))
@@ -176,6 +187,25 @@ func _plan() -> void:
 		check("Überlast: mit 1 N·m sackt er ein und meldet es", m.body_xf().origin.y < 0.38 or not m.overloaded().is_empty(), "%.2f m, %s" % [m.body_xf().origin.y, str(m.overloaded())])
 		for k in ["moment_huefte", "moment_knie"]:
 			lab.control({"do": "param", "key": k, "value": 9.0}))
+
+
+var _mauer_k: StaticBody3D = null
+
+
+func _mauer(on: bool) -> void:
+	if _mauer_k != null:
+		_mauer_k.queue_free()
+		_mauer_k = null
+	if on:
+		_mauer_k = StaticBody3D.new()
+		_mauer_k.collision_layer = m.LAYER_GELAENDE
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(0.6, 0.4, 2.0)
+		cs.shape = bx
+		_mauer_k.add_child(cs)
+		lab.world.add_child(_mauer_k)
+		_mauer_k.global_position = Vector3(lab.starts["start"].origin.x + 1.35, 0.2, 0)
 
 
 func _halt() -> bool:

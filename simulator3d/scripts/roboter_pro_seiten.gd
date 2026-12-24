@@ -8,7 +8,7 @@ const UI = preload("res://scripts/ui_style.gd")
 const MODELL = preload("res://scripts/roboter_pro_modell.gd")
 const BEWEGUNG = preload("res://scripts/roboter_pro_bewegung.gd")
 const ANZEIGE = preload("res://scripts/roboter_anzeige.gd")
-const KEYS := ["hoehe", "spreiz", "tempo", "schritt_laenge", "schritt_hoehe", "anpassen"]
+const KEYS := ["hoehe", "spreiz", "tempo", "schritt_laenge", "schritt_hoehe", "anpassen", "knie_auto"]
 const BEREICH := {"hoehe": [0.20, 0.46], "spreiz": [-0.05, 0.20], "tempo": [0.05, 0.80], "schritt_laenge": [0.06, 0.28], "schritt_hoehe": [0.02, 0.14]}
 const SPEICHER := "user://pro_steuerung.json"
 const ARM := [["normal", "Normal"], ["hoch", "Hoch hinaus"], ["tief", "Unter den Körper"], ["mulde", "In die Mulde"]]
@@ -70,7 +70,7 @@ static func bauen(store: Dictionary, ziel: Node3D) -> Dictionary:
 	var sb: Dictionary = vs.get("bew", {}) if vs.get("bew", {}) is Dictionary else {}
 	for k in KEYS:
 		if sb.has(k):
-			bew.set(k, sb[k] if k == "anpassen" else clampf(float(sb[k]), BEREICH[k][0], BEREICH[k][1]))
+			bew.set(k, bool(sb[k]) if k in ["anpassen", "knie_auto"] else clampf(float(sb[k]), BEREICH[k][0], BEREICH[k][1]))
 	var anz = ANZEIGE.new()
 	anz.name = "anzeige"
 	anz.m = model
@@ -189,6 +189,13 @@ func _von_hand(arm) -> void:
 		arm.art = "auto"
 
 
+func seite_gang(pg: VBoxContainer) -> void:
+	_w["knie_auto"] = lab._toggle(pg, T.t("Knie automatisch (nach dem Hindernis)"), lab.bew.knie_auto, func(on: bool):
+		lab.bew.knie_auto = on
+		lab.mark_dirty())
+	pg.add_child(UI.small(T.t("Klettern: Stufen und Blöcke bis %d cm, langsam und immer auf drei Füssen. «Automatisch» klettert von selbst.") % int(BEWEGUNG.KLETTERN.STUFE_MAX * 100.0)))
+
+
 func seite_tempo(gt: VBoxContainer) -> void:
 	var bew = lab.bew
 	for e in [["tempo", "Tempo", "m/s", 0.05], ["hoehe", "Körperhöhe über dem Boden", "m", 0.01], ["spreiz", "Füsse seitlich", "m", 0.01],
@@ -250,6 +257,8 @@ func zusatz_text() -> String:
 		t = T.t("Umgefallen: die Beine klappen durch")
 	elif bew.mode == "umdrehen":
 		t = T.t("Dreht sich um")
+	elif bew.hinweis(T) != "":
+		t = bew.hinweis(T)
 	elif bew.lage < 0.0:
 		t = T.t("auf dem Rücken")
 	return t

@@ -478,7 +478,7 @@ func _save_store() -> void:
 	if fahrzeug():
 		b = bew.werte()
 		_store["fz_hang"] = {"grad": hang_grad, "boden": hang_boden}
-	for k in ([] if fahrzeug() else BEW_KEYS):
+	for k in ([] if fahrzeug() else BEW_KEYS + (["knie_auto"] if pro() else [])):
 		b[k] = bew.get(k)
 	var old: Dictionary = _store.get(variante, {})
 	_store[variante] = {"p": model.p.duplicate(), "pose": last_pose, "bew": b, "ansicht": {"pip": pip, "info": info_on}, "rund": rund_summary() if not rund_rows.is_empty() else old.get("rund", []),
@@ -877,6 +877,8 @@ func start_ablauf(name: String) -> void:
 
 
 func reset() -> void:
+	if pro():
+		bew.aufgestellt()
 	bew.stop()
 	manual = Vector3.ZERO
 	model.place(true)
@@ -900,6 +902,8 @@ func apply_pose(name: String, snap := false) -> void:
 	mark_dirty()
 	bew.mode = ""
 	bew.goal = null
+	if pro() and snap:
+		bew.aufgestellt()
 	bew.apply(bew.pose(name))
 	if snap:
 		model.place(true)
@@ -2081,6 +2085,8 @@ func _page_bewegen(pg: VBoxContainer) -> void:
 		var b := _button(gg, gang_name(gn), func(): start_gang(gn), false, gang_sym(gn))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_w["gang_" + gn] = b
+	if pro():
+		pro_seiten.seite_gang(pg)
 	_toggle(pg, T.t("Körper passt sich dem Untergrund an"), bew.anpassen, func(on: bool): bew.anpassen = on)
 	var gi := UI.small("", UI.TXT)
 	pg.add_child(gi)
