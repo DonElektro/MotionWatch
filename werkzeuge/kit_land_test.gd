@@ -187,6 +187,16 @@ func _kapitel(n: int) -> void:
 	pruef(not k.running and unsere.filter(func(x): return m.ground_mats.has(x)).is_empty(), "Kapitel %d: nach dem Ende nichts liegen geblieben" % n)
 	if n == 4:                                               # (the end builds the whole scene anew: only the lock itself can be asked)
 		pruef(sperre_weg, "Kapitel 4: die Sperre ist nach dem Aufräumen weg")
+		# and the valley as one finds it afterwards («Frei erkunden»): the stones and tufts lie there again
+		m.bt_season = "sommer"
+		m.set_scene("bergtal")
+		for i in range(10):
+			await process_frame
+		var bt2 = m.scenes.data.get("bergtal")
+		pruef(bt2 != null and is_instance_valid(bt2.tal), "Kapitel 4: danach lässt sich das Bergtal öffnen")
+		if bt2 != null and is_instance_valid(bt2.tal):
+			var z2 := _nah_drin(bt2, sch)
+			pruef(z2[0] > 0, "Kapitel 4: nach dem Ende liegen die Steine und Büschel des Tals wieder da (%d, daneben %d)" % z2)
 
 
 func _lauf() -> void:
