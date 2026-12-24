@@ -60,6 +60,8 @@ var _stein_bein := 1                 # stepping stones: the leg that lands next 
 var _puffer := -1.0                  # jump pressed in the air / while landing: the next stone follows by itself
 var _puffer_mv := Vector2.ZERO
 const STEIN_HALT := 0.12             # s on one foot before the next take-off (balance, the eyes on the next stones)
+const KANTE_NAH := 0.9               # m: so nah vor einer eingetragenen Kante klettert die Springtaste (G1)
+const GREIF_NAH := 0.45              # m: so nah greift man sie aus der Luft
 const LEITER_V := 0.8                # m/s up the rungs (real: 0.4-0.9)
 const ANSATZ_S := 0.15               # s: knees bend before a jump from the stand (running: shorter)
 
@@ -172,7 +174,11 @@ func vor(dt: float, ein: Dictionary) -> void:
 			_aktion_start()
 		elif bool(ein.get("sprung", false)) or (_puffer > 0.0 and kit.uhr - _puffer < 0.5):
 			var mv2: Vector2 = mv if bool(ein.get("sprung", false)) else _puffer_mv
-			if bool(_land.get("einbein", false)) and kit.uhr - float(_land["t0"]) < STEIN_HALT:
+			var kn: String = par.kante_bei(pos(), Vector3(mv2.x, 0, mv2.y) if mv2.length() > 0.2 else vorne(), KANTE_NAH)
+			if kn != "":                                         # G1: at a registered edge the jump button climbs (like Kapitel 7)
+				_puffer = -1.0
+				_kante_start(kn)
+			elif bool(_land.get("einbein", false)) and kit.uhr - float(_land["t0"]) < STEIN_HALT:
 				_puffer = kit.uhr                                  # first the foot must hold: then on in the rhythm
 				_puffer_mv = mv2
 			else:
@@ -475,7 +481,20 @@ func _luft(dt: float) -> void:
 		np = Vector3(zz.x, 0, zz.z)
 		ny = minf(ny, zz.y)
 	var g: float = main.ground_y(np.x, np.z)
-	if g > ny + 0.05 and g - y > 0.5:                     # hit a wall in the air: down along it
+	var wand := g > ny + 0.05 and g - y > 0.5
+	if not bool(_flug.get("stein", false)):               # G1: a registered edge in front: grab it and pull up
+		var wo: Vector3 = _p0 if wand else np
+		var kn: String = par.kante_bei(Vector3(wo.x, ny, wo.z), vh if Vector2(vh.x, vh.z).length() > 0.3 else vorne(), KANTE_NAH if wand else GREIF_NAH)
+		if kn != "":
+			a.position.x = wo.x
+			a.position.z = wo.z
+			y = ny
+			_flug = {}
+			kit.ton("greifen")
+			_kante_start(kn)
+			akt["luft"] = true
+			return
+	if wand:                                              # hit a wall in the air: down along it
 		np = Vector3(_p0.x, 0, _p0.z)
 		vh = Vector3.ZERO
 		g = main.ground_y(np.x, np.z)
@@ -995,6 +1014,10 @@ func _seil(dt: float, ein: Dictionary) -> void:
 func _greifen_am_absprung() -> void:
 	"""falling into a gap after a jump from a rim: grab the edge where the jump started"""
 	var p0: Vector3 = _absprung.get("p", pos())
+	var br: Dictionary = par.bruecke.griff(p0) if par.bruecke != null else {}
+	if not br.is_empty():                                 # G3: the planks under one's feet broke: hold on to the next one
+		_haengen_start(br["griff"], br["auf"], "rand")
+		return
 	var rand_ := p0 + (Vector3(a.position.x, 0, a.position.z) - Vector3(p0.x, 0, p0.z)).normalized() * 0.3
 	_haengen_start(Vector3(rand_.x, float(_absprung["top"]), rand_.z), p0, "rand")
 
@@ -1221,7 +1244,7 @@ func _glieder_mantle(ik: Dictionary, info: Dictionary) -> void:
 	var f0: Array = akt["f0"]
 	var st := [w - dir * 0.31 - side * 0.1, w - dir * 0.31 + side * 0.1]
 	for i in range(2):
-		st[i].y = _grund(st[i])
+		st[i].y = maxf(_grund(st[i]), y0) if akt.has("luft") else _grund(st[i])   # (grabbed in the air: the feet against the wall)
 	var oben := [kante + dir * 0.3 - side * 0.1, kante + dir * 0.33 + side * 0.1]
 	var wand_r := w - dir * 0.11 + side * 0.1
 	wand_r.y = y0 + clampf(0.42 * (top - y0), 0.25, 0.6)
