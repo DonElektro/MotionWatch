@@ -461,7 +461,7 @@ Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 114 Teilen
+- genutzt von: 115 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -1300,7 +1300,7 @@ Pi ausschalten / neu starten.
 - genutzt von: 7 Teilen
 - Themen (CI): hardware, pidienst, programm
 
-### `410_motionwatch_kern.py` · 1326 Zeilen
+### `410_motionwatch_kern.py` · 1327 Zeilen
 KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm).
 - Einstieg (Kopf): MotionWatch (run, _run_loop, handle_recording, foreground, classify), alarm_note() + ALARM_NOTE_HOOKS (Beobachter der Alarm-Entscheide, 5.23.0)
 - Entscheide (Kopf): Prüfstand vor und nach Änderungen an der Erkennung (CLAUDE.md «Prüfstand»)
@@ -2716,7 +2716,7 @@ schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveE
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/anzeige_logo_test.py` · Selbsttest `anzeige_selftest`
 
-### `639sc_buero_status.py` · 189 Zeilen
+### `639sc_buero_status.py` · 195 Zeilen
 «Status fürs Büro ablegen» – der Zustand von MoveEye als kleine Datei ~/Public/moveeye-status.json (ab Werk aus).
 - Einstieg (Kopf): buero_status() (Inhalt der Datei), bst_write(), bst_tick(), bst_start() (Aufruf in 410, MotionWatch.__init__), Einstellung buero_status_on
 - Entscheide (Kopf): (Besitzer 24.12.2026, Codewort 17:03) ab Werk aus; nur für den eigenen Benutzer lesbar (0600); «ausgeloest» nur, solange eine Person im Bild und der Schutz scharf ist; beim Ausschalten einmal «an»: false; Schalter in Web und Pi-Fenster, nicht im Simulator

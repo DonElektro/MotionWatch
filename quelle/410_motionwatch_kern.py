@@ -74,7 +74,8 @@ class MotionWatch:
         global MQTT_BRIDGE, SENSHUB
         if MQTT_BRIDGE is None:
             MQTT_BRIDGE = MqttBridge()
-        bst_start()                                        # 639sc: «Status fürs Büro ablegen» (own thread, off by default)
+        if "bst_start" in globals():                       # 639sc (code in the zip): «Status fürs Büro ablegen», own thread, off by default
+            bst_start()
         if SENSHUB is None:
             SENSHUB = SensorHub()
         global STORMWATCH, GPSMODULE

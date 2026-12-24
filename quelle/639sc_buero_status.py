@@ -15,8 +15,13 @@
 #     wird ersetzt, nicht verfolgt.
 #   * Aus: einmal {"schema": 1, "t": …, "an": false}; auch beim sauberen Beenden (atexit). Nach Absturz, Pause oder Stromausfall bleibt
 #     der letzte Stand liegen – das Büro nimmt alles, was älter als 3 Min. ist, als «aus».
+#   * Programmtext in der Zusatz-ZIP (BST_PY, zd_exec): ohne ZIP fehlen Schalter und Datei, die Einstellung bleibt gespeichert.
 #   * Nie in der Demo und beim Host; eine Testversion NEBEN der richtigen schreibt nicht (639zzzzzzzu testv_fixed).
 # ----------------------------------------------------------------------------
+CFG.setdefault("buero_status_on", False); DEFAULTS.setdefault("buero_status_on", False)
+FACTORY_CFG.setdefault("buero_status_on", False)
+
+BST_PY = r'''
 BST_EVERY = 60.0                                          # s: at least this often
 BST_GAP = 5.0                                             # s: at most this often, also when things change all the time
 BST_FILE = ("~", "Public", "moveeye-status.json")
@@ -24,8 +29,6 @@ BST_KEYS = ("schema", "t", "an", "version", "alarm", "person", "bewegung", "tier
 BST_ALARM = {"disarmed": "aus", "arming": "wird scharf", "armed": "scharf"}
 BST = {"on": False, "last": None, "last_t": 0.0, "started": False, "stop": False, "lock": threading.Lock()}
 
-CFG.setdefault("buero_status_on", False); DEFAULTS.setdefault("buero_status_on", False)
-FACTORY_CFG.setdefault("buero_status_on", False)
 TOGGLES.append(("Web stream", "buero_status_on", "Store the status for the office"))
 SIMPLE_KEYS.add("buero_status_on")                        # «Simple» shows it too (web and window)
 BST_HELP = ("Writes the state of MoveEye into the file moveeye-status.json in the folder «Public» of this device: protection, person, movement, "
@@ -187,3 +190,6 @@ def bst_selftest():
 
 
 SELFTEST_EXTRA.append(("Status for the office: small file, off by default (639sc)", bst_selftest))
+'''
+
+zd_exec(BST_PY, "639sc_buero_status.py")
