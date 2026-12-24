@@ -224,7 +224,9 @@ func _flaeche_oben(mesh: ArrayMesh, r: Rect2) -> float:
 	"""the area (from above) of the triangles of the mesh whose centre lies in r"""
 	var arr := mesh.surface_get_arrays(0)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var idx := PackedInt32Array()
+	if arr[Mesh.ARRAY_INDEX] != null:                        # (the rock parts have no index list)
+		idx = arr[Mesh.ARRAY_INDEX]
 	var f := 0.0
 	if idx.is_empty():
 		for t in range(0, v.size(), 3):
