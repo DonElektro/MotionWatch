@@ -278,6 +278,8 @@ func _geschichte(devs: Array) -> bool:
 		if h._card != null and is_instance_valid(h._card):
 			karten_tick(h._card, devs, func(): if h.paused: h.pause_umschalten())
 			return true
+		if h.wege != null and h.wege.pad(devs):              # der Wandkasten (hospiz_wege.gd)
+			return true
 	var m = main.get("maggie")
 	if m != null and bool(m.running):
 		if hit("start", devs):

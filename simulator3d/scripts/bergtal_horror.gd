@@ -39,6 +39,8 @@ extends Node
 ## Spielweise wie im ersten Spiel (Besitzer 29.11.2026, horror_spiel.gd, Haken «spiel»): schlanker Bildschirm (einmal beim Start,
 ##   beim Ende zurück), «🥾 Erkunden» zu Fuss mit Maggie (H = Person ⇄ Maggie wie «Frei erkunden»), Blinki mit gestaffelter
 ##   Hilfe in den Rätseln, Abzeichen, Nacht wählen, Pause-Knopf; der Kinder-Modus beendet das Hospiz sofort.
+## Selbst gehen und öffnen (Besitzer 24.12.2026, hospiz_wege.gd, Haken «wege»): der Spur zur Hütte folgen, der Wandkasten mit vier
+##   Rädern, durch das Hospiz zum leeren Haken. Im Browser-Simulator alles aus (dort bleibt das Hospiz, wie es ist).
 ## Lite: _lite() (Bergtal._lite() = Bib.lite() = Engine-Meta «lite»): keine Schatten der Lampen, weniger Geräusche gleichzeitig.
 ## Test / Fernsteuerung: /control {"action": "horror", "do": "info" | "set_password" | "unlock" | "start" | "skip" | "pause" |
 ##   "resume" | "choose" | "stop" | "clip", …} (Passwort nur über "pw", wird nie ausgegeben oder geloggt).
@@ -139,6 +141,7 @@ var _pw2: LineEdit
 var _msg: Label
 var test_mode := false                 # Kapitel-Sprung (devtool_kapitel.gd): progress and riddles under «…_test» (_pk, raetsel_key)
 var raetsel = null                     # horror_raetsel.gd: the riddles of the 3 chapters (key, code on the wall, time)
+var wege = null                        # hospiz_wege.gd: selbst zur Hütte und ins Hospiz gehen, der Wandkasten (nie im Browser)
 var spiel = null                       # horror_spiel.gd: Spielweise wie im ersten Spiel (schlank, zu Fuss mit Maggie, Blinki, Abzeichen)
 
 
@@ -159,6 +162,9 @@ func _ready() -> void:
 	raetsel = preload("res://scripts/horror_raetsel.gd").new()     # raetsel
 	raetsel.h = self
 	add_child(raetsel)
+	wege = preload("res://scripts/hospiz_wege.gd").new()           # wege
+	wege.h = self
+	add_child(wege)
 	strength = clampf(float(_store.get("strength", 0.6)), 0.0, 1.0)
 	var rs = _store.get("restore", null)
 	if rs is Dictionary and not (rs as Dictionary).is_empty():      # the simulator was closed in the middle of a night
@@ -806,6 +812,7 @@ func begin(n: int) -> void:
 	if not may_play():                                          # H1: no way around the password (or the button at this PC)
 		main.start_info = T.t("Der Horror-Modus ist gesperrt.")
 		return
+	wege.heim()                                                 # wege: back from the hut to the camp
 	if n == 1:
 		choices = {}
 		clips.clear()
@@ -925,6 +932,7 @@ func stop() -> void:
 		_drone.stop()
 	_drop_resume_card()
 	spiel.ende()                                                # spiel: walking off, everything back as before
+	wege.ende()                                                 # wege: doors, lights, the room camera, the view
 	_close_all(_started_once)
 
 
@@ -976,6 +984,7 @@ func _set_pause(on: bool) -> void:
 		if not clips.is_empty():
 			_button(r, T.t("Aufnahmen"), func(): _show_clips(func(): _set_pause(true)))
 		spiel.pause_knoepfe(r)                                  # spiel
+		wege.pause_knoepfe(r)                                   # wege
 		_strength_row(v)
 		main.padmap.pause_schluss(v, _button, steuerung_text, stop)   # Steuerung · Y umkehren · Beenden, überall gleich
 	else:
@@ -1000,6 +1009,9 @@ func steuerung_text() -> String:
 
 
 func _reshow_phase() -> void:
+	if wege.modus != "":                                        # wege: walking / at the box, no card
+		wege.reshow()
+		return
 	match phase:
 		"morning":
 			_morning_card()
@@ -1294,10 +1306,8 @@ func _choose(k: String, val: String) -> void:
 	_store[_pk()] = {"done": chapter, "end": end_kind, "choices": choices}
 	_save()
 	if k == "d1" and val == "follow":
-		var v := _new_card(T.t("In der verlassenen Hütte"), UI.ORG, 600)
-		_text(v, T.t("Die Spur führt zur Hütte. Drinnen riecht es nach kaltem Rauch. Auf dem Tisch liegt eine Seite aus einem alten Hospizbuch:"))
-		_text(v, T.t("«18. Januar 1936. Sturm. Zwei Wanderer über den Pass geholt. Die Glocke hilft im Nebel. Wer sie hört, soll ihr folgen. – B.»"), 15, Color(0.95, 0.8, 0.55), true)
-		_button(v, T.t("Zur nächsten Nacht"), func(): begin(chapter + 1), true)
+		if not wege.spur_start():                               # wege: walk there yourself, the card comes at the hut
+			_huette_karte()
 		return
 	if k == "d1":
 		var v2 := _new_card(T.t("Beim Lager"), UI.ORG, 600)
@@ -1306,6 +1316,13 @@ func _choose(k: String, val: String) -> void:
 		_button(v2, T.t("Zur nächsten Nacht"), func(): begin(chapter + 1), true)
 		return
 	begin(chapter + 1)
+
+
+func _huette_karte() -> void:
+	var v := _new_card(T.t("In der verlassenen Hütte"), UI.ORG, 600)
+	_text(v, T.t("Die Spur führt zur Hütte. Drinnen riecht es nach kaltem Rauch. Auf dem Tisch liegt eine Seite aus einem alten Hospizbuch:"))
+	_text(v, T.t("«18. Januar 1936. Sturm. Zwei Wanderer über den Pass geholt. Die Glocke hilft im Nebel. Wer sie hört, soll ihr folgen. – B.»"), 15, Color(0.95, 0.8, 0.55), true)
+	_button(v, T.t("Zur nächsten Nacht"), func(): begin(chapter + 1), true)
 
 
 func _ending_card() -> void:
@@ -1485,7 +1502,7 @@ func _tick_lamp() -> void:
 	if _lamp == null:
 		return
 	var other: bool = _bt != null and _bt._headlamp != null and is_instance_valid(_bt._headlamp) and _bt._headlamp.visible
-	_lamp.visible = not other and main.is_dark()
+	_lamp.visible = not other and main.is_dark() and not wege.lampe_aus()
 	var e := 2.2
 	if Time.get_ticks_msec() / 1000.0 < _flicker_until:
 		e = 2.2 * (0.15 if randf() < 0.5 else 1.0)
@@ -2153,6 +2170,8 @@ func command(d: Dictionary) -> Dictionary:
 	var what := str(d.get("do", "info"))
 	if what.begins_with("r_"):                                  # raetsel
 		return raetsel.command(d)
+	if what.begins_with("w_"):                                  # wege
+		return wege.command(d)
 	if what == "spiel":                                         # spiel
 		return spiel.command(d)
 	match what:
