@@ -63,7 +63,9 @@ bei Widerspruch gilt `CLAUDE.md` (Kurzfassung oben dort).
   eigener Signatur unter `"data"` in versions.json. **Beide Dateien gehören zusammen ins Repository** (`git add` beider).
   Ohne ZIP startet MoveEye im Kern (Kamera, Erkennung, Alarm, Push, Fenster; Web-Seiten zeigen «Zusatzdaten fehlen – Update»)
   und holt sie über dieselbe Update-Quelle (Teil 397), dann ein Neustart. **Schlank (ab 3.59.0):** statische Inhalte schon
-  ab 1 KiB in die ZIP, `_HX…`-Tabellen behalten nur Deutsch, die gebaute Datei ohne Kommentare / Docstrings und mit Tabs
+  ab 1 KiB in die ZIP, `_HX…`-Tabellen behalten nur Deutsch (Alarm, Push, Schutz …) oder nur die englischen Schlüssel; Tabellen,
+  die das Programm nur mit `hx_register(…)` einträgt, stehen seit 24.12.2026 ganz in der ZIP (ohne ZIP Englisch wie vorher; darum in
+  `quelle/` beim Laden `DE.get(k, k)`, nie `DE[k]`), die gebaute Datei ohne Kommentare / Docstrings und mit Tabs
   (gleiche Zeilennummern; Originalzeilen in der ZIP, `zd_source()`). Hauptdatei: Warnung ab 4 MiB, Abbruch ab 5 MiB
   (`bauen.py`, `versionen.py --pruefen`), äussere Grenze 8 MiB für Geräte bis 2.98.x. Tests: `werkzeuge/zusatzdaten_test.py`,
   `werkzeuge/update_uebergang_test.py`. **Regel für Helfer (Hauptdatei kleiner, Nov. 2026):** grosse Daten (Web-Seiten, JS,
