@@ -316,3 +316,4 @@ func _ende() -> void:
 		for e in errs:
 			push_error("K1-Test: " + str(e))
 		quit(1)
+# Vorlauf Sim 3.134.0: ausdruecklich mitlaufen lassen (nur auf vor-sim-3134)

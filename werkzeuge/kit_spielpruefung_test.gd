@@ -298,3 +298,4 @@ func _ende() -> void:
 			push_error("Spielprüfung-Test: " + str(e))
 		print("SCRIPT ERROR: Spielprüfung-Test: %d Fehler" % errs.size())
 		quit(1)
+# Vorlauf Sim 3.134.0: ausdruecklich mitlaufen lassen (nur auf vor-sim-3134)

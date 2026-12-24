@@ -7,3 +7,4 @@ func _init() -> void:
 	super()
 	von = 5
 	bis = 6
+# Vorlauf Sim 3.134.0: ausdruecklich mitlaufen lassen (nur auf vor-sim-3134)
