@@ -7267,6 +7267,56 @@ de Verwendung: {a} ({b})
 fr Utilisation : {a} ({b})
 it Uso: {a} ({b})
 rm Diever: {a} ({b})
+= Vault: backup file downloaded ({0})
+de Tresor: Sicherungsdatei heruntergeladen ({0})
+fr Coffre-fort : fichier de sauvegarde téléchargé ({0})
+it Cassaforte: file di backup scaricato ({0})
+rm Tresor: datoteca da segirezza telechargiada ({0})
+= Vault: error {0} in {1}
+de Tresor: Fehler {0} in {1}
+fr Coffre-fort : erreur {0} dans {1}
+it Cassaforte: errore {0} in {1}
+rm Tresor: errur {0} en {1}
+= Vault: MoveEye settings played back from the vault ({0} files, {1} Wi-Fi networks)
+de Tresor: Einstellungen von MoveEye aus dem Tresor zurückgespielt ({0} Dateien, {1} WLAN-Netze)
+fr Coffre-fort : réglages de MoveEye restaurés depuis le coffre-fort ({0} fichiers, {1} réseaux Wi-Fi)
+it Cassaforte: impostazioni di MoveEye ripristinate dalla cassaforte ({0} file, {1} reti Wi-Fi)
+rm Tresor: parameters da MoveEye restaurads or dal tresor ({0} datotecas, {1} raits WLAN)
+= Vault: MoveEye settings saved in the vault ({a})
+de Tresor: Einstellungen von MoveEye im Tresor gesichert ({a})
+fr Coffre-fort : réglages de MoveEye sauvegardés dans le coffre-fort ({a})
+it Cassaforte: impostazioni di MoveEye salvate nella cassaforte ({a})
+rm Tresor: parameters da MoveEye segirads en il tresor ({a})
+= Vault: new emergency code by {0}, the old one is not valid any more
+de Tresor: neuer Notfall-Code von {0}, der alte gilt nicht mehr
+fr Coffre-fort : nouveau code d’urgence par {0}, l’ancien n’est plus valable
+it Cassaforte: nuovo codice d’emergenza da {0}, il vecchio non vale più
+rm Tresor: nov code d’urgenza da {0}, il vegl na vala betg pli
+= Vault: opened by {0}{a}{b}
+de Tresor: geöffnet von {0}{a}{b}
+fr Coffre-fort : ouvert par {0}{a}{b}
+it Cassaforte: aperta da {0}{a}{b}
+rm Tresor: avert da {0}{a}{b}
+= Vault: password changed by {0}
+de Tresor: Passwort geändert von {0}
+fr Coffre-fort : mot de passe changé par {0}
+it Cassaforte: password cambiata da {0}
+rm Tresor: pled-clav midà da {0}
+= Vault: put aside by {0} (a new one can be set up; the old one stays on the drive)
+de Tresor: beiseitegelegt von {0} (ein neuer kann eingerichtet werden; der alte bleibt auf dem Laufwerk)
+fr Coffre-fort : mis de côté par {0} (un nouveau peut être créé ; l’ancien reste sur le disque)
+it Cassaforte: messa da parte da {0} (se ne può creare una nuova; la vecchia resta sull’unità)
+rm Tresor: mess da la vart da {0} (in nov po vegnir endrizzà; il vegl resta sin il disc)
+= Vault: set up by {0}
+de Tresor: eingerichtet von {0}
+fr Coffre-fort : créé par {0}
+it Cassaforte: creata da {0}
+rm Tresor: endrizzà da {0}
+= Vault: {a} wrong tries ({0})
+de Tresor: {a} falsche Versuche ({0})
+fr Coffre-fort : {a} essais faux ({0})
+it Cassaforte: {a} tentativi sbagliati ({0})
+rm Tresor: {a} emprovas faussas ({0})
 = Vehicle in the thermal picture (fast / wide and hot, or the camera sees one) - no person
 de Fahrzeug im Wärmebild (schnell / breit und heiss, oder die Kamera sieht eines) – keine Person
 fr Véhicule dans l'image thermique (rapide / large et chaud, ou la caméra en voit un) – pas une personne
@@ -8357,6 +8407,11 @@ de (automatisch nach dem Update)
 fr (automatiquement après la mise à jour)
 it (automaticamente dopo l'aggiornamento)
 rm (automaticamain suenter l'actualisaziun)
++ (backup played back)
+de (Sicherung eingespielt)
+fr (sauvegarde restaurée)
+it (backup ripristinato)
+rm (segirezza importada)
 + (by hand)
 de (von Hand)
 fr (à la main)
@@ -9122,6 +9177,11 @@ de Piep{0}
 fr bip{0}
 it bip{0}
 rm bip{0}
++ before playing back
+de vor dem Zurückspielen
+fr avant la restauration
+it prima del ripristino
+rm avant la restauraziun
 + before restore
 de vor dem Zurückspielen
 fr avant la restauration
@@ -9252,6 +9312,11 @@ de von Hand (Fenster)
 fr à la main (fenêtre)
 it a mano (finestra)
 rm a maun (fanestra)
++ by itself
+de von selbst
+fr automatique
+it automatico
+rm da sez
 + by the administrator
 de vom Administrator
 fr par l'administrateur
@@ -12187,6 +12252,11 @@ de mit
 fr avec
 it con
 rm cun
++ with the EMERGENCY CODE
+de mit dem NOTFALL-CODE
+fr avec le CODE D’URGENCE
+it con il CODICE D’EMERGENZA
+rm cun il CODE D’URGENZA
 + with {0} files
 de mit {0} Dateien
 fr avec {0} fichiers

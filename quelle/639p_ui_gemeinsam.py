@@ -1402,6 +1402,44 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.31.0":{
+"punkte":[
+{
+"id":"tresor",
+"ziel":{
+"seite":"/tausch/tresor"
+},
+"name":{
+"de":"Tresor im Digitalen Rucksack",
+"en":"Vault in the digital backpack",
+"fr":"Coffre-fort dans le sac à dos numérique",
+"it":"Cassaforte nello zaino digitale",
+"rm":"Tresor en il satgados digital"
+},
+"text":{
+"de":"Dokumente, Fotos, Notizen und Zugangsdaten verschlüsselt ablegen. Öffnet nur mit dem Passwort oder dem Notfall-Papier.",
+"en":"Keep documents, photos, notes and logins encrypted. Opens only with the password or the emergency paper.",
+"fr":"Garder documents, photos, notes et accès chiffrés. S’ouvre seulement avec le mot de passe ou le papier d’urgence.",
+"it":"Conservare documenti, foto, note e accessi in modo cifrato. Si apre solo con la password o il foglio d’emergenza.",
+"rm":"Tegnair documents, fotos, notizias ed access criptads. S’avra mo cun il pled-clav u il palpiri d’urgenza."
+},
+"link":{
+"de":"Zum Tresor ›",
+"en":"To the vault ›",
+"fr":"Vers le coffre-fort ›",
+"it":"Alla cassaforte ›",
+"rm":"Tar il tresor ›"
+}
+}
+],
+"klein":{
+"de":"Im Tresor: «MoveEye sichern» legt alle Einstellungen mit WLAN-Passwörtern verschlüsselt ab. Nach 5 Minuten ohne Tun schliesst er von selbst.",
+"en":"In the vault: «Back up MoveEye» stores all settings with Wi-Fi passwords encrypted. It closes by itself after 5 minutes without doing anything.",
+"fr":"Dans le coffre-fort : « Sauvegarder MoveEye » garde tous les réglages avec les mots de passe Wi-Fi, chiffrés. Il se ferme tout seul après 5 minutes sans activité.",
+"it":"Nella cassaforte: «Salvare MoveEye» conserva tutte le impostazioni con le password Wi-Fi in modo cifrato. Si chiude da sola dopo 5 minuti senza attività.",
+"rm":"En il tresor: «Segirar MoveEye» tegna tut las configuraziuns cun ils pleds-clav da WLAN en moda criptada. El sa serra sez suenter 5 minutas senza activitad."
+}
+},
 "5.30.0":{
 "punkte":[
 {

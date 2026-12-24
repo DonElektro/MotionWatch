@@ -1,7 +1,24 @@
 {
  "app": "Motion Watch",
- "generated": "2026-12-24 09:52",
+ "generated": "2026-12-24 10:40",
  "versions": [
+  {
+   "version": "5.31.0",
+   "file": "webcam_bewegung_5_31_0.py",
+   "url": "",
+   "sha256": "81e49804e7d2cfc4f4fb8bb6a0d12d38332a48dec5b262a168657a3a6b9277bc",
+   "date": "2026-12-24 10:40",
+   "notes": "Tresor im Digitalen Rucksack: Dokumente, Fotos, Notizen und Zugangsdaten verschlüsselt, mit Notfall-Papier, Sicherungsdatei und «MoveEye sichern».",
+   "size": 4036807,
+   "sig": "17216a716de25b878a894171638faeb04e2627dfdccab6f17c9df0cc4556fbff78950cc63c06ad5aaa45ce424c6fea56801d14678a89dbec84f7a0b02ba8e80a",
+   "data": {
+    "file": "moveeye_daten_5_31_0.zip",
+    "url": "",
+    "sha256": "545fcfd72fa1abbe9525912ad6b647adb5419d7fd65c8482cca2be64f90b6be5",
+    "size": 29560595,
+    "sig": "b2ef285510e74a7d04208436e467720a0947625ca4e221b6fc2216e340b92decc6f4a72e8c2fc8d79bf417beb93d7555444f5d6a31ffe5e9bb370b4af2b60f04"
+   }
+  },
   {
    "version": "5.30.0",
    "file": "webcam_bewegung_5_30_0.py",

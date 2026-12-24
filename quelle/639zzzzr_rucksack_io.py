@@ -316,6 +316,7 @@ const t = k => (TXA[L()] || {})[k] || k;
 const KIC = {image: "🖼", video: "🎬", audio: "🎵", pdf: "📕", text: "📝", doc: "📄", archive: "🗜", chat: "💬", route: "🥾", data: "🧾"};
 const TYPES = {image: ["jpg", "jpeg", "png", "webp", "heic", "heif", "gif", "bmp"], audio: ["wav", "m4a", "mp3", "ogg", "opus", "aac", "flac"],
   video: ["mp4", "mov", "webm", "m4v"], json: ["json"]};
+const NO_SAVE = !!document.querySelector("[data-rk-nosave]");                    // a page whose files must never go into the open backpack (the vault): only «From the backpack»
 const NO_PICK = ["tz-file"];                                                    // the upload of the backpack page itself
 const RK_TYPES = {"kt-file": ["gpx", "kml", "zip"], "imp-file": ["json"]};     // file fields without (or with a too wide) «accept»
 const ext = n => ((n || "").toLowerCase().match(/\.([a-z0-9]{1,8})$/) || [, ""])[1];
@@ -387,7 +388,7 @@ function css() { if (document.getElementById("rk-css")) return; const s = E("sty
 let CAP = null, EX = [];
 const probe = fetch("/api/tausch/io?lang=" + L(), {cache: "no-store", credentials: "same-origin"}).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
   if (!j || !j.ok || !j.on) return null;
-  CAP = j; CAP.pick = j.view && j.down;
+  CAP = j; CAP.pick = j.view && j.down; if (NO_SAVE) CAP.up = false;
   EX = (j.exports || []).map(([p, q, m, k]) => { try { return {re: new RegExp("^(?:" + p + ")$"), q, m, k}; } catch (e) { return null; } }).filter(Boolean);
   return CAP;
 });
@@ -489,6 +490,7 @@ async function pickInto(inp) { const f = await pick({types: typesOf(inp)}); if (
 
 // ---- save: {name, url | blob, mode, kind} -> Promise<null | file> ----
 function save(opt) {
+  if (NO_SAVE) return Promise.resolve(null);
   opt = opt || {};
   return new Promise(async res => {
     const priv = opt.mode === "private", D = dialog("🎒 " + t("Save in the backpack"));
