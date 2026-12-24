@@ -73,7 +73,7 @@ def main():
     a = ap.parse_args()
     datei = os.path.abspath(a.datei or KA.neueste_datei())
     print(f"Karte Flug · {os.path.basename(datei)}", flush=True)
-    from playwright.sync_api import TimeoutError as PwTimeout, sync_playwright
+    from playwright.sync_api import sync_playwright
     from piper_test import Srv
     tmp = tempfile.mkdtemp(prefix="mw_kflug_")
     p = None
@@ -137,18 +137,23 @@ def main():
             lage_ = "() => { const c = KQMAP.getCenter(); return [c.lng, c.lat, KQMAP.getZoom(), KQMAP.getPitch(), KQMAP.getBearing(), KQMAP.getMaxPitch(), !!KQMAP.getTerrain(), KQMAP.getStyle().layers.length, KQMAP.dragPan.isEnabled(), KQMAP.getPixelRatio()].map(v => typeof v === 'number' ? +v.toFixed(4) : v); }"
 
             def warte(js, sek=30):
-                """auf einen Zustand der Seite warten -> True / False (statt nach fester Zeit einmal nachzuschauen)"""
-                try:
-                    pg.wait_for_function(js, timeout=sek * 1000)
-                    return True
-                except PwTimeout:
-                    return False
+                """auf einen Zustand der Seite warten -> True / False (statt nach fester Zeit einmal nachzuschauen). evaluate bekommt immer
+                eine Antwort; wait_for_function gibt auf, ohne gefragt zu haben, wenn ein Bild länger dauert als die Zeitgrenze"""
+                ende, n = time.time() + sek, 0
+                while True:
+                    if pg.evaluate(js):
+                        return True
+                    n += 1
+                    if n >= 4 and time.time() > ende:
+                        return False
+                    pg.wait_for_timeout(250)
 
             def tippe(sel, fertig, mal=4):
-                """Knopf im laufenden Flug antippen, bis «fertig» gilt. Auf dem Prüfrechner (Software-3D) dauert ein Bild des Flugs Sekunden:
-                pg.click wartet mehrmals auf ein Bild und lief so in die Zeitgrenze (CI 51558376878), und die Knöpfe gehen nach 3 s wieder
-                weg. Darum ein echter Tipp auf die Stelle des Knopfs. Ist er gerade weg, trifft der Tipp die Karte und holt ihn zurück,
-                der nächste Tipp trifft ihn - wie bei einem Menschen. Nochmals getippt wird nur, solange sich nichts getan hat."""
+                """Knopf auf der Flug-Ansicht antippen, bis «fertig» gilt. Nach jedem Sprung (KF.zu) lädt und malt die 3D-Karte neu, auf dem
+                Prüfrechner (Software-3D) Sekunden pro Bild. pg.click wartet in mehreren Schritten auf die Seite (ruhig, hinrollen, Treffer)
+                und lief so in die Zeitgrenze (CI 51558376878; der Knopf war da, der Flug angehalten). Darum ein echter Tipp auf die Stelle
+                des Knopfs, dann auf die Wirkung warten. Wäre er verdeckt oder weg, bliebe die Wirkung aus = rot. Nochmals getippt wird
+                nur, solange sich nichts getan hat (sind die Knöpfe im Flug ausgeblendet, holt sie der erste Tipp zurück)."""
                 for i in range(mal):
                     b = pg.evaluate("s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }", sel)
                     if b:
