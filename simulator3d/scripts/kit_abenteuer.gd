@@ -1488,10 +1488,10 @@ func eingabe(dt: float) -> Dictionary:
 		else:
 			_test = {}
 	k = k.limit_length(1.0)
-	var cam: Camera3D = main.view_cam
-	var fw := -cam.global_transform.basis.z
+	var cb: Basis = regie.lauf_basis() if regie != null else main.view_cam.global_transform.basis   # (Ausblick: the direction stays)
+	var fw := -cb.z
 	if absf(fw.y) > 0.97:
-		fw = cam.global_transform.basis.y                      # the view from above: «up» on the screen is forward
+		fw = cb.y                      # the view from above: «up» on the screen is forward
 	fw.y = 0.0
 	fw = fw.normalized() if fw.length() > 0.01 else Vector3(0, 0, -1)
 	var rt := fw.cross(Vector3.UP).normalized()
