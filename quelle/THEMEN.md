@@ -9,11 +9,11 @@ Die Themen sind die des CI (`werkzeuge/ci_auswahl.py`: `KERN_QUELLE`, `THEMA_WOR
 | Thema | Teile | Tests im CI |
 |---|---:|---:|
 | Kern (jede Änderung = alle Tests) | 34 | alle |
-| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 397 | 18 |
-| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 138 | 63 |
-| [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 20 | 27 |
+| [programm](#thema-programm) – läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken) | 398 | 19 |
+| [web](#thema-web) – Web allgemein: Seitenbau, Navigation, Mehr-Stil, Sprachen, Anleitung, Übersetzungen | 138 | 64 |
+| [fenster](#thema-fenster) – Pi-Fenster (Tkinter): jeder Test, der das Fenster (auch mit Ersatz-tkinter) prüft | 20 | 28 |
 | [erkennung](#thema-erkennung) – Kamera, Live-Bild, Erkennung, Wärmebild, Zonen | 82 | 30 |
-| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 47 | 26 |
+| [hardware](#thema-hardware) – Akku, Servos, Licht, LEDs, Netz, Transport | 48 | 26 |
 | [push](#thema-push) – Meldungen / Push | 17 | 10 |
 | [medien](#thema-medien) – Aufnahmen, Zeitraffer, Radio, Ton, Stimme | 23 | 17 |
 | [wandern](#thema-wandern) – Wandern / Tour, GoPro, Zusatzkameras | 6 | 5 |
@@ -74,7 +74,7 @@ Von sehr vielen Teilen gebraucht oder Rahmen des Programms: eine Änderung läss
 
 läuft bei JEDER Änderung in quelle/ (Rauchtest, deutsche Lücken)
 
-Alle 397 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
+Alle 398 Teile ausser «Kern» und «Ohne sichere Zuordnung» (Liste: die anderen Themen). Nur dieses Thema:
 
 - `000_kopf_aenderungen.py` – Kopf: Beschreibung und die Liste aller Änderungen (neueste oben). · Einstieg: Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 
@@ -98,6 +98,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema programm):
 - `werkzeuge/neu_in_test.py` (Gruppe kern) – «Neu in …» nach einem Update (Teil 137 / 584, MoveEye 4.97.1, Besitzer 15.12.2026 19:04): changes_doc() = alle Versionen aus quelle/000, au…
 - `werkzeuge/neu_fenster_test.py` (Gruppe kern) – Fenster «Neu in dieser Version» (Teil 137 / 530 / 570, Besitzer 23.12.2026 15:24): jede Zeile führt ans Ziel und bekommt ✓, wieder da bis a…
 - `werkzeuge/anzeige_logo_test.py` (Gruppe kern) – «Anzeige»: 3× aufs Logo (Teil 639sb, Besitzer 23.12.2026 23:26): gleicher Tab und Zurück, 1 / 2 / 4 / langsame 3 nichts, 7× Murmeltier, Ver…
+- `werkzeuge/buero_status_test.py` (Gruppe kern) – «Status fürs Büro ablegen» (Teil 639sc, Besitzer 24.12.2026 17:03): ~/Public/moveeye-status.json mit genau den abgemachten Schlüsseln, null…
 
 ## Thema web
 
@@ -307,6 +308,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema web):
 - `werkzeuge/ueber_moveeye_test.py` (Gruppe rechte) – «Über MoveEye» (Teil 584 / 622, MoveEye 4.97.1, Besitzer 15.12.2026 18:36): Kachel «Versionen in der Änderungsliste» = verschiedene Version…
 - `werkzeuge/neu_fenster_test.py` (Gruppe kern) – Fenster «Neu in dieser Version» (Teil 137 / 530 / 570, Besitzer 23.12.2026 15:24): jede Zeile führt ans Ziel und bekommt ✓, wieder da bis a…
 - `werkzeuge/anzeige_logo_test.py` (Gruppe kern) – «Anzeige»: 3× aufs Logo (Teil 639sb, Besitzer 23.12.2026 23:26): gleicher Tab und Zurück, 1 / 2 / 4 / langsame 3 nichts, 7× Murmeltier, Ver…
+- `werkzeuge/buero_status_test.py` (Gruppe kern) – «Status fürs Büro ablegen» (Teil 639sc, Besitzer 24.12.2026 17:03): ~/Public/moveeye-status.json mit genau den abgemachten Schlüsseln, null…
 - `werkzeuge/ui_bausteine_test.py` (Gruppe daten-3) – Bausteine der Unterseiten (Teil 639zzzzzzzzzzzzzva, Besitzer 23.12.2026): Musterseite in Klassisch / Apple, hell / dunkel, Nacht rot, 320 /…
 - `werkzeuge/led_punkte_test.py` (Gruppe kern-6) – LED-Farbpunkte (Teil 639zzzzzzzzzzzzzw, Besitzer 21.12.2026): 21 Farbauswahlen mit Punkt + Blinkmuster, «aus» = Ring; Leiste kompakt (🎓 ohn…
 
@@ -365,6 +367,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema fenster):
 - `werkzeuge/panorama_test.py` (Gruppe live-3) – «📸 Panorama / 360°-Foto» (Teil 639zzzzzzzzzzzzzf) mit künstlicher 360°-Welt (MW_PANO_TEST): Schrittplanung 180° / 280° / 360°, Ausrichtung…
 - `werkzeuge/kamera_assistent_test.py` (Gruppe live-3) – «🎥 Kamera-Assistent» (Teil 639zzzzzzzzzzzzzi) mit künstlicher Welt (MW_KASSIST_TEST): Kopf richtungsrichtig, geglättet, Tempo-Grenze, Totzo…
 - `werkzeuge/neu_fenster_test.py` (Gruppe kern) – Fenster «Neu in dieser Version» (Teil 137 / 530 / 570, Besitzer 23.12.2026 15:24): jede Zeile führt ans Ziel und bekommt ✓, wieder da bis a…
+- `werkzeuge/buero_status_test.py` (Gruppe kern) – «Status fürs Büro ablegen» (Teil 639sc, Besitzer 24.12.2026 17:03): ~/Public/moveeye-status.json mit genau den abgemachten Schlüsseln, null…
 - `werkzeuge/sicherheit_klappen_fenster_test.py` (Gruppe rechte) – Pi-Fenster «Passwort & Benutzer» einklappbar wie die Webseite 4.94.0 (Teil 573 + 570, MoveEye 4.95.1; echtes tkinter unter Xvfb): sechs Kla…
 
 ## Thema erkennung
@@ -493,7 +496,7 @@ Tests (`werkzeuge/ci_tests.txt`, Thema erkennung):
 
 Akku, Servos, Licht, LEDs, Netz, Transport
 
-Teile (47):
+Teile (48):
 
 - `042_geraete_fernzugriff.py` – Vertrauenswürdige Geräte aufräumen (umbenennen, Doppelte zusammenfassen nach Bestätigung – ab 4.97.1 eine Vorschlags-Karte pro Benutzer + Geräteart,… · Einstieg: trust_api() (Route /api/trusted in 550; merge / nomerge mit «ids» ab 4.97.1), trust_suggestions(), remote_seen_req() (b…
 - `074_servo_diagnose.py` – Servo-Selbstdiagnose wie bei einer Robotersteuerung: Fehlerspeicher, Betriebsstunden, gefahrene Grad und Bewegungen pro Achse, Wartungshinweise, Expo… · Einstieg: servo_diag_clear_faults(), servo_diag_service_done(), servo_diag_state()
@@ -522,6 +525,7 @@ Teile (47):
 - `635c_push_ohne_wlan.py` – Kein WLAN-Name in ausgehenden Meldungen (Datenschutz, Besitzer 01.11.2026): Push, ntfy, Telegram, Pushover, Web-Push, E-Mail, SMS, Webhook und das Te… · Einstieg: push_no_ssid() (Sicherheitsnetz in 060 Notifier._dispatch), push_net_label(), push_ssids()
 - `637_uebersetzungen_servo.py` – Übersetzungen Servo-Bewegung, Not-Aus, Teach-in und Servo-Diagnose (072, 074, 076, 539, 588); füllt das Skript der Live-Seite ein. · Einstieg: _HX_SERVO (über hx_register (560): Deutsch + TRX fr / it / rm), WEB_PAGE (<!--SERVOJS--> = servo_live_js(), Skript von…
 - `639f_uebersetzungen_led.py` – Übersetzungen der Status-LED und der Tasten (163a / 599c) und der Platz im Fenster (Gruppe «Licht & Ton», nach der Menü-Struktur 639c). · Einstieg: _HX_LED (über hx_register (560): Deutsch + TRX fr / it / rm), Platz der Status-LED in TK_GROUPS («Licht & Ton»)
+- `639sc_buero_status.py` – «Status fürs Büro ablegen» – der Zustand von MoveEye als kleine Datei ~/Public/moveeye-status.json (ab Werk aus). · Einstieg: buero_status() (Inhalt der Datei), bst_write(), bst_tick(), bst_start() (Aufruf in 410, MotionWatch.__init__), Einstell…
 - `639zh_i2c_adressen.py` – I2C-Adressen (Hardware-Klärung 01.11.2026) – Solar-Strommesser INA219 nicht mehr auf der Adresse des PCA9685, Shunt 0,01 Ohm, Selbsttests. · Einstieg: _um_639zh() (in CFG_MIGRATIONS): solar_addr_migrate() (INA219 nicht auf 0x41), solar_shunt_migrate() (Shunt 0,01 Ohm)
 - `639zi_lade_led.py` – Lade-LED an GPIO 13 (Pin 33; ältere Geräte GPIO 6 = Pin 31; Einstellung «charge_led_gpio»; 330 Ω, Lichtleiter hinten): leuchtet beim Laden, blinkt la… · Einstieg: charge_led_start(), charge_led_tick(), charge_led_mode(), charge_led_pin() (Einstellung charge_led_gpio), CHARGE_LED_GP…
 - `639zzzh_mikrofon_info.py` – kein Mikrofon eingesteckt = ein grauer Hinweis, kein rotes Problem (Besitzer 2026-11) – ausser eine Funktion, die das Mikrofon braucht, ist an. · Einstieg: health_check() (Hülle: Mikrofon fehlt), mic_needed_by(), mic_missing(), mic_health_fix()

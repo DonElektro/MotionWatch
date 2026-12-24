@@ -10,7 +10,8 @@ Startet MoveEye mit der Demo-Kamera und prüft mit Playwright; die Zielseite ist
   5. Rollen: Familie ja (ändern nein), Kind / Freund / «Nur ansehen» / eigene Rechte / ohne Anmeldung nein
      (App-Schlüssel und Bedienermodus gehen in der Demo nicht: anzeige_selftest)
   6. die Adresse steht in keiner Seite, nicht in /api/schema, /api/state, Diagnose-Paket, Protokoll und Ausgabe
-  7. Pi-Fenster (Zählen und Öffnen mit Ersatz-Fenster und Ersatz-Browser)
+  7. Pi-Fenster (Zählen und Öffnen mit Ersatz-Fenster und Ersatz-Browser); das Feld «Adresse der Anzeige» steht in «Einfach» und
+     «Experte» genau einmal, in der Webseite in beiden als Hauptzeile (nicht unter «Feineinstellungen»)
 
   python3 werkzeuge/anzeige_logo_test.py [--datei X.py] [--bilder ORDNER]
 """
@@ -135,6 +136,44 @@ def fenster():
                 sys.modules.pop(k, None)
             else:
                 sys.modules[k] = v
+
+
+FELD = r"""
+import json, os, re, sys
+exec(re.search(r'FAKE_TK = r\"\"\"(.*?)\"\"\"', open(sys.argv[2], encoding="utf-8").read(), re.S).group(1), {})
+ns = {"__name__": "mw_anz_feld", "__file__": os.path.abspath(sys.argv[1])}
+exec(compile(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1], "exec"), ns)
+tk, L, r = sys.modules["tkinter"], [], {}
+alt = ns["ttk"].Label
+ns["ttk"].Label = lambda *a, **k: (L.append(str(k.get("text") or "")), alt(*a, **k))[1]
+for einfach in (True, False):
+    ns["CFG"].update(lang="de", ui_simple=einfach)
+    a = object.__new__(ns["App"])
+    a.status_labels, a.vars, a.value_labels, a.open_secs, a.subs = {}, {}, {}, set(), {}
+    a._g2_q = lambda *x, **k: None
+    a.root = tk.Frame()
+    L.clear()
+    a._build_section("Device & help", tk.Frame())
+    web = [x for s in ns["web_schema"]("de") if s["id"] == "Device & help" for x in s["texts"] if x["key"] == "anzeige_url"]
+    r["Einfach" if einfach else "Experte"] = [sum(t.startswith("Adresse der Anzeige") for t in L), len(web), any(x.get("fine") for x in web)]
+print("FELD " + json.dumps(r))
+"""
+
+
+def feld(datei):
+    """das Eingabefeld im Pi-Fenster (echter Fenster-Code, Ersatz-tkinter) und in der Webseite, «Einfach» und «Experte»"""
+    heim = tempfile.mkdtemp(prefix="mw_anz_feld_")
+    try:
+        p = subprocess.run([sys.executable, "-c", FELD, datei, os.path.join(HIER, "lupe_test.py")], capture_output=True, text=True,
+                           timeout=300, env=dict(os.environ, MOTIONWATCH_HOME=heim, DISPLAY=":99"))
+    finally:
+        shutil.rmtree(heim, ignore_errors=True)
+    m = re.search(r"^FELD (.*)$", p.stdout, re.M)
+    r = json.loads(m.group(1)) if m else {}
+    for w in ("Einfach", "Experte"):
+        n = r.get(w) or [None] * 3
+        ok(n[0] == 1, "Pi-Fenster «%s»: Feld «Adresse der Anzeige» genau einmal (%s)%s" % (w, n[0], "" if m else " " + (p.stdout + p.stderr)[-600:]))
+        ok(n[1:] == [1, False], "Webseite «%s»: eine Hauptzeile (%s)" % (w, n[1:]))
 
 
 def web(datei, bilder):
@@ -309,6 +348,7 @@ def main():
     if a.bilder:
         os.makedirs(a.bilder, exist_ok=True)
     fenster()
+    feld(datei)
     web(datei, a.bilder)
     print("Anzeige-Test " + ("OK" if not FEHLER else "FEHLGESCHLAGEN (%d)\n  - %s" % (len(FEHLER), "\n  - ".join(FEHLER))))
     return 1 if FEHLER else 0

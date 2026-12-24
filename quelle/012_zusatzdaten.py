@@ -25,6 +25,8 @@
 #     on (German stays), tables _HX… with names as keys (_zd_hxk below), the pairs of the supplements of the manual.
 #     Third round (14.11.2026): the German of the tables _HX… goes into the zip as well, the file keeps their English keys
 #     (_zd_hx_en below: English without the zip); alarm, push, protection, safety and log-in keep German (bauen.py).
+#     Fourth round (24.12.2026): tables _HX… that are only registered (hx_register) go into the zip with their keys, too - tr() shows
+#     the English text for a text that is not registered, the same as before (bauen.py ZD_HX_GANZ). In quelle/: DE.get(k, k), not DE[k].
 #     Spaces between tokens that Python does not need are not in indented statements of the file; the zip keeps
 #     their places («luecken»), zd_source() puts them back (bauen.py ZD_LEERZEICHEN).
 # ZD_FILE / ZD_SHA256 are filled in by bauen.py (empty = nothing was moved out).

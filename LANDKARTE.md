@@ -54,7 +54,7 @@ Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
 2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (25 Einträge aus 25 Teilen, Liste unten)), `ROLE_NEXT` (040)
 3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (108 Einträge aus 107 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+95 Teile ändern es)), `HELP_PAGE` (540 (+163 Teile ändern es))
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+95 Teile ändern es)), `HELP_PAGE` (540 (+164 Teile ändern es))
 5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (61 Einträge aus 61 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
@@ -431,13 +431,13 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TK_ENUM_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_lpk_tk_enum`
 - `TK_STYLE_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_ap_style`
 
-## quelle/ – 466 Teile
+## quelle/ – 467 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2105 Zeilen
+### `000_kopf_aenderungen.py` · 2108 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -455,13 +455,13 @@ Importe, Version (APP_VERSION), Ordner für Einstellungen.
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/release_skript_test.py`, `werkzeuge/selbsttest_ordner_test.py`, `werkzeuge/sigterm_test.py`, `werkzeuge/sim_manifest_test.py`, `werkzeuge/testversion_test.py`, `werkzeuge/versionen_spuren_test.py`
 
-### `012_zusatzdaten.py` · 239 Zeilen
+### `012_zusatzdaten.py` · 241 Zeilen
 Zusatzdaten laden (moveeye_daten_X_Y_Z.zip neben dem Programm: grosse Web-Seiten, Bilder, Übersetzungen, ältere Änderungen).
 - Einstieg (Kopf): _zd() (Literal aus der ZIP), zd_exec() (Programmtext …_PY), _zd_fn() (Selbsttests), zd_source(), ZD_SHA256
 - Entscheide (Kopf): Zusatzdatei (Besitzer 31.10.2026): grosse Literale in moveeye_daten_X_Y_Z.zip, die Signatur der Hauptdatei bürgt über ZD_SHA256; ohne ZIP läuft der Kern
 - Funktionen: `_zd_read`, `_zd_open`, `_zd`, `zd_exec`, `_zd_fn`, `_zd_hx`, `_zd_hx_en`, `_zd_hxk`, `zd_source`
 - Klassen: `_ZDDict` (1 Methoden)
-- genutzt von: 114 Teilen
+- genutzt von: 115 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/markier_karte_test.py`
 
@@ -473,7 +473,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Einstellungen: `detection_on`, `highlight_red`, `show_tracks`, `show_mask`, `show_hud`, `sensitivity`, `min_area`, `shadow_filter`, `shadow_ratio_max`, `shadow_ratio_min`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `person_sticky`, `car_filter`, `car_aspect`, `car_speed`, `car_area_frac`, `rain_auto`, `rain_mode`, `rain_threshold`, `wind_auto`, `wind_threshold`, `wind_boost_max`, `ai_enabled`, `ai_require`, `ai_conf`, `ai_every`, `night_strict`, `size_check`, `ai_zoom`, `ai_model`, `ai_own_url`, `show_objects`, `object_conf`, `loop_on`, `loop_hours`, `loop_fps`, `ext_on`, `ext_token`, `rtsp_on`, `rtsp_port`, `storage_path`, `record`, `record_dir`, `record_tail`, `record_max_gb`, `snapshot_on_person`, `rec_marks`, `lowlight_auto`, `lowlight_threshold`, `lowlight_gap`, `lowlight_hold`, `lowlight_view`, `notify_url`, `notify_cooldown`, `proc_width`, `auto_tune`, `calib_seconds` … (+427)
 - wird überschrieben von: `log_event` → 163a; `push_alert` → 163a, 639zzzzv_vorlesen, 639zzzzzg
 - nutzt: 072_servo_planer (servo_blocked, servo_driver_note, servo_pos, srv_axis_limits); 120_eigenes_wlan_uhr_ort (gps_tag_jpg); 135_schutz (protect_on_alert); 141_makeover_uebungen (drill_note); 142_makeover_statistik_demo (rover_on_alarm); 390_protokoll_bedienermodus (log_rotate); 639zzzo_apple_home (homekit_on_alert)
-- genutzt von: 255 Teilen
+- genutzt von: 256 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/stille_fehler_test.py` · Selbsttest `log_lock_selftest` (395), `log_quiet_selftest` (395)
 
@@ -1300,14 +1300,14 @@ Pi ausschalten / neu starten.
 - genutzt von: 7 Teilen
 - Themen (CI): hardware, pidienst, programm
 
-### `410_motionwatch_kern.py` · 1325 Zeilen
+### `410_motionwatch_kern.py` · 1327 Zeilen
 KERN: die Erkennungs-Schleife (Bewegung, Personen, Alarm).
 - Einstieg (Kopf): MotionWatch (run, _run_loop, handle_recording, foreground, classify), alarm_note() + ALARM_NOTE_HOOKS (Beobachter der Alarm-Entscheide, 5.23.0)
 - Entscheide (Kopf): Prüfstand vor und nach Änderungen an der Erkennung (CLAUDE.md «Prüfstand»)
 - Funktionen: `alarm_note`, `lowlight_selftest`
 - Klassen: `MotionWatch` (24 Methoden)
 - wird überschrieben von: `MotionWatch._eco` → 639zzz; `MotionWatch._lowlight_decide` → 639zzt, 639zzz; `MotionWatch.foreground` → 639zzt, 639zzz; `MotionWatch.no_camera_frame` → 639u; `MotionWatch.track` → 416
-- nutzt: 190_relais_wetter_tracker (AutoTuner, RelayManager, Tracker, WeatherAnalyzer …); 418_feste_fehlperson (animal_track_decide, fixp_animal_note, fixp_animal_of, fixp_draw …); 250_klatschen_bluetooth_ton (AudioMonitor, SoundEvents, bt_available, bt_keeper …); 060_sicherung_schutz_klima (Backup, EnvSensor, LensCheck, Notifier …); 030_zonen_anwesenheit_zeitplaene (PresenceMonitor, Scheduler, ZoneWatch, apply_privacy …); 162_kopf_auto (kopf_frame, kopf_motion_gain, kopf_track_blocked, kopf_wild_active …); 180_ki_tierarten_helfer_tunnel (AIDetector, alarm_track_begin, alarm_track_sample, species_for …); 120_eigenes_wlan_uhr_ort (gps_now, gps_tag_jpg, gps_tag_video, hotspot_password) · +44 Teile
+- nutzt: 190_relais_wetter_tracker (AutoTuner, RelayManager, Tracker, WeatherAnalyzer …); 418_feste_fehlperson (animal_track_decide, fixp_animal_note, fixp_animal_of, fixp_draw …); 250_klatschen_bluetooth_ton (AudioMonitor, SoundEvents, bt_available, bt_keeper …); 060_sicherung_schutz_klima (Backup, EnvSensor, LensCheck, Notifier …); 030_zonen_anwesenheit_zeitplaene (PresenceMonitor, Scheduler, ZoneWatch, apply_privacy …); 162_kopf_auto (kopf_frame, kopf_motion_gain, kopf_track_blocked, kopf_wild_active …); 180_ki_tierarten_helfer_tunnel (AIDetector, alarm_track_begin, alarm_track_sample, species_for …); 120_eigenes_wlan_uhr_ort (gps_now, gps_tag_jpg, gps_tag_video, hotspot_password) · +45 Teile
 - genutzt von: 8 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/almanach_test.py` · Selbsttest `cleanup_stuck_selftest` (395), `lowlight_selftest`
@@ -1828,7 +1828,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 346 Teilen
+- genutzt von: 347 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -2655,7 +2655,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 2977 Zeilen
+### `639p_ui_gemeinsam.py` · 3015 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -2701,10 +2701,10 @@ schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveE
 - Themen (CI): pi-claude, programm, rechte
 - Tests: Selbsttest `_devz_selftest`
 
-### `639sb_anzeige.py` · 326 Zeilen
+### `639sb_anzeige.py` · 327 Zeilen
 «Anzeige» – 3× schnell auf das MoveEye-Logo tippen öffnet eine eigene Webseite des Besitzers (Adresse in den Einstellungen, leer ab Werk).
 - Einstieg (Kopf): _pf_anzeige() (in PAGE_FILTERS), ANZEIGE_JS, anzeige_url_ok() (auch für set_text, 030), anzeige_may(), _anzeige_routes() (ROUTE_HOOKS: GET /api/anzeige), App._build_header (Fenster), Einstellung anzeige_url
-- Entscheide (Kopf): 3× aufs Logo = Anzeige, im gleichen Tab (Besitzer 23.12.2026 23:26, Codewort); Besitzer und Familie ja, Kind / Freund / «Nur ansehen» / Gäste nein
+- Entscheide (Kopf): 3× aufs Logo = Anzeige, im gleichen Tab (Besitzer 23.12.2026 23:26, Codewort); Besitzer und Familie ja, Kind / Freund / «Nur ansehen» / Gäste nein; die Adresse steht auch im Pi-Fenster «Einfach» (Besitzer 24.12.2026 18:03, Codewort)
 - Funktionen: `anzeige_url_ok`, `anzeige_may`, `_ra_anzeige`, `_anzeige_routes`, `_pf_anzeige`, `_help_anzeige`, `_anzeige_tk_build_header`, `_anzeige_tap`, `_anzeige_open`, `anzeige_selftest`
 - Routen: `/api/anzeige`
 - Einstellungen: `anzeige_url`
@@ -2715,6 +2715,16 @@ schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveE
 - genutzt von: 1 Teilen
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/anzeige_logo_test.py` · Selbsttest `anzeige_selftest`
+
+### `639sc_buero_status.py` · 195 Zeilen
+«Status fürs Büro ablegen» – der Zustand von MoveEye als kleine Datei ~/Public/moveeye-status.json (ab Werk aus).
+- Einstieg (Kopf): buero_status() (Inhalt der Datei), bst_write(), bst_tick(), bst_start() (Aufruf in 410, MotionWatch.__init__), Einstellung buero_status_on
+- Entscheide (Kopf): (Besitzer 24.12.2026, Codewort 17:03) ab Werk aus; nur für den eigenen Benutzer lesbar (0600); «ausgeloest» nur, solange eine Person im Bild und der Schutz scharf ist; beim Ausschalten einmal «an»: false; Schalter in Web und Pi-Fenster, nicht im Simulator
+- Funktionen: `_bst_num`, `buero_status`, `bst_write`, `bst_tick`, `bst_end`, `bst_loop`, `bst_start`, `_help_bst`, `bst_selftest`
+- Einstellungen: `buero_status_on`
+- genutzt von: 1 Teilen
+- Themen (CI): hardware, programm
+- Tests: `werkzeuge/buero_status_test.py` · Selbsttest `bst_selftest`
 
 ### `639t_kopf.py` · 658 Zeilen
 der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihenfolge, seiteneigene Knöpfe im ☰-Menü («Diese Seite»), und die Ein-/Ausblenden-Listen als Chips mit Symbol in Gruppen.
@@ -4668,7 +4678,7 @@ echtes https-Zertifikat über Tailscale («tailscale cert <name>.ts.net») für 
 - Themen (CI): alle (keine sichere Zuordnung)
 - Tests: `werkzeuge/claude_ordner_test.py`, `werkzeuge/dateimanager_test.py`, `werkzeuge/entwickler_kopie_test.py`, `werkzeuge/rollen_gleich_test.py`, `werkzeuge/schliessen_alle_test.py` · Selbsttest `dk_selftest` (639zzzzzzzt_entwickler_kopie), `dm_selftest` (639zzzzzzzt_dateimanager), `tsc_selftest`
 
-### `639zzzzzzzu_testversion.py` · 1605 Zeilen
+### `639zzzzzzzu_testversion.py` · 1606 Zeilen
 «Testversion» – die Entwickler-Kopie (639zzzzzzzt) bauen und NEBEN dem echten MoveEye starten (eigener Port, eigene Datenkopie, ohne Hardware, Standbild vom echten MoveEye), oder «Auf Testversion wechseln» (echtes MoveEye pausiert ganz, die Testversion läuft an seiner Stelle mit Hardware; ein Wächter im echten MoveEye bringt es zurück).
 - Einstieg (Kopf): _ra_639zzzzzzzu_testversion() (ROLE_HOOKS), _639zzzzzzzu_routes() (ROUTE_HOOKS: /api/testv_child (POST), /api/testversion (POST)), testv_base(), testv_state_file(), testv_back_file(), TestvStill
 - Entscheide (Kopf): Testversion neben dem echten MoveEye, ohne Hardware, Kamera als Standbild, Rückweg 10 Min. (Besitzer 05.12.2026)
@@ -5269,6 +5279,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `boden_halme.py` – Grafik Schritt 4 «Streuobjekte», Nahfeld: die Halm-Textur der Grasbüschel (simulator3d/texturen/boden_halme.png).
 - `boden_streu_test.gd` – Test Grafik Schritt 3 «Boden» + Schritt 4 «Streuobjekte» im Bergtal (Besitzer 21.12.2026), ohne Bild:
 - `boden_texturen.py` – Boden-Texturen (Grafik Schritt 3, 21.12.2026): CC0-Materialien von ambientCG klein machen für simulator3d/texturen/.
+- `buero_status_test.py` – Test «Status fürs Büro ablegen» (MoveEye Teil 639sc, Besitzer 24.12.2026, Codewort 17:03) – ohne Browser, ohne Netz:
 - `camping_bilder.gd` – Bilder und Messung der Szene «Camping-Platz» (Grafik), ohne Fenster unter Xvfb:
 - `camping_schoen_test.gd` – Test Grafik «Campingplatz» (Besitzer 22.12.2026), ohne Bild:
 - `camping_schoen_welten_test.gd` – Test Grafik «Campingplatz» Paket 2 (Freigabe 22.12.2026), ohne Bild: Wohnwagen, Velo, Fahne, Wäscheleine in allen Szenen und die

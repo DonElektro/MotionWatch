@@ -19,8 +19,9 @@ Diese Datei ist die Kurzfassung; die Einzelheiten stehen in `docs/regeln/` (glei
 4. **Nie ohne grünes CI genau des gemeldeten Commits veröffentlichen:** mit **MoveEye** (auch zusammen mit einer anderen Spur) nur
    nach **vollem** CI; reine **Sim-, Gehäuse-, Werkzeug- (`--spur keine`) und Text-Releases** genügt grünes CI **nach Thema**
    (betroffene Gruppen + Grundprüfungen; `release.py` prüft die Art). Auf main danach nur Grundprüfungen + Signatur, ALLES jede
-   Nacht (Besitzer 13.12.2026). **Nur eine Version unterwegs**; Releases nacheinander in der abgemachten Reihenfolge.
-5. **Volles CI nur für MoveEye und erst, wenn der Vorgänger veröffentlicht ist:** ein Zweig, dessen Nummer von einem anderen Release
+   Nacht (Besitzer 13.12.2026). **Je Spur eine Version unterwegs**, veröffentlicht
+   wird nacheinander, nie beide im selben Lauf; die nächste darf vorbereitet werden (Besitzer 23./24.12.2026).
+5. **Volles CI nur für MoveEye und erst, wenn der Vorgänger derselben Spur veröffentlicht ist:** ein Zweig, dessen Nummer von einem anderen Release
    abhängt, testet bis dahin nur nach Thema (ohne «[voll]»); nach dem Merge von `origin/main` dann das volle CI. Sim / Gehäuse /
    Werkzeuge / Texte: kein «[voll]» nötig. **Höchstens 2 volle CI-Läufe gleichzeitig** (GitHub rechnet nur ~20 Jobs parallel).
    **Bündeln** (Besitzer 15.12.2026): Kleine MoveEye-Änderungen werden gesammelt und gemeinsam mit EINEM vollen CI veröffentlicht,

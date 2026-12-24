@@ -78,7 +78,7 @@ def _host_fixed():
     d = {"record_dir": os.path.join(HOST["data"] or DATA_DIR, "recordings"), "record_max_gb": 0.5,
          "tausch_total_gb": 0.2, "tausch_user_gb": 0.2, "tausch_file_mb": 50.0,    # 4.15.0: the folder stays under ~1 GB (oldest first)
          "update_mode": "off", "update_url": "", "update_token": "", "update_unsigned": False, "sim_url": f"http://127.0.0.1:{HOST_SIM_DOOR}",
-         "sim_auto": False, "sim_autostart": False, "hotspot_on": False, "mqtt_on": False, "backup_type": "off", "backup_url": "",
+         "sim_auto": False, "sim_autostart": False, "hotspot_on": False, "mqtt_on": False, "buero_status_on": False, "backup_type": "off", "backup_url": "",
          "fleet": [], "helper_serve": False, "helper_use": False, "helper_url": "", "tunnel_on": False, "notify_on": False,
          "email_on": False, "sms_on": False, "webpush_on": False, "hp_base": "", "hp_key": "", "hp_auto": False, "hp_public": "",
          "web_password": "", "web_pw_hash": "", "map_online": False, "ai_own_url": "", "lock_on": False, "source": None,
