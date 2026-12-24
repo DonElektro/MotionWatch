@@ -204,7 +204,7 @@ const SYM := {
 }
 
 # Symbol-Schlüssel für Einträge, deren Namen anders heissen (Gangarten / Posen / Abläufe / Methoden)
-const ALIAS := {"krabbeln": "kriechen_drunter", "a": "ring_a", "b": "ring_b", "c": "ring_c", "frei": "v_frei", "seite": "v_seite", "oben": "v_oben",
+const ALIAS := {"krabbeln": "kriechen_drunter", "klettern": "hoch_steigen", "block_20": "stufe_hoch", "block_28": "stufe_hoch", "treppe_hoch": "treppe", "a": "ring_a", "b": "ring_b", "c": "ring_c", "frei": "v_frei", "seite": "v_seite", "oben": "v_oben",
 		"roboter": "v_roboter", "eine": "messen", "hoehe": "reihe_hoehe", "spur": "reihe_spur"}
 
 static var _cache := {}

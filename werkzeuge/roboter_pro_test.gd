@@ -232,7 +232,7 @@ func _check_bau() -> void:
 	alt.setze_beine(4)
 	check("der Vierbeiner k4 hat seine eigene Klasse und Form", alt.get("pro") == null and int(alt.p["beine"]) == 4)
 	alt.free()
-	check("Symbole der neuen Knöpfe", ["modell_kp", "ducken", "strecken", "winken", "knie_vorne", "knie_hinten", "drehen", "arm_normal", "arm_hoch", "arm_tief", "arm_mulde", "krabbeln"].all(func(k): return RL.SYMBOLE.textur(k, 24) != null))
+	check("Symbole der neuen Knöpfe", ["modell_kp", "ducken", "strecken", "winken", "knie_vorne", "knie_hinten", "drehen", "arm_normal", "arm_hoch", "arm_tief", "arm_mulde", "krabbeln", "klettern", "block_20", "treppe_hoch"].all(func(k): return RL.SYMBOLE.textur(k, 24) != null))
 
 
 func _check_ik() -> void:
