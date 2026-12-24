@@ -116,9 +116,18 @@ func _kapitel(n: int) -> void:
 	var par = k.par
 	var bt = k.bt
 	var sch = par.schlucht
+	var nah4 = null
+	var sperre_weg := false
 	if n == 4:                                               # 24.12.2026: flat stones of the valley hung in the air over the traverse
 		var z := _nah_drin(bt, sch)
 		pruef(z[0] == 0 and z[1] > 0, "Kapitel 4: in der Schlucht schwebt nichts vom alten Talboden (drin %d, daneben %d)" % z)
+		nah4 = bt.tal.get_node_or_null("boden_nah")
+		sch._nah_frei(false)
+		z = _nah_drin(bt, sch)
+		pruef(z[0] > 0, "Kapitel 4: ohne die Sperre liegen dort die Steine und Büschel des Tals (%d)" % z[0])
+		sch._nah_frei(true)
+		z = _nah_drin(bt, sch)
+		pruef(z[0] == 0, "Kapitel 4: mit der Sperre wieder nichts (%d)" % z[0])
 	var neu := _stand()
 	var kanten := 0
 	var stufen := 0
@@ -172,11 +181,12 @@ func _kapitel(n: int) -> void:
 	m.quality = "medium"
 	unsere = land._mats.duplicate()
 	m.control({"action": "kit", "do": "stop"})
+	sperre_weg = not is_instance_valid(nah4) or not (nah4.nichts_bei as Callable).is_valid()
+	print("     Kapitel %d: Bodensteine des Tals nach dem Ende %s" % [n, "noch da" if is_instance_valid(nah4) else "mit der Szene weg"])
 	await _bis(func(): return not k.running, 20.0)
 	pruef(not k.running and unsere.filter(func(x): return m.ground_mats.has(x)).is_empty(), "Kapitel %d: nach dem Ende nichts liegen geblieben" % n)
-	if n == 4 and is_instance_valid(bt) and is_instance_valid(bt.tal):
-		var z := _nah_drin(bt, sch)
-		pruef(z[0] > 0, "Kapitel 4: danach liegen die Steine und Büschel des Tals wieder da (%d)" % z[0])
+	if n == 4:                                               # (the end builds the whole scene anew: only the lock itself can be asked)
+		pruef(sperre_weg, "Kapitel 4: die Sperre ist nach dem Aufräumen weg")
 
 
 func _lauf() -> void:
