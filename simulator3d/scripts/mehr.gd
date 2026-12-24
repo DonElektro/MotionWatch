@@ -584,7 +584,7 @@ func _about_quellen(vv: VBoxContainer) -> void:
 			for e in j.get("stuecke", []):
 				zeilen.append("«%s» – %s · %s · %s" % [str(e.get("titel", "")), str(e.get("autor", "")), str(e.get("lizenz", "")), str(e.get("quelle", ""))])
 	if FileAccess.file_exists("res://klang/stimmen/stimmen.json"):
-		zeilen.append(T.t("Stimmen: Piper (MIT) mit der Stimme «Thorsten» (Thorsten-Voice, CC0)"))
+		zeilen.append(T.t("Stimmen: Piper (MIT) mit den Stimmen «Thorsten» (Thorsten-Voice, CC0) und «Kerstin» (CC0)"))
 	if zeilen.is_empty():
 		return
 	vv.add_child(UI.heading(T.t("Musik und Stimmen")))

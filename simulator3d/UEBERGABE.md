@@ -8,7 +8,7 @@ Diese Datei ist der Startpunkt für einen neuen Chat, der den 3D-Simulator weite
 
 - **Freigabe:** Besitzer 23.12.2026, 21:01 (Planer, Prüfstand, Trailer) und 21:18 (Vierbeiner Pro).
 - **Planer, Dämmerung, Trailer:** Rückgabe `docs/sim_3132/RUECKGABE.md`. `DAEMMERUNG_AB` in `testrun.gd` nennt 3.132.0 und muss zur Nummer des Releases passen.
-- **Stimmen:** Freigabe 21:01 und 22:21, `wip-stimmen-alle` (643972da), Einzelheiten `docs/stimmen/LIESMICH.md`. Neuer oder geänderter Satz in den Kapiteln = neue Aufnahme, sonst ist `kit_stimmen_test.gd` rot.
+- **Stimmen:** Freigabe 21:01 und 22:21, `wip-stimmen-alle` (643972da), Einzelheiten `docs/stimmen/LIESMICH.md`. Bis 3.131.0 fehlten bei Kapitel 6 und 7 die `.ogg.import`, die Sätze waren in den Paketen stumm: **vor dem Signieren im Pi- und Web-Paket nachsehen, dass sie drin sind.** Neuer oder geänderter Satz in den Kapiteln = neue Aufnahme, sonst ist `kit_stimmen_test.gd` rot.
 - **Grossvater-Karte:** ohne «Neu beginnen» (Besitzer 24.12.2026, 00:30), `neu()` bleibt für MoveEye und `/control`. Ist der neue Modus ausgeschaltet, bleibt der Knopf, weil «Ganzes Spiel» dort fehlt.
 - **Offen:** Rumantsch der neuen Texte zum Korrekturlesen; ein ganzer Prüfstand-Lauf mit MoveEye; der Trailer am Bild.
 
