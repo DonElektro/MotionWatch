@@ -27,8 +27,8 @@ def main():
         print("GODOT fehlt (hp_test.txt braucht eine Zeile «godot werkzeuge/…_test.gd»)")
         return 1
     aus = os.path.join(tempfile.gettempdir(), "bergtal")
-    env = dict(os.environ, HOME=tempfile.mkdtemp(prefix="bergtal_home_"), DISPLAY=":0")
-    os.makedirs(aus, exist_ok=True)
+    env = dict(os.environ, HOME=os.path.join(tempfile.gettempdir(), "bergtal_home"), DISPLAY=":0")
+    os.makedirs(aus, exist_ok=True)      # (one HOME for all lines of a run: a new one compiles every shader again, 5 min)
     os.makedirs(env["HOME"], exist_ok=True)
     vor = []
     try:

@@ -275,12 +275,14 @@ func _probe(name: String) -> void:
 	var h0: float = await hell.call()
 	print("BT probe suche unter ", alle.size(), " Teilen, Helligkeit ", h0)
 	while alle.size() > 1 and h0 > 0.9:
+		alle = alle.filter(func(n): return is_instance_valid(n))
 		var teil := alle.slice(0, alle.size() / 2)
 		for n in teil:
 			n.visible = false
 		var h: float = await hell.call()
 		for n in teil:
-			n.visible = true
+			if is_instance_valid(n):                                 # (birds and visitors may be gone meanwhile)
+				n.visible = true
 		alle = teil if h < h0 - 0.05 else alle.slice(alle.size() / 2)
 	if alle.size() == 1:
 		var g: GeometryInstance3D = alle[0]
