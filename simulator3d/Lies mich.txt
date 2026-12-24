@@ -32,7 +32,7 @@ MUSIK UND STIMMEN IM ABENTEUER «DIE KARTE DES GROSSVATERS» (Namensnennung, Lis
 - «Lost Frontier», «Gathering Darkness», «Five Armies»: Kevin MacLeod (incompetech.com), Licensed under Creative Commons:
   By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
 - «Epic loop»: CodeManu (opengameart.org/content/orchestral-adventure), CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
-- Stimmen: Piper (MIT) mit der Stimme «Thorsten» (Thorsten-Voice, CC0). Alle Angaben: klang/LIZENZEN.txt im Quellcode.
+- Stimmen: Piper (MIT) mit den Stimmen «Thorsten» (Thorsten-Voice, CC0) und «Kerstin» (CC0). Alle Angaben: klang/LIZENZEN.txt im Quellcode.
 
 KIOSK (Linux Mint: der PC zeigt nur noch den Simulator)
 - Wozu: ein PC (z. B. HP EliteDesk) startet direkt in den Simulator im Vollbild, sendet an MoveEye und startet ihn
@@ -493,6 +493,10 @@ MEHR SPIEL (ab 3D-3.25) – alles einzeln ein- und ausschaltbar (Spiel → Extra
 - 🚩 Checkpoints: leuchtende Ringe unterwegs, je +150 Punkte.
 - 🏆 Rangliste des Abends über alle Runden, mit Rekorden; am nächsten Tag beginnt sie neu.
 - 🎯 Handicap für geübte Spieler (in MoveEye einstellbar, oder automatisch für den Ersten der Rangliste).
+
+NEU IN 3.132.0
+3.132.0: Die Karte des Grossvaters: Alle sprechen jetzt. Die Hauptfigur (Frau oder Mann, je nach Rolle), Toni und Blinki haben eigene Stimmen (nur Deutsch), und Maggie bellt wirklich. Niemand wird mehr unterbrochen, die Szene wartet, bis fertig gesprochen ist. Fehlende Stimmen in Kapitel 6 und 7 sind wieder da · Roboter-Labor, neues Modell «Vierbeiner Pro»: Er läuft im Schritt, im Trab oder krabbelnd, geht seitwärts und dreht an Ort, dreht sich auf Wunsch um und läuft auch nach einem Sturz weiter. Die Kamera sitzt an einem beweglichen Arm: normal, hoch hinaus oder unter den Körper. Der bisherige Vierbeiner bleibt, wie er ist · Aufstell-Planer: Die Sicht des Weitwinkels wandert jetzt mit, wenn du einen neuen Platz ausprobierst · Prüfstand: Die vier Dämmerungs-Phasen (Tarnen, Velodieb, Lockmittel, Abblendlicht) beginnen zu jeder Jahreszeit in der Dämmerung; ihre alten Werte sind damit nicht vergleichbar, alle anderen Phasen bleiben gleich · Der Trailer nennt die richtige Zahl der Kapitel. · Die Karte des Grossvaters: Der Knopf «Neu beginnen» ist weg, «▶ Ganzes Spiel ab Kapitel 1» macht dasselbe. Spielstände, Kapitel-Knöpfe und «Freie Tour» bleiben.
+So testest du: Geschichten → «Die Karte des Grossvaters» → Kapitel 1: Hauptfigur und Blinki sprechen → Roboter-Labor → Modell «Vierbeiner Pro» → mit W laufen, mit C den Kamera-Arm umstellen, mit U umdrehen → Aufstell-Planer öffnen und den Punkt von MoveEye auf der Karte verschieben: Die blaue Fläche wandert mit → «Spielen», Grossvater, «Trailer ansehen»: Es heisst «Sieben Kapitel».
 
 NEU IN 3.131.0
 3.131.0: Pausenmenüs überall gleich: gleiche Reihenfolge in jedem Spiel, «Steuerung» zeigt nur die Tasten deines Geräts, und alles lässt sich mit dem Controller bedienen · Spiel-Assistent auf dem Handy: eine Spalte, gut lesbar · Fenster schliessen: ✕, Esc oder B am Controller schliessen jedes grosse Fenster · Die Karte des Grossvaters: «Neu beginnen» startet Kapitel 1, der frühere Ablauf heisst «Freie Tour». In der Pause warten Countdown und Rätsel, offene Karten kommen danach wieder · Hospiz: Start am Controller ist die Pause.

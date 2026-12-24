@@ -1,12 +1,12 @@
 Abdeckung der Simulator-Texte (erzeugt von werkzeuge/sim_texte.py – nicht von Hand ändern)
 
-Texte gesamt: 10111 (Stellen: 14092)
-Übersetzt: en 10111, fr 10111, it 10111, rm 10111
-Unsicher markiert: 1125
-Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 578 Stellen
-Nicht mehr im Code (noch in texte.json): 582
-HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 218 Stellen in roboter_symbole.gd 149, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
-Übersprungen (Grund: Anzahl): kennung 38891, schlüssel 30664, keine Wörter 20085, index 13951, technisch 5163, doc 3830, einheit 419, log 251, html 218, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
+Texte gesamt: 10168 (Stellen: 14194)
+Übersetzt: en 10168, fr 10168, it 10168, rm 10168
+Unsicher markiert: 1185
+Dynamisch (zusammengesetzt, Phase 2 von Hand umbauen): 579 Stellen
+Nicht mehr im Code (noch in texte.json): 585
+HTML/JS-Texte der Handy-Seiten (nicht gesammelt): 234 Stellen in roboter_symbole.gd 165, wizpics.gd 21, devtool_kontakt.gd 10, wordmark.gd 10, testrun.gd 9, einbruch.gd 8, smalltv.gd 3, game.gd 2, dataset.gd 1, devtool_notizen.gd 1, main_kamera.gd 1, phone.gd 1, spieltest.gd 1, web_moveeye.gd 1
+Übersprungen (Grund: Anzahl): kennung 39220, schlüssel 30945, keine Wörter 20193, index 14191, technisch 5264, doc 3885, einheit 426, log 251, html 234, englisch 155, stringname 148, pfad 134, klasse 59, shader 11
 
 Pro Datei (Texte / davon dynamische Stellen):
   werkstatt_daten.gd       623     7
@@ -17,14 +17,14 @@ Pro Datei (Texte / davon dynamische Stellen):
   abenteuer_figuren_daten.gd   238     0
   main.gd                  216    11
   game.gd                  211    32
+  roboter_labor.gd         198     1
   bergtal_abenteuer_daten.gd   197     0
-  roboter_labor.gd         194     1
   bergtal.gd               190     5
   bergtal_horror.gd        162     3
   kit_k7_daten.gd          155     0
   kit_k5_daten.gd          148     0
   abenteuer_raetsel.gd     145     2
-  roboter_steuerung.gd     129     0
+  roboter_steuerung.gd     131     0
   maggie_story.gd          116     2
   zwei_bausteine.gd        113     2
   abenteuer_moveeye.gd     110    14
@@ -36,7 +36,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   spieltest.gd              99    20
   bergtal_aussicht.gd       99     4
   kit_k3_daten.gd           96     0
-  testrun.gd                94     3
+  testrun.gd                95     4
   templates.gd              94     6
   toolbar.gd                89     3
   roboter_fahrzeug_seiten.gd    89     0
@@ -80,6 +80,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   erkunden_tasten.gd        52     0
   roboter_ki_gang.gd        51     0
   kit_k6.gd                 51     0
+  roboter_pro_seiten.gd     50     0
   karte.gd                  49    10
   abenteuer_rucksack.gd     48     3
   erkunden_figur.gd         47     2
@@ -90,6 +91,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   gamerules.gd              45     4
   horror_raetsel.gd         44     0
   symbole.gd                44     1
+  trailer_buehne.gd         44     0
   ferienpark_leben.gd       43     2
   geo.gd                    43     9
   testkanal.gd              43     0
@@ -110,7 +112,6 @@ Pro Datei (Texte / davon dynamische Stellen):
   kitrain.gd                39     9
   gamejaeger.gd             38     1
   hp_kiosk.gd               38     3
-  trailer_buehne.gd         38     0
   fotomodus.gd              38     0
   mikrofon.gd               37     0
   simreal.gd                37     0
@@ -175,6 +176,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   maggie_spiel.gd           17     0
   gameturnier.gd            17     0
   kit_figur.gd              17     0
+  roboter_pro_modell.gd     17     0
   kit_k4.gd                 16     3
   roboter_fahrzeug_wagen.gd    16     0
   servo_typ.gd              16     0
@@ -187,6 +189,7 @@ Pro Datei (Texte / davon dynamische Stellen):
   abenteuer_blinki.gd       14     0
   kit_k7.gd                 14     0
   home_editor.gd            14     3
+  roboter_pro_bewegung.gd    14     0
   zimmertiere.gd            14     0
   abenteuer_inventar.gd     13     0
   bedienleiste.gd           13     0
@@ -318,6 +321,7 @@ Unsicher:
   '🦆 Lockvogel: Wer will, wählt auf dem Handy «Lockvogel». Er lässt sich absichtlich sehen, lockt die Kamera weg und holt Teampunkte.': rm: Lockvogel
   "🦊 So geht's: Jeder wählt auf dem Handy einen Lockvogel und bewegt ihn vor der Kamera. Der Pfeil zeigt zur Kamera 📷. Die Dinge haben einen eigenen Knopf (Windstoss, Schwenken, Steigen, Fallen, Schwärmen).": rm: Lockvogel/Schwenken
   'Welche Lockvögel sind erlaubt?': rm: Lockvogel
+  '%d Kapitel, je 15–45 Min.': rm: Sim 3.132.0 (Korrekturlesen)
   '▶ Ganzes Spiel ab Kapitel 1': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Kapitel um Kapitel, mit deiner Figur. Am Ende jedes Kapitels geht es nach 5 s weiter.': rm: Neubau-Texte 22.11.2026 (Korrekturlesen)
   'Der alte Ablauf (Rucksack, Tour auf der Karte)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
@@ -1335,7 +1339,7 @@ Unsicher:
   'Wohnwagen-Tür': Sensorname an MoveEye (/info) – nicht umhüllen
   'Gas Wohnwagen': Sensorname an MoveEye (/info) – nicht umhüllen
   'Lockvogel erlaubt (lockt die Kamera weg, Teampunkte)': rm: Lockvogel
-  'Stimmen: Piper (MIT) mit der Stimme «Thorsten» (Thorsten-Voice, CC0)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
+  'Stimmen: Piper (MIT) mit den Stimmen «Thorsten» (Thorsten-Voice, CC0) und «Kerstin» (CC0)': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   'Musik und Stimmen': rm: Neubau-Texte 21.11.2026 (Korrekturlesen)
   '--%s\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n': technisch (HTTP) – nicht umhüllen
   '&vo=1': technisch – nicht umhüllen
@@ -1352,7 +1356,57 @@ Unsicher:
   'Bestes: %s · %.1f s · %.2f Wh · Kipp-Reserve %d %%': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
   'Zu schwer: nach %d Versuchen wird es umgangen': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
   'Letzter Versuch: %s': rm: Gang-KI lernen 28.11.2026 (Korrekturlesen)
+  'Vierbeiner Pro': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Kamera-Arm': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Pfeiltasten Blick der Kamera · C Kamera-Arm · L Licht · U umdrehen · J / B Knie vorne / hinten · V Körper verschieben': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Masse in Metern und Kilogramm. Nach einer Änderung baut das Labor den Roboter neu auf.': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   'Stillstand': rm: «fermà» (Korrekturlesen)
+  'Strecken': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Krabbeln': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Winken': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Knie vorne umschalten': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Knie hinten umschalten': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Umdrehen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Masse je Hüfte': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Masse je Oberschenkel': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Masse je Unterschenkel': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Masse je Fuss': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Masse des Kamera-Arms': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Moment Hüfte (Spitze)': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Moment Knie (Spitze)': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Dauermoment Hüfte und Knie': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Moment Fuss': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Moment Kamera-Arm': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Tempo der Antriebe': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Hoch hinaus': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Unter den Körper': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'In die Mulde': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Kamera: Blick hoch': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Kamera: Blick runter': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Kamera: Blick links': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Kamera: Blick rechts': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Kamera: Blick zur Mitte': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Kamera-Arm: normal, hoch, unter den Körper': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Licht an der Kamera': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Umdrehen (Oberseite, Rücken)': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Der Arm schaut von selbst in Laufrichtung und hält das Bild ruhig. Von Hand: rechter Stick oder Pfeiltasten. Droht ein Sturz, klappt er in die Mulde.': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Blick links / rechts (+ links)': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Blick hoch / runter (+ hoch)': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Blick zur Mitte': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Licht an der Kamera (L)': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Fuss kippen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Fuss seitlich neigen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Fuss drehen': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Kamera-Arm schwenken': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Kamera-Arm heben': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Kamera-Arm knicken': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Fuss': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Umgefallen: die Beine klappen durch': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Dreht sich um': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'auf dem Rücken': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Hüfte und Knie: %d %% des Dauermoments': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Belegung des Vierbeiners Pro: Tastatur und Controller': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
+  'Der rechte Stick ist der Blick der Kamera, «Y umkehren» aus den Einstellungen gilt auch hier. Beim Körper verschieben: vor / zurück / seitwärts verschieben, drehen = gieren, höher / tiefer = heben / senken.': rm: Vierbeiner Pro 23.12.2026 (Korrekturlesen)
   '%s: «%s» wird gesendet, steht aber nicht in schnittstelle.json': Entwickler-Meldung (Log) – nicht umhüllen
   '%s: «%s» steht in schnittstelle.json, wird aber nicht gesendet': Entwickler-Meldung (Log) – nicht umhüllen
   'control: MoveEye braucht «%s», main.gd _control kennt es nicht': Entwickler-Meldung (Log) – nicht umhüllen
@@ -1399,6 +1453,15 @@ Unsicher:
   '⏪ Zur letzten Version zurück': rm: Testkanal 21.11.2026 (Korrekturlesen)
   'läuft: %s': rm: Testkanal 21.11.2026 (Korrekturlesen)
   '🧪 Testversionen: oben «Experte» wählen.': rm: Testkanal 21.11.2026 (Korrekturlesen)
+  ' «Dämmerung» richtet sich ab Sim %s nach der Sonne (%d° unter dem Horizont) – nicht mit älteren Werten dieser Phasen vergleichen.': rm: Sim 3.132.0 (Korrekturlesen)
+  'Fünf': rm: Sim 3.132.0 (Korrekturlesen)
+  'Sechs': rm: Sim 3.132.0 (Korrekturlesen)
+  'Sieben': rm: Sim 3.132.0 (Korrekturlesen)
+  'Acht': rm: Sim 3.132.0 (Korrekturlesen)
+  'Neun': rm: Sim 3.132.0 (Korrekturlesen)
+  'Zehn': rm: Sim 3.132.0 (Korrekturlesen)
+  '%s Kapitel. Ein Tal voller Rätsel.': rm: Sim 3.132.0 (Korrekturlesen)
+  '%s Kapitel. Ein Geheimnis. Deine Karte.': rm: Sim 3.132.0 (Korrekturlesen)
   'Im Browser: die Seite bringt die neue Version': rm automatisch
   '!Download liess sich nicht starten.': «!» am Anfang ist ein Fehler-Merker (behalten)
   'MoveEye Sim · 3D %s': Gerätename an MoveEye (/info) – nicht umhüllen
@@ -1759,7 +1822,7 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   explore.gd:1087  'W A S D / Pfeile fahren · Shift schnell · V Ansicht · Bild ↑↓ Höhe der Kamera · C Beobachter · J Mitspieler · Esc'
   fahrzeuge.gd:90  'nie'
   jahreszeiten.gd:52  'nie'
-  roboter_labor.gd:1643  'nie'
+  roboter_labor.gd:1682  'nie'
   feedback.gd:386  ' · TESTMODUS: geht nur an '
   feedback.gd:402  '\nLetzter Fehler · %s: %s'
   feedback.gd:437  '\n\nPaket: %s (%s) · Preis auf Anfrage'
@@ -1873,8 +1936,8 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   inventar.gd:308  '\nKI: – = die KI von MoveEye kennt es nicht (Prüfstand: darf keinen Alarm auslösen)'
   inventar.gd:332  'KI: '
   kids.gd:338  ' Du hast jetzt %d Sterne.'
-  kit_abenteuer.gd:2824  'kein Knopf '
-  kit_abenteuer.gd:2860  'keine Szene '
+  kit_abenteuer.gd:2896  'kein Knopf '
+  kit_abenteuer.gd:2932  'keine Szene '
   kitrain.gd:93  '1/3 Paket: '
   kitrain.gd:157  'Ohne GitHub-Schlüssel: die ZIP liegt hier: %s\nSo kommt sie ins Training: 1. GitHub → Releases → «ki-daten» → Edit → ZIP hineinziehen → Update release '
   kitrain.gd:158  '(beim ersten Mal «Draft a new release», Tag ki-daten). 2. Actions → «KI-Modell» → Run workflow. MoveEye holt das neue Modell danach selbst.\n'
@@ -1984,9 +2047,10 @@ Dynamische Stellen (Datei:Zeile Text) – in Phase 2 zu einer Vorlage mit %s / {
   zwilling.gd:104  'Bild nicht lesbar: '
   zwilling.gd:114  'Kann nicht speichern: '
   zwilling.gd:180  'Foto fehlt: '
-  testrun.gd:775  ' (nur Wärmebild)'
-  testrun.gd:900  ' (frei, gross genug, genug Licht) – nachts auch für die Wärmebildkamera (warm und gross genug).'
-  testrun.gd:951  'FALSCH: '
+  testrun.gd:791  ' (nur Wärmebild)'
+  testrun.gd:916  ' (frei, gross genug, genug Licht) – nachts auch für die Wärmebildkamera (warm und gross genug).'
+  testrun.gd:917  ' «Dämmerung» richtet sich ab Sim %s nach der Sonne (%d° unter dem Horizont) – nicht mit älteren Werten dieser Phasen vergleichen.'
+  testrun.gd:969  'FALSCH: '
   update.gd:123  '\n\n(Im Godot-Editor wird nicht aktualisiert.)'
   update.gd:127  '\n\nDer Simulator startet nach dem Update neu. Läuft MoveEye auf diesem PC, danach bitte wieder starten.'
   update.gd:139  '\n\nWird in %d s automatisch installiert, danach startet der Simulator neu.'

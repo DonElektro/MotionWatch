@@ -851,6 +851,9 @@ func _film_tick(dt: float) -> void:
 	film_t += dt
 	while film_i < film.size() and float(film[film_i].get("t", 0.0)) <= film_t:
 		var e: Dictionary = film[film_i]
+		if str(e.get("k", "")) == "sag" and kit.stimme_rest() > 0.0:   # 23.12.2026: nobody is cut off - the film waits for the voice
+			film_t = float(e["t"])
+			break
 		film_i += 1
 		_eintrag(e, false)
 		if not film_an:
@@ -859,7 +862,7 @@ func _film_tick(dt: float) -> void:
 	for z in _zuege:
 		if not bool(z[2]):
 			offen = true
-	if film_i >= film.size() and film_t >= film_dauer() and not offen:
+	if film_i >= film.size() and film_t >= film_dauer() and not offen and kit.stimme_rest() <= 0.0:
 		_film_ende()
 
 
@@ -874,7 +877,7 @@ func _eintrag(e: Dictionary, sprung: bool) -> void:
 				shot(e, not e.has("blende"))
 		"sag":
 			if not sprung:
-				kit.sag(kit.tx(str(e["text"])), str(e.get("wer", "erzaehler")), float(e.get("d", 0.0)))
+				kit.sag(kit.tx(str(e["text"])), str(e.get("wer", "erzaehler")), float(e.get("d", 0.0)), "film")
 		"zug":
 			var w: Vector3 = kit.par.welt(float(e["s"]), float(e["q"]))
 			_zuege.append([str(e.get("wer", "figur")), w, sprung])

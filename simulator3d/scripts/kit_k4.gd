@@ -377,7 +377,7 @@ func _hilfe_text(art: String) -> Array:
 func _sag_hilfe(art: String) -> void:
 	var t := _hilfe_text(art)
 	if not t.is_empty():
-		kit.sag(t[0], t[1])
+		kit.sag(t[0], t[1], 0.0, "schritt")                  # (waits for the voice before it)
 		hilfe["gesagt"] = (hilfe.get("gesagt", []) as Array) + [art]
 
 
