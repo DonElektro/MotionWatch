@@ -17,7 +17,7 @@ const ENDE := "Ende von Kapitel 3 – Fortsetzung folgt."
 const ACHSE := [Vector2(0.0, -300.0), Vector2(-1.0, 0.0)]
 # the camp (bergtal «frei»: tent, MoveEye, the camp people): further east on the shore, away from the course
 const LAGER := Vector2(38.0, -293.0)
-const START := {"wetter": "clear", "stunde": 10.2}
+const START := {"wetter": "clear", "stunde": 11.0}    # (24.12.2026, before 10.2: until 10:45 the sun is behind the mountain)
 const KLAR_TROCKEN := true
 const DATUM := {"year": 2026, "month": 7, "day": 15}   # the sun shines (24.12.2026; in November it stood behind the mountain) …
 const DATUM_SZENEN := {"s11_feuer": {"year": 2026, "month": 11, "day": 21}}   # … the evening at the fire stays as dark as it was

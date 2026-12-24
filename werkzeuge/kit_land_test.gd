@@ -155,6 +155,7 @@ func _lauf() -> void:
 	for i in range(10):
 		await process_frame
 	m.auto_perf = false
+	m.set_grafik_mode("normal")                                 # (without a graphics card it starts in Lite: no style there)
 	m._set_quality("medium")
 	for n in [2, 4, 5]:
 		await _kapitel(n)

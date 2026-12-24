@@ -157,6 +157,7 @@ func _lauf() -> void:
 	for i in range(10):
 		await process_frame
 	m.auto_perf = false
+	m.set_grafik_mode("normal")                                 # (without a graphics card it starts in Lite: no style there)
 	m._set_quality("medium")
 	m.colors.wetness = 0.37                                     # (something to give back)
 	var datum0: Dictionary = m.story_datum.duplicate()
@@ -174,7 +175,7 @@ func _lauf() -> void:
 		pruef(m.story_datum == datum0, "nach dem Ende wieder das echte Datum")
 		pruef(absf(m.colors.wetness - 0.37) < 0.05, "nach dem Ende die Nässe von vorher (%.2f)" % m.colors.wetness)
 	if await _start(1, "s10_morgen"):                            # «Weiterspielen» at the morning
-		await _szene("s10_morgen", 9.0)
+		await _szene("s10_morgen", 10.0)
 		_sonne("Kapitel 1, Morgen")
 		await _gemeinsam(1)
 		c({"do": "setzen", "tal": [51.0, 3.0], "blick": 0.0})
