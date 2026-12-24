@@ -90,15 +90,17 @@ func _nah_drin(bt, sch) -> Array:
 	var c: Vector2 = sch.tal((sch.s0 + sch.s1) * 0.5, 0.0)
 	cam.global_position = bt.W(Vector3(c.x, 0.0, c.y)) if bt.has_method("W") else bt.tal.global_transform * Vector3(c.x, 0.0, c.y)
 	nah.focus_cam = cam
+	nah.fill_now()                                           # what the lock or its end has thrown away, planted anew
+	for k in nah.cells.keys():                               # and once more, all of it, written down
+		for x in nah.cells[k]:
+			x.queue_free()
+	nah.cells.clear()
+	nah.merk = []
 	nah.fill_now()
 	var z := [0, 0]
-	for k in nah.cells:
-		for x in nah.cells[k]:
-			var mm: MultiMesh = x.multimesh
-			for i in range(mm.instance_count):
-				var o := mm.get_instance_transform(i)
-				if o.basis.get_scale().y > 0.01:
-					z[0 if sch.drin(Vector2(o.origin.x, o.origin.z)) else 1] += 1
+	for p in nah.merk:
+		z[0 if sch.drin(p) else 1] += 1
+	nah.merk = null
 	nah.focus_cam = null
 	cam.queue_free()
 	return z
@@ -125,7 +127,12 @@ func _kapitel(n: int) -> void:
 		sch._nah_frei(false)
 		z = _nah_drin(bt, sch)
 		pruef(z[0] > 0, "Kapitel 4: ohne die Sperre liegen dort die Steine und Büschel des Tals (%d)" % z[0])
+		var alte := []                                       # what lies there now has to go at once, not only stay away later
+		for key in nah4.cells:
+			if sch.drin((Vector2(key) + Vector2(0.5, 0.5)) * nah4.CELL):
+				alte.append_array(nah4.cells[key])
 		sch._nah_frei(true)
+		pruef(alte.size() > 0 and alte.all(func(x): return not is_instance_valid(x) or x.is_queued_for_deletion()), "Kapitel 4: die Sperre räumt weg, was schon da liegt (%d)" % alte.size())
 		z = _nah_drin(bt, sch)
 		pruef(z[0] == 0, "Kapitel 4: mit der Sperre wieder nichts (%d)" % z[0])
 	var neu := _stand()

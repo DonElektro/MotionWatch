@@ -68,6 +68,10 @@ func _lauf() -> void:
 		_ende()
 		return
 	k = m.kit
+	if k.land != null:                                       # the chapter that runs here has a light of its own (Kapitel 2: haze 0.002, after
+		k.land.abbauen()                                     # ours); in the game Kapitel 6 never has it
+		k.land.queue_free()
+		k.land = null
 	c({"do": "frei", "on": true})
 	var bt = k.bt
 	var vorher := {}
@@ -185,7 +189,7 @@ func _gelaende(bt) -> void:
 	print("Punkte unter dem (ausgeschnittenen) Vorland: %d" % tiefer)
 	# holes: the near meshes of the valley + the gorge set cover the rectangle
 	var flaeche := 0.0
-	for mi in w.boden_mis:
+	for mi in w.boden_mis + w.fels_mis:                       # (the steep parts are meshes of their own since 24.12.2026)
 		if (mi as MeshInstance3D).visibility_range_end > 0.0:
 			flaeche += _flaeche_oben(mi.mesh, Rect2(G.X0, G.Z0, G.X1 - G.X0, G.Z1 - G.Z0))
 	var sch: ArrayMesh = w.schlucht.mesh_mi.mesh

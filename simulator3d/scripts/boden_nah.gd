@@ -33,6 +33,7 @@ var n_stones := 0
 var _wind := -1.0
 var stat := {}                   # Tests: warum Büschel wegfallen (Zählung je Grund)
 var _mat_s: ShaderMaterial
+var merk = null                  # tests: an Array -> every place planted (Vector2); without a graphics card a MultiMesh gives no transforms back
 var nichts_bei := Callable()     # (Vector2) -> bool: nothing of ours there (frei_halten)
 var focus_cam: Camera3D = null   # Bildwerkzeuge: diese Kamera statt der des Fensters
 
@@ -136,7 +137,12 @@ func frei_halten(wo: Callable) -> void:
 
 
 func _leer(x: float, z: float) -> bool:
-	return nichts_bei.is_valid() and nichts_bei.call(Vector2(x, z))
+	"""asked right before something is planted at (x, z)"""
+	if nichts_bei.is_valid() and nichts_bei.call(Vector2(x, z)):
+		return true
+	if merk != null:
+		merk.append(Vector2(x, z))
+	return false
 
 
 func _wanted(c: Vector2, r: float) -> Array:
