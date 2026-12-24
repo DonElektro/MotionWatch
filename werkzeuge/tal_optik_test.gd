@@ -84,6 +84,7 @@ func _gemeinsam(n: int) -> void:
 	var land = k.land
 	pruef(land != null and land.wiese != null, "Kapitel %d: neuer Stil an" % n)
 	if land == null or land.wiese == null:
+		print("     Gründe: lite ", k.par.lite, " Lite-Merkmal ", Engine.has_meta("lite"), " Qualität ", m.quality, " Fotos ", m.foto_tex, " Stil ", OS.get_environment("MW_STIL"), " möglich ", Optik.moeglich(m))
 		return
 	pruef(m.view_cam.environment != null and m.view_cam.environment == land._umg, "Kapitel %d: eigenes Licht nur für den Blick des Spielers" % n)
 	var licht_an := _umgebung()
@@ -128,7 +129,21 @@ func _gemeinsam(n: int) -> void:
 	m.quality = "medium"
 
 
+func _sonnenzeiten(was: String) -> void:
+	"""from when to when the sun stands over the mountains on that day (for the hours of the scenes)"""
+	var h0: float = m.hour()
+	var frei := []
+	for i in range(32, 80):
+		m.set_hour(i * 0.25)
+		m._sun_cache = [-1.0, Vector2.ZERO]
+		if m.sun_behind_hills() < 0.01 and m.sun_pos().x > 0.0:
+			frei.append(i * 0.25)
+	print("     Sonne frei ", was, ": ", frei)
+	m.set_hour(h0)
+
+
 func _sonne(was: String) -> void:
+	_sonnenzeiten(was)
 	print("     Sonne %.1f° hoch, Richtung %.0f°, hinter dem Berg %.2f, Stunde %.1f" % [m.sun_pos().x, m.sun_pos().y, m.sun_behind_hills(), m.hour()])
 	pruef(m.weather == "clear" and m.sun_behind_hills() < 0.01 and m.sun.light_energy > 0.5, was + ": die Sonne scheint")
 	pruef(m.colors.wetness == 0.0 and m.colors.puddle == 0.0, was + ": der Boden ist trocken")
@@ -147,11 +162,12 @@ func _lauf() -> void:
 	var datum0: Dictionary = m.story_datum.duplicate()
 	if await _start(1):
 		await _warte(1.5)
+		m._update_sky()
 		pruef(m.weather == "rain" and m.colors.wetness > 0.9, "Kapitel 1: Ankunft im Regen, nass")
 		pruef(m.view_cam.environment == null, "Kapitel 1: im Regen das bisherige Licht")
 		await _szene("s06_moveeye", 19.6)
 		pruef(m.kit.story_datum()["month"] == 11 and m.sun_pos().x < -10.0 and m.view_cam.environment == null, "Kapitel 1: der Abend (19:36) ist dunkel wie bisher (Sonne %.1f°)" % m.sun_pos().x)
-		await _szene("s09_nacht", 20.3)
+		await _szene("s08_holzstapel", 20.3)
 		pruef(m.kit.story_datum()["month"] == 11 and m.sun_pos().x < -10.0 and m.view_cam.environment == null, "Kapitel 1: die Nacht (20:18) wie bisher")
 		m.kit.stop()
 		await _bis(func(): return not m.kit.running, 20.0)

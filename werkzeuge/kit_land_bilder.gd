@@ -13,12 +13,12 @@ extends SceneTree
 # name, start scene, figure at [s, q] or "tal": [x, z], looking at the same way, hour (0 = as the chapter has it)
 const ORTE := {
 	1: [["ankunft", "s01_ankunft", [-16.0, -1.5], [0.0, 0.0], 15.5, "rain"], ["stube", "s02_ofen", [-1.0, 1.0], [2.6, 3.0], 17.0, "cloudy"],
-		["abend", "s06_moveeye", [-8.0, 3.0], [0.0, 1.0], 19.6, "clear"], ["nacht", "s09_nacht", [-9.0, 7.0], [0.0, 3.0], 20.3, "clear"],
+		["abend", "s06_moveeye", [-8.0, 3.0], [0.0, 1.0], 19.6, "clear"], ["nacht", "s08_holzstapel", [-9.0, 7.0], [0.0, 3.0], 20.3, "clear"],
 		["huette", "s10_morgen", [-15.0, -3.5], [0.0, 0.0], 9.0, "clear"], ["wiese", "s10_morgen", [-9.0, 6.0], [-30.0, 14.0], 9.0, "clear"],
 		["schopf", "s10_morgen", [-3.0, 7.5], [1.0, 5.5], 9.0, "clear"]],
 	2: [["schlucht", "s02_schlucht", [8.0, 0.0], [26.0, 0.0], 0.0], ["riegelwand", "s03_maggie_riegel", [29.0, 0.6], [37.0, 0.4], 0.0]],
 	3: [["see", "s04_floss", [1.0, 2.0], [28.0, 26.5], 10.2], ["spur", "s02_duft", [64.0, -2.0], [46.0, -9.0], 11.6], ["bach", "s03_blockfeld", [28.5, -7.2], [12.0, -6.0], 11.6],
-		["strand", "s04_floss", [14.0, 1.0], [4.0, 1.0], 11.6], ["seeblock", "s07_kiste", [42.0, 34.6], [42.0, 38.0], 11.6],
+		["strand", "s04_floss", [14.0, 1.0], [4.0, 1.0], 11.6], ["ufer", "s02_duft", [66.0, 0.5], [80.0, 9.0], 11.6], ["seeblock", "s07_kiste", [42.0, 34.6], [42.0, 38.0], 11.6],
 		["feuer", "s11_feuer", [4.5, 0.2], [2.0, -2.0], 19.7]],
 	4: [["fels", "s03_peilung", [18.0, 0.0], [25.0, 0.0], 0.0], ["klar", "s03_peilung", [18.0, 0.0], [25.0, 0.0], 11.0, "clear"],
 		["querung", "s05_querung", [33.8, -2.6], [40.0, -3.6], 10.5, "clear"]],

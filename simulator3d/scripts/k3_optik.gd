@@ -56,8 +56,51 @@ func _ufer_punkt(a: float, e: float) -> Vector2:
 	return (lk[0] as Vector2) + Vector2(cos(a) * float(lk[1]) * e, sin(a) * float(lk[2]) * e).rotated(float(lk[3]))
 
 
+func _bach_teich(e: Dictionary) -> void:
+	"""the wide place of the brook under the stepping stones: it was a bright rectangle. The same water surface, uneven bank, the water of
+	the other chapters"""
+	if e["node"] == null:
+		return
+	_setzen(e["node"], "visible", false)
+	var d: Dictionary = e["d"]
+	var a := float(d["ls"]) + 0.25
+	var b := float(d["lq"]) + 0.25
+	var y: float = float(e["top"]) + 0.01
+	var ringe := [0.0, 0.35, 0.6, 0.76, 0.87, 0.94, 1.0, 1.08]
+	var n := 64
+	var P := []
+	for r in ringe:
+		for i in range(n):
+			var w := TAU * i / n
+			var c := cos(w)
+			var s := sin(w)
+			var rad := pow(pow(absf(c) / a, 4.0) + pow(absf(s) / b, 4.0), -0.25) * (1.0 + 0.09 * _nz.get_noise_2d(c * 40.0, s * 40.0))
+			P.append(Vector2(float(d["s"]) + c * rad * float(r), float(d["q"]) + s * rad * float(r)))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for r in range(ringe.size() - 1):
+		for i in range(n):
+			var i2 := (i + 1) % n
+			for k in [[r, i], [r + 1, i], [r, i2], [r, i2], [r + 1, i], [r + 1, i2]]:
+				var sq: Vector2 = P[int(k[0]) * n + int(k[1])]
+				var t: Vector2 = par.tal(sq.x, sq.y)
+				st.set_normal(Vector3.UP)
+				st.set_uv(Vector2(-sq.y, sq.x))
+				st.set_uv2(Vector2(minf(float(ringe[int(k[0])]) / 1.08, 1.0), 0.05))
+				st.add_vertex(Vector3(t.x, y, t.y))
+	var mi := MeshInstance3D.new()
+	mi.name = "bach_teich"
+	mi.mesh = st.commit()
+	var mt := wasser_mt()
+	mt.set_shader_parameter("tiefe_farbe", Vector3(0.025, 0.14, 0.122))
+	mi.material_override = mt
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
 func _eigenes() -> void:
 	_felsteile()
+	_bach_teich(par.dinge["bach"])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3303
 	var wl: float = Bt.level_of(Bt.LAKE1)

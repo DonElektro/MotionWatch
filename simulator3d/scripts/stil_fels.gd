@@ -139,10 +139,12 @@ static func viele(holder: Node3D, mesh: Mesh, xs: Array, mat: Material, weit: fl
 	for k in zellen:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
 		mm.mesh = mesh
 		mm.instance_count = zellen[k].size()
 		for i in range(mm.instance_count):
 			mm.set_instance_transform(i, zellen[k][i])
+			mm.set_instance_color(i, Color.WHITE)
 		var vi := MultiMeshInstance3D.new()
 		vi.multimesh = mm
 		vi.layers = 1

@@ -420,13 +420,12 @@ func _viele(key: Vector2i, mesh: Mesh, xs: Array, mat: Material, cs: Array) -> v
 		return
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = not cs.is_empty()
+	mm.use_colors = true                                     # (always, see schlucht_optik._viele: ferns and flowers turned bluish)
 	mm.mesh = mesh
 	mm.instance_count = xs.size()
 	for i in range(xs.size()):
 		mm.set_instance_transform(i, xs[i])
-		if not cs.is_empty():
-			mm.set_instance_color(i, cs[i])
+		mm.set_instance_color(i, cs[i] if not cs.is_empty() else Color.WHITE)
 	var vi := MultiMeshInstance3D.new()
 	vi.multimesh = mm
 	vi.layers = 1

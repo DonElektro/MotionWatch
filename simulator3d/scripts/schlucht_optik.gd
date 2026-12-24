@@ -746,13 +746,13 @@ func _viele(mesh: Mesh, xs: Array, mt: Material, weit := 0.0, schatten := false,
 		var L: Array = zellen[z]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = not cols.is_empty()
+		mm.use_colors = true                                   # (always: without colours of their own some copies took over the colour of
+		                                                       # what was drawn before them - the ferns of Kapitel 4 were dark blue, 24.12.2026)
 		mm.mesh = mesh
 		mm.instance_count = L.size()
 		for i in range(L.size()):
 			mm.set_instance_transform(i, xs[L[i]])
-			if not cols.is_empty():
-				mm.set_instance_color(i, cols[L[i]])
+			mm.set_instance_color(i, cols[L[i]] if not cols.is_empty() else Color.WHITE)
 		var vi := MultiMeshInstance3D.new()
 		vi.multimesh = mm
 		vi.material_override = mt

@@ -462,6 +462,19 @@ var kette := true                        # at the end the next chapter follows (
 
 
 # ---- the chapters one after the other (22.11.2026): the hero, the chooser, the chain ----------------------------------------
+func _film_stellt_uhr(sz: Dictionary) -> bool:
+	for e in ((sz.get("schritte", [{}]) as Array)[0] as Dictionary).get("film", []):
+		if str(e.get("k", "")) == "zeit":
+			return true
+	return false
+
+
+func _datum_setzen() -> void:
+	"""the day of the scene (sun, moon), see story_datum()"""
+	if main.has_method("set_story_datum") and main.get("story_datum") != story_datum():
+		main.set_story_datum(story_datum())
+
+
 func _trocken_bei_klar() -> void:
 	"""Kapitel 1 and 3 (owner 24.12.2026: «Boden trocken und die Sonne scheint»): the clock of the story stands still, so the ground
 	never dried after the rain (white from the sky). With clear weather it is dry; stop() gives back what was before"""
@@ -817,8 +830,8 @@ func szene_starten(n: int) -> void:
 	if hud != null:
 		hud.karte_bild("")                                 # (a map card of the scene before never stays)
 	var sz: Dictionary = daten.SZENEN[szene_i]
-	if main.has_method("set_story_datum") and main.get("story_datum") != story_datum():
-		main.set_story_datum(story_datum())
+	if not _film_stellt_uhr(sz):
+		_datum_setzen()                                    # (else together with its new hour: no picture of the night with the summer sun)
 	_log("szene:" + str(sz["id"]))
 	Stand.szene_merken(self)                               # (kit_stand.gd: «Weiterspielen» comes back to this scene)
 	if sz.has("start") and szene_i > 0 and (sz["start"] as Array).size() >= 2:
@@ -1811,6 +1824,7 @@ func film_eintrag(e: Dictionary, sprung: bool) -> void:
 			personen.erase(str(e["id"]))
 			_person_ziel.erase(str(e["id"]))
 		"zeit":
+			_datum_setzen()
 			main.set_hour(float(e["h"]))
 		"ir":
 			if ir_an != bool(e.get("an", false)):

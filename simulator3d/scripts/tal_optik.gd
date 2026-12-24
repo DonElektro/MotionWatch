@@ -114,6 +114,20 @@ func _process(dt: float) -> void:
 		elif not an and _umg != null and m.view_cam.environment == _umg:
 			m.view_cam.environment = null
 	_hell_tick(dt, w)
+	_nass_tick()
+
+
+const NASS := 0.3
+
+
+func _nass_tick() -> void:
+	"""in the rain the whole meadow mirrored the white sky (it looked like snow): here the ground gets damp and dark, not glossy. Only
+	the picture - colors.wetness stays, the weather sets its own value again as soon as this look is gone"""
+	if m.colors == null or float(m.colors.wetness) <= NASS or m.ground_mats.is_empty():
+		return
+	for mt in m.ground_mats:
+		if mt != null and mt.get_shader_parameter("wet") != NASS:
+			mt.set_shader_parameter("wet", NASS)
 
 
 # ---- ground ------------------------------------------------------------------------------------------------------------------
@@ -193,7 +207,7 @@ func _wiese_() -> void:
 		var c: Vector2 = e["c"]
 		_frei.append([c, c + Vector2(0.01, 0.0), 1.2 if str(e["d"]["art"]) == "fund" else maxf(float(e["d"].get("ls", 0.6)), float(e["d"].get("lq", 0.6))) + 0.2])
 	var ls: Vector2 = par.daten.LAGER
-	_frei.append([ls, ls + Vector2(0.01, 0.0), 3.2])
+	_frei.append([ls, ls + Vector2(0.01, 0.0), 1.9])
 	wiese = StilWiese.new()
 	add_child(wiese)
 	wiese.aufsetzen(bt, {"hoehe": Callable(_nah, "_h"), "farbe": Callable(self, "_gras_farbe"), "dichte": Callable(self, "gras_bei"),
@@ -208,7 +222,12 @@ func _wiese_() -> void:
 
 
 func _gras_farbe(x: float, z: float) -> Color:
-	return _farbe(_nah._col(x, z), x, z)
+	var c := _farbe(_nah._col(x, z), x, z)
+	var kahl_ := 1.0 - smoothstep(0.12, 0.2, c.g - c.b) * smoothstep(-0.03, 0.03, c.g - c.r)      # grass on gravel and earth is green too
+	if kahl_ <= 0.0:
+		return c
+	var n := StilWiese.rauschen().get_noise_2d(x * 1.7, z * 1.7)
+	return c.lerp(StilWiese.C_SAFTIG.lerp(StilWiese.C_GOLD, clampf(0.3 + n, 0.0, 0.7)), kahl_ * 0.9 * _k(x, z))
 
 
 func gras_bei(x: float, z: float) -> Vector2:
