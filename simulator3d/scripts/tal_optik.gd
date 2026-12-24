@@ -28,11 +28,6 @@ func frei_liste() -> Array:
 	return []
 
 
-func weit_mittel() -> float:
-	"""how far the grass reaches at «mittel» (m)"""
-	return 36.0
-
-
 func dichte_dazu(_x: float, _z: float, d: Vector2) -> Vector2:
 	return d
 
@@ -220,7 +215,7 @@ func _wiese_() -> void:
 	wiese._alt_nah = null                                       # (it stays: its stones)
 	wiese.immer = [[bt.spot_xz, 24.0]]                          # MoveEye's cameras: grass there wherever the player is
 	var hoch: bool = str(m.quality) != "medium"
-	wiese.weit = 52.0 if hoch else weit_mittel()
+	wiese.weit = 52.0 if hoch else 36.0
 	wiese.je_m2 = 5.4 if hoch else 4.0
 	var fa := ShaderMaterial.new()                              # matt: the flower material mirrors the sky, the ferns were blue-green
 	fa.shader = load("res://shaders/farn.gdshader")
