@@ -1431,7 +1431,14 @@ false
 "rm":"Tar la charta ›"
 }
 }
-]
+],
+"klein":{
+"de":"Korrekturen: Der Handy-Hotspot wird nach dem Einschalten sofort gesucht, Links zu Einstellungen gehen auch bei viel Last auf, «Schweiz | Bergtal» gilt pro Browser, die Vorschläge im Bergtal bleiben nie leer.",
+"en":"Fixes: the phone hotspot is searched right after switching on, links to settings also open under heavy load, “Switzerland | Bergtal” is kept per browser, the suggestions in the Bergtal never stay empty.",
+"fr":"Corrections : le point d’accès du téléphone est cherché dès l’allumage, les liens vers les réglages s’ouvrent même en forte charge, « Suisse | Bergtal » vaut par navigateur, les propositions du Bergtal ne restent jamais vides.",
+"it":"Correzioni: l’hotspot del telefono viene cercato subito dopo l’accensione, i link alle impostazioni si aprono anche sotto carico, «Svizzera | Bergtal» vale per browser, le proposte del Bergtal non restano mai vuote.",
+"rm":"Correcturas: il hotspot dal telefonin vegn tschertgà directamain suenter l’envidar, colliaziuns tar configuraziuns s’avran era cun blera chargia, «Svizra | Bergtal» vala per navigatur, las propostas dal Bergtal na restan mai vidas."
+}
 },
 "5.28.0":{
 "punkte":[

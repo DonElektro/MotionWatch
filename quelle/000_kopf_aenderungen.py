@@ -658,7 +658,8 @@ Features
     infrared night picture - persons near the camera are now seen at night).
   * 5.29.0: Karte: «Umsehen» – das Handy drehen und neigen steuert den Blick auf der 3D-Karte (Gipfel, Kompass, Sonne und Mond,
     Höhen-Regler). Handy-Hotspot: nach dem Einschalten wird sofort gesucht (vorher bis 5 Minuten nicht). Links auf eine
-    Einstellung gehen auch auf einem ausgelasteten Gerät auf. «Schweiz | Bergtal» gilt nur noch in diesem Browser
+    Einstellung gehen auch auf einem ausgelasteten Gerät auf. «Schweiz | Bergtal» gilt nur noch in diesem Browser;
+    die Vorschläge im Bergtal erscheinen auch, wenn die Karte langsam lädt
   * 5.28.0: Vollbild: eigene Tasten und Anzeigen in den schwarzen Streifen neben dem Bild (Uhr, Akku, Radio, ＋; lange drücken =
     ordnen)
   * 5.27.0: ▶ Tour abspielen: gespeicherte Touren als Flug über die 3D-Karte, die Kamera folgt der Route schräg von hinten, die

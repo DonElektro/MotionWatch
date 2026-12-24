@@ -415,12 +415,15 @@ def browser_teile(ns, br, base, CFG, SRC, PS5):
         pg.wait_for_timeout(300)
         lat = []
         for k_, pred in (("w", lambda q: q["ly"] == -1.0), ("k", lambda q: q["b"] & 1), ("ArrowRight", lambda q: q["rx"] == 1.0), ("z", lambda q: q["l2"] == 1.0)):
-            t0 = time.time()
-            pg.keyboard.down(k_)
-            p, tt = br.warte_auf(pred, t0, 2.0)
-            lat.append((tt - t0) * 1000 if tt else 9999)
-            pg.keyboard.up(k_)
-            br.warte_auf(lambda q: q["ly"] == 0 and q["b"] == 0 and q["rx"] == 0 and q["l2"] == 0, time.time(), 1.0)
+            drei = []                                          # the middle one of three: one stumble of a busy computer is not the delay
+            for _i in range(3):
+                t0 = time.time()
+                pg.keyboard.down(k_)
+                p, tt = br.warte_auf(pred, t0, 2.0)
+                drei.append((tt - t0) * 1000 if tt else 9999)
+                pg.keyboard.up(k_)
+                br.warte_auf(lambda q: q["ly"] == 0 and q["b"] == 0 and q["rx"] == 0 and q["l2"] == 0, time.time(), 1.0)
+            lat.append(sorted(drei)[1] if max(drei) < 2000 else 9999)     # a lost key still counts
         ok(all(x < 150 for x in lat), "Tastatur W / K / → / Z -> richtige Felder; Verzögerung Taste -> UDP %s ms" % [round(x) for x in lat])
         print("  Verzögerung Browser -> UDP (lokal, Playwright eingerechnet): min %.0f ms, max %.0f ms" % (min(lat), max(lat)), flush=True)
         pan0 = CFG["pan"]
