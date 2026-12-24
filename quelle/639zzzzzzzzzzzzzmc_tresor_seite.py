@@ -1,7 +1,7 @@
 #@ MoveEye – Teil 639zzzzzzzzzzzzzmc: «🔐 Tresor», die Seite /tausch/tresor (öffnen, Dateien, Notizen, Zugangsdaten, Papierkorb, Notfall-Papier zum
 #@   Drucken, Sicherung, «MoveEye sichern»), die Kachel im Rucksack (auch auf der Gästeseite, dort nur zum Ansehen), Texte in 5 Sprachen, Anleitung. Wird von werkzeuge/bauen.py mit den anderen Teilen zusammengesetzt.
 #@ Thema: rucksack, programm, web
-#@ Einstieg: TRESOR_PAGE, tresor_page_html(), _pf_639zzzzzzzzzzzzzmc() (PAGE_FILTERS: Kachel im Rucksack), _HX_TRESOR
+#@ Einstieg: TRESOR_PAGE, tresor_page_html(), _pf_639zzzzzzzzzzzzzmc() (PAGE_FILTERS: Kachel im Rucksack), TRESOR_TX
 #@ Überschreibt: tausch_guest_html (639zzc)
 #@ Startet: –
 #@ Tests: werkzeuge/tresor_test.py, werkzeuge/schliessen_alle_test.py, tresor_seite_selftest
@@ -349,7 +349,7 @@ Object.assign(I18N.de, /*TRDE*/{});
 
 
 # ---- texts (English key: Deutsch, français, italiano, rumantsch) ----------------------------------------------------------------------
-_HX_TRESOR = {
+TRESOR_TX = {                                                # not «_HX…»: the German goes to the data zip, too (without it there is no vault page)
     "Vault": ("Tresor", "Coffre-fort", "Cassaforte", "Tresor"),
     "The vault is closed.": ("Der Tresor ist zu.", "Le coffre-fort est fermé.", "La cassaforte è chiusa.", "Il tresor è serrà."),
     "No answer from MoveEye - is it on?": ("Keine Antwort von MoveEye – ist es eingeschaltet?", "Pas de réponse de MoveEye – est-il allumé ?", "Nessuna risposta da MoveEye – è acceso?", "Nagina resposta da MoveEye – è el envidà?"),
@@ -489,11 +489,11 @@ _HX_TRESOR = {
     "Encrypted, only for the owner - opens with a password": ("Verschlüsselt, nur für den Besitzer – öffnet mit Passwort", "Chiffré, pour le propriétaire – s’ouvre avec un mot de passe", "Cifrata, per il proprietario – si apre con una password", "Criptà, mo per il possessur – s’avra cun in pled-clav"),
     "The vault can only be opened after logging in.": ("Der Tresor lässt sich nur nach dem Anmelden öffnen.", "Le coffre-fort s’ouvre seulement après connexion.", "La cassaforte si apre solo dopo l’accesso.", "Il tresor s’avra mo suenter l’annunzia."),
 }
-hx_register(_HX_TRESOR)
+hx_register(TRESOR_TX)
 
 
 def tresor_page_html():
-    keys = set(re.findall(r'"((?:[^"\\]|\\.)*)"', TRESOR_PAGE)) | set(_HX_TRESOR)
+    keys = set(re.findall(r'"((?:[^"\\]|\\.)*)"', TRESOR_PAGE)) | set(TRESOR_TX)
     de = {k: DE[k] for k in keys if k in DE}
     return render_page(TRESOR_PAGE, "more").replace("/*TRDE*/{}", json.dumps(de, ensure_ascii=False).replace("</", "<\\/"), 1)
 
@@ -513,7 +513,7 @@ def _pf_639zzzzzzzzzzzzzmc(html, active, page):
     if page is not TAUSCH_PAGE or not TRESOR_PAGE:
         return html
     i = html.rfind("</body>")
-    tx = {k: _HX_TRESOR[k][0] for k in ("Vault", "Encrypted, only for the owner - opens with a password")}
+    tx = {k: DE.get(k, k) for k in ("Vault", "Encrypted, only for the owner - opens with a password")}
     return html if i < 0 else html[:i] + TRS_ROW_JS.replace("/*TRROW*/{}", json.dumps(tx, ensure_ascii=False), 1) + html[i:]
 
 
@@ -553,8 +553,8 @@ def tresor_seite_selftest():
     miss = [k for k in ks if k not in DE or any(k not in TRX[L] for L in ("fr", "it", "rm"))]
     assert not miss, miss
     assert HELP_PAGE.count("🔐 Tresor</b>") == 1 and all("tresor_oeffnen.py" in HELP_X[L] for L in ("fr", "it", "rm"))
-    assert 'href: "/tausch/tresor"' in TRS_ROW_JS and all(len(v) == 4 and all(v) for v in _HX_TRESOR.values())
-    return "%d texts in 5 languages, tile, manual" % len(_HX_TRESOR)
+    assert 'href: "/tausch/tresor"' in TRS_ROW_JS and all(len(v) == 4 and all(v) for v in TRESOR_TX.values())
+    return "%d texts in 5 languages, tile, manual" % len(TRESOR_TX)
 
 
 SELFTEST_EXTRA.append(("«Vault»: page (639zzzzzzzzzzzzzmc)", tresor_seite_selftest))

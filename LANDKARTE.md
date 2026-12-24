@@ -52,10 +52,10 @@ Neue Version holen, prüfen, wechseln – und zurück, wenn sie nicht läuft.
 Flask-App in `WebStream.start`; die Routen späterer Teile tragen sich mit einer eigenen Funktion in die Liste `ROUTE_HOOKS` ein (Phase 2, statt Hüllen um `smalltv_routes`).
 
 1. Server, Anmeldung, die Routen – `WebStream.start` (550), `web_serve` (550), `web_make_server` (550)
-2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (24 Einträge aus 24 Teilen, Liste unten)), `ROLE_NEXT` (040)
-3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (106 Einträge aus 105 Teilen, Liste unten)), `smalltv_routes` (552)
-4. Seiten-Vorlagen – `WEB_PAGE` (530 (+94 Teile ändern es)), `HELP_PAGE` (540 (+162 Teile ändern es))
-5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (60 Einträge aus 60 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
+2. Rechte der Benutzer mit Rolle (alle ausser Administrator, `role_guard`): Liste der späteren Teile statt Hüllen (der zuletzt eingetragene fragt zuerst, `ROLE_NEXT` = weiter), sonst Teil 040 – `role_allows` (040), `ROLE_HOOKS` (040 (25 Einträge aus 25 Teilen, Liste unten)), `ROLE_NEXT` (040)
+3. Routen späterer Teile: Liste, in Teil-Reihenfolge aufgerufen (zuerst der SmallTV, 552) – `ROUTE_HOOKS` (550 (107 Einträge aus 106 Teilen, Liste unten)), `smalltv_routes` (552)
+4. Seiten-Vorlagen – `WEB_PAGE` (530 (+95 Teile ändern es)), `HELP_PAGE` (540 (+163 Teile ändern es))
+5. gemeinsame Teile einer Seite (`/*COMMON*/`, `/*ALERTS*/`, `<!--NAV-->`) über render_page, danach die Filter der späteren Teile (Liste statt Hüllen) – `render_page` (510), `PAGE_FILTERS` (510 (61 Einträge aus 61 Teilen, Liste unten)), `COMMON_JS` (510 (+1 Teile ändern es)), `HEADER_JS` (510), `ALERT_JS` (510 (+1 Teile ändern es)), `nav_html` (470 → 639zzo → 639zzzc → **639zzzi_favoriten**)
 6. Unterseiten-Hülle «MWFX» (Mehr, Unterseiten) – `UF_JS` (639zzzzx)
 7. Texte und Sprachen (Schlüssel = englischer Text) – `tr` (560 → **639c**), `DE` (560), `TRX` (050), `hx_register` (560), `web_texts` (030 → **639c**)
 
@@ -121,7 +121,7 @@ Ein späterer Teil definiert denselben Namen noch einmal (gewollt, markiert mit 
 - `App.__init__`: 570 → **639zu**
 - `App._blinki_win`: 639zzzzk_blinki_web → **639zzzzzzzzzz**
 - `App._build`: 570 → **581**
-- `App._build_header`: 570 → **639s**
+- `App._build_header`: 570 → 639s → **639sb**
 - `App._build_left`: 570 → **639zzzl**
 - `App._build_section`: 570 → 571a → 573 → 578 → 587 → 588 → 599b → 599c → 639c → 639d → 639zw → 639zz → 639zzp → 639zzzn → 639zzzo → 639zzzt → 639zzzw → 639zzzz → 639zzzzy → 639zzzzz_akku_luecken → 639zzzzz_schlaf_wecken → 639zzzzzg → 639zzzzzx → 639zzzzzzzl → 639zzzzzzzt_entwickler_kopie → 639zzzzzzzt_pi_claude → 639zzzzzzzt_tailscale_zert → 639zzzzzzzu → 639zzzzzzzzv → 639zzzzzzzzx → 639zzzzzzzzzz → 639zzzzzzzzzzs_flipper → 639zzzzzzzzzzu → **639zzzzzzzzzzzp**
 - `App._build_sidebar`: 570 → 639c → **639d**
@@ -420,10 +420,10 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `PADPI_TICK_HOOKS` (639zzzzzzzzx, 2 Einträge): 639zzzzzzzzxp `_ps5pad_tick` → 639zzzzzzzzxq `_ps5src_pad_tick`
 - `PADPI_TK_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxq `_ps5src_tk_rows`
 - `PADPI_WAIT_HOOKS` (639zzzzzzzzx, 1 Einträge): 639zzzzzzzzxp `_ps5pad_wait`
-- `PAGE_FILTERS` (510, 60 Einträge): 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639t `_pf_kopf` → 639tb `_pf_kopf_scroll` → 639u `_pf_fx` → 639wl `_pf_lk` → 639wm `_pf_km` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzk_claude_zzzzzzzzz_wissen `_pf_cck` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_host_demo `_pf_host_party` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzh `_pf_639zzzzzzh` → 639zzzzzzi `_pf_639zzzzzzi` → 639zzzzzzj `_pf_639zzzzzzj` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest` → 639zzzzzzzzzzw `_pf_wx` → 639zzzzzzzzzzy `_pf_pak` → 639zzzzzzzzzzz `_pf_rz` → 639zzzzzzzzzzzzzm `_pf_639zzzzzzzzzzzzzm` → 639zzzzzzzzzzzzzmc `_pf_639zzzzzzzzzzzzzmc` → 639zzzzzzzzzzzzzq `_pf_blatt` → 639zzzzzzzzzzzzzu `_pf_mo` → 639zzzzzzzzzzzzzv `_pf_stil` → 639zzzzzzzzzzzzzva `_pf_ui` → 639zzzzzzzzzzzzzvd `_pf_kbm` → 639zzzzzzzzzzzzzw `_pf_ledpunkte` → 639zzzzzzzzzzzzzzf `_pf_fm` → 639zzzzzzzzzzzzzzs `_pf_ss` → 639zzzzzzzzzzzzzzw `_pf_wr`
+- `PAGE_FILTERS` (510, 61 Einträge): 578 `_pf_sx` → 584 `_pf_fbx` → 587 `_pf_qr` → 639o `_pf_mwb` → 639q `_pf_639q` → 639s `_pf_devz` → 639sb `_pf_anzeige` → 639t `_pf_kopf` → 639tb `_pf_kopf_scroll` → 639u `_pf_fx` → 639wl `_pf_lk` → 639wm `_pf_km` → 639zb `_pf_639zb` → 639zze `_pf_639zze` → 639zzk `_pf_pin` → 639zzl `_pf_639zzl` → 639zzp `_pf_qrk` → 639zzq `_pf_639zzq` → 639zzs `_pf_erststart` → 639zzz `_pf_morse` → 639zzzc `_pf_639zzzc` → 639zzze `_pf_639zzze` → 639zzzg `_pf_639zzzg` → 639zzzi_favoriten `_pf_639zzzi` → 639zzzzd `_pf_radio` → 639zzzze `_pf_639zzzze` → 639zzzzf `_pf_639zzzzf` → 639zzzzk_blinki_web `_pf_blinki` → 639zzzzk_blinki_zzz_steuern `_pf_steuern` → 639zzzzk_claude_chat `_pf_cc` → 639zzzzk_claude_zz_gesicht `_pf_ccg` → 639zzzzk_claude_zz_kosten `_pf_ck` → 639zzzzk_claude_zzz_fuehrer `_pf_fue` → 639zzzzk_claude_zzzzz_zeigen `_pf_ccz` → 639zzzzk_claude_zzzzzz_roboter `_pf_ccr` → 639zzzzk_claude_zzzzzzz_rucksack `_pf_ccb` → 639zzzzk_claude_zzzzzzzzz_wissen `_pf_cck` → 639zzzzr `_pf_rk` → 639zzzzv_vorlesen `_pf_vl` → 639zzzzw_host_demo `_pf_host_party` → 639zzzzw_hp_selbst `_pf_hs` → 639zzzzx `_pf_uf` → 639zzzzzzh `_pf_639zzzzzzh` → 639zzzzzzi `_pf_639zzzzzzi` → 639zzzzzzj `_pf_639zzzzzzj` → 639zzzzzzzzz `_pf_mz` → 639zzzzzzzzzzr `_pf_rest` → 639zzzzzzzzzzw `_pf_wx` → 639zzzzzzzzzzy `_pf_pak` → 639zzzzzzzzzzz `_pf_rz` → 639zzzzzzzzzzzzzm `_pf_639zzzzzzzzzzzzzm` → 639zzzzzzzzzzzzzmc `_pf_639zzzzzzzzzzzzzmc` → 639zzzzzzzzzzzzzq `_pf_blatt` → 639zzzzzzzzzzzzzu `_pf_mo` → 639zzzzzzzzzzzzzv `_pf_stil` → 639zzzzzzzzzzzzzva `_pf_ui` → 639zzzzzzzzzzzzzvd `_pf_kbm` → 639zzzzzzzzzzzzzw `_pf_ledpunkte` → 639zzzzzzzzzzzzzzf `_pf_fm` → 639zzzzzzzzzzzzzzs `_pf_ss` → 639zzzzzzzzzzzzzzw `_pf_wr`
 - `PS5PAD_ON_HOOKS` (639zzzzzzzzxp, 1 Einträge): 639zzzzzzzzxq `_ps5src_pi_on`
-- `ROLE_HOOKS` (040, 24 Einträge): 639zzzzk_blinki_web `_ra_639zzzzk_blinki_web` → 639zzzzk_blinki_y_mehr `_ra_639zzzzk_blinki_y_mehr` → 639zzzzk_claude_chat `_ra_639zzzzk_claude_chat` → 639zzzzzzzp `_ra_639zzzzzzzp_pdf_einrichten` → 639zzzzzzzt_entwickler_kopie `_ra_639zzzzzzzt_entwickler_kopie` → 639zzzzzzzt_pi_claude `_ra_639zzzzzzzt_pi_claude` → 639zzzzzzzt_tailscale_zert `_ra_639zzzzzzzt_tailscale_zert` → 639zzzzzzzu `_ra_639zzzzzzzu_testversion` → 639zzzzzzzzv `_ra_639zzzzzzzzv_videos_holen` → 639zzzzzzzzx `_ra_639zzzzzzzzx_controller_pi` → 639zzzzzzzzxq `_ra_639zzzzzzzzxq_ps5in` → 639zzzzzzzzzzr `_ra_639zzzzzzzzzzr_ruhemodus` → 639zzzzzzzzzzs_flipper `_ra_639zzzzzzzzzzs_flipper` → 639zzzzzzzzzzu `_ra_639zzzzzzzzzzu_pi_system_updates` → 639zzzzzzzzzzzp `_ra_639zzzzzzzzzzzp_pakete` → 639zzzzzzzzzzzzb `_ra_639zzzzzzzzzzzzb_vnc` → 639zzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzi `_ra_639zzzzzzzzzzzzzi` → 639zzzzzzzzzzzzzm `_ra_639zzzzzzzzzzzzzm` → 639zzzzzzzzzzzzzmb `_ra_639zzzzzzzzzzzzzmb` → 639zzzzzzzzzzzzzq `_ra_639zzzzzzzzzzzzzq` → 639zzzzzzzzzzzzzu `_ra_639zzzzzzzzzzzzzu` → 639zzzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzzw `_ra_639zzzzzzzzzzzzzzw`
-- `ROUTE_HOOKS` (550, 106 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639we `_639we_routes` → 639wf `_639wf_routes` → 639wg `_639wg_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzra `_639zzra_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzk_claude_zzzzzzzz_boxmikro `_639zzzzk_claude_zzzzzzzz_boxmikro_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzu `_639zzzzu_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzj `_639zzzzzzj_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzxq `_639zzzzzzzzxq_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes` → 639zzzzzzzzzzu `_639zzzzzzzzzzu_routes` → 639zzzzzzzzzzw `_639zzzzzzzzzzw_routes` → 639zzzzzzzzzzy `_639zzzzzzzzzzy_routes` → 639zzzzzzzzzzzp `_639zzzzzzzzzzzp_routes` → 639zzzzzzzzzzzzb `_639zzzzzzzzzzzzb_routes` → 639zzzzzzzzzzzzzc `_639zzzzzzzzzzzzzc_routes` → 639zzzzzzzzzzzzze `_639zzzzzzzzzzzzze_routes` → 639zzzzzzzzzzzzzf `_639zzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzi `_639zzzzzzzzzzzzzi_routes` → 639zzzzzzzzzzzzzm `_639zzzzzzzzzzzzzm_routes` → 639zzzzzzzzzzzzzmb `_639zzzzzzzzzzzzzmb_routes` → 639zzzzzzzzzzzzzq `_639zzzzzzzzzzzzzq_routes` → 639zzzzzzzzzzzzzu `_639zzzzzzzzzzzzzu_routes` → 639zzzzzzzzzzzzzx `_639zzzzzzzzzzzzzx_routes` → 639zzzzzzzzzzzzzzf `_639zzzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzzs `_ss_routes` → 639zzzzzzzzzzzzzzw `_639zzzzzzzzzzzzzzw_routes`
+- `ROLE_HOOKS` (040, 25 Einträge): 639sb `_ra_anzeige` → 639zzzzk_blinki_web `_ra_639zzzzk_blinki_web` → 639zzzzk_blinki_y_mehr `_ra_639zzzzk_blinki_y_mehr` → 639zzzzk_claude_chat `_ra_639zzzzk_claude_chat` → 639zzzzzzzp `_ra_639zzzzzzzp_pdf_einrichten` → 639zzzzzzzt_entwickler_kopie `_ra_639zzzzzzzt_entwickler_kopie` → 639zzzzzzzt_pi_claude `_ra_639zzzzzzzt_pi_claude` → 639zzzzzzzt_tailscale_zert `_ra_639zzzzzzzt_tailscale_zert` → 639zzzzzzzu `_ra_639zzzzzzzu_testversion` → 639zzzzzzzzv `_ra_639zzzzzzzzv_videos_holen` → 639zzzzzzzzx `_ra_639zzzzzzzzx_controller_pi` → 639zzzzzzzzxq `_ra_639zzzzzzzzxq_ps5in` → 639zzzzzzzzzzr `_ra_639zzzzzzzzzzr_ruhemodus` → 639zzzzzzzzzzs_flipper `_ra_639zzzzzzzzzzs_flipper` → 639zzzzzzzzzzu `_ra_639zzzzzzzzzzu_pi_system_updates` → 639zzzzzzzzzzzp `_ra_639zzzzzzzzzzzp_pakete` → 639zzzzzzzzzzzzb `_ra_639zzzzzzzzzzzzb_vnc` → 639zzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzi `_ra_639zzzzzzzzzzzzzi` → 639zzzzzzzzzzzzzm `_ra_639zzzzzzzzzzzzzm` → 639zzzzzzzzzzzzzmb `_ra_639zzzzzzzzzzzzzmb` → 639zzzzzzzzzzzzzq `_ra_639zzzzzzzzzzzzzq` → 639zzzzzzzzzzzzzu `_ra_639zzzzzzzzzzzzzu` → 639zzzzzzzzzzzzzzf `_ra_639zzzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzzw `_ra_639zzzzzzzzzzzzzzw`
+- `ROUTE_HOOKS` (550, 107 Einträge): 552 `smalltv_routes` → 599c `_599c_routes` → 639i `_639i_routes` → 639m `_639m_routes` → 639n `_639n_routes` → 639sb `_anzeige_routes` → 639w `_639w_routes` → 639wc `_639wc_routes` → 639wd `_639wd_routes` → 639we `_639we_routes` → 639wf `_639wf_routes` → 639wg `_639wg_routes` → 639z `_639z_routes` → 639zb `_639zb_routes` → 639zu `_639zu_routes` → 639zw `_639zw_routes` → 639zx `_639zx_routes` → 639zy `_639zy_routes` → 639zz `_639zz_routes` → 639zzb `_639zzb_routes` → 639zzc `_639zzc_routes` → 639zzd `_639zzd_routes` → 639zze `_639zze_routes` → 639zze `_639zze_routes_2` → 639zzh `_639zzh_routes` → 639zzi `_639zzi_routes` → 639zzp `_639zzp_routes` → 639zzq `_639zzq_routes` → 639zzr `_639zzr_routes` → 639zzra `_639zzra_routes` → 639zzt `_639zzt_routes` → 639zzw `_639zzw_routes` → 639zzx `_639zzx_routes` → 639zzz `_639zzz_routes` → 639zzzf `_639zzzf_routes` → 639zzzh_homepage `_639zzzh_homepage_routes` → 639zzzi_favoriten `_639zzzi_favoriten_routes` → 639zzzl `_639zzzl_routes` → 639zzzn `_639zzzn_routes` → 639zzzo `_639zzzo_routes` → 639zzzt `_639zzzt_routes` → 639zzzw `_639zzzw_routes` → 639zzzz `_639zzzz_routes` → 639zzzzd `_639zzzzd_routes` → 639zzzze `_639zzzze_routes` → 639zzzzf `_639zzzzf_routes` → 639zzzzk_blinki_web `_639zzzzk_blinki_web_routes` → 639zzzzk_blinki_y_mehr `_639zzzzk_blinki_y_mehr_routes` → 639zzzzk_blinki_z_sprache `_639zzzzk_blinki_z_sprache_routes` → 639zzzzk_blinki_zz_plaudern `_639zzzzk_blinki_zz_plaudern_routes` → 639zzzzk_blinki_zzz_steuern `_639zzzzk_blinki_zzz_steuern_routes` → 639zzzzk_claude_chat `_639zzzzk_claude_chat_routes` → 639zzzzk_claude_sprache `_639zzzzk_claude_sprache_routes` → 639zzzzk_claude_werkzeuge `_639zzzzk_claude_werkzeuge_routes` → 639zzzzk_claude_x_vorschau `_639zzzzk_claude_x_vorschau_routes` → 639zzzzk_claude_zz_kosten `_639zzzzk_claude_zz_kosten_routes` → 639zzzzk_claude_zzz_fuehrer `_639zzzzk_claude_zzz_fuehrer_routes` → 639zzzzk_claude_zzz_steuern `_639zzzzk_claude_zzz_steuern_routes` → 639zzzzk_claude_zzzzz_zeigen `_639zzzzk_claude_zzzzz_zeigen_routes` → 639zzzzk_claude_zzzzzzz_profile `_639zzzzk_claude_zzzzzzz_profile_routes` → 639zzzzk_claude_zzzzzzz_rucksack `_639zzzzk_claude_zzzzzzz_rucksack_routes` → 639zzzzk_claude_zzzzzzzz_boxmikro `_639zzzzk_claude_zzzzzzzz_boxmikro_routes` → 639zzzzm `_639zzzzm_routes` → 639zzzzo `_639zzzzo_routes` → 639zzzzr `_639zzzzr_routes` → 639zzzzu `_639zzzzu_routes` → 639zzzzv_vorlesen `_639zzzzv_vorlesen_routes` → 639zzzzv_vorlesen_almanach `_639zzzzv_vorlesen_almanach_routes` → 639zzzzw_hp_selbst `_639zzzzw_hp_selbst_routes` → 639zzzzzg `_639zzzzzg_routes` → 639zzzzzt `_639zzzzzt_routes` → 639zzzzzw `_639zzzzzw_routes` → 639zzzzzwt `_639zzzzzwt_routes` → 639zzzzzz `_639zzzzzz_routes` → 639zzzzzze `_639zzzzzze_routes` → 639zzzzzzg `_639zzzzzzg_routes` → 639zzzzzzj `_639zzzzzzj_routes` → 639zzzzzzw `_639zzzzzzw_routes` → 639zzzzzzzp `_639zzzzzzzp_routes` → 639zzzzzzzt_dateimanager `_639zzzzzzzt_dateimanager_routes` → 639zzzzzzzt_entwickler_kopie `_639zzzzzzzt_entwickler_kopie_routes` → 639zzzzzzzt_pi_claude `_639zzzzzzzt_pi_claude_routes` → 639zzzzzzzt_tailscale_zert `_639zzzzzzzt_tailscale_zert_routes` → 639zzzzzzzu `_639zzzzzzzu_routes` → 639zzzzzzzzv `_639zzzzzzzzv_routes` → 639zzzzzzzzx `_639zzzzzzzzx_routes` → 639zzzzzzzzxq `_639zzzzzzzzxq_routes` → 639zzzzzzzzz `_639zzzzzzzzz_routes` → 639zzzzzzzzzzr `_639zzzzzzzzzzr_routes` → 639zzzzzzzzzzs_flipper `_639zzzzzzzzzzs_routes` → 639zzzzzzzzzzu `_639zzzzzzzzzzu_routes` → 639zzzzzzzzzzw `_639zzzzzzzzzzw_routes` → 639zzzzzzzzzzy `_639zzzzzzzzzzy_routes` → 639zzzzzzzzzzzp `_639zzzzzzzzzzzp_routes` → 639zzzzzzzzzzzzb `_639zzzzzzzzzzzzb_routes` → 639zzzzzzzzzzzzzc `_639zzzzzzzzzzzzzc_routes` → 639zzzzzzzzzzzzze `_639zzzzzzzzzzzzze_routes` → 639zzzzzzzzzzzzzf `_639zzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzi `_639zzzzzzzzzzzzzi_routes` → 639zzzzzzzzzzzzzm `_639zzzzzzzzzzzzzm_routes` → 639zzzzzzzzzzzzzmb `_639zzzzzzzzzzzzzmb_routes` → 639zzzzzzzzzzzzzq `_639zzzzzzzzzzzzzq_routes` → 639zzzzzzzzzzzzzu `_639zzzzzzzzzzzzzu_routes` → 639zzzzzzzzzzzzzx `_639zzzzzzzzzzzzzx_routes` → 639zzzzzzzzzzzzzzf `_639zzzzzzzzzzzzzzf_routes` → 639zzzzzzzzzzzzzzs `_ss_routes` → 639zzzzzzzzzzzzzzw `_639zzzzzzzzzzzzzzw_routes`
 - `SIM_REPLY_HOOKS` (290, 1 Einträge): 639zzzzzzzzxp `ps5pad_take`
 - `TEXT_CHOICE_FILTERS` (030, 2 Einträge): 639zzzzu `_tcf_639zzzzu` → 639zzzzzzzzl `_tcf_639zzzzzzzzl`
 - `TEXT_CHOICE_HOOKS` (030, 20 Einträge): 578 `_tcp_578` → 579a `_tcp_579a` → 583 `_tcp_583` → 588 `_tcp_588` → 599c `_tcp_599c` → 639q `_tcp_639q` → 639zc `_tcp_639zc` → 639zz `_tcp_639zz` → 639zzb `_tcp_639zzb` → 639zzp `_tcp_639zzp` → 639zzzz `_tcp_639zzzz` → 639zzzzu `_tcp_639zzzzu` → 639zzzzz_akku_luecken `_tcp_639zzzzz_akl` → 639zzzzz_schlaf_wecken `_tcp_639zzzzz_slp` → 639zzzzzx `_tcp_639zzzzzx` → 639zzzzzzzl `_tcp_639zzzzzzzl` → 639zzzzzzzzzzt `_tcp_639zzzzzzzzzzt` → 639zzzzzzzzzzv `_tcp_639zzzzzzzzzzv` → 639zzzzzzzzzzzzzf `_tcp_639zzzzzzzzzzzzzf` → 639zzzzzzzzzzzzzzf `_tcp_639zzzzzzzzzzzzzzf`
@@ -431,13 +431,13 @@ Phase 2: ein späterer Teil hängt sich nicht mehr mit einer Hülle ein, sondern
 - `TK_ENUM_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_lpk_tk_enum`
 - `TK_STYLE_HOOKS` (570, 1 Einträge): 639zzzzzzzzzzzzzy `_ap_style`
 
-## quelle/ – 464 Teile
+## quelle/ – 465 Teile
 
 Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klassen aus anderen Teilen (ohne die überall gebrauchten), «genutzt von» = so viele andere Teile rufen etwas aus diesem Teil auf. «überschreibt» = Namen, die ein früherer Teil schon definiert (in Klammern der direkte Vorgänger), «wird überschrieben von» = spätere Teile mit demselben Namen (ganze Kette oben unter «Ketten»), «ergänzt» = neue Methoden einer Klasse aus einem anderen Teil (`App._x = …`), «startet beim Laden» = Threads / atexit auf oberster Ebene. «Themen (CI)» = welche Tests eine Änderung hier auslöst (`werkzeuge/ci_auswahl.py`), «Tests» = Tests, die den Teil nennen (Datei, `ci_tests.txt`, Selbsttest).
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2096 Zeilen
+### `000_kopf_aenderungen.py` · 2103 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -477,7 +477,7 @@ CFG: alle Einstellungen mit Standardwerten.
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/stille_fehler_test.py` · Selbsttest `log_lock_selftest` (395), `log_quiet_selftest` (395)
 
-### `030_zonen_anwesenheit_zeitplaene.py` · 1130 Zeilen
+### `030_zonen_anwesenheit_zeitplaene.py` · 1132 Zeilen
 Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne.
 - Einstieg (Kopf): ZoneWatch, Scheduler, PresenceMonitor, TEXTS, text_choice_pairs(), TEXT_CHOICE_HOOKS (spätere Teile hängen fn(key) -> Paare oder None an), TEXT_CHOICE_FILTERS (fn(key, pairs) -> pairs), set_text(), web_texts()
 - Entscheide (Kopf): Phase 2 «Erweitern über Listen statt Hüllen-Ketten»: Auswahl-Paare der Text-Einstellungen über TEXT_CHOICE_HOOKS / TEXT_CHOICE_FILTERS (Besitzer, Phase 2, Paket P8d)
@@ -485,8 +485,8 @@ Zonen, Anwesenheit, Text-Einstellungen, Zeitpläne.
 - Klassen: `ZoneWatch` (2 Methoden), `PresenceMonitor` (3 Methoden), `Scheduler` (2 Methoden)
 - Einstellungen: `notify_type`, `notify_url`, `telegram_token`, `pushover_user`, `msg_keyword_prefix`, `email_to`, `email_host`, `email_port`, `email_user`, `email_password`, `email_events`, `pushover_token`, `deter_person_act`, `deter_person_sound`, `deter_big_act`, `deter_big_sound`, `deter_small_act`, `deter_small_sound`, `deter_warm_act`, `deter_warm_sound`, `sms_numbers`, `sms_mode`, `sms_port`, `sms_hilink`, `mqtt_host`, `mqtt_port`, `mqtt_user`, `mqtt_password`, `mqtt_prefix`, `rec_marks`, `weekrep_day`, `backup_type`, `patrol_mode`, `backup_url`, `backup_user`, `backup_password`, `backup_folder`, `telegram_chat`, `public_url`, `thermal_source`, `thermal_map`, `device_name`, `msg_person_title`, `msg_person_text`, `msg_prealarm_title`, `msg_prealarm_text`, `msg_warm_title`, `msg_warm_text`, `msg_noise_title`, `msg_noise_text`, `audio_in`, `audio_out`, `siren_on`, `clap_2`, `clap_3`, `clap_4`, `sneeze_reply`, `tips_level`, `use_case`, `wake_time` … (+34)
 - wird überschrieben von: `_clean_schedule` → 639zz; `schedule_save` → 639zz; `set_text` → 579a, 639zz, 639zzzzz_schlaf_wecken; `web_texts` → 639c
-- nutzt: 130_scharf_profile_modi (arm_by_schedule, arm_tick, night_guard_tick, use_case_set); 240_audio (audio_choice_pairs, own_sounds, sound_choice_pairs); 250_klatschen_bluetooth_ton (clap_act_pairs, sneeze_reply_pairs, sound_stop); 020_einstellungen (manual_active, push_alert); 070_hardware_servos_licht (light_out_pairs, mover_choice_pairs); 285_simwerte (sim_now, sun_times_here); 290_simulator_verbindung (cam_fov, servo_half); 050_meldungen_push (msg_defaults) · +10 Teile
-- genutzt von: 60 Teilen
+- nutzt: 130_scharf_profile_modi (arm_by_schedule, arm_tick, night_guard_tick, use_case_set); 240_audio (audio_choice_pairs, own_sounds, sound_choice_pairs); 250_klatschen_bluetooth_ton (clap_act_pairs, sneeze_reply_pairs, sound_stop); 020_einstellungen (manual_active, push_alert); 070_hardware_servos_licht (light_out_pairs, mover_choice_pairs); 285_simwerte (sim_now, sun_times_here); 290_simulator_verbindung (cam_fov, servo_half); 050_meldungen_push (msg_defaults) · +11 Teile
+- genutzt von: 61 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/textpaare_gleich_test.py`
 
@@ -497,7 +497,7 @@ Einstellungen speichern, Web-Passwort.
 - Funktionen: `pw_hash`, `pw_check`, `user_perms`, `user_get`, `users_clean`, `user_login`, `_trust_hash`, `trust_find`, `trust_add`, `_user_pw_ok`, `users_action`, `view_get_ok`, `perm_get_ok`, `role_allows`, `_role_allows_040`, `web_pw_active`, `web_pw_set`, `clean_web_ui`, `web_ui_update`, `settings_status_text`, `_read_settings_file`, `load_settings`, `settings_data`, `import_settings`, `apply_settings`, `relay1_migrate`, `_settings_migrations`, `_settings_migrations_run`, `save_settings_now`, `save_settings`, `save_settings_flush`
 - wird überschrieben von: `load_settings` → 557, 639zb, 639zzzzzzzu; `save_settings` → 639zb; `user_perms` → 639zzc; `web_ui_update` → 639zb
 - nutzt: 030_zonen_anwesenheit_zeitplaene (_clean_schedule, _clean_zone); 639zzzzzzzzzzx_protokoll_wer (audit_bulk_begin, audit_bulk_end); 020_einstellungen (default_relays); 041_benutzer_zugang (users_push_forget); 076_teach_punkte (wp_clean); 131_konzept_modi (concept_migrate); 135_schutz (protect_siren_sync); 190_relais_wetter_tracker (_clean_relay) · +11 Teile
-- genutzt von: 185 Teilen
+- genutzt von: 186 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/rechte_schutz_test.py`, `werkzeuge/rollen_gleich_test.py`, `werkzeuge/umzuege_gleich_test.py`
 
@@ -1487,7 +1487,7 @@ Web: Service Worker, Kopf, Alarm, gemeinsames JavaScript.
 - Entscheide (Kopf): Phase 2 «Erweitern über Listen statt Hüllen-Ketten»: render_page über PAGE_FILTERS (Besitzer, Phase 2, Paket P8b)
 - Funktionen: `i18n_loader`, `i18n_js`, `render_page`, `_render_page_own`
 - nutzt: 500_web_seitenbau (app_icon_id, app_title, apple_icon_link, host_variant); 470_web_simulatorseite (nav_html, ui_seed_script); 138_makeover_design (makeover_head); 144_logo_schriftzug (wordmark_h1); 515_web_guide (guide_js)
-- genutzt von: 65 Teilen
+- genutzt von: 66 Teilen
 - Themen (CI): alle (Kern)
 - Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/seiten_gleich_test.py`
 
@@ -1828,7 +1828,7 @@ Mithören im Simulator – aus dem Feld «mic» des 3D-Simulators (Pegel, Hinter
 - Einstieg (Kopf): tr(), trf(), tr_err(), hx_register(), DE, THEMES
 - Funktionen: `tl_status_text`, `tr_err`, `tr`, `trf`, `tr_status`, `hx_register`
 - wird überschrieben von: `tl_status_text` → 639zzzzzx; `tr` → 639c; `tr_err` → 639zx
-- genutzt von: 344 Teilen
+- genutzt von: 345 Teilen
 - Themen (CI): programm, web
 - Tests: `werkzeuge/stego_test.py`
 
@@ -1880,9 +1880,9 @@ Fenster auf dem Pi / PC (Tkinter).
 - Funktionen: `apply_theme`, `kind_colors`, `tk_hidden_by`, `tk_main_on`, `tk_icons`, `tk_apple`
 - Klassen: `tk` (0 Methoden), `Toggle` (5 Methoden), `Tip` (4 Methoden), `StickPad` (7 Methoden), `MoverPad` (6 Methoden), `Seg` (3 Methoden), `App` (161 Methoden)
 - Einstellungen: `mover_speed`, `mover_turn`, `mover_ramp`, `species_conf`, `solar_shunt`, `gps_theft_m`, `storm_drop`, `storm_wind`, `wind_factor`, `tag_missing`, `sms_pause`, `sms_day_max`, `deter_seconds`, `deter_pause`, `tamper_tilt`, `refscan_pan_steps`, `refscan_pan_from`, `refscan_pan_to`, `refscan_tilt_steps`, `refscan_tilt_mid`, `refscan_tilt_span`, `refscan_photos`, `refscan_settle`, `refscan_sens`, `refscan_min_area`, `refscan_every`, `pan`, `tilt`, `track_gain`, `track_motion_min`, `track_motion_hold`, `track_deadzone`, `manual_hold`, `patrol_dwell`, `patrol_speed`, `ai_conf`, `ai_every`, `object_conf`, `web_quality`, `web_width`, `walk_seconds`, `sensitivity`, `shadow_ratio_max`, `shadow_ratio_min`, `min_area`, `walk_frames`, `walk_min_speed`, `walk_max_speed`, `speed_consistency`, `car_aspect`, `car_speed`, `rain_threshold`, `wind_threshold`, `wind_boost_max`, `record_tail`, `pre_roll`, `away_after`, `record_max_gb`, `loop_hours`, `loop_fps` … (+191)
-- wird überschrieben von: `App.__init__` → 639zu; `App._build` → 581; `App._build_header` → 639s; `App._build_left` → 639zzzl; `App._build_section` → 571a, 573 … (33 Teile, zuletzt 639zzzzzzzzzzzp); `App._build_sidebar` → 639c, 639d; `App._build_source_box` → 639zzzzzze; `App._fbtn` → 595; `App._qs_list` → 581, 639zv; `App._qs_paint` → 639zv; `App._refresh` → 583, 595, 599f; `App._sb` → 598; `App._status` → 598; `App._sub` → 639c; `App._tabs` → 639zzzi_favoriten; `App._tk_extras` → 639zzzzz_akku_luecken, 639zzzzzzzzl; `App._tk_live_land` → 581; `App._update_cpu` → 598; `App._update_health` → 639u; `App._update_video` → 578, 639zv, 639zzzl; `App._update_wifi` → 598; `App._view_menu` → 639t; `App.toggle_theme` → 578; `apply_theme` → 578
+- wird überschrieben von: `App.__init__` → 639zu; `App._build` → 581; `App._build_header` → 639s, 639sb; `App._build_left` → 639zzzl; `App._build_section` → 571a, 573 … (33 Teile, zuletzt 639zzzzzzzzzzzp); `App._build_sidebar` → 639c, 639d; `App._build_source_box` → 639zzzzzze; `App._fbtn` → 595; `App._qs_list` → 581, 639zv; `App._qs_paint` → 639zv; `App._refresh` → 583, 595, 599f; `App._sb` → 598; `App._status` → 598; `App._sub` → 639c; `App._tabs` → 639zzzi_favoriten; `App._tk_extras` → 639zzzzz_akku_luecken, 639zzzzzzzzl; `App._tk_live_land` → 581; `App._update_cpu` → 598; `App._update_health` → 639u; `App._update_video` → 578, 639zv, 639zzzl; `App._update_wifi` → 598; `App._view_menu` → 639t; `App.toggle_theme` → 578; `apply_theme` → 578
 - nutzt: 110_netz_wlan (_nm_saved, _wpa_saved, local_ip, page_address …); 020_einstellungen (manual_active, move_camera, patrol_status_text, quick_patrol …); 250_klatschen_bluetooth_ton (bt_available, bt_connect, bt_disconnect, bt_scan …); 030_zonen_anwesenheit_zeitplaene (days_text, schedule_active, schedule_add, schedule_remove …); 040_speichern_passwort (import_settings, settings_data, settings_status_text, web_pw_active …); 390_protokoll_bedienermodus (lock_info, lock_set, log_text_show, pause_program …); 130_scharf_profile_modi (arm, mode_set, mode_state, night_guard …); 210_demo (list_sources, scan_sources, source_add, source_remove …) · +58 Teile
-- genutzt von: 100 Teilen
+- genutzt von: 101 Teilen
 - Themen (CI): alle (Kern)
 
 ### `571_alarm_einstellungen.py` · 21 Zeilen
@@ -1922,7 +1922,7 @@ Fenster – die Reiter Verlauf, Mehr und Simulator und der Assistent «Erkennung
 - überschreibt: `App._build_section` (571a)
 - wird überschrieben von: `App._build_section` → 578, 587 … (31 Teile, zuletzt 639zzzzzzzzzzzp)
 - nutzt: 041_benutzer_zugang (user_active, user_devices, user_link_make, user_when_text); 040_speichern_passwort (save_settings_now, users_action, web_pw_active); 574_anmelden_verschluesselt (_seclogin_json, seclogin_plain, seclogin_url); 042_geraete_fernzugriff (trust_groups); 060_sicherung_schutz_klima (msg_keyword); 300_werkzeuge_simulator3d (security_check); 587_qr_codes (qr_tk_dialog)
-- genutzt von: 5 Teilen
+- genutzt von: 6 Teilen
 - Themen (CI): programm, rechte, web
 - Tests: `werkzeuge/schliessen_alle_test.py`, `werkzeuge/sicherheit_klappen_fenster_test.py` · Selbsttest `appkey_selftest`
 
@@ -2598,10 +2598,10 @@ Angleichen MoveEye ↔ Simulator (Besitzer 30.10.2026): Entwickler-Schalter gete
 - Einstieg (Kopf): _HX_DISC (über hx_register (560): Deutsch + TRX fr / it / rm) – Kachel «Entdeckungen» (139)
 - Themen (CI): erkennung, programm, web
 
-### `639i_spielbereich.py` · 674 Zeilen
+### `639i_spielbereich.py` · 682 Zeilen
 Reiter «Spielen» (Paket «Spielbereich», Besitzer 31.10.2026; Geschichten-Menü) – Kopfzeile (Stufe, Spielstand), «Weiterspielen»-Hinweis, Regal «Geschichten» (Karten nur zum Anschauen), «Entdecken» (Orte der Reihe nach), Blinki; Web /play und Fenster-Reiter, Daten vom 3D-Simulator (spielbereich.gd).
 - Einstieg (Kopf): play_page() (/play), play_state(), play_do() (/api/play), _639i_routes() (in ROUTE_HOOKS), _tk_play_tab() (Fenster); Programmtext in der ZIP (PLAY_PY, zd_exec)
-- Entscheide (Kopf): Geschichten-Menü wie im Simulator (Besitzer 31.10.2026); Kapitel «Geschichten» in der Anleitung (02.11.2026)
+- Entscheide (Kopf): Geschichten-Menü wie im Simulator (Besitzer 31.10.2026); Kapitel «Geschichten» in der Anleitung (02.11.2026); «Die Karte des Grossvaters» ohne «Neu beginnen», wie im Simulator; ganz durchgespielt beginnt «Starten» neu bei Kapitel 1 (24.12.2026)
 - Funktionen: `_play_file`, `play_state`, `play_for`, `play_story_pic`, `play_do`, `play_page`, `_639i_routes`, `_tk_play_tab`, `_tk_play_poll`, `_tk_play_act`, `_tk_play_paint`, `play_selftest`, `_help_story`
 - Routen: `/play`, `/api/play (POST)`, `/sim/story_pic/<sid>.jpg`
 - wird überschrieben von: `play_page` → 639zzo
@@ -2655,7 +2655,7 @@ Bedienleiste und einklappbarer Kopf (ein gemeinsamer Baustein für jede Web-Seit
 - Themen (CI): programm, web
 - Tests: `werkzeuge/joystick_klappen_test.py`, `werkzeuge/lange_seiten_klappen_test.py`, `werkzeuge/led_punkte_test.py`, `werkzeuge/leiste_test.py`, `werkzeuge/seiten_tempo_test.py`, `werkzeuge/wasdas_zoom_test.py` · Selbsttest `_mwb_selftest`
 
-### `639p_ui_gemeinsam.py` · 2884 Zeilen
+### `639p_ui_gemeinsam.py` · 2967 Zeilen
 gemeinsame Menü-Datei MoveEye ↔ MoveEye Sim (simulator3d/ui_gemeinsam.json, P1 «totale Integration», Besitzer 31.10.2026): Gruppen-IDs, Namen, Symbole, Reihenfolge, Texte der Leiste, geteilte Einstellungen; Selbsttest prüft beide Seiten dagegen.
 - Einstieg (Kopf): UI_GEMEINSAM (simulator3d/ui_gemeinsam.json, von bauen.py eingebettet – nicht von Hand ändern), ui_gem_tr(), ui_gem_gid(), ui_gem_groups(), sim_features(), ui_gem_check()
 - Entscheide (Kopf): eine Einfach/Experte-Wahl, eine Sprache, Auf-/Zuklappen nicht teilen, «Sensoren» → «Zusatzgeräte» (Besitzer 31.10.2026); Unterabschnitte und Gruppen der Einstellungen (06.12.2026); Theme bleibt pro Gerät (01.11.2026)
@@ -2695,10 +2695,26 @@ schneller Zugang zum Entwickler-Bereich – langer Druck (etwa 0,8 s) aufs MoveE
 - Entscheide (Kopf): schneller Zugriff auf die Entwickler-Werkzeuge von möglichst überall (Besitzer 1.11.2026, Wahl 2)
 - Funktionen: `devz_ok`, `_pf_devz`, `_devz_tk_build_header`, `_devz_press`, `_devz_motion`, `_devz_paint`, `_devz_pulse`, `_devz_release`, `_devz_fire`, `_devz_open`, `_devz_scroll`, `_devz_selftest`
 - überschreibt: `App._build_header` (570)
+- wird überschrieben von: `App._build_header` → 639sb
 - trägt ein: `PAGE_FILTERS` ← `_pf_devz`
 - nutzt: 579b_nacht_testlauf (_nacht_role, nacht_may); 258_entwickler (dev_available)
 - Themen (CI): pi-claude, programm, rechte
 - Tests: Selbsttest `_devz_selftest`
+
+### `639sb_anzeige.py` · 326 Zeilen
+«Anzeige» – 3× schnell auf das MoveEye-Logo tippen öffnet eine eigene Webseite des Besitzers (Adresse in den Einstellungen, leer ab Werk).
+- Einstieg (Kopf): _pf_anzeige() (in PAGE_FILTERS), ANZEIGE_JS, anzeige_url_ok() (auch für set_text, 030), anzeige_may(), _anzeige_routes() (ROUTE_HOOKS: GET /api/anzeige), App._build_header (Fenster), Einstellung anzeige_url
+- Entscheide (Kopf): 3× aufs Logo = Anzeige, im gleichen Tab (Besitzer 23.12.2026 23:26, Codewort); Besitzer und Familie ja, Kind / Freund / «Nur ansehen» / Gäste nein
+- Funktionen: `anzeige_url_ok`, `anzeige_may`, `_ra_anzeige`, `_anzeige_routes`, `_pf_anzeige`, `_help_anzeige`, `_anzeige_tk_build_header`, `_anzeige_tap`, `_anzeige_open`, `anzeige_selftest`
+- Routen: `/api/anzeige`
+- Einstellungen: `anzeige_url`
+- überschreibt: `App._build_header` (639s)
+- ergänzt: `App._anzeige_tap`, `App._anzeige_open`
+- trägt ein: `ROLE_HOOKS` ← `_ra_anzeige`, `ROUTE_HOOKS` ← `_anzeige_routes`, `PAGE_FILTERS` ← `_pf_anzeige`
+- nutzt: 030_zonen_anwesenheit_zeitplaene (_http_ok, web_texts); 573_app_schluessel (appkey_denied)
+- genutzt von: 1 Teilen
+- Themen (CI): alle (keine sichere Zuordnung)
+- Tests: `werkzeuge/anzeige_logo_test.py` · Selbsttest `anzeige_selftest`
 
 ### `639t_kopf.py` · 658 Zeilen
 der gemeinsame Kopf (ein Baustein für jede Web-Seite, das Pi-Fenster und den Simulator): feste Knöpfe ? · 🔔 · ↻ · DE · ☰ · ⛶ · ▲ · 🛠 in fester Reihenfolge, seiteneigene Knöpfe im ☰-Menü («Diese Seite»), und die Ein-/Ausblenden-Listen als Chips mit Symbol in Gruppen.
@@ -3392,7 +3408,7 @@ Schach zu zweit mit je einem Handy (Vermittlung auf dem Pi).
 - Themen (CI): programm, rucksack
 - Tests: `werkzeuge/packlisten_test.py`, `werkzeuge/schliessen_alle_test.py`, `werkzeuge/unterwegs_reihenfolge_test.py` · Selbsttest `pl_selftest`
 
-### `639zzx_karten_touren.py` · 1580 Zeilen
+### `639zzx_karten_touren.py` · 1581 Zeilen
 «🥾 Touren» auf der Offline-Karte (/karte) – Kachel «🗺 Karte» unter «Mehr», Routen zeichnen (Punkte antippen, verschieben, löschen, rückgängig), Distanz, Auf- / Abstieg, Höhenprofil und Wanderzeit (Formel von swisstopo / SchweizMobil), Import von KML und GPX (swisstopo-App), Export GPX / KML, Höhendaten Schweiz als eigenes Paket (Release-Asset, Grösse + sha256), Gäste nur ansehen.
 - Einstieg (Kopf): _639zzx_routes() (ROUTE_HOOKS: /api/touren (POST), /api/touren/profil (POST), /api/touren/import (POST) …), kt_dist(), kt_load(), kt_hike_minutes(), KTError, KhFile
 - Entscheide (Kopf): Touren auf der Offline-Karte /karte: zeichnen, Höhenprofil, Wanderzeit, GPX / KML (Besitzer 12.11.2026); Symbol 🎒 für den Rucksack, 📋 für die Packlisten (Besitzer 20.12.2026)
@@ -4360,10 +4376,10 @@ Schlafen und Wecken mit der Uhr des Pi 5 (RTC-Weckalarm, Besitzer 21.11.2026) �
 - Themen (CI): hardware, programm
 - Tests: `werkzeuge/gaeste_licht_test.py`, `werkzeuge/gaeste_spot_test.gd` · Selbsttest `gl_selftest`
 
-### `639zzzzzt_bergtal_karte.py` · 1136 Zeilen
+### `639zzzzzt_bergtal_karte.py` · 1138 Zeilen
 «⛰ Bergtal» auf der Offline-Karte (/karte, Schalter «Schweiz / Bergtal») – die Karte des Tals im Simulator wie die Landeskarte (Relief, Höhenlinien, 3D, alle Orte mit Symbolen, Wanderwege gelb / rot / blau, Bäche, Seen), geheime Orte erst nach dem Finden im Simulator, live MoveEye, Figur, Mover und Erkanntes, Touren mit Bergtal-Höhen, «Tour im Sim nachlaufen», Vorschläge; Paket als Release-Asset…
 - Einstieg (Kopf): _639zzzzzt_routes() (ROUTE_HOOKS: /karte/berg/<key>/<path:fp>, /api/karte/berg (POST), /api/karte/berg/hoehe …), bk_key(), bk_installed(), bk_in()
-- Entscheide (Kopf): Schalter «Schweiz | Bergtal» auf /karte, Paket ohne Schweizer Karte (Besitzer 21.11.2026); Live-Daten nur neu zeichnen, wenn sie sich geändert haben (Besitzer 16.12.2026 11:12, MoveEye 5.0.1)
+- Entscheide (Kopf): Schalter «Schweiz | Bergtal» auf /karte, Paket ohne Schweizer Karte (Besitzer 21.11.2026); Live-Daten nur neu zeichnen, wenn sie sich geändert haben (Besitzer 16.12.2026 11:12, MoveEye 5.0.1); Vorschläge auch, wenn die Karte später bereit ist als die Liste (Besitzer 24.12.2026, MoveEye 5.29.0)
 - Funktionen: `bk_dir`, `bk_dl_dir`, `bk_pinned`, `bk_key`, `bk_reset`, `bk_installed`, `_bk_json`, `bk_meta`, `bk_heights`, `bk_xz`, `bk_ll`, `bk_in`, `bk_H`, `bk_height`, `bk_line`, `kh_line`, `kt_row`, `simvals_take`, `_bk_sim`, `bk_found`, `bk_geheim`, `bk_secret_total`, `_bk_pt`, `_bk_f`, `bk_live`, `bk_space_ok`, `bk_download`, `bk_delete`, `bk_orte`, `bk_vorschlaege`, `bk_state`, `bk_tour_sim`, `_639zzzzzt_routes`, `bk_tx`, `kq_page`, `_help_bk`, `bergkarte_selftest`
 - Routen: `/karte/berg/<key>/<path:fp>`, `/api/karte/berg (POST)`, `/api/karte/berg/hoehe`, `/api/karte/berg/vorschlaege`
 - überschreibt: `kh_line` (639zzx); `kq_page` (639zzzzo); `kt_row` (639zzx); `simvals_take` (639zb)
@@ -5023,7 +5039,7 @@ Simulator «von Hand gewählt» bleibt gewählt, «Freigeben» (Besitzer 20.12.2
 
 ### `639zzzzzzzzzzzzzmc_tresor_seite.py` · 560 Zeilen
 «🔐 Tresor», die Seite /tausch/tresor (öffnen, Dateien, Notizen, Zugangsdaten, Papierkorb, Notfall-Papier zum
-- Einstieg (Kopf): TRESOR_PAGE, tresor_page_html(), _pf_639zzzzzzzzzzzzzmc() (PAGE_FILTERS: Kachel im Rucksack), _HX_TRESOR
+- Einstieg (Kopf): TRESOR_PAGE, tresor_page_html(), _pf_639zzzzzzzzzzzzzmc() (PAGE_FILTERS: Kachel im Rucksack), TRESOR_TX
 - Entscheide (Kopf): Besitzer 24.12.2026 00:17 (Codewort): Restzeit sichtbar, «Jetzt schliessen», zu beim Verlassen der Seite; Passwörter verdeckt bis zum Antippen; Notfall-Papier beim Einrichten drucken; beide Codes verloren = weg, das vorher bestätigen; nie Namen, Anzahl oder Grösse, solange er zu ist
 - Funktionen: `tresor_page_html`, `_pf_639zzzzzzzzzzzzzmc`, `tausch_guest_html`, `tresor_seite_selftest`
 - überschreibt: `tausch_guest_html` (639zzx)
@@ -5212,6 +5228,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `anim_test.gd` – Test «Animationen verbessern» (31.10.2026, anim_mensch.gd / anim_tier.gd / anim_spuren.gd / anim_kamera.gd), ohne Bild:
 - `animation_test.py` – Test «Animationen und CPU-Chip» (Teil 639zzze).
 - `ansichten_test.py` – Test «Drei Kamera-Ansichten» (Teil 639zv) im Browser.
+- `anzeige_logo_test.py` – Test «Anzeige»: 3× schnell auf das MoveEye-Logo tippen (Teil 639sb, Besitzer 23.12.2026 23:26, Codewort).
 - `apple_home_test.py` – Test «🏠 Apple Home» (Teil 639zzzo) – ohne echte Installation, ohne echtes sudo, ohne echtes systemd:
 - `aufnahme_8gb_test.py` – Test «Aufnahmeordner 8 GB» (4.18.1, Teil 639zzzzs, Wunsch des Besitzers, Karte 32 GB):
 - `aufnahme_codec_test.py` – Test: Aufnahme mit Ersatz-Encoder (MoveEye 4.14.1, Teil 420 open_writer) – nie ohne Aufnahme, wenn ein Encoder fehlt.
@@ -5281,6 +5298,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `claude_zeigen_test.py` – Test «Chatten mit Claude»: Bilder / Videos im Chat zeigen und Fragebogen-Karten (Teil 639zzzzk_claude_zzzzz_zeigen) – Ersatz-Cloud,
 - `controller_pi_test.py` – Test «🎮 Game-Controller direkt am Pi» (MoveEye Teil 639zzzzzzzzx) – an der gebauten Datei, in einem eigenen Temp-Datenordner.
 - `cpu_titel_test.gd` – CPU-Anzeige (Besitzer 22.12.2026): Text der Titelzeile, im Vollbild beim Logo, kein Reiter «CPU» mehr.
+- `daemmerung_test.gd` – Test «Prüfstand: Dämmerung nach der Sonne» (Sim 3.132.0, Besitzer 23.12.2026), ohne Bild, echter Simulator:
 - `dateimanager_test.py` – Test Dateimanager im Digitalen Rucksack (Teil 639zzzzzzzt) – ohne Kamera, ohne echten USB-Stick:
 - `demo_start_test.py` – Test für demo_start.py («MoveEye beim Host», Teil 639zzzzw) – ohne Netz, ohne Browser, mit einem Wegwerf-Schlüssel.
 - `deutsch_luecken_test.py` – Test «deutsche Lücken» (Teil 639zzl): keine englischen Texte im deutschen Web, wo es den deutschen Text gibt.
@@ -5415,6 +5433,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `kit_spielpruefung_k6_test.gd` – Funde der Spielprüfung vom 22.12.2026, Kapitel 6 «Das versteckte Tal» – der leuchtende Punkt führt den Weg entlang:
 - `kit_spielpruefung_test.gd` – Funde der Spielprüfung vom 22.12.2026 («Die Karte des Grossvaters», Kapitel 1, 2, 3 und 5) – je Fund eine Prüfung, die vorher
 - `kit_stand_test.gd` – Fortschritt der 7 Kapitel von «Die Karte des Grossvaters» (kit_stand.gd, Spielprüfung 22.12.2026, Fund P1):
+- `kit_stimmen_test.gd` – Test «Alle sprechen» (Besitzer 23.12.2026): die Stimmen der «Karte des Grossvaters», ohne Bild, mit der echten Welt (main.tscn):
 - `kit_weg_test.gd` – Erreichbarkeit des ganzen Parcours (Grossvater-Neubau, Besitzer 21.11.2026: in Szene 6 kam er nicht zum Brückenkopf - ein
 - `klang_alt_export.gd` – Die alten, im Code erzeugten Trailer-Klänge (trailer_ton.gd synth) als WAV-Dateien – für werkzeuge/klang_bauen.py
 - `klang_bauen.py` – Trailer-Klänge bauen (Besitzer 01.11.2026: «Musik und Geräusche im Trailer klingen furchtbar»).
@@ -5486,6 +5505,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `pi_systemupdate_test.py` – Test «🔄 Pi-System aktualisieren» (Teil 639zzzzzzzzzzu): Betriebssystem-Pakete des Pi (apt) prüfen und installieren.
 - `piper_stimmen.py` – Piper-Stimmen (MoveEye Teil 639zzb): die festen Werte (Revision, Grösse, Prüfsumme) in PIPER_VOICES prüfen und ergänzen.
 - `piper_test.py` – Tests der Piper-Stimme (MoveEye Teil 639zzb) ohne Internet und ohne echte Stimme.
+- `planer_test.gd` – Test «Aufstell-Planer: Weitwinkel» (Besitzer 23.12.2026), ohne Bild, echter Simulator:
 - `platte_packen.py` – Druckplatte zusammenstellen (real-spezialteile, Besitzer 13.12.2026): Teile (STL, schon in Druck-Lage) auf das Bett des Bambu X2D
 - `privatplatz_test.gd` – Test «Privatsphäre am Platz» und die neuen Einbruch-Abläufe (Wünsche Nr. 2 und 3, 07.11.2026), ohne Bild:
 - `probebau.py` – Probe-Bau für Helfer (Pi-Aufträge): setzt quelle/ wie werkzeuge/bauen.py zusammen, schreibt aber NUR in einen eigenen Ordner
@@ -5523,6 +5543,7 @@ Start: Befehlszeile, Selbsttest, Programmstart.
 - `roboter_ki_lernen_test.gd` – Test «Gang-KI lernen» (roboter_ki_lernen.gd, Stufe 3). Ohne Bild. Geprüft:
 - `roboter_klassisch_test.gd` – Test «Roboter-Labor, klassische Laufroboter» (Besitzer 28.11.2026 14:40): Vierbeiner und Sechsbeiner. Ohne Bild.
 - `roboter_menue_test.gd` – Test «Roboter-Labor, Menü» (Besitzer, Fragebogen 28.11.2026 14:49: 5 Reiter statt 9, Gruppen, Suche – nichts entfernt,
+- `roboter_pro_test.gd` – CI: --fixed-fps 120
 - `roboter_ring_oeffnen_test.gd` – Test «Roboter-Labor: Ring öffnen» (Besitzer 28.11.2026: «Gerade» brachte den Roboter nicht aus dem Ring, er kämpfte gegen
 - `roboter_steuerung_test.gd` – Test «Roboter-Labor: Steuerung und Körper verschieben» (roboter_steuerung.gd, Besitzer 28.11.2026). Ohne Bild. Geprüft:
 - `roboter_test.gd` – Test «Roboter-Labor» (roboter_labor.gd, roboter_modell.gd, roboter_bewegung.gd): der Segment-Roboter des Besitzers in
@@ -5989,6 +6010,10 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_klassisch_modell.gd` – Roboter-Labor, klassische Laufroboter (Besitzer 28.11.2026, Fragebogen 14:40): «Vierbeiner» (ein Körper, 4 Beine, wie
 - `roboter_labor.gd` – «Roboter-Labor» (Besitzer 22.11.2026, Fragebogen 15:36–15:40): eine eigene kleine 3D-Welt für den Segment-Roboter des
 - `roboter_modell.gd` – Roboter-Labor (Besitzer 22.11.2026, Fragebogen 15:36–15:40): der Segment-Roboter des Besitzers als Physik-Modell.
+- `roboter_pro_arm.gd` – Roboter-Labor «Vierbeiner Pro»: der Kamera-Arm (Besitzer 23.12.2026). 3 Antriebe (ay schwenken, ah heben, ak knicken); die Kamera
+- `roboter_pro_bewegung.gd` – Roboter-Labor «Vierbeiner Pro»: Bein-Rechnung, Füsse, Gangarten, Rückenlage (roboter_pro_modell.gd, Besitzer 23.12.2026).
+- `roboter_pro_modell.gd` – Roboter-Labor «Vierbeiner Pro» (Besitzer 23.12.2026, 21:18): ein eigener, grösserer Laufroboter; der «Vierbeiner» (k4) bleibt.
+- `roboter_pro_seiten.gd` – Roboter-Labor «Vierbeiner Pro»: was im Labor nur für ihn gilt - Aufbau (bauen), Bedienfeld-Gruppen, Tasten und Controller
 - `roboter_start.gd` – Roboter-Labor direkt öffnen (Kachel «🤖 Roboter-Labor» der Homepage, Besitzer 22.11.2026): Startoption --roboter, im
 - `roboter_steuerung.gd` – Roboter-Labor: Steuerung (Besitzer 23.11.2026, freigegeben 28.11.2026) - Tastatur, Controller (Godot-Joypad) und Maus.
 - `roboter_stick.gd` – Virtueller Stick fürs Roboter-Labor (Besitzer 28.11.2026 14:47): eine Komponente, mehrfach nutzbar (untere Leiste, Seite

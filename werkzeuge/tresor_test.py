@@ -377,6 +377,7 @@ def teil_5(m, code, D, ids, datei):
     m2.post("admin", {"action": "aside", "sure": True})
     ok(not m2.ns["trs_exists"]() and m2.post("Anna", {"action": "aside", "sure": True})["_c"] == 403 and len(glob.glob(os.path.join(m2.home, "tresor.alt-*"))) == 2 and m2.post("admin", {"action": "setup", "password": PW, "sure": True})["ok"], "beide Codes verloren: beiseitelegen (nur Admin), neu beginnen, nichts gelöscht")
     # Stromausfall genau zwischen den zwei Umbenennungen
+    warte(m2)                                                # «MoveEye sichern» schreibt nach dem Einrichten im Hintergrund: sonst läuft es mitten in die Umbenennung (Test-Wettlauf)
     d = os.path.join(m2.home, "tresor"); os.rename(d, os.path.join(m2.home, "tresor.bereit"))
     ok(m2.ns["trs_exists"]() and os.path.isdir(d), "Stromausfall beim Einspielen: der geprüfte neue Tresor rückt nach")
     shutil.rmtree(tmp, ignore_errors=True)

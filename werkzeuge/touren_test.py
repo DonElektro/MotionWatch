@@ -339,6 +339,17 @@ def teil_a(datei):
     srv.tamper.discard("/hoehen-1/hoehe-ch-1.bin")
     api({"action": "hoehe_install"}, H); warten()
     ok(ns["kh_installed"]() and DL["done"] and not DL["msg"], "geladen, geprüft, eingeschaltet")
+    # 24.12.2026: the download ends exactly while kh_state() looks at the file - never «done» together with «not installed»
+    inst, vorher = ns["kh_installed"], dict(DL)
+    def endet_gerade():
+        DL.update(running=False, done=True, phase="")
+        return False
+    try:
+        DL.update(running=True, done=False, phase="unpack"); ns["kh_installed"] = endet_gerade
+        z = ns["kh_state"]()
+    finally:
+        ns["kh_installed"] = inst; DL.update(vorher)
+    ok(not z["on"] and z["dl"]["running"] and not z["dl"]["done"], "Zustand genau am Ende des Ladens: nie «fertig» und zugleich «nicht installiert»")
     K = ns["kh_file"]()
     import numpy as np
     rnd = random.Random(3); worst = 0.0
@@ -636,7 +647,7 @@ def teil_b(datei, web, bilder, tour=""):
                 for _i in range(120):
                     if req("/api/touren")[1].get("hoehe", {}).get("on"):
                         break
-                    time.sleep(0.5)
+                    pg.wait_for_timeout(500)   # not time.sleep: ctx.route() lets the requests of the page through only while Playwright runs
                 ok(req("/api/touren")[1]["hoehe"]["on"], "Höhenpaket über die Seite geladen")
                 pg.wait_for_selector("#kt-hdel", timeout=15000)
                 pg.tap(".kt-li"); pg.wait_for_selector("#kt-detail:not([hidden]) svg.kt-prof", timeout=15000)

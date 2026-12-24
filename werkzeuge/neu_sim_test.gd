@@ -11,7 +11,7 @@ extends SceneTree
 
 const AB_VERSION := "3.126.0"
 const ALT := "3.125.0"                 # zuletzt gesehen: alles ab 3.126.0 ist neu
-const NEU := "3.131.0"
+const NEU := "3.132.0"
 const SPRACHEN := ["de", "en", "fr", "it", "rm"]
 const V = preload("res://scripts/versionen.gd")
 const Data = preload("res://scripts/neu_data.gd")
@@ -229,11 +229,17 @@ func _zeilen_passen(was: String) -> void:
 # ---- 3. die Links ----------------------------------------------------------------------------------------------------------
 func ziel_offen(id: String, z: Dictionary) -> bool:
 	match id:
+		"3.132.0:vierbeiner_pro":
+			return main.roboter.is_open() and main.roboter.pro()
+		"3.132.0:planer":
+			return main.planner.is_visible_in_tree()
+		"3.132.0:daemmerung":
+			return main.pruef.is_visible_in_tree()
 		"3.131.0:assistent":
 			return main.gamewiz.shown and main.gamewiz.is_visible_in_tree()
 		"3.128.0:figur":
 			return main.explore.person != null and main.explore.person.gestalten != null and main.explore.person.gestalten.offen
-		"3.127.0:kapitel7":
+		"3.127.0:kapitel7", "3.132.0:stimmen":
 			return main.kit != null and (main.kit._start_karte_offen or main.kit.waehler_offen())
 		"3.126.0:quad":
 			return main.roboter.is_open() and main.roboter.fahrzeug()
@@ -248,12 +254,18 @@ func ziel_offen(id: String, z: Dictionary) -> bool:
 
 func ziel_zu(id: String) -> void:
 	match id:
+		"3.132.0:vierbeiner_pro":
+			main.roboter.close()
+		"3.132.0:planer":
+			main.planner.open(false)
+		"3.132.0:daemmerung":
+			main.pruef.open(false)
 		"3.131.0:assistent":
 			main.gamewiz.close_wiz()
 		"3.128.0:figur":
 			main.explore.person.gestalten.zeigen(false)
 			main.explore.set_on(false)
-		"3.127.0:kapitel7":
+		"3.127.0:kapitel7", "3.132.0:stimmen":
 			if main.kit._start_karte_offen:
 				var x: Button = null
 				for b in main.kit._sk_layer.find_children("*", "Button", true, false):
@@ -347,9 +359,9 @@ func _merken() -> void:
 	ok("Enter auf OK: erledigt", not n.visible and str(main.news_seen) == NEU)
 	neustart(NEU)
 	ok("OK: kommt nicht mehr", await bleibt_weg())
-	neustart(NEU, "3.132.0")
-	ok("neues Update: wieder da" if n.punkte().has("3.132.0") else "Update ohne Eintrag und Text: kein leeres Fenster", (await da(4.0)) == n.punkte().has("3.132.0"))
-	neustart("3.130.0")
+	neustart(NEU, "3.133.0")
+	ok("neues Update: wieder da" if n.punkte().has("3.133.0") else "Update ohne Eintrag und Text: kein leeres Fenster", (await da(4.0)) == n.punkte().has("3.133.0"))
+	neustart("3.131.0")
 	ok("nächste Version nach einem OK: wieder da, nur diese", await da() and n.offen().size() == 1)
 	n.close(false)
 	main.news_links = "off"

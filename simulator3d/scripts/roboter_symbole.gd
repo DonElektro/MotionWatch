@@ -85,6 +85,21 @@ const SYM := {
 		+ "<path d=\"M6 12.5L6 20M15 12.5L15 20\"/>{boden}",
 	"sitzen": "<path d=\"M5 17L15.5 9\" stroke-width=\"4.2\"/><rect x=\"16\" y=\"4\" width=\"4.5\" height=\"4\" rx=\"1.2\"/>"
 		+ "<path d=\"M14.5 10.5L15 20M5 17L9 19L5.5 20.5\"/>{boden}",
+	# ---- Vierbeiner Pro (23.12.2026) ----------------------------------------------------------------------------------------
+	"ducken": "<rect x=\"4\" y=\"12\" width=\"15\" height=\"4\" rx=\"1.6\"/><path d=\"M6 16L2.5 18L6 20.5M17 16L20.5 18L17 20.5\"/>{boden}"
+		+ "<path d=\"M11.5 3V9M9 6.5L11.5 9L14 6.5\" stroke-width=\"1.5\"/>",
+	"strecken": "<rect x=\"4\" y=\"5\" width=\"15\" height=\"4\" rx=\"1.6\"/><path d=\"M6 9L5.5 20.5M17 9L17.5 20.5\"/>{boden}"
+		+ "<path d=\"M11.5 19V12M9 14.5L11.5 12L14 14.5\" stroke-width=\"1.5\"/>",
+	"winken": "<rect x=\"2.5\" y=\"10\" width=\"13\" height=\"4\" rx=\"1.6\"/><path d=\"M4.5 14L4 20.5M11 14L11.5 20.5M15 11L19 8L18 3.5\"/>{boden}"
+		+ "<path d=\"M20.5 2.5A3 3 0 0 1 21.5 5.5M15.5 5.5A3 3 0 0 1 15.3 2.5\" stroke-width=\"1.2\"/>",
+	"knie_vorne": "<rect x=\"3\" y=\"6\" width=\"13\" height=\"4\" rx=\"1.6\" F/><path d=\"M14 10L18 15L14 20.5\" stroke-width=\"2\"/><path d=\"M14 10L10 15L14 20.5\" stroke-width=\"1.2\" opacity=\".55\"/><path d=\"M5 10V20.5\" stroke-width=\"1.2\"/>{boden}",
+	"knie_hinten": "<rect x=\"8\" y=\"6\" width=\"13\" height=\"4\" rx=\"1.6\" F/><path d=\"M10 10L6 15L10 20.5\" stroke-width=\"2\"/><path d=\"M10 10L14 15L10 20.5\" stroke-width=\"1.2\" opacity=\".55\"/><path d=\"M19 10V20.5\" stroke-width=\"1.2\"/>{boden}",
+	"drehen": "<rect x=\"5\" y=\"9.5\" width=\"14\" height=\"5\" rx=\"1.6\" F/><path d=\"M3.5 7.5A9.5 9.5 0 0 1 19.5 5.5\" stroke-width=\"1.7\"/><path d=\"M20 2.2V6H16.2\" stroke-width=\"1.7\"/>"
+		+ "<path d=\"M20.5 16.5A9.5 9.5 0 0 1 4.5 18.5\" stroke-width=\"1.7\"/><path d=\"M4 21.8V18H7.8\" stroke-width=\"1.7\"/>",
+	"arm_normal": "<rect x=\"2\" y=\"13\" width=\"10\" height=\"4\" rx=\"1.4\" F/><path d=\"M12 15L15 9L18 8.5\" stroke-width=\"1.7\"/><rect x=\"17.5\" y=\"6.5\" width=\"4.5\" height=\"4\" rx=\"1\"/>{boden}",
+	"arm_hoch": "<rect x=\"2\" y=\"15\" width=\"10\" height=\"4\" rx=\"1.4\" F/><path d=\"M12 17L13 9L14 4.5\" stroke-width=\"1.7\"/><rect x=\"14\" y=\"2.5\" width=\"4.5\" height=\"4\" rx=\"1\"/><path d=\"M20.5 15V8M18.5 10L20.5 8L22.5 10\" stroke-width=\"1.3\"/>{boden}",
+	"arm_tief": "<rect x=\"6\" y=\"5\" width=\"11\" height=\"4\" rx=\"1.4\" F/><path d=\"M17 7L19.5 9L18 14.5H14\" stroke-width=\"1.7\"/><rect x=\"9.5\" y=\"12.5\" width=\"4.5\" height=\"4\" rx=\"1\"/><path d=\"M7 9V20.5\" stroke-width=\"1.3\"/>{boden}",
+	"arm_mulde": "<path d=\"M3 9H10V13H21V18H3Z\" stroke-width=\"1.6\"/><path d=\"M20 10.5H13\" stroke-width=\"2.4\"/><path d=\"M17 3V7.5M15 5.5L17 7.5L19 5.5\" stroke-width=\"1.4\"/>",
 	"liegen": "<rect x=\"3.5\" y=\"15.5\" width=\"13\" height=\"4\" rx=\"1.6\"/><rect x=\"16.5\" y=\"13\" width=\"4.5\" height=\"4\" rx=\"1.2\"/>"
 		+ "<path d=\"M14 19.5L21 20M4.5 19.5L1.5 20\"/>{boden}",
 	# ---- Ganze Abläufe -----------------------------------------------------------------------------------------------------
@@ -189,7 +204,7 @@ const SYM := {
 }
 
 # Symbol-Schlüssel für Einträge, deren Namen anders heissen (Gangarten / Posen / Abläufe / Methoden)
-const ALIAS := {"a": "ring_a", "b": "ring_b", "c": "ring_c", "frei": "v_frei", "seite": "v_seite", "oben": "v_oben",
+const ALIAS := {"krabbeln": "kriechen_drunter", "a": "ring_a", "b": "ring_b", "c": "ring_c", "frei": "v_frei", "seite": "v_seite", "oben": "v_oben",
 		"roboter": "v_roboter", "eine": "messen", "hoehe": "reihe_hoehe", "spur": "reihe_spur"}
 
 static var _cache := {}
@@ -267,6 +282,9 @@ static func _modell(id: String) -> String:
 		for x in xs:
 			out += "<rect x=\"%.1f\" y=\"3\" width=\"4.6\" height=\"3.6\" rx=\"1\" F/><rect x=\"%.1f\" y=\"17.4\" width=\"4.6\" height=\"3.6\" rx=\"1\" F/>" % [x - 2.3, x - 2.3]
 		return out
+	if id == "kp":                                      # Vierbeiner Pro (23.12.2026), from the side like its sketch: knees out, camera arm
+		return "<rect x=\"3.5\" y=\"8\" width=\"13\" height=\"4.4\" rx=\"1.2\" F/><path d=\"M5.2 12L2.8 16L5.2 20M14.8 12L17.2 16L14.8 20\" stroke-width=\"1.7\"/>" \
+				+ "<path d=\"M3.6 20.8H6.8M13.2 20.8H16.4\" stroke-width=\"1.6\"/><path d=\"M16.5 9.6L18.8 5.4L20.4 4\" stroke-width=\"1.3\"/><rect x=\"19.8\" y=\"2.2\" width=\"3.4\" height=\"2.8\" rx=\"0.7\" F/>"
 	var legs := 3 if id in ["k6", "sechs"] else 2
 	out += "<rect x=\"4\" y=\"9\" width=\"13\" height=\"6\" rx=\"2\" F/><rect x=\"17.5\" y=\"9.8\" width=\"4\" height=\"4.4\" rx=\"1.2\"/>"
 	for i in legs:

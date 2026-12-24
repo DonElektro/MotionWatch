@@ -677,6 +677,9 @@ func _aktion(schritte: Array) -> void:
 const SCHNAUZE_H := 0.25              # m über den Pfoten: von dort bellt sie
 
 
+var bell_ms := -100000                 # when she barked last (kit_abenteuer.gd: «Wuff!» does not bark twice)
+
+
 func bellen(p: Vector3, n := 2, wer = null) -> void:
 	"""Kleiner Terrier: Bellen mit Grundton um 500–700 Hz, je ≈ 0,15 s. Der Ton kommt von der Figur selbst (wer, sonst Maggie),
 	auf ihrer wirklichen Höhe (3.127.0: ppos() hat Höhe 0 – in hohen Tälern lag der Ton Hunderte Meter unter dem Boden);
@@ -687,6 +690,7 @@ func bellen(p: Vector3, n := 2, wer = null) -> void:
 	var notes := []
 	for i in range(n):
 		notes.append([i * 0.28, 0.16, 720.0, 520.0, 1.0])
+	bell_ms = Time.get_ticks_msec()
 	sound(p, "bark", notes, -2.0, -8.0)
 
 

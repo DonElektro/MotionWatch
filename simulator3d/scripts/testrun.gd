@@ -36,6 +36,11 @@ const NACHT := [
 	{"name": "Tiefe Nacht", "hour": 2.5, "until": 4.5, "weather": "clear", "wind": 5.0, "visits": ["hedgehog", "fox", "-", "cat", "marten"]},
 	{"name": "Morgendämmerung", "hour": 4.5, "until": 6.0, "weather": "clear", "wind": 20.0, "visits": ["deer", "-", "hare", "deer"]},
 ]
+# Sim 3.132.0 (Besitzer 23.12.2026): «Dämmerung» = die Uhrzeit, zu der die Sonne am eingestellten Datum abends so viele Grad
+# über (+) / unter (-) dem Horizont steht. Vorher fest 20:18-20:48: im Dezember tiefe Nacht, im Juni heller Tag. «hour» bleibt
+# als Nennzeit (Abstände der Besucher, «dark»). Alle anderen Phasen und «Ganze Nacht» rechnen unverändert.
+const DAEMMERUNG := -3.0
+const DAEMMERUNG_AB := "3.132.0"
 const PLANS := {
 	"standard": {"name": "Standard (Tag, Wind, Nacht, Regen · etwa 5 Min.)", "phases": STANDARD},
 	"quick": {"name": "Kurz (Tag und Nacht · etwa 2½ Min., für die automatische Optimierung)", "phases": [
@@ -57,24 +62,24 @@ const PLANS := {
 		{"name": "Nacht mit Infrarot, Nachbarn gehen zum WC", "hour": 23.0, "weather": "clear", "wind": 10.0, "cond": ["ir"], "visits": ["-", "platz_besuch", "-"]}]},
 	"tarnen": {"name": "Tarnen und Kriechen (Tarnkleidung, robben, Schirm, Karton · etwa 4½ Min.)", "scene": "tarnen", "every": 16.0, "phases": [
 		{"name": "Tag, Tarnkleidung und Robben", "hour": 13.0, "weather": "clear", "wind": 10.0, "dists": [6.0, 8.0, 10.0, 7.0], "visits": ["tarn_robben", "tarn_schirm", "tarn_karton", "tarn_robben"]},
-		{"name": "Dämmerung", "hour": 20.3, "weather": "cloudy", "wind": 15.0, "dists": [6.0, 8.0, 10.0], "visits": ["tarn_robben", "tarn_karton", "tarn_schirm"]},
+		{"name": "Dämmerung", "hour": 20.3, "sonne": DAEMMERUNG, "weather": "cloudy", "wind": 15.0, "dists": [6.0, 8.0, 10.0], "visits": ["tarn_robben", "tarn_karton", "tarn_schirm"]},
 		{"name": "Nacht mit Infrarot", "hour": 23.0, "weather": "clear", "wind": 10.0, "cond": ["ir"], "dists": [5.0, 6.5, 8.0], "visits": ["tarn_robben", "tarn_schirm", "tarn_karton"]}]},
 	"velodieb": {"name": "Velodieb (schnell hin, Velo greifen, weg – Reaktionszeit · etwa 4 Min.)", "scene": "velodieb", "every": 18.0, "phases": [
 		{"name": "Tag", "hour": 14.0, "weather": "clear", "wind": 10.0, "visits": ["velodieb", "-", "velodieb"]},
-		{"name": "Dämmerung", "hour": 20.4, "weather": "cloudy", "wind": 15.0, "visits": ["velodieb", "-"]},
+		{"name": "Dämmerung", "hour": 20.4, "sonne": DAEMMERUNG, "weather": "cloudy", "wind": 15.0, "visits": ["velodieb", "-"]},
 		{"name": "Nacht mit Infrarot", "hour": 23.5, "weather": "clear", "wind": 10.0, "cond": ["ir"], "visits": ["velodieb", "-", "velodieb"]}]},
 	# 3D-4.x «Gegenstände» (objekte_plus.gd TEST_SET): things in front of the head camera - fluttering, swinging, glowing, luring.
 	# Persons and animals count as truth; the things the AI does not know must not give a push («lure» = an animal goes to a lure,
 	# robots = no persons). Only on Sundays / by hand (not in «quick»).
 	"gegenstaende": {"name": "Gegenstände (Wind, Lampen, Feuer, Lockmittel, Wertsachen vor der Kamera – unbekannte Dinge dürfen nicht alarmieren · etwa 5 Min.)", "props": true, "every": 16.0, "phases": [
 		{"name": "Tag, Böen (Fahne, Plastiksack, Ballon, Wäsche, Tor, Obstbaum)", "hour": 13.0, "weather": "cloudy", "wind": 55.0, "visits": ["person", "-", "lure", "robomower", "person"]},
-		{"name": "Dämmerung, Tiere am Lockmittel", "hour": 20.6, "weather": "clear", "wind": 25.0, "visits": ["lure", "-", "person", "lure"]},
+		{"name": "Dämmerung, Tiere am Lockmittel", "hour": 20.6, "sonne": DAEMMERUNG, "weather": "clear", "wind": 25.0, "visits": ["lure", "-", "person", "lure"]},
 		{"name": "Nacht mit Infrarot (Lampe mit Bewegungsmelder, Feuer, Kerze, Solarleuchten)", "hour": 23.0, "weather": "clear", "wind": 30.0, "cond": ["ir"], "visits": ["lure", "person", "-", "delivery_bot", "e_trotti"]}]},
 	# Paket «Fahrzeuge» (fahrzeuge.gd): vehicles at night - pass on the road / through the picture, high beam, headlights at
 	# the camera, a car parks and people get out (they count as truth), bikes with and without light (riders = persons).
 	# Cars are no persons: a push while only a car was there is «falsch» (cause «Fahrzeug …»). Only on Sundays / by hand.
 	"fahrzeuge": {"name": "Fahrzeuge in der Nacht (vorbeifahren, Fernlicht, Blendung, parkieren, Velos – Autos dürfen nicht alarmieren · etwa 5 Min.)", "fz": true, "every": 15.0, "phases": [
-		{"name": "Dämmerung, Abblendlicht, Velo mit Licht", "hour": 20.8, "weather": "clear", "wind": 10.0, "visits": ["fz_pass", "fz_bike", "-", "fz_pass", "person"]},
+		{"name": "Dämmerung, Abblendlicht, Velo mit Licht", "hour": 20.8, "sonne": DAEMMERUNG, "weather": "clear", "wind": 10.0, "visits": ["fz_pass", "fz_bike", "-", "fz_pass", "person"]},
 		{"name": "Nacht mit Infrarot: Fernlicht, Scheinwerfer auf die Kamera, Töff", "hour": 23.0, "weather": "clear", "wind": 5.0, "cond": ["ir"], "visits": ["fz_pass_high", "fz_toward", "fz_moto", "person", "fz_pass_high"]},
 		{"name": "Nacht: Auto parkiert, Leute steigen aus, Wohnmobil, E-Trottinett", "hour": 0.5, "weather": "clear", "wind": 5.0, "cond": ["ir"], "visits": ["fz_arrive", "fz_trotti", "fz_camper", "fz_bike", "-"]}]},
 	# real-wetter (wetter.gd): rain strength, visibility, ground fog, lens drops / fog, snow cover, lightning. «wetter» = the
@@ -478,10 +483,21 @@ func stop(finished := false) -> void:
 	paint()
 
 
+func phase_hour(ph: Dictionary) -> float:
+	"""the clock at the start of a phase: «sonne» = by the height of the sun on the date of the scene, else «hour»"""
+	if ph.has("sonne") and main.jahreszeiten != null:
+		var J = main.jahreszeiten
+		var pl: Vector2 = J._place()
+		var h: float = J._cross(J.doy(), pl.x, pl.y, float(ph["sonne"]), false)
+		if h >= 0.0:
+			return h
+	return float(ph["hour"])
+
+
 func _start_phase(i: int) -> void:
 	phase = i
 	var ph: Dictionary = PHASES[i]
-	main.set_hour(float(ph["hour"]))
+	main.set_hour(phase_hour(ph))
 	main.weather = ph["weather"]
 	main.wind = float(ph["wind"])
 	for k in main.cond:                                   # the difficult conditions of this phase only
@@ -868,7 +884,7 @@ func _make_report() -> void:
 		lat_all.append_array(lats)
 		tp += pn
 		td += pd
-		phs.append({"name": PHASES[i]["name"], "persons": pn, "persons_detected": pd, "animals": an, "animals_reported": ar,
+		phs.append({"name": PHASES[i]["name"], "sun_deg": PHASES[i].get("sonne", null), "hour_real": snappedf(phase_hour(PHASES[i]), 0.01), "persons": pn, "persons_detected": pd, "animals": an, "animals_reported": ar,
 				"false_alarms": fa, "latency_s": snappedf(lat, 0.1), "missed": missed, "not_visible": hidden, "missed_why": why,
 				"animals_as_person": as_person, "hour": PHASES[i]["hour"], "weather": PHASES[i]["weather"], "wind": PHASES[i]["wind"],
 				"cond": PHASES[i].get("cond", []), "dark": float(PHASES[i]["hour"]) < 6.0 or float(PHASES[i]["hour"]) > 20.5,
@@ -897,7 +913,9 @@ func _make_report() -> void:
 			"phases": phs, "truth_cams": truth_cams, "visitors": each, "mult": mult,
 			"realism": {"fx": bool(main.realism.fx_on), "look": bool(main.realism.real_on)} if main.realism != null else {},
 			"szene": _props_rep if not _props_rep.is_empty() else (main.szenen.report_extra(self) if main.szenen != null else {}),
-			"note": ("Wahrheit: sichtbar für Kopf- oder Weitwinkel-Kamera" if truth_cams.size() > 1 else "Wahrheit: sichtbar für die Kopfkamera") + " (frei, gross genug, genug Licht) – nachts auch für die Wärmebildkamera (warm und gross genug)."}
+			"note": ("Wahrheit: sichtbar für Kopf- oder Weitwinkel-Kamera" if truth_cams.size() > 1 else "Wahrheit: sichtbar für die Kopfkamera") + " (frei, gross genug, genug Licht) – nachts auch für die Wärmebildkamera (warm und gross genug)." +
+					(" «Dämmerung» richtet sich ab Sim %s nach der Sonne (%d° unter dem Horizont) – nicht mit älteren Werten dieser Phasen vergleichen." % [DAEMMERUNG_AB, int(-DAEMMERUNG)]
+					if PHASES.any(func(q): return q.has("sonne")) else "")}
 	info = "Testlauf fertig: Personen erkannt %d von %d (%d %%), Reaktionszeit %s, %s, Flackern %d, Geräuschalarme %d." % [
 			td, tp, int(report["rate"]), ("%.1f s" % lat_avg) if lat_avg >= 0.0 else "–",
 			("Pushes richtig %d / falsch %d" % [pa["ok"], pa["false"]]) if _push_known else "Pushes unbekannt (MoveEye zu alt)", falses.size(), noises.size()]

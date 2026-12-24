@@ -25,7 +25,8 @@ Features
   (Ältere Einträge: in der Zusatzdatei moveeye_daten_X_Y_Z.zip; vollständig in quelle/000_kopf_aenderungen.py)
   * 5.29.0: Karte: «Umsehen» – das Handy drehen und neigen steuert den Blick auf der 3D-Karte (Gipfel, Kompass, Sonne und Mond,
     Höhen-Regler). Handy-Hotspot: nach dem Einschalten wird sofort gesucht (vorher bis 5 Minuten nicht). Links auf eine
-    Einstellung gehen auch auf einem ausgelasteten Gerät auf. «Schweiz | Bergtal» gilt nur noch in diesem Browser
+    Einstellung gehen auch auf einem ausgelasteten Gerät auf. «Schweiz | Bergtal» gilt nur noch in diesem Browser;
+    die Vorschläge im Bergtal erscheinen auch, wenn die Karte langsam lädt
   * 5.28.0: Vollbild: eigene Tasten und Anzeigen in den schwarzen Streifen neben dem Bild (Uhr, Akku, Radio, ＋; lange drücken =
     ordnen)
   * 5.27.0: ▶ Tour abspielen: gespeicherte Touren als Flug über die 3D-Karte, die Kamera folgt der Route schräg von hinten, die
@@ -327,7 +328,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_29_0.zip"
-ZD_SHA256 = "78b8ce1c1211bd4ea05040f065655c5ed52a21a8bec3366c6e110ad46e34cf35"
+ZD_SHA256 = "f2b439ab9b5b3b48e8467712059d8cd9567519ec5d9d46e876a980fa6d854e39"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -73312,7 +73313,14 @@ false
 "rm":"Tar la charta ›"
 }
 }
-]
+],
+"klein":{
+"de":"Korrekturen: Der Handy-Hotspot wird nach dem Einschalten sofort gesucht, Links zu Einstellungen gehen auch bei viel Last auf, «Schweiz | Bergtal» gilt pro Browser, die Vorschläge im Bergtal bleiben nie leer.",
+"en":"Fixes: the phone hotspot is searched right after switching on, links to settings also open under heavy load, “Switzerland | Bergtal” is kept per browser, the suggestions in the Bergtal never stay empty.",
+"fr":"Corrections : le point d’accès du téléphone est cherché dès l’allumage, les liens vers les réglages s’ouvrent même en forte charge, « Suisse | Bergtal » vaut par navigateur, les propositions du Bergtal ne restent jamais vides.",
+"it":"Correzioni: l’hotspot del telefono viene cercato subito dopo l’accensione, i link alle impostazioni si aprono anche sotto carico, «Svizzera | Bergtal» vale per browser, le proposte del Bergtal non restano mai vuote.",
+"rm":"Correcturas: il hotspot dal telefonin vegn tschertgà directamain suenter l’envidar, colliaziuns tar configuraziuns s’avran era cun blera chargia, «Svizra | Bergtal» vala per navigatur, las propostas dal Bergtal na restan mai vidas."
+}
 },
 "5.28.0":{
 "punkte":[
@@ -119665,301 +119673,6 @@ SELFTEST_EXTRA.append(("Hidden in the channel: administrator only, relay address
 
 
 
-TRESOR_PY = _zd('639zzzzzzzzzzzzzma_tresor_kern/TRESOR_PY', "")
-zd_exec(TRESOR_PY and "\n" * 20 + TRESOR_PY, "639zzzzzzzzzzzzzma_tresor_kern.py")
-
-
-tresor_selftest = _zd_fn('639zzzzzzzzzzzzzma_tresor_kern/tresor_selftest()')
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-SELFTEST_EXTRA.append(("«Vault»: cryptography (639zzzzzzzzzzzzzma)", tresor_selftest))
-
-
-
-
-
-
-TRS_PAGES = ("/tausch/tresor", "/tausch/tresor/")
-TRS_API = "/api/tresor"
-
-
-def _ra_639zzzzzzzzzzzzzmb(role, path, method, d, perms=None):
-	if path in TRS_PAGES:
-		return method in("GET","HEAD")
-	if path==TRS_API or path.startswith(TRS_API+"/"):
-		return method in("GET","POST")
-	return ROLE_NEXT
-
-
-ROLE_HOOKS.append(_ra_639zzzzzzzzzzzzzmb)
-APPKEY_DENY_PATHS.update(TRS_PAGES + (TRS_API,))
-DEMO_BLOCK = tuple(DEMO_BLOCK) + (TRS_API,)
-TESTV_SKIP.update({"tresor", "tresor_versuche.json"})
-
-TRESOR_WEB_PY = _zd('639zzzzzzzzzzzzzmb_tresor_wege/TRESOR_WEB_PY', "")
-zd_exec(TRESOR_WEB_PY and "\n" * 32 + TRESOR_WEB_PY, "639zzzzzzzzzzzzzmb_tresor_wege.py")
-
-
-def _639zzzzzzzzzzzzzmb_routes(app, reply, body):
-	if "_trs_routes"in globals():
-		_trs_routes(app,reply,body)
-
-
-ROUTE_HOOKS.append(_639zzzzzzzzzzzzzmb_routes)
-
-
-tresor_wege_selftest = _zd_fn('639zzzzzzzzzzzzzmb_tresor_wege/tresor_wege_selftest()')
-
-
-
-
-
-
-
-
-
-
-
-SELFTEST_EXTRA.append(("«Vault»: addresses (639zzzzzzzzzzzzzmb)", tresor_wege_selftest))
-
-
-
-
-TRESOR_PAGE = _zd('639zzzzzzzzzzzzzmc_tresor_seite/TRESOR_PAGE', ZD_PAGE)
-
-
-
-_HX_TRESOR = _zd('639zzzzzzzzzzzzzmc_tresor_seite/HX_TRESOR', _zd_hx_en((
-	'Vault',
-	'The vault is closed.',
-	'No answer from MoveEye - is it on?',
-	'The file did not arrive completely.',
-	'Closed after 5 minutes without doing anything.',
-	'The browser may warn once about the certificate: MoveEye made it itself.',
-	'There is no vault yet. The administrator can set one up here.',
-	'Emergency code from the paper',
-	'Open the vault',
-	'Vault open',
-	'Wait {n} s',
-	'Emergency: open with the code on paper',
-	'With the password',
-	'Small letters, spaces and hyphens do not matter. The owner gets a message at once.',
-	'Everybody sees the vault, only the password opens it. What is in it is encrypted.',
-	'Password and emergency code lost?',
-	'I understand: without password and code nobody can open the old vault, also not MoveEye.',
-	'You can begin with a new, empty vault. The old one stays on the drive, but closed.',
-	'Put the old vault aside',
-	'Please tick the box first.',
-	'New password (at least {n} characters)',
-	'I understand: if password AND emergency paper are lost, everything in the vault is lost. Nobody can help then.',
-	'Set up the vault',
-	'The password needs at least {n} characters.',
-	'A place only for you',
-	'Documents, photos, notes and passwords, encrypted on this device. Everybody sees that there is a vault, nobody sees what is in it.',
-	'Play back a backup file',
-	'Emergency paper',
-	'Open MoveEye → Digital backpack → Vault.',
-	'Tap «Emergency: open with the code on paper».',
-	'Type the code or scan the QR code with the phone and copy it.',
-	'Everything in the vault can be read and saved then. The owner gets a message.',
-	'Emergency paper for the vault',
-	'Keep this paper like a passport: whoever has it can open the vault.',
-	'Printed (or written down) and put away safely. An older paper is not valid any more.',
-	'Close now',
-	'The newest list was damaged - this is the one before. Please check what is missing.',
-	'Opened with the emergency code on {d}. Print a new paper, then the old code is not valid any more.',
-	'New emergency paper',
-	'Push messages are switched off: nobody gets a message when the emergency code is used.',
-	'The emergency paper is not confirmed yet.',
-	'The last backup is older than three months.',
-	'Notes',
-	'Logins',
-	'Nothing here yet.',
-	'Back up MoveEye',
-	'last saved {d}',
-	'not saved yet',
-	'Backup file of the vault',
-	'last {d}',
-	'never yet',
-	'Bin',
-	'Password and emergency paper',
-	'Who opened it',
-	'Address (web page)',
-	'Into the bin',
-	'The file cannot be read on this device.',
-	'Decrypting …',
-	'Save on this device',
-	'A saved file is not encrypted any more.',
-	'This file can only be downloaded.',
-	'After 30 days things in the bin are deleted for good, the next time the vault is opened.',
-	'The bin is empty.',
-	'Put back',
-	'deleted {d}',
-	'Empty the bin',
-	'Present password',
-	'Opened with the emergency code: a new password can be set without the old one.',
-	'Change the password',
-	'Password changed.',
-	'A new paper makes the old one invalid - as soon as you confirm it.',
-	'One file with everything, still encrypted. It opens only with the password or the emergency code of today. Keep it on another device.',
-	'Download the backup file',
-	'Play back: the present vault is put aside on the drive, the one of the file takes its place.',
-	'Password of this backup',
-	'or its emergency code',
-	'Check and play back',
-	'Checking every file …',
-	'The backup was played back.',
-	'All settings with Wi-Fi and hotspot passwords, push addresses and keys. Saved by itself when the vault is opened with the password and something has changed; the last 5 stay.',
-	'Login passwords are never stored readable, also not here: after playing back they work again, but nobody can read them.',
-	'«Back up MoveEye» did not work this time - please try «Save now».',
-	'Save now',
-	'Replace the present settings of MoveEye with these. The present ones are saved in the vault first.',
-	'Wi-Fi networks',
-	'Keys and small files',
-	'Play back',
-	'Played back: settings, {a} files, {b} Wi-Fi networks. Please restart MoveEye now.',
-	'{n} parts did not work.',
-	'Remark',
-	'Vault set up',
-	'Save the changes?',
-	'New note',
-	'New login',
-	'Add files',
-	'Opened with the password',
-	'Opened with the EMERGENCY CODE',
-	'Password changed',
-	'New emergency code',
-	'Emergency paper confirmed',
-	'Backup played back',
-	'by itself',
-	'by hand',
-	'before playing back',
-	'The vault file is damaged.',
-	'Not enough memory to open the vault - close other things and try again.',
-	'This entry is damaged or was changed.',
-	'The chosen drive is not plugged in - the vault is on it.',
-	'The memory card is write-protected - nothing can be saved in the vault now.',
-	'The list of the vault is damaged - play back a backup.',
-	'The vault is full.',
-	'Could not be saved on the drive.',
-	'The vault is busy - try again in a moment.',
-	'Too many wrong tries - wait {n} seconds.',
-	'Wrong password or code.',
-	'There is already a vault.',
-	'Not enough free space on the storage.',
-	'There is no vault yet.',
-	'The emergency code has a typing mistake - compare every group with the paper.',
-	'The upload was interrupted - start again.',
-	'Could not be read from the drive.',
-	'This is not a backup of the vault.',
-	'The backup is damaged or incomplete - nothing was changed.',
-	'The settings could not be played back.',
-	'Time for a backup of the vault: open it and download the backup file.',
-	'The vault opens only over the secure page (https).',
-	'The Python package «cryptography» is missing - the vault cannot be used.',
-	'{n} wrong tries to open the vault ({who}).',
-	'The vault was opened with the emergency code ({who}).',
-	'The vault was put aside ({who}). A new one can be set up.',
-	'The password of the vault was changed ({who}).',
-	'The vault has a new emergency code ({who}), the old paper is not valid any more.',
-	'MoveEye settings were played back from the vault ({who}).',
-	'This address is not valid any more - tap the button again.',
-	'Wi-Fi passwords could not be read on this device.',
-	'That did not work.',
-	'Encrypted, only for the owner - opens with a password',
-	'The vault can only be opened after logging in.',
-)))
-hx_register(_HX_TRESOR)
-
-
-def tresor_page_html():
-	keys=set(re.findall(r'"((?:[^"\\]|\\.)*)"',TRESOR_PAGE))|set(_HX_TRESOR)
-	de={k:DE[k]for k in keys if k in DE}
-	return render_page(TRESOR_PAGE,"more").replace("/*TRDE*/{}",json.dumps(de,ensure_ascii=False).replace("</","<\\/"),1)
-
-
-
-TRS_ROW_JS = r"""<script>
-(function () {
-  var hub = document.getElementById("tz-hub"), T = /*TRROW*/{}; if (!hub) return;
-  try { Object.assign(I18N.de, T); } catch (e) {}
-  var a = UI.tile({ic: "🔐", sq: true, go: true, t: "", sub: t("Encrypted, only for the owner - opens with a password"), href: "/tausch/tresor", id: "tz-tresor", cls: "tz-row"});
-  a.querySelector(".u-t").prepend(UI.el("b", "", t("Vault"))); hub.appendChild(a);
-})();
-</script>"""
-
-
-def _pf_639zzzzzzzzzzzzzmc(html, active, page):
-	if page is not TAUSCH_PAGE or not TRESOR_PAGE:
-		return html
-	i=html.rfind("</body>")
-	tx={k:_HX_TRESOR[k][0]for k in("Vault","Encrypted, only for the owner - opens with a password")}
-	return html if i<0 else html[:i]+TRS_ROW_JS.replace("/*TRROW*/{}",json.dumps(tx,ensure_ascii=False),1)+html[i:]
-
-
-PAGE_FILTERS.append(_pf_639zzzzzzzzzzzzzmc)
-_tausch_guest_html_trs = tausch_guest_html
-
-
-
-def tausch_guest_html(token):
-	import html as _h
-	L=sx_req_lang()
-	tile=('<div id="g-tresor" style="border:1px solid #1f2b3a;border-radius:12px;background:#111822;padding:12px 14px;margin:14px 0 0">🔐 <b>'
-			+_h.escape(tr("Vault",L))+'</b><div class="mut">'+_h.escape(tr("The vault can only be opened after logging in.",L))+"</div></div>")
-	return _tausch_guest_html_trs(token).replace("</main>",tile+"</main>",1)
-
-
-
-_HELP_TRESOR = _zd('639zzzzzzzzzzzzzmc_tresor_seite/HELP_TRESOR', _ZDDict())
-_hp_en_trs = HELP_PAGE.find('<div lang="en">')
-if _hp_en_trs > 0:
-	HELP_PAGE=_help_vk(HELP_PAGE[:_hp_en_trs],"de",_HELP_TRESOR)+_help_vk(HELP_PAGE[_hp_en_trs:],"en",_HELP_TRESOR)
-for _L in ("fr", "it", "rm"):
-	if HELP_X.get(_L):
-		HELP_X[_L]=_help_vk(HELP_X[_L],_L,_HELP_TRESOR)
-
-
-tresor_seite_selftest = _zd_fn('639zzzzzzzzzzzzzmc_tresor_seite/tresor_seite_selftest()')
-
-
-
-
-
-
-
-
-
-
-SELFTEST_EXTRA.append(("«Vault»: page (639zzzzzzzzzzzzzmc)", tresor_seite_selftest))
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -120535,7 +120248,7 @@ SELFTEST_EXTRA.append(("Style Classic / Apple (639zzzzzzzzzzzzzv)", st_selftest)
 
 
 
-UI_PAGES = ["TAUSCH_PAGE", "CLAUDE_CHAT_PAGE", "BLINKI_PAGE", "BKS_PAGE", "CK_PAGE", "RADIO_PAGE", "VL_PAGE", "SB_UI_PAGE", "WX_PAGE", "FM_PAGE", "PLACE_PAGE", "NACHT_PAGE", "WANDERN_PAGE", "WH_PAGE", "KQ_PAGE", "TRESOR_PAGE"]
+UI_PAGES = ["TAUSCH_PAGE", "CLAUDE_CHAT_PAGE", "BLINKI_PAGE", "BKS_PAGE", "CK_PAGE", "RADIO_PAGE", "VL_PAGE", "SB_UI_PAGE", "WX_PAGE", "FM_PAGE", "PLACE_PAGE", "NACHT_PAGE", "WANDERN_PAGE", "WH_PAGE", "KQ_PAGE"]
 
 UI_CSS = _zd('639zzzzzzzzzzzzzva_web_unterseiten_bausteine/UI_CSS', "")
 

@@ -1402,6 +1402,82 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.31.0":{
+"punkte":[
+{
+"id":"tresor",
+"ziel":{
+"seite":"/tausch/tresor"
+},
+"name":{
+"de":"Tresor im Digitalen Rucksack",
+"en":"Vault in the digital backpack",
+"fr":"Coffre-fort dans le sac à dos numérique",
+"it":"Cassaforte nello zaino digitale",
+"rm":"Tresor en il satgados digital"
+},
+"text":{
+"de":"Dokumente, Fotos, Notizen und Zugangsdaten verschlüsselt ablegen. Öffnet nur mit dem Passwort oder dem Notfall-Papier.",
+"en":"Keep documents, photos, notes and logins encrypted. Opens only with the password or the emergency paper.",
+"fr":"Garder documents, photos, notes et accès chiffrés. S’ouvre seulement avec le mot de passe ou le papier d’urgence.",
+"it":"Conservare documenti, foto, note e accessi in modo cifrato. Si apre solo con la password o il foglio d’emergenza.",
+"rm":"Tegnair documents, fotos, notizias ed access criptads. S’avra mo cun il pled-clav u il palpiri d’urgenza."
+},
+"link":{
+"de":"Zum Tresor ›",
+"en":"To the vault ›",
+"fr":"Vers le coffre-fort ›",
+"it":"Alla cassaforte ›",
+"rm":"Tar il tresor ›"
+}
+}
+],
+"klein":{
+"de":"Im Tresor: «MoveEye sichern» legt alle Einstellungen mit WLAN-Passwörtern verschlüsselt ab. Nach 5 Minuten ohne Tun schliesst er von selbst.",
+"en":"In the vault: «Back up MoveEye» stores all settings with Wi-Fi passwords encrypted. It closes by itself after 5 minutes without doing anything.",
+"fr":"Dans le coffre-fort : « Sauvegarder MoveEye » garde tous les réglages avec les mots de passe Wi-Fi, chiffrés. Il se ferme tout seul après 5 minutes sans activité.",
+"it":"Nella cassaforte: «Salvare MoveEye» conserva tutte le impostazioni con le password Wi-Fi in modo cifrato. Si chiude da sola dopo 5 minuti senza attività.",
+"rm":"En il tresor: «Segirar MoveEye» tegna tut las configuraziuns cun ils pleds-clav da WLAN en moda criptada. El sa serra sez suenter 5 minutas senza activitad."
+}
+},
+"5.30.0":{
+"punkte":[
+{
+"id":"anzeige",
+"ziel":{
+"einstellung":"anzeige_url"
+},
+"name":{
+"de":"Deine Anzeige mit 3× Tippen",
+"en":"Your display page with 3 taps",
+"fr":"Ton affichage en 3 touchers",
+"it":"La tua pagina con 3 tocchi",
+"rm":"Tia pagina cun 3 smatgs"
+},
+"text":{
+"de":"3× schnell aufs MoveEye-Logo oben links tippen öffnet deine eigene Webseite. Zuerst die Adresse eintragen.",
+"en":"Tap the MoveEye logo at the top left 3 times quickly to open your own web page. Enter the address first.",
+"fr":"Toucher 3 fois rapidement le logo MoveEye en haut à gauche ouvre ta propre page web. Saisir d’abord l’adresse.",
+"it":"Toccare 3 volte velocemente il logo MoveEye in alto a sinistra apre la tua pagina web. Prima inserire l’indirizzo.",
+"rm":"Smatgar 3 giadas svelt sin il logo da MoveEye sura a sanestra avra tia atgna pagina web. L’emprim endatar l’adressa."
+},
+"link":{
+"de":"Adresse eintragen ›",
+"en":"Enter the address ›",
+"fr":"Saisir l’adresse ›",
+"it":"Inserire l’indirizzo ›",
+"rm":"Endatar l’adressa ›"
+}
+}
+],
+"klein":{
+"de":"Spielen: Bei «Die Karte des Grossvaters» gibt es «Neu beginnen» nicht mehr, wie im Simulator. Das Kapitel wählst du über «Im Simulator öffnen». Ganz durchgespielt beginnt «Starten» wieder bei Kapitel 1. Nach dem Laden der Höhendaten stimmt die Anzeige sofort.",
+"en":"Play area: «Grandfather’s map» no longer has «Start over», as in the simulator. Choose the chapter via «Open in the simulator». Once played through, «Start» begins again at chapter 1. After loading the height data the display is right at once.",
+"fr":"Jouer : « La carte du grand-père » n’a plus « Recommencer », comme dans le simulateur. Choisir le chapitre via « Ouvrir dans le simulateur ». Une fois terminée, « Démarrer » reprend au chapitre 1. Après le chargement des altitudes, l’affichage est tout de suite juste.",
+"it":"Giocare: «La mappa del nonno» non ha più «Ricomincia», come nel simulatore. Il capitolo si sceglie con «Apri nel simulatore». Una volta finita, «Avvia» ricomincia dal capitolo 1. Dopo il caricamento delle altitudini l’indicazione è subito giusta.",
+"rm":"Giugar: «La charta dal tat» n’ha betg pli «Cumenzar da nov», sco en il simulatur. Il chapitel tschernas ti cun «Avrir en il simulatur». Suenter la fin cumenza «Cumenzar» puspè tar il chapitel 1. Suenter chargiar las autezzas è l’indicaziun immediat gista."
+}
+},
 "5.29.0":{
 "punkte":[
 {
@@ -1431,7 +1507,14 @@ false
 "rm":"Tar la charta ›"
 }
 }
-]
+],
+"klein":{
+"de":"Korrekturen: Der Handy-Hotspot wird nach dem Einschalten sofort gesucht, Links zu Einstellungen gehen auch bei viel Last auf, «Schweiz | Bergtal» gilt pro Browser, die Vorschläge im Bergtal bleiben nie leer.",
+"en":"Fixes: the phone hotspot is searched right after switching on, links to settings also open under heavy load, “Switzerland | Bergtal” is kept per browser, the suggestions in the Bergtal never stay empty.",
+"fr":"Corrections : le point d’accès du téléphone est cherché dès l’allumage, les liens vers les réglages s’ouvrent même en forte charge, « Suisse | Bergtal » vaut par navigateur, les propositions du Bergtal ne restent jamais vides.",
+"it":"Correzioni: l’hotspot del telefono viene cercato subito dopo l’accensione, i link alle impostazioni si aprono anche sotto carico, «Svizzera | Bergtal» vale per browser, le proposte del Bergtal non restano mai vuote.",
+"rm":"Correcturas: il hotspot dal telefonin vegn tschertgà directamain suenter l’envidar, colliaziuns tar configuraziuns s’avran era cun blera chargia, «Svizra | Bergtal» vala per navigatur, las propostas dal Bergtal na restan mai vidas."
+}
 },
 "5.28.0":{
 "punkte":[
