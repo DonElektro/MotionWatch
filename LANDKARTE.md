@@ -5958,6 +5958,7 @@ Ordner: `beilagen/`, `beilagen_linux/`, `docs/`, `i18n/`, `inhalte/`, `klang/`, 
 - `roboter_modell.gd` – Roboter-Labor (Besitzer 22.11.2026, Fragebogen 15:36–15:40): der Segment-Roboter des Besitzers als Physik-Modell.
 - `roboter_pro_arm.gd` – Roboter-Labor «Vierbeiner Pro»: der Kamera-Arm (Besitzer 23.12.2026). 3 Antriebe (ay schwenken, ah heben, ak knicken); die Kamera
 - `roboter_pro_bewegung.gd` – Roboter-Labor «Vierbeiner Pro»: Bein-Rechnung, Füsse, Gangarten, Rückenlage (roboter_pro_modell.gd, Besitzer 23.12.2026).
+- `roboter_pro_klettern.gd` – Roboter-Labor «Vierbeiner Pro», Schritt 2: Klettern (Besitzer 23.12.2026, 21:18). Kein Takt wie beim Gehen, sondern Tritt für
 - `roboter_pro_modell.gd` – Roboter-Labor «Vierbeiner Pro» (Besitzer 23.12.2026, 21:18): ein eigener, grösserer Laufroboter; der «Vierbeiner» (k4) bleibt.
 - `roboter_pro_seiten.gd` – Roboter-Labor «Vierbeiner Pro»: was im Labor nur für ihn gilt - Aufbau (bauen), Bedienfeld-Gruppen, Tasten und Controller
 - `roboter_start.gd` – Roboter-Labor direkt öffnen (Kachel «🤖 Roboter-Labor» der Homepage, Besitzer 22.11.2026): Startoption --roboter, im

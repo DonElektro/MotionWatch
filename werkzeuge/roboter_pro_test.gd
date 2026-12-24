@@ -70,6 +70,10 @@ func neu(ort := "start") -> void:
 	b.lage = 1.0
 	b.umklappen = 0.0
 	b.mode = ""
+	b.aufgestellt()
+	b.spur = "--spur" in OS.get_cmdline_user_args()
+	b.kl.spur = b.spur
+	b.knie_auto = true
 	b.arm.waehle("normal")
 	b.arm.blick = Vector2.ZERO
 	m.root_xf = lab.starts[ort]
@@ -96,8 +100,8 @@ func geht(name: String, soll: Vector2, tempo: float, sek: float, grenze := 6.0) 
 func strecke(k: String, tempo := 0.2, sek := 60.0, g := "auto") -> void:
 	dran("Strecke " + k, sek, func(): lauf(g, Vector3(0, 1, 0), tempo, k),
 			func(): check("Strecke " + k, merk.get("da", false) and b.lage > 0.0, "%s, x %.2f von %.2f, Neigung max. %.0f°, Gang %s" % [("geschafft in %.0f s" % jt) if merk.get("da", false) else "nicht am Ende",
-					m.segment_xf(1).origin.x, RL.GELAENDE.ENDE[k], kipp, str(gaenge.keys())]),
-			func(_dt): if m.segment_xf(1).origin.x >= float(RL.GELAENDE.ENDE[k]) + 0.1:
+					m.segment_xf(1).origin.x, float(RL.GELAENDE.ENDE.get(k, RL.PRO_SEITEN.ende(k))), kipp, str(gaenge.keys())]),
+			func(_dt): if m.segment_xf(1).origin.x >= float((RL.GELAENDE.ENDE.get(k, RL.PRO_SEITEN.ende(k)))) + 0.1:
 				merk["da"] = true
 				job["dauer"] = minf(float(job["dauer"]), jt))
 
@@ -128,9 +132,28 @@ func _plan() -> void:
 	dran("Gang auto schnell", 5.0, func(): lauf("auto", Vector3(0, 1, 0), 0.4), func(): check("Automatisch schnell = Trab", b.gang_now == "trab", b.gang_now))
 	dran("Gang festgehalten", 5.0, func(): lauf("schritt", Vector3(0, 1, 0), 0.35), func(): check("Schritt festgehalten bleibt Schritt", gaenge.keys() == ["schritt"], str(gaenge.keys())))
 	dran("Rampe: Fuss liegt flach", 13.0, func(): lauf("schritt", Vector3(0, 1, 0), 0.15, "rampe"), _check_schraege, _tick_schraege)
-	for k in ["rampe", "stufe", "stufe_hoch", "kies", "treppe", "geroell"]:
+	for k in ["rampe", "stufe", "kies", "treppe", "geroell"]:
 		strecke(k, 0.2, 60.0)
 	strecke("balken", 0.2, 60.0)
+	for k in ["stufe_hoch", "rohr_dick", "graben", "luecke", "block_20", "block_24", "treppe_hoch"]:
+		strecke(k, 0.2, 140.0)
+	dran("Lücke 30 cm: zu weit", 60.0, func(): lauf("auto", Vector3(0, 1, 0), 0.2, "luecke_breit"), func():
+		check("Lücke 30 cm: er fällt nicht hinein", b.lage > 0.0 and kipp < 15.0 and m.body_xf().origin.y > 0.25, "x %.2f, Höhe %.2f, Neigung max. %.0f°, %s" % [m.body_xf().origin.x, m.body_xf().origin.y, kipp, b.hinweis(RL.T)]))
+	dran("Block 28 cm: an der Grenze", 90.0, func(): lauf("auto", Vector3(0, 1, 0), 0.2, "block_28"), func():
+		check("Block 28 cm: oben oder stehen geblieben, nie umgefallen", b.lage > 0.0 and b.umgefallen == int(merk["um"]) and kipp < 40.0, "x %.2f, Neigung max. %.0f°, %s" % [m.body_xf().origin.x, kipp, b.hinweis(RL.T)]), func(_dt): if not merk.has("um"):
+		merk["um"] = b.umgefallen)
+	dran("Klettern: zu hoch", 45.0, func():
+		_mauer(true)
+		lauf("auto", Vector3(0, 1, 0), 0.2), func():
+		check("vor einer 40-cm-Mauer bleibt er stehen, auf den Beinen, und sagt warum", b.lage > 0.0 and kipp < 12.0 and m.body_xf().origin.y < 0.5 and merk.get("text", "") != "" and weg().x < 0.8, "%s, %.2f m, Neigung max. %.0f°" % [merk.get("text", "-"), weg().x, kipp])
+		_mauer(false), func(_dt): if b.hinweis(RL.T) != "":
+		merk["text"] = lab.pro_seiten.zusatz_text())
+	dran("Knie automatisch", 22.0, func(): lauf("auto", Vector3(0, 1, 0), 0.2, "block_20"), func():
+		check("Knie automatisch: vor dem Block zeigen beide nach hinten", b.knie == [1.0, 1.0], str(b.knie)))
+	dran("Knie automatisch aus", 12.0, func():
+		lauf("auto", Vector3(0, 1, 0), 0.2, "block_20")
+		b.knie_auto = false, func():
+		check("ausgeschaltet: die Knie bleiben, wie sie sind", b.knie == [-1.0, 1.0] and b.knie_auto == false, str(b.knie)))
 	dran("Umfallen", 11.0, func(): lauf("schritt", Vector3(0, 1, 0), 0.2), _check_umfallen, _tick_umfallen)
 	dran("Umdrehen", 11.0, func(): lab.control({"do": "ablauf", "name": "drehen"}) if _halt() else null, func():
 		check("Umdrehen: steht wieder auf der Oberseite", b.lage > 0.0 and m.body_xf().basis.y.y > 0.98 and m.body_xf().origin.y > 0.38, "oben %.2f, Höhe %.2f m" % [m.body_xf().basis.y.y, m.body_xf().origin.y]))
@@ -173,6 +196,25 @@ func _plan() -> void:
 			lab.control({"do": "param", "key": k, "value": 9.0}))
 
 
+var _mauer_k: StaticBody3D = null
+
+
+func _mauer(on: bool) -> void:
+	if _mauer_k != null:
+		_mauer_k.queue_free()
+		_mauer_k = null
+	if on:
+		_mauer_k = StaticBody3D.new()
+		_mauer_k.collision_layer = m.LAYER_GELAENDE
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(0.6, 0.4, 2.0)
+		cs.shape = bx
+		_mauer_k.add_child(cs)
+		lab.world.add_child(_mauer_k)
+		_mauer_k.global_position = Vector3(lab.starts["start"].origin.x + 1.35, 0.2, 0)
+
+
 func _halt() -> bool:
 	lab.stop_all()
 	return true
@@ -197,7 +239,7 @@ func _check_bau() -> void:
 	alt.setze_beine(4)
 	check("der Vierbeiner k4 hat seine eigene Klasse und Form", alt.get("pro") == null and int(alt.p["beine"]) == 4)
 	alt.free()
-	check("Symbole der neuen Knöpfe", ["modell_kp", "ducken", "strecken", "winken", "knie_vorne", "knie_hinten", "drehen", "arm_normal", "arm_hoch", "arm_tief", "arm_mulde", "krabbeln"].all(func(k): return RL.SYMBOLE.textur(k, 24) != null))
+	check("Symbole der neuen Knöpfe", ["modell_kp", "ducken", "strecken", "winken", "knie_vorne", "knie_hinten", "drehen", "arm_normal", "arm_hoch", "arm_tief", "arm_mulde", "krabbeln", "klettern", "block_20", "treppe_hoch"].all(func(k): return RL.SYMBOLE.textur(k, 24) != null))
 
 
 func _check_ik() -> void:
