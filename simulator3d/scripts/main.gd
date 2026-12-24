@@ -22,6 +22,7 @@ var th_fps := 15.0
 var th_noise := 0.125             # °C noise per pixel (NETD of the module)
 const HEAD_H := 1.6
 const HELPER_LAYER := 128         # 3D-3.64: marks for the operator only - the cameras of MoveEye do not see them
+const FOTO_LAYER := 1024          # the style of the window that belongs in a photo too (bergtal_stil.gd, haze): photo cameras see it, never MoveEye
 const CASE_LAYERS := 256 | 512    # sim-gehaeuse-ebene (Sim 3.111.0): Gehäuse Gerät 1 | Gerät 2 (gehaeuse.gd CASE_LAYER / CASE2_LAYER);
                                   # every camera sees both - only the head camera (cams[0]) leaves out its own case (256)
 
