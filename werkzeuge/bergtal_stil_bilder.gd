@@ -211,7 +211,10 @@ func _nachweis(j: String) -> void:
 	for v in m.visitors.get_children():
 		v.visible = false
 	var p: Vector2 = bt().spot_xz
-	bt().orte.control({"what": "cam", "from": [p.x + 6.0, 2.0, p.y + 9.0], "to": [p.x - 10.0, 0.5, p.y - 30.0]})
+	var v0: Vector3 = bt().V(m.cams[0].global_position)          # the window stands 45 m in front of MoveEye: the new plants grow in ITS view
+	var v1: Vector3 = bt().V(m.cams[0].global_position - m.cams[0].global_transform.basis.z * 45.0)
+	var hin := Vector2(v1.x - v0.x, v1.z - v0.z).normalized()
+	bt().orte.control({"what": "cam", "from": [p.x + hin.x * 45.0, 2.0, p.y + hin.y * 45.0], "to": [p.x + hin.x * 70.0, 0.5, p.y + hin.y * 70.0]})
 	await _warte(6.0)
 	m.process_mode = Node.PROCESS_MODE_DISABLED                 # main and everything in it stands still, also the hands of MoveEye
 	Engine.time_scale = 0.0
@@ -222,6 +225,13 @@ func _nachweis(j: String) -> void:
 		if r[0] == "ohneflora" and bt().tal.get_node("bergtal_stil").flora != null:
 			bt().tal.get_node("bergtal_stil").flora.visible = false
 		await _frames(6)
+		var fl = bt().tal.get_node("bergtal_stil").flora
+		if fl != null and r[0] == "neu":
+			var im := 0
+			for vi in fl.get_children():
+				if vi is MultiMeshInstance3D and m.cams[0].is_position_in_frustum(vi.global_transform * vi.get_aabb().get_center()):
+					im += vi.multimesh.instance_count
+			print("BT nachweis ", j, " neue Pflanzen im Blick der Kopfkamera: ", im, " von ", fl.n_blumen + fl.n_halme)
 		print("BT nachweis %s %s fenster eigen %s umgebung cams %s %s" % [j, r[0], m.view_cam.environment != null, m.cams[0].environment, m.cams[1].environment])
 		for i in range(3):
 			b["%s%d" % [r[0], i]] = await _kamerabild(i)
