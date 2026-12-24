@@ -240,6 +240,7 @@ func _lauf() -> void:
 	pruef(f.laeuft() and not _karte(), "Morgen: läuft vor der Schlusskarte")
 	pruef(m.sun_pos().x > 8.0, "Morgen: die Sonne steht am Himmel (%.0f Grad, %.1f Uhr)" % [m.sun_pos().x, m.hour()])
 	await _warte(0.2)
+	pruef(f._regie.film.size() == 3, "Morgen: auch der Blick ins Tal ist frei (%s)" % str(f._regie.film.back()))
 	var o: Array = f.Orte.B_HOSPICE
 	var front: Vector3 = h._bt.WG(float(o[0]) + 7.4, float(o[1]), 4.0)
 	await _schau_zu("morgen", [[0.3, 5.4, front, "Hospiz"]])

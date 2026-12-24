@@ -219,26 +219,23 @@ func _sicht(a: Vector3, b: Vector3) -> bool:
 	return _regie._blocker(a, b, 40) <= 0.0 and h.main.line_blocker(a, b).is_empty() and h.main.line_blocker(b, a).is_empty()
 
 
-func _fahrt(t: float, d: float, wahl: Array, blick: Vector3, blick_nach = null) -> Dictionary:
-	"""die erste Fahrt [von, nach] aus wahl (x, z, Höhe über dem Boden), die immer freie Sicht hat"""
-	var best: Array = wahl[0]
+func _fahrt(t: float, d: float, wahl: Array, blick: Vector3, nur_frei := false) -> Dictionary:
+	"""die erste Fahrt [von, nach] aus wahl (x, z, Höhe über dem Boden), die immer freie Sicht hat; keine: die erste (nur_frei: {})"""
+	var best: Array = [] if nur_frei else wahl[0]
 	for w in wahl:
 		var ok := true
 		for i in range(5):
 			var u := i / 4.0
 			var a: Vector3 = _b.par.welt(w[0].x, w[0].y, w[0].z).lerp(_b.par.welt(w[1].x, w[1].y, w[1].z), u)
 			var lk := _b.par.welt(blick.x, blick.y, blick.z)
-			if blick_nach is Vector3:
-				lk = lk.lerp(_b.par.welt(blick_nach.x, blick_nach.y, blick_nach.z), u)
 			ok = ok and a.y > h.main.ground_y(a.x, a.z) + 0.4 and _sicht(a, lk)
 		if ok:
 			best = w
 			break
-	var e := {"t": t, "d": d, "k": "shot", "art": "fahrt", "s": best[0].x, "q": best[0].y, "h": best[0].z,
+	if best.is_empty():
+		return {}
+	return {"t": t, "d": d, "k": "shot", "art": "fahrt", "s": best[0].x, "q": best[0].y, "h": best[0].z,
 			"nach": [best[1].x, best[1].y, best[1].z], "blick": [blick.x, blick.y, blick.z], "fov": 55.0}
-	if blick_nach is Vector3:
-		e["blick_nach"] = [blick_nach.x, blick_nach.y, blick_nach.z]
-	return e
 
 
 static func _xzh(p: Vector2, hh: float) -> Vector3:
@@ -299,12 +296,18 @@ func _film_morgen() -> Array:
 		var v := Vector2(1, 0).rotated(w)
 		var p := Vector2(hx, hz)
 		wahl.append([_tal(p.x + v.x * 38.0, p.y + v.y * 38.0, 2.0), _tal(p.x + v.x * 27.0, p.y + v.y * 27.0, 5.0)])
-	var tal := []
-	for x in [30.0, 40.0, 50.0, 18.0]:
-		tal.append([_tal(x, hz - 14.0, 7.0), _tal(x, hz - 24.0, 9.0)])
-	return [{"t": 0.0, "k": "nebel", "von": 0.03, "nach": 0.0012, "d": 7.5},
-			_fahrt(0.0, 5.6, wahl, _tal(hx + 7.4, hz, 4.0)),
-			_fahrt(5.6, 4.8, tal, _tal(50.0, 560.0, 4.0))]
+	var L := [{"t": 0.0, "k": "nebel", "von": 0.03, "nach": 0.0012, "d": 7.5}, _fahrt(0.0, 5.6, wahl, _tal(hx + 7.4, hz, 4.0))]
+	var tal := []                                           # dann der Blick vom Pass hinunter ins Tal (nach Norden)
+	for z in [-14.0, -30.0, -46.0]:
+		for x in [22.0, 34.0, 46.0, 58.0, 10.0]:
+			for hoch in [6.0, 10.0]:
+				tal.append([_tal(x, hz + z, hoch), _tal(x, hz + z - 9.0, hoch + 1.5)])
+	for b in [Vector3(50, 560, 6), Vector3(56, 610, 6), Vector3(60, 300, 25), Vector3(0, 420, 25), Vector3(120, 400, 25)]:
+		var e := _fahrt(5.6, 4.8, tal, _tal(b.x, b.y, b.z), true)
+		if not e.is_empty():
+			L.append(e)
+			break
+	return L                                                # (keiner frei: nur das Hospiz)
 
 
 var _nebel := {}

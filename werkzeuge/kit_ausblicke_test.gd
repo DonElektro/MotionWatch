@@ -10,7 +10,6 @@ extends SceneTree
 ## Ende: «Ausblicke-Test OK» oder «SCRIPT ERROR: Ausblicke-Test: …».
 
 const A = preload("res://scripts/kit_ausblicke.gd")
-const Regie = preload("res://scripts/kit_regie.gd")
 
 var errs: Array = []
 var m = null
@@ -151,7 +150,7 @@ func _kapitel(n: int) -> void:
 		# Lite
 		_hin(e)
 		await _warte(1.0)
-		var weit: float = k.regie._blick(e).distance_to(k.figur.pos()) > Regie.AB_LITE
+		var weit: bool = e.has("richtung_tal")
 		var lite0 = Engine.get_meta("lite") if Engine.has_meta("lite") else null
 		Engine.set_meta("lite", true)
 		var an: bool = await _los(e)

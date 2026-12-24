@@ -5,8 +5,8 @@ extends RefCounted
 ##     (Handy/iPad: «Kamera folgt selbst»), Wischen / Maus / rechter Stick schaut um; Kollision mit Gelände und Parcours
 ##     (main.ground_y entlang der Linie: der Arm wird kürzer, die Kamera bleibt nie im Fels).
 ##   * Einstellungen (Shots): establish (weit, hoch, langsames Treiben) · schulter (über die Schulter, Blick voraus) ·
-##     reveal (tief und nah, dann hoch und weit auf das Ziel) · fahrt (von s, q, h nach «nach», Blick von «blick» nach
-##     «blick_nach») · nah (ganz nah an einem Ding) · fix (fester Punkt) ·
+##     reveal (tief und nah, dann hoch und weit auf das Ziel) · fahrt (von s, q, h nach «nach», Blick auf
+##     «blick») · nah (ganz nah an einem Ding) · fix (fester Punkt) ·
 ##     maggie (folgt Maggie, wenn man sie steuert). Schnitt = sofort, Blende = weich (d s).
 ##     22.12.2026: die Kamera ist eine Kugel am Ende des Arms, alles ist eine LÄNGE dieses Arms (_fegen: Boden, Felsbrocken,
 ##     Wände, Decken) – hinein sofort, hinaus langsam, um die Ecke vorausschauend; nichts wird nachträglich verschoben.
@@ -774,6 +774,15 @@ func _ausblick_tick(want: Transform3D, dt: float, ein: Dictionary) -> Transform3
 	return want.interpolate_with(tr, smoothstep(0.0, 0.25, k))
 
 
+func ab_ziel(e: Dictionary) -> Vector3:
+	"""the point an entry of kit_ausblicke.gd looks at: a thing - or 80 m away in the direction of something far"""
+	if not e.has("richtung_tal"):
+		return _blick(e)
+	var w: Vector3 = kit.par.W(kit.par.G(float(e["richtung_tal"][0]), float(e["richtung_tal"][1]), 0.0)) - _tp
+	w.y = 0.0
+	return _tp + w.normalized() * 80.0 + Vector3(0, 80.0 * tan(deg_to_rad(float(e["hoch"]))), 0)
+
+
 func _ausblick_suchen(dt: float) -> void:
 	"""is the figure at one of the places of the chapter (kit_ausblicke.gd)? 5 times a second"""
 	_ab_pruef -= dt
@@ -787,12 +796,12 @@ func _ausblick_suchen(dt: float) -> void:
 	var sz := str(kit.daten.SZENEN[kit.szene_i]["id"])
 	var fp: Vector3 = kit.figur.pos()
 	for e in L:
-		if _ab_gesehen.has(e["id"]) or not sz in e["szenen"]:
+		if _ab_gesehen.has(e["id"]) or not sz in e["szenen"] or (Quality.lite() and e.has("richtung_tal")):
 			continue
 		var o := _p(e)
 		if Vector2(o.x - fp.x, o.z - fp.z).length() > float(e["r"]):
 			continue
-		if ausblick(_blick(e), float(e.get("d", 2.0)), float(e.get("nah", 3.0))):
+		if ausblick(ab_ziel(e), float(e.get("d", 2.0)), float(e.get("nah", 60.0 if e.has("richtung_tal") else 3.0))):
 			_ab_gesehen[e["id"]] = true
 		return
 
@@ -866,9 +875,6 @@ func _shot_xform(dt: float) -> Transform3D:
 			var n: Array = sh["nach"]
 			at = _p(sh).lerp(kit.par.welt(float(n[0]), float(n[1]), float(n[2])), u)
 			lk = _blick(sh)
-			if sh.get("blick_nach", null) is Array:
-				var bn: Array = sh["blick_nach"]
-				lk = lk.lerp(kit.par.welt(float(bn[0]), float(bn[1]), float(bn[2])), u)
 		"nah", "nah_tal":
 			var c := _p(sh)
 			var ang := u * 0.7
