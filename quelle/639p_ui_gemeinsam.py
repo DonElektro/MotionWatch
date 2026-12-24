@@ -1402,6 +1402,44 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.30.0":{
+"punkte":[
+{
+"id":"anzeige",
+"ziel":{
+"einstellung":"anzeige_url"
+},
+"name":{
+"de":"Deine Anzeige mit 3× Tippen",
+"en":"Your display page with 3 taps",
+"fr":"Ton affichage en 3 touchers",
+"it":"La tua pagina con 3 tocchi",
+"rm":"Tia pagina cun 3 smatgs"
+},
+"text":{
+"de":"3× schnell aufs MoveEye-Logo oben links tippen öffnet deine eigene Webseite. Zuerst die Adresse eintragen.",
+"en":"Tap the MoveEye logo at the top left 3 times quickly to open your own web page. Enter the address first.",
+"fr":"Toucher 3 fois rapidement le logo MoveEye en haut à gauche ouvre ta propre page web. Saisir d’abord l’adresse.",
+"it":"Toccare 3 volte velocemente il logo MoveEye in alto a sinistra apre la tua pagina web. Prima inserire l’indirizzo.",
+"rm":"Smatgar 3 giadas svelt sin il logo da MoveEye sura a sanestra avra tia atgna pagina web. L’emprim endatar l’adressa."
+},
+"link":{
+"de":"Adresse eintragen ›",
+"en":"Enter the address ›",
+"fr":"Saisir l’adresse ›",
+"it":"Inserire l’indirizzo ›",
+"rm":"Endatar l’adressa ›"
+}
+}
+],
+"klein":{
+"de":"Spielen: Bei «Die Karte des Grossvaters» gibt es «Neu beginnen» nicht mehr, wie im Simulator. Das Kapitel wählst du über «Im Simulator öffnen». Ganz durchgespielt beginnt «Starten» wieder bei Kapitel 1. Nach dem Laden der Höhendaten stimmt die Anzeige sofort.",
+"en":"Play area: «Grandfather’s map» no longer has «Start over», as in the simulator. Choose the chapter via «Open in the simulator». Once played through, «Start» begins again at chapter 1. After loading the height data the display is right at once.",
+"fr":"Jouer : « La carte du grand-père » n’a plus « Recommencer », comme dans le simulateur. Choisir le chapitre via « Ouvrir dans le simulateur ». Une fois terminée, « Démarrer » reprend au chapitre 1. Après le chargement des altitudes, l’affichage est tout de suite juste.",
+"it":"Giocare: «La mappa del nonno» non ha più «Ricomincia», come nel simulatore. Il capitolo si sceglie con «Apri nel simulatore». Una volta finita, «Avvia» ricomincia dal capitolo 1. Dopo il caricamento delle altitudini l’indicazione è subito giusta.",
+"rm":"Giugar: «La charta dal tat» n’ha betg pli «Cumenzar da nov», sco en il simulatur. Il chapitel tschernas ti cun «Avrir en il simulatur». Suenter la fin cumenza «Cumenzar» puspè tar il chapitel 1. Suenter chargiar las autezzas è l’indicaziun immediat gista."
+}
+},
 "5.29.0":{
 "punkte":[
 {
