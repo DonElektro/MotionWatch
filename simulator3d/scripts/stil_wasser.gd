@@ -49,7 +49,7 @@ static func band(welt, pts: PackedVector2Array, hs: PackedFloat32Array, w: float
 		if i > 0:
 			acc += pts[i].distance_to(pts[i - 1])
 		var dy := absf(hs[maxi(i - 1, 0)] - hs[mini(i + 1, n - 1)])
-		var steil := clampf(dy / maxf(a.distance_to(b), 0.1) * 2.2 + 0.05, 0.0, 1.0)
+		var steil := clampf(dy / maxf(a.distance_to(b), 0.1) * 2.2 + 0.05, 0.0, 0.42)
 		var b2 := w * 0.5 + 0.75 + 0.3 * sin(acc * 0.31)
 		rei.append([pts[i], Vector2(-d.y, d.x) * b2 * richtung, hs[i], acc * richtung, steil, b2])
 	var stuecke := 0

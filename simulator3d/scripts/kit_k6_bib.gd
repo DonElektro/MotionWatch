@@ -36,7 +36,8 @@ func _k6_riesenarve(q: Dictionary) -> Dictionary:
 	for k in range(3):                                                         # thick roots on the ground
 		var a := k * 2.1 + v
 		p.append(C(r * 0.32, r * 3.2, cos(a) * r * 1.1, 0.25, sin(a) * r * 1.1, RINDE, r * 0.4, 0, rad_to_deg(-a), 78, "tree"))
-	if not bool(_q(q, "krone", true)):                                         # (its crown: branches of baeume.gd, kit_k6_welt.gd)
+	if not bool(_q(q, "krone", true)):                                         # (its crown and its bark: stil_krone.gd; here a straight trunk under the bark)
+		p[1] = C(r * 0.55, 5.0, 0, 7.4, 0, RINDE, r * 0.75, 0, 0, 0, "tree")
 		return {"p": p, "t": "tree", "lod": "tree", "low": true, "ob": [["circ", 0, 0, r * 1.05, 16.0]]}
 	var tops := [[0.0, 11.0, 0.0, 3.4], [1.6, 9.0, 0.8, 2.6], [-1.5, 9.6, -0.6, 2.8], [0.4, 13.8, -0.3, 2.4], [-0.6, 15.6, 0.5, 1.6]]
 	if v == 1:

@@ -108,9 +108,10 @@ static func am_weg(c: Color, p: Vector2, nah: Array) -> Color:
 	return c
 
 
-static func boden_teile(mesh: ArrayMesh, farbe_: Callable, strecken_: Array, tief := TIEF, fels := true) -> Dictionary:
+static func boden_teile(mesh: ArrayMesh, farbe_: Callable, strecken_: Array, tief := TIEF, fels := true, fels_bis := Callable()) -> Dictionary:
 	"""like boden(), but in two parts: {"boden": the meadow (beside way and stream in 1-m triangles, exactly on the same planes: only the
-	colours get finer), "fels": the steep triangles for StilFels.material (null: none)}. farbe_(Color, x, z) -> Color of a point."""
+	colours get finer), "fels": the steep triangles for StilFels.material (null: none)}. farbe_(Color, x, z) -> Color of a point;
+	fels_bis(x, z): only there (far slopes keep the rock of the ground shader: no repeating pattern)."""
 	var arr := mesh.surface_get_arrays(0)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var nr: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
@@ -141,7 +142,8 @@ static func boden_teile(mesh: ArrayMesh, farbe_: Callable, strecken_: Array, tie
 		if steil < 0.02:                                     # the curtains at the edges
 			ib.append_array([a, b, d])
 			continue
-		if fels and (nr[a].y + nr[b].y + nr[d].y) / 3.0 < 0.77 and (c2[a].a + c2[b].a + c2[d].a) / 3.0 > 0.4:
+		if fels and (nr[a].y + nr[b].y + nr[d].y) / 3.0 < 0.77 and (c2[a].a + c2[b].a + c2[d].a) / 3.0 > 0.4 \
+				and (not fels_bis.is_valid() or fels_bis.call(v[a].x, v[a].z)):
 			for q in [a, b, d]:
 				fv.append(v[q])
 				fn.append(nr[q])

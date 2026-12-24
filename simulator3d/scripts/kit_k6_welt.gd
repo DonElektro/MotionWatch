@@ -278,7 +278,7 @@ func _gelaende() -> void:
 				var teile := {"boden": mesh, "fels": null}
 				if stil:
 					teile = StilWiese.boden_teile(mesh, Callable(self, "_boden_farbe"), _stil_strecken() if lod == 1 else [], StilWiese.TIEF,
-							not lite and str(m.quality) != "simple")
+							lod == 1 and not lite and str(m.quality) != "simple", func(x: float, z: float): return G._weg_sd(Vector2(x, z)).x < 240.0)
 				if teile["fels"] != null:
 					if _stil_fels == null:
 						_stil_fels = StilFels.material(m, StilFels.TON, 0.85)
@@ -795,9 +795,11 @@ func _stil_strecken() -> Array:
 
 func _boden_farbe(c: Color, x: float, z: float) -> Color:
 	"""the colour of the zone in the new style (ground and grass alike); towards the Bergtal (x −944 … −896) back to its own"""
-	var k := 1.0 - smoothstep(-950.0, -898.0, x)
+	var k := 1.0 - smoothstep(-918.0, -897.0, x)
 	if k <= 0.0:
 		return c
+	if x > G.MISCH[1] - 8.0:                                 # (here the zone colours are already those of the Bergtal: bare dark scree)
+		c = c.lerp(Color(0.45, 0.51, 0.22, c.a), 0.85 * smoothstep(G.MISCH[1] - 8.0, G.MISCH[1] + 8.0, x) * k)
 	var o := StilWiese.waldboden(StilWiese.satt(c, x, z), smoothstep(0.08, 0.4, G.wald_k(x, z)), x, z)
 	return c.lerp(o, k)
 
@@ -808,7 +810,7 @@ func _wiese_farbe(x: float, z: float) -> Color:
 
 func _wiese_dichte(x: float, z: float) -> Vector2:
 	"""grass and flowers 0 … 1 there; x < 0 = not this valley (there the near field of the Bergtal goes on)"""
-	if x > G.MISCH[1] or not G.drin(x, z):
+	if x > -903.0 or not G.drin(x, z):
 		return Vector2(-1, 0)
 	var p := Vector2(x, z)
 	if _im_loch(p) or Bt._ell(p, G.SEELI) < 1.12 or Bt._ell(p, G.TUEMPEL) < 1.12:

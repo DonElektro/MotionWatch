@@ -21,8 +21,8 @@ static func bauen(bib, holder: Node3D, m, liste: Array) -> void:
 		var f: Vector3 = e[0]
 		var r: float = e[2]
 		var dreh := Basis(Vector3.UP, float(e[1]))
-		var st := [Vector3(0, -0.3, 0), Vector3(0, 2.5, 0), Vector3(0, 5.0, 0), Vector3(0.15, 7.4, 0.1), Vector3(0.2, 9.8, 0.1), Vector3(0.45, 12.0, 0.0)]
-		var ra := [1.03, 0.885, 0.77, 0.66, 0.56, 0.22].map(func(x): return x * r + 0.012)
+		var st := [Vector3(0, -0.3, 0), Vector3(0, 2.5, 0), Vector3(0, 5.0, 0), Vector3(0, 7.4, 0), Vector3(0, 9.95, 0), Vector3(0.35, 12.0, 0.15)]
+		var ra := [1.02, 0.89, 0.77, 0.67, 0.57, 0.22].map(func(x): return x * r + 0.014)
 		_rohr(B, st.map(func(p): return f + dreh * p), ra, 12, c)
 		_krone(kronen, rng, f + dreh * (st[5] as Vector3) - Vector3(0, 0.8, 0), rng.randf_range(0.58, 0.72))
 		var n := rng.randi_range(6, 7)
@@ -32,7 +32,7 @@ static func bauen(bib, holder: Node3D, m, liste: Array) -> void:
 			var a := k * 2.4 + rng.randf_range(-0.3, 0.3)
 			var d := Vector3(cos(a), 0, sin(a))
 			var l := lerpf(3.5, 1.6, u) * rng.randf_range(0.85, 1.15) + r
-			var von := Vector3(0.15 * smoothstep(5.0, 7.4, y), y, 0.1 * smoothstep(5.0, 7.4, y))
+			var von := Vector3(0, y, 0)
 			var bis := von + d * l + Vector3(0, l * rng.randf_range(0.2, 0.42), 0)
 			var mitte := von.lerp(bis, 0.55) - Vector3(0, l * 0.09, 0)             # it hangs a little, then rises
 			var dick := r * lerpf(0.26, 0.16, u) + 0.03
