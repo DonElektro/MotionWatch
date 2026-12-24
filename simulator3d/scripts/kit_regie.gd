@@ -5,7 +5,8 @@ extends RefCounted
 ##     (Handy/iPad: «Kamera folgt selbst»), Wischen / Maus / rechter Stick schaut um; Kollision mit Gelände und Parcours
 ##     (main.ground_y entlang der Linie: der Arm wird kürzer, die Kamera bleibt nie im Fels).
 ##   * Einstellungen (Shots): establish (weit, hoch, langsames Treiben) · schulter (über die Schulter, Blick voraus) ·
-##     reveal (tief und nah, dann hoch und weit auf das Ziel) · nah (ganz nah an einem Ding) · fix (fester Punkt) ·
+##     reveal (tief und nah, dann hoch und weit auf das Ziel) · fahrt (von s, q, h nach «nach», Blick von «blick» nach
+##     «blick_nach») · nah (ganz nah an einem Ding) · fix (fester Punkt) ·
 ##     maggie (folgt Maggie, wenn man sie steuert). Schnitt = sofort, Blende = weich (d s).
 ##     22.12.2026: die Kamera ist eine Kugel am Ende des Arms, alles ist eine LÄNGE dieses Arms (_fegen: Boden, Felsbrocken,
 ##     Wände, Decken) – hinein sofort, hinaus langsam, um die Ecke vorausschauend; nichts wird nachträglich verschoben.
@@ -712,8 +713,8 @@ func _ab_ort(ziel: Vector3, k: float, laenge: float) -> Array:
 	return [v.normalized(), v.length()]
 
 
-func ausblick(ziel: Vector3, halt := 2.0, nah := 3.0) -> bool:
-	"""start one; false = not now (another camera, no room, too far round, hidden)"""
+func ausblick(ziel: Vector3, halt := 2.0, nah := 3.0, winkel := AB_WINKEL, gesamt := 0.0) -> bool:
+	"""start one; false = not now (another camera, no room, too far round, hidden). gesamt > 0: that long altogether (s)"""
 	if art != "folge" or film_an or _blend > 0.0 or not _ab.is_empty() or not _tp_ok or not _raum.is_empty() or not _um_dk.is_empty():
 		return false
 	if main.has_method("motion_reduced") and main.motion_reduced():
@@ -722,9 +723,12 @@ func ausblick(ziel: Vector3, halt := 2.0, nah := 3.0) -> bool:
 		return false
 	var z := ziel - _tp
 	var w := absf(wrapf(atan2(-z.x, -z.z) - yaw, -PI, PI))
-	if w > AB_WINKEL or kit.uhr - drag_t < HAND_RUHE or not _ab_frei(ziel, nah):
+	if w > winkel or kit.uhr - drag_t < HAND_RUHE or not _ab_frei(ziel, nah):
 		return false
-	_ab = {"ziel": ziel, "t": 0.0, "ein": 0.9 + 0.5 * w, "halt": halt, "aus": 0.9 + 0.5 * w, "ab": -1.0, "k": 0.0}
+	var hin := 0.9 + 0.5 * w                               # (the further round, the slower)
+	if gesamt > 0.0:
+		halt = maxf(0.5, gesamt - 2.0 * hin)
+	_ab = {"ziel": ziel, "t": 0.0, "ein": hin, "halt": halt, "aus": hin, "ab": -1.0, "k": 0.0}
 	_ab_l = _d
 	return true
 
@@ -858,6 +862,13 @@ func _shot_xform(dt: float) -> Transform3D:
 			to.y = 0.0
 			at = p0.lerp(p0 - to.normalized() * 2.5 + Vector3(0, 3.2, 0), u)
 			lk = (p0 + to.normalized() * 2.0 + Vector3(0, 0.2, 0)).lerp(b0, smoothstep(0.0, 0.8, u))
+		"fahrt":                                            # from one point to another (hospiz_filme.gd)
+			var n: Array = sh["nach"]
+			at = _p(sh).lerp(kit.par.welt(float(n[0]), float(n[1]), float(n[2])), u)
+			lk = _blick(sh)
+			if sh.get("blick_nach", null) is Array:
+				var bn: Array = sh["blick_nach"]
+				lk = lk.lerp(kit.par.welt(float(bn[0]), float(bn[1]), float(bn[2])), u)
 		"nah", "nah_tal":
 			var c := _p(sh)
 			var ang := u * 0.7

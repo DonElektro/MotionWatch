@@ -39,6 +39,8 @@ extends Node
 ## Spielweise wie im ersten Spiel (Besitzer 29.11.2026, horror_spiel.gd, Haken «spiel»): schlanker Bildschirm (einmal beim Start,
 ##   beim Ende zurück), «🥾 Erkunden» zu Fuss mit Maggie (H = Person ⇄ Maggie wie «Frei erkunden»), Blinki mit gestaffelter
 ##   Hilfe in den Rätseln, Abzeichen, Nacht wählen, Pause-Knopf; der Kinder-Modus beendet das Hospiz sofort.
+## Drei Filmszenen (Besitzer 24.12.2026, hospiz_filme.gd, Haken «filme»): Ankunft im Nebel, Hüttentür geht auf, Morgen am Pass;
+##   jederzeit überspringbar, nie im Browser-Simulator.
 ## Lite: _lite() (Bergtal._lite() = Bib.lite() = Engine-Meta «lite»): keine Schatten der Lampen, weniger Geräusche gleichzeitig.
 ## Test / Fernsteuerung: /control {"action": "horror", "do": "info" | "set_password" | "unlock" | "start" | "skip" | "pause" |
 ##   "resume" | "choose" | "stop" | "clip", …} (Passwort nur über "pw", wird nie ausgegeben oder geloggt).
@@ -139,6 +141,7 @@ var _pw2: LineEdit
 var _msg: Label
 var test_mode := false                 # Kapitel-Sprung (devtool_kapitel.gd): progress and riddles under «…_test» (_pk, raetsel_key)
 var raetsel = null                     # horror_raetsel.gd: the riddles of the 3 chapters (key, code on the wall, time)
+var filme = null                       # hospiz_filme.gd: die drei Filmszenen (nie im Browser)
 var spiel = null                       # horror_spiel.gd: Spielweise wie im ersten Spiel (schlank, zu Fuss mit Maggie, Blinki, Abzeichen)
 
 
@@ -159,6 +162,9 @@ func _ready() -> void:
 	raetsel = preload("res://scripts/horror_raetsel.gd").new()     # raetsel
 	raetsel.h = self
 	add_child(raetsel)
+	filme = preload("res://scripts/hospiz_filme.gd").new()         # filme
+	filme.h = self
+	add_child(filme)
 	strength = clampf(float(_store.get("strength", 0.6)), 0.0, 1.0)
 	var rs = _store.get("restore", null)
 	if rs is Dictionary and not (rs as Dictionary).is_empty():      # the simulator was closed in the middle of a night
@@ -809,6 +815,7 @@ func begin(n: int) -> void:
 	if n == 1:
 		choices = {}
 		clips.clear()
+	filme.ende()                                                # filme: a scene of before never runs on
 	chapter = n
 	_store[_pk()] = {"done": n - 1, "end": end_kind, "choices": choices}
 	_save()
@@ -849,7 +856,10 @@ func begin(n: int) -> void:
 		_lantern.queue_free()                                   # it is back in the hut
 		_lantern = null
 	if not raetsel.evening(n, _intro_card):                     # raetsel: chapter 3 – the lock at the hospice first
-		_intro_card()
+		if n == 1:
+			filme.zeigen("ankunft", _intro_card)                # filme: arriving in the fog, then the card
+		else:
+			_intro_card()
 
 
 func _intro_card() -> void:
@@ -924,6 +934,7 @@ func stop() -> void:
 	if _drone != null:
 		_drone.stop()
 	_drop_resume_card()
+	filme.ende()                                                # filme: the view, weather and hour as before
 	spiel.ende()                                                # spiel: walking off, everything back as before
 	_close_all(_started_once)
 
@@ -1185,6 +1196,8 @@ func _beat(b: Array) -> void:
 			var hp: Vector3 = _hut.global_position if _hut != null else _around(40.0)
 			_sound("creak" if bool(a["open"]) else "slam", hp, -10.0 if bool(a["open"]) else -4.0,
 					T.t("(eine Tür knarrt – von selbst)") if bool(a["open"]) else T.t("(eine Tür schlägt zu)"))
+			if chapter == 2 and bool(a["open"]):
+				filme.zeigen("tuer")                             # filme: the door of the hut opens
 		"jump":
 			_jump()
 		"clip":
@@ -1258,7 +1271,7 @@ func _morning() -> void:
 	_save()
 	if chapter >= 3:
 		phase = "ending"
-		_ending_card()
+		filme.zeigen("morgen", _ending_card)                     # filme: the morning at the pass, then the card
 	elif not raetsel.morning(chapter, _morning_card):           # raetsel: chapter 1 key / chapter 2 box first
 		_morning_card()
 
