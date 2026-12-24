@@ -455,6 +455,7 @@ func _cpu_stop() -> void:
 func _win_reader() -> void:
 	var io: FileAccess = cpu_pipe.get("stdio")
 	var last_cpu := -1.0
+	var last_sim := -1.0
 	var last_t := 0.0
 	var cores: int = max(1, OS.get_processor_count())
 	while cpu_run and io != null and io.is_open():
@@ -474,7 +475,9 @@ func _win_reader() -> void:
 			sim = clampf((c - last_cpu) / (t - last_t) / cores * 100.0, 0.0, 100.0)
 		last_cpu = c
 		last_t = t
-		own = {"pc": pc, "sim": sim if sim >= 0.0 else own["sim"]}
+		if sim >= 0.0:
+			last_sim = sim
+		set_deferred("own", {"pc": pc, "sim": last_sim})      # 23.12.2026: im Haupt-Faden setzen (siehe _linux_reader)
 
 
 func _linux_reader() -> void:
@@ -496,7 +499,9 @@ func _linux_reader() -> void:
 			if not prev.is_empty() and total > prev[0]:
 				var pc: float = (1.0 - (idle - prev[1]) / (total - prev[0])) * 100.0
 				var sim: float = (mine - prev[2]) / tick / max(0.001, t - prev[3]) / cores * 100.0
-				own = {"pc": clampf(pc, 0.0, 100.0), "sim": clampf(sim, 0.0, 100.0)}
+				# 23.12.2026: nie aus diesem Faden zuweisen - las der Haupt-Faden im selben Moment own["pc"], war das alte
+				# Wörterbuch schon weg («Invalid access to property or key 'pc'», CI kit_k4_test)
+				set_deferred("own", {"pc": clampf(pc, 0.0, 100.0), "sim": clampf(sim, 0.0, 100.0)})
 			prev = [total, idle, mine, t]
 		for _i in range(30):
 			if not cpu_run:

@@ -1,4 +1,7 @@
 extends SceneTree
+## CI: --fixed-fps 60
+## (23.12.2026: fester Takt – in Echtzeit hing die Neigung vom Takt des Rechners ab und die 500 s reichten auf einem vollen Rechner
+## nicht immer. Der 2er lag im Trab wirklich immer schräger (roboter_bewegung.gd, AUFRICHTEN_2); darum läuft er hier 24 s lang.)
 ## Test «Roboter-Labor, 3 und 2 Segmente» (Besitzer 28.11.2026 14:40): 6 bzw. 4 Beine, gleiche Masse wie der 8er. Ohne Bild.
 ## Geprüft je Variante (erst 3, dann 2):
 ##   · Öffnen über /control mit variante «3» / «2»: Segmente, Antriebe (2·(N−1) + 6·N + Kamera + Riegel), Körper; variante_aus
@@ -14,6 +17,7 @@ extends SceneTree
 
 const GAENGE := ["welle", "dreifuss", "raupe", "auto"]
 const GANG_S := 8.0                    # s je Gangart
+const TRAB2_S := 24.0                  # der 2er im Trab: länger, damit auffällt, wenn er sich langsam auf die Seite legt
 const MIN_WEG := 0.10                  # m vorwärts in GANG_S
 
 var main
@@ -22,20 +26,20 @@ var m
 var errs := []
 var step := 0
 var f0 := 0
-var t_start := 0.0
+var spiel_s := 0.0                     # Zeit im Spiel; nach der Uhr war die Frist auf einem vollen Rechner zu früh um
 var vari := ["3", "2"]
 var vi := 0
 var gi := 0
 
 
 func _initialize() -> void:
+	physics_frame.connect(_neigung)
 	var p := ProjectSettings.globalize_path("user://roboter_labor.json")
 	if FileAccess.file_exists(p):
 		DirAccess.remove_absolute(p)                    # every test starts from the start values
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
-	t_start = Time.get_ticks_msec() / 1000.0
 	var a := OS.get_cmdline_user_args()
 	if "--nur" in a:                                    # lokal: nur eine Variante (-- --nur 2)
 		vari = [a[a.find("--nur") + 1]]
@@ -45,6 +49,17 @@ func check(name: String, ok: bool, detail := "") -> void:
 	print(("  ok   " if ok else "  FEHLER ") + name + ("" if detail == "" else "  (" + detail + ")"))
 	if not ok:
 		errs.append(name + ("" if detail == "" else " (" + detail + ")"))
+
+
+func gang_s() -> float:
+	return TRAB2_S if m.n() == 2 and GAENGE[gi] == "dreifuss" else GANG_S
+
+
+func _neigung() -> void:
+	"""jeder Physik-Schritt zählt (nicht nur die gezeichneten Bilder)"""
+	if step == 4 and frames() > 120:
+		for k in range(m.n()):
+			set_meta("tilt", minf(float(get_meta("tilt")), m.segment_xf(k).basis.y.y))
 
 
 func frames() -> int:
@@ -79,15 +94,16 @@ func lowest_body() -> float:
 	return y
 
 
-func _process(_dt: float) -> bool:
-	if Time.get_ticks_msec() / 1000.0 - t_start > 500.0:
+func _process(dt: float) -> bool:
+	spiel_s += dt
+	if spiel_s > 500.0:
 		errs.append("Zeit abgelaufen in Schritt %d (Variante %s)" % [step, vari[mini(vi, vari.size() - 1)]])
 		return _end()
 	var v: String = vari[mini(vi, vari.size() - 1)]
 	var N := int(v)
 	match step:
 		0:
-			if Time.get_ticks_msec() / 1000.0 - t_start < 2.0:
+			if spiel_s < 2.0:
 				return false
 			var L = load("res://scripts/roboter_labor.gd")
 			check("variante_aus: 3 → 3, 2 → 2, 5 → 8", L.variante_aus("3") == "3" and L.variante_aus("2") == "2" and L.variante_aus("5") == "8")
@@ -156,14 +172,11 @@ func _process(_dt: float) -> bool:
 		4:
 			if lab._tipped():
 				set_meta("tip", true)
-			if frames() > 120:
-				for k in range(N):
-					set_meta("tilt", minf(float(get_meta("tilt")), m.segment_xf(k).basis.y.y))
-			if frames() < int(120 * GANG_S):
+			if frames() < int(120 * gang_s()):
 				return false
 			var rel: Vector3 = centre() - (get_meta("c0") as Vector3)
 			var tilt_deg := rad_to_deg(acos(clampf(float(get_meta("tilt")), -1.0, 1.0)))
-			check("%ser %s vorwärts (%d s) ohne Sturz, höchstens 30° geneigt" % [v, GAENGE[gi], int(GANG_S)], rel.x > MIN_WEG and sane()
+			check("%ser %s vorwärts (%d s) ohne Sturz, höchstens 30° geneigt" % [v, GAENGE[gi], int(gang_s())], rel.x > MIN_WEG and sane()
 					and not bool(get_meta("tip")) and tilt_deg < 30.0,
 					"%.2f m, Gang %s, Höhe %.1f cm, Neigung bis %.0f°" % [rel.x, lab.bew.gang_now, lowest_body() * 100.0, tilt_deg])
 			gi += 1

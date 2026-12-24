@@ -210,17 +210,18 @@ func riechen(ziel_welt: Vector3, lang := 30.0) -> void:
 		{"t": "walk", "p": hp.lerp(Vector3(z.x, 0, z.z), 0.15), "spd": 1.6}, {"t": "idle", "k": "sniff", "s": 1.0}, {"t": "bark", "n": 1}])
 
 
-func warnen(richtung_welt: Vector3) -> void:
+func warnen(richtung_welt: Vector3, bleib := 0.0) -> void:
+	"""bleib: so viele Sekunden steht sie danach noch da (sonst folgt sie gleich wieder der Figur)"""
 	var q := VL(richtung_welt)
 	_aktion([{"t": "face", "p": Vector3(q.x, 0, q.z)}, {"t": "call", "fn": func(): knurren(ppos(hund))}, {"t": "wait", "s": 0.9},
-		{"t": "bark", "n": 3}, {"t": "wait", "s": 0.6}])
+		{"t": "bark", "n": 3}, {"t": "wait", "s": 0.6 + bleib}])
 
 
-func zur_figur_laufen(w: Vector3) -> void:
-	"""a film: she runs to a world point"""
+func zur_figur_laufen(w: Vector3, bleib := 0.0) -> void:
+	"""a film: she runs to a world point (and stays there for «bleib» seconds)"""
 	var q := VL(w)
 	modus = "folgen"
-	_aktion([{"t": "walk", "p": Vector3(q.x, 0, q.z), "spd": 3.0}, {"t": "call", "fn": func(): kit.regie.zug_fertig("maggie")}])
+	_aktion([{"t": "walk", "p": Vector3(q.x, 0, q.z), "spd": 3.0}, {"t": "call", "fn": func(): kit.regie.zug_fertig("maggie")}] + ([{"t": "wait", "s": bleib}] if bleib > 0.0 else []))
 
 
 func kit_info() -> Dictionary:

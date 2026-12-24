@@ -167,10 +167,17 @@ func _run() -> void:
 	ex.test_drive = Vector2(1, 0)
 	ex.test_until = main.now() + 40.0                     # until it stands at the wall (below), at most 40 s
 	await _bis(func(): return main.rig.position.z < -8.0, 15.0)   # past the ramp (10 m/s: 0.8 s, ~4 m)
-	var t1: float = main.now()
+	# 24.12.2026: Tempo über die Zeit, die der Mover wirklich gefahren ist (er rechnet mit der echten Zeit zwischen seinen Bildern,
+	# main._drive_t). Nach der Uhr zählte ein Hänger am Rand der 2 s zum Weg, aber nicht zur Zeit («Mover fährt etwa 10 m/s (11.6)»)
+	var tv: float = main._drive_t
 	var z1: float = main.rig.position.z
-	await wait(2.0)
-	var v: float = absf(main.rig.position.z - z1) / (main.now() - t1)
+	var zeit := 0.0
+	var ende := Time.get_ticks_msec() + 30000
+	while zeit < 2.0 and Time.get_ticks_msec() < ende:
+		await process_frame
+		zeit += clampf(main._drive_t - tv, 0.0, 1.0)
+		tv = main._drive_t
+	var v: float = absf(main.rig.position.z - z1) / maxf(zeit, 0.01)
 	print("  Mover bei Tempo 10: %.2f m/s" % v)
 	ok("Mover fährt etwa 10 m/s (%.1f)" % v, v > 8.5 and v < 10.5)
 	await _bis(func(): return main.rig.position.z < -58.0, 20.0)  # at the wall (or through it: the check below)
