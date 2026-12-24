@@ -106,6 +106,7 @@ static func fels_material(oben_moos: bool, tint := Color(1, 1, 1)) -> ShaderMate
 	sm.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 	return sm
 var _breite_tab: Array = []
+var _nah_frei_an := false             # «nah_frei» of the chapter, see _nah_frei()
 var grat: Dictionary = {}             # Kapitel 5: the set is a ridge over the valley (see the head)
 
 
@@ -121,6 +122,7 @@ func _init(bt_, daten_schlucht: Dictionary) -> void:
 	_boden_tab = S["boden"]
 	_breite_tab = S["breite"]
 	grat = S.get("grat", {})
+	_nah_frei_an = bool(S.get("nah_frei", false))
 
 
 func sq(v: Vector2) -> Vector2:
@@ -358,6 +360,7 @@ func bauen(holder: Node3D, m, lite: bool) -> void:
 		tw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(tw)
 	_ausschneiden()
+	_nah_frei(true)
 	_steine_weg()                                          # (before the details: they are multimeshes in the valley too)
 	if grat.is_empty():
 		_details(holder, lite)
@@ -666,6 +669,13 @@ func _ausschneiden() -> void:
 	bt.clip_ground(clips)
 
 
+func _nah_frei(an: bool) -> void:
+	"""«nah_frei» of the chapter: the small things that boden_nah.gd plants round the camera (later than _steine_weg) keep out of the set"""
+	var nah = bt.tal.get_node_or_null("boden_nah")
+	if nah != null and _nah_frei_an:
+		nah.frei_halten(drin if an else Callable())
+
+
 func _steine_weg() -> void:
 	"""rocks, grass, flowers of the valley inside the set would float in the air: hidden (scale 0) until the end"""
 	var inv: Transform3D = bt.tal.global_transform.affine_inverse()
@@ -684,6 +694,7 @@ func _steine_weg() -> void:
 
 
 func aufraeumen() -> void:
+	_nah_frei(false)
 	for mi in _mat_alt:
 		if is_instance_valid(mi):
 			(mi as MeshInstance3D).material_override = _mat_alt[mi]

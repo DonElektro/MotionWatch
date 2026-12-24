@@ -80,6 +80,32 @@ func _sichtbar(par, sch) -> Array:
 	return out
 
 
+func _nah_drin(bt, sch) -> Array:
+	"""[stones, tufts, flowers of boden_nah.gd inside the set, outside]: planted now, the camera in the middle of it"""
+	var nah = bt.tal.get_node_or_null("boden_nah")
+	if nah == null:
+		return [-1, -1]
+	var cam := Camera3D.new()
+	m.add_child(cam)
+	var c: Vector2 = sch.tal((sch.s0 + sch.s1) * 0.5, 0.0)
+	cam.global_position = bt.W(Vector3(c.x, 0.0, c.y)) if bt.has_method("W") else bt.tal.global_transform * Vector3(c.x, 0.0, c.y)
+	nah.focus_cam = cam
+	nah.fill_now()                                           # what the lock or its end has thrown away, planted anew
+	for k in nah.cells.keys():                               # and once more, all of it, written down
+		for x in nah.cells[k]:
+			x.queue_free()
+	nah.cells.clear()
+	nah.merk = []
+	nah.fill_now()
+	var z := [0, 0]
+	for p in nah.merk:
+		z[0 if sch.drin(p) else 1] += 1
+	nah.merk = null
+	nah.focus_cam = null
+	cam.queue_free()
+	return z
+
+
 func _kapitel(n: int) -> void:
 	if not await _start(n):
 		return
@@ -90,6 +116,25 @@ func _kapitel(n: int) -> void:
 		return
 	await process_frame
 	var par = k.par
+	var bt = k.bt
+	var sch = par.schlucht
+	var nah4 = null
+	var sperre_weg := false
+	if n == 4:                                               # 24.12.2026: flat stones of the valley hung in the air over the traverse
+		var z := _nah_drin(bt, sch)
+		pruef(z[0] == 0 and z[1] > 0, "Kapitel 4: in der Schlucht schwebt nichts vom alten Talboden (drin %d, daneben %d)" % z)
+		nah4 = bt.tal.get_node_or_null("boden_nah")
+		sch._nah_frei(false)
+		z = _nah_drin(bt, sch)
+		pruef(z[0] > 0, "Kapitel 4: ohne die Sperre liegen dort die Steine und Büschel des Tals (%d)" % z[0])
+		var alte := []                                       # what lies there now has to go at once, not only stay away later
+		for key in nah4.cells:
+			if sch.drin((Vector2(key) + Vector2(0.5, 0.5)) * nah4.CELL):
+				alte.append_array(nah4.cells[key])
+		sch._nah_frei(true)
+		pruef(alte.size() > 0 and alte.all(func(x): return not is_instance_valid(x) or x.is_queued_for_deletion()), "Kapitel 4: die Sperre räumt weg, was schon da liegt (%d)" % alte.size())
+		z = _nah_drin(bt, sch)
+		pruef(z[0] == 0, "Kapitel 4: mit der Sperre wieder nichts (%d)" % z[0])
 	var neu := _stand()
 	var kanten := 0
 	var stufen := 0
@@ -143,8 +188,22 @@ func _kapitel(n: int) -> void:
 	m.quality = "medium"
 	unsere = land._mats.duplicate()
 	m.control({"action": "kit", "do": "stop"})
+	sperre_weg = not is_instance_valid(nah4) or not (nah4.nichts_bei as Callable).is_valid()
+	print("     Kapitel %d: Bodensteine des Tals nach dem Ende %s" % [n, "noch da" if is_instance_valid(nah4) else "mit der Szene weg"])
 	await _bis(func(): return not k.running, 20.0)
 	pruef(not k.running and unsere.filter(func(x): return m.ground_mats.has(x)).is_empty(), "Kapitel %d: nach dem Ende nichts liegen geblieben" % n)
+	if n == 4:                                               # (the end builds the whole scene anew: only the lock itself can be asked)
+		pruef(sperre_weg, "Kapitel 4: die Sperre ist nach dem Aufräumen weg")
+		# and the valley as one finds it afterwards («Frei erkunden»): the stones and tufts lie there again
+		m.bt_season = "sommer"
+		m.set_scene("bergtal")
+		for i in range(10):
+			await process_frame
+		var bt2 = m.scenes.data.get("bergtal")
+		pruef(bt2 != null and is_instance_valid(bt2.tal), "Kapitel 4: danach lässt sich das Bergtal öffnen")
+		if bt2 != null and is_instance_valid(bt2.tal):
+			var z2 := _nah_drin(bt2, sch)
+			pruef(z2[0] > 0, "Kapitel 4: nach dem Ende liegen die Steine und Büschel des Tals wieder da (%d, daneben %d)" % z2)
 
 
 func _lauf() -> void:

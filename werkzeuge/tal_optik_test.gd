@@ -88,23 +88,28 @@ func _gemeinsam(n: int) -> void:
 		return
 	pruef(m.view_cam.environment != null and m.view_cam.environment == land._umg, "Kapitel %d: eigenes Licht nur für den Blick des Spielers" % n)
 	var licht_an := _umgebung()
+	for f in land.wiese.felder.values():                     # all anew and written down (without a graphics card a MultiMesh gives no places back)
+		for vi in f:
+			vi.queue_free()
+	land.wiese.felder.clear()
+	land.wiese.merk = []
 	land.wiese.alles_jetzt()
 	pruef(land.wiese.n_gras > 2000, "Kapitel %d: %d Büschel, %d Blumen" % [n, land.wiese.n_gras, land.wiese.n_blumen])
 	var falsch := 0
 	var in_huette := 0
-	for f in land.wiese.felder.values():
-		for vi in f:
-			var mm: MultiMesh = (vi as MultiMeshInstance3D).multimesh
-			for i in range(mm.instance_count):
-				var o := mm.get_instance_transform(i).origin
-				var p := Vector2(o.x, o.z)
-				if n == 1:
-					var sq: Vector2 = k.par.sq(p)
-					in_huette += 1 if absf(sq.x) < 3.75 and absf(sq.y) < 4.5 else 0
-				for e in land._frei:
-					if Geometry2D.get_closest_point_to_segment(p, e[0], e[1]).distance_to(p) < float(e[2]) - 0.01:
-						falsch += 1
-						break
+	var orte: Array = land.wiese.merk
+	land.wiese.merk = null
+	var weite := 0.0
+	for p in orte:
+		weite = maxf(weite, (p as Vector2).distance_to(orte[0]))
+		if n == 1:
+			var sq: Vector2 = k.par.sq(p)
+			in_huette += 1 if absf(sq.x) < 3.75 and absf(sq.y) < 4.5 else 0
+		for e in land._frei:
+			if Geometry2D.get_closest_point_to_segment(p, e[0], e[1]).distance_to(p) < float(e[2]) - 0.01:
+				falsch += 1
+				break
+	pruef(orte.size() > 2000 and weite > 20.0, "Kapitel %d: %d Orte geprüft, bis %.0f m auseinander" % [n, orte.size(), weite])
 	pruef(falsch == 0 and in_huette == 0, "Kapitel %d: kein Büschel auf Weg, Fund, Hindernis (%d) oder in der Hütte (%d)" % [n, falsch, in_huette])
 	var neu := _stand()
 	var unsere: Array = land._mats.duplicate()

@@ -10,6 +10,10 @@ func werte() -> Dictionary:
 				"umgebung_farbe": Color(0.76, 0.79, 0.8), "dunst_farbe": Color(0.84, 0.85, 0.78)}}
 
 
+func weit_mittel() -> float:
+	return 30.0                                                 # (24.12.2026, HP: 36 m cost 12 % of the pictures/s on the meadow, 30 m 10 %)
+
+
 func mitten() -> Array:
 	return [[Vector2(51.0, 3.0), 190.0, 330.0]]
 

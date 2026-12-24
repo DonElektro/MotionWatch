@@ -44,6 +44,7 @@ var stil := true                     # MW_STIL=alt: the picture as before (to co
 var _wiese = null
 var _stil_fels: Material = null
 var _stil_n := 0
+var fels_mis: Array = []             # their steep parts in the rock of the new style (visible, near and far)
 var boden_mis: Array = []            # the ground meshes of the valley (visible, near and far)
 
 # light and fog
@@ -283,6 +284,7 @@ func _gelaende() -> void:
 					if _stil_fels == null:
 						_stil_fels = StilFels.material(m, StilFels.TON, 0.85)
 					var fi: MeshInstance3D = m.add_mesh(holder, teile["fels"], Vector3.ZERO, _stil_fels, "x")
+					fels_mis.append(fi)
 					var ft: MeshInstance3D = holder.get_child(holder.get_child_count() - 1)
 					ft.material_override = m.tmats["ground"]
 					for g in [fi, ft]:

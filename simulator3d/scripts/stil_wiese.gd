@@ -33,6 +33,7 @@ var offen: Array = []
 var kamera: Camera3D = null            # tools: this camera instead of the one of the window
 var immer: Array = []                  # [centre, radius]: always planted there (the cameras of MoveEye)
 var farn_mat: Material = null          # another material for the ferns (tal_optik.gd: matt); null = that of the flowers
+var merk = null                        # tests: an Array -> every place planted (Vector2), see boden_nah.gd
 var weit := 42.0
 var je_m2 := 3.4
 var n_gras := 0
@@ -419,6 +420,9 @@ func _feld(key: Vector2i) -> void:
 func _viele(key: Vector2i, mesh: Mesh, xs: Array, mat: Material, cs: Array) -> void:
 	if xs.is_empty():
 		return
+	if merk != null:
+		for t in xs:
+			merk.append(Vector2(t.origin.x, t.origin.z))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true                                     # (always, see schlucht_optik._viele: ferns and flowers turned bluish)
