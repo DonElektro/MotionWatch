@@ -44,7 +44,7 @@
 #   * Simulator: the web simulator of the homepage connects to wss://<homepage>/demo/simtun (relative to the page). It speaks
 #     one WebSocket that carries many HTTP connections («MWTUN2», protocol in _HostWsMux; unlike the TCP tunnel of 180 it
 #     needs no new connection per request - MoveEye posts /state 10 times a second). The code is not checked in host mode
-#     (every visitor is administrator); the newest simulator window wins, the older one gets «TAKEN». MoveEye reaches it
+#     (every visitor is administrator); one seat (_HostSeat): the first simulator keeps it, others get «TAKEN». MoveEye reaches it
 #     through the local door 127.0.0.1:18765 (sim_url, as with the tunnel); connected, the simulation switches on by itself
 #     (sim_set, armed again), gone for 60 s it switches off («no camera» again; with --demo the drawn scene).
 #   * RAM / CPU: nothing new runs in the background except one small thread (every 2 s). The rewritten pages are cached.
@@ -940,7 +940,7 @@ class _HostWsMux:
        simulator -> «MWTUN2 <code> <instance>» (text), MoveEye -> «OK\n» or «NO\n»;
        MoveEye -> «OPEN <id> 8765» (text): a new HTTP connection to the simulator (like a TCP connection to its port 8765);
        both ways: binary message = 4 bytes channel id (big endian) + bytes of that connection; «CLOSE <id>» (text) ends one;
-       «PING» -> «PONG» (text) either way; «TAKEN\n» (text): a newer simulator window took over - do not reconnect by itself."""
+       «PING» -> «PONG» (text) either way; «TAKEN\n» (text): somebody else has the seat (_HostSeat) - do not reconnect by itself."""
 
     def __init__(self, sock, peer, inst):
         self.s = sock; self.peer = peer; self.inst = inst; self.closed = False; self.seen = time.time()
@@ -1106,6 +1106,108 @@ class _HostWsMux:
             pass
 
 
+# Besitzer 24.12.2026 («besetzt»): the first visitor tests undisturbed, the next one sees «occupied» and may wait (before, the newest
+# window won). One seat for the web simulator: window closed / line lost -> free after 90 s, tab in the background -> after 3 min,
+# somebody waits -> at the latest after 15 min (the holder is told 1 min before). The seat changes hands only when somebody wants it.
+HOST_SEAT_GONE_S = 90.0             # no sign of life of the simulator
+HOST_SEAT_HIDDEN_S = 180.0          # its tab is in the background
+HOST_SEAT_MAX_S = 900.0             # somebody waits: at most this long
+HOST_SEAT_WARN_S = 60.0             # the holder is told this long before
+HOST_SEAT_LOAD_S = 180.0            # the page has the seat, its simulator is still loading
+HOST_SEAT_POLL_S = 90.0             # a waiting page that no longer asks is out (a tab in the background asks once a minute)
+HOST_SEAT_QUEUE = 20                # waiting pages at most
+
+
+class _HostSeat:
+    """who may use the web simulator. A page has a ticket (random id), a simulator only its line: they belong together by the address
+    or the browser (the simulator cannot pass the ticket on). All times come in as «now» (tests)."""
+
+    def __init__(self):
+        self.lock = threading.RLock(); self.mux = None; self.ticket = ""; self.who = ("", ""); self.t0 = 0.0
+        self.wait = []                                          # [{id, who, t (since), seen}] in the order of arrival
+        self.busy_t = 0.0                                       # since when somebody waits for this holder
+
+    def _taken(self, now):
+        if self.mux is None:
+            return bool(self.ticket) and now - self.t0 <= HOST_SEAT_LOAD_S
+        if now - self.mux.seen > HOST_SEAT_GONE_S:
+            return False
+        return not (self.mux.hidden and not self.mux.closed and now - self.mux.hidden_t > HOST_SEAT_HIDDEN_S)
+
+    def left(self, now):
+        """seconds until the holder has to go, None = nobody waits"""
+        return None if not self.busy_t else max(0.0, self.busy_t + HOST_SEAT_MAX_S - now)
+
+    def _clear(self):
+        old, self.mux = self.mux, None
+        self.ticket = ""; self.who = ("", ""); self.t0 = 0.0; self.busy_t = 0.0
+        return old
+
+    def _tick(self, now):
+        """drop the waiting pages that are gone, hand the seat to the first one -> the line that has to be closed (or None)"""
+        self.wait = [w for w in self.wait if now - w["seen"] <= HOST_SEAT_POLL_S]
+        if not self.wait:
+            self.busy_t = 0.0
+            return None
+        if self._taken(now):
+            self.busy_t = self.busy_t or now
+            if self.left(now) > 0:
+                return None
+        w = self.wait.pop(0)
+        old = self._clear()
+        self.ticket, self.who, self.t0 = w["id"], w["who"], now
+        self.busy_t = now if self.wait else 0.0
+        return old
+
+    def page(self, tid, who, join, now):
+        """a page asks -> (answer for the page, line to close). join: it wants the seat; without it a page that lost its seat stays out"""
+        with self.lock:
+            w = next((x for x in self.wait if x["id"] == tid), None)
+            if w is not None:
+                w["seen"] = now
+            elif join and tid != self.ticket and len(self.wait) < HOST_SEAT_QUEUE:
+                self.wait.append({"id": tid, "who": who, "seen": now})
+            elif join and tid == self.ticket and (self.mux is None or not self._taken(now)):
+                self.mux = None; self.t0 = now                  # its page was loaded once more
+            old = self._tick(now)
+            if tid == self.ticket:
+                n = self.left(now)
+                return {"state": "yours", "left": int(n) if n is not None and n <= HOST_SEAT_WARN_S else None}, old
+            pos = next((i + 1 for i, x in enumerate(self.wait) if x["id"] == tid), 0)
+            if not pos:
+                return {"state": "full" if join else "out"}, old
+            n = self.left(now)
+            return {"state": "wait", "pos": pos, "left": int((n or 0.0) + (pos - 1) * HOST_SEAT_MAX_S)}, old
+
+    def line(self, mux, who, now):
+        """a simulator connected -> (may it have the seat, lines to close)"""
+        with self.lock:
+            out = [self._tick(now)]
+            taken = self._taken(now)
+            same = bool(who[0] and who[0] == self.who[0] or who[1] and who[1] == self.who[1])   # a phone may change its address on the way
+            if not taken:
+                may = True
+            elif self.mux is None:
+                may = same                                      # the seat is given, its simulator was still loading
+            else:                                               # its own line again (short break / loaded once more)
+                may = bool(mux.inst) and mux.inst == self.mux.inst or self.mux.closed and who == self.who
+            if may:
+                out.append(self.mux)
+                if not taken and not (self.ticket and same):
+                    self._clear()
+                self.t0 = self.t0 or now
+                self.mux, self.who = mux, who
+            return may, [m for m in out if m is not None and not m.closed]
+
+
+HOST_SEAT = _HostSeat()
+
+
+def host_seat_who(headers, addr):
+    """(address, browser) of a visitor - only to put the page and its simulator together, never shown or stored"""
+    return ((headers.get("X-Forwarded-For") or addr or "").split(",")[0].strip()[:45], (headers.get("User-Agent") or "")[:200])
+
+
 def host_routes(app):
     """the WebSocket of the web simulator (only in host mode; the TCP tunnel of 180 stays off)"""
     from flask import request, Response
@@ -1159,6 +1261,18 @@ def host_routes(app):
             return resp
         return Response(buf.tobytes(), mimetype="image/jpeg", headers={"Cache-Control": "no-store", "X-MW-Live": "1"})
 
+    @app.route("/api/platz", methods=["POST"])
+    def host_seat():                                     # 24.12.2026: the page «test» asks for the seat / how long it still takes
+        d = request.get_json(silent=True)
+        tid = str(d.get("id") or "") if isinstance(d, dict) else ""
+        if not re.match(r"^[A-Za-z0-9-]{16,64}$", tid):
+            return Response('{"ok": false}', 400, mimetype="application/json")
+        r_, old = HOST_SEAT.page(tid, host_seat_who(request.headers, request.remote_addr), d.get("join") is True, time.time())
+        if old is not None and not old.closed:
+            old.close("TAKEN\n")
+            log_event("sys", "Web simulator: the seat goes to the next visitor")
+        return Response(json.dumps(dict(r_, ok=True)), mimetype="application/json", headers={"Cache-Control": "no-store"})
+
     @app.route("/simtun", websocket=True)
     def host_simtun():
         key = request.headers.get("Sec-WebSocket-Key", "")
@@ -1182,14 +1296,14 @@ def host_routes(app):
             if not (len(parts) in (2, 3) and parts[0] == "MWTUN2"):
                 mux.text("NO\n"); mux.close(); return Response("", 200)
             mux.inst = parts[2][:40] if len(parts) == 3 else ""
+            may, olds = HOST_SEAT.line(mux, host_seat_who(request.headers, request.remote_addr), time.time())
+            for m in olds:
+                m.close("TAKEN\n")
+            if not may:                                         # somebody is testing: this simulator goes on without MoveEye
+                mux.close("TAKEN\n"); return Response("", 200)
+            HOST["mux"] = mux
             mux.text("OK\n")
-            old = HOST.get("mux")
-            HOST["mux"] = mux                                   # the newest window wins (a tab left open never blocks others)
-            if old is not None and not old.closed:
-                old.close("TAKEN\n")
-                log_event("sys", f"Web simulator: a newer window ({peer}) took over from {old.peer}")
-            else:
-                log_event("sys", f"Web simulator connected (host mode, WebSocket) from {peer}")
+            log_event("sys", f"Web simulator connected (host mode, WebSocket) from {peer}")
             mux.run()
         except OSError:
             pass

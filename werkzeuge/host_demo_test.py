@@ -390,6 +390,54 @@ shutil.rmtree(data)
 
 
 # ---------------------------------------------------------------------------------------------------------- live run
+def platz():
+    print("1b. Ein Platz für den Web-Simulator («besetzt», Besitzer 24.12.2026)")
+    ns = part_ns(); S = ns["_HostSeat"]
+    A, B, C = ("198.51.100.1", "Browser A"), ("198.51.100.2", "Browser B"), ("198.51.100.3", "Browser C")
+
+    class M:
+        def __init__(self, inst, t): self.inst = inst; self.seen = t; self.closed = False; self.hidden = False; self.hidden_t = 0.0
+    a, b, c = "a" * 20, "b" * 20, "c" * 20
+    s = S(); m = M("1", 0)
+    ok(s.line(m, A, 0) == (True, []), "der erste Simulator bekommt den Platz")
+    ok(s.line(M("2", 5), B, 5) == (False, []) and s.mux is m, "der zweite nicht, der erste bleibt verbunden")
+    m2 = M("1", 6)
+    ok(s.line(m2, B, 6) == (True, [m]) and s.mux is m2, "dieselbe Instanz verbindet neu (Unterbruch, andere Adresse)")
+    s = S(); m = M("1", 0); s.line(m, A, 0); m.closed = True
+    ok(s.line(M("2", 10), A, 10)[0] and not s.line(M("3", 11), B, 11)[0], "neu geladen: gleicher Besucher sofort wieder, ein anderer nicht")
+    s = S(); m = M("1", 0); s.line(m, A, 0); m.closed = True
+    ok(not s.line(M("2", 89), B, 89)[0] and s.line(M("2", 91), B, 91)[0], "Fenster zu: nach 90 s frei")
+    s = S(); m = M("1", 0); s.line(m, A, 0); m.hidden = True; m.hidden_t = 10; m.seen = 189
+    ok(not s.line(M("2", 189), B, 189)[0], "im Hintergrund: noch besetzt vor 3 Min.")
+    m.seen = 191
+    ok(s.line(M("2", 191), B, 191) == (True, [m]), "im Hintergrund: nach 3 Min. frei, der alte wird getrennt")
+    s = S()
+    ok(s.page(a, A, True, 0)[0]["state"] == "yours", "Seite: freier Platz sofort")
+    ok(not s.line(M("x", 5), C, 5)[0], "solange ihr Simulator lädt, nimmt ihn kein fremder")
+    m = M("1", 20)
+    ok(s.line(m, ("198.51.100.9", A[1]), 20)[0] and s.ticket == a, "ihr Simulator passt zur Seite (auch mit anderer Adresse)")
+    ok(s.page(b, B, True, 100)[0] == {"state": "wait", "pos": 1, "left": 900}, "zweite Seite: wartet, höchstens 15 Min.")
+    ok(s.page(c, C, True, 101)[0]["pos"] == 2, "dritte Seite: hinten an")
+    for t in range(130, 960, 30):
+        m.seen = t; s.page(b, B, False, t); s.page(c, C, False, t)
+    m.seen = 940
+    ok(s.page(a, A, False, 935)[0] == {"state": "yours", "left": None} and s.page(a, A, False, 950)[0]["left"] == 50, "Hinweis erst in der letzten Minute")
+    r_, old = s.page(b, B, False, 1001)
+    ok(r_["state"] == "yours" and old is m and s.ticket == b, "nach 15 Min.: der Wartende ist dran, die alte Leitung wird getrennt")
+    ok(s.page(a, A, False, 1002)[0]["state"] == "out", "der erste erfährt es und stellt sich nicht von selbst wieder an")
+    ok(s.page(c, C, False, 1003)[0]["state"] == "wait" and s.left(1003) > 890, "der dritte wartet weiter, neue Zeitgrenze")
+    s = S(); m = M("1", 0); s.line(m, A, 0); s.page(b, B, True, 10); m.seen = 5000
+    ok(not s.line(M("2", 5000), C, 5000)[0] and s.mux is m, "der Wartende ist gegangen: der erste darf bleiben, auch nach 15 Min.")
+    s = S(); s.page(a, A, True, 0); s.page(b, B, True, 170); s.page(b, B, False, 179)
+    ok(s.page(b, B, False, 181)[0]["state"] == "yours", "Simulator kam nie (3 Min.): der nächste ist dran")
+    s = S(); s.page(a, A, True, 0)
+    ok(s.line(M("2", 200), C, 200)[0] and s.ticket == "", "Seite ohne Simulator, niemand wartet: ein Simulator allein bekommt den Platz")
+    s = S(); s.line(M("1", 0), A, 0)
+    for i in range(30):
+        r_ = s.page("w%019d" % i, B, True, 1)[0]
+    ok(len(s.wait) == 20 and r_["state"] == "full", "höchstens 20 warten")
+
+
 def throttle(pid, share):
     """«half a core» like the quota of the host: one core (affinity above) and only share of each 100 ms (SIGSTOP / SIGCONT)"""
     import signal
@@ -1200,6 +1248,7 @@ def main():
     a = ap.parse_args()
     if not a.ohne_statisch:
         static()
+        platz()
     if a.lauf:
         run(a)
     for w in WARN:
