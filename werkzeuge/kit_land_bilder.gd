@@ -12,11 +12,17 @@ extends SceneTree
 # rain of its first scene, Kapitel 4 in the fog)
 # name, start scene, figure at [s, q] or "tal": [x, z], looking at the same way, hour (0 = as the chapter has it)
 const ORTE := {
-	1: [["huette", "s10_morgen", [-15.0, -3.5], [0.0, 0.0], 9.7, "clear"], ["wiese", "s10_morgen", [-9.0, 6.0], [-30.0, 14.0], 9.7, "clear"]],
+	1: [["ankunft", "s01_ankunft", [-16.0, -1.5], [0.0, 0.0], 15.5, "rain"], ["stube", "s02_ofen", [-1.0, 1.0], [2.6, 3.0], 17.0, "cloudy"],
+		["abend", "s06_moveeye", [-8.0, 3.0], [0.0, 1.0], 19.6, "clear"], ["nacht", "s09_nacht", [-9.0, 7.0], [0.0, 3.0], 20.3, "clear"],
+		["huette", "s10_morgen", [-15.0, -3.5], [0.0, 0.0], 9.0, "clear"], ["wiese", "s10_morgen", [-9.0, 6.0], [-30.0, 14.0], 9.0, "clear"],
+		["schopf", "s10_morgen", [-3.0, 7.5], [1.0, 5.5], 9.0, "clear"]],
 	2: [["schlucht", "s02_schlucht", [8.0, 0.0], [26.0, 0.0], 0.0], ["riegelwand", "s03_maggie_riegel", [29.0, 0.6], [37.0, 0.4], 0.0]],
-	3: [["see", "s04_floss", [1.0, 2.0], [28.0, 26.5], 0.0], ["bach", "s03_blockfeld", [28.5, -7.2], [12.0, -6.0], 0.0]],
-	4: [["fels", "s03_peilung", [18.0, 0.0], [25.0, 0.0], 0.0], ["klar", "s03_peilung", [18.0, 0.0], [25.0, 0.0], 11.0, "clear"]],
-	5: [["grat", "s07_gipfel", [84.0, 0.0], [99.0, 0.0], 9.0, "clear"], ["gipfel", "s09_sonnenaufgang", [126.0, 0.4], [134.0, 1.0], 8.4, "clear"]],
+	3: [["see", "s04_floss", [1.0, 2.0], [28.0, 26.5], 10.2], ["spur", "s02_duft", [64.0, -2.0], [46.0, -9.0], 11.6], ["bach", "s03_blockfeld", [28.5, -7.2], [12.0, -6.0], 11.6],
+		["strand", "s04_floss", [14.0, 1.0], [4.0, 1.0], 11.6], ["seeblock", "s07_kiste", [42.0, 34.6], [42.0, 38.0], 11.6],
+		["feuer", "s11_feuer", [4.5, 0.2], [2.0, -2.0], 19.7]],
+	4: [["fels", "s03_peilung", [18.0, 0.0], [25.0, 0.0], 0.0], ["klar", "s03_peilung", [18.0, 0.0], [25.0, 0.0], 11.0, "clear"],
+		["querung", "s05_querung", [33.8, -2.6], [40.0, -3.6], 10.5, "clear"]],
+	5: [["nacht", "s02_wind", [35.0, 0.0], [44.0, 0.0], 0.0], ["nacht2", "s02_wind", [30.0, 0.0], [40.0, 0.0], 0.0], ["grat", "s07_gipfel", [84.0, 0.0], [99.0, 0.0], 9.0, "clear"], ["gipfel", "s09_sonnenaufgang", [126.0, 0.4], [134.0, 1.0], 8.4, "clear"]],
 	6: [["wiese", "", {"tal": [-1292, 705]}, {"tal": [-1330, 755]}, 9.7], ["urwald", "", {"tal": [-1155, 432]}, {"tal": [-1168, 458]}, 9.7],
 		["talende", "", {"tal": [-1388, 818]}, {"tal": [-1404, 880]}, 9.7], ["bach", "", {"tal": [-1268, 668]}, {"tal": [-1290, 700]}, 9.7],
 		["schlucht", "", {"tal": [-1202.5, 532.3]}, {"tal": [-1210.8, 550.5]}, 12.5], ["band", "", {"tal": [-905, 488]}, {"tal": [-1024, 430]}, 9.7],
@@ -120,10 +126,10 @@ func _lauf() -> void:
 		await _frames(4)
 		await RenderingServer.frame_post_draw
 		var bild := root.get_texture().get_image()
-		if bild.get_size() != Vector2i(1280, 720):
-			print("LAND Fenster hat ", bild.get_size())
-			bild.resize(1280, 720, Image.INTERPOLATE_LANCZOS)
+		print("LAND Fenster hat ", bild.get_size())
 		bild.save_png("%sk%d_%s.png" % [aus, kap, v[0]])
+		if "--farnprobe" in OS.get_cmdline_user_args():
+			await _farnprobe("%sk%d_%s" % [aus, kap, v[0]])
 		Engine.max_fps = 0
 		var ms := int(float(_arg("--messen", "4")) * 1000.0)
 		await create_timer(float(_arg("--vorlauf", "12"))).timeout      # (shaders and textures of the first view still load: 0.3 instead of 3 pictures/s)
@@ -141,6 +147,29 @@ func _lauf() -> void:
 				" shader ", ["snow_amount", "snow_cover", "snow_line", "wet", "puddle", "photo", "relief", "p2"].map(func(k): return [k, gm.get_shader_parameter(k)]) if gm != null else [])
 	print("LAND fertig k", kap)
 	quit(0)
+
+
+func _farnprobe(pf: String) -> void:
+	"""why are plants flat dark blue: the ferns with other shaders, one picture each; what the graphics card is told"""
+	var L = m.kit.land
+	print("LAND probe sonne ", m.sun.light_energy, " ", m.sun.visible, " schatten ", m.sun.shadow_enabled, " nebel ", m.env.fog_density, " ", m.env.fog_light_color, " ap ", m.env.fog_aerial_perspective,
+			" sky ", m.env.fog_sky_affect, " amb ", m.env.ambient_light_color, " ", m.env.ambient_light_energy, " maske ", m.view_cam.cull_mask)
+	if L == null or L.get("_farn_mt") == null:
+		return
+	var mt: ShaderMaterial = L._farn_mt
+	for u in mt.shader.get_shader_uniform_list():
+		print("LAND probe ", u["name"], " = ", mt.get_shader_parameter(u["name"]))
+	var alt: Shader = mt.shader
+	var code := alt.code
+	for v in [["ohne_backlight", code.replace("	BACKLIGHT = c * 0.5;", "")], ["fest", code.replace("	BACKLIGHT = c * 0.5;", "	ALBEDO = vec3(0.1, 0.3, 0.05);")],
+			["farbe", code.replace("ALBEDO = mix", "EMISSION = COLOR.rgb;\n	ALBEDO = mix")], ["glatt", code.replace("		NORMAL = -NORMAL; ", "		//")], ["alt", code]]:
+		var sh := Shader.new()
+		sh.code = v[1]
+		mt.shader = sh
+		await create_timer(1.5).timeout
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s_%s.png" % [pf, v[0]])
+	mt.shader = alt
 
 
 func _anzeigen(on: bool) -> void:
