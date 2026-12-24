@@ -2,7 +2,7 @@ extends SceneTree
 ## Vergleichsbilder der Landschaft: die Kapitel 1 bis 7 der Grossvater-Geschichte, so wie sie ein Spieler sieht (Folgekamera),
 ## alle gleich gross und in der gleichen Qualitätsstufe. Dazu die Bildrate jeder Stelle (nur dieses Bild, ohne VSync).
 ##   cd simulator3d && HOME=<test-home> <godot> --path . --disable-vsync -s "$PWD/../werkzeuge/kit_land_bilder.gd" -- \
-##     --no-update --no-tour --grafik normal --qual medium --kapitel 6 --aus <prefix_> [--nur wiese,urwald] [--messen 4] [--groesse 1280x720]
+##     --no-update --no-tour --grafik normal --qual medium --kapitel 6 --aus <prefix_> [--nur wiese,urwald] [--messen 4] [--vergleich alt,neu,neu30] [--groesse 1280x720]
 ## Aufgenommen wird das FENSTER des Spiels (ohne Anzeigen). Ein eigener Viewport zeigte Falsches (belegt 24.12.2026, --probe): ohne 3D im
 ## Fenster rechnet Godot das Himmelslicht nicht nach (Boden grau wie Schnee), und der Taldunst liest mit MSAA eine falsche Tiefe (See
 ## flach blau).
@@ -130,6 +130,10 @@ func _lauf() -> void:
 		bild.save_png("%sk%d_%s.png" % [aus, kap, v[0]])
 		if "--farnprobe" in OS.get_cmdline_user_args():
 			await _farnprobe("%sk%d_%s" % [aus, kap, v[0]])
+		if _arg("--vergleich") != "":
+			await _vergleich(kap, v, _arg("--vergleich").split(","))
+			_anzeigen(true)
+			continue
 		Engine.max_fps = 0
 		var ms := int(float(_arg("--messen", "4")) * 1000.0)
 		await create_timer(float(_arg("--vorlauf", "12"))).timeout      # (shaders and textures of the first view still load: 0.3 instead of 3 pictures/s)
@@ -147,6 +151,62 @@ func _lauf() -> void:
 				" shader ", ["snow_amount", "snow_cover", "snow_line", "wet", "puddle", "photo", "relief", "p2"].map(func(k): return [k, gm.get_shader_parameter(k)]) if gm != null else [])
 	print("LAND fertig k", kap)
 	quit(0)
+
+
+func _vergleich(kap: int, v: Array, arten: PackedStringArray) -> void:
+	"""Kapitel 1 and 3: the looks one after the other and back again in the same run (between two runs the HP differs by 10 % and more).
+	alt = without tal_optik, same sun; altmain = also the day and hour as before; neu = as it is; neu30 = grass up to 30 m"""
+	var L = m.kit.land
+	var h: float = m.hour()
+	var summe := {}
+	var weit0: float = L.wiese.weit
+	Engine.max_fps = 0
+	await create_timer(float(_arg("--vorlauf", "12"))).timeout
+	var folge := Array(arten)
+	var zurueck := folge.duplicate()
+	zurueck.reverse()
+	for runde in range(2):
+		for art in (folge if runde == 0 else zurueck):
+			var alt := str(art).begins_with("alt")
+			if alt and L.an_ist:
+				L.abbauen()
+			elif not alt:
+				if not L.an_ist:
+					L.aufbauen()
+					L._licht_k = 1.0
+				var w: float = float(str(art).trim_prefix("neu")) if str(art) != "neu" else weit0
+				L.wiese.weit = w
+				for mt in [L.wiese._mat, load("res://scripts/boden_streu.gd").flower_mat(m), L.wiese.farn_mat]:
+					mt.set_shader_parameter("fade_far", w)
+				for k in L.wiese.felder:
+					for n in L.wiese.felder[k]:
+						n.queue_free()
+				L.wiese.felder.clear()
+				L.wiese.alles_jetzt()
+			if str(art) == "altmain":
+				m.set_story_datum(m.kit.STORY_DATUM)
+				m.set_hour(9.0 if kap == 1 else 10.2)
+			else:
+				m.set_story_datum(m.kit.story_datum())
+				m.set_hour(h)
+			m._update_sky()
+			await create_timer(9.0).timeout
+			if runde == 0:
+				_anzeigen(false)
+				await _frames(3)
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_png("%sk%d_%s_%s.png" % [aus, kap, v[0], art])
+			var f0 := Engine.get_frames_drawn()
+			var t0 := Time.get_ticks_msec()
+			while Time.get_ticks_msec() - t0 < int(float(_arg("--messen", "4")) * 1000.0):
+				await process_frame
+			var fps := (Engine.get_frames_drawn() - f0) * 1000.0 / maxf(1.0, Time.get_ticks_msec() - t0)
+			summe[art] = float(summe.get(art, 0.0)) + fps * 0.5
+			print("LAND vergleich k%d_%s %s runde %d fps %.2f draw %d dreiecke %d" % [kap, v[0], art, runde, fps,
+					Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)])
+	print("LAND mittel k%d_%s %s" % [kap, v[0], summe])
+	if not L.an_ist:
+		L.aufbauen()
 
 
 func _farnprobe(pf: String) -> void:

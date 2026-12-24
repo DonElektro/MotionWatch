@@ -25,6 +25,7 @@ def main():
     p.add_argument("--vorlauf", default="12")
     p.add_argument("--trocken", action="store_true")
     p.add_argument("--farnprobe", action="store_true")
+    p.add_argument("--vergleich", default="", help="Bildrate im gleichen Lauf hin und zurück, z. B. alt,neu,neu30 (kit_land_bilder.gd _vergleich)")
     p.add_argument("--fenster", default="1280x720", help="844x390 = Handy quer, 390x844 = Handy hoch")
     p.add_argument("--anzeige", choices=["bildschirm", "xvfb"], default="bildschirm")
     p.add_argument("--max-s", type=int, default=600)
@@ -55,7 +56,7 @@ def main():
         vor = ["xvfb-run", "-a", "-s", "-screen 0 1280x720x24"]
     argv = vor + [godot, "--path", ".", "--windowed", "--resolution", a.fenster, "--disable-vsync", "-s", os.path.join(R, "werkzeuge", "kit_land_bilder.gd"), "--", "--no-update",
                   "--no-tour", "--grafik", a.grafik, "--qual", a.qual, "--kapitel", a.kapitel, "--messen", a.messen, "--vorlauf", a.vorlauf,
-                  "--aus", os.path.join(aus, a.name + "_")] + (["--nur", a.nur] if a.nur else []) + (["--trocken"] if a.trocken else []) + (["--farnprobe"] if a.farnprobe else [])
+                  "--aus", os.path.join(aus, a.name + "_")] + (["--nur", a.nur] if a.nur else []) + (["--trocken"] if a.trocken else []) + (["--farnprobe"] if a.farnprobe else []) + (["--vergleich", a.vergleich] if a.vergleich else [])
     print("LAND anzeige", anzeige, "name", a.name, flush=True)
     try:
         rc = subprocess.run(argv, cwd=os.path.join(R, "simulator3d"), env=env, timeout=a.max_s).returncode

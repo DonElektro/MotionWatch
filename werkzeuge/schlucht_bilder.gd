@@ -2,7 +2,7 @@ extends SceneTree
 ## Vergleichsbilder Kapitel 2, 4 und 5 (schlucht_optik.gd): jede Stelle «vorher» und «nachher» im gleichen Lauf (die Optik wird ab- und
 ## wieder aufgebaut), mit der Folgekamera des Spiels oder einem festen Blick. Dazu die Bildrate beider Fassungen.
 ##   cd simulator3d && HOME=<test-home> <godot> --path . --disable-vsync -s "$PWD/../werkzeuge/schlucht_bilder.gd" -- --no-update --no-tour \
-##     --grafik normal --qual medium --kapitel 2 --aus <prefix_> [--nur a,b] [--messen 3] [--groesse 1280x720] [--ohne-vorher] [--warte DATEI]
+##     --grafik normal --qual medium --kapitel 2 --aus <prefix_> [--nur a,b] [--messen 3] [--groesse 1280x720] [--ohne-vorher] [--wer] [--warte DATEI]
 ## --warte: danach auf Aufträge warten (Datei mit einer Zeile «neu [namen]» = Skripte und Shader neu laden, aufbauen, Bilder; «ende»).
 ## Auf dem HP: werkzeuge/schlucht_bilder_hp.py.
 
@@ -146,8 +146,10 @@ func _alle(kap: int, nur: String, vorher: bool) -> void:
 		var at: Vector2 = m.kit.par.tal(float(v[2][0]), float(v[2][1]))
 		var zu: Vector2 = m.kit.par.tal(float(v[3][0]), float(v[3][1]))
 		c({"do": "setzen", "tal": [at.x, at.y], "blick": atan2(-(zu.x - at.x), -(zu.y - at.y))})
-		await create_timer(float(_arg("--ruhe", "3.5"))).timeout
+		await _windstill(float(_arg("--ruhe", "3.5")))
 		await _frames(12)
+		if "--wer" in OS.get_cmdline_user_args():
+			_wer(v)
 		var o: Dictionary = v[6]
 		if o.has("kamera"):
 			cam.global_position = m.kit.par.welt(o["kamera"][0], o["kamera"][1], o["kamera"][2])
@@ -169,6 +171,45 @@ func _alle(kap: int, nur: String, vorher: bool) -> void:
 			await _frames(4)
 
 
+func _windstill(s: float) -> void:
+	"""Kapitel 5: no gust while the picture is taken. One of them took the figure over the edge, after 4 s it stood at the checkpoint (16, 0)
+	again and the picture of (35, 0) was empty (24.12.2026)"""
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < s * 1000.0:
+		if m.kit.k3 != null and m.kit.k3.get("boe") is Dictionary:
+			m.kit.k3.boe = {"phase": "ruhe", "t": 0.0, "next": 1.0e9, "seite": 1.0, "gehalten": false}
+		await process_frame
+
+
+func _wer(v: Array) -> void:
+	"""what hangs in the air there: everything drawn within 14 m of the figure whose underside is more than 0.6 m above the ground"""
+	var sch = m.kit.par.schlucht
+	var inv: Transform3D = m.kit.bt.tal.global_transform.affine_inverse()
+	var fp: Vector3 = inv * m.kit.figur.pos()
+	for n in root.find_children("*", "GeometryInstance3D", true, false):
+		if not (n as Node3D).is_visible_in_tree():
+			continue
+		var L := []
+		var mesh: Mesh = null
+		if n is MultiMeshInstance3D and n.multimesh != null and n.multimesh.transform_format == MultiMesh.TRANSFORM_3D:
+			mesh = n.multimesh.mesh
+			for i in range(n.multimesh.instance_count):
+				L.append(n.global_transform * n.multimesh.get_instance_transform(i))
+		elif n is MeshInstance3D:
+			mesh = n.mesh
+			L.append(n.global_transform)
+		if mesh == null:
+			continue
+		for i in range(L.size()):
+			var bb: AABB = inv * (L[i] as Transform3D) * mesh.get_aabb()
+			var c := bb.get_center()
+			if Vector2(c.x - fp.x, c.z - fp.z).length() > 14.0 or bb.size.length() < 0.5 or bb.size.length() > 14.0:
+				continue
+			var luft: float = bb.position.y - float(sch.boden(c.x, c.z)) if sch != null else 0.0
+			if luft > 0.6 and luft < 12.0:
+				print("SCHLUCHT wer %s luft %.1f groesse %s sq %s nr %d mesh %s pfad %s" % [v[0], luft, bb.size.snapped(Vector3.ONE * 0.1), sch.sq(Vector2(c.x, c.z)).snapped(Vector2.ONE * 0.1), i, mesh.get_class(), str(n.get_path()).right(110)])
+
+
 func _bild(kap: int, v: Array, name: String) -> void:
 	vp.use_occlusion_culling = root.use_occlusion_culling      # like the window of the player
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -179,9 +220,9 @@ func _bild(kap: int, v: Array, name: String) -> void:
 	var alt_n = m.kit.par.schlucht.mesh_mi
 	var neu_n = m.kit.land.get_node_or_null("schlucht_netz") if m.kit.land != null else null
 	var auge: Vector3 = m.kit.bt.V(cam.global_position)
-	print("SCHLUCHT zustand k%d_%s %s altes_netz %s neues_netz %s verdeckung %s sonne %.3f schatten %s auge_ueber_boden %.2f figur %s phase %s" % [kap, v[0], name,
+	print("SCHLUCHT zustand k%d_%s %s altes_netz %s neues_netz %s verdeckung %s sonne %.3f schatten %s auge_ueber_boden %.2f figur %s %s phase %s" % [kap, v[0], name,
 			alt_n != null and alt_n.is_visible_in_tree(), neu_n != null and neu_n.is_visible_in_tree(), vp.use_occlusion_culling, m.sun.light_energy, m.sun.shadow_enabled,
-			auge.y - m.kit.par._H(auge.x, auge.z), m.kit.par.sq_von(m.kit.figur.pos()), m.kit.phase])
+			auge.y - m.kit.par._H(auge.x, auge.z), m.kit.par.sq_von(m.kit.figur.pos()), m.kit.figur.zustand, m.kit.phase])
 	var ms := int(float(_arg("--messen", "0")) * 1000.0)
 	if ms > 0:
 		Engine.max_fps = 0
