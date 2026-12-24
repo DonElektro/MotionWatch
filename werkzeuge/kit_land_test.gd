@@ -136,6 +136,7 @@ func _kapitel(n: int) -> void:
 		if not alle.has(id):
 			neue[danach[id]] = int(neue.get(danach[id], 0)) + 1
 	pruef(neue.is_empty(), "Kapitel %d: nichts liegen geblieben, auch keine Bäume %s" % [n, neue if not neue.is_empty() else ""])
+	pruef(m.sun.shadow_enabled, "Kapitel %d: der Schattenwurf der Sonne ist nach dem Abbauen wieder an" % n)
 	land.aufbauen()
 	m.quality = "simple"
 	pruef(not Optik.moeglich(m), "Kapitel %d: bei «einfach» kein neuer Stil" % n)

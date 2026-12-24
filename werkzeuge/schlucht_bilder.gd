@@ -176,6 +176,12 @@ func _bild(kap: int, v: Array, name: String) -> void:
 	await RenderingServer.frame_post_draw
 	var bild := vp.get_texture().get_image()
 	bild.save_png("%s%s_k%d_%s.png" % [aus, name, kap, v[0]])
+	var alt_n = m.kit.par.schlucht.mesh_mi
+	var neu_n = m.kit.land.get_node_or_null("schlucht_netz") if m.kit.land != null else null
+	var auge: Vector3 = m.kit.bt.V(cam.global_position)
+	print("SCHLUCHT zustand k%d_%s %s altes_netz %s neues_netz %s verdeckung %s sonne %.3f schatten %s auge_ueber_boden %.2f figur %s phase %s" % [kap, v[0], name,
+			alt_n != null and alt_n.is_visible_in_tree(), neu_n != null and neu_n.is_visible_in_tree(), vp.use_occlusion_culling, m.sun.light_energy, m.sun.shadow_enabled,
+			auge.y - m.kit.par._H(auge.x, auge.z), m.kit.par.sq_von(m.kit.figur.pos()), m.kit.phase])
 	var ms := int(float(_arg("--messen", "0")) * 1000.0)
 	if ms > 0:
 		Engine.max_fps = 0

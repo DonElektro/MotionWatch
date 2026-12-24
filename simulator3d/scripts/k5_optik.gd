@@ -4,7 +4,7 @@ extends "res://scripts/schlucht_optik.gd"
 
 
 func werte() -> Dictionary:
-	return {"ton": Vector3(0.56, 0.545, 0.515), "warm": Vector3(1.16, 1.02, 0.86), "moos": 0.22, "hell": 1.1, "nass": 0.0, "dunkel": 2.1, "nacht": 2.6, "erde": 0.42, "teil": 0.74, "kies": Vector3(0.27, 0.255, 0.225), "versatz": 0.0, "gras": 2.2,
+	return {"ton": Vector3(0.56, 0.545, 0.515), "warm": Vector3(1.16, 1.02, 0.86), "moos": 0.22, "hell": 1.1, "nass": 0.0, "dunkel": 1.75, "nacht": 2.6, "erde": 0.42, "teil": 0.74, "kies": Vector3(0.27, 0.255, 0.225), "versatz": 0.0, "gras": 2.2,
 			"blumen": 0.1, "farn": 0, "stein": Color(0.42, 0.4, 0.37),
 			"licht": {}}                                            # night, storm and sunrise keep their light (wide view: other haze turned the far mountains white)
 

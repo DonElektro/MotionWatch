@@ -315,6 +315,7 @@ func _licht_an() -> bool:
 
 
 func _licht_aus() -> void:
+	_schatten_an()
 	if m != null and m.env != null and _licht_k > 0.0:
 		m.env.fog_sky_affect = 0.35
 		m.env.fog_aerial_perspective = 0.35
@@ -351,6 +352,29 @@ func _process(dt: float) -> void:
 		if _farn_mt != null:
 			_farn_mt.set_shader_parameter("hell", h)
 	_nah_tick()
+	_schatten_tick()
+
+
+var _schatten_aus := false
+
+
+func _schatten_tick() -> void:
+	"""the sun behind the mountain (or at night) has the strength 0, but the graphics card still drew all its shadows in every picture:
+	off as long as it does not shine. The picture is exactly the same"""
+	if m.sun == null:
+		return
+	var weg_: bool = float(m.sun.light_energy) < 0.002
+	if weg_ and m.sun.shadow_enabled:
+		m.sun.shadow_enabled = false
+		_schatten_aus = true
+	elif not weg_ and _schatten_aus:
+		_schatten_an()
+
+
+func _schatten_an() -> void:
+	if _schatten_aus and m != null and m.sun != null:
+		m.sun.shadow_enabled = str(m.quality) != "simple"            # (like main_start._apply_quality)
+	_schatten_aus = false
 
 
 var _fels_extra: Array = []
