@@ -15,6 +15,7 @@ release_pruefen.py …) durch kleine Stellvertreter und GitHub durch ein Ersatz-
   · nur eine Version unterwegs, Spur-Erkennung (MoveEye / Sim / Gehäuse), «Zuletzt veröffentlicht: …»
   · der Schlüssel (Pfad und Inhalt) erscheint nie in Ausgabe oder Log – auch nicht, wenn ein Werkzeug ihn ausgibt
   · --probe schreibt nichts; rotes CI auf main nach dem Push = laut, Exit 4
+  · --probe --vor-push (gross_start.py): Commit nur lokal, ohne Schlüssel; alles andere bleibt rot; ohne --probe verweigert
   · release_pruefen.signier_eltern: ein Signier-Commit zählt mit dem CI seines Inhalts-Commits
 """
 import io
@@ -437,6 +438,29 @@ def t_probe(f):
     os.environ["FAKE_ROT"] = "geheimnis_scan.py"
     assert f.lauf(ErsatzCI([VOLL_GRUEN]), probe=True) == 1
     assert "✗ [4]" in f.text and "[11]" in f.text, "Probe läuft nach Rot weiter"
+
+
+@fall("--probe --vor-push: Commit nur lokal, ohne Schlüssel grün; sonst nichts abgeschwächt, ohne --probe verweigert")
+def t_vor_push(f):
+    git(f.origin, "branch", "-D", "real-x")
+    vp = dict(probe=True, vor_push=True, schluessel=None)
+    assert f.lauf(ErsatzCI(), **vp) == 1 and "ausgecheckt ist nicht" in f.text      # main is checked out
+    git(f.rep, "checkout", "-q", "real-x")
+    assert f.lauf(ErsatzCI(), **vp) == 0, f.text[-1500:]
+    assert f.origin_main() == f.main_vorher and not git(f.origin, "branch", "--list", "real-x") and "bauen.py" not in f.protokoll()
+    assert f.lauf(ErsatzCI([VOLL_ROT]), **vp) == 1 and "ROT (Lauf" in f.text
+    os.environ["FAKE_ROT"] = "geheimnis_scan.py"
+    assert f.lauf(ErsatzCI(), **vp) == 1
+    os.environ.pop("FAKE_ROT")
+    schreiben(os.path.join(f.rep, "versions.json"), "{}")
+    assert f.lauf(ErsatzCI(), **vp) == 1 and "nicht sauber" in f.text
+    git(f.rep, "checkout", "--", "versions.json")
+    git(f.rep, "push", "-q", "origin", "real-x")                                     # the branch on origin is further
+    git(f.rep, "reset", "-q", "--hard", "main")
+    git(f.rep, "commit", "-q", "--allow-empty", "-m", "anders")
+    assert f.lauf(ErsatzCI(), **dict(vp, commit=git(f.rep, "rev-parse", "HEAD"))) == 1 and "zuerst einmischen" in f.text
+    assert f.lauf(ErsatzCI([VOLL_GRUEN]), vor_push=True) == 2 and f.origin_main() == f.main_vorher
+    assert f.lauf(ErsatzCI([VOLL_GRUEN]), probe=True, schluessel=None) == 1, "ohne --vor-push bleibt der fehlende Schlüssel rot"
 
 
 @fall("Gehäuse: kein Schlüssel nötig, bau_pruefen, Inhalt nach main")
