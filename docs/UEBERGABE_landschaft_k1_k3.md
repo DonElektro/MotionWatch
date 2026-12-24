@@ -32,3 +32,12 @@ Zuerst lesen: `CLAUDE.md`, `docs/regeln/Testen_CI.md` (HP-Testweg), Bauplan `doc
 - `hp_test.txt` braucht eine `godot`-Zeile, sonst fehlt Godot. Nur in den Zweig `hp-test/<name>`, nie in den Arbeitszweig.
 - Die erste Zeile nach dem Start dauert 5 bis 10 Min. (Shader), darum `--max-s 900` bis 1200. Die Bildrate wird erst nach 12 s Vorlauf gemessen.
 - Bilder holen: `gh run download <Lauf> -R DonElektro/MotionWatch`. Es läuft immer nur ein Auftrag, vorher nachsehen.
+
+## Umgesetzt (24.12.2026, Zweig `wip-land-k13`)
+- `tal_optik.gd` (gemeinsam), `k1_optik.gd`, `k3_optik.gd`; Prüfung `werkzeuge/tal_optik_test.gd`. Licht nur für `m.view_cam` (eigene Umgebung),
+  `main.env` und Sonne bleiben unangetastet.
+- Datum je Szene (`DATUM_SZENEN`): Kapitel 1 nur der Morgen im Juli, Kapitel 3 der Tag im Juli; Abend, Nacht und Feuerabend bleiben am 21. November.
+  Stunden: Kapitel 1 Morgen 9:00 → 10:00, Kapitel 3 Beginn 10:12 → 11:00 (vorher steht die Sonne auch im Juli hinter dem Berg: bis 9:45 / 10:45).
+- `KLAR_TROCKEN`: bei klarem Wetter ist der Boden trocken; ein Sprung in eine Szene holt Wetter und Stunde der Filme davor nach.
+- MultiMesh der Stil-Bausteine immer mit eigener Farbe (`use_colors`): ohne sie wurden Farne in einem zweiten Viewport flach dunkelblau.
+- `stil_schlucht.gdshader`: helle Farben werden bei Nacht weich begrenzt statt abgeschnitten (Kapitel 5: Fels ohne Struktur).
