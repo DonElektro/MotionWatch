@@ -154,6 +154,35 @@ print("OHNE " + json.dumps(r, ensure_ascii=False, default=str))
 ''' % (AUSGELAGERT,)
 
 
+def de_zugriffe():
+    """[«part:line function: expression»] - reads DE[k] / TRX[…][k] in the program (not Prüf-Code, not …_PY: both are in the zip) without
+    a check of the same table in the same function / statement («k in DE», «DE.get(…)») and not over a table of texts of its own"""
+    offen, pruef = [], bauen.pruefcode_namen()
+    for n in bauen.teile():
+        tree = ast.parse(bauen.lesen(n), n)
+        eigen = {ast.unparse(st.value.args[0]) for st in tree.body if isinstance(st, ast.Expr) and isinstance(st.value, ast.Call)
+                 and ast.unparse(st.value.func) == "hx_register" and st.value.args}
+        for st in tree.body:
+            name = getattr(st, "name", "")
+            if name in pruef or name == "self_test":       # only «--self-test», which needs the zip
+                continue
+            schutz, schleife = set(), {}
+            for x in ast.walk(st):
+                if isinstance(x, ast.Compare) and any(isinstance(o, ast.In) for o in x.ops):
+                    schutz |= {(ast.unparse(c), ast.unparse(x.left)) for c in x.comparators}
+                elif isinstance(x, ast.Call) and isinstance(x.func, ast.Attribute) and x.func.attr == "get" and x.args:
+                    schutz.add((ast.unparse(x.func.value), ast.unparse(x.args[0])))
+                elif isinstance(x, ast.comprehension):
+                    schleife.setdefault(ast.unparse(x.target), set()).add(ast.unparse(x.iter))
+            for x in ast.walk(st):
+                if isinstance(x, ast.Subscript) and isinstance(x.ctx, ast.Load):
+                    tab, k = ast.unparse(x.value), ast.unparse(x.slice)
+                    if ((tab == "DE" or tab.startswith("TRX[")) and (tab, k) not in schutz
+                            and not (schleife.get(k) and schleife[k] <= eigen)):
+                        offen.append("%s:%d %s: %s" % (n, x.lineno, name, ast.unparse(x)))
+    return offen
+
+
 def zeile(out, name):
     for ln in out.splitlines():
         if ln.startswith(name + " "):
@@ -285,7 +314,9 @@ ws.start()
 c = ws.app.test_client()
 hx = ns["_zd_hx"]({"Tour of this page": "Rundgang durch diese Seite"})
 fx = c.get("/hilfe/fehler/DATA_MISSING")
-res = {"ok": ns["ZD"]["ok"], "err": ns["ZD"]["err"], "de": ns["DE"].get("Tour of this page"),
+res = {"ok": ns["ZD"]["ok"], "err": ns["ZD"]["err"], "de": ns["DE"].get("Tour of this page"), "ganz": ns["_HX_GUIDE2"],
+       "en_da": ns["DE"].get("Digital backpack"), "en_tab": list(ns["_HX_TAUSCH"].get("Digital backpack") or ()),
+       "tr_alle": sorted({ns["tr"]("Tour of this page", x) for x in ("de", "fr", "it", "rm", "en")}),
        "de_alarm": ns["DE"].get("Buttons in the push message: False alarm · Siren · Off (needs the address of this page for links)"),
        "tr_de": ns["tr"]("Tour of this page", "de"),
        "fr": ns["tr"]("Tour of this page", "fr"), "hx": list(hx["Tour of this page"]),
@@ -305,10 +336,16 @@ print("KERN " + json.dumps(res, ensure_ascii=False))
         ok(re.search(r'<body><a class="z" href="/more">‹ Mehr</a>', alm[1]) and "min-height:44px" in alm[1],
            "/almanach ohne ZIP: ganz oben ein Weg zurück zu «Mehr» (44 px hoch, ein einfacher Link)")
         # Hauptdatei kleiner, dritte Runde (14.11.2026, ZD_HX_DE_ZIP): Alarm / Push / Schutz behalten ihr Deutsch in der
-        # Hauptdatei (ZD_HX_DE_BLEIBT); die anderen Tabellen _HX… behalten nur die englischen Schlüssel - ohne ZIP Englisch
+        # Hauptdatei (ZD_HX_DE_BLEIBT); die anderen Tabellen _HX… behalten nur die englischen Schlüssel - ohne ZIP Englisch.
+        # Vierte Runde (24.12.2026, ZD_HX_GANZ): was das Programm nur mit hx_register einträgt, steht samt Schlüsseln in der ZIP. Dort
+        # ist der Schlüssel nicht mehr in DE; dass trotzdem nichts abstürzt, sichert de_zugriffe() (kein ungeschütztes DE[k])
         ok(str(r.get("de_alarm", "")).startswith("Knöpfe in der Push-Nachricht"), "Deutsch der Alarm-Texte (_HX_ALARM) bleibt in der Hauptdatei")
-        ok(r.get("de") == "Tour of this page" and r.get("tr_de") == "Tour of this page",
-           "andere Tabellen _HX… (hier _HX_GUIDE2): ohne ZIP der Schlüssel da, Text englisch, kein Absturz (%s)" % r.get("tr_de"))
+        ok(r.get("en_da") == "Digital backpack" and r.get("en_tab") == ["Digital backpack"] * 4,
+           "andere Tabellen _HX… (hier _HX_TAUSCH): ohne ZIP der Schlüssel da, Text englisch, kein Absturz (%s)" % r.get("en_da"))
+        ok(r.get("ganz") == {} and r.get("de") is None and r.get("tr_de") == "Tour of this page" and r.get("tr_alle") == ["Tour of this page"],
+           "nur eingetragene Tabellen (hier _HX_GUIDE2): ganz in der ZIP, ohne ZIP der Text englisch, kein Absturz (%s)" % r.get("tr_de"))
+        offen = de_zugriffe()
+        ok(not offen, "kein ungeschütztes DE[k] / TRX[…][k] im Betrieb (ohne ZIP fehlen Schlüssel): %s" % (offen[:5] or "0"))
         ok(r.get("fr") == "Tour of this page" and r.get("hx") == ["Rundgang durch diese Seite", "Tour of this page",
                                                                     "Tour of this page", "Rundgang durch diese Seite"],
            "Französisch / Italienisch zeigen Englisch, Romanisch Deutsch")
