@@ -437,7 +437,7 @@ Reihenfolge = Reihenfolge in der gebauten Datei. «nutzt» = Funktionen / Klasse
 
 Überall gebraucht (mehr als 25 Teile): `App`, `cur_lang`, `hx_register`, `is_armed`, `log_event`, `log_quiet`, `norm_lang`, `render_page`, `role_allows`, `save_settings`, `sim_control`, `tk`, `tr`, `tr_err`, `trf`, `zd_exec`
 
-### `000_kopf_aenderungen.py` · 2105 Zeilen
+### `000_kopf_aenderungen.py` · 2106 Zeilen
 Kopf: Beschreibung und die Liste aller Änderungen (neueste oben).
 - Einstieg (Kopf): Änderungsliste (neueste oben) – neue Zeile nur über `bauen.py --neue-version "…"`
 - Entscheide (Kopf): Name MoveEye ab 2.96.0, interne Namen bleiben (CLAUDE.md); jede Änderung = neue Version (drei Spuren, 03.11.2026)
@@ -4286,7 +4286,7 @@ Geekworm X1206 (Besitzer 16.11.2026) – Einstellung «Lade-LED: GPIO» (neue Ge
 - Themen (CI): homepage, programm
 - Tests: `werkzeuge/demo_start_test.py`, `werkzeuge/host_demo_test.py`, `werkzeuge/labor_feedback_test.py`, `werkzeuge/web_moveeye_test.py`
 
-### `639zzzzw_host_testen.py` · 334 Zeilen
+### `639zzzzw_host_testen.py` · 360 Zeilen
 «Testen» auf der Homepage – Simulator und MoveEye in EINER Seite (/demo/testen), nur im Host-Modus: Ansichten Geteilt / Handy im Bild / Klein, «besetzt» mit Warten, Ausweg auf zwei Fenster.
 - Einstieg (Kopf): ht_page() (/testen), HT_TX (Texte)
 - Entscheide (Kopf): Eine Seite statt zwei Fenster, startet immer mit «Geteilt», der Erste testet ungestört (Besitzer 24.12.2026, 10:42 / 11:08 / 11:35)
