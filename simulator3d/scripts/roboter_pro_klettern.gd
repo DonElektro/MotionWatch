@@ -44,6 +44,7 @@ var spur := false
 var _fehl := 0
 var _profile := {}                     # ground under the body for one place (only while one step is planned)
 var _versuch := []
+var _vorher := []
 var tritte := 0
 var zu_hoch := 0.0                     # m: the step he saw but does not try
 var hoechste := 0.0                    # m: highest single step up it has made (display, tests)
@@ -135,7 +136,7 @@ func _tritte(i: int, q: int, weg: Vector2) -> Array:
 	for s2 in [-1, 1]:
 		hinten += (fuss[b.bein(1 - i, s2)] as Vector3) * 0.5
 	var v3 := l * Vector3(v.x, 0, v.y)
-	var weitest: float = (hinten - l * Vector3(m.leg_x(1 - i), 0, 0) + l * Vector3(m.leg_x(i), 0, 0)).dot(v3) + 0.17
+	var weitest: float = (hinten - l * Vector3(m.leg_x(1 - i), 0, 0) + l * Vector3(m.leg_x(i), 0, 0)).dot(v3) + 0.20
 	for a in range(-20, 13):
 		for z in [0.0, 0.03, -0.03]:
 			var o := a * 0.015
@@ -150,7 +151,8 @@ func _tritte(i: int, q: int, weg: Vector2) -> Array:
 			if absf(y - jetzt.y) > STUFE_MAX:
 				zu_hoch = maxf(zu_hoch, absf(y - jetzt.y))
 				continue
-			liste.append([absf(o) + absf(z) * 0.5, Vector3(p.x, y, p.z)])
+			# (rather over a ditch than down into it: a lower place only when there is no other)
+			liste.append([absf(o) + absf(z) * 0.5 + 1.5 * maxf(0.0, jetzt.y - y - 0.05), Vector3(p.x, y, p.z)])
 	liste.sort_custom(func(x, y): return x[0] < y[0])
 	return liste.map(func(e): return e[1])
 
@@ -297,6 +299,8 @@ func _naechster(weg: Vector2, dreh: float) -> void:
 	var id: String = b.bein(f[0], _s(f[1]))
 	t = 0.0
 	# start from where he really is: small slips and sagging do not add up from step to step
+	# (only if the step is really made - a refused plan changes nothing, else he would sink a little with every try)
+	_vorher = [c, nick, fuss.duplicate()]
 	for i in range(2):
 		for s in [-1, 1]:
 			if m.foot_contact(i, s):
@@ -310,6 +314,10 @@ func _naechster(weg: Vector2, dreh: float) -> void:
 	if _fehl == 0:
 		zu_hoch = 0.0
 	var liste := _tritte(f[0], f[1], weg)
+	# only a deeper place left (the edge of a ditch or of a step): first the other feet come nearer, perhaps he then reaches across
+	if not liste.is_empty() and _fehl < 2 and liste.all(func(q): return _p0.y - q.y > 0.08):
+		_aufhoeren("tritt")
+		return
 	if liste.is_empty():
 		_aufhoeren("tritt")
 		return
@@ -371,6 +379,7 @@ func _naechster(weg: Vector2, dreh: float) -> void:
 	teil = "last"
 	_k = (FOLGE.find(f) + 1) % 4
 	_versuch = f
+	_vorher = []
 
 
 func _wer(weg: Vector2) -> Array:
@@ -388,6 +397,11 @@ func _wer(weg: Vector2) -> Array:
 
 
 func _aufhoeren(g: String) -> void:
+	if teil == "halt" and not _vorher.is_empty():
+		c = _vorher[0]
+		nick = _vorher[1]
+		fuss = _vorher[2]
+	_vorher = []
 	grund = g
 	teil = "halt"
 	t = 0.0

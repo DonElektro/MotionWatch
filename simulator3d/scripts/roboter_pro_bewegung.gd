@@ -751,6 +751,8 @@ func _wiegen_bei(g: String, beta: float, T: float, h: float, foot_z: float) -> V
 
 
 # ---- was liegt vor ihm? Klettern und Knie automatisch ---------------------------------------------------------------------------------
+var _kletter_t := 0.0                  # s he goes on climbing at least
+var spur := false                      # (tests: say why he starts to climb)
 var klettert := false                  # «Automatisch»: he is climbing now (a step the walk does not manage)
 var knie_auto := true                  # the knees by the obstacle: up = pointing away from it, down = pointing to it
 var stufe_vorn := 0.0                  # m: the first jump of the ground ahead (+ up, − down; 0 = none)
@@ -781,6 +783,7 @@ func _vorschau(dt: float) -> void:
 	var erst := 0.0
 	var erst_a := INF
 	var mauer_a := INF
+	var steht: float = maxf(m.knoechel(0, -1).y, m.knoechel(0, 1).y) - float(m.u("fuss_hoehe"))      # where he stands in front
 	var unter := 0.0
 	var nah := 0.0                                         # … and anywhere under or beside him
 	var weit := 0.72 if absf(v.x) > 0.5 else 0.62
@@ -794,12 +797,14 @@ func _vorschau(dt: float) -> void:
 			var h := _ground_at(p, bx.origin.y + (0.04 if a < 0.3 else 0.30), bx.origin.y - 0.9)
 			if alt != INF:
 				var sp: float = h - alt
+				if erst < 0.0 and sp >= 0.07 and a > erst_a and a < erst_a + 0.36:      # down and soon up again: a ditch, he steps over it
+					erst = 0.0
 				if a > 0.30 and absf(sp) >= 0.07 and a < erst_a:
 					erst_a = a
 					erst = sp
 				if a <= 0.30:
 					unter = maxf(unter, absf(sp))
-				if sp > KLETTERN.STUFE_MAX and a > 0.12:
+				if sp > KLETTERN.STUFE_MAX and h - steht > KLETTERN.STUFE_MAX and a > 0.12:      # (not the far side of a gap)
 					mauer_a = minf(mauer_a, a)
 				if a > 0.12:
 					hoch = maxf(hoch, sp)
@@ -817,8 +822,15 @@ func _vorschau(dt: float) -> void:
 	stufe_vorn = erst                                      # the first one counts (a pipe goes up AND down again)
 	unter_mir = unter
 	if hoch > KLETTER_AB or tief < -KLETTER_AB or mauer < 0.62:
+		if spur and not klettert:
+			print("spur klettert: hoch %.2f tief %.2f mauer %.2f bei %.2v" % [hoch, tief, mauer, bx.origin])
 		klettert = _decke_t <= 0.0
-	elif klettert and nah < 0.05 and _fuesse_eben():
+		_kletter_t = 5.0                                      # (while shifting his weight back he may lose sight of it)
+	elif klettert and nah >= 0.05:
+		_kletter_t = 2.0
+	elif klettert and _kletter_t > 0.0:
+		_kletter_t -= 0.1
+	elif klettert and uneben_jetzt() < 0.02:
 		klettert = false
 
 
@@ -863,6 +875,11 @@ func rechnet_echt() -> bool:
 func hinweis(T) -> String:
 	"""why he stops in front of an obstacle ("" = all well)"""
 	return kl.grund_text(T) if kl.an else ""
+
+
+func uneben_jetzt() -> float:
+	"""m: how far the four feet are from one plane (0 on a slope, too)"""
+	return absf(m.knoechel(0, -1).y - m.knoechel(0, 1).y - m.knoechel(1, -1).y + m.knoechel(1, 1).y) * 0.5
 
 
 func _fuesse_eben() -> bool:

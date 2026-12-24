@@ -71,6 +71,8 @@ func neu(ort := "start") -> void:
 	b.umklappen = 0.0
 	b.mode = ""
 	b.aufgestellt()
+	b.spur = "--spur" in OS.get_cmdline_user_args()
+	b.kl.spur = b.spur
 	b.knie_auto = true
 	b.arm.waehle("normal")
 	b.arm.blick = Vector2.ZERO
@@ -133,8 +135,10 @@ func _plan() -> void:
 	for k in ["rampe", "stufe", "kies", "treppe", "geroell"]:
 		strecke(k, 0.2, 60.0)
 	strecke("balken", 0.2, 60.0)
-	for k in ["stufe_hoch", "rohr_dick", "graben", "block_20", "block_28", "treppe_hoch"]:
+	for k in ["stufe_hoch", "rohr_dick", "graben", "luecke", "block_20", "block_28", "treppe_hoch"]:
 		strecke(k, 0.2, 140.0)
+	dran("Lücke 30 cm: zu weit", 60.0, func(): lauf("auto", Vector3(0, 1, 0), 0.2, "luecke_breit"), func():
+		check("Lücke 30 cm: er fällt nicht hinein", b.lage > 0.0 and kipp < 15.0 and m.body_xf().origin.y > 0.25, "x %.2f, Höhe %.2f, Neigung max. %.0f°, %s" % [m.body_xf().origin.x, m.body_xf().origin.y, kipp, b.hinweis(RL.T)]))
 	dran("Klettern: zu hoch", 45.0, func():
 		_mauer(true)
 		lauf("auto", Vector3(0, 1, 0), 0.2), func():
