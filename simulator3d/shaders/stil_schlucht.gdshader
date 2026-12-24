@@ -187,16 +187,18 @@ void fragment() {
 	col *= COLOR.r * hell;
 	// at night «hell» is 2 to 3: the light rock hit the limit «deckel» everywhere and became one flat blue surface (Kapitel 5, 24.12.2026).
 	// Bright colours are bent softly towards the limit there, so stone, joints and stains stay to be seen; by day nothing changes
+	// (only above 0.35, towards a slightly higher limit: the middle tones and with them the night stay as bright as they were)
 	float ueber = smoothstep(1.5, 2.1, hell);
+	float grenze = mix(deckel, min(deckel * 1.35, 0.95), ueber);
 	if (ueber > 0.0) {
 		float l = max(max(col.r, col.g), max(col.b, 0.001));
-		float e = max(l - 0.12, 0.0);
-		col *= mix(1.0, (min(l, 0.12) + e / (1.0 + e / (deckel * 1.05))) / l, ueber);
+		float e = max(l - 0.35, 0.0);
+		col *= mix(1.0, (min(l, 0.35) + e / (1.0 + e / (grenze - 0.35))) / l, ueber);
 	}
 	col = mix(col, vec3(0.9, 0.92, 0.95), snow_amount * smoothstep(0.4, 0.8, n.y));
 	vec3 nw = normalize(n + dk + vec3(0.0, 0.12, 0.0));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
-	ALBEDO = clamp(col, 0.0, deckel) * (1.0 - 0.3 * wet);
+	ALBEDO = clamp(col, 0.0, grenze) * (1.0 - 0.3 * wet);
 	// (in the rain the whole white sky mirrored in the walls: wet rock is dark here, only a little glossy)
 	ROUGHNESS = mix(0.93, 0.62, clamp(max(na * 0.8, wet), 0.0, 1.0));
 	SPECULAR = 0.12;
