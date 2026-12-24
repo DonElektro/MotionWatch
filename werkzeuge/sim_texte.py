@@ -62,7 +62,7 @@ BEFORE_SKIP = re.compile(r"""(==|!=|\bin|\.get|\.has|\bhas|get_node|get_node_or_
     action_add_event|InputMap\.\w+|JavaScriptBridge\.\w+|keys|\.lstrip|\.rstrip|\.strip_edges|\.format_ignore)\s*\(?\s*$""", re.X)
 DEBUG_CALL = re.compile(r"\b(print|printerr|prints|printraw|print_debug|push_warning|push_error|assert|_log|log_line|_dbg|debug)\s*\(")
 HTML_RE = re.compile(r"</?[a-zA-Z][a-zA-Z0-9]*[\s>/]|function\s*\(|=>|document\.|\{\s*margin|;\s*\}|var\(--|getElementById")
-SHADER_RE = re.compile(r"\b(uniform|varying|shader_type|render_mode|vec[234]|void\s+\w+\()|\bSPECULAR = |^mix\(")
+SHADER_RE = re.compile(r"\b(uniform|varying|shader_type|render_mode|vec[234]|void\s+\w+\()|SPECULAR = |^mix\(")
 PATH_RE = re.compile(r"^(res|user|https?|wss?|file)://|^[\w.\-]+/[\w.\-/]*$|\.(png|jpe?g|json|gd|tscn|tres|glb|gltf|ogg|wav|mp3|txt|zip|exe|cfg|html|js|css|svg|py|sh|md|csv|webp|bin|pck|bmp|tga|obj)$", re.I)
 TECH_RE = re.compile(r"^(Authorization|Accept|User-Agent|Content-Type|Content-Length|Connection|Cache-Control|Location|Host|X-[\w-]+):|"
                      r"^[a-z]+/[\w.+-]+(;|$)|HTTP/1\.[01]|\n[a-z]+: [a-z.]|\$\w|Start-Process|Write-Output|Get-CimInstance|\\d|^\[out:|^\{\"|^--\w|\s--\w|"
