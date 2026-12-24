@@ -36,6 +36,8 @@ import sys
 import tempfile
 import time
 
+import ausgelassen
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 import durchklicken as DK  # noqa: E402  (starts MoveEye in the test mode, the same way as the tour)
@@ -282,12 +284,14 @@ def fenster_innen(datei, bilder):
 def fenster(datei, bilder):
     if subprocess.run([sys.executable, "-c", "import tkinter"], capture_output=True).returncode != 0:
         print("Fenster übersprungen: dieses Python hat kein tkinter")
+        ausgelassen.melden("Pi-Fenster", "tkinter fehlt")
         return
     env = dict(os.environ)
     xv = None
     if not env.get("DISPLAY"):
         if not shutil.which("Xvfb"):
             print("Fenster übersprungen: kein DISPLAY und kein Xvfb")
+            ausgelassen.melden("Pi-Fenster", "Xvfb fehlt")
             return
         n = 70 + os.getpid() % 30
         xv = subprocess.Popen(["Xvfb", ":%d" % n, "-screen", "0", "1024x1500x24"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

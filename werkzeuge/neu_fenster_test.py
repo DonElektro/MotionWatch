@@ -23,6 +23,8 @@ import sys
 import tempfile
 import time
 
+import ausgelassen
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 from rechte_schutz_test import Geraet, PASSWORT  # noqa: E402
@@ -228,7 +230,7 @@ def fenster_innen(datei, bilder):
 def fenster(datei, bilder):
     print("6) Pi-Fenster", flush=True)
     if subprocess.run([sys.executable, "-c", "import tkinter"], capture_output=True).returncode or not (os.environ.get("DISPLAY") or shutil.which("Xvfb")):
-        print("  übersprungen: kein tkinter oder kein Xvfb"); return
+        print("  übersprungen: kein tkinter oder kein Xvfb"); ausgelassen.melden("Pi-Fenster", "tkinter oder Xvfb fehlt"); return
     env, xv = dict(os.environ), None
     if not env.get("DISPLAY"):
         n = 90 + os.getpid() % 30
