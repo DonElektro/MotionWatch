@@ -1575,6 +1575,7 @@ a.tile:hover,a.tile:focus-visible{border-color:#4a5563;outline:none}.tiles a:foc
  .mr>.t-r .tt,.mr>.t-i .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (max-height:520px) and (orientation:landscape){.sym{width:1.45em;height:1.45em;margin:-.08em .45em 0 0}}
 .tiles.v-t .sym{display:none}
+@media (max-width:599px){.v-st>.testb{min-height:34px;padding:2px 12px}.v-st>.tile{padding-top:10px;padding-bottom:10px}}
 .v-s .tile .tt,.v-s .tile small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .v-s .tile{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;text-align:center}
 .v-s .sym,.v-s>.tile .sym,.v-s.n7>.t-r .sym,.v-s.n7>.t-i .sym{float:none;margin:0;width:clamp(36px,calc(6.5*var(--vh)),56px);height:clamp(36px,calc(6.5*var(--vh)),56px)}

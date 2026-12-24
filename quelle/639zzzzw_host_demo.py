@@ -1115,6 +1115,7 @@ HOST_SEAT_MAX_S = 900.0             # somebody waits: at most this long
 HOST_SEAT_WARN_S = 60.0             # the holder is told this long before
 HOST_SEAT_LOAD_S = 180.0            # the page has the seat, its simulator is still loading
 HOST_SEAT_POLL_S = 90.0             # a waiting page that no longer asks is out (a tab in the background asks once a minute)
+HOST_SEAT_REOPEN_S = 15.0           # the page of the holder is closed (it asks at least every 10 s)
 HOST_SEAT_QUEUE = 20                # waiting pages at most
 
 
@@ -1126,6 +1127,7 @@ class _HostSeat:
         self.lock = threading.RLock(); self.mux = None; self.ticket = ""; self.who = ("", ""); self.t0 = 0.0
         self.wait = []                                          # [{id, who, t (since), seen}] in the order of arrival
         self.busy_t = 0.0                                       # since when somebody waits for this holder
+        self.asked = 0.0                                        # when the page of the holder asked last
 
     def _taken(self, now):
         if self.mux is None:
@@ -1140,8 +1142,12 @@ class _HostSeat:
 
     def _clear(self):
         old, self.mux = self.mux, None
-        self.ticket = ""; self.who = ("", ""); self.t0 = 0.0; self.busy_t = 0.0
+        self.ticket = ""; self.who = ("", ""); self.t0 = 0.0; self.busy_t = 0.0; self.asked = 0.0
         return old
+
+    def _again(self, who, now):
+        """the same visitor (address and browser) opens the page once more after he closed it: his own seat, no 90 s for him"""
+        return bool(who[0]) and who == self.who and (self.mux is None or self.mux.closed) and now - self.asked > HOST_SEAT_REOPEN_S
 
     def _waiting(self, now):
         return any(now - w["seen"] <= HOST_SEAT_POLL_S for w in self.wait)
@@ -1158,7 +1164,7 @@ class _HostSeat:
                 return None
         w = self.wait.pop(0)
         old = self._clear()
-        self.ticket, self.who, self.t0 = w["id"], w["who"], now
+        self.ticket, self.who, self.t0, self.asked = w["id"], w["who"], now, now
         self.busy_t = now if self.wait else 0.0
         return old
 
@@ -1167,6 +1173,10 @@ class _HostSeat:
         (queue up), «poll» (how is it going - a page that lost its seat stays out), «leave» (does not want to wait any more)"""
         with self.lock:
             w = next((x for x in self.wait if x["id"] == tid), None)
+            if tid == self.ticket:
+                self.asked = now
+            elif w is None and act == "look" and self._again(who, now):
+                self.mux = None; self.ticket = tid; self.t0 = self.asked = now
             if w is not None and act == "leave":
                 self.wait.remove(w)
             elif w is not None:

@@ -12,6 +12,7 @@
 #   * The frames are never moved in the page or hidden (that would load them again / stop the simulator) - every view is only CSS;
 #     the small ones are drawn at a normal size and scaled down.
 #   * The seat (HOST_SEAT, 639zzzzw_host_demo): first «look», the simulator is loaded only with the seat.
+#   * The × has the id mw-back: then 340 puts no «✕ Zurück» of its own over the simulator.
 #   * Nothing hangs: a blocked frame, no line after HT_SLOW s, or a page the phone threw away for lack of memory (the mark in
 #     sessionStorage is still there) -> a clear note with buttons: simulator alone, two windows (the way before), try again.
 # ----------------------------------------------------------------------------
@@ -142,7 +143,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 #size:after{content:"";position:absolute;right:7px;bottom:7px;width:16px;height:16px;border:solid #fff;border-width:0 3px 3px 0;border-radius:0 0 7px 0;filter:drop-shadow(0 0 2px #000)}
 #pill,#swap{position:absolute;z-index:5;border:0}
 #pill{right:12px;bottom:12px;min-height:46px;padding:0 18px;border-radius:23px;background:var(--acc);color:#04121f;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-#swap{border-radius:16px;background:none;padding:0}
+#swap{touch-action:none;border-radius:16px;background:none;padding:0}
 #swap span{position:absolute;right:6px;bottom:6px;padding:4px 10px;border-radius:9px;background:rgba(5,8,12,.82);font-size:13px}
 #card{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(6,9,14,.88)}
 #card div{width:100%;max-width:440px;padding:24px;border-radius:20px;background:var(--card)}
@@ -160,7 +161,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid 
 <button type="button" data-v="split"><svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2.5"/><path d="M10 1v14"/></svg><span data-t="Split"></span></button>
 <button type="button" data-v="phone"><svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2.5"/><rect x="11.5" y="4" width="5" height="9" rx="1.2" class="f"/></svg><span data-t="Phone in picture"></span></button>
 <button type="button" data-v="small"><svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2.5"/><rect x="10.5" y="9" width="6.5" height="4" rx="1" class="f"/></svg><span data-t="Small"></span></button>
-</div><a class="x" id="x" href="../" onclick="window.__mwHome=1" data-l="Close">×</a></header>
+</div><a class="x" id="mw-back" href="../" onclick="window.__mwHome=1" data-l="Close">×</a></header>
 <div id="note" role="status" hidden><p></p><button type="button" data-t="OK"></button></div>
 <main id="stage">
 <div class="pane" id="ps"><iframe id="sim" allow="autoplay; fullscreen; gamepad"></iframe></div>
@@ -186,13 +187,13 @@ $("sim").title=t("Simulator");
 var stage=$("stage"),ps=$("ps"),pm=$("pm"),sim=$("sim"),me=$("me"),split=$("split"),grip=$("grip"),size=$("size"),pill=$("pill"),swap=$("swap");
 
 /* ---- the three views: only positions and scale, the frames are never moved or hidden ---- */
-var view="split",ratio=.5,big="me",ph={x:null,y:null,s:0,fold:false},PW=390,PH=780,BAR=44;
+var view="split",ratio=.5,big="me",ph={x:null,y:null,s:0,fold:false},sm={x:null,y:null},PW=390,PH=780,BAR=44;
 function put(p,f,x,y,w,h,s){s=s||1;p.style.cssText="left:"+x+"px;top:"+y+"px;width:"+w+"px;height:"+h+"px";
  f.style.width=w/s+"px";f.style.height=h/s+"px";f.style.transform=s===1?"none":"scale("+s+")";}
 function at(e,x,y,w,h){e.style.left=x+"px";e.style.top=y+"px";if(w!=null){e.style.width=w+"px";e.style.height=h+"px";}}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function draw(){
- var W=stage.clientWidth,H=stage.clientHeight,side=W>=H;if(!W||!H)return;
+ var W=stage.clientWidth,H=stage.clientHeight,side=W>=H;if(!W||!H)return;PH=H<480?480:780;
  split.hidden=view!=="split";grip.hidden=size.hidden=view!=="phone"||ph.fold;pill.hidden=view!=="phone"||!ph.fold;swap.hidden=view!=="small";
  pm.classList.toggle("up",view==="phone"||view==="small"&&big==="sim");ps.classList.toggle("up",view==="small"&&big==="me");
  if(view==="split"){
@@ -211,12 +212,13 @@ function draw(){
   else{put(pm,me,x,y+BAR,w,h,s);pm.style.borderRadius="0 0 16px 16px";at(grip,x,y,w,BAR);at(size,x+w-44,y+BAR+h-44);}
  }else{
   var S=big==="me",lw=S?(side?800:640):PW,lh=S?(side?450:480):PH*.82,k=S?Math.min(W*(side?.32:.44)/lw,H*.42/lh):Math.min(W*.4/lw,H*(side?.62:.44)/lh),sw=lw*k,sh=lh*k;
-  put(S?pm:ps,S?me:sim,0,0,W,H);put(S?ps:pm,S?sim:me,W-sw-12,12,sw,sh,k);at(swap,W-sw-12,12,sw,sh);
+  var sx=clamp(sm.x==null?W-sw-12:sm.x,0,W-sw),sy=clamp(sm.y==null?H-sh-12:sm.y,0,H-sh);
+  put(S?pm:ps,S?me:sim,0,0,W,H);put(S?ps:pm,S?sim:me,sx,sy,sw,sh,k);at(swap,sx,sy,sw,sh);
  }
  document.querySelectorAll("#seg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===view?"true":"false");});
 }
 document.querySelectorAll("#seg button").forEach(function(b){b.onclick=function(){view=b.dataset.v;ph.fold=false;draw();};});
-swap.onclick=function(){big=big==="me"?"sim":"me";draw();};
+var moved=false;swap.onclick=function(){if(moved){moved=false;return;}big=big==="me"?"sim":"me";draw();};
 $("fold").onclick=function(){ph.fold=true;draw();pill.focus();};pill.onclick=function(){ph.fold=false;draw();};
 function drag(el,start,move){el.addEventListener("pointerdown",function(e){
  if(e.button||e.target.id==="fold")return;var o=start(e),x0=e.clientX,y0=e.clientY;
@@ -227,6 +229,7 @@ function drag(el,start,move){el.addEventListener("pointerdown",function(e){
  el.addEventListener("pointermove",m);el.addEventListener("pointerup",u);el.addEventListener("pointercancel",u);e.preventDefault();});}
 drag(split,function(){return ratio;},function(o,dx,dy){var s=stage.clientWidth>=stage.clientHeight;ratio=clamp(o+(s?dx/stage.clientWidth:dy/stage.clientHeight),.2,.8);});
 drag(grip,function(){return [grip.offsetLeft,grip.offsetTop];},function(o,dx,dy){ph.x=clamp(o[0]+dx,0,stage.clientWidth-grip.offsetWidth);ph.y=clamp(o[1]+dy,0,stage.clientHeight-pm.offsetHeight-BAR);});
+drag(swap,function(){moved=false;return [swap.offsetLeft,swap.offsetTop];},function(o,dx,dy){if(!moved&&Math.abs(dx)+Math.abs(dy)<8)return;moved=true;sm.x=o[0]+dx;sm.y=o[1]+dy;});
 drag(size,function(){return [pm.offsetWidth,grip.offsetLeft,grip.offsetTop];},function(o,dx,dy){ph.x=o[1];ph.y=o[2];
  var mx=Math.min((stage.clientWidth-o[1])/PW,(stage.clientHeight-o[2]-BAR)/PH);ph.s=clamp((o[0]+(dx+dy*PW/PH)/2)/PW,.3,Math.max(.3,mx));});
 split.addEventListener("keydown",function(e){var d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(d){ratio=clamp(ratio+d*.05,.2,.8);draw();e.preventDefault();}});
@@ -272,7 +275,8 @@ function got(a){var was=state;state=a.state;
  if(on)return over();
  stop();
  if(a.state==="full")return ask("full","Somebody is testing",t("Too many people are waiting. Please try again later."),[["Try again",again],["Simulator only",only]]);
- ask("busy","Somebody is testing",t("Somebody is testing right now. You can wait – at the latest after {m} minutes it is your turn.",{m:Math.max(1,Math.ceil(a.left/60))}),[["Wait",function(){platz("wait");}],["Simulator only",only]]);}
+ ask("busy","Somebody is testing",t("Somebody is testing right now. You can wait – at the latest after {m} minutes it is your turn.",{m:Math.max(1,Math.ceil(a.left/60))}),[["Wait",function(){platz("wait");}],["Simulator only",only]]);
+ timer=setTimeout(function(){platz("look");},5000);}
 function next(s){timer=setTimeout(function(){platz("poll");},s*1000);}
 function over(){stop();mark(0);say("");ask("over","Thank you for testing",t("It is the next visitor’s turn now. You can queue again."),[["Queue again",function(){slowOff=false;platz("wait");}],["Simulator only",only]]);}
 function nope(){blocked=true;ask("block","It does not work in one window",t("The web server does not allow showing both together. Use two windows side by side."),[["Two windows",two],["Simulator only",only]]);}
@@ -323,7 +327,7 @@ def ht_selftest():
         | set(re.findall(r'ask\("\w+","([^"]+)"', HT_PAGE))
     assert used == set(HT_TX) | {"MoveEye"}, "texts of the page = HT_TX: %s" % sorted(used ^ (set(HT_TX) | {"MoveEye"}))
     assert all(len(v) == 4 and all(v) for v in HT_TX.values()), "test page: 5 languages"
-    assert "/*TX*/" not in p and "/*SLOW*/" not in p and 'id="x" href="../"' in p and 'var view="split"' in p, "test page: ×, starts with «split»"
+    assert "/*TX*/" not in p and "/*SLOW*/" not in p and 'id="mw-back" href="../"' in p and 'var view="split"' in p, "test page: ×, starts with «split»"
     return True
 
 

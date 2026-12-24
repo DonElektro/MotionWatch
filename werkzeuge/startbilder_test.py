@@ -480,8 +480,8 @@ def browser(datei, bilder, fotos):
                                  "Math.max(...[...document.querySelectorAll('main a')].map(a => a.getBoundingClientRect().right))]; }")
                 ok(ey and ey[1] >= ey[2] * 0.9 and ey[1] <= ey[2] * 1.5 and ey[3] < 80 and ey[4] == "mws-b",
                    "Vorschau %s: bewegtes Auge oben links beim Titel (B × H %s, Schrift %s px)" % (v, ey and [round(ey[0]), round(ey[1])], ey and ey[2]))
-                ok(ey and ey[5] == ["demo/", "Sim/?grossvater=1", "Spiele/", "Funk/", "Sim/", "Info/"] and ey[6] <= 390,
-                   "Vorschau %s 390 px: 6 Kacheln in der Reihenfolge, nichts ragt hinaus %s" % (v, ey and ey[5]))
+                ok(ey and ey[5] == ["demo/testen", "demo/", "Sim/?grossvater=1", "Spiele/", "Funk/", "Sim/", "Info/"] and ey[6] <= 390,
+                   "Vorschau %s 390 px: 6 Kacheln in der Reihenfolge, nichts ragt hinaus, zuoberst «Testen» %s" % (v, ey and ey[5]))
                 # 22.11.2026 (Besitzer, «Symbol-Animation»): die rote Person geht in den Ecken, Fächer und Pupille gehen mit
                 sy = p2.evaluate(SYM_JS)
                 ok(sy and sy[0] == ["mws-w", "mws-f", "mws-e", "mws-s", "mws-s", "mws-b"] and sy[1] == "rgb(224, 36, 43)" and sy[2] > 0 and sy[3] != sy[4],

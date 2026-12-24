@@ -432,6 +432,9 @@ def platz():
     ok(s.page(b, B, "poll", 181)[0]["state"] == "yours", "Simulator kam nie (3 Min.): der nächste ist dran")
     s = S(); s.page(a, A, "look", 0)
     ok(s.line(M("2", 200), C, 200)[0] and s.ticket == "", "Seite ohne Simulator, niemand wartet: ein Simulator allein bekommt den Platz")
+    s = S(); s.page(a, A, "look", 0); m = M("1", 5); s.line(m, A, 5); s.page(a, A, "poll", 20); m.closed = True; m.seen = 21
+    ok(s.page(c, A, "look", 25)[0]["state"] == "busy" and s.page(b, B, "look", 40)[0]["state"] == "busy" and s.page(c, A, "look", 40)[0]["state"] == "yours",
+       "Seite geschlossen und wieder geöffnet: der gleiche Besucher ist nach 15 s wieder dran, ein anderer nicht")
     s = S(); s.line(M("1", 0), A, 0)
     ok(s.page(b, B, "look", 1)[0] == {"state": "busy", "left": 900} and not s.wait and not s.busy_t, "nur nachsehen: «besetzt», ohne sich anzustellen (keine Zeitgrenze für den ersten)")
     s.page(b, B, "wait", 2); s.page(b, B, "leave", 3)
