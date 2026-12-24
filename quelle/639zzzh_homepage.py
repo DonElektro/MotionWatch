@@ -1541,6 +1541,8 @@ def hp_links_html(L="de", kap=None, rob=None, rob_eigen=None, gv_eigen=None, spi
 # 22.12.2026: classes .mp (with «🎲 Spielecke») and .mr (with the robot lab) make the pairs; 5 tiles (.n5): the visitor page wider.
 # 6 tiles (.n6, without the robot lab): on the phone only game corner | phone radio, from 1000 px two rows of three. The chips of the chapters: on narrow tiles always ONE line (the number chips
 # shrink, at most 40 px), below 320 px without the word «Kapitel» - the fonts differ (CI runner: the row wrapped at 390 px)
+# 24.12.2026 («Testen» on top): on phones tighter gaps and a lower title picture (639zzzzf .hero), so that all tiles stay in the
+# first view at 390 x 844 in every language and with wider fonts; «Testen» at least 44 px high
 HP_TILES_CSS = r""":root{--vh:1vh}@supports (height:1svh){:root{--vh:1svh}}
 .tiles{display:grid;grid-template-columns:1fr;gap:clamp(7px,calc(1.3*var(--vh)),14px);width:100%;max-width:1100px;margin:0 auto;box-sizing:border-box;
  padding:clamp(10px,calc(2*var(--vh)),22px) 16px clamp(12px,calc(2.4*var(--vh)),26px)}
@@ -1548,7 +1550,7 @@ HP_TILES_CSS = r""":root{--vh:1vh}@supports (height:1svh){:root{--vh:1svh}}
  color:var(--fg,#e8eaed);text-decoration:none;border:1px solid var(--line,#2c333c);overflow-wrap:anywhere;box-sizing:border-box;
  font-size:clamp(15px,calc(2.3*var(--vh)),17px);line-height:1.3}
 a.tile:hover,a.tile:focus-visible{border-color:#4a5563;outline:none}.tiles a:focus-visible{box-shadow:0 0 0 3px #e8a54b;outline:none}
-.tiles>.testb{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:clamp(40px,calc(6*var(--vh)),52px);padding:4px 14px;box-sizing:border-box;
+.tiles>.testb{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:clamp(44px,calc(6*var(--vh)),52px);padding:4px 14px;box-sizing:border-box;
  border-radius:14px;background:#e8a54b;color:#15181c;font-weight:600;font-size:clamp(14px,calc(2.3*var(--vh)),17px);line-height:1.2;text-align:center;text-decoration:none}
 .testb:hover{background:#f0b765}
 .tile .tt{display:block}.tile small{display:block;color:var(--mut,#9aa3ad);margin-top:3px;font-size:clamp(12.5px,calc(1.9*var(--vh)),14.5px)}
@@ -1575,7 +1577,9 @@ a.tile:hover,a.tile:focus-visible{border-color:#4a5563;outline:none}.tiles a:foc
  .mr>.t-r .tt,.mr>.t-i .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (max-height:520px) and (orientation:landscape){.sym{width:1.45em;height:1.45em;margin:-.08em .45em 0 0}}
 .tiles.v-t .sym{display:none}
-@media (max-width:599px){.v-st>.testb{min-height:34px;padding:2px 12px}.v-st>.tile{padding-top:10px;padding-bottom:10px}}
+@media (max-width:599px){.tiles{row-gap:clamp(6px,calc(.95*var(--vh)),10px);padding-top:clamp(8px,calc(1.4*var(--vh)),14px);padding-bottom:clamp(10px,calc(1.5*var(--vh)),16px)}
+ .tiles>.tile{padding-top:clamp(9px,calc(1.4*var(--vh)),14px);padding-bottom:clamp(9px,calc(1.4*var(--vh)),14px)}
+ .v-st>.testb{padding:2px 12px}.tiles.v-st>.tile{padding-top:8px;padding-bottom:8px}}
 .v-s .tile .tt,.v-s .tile small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .v-s .tile{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;text-align:center}
 .v-s .sym,.v-s>.tile .sym,.v-s.n7>.t-r .sym,.v-s.n7>.t-i .sym{float:none;margin:0;width:clamp(36px,calc(6.5*var(--vh)),56px);height:clamp(36px,calc(6.5*var(--vh)),56px)}

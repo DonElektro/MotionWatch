@@ -305,6 +305,7 @@ body{margin:0;font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
  text-transform:uppercase;color:var(--kick);text-shadow:0 1px 6px rgba(0,0,0,.7)}
 .line{display:block;font-size:clamp(20px,min(6vw,calc(5.6*var(--vh,1vh))),46px);font-weight:700;line-height:1.15;letter-spacing:-.01em;color:#fff;
  text-shadow:0 2px 12px rgba(0,0,0,.6);text-wrap:balance}
+@media (max-width:599px){.hero{min-height:calc(29*var(--vh,1vh))}}
 h2.lab{margin:0;padding:22px 20px 10px;font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--kick)}
 @media (min-width:900px){
  .top,.cap1{padding-left:max(32px,calc((100vw - 1100px)/2));padding-right:max(32px,calc((100vw - 1100px)/2))}

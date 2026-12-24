@@ -328,7 +328,7 @@ def prepare_settings_file():
 
 
 ZD_FILE = "moveeye_daten_5_32_0.zip"
-ZD_SHA256 = "cc5116e1aa53416de50bf62d509b4ded1c296a429b94a1f28bddeafd630fa44c"
+ZD_SHA256 = "1cc52f2c76f02eab72f59c1637cab52c4443b19aa939b4e83962d6ecfc3ed342"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -73286,6 +73286,16 @@ false
 },
 "neu_punkte":{
 "moveeye":{
+"5.32.0":{
+"keine":"betrifft nur die Homepage auf dem Webspace, nicht das Gerät",
+"klein":{
+"de":"Homepage (falls du sie auf deinem Webspace nutzt): Der neue Knopf «Testen» öffnet Simulator und MoveEye in einem Fenster. Am Gerät selbst ändert sich nichts.",
+"en":"Homepage (if you use it on your web space): the new button «Test» opens the simulator and MoveEye in one window. Nothing changes on the device itself.",
+"fr":"Page d’accueil (si tu l’utilises sur ton hébergement) : le nouveau bouton « Tester » ouvre le simulateur et MoveEye dans une fenêtre. Rien ne change sur l’appareil lui-même.",
+"it":"Homepage (se la usi sul tuo spazio web): il nuovo pulsante «Prova» apre il simulatore e MoveEye in una finestra. Sul dispositivo stesso non cambia nulla.",
+"rm":"Pagina d’entrada (sche ti la dovras sin tes webspace): Il nov buttun «Empruvar» avra il simulatur e MoveEye en ina fanestra. Vi da l’apparat sez na mida nagut."
+}
+},
 "5.31.0":{
 "punkte":[
 {
