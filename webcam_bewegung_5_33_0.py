@@ -324,8 +324,10 @@ def prepare_settings_file():
 
 
 
+
+
 ZD_FILE = "moveeye_daten_5_33_0.zip"
-ZD_SHA256 = "2114f389731b47d250bf9db66841cbc9e21ea496ba075ff632c970e6861b47f3"
+ZD_SHA256 = "a74c4b6703ad183b57b0670203783b3ee6292ff7d1109ac9bc37c9284708d498"
 ZD = {"ok": False, "err": "", "path": "", "data": None, "miss": [], "used": 0}
 
 
@@ -52201,59 +52203,7 @@ def hx_register(tab):
 		DE.setdefault(k,v[0])
 		for i,lang in enumerate(("fr","it","rm")):
 			TRX[lang].setdefault(k,v[i+1])
-_HX_FUNNEL = _zd('561_uebersetzungen_funnel/HX_FUNNEL', _zd_hx_en((
-	'Online game over Tailscale Funnel',
-	'Switch the funnel on',
-	'funnel-note',
-	'local-warn-funnel',
-	'switches off at the latest after',
-	'Funnel on',
-	'Funnel off',
-	'Make an invitation now - without one the funnel switches off after 15 minutes.',
-	'Only the administrator can switch the funnel on.',
-	'Set a web password first - without one everybody in the network is administrator',
-	'Settings → 🔒 Password: set a web password, then switch the funnel on.',
-	'Set a web password first (Settings → 🔒 Password) - without one everybody in the network is administrator.',
-	'Not possible in operator mode',
-	'Online game public',
-	'The online game is public on the internet for {h} h (only the game, through Tailscale Funnel)',
-	'maximum time over',
-	'the last invitation expired or was revoked',
-	'no invitation within 15 minutes',
-	'removed in Tailscale',
-	'Tailscale is not installed on this device.',
-	'Install it on the Pi and log in once:',
-	'Tailscale is not logged in or stopped.',
-	'On the Pi start Tailscale and log in with your account (it shows a link):',
-	'Funnel is not allowed in your tailnet policy.',
-	'Tailscale admin console → Access controls: add the node attribute «funnel» (lines below) and save.',
-	'Also needed: DNS → MagicDNS on and «HTTPS Certificates» enabled.',
-	'Then switch the funnel on again here.',
-	'Easiest: open this link once – Tailscale enables Funnel for this device:',
-	'Enable Funnel (Tailscale link)',
-	'Enable HTTPS (Tailscale link)',
-	'HTTPS certificates are not enabled in your tailnet.',
-	'Tailscale admin console → DNS: switch on MagicDNS.',
-	'On the same page under «HTTPS Certificates» click «Enable HTTPS».',
-	'MoveEye may not change the Tailscale settings.',
-	'Once on the Pi (as the user MoveEye runs as), then switch on again:',
-	'All three Funnel ports (443, 8443, 10000) are already used by other Tailscale serve settings.',
-	'Look at them and switch one off:',
-	'The game door of MoveEye could not start.',
-	'Restart MoveEye and try again.',
-	'Tailscale did not answer in time.',
-	'Check «tailscale status» on the Pi and try again.',
-	'Tailscale refused the funnel.',
-	'Message of Tailscale:',
-	'Install Tailscale (official guide)',
-	'Tailscale: log in a device',
-	'Tailscale admin console → DNS',
-	'Docs: enabling HTTPS certificates',
-	'Tailscale admin console → Access controls',
-	'Docs: Tailscale Funnel',
-	'Docs: tailscale funnel command',
-	'Docs: tailscale set --operator',
-)))
+_HX_FUNNEL = _zd('561_uebersetzungen_funnel/HX_FUNNEL', {})
 hx_register(_HX_FUNNEL)
 
 
@@ -52271,82 +52221,7 @@ def _help_funnel(doc, lang):
 _hp_enfn = HELP_PAGE.find('<div lang="en">')
 if _hp_enfn > 0:
 	HELP_PAGE=_help_funnel(HELP_PAGE[:_hp_enfn],"de")+_help_funnel(HELP_PAGE[_hp_enfn:],"en")
-_HX_SMALLTV = _zd('562_uebersetzungen_smalltv/HX_SMALLTV', _zd_hx_en((
-	'Extra display',
-	'Extra display (SmallTV)',
-	'Show MoveEye on extra displays (GeekMagic SmallTV)',
-	'Alarm picture also for animals (picture section with species, certainty and distance)',
-	'Picture also for persons (otherwise only a symbol and text)',
-	'At night dark and red (like the red light view), bright for a moment at an alarm',
-	'Brightness at night (%)',
-	'Alarm picture stays (s)',
-	'At an alarm bright for (s)',
-	'At most one picture every (s) - an alarm at once',
-	'Status picture: clock new every (minutes, spares the flash)',
-	'stv-note',
-	'stv-security',
-	'Virtual SmallTV of the simulator',
-	'reachable',
-	'checking …',
-	'Alarm picture',
-	'Test picture',
-	'Brightness (day)',
-	'Send a test picture',
-	'Test picture on the way (shows 15 s)',
-	'Remove this display?',
-	'Set up a SmallTV (step by step)',
-	'Plug the SmallTV in (USB, 5 V). New or reset, it opens its own Wi-Fi «GIFTV».',
-	'Join «GIFTV» with the phone and open the setup page',
-	'Setup page of the SmallTV',
-	'Choose the network of MoveEye there',
-	'own Wi-Fi of MoveEye',
-	'the Wi-Fi in which MoveEye is',
-	'The SmallTV restarts and shows its new address.',
-	'Back here: «Search in the network» or enter the address shown on the SmallTV.',
-	'Name (e.g. Tent)',
-	'Address (e.g. 192.168.1.77)',
-	'Search in the network',
-	'searching … (about 10 s)',
-	'No SmallTV found. Is it in the same network? Otherwise enter the address.',
-	'in the list',
-	'Night: the displays are dimmed and red.',
-	'No display yet.',
-	'The simulator has a virtual SmallTV from version 3D-4.19.',
-	'Displays',
-	'Mains power',
-	'No messages yet',
-	'as of',
-	'Animal',
-	'Waiting for players',
-	'Get ready',
-	'Round running',
-	'Round over',
-	'End',
-	'MoveEye caught {n}',
-	'Caught!',
-	'invalid address',
-	'this display is already in the list',
-	'too many displays',
-	'the display of the simulator comes by itself',
-	'unknown display',
-	'unknown field',
-	'the display is switched off',
-	'fox',
-	'deer',
-	'boar',
-	'hedgehog',
-	'badger',
-	'hare',
-	'animal',
-	'Status',
-	'Check',
-	'stored anyway (firmware)',
-	'upload failed',
-	'not a GeekMagic SmallTV?',
-	'pictures',
-	'Remove',
-	'not allowed',
-)))
+_HX_SMALLTV = _zd('562_uebersetzungen_smalltv/HX_SMALLTV', {})
 hx_register(_HX_SMALLTV)
 
 
@@ -52363,35 +52238,9 @@ def _help_smalltv(doc, lang):
 _hp_enstv = HELP_PAGE.find('<div lang="en">')
 if _hp_enstv > 0:
 	HELP_PAGE=_help_smalltv(HELP_PAGE[:_hp_enstv],"de")+_help_smalltv(HELP_PAGE[_hp_enstv:],"en")
-_HX_STV2 = _zd('563_uebersetzungen_smalltv2/HX_STV2', _zd_hx_en((
-	'Live picture and rotation',
-	'stv-rot-hint',
-	'Live picture',
-	'Battery and power',
-	'Alarm animation',
-	'about {n} pictures/day',
-	'No camera picture',
-	'Charging',
-	'Solar',
-	'Consumption',
-	'Runtime left',
-	'full in {n} min',
-	'yes',
-	'simulator',
-	'After the animation the alarm picture stays (min)',
-)))
+_HX_STV2 = _zd('563_uebersetzungen_smalltv2/HX_STV2', {})
 hx_register(_HX_STV2)
-_HX_AUFR2 = _zd('564_uebersetzungen_aufr2/HX_AUFR2', _zd_hx_en((
-	'Replay in 3D',
-	'replay-3d-tip',
-	'plays in the window of the simulator',
-	'from MoveEye (setting of MoveEye, only shown here)',
-	'at the goal',
-	'in jail',
-	'on the way',
-	'points',
-	'Get ready',
-)))
+_HX_AUFR2 = _zd('564_uebersetzungen_aufr2/HX_AUFR2', {})
 hx_register(_HX_AUFR2)
 
 
@@ -52535,22 +52384,7 @@ def _drill_end_later():
 		_drill_sim_set("net_internet_off",False)
 	return _drill_end_later_141()
 
-_HX_weit = _zd('568_uebersetzungen_weit/HX_weit', _zd_hx_en((
-	'Wide infrared light (channel 4): second IR LED 120° on PCA9685 channel 4, on / off with the infrared light',
-	'Simulator wide camera',
-	'Wide camera',
-	'In the case (v5.2)',
-	'Not installed (blind cover)',
-	'Not installed (blind cover) - no wide picture',
-	'Mast (scene)',
-	'Base front, fixed',
-	'Head front',
-	'Head rear',
-	'The wide camera is not an extra camera of MoveEye',
-	'On the mast: not part of the device - it does not steer the head by itself.',
-	'Steers the head as overview («The overview camera steers the head»)',
-	'Overview chosen by hand - not changed.',
-)))
+_HX_weit = _zd('568_uebersetzungen_weit/HX_weit', {})
 hx_register(_HX_weit)
 
 
@@ -52558,85 +52392,7 @@ for _a, _b in _zd('568_uebersetzungen_weit/anleitung_HELP_PAGE', ()):
 	if _a in HELP_PAGE:
 		HELP_PAGE=HELP_PAGE.replace(_a,_a+_b,1)
 
-_HX_parc = _zd('569_uebersetzungen_parcours/HX_parc', _zd_hx_en((
-	'Tracking parcours',
-	'tracking parcours',
-	'Train the following',
-	'Tracking: look ahead (seconds, 0 = off)',
-	'not supported - update the simulator',
-	'Night (lesson 8)',
-	'Start',
-	'Stop',
-	'lesson',
-	'Lesson',
-	'Regulators of the following (live)',
-	'Speed (°/s)',
-	'Gain',
-	'Dead zone',
-	'Look ahead (s)',
-	'parc-reg-note',
-	'Last run',
-	'grade',
-	'aim error',
-	'in the picture',
-	'losses',
-	'swinging',
-	'servo travel',
-	'switches',
-	'learning pictures (picture data only)',
-	'A/B comparison',
-	'A/B run',
-	'Compare',
-	'No clear difference.',
-	'B is better.',
-	'A is better.',
-	'Nothing is changed by itself.',
-	'Auto-tuning',
-	'Try values (short, lessons as chosen)',
-	'Values',
-	'now',
-	'take over proposal ★',
-	'taken over',
-	'The values now are the best - nothing to change.',
-	'Only a proposal - nothing was changed.',
-	'With / without wide-angle hand-over',
-	'Compare (mount now)',
-	'the overview steers the head only when the protection is on (Wachsam / Voll)',
-	'the wide camera is not an extra camera of MoveEye',
-	'with hand-over',
-	'without hand-over',
-	'Game «Escape the camera»',
-	'Name',
-	'Play (60 s)',
-	'Bot',
-	'parc-game-note',
-	'points',
-	'out of the picture',
-	'lost',
-	'Overlay in the simulator',
-	'Ring round the device',
-	'Collect learning pictures',
-	'parc-note',
-	'Look ahead 0.3 s',
-	'Gain +40 %',
-	'Dead zone 0.05',
-	'Speed 200 °/s',
-	'Slowly across the picture',
-	'Towards the camera / away',
-	'Zigzag and changes of speed',
-	'Stop and go on',
-	'Hidden behind obstacles',
-	'Two persons cross',
-	'Animal: fox / deer, fast and irregular',
-	'Night run with infrared',
-	'stopped',
-	'the tracking parcours is running',
-	'no result from the simulator',
-	'no proposal',
-	'the simulator did not start the parcours',
-	'Train following in the simulator: lessons, A/B comparison, auto-tuning (proposal only).',
-	'browser',
-)))
+_HX_parc = _zd('569_uebersetzungen_parcours/HX_parc', {})
 hx_register(_HX_parc)
 
 
@@ -57559,11 +57315,7 @@ def _ak_tk_line(sbody, text):
 
 
 
-_HX_AKF = _zd('573_app_schluessel/HX_AKF', _zd_hx_en((
-	'Rename, merge or remove devices: on the web page (Settings → Security → Trusted devices).',
-	'Trusted devices',
-	'No trusted devices yet.',
-)))
+_HX_AKF = _zd('573_app_schluessel/HX_AKF', {})
 hx_register(_HX_AKF)
 
 
@@ -63401,29 +63153,7 @@ App._refresh = _ss_refresh
 
 
 
-_HX_VIER = _zd('596_uebersetzungen_vier/HX_VIER', _zd_hx_en((
-	'MoveEye as AI guard',
-	"In rounds with a guard role (guard, team against team, team against MoveEye, online rounds) MoveEye itself is the guard: everybody sneaks, MoveEye's real detection watches, the head follows and the shutter fires by itself. Such rounds go into their own list «against the AI», not into the ranking.",
-	'On: MoveEye guards rounds with a guard role itself',
-	'This round: MoveEye guards (AI)',
-	'MoveEye is not connected to the simulator game',
-	'Against the AI',
-	'caught',
-	'at the goal',
-	'The AI',
-	'catches',
-	'false alarms',
-	'shots',
-	'Reset the list «against the AI»',
-	'Reset the list «against the AI»?',
-	'no rounds against the AI yet',
-	'AI tower',
-	'floor',
-	'highest floor',
-	'towers',
-	'AI tower now: floor',
-	'Start the AI tower: quick start «KI-Turm» in the game wizard',
-)))
+_HX_VIER = _zd('596_uebersetzungen_vier/HX_VIER', {})
 hx_register(_HX_VIER)
 
 SIM_PAGE = SIM_PAGE.replace("<!--KIGJS-->", KIG_JS.replace("/*KIGDE*/{}", json.dumps({k: DE[k] for k in KIG_KEYS if k in DE and DE[k] != k}, ensure_ascii=False)), 1)
@@ -64768,102 +64498,7 @@ def _tk_sim_head(self, inner):
 
 setattr(App, "_tk_sim_head", _tk_sim_head)
 
-_HX_nacht = _zd('599e_uebersetzungen_nacht/HX_nacht', _zd_hx_en((
-	'Night test run',
-	'night test run',
-	'Night test run (simulation)',
-	'whole night with truth',
-	'Simulation: these alarms are not real',
-	'missed',
-	'Duration',
-	'hrs',
-	'Course of the night',
-	'Last 10 runs',
-	'Start night test run',
-	'Abort the night test run',
-	'Night test run is running',
-	'as now',
-	'Liveliness',
-	'calm',
-	'normal (some going on)',
-	'lots going on',
-	'Tempo',
-	'real (1×)',
-	'fast (8 h in about 1 h)',
-	'Start time',
-	'End time',
-	'not detected',
-	'Every night by itself',
-	'nacht-note',
-	'Open the report',
-	'No night test run yet.',
-	'Incident detected',
-	'after {s} s',
-	'Misses',
-	'Alarms in all',
-	'repeats',
-	'Incident',
-	'Incident visible',
-	'visible for the camera after {s} s',
-	'{s} s visible',
-	'never visible for the camera',
-	'first detection after {s} s',
-	'no detection',
-	'first alarm after {s} s',
-	'no alarm',
-	'False alarms by cause',
-	'none – fine',
-	'Misses (visible, nothing detected)',
-	'Pi temperature',
-	'Pictures per second',
-	'Key moments',
-	'The night (truth of the simulator)',
-	'Event',
-	'visible (s)',
-	'Alarms',
-	'Export (JSON)',
-	'Person alarm',
-	'Warmth alarm',
-	'Pre-alarm',
-	'Noise alarm',
-	'Sabotage alarm',
-	'Operator mode: only the owner can start or stop the night test run – the reports can be viewed.',
-	'Only the owner can start or stop the night test run – the reports can be viewed.',
-	'only the owner (not in operator mode)',
-	'a night test run is already running',
-	'the simulator does not know the night test run - update the simulator',
-	'the simulator did not start the night test run',
-	'detected after {s} s',
-	'NOT detected',
-	'Incident: {inc} · false alarms: {fa}{by} · misses: {mi}',
-	'Toilet trip (own people)',
-	'Toilet trip with torch',
-	'Cat',
-	'Fox',
-	'Hedgehog',
-	'Headlights (late car)',
-	'Rain',
-	'Wind',
-	'Fog',
-	'Lynx',
-	'Ibex',
-	'Marmot',
-	'Golden eagle',
-	'Bearded vulture',
-	'Light on the mountain',
-	'Chamois',
-	'Cow',
-	'Hare',
-	'Stoat',
-	'Deer',
-	'Rockfall',
-	'Thunderstorm',
-	'nothing in the plan (unknown)',
-	'Somebody sneaks to the tent',
-	'Somebody sneaks to the bike',
-	'Somebody sneaks to the caravan / car',
-	'SIMULATION – alarms are not real',
-)))
+_HX_nacht = _zd('599e_uebersetzungen_nacht/HX_nacht', {})
 hx_register(_HX_nacht)
 
 
@@ -65057,902 +64692,130 @@ _HX = _zd('600_uebersetzungen_rm/HX', _zd_hx_en((
 _HX.update({"no model files": ("keine Modelldateien", "pas de fichiers de modèle", "nessun file del modello", "naginas datotecas dal model"),
 			"load error": ("Ladefehler", "erreur de chargement", "errore di caricamento", "errur da chargiar")})
 hx_register(_HX)
-_HX2 = _zd('600_uebersetzungen_rm/HX2', _zd_hx_en((
-	'Noise alarm on',
-	'Thermal alarm on',
-	'Detection, AI and recordings on',
-	'Push messages on',
-	'Night vision and low light automatic',
-	'Night report in the morning',
-	'Power saving on',
-	'Armed in {s} s - leave the area now',
-	'Simple',
-	'Expert',
-	'Simple: only the important settings. «Expert» shows all of them.',
-	'Still missing:',
-	'Everything ready - good night!',
-	'Guard tonight',
-	'🌙 Guard tonight',
-	'night-desc',
-)))
+_HX2 = _zd('600_uebersetzungen_rm/HX2', {})
 hx_register(_HX2)
 DE.setdefault("🖨 Quick start (QR)", "🖨 QR-Codes zum Verbinden")
-_HX4 = _zd('600_uebersetzungen_rm/HX4', _zd_hx_en((
-	'Open quick guide (browser)',
-	'📄 Quick guide (1 page)',
-)))
+_HX4 = _zd('600_uebersetzungen_rm/HX4', {})
 hx_register(_HX4)
-_HX3 = _zd('600_uebersetzungen_rm/HX3', _zd_hx_en((
-	'False alarms',
-	'Animal',
-	'Wind / branches',
-	'Light / shadow',
-	'Rain',
-	'Car',
-	'Other',
-	'Was nothing (false alarm)',
-	'Was nothing - what was it?',
-	'Was real after all',
-	'false alarms marked in the last',
-	'days',
-	'of',
-	'suggestions:',
-	'Open',
-	'Take over',
-	'Alarm only when the AI confirms a person (animals no longer count)',
-	'Switch on the automatic wind detection',
-	'Ignore small movements (branches, grass): bigger minimum size',
-	'Switch on the shadow filter and the low-light automatic',
-	'Less sensitive to light changes',
-	'Switch on the automatic rain detection',
-	'Detect rain earlier',
-	'Switch on the vehicle filter',
-	'Draw an ignore zone over the road (tab Zones)',
-	'Somewhat less sensitive overall',
-)))
+_HX3 = _zd('600_uebersetzungen_rm/HX3', {})
 hx_register(_HX3)
-_HX5 = _zd('600_uebersetzungen_rm/HX5', _zd_hx_en((
-	'the model files are damaged - try again',
-	'certificate not valid',
-	'certificate not valid (check the clock of the Pi)',
-	'no answer (internet slow or missing)',
-	'no internet (name not found)',
-	'no internet connection',
-	'download failed',
-	'Download AI model',
-	'AI ready',
-	'downloading the AI model …',
-	'Tap «Download AI model» (about 70 MB, needs internet).',
-	'already running',
-	'not in the demo',
-)))
+_HX5 = _zd('600_uebersetzungen_rm/HX5', {})
 hx_register(_HX5)
-_HX6 = _zd('600_uebersetzungen_rm/HX6', _zd_hx_en((
-	'Last run',
-	'ended unexpectedly after',
-	'under-voltage',
-	'AI was running',
-	'safe start',
-	'Safe start: AI, thermal camera, night vision, IR light and patrol were switched off. Use a 5 V / 5 A power supply and cooling (heat sink / fan), then switch them on again one by one.',
-	'Power cut, power supply too weak (Pi 5: 5 V / 5 A) or too hot. If it happens again, switch the AI off for a test.',
-	'Safe start: the Pi went off twice shortly after starting. AI, thermal camera, night vision, IR light and patrol are off - check power supply and cooling.',
-)))
+_HX6 = _zd('600_uebersetzungen_rm/HX6', {})
 hx_register(_HX6)
-_HX7 = _zd('600_uebersetzungen_rm/HX7', _zd_hx_en((
-	'MoveEye is already running',
-	'in the background (autostart, without a window).',
-	'Web page',
-	'Open the window here instead? The background service is stopped for that and starts again when you close the window.',
-	'The background service could not be stopped',
-)))
+_HX7 = _zd('600_uebersetzungen_rm/HX7', {})
 hx_register(_HX7)
-_HX8 = _zd('600_uebersetzungen_rm/HX8', _zd_hx_en((
-	'Lock the settings now? Only the main switches stay usable. Everything changed until then is put back when unlocking with the PIN.',
-	'changes put back',
-	'Settings unlocked',
-)))
+_HX8 = _zd('600_uebersetzungen_rm/HX8', {})
 hx_register(_HX8)
-_HX9 = _zd('600_uebersetzungen_rm/HX9', _zd_hx_en((
-	'Switch on operator mode? Everything may be changed except Wi-Fi, password and autostart; unlocking with the PIN puts everything back.',
-	'Everything may be changed (except Wi-Fi, password, autostart). Unlocking with the PIN puts everything back.',
-)))
+_HX9 = _zd('600_uebersetzungen_rm/HX9', {})
 hx_register(_HX9)
-_HX10 = _zd('600_uebersetzungen_rm/HX10', _zd_hx_en((
-	'End operator mode (PIN)',
-	'Operator mode is on',
-	'since',
-	'unlocking puts everything back',
-)))
+_HX10 = _zd('600_uebersetzungen_rm/HX10', {})
 hx_register(_HX10)
-_HX11 = _zd('600_uebersetzungen_rm/HX11', _zd_hx_en((
-	'Backup',
-	'If the Pi is stolen, the recordings are gone: Settings → Backup (Telegram, WebDAV / NAS or USB stick).',
-	'Check the backup settings and send a test.',
-)))
+_HX11 = _zd('600_uebersetzungen_rm/HX11', {})
 hx_register(_HX11)
-_HX12 = _zd('600_uebersetzungen_rm/HX12', _zd_hx_en((
-	'Person crossed the line «{zone}»',
-	'Person stays in «{zone}» for more than {secs} s',
-	'line',
-	'dwell area',
-)))
+_HX12 = _zd('600_uebersetzungen_rm/HX12', {})
 hx_register(_HX12)
 _HX13 = _zd('600_uebersetzungen_rm/HX13', _ZDDict())
 for _k, _v in _HX13.items():
 	for _i,_L in enumerate(("fr","it","rm")):
 		TRX[_L].setdefault(_k,_v[_i])
-_HX14 = _zd('600_uebersetzungen_rm/HX14', _zd_hx_en((
-	'Storage',
-	'memory card',
-	'USB drive',
-	'drive',
-	'program',
-	'recordings',
-	'chosen drive missing - recordings on the memory card',
-	'Connect the SSD / USB drive and restart, or choose another place under Settings → Recording.',
-	'An SSD / USB drive is connected: put the recordings there (Settings → Recording) - it lasts longer than a memory card.',
-	'Recordings stored on',
-	'memory card (next to the program)',
-	'read only',
-	'missing',
-	'now',
-	'no SSD / USB drive found',
-	'Store the recordings there from now on? The existing ones are moved over (this can take a while).',
-	'moving recordings …',
-	'drive not found',
-	'the drive cannot be written to',
-)))
+_HX14 = _zd('600_uebersetzungen_rm/HX14', {})
 hx_register(_HX14)
-_HX15 = _zd('600_uebersetzungen_rm/HX15', _zd_hx_en((
-	'Continuous recording (all the time, few pictures per second) with a timeline',
-	'Continuous recording: keep (hours)',
-	'Continuous recording: pictures per second',
-	'🎞 Continuous recording',
-	'Continuous recording',
-	'recording now',
-	'alarms',
-	'Tap a blue piece to watch it. Red lines: alarms.',
-	'Continuous recording is off (Settings → Recording).',
-)))
+_HX15 = _zd('600_uebersetzungen_rm/HX15', {})
 hx_register(_HX15)
-_HX16 = _zd('600_uebersetzungen_rm/HX16', _zd_hx_en((
-	'Picture for other programs (Home Assistant, recorder, VLC) with a secret address',
-	'RTSP video for recorders (needs mediamtx; uses CPU)',
-	'New secret address',
-	'Off – switch on «Picture for other programs» above.',
-	'Still picture',
-	'Copy',
-	'Copied',
-	'Keep these addresses secret: whoever has them sees the picture without a password.',
-	'Make a new secret address? The old one stops working (other programs need the new one).',
-	'mediamtx is not installed - button «Install mediamtx» under Apple Home or GoPro (manual: RTSP)',
-)))
+_HX16 = _zd('600_uebersetzungen_rm/HX16', {})
 hx_register(_HX16)
-_HX17 = _zd('600_uebersetzungen_rm/HX17', _zd_hx_en((
-	'Memory (RAM)',
-	'⏻ Switch off, restart, pause',
-	'🔐 Operator mode',
-	'🧭 Help and setup',
-	'🔒 Password and settings file',
-	'ℹ Version and status',
-	'Device name',
-	'Time',
-	'Date',
-	'Number of persons',
-	'Camera',
-	'Volume (dB)',
-	'Link',
-	'Leave a field empty for the standard text. Tap a grey button to insert a placeholder at the cursor.',
-	'Person',
-	'Pre-alarm',
-	'Thermal alarm',
-	'Noise alarm',
-	'Preview',
-	'Title',
-	'Text',
-	'Standard text',
-)))
+_HX17 = _zd('600_uebersetzungen_rm/HX17', {})
 hx_register(_HX17)
 _HX18 = {'Groups only': ('Nur Gruppen', 'Ouvrir seulement les groupes', 'Aprire solo i gruppi', 'Avrir mo las gruppas')}
 hx_register(_HX18)
 _HX19 = {'own text': ('eigener Text', 'texte personnel', 'testo proprio', 'agen text'), 'standard text': ('Standardtext', 'texte standard', 'testo standard', 'text standard')}
 hx_register(_HX19)
-_HX20 = _zd('600_uebersetzungen_rm/HX20', _zd_hx_en((
-	'Picture',
-	'Camera and alignment',
-	'Hide settings',
-	'Show settings',
-	'Alarm',
-)))
+_HX20 = _zd('600_uebersetzungen_rm/HX20', {})
 hx_register(_HX20)
-_HX21 = _zd('600_uebersetzungen_rm/HX21', _zd_hx_en((
-	'Turn picture (camera mounted sideways or upside down)',
-	'not turned',
-	'90° to the right',
-	'upside down (180°)',
-	'90° to the left',
-	'Mirror picture (left ↔ right)',
-)))
+_HX21 = _zd('600_uebersetzungen_rm/HX21', {})
 hx_register(_HX21)
-_HX22 = _zd('600_uebersetzungen_rm/HX22', _zd_hx_en((
-	'open',
-	'closed',
-	'last',
-	'Extra sensors',
-	'Sensors',
-	'Extra sensors on',
-	'433 MHz radio sensors (RTL-SDR stick + program rtl_433)',
-	'Zigbee sensors (Zigbee2MQTT - needs MQTT)',
-	'Bluetooth tags (RuuviTag - needs python3-bleak)',
-	'With a motion detector (PIR): only 1 picture per second while all is quiet',
-	'Bluetooth tag: alarm when not seen for (min)',
-	'Motion detector',
-	'Door',
-	'Gas / smoke',
-	'Tag',
-	'Sensor',
-	'at most 16 sensors',
-	'unknown sensor',
-	'this GPIO is already in use',
-	'test - it works',
-	'out of range (not seen any more)',
-	'motion detected',
-	'opened',
-	'gas / smoke detected!',
-	'moved',
-	'triggered',
-	'GAS ALARM',
-	'SENSOR ALARM',
-	'rtl_433 missing (sudo apt install rtl-433)',
-	'listening',
-	'no RTL-SDR stick found',
-	'python3-bleak missing (sudo apt install python3-bleak)',
-	'needs MQTT',
-	'Motion detector (PIR)',
-	'Door / lid contact',
-	'Bluetooth tag',
-	'Other sensor',
-	'only when armed',
-	'always (also when disarmed)',
-	'no alarm, only note it',
-	'Kind',
-	'Connected to',
-	'Reversed (reports at LOW)',
-	'Found radio devices - tap one to add it:',
-	'Door contact',
-	'Radio sensor',
-	'Remove this sensor?',
-	'gas / smoke!',
-	'motion',
-	'moved / triggered',
-	'out of range',
-	'quiet',
-	'GPIO error',
-	'waiting for data',
-	'choose where it is connected',
-	'Extra sensors are switched off',
-	'Motion detector, door contact or gas / smoke module on a GPIO - or radio sensors (433 MHz, Zigbee) and Bluetooth tags. «Test» sends a push message.',
-)))
+_HX22 = _zd('600_uebersetzungen_rm/HX22', {})
 hx_register(_HX22)
-_HX23 = _zd('600_uebersetzungen_rm/HX23', _zd_hx_en((
-	'Storm warning',
-	'Storm warning (push message)',
-	'Also from the weather forecast: gusts in the next 12 hours (sends the location to Open-Meteo)',
-	'Warn when the air pressure falls by (hPa in 3 hours)',
-	'Warn from wind / gusts of (km/h)',
-	'Wind meter: km/h per pulse per second',
-	'Wind meter (anemometer) connected to',
-	'STORM WARNING',
-	'the air pressure falls fast',
-	'strong wind or a thunderstorm may come. Secure the awning and the tent.',
-	'strong wind measured',
-	'secure the awning and the tent.',
-	'gusts expected in the next 12 hours',
-	'secure the awning and the tent in time.',
-	'Air pressure from the BME280 temperature sensor. A wind meter: the two wires of the cup anemometer to a GPIO and GND.',
-	'Air pressure',
-	'trend after 1 hour',
-	'no BME280 sensor',
-	'Wind meter',
-	'gusts',
-	'Forecast, next 12 h',
-	'no forecast yet',
-	'Last warning',
-)))
+_HX23 = _zd('600_uebersetzungen_rm/HX23', {})
 hx_register(_HX23)
-_HX24 = _zd('600_uebersetzungen_rm/HX24', _zd_hx_en((
-	'GPS module',
-	'Own GPS module (USB or serial; gpsd is used if installed)',
-	'Theft tracking: alarm when the armed device is carried away, then its position every 5 minutes',
-	'Theft tracking: alarm from a distance of (m)',
-	'Connection',
-	'automatic',
-	'the device was carried away',
-	'Position',
-	'position',
-	'Position now',
-	'THEFT ALARM',
-	'gpsd not running',
-	'no GPS module found',
-	'searching satellites',
-	'fix',
-	'A USB GPS receiver (e.g. u-blox, VK-162) is found by itself. It needs a view of the sky. With an LTE stick the position arrives also when the device is stolen.',
-	'satellites',
-	'Theft tracking on guard',
-	'Theft tracking starts when armed',
-	'From the GPS module',
-	'from the GPS module',
-)))
+_HX24 = _zd('600_uebersetzungen_rm/HX24', {})
 hx_register(_HX24)
-_HX25 = _zd('600_uebersetzungen_rm/HX25', _zd_hx_en((
-	'Talk',
-	'Hold now',
-	'Talking …',
-	'Talk through the loudspeaker: tap once to unlock, then hold the button while you talk',
-	'Unlocked - now hold the button while you talk',
-)))
+_HX25 = _zd('600_uebersetzungen_rm/HX25', {})
 hx_register(_HX25)
-_HX26 = _zd('600_uebersetzungen_rm/HX26', _zd_hx_en((
-	'Mask',
-	'Motion mask over the picture: red = what the detection sees as movement',
-)))
+_HX26 = _zd('600_uebersetzungen_rm/HX26', {})
 hx_register(_HX26)
-_HX27 = _zd('600_uebersetzungen_rm/HX27', _zd_hx_en((
-	'alarm',
-	'Warn when the lens is fogged or dirty (picture blurred for 15 minutes)',
-	'Temperature alarm (e.g. a pet in the caravan): push when too hot or too cold',
-	'Temperature alarm: too hot from (°C)',
-	'Temperature alarm: too cold below (°C)',
-	'The picture has been blurred for 15 minutes (sharpness {p} % of normal). Wipe the lens and look for dew or a spider web.',
-	'Lens fogged or dirty',
-	'Too hot: {t:.1f} °C (limit {l:.0f} °C)',
-	'Too cold: {t:.1f} °C (limit {l:.0f} °C)',
-	'TEMPERATURE ALARM',
-	'Temperature fine again: {t:.1f} °C',
-	'Temperature',
-	'too hot',
-	'too cold',
-	'Lens',
-	'blurred',
-	'clear',
-	'learning (1 hour)',
-	'Wipe the lens and look for dew or a spider web.',
-)))
+_HX27 = _zd('600_uebersetzungen_rm/HX27', {})
 hx_register(_HX27)
-_HX28 = _zd('600_uebersetzungen_rm/HX28', _zd_hx_en((
-	'Event report',
-	'Date / time',
-	'File',
-	'Kind',
-	'Video',
-	'Picture',
-	'Size',
-	'Duration',
-	'Persons seen',
-	'Camera',
-	'Marked as',
-	'false alarm',
-	'Place',
-	'unknown',
-	'Checksum of the original file (SHA-256) - shows that it was not changed:',
-	'Pictures',
-	'Alarm picture',
-	'From the video',
-	'no picture',
-	'Log around the event (10 minutes before and after)',
-	'no entries',
-	'Created',
-	'The original video file is on the device (recordings).',
-	'Event report (PDF) for the police / insurance',
-)))
+_HX28 = _zd('600_uebersetzungen_rm/HX28', {})
 hx_register(_HX28)
-_HX29 = _zd('600_uebersetzungen_rm/HX29', _zd_hx_en((
-	'Announcement',
-	'Announcement: the Pi speaks this text',
-	'e.g. Please keep your distance - you are being filmed.',
-	'Please keep your distance - you are being filmed.',
-	'Hello, this place is under video surveillance.',
-	'Attention: the owner has been informed.',
-	'Voice',
-	'Speak now',
-	'Save as own sound',
-	'Saved - now selectable as sound for the siren / deterrence',
-	'no speech program (sudo apt install espeak-ng - or libttspico-utils for a nicer voice)',
-	'empty text',
-)))
+_HX29 = _zd('600_uebersetzungen_rm/HX29', {})
 hx_register(_HX29)
-_HX30 = _zd('600_uebersetzungen_rm/HX30', _zd_hx_en((
-	'Solar panel',
-	'Solar panel with current meter (INA219 on I2C)',
-	'Push message in the evening when the battery will probably not last until sunrise',
-	'Current meter: shunt resistor (Ohm; Gravity INA219 0.01, blue modules 0.1)',
-	'Current meter: address (I2C)',
-	'The battery will probably not last until sunrise ({sr}): about {have} h left, {need} h needed. Charge it or switch on power saving.',
-	'Battery',
-	'lasts until sunrise ({sr})',
-	'too little until sunrise ({sr})',
-	'INA219 current meter between the panel and the charger (address 0x44 - 0x40 is the thermal camera, 0x41 the servo board; shunt 0.01 Ohm for the Gravity INA219).',
-	'no current meter found at this address',
-	'today',
-	'max.',
-	'Battery lasts until sunrise',
-	'Battery probably too low until sunrise',
-	'Night forecast: needs a battery value (Settings → Battery)',
-)))
+_HX30 = _zd('600_uebersetzungen_rm/HX30', {})
 hx_register(_HX30)
-_HX31 = _zd('600_uebersetzungen_rm/HX31', _zd_hx_en((
-	'👥 Users',
-	'Operate (arm, lights, camera, talk - no settings)',
-	'View only (live picture and recordings)',
-	'Each person gets an own login (user name + password). The web password stays the administrator. The log shows who armed or switched something.',
-	'set the web password first (it is the administrator)',
-	'New password',
-	'New password for',
-	'Remove this user?',
-	'Add user',
-	'Name',
-	'Password (6–64)',
-	'view only',
-	'operate',
-	'not allowed for your user',
-	'name: 1 to 24 letters / digits',
-	'this name exists already',
-	'at most 20 users',
-	'unknown user',
-)))
+_HX31 = _zd('600_uebersetzungen_rm/HX31', {})
 hx_register(_HX31)
-_HX32 = _zd('600_uebersetzungen_rm/HX32', _zd_hx_en((
-	'🧪 Hardware check (step by step)',
-	'Hardware check',
-	'result',
-	'step',
-	'The live picture must be visible.',
-	'Movement',
-	'Walk once through the picture (2–3 m in front of the camera).',
-	'Stand still in the picture for a moment - the AI should see a person.',
-	'Thermal camera',
-	'Hold your hand in front of the thermal camera.',
-	'Servos',
-	'Tap the buttons: the camera head must turn. Then answer.',
-	'Microphone',
-	'Clap your hands loudly once.',
-	'Loudspeaker',
-	'Tap «Test sound» - do you hear it?',
-	'Lights',
-	'Tap the buttons - does the light switch on and off?',
-	'Push message',
-	'Tap «Send» - does the message arrive on the phone?',
-	'Send',
-	'Trigger this sensor now (open the door, walk past, move the tag …).',
-	'Check the parts marked ❌ (cable, settings) and run the check again.',
-	'Everything that was tested works.',
-	'Again',
-	'Close',
-	'Yes, works',
-	'No',
-	'Does not work',
-	'waiting …',
-	'Skip',
-	'detected',
-)))
+_HX32 = _zd('600_uebersetzungen_rm/HX32', {})
 hx_register(_HX32)
-_HX33 = _zd('600_uebersetzungen_rm/HX33', _zd_hx_en((
-	'species',
-	'Recognise the animal species (second AI model - see the guide)',
-	'Animal species: minimum certainty',
-	'Animal species: model',
-	'Animal species: picture preparation of the model',
-	'Animal species: a second AI model (ONNX) recognises fox, badger, wild boar … It is not included - install it from an address or copy it into the folder.',
-	'or .zip',
-	'Install model',
-	'Folder',
-	'Models',
-	'Last',
-	'downloading …',
-	'no model chosen',
-	'address must start with https://',
-	'the address must end with .onnx or .zip',
-	'file too big',
-)))
+_HX33 = _zd('600_uebersetzungen_rm/HX33', {})
 hx_register(_HX33)
-_HX34 = _zd('600_uebersetzungen_rm/HX34', _zd_hx_en((
-	"Small message on the Pi's desktop when MoveEye starts in the background",
-	'MoveEye is running',
-	'Started in the background.',
-	'Page',
-)))
+_HX34 = _zd('600_uebersetzungen_rm/HX34', {})
 hx_register(_HX34)
-_HX35 = _zd('600_uebersetzungen_rm/HX35', _zd_hx_en((
-	'UPS HAT: model',
-	'UPS HAT (A/B/C): address (I2C)',
-	'fast charging',
-	'full in',
-	'Cells',
-)))
+_HX35 = _zd('600_uebersetzungen_rm/HX35', {})
 hx_register(_HX35)
-_HX36 = _zd('600_uebersetzungen_rm/HX36', _zd_hx_en((
-	'Simulator',
-	'Simulation',
-	'SIMULATION',
-	'Address of the simulation program',
-	'A separate simulation program on a PC or the Pi (motionwatch_simulator.py): two cameras, thermal camera, lights, day / night, weather and sensors. The switch «Simulation» changes between the real hardware and the simulation.',
-	'Switch the simulation off',
-	'Switch the simulation on',
-	'off - the real cameras and sensors are used',
-	'connected',
-	'night',
-	'day',
-	'not reachable',
-	'connecting …',
-	'simulator not reachable - is it running?',
-	'simulator not reachable',
-	'Simulation on / off: cameras, thermal camera and sensors from the simulation program',
-	'Simulation on / off',
-	'Simulator camera 0',
-	'Simulator camera 1',
-	'Simulator thermal camera',
-)))
+_HX36 = _zd('600_uebersetzungen_rm/HX36', {})
 hx_register(_HX36)
-_HX37 = _zd('600_uebersetzungen_rm/HX37', _zd_hx_en((
-	'simulation: nothing is recorded',
-	'Install simulator on the Pi',
-	'Install simulator again',
-	'Start simulator here',
-	'Stop simulator',
-	'Download for a PC (ZIP)',
-	'Simulator installed',
-	'Simulator started',
-	'Simulator stopped',
-	'the simulator runs on this Pi',
-	'Install',
-	'Start',
-)))
+_HX37 = _zd('600_uebersetzungen_rm/HX37', {})
 hx_register(_HX37)
-_HX52 = _zd('600_uebersetzungen_rm/HX52', _zd_hx_en((
-	'Repeater switched off again by itself: the Pi had no connection to a network any more',
-)))
+_HX52 = _zd('600_uebersetzungen_rm/HX52', {})
 hx_register(_HX52)
-_HX61 = _zd('600_uebersetzungen_rm/HX61', _zd_hx_en((
-	'Problem',
-	'Fixed again',
-	'Detection loop',
-	'paused (tool mode)',
-	'no sign of life for {s} s',
-	'Restart MoveEye; look at the log for «Camera loop error».',
-	'running',
-	'Recording',
-	'recording failed',
-	'no video encoder could be opened (drive full or missing?)',
-	'the video encoder stopped right after the start',
-	'Check the drive (full? unplugged?) under Settings → Recording.',
-	'Continuous recording',
-	'stopped',
-	'Check the drive; look at the log.',
-	'Background tasks',
-	'Restart MoveEye; send the diagnosis package if it happens again.',
-	'{n} running',
-	'Internet check',
-	'Wi-Fi guard',
-	'Motion sensor',
-	'Message outbox',
-	'(+{n} more detections since the last message)',
-	'late - from {t} (the message could not be sent then)',
-	'{n} alarm(s) waiting in the outbox',
-	'They are sent as soon as the connection works.',
-	'Test all channels',
-	'testing …',
-	'No channel set up.',
-	'I2C address {a} is already used by the {x} - choose another address',
-	'servo board (PCA9685)',
-	'solar meter (INA219)',
-	'motor driver (mover)',
-	'UPS HAT',
-	'I2C address conflict',
-	'Settings → hardware: give one of them another address.',
-), True))
+_HX61 = _zd('600_uebersetzungen_rm/HX61', {})
 hx_register(_HX61)
-_HX60 = _zd('600_uebersetzungen_rm/HX60', _zd_hx_en((
-	'The temperature sensor gives no values any more - the alarm cannot work.',
-	'Simulation switched on automatically (a simulator is online)',
-	'Disarmed via MQTT / Home Assistant',
-	'a test run is going on - wait until it is finished',
-	'Camera loop disturbed',
-	'The detection had 5 errors in 5 minutes and keeps restarting - please check the log.',
-	'Camera lost',
-	'The camera stopped delivering pictures - reconnecting.',
-	'Game corner',
-	'Downloading',
-	'Checking the signature',
-	'Restarting',
-	'Still about',
-	'Takes longer than usual …',
-	'Done',
-	'USB devices',
-	'Read again',
-	'Maker',
-	'Speed',
-	'Power need',
-	'Driver',
-	'Drive',
-	'Serial number',
-)))
+_HX60 = _zd('600_uebersetzungen_rm/HX60', {})
 hx_register(_HX60)
-_HX59 = _zd('600_uebersetzungen_rm/HX59', _zd_hx_en((
-	'Night test run: score {a} instead of {b} - the recognition got worse. Details: tab Simulator.',
-	'Test run',
-	'Keyword at the start of every message (e.g. MoveEye gives MoveEye-ALARM)',
-	'Keyword at the start of every message (MoveEye-ALARM, MoveEye-WAERME …: for iPhone shortcuts)',
-	'E-mail: messages also by e-mail (the iPhone can start a shortcut from it)',
-	'E-mail: to (your address)',
-	'E-mail: SMTP server (e.g. smtp.gmail.com, mail.gmx.net)',
-	'E-mail: port (587 or 465)',
-	'E-mail: user name (usually the address)',
-	'E-mail: password (Gmail / iCloud: app password)',
-	'E-mail: which messages',
-	'only alarms (person, warm, noise, sabotage)',
-	'all messages',
-	'invalid e-mail address',
-	'port 587 or 465',
-	'1 to 12 letters or digits',
-)))
+_HX59 = _zd('600_uebersetzungen_rm/HX59', {})
 hx_register(_HX59)
-_HX58 = _zd('600_uebersetzungen_rm/HX58', _zd_hx_en((
-	'Pushover: user key',
-	'Pushover: app token (API token of your own app at pushover.net)',
-	'Pushover: alarm messages also to the Pushover app (iPhone: can ring when muted)',
-	'Pushover: alarms as emergency (critical alert, repeats until confirmed)',
-	'30 letters and digits expected (from pushover.net)',
-)))
+_HX58 = _zd('600_uebersetzungen_rm/HX58', {})
 hx_register(_HX58)
-_HX57 = _zd('600_uebersetzungen_rm/HX57', _zd_hx_en((
-	'Update the simulator by itself when a newer version is there',
-)))
+_HX57 = _zd('600_uebersetzungen_rm/HX57', {})
 hx_register(_HX57)
-_HX86 = _zd('600_uebersetzungen_rm/HX86', _zd_hx_en((
-	'The simulation has its own settings (when switching back: ask which changes to take over)',
-	'Settings from the simulation',
-	'During the simulation these settings were changed. MoveEye now uses the real settings again. Take over changes for the real camera?',
-	'Take over the selected',
-	'Keep the real settings',
-	'real',
-	'simulation',
-	'taken over',
-)))
+_HX86 = _zd('600_uebersetzungen_rm/HX86', {})
 hx_register(_HX86)
-_HX56 = _zd('600_uebersetzungen_rm/HX56', _zd_hx_en((
-	'Pan servo: turning range (degrees: 180, 270 or 360)',
-)))
+_HX56 = _zd('600_uebersetzungen_rm/HX56', {})
 hx_register(_HX56)
-_HX55 = _zd('600_uebersetzungen_rm/HX55', _zd_hx_en((
-	'Python world simulator',
-	'Python world simulator (ZIP)',
-	'The Pi prepares the download once …',
-	'second simulator, needs Python on the PC',
-)))
+_HX55 = _zd('600_uebersetzungen_rm/HX55', {})
 hx_register(_HX55)
-_HX54 = _zd('600_uebersetzungen_rm/HX54', _zd_hx_en((
-	'the file is too large (max. 8 MB)',
-	'the file could not be read (a sound file like .m4a, .mp3 or .wav is needed)',
-)))
+_HX54 = _zd('600_uebersetzungen_rm/HX54', {})
 hx_register(_HX54)
-_HX53 = _zd('600_uebersetzungen_rm/HX53', _zd_hx_en((
-	'Clap switch',
-	'Bless you',
-	'Clap 2×',
-	'Clap 3×',
-	'Clap 4×',
-	'Answer',
-	'Words (several: separate with |)',
-	'Sensitivity (higher = also softer claps)',
-	'Volume of the beep',
-	'Sensitivity (higher = answers more readily)',
-	'Volume of the answer',
-	'Clap switch on',
-	'Beep when recognised',
-	'Only when not armed (claps of strangers switch nothing)',
-	'Practice: only count and beep, switch nothing',
-	'Say «Bless you!» after a sneeze',
-	"Quiet at night (22 to 7 o'clock)",
-	'nothing',
-	'{name} on / off',
-	'White light on / off',
-	'Infrared light on / off',
-	'Take a photo',
-	'Record (10 min) / stop',
-	'Arm / disarm (with a beep)',
-	'Speak the words below',
-	'Bless you!',
-	'Again? Get well soon!',
-	'counting',
-	'last',
-	'today',
-	'sneezed',
-	'no microphone selected (Microphone)',
-	'no loudspeaker for the beep',
-	'loading the sound recognition …',
-	'waiting for the first loud sound',
-	'needs the sound recognition program - button «Install»',
-	'model could not be loaded',
-	'installing … (a few minutes)',
-	'last check',
-	'no speech program (sudo apt install libttspico-utils)',
-	'not while armed',
-	'too many claps',
-	'practice',
-	'armed (countdown)',
-	'listening',
-	'error',
-	'not possible',
-)))
+_HX53 = _zd('600_uebersetzungen_rm/HX53', {})
 hx_register(_HX53)
-_HX51 = _zd('600_uebersetzungen_rm/HX51', _zd_hx_en((
-	'tool mode',
-	'Full power for the tools',
-	'Pause MoveEye',
-	'Resume now',
-	'paused until',
-	'not a number',
-)))
+_HX51 = _zd('600_uebersetzungen_rm/HX51', {})
 hx_register(_HX51)
-_HX50 = _zd('600_uebersetzungen_rm/HX50', _zd_hx_en((
-	'3D simulator for Windows',
-	'3D simulator for Windows (ZIP)',
-	'Link for the PC browser',
-	'could not be prepared',
-	'Try again',
-	'The Pi prepares the download once (about 30 MB) …',
-	'The download starts by itself.',
-	'checksum wrong - the file was changed or is damaged',
-)))
+_HX50 = _zd('600_uebersetzungen_rm/HX50', {})
 hx_register(_HX50)
-_HX49 = _zd('600_uebersetzungen_rm/HX49', _zd_hx_en((
-	'Internet was gone for {min} min - it is back ({ssid})',
-	'No internet over «{a}» - changed to «{b}»',
-	'No internet - «{b}» did not work either',
-	'Wi-Fi connection dropped 3 times in 10 minutes although the signal is good - interference or jamming?',
-	'Wi-Fi jamming: {n} disconnect frames in one minute ({all} in total on the channel)',
-	'Wi-Fi jamming attack',
-	'Network',
-	'Second Wi-Fi adapter: off - back to one adapter',
-	'Second Wi-Fi adapter: own Wi-Fi on {ap} ({a}), internet over {up} ({b})',
-	'own Wi-Fi on + internet from',
-	'repeater',
-	'own Wi-Fi on - the second adapter looks for known networks',
-	'Wi-Fi adapters and repeater',
-	'Wi-Fi guard',
-)))
+_HX49 = _zd('600_uebersetzungen_rm/HX49', {})
 hx_register(_HX49)
-_HX48 = _zd('600_uebersetzungen_rm/HX48', _zd_hx_en((
-	'Tools: network, Wi-Fi, tests (browser)',
-	'new device in the network',
-	'unknown tracker nearby',
-	'already running',
-	'not possible now',
-	'bad address',
-	'bad value',
-	'unknown setting',
-	'Network scanner',
-	'Am I at home?',
-	'Wi-Fi around',
-	'Internet test',
-	'Security check',
-	'Bluetooth scanner',
-	'Focus assistant',
-	'Servo test',
-	'Speaker and microphone',
-	'Memory card test',
-	'Diagnosis package',
-	'Power calculator',
-	'Scan',
-)))
+_HX48 = _zd('600_uebersetzungen_rm/HX48', {})
 hx_register(_HX48)
-_HX47 = _zd('600_uebersetzungen_rm/HX47', _zd_hx_en((
-	'Program',
-	'lines',
-	'Data',
-	'files',
-	'settings',
-	'simulator',
-	'running for',
-	'memory',
-	'days',
-)))
+_HX47 = _zd('600_uebersetzungen_rm/HX47', {})
 hx_register(_HX47)
-_HX46 = _zd('600_uebersetzungen_rm/HX46', _zd_hx_en((
-	'Simulators in the network',
-	'Search now',
-	'Tools',
-	'Simulation off',
-	'Simulator not reachable',
-	'Connected for',
-	'Response time',
-	'Camera pictures/s',
-	'Thermal pictures/s',
-	'Messages sent',
-	'Sensor events',
-	'Errors',
-	'Searching',
-	'found',
-	'Last search',
-	'addresses in',
-	'Simulators announce themselves every 2 s. «Search now» also asks every address of the network.',
-	'seen since',
-	'last',
-	'messages',
-	'found by the search',
-)))
+_HX46 = _zd('600_uebersetzungen_rm/HX46', {})
 hx_register(_HX46)
-_HX45 = _zd('600_uebersetzungen_rm/HX45', _zd_hx_en((
-	'Find the simulator in the network by itself (and take over its address)',
-	'Simulators in the network:',
-	'No simulator announces itself in the network right now.',
-	'this device',
-	'Use',
-	'bad address',
-)))
+_HX45 = _zd('600_uebersetzungen_rm/HX45', {})
 hx_register(_HX45)
 _HX44 = {'Phone / tablet view': ('Handy- / Tablet-Ansicht', 'Vue téléphone / tablette', 'Vista telefono / tablet', 'Vista telefonin / tablet')}
 hx_register(_HX44)
-_HX43 = _zd('600_uebersetzungen_rm/HX43', _zd_hx_en((
-	'Arrange',
-	'Arrange the switches',
-	'Choose and arrange the switches',
-	'Tick what you want to see, move it with ▲ ▼. Saved for everybody on this device.',
-	'Reset',
-	'Saved',
-)))
+_HX43 = _zd('600_uebersetzungen_rm/HX43', {})
 hx_register(_HX43)
-_HX42 = _zd('600_uebersetzungen_rm/HX42', _zd_hx_en((
-	'viewer',
-	'viewers',
-	'Viewers',
-	'web',
-	'screen of the Pi',
-)))
+_HX42 = _zd('600_uebersetzungen_rm/HX42', {})
 hx_register(_HX42)
-_HX41 = _zd('600_uebersetzungen_rm/HX41', _zd_hx_en((
-	'Simulator control',
-	'Load',
-	'Controls',
-	'running',
-	'Upload a file to the simulator',
-	'unknown control',
-	'unknown scenario',
-	'unknown choice',
-	'cannot be deleted',
-	'Delete this scenario in the simulator?',
-)))
+_HX41 = _zd('600_uebersetzungen_rm/HX41', {})
 hx_register(_HX41)
-_HX40 = _zd('600_uebersetzungen_rm/HX40', _zd_hx_en((
-	'Video scenarios',
-	'A 360° video (or a normal video) instead of the drawn world: real pictures, the camera looks around in it. Simulator 3.3 or newer.',
-	'also drawn visitors in the video',
-	'(no videos yet - upload one below)',
-	'off - drawn world',
-	'Play',
-	'Stop',
-	'Delete',
-	'Delete this video in the simulator?',
-	'uploaded',
-	'upload interrupted',
-	'Upload a video into the video folder of the simulator (big 4K videos are made smaller once):',
-	'video not found',
-	'not supported - update the simulator',
-	'only videos (mp4, mov, mkv, webm, avi) or .json',
-	'file empty or bigger than 4 GB',
-	'no file',
-)))
+_HX40 = _zd('600_uebersetzungen_rm/HX40', {})
 hx_register(_HX40)
-_HX39 = _zd('600_uebersetzungen_rm/HX39', _zd_hx_en((
-	'Also follow animals and other movement (when no person is in the picture)',
-	'Follow movement: smallest size (% of the picture)',
-	'Follow movement: must move for (seconds)',
-)))
+_HX39 = _zd('600_uebersetzungen_rm/HX39', {})
 hx_register(_HX39)
-_HX38 = _zd('600_uebersetzungen_rm/HX38', _zd_hx_en((
-	'Save CPU during the simulation (fewer pictures, the simulator draws only what is fetched)',
-	'Pictures per second in the simulation (CPU saving)',
-)))
+_HX38 = _zd('600_uebersetzungen_rm/HX38', {})
 hx_register(_HX38)
 
 _HX93 = {"answers, but no picture arrives yet": ("répond, mais aucune image n'arrive encore", "risponde, ma non arriva ancora nessuna immagine", "respunda, ma i na arriva anc nagin maletg")}
@@ -65962,177 +64825,19 @@ for _k, (_fr, _it, _rm) in _HX93.items():
 _HX96 = _zd('600_uebersetzungen_rm/HX96', _ZDDict())
 for _k, (_fr, _it, _rm) in _HX96.items():
 	TRX["fr"].setdefault(_k,_fr);TRX["it"].setdefault(_k,_it);TRX["rm"].setdefault(_k,_rm)
-_HX97 = _zd('600_uebersetzungen_rm/HX97', _zd_hx_en((
-	'Reference scan',
-	'Directions side by side',
-	'Turn from (% of the pan range)',
-	'Turn to (% of the pan range)',
-	'Heights (rows)',
-	'Middle height (tilt %)',
-	'Distance between the rows (tilt %)',
-	'Photos per direction (more = less noise)',
-	'Wait after turning (seconds)',
-	'Sensitivity of the comparison (%)',
-	'Smallest change (% of the picture)',
-	'Compare every (minutes while armed, 0 = off)',
-	'Compare with the reference when armed',
-	'Push message when something is missing',
-	'Push message also for new or changed things',
-	'Scan now',
-	'Compare now',
-	'Reports (browser)',
-	'refscan-note',
-	'Scanning',
-	'Comparing',
-	'No reference yet',
-	'missing',
-	'new',
-	'changed',
-	'{what}: direction {i} of {n} …',
-	'Reference: {n} directions, {t}',
-	'last check: {m} missing, {n} new, {c} changed',
-	'Reference scan: {m} missing, {n} new, {c} changed - see the report',
-	'a scan is already running',
-	'no camera',
-	'no reference yet - scan first',
-	'Thing',
-	'Guarded thing missing: {names}',
-	'Guarded thing missing',
-	'night reference saved',
-	'Open the assistant',
-	'MoveEye: reference scan',
-)))
+_HX97 = _zd('600_uebersetzungen_rm/HX97', {})
 hx_register(_HX97)
-_HX105 = _zd('600_uebersetzungen_rm/HX105', _zd_hx_en((
-	'Loudspeaker',
-	'built-in / none',
-	'no Bluetooth',
-)))
+_HX105 = _zd('600_uebersetzungen_rm/HX105', {})
 hx_register(_HX105)
-_HX105b = _zd('600_uebersetzungen_rm/HX105b', _zd_hx_en((
-	'Protection',
-	'Off',
-	'Watchful',
-	'Full protection',
-	'starts in',
-	'siren in',
-	'prt-off',
-	'prt-watch',
-	'prt-full',
-	'Switch off',
-	'Protection off',
-	'All ready',
-	'thing(s) missing',
-	'Fix',
-	'Device protection',
-	'Protection assistant',
-	'Test runs …',
-	'Test the protection',
-	'Change PIN',
-	'PIN for switching off',
-	'More: siren delay, presence',
-	'Siren when nobody switches off after',
-	'Automatic: on when my phone is gone, off when it is back',
-	'here',
-	'away',
-	'choose the phone under Tools → Network',
-	'Current PIN',
-	'New PIN (4 to 8 digits, empty = no PIN)',
-	'PIN saved',
-	'PIN removed',
-	'What shall be protected?',
-	'The place / tent',
-	'Things like the bike',
-	'The device itself',
-	'Everything',
-	'When?',
-	'Now',
-	'Tonight',
-	'While I am away',
-	'How shall it react?',
-	'Quietly: push message',
-	'Light + push',
-	'Light, push, then the siren',
-	'Ready',
-	'Switch on the protection',
-	'Push messages are off',
-	'No reference scan yet - guarded things cannot be checked',
-	'GPS has no position yet',
-	'No loudspeaker for the siren',
-	'No PIN for disarming - a thief could switch it off',
-	'Recordings are not copied away (backup off)',
-	'sabotage check',
-	'backup',
-	'Camera picture',
-	'no recent picture',
-	'Loudspeaker / siren',
-	'no loudspeaker',
-	'Reference scan',
-	'{n} guarded things',
-	'not yet',
-	'Sabotage and person',
-	'only automatic with the simulator - test by hand: cover the camera, walk past',
-	'Sabotage (camera covered)',
-	'not noticed within 25 s',
-	'Person walks past',
-	'no person detected within 60 s',
-	'Somebody tries to disarm with a wrong PIN',
-	'too many wrong PINs - try again in 10 minutes',
-	'a test is already running',
-	'unknown level',
-)))
+_HX105b = _zd('600_uebersetzungen_rm/HX105b', {})
 hx_register(_HX105b)
-_HX106 = _zd('600_uebersetzungen_rm/HX106', _zd_hx_en((
-	'Missing things',
-	'gone',
-	'back',
-	'{n} checks in this time, {m} changes',
-	'no comparison in this time',
-	'Missing things: {g} gone, {n} new, {c} changes in all',
-	'Panorama report «Missing things» every morning (separate from the night report)',
-	'Panorama report «Missing things»',
-	'pano-desc',
-	'Make it now (last 24 h)',
-	'Make and send',
-	'No panorama yet.',
-	'checks',
-)))
+_HX106 = _zd('600_uebersetzungen_rm/HX106', {})
 hx_register(_HX106)
-_HX107 = _zd('600_uebersetzungen_rm/HX107', _zd_hx_en((
-	'Simulator diary',
-	'sd-note',
-	'visits',
-	'recognised',
-	'until recognised',
-	'missed',
-	'never well in the picture',
-	'Kind',
-	'Light',
-	'Posture',
-	'standing',
-	'crouching',
-	'crawling',
-	'No visits on this day.',
-	'not seen',
-	'closest',
-	'well in the picture',
-	'scared away',
-	'Duration',
-	'not connected',
-)))
+_HX107 = _zd('600_uebersetzungen_rm/HX107', {})
 hx_register(_HX107)
-_HX108 = _zd('600_uebersetzungen_rm/HX108', _zd_hx_en((
-	'After an update: show briefly what is new and what comes next',
-	'New in this version',
-	'Next in the makeover',
-	'No changes noted.',
-	'Do not show any more',
-	'What is new?',
-)))
+_HX108 = _zd('600_uebersetzungen_rm/HX108', {})
 hx_register(_HX108)
-_HX109 = _zd('600_uebersetzungen_rm/HX109', _zd_hx_en((
-	'Symbols in messages and the log (🚶 person, 🦊 animal, 🛑 sabotage …)',
-)))
+_HX109 = _zd('600_uebersetzungen_rm/HX109', {})
 hx_register(_HX109)
 _HX110 = {
 	'Simulator centre': ('Simulator-Zentrale', 'Centre du simulateur', 'Centro del simulatore', 'Central dal simulatur'),
@@ -66142,129 +64847,26 @@ _HX111 = {
 	'Cinema mode': ('Kino-Modus', 'Mode cinéma', 'Modalità cinema', 'Modus kino'),
 }
 hx_register(_HX111)
-_HX112 = _zd('600_uebersetzungen_rm/HX112', _zd_hx_en((
-	'What if …? Re-enact it in the simulator',
-	'Re-enacted in the simulator',
-	'the simulator is not switched on (tab Simulator)',
-)))
+_HX112 = _zd('600_uebersetzungen_rm/HX112', {})
 hx_register(_HX112)
-_HX113 = _zd('600_uebersetzungen_rm/HX113', _zd_hx_en((
-	'Simulation: messages into the test inbox instead of to the phone (nobody is disturbed)',
-	'Training night: every night test runs in several scenes, optimization, training pictures',
-	'Training night',
-	'Training night: {n} test runs, average score {s}, kept changes: {k}',
-	'none',
-	'only with the simulator',
-	'a drill is already running',
-	'after {s} s',
-)))
+_HX113 = _zd('600_uebersetzungen_rm/HX113', {})
 hx_register(_HX113)
-_HX114 = _zd('600_uebersetzungen_rm/HX114', _zd_hx_en((
-	'the white light is not set to «on alarm» (Light & sound)',
-	'no message',
-)))
+_HX114 = _zd('600_uebersetzungen_rm/HX114', {})
 hx_register(_HX114)
-_HX115 = _zd('600_uebersetzungen_rm/HX115', _zd_hx_en((
-	'Mover: at a person alarm drive there by itself (simulator)',
-	'Week report of the simulator diary as a push (Monday morning)',
-	'One-click demo',
-	'the demo is already running',
-	'start the simulator first (tab Simulator)',
-	'Welcome to MoveEye – a camera that watches and thinks',
-	'Day: a person walks past – MoveEye notices it',
-	'Animals are not a person: a fox comes by',
-	'Evening falls – MoveEye switches to night vision',
-	'At night: somebody creeps to the bike',
-	'Alarm: light, push message – and the siren if nobody switches off',
-	'Rain: the filters keep false alarms away',
-	'Morning: the night report and the diary say what happened',
-	'That was MoveEye. Thank you!',
-)))
+_HX115 = _zd('600_uebersetzungen_rm/HX115', {})
 hx_register(_HX115)
-_HX116 = _zd('600_uebersetzungen_rm/HX116', _zd_hx_en((
-	'False alarm marked: re-enact it in the simulator and learn from it',
-	'Night rehearsal by itself when arming in the simulation',
-	'Recognition check every week (Sunday night) with a warning when it got worse',
-	'Night rehearsal: tonight persons are recognised up to {d} m',
-	'Night rehearsal: no person recognised - check the night settings (IR light, night mode)',
-	'No blind spot in view - well placed.',
-	'Mostly far away: put MoveEye higher or tilt it a little up; at night more IR light helps.',
-	'Mostly on the left: turn MoveEye a little to the left or add a patrol point there.',
-	'Mostly on the right: turn MoveEye a little to the right or add a patrol point there.',
-	'Spread over the picture: check the sensitivity (A/B comparison) and the zones.',
-	'Many places are outside the picture: a patrol or a second device covers them.',
-	'Weekly check',
-	'Weekly check: score {a} instead of {b} – the recognition got worse. Details: tab Simulator.',
-)))
+_HX116 = _zd('600_uebersetzungen_rm/HX116', {})
 hx_register(_HX116)
-_HX117 = _zd('600_uebersetzungen_rm/HX117', _zd_hx_en((
-	'The person was never in the picture – check where the head looks (patrol, pan).',
-)))
+_HX117 = _zd('600_uebersetzungen_rm/HX117', {})
 hx_register(_HX117)
 
-_HX118 = _zd('600_uebersetzungen_rm/HX118', _zd_hx_en((
-	'MoveEye is armed. The simulation replaces the real camera - nothing real is watched then. Disarm and switch the simulation on?',
-	'MoveEye is armed - disarm it first (the demo uses the simulator instead of the real camera)',
-	'Person alarms at the campfire (off: only animals - the people at the fire are not burglars)',
-	'conn-note',
-	'autostart-note',
-	'sim-missing',
-)))
+_HX118 = _zd('600_uebersetzungen_rm/HX118', {})
 hx_register(_HX118)
 
-_HX119 = _zd('600_uebersetzungen_rm/HX119', _zd_hx_en((
-	'The simulator is busy: {what}',
-	'test run',
-	'training night',
-	'A/B comparison',
-	'drill',
-	'blind spots',
-	'false alarm learning',
-	'automatic thresholds',
-	'demo',
-	'protection test',
-	'game',
-	'optimisation',
-	'This was changed in the other profile (simulation / real). Switch the simulation back first.',
-	'Power saving off (mains power): full attention',
-)))
+_HX119 = _zd('600_uebersetzungen_rm/HX119', {})
 hx_register(_HX119)
 
-_HX120 = _zd('600_uebersetzungen_rm/HX120', _zd_hx_en((
-	'Protection',
-	'History',
-	'Sett.',
-	'More',
-	'Overview',
-	'Log',
-	'Sim',
-	'Protection level',
-	'Arming and own Wi-Fi',
-	'What happens at an alarm?',
-	'Theft protection',
-	'Device',
-	'Guarded things (reference scan)',
-	'Backup (pictures off the device)',
-	'Zones, schedule, presence',
-	'Cameras & head',
-	'Devices & sensors',
-	'Power supply',
-	'Network & access',
-	'System',
-	'Draw the zones',
-	'Person',
-	'Push',
-	'Light',
-	'Siren',
-	'Siren after {s} s',
-	'Crossed out = off. Tap a step to change it. «Test protection» plays the chain.',
-	'Protection is off - nothing happens. Choose «Wachsam» or «Voll» above.',
-	'Watchful',
-	'Full protection',
-	'in',
-	'Off',
-	'Settings',
-)))
+_HX120 = _zd('600_uebersetzungen_rm/HX120', {})
 hx_register(_HX120)
 DE["Full protection"] = "Voll"
 
@@ -66273,9 +64875,7 @@ for _k, _v in _HX121.items():
 	for _i,_L in enumerate(('fr','it','rm')):
 		TRX[_L].setdefault(_k,_v[_i])
 
-_HX122 = _zd('600_uebersetzungen_rm/HX122', _zd_hx_en((
-	'Keep what is detected in the middle: persons, animals, moving things',
-)))
+_HX122 = _zd('600_uebersetzungen_rm/HX122', {})
 hx_register(_HX122)
 
 _HX123 = {
@@ -66289,205 +64889,9 @@ _HX124 = {
 	'Learn & test': ('Lernen & Testen', 'Apprendre et tester', 'Imparare e testare', 'Emprender e testar'),
 }
 hx_register(_HX124)
-_HX125 = _zd('600_uebersetzungen_rm/HX125', _zd_hx_en((
-	'At night stricter: a person found only by movement must stand upright (against animals)',
-	'Size check: much smaller than a person at that place = no person (learns from the persons the AI confirmed)',
-	'AI magnifier: look again, enlarged, at small moving things (persons far away)',
-	'Message list',
-	'Everything MoveEye sent to your phone - and the messages on the ntfy server.',
-	'From MoveEye',
-	'ntfy server',
-	'last 24 h',
-	'last 7 days',
-	'all (as long as the server keeps them)',
-	'Alarms',
-	'Tests',
-	'↻ Refresh',
-	'Clear list',
-	'sent',
-	'failed',
-	'test inbox',
-	'no push channel',
-	'on the server',
-	'messages',
-	'No messages yet.',
-	'Clear the list on MoveEye? (The messages on your phone stay.)',
-	'loading …',
-	'Not sent - it is kept and sent again as soon as there is internet.',
-	'ntfy is not set up (Settings → Push)',
-	'too quiet',
-	'too many claps',
-	'Games',
-	'Open all games',
-	'All games for the phones: game corner, game collection and the simulator game - one QR code',
-	'Close all games? The players are logged out.',
-	'All games are open for 6 hours. The players open this address with the phone (same Wi-Fi):',
-	'Simulator game',
-	'runners',
-	'simulator not running',
-	'Open until',
-	'Players and QR code',
-	'Scan the QR code with the phone (same Wi-Fi).',
-	'Wake-up alarm',
-	'Wake-up alarm on',
-	'Wake-up time (HH:MM)',
-	'Camera looks away from (HH:MM, empty = not)',
-	'Snooze (minutes)',
-	'Rings at most (minutes)',
-	'Switch the white light on',
-	'Gestures: wave = snooze, sit up / get up = off',
-	'Draw the sleeping place (browser)',
-	'Draw the sleeping place',
-	'Look here at night',
-	'Good night',
-	'Test now',
-	'Snooze',
-	'Alarm off',
-	'The alarm rang without a reaction and stopped by itself.',
-	'rings',
-	'wave = snooze, sit up = off',
-	'snoozing until',
-	'night: the camera looks away until',
-	'no time set',
-	'no sleeping place yet (Zones → + Sleeping place)',
-	'no direction for the night yet (button «Look here at night»)',
-	'the alarm does not ring',
-	'the alarm is not on',
-	'no alarm set',
-	'a time like 07:00',
-	'Monday to Friday',
-	'every day',
-	'Saturday and Sunday',
-	'Sunday to Thursday',
-	'only once (next time)',
-	'Soft melody',
-	'Birdsong',
-	'Marmot whistle',
-	'Sleeping place',
-	'+ Sleeping place',
-	'Volume of the alarm',
-	'Developer area (own network, with its own PIN) - only for the developer',
-	'wrong PIN',
-	'the PIN must have 4 to 10 digits',
-	'Clap twice = snooze (microphone)',
-	"Night time from (o'clock) – for the night report, the wake-up alarm and «Guard tonight»",
-	"Night time until (o'clock) – the night report comes, «Guard tonight» ends",
-	'Look away during the night time (Night report → night time)',
-	'Until the end of the night time',
-	'What is MoveEye for?',
-	'Choose what fits - «Simple» then shows only the settings you need. You can change it later (Settings → Setup).',
-	'Camping: tent, caravan',
-	'House and garden',
-	'Watching animals',
-	'Holiday house, alpine hut',
-	'In the room: wake-up alarm',
-	'everything (not chosen)',
-	'What is MoveEye for? («Simple» shows only what fits)',
-	'Explanations the first time something is opened (dots = never opened, NEW = new)',
-	'only the most important',
-	'nearly every detail',
-	'Got it',
-	'Fewer tips',
-	'Tips off',
-	'NEW',
-	'Explanations are off. Switch them on again under Settings → Setup.',
-	'Now only the most important explanations.',
-	'next alarm',
-	'unknown action',
-)))
+_HX125 = _zd('600_uebersetzungen_rm/HX125', {})
 hx_register(_HX125)
-_HX_GUIDE = _zd('601_uebersetzungen_guide/HX_GUIDE', _zd_hx_en((
-	'Live',
-	'The live picture. Turn the head with the joystick, tap the picture to look there. The quick switches below: light, follow, record, games …',
-	'Protection',
-	'Here you switch the protection: Off · Watchful (only messages) · Full (light, siren). «Guard tonight» sets everything for the night in one tap.',
-	'History',
-	'Everything that happened: recordings (videos and photos), the animal diary and the log.',
-	'Settings',
-	'All settings, sorted by topic. «Simple» shows only the important ones, «Expert» all. The search finds every setting.',
-	'Simulator',
-	'The 3D simulator on the PC: test MoveEye without the real place - day, night, weather, animals, people - and play «Team against MoveEye».',
-	'More',
-	'«Open all games» for the guests, the manual, tools, the info page for neighbours and the almanac.',
-	'Push messages',
-	'Set up how MoveEye reaches your phone (ntfy app). Without this you only see alarms on the page.',
-	'Zones',
-	'Draw areas on the picture: ignore (street), only here (entrance), privacy (black), sleeping place (wake-up alarm), line, dwell area. Privacy zones stay on their place when the head turns.',
-	'Recordings',
-	'Videos and photos of the alarms. ⭐ keeps one for ever; old ones are deleted when the memory card is full.',
-	'Animal diary',
-	'The best picture of every animal visit, collected by itself. Every day on one page with weather, sun and moon.',
-	'Log',
-	'What MoveEye did and why - helpful when something does not work as expected.',
-	'Cameras',
-	'Choose the camera, add a second one, check the picture and the thermal camera.',
-	'Manual',
-	'Everything explained, with a search. Also as a one-page quick guide to print.',
-	'Game corner',
-	'Quiz, werewolf, connect four and more for the phones in the same Wi-Fi. «Open all games» opens everything with one QR code.',
-	'Tools',
-	'Network and Wi-Fi tests, speed, Bluetooth, servo test, memory card, diagnosis package.',
-	'Developer',
-	'Only this device, read-only: its own connections, the names it reached, the data per network card. Protected by its own PIN.',
-	'Arming and own Wi-Fi',
-	'The countdown before arming, the camping profile and the own Wi-Fi of MoveEye (when there is no other network).',
-	'Wake-up alarm',
-	'Wakes you with a melody and light, turns to the bed only then. Wave = snooze, sit up = off. Draw the sleeping place under Zones first.',
-	'Deterrence',
-	'What MoveEye does by itself when it sees a person or an animal: sound, flashing light or both.',
-	'Recording',
-	'Videos at an alarm (with a few seconds before), photos, how much memory may be used.',
-	'Camera and head',
-	'How the head turns: follow persons or anything that moves, limits, speed.',
-	'Patrol',
-	'The head drives through set points (waypoints) and looks round the place by itself.',
-	'AI detection',
-	'The artificial intelligence that says «person», «fox», «car». More certainty = fewer false alarms, but slower.',
-	'Lights',
-	'White light and infrared: when they go on by themselves (at an alarm, at night).',
-	'Loudspeaker',
-	'Siren and sounds: which loudspeaker, how loud, which sound.',
-	'Night report and night time',
-	'The ONE night time of MoveEye: the report comes at its end, the wake-up alarm looks away during it, «Guard tonight» ends with it.',
-	'Battery',
-	'Charge, time left and what happens when the battery gets low.',
-	'Setup',
-	'Place, time, name, what MoveEye is for («Simple» shows only what fits) and these explanations (fewer / more / off).',
-	'Motion detection: how sensitive, how big something must be.',
-	'The thermal camera finds warm bodies, also in the dark and behind grass.',
-	'Night vision and the brighter picture at dusk.',
-	'Rain filter: drops on the lens do not give alarms.',
-	'Wind filter: moving branches and grass are ignored.',
-	'MoveEye adapts its sensitivity to the place by itself.',
-	'A photo every few minutes - a film of the whole day.',
-	'Which camera MoveEye uses (also an IP camera or the simulator).',
-	'How the servos are connected (PCA9685 or GPIO) - only when building the device.',
-	'Listen, noise alarm, clap switch.',
-	'Clap 2, 3 or 4 times to switch something.',
-	'MoveEye answers a sneeze.',
-	'Switch other devices (lamp, pump, horn) at an alarm or by hand.',
-	'Door contacts, motion detectors and more, by radio or cable.',
-	'A wind meter warns before a storm.',
-	'Position of the device - also against theft.',
-	'Fewer pictures while all is quiet - the battery lasts longer.',
-	'Charging from the sun, measured.',
-	'Networks, the own Wi-Fi, the phone hotspot.',
-	'Quality and size of the live picture.',
-	'A link for others: only watching, for a limited time.',
-	'Connection to a smart home.',
-	'New versions: by itself or by hand, and back to an older one.',
-	'The connection to the 3D simulator on the PC.',
-	'Copy recordings off the device (cloud, USB stick).',
-	'Alarm when the device is moved or opened.',
-	'The head photographs the place and later sees what is missing or new.',
-	'The texts of the push messages, also your own.',
-	'Alarms by SMS without internet.',
-	'Times when features go on or off by themselves.',
-	'Passing cars do not give alarms.',
-	'A person counts only when it really walks.',
-	'The small tracked vehicle under the head.',
-	'MQTT / Home Assistant',
-)))
+_HX_GUIDE = _zd('601_uebersetzungen_guide/HX_GUIDE', {})
 hx_register(_HX_GUIDE)
 _HX_ALARM = _zd('602_uebersetzungen_alarm/HX_ALARM', _zd_hx({
 	'Buttons in the push message: False alarm · Siren · Off (needs the address of this page for links)': 'Knöpfe in der Push-Nachricht: Fehlalarm · Sirene · Aus (braucht die Adresse dieser Seite für Links)',
@@ -66560,77 +64964,9 @@ _HX_ALARM = _zd('602_uebersetzungen_alarm/HX_ALARM', _zd_hx({
 	'no zones': 'keine Zonen',
 }))
 hx_register(_HX_ALARM)
-_HX_NACHLAUF = _zd('603_uebersetzungen_nachlauf/HX_NACHLAUF', _zd_hx_en((
-	'Week in the simulator: {v} visits. Animals: {an}',
-	'Weekly report: with the week in the simulator (visits, animals, recognised persons)',
-	'Open the timeline of this day',
-	'🐢 Battery saver below (% battery): fewer pictures, the AI less often - normal again at +5 % or when charging',
-	'🔥 Campfire games end below (% battery): back to the camping guard (0 = never)',
-	'Also under Settings → Battery, next to the battery saver',
-	'When my phone comes back',
-	'When my phone comes back:',
-	'When my phone comes back?',
-	'switch the protection off',
-	'ask «Is it you?» (person alarms wait)',
-	'nothing (the protection stays on)',
-	'Automatic: on when my phone is gone',
-	'Protection on automatically when my phone is gone (choose the phone: Tools → Am I at home?)',
-	'Walk test running: no alarms until it ends (afterwards the protection is as before).',
-)))
+_HX_NACHLAUF = _zd('603_uebersetzungen_nachlauf/HX_NACHLAUF', {})
 hx_register(_HX_NACHLAUF)
-_HX_ERKENNUNG = _zd('604_uebersetzungen_erkennung/HX_ERKENNUNG', _zd_hx_en((
-	'Person',
-	'Person (thermal picture)',
-	'about {m} m',
-	'coming closer',
-	'moving away',
-	'Walk test',
-	'🚶 Walk test',
-	'Start walk test',
-	'▶ Start walk test',
-	'Stop',
-	'■ Stop',
-	'Walk test started',
-	'Walk past the camera like a visitor would: MoveEye beeps at every detection and draws where you were recognised (and where only movement was seen). 3 minutes, no alarms meanwhile.',
-	'Test the range: walk past the camera',
-	'Person recognised',
-	'Movement, no person',
-	'only in the thermal picture',
-	'last',
-	'Last walk test',
-	'Distance',
-	'recognised',
-	'only movement',
-	'distance estimated from the height (person 1.7 m)',
-	'No loudspeaker on the Pi - this page beeps (keep it open).',
-	'Walk test running - no alarms',
-	'green',
-	'orange',
-	'violet',
-	'Left part',
-	'Middle part',
-	'Right part',
-	'No person was recognised. Walk upright across the picture, 3 to 15 m from the camera; check the light, the zones and the AI.',
-	'Person recognised {n}x - from about {lo} m to about {hi} m.',
-	'{n}x only in the thermal picture.',
-	'{where}: movement seen {m}x, but a person only {d}x - you are hardly recognised there (too far, covered, too dark or outside the zones?).',
-	'{where}: nothing seen - did you walk there?',
-	'From about {lo} m on movement is seen more often than a person: the range for persons ends there.',
-	'the detection is switched off',
-	'battery saver',
-	'saver',
-	'Battery saver off',
-	'Battery saver active: {pct} % (below {thr} %) - at most {fps} pictures per second, the AI less often',
-	'Battery saver: below {thr} % fewer pictures and the AI less often',
-	'Battery saver active: fewer pictures, the AI less often',
-	'Battery {pct} %: the battery saver is on - fewer pictures per second, the AI less often. Back to normal when charging.',
-	'Thermal picture: an upright warm body counts as a person (at night, when the camera sees nobody)',
-	'… by day too',
-	'Battery saver: below the threshold fewer pictures and the AI less often (by itself)',
-	'Battery saver from (% battery; back to normal at +5 % or when charging)',
-	'Battery saver: at most pictures per second',
-	'Camera: vertical field of view (°) - for the distance of a person (Camera Module 3: 41)',
-)))
+_HX_ERKENNUNG = _zd('604_uebersetzungen_erkennung/HX_ERKENNUNG', {})
 hx_register(_HX_ERKENNUNG)
 
 
@@ -66649,143 +64985,13 @@ if _hp_en > 0:
 for _L in ("fr", "it", "rm"):
 	if HELP_X.get(_L):
 		HELP_X[_L]=_help_erk(HELP_X[_L],_L)
-_HX_KONZEPT = _zd('605_uebersetzungen_konzept/HX_KONZEPT', _zd_hx_en((
-	'Improve detection',
-	'MoveEye tests itself in the 3D simulator: people and animals walk past, and the simulator knows exactly what MoveEye should have reported. The assistant tries changes and keeps only what is clearly better.',
-	'Check',
-	'How thorough?',
-	'Improving',
-	'Result',
-	'Keep it up',
-	'Everything ready.',
-	'Still missing:',
-	'open',
-	'Next',
-	'Back',
-	'Close',
-	'Start',
-	'Stop',
-	'Without the simulator',
-	'Quick',
-	'Thorough',
-	'only the day test, up to 3 tries - about 10 to 20 minutes',
-	'day and night, up to 4 tries each - about 40 to 60 minutes',
-	'You can close the page - the assistant keeps running. The auto-tuner pauses meanwhile.',
-	'Day',
-	'Night',
-	'first a test run as it is now',
-	'Try',
-	'still about',
-	'min',
-	'starting …',
-	'Score',
-	'kept',
-	'nothing was clearly better - everything stays as it was',
-	'values changed',
-	'Keep',
-	'Undo',
-	'Undone - the values from before are back.',
-	'stopped',
-	'Last time',
-	'Running',
-	'Auto-tuner at the real place',
-	'adapts the sensitivity to the place all the time (wind, light); starts from the measured values',
-	'Training night',
-	'every night test runs in several scenes and the same improving - only when protection is off',
-	'Weekly check',
-	'every Sunday night a test run; a push when it got worse',
-	'False alarm learning',
-	'mark a recording with 👎 and the simulator re-enacts it and learns from it',
-	'Single tools (Expert)',
-	'Test run, A/B comparison, thresholds automatic … in the tab Simulator, Simulator centre (view «Expert»).',
-	'One guided flow: check, measure, improve, see the result. Replaces the single tools (they stay in «Expert»).',
-	'the simulator is needed for measuring',
-	'Auto-tune',
-	'Calm down wind and cloud shadows',
-	'AI confirms every person',
-	'Stronger rain and snow filter',
-	'Ignore changes of the light',
-	'Do not take animals for persons',
-	'Less sensitive',
-	'See better in the dark',
-	'Find small and crouching persons',
-	'Catch fast persons',
-	'More sensitive by day',
-	'React faster',
-	'Camping',
-	'The game corner is open for the phones (in the Wi-Fi MoveEye is in). The guard watches on sparingly: few pictures, the AI only at movement - an animal at the tent is still reported. Back to camping at the set time or when the battery gets low.',
-	'Back to camping at',
-	'Campfire games ended (time) - back to camping',
-	'Campfire games ended (battery low) - back to camping',
-	'Infrared light by itself in the dark',
-	'improve assistant',
-	'The simulation is off - switch it on in the tab Simulator (a 3D simulator on a PC is needed).',
-	'No simulator answers - start the 3D simulator on the PC.',
-	'Protection is on - the test needs it off (a test person would give a real alarm).',
-	'nothing to undo',
-	'the assistant is still running',
-	'step by step',
-	'World',
-	'Testing',
-	'Learning',
-	'Playing',
-	'Show all tools («Expert»)',
-	'Only the assistant («Simple»)',
-	'Settings of the simulation',
-	'simset-note',
-	'Simulator centre',
-	'browser',
-	'Sett.',
-	'Sim',
-	'Overview',
-)))
+_HX_KONZEPT = _zd('605_uebersetzungen_konzept/HX_KONZEPT', {})
 
 
 hx_register(_HX_KONZEPT)
-_HX_GAME = _zd('606_uebersetzungen_game/HX_GAME', _zd_hx_en((
-	'Quick start',
-	'runners at most',
-	'Duel',
-	'MoveEye against the guard',
-	'Guesses «Who gets through?»',
-	'Level',
-	'Touch (phone, tablet)',
-	'With on-screen buttons',
-	'With keyboard and mouse (PC)',
-	'games installed',
-	'For phone and tablet (touch)',
-	'With on-screen buttons (on the PC with the keyboard)',
-	'On the PC with keyboard and mouse',
-)))
+_HX_GAME = _zd('606_uebersetzungen_game/HX_GAME', {})
 hx_register(_HX_GAME)
-_HX_MODELL = _zd('607_uebersetzungen_modell/HX_MODELL', _zd_hx_en((
-	'AI model',
-	'Standard (SSD MobileNet V2)',
-	'Own (MoveEye model)',
-	'MoveEye model',
-	'Own model: address of its description (moveeye_model.json)',
-	'Download own model',
-	'Update own model',
-	'Own model: trained on GitHub from simulator pictures and your labelled alarm pictures (person, animal, vehicle). After the download MoveEye uses it (back to the standard: «AI model», Expert view). If it is missing or fails, the standard model runs.',
-	'Now running',
-	'own model not used',
-	'not downloaded yet',
-	'downloaded',
-	'downloading the own model …',
-	'own model ready',
-	'own model not downloaded yet',
-	'made',
-	'animal',
-	'https://... address of moveeye_model.json expected',
-	'not a MoveEye model description',
-	'classes missing in the model description',
-	'input size of the model not valid',
-	'checksum missing in the model description',
-	'file name not valid',
-	'the model description is not valid',
-	'checksum wrong - the file is damaged or not the right one',
-	'the model has no class «person»',
-)))
+_HX_MODELL = _zd('607_uebersetzungen_modell/HX_MODELL', {})
 hx_register(_HX_MODELL)
 
 _HX_VERLAUF = _zd('608_uebersetzungen_verlauf/HX_VERLAUF', _zd_hx_en((
@@ -67263,16 +65469,7 @@ _HX_SICHER = _zd('613_uebersetzungen_sicher/HX_SICHER', _zd_hx({
 	'{n} recordings deleted, {k} kept': '{n} Aufnahmen gelöscht, {k} behalten',
 	'please confirm': 'bitte bestätigen',
 }))
-_HX_SICHER2 = _zd('613_uebersetzungen_sicher/HX_SICHER2', _zd_hx_en((
-	'{n} recording(s) could not be deleted (details in the log)',
-	'not shared: the faces could not be made unrecognisable',
-	'The picture was NOT sent: the faces could not be made unrecognisable.',
-	'not shared: there is no face detector on this device - «Download AI model» in the self-check brings one',
-	'Sharing pictures and videos',
-	'locked: no face detector on this device',
-	'«Download AI model» in the self-check brings one. Watching and downloading work as before.',
-	'{n} old file(s) could not be deleted while making room. MoveEye goes on with the others - please check the drive, it can fill up.',
-)))
+_HX_SICHER2 = _zd('613_uebersetzungen_sicher/HX_SICHER2', {})
 hx_register(_HX_SICHER)
 hx_register(_HX_SICHER2)
 
@@ -67296,23 +65493,9 @@ if _hp_en > 0:
 for _L in ("fr", "it", "rm"):
 	if HELP_X.get(_L):
 		HELP_X[_L]=_help_sicher(HELP_X[_L],_L)
-_HX_TRAINING = _zd('614_uebersetzungen_training/HX_TRAINING', _zd_hx_en((
-	'Own model: update by itself (checks daily, installs a new model only if its evaluation is not worse)',
-	'updates by itself (daily, only if not worse)',
-	'automatic update off',
-	'last check',
-	'not installed',
-	'already the newest model',
-	'its evaluation is worse',
-	'the new model has no evaluation',
-	'checked today',
-	'off',
-	'busy',
-)))
+_HX_TRAINING = _zd('614_uebersetzungen_training/HX_TRAINING', {})
 hx_register(_HX_TRAINING)
-_HX_NOPISIM = _zd('615_uebersetzungen_nopisim/HX_NOPISIM', _zd_hx_en((
-	'smart: look longer at the important directions',
-)))
+_HX_NOPISIM = _zd('615_uebersetzungen_nopisim/HX_NOPISIM', {})
 hx_register(_HX_NOPISIM)
 _HX_SPIEL2 = {
 	'Best teachers': ('Beste Lehrer', 'Meilleurs professeurs', 'Migliori insegnanti', 'Meglders magisters'),
@@ -67375,12 +65558,7 @@ if _hp_en2 > 0:
 for _L in ("fr", "it", "rm"):
 	if HELP_X.get(_L):
 		HELP_X[_L]=_help_kisicher(HELP_X[_L],_L)
-_HX_SIMDOPP = _zd('619_uebersetzungen_simdopp/HX_SIMDOPP', _zd_hx_en((
-	'Training night, weekly check, false alarm learning: tiles in the Simulator centre',
-	'Training night, weekly check, false alarm learning: tab Simulator, «Settings of the simulation» (web: tiles of the Simulator centre).',
-	'Power-ups: invisibility potion (purple) and turbo (yellow)',
-	'Handicap (experienced players are seen more easily, are a bit slower, shorter invisibility potion)',
-)))
+_HX_SIMDOPP = _zd('619_uebersetzungen_simdopp/HX_SIMDOPP', {})
 hx_register(_HX_SIMDOPP)
 
 
@@ -67744,118 +65922,7 @@ hx_register(_HX_pad2)
 
 WEB_PAGE = WEB_PAGE.replace('<style id="pv-css">', '<script>try { const D = ' + json.dumps({_k: _v[0] for _k, _v in _HX_pad2.items()}, ensure_ascii=False)
 							+ '; for (const k in D) if (!(k in I18N.de)) I18N.de[k] = D[k]; } catch (e) {}</script><style id="pv-css">', 1)
-_HX_PLATZEIN = _zd('624_uebersetzungen_platzein/HX_PLATZEIN', _zd_hx_en((
-	'Set up the place',
-	'1 Look around',
-	'2 Mark',
-	'3 Done',
-	'Put MoveEye where it will guard. The head looks around once: it takes a photo in every direction and watches for about 10 seconds what moves and what the AI recognises. Then you only mark your tent, the access, your valuables and what to ignore.',
-	'Pan range of the servo {servo}°, with the lens it sees {cover} (camera {hf}°).',
-	'the whole circle (360°)',
-	'No full turn: the head turns only as far as its servo goes.',
-	'{n} directions in {rows} rows - about {min} minutes.',
-	'Use the wide-angle camera ({cam}, {deg}°): {n} directions, about {min} min',
-	'Thorough: 3 rows instead of 2 (takes longer)',
-	'It is dark: the night reference is made now.',
-	'Camera height (m)',
-	'Height of the lens above the ground - helps to tell animals from persons at night.',
-	'Simulator: camera height {m} m - counts while connected',
-	'with the infrared light',
-	'with the thermal camera too',
-	'Start looking around',
-	'Show the last look-around',
-	'Place set up on {when}: {n} things marked',
-	'Forget the place',
-	'Forget the place? Its zones, waypoints and guarded things are removed.',
-	'The head turns by itself - please do not stand in front of it.',
-	'taking the photo',
-	'watching what moves',
-	'making the panorama',
-	'Direction {i} of {n}',
-	'Tap a suggestion to take it, or choose a button and draw a box on the panorama with your finger. Swipe sideways with ✋.',
-	'My tent / camper',
-	'Access / path',
-	'Public path',
-	'Valuables',
-	'Ignore',
-	'Move / select',
-	'Show the thermal picture',
-	'suggestion - tap to take it',
-	'marked',
-	'the picture goes on after the seam (360°)',
-	'Take all suggestions',
-	'Nothing marked yet.',
-	'Remove',
-	'public path = only report',
-	'Patrol: the head looks at the accesses now and then',
-	'Apply',
-	'Look around again',
-	'protection zone, lights / siren aim here, a person close by counts more',
-	'line: a person crossing it is reported + patrol point',
-	'persons there: only a note, no alarm',
-	'guarded: in the morning «Bike missing»',
-	'mask: movement there is ignored',
-	'The place is set up',
-	'{n} protection zone(s) at the tent',
-	'{n} line(s) at the accesses',
-	'{n} public path(s): only reported',
-	'{n} mask(s): ignored',
-	'{n} patrol point(s)',
-	'{n} guarded thing(s) - reported in the morning when missing',
-	'The guarded things follow after the reference scan of the main camera.',
-	'{n} zone(s) not made: at most 12 zones',
-	'Nothing marked - nothing changed.',
-	'Now test it: walk past like a visitor would. MoveEye beeps at every detection.',
-	'Start the walk test',
-	'Look at the zones',
-	'Back to Schutz',
-	'Bike',
-	'Motorbike',
-	'Car',
-	'Camper?',
-	'Chair',
-	'Bench',
-	'Backpack',
-	'Suitcase',
-	'Bag',
-	'Umbrella',
-	'Table',
-	'Path?',
-	'Road?',
-	'Moves by itself',
-	'Place set up',
-	'things marked',
-	'MoveEye put up? Let it look around once: tent, access, valuables, what to ignore.',
-	'New place? Set it up again',
-	'MoveEye put up? Set up the place',
-	'2-3 minutes: the head looks around, you only tap tent, access, valuables.',
-	'Later',
-	'Field of view of the camera',
-	'Main camera',
-	'Extra camera',
-	'from the simulator',
-	'detected',
-	'not detected - Camera Module 3 assumed',
-	'chosen',
-	'own value',
-	'standard',
-	'sits on the head (turns with it) - for the panorama',
-	'Automatic',
-	'HQ / other camera: own value',
-	'Name',
-	'the place setup is already running',
-	'the walk test is running',
-	'a scan is already running',
-	'no camera',
-	'no picture from the camera',
-	'stopped',
-	'done',
-	'place setup',
-	'Person on the public path (only reported, no alarm)',
-	'Cancel',
-	'about',
-	'left',
-)))
+_HX_PLATZEIN = _zd('624_uebersetzungen_platzein/HX_PLATZEIN', {})
 hx_register(_HX_PLATZEIN)
 
 WEB_PAGE = WEB_PAGE.replace("<!--PLACEJS-->", _place_main_js(), 1)
@@ -68090,64 +66157,7 @@ _HX_padview = _zd('628_uebersetzungen_padview/HX_padview', _zd_hx_en((
 hx_register(_HX_padview)
 
 WEB_PAGE = WEB_PAGE.replace("/*PVDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_padview.items()}, ensure_ascii=False), 1)
-_HX_KOPFAUTO = _zd('629_uebersetzungen_kopfauto/HX_KOPFAUTO', _zd_hx_en((
-	'Automatic head movement',
-	'Automatic head movement (the head turns by itself - one mover at a time: hand > alarm > walk test > valuables > round > parking)',
-	'Watchful / Full: smart round - longer at the tent and the access, hardly at ignored directions (places from «Platz einrichten», otherwise the waypoints)',
-	'Full: turn to the alarm - movement at the edge of the picture, a warm spot of the thermal camera, a noise (only with an access as direction)',
-	'Back to the home position when the person or the alarm is gone',
-	'Off: park the camera looking away (visible privacy), back home when switched on',
-	'Quick look at the valuables now and then, compared with the reference (missing = push)',
-	'Battery low or deep night: move less, stay at the most important direction',
-	'Walk test: the head follows you and shows afterwards where it lost you',
-	'Sabotage: the head looks around briefly - covered or turned? (in the push text)',
-	'The overview camera steers the head (a fixed wide-angle extra camera)',
-	'Calibrate the overview now: the head looks at the thing that moves in the overview (switches itself off)',
-	'Continuous servo: the head looks straight ahead now - set as the middle (switches itself off)',
-	'Smart round: stay at the tent / the access (s)',
-	'Back home after (s without a person)',
-	'Parking position: pan (%)',
-	'Parking position: tilt (%, low = looks down)',
-	'Quick look at the valuables every (minutes)',
-	'Deep night from (hour)',
-	'Deep night until (hour)',
-	'Wildlife: a photo of the followed animal every (s)',
-	'Overview: where it looks (degrees from the middle of the head, + = right)',
-	'Overview: field of view (degrees, if not known)',
-	'Continuous servo: degrees per second at full speed (measure once)',
-	'Wildlife mode: follow animals slowly, no alarm, no light, photos',
-	'Overview camera (fixed, wide angle)',
-	'Pan servo: kind',
-	'automatic: on with the use case or mode «Wildlife watching»',
-	'positional servo (normal, 180 / 270 / 360°)',
-	'continuous rotation (360° endless) - the position is only estimated',
-	'Extra camera',
-	'parking - the camera looks away (privacy)',
-	'parked - the camera looks away (privacy)',
-	'turned to the alarm',
-	'back to the home position',
-	'quick look at the valuables',
-	'Quick look at the valuables',
-	'quick look of the head',
-	'saving: stays at the most important direction',
-	'paused (the head is busy)',
-	'saving: battery low',
-	'saving: deep night',
-	'wildlife mode',
-	'position only estimated (continuous servo)',
-	'the head looked left and right: dark everywhere - the lens is covered',
-	'the head looked around: the old view is now about {deg}° to the {side} - the device was turned',
-	'the head looked left and right: the other directions are visible - something stands right in front of the camera',
-	'the head looked left and right: the old view was not found - turned a lot, or the place changed',
-	'left',
-	'right',
-	'in the middle',
-	'The head lost you {n}x: {where}. There the camera hardly sees you - try a better place or more light.',
-	'already looking',
-	'no valuables (Platz einrichten or reference scan)',
-	'no overview camera chosen',
-	'the overview sees no movement right now',
-)))
+_HX_KOPFAUTO = _zd('629_uebersetzungen_kopfauto/HX_KOPFAUTO', {})
 hx_register(_HX_KOPFAUTO)
 
 
@@ -68303,58 +66313,7 @@ def almanac_tip():
 	return{"i":i,"icon":ic,"chapter":ch,"title":t,"text":first[:400]}
 
 
-_HX_SPIELB = _zd('631_uebersetzungen_spielB/HX_SPIELB', _zd_hx_en((
-	'Human vs AI',
-	'Online beyond the WLAN',
-	'cmp-note',
-	'online-note',
-	'Bots',
-	'Duration',
-	'Start both rounds',
-	'Stop the comparison',
-	'Round 1 of 2: a person guards',
-	'Round 2 of 2: MoveEye guards the same round',
-	'Short break between the rounds',
-	'time left',
-	'MoveEye is not connected to the simulator game',
-	'Learning pictures',
-	'Test bench ways',
-	'Human saw, MoveEye missed',
-	'False alarms',
-	'faster',
-	'nobody caught him',
-	'same speed',
-	'Human',
-	'Bot guard',
-	'Saved ways instead of free bots',
-	'New invitation',
-	'valid for',
-	'players at most',
-	'Name (optional)',
-	'Make the invitation',
-	'Revoke',
-	'Revoke all',
-	'Copy',
-	'copied',
-	'expired',
-	'revoked',
-	'players',
-	'valid for another',
-	'Game invitation',
-	'Protocol',
-	'local-warn',
-	'The game is open - guests can join',
-	'through the tunnel',
-	'the game is not open in the simulator',
-	'the simulator gives no game address',
-	'too many invitations - revoke an old one first',
-	'Only the game: the guest sees no camera picture and no settings. Whoever has the link can play until it expires.',
-	'Who caught more?',
-	'wins',
-	'Draw',
-	'h',
-	'no invitation yet',
-)))
+_HX_SPIELB = _zd('631_uebersetzungen_spielB/HX_SPIELB', {})
 hx_register(_HX_SPIELB)
 
 
@@ -68379,42 +66338,7 @@ for _L in ("fr", "it", "rm"):
 
 
 
-_HX_AUFR = _zd('632_uebersetzungen_aufr/HX_AUFR', _zd_hx_en((
-	'Positions, test, diagnosis, Not-Aus',
-	'Test',
-	'Servos: safety, positions, test, diagnosis',
-	'servo-note',
-	'Start the servo test',
-	'Axis',
-	'Picture change',
-	'no change',
-	'steps without a change of the picture - blocked, at the end or camera not on the head?',
-	'🛠 Servos: test and positions',
-	'Network test, servos, diagnosis and more.',
-	'only the shortcut addresses /k/',
-	'Copy the addresses now - the key is shown only this one time.',
-	'app key',
-	'sc-pin-note',
-	'sc-key-note2',
-	'These app keys work here too:',
-	'One more shortcut key',
-	'Make a shortcut key',
-	'All app keys',
-	'vm-device',
-	'+ Only report',
-	'Only report',
-	'z-report',
-	'Stays on its place',
-	'z-anchor',
-	'from «Set up the place»',
-	'Deterrence: turn the light and the siren to the person (otherwise to the tent of «Platz einrichten»)',
-	'Smart round (when «Patrol» is on): longer at the tent and the access, hardly at ignored directions (places from «Platz einrichten», otherwise the waypoints)',
-	'game round: the players steer the head - following paused',
-	'Wake-up sound',
-	'Siren sound',
-	'Animal species',
-	'Install the model: web page, Settings → AI detection → «Animal species» (address of an .onnx or .zip)',
-)))
+_HX_AUFR = _zd('632_uebersetzungen_aufr/HX_AUFR', {})
 hx_register(_HX_AUFR)
 
 
@@ -68424,9 +66348,9 @@ _AUFR_EN = {k: k for k in _AUFR_MAIN}
 _AUFR_EN.update({"sc-key-note2": "The key is an app key that opens only these addresses (not the rest of MoveEye). MoveEye keeps only its fingerprint - so it stands here only right after it is made. Every app key (Settings → Security) works here too. On the road: through the Tailscale address.",
 				 "sc-pin-note": "If a PIN for switching off is set, «Disarm» needs it too: add ?pin=… to the address in the shortcut yourself. The PIN is never in a QR code or a copied link.",
 				 "vm-device": "Showing and hiding is for this device only - like «◫ View» of the live page."})
-WEB_PAGE = WEB_PAGE.replace("/*AUFRDE*/{}", json.dumps({k: DE[k] for k in _AUFR_MAIN}, ensure_ascii=False), 1).replace(
+WEB_PAGE = WEB_PAGE.replace("/*AUFRDE*/{}", json.dumps({k: DE.get(k, k) for k in _AUFR_MAIN}, ensure_ascii=False), 1).replace(
 	"/*AUFREN*/{}", json.dumps({k: v for k, v in _AUFR_EN.items() if v != k}, ensure_ascii=False), 1)
-ZONES_PAGE = ZONES_PAGE.replace("/*ZAUFRDE*/{}", json.dumps({k: DE[k] for k in ("+ Only report", "Only report", "z-report", "Stays on its place", "z-anchor",
+ZONES_PAGE = ZONES_PAGE.replace("/*ZAUFRDE*/{}", json.dumps({k: DE.get(k, k) for k in ("+ Only report", "Only report", "z-report", "Stays on its place", "z-anchor",
 																				"from «Set up the place»")}, ensure_ascii=False), 1)
 
 
@@ -68444,349 +66368,7 @@ aufr_selftest = _zd_fn('632_uebersetzungen_aufr/aufr_selftest()')
 
 
 SELFTEST_EXTRA.append(("Clean-up round (aufr): one place per thing", aufr_selftest))
-_HX_GUIDE2 = _zd('633_uebersetzungen_guide2/HX_GUIDE2', _zd_hx_en((
-	'Tour of this page',
-	'Help for this page',
-	'Tips for this page',
-	'Short help for the live page',
-	'How far does MoveEye see you?',
-	'Continue later',
-	'Tips & tricks',
-	'View of this page:',
-	'Recommended',
-	'Tip of the day',
-	'Show me',
-	'Not now',
-	'Tip of the day off',
-	'Quick (about 5 min.) or thorough?',
-	'about 5 minutes',
-	'about 20 to 30 minutes',
-	'Basics, push messages to the phone, camera test and place, protection and walk test.',
-	'Everything of «Quick» plus zones, night time, light and siren, head, AI model, thermal camera, battery, simulator - each step can be skipped.',
-	'Every step can be skipped. You can stop at any time and continue later (Settings → System & updates → Setup & factory settings).',
-	'Name of this device (optional)',
-	'e.g. camper, garden',
-	'Time and place',
-	'Time on MoveEye',
-	'on this device',
-	'🕒 Take the time of this device',
-	'📍 Location of this device',
-	'Latitude',
-	'Longitude',
-	'Location: only on a secure page (https) - or type it.',
-	'Password for this page',
-	'Without a password everybody in the same network (and with the link) can watch and switch everything.',
-	'Password (6-64 characters)',
-	'Repeat password',
-	'Continue without a password (not recommended)',
-	'The passwords are not the same',
-	'A password is set already. Enter a new one only to change it.',
-	'The password was given on the command line (--web-password).',
-	'The page now asks once for the new password (user name: anything) and then continues here.',
-	'1. Install the free app «ntfy» (App Store / Play Store).',
-	'2. In the app: + → enter the topic below (and the server, if it is not the default one) - or open this code with the phone camera.',
-	'Server',
-	'Topic (like a secret channel name)',
-	'📨 Send test message',
-	'Sent - did it arrive on the phone?',
-	'The push channel is set up already:',
-	'Is the picture right? Upright, sharp, the place in view?',
-	'No picture yet.',
-	'📷 Choose the camera',
-	'🎮 Use the 3D simulator as camera',
-	'Address of the simulator',
-	'Connecting …',
-	'📐 Set up the place',
-	'MoveEye looks round once and suggests zones, paths and the things to guard (a few minutes). Then come back here.',
-	'frames/s',
-	'Who should see «Simple» - and what is MoveEye for?',
-	'Default of every page (each page can switch by itself).',
-	'Draw areas into the picture: ignore the road, privacy, the sleeping place for the wake-up alarm, a line.',
-	'✏ Draw the zones',
-	'State of the protection',
-	'Switch on now?',
-	'Leave it off',
-	'Full',
-	'switches on at once (with the countdown)',
-	'🚶 Start walk test',
-	'Walk past the camera like a visitor - MoveEye beeps at every detection. 3 minutes, no alarms meanwhile.',
-	'End of the night time',
-	'🕘 Schedules',
-	'Schedules switch features by themselves, e.g. the protection every night.',
-	'💡 Light 3 s',
-	'🌙 Infrared 3 s',
-	'🔊 Test sound',
-	'🚨 Siren 2 s',
-	'Loud! Warn the neighbours first.',
-	'◎ Centre',
-	'◀ ▶ Turn a little',
-	'Direction of turning wrong? Swap it:',
-	'🛠 Servo test (tools)',
-	'The AI says «person», «animal», «car». It runs on the Pi or on a helper PC.',
-	'Own AI model',
-	'Alarm from the thermal camera',
-	'Battery saving automatic',
-	'charge',
-	'The 3D simulator on the PC tests MoveEye without the real place. Optional.',
-	'🔌 Connect',
-	'Tours and tips',
-	'Tour of a page on its first visit',
-	'Explanations the first time something is opened',
-	'basic',
-	'normal',
-	'all',
-	'Done!',
-	'skipped',
-	'skipped automatically',
-	'Open MoveEye on other devices with these codes. On the phone: Share → «Add to Home Screen» - then it starts like an app.',
-	'🖨 Quick start card with QR codes',
-	"Let's go",
-	'➕ Set up more (thorough)',
-	'↩ Back to the setup',
-	'Setup finished.',
-	'Setup paused - step',
-	'never done',
-	'🧭 Start the setup',
-	'🧭 Continue the setup',
-	'🧭 Setup again',
-	'↺ Reset all tours',
-	'Reset all tours',
-	'All tours will show again.',
-	'⚠ Reset to factory settings …',
-	'Copies of the old settings',
-	'⬇',
-	'Reset to factory settings',
-	'Back to the factory settings:',
-	'all settings, zones, schedules, waypoints, password, users, PIN, the place',
-	'These stay:',
-	'Wi-Fi and own Wi-Fi, remote access (Tailscale), the push channel (ntfy), the update settings, the own AI model and what it learned',
-	'These are deleted:',
-	'all recordings and photos, the animal diary, the log',
-	'First a copy of the old settings is saved - you can download it below.',
-	'Your password',
-	'Your PIN',
-	'Type {w} to confirm',
-	'Reset now',
-	'Reset done.',
-	'Copy of the old settings:',
-	'Start the setup',
-	'Setup assistant',
-	'optional',
-	'ok',
-	'The live picture',
-	'What the camera sees right now. Double-tap = only the picture, big.',
-	'Turn the head',
-	'With the joystick you turn the camera head. Tapping into the picture makes it look there.',
-	'Recording, photo, follow, patrol, light, infrared and thermal picture - one tap each.',
-	'The state',
-	'Off · Watchful · Full: tap here to switch the protection.',
-	'The six tabs',
-	'Live · Protection · History · Settings · Simulator · More. The «?» at the top shows this tour again.',
-	'Off, Watchful (only messages) or Full (light, siren). The traffic light says what is still missing.',
-	'One tap: everything for the night - and off again in the morning.',
-	'Walk past the camera: MoveEye beeps at every detection and shows how far it sees you.',
-	'Camping, home, wildlife … the mode decides what MoveEye does by itself.',
-	'Draw areas into the picture: ignore the road, privacy, sleeping place.',
-	'How many alarms, when and where - for the last days.',
-	'Filter',
-	'Only persons, only animals, a day or a word - find a recording quickly.',
-	'Favourites',
-	'⭐ keeps a recording for ever; the others are deleted when the memory is full.',
-	'More history',
-	'Night timeline, animal diary, message list and log.',
-	'Type a word - every setting is found, sorted by topic.',
-	'Simple or Expert',
-	'«Simple» shows only the important settings - for this page. «Expert» shows all.',
-	'Topics',
-	'Open a topic to change it. Changes are saved at once.',
-	'The «?»',
-	'Next to a setting: what it does and what we recommend.',
-	'Choose the camera, add a second one, check the thermal picture.',
-	'The 3D simulator runs on a PC. Here MoveEye connects to it.',
-	'State',
-	'Is the simulator connected, which version, which scene.',
-	'Preview and control',
-	'The picture of the simulation - move the camera, walk a person, change the weather.',
-	'Tests, «Improve detection», training night - MoveEye learns without the real place.',
-	'Team against MoveEye',
-	'A game for guests: who gets past MoveEye unseen?',
-	'«Open all games»: game corner, game collection and the simulator game with one QR code.',
-	'Everything explained, with a search - and a quick guide to print.',
-	'Start or continue the setup, show the tours again, tip of the day.',
-	'Reset to factory settings - with a copy of the old settings first.',
-	'Network test, servo test, diagnosis and more.',
-	'Double-tap the picture = only the picture, big. Double-tap again = back.',
-	'Tap into the picture: the head looks there (with a pan / tilt head).',
-	'«◫ View»: layout, picture size, favourite buttons and cards - for this device or for all.',
-	'⇱ or F11: full screen, e.g. for a tablet on the table.',
-	'«Guard tonight» switches everything on for the night and off again in the morning.',
-	'Before the first night: a walk test shows how far MoveEye recognises you.',
-	'A PIN for disarming: three wrong PINs give a theft alarm with a picture.',
-	'Draw the road as «ignore» under Zones - that saves many false alarms.',
-	'⭐ keeps a recording for ever - old ones are deleted when the memory is full.',
-	'Mark a false alarm: MoveEye learns from it (with the simulator).',
-	'The night timeline shows the whole night at one glance.',
-	'The log explains why MoveEye did something.',
-	'The «?» next to a setting explains it and says what we recommend.',
-	'The search at the top finds every setting quickly.',
-	'«Expert» is only for this page - the other pages stay as they are.',
-	'Keep a copy of your settings: System → 💾 Settings file → ⬇ Save settings.',
-	'Test without the real place: day, night, weather, animals and people in the 3D simulator.',
-	'«Improve detection» tries changes and keeps only what is clearly better.',
-	'Team against MoveEye: the guests try to get past MoveEye unseen.',
-	'Print the quick guide (1 page) with the QR codes and keep it in the camper.',
-	'See the tours and tips again: «Reset all tours» below.',
-	'Factory settings: Wi-Fi, remote access, the push channel and the own AI model stay.',
-	'Draw the road as «ignore»: passing cars then give no alarm.',
-	'Privacy zones are black and never recorded.',
-	'A line gives an alarm only when somebody crosses it.',
-	'Picture upside down? Settings → Camera → turn the picture.',
-	'Add a second camera (USB or network) as an overview.',
-	'Set up the place every time you put MoveEye somewhere new: it looks round and suggests zones.',
-	'The waypoints of the patrol come straight from the look round.',
-	'The network test shows whether the Wi-Fi is good enough for the live picture.',
-	'The diagnosis package helps the developer when something does not work.',
-	'What the camera sees right now. Double-click = only the picture.',
-	'With the joystick you turn the camera head.',
-	'Recording, photo, follow, patrol, light, infrared and thermal picture - one click each.',
-	'Off, Watchful (only messages) or Full (light, siren) - and everything that protects, in groups.',
-	'Open a group to change it. Changes are saved at once.',
-	'All other settings, sorted by topic.',
-	'What MoveEye did and why - the important events.',
-	'Recordings, animal diary and the message list: the buttons below the log.',
-	'«Simple» shows only the important settings - for this tab. «Expert» shows all.',
-	'The 3D simulator on the PC: connection, «Improve detection», settings of the simulation.',
-	'What works and what is missing - with a hint what to do.',
-	'Start or continue the setup, show the tours again, reset to factory settings.',
-	'Motion detection is the base of everything: without it MoveEye sees nothing.',
-	'Leave it on.',
-	'How small a change in the picture may be to count as movement. Higher = also small and far things, but more false alarms (grass, insects).',
-	'Start in the middle, raise it only if the walk test misses you.',
-	'The AI checks every movement: person, animal, car - or nothing. Without it every movement could give an alarm.',
-	'A video of every alarm, with a few seconds before.',
-	'On - you see later what really happened.',
-	'A photo as soon as a person is recognised (smaller than a video, also in the push message).',
-	'On.',
-	'How much of the memory card the recordings may use. The oldest are deleted first (⭐ stay).',
-	'About half of the free memory.',
-	'Push messages to your phone at an alarm. Without them you only see the alarms on this page.',
-	'On - set up the app ntfy in the guide.',
-	'A first short message as soon as something moves, before the AI is sure.',
-	'Off if you get too many messages.',
-	'Messages directly in this browser (without the app ntfy). Only works on https pages.',
-	'Additional to ntfy, not instead.',
-	'How the messages reach you: ntfy (app), Telegram, Pushover or a web address of your own.',
-	'ntfy - free and simple.',
-	'The address of your ntfy channel (server + topic). Like a secret channel name: who knows it gets your alarms.',
-	'Use a long random topic (the guide makes one).',
-	'The countdown after «arm» - time to leave the picture without an alarm.',
-	'30 to 60 seconds.',
-	'The siren at an alarm (only in the protection level «Full»).',
-	'On for theft protection, off at the campsite at night (neighbours).',
-	'How loud the siren is.',
-	'Test it once with the light and siren test.',
-	'When the white light goes on by itself: at an alarm, at night or never.',
-	'At an alarm - it scares and gives a good picture.',
-	'Infrared light: invisible for people and animals, the camera sees in the dark with it.',
-	'Automatic at night.',
-	'The head follows a recognised person.',
-	'On if you have a pan / tilt head.',
-	'The head follows everything that moves (also animals, branches).',
-	'Off - «follow persons» is calmer.',
-	'The head drives through the saved points and looks round the place by itself.',
-	'On when the place is bigger than the picture.',
-	'A short message in the morning: what happened in the night, with the best pictures.',
-	'The end of the night time: the report comes then, «Guard tonight» ends then.',
-	'The time you usually get up.',
-	'Collects the best picture of every animal visit by itself.',
-	'On - it costs little memory.',
-	'Fewer pictures while all is quiet: the battery lasts longer, the reaction is a little slower.',
-	'On with a battery, off with a power supply.',
-	'New versions are installed by themselves (only signed ones).',
-	'On if a thermal camera is connected.',
-	'An alarm from the thermal picture alone (warm body without movement in the normal picture).',
-	'On at night without light.',
-	'An alarm when it is loud (the microphone).',
-	'Off at a busy campsite.',
-	'The brighter night picture, switched on by itself when it gets dark.',
-	'Brightens the picture at dusk.',
-	'The name in the push messages and on the page - helpful with several devices.',
-	'Short, e.g. «Camper» or «Garden».',
-	'Which network MoveEye uses: home Wi-Fi, its own Wi-Fi or automatic.',
-	'Automatic.',
-	'The name of the own Wi-Fi of MoveEye (when there is no other network).',
-	'Leave it as it is.',
-	'How many explanations appear the first time something is opened.',
-	'«Normal»; «Off» when you know MoveEye.',
-	'What MoveEye is for - «Simple» then shows only the settings that fit.',
-	'Choose it in the guide.',
-	'Every page shows its tour once on the first visit. The «?» at the top starts it again.',
-	'On while you get to know MoveEye.',
-	'Once a day a tip about a function you have not used yet.',
-	'Alarm when the camera is covered, turned away or the device is moved.',
-	'Recordings older than this are deleted by themselves (0 = keep until the memory is full).',
-	'14 to 30 days.',
-	'A picture in the push message.',
-	'On - you see at once what it is.',
-	'Below a battery level MoveEye saves power by itself (fewer pictures, the AI less often).',
-	'On with a battery.',
-	'The password is only accepted over a secure connection (https, the device itself or Tailscale).',
-	'On when you use MoveEye from outside.',
-	'Warns when the lens is dirty, wet or covered.',
-	'Weather forecast and warnings for the place (needs the location).',
-	'Writes the location into the photos.',
-	'Off if you share pictures.',
-	'Which loudspeaker plays the siren and the sounds.',
-	'Test it with the light and siren test.',
-	'Turns the picture when the camera is mounted upside down or on its side.',
-	'Look at the live picture and choose what is upright.',
-	'Basics',
-	'Push messages to the phone',
-	'Camera test and place',
-	'Fine-tune the zones',
-	'Protection and walk test',
-	'Night time and schedules',
-	'Light and siren test',
-	'Head and calibration',
-	'3D simulator',
-	'loudspeaker',
-	'pan / tilt head',
-	'thermal camera',
-	'battery (UPS)',
-	'MoveEye looks round once and suggests zones, paths and the things to guard.',
-	'Walk past the camera like a visitor: MoveEye beeps at every detection and shows how far it sees.',
-	'Draw areas into the picture: ignore the road, privacy, the sleeping place for the wake-up alarm.',
-	'The best picture of every animal visit, collected by itself - every day on one page.',
-	'Quiz, werewolf and connect four for the phones in the same Wi-Fi - for the campfire.',
-	'Schedules',
-	'Switch features on and off by themselves, e.g. the protection every night from 22:00.',
-	'Copy the recordings away from the device (cloud, USB stick) - a thief cannot delete them then.',
-	'Wakes you with a melody and light; wave = snooze, sit up = off.',
-	'Test MoveEye on the PC without the real place: day, night, weather, animals, people.',
-	'PIN for disarming',
-	'A thief cannot simply switch MoveEye off - and three wrong PINs give an alarm.',
-	'Messages in the browser',
-	'Alarm messages directly in this browser, without the app.',
-	'Quick guide to print',
-	'One page with the QR codes - for the camper or the neighbours.',
-	'Tour of a page on its first visit (dims the screen and shows the controls one after another)',
-	'Tip of the day (a function you have not used yet)',
-	'not possible in operator mode',
-	'Default',
-	'type the word to confirm',
-	'wrong password',
-	'wrong PIN',
-	'In depth',
-	'Fast updates (development)',
-	'no battery',
-	'Powerbank capacity',
-	'🔋 Charged full now',
-	'Cards «Tips & tricks» on the pages',
-	'The card «💡 Tips & tricks» on top of the pages. The ✕ on the card hides it on all pages and devices; «Explanations the first time something is opened» = «Off» hides it too.',
-	'Hide the tips',
-	'Tips hidden – bring them back under Device & help',
-	'Quick',
-)))
+_HX_GUIDE2 = _zd('633_uebersetzungen_guide2/HX_GUIDE2', {})
 hx_register(_HX_GUIDE2)
 
 
@@ -68831,14 +66413,7 @@ _HX_AUSL = _zd('634_uebersetzungen_ausl/HX_AUSL', _zd_hx_en((
 )))
 hx_register(_HX_AUSL)
 WEB_PAGE = WEB_PAGE.replace("/*AUSLDE*/{}", json.dumps({_k: _v[0] for _k, _v in _HX_AUSL.items()}, ensure_ascii=False), 1)
-_HX_BLINKI = _zd('635_uebersetzungen_blinki/HX_BLINKI', _zd_hx_en((
-	'Hello, I am Blinki!',
-	'I am the eye of MoveEye. I show you everything step by step - and when I blink, all is well.',
-	'Show Blinki',
-	'Show Blinki (the little figure that explains the setup and the tours)',
-	'Blinki is the little figure made of the MoveEye logo: it speaks the texts of the setup and the tours.',
-	'On - switch it off if you prefer plain text boxes.',
-)))
+_HX_BLINKI = _zd('635_uebersetzungen_blinki/HX_BLINKI', {})
 hx_register(_HX_BLINKI)
 
 
@@ -70374,121 +67949,7 @@ SELFTEST_EXTRA.append(("ntfy topics: Alarm, Info, Device, Claude (635d)", ntfy_t
 
 import copy as _copy_g2
 FACTORY_CFG = _copy_g2.deepcopy(CFG)
-_HX_SERVO = _zd('637_uebersetzungen_servo/HX_SERVO', _zd_hx_en((
-	'Servo motion & safety',
-	'Servos: safety, positions, diagnosis',
-	'Servos',
-	'Positions',
-	'Diagnosis',
-	'Emergency stop',
-	'EMERGENCY STOP',
-	'Release',
-	'Stop',
-	'Step',
-	'teach-note',
-	'Name, e.g. «Tent» or «Entrance»',
-	'Save position',
-	'Take over from «Set up the place»',
-	'Counters',
-	'Maintenance done',
-	'Fault memory',
-	'Clear fault memory',
-	'Ready - the servos may move',
-	'pressed by {who}',
-	'Emergency stop - press «Release» to move again',
-	'Pan {p}° · tilt {t}°',
-	'moving',
-	'The head is steered by: {who}',
-	'Now steered by {who}',
-	'you',
-	'The head moves by itself: {what}',
-	'No positions yet: drive the head with the arrows or the joystick and save.',
-	'in the round',
-	'parking',
-	'home',
-	'Go',
-	'Rename',
-	'New name',
-	'Here',
-	'Store the position of now in this point?',
-	'Parking position',
-	'Home position',
-	'Delete this position?',
-	'No maintenance hints.',
-	'Real servos',
-	'Simulation',
-	'simulation',
-	'{h} h switched on',
-	'Pan',
-	'Tilt',
-	'travelled',
-	'turns',
-	'moves',
-	'since maintenance',
-	'{n} min with under-voltage',
-	'The fault memory is empty.',
-	'Release the servos? The head may move again (also by itself).',
-	'Position saved',
-	'{n} positions taken over',
-	'Maintenance of both servos done? The maintenance counters start again.',
-	'Clear the fault memory?',
-	'Servo diagnosis',
-	'Fault memory, hours, maintenance, Not-Aus',
-	'Browser',
-	'this computer',
-	'Window',
-	'Point',
-	'Name',
-	'Waypoint',
-	'Servo fault',
-	'press «Release» after checking',
-	'Servos stopped',
-	'moves again by itself',
-	'I2C errors - the servo driver does not answer',
-	'the PCA9685 lost its settings (brown-out or reset)',
-	'under-voltage of the power supply',
-	'the camera loop hangs (watchdog)',
-	'the servo loop hung (watchdog)',
-	'emergency stop',
-	'released',
-	'software limit reached',
-	'high temperature of the Pi',
-	'the Pi slows down (throttled)',
-	'no servo driver found',
-	'under-voltage is still there - check the power supply first',
-	'limit',
-	'by hand / tool',
-	'alarm / follow',
-	'walk test',
-	'round (patrol)',
-	'paused (servos stopped)',
-	'at most 50 points',
-	'no such point',
-	'already at the end',
-	'interrupted',
-	'only in the simulation',
-	'Pan servo',
-	'Tilt servo',
-	'{axis} (MG90S): {h} h moved since the last check - check it now: play in the gears, noise, does it hold the position?',
-	'{axis} (MG90S): {h} h moved - check after about {lim} h (play, noise).',
-	'Under-voltage / brown-out: give the servos their own 5 V supply (BEC, at least 2 A), put a 470–1000 µF capacitor at V+ of the PCA9685 and use a short, thick cable.',
-	'I2C errors: check the 4 wires to the PCA9685 (short, firmly plugged), the address 0x41 and that I2C is on (raspi-config).',
-	'The head often runs into the software limit: widen the limit (Camera / Servos) or move the taught points a little inwards.',
-	'The Pi gets hot or slows down: shade, air holes in the housing, a heat sink.',
-	'The watchdog stopped the servos: the computer was too busy - see the log; fewer AI pictures or the AI helper on the PC help.',
-	'Only the simulation so far - the counters of the real servos start with the hardware.',
-	'Pan: max. speed (°/s)',
-	'Pan: acceleration and braking (°/s²)',
-	'Tilt: max. speed (°/s)',
-	'Tilt: acceleration and braking (°/s²)',
-	'Watchdog: stop the servos when the camera loop hangs longer than (s)',
-	'Maintenance hint after (hours of movement per servo)',
-	'Emergency stop: brake, then drive slowly to the parking position (otherwise: hold where it stopped)',
-	'Under-voltage: stop the servos (they move again by themselves 30 s after it is over)',
-	'Simulation: report a blocked servo (the simulated head does not follow - off by default)',
-	'Parking position: a taught point (instead of pan / tilt above)',
-	'Home position: a taught point (the head comes back there)',
-)))
+_HX_SERVO = _zd('637_uebersetzungen_servo/HX_SERVO', {})
 hx_register(_HX_SERVO)
 WEB_PAGE = WEB_PAGE.replace("<!--SERVOJS-->", servo_live_js(), 1)
 _HX_BILDLADE = _zd('638_uebersetzungen_bildlade/HX_BILDLADE', _zd_hx_en((
@@ -70499,14 +67960,7 @@ for _k, (_de, _fr, _it, _rm) in _HX_BILDLADE.items():
 	DE.setdefault(_k,_de)
 	for _l,_v in(("fr",_fr),("it",_it),("rm",_rm)):
 		TRX[_l].setdefault(_k,_v)
-_HX_FALEARN = _zd('639_uebersetzungen_falearn/HX_FALEARN', _zd_hx_en((
-	'Check learning pictures',
-	'Learning pictures checked',
-	'Game pictures for the training',
-	'doubtful (not used)',
-	'moved to «doubtful»',
-	'kept',
-)))
+_HX_FALEARN = _zd('639_uebersetzungen_falearn/HX_FALEARN', {})
 hx_register(_HX_FALEARN)
 _HX_PUSH = _zd('639a_uebersetzungen_push/HX_PUSH', _zd_hx({
 	'Send push messages': 'Push senden',
@@ -71649,22 +69103,7 @@ for _g in TK_GROUPS:
 		_g[2].insert(_g[2].index("Lights")+1 if "Lights"in _g[2]else len(_g[2]),"Status LED")
 MENU_TITLES.setdefault("Status LED", "Status LED & buttons")
 led_web_de_refresh()
-_HX_DISC = _zd('639g_uebersetzungen_entdecken/HX_DISC', _zd_hx_en((
-	'Discoveries',
-	'{f} of {n} discovered',
-	'Photo for the discovery book',
-	'Open in the simulator',
-	'Blinki hint',
-	'a place',
-	'a scene',
-	'an animal',
-	'a person',
-	'Found!',
-	'Something special is in the picture – take the photo now!',
-	'Come close enough in the 3D view to discover places, animals and funny scenes. 📷 = take a photo with MoveEye’s camera: aim the head, then «Photo for the discovery book». 🌙 🌧 🌅 = only at night, in the rain, in the morning.',
-	'nothing special in the picture of the camera',
-	'nothing more to find here right now',
-)))
+_HX_DISC = _zd('639g_uebersetzungen_entdecken/HX_DISC', {})
 hx_register(_HX_DISC)
 
 
@@ -71700,16 +69139,7 @@ _HX_NEBEL = {
 	'Fog – view limited': ('Nebel – Sicht eingeschränkt', 'Brouillard – visibilité réduite', 'Nebbia – visibilità ridotta', 'Tschajera – vista limitada'),
 }
 hx_register(_HX_NEBEL)
-_HX_FIXP = _zd('639l_uebersetzungen_fehlperson/HX_FIXP', _zd_hx_en((
-	'Something here looks like a person - ignore it?',
-	'It has not moved for minutes. MoveEye treats it as a thing for now (no alarm, the head does not follow); a mask keeps it so.',
-	'It has not moved for minutes. It still counts as a person (alarm, the head follows) until you tap «Ignore».',
-	'Ignore (make a mask)',
-	'It is a person',
-	'Mask made',
-	'Looks like a person',
-	'at most 12 zones',
-)))
+_HX_FIXP = _zd('639l_uebersetzungen_fehlperson/HX_FIXP', {})
 hx_register(_HX_FIXP)
 
 WEB_PAGE = WEB_PAGE.replace("</body>", fixp_main_js() + "</body>", 1)
@@ -74867,11 +72297,7 @@ SELFTEST_EXTRA.append(("One menu file MoveEye ↔ simulator (simulator3d/ui_geme
 
 
 
-_HX_SCHALTER = _zd('639q_schalter/HX_SCHALTER', _zd_hx_en((
-	"Only for your own builds: MoveEye also installs versions without the developer's signature. Switches itself off after 24 hours.",
-	'Off.',
-	'Unsigned versions: switched off by itself after 24 hours',
-)))
+_HX_SCHALTER = _zd('639q_schalter/HX_SCHALTER', {})
 hx_register(_HX_SCHALTER)
 
 SET_HELP["update_unsigned"] = ("Only for your own builds: MoveEye also installs versions without the developer's signature. Switches itself off after 24 hours.",
@@ -75412,7 +72838,7 @@ TEXTS.append(("Device & help", "anzeige_url", "Address of the display page (3 qu
 TEXT_SPECS["anzeige_url"] = ("secret", None)
 USER_SETTINGS_DENY.add("anzeige_url"); APPKEY_DENY_KEYS.add("anzeige_url"); LOCK_DENY_KEYS.add("anzeige_url")
 AUDIT_SECRET_KEYS.add("anzeige_url")
-MENU_MAIN.add("anzeige_url")
+SIMPLE_KEYS.add("anzeige_url")
 APPKEY_DENY_PATHS.add("/api/anzeige")
 
 ANZEIGE_TAP_MS = 700
@@ -79210,10 +76636,7 @@ PAGE_FILTERS.append(_pf_km)
 
 
 
-_HX_E3 = _zd('639x_uebersetzungen_kriechende/HX_E3', _zd_hx_en((
-	'Something big at the ground',
-	'about {d} m, about {l} m long - a crawling person?',
-)))
+_HX_E3 = _zd('639x_uebersetzungen_kriechende/HX_E3', {})
 PK_TITLES.setdefault(CRAWL_PK_TITLE[1], CRAWL_PK_TITLE)
 hx_register(_HX_E3)
 
@@ -79928,22 +77351,7 @@ def simsich_routes(app, reply, body):
 
 
 
-_HX_SIMSICH = _zd('639za_sim_sicherung/HX_SIMSICH', _zd_hx_en((
-	'Simulator',
-	'Backups of the simulator: in the simulator System → Backup → «Send to the MoveEye backup». Restore = the simulator first backs up its present state (entry «before»), then it restarts.',
-	'No backup of the simulator yet.',
-	'Restore simulator',
-	'before',
-	'Restore the simulator from this backup? Its present state is backed up first (you can undo it), then the simulator restarts.',
-	'Delete this backup of the simulator?',
-	'Simulator restored - it restarts',
-	'simulator not connected - switch the simulation on first',
-	'only the owner, from this PC or the connected MoveEye',
-	'not a backup of the simulator (or damaged)',
-	'backup empty or bigger than 100 MB',
-	'the backup arrived damaged',
-	'Also copied to the backup above (folder / WebDAV).',
-)))
+_HX_SIMSICH = _zd('639za_sim_sicherung/HX_SIMSICH', {})
 hx_register(_HX_SIMSICH)
 
 
@@ -79975,20 +77383,7 @@ for _k, _v in (("ui_mode_merged", False),):
 	CFG.setdefault(_k,_v);DEFAULTS.setdefault(_k,_v)
 
 
-_HX_UIS = _zd('639zb_ui_abgleich/HX_UIS', _zd_hx_en((
-	'View changed in the simulator',
-	'Reload',
-	'Versions',
-	'Simulator older',
-	'MoveEye older',
-	'Update the simulator',
-	'Update MoveEye',
-	'The numbers may differ, but one program is older than the other one needs.',
-	'Simulator',
-	'MoveEye gets only {f} pictures/s from the simulator - it hardly detects anything (from about 3/s on it works)',
-	'Pictures from the simulator',
-	'Make the simulator lighter (System → Graphics: Lite) or close other programs on the PC.',
-)))
+_HX_UIS = _zd('639zb_ui_abgleich/HX_UIS', {})
 hx_register(_HX_UIS)
 
 
@@ -86075,119 +83470,7 @@ for _g in TK_GROUPS:
 
 
 
-_HX_OBJPROF = _zd('639zz_objekte_profile/HX_OBJPROF', _zd_hx_en((
-	'Detection profile',
-	'Profile',
-	'Own settings',
-	'No profile: MoveEye works as set up (as before).',
-	'Night at the tent',
-	'Persons and large animals. The AI only looks when something moves - saves a lot.',
-	'Garden by day',
-	'Persons and all animals with their names. Remembered things (bike, cool box) are watched.',
-	'House watch',
-	'Persons, vehicles and parcels: a parcel at the door, things left behind or gone.',
-	'Save battery',
-	'Only persons. The AI looks seldom, small pictures - for long nights on the battery.',
-	'Active',
-	'chosen by hand',
-	'by the mode «{n}»',
-	'schedule «{n}»',
-	'battery below {p} %',
-	'AI only at movement',
-	'AI only every {k}th picture',
-	'small pictures ({w} px)',
-	'things check every minute',
-	'things check off',
-	'bigger model allowed',
-	'Things check',
-	'Things',
-	'Last reports',
-	'remembered',
-	'reported',
-	'seen',
-	'paused: the camera moves',
-	'Remember now',
-	'Remember the things in view - a message when one is gone',
-	'Forget',
-	'Automatic: choose a profile in a schedule (Protection → Schedule), or below: battery low.',
-	'Battery low: switch to «Save battery»',
-	'… below (%)',
-	'Parcel at the door (House watch)',
-	'Thing left behind (House watch)',
-	'Remembered thing gone (House / Garden)',
-	'Bigger own model in House / Garden (only after a measurement on the Pi)',
-	'Parcel: lies there for (min)',
-	'Left behind after (min)',
-	'Remember a thing after (min)',
-	'Zone for parcels',
-	'any zone (without zones: the picture)',
-	'report',
-	'only log',
-	'ignore',
-	'🚗 Car',
-	'🏍️ Motorbike',
-	'🚲 Bicycle',
-	'🚚 Van / truck',
-	'Car',
-	'Motorbike',
-	'Bicycle',
-	'Van / truck',
-	'Fox',
-	'Roe deer',
-	'Badger',
-	'Hedgehog',
-	'Wild boar',
-	'Red deer',
-	'Hare',
-	'Marten',
-	'Wolf',
-	'Lynx',
-	'Squirrel',
-	'Chamois',
-	'Ibex',
-	'Cat',
-	'Dog',
-	'Bird',
-	'Horse',
-	'Sheep',
-	'Cow',
-	'Bear',
-	'Elephant',
-	'Zebra',
-	'Giraffe',
-	'Animal',
-	'Backpack',
-	'Bag',
-	'Suitcase',
-	'Umbrella',
-	'Chair',
-	'Bench',
-	'Skateboard',
-	'Surfboard',
-	'Skis',
-	'Ball',
-	'Object',
-	'Parcel',
-	'Parcel put down',
-	'{x} seen',
-	'{x} left behind',
-	'{x} left behind {where}',
-	'{x} gone',
-	'AI',
-	'waiting for movement (profile)',
-	'One choice for what MoveEye reports and how much the AI computes: Night at the tent, Garden by day, House watch, Save battery. A schedule can choose a profile (field «Detection profile»), the battery too. «Own settings» = as before.',
-	'Night at the tent for camping nights on the battery.',
-	'Below the threshold MoveEye switches to «Save battery» by itself (only persons, the AI seldom) and back when the battery charges or is 5 % above it.',
-	'On for battery operation.',
-	'Only in «House watch»: a new thing that lies still in the zone for parcels for a few minutes (nobody next to it) - one message with the picture.',
-	'On.',
-	'Off.',
-	'Only log.',
-	'Only in «House watch»: a backpack, bag or suitcase that stays where somebody put it down.',
-	'In «House watch» and «Garden by day»: a bike, cool box or chair that was there for a while (or was remembered with «Remember now») disappears.',
-	'A bigger own model (file moveeye_model_gross.onnx) only in the profiles House and Garden. Off until it has been measured on the Pi (time per picture, temperature, battery).',
-	'Per type of vehicle: report (push message, in the profile «House watch»), only log, or ignore.',
-)))
+_HX_OBJPROF = _zd('639zz_objekte_profile/HX_OBJPROF', {})
 DE["Motorbike"] = "Töff"
 hx_register(_HX_OBJPROF)
 prof_web_de_refresh()
@@ -93414,13 +90697,7 @@ def _alm_sos_blocked(now):
 
 
 
-_HX_ALM = _zd('639zzt_almanach_plus/HX_ALM', _zd_hx_en((
-	'The SOS lamp was started by {who}',
-	'a guest ({ip})',
-	'someone on the Wi-Fi ({ip})',
-	'Close this tab or swipe the app away.',
-	'the administrator',
-)))
+_HX_ALM = _zd('639zzt_almanach_plus/HX_ALM', {})
 hx_register(_HX_ALM)
 
 
@@ -97322,15 +94599,7 @@ zd_exec(HP_PY and "\n" * 101 + HP_PY, "639zzzh_homepage.py")
 
 MIC_NONE_RE = re.compile(r"no such device|no such file or directory|kein solches ger|cannot find card|no soundcards found|unknown pcm|"
 						 r"no capture device|aucun périphérique|nessun dispositivo", re.I)
-_HX_MIC = _zd('639zzzh_mikrofon_info/HX_MIC', _zd_hx_en((
-	'No microphone plugged in (e.g. USB camera)',
-	'No microphone plugged in – needed by',
-	'Plug in the microphone (or the USB camera) or switch these functions off.',
-	'Noise alarm',
-	'Clap switch',
-	'Bless you',
-	'Morse / radio receive',
-)))
+_HX_MIC = _zd('639zzzh_mikrofon_info/HX_MIC', {})
 hx_register(_HX_MIC)
 
 
@@ -99782,11 +97051,7 @@ SELFTEST_EXTRA.append(("Timelapse: every day a video automatically (639zzzv)", t
 
 
 
-_HX_VTL = _zd('639zzzv_zeitraffer_taeglich/HX_VTL', _zd_hx_en((
-	"No timelapse video yet – one is made every night at about 00:20 from yesterday's photos (Settings → Timelapse)",
-	'back to {d}',
-	'Oldest kept recording – when the folder is full, the oldest are deleted first (time-lapse and continuous recording have their own limits)',
-)))
+_HX_VTL = _zd('639zzzv_zeitraffer_taeglich/HX_VTL', {})
 hx_register(_HX_VTL)
 
 
@@ -103777,9 +101042,7 @@ CFG.setdefault("sim_push_off", False); DEFAULTS.setdefault("sim_push_off", False
 USER_SETTINGS_DENY.update({"sim_push_off"})
 SIMQ_S = 60.0
 _sx_put_after(TOGGLES, "sim_autoupd", ("Simulator", "sim_push_off", "While the simulator is connected: no push"))
-_HX_SIMQ = _zd('639zzzzq_sim_push_ruhe/HX_SIMQ', _zd_hx_en((
-	'While the simulator is connected: no push',
-)))
+_HX_SIMQ = _zd('639zzzzq_sim_push_ruhe/HX_SIMQ', {})
 hx_register(_HX_SIMQ)
 
 
@@ -104616,12 +101879,7 @@ ALM_VL_JS = _zd('639zzzzv_vorlesen_almanach/ALM_VL_JS', "")
 ALM_PAGE = ALM_PAGE.replace("</body>", ALM_VL_JS.replace("/*VLPLAYER*/", VL_PLAYER_JS, 1) + "</body>", 1)
 
 
-_HX_ALMVL = _zd('639zzzzv_vorlesen_almanach/HX_ALMVL', _zd_hx_en((
-	'My AI voice',
-	'Browser voice',
-	'No AI voice loaded - the browser voice reads.',
-	'The AI voice does not answer - the browser voice reads on.',
-)))
+_HX_ALMVL = _zd('639zzzzv_vorlesen_almanach/HX_ALMVL', {})
 hx_register(_HX_ALMVL)
 
 
@@ -106007,19 +103265,7 @@ for _k, _v in {"cam_turn": {}, "thermal_rotate": "0", "thermal_mirror": False}.i
 	CFG.setdefault(_k,_v)
 	DEFAULTS.setdefault(_k,_v)
 
-_HX_CT = _zd('639zzzzzzd_kamera_drehen/HX_CT', _zd_hx_en((
-	'Turn picture: other cameras',
-	'Camera mounted on its side or upside down? Everything after it (detection, zones, recordings, the head steered by the overview) uses the upright picture.',
-	'Zones drawn on this picture before turning no longer fit - check them.',
-	'No extra camera - add one on the Cameras page.',
-	'Mirror thermal picture (left ↔ right)',
-	'Turn thermal picture',
-	'invalid value',
-	'Turn',
-	'Mirror',
-	'Turn the picture by 90° (each tap)',
-	'Picture turned',
-)))
+_HX_CT = _zd('639zzzzzzd_kamera_drehen/HX_CT', {})
 hx_register(_HX_CT)
 
 TEXTS.append(("Thermal camera", "thermal_rotate", "Turn thermal picture", "enum", "cam_rotate"))
@@ -111411,65 +108657,7 @@ for _L in ("fr", "it", "rm"):
 
 
 
-_HX_TV = _zd('639zzzzzzzu_testversion/HX_TV', _zd_hx_en((
-	'🧪 Test version',
-	'🧪 Start test version',
-	'⏹ Stop test version',
-	'🔀 Switch to the test version',
-	'Open the test version',
-	'Port (0 = port of MoveEye + 10)',
-	'At most hours',
-	'Push messages in the test version',
-	'Save',
-	'Saved.',
-	'Builds the developer copy and starts it next to this MoveEye: own port, a copy of the settings, no hardware, the camera is a still picture of this MoveEye. Never signed - only for trying out.',
-	'WARNING: the test version is NOT signed and runs in place of this MoveEye, with camera and hardware. This MoveEye pauses completely (no protection of its own). It comes back by itself if the test version does not start, crashes, does not answer, or if you do not tap «Test version runs well» within 10 minutes. Back at any time: «Back to normal» in the test version, the page of the watcher (port of the test version) or hold «Acknowledge alarm» 5 s. Switch now?',
-	'The test version runs on port {port} until {until}.',
-	'The test version is not running.',
-	'The test version is stopped.',
-	'The time of the test version is up - stopped.',
-	'The test version has ended (code {rc}).',
-	'The test version is already running or starting.',
-	'The test version could not be started.',
-	'Port {port} is in use - choose another port for the test version.',
-	'Building the copy failed - see bauen.txt in the folder of the test version.',
-	'The copy has no version number (quelle/010_grundlagen.py).',
-	'The copy does not know the test version yet - «Refresh copy» first.',
-	'Please confirm the warning first.',
-	'building the copy … (a few minutes)',
-	'starting the test version …',
-	'switching to the test version …',
-	'The test version ended by itself (code {rc}) - back to normal.',
-	'The test version did not start (no answer within {s} s) - back to normal.',
-	'The test version did not answer any more - back to normal.',
-	'Nobody confirmed «Test version runs well» within {m} min - back to normal.',
-	'«Back to normal» in the test version - back to normal.',
-	'«Back to normal» on the page of the watcher - back to normal.',
-	'The button «Acknowledge alarm» was held for 5 s - back to normal.',
-	'MoveEye was stopped while the test version ran.',
-	'MoveEye or the Pi was restarted while the test version ran - normal again.',
-	'The watcher had a problem - back to normal to be safe.',
-	'MoveEye: switched to the TEST VERSION (not signed). Confirm «Test version runs well» within 10 min, else it goes back by itself. Back: page of the test version, port {wport}, or hold «Acknowledge alarm» 5 s.',
-	'Test version is running',
-	'Confirmed - it runs until «Back to normal».',
-	'Not confirmed yet - back by itself at {t}.',
-	'To the test version',
-	'Back to normal',
-	'Back to normal …',
-	'This page belongs to the real MoveEye (the watcher). It works even when the test version hangs.',
-	'TEST VERSION in place of MoveEye (not signed, own data).',
-	'Confirmed.',
-	'Confirm «Test version runs well» until {t}, else back by itself.',
-	'TEST VERSION next to MoveEye (not signed, own data, no hardware, still picture).',
-	'Ends at {t}.',
-	'✓ Test version runs well',
-	'↩ Back to normal',
-	'⏹ End test version',
-	'Back to the normal MoveEye now?',
-	'Not in the test version',
-	'Still picture of MoveEye',
-	'no thermal camera in the test version',
-)))
+_HX_TV = _zd('639zzzzzzzu_testversion/HX_TV', {})
 hx_register(_HX_TV)
 
 
@@ -112234,12 +109422,7 @@ TK_SUB_ICONS.setdefault("Automatic head movement", "✱"); TK_SUB_ICONS.setdefau
 for _it in globals().get("MZ_ITEMS") or []:
 	TK_ROW_WORDS.setdefault("z:"+_it["card"],[]).append(_it["label"])
 
-_HX_MF = _zd('639zzzzzzzzzz_menue_fenster/HX_MF', _zd_hx_en((
-	'Colours, language, symbols',
-	'This is set on the web page.',
-	'More settings in «Expert».',
-	'Apple Home',
-)))
+_HX_MF = _zd('639zzzzzzzzzz_menue_fenster/HX_MF', {})
 hx_register(_HX_MF)
 for _g in (globals().get("UI_GEMEINSAM") or {}).get("einstellungen") or []:
 	_n=_g.get("names")or{}
@@ -112871,75 +110054,7 @@ for _g in TK_GROUPS:
 		_g[2].append(FLP_SECTION)
 
 
-_HX_FLP = _zd('639zzzzzzzzzzs_flipper/HX_FLP', _zd_hx_en((
-	'Flipper Zero',
-	'Use the Flipper Zero (remote control and alarm pager)',
-	'Presence by the Bluetooth signal (Flipper near = you are there; package 1: only shown)',
-	'Flipper: status every (s)',
-	'Flipper: alarm there within (ms)',
-	'Flipper: head step (%)',
-	'Flipper: near from signal (dBm)',
-	'Flipper: Bluetooth address (filled in when pairing)',
-	'flp-what',
-	'flp-guide',
-	'Type the 6-digit number shown on the Flipper',
-	'Send number',
-	'pairing …',
-	'Paired – MoveEye connects now.',
-	'Pairing failed – app open? Try again.',
-	'the number has 6 digits',
-	'not paired - press «Pair» and type the number from the Flipper',
-	'bluetoothctl is missing (sudo apt install bluez)',
-	'flp-usb',
-	'flp-nopin',
-	'Search',
-	'searching …',
-	'Pair',
-	'Forget',
-	'Reconnect',
-	'Connected',
-	'not connected',
-	'connecting …',
-	'switched off',
-	'no Flipper paired yet',
-	'Signal',
-	'near',
-	'far',
-	'App on the Flipper',
-	'Last alarm on the Flipper after',
-	'Download the app (.fap)',
-	'Install the app by USB',
-	'The app is missing – the additional data of MoveEye is incomplete (update).',
-	'App ready – it comes with MoveEye',
-	'paired ✓',
-	'Connected, but not paired yet – press «Pair» and type the number from the Flipper',
-	'Bluetooth connected – the app MoveEye on the Flipper does not answer: open it (Apps → Bluetooth → MoveEye) or install it first',
-	'No Flipper on USB – plug it in with the cable (qFlipper closed).',
-	'installing …',
-	'App installed on the Flipper (Apps → Bluetooth → MoveEye)',
-	'USB install failed – try again (qFlipper closed?)',
-	'bleak missing - install it',
-	'Install «bleak»',
-	'no Bluetooth adapter',
-	'Flipper not found - is the app MoveEye open on it?',
-	'the Flipper has no MoveEye serial service - open the app',
-	'invalid address',
-	'Only for the administrator',
-	'unknown action',
-	'Flipper Zero: connection lost – MoveEye reconnects by itself.',
-	'Flipper lost',
-	'Person',
-	'Warm body',
-	'Movement',
-	'Noise',
-	'Change at the place',
-	'left',
-	'right',
-	'ahead',
-	'Storm',
-	'Ring the radio bells at an alarm (Flipper)',
-	'Flipper: same bell again after (s)',
-)))
+_HX_FLP = _zd('639zzzzzzzzzzs_flipper/HX_FLP', {})
 hx_register(_HX_FLP)
 _FLP_EN = {"flp-what": "The Flipper Zero as remote control and alarm pager: it vibrates at once at an alarm, shows the state, switches the "
 					   "protection, the light and «Guests expected» and turns the head. Only with the app «MoveEye» open on the Flipper.",
@@ -114180,16 +111295,7 @@ def audit_login_req(request, g_, now=None):
 
 
 
-_HX_AUDIT = _zd('639zzzzzzzzzzx_protokoll_wer/HX_AUDIT', _zd_hx_en((
-	'at the Pi',
-	'{n} settings changed ({why})',
-	'backup restored',
-	'factory settings',
-	'settings migration',
-	'operator mode ended',
-	'changed (not shown)',
-	'1 setting changed ({why})',
-)))
+_HX_AUDIT = _zd('639zzzzzzzzzzx_protokoll_wer/HX_AUDIT', {})
 hx_register(_HX_AUDIT)
 
 
@@ -114556,54 +111662,7 @@ for _L in ("fr", "it", "rm"):
 
 
 
-_HX_PAKETE = _zd('639zzzzzzzzzzzp_pakete_nachladen/HX_PAKETE', _zd_hx_en((
-	'Packages',
-	'Maps',
-	'Voices',
-	'Media',
-	'Speech recognition (Blinki)',
-	'Species identification (BioCLIP)',
-	'Blinki language model',
-	'Flight of the Amazon Queen',
-	'map, topo map, relief and place search',
-	'map in the look of the swisstopo app, needs the offline map',
-	'tours: profile and walking time, 3D',
-	'OpenStreetMap layer on the map',
-	'protected areas on the map',
-	'map of the valley in the simulator',
-	'Whisper tiny, offline',
-	'SSD MobileNet V2 · persons, animals, vehicles',
-	'MoveEye model (YOLO), trained on GitHub',
-	'plants, animals, fungi on a photo',
-	'«Ask Blinki» on the device',
-	'Deutsch + English',
-	'loaded',
-	'update',
-	'missing',
-	'Everything for on the road at once: maps, voices, AI and games. The buttons at the single places stay.',
-	'⬇ Load all',
-	'⬇ Load chosen',
-	'Still to load: {n} packages · {size}',
-	'Free on the memory card: {free} ({res} stay free)',
-	'All packages are loaded.',
-	'Load {n} packages now, together {size}? Free on the memory card: {free}. The packages load one after the other.',
-	'Loading {i}/{n}: {name}',
-	'⏸ Paused – alarm. Goes on by itself afterwards.',
-	'Done: {n} packages loaded.',
-	'Not loaded:',
-	'Cancelled.',
-	'Choose at least one package.',
-	'Not enough free space on the memory card for this choice.',
-	'For on the road: load all packages now?',
-	'📦 Show packages',
-	'Needs internet. An interrupted package is loaded again next time.',
-	'Nothing to load - everything chosen is there.',
-	'Not enough free space: needs {need}, free {free} ({res} must stay free).',
-	'not loaded',
-	'The additional data is missing - update MoveEye.',
-	'switches on the AI detection after loading',
-	'unknown action',
-)))
+_HX_PAKETE = _zd('639zzzzzzzzzzzp_pakete_nachladen/HX_PAKETE', {})
 hx_register(_HX_PAKETE)
 WEB_PAGE = WEB_PAGE.replace("/*PKDE*/{}", "/*PKDE*/" + json.dumps({_k: DE.get(_k, _k) for _k in PK_JS_KEYS}, ensure_ascii=False), 1)
 
@@ -114810,12 +111869,7 @@ cp_selftest = _zd_fn('639zzzzzzzzzzzzzc_kamera_pause/cp_selftest()')
 
 SELFTEST_EXTRA.append(("Extra camera: pause and own name (639zzzzzzzzzzzzzc)", cp_selftest))
 
-_HX_MD = _zd('639zzzzzzzzzzzzzd_menue_durchsicht/HX_MD', _zd_hx_en((
-	'Thermal: alarm',
-	'Thermal: picture',
-	'Thermal: alignment',
-	'Lifting & power cut',
-)))
+_HX_MD = _zd('639zzzzzzzzzzzzzd_menue_durchsicht/HX_MD', {})
 hx_register(_HX_MD)
 
 
@@ -116645,19 +113699,7 @@ for _k, _v in {"timelapse_kind": "photo", "pano_badge_place": False}.items():
 TEXTS.append(("Timelapse", "timelapse_kind", "Picture kind", "enum", "tl_kind"))
 TEXT_SPECS["timelapse_kind"] = ("enum", "tl_kind")
 TOGGLES.append(("Recording", "pano_badge_place", "360° photo: the place in the round badge at the bottom (off: only logo and date)"))
-_HX_PNR2 = _zd('639zzzzzzzzzzzzzf_panorama/HX_PNR2', _zd_hx_en((
-	'Picture kind',
-	'Photo',
-	'📸 Panorama (one every 5 min at least)',
-	'🌐 360° (one every 5 min at least)',
-	'360° photo: the place in the round badge at the bottom (off: only logo and date)',
-	'360°',
-	'⛶ Full screen',
-	'Swipe to turn, two fingers or the wheel to zoom',
-	'Close',
-	'panorama running',
-	'📸 always stands next to 📷 Photo - hide it with ✕',
-)))
+_HX_PNR2 = _zd('639zzzzzzzzzzzzzf_panorama/HX_PNR2', {})
 hx_register(_HX_PNR2)
 
 
@@ -117459,11 +114501,7 @@ SELFTEST_EXTRA.append(("Panorama / 360° photo (639zzzzzzzzzzzzzf)", pnr_selftes
 
 
 
-_HX_RUHIG = _zd('639zzzzzzzzzzzzzg_ruhige_anzeige/HX_RUHIG', _zd_hx_en((
-	'the detection is off',
-	'the microphone delivers no sound just now',
-	'only while the simulator is connected',
-)))
+_HX_RUHIG = _zd('639zzzzzzzzzzzzzg_ruhige_anzeige/HX_RUHIG', {})
 hx_register(_HX_RUHIG)
 
 
@@ -118136,13 +115174,7 @@ def simwahl_tk_build(app, parent):
 	paint()
 
 
-_HX_SIMWAHL = _zd('639zzzzzzzzzzzzzh_sim_wahl/HX_SIMWAHL', _zd_hx_en((
-	'chosen by hand',
-	'Release',
-	'through the tunnel',
-	'no other simulator found',
-	'release-note',
-)))
+_HX_SIMWAHL = _zd('639zzzzzzzzzzzzzh_sim_wahl/HX_SIMWAHL', {})
 hx_register(_HX_SIMWAHL)
 EN_SHOW.setdefault("release-note", "Release: MoveEye takes the other simulator at once, the tunnel stays open.")
 
@@ -121331,9 +118363,7 @@ zd_exec(FM_PY and "\n" * 44 + FM_PY, "639zzzzzzzzzzzzzzf_folge_mir.py")
 
 PRT_TAB = _zd('639zzzzzzzzzzzzzzp_protokoll_sprache/PRT_TAB', "")
 
-_HX_PRT = _zd('639zzzzzzzzzzzzzzp_protokoll_sprache/HX_PRT', _zd_hx_en((
-	'Tap an entry: original (English), as in the file',
-)))
+_HX_PRT = _zd('639zzzzzzzzzzzzzzp_protokoll_sprache/HX_PRT', {})
 hx_register(_HX_PRT)
 
 HELP_PRT = _zd('639zzzzzzzzzzzzzzp_protokoll_sprache/HELP_PRT', _ZDDict())
