@@ -18,6 +18,8 @@
    K.bot(S, {kapitel: 2}) spielt weiter bis zum Ende von Kapitel 2.
    BLINKZEICHEN: beim Neustart der Station (Schritt 5) tippt man das Zeichen selbst nach (Karte 'blink', K.blink, K.ZEICHEN =
    dreimal kurz, einmal lang wie in der ganzen Geschichte); nach zwei Fehlern sagt MoveEye es vor.
+   UNTERWEGS: auf halbem Weg jedes Ausflugs fragt eine Karte (art 'wahl', id 'weg') nach dem Weg: kurz und steil (halbe Restzeit,
+   1 Essen), lang und sicher (anderthalbe Restzeit, Holz oder Beeren), Maggie nach (gleiche Zeit, Überraschung).
    KAPITEL 2 «Drei Tage» (ab GS-1.24): beginnt nach dem Ende von Kapitel 1 mit «Kapitel 2 beginnen» (S.k2 = Zustand des Kapitels,
    null vorher). Der Messwert aus der Zukunft sagt einen Sturm in drei Tagen voraus (S.k2.d = Tag des Sturms, er kommt am Abend
    dieses Tages – vorbereitet oder nicht, niemand kommt zu Schaden). Kleine neue Regel: die Station misst jetzt – jeden Morgen
@@ -362,7 +364,48 @@
       } }
     ]
   };
+  // ---- Unterwegs entscheiden: auf halbem Weg jedes Ausflugs eine Karte mit drei Wegen (niemand kommt zu Schaden) ----
+  function wegRest(S) { return S.trip ? Math.max(1, S.trip.bis - S.t) : 1; }
+  function wegSek(S, f) { return 'noch ' + Math.ceil(wegRest(S) * f) + ' s'; }
+  function wegNeu(S, f) { if (!S.trip) return; var r = wegRest(S) * f; S.trip.ab = S.t - r; S.trip.bis = S.t + r; }      // der Balken bleibt in der Mitte
+  function wegFund(S) { return K.cap(S, 'holz') - S.r.holz >= 3 ? 'holz' : 'essen'; }        // Holzlager voll: Beeren statt Holz
+  WAHL.weg = [
+    { t: 'Kurz und steil', i: function (S) { return wegSek(S, 0.5) + ' · ' + (S.r.essen >= 1 ? 'kostet 1 Essen' : 'ohne Essen macht dich das müde'); }, fn: function (S) {
+      wegNeu(S, 0.5);
+      if (S.r.essen >= 1) { S.r.essen--; log(S, 'n', 'Du nimmst den steilen Weg. Danach brauchst du eine Pause und etwas zu essen. (−1 Essen)'); }
+      else { S.muede = true; log(S, 'n', 'Du nimmst den steilen Weg, mit leerem Magen. Das macht müde.'); }
+    } },
+    { t: 'Lang und sicher', i: function (S) { return wegSek(S, 1.5) + ' · du sammelst ' + (wegFund(S) === 'holz' ? '3 Holz' : 'Beeren'); }, fn: function (S) {
+      var r = wegFund(S), g = gib(S, r, r === 'holz' ? 3 : 2);
+      wegNeu(S, 1.5);
+      log(S, 'n', 'Du nimmst den langen Weg und sammelst ' + (r === 'holz' ? 'trockene Äste' : 'Beeren') + '. (+' + g + ' ' + NAME[r] + ')');
+    } },
+    { t: HUND + ' nach', i: function (S) { return wegSek(S, 1) + ' · vielleicht findet sie etwas'; }, fn: function (S) {
+      var it = bedarfItems(S), r = zufall(S), g;
+      if (it && r < 0.4) { gib(S, it, 1); log(S, 'n', HUND + ' führt dich zu einem alten Rastplatz. Dort liegt etwas Brauchbares. (+1 ' + NAME[it] + ')'); }
+      else if (r < 0.75) { g = gib(S, 'essen', 2); log(S, 'n', HUND + ' kennt einen Pfad durch die Heidelbeeren. (+' + g + ' Essen)'); }
+      else log(S, 'n', HUND + ' folgt einem Murmeltier. Das Murmeltier gewinnt. Schön war es trotzdem.');
+    } }
+  ];
+  var WEG = {
+    geroell: 'Vor dem Geröll teilt sich die Spur: über die Blöcke oder aussen herum.',
+    see: 'Über dem See teilt sich der Pfad: den Hang hinunter oder in Kehren durch den Wald.',
+    wasserfall: 'Du hörst den Wasserfall schon. Eine Felsstufe führt direkt hin, ein Pfad geht aussen herum.',
+    kapelle: 'Bei den Lärchen teilt sich der Weg: die Wiese hinauf oder den alten Kirchweg entlang.',
+    stollen: 'Unter der Felswand teilt sich die Spur: die Schutthalde hinauf oder über den Grubenweg.',
+    lawine: 'Vor dir liegt die Rinne: direkt hinauf oder in weiten Bögen am Rand.',
+    station: 'Unter dem Grat teilt sich der Steig: die Rippe hinauf oder über den Sattel.',
+    sennerei: 'Hinter dem Stollen teilt sich der Alpweg: durch den Graben oder über die Weiden.',
+    biwak: 'Am Fuss des Felsturms teilt sich die Spur. Livia lässt dich wählen.'
+  };
+  function wegOffen(S) { return S.karten.some(function (c) { return c.id === 'weg'; }); }
+  function wegKarte(S) {
+    S.trip.weg = 1;
+    karte(S, { art: 'wahl', id: 'weg', bild: 'weg', ueber: 'Unterwegs · ' + ORTE[S.trip.ort].name, titel: 'Welchen Weg nimmst du?',
+      z: [WEG[S.trip.ort], HUND + ' hat schon eine eigene Idee. Sie schaut dich an und wedelt.'] });
+  }
   K.WAHL = WAHL;
+  K.wahlListe = function (S, id) { return (WAHL[id] || []).map(function (o) { return { t: o.t, i: o.i ? o.i(S) : '' }; }); };
   K.wahlTexte = function (id) { return (WAHL[id] || []).map(function (o) { return o.t; }); };
 
   var LIVIA = [
@@ -979,7 +1022,9 @@
     if (p0 < 0.78 && p1 >= 0.78) nachtBeginn(S);
     feuerStep(S, d);
     passiv(S, d);
-    if (S.trip && S.t >= S.trip.bis) tripEnde(S);
+    if (S.trip && wegOffen(S)) { S.trip.ab += d; S.trip.bis += d; }                 // an der Weggabelung wartest du, bis du gewählt hast
+    else if (S.trip && !S.trip.weg && !S.karten.length && S.t >= (S.trip.ab + S.trip.bis) / 2) wegKarte(S);
+    if (S.trip && !wegOffen(S) && S.t >= S.trip.bis) tripEnde(S);
     if (S.f.liviaT && S.leute.livia === 0 && S.t >= S.f.liviaT && !S.trip && !S.karten.length) liviaKommt(S);
     if (S.k2 && !S.k2.sturm && !S.trip && !S.karten.length && (tagNr(S) > S.k2.d || (tagNr(S) === S.k2.d && phase(S) >= 0.62))) sturmKommt(S);
     if (S.k2 && !S.k2.endeK && !S.trip && !S.karten.length) pruefeEnde2(S);
@@ -1133,6 +1178,7 @@
   K.botKarte = function (S) {               // eine Karte wie ein Mensch beantworten (ein Antippen)
     var c = S.karten[0]; if (!c) return;
     if (c.art === 'blink') K.blink(S, ZEICHEN.charAt(c.ein.length));
+    else if (c.id === 'weg') K.karteZu(S, (S.n.botWeg = (S.n.botWeg || 0) + 1) % 3);      // der Reihe nach alle drei Wege
     else K.karteZu(S, 0);
   };
   K.bot = function (S, o) {

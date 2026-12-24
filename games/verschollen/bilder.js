@@ -7,7 +7,7 @@
      BILD.innen(S)       die Hütte von innen – am Anfang fast schwarz, nur die Glut; je grösser das Feuer, desto mehr sieht man
      BILD.aussen(S)      das Lager vor der Hütte – wächst mit jedem Bau, Leute, Hund, Lichter in der Nacht
      BILD.karte(S)       das Tal von oben (die Knöpfe der Orte setzt ui.js darüber, Lage in K.ORTE: x, y in Prozent)
-     BILD.bild(name, S)  Bilder für Ereignisse: 'aussen', 'blink', 'ort:see' …, 'livia', 'balz', 'daten'; Kapitel 2: 'innen', 'sturm',
+     BILD.bild(name, S)  Bilder für Ereignisse: 'aussen', 'blink', 'weg', 'ort:see' …, 'livia', 'balz', 'daten'; Kapitel 2: 'innen', 'sturm',
                          'nachsturm', 'daten2', 'teaser', 'ort:sennerei', 'ort:biwak', 'ort:stollen2'
      BILD.seite(id)      Kapitel 2: eine Seite aus dem fremden Notizbuch (K.SEITEN)
      BILD.clip(id)       eine wiederhergestellte Aufnahme (mit «REC» und Zeitstempel)
@@ -562,6 +562,22 @@
       return d + T(100, 386, 'B-7 · Luftdruck · Wind · Temperatur', 18, '#6dff9a');
     }
     if (name === 'innen') return B.innen(S);
+    if (name === 'weg') {                       // Weggabelung: links steil den Fels hinauf, rechts in Kehren über die Weide, Maggie dazwischen
+      p = pal(S);
+      var pf = mix('#d8bd86', p.h0, 0.12), we = himmel(p, 300) + gestirne(S, p) + wolken(p, 10) + berge(S, p, true);
+      we += Pa('M0 250Q200 214 420 246T800 232V450H0Z', mix(p.boden, p.fern, 0.35)) + Pa('M0 292Q400 262 800 288V450H0Z', p.boden);
+      we += Pa('M0 90L70 60L150 120L210 200L300 330L0 390Z', p.fels) + Pa('M150 120L210 200L300 330L170 356L120 210Z', mix(p.fels, '#000', 0.25)) + Pa('M0 90L70 60L96 80L60 150L0 190Z', mix(p.fels, '#ffffff', 0.14));
+      we += Pa('M340 450L268 352L226 300L196 236L158 190L132 128L146 126L176 186L214 230L246 292L300 344L450 450Z', pf);
+      we += Pa('M340 450Q400 372 520 366Q640 360 640 338Q640 322 560 316Q500 310 506 296Q512 282 610 270L614 276Q534 290 532 298Q532 306 590 310Q684 320 682 342Q680 376 550 386Q470 392 450 450Z', pf);
+      we += L('M226 300l24 -4M200 244l22 -4M166 196l20 -4', mix(p.fels, '#000', 0.4), 4);
+      [[700, 300, 84], [752, 318, 110], [470, 286, 46], [738, 262, 50]].forEach(function (q) { we += tanne(q[0], q[1], q[2], p.baum); });
+      we += R(396, 268, 10, 120, '#6b4a32') + Pa('M404 280H330L314 293L330 306H404Z', '#f2d23c') + Pa('M398 314H474L490 327L474 340H398Z', '#f2d23c') + L('M336 293h54M412 327h54', '#5a4a2a', 4);
+      [[60, 420, 26], [100, 436, 18], [610, 428, 20], [40, 440, 20]].forEach(function (q) { we += E(q[0], q[1], q[2], q[2] * 0.6, p.fels) + E(q[0] - 3, q[1] - 4, q[2] * 0.6, q[2] * 0.3, mix(p.fels, '#ffffff', 0.18)); });
+      we += Pa('M0 440Q200 424 330 446L340 450H0Z M460 450Q640 424 800 436V450Z', p.bodenS);
+      if (S.trip && S.trip.mit === 'livia') we += mensch(300, 436, 1.7, LIVIA);
+      return we + mensch(366, 446, 1.8, Object.assign({ rucksack: '#5a6a3a' }, DU)) + hund(500, 430, 1.5, 'steht', 'l') + nachtFarbe(p)
+        + (p.tz === 'nacht' ? glow(388, 410, 110, '#ffd890', 0.9) + R(384, 404, 9, 13, '#ffe9a8') : '') + wetter(p);
+    }
     if (name === 'blink') {                     // der offene Kasten der Station von nahe: a-zeichen blinkt dreimal kurz, einmal lang
       p = pal(S);
       var bl = himmel(p, 330) + gestirne(S, p) + wolken(p, 30) + berge(S, p, false) + Pa('M0 300L160 262L330 290L520 258L800 300V450H0Z', mix(p.fern, p.h1, 0.2)) + Pa('M0 410L220 366L480 384L800 352V450H0Z', p.fels) + Pa('M480 384L800 352V450H560Z', mix(p.fels, '#000', 0.25));

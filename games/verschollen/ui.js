@@ -306,15 +306,16 @@
         mehr = '<div class="felder" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="antwort" role="status"></p>';
         kn = '<div class="paar"><button type="button" class="tk" data-blink="k">kurz</button><button type="button" class="tl" data-blink="l">lang</button></div>';
       } else if (c.art === 'wahl') {
-        ueber = 'Entscheidung';
-        kn = K.wahlTexte(c.id).map(function (t, i) { return '<button type="button" class="' + (i ? '' : 'haupt') + '" data-zu="' + i + '">' + esc(t) + '</button>'; }).join('');
+        ueber = c.ueber || 'Entscheidung';
+        kn = K.wahlListe(S, c.id).map(function (o, i) { return '<button type="button" class="' + (o.i ? 'weg' : i ? '' : 'haupt') + '" data-zu="' + i + '">' + (o.i ? '<b>' + esc(o.t) + '</b> <small>' + esc(o.i) + '</small>' : esc(o.t)) + '</button>'; }).join('');
       } else kn = '<button type="button" class="haupt" data-zu="0">Weiter</button>';
     }
     h = '<div class="' + cls + '" role="dialog" aria-modal="true" tabindex="-1" aria-label="' + esc(titel) + '"><div class="bild">' + BILD.svg(bild, probe || titel) + '</div><div class="txt">'
       + (ueber ? '<div class="ueber">' + esc(ueber) + '</div>' : '') + '<h2>' + esc(titel) + '</h2>'
       + z.map(function (s, i) { return '<p class="z" style="animation-delay:' + (0.15 + i * 0.45) + 's">' + esc(s) + '</p>'; }).join('') + mehr + '</div><div class="kn">' + kn + '<div class="still">⏸ Die Zeit steht still, solange diese Karte offen ist' + (tempo() > 1 ? ' – danach läuft sie wieder ' + tempo() + '× so schnell.' : '.') + '</div></div></div>';
     el.innerHTML = h; el.hidden = false;
-    if (c.art === 'blink') { malBlink(c, ''); el.firstChild.focus({ preventScroll: true }); }
+    if (c.art === 'blink') malBlink(c, '');
+    if (c.art === 'blink' || c.id === 'weg') el.firstChild.focus({ preventScroll: true });      // Tastatur und Vorlesehilfe beginnen in der Karte
   }
   // Blinkzeichen: Felder, Antwort und Hilfe nachführen, ohne die Karte neu zu zeichnen (die Tasten behalten den Fokus)
   function malBlink(c, erg) {

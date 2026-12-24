@@ -97,6 +97,7 @@ Sturm vorbei), eine Seite des Notizbuchs wird im Reiter MoveEye angetippt, das E
 (Fassung 1, ohne Kapitel-2-Felder): am Ende von Kapitel 1 erscheint einmal das Schlussbild mit «Kapitel 2 beginnen» (das Tagebuch
 bleibt, wie es war), mitten in Kapitel 1 läuft es weiter bis zum Ende von Kapitel 2. Balance Kapitel 2: 8 Läufe, Mitte 15–60 min.
 Blinkzeichen (V1): Neustart der Station = Zeichen nachtippen, Hilfe erst nach zwei Fehlern, Zeit steht still, Neuladen, Tastatur.
+Unterwegs (V2): jeder Ausflug fragt auf halbem Weg nach dem Weg (kurz und steil, lang und sicher, Maggie nach); Wirkung und alte Ausflüge.
 python3 werkzeuge/spiel_einbauen.py games/verschollen --nach /tmp/t.zip && python3 werkzeuge/spiele_test.py --zip /tmp/t.zip --nur verschollen
 
 Kachel-Texte (ab GS-1.20, Wunsch des Besitzers): jede Kurzbeschreibung (desc und descs in allen fünf Sprachen) höchstens KACHEL_MAX = 40
@@ -1589,6 +1590,17 @@ def verschollen_pruefen(br, pw, base, fehler, bilder, balance=None):
         akt(pg, True, e["id"], name, warte=False)
         if not S(pg, "!!S.trip") or not pg.locator("#reise").is_visible():
             f(name, f"Aufbrechen zu {e['id']} startet keinen Ausflug")
+        # unterwegs entscheiden (Besitzer 24.12.2026, V2): auf halbem Weg eine Karte mit drei Wegen, solange sie offen ist, geht es nicht weiter
+        pg.evaluate("() => __vb.step(200)"); pg.wait_for_timeout(200)
+        wege = [x.split("\n")[0] for x in pg.locator("#karte .kn button").all_inner_texts()] if pg.locator("#karte").is_visible() else []
+        if wege != ["Kurz und steil", "Lang und sicher", "Maggie nach"] or not S(pg, "!!S.trip"):
+            f(name, f"unterwegs kommt keine Karte mit drei Wegen ({wege})")
+        else:
+            masse(pg, name + " unterwegs", 390)
+            bild(pg, "16_unterwegs")
+            tippe(pg, True, '#karte [data-zu="0"]', name)
+            if S(pg, "S.karten.length") or not S(pg, "S.trip && S.trip.weg === 1"):
+                f(name, "nach der Wahl des Wegs geht der Ausflug nicht weiter")
         pg.evaluate("() => __vb.step(200)")
         if S(pg, "!!S.trip"):
             f(name, "der Ausflug kommt nicht zurück")
@@ -1685,6 +1697,19 @@ def verschollen_pruefen(br, pw, base, fehler, bilder, balance=None):
           f"{min(x[2] for x in m)}–{max(x[2] for x in m)} Spieltage, {min(x[3] for x in m)}–{max(x[3] for x in m)} Aktionen", flush=True)
     if balance is not None:
         balance.extend(ms)
+    # die drei Wege: kurz = halbe Restzeit und 1 Essen, lang = anderthalbe Restzeit und 3 Holz, Maggie = gleiche Zeit; ohne Essen müde statt Schaden;
+    # ein Ausflug aus einem alten Spielstand (ohne das Feld weg) läuft weiter
+    w = pg.evaluate("""() => { const K = __vb.K, A = K.neu(5); K.bot(A, {max: 2600});
+      while (A.trip || A.karten.length || K.phase(A) > 0.3 || K.phase(A) < 0.1 || A.wetter === 'sturm') { if (A.karten.length) K.botKarte(A); else K.step(A, 1); }
+      const neu = () => { const S = JSON.parse(JSON.stringify(A)); S.r = {holz: 5, essen: 8, wasser: 8}; K.tun(S, 'ort_see'); return S; };
+      const lauf = (S, i, leer) => { while (!S.karten.length) K.step(S, 0.5); if (leer) S.r.essen = 0; const r = S.trip.bis - S.t, v = {...S.r}; K.karteZu(S, i); return [(S.trip.bis - S.t) / r, S.r.essen - v.essen, S.r.holz - v.holz, S.muede]; };
+      const o = [0, 1, 2].map(i => lauf(neu(), i)), S = neu(); S.muede = false; o.push(lauf(S, 0, true));
+      const T = neu(); K.step(T, 40 - (T.t - T.trip.ab)); while (T.karten.length) K.botKarte(T); delete T.trip.weg; T.karten = [];
+      const L = K.migriere({v: 2, s: JSON.parse(JSON.stringify(T))}); let n = 0; while (L.trip && n++ < 400) { if (L.karten.length) K.botKarte(L); else K.step(L, 1); }
+      return {o, alt: !L.trip}; }""")
+    o = w["o"]
+    if [round(x[0], 2) for x in o] != [0.5, 1.5, 1, 0.5] or o[0][1] != -1 or o[1][2] != 3 or o[3][1] != 0 or not o[3][3] or not w["alt"]:
+        f(name, f"die drei Wege wirken nicht wie abgemacht ({w})")
     m2 = pg.evaluate("() => [1, 2, 3, 4, 5, 6, 7, 8].map(s => { const S = __vb.K.neu(s); __vb.K.bot(S); const r = __vb.K.bot(S, {kapitel: 2}); return [r.k2 ? r.k2.min : 999, r.ende, r.k2 ? r.k2.tage : 0, r.k2 && r.k2.fest]; })")
     ms2 = sorted(x[0] for x in m2)
     if not all(x[1] for x in m2):
